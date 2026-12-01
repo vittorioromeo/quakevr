@@ -55,8 +55,7 @@ float VR_WZ_WaterAt (glm::vec3 xAt)
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		bi::pointcontents (xAt + glm::vec3(0.0f, 0.0f, 8.0f));
-		t1 = F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t1 = bi::pointcontents (xAt + glm::vec3(0.0f, 0.0f, 8.0f)) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	return t0 && t1;
 }
@@ -214,8 +213,7 @@ float VR_WZ_FindWater ()
 						frame.loop ();
 						if (!(yaw < 360.0f)) break;
 						// float along = VR_WZ_Stretch(at, VR_WZ_Dir(yaw));
-						QSETV(OFS_RETURN, qc::VR_WZ_Dir(yaw));
-						along = qc::VR_WZ_Stretch(at, QV(OFS_RETURN));
+						along = qc::VR_WZ_Stretch(at, qc::VR_WZ_Dir(yaw));
 						// if(along > best)
 						if (along > best)
 						{
@@ -314,8 +312,7 @@ void VR_WaterZap_TestFrame ()
 		// cvar_set("vr_weapon_grip_mode", "1"); // (a weapon stays in the mock's hand, not gripping)
 		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), QSTRS(54853, "1"));
 		// localcmd(sprintf("vr_mock_look %g 0\nvr_mock_hand main 0.2 1.2 -0.4 %g 0 0\n", VR_WZ_Pitch(ask), 70 - VR_WZ_Pitch(ask)));
-		F(OFS_RETURN) = qc::VR_WZ_Pitch(ask);
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_WZ_Pitch(ask);
 		t4 = 70.0f - qc::VR_WZ_Pitch(ask);
 		bi::localcmd (bi::sprintf (QSTRS(58709, "vr_mock_look %g 0\nvr_mock_hand main 0.2 1.2 -0.4 %g 0 0\n"), t0, t4));
 	}

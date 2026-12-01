@@ -1105,8 +1105,7 @@ void trap_vr_shooter_use ()
 		// g.avelocity = '300 300 300';
 		Ent (g_).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 		// g.angles = vectoangles(g.velocity);
-		bi::vectoangles (E(g_)->velocity);
-		Ent (g_).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (g_).set (&qfields::angles, bi::vectoangles (E(g_)->velocity));
 		// g.touch = OgreGrenadeTouch;
 		Ent (g_).set (&qfields::touch, G->OgreGrenadeTouch);
 		// g.nextthink = time + VR_Grenade_Fuse();

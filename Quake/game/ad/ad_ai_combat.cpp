@@ -952,8 +952,7 @@ void ad_T_RadiusDamage (int ad_inflictor, int ad_attacker, float ad_damage, int 
 		ad_imporg = E(ad_inflictor)->origin;
 		// physicsblast(ad_imporg, VR_ADGun_BlastPush(ad_inflictor, ad_damage)); // QVR: the props and ragdolls round it thrown (Box3D; a plasma blast harder)
 	}
-	F(OFS_RETURN) = qc::VR_ADGun_BlastPush(ad_inflictor, ad_damage);
-	bi::physicsblast (ad_imporg, F(OFS_RETURN));
+	bi::physicsblast (ad_imporg, qc::VR_ADGun_BlastPush(ad_inflictor, ad_damage));
 	// ad_head = findradius(ad_imporg, ad_damage+40);
 	ad_head = bi::findradius (ad_imporg, ad_damage + 40.0f).ofs ();
 	// while (ad_head) {

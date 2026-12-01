@@ -84,9 +84,8 @@ int VR_Crowbar_Spawn (int xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xV
 		xAngles = qc::randomVec(180.0f);
 	}
 	// return CreateThrownWeapon(xFrom, WID_CROWBAR, 0 /* weaponflags ./, WeaponInst_New(0),
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
 	// xVel, xVel == '0 0 0' ? '0 0 0' : randomVec(60),
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::WeaponInst_New(0.0f));
 	if (qveq(xVel, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -160,8 +159,7 @@ void W_CrowbarMelee (float xHand)
 	int victim, s, ternary, ternary_77508, ternary_77509;
 	glm::vec3 org;
 	// float xdmg = VRMeleeDmg(xHand, cvar_hget(cvarh_vr_crowbar_damage));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_crowbar_damage);
-	xdmg = qc::VRMeleeDmg(xHand, F(OFS_RETURN));
+	xdmg = qc::VRMeleeDmg(xHand, qbi::cvar_hget(G->cvarh_vr_crowbar_damage));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 30))
 	t0 = qc::VRDoMeleeAttackTracelineFor(xHand, 22.0f, 30.0f);
 	if (!QI(t0))
@@ -374,8 +372,7 @@ void VR_Crowbar_Report ()
 		if (E(e)->weapon == 17.0f)
 		{
 			// bprint(sprintf("crowbar: lying at %v, %g units away\n", e.origin, vlen(e.origin - self.origin)));
-			F(OFS_RETURN) = qbi::vlen(E(e)->origin - self->origin);
-			bi::bprint (bi::sprintf (QSTRS(58126, "crowbar: lying at %v, %g units away\n"), E(e)->origin, F(OFS_RETURN)));
+			bi::bprint (bi::sprintf (QSTRS(58126, "crowbar: lying at %v, %g units away\n"), E(e)->origin, qbi::vlen(E(e)->origin - self->origin)));
 		}
 		// e = find(e, classname, "thrown_weapon");
 		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();

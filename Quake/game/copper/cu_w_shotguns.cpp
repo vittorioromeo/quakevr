@@ -122,8 +122,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 	// if (cu_trace_debug) cu_dprint3("*** firing ", ftos(cu_shotcount), " bullets *\n\n");
 	if (G->cu_trace_debug != 0.0f)
 	{
-		bi::ftos (cu_shotcount);
-		qc::cu_dprint3(QSTR(75799, "*** firing "), QI(F(OFS_RETURN)), QSTR(75800, " bullets *\n\n"));
+		qc::cu_dprint3(QSTR(75799, "*** firing "), QI(bi::ftos (cu_shotcount).bits ()), QSTR(75800, " bullets *\n\n"));
 	}
 	// for (cu_s = 0; cu_s < cu_shotcount; cu_s++)
 	cu_s = 0.0f;

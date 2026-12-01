@@ -284,12 +284,7 @@ void ad_funcbreakable_delayexplode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_delayexplode);
 	// ad_T_RadiusDamage (self.ad_attachment, self.ad_attachment, self.dmg, self.ad_attachment, ad_DAMAGEALL);
-	F(OFS_PARM0) = E(G->self)->ad_attachment.bits ();
-	F(OFS_PARM1) = E(G->self)->ad_attachment.bits ();
-	F(OFS_PARM2) = E(G->self)->dmg;
-	F(OFS_PARM3) = E(G->self)->ad_attachment.bits ();
-	F(OFS_PARM4) = G->FL_CLIENT_;
-	QCPP_CALL(455270, 5, qct::ad_T_RadiusDamage);
+	qc::ad_T_RadiusDamage (QI (E(G->self)->ad_attachment.bits ()), QI (E(G->self)->ad_attachment.bits ()), E(G->self)->dmg, QI (E(G->self)->ad_attachment.bits ()), G->FL_CLIENT_);
 	// };
 }
 
@@ -356,8 +351,7 @@ void ad_funcbreakable_use ()
 			}
 			// self.ad_movetarget = find(world, targetname, self.target);
 		}
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->target));
 		// if (self.ad_movetarget.flags & ad_FL_MONSTER) {
 		if ((float)((int)E(self->ad_movetarget)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
@@ -2459,8 +2453,7 @@ void ad_breakable_trigger_field (int ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_trigger_field);
 	// ad_targ.ad_trigger_field = spawn();
-	bi::spawn ();
-	Ent (ad_targ).set (&qfields::ad_trigger_field, Ent (I(OFS_RETURN)));
+	Ent (ad_targ).set (&qfields::ad_trigger_field, bi::spawn ());
 	// ad_targ.ad_trigger_field.ad_classtype = ad_CT_TEMPTRIG;
 	Ent (E(ad_targ)->ad_trigger_field).set (&qfields::ad_classtype, G->ad_CT_TEMPTRIG);
 	// ad_targ.ad_trigger_field.movetype = ad_MOVETYPE_NONE;
@@ -2501,12 +2494,10 @@ void ad_breakable_on ()
 		// setsize (self, self.mins , self.maxs);
 		bi::setsize (G->self, self->mins, self->maxs);
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.origin = ad_bmodel_origin(self);
 		t0 = self->ad_attachment.ofs ();
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-		Ent (t0).set (&qfields::origin, QV(OFS_RETURN));
+		Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin(G->self.ofs ()));
 		// setorigin(self.ad_attachment, self.ad_attachment.origin);
 		bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 		// else {
@@ -2584,8 +2575,7 @@ void ad_breakable_on ()
 		// if (self.ad_bsporigin) self.oldorigin = ad_bmodel_origin(self);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-			self.set (&qfields::oldorigin, QV(OFS_RETURN));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 			// else self.oldorigin = self.origin;
 		}
 		else
@@ -2646,8 +2636,7 @@ void ad_func_breakable ()
 			// setsize (self, self.mins , self.maxs);
 			bi::setsize (G->self, self->mins, self->maxs);
 			// self.oldorigin = ad_bmodel_origin(self);
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-			self.set (&qfields::oldorigin, QV(OFS_RETURN));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 			// dprint("\b[BRKMDL]\b Origin - ");
@@ -2926,8 +2915,7 @@ void ad_trig_monbreak_delay ()
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
 		// self.owner = find(world,targetname,self.target);
-		bi::find (G->world, fld::targetname, E(G->self)->target);
-		game::self ().set (&qfields::owner, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::owner, bi::find (G->world, fld::targetname, E(G->self)->target));
 		// if (self.owner.ad_classtype == ad_CT_FUNCBREAK) {
 		if (E(E(G->self)->owner)->ad_classtype == G->ad_CT_FUNCBREAK)
 		{
@@ -2963,8 +2951,7 @@ void ad_trig_monbreak_use ()
 	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
 	{
 		// self.enemy = find(world,targetname,self.ad_target2);
-		bi::find (G->world, fld::targetname, E(G->self)->ad_target2);
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->ad_target2));
 		// if (self.enemy.flags & ad_FL_MONSTER) {
 		if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
@@ -3170,7 +3157,7 @@ void ad_func_breakable_vase ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_breakable_vase);
 	// void() ad_func_breakable_vase = { ad_misc_breakable_vase1(); };
-	QCPP_CALL(458058, 0, qct::ad_misc_breakable_vase1);
+	qc::ad_misc_breakable_vase1 ();
 }
 
 // ad/ad_breakable.qc:1680
@@ -3185,15 +3172,13 @@ void ad_misc_breakable_pot_setup ()
 	if (self->ad_brkmdltype == -1.0f)
 	{
 		t0 = qbi::random() * 3.5f;
-		F(OFS_RETURN) = qbi::rint(11.0f + t0);
-		self.set (&qfields::ad_brkmdltype, F(OFS_RETURN));
+		self.set (&qfields::ad_brkmdltype, qbi::rint(11.0f + t0));
 	}
 	// if (self.ad_brkmdltype < -1) self.ad_brkmdltype = rint(21+(random()*3.5));
 	if (self->ad_brkmdltype < -1.0f)
 	{
 		t0 = qbi::random() * 3.5f;
-		F(OFS_RETURN) = qbi::rint(21.0f + t0);
-		self.set (&qfields::ad_brkmdltype, F(OFS_RETURN));
+		self.set (&qfields::ad_brkmdltype, qbi::rint(21.0f + t0));
 	}
 	// if (self.ad_brkmdltype < 11) self.ad_brkmdltype = 11;
 	if (self->ad_brkmdltype < 11.0f)
@@ -3389,8 +3374,7 @@ void ad_misc_breakable_pot_setup ()
 							QSETF(G->self, fld::angles_y, 458277, F(OFS_RETURN));
 						}
 						// self.ad_bbmins = ad_mathlib_vectorotateZ('-20 -12 -16', self.angles_y);
-						QSETV(OFS_RETURN, qc::ad_mathlib_vectorotateZ(glm::vec3(-20.0f, -12.0f, -16.0f), self->angles.y));
-						self.set (&qfields::ad_bbmins, QV(OFS_RETURN));
+						self.set (&qfields::ad_bbmins, qc::ad_mathlib_vectorotateZ(glm::vec3(-20.0f, -12.0f, -16.0f), self->angles.y));
 						// if (self.ad_bbmins_x > -16) self.ad_bbmins_x = -16;
 						if (self->ad_bbmins.x > -16.0f)
 						{
@@ -3402,8 +3386,7 @@ void ad_misc_breakable_pot_setup ()
 							QSETF(G->self, fld::ad_bbmins_y, 458292, -16.0f);
 						}
 						// self.ad_bbmaxs = ad_mathlib_vectorotateZ('20 12 12', self.angles_y);
-						QSETV(OFS_RETURN, qc::ad_mathlib_vectorotateZ(glm::vec3(20.0f, 12.0f, 12.0f), self->angles.y));
-						self.set (&qfields::ad_bbmaxs, QV(OFS_RETURN));
+						self.set (&qfields::ad_bbmaxs, qc::ad_mathlib_vectorotateZ(glm::vec3(20.0f, 12.0f, 12.0f), self->angles.y));
 						// if (self.ad_bbmaxs_x < 16) self.ad_bbmaxs_x = 16;
 						if (self->ad_bbmaxs.x < 16.0f)
 						{

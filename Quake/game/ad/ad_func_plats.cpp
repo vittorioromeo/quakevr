@@ -641,7 +641,7 @@ void ad_plat_hit_bottom ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_plat_hit_bottom);
 	// void() ad_plat_hit_bottom = { ad_func_plat_hit_bottom(); };
-	QCPP_CALL(524455, 0, qct::ad_func_plat_hit_bottom);
+	qc::ad_func_plat_hit_bottom ();
 }
 } // namespace qc
 

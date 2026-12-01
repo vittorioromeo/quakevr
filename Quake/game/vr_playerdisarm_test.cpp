@@ -113,7 +113,7 @@ void VR_PDT_End ()
 	I(OFS_PARM0) = QSTR(72014, "vr_mock_hand main; vr_mock_hand off\n");
 	QCPP_BUILTIN(679538, 1, 39); // localcmd
 	// VR_Test_Verdict();
-	QCPP_CALL(679539, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_pdt_on = 0;
 	G->vr_pdt_on = 0.0f;
 	// cvar_set("vr_pd_test", "0");
@@ -798,8 +798,7 @@ void VR_PDT_Melee (int p)
 		return;
 	}
 	// cvar_set("vr_agrunt_vol_blow", ftos(vr_pdt_volblow));
-	bi::ftos (G->vr_pdt_volblow);
-	bi::cvar_set (QSTRS(51483, "vr_agrunt_vol_blow"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51483, "vr_agrunt_vol_blow"), Str (QI (bi::ftos (G->vr_pdt_volblow).bits ())));
 	// VR_PDT_End();
 	qc::VR_PDT_End();
 	// };
@@ -1042,8 +1041,7 @@ void VR_PDT_Rules (int p)
 	// if(k == 9) { cvar_set("vr_player_disarm_jolts", ftos(vr_pdt_jolts)); }
 	if (k == 9.0f)
 	{
-		bi::ftos (G->vr_pdt_jolts);
-		bi::cvar_set (QSTRS(52785, "vr_player_disarm_jolts"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52785, "vr_player_disarm_jolts"), Str (QI (bi::ftos (G->vr_pdt_jolts).bits ())));
 	}
 	// if(vr_wpn_dropped != world && !held)
 	if ((G->vr_wpn_dropped != G->world) && (!held))
@@ -1189,8 +1187,7 @@ void VR_PlayerDisarmTest_Frame ()
 		if (QI(t0))
 		{
 			// cvar_set("vr_agrunt_vol_blow", ftos(vr_pdt_volblow));
-			bi::ftos (G->vr_pdt_volblow);
-			bi::cvar_set (QSTRS(51483, "vr_agrunt_vol_blow"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51483, "vr_agrunt_vol_blow"), Str (QI (bi::ftos (G->vr_pdt_volblow).bits ())));
 		}
 		// VR_PDT_End();
 		qc::VR_PDT_End();

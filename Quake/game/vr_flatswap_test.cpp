@@ -476,7 +476,7 @@ void VR_FSW_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_End);
 	// VR_Test_Verdict();
-	QCPP_CALL(331807, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_fsw_on = 0;
 	G->vr_fsw_on = 0.0f;
 	// cvar_set("vr_flatswap_test", "0");
@@ -653,7 +653,7 @@ void VR_FSW_PressWatched ()
 	I(OFS_PARM1) = QSTR(54936, "-1");
 	QCPP_BUILTIN(331935, 2, 49); // cvar_set
 	// VR_FSW_Press();
-	QCPP_CALL(331936, 0, qct::VR_FSW_Press);
+	qc::VR_FSW_Press ();
 	// };
 }
 
@@ -733,8 +733,7 @@ void VR_FSW_Melee (int p, float first)
 			return;
 		}
 		// cvar_set("vr_flat_melee_2h", ftos(vr_fsw_stance));
-		bi::ftos (G->vr_fsw_stance);
-		bi::cvar_set (QSTRS(60807, "vr_flat_melee_2h"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(60807, "vr_flat_melee_2h"), Str (QI (bi::ftos (G->vr_fsw_stance).bits ())));
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
 		qc::VR_FSW_Give(p, G->cVR_OffHand, 0.0f);
 		// if(kind)
@@ -1984,17 +1983,12 @@ void VR_FSW_NumKeys (int p)
 			return;
 		}
 		// string hols = sprintf("%g %g %g %g %g %g", VR_FNK_Hol(p, 0), VR_FNK_Hol(p, 1), VR_FNK_Hol(p, 2), VR_FNK_Hol(p, 3),
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 0.0f);
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 1.0f);
-		t1 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 2.0f);
-		t2 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 3.0f);
+		t0 = qc::VR_FNK_Hol(p, 0.0f);
+		t1 = qc::VR_FNK_Hol(p, 1.0f);
+		t2 = qc::VR_FNK_Hol(p, 2.0f);
 		// VR_FNK_Hol(p, 4), VR_FNK_Hol(p, 5));
-		t3 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 4.0f);
-		t4 = F(OFS_RETURN);
+		t3 = qc::VR_FNK_Hol(p, 3.0f);
+		t4 = qc::VR_FNK_Hol(p, 4.0f);
 		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 5.0f);
 		hols = bi::sprintf (QSTRS(60855, "%g %g %g %g %g %g"), t0, t1, t2, t3, t4, F(OFS_RETURN)).id ();
 		// VR_Test_Check(VR_FNK_Matches(p), sprintf("step %g, %s (left %g, right %g; holsters %s)", vr_fsw_case, vr_fnk_what,

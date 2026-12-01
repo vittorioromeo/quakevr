@@ -162,8 +162,7 @@ float ad_mammoth_FindTarget ()
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// if (self.state == ad_MM_LOCKED) return ad_FALSE;
 	if (self->state == G->cVR_OffHand)
 	{
@@ -422,8 +421,7 @@ void ad_mammothshield_update ()
 		// self.ad_part_vel = '0 0 4';  // Move upwards ... gradually
 		self.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 4.0f));
 		// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-		I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->VR_ATT_DAGGER_);
-		self.set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->VR_ATT_DAGGER_)));
 	}
 	// if (self.ad_estate == ad_ESTATE_DISABLE) ad_mammothshield_switchoff();
 	if (self->ad_estate == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -487,8 +485,7 @@ void ad_mammothshield_setup ()
 		return;
 	}
 	// self.ad_attachment = spawn();
-	bi::spawn ();
-	self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_attachment, bi::spawn ());
 	// self.ad_attachment.owner = self;
 	Ent (self->ad_attachment).set (&qfields::owner, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -2983,8 +2980,7 @@ void ad_mammoth_framecheck ()
 	// if (!self.ad_tno1) self.ad_tno1 = ad_mammoth_devmarker();
 	if (!self->ad_tno1)
 	{
-		I(OFS_RETURN) = qc::ad_mammoth_devmarker();
-		self.set (&qfields::ad_tno1, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_tno1, game::Ent (qc::ad_mammoth_devmarker()));
 	}
 	// setorigin(self.ad_tno1, self.ad_finaldest);
 	bi::setorigin (self->ad_tno1, self->ad_finaldest);
@@ -3529,8 +3525,7 @@ void ad_mammoth_start ()
 	if (QI(QCPP_SNE(self->ad_tethertarget, QSTR(53425, ""))))
 	{
 		// self.ad_movelast = find( world, targetname, self.ad_tethertarget);
-		bi::find (G->world, fld::targetname, self->ad_tethertarget);
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_tethertarget));
 		// if (!self.ad_movelast) self.ad_tethertarget = "";
 		if (!self->ad_movelast)
 		{
@@ -3541,8 +3536,7 @@ void ad_mammoth_start ()
 	if (QCPP_SEQ(self->ad_tethertarget, QSTR(53425, "")))
 	{
 		// self.ad_movelast = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::spawn ());
 		// self.ad_movelast.owner = self;
 		Ent (self->ad_movelast).set (&qfields::owner, G->self);
 		// self.ad_movelast.targetname = "mammoth_pole1";

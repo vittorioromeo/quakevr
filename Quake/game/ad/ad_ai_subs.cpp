@@ -645,8 +645,7 @@ void ad_HuntTarget ()
 	// self.goalentity = self.enemy; // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = self.ad_th_run;
@@ -721,8 +720,7 @@ s470535:
 		if (QCPP_SEQ(E(self->enemy)->targetname, self->ad_sighttarget))
 		{
 			// self.ad_oldenemy = find(world, targetname, self.ad_sighttarget);
-			bi::find (G->world, fld::targetname, self->ad_sighttarget);
-			self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->ad_sighttarget));
 			// if (self.ad_oldenemy.health > 0) {
 			if (E(self->ad_oldenemy)->health > 0.0f)
 			{
@@ -813,8 +811,7 @@ void ad_FoundHuntTarget (float ad_wakeupothers)
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ad_SUB_AttackFinished (1);    // wait a while before first attack
 	qc::ad_SUB_AttackFinished(1.0f);
 	// };
@@ -1060,8 +1057,7 @@ void ad_ai_face ()
 		return;
 	}
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ChangeYaw ();     // Done in code
 	bi::ChangeYaw ();
 	// };
@@ -1186,8 +1182,7 @@ float ad_ai_trackenemy ()
 	if (QI(t0))
 	{
 		// self.ad_attack_track = ad_SUB_orgEnemyTarget();
-		QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
-		self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
+		self.set (&qfields::ad_attack_track, qc::ad_SUB_orgEnemyTarget());
 		// ad_ai_face();
 		qc::ad_ai_face();
 		// return ad_TRUE;
@@ -1265,8 +1260,7 @@ void ad_ai_charge_side ()
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	self.set (&qfields::vr_melee_time, G->time);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// VR_MeleeArc_TurnBegin(); ChangeYaw (); VR_MeleeArc_TurnEnd(); // AD support: melee arc: the swing's turn held (fight.qc)
 	qc::VR_MeleeArc_TurnBegin();
 	bi::ChangeYaw ();
@@ -1388,8 +1382,7 @@ void ad_ai_run_slide (float ad_dist)
 	float ad_ofs;
 	int t0;
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ChangeYaw ();      // Code function
 	bi::ChangeYaw ();
 	// if (self.lefty > 0) ad_ofs = 90;
@@ -1409,8 +1402,7 @@ void ad_ai_run_slide (float ad_dist)
 		return;
 	}
 	// self.lefty = rint(1 - self.lefty);
-	F(OFS_RETURN) = qbi::rint(1.0f - self->lefty);
-	self.set (&qfields::lefty, F(OFS_RETURN));
+	self.set (&qfields::lefty, qbi::rint(1.0f - self->lefty));
 	// if (ad_walkmove (self.ideal_yaw - ad_ofs, ad_dist)) return;
 	t0 = QI(qc::ad_walkmove(self->ideal_yaw - ad_ofs, ad_dist) != 0.0f);
 	if (t0)
@@ -1438,8 +1430,7 @@ void ad_ai_run_sidestep (float ad_dist)
 		t0 = t0 + t1;
 		self.set (&qfields::ad_attack_sidestep, t0);
 		// self.lefty = rint(1 - self.lefty);
-		F(OFS_RETURN) = qbi::rint(1.0f - self->lefty);
-		self.set (&qfields::lefty, F(OFS_RETURN));
+		self.set (&qfields::lefty, qbi::rint(1.0f - self->lefty));
 	}
 	// if (self.lefty > 0) ad_ofs = 85;
 	if (self->lefty > 0.0f)
@@ -2011,8 +2002,7 @@ void ad_ai_shockwave_think ()
 	const Ent self = game::self ();
 	float t0;
 	// self.wait = rint((time - self.ltime)*10);
-	F(OFS_RETURN) = qbi::rint((G->time - self->ltime) * 10.0f);
-	self.set (&qfields::wait, F(OFS_RETURN));
+	self.set (&qfields::wait, qbi::rint((G->time - self->ltime) * 10.0f));
 	// if (self.wait > 6) ad_SUB_Remove();
 	if (self->wait > 6.0f)
 	{

@@ -287,8 +287,7 @@ void BotNav_Stop (int why)
 	// ClearMyRoute();
 	qc::ClearMyRoute();
 	// self.last_way = FindWayPoint(self.current_way);
-	I(OFS_RETURN) = qc::FindWayPoint(QI(self->current_way.bits ()));
-	self.set (&qfields::last_way, Ent (I(OFS_RETURN)));
+	self.set (&qfields::last_way, game::Ent (qc::FindWayPoint(QI(self->current_way.bits ()))));
 	// };
 }
 

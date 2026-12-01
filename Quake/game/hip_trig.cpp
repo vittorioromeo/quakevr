@@ -152,7 +152,7 @@ void keytrigger_touch ()
 	// activator = other;
 	G->activator = G->other;
 	// keytrigger_use();
-	QCPP_CALL(378276, 0, qct::keytrigger_use);
+	qc::keytrigger_use ();
 	// };
 }
 

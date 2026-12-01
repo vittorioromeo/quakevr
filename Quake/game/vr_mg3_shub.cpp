@@ -314,8 +314,7 @@ float MG3_FlatDot (glm::vec3 a, glm::vec3 b)
 	// b_z = 0;
 	b.z = 0.0f;
 	// return normalize(a) * normalize(b);
-	QSETV(OFS_RETURN, qbi::normalize(a));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(a);
 	t0 = qdot(v0, qbi::normalize(b));
 	return t0;
 }
@@ -366,17 +365,11 @@ void MG3_Shub_CountMonster ()
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QCPP_CALL(408943, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_ALL, STAT_TOTALMONSTERS);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->IID_EMPATHY_SHIELDS_;
-	QCPP_CALL(408946, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_EMPATHY_SHIELDS_);
 	// WriteLong(MSG_ALL, total_monsters);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->total_monsters;
-	QCPP_CALL(408949, 2, qct::WriteLong);
+	qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
 	// };
 }
 
@@ -387,7 +380,7 @@ void oldnew_idle1 ()
 	const FnFrame frame (fnum::oldnew_idle1);
 	// void() oldnew_idle1        =[      $old1,  oldnew_idle2       ] {ai_stand();};
 	QCPP_STATE(0.0f, G->oldnew_idle2);
-	QCPP_CALL(408952, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:132
@@ -397,7 +390,7 @@ void oldnew_idle2 ()
 	const FnFrame frame (fnum::oldnew_idle2);
 	// void() oldnew_idle2        =[      $old2,  oldnew_idle3       ] {ai_stand();};
 	QCPP_STATE(1.0f, G->oldnew_idle3);
-	QCPP_CALL(408955, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:133
@@ -407,7 +400,7 @@ void oldnew_idle3 ()
 	const FnFrame frame (fnum::oldnew_idle3);
 	// void() oldnew_idle3        =[      $old3,  oldnew_idle4       ] {ai_stand();};
 	QCPP_STATE(2.0f, G->oldnew_idle4);
-	QCPP_CALL(408958, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:134
@@ -417,7 +410,7 @@ void oldnew_idle4 ()
 	const FnFrame frame (fnum::oldnew_idle4);
 	// void() oldnew_idle4        =[      $old4,  oldnew_idle5       ] {ai_stand();};
 	QCPP_STATE(3.0f, G->oldnew_idle5);
-	QCPP_CALL(408961, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:135
@@ -427,7 +420,7 @@ void oldnew_idle5 ()
 	const FnFrame frame (fnum::oldnew_idle5);
 	// void() oldnew_idle5        =[      $old5,  oldnew_idle6       ] {ai_stand();};
 	QCPP_STATE(4.0f, G->oldnew_idle6);
-	QCPP_CALL(408964, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:136
@@ -437,7 +430,7 @@ void oldnew_idle6 ()
 	const FnFrame frame (fnum::oldnew_idle6);
 	// void() oldnew_idle6        =[      $old6,  oldnew_idle7       ] {ai_stand();};
 	QCPP_STATE(5.0f, G->oldnew_idle7);
-	QCPP_CALL(408967, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:137
@@ -447,7 +440,7 @@ void oldnew_idle7 ()
 	const FnFrame frame (fnum::oldnew_idle7);
 	// void() oldnew_idle7        =[      $old7,  oldnew_idle8       ] {ai_stand();};
 	QCPP_STATE(6.0f, G->oldnew_idle8);
-	QCPP_CALL(408970, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:138
@@ -457,7 +450,7 @@ void oldnew_idle8 ()
 	const FnFrame frame (fnum::oldnew_idle8);
 	// void() oldnew_idle8        =[      $old8,  oldnew_idle9       ] {ai_stand();};
 	QCPP_STATE(7.0f, G->oldnew_idle9);
-	QCPP_CALL(408973, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:139
@@ -467,7 +460,7 @@ void oldnew_idle9 ()
 	const FnFrame frame (fnum::oldnew_idle9);
 	// void() oldnew_idle9        =[      $old9,  oldnew_idle10      ] {ai_stand();};
 	QCPP_STATE(8.0f, G->oldnew_idle10);
-	QCPP_CALL(408976, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:140
@@ -477,7 +470,7 @@ void oldnew_idle10 ()
 	const FnFrame frame (fnum::oldnew_idle10);
 	// void() oldnew_idle10       =[      $old10, oldnew_idle11      ] {ai_stand();};
 	QCPP_STATE(9.0f, G->oldnew_idle11);
-	QCPP_CALL(408979, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:141
@@ -487,7 +480,7 @@ void oldnew_idle11 ()
 	const FnFrame frame (fnum::oldnew_idle11);
 	// void() oldnew_idle11       =[      $old11, oldnew_idle12      ] {ai_stand();};
 	QCPP_STATE(10.0f, G->oldnew_idle12);
-	QCPP_CALL(408982, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:142
@@ -497,7 +490,7 @@ void oldnew_idle12 ()
 	const FnFrame frame (fnum::oldnew_idle12);
 	// void() oldnew_idle12       =[      $old12, oldnew_idle13      ] {ai_stand();};
 	QCPP_STATE(11.0f, G->oldnew_idle13);
-	QCPP_CALL(408985, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:143
@@ -507,7 +500,7 @@ void oldnew_idle13 ()
 	const FnFrame frame (fnum::oldnew_idle13);
 	// void() oldnew_idle13       =[      $old13, oldnew_idle14      ] {ai_stand();};
 	QCPP_STATE(12.0f, G->oldnew_idle14);
-	QCPP_CALL(408988, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:144
@@ -517,7 +510,7 @@ void oldnew_idle14 ()
 	const FnFrame frame (fnum::oldnew_idle14);
 	// void() oldnew_idle14       =[      $old14, oldnew_idle15      ] {ai_stand();};
 	QCPP_STATE(13.0f, G->oldnew_idle15);
-	QCPP_CALL(408991, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:145
@@ -527,7 +520,7 @@ void oldnew_idle15 ()
 	const FnFrame frame (fnum::oldnew_idle15);
 	// void() oldnew_idle15       =[      $old15, oldnew_idle16      ] {ai_stand();};
 	QCPP_STATE(14.0f, G->oldnew_idle16);
-	QCPP_CALL(408994, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:146
@@ -537,7 +530,7 @@ void oldnew_idle16 ()
 	const FnFrame frame (fnum::oldnew_idle16);
 	// void() oldnew_idle16       =[      $old16, oldnew_idle17      ] {ai_stand();};
 	QCPP_STATE(15.0f, G->oldnew_idle17);
-	QCPP_CALL(408997, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:147
@@ -547,7 +540,7 @@ void oldnew_idle17 ()
 	const FnFrame frame (fnum::oldnew_idle17);
 	// void() oldnew_idle17       =[      $old17, oldnew_idle18      ] {ai_stand();};
 	QCPP_STATE(16.0f, G->oldnew_idle18);
-	QCPP_CALL(409000, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:148
@@ -557,7 +550,7 @@ void oldnew_idle18 ()
 	const FnFrame frame (fnum::oldnew_idle18);
 	// void() oldnew_idle18       =[      $old18, oldnew_idle19      ] {ai_stand();};
 	QCPP_STATE(17.0f, G->oldnew_idle19);
-	QCPP_CALL(409003, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:149
@@ -567,7 +560,7 @@ void oldnew_idle19 ()
 	const FnFrame frame (fnum::oldnew_idle19);
 	// void() oldnew_idle19       =[      $old19, oldnew_idle20      ] {ai_stand();};
 	QCPP_STATE(18.0f, G->oldnew_idle20);
-	QCPP_CALL(409006, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:150
@@ -577,7 +570,7 @@ void oldnew_idle20 ()
 	const FnFrame frame (fnum::oldnew_idle20);
 	// void() oldnew_idle20       =[      $old20, oldnew_idle21      ] {ai_stand();};
 	QCPP_STATE(19.0f, G->oldnew_idle21);
-	QCPP_CALL(409009, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:151
@@ -587,7 +580,7 @@ void oldnew_idle21 ()
 	const FnFrame frame (fnum::oldnew_idle21);
 	// void() oldnew_idle21       =[      $old21, oldnew_idle22      ] {ai_stand();};
 	QCPP_STATE(20.0f, G->oldnew_idle22);
-	QCPP_CALL(409012, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:152
@@ -597,7 +590,7 @@ void oldnew_idle22 ()
 	const FnFrame frame (fnum::oldnew_idle22);
 	// void() oldnew_idle22       =[      $old22, oldnew_idle23      ] {ai_stand();};
 	QCPP_STATE(21.0f, G->oldnew_idle23);
-	QCPP_CALL(409015, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:153
@@ -607,7 +600,7 @@ void oldnew_idle23 ()
 	const FnFrame frame (fnum::oldnew_idle23);
 	// void() oldnew_idle23       =[      $old23, oldnew_idle24      ] {ai_stand();};
 	QCPP_STATE(22.0f, G->oldnew_idle24);
-	QCPP_CALL(409018, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:154
@@ -617,7 +610,7 @@ void oldnew_idle24 ()
 	const FnFrame frame (fnum::oldnew_idle24);
 	// void() oldnew_idle24       =[      $old24, oldnew_idle25      ] {ai_stand();};
 	QCPP_STATE(23.0f, G->oldnew_idle25);
-	QCPP_CALL(409021, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:155
@@ -627,7 +620,7 @@ void oldnew_idle25 ()
 	const FnFrame frame (fnum::oldnew_idle25);
 	// void() oldnew_idle25       =[      $old25, oldnew_idle26      ] {ai_stand();};
 	QCPP_STATE(24.0f, G->oldnew_idle26);
-	QCPP_CALL(409024, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:156
@@ -637,7 +630,7 @@ void oldnew_idle26 ()
 	const FnFrame frame (fnum::oldnew_idle26);
 	// void() oldnew_idle26       =[      $old26, oldnew_idle27      ] {ai_stand();};
 	QCPP_STATE(25.0f, G->oldnew_idle27);
-	QCPP_CALL(409027, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:157
@@ -647,7 +640,7 @@ void oldnew_idle27 ()
 	const FnFrame frame (fnum::oldnew_idle27);
 	// void() oldnew_idle27       =[      $old27, oldnew_idle28      ] {ai_stand();};
 	QCPP_STATE(26.0f, G->oldnew_idle28);
-	QCPP_CALL(409030, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:158
@@ -657,7 +650,7 @@ void oldnew_idle28 ()
 	const FnFrame frame (fnum::oldnew_idle28);
 	// void() oldnew_idle28       =[      $old28, oldnew_idle29      ] {ai_stand();};
 	QCPP_STATE(27.0f, G->oldnew_idle29);
-	QCPP_CALL(409033, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:159
@@ -667,7 +660,7 @@ void oldnew_idle29 ()
 	const FnFrame frame (fnum::oldnew_idle29);
 	// void() oldnew_idle29       =[      $old29, oldnew_idle30      ] {ai_stand();};
 	QCPP_STATE(28.0f, G->oldnew_idle30);
-	QCPP_CALL(409036, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:160
@@ -677,7 +670,7 @@ void oldnew_idle30 ()
 	const FnFrame frame (fnum::oldnew_idle30);
 	// void() oldnew_idle30       =[      $old30, oldnew_idle31      ] {ai_stand();};
 	QCPP_STATE(29.0f, G->oldnew_idle31);
-	QCPP_CALL(409039, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:161
@@ -687,7 +680,7 @@ void oldnew_idle31 ()
 	const FnFrame frame (fnum::oldnew_idle31);
 	// void() oldnew_idle31       =[      $old31, oldnew_idle32      ] {ai_stand();};
 	QCPP_STATE(30.0f, G->oldnew_idle32);
-	QCPP_CALL(409042, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:162
@@ -697,7 +690,7 @@ void oldnew_idle32 ()
 	const FnFrame frame (fnum::oldnew_idle32);
 	// void() oldnew_idle32       =[      $old32, oldnew_idle33      ] {ai_stand();};
 	QCPP_STATE(31.0f, G->oldnew_idle33);
-	QCPP_CALL(409045, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:163
@@ -707,7 +700,7 @@ void oldnew_idle33 ()
 	const FnFrame frame (fnum::oldnew_idle33);
 	// void() oldnew_idle33       =[      $old33, oldnew_idle34      ] {ai_stand();};
 	QCPP_STATE(32.0f, G->oldnew_idle34);
-	QCPP_CALL(409048, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:164
@@ -717,7 +710,7 @@ void oldnew_idle34 ()
 	const FnFrame frame (fnum::oldnew_idle34);
 	// void() oldnew_idle34       =[      $old34, oldnew_idle35      ] {ai_stand();};
 	QCPP_STATE(33.0f, G->oldnew_idle35);
-	QCPP_CALL(409051, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:165
@@ -727,7 +720,7 @@ void oldnew_idle35 ()
 	const FnFrame frame (fnum::oldnew_idle35);
 	// void() oldnew_idle35       =[      $old35, oldnew_idle36      ] {ai_stand();};
 	QCPP_STATE(34.0f, G->oldnew_idle36);
-	QCPP_CALL(409054, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:166
@@ -737,7 +730,7 @@ void oldnew_idle36 ()
 	const FnFrame frame (fnum::oldnew_idle36);
 	// void() oldnew_idle36       =[      $old36, oldnew_idle37      ] {ai_stand();};
 	QCPP_STATE(35.0f, G->oldnew_idle37);
-	QCPP_CALL(409057, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:167
@@ -747,7 +740,7 @@ void oldnew_idle37 ()
 	const FnFrame frame (fnum::oldnew_idle37);
 	// void() oldnew_idle37       =[      $old37, oldnew_idle38      ] {ai_stand();};
 	QCPP_STATE(36.0f, G->oldnew_idle38);
-	QCPP_CALL(409060, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:168
@@ -757,7 +750,7 @@ void oldnew_idle38 ()
 	const FnFrame frame (fnum::oldnew_idle38);
 	// void() oldnew_idle38       =[      $old38, oldnew_idle39      ] {ai_stand();};
 	QCPP_STATE(37.0f, G->oldnew_idle39);
-	QCPP_CALL(409063, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:169
@@ -767,7 +760,7 @@ void oldnew_idle39 ()
 	const FnFrame frame (fnum::oldnew_idle39);
 	// void() oldnew_idle39       =[      $old39, oldnew_idle40      ] {ai_stand();};
 	QCPP_STATE(38.0f, G->oldnew_idle40);
-	QCPP_CALL(409066, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:170
@@ -777,7 +770,7 @@ void oldnew_idle40 ()
 	const FnFrame frame (fnum::oldnew_idle40);
 	// void() oldnew_idle40       =[      $old40, oldnew_idle41      ] {ai_stand();};
 	QCPP_STATE(39.0f, G->oldnew_idle41);
-	QCPP_CALL(409069, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:171
@@ -787,7 +780,7 @@ void oldnew_idle41 ()
 	const FnFrame frame (fnum::oldnew_idle41);
 	// void() oldnew_idle41       =[      $old41, oldnew_idle42      ] {ai_stand();};
 	QCPP_STATE(40.0f, G->oldnew_idle42);
-	QCPP_CALL(409072, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:172
@@ -797,7 +790,7 @@ void oldnew_idle42 ()
 	const FnFrame frame (fnum::oldnew_idle42);
 	// void() oldnew_idle42       =[      $old42, oldnew_idle43      ] {ai_stand();};
 	QCPP_STATE(41.0f, G->oldnew_idle43);
-	QCPP_CALL(409075, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:173
@@ -807,7 +800,7 @@ void oldnew_idle43 ()
 	const FnFrame frame (fnum::oldnew_idle43);
 	// void() oldnew_idle43       =[      $old43, oldnew_idle44      ] {ai_stand();};
 	QCPP_STATE(42.0f, G->oldnew_idle44);
-	QCPP_CALL(409078, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:174
@@ -817,7 +810,7 @@ void oldnew_idle44 ()
 	const FnFrame frame (fnum::oldnew_idle44);
 	// void() oldnew_idle44       =[      $old44, oldnew_idle45      ] {ai_stand();};
 	QCPP_STATE(43.0f, G->oldnew_idle45);
-	QCPP_CALL(409081, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:175
@@ -827,7 +820,7 @@ void oldnew_idle45 ()
 	const FnFrame frame (fnum::oldnew_idle45);
 	// void() oldnew_idle45       =[      $old45, oldnew_idle46      ] {ai_stand();};
 	QCPP_STATE(44.0f, G->oldnew_idle46);
-	QCPP_CALL(409084, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:176
@@ -837,7 +830,7 @@ void oldnew_idle46 ()
 	const FnFrame frame (fnum::oldnew_idle46);
 	// void() oldnew_idle46       =[      $old46, oldnew_idle1       ] {ai_stand();};
 	QCPP_STATE(45.0f, G->oldnew_idle1);
-	QCPP_CALL(409087, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_shub.qc:178
@@ -859,7 +852,7 @@ void oldnew_walk2 ()
 	const FnFrame frame (fnum::oldnew_walk2);
 	// void() oldnew_walk2        =[      $old2,  oldnew_walk3       ] {ai_face();};
 	QCPP_STATE(1.0f, G->oldnew_walk3);
-	QCPP_CALL(409095, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:180
@@ -869,7 +862,7 @@ void oldnew_walk3 ()
 	const FnFrame frame (fnum::oldnew_walk3);
 	// void() oldnew_walk3        =[      $old3,  oldnew_walk4       ] {ai_face();};
 	QCPP_STATE(2.0f, G->oldnew_walk4);
-	QCPP_CALL(409098, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:181
@@ -879,7 +872,7 @@ void oldnew_walk4 ()
 	const FnFrame frame (fnum::oldnew_walk4);
 	// void() oldnew_walk4        =[      $old4,  oldnew_walk5       ] {ai_face();};
 	QCPP_STATE(3.0f, G->oldnew_walk5);
-	QCPP_CALL(409101, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:182
@@ -889,7 +882,7 @@ void oldnew_walk5 ()
 	const FnFrame frame (fnum::oldnew_walk5);
 	// void() oldnew_walk5        =[      $old5,  oldnew_walk6       ] {ai_face();};
 	QCPP_STATE(4.0f, G->oldnew_walk6);
-	QCPP_CALL(409104, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:183
@@ -899,7 +892,7 @@ void oldnew_walk6 ()
 	const FnFrame frame (fnum::oldnew_walk6);
 	// void() oldnew_walk6        =[      $old6,  oldnew_walk7       ] {ai_face();};
 	QCPP_STATE(5.0f, G->oldnew_walk7);
-	QCPP_CALL(409107, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:184
@@ -909,7 +902,7 @@ void oldnew_walk7 ()
 	const FnFrame frame (fnum::oldnew_walk7);
 	// void() oldnew_walk7        =[      $old7,  oldnew_walk8       ] {ai_face();};
 	QCPP_STATE(6.0f, G->oldnew_walk8);
-	QCPP_CALL(409110, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:185
@@ -919,7 +912,7 @@ void oldnew_walk8 ()
 	const FnFrame frame (fnum::oldnew_walk8);
 	// void() oldnew_walk8        =[      $old8,  oldnew_walk9       ] {ai_face();};
 	QCPP_STATE(7.0f, G->oldnew_walk9);
-	QCPP_CALL(409113, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:186
@@ -929,7 +922,7 @@ void oldnew_walk9 ()
 	const FnFrame frame (fnum::oldnew_walk9);
 	// void() oldnew_walk9        =[      $old9,  oldnew_walk10      ] {ai_face();};
 	QCPP_STATE(8.0f, G->oldnew_walk10);
-	QCPP_CALL(409116, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:187
@@ -939,7 +932,7 @@ void oldnew_walk10 ()
 	const FnFrame frame (fnum::oldnew_walk10);
 	// void() oldnew_walk10       =[      $old10, oldnew_walk11      ] {ai_face();};
 	QCPP_STATE(9.0f, G->oldnew_walk11);
-	QCPP_CALL(409119, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:188
@@ -949,7 +942,7 @@ void oldnew_walk11 ()
 	const FnFrame frame (fnum::oldnew_walk11);
 	// void() oldnew_walk11       =[      $old11, oldnew_walk12      ] {ai_face();};
 	QCPP_STATE(10.0f, G->oldnew_walk12);
-	QCPP_CALL(409122, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:189
@@ -959,7 +952,7 @@ void oldnew_walk12 ()
 	const FnFrame frame (fnum::oldnew_walk12);
 	// void() oldnew_walk12       =[      $old12, oldnew_walk13      ] {ai_face();};
 	QCPP_STATE(11.0f, G->oldnew_walk13);
-	QCPP_CALL(409125, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:190
@@ -969,7 +962,7 @@ void oldnew_walk13 ()
 	const FnFrame frame (fnum::oldnew_walk13);
 	// void() oldnew_walk13       =[      $old13, oldnew_walk14      ] {ai_face();};
 	QCPP_STATE(12.0f, G->oldnew_walk14);
-	QCPP_CALL(409128, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:191
@@ -979,8 +972,8 @@ void oldnew_walk14 ()
 	const FnFrame frame (fnum::oldnew_walk14);
 	// void() oldnew_walk14       =[      $old14, oldnew_walk15      ] {ai_face(); oldnew_attack();};
 	QCPP_STATE(13.0f, G->oldnew_walk15);
-	QCPP_CALL(409131, 0, qct::ai_face);
-	QCPP_CALL(409132, 0, qct::oldnew_attack);
+	qc::ai_face ();
+	qc::oldnew_attack ();
 }
 
 // vr_mg3_shub.qc:192
@@ -990,7 +983,7 @@ void oldnew_walk15 ()
 	const FnFrame frame (fnum::oldnew_walk15);
 	// void() oldnew_walk15       =[      $old15, oldnew_walk16      ] {ai_face();};
 	QCPP_STATE(14.0f, G->oldnew_walk16);
-	QCPP_CALL(409135, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:193
@@ -1000,7 +993,7 @@ void oldnew_walk16 ()
 	const FnFrame frame (fnum::oldnew_walk16);
 	// void() oldnew_walk16       =[      $old16, oldnew_walk17      ] {ai_face();};
 	QCPP_STATE(15.0f, G->oldnew_walk17);
-	QCPP_CALL(409138, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:194
@@ -1010,7 +1003,7 @@ void oldnew_walk17 ()
 	const FnFrame frame (fnum::oldnew_walk17);
 	// void() oldnew_walk17       =[      $old17, oldnew_walk18      ] {ai_face();};
 	QCPP_STATE(16.0f, G->oldnew_walk18);
-	QCPP_CALL(409141, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:195
@@ -1020,7 +1013,7 @@ void oldnew_walk18 ()
 	const FnFrame frame (fnum::oldnew_walk18);
 	// void() oldnew_walk18       =[      $old18, oldnew_walk19      ] {ai_face();};
 	QCPP_STATE(17.0f, G->oldnew_walk19);
-	QCPP_CALL(409144, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:196
@@ -1030,7 +1023,7 @@ void oldnew_walk19 ()
 	const FnFrame frame (fnum::oldnew_walk19);
 	// void() oldnew_walk19       =[      $old19, oldnew_walk20      ] {ai_face();};
 	QCPP_STATE(18.0f, G->oldnew_walk20);
-	QCPP_CALL(409147, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:197
@@ -1040,7 +1033,7 @@ void oldnew_walk20 ()
 	const FnFrame frame (fnum::oldnew_walk20);
 	// void() oldnew_walk20       =[      $old20, oldnew_walk21      ] {ai_face();};
 	QCPP_STATE(19.0f, G->oldnew_walk21);
-	QCPP_CALL(409150, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:198
@@ -1050,11 +1043,8 @@ void oldnew_walk21 ()
 	const FnFrame frame (fnum::oldnew_walk21);
 	// void() oldnew_walk21       =[      $old21, oldnew_walk22      ] {ai_face(); oldnew_autogun_check(1, 0.05, 1);};
 	QCPP_STATE(20.0f, G->oldnew_walk22);
-	QCPP_CALL(409153, 0, qct::ai_face);
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = 0.0500000007f;
-	F(OFS_PARM2) = 1.0f;
-	QCPP_CALL(409157, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::oldnew_autogun_check (1.0f, 0.0500000007f, 1.0f);
 }
 
 // vr_mg3_shub.qc:199
@@ -1064,11 +1054,8 @@ void oldnew_walk22 ()
 	const FnFrame frame (fnum::oldnew_walk22);
 	// void() oldnew_walk22       =[      $old22, oldnew_walk23      ] {ai_face(); oldnew_autogun_check(1, 0, 2);};
 	QCPP_STATE(21.0f, G->oldnew_walk23);
-	QCPP_CALL(409160, 0, qct::ai_face);
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = 0.0f;
-	F(OFS_PARM2) = 2.0f;
-	QCPP_CALL(409164, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::oldnew_autogun_check (1.0f, 0.0f, 2.0f);
 }
 
 // vr_mg3_shub.qc:200
@@ -1078,12 +1065,9 @@ void oldnew_walk23 ()
 	const FnFrame frame (fnum::oldnew_walk23);
 	// void() oldnew_walk23       =[      $old23, oldnew_walk24      ] {ai_face(); MG3_SZombie_Raise(); oldnew_autogun_check(1, -0.05, 3);};
 	QCPP_STATE(22.0f, G->oldnew_walk24);
-	QCPP_CALL(409167, 0, qct::ai_face);
-	QCPP_CALL(409168, 0, qct::MG3_SZombie_Raise);
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = -0.0500000007f;
-	F(OFS_PARM2) = 3.0f;
-	QCPP_CALL(409172, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::MG3_SZombie_Raise ();
+	qc::oldnew_autogun_check (1.0f, -0.0500000007f, 3.0f);
 }
 
 // vr_mg3_shub.qc:201
@@ -1093,11 +1077,8 @@ void oldnew_walk24 ()
 	const FnFrame frame (fnum::oldnew_walk24);
 	// void() oldnew_walk24       =[      $old24, oldnew_walk25      ] {ai_face(); oldnew_autogun_check(1, -0.1, 4);};
 	QCPP_STATE(23.0f, G->oldnew_walk25);
-	QCPP_CALL(409175, 0, qct::ai_face);
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = -0.100000001f;
-	F(OFS_PARM2) = 4.0f;
-	QCPP_CALL(409179, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::oldnew_autogun_check (1.0f, -0.100000001f, 4.0f);
 }
 
 // vr_mg3_shub.qc:202
@@ -1107,11 +1088,8 @@ void oldnew_walk25 ()
 	const FnFrame frame (fnum::oldnew_walk25);
 	// void() oldnew_walk25       =[      $old25, oldnew_walk26      ] {ai_face(); oldnew_autogun_check(1, -0.15, 5);};
 	QCPP_STATE(24.0f, G->oldnew_walk26);
-	QCPP_CALL(409182, 0, qct::ai_face);
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = -0.150000006f;
-	F(OFS_PARM2) = 5.0f;
-	QCPP_CALL(409186, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::oldnew_autogun_check (1.0f, -0.150000006f, 5.0f);
 }
 
 // vr_mg3_shub.qc:203
@@ -1121,7 +1099,7 @@ void oldnew_walk26 ()
 	const FnFrame frame (fnum::oldnew_walk26);
 	// void() oldnew_walk26       =[      $old26, oldnew_walk27      ] {ai_face();};
 	QCPP_STATE(25.0f, G->oldnew_walk27);
-	QCPP_CALL(409189, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:204
@@ -1131,7 +1109,7 @@ void oldnew_walk27 ()
 	const FnFrame frame (fnum::oldnew_walk27);
 	// void() oldnew_walk27       =[      $old27, oldnew_walk28      ] {ai_face();};
 	QCPP_STATE(26.0f, G->oldnew_walk28);
-	QCPP_CALL(409192, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:205
@@ -1141,7 +1119,7 @@ void oldnew_walk28 ()
 	const FnFrame frame (fnum::oldnew_walk28);
 	// void() oldnew_walk28       =[      $old28, oldnew_walk29      ] {ai_face();};
 	QCPP_STATE(27.0f, G->oldnew_walk29);
-	QCPP_CALL(409195, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:206
@@ -1151,8 +1129,8 @@ void oldnew_walk29 ()
 	const FnFrame frame (fnum::oldnew_walk29);
 	// void() oldnew_walk29       =[      $old29, oldnew_walk30      ] {ai_face(); oldnew_attack();};
 	QCPP_STATE(28.0f, G->oldnew_walk30);
-	QCPP_CALL(409198, 0, qct::ai_face);
-	QCPP_CALL(409199, 0, qct::oldnew_attack);
+	qc::ai_face ();
+	qc::oldnew_attack ();
 }
 
 // vr_mg3_shub.qc:207
@@ -1162,7 +1140,7 @@ void oldnew_walk30 ()
 	const FnFrame frame (fnum::oldnew_walk30);
 	// void() oldnew_walk30       =[      $old30, oldnew_walk31      ] {ai_face();};
 	QCPP_STATE(29.0f, G->oldnew_walk31);
-	QCPP_CALL(409202, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:208
@@ -1172,7 +1150,7 @@ void oldnew_walk31 ()
 	const FnFrame frame (fnum::oldnew_walk31);
 	// void() oldnew_walk31       =[      $old31, oldnew_walk32      ] {ai_face();};
 	QCPP_STATE(30.0f, G->oldnew_walk32);
-	QCPP_CALL(409205, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:209
@@ -1182,7 +1160,7 @@ void oldnew_walk32 ()
 	const FnFrame frame (fnum::oldnew_walk32);
 	// void() oldnew_walk32       =[      $old32, oldnew_walk33      ] {ai_face();};
 	QCPP_STATE(31.0f, G->oldnew_walk33);
-	QCPP_CALL(409208, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:210
@@ -1192,7 +1170,7 @@ void oldnew_walk33 ()
 	const FnFrame frame (fnum::oldnew_walk33);
 	// void() oldnew_walk33       =[      $old33, oldnew_walk34      ] {ai_face();};
 	QCPP_STATE(32.0f, G->oldnew_walk34);
-	QCPP_CALL(409211, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:211
@@ -1202,7 +1180,7 @@ void oldnew_walk34 ()
 	const FnFrame frame (fnum::oldnew_walk34);
 	// void() oldnew_walk34       =[      $old34, oldnew_walk35      ] {ai_face();};
 	QCPP_STATE(33.0f, G->oldnew_walk35);
-	QCPP_CALL(409214, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:212
@@ -1212,7 +1190,7 @@ void oldnew_walk35 ()
 	const FnFrame frame (fnum::oldnew_walk35);
 	// void() oldnew_walk35       =[      $old35, oldnew_walk36      ] {ai_face();};
 	QCPP_STATE(34.0f, G->oldnew_walk36);
-	QCPP_CALL(409217, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:213
@@ -1222,11 +1200,8 @@ void oldnew_walk36 ()
 	const FnFrame frame (fnum::oldnew_walk36);
 	// void() oldnew_walk36       =[      $old36, oldnew_walk37      ] {ai_face(); oldnew_autogun_check(-1, -0.05, 1);};
 	QCPP_STATE(35.0f, G->oldnew_walk37);
-	QCPP_CALL(409220, 0, qct::ai_face);
-	F(OFS_PARM0) = -1.0f;
-	F(OFS_PARM1) = -0.0500000007f;
-	F(OFS_PARM2) = 1.0f;
-	QCPP_CALL(409224, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::oldnew_autogun_check (-1.0f, -0.0500000007f, 1.0f);
 }
 
 // vr_mg3_shub.qc:214
@@ -1236,11 +1211,8 @@ void oldnew_walk37 ()
 	const FnFrame frame (fnum::oldnew_walk37);
 	// void() oldnew_walk37       =[      $old37, oldnew_walk38      ] {ai_face(); oldnew_autogun_check(-1, 0, 2);};
 	QCPP_STATE(36.0f, G->oldnew_walk38);
-	QCPP_CALL(409227, 0, qct::ai_face);
-	F(OFS_PARM0) = -1.0f;
-	F(OFS_PARM1) = 0.0f;
-	F(OFS_PARM2) = 2.0f;
-	QCPP_CALL(409231, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::oldnew_autogun_check (-1.0f, 0.0f, 2.0f);
 }
 
 // vr_mg3_shub.qc:215
@@ -1250,11 +1222,8 @@ void oldnew_walk38 ()
 	const FnFrame frame (fnum::oldnew_walk38);
 	// void() oldnew_walk38       =[      $old38, oldnew_walk39      ] {ai_face(); oldnew_autogun_check(-1, 0.05, 3);};
 	QCPP_STATE(37.0f, G->oldnew_walk39);
-	QCPP_CALL(409234, 0, qct::ai_face);
-	F(OFS_PARM0) = -1.0f;
-	F(OFS_PARM1) = 0.0500000007f;
-	F(OFS_PARM2) = 3.0f;
-	QCPP_CALL(409238, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::oldnew_autogun_check (-1.0f, 0.0500000007f, 3.0f);
 }
 
 // vr_mg3_shub.qc:216
@@ -1264,11 +1233,8 @@ void oldnew_walk39 ()
 	const FnFrame frame (fnum::oldnew_walk39);
 	// void() oldnew_walk39       =[      $old39, oldnew_walk40      ] {ai_face(); oldnew_autogun_check(-1, 0.1, 4);};
 	QCPP_STATE(38.0f, G->oldnew_walk40);
-	QCPP_CALL(409241, 0, qct::ai_face);
-	F(OFS_PARM0) = -1.0f;
-	F(OFS_PARM1) = 0.100000001f;
-	F(OFS_PARM2) = 4.0f;
-	QCPP_CALL(409245, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::oldnew_autogun_check (-1.0f, 0.100000001f, 4.0f);
 }
 
 // vr_mg3_shub.qc:217
@@ -1278,11 +1244,8 @@ void oldnew_walk40 ()
 	const FnFrame frame (fnum::oldnew_walk40);
 	// void() oldnew_walk40       =[      $old40, oldnew_walk41      ] {ai_face(); oldnew_autogun_check(-1, 0.15, 5);};
 	QCPP_STATE(39.0f, G->oldnew_walk41);
-	QCPP_CALL(409248, 0, qct::ai_face);
-	F(OFS_PARM0) = -1.0f;
-	F(OFS_PARM1) = 0.150000006f;
-	F(OFS_PARM2) = 5.0f;
-	QCPP_CALL(409252, 3, qct::oldnew_autogun_check);
+	qc::ai_face ();
+	qc::oldnew_autogun_check (-1.0f, 0.150000006f, 5.0f);
 }
 
 // vr_mg3_shub.qc:218
@@ -1292,7 +1255,7 @@ void oldnew_walk41 ()
 	const FnFrame frame (fnum::oldnew_walk41);
 	// void() oldnew_walk41       =[      $old41, oldnew_walk42      ] {ai_face();};
 	QCPP_STATE(40.0f, G->oldnew_walk42);
-	QCPP_CALL(409255, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:219
@@ -1302,7 +1265,7 @@ void oldnew_walk42 ()
 	const FnFrame frame (fnum::oldnew_walk42);
 	// void() oldnew_walk42       =[      $old42, oldnew_walk43      ] {ai_face();};
 	QCPP_STATE(41.0f, G->oldnew_walk43);
-	QCPP_CALL(409258, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:220
@@ -1312,7 +1275,7 @@ void oldnew_walk43 ()
 	const FnFrame frame (fnum::oldnew_walk43);
 	// void() oldnew_walk43       =[      $old43, oldnew_walk44      ] {ai_face();};
 	QCPP_STATE(42.0f, G->oldnew_walk44);
-	QCPP_CALL(409261, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:221
@@ -1322,8 +1285,8 @@ void oldnew_walk44 ()
 	const FnFrame frame (fnum::oldnew_walk44);
 	// void() oldnew_walk44       =[      $old44, oldnew_walk45      ] {ai_face(); oldnew_attack();};
 	QCPP_STATE(43.0f, G->oldnew_walk45);
-	QCPP_CALL(409264, 0, qct::ai_face);
-	QCPP_CALL(409265, 0, qct::oldnew_attack);
+	qc::ai_face ();
+	qc::oldnew_attack ();
 }
 
 // vr_mg3_shub.qc:222
@@ -1333,8 +1296,8 @@ void oldnew_walk45 ()
 	const FnFrame frame (fnum::oldnew_walk45);
 	// void() oldnew_walk45       =[      $old45, oldnew_walk46      ] {ai_face(); MG3_SZombie_Raise();};
 	QCPP_STATE(44.0f, G->oldnew_walk46);
-	QCPP_CALL(409268, 0, qct::ai_face);
-	QCPP_CALL(409269, 0, qct::MG3_SZombie_Raise);
+	qc::ai_face ();
+	qc::MG3_SZombie_Raise ();
 }
 
 // vr_mg3_shub.qc:223
@@ -1344,7 +1307,7 @@ void oldnew_walk46 ()
 	const FnFrame frame (fnum::oldnew_walk46);
 	// void() oldnew_walk46       =[      $old46, oldnew_walk1       ] {ai_face();};
 	QCPP_STATE(45.0f, G->oldnew_walk1);
-	QCPP_CALL(409272, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // vr_mg3_shub.qc:229
@@ -1535,8 +1498,7 @@ void oldnew_thrash4 ()
 	const FnFrame frame (fnum::oldnew_thrash4);
 	// void() oldnew_thrash4        =[ $shake4,  oldnew_thrash5       ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(49.0f, G->oldnew_thrash5);
-	QSETV(OFS_PARM0, glm::vec3(0.0f, 0.0f, 100.0f));
-	QCPP_CALL(409398, 1, qct::MG3_PainLightning);
+	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:299
@@ -1564,8 +1526,7 @@ void oldnew_thrash7 ()
 	const FnFrame frame (fnum::oldnew_thrash7);
 	// void() oldnew_thrash7        =[ $shake7,  oldnew_thrash8       ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(52.0f, G->oldnew_thrash8);
-	QSETV(OFS_PARM0, glm::vec3(0.0f, 0.0f, 100.0f));
-	QCPP_CALL(409406, 1, qct::MG3_PainLightning);
+	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:302
@@ -1602,8 +1563,7 @@ void oldnew_thrash11 ()
 	const FnFrame frame (fnum::oldnew_thrash11);
 	// void() oldnew_thrash11       =[ $shake11, oldnew_thrash12      ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(56.0f, G->oldnew_thrash12);
-	QSETV(OFS_PARM0, glm::vec3(0.0f, 0.0f, 100.0f));
-	QCPP_CALL(409416, 1, qct::MG3_PainLightning);
+	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:306
@@ -1665,12 +1625,7 @@ void oldnew_death1 ()
 	const FnFrame frame (fnum::oldnew_death1);
 	// void() oldnew_death1        =[ $shake1,  oldnew_death2       ] {sound(self, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);};
 	QCPP_STATE(46.0f, G->oldnew_death2);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(62008, "boss2/death.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(409443, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
 }
 
 // vr_mg3_shub.qc:322
@@ -1698,8 +1653,7 @@ void oldnew_death4 ()
 	const FnFrame frame (fnum::oldnew_death4);
 	// void() oldnew_death4        =[ $shake4,  oldnew_death5       ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(49.0f, G->oldnew_death5);
-	QSETV(OFS_PARM0, glm::vec3(0.0f, 0.0f, 100.0f));
-	QCPP_CALL(409451, 1, qct::MG3_PainLightning);
+	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:325
@@ -1727,8 +1681,7 @@ void oldnew_death7 ()
 	const FnFrame frame (fnum::oldnew_death7);
 	// void() oldnew_death7        =[ $shake7,  oldnew_death8       ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(52.0f, G->oldnew_death8);
-	QSETV(OFS_PARM0, glm::vec3(0.0f, 0.0f, 100.0f));
-	QCPP_CALL(409459, 1, qct::MG3_PainLightning);
+	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:328
@@ -1756,8 +1709,7 @@ void oldnew_death10 ()
 	const FnFrame frame (fnum::oldnew_death10);
 	// void() oldnew_death10       =[ $shake10, oldnew_death11      ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(55.0f, G->oldnew_death11);
-	QSETV(OFS_PARM0, glm::vec3(0.0f, 0.0f, 100.0f));
-	QCPP_CALL(409467, 1, qct::MG3_PainLightning);
+	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:331
@@ -1870,7 +1822,7 @@ void oldnew_death20 ()
 	const FnFrame frame (fnum::oldnew_death20);
 	// void() oldnew_death20       =[ $shake20, oldnew_death20      ] {oldnew_finale_4();};
 	QCPP_STATE(65.0f, G->oldnew_death20);
-	QCPP_CALL(409509, 0, qct::oldnew_finale_4);
+	qc::oldnew_finale_4 ();
 }
 
 // vr_mg3_shub.qc:349
@@ -2295,7 +2247,7 @@ void monster_oldone_new_precache ()
 	I(OFS_PARM0) = QSTR(57019, "weapons/lstart.wav");
 	QCPP_BUILTIN(409846, 1, 18); // precache_sound
 	// MG3_SZombie_Precache();
-	QCPP_CALL(409847, 0, qct::MG3_SZombie_Precache);
+	qc::MG3_SZombie_Precache ();
 	// };
 }
 
@@ -2388,14 +2340,9 @@ void oldnew_spam_think2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_spam_think2);
 	// MG3_Shub_Blast(self.origin);
-	QSETV(OFS_PARM0, E(G->self)->origin);
-	QCPP_CALL(409921, 1, qct::MG3_Shub_Blast);
+	qc::MG3_Shub_Blast (E(G->self)->origin);
 	// T_RadiusDamage(self, self, 100, world);
-	I(OFS_PARM0) = G->self.ofs ();
-	I(OFS_PARM1) = G->self.ofs ();
-	F(OFS_PARM2) = 100.0f;
-	I(OFS_PARM3) = G->world.ofs ();
-	QCPP_CALL(409926, 4, qct::T_RadiusDamage);
+	qc::T_RadiusDamage (G->self.ofs (), G->self.ofs (), 100.0f, G->world.ofs ());
 	// mg3_shub_spamblasts = mg3_shub_spamblasts + 1;
 	G->mg3_shub_spamblasts = G->mg3_shub_spamblasts + 1.0f;
 	// remove(self);
@@ -2650,8 +2597,7 @@ void spawn_spammer ()
 	}
 	else
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		Ent (s).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		Ent (s).set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 		// s.nextthink = time + 0.1;
 	}
 	Ent (s).set (&qfields::nextthink, G->time + 0.100000001f);
@@ -2857,8 +2803,7 @@ void blast ()
 	if (t0 || QF(t1))
 	{
 		// self.enemy = VR_Player();
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	}
 	// vector vec = normalize(self.enemy.origin - self.origin);
 	vec = qbi::normalize(E(E(G->self)->enemy)->origin - E(G->self)->origin);
@@ -2909,8 +2854,7 @@ void eye_die ()
 	const FnFrame frame (fnum::eye_die);
 	const Ent self = game::self ();
 	// MG3_Shub_Blast(self.origin);
-	QSETV(OFS_PARM0, self->origin);
-	QCPP_CALL(410378, 1, qct::MG3_Shub_Blast);
+	qc::MG3_Shub_Blast (self->origin);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(410380, 1, 14); // remove
@@ -3114,8 +3058,7 @@ void eye_chase ()
 	int t0;
 	glm::vec3 v, v0, v1;
 	// self.speed = vlen(self.velocity);
-	F(OFS_RETURN) = qbi::vlen(self->velocity);
-	self.set (&qfields::speed, F(OFS_RETURN));
+	self.set (&qfields::speed, qbi::vlen(self->velocity));
 	// if(self.speed < 300)
 	if (self->speed < 300.0f)
 	{
@@ -3134,12 +3077,10 @@ void eye_chase ()
 		// self.velocity_z = 0;
 		QSETF(G->self, fld::velocity_z, 410581, 0.0f);
 		// self.velocity = normalize(self.velocity);
-		QSETV(OFS_RETURN, qbi::normalize(self->velocity));
-		self.set (&qfields::velocity, QV(OFS_RETURN));
+		self.set (&qfields::velocity, qbi::normalize(self->velocity));
 	}
 	// self.angles = vectoangles(self.velocity);
-	bi::vectoangles (self->velocity);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (self->velocity));
 	// self.velocity = self.velocity * self.speed;
 	v0 = self->velocity * self->speed;
 	self.set (&qfields::velocity, v0);
@@ -3254,8 +3195,7 @@ int MG3_Shub_SeekerEye (glm::vec3 org)
 	// e.touch = eye_touch;
 	Ent (e).set (&qfields::touch, G->eye_touch);
 	// e.enemy = VR_Player();
-	bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-	Ent (e).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	Ent (e).set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	// return e;
 	return e;
 }
@@ -3305,8 +3245,7 @@ void sphere_mis_touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -3339,8 +3278,7 @@ void actual_sphere ()
 	if (!self->enemy)
 	{
 		// self.enemy = VR_Player();
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	}
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
@@ -3425,8 +3363,7 @@ void spawn_sphere_manager (float max_)
 	if (!self->enemy)
 	{
 		// self.enemy = VR_Player();
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	}
 	// vector vec = self.enemy.origin - self.origin;
 	vec = E(self->enemy)->origin - self->origin;
@@ -3441,8 +3378,7 @@ void spawn_sphere_manager (float max_)
 	t1 = QI(qc::MG3_FlatDot(G->v_right, QV(OFS_RETURN)) > 1.0f);
 	Ent (m).set (&qfields::aflag, QF(t1));
 	// m.angles = vectoangles(vec);
-	bi::vectoangles (vec);
-	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (m).set (&qfields::angles, bi::vectoangles (vec));
 	// m.count = max;
 	Ent (m).set (&qfields::count, max_);
 	// m.think = actual_sphere;
@@ -3470,8 +3406,7 @@ void sphere_chunk ()
 	// attack = normalize(attack);
 	attack = qbi::normalize(attack);
 	// self.angles = vectoangles(attack);
-	bi::vectoangles (attack);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (attack));
 	// makevectors(self.angles + '0 22.5 0');
 	bi::makevectors (self->angles + glm::vec3(0.0f, 22.5f, 0.0f));
 	// vector exclude1 = v_forward;
@@ -3592,8 +3527,7 @@ void spawn_sphere_chunk_manager (float max_)
 	}
 	else
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		Ent (m).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		Ent (m).set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 		// m.think = sphere_chunk;
 	}
 	Ent (m).set (&qfields::think, G->sphere_chunk);
@@ -3839,8 +3773,7 @@ void monster_shub_seeker ()
 	// e.touch = eye_touch;
 	Ent (e).set (&qfields::touch, G->eye_touch);
 	// e.enemy = VR_Player();
-	bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-	Ent (e).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	Ent (e).set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	// };
 }
 

@@ -122,8 +122,7 @@ float VR_FG_OffOnSpot (float s, float t)
 	if (G->vr_et_s == s)
 	{
 		// localcmd(sprintf("vr_mock_hand_to off %v\n", weaponhotspot(self, cVR_MainHand, vr_fg_spot)));
-		bi::weaponhotspot (G->self, G->TRUE_, G->vr_fg_spot);
-		bi::localcmd (bi::sprintf (QSTRS(59450, "vr_mock_hand_to off %v\n"), QV(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (QSTRS(59450, "vr_mock_hand_to off %v\n"), bi::weaponhotspot (G->self, G->TRUE_, G->vr_fg_spot)));
 		// VR_ET_To(s + 1);
 		qc::VR_ET_To(s + 1.0f);
 		// return FALSE;
@@ -133,8 +132,7 @@ float VR_FG_OffOnSpot (float s, float t)
 	if ((G->vr_et_s == (s + 1.0f)) && (t > 0.200000003f))
 	{
 		// localcmd(sprintf("vr_mock_hand_to off %v\n+graboff\n", weaponhotspot(self, cVR_MainHand, vr_fg_spot)));
-		bi::weaponhotspot (G->self, G->TRUE_, G->vr_fg_spot);
-		bi::localcmd (bi::sprintf (QSTRS(60230, "vr_mock_hand_to off %v\n+graboff\n"), QV(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (QSTRS(60230, "vr_mock_hand_to off %v\n+graboff\n"), bi::weaponhotspot (G->self, G->TRUE_, G->vr_fg_spot)));
 		// VR_ET_To(s + 2);
 		qc::VR_ET_To(s + 2.0f);
 		// return FALSE;
@@ -444,9 +442,7 @@ void VR_FG_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FG_Begin);
 	// VR_Test_BeginFlags("flipgrip", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(60241, "flipgrip");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(316572, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(60241, "flipgrip"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
 	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
 	I(OFS_PARM1) = QSTR(53525, "0");
@@ -475,8 +471,7 @@ void VR_FG_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(316593, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 

@@ -101,10 +101,8 @@ void cu_spikeshooter_fire ()
 		// sound (self, cu_CHAN_VOICE, "enforcer/enfire.wav", self.volume, cu_ATTN_NORM);
 		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55589, "enforcer/enfire.wav"), self->volume, G->TRUE_);
 		// cu_dprint5("shot from ", vtos(self.origin), " at ",vtos(cu_dir), "\n");
-		bi::vtos (self->origin);
-		t0 = F(OFS_RETURN);
-		bi::vtos (cu_dir);
-		qc::cu_dprint5(QSTR(76009, "shot from "), QI(t0), QSTR(53810, " at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		t0 = bi::vtos (self->origin).bits ();
+		qc::cu_dprint5(QSTR(76009, "shot from "), QI(t0), QSTR(53810, " at "), QI(bi::vtos (cu_dir).bits ()), QSTR(53510, "\n"));
 		// cu_launch_laser (self.origin, cu_dir*600);
 		qc::cu_launch_laser(self->origin, cu_dir * 600.0f);
 		// }
@@ -222,7 +220,7 @@ void cu_spikeshooter_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_spikeshooter_use);
 	// void() cu_spikeshooter_use = {cu_spikeshooter_fire();} // for id1 hacks
-	QCPP_CALL(810057, 0, qct::cu_spikeshooter_fire);
+	qc::cu_spikeshooter_fire ();
 }
 
 // copper/cu_shooters.qc:124

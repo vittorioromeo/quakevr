@@ -53,8 +53,7 @@ void VR_SpawnLoopTest_Frame ()
 		t0 = QCPP_SNE(G->mapname, QSTR(54065, "start"));
 		if (!QI(t0))
 		{
-			bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-			t1 = I(OFS_RETURN) == G->world.ofs ();
+			t1 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () == G->world.ofs ();
 		}
 		if (t0 || t1)
 		{
@@ -156,8 +155,7 @@ void VR_SpawnLoopTest_Frame ()
 		// self = oself2;
 		G->self = game::Ent (oself2);
 		// float dmStarts = find(world, classname, "info_player_deathmatch") != world;
-		bi::find (G->world, fld::classname, QSTRS(56544, "info_player_deathmatch"));
-		dmStarts = I(OFS_RETURN) != G->world.ofs ();
+		dmStarts = bi::find (G->world, fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs () != G->world.ofs ();
 		// VR_Test_Check(s != world && s.classname != "", // (deathmatch without its starts: coop's, VR_CoopSpawnPoint)
 		t0 = s != G->world.ofs () && QCPP_SNE(E(s)->classname, QSTR(53425, ""));
 		// sprintf("SelectSpawnPoint returns (%s; deathmatch starts on the map: %g)", s.classname, dmStarts));

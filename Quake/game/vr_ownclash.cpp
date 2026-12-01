@@ -298,8 +298,7 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	if (G->vr_clash_rtink && (vol > 0.0f))
 	{
 		// sound(xSrc, CHAN_AUTO, "weapons/tink1.wav", min(1, vol * 0.7), ATTN_NORM);
-		F(OFS_RETURN) = qbi::min_(1.0f, vol * 0.699999988f);
-		qc::sound(xSrc, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), F(OFS_RETURN), G->TRUE_);
+		qc::sound(xSrc, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), qbi::min_(1.0f, vol * 0.699999988f), G->TRUE_);
 	}
 	// return sent;
 	return sent;
@@ -367,12 +366,10 @@ void VR_Clash_Lines ()
 	xMa = F(54605);
 	xMb = F(54608);
 	// float r = VR_Clash_Radius(xMa) + VR_Clash_Radius(xMb);
-	F(OFS_RETURN) = qc::VR_Clash_Radius(xMa);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_Clash_Radius(xMa);
 	r = t0 + qc::VR_Clash_Radius(xMb);
 	// if(VR_AG_SegDist(a0, a1, b0, b1) <= r * 0.5)
-	F(OFS_RETURN) = qc::VR_AG_SegDist(a0, a1, b0, b1);
-	if (F(OFS_RETURN) <= (r * 0.5f))
+	if (qc::VR_AG_SegDist(a0, a1, b0, b1) <= (r * 0.5f))
 	{
 		// return FALSE; // (well within each other at the last pose already: resting crossed, or a scrape; no new meeting)
 		F(OFS_RETURN) = 0.0f; return;
@@ -383,14 +380,11 @@ void VR_Clash_Lines ()
 	pb = b0 + ((b1 - b0) * G->vr_ag_seg_t);
 	// float way = max(max(vlen(c0 - a0), vlen(c1 - a1)), max(vlen(d0 - b0), vlen(d1 - b1)));
 	t0 = qbi::vlen(c0 - a0);
-	F(OFS_RETURN) = qbi::vlen(c1 - a1);
-	t0 = qbi::max_(t0, F(OFS_RETURN));
+	t0 = qbi::max_(t0, qbi::vlen(c1 - a1));
 	t1 = qbi::vlen(d0 - b0);
-	F(OFS_RETURN) = qbi::vlen(d1 - b1);
-	way = qbi::max_(t0, qbi::max_(t1, F(OFS_RETURN)));
+	way = qbi::max_(t0, qbi::max_(t1, qbi::vlen(d1 - b1)));
 	// float steps = min(VR_CLASH_STEPS, max(2, ceil(way)));
-	F(OFS_RETURN) = qbi::ceil(way);
-	steps = qbi::min_(G->IID_EMPATHY_SHIELDS_, qbi::max_(2.0f, F(OFS_RETURN)));
+	steps = qbi::min_(G->IID_EMPATHY_SHIELDS_, qbi::max_(2.0f, qbi::ceil(way)));
 	// for(i = 1; i <= steps; i++)
 	i = 1.0f;
 	for (;;)
@@ -478,11 +472,9 @@ void VR_Clash_Lines ()
 				if (QI(t0))
 				{
 					// dprint(sprintf("clash: %s met %s at %v, %.2f m/s: under %.2f, none\n", VR_Clash_MatName(xMa),
-					I(OFS_RETURN) = qc::VR_Clash_MatName(xMa);
 					// VR_Clash_MatName(xMb), x, speed, need));
-					t0 = F(OFS_RETURN);
-					I(OFS_RETURN) = qc::VR_Clash_MatName(xMb);
-					bi::dprint (bi::sprintf (QSTRS(71896, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, F(OFS_RETURN), x, speed, need));
+					t0 = QF (qc::VR_Clash_MatName(xMa));
+					bi::dprint (bi::sprintf (QSTRS(71896, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, QF (qc::VR_Clash_MatName(xMb)), x, speed, need));
 				}
 				// return FALSE;
 				F(OFS_RETURN) = 0.0f; return;
@@ -548,11 +540,9 @@ void VR_Clash_Lines ()
 			if (QI(t0))
 			{
 				// dprint(sprintf("clash: %s on %s at %v, %.2f m/s: sparks %.0f, ", VR_Clash_MatName(xMa),
-				I(OFS_RETURN) = qc::VR_Clash_MatName(xMa);
 				// VR_Clash_MatName(xMb), x, speed, sent));
-				t0 = F(OFS_RETURN);
-				I(OFS_RETURN) = qc::VR_Clash_MatName(xMb);
-				bi::dprint (bi::sprintf (QSTRS(71897, "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "), t0, F(OFS_RETURN), x, speed, sent));
+				t0 = QF (qc::VR_Clash_MatName(xMa));
+				bi::dprint (bi::sprintf (QSTRS(71897, "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "), t0, QF (qc::VR_Clash_MatName(xMb)), x, speed, sent));
 				// dprint(sprintf("sound %s (%.2f)%s\n", vr_clash_snd == "" ? "none" : vr_clash_snd, vr_clash_vol,
 				if (QCPP_SEQ(G->vr_clash_snd, QSTR(53425, "")))
 				{

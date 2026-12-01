@@ -181,8 +181,7 @@ void VR_TD_Start ()
 	I(OFS_PARM0) = QSTR(60377, "tune vr_throw_point_align 0\n");
 	QCPP_BUILTIN(319959, 1, 39); // localcmd
 	// VR_ET_To(10);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(319961, 1, qct::VR_ET_To);
+	qc::VR_ET_To (10.0f);
 	// };
 }
 
@@ -203,8 +202,7 @@ float VR_TD_Off (int w, int m)
 	float ternary;
 	glm::vec3 an;
 	// vector an = modelanchor(m, weaponmuzzle(w));
-	QSETV(OFS_RETURN, qc::weaponmuzzle(w));
-	an = bi::modelanchor (Ent (m), QV(OFS_RETURN));
+	an = bi::modelanchor (Ent (m), qc::weaponmuzzle(w));
 	// return (an_x < 0) ? -1 : fabs(trace_plane_dist);
 	if (an.x < 0.0f)
 	{
@@ -448,9 +446,8 @@ void VR_TD_Frame ()
 		if (t0 && t1)
 		{
 			// dprint(sprintf("throwdmg: %.2f s: body %v (model at %v, torso %v), health %g, flags %g;", t, m.origin, limbplace(m, 0, 0),
-			bi::limbplace (Ent (m), 0.0f, 0.0f);
 			// limbplace(m, 0, 3), m.health, m.flags & FL_MONSTER));
-			v0 = QV(OFS_RETURN);
+			v0 = bi::limbplace (Ent (m), 0.0f, 0.0f);
 			bi::limbplace (Ent (m), 0.0f, 3.0f);
 			bi::dprint (bi::sprintf (QSTRS(60387, "throwdmg: %.2f s: body %v (model at %v, torso %v), health %g..."), t, E(m)->origin, v0, QV(OFS_RETURN), E(m)->health, (float)((int)E(m)->flags & (int)G->FL_MONSTER_)));
 			// dprint(sprintf(" blade %v, kind %g, movetype %g\n", w.origin, w.vr_stick_kind, w.movetype));

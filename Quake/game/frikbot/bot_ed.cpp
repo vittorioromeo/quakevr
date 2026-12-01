@@ -1779,8 +1779,7 @@ void bot_way_edit ()
 		// f = self.b_menu;
 		f = E(G->self)->b_menu;
 		// self.b_menu = floor(saved2/16);
-		F(OFS_RETURN) = qbi::floor(G->saved2 / 16.0f);
-		game::self ().set (&qfields::b_menu, F(OFS_RETURN));
+		game::self ().set (&qfields::b_menu, qbi::floor(G->saved2 / 16.0f));
 		// self.impulse = saved2 & 15;
 		game::self ().set (&qfields::impulse, (float)((int)G->saved2 & (int)15.0f));
 		// bot_menu_display();
@@ -2474,12 +2473,10 @@ void SaveWaypoint ()
 		// j = ftos(filecount);
 		j = bi::ftos (G->filecount).id ();
 		// k = h = zone(strcat("maps/", mapname));
-		bi::zone (bi::strcat (QSTRS(64248, "maps/"), G->mapname).bits ());
-		h = I(OFS_RETURN);
+		h = bi::zone (bi::strcat (QSTRS(64248, "maps/"), G->mapname).bits ()).id ();
 		k = I(OFS_RETURN);
 		// l = h = zone(strcat(h, ".wa"));
-		bi::zone (bi::strcat (Str (h), QSTRS(64213, ".wa")).bits ());
-		h = I(OFS_RETURN);
+		h = bi::zone (bi::strcat (Str (h), QSTRS(64213, ".wa")).bits ()).id ();
 		l = I(OFS_RETURN);
 		// unzone(k);
 		bi::unzone (k);

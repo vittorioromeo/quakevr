@@ -644,7 +644,7 @@ His ask (2026-12-01, item 4): "Also please add NVIDIA DLSS and NVIDIA Reflex + B
 pipeline." Flat-screen play only; the PCVR eyes are untouched (in VR the OpenXR runtime owns pacing, so Reflex does
 not apply there; the eyes' DLSS stays sections 8-9). Status (2026-12-01): **Reflex + Boost done** (9a.6, dlssreflex2);
 **DLSS done** (9a.7, branch agent/dlss; its packaging is question 9); the antialiasing rows with DLSS (9a.8); Frame
-Generation's feasibility: section 9b.
+Generation's feasibility: section 9b; DLSS 5 (neural rendering) and the injectors: section 9c.
 
 ### 9a.1 What the APIs allow (checked 2026-11-30)
 
@@ -966,6 +966,155 @@ run as 2x on cards whose NGX reports no multi-frame).
   stay the real frame's); judder can only be judged on a real display; 3x/4x untested (no RTX 50 here); the HUD
   overlay takes the real frame's HUD (a change appears half a frame early); frame generation needs DLSS's inputs, so
   Upscaling must be DLSS.
+## 9c. DLSS 5 (3D-Guided Neural Rendering) in flat-screen play: which route (2026-12-01, research only)
+
+His words (2026-12-01): "I have used many third-party DLSS5 injectors like Reshade, Optiscaler, ShortFuse, Streamline,
+etc. [...] Please do proper research and figure out the best one to use in our scenario. I would also like to add
+in-game options to control the DLSS5 settings."
+
+**Answer: no injector's DLSS 5 code should go into our build (route b); the target is NVIDIA's own Streamline
+`sl.dlss_nr` inside `qvr_dlss.dll` once NVIDIA publishes it (route c). Until then, "bring your own injector" (route a)
+with OptiScaler_DLSSNR is the one that can take our current D3D11 DLSS call; RenoDX's add-on can after 9b moves DLSS
+to D3D12. Our part now is small: keep the NGX calls conventional, detect an injector and say so in the menu, an On/Off
+row (about 0.3 round). The full options (9c.5) land with the official SDK (about 0.5 round, after 9b's D3D12 bridge).
+Nothing downloaded.**
+
+### 9c.1 What DLSS 5 is (checked 2026-12-01)
+
+- **Not an upscaler**: a generative stage after super resolution: "frame color and motion vectors" in, one frame out,
+  re-lighting materials towards a photoreal look (NVIDIA developer blog, 22 Sep 2026). First shipped in NBA 2K27 (Sep
+  2026), then Hogwarts Legacy and War Thunder; integration "using the same NVIDIA Streamline framework", plus a UE5
+  plugin for partners.
+- **Controls NVIDIA gives developers** (SIGGRAPH 2026 coverage, developer blog): **Structure Intensity** (0-1: high-
+  frequency detail: ambient occlusion, surface detail, reflections, subsurface scattering; "not changing the geometry"),
+  **Tone Intensity** (0-1: lighting and the colour response), **three real-time models** chosen per scene, cutscene or
+  gameplay, and **masking**: automatic semantic masks (e.g. the main character, own intensity) and engine masks (props
+  or asset groups with their own structure/tone, or the effect off). Better input lighting gives better results.
+- **Hardware**: officially **RTX 50** (desktop and laptop), RTX Spark, GeForce NOW Ultimate. RTX 40 is promised "after
+  RTX 50 optimisation", **no date** (latest reports Oct 2026; nothing official found for November). Nothing for RTX
+  20/30. Cost: reports of about half the frame rate on a 5090; a community fork running it before SR (lower resolution)
+  cut the hit from ~56% to 25-30% (wccftech, 9 Sep 2026).
+- **SDK: not public.** NVIDIA staff on the developer forum (9 and 20 Nov 2026): "not available for public access yet",
+  no evaluation licence or preview, partners only; "I doubt it will be another year of wait". Streamline 2.14.1 already
+  declares `kFeatureDLSS_NR = 1004` (`sl.dlss_nr`) but ships no plugin, header or guide. NVIDIA names no graphics API;
+  a forum question about native D3D11 is unanswered; every community route runs the model on **D3D12** (or Vulkan).
+- **The runtime**: `nvngx_dlssnr.dll` ("NVIDIA DLSSNR" 310.8.0.0, ~158 MB), first found in NBA 2K27's early-access
+  build (26 Aug 2026), now shipped by the official titles. **Not in the driver**: on the dev machine (driver 621.01) the
+  DriverStore has `nvngx.dll` and `nvngx_dlssg.dll` only, and `ProgramData\NVIDIA\NGX\models` only `dlss_override`'s
+  `sl.dlss*.dll` (checked 2026-12-01, read only). The model refuses callers whose module path lacks `nvngx.dll`
+  (OptiScaler_DLSSNR ships a renamed forwarder for that), and runs on Blackwell; older GPUs (our 4090) need a
+  **patched** copy, which third parties upload ("Ada patched"): a modified NVIDIA binary.
+
+### 9c.2 The candidates
+
+| Project | How it gets DLSS 5 | APIs | Needs the game's DLSS/FSR/XeSS? | RTX 40 | Licence | Fit for us |
+|---|---|---|---|---|---|---|
+| **OptiScaler** (optiscaler org) mainline | no NR; swaps upscalers | DX11 (DLSS native, others via a background D3D12 device), DX12, Vulkan | yes | n/a | GPL-3.0 | base of the fork below |
+| **OptiScaler_DLSSNR** (Dagherbou fork, branch `dlss-neural-rendering`, v0.2.0-dlssnr) | drives `nvngx_dlssnr.dll` directly (no NVIDIA integration) over the upscaler's output; user supplies the DLL per game folder; driver 616.56+ | DX12 and Vulkan native, **DX11 through its D3D12 bridge "which now supports DLSS directly"** | yes (DLSS, FSR or XeSS) | patched DLL | GPL-3.0 (colour code from RenoDX, MIT) | **the only one that claims a D3D11 DLSS input today** |
+| OptiScaler-DLSSNR-PreSR-Multipass (wilsjo2) | as above, NR before SR | DX12 shown | yes | patched DLL | GPL-3.0 (fork) | experimental |
+| **RenoDX DLSS 5 add-on** (clshortfuse, "ShortFuse"; `renodx-dlss5.addon64`, a ReShade add-on) | hooks the game's own **D3D12 NGX** DLSS calls ("only hooks D3D12 NGX entry points", Feeder notes) and adds the NR pass | D3D12 | yes (DLSS) | patched DLL | add-on binary closed, not redistributable (RenoDX repo itself MIT) | after 9b's D3D12 move |
+| **ReShade** (crosire) 6.8+ add-on build | host only | DX9-12, Vulkan, OpenGL | - | - | BSD-3 | loader for the add-ons |
+| **DLSS5-Feeder** (jlrouzies-fr, now v2.x) | ReShade add-on for games **without** DLSS: builds a DLSS request from ReShade's frame and depth guess, motion from **optical flow** (LumeniteFX Kernel the only provider compiled on GL), evaluates on a private D3D12 device via RenoDX's add-on | D3D11/12, Vulkan, OpenGL (v0.7.0: one 32-bit GL game tested, 64-bit GL untested) | no | patched DLL | not seen | worst inputs; would also filter HUD/menus |
+| Installers: **DLSS5-Swapper** (rakanki911, MIT, 2.2.x), **DLSS5oneclick** (faisalkindi; can install kibblerz's **DLSS5 ReShade AIO**, the "dlss5-aio": NR+SR+FG in one add-on for games without DLSS), **DLSS Unlocked** (DLSS Enabler + OptiScaler_DLSSNR, RTX 20-40) | package the above; some bundle NVIDIA's DLL | as above | as above | patched DLL | mixed | for players, not for us |
+| **Streamline** (NVIDIA) | official; `sl.dlss_nr` declared, not shipped | D3D11/12, Vulkan (NR's API unknown) | - | when NVIDIA enables it | MIT (plugins under the RTX SDK licence) | **the target** |
+
+Maintenance: all community projects are 3 months old and move weekly against a leaked, undocumented runtime; each
+new DLSSNR build can break them.
+
+### 9c.3 How each meets our renderer
+
+- **Our call today**: `qvr_dlss.dll` → NGX D3D11 (`NVSDK_NGX_D3D11_*`, the SDK's static loader) on the bridge's
+  D3D11 device; GL draws and presents (DXGI swapchain only with Reflex on). After 9b: NGX D3D12 on a D3D12 device.
+- **OptiScaler_DLSSNR**: OptiScaler loads as a proxy DLL beside the exe (`dxgi.dll`/`winmm.dll`/...) and takes over the
+  NGX calls; with our D3D11 DLSS it would run NR through its DX11→D3D12 bridge. Unknowns to test: an OpenGL process with
+  a D3D11 device and no swapchain (its overlay, Insert, needs a present to draw on: Reflex On gives one), and colour:
+  our DLSS runs on the **linear HDR scene before the tone curve** (`IsHDR`), while the model wants a tone-mapped proxy
+  (the fork's paper-white / exposure scan handles HDR inputs; the look may be off until tuned).
+- **RenoDX add-on**: sees nothing on D3D11; after 9b it would hook our D3D12 evaluate, with ReShade loaded as a proxy
+  beside the exe in a GL + D3D12 process (unusual; untested).
+- **DLSS5-Feeder** through ReShade's `opengl32.dll`: works without our DLSS but with guessed depth and optical-flow
+  motion, on the final frame (HUD, console, menus filtered too), next to our own GL↔D3D interop: the least fit.
+- **Placement in our frame**: at DLSS's place, before the warp, bloom, tone curve and the 2D pass, so the HUD and menus
+  are untouched (good); the view model (gun, hands) is in the 3D scene and gets filtered unless masked.
+- **VR**: out of scope: two independent generative passes would disagree between the eyes, and the cost is ~2x.
+
+### 9c.4 Recommendation and why
+
+1. **Not (b), integrating an injector's DLSS 5 path into `qvr_dlss.dll`**: the interface is reverse-engineered (no
+   SDK, no licence; parameters change per DLSSNR build); the runtime's caller-path check is a protection we would have
+   to defeat; players have no legitimate source for the DLL except a copy from an official title (under that game's
+   EULA) or a leaked/patched one; it runs officially on RTX 50 only (the 4090 needs a modified NVIDIA binary); the
+   community code is GPL-3.0 (would turn the MIT module GPL-3.0, against the RTX SDK licence's §4.e that the module
+   already lives under, 9a.3). A GPL release can't bundle or fetch the DLL either way.
+2. **(c) the official route when it exists**: Streamline `sl.dlss_nr` (MIT Streamline, NVIDIA's plugin and model
+   fetched by Setup like `nvngx_dlss.dll`), driven from `qvr_dlss.dll` with the real controls (9c.5). Likely D3D12, so
+   it builds on 9b's D3D12 bridge (DLSS SR and frame generation move there anyway). NVIDIA hints at less than a year.
+3. **(a) meanwhile, bring-your-own**: no injector code of ours. OptiScaler_DLSSNR is the best candidate for our
+   current D3D11 DLSS (the only one with a DX11 path); RenoDX's add-on (+ ReShade) becomes an option after the D3D12
+   move; DLSS5-Feeder only as a last resort. We make it friendly: (i) keep our NGX calls standard (feature creation,
+   evaluate, jitter, MVs, depth, exposure as the SDK describes; done); (ii) detect an injector (`OptiScaler.ini` or
+   `nvngx_dlssnr.dll` beside the exe, `renodx-dlss5.addon64` with `ReShade.ini`) and show it on the DLSS 5 row; (iii)
+   one On/Off row that writes OptiScaler's `[DlssNr] Enabled=` (applies at the next start; its other settings live in
+   its overlay); (iv) a short "Unsupported: third-party injectors" note in the docs. About **0.3 round**; it needs his
+   own injector setup to test the on case (headless tests cover detection and the rows).
+4. **Art**: a generative "photoreal" filter on Quake's textures changes the game's look a lot; default Off everywhere.
+
+### 9c.5 In-game options (design)
+
+Options > Display and Graphics > **Scaling**, under DLSS Mode (it is part of the DLSS stage; Frame Generation stays on
+Desktop Screen). All flat-screen only, hidden in VR.
+
+- **DLSS 5 Neural Rendering** (`vr_flat_dlss_nr`: Off, On; default Off). Needs Upscaling DLSS (DLAA for native
+  resolution); NR runs on DLSS's output, before frame generation (9b), so generated frames carry it.
+- **Structure Intensity** (`vr_flat_dlss_nr_structure`, 0-1 in 0.05 steps, default 0.5) and **Tone Intensity**
+  (`vr_flat_dlss_nr_tone`, 0-1, default 0.5): NVIDIA's two sliders; defaults to revisit with the SDK's.
+- **Model** (`vr_flat_dlss_nr_model`: Default, then the SDK's three models by their names).
+- **Keep Natural** (`vr_flat_dlss_nr_mask`, bits, default all on): the engine mask NVIDIA describes, from a small
+  per-pixel class target written in the scene pass (beside the motion target): 1 **weapon and hands** (view model), 2
+  **sky**, 4 **effects** (particles, sprites, transparent water: our reactive mask already marks these), 8 **monsters**
+  (an alternative to NVIDIA's automatic character mask). Each bit sends 0 intensity (or "off") for those pixels.
+- **Placement** (`vr_flat_dlss_nr_before_sr`: After DLSS (default), Before DLSS: cheaper, lower resolution): only if
+  the SDK allows it (the community's pre-SR trick).
+- **Status line** on the row's help and Debug > Profiling: "DLSS 5: NVIDIA Streamline, 4.6 ms" / "DLSS 5: run by
+  OptiScaler (its overlay: Insert)" / the reason it can't run; the cost in `vr_profile`.
+- **Injector mode** (route a, before the SDK): only the On/Off row is live (written to the injector's ini, "takes
+  effect at the next start"); the sliders are dimmed with "set in OptiScaler's overlay (Insert)": its colour and detail
+  strengths correspond to tone and structure, but no ini key names for them are documented.
+- **Fallbacks** (dimmed with the reason, the setting kept): Upscaling isn't DLSS; DLSS itself unavailable (9a.7's
+  reasons); the GPU unsupported (Streamline's feature query: RTX 50 now, RTX 40 when NVIDIA enables it); no NR runtime /
+  `sl.dlss_nr` plugin; `qvr_dlss.dll` built without NR; VR on. `vr_nvidia_force_unavailable` gains 7 (no NR runtime)
+  and 8 (GPU unsupported) for the tests.
+- **Tests**: `dlss_test.sh` gains the forced reasons and the rows' dim states, injector detection with dummy files in
+  a test base; the on case only on a supported GPU (skipped with the reason otherwise).
+
+### 9c.6 Downloads (for his OK; none made)
+
+- **To try route (a) on his machine** (never in the repo or Setup): the latest release of
+  `github.com/Dagherbou/OptiScaler_DLSSNR` (v0.2.0-dlssnr or newer; a zip, size not listed; GPL-3.0). Only after 9b's
+  D3D12 move, for RenoDX's add-on: ReShade 6.8+ with add-on support (reshade.me, a ~5 MB installer, BSD-3) and
+  `renodx-dlss5.addon64` (RenoDX Discord, closed, not redistributable). `nvngx_dlssnr.dll` is his own copy (from a game
+  he owns; on the 4090 only a patched copy runs: his call).
+- **Route (c)**: nothing until NVIDIA publishes the DLSS 5 SDK / Streamline's `sl.dlss_nr` (Streamline on
+  `github.com/NVIDIA-RTX/Streamline`, MIT; the plugin and model under the RTX SDK licence, fetched by Setup).
+
+### 9c.7 Sources (2026-12-01)
+
+- NVIDIA developer blog (22 Sep 2026): https://developer.nvidia.com/blog/whats-new-for-game-developers-dlss-5-with-3d-guided-neural-rendering-nvidia-ace-updates-and-new-rtx-kit-capabilities
+- NVIDIA staff on SDK access (Nov 2026): https://forums.developer.nvidia.com/t/official-dlss-5-neural-rendering-plugin-access-for-unreal-engine-5-8-2/382731 ;
+  Streamline 2.14.1's `kFeatureDLSS_NR`: https://forums.developer.nvidia.com/t/dlss-5-neural-rendering-sdk-access-for-a-custom-windows-engine/384226
+- Hardware: https://www.tomshardware.com/pc-components/gpus/dlss-5-officially-launches-inside-nba-2k27-limited-to-rtx-50-series-gpus-for-now-nvidia-promises-to-bring-neutral-rendering-tech-to-rtx-40-series-soon ,
+  https://www.pcguide.com/news/dlss-5-will-be-coming-to-rtx-40-series-gpus-says-nvidia-after-more-rtx-50-optimization-expected-later-this-fall/
+- Controls: https://www.pcgamer.com/hardware/nvidia-finally-reveals-what-controls-devs-actually-have-for-dlss-5-and-dont-worry-folks-there-are-two-main-sliders-to-control-the-ai-filter/ ,
+  https://www.pcguide.com/news/nvidia-just-showed-off-more-dlss-5-to-explain-how-it-preserves-artistic-intent-with-controls-for-developers/
+- The runtime leak: https://guru3d.com/story/first-dlss-5-runtime-discovered-in-nba-2k27-pc-build/ ; how the community routes
+  work: https://heldgames.com/guides/dlss-5-feeder-explained
+- OptiScaler: https://github.com/optiscaler/OptiScaler ; the NR fork: https://github.com/Dagherbou/OptiScaler_DLSSNR ,
+  https://newreleases.io/project/github/Dagherbou/OptiScaler_DLSSNR/release/v0.2.0-dlssnr ; pre-SR fork:
+  https://wccftech.com/dlss-5-performance-cost-cut-in-half-with-experimental-optiscaler-mod/
+- DLSS5-Feeder (OpenGL, D3D12-only add-on hooks): https://newreleases.io/project/github/jlrouzies-fr/DLSS5-Feeder/release/v0.7.0
+- Installers: https://sourceforge.net/projects/dlss5-swapper/files/ , https://newreleases.io/project/github/faisalkindi/DLSS5oneclick/release/v0.13.15 ,
+  https://www.tomshardware.com/pc-components/gpus/all-in-one-dlss-unlocked-mod-brings-dlss-5-and-multi-frame-gen-to-rtx-20-30-and-40-series-hybrid-tool-taps-amd-fsr-3-1-to-boost-frame-rates-up-to-6x
+- RenoDX's add-on (RenoDX Discord, #dlss5): https://www.nexusmods.com/site/mods/2228 , https://github.com/clshortfuse/renodx
 
 ## 10. Staged plan and effort
 

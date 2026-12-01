@@ -116,11 +116,9 @@ void VR_AGBL_End ()
 	// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agbl_keep_beat)); // (a tunable: set by `tune`)
 	bi::localcmd (bi::sprintf (QSTRS(73049, "tune vr_agrunt_strike_beat %g\n"), G->vr_agbl_keep_beat));
 	// cvar_set("vr_agrunt_parry", ftos(vr_agbl_keep_parry));
-	bi::ftos (G->vr_agbl_keep_parry);
-	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (bi::ftos (G->vr_agbl_keep_parry).bits ())));
 	// cvar_set("vr_agarmor_rule", ftos(vr_agbl_keep_armor));
-	bi::ftos (G->vr_agbl_keep_armor);
-	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_agbl_keep_armor).bits ())));
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
@@ -263,8 +261,7 @@ void VR_AGBL_Strike (int g_, float c)
 	if ((c == 8.0f) || (c == 9.0f))
 	{
 		// vector bodyAt = VR_AGPT2_At(g, VR_AGPar_Chest(g));
-		QSETV(OFS_RETURN, qc::VR_AGPar_Chest(g_));
-		bodyAt = qc::VR_AGPT2_At(g_, QV(OFS_RETURN));
+		bodyAt = qc::VR_AGPT2_At(g_, qc::VR_AGPar_Chest(g_));
 		// if(c == 9)
 		if (c == 9.0f)
 		{

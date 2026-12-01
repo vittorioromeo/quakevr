@@ -56,8 +56,7 @@ int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 	// newmis.solid = SOLID_BBOX;
 	Ent (newmis).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// newmis.angles = vectoangles(dir);
-	bi::vectoangles (dir);
-	Ent (newmis).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (newmis).set (&qfields::angles, bi::vectoangles (dir));
 	// newmis.touch = lavaspike_touch;
 	Ent (newmis).set (&qfields::touch, G->lavaspike_touch);
 	// newmis.classname = "lava_spike";
@@ -202,8 +201,7 @@ void lavaspike_touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -292,8 +290,7 @@ void superlavaspike_touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);

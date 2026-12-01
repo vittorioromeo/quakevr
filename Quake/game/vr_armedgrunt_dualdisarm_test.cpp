@@ -324,8 +324,7 @@ void VR_AGDD_Phase (int what, float ok)
 	float t0, t1;
 	int head, ternary;
 	// string head = sprintf("dualdisarm %g (kind %g, %s) %s", vr_agdd_case, VR_AGDD_Kind(vr_agdd_case), VR_AGT_Name(VR_AGDD_Wid(vr_agdd_case)), what);
-	F(OFS_RETURN) = qc::VR_AGDD_Kind(G->vr_agdd_case);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_AGDD_Kind(G->vr_agdd_case);
 	I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGDD_Wid(G->vr_agdd_case));
 	head = bi::sprintf (QSTRS(73676, "dualdisarm %g (kind %g, %s) %s"), G->vr_agdd_case, t0, F(OFS_RETURN), what).id ();
 	// vr_agdd_bad ? sprintf(" (%s)", vr_agdd_badwhy) : ""), ok && vr_agdd_gap <= VR_AGDD_GAP && vr_agdd_bad == 0 && vr_agdd_undrawn < 15);
@@ -446,8 +445,7 @@ void VR_AGDD_Frame ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// cvar_set("vr_agrunt_test_kind", ftos(VR_AGDD_Kind(c)));
-		bi::ftos (qc::VR_AGDD_Kind(c));
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (qc::VR_AGDD_Kind(c)).bits ())));
 		// vr_agt_grunt = VR_AGT_SpawnPair(VR_AGDD_Wid(c), VR_AGDD_Wid(c), VR_AGDD_Method(c) ? 60 : 200);
 		F(OFS_RETURN) = qc::VR_AGDD_Wid(c);
 		t0 = F(OFS_RETURN);

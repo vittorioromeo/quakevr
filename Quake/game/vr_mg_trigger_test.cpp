@@ -325,8 +325,7 @@ void MG_T_Interactions (int p)
 	// VR_Test_Check(button.state == STATE_BOTTOM, "always-required button needs another key for another physical press");
 	qc::VR_Test_Check(float(E(button)->state == G->TRUE_), QSTR(61409, "always-required button needs another key for another physica..."));
 	// cvar_set("vr_button_throw",ftos(oldThrow)); p.items = oldItems;
-	bi::ftos (oldThrow);
-	bi::cvar_set (QSTRS(51687, "vr_button_throw"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51687, "vr_button_throw"), Str (QI (bi::ftos (oldThrow).bits ())));
 	Ent (p).set (&qfields::items, oldItems);
 	// remove(button); remove(thrown);
 	bi::remove (Ent (button));

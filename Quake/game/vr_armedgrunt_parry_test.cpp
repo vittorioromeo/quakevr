@@ -125,8 +125,7 @@ float VR_AGPT2_Miss (int g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along)
 		// vector c = c0 + (c1 - c0) * (k / 8);
 		c = c0 + ((c1 - c0) * (k / 8.0f));
 		// best = min(best, VR_AG_SegDist(c - along * 26, c + along * 6, vr_ag_wa, vr_ag_wb));
-		F(OFS_RETURN) = qc::VR_AG_SegDist(c - (along * 26.0f), c + (along * 6.0f), G->vr_ag_wa, G->vr_ag_wb);
-		best = qbi::min_(best, F(OFS_RETURN));
+		best = qbi::min_(best, qc::VR_AG_SegDist(c - (along * 26.0f), c + (along * 6.0f), G->vr_ag_wa, G->vr_ag_wb));
 		// }
 		k = k + 1.0f;
 	}
@@ -218,8 +217,7 @@ float VR_AGPT2_WeaponBlow (int g_)
 	// float miss = VR_AGPT2_Miss(g, mid - side * 14, mid + side * 14, along);
 	miss = qc::VR_AGPT2_Miss(g_, mid - (side * 14.0f), mid + (side * 14.0f), along);
 	// vector at = VR_AGPT2_At(g, VR_AGPar_Chest(g));
-	QSETV(OFS_RETURN, qc::VR_AGPar_Chest(g_));
-	at = qc::VR_AGPT2_At(g_, QV(OFS_RETURN));
+	at = qc::VR_AGPT2_At(g_, qc::VR_AGPar_Chest(g_));
 	// if((at - mid) * along < 0)
 	if (qdot(at - mid, along) < 0.0f)
 	{
@@ -244,14 +242,11 @@ void VR_AGPT2_End ()
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// cvar_set("vr_agrunt_parry_chance", ftos(vr_agpt2_chance));
-	bi::ftos (G->vr_agpt2_chance);
-	bi::cvar_set (QSTRS(51303, "vr_agrunt_parry_chance"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51303, "vr_agrunt_parry_chance"), Str (QI (bi::ftos (G->vr_agpt2_chance).bits ())));
 	// cvar_set("vr_agrunt_parry", ftos(vr_agpt2_parry));
-	bi::ftos (G->vr_agpt2_parry);
-	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (bi::ftos (G->vr_agpt2_parry).bits ())));
 	// cvar_set("vr_agrunt_dual_pickup", ftos(vr_agpt2_dual));
-	bi::ftos (G->vr_agpt2_dual);
-	bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), Str (QI (bi::ftos (G->vr_agpt2_dual).bits ())));
 	// if(vr_agpt2_ogre)
 	if (G->vr_agpt2_ogre)
 	{
@@ -667,8 +662,7 @@ void VR_AGPar_Test ()
 		// VR_AGP_Body(g);
 		qc::VR_AGP_Body(g_);
 		// VR_AGP_ToLocal((vr_ag_wa + vr_ag_wb) * 0.5 - g.origin), VR_AGP_ToLocal(normalize(vr_ag_wb - vr_ag_wa))));
-		QSETV(OFS_RETURN, qc::VR_AGP_ToLocal(((G->vr_ag_wa + G->vr_ag_wb) * 0.5f) - E(g_)->origin));
-		v0 = QV(OFS_RETURN);
+		v0 = qc::VR_AGP_ToLocal(((G->vr_ag_wa + G->vr_ag_wb) * 0.5f) - E(g_)->origin);
 		QSETV(OFS_RETURN, qc::VR_AGP_ToLocal(qbi::normalize(G->vr_ag_wb - G->vr_ag_wa)));
 		qc::VR_AGPT2_Print(QI(bi::sprintf (QSTRS(73031, "(its parry's pose: its weapon's middle %v, its line %v, body..."), v0, QV(OFS_RETURN)).bits ()));
 		// VR_AGPT2_Print(sprintf("(the ogre at %v, the blow's point %v, body space)", VR_AGP_ToLocal(o.origin - g.origin),

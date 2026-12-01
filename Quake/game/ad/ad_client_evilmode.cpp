@@ -72,8 +72,7 @@ void ad_Client_SetEvilSkill ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_SetEvilSkill);
 	// void() ad_Client_SetEvilSkill = { VR_AD_SetSkill(ad_SKILL_EVIL); ad_skill = ad_SKILL_EVIL; };
-	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	QCPP_CALL(488139, 1, qct::VR_AD_SetSkill);
+	qc::VR_AD_SetSkill (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	G->ad_skill = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 }
 

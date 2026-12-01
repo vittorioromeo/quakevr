@@ -143,8 +143,7 @@ void ad_trigger_bmodel_inview ()
 	if (!E(G->self)->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
 		// self.oldorigin = ad_bmodel_origin(self);
@@ -602,8 +601,7 @@ void ad_trigger_bmodel_off ()
 	const FnFrame frame (fnum::ad_trigger_bmodel_off);
 	const Ent self = game::self ();
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	self.set (&qfields::oldorigin, QV(OFS_RETURN));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -772,8 +770,7 @@ float ad_check_bmodel_notouch ()
 		// setmodel (self, self.model);
 		bi::setmodel (G->self, self->model);
 		// self.oldorigin = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-		self.set (&qfields::oldorigin, QV(OFS_RETURN));
+		self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -847,9 +844,9 @@ void ad_multi_trigger ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_multi_trigger);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510341, 0, qct::ad_trigger_bmodel_default);
+	qc::ad_trigger_bmodel_default ();
 	// ad_trigger_bmodel_fire();
-	QCPP_CALL(510342, 0, qct::ad_trigger_bmodel_fire);
+	qc::ad_trigger_bmodel_fire ();
 	// };
 }
 
@@ -859,9 +856,9 @@ void ad_multi_killed ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_multi_killed);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510344, 0, qct::ad_trigger_bmodel_default);
+	qc::ad_trigger_bmodel_default ();
 	// ad_trigger_bmodel_killed();
-	QCPP_CALL(510345, 0, qct::ad_trigger_bmodel_killed);
+	qc::ad_trigger_bmodel_killed ();
 	// };
 }
 
@@ -871,9 +868,9 @@ void ad_multi_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_multi_use);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510347, 0, qct::ad_trigger_bmodel_default);
+	qc::ad_trigger_bmodel_default ();
 	// ad_trigger_bmodel_use();
-	QCPP_CALL(510348, 0, qct::ad_trigger_bmodel_use);
+	qc::ad_trigger_bmodel_use ();
 	// };
 }
 
@@ -883,9 +880,9 @@ void ad_multi_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_multi_touch);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510350, 0, qct::ad_trigger_bmodel_default);
+	qc::ad_trigger_bmodel_default ();
 	// ad_trigger_bmodel_touch();
-	QCPP_CALL(510351, 0, qct::ad_trigger_bmodel_touch);
+	qc::ad_trigger_bmodel_touch ();
 	// };
 }
 

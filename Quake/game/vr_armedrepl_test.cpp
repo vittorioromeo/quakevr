@@ -687,8 +687,7 @@ void VR_AGRT_Save ()
 		frame.loop ();
 		if (!(i < G->IID_WETSUIT_)) break;
 		// vr_agrt_keep[i] = cvar(VR_AGRT_CvarName(i));
-		bi::cvar (Str (QI (QF(qc::VR_AGRT_CvarName(i)))));
-		qc::ArraySet_vr_agrt_keep(i, F(OFS_RETURN));
+		qc::ArraySet_vr_agrt_keep(i, bi::cvar (Str (QI (QF(qc::VR_AGRT_CvarName(i))))));
 		// }
 		i = i + 1.0f;
 	}
@@ -712,8 +711,7 @@ void VR_AGRT_Restore ()
 		// cvar_set(VR_AGRT_CvarName(i), ftos(vr_agrt_keep[i]));
 		I(OFS_RETURN) = qc::VR_AGRT_CvarName(i);
 		t0 = F(OFS_RETURN);
-		bi::ftos ((qc::ArrayGet_vr_agrt_keep(i), F(OFS_RETURN)));
-		bi::cvar_set (Str (QI (t0)), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos ((qc::ArrayGet_vr_agrt_keep(i), F(OFS_RETURN))).bits ())));
 		// }
 		i = i + 1.0f;
 	}
@@ -732,20 +730,15 @@ void VR_AGRT_Set (float common, float uncommon, float rare, float dual, float gu
 	// cvar_set("vr_agrunt_repl_id", "1");
 	bi::cvar_set (QSTRS(51379, "vr_agrunt_repl_id"), QSTRS(54853, "1"));
 	// cvar_set("vr_agrunt_repl_common", ftos(common));
-	bi::ftos (common);
-	bi::cvar_set (QSTRS(51374, "vr_agrunt_repl_common"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51374, "vr_agrunt_repl_common"), Str (QI (bi::ftos (common).bits ())));
 	// cvar_set("vr_agrunt_repl_uncommon", ftos(uncommon));
-	bi::ftos (uncommon);
-	bi::cvar_set (QSTRS(51388, "vr_agrunt_repl_uncommon"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51388, "vr_agrunt_repl_uncommon"), Str (QI (bi::ftos (uncommon).bits ())));
 	// cvar_set("vr_agrunt_repl_rare", ftos(rare));
-	bi::ftos (rare);
-	bi::cvar_set (QSTRS(51381, "vr_agrunt_repl_rare"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51381, "vr_agrunt_repl_rare"), Str (QI (bi::ftos (rare).bits ())));
 	// cvar_set("vr_agrunt_repl_dual", ftos(dual));
-	bi::ftos (dual);
-	bi::cvar_set (QSTRS(51377, "vr_agrunt_repl_dual"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51377, "vr_agrunt_repl_dual"), Str (QI (bi::ftos (dual).bits ())));
 	// cvar_set("vr_agrunt_repl_gunaxe", ftos(gunaxe));
-	bi::ftos (gunaxe);
-	bi::cvar_set (QSTRS(51378, "vr_agrunt_repl_gunaxe"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51378, "vr_agrunt_repl_gunaxe"), Str (QI (bi::ftos (gunaxe).bits ())));
 	// cvar_set("vr_agrunt_repl_rare_map", "4");
 	bi::cvar_set (QSTRS(51382, "vr_agrunt_repl_rare_map"), QSTRS(54990, "4"));
 	// cvar_set("vr_agrunt_repl_seed", "0");
@@ -1755,8 +1748,7 @@ void VR_AGRT_Balance ()
 			// VR_AGRT_Restore();
 			qc::VR_AGRT_Restore();
 			// cvar_set("vr_agrunt_range", ftos(vr_agrt_range_keep));
-			bi::ftos (G->vr_agrt_range_keep);
-			bi::cvar_set (QSTRS(51362, "vr_agrunt_range"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51362, "vr_agrunt_range"), Str (QI (bi::ftos (G->vr_agrt_range_keep).bits ())));
 			// cvar_set("vr_agrunt_test", "0");
 			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;

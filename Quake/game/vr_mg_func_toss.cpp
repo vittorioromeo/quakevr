@@ -344,8 +344,7 @@ void func_shatter ()
 		self.set (&qfields::wait, 10.0f);
 	}
 	// self.movedir = normalize(self.pos1 - self.pos2) * self.speed;
-	QSETV(OFS_RETURN, qbi::normalize(self->pos1 - self->pos2));
-	v0 = QV(OFS_RETURN) * self->speed;
+	v0 = qbi::normalize(self->pos1 - self->pos2) * self->speed;
 	self.set (&qfields::movedir, v0);
 	// self.movedir_x = self.movedir_x + crandom() * self.wait;
 	t0 = self->movedir.x;

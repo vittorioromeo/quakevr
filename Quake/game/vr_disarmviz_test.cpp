@@ -256,8 +256,7 @@ void VR_DVT_Frame ()
 			// VR_AGS_Shot(p, from, mid + normalize(mid - from) * 16, normalize(mid - from), 1, QVR_AGS_PELLET);
 			v0 = qbi::normalize(mid - from) * 16.0f;
 			v0 = mid + v0;
-			QSETV(OFS_RETURN, qbi::normalize(mid - from));
-			qc::VR_AGS_Shot(p, from, v0, QV(OFS_RETURN), 1.0f, G->cVR_OffHand);
+			qc::VR_AGS_Shot(p, from, v0, qbi::normalize(mid - from), 1.0f, G->cVR_OffHand);
 			// VR_AGT_Check("disarmviz: a pellet through its weapon counted", vr_ags_hits_w + vr_ags_hits_h > n);
 			qc::VR_AGT_Check(QSTR(73877, "disarmviz: a pellet through its weapon counted"), float((G->vr_ags_hits_w + G->vr_ags_hits_h) > n));
 			// VR_AGS_HandLine(g, g.vr_ag_prop);
@@ -288,8 +287,7 @@ void VR_DVT_Frame ()
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_debug_disarm", ftos(vr_dvt_was));
-	bi::ftos (G->vr_dvt_was);
-	bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (bi::ftos (G->vr_dvt_was).bits ())));
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 	Ent (p).set (&qfields::flags, t0);

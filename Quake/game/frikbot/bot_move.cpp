@@ -243,8 +243,7 @@ void frik_obstructed (glm::vec3 whichway, float danger)
 		// self.b_aiflags = self.b_aiflags | AI_DANGER;
 		self.set (&qfields::b_aiflags, (float)((int)self->b_aiflags | (int)G->FL_CLIENT_));
 		// self.keys = frik_KeysForDir('0 0 0' - whichway);
-		F(OFS_RETURN) = qc::frik_KeysForDir(glm::vec3(0.0f, 0.0f, 0.0f) - whichway);
-		self.set (&qfields::keys, F(OFS_RETURN));
+		self.set (&qfields::keys, qc::frik_KeysForDir(glm::vec3(0.0f, 0.0f, 0.0f) - whichway));
 	}
 	// if(self.b_aiflags & AI_PRECISION)
 	if ((float)((int)self->b_aiflags & (int)G->FL_MONSTER_) != 0.0f)

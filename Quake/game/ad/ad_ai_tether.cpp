@@ -62,13 +62,11 @@ void ad_display_tethersystem (int ad_targ)
 		ad_org = E(ad_targ)->origin;
 		// self.ad_tetherdist = vlen(ad_targ.origin - ad_org);
 	}
-	F(OFS_RETURN) = qbi::vlen(E(ad_targ)->origin - ad_org);
-	self.set (&qfields::ad_tetherdist, F(OFS_RETURN));
+	self.set (&qfields::ad_tetherdist, qbi::vlen(E(ad_targ)->origin - ad_org));
 	// if (ad_targ.enemy) ad_targ.ad_tetherenemy = vlen(ad_targ.enemy.origin - ad_org);
 	if (E(ad_targ)->enemy)
 	{
-		F(OFS_RETURN) = qbi::vlen(E(E(ad_targ)->enemy)->origin - ad_org);
-		Ent (ad_targ).set (&qfields::ad_tetherenemy, F(OFS_RETURN));
+		Ent (ad_targ).set (&qfields::ad_tetherenemy, qbi::vlen(E(E(ad_targ)->enemy)->origin - ad_org));
 		// else ad_targ.ad_tetherenemy = 0;
 	}
 	else
@@ -143,8 +141,7 @@ void ad_setup_tethersystem ()
 			return;
 		}
 		// self.ad_tethertarg = find(world, targetname, self.ad_tethertarget);
-		bi::find (G->world, fld::targetname, self->ad_tethertarget);
-		self.set (&qfields::ad_tethertarg, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_tethertarg, bi::find (G->world, fld::targetname, self->ad_tethertarget));
 		// if (self.ad_tethertarg != world) {
 		if (self->ad_tethertarg != G->world)
 		{
@@ -316,8 +313,7 @@ void ad_check_tethertimer ()
 	if (t0 && self->ad_tetherfocus.bits ())
 	{
 		// self.ideal_yaw = vectoyaw(self.ad_tetherfocus.origin - self.origin);
-		bi::vectoyaw (E(self->ad_tetherfocus)->origin - self->origin);
-		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+		self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->ad_tetherfocus)->origin - self->origin));
 		// ChangeYaw ();
 		bi::ChangeYaw ();
 	}

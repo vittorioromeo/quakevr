@@ -254,8 +254,7 @@ void VR_AGS_HandLine (int g_, int p)
 			G->vr_ags_ha = E(p)->origin;
 			// vr_ags_hb = p.origin + normalize(lm - p.origin) * VR_AGS_FOREARM;
 			v0 = E(p)->origin;
-			QSETV(OFS_RETURN, qbi::normalize(lm - E(p)->origin));
-			G->vr_ags_hb = v0 + (QV(OFS_RETURN) * G->IID_WETSUIT_);
+			G->vr_ags_hb = v0 + (qbi::normalize(lm - E(p)->origin) * G->IID_WETSUIT_);
 			// return;
 			return;
 		}
@@ -326,8 +325,7 @@ void VR_AGS_HandLine (int g_, int p)
 	t0 = qbi::vlen(d) > 1.0f;
 	if (QI(t0))
 	{
-		QSETV(OFS_RETURN, qbi::normalize(d));
-		v0 = QV(OFS_RETURN);
+		v0 = qbi::normalize(d);
 		v0 = v0 * qbi::min_(G->IID_WETSUIT_, qbi::vlen(d));
 		ternary_77523 = G->vr_ag_df_o + v0;
 	}
@@ -401,9 +399,8 @@ float VR_Disarm_Roll (int h, float scale)
 	// float acc = h.vr_ags_acc;
 	acc = E(h)->vr_ags_acc;
 	// float chance = cvar_hget(cvarh_vr_agrunt_shotdisarm_chance) +
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_chance);
 	// cvar_hget(cvarh_vr_agrunt_shotdisarm_chance_scale) * (acc / need - 1);
-	t0 = QI(F(OFS_RETURN));
+	t0 = QI(qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_chance));
 	chance = QF(t0) + (qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_chance_scale) * ((acc / need) - 1.0f));
 	// chance = min(VR_AGS_MAX_CHANCE, max(0, chance));
 	chance = qbi::min_(G->VR_AGS_MAX_CHANCE_, qbi::max_(0.0f, chance));
@@ -446,8 +443,7 @@ float VR_Disarm_ProjChance (float dmg, float kind, float best, float scale)
 	// float ref = max(0.01, cvar_hget(cvarh_vr_agrunt_shotdisarm_proj_ref));
 	ref = qbi::max_(0.00999999978f, qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_proj_ref));
 	// float most = min(1, max(0, cvar_hget(cvarh_vr_agrunt_shotdisarm_proj_max)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_proj_max);
-	most = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	most = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_proj_max)));
 	// float chance = min(most, cvar_hget(cvarh_vr_agrunt_shotdisarm_proj_chance) * dmg / ref * VR_AGS_KindWeight(kind)) * best;
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_proj_chance) * dmg;
 	t0 = t0 / ref;
@@ -880,8 +876,7 @@ void VR_AGS_Stopped (int p, glm::vec3 at, float kind)
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::floor(qbi::random() * 3.0f);
-			t0 = 1.0f + qbi::min_(2.0f, F(OFS_RETURN));
+			t0 = 1.0f + qbi::min_(2.0f, qbi::floor(qbi::random() * 3.0f));
 			ternary = bi::sprintf (QSTRS(71885, "weapons/ric%g.wav"), t0).id ();
 		}
 		qc::sound(p, G->cVR_OffHand, ternary, 1.0f, G->TRUE_);
@@ -1192,8 +1187,7 @@ void VR_AGS_ProjRoll (int g_, int p, int e, float kind, glm::vec3 a, glm::vec3 b
 	if (parts != 1.0f)
 	{
 		// d = VR_AGS_HullGap(g, p, 1, a, b, cvar_hget(cvarh_vr_agrunt_vol_shot_weapon));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_vol_shot_weapon);
-		d = qc::VR_AGS_HullGap(g_, p, 1.0f, a, b, F(OFS_RETURN));
+		d = qc::VR_AGS_HullGap(g_, p, 1.0f, a, b, qbi::cvar_hget(G->cvarh_vr_agrunt_vol_shot_weapon));
 		// f = d <= 0 ? 1 : (near > 0 ? max(0, 1 - d / near) : 0);
 		if (d <= 0.0f)
 		{
@@ -1227,8 +1221,7 @@ void VR_AGS_ProjRoll (int g_, int p, int e, float kind, glm::vec3 a, glm::vec3 b
 	if (parts != 0.0f)
 	{
 		// d = VR_AGS_HullGap(g, p, 2, a, b, cvar_hget(cvarh_vr_agrunt_vol_shot_hand));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_vol_shot_hand);
-		d = qc::VR_AGS_HullGap(g_, p, 2.0f, a, b, F(OFS_RETURN));
+		d = qc::VR_AGS_HullGap(g_, p, 2.0f, a, b, qbi::cvar_hget(G->cvarh_vr_agrunt_vol_shot_hand));
 		// f = d <= 0 ? 1 : (near > 0 ? max(0, 1 - d / near) : 0);
 		if (d <= 0.0f)
 		{
@@ -1296,8 +1289,7 @@ void VR_AGS_ProjRoll (int g_, int p, int e, float kind, glm::vec3 a, glm::vec3 b
 		G->vr_ags_hits_h = G->vr_ags_hits_h + 1.0f;
 		// string what = sprintf("%s on its %s%s (%s)", VR_AGS_KindName(kind), part == 1 ? "weapon" : "hand", best < 1 ? ", near" : "",
 	}
-	I(OFS_RETURN) = qc::VR_AGS_KindName(kind);
-	t1 = F(OFS_RETURN);
+	t1 = QF (qc::VR_AGS_KindName(kind));
 	if (part == 1.0f)
 	{
 		ternary_77526 = QSTR(54574, "weapon");

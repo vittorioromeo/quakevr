@@ -372,12 +372,10 @@ void cu_target_heal_setmax ()
 	if (self->cu_strength > 0.0f)
 	{
 		// self.count = ceil(self.count * self.cu_strength);
-		F(OFS_RETURN) = qbi::ceil(self->count * self->cu_strength);
-		self.set (&qfields::count, F(OFS_RETURN));
+		self.set (&qfields::count, qbi::ceil(self->count * self->cu_strength));
 	}
 	// self.count = cu_max(self.lip, self.count);
-	F(OFS_RETURN) = qc::cu_max(self->lip, self->count);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qc::cu_max(self->lip, self->count));
 	// }
 }
 
@@ -1350,14 +1348,11 @@ void cu_misc_fireball ()
 	// self.classname = "fireball";
 	self.set (&qfields::classname, game::Str (QSTR(55310, "fireball")));
 	// self.wait = cu_zeroconvertdefault(self.wait, 3);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->wait, 3.0f);
-	self.set (&qfields::wait, F(OFS_RETURN));
+	self.set (&qfields::wait, qc::cu_zeroconvertdefault(self->wait, 3.0f));
 	// self.cu_rand = cu_zeroconvertdefault(self.cu_rand, 5);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->healamount, 5.0f);
-	self.set (&qfields::healamount, F(OFS_RETURN));
+	self.set (&qfields::healamount, qc::cu_zeroconvertdefault(self->healamount, 5.0f));
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 20);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 20.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 20.0f));
 	// if (self.targetname == cu_string_null)
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
@@ -1402,12 +1397,10 @@ void cu_misc_fireball ()
 	}
 	else
 	{
-		QSETV(OFS_RETURN, qbi::normalize(self->movedir));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(self->movedir));
 		// self.speed = cu_zeroconvertdefault(self.speed, 1000);
 	}
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->speed, 1000.0f);
-	self.set (&qfields::speed, F(OFS_RETURN));
+	self.set (&qfields::speed, qc::cu_zeroconvertdefault(self->speed, 1000.0f));
 	// }
 }
 
@@ -1500,10 +1493,7 @@ void cu_noclass ()
 	// cu_dprint3("noclass spawned at",vtos(self.origin),"\n");
 	QSETV(OFS_PARM0, self->origin);
 	QCPP_BUILTIN(809883, 1, 24); // vtos
-	I(OFS_PARM0) = QSTR(53878, "noclass spawned at");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	I(OFS_PARM2) = QSTR(53510, "\n");
-	QCPP_CALL(809887, 3, qct::cu_dprint3);
+	qc::cu_dprint3 (QSTR(53878, "noclass spawned at"), QI (F(OFS_RETURN)), QSTR(53510, "\n"));
 	// remove (self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(809889, 1, 14); // remove

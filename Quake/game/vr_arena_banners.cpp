@@ -273,8 +273,7 @@ void info_arena_banner ()
 		return;
 	}
 	// self.ar_banner_h = worldtext_hmake();
-	bi::worldtext_hmake ();
-	self.set (&qfields::ar_banner_h, F(OFS_RETURN));
+	self.set (&qfields::ar_banner_h, bi::worldtext_hmake ());
 	// worldtext_hsetpos(self.ar_banner_h, self.origin);
 	bi::worldtext_hsetpos (self->ar_banner_h, self->origin);
 	// worldtext_hsetangles(self.ar_banner_h, self.angles + '0 180 0');

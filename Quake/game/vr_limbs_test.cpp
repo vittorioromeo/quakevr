@@ -403,8 +403,7 @@ void VR_Limb_TestLookAtCut (float xTest)
 		// setorigin(self, at - fwd * 14 - (eye - self.origin));
 		bi::setorigin (G->self, (at - (fwd * 14.0f)) - (eye - self->origin));
 		// b, at, ragdollcut(m, 5, b), ragdollcut(m, 5, b) * fwd * -1));
-		bi::ragdollcut (Ent (m), 5.0f, b);
-		v0 = QV(OFS_RETURN);
+		v0 = bi::ragdollcut (Ent (m), 5.0f, b);
 		t0 = qdot(bi::ragdollcut (Ent (m), 5.0f, b), fwd);
 		qc::VR_Gore_Print(QI(bi::sprintf (QSTRS(58035, "limbtest: 39 look at %s's stump (joint %g) at %v, facing %v ..."), E(m)->classname.bits (), b, at, v0, t0 * -1.0f).bits ()));
 		// return;
@@ -816,8 +815,7 @@ void VR_Limb_Test (float xTest)
 		// b = VR_Limb_TestBone(m);
 		b = qc::VR_Limb_TestBone(m);
 		// float wb = VR_Limb_WearPiece(m, limbplace(m, b, 3));
-		bi::limbplace (Ent (m), b, 3.0f);
-		wb = qc::VR_Limb_WearPiece(m, QV(OFS_RETURN));
+		wb = qc::VR_Limb_WearPiece(m, bi::limbplace (Ent (m), b, 3.0f));
 		// b = wb > 0 ? wb : b;
 		if (wb > 0.0f)
 		{
@@ -1116,9 +1114,8 @@ void VR_Limb_Test (float xTest)
 		F(OFS_RETURN) = qc::VR_Decap_OnHead(m, standing, glm::vec3(0.0f, 0.0f, 0.0f));
 		bi::bprint (bi::sprintf (QSTRS(58061, "limbtest: 23 melee beheading zone: animated %g, standing %g;..."), t2, t3, t4, F(OFS_RETURN)));
 		// bprint(sprintf("; limb joint: animated %g, standing %g (head bone %g)\n", ragdolllimb(m, animated),
-		bi::ragdolllimb (Ent (m), animated);
 		// ragdolllimb(m, standing), hb));
-		t2 = QI(F(OFS_RETURN));
+		t2 = QI(bi::ragdolllimb (Ent (m), animated));
 		bi::ragdolllimb (Ent (m), standing);
 		bi::bprint (bi::sprintf (QSTRS(58062, "; limb joint: animated %g, standing %g (head bone %g)\n"), t2, F(OFS_RETURN), hb));
 		// return;
@@ -1311,8 +1308,7 @@ void VR_Limb_Test (float xTest)
 			// string inSolid = "";
 			inSolid = QSTR(53425, "");
 			// if(pointcontents(e.origin) == CONTENT_SOLID)
-			bi::pointcontents (E(e_77598)->origin);
-			if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+			if (bi::pointcontents (E(e_77598)->origin) == G->CONTENT_SOLID_)
 			{
 				// inSolid = " (in the world's solid)";
 				inSolid = QSTR(58068, " (in the world's solid)");
@@ -2099,8 +2095,7 @@ void VR_Gore_TestCrowd (float xTest, float xDecap)
 	bi::bprint (bi::sprintf (QSTRS(58094, "goretest: crowd %s %g on %g monsters within %g: limbs cut %g..."), ternary, xTest, n, radius, G->vr_limb_cuts - cuts, G->vr_limb_pops - pops, G->vr_decap_count - heads));
 	// bprint(sprintf(" popped %g; limbs lying %g\n", vr_decap_pops - headPops, VR_Limb_TestCount()));
 	t0 = G->vr_decap_pops - headPops;
-	F(OFS_RETURN) = qc::VR_Limb_TestCount();
-	bi::bprint (bi::sprintf (QSTRS(58095, " popped %g; limbs lying %g\n"), t0, F(OFS_RETURN)));
+	bi::bprint (bi::sprintf (QSTRS(58095, " popped %g; limbs lying %g\n"), t0, qc::VR_Limb_TestCount()));
 	// };
 }
 } // namespace qc

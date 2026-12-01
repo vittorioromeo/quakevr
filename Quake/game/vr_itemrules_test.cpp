@@ -721,13 +721,11 @@ void VR_CtfParmsTest_Run ()
 	// p.steam = 2;
 	Ent (p).set (&qfields::steam, 2.0f);
 	// cvar_set("teamplay", ftos(TEAM_CTF));
-	bi::ftos (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::cvar_set (QSTRS(51114, "teamplay"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51114, "teamplay"), Str (QI (bi::ftos (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_).bits ())));
 	// SetChangeParms();
 	qc::SetChangeParms();
 	// cvar_set("teamplay", ftos(oldTeamplay));
-	bi::ftos (oldTeamplay);
-	bi::cvar_set (QSTRS(51114, "teamplay"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51114, "teamplay"), Str (QI (bi::ftos (oldTeamplay).bits ())));
 	// float bad = 0;
 	bad = 0.0f;
 	// if(parm23 || parm24 || parm25 || parm26 || parm27 || parm28 || parm29 || parm30) { bad = bad + 1; }
@@ -779,10 +777,7 @@ float VR_RDT_Clip ()
 	I(OFS_PARM1) = fld::classname;
 	I(OFS_PARM2) = QSTR(53483, "player");
 	QCPP_BUILTIN(336052, 3, 17); // find
-	F(OFS_PARM0) = F(OFS_RETURN);
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(336055, 2, qct::VRGetEntWeaponClip);
-	return F(OFS_RETURN);
+	return qc::VRGetEntWeaponClip (QI (F(OFS_RETURN)), G->TRUE_);
 }
 
 // vr_itemrules_test.qc:238

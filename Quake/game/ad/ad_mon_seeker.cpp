@@ -210,13 +210,11 @@ void ad_seek_spark ()
 		// setsize (ad_spark, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (Ent (ad_spark), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_spark.skin = rint(random()*3);
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-		Ent (ad_spark).set (&qfields::skin, F(OFS_RETURN));
+		Ent (ad_spark).set (&qfields::skin, qbi::rint(qbi::random() * 3.0f));
 		// ad_spark.gravity = 0.3;
 		Ent (ad_spark).set (&qfields::gravity, 0.300000012f);
 		// ad_spark.velocity = ad_vecrand(0,25,ad_TRUE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 25.0f, G->TRUE_));
-		Ent (ad_spark).set (&qfields::velocity, QV(OFS_RETURN));
+		Ent (ad_spark).set (&qfields::velocity, qc::ad_vecrand(0.0f, 25.0f, G->TRUE_));
 		// ad_spark.velocity = ad_spark.velocity + self.pos2;
 		Ent (ad_spark).set (&qfields::velocity, E(ad_spark)->velocity + self->pos2);
 		// ad_spark.avelocity = '300 300 300';
@@ -250,8 +248,7 @@ void ad_seek_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -656,8 +653,7 @@ void ad_seek_melee2 ()
 	const FnFrame frame (fnum::ad_seek_melee2);
 	// void() ad_seek_melee2 = [ $punch2, ad_seek_melee3 ] {ad_ai_charge(15);};
 	QCPP_STATE(50.0f, G->ad_seek_melee3);
-	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(580542, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (15.0f);
 }
 
 // ad/ad_mon_seeker.qc:318
@@ -667,8 +663,7 @@ void ad_seek_melee3 ()
 	const FnFrame frame (fnum::ad_seek_melee3);
 	// void() ad_seek_melee3 = [ $punch3, ad_seek_melee4 ] {ad_ai_charge(20);};
 	QCPP_STATE(51.0f, G->ad_seek_melee4);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(580546, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (20.0f);
 }
 
 // ad/ad_mon_seeker.qc:319
@@ -678,8 +673,7 @@ void ad_seek_melee4 ()
 	const FnFrame frame (fnum::ad_seek_melee4);
 	// void() ad_seek_melee4 = [ $punch4, ad_seek_melee5 ] {ad_ai_charge(25);};
 	QCPP_STATE(52.0f, G->ad_seek_melee5);
-	F(OFS_PARM0) = 25.0f;
-	QCPP_CALL(580550, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (25.0f);
 }
 
 // ad/ad_mon_seeker.qc:320
@@ -689,8 +683,7 @@ void ad_seek_melee5 ()
 	const FnFrame frame (fnum::ad_seek_melee5);
 	// void() ad_seek_melee5 = [ $punch5, ad_seek_melee6 ] {ad_ai_charge(30);};
 	QCPP_STATE(53.0f, G->ad_seek_melee6);
-	F(OFS_PARM0) = 30.0f;
-	QCPP_CALL(580554, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (30.0f);
 }
 
 // ad/ad_mon_seeker.qc:321
@@ -700,8 +693,7 @@ void ad_seek_melee6 ()
 	const FnFrame frame (fnum::ad_seek_melee6);
 	// void() ad_seek_melee6 = [ $punch6, ad_seek_melee7 ] {ad_ai_charge(30);};
 	QCPP_STATE(54.0f, G->ad_seek_melee7);
-	F(OFS_PARM0) = 30.0f;
-	QCPP_CALL(580558, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (30.0f);
 }
 
 // ad/ad_mon_seeker.qc:322
@@ -711,9 +703,8 @@ void ad_seek_melee7 ()
 	const FnFrame frame (fnum::ad_seek_melee7);
 	// void() ad_seek_melee7 = [ $punch7, ad_seek_melee8 ] {ad_ai_charge(30);ad_seek_punch();};
 	QCPP_STATE(55.0f, G->ad_seek_melee8);
-	F(OFS_PARM0) = 30.0f;
-	QCPP_CALL(580562, 1, qct::ad_ai_charge);
-	QCPP_CALL(580563, 0, qct::ad_seek_punch);
+	qc::ad_ai_charge (30.0f);
+	qc::ad_seek_punch ();
 }
 
 // ad/ad_mon_seeker.qc:323
@@ -914,8 +905,7 @@ void ad_seek_fireframe ()
 	{
 	case 0:
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
-		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_));
 		// if (self.ad_enemydist < ad_MONAI_RANGESWSEEKER) {
 		if (self->ad_enemydist < G->VR_GRENSHOT_KNOCK_MIN_)
 		{
@@ -1669,7 +1659,7 @@ void ad_monster_juggernaut ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_juggernaut);
 	// void() ad_monster_juggernaut = { ad_monster_seeker(); };
-	QCPP_CALL(581556, 0, qct::ad_monster_seeker);
+	qc::ad_monster_seeker ();
 }
 } // namespace qc
 

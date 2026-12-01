@@ -139,8 +139,7 @@ void MiniGrenadeLaunch (float offsetAngle)
 	// missile.avelocity = '300 300 300';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// missile.angles = vectoangles(missile.velocity);
-	bi::vectoangles (E(missile)->velocity);
-	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 	// missile.touch = MultiGrenadeTouch;
 	Ent (missile).set (&qfields::touch, G->MultiGrenadeTouch);
 	// setmodel(missile, "progs/mervup.mdl");
@@ -165,20 +164,15 @@ void MultiGrenadeExplode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MultiGrenadeExplode);
 	// MiniGrenadeLaunch(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(385123, 1, qct::MiniGrenadeLaunch);
+	qc::MiniGrenadeLaunch (0.0f);
 	// MiniGrenadeLaunch(72);
-	F(OFS_PARM0) = 72.0f;
-	QCPP_CALL(385125, 1, qct::MiniGrenadeLaunch);
+	qc::MiniGrenadeLaunch (72.0f);
 	// MiniGrenadeLaunch(144);
-	F(OFS_PARM0) = 144.0f;
-	QCPP_CALL(385127, 1, qct::MiniGrenadeLaunch);
+	qc::MiniGrenadeLaunch (144.0f);
 	// MiniGrenadeLaunch(216);
-	F(OFS_PARM0) = 216.0f;
-	QCPP_CALL(385129, 1, qct::MiniGrenadeLaunch);
+	qc::MiniGrenadeLaunch (216.0f);
 	// MiniGrenadeLaunch(288);
-	F(OFS_PARM0) = 288.0f;
-	QCPP_CALL(385131, 1, qct::MiniGrenadeLaunch);
+	qc::MiniGrenadeLaunch (288.0f);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(385133, 1, 14); // remove
@@ -306,8 +300,7 @@ void W_FireMultiGrenade (float xHand)
 	}
 	Ent (missile).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// missile.angles = vectoangles(missile.velocity);
-	bi::vectoangles (E(missile)->velocity);
-	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 	// missile.touch = MultiGrenadeTouch;
 	Ent (missile).set (&qfields::touch, G->MultiGrenadeTouch);
 	// missile.nextthink = time + 1;
@@ -399,8 +392,7 @@ void MultiRocketTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -556,8 +548,7 @@ void MultiRocketLaunch (float xHand, float offset, float frameNum)
 		QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
 		Ent (missile).set (&qfields::velocity, E(missile)->velocity + QV(OFS_RETURN));
 		// missile.angles = vectoangles(missile.velocity);
-		bi::vectoangles (E(missile)->velocity);
-		Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 		// missile.think = MultiRocketExplode;
 		Ent (missile).set (&qfields::think, G->MultiRocketExplode);
 		// missile.nextthink = time + 4;
@@ -573,8 +564,7 @@ void MultiRocketLaunch (float xHand, float offset, float frameNum)
 	QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
 	Ent (missile).set (&qfields::velocity, E(missile)->velocity + QV(OFS_RETURN));
 	// missile.angles = vectoangles(missile.velocity);
-	bi::vectoangles (E(missile)->velocity);
-	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 	// missile.v_angle = self.v_angle;
 	Ent (missile).set (&qfields::v_angle, self->v_angle);
 	// aimangle = missile.origin + missile.velocity;
@@ -801,8 +791,7 @@ void PlasmaTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -880,8 +869,7 @@ void PlasmaLaunch ()
 	const FnFrame frame (fnum::PlasmaLaunch);
 	const Ent self = game::self ();
 	// self.velocity = normalize(self.velocity);
-	QSETV(OFS_RETURN, qbi::normalize(self->velocity));
-	self.set (&qfields::velocity, QV(OFS_RETURN));
+	self.set (&qfields::velocity, qbi::normalize(self->velocity));
 	// self.velocity = self.velocity * 1250;
 	self.set (&qfields::velocity, self->velocity * 1250.0f);
 	// self.lip = time + 5; // deletion time
@@ -914,8 +902,7 @@ int launch_plasma (glm::vec3 org, glm::vec3 dir)
 	// missile.avelocity = '300 300 300';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// missile.angles = vectoangles(missile.velocity);
-	bi::vectoangles (E(missile)->velocity);
-	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 	// missile.touch = PlasmaTouch;
 	Ent (missile).set (&qfields::touch, G->PlasmaTouch);
 	// setmodel(missile, "progs/plasma.mdl");

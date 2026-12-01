@@ -148,13 +148,11 @@ void ad_trap_sawblade_stopthink ()
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
 		// self.velocity = normalize(self.velocity) * self.speed * ad_remaining;
-		QSETV(OFS_RETURN, qbi::normalize(self->velocity));
-		v0 = (QV(OFS_RETURN) * self->speed) * ad_remaining;
+		v0 = (qbi::normalize(self->velocity) * self->speed) * ad_remaining;
 		self.set (&qfields::velocity, v0);
 	}
 	// self.avelocity = normalize(self.avelocity) * self.yaw_speed * ad_remaining;
-	QSETV(OFS_RETURN, qbi::normalize(self->avelocity));
-	v0 = (QV(OFS_RETURN) * self->yaw_speed) * ad_remaining;
+	v0 = (qbi::normalize(self->avelocity) * self->yaw_speed) * ad_remaining;
 	self.set (&qfields::avelocity, v0);
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);

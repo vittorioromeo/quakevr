@@ -84,7 +84,7 @@ void VR_PE_Finish ()
 	I(OFS_PARM1) = QSTR(53425, "");
 	QCPP_BUILTIN(308356, 2, 49); // cvar_set
 	// VR_Test_Verdict();
-	QCPP_CALL(308357, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_et_on = 0;
 	G->vr_et_on = 0.0f;
 	// };
@@ -140,11 +140,9 @@ void VR_PE_Next ()
 	I(OFS_PARM0) = QSTR(59965, "-offhandattack\n");
 	QCPP_BUILTIN(308400, 1, 39); // localcmd
 	// VRSetHandEmpty(self, cVR_OffHand);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->cVR_OffHand;
-	QCPP_CALL(308403, 2, qct::VRSetHandEmpty);
+	qc::VRSetHandEmpty (G->self.ofs (), G->cVR_OffHand);
 	// VR_EH_NextCase();
-	QCPP_CALL(308404, 0, qct::VR_EH_NextCase);
+	qc::VR_EH_NextCase ();
 	// };
 }
 
@@ -737,14 +735,11 @@ void VR_VS_Next ()
 	I(OFS_PARM0) = QSTR(59996, "-grableft\nvr_mock_button off grip 0\nvr_mock_hand_glide 0\n");
 	QCPP_BUILTIN(308983, 1, 39); // localcmd
 	// VRSetHandEmpty(self, cVR_OffHand);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->cVR_OffHand;
-	QCPP_CALL(308986, 2, qct::VRSetHandEmpty);
+	qc::VRSetHandEmpty (G->self.ofs (), G->cVR_OffHand);
 	// VR_VS_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(308988, 1, qct::VR_VS_To);
+	qc::VR_VS_To (0.0f);
 	// VR_EH_NextCase();
-	QCPP_CALL(308989, 0, qct::VR_EH_NextCase);
+	qc::VR_EH_NextCase ();
 	// };
 }
 
@@ -1028,8 +1023,7 @@ void VR_VS_Frame ()
 		{
 			t0 = slid >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && bi::weaponanygrip (Ent (p), off) != 0.0f;
 			// sprintf("vr_pole_grip_fixed 0: the drawn hand slides along the pole with it (%.2f cm; holds %g)", slid, weaponanygrip(p, off)));
-			bi::weaponanygrip (Ent (p), off);
-			bi::sprintf (QSTRS(60009, "vr_pole_grip_fixed 0: the drawn hand slides along the pole w..."), slid, F(OFS_RETURN));
+			bi::sprintf (QSTRS(60009, "vr_pole_grip_fixed 0: the drawn hand slides along the pole w..."), slid, bi::weaponanygrip (Ent (p), off));
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// localcmd(sprintf("vr_mock_hand_to off held %g %g\n", vr_vs_spot, vr_vs_cm)); // (back where it took hold)
 		}

@@ -162,9 +162,8 @@ float VR_AGSP_KeyCase (int g_, int w)
 		t1 = QI(qbi::vlen(d - glm::vec3(0.0f, 0.0f, 5.0f)) < 1.0f);
 		qc::VR_AGT_Check(t0, QF(t1));
 		// VR_AGT_Check(sprintf("agspear: ... and not the sword grunt's sword (class %g; moved %.2f)", VR_AGK_Class(s, s.vr_ag_prop),
-		F(OFS_RETURN) = qc::VR_AGK_Class(s, QI(E(s)->vr_ag_prop.bits ()));
 		// vlen(ds)), vlen(ds) < 0.25 && VR_AGK_Class(s, s.vr_ag_prop) != VR_AGK_POLE);
-		t0 = QI(F(OFS_RETURN));
+		t0 = QI(qc::VR_AGK_Class(s, QI(E(s)->vr_ag_prop.bits ())));
 		F(OFS_RETURN) = qbi::vlen(ds);
 		bi::sprintf (QSTRS(72866, "agspear: ... and not the sword grunt's sword (class %g; move..."), t0, F(OFS_RETURN));
 		t0 = QI(F(OFS_RETURN));

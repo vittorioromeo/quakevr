@@ -106,8 +106,7 @@ void VR_AGSN_Frame ()
 		if (c >= 5.0f)
 		{
 			// cvar_set("vr_agrunt_dual_pickup", ftos(vr_agsn_keep_pickup));
-			bi::ftos (G->vr_agsn_keep_pickup);
-			bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), Str (QI (bi::ftos (G->vr_agsn_keep_pickup).bits ())));
 			// p.flags = p.flags - (p.flags & (FL_GODMODE | FL_NOTARGET));
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
 			Ent (p).set (&qfields::flags, t0);

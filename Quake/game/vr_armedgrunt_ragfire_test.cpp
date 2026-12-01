@@ -8704,8 +8704,7 @@ float VR_AGRF_Gun (float c)
 		return 3.0f + (c - n);
 	}
 	// return c - VR_AGRF_GUNS * floor(c / VR_AGRF_GUNS);
-	F(OFS_RETURN) = qbi::floor(c / G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	return c - (G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * F(OFS_RETURN));
+	return c - (G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::floor(c / G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
 }
 
 // vr_armedgrunt_ragfire_test.qc:81
@@ -8868,8 +8867,7 @@ int VR_AGRF_Name (float c)
 	}
 	g_ = ternary;
 	// return sprintf("%s, %s%s", g, VR_AGRF_PoseName(VR_AGRF_Pose(c)), VR_AGRF_Round(c) ? ", round 2" : "");
-	I(OFS_RETURN) = qc::VR_AGRF_PoseName(qc::VR_AGRF_Pose(c));
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_AGRF_PoseName(qc::VR_AGRF_Pose(c)));
 	t1 = qc::VR_AGRF_Round(c) != 0.0f;
 	if (t1)
 	{
@@ -9229,17 +9227,13 @@ void VR_AGRF_Frame ()
 			}
 			bi::localcmd (QSTRS(73791, "tune vr_raggoals_overlap 0\n"));
 			// cvar_set("vr_agrunt_ragfire", ftos(vr_agrf_on0));
-			bi::ftos (G->vr_agrf_on0);
-			bi::cvar_set (QSTRS(51351, "vr_agrunt_ragfire"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51351, "vr_agrunt_ragfire"), Str (QI (bi::ftos (G->vr_agrf_on0).bits ())));
 			// cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrf_keep0));
-			bi::ftos (G->vr_agrf_keep0);
-			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (bi::ftos (G->vr_agrf_keep0).bits ())));
 			// cvar_set("vr_knockdown_time_min", ftos(vr_agrf_tmin0));
-			bi::ftos (G->vr_agrf_tmin0);
-			bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), Str (QI (bi::ftos (G->vr_agrf_tmin0).bits ())));
 			// cvar_set("vr_knockdown_time_max", ftos(vr_agrf_tmax0));
-			bi::ftos (G->vr_agrf_tmax0);
-			bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), Str (QI (bi::ftos (G->vr_agrf_tmax0).bits ())));
 			// cvar_set("vr_agrunt_test_kind", "0");
 			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), QSTRS(53525, "0"));
 			// p.flags = p.flags - (p.flags & (FL_NOTARGET | FL_GODMODE));
@@ -9274,8 +9268,7 @@ void VR_AGRF_Frame ()
 		}
 		bi::cvar_set (QSTRS(51351, "vr_agrunt_ragfire"), Str (ternary_77504));
 		// cvar_set("vr_agrunt_test_kind", ftos(VR_AGRF_Kind(VR_AGRF_C())));
-		bi::ftos (qc::VR_AGRF_Kind(qc::VR_AGRF_C_()));
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (qc::VR_AGRF_Kind(qc::VR_AGRF_C_())).bits ())));
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// setorigin(p, vr_agrf_home);
@@ -9528,13 +9521,10 @@ void VR_AGRF_Frame ()
 	// float fb = VR_AGRF_BINS * VR_AGRF_FACE;
 	fb = 420.0f;
 	// string angs = sprintf("gun angle median %.0f, p90 %.0f deg, face %.0f / %.0f", VR_AGRF_Quantile(0, 0.5),
-	F(OFS_RETURN) = qc::VR_AGRF_Quantile(0.0f, 0.5f);
 	// VR_AGRF_Quantile(0, 0.9), VR_AGRF_Quantile(fb, 0.5), VR_AGRF_Quantile(fb, 0.9));
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_AGRF_Quantile(0.0f, 0.899999976f);
-	t1 = QI(F(OFS_RETURN));
-	F(OFS_RETURN) = qc::VR_AGRF_Quantile(fb, 0.5f);
-	t2 = F(OFS_RETURN);
+	t0 = qc::VR_AGRF_Quantile(0.0f, 0.5f);
+	t1 = QI(qc::VR_AGRF_Quantile(0.0f, 0.899999976f));
+	t2 = qc::VR_AGRF_Quantile(fb, 0.5f);
 	F(OFS_RETURN) = qc::VR_AGRF_Quantile(fb, 0.899999976f);
 	angs = bi::sprintf (QSTRS(73794, "gun angle median %.0f, p90 %.0f deg, face %.0f / %.0f"), t0, t1, t2, F(OFS_RETURN)).id ();
 	// name, shots, t, vr_ag_rf_asked - vr_agrf_asked0, vr_ag_rf_blocked - vr_agrf_blocked0, angs,

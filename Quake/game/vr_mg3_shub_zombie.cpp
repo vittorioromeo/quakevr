@@ -61,7 +61,7 @@ void MG3_SZombie_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SZombie_Precache);
 	// monster_zombie_precache();
-	QCPP_CALL(411540, 0, qct::monster_zombie_precache);
+	qc::monster_zombie_precache ();
 	// };
 }
 
@@ -126,8 +126,7 @@ void MG3_SZombie_Setup (glm::vec3 org)
 	// MG3_Shub_CountMonster();
 	qc::MG3_Shub_CountMonster();
 	// self.enemy = VR_Player();
-	bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	// self.frame = MG3_ZOMBIE_PAINE12 + 1; // ($paine13: lying)
 	self.set (&qfields::frame, 174.0f);
 	// self.think = zombie_paine11; // (5 s more, then up if there is room)
@@ -208,8 +207,7 @@ void MG3_SZombie_Raise ()
 		return;
 	}
 	// float pick = floor(random() * (count - 1) + 0.5);
-	F(OFS_RETURN) = qbi::random();
-	pick = qbi::floor((F(OFS_RETURN) * (count - 1.0f)) + 0.5f);
+	pick = qbi::floor((qbi::random() * (count - 1.0f)) + 0.5f);
 	// e = find(world, classname, "info_szombie_spawn");
 	e = bi::find (G->world, fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
 	// count = 0;

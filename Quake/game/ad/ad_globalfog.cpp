@@ -137,14 +137,12 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ftos(ad_str_result));
 			if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 			{
-				bi::ftos (ad_str_result);
-				qc::stuffcmd(ad_str_player, QI(F(OFS_RETURN)));
+				qc::stuffcmd(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				bi::ftos (ad_str_result);
-				qc::sprint(ad_str_player, QI(F(OFS_RETURN)));
+				qc::sprint(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -275,14 +273,12 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ftos(ad_str_result));
 			if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 			{
-				bi::ftos (ad_str_result);
-				qc::stuffcmd(ad_str_player, QI(F(OFS_RETURN)));
+				qc::stuffcmd(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				bi::ftos (ad_str_result);
-				qc::sprint(ad_str_player, QI(F(OFS_RETURN)));
+				qc::sprint(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -688,8 +684,7 @@ void ad_skyfog_controller_think ()
 			// self.ad_skyfog_currden = self.ad_skyfog_targden;
 			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_targden);
 			// self.ad_skyfog_currden = ad_fog_check_range(self.ad_skyfog_currden);
-			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_skyfog_currden);
-			self.set (&qfields::ad_skyfog_currden, F(OFS_RETURN));
+			self.set (&qfields::ad_skyfog_currden, qc::ad_fog_check_range(self->ad_skyfog_currden));
 			// ad_change_skyfog(self.owner);
 			qc::ad_change_skyfog(QI(self->owner.bits ()));
 			// else if (self.state == ad_STATE_ON) {

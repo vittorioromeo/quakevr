@@ -138,8 +138,7 @@ int VR_MOT_Make (int pl, float k)
 	if (k == 2.0f)
 	{
 		// return VR_FlareGun_Spawn(pl, at, '0 0 90', '0 0 0', VR_FlareGun_Barrels());
-		F(OFS_RETURN) = qc::VR_FlareGun_Barrels();
-		return qc::VR_FlareGun_Spawn(pl, at, glm::vec3(0.0f, 0.0f, 90.0f), glm::vec3(0.0f, 0.0f, 0.0f), F(OFS_RETURN));
+		return qc::VR_FlareGun_Spawn(pl, at, glm::vec3(0.0f, 0.0f, 90.0f), glm::vec3(0.0f, 0.0f, 0.0f), qc::VR_FlareGun_Barrels());
 	}
 	// entity oself = self;
 	oself = G->self.ofs ();
@@ -270,8 +269,7 @@ float VR_MOT_Offer (int pl, float k, float how)
 			QCALLD(E(w)->handtouch);
 		}
 		// cvar_set("vr_carry", ftos(carry));
-		bi::ftos (carry);
-		bi::cvar_set (QSTRS(51691, "vr_carry"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51691, "vr_carry"), Str (QI (bi::ftos (carry).bits ())));
 		// else if(w.classname == "thrown_weapon")
 	}
 	else if (QCPP_SEQ(E(w)->classname, QSTR(53762, "thrown_weapon")))
@@ -489,8 +487,7 @@ void VR_MeleeOnlyTest_Run ()
 		j = j + 1.0f;
 	}
 	// cvar_set("vr_run_meleeonly", ftos(was));
-	bi::ftos (was);
-	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (bi::ftos (was).bits ())));
 	// if(holds != VRGetEntWeapon(pl, cVR_OffHand))
 	t8 = E(pl)->weapon2;
 	if (holds != ((E(pl)->weapon * 0.0f) + t8))

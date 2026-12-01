@@ -179,8 +179,7 @@ void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 	}
 	precise = ternary;
 	// woundevent(e, at, normalize(dir), QVR_WOUND_SHOT + VR_Wound_CleanFlag(e) + precise, damage, 1);
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(dir);
 	F(OFS_RETURN) = qc::VR_Wound_CleanFlag(e);
 	bi::woundevent (Ent (e), at, v0, (G->TRUE_ + F(OFS_RETURN)) + precise, damage, 1.0f);
 	// };
@@ -282,8 +281,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 				ternary = G->FL_CLIENT_;
 				// min(255, take), level);
 			}
-			F(OFS_RETURN) = qbi::min_(255.0f, take);
-			bi::woundevent (Ent (targ), surf, glm::vec3(0.0f, 0.0f, -1.0f), ternary, F(OFS_RETURN), level);
+			bi::woundevent (Ent (targ), surf, glm::vec3(0.0f, 0.0f, -1.0f), ternary, qbi::min_(255.0f, take), level);
 		}
 		// return;
 		return;
@@ -478,12 +476,10 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	// vr_wound_lastkind = kind + (extra & 1) * 0.5; // (the dents' tests: vr_dents_test.qc)
 	G->vr_wound_lastkind = kind + ((float)((int)extra & (int)1.0f) * 0.5f);
 	// woundevent(targ, org, normalize(dir), kind + VR_Wound_CleanFlag(targ) + precise, min(255, take), extra);
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(dir);
 	t0 = kind + qc::VR_Wound_CleanFlag(targ);
 	t0 = t0 + precise;
-	F(OFS_RETURN) = qbi::min_(255.0f, take);
-	bi::woundevent (Ent (targ), org, v0, t0, F(OFS_RETURN), extra);
+	bi::woundevent (Ent (targ), org, v0, t0, qbi::min_(255.0f, take), extra);
 	// };
 }
 
@@ -511,13 +507,11 @@ void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float 
 	// vr_wound_lastkind = QVR_WOUND_MELEE + 0.5;
 	G->vr_wound_lastkind = 3.5f;
 	// woundevent(targ, xAt, normalize(xDir), QVR_WOUND_MELEE + VR_Wound_CleanFlag(targ), min(255, xTake),
-	QSETV(OFS_RETURN, qbi::normalize(xDir));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(xDir);
 	F(OFS_RETURN) = qc::VR_Wound_CleanFlag(targ);
 	t0 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ + F(OFS_RETURN);
-	F(OFS_RETURN) = qbi::min_(255.0f, xTake);
 	// 1 + (xHand ? QVR_WOUND_MELEE_BLUNT : 0));
-	t2 = F(OFS_RETURN);
+	t2 = qbi::min_(255.0f, xTake);
 	if (xHand != 0.0f)
 	{
 		ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;

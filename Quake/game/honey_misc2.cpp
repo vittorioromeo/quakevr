@@ -446,12 +446,7 @@ void PlayerLingerInPit ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerLingerInPit);
 	// fog_setOverride(self, '0 0 0', 16, 0.0 , 10);
-	I(OFS_PARM0) = G->self.ofs ();
-	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 0.0f));
-	F(OFS_PARM2) = 16.0f;
-	F(OFS_PARM3) = 0.0f;
-	F(OFS_PARM4) = 10.0f;
-	QCPP_CALL(396379, 5, qct::fog_setOverride);
+	qc::fog_setOverride (G->self.ofs (), glm::vec3(0.0f, 0.0f, 0.0f), 16.0f, 0.0f, 10.0f);
 	// }
 }
 

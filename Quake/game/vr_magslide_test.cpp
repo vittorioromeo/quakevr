@@ -77,8 +77,7 @@ void VR_MST_Pose (float xTurn)
 	}
 	side = ternary;
 	// localcmd(sprintf("vr_mock_hand %s %g 1.3 -0.35 %g %g %g\n", VR_MST_Name(vr_mst_hand), side, 70 + 20 * sin(xTurn * 0.15),
-	I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_MST_Name(G->vr_mst_hand));
 	t1 = 20.0f * qbi::sin(xTurn * 0.150000006f);
 	// xTurn * 3, xTurn * 4));
 	bi::localcmd (bi::sprintf (QSTRS(75370, "vr_mock_hand %s %g 1.3 -0.35 %g %g %g\n"), t0, side, 70.0f + t1, xTurn * 3.0f, xTurn * 4.0f));
@@ -154,8 +153,7 @@ void VR_MST_Button (int xPress)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MST_Button);
 	// localcmd(sprintf("vr_mock_button %s secondary %s\n", VR_MST_Name(vr_mst_hand), xPress));
-	I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
-	bi::localcmd (bi::sprintf (QSTRS(75371, "vr_mock_button %s secondary %s\n"), F(OFS_RETURN), xPress));
+	bi::localcmd (bi::sprintf (QSTRS(75371, "vr_mock_button %s secondary %s\n"), QF (qc::VR_MST_Name(G->vr_mst_hand)), xPress));
 	// };
 }
 
@@ -225,7 +223,7 @@ void VR_MST_End ()
 	I(OFS_PARM1) = QSTR(53525, "0");
 	QCPP_BUILTIN(773051, 2, 49); // cvar_set
 	// VR_Test_Verdict();
-	QCPP_CALL(773052, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_mst_step = 0;
 	G->vr_mst_step = 0.0f;
 	// };

@@ -336,9 +336,8 @@ void VR_AGL_Frame ()
 	// off_z, along);
 	numbers = bi::sprintf (QSTRS(73883, "hand from head %.1f %.1f %.1f, off %.1f %.1f %.1f, way %.1f"), mean.x, mean.y, mean.z, off.x, off.y, off.z, along).id ();
 	// VR_AGT_Print(sprintf("gunlag: %s %s: %s, biggest frame step %.2f (%g frames)", VR_AM_UiKindName(vr_agl_kind),
-	I(OFS_RETURN) = qc::VR_AM_UiKindName(G->vr_agl_kind);
 	// VR_AGL_PhaseName(vr_agl_phase), numbers, vr_agl_jump, vr_agl_n));
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_AM_UiKindName(G->vr_agl_kind));
 	I(OFS_RETURN) = qc::VR_AGL_PhaseName(G->vr_agl_phase);
 	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73884, "gunlag: %s %s: %s, biggest frame step %.2f (%g frames)"), t0, F(OFS_RETURN), numbers, G->vr_agl_jump, G->vr_agl_n).bits ()));
 	// if(vr_agl_phase == 0)
@@ -353,11 +352,9 @@ void VR_AGL_Frame ()
 	}
 	else
 	{
-		I(OFS_RETURN) = qc::VR_AM_UiKindName(G->vr_agl_kind);
 		// VR_AGL_PhaseName(vr_agl_phase), vlen(off), VR_AGL_MOST), (vr_agl_n > 40) && (vlen(off) <= VR_AGL_MOST));
-		t0 = F(OFS_RETURN);
-		I(OFS_RETURN) = qc::VR_AGL_PhaseName(G->vr_agl_phase);
-		t1 = QI(F(OFS_RETURN));
+		t0 = QF (qc::VR_AM_UiKindName(G->vr_agl_kind));
+		t1 = QI(QF (qc::VR_AGL_PhaseName(G->vr_agl_phase)));
 		F(OFS_RETURN) = qbi::vlen(off);
 		bi::sprintf (QSTRS(73886, "gunlag: %s %s: its gun stays with it (%.1f off, most %g)"), t0, t1, F(OFS_RETURN), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		t0 = G->vr_agl_n > 40.0f;

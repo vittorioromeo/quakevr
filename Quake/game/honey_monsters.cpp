@@ -109,10 +109,9 @@ void monster_SPAWNFLAG_REMOVE_CORPSE ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_SPAWNFLAG_REMOVE_CORPSE);
 	// VR_Head_StopFlies(self); // QVR: a head's flies would loop on where it lay
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_CALL(398572, 1, qct::VR_Head_StopFlies);
+	qc::VR_Head_StopFlies (G->self.ofs ());
 	// SUB_Remove();
-	QCPP_CALL(398573, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// }
 }
 

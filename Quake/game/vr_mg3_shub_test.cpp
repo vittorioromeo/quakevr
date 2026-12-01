@@ -547,8 +547,7 @@ void MG3_ST_PhaseStep ()
 			t0 = G->mg3_shub_eyes == (G->mg3st_n + 1.0f);
 			if (QI(t0))
 			{
-				bi::find (G->world, fld::classname, QSTRS(63134, "oldnew_eye"));
-				t1 = QI(I(OFS_RETURN) != G->world.ofs ());
+				t1 = QI(bi::find (G->world, fld::classname, QSTRS(63134, "oldnew_eye")).ofs () != G->world.ofs ());
 			}
 			qc::VR_Test_Check(float(t0 && QF(t1)), QSTR(63483, "phase 2: a seeker eye"));
 		}
@@ -859,8 +858,7 @@ void MG3_ST_EndStep ()
 		bi::sprintf (QSTRS(63500, "killed: counted, immune, dying (%g)"), G->killed_monsters - G->mg3st_k);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(find(world, classname, "oldnew_zombie_cleaner") != world, "her zombies' cleaner set");
-		bi::find (G->world, fld::classname, QSTRS(63136, "oldnew_zombie_cleaner"));
-		qc::VR_Test_Check(float(I(OFS_RETURN) != G->world.ofs ()), QSTR(63501, "her zombies' cleaner set"));
+		qc::VR_Test_Check(float(bi::find (G->world, fld::classname, QSTRS(63136, "oldnew_zombie_cleaner")).ofs () != G->world.ofs ()), QSTR(63501, "her zombies' cleaner set"));
 		// mg3st_step = 21; mg3st_next = time + 1;
 		G->mg3st_step = 21.0f;
 		G->mg3st_next = G->time + 1.0f;
@@ -1489,8 +1487,7 @@ void MG3_ST_ZombieStep ()
 		t0 = t0 && QF(t1);
 		if (QI(t0))
 		{
-			bi::pointcontents (E(p)->origin);
-			t1 = QI(F(OFS_RETURN) != G->CONTENT_SOLID_);
+			t1 = QI(bi::pointcontents (E(p)->origin) != G->CONTENT_SOLID_);
 		}
 		// onground, sprintf("you rode it down %g hits, the floor took you as it sank on: its top %g, the floor %g, your feet %g, on the ground %g",
 		t0 = (t0 && QF(t1)) && onground;

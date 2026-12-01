@@ -383,8 +383,7 @@ int VR_AGG_Close (int g_)
 	// p.fixangle = TRUE;
 	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// p.health = max(p.health, 500);
-	F(OFS_RETURN) = qbi::max_(E(p)->health, 500.0f);
-	Ent (p).set (&qfields::health, F(OFS_RETURN));
+	Ent (p).set (&qfields::health, qbi::max_(E(p)->health, 500.0f));
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// string st = VR_AGG_State(g);
@@ -519,8 +518,7 @@ void VR_AGG_Next ()
 	// float set = vr_agg_i - kind * VR_AGG_SETS;
 	set = G->vr_agg_i - (kind * G->IID_HORN_OF_CONJURING_);
 	// cvar_set("vr_agrunt_test_kind", ftos(kind));
-	bi::ftos (kind);
-	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (kind).bits ())));
 	// float w1 = VR_AGG_Set(set);
 	w1 = qc::VR_AGG_Set(set);
 	// entity g = VR_AGT_Spawn(w1, 300);
@@ -573,8 +571,7 @@ void VR_AGG_Next ()
 	// vr_agg_knocked = 0;
 	G->vr_agg_knocked = 0.0f;
 	// string sub = sprintf("%s %s%s", VR_AM_UiKindName(g.vr_ag_kind), g.vr_ag_prop ? g.vr_ag_prop.netname : "fists",
-	I(OFS_RETURN) = qc::VR_AM_UiKindName(E(g_)->vr_ag_kind);
-	t0 = QI(F(OFS_RETURN));
+	t0 = QI(QF (qc::VR_AM_UiKindName(E(g_)->vr_ag_kind)));
 	if (E(g_)->vr_ag_prop)
 	{
 		ternary_77508 = E(E(g_)->vr_ag_prop)->netname.id ();
@@ -599,8 +596,7 @@ void VR_AGG_Next ()
 	// vector num = weapondrawnpose(g, 0, 20); // (its entity number)
 	num = bi::weapondrawnpose (Ent (g_), 0.0f, 20.0f);
 	// cvar_set("vr_agglitch_ent", ftos(num_x));
-	bi::ftos (num.x);
-	bi::cvar_set (QSTRS(72709, "vr_agglitch_ent"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(72709, "vr_agglitch_ent"), Str (QI (bi::ftos (num.x).bits ())));
 	// VR_AGT_Print(sprintf("agglitch: subject %g: %s", vr_agg_i, sub));
 	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(72710, "agglitch: subject %g: %s"), G->vr_agg_i, sub).bits ()));
 	// };
@@ -709,8 +705,7 @@ void VR_AGTest_Glitch ()
 			// setorigin(tg, vr_agg_far);
 			bi::setorigin (Ent (tg), G->vr_agg_far);
 			// cvar_set("vr_agglitch_state", VR_AGG_Close(g));
-			I(OFS_RETURN) = qc::VR_AGG_Close(g_);
-			bi::cvar_set (QSTRS(72711, "vr_agglitch_state"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(72711, "vr_agglitch_state"), Str (QI (QF (qc::VR_AGG_Close(g_)))));
 			// return;
 			return;
 		}
@@ -846,8 +841,7 @@ void VR_AGTest_Glitch ()
 			qc::VR_AG_Disarm(g_, G->v_forward, 120.0f, QSTR(72712, "the glitch finder"));
 		}
 		// cvar_set("vr_agglitch_state", VR_AGG_State(g));
-		I(OFS_RETURN) = qc::VR_AGG_State(g_);
-		bi::cvar_set (QSTRS(72711, "vr_agglitch_state"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(72711, "vr_agglitch_state"), Str (QI (QF (qc::VR_AGG_State(g_)))));
 		// return;
 		return;
 	}

@@ -94,7 +94,7 @@ void AD_WorldDefaults ()
 	// ad_engine = ad_ENG_FITZ;
 	G->ad_engine = G->TRUE_;
 	// ad_player_fallspeed_reset(); // (the jump speed the boots start from; the fall rules stay Quake VR's here)
-	QCPP_CALL(619594, 0, qct::ad_player_fallspeed_reset);
+	qc::ad_player_fallspeed_reset ();
 	// ad_map_bleedingdmg = ad_DAMAGE_BLEEDING;
 	G->ad_map_bleedingdmg = G->ad_DAMAGE_BLEEDING;
 	// ad_map_hazarddmg_x = ad_WATER_DAMAGE;
@@ -118,7 +118,7 @@ void VR_AD_WorldOnDemand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_WorldOnDemand);
 	// AD_WorldDefaults();
-	QCPP_CALL(619604, 0, qct::AD_WorldDefaults);
+	qc::AD_WorldDefaults ();
 	// precache_sound(ad_SOUND_HEARTBEAT);
 	I(OFS_PARM0) = G->ad_SOUND_HEARTBEAT;
 	QCPP_BUILTIN(619606, 1, 18); // precache_sound
@@ -183,8 +183,7 @@ void item_healthvial ()
 	if (self->healamount < 1.0f)
 	{
 		t0 = qbi::random() * 3.0f;
-		F(OFS_RETURN) = qbi::rint(2.0f + t0);
-		self.set (&qfields::healamount, F(OFS_RETURN));
+		self.set (&qfields::healamount, qbi::rint(2.0f + t0));
 	}
 	// self.healtype = 0; // (not a megahealth: up to the maximum)
 	self.set (&qfields::healtype, 0.0f);
@@ -217,7 +216,7 @@ void item_healthgem ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_healthgem);
 	// void() item_healthgem = { item_healthvial(); };
-	QCPP_CALL(619687, 0, qct::item_healthvial);
+	qc::item_healthvial ();
 }
 
 // vr_ad_items.qc:102
@@ -342,8 +341,7 @@ void AD_NailPierce (int xBody)
 	t0 = steps >= 8.0f;
 	if (!QI(t0))
 	{
-		bi::pointcontents (at);
-		t1 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t1 = bi::pointcontents (at) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	if (t0 || t1)
 	{
@@ -578,8 +576,7 @@ float AD_JumpBoots ()
 			bi::makevectors (self->v_angle);
 			// self.velocity = self.velocity + normalize(v_forward) * (self.ad_jumpboots_forward - speed);
 			v0 = self->velocity;
-			QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-			v0 = v0 + (QV(OFS_RETURN) * (self->ad_jumpboots_forward - speed));
+			v0 = v0 + (qbi::normalize(G->v_forward) * (self->ad_jumpboots_forward - speed));
 			self.set (&qfields::velocity, v0);
 		}
 		// return TRUE;
@@ -862,8 +859,7 @@ void AD_HudUpdate (int p)
 	// p.vr_ad_huddebuff = (p.ad_poisoned ? min(255, max(1, ceil(p.ad_poisoned_qty))) : 0) +
 	if (E(p)->ad_poisoned != 0.0f)
 	{
-		F(OFS_RETURN) = qbi::ceil(E(p)->ad_poisoned_qty);
-		t0 = qbi::min_(255.0f, qbi::max_(1.0f, F(OFS_RETURN)));
+		t0 = qbi::min_(255.0f, qbi::max_(1.0f, qbi::ceil(E(p)->ad_poisoned_qty)));
 		ternary_77512 = t0;
 	}
 	else
@@ -873,8 +869,7 @@ void AD_HudUpdate (int p)
 	}
 	if (E(p)->ad_bleeding != 0.0f)
 	{
-		F(OFS_RETURN) = qbi::ceil(E(p)->ad_bleeding_qty);
-		t0 = qbi::min_(255.0f, qbi::max_(1.0f, F(OFS_RETURN)));
+		t0 = qbi::min_(255.0f, qbi::max_(1.0f, qbi::ceil(E(p)->ad_bleeding_qty)));
 		ternary_77513 = t0;
 	}
 	else
@@ -961,8 +956,7 @@ void AD_ArtifactsTick ()
 				{
 					// sound(self, CHAN_ITEM, ad_SOUND_ARTAIRTANK3, min(1, (0.5 + random() * 0.5) * self.ad_airtank_volume), ATTN_IDLE);
 					t0 = qbi::random() * 0.5f;
-					F(OFS_RETURN) = qbi::min_(1.0f, (0.5f + t0) * self->ad_airtank_volume);
-					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3, F(OFS_RETURN), G->VR_ATT_DAGGER_);
+					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3, qbi::min_(1.0f, (0.5f + t0) * self->ad_airtank_volume), G->VR_ATT_DAGGER_);
 					// self.ad_airtank_sound = time + 4;
 					t1 = QF(QCPP_ADDRESS(G->self, fld::ad_airtank_sound, 620378));
 					QCPP_STOREP(QI(t1), QI(G->time + 4.0f));
@@ -972,8 +966,7 @@ void AD_ArtifactsTick ()
 				{
 					// sound(self, CHAN_ITEM, ad_SOUND_ARTAIRTANK3B, min(1, (0.3 + random() * 0.3) * self.ad_airtank_volume), ATTN_IDLE);
 					t0 = qbi::random() * 0.300000012f;
-					F(OFS_RETURN) = qbi::min_(1.0f, (0.300000012f + t0) * self->ad_airtank_volume);
-					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3B, F(OFS_RETURN), G->VR_ATT_DAGGER_);
+					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3B, qbi::min_(1.0f, (0.300000012f + t0) * self->ad_airtank_volume), G->VR_ATT_DAGGER_);
 					// self.ad_airtank_sound = time + 3 + random();
 					t0 = G->time + 3.0f;
 					t0 = t0 + qbi::random();
@@ -1162,8 +1155,7 @@ void VR_AD_BackpackSetup (int bag)
 	// setmodel(ref, "progs/backpack.mdl");
 	bi::setmodel (Ent (ref), QSTRS(54033, "progs/backpack.mdl"));
 	// vector target = (modelbounds(ref, 1) - modelbounds(ref, 0)) * 0.75;
-	bi::modelbounds (Ent (ref), 1.0f);
-	v0 = QV(OFS_RETURN);
+	v0 = bi::modelbounds (Ent (ref), 1.0f);
 	v0 = v0 - bi::modelbounds (Ent (ref), 0.0f);
 	target = v0 * 0.75f;
 	// remove(ref);

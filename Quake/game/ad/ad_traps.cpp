@@ -951,8 +951,7 @@ void ad_trap_gasshooter_spawn ()
 	// setsize (ad_partemit, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (Ent (ad_partemit), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_partemit.oldorigin = ad_vecrand(0,20,ad_TRUE);
-	QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 20.0f, G->TRUE_));
-	Ent (ad_partemit).set (&qfields::oldorigin, QV(OFS_RETURN));
+	Ent (ad_partemit).set (&qfields::oldorigin, qc::ad_vecrand(0.0f, 20.0f, G->TRUE_));
 	// ad_partemit.velocity = (self.movedir * self.speed) + ad_partemit.oldorigin;
 	v0 = (self->movedir * self->speed) + E(ad_partemit)->oldorigin;
 	Ent (ad_partemit).set (&qfields::velocity, v0);

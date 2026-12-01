@@ -184,8 +184,7 @@ void MG3_OgreMissileTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -298,11 +297,9 @@ void MG3_OgreFireRocket ()
 	// missile.classname = "ogre_missile";
 	Ent (missile).set (&qfields::classname, game::Str (QSTR(63000, "ogre_missile")));
 	// missile.velocity = VR_AimCone_Bend(v, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(v, G->TRUE_));
-	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(v, G->TRUE_));
 	// missile.angles = vectoangles(missile.velocity);
-	bi::vectoangles (E(missile)->velocity);
-	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 	// missile.touch = MG3_OgreMissileTouch;
 	Ent (missile).set (&qfields::touch, G->MG3_OgreMissileTouch);
 	// missile.vr_mg3_close_until = time + 0.2;

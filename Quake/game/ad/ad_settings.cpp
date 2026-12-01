@@ -124,8 +124,7 @@ void ad_display_version ()
 		// sprint(self, " Patch ");
 		qc::sprint(G->self.ofs (), QSTR(67090, " Patch "));
 		// sprint(self, ftos(rint(ad_mod_patch)));
-		bi::ftos (qbi::rint(G->ad_mod_patch));
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (qbi::rint(G->ad_mod_patch)).bits ()));
 	}
 	// if (ad_mod_beta > 0) {
 	if (G->ad_mod_beta > 0.0f)
@@ -133,8 +132,7 @@ void ad_display_version ()
 		// sprint(self, " (Beta");
 		qc::sprint(G->self.ofs (), QSTR(67091, " (Beta"));
 		// sprint(self, ftos(rint(ad_mod_beta)));
-		bi::ftos (qbi::rint(G->ad_mod_beta));
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (qbi::rint(G->ad_mod_beta)).bits ()));
 		// sprint(self, ")");
 		qc::sprint(G->self.ofs (), QSTR(66956, ")"));
 	}
@@ -160,12 +158,10 @@ void ad_display_playinfo ()
 	self.set (&qfields::impulse, 0.0f);
 	// sprint(self,"\b[INFO]\b Org ("); sprint(self,vtos(self.origin));
 	qc::sprint(G->self.ofs (), QSTR(67093, "...... Org ("));
-	bi::vtos (self->origin);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::vtos (self->origin).bits ()));
 	// sprint(self,") Ang ("); sprint(self,vtos(self.v_angle));
 	qc::sprint(G->self.ofs (), QSTR(67094, ") Ang ("));
-	bi::vtos (self->v_angle);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::vtos (self->v_angle).bits ()));
 	// sprint(self,")\n");
 	qc::sprint(G->self.ofs (), QSTR(62831, ")\n"));
 	// };
@@ -325,8 +321,7 @@ void ad_CycleThroughHuds ()
 		ad_hudact = 0.0f;
 	}
 	// cvar_set("scratch1", ftos(ad_hudact));
-	bi::ftos (ad_hudact);
-	bi::cvar_set (QSTRS(51103, "scratch1"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51103, "scratch1"), Str (QI (bi::ftos (ad_hudact).bits ())));
 	// if (ad_hudact == 1) ad_centerprint(self, "1 = Inventory Around middle\n");
 	if (ad_hudact == 1.0f)
 	{
@@ -429,8 +424,7 @@ float ad_impulse_devonlymode ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self.ofs (), QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		bi::ftos (self->impulse);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (self->impulse).bits ()));
 		// sprint(self, "] only works in \bDeveloper\b mode!\n");
 		qc::sprint(G->self.ofs (), QSTR(67112, "] only works in ......... mode!\n"));
 		// return ad_TRUE;
@@ -457,8 +451,7 @@ void ad_impulse_notvalid ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self.ofs (), QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		bi::ftos (self->impulse);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (self->impulse).bits ()));
 		// sprint(self, "] does not work at the moment!\n");
 		qc::sprint(G->self.ofs (), QSTR(67113, "] does not work at the moment!\n"));
 		// self.impulse = 0;
@@ -479,8 +472,7 @@ float ad_impulse_activecameras ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self.ofs (), QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		bi::ftos (self->impulse);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (self->impulse).bits ()));
 		// sprint(self, "] cannot work, \bIntermission\b active!\n");
 		qc::sprint(G->self.ofs (), QSTR(67114, "] cannot work, ............ active!\n"));
 		// return ad_TRUE;
@@ -492,8 +484,7 @@ float ad_impulse_activecameras ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self.ofs (), QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		bi::ftos (self->impulse);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (self->impulse).bits ()));
 		// sprint(self, "] cannot work, \bCinematic\b active!\n");
 		qc::sprint(G->self.ofs (), QSTR(67115, "] cannot work, ......... active!\n"));
 		// return ad_TRUE;
@@ -515,8 +506,7 @@ float ad_impulse_dmcoopmode ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self.ofs (), QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		bi::ftos (self->impulse);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (self->impulse).bits ()));
 		// sprint(self, "] does not work in \bDM\b or \bCoop\b mode!\n");
 		qc::sprint(G->self.ofs (), QSTR(67116, "] does not work in .. or .... mode!\n"));
 		// return ad_TRUE;
@@ -538,8 +528,7 @@ float ad_impulse_cooponlymode ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self.ofs (), QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		bi::ftos (self->impulse);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (self->impulse).bits ()));
 		// sprint(self, "] only works in \bCoop\b mode!\n");
 		qc::sprint(G->self.ofs (), QSTR(67117, "] only works in .... mode!\n"));
 		// return ad_TRUE;
@@ -561,8 +550,7 @@ float ad_impulse_skill03only ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self.ofs (), QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		bi::ftos (self->impulse);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (self->impulse).bits ()));
 		// sprint(self, "] skill lvl out of range!\n");
 		qc::sprint(G->self.ofs (), QSTR(67118, "] skill lvl out of range!\n"));
 		// return ad_TRUE;
@@ -1045,8 +1033,7 @@ void ad_update_configflag (float ad_regbitflag, float ad_regbitvalue)
 			G->ad_temp1flag = G->ad_temp1flag - (float)((int)G->ad_temp1flag & (int)ad_regbitflag);
 			// cvar_set("temp1", ftos(ad_temp1flag));
 		}
-		bi::ftos (G->ad_temp1flag);
-		bi::cvar_set (QSTRS(51115, "temp1"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51115, "temp1"), Str (QI (bi::ftos (G->ad_temp1flag).bits ())));
 	}
 	// };
 }
@@ -2073,8 +2060,7 @@ void ad_toggleautoaim ()
 		G->ad_autoaim_cvar = 1.0f;
 		// cvar_set("sv_aim", ftos(ad_autoaim_cvar));
 	}
-	bi::ftos (G->ad_autoaim_cvar);
-	bi::cvar_set (QSTRS(51109, "sv_aim"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51109, "sv_aim"), Str (QI (bi::ftos (G->ad_autoaim_cvar).bits ())));
 	// sprint(self, "\b[Impulse]\b Auto aim state (");
 	qc::sprint(G->self.ofs (), QSTR(67258, "......... Auto aim state ("));
 	// if (ad_autoaim_cvar < 1) sprint(self, "ON)\n");
@@ -3073,8 +3059,7 @@ void ad_togglehpmax (float ad_hpshift)
 	// sprint(self, "\b[Impulse]\b Max HP/Mega (");
 	qc::sprint(G->self.ofs (), QSTR(67295, "......... Max HP/Mega ("));
 	// sprint(self, ftos(ad_HEAL_PLAYMAX * self.ad_tog_health));
-	bi::ftos (G->VR_SHOVE_MINSPEED_ * E(G->self)->ad_tog_health);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (G->VR_SHOVE_MINSPEED_ * E(G->self)->ad_tog_health).bits ()));
 	// self.ad_tog_health = self.ad_tog_health - ad_hpshift;
 	game::self ().set (&qfields::ad_tog_health, E(G->self)->ad_tog_health - ad_hpshift);
 	// if (self.ad_tog_health <= 0) self.ad_tog_health = 1;
@@ -3085,8 +3070,7 @@ void ad_togglehpmax (float ad_hpshift)
 	// sprint(self, ") - (");
 	qc::sprint(G->self.ofs (), QSTR(67296, ") - ("));
 	// sprint(self, ftos(ad_HEAL_PLAYMAX * self.ad_tog_health));
-	bi::ftos (G->VR_SHOVE_MINSPEED_ * E(G->self)->ad_tog_health);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (G->VR_SHOVE_MINSPEED_ * E(G->self)->ad_tog_health).bits ()));
 	// sprint(self, ")\n");
 	qc::sprint(G->self.ofs (), QSTR(62831, ")\n"));
 	// ad_playent = find(world, classname, "player");
@@ -3495,8 +3479,7 @@ void ad_CycleParticleDebug ()
 	// sprint(self, "\b[Impulse]\b Particle debug level (");
 	qc::sprint(G->self.ofs (), QSTR(67309, "......... Particle debug level ("));
 	// sprint(self, ftos(ad_part_debug));
-	bi::ftos (G->ad_part_debug);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_part_debug).bits ()));
 	// sprint(self, ")\n");
 	qc::sprint(G->self.ofs (), QSTR(62831, ")\n"));
 	// };

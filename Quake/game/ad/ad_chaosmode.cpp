@@ -437,8 +437,7 @@ void ad_set_randflags (float ad_newval)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_set_randflags);
 	// cvar_set("scratch3", ftos(ad_newval));
-	bi::ftos (ad_newval);
-	bi::cvar_set (QSTRS(51105, "scratch3"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51105, "scratch3"), Str (QI (bi::ftos (ad_newval).bits ())));
 	// };
 }
 
@@ -452,8 +451,7 @@ void ad_disable_randflags ()
 	// ad_randomflags = ad_randomflags - (ad_randomflags & ad_RND_DISABLE);
 	G->ad_randomflags = G->ad_randomflags - (float)((int)G->ad_randomflags & (int)G->VR_GRAB_AMMO_POUCH_);
 	// cvar_set("scratch3", ftos(ad_randomflags));
-	bi::ftos (G->ad_randomflags);
-	bi::cvar_set (QSTRS(51105, "scratch3"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51105, "scratch3"), Str (QI (bi::ftos (G->ad_randomflags).bits ())));
 	// };
 }
 
@@ -579,14 +577,12 @@ void ad_warning_chaosmode ()
 	{
 		// sprint(self, "\n\bChaos\b mode ("); sprint(self, ftos(ad_randomflags));
 		qc::sprint(G->self.ofs (), QSTR(66958, "\n..... mode ("));
-		bi::ftos (G->ad_randomflags);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomflags).bits ()));
 		// sprint(self, ") is \benabled\b, be warned!\n");
 		qc::sprint(G->self.ofs (), QSTR(66959, ") is ......., be warned!\n"));
 		// sprint(self, "Random Seed ("); sprint(self, ftos(ad_randomorg));
 		qc::sprint(G->self.ofs (), QSTR(66955, "Random Seed ("));
-		bi::ftos (G->ad_randomorg);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomorg).bits ()));
 		// sprint(self, ") is active!\n\n");
 		qc::sprint(G->self.ofs (), QSTR(66960, ") is active!\n\n"));
 	}
@@ -617,8 +613,7 @@ void ad_displaydebug_randflags ()
 	// sprint(self, "\n[-- \bChaos\b Mode (");
 	qc::sprint(G->self.ofs (), QSTR(66961, "\n[-- ..... Mode ("));
 	// sprint(self, ftos(ad_randomflags));
-	bi::ftos (G->ad_randomflags);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomflags).bits ()));
 	// sprint(self, ") current settings --]\n");
 	qc::sprint(G->self.ofs (), QSTR(66962, ") current settings --]\n"));
 	// sprint(self,   "------------------------------------------\n");
@@ -633,8 +628,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		bi::ftos (G->ad_randomorg);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomorg).bits ()));
 		// sprint(self, ") Saved Seed (");
 	}
 	qc::sprint(G->self.ofs (), QSTR(66966, ") Saved Seed ("));
@@ -647,8 +641,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		bi::ftos (bi::cvar (QSTRS(51104, "scratch2")));
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (bi::cvar (QSTRS(51104, "scratch2"))).bits ()));
 		// sprint(self, ")\n");
 	}
 	qc::sprint(G->self.ofs (), QSTR(62831, ")\n"));
@@ -662,8 +655,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		bi::ftos (G->ad_randomseed[0]);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomseed[0]).bits ()));
 		// sprint(self, ") Ammo Seed  (");
 	}
 	qc::sprint(G->self.ofs (), QSTR(66968, ") Ammo Seed  ("));
@@ -675,8 +667,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		bi::ftos (G->ad_randomseed[1]);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomseed[1]).bits ()));
 		// sprint(self, ")\nHealth Seed  (");
 	}
 	qc::sprint(G->self.ofs (), QSTR(66969, ")\nHealth Seed  ("));
@@ -688,8 +679,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		bi::ftos (G->ad_randomseed[2]);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomseed[2]).bits ()));
 		// sprint(self, ") Armor Seed (");
 	}
 	qc::sprint(G->self.ofs (), QSTR(66970, ") Armor Seed ("));
@@ -701,8 +691,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		bi::ftos (G->ad_randomseed[3]);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomseed[3]).bits ()));
 		// sprint(self, ")\nArtifct Seed (");
 	}
 	qc::sprint(G->self.ofs (), QSTR(66971, ")\nArtifct Seed ("));
@@ -714,22 +703,18 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		bi::ftos (G->ad_randomseed[4]);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomseed[4]).bits ()));
 		// sprint(self, ") Priv Keys (");
 	}
 	qc::sprint(G->self.ofs (), QSTR(66972, ") Priv Keys ("));
 	// sprint(self, ftos(ad_magicseed_x)); sprint(self, " ");
-	bi::ftos (G->ad_magicseed_x);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_magicseed_x).bits ()));
 	qc::sprint(G->self.ofs (), QSTR(53739, " "));
 	// sprint(self, ftos(ad_magicseed_y)); sprint(self, " ");
-	bi::ftos (G->ad_magicseed_y);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_magicseed_y).bits ()));
 	qc::sprint(G->self.ofs (), QSTR(53739, " "));
 	// sprint(self, ftos(ad_magicseed_z));
-	bi::ftos (G->ad_magicseed_z);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_magicseed_z).bits ()));
 	// sprint(self, ")\n\n");
 	qc::sprint(G->self.ofs (), QSTR(66973, ")\n\n"));
 	// sprint(self, "Monster Spawn type (");
@@ -947,8 +932,7 @@ void ad_displaydebug_weaponupgrades ()
 	// sprint(self, "\n[-- \bChaos\b Mode (");
 	qc::sprint(G->self.ofs (), QSTR(66961, "\n[-- ..... Mode ("));
 	// sprint(self, ftos(ad_randomflags));
-	bi::ftos (G->ad_randomflags);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (G->ad_randomflags).bits ()));
 	// sprint(self, ") weapon upgrades --]\n");
 	qc::sprint(G->self.ofs (), QSTR(66991, ") weapon upgrades --]\n"));
 	// sprint(self, "------------------------------------------\n");
@@ -1085,8 +1069,7 @@ void ad_displaydebug_weaponupgrades ()
 		}
 		qc::sprint(G->self.ofs (), QSTR(53739, " "));
 		// sprint(self,vtos(ad_entlist.origin));
-		bi::vtos (E(ad_entlist)->origin);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::vtos (E(ad_entlist)->origin).bits ()));
 		// sprint(self,"\n");
 		qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 		// ad_entlist = find(ad_entlist, classname, "item_shells");
@@ -1131,8 +1114,7 @@ void ad_displaydebug_weaponupgrades ()
 		}
 		qc::sprint(G->self.ofs (), QSTR(53739, " "));
 		// sprint(self,vtos(ad_entlist.origin));
-		bi::vtos (E(ad_entlist)->origin);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::vtos (E(ad_entlist)->origin).bits ()));
 		// sprint(self,"\n");
 		qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 		// ad_entlist = find(ad_entlist, classname, "item_cells");
@@ -1177,8 +1159,7 @@ void ad_displaydebug_weaponupgrades ()
 		}
 		qc::sprint(G->self.ofs (), QSTR(53739, " "));
 		// sprint(self,vtos(ad_entlist.origin));
-		bi::vtos (E(ad_entlist)->origin);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::vtos (E(ad_entlist)->origin).bits ()));
 		// sprint(self,"\n");
 		qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 		// ad_entlist = find(ad_entlist, classname, "item_plasma");
@@ -1251,8 +1232,7 @@ void ad_setup_randomseed ()
 			G->ad_randomorg = qc::ad_generate_randomseed();
 		}
 		// cvar_set("scratch2", ftos(ad_randomorg));
-		bi::ftos (G->ad_randomorg);
-		bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (bi::ftos (G->ad_randomorg).bits ())));
 		// ad_randomseed[ad_RND_SEEDMONSTER] = ad_rnd_checkseedrange(ad_randomorg);
 		G->ad_randomseed[0] = qc::ad_rnd_checkseedrange(G->ad_randomorg);
 		// for(ad_i=0;ad_i<ad_RND_SEEDMAX;ad_i++) {
@@ -1326,14 +1306,11 @@ void ad_rnd_generateseeds (float ad_seedno)
 	// self.ad_randomclass = self.classname;
 	self.set (&qfields::ad_randomclass, self->classname);
 	// self.ad_randomized = ad_fetch_randomnumber(ad_seedno);
-	F(OFS_RETURN) = qc::ad_fetch_randomnumber(ad_seedno);
-	self.set (&qfields::ad_randomized, F(OFS_RETURN));
+	self.set (&qfields::ad_randomized, qc::ad_fetch_randomnumber(ad_seedno));
 	// self.ad_randomupg = ad_fetch_randomnumber(ad_seedno);
-	F(OFS_RETURN) = qc::ad_fetch_randomnumber(ad_seedno);
-	self.set (&qfields::ad_randomupg, F(OFS_RETURN));
+	self.set (&qfields::ad_randomupg, qc::ad_fetch_randomnumber(ad_seedno));
 	// self.ad_randompoison = ad_fetch_randomnumber(ad_seedno);
-	F(OFS_RETURN) = qc::ad_fetch_randomnumber(ad_seedno);
-	self.set (&qfields::ad_randompoison, F(OFS_RETURN));
+	self.set (&qfields::ad_randompoison, qc::ad_fetch_randomnumber(ad_seedno));
 	// };
 }
 
@@ -1474,8 +1451,7 @@ float ad_health_checkrandomizer ()
 				if (E(G->self)->ad_poisonous != 0.0f)
 				{
 					t0 = qbi::random() * 4.0f;
-					F(OFS_RETURN) = qbi::floor(2.0f + t0);
-					game::self ().set (&qfields::ad_exactskin, F(OFS_RETURN));
+					game::self ().set (&qfields::ad_exactskin, qbi::floor(2.0f + t0));
 				}
 				// else {
 				// self.classname = "monster_boil";
@@ -2092,8 +2068,7 @@ void ad_rnd_zombiefamily ()
 		self.set (&qfields::ad_poisonous, G->TRUE_);
 		// self.ad_exactskin = floor(2+(random()*4));
 		t3 = QI(qbi::random() * 4.0f);
-		F(OFS_RETURN) = qbi::floor(2.0f + QF(t3));
-		self.set (&qfields::ad_exactskin, F(OFS_RETURN));
+		self.set (&qfields::ad_exactskin, qbi::floor(2.0f + QF(t3)));
 		// };
 		return;
 	}
@@ -2416,8 +2391,7 @@ void ad_rnd_tarbabyfamily ()
 	if (self->ad_poisonous != 0.0f)
 	{
 		t3 = QI(qbi::random() * 4.0f);
-		F(OFS_RETURN) = qbi::floor(2.0f + QF(t3));
-		self.set (&qfields::ad_exactskin, F(OFS_RETURN));
+		self.set (&qfields::ad_exactskin, qbi::floor(2.0f + QF(t3)));
 	}
 	// };
 }
@@ -2716,8 +2690,7 @@ void ad_rnd_shamblerfamily ()
 		// self.ad_th_randfunc = ad_monster_justice;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_justice);
 		// self.ad_exactskin = floor(random()*2);
-		F(OFS_RETURN) = qbi::floor(qbi::random() * 2.0f);
-		self.set (&qfields::ad_exactskin, F(OFS_RETURN));
+		self.set (&qfields::ad_exactskin, qbi::floor(qbi::random() * 2.0f));
 		// };
 		return;
 	}
@@ -3356,8 +3329,7 @@ void ad_health_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_HEALMEGA)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized < ad_RND_NEGATIVE) {
 		if (self->ad_randomized < G->ad_RND_NEGATIVE)
 		{
@@ -3414,8 +3386,7 @@ void ad_armour_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_ARMORINV)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized < ad_RND_NEGATIVE) {
 		if (self->ad_randomized < G->ad_RND_NEGATIVE)
 		{
@@ -3474,8 +3445,7 @@ void ad_artifact_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_ARTPENT)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
 		if (!(self->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
 		// other.ad_lavashield_time = 1;
@@ -3501,8 +3471,7 @@ void ad_artifact_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_ARTQUAD)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
 		if (!(self->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
 		// other.ad_blastbelt_time = 1;
@@ -3528,8 +3497,7 @@ void ad_artifact_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_ARTSUIT)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
 		if (self->ad_randomized > G->ad_RND_POSITIVE)
 		{
@@ -3801,8 +3769,7 @@ void ad_rnd_prevnumber (glm::vec3 ad_rndvec, float ad_prevind)
 		// self.ad_randomized = self.ad_randomized + ad_RND_MIDDLE;
 		self.set (&qfields::ad_randomized, self->ad_randomized + G->MG3_BASE_HEALTH_);
 		// self.ad_randomized = ad_rnd_validaterange(self.ad_randomized);
-		F(OFS_RETURN) = qc::ad_rnd_validaterange(self->ad_randomized);
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qc::ad_rnd_validaterange(self->ad_randomized));
 		// ad_rndgroup = ad_RND_DUPOFFSET + ad_rnd_fetchrange(ad_rndvec, self.ad_randomized);
 		F(OFS_RETURN) = qc::ad_rnd_fetchrange(ad_rndvec, self->ad_randomized);
 		ad_rndgroup = G->VR_GREN_BOUNCE_ + F(OFS_RETURN);
@@ -3951,11 +3918,9 @@ float ad_rnd_CheckSaveGameReboot ()
 		bi::dprint (bi::ftos (ad_cleansavegame));
 		bi::dprint (QSTRS(67078, ") Wrong!\n"));
 		// cvar_set("scratch3", ftos(ad_cleansavegame));
-		bi::ftos (ad_cleansavegame);
-		bi::cvar_set (QSTRS(51105, "scratch3"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51105, "scratch3"), Str (QI (bi::ftos (ad_cleansavegame).bits ())));
 		// cvar_set("scratch2", ftos(ad_savegameseed));
-		bi::ftos (G->ad_savegameseed);
-		bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (bi::ftos (G->ad_savegameseed).bits ())));
 		// dprint("\b[RND_SYNC]\b Force Restart command!\n");
 		bi::dprint (QSTRS(67079, ".......... Force Restart command!\n"));
 		// return ad_TRUE;
@@ -4005,8 +3970,7 @@ float ad_rnd_CheckSaveGameReboot ()
 	// dprint(") Wrong!\n");
 	bi::dprint (QSTRS(67078, ") Wrong!\n"));
 	// cvar_set("scratch2", ftos(ad_savegameseed));
-	bi::ftos (G->ad_savegameseed);
-	bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (bi::ftos (G->ad_savegameseed).bits ())));
 	// dprint("\b[RND_SYNC]\b Force Restart command!\n");
 	bi::dprint (QSTRS(67079, ".......... Force Restart command!\n"));
 	// return ad_TRUE;

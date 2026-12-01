@@ -127,8 +127,7 @@ glm::vec3 VR_AI_AimOrigin (int targ)
 	{
 		// o_z = min(o_z, targ.origin_z + targ.mins_z + 0.5 * min(32, max(12, cvar_hget(cvarh_vr_prone_height))));
 		t0 = E(targ)->origin.z + E(targ)->mins.z;
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_prone_height);
-		t2 = 0.5f * qbi::min_(32.0f, qbi::max_(12.0f, F(OFS_RETURN)));
+		t2 = 0.5f * qbi::min_(32.0f, qbi::max_(12.0f, qbi::cvar_hget(G->cvarh_vr_prone_height)));
 		o.z = qbi::min_(o.z, t0 + t2);
 	}
 	// return o;
@@ -320,8 +319,7 @@ glm::vec3 VR_AI_HomePoint (glm::vec3 point)
 	if (!t0)
 	{
 		// self.vr_ai_gate = portal_ai_sight(self, self.enemy, self.origin, point, 0);
-		bi::portal_ai_sight (G->self, self->enemy, self->origin, point, 0.0f);
-		self.set (&qfields::vr_ai_gate, F(OFS_RETURN));
+		self.set (&qfields::vr_ai_gate, bi::portal_ai_sight (G->self, self->enemy, self->origin, point, 0.0f));
 	}
 	// return portal_ai_map(self.vr_ai_gate, point, FALSE);
 	return bi::portal_ai_map (self->vr_ai_gate, point, G->cVR_OffHand);

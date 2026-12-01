@@ -304,8 +304,7 @@ void VR_AFT_RightLegWear (int e)
 	// VR_AgArmor_Give(e, keepType, keepMask);
 	qc::VR_AgArmor_Give(e, keepType, keepMask);
 	// cvar_set("vr_limbs_chance_scale", ftos(chance));
-	bi::ftos (chance);
-	bi::cvar_set (QSTRS(52616, "vr_limbs_chance_scale"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52616, "vr_limbs_chance_scale"), Str (QI (bi::ftos (chance).bits ())));
 	// };
 }
 
@@ -753,7 +752,7 @@ void VR_AgArmor_FxTestEnd ()
 	// vr_aft_busy = 0;
 	G->vr_aft_busy = 0.0f;
 	// VR_Test_Verdict();
-	QCPP_CALL(321886, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// };
 }
 
@@ -908,11 +907,9 @@ void VR_AgArmor_FxTestFrame (float start)
 	if (!QI(ready))
 	{
 		// VR_ART_Check(FALSE, sprintf("timed out: the ragdolls (A %g corpse %g, B %g health %g, C %g corpse %g)", isragdoll(vr_aft_a),
-		bi::isragdoll (G->vr_aft_a);
 		// vr_aft_a.vr_corpse, isragdoll(vr_aft_b), vr_aft_b.health, isragdoll(vr_aft_c), vr_aft_c.vr_corpse));
-		t0 = F(OFS_RETURN);
-		bi::isragdoll (G->vr_aft_b);
-		t1 = F(OFS_RETURN);
+		t0 = bi::isragdoll (G->vr_aft_a);
+		t1 = bi::isragdoll (G->vr_aft_b);
 		bi::isragdoll (G->vr_aft_c);
 		bi::sprintf (QSTRS(60450, "timed out: the ragdolls (A %g corpse %g, B %g health %g, C %..."), t0, E(G->vr_aft_a)->vr_corpse, t1, E(G->vr_aft_b)->health, F(OFS_RETURN), E(G->vr_aft_c)->vr_corpse);
 		qc::VR_ART_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));

@@ -943,8 +943,7 @@ void VR_R18_ShoveFrame (int p)
 	if (G->vr_r18_state == 49.0f)
 	{
 		// cvar_set("vr_ragdoll_active_getup", ftos(vr_r18_old));
-		bi::ftos (G->vr_r18_old);
-		bi::cvar_set (QSTRS(52846, "vr_ragdoll_active_getup"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52846, "vr_ragdoll_active_getup"), Str (QI (bi::ftos (G->vr_r18_old).bits ())));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// vr_r18_state = 0;

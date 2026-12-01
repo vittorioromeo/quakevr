@@ -182,8 +182,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 	Ent (p).set (&qfields::ammo_nails, 100.0f);
 	Ent (p).set (&qfields::ammo_shells, 100.0f);
 	// VRGiveEntWeapon(p, xHand, VR_ACT_Wid(g), 0, 0);
-	F(OFS_RETURN) = qc::VR_ACT_Wid(g_);
-	qc::VRGiveEntWeapon(p, xHand, F(OFS_RETURN), 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(p, xHand, qc::VR_ACT_Wid(g_), 0.0f, 0.0f);
 	// if(g == 4)
 	if (g_ == 4.0f)
 	{
@@ -240,20 +239,15 @@ void VR_ACT_End ()
 	// cvar_set("vr_ammo_color_probe", "-1");
 	bi::cvar_set (QSTRS(75639, "vr_ammo_color_probe"), QSTRS(54936, "-1"));
 	// cvar_set("vr_ammo_color_warn", ftos(vr_act_warn));
-	bi::ftos (G->vr_act_warn);
-	bi::cvar_set (QSTRS(51549, "vr_ammo_color_warn"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51549, "vr_ammo_color_warn"), Str (QI (bi::ftos (G->vr_act_warn).bits ())));
 	// cvar_set("vr_ammo_color_debug", ftos(vr_act_debug));
-	bi::ftos (G->vr_act_debug);
-	bi::cvar_set (QSTRS(51544, "vr_ammo_color_debug"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51544, "vr_ammo_color_debug"), Str (QI (bi::ftos (G->vr_act_debug).bits ())));
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_act_grip));
-	bi::ftos (G->vr_act_grip);
-	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_act_grip).bits ())));
 	// cvar_set("vr_wofs_wpntxtmode_37", ftos(vr_act_npText));
-	bi::ftos (G->vr_act_npText);
-	bi::cvar_set (QSTRS(53394, "vr_wofs_wpntxtmode_37"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53394, "vr_wofs_wpntxtmode_37"), Str (QI (bi::ftos (G->vr_act_npText).bits ())));
 	// cvar_set("vr_wofs_wpntxtmode_39", ftos(vr_act_rvText));
-	bi::ftos (G->vr_act_rvText);
-	bi::cvar_set (QSTRS(53395, "vr_wofs_wpntxtmode_39"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53395, "vr_wofs_wpntxtmode_39"), Str (QI (bi::ftos (G->vr_act_rvText).bits ())));
 	// vr_act_case = -1;
 	G->vr_act_case = -1.0f;
 	// };
@@ -580,9 +574,8 @@ void VR_AmmoColor_TestFrame ()
 	// float ok = state == vr_act_expect;
 	ok = state == G->vr_act_expect;
 	// string what = sprintf("case %g: %s, %s, %g of %g loaded", vr_act_case, VR_ACT_Name(VR_ACT_Gun(vr_act_case)),
-	I(OFS_RETURN) = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case));
 	// vr_act_mode == 1 ? "holstered" : vr_act_mode == 2 ? "lying" : vr_act_hand == cVR_OffHand ? "off hand" : "main hand", vr_act_loaded, vr_act_size);
-	t1 = F(OFS_RETURN);
+	t1 = QF (qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case)));
 	if (G->vr_act_mode == 1.0f)
 	{
 		ternary_77511 = QSTR(75647, "holstered");

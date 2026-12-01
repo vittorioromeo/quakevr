@@ -101,8 +101,7 @@ float VR_EnemyShove_Reach (int m)
 	radius = qbi::max_(t0, qbi::fabs(E(m)->maxs.x));
 	// radius = max(radius, max(fabs(m.mins_y), fabs(m.maxs_y)));
 	t0 = qbi::fabs(E(m)->mins.y);
-	F(OFS_RETURN) = qbi::fabs(E(m)->maxs.y);
-	radius = qbi::max_(radius, qbi::max_(t0, F(OFS_RETURN)));
+	radius = qbi::max_(radius, qbi::max_(t0, qbi::fabs(E(m)->maxs.y)));
 	// if(m.classname == "monster_shalrath")
 	if (QCPP_SEQ(E(m)->classname, QSTR(53653, "monster_shalrath")))
 	{
@@ -112,8 +111,7 @@ float VR_EnemyShove_Reach (int m)
 		hi = bi::drawnbounds (Ent (m), 1.0f);
 		// radius = max(radius, max(max(fabs(lo_x), fabs(hi_x)), max(fabs(lo_y), fabs(hi_y))));
 		t0 = qbi::fabs(lo.x);
-		F(OFS_RETURN) = qbi::fabs(hi.x);
-		t0 = qbi::max_(t0, F(OFS_RETURN));
+		t0 = qbi::max_(t0, qbi::fabs(hi.x));
 		t1 = qbi::fabs(lo.y);
 		F(OFS_RETURN) = qbi::fabs(hi.y);
 		F(OFS_RETURN) = qbi::max_(t1, F(OFS_RETURN));
@@ -357,8 +355,7 @@ float VR_EnemyShove_Check ()
 	// toP_z = 0;
 	toP.z = 0.0f;
 	// if(v_forward * normalize(toP) < 0.5)
-	QSETV(OFS_RETURN, qbi::normalize(toP));
-	if (qdot(G->v_forward, QV(OFS_RETURN)) < 0.5f)
+	if (qdot(G->v_forward, qbi::normalize(toP)) < 0.5f)
 	{
 		// if(self.enemy == world)
 		if (E(G->self)->enemy == G->world)
@@ -381,8 +378,7 @@ float VR_EnemyShove_Check ()
 		return 0.0f;
 	}
 	// self.vr_eshove_next = time + cvar_hget(cvarh_vr_enemy_shove_cooldown);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_shove_cooldown);
-	game::self ().set (&qfields::vr_eshove_next, G->time + F(OFS_RETURN));
+	game::self ().set (&qfields::vr_eshove_next, G->time + qbi::cvar_hget(G->cvarh_vr_enemy_shove_cooldown));
 	// self.vr_eshove_near = 0; // (the delay counts again after it)
 	game::self ().set (&qfields::vr_eshove_near, 0.0f);
 	// self.vr_eshove_target = p;
@@ -468,8 +464,7 @@ void VR_EnemyShove_PlayerFrame ()
 	// self.velocity_y = self.vr_eshove_dir_y * s;
 	QSETF(G->self, fld::velocity_y, 161911, self->vr_eshove_dir.y * s);
 	// self.vr_eshove_speed = max(0, s - VR_ESHOVE_DECEL * frametime);
-	F(OFS_RETURN) = qbi::max_(0.0f, s - (G->VR_ESHOVE_DECEL_ * G->frametime));
-	self.set (&qfields::vr_eshove_speed, F(OFS_RETURN));
+	self.set (&qfields::vr_eshove_speed, qbi::max_(0.0f, s - (G->VR_ESHOVE_DECEL_ * G->frametime)));
 	// if(self.vr_eshove_speed <= 0)
 	if (self->vr_eshove_speed <= 0.0f)
 	{
@@ -478,8 +473,7 @@ void VR_EnemyShove_PlayerFrame ()
 		// moved_z = 0;
 		moved.z = 0.0f;
 		// dprint(sprintf("enemy shove: the player slid %.1f units\n", vlen(moved)));
-		F(OFS_RETURN) = qbi::vlen(moved);
-		bi::dprint (bi::sprintf (QSTRS(55921, "enemy shove: the player slid %.1f units\n"), F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(55921, "enemy shove: the player slid %.1f units\n"), qbi::vlen(moved)));
 	}
 	// };
 }
@@ -520,8 +514,7 @@ void VR_EnemyShove_Hit ()
 	// to_z = 0;
 	to.z = 0.0f;
 	// float off = anglemod(vectoyaw(to) - self.angles_y);
-	bi::vectoyaw (to);
-	off = bi::anglemod (F(OFS_RETURN) - E(G->self)->angles.y);
+	off = bi::anglemod (bi::vectoyaw (to) - E(G->self)->angles.y);
 	// off = off > 180 ? 360 - off : off;
 	if (off > 180.0f)
 	{
@@ -579,9 +572,8 @@ void VR_EnemyShove_Hit ()
 	// float vore = self.classname == "monster_shalrath";
 	vore = QCPP_SEQ(E(G->self)->classname, QSTR(53653, "monster_shalrath"));
 	// float dmg = cvar_hget(cvarh_vr_enemy_shove_damage) *
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_shove_damage);
 	// (enforcer ? max(0, cvar_hget(cvarh_vr_enemy_shove_enforcer_damage)) :
-	t1 = F(OFS_RETURN);
+	t1 = qbi::cvar_hget(G->cvarh_vr_enemy_shove_damage);
 	if (enforcer != 0.0f)
 	{
 		t0 = QI(qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_enemy_shove_enforcer_damage)));

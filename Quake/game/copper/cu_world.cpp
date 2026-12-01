@@ -91,8 +91,7 @@ void cu_worldspawn ()
 			// cvar_set("sv_gravity", ftos(self.gravity));
 		}
 	}
-	bi::ftos (self->gravity);
-	bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (bi::ftos (self->gravity).bits ())));
 	// if (mapname == "e4m5") cu_sandyMadeThis = cu_TRUE;
 	if (QCPP_SEQ(G->mapname, QSTR(75866, "e4m5")))
 	{

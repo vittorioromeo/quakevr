@@ -49,9 +49,7 @@ void VR_ED_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ED_Begin);
 	// VR_Test_BeginFlags("embeddual", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(59802, "embeddual");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(304543, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(59802, "embeddual"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
 	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
@@ -63,8 +61,7 @@ void VR_ED_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(304552, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -160,12 +157,11 @@ void VR_ED_Next ()
 	I(OFS_PARM0) = QSTR(59803, "vr_flat_aim 0\n");
 	QCPP_BUILTIN(304601, 1, 39); // localcmd
 	// VR_ET_Clean();
-	QCPP_CALL(304602, 0, qct::VR_ET_Clean);
+	qc::VR_ET_Clean ();
 	// vr_et_case = vr_et_case + 1;
 	G->vr_et_case = G->vr_et_case + 1.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(304605, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 

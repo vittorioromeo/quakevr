@@ -172,8 +172,7 @@ void cu_InitTrigger ()
 	if (self->distance > 1.0f)
 	{
 		// self.distance = cu_cos(self.distance / 2);
-		F(OFS_RETURN) = qc::cu_cos(self->distance / 2.0f);
-		self.set (&qfields::distance, F(OFS_RETURN));
+		self.set (&qfields::distance, qc::cu_cos(self->distance / 2.0f));
 	}
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
@@ -220,8 +219,7 @@ void cu_InitTriggerBounds ()
 	if (self->distance > 1.0f)
 	{
 		// self.distance = cu_cos(self.distance / 2);
-		F(OFS_RETURN) = qc::cu_cos(self->distance / 2.0f);
-		self.set (&qfields::distance, F(OFS_RETURN));
+		self.set (&qfields::distance, qc::cu_cos(self->distance / 2.0f));
 	}
 	// if (self.spawnflags & cu_SPAWNFLAG_TRIGGER_FIRST)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -816,8 +814,7 @@ void cu_trigger_secret_setup ()
 		G->total_secrets = G->total_secrets + 1.0f;
 	}
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWNFLAG_TRIGGER_MONSTERS); // jic of old stale spawnflags 8
-	F(OFS_RETURN) = qc::cu_not(self->spawnflags, G->FL_CLIENT_);
-	self.set (&qfields::spawnflags, F(OFS_RETURN));
+	self.set (&qfields::spawnflags, qc::cu_not(self->spawnflags, G->FL_CLIENT_));
 	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
 	// self.classname = "trigger_secret";
@@ -1049,8 +1046,7 @@ void cu_target_setskill_use ()
 	const FnFrame frame (fnum::cu_target_setskill_use);
 	const Ent self = game::self ();
 	// cu_skill_set(self.message);
-	F(OFS_PARM0) = self->message.bits ();
-	QCPP_CALL(802827, 1, qct::cu_skill_set);
+	qc::cu_skill_set (QI (self->message.bits ()));
 	// }
 }
 
@@ -1350,8 +1346,7 @@ void cu_trigger_hurt ()
 	// self.touch = cu_hurt_touch;
 	self.set (&qfields::touch, G->cu_hurt_touch);
 	// self.dmg = cu_zeroconvertdefault(self.dmg,5);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 5.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 5.0f));
 	// if (!self.delay)
 	if (!QI(self->delay))
 	{
@@ -1394,11 +1389,9 @@ void cu_trigger_hurt_box ()
 	// self.touch = cu_hurt_touch;
 	self.set (&qfields::touch, G->cu_hurt_touch);
 	// self.dmg = cu_zeroconvertdefault(self.dmg,5);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 5.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 5.0f));
 	// self.delay = cu_zeroconvertdefault(self.delay,1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->delay, 1.0f);
-	self.set (&qfields::delay, F(OFS_RETURN));
+	self.set (&qfields::delay, qc::cu_zeroconvertdefault(self->delay, 1.0f));
 	// self.classname = "trigger_hurt";
 	self.set (&qfields::classname, game::Str (QSTR(62268, "trigger_hurt")));
 	// }
@@ -1542,8 +1535,7 @@ void cu_trigger_push_find ()
 	}
 	// self.movedir = normalize(cu_n.origin - cu_BoundsCenter(self));
 	v0 = E(cu_n)->origin;
-	QSETV(OFS_RETURN, qbi::normalize(v0 - qc::cu_BoundsCenter(G->self.ofs ())));
-	self.set (&qfields::movedir, QV(OFS_RETURN));
+	self.set (&qfields::movedir, qbi::normalize(v0 - qc::cu_BoundsCenter(G->self.ofs ())));
 	// }
 }
 
@@ -1814,11 +1806,9 @@ void cu_trigger_monsterjump_init ()
 	const FnFrame frame (fnum::cu_trigger_monsterjump_init);
 	const Ent self = game::self ();
 	// self.speed = cu_zeroconvertdefault(self.speed, 200);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->speed, 200.0f);
-	self.set (&qfields::speed, F(OFS_RETURN));
+	self.set (&qfields::speed, qc::cu_zeroconvertdefault(self->speed, 200.0f));
 	// self.height = cu_zeroconvertdefault(self.height, 200);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->height, 200.0f);
-	self.set (&qfields::height, F(OFS_RETURN));
+	self.set (&qfields::height, qc::cu_zeroconvertdefault(self->height, 200.0f));
 	// if (!self.distance)
 	if (!QI(self->distance))
 	{

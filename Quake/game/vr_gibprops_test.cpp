@@ -511,8 +511,7 @@ void VR_GibProps_TestFrame ()
 		bi::bprint (bi::sprintf (QSTRS(71083, "gibprops: %s head %s: carried %g in hand %g held body %g box..."), G->vr_gpt_class, ternary_77515, t0, t1, t2, F(OFS_RETURN)));
 		// bprint(sprintf(" (hand %.0f from it)\n", vlen(VRGetEntHandPos(p, cVR_MainHand) - (h.absmin + h.absmax) * 0.5)));
 		v4 = (E(p)->handpos * 1.0f) + (E(p)->offhandpos * 0.0f);
-		F(OFS_RETURN) = qbi::vlen(v4 - ((E(h)->absmin + E(h)->absmax) * 0.5f));
-		bi::bprint (bi::sprintf (QSTRS(71085, " (hand %.0f from it)\n"), F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(71085, " (hand %.0f from it)\n"), qbi::vlen(v4 - ((E(h)->absmin + E(h)->absmax) * 0.5f))));
 		// };
 		return;
 	}

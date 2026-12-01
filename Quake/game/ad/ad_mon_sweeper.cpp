@@ -73,8 +73,7 @@ void ad_sweeper_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -981,11 +980,9 @@ void ad_sweeper_fire_mine ()
 	}
 	// ad_vecdown = (ad_veclen*0.004) + (random() * (ad_veclen*0.005));
 	t0 = QI(ad_veclen * 0.00400000019f);
-	F(OFS_RETURN) = qbi::random();
-	ad_vecdown = QF(t0) + (F(OFS_RETURN) * (ad_veclen * 0.00499999989f));
+	ad_vecdown = QF(t0) + (qbi::random() * (ad_veclen * 0.00499999989f));
 	// ad_dir = normalize(self.ad_attack_track - ad_org) + (-v_up * ad_vecdown);
-	QSETV(OFS_RETURN, qbi::normalize(self->ad_attack_track - ad_org));
-	ad_dir = QV(OFS_RETURN) + ((glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
+	ad_dir = qbi::normalize(self->ad_attack_track - ad_org) + ((glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
 	// ad_Launch_Missile (ad_org, ad_dir, '400 0 0', ad_CT_PROJ_SWEEP1, self.ad_attack_speed);
 	qc::ad_Launch_Missile(ad_org, ad_dir, glm::vec3(400.0f, 0.0f, 0.0f), G->ad_CT_PROJ_SWEEP1, self->ad_attack_speed);
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin+'0 0 -24', "");
@@ -1025,8 +1022,7 @@ void ad_sweeper_pain (int, int ad_attacker, float ad_damage)
 	// self.pos2 = self.origin - ad_attacker.origin;
 	self.set (&qfields::pos2, self->origin - E(ad_attacker)->origin);
 	// self.pos1 = vectoangles(self.pos2);
-	bi::vectoangles (self->pos2);
-	self.set (&qfields::pos1, QV(OFS_RETURN));
+	self.set (&qfields::pos1, bi::vectoangles (self->pos2));
 	// self.pos1_y = 0;
 	QSETF(G->self, fld::pos1_y, 594872, 0.0f);
 	// self.state = ad_SW_PAIN;

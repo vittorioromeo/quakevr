@@ -323,8 +323,7 @@ void VR_AGAP_Frame ()
 			qc::VR_AGT_Remove(G->vr_agt_grunt.ofs ());
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(vr_agap_first + vr_agap_row));
-		bi::ftos (G->vr_agap_first + G->vr_agap_row);
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agap_first + G->vr_agap_row).bits ())));
 		// float w1 = VR_AGAP_Set(vr_agap_set);
 		w1 = qc::VR_AGAP_Set(G->vr_agap_set);
 		// vr_agt_weapon2 = vr_agap_w2;
@@ -449,8 +448,7 @@ void VR_AGAP_Frame ()
 			t0 = G->vr_agap_first + G->vr_agap_row;
 			// vr_agap_pose * 10 + vr_agap_phase, m, weapondrawnpose(world, tag, 55), weapondrawnpose(world, tag, 56)));
 			t1 = QI((G->vr_agap_pose * 10.0f) + G->vr_agap_phase);
-			bi::weapondrawnpose (G->world, tag, 55.0f);
-			v0 = QV(OFS_RETURN);
+			v0 = bi::weapondrawnpose (G->world, tag, 55.0f);
 			bi::weapondrawnpose (G->world, tag, 56.0f);
 			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75276, "adkey %g %g %g %g %v %v %v"), tag, t0, cls_, t1, m, v0, QV(OFS_RETURN)).bits ()));
 			// vr_agap_keys = vr_agap_keys + 1;
@@ -516,8 +514,7 @@ void VR_AGAP_Frame ()
 	if (t0 || QF(t1))
 	{
 		// cvar_set("vr_agrunt_ik_tag", ftos(tag));
-		bi::ftos (tag);
-		bi::cvar_set (QSTRS(72445, "vr_agrunt_ik_tag"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(72445, "vr_agrunt_ik_tag"), Str (QI (bi::ftos (tag).bits ())));
 		// vr_agap_meas = 0;
 		G->vr_agap_meas = 0.0f;
 		// };

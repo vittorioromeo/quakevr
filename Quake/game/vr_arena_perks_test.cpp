@@ -217,8 +217,7 @@ void VR_APK_Save ()
 	{
 		frame.loop ();
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
-		bi::cvar (Str (QI (QF(qc::VR_APK_CvarName(i)))));
-		qc::ArraySet_ark_t_keep(i, F(OFS_RETURN));
+		qc::ArraySet_ark_t_keep(i, bi::cvar (Str (QI (QF(qc::VR_APK_CvarName(i))))));
 		i = i + 1.0f;
 	}
 	// }
@@ -238,8 +237,7 @@ void VR_APK_Restore ()
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		I(OFS_RETURN) = qc::VR_APK_CvarName(i);
 		t0 = F(OFS_RETURN);
-		bi::ftos ((qc::ArrayGet_ark_t_keep(i), F(OFS_RETURN)));
-		bi::cvar_set (Str (QI (t0)), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos ((qc::ArrayGet_ark_t_keep(i), F(OFS_RETURN))).bits ())));
 		i = i + 1.0f;
 	}
 	// }
@@ -396,8 +394,7 @@ void VR_APK2_OfferChecks ()
 	}
 	qc::VR_APK_Check(float(t0 && t1), QSTR(75028, "an offer standing takes nothing by itself"));
 	// VR_APK_Check(VR_ARK_OfferTurn(5) != VR_ARK_OfferTurn(10), "a later boss turns to another three");
-	F(OFS_RETURN) = qc::VR_ARK_OfferTurn(5.0f);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_ARK_OfferTurn(5.0f);
 	qc::VR_APK_Check(float(t0 != qc::VR_ARK_OfferTurn(10.0f)), QSTR(75029, "a later boss turns to another three"));
 	// VR_APK_Check(VR_ARK_CardBit(-1) == 0 && VR_ARK_CardBit(3) == 0, "there is no card past the offer's");
 	t0 = qc::VR_ARK_CardBit(-1.0f) == 0.0f;
@@ -632,8 +629,7 @@ void VR_APK1_Pool ()
 			frame.loop ();
 			if (!(j < G->FL_CLIENT_)) break;
 			// if(VR_ARK_Model(bit) == VR_ARK_Model(VR_ARK_PoolBit(j))) { named = FALSE; }
-			I(OFS_RETURN) = qc::VR_ARK_Model(bit);
-			t0 = F(OFS_RETURN);
+			t0 = QF (qc::VR_ARK_Model(bit));
 			t0 = QCPP_SEQ(QI(t0), qc::VR_ARK_Model(qc::VR_ARK_PoolBit(j)));
 			if (QI(t0))
 			{
@@ -680,8 +676,7 @@ void VR_APK1_Pool ()
 			frame.loop ();
 			if (!(k < G->FL_CLIENT_)) break;
 			// if(VR_ARK_Colour(bit) == VR_ARK_Colour(VR_ARK_PoolBit(k))) { coloured = FALSE; }
-			QSETV(OFS_RETURN, qc::VR_ARK_Colour(bit));
-			v0 = QV(OFS_RETURN);
+			v0 = qc::VR_ARK_Colour(bit);
 			t0 = qveq(v0, qc::VR_ARK_Colour(qc::VR_ARK_PoolBit(k)));
 			if (QI(t0))
 			{
@@ -776,9 +771,9 @@ void VR_APK1_Run ()
 		return;
 	}
 	// VR_APK1_Pool();
-	QCPP_CALL(765423, 0, qct::VR_APK1_Pool);
+	qc::VR_APK1_Pool ();
 	// VR_APK1_State();
-	QCPP_CALL(765424, 0, qct::VR_APK1_State);
+	qc::VR_APK1_State ();
 	// }
 }
 
@@ -788,8 +783,7 @@ void VR_APK3_Save ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK3_Save);
 	// ark_t_p = VR_PlayerAlive();
-	QCPP_CALL(765426, 0, qct::VR_PlayerAlive);
-	G->ark_t_p = Ent (I(OFS_RETURN));
+	G->ark_t_p = Ent (qc::VR_PlayerAlive ());
 	// if(!ark_t_p) { return; }
 	if (!G->ark_t_p)
 	{
@@ -806,10 +800,7 @@ void VR_APK3_Save ()
 	// ark_t_items0 = ark_t_p.items;
 	G->ark_t_items0 = E(G->ark_t_p)->items;
 	// ark_t_shells0 = VR_AmmoUtil_GetAmmoCountByAmmoId(ark_t_p, AID_SHELLS);
-	I(OFS_PARM0) = G->ark_t_p.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(765437, 2, qct::VR_AmmoUtil_GetAmmoCountByAmmoId);
-	G->ark_t_shells0 = F(OFS_RETURN);
+	G->ark_t_shells0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->ark_t_p.ofs (), G->TRUE_);
 	// ark_t_quad0 = ark_t_p.super_damage_finished;
 	G->ark_t_quad0 = E(G->ark_t_p)->super_damage_finished;
 	// }
@@ -1163,8 +1154,7 @@ void VR_APK3_Spoils ()
 	// VR_APK_Check(VR_ARENA_GunMost() == 24, "Spoils: not taken, vr_arena_gun_max of them");
 	qc::VR_APK_Check(float(qc::VR_ARENA_GunMost() == 24.0f), QSTR(75104, "Spoils: not taken, vr_arena_gun_max of them"));
 	// cvar_set("vr_arena_gun_max", ftos(gun0));
-	bi::ftos (gun0);
-	bi::cvar_set (QSTRS(51573, "vr_arena_gun_max"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51573, "vr_arena_gun_max"), Str (QI (bi::ftos (gun0).bits ())));
 	// VR_APK_Check(VR_ARK_Running(), "Spoils: and the perks only ever work inside a running arena run");
 	qc::VR_APK_Check(qc::VR_ARK_Running(), QSTR(75105, "Spoils: and the perks only ever work inside a running arena ..."));
 	// }

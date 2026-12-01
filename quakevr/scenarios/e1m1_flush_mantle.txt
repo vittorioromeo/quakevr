@@ -6,5 +6,4 @@ map e1m1
 start 433 690 24 90
 god
 notarget
-cmd vr_climb 1
 hint Headset: step forward until your body touches the wall under the ledge ahead, grip its top edge with both hands and pull yourself straight up (no pushing back off the wall first): you mantle onto it.

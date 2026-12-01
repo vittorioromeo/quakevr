@@ -1027,8 +1027,7 @@ void VR_Melee_FistLineTest (int p)
 	// float def = VR_MSWT_FistProbe(b, t, dGrip, dFar, d, 1);
 	def = qc::VR_MSWT_FistProbe(b, t, dGrip, dFar, d, 1.0f);
 	// float rBase = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_melee_range_multiplier);
-	rBase = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_(0.25f, F(OFS_RETURN));
+	rBase = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_(0.25f, qbi::cvar_hget(G->cvarh_vr_melee_range_multiplier));
 	// float apart = VR_SegmentDistance(far, far, dGrip, dFar);
 	apart = qc::VR_SegmentDistanceEps(far_, far_, dGrip, dFar, 9.99999975e-05f, 9.99999975e-05f);
 	// float reaches = apart < rBase + 1;
@@ -1401,8 +1400,7 @@ float VR_MMT_Floor (int p, int b, int m, float xLen)
 	// vr_mline_free = FALSE;
 	G->vr_mline_free = G->cVR_OffHand;
 	// entity old = VR_Corpse_StrikeAlong(p, b.mh_thing, normalize(m2 - m1));
-	QSETV(OFS_RETURN, qbi::normalize(m2 - m1));
-	old = qc::VR_Corpse_StrikeAlong(p, E(b)->mh_thing, QV(OFS_RETURN));
+	old = qc::VR_Corpse_StrikeAlong(p, E(b)->mh_thing, qbi::normalize(m2 - m1));
 	// bprint(sprintf("meleemulti: floor: the corpse line (as before) at frame 2 finds %s\n", old == world ? "nothing" : old.classname));
 	if (old == G->world.ofs ())
 	{
@@ -2490,8 +2488,7 @@ void VR_Melee_SweepTestFrame ()
 	t0 = G->vr_b1_on != 0.0f;
 	if (t0)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		t0 = I(OFS_RETURN) != G->world.ofs ();
+		t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () != G->world.ofs ();
 	}
 	if (G->vr_b1_on && t0)
 	{

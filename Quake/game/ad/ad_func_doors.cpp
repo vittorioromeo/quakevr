@@ -201,8 +201,7 @@ void ad_func_door_angletarget ()
 		// self.dest2 = self.dest2 - (self.size*0.5);
 		self.set (&qfields::dest2, self->dest2 - (self->size * 0.5f));
 		// self.movedir = normalize(self.dest1 - self.dest2);
-		QSETV(OFS_RETURN, qbi::normalize(self->dest1 - self->dest2));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(self->dest1 - self->dest2));
 		// self.pos2 = self.pos1 + (self.movedir * self.height);
 		v0 = self->pos1 + (self->movedir * self->height);
 		self.set (&qfields::pos2, v0);
@@ -1400,8 +1399,7 @@ void ad_func_door ()
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	self.set (&qfields::oldorigin, QV(OFS_RETURN));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// if (ad_check_nightmare() == ad_TRUE) { ad_entity_hide(self); return; }
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -1646,8 +1644,7 @@ void ad_trigger_doorstate_setup ()
 	// self.lefty = ad_FALSE;
 	self.set (&qfields::lefty, 0.0f);
 	// self.enemy = find(world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while (self.enemy) {
 	for (;;)
 	{
@@ -1687,8 +1684,7 @@ void ad_trigger_doorstate_setup ()
 			self.set (&qfields::lefty, 0.0f);
 			// self.enemy = find(self.enemy, targetname, self.target);
 		}
-		bi::find (self->enemy, fld::targetname, self->target);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 	}
 	// }
 	// if (self.lefty == ad_FALSE) {

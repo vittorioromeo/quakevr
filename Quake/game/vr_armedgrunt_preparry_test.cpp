@@ -543,8 +543,7 @@ void VR_AGPP_KeepAll (float restore)
 		if (!QI(restore))
 		{
 			// vr_agpp_keep[i] = cvar(n);
-			bi::cvar (Str (n));
-			qc::ArraySet_vr_agpp_keep(i, F(OFS_RETURN));
+			qc::ArraySet_vr_agpp_keep(i, bi::cvar (Str (n)));
 			// else
 			// localcmd(sprintf("%s%s %g\n", i < VR_AGPP_KEEP_CVARS ? "tune " : "", n, vr_agpp_keep[i]));
 		}
@@ -924,8 +923,7 @@ float VR_AGPP_Punch (int g_)
 	QSETV(OFS_RETURN, qc::VR_AGPar_Chest(g_));
 	QSETV(OFS_RETURN, qc::VR_AGPT2_At(g_, QV(OFS_RETURN)));
 	v0 = QV(OFS_RETURN);
-	QSETV(OFS_RETURN, qbi::normalize(b - a));
-	return qc::VR_AGST_Melee(g_, v0, QV(OFS_RETURN));
+	return qc::VR_AGST_Melee(g_, v0, qbi::normalize(b - a));
 }
 
 // vr_armedgrunt_preparry_test.qc:256

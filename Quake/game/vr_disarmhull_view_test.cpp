@@ -210,8 +210,7 @@ void VR_DHV_Frame ()
 		return;
 	}
 	// cvar_set("vr_debug_disarm", ftos(vr_dhv_was));
-	bi::ftos (G->vr_dhv_was);
-	bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (bi::ftos (G->vr_dhv_was).bits ())));
 	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
 	t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)192.0f);
 	Ent (pl).set (&qfields::flags, t0);

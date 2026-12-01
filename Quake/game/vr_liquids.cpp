@@ -417,8 +417,7 @@ void VR_Liquid_Monster (int e, float hurt)
 				return;
 			}
 			// e.vr_liquid_dmg = min(15, e.vr_liquid_dmg + 2);
-			F(OFS_RETURN) = qbi::min_(15.0f, E(e)->vr_liquid_dmg + 2.0f);
-			Ent (e).set (&qfields::vr_liquid_dmg, F(OFS_RETURN));
+			Ent (e).set (&qfields::vr_liquid_dmg, qbi::min_(15.0f, E(e)->vr_liquid_dmg + 2.0f));
 			// float drownDamage = e.classname == "monster_zombie" ? e.health + 40 : e.vr_liquid_dmg;
 			if (QCPP_SEQ(E(e)->classname, QSTR(53635, "monster_zombie")))
 			{

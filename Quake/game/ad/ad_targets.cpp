@@ -600,8 +600,7 @@ void ad_trigger_counter_use ()
 				if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 				{
 					// ad_centerprint3 (ad_activator, "Only ", ftos(self.count), " more to go...");
-					bi::ftos (self->count);
-					qc::ad_centerprint3(G->ad_activator.ofs (), QSTR(68337, "Only "), QI(F(OFS_RETURN)), QSTR(68338, " more to go..."));
+					qc::ad_centerprint3(G->ad_activator.ofs (), QSTR(68337, "Only "), QI(bi::ftos (self->count).bits ()), QSTR(68338, " more to go..."));
 					// else ad_centerprint (ad_activator, "There are more to go...");
 					goto s516212;
 				}
@@ -685,7 +684,7 @@ void ad_trigger_counter_setup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_counter_setup);
 	// ad_trigger_counter_updateno();
-	QCPP_CALL(516259, 0, qct::ad_trigger_counter_updateno);
+	qc::ad_trigger_counter_updateno ();
 	// };
 }
 
@@ -1451,8 +1450,7 @@ void ad_trigger_playerparticles_off ()
 		{
 			// self.enemy.ad_entattachment.ad_emiteffectnum = particleeffectnum("");
 			t0 = E(self->enemy)->ad_entattachment.ofs ();
-			bi::particleeffectnum (QSTRS(53425, ""));
-			Ent (t0).set (&qfields::ad_emiteffectnum, F(OFS_RETURN));
+			Ent (t0).set (&qfields::ad_emiteffectnum, bi::particleeffectnum (QSTRS(53425, "")));
 		}
 		// };
 	}
@@ -1669,8 +1667,7 @@ void ad_trigger_lightstyle_setup ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.enemy = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 		// if (self.enemy) {
 		if (self->enemy)
 		{
@@ -1887,17 +1884,11 @@ void ad_trigger_cdtrack_change ()
 	// msg_entity = self;
 	G->msg_entity = G->self;
 	// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->FL_MONSTER_;
-	QCPP_CALL(517276, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 	// WriteByte (ad_MSG_ALL, ad_trig_cdtrack);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->ad_trig_cdtrack;
-	QCPP_CALL(517279, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->ad_trig_cdtrack);
 	// WriteByte (ad_MSG_ALL, ad_trig_cdtrack);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->ad_trig_cdtrack;
-	QCPP_CALL(517282, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->ad_trig_cdtrack);
 	// };
 }
 
@@ -1954,8 +1945,7 @@ void ad_trigger_cdtrack ()
 		return;
 	}
 	// self.count = fabs(rint(self.count));
-	F(OFS_RETURN) = qbi::fabs(qbi::rint(self->count));
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::fabs(qbi::rint(self->count)));
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
@@ -2009,8 +1999,7 @@ void ad_trigger_skybox_use ()
 	if (!self->enemy)
 	{
 		// self.enemy = find(world,targetname,"player");
-		bi::find (G->world, fld::targetname, QSTRS(53483, "player"));
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, QSTRS(53483, "player")));
 		// if (self.enemy.ad_classtype != ad_CT_PLAYER) return;
 		if (E(self->enemy)->ad_classtype != G->AID_PLASMA_)
 		{
@@ -2088,8 +2077,7 @@ void ad_trigger_itemrespawnupd_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -2113,8 +2101,7 @@ void ad_trigger_itemrespawnupd_use ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		bi::find (self->enemy, fld::targetname, self->target);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 	}
 	// }
 	// };
@@ -2191,8 +2178,7 @@ void ad_trigger_monstermovespeed_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -2228,8 +2214,7 @@ void ad_trigger_monstermovespeed_use ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		bi::find (self->enemy, fld::targetname, self->target);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 	}
 	// }
 	// if (self.wait < 0) self.ad_estate = ad_ESTATE_OFF;
@@ -2324,8 +2309,7 @@ void ad_trigger_monsterkill_use ()
 	// self.use = ad_SUB_Null;
 	game::self ().set (&qfields::use, G->ad_SUB_Null);
 	// self.enemy = find (world, targetname, self.target);
-	bi::find (G->world, fld::targetname, E(G->self)->target);
-	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -2420,8 +2404,7 @@ void ad_trigger_monsterkill_use ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		bi::find (E(G->self)->enemy, fld::targetname, E(G->self)->target);
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::enemy, bi::find (E(G->self)->enemy, fld::targetname, E(G->self)->target));
 	}
 	// }
 	// };
@@ -2503,8 +2486,7 @@ void ad_trigger_monsterattack_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	bi::find (G->world, fld::targetname, E(G->self)->target);
-	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->target));
 	// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health > 0) {
 	t0 = (float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_MONSTER_);
 	t1 = t0 != 0.0f;
@@ -2515,8 +2497,7 @@ void ad_trigger_monsterattack_use ()
 	if (t0 && t1)
 	{
 		// self.ad_oldenemy = find(world, targetname, self.ad_target2);
-		bi::find (G->world, fld::targetname, E(G->self)->ad_target2);
-		game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, E(G->self)->ad_target2));
 		// if (self.ad_oldenemy.health > 0 && self.ad_oldenemy.takedamage != ad_DAMAGE_NO) {
 		if (E(E(G->self)->ad_oldenemy)->health > 0.0f && E(E(G->self)->ad_oldenemy)->takedamage != G->cVR_OffHand)
 		{
@@ -2725,14 +2706,12 @@ void ad_trig_explode_fire ()
 	if (E(G->self)->height == -1.0f)
 	{
 		t0 = qbi::random() * 2.5f;
-		F(OFS_RETURN) = qbi::rint(0.5f + t0);
-		game::self ().set (&qfields::lip, F(OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::rint(0.5f + t0));
 		// else self.lip = rint(self.height);
 	}
 	else
 	{
-		F(OFS_RETURN) = qbi::rint(E(G->self)->height);
-		game::self ().set (&qfields::lip, F(OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::rint(E(G->self)->height));
 		// self.lip = self.lip + rint(self.style) * 10;
 	}
 	t0 = E(G->self)->lip;

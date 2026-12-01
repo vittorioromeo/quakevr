@@ -118,7 +118,7 @@ void VR_FGT_End ()
 	I(OFS_PARM0) = QSTR(60536, "-forward\n");
 	QCPP_BUILTIN(328056, 1, 39); // localcmd
 	// VR_Test_Verdict();
-	QCPP_CALL(328057, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_fgt_on = 0;
 	G->vr_fgt_on = 0.0f;
 	// cvar_set("vr_flatgate_test", "0");
@@ -250,8 +250,7 @@ void VR_FGT_Walk (int p)
 			// flat_z = 0;
 			flat.z = 0.0f;
 			// float headingOff = VR_FGT_AngleOff(vectoyaw(flat), p.v_angle_y);
-			bi::vectoyaw (flat);
-			headingOff = qc::VR_FGT_AngleOff(F(OFS_RETURN), E(p)->v_angle.y);
+			headingOff = qc::VR_FGT_AngleOff(bi::vectoyaw (flat), E(p)->v_angle.y);
 			// VR_Test_Check(vlen(flat) > 100 && headingOff < 5, sprintf("case %g: he walks on the way he looks (speed %.0f, off by %.1f)", vr_fgt_case, vlen(flat), headingOff
 			t0 = qbi::vlen(flat) > 100.0f;
 			t0 = t0 && (headingOff < 5.0f);
@@ -265,8 +264,7 @@ void VR_FGT_Walk (int p)
 			// makevectors(VRGetEntHandRot(p, cVR_MainHand));
 			bi::makevectors ((E(p)->handrot * 1.0f) + (E(p)->offhandrot * 0.0f));
 			// float aimOff = VR_FGT_AngleOff(vectoyaw(v_forward), p.v_angle_y);
-			bi::vectoyaw (G->v_forward);
-			aimOff = qc::VR_FGT_AngleOff(F(OFS_RETURN), E(p)->v_angle.y);
+			aimOff = qc::VR_FGT_AngleOff(bi::vectoyaw (G->v_forward), E(p)->v_angle.y);
 			// VR_Test_Check(aimOff < 12, sprintf("case %g: the hand's aim follows (off by %.1f)", vr_fgt_case, aimOff));
 			t0 = aimOff < 12.0f;
 			bi::sprintf (QSTRS(60673, "case %g: the hand's aim follows (off by %.1f)"), G->vr_fgt_case, aimOff);

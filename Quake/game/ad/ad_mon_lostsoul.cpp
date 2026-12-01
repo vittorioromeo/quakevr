@@ -226,8 +226,7 @@ void ad_lost_update (float ad_fstate)
 			self.set (&qfields::ad_attack_sidestep, 0.0f);
 			// self.ad_attack_sidedeny = rint(4 + random()*4);
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(4.0f + t0);
-			self.set (&qfields::ad_attack_sidedeny, F(OFS_RETURN));
+			self.set (&qfields::ad_attack_sidedeny, qbi::rint(4.0f + t0));
 		}
 		// self.ad_attack_sidestep = self.ad_attack_sidestep + 1;
 		self.set (&qfields::ad_attack_sidestep, self->ad_attack_sidestep + 1.0f);
@@ -357,8 +356,7 @@ void ad_lost_update (float ad_fstate)
 					if (t0 && t1)
 					{
 						// self.lip = random();
-						F(OFS_RETURN) = qbi::random();
-						self.set (&qfields::lip, F(OFS_RETURN));
+						self.set (&qfields::lip, qbi::random());
 						// if (self.lip < 0.4) self.ad_idlebusy = ad_LOST_TURNLEFT;
 						if (self->lip < 0.400000006f)
 						{
@@ -654,8 +652,7 @@ void ad_lost_charge1 ()
 	v0 = qc::ad_SUB_orgEnemyTarget() + glm::vec3(0.0f, 0.0f, 12.0f);
 	self.set (&qfields::pos1, v0);
 	// self.pos2 = normalize(self.pos1 - self.origin); // Vector direction
-	QSETV(OFS_RETURN, qbi::normalize(self->pos1 - self->origin));
-	self.set (&qfields::pos2, QV(OFS_RETURN));
+	self.set (&qfields::pos2, qbi::normalize(self->pos1 - self->origin));
 	// self.touch = ad_lost_charge_touch;     // Damage/end function
 	self.set (&qfields::touch, G->ad_lost_charge_touch);
 	// self.velocity = self.pos2 * self.ad_attack_speed; // Launch body missile!
@@ -850,7 +847,7 @@ void ad_lost_grow2 ()
 	const FnFrame frame (fnum::ad_lost_grow2);
 	// void() ad_lost_grow2 = [ $grow2, ad_lost_grow3 ] {ad_lost_growangle();};
 	QCPP_STATE(67.0f, G->ad_lost_grow3);
-	QCPP_CALL(576011, 0, qct::ad_lost_growangle);
+	qc::ad_lost_growangle ();
 }
 
 // ad/ad_mon_lostsoul.qc:414
@@ -860,7 +857,7 @@ void ad_lost_grow3 ()
 	const FnFrame frame (fnum::ad_lost_grow3);
 	// void() ad_lost_grow3 = [ $grow3, ad_lost_grow4 ] {ad_lost_growangle();};
 	QCPP_STATE(68.0f, G->ad_lost_grow4);
-	QCPP_CALL(576014, 0, qct::ad_lost_growangle);
+	qc::ad_lost_growangle ();
 }
 
 // ad/ad_mon_lostsoul.qc:415
@@ -870,7 +867,7 @@ void ad_lost_grow4 ()
 	const FnFrame frame (fnum::ad_lost_grow4);
 	// void() ad_lost_grow4 = [ $grow4, ad_lost_grow5 ] {ad_lost_growangle();};
 	QCPP_STATE(69.0f, G->ad_lost_grow5);
-	QCPP_CALL(576017, 0, qct::ad_lost_growangle);
+	qc::ad_lost_growangle ();
 }
 
 // ad/ad_mon_lostsoul.qc:416
@@ -880,7 +877,7 @@ void ad_lost_grow5 ()
 	const FnFrame frame (fnum::ad_lost_grow5);
 	// void() ad_lost_grow5 = [ $grow5, ad_lost_grow6 ] {ad_lost_growangle();};
 	QCPP_STATE(70.0f, G->ad_lost_grow6);
-	QCPP_CALL(576020, 0, qct::ad_lost_growangle);
+	qc::ad_lost_growangle ();
 }
 
 // ad/ad_mon_lostsoul.qc:417
@@ -890,7 +887,7 @@ void ad_lost_grow6 ()
 	const FnFrame frame (fnum::ad_lost_grow6);
 	// void() ad_lost_grow6 = [ $grow6, ad_lost_grow7 ] {ad_lost_growangle();};
 	QCPP_STATE(71.0f, G->ad_lost_grow7);
-	QCPP_CALL(576023, 0, qct::ad_lost_growangle);
+	qc::ad_lost_growangle ();
 }
 
 // ad/ad_mon_lostsoul.qc:418
@@ -900,7 +897,7 @@ void ad_lost_grow7 ()
 	const FnFrame frame (fnum::ad_lost_grow7);
 	// void() ad_lost_grow7 = [ $grow7, ad_lost_grow8 ] {ad_lost_growangle();};
 	QCPP_STATE(72.0f, G->ad_lost_grow8);
-	QCPP_CALL(576026, 0, qct::ad_lost_growangle);
+	qc::ad_lost_growangle ();
 }
 
 // ad/ad_mon_lostsoul.qc:419
@@ -910,7 +907,7 @@ void ad_lost_grow8 ()
 	const FnFrame frame (fnum::ad_lost_grow8);
 	// void() ad_lost_grow8 = [ $grow8, ad_lost_grow9 ] {ad_lost_growangle();};
 	QCPP_STATE(73.0f, G->ad_lost_grow9);
-	QCPP_CALL(576029, 0, qct::ad_lost_growangle);
+	qc::ad_lost_growangle ();
 }
 
 // ad/ad_mon_lostsoul.qc:420
@@ -920,7 +917,7 @@ void ad_lost_grow9 ()
 	const FnFrame frame (fnum::ad_lost_grow9);
 	// void() ad_lost_grow9 = [ $grow9, ad_lost_grow10] {ad_lost_growangle();};
 	QCPP_STATE(74.0f, G->ad_lost_grow10);
-	QCPP_CALL(576032, 0, qct::ad_lost_growangle);
+	qc::ad_lost_growangle ();
 }
 
 // ad/ad_mon_lostsoul.qc:421
@@ -933,8 +930,7 @@ void ad_lost_grow10 ()
 	// void() ad_lost_grow10= [ $grow10, ad_lost_run1 ] {
 	QCPP_STATE(75.0f, G->ad_lost_run1);
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	bi::pointcontents (self->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
 	{
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
@@ -1245,8 +1241,7 @@ void ad_setup_lostsoul ()
 		self.set (&qfields::ad_velocityfriction, 0.800000012f + QF(t0));
 	}
 	// self.ad_exactskin = rint(random()*5); // Randomize eye glow
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 5.0f);
-	self.set (&qfields::ad_exactskin, F(OFS_RETURN));
+	self.set (&qfields::ad_exactskin, qbi::rint(qbi::random() * 5.0f));
 	// self.ad_lostenemy = world;    // Setup old enemy
 	self.set (&qfields::ad_lostenemy, G->world);
 	// self.ad_losttimer = ad_LARGE_TIMER;  // Stop lost timer

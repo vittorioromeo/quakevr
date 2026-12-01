@@ -86,8 +86,7 @@ void cu_bmodel_vanish ()
 		return;
 	}
 	// self.cu_buddy = spawn();
-	bi::spawn ();
-	self.set (&qfields::cu_buddy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::cu_buddy, bi::spawn ());
 	// self.cu_buddy.owner = self;
 	Ent (self->cu_buddy).set (&qfields::owner, G->self);
 	// self.cu_buddy.solid = cu_SOLID_BSP;
@@ -432,7 +431,7 @@ void cu_func_static_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_static_point);
 	// void() cu_func_static_point = { cu_func_wall_point(); makestatic(self); }
-	QCPP_CALL(810883, 0, qct::cu_func_wall_point);
+	qc::cu_func_wall_point ();
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(810885, 1, 47); // makestatic
 }
@@ -446,7 +445,7 @@ void cu_func_illusionary ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_illusionary);
 	// cu_func_static();
-	QCPP_CALL(810887, 0, qct::cu_func_static);
+	qc::cu_func_static ();
 	// }
 }
 
@@ -458,7 +457,7 @@ void cu_gate_use ()
 	// cu_activator = self;
 	G->cu_activator = G->self;
 	// cu_SUB_UseTargetsSilent();
-	QCPP_CALL(810890, 0, qct::cu_SUB_UseTargetsSilent);
+	qc::cu_SUB_UseTargetsSilent ();
 	// }
 }
 
@@ -509,8 +508,7 @@ void cu_func_episodegate ()
 	if (cu_inhibit != 0.0f)
 	{
 		// cu_dprint3("inhibiting episodegate ", ftos(cu_runes), "\n");
-		bi::ftos (cu_runes);
-		qc::cu_dprint3(QSTR(76018, "inhibiting episodegate "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTR(76018, "inhibiting episodegate "), QI(bi::ftos (cu_runes).bits ()), QSTR(53510, "\n"));
 		// cu_bmodel_lightstyle(self,0);
 		qc::cu_bmodel_lightstyle(G->self.ofs (), 0.0f);
 		// return;   // can still enter episode

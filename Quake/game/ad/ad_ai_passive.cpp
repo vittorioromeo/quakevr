@@ -240,8 +240,7 @@ float ad_check_passivestate_system (int ad_targ)
 		if (QI(QCPP_SNE(E(ad_targ)->target, QSTR(53425, ""))))
 		{
 			// ad_targ.ad_movetarget = find(world, targetname, ad_targ.target);
-			bi::find (G->world, fld::targetname, E(ad_targ)->target);
-			Ent (ad_targ).set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+			Ent (ad_targ).set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E(ad_targ)->target));
 		}
 		// if (ad_targ.ad_movetarget.ad_classtype == ad_CT_PATHCORNER) {
 		if (E(E(ad_targ)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -331,8 +330,7 @@ void ad_trigger_monsterpassivestate_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -341,8 +339,7 @@ void ad_trigger_monsterpassivestate_use ()
 		// ad_change_passivestate(self.enemy, self.state);
 		qc::ad_change_passivestate(QI(self->enemy.bits ()), self->state);
 		// self.enemy = find (self.enemy, targetname, self.target);
-		bi::find (self->enemy, fld::targetname, self->target);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 	}
 	// }
 	// if (self.wait < 0) self.ad_estate = ad_ESTATE_OFF;

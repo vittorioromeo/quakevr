@@ -198,8 +198,7 @@ s791679:
 	// if (cu_trace_debug) cu_dprint3("trace complete after ", ftos(cu_traces), " traces \n");
 	if (G->cu_trace_debug != 0.0f)
 	{
-		bi::ftos (cu_traces);
-		qc::cu_dprint3(QSTR(75780, "trace complete after "), QI(F(OFS_RETURN)), QSTR(75781, " traces \n"));
+		qc::cu_dprint3(QSTR(75780, "trace complete after "), QI(bi::ftos (cu_traces).bits ()), QSTR(75781, " traces \n"));
 	}
 	// float cu_lastfrac = vlen(cu_start - trace_endpos) / vlen(cu_start - cu_end);
 	t0 = qbi::vlen(cu_start - G->trace_endpos);
@@ -238,20 +237,15 @@ s791679:
 			qc::cu_dprint3(QSTR(75782, "  entity: "), QI(E(G->trace_ent)->classname.bits ()), QSTR(53510, "\n"));
 		}
 		// cu_dprint3("  end: ", vtos(trace_endpos), "\n");
-		bi::vtos (G->trace_endpos);
-		qc::cu_dprint3(QSTR(75783, "  end: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTR(75783, "  end: "), QI(bi::vtos (G->trace_endpos).bits ()), QSTR(53510, "\n"));
 		// cu_dprint3("  fraction: ", ftos(trace_fraction*100), "%\n");
-		bi::ftos (G->trace_fraction * 100.0f);
-		qc::cu_dprint3(QSTR(75784, "  fraction: "), QI(F(OFS_RETURN)), QSTR(75785, "%\n"));
+		qc::cu_dprint3(QSTR(75784, "  fraction: "), QI(bi::ftos (G->trace_fraction * 100.0f).bits ()), QSTR(75785, "%\n"));
 		// cu_dprint3("  startsolid: ", ftos(trace_startsolid), "\n");
-		bi::ftos (G->trace_startsolid);
-		qc::cu_dprint3(QSTR(75786, "  startsolid: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTR(75786, "  startsolid: "), QI(bi::ftos (G->trace_startsolid).bits ()), QSTR(53510, "\n"));
 		// cu_dprint3("  allsolid: ", ftos(trace_allsolid), "\n");
-		bi::ftos (G->trace_allsolid);
-		qc::cu_dprint3(QSTR(75787, "  allsolid: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTR(75787, "  allsolid: "), QI(bi::ftos (G->trace_allsolid).bits ()), QSTR(53510, "\n"));
 		// cu_dprint3("  inopen: ", ftos(trace_inopen), "\n");
-		bi::ftos (G->trace_inopen);
-		qc::cu_dprint3(QSTR(75788, "  inopen: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTR(75788, "  inopen: "), QI(bi::ftos (G->trace_inopen).bits ()), QSTR(53510, "\n"));
 		// dprint("----------\n");
 		bi::dprint (QSTRS(75789, "----------\n"));
 	}
@@ -266,8 +260,7 @@ void cu_projectile_passthru_think ()
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-	self.set (&qfields::flags, F(OFS_RETURN));
+	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 	// self.velocity = self.cu_oldvelocity;
 	self.set (&qfields::velocity, self->cu_oldvelocity);
 	// self.think = self.cu_think1;
@@ -438,7 +431,7 @@ void cu_projectile_touch_null ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_projectile_touch_null);
 	// void() cu_projectile_touch_null = { cu_CheckProjectilePassthru(); }
-	QCPP_CALL(791955, 0, qct::cu_CheckProjectilePassthru);
+	qc::cu_CheckProjectilePassthru ();
 }
 
 // copper/cu_projectiles.qc:326
@@ -456,8 +449,7 @@ float cu_invis_miss_check (int cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
 		return 0.0f;
 	}
 	// vector cu_p = cu_CrossProduct('0 0 1', normalize(cu_dir));
-	QSETV(OFS_RETURN, qbi::normalize(cu_dir));
-	cu_p = qc::cu_CrossProduct(glm::vec3(0.0f, 0.0f, 1.0f), QV(OFS_RETURN));
+	cu_p = qc::cu_CrossProduct(glm::vec3(0.0f, 0.0f, 1.0f), qbi::normalize(cu_dir));
 	// float cu_d = (cu_start - cu_tgt.origin) * cu_p;
 	cu_d = qdot(cu_start - E(cu_tgt)->origin, cu_p);
 	// return (fabs(cu_d) >= 10);
@@ -481,8 +473,7 @@ int cu_launch_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, int cu_cname)
 	// cu_prj.solid = cu_SOLID_BBOX;
 	Ent (cu_prj).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// cu_prj.angles = vectoangles(cu_vel);
-	bi::vectoangles (cu_vel);
-	Ent (cu_prj).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (cu_prj).set (&qfields::angles, bi::vectoangles (cu_vel));
 	// cu_prj.cu_type = "spike";
 	Ent (cu_prj).set (&qfields::cu_type, game::Str (QSTR(55218, "spike")));
 	// cu_prj.touch = cu_projectile_touch_null;
@@ -728,8 +719,7 @@ void cu_GrenadeForceBounce (glm::vec3 cu_normal)
 	const FnFrame frame (fnum::cu_GrenadeForceBounce);
 	const Ent self = game::self ();
 	// self.velocity = cu_reflect(-self.velocity, cu_normal, 2-cu_GRENADE_BACKOFF);
-	QSETV(OFS_RETURN, qc::cu_reflect(glm::vec3(0.0f, 0.0f, 0.0f) - self->velocity, cu_normal, 0.5f));
-	self.set (&qfields::velocity, QV(OFS_RETURN));
+	self.set (&qfields::velocity, qc::cu_reflect(glm::vec3(0.0f, 0.0f, 0.0f) - self->velocity, cu_normal, 0.5f));
 	// self.pos1 = self.velocity;
 	self.set (&qfields::pos1, self->velocity);
 	// self.cu_think1 = self.think;

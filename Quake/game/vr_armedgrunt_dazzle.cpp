@@ -136,8 +136,7 @@ float VR_AG_DazzleFrom (int g_, int pl)
 	}
 	// float near = min(far - 1, max(0, cvar_hget(cvarh_vr_agrunt_dazzle_near)));
 	t0 = far_ - 1.0f;
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_near);
-	near_ = qbi::min_(t0, qbi::max_(0.0f, F(OFS_RETURN)));
+	near_ = qbi::min_(t0, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_near)));
 	// float dk = d <= near ? 1 : (far - d) / (far - near);
 	if (d <= near_)
 	{
@@ -197,8 +196,7 @@ void VR_AG_DazzleTick (int g_)
 	if (E(g_)->vr_ag_dazzle_hold > 0.0f)
 	{
 		// g.vr_ag_dazzle = min(1, g.vr_ag_dazzle_hold); // (the Dazzle Studio's subject: held, frozen or rising and falling)
-		F(OFS_RETURN) = qbi::min_(1.0f, E(g_)->vr_ag_dazzle_hold);
-		Ent (g_).set (&qfields::vr_ag_dazzle, F(OFS_RETURN));
+		Ent (g_).set (&qfields::vr_ag_dazzle, qbi::min_(1.0f, E(g_)->vr_ag_dazzle_hold));
 		// g.vr_ag_dazzle_lit = 0;
 		Ent (g_).set (&qfields::vr_ag_dazzle_lit, 0.0f);
 		// return;
@@ -239,8 +237,7 @@ void VR_AG_DazzleTick (int g_)
 		if (E(pl)->health > 0.0f)
 		{
 			// lit = max(lit, VR_AG_DazzleFrom(g, pl));
-			F(OFS_RETURN) = qc::VR_AG_DazzleFrom(g_, pl);
-			lit = qbi::max_(lit, F(OFS_RETURN));
+			lit = qbi::max_(lit, qc::VR_AG_DazzleFrom(g_, pl));
 		}
 		// }
 		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -261,16 +258,14 @@ void VR_AG_DazzleTick (int g_)
 		// g.vr_ag_dazzle = min(to, g.vr_ag_dazzle + dt / max(0.05, cvar_hget(cvarh_vr_agrunt_dazzle_build)));
 		t0 = E(g_)->vr_ag_dazzle;
 		t1 = dt / qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_build));
-		F(OFS_RETURN) = qbi::min_(to, t0 + t1);
-		Ent (g_).set (&qfields::vr_ag_dazzle, F(OFS_RETURN));
+		Ent (g_).set (&qfields::vr_ag_dazzle, qbi::min_(to, t0 + t1));
 		// };
 		return;
 	}
 	// g.vr_ag_dazzle = max(to, g.vr_ag_dazzle - dt / max(0.05, cvar_hget(cvarh_vr_agrunt_dazzle_fade)));
 	t0 = E(g_)->vr_ag_dazzle;
 	t1 = dt / qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_fade));
-	F(OFS_RETURN) = qbi::max_(to, t0 - t1);
-	Ent (g_).set (&qfields::vr_ag_dazzle, F(OFS_RETURN));
+	Ent (g_).set (&qfields::vr_ag_dazzle, qbi::max_(to, t0 - t1));
 	// };
 }
 
@@ -281,13 +276,10 @@ float VR_AG_DazzleShare (int g_)
 	const FnFrame frame (fnum::VR_AG_DazzleShare);
 	float thr, t0;
 	// float thr = min(0.95, max(0, cvar_hget(cvarh_vr_agrunt_dazzle_threshold)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_threshold);
-	thr = qbi::min_(0.949999988f, qbi::max_(0.0f, F(OFS_RETURN)));
+	thr = qbi::min_(0.949999988f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_threshold)));
 	// return VR_Smooth((g.vr_ag_dazzle - thr) / (1 - thr)) * min(1, max(0, cvar_hget(cvarh_vr_agrunt_dazzle_pose)));
-	F(OFS_RETURN) = qc::VR_Smooth((E(g_)->vr_ag_dazzle - thr) / (1.0f - thr));
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_pose);
-	t0 = t0 * qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	t0 = qc::VR_Smooth((E(g_)->vr_ag_dazzle - thr) / (1.0f - thr));
+	t0 = t0 * qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_pose)));
 	return t0;
 }
 
@@ -363,8 +355,7 @@ float VR_AG_DazzleAim (int g_)
 	if (t0 && F(OFS_RETURN))
 	{
 		// m = m + VR_Smooth(g.vr_ag_shieldw) * (1 / max(0.05, cvar_hget(cvarh_vr_2h_spread_reduction)) - 1);
-		F(OFS_RETURN) = qc::VR_Smooth(E(g_)->vr_ag_shieldw);
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_Smooth(E(g_)->vr_ag_shieldw);
 		t1 = 1.0f / qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_2h_spread_reduction));
 		m = m + (t0 * (t1 - 1.0f));
 	}
@@ -435,8 +426,7 @@ glm::vec3 VR_AGP_ShieldAt (int g_)
 	// vector off = at - vr_am_sh_l;
 	off = at - G->vr_am_sh_l;
 	// float most = max(0.3, cvar_hget(cvarh_vr_agrunt_dazzle_bend)) * (0.93 * vr_am_arm + 2.5);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_bend);
-	most = qbi::max_(0.300000012f, F(OFS_RETURN)) * ((0.930000007f * G->vr_am_arm) + 2.5f);
+	most = qbi::max_(0.300000012f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_bend)) * ((0.930000007f * G->vr_am_arm) + 2.5f);
 	// if(vlen(off) > most)
 	t3 = qbi::vlen(off) > most;
 	if (QI(t3))
@@ -527,8 +517,7 @@ glm::vec3 VR_AG_ShieldPole (int g_, glm::vec3 face)
 		c = qbi::cos(r);
 		// pole = pole * c + VR_Cross(a, pole) * sin(r) + a * ((a * pole) * (1 - c));
 		v0 = pole * c;
-		QSETV(OFS_RETURN, qc::VR_Cross(a, pole));
-		v1 = QV(OFS_RETURN);
+		v1 = qc::VR_Cross(a, pole);
 		v1 = v1 * qbi::sin(r);
 		v0 = v0 + v1;
 		pole = v0 + (a * (qdot(a, pole) * (1.0f - c)));
@@ -633,8 +622,7 @@ void VR_AGP_Shield (int g_, int p)
 	if (!QI(G->vr_agp_quiet))
 	{
 		// g.vr_ag_shieldw = VR_AGP_Ease(g.vr_ag_shieldw, target, 4);
-		F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_ag_shieldw, target, 4.0f);
-		Ent (g_).set (&qfields::vr_ag_shieldw, F(OFS_RETURN));
+		Ent (g_).set (&qfields::vr_ag_shieldw, qc::VR_AGP_Ease(E(g_)->vr_ag_shieldw, target, 4.0f));
 	}
 	// float w = VR_Smooth(g.vr_ag_shieldw);
 	w = qc::VR_Smooth(E(g_)->vr_ag_shieldw);
@@ -649,14 +637,11 @@ void VR_AGP_Shield (int g_, int p)
 	// VR_AGP_Body(g);
 	qc::VR_AGP_Body(g_);
 	// vector face = VR_AGP_ShieldAt(g) + VR_AG_DazzleTweak(g, VR_AG_DZT_HAND);
-	QSETV(OFS_RETURN, qc::VR_AGP_ShieldAt(g_));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::VR_AGP_ShieldAt(g_);
 	face = v0 + qc::VR_AG_DazzleTweak(g_, G->cVR_OffHand);
 	// vr_agp_shpole = VR_AG_ShieldPole(g, face) * (w * min(1, max(0, cvar_hget(cvarh_vr_agrunt_dazzle_elbow))));
-	QSETV(OFS_RETURN, qc::VR_AG_ShieldPole(g_, face));
-	v0 = QV(OFS_RETURN);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_elbow);
-	t0 = w * qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	v0 = qc::VR_AG_ShieldPole(g_, face);
+	t0 = w * qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_elbow)));
 	G->vr_agp_shpole = v0 * t0;
 	// vector gunOff = VR_AG_DazzleTweak(g, VR_AG_DZT_GUN) * w;
 	gunOff = qc::VR_AG_DazzleTweak(g_, qk::VR_AG_DZT_GUN) * w;

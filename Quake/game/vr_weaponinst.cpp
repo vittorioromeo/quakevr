@@ -505,8 +505,7 @@ float WeaponInst_FreeUid (float xWant)
 	// qvr_weaponinst_next = max(qvr_weaponinst_next, xWant + 1);
 	G->qvr_weaponinst_next = qbi::max_(G->qvr_weaponinst_next, xWant + 1.0f);
 	// qvr_weaponinst_idtop = max(WeaponInst_IdTop(), xWant + 1);
-	F(OFS_RETURN) = qc::WeaponInst_IdTop();
-	G->qvr_weaponinst_idtop = qbi::max_(F(OFS_RETURN), xWant + 1.0f);
+	G->qvr_weaponinst_idtop = qbi::max_(qc::WeaponInst_IdTop(), xWant + 1.0f);
 	// return xWant;
 	return xWant;
 }
@@ -522,8 +521,7 @@ int WeaponInst_Make (float xClip, float xUid)
 	// r.classname = "weapon_inst";
 	Ent (r).set (&qfields::classname, game::Str (QSTR(53470, "weapon_inst")));
 	// r.wi_uid = WeaponInst_FreeUid(xUid);
-	F(OFS_RETURN) = qc::WeaponInst_FreeUid(xUid);
-	Ent (r).set (&qfields::wi_uid, F(OFS_RETURN));
+	Ent (r).set (&qfields::wi_uid, qc::WeaponInst_FreeUid(xUid));
 	// r.wi_clip = xClip;
 	Ent (r).set (&qfields::wi_clip, xClip);
 	// return r;
@@ -760,8 +758,7 @@ void VRSetEntWeaponClip (int e, float xHand, float xClip)
 		{
 			ternary_77504 = E(e)->weapon;
 		}
-		I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
-		r = qc::WeaponInst_OwnedNew(e, ternary_77504, QI(F(OFS_RETURN)));
+		r = qc::WeaponInst_OwnedNew(e, ternary_77504, QI(QF (qc::WeaponInst_New(0.0f))));
 		// VRSetEntWeaponInst(e, xHand, r);
 		qc::VRSetEntWeaponInst(e, xHand, r);
 	}
@@ -816,8 +813,7 @@ void VRGiveEntWeapon (int e, float xHand, float xWid, float xFlags, float xClip)
 	}
 	else
 	{
-		I(OFS_RETURN) = qc::WeaponInst_New(xClip);
-		ternary = qc::WeaponInst_OwnedNew(e, xWid, QI(F(OFS_RETURN)));
+		ternary = qc::WeaponInst_OwnedNew(e, xWid, QI(QF (qc::WeaponInst_New(xClip))));
 	}
 	qc::VRSetEntWeaponInst(e, xHand, ternary);
 	// };
@@ -836,8 +832,7 @@ void VRCycleEntWeaponInst (int e, float xHand, float xWid)
 	}
 	else
 	{
-		I(OFS_RETURN) = qc::WeaponInst_Clone(QI(QF(qc::VRGetEntWeaponInst(e, xHand))));
-		ternary = qc::WeaponInst_OwnedNew(e, xWid, QI(F(OFS_RETURN)));
+		ternary = qc::WeaponInst_OwnedNew(e, xWid, QI(QF (qc::WeaponInst_Clone(QI(QF(qc::VRGetEntWeaponInst(e, xHand)))))));
 	}
 	qc::VRSetEntWeaponInst(e, xHand, ternary);
 	// };
@@ -849,8 +844,7 @@ void VRMoveEntWeaponInst (int e, float xFrom, float xTo)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRMoveEntWeaponInst);
 	// VRSetEntWeaponInst(e, xTo, VRGetEntWeaponInst(e, xFrom));
-	I(OFS_RETURN) = qc::VRGetEntWeaponInst(e, xFrom);
-	qc::VRSetEntWeaponInst(e, xTo, QI(F(OFS_RETURN)));
+	qc::VRSetEntWeaponInst(e, xTo, QI(QF (qc::VRGetEntWeaponInst(e, xFrom))));
 	// VRSetEntWeaponInst(e, xFrom, world);
 	qc::VRSetEntWeaponInst(e, xFrom, G->world.ofs ());
 	// };
@@ -1052,29 +1046,21 @@ void WeaponInst_RepairAll ()
 		}
 		else
 		{
-			I(OFS_RETURN) = qc::WeaponInst_Fixed(QI(E(e)->weaponinst.bits ()), QSTR(53479, "a main hand or a prop"));
-			Ent (e).set (&qfields::weaponinst, Ent (I(OFS_RETURN)));
+			Ent (e).set (&qfields::weaponinst, game::Ent (qc::WeaponInst_Fixed(QI(E(e)->weaponinst.bits ()), QSTR(53479, "a main hand or a prop"))));
 			// e.weaponinst2 = WeaponInst_Fixed(e.weaponinst2, "an off hand");
-			I(OFS_RETURN) = qc::WeaponInst_Fixed(QI(E(e)->weaponinst2.bits ()), QSTR(53480, "an off hand"));
-			Ent (e).set (&qfields::weaponinst2, Ent (I(OFS_RETURN)));
+			Ent (e).set (&qfields::weaponinst2, game::Ent (qc::WeaponInst_Fixed(QI(E(e)->weaponinst2.bits ()), QSTR(53480, "an off hand"))));
 			// e.holsterweaponinst0 = WeaponInst_Fixed(e.holsterweaponinst0, "a holster");
-			I(OFS_RETURN) = qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst0.bits ()), QSTR(53481, "a holster"));
-			Ent (e).set (&qfields::holsterweaponinst0, Ent (I(OFS_RETURN)));
+			Ent (e).set (&qfields::holsterweaponinst0, game::Ent (qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst0.bits ()), QSTR(53481, "a holster"))));
 			// e.holsterweaponinst1 = WeaponInst_Fixed(e.holsterweaponinst1, "a holster");
-			I(OFS_RETURN) = qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst1.bits ()), QSTR(53481, "a holster"));
-			Ent (e).set (&qfields::holsterweaponinst1, Ent (I(OFS_RETURN)));
+			Ent (e).set (&qfields::holsterweaponinst1, game::Ent (qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst1.bits ()), QSTR(53481, "a holster"))));
 			// e.holsterweaponinst2 = WeaponInst_Fixed(e.holsterweaponinst2, "a holster");
-			I(OFS_RETURN) = qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst2.bits ()), QSTR(53481, "a holster"));
-			Ent (e).set (&qfields::holsterweaponinst2, Ent (I(OFS_RETURN)));
+			Ent (e).set (&qfields::holsterweaponinst2, game::Ent (qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst2.bits ()), QSTR(53481, "a holster"))));
 			// e.holsterweaponinst3 = WeaponInst_Fixed(e.holsterweaponinst3, "a holster");
-			I(OFS_RETURN) = qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst3.bits ()), QSTR(53481, "a holster"));
-			Ent (e).set (&qfields::holsterweaponinst3, Ent (I(OFS_RETURN)));
+			Ent (e).set (&qfields::holsterweaponinst3, game::Ent (qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst3.bits ()), QSTR(53481, "a holster"))));
 			// e.holsterweaponinst4 = WeaponInst_Fixed(e.holsterweaponinst4, "a holster");
-			I(OFS_RETURN) = qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst4.bits ()), QSTR(53481, "a holster"));
-			Ent (e).set (&qfields::holsterweaponinst4, Ent (I(OFS_RETURN)));
+			Ent (e).set (&qfields::holsterweaponinst4, game::Ent (qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst4.bits ()), QSTR(53481, "a holster"))));
 			// e.holsterweaponinst5 = WeaponInst_Fixed(e.holsterweaponinst5, "a holster");
-			I(OFS_RETURN) = qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst5.bits ()), QSTR(53481, "a holster"));
-			Ent (e).set (&qfields::holsterweaponinst5, Ent (I(OFS_RETURN)));
+			Ent (e).set (&qfields::holsterweaponinst5, game::Ent (qc::WeaponInst_Fixed(QI(E(e)->holsterweaponinst5.bits ()), QSTR(53481, "a holster"))));
 			// }
 		}
 		e = bi::nextent (Ent (e)).ofs ();

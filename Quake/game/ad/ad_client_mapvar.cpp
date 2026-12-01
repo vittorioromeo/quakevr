@@ -701,8 +701,7 @@ void ad_trigger_mapvar_base_use ()
 	else if (self->style == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// self.lefty = ad_query_mapvar(self.count);
-		F(OFS_RETURN) = qc::ad_query_mapvar(self->count);
-		self.set (&qfields::lefty, F(OFS_RETURN));
+		self.set (&qfields::lefty, qc::ad_query_mapvar(self->count));
 		// self.lefty = 1 - self.lefty;
 		self.set (&qfields::lefty, 1.0f - self->lefty);
 		// ad_update_mapvar(self.count, self.lefty);
@@ -712,8 +711,7 @@ void ad_trigger_mapvar_base_use ()
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::ad_query_mapvar(self->count);
-		self.set (&qfields::lefty, F(OFS_RETURN));
+		self.set (&qfields::lefty, qc::ad_query_mapvar(self->count));
 		// if (self.lefty == ad_FALSE) {
 	}
 	if (self->lefty == G->cVR_OffHand)
@@ -737,8 +735,7 @@ void ad_trigger_mapvar_base_use ()
 		if (!self->ad_oldenemy)
 		{
 			// self.ad_oldenemy = find(world, targetname, self.noise);
-			bi::find (G->world, fld::targetname, self->noise);
-			self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->noise));
 		}
 		// if (self.ad_oldenemy.ad_bsporigin) {
 		if (E(self->ad_oldenemy)->ad_bsporigin != 0.0f)
@@ -781,8 +778,7 @@ void ad_trigger_mapvar_base ()
 		bi::dprint (QSTRS(67774, "........ Missing targetname!\n"));
 	}
 	// self.count = fabs(rint(self.count));
-	F(OFS_RETURN) = qbi::fabs(qbi::rint(self->count));
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::fabs(qbi::rint(self->count)));
 	// if (self.count >= (ad_MAPV_BLCK*ad_MAPV_BITS))
 	if (self->count >= 132.0f)
 	{
@@ -868,8 +864,7 @@ void ad_trigger_mapvar_multiple_fire ()
 		return;
 	}
 	// self.lefty = ad_query_mapvar(self.count);
-	F(OFS_RETURN) = qc::ad_query_mapvar(self->count);
-	self.set (&qfields::lefty, F(OFS_RETURN));
+	self.set (&qfields::lefty, qc::ad_query_mapvar(self->count));
 	// if (self.lefty == ad_FALSE) {
 	if (self->lefty == G->cVR_OffHand)
 	{
@@ -941,8 +936,7 @@ void ad_trigger_mapvar_multiple ()
 	// self.spawnflags = self.lefty;
 	game::self ().set (&qfields::spawnflags, E(G->self)->lefty);
 	// self.count = fabs(rint(self.count));
-	F(OFS_RETURN) = qbi::fabs(qbi::rint(E(G->self)->count));
-	game::self ().set (&qfields::count, F(OFS_RETURN));
+	game::self ().set (&qfields::count, qbi::fabs(qbi::rint(E(G->self)->count)));
 	// if (self.count >= (ad_MAPV_BLCK*ad_MAPV_BITS))
 	if (E(G->self)->count >= 132.0f)
 	{

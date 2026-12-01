@@ -412,8 +412,7 @@ void ad_Touch_HazardProjectile ()
 			// if (self.dmg > 0) self.dmg = floor(self.dmg * 0.5);
 			if (E(G->self)->dmg > 0.0f)
 			{
-				F(OFS_RETURN) = qbi::floor(E(G->self)->dmg * 0.5f);
-				game::self ().set (&qfields::dmg, F(OFS_RETURN));
+				game::self ().set (&qfields::dmg, qbi::floor(E(G->self)->dmg * 0.5f));
 			}
 			// if (self.ad_infightextra <= 0) self.ad_infightextra = 1;
 		}
@@ -425,8 +424,7 @@ void ad_Touch_HazardProjectile ()
 		if (E(G->self)->dmg > 0.0f)
 		{
 			t1 = QI(E(G->self)->dmg);
-			F(OFS_RETURN) = qbi::floor(E(G->self)->ad_infightextra * QF(t1));
-			game::self ().set (&qfields::dmg, F(OFS_RETURN));
+			game::self ().set (&qfields::dmg, qbi::floor(E(G->self)->ad_infightextra * QF(t1)));
 		}
 		// if (self.dmg > 0) {
 		if (!(E(G->self)->dmg > 0.0f)) goto s473844;
@@ -722,12 +720,10 @@ void ad_Fire_Trail ()
 		v0 = E(G->self)->pos1 + (E(G->self)->movedir * E(E(G->self)->owner)->ad_proj_trdist);
 		game::self ().set (&qfields::pos2, v0);
 		// if (pointcontents(self.pos2) == ad_CONTENT_SOLID) {
-		bi::pointcontents (E(G->self)->pos2);
-		if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+		if (bi::pointcontents (E(G->self)->pos2) == G->CONTENT_SOLID_)
 		{
 			// if (pointcontents(self.pos2 + self.ad_finaldest) == ad_CONTENT_EMPTY) {
-			bi::pointcontents (E(G->self)->pos2 + E(G->self)->ad_finaldest);
-			if (F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+			if (bi::pointcontents (E(G->self)->pos2 + E(G->self)->ad_finaldest) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
 				// traceline(self.pos2 + self.ad_finaldest, self.pos2, ad_TRUE, self);
 				bi::traceline (E(G->self)->pos2 + E(G->self)->ad_finaldest, E(G->self)->pos2, G->TRUE_, G->self);
@@ -743,8 +739,7 @@ void ad_Fire_Trail ()
 				// if (pointcontents(self.pos2) != ad_CONTENT_EMPTY) ad_trblocked = ad_TRUE;
 			}
 		}
-		bi::pointcontents (E(G->self)->pos2);
-		if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+		if (bi::pointcontents (E(G->self)->pos2) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			ad_trblocked = G->TRUE_;
 			// else {
@@ -764,16 +759,14 @@ void ad_Fire_Trail ()
 			{
 				bi::traceline (E(G->self)->pos2, E(G->self)->pos2 - (E(G->self)->ad_finaldest * 2.0f), G->TRUE_, G->self);
 				// self.t_length = fabs(self.pos1_z - trace_endpos_z);
-				F(OFS_RETURN) = qbi::fabs(E(G->self)->pos1.z - G->trace_endpos.z);
-				game::self ().set (&qfields::t_length, F(OFS_RETURN));
+				game::self ().set (&qfields::t_length, qbi::fabs(E(G->self)->pos1.z - G->trace_endpos.z));
 				// if ( self.t_length > (self.owner.ad_proj_trstep+8)) ad_trblocked = ad_TRUE;
 				if (E(G->self)->t_length > (E(E(G->self)->owner)->ad_proj_trstep + 8.0f))
 				{
 					ad_trblocked = G->TRUE_;
 				}
 				// if (pointcontents(trace_endpos) != ad_CONTENT_EMPTY) ad_trblocked = ad_TRUE;
-				bi::pointcontents (G->trace_endpos);
-				if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+				if (bi::pointcontents (G->trace_endpos) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 				{
 					ad_trblocked = G->TRUE_;
 				}
@@ -843,8 +836,7 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, i
 	// if (!self.ad_proj_trcont) self.ad_proj_trcont = spawn ();
 	if (!self->ad_proj_trcont)
 	{
-		bi::spawn ();
-		self.set (&qfields::ad_proj_trcont, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_proj_trcont, bi::spawn ());
 	}
 	// if (self.ad_proj_trcont.count > 0) return;
 	if (E(self->ad_proj_trcont)->count > 0.0f)

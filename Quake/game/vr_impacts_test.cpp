@@ -512,11 +512,9 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 	if (k == 7.0f)
 	{
 		// bprint(sprintf("imptest: melee sound blade %s, blunt %s\n", VR_Melee_HitSoundOn(t, "player/axhit1.wav", TRUE),
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(t, QSTR(61173, "player/axhit1.wav"), G->TRUE_);
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
-		t0 = F(OFS_RETURN);
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(t, QSTR(53746, "fisthit.wav"), G->cVR_OffHand);
-		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, F(OFS_RETURN)));
+		t0 = QF (qc::VR_Melee_HitSoundOn(t, QSTR(61173, "player/axhit1.wav"), G->TRUE_));
+		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, QF (qc::VR_Melee_HitSoundOn(t, QSTR(53746, "fisthit.wav"), G->cVR_OffHand))));
 		// };
 		return;
 	}
@@ -524,8 +522,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 	if (k == 8.0f)
 	{
 		// VR_Saw_HitFx(t, VR_MaterialOf(t), at, 4, 1);
-		F(OFS_RETURN) = qc::VR_MaterialOf(t);
-		qc::VR_Saw_HitFx(t, F(OFS_RETURN), at, 4.0f, 1.0f);
+		qc::VR_Saw_HitFx(t, qc::VR_MaterialOf(t), at, 4.0f, 1.0f);
 	}
 	// };
 }

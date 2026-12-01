@@ -2844,8 +2844,7 @@ float VR_Melee_RagdollPush (int targ, int attacker)
 	}
 	speed = ternary;
 	// float held = max(0, VR_Weight_HeldMass(attacker, hit_hand));
-	F(OFS_RETURN) = qc::VR_Weight_HeldMass(attacker, G->hit_hand);
-	held = qbi::max_(0.0f, F(OFS_RETURN));
+	held = qbi::max_(0.0f, qc::VR_Weight_HeldMass(attacker, G->hit_hand));
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// float mass = held > 0 ? held + max(0, cvar_hget(cvarh_vr_box3d_weapon_arm_mass)) : max(0.1, cvar_hget(cvarh_vr_box3d_hand_mass));
@@ -2859,8 +2858,7 @@ float VR_Melee_RagdollPush (int targ, int attacker)
 	}
 	mass = ternary_77508;
 	// float bounce = min(1, max(0, cvar_hget(cvarh_vr_melee_ragdoll_bounce)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_melee_ragdoll_bounce);
-	bounce = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	bounce = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_melee_ragdoll_bounce)));
 	// float most = max(0, cvar_hget(cvarh_vr_melee_ragdoll_most));
 	most = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_melee_ragdoll_most));
 	// vector dir = normalize(hit_dir);
@@ -2893,8 +2891,7 @@ float VR_Melee_RagdollPush (int targ, int attacker)
 		return G->TRUE_;
 	}
 	// float body = max(1, VR_Grapple_MonsterMass(targ));
-	F(OFS_RETURN) = qc::VR_Grapple_MonsterMass(targ);
-	body = qbi::max_(1.0f, F(OFS_RETURN));
+	body = qbi::max_(1.0f, qc::VR_Grapple_MonsterMass(targ));
 	// float dv = (1 + bounce) * speed * mass / (mass + body);
 	dv = (((1.0f + bounce) * speed) * mass) / (mass + body);
 	// if(most > 0)
@@ -2929,8 +2926,7 @@ float VR_Weight_MeleeMult (int p, float xHand)
 	if (c != G->world.ofs ())
 	{
 		// return propvalue(c, "melee_dmg") * weightdamage(propvalue(c, "mass"));
-		bi::propvalue (Ent (c), QSTRS(54355, "melee_dmg"));
-		t0 = F(OFS_RETURN);
+		t0 = bi::propvalue (Ent (c), QSTRS(54355, "melee_dmg"));
 		t0 = t0 * bi::weightdamage (bi::propvalue (Ent (c), QSTRS(54238, "mass")));
 		return t0;
 	}
@@ -2938,8 +2934,7 @@ float VR_Weight_MeleeMult (int p, float xHand)
 	t6 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
 	model = qc::WeaponIdToModel(t6, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)));
 	// return weaponvalue(model, "w_meleedmg") * weightdamage(weaponvalue(model, "w_mass"));
-	bi::weaponvalue (Str (model), QSTRS(54356, "w_meleedmg"));
-	t6 = F(OFS_RETURN);
+	t6 = bi::weaponvalue (Str (model), QSTRS(54356, "w_meleedmg"));
 	t6 = t6 * bi::weightdamage (bi::weaponvalue (Str (model), QSTRS(54222, "w_mass")));
 	return t6;
 }
@@ -3002,8 +2997,7 @@ float VR_Heavy_SpeedFactor (float xHeavy)
 	const FnFrame frame (fnum::VR_Heavy_SpeedFactor);
 	float t0;
 	// return 1 + (min(1, max(0.05, cvar_hget(cvarh_vr_heavy_melee_2h))) - 1) * xHeavy;
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_heavy_melee_2h);
-	t0 = qbi::min_(1.0f, qbi::max_(0.0500000007f, F(OFS_RETURN))) - 1.0f;
+	t0 = qbi::min_(1.0f, qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_heavy_melee_2h))) - 1.0f;
 	return 1.0f + (t0 * xHeavy);
 }
 
@@ -3040,8 +3034,7 @@ float VR_Melee_MinSpeedOf (int b)
 	const FnFrame frame (fnum::VR_Melee_MinSpeedOf);
 	float ternary, t1;
 	// return VR_Melee_MinSpeed() * (b.mh_lenient > 0 ? b.mh_lenient : 1);
-	F(OFS_RETURN) = qc::VR_Melee_MinSpeed();
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_Melee_MinSpeed();
 	if (E(b)->mh_lenient > 0.0f)
 	{
 		ternary = E(b)->mh_lenient;
@@ -4213,8 +4206,7 @@ glm::vec3 VR_Blade_EdgePoint (float xThing, glm::vec3 xAt)
 	}
 	from = qc::VR_Blade_From(xThing, ternary);
 	// vr_blade_f = min(1, max(from, VR_Blade_Along(vr_mline_grip, vr_mline_far, xAt)));
-	F(OFS_RETURN) = qc::VR_Blade_Along(G->vr_mline_grip, G->vr_mline_far, xAt);
-	G->vr_blade_f = qbi::min_(1.0f, qbi::max_(from, F(OFS_RETURN)));
+	G->vr_blade_f = qbi::min_(1.0f, qbi::max_(from, qc::VR_Blade_Along(G->vr_mline_grip, G->vr_mline_far, xAt)));
 	// return VR_Melee_At(vr_blade_f);
 	return qc::VR_Melee_At(G->vr_blade_f);
 }
@@ -4531,8 +4523,7 @@ void VR_Melee_FreeLayout (float xThing, float xHs, float xTip, float xGw, float 
 		// vr_mpt_fh[i] = fh;
 		qc::ArraySet_vr_mpt_fh(i, fh);
 		// vr_mpt_name[i] = VR_Melee_PartAt(xThing, fh, xOwnFrom);
-		I(OFS_RETURN) = qc::VR_Melee_PartAt(xThing, fh, xOwnFrom);
-		qc::ArraySet_vr_mpt_name(i, QI(F(OFS_RETURN)));
+		qc::ArraySet_vr_mpt_name(i, QI(QF (qc::VR_Melee_PartAt(xThing, fh, xOwnFrom))));
 		// if(fabs(sh - xHs) <= xGw)
 		t0 = qbi::fabs(sh - xHs) <= xGw;
 		if (QI(t0))

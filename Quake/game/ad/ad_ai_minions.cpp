@@ -190,8 +190,7 @@ void ad_setup_minionspace (glm::vec3 ad_org, glm::vec3 ad_minspace, glm::vec3 ad
 	// if (!self.ad_minion_test) self.ad_minion_test = spawn();
 	if (!self->ad_minion_test)
 	{
-		bi::spawn ();
-		self.set (&qfields::ad_minion_test, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_minion_test, bi::spawn ());
 	}
 	// self.ad_minion_test.movetype = ad_MOVETYPE_NONE;
 	Ent (self->ad_minion_test).set (&qfields::movetype, 0.0f);
@@ -228,20 +227,17 @@ float ad_test_minionspace ()
 		return 0.0f;
 	}
 	// if (pointcontents(self.ad_minion_test.origin) != ad_CONTENT_EMPTY) return ad_FALSE;
-	bi::pointcontents (E(self->ad_minion_test)->origin);
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (E(self->ad_minion_test)->origin) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
 	// if (pointcontents(self.ad_minion_test.origin+'-16 -16 -24') != ad_CONTENT_EMPTY) return ad_FALSE;
-	bi::pointcontents (E(self->ad_minion_test)->origin + glm::vec3(-16.0f, -16.0f, -24.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (E(self->ad_minion_test)->origin + glm::vec3(-16.0f, -16.0f, -24.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
 	// if (pointcontents(self.ad_minion_test.origin+'16 16 40') != ad_CONTENT_EMPTY) return ad_FALSE;
-	bi::pointcontents (E(self->ad_minion_test)->origin + glm::vec3(16.0f, 16.0f, 40.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (E(self->ad_minion_test)->origin + glm::vec3(16.0f, 16.0f, 40.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
@@ -264,20 +260,17 @@ float ad_find_minionspace (glm::vec3 ad_org)
 	float ad_foundclient;
 	int ad_minstuff;
 	// if (pointcontents(ad_org) != ad_CONTENT_EMPTY) return ad_FALSE;
-	bi::pointcontents (ad_org);
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (ad_org) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
 	// if (pointcontents(ad_org+'-16 -16 -24') != ad_CONTENT_EMPTY) return ad_FALSE;
-	bi::pointcontents (ad_org + glm::vec3(-16.0f, -16.0f, -24.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (ad_org + glm::vec3(-16.0f, -16.0f, -24.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
 	// if (pointcontents(ad_org+'16 16 40') != ad_CONTENT_EMPTY) return ad_FALSE;
-	bi::pointcontents (ad_org + glm::vec3(16.0f, 16.0f, 40.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (ad_org + glm::vec3(16.0f, 16.0f, 40.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
@@ -331,8 +324,7 @@ void ad_Explode_Egg ()
 	self.set (&qfields::max_health, G->CONTENT_WATER_);
 	// ad_ThrowGib(11,rint(2+random()*4));
 	t0 = qbi::random() * 4.0f;
-	F(OFS_RETURN) = qbi::rint(2.0f + t0);
-	qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
+	qc::ad_ThrowGib(11.0f, qbi::rint(2.0f + t0));
 	// self.think = ad_SUB_Remove;
 	self.set (&qfields::think, G->ad_SUB_Remove);
 	// self.nextthink = time + 0.1;
@@ -403,8 +395,7 @@ void ad_Hatch_Egg ()
 	t0 = !qc::ad_walkmove(0.0f, 0.0f);
 	if (!QI(t0))
 	{
-		bi::pointcontents (self->origin);
-		t1 = QI(F(OFS_RETURN) == G->CONTENT_SOLID_);
+		t1 = QI(bi::pointcontents (self->origin) == G->CONTENT_SOLID_);
 	}
 	if (t0 || QF(t1))
 	{

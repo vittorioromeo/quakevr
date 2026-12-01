@@ -186,16 +186,14 @@ void ad_info_teleport_angle ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// self.ad_movetarget = find(world, targetname, self.ad_angletarget);
-	bi::find (G->world, fld::targetname, self->ad_angletarget);
-	self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_angletarget));
 	// if (self.ad_movetarget) {
 	if (self->ad_movetarget)
 	{
 		// if (self.ad_bsporigin) self.dest1 = ad_bmodel_origin(self);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-			self.set (&qfields::dest1, QV(OFS_RETURN));
+			self.set (&qfields::dest1, qc::ad_bmodel_origin(G->self.ofs ()));
 			// else self.dest1 = self.origin;
 		}
 		else
@@ -205,8 +203,7 @@ void ad_info_teleport_angle ()
 		}
 		if (E(self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
-			self.set (&qfields::dest2, QV(OFS_RETURN));
+			self.set (&qfields::dest2, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
 			// else self.dest2 = self.ad_movetarget.origin;
 		}
 		else
@@ -217,11 +214,9 @@ void ad_info_teleport_angle ()
 		}
 		self.set (&qfields::dest1, self->dest1 - self->view_ofs);
 		// self.movedir = normalize(self.dest2 - self.dest1);
-		QSETV(OFS_RETURN, qbi::normalize(self->dest2 - self->dest1));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(self->dest2 - self->dest1));
 		// self.mangle = vectoangles(self.movedir);
-		bi::vectoangles (self->movedir);
-		self.set (&qfields::mangle, QV(OFS_RETURN));
+		self.set (&qfields::mangle, bi::vectoangles (self->movedir));
 		// ad_spawn_arrow(self.dest1, self.mangle, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_arrow(self->dest1, self->mangle, G->cVR_OffHand);
 		// };
@@ -362,8 +357,7 @@ void ad_info_teleportinstant_dest ()
 	// self.ad_bsporigin = ad_TRUE;
 	self.set (&qfields::ad_bsporigin, G->TRUE_);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	self.set (&qfields::oldorigin, QV(OFS_RETURN));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// setmodel(self, "");
 	bi::setmodel (G->self, QSTRS(53425, ""));
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -532,7 +526,7 @@ void ad_func_hordespawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_hordespawn);
 	// void() ad_func_hordespawn = { ad_info_multispawn(); };
-	QCPP_CALL(492202, 0, qct::ad_info_multispawn);
+	qc::ad_info_multispawn ();
 }
 } // namespace qc
 

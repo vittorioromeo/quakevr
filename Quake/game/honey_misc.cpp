@@ -250,7 +250,7 @@ void wow_whoa_plopp ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(396053, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(396054, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// }
 }
 
@@ -308,7 +308,7 @@ void ambient_teleport ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(396086, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(396087, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// }
 }
 

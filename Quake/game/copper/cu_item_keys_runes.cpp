@@ -127,8 +127,7 @@ float cu_key_give_silver (int cu_cl)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_key_count_silver(cu_cl)));
-	bi::ftos (qc::cu_key_count_silver(cu_cl));
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (qc::cu_key_count_silver(cu_cl)).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// sprint (cu_cl, "s\n");
@@ -153,8 +152,7 @@ float cu_key_take_silver (int cu_cl)
 	if ((float)((int)E(cu_cl)->worldtype & (int)15.0f) == 0.0f)
 	{
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY1);
-		F(OFS_RETURN) = qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
-		Ent (cu_cl).set (&qfields::items, F(OFS_RETURN));
+		Ent (cu_cl).set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
@@ -165,8 +163,7 @@ float cu_key_take_silver (int cu_cl)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
-	bi::ftos (cu_keys);
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// if (cu_keys > 1)
@@ -204,8 +201,7 @@ float cu_key_take_silvers (int cu_cl, float cu_num)
 		t0 = E(cu_cl)->worldtype - (cu_num - 1.0f);
 		Ent (cu_cl).set (&qfields::worldtype, t0);
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY1);
-		F(OFS_RETURN) = qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
-		Ent (cu_cl).set (&qfields::items, F(OFS_RETURN));
+		Ent (cu_cl).set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
@@ -216,8 +212,7 @@ float cu_key_take_silvers (int cu_cl, float cu_num)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
-	bi::ftos (cu_keys);
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// if (cu_keys > 1)
@@ -264,8 +259,7 @@ float cu_key_give_gold (int cu_cl)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_key_count_gold(cu_cl)));
-	bi::ftos (qc::cu_key_count_gold(cu_cl));
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (qc::cu_key_count_gold(cu_cl)).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// sprint (cu_cl, "s\n");
@@ -290,8 +284,7 @@ float cu_key_take_gold (int cu_cl)
 	if ((float)((int)E(cu_cl)->worldtype & (int)240.0f) == 0.0f)
 	{
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY2);
-		F(OFS_RETURN) = qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_);
-		Ent (cu_cl).set (&qfields::items, F(OFS_RETURN));
+		Ent (cu_cl).set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
@@ -302,8 +295,7 @@ float cu_key_take_gold (int cu_cl)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
-	bi::ftos (cu_keys);
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// if (cu_keys > 1)
@@ -341,8 +333,7 @@ float cu_key_take_golds (int cu_cl, float cu_num)
 		t0 = E(cu_cl)->worldtype - (16.0f * (cu_num - 1.0f));
 		Ent (cu_cl).set (&qfields::worldtype, t0);
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY2);
-		F(OFS_RETURN) = qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_);
-		Ent (cu_cl).set (&qfields::items, F(OFS_RETURN));
+		Ent (cu_cl).set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
@@ -354,8 +345,7 @@ float cu_key_take_golds (int cu_cl, float cu_num)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
-	bi::ftos (cu_keys);
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// if (cu_keys > 1)
@@ -737,8 +727,7 @@ void cu_item_sigil ()
 		self.set (&qfields::message, game::Str (cu_msg));
 	}
 	// self.spawnflags = cu_not(self.spawnflags, cu_SVFL_ALLEPISODES);
-	F(OFS_RETURN) = qc::cu_not(self->spawnflags, G->VR_GRAB_AMMO_POUCH_);
-	self.set (&qfields::spawnflags, F(OFS_RETURN));
+	self.set (&qfields::spawnflags, qc::cu_not(self->spawnflags, G->VR_GRAB_AMMO_POUCH_));
 	// if (self.spawnflags & 16)
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{

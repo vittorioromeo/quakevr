@@ -906,7 +906,9 @@ if ($exeText.Contains(" no-LTO")) { throw "$exe is a no-LTO build (QvrNoLto): a 
 Say "ThinLTO build: yes"
 # A release's code (QVR_RELEASE, from /p:QvrReleaseVersion; quakevr.props): the tuning constants folded in, no live
 # tuning. A development exe holds its console commands (vr_tunables.cpp): one left by an incremental build is refused.
-if ($exeText.Contains("tune_reset") -or $exeText.Contains("tunables.cfg")) { throw "$exe has live tuning (tune_reset, tunables.cfg): not built with QVR_RELEASE (use -Rebuild)" }
+# (Live tuning's own message, not a bare "tune_reset": since vmimage the game's string table keeps the tests' localcmd
+# strings, "tune_reset vr_...", in every build; Android/check_apk.sh the same.)
+if ($exeText.Contains("tune_reset: no tuning constant") -or $exeText.Contains("tunables.cfg")) { throw "$exe has live tuning (tune_reset, tunables.cfg): not built with QVR_RELEASE (use -Rebuild)" }
 Say "release code (QVR_RELEASE, tuning constants folded in): yes"
 if ($built.LastWriteTime -lt (Get-Date).AddDays(-30)) { Warn "ironwail.exe is from $($built.LastWriteTime): an incremental build left it (use -Rebuild if in doubt)" }
 $warnCount = @(Select-String -Path (Join-Path $logs "msbuild.log") -Pattern "warning C\d+" -ErrorAction SilentlyContinue).Count

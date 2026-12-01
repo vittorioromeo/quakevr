@@ -161,8 +161,7 @@ void placebullethole (glm::vec3 pos)
 	// norm_y = 0 - norm_y;
 	norm.y = 0.0f - norm.y;
 	// new.angles = vectoangles(norm);
-	bi::vectoangles (norm);
-	Ent (new_).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (new_).set (&qfields::angles, bi::vectoangles (norm));
 	// new.angles_z = lastbulletholeroll;
 	QSETF(new_, fld::angles_z, 367176, G->lastbulletholeroll);
 	// lastbulletholeroll = lastbulletholeroll + 35 + 15 * random();

@@ -8303,23 +8303,17 @@ void VR_FLT_End ()
 	// VR_NPT_Freeze(FALSE);
 	qc::VR_NPT_Freeze(G->cVR_OffHand);
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_flt_grip));
-	bi::ftos (G->vr_flt_grip);
-	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_flt_grip).bits ())));
 	// cvar_set("vr_flare_stick_time", ftos(vr_flt_stick));
-	bi::ftos (G->vr_flt_stick);
-	bi::cvar_set (QSTRS(52176, "vr_flare_stick_time"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52176, "vr_flare_stick_time"), Str (QI (bi::ftos (G->vr_flt_stick).bits ())));
 	// cvar_set("vr_flare_air_time", ftos(vr_flt_air));
-	bi::ftos (G->vr_flt_air);
-	bi::cvar_set (QSTRS(52174, "vr_flare_air_time"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52174, "vr_flare_air_time"), Str (QI (bi::ftos (G->vr_flt_air).bits ())));
 	// cvar_set("vr_flare_air_fall", ftos(vr_flt_fall));
-	bi::ftos (G->vr_flt_fall);
-	bi::cvar_set (QSTRS(52172, "vr_flare_air_fall"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52172, "vr_flare_air_fall"), Str (QI (bi::ftos (G->vr_flt_fall).bits ())));
 	// cvar_set("vr_agrunt_flaregun", ftos(vr_flt_agfg));
-	bi::ftos (G->vr_flt_agfg);
-	bi::cvar_set (QSTRS(51280, "vr_agrunt_flaregun"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51280, "vr_agrunt_flaregun"), Str (QI (bi::ftos (G->vr_flt_agfg).bits ())));
 	// cvar_set("vr_agrunt_dual_chance", ftos(vr_flt_dual));
-	bi::ftos (G->vr_flt_dual);
-	bi::cvar_set (QSTRS(51269, "vr_agrunt_dual_chance"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51269, "vr_agrunt_dual_chance"), Str (QI (bi::ftos (G->vr_flt_dual).bits ())));
 	// if(!vr_flt_notarget) vr_flt_player.flags = vr_flt_player.flags - (vr_flt_player.flags & FL_NOTARGET);
 	if (!QI(G->vr_flt_notarget))
 	{
@@ -8382,8 +8376,7 @@ int VR_FLT_FlareAt (glm::vec3 xAt)
 	dir = qbi::normalize(dir);
 	// entity f = VR_Flare_Launch(xAt - dir * 40, dir, cvar_hget(cvarh_vr_flaregun_speed), '0 0 0');
 	v0 = xAt - (dir * 40.0f);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flaregun_speed);
-	f = qc::VR_Flare_Launch(v0, dir, F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
+	f = qc::VR_Flare_Launch(v0, dir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f));
 	// self = os;
 	G->self = Ent (os);
 	// return f;
@@ -8444,18 +8437,15 @@ void VR_FLT_Give (float req)
 		I(OFS_RETURN) = qc::WeaponInst_Carried(30.0f, F(OFS_RETURN), 0.0f);
 		Ent (p).set (&qfields::holsterweaponinst3, Ent (I(OFS_RETURN)));
 		// p.holsterweaponmodel3 = WeaponIdToModel(WID_FLAREGUN, 0);
-		I(OFS_RETURN) = qc::WeaponIdToModel(30.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponmodel3, game::Str (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponmodel3, game::Str (qc::WeaponIdToModel(30.0f, 0.0f)));
 		// p.holsterweapon5 = WID_FLAREGUN;
 		Ent (p).set (&qfields::holsterweapon5, 30.0f);
 		// p.holsterweaponflags5 = 0;
 		Ent (p).set (&qfields::holsterweaponflags5, 0.0f);
 		// p.holsterweaponinst5 = WeaponInst_Carried(WID_FLAREGUN, 1, 0); // (one fired: skin 1)
-		I(OFS_RETURN) = qc::WeaponInst_Carried(30.0f, 1.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst5, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst5, game::Ent (qc::WeaponInst_Carried(30.0f, 1.0f, 0.0f)));
 		// p.holsterweaponmodel5 = WeaponIdToModel(WID_FLAREGUN, 0);
-		I(OFS_RETURN) = qc::WeaponIdToModel(30.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponmodel5, game::Str (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponmodel5, game::Str (qc::WeaponIdToModel(30.0f, 0.0f)));
 		// dprint("flaretest: a flare gun in the right hip (loaded) and the right upper holster (one fired)\n");
 		bi::dprint (QSTRS(75450, "flaretest: a flare gun in the right hip (loaded) and the rig..."));
 		// self = os;
@@ -8825,8 +8815,7 @@ void VR_FLC_Frame ()
 		// VR_FLC_List("first plan");
 		qc::VR_FLC_List(QSTR(75469, "first plan"));
 		// cvar_set("temp1", ftos(vr_flc_hash));
-		bi::ftos (G->vr_flc_hash);
-		bi::cvar_set (QSTRS(51115, "temp1"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51115, "temp1"), Str (QI (bi::ftos (G->vr_flc_hash).bits ())));
 		// cvar_set("vr_flare_test", "8");
 		bi::cvar_set (QSTRS(52177, "vr_flare_test"), QSTRS(56223, "8"));
 		// localcmd("restart\n");
@@ -9889,8 +9878,7 @@ void VR_FLT_Frame ()
 					// vr_flt_t0 = time;
 					G->vr_flt_t0 = G->time;
 					// isragdoll(cg), cg.vr_corpse, cg.vr_corpse_dying, VR_Burn_Can(cg), cg.takedamage, cg.solid, (cg.absmin + cg.absmax) * 0.5));
-					bi::isragdoll (Ent (cg));
-					t0 = F(OFS_RETURN);
+					t0 = bi::isragdoll (Ent (cg));
 					F(OFS_RETURN) = qc::VR_Burn_Can(cg);
 					bi::dprint (bi::sprintf (QSTRS(75508, "flaretest: a flare at the corpse (ragdoll %g, corpse %g, dyi..."), t0, E(cg)->vr_corpse, E(cg)->vr_corpse_dying, F(OFS_RETURN), E(cg)->takedamage, E(cg)->solid, (E(cg)->absmin + E(cg)->absmax) * 0.5f));
 				}

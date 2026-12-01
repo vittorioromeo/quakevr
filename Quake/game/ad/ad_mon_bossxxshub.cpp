@@ -536,8 +536,7 @@ void ad_xxshub_deathframe ()
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.ad_pos3 = ad_vecrand(100,100,ad_TRUE);
-	QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 100.0f, G->TRUE_));
-	self.set (&qfields::ad_pos3, QV(OFS_RETURN));
+	self.set (&qfields::ad_pos3, qc::ad_vecrand(100.0f, 100.0f, G->TRUE_));
 	// self.ad_pos3_z = 128 + random()*128;
 	t0 = QI(qbi::random() * 128.0f);
 	QSETF(G->self, fld::ad_pos3_z, 603452, 128.0f + QF(t0));

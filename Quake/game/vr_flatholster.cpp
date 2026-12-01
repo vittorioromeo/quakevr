@@ -257,8 +257,7 @@ void VR_FlatHolster_Drop (float hs)
 	}
 	qc::setHolsterWeapon(hs, 0.0f);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0 /* weaponflags ./));
-	I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f);
-	qc::setHolsterWeaponModel(hs, QI(F(OFS_RETURN)));
+	qc::setHolsterWeaponModel(hs, QI(QF (qc::WeaponIdToModel(0.0f, 0.0f))));
 	// setHolsterWeaponFlags(hs, 0);
 	qc::setHolsterWeaponFlags(hs, 0.0f);
 	// VRSetEntHolsterWeaponInst(self, hs, world);
@@ -355,8 +354,7 @@ void VR_FlatHolster_SwapHolsters (float a, float b)
 	// vr_flatholster_swaps++;
 	G->vr_flatholster_swaps = G->vr_flatholster_swaps + 1.0f;
 	// dprint(sprintf("flat holsters: holster %g <-> holster %g: now %g and %g\n", a, b, getHolsterWeapon(hsA), getHolsterWeapon(hsB)));
-	F(OFS_RETURN) = qc::getHolsterWeapon(hsA);
-	t0 = F(OFS_RETURN);
+	t0 = qc::getHolsterWeapon(hsA);
 	F(OFS_RETURN) = qc::getHolsterWeapon(hsB);
 	bi::dprint (bi::sprintf (QSTRS(57341, "flat holsters: holster %g <-> holster %g: now %g and %g\n"), a, b, t0, F(OFS_RETURN)));
 	// };
@@ -477,8 +475,7 @@ void VR_FlatHolster_Unload (float xHand)
 	// W_SetCurrentAmmoFor(xHand);
 	qc::W_SetCurrentAmmoFor(xHand);
 	// float vol = min(1, max(0, cvar_hget(cvarh_vr_flat_unload_volume)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flat_unload_volume);
-	vol = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	vol = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flat_unload_volume)));
 	// if(vol > 0)
 	if (vol > 0.0f)
 	{
@@ -843,8 +840,7 @@ void VR_FlatHolster_Put (float xHand)
 		return;
 	}
 	// float to = VR_FlatHolster_FreeFor(xHand, VR_FlatHolster_From(xHand), -1);
-	F(OFS_RETURN) = qc::VR_FlatHolster_From(xHand);
-	to = qc::VR_FlatHolster_FreeFor(xHand, F(OFS_RETURN), -1.0f);
+	to = qc::VR_FlatHolster_FreeFor(xHand, qc::VR_FlatHolster_From(xHand), -1.0f);
 	// if(to < 0)
 	if (to < 0.0f)
 	{

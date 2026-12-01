@@ -79,8 +79,7 @@ void VR_PIT_End ()
 		bi::localcmd (QSTRS(60716, "-right\n"));
 	}
 	// cvar_set("vr_proj_inherit_rocket_across", ftos(vr_pit_rocket));
-	bi::ftos (G->vr_pit_rocket);
-	bi::cvar_set (QSTRS(52807, "vr_proj_inherit_rocket_across"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52807, "vr_proj_inherit_rocket_across"), Str (QI (bi::ftos (G->vr_pit_rocket).bits ())));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// vr_pit_on = 0;
@@ -214,8 +213,7 @@ glm::vec3 VR_PIT_LobbedWant ()
 	v4 = v4 * qbi::cvar_hget(G->cvarh_vr_proj_inherit_lobbed_across);
 	v3 = v3 + v4;
 	// hv * (VRMetersToUnits() * cvar_hget(cvarh_vr_proj_inherit_lobbed_hand));
-	F(OFS_RETURN) = qc::VRMetersToUnits();
-	t3 = F(OFS_RETURN);
+	t3 = qc::VRMetersToUnits();
 	t3 = t3 * qbi::cvar_hget(G->cvarh_vr_proj_inherit_lobbed_hand);
 	return v3 + (hv * t3);
 }
@@ -297,8 +295,7 @@ void VR_PIT_Strafe (int p)
 	if (t0)
 	{
 		t4 = qdot(kept, right);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_proj_inherit_lobbed_across);
-		t4 = qbi::fabs(t4 - (G->VR_WZ_REACH_ * F(OFS_RETURN))) <= G->VR_GRAB_AMMO_POUCH_;
+		t4 = qbi::fabs(t4 - (G->VR_WZ_REACH_ * qbi::cvar_hget(G->cvarh_vr_proj_inherit_lobbed_across))) <= G->VR_GRAB_AMMO_POUCH_;
 	}
 	t0 = QI(QF(t0) && t4);
 	// sprintf("strafe: grenade kept %.0f u/s of the strafe (want %.0f; off by %.1f)", kept * right, want * right,
@@ -323,8 +320,7 @@ void VR_PIT_Strafe (int p)
 	// remove(r);
 	bi::remove (Ent (r));
 	// cvar_set("vr_proj_inherit_rocket_across", ftos(vr_pit_rocket));
-	bi::ftos (G->vr_pit_rocket);
-	bi::cvar_set (QSTRS(52807, "vr_proj_inherit_rocket_across"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52807, "vr_proj_inherit_rocket_across"), Str (QI (bi::ftos (G->vr_pit_rocket).bits ())));
 	// p.velocity = vel0;
 	Ent (p).set (&qfields::velocity, vel0);
 	// };
@@ -459,9 +455,8 @@ void VR_PIT_Flick (int p)
 	// sprintf("flick: hand %.2f m/s, grenade kept %.0f u/s (want %.0f; off by %.1f)", vlen(hv), vlen(kept), vlen(want),
 	t1 = qbi::vlen(hv);
 	t2 = qbi::vlen(kept);
-	F(OFS_RETURN) = qbi::vlen(want);
 	// vlen(kept - want)));
-	t3 = F(OFS_RETURN);
+	t3 = qbi::vlen(want);
 	F(OFS_RETURN) = qbi::vlen(kept - want);
 	bi::sprintf (QSTRS(60726, "flick: hand %.2f m/s, grenade kept %.0f u/s (want %.0f; off ..."), t1, t2, t3, F(OFS_RETURN));
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));

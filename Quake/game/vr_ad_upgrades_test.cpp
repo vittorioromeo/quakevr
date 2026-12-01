@@ -974,8 +974,7 @@ void AD_PlasmaCellTestRun ()
 	// AD_PlasmaCheck("a cell from the pouch holds its size", VR_ClipSizeIn(p, h) == size && VRGetEntWeaponClip(p, h) == size,
 	t1 = qc::VR_ClipSizeIn(p, h) == size && qc::VRGetEntWeaponClip(p, h) == size;
 	// sprintf("size %g, it holds %g, want %g", VR_ClipSizeIn(p, h), VRGetEntWeaponClip(p, h), size));
-	F(OFS_RETURN) = qc::VR_ClipSizeIn(p, h);
-	t2 = F(OFS_RETURN);
+	t2 = qc::VR_ClipSizeIn(p, h);
 	F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, h);
 	bi::sprintf (QSTRS(71031, "size %g, it holds %g, want %g"), t2, F(OFS_RETURN), size);
 	qc::AD_PlasmaCheck(QSTR(71030, "a cell from the pouch holds its size"), t1, QI(F(OFS_RETURN)));
@@ -1730,8 +1729,7 @@ void AD_UpgradesTest (float request, int p)
 		// p.weaponinst2.wi_adup = ad_IT_UPGRADE_SSG;
 		Ent (E(p)->weaponinst2).set (&qfields::wi_adup, G->VR_ATT_DAGGER_);
 		// p.weaponmodel2 = WeaponIdToModel(WID_SUPER_SHOTGUN, 0);
-		I(OFS_RETURN) = qc::WeaponIdToModel(5.0f, 0.0f);
-		Ent (p).set (&qfields::weaponmodel2, game::Str (I(OFS_RETURN)));
+		Ent (p).set (&qfields::weaponmodel2, game::Str (qc::WeaponIdToModel(5.0f, 0.0f)));
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 		// p.ammo_shells = 100;
@@ -1772,8 +1770,7 @@ void AD_UpgradesTest (float request, int p)
 		// p.weaponinst2.wi_adup = ad_IT_UPGRADE_LG;
 		Ent (E(p)->weaponinst2).set (&qfields::wi_adup, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// p.weaponmodel2 = WeaponIdToModel(WID_LIGHTNING, 0); // (AD_SyncWeaponModels: the upgraded one)
-		I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f);
-		Ent (p).set (&qfields::weaponmodel2, game::Str (I(OFS_RETURN)));
+		Ent (p).set (&qfields::weaponmodel2, game::Str (qc::WeaponIdToModel(11.0f, 0.0f)));
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 		// p.ammo_cells = 100;

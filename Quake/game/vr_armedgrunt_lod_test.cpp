@@ -533,8 +533,7 @@ void VR_AGLOD_WakeFrame ()
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear();
 			// cvar_set("vr_agrunt_pose_lod_near", ftos(aglod_keepnear));
-			bi::ftos (G->aglod_keepnear);
-			bi::cvar_set (QSTRS(51338, "vr_agrunt_pose_lod_near"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51338, "vr_agrunt_pose_lod_near"), Str (QI (bi::ftos (G->aglod_keepnear).bits ())));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			QSETF(p, fld::flags, 735361, t0);
@@ -1070,8 +1069,7 @@ void VR_AGLOD_PackFrame ()
 		// aglod_pk_ang = aglod_pk_ang - 0.5; // (3.5 units at 400)
 		G->aglod_pk_ang = G->aglod_pk_ang - 0.5f;
 		// setorigin(g, VR_AGLOD_PackAt(aglod_pk_ang));
-		QSETV(OFS_RETURN, qc::VR_AGLOD_PackAt(G->aglod_pk_ang));
-		bi::setorigin (Ent (g_), QV(OFS_RETURN));
+		bi::setorigin (Ent (g_), qc::VR_AGLOD_PackAt(G->aglod_pk_ang));
 		// aglod_pk_unseen = unseenfar(g, 128);
 		G->aglod_pk_unseen = bi::unseenfar (Ent (g_), 128.0f);
 		// if(aglod_pk_unseen)

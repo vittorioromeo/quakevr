@@ -2125,8 +2125,7 @@ void VR_SmallGib_TestBlasts (int m, float xPellets, float xDmg, glm::vec3 xSprea
 	}
 	// vlen(m.origin - self.origin), vr_sgib_rolls, vr_sgib_rolldmg / max(1, vr_sgib_rolls)));
 	t0 = QI(qbi::vlen(E(m)->origin - E(G->self)->origin));
-	F(OFS_RETURN) = qbi::max_(1.0f, G->vr_sgib_rolls);
-	bi::bprint (bi::sprintf (QSTRS(58780, "sgibtest: %s: %d blasts at %s %.0f units away: %d hits weigh..."), xName, n, E(m)->classname.bits (), t0, G->vr_sgib_rolls, G->vr_sgib_rolldmg / F(OFS_RETURN)));
+	bi::bprint (bi::sprintf (QSTRS(58780, "sgibtest: %s: %d blasts at %s %.0f units away: %d hits weigh..."), xName, n, E(m)->classname.bits (), t0, G->vr_sgib_rolls, G->vr_sgib_rolldmg / qbi::max_(1.0f, G->vr_sgib_rolls)));
 	// 100 * withGibs / max(1, n), vr_sgib_made - made));
 	t0 = QI(100.0f * withGibs);
 	t0 = QI(QF(t0) / qbi::max_(1.0f, n));
@@ -2184,8 +2183,7 @@ void VR_SmallGib_TestBlows (int m, int inflictor, float xKind, float xWeapon, fl
 		{
 			ternary = -1.0f;
 		}
-		QSETV(OFS_RETURN, qbi::normalize(mid - E(G->self)->origin));
-		qc::VR_Hit_Begin(xKind, ternary, mid, QV(OFS_RETURN));
+		qc::VR_Hit_Begin(xKind, ternary, mid, qbi::normalize(mid - E(G->self)->origin));
 		// vr_melee_blunt = xBlunt;
 		G->vr_melee_blunt = xBlunt;
 		// T_Damage(m, inflictor, self, xDmg);
@@ -2362,8 +2360,7 @@ void VR_SmallGib_TestSpeedLaunch (int m, float xStep)
 	if (xStep == 1.0f && qbi::cvar_hget(G->cvarh_vr_smallgibs_test_hand))
 	{
 		// bprint(sprintf("sgibtest: speeds: the main hand %.0f units from its middle\n", vlen(VRGetHandPos(cVR_MainHand) - mid)));
-		F(OFS_RETURN) = qbi::vlen(((E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f)) - mid);
-		bi::bprint (bi::sprintf (QSTRS(58791, "sgibtest: speeds: the main hand %.0f units from its middle\n"), F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(58791, "sgibtest: speeds: the main hand %.0f units from its middle\n"), qbi::vlen(((E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f)) - mid)));
 	}
 	// entity e = world;
 	e = G->world.ofs ();
@@ -2480,8 +2477,7 @@ void VR_SmallGib_TestSpeedLaunch (int m, float xStep)
 		// vr_gib_speed = oldGibSpeed;
 		G->vr_gib_speed = oldGibSpeed;
 		// VR_SmallGib_TestSpeedName(xStep), oh / 100, ov / 100));
-		I(OFS_RETURN) = qc::VR_SmallGib_TestSpeedName(xStep);
-		bi::bprint (bi::sprintf (QSTRS(58793, "sgibtest: speeds: %s: old: out %.0f u/s, up %.0f u/s\n"), F(OFS_RETURN), oh / 100.0f, ov / 100.0f));
+		bi::bprint (bi::sprintf (QSTRS(58793, "sgibtest: speeds: %s: old: out %.0f u/s, up %.0f u/s\n"), QF (qc::VR_SmallGib_TestSpeedName(xStep)), oh / 100.0f, ov / 100.0f));
 		// else if(xStep == 9)
 	}
 	else
@@ -2535,8 +2531,7 @@ void VR_SmallGib_TestSpeedLaunch (int m, float xStep)
 					// VR_SmallGib_Tear(m, VRGetHandPos(cVR_MainHand), -side, 1, VR_SmallGib_TestSpeedSit(m, xStep));
 					v7 = (E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f);
 					v6 = glm::vec3(0.0f, 0.0f, 0.0f) - side;
-					F(OFS_RETURN) = qc::VR_SmallGib_TestSpeedSit(m, xStep);
-					qc::VR_SmallGib_Tear(m, v7, v6, 1.0f, F(OFS_RETURN));
+					qc::VR_SmallGib_Tear(m, v7, v6, 1.0f, qc::VR_SmallGib_TestSpeedSit(m, xStep));
 					// else
 					// VR_SmallGib_Hit(m, self, self, 35);
 				}
@@ -2655,13 +2650,10 @@ void VR_SmallGib_TestSpeedLanded (int m, float xStep)
 	}
 	// }
 	// bprint(sprintf("sgibtest: speeds: %s [%s %.2fx, up %.2fx]\n", VR_SmallGib_TestSpeedName(xStep),
-	I(OFS_RETURN) = qc::VR_SmallGib_TestSpeedName(xStep);
 	// VR_SmallGib_SitName(sit), VR_SmallGib_SitMult(sit, FALSE), VR_SmallGib_SitMult(sit, TRUE)));
-	t0 = F(OFS_RETURN);
-	I(OFS_RETURN) = qc::VR_SmallGib_SitName(sit);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_SmallGib_SitMult(sit, G->cVR_OffHand);
-	t2 = F(OFS_RETURN);
+	t0 = QF (qc::VR_SmallGib_TestSpeedName(xStep));
+	t1 = QF (qc::VR_SmallGib_SitName(sit));
+	t2 = qc::VR_SmallGib_SitMult(sit, G->cVR_OffHand);
 	F(OFS_RETURN) = qc::VR_SmallGib_SitMult(sit, G->TRUE_);
 	bi::bprint (bi::sprintf (QSTRS(58794, "sgibtest: speeds: %s [%s %.2fx, up %.2fx]\n"), t0, t1, t2, F(OFS_RETURN)));
 	// vr_sgib_st_n[sit], h, h / m2u, v, v / m2u, dist / max(1, cnt) / m2u, most / m2u));
@@ -2790,8 +2782,7 @@ void VR_SmallGib_StickThrow (float xCell)
 		// g = VR_SmallGib_Spawn(from, '0 0 0', world);
 		g_ = qc::VR_SmallGib_Spawn(from, glm::vec3(0.0f, 0.0f, 0.0f), G->world.ofs ());
 		// cvar_set("vr_smallgibs_grace", ftos(grace));
-		bi::ftos (grace);
-		bi::cvar_set (QSTRS(53137, "vr_smallgibs_grace"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53137, "vr_smallgibs_grace"), Str (QI (bi::ftos (grace).bits ())));
 		// else
 		// g = spawn();
 	}
@@ -2799,8 +2790,7 @@ void VR_SmallGib_StickThrow (float xCell)
 	{
 		g_ = bi::spawn ().ofs ();
 		// setmodel(g, VR_SmallGib_StickName(i));
-		I(OFS_RETURN) = qc::VR_SmallGib_StickName(i);
-		bi::setmodel (Ent (g_), Str (QI (F(OFS_RETURN))));
+		bi::setmodel (Ent (g_), Str (QI (QF (qc::VR_SmallGib_StickName(i)))));
 		// setorigin(g, from);
 		bi::setorigin (Ent (g_), from);
 		// g.think = SUB_Remove;
@@ -2840,8 +2830,7 @@ void VR_SmallGib_StickThrow (float xCell)
 	Ent (g_).set (&qfields::vr_spin, v0);
 	// vector v = throwvelocity(dir * hand, '0 0 0', propvalue(g, "mass"), 1) * VRMetersToUnits() *
 	v0 = dir * hand;
-	bi::propvalue (Ent (g_), QSTRS(54238, "mass"));
-	v0 = bi::throwvelocity (v0, glm::vec3(0.0f, 0.0f, 0.0f), F(OFS_RETURN), 1.0f);
+	v0 = bi::throwvelocity (v0, glm::vec3(0.0f, 0.0f, 0.0f), bi::propvalue (Ent (g_), QSTRS(54238, "mass")), 1.0f);
 	v0 = v0 * qc::VRMetersToUnits();
 	// cvar_hget(cvarh_vr_carry_throw_mult) * propvalue(g, "throw");
 	v0 = v0 * qbi::cvar_hget(G->cvarh_vr_carry_throw_mult);
@@ -2851,8 +2840,7 @@ void VR_SmallGib_StickThrow (float xCell)
 	// g.vr_gib_handspeed = hand;
 	Ent (g_).set (&qfields::vr_gib_handspeed, hand);
 	// VR_Gib_Released(g, vlen(v), cVR_MainHand);
-	F(OFS_RETURN) = qbi::vlen(v);
-	qc::VR_Gib_Released(g_, F(OFS_RETURN), G->TRUE_);
+	qc::VR_Gib_Released(g_, qbi::vlen(v), G->TRUE_);
 	// g.vr_gibstick_test = 1;
 	Ent (g_).set (&qfields::vr_gibstick_test, 1.0f);
 	// vr_gst_g[i] = g;
@@ -3460,14 +3448,11 @@ void VR_SmallGib_TestStrstrofs ()
 	G->vr_sgib_sso_fail = 0.0f;
 	G->vr_sgib_sso_pass = 0.0f;
 	// VR_SmallGib_TestStrstrofsCheck("found at 0", strstrofs("_brains_mult", "_brains_", 0), 0);
-	bi::strstrofs (QSTRS(58823, "_brains_mult"), QSTRS(58824, "_brains_"), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58822, "found at 0"), F(OFS_RETURN), 0.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58822, "found at 0"), bi::strstrofs (QSTRS(58823, "_brains_mult"), QSTRS(58824, "_brains_"), 0.0f), 0.0f);
 	// VR_SmallGib_TestStrstrofsCheck("found later", strstrofs("vr_smallgibs_brains_mult_dog", "_brains_", 0), 12);
-	bi::strstrofs (QSTRS(53110, "vr_smallgibs_brains_mult_dog"), QSTRS(58824, "_brains_"), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58825, "found later"), F(OFS_RETURN), 12.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58825, "found later"), bi::strstrofs (QSTRS(53110, "vr_smallgibs_brains_mult_dog"), QSTRS(58824, "_brains_"), 0.0f), 12.0f);
 	// VR_SmallGib_TestStrstrofsCheck("not found", strstrofs("vr_smallgibs_mult_dog", "_brains_", 0), -1);
-	bi::strstrofs (QSTRS(53141, "vr_smallgibs_mult_dog"), QSTRS(58824, "_brains_"), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58826, "not found"), F(OFS_RETURN), -1.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58826, "not found"), bi::strstrofs (QSTRS(53141, "vr_smallgibs_mult_dog"), QSTRS(58824, "_brains_"), 0.0f), -1.0f);
 	// VR_SmallGib_TestStrstrofsCheck("not found, >= 0 false", strstrofs("vr_smallgibs_mult_grunt", "_brains_", 0) >= 0, FALSE);
 	t0 = bi::strstrofs (QSTRS(53147, "vr_smallgibs_mult_grunt"), QSTRS(58824, "_brains_"), 0.0f) >= 0.0f;
 	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58827, "not found, >= 0 false"), t0, G->cVR_OffHand);
@@ -3475,60 +3460,44 @@ void VR_SmallGib_TestStrstrofs ()
 	t0 = bi::strstrofs (QSTRS(53116, "vr_smallgibs_brains_mult_grunt"), QSTRS(58824, "_brains_"), 0.0f) >= 0.0f;
 	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58828, "found, >= 0 true"), t0, G->TRUE_);
 	// VR_SmallGib_TestStrstrofsCheck("offset at the match", strstrofs("abcabc", "abc", 3), 3);
-	bi::strstrofs (QSTRS(58830, "abcabc"), QSTRS(55054, "abc"), 3.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58829, "offset at the match"), F(OFS_RETURN), 3.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58829, "offset at the match"), bi::strstrofs (QSTRS(58830, "abcabc"), QSTRS(55054, "abc"), 3.0f), 3.0f);
 	// VR_SmallGib_TestStrstrofsCheck("offset past the first match", strstrofs("abcabc", "abc", 1), 3);
-	bi::strstrofs (QSTRS(58830, "abcabc"), QSTRS(55054, "abc"), 1.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58831, "offset past the first match"), F(OFS_RETURN), 3.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58831, "offset past the first match"), bi::strstrofs (QSTRS(58830, "abcabc"), QSTRS(55054, "abc"), 1.0f), 3.0f);
 	// VR_SmallGib_TestStrstrofsCheck("offset past every match", strstrofs("abcabc", "abc", 4), -1);
-	bi::strstrofs (QSTRS(58830, "abcabc"), QSTRS(55054, "abc"), 4.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58832, "offset past every match"), F(OFS_RETURN), -1.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58832, "offset past every match"), bi::strstrofs (QSTRS(58830, "abcabc"), QSTRS(55054, "abc"), 4.0f), -1.0f);
 	// VR_SmallGib_TestStrstrofsCheck("offset past the end", strstrofs("abc", "a", 10), -1);
-	bi::strstrofs (QSTRS(55054, "abc"), QSTRS(55407, "a"), 10.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58833, "offset past the end"), F(OFS_RETURN), -1.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58833, "offset past the end"), bi::strstrofs (QSTRS(55054, "abc"), QSTRS(55407, "a"), 10.0f), -1.0f);
 	// VR_SmallGib_TestStrstrofsCheck("negative offset", strstrofs("abc", "a", -1), -1);
-	bi::strstrofs (QSTRS(55054, "abc"), QSTRS(55407, "a"), -1.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58834, "negative offset"), F(OFS_RETURN), -1.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58834, "negative offset"), bi::strstrofs (QSTRS(55054, "abc"), QSTRS(55407, "a"), -1.0f), -1.0f);
 	// VR_SmallGib_TestStrstrofsCheck("empty in empty", strstrofs("", "", 0), 0);
-	bi::strstrofs (QSTRS(53425, ""), QSTRS(53425, ""), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58835, "empty in empty"), F(OFS_RETURN), 0.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58835, "empty in empty"), bi::strstrofs (QSTRS(53425, ""), QSTRS(53425, ""), 0.0f), 0.0f);
 	// VR_SmallGib_TestStrstrofsCheck("empty sub", strstrofs("abc", "", 0), 0);
-	bi::strstrofs (QSTRS(55054, "abc"), QSTRS(53425, ""), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58836, "empty sub"), F(OFS_RETURN), 0.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58836, "empty sub"), bi::strstrofs (QSTRS(55054, "abc"), QSTRS(53425, ""), 0.0f), 0.0f);
 	// VR_SmallGib_TestStrstrofsCheck("empty sub at the end", strstrofs("abc", "", 3), 3);
-	bi::strstrofs (QSTRS(55054, "abc"), QSTRS(53425, ""), 3.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58837, "empty sub at the end"), F(OFS_RETURN), 3.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58837, "empty sub at the end"), bi::strstrofs (QSTRS(55054, "abc"), QSTRS(53425, ""), 3.0f), 3.0f);
 	// VR_SmallGib_TestStrstrofsCheck("sub in empty", strstrofs("", "a", 0), -1);
-	bi::strstrofs (QSTRS(53425, ""), QSTRS(55407, "a"), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58838, "sub in empty"), F(OFS_RETURN), -1.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58838, "sub in empty"), bi::strstrofs (QSTRS(53425, ""), QSTRS(55407, "a"), 0.0f), -1.0f);
 	// VR_SmallGib_TestStrstrofsCheck("sub longer than str", strstrofs("ab", "abc", 0), -1);
-	bi::strstrofs (QSTRS(58840, "ab"), QSTRS(55054, "abc"), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58839, "sub longer than str"), F(OFS_RETURN), -1.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58839, "sub longer than str"), bi::strstrofs (QSTRS(58840, "ab"), QSTRS(55054, "abc"), 0.0f), -1.0f);
 	// VR_SmallGib_TestStrstrofsCheck("strcat temp, not found", strstrofs(strcat("vr_smallgibs", "_mult_dog"), "_brains_", 0), -1);
-	bi::strstrofs (bi::strcat (QSTRS(53102, "vr_smallgibs"), QSTRS(58842, "_mult_dog")), QSTRS(58824, "_brains_"), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58841, "strcat temp, not found"), F(OFS_RETURN), -1.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58841, "strcat temp, not found"), bi::strstrofs (bi::strcat (QSTRS(53102, "vr_smallgibs"), QSTRS(58842, "_mult_dog")), QSTRS(58824, "_brains_"), 0.0f), -1.0f);
 	// VR_SmallGib_TestStrstrofsCheck("strcat temp, found", strstrofs(strcat("vr_smallgibs", "_brains_mult_dog"), "_brains_", 0), 12);
-	bi::strstrofs (bi::strcat (QSTRS(53102, "vr_smallgibs"), QSTRS(58844, "_brains_mult_dog")), QSTRS(58824, "_brains_"), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58843, "strcat temp, found"), F(OFS_RETURN), 12.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58843, "strcat temp, found"), bi::strstrofs (bi::strcat (QSTRS(53102, "vr_smallgibs"), QSTRS(58844, "_brains_mult_dog")), QSTRS(58824, "_brains_"), 0.0f), 12.0f);
 	// VR_SmallGib_TestStrstrofsCheck("ftos temp", strstrofs(ftos(123.5), ".", 0), 3);
-	bi::strstrofs (bi::ftos (123.5f), QSTRS(58847, "."), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58845, "ftos temp"), F(OFS_RETURN), 3.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58845, "ftos temp"), bi::strstrofs (bi::ftos (123.5f), QSTRS(58847, "."), 0.0f), 3.0f);
 	// VR_SmallGib_TestStrstrofsCheck("sprintf temps both", strstrofs(sprintf("x%sy", "ab"), sprintf("%s", "by"), 0), 2);
 	bi::sprintf (QSTRS(58849, "x%sy"), QSTR(58840, "ab"));
 	t0 = F(OFS_RETURN);
 	bi::sprintf (QSTRS(58850, "%s"), QSTR(58851, "by"));
-	bi::strstrofs (Str (QI (t0)), Str (QI (F(OFS_RETURN))), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58848, "sprintf temps both"), F(OFS_RETURN), 2.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58848, "sprintf temps both"), bi::strstrofs (Str (QI (t0)), Str (QI (F(OFS_RETURN))), 0.0f), 2.0f);
 	// string a = ftos(7); // two temps alive at once: the first must survive the second
 	a = bi::ftos (7.0f).id ();
 	// string b = strcat("q", "7");
 	b = bi::strcat (QSTRS(55420, "q"), QSTRS(58852, "7")).id ();
 	// VR_SmallGib_TestStrstrofsCheck("older temp", strstrofs(a, "7", 0), 0);
-	bi::strstrofs (Str (a), QSTRS(58852, "7"), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58853, "older temp"), F(OFS_RETURN), 0.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58853, "older temp"), bi::strstrofs (Str (a), QSTRS(58852, "7"), 0.0f), 0.0f);
 	// VR_SmallGib_TestStrstrofsCheck("newer temp", strstrofs(b, "7", 0), 1);
-	bi::strstrofs (Str (b), QSTRS(58852, "7"), 0.0f);
-	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58854, "newer temp"), F(OFS_RETURN), 1.0f);
+	qc::VR_SmallGib_TestStrstrofsCheck(QSTR(58854, "newer temp"), bi::strstrofs (Str (b), QSTRS(58852, "7"), 0.0f), 1.0f);
 	// bprint(sprintf("strstrofs: %d passed, %d failed\n", vr_sgib_sso_pass, vr_sgib_sso_fail));
 	bi::bprint (bi::sprintf (QSTRS(58855, "strstrofs: %d passed, %d failed\n"), G->vr_sgib_sso_pass, G->vr_sgib_sso_fail));
 	// };
@@ -4782,12 +4751,10 @@ void VR_SmallGib_TestFrame ()
 			else if ((G->vr_sgib_test_step == 2.0f) && (t >= 3.5f))
 			{
 				// "(Pop Underfoot %g, from %g u/s)\n", vr_sgib_test_a, vr_sgib_test_b, VR_SmallGib_TestUnderfoot(),
-				F(OFS_RETURN) = qc::VR_SmallGib_TestUnderfoot();
 				// cvar_hget(cvarh_vr_smallgibs_stomp), cvar_hget(cvarh_vr_smallgibs_stomp_speed)));
-				t0 = F(OFS_RETURN);
+				t0 = qc::VR_SmallGib_TestUnderfoot();
 				t1 = qbi::cvar_hget(G->cvarh_vr_smallgibs_stomp);
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_smallgibs_stomp_speed);
-				bi::bprint (bi::sprintf (QSTRS(58888, "sgibtest: underfoot: %d lying under you, after an 8-unit dro..."), G->vr_sgib_test_a, G->vr_sgib_test_b, t0, t1, F(OFS_RETURN)));
+				bi::bprint (bi::sprintf (QSTRS(58888, "sgibtest: underfoot: %d lying under you, after an 8-unit dro..."), G->vr_sgib_test_a, G->vr_sgib_test_b, t0, t1, qbi::cvar_hget(G->cvarh_vr_smallgibs_stomp_speed)));
 				// vr_sgib_test = 0;
 				G->vr_sgib_test = 0.0f;
 			}
@@ -4828,8 +4795,7 @@ void VR_SmallGib_TestFrame ()
 					v0 = qbi::normalize(hm - E(G->self)->origin) * 600.0f;
 					Ent (inf).set (&qfields::velocity, v0);
 					// VR_Hit_Begin(QVR_HITKIND_NONE, -1, hm, normalize(hm - self.origin));
-					QSETV(OFS_RETURN, qbi::normalize(hm - E(G->self)->origin));
-					qc::VR_Hit_Begin(G->cVR_OffHand, -1.0f, hm, QV(OFS_RETURN));
+					qc::VR_Hit_Begin(G->cVR_OffHand, -1.0f, hm, qbi::normalize(hm - E(G->self)->origin));
 					// else
 					// self.weapon = k == 0 ? WID_SWORD : (k == 1 ? WID_AXE : (k == 2 ? WID_CROWBAR : WID_FIST));
 				}
@@ -4861,8 +4827,7 @@ void VR_SmallGib_TestFrame ()
 					}
 					game::self ().set (&qfields::weapon, ternary);
 					// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, hm, normalize(hm - self.origin));
-					QSETV(OFS_RETURN, qbi::normalize(hm - E(G->self)->origin));
-					qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, hm, QV(OFS_RETURN));
+					qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, hm, qbi::normalize(hm - E(G->self)->origin));
 					// T_Damage(m, inf, self, 20);
 				}
 				qc::T_Damage(m, inf, G->self.ofs (), 20.0f);
@@ -4880,15 +4845,13 @@ void VR_SmallGib_TestFrame ()
 				if (E(m)->vr_corpse == 2.0f)
 				{
 					// m.vr_corpse_hp = max(m.vr_corpse_hp, 1000);
-					F(OFS_RETURN) = qbi::max_(E(m)->vr_corpse_hp, 1000.0f);
-					Ent (m).set (&qfields::vr_corpse_hp, F(OFS_RETURN));
+					Ent (m).set (&qfields::vr_corpse_hp, qbi::max_(E(m)->vr_corpse_hp, 1000.0f));
 					// else
 					// m.health = max(m.health, 1000);
 				}
 				else
 				{
-					F(OFS_RETURN) = qbi::max_(E(m)->health, 1000.0f);
-					Ent (m).set (&qfields::health, F(OFS_RETURN));
+					Ent (m).set (&qfields::health, qbi::max_(E(m)->health, 1000.0f));
 					// vr_sgib_test_b++;
 				}
 				G->vr_sgib_test_b = G->vr_sgib_test_b + 1.0f;
@@ -4917,13 +4880,11 @@ void VR_SmallGib_TestFrame ()
 				// vector mid = (m.absmin + m.absmax) * 0.5;
 				mid = (E(m)->absmin + E(m)->absmax) * 0.5f;
 				// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, mid, normalize(mid - self.origin));
-				QSETV(OFS_RETURN, qbi::normalize(mid - E(G->self)->origin));
-				qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, mid, QV(OFS_RETURN));
+				qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, mid, qbi::normalize(mid - E(G->self)->origin));
 				// vr_dmg_dealonly = TRUE; // (a chainsaw's tick: VR_Chainsaw_Cut)
 				G->vr_dmg_dealonly = G->TRUE_;
 				// T_Damage(m, self, self, cvar_hget(cvarh_vr_chainsaw_damage) * frametime);
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_chainsaw_damage);
-				qc::T_Damage(m, G->self.ofs (), G->self.ofs (), F(OFS_RETURN) * G->frametime);
+				qc::T_Damage(m, G->self.ofs (), G->self.ofs (), qbi::cvar_hget(G->cvarh_vr_chainsaw_damage) * G->frametime);
 				// VR_Hit_End();
 				qc::VR_Hit_End();
 				// self.weapon = oldWeapon;
@@ -5195,8 +5156,7 @@ void VR_SmallGib_TestFrame ()
 				// tg.avelocity = '0 0 0';
 				Ent (tg).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 				// VR_Carry_Throw(tg, normalize(at - eye) * cvar_hget(cvarh_vr_test_throw_up_speed) * VRMetersToUnits());
-				QSETV(OFS_RETURN, qbi::normalize(at - eye));
-				v0 = QV(OFS_RETURN);
+				v0 = qbi::normalize(at - eye);
 				v0 = v0 * qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed);
 				v0 = v0 * qc::VRMetersToUnits();
 				qc::VR_Carry_Throw(tg, v0);
@@ -5264,9 +5224,8 @@ void VR_SmallGib_TestFrame ()
 					F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_gib_spawn_harmless);
 					bi::bprint (bi::sprintf (QSTRS(58899, "sgibtest: underfoot (%s): you lost %.0f health, the monsters..."), ternary_77538, t0, t1, G->vr_fling_gibhits, G->vr_fling_gibspared, F(OFS_RETURN)));
 					// vr_fling_drophits, vr_fling_dropspared, cvar_hget(cvarh_vr_prop_drop_grace),
-					F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_prop_drop_grace);
 					// cvar_hget(cvarh_vr_prop_drop_falls_only), cvar_hget(cvarh_vr_prop_drop_pass_inside)));
-					t0 = F(OFS_RETURN);
+					t0 = qbi::cvar_hget(G->cvarh_vr_prop_drop_grace);
 					t1 = qbi::cvar_hget(G->cvarh_vr_prop_drop_falls_only);
 					F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_prop_drop_pass_inside);
 					bi::bprint (bi::sprintf (QSTRS(58902, "sgibtest: underfoot drops: flung hits on you %d, spared %d (..."), G->vr_fling_drophits, G->vr_fling_dropspared, t0, t1, F(OFS_RETURN)));
@@ -5337,8 +5296,7 @@ void VR_SmallGib_TestFrame ()
 					if (t0 && t1)
 					{
 						// pg.vr_sgib_peak = vlen(pv);
-						F(OFS_RETURN) = qbi::vlen(pv);
-						Ent (pg).set (&qfields::vr_sgib_peak, F(OFS_RETURN));
+						Ent (pg).set (&qfields::vr_sgib_peak, qbi::vlen(pv));
 						// pg.vr_sgib_peakt = time - pg.vr_sgib_born;
 						Ent (pg).set (&qfields::vr_sgib_peakt, G->time - E(pg)->vr_sgib_born);
 					}

@@ -420,14 +420,9 @@ void ad_SUB_regen ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_regen);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_RESPAWN, 1, ad_ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = G->ad_SOUND_RESPAWN;
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(497924, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_RESPAWN, 1.0f, G->TRUE_);
 	// ad_item_reset();
-	QCPP_CALL(497925, 0, qct::ad_item_reset);
+	qc::ad_item_reset ();
 	// };
 }
 
@@ -742,8 +737,7 @@ void ad_item_restore ()
 			if (self->ad_frame_box == -1.0f)
 			{
 				t0 = qbi::random() * 6.0f;
-				F(OFS_RETURN) = qbi::rint(1.0f + t0);
-				self.set (&qfields::frame, F(OFS_RETURN));
+				self.set (&qfields::frame, qbi::rint(1.0f + t0));
 				// else if (self.ad_frame_box > 7) self.ad_frame_box = 1;
 			}
 			else if (self->ad_frame_box > 7.0f)
@@ -847,8 +841,7 @@ void ad_item_delay ()
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 			// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-			bi::pointcontents (E(G->self)->origin);
-			if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+			if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SOLID_)
 			{
 				// remove(self); return;
 				bi::remove (G->self);
@@ -1460,8 +1453,7 @@ void ad_item_healthvial ()
 	if (self->healamount < 1.0f)
 	{
 		t0 = QI(qbi::random() * 3.0f);
-		F(OFS_RETURN) = qbi::rint(2.0f + QF(t0));
-		self.set (&qfields::healamount, F(OFS_RETURN));
+		self.set (&qfields::healamount, qbi::rint(2.0f + QF(t0)));
 	}
 	// self.noise = ad_SOUND_HEAL05;
 	self.set (&qfields::noise, game::Str (G->ad_SOUND_HEAL05));
@@ -1497,7 +1489,7 @@ void ad_item_healthgem ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_healthgem);
 	// void() ad_item_healthgem = { ad_item_healthvial(); }
-	QCPP_CALL(498887, 0, qct::ad_item_healthvial);
+	qc::ad_item_healthvial ();
 }
 
 // ad/ad_items.qc:859
@@ -3151,8 +3143,7 @@ void ad_item_ammo_setup ()
 		bi::setorigin (G->self, self->oldorigin);
 	}
 	// self.skin = ad_item_skintype(self);
-	F(OFS_RETURN) = qc::ad_item_skintype(G->self.ofs ());
-	self.set (&qfields::skin, F(OFS_RETURN));
+	self.set (&qfields::skin, qc::ad_item_skintype(G->self.ofs ()));
 	// if (world.ad_no_item_rotate && self.angles_y == 0) self.angles_y = 360;
 	t0 = QI(E(G->world)->ad_no_item_rotate);
 	t1 = QF(t0) != 0.0f;
@@ -3174,8 +3165,7 @@ void ad_item_ammo_setup ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// setorigin(self.ad_attachment, self.origin);
@@ -3605,16 +3595,9 @@ void ad_key_touchbindmsg ()
 	const FnFrame frame (fnum::ad_key_touchbindmsg);
 	const Ent self = game::self ();
 	// sound (self.enemy, ad_CHAN_VOICE, ad_SOUND_TALK, 1, ad_ATTN_NORM);
-	F(OFS_PARM0) = self->enemy.bits ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = G->ad_SOUND_TALK;
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(500655, 5, qct::sound);
+	qc::sound (QI (self->enemy.bits ()), G->VR_ATT_DAGGER_, G->ad_SOUND_TALK, 1.0f, G->TRUE_);
 	// ad_centerprint(self.enemy, "Press 'i' Key to open Inventory\nTo see what \bArcane keys\b you have!\n");
-	F(OFS_PARM0) = self->enemy.bits ();
-	I(OFS_PARM1) = QSTR(68142, "Press 'i' Key to open Inventory\nTo see what ........... you ...");
-	QCPP_CALL(500658, 2, qct::ad_centerprint);
+	qc::ad_centerprint (QI (self->enemy.bits ()), QSTR(68142, "Press 'i' Key to open Inventory\nTo see what ........... you ..."));
 	// };
 }
 
@@ -7006,7 +6989,7 @@ void ad_weapon_hammer ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_weapon_hammer);
 	// void() ad_weapon_hammer = { ad_weapon_upgrade_axe(); };
-	QCPP_CALL(504053, 0, qct::ad_weapon_upgrade_axe);
+	qc::ad_weapon_upgrade_axe ();
 }
 
 // ad/ad_items.qc:4265
@@ -7015,7 +6998,7 @@ void ad_weapon_plasmagun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_weapon_plasmagun);
 	// void() ad_weapon_plasmagun = { ad_weapon_upgrade_lg(); };
-	QCPP_CALL(504055, 0, qct::ad_weapon_upgrade_lg);
+	qc::ad_weapon_upgrade_lg ();
 }
 
 // ad/ad_items.qc:4268
@@ -7034,7 +7017,7 @@ void ad_item_artifact_trinity ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_artifact_trinity);
 	// void() ad_item_artifact_trinity = { ad_item_artifact_nail_piercer(); };
-	QCPP_CALL(504060, 0, qct::ad_item_artifact_nail_piercer);
+	qc::ad_item_artifact_nail_piercer ();
 }
 
 // ad/ad_items.qc:4274
@@ -7043,7 +7026,7 @@ void ad_item_artifact_cross ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_artifact_cross);
 	// void() ad_item_artifact_cross = { ad_item_artifact_blastbelt(); };
-	QCPP_CALL(504062, 0, qct::ad_item_artifact_blastbelt);
+	qc::ad_item_artifact_blastbelt ();
 }
 } // namespace qc
 

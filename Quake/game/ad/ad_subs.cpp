@@ -117,8 +117,7 @@ void ad_TargetMovedir (int ad_targ, float ad_return_target)
 			ad_angle_dest_origin = E(ad_angle_dest)->origin;
 			// self.movedir = normalize(ad_angle_dest_origin - ad_targ_origin);
 		}
-		QSETV(OFS_RETURN, qbi::normalize(ad_angle_dest_origin - ad_targ_origin));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(ad_angle_dest_origin - ad_targ_origin));
 		// if (ad_return_target) {
 		if (ad_return_target != 0.0f)
 		{
@@ -137,9 +136,7 @@ void ad_TargetMovedirReturn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_TargetMovedirReturn);
 	// void() ad_TargetMovedirReturn = { ad_TargetMovedir(self, ad_TRUE); };
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(444474, 2, qct::ad_TargetMovedir);
+	qc::ad_TargetMovedir (G->self.ofs (), G->TRUE_);
 }
 
 // ad/ad_subs.qc:63
@@ -461,7 +458,7 @@ void ad_DelayThink ()
 	// ad_activator = self.enemy;
 	G->ad_activator = self->enemy;
 	// ad_SUB_UseTargets ();
-	QCPP_CALL(444751, 0, qct::ad_SUB_UseTargets);
+	qc::ad_SUB_UseTargets ();
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(444753, 1, 14); // remove

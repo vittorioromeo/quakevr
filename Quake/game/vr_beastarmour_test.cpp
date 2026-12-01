@@ -1842,8 +1842,7 @@ void VR_BAT_RecordA (float i, int e, float kind)
 	// vector at = VR_BAT_LimbAt(e);
 	at = qc::VR_BAT_LimbAt(e);
 	// float gap = vlen(limbpiece(e, 0, 10) - limbpiece(e, VR_BAT_PairB(kind), 10));
-	bi::limbpiece (Ent (e), 0.0f, 10.0f);
-	v0 = QV(OFS_RETURN);
+	v0 = bi::limbpiece (Ent (e), 0.0f, 10.0f);
 	F(OFS_RETURN) = qc::VR_BAT_PairB(kind);
 	gap = qbi::vlen(v0 - bi::limbpiece (Ent (e), F(OFS_RETURN), 10.0f));
 	// if(i == 0) { vr_bat_was0 = at; vr_bat_gap0 = gap; }
@@ -2672,8 +2671,7 @@ void VR_BAT_Frame (float req)
 			// float moved = vlen(VR_BAT_LimbAt(e) - was);
 			moved = qbi::vlen(qc::VR_BAT_LimbAt(e) - was);
 			// float gap = vlen(limbpiece(e, 0, 10) - limbpiece(e, VR_BAT_PairB(i), 10));
-			bi::limbpiece (Ent (e), 0.0f, 10.0f);
-			v0 = QV(OFS_RETURN);
+			v0 = bi::limbpiece (Ent (e), 0.0f, 10.0f);
 			F(OFS_RETURN) = qc::VR_BAT_PairB(i);
 			gap = qbi::vlen(v0 - bi::limbpiece (Ent (e), F(OFS_RETURN), 10.0f));
 			// VR_Test_Check(moved > 0.5 && moved < 40, sprintf("%s: a limb's piece follows frame %g -> %g (moved %g)", e.classname,
@@ -2773,8 +2771,7 @@ s279315:
 			// float made = vr_ar_debris_made;
 			made = G->vr_ar_debris_made;
 			// d = VR_BAT_Hit(e, limbpiece(e, 1, 10), 400);
-			bi::limbpiece (Ent (e), 1.0f, 10.0f);
-			d = qc::VR_BAT_Hit(e, QV(OFS_RETURN), 400.0f);
+			d = qc::VR_BAT_Hit(e, bi::limbpiece (Ent (e), 1.0f, 10.0f), 400.0f);
 			// VR_Test_Check(!VR_AgArmor_On(e, 1) && vr_ar_debris_made > made && d == 0,
 			t0 = !qc::VR_AgArmor_On(e, 1.0f);
 			t0 = t0 && (G->vr_ar_debris_made > made);
@@ -2795,8 +2792,7 @@ s279315:
 			i = i + 1.0f;
 		}
 		// cvar_set("vr_agarmor_rule", ftos(vr_bat_rule));
-		bi::ftos (G->vr_bat_rule);
-		bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_bat_rule).bits ())));
 		// float s0 = cvar_hget(cvarh_vr_agarmor_skill3), s1 = cvar_hget(cvarh_vr_agarmor_skill3_pieces), sk = cvar_hget(cvarh_skill);
 		s0 = qbi::cvar_hget(G->cvarh_vr_agarmor_skill3);
 		s1 = qbi::cvar_hget(G->cvarh_vr_agarmor_skill3_pieces);
@@ -2822,14 +2818,11 @@ s279315:
 		// remove(e);
 		bi::remove (Ent (e));
 		// cvar_set("vr_agarmor_skill3", ftos(s0));
-		bi::ftos (s0);
-		bi::cvar_set (QSTRS(51206, "vr_agarmor_skill3"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51206, "vr_agarmor_skill3"), Str (QI (bi::ftos (s0).bits ())));
 		// cvar_set("vr_agarmor_skill3_pieces", ftos(s1));
-		bi::ftos (s1);
-		bi::cvar_set (QSTRS(51207, "vr_agarmor_skill3_pieces"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51207, "vr_agarmor_skill3_pieces"), Str (QI (bi::ftos (s1).bits ())));
 		// cvar_set("skill", ftos(sk));
-		bi::ftos (sk);
-		bi::cvar_set (QSTRS(51107, "skill"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51107, "skill"), Str (QI (bi::ftos (sk).bits ())));
 		// vr_bat_dead0 = vr_bat_e0.origin;
 		G->vr_bat_dead0 = E(G->vr_bat_e0)->origin;
 		// vr_bat_dead1 = vr_bat_e1.origin;
@@ -2929,8 +2922,7 @@ s279315:
 	if (G->vr_bat_state == 9.0f)
 	{
 		// cvar_set("vr_agarmor_rule", ftos(vr_bat_rule));
-		bi::ftos (G->vr_bat_rule);
-		bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_bat_rule).bits ())));
 		// for(i = 0; i < 4; i++)
 		i = 0.0f;
 		for (;;)
@@ -3305,8 +3297,7 @@ void VR_DLT_Frame (float req)
 			qc::VR_Test_Check(G->vr_dlt_flew, QI(F(OFS_RETURN)));
 		}
 		// localcmd(sprintf("vr_drawnlerp_watch 0 \"%s at %s\"\n", VR_DLT_Name(vr_dlt_case), vr_dlt_case < VR_DLT_CASES ? "0.25x" : "1x"));
-		I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case);
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(QF (qc::VR_DLT_Name(G->vr_dlt_case)));
 		if (G->vr_dlt_case < G->AID_PLASMA_)
 		{
 			ternary_77504 = QSTR(58981, "0.25x");
@@ -3317,8 +3308,7 @@ void VR_DLT_Frame (float req)
 		}
 		bi::localcmd (bi::sprintf (QSTRS(58980, "vr_drawnlerp_watch 0 \"%s at %s\"\n"), t1, ternary_77504));
 		// localcmd(sprintf("vr_drawnhits_check 0 \"%s at %s\"\n", VR_DLT_Name(vr_dlt_case), vr_dlt_case < VR_DLT_CASES ? "0.25x" : "1x"));
-		I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case);
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(QF (qc::VR_DLT_Name(G->vr_dlt_case)));
 		if (G->vr_dlt_case < G->AID_PLASMA_)
 		{
 			ternary_77505 = QSTR(58981, "0.25x");
@@ -3430,14 +3420,11 @@ void VR_DLT_Frame (float req)
 			return;
 		}
 		// cvar_set("vr_timescale", ftos(vr_dlt_scale0));
-		bi::ftos (G->vr_dlt_scale0);
-		bi::cvar_set (QSTRS(53366, "vr_timescale"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53366, "vr_timescale"), Str (QI (bi::ftos (G->vr_dlt_scale0).bits ())));
 		// cvar_set("vr_timescale_ramp", ftos(vr_dlt_ramp0));
-		bi::ftos (G->vr_dlt_ramp0);
-		bi::cvar_set (QSTRS(53367, "vr_timescale_ramp"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53367, "vr_timescale_ramp"), Str (QI (bi::ftos (G->vr_dlt_ramp0).bits ())));
 		// cvar_set("vr_knockdown_chance", ftos(vr_dlt_kd0));
-		bi::ftos (G->vr_dlt_kd0);
-		bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (bi::ftos (G->vr_dlt_kd0).bits ())));
 		// p.flags = p.flags - (p.flags & (FL_NOTARGET | FL_GODMODE));
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
 		Ent (p).set (&qfields::flags, t0);
@@ -3539,8 +3526,7 @@ void VR_ARC_Frame (float req)
 			// entity g = VR_BAT_Spawn(p, 1, (i - row * 5 - 2) * 72, 320 + row * 110, 0);
 			g_ = qc::VR_BAT_Spawn(p, 1.0f, ((i - (row * 5.0f)) - 2.0f) * 72.0f, 320.0f + (row * 110.0f), 0.0f);
 			// VR_AgArmor_Give(g, 2, VR_BAT_Slots(1));
-			F(OFS_RETURN) = qc::VR_BAT_Slots(1.0f);
-			qc::VR_AgArmor_Give(g_, 2.0f, F(OFS_RETURN));
+			qc::VR_AgArmor_Give(g_, 2.0f, qc::VR_BAT_Slots(1.0f));
 			// entity oself = self;
 			oself = G->self.ofs ();
 			// self = g;
@@ -3776,8 +3762,7 @@ float VR_TTK_Type (float s)
 		ternary = 0.0f;
 		return ternary;
 	}
-	F(OFS_RETURN) = qbi::floor(qc::VR_AgArmor_SkillValue(s, 1.0f));
-	ternary = qbi::max_(1.0f, qbi::min_(3.0f, F(OFS_RETURN)));
+	ternary = qbi::max_(1.0f, qbi::min_(3.0f, qbi::floor(qc::VR_AgArmor_SkillValue(s, 1.0f))));
 	return ternary;
 }
 

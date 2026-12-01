@@ -191,8 +191,7 @@ void ad_DPP_blood_trail (int ad_gibent)
 	if (E(ad_gibent)->ad_gibtype == G->TRUE_)
 	{
 		// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRSBLOOD);
-		bi::particleeffectnum (Str (G->ad_DPP_TRSBLOOD));
-		Ent (ad_gibent).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+		Ent (ad_gibent).set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRSBLOOD)));
 		// };
 		return;
 	}
@@ -218,14 +217,12 @@ void ad_DPP_blood_trail (int ad_gibent)
 	if (E(ad_gibent)->ad_gibtype == G->MOVETYPE_BOUNCE_)
 	{
 		// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRPBLOOD);
-		bi::particleeffectnum (Str (G->ad_DPP_TRPBLOOD));
-		Ent (ad_gibent).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+		Ent (ad_gibent).set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRPBLOOD)));
 		// };
 		return;
 	}
 	// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRBLOOD);
-	bi::particleeffectnum (Str (G->ad_DPP_TRBLOOD));
-	Ent (ad_gibent).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+	Ent (ad_gibent).set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRBLOOD)));
 	// };
 }
 
@@ -1083,8 +1080,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 				// if (pointcontents(ad_gibitem.oldorigin) == ad_CONTENT_WATER) {
 			}
 		}
-		bi::pointcontents (E(G->ad_gibitem)->oldorigin);
-		if (F(OFS_RETURN) == G->CONTENT_WATER_)
+		if (bi::pointcontents (E(G->ad_gibitem)->oldorigin) == G->CONTENT_WATER_)
 		{
 			// ad_gibitem.gravity = 0.35;
 			Ent (G->ad_gibitem).set (&qfields::gravity, 0.349999994f);
@@ -1258,11 +1254,9 @@ void ad_monster_ThrowGib ()
 	else if (E(G->self)->ad_classgroup == G->ad_CG_SPIDER)
 	{
 		// ad_ThrowGib(4, rint(random()*3));
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-		qc::ad_ThrowGib(4.0f, F(OFS_RETURN));
+		qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 3.0f));
 		// ad_ThrowGib(11, rint(random()*2));
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-		qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
+		qc::ad_ThrowGib(11.0f, qbi::rint(qbi::random() * 2.0f));
 		// else if (self.ad_classtype ==  ad_CT_MONELF) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONELF)
@@ -1408,8 +1402,7 @@ void ad_monster_ThrowGib ()
 		if (E(G->self)->ad_blockudeath != 0.0f)
 		{
 			// ad_ThrowGib(3, rint(random()*2));
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-			qc::ad_ThrowGib(3.0f, F(OFS_RETURN));
+			qc::ad_ThrowGib(3.0f, qbi::rint(qbi::random() * 2.0f));
 			// else if (random()<0.5) ad_ThrowGib(2, 1);
 		}
 		else
@@ -1434,8 +1427,7 @@ void ad_monster_ThrowGib ()
 		if (E(G->self)->max_health == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			// ad_ThrowGib(4, rint(random()*4));
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
-			qc::ad_ThrowGib(4.0f, F(OFS_RETURN));
+			qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 4.0f));
 			// else ad_ThrowGib(25, 1);
 		}
 		else

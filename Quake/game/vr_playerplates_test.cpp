@@ -444,8 +444,7 @@ void VR_PPT_Hits (int p)
 	// VR_ART_SplitCheckBy(VR_Test_Check, "your plates, vr_agarmor_split 0", "progs/vrbody.mdl", 0);
 	qc::VR_ART_SplitCheckBy(G->VR_Test_Check.num (), QSTR(59539, "your plates, vr_agarmor_split 0"), QSTR(57956, "progs/vrbody.mdl"), 0.0f);
 	// cvar_set("vr_agarmor_split", ftos(split0));
-	bi::ftos (split0);
-	bi::cvar_set (QSTRS(51209, "vr_agarmor_split"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51209, "vr_agarmor_split"), Str (QI (bi::ftos (split0).bits ())));
 	// VR_PPT_Set(p, 1, 100);
 	qc::VR_PPT_Set(p, 1.0f, 100.0f);
 	// VR_PP_Frame(p);
@@ -1227,8 +1226,7 @@ void VR_PPT_Shots (int p)
 		}
 		bi::localcmd (Str (ternary_77505));
 		// VR_PPT_To(1, rint(0.8 * 72));
-		F(OFS_RETURN) = qbi::rint(57.6000023f);
-		qc::VR_PPT_To(1.0f, F(OFS_RETURN));
+		qc::VR_PPT_To(1.0f, qbi::rint(57.6000023f));
 		// };
 		return;
 	}
@@ -1236,12 +1234,9 @@ void VR_PPT_Shots (int p)
 	if (G->vr_ppt_s == 1.0f)
 	{
 		// dprint(sprintf("ppshot: %g: drawn %g, coming %g, eyes %g, head %g\n", vr_ppt_shot, VR_PPT_Client(p, 10), VR_PPT_Client(p, 11), VR_PPT_Client(p, 15), VR_PPT_Clie
-		F(OFS_RETURN) = qc::VR_PPT_Client(p, 10.0f);
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_PPT_Client(p, 11.0f);
-		t1 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_PPT_Client(p, 15.0f);
-		t2 = F(OFS_RETURN);
+		t0 = qc::VR_PPT_Client(p, 10.0f);
+		t1 = qc::VR_PPT_Client(p, 11.0f);
+		t2 = qc::VR_PPT_Client(p, 15.0f);
 		F(OFS_RETURN) = qc::VR_PPT_Client(p, 16.0f);
 		bi::dprint (bi::sprintf (QSTRS(59570, "ppshot: %g: drawn %g, coming %g, eyes %g, head %g\n"), G->vr_ppt_shot, t0, t1, t2, F(OFS_RETURN)));
 		// localcmd("screenshot\n");
@@ -1820,8 +1815,7 @@ void VR_PPT_Look (int p)
 					}
 					base = ternary_77523;
 					// float made = VR_PPT_Halves(p, base, k % 2);
-					F(OFS_RETURN) = qc::mod(k, 2.0f);
-					made = qc::VR_PPT_Halves(p, base, F(OFS_RETURN));
+					made = qc::VR_PPT_Halves(p, base, qc::mod(k, 2.0f));
 					// dprint(sprintf("ppshot: halves of %s: %g made\n", base, made));
 					bi::dprint (bi::sprintf (QSTRS(59587, "ppshot: halves of %s: %g made\n"), base, made));
 					// else
@@ -1846,8 +1840,7 @@ void VR_PPT_Look (int p)
 				// vr_ppt_at1 = vr_ppt_g1.origin;
 				G->vr_ppt_at1 = E(G->vr_ppt_g1)->origin;
 				// VR_PPT_To(6, rint(1.3 * 72));
-				F(OFS_RETURN) = qbi::rint(93.5999985f);
-				qc::VR_PPT_To(6.0f, F(OFS_RETURN));
+				qc::VR_PPT_To(6.0f, qbi::rint(93.5999985f));
 				// return;
 				return;
 			}
@@ -1936,8 +1929,7 @@ void VR_PPT_Look (int p)
 				// localcmd("vr_mock_camera 0 0.95 -0.9 0 0\n");
 				bi::localcmd (QSTRS(59574, "vr_mock_camera 0 0.95 -0.9 0 0\n"));
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, floor(k / 2), 3, 0, 100);
-				F(OFS_RETURN) = qbi::floor(k / 2.0f);
-				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, F(OFS_RETURN), 3.0f, 0.0f, 100.0f));
+				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, qbi::floor(k / 2.0f), 3.0f, 0.0f, 100.0f));
 				// if(k % 2)
 				t0 = qc::mod(k, 2.0f) != 0.0f;
 				if (QI(t0))
@@ -1966,8 +1958,7 @@ s298694:
 		// vr_ppt_at2 = vr_ppt_g2.origin;
 		G->vr_ppt_at2 = E(G->vr_ppt_g2)->origin;
 		// VR_PPT_To(1, rint(1.3 * 72));
-		F(OFS_RETURN) = qbi::rint(93.5999985f);
-		qc::VR_PPT_To(1.0f, F(OFS_RETURN));
+		qc::VR_PPT_To(1.0f, qbi::rint(93.5999985f));
 		// };
 		return;
 	}
@@ -2078,8 +2069,7 @@ s298694:
 s298806:
 		bi::dprint (bi::sprintf (QSTRS(59599, "ppshot: split %g: %g plates split so far, %g debris made\n"), k, G->vr_ar_split_made, G->vr_ar_debris_made));
 		// VR_PPT_To(1, rint(1.5 * 72));
-		F(OFS_RETURN) = qbi::rint(108.0f);
-		qc::VR_PPT_To(1.0f, F(OFS_RETURN));
+		qc::VR_PPT_To(1.0f, qbi::rint(108.0f));
 		// };
 		return;
 	}
@@ -2347,11 +2337,9 @@ void VR_PP_TestFrame ()
 			// VR_PPT_Crooked(p);
 			qc::VR_PPT_Crooked(p);
 			// cvar_set("scratch1", ftos(vr_ppt_mask));
-			bi::ftos (G->vr_ppt_mask);
-			bi::cvar_set (QSTRS(51103, "scratch1"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51103, "scratch1"), Str (QI (bi::ftos (G->vr_ppt_mask).bits ())));
 			// cvar_set("scratch2", ftos(VR_PPT_Client(p, 14)));
-			bi::ftos (qc::VR_PPT_Client(p, 14.0f));
-			bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (bi::ftos (qc::VR_PPT_Client(p, 14.0f)).bits ())));
 			// bprint(sprintf("pplevel: leaving with mask %g, armour %g\n", vr_ppt_mask, p.armorvalue));
 			bi::bprint (bi::sprintf (QSTRS(59614, "pplevel: leaving with mask %g, armour %g\n"), G->vr_ppt_mask, E(p)->armorvalue));
 			// localcmd("wait; wait; changelevel e1m1; wait; vr_pp_test 30\n");
@@ -2531,8 +2519,7 @@ void VR_PP_TestFrame ()
 			t1 = QI(qc::VR_PPT_Client(p, 11.0f) == 0.0f);
 		}
 		t0 = t0 && QF(t1);
-		F(OFS_RETURN) = qc::VR_PPT_Client(p, 14.0f);
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(qc::VR_PPT_Client(p, 14.0f));
 		F(OFS_RETURN) = qc::VR_PPT_Client(p, 11.0f);
 		bi::sprintf (QSTRS(59620, "no morph for it (begun %g, was %g; coming %g)"), t1, begun, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));

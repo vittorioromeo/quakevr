@@ -132,8 +132,7 @@ void VR_BG_Hold ()
 	// v.velocity = '0 0 0';
 	Ent (v).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// v.v_angle = v.angles = vectoangles(vr_dmt_human.origin - vr_bt_spot);
-	bi::vectoangles (E(G->vr_dmt_human)->origin - G->vr_bt_spot);
-	Ent (v).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (v).set (&qfields::angles, bi::vectoangles (E(G->vr_dmt_human)->origin - G->vr_bt_spot));
 	Ent (v).set (&qfields::v_angle, QV(OFS_RETURN));
 	// v.fixangle = TRUE;
 	Ent (v).set (&qfields::fixangle, G->TRUE_);
@@ -250,11 +249,9 @@ void VR_BG_Grab (float ask)
 	// him.velocity = wasBody;
 	Ent (him).set (&qfields::velocity, wasBody);
 	// cvar_set("vr_player_disarm_pvp", ftos(pvp));
-	bi::ftos (pvp);
-	bi::cvar_set (QSTRS(52787, "vr_player_disarm_pvp"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52787, "vr_player_disarm_pvp"), Str (QI (bi::ftos (pvp).bits ())));
 	// cvar_set("vr_player_disarm_grab", ftos(grab));
-	bi::ftos (grab);
-	bi::cvar_set (QSTRS(52783, "vr_player_disarm_grab"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52783, "vr_player_disarm_grab"), Str (QI (bi::ftos (grab).bits ())));
 	// WeaponIdToWeaponName(gun), gap, cvar_hget(cvarh_vr_player_disarm_reach) * 0.01 * VRMetersToUnits());
 	I(OFS_RETURN) = qc::WeaponIdToWeaponName(gun);
 	t2 = F(OFS_RETURN);

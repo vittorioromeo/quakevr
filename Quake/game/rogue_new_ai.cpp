@@ -115,16 +115,14 @@ void ai_orbit (int destEnt, float radius, glm::vec3 offset)
 	if (dist < 50.0f)
 	{
 		// self.velocity = normalize(dir);
-		QSETV(OFS_RETURN, qbi::normalize(dir));
-		self.set (&qfields::velocity, QV(OFS_RETURN));
+		self.set (&qfields::velocity, qbi::normalize(dir));
 		// self.velocity = self.velocity * 150;
 		self.set (&qfields::velocity, self->velocity * 150.0f);
 		// };
 		return;
 	}
 	// self.velocity = normalize(dir);
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	self.set (&qfields::velocity, QV(OFS_RETURN));
+	self.set (&qfields::velocity, qbi::normalize(dir));
 	// self.velocity = self.velocity * 500;
 	self.set (&qfields::velocity, self->velocity * 500.0f);
 	// };

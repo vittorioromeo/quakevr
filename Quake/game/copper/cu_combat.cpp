@@ -54,9 +54,7 @@ void cu_killed_monster ()
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->SVC_KILLEDMONSTER_;
-	QCPP_CALL(787271, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 	// }
 }
 
@@ -624,8 +622,7 @@ void cu_T_ReactToDamage (int cu_attacker)
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{
-				bi::pointcontents (E(cu_attacker)->origin);
-				t1 = F(OFS_RETURN) > G->CONTENT_WATER_;
+				t1 = bi::pointcontents (E(cu_attacker)->origin) > G->CONTENT_WATER_;
 			}
 			if (t0 && t1)
 			{
@@ -688,8 +685,7 @@ void cu_T_Damage (int cu_targ, int cu_inflictor, int cu_attacker, float cu_damag
 	// cu_T_DamageApply(cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
 	qc::cu_T_DamageApply(cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
 	// cu_targ.cu_customflags = cu_not(cu_targ.cu_customflags, cu_CFL_AXEHITME | cu_CFL_ZAPPED);
-	F(OFS_RETURN) = qc::cu_not(E(cu_targ)->cu_customflags, 6.0f);
-	Ent (cu_targ).set (&qfields::cu_customflags, F(OFS_RETURN));
+	Ent (cu_targ).set (&qfields::cu_customflags, qc::cu_not(E(cu_targ)->cu_customflags, 6.0f));
 	// }
 }
 
@@ -906,8 +902,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		}
 		// cu_damage = cu_max(1, floor(cu_damage));
 	}
-	F(OFS_RETURN) = qbi::floor(cu_damage);
-	cu_damage = qc::cu_max(1.0f, F(OFS_RETURN));
+	cu_damage = qc::cu_max(1.0f, qbi::floor(cu_damage));
 	// cu_save = cu_ArmorSave(cu_targ, cu_damage, cu_dmgtype);
 	cu_save = qc::cu_ArmorSave(cu_targ, cu_damage, cu_dmgtype);
 	// cu_targ.armorvalue = cu_targ.armorvalue - cu_save;
@@ -937,8 +932,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		Ent (cu_targ).set (&qfields::dmg_inflictor, Ent (cu_inflictor));
 	}
 	// cu_targ.health = ceil(cu_targ.health - cu_take); // be an integer dammit
-	F(OFS_RETURN) = qbi::ceil(E(cu_targ)->health - cu_take);
-	Ent (cu_targ).set (&qfields::health, F(OFS_RETURN));
+	Ent (cu_targ).set (&qfields::health, qbi::ceil(E(cu_targ)->health - cu_take));
 	// if (cu_targ.health <= 0)
 	if (E(cu_targ)->health <= 0.0f)
 	{
@@ -1142,8 +1136,7 @@ float cu_T_Heal (int cu_e, float cu_healamt, float cu_overheal)
 		// sprint(cu_e, "You are healed by ");
 		qc::sprint(cu_e, QSTR(75711, "You are healed by "));
 		// sprint(cu_e, ftos(cu_healamt));
-		bi::ftos (cu_healamt);
-		qc::sprint(cu_e, QI(F(OFS_RETURN)));
+		qc::sprint(cu_e, QI(bi::ftos (cu_healamt).bits ()));
 		// sprint(cu_e, "\n");
 		qc::sprint(cu_e, QSTR(53510, "\n"));
 		// stuffcmd (cu_e, "bf\n");

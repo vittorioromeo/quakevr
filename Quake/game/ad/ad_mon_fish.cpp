@@ -130,7 +130,7 @@ void ad_f_stand1 ()
 	const FnFrame frame (fnum::ad_f_stand1);
 	// void() ad_f_stand1 = [ $swim1, ad_f_swim ] { ad_ai_stand();};
 	QCPP_STATE(39.0f, G->ad_f_swim);
-	QCPP_CALL(539046, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_fish.qc:67
@@ -140,7 +140,7 @@ void ad_f_standS1 ()
 	const FnFrame frame (fnum::ad_f_standS1);
 	// void() ad_f_standS1 = [ $swimS1, ad_f_swim ] { ad_ai_stand(); };
 	QCPP_STATE(105.0f, G->ad_f_swim);
-	QCPP_CALL(539049, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_fish.qc:69
@@ -170,8 +170,7 @@ void ad_f_walk1 ()
 	const FnFrame frame (fnum::ad_f_walk1);
 	// void() ad_f_walk1 = [ $swim1, ad_f_swim ] { ad_ai_walk(self.ad_move_state_y);};
 	QCPP_STATE(39.0f, G->ad_f_swim);
-	F(OFS_PARM0) = E(G->self)->ad_move_state.y;
-	QCPP_CALL(539065, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (E(G->self)->ad_move_state.y);
 }
 
 // ad/ad_mon_fish.qc:77
@@ -181,8 +180,7 @@ void ad_f_walkS1 ()
 	const FnFrame frame (fnum::ad_f_walkS1);
 	// void() ad_f_walkS1 = [ $swimS1, ad_f_swim ] { ad_ai_walk(self.ad_move_state_y);};
 	QCPP_STATE(105.0f, G->ad_f_swim);
-	F(OFS_PARM0) = E(G->self)->ad_move_state.y;
-	QCPP_CALL(539069, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (E(G->self)->ad_move_state.y);
 }
 
 // ad/ad_mon_fish.qc:79
@@ -212,8 +210,7 @@ void ad_f_run1 ()
 	const FnFrame frame (fnum::ad_f_run1);
 	// void() ad_f_run1 = [ $swim1, ad_f_swim ] { ad_ai_run(self.ad_move_state_z);};
 	QCPP_STATE(39.0f, G->ad_f_swim);
-	F(OFS_PARM0) = E(G->self)->ad_move_state.z;
-	QCPP_CALL(539085, 1, qct::ad_ai_run);
+	qc::ad_ai_run (E(G->self)->ad_move_state.z);
 }
 
 // ad/ad_mon_fish.qc:87
@@ -223,8 +220,7 @@ void ad_f_runS1 ()
 	const FnFrame frame (fnum::ad_f_runS1);
 	// void() ad_f_runS1 = [ $swimS1, ad_f_swim ] { ad_ai_run(self.ad_move_state_z);};
 	QCPP_STATE(105.0f, G->ad_f_swim);
-	F(OFS_PARM0) = E(G->self)->ad_move_state.z;
-	QCPP_CALL(539089, 1, qct::ad_ai_run);
+	qc::ad_ai_run (E(G->self)->ad_move_state.z);
 }
 
 // ad/ad_mon_fish.qc:89
@@ -475,7 +471,7 @@ void ad_f_deathend ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_deathend);
 	// void() ad_f_deathend = { ad_monster_deadbody_check(); };
-	QCPP_CALL(539263, 0, qct::ad_monster_deadbody_check);
+	qc::ad_monster_deadbody_check ();
 }
 
 // ad/ad_mon_fish.qc:177
@@ -545,8 +541,7 @@ void ad_fish_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fish_die);
 	// if (pointcontents(self.origin) == ad_CONTENT_WATER) self.gravity = 0.25;
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_WATER_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_WATER_)
 	{
 		game::self ().set (&qfields::gravity, 0.25f);
 	}

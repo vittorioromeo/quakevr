@@ -265,8 +265,7 @@ void VR_DDT_Arm (int p)
 		// setHolsterWeapon(hs, wid);
 		qc::setHolsterWeapon(hs, wid);
 		// setHolsterWeaponFlags(hs, VR_DDT_Flags(s));
-		F(OFS_RETURN) = qc::VR_DDT_Flags(s);
-		qc::setHolsterWeaponFlags(hs, F(OFS_RETURN));
+		qc::setHolsterWeaponFlags(hs, qc::VR_DDT_Flags(s));
 		// setHolsterWeaponModel(hs, WeaponIdToModel(wid, VR_DDT_Flags(s)));
 		F(OFS_RETURN) = qc::VR_DDT_Flags(s);
 		I(OFS_RETURN) = qc::WeaponIdToModel(wid, F(OFS_RETURN));
@@ -526,8 +525,7 @@ void VR_DeathDropTest_Frame ()
 	if (ask == 21.0f)
 	{
 		// if(VR_Player() == world)
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		if (I(OFS_RETURN) == G->world.ofs ())
+		if (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () == G->world.ofs ())
 		{
 			// return; // (kept until the player is in)
 			return;

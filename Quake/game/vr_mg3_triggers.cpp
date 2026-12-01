@@ -1393,8 +1393,7 @@ void MG3_BossEnding ()
 			frame.loop ();
 			if (!p) goto s193012;
 			// p.max_health = VR_MaxHealth(p);
-			F(OFS_RETURN) = qc::VR_MaxHealth(p);
-			Ent (p).set (&qfields::max_health, F(OFS_RETURN));
+			Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(p));
 			// p.health = p.max_health;
 			Ent (p).set (&qfields::health, E(p)->max_health);
 			// p = VR_NextPlayer(p);
@@ -1422,7 +1421,7 @@ void MG3_ShubEnding ()
 	// MG_intermissiontext = "$map_dopa_endtext_final"; // (upstream's choice of text)
 	G->MG_intermissiontext = game::Str (QSTR(56924, "$map_dopa_endtext_final"));
 	// execute_changelevel();
-	QCPP_CALL(193017, 0, qct::execute_changelevel);
+	qc::execute_changelevel ();
 	// };
 }
 } // namespace qc

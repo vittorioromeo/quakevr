@@ -174,8 +174,7 @@ void rubble_throw ()
 	// rubble.velocity = throw * 300;
 	Ent (rubble).set (&qfields::velocity, throw_ * 300.0f);
 	// setmodel(rubble, VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	I(OFS_RETURN) = qc::VR_ModelOr(QSTR(62442, "progs/rubble.mdl"), QSTR(55056, "progs/vr_rock4.mdl"));
-	bi::setmodel (Ent (rubble), Str (QI (F(OFS_RETURN))));
+	bi::setmodel (Ent (rubble), Str (QI (QF (qc::VR_ModelOr(QSTR(62442, "progs/rubble.mdl"), QSTR(55056, "progs/vr_rock4.mdl"))))));
 	// setsize(rubble, '-16 -16 -16', '16 16 16');
 	bi::setsize (Ent (rubble), glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// setorigin(rubble, self.origin);

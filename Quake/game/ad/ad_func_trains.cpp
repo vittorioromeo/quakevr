@@ -328,8 +328,7 @@ void ad_func_train_next ()
 				goto s524758;
 			}
 			// self.ad_oldenemy = find (world, target, self.ad_movetarget.targetname);
-			bi::find (G->world, fld::target, E(E(G->self)->ad_movetarget)->targetname);
-			game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			game::self ().set (&qfields::ad_oldenemy, bi::find (G->world, fld::target, E(E(G->self)->ad_movetarget)->targetname));
 			// while(self.ad_oldenemy) {
 			for (;;)
 			{
@@ -346,8 +345,7 @@ void ad_func_train_next ()
 					// else self.ad_oldenemy = find(self.ad_oldenemy, target, self.ad_movetarget.targetname);
 					continue;
 				}
-				bi::find (E(G->self)->ad_oldenemy, fld::target, E(E(G->self)->ad_movetarget)->targetname);
-				game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+				game::self ().set (&qfields::ad_oldenemy, bi::find (E(G->self)->ad_oldenemy, fld::target, E(E(G->self)->ad_movetarget)->targetname));
 			}
 			// }
 		}
@@ -362,8 +360,7 @@ void ad_func_train_next ()
 		}
 		else
 		{
-			bi::find (G->world, fld::targetname, E(E(G->self)->ad_movetarget)->target);
-			game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			game::self ().set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, E(E(G->self)->ad_movetarget)->target));
 			// while(self.ad_oldenemy) {
 			for (;;)
 			{
@@ -380,8 +377,7 @@ void ad_func_train_next ()
 					// else self.ad_oldenemy = find(self.ad_oldenemy, targetname, self.ad_movetarget.target);
 					continue;
 				}
-				bi::find (E(G->self)->ad_oldenemy, fld::targetname, E(E(G->self)->ad_movetarget)->target);
-				game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+				game::self ().set (&qfields::ad_oldenemy, bi::find (E(G->self)->ad_oldenemy, fld::targetname, E(E(G->self)->ad_movetarget)->target));
 			}
 			// }
 			// if (!self.goalentity) ad_func_train_stop();
@@ -482,8 +478,7 @@ s524758:
 				goto s524926;
 			}
 			// self.ad_oldenemy = find (world, target, self.ad_movetarget.targetname);
-			bi::find (G->world, fld::target, E(E(G->self)->ad_movetarget)->targetname);
-			game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			game::self ().set (&qfields::ad_oldenemy, bi::find (G->world, fld::target, E(E(G->self)->ad_movetarget)->targetname));
 			// while(self.ad_oldenemy) {
 			for (;;)
 			{
@@ -499,8 +494,7 @@ s524758:
 					// else self.ad_oldenemy = find(self.ad_oldenemy, target, self.ad_movetarget.targetname);
 					continue;
 				}
-				bi::find (E(G->self)->ad_oldenemy, fld::target, E(E(G->self)->ad_movetarget)->targetname);
-				game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+				game::self ().set (&qfields::ad_oldenemy, bi::find (E(G->self)->ad_oldenemy, fld::target, E(E(G->self)->ad_movetarget)->targetname));
 			}
 			// }
 		}
@@ -514,8 +508,7 @@ s524758:
 		}
 		else
 		{
-			bi::find (G->world, fld::targetname, E(E(G->self)->ad_movetarget)->target);
-			game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			game::self ().set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, E(E(G->self)->ad_movetarget)->target));
 			// while(self.ad_oldenemy) {
 			for (;;)
 			{
@@ -531,8 +524,7 @@ s524758:
 					// else self.ad_oldenemy = find(self.ad_oldenemy, targetname, self.ad_movetarget.target);
 					continue;
 				}
-				bi::find (E(G->self)->ad_oldenemy, fld::targetname, E(E(G->self)->ad_movetarget)->target);
-				game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+				game::self ().set (&qfields::ad_oldenemy, bi::find (E(G->self)->ad_oldenemy, fld::targetname, E(E(G->self)->ad_movetarget)->target));
 			}
 			// }
 			// if (self.ad_facetarget) {
@@ -716,15 +708,13 @@ void ad_func_train_startcorner ()
 	// if (!self.ad_movestart) self.ad_movestart = find(world, targetname, self.target);
 	if (!self->ad_movestart)
 	{
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::ad_movestart, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movestart, bi::find (G->world, fld::targetname, self->target));
 	}
 	// if (self.ad_movestart) {
 	if (self->ad_movestart)
 	{
 		// self.ad_finaldest = ad_func_train_origin(self.ad_movestart);
-		QSETV(OFS_RETURN, qc::ad_func_train_origin(QI(self->ad_movestart.bits ())));
-		self.set (&qfields::ad_finaldest, QV(OFS_RETURN));
+		self.set (&qfields::ad_finaldest, qc::ad_func_train_origin(QI(self->ad_movestart.bits ())));
 		// setorigin (self, self.ad_finaldest);
 		bi::setorigin (G->self, self->ad_finaldest);
 		// self.ad_movetarget = self.ad_movestart;

@@ -61,7 +61,7 @@ void VR_CVars_InitAllHandles ()
 	// vr_cvar_handles_bad = 0;
 	G->vr_cvar_handles_bad = 0.0f;
 	// VR_CVars_InitGenerated(); // (vr_cvars_gen.qc)
-	QCPP_CALL(82520, 0, qct::VR_CVars_InitGenerated);
+	qc::VR_CVars_InitGenerated ();
 	// };
 }
 

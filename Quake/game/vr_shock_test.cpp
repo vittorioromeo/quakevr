@@ -118,15 +118,12 @@ void VR_Shock_TestFrame ()
 		// float before = max(0, best.vr_shock_until - time);
 		before = qbi::max_(0.0f, E(best)->vr_shock_until - G->time);
 		// T_Damage(best, p, p, max(1, best.health + 1));
-		F(OFS_RETURN) = qbi::max_(1.0f, E(best)->health + 1.0f);
-		qc::T_Damage(best, p, p, F(OFS_RETURN));
+		qc::T_Damage(best, p, p, qbi::max_(1.0f, E(best)->health + 1.0f));
 		// best.health, before, max(0, best.vr_shock_until - time)));
-		F(OFS_RETURN) = qbi::max_(0.0f, E(best)->vr_shock_until - G->time);
-		bi::bprint (bi::sprintf (QSTRS(58689, "shockhittest: plain kill of %s: alive_before=%g health=%g sh..."), E(best)->classname.bits (), alive, E(best)->health, before, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(58689, "shockhittest: plain kill of %s: alive_before=%g health=%g sh..."), E(best)->classname.bits (), alive, E(best)->health, before, qbi::max_(0.0f, E(best)->vr_shock_until - G->time)));
 		// bprint(sprintf(" (whole from the last bolt %g, %g s ago) carried=%g\n", cvar_hget(cvarh_vr_shock_death_time),
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_shock_death_time);
 		// time - best.vr_shock_bolt, vr_shock_carried - carried));
-		bi::bprint (bi::sprintf (QSTRS(58690, " (whole from the last bolt %g, %g s ago) carried=%g\n"), F(OFS_RETURN), G->time - E(best)->vr_shock_bolt, G->vr_shock_carried - carried));
+		bi::bprint (bi::sprintf (QSTRS(58690, " (whole from the last bolt %g, %g s ago) carried=%g\n"), qbi::cvar_hget(G->cvarh_vr_shock_death_time), G->time - E(best)->vr_shock_bolt, G->vr_shock_carried - carried));
 		// return;
 		return;
 	}
@@ -153,8 +150,7 @@ void VR_Shock_TestFrame ()
 	// vector to = (best.absmin + best.absmax) * 0.5;
 	to = (E(best)->absmin + E(best)->absmax) * 0.5f;
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', normalize(to - from));
-	QSETV(OFS_RETURN, qbi::normalize(to - from));
-	qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), QV(OFS_RETURN));
+	qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), qbi::normalize(to - from));
 	// vr_decap_weapon = QVR_DECAP_LIGHTNING;
 	G->vr_decap_weapon = G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	// trace_endpos = to; // (struck at its middle, whatever lies between: the gun's own hit, VR_LightningHit)
@@ -172,8 +168,7 @@ void VR_Shock_TestFrame ()
 	// alive, best.health, best.vr_corpse));
 	bi::bprint (bi::sprintf (QSTRS(58691, "shockhittest: target=%s at=%v alive_before=%g health=%g corp..."), E(best)->classname.bits (), E(best)->origin, alive, E(best)->health, E(best)->vr_corpse));
 	// max(0, best.vr_shock_until - time), vr_shock_sent - sent, vr_shock_burnt - burnt, vr_wound_sent - wounds, time));
-	F(OFS_RETURN) = qbi::max_(0.0f, E(best)->vr_shock_until - G->time);
-	bi::bprint (bi::sprintf (QSTRS(58692, "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_wou..."), F(OFS_RETURN), G->vr_shock_sent - sent, G->vr_shock_burnt - burnt, G->vr_wound_sent - wounds, G->time));
+	bi::bprint (bi::sprintf (QSTRS(58692, "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_wou..."), qbi::max_(0.0f, E(best)->vr_shock_until - G->time), G->vr_shock_sent - sent, G->vr_shock_burnt - burnt, G->vr_wound_sent - wounds, G->time));
 	// };
 }
 } // namespace qc

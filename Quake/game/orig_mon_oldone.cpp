@@ -765,7 +765,7 @@ void old_thrash20 ()
 	const FnFrame frame (fnum::old_thrash20);
 	// void() old_thrash20       =[      $shake20, old_thrash20      ] {finale_4();};
 	QCPP_STATE(65.0f, G->old_thrash20);
-	QCPP_CALL(360506, 0, qct::finale_4);
+	qc::finale_4 ();
 }
 
 // orig_mon_oldone.qc:104

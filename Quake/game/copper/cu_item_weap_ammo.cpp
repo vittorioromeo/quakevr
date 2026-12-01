@@ -56,17 +56,13 @@ void cu_bound_ammo (int cu_e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bound_ammo);
 	// cu_e.ammo_shells = cu_min(cu_e.ammo_shells, cu_MAX_AMMO_SHELLS);
-	F(OFS_RETURN) = qc::cu_min(E(cu_e)->ammo_shells, G->VR_SHOVE_MINSPEED_);
-	Ent (cu_e).set (&qfields::ammo_shells, F(OFS_RETURN));
+	Ent (cu_e).set (&qfields::ammo_shells, qc::cu_min(E(cu_e)->ammo_shells, G->VR_SHOVE_MINSPEED_));
 	// cu_e.ammo_nails = cu_min(cu_e.ammo_nails, cu_MAX_AMMO_NAILS);
-	F(OFS_RETURN) = qc::cu_min(E(cu_e)->ammo_nails, G->MAX_CHARMER_DISTANCE_);
-	Ent (cu_e).set (&qfields::ammo_nails, F(OFS_RETURN));
+	Ent (cu_e).set (&qfields::ammo_nails, qc::cu_min(E(cu_e)->ammo_nails, G->MAX_CHARMER_DISTANCE_));
 	// cu_e.ammo_rockets = cu_min(cu_e.ammo_rockets, cu_MAX_AMMO_ROCKETS);
-	F(OFS_RETURN) = qc::cu_min(E(cu_e)->ammo_rockets, G->VR_SHOVE_MINSPEED_);
-	Ent (cu_e).set (&qfields::ammo_rockets, F(OFS_RETURN));
+	Ent (cu_e).set (&qfields::ammo_rockets, qc::cu_min(E(cu_e)->ammo_rockets, G->VR_SHOVE_MINSPEED_));
 	// cu_e.ammo_cells = cu_min(cu_e.ammo_cells, cu_MAX_AMMO_CELLS);
-	F(OFS_RETURN) = qc::cu_min(E(cu_e)->ammo_cells, G->VR_SHOVE_MINSPEED_);
-	Ent (cu_e).set (&qfields::ammo_cells, F(OFS_RETURN));
+	Ent (cu_e).set (&qfields::ammo_cells, qc::cu_min(E(cu_e)->ammo_cells, G->VR_SHOVE_MINSPEED_));
 	// }
 }
 
@@ -906,8 +902,7 @@ void cu_item_weapon ()
 	// cu_oldflags = self.spawnflags & 15;
 	cu_oldflags = (float)((int)self->spawnflags & (int)15.0f);
 	// self.spawnflags = cu_not(self.spawnflags, 15);
-	F(OFS_RETURN) = qc::cu_not(self->spawnflags, 15.0f);
-	self.set (&qfields::spawnflags, F(OFS_RETURN));
+	self.set (&qfields::spawnflags, qc::cu_not(self->spawnflags, 15.0f));
 	// if (cu_oldflags & cu_WEAPON_BIG)
 	if ((float)((int)cu_oldflags & (int)cu_WEAPON_BIG) != 0.0f)
 	{

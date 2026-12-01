@@ -47,12 +47,7 @@ void cu_W_AxeWhiffSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeWhiffSound);
 	// sound (self, cu_CHAN_OTHER, "weapons/ax1.wav", 1, cu_ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->QVR_HS_RIGHT_HIP_HOLSTER_;
-	I(OFS_PARM2) = QSTR(54512, "weapons/ax1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(792917, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(54512, "weapons/ax1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
