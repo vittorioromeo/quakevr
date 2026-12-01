@@ -3,14 +3,16 @@
 // The cause: weapon_dagger spawned with no flags (a knight's sword: the conversion read a stale OFS_RETURN), so the
 // dagger restock never saw its dagger and made one every 6 seconds (QC VR_Restock_Put, now also bounded by its pile).
 //
-// The test lets the game run `seconds` of game time (default 30: five of vrtutorial's 6-second restocks), counted by the
-// server's clock (fast mode: no wall-clock wait), then checks each func_vr_restock: at most its `count` of its class
-// within its distance (a weapon's: the thrown weapons), and a weapon's at least one (its own recognised).
+// The test lets the game run `seconds` of game time (default 60: ten of vrtutorial's 6-second restocks), counted by the
+// server's clock (fast mode: no wall-clock wait), counting what lies near each func_vr_restock half way and at the end:
+// none more at the end than half way (or than its `count`: stocked, then left alone), and a weapon's (lying as a thrown
+// weapon) one at least and at most its `count` (its own recognised, as the dagger's was not).
 
 #include "vr_restocktest.hpp"
 
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "quakedef.h"
 
 namespace qvr::restocktest
@@ -24,6 +26,9 @@ struct Test
 {
     bool on{false};
     double until{0.0};
+    double half{0.0};
+    bool halfDone{false};
+    za::Vector<int> halfCounts; // by the restocks' order
     testkit::Tally tally;
 };
 Test test; // seat-shared: the server's map
@@ -45,8 +50,8 @@ Test test; // seat-shared: the server's map
     return !q_strcasecmp(a, b);
 }
 
-// The things of restock `r`'s class (a weapon's: any thrown weapon; a debris piece's: rocks and bricks) within its
-// distance, as QC VR_Restock_Near measures (the middle of the box).
+// The things of restock `r`'s class (a weapon's: its class or any thrown weapon; a debris piece's: rocks and bricks)
+// within its distance, as QC VR_Restock_Near measures (the middle of the box).
 [[nodiscard]] int near(edict_t* r, const char* contents, float distance)
 {
     const bool weapon = !q_strncasecmp(contents, "weapon_", 7);
@@ -60,7 +65,7 @@ Test test; // seat-shared: the server's map
             continue;
         }
         const char* classname = PR_GetString(e->v.classname);
-        const bool kind = weapon   ? named(classname, "thrown_weapon")
+        const bool kind = weapon   ? named(classname, "thrown_weapon") || named(classname, contents)
                           : debris ? named(classname, "vr_rock") || named(classname, "vr_brick")
                                    : named(classname, contents);
         if(!kind)
@@ -93,8 +98,9 @@ void test_f()
         end();
         return;
     }
-    const double seconds = Cmd_Argc() > 1 ? q_max(Q_atof(Cmd_Argv(1)), 1.0) : 30.0;
+    const double seconds = Cmd_Argc() > 1 ? q_max(Q_atof(Cmd_Argv(1)), 2.0) : 60.0;
     test.until = sv.qcvm.time + seconds;
+    test.half = sv.qcvm.time + seconds * 0.5;
     test.on = true;
     Con_Printf("%s: started (%.0f s of game time)\n", testName, seconds);
 }
@@ -118,7 +124,8 @@ void frame()
         end();
         return;
     }
-    if(sv.qcvm.time < test.until)
+    const bool atHalf = !test.halfDone && sv.qcvm.time >= test.half;
+    if(!atHalf && sv.qcvm.time < test.until)
     {
         return;
     }
@@ -137,18 +144,31 @@ void frame()
         const float distance = floatField(r, "distance");
         const float wait = floatField(r, "wait");
         const int n = near(r, contents, distance);
-        test.tally.check(n <= count, testName,
-            va("%s at %.0f %.0f %.0f: %d near, at most %d", contents, r->v.origin[0], r->v.origin[1], r->v.origin[2], n, count));
-        // (A weapon's own seen: the dagger's flags. One that only makes when used needs none; rocks may roll away.)
+        if(atHalf)
+        {
+            test.halfCounts.pushBack(n);
+            continue;
+        }
+        const int half = restocks - 1 < static_cast<int>(test.halfCounts.size()) ? test.halfCounts[restocks - 1] : 0;
+        const float* o = r->v.origin;
+        test.tally.check(n <= q_max(half, count), testName,
+            va("%s at %.0f %.0f %.0f: %d near, %d half way (count %d): still made", contents, o[0], o[1], o[2], n, half, count));
+        // (A weapon's own seen and kept to its count: the dagger's flags. One that only makes when used needs none.)
         if(wait > 0.f && !q_strncasecmp(contents, "weapon_", 7))
         {
-            test.tally.check(n >= 1, testName,
-                va("%s at %.0f %.0f %.0f: none near (its own not seen)", contents, r->v.origin[0], r->v.origin[1], r->v.origin[2]));
+            test.tally.check(n >= 1 && n <= count, testName,
+                va("%s at %.0f %.0f %.0f: %d near, of %d", contents, o[0], o[1], o[2], n, count));
         }
         Con_DPrintf("%s: %s at %.0f %.0f %.0f: %d near (of %d)\n", testName, contents, r->v.origin[0], r->v.origin[1],
             r->v.origin[2], n, count);
     }
-    test.tally.check(restocks > 0, testName, va("the map's restocks: %d", restocks));
+    if(atHalf)
+    {
+        test.halfDone = true;
+        return;
+    }
+    test.tally.check(restocks > 0 && restocks == static_cast<int>(test.halfCounts.size()), testName,
+        va("the map's restocks: %d (%d half way)", restocks, static_cast<int>(test.halfCounts.size())));
     end();
 }
 

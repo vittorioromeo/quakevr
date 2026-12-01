@@ -278,16 +278,30 @@ void qvr::menu::worldDraw(int panel, int page, float (&transform)[4], bool held)
     for(int pass = 0; pass < 2; pass++)
     {
         worldRows.count = 0;
+        worldRows.title = -1;
         worldCentreX = centre;
         drawnInstance = worldSlot(panel);
         M_DrawPanel();
         drawnInstance = -1;
-        float rowsBox[4]{};
-        if(!worldContent(0.f, 0.f, rowsBox))
+        // (The rows' middle, the title left out: centred on it, it would keep whatever middle it was drawn at first,
+        // within the half unit, so a panel drawn again could be a unit wider or narrower: tutfix3's layout sweep.)
+        float x0 = 0.f, x1 = 0.f;
+        bool any = false;
+        for(int i = 0; i < worldRows.count; i++)
+        {
+            if(i == worldRows.title)
+            {
+                continue;
+            }
+            x0 = any ? za::min(x0, worldRows.box[i][0]) : worldRows.box[i][0];
+            x1 = any ? za::max(x1, worldRows.box[i][2]) : worldRows.box[i][2];
+            any = true;
+        }
+        if(!any)
         {
             break;
         }
-        const float now = (rowsBox[0] + rowsBox[2]) * 0.5f; // (the panel's view centres on its rows)
+        const float now = (x0 + x1) * 0.5f; // (the panel's view centres on its rows)
         const bool moved = za::fabs(now - centre) > 0.5f;
         centre = now;
         if(!moved)

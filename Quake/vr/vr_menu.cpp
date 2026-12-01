@@ -1680,6 +1680,7 @@ struct WorldRows
 {
     static constexpr int most = 96;
     int count{0};
+    int title{-1}; // the page name's (centred on the others: not part of their middle, menu::worldDraw)
     float box[most][4]{}; // x0 y0 x1 y1
 };
 float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's rows as last drawn (a section title centres on it)
@@ -7729,6 +7730,7 @@ extern "C" void VR_Menu_Draw()
             wn.box[1] = static_cast<float>(y);
             wn.box[2] = static_cast<float>(dim);
             wn.box[3] = static_cast<float>(pageTitleBottom(l.top));
+            worldRows.title = worldRows.count;
             noteWorldRow(static_cast<float>(x - 4), static_cast<float>(x + dim * len + 4), static_cast<float>(y), static_cast<float>(y + dim));
         }
         else
