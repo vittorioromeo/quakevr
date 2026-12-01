@@ -14483,6 +14483,40 @@ and never drawn from are now dropped (single-pass eyes no longer dispatch stale 
 - `qvr_checks game_unity` (`game_unity.py --check`, in `all`): fails when the groups at QvrGameUnity=8 average under 4 files.
 - Tests: game_idiom_hash.sh's 5 scenes identical to qcidiom14's; saveload_test 30/0. Details and the remaining top
   build costs: BUILD_SPEED.md, "unityfix".
+
+## The kick disarms only on the weapon itself, off the torso (branch agent/kickdisarm2, 2026-12-01)
+
+His words (words_1201flat item 4): "The kick seems a bit too effective at disarming, I think we need to make its aim/cone a
+bit more narrow and only disarm if the kick ends up hitting the weapon almost exactly."
+
+- **Why it disarmed so often:** the kick asked the punch's strike test with the foot (kickmelee): the foot's ball (4) plus
+  the strike radius (VR_AG_STRIKE_R 5) plus the strike volume's growth, against the weapon *and the hand holding it*. An
+  idle grunt holds its gun across its body (its line ~20-25 units long, mostly sideways, 10-14 units in front of its middle),
+  so nearly any kick at it met that padded volume: 13 of 17 ground kicks disarmed with its middle anywhere -16..16 units off
+  the foot's path.
+- **Now (kick only; punches unchanged):** with `vr_flat_kick_disarm_exact` 1 VR_AG_StrikeMeets hands the foot to
+  `kickWeaponMet` (vr_armedgrunt_parry.cpp): the foot's path in about 1-unit steps against the weapon's own shape
+  (VR_AGS_HullGap part 1: its mesh hull, no growth, no strike radius, not the gun hand); it meets the weapon where its surface
+  comes within `vr_flat_kick_disarm_margin` (2) of it. That contact is a body hit instead (no strike: the shove and the melee
+  hit as before) when the foot's centre there is on the torso: under `vr_flat_kick_disarm_torso` (8) sideways from the
+  enemy's middle (across the kick's heading) and under `vr_flat_kick_disarm_front` (22) in front of it (a gun held against
+  its chest is pressed into it; its end sticking out to the side, or an aimed barrel farther out, is knocked away). Past
+  that the punch's rules as before (strike speed, a raised parry's roll, VR_AG_DisarmBy). `vr_flat_kick_aim_cone` 40 -> 25
+  (the torso aim picks its target within a narrower cone: torsoAim, its axis one `fwd` to tilt for kickaim).
+  `vr_flat_kick_disarm_exact 0` is the old broad test. Debug > Tunables: "Front Kick: Disarm Only On The Weapon", "Disarm
+  Margin", "Disarm Off Torso", "Disarm Torso Front".
+- **Report:** flatkick::GameReport footWeaponGap/At/Aside/Ahead/A/B (the nearest weapon's contact, per kick);
+  `flatkick::gameWeaponLine` (game side) gives the test a grunt's weapon line.
+- **Test** `vr_flat_kick_disarm_test` (Debug > Tests > Front Kick Disarm Test): weapon kicks aim where the weapon sticks out
+  farthest from the torso zone (a grunt holding it wholly on its torso is spawned again, at most 8); each kind ends with a
+  kick on its torso, which must not strike its weapon off (it may still drop it when knocked down). 40/0.
+  `vr_flat_kick_disarm_test sweep` (Debug > Front Kick Disarm Sweep): ground kicks with the grunt's middle -16..16 off the
+  path, every 2, the rate printed; its middle must not disarm. Disarm rate: before (exact 0, cone 40) 13 of 17, after 7 of 17
+  (kept at -6..+6 and the far ends; disarmed at -12..-8, -4, +8..+12 where the gun sticks out).
+- Other tests: vr_flat_kick_test 14/0, _aim_test 4/0, _hit_test 17/0, _jump_test 8/0. Not run: agrunt punch tests (the
+  hand path is unchanged: the new branch is only under FootBlow::on).
+- Open: an enemy aiming its gun straight at you holds it in front of its middle; the foot on its barrel disarms only past
+  Disarm Torso Front (22 units in front of its middle): not measured with an aiming grunt (the test's grunts are idle).
 ## Rope climbing: hand over hand drawn again, wrist roll (branch agent/ropeclimb2, 2026-12-01)
 
 His flat note 2026-12-01 (item 5): "The hands seem to stay still both at the same height, it doesn't look like the player

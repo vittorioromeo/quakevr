@@ -15,7 +15,7 @@ inline constexpr Tunable vr_ogre_friendly_giveup{"vr_ogre_friendly_giveup", "2.5
 inline constexpr Tunable vr_ogre_friendly_step{"vr_ogre_friendly_step", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_ogre_friendly_spread{"vr_ogre_friendly_spread", "4", tunableValue("4")};
 #else
-extern Tunable tunables[2955]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2959]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_obs_host = tunables[23];
 inline constexpr Tunable& vr_ogre_friendly_care = tunables[867];
 inline constexpr Tunable& vr_ogre_friendly_giveup = tunables[868];

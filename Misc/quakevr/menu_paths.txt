@@ -3866,6 +3866,8 @@ vr_footstep_player_curve|2|Tunables|Volume Curve|Advanced Settings > Debug > Tun
 vr_footstep_player_adjust_vol|2|Tunables|Small Adjustments Volume|Advanced Settings > Debug > Tunables > Small Adjustments Volume
 vr_footstep_player_adjust_gap|2|Tunables|Small Adjustments Gap|Advanced Settings > Debug > Tunables > Small Adjustments Gap
 vr_footstep_player_room_speed|2|Tunables|Room Move Speed|Advanced Settings > Debug > Tunables > Room Move Speed
+vr_footstep_crawl_vol|2|Tunables|Crawl Slide Volume|Advanced Settings > Debug > Tunables > Crawl Slide Volume
+vr_footstep_crawl_phase|2|Tunables|Crawl Slide Timing|Advanced Settings > Debug > Tunables > Crawl Slide Timing
 vr_footstep_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_footstep_walk_speed|2|Tunables|Walking Speed|Advanced Settings > Debug > Tunables > Walking Speed
 vr_footstep_run_speed|2|Tunables|Running Speed|Advanced Settings > Debug > Tunables > Running Speed
@@ -4674,6 +4676,10 @@ vr_flat_kick_aim_torso|2|Tunables|Front Kick: Aim: Torso Height|Advanced Setting
 vr_flat_kick_ragdoll_speed|2|Tunables|Front Kick: Ragdoll Speed|Advanced Settings > Debug > Tunables > Front Kick: Ragdoll Speed
 vr_flat_kick_foot_radius|2|Tunables|Front Kick: Foot Radius|Advanced Settings > Debug > Tunables > Front Kick: Foot Radius
 vr_flat_kick_strike_speed|2|Tunables|Front Kick: Strike Speed|Advanced Settings > Debug > Tunables > Front Kick: Strike Speed
+vr_flat_kick_disarm_exact|2|Tunables|Front Kick: Disarm Only On The Weapon|Advanced Settings > Debug > Tunables > Front Kick: Disarm Only On The Weapon
+vr_flat_kick_disarm_margin|2|Tunables|Front Kick: Disarm Margin|Advanced Settings > Debug > Tunables > Front Kick: Disarm Margin
+vr_flat_kick_disarm_torso|2|Tunables|Front Kick: Disarm Off Torso|Advanced Settings > Debug > Tunables > Front Kick: Disarm Off Torso
+vr_flat_kick_disarm_front|2|Tunables|Front Kick: Disarm Torso Front|Advanced Settings > Debug > Tunables > Front Kick: Disarm Torso Front
 vr_flat_blow_prop_speed|2|Tunables|Front Kick: Prop Push Speed|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Speed
 vr_flat_blow_prop_mass|2|Tunables|Front Kick: Prop Push Mass|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Mass
 vr_flat_blow_prop_least|2|Tunables|Front Kick: Prop Push Test Speed|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Test Speed
@@ -4865,6 +4871,7 @@ vr_flat_crawl_pitch|2|Tunables|Crawl Hand Pitch|Advanced Settings > Debug > Tuna
 vr_flat_crawl_roll|2|Tunables|Crawl Hand Roll|Advanced Settings > Debug > Tunables > Crawl Hand Roll
 vr_flat_crawl_knee|2|Tunables|Crawl Knee Draw|Advanced Settings > Debug > Tunables > Crawl Knee Draw
 vr_flat_crawl_knee_out|2|Tunables|Crawl Knee Out|Advanced Settings > Debug > Tunables > Crawl Knee Out
+vr_flat_crawl_knee_width|2|Tunables|Crawl Knee Width|Advanced Settings > Debug > Tunables > Crawl Knee Width
 vr_flat_gait_trunk|2|Tunables|Walk: Trunk Motion|Advanced Settings > Debug > Tunables > Walk: Trunk Motion
 vr_flat_gait_hip_yaw|2|Tunables|Walk: Hip Turn|Advanced Settings > Debug > Tunables > Walk: Hip Turn
 vr_flat_gait_chest_yaw|2|Tunables|Walk: Chest Counter-Turn|Advanced Settings > Debug > Tunables > Walk: Chest Counter-Turn
@@ -4932,6 +4939,8 @@ vr_flat_rope_retake|2|Tunables|Rope Retake Time|Advanced Settings > Debug > Tuna
 vr_flat_rope_slide_speed|2|Tunables|Rope Slide Speed|Advanced Settings > Debug > Tunables > Rope Slide Speed
 vr_flat_rope_hand_yaw|2|Tunables|Rope Grip: Turn by Side|Advanced Settings > Debug > Tunables > Rope Grip: Turn by Side
 vr_flat_rope_hand_pitch|2|Tunables|Rope Grip: Knuckles Up|Advanced Settings > Debug > Tunables > Rope Grip: Knuckles Up
+vr_flat_rope_hand_roll|2|Tunables|Rope Grip: Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Roll
+vr_flat_rope_climb_step|2|Tunables|Rope Climb Hand Step|Advanced Settings > Debug > Tunables > Rope Climb Hand Step
 vr_flat_rope_slide_hands_in|2|Tunables|Rope Slide: Hands In|Advanced Settings > Debug > Tunables > Rope Slide: Hands In
 vr_flat_ladder_reach|2|Tunables|Ladder Reach|Advanced Settings > Debug > Tunables > Ladder Reach
 vr_flat_swing_wind_strikes|2|Tunables|Swing Windup Strikes|Advanced Settings > Debug > Tunables > Swing Windup Strikes
@@ -5600,6 +5609,7 @@ vr_revgrip_2h_mirror|2|Tunables|Reversed Two-Handed Hand|Advanced Settings > Deb
 vr_rope_thumb_wrap|2|Tunables|Rope Thumb Wrap Thickness|Advanced Settings > Debug > Tunables > Rope Thumb Wrap Thickness
 vr_rope_hand_yaw|2|Tunables|Rope Grip Turn by Side|Advanced Settings > Debug > Tunables > Rope Grip Turn by Side
 vr_rope_hand_pitch|2|Tunables|Rope Grip Knuckles Up|Advanced Settings > Debug > Tunables > Rope Grip Knuckles Up
+vr_rope_hand_roll|2|Tunables|Rope Grip Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip Wrist Roll
 vr_rope_elbow_wide|2|Tunables|Rope Climb Elbows Wide|Advanced Settings > Debug > Tunables > Rope Climb Elbows Wide
 vr_rope_elbow_out|2|Tunables|Rope Climb Elbows Out|Advanced Settings > Debug > Tunables > Rope Climb Elbows Out
 vr_rope_letgo_pass|2|Tunables|Rope Let-Go Pass Time|Advanced Settings > Debug > Tunables > Rope Let-Go Pass Time
@@ -6260,6 +6270,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Hit Test|Advanced Settings > Debug > Reports > Front Kick Hit Test
 |2|Debug - Reports|Front Kick Jump Test|Advanced Settings > Debug > Reports > Front Kick Jump Test
 |2|Debug - Reports|Front Kick Disarm Test|Advanced Settings > Debug > Reports > Front Kick Disarm Test
+|2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test
 |2|Debug - Reports|Leg Sweep Report|Advanced Settings > Debug > Reports > Leg Sweep Report

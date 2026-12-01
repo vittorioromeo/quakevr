@@ -1796,6 +1796,7 @@ Aim torsoAim(const edict_s* player, float yaw)
     const auto reachable = [bottom](float z) { return za::clamp(z, bottom + aimLowest, bottom + aimHighest); };
     a.z = reachable(bottom + (player->v.absmax[2] - bottom) * torso);
     const glm::vec3 org = geom::vec(player->v.origin);
+    // (The cone's axis: the level look (kickdisarm2: narrowed to vr_flat_kick_aim_cone 25); a tilt of the aim goes here.)
     const glm::vec3 fwd = levelFwdOf(yaw);
     const float range = za::clamp(vr_flat_kick_aim_range.value, 0.f, 400.f);
     const float cosCone = za::cos(glm::radians(za::clamp(vr_flat_kick_aim_cone.value, 0.f, 90.f)));

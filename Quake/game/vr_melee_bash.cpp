@@ -3397,6 +3397,14 @@ int VR_FlatKick_Weapons (glm::vec3 xFrom, glm::vec3 xTo, glm::vec3 xFwd)
 	foot.radius = qbi::max_(0.0f, qvr::vr_flat_kick_foot_radius.value);
 	foot.speed = qvr::flatkick::gameStrikeSpeed ();
 	foot.vel = xFwd * (foot.speed * qc::VRMetersToUnits());
+	foot.exact = qvr::vr_flat_kick_disarm_exact.value != 0.0f; // (kickdisarm2: only on the weapon itself, VR_AG_StrikeMeets)
+	foot.margin = qbi::max_(0.0f, qvr::vr_flat_kick_disarm_margin.value);
+	kickReport.footWeaponGap = 999.0f; // (kickWeaponMet: the nearest weapon's, this kick)
+	kickReport.footWeaponAt = -1.0f;
+	kickReport.footWeaponAside = -1.0f;
+	kickReport.footWeaponAhead = 0.0f;
+	foot.torso = qbi::max_(0.0f, qvr::vr_flat_kick_disarm_torso.value);
+	foot.front = qbi::max_(0.0f, qvr::vr_flat_kick_disarm_front.value);
 	kickReport.strikeSpeed = foot.speed;
 	kickReport.footFrom = xFrom;
 	kickReport.footTo = xTo;

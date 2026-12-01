@@ -1279,7 +1279,11 @@ za::Vector<Item> pageDebugReports()
         command("Front Kick Disarm Test", "map vrtesthall; god; notarget; vr_flat_kick_disarm_test")
             .help("vr_flat_kick_disarm_test [runs]: flat-screen, an armed grunt kicked on its weapon (moved onto the foot's "
                   "path), on the ground and in a jump, `runs` times each (3): each kick disarms it as a punch would and still "
-                  "shoves it. Ends \"flat_kick_disarm_test: N passed, M failed\"."),
+                  "shoves it; then one on its torso, which must not disarm it. Ends \"flat_kick_disarm_test: N passed, M failed\"."),
+        command("Front Kick Disarm Sweep", "map vrtesthall; god; notarget; vr_flat_kick_disarm_test sweep")
+            .help("vr_flat_kick_disarm_test sweep: flat-screen, ground kicks with the armed grunt's weapon placed -16 to 16 units "
+                  "beside the foot's path (every 2): prints which disarm and the rate (Front Kick: Disarm Only On The Weapon, "
+                  "Disarm Margin). Ends \"flat_kick_disarm_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),

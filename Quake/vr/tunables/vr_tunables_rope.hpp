@@ -38,35 +38,35 @@ inline constexpr Tunable vr_rope_braid_relief{"vr_rope_braid_relief", "0.8", tun
 inline constexpr Tunable vr_rope_braid_parallax{"vr_rope_braid_parallax", "1", tunableValue("1")};
 inline constexpr Tunable vr_rope_braid_colour{"vr_rope_braid_colour", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[2955]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_rope_thumb_wrap = tunables[2813];
-inline constexpr Tunable& vr_rope_hand_yaw = tunables[2814];
-inline constexpr Tunable& vr_rope_hand_pitch = tunables[2815];
-inline constexpr Tunable& vr_rope_hand_roll = tunables[2816];
-inline constexpr Tunable& vr_rope_elbow_wide = tunables[2817];
-inline constexpr Tunable& vr_rope_elbow_out = tunables[2818];
-inline constexpr Tunable& vr_rope_letgo_pass = tunables[2819];
-inline constexpr Tunable& vr_rope_leg_smooth = tunables[2820];
-inline constexpr Tunable& vr_rope_grip_keep = tunables[2821];
-inline constexpr Tunable& vr_rope_support_rise = tunables[2822];
-inline constexpr Tunable& vr_rope_support_time = tunables[2823];
-inline constexpr Tunable& vr_rope_support_turn = tunables[2824];
-inline constexpr Tunable& vr_rope_thumb_thick = tunables[2825];
-inline constexpr Tunable& vr_rope_thumb_from = tunables[2826];
-inline constexpr Tunable& vr_rope_thumb_to = tunables[2827];
-inline constexpr Tunable& vr_rope_thumb_curl = tunables[2828];
-inline constexpr Tunable& vr_rope_thumb_opposition = tunables[2829];
-inline constexpr Tunable& vr_rope_thumb_swing = tunables[2830];
-inline constexpr Tunable& vr_rope_thumb_lift = tunables[2831];
-inline constexpr Tunable& vr_rope_thumb_shift_x = tunables[2832];
-inline constexpr Tunable& vr_rope_thumb_shift_y = tunables[2833];
-inline constexpr Tunable& vr_rope_thumb_shift_z = tunables[2834];
-inline constexpr Tunable& vr_rope_braid = tunables[2835];
-inline constexpr Tunable& vr_rope_braid_strands = tunables[2836];
-inline constexpr Tunable& vr_rope_braid_lay = tunables[2837];
-inline constexpr Tunable& vr_rope_braid_relief = tunables[2838];
-inline constexpr Tunable& vr_rope_braid_parallax = tunables[2839];
-inline constexpr Tunable& vr_rope_braid_colour = tunables[2840];
+extern Tunable tunables[2959]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_rope_thumb_wrap = tunables[2817];
+inline constexpr Tunable& vr_rope_hand_yaw = tunables[2818];
+inline constexpr Tunable& vr_rope_hand_pitch = tunables[2819];
+inline constexpr Tunable& vr_rope_hand_roll = tunables[2820];
+inline constexpr Tunable& vr_rope_elbow_wide = tunables[2821];
+inline constexpr Tunable& vr_rope_elbow_out = tunables[2822];
+inline constexpr Tunable& vr_rope_letgo_pass = tunables[2823];
+inline constexpr Tunable& vr_rope_leg_smooth = tunables[2824];
+inline constexpr Tunable& vr_rope_grip_keep = tunables[2825];
+inline constexpr Tunable& vr_rope_support_rise = tunables[2826];
+inline constexpr Tunable& vr_rope_support_time = tunables[2827];
+inline constexpr Tunable& vr_rope_support_turn = tunables[2828];
+inline constexpr Tunable& vr_rope_thumb_thick = tunables[2829];
+inline constexpr Tunable& vr_rope_thumb_from = tunables[2830];
+inline constexpr Tunable& vr_rope_thumb_to = tunables[2831];
+inline constexpr Tunable& vr_rope_thumb_curl = tunables[2832];
+inline constexpr Tunable& vr_rope_thumb_opposition = tunables[2833];
+inline constexpr Tunable& vr_rope_thumb_swing = tunables[2834];
+inline constexpr Tunable& vr_rope_thumb_lift = tunables[2835];
+inline constexpr Tunable& vr_rope_thumb_shift_x = tunables[2836];
+inline constexpr Tunable& vr_rope_thumb_shift_y = tunables[2837];
+inline constexpr Tunable& vr_rope_thumb_shift_z = tunables[2838];
+inline constexpr Tunable& vr_rope_braid = tunables[2839];
+inline constexpr Tunable& vr_rope_braid_strands = tunables[2840];
+inline constexpr Tunable& vr_rope_braid_lay = tunables[2841];
+inline constexpr Tunable& vr_rope_braid_relief = tunables[2842];
+inline constexpr Tunable& vr_rope_braid_parallax = tunables[2843];
+inline constexpr Tunable& vr_rope_braid_colour = tunables[2844];
 #endif
 
 } // namespace qvr

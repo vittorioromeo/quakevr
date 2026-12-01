@@ -141,6 +141,15 @@ struct GameReport
     float footAsked{0.f};    // ... the damage it was dealt (before its hit zone and armour)
     float footPlates{0.f};   // ... its armour plates' type then (vr_ar_type: 0 none)
     float footPlated{0.f};   // ... the damage its plates took (vr_ar_last_save: VR_AgArmor_Damage)
+    // kickdisarm2: the last weapon the exact test asked (FootBlow::exact): the foot's surface's nearest to the weapon's own
+    // shape along its path (units), where along it (0 hip .. 1 full extension) it came within the margin (-1 never), and
+    // how far sideways from the enemy's middle the foot was there (-1 never met).
+    float footWeaponGap{999.f};
+    float footWeaponAt{-1.f};
+    float footWeaponAside{-1.f};
+    float footWeaponAhead{0.f}; // ... and how far in front of its middle (towards the kicker)
+    glm::vec3 footWeaponA{0.f}; // ... that weapon's line then (its grip end and its far end: VR_AG_WeaponLine)
+    glm::vec3 footWeaponB{0.f};
 };
 [[nodiscard]] GameReport& gameReport();
 
@@ -195,8 +204,20 @@ struct FootBlow
     float radius{0.f};
     float speed{0.f};
     glm::vec3 vel{0.f};
+    // kickdisarm2 (his words 2026-12-01: "only disarm if the kick ends up hitting the weapon almost exactly"): its foot must
+    // come within `margin` of the weapon's own shape (no gun hand, no strike padding), off the enemy's torso (under `torso`
+    // sideways from its middle and under `front` in front of it) (vr_flat_kick_disarm_exact, _margin, _torso, _front);
+    // off, the punch's broader test.
+    bool exact{false};
+    float margin{0.f};
+    float torso{0.f};
+    float front{0.f};
 };
 [[nodiscard]] FootBlow& gameFoot();
+// kickdisarm2 (vr_flat_kick_disarm_test's placing): the grunt's (its progs offset: EDICT_TO_PROG) weapon in hand's line
+// now (VR_AG_WeaponLine: its grip end `a`, its far end `b`); false when it holds none. In the game
+// (vr_armedgrunt_parry.cpp); on the server's VM.
+[[nodiscard]] bool gameWeaponLine(int gruntOfs, glm::vec3& a, glm::vec3& b);
 // The kick's foot speed on what it strikes (vr_flat_kick_strike_speed; a jumping kick's times vr_flat_kick_jump_push).
 [[nodiscard]] float gameStrikeSpeed();
 

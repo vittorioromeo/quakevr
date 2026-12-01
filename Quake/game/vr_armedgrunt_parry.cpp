@@ -829,6 +829,67 @@ void VR_AG_StrikeBroad ()
 	F(OFS_RETURN) = v.z && (v.x > clear); return;
 }
 
+namespace
+{
+// kickdisarm2 (his words 2026-12-01: "The kick seems a bit too effective at disarming, I think we need to make its aim/cone a
+// bit more narrow and only disarm if the kick ends up hitting the weapon almost exactly"): the kick's foot (FootBlow: a ball
+// of its radius from the hip to full extension) on `p`, `g`'s weapon: where along its path (0..1) the foot's surface first
+// comes within foot.margin of the weapon's own shape (its mesh hull: VR_AGS_HullGap's part 1, no strike padding, not the
+// hand holding it), unless the foot's centre there is on its torso: under foot.torso sideways from `g`'s middle (its
+// vertical axis, across the kick's heading) and under foot.front in front of it: a weapon held against its chest is
+// pressed into it, a body hit, not knocked away (its end sticking out to the side, or an aimed barrel, is); -1
+// otherwise (a body hit: the kick's shove and damage only). The strike's globals then as a punch's contact sets them
+// (VR_AG_StrikeGap: its nearest point on the weapon).
+float kickWeaponMet (Ent g_, Ent p, const qvr::flatkick::FootBlow& foot)
+{
+	QCPP_VM ();
+	qvr::flatkick::GameReport& report = qvr::flatkick::gameReport ();
+	const glm::vec3 d = foot.to - foot.from;
+	const float steps = qbi::min_(64.0f, qbi::max_(4.0f, qbi::ceil(qbi::vlen(d)))); // (about a unit a step)
+	float met = -1.0f;
+	float best = 1e9f;
+	glm::vec3 at = foot.from;
+	for (float i = 0.0f; i <= steps; i += 1.0f)
+	{
+		at = foot.from + d * (i / steps);
+		const float gap = qc::VR_AGS_HullGap (g_, p, 1.0f, at, at, 0.0f) - foot.radius;
+		best = qbi::min_(best, gap);
+		if (gap <= foot.margin)
+		{
+			met = i / steps;
+			break;
+		}
+	}
+	// (Sideways: across the kick's level heading, off the line through its middle along it.)
+	const glm::vec3 off (at.x - E(g_)->origin.x, at.y - E(g_)->origin.y, 0.0f);
+	const glm::vec3 level (d.x, d.y, 0.0f);
+	const float len = qbi::vlen(level);
+	const glm::vec3 dir = len > 0.001f ? level / len : glm::vec3 (0.0f);
+	const float aside = met >= 0.0f ? qbi::vlen(off - dir * qdot(off, dir)) : -1.0f;
+	if (best < report.footWeaponGap) // (the nearest of its weapons: a second one asked after)
+	{
+		report.footWeaponGap = best;
+		report.footWeaponAt = met;
+		report.footWeaponAside = aside;
+		report.footWeaponAhead = met >= 0.0f ? -qdot(off, dir) : 0.0f;
+		report.footWeaponA = G->vr_ag_wa; // (VR_AG_WeaponLine's, set by VR_AG_StrikeMeets)
+		report.footWeaponB = G->vr_ag_wb;
+	}
+	if (met < 0.0f)
+	{
+		return -1.0f;
+	}
+	if (aside < foot.torso && -qdot(off, dir) < foot.front)
+	{
+		G->vr_ag_strike_why = qstr::its_body_met_first;
+		return -1.0f;
+	}
+	qc::VR_AG_StrikeGap (at, at, 0.0f, 0.0f);
+	G->vr_ag_strike_part = 1.0f; // (its weapon, not its gun hand)
+	return met;
+}
+} // namespace
+
 // vr_armedgrunt_parry.qc:403
 float VR_AG_StrikeMeets (Ent g_, Ent p, Ent pl, float h)
 {
@@ -847,6 +908,15 @@ float VR_AG_StrikeMeets (Ent g_, Ent p, Ent pl, float h)
 	// vr_ag_strike_p = p;
 	G->vr_ag_strike_p = p;
 	const qvr::flatkick::FootBlow& foot = qvr::flatkick::gameFoot ();
+	if (foot.on && foot.exact)
+	{
+		// kickdisarm2: only on the weapon itself, before its body (kickWeaponMet).
+		G->vr_ag_sw_a0 = foot.from;
+		G->vr_ag_sw_a1 = foot.from;
+		G->vr_ag_sw_b0 = foot.to;
+		G->vr_ag_sw_b1 = foot.to;
+		return kickWeaponMet (g_, p, foot);
+	}
 	if (foot.on)
 	{
 		// kickmelee: the kick's foot (FootBlow): a ball of its radius from the hip to full extension, swept as a carried
@@ -3146,3 +3216,19 @@ void VR_AGPar_Meet ()
 	QSETV(OFS_RETURN, r);
 }
 } // namespace qct
+
+namespace qvr::flatkick
+{
+bool gameWeaponLine (int gruntOfs, glm::vec3& a, glm::vec3& b)
+{
+	QCPP_VM ();
+	if (gruntOfs <= 0 || !E(gruntOfs)->vr_ag_prop)
+	{
+		return false;
+	}
+	qc::VR_AG_WeaponLine (E(gruntOfs)->vr_ag_prop);
+	a = G->vr_ag_wa;
+	b = G->vr_ag_wb;
+	return true;
+}
+} // namespace qvr::flatkick
