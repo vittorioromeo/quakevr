@@ -848,53 +848,94 @@ namespace
 // pressed into it, a body hit, not knocked away (its end sticking out to the side, or an aimed barrel, is); -1
 // otherwise (a body hit: the kick's shove and damage only). The strike's globals then as a punch's contact sets them
 // (VR_AG_StrikeGap: its nearest point on the weapon).
+// The foot's ball along `from`..`to`: where (0..1) its surface first comes within foot.margin of `p`'s own shape (-1
+// never), its centre there, and its nearest gap on the way (units, less its radius).
+struct FootMeet
+{
+	float met = -1.0f;
+	float best = 1e9f;
+	glm::vec3 at {0.0f};
+};
+
+FootMeet kickFootMeets (Ent g_, Ent p, const qvr::flatkick::FootBlow& foot, glm::vec3 from, glm::vec3 to)
+{
+	QCPP_VM ();
+	FootMeet m;
+	const glm::vec3 d = to - from;
+	const float steps = qbi::min_ (64.0f, qbi::max_ (4.0f, qbi::ceil (qbi::vlen (d)))); // (about a unit a step)
+	m.at = from;
+	for (float i = 0.0f; i <= steps; i += 1.0f)
+	{
+		m.at = from + d * (i / steps);
+		const float gap = qc::VR_AGS_HullGap (g_, p, 1.0f, m.at, m.at, 0.0f) - foot.radius;
+		m.best = qbi::min_ (m.best, gap);
+		if (gap <= foot.margin)
+		{
+			m.met = i / steps;
+			break;
+		}
+	}
+	return m;
+}
+
 float kickWeaponMet (Ent g_, Ent p, const qvr::flatkick::FootBlow& foot)
 {
 	QCPP_VM ();
 	qvr::flatkick::GameReport& report = qvr::flatkick::gameReport ();
 	const glm::vec3 d = foot.to - foot.from;
-	const float steps = qbi::min_ (64.0f, qbi::max_ (4.0f, qbi::ceil (qbi::vlen (d)))); // (about a unit a step)
-	float met = -1.0f;
-	float best = 1e9f;
-	glm::vec3 at = foot.from;
-	for (float i = 0.0f; i <= steps; i += 1.0f)
-	{
-		at = foot.from + d * (i / steps);
-		const float gap = qc::VR_AGS_HullGap (g_, p, 1.0f, at, at, 0.0f) - foot.radius;
-		best = qbi::min_ (best, gap);
-		if (gap <= foot.margin)
-		{
-			met = i / steps;
-			break;
-		}
-	}
-	// (Sideways: across the kick's level heading, off the line through its middle along it.)
-	const glm::vec3 off (at.x - E (g_)->origin.x, at.y - E (g_)->origin.y, 0.0f);
+	const FootMeet path = kickFootMeets (g_, p, foot, foot.from, foot.to);
+	// (Sideways: across the kick's level heading, off the line through its middle along it; in front: towards him.)
 	const glm::vec3 level (d.x, d.y, 0.0f);
 	const float len = qbi::vlen (level);
 	const glm::vec3 dir = len > 0.001f ? level / len : glm::vec3 (0.0f);
-	const float aside = met >= 0.0f ? qbi::vlen (off - dir * qdot (off, dir)) : -1.0f;
-	if (best < report.footWeaponGap) // (the nearest of its weapons: a second one asked after)
+	const auto asideOf = [&] (glm::vec3 at)
 	{
-		report.footWeaponGap = best;
-		report.footWeaponAt = met;
-		report.footWeaponAside = aside;
-		report.footWeaponAhead = met >= 0.0f ? -qdot (off, dir) : 0.0f;
+		const glm::vec3 off (at.x - E (g_)->origin.x, at.y - E (g_)->origin.y, 0.0f);
+		return qbi::vlen (off - dir * qdot (off, dir));
+	};
+	const auto aheadOf = [&] (glm::vec3 at)
+	{ return -qdot (glm::vec3 (at.x - E (g_)->origin.x, at.y - E (g_)->origin.y, 0.0f), dir); };
+	const auto onTorso = [&] (glm::vec3 at) { return asideOf (at) < foot.torso && aheadOf (at) < foot.front; };
+	if (path.best < report.footWeaponGap) // (the nearest of its weapons: a second one asked after)
+	{
+		report.footWeaponGap = path.best;
+		report.footWeaponAt = path.met;
+		report.footWeaponAside = path.met >= 0.0f ? asideOf (path.at) : -1.0f;
+		report.footWeaponAhead = path.met >= 0.0f ? aheadOf (path.at) : 0.0f;
 		report.footWeaponA = G->vr_ag_wa; // (VR_AG_WeaponLine's, set by VR_AG_StrikeMeets)
 		report.footWeaponB = G->vr_ag_wb;
 	}
-	if (met < 0.0f)
+	if (path.met >= 0.0f && !onTorso (path.at))
 	{
-		return -1.0f;
+		qc::VR_AG_StrikeGap (path.at, path.at, 0.0f, 0.0f);
+		G->vr_ag_strike_part = 1.0f; // (its weapon, not its gun hand)
+		return path.met;
 	}
-	if (aside < foot.torso && -qdot (off, dir) < foot.front)
+	// kickdisarm3 (his words 2026-12-01, words_1201flat5 item 6: "with the debug visualization clearly showing that the
+	// kick target is the enemy's gun disarm volume, the kick fails to disarm the enemy"): the blow lands at its spot (the
+	// sweep's: vr_flat_kick_debug's marker); seen on the weapon (the line from his eyes to the spot within the margin of
+	// its shape, as exactly) it strikes the weapon, the torso zone not asked: the drawn path, aimed vr_flat_kick_aim_up
+	// over the torso height, passes over a gun held low, or meets a gun held across the body or aimed at him near its
+	// middle (the torso zone: 10-18 units in front of it) while the blow lands on that gun (vr_flat_kick_disarm_spot).
+	if (foot.spotOfs == g_.ofs ())
 	{
-		G->vr_ag_strike_why = qstr::its_body_met_first;
-		return -1.0f;
+		const FootMeet way = kickFootMeets (g_, p, foot, foot.eye, foot.spot);
+		report.spotWeaponGap = qbi::min_ (report.spotWeaponGap, way.best);
+		if (way.met >= 0.0f)
+		{
+			// (The strike's share: where along the drawn path its point lies.)
+			const float dd = qdot (d, d);
+			report.spotStrikes++;
+			qc::VR_AG_StrikeGap (way.at, way.at, 0.0f, 0.0f);
+			G->vr_ag_strike_part = 1.0f;
+			return dd > 0.001f ? qc::clamp (qdot (way.at - foot.from, d) / dd, 0.0f, 1.0f) : 1.0f;
+		}
 	}
-	qc::VR_AG_StrikeGap (at, at, 0.0f, 0.0f);
-	G->vr_ag_strike_part = 1.0f; // (its weapon, not its gun hand)
-	return met;
+	if (path.met >= 0.0f)
+	{
+		G->vr_ag_strike_why = qstr::its_body_met_first; // (on its torso: a gun held against its chest pressed into it)
+	}
+	return -1.0f;
 }
 } // namespace
 
@@ -3287,5 +3328,15 @@ bool gameWeaponLine (int gruntOfs, glm::vec3& a, glm::vec3& b)
 	a = G->vr_ag_wa;
 	b = G->vr_ag_wb;
 	return true;
+}
+
+float gameWeaponGap (int gruntOfs, const glm::vec3& a, const glm::vec3& b)
+{
+	QCPP_VM ();
+	if (gruntOfs <= 0 || !E (gruntOfs)->vr_ag_prop)
+	{
+		return 999.0f;
+	}
+	return qc::VR_AGS_HullGap (Ent (gruntOfs), E (gruntOfs)->vr_ag_prop, 1.0f, a, b, 0.0f);
 }
 } // namespace qvr::flatkick

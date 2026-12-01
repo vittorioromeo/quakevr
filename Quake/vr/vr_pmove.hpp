@@ -363,6 +363,10 @@ struct MoveNotes
 // and jump, gravity, SV_WalkMove, the room-scale walk), for in.dt.
 void playerMove(Body& b, const Input& in, const Rules& r, MoveNotes* notes = nullptr);
 
+// The wall jump's step alone (vr_walljump.hpp; playerMove runs it after the jump): for the walk sv_phys.c runs (a
+// flatscreen player, vr_pmove_own 0), once a frame after SV_ClientThink's air move. `onground`: at the frame's start.
+void wallJump(Body& b, const Input& in, const Rules& r, bool onground, MoveNotes* notes = nullptr);
+
 // SV_CheckWater's level (0-3) and type at the body's origin, as each move finds them (b.waterLevel, b.waterType: before
 // its gravity and walk).
 void checkWater(Body& b, const Rules& r);

@@ -492,6 +492,7 @@ void SV_ClientThink (void)
 		cmd.forwardmove *= scale; cmd.sidemove *= scale; cmd.upmove *= scale; // QVR
 		SV_AirMove ();
 		VR_AfterCrawlMove (sv_player, cmd.forwardmove, cmd.sidemove); // QVR: lying down, the arms' crawl
+		VR_ClassicWallJump (sv_player, onground != 0); // QVR: a wall jump (vr/vr_walljump.hpp; his moves run theirs)
 	} // QVR
 	//johnfitz
 }

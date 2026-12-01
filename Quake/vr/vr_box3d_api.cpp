@@ -583,6 +583,24 @@ bool push(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pu
     return true;
 }
 
+bool pointVelocity(edict_t* ent, const glm::vec3& at, glm::vec3& out)
+{
+    const int num = NUM_FOR_EDICT(ent);
+    if (!world || num >= static_cast<int>(world->slots.size()) ||
+        (world->slots[num].kind != Kind::Prop && world->slots[num].ragdoll < 0))
+    {
+        return false;
+    }
+    const b3BodyId body = world->slots[num].ragdoll >= 0 ? ragdollPartNear(num, at) : world->slots[num].body;
+    if (B3_IS_NULL(body))
+    {
+        return false;
+    }
+    const b3Vec3 v = b3Body_GetWorldPointVelocity(body, world->toM(at));
+    out            = glm::vec3{v.x, v.y, v.z} * world->m2u;
+    return true;
+}
+
 int shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocity, float pusherMass)
 {
     const glm::vec3 delta = end - start;

@@ -1812,4 +1812,9 @@ void playerMove(Body& b, const Input& in, const Rules& r, MoveNotes* notes)
     b.slideClock += in.dt; // (the slide's clock: every move, hanging and mantling too)
 }
 
+void wallJump(Body& b, const Input& in, const Rules& r, bool onground, MoveNotes* notes)
+{
+    wallJumpStep(b, in, r, onground, notes);
+}
+
 } // namespace qvr::pmove

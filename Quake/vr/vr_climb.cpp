@@ -5047,6 +5047,41 @@ constexpr float flatMonkeyAcrossCos = 0.8f;
     return glm::length(along) > 1e-3f && za::abs(glm::dot(glm::normalize(along), fwd)) < flatMonkeyAcrossCos;
 }
 
+[[nodiscard]] float easeTime(float dist);
+
+// (barshoulders, his flat note 2026-12-01: "the arms/shoulder can sometimes go far beyond the player's head ... slightly
+// in front of the head when going forward, and at maximum at the same plane with the head when going backwards") Faced
+// along a level rope or pole, both hands on it, going along (flatMonkeyFrame), each hand over hand change came as the
+// body passed the leading hand: forward both drawn hands were up to 15 units behind the head, back one up to 13 in front.
+// Now, along the way (from the hands' middle; `headM` the head there, `trailM` / `leadM` the trailing and leading holds):
+// - forward (the way he faces): the trailing hand's hold stays vr_flat_rope_bar_lead_fwd in front of the head: the body
+//   goes no nearer, and the trailing hand changes (a step past the leading one) as the head comes that near;
+// - back: the hands stay vr_flat_rope_bar_lead_back in front of it: the trailing (front) hand changes once its new hold, a
+//   step past the leading (rear) one, is no further back than the head will be as the drawn hand lands on it (the body's
+//   way over its reach, easeTime, flatBarLand of it: the rest of the way it arrives in front).
+// The head from the body: the move's (a frame old: from the body's last place), within flatBarHeadOff.
+constexpr float flatBarHeadOff = 8.f;
+constexpr float flatBarLand    = 0.5f;
+
+[[nodiscard]] bool flatBarChange(
+    bool  forward,
+    float headM,
+    float trailM,
+    float leadM,
+    float leadFwd,
+    float leadBack,
+    float speed,
+    float dt,
+    float step)
+{
+    if (forward)
+    {
+        return headM + speed * dt >= trailM - leadFwd; // (the next frame's step would bring it nearer)
+    }
+    const float land = flatBarLand * speed * easeTime(2.f * step);
+    return leadM + step <= headM + land - leadBack;
+}
+
 bool flatMonkeyTake(edict_t*         ent,
                     Climber&         c,
                     const VrMove&    move,
@@ -5143,11 +5178,38 @@ int flatMonkeyFrame(edict_t* ent, Climber& c, const VrMove& move, double time, i
     const float     speed = za::clamp(vr_flat_ladder_speed.value, 20.f, 400.f);
     const float     monkeyStep = flatRopeHandGap(); // (ropeclimb3c: the grip points' spacing; was 12)
     const float     shoulderUp = flatRopeShoulderUp(ent, c, move, dt); // (ropeclimb3c: eased)
+    // (barshoulders) Faced along it, both hands on, going along: the head and the hands along the way (`dir`) from the
+    // hands' middle (flatBarHead).
+    const bool  bar     = held == 2 && dir != 0 && !flatMonkeyAcross(fwd, along);
+    const float d       = static_cast<float>(dir);
+    const bool  barFwd  = bar && glm::dot(along, fwd) * d > 0.f;
+    const float headOff = za::clamp(glm::dot(move.headPos - c.lastOrigin, along) * d, -flatBarHeadOff, flatBarHeadOff);
+    const float handA = glm::dot(a - mid, along) * d, handB = glm::dot(b - mid, along) * d;
+    const float trailM = za::min(handA, handB), leadM = za::max(handA, handB);
+    const float leadFwd  = za::clamp(vr_flat_rope_bar_lead_fwd.value, -8.f, 16.f);
+    const float leadBack = za::clamp(vr_flat_rope_bar_lead_back.value, -8.f, 16.f);
     // Along: by the keys, within a step of the hands' middle; across: in under the rope at flatRopeTurn at most.
-    glm::vec3 off    = origin + along * (static_cast<float>(dir) * speed * dt) - mid;
-    off.z            = 0.f;
-    const float u    = za::clamp(glm::dot(off, along), -monkeyStep, monkeyStep);
-    glm::vec3   perp = off - along * glm::dot(off, along);
+    glm::vec3 off = origin + along * (static_cast<float>(dir) * speed * dt) - mid;
+    off.z         = 0.f;
+    float u       = za::clamp(glm::dot(off, along), -monkeyStep, monkeyStep);
+    if (barFwd)
+    {
+        // (barshoulders) forward: the head no nearer the trailing hand's hold than vr_flat_rope_bar_lead_fwd (never
+        // pulled back to it: turned round, the change comes first), and behind the middle as far as a change leaves it
+        // (a step and that behind the new trailing hold: not dragged on to within a step of the middle)
+        const float was  = glm::dot(origin - mid, along) * d;
+        const float most = trailM - leadFwd - headOff;
+        u = za::clamp(glm::dot(off, along) * d, za::min(-monkeyStep, most - monkeyStep - 1.f), za::max(most, was)) * d;
+    }
+    else if (bar)
+    {
+        // (barshoulders) back: on until the trailing (front) hand's change is due (flatBarHead), a step past the other
+        u = za::clamp(glm::dot(off, along) * d,
+                      -monkeyStep,
+                      za::max(monkeyStep, leadM + monkeyStep + leadBack - headOff + 1.f)) *
+            d;
+    }
+    glm::vec3 perp = off - along * glm::dot(off, along);
     if (const float p = glm::length(perp); p > 1e-3f)
     {
         perp -= perp * za::min(1.f, flatRopeTurn * dt / p);
@@ -5176,6 +5238,15 @@ int flatMonkeyFrame(edict_t* ent, Climber& c, const VrMove& move, double time, i
     // (ropes10) Facing across it: `toRight` the rope's way (further along it) to his right (+1) or left (-1).
     const float     toRight = glm::dot(along, right) >= 0.f ? 1.f : -1.f;
     climbrope::Grab ga, gb;
+    if (bar && debug())
+    {
+        Con_Printf("climb: flat bar: %s, head %.1f (off the body %.1f), holds %.1f %.1f along from their middle\n",
+                   barFwd ? "forward" : "back",
+                   past + headOff,
+                   headOff,
+                   trailM,
+                   leadM);
+    }
     if (across && (c.grips[1].ropeS - c.grips[0].ropeS) * toRight < -1.f &&
         climbrope::grabAlong(ropeEnt, client, c.grips[0].ropeS, ga) &&
         climbrope::grabAlong(ropeEnt, client, c.grips[1].ropeS, gb))
@@ -5199,7 +5270,9 @@ int flatMonkeyFrame(edict_t* ent, Climber& c, const VrMove& move, double time, i
             ropeTake(ent, c, move, who, next);
         }
     }
-    else if (held == 2 && dir != 0 && past > 0.5f * monkeyStep)
+    else if (held == 2 && dir != 0 &&
+             (bar ? flatBarChange(barFwd, past + headOff, trailM, leadM, leadFwd, leadBack, speed, dt, monkeyStep)
+                  : past > 0.5f * monkeyStep))
     {
         const int   lead = dir > 0 ? lo : hi, trail = dir > 0 ? hi : lo;
         const float leadS = c.grips[lead].ropeS;

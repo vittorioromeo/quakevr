@@ -15502,3 +15502,184 @@ leant body (the back of the head and torso seen).
   3.5 left is the standing ride, 3.9 behind the eye then, 0.4 mantling). Before: elbows 11..21, wrists 125..147, the
   view 19.5 off; after: elbows 42..52, wrists <= 95, the view 3.5. Avatar Skeleton gains handAxis.
 - Open: the armed hand (fist level along the ledge) keeps its old turn; its wrist not measured separately.
+## flatanimsync (2026-12-01): kick, stomp, sweep seen by the other players
+
+His words: "Kick, leg sweep, and stomp do not seem to be synchronized in splitscreen, they are not seen from the other
+player. Also check if the same issue is present in multiplayer. Find a systematic way to prevent this in the future".
+
+- What wasn't synced, and why: the front kick (and its stomp and jumping kick: vr_flatkick.cpp), the crouched leg sweep
+  (vr_flatlegsweep.cpp) and the wall jump's foot (vr_walljump.cpp) were posed only on the local player's own body: the
+  poser called them `!posingOther() && flatkick::leg(...)` (vr_avatar_legs.cpp; the kick's and sweep's trunk lean likewise
+  in vr_avatar.cpp), and their state was the seat's own client state, never sent. Splitscreen seats and remote clients
+  draw the other players through avatar::poseOther from QVR_SVC_AVATAR, so both missed every leg action (the same path:
+  multiplayer had the same bug). The wall kick's drawn foot was also one global for every seat (`legKick`, "splitscreen:
+  the last seat's kick"): now a seat part (seat::Part::WallKick). The shove and punches were already seen (the hands are
+  sent as drawn).
+- Fix: `bodyaction::State` (vr_bodyaction.hpp/.cpp): kind, leg, jump/stomp/aim flags, time into it, speed, aim height,
+  ground or wall normal; each seat's own from its modules (`flatkick::action` ...), in VrBodyPose (writeBodyPose, the
+  remote move's delta visitor in vr_netmove.cpp, the avatar's lerp), QVR_NET_VERSION 54. poseOther sets
+  `bodyaction::posingOther()`; each module's `st()` then returns the other body's state built from his action, and its
+  posing reads his view yaw, ground and origin from it. The poser's gates are gone: one code path for every body. A
+  listen host's copy stops the foot at walls as the kicker's does (his edict); a remote client's copy has no world to
+  trace (the foot may pass a wall there).
+- Guard: `qvr_checks pose_sync` (Tools/qvr_checks/pose_sync.cpp; run by build.sh's `all`): fails on a body action gated
+  on whose body it is in vr_avatar*.cpp, and on a new leg/trunk animation namespace that isn't a wired body action
+  (checked against origin/next's poser: it flags all four old gates). CODE_STYLE.md "Body actions are per player".
+- Test: `bash Misc/quakevr/seat_sync_test.sh <tree> flatlegs` (vr_seat_sync_test flatlegs): seat 2 kicks, stomps and
+  sweeps facing seat 1; seat 1's copy of seat 2's kicking ankle (off the pelvis) follows seat 2's own frame by frame
+  within 6 units at the best lag (measured: kick 3.2, stomp 4.9, sweep 2.0 units, 1 frame late). Red without the action
+  sent: the copy's leg never moves (49.6 / 25.5 / 32.1 units off). 9/0.
+- Sounds (the coordinator's add-on): the sweep's swoosh and the wall jump's grunt and knock are the server's (heard by
+  all); stomp3's stomp swooshes were the stomper's client's alone: now every other client plays them from his body
+  action as it crosses their cues (flatkick::otherSounds, vr_mpavatar.cpp; seat 0's pass only, never a local seat's own
+  player, whose client already played them in the one mix). Not covered by a test. stomp3's press-time spot (its Ahead
+  with the crosshair's share, a stomp on a body) is in the action too (State::ahead, flagBody).
+- Not done: an mp_test.py scenario for a remote client (the harness runs real time across processes: it needs an
+  in-engine peak tracker); the wall-jump kick has no sync test row (needs a wall jump set up); the actions' tunables are
+  the viewer's (his speed is sent, his tuning is not).
+
+## The kick disarms where its spot lands on the gun (branch agent/kickdisarm3, 2026-12-01)
+
+His words (words_1201flat5 item 6): "with the debug visualization clearly showing that the kick target is the enemy's gun
+disarm volume, the kick fails to disarm the enemy."
+
+- **Why:** the exact test (kickdisarm2, kickWeaponMet) asked only the drawn foot's path (the hip to full extension, aimed
+  vr_flat_kick_aim_up 6 over the torso height), not the sweep that decides where the blow lands (Show Front Kick Spot's
+  green marker: the sweep at the torso height, moved vr_flat_kick_sweep_side toward the kicking leg). A grunt aiming at you
+  holds its gun 10-14 units in front of its middle; idle, across its front 16-18 in front: the path meets it inside the
+  torso zone (vr_flat_kick_disarm_torso 8 sideways, _front 22 in front), which kickdisarm2 calls a body hit, or passes
+  over a gun held low. Measured (`vr_flat_kick_disarm_test spot`, aiming grunt): the path's contact 0.6-7.5 sideways,
+  10-14 in front at every placing -20..+20 that met the gun: a body hit each time, while the marker sat on the gun.
+- **Now:** with `vr_flat_kick_disarm_spot` 1 (new tunable; Debug > Tunables "Front Kick: Disarm Where The Spot Lands") the
+  exact test also asks the blow's spot (flatkick::kickSpot = spot(), the marker the debug draws: the body the sweep meets
+  first): the foot's ball along the line from his head to the spot within vr_flat_kick_disarm_margin of the weapon's own
+  shape (the marker seen on the gun) strikes it; the torso zone is not asked there (the blow lands on the gun). The drawn
+  path's test is unchanged and asked first. 0: as before. GameReport spotEnt / spotWeaponGap / spotStrikes; FootBlow
+  spotOfs / spot / eye; flatkick::gameWeaponGap (game side) for the test. Files: vr_armedgrunt_parry.cpp (kickWeaponMet,
+  kickFootMeets), vr_melee_bash.cpp (VR_FlatKick_Weapons), vr_flatkick.hpp, vr_flatkick_disarm.cpp.
+- **Disarm rate** (`sweep`: idle grunt, its middle -16..16 off the path): 7 of 17 -> 11 of 17; its middle now disarms when
+  its spot is seen on the gun held across its front (the sweep's middle check allows that only through the spot's strike).
+- **Test** `vr_flat_kick_disarm_test` ends with two ground kicks at a grunt held aiming (army $shoot4), moved sideways
+  until the spot is seen on its gun: disarmed by the spot's own strike; then seen on its body clear of the gun: no strike.
+  `vr_flat_kick_disarm_test spot`: only those two. Full 50/0, spot 10/0, sweep 1/0; vr_flat_kick_test 17/0,
+  tunables_test.sh 13/0. menu_paths.txt regenerated (the new row; five rope rows origin/next had left out).
+## stomp3: material sound, swooshes, smooth recovery, twist, push-through, corpse limbs, aim (branch agent/stomp3, 2026-12-01)
+
+- **His words** (words_1201flat5 item 1): the stomp's "thud" wooden sound should depend on the material; the recovery is
+  abrupt, "especially for the hands"; "a slight torsion of the torso towards the left"; the foot should "push the ragdoll
+  downwards and move it a bit instead of stopping early as if it hit a rock"; 2.5x damage (customizable) to dead ragdoll
+  poppable limbs; the target "influenced by the crosshair aim a little bit"; a swoosh on both phases, the knee up's much
+  quieter. His tweaked values were promoted at c06fabe68 (used as they are).
+- **Sound:** the wooden thud was the fist's hit sound (VR_Melee_HitSound: vr/pommel*.wav) plus the blunt layer. A stomp
+  now skips both (VR_FlatKick_Melee under `flatStompHit`) and plays `physsound::stomp`: a body's heavy flesh set, a loose
+  prop's heavy set of its own material (physsound::materialOf), on a miss wallKick's boot knock of the floor's texture
+  (wood, metal, stone; the brush he stands on or the world), `vr_flat_kick_stomp_sound_volume` (1).
+- **Swooshes:** the client plays vr/shove.wav (the leg sweep's) from his body as the knee starts up
+  (`_stomp_swoosh_up` 0.2) and as the foot starts down (`_stomp_swoosh_down` 0.8). His own client's: other players in a
+  multiplayer game don't hear them (the game is told only at the contact).
+- **Recovery:** the body's stomp share (`be`: hands, lean, view roll) was held at 1 to the end and dropped to 0 on the
+  last frame (the snap). It now eases back with the recovery (be = e x c); the recovery's curve is the stomp's own
+  `_stomp_recover_ease` (2; the kick's Recover Ease was shared).
+- **Twist:** `flatkick::torsoTwist()`, `_stomp_twist` 8 deg to the left about the up axis, on the body's curves (up with
+  the raise, held, back with the recovery); vr_avatar.cpp turns the trunk about the neck's top with the lean.
+- **Push-through:** on a body (or prop) the drawn foot follows it down `_stomp_push_depth` (6 u) past its top over the
+  settle's first half and stays there into the recovery (the floor keeps the Overshoot's bounce). The game pushes the
+  struck point (box3d::push: a ragdoll's nearest part, a prop) at `_stomp_push_down` (180 u/s) down plus
+  `_stomp_push_along` (60 u/s) along his level facing; `box3d::pointVelocity` (new) reads it back for the report.
+- **Props:** stompAim now also takes loose Box3D props lying on his floor (pushed, their material's sound; the melee hit
+  only if they take damage).
+- **Corpse limbs:** a dead ragdoll stomped where VR_Limb_WearPiece finds a limb or the head (the piece its wear counts)
+  takes `_stomp_limb_damage` (2.5) times the damage; the torso and living bodies don't.
+- **Aim:** `stompAhead(player, pitch)`: Ahead (8) moved `_stomp_aim_share` (0.3) of the way to where the line from his
+  eyes along the view pitch meets his floor (75 deg down: 9.4 u; 55 deg: 15.5; 85 deg: 6.8). stompAim, the drawn foot
+  (StompFoot.ahead0 at the press) and the spot marker use it.
+- **Tunables:** 10 new "Front Kick: Stomp: ..." rows (Recover Ease, Torso Twist, Swoosh Volume (Knee Up / Stomp),
+  Impact Volume, Push Depth, Push Down/Along Speed, Corpse Limb Damage, Aim Share). menu_paths.txt regenerated (also
+  picked up five rope rows missing from it).
+- **Test** `vr_flat_kick_stomp_test` 30/0 (was 18): flesh on the downed grunt and the corpse, stone on the miss; the
+  downed grunt and the corpse pushed (point then 108 86 -171 u/s); a 5th case, a corpse stomped on a limb (limbSpot:
+  box3d::limbAt under the spot), piece 18, x2.50; the multiplier not on a living body or a torso; stompAhead against
+  its formula, the game's spot = the drawn foot's (9.4); the swooshes on the raise's and stomp's first frames (0.20 <
+  0.80); the hands' largest step from the recovery on 1.29 u of a 9.55 u peak (bound: peak x ease / recovery frames),
+  0 at the end; the ankle's largest step from the contact 3.05 u; the twist 8.0 deg at most, 0 at the end. One run of
+  three timed out waiting for the first grunt to be knocked down (the old flake, kickstomp's Open). flat_kick_test
+  17/0, flat_kick_spot_test 13/0, tunables_test 13/0.
+- **Files:** vr_flatkick.cpp (phase, swoosh, handsShift, torsoTwist, leg's push depth and ahead0), vr_flatkick.hpp,
+  vr_flatkick_stomp.cpp (stompAhead, stompAim's props, the test), vr_flatkick_spot.cpp, vr_avatar.cpp, vr_physsound
+  (stomp), vr_box3d (pointVelocity), vr_melee_bash.cpp (VR_FlatStomp, VR_FlatKick_Melee), scenario flatkick_stomp.
+
+## walljump2: wall jumps on a flat screen (branch agent/walljump2, 2026-12-01)
+
+His report (words_1201flat5 item 4): no wall jump in flatscreen play even with window 1 and reach 64. Cause: the wall
+jump's step (`wallJumpStep`, vr_pmove.cpp) ran only in his moves (pmove: a headset's own player, remote clients, bots),
+and a flatscreen player's walk is sv_phys.c's (`VR_PredictThink`'s `s->plain` excludes `hull::isFlat`), so the step
+never ran for him; the test placed a headset player, so it passed. Reproduced headless: `vr_walljump_test` with
+`-ExtraArgs "-flatscreenmode"` failed its three wall-jump cases.
+- Fix: `VR_ClassicWallJump` (vr_predict.cpp), called by `SV_ClientThink` after `SV_AirMove` (sv_user.c) for every
+  walk sv_phys.c runs (flatscreen, `vr_pmove_own 0`): the same step (`pmove::wallJump`, the exported wrapper) once a
+  frame, his jump key `.button2` (his clc_move's +jump), the stick and steer `SV_AirMove`'s, the memory his server slot's,
+  the stamina, sounds and his client's kick `EdictBody::wallJumped`'s as in his moves. Skipped on a ledge or hold
+  (mantlePath/hangPath), on a grappling rope, swimming, crawling; off (`vr_walljump 0`), nothing pending.
+- Test: `vr_walljump_test` case 7 "like a player": on the floor 170 units from the wall (45 degrees), turned to the run
+  (fixangle, as a teleporter: flat view and headset turn alike), `+forward`, `+jump` off the floor (the game's own jump),
+  `-jump`, `+jump` again just before the wall with `-forward`: a wall jump, with the bank-shot checks. The wall finder
+  now also wants the wall tall (not a riser), no brush entity within 160 units (flat's body presses vrtesthall's map
+  buttons: the old wall had two), and room for the push-off cases and the run. Flatscreen 42/0, headset 42/0
+  (`run.sh <tree> [-ExtraArgs "-flatscreenmode"] -Script "map vrtesthall;wait30;god;notarget;vr_walljump_test"
+  -QuitOn "walljump_test: \d+ passed"`). `vr_walljump_debug 2` prints the flat step each frame; `1` also traces case 7.
+- Defaults unchanged (window 0.2, reach 10; his tunables.cfg's 1/64 were debugging values).
+## Flat monkey bars: the arms in front of the head (branch agent/barshoulders, 2026-12-01)
+- His flat note 10: along a level rope/pole the arms went far past the head. Measured (`vr_rope_flat_test strung`, the posed
+  wrists along the view from the head): going forward both hands were 1-15 units behind the head (each hand over hand change
+  came as the body passed the leading hand, the drawn reach lagging 0.2 s), back 3-19 in front.
+- Now (flatMonkeyFrame, faced along it, both hands on): forward, the trailing hand's hold stays `vr_flat_rope_bar_lead_fwd`
+  (2) in front of the head: the body goes no nearer, and the change comes as the head gets that near (the body allowed a step
+  further behind the hands' middle so it isn't dragged on). Back, the hands stay `vr_flat_rope_bar_lead_back` (0: level at
+  most) in front: the front hand changes once its new hold is no further back than the head will be as the drawn hand lands
+  (half the body's way over the reach, flatBarLand). Faced across (the shuffle) unchanged. Debug > Tunables: "Bar Grip: Hands
+  Ahead Forward / Backward". `vr_climb_debug 1` logs `climb: flat bar:` (head and holds) each frame.
+- Result: forward the wrists 3.1..17.7 in front of the head, back 5.1..19.0; shoulders always ~3 behind the eyes (anatomy).
+  Stopping right after a backward change can leave the landing hand up to ~10 units behind the head (it was placed ahead of
+  the body's way); going forward from hanging still, the first change's hand reaches from behind for ~0.25 s.
+- Test: `vr_rope_flat_test strung|strungpole|strungcrouch|strung toolgun|strungpole toolgun` check every frame from each
+  stage's 18th (forward and back): the wrists at least the tunable less 2 in front and at most 24 (9/0 each; strungside 8/0).
+  mp_monkey_flat 9/0, tunables_test 13/0. `rope` 11/1: wrists off the axis 7.0 (8 frames past 7) at the climb's start: his
+  promoted vr_flat_rope_palm_turn -15 (with 45 it passes that check), not this branch.
+## Faster hub start, part 2: shared plate skins, cheap board menu paths (branch agent/startupfast2, 2026-12-01)
+
+Follow-up to startupfast (his "anything we can optimize or cache?"). Measured as startupfast did (hidden mock,
+-flatscreenmode, his config exec'd, his 257 autosaves copied into the tree; best of 5, the base origin/next c85e98fde):
+
+| phase | before | after |
+|---|---|---|
+| worldspawn spawn (vrstart's precaches) | 1508 ms | 674 ms |
+| func_worldtext_banner (the {menu:} board) | 560 ms | under 20 ms (not in the trace) |
+| monsters' limbs and hulls | 339 ms | 403 ms (noise: unchanged code) |
+| item boxes kept across maps | 47 ms | 51 ms (unchanged) |
+| entities spawned | 2415 ms | 1091 ms |
+| first frame shown | 4733 ms | 3391 ms |
+
+Entity counts the same (vrstart: num_edicts 141, active 119).
+- **The armour plates share vragarmor.mdl's textures.** The hub precaches 140 plate models (5 kinds x 28 pieces and halves,
+  `<model>#plate...`, vr_agarmor.cpp derivedFile); each uploaded the same 6 vragarmor.mdl skins and made their normal maps
+  again (7 ms a plate). Now `agarmor::skinSource` (VR_SharedSkinsSource) loads vragarmor.mdl before a plate's load and
+  Mod_LoadAllSkins (gl_model.c Mod_SharedSkins) copies its gltextures/fbtextures when the skins match (number, size,
+  MF_HOLEY, owned by it), as the worn suit (makeModel) already did. A plate's normal map is now the whole suit's (the
+  worn suit's look; its islands the suit's, not the piece's). Mod_ReloadAliasModel reloads the models sharing a reloaded
+  model's textures.
+- **A board's {menu:...} path** (resolvePath, vr_menu_help.inc) builds the pages with `pathsOnly`: no stampMode (whose
+  contentMode builds every page under each link), each such page marked `unstamped` and built again, stamped, when next
+  used (items()); the search no longer goes through Search, Changed Settings, the Console or the Map Library (Changed
+  Settings builds every page: 0.7 s). Every path the same: 11141 specs (every page and page>row of menu_paths.txt)
+  compared old against new, 8198 found, identical; vrcalibration 6/0 missing, vrstart 3/0.
+- **Fixed: a crash on a skin normal map's commit** (vr_normalmaps.cpp VR_SkinNormalsPost): a print during the commit could
+  redraw the screen, whose join (VR_SkinNormalsJoin) emptied the list under the entry being committed (TexMgr_Upload32
+  reading a freed entry; reproduced 1 in 2 with prints during the plate loads, on the old code too). Each entry is now
+  taken out of the list before its commit.
+- **Open:** limbs and hulls (~350-450 ms: the dispensers' 89 monster kinds probed, 170 limb models; each limb's skin has
+  its own flesh strip, seeded by its bone, so it can't share its monster's textures without a look change; a disk cache of
+  their files saves little: their build is ~10 ms on jobs, the time is the textures and normal maps); R_NewMap ~700 ms;
+  the Continue refresh at the hub's map start 75-250 ms; GL shaders ~325 ms (the PC's program cache is off on purpose:
+  the driver caches). The first frame is ~3.4 s warm (target 3 s not reached).
+- Tests: plates_model_test 9/0, vr_agarmor_split_check 90/0, vr_menu_path_check vrstart 3/0 and vrcalibration 6/0, e1m1
+  smoke.

@@ -18,12 +18,14 @@
 #   woundmatch  coop e1m1 (splitfix3): the wounds part's hits, then each seat's drawing of each player and the grunt compared
 #           on a 64x64 grid over the skin: the same wounded cells (90%) in both seats
 #   zones   coop e1m1 (splitfix3): a bot joins, Show Hit Zones on: each seat draws the other player's and the bot's zones
+#   flatlegs  coop e1m1 (flatanimsync): seat 2 kicks, stomps and sweeps facing seat 1: seat 1's copy of seat 2 moves the
+#           leg as far and to where seat 2's own body does (his "not seen from the other player")
 #   seatfire  coop e1m1: seat 1, then seat 2, hold +attack with the rocket launcher (flat, auto reload on): a rocket
 # Prints the PASS/FAIL lines and "seat_sync_test: N passed, M failed" per part, then "seat_sync_test.sh: N passed, M
 # failed" over them; exits 1 on a failure.
 AGENT=${1:?agent}
 shift
-PARTS=${*:-wounds woundmatch zones armour rope armfloat armblast armseat armdebris seatfire}
+PARTS=${*:-wounds woundmatch zones armour rope armfloat armblast armseat armdebris seatfire flatlegs}
 KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
 mkdir -p "$S"

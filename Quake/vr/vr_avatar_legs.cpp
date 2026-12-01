@@ -756,16 +756,16 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
                        (1.f - gaitOver),
                    target,
                    kneeDir);
-    // The front kick's leg (flat-screen play, vr_flatkick.cpp; his own body only): chambered, out at the torso height,
-    // back, over all of the above.
+    // The front kick's leg (flat-screen play, vr_flatkick.cpp): chambered, out at the torso height, back, over all of
+    // the above. Every body's, from its player's body action (flatanimsync: yours from your seat's, another's from his
+    // avatar's; bodyaction::posingOther): never gated on whose body it is (qvr_checks pose_sync).
     // (flatkick2: the kicking leg's thigh and shin may stretch alike to reach, up to vr_flat_kick_stretch.)
     float kickStretch = 1.f;
     // (sweepkick: crouched, the leg sweep's instead: the leg out on its arc near the floor, the other foot back and out.)
-    const bool sweeping = !posingOther() &&
-                          flatlegsweep::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
-    bool       kicking = sweeping || (!posingOther() && flatkick::leg(side, t.pos, a, l, target, kneeDir, kickStretch));
-    // (walljump: a wall jump's foot out to the wall and pushing off it, flat and headset alike; his own body only)
-    const bool wallKick  = !kicking && !posingOther() && walljump::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
+    const bool sweeping = flatlegsweep::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
+    bool       kicking  = sweeping || flatkick::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
+    // (walljump: a wall jump's foot out to the wall and pushing off it, flat and headset alike)
+    const bool wallKick  = !kicking && walljump::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
     kicking              = kicking || wallKick;
     const float thighNow = a * kickStretch;
     const float shinNow  = l * kickStretch;

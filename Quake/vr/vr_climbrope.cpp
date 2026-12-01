@@ -2934,6 +2934,12 @@ struct FlatTest
     float poseApartLeast{1e9f}, poseBendSum{0.f}, poseBendMost{0.f};
     int   poseBendN{0}, poseApartBad{0};
     bool  bar{false}; // (ropeclimb3d) a monkey run (stage 20 on): under a level rope or pole
+    // (barshoulders, his flat note 2026-12-01 10: "the arms/shoulder can sometimes go far beyond the player's head") Faced
+    // along it, going forward (stage 24, [0]) and back (25, [1]): the posed wrists' and shoulders' place along the view
+    // from the head (units, + in front of it), the least and the most of either, every frame on it (flatPoseSample).
+    float barWristLeast[2]{1e9f, 1e9f}, barWristMost[2]{-1e9f, -1e9f};
+    float barShoulderLeast[2]{1e9f, 1e9f}, barShoulderMost[2]{-1e9f, -1e9f};
+    int   barFrames[2]{0, 0};
 };
 // seat-shared: a test's
 FlatTest              flatTest;
@@ -3186,6 +3192,13 @@ constexpr float flatPoseElbowMost  = 150.f;
 constexpr float flatBarApartLeast = 6.f;
 constexpr float flatBarBendMost   = 60.f;
 constexpr float flatBarBendMean   = 30.f;
+// (barshoulders) Faced along it, going forward the posed wrists at least vr_flat_rope_bar_lead_fwd in front of the head,
+// back at least vr_flat_rope_bar_lead_back (each less flatBarHeadSlack: the wrist off the hold, the drawn frame's lag),
+// and at most flatBarAheadMost in front (not reaching far out). From each stage's flatBarSettle'th frame: going forward
+// from hanging still (the hands either side of the head) the first change's hand reaches from behind it (0.2 s).
+constexpr float flatBarHeadSlack = 2.f;
+constexpr float flatBarAheadMost = 24.f;
+constexpr int   flatBarSettle    = 18;
 
 void flatPoseSample(FlatTest& t)
 {
@@ -3204,6 +3217,43 @@ void flatPoseSample(FlatTest& t)
                        apart,
                        climb::drawnAlong(0),
                        climb::drawnAlong(1));
+        }
+        // (barshoulders) faced along it, going forward or back: the wrists and shoulders along the view from the head
+        // (from the stage's flatBarSettle'th frame)
+        if (const int way = t.stage == 24   ? 0
+                            : t.stage == 25 ? 1
+                                            : -1;
+            way >= 0 && !t.side && t.frames >= flatBarSettle)
+        {
+            const float     yaw = glm::radians(t.yaw);
+            const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
+            const float     w0 = glm::dot(k.wrist[0] - k.head, fwd), w1 = glm::dot(k.wrist[1] - k.head, fwd);
+            const float     s0 = glm::dot(k.shoulder[0] - k.head, fwd), s1 = glm::dot(k.shoulder[1] - k.head, fwd);
+            t.barWristLeast[way]    = za::min(t.barWristLeast[way], za::min(w0, w1));
+            t.barWristMost[way]     = za::max(t.barWristMost[way], za::max(w0, w1));
+            t.barShoulderLeast[way] = za::min(t.barShoulderLeast[way], za::min(s0, s1));
+            t.barShoulderMost[way]  = za::max(t.barShoulderMost[way], za::max(s0, s1));
+            t.barFrames[way]++;
+            if (vr_climb_debug.value != 0.f)
+            {
+                glm::vec3 p0{0.f}, p1{0.f};
+                (void)climb::drawnPalm(0, p0);
+                (void)climb::drawnPalm(1, p1);
+                Con_Printf(
+                    "%s: bar stage %d frame %d: wrists %.1f %.1f, shoulders %.1f %.1f, palms %.1f %.1f (reaching %.2f "
+                    "%.2f) along the view from the head\n",
+                    flatTestName,
+                    t.stage,
+                    t.frames,
+                    w0,
+                    w1,
+                    s0,
+                    s1,
+                    glm::dot(p0 - k.head, fwd),
+                    glm::dot(p1 - k.head, fwd),
+                    climb::drawnAlong(0),
+                    climb::drawnAlong(1));
+            }
         }
     }
     // (the bend once both hands have held it fully: not the hands coming in from the sides as it is taken)
@@ -3329,6 +3379,31 @@ void flatPoseVerdict(FlatTest& t)
         if (barOk)
         {
             Con_Printf("%s: PASS %s\n", flatTestName, bar);
+        }
+        for (int way = 0; way < 2 && along; way++)
+        {
+            const float least = za::clamp(way == 0 ? vr_flat_rope_bar_lead_fwd.value : vr_flat_rope_bar_lead_back.value,
+                                          -8.f,
+                                          16.f) -
+                                flatBarHeadSlack;
+            const bool  ok    = t.barFrames[way] >= 10 && t.barWristLeast[way] >= least &&
+                                t.barWristMost[way] <= flatBarAheadMost;
+            const char* what  = va(
+                "under the level one going %s: %d frames, the wrists %.1f..%.1f in front of the head "
+                "(%.1f..%.0f), the shoulders %.1f..%.1f",
+                way == 0 ? "forward" : "back",
+                t.barFrames[way],
+                t.barWristLeast[way],
+                t.barWristMost[way],
+                least,
+                flatBarAheadMost,
+                t.barShoulderLeast[way],
+                t.barShoulderMost[way]);
+            t.tally.check(ok, flatTestName, what);
+            if (ok)
+            {
+                Con_Printf("%s: PASS %s\n", flatTestName, what);
+            }
         }
     }
 }
