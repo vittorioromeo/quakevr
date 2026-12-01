@@ -1,0 +1,13 @@
+# shaft_crush: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". His flat session (2026-12-01):
+# alerted monsters still walked under a lift he stood on and were hurt as it came down. e1m1's lift (the 400-unit shaft
+# at 792 512): he rides it up and stays on it 8 s with a knight chasing him from below, then steps off and the lift
+# comes down; 4 seeded trials. Verdict line (shaft_crush: N passed, M failed): the knight never under the raised lift,
+# never hurt by it. The lift now waits while a monster stands under it (Lift Waits for Monsters Under It).
+title Lift shafts: a knight below never stands under the lift you stand on, nor is hurt when it comes down
+map e1m1
+start 900 512 -312 180
+god
+cvar nomonsters 1
+cvar sv_random_seed 12
+cmd vr_shaft_crushtest shaft_crush 0 monster_knight 4 8 12
+hint Ride the lift up and stay on it: the knight below waits by the shaft, never under the lift; step off and the lift comes down onto nobody.

@@ -14,7 +14,8 @@ namespace qvr::dlss
 // nvngx_dlss.dll missing, NGX refusing (vr_nvidia_force_unavailable 1, 2, 5, 6 force the first four).
 [[nodiscard]] const char* unavailableReason();
 
-// The window's view is upscaled by DLSS this frame (Upscaling DLSS, flat-screen play, one view, available).
+// The window's view is upscaled by DLSS this frame (Upscaling DLSS, flat-screen play, available; splitscreen: each
+// seat's tile through its own feature; not mixedseats' desk view beside the eyes).
 [[nodiscard]] bool active();
 
 // Upscaling is DLSS and nothing known stops it (`full`: NGX started to know; else only the cheap checks, as the window's
@@ -45,8 +46,17 @@ struct Inputs
     const float* origin;
     const float* angles;
     float nearUnits, farUnits;
+    int view; // 0, or splitscreen's seat: its own feature, history and shared targets (splitdlss)
 };
 [[nodiscard]] bool evaluate(const Inputs& in);
+
+// A view's evaluations so far and its last sizes (vr_split_upscale_test: each seat's tile at its own size).
+struct ViewStats
+{
+    unsigned evals = 0;
+    int renderWidth = 0, renderHeight = 0, outWidth = 0, outHeight = 0;
+};
+[[nodiscard]] ViewStats viewStats(int view);
 
 // This frame's DLSS inputs as frame generation takes them (vr_dlssfg.cpp; nullptr: DLSS didn't draw this frame): the
 // shared depth and motion (ID3D12Resource*), the render size, the jitter, the camera.

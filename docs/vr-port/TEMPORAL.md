@@ -877,6 +877,31 @@ Otherwise grey out / disable incompatible options."
 - Test: `dlss_test.sh` checks it (forced unavailable with 4x: the window keeps 4 samples; Quality with 4x, Full shading
   and flat TAA on: 1 sample, 0 TAA resolves, every view through DLSS).
 
+### 9a.9 DLSS, flat TAA and the upscalers in splitscreen (2026-12-01, splitdlss)
+
+His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly applied in splitscreen mode."
+
+- **Why**: flat TAA and DLSS ran only with one view drawn (`flatWanted`, `dlss::active`: `SCR_ViewsDrawn() <= 1`, one
+  history), yet their choice still took MSAA away (`windowSamples`). So in splitscreen with DLSS (or flat TAA) chosen
+  the tiles had no antialiasing at all and DLSS's render size was never used: plain Render Scale.
+- **Now each seat's tile is its own view**: `VR_FlatRenderView` begins the seat's view (`temporal::begin(..., seat)`):
+  EyeState `flatView + seat` (its history at its tile's render size, its drawn size, its jump checks), the shared
+  motion/mask targets at the window scene's size (every tile drawn in its corner, none remade tile by tile). The
+  frame counter moves once a screen frame (a view begun again: `viewsBegun`), so the tiles share the jitter and the
+  models' position buffer half, their slots keyed by (entity, seat); each view's motion stamp is its own
+  (`frameIndex * 8 + view`).
+- **DLSS**: a feature per view in the module (ABI 3: `QvrDlssEval.view`, `QVR_DLSS_MAX_VIEWS` 4), and per view on
+  the engine side the shared D3D12 textures (`Dlss::View`): each tile its own history at its own sizes, nothing
+  remade tile by tile (3 seats' tiles differ). Mixedseats' desk view beside the eyes still collects nothing
+  (`flatViewsCollect`). Frame Generation is off in splitscreen with the reason on its row (one view's HUD-less copy,
+  motion and camera).
+- **FSR/NIS/Bilinear** already resampled per tile (`R_WarpScaleView` into the tile's `r_refdef.vrect`); it is now
+  counted per seat (`upscale::flatResolveStats`) for the test.
+- Test: `Misc/quakevr/split_upscale_test.sh` (`vr_split_upscale_test <seats> dlss|fsr`): 2 and 4 seats, DLSS Quality
+  and FSR 0.75 with flat TAA: each tile through its own history/feature every frame, never restarted (the seats look 90
+  degrees apart), DLSS's output its tile's view and render size the mode's, FSR from the tile's render size into its
+  view.
+
 ## 9b. Design: DLSS Frame Generation in flat-screen play (2026-12-01, feasibility only)
 
 His words (2026-12-01, item 2): "Can we also add DLSS Frame Generation?"

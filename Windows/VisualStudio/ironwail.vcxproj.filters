@@ -8310,6 +8310,9 @@
     <ClCompile Include="..\..\Quake\vr\vr_splitjoin.cpp">
       <Filter>VR</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_splitupscale_test.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_srvrandom.cpp">
       <Filter>VR</Filter>
     </ClCompile>

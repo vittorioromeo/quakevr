@@ -13,12 +13,22 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 
+#include <glm/common.hpp>
+#include <glm/trigonometric.hpp>
+#include "cmd.h"
+#include "common.h"
+
+#include "vr_box3d.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
+#include "vr_testkit.hpp"
+#include "vr_api_progs.h"
 #include "tunables/vr_tunables_misc_s.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/String/String.hpp"
 
 namespace qvr::navshaft
 {
@@ -57,6 +67,11 @@ void addIf(edict_t* e, const glm::vec2& lo, float zlo, float ztop, float spread)
     const float height = e->v.maxs[2] - e->v.mins[2];
     if(spread > 1.f || ztop - zlo <= height + stepSize)
     {
+        if(spread <= 1.f && ztop - zlo > stepSize)
+        {
+            Con_DPrintf("navshaft: mover %d (%s) at %.0f %.0f not a shaft: travel %.0f, %.0f high\n", NUM_FOR_EDICT(e),
+                e->v.classname ? PR_GetString(e->v.classname) : "?", lo.x, lo.y, ztop - zlo, height);
+        }
         return;
     }
     Shaft s;
@@ -65,6 +80,8 @@ void addIf(edict_t* e, const glm::vec2& lo, float zlo, float ztop, float spread)
     s.hi = lo + glm::vec2{e->v.maxs[0] - e->v.mins[0], e->v.maxs[1] - e->v.mins[1]};
     s.zlo = zlo;
     s.ztop = ztop;
+    Con_DPrintf("navshaft: shaft %d: mover %d (%s) at %.0f %.0f, travel %.0f, %.0f high\n", static_cast<int>(mapShafts.size()),
+        s.mover, e->v.classname ? PR_GetString(e->v.classname) : "?", lo.x, lo.y, ztop - zlo, height);
     mapShafts.pushBack(s);
 }
 
@@ -394,6 +411,427 @@ int blocks(const edict_t* ent, const glm::vec3& to)
         }
     }
     return -1;
+}
+
+edict_t* monsterUnder(const edict_t* mover)
+{
+    if(vr_shaft.value == 0.f || !mover || mover->free)
+    {
+        return nullptr;
+    }
+    const int num = NUM_FOR_EDICT(const_cast<edict_t*>(mover));
+    for(const Shaft& s : mapShafts)
+    {
+        if(s.mover != num)
+        {
+            continue;
+        }
+        const float underside = mover->v.origin[2] + mover->v.mins[2];
+        edict_t* found = nullptr;
+        progs::forEachEdict(1, [&](edict_t* e) {
+            if(found || e->free || e->v.health <= 0.f || !(static_cast<int>(e->v.flags) & FL_MONSTER))
+            {
+                return;
+            }
+            const glm::vec3 lo = geom::vec(e->v.origin) + geom::vec(e->v.mins), hi = geom::vec(e->v.origin) + geom::vec(e->v.maxs);
+            if(lo.x < s.hi.x && hi.x > s.lo.x && lo.y < s.hi.y && hi.y > s.lo.y && lo.z < underside - 1.f && hi.z > s.zlo)
+            {
+                found = e;
+            }
+        });
+        return found;
+    }
+    return nullptr;
+}
+
+// ---- vr_shaft_crushtest <name> <shaft|-1> <classname> <trials> [hold seconds] [seed] [under] (lifts2, 2026-12-01) ----
+// His flat session (2026-12-01): alerted monsters still walked under a lift he stood on and were hurt as it came down.
+// Each trial: the lift at its bottom, the player put on it rides it up (a plat's own trigger) and stays on it `hold`
+// seconds while a monster of `classname`, placed on the floor below in sight of the shaft (seeded), is woken onto him;
+// then he steps off onto the floor above, the lift comes down. Checks: the monster never under the raised lift (its box
+// in the lift's footprint, below its underside), the lift never sent back by a body (a bounce) and the monster not hurt.
+// under 1: as he steps off, the monster is put under the lift (the worst case: one that leapt or was knocked in); 2:
+// and held there, its AI stopped: the lift waits (vr_shaft_lift_wait), then meets it and goes back without hurting it
+// (only the hurt is checked).
+// shaft -1: every shaft of the map, `trials` each. Verdict "<name>: N passed, M failed".
+namespace
+{
+
+enum class Crush
+{
+    off,
+    board, // waits for the lift at its bottom, puts him on it
+    ride,  // till it rests at its top
+    wake,  // the monster placed, till its start-up is done, then woken onto him
+    hold,  // he stands on the raised lift
+    drop   // he stepped off: till the lift rests at its bottom
+};
+
+struct CrushTest
+{
+    za::String name, klass;
+    Crush stage = Crush::off;
+    int shaft = 0, lastShaft = 0, trials = 0, trial = 0;
+    float hold = 8.f;
+    int underMode = 0; // 1: the monster put under the lift as he steps off; 2: and held there (its AI stopped)
+    za::U32 rng = 1;
+    double t0 = 0.0;
+    int monster = 0;
+    float health = 0.f, prevVz = 0.f;
+    int under = 0, bounces = 0, falling = 0; // (frames under it; ... while it came down)
+    bool died = false;
+    float liftHurt = 0.f; // (health the lift took)
+    glm::vec3 off{0.f}; // his step-off spot above
+    testkit::Tally tally;
+};
+CrushTest crush; // seat-shared: one test, the server's
+
+float crushRand()
+{
+    crush.rng ^= crush.rng << 13;
+    crush.rng ^= crush.rng >> 17;
+    crush.rng ^= crush.rng << 5;
+    return static_cast<float>(crush.rng & 0xffffu) / 65536.f;
+}
+
+// A box's floor spot at `xy` dropped from `ztop` by at most `fall` (MOVE_NOMONSTERS), its origin; false: none, or solid.
+bool dropSpot(const glm::vec2& xy, float ztop, float fall, const glm::vec3& mins, const glm::vec3& maxs, glm::vec3& out)
+{
+    vec3_t a{xy.x, xy.y, ztop}, b{xy.x, xy.y, ztop - fall}, mn{mins.x, mins.y, mins.z}, mx{maxs.x, maxs.y, maxs.z};
+    const trace_t tr = SV_Move(a, mn, mx, b, MOVE_NOMONSTERS, nullptr);
+    if(tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
+    {
+        return false;
+    }
+    out = geom::vec(tr.endpos);
+    return true;
+}
+
+bool lineClear(const glm::vec3& a, const glm::vec3& b)
+{
+    vec3_t s{a.x, a.y, a.z}, e{b.x, b.y, b.z}, zero{0.f, 0.f, 0.f};
+    return SV_Move(s, zero, zero, e, MOVE_NOMONSTERS, nullptr).fraction >= 1.f;
+}
+
+// A spot `d` units out from the shaft's footprint along `yaw` degrees, on a floor from `floorZ` to `rise` above it
+// (a lift resting in a pit, flush with the floor round it); `sight`: in sight of the shaft's middle at that floor.
+bool spotBy(const Shaft& s, float yaw, float d, float floorZ, float rise, const glm::vec3& mins, const glm::vec3& maxs, bool sight,
+    glm::vec3& out)
+{
+    const glm::vec2 c = (s.lo + s.hi) * 0.5f, half = (s.hi - s.lo) * 0.5f;
+    const glm::vec2 dir{glm::cos(glm::radians(yaw)), glm::sin(glm::radians(yaw))};
+    const float edge = za::min(glm::abs(dir.x) > 0.01f ? half.x / glm::abs(dir.x) : 1e9f, glm::abs(dir.y) > 0.01f ? half.y / glm::abs(dir.y) : 1e9f);
+    const glm::vec2 xy = c + dir * (edge + d);
+    if(!dropSpot(xy, floorZ + rise + 4.f - mins.z, rise + 40.f, mins, maxs, out) || out.z + mins.z < floorZ - 24.f)
+    {
+        return false;
+    }
+    floorZ = out.z + mins.z;
+    return !sight || lineClear(out + glm::vec3{0.f, 0.f, 16.f}, glm::vec3{c, floorZ + 16.f});
+}
+
+bool liftAt(const edict_t* lift, float z)
+{
+    return glm::abs(lift->v.absmin[2] + 1.f - z) < 1.f && lift->v.velocity[2] == 0.f; // (absmin: 1 unit out, SV_LinkEdict)
+}
+
+void crushNextTrial()
+{
+    edict_t* m = crush.monster ? progs::edictAt(crush.monster) : nullptr;
+    if(m && !m->free)
+    {
+        ED_Free(m);
+    }
+    crush.monster = 0;
+    crush.died = false;
+    crush.liftHurt = 0.f;
+    crush.stage = Crush::board;
+    crush.t0 = sv.qcvm.time;
+    if(++crush.trial < crush.trials)
+    {
+        return;
+    }
+    crush.trial = 0;
+    if(++crush.shaft <= crush.lastShaft)
+    {
+        return;
+    }
+    crush.stage = Crush::off;
+    crush.tally.verdict(crush.name.cStr());
+}
+
+void crushFail(const char* why)
+{
+    crush.tally.check(false, crush.name.cStr(), va("shaft %d trial %d: %s", crush.shaft, crush.trial, why));
+    crushNextTrial();
+}
+
+void setOrigin(edict_t* e, const glm::vec3& at)
+{
+    geom::store(at, e->v.origin);
+    geom::store(glm::vec3{0.f}, e->v.velocity);
+    SV_LinkEdict(e, false);
+}
+
+void crushtest_f()
+{
+    if(Cmd_Argc() < 5 || !sv.active)
+    {
+        Con_Printf("vr_shaft_crushtest <name> <shaft|-1> <classname> <trials> [hold seconds] [seed] [under]\n");
+        return;
+    }
+    const int which = Q_atoi(Cmd_Argv(2));
+    if(mapShafts.empty() || which >= static_cast<int>(mapShafts.size()))
+    {
+        Con_Printf("%s: FAIL no shaft %d (the map has %d)\n", Cmd_Argv(1), which, static_cast<int>(mapShafts.size()));
+        testkit::verdict(Cmd_Argv(1), 0, 1);
+        return;
+    }
+    crush = CrushTest{};
+    crush.name = Cmd_Argv(1);
+    crush.klass = Cmd_Argv(3);
+    crush.shaft = which < 0 ? 0 : which;
+    crush.lastShaft = which < 0 ? static_cast<int>(mapShafts.size()) - 1 : which;
+    crush.trials = za::max(Q_atoi(Cmd_Argv(4)), 1);
+    crush.hold = Cmd_Argc() > 5 ? static_cast<float>(Q_atof(Cmd_Argv(5))) : 8.f;
+    crush.rng = Cmd_Argc() > 6 ? static_cast<za::U32>(Q_atoi(Cmd_Argv(6))) * 2654435761u + 1u : 1u;
+    crush.underMode = Cmd_Argc() > 7 ? Q_atoi(Cmd_Argv(7)) : 0;
+    crush.stage = Crush::board;
+    crush.t0 = sv.qcvm.time;
+}
+
+} // namespace
+
+void testInit()
+{
+    Cmd_AddCommand("vr_shaft_crushtest", crushtest_f);
+}
+
+void testFrame()
+{
+    if(crush.stage == Crush::off)
+    {
+        return;
+    }
+    edict_t* p = progs::playerEdict();
+    const edict_t* lift = sv.active && crush.shaft < static_cast<int>(mapShafts.size()) ? moverOf(mapShafts[crush.shaft]) : nullptr;
+    if(!p || !lift)
+    {
+        crush.stage = Crush::off;
+        crush.tally.check(false, crush.name.cStr(), "the map or its lift gone");
+        crush.tally.verdict(crush.name.cStr());
+        return;
+    }
+    const Shaft& s = mapShafts[crush.shaft];
+    const float t = static_cast<float>(sv.qcvm.time - crush.t0);
+    const float liftH = lift->v.maxs[2] - lift->v.mins[2];
+    const glm::vec3 pmins{-16.f, -16.f, -24.f}, pmaxs{16.f, 16.f, 32.f};
+    p->v.flags = static_cast<float>(static_cast<int>(p->v.flags) | FL_GODMODE);
+    edict_t* m = crush.monster ? progs::edictAt(crush.monster) : nullptr;
+    if(m && !m->free && !crush.died && crush.stage >= Crush::ride && m->v.health < crush.health)
+    {
+        // (hurt by the lift: touching it, 8 units out, when its health dropped; anything else, a map's hazard, isn't)
+        const bool byLift = m->v.absmin[0] < lift->v.absmax[0] + 8.f && m->v.absmax[0] > lift->v.absmin[0] - 8.f &&
+                            m->v.absmin[1] < lift->v.absmax[1] + 8.f && m->v.absmax[1] > lift->v.absmin[1] - 8.f &&
+                            m->v.absmin[2] < lift->v.absmax[2] + 8.f && m->v.absmax[2] > lift->v.absmin[2] - 8.f;
+        if(byLift)
+        {
+            crush.liftHurt += crush.health - m->v.health;
+        }
+        crush.health = m->v.health;
+        if(m->v.health <= 0.f)
+        {
+            crush.died = true;
+            Con_Printf("%s: shaft %d trial %d: the monster died at %.0f %.0f %.0f (%.1f s into stage %d, %s), the lift under %.0f\n",
+                crush.name.cStr(), crush.shaft, crush.trial, m->v.origin[0], m->v.origin[1], m->v.origin[2], t,
+                static_cast<int>(crush.stage), byLift ? "by the lift" : "not by the lift", lift->v.absmin[2]);
+        }
+    }
+    if(m && (m->free || m->v.health <= 0.f))
+    {
+        m = nullptr;
+    }
+    switch(crush.stage)
+    {
+        case Crush::off: return;
+        case Crush::board:
+            if(!liftAt(lift, s.zlo))
+            {
+                if(liftAt(lift, s.ztop) && t > 1.f && lift->v.classname && !ZA_STRCMP(PR_GetString(lift->v.classname), "plat"))
+                {
+                    // (a plat waiting at its top for its trigger, e2m3's, e3m1's: sent down as its button would)
+                    const progs::ServerVm vm;
+                    const func_t down = progs::findFunction("plat_go_down");
+                    const int oldSelf = pr_global_struct->self;
+                    pr_global_struct->self = EDICT_TO_PROG(const_cast<edict_t*>(lift));
+                    pr_global_struct->time = sv.qcvm.time;
+                    if(down)
+                    {
+                        PR_ExecuteProgram(down);
+                    }
+                    pr_global_struct->self = oldSelf;
+                }
+                if(t > 25.f)
+                {
+                    crushFail("timed out: the lift never at its bottom");
+                }
+                return;
+            }
+            {
+                // (his step-off spot above: the nearest floor beside the lift's top, found once per trial)
+                bool found = false;
+                for(float d = 8.f; d <= 160.f && !found; d += 24.f)
+                {
+                    for(float yaw = 0.f; yaw < 360.f && !found; yaw += 45.f)
+                    {
+                        found = spotBy(s, yaw, margin() + 24.f + d, s.ztop + liftH, 0.f, pmins, pmaxs, false, crush.off);
+                    }
+                }
+                if(!found)
+                {
+                    crushFail(va("no floor beside the lift's top (footprint %.0f %.0f .. %.0f %.0f, underside %.0f .. %.0f, %.0f high)",
+                        s.lo.x, s.lo.y, s.hi.x, s.hi.y, s.zlo, s.ztop, liftH));
+                    return;
+                }
+            }
+            {
+                // (the monster: a seeded spot on the floor below, from right by the lift to 240 units out, in sight of
+                // the shaft's middle; it chases him as the lift takes him up)
+                const glm::vec3 mmins{-16.f, -16.f, -24.f}, mmaxs{16.f, 16.f, 40.f};
+                glm::vec3 at{0.f};
+                bool found = false;
+                for(int i = 0; i < 256 && !found; ++i)
+                {
+                    found = spotBy(s, crushRand() * 360.f, 17.f + crushRand() * 224.f, s.zlo, liftH, mmins, mmaxs, true, at);
+                }
+                if(!found)
+                {
+                    crushFail("no floor below in sight of the shaft");
+                    return;
+                }
+                const glm::vec2 c = (s.lo + s.hi) * 0.5f;
+                const float yaw = glm::degrees(glm::atan(c.y - at.y, c.x - at.x));
+                edict_t* e = box3d::spawnClass(crush.klass.cStr(), at, glm::vec3{0.f, yaw, 0.f});
+                if(!e)
+                {
+                    crushFail("the monster not spawned");
+                    return;
+                }
+                crush.monster = NUM_FOR_EDICT(e);
+                Con_Printf("%s: shaft %d trial %d: %s at %.0f %.0f %.0f, the lift's footprint %.0f %.0f .. %.0f %.0f under %.0f\n",
+                    crush.name.cStr(), crush.shaft, crush.trial, crush.klass.cStr(), at.x, at.y, at.z, s.lo.x, s.lo.y, s.hi.x,
+                    s.hi.y, lift->v.absmin[2]);
+            }
+            crush.stage = Crush::wake;
+            crush.t0 = sv.qcvm.time;
+            return;
+        case Crush::wake:
+        {
+            if(!m || !(static_cast<int>(m->v.flags) & FL_MONSTER))
+            {
+                if(t > 3.f)
+                {
+                    crushFail("the monster never started");
+                }
+                return;
+            }
+            const progs::ServerVm vm;
+            const func_t found = progs::findFunction("FoundTarget");
+            const int oldSelf = pr_global_struct->self;
+            m->v.enemy = EDICT_TO_PROG(p);
+            pr_global_struct->self = EDICT_TO_PROG(m);
+            pr_global_struct->time = sv.qcvm.time;
+            if(found)
+            {
+                PR_ExecuteProgram(found);
+            }
+            pr_global_struct->self = oldSelf;
+            crush.health = m->v.health;
+            crush.under = crush.bounces = crush.falling = 0;
+            crush.prevVz = 0.f;
+            setOrigin(p, glm::vec3{(s.lo + s.hi) * 0.5f, lift->v.absmax[2] + 25.f}); // (on the lift: it takes him up)
+            crush.stage = Crush::ride;
+            crush.t0 = sv.qcvm.time;
+            return;
+        }
+        case Crush::ride:
+            if(liftAt(lift, s.ztop))
+            {
+                crush.stage = Crush::hold;
+                crush.t0 = sv.qcvm.time;
+            }
+            else if(t > 20.f)
+            {
+                crushFail("timed out: the lift never rose with him on it");
+                return;
+            }
+            break;
+        case Crush::hold:
+        case Crush::drop:
+            break;
+    }
+    // (ride, hold and drop: the monster under the raised lift, the lift sent back up, the monster hurt)
+    const float vz = lift->v.velocity[2];
+    if(crush.prevVz * vz < 0.f) // (sent back: plat_crush, a door's or a train's blocked)
+    {
+        ++crush.bounces;
+    }
+    crush.prevVz = vz;
+    const float under = lift->v.absmin[2];
+    if(m && under > s.zlo + 2.f && m->v.absmin[0] < s.hi.x && m->v.absmax[0] > s.lo.x && m->v.absmin[1] < s.hi.y &&
+        m->v.absmax[1] > s.lo.y && m->v.absmin[2] < under - 2.f && m->v.absmax[2] > s.zlo)
+    {
+        crush.falling += vz < 0.f ? 1 : 0;
+        if(crush.under++ == 0)
+        {
+            Con_Printf("%s: shaft %d trial %d: under the raised lift at %.0f %.0f %.0f (%.1f s into the %s)\n", crush.name.cStr(),
+                crush.shaft, crush.trial, m->v.origin[0], m->v.origin[1], m->v.origin[2], t,
+                crush.stage == Crush::ride ? "ride" : crush.stage == Crush::hold ? "hold" : "drop");
+        }
+    }
+    if(crush.stage == Crush::ride)
+    {
+        return;
+    }
+    if(crush.stage == Crush::hold)
+    {
+        if(t >= crush.hold)
+        {
+            setOrigin(p, crush.off);
+            glm::vec3 at{0.f};
+            if(crush.underMode && m &&
+                dropSpot((s.lo + s.hi) * 0.5f, s.zlo + liftH + 4.f - m->v.mins[2], liftH + 40.f, geom::vec(m->v.mins), geom::vec(m->v.maxs), at))
+            {
+                setOrigin(m, at); // (under the raised lift, on the shaft's floor)
+                if(crush.underMode == 2)
+                {
+                    m->v.nextthink = static_cast<float>(sv.qcvm.time) + 1e6f; // (held: the lift must not hurt it)
+                    VR_EdictIndex_Thinks(m);
+                }
+            }
+            crush.stage = Crush::drop;
+            crush.t0 = sv.qcvm.time;
+        }
+        return;
+    }
+    if((!liftAt(lift, s.zlo) || t < 1.f) && !(crush.underMode == 2 && t > 20.f)) // (held: 20 s of it)
+    {
+        if(t > 30.f)
+        {
+            crushFail(va("timed out: the lift not down (%d bounces, under it %d frames)", crush.bounces, crush.under));
+        }
+        return;
+    }
+    const float hurt = crush.liftHurt;
+    char id[48];
+    q_snprintf(id, sizeof(id), "shaft %d trial %d", crush.shaft, crush.trial);
+    // (under mode: put there, so only while the lift came down)
+    crush.tally.check(crush.underMode == 2 || (crush.underMode ? crush.falling == 0 : crush.under == 0), crush.name.cStr(),
+        va("%s: under the raised lift %d frames (%d while it came down)", id, crush.under, crush.falling));
+    crush.tally.check((crush.underMode == 2 || crush.bounces == 0) && hurt <= 0.f, crush.name.cStr(), va("%s: hurt by the lift (%d bounces, %.0f health)", id, crush.bounces, hurt));
+    Con_Printf("%s: %s: done (under %d frames, %d bounces, the monster at %.0f %.0f %.0f)\n", crush.name.cStr(), id, crush.under,
+        crush.bounces, m ? m->v.origin[0] : 0.f, m ? m->v.origin[1] : 0.f, m ? m->v.origin[2] : 0.f);
+    crushNextTrial();
 }
 
 } // namespace qvr::navshaft

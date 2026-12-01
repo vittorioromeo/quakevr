@@ -19,6 +19,7 @@ namespace qvr_ngx
 // Results: success is 1; failures have 0xBAD in the top 12 bits
 using Result = unsigned int;
 constexpr Result kFail = 0xBAD00000u;
+constexpr Result kFailInvalidParameter = kFail | 5;
 constexpr bool failed(Result r)
 {
     return (r & 0xFFF00000u) == kFail;

@@ -13742,6 +13742,31 @@ server, alias submission in every scene, and (new) the spatial audio mix at 4.2-
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
 
+## lifts2: a lift waits while a monster stands under it and never hurts one (branch agent/lifts2, 2026-12-01)
+
+His words (flat session 2026-12-01, item 1): "Alerted/hostile enemies still seem to navigate under lifts if the player is
+above, causing them to be hurt by the lift as it goes down. We had some work to prevent this, but it doesn't seem to work
+reliably."
+
+- **Looked for:** a new test, `vr_shaft_crushtest <name> <shaft|-1> <classname> <trials> [hold] [seed] [under]`
+  (vr_navshaft.cpp, run each server frame from nav::serverFrame): he rides a lift up and stays on it 8 s while a monster
+  placed below (seeded, 17-240 units out, in sight of the shaft) chases him, then steps off and the lift comes down.
+  Checks: never under the raised lift (its box in the footprint, below the underside), no bounce, not hurt by it (health
+  lost while touching the lift). Shafts: e1m1 1, e2m3 1, e2m4 2, e2m5 1, e3m1 1, e3m2 1 (a door); every other id1 plat
+  is a column (travel = height - 8: nothing fits under it; `developer 1` now prints each mover's verdict). The liftshaft
+  avoidance held in nearly every trial (grunts, knights, dogs; `under 1`, put under the lift as he steps off: out in
+  0.5 s). The walk-under was seen once: an e2m3 knight 19 frames (0.26 s), out before the lift moved.
+- **Fix (the lift stops instead of crushing):** `plat_go_down` (plats.cpp) at rest waits while a live monster stands
+  under the plat (`navshaft::monsterUnder`), checked every 0.25 s, sending it out (VR_Shaft_Blocked's flee), at most
+  `vr_shaft_lift_wait` seconds (new, 6; Debug > Tunables "Lift Waits for Monsters Under It"; 0: Quake's). `plat_crush`
+  still sends the plat back from a monster it meets but no longer hurts it (players still take Quake's 1). A monster that
+  never leaves (`under 2`, its AI held) has the lift come down after the wait and go back: never hurt.
+- **Tests (vr_shaft_crushtest):** knights 4 trials each, seed 12: e1m1 8/0, e2m4 16/0, e3m1 8/0, e2m3 7/1 (the 19
+  frames above), e2m5 7/1 (12 health lost beside the lift, 0 bounces: not the plat's damage, now gone; not traced).
+  Grunts chasing 6 trials: e1m1 12/0, e2m4 24/0. under 1 grunts: e1m1 8/0, e2m4 16/0, e2m5 8/0. under 2 (held) e1m1 4/0
+  (`vr_shaft_lift_wait 0`: 2 passed 2 failed, hurt by 1). Scene `shaft_crush` (e1m1, a knight).
+- **Open:** the e2m3 walk-under (a knight's lunge or leap rather than SV_movestep, likely) and e2m5's 12 health not
+  traced; doors and trains as shafts (e3m2's door, AD's and Copper's movers) keep Quake's crush.
 ## The room's reverb at half the mix's rate (branch agent/questopt6-2, 2026-12-01)
 
 The spatial mix's reverb (Steam Audio's convolution with 2 s of the simulated response, 4 ambisonic channels) was its
@@ -13915,3 +13940,21 @@ default."
   pacing), reflex_test 3/0, package_dlss_test 16/0. Imports: ADVAPI32, KERNEL32, VCRUNTIME140, api-ms-win-crt-*.
 - Open: no Authenticode check of `_nvngx.dll` (catalog-signed: WinVerifyTrust on the file alone can't); the Installer's
   C# comments still say the module "is built against" SDK 310.9.16 (now: the runtime it is tested with).
+## DLSS, flat TAA and FSR in each splitscreen tile (branch agent/splitdlss, 2026-12-01)
+
+His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly applied in splitscreen mode."
+
+- Cause: flat TAA and DLSS ran only with one view drawn (one history), but choosing them still took MSAA away, so
+  splitscreen tiles had no antialiasing at all and DLSS's render size was never used.
+- Now each seat's tile is its own view: its own TAA history at its tile's render size, its own DLSS feature (the
+  module's ABI 3: `QvrDlssEval.view`) and shared D3D12 textures; the frame counter moves once a screen frame (the tiles
+  share the jitter), the models' motion slots are keyed by (entity, seat). FSR/NIS already resampled per tile; now
+  counted per seat. Frame Generation is off in splitscreen, with the reason on its row. Mixedseats' desk view beside
+  the headset's eyes still has none (as before). Details: TEMPORAL.md 9a.9.
+- Files: `vr_temporal.cpp/.hpp`, `vr_dlss.cpp/.hpp`, `dlss/qvr_dlss_abi.h`, `dlss/qvr_dlss_module.cpp`,
+  `vr_dlssfg.cpp`, `vr_upscale.cpp/.hpp`, new `vr_splitupscale_test.cpp`, `quakevr/scenarios/split_dlss.txt`.
+- Tests: `Misc/quakevr/split_upscale_test.sh` 94 passed, 0 failed (2 and 4 seats, DLSS Quality and FSR 0.75 + TAA: each
+  tile 60/60 frames through its own history/feature, 0 restarts though the seats look 90 degrees apart, DLSS 320x180 ->
+  480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
+  `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
+- Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").

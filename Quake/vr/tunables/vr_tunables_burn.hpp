@@ -35,7 +35,7 @@ inline constexpr Tunable vr_burn_sound_max{"vr_burn_sound_max", "4", tunableValu
 inline constexpr Tunable vr_burn_self_haptic{"vr_burn_self_haptic", "1", tunableValue("1")};
 inline constexpr Tunable vr_burn_drop_time{"vr_burn_drop_time", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2910]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2911]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_burn_damage = tunables[1003];
 inline constexpr Tunable& vr_burn_time = tunables[1004];
 inline constexpr Tunable& vr_burn_flames = tunables[1005];
