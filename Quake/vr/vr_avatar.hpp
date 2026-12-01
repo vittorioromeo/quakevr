@@ -270,6 +270,9 @@ struct Shoulder
     float     m2w{1.f};
 };
 [[nodiscard]] bool shoulder(int side, Shoulder& out);
+// (mantleelbow) The same as your body was last posed (this frame's or the last: pose() itself, before this frame's
+// body is posed, when shoulder() says none yet). False when it was not posed then.
+[[nodiscard]] bool shoulderLastPosed(int side, Shoulder& out);
 
 // The body as last posed (pose(), before the preview's move: where it is on the player), for the drawn body's collision
 // proxies (vr_selfcollide.cpp): its joints in the world. Per hand (HAND_OFF, HAND_MAIN): the shoulder joint, the
