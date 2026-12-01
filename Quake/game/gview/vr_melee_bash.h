@@ -78,7 +78,9 @@ struct qgv_vr_melee_bash
 	float cvarh_vr_debug_melee_blades; // 2158
 	int _2159[54];
 	float cvarh_vr_deflect; // 2213
-	int _2214[312];
+	int _2214[39];
+	float cvarh_vr_dmg_fist; // 2253
+	int _2254[272];
 	float cvarh_vr_flat_bash; // 2526
 	int _2527[61];
 	float cvarh_vr_flat_shove; // 2588
@@ -91,7 +93,9 @@ struct qgv_vr_melee_bash
 	int _2595[340];
 	float cvarh_vr_knockdown_surprise; // 2935
 	float cvarh_vr_knockdown_surprise_angle; // 2936
-	int _2937[61];
+	int _2937[40];
+	float cvarh_vr_melee_dmg_multiplier; // 2977
+	int _2978[20];
 	float cvarh_vr_melee_swish; // 2998
 	float cvarh_vr_melee_swish_full; // 2999
 	float cvarh_vr_melee_swish_gain; // 3000
