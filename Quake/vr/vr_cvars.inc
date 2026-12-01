@@ -856,12 +856,19 @@ QVR_CVAR(vr_shadow_caster_cache, "1", CVAR_NONE)
 // rest per eye from a copy of its layer; 0 every pass per eye. Off by itself with MSAA or without the extension.
 QVR_CVAR(vr_stereo_single, "0", CVAR_ARCHIVE)
 // Debug > Profiling and Memory > Single-Pass Stereo's Passes: what the multiview pass draws (the rest per eye), bits:
-// 1 the opaque world and brush models, 2 the alias models (not the view entities); 3 both
+// 1 the opaque world and brush models, 2 the alias models (not the view entities); 3 both. +4 (questopt6e's A/B; not
+// into the two-layer image): each layer cleared through its texture view with its hidden area before the pass, as
+// questopt6d did (else both cleared at once in the multiview framebuffer)
 QVR_CVAR(vr_stereo_single_passes, "3", CVAR_NONE)
 // Debug > Profiling and Memory > Eyes Straight Into Images (questopt6d): 0 the eyes never drawn straight into the headset's
 // images (vr_stereo.cpp: through the post-process, as single-pass stereo and bloom take them): the A/B of what drawing
 // straight in saves against the same path two-pass; 1 (default) whenever it can (the Quest with its foveation on)
 QVR_CVAR(vr_eye_direct, "1", CVAR_NONE)
+// Debug > Profiling and Memory > Single-Pass Into One Swapchain (questopt6e): 1 (default) on the Quest with
+// vr_stereo_single, both eyes are one swapchain of two-layer images (vr_backend_openxr_frame.cpp; new swapchains when it
+// or vr_stereo_single changes), so the multiview pass draws straight into them with the runtime's foveation and no
+// post-process (vr_stereo.cpp, vr_stereo_single.cpp); 0 an image an eye: single-pass through the post-process (questopt6d)
+QVR_CVAR(vr_xr_eye_array, "1", CVAR_NONE)
 QVR_CVAR(vr_stereo_single_ran, "0", CVAR_ROM) // (read-only: 1 when the last frame's eyes were single-pass; tests wait on it: stereo_single_es_test.sh)
 // 1: a line a second in qvr_openxr.txt while VR runs: the frames (rendered, the last one shown again, without layers),
 // the display periods missed, and each OpenXR call's time (average and worst), the session's state; 0 none.

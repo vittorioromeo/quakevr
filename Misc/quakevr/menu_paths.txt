@@ -6094,6 +6094,7 @@ vr_model_light_grid_show|2|Debug - Profiling and Memory|Show Light Probes|Advanc
 |2|Debug - Profiling and Memory|Light Caster Stats|Advanced Settings > Debug > Profiling and Memory > Light Caster Stats
 vr_stereo_single|2|Debug - Profiling and Memory|Single-Pass Stereo (Experimental)|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental)
 vr_eye_direct|2|Debug - Profiling and Memory|Eyes Straight Into Images|Advanced Settings > Debug > Profiling and Memory > Eyes Straight Into Images
+vr_xr_eye_array|2|Debug - Profiling and Memory|Single-Pass Into One Swapchain|Advanced Settings > Debug > Profiling and Memory > Single-Pass Into One Swapchain
 |2|Debug - Profiling and Memory|Single-Pass Stereo Info|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo Info
 |2|Debug - Profiling and Memory|Multiview Shader Check|Advanced Settings > Debug > Profiling and Memory > Multiview Shader Check
 |2|Debug - Profiling and Memory|Load Times|Advanced Settings > Debug > Profiling and Memory > Load Times

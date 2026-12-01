@@ -114,6 +114,10 @@ struct State
     bool inPass = false;    // R_RenderStereoSingle runs
     bool viewReady = false; // an eye's own V_RenderView runs (its V_SetupView done before the pass)
     bool scenePending[2] = {}; // the eye's scene not begun yet (its layer cleared and drawn in the pass: no clear)
+    // setDirect (questopt6e): the pass into the eyes' two-layer image (directMulti), each eye on into its layer's
+    // framebuffer (the eyes' loop sets it as the composite's): no arrays, no texture views, no post-process
+    GLuint directMulti = 0;
+    GLuint directEye[2] = {};
 
     // vr_stereo_single_info: since the last call.
     int frames = 0, framesSingle = 0;
@@ -590,7 +594,12 @@ bool render(const stereo::ViewSize& size)
             return false;
         }
     }
-    if(!ensureTargets(size.allocatedWidth, size.allocatedHeight, state.frameSamples))
+    if(state.directMulti && state.frameSamples > 1)
+    {
+        state.reason = "MSAA with the eyes' two-layer image";
+        return false;
+    }
+    if(!state.directMulti && !ensureTargets(size.allocatedWidth, size.allocatedHeight, state.frameSamples))
     {
         state.reason = "no arrays";
         return false;
@@ -612,6 +621,13 @@ bool render(const stereo::ViewSize& size)
     state.scenePending[0] = state.scenePending[1] = true;
     ++state.framesSingle;
     return true;
+}
+
+void setDirect(unsigned multi, unsigned left, unsigned right)
+{
+    state.directMulti = multi;
+    state.directEye[0] = left;
+    state.directEye[1] = right;
 }
 
 void beginEye(int eye)
@@ -643,6 +659,7 @@ void endFrame()
     state.captured = false;
     state.viewReady = false;
     state.scenePending[0] = state.scenePending[1] = false;
+    setDirect(0, 0, 0);
 }
 
 } // namespace qvr::stereosingle
@@ -715,16 +732,26 @@ extern "C" unsigned VR_StereoSingleEyeClusters(unsigned usual)
 extern "C" unsigned VR_StereoSingleBeginScene()
 {
     stereosingle::State& s = stereosingle::state;
-    // Each layer cleared and its lens's hidden area drawn, as each eye's R_RenderScene does (R_Clear, VR_DrawHiddenArea).
-    for(int eye = 0; eye < 2; eye++)
+    // questopt6e: both layers cleared at once in the multiview framebuffer (a clear there clears every view): no pass of
+    // each layer's before it (a tiler's stores and loads), as Meta's samples clear. The lenses' hidden areas are not drawn
+    // (one mesh an eye; the pass draws a little more at the lens's edges, which the runtime's foveation reduces).
+    // vr_stereo_single_passes 4 (not into the two-layer image): questopt6d's order, each layer cleared through its texture
+    // view with its hidden area drawn, then the pass: the A/B of the Adreno's left-eye silhouettes against the sky.
+    const GLuint multi = s.directMulti ? s.directMulti : s.fboMulti;
+    const bool layerClears = !s.directMulti && (static_cast<int>(vr_stereo_single_passes.value) & 4);
+    for(int eye = 0; eye < 2 && layerClears; eye++)
     {
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, s.fboEye[eye]);
         glViewport(0, 0, s.drawnWidth, s.drawnHeight);
         R_Clear();
         stereo::drawHiddenAreaOf(eye);
     }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, s.fboMulti);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, multi);
     glViewport(0, 0, s.drawnWidth, s.drawnHeight);
+    if(!layerClears)
+    {
+        R_Clear();
+    }
 
     stereosingle::ViewsBlock block;
     for(int eye = 0; eye < 2; eye++)
@@ -740,8 +767,8 @@ extern "C" unsigned VR_StereoSingleBeginScene()
     GL_Upload(GL_UNIFORM_BUFFER, &block, sizeof(block), &buf, &ofs);
     GL_BindBufferRange(GL_UNIFORM_BUFFER, stereosingle::viewsBinding, buf, reinterpret_cast<GLintptr>(ofs), sizeof(block));
     gl_multiview_draw = true;
-    foveated::beginSceneLayered(s.fboMulti, s.drawnWidth, s.drawnHeight); // vr_foveated: each view its eye's rates
-    return s.fboMulti;
+    foveated::beginSceneLayered(multi, s.drawnWidth, s.drawnHeight); // vr_foveated: each view its eye's rates
+    return multi;
 }
 
 extern "C" void VR_StereoSingleEndScene()
@@ -754,9 +781,9 @@ extern "C" void VR_StereoSingleEyeTargets()
 {
     const stereosingle::State& s = stereosingle::state;
     const int eye = stereo::eye() & 1;
-    if(VR_StereoSinglePhase() != 2 || !s.fboEye[eye])
+    if(VR_StereoSinglePhase() != 2 || !s.fboEye[eye] || s.directMulti)
     {
-        return;
+        return; // (setDirect: the eye's layer's framebuffer is the composite's already: the eyes' loop's)
     }
     // The eye's targets with its layer's views as the scene's (MSAA, or a scene effect: the scene target; else the
     // composite, which the scene is then drawn into). Chosen here, as R_SetupGL chooses, from the eyes' own targets.

@@ -247,6 +247,13 @@ public:
     {
         return false;
     }
+    // 2 while the eyes share one swapchain of two-layer images (vr_xr_eye_array, the Quest with vr_stereo_single: the
+    // multiview pass drawn straight into it, questopt6e): acquireEyeImage gives both eyes the same GL_TEXTURE_2D_ARRAY,
+    // eye N its layer N, acquired once a frame and released with the right eye's. 1: an image an eye (GL_TEXTURE_2D).
+    [[nodiscard]] virtual int eyeImageLayers() const
+    {
+        return 1;
+    }
 
     // Application SpaceWarp (XR_FB_space_warp; vr_spacewarp.cpp): each eye's motion vectors and depth go to the runtime
     // with its colour, and the runtime shows a made-up frame between the game's (the game drawn at half the display's

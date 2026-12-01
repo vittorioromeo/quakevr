@@ -35,6 +35,7 @@ extern cvar_t vr_xr_foveation_flags;
 extern cvar_t vr_xr_foveation_probe;
 extern cvar_t vr_xr_panel;
 extern cvar_t vr_xr_late_acquire;
+extern cvar_t vr_xr_eye_array;
 extern cvar_t vr_xr_log_timing;
 extern cvar_t vr_xr_test;
 extern cvar_t vr_xr_test_runtimes;
