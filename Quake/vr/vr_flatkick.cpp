@@ -266,6 +266,7 @@ GameReport report; // seat-shared: the game's last kick (the server's; the tests
 bool kicking = false; // seat-shared: while the game's VR_FlatKick runs (one call, on the server)
 bool gameJump = false; // seat-shared: ... and it is a jumping kick (jumpkick: its Jumping multipliers)
 bool flatBlow = false; // seat-shared: while a flat blow lands (VR_FlatShove's VR_Bash_Land, on the server)
+FootBlow foot;         // seat-shared: kickmelee: the kick's foot while VR_FlatKick_Weapons asks the weapons (on the server)
 
 // vr_flat_kick_now: the kick key's kick, from the console (the tests' button).
 void kickNow_f()
@@ -1425,6 +1426,7 @@ void init()
     Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f); // Debug > Tests (kick2h)
     Cmd_AddCommand("vr_flat_kick_hit_test", hitTest_f); // Debug > Tests (kickhit)
     jumpTestInit(); // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
+    disarmTestInit(); // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
 }
 
 void press(const char* from)
@@ -1488,6 +1490,7 @@ void frame(bool on)
     aimTestFrame();
     hitTestFrame();
     jumpTestFrame();
+    disarmTestFrame();
     Kick& k = st();
     if(!on)
     {
@@ -1885,6 +1888,16 @@ bool gameFlatBlow()
 void setGameFlatBlow(bool on)
 {
     flatBlow = on;
+}
+
+FootBlow& gameFoot()
+{
+    return foot;
+}
+
+float gameStrikeSpeed()
+{
+    return za::max(0.f, vr_flat_kick_strike_speed.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
 }
 
 Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius)

@@ -8,8 +8,13 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include "q_limits.h"
+#include "common.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "server.h"
+#include "modelgen.h"
+#include "gl_model.h"
 #include "vr_held.hpp"
 
 #include "Zancle/Math/Acos.hpp"
@@ -142,6 +147,71 @@ void PF_dazzletweak()
     out[0] = v.x;
     out[1] = v.y;
     out[2] = v.z;
+}
+
+namespace
+{
+// A Quake MDL's header on the server (sv.models), nullptr when it is not one whose poses can be read.
+[[nodiscard]] const aliashdr_t* serverAlias(int modelIndex)
+{
+    const qmodel_t* m = modelIndex > 0 && modelIndex < MAX_MODELS ? sv.models[modelIndex] : nullptr;
+    if(!m || m->type != mod_alias)
+    {
+        return nullptr;
+    }
+    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(m)));
+    return hdr && hdr->poseverttype == aliashdr_t::PV_QUAKE1 && hdr->vertexes && hdr->numframes > 0 && hdr->numverts > 0 ? hdr
+                                                                                                                         : nullptr;
+}
+
+// Frame `frame`'s first pose's vertices.
+[[nodiscard]] const trivertx_t* poseVerts(const aliashdr_t* hdr, int frame)
+{
+    return reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes) +
+           hdr->frames[frame].firstpose * hdr->numverts;
+}
+} // namespace
+
+int frameCount(int modelIndex)
+{
+    const aliashdr_t* hdr = serverAlias(modelIndex);
+    return hdr ? hdr->numframes : 0;
+}
+
+float headHeightShare(int modelIndex, int frame, int standFrame, const glm::vec3& eye, float radius)
+{
+    const aliashdr_t* hdr = serverAlias(modelIndex);
+    if(!hdr || frame < 0 || frame >= hdr->numframes || standFrame < 0 || standFrame >= hdr->numframes || radius <= 0.f)
+    {
+        return 1.f;
+    }
+    const trivertx_t* stand = poseVerts(hdr, standFrame);
+    const trivertx_t* now = poseVerts(hdr, frame);
+    const float sz = hdr->scale[2], oz = hdr->scale_origin[2];
+    const auto at = [&](const trivertx_t& v) {
+        return glm::vec3{hdr->scale[0] * v.v[0] + hdr->scale_origin[0], hdr->scale[1] * v.v[1] + hdr->scale_origin[1],
+            sz * v.v[2] + oz};
+    };
+    // Its head: the standing frame's vertices about its eyes; its feet: the standing frame's lowest vertex.
+    float floor = 1e30f, standSum = 0.f, nowSum = 0.f;
+    int n = 0;
+    for(int i = 0; i < hdr->numverts; i++)
+    {
+        const glm::vec3 p = at(stand[i]);
+        floor = za::min(floor, p.z);
+        if(glm::distance(p, eye) <= radius)
+        {
+            standSum += p.z;
+            nowSum += sz * now[i].v[2] + oz;
+            n++;
+        }
+    }
+    if(n == 0)
+    {
+        return 1.f;
+    }
+    const float standUp = standSum / static_cast<float>(n) - floor;
+    return standUp < 1.f ? 1.f : (nowSum / static_cast<float>(n) - floor) / standUp;
 }
 
 } // namespace qvr::dazzledata

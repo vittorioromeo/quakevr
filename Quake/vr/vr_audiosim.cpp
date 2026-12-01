@@ -763,9 +763,30 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
         directJob.settings = s;
         directTask = jobs::async([this] { runDirect(directJob); });
     }
-    if(reflectionsIdle && s.reverb && now - lastReflections >= s.reverbInterval)
+    // The room's response: every reverbInterval, but no more than reverbDuty of a worker (the last run's time over it)
+    // and, while the listener stays within reverbStill of the last run's place, every reverbStillTime (its response is
+    // in the world's frame: turning the head needs no new one, the decode turns it).
+    double wait = s.reverbInterval;
+    if(s.reverbDuty > 0.0 && reflectionsRuns > 0)
+    {
+        wait = za::max(wait, reflectionsTaskMs / 1000.0 / s.reverbDuty);
+    }
+    bool still = false;
+    if(s.reverbStill > 0.f && reflectionsRuns > 0)
+    {
+        const float dx = listener.origin.x - lastReflectionsAt.x;
+        const float dy = listener.origin.y - lastReflectionsAt.y;
+        const float dz = listener.origin.z - lastReflectionsAt.z;
+        still = dx * dx + dy * dy + dz * dz < s.reverbStill * s.reverbStill;
+    }
+    if(still)
+    {
+        wait = za::max(wait, s.reverbStillTime);
+    }
+    if(reflectionsIdle && s.reverb && now - lastReflections >= wait)
     {
         lastReflections = now;
+        lastReflectionsAt = listener.origin;
         reflectionsJob.listener = listener;
         reflectionsJob.settings = s;
         reflectionsTask = jobs::async([this] { runReflections(reflectionsJob); });

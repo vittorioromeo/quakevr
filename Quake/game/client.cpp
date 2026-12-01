@@ -2552,9 +2552,12 @@ float VR_DMSpotBeside (Ent self, Ent spot)
 			// makevectors('0 1 0' * (spot.angles_y + a));
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * (E(spot)->angles.y + a));
 			// vector p = spot.origin + v_forward * r;
-			p = E(spot)->origin + (G->v_forward * r);
+			// (coopspawn: the traces 1 unit up, where PutClientInServer puts a player (spot.origin + '0 0 1'): a start
+			// standing on the floor (vrtesthall's, z 24 on a floor at 0) has its hull touching it, every trace from it
+			// startsolid, so no place beside it was found and a second player telefragged the first)
+			p = E(spot)->origin + glm::vec3(0.0f, 0.0f, 1.0f) + (G->v_forward * r);
 			// tracebox(spot.origin, VEC_HULL_MIN, VEC_HULL_MAX, p, TRUE, self); // (the level: a player on the start is no wall)
-			bi::tracebox (E(spot)->origin, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, p, G->TRUE_, self);
+			bi::tracebox (E(spot)->origin + glm::vec3(0.0f, 0.0f, 1.0f), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, p, G->TRUE_, self);
 			// if(trace_fraction < 1 || trace_startsolid || trace_allsolid)
 			if (((G->trace_fraction < 1.0f) || G->trace_startsolid) || G->trace_allsolid)
 			{
@@ -2612,7 +2615,7 @@ float VR_DMSpotBeside (Ent self, Ent spot)
 							}
 							else
 							{
-								G->vr_dm_beside_at = p;
+								G->vr_dm_beside_at = p - glm::vec3(0.0f, 0.0f, 1.0f); // (the start's height: the player is put 1 up)
 								// return TRUE;
 								return G->TRUE_;
 								// }

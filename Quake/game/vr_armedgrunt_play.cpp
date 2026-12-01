@@ -16,6 +16,7 @@
 #include "gview/vr_armedgrunt_play.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_flatkick.hpp"
 
 namespace
 {
@@ -2394,6 +2395,14 @@ float VR_AG_StrikeSpeed (Ent g_, Ent p, Ent pl, float h, float scale)
 	float last, ternary, sp, rel, ternary_77514, need, deliberate, ternary_77517, t0, t1;
 	int no;
 	glm::vec3 hv, wv;
+	// kickmelee: the kick's foot (hand -1, FootBlow): its own speed against the same need; no hand's wait or deliberate test.
+	const qvr::flatkick::FootBlow& foot = qvr::flatkick::gameFoot ();
+	if (foot.on)
+	{
+		sp = foot.speed;
+		hv = foot.vel;
+		goto need;
+	}
 	// float last = VR_HAND_FIELD(pl, h, vr_ag_knock_at, vr_ag_knock_off);
 	if (h == qk::VR_HAND_FIELD)
 	{
@@ -2442,6 +2451,7 @@ float VR_AG_StrikeSpeed (Ent g_, Ent p, Ent pl, float h, float scale)
 		// sp = min(sp, rel);
 		sp = qbi::min_(sp, rel);
 	}
+need:
 	// float need = cvar_hget(cvarh_vr_agrunt_disarm_swing) * scale;
 	need = qbi::cvar_hget(G->cvarh_vr_agrunt_disarm_swing) * scale;
 	// float deliberate = cvar_hget(cvarh_vr_agrunt_disarm_deliberate);
@@ -2486,7 +2496,7 @@ float VR_AG_StrikeSpeed (Ent g_, Ent p, Ent pl, float h, float scale)
 		return 0.0f;
 	}
 	// if(deliberate)
-	if (deliberate != 0.0f)
+	if (deliberate != 0.0f && !foot.on) // (kickmelee: a kick is always one: no open hand, no jolt)
 	{
 		// string no = "";
 		no = QSTR(53425, "");
