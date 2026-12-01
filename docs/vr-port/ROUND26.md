@@ -14892,5 +14892,8 @@ so that pushes are 60% strong as what they are now."
 - Tests: vr_dlss_test checks the sharpen passes (every frame above 0, none at 0); dlss_test.sh's DLAA case now runs at Sharpening 0 (4/0 runs, real DLSS). split_upscale_test.sh 94/0, flatscale_test.sh 18/0, settings_page_test 23/0. Flat pair (DLSS Quality, e1m1 start, sharpness 0 vs 0.5, same frame): mean abs diff 0.23/255, 0.4% pixels > 2, Laplacian energy 6.65 -> 7.42 (+12%).
 - Open: the 0.5 default now sharpens DLSS players' view too (it was ignored before); 0 turns it off.
 
+## compdbmsvc: compile_commands.json works with MSYS2 clangd
+
+Misc/quakevr/compile_db.py now inserts -imsvc entries (MSVC STL + atlmfc, Windows SDK ucrt/um/shared/winrt, found from the clang-cl path inside VS) into every entry, so a clangd that cannot locate VS (MSYS2 22.1.8) resolves <initializer_list>, <sys/types.h>. Before: MSYS2 clangd --check errors 3/1/0/5/0 (InitializerList.hpp, vr_hands.cpp, combat.cpp, sv_phys.c, vr_hands.hpp); after 0/0/0/0/0 on both MSYS2 and VS clangd. Rerun Misc/quakevr/compile_db.py to refresh the root database. No .clangd needed.
 ## braidrelief (2026-12-01)
 vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchanged, colour untouched. Shots: scratch/braid_0.8.png, braid_1.2.png (vr_rope_test in vrropes, not a close up).
