@@ -14021,7 +14021,10 @@ melee attacks."
   raised); a first kick learns the foot's path off him, then `runs` (3) kicks each at a fresh grunt moved so its gun's grip
   is 0.85 along that path, held there till the blow; the same for jumping kicks (aim cone 0 for them: the foot at his own
   height, the grunt held up at it, as one on a ledge: a jump kick from the ground goes over a standing grunt's gun).
-  Seeded. 18/0: ground 3/3 and jumping 3/3 disarmed, each still shoved (62-95 units; held jumping grunts ~250), strike 7.0 /
+  Seeded. 18/0 before the merge of origin/next, 17/1 and 16/2 after it (FLAKY, open: the fresh grunt's gun grip at settle
+  varies 36-67 units ahead between spawns, its idle turn, so a placed kick now and then misses the gun or the grunt;
+  fix: hold the grunt still from its spawn, or place it by the game's weapon line, VR_AG_WeaponLine). Ground 3/3 and
+  jumping 3/3 disarmed in the clean run, each still shoved (62-95 units; held jumping grunts ~250), strike 7.0 /
   8.4 m/s. Also: vr_flat_kick_hit_test 17/0 (the body kick's stagger carry 197.5 / 192.9, travel 108.3 / 113.5, props
   84/68, 96/71: as before), vr_flat_kick_test 14/0, agrunt 19, 60, 94 PASS (the punch's strike, parry, tug punch).
   vr_flat_kick_jump_test 6/2 and vr_flat_legsweep_test 22/1 fail the same on origin/next (a14518395: leg-pose checks), not
