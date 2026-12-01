@@ -7,6 +7,10 @@
 //   - (phase 2) the window shows seat 2's own view (window::View::Desk), both seats' views drawn every frame, seat 2's
 //     filling the window from its own player, counted as drawn, with flat play's near plane (the window's float depth);
 //     two screenshots of the window (as it joins, and after its walk: its visor booted);
+//   - (flatseatleak) the headset's controllers reach seat 1 alone: the VR moving stick walks seat 1, seat 2 stands and its
+//     move has none of it; the VR main hand raised moves seat 1's arm, seat 2's arms (its own view's body, seat 1's view of
+//     it) kept; seat 2's usercmd and VR move (as the server has them) within their idle range under each VR input alone
+//     (the sticks, the hand, the grips, A, X, B and Y, a stick click) and all at once;
 //   - the routing: a desktop key (an SDL key event) presses seat 2's key and bind, not seat 1's; seat 2 walks by it, seat 1
 //     stays; the mouse turns seat 2, not seat 1; a spare controller drives seat 2;
 //   - (phase 3) seat 2's flat play end to end: it takes a nail gun walked over, its holster menu switches weapons, the
