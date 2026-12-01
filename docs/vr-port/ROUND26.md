@@ -14277,7 +14277,7 @@ punches, but with the added effect of shoving enemies as they do now." (kickmele
   follows a move several frames late; up to 6 placings); a disarm is judged on the gun it held at the blow (a disarmed
   grunt picks a gun up off the floor once its think is back: "still armed" was that). New check per kick: the foot on its
   body is a melee hit (GameReport footMelee, footLanded: T_Damage_VRMelee's vr_melee_blows on it, footZone, footDamage).
-- Tests: see the report numbers below.
+- Tests (after merging origin/next): vr_flat_kick_jump_test 8/0, vr_flat_legsweep_test 23/0, vr_flat_kick_test 14/0, agrunt 19 5/0, 60 6/0, 94 15/0; vr_flat_kick_hit_test 16/1 ("the kick on the wall is a melee hit": the wall path is untouched here, not looked into); vr_flat_kick_disarm_test 23/1 or 22/2 in most runs, NOT yet 10 green in a row: the placing now lands the gun within 2 units at the blow, the remaining misses are a disarm counted (r.disarms +1) while the grunt reads as armed, mostly jumping kick 6 (open). The foot body check passes; one jumping kick read 0 damage (landed, zone 2) once.
 
 ## A downed grunt aims its gun, not its forearm (branch agent/agrunt3fix2, 2026-12-01)
 
