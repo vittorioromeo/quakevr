@@ -23,6 +23,8 @@ Flat-screen: Tutorial pool: there is no swimming panel on the wall; dive in and 
 Flat-screen: Tutorial firing range: the Weapon Settings panel has Static Visor Crosshair; cycle Crosshair through Off, Visor and Classic and the panel never moves, resizes or changes its text size. {tags:flatscreen,weapons} {test:tutorial_rangepanel}
 Flat-screen or VR: Tutorial blades room: the table holds one sword, one dagger and one axe; wait a couple of minutes and no more appear; take one away and it comes back a few seconds later. {tags:vr,flatscreen,weapons} {test:tutorial_blades}
 Flat-screen or VR: VR hub settings pavilion: no Game Style panel by the stairs (Run Setup has the presets and difficulty); the four other panels work as before. {tags:vr,flatscreen} {test:vrstart_panels}
+Flat-screen: In splitscreen, DLSS upscales each player's tile on its own (its own history at its tile's size): sharp and steady, no smearing or ghosting carried over from another tile when a player turns; Frame Generation's row says it is off in splitscreen. {tags:flatscreen,splitscreen} {test:split_dlss}
+Flat-screen: In splitscreen, FSR (Render Scale under 100%) and TAA work in each player's tile: each tile upscaled from its own render size and antialiased with its own history. {tags:flatscreen,splitscreen} {test:split_dlss}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
