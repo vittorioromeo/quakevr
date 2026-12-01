@@ -360,11 +360,10 @@ void ad_change_fog (Ent ad_client)
 }
 
 // ad/ad_globalfog.qc:194
-void ad_fog_controller_think ()
+void ad_fog_controller_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fog_controller_think);
-	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (self.state == ad_STATE_SETUP) {
@@ -401,13 +400,13 @@ void ad_fog_controller_think ()
 			self.set (&qfields::ad_fog_diffden, t0);
 			// self.ad_fog_diffcol_x = self.ad_fog_diffcol_x / self.ad_fog_steptime;
 			t0 = self->ad_fog_diffcol.x / self->ad_fog_steptime;
-			QSETF(G->self, fld::ad_fog_diffcol, 448083, t0);
+			QSETF(self, fld::ad_fog_diffcol, 448083, t0);
 			// self.ad_fog_diffcol_y = self.ad_fog_diffcol_y / self.ad_fog_steptime;
 			t0 = self->ad_fog_diffcol.y / self->ad_fog_steptime;
-			QSETF(G->self, fld::ad_fog_diffcol_y, 448088, t0);
+			QSETF(self, fld::ad_fog_diffcol_y, 448088, t0);
 			// self.ad_fog_diffcol_z = self.ad_fog_diffcol_z / self.ad_fog_steptime;
 			t0 = self->ad_fog_diffcol.z / self->ad_fog_steptime;
-			QSETF(G->self, fld::ad_fog_diffcol_z, 448093, t0);
+			QSETF(self, fld::ad_fog_diffcol_z, 448093, t0);
 			// else if (self.ad_fog_steptime < 0 && self.state != ad_STATE_OFF) {
 		}
 	}
@@ -438,13 +437,13 @@ void ad_fog_controller_think ()
 			}
 			// self.ad_fog_currcol_x = ad_fog_check_range(self.ad_fog_currcol_x);
 			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_fog_currcol.x);
-			QSETF(G->self, fld::ad_fog_currcol, 448123, F(OFS_RETURN));
+			QSETF(self, fld::ad_fog_currcol, 448123, F(OFS_RETURN));
 			// self.ad_fog_currcol_y = ad_fog_check_range(self.ad_fog_currcol_y);
 			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_fog_currcol.y);
-			QSETF(G->self, fld::ad_fog_currcol_y, 448127, F(OFS_RETURN));
+			QSETF(self, fld::ad_fog_currcol_y, 448127, F(OFS_RETURN));
 			// self.ad_fog_currcol_z = ad_fog_check_range(self.ad_fog_currcol_z);
 			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_fog_currcol.z);
-			QSETF(G->self, fld::ad_fog_currcol_z, 448131, F(OFS_RETURN));
+			QSETF(self, fld::ad_fog_currcol_z, 448131, F(OFS_RETURN));
 			// ad_change_fog(self.owner);
 			qc::ad_change_fog(self->owner);
 			// else if (self.state == ad_STATE_ON) {
@@ -507,7 +506,7 @@ void ad_fade_fog (float ad_gf_den, glm::vec3 ad_gf_col, float ad_gf_time)
 }
 
 // ad/ad_globalfog.qc:303
-void ad_setup_fog_controller ()
+void ad_setup_fog_controller (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_fog_controller);
@@ -520,7 +519,7 @@ void ad_setup_fog_controller ()
 		// ad_fog_control = spawn();
 		G->ad_fog_control = Ent (bi::spawn ().ofs ());
 		// ad_fog_control.owner = self;    // Link back to client
-		G->ad_fog_control.set (&qfields::owner, G->self);
+		G->ad_fog_control.set (&qfields::owner, self);
 		// ad_fog_control.ad_classtype = ad_CT_CONTROL;
 		G->ad_fog_control.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 		// ad_fog_control.solid = ad_SOLID_NOT;   // No world interaction
@@ -599,7 +598,7 @@ void ad_setup_fog_controller ()
 		// if (ad_fog_active) ad_change_fog(self);
 		if (G->ad_fog_active != 0.0f)
 		{
-			qc::ad_change_fog(G->self);
+			qc::ad_change_fog(self);
 		}
 		// };
 	}
@@ -632,11 +631,10 @@ void ad_change_skyfog (Ent ad_client)
 }
 
 // ad/ad_globalfog.qc:384
-void ad_skyfog_controller_think ()
+void ad_skyfog_controller_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skyfog_controller_think);
-	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (self.state == ad_STATE_SETUP) {
@@ -729,7 +727,7 @@ void ad_fade_skyfog (float ad_gf_den, float ad_gf_time)
 }
 
 // ad/ad_globalfog.qc:452
-void ad_setup_skyfog_controller ()
+void ad_setup_skyfog_controller (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_skyfog_controller);
@@ -741,7 +739,7 @@ void ad_setup_skyfog_controller ()
 		// ad_skyfog_control = spawn();
 		G->ad_skyfog_control = Ent (bi::spawn ().ofs ());
 		// ad_skyfog_control.owner = self;    // Link back to client
-		G->ad_skyfog_control.set (&qfields::owner, G->self);
+		G->ad_skyfog_control.set (&qfields::owner, self);
 		// ad_skyfog_control.ad_classtype = ad_CT_CONTROL;
 		G->ad_skyfog_control.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 		// ad_skyfog_control.solid = ad_SOLID_NOT;   // No world interaction
@@ -787,7 +785,7 @@ void ad_setup_skyfog_controller ()
 		// if (ad_skyfog_active) ad_change_skyfog(self);
 		if (G->ad_skyfog_active != 0.0f)
 		{
-			qc::ad_change_skyfog(G->self);
+			qc::ad_change_skyfog(self);
 		}
 		// };
 	}
@@ -817,7 +815,7 @@ void ad_change_fog ()
 void ad_fog_controller_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_fog_controller_think ();
+	qc::ad_fog_controller_think (game::self ());
 	QCPP_DONEG();
 }
 void ad_fade_fog ()
@@ -829,7 +827,7 @@ void ad_fade_fog ()
 void ad_setup_fog_controller ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_setup_fog_controller ();
+	qc::ad_setup_fog_controller (game::self ());
 	QCPP_DONEG();
 }
 void ad_change_skyfog ()
@@ -841,7 +839,7 @@ void ad_change_skyfog ()
 void ad_skyfog_controller_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_skyfog_controller_think ();
+	qc::ad_skyfog_controller_think (game::self ());
 	QCPP_DONEG();
 }
 void ad_fade_skyfog ()
@@ -853,7 +851,7 @@ void ad_fade_skyfog ()
 void ad_setup_skyfog_controller ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_setup_skyfog_controller ();
+	qc::ad_setup_skyfog_controller (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

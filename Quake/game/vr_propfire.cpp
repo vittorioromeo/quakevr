@@ -201,15 +201,14 @@ void VR_PropFire_SetHandPlace (Ent xP, float xHand, glm::vec3 xPos, glm::vec3 xR
 }
 
 // vr_propfire.qc:98
-void VR_PropFire_Begin (Ent w, float xHand)
+void VR_PropFire_Begin (Ent self, Ent w, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropFire_Begin);
-	const Ent self = game::self ();
 	int p, wp, fp;
 	glm::vec3 ternary, m, a;
 	// entity p = self;
-	p = G->self.ofs ();
+	p = self.ofs ();
 	// float* wp = VRGetEntWeaponPtr(p, xHand);
 	wp = QI(QF(qc::VRGetEntWeaponPtr(p, xHand)));
 	// float* fp = VRGetEntWeaponFlagsPtr(p, xHand);
@@ -247,7 +246,7 @@ void VR_PropFire_Begin (Ent w, float xHand)
 	// VRSetEntWeaponInst(p, xHand, w.weaponinst);
 	qc::VRSetEntWeaponInst(Ent (p), xHand, E(w)->weaponinst);
 	// VRSetWeaponFrame(xHand, w.frame);
-	qc::VRSetWeaponFrame(xHand, E(w)->frame);
+	qc::VRSetWeaponFrame(self, xHand, E(w)->frame);
 	// vector m = VR_PropFire_Muzzle(w);
 	m = qc::VR_PropFire_Muzzle(w);
 	// vector a = vectoangles(vr_pfire_dir);
@@ -366,15 +365,14 @@ Ent VR_PropFire_Released (Ent p, float xHand)
 }
 
 // vr_propfire.qc:165
-void VR_PropFire_End (Ent w, float xHand)
+void VR_PropFire_End (Ent self, Ent w, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropFire_End);
-	const Ent self = game::self ();
 	float t6, t10;
 	int p;
 	// entity p = self;
-	p = G->self.ofs ();
+	p = self.ofs ();
 	// if(xHand == cVR_OffHand) { p.vr_pfire_rel2 = w; p.vr_pfire_relinst2 = w.weaponinst; p.vr_pfire_relfn2 = p.think2ArgFn; }
 	if (xHand == G->cVR_OffHand)
 	{
@@ -406,7 +404,7 @@ void VR_PropFire_End (Ent w, float xHand)
 	// VRSetEntWeaponInst(p, xHand, vr_pfire_inst);
 	qc::VRSetEntWeaponInst(Ent (p), xHand, G->vr_pfire_inst);
 	// VRSetWeaponFrame(xHand, vr_pfire_wframe);
-	qc::VRSetWeaponFrame(xHand, G->vr_pfire_wframe);
+	qc::VRSetWeaponFrame(self, xHand, G->vr_pfire_wframe);
 	// VR_PropFire_SetHandPlace(p, xHand, vr_pfire_pos, vr_pfire_rot, vr_pfire_shotrot, vr_pfire_muzzle);
 	qc::VR_PropFire_SetHandPlace(Ent (p), xHand, G->vr_pfire_pos, G->vr_pfire_rot, G->vr_pfire_shotrot, G->vr_pfire_muzzle);
 	// (embedghost: the hand's own model back, never the stuck gun's: Begin's note)
@@ -431,7 +429,7 @@ void VR_PropFire_End (Ent w, float xHand)
 		Ent (p).set (&qfields::currentammo, qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags));
 		// updateAmmoCounters();
 	}
-	qc::updateAmmoCounters();
+	qc::updateAmmoCounters(self);
 	// };
 }
 
@@ -462,11 +460,11 @@ void VR_PropFire_With (float xHand, game::Fn xFn)
 		return;
 	}
 	// VR_PropFire_Begin(w, xHand);
-	qc::VR_PropFire_Begin(Ent (w), xHand);
+	qc::VR_PropFire_Begin(game::self (), Ent (w), xHand);
 	// xFn(xHand);
 	QCALLD(xFn, xHand);
 	// VR_PropFire_End(w, xHand);
-	qc::VR_PropFire_End(Ent (w), xHand);
+	qc::VR_PropFire_End(game::self (), Ent (w), xHand);
 	// };
 }
 
@@ -542,11 +540,11 @@ void VR_PropFire_Think (float xHand, game::Fn xFn)
 	// self.button3 = 0;
 	game::self ().set (&qfields::button3, 0.0f);
 	// VR_PropFire_Begin(r, xHand);
-	qc::VR_PropFire_Begin(Ent (r), xHand);
+	qc::VR_PropFire_Begin(game::self (), Ent (r), xHand);
 	// xFn(xHand);
 	QCALLD(xFn, xHand);
 	// VR_PropFire_End(r, xHand);
-	qc::VR_PropFire_End(Ent (r), xHand);
+	qc::VR_PropFire_End(game::self (), Ent (r), xHand);
 	// self.button0 = b0;
 	game::self ().set (&qfields::button0, b0);
 	// self.button3 = b3;
@@ -559,15 +557,14 @@ void VR_PropFire_Think (float xHand, game::Fn xFn)
 }
 
 // vr_propfire.qc:248
-float VR_PropFire_HudCounter (float xHand)
+float VR_PropFire_HudCounter (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropFire_HudCounter);
-	const Ent self = game::self ();
 	float wid, flags, aid;
 	int w, wp, fp, inst;
 	// entity w = VR_PropFire_Held(self, xHand); // (world while the hand has the prop on: not weaponless)
-	w = qc::VR_PropFire_Held(G->self, xHand).ofs ();
+	w = qc::VR_PropFire_Held(self, xHand).ofs ();
 	// if(w == world)
 	if (w == G->world.ofs ())
 	{
@@ -575,15 +572,15 @@ float VR_PropFire_HudCounter (float xHand)
 		return 0.0f;
 	}
 	// float* wp = VRGetEntWeaponPtr(self, xHand);
-	wp = QI(QF(qc::VRGetEntWeaponPtr(G->self.ofs (), xHand)));
+	wp = QI(QF(qc::VRGetEntWeaponPtr(self.ofs (), xHand)));
 	// float* fp = VRGetEntWeaponFlagsPtr(self, xHand);
-	fp = QI(QF(qc::VRGetEntWeaponFlagsPtr(G->self.ofs (), xHand)));
+	fp = QI(QF(qc::VRGetEntWeaponFlagsPtr(self.ofs (), xHand)));
 	// float wid = VRGetEntWeapon(self, xHand);
 	wid = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
 	// float flags = VRGetEntWeaponFlags(self, xHand);
 	flags = (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand));
 	// entity inst = VRGetEntWeaponInst(self, xHand);
-	inst = qc::VRGetEntWeaponInst(G->self, xHand).ofs ();
+	inst = qc::VRGetEntWeaponInst(self, xHand).ofs ();
 	// float aid = WeaponIdToAmmoId(w.weapon, w.weaponflags);
 	aid = qc::WeaponIdToAmmoId(E(w)->weapon, E(w)->weaponflags);
 	// *wp = w.weapon;
@@ -591,15 +588,15 @@ float VR_PropFire_HudCounter (float xHand)
 	// *fp = w.weaponflags;
 	QCPP_STOREP(fp, QI(E(w)->weaponflags));
 	// VRSetEntWeaponInst(self, xHand, w.weaponinst);
-	qc::VRSetEntWeaponInst(G->self, xHand, E(w)->weaponinst);
+	qc::VRSetEntWeaponInst(self, xHand, E(w)->weaponinst);
 	// updateAmmoCounter(xHand, aid);
-	qc::updateAmmoCounter(xHand, aid);
+	qc::updateAmmoCounter(self, xHand, aid);
 	// *wp = wid;
 	QCPP_STOREP(wp, QI(wid));
 	// *fp = flags;
 	QCPP_STOREP(fp, QI(flags));
 	// VRSetEntWeaponInst(self, xHand, inst);
-	qc::VRSetEntWeaponInst(G->self, xHand, Ent (inst));
+	qc::VRSetEntWeaponInst(self, xHand, Ent (inst));
 	// if(xHand == cVR_OffHand)
 	if (xHand == G->cVR_OffHand)
 	{
@@ -655,13 +652,13 @@ void VR_PropFire_HudFrame (Ent p)
 	// self = p;
 	const SelfScope selfScope (p);
 	// self.currentammo = VRGetCurrentAmmo(cVR_MainHand);
-	F(OFS_RETURN) = qc::VRGetCurrentAmmo(G->TRUE_);
+	F(OFS_RETURN) = qc::VRGetCurrentAmmo(game::self (), G->TRUE_);
 	game::self ().set (&qfields::currentammo, F(OFS_RETURN));
 	// self.currentammo2 = VRGetCurrentAmmo(cVR_OffHand);
-	F(OFS_RETURN) = qc::VRGetCurrentAmmo(G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetCurrentAmmo(game::self (), G->cVR_OffHand);
 	game::self ().set (&qfields::currentammo2, F(OFS_RETURN));
 	// updateAmmoCounters();
-	qc::updateAmmoCounters();
+	qc::updateAmmoCounters(game::self ());
 	// self = oldSelf;
 	// };
 }
@@ -684,11 +681,11 @@ float VR_PropFire_Frame (float xHand)
 	// float was = VRGetAttackFinished(xHand);
 	was = (E(G->self)->attack_finished * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_attack_finished * (xHand == G->cVR_OffHand));
 	// VR_PropFire_Begin(w, xHand);
-	qc::VR_PropFire_Begin(Ent (w), xHand);
+	qc::VR_PropFire_Begin(game::self (), Ent (w), xHand);
 	// W_HandFireFrame(xHand, TRUE); // (as in the hand: the stream drawn, the spin, the refire, the trigger)
 	qc::W_HandFireFrame(xHand, G->TRUE_);
 	// VR_PropFire_End(w, xHand);
-	qc::VR_PropFire_End(Ent (w), xHand);
+	qc::VR_PropFire_End(game::self (), Ent (w), xHand);
 	// vr_pfire_frames++;
 	G->vr_pfire_frames = G->vr_pfire_frames + 1.0f;
 	// if(VRGetAttackFinished(xHand) != was)
@@ -740,7 +737,7 @@ void VR_PropFire_SetHandPlace ()
 void VR_PropFire_Begin ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PropFire_Begin (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_PropFire_Begin (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_PropFire_Animates ()
@@ -756,7 +753,7 @@ void VR_PropFire_Released ()
 void VR_PropFire_End ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PropFire_End (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_PropFire_End (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_PropFire_With ()
@@ -774,7 +771,7 @@ void VR_PropFire_Think ()
 void VR_PropFire_HudCounter ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_PropFire_HudCounter (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_PropFire_HudCounter (game::self (), F(OFS_PARM0));
 }
 void VR_PropFire_HudFrame ()
 {

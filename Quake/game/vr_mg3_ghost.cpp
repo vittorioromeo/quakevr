@@ -102,11 +102,10 @@ namespace qc
 {
 
 // vr_mg3_ghost.qc:52
-void mg3_ghost_alpha ()
+void mg3_ghost_alpha (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mg3_ghost_alpha);
-	const Ent self = game::self ();
 	float a, ternary;
 	// float a = cvar_hget(cvarh_vr_mg3_ghost_alpha);
 	a = qbi::cvar_hget(G->cvarh_vr_mg3_ghost_alpha);
@@ -124,26 +123,24 @@ void mg3_ghost_alpha ()
 }
 
 // vr_mg3_ghost.qc:61
-void ghost_die ()
+void ghost_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_die);
-	const Ent self = game::self ();
 	// spawn_tfog(self.origin);
 	qc::spawn_tfog (self->origin);
 	// mg3_ghosts_gone = mg3_ghosts_gone + 1;
 	G->mg3_ghosts_gone = G->mg3_ghosts_gone + 1.0f;
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
 // vr_mg3_ghost.qc:68
-void ghost_step ()
+void ghost_step (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_step);
-	const Ent self = game::self ();
 	glm::vec3 vec;
 	// vector vec = self.dest2 - self.origin;
 	vec = self->dest2 - self->origin;
@@ -159,15 +156,14 @@ void ghost_step ()
 }
 
 // vr_mg3_ghost.qc:76
-void ghost_stand1 ()
+void ghost_stand1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_stand1);
-	const Ent self = game::self ();
 	// void() ghost_stand1 = [$stand1, ghost_stand2] {self.velocity = '0 0 0'; mg3_ghost_alpha();};
 	QCPP_STATE(12.0f, G->ghost_stand2);
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
-	qc::mg3_ghost_alpha();
+	qc::mg3_ghost_alpha(self);
 }
 
 // vr_mg3_ghost.qc:77
@@ -198,11 +194,10 @@ void ghost_stand4 ()
 }
 
 // vr_mg3_ghost.qc:80
-void ghost_stand5 ()
+void ghost_stand5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_stand5);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
 	// void() ghost_stand5 = [$stand5, ghost_stand1]
@@ -225,14 +220,14 @@ void ghost_stand5 ()
 }
 
 // vr_mg3_ghost.qc:91
-void ghost_run1 ()
+void ghost_run1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_run1);
 	// void() ghost_run1 = [$rockrun1, ghost_run2] {ghost_step(); mg3_ghost_alpha();};
 	QCPP_STATE(6.0f, G->ghost_run2);
-	qc::ghost_step ();
-	qc::mg3_ghost_alpha ();
+	qc::ghost_step (self);
+	qc::mg3_ghost_alpha (self);
 }
 
 // vr_mg3_ghost.qc:92
@@ -272,11 +267,10 @@ void ghost_run5 ()
 }
 
 // vr_mg3_ghost.qc:96
-void ghost_run6 ()
+void ghost_run6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_run6);
-	const Ent self = game::self ();
 	float t0;
 	// void() ghost_run6 = [$rockrun6, ghost_stand1] {self.count = floor(random() * 5 + 0.5) + 3;};
 	QCPP_STATE(11.0f, G->ghost_stand1);
@@ -286,14 +280,13 @@ void ghost_run6 ()
 }
 
 // vr_mg3_ghost.qc:98
-void ghost_diea1 ()
+void ghost_diea1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_diea1);
-	const Ent self = game::self ();
 	// void() ghost_diea1 = [$deatha1, ghost_diea2] {DeathSound(); self.velocity = '0 0 0';};
 	QCPP_STATE(50.0f, G->ghost_diea2);
-	qc::DeathSound();
+	qc::DeathSound(self);
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
@@ -379,24 +372,23 @@ void ghost_diea10 ()
 }
 
 // vr_mg3_ghost.qc:108
-void ghost_diea11 ()
+void ghost_diea11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_diea11);
 	// void() ghost_diea11 = [$deatha11, ghost_diea11] {ghost_die();};
 	QCPP_STATE(60.0f, G->ghost_diea11);
-	qc::ghost_die ();
+	qc::ghost_die (self);
 }
 
 // vr_mg3_ghost.qc:110
-void ghost_dieb1 ()
+void ghost_dieb1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_dieb1);
-	const Ent self = game::self ();
 	// void() ghost_dieb1 = [$deathb1, ghost_dieb2] {DeathSound(); self.velocity = '0 0 0';};
 	QCPP_STATE(61.0f, G->ghost_dieb2);
-	qc::DeathSound();
+	qc::DeathSound(self);
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
@@ -464,24 +456,23 @@ void ghost_dieb8 ()
 }
 
 // vr_mg3_ghost.qc:118
-void ghost_dieb9 ()
+void ghost_dieb9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_dieb9);
 	// void() ghost_dieb9 = [$deathb9, ghost_dieb9] {ghost_die();};
 	QCPP_STATE(69.0f, G->ghost_dieb9);
-	qc::ghost_die ();
+	qc::ghost_die (self);
 }
 
 // vr_mg3_ghost.qc:120
-void ghost_diec1 ()
+void ghost_diec1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_diec1);
-	const Ent self = game::self ();
 	// void() ghost_diec1 = [$deathc1, ghost_diec2] {DeathSound(); self.velocity = '0 0 0';};
 	QCPP_STATE(70.0f, G->ghost_diec2);
-	qc::DeathSound();
+	qc::DeathSound(self);
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
@@ -603,24 +594,23 @@ void ghost_diec14 ()
 }
 
 // vr_mg3_ghost.qc:134
-void ghost_diec15 ()
+void ghost_diec15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_diec15);
 	// void() ghost_diec15 = [$deathc15, ghost_diec15] {ghost_die();};
 	QCPP_STATE(84.0f, G->ghost_diec15);
-	qc::ghost_die ();
+	qc::ghost_die (self);
 }
 
 // vr_mg3_ghost.qc:136
-void ghost_died1 ()
+void ghost_died1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_died1);
-	const Ent self = game::self ();
 	// void() ghost_died1 = [$deathd1, ghost_died2] {DeathSound(); self.velocity = '0 0 0';};
 	QCPP_STATE(85.0f, G->ghost_died2);
-	qc::DeathSound();
+	qc::DeathSound(self);
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
@@ -688,24 +678,23 @@ void ghost_died8 ()
 }
 
 // vr_mg3_ghost.qc:144
-void ghost_died9 ()
+void ghost_died9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_died9);
 	// void() ghost_died9 = [$deathd9, ghost_died9] {ghost_die();};
 	QCPP_STATE(93.0f, G->ghost_died9);
-	qc::ghost_die ();
+	qc::ghost_die (self);
 }
 
 // vr_mg3_ghost.qc:147
-void ghost_diee1 ()
+void ghost_diee1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_diee1);
-	const Ent self = game::self ();
 	// void() ghost_diee1 = [$deathe1, ghost_diee2] {DeathSound(); self.velocity = '0 0 0';};
 	QCPP_STATE(94.0f, G->ghost_diee2);
-	qc::DeathSound();
+	qc::DeathSound(self);
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
@@ -773,13 +762,13 @@ void ghost_diee8 ()
 }
 
 // vr_mg3_ghost.qc:155
-void ghost_diee9 ()
+void ghost_diee9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_diee9);
 	// void() ghost_diee9 = [$deathd9, ghost_diee9] {ghost_die();};
 	QCPP_STATE(93.0f, G->ghost_diee9);
-	qc::ghost_die ();
+	qc::ghost_die (self);
 }
 
 // vr_mg3_ghost.qc:159
@@ -834,7 +823,7 @@ void monster_ghost ()
 	float r, t0;
 	glm::vec3 v0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -900,7 +889,7 @@ void monster_ghost ()
 	// setmodel(self, "progs/player.mdl");
 	bi::setmodel (G->self, QSTRS(55482, "progs/player.mdl"));
 	// mg3_ghost_alpha();
-	qc::mg3_ghost_alpha();
+	qc::mg3_ghost_alpha(game::self ());
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.takedamage = DAMAGE_YES;
@@ -935,25 +924,25 @@ namespace qct
 void mg3_ghost_alpha ()
 {
 	float *const qg = qcvm->globals;
-	qc::mg3_ghost_alpha ();
+	qc::mg3_ghost_alpha (game::self ());
 	QCPP_DONEG();
 }
 void ghost_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_die ();
+	qc::ghost_die (game::self ());
 	QCPP_DONEG();
 }
 void ghost_step ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_step ();
+	qc::ghost_step (game::self ());
 	QCPP_DONEG();
 }
 void ghost_stand1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_stand1 ();
+	qc::ghost_stand1 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_stand2 ()
@@ -977,13 +966,13 @@ void ghost_stand4 ()
 void ghost_stand5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_stand5 ();
+	qc::ghost_stand5 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_run1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_run1 ();
+	qc::ghost_run1 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_run2 ()
@@ -1013,13 +1002,13 @@ void ghost_run5 ()
 void ghost_run6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_run6 ();
+	qc::ghost_run6 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_diea1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_diea1 ();
+	qc::ghost_diea1 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_diea2 ()
@@ -1079,13 +1068,13 @@ void ghost_diea10 ()
 void ghost_diea11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_diea11 ();
+	qc::ghost_diea11 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_dieb1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_dieb1 ();
+	qc::ghost_dieb1 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_dieb2 ()
@@ -1133,13 +1122,13 @@ void ghost_dieb8 ()
 void ghost_dieb9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_dieb9 ();
+	qc::ghost_dieb9 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_diec1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_diec1 ();
+	qc::ghost_diec1 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_diec2 ()
@@ -1223,13 +1212,13 @@ void ghost_diec14 ()
 void ghost_diec15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_diec15 ();
+	qc::ghost_diec15 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_died1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_died1 ();
+	qc::ghost_died1 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_died2 ()
@@ -1277,13 +1266,13 @@ void ghost_died8 ()
 void ghost_died9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_died9 ();
+	qc::ghost_died9 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_diee1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_diee1 ();
+	qc::ghost_diee1 (game::self ());
 	QCPP_DONEG();
 }
 void ghost_diee2 ()
@@ -1331,7 +1320,7 @@ void ghost_diee8 ()
 void ghost_diee9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ghost_diee9 ();
+	qc::ghost_diee9 (game::self ());
 	QCPP_DONEG();
 }
 void mg3_ghost_touch ()

@@ -116,16 +116,16 @@ void VR_PE_Begin (float xTest)
 }
 
 // vr_poleembed_test.qc:62
-void VR_PE_Next ()
+void VR_PE_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PE_Next);
 	// localcmd("-offhandattack\n");
 	bi::localcmd (QSTRS(59965, "-offhandattack\n"));
 	// VRSetHandEmpty(self, cVR_OffHand);
-	qc::VRSetHandEmpty (G->self, G->cVR_OffHand);
+	qc::VRSetHandEmpty (self, G->cVR_OffHand);
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase ();
+	qc::VR_EH_NextCase (self);
 	// };
 }
 
@@ -217,7 +217,7 @@ void VR_PE_PoleFrame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// if(vr_et_case > 1)
 	if (G->vr_et_case > 1.0f)
 	{
@@ -233,7 +233,7 @@ void VR_PE_PoleFrame ()
 		bi::sprintf (QSTRS(59886, "timed out: case %s state %g"), G->vr_pe_name, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_PE_Next();
-		qc::VR_PE_Next();
+		qc::VR_PE_Next(game::self ());
 		// return;
 		return;
 	}
@@ -263,7 +263,7 @@ void VR_PE_PoleFrame ()
 		{
 			// VR_EH_Give(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_SPEAR));
 			F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
-			qc::VR_EH_Give(13.0f, F(OFS_RETURN));
+			qc::VR_EH_Give(game::self (), 13.0f, F(OFS_RETURN));
 			// else
 			// VRSetHandEmpty(p, h);
 		}
@@ -284,7 +284,7 @@ void VR_PE_PoleFrame ()
 	if ((G->vr_et_s == 1.0f) && (t > 0.800000012f))
 	{
 		// VR_Test_Check(VR_PoleHeld(h), sprintf("%s held in the main hand (a pole weapon; holds %g)", vr_pe_name, VRGetEntWeapon(p, h)));
-		t0 = qc::VR_PoleHeld(h);
+		t0 = qc::VR_PoleHeld(game::self (), h);
 		bi::sprintf (QSTRS(59972, "%s held in the main hand (a pole weapon; holds %g)"), G->vr_pe_name, (E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand)));
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// localcmd("vr_embed_probe reset\n");
@@ -401,7 +401,7 @@ void VR_PE_PoleFrame ()
 		if (w == G->world.ofs ())
 		{
 			// VR_PE_Next();
-			qc::VR_PE_Next();
+			qc::VR_PE_Next(game::self ());
 			// return;
 			return;
 		}
@@ -439,7 +439,7 @@ void VR_PE_PoleFrame ()
 		// VR_PE_PoleCheck("stuck in a body");
 		qc::VR_PE_PoleCheck(QSTRS(59981, "stuck in a body"));
 		// VR_PE_Next();
-		qc::VR_PE_Next();
+		qc::VR_PE_Next(game::self ());
 	}
 	// };
 }
@@ -456,7 +456,7 @@ void VR_PE_JitterFrame ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// if(vr_et_case > 1)
 	if (G->vr_et_case > 1.0f)
 	{
@@ -472,7 +472,7 @@ void VR_PE_JitterFrame ()
 		bi::sprintf (QSTRS(59886, "timed out: case %s state %g"), G->vr_pe_name, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_PE_Next();
-		qc::VR_PE_Next();
+		qc::VR_PE_Next(game::self ());
 		// return;
 		return;
 	}
@@ -514,7 +514,7 @@ void VR_PE_JitterFrame ()
 		// cvar_set("vr_embed_probe", "on"); // (the hand's place on the sword held, kept before it goes in: embedGripProbe)
 		bi::cvar_set (QSTRS(59351, "vr_embed_probe"), QSTRS(58909, "on"));
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give(13.0f, 0.0f);
+		qc::VR_EH_Give(game::self (), 13.0f, 0.0f);
 		// VR_PE_Grunt(42);
 		qc::VR_PE_Grunt(42.0f);
 		// VR_ET_To(1);
@@ -550,7 +550,7 @@ void VR_PE_JitterFrame ()
 		if (w == G->world.ofs ())
 		{
 			// VR_PE_Next();
-			qc::VR_PE_Next();
+			qc::VR_PE_Next(game::self ());
 			// return;
 			return;
 		}
@@ -639,7 +639,7 @@ void VR_PE_JitterFrame ()
 		bi::sprintf (QSTRS(59994, "%s: the hand on the handle as the blade is drawn (%.2f cm of..."), G->vr_pe_name, hoff);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_PE_Next();
-		qc::VR_PE_Next();
+		qc::VR_PE_Next(game::self ());
 	}
 	// };
 }
@@ -710,18 +710,18 @@ void VR_VS_Begin (float xAsk)
 }
 
 // vr_poleembed_test.qc:337
-void VR_VS_Next ()
+void VR_VS_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_VS_Next);
 	// localcmd("-grableft\nvr_mock_button off grip 0\nvr_mock_hand_glide 0\n");
 	bi::localcmd (QSTRS(59996, "-grableft\nvr_mock_button off grip 0\nvr_mock_hand_glide 0\n"));
 	// VRSetHandEmpty(self, cVR_OffHand);
-	qc::VRSetHandEmpty (G->self, G->cVR_OffHand);
+	qc::VRSetHandEmpty (self, G->cVR_OffHand);
 	// VR_VS_To(0);
 	qc::VR_VS_To (0.0f);
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase ();
+	qc::VR_EH_NextCase (self);
 	// };
 }
 
@@ -742,7 +742,7 @@ void VR_VS_Frame ()
 	// float off = cVR_OffHand;
 	off = 0.0f;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// float fixed = vr_et_case != 1; // (the sliding case second: the third case's off hand never took the pole, whichever it was)
 	fixed = G->vr_et_case != 1.0f;
 	// if(vr_et_case > vr_vs_last)
@@ -768,7 +768,7 @@ void VR_VS_Frame ()
 		bi::sprintf (QSTRS(59998, "timed out: case %g state %g/%g"), G->vr_et_case, G->vr_et_s, G->vr_vs_s);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_VS_Next();
-		qc::VR_VS_Next();
+		qc::VR_VS_Next(game::self ());
 		// return;
 		return;
 	}
@@ -869,7 +869,7 @@ void VR_VS_Frame ()
 	if ((G->vr_vs_s == 1.0f) && t1)
 	{
 		// if(!VR_PoleHeld(cVR_MainHand) || vr_vs_cm == (vr_et_case == 0 ? 1 : 2))
-		t0 = !qc::VR_PoleHeld(G->TRUE_);
+		t0 = !qc::VR_PoleHeld(game::self (), G->TRUE_);
 		if (!QI(t0))
 		{
 			if (G->vr_et_case == 0.0f)
@@ -885,7 +885,7 @@ void VR_VS_Frame ()
 		if (t0 || t1)
 		{
 			// VR_Test_Check(VR_PoleHeld(cVR_MainHand), sprintf("%s held in the main hand (a pole weapon; holds %g)", vr_pe_name, VRGetEntWeapon(p, cVR_MainHand)));
-			t0 = qc::VR_PoleHeld(G->TRUE_);
+			t0 = qc::VR_PoleHeld(game::self (), G->TRUE_);
 			t1 = E(p)->weapon;
 			bi::sprintf (QSTRS(59972, "%s held in the main hand (a pole weapon; holds %g)"), G->vr_pe_name, t1 + (E(p)->weapon2 * 0.0f));
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
@@ -959,7 +959,7 @@ void VR_VS_Frame ()
 		if (QI(t0))
 		{
 			// VR_VS_Next();
-			qc::VR_VS_Next();
+			qc::VR_VS_Next(game::self ());
 			// return;
 			return;
 		}
@@ -1064,7 +1064,7 @@ void VR_VS_Frame ()
 		if (w == G->world.ofs ())
 		{
 			// VR_VS_Next();
-			qc::VR_VS_Next();
+			qc::VR_VS_Next(game::self ());
 			// return;
 			return;
 		}
@@ -1117,7 +1117,7 @@ void VR_VS_Frame ()
 		bi::sprintf (QSTRS(60013, "%s: the off hand stays where it held the shaft (%.2f cm alon..."), G->vr_pe_name, at, G->vr_vs_along, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_VS_Next();
-		qc::VR_VS_Next();
+		qc::VR_VS_Next(game::self ());
 	}
 	// };
 }
@@ -1141,7 +1141,7 @@ void VR_PE_Begin ()
 void VR_PE_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PE_Next ();
+	qc::VR_PE_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_PE_PoleCheck ()
@@ -1189,7 +1189,7 @@ void VR_VS_Begin ()
 void VR_VS_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_VS_Next ();
+	qc::VR_VS_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_VS_Frame ()

@@ -1239,7 +1239,7 @@ void VR_DMT_ArmWith (Ent pl, float xWid)
 	{
 		// DropWeaponInHand(pl, cVR_MainHand, wid, VRGetEntWeaponFlags(pl, cVR_MainHand));
 		t4 = E(pl)->weaponflags;
-		qc::DropWeaponInHand(pl, G->TRUE_, wid, t4 + (E(pl)->weaponflags2 * 0.0f));
+		qc::DropWeaponInHand(game::self (), pl, G->TRUE_, wid, t4 + (E(pl)->weaponflags2 * 0.0f));
 		// else
 		// VR_WeaponUtil_EntAddWeapon(pl, xWid);
 	}
@@ -1249,7 +1249,7 @@ void VR_DMT_ArmWith (Ent pl, float xWid)
 		// VRGiveEntWeapon(pl, cVR_MainHand, xWid, 0, 0);
 		qc::VRGiveEntWeapon(pl, G->TRUE_, xWid, 0.0f, 0.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// self = os;
 	}
 	// };
@@ -1433,7 +1433,7 @@ void VR_DMT_Parry (float ask)
 			const SelfScope selfScope (G->vr_dmt_bot);
 			// W_Fire_Melee(cVR_MainHand, &vr_dmt_bot.attack_finished);
 			t0 = QF(QCPP_ADDRESS(G->vr_dmt_bot, fld::attack_finished, 681751));
-			qc::W_Fire_Melee(G->TRUE_, QI(t0));
+			qc::W_Fire_Melee(game::self (), G->TRUE_, QI(t0));
 			// self = os;
 		}
 		// vr_dmt_swung = time;
@@ -1756,7 +1756,7 @@ void VR_DMT_Hands (float ask)
 			{
 				t9 = E(bot)->weapon2;
 				t13 = E(bot)->weaponflags2;
-				qc::DropWeaponInHand(Ent (bot), G->cVR_OffHand, (E(bot)->weapon * 0.0f) + t9, (E(bot)->weaponflags * 0.0f) + t13);
+				qc::DropWeaponInHand(game::self (), Ent (bot), G->cVR_OffHand, (E(bot)->weapon * 0.0f) + t9, (E(bot)->weaponflags * 0.0f) + t13);
 				// self = os;
 			}
 		}
@@ -1808,7 +1808,7 @@ void VR_DMT_Hands (float ask)
 			qc::VRGiveEntWeapon(G->vr_dmt_human, G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
 			// DropWeaponInHand(vr_dmt_human, cVR_OffHand, WID_NAILGUN, VRGetEntWeaponFlags(vr_dmt_human, cVR_OffHand));
 			t17 = E(G->vr_dmt_human)->weaponflags2;
-			qc::DropWeaponInHand(G->vr_dmt_human, G->cVR_OffHand, 6.0f, (E(G->vr_dmt_human)->weaponflags * 0.0f) + t17);
+			qc::DropWeaponInHand(game::self (), G->vr_dmt_human, G->cVR_OffHand, 6.0f, (E(G->vr_dmt_human)->weaponflags * 0.0f) + t17);
 			// self = os;
 			G->self = Ent (os);
 			// vr_dmt_gun = world;
@@ -2855,7 +2855,7 @@ void VR_DMT_Bots (float ask)
 			const SelfScope selfScope (G->vr_dmt_bot2);
 			// W_Fire_Melee(cVR_MainHand, &vr_dmt_bot2.attack_finished);
 			t0 = QF(QCPP_ADDRESS(G->vr_dmt_bot2, fld::attack_finished, 683172));
-			qc::W_Fire_Melee(G->TRUE_, QI(t0));
+			qc::W_Fire_Melee(game::self (), G->TRUE_, QI(t0));
 			// self = os;
 		}
 		// vr_dmt_swung = time;

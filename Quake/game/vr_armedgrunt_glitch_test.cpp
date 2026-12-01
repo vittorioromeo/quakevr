@@ -124,19 +124,17 @@ float VR_AGG_Set (float s)
 }
 
 // vr_armedgrunt_glitch_test.qc:66
-void VR_AGG_TargetPain (Ent, float)
+void VR_AGG_TargetPain (Ent self, Ent, float)
 {
 	const FnFrame frame (fnum::VR_AGG_TargetPain);
-	const Ent self = game::self ();
 	// void(entity attacker, float damage) VR_AGG_TargetPain = { self.health = 100000; };
 	self.set (&qfields::health, 100000.0f);
 }
 
 // vr_armedgrunt_glitch_test.qc:67
-void VR_AGG_TargetDie ()
+void VR_AGG_TargetDie (Ent self)
 {
 	const FnFrame frame (fnum::VR_AGG_TargetDie);
-	const Ent self = game::self ();
 	// void() VR_AGG_TargetDie = { self.health = 100000; };
 	self.set (&qfields::health, 100000.0f);
 }
@@ -551,7 +549,7 @@ void VR_AGG_Next ()
 		// self.enemy = tg;
 		game::self ().set (&qfields::enemy, Ent (tg));
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(game::self ());
 		// self = oldself;
 	}
 	// vr_agg_at = cvar_hget(cvarh_temp1) == 1 ? time - VR_AGG_CLOSE_AT : time;
@@ -807,7 +805,7 @@ void VR_AGTest_Glitch ()
 			// self.enemy = tg;
 			game::self ().set (&qfields::enemy, Ent (tg));
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 			// self = oldself;
 		}
 		// if(s >= 13.2 && vr_agg_hits < 1 + floor((s - 13.2) / 0.7) && vr_agg_hits < 3)
@@ -899,13 +897,13 @@ void VR_AGG_Set ()
 void VR_AGG_TargetPain ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGG_TargetPain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_AGG_TargetPain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_AGG_TargetDie ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGG_TargetDie ();
+	qc::VR_AGG_TargetDie (game::self ());
 	QCPP_DONEG();
 }
 void VR_AGG_Target ()

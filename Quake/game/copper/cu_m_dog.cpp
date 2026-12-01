@@ -151,7 +151,7 @@ void cu_dog_bite ()
 		return;
 	}
 	// if (!cu_CanDamage (self.enemy, self.origin))
-	t0 = QI(qc::cu_CanDamage(Ent (QI(E(G->self)->enemy.bits ())), E(G->self)->origin));
+	t0 = QI(qc::cu_CanDamage(game::self (), Ent (QI(E(G->self)->enemy.bits ())), E(G->self)->origin));
 	if (!t0)
 	{
 		// return;
@@ -173,14 +173,13 @@ void cu_dog_bite ()
 }
 
 // copper/cu_m_dog.qc:65
-void cu_Dog_JumpTouchGround ()
+void cu_Dog_JumpTouchGround (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Dog_JumpTouchGround);
-	const Ent self = game::self ();
 	float t0;
 	// if (!checkbottom(self))
-	t0 = bi::checkbottom (G->self);
+	t0 = bi::checkbottom (self);
 	if (!QI(t0))
 	{
 		// if (self.flags & cu_FL_ONGROUND)
@@ -247,7 +246,7 @@ void cu_Dog_JumpTouch ()
 			// cu_Dog_JumpTouchGround();
 		}
 	}
-	qc::cu_Dog_JumpTouchGround();
+	qc::cu_Dog_JumpTouchGround(game::self ());
 	// }
 }
 
@@ -266,7 +265,7 @@ void cu_dog_airthink ()
 	if (G->time >= E(G->self)->cu_lifetime_finished)
 	{
 		// cu_dog_leap1();
-		qc::cu_dog_leap1();
+		qc::cu_dog_leap1(game::self ());
 		// return;
 		return;
 	}
@@ -474,7 +473,7 @@ void cu_dog_run1 ()
 	const FnFrame frame (fnum::cu_dog_run1);
 	// void() cu_dog_run1  =[ $run1  , cu_dog_run2 ] {cu_nmfast();cu_ai_run(16);
 	QCPP_STATE(48.0f, G->cu_dog_run2);
-	qc::cu_nmfast();
+	qc::cu_nmfast(game::self ());
 	qc::cu_ai_run(16.0f);
 	// if (random() < 0.2 && time > self.cu_show_hostile)
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
@@ -492,7 +491,7 @@ void cu_dog_run2 ()
 	const FnFrame frame (fnum::cu_dog_run2);
 	// void() cu_dog_run2  =[ $run2  , cu_dog_run3 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(49.0f, G->cu_dog_run3);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (32.0f);
 }
 
@@ -503,7 +502,7 @@ void cu_dog_run3 ()
 	const FnFrame frame (fnum::cu_dog_run3);
 	// void() cu_dog_run3  =[ $run3  , cu_dog_run4 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(50.0f, G->cu_dog_run4);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (32.0f);
 }
 
@@ -514,7 +513,7 @@ void cu_dog_run4 ()
 	const FnFrame frame (fnum::cu_dog_run4);
 	// void() cu_dog_run4  =[ $run4  , cu_dog_run5 ] {cu_nmfast();cu_ai_run(20);}
 	QCPP_STATE(51.0f, G->cu_dog_run5);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (20.0f);
 }
 
@@ -525,7 +524,7 @@ void cu_dog_run5 ()
 	const FnFrame frame (fnum::cu_dog_run5);
 	// void() cu_dog_run5  =[ $run5  , cu_dog_run6 ] {cu_nmfast();cu_ai_run(64);}
 	QCPP_STATE(52.0f, G->cu_dog_run6);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (64.0f);
 }
 
@@ -536,7 +535,7 @@ void cu_dog_run6 ()
 	const FnFrame frame (fnum::cu_dog_run6);
 	// void() cu_dog_run6  =[ $run6  , cu_dog_run7 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(53.0f, G->cu_dog_run7);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (32.0f);
 }
 
@@ -547,7 +546,7 @@ void cu_dog_run7 ()
 	const FnFrame frame (fnum::cu_dog_run7);
 	// void() cu_dog_run7  =[ $run7  , cu_dog_run8 ] {cu_nmfast();cu_ai_run(16);}
 	QCPP_STATE(54.0f, G->cu_dog_run8);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (16.0f);
 }
 
@@ -558,7 +557,7 @@ void cu_dog_run8 ()
 	const FnFrame frame (fnum::cu_dog_run8);
 	// void() cu_dog_run8  =[ $run8  , cu_dog_run9 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(55.0f, G->cu_dog_run9);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (32.0f);
 }
 
@@ -569,7 +568,7 @@ void cu_dog_run9 ()
 	const FnFrame frame (fnum::cu_dog_run9);
 	// void() cu_dog_run9  =[ $run9  , cu_dog_run10 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(56.0f, G->cu_dog_run10);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (32.0f);
 }
 
@@ -580,7 +579,7 @@ void cu_dog_run10 ()
 	const FnFrame frame (fnum::cu_dog_run10);
 	// void() cu_dog_run10 =[ $run10  , cu_dog_run11 ] {cu_nmfast();cu_ai_run(20);}
 	QCPP_STATE(57.0f, G->cu_dog_run11);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (20.0f);
 }
 
@@ -591,7 +590,7 @@ void cu_dog_run11 ()
 	const FnFrame frame (fnum::cu_dog_run11);
 	// void() cu_dog_run11 =[ $run11  , cu_dog_run12 ] {cu_nmfast();cu_ai_run(64);}
 	QCPP_STATE(58.0f, G->cu_dog_run12);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (64.0f);
 }
 
@@ -602,7 +601,7 @@ void cu_dog_run12 ()
 	const FnFrame frame (fnum::cu_dog_run12);
 	// void() cu_dog_run12 =[ $run12  , cu_dog_run1 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(59.0f, G->cu_dog_run1);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (32.0f);
 }
 
@@ -613,7 +612,7 @@ void cu_dog_atta1 ()
 	const FnFrame frame (fnum::cu_dog_atta1);
 	// void() cu_dog_atta1 =[ $attack1, cu_dog_atta2 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(0.0f, G->cu_dog_atta2);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_charge (10.0f);
 }
 
@@ -624,7 +623,7 @@ void cu_dog_atta2 ()
 	const FnFrame frame (fnum::cu_dog_atta2);
 	// void() cu_dog_atta2 =[ $attack2, cu_dog_atta3 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(1.0f, G->cu_dog_atta3);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_charge (10.0f);
 }
 
@@ -635,7 +634,7 @@ void cu_dog_atta3 ()
 	const FnFrame frame (fnum::cu_dog_atta3);
 	// void() cu_dog_atta3 =[ $attack3, cu_dog_atta4 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(2.0f, G->cu_dog_atta4);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_charge (10.0f);
 }
 
@@ -646,7 +645,7 @@ void cu_dog_atta4 ()
 	const FnFrame frame (fnum::cu_dog_atta4);
 	// void() cu_dog_atta4 =[ $attack4, cu_dog_atta5 ] {cu_nmfast();
 	QCPP_STATE(3.0f, G->cu_dog_atta5);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	// sound (self, cu_CHAN_VOICE, "dog/dattack1.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55568, "dog/dattack1.wav"), 1.0f, G->TRUE_);
 	// cu_dog_bite();}
@@ -660,7 +659,7 @@ void cu_dog_atta5 ()
 	const FnFrame frame (fnum::cu_dog_atta5);
 	// void() cu_dog_atta5 =[ $attack5, cu_dog_atta6 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(4.0f, G->cu_dog_atta6);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_charge (10.0f);
 }
 
@@ -671,7 +670,7 @@ void cu_dog_atta6 ()
 	const FnFrame frame (fnum::cu_dog_atta6);
 	// void() cu_dog_atta6 =[ $attack6, cu_dog_atta7 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(5.0f, G->cu_dog_atta7);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_charge (10.0f);
 }
 
@@ -682,7 +681,7 @@ void cu_dog_atta7 ()
 	const FnFrame frame (fnum::cu_dog_atta7);
 	// void() cu_dog_atta7 =[ $attack7, cu_dog_atta8 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(6.0f, G->cu_dog_atta8);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_charge (10.0f);
 }
 
@@ -693,36 +692,35 @@ void cu_dog_atta8 ()
 	const FnFrame frame (fnum::cu_dog_atta8);
 	// void() cu_dog_atta8 =[ $attack8, cu_dog_run1 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(7.0f, G->cu_dog_run1);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (game::self ());
 	qc::cu_ai_charge (10.0f);
 }
 
 // copper/cu_m_dog.qc:174
-void cu_dog_leap1 ()
+void cu_dog_leap1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_leap1);
 	// void() cu_dog_leap1 =[ $leap1,  cu_dog_leap2 ] {cu_nmfast();cu_ai_face();}
 	QCPP_STATE(60.0f, G->cu_dog_leap2);
-	qc::cu_nmfast ();
-	qc::cu_ai_face ();
+	qc::cu_nmfast (self);
+	qc::cu_ai_face (self);
 }
 
 // copper/cu_m_dog.qc:175
-void cu_dog_leap2 ()
+void cu_dog_leap2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_leap2);
-	const Ent self = game::self ();
 	float t0, t1;
 	// void() cu_dog_leap2 =[ $leap2,  cu_dog_leap3 ]
 	QCPP_STATE(61.0f, G->cu_dog_leap3);
 	// cu_nmfast();
-	qc::cu_nmfast();
+	qc::cu_nmfast(self);
 	// cu_ai_face();
-	qc::cu_ai_face();
+	qc::cu_ai_face(self);
 	// cu_ai_attack_finished(0.2);
-	qc::cu_ai_attack_finished(0.200000003f);
+	qc::cu_ai_attack_finished(self, 0.200000003f);
 	// if (self.flags & cu_FL_ONGROUND || self.velocity_z == 0)
 	t0 = (float)((int)self->flags & (int)G->FL_ONGROUND_);
 	t1 = t0 != 0.0f;
@@ -745,71 +743,70 @@ void cu_dog_leap2 ()
 }
 
 // copper/cu_m_dog.qc:188
-void cu_dog_leap3 ()
+void cu_dog_leap3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_leap3);
 	// void() cu_dog_leap3 =[ $leap3,  cu_dog_leap4 ] {cu_nmfast();}
 	QCPP_STATE(62.0f, G->cu_dog_leap4);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:189
-void cu_dog_leap4 ()
+void cu_dog_leap4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_leap4);
 	// void() cu_dog_leap4 =[ $leap4,  cu_dog_leap5 ] {cu_nmfast();}
 	QCPP_STATE(63.0f, G->cu_dog_leap5);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:190
-void cu_dog_leap5 ()
+void cu_dog_leap5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_leap5);
 	// void() cu_dog_leap5 =[ $leap5,  cu_dog_leap6 ] {cu_nmfast();}
 	QCPP_STATE(64.0f, G->cu_dog_leap6);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:191
-void cu_dog_leap6 ()
+void cu_dog_leap6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_leap6);
 	// void() cu_dog_leap6 =[ $leap6,  cu_dog_leap7 ] {cu_nmfast();}
 	QCPP_STATE(65.0f, G->cu_dog_leap7);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:192
-void cu_dog_leap7 ()
+void cu_dog_leap7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_leap7);
 	// void() cu_dog_leap7 =[ $leap7,  cu_dog_leap8 ] {cu_nmfast();}
 	QCPP_STATE(66.0f, G->cu_dog_leap8);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:193
-void cu_dog_leap8 ()
+void cu_dog_leap8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_leap8);
 	// void() cu_dog_leap8 =[ $leap8,  cu_dog_leap9 ] {cu_nmfast();}
 	QCPP_STATE(67.0f, G->cu_dog_leap9);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:194
-void cu_dog_leap9 ()
+void cu_dog_leap9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_leap9);
-	const Ent self = game::self ();
 	// void() cu_dog_leap9 =[ $leap9,  cu_dog_airthink] {
 	QCPP_STATE(68.0f, G->cu_dog_airthink);
 	// self.oldorigin = self.origin;
@@ -820,237 +817,236 @@ void cu_dog_leap9 ()
 }
 
 // copper/cu_m_dog.qc:199
-void cu_dog_pain1 ()
+void cu_dog_pain1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_pain1);
 	// void() cu_dog_pain1 =[ $pain1 , cu_dog_pain2 ] {cu_nmfast();}
 	QCPP_STATE(26.0f, G->cu_dog_pain2);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:200
-void cu_dog_pain2 ()
+void cu_dog_pain2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_pain2);
 	// void() cu_dog_pain2 =[ $pain2 , cu_dog_pain3 ] {cu_nmfast();}
 	QCPP_STATE(27.0f, G->cu_dog_pain3);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:201
-void cu_dog_pain3 ()
+void cu_dog_pain3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_pain3);
 	// void() cu_dog_pain3 =[ $pain3 , cu_dog_pain4 ] {cu_nmfast();}
 	QCPP_STATE(28.0f, G->cu_dog_pain4);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:202
-void cu_dog_pain4 ()
+void cu_dog_pain4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_pain4);
 	// void() cu_dog_pain4 =[ $pain4 , cu_dog_pain5 ] {cu_nmfast();}
 	QCPP_STATE(29.0f, G->cu_dog_pain5);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:203
-void cu_dog_pain5 ()
+void cu_dog_pain5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_pain5);
 	// void() cu_dog_pain5 =[ $pain5 , cu_dog_pain6 ] {cu_nmfast();}
 	QCPP_STATE(30.0f, G->cu_dog_pain6);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:204
-void cu_dog_pain6 ()
+void cu_dog_pain6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_pain6);
 	// void() cu_dog_pain6 =[ $pain6 , cu_dog_run1 ] {cu_nmfast();}
 	QCPP_STATE(31.0f, G->cu_dog_run1);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:206
-void cu_dog_painb1 ()
+void cu_dog_painb1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb1);
 	// void() cu_dog_painb1 =[ $painb1 , cu_dog_painb2 ] {cu_nmfast();}
 	QCPP_STATE(32.0f, G->cu_dog_painb2);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:207
-void cu_dog_painb2 ()
+void cu_dog_painb2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb2);
 	// void() cu_dog_painb2 =[ $painb2 , cu_dog_painb3 ] {cu_nmfast();}
 	QCPP_STATE(33.0f, G->cu_dog_painb3);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:208
-void cu_dog_painb3 ()
+void cu_dog_painb3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb3);
 	// void() cu_dog_painb3 =[ $painb3 , cu_dog_painb4 ] {cu_nmfast();cu_ai_pain(4);}
 	QCPP_STATE(34.0f, G->cu_dog_painb4);
-	qc::cu_nmfast ();
-	qc::cu_ai_pain (4.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 4.0f);
 }
 
 // copper/cu_m_dog.qc:209
-void cu_dog_painb4 ()
+void cu_dog_painb4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb4);
 	// void() cu_dog_painb4 =[ $painb4 , cu_dog_painb5 ] {cu_nmfast();cu_ai_pain(12);}
 	QCPP_STATE(35.0f, G->cu_dog_painb5);
-	qc::cu_nmfast ();
-	qc::cu_ai_pain (12.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 12.0f);
 }
 
 // copper/cu_m_dog.qc:210
-void cu_dog_painb5 ()
+void cu_dog_painb5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb5);
 	// void() cu_dog_painb5 =[ $painb5 , cu_dog_painb6 ] {cu_nmfast();cu_ai_pain(12);}
 	QCPP_STATE(36.0f, G->cu_dog_painb6);
-	qc::cu_nmfast ();
-	qc::cu_ai_pain (12.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 12.0f);
 }
 
 // copper/cu_m_dog.qc:211
-void cu_dog_painb6 ()
+void cu_dog_painb6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb6);
 	// void() cu_dog_painb6 =[ $painb6 , cu_dog_painb7 ] {cu_nmfast();cu_ai_pain(2);}
 	QCPP_STATE(37.0f, G->cu_dog_painb7);
-	qc::cu_nmfast ();
-	qc::cu_ai_pain (2.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 2.0f);
 }
 
 // copper/cu_m_dog.qc:212
-void cu_dog_painb7 ()
+void cu_dog_painb7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb7);
 	// void() cu_dog_painb7 =[ $painb7 , cu_dog_painb8 ] {cu_nmfast();}
 	QCPP_STATE(38.0f, G->cu_dog_painb8);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:213
-void cu_dog_painb8 ()
+void cu_dog_painb8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb8);
 	// void() cu_dog_painb8 =[ $painb8 , cu_dog_painb9 ] {cu_nmfast();cu_ai_pain(4);}
 	QCPP_STATE(39.0f, G->cu_dog_painb9);
-	qc::cu_nmfast ();
-	qc::cu_ai_pain (4.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 4.0f);
 }
 
 // copper/cu_m_dog.qc:214
-void cu_dog_painb9 ()
+void cu_dog_painb9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb9);
 	// void() cu_dog_painb9 =[ $painb9 , cu_dog_painb10 ] {cu_nmfast();}
 	QCPP_STATE(40.0f, G->cu_dog_painb10);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:215
-void cu_dog_painb10 ()
+void cu_dog_painb10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb10);
 	// void() cu_dog_painb10 =[ $painb10 , cu_dog_painb11 ] {cu_nmfast();cu_ai_pain(10);}
 	QCPP_STATE(41.0f, G->cu_dog_painb11);
-	qc::cu_nmfast ();
-	qc::cu_ai_pain (10.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 10.0f);
 }
 
 // copper/cu_m_dog.qc:216
-void cu_dog_painb11 ()
+void cu_dog_painb11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb11);
 	// void() cu_dog_painb11 =[ $painb11 , cu_dog_painb12 ] {cu_nmfast();}
 	QCPP_STATE(42.0f, G->cu_dog_painb12);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:217
-void cu_dog_painb12 ()
+void cu_dog_painb12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb12);
 	// void() cu_dog_painb12 =[ $painb12 , cu_dog_painb13 ] {cu_nmfast();}
 	QCPP_STATE(43.0f, G->cu_dog_painb13);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:218
-void cu_dog_painb13 ()
+void cu_dog_painb13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb13);
 	// void() cu_dog_painb13 =[ $painb13 , cu_dog_painb14 ] {cu_nmfast();}
 	QCPP_STATE(44.0f, G->cu_dog_painb14);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:219
-void cu_dog_painb14 ()
+void cu_dog_painb14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb14);
 	// void() cu_dog_painb14 =[ $painb14 , cu_dog_painb15 ] {cu_nmfast();}
 	QCPP_STATE(45.0f, G->cu_dog_painb15);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:220
-void cu_dog_painb15 ()
+void cu_dog_painb15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb15);
 	// void() cu_dog_painb15 =[ $painb15 , cu_dog_painb16 ] {cu_nmfast();}
 	QCPP_STATE(46.0f, G->cu_dog_painb16);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:221
-void cu_dog_painb16 ()
+void cu_dog_painb16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_painb16);
 	// void() cu_dog_painb16 =[ $painb16 , cu_dog_run1 ] {cu_nmfast();}
 	QCPP_STATE(47.0f, G->cu_dog_run1);
-	qc::cu_nmfast ();
+	qc::cu_nmfast (self);
 }
 
 // copper/cu_m_dog.qc:224
-void cu_dog_pain (Ent, float)
+void cu_dog_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_pain);
-	const Ent self = game::self ();
 	float t0;
 	// if (time < self.cu_pain_finished) return;
 	if (G->time < self->cu_pain_finished)
@@ -1058,22 +1054,22 @@ void cu_dog_pain (Ent, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/dpain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55570, "dog/dpain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55570, "dog/dpain1.wav"), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
 	{
 		// cu_dog_pain1 ();
-		qc::cu_dog_pain1();
+		qc::cu_dog_pain1(self);
 		// cu_PainFinished(0.5);
-		qc::cu_PainFinished(0.5f);
+		qc::cu_PainFinished(self, 0.5f);
 		// }
 		return;
 	}
 	// cu_dog_painb1 ();
-	qc::cu_dog_painb1();
+	qc::cu_dog_painb1(self);
 	// cu_PainFinished(1.5);
-	qc::cu_PainFinished(1.5f);
+	qc::cu_PainFinished(self, 1.5f);
 	// }
 }
 
@@ -1096,11 +1092,10 @@ void cu_dog_die2 ()
 }
 
 // copper/cu_m_dog.qc:242
-void cu_dog_die3 ()
+void cu_dog_die3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_die3);
-	const Ent self = game::self ();
 	// void() cu_dog_die3  =[ $death3, cu_dog_die4 ] {self.solid = cu_SOLID_NOT; }
 	QCPP_STATE(10.0f, G->cu_dog_die4);
 	self.set (&qfields::solid, 0.0f);
@@ -1179,11 +1174,10 @@ void cu_dog_dieb2 ()
 }
 
 // copper/cu_m_dog.qc:252
-void cu_dog_dieb3 ()
+void cu_dog_dieb3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_dieb3);
-	const Ent self = game::self ();
 	// void() cu_dog_dieb3 =[ $deathb3, cu_dog_dieb4 ] {self.solid = cu_SOLID_NOT;}
 	QCPP_STATE(19.0f, G->cu_dog_dieb4);
 	self.set (&qfields::solid, 0.0f);
@@ -1244,22 +1238,21 @@ void cu_dog_dieb9 ()
 }
 
 // copper/cu_m_dog.qc:262
-void cu_dog_die ()
+void cu_dog_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_die);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.health < -35)
 	if (self->health < -35.0f)
 	{
 		// cu_Gib ("progs/h_dog.mdl", self.health);
-		qc::cu_Gib(QSTRS(53707, "progs/h_dog.mdl"), self->health);
+		qc::cu_Gib(self, QSTRS(53707, "progs/h_dog.mdl"), self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/ddeath.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1275,13 +1268,12 @@ void cu_dog_die ()
 }
 
 // copper/cu_m_dog.qc:289
-float cu_CheckDogMelee ()
+float cu_CheckDogMelee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckDogMelee);
-	const Ent self = game::self ();
 	// if (cu_enemy_range == cu_RANGE_MELEE && cu_z_overlap(self.enemy))
-	if (G->cu_enemy_range == G->cVR_OffHand && qc::cu_z_overlap(self->enemy))
+	if (G->cu_enemy_range == G->cVR_OffHand && qc::cu_z_overlap(self, self->enemy))
 	{
 		// self.cu_attack_state = cu_AS_MELEE;
 		self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1293,11 +1285,10 @@ float cu_CheckDogMelee ()
 }
 
 // copper/cu_m_dog.qc:304
-float cu_CheckDogJump ()
+float cu_CheckDogJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckDogJump);
-	const Ent self = game::self ();
 	float cu_d, t1, t2;
 	glm::vec3 cu_dist;
 	// if (self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
@@ -1341,14 +1332,13 @@ float cu_CheckDogJump ()
 }
 
 // copper/cu_m_dog.qc:331
-float cu_DogCheckAttack ()
+float cu_DogCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DogCheckAttack);
-	const Ent self = game::self ();
 	float t0;
 	// if (cu_CheckDogMelee ())
-	t0 = qc::cu_CheckDogMelee() != 0.0f;
+	t0 = qc::cu_CheckDogMelee(self) != 0.0f;
 	if (QI(t0))
 	{
 		// self.cu_attack_state = cu_AS_MELEE;
@@ -1357,7 +1347,7 @@ float cu_DogCheckAttack ()
 		return G->TRUE_;
 	}
 	// if (cu_CheckDogJump ())
-	t0 = qc::cu_CheckDogJump() != 0.0f;
+	t0 = qc::cu_CheckDogJump(self) != 0.0f;
 	if (QI(t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
@@ -1409,7 +1399,7 @@ void cu_monster_dog_spawn ()
 		game::self ().set (&qfields::deathtype, QSTRS(76060, "was mauled by a Rottweiler"));
 	}
 	// cu_nmspeed(0.07);
-	qc::cu_nmspeed(0.0700000003f);
+	qc::cu_nmspeed(game::self (), 0.0700000003f);
 	// cu_walkmonster_start();
 	qc::cu_walkmonster_start();
 	// }
@@ -1446,13 +1436,13 @@ void cu_monster_dog ()
 	const FnFrame frame (fnum::cu_monster_dog);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(game::self ());
 	if (!QI(t0))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster() != 0.0f;
+	t0 = qc::cu_nomonster(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1484,13 +1474,13 @@ void cu_monster_dog ()
 	// setsize (self, '-32 -32 -24', '32 32 40');
 	bi::setsize (G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_dog_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_dog_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(game::self (), G->cu_monster_dog_spawner) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// cu_addmonster(1);
-	qc::cu_addmonster(1.0f);
+	qc::cu_addmonster(game::self (), 1.0f);
 	// cu_monster_dog_spawn();
 	qc::cu_monster_dog_spawn();
 	// }
@@ -1509,7 +1499,7 @@ void cu_dog_bite ()
 void cu_Dog_JumpTouchGround ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_Dog_JumpTouchGround ();
+	qc::cu_Dog_JumpTouchGround (game::self ());
 	QCPP_DONEG();
 }
 void cu_Dog_JumpTouch ()
@@ -1749,193 +1739,193 @@ void cu_dog_atta8 ()
 void cu_dog_leap1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_leap1 ();
+	qc::cu_dog_leap1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_leap2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_leap2 ();
+	qc::cu_dog_leap2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_leap3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_leap3 ();
+	qc::cu_dog_leap3 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_leap4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_leap4 ();
+	qc::cu_dog_leap4 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_leap5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_leap5 ();
+	qc::cu_dog_leap5 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_leap6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_leap6 ();
+	qc::cu_dog_leap6 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_leap7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_leap7 ();
+	qc::cu_dog_leap7 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_leap8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_leap8 ();
+	qc::cu_dog_leap8 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_leap9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_leap9 ();
+	qc::cu_dog_leap9 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_pain1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_pain1 ();
+	qc::cu_dog_pain1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_pain2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_pain2 ();
+	qc::cu_dog_pain2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_pain3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_pain3 ();
+	qc::cu_dog_pain3 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_pain4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_pain4 ();
+	qc::cu_dog_pain4 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_pain5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_pain5 ();
+	qc::cu_dog_pain5 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_pain6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_pain6 ();
+	qc::cu_dog_pain6 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb1 ();
+	qc::cu_dog_painb1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb2 ();
+	qc::cu_dog_painb2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb3 ();
+	qc::cu_dog_painb3 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb4 ();
+	qc::cu_dog_painb4 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb5 ();
+	qc::cu_dog_painb5 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb6 ();
+	qc::cu_dog_painb6 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb7 ();
+	qc::cu_dog_painb7 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb8 ();
+	qc::cu_dog_painb8 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb9 ();
+	qc::cu_dog_painb9 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb10 ();
+	qc::cu_dog_painb10 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb11 ();
+	qc::cu_dog_painb11 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb12 ();
+	qc::cu_dog_painb12 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb13 ();
+	qc::cu_dog_painb13 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb14 ();
+	qc::cu_dog_painb14 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb15 ();
+	qc::cu_dog_painb15 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_painb16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_painb16 ();
+	qc::cu_dog_painb16 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::cu_dog_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_dog_die1 ()
@@ -1953,7 +1943,7 @@ void cu_dog_die2 ()
 void cu_dog_die3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_die3 ();
+	qc::cu_dog_die3 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_die4 ()
@@ -2007,7 +1997,7 @@ void cu_dog_dieb2 ()
 void cu_dog_dieb3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_dieb3 ();
+	qc::cu_dog_dieb3 (game::self ());
 	QCPP_DONEG();
 }
 void cu_dog_dieb4 ()
@@ -2049,23 +2039,23 @@ void cu_dog_dieb9 ()
 void cu_dog_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_die ();
+	qc::cu_dog_die (game::self ());
 	QCPP_DONEG();
 }
 void cu_CheckDogMelee ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_CheckDogMelee ();
+	F(OFS_RETURN) = qc::cu_CheckDogMelee (game::self ());
 }
 void cu_CheckDogJump ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_CheckDogJump ();
+	F(OFS_RETURN) = qc::cu_CheckDogJump (game::self ());
 }
 void cu_DogCheckAttack ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_DogCheckAttack ();
+	F(OFS_RETURN) = qc::cu_DogCheckAttack (game::self ());
 }
 void cu_monster_dog_spawn ()
 {

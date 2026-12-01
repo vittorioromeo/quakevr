@@ -76,16 +76,15 @@ void MG_func_explode_detonate ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// BecomeExplosion();
-	qc::BecomeExplosion();
+	qc::BecomeExplosion(game::self ());
 	// }
 }
 
 // vr_mg_world.qc:38
-void MG_func_explode_die ()
+void MG_func_explode_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_explode_die);
-	const Ent self = game::self ();
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.think = MG_func_explode_detonate;
@@ -99,14 +98,13 @@ void MG_func_explode_die ()
 Custom exploding box
 */
 // vr_mg_world.qc:50
-void func_explode ()
+void func_explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_explode);
-	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -118,7 +116,7 @@ void func_explode ()
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// precache_sound ("weapons/r_exp3.wav");
 	bi::precache_sound (QSTRS(55486, "weapons/r_exp3.wav"));
 	// self.health = 20;
@@ -170,10 +168,9 @@ void MG_func_hurt_touch ()
 }
 
 // vr_mg_world.qc:79
-void MG_func_hurt_use ()
+void MG_func_hurt_use (Ent self)
 {
 	const FnFrame frame (fnum::MG_func_hurt_use);
-	const Ent self = game::self ();
 	// self.state = 1 - self.state;
 	self.set (&qfields::state, 1.0f - self->state);
 	// self.attack_finished = 0;
@@ -265,14 +262,13 @@ void MG_func_hurt_tick (float)
 Hurts alive things when they touch it
 */
 // vr_mg_world.qc:107
-void func_hurt ()
+void func_hurt (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_hurt);
-	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -282,9 +278,9 @@ void func_hurt ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.touch = MG_func_hurt_touch;
 	self.set (&qfields::touch, G->MG_func_hurt_touch);
 	// self.use = MG_func_hurt_use;
@@ -292,7 +288,7 @@ void func_hurt ()
 	// self.MG_tick = MG_func_hurt_tick;
 	self.set (&qfields::MG_tick, G->MG_func_hurt_tick);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(self);
 	// if(!self.dmg) self.dmg = 10;
 	if (!QI(self->dmg))
 	{
@@ -315,18 +311,17 @@ void func_hurt ()
 /*QUAKED ambient_generic (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
 */
 // vr_mg_world.qc:130
-void ambient_generic ()
+void ambient_generic (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_generic);
-	const Ent self = game::self ();
 	// if(self.noise == "")
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		// dprint("ambient_generic with no noise. Removing.\n");
 		bi::dprint (QSTRS(55487, "ambient_generic with no noise. Removing.\n"));
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -345,7 +340,7 @@ void ambient_generic ()
 	// ambientsound (self.origin, self.noise, self.volume, self.delay);
 	bi::ambientsound (self->origin, self->noise, self->volume, self->delay);
 	// makestatic(self);
-	bi::makestatic (G->self);
+	bi::makestatic (self);
 	// };
 }
 } // namespace qc
@@ -362,13 +357,13 @@ void MG_func_explode_detonate ()
 void MG_func_explode_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_func_explode_die ();
+	qc::MG_func_explode_die (game::self ());
 	QCPP_DONEG();
 }
 void func_explode ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_explode ();
+	qc::func_explode (game::self ());
 	QCPP_DONEG();
 }
 void MG_func_hurt_touch ()
@@ -380,7 +375,7 @@ void MG_func_hurt_touch ()
 void MG_func_hurt_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_func_hurt_use ();
+	qc::MG_func_hurt_use (game::self ());
 	QCPP_DONEG();
 }
 void MG_func_hurt_tick ()
@@ -392,13 +387,13 @@ void MG_func_hurt_tick ()
 void func_hurt ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_hurt ();
+	qc::func_hurt (game::self ());
 	QCPP_DONEG();
 }
 void ambient_generic ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_generic ();
+	qc::ambient_generic (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

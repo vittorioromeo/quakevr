@@ -88,9 +88,9 @@ bool VR_Cruc_OnWall (int e)
 
 // monster_zombie's crucified branch, after zombie_cruc1 (self the zombie): it takes damage (not aimed at: DAMAGE_YES),
 // its full health kept to sum its hits by. Off (vr_crucified_tear 0): id's, untouchable.
-void VR_Cruc_Setup ()
+void VR_Cruc_Setup (Ent self)
 {
-	const Ent z = game::self ();
+	const Ent z = self;
 	if (qvr::vr_crucified_tear.value == 0.0f)
 		return;
 	z.set (&qfields::takedamage, damageYes);

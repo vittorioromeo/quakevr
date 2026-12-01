@@ -66,24 +66,23 @@ namespace qc
 {
 
 // rogue_pendulum.qc:19
-void pend_swing1 ()
+void pend_swing1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing1);
-	const Ent self = game::self ();
 	// void() pend_swing1   =[ $frame1,  pend_swing2  ]
 	QCPP_STATE(0.0f, G->pend_swing2);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -176 48', '8 -120 128');
-		bi::setsize (G->self, glm::vec3(-8.0f, -176.0f, 48.0f), glm::vec3(8.0f, -120.0f, 128.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -176.0f, 48.0f), glm::vec3(8.0f, -120.0f, 128.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-176 -8 48', '-120 8 128');
-		bi::setsize (G->self, glm::vec3(-176.0f, -8.0f, 48.0f), glm::vec3(-120.0f, 8.0f, 128.0f));
+		bi::setsize (self, glm::vec3(-176.0f, -8.0f, 48.0f), glm::vec3(-120.0f, 8.0f, 128.0f));
 	}
 	// self.nextthink = time + 0.17;
 	self.set (&qfields::nextthink, G->time + 0.170000002f);
@@ -93,24 +92,23 @@ void pend_swing1 ()
 }
 
 // rogue_pendulum.qc:30
-void pend_swing2 ()
+void pend_swing2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing2);
-	const Ent self = game::self ();
 	// void() pend_swing2   =[ $frame2,  pend_swing3  ]
 	QCPP_STATE(1.0f, G->pend_swing3);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -172 12', '8 -112 88');
-		bi::setsize (G->self, glm::vec3(-8.0f, -172.0f, 12.0f), glm::vec3(8.0f, -112.0f, 88.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -172.0f, 12.0f), glm::vec3(8.0f, -112.0f, 88.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-172 -8 12', '-112 8 88');
-		bi::setsize (G->self, glm::vec3(-172.0f, -8.0f, 12.0f), glm::vec3(-112.0f, 8.0f, 88.0f));
+		bi::setsize (self, glm::vec3(-172.0f, -8.0f, 12.0f), glm::vec3(-112.0f, 8.0f, 88.0f));
 	}
 	// self.nextthink = time + 0.15;
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
@@ -118,24 +116,23 @@ void pend_swing2 ()
 }
 
 // rogue_pendulum.qc:40
-void pend_swing3 ()
+void pend_swing3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing3);
-	const Ent self = game::self ();
 	// void() pend_swing3   =[ $frame3,  pend_swing4  ]
 	QCPP_STATE(2.0f, G->pend_swing4);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -160 -22', '8 -96 50');
-		bi::setsize (G->self, glm::vec3(-8.0f, -160.0f, -22.0f), glm::vec3(8.0f, -96.0f, 50.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -160.0f, -22.0f), glm::vec3(8.0f, -96.0f, 50.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-160 -8 -22', '-96 8 50');
-		bi::setsize (G->self, glm::vec3(-160.0f, -8.0f, -22.0f), glm::vec3(-96.0f, 8.0f, 50.0f));
+		bi::setsize (self, glm::vec3(-160.0f, -8.0f, -22.0f), glm::vec3(-96.0f, 8.0f, 50.0f));
 	}
 	// self.nextthink = time + 0.13;
 	self.set (&qfields::nextthink, G->time + 0.129999995f);
@@ -143,26 +140,25 @@ void pend_swing3 ()
 }
 
 // rogue_pendulum.qc:50
-void pend_swing4 ()
+void pend_swing4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing4);
-	const Ent self = game::self ();
 	// void() pend_swing4   =[ $frame4,  pend_swing5  ]
 	QCPP_STATE(3.0f, G->pend_swing5);
 	// sound(self, CHAN_AUTO, "pendulum/swing.wav", 0.5, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTRS(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
+	qc::sound(self, G->cVR_OffHand, QSTRS(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -138 -51', '8 -70 17');
-		bi::setsize (G->self, glm::vec3(-8.0f, -138.0f, -51.0f), glm::vec3(8.0f, -70.0f, 17.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -138.0f, -51.0f), glm::vec3(8.0f, -70.0f, 17.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-138 -8 -51', '-70 8 17');
-		bi::setsize (G->self, glm::vec3(-138.0f, -8.0f, -51.0f), glm::vec3(-70.0f, 8.0f, 17.0f));
+		bi::setsize (self, glm::vec3(-138.0f, -8.0f, -51.0f), glm::vec3(-70.0f, 8.0f, 17.0f));
 	}
 	// self.nextthink = time + 0.11;
 	self.set (&qfields::nextthink, G->time + 0.109999999f);
@@ -170,24 +166,23 @@ void pend_swing4 ()
 }
 
 // rogue_pendulum.qc:62
-void pend_swing5 ()
+void pend_swing5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing5);
-	const Ent self = game::self ();
 	// void() pend_swing5   =[ $frame5,  pend_swing6  ]
 	QCPP_STATE(4.0f, G->pend_swing6);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -110 -72', '8 -38 -8');
-		bi::setsize (G->self, glm::vec3(-8.0f, -110.0f, -72.0f), glm::vec3(8.0f, -38.0f, -8.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -110.0f, -72.0f), glm::vec3(8.0f, -38.0f, -8.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-110 -8 -72', '-38 8 -8');
-		bi::setsize (G->self, glm::vec3(-110.0f, -8.0f, -72.0f), glm::vec3(-38.0f, 8.0f, -8.0f));
+		bi::setsize (self, glm::vec3(-110.0f, -8.0f, -72.0f), glm::vec3(-38.0f, 8.0f, -8.0f));
 	}
 	// self.nextthink = time + 0.09;
 	self.set (&qfields::nextthink, G->time + 0.0900000036f);
@@ -195,24 +190,23 @@ void pend_swing5 ()
 }
 
 // rogue_pendulum.qc:72
-void pend_swing6 ()
+void pend_swing6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing6);
-	const Ent self = game::self ();
 	// void() pend_swing6   =[ $frame6,  pend_swing7  ]
 	QCPP_STATE(5.0f, G->pend_swing7);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -76 -83', '8 0 -23');
-		bi::setsize (G->self, glm::vec3(-8.0f, -76.0f, -83.0f), glm::vec3(8.0f, 0.0f, -23.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -76.0f, -83.0f), glm::vec3(8.0f, 0.0f, -23.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-76 -8 -83', '0 8 -23');
-		bi::setsize (G->self, glm::vec3(-76.0f, -8.0f, -83.0f), glm::vec3(0.0f, 8.0f, -23.0f));
+		bi::setsize (self, glm::vec3(-76.0f, -8.0f, -83.0f), glm::vec3(0.0f, 8.0f, -23.0f));
 	}
 	// self.nextthink = time + 0.07;
 	self.set (&qfields::nextthink, G->time + 0.0700000003f);
@@ -220,24 +214,23 @@ void pend_swing6 ()
 }
 
 // rogue_pendulum.qc:82
-void pend_swing7 ()
+void pend_swing7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing7);
-	const Ent self = game::self ();
 	// void() pend_swing7   =[ $frame7,  pend_swing8  ]
 	QCPP_STATE(6.0f, G->pend_swing8);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -40 -88', '8 40 -32');
-		bi::setsize (G->self, glm::vec3(-8.0f, -40.0f, -88.0f), glm::vec3(8.0f, 40.0f, -32.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -40.0f, -88.0f), glm::vec3(8.0f, 40.0f, -32.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-40 -8 -88', '40 8 -32');
-		bi::setsize (G->self, glm::vec3(-40.0f, -8.0f, -88.0f), glm::vec3(40.0f, 8.0f, -32.0f));
+		bi::setsize (self, glm::vec3(-40.0f, -8.0f, -88.0f), glm::vec3(40.0f, 8.0f, -32.0f));
 	}
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
@@ -245,24 +238,23 @@ void pend_swing7 ()
 }
 
 // rogue_pendulum.qc:92
-void pend_swing8 ()
+void pend_swing8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing8);
-	const Ent self = game::self ();
 	// void() pend_swing8   =[ $frame8,  pend_swing9  ]
 	QCPP_STATE(7.0f, G->pend_swing9);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 0 -83', '8 76 -23');
-		bi::setsize (G->self, glm::vec3(-8.0f, 0.0f, -83.0f), glm::vec3(8.0f, 76.0f, -23.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 0.0f, -83.0f), glm::vec3(8.0f, 76.0f, -23.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '0 -8 -83', '76 8 -23');
-		bi::setsize (G->self, glm::vec3(0.0f, -8.0f, -83.0f), glm::vec3(76.0f, 8.0f, -23.0f));
+		bi::setsize (self, glm::vec3(0.0f, -8.0f, -83.0f), glm::vec3(76.0f, 8.0f, -23.0f));
 	}
 	// self.nextthink = time + 0.07;
 	self.set (&qfields::nextthink, G->time + 0.0700000003f);
@@ -270,24 +262,23 @@ void pend_swing8 ()
 }
 
 // rogue_pendulum.qc:102
-void pend_swing9 ()
+void pend_swing9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing9);
-	const Ent self = game::self ();
 	// void() pend_swing9   =[ $frame9,  pend_swing10 ]
 	QCPP_STATE(8.0f, G->pend_swing10);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 38 -72', '8 100 -8');
-		bi::setsize (G->self, glm::vec3(-8.0f, 38.0f, -72.0f), glm::vec3(8.0f, 100.0f, -8.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 38.0f, -72.0f), glm::vec3(8.0f, 100.0f, -8.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '38 -8 -72', '100 8 -8');
-		bi::setsize (G->self, glm::vec3(38.0f, -8.0f, -72.0f), glm::vec3(100.0f, 8.0f, -8.0f));
+		bi::setsize (self, glm::vec3(38.0f, -8.0f, -72.0f), glm::vec3(100.0f, 8.0f, -8.0f));
 	}
 	// self.nextthink = time + 0.09;
 	self.set (&qfields::nextthink, G->time + 0.0900000036f);
@@ -295,24 +286,23 @@ void pend_swing9 ()
 }
 
 // rogue_pendulum.qc:112
-void pend_swing10 ()
+void pend_swing10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing10);
-	const Ent self = game::self ();
 	// void() pend_swing10  =[ $frame10, pend_swing11 ]
 	QCPP_STATE(9.0f, G->pend_swing11);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 70 -51', '8 138 17');
-		bi::setsize (G->self, glm::vec3(-8.0f, 70.0f, -51.0f), glm::vec3(8.0f, 138.0f, 17.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 70.0f, -51.0f), glm::vec3(8.0f, 138.0f, 17.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '70 -8 -51', '138 8 17');
-		bi::setsize (G->self, glm::vec3(70.0f, -8.0f, -51.0f), glm::vec3(138.0f, 8.0f, 17.0f));
+		bi::setsize (self, glm::vec3(70.0f, -8.0f, -51.0f), glm::vec3(138.0f, 8.0f, 17.0f));
 	}
 	// self.nextthink = time + 0.11;
 	self.set (&qfields::nextthink, G->time + 0.109999999f);
@@ -320,24 +310,23 @@ void pend_swing10 ()
 }
 
 // rogue_pendulum.qc:122
-void pend_swing11 ()
+void pend_swing11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing11);
-	const Ent self = game::self ();
 	// void() pend_swing11  =[ $frame11, pend_swing12 ]
 	QCPP_STATE(10.0f, G->pend_swing12);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 96 -22', '8 160 50');
-		bi::setsize (G->self, glm::vec3(-8.0f, 96.0f, -22.0f), glm::vec3(8.0f, 160.0f, 50.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 96.0f, -22.0f), glm::vec3(8.0f, 160.0f, 50.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '96 -8 -22', '160 8 50');
-		bi::setsize (G->self, glm::vec3(96.0f, -8.0f, -22.0f), glm::vec3(160.0f, 8.0f, 50.0f));
+		bi::setsize (self, glm::vec3(96.0f, -8.0f, -22.0f), glm::vec3(160.0f, 8.0f, 50.0f));
 	}
 	// self.nextthink = time + 0.13;
 	self.set (&qfields::nextthink, G->time + 0.129999995f);
@@ -345,24 +334,23 @@ void pend_swing11 ()
 }
 
 // rogue_pendulum.qc:132
-void pend_swing12 ()
+void pend_swing12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing12);
-	const Ent self = game::self ();
 	// void() pend_swing12  =[ $frame12, pend_swing13 ]
 	QCPP_STATE(11.0f, G->pend_swing13);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 112 12', '8 172 88');
-		bi::setsize (G->self, glm::vec3(-8.0f, 112.0f, 12.0f), glm::vec3(8.0f, 172.0f, 88.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 112.0f, 12.0f), glm::vec3(8.0f, 172.0f, 88.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '112 -8 12', '172 8 88');
-		bi::setsize (G->self, glm::vec3(112.0f, -8.0f, 12.0f), glm::vec3(172.0f, 8.0f, 88.0f));
+		bi::setsize (self, glm::vec3(112.0f, -8.0f, 12.0f), glm::vec3(172.0f, 8.0f, 88.0f));
 	}
 	// self.nextthink = time + 0.15;
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
@@ -370,24 +358,23 @@ void pend_swing12 ()
 }
 
 // rogue_pendulum.qc:142
-void pend_swing13 ()
+void pend_swing13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing13);
-	const Ent self = game::self ();
 	// void() pend_swing13  =[ $frame13, pend_swing14 ]
 	QCPP_STATE(12.0f, G->pend_swing14);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 120 48', '8 176 128');
-		bi::setsize (G->self, glm::vec3(-8.0f, 120.0f, 48.0f), glm::vec3(8.0f, 176.0f, 128.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 120.0f, 48.0f), glm::vec3(8.0f, 176.0f, 128.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '120 -8 48', '176 8 128');
-		bi::setsize (G->self, glm::vec3(120.0f, -8.0f, 48.0f), glm::vec3(176.0f, 8.0f, 128.0f));
+		bi::setsize (self, glm::vec3(120.0f, -8.0f, 48.0f), glm::vec3(176.0f, 8.0f, 128.0f));
 	}
 	// self.nextthink = time + 0.17;
 	self.set (&qfields::nextthink, G->time + 0.170000002f);
@@ -395,11 +382,10 @@ void pend_swing13 ()
 }
 
 // rogue_pendulum.qc:152
-void pend_swing14 ()
+void pend_swing14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing14);
-	const Ent self = game::self ();
 	// void() pend_swing14  =[ $frame13, pend_swing15 ]
 	QCPP_STATE(12.0f, G->pend_swing15);
 	// self.nextthink = time + 0.17;
@@ -408,24 +394,23 @@ void pend_swing14 ()
 }
 
 // rogue_pendulum.qc:159
-void pend_swing15 ()
+void pend_swing15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing15);
-	const Ent self = game::self ();
 	// void() pend_swing15  =[ $frame12, pend_swing16 ]
 	QCPP_STATE(11.0f, G->pend_swing16);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 112 12', '8 172 88');
-		bi::setsize (G->self, glm::vec3(-8.0f, 112.0f, 12.0f), glm::vec3(8.0f, 172.0f, 88.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 112.0f, 12.0f), glm::vec3(8.0f, 172.0f, 88.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '112 -8 12', '172 8 88');
-		bi::setsize (G->self, glm::vec3(112.0f, -8.0f, 12.0f), glm::vec3(172.0f, 8.0f, 88.0f));
+		bi::setsize (self, glm::vec3(112.0f, -8.0f, 12.0f), glm::vec3(172.0f, 8.0f, 88.0f));
 	}
 	// self.nextthink = time + 0.15;
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
@@ -435,24 +420,23 @@ void pend_swing15 ()
 }
 
 // rogue_pendulum.qc:170
-void pend_swing16 ()
+void pend_swing16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing16);
-	const Ent self = game::self ();
 	// void() pend_swing16  =[ $frame11, pend_swing17 ]
 	QCPP_STATE(10.0f, G->pend_swing17);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 96 -22', '8 160 50');
-		bi::setsize (G->self, glm::vec3(-8.0f, 96.0f, -22.0f), glm::vec3(8.0f, 160.0f, 50.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 96.0f, -22.0f), glm::vec3(8.0f, 160.0f, 50.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '96 -8 -22', '160 8 50');
-		bi::setsize (G->self, glm::vec3(96.0f, -8.0f, -22.0f), glm::vec3(160.0f, 8.0f, 50.0f));
+		bi::setsize (self, glm::vec3(96.0f, -8.0f, -22.0f), glm::vec3(160.0f, 8.0f, 50.0f));
 	}
 	// self.nextthink = time + 0.13;
 	self.set (&qfields::nextthink, G->time + 0.129999995f);
@@ -460,26 +444,25 @@ void pend_swing16 ()
 }
 
 // rogue_pendulum.qc:180
-void pend_swing17 ()
+void pend_swing17 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing17);
-	const Ent self = game::self ();
 	// void() pend_swing17  =[ $frame10, pend_swing18 ]
 	QCPP_STATE(9.0f, G->pend_swing18);
 	// sound(self, CHAN_AUTO, "pendulum/swing.wav", 0.5, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTRS(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
+	qc::sound(self, G->cVR_OffHand, QSTRS(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 70 -51', '8 138 17');
-		bi::setsize (G->self, glm::vec3(-8.0f, 70.0f, -51.0f), glm::vec3(8.0f, 138.0f, 17.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 70.0f, -51.0f), glm::vec3(8.0f, 138.0f, 17.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '70 -8 -51', '138 8 17');
-		bi::setsize (G->self, glm::vec3(70.0f, -8.0f, -51.0f), glm::vec3(138.0f, 8.0f, 17.0f));
+		bi::setsize (self, glm::vec3(70.0f, -8.0f, -51.0f), glm::vec3(138.0f, 8.0f, 17.0f));
 	}
 	// self.nextthink = time + 0.11;
 	self.set (&qfields::nextthink, G->time + 0.109999999f);
@@ -487,24 +470,23 @@ void pend_swing17 ()
 }
 
 // rogue_pendulum.qc:192
-void pend_swing18 ()
+void pend_swing18 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing18);
-	const Ent self = game::self ();
 	// void() pend_swing18  =[ $frame9,  pend_swing19 ]
 	QCPP_STATE(8.0f, G->pend_swing19);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 38 -72', '8 100 -8');
-		bi::setsize (G->self, glm::vec3(-8.0f, 38.0f, -72.0f), glm::vec3(8.0f, 100.0f, -8.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 38.0f, -72.0f), glm::vec3(8.0f, 100.0f, -8.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '38 -8 -72', '100 8 -8');
-		bi::setsize (G->self, glm::vec3(38.0f, -8.0f, -72.0f), glm::vec3(100.0f, 8.0f, -8.0f));
+		bi::setsize (self, glm::vec3(38.0f, -8.0f, -72.0f), glm::vec3(100.0f, 8.0f, -8.0f));
 	}
 	// self.nextthink = time + 0.09;
 	self.set (&qfields::nextthink, G->time + 0.0900000036f);
@@ -512,24 +494,23 @@ void pend_swing18 ()
 }
 
 // rogue_pendulum.qc:202
-void pend_swing19 ()
+void pend_swing19 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing19);
-	const Ent self = game::self ();
 	// void() pend_swing19  =[ $frame8,  pend_swing20 ]
 	QCPP_STATE(7.0f, G->pend_swing20);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 0 -83', '8 76 -23');
-		bi::setsize (G->self, glm::vec3(-8.0f, 0.0f, -83.0f), glm::vec3(8.0f, 76.0f, -23.0f));
+		bi::setsize (self, glm::vec3(-8.0f, 0.0f, -83.0f), glm::vec3(8.0f, 76.0f, -23.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '0 -8 -83', '76 8 -23');
-		bi::setsize (G->self, glm::vec3(0.0f, -8.0f, -83.0f), glm::vec3(76.0f, 8.0f, -23.0f));
+		bi::setsize (self, glm::vec3(0.0f, -8.0f, -83.0f), glm::vec3(76.0f, 8.0f, -23.0f));
 	}
 	// self.nextthink = time + 0.07;
 	self.set (&qfields::nextthink, G->time + 0.0700000003f);
@@ -537,24 +518,23 @@ void pend_swing19 ()
 }
 
 // rogue_pendulum.qc:212
-void pend_swing20 ()
+void pend_swing20 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing20);
-	const Ent self = game::self ();
 	// void() pend_swing20  =[ $frame7,  pend_swing21 ]
 	QCPP_STATE(6.0f, G->pend_swing21);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -40 -88', '8 40 -32');
-		bi::setsize (G->self, glm::vec3(-8.0f, -40.0f, -88.0f), glm::vec3(8.0f, 40.0f, -32.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -40.0f, -88.0f), glm::vec3(8.0f, 40.0f, -32.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-40 -8 -88', '40 8 -32');
-		bi::setsize (G->self, glm::vec3(-40.0f, -8.0f, -88.0f), glm::vec3(40.0f, 8.0f, -32.0f));
+		bi::setsize (self, glm::vec3(-40.0f, -8.0f, -88.0f), glm::vec3(40.0f, 8.0f, -32.0f));
 	}
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
@@ -562,24 +542,23 @@ void pend_swing20 ()
 }
 
 // rogue_pendulum.qc:222
-void pend_swing21 ()
+void pend_swing21 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing21);
-	const Ent self = game::self ();
 	// void() pend_swing21  =[ $frame6,  pend_swing22 ]
 	QCPP_STATE(5.0f, G->pend_swing22);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -76 -83', '8 0 -23');
-		bi::setsize (G->self, glm::vec3(-8.0f, -76.0f, -83.0f), glm::vec3(8.0f, 0.0f, -23.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -76.0f, -83.0f), glm::vec3(8.0f, 0.0f, -23.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-76 -8 -83', '0 8 -23');
-		bi::setsize (G->self, glm::vec3(-76.0f, -8.0f, -83.0f), glm::vec3(0.0f, 8.0f, -23.0f));
+		bi::setsize (self, glm::vec3(-76.0f, -8.0f, -83.0f), glm::vec3(0.0f, 8.0f, -23.0f));
 	}
 	// self.nextthink = time + 0.07;
 	self.set (&qfields::nextthink, G->time + 0.0700000003f);
@@ -587,24 +566,23 @@ void pend_swing21 ()
 }
 
 // rogue_pendulum.qc:232
-void pend_swing22 ()
+void pend_swing22 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing22);
-	const Ent self = game::self ();
 	// void() pend_swing22  =[ $frame5,  pend_swing23 ]
 	QCPP_STATE(4.0f, G->pend_swing23);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -110 -72', '8 -28 -8');
-		bi::setsize (G->self, glm::vec3(-8.0f, -110.0f, -72.0f), glm::vec3(8.0f, -28.0f, -8.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -110.0f, -72.0f), glm::vec3(8.0f, -28.0f, -8.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-110 -8 -72', '-28 8 -8');
-		bi::setsize (G->self, glm::vec3(-110.0f, -8.0f, -72.0f), glm::vec3(-28.0f, 8.0f, -8.0f));
+		bi::setsize (self, glm::vec3(-110.0f, -8.0f, -72.0f), glm::vec3(-28.0f, 8.0f, -8.0f));
 	}
 	// self.nextthink = time + 0.09;
 	self.set (&qfields::nextthink, G->time + 0.0900000036f);
@@ -612,24 +590,23 @@ void pend_swing22 ()
 }
 
 // rogue_pendulum.qc:242
-void pend_swing23 ()
+void pend_swing23 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing23);
-	const Ent self = game::self ();
 	// void() pend_swing23  =[ $frame4,  pend_swing24 ]
 	QCPP_STATE(3.0f, G->pend_swing24);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -172 -51', '8 -70 17');
-		bi::setsize (G->self, glm::vec3(-8.0f, -172.0f, -51.0f), glm::vec3(8.0f, -70.0f, 17.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -172.0f, -51.0f), glm::vec3(8.0f, -70.0f, 17.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-172 -8 -51', '-70 8 17');
-		bi::setsize (G->self, glm::vec3(-172.0f, -8.0f, -51.0f), glm::vec3(-70.0f, 8.0f, 17.0f));
+		bi::setsize (self, glm::vec3(-172.0f, -8.0f, -51.0f), glm::vec3(-70.0f, 8.0f, 17.0f));
 	}
 	// self.nextthink = time + 0.11;
 	self.set (&qfields::nextthink, G->time + 0.109999999f);
@@ -637,24 +614,23 @@ void pend_swing23 ()
 }
 
 // rogue_pendulum.qc:252
-void pend_swing24 ()
+void pend_swing24 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing24);
-	const Ent self = game::self ();
 	// void() pend_swing24  =[ $frame3,  pend_swing25 ]
 	QCPP_STATE(2.0f, G->pend_swing25);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -160 -22', '8 -96 50');
-		bi::setsize (G->self, glm::vec3(-8.0f, -160.0f, -22.0f), glm::vec3(8.0f, -96.0f, 50.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -160.0f, -22.0f), glm::vec3(8.0f, -96.0f, 50.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-160 -8 -22', '-96 8 50');
-		bi::setsize (G->self, glm::vec3(-160.0f, -8.0f, -22.0f), glm::vec3(-96.0f, 8.0f, 50.0f));
+		bi::setsize (self, glm::vec3(-160.0f, -8.0f, -22.0f), glm::vec3(-96.0f, 8.0f, 50.0f));
 	}
 	// self.nextthink = time + 0.13;
 	self.set (&qfields::nextthink, G->time + 0.129999995f);
@@ -662,24 +638,23 @@ void pend_swing24 ()
 }
 
 // rogue_pendulum.qc:262
-void pend_swing25 ()
+void pend_swing25 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing25);
-	const Ent self = game::self ();
 	// void() pend_swing25  =[ $frame2,  pend_swing26 ]
 	QCPP_STATE(1.0f, G->pend_swing26);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -172 12', '8 -112 88');
-		bi::setsize (G->self, glm::vec3(-8.0f, -172.0f, 12.0f), glm::vec3(8.0f, -112.0f, 88.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -172.0f, 12.0f), glm::vec3(8.0f, -112.0f, 88.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-172 -8 12', '-112 8 88');
-		bi::setsize (G->self, glm::vec3(-172.0f, -8.0f, 12.0f), glm::vec3(-112.0f, 8.0f, 88.0f));
+		bi::setsize (self, glm::vec3(-172.0f, -8.0f, 12.0f), glm::vec3(-112.0f, 8.0f, 88.0f));
 	}
 	// self.nextthink = time + 0.15;
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
@@ -687,24 +662,23 @@ void pend_swing25 ()
 }
 
 // rogue_pendulum.qc:272
-void pend_swing26 ()
+void pend_swing26 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_swing26);
-	const Ent self = game::self ();
 	// void() pend_swing26  =[ $frame1,  pend_swing1  ]
 	QCPP_STATE(0.0f, G->pend_swing1);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -176 48', '8 -120 128');
-		bi::setsize (G->self, glm::vec3(-8.0f, -176.0f, 48.0f), glm::vec3(8.0f, -120.0f, 128.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -176.0f, 48.0f), glm::vec3(8.0f, -120.0f, 128.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-176 -8 48', '-120 8 128');
-		bi::setsize (G->self, glm::vec3(-176.0f, -8.0f, 48.0f), glm::vec3(-120.0f, 8.0f, 128.0f));
+		bi::setsize (self, glm::vec3(-176.0f, -8.0f, 48.0f), glm::vec3(-120.0f, 8.0f, 128.0f));
 	}
 	// self.nextthink = time + 0.17;
 	self.set (&qfields::nextthink, G->time + 0.170000002f);
@@ -747,16 +721,15 @@ void pend_touch ()
 	// other.velocity_z = 200;
 	QSETF(G->other, fld::velocity_z, 388986, 200.0f);
 	// SpawnMeatSpray (other.origin, other.velocity);
-	qc::SpawnMeatSpray(E(G->other)->origin, E(G->other)->velocity);
+	qc::SpawnMeatSpray(game::self (), E(G->other)->origin, E(G->other)->velocity);
 	// };
 }
 
 // rogue_pendulum.qc:316
-void pend_use ()
+void pend_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pend_use);
-	const Ent self = game::self ();
 	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
 	// self.think = pend_swing1;
@@ -783,14 +756,13 @@ PEND_Y - a pendulum hanging from the ceiling swinging parallel to the Y axis.
 PEND_TRG - the pendulum must be triggered to start swinging. The delay value still affects the pendulum.
 */
 // rogue_pendulum.qc:341
-void pendulum ()
+void pendulum (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::pendulum);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/pendulum.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62621, "progs/pendulum.mdl"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62621, "progs/pendulum.mdl"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -802,7 +774,7 @@ void pendulum ()
 	// precache_sound("pendulum/hit.wav");
 	bi::precache_sound (QSTRS(55863, "pendulum/hit.wav"));
 	// setmodel(self, "progs/pendulum.mdl");
-	bi::setmodel (G->self, QSTRS(62621, "progs/pendulum.mdl"));
+	bi::setmodel (self, QSTRS(62621, "progs/pendulum.mdl"));
 	// if(!self.spawnflags)
 	if (!QI(self->spawnflags))
 	{
@@ -813,7 +785,7 @@ void pendulum ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-8 -24 -100', '8 24 100');
-		bi::setsize (G->self, glm::vec3(-8.0f, -24.0f, -100.0f), glm::vec3(8.0f, 24.0f, 100.0f));
+		bi::setsize (self, glm::vec3(-8.0f, -24.0f, -100.0f), glm::vec3(8.0f, 24.0f, 100.0f));
 		// self.angles = '0 0 0';
 		self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.v_angle = '0 0 0';
@@ -823,7 +795,7 @@ void pendulum ()
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setsize(self, '-24 -8 -100', '24 8 100');
-		bi::setsize (G->self, glm::vec3(-24.0f, -8.0f, -100.0f), glm::vec3(24.0f, 8.0f, 100.0f));
+		bi::setsize (self, glm::vec3(-24.0f, -8.0f, -100.0f), glm::vec3(24.0f, 8.0f, 100.0f));
 		// self.angles = '0 270 0';
 		self.set (&qfields::angles, glm::vec3(0.0f, 270.0f, 0.0f));
 		// self.v_angle = '0 270 0';
@@ -877,157 +849,157 @@ namespace qct
 void pend_swing1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing1 ();
+	qc::pend_swing1 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing2 ();
+	qc::pend_swing2 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing3 ();
+	qc::pend_swing3 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing4 ();
+	qc::pend_swing4 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing5 ();
+	qc::pend_swing5 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing6 ();
+	qc::pend_swing6 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing7 ();
+	qc::pend_swing7 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing8 ();
+	qc::pend_swing8 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing9 ();
+	qc::pend_swing9 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing10 ();
+	qc::pend_swing10 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing11 ();
+	qc::pend_swing11 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing12 ();
+	qc::pend_swing12 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing13 ();
+	qc::pend_swing13 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing14 ();
+	qc::pend_swing14 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing15 ();
+	qc::pend_swing15 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing16 ();
+	qc::pend_swing16 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing17 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing17 ();
+	qc::pend_swing17 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing18 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing18 ();
+	qc::pend_swing18 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing19 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing19 ();
+	qc::pend_swing19 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing20 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing20 ();
+	qc::pend_swing20 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing21 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing21 ();
+	qc::pend_swing21 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing22 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing22 ();
+	qc::pend_swing22 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing23 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing23 ();
+	qc::pend_swing23 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing24 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing24 ();
+	qc::pend_swing24 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing25 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing25 ();
+	qc::pend_swing25 (game::self ());
 	QCPP_DONEG();
 }
 void pend_swing26 ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_swing26 ();
+	qc::pend_swing26 (game::self ());
 	QCPP_DONEG();
 }
 void pend_touch ()
@@ -1039,13 +1011,13 @@ void pend_touch ()
 void pend_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::pend_use ();
+	qc::pend_use (game::self ());
 	QCPP_DONEG();
 }
 void pendulum ()
 {
 	float *const qg = qcvm->globals;
-	qc::pendulum ();
+	qc::pendulum (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -231,7 +231,7 @@ void VR_DL_Next ()
 		// self.classname = "monster_dog";
 		game::self ().set (&qfields::classname, QSTRS(53519, "monster_dog"));
 		// monster_dog();
-		qc::monster_dog();
+		qc::monster_dog(game::self ());
 		// else if(dl_ask == 22)
 	}
 	else if (G->dl_ask == 22.0f)
@@ -239,7 +239,7 @@ void VR_DL_Next ()
 		// self.classname = "monster_tarbaby";
 		game::self ().set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
 		// monster_tarbaby();
-		qc::monster_tarbaby();
+		qc::monster_tarbaby(game::self ());
 		// else
 		// self.classname = "monster_demon1";
 	}
@@ -247,7 +247,7 @@ void VR_DL_Next ()
 	{
 		game::self ().set (&qfields::classname, QSTRS(53520, "monster_demon1"));
 		// monster_demon1();
-		qc::monster_demon1();
+		qc::monster_demon1(game::self ());
 		// dl_m = self;
 	}
 	G->dl_m = G->self;

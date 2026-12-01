@@ -158,11 +158,10 @@ namespace qc
 {
 
 // ad/ad_misc.qc:75
-void ad_misc_ebox_0 ()
+void ad_misc_ebox_0 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_ebox_0);
-	const Ent self = game::self ();
 	float t0;
 	// void() ad_misc_ebox_0 = [0, ad_misc_ebox_0] {
 	QCPP_STATE(0.0f, G->ad_misc_ebox_0);
@@ -190,7 +189,7 @@ void ad_misc_explod_delay ()
 	qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->dmg, G->world, G->FL_CLIENT_);
 	// ad_particle_explode(self.origin, 50+random()*50, 1, self.ad_part_style, ad_PARTICLE_BURST_UPWARD);
 	t0 = qbi::random() * 50.0f;
-	qc::ad_particle_explode(E(G->self)->origin, 50.0f + t0, 1.0f, E(G->self)->ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::ad_particle_explode(game::self (), E(G->self)->origin, 50.0f + t0, 1.0f, E(G->self)->ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	// sound (self, ad_CHAN_WEAPON, self.noise, 1, ad_ATTN_NORM);
 	qc::sound(G->self, G->TRUE_, game::Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// particle (self.origin, '0 0 0', 0, 255);
@@ -273,11 +272,10 @@ void ad_misc_explobox_use ()
 }
 
 // ad/ad_misc.qc:148
-void ad_misc_explobox_on ()
+void ad_misc_explobox_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_explobox_on);
-	const Ent self = game::self ();
 	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
 	{
@@ -307,11 +305,11 @@ void ad_misc_explobox_on ()
 		self.set (&qfields::movetype, 0.0f);
 		// setmodel (self, self.mdl);
 	}
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// self.skin = self.ad_skin_override*2;
 	self.set (&qfields::skin, self->ad_skin_override * 2.0f);
 	// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
-	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.ad_th_die = ad_misc_explod_fire;
 	self.set (&qfields::ad_th_die, G->ad_misc_explod_fire);
 	// self.takedamage = ad_DAMAGE_AIM;
@@ -324,11 +322,10 @@ void ad_misc_explobox_on ()
 }
 
 // ad/ad_misc.qc:176
-void ad_misc_explobox_off ()
+void ad_misc_explobox_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_explobox_off);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// self.solid = ad_SOLID_NOT;
@@ -530,7 +527,7 @@ void ad_func_explobox ()
 	const FnFrame frame (fnum::ad_func_explobox);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys() != 0.0f;
+	t0 = qc::ad_check_bmodel_keys(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -552,11 +549,10 @@ void ad_func_explobox ()
 }
 
 // ad/ad_misc.qc:291
-void ad_barrel_explode ()
+void ad_barrel_explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_barrel_explode);
-	const Ent self = game::self ();
 	int t0, t1;
 	// self.enemy = spawn();
 	self.set (&qfields::enemy, bi::spawn ());
@@ -576,11 +572,10 @@ void ad_barrel_explode ()
 }
 
 // ad/ad_misc.qc:319
-void ad_misc_lavaball_reset ()
+void ad_misc_lavaball_reset (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_lavaball_reset);
-	const Ent self = game::self ();
 	int t0;
 	// self.touch = ad_SUB_Null;
 	self.set (&qfields::touch, G->ad_SUB_Null);
@@ -595,7 +590,7 @@ void ad_misc_lavaball_reset ()
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.velocity = self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -640,16 +635,15 @@ void ad_misc_lavaball_touch ()
 			// ad_misc_lavaball_reset();
 		}
 	}
-	qc::ad_misc_lavaball_reset();
+	qc::ad_misc_lavaball_reset(game::self ());
 	// };
 }
 
 // ad/ad_misc.qc:349
-void ad_misc_lavaball_fly ()
+void ad_misc_lavaball_fly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_lavaball_fly);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -659,9 +653,9 @@ void ad_misc_lavaball_fly ()
 		return;
 	}
 	// setmodel (self, self.mdl);
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// setorigin (self, self.oldorigin);
-	bi::setorigin (G->self, self->oldorigin);
+	bi::setorigin (self, self->oldorigin);
 	// self.flags = 0;
 	self.set (&qfields::flags, 0.0f);
 	// self.solid = ad_SOLID_TRIGGER;
@@ -669,27 +663,27 @@ void ad_misc_lavaball_fly ()
 	// self.movetype = ad_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (self.target == "") {
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// self.velocity_x = (random() * 100) - 50;
 		t0 = qbi::random() * 100.0f;
-		QSETF(G->self, fld::velocity, 525978, t0 - 50.0f);
+		QSETF(self, fld::velocity, 525978, t0 - 50.0f);
 		// self.velocity_y = (random() * 100) - 50;
 		t0 = qbi::random() * 100.0f;
-		QSETF(G->self, fld::velocity_y, 525983, t0 - 50.0f);
+		QSETF(self, fld::velocity_y, 525983, t0 - 50.0f);
 		// self.velocity_z = self.speed + (random() * 200);
 		t0 = self->speed;
 		t1 = QI(qbi::random() * 200.0f);
 		t0 = t0 + QF(t1);
-		QSETF(G->self, fld::velocity_z, 525989, t0);
+		QSETF(self, fld::velocity_z, 525989, t0);
 		// else {
 		// ad_TargetMovedir(self, ad_FALSE);
 	}
 	else
 	{
-		qc::ad_TargetMovedir(G->self, G->cVR_OffHand);
+		qc::ad_TargetMovedir(self, self, G->cVR_OffHand);
 		// self.velocity = self.movedir * (self.speed + (random() * 200));
 		v0 = self->movedir;
 		t0 = self->speed;
@@ -712,11 +706,10 @@ void ad_misc_lavaball_fly ()
 }
 
 // ad/ad_misc.qc:383
-void ad_misc_lavaball_on ()
+void ad_misc_lavaball_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_lavaball_on);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -782,7 +775,7 @@ void ad_misc_fireball ()
 			game::self ().set (&qfields::angles, glm::vec3(0.0f, -1.0f, 0.0f));
 		}
 		// ad_SetMovedir();
-		qc::ad_SetMovedir();
+		qc::ad_SetMovedir(game::self ());
 		// else self.ad_angletarget = self.target;
 	}
 	else
@@ -809,11 +802,10 @@ void ad_misc_fireball ()
 }
 
 // ad/ad_misc.qc:471
-void ad_misc_gibfountain_fly ()
+void ad_misc_gibfountain_fly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_gibfountain_fly);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -884,9 +876,9 @@ void ad_misc_gibfountain_fly ()
 			self.set (&qfields::aflag, self->style);
 			// ad_ThrowGib(self.aflag, 1);
 		}
-		qc::ad_ThrowGib(self->aflag, 1.0f);
+		qc::ad_ThrowGib(self, self->aflag, 1.0f);
 		// self.lefty = self.lefty -1;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::lefty, 526172));
+		t1 = QF(QCPP_ADDRESS(self, fld::lefty, 526172));
 		QCPP_STOREP(QI(t1), QI(self->lefty + -1.0f));
 	}
 	// }
@@ -899,12 +891,12 @@ void ad_misc_gibfountain_fly ()
 	if (t0 && t1)
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise1, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// self.nextthink = time + self.delay + (random() * self.wait);
 	}
 	t0 = G->time + self->delay;
@@ -917,11 +909,10 @@ void ad_misc_gibfountain_fly ()
 }
 
 // ad/ad_misc.qc:509
-void ad_misc_gibfountain_on ()
+void ad_misc_gibfountain_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_gibfountain_on);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -936,13 +927,13 @@ void ad_misc_gibfountain_on ()
 		// if (self.target != "") ad_TargetMovedir(self, ad_FALSE);
 		if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 		{
-			qc::ad_TargetMovedir(G->self, G->cVR_OffHand);
+			qc::ad_TargetMovedir(self, self, G->cVR_OffHand);
 		}
 		// ad_spawn_arrow(self.origin, vectoangles(self.movedir), 0);
 		qc::ad_spawn_arrow(self->origin, bi::vectoangles (self->movedir), 0.0f);
 	}
 	// ad_misc_gibfountain_fly();
-	qc::ad_misc_gibfountain_fly();
+	qc::ad_misc_gibfountain_fly(self);
 	// };
 }
 
@@ -1162,7 +1153,7 @@ void ad_misc_gibfountain ()
 			// ad_SetMovedir();
 		}
 	}
-	qc::ad_SetMovedir();
+	qc::ad_SetMovedir(self);
 	// self.lefty = self.lip = ad_TRUE;
 	self.set (&qfields::lip, G->TRUE_);
 	self.set (&qfields::lefty, G->TRUE_);
@@ -1192,27 +1183,25 @@ void ad_misc_gibfountain ()
 }
 
 // ad/ad_misc.qc:646
-void ad_misc_bubble_remove ()
+void ad_misc_bubble_remove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_bubble_remove);
-	const Ent self = game::self ();
 	// if (other.ad_classtype == self.ad_classtype) return;
 	if (E(G->other)->ad_classtype == self->ad_classtype)
 	{
 		return;
 	}
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
 // ad/ad_misc.qc:653
-void ad_misc_bubble_split ()
+void ad_misc_bubble_split (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_bubble_split);
-	const Ent self = game::self ();
 	int ad_bubble;
 	// ad_bubble = spawn();
 	ad_bubble = bi::spawn ().ofs ();
@@ -1251,17 +1240,16 @@ void ad_misc_bubble_split ()
 	// if (self.waterlevel != 3) remove (self);
 	if (self->waterlevel != 3.0f)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 	}
 	// };
 }
 
 // ad/ad_misc.qc:680
-void ad_misc_bubble_bob ()
+void ad_misc_bubble_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_bubble_bob);
-	const Ent self = game::self ();
 	float ad_rnd1, ad_rnd2, ad_rnd3, t0;
 	int t1;
 	// self.cnt = self.cnt + 1;
@@ -1269,12 +1257,12 @@ void ad_misc_bubble_bob ()
 	// if (self.cnt == 4) ad_misc_bubble_split();
 	if (self->cnt == 4.0f)
 	{
-		qc::ad_misc_bubble_split();
+		qc::ad_misc_bubble_split(self);
 	}
 	// if (self.cnt == 20) { remove(self); return; }
 	if (self->cnt == 20.0f)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// ad_rnd1 = self.velocity_x + (-10 + (random() * 20));
@@ -1320,11 +1308,11 @@ void ad_misc_bubble_bob ()
 		ad_rnd3 = 25.0f;
 	}
 	// self.velocity_x = ad_rnd1;
-	QSETF(G->self, fld::velocity, 526562, ad_rnd1);
+	QSETF(self, fld::velocity, 526562, ad_rnd1);
 	// self.velocity_y = ad_rnd2;
-	QSETF(G->self, fld::velocity_y, 526564, ad_rnd2);
+	QSETF(self, fld::velocity_y, 526564, ad_rnd2);
 	// self.velocity_z = ad_rnd3;
-	QSETF(G->self, fld::velocity_z, 526566, ad_rnd3);
+	QSETF(self, fld::velocity_z, 526566, ad_rnd3);
 	// self.nextthink = time + 0.5;
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	// self.think = ad_misc_bubble_bob;
@@ -1333,11 +1321,10 @@ void ad_misc_bubble_bob ()
 }
 
 // ad/ad_misc.qc:710
-void ad_misc_bubble_spawn ()
+void ad_misc_bubble_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_bubble_spawn);
-	const Ent self = game::self ();
 	int ad_bubble;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1353,7 +1340,7 @@ void ad_misc_bubble_spawn ()
 	// ad_bubble.ad_classgroup = ad_CG_TEMPENT;
 	Ent (ad_bubble).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 	// ad_bubble.owner = self;
-	Ent (ad_bubble).set (&qfields::owner, G->self);
+	Ent (ad_bubble).set (&qfields::owner, self);
 	// setmodel (ad_bubble, self.mdl);
 	bi::setmodel (Ent (ad_bubble), self->mdl);
 	// setorigin (ad_bubble, self.origin);
@@ -1384,24 +1371,22 @@ void ad_misc_bubble_spawn ()
 }
 
 // ad/ad_misc.qc:735
-void ad_make_bubbles ()
+void ad_make_bubbles (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_make_bubbles);
-	const Ent self = game::self ();
 	// self.mdl = ad_SBUBBLE_DROWN;
 	self.set (&qfields::mdl, game::Str (G->ad_SBUBBLE_DROWN));
 	// ad_misc_bubble_spawn();
-	qc::ad_misc_bubble_spawn();
+	qc::ad_misc_bubble_spawn(self);
 	// };
 }
 
 // ad/ad_misc.qc:742
-void ad_misc_bubble_on ()
+void ad_misc_bubble_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_bubble_on);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -1432,7 +1417,7 @@ void ad_air_bubbles ()
 	// if (self.style > 0) ad_trigger_setup_bubbles();
 	if (E(G->self)->style > 0.0f)
 	{
-		qc::ad_trigger_setup_bubbles();
+		qc::ad_trigger_setup_bubbles(game::self ());
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
@@ -1454,11 +1439,10 @@ void ad_air_bubbles ()
 }
 
 // ad/ad_misc.qc:787
-void ad_misc_drip_reset ()
+void ad_misc_drip_reset (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_drip_reset);
-	const Ent self = game::self ();
 	int t0;
 	// self.touch = ad_SUB_Null;
 	self.set (&qfields::touch, G->ad_SUB_Null);
@@ -1466,13 +1450,13 @@ void ad_misc_drip_reset ()
 	self.set (&qfields::flags, 0.0f);
 	self.set (&qfields::frame, 0.0f);
 	// setmodel (self, "");
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (self, QSTRS(53425, ""));
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.velocity = self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -1486,77 +1470,70 @@ void ad_misc_drip_reset ()
 }
 
 // ad/ad_misc.qc:801
-void ad_s_splash1 ()
+void ad_s_splash1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash1);
-	const Ent self = game::self ();
 	// void() ad_s_splash1 = [0, ad_s_splash2] {self.nextthink = time+0.05;};
 	QCPP_STATE(0.0f, G->ad_s_splash2);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_misc.qc:802
-void ad_s_splash2 ()
+void ad_s_splash2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash2);
-	const Ent self = game::self ();
 	// void() ad_s_splash2 = [1, ad_s_splash3] {self.nextthink = time+0.05;};
 	QCPP_STATE(1.0f, G->ad_s_splash3);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_misc.qc:803
-void ad_s_splash3 ()
+void ad_s_splash3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash3);
-	const Ent self = game::self ();
 	// void() ad_s_splash3 = [2, ad_s_splash4] {self.nextthink = time+0.05;};
 	QCPP_STATE(2.0f, G->ad_s_splash4);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_misc.qc:804
-void ad_s_splash4 ()
+void ad_s_splash4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash4);
-	const Ent self = game::self ();
 	// void() ad_s_splash4 = [3, ad_s_splash5] {self.nextthink = time+0.05;};
 	QCPP_STATE(3.0f, G->ad_s_splash5);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_misc.qc:805
-void ad_s_splash5 ()
+void ad_s_splash5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash5);
-	const Ent self = game::self ();
 	// void() ad_s_splash5 = [4, ad_s_splash6] {self.nextthink = time+0.05;};
 	QCPP_STATE(4.0f, G->ad_s_splash6);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_misc.qc:806
-void ad_s_splash6 ()
+void ad_s_splash6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash6);
-	const Ent self = game::self ();
 	// void() ad_s_splash6 = [5, ad_misc_drip_reset] {self.nextthink = time+0.05;};
 	QCPP_STATE(5.0f, G->ad_misc_drip_reset);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_misc.qc:810
-void ad_misc_drip_touch ()
+void ad_misc_drip_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_drip_touch);
-	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 v0;
 	// self.touch = ad_SUB_Null;
@@ -1571,7 +1548,7 @@ void ad_misc_drip_touch ()
 		self.set (&qfields::origin, self->pos1);
 	}
 	// setorigin(self, self.origin + '0 0 12');
-	bi::setorigin (G->self, self->origin + glm::vec3(0.0f, 0.0f, 12.0f));
+	bi::setorigin (self, self->origin + glm::vec3(0.0f, 0.0f, 12.0f));
 	// if (!(self.spawnflags & ad_MISC_DRIPSILENT)) {
 	if (!QI((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_)))
 	{
@@ -1581,17 +1558,17 @@ void ad_misc_drip_touch ()
 		// if (self.lip < 1) sound (self, ad_CHAN_AUTO, self.noise1, 1, ad_ATTN_STATIC);
 		if (self->lip < 1.0f)
 		{
-			qc::sound(G->self, G->cVR_OffHand, self->noise1, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(self, G->cVR_OffHand, self->noise1, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else if (self.lip < 2) sound (self, ad_CHAN_AUTO, self.noise2, 1, ad_ATTN_STATIC);
 		}
 		else if (self->lip < 2.0f)
 		{
-			qc::sound(G->self, G->cVR_OffHand, self->noise2, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(self, G->cVR_OffHand, self->noise2, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else sound (self, ad_CHAN_AUTO, self.noise3, 1, ad_ATTN_STATIC);
 		}
 		else
 		{
-			qc::sound(G->self, G->cVR_OffHand, self->noise3, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(self, G->cVR_OffHand, self->noise3, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// particle (self.origin+'0 0 1', '0 0 0.5', self.aflag+random()*4, 5+random()*5);
 		}
 	}
@@ -1602,27 +1579,26 @@ void ad_misc_drip_touch ()
 	t1 = QI(qbi::random() * 5.0f);
 	bi::particle (v0, glm::vec3(0.0f, 0.0f, 0.5f), QF (t0), 5.0f + QF(t1));
 	// setmodel (self, self.ad_headmdl);
-	bi::setmodel (G->self, self->ad_headmdl);
+	bi::setmodel (self, self->ad_headmdl);
 	// ad_s_splash1();
-	qc::ad_s_splash1();
+	qc::ad_s_splash1(self);
 	// };
 }
 
 // ad/ad_misc.qc:837
-void ad_misc_drip_water ()
+void ad_misc_drip_water (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_drip_water);
-	const Ent self = game::self ();
 	// if (self.ad_attack_finished < time) ad_misc_drip_reset();
 	if (self->ad_attack_finished < G->time)
 	{
-		qc::ad_misc_drip_reset();
+		qc::ad_misc_drip_reset(self);
 	}
 	// if (self.origin_z < self.pos1_z) ad_misc_drip_touch();
 	if (self->origin.z < self->pos1.z)
 	{
-		qc::ad_misc_drip_touch();
+		qc::ad_misc_drip_touch(self);
 	}
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -1630,11 +1606,10 @@ void ad_misc_drip_water ()
 }
 
 // ad/ad_misc.qc:848
-void ad_misc_drip_spawn ()
+void ad_misc_drip_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_drip_spawn);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1657,7 +1632,7 @@ void ad_misc_drip_spawn ()
 		return;
 	}
 	// if (ad_range_distance(self.enemy, ad_TRUE) > self.ad_wakeup_dist) {
-	F(OFS_RETURN) = qc::ad_range_distance(self->enemy, G->TRUE_);
+	F(OFS_RETURN) = qc::ad_range_distance(self, self->enemy, G->TRUE_);
 	if (F(OFS_RETURN) > self->ad_wakeup_dist)
 	{
 		// self.nextthink = time + random() + self.wait;
@@ -1670,9 +1645,9 @@ void ad_misc_drip_spawn ()
 		return;
 	}
 	// setorigin (self, self.oldorigin);
-	bi::setorigin (G->self, self->oldorigin);
+	bi::setorigin (self, self->oldorigin);
 	// setmodel (self, self.mdl);
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// self.solid = ad_SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// if (self.cnt) self.movetype = ad_MOVETYPE_NOCLIP;
@@ -1686,9 +1661,9 @@ void ad_misc_drip_spawn ()
 		self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	}
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.velocity_z = -ad_map_gravity;
-	QSETF(G->self, fld::velocity_z, 526868, 0.0f - G->ad_map_gravity);
+	QSETF(self, fld::velocity_z, 526868, 0.0f - G->ad_map_gravity);
 	// self.think = ad_misc_drip_reset;
 	self.set (&qfields::think, G->ad_misc_drip_reset);
 	// self.nextthink = time + 3;
@@ -1709,11 +1684,10 @@ void ad_misc_drip_spawn ()
 }
 
 // ad/ad_misc.qc:891
-void ad_misc_drip_on ()
+void ad_misc_drip_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_drip_on);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -1901,11 +1875,10 @@ void ad_fx_drip ()
 }
 
 // ad/ad_misc.qc:1028
-void ad_misc_smoke_model ()
+void ad_misc_smoke_model (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_smoke_model);
-	const Ent self = game::self ();
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
 	// if (self.count > 59) self.count = 0;
@@ -1923,11 +1896,10 @@ void ad_misc_smoke_model ()
 }
 
 // ad/ad_misc.qc:1037
-void ad_misc_smoke_on ()
+void ad_misc_smoke_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_smoke_on);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// if (self.ad_part_emitter) ad_misc_particle_on(self.ad_part_emitter);
@@ -1939,25 +1911,24 @@ void ad_misc_smoke_on ()
 	if (QI(QCPP_SNE(self->mdl, QSTR(53425, ""))))
 	{
 		// setmodel (self, self.mdl);
-		bi::setmodel (G->self, self->mdl);
+		bi::setmodel (self, self->mdl);
 		// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.skin = self.ad_exactskin;
 		self.set (&qfields::skin, self->ad_exactskin);
 		// self.count = rint(random()*59);
 		self.set (&qfields::count, qbi::rint(qbi::random() * 59.0f));
 		// ad_misc_smoke_model();
-		qc::ad_misc_smoke_model();
+		qc::ad_misc_smoke_model(self);
 	}
 	// };
 }
 
 // ad/ad_misc.qc:1055
-void ad_misc_smoke_off ()
+void ad_misc_smoke_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_smoke_off);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// if (self.mdl != "") {
@@ -2039,11 +2010,10 @@ void ad_misc_smoke_setup ()
 }
 
 // ad/ad_misc.qc:1095
-void ad_misc_smoke ()
+void ad_misc_smoke (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_smoke);
-	const Ent self = game::self ();
 	int t0, t1;
 	// self.mdl = "progs/misc_smoke.mdl";
 	self.set (&qfields::mdl, QSTRS(68438, "progs/misc_smoke.mdl"));
@@ -2100,7 +2070,7 @@ void ad_misc_smoke ()
 	if (t0)
 	{
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 360.0f);
-		QSETF(G->self, fld::angles_y, 527251, F(OFS_RETURN));
+		QSETF(self, fld::angles_y, 527251, F(OFS_RETURN));
 	}
 	// if (ad_ext_dppart) {
 	if (G->ad_ext_dppart != 0.0f)
@@ -2125,12 +2095,12 @@ void ad_misc_smoke ()
 			if ((float)((int)self->spawnflags & (int)65.0f) != 0.0f)
 			{
 				// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_OFF);
-				self.set (&qfields::ad_part_emitter, qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->TRUE_));
+				self.set (&qfields::ad_part_emitter, qc::ad_spawn_pemitter(self, self, self->ad_part_active, G->TRUE_));
 				// else self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
 			}
 			else
 			{
-				self.set (&qfields::ad_part_emitter, qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->VR_ATT_DAGGER_));
+				self.set (&qfields::ad_part_emitter, qc::ad_spawn_pemitter(self, self, self->ad_part_active, G->VR_ATT_DAGGER_));
 				// else {
 				// if (self.spawnflags & ad_MISC_SMOKENOQSMDL) self.mdl = "";
 			}
@@ -2151,11 +2121,10 @@ void ad_misc_smoke ()
 }
 
 // ad/ad_misc.qc:1176
-void ad_misc_sparks_fade1 ()
+void ad_misc_sparks_fade1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_sparks_fade1);
-	const Ent self = game::self ();
 	// void() ad_misc_sparks_fade1 = [0, ad_misc_sparks_fade2] {self.alpha = 0.8; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_misc_sparks_fade2);
 	self.set (&qfields::alpha, 0.800000012f);
@@ -2163,11 +2132,10 @@ void ad_misc_sparks_fade1 ()
 }
 
 // ad/ad_misc.qc:1177
-void ad_misc_sparks_fade2 ()
+void ad_misc_sparks_fade2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_sparks_fade2);
-	const Ent self = game::self ();
 	// void() ad_misc_sparks_fade2 = [0, ad_misc_sparks_fade3] {self.alpha = 0.6; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_misc_sparks_fade3);
 	self.set (&qfields::alpha, 0.600000024f);
@@ -2175,11 +2143,10 @@ void ad_misc_sparks_fade2 ()
 }
 
 // ad/ad_misc.qc:1178
-void ad_misc_sparks_fade3 ()
+void ad_misc_sparks_fade3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_sparks_fade3);
-	const Ent self = game::self ();
 	// void() ad_misc_sparks_fade3 = [0, ad_misc_sparks_fade4] {self.alpha = 0.4; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_misc_sparks_fade4);
 	self.set (&qfields::alpha, 0.400000006f);
@@ -2187,11 +2154,10 @@ void ad_misc_sparks_fade3 ()
 }
 
 // ad/ad_misc.qc:1179
-void ad_misc_sparks_fade4 ()
+void ad_misc_sparks_fade4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_sparks_fade4);
-	const Ent self = game::self ();
 	// void() ad_misc_sparks_fade4 = [0, ad_SUB_Remove] {self.alpha = 0.2; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_SUB_Remove);
 	self.set (&qfields::alpha, 0.200000003f);
@@ -2374,11 +2340,10 @@ void ad_misc_spark_spawn ()
 }
 
 // ad/ad_misc.qc:1270
-void ad_misc_spark_on ()
+void ad_misc_spark_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_spark_on);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -2471,7 +2436,7 @@ void ad_misc_spark ()
 	// self.mangle = self.angles;
 	game::self ().set (&qfields::mangle, E(G->self)->angles);
 	// ad_SetMovedir();
-	qc::ad_SetMovedir();
+	qc::ad_SetMovedir(game::self ());
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
 	{
@@ -2492,11 +2457,10 @@ void ad_misc_spark ()
 }
 
 // ad/ad_misc.qc:1333
-void ad_misc_shake_think ()
+void ad_misc_shake_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_shake_think);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_d, t0;
 	int ad_plyr;
@@ -2511,7 +2475,7 @@ void ad_misc_shake_think ()
 		// if (self.noise2) sound (self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
 		if (self->noise2.id ())
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 		}
 		// if (self.ad_estate == ad_ESTATE_ON) self.ad_estate = ad_ESTATE_OFF;
 		if (self->ad_estate == G->TRUE_)
@@ -2582,17 +2546,16 @@ void ad_misc_shake_think ()
 }
 
 // ad/ad_misc.qc:1378
-void ad_misc_shake_on ()
+void ad_misc_shake_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_shake_on);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// if (self.noise1) sound (self, ad_CHAN_VOICE, self.noise1, 1, ad_ATTN_NORM);
 	if (self->noise1.id ())
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	}
 	// self.ad_attack_finished = time + self.wait;
 	self.set (&qfields::ad_attack_finished, G->time + self->wait);
@@ -2604,11 +2567,10 @@ void ad_misc_shake_on ()
 }
 
 // ad/ad_misc.qc:1392
-void ad_misc_shake ()
+void ad_misc_shake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_shake);
-	const Ent self = game::self ();
 	// if (self.sounds == 1) {
 	if (self->sounds == 1.0f)
 	{
@@ -2669,27 +2631,25 @@ void ad_misc_shake ()
 }
 
 // ad/ad_misc.qc:1419
-void ad_info_screenshake ()
+void ad_info_screenshake (Ent self)
 {
 	const FnFrame frame (fnum::ad_info_screenshake);
-	const Ent self = game::self ();
 	// void() ad_info_screenshake = { self.wait = self.ltime; ad_misc_shake(); };
 	self.set (&qfields::wait, self->ltime);
-	qc::ad_misc_shake();
+	qc::ad_misc_shake(self);
 }
 
 // ad/ad_misc.qc:1451
-void ad_misc_marshlight_move ()
+void ad_misc_marshlight_move (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_marshlight_move);
-	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 v0;
 	// if (self.ad_attack_finished < time) { remove(self); return; }
 	if (self->ad_attack_finished < G->time)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// if (self.owner.ad_estate & ad_ESTATE_BLOCK) {
@@ -2709,12 +2669,12 @@ void ad_misc_marshlight_move ()
 	}
 	self.set (&qfields::think, G->ad_misc_marshlight_move);
 	// self.nextthink = time + self.owner.speed;
-	t1 = QF(QCPP_ADDRESS(G->self, fld::nextthink, 527801));
+	t1 = QF(QCPP_ADDRESS(self, fld::nextthink, 527801));
 	QCPP_STOREP(QI(t1), QI(G->time + E(self->owner)->speed));
 	// if (self.lefty > 1) self.lefty = self.lefty - 0.15;
 	if (self->lefty > 1.0f)
 	{
-		t1 = QF(QCPP_ADDRESS(G->self, fld::lefty, 527808));
+		t1 = QF(QCPP_ADDRESS(self, fld::lefty, 527808));
 		QCPP_STOREP(QI(t1), QI(self->lefty - 0.150000006f));
 	}
 	// if (self.lefty < 1) self.lefty = 1;
@@ -2754,7 +2714,7 @@ void ad_misc_marshlight_move ()
 	{
 		// self.height = self.height + self.lip;
 		t0 = self->height + self->lip;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::height, 527867));
+		t1 = QF(QCPP_ADDRESS(self, fld::height, 527867));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// if (self.lip == 1 && self.height > self.owner.pos1_y)
 		if (self->lip == 1.0f && self->height > E(self->owner)->pos1.y)
@@ -2796,11 +2756,10 @@ void ad_misc_marshlight_move ()
 }
 
 // ad/ad_misc.qc:1504
-void ad_misc_marshlight_spawn ()
+void ad_misc_marshlight_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_marshlight_spawn);
-	const Ent self = game::self ();
 	float t0;
 	int t1, t2;
 	glm::vec3 v0;
@@ -2818,7 +2777,7 @@ void ad_misc_marshlight_spawn ()
 	// self.ad_movetarget.ad_classgroup = ad_CG_TEMPENT;
 	self->ad_movetarget.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 	// self.ad_movetarget.owner = self;
-	self->ad_movetarget.set (&qfields::owner, G->self);
+	self->ad_movetarget.set (&qfields::owner, self);
 	// self.ad_movetarget.ad_attack_finished = ad_LARGE_TIMER;
 	self->ad_movetarget.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
 	// if (self.ad_bubble_count > 1) {
@@ -2929,13 +2888,13 @@ void ad_misc_marshlight_spawn ()
 		// self.dest2_x = random() * self.finalangle_x;
 	}
 	F(OFS_RETURN) = qbi::random();
-	QSETF(G->self, fld::dest2_x, 528070, F(OFS_RETURN) * self->finalangle.x);
+	QSETF(self, fld::dest2_x, 528070, F(OFS_RETURN) * self->finalangle.x);
 	// self.dest2_y = random() * self.finalangle_y;
 	F(OFS_RETURN) = qbi::random();
-	QSETF(G->self, fld::dest2_y, 528075, F(OFS_RETURN) * self->finalangle.y);
+	QSETF(self, fld::dest2_y, 528075, F(OFS_RETURN) * self->finalangle.y);
 	// self.dest2_z = random() * self.finalangle_z;
 	F(OFS_RETURN) = qbi::random();
-	QSETF(G->self, fld::dest2_z, 528080, F(OFS_RETURN) * self->finalangle.z);
+	QSETF(self, fld::dest2_z, 528080, F(OFS_RETURN) * self->finalangle.z);
 	// self.ad_movetarget.avelocity = self.ad_pos3 + self.dest2;
 	self->ad_movetarget.set (&qfields::avelocity, self->ad_pos3 + self->dest2);
 	// self.ad_movetarget.angles = ad_vecrand(180, 180, ad_FALSE);
@@ -2973,11 +2932,10 @@ void ad_misc_marshlight_spawn ()
 }
 
 // ad/ad_misc.qc:1603
-void ad_misc_marshlight_on ()
+void ad_misc_marshlight_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_marshlight_on);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == G->TRUE_)
@@ -2998,11 +2956,10 @@ void ad_misc_marshlight_on ()
 }
 
 // ad/ad_misc.qc:1615
-void ad_misc_marshlight_off ()
+void ad_misc_marshlight_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_marshlight_off);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// self.ad_bubble_count = 0;
@@ -3162,11 +3119,10 @@ void ad_light_marsh ()
 }
 
 // ad/ad_misc.qc:1737
-void ad_misc_deadbody_on ()
+void ad_misc_deadbody_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_deadbody_on);
-	const Ent self = game::self ();
 	// if (self.ad_gibbed == ad_TRUE) return;
 	if (self->ad_gibbed == G->TRUE_)
 	{
@@ -3179,20 +3135,19 @@ void ad_misc_deadbody_on ()
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self,self.mdl);   // Show model
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.ad_bodyonflr = ad_MON_ONFLR;   // Let Shadow Axe interact
 	self.set (&qfields::ad_bodyonflr, game::Str (G->ad_MON_ONFLR));
 	// };
 }
 
 // ad/ad_misc.qc:1750
-void ad_misc_deadbody_off ()
+void ad_misc_deadbody_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_deadbody_off);
-	const Ent self = game::self ();
 	// if (self.ad_gibbed == ad_TRUE) return;
 	if (self->ad_gibbed == G->TRUE_)
 	{
@@ -3205,9 +3160,9 @@ void ad_misc_deadbody_off ()
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self,"");    // Show model
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (self, QSTRS(53425, ""));
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_bodyonflr = "";   // No Shadows Axe interaction
 	self.set (&qfields::ad_bodyonflr, QSTRS(53425, ""));
 	// };
@@ -3378,7 +3333,7 @@ void ad_misc_player ()
 		game::self ().set (&qfields::ad_bboxtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// ad_monster_bbox();
-	qc::ad_monster_bbox();
+	qc::ad_monster_bbox(game::self ());
 	// if (self.ad_exactskin < 0) self.ad_exactskin = rint(0.5 + random()*7);
 	if (E(G->self)->ad_exactskin < 0.0f)
 	{
@@ -3452,7 +3407,7 @@ void ad_misc_demon ()
 		game::self ().set (&qfields::ad_bboxtype, G->AID_PLASMA_);
 	}
 	// ad_monster_bbox();
-	qc::ad_monster_bbox();
+	qc::ad_monster_bbox(game::self ());
 	// if (self.frame < 0) self.frame = 0;
 	if (E(G->self)->frame < 0.0f)
 	{
@@ -3541,7 +3496,7 @@ void ad_misc_dknight ()
 		game::self ().set (&qfields::ad_bboxtype, G->AID_LAVA_NAILS_);
 	}
 	// ad_monster_bbox();
-	qc::ad_monster_bbox();
+	qc::ad_monster_bbox(game::self ());
 	// if (self.frame < 0) self.frame = 0;
 	if (E(G->self)->frame < 0.0f)
 	{
@@ -3563,11 +3518,10 @@ void ad_misc_dknight ()
 }
 
 // ad/ad_misc.qc:1938
-void ad_misc_builtineffects_fire ()
+void ad_misc_builtineffects_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_builtineffects_fire);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
@@ -3620,13 +3574,13 @@ void ad_misc_builtineffects_fire ()
 		if (self->t_width > 30.0f)
 		{
 			t0 = qbi::floor(self->t_width / 30.0f) * 30.0f;
-			t1 = QF(QCPP_ADDRESS(G->self, fld::t_length, 528727));
+			t1 = QF(QCPP_ADDRESS(self, fld::t_length, 528727));
 			QCPP_STOREP(QI(t1), QI(t0));
 			// else self.t_length = self.t_width;
 		}
 		else
 		{
-			t1 = QF(QCPP_ADDRESS(G->self, fld::t_length, 528731));
+			t1 = QF(QCPP_ADDRESS(self, fld::t_length, 528731));
 			QCPP_STOREP(QI(t1), QI(self->t_width));
 			// self.pos2 = normalize(self.pos2);
 		}
@@ -3635,7 +3589,7 @@ void ad_misc_builtineffects_fire ()
 		v0 = self->origin + (self->pos2 * self->t_length);
 		self.set (&qfields::pos2, v0);
 		// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-		qc::WriteEntity(G->cVR_OffHand, G->self);
+		qc::WriteEntity(G->cVR_OffHand, self);
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 		qc::WriteCoord(G->cVR_OffHand, self->origin.x);
@@ -3748,11 +3702,10 @@ void ad_misc_builtineffects_fire ()
 }
 
 // ad/ad_misc.qc:2017
-void ad_misc_builtineffects_use ()
+void ad_misc_builtineffects_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_builtineffects_use);
-	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -3769,27 +3722,25 @@ void ad_misc_builtineffects_use ()
 		self.set (&qfields::state, G->VR_ATT_DAGGER_);
 		// ad_misc_builtineffects_fire();
 	}
-	qc::ad_misc_builtineffects_fire();
+	qc::ad_misc_builtineffects_fire(self);
 	// };
 }
 
 // ad/ad_misc.qc:2030
-void ad_misc_builtineffects_reset ()
+void ad_misc_builtineffects_reset (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_builtineffects_reset);
-	const Ent self = game::self ();
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// };
 }
 
 // ad/ad_misc.qc:2036
-void ad_misc_builtineffects_setup ()
+void ad_misc_builtineffects_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_builtineffects_setup);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.target != "") self.ad_movetarget = find(world, targetname, self.target);
@@ -3800,7 +3751,7 @@ void ad_misc_builtineffects_setup ()
 	}
 	else
 	{
-		self.set (&qfields::ad_movetarget, G->self);
+		self.set (&qfields::ad_movetarget, self);
 		// if ((self.count == ad_TE_LIGHTNING1 || self.count == ad_TE_LIGHTNING2 ||
 	}
 	t0 = QI(self->count == G->AID_LAVA_NAILS_);
@@ -3826,7 +3777,7 @@ void ad_misc_builtineffects_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -3845,11 +3796,10 @@ void ad_misc_builtineffects_setup ()
 }
 
 // ad/ad_misc.qc:2060
-void ad_misc_builtineffects ()
+void ad_misc_builtineffects (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_builtineffects);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.count == ad_TE_LAVASPLASH) precache_sound ("boss1/out1.wav");
 	if (self->count == G->MOVETYPE_BOUNCE_)
@@ -3911,21 +3861,19 @@ void ad_misc_corpse_die ()
 }
 
 // ad/ad_misc.qc:2126
-void ad_misc_corpse_pain (Ent, Ent, float)
+void ad_misc_corpse_pain (Ent self, Ent, Ent, float)
 {
 	const FnFrame frame (fnum::ad_misc_corpse_pain);
-	const Ent self = game::self ();
 	// self.ad_pain_finished = -1;   // Quickly reset
 	self.set (&qfields::ad_pain_finished, -1.0f);
 	// };
 }
 
 // ad/ad_misc.qc:2132
-void ad_misc_corpse_on ()
+void ad_misc_corpse_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_corpse_on);
-	const Ent self = game::self ();
 	// if (self.ad_gibbed == ad_TRUE) return;
 	if (self->ad_gibbed == G->TRUE_)
 	{
@@ -3940,9 +3888,9 @@ void ad_misc_corpse_on ()
 	// self.movetype = ad_MOVETYPE_NONE;  // Pretend to be a func mover
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, self.mdl);   // Defined by corpse entity
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
@@ -3966,11 +3914,10 @@ void ad_misc_corpse_on ()
 }
 
 // ad/ad_misc.qc:2157
-void ad_misc_corpse_off ()
+void ad_misc_corpse_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_corpse_off);
-	const Ent self = game::self ();
 	// if (self.ad_gibbed == ad_TRUE) return;
 	if (self->ad_gibbed == G->TRUE_)
 	{
@@ -3983,9 +3930,9 @@ void ad_misc_corpse_off ()
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self,"");    // Hide model
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (self, QSTRS(53425, ""));
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_bodyonflr = "";   // No Shadows Axe interaction
 	self.set (&qfields::ad_bodyonflr, QSTRS(53425, ""));
 	// self.ad_th_die = ad_SUB_Null;   // No death
@@ -4661,7 +4608,7 @@ namespace qct
 void ad_misc_ebox_0 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_ebox_0 ();
+	qc::ad_misc_ebox_0 (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_explod_delay ()
@@ -4685,13 +4632,13 @@ void ad_misc_explobox_use ()
 void ad_misc_explobox_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_explobox_on ();
+	qc::ad_misc_explobox_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_explobox_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_explobox_off ();
+	qc::ad_misc_explobox_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_explobox_setup ()
@@ -4721,13 +4668,13 @@ void ad_func_explobox ()
 void ad_barrel_explode ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_barrel_explode ();
+	qc::ad_barrel_explode (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_lavaball_reset ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_lavaball_reset ();
+	qc::ad_misc_lavaball_reset (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_lavaball_touch ()
@@ -4739,13 +4686,13 @@ void ad_misc_lavaball_touch ()
 void ad_misc_lavaball_fly ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_lavaball_fly ();
+	qc::ad_misc_lavaball_fly (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_lavaball_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_lavaball_on ();
+	qc::ad_misc_lavaball_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_fireball ()
@@ -4757,13 +4704,13 @@ void ad_misc_fireball ()
 void ad_misc_gibfountain_fly ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_gibfountain_fly ();
+	qc::ad_misc_gibfountain_fly (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_gibfountain_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_gibfountain_on ();
+	qc::ad_misc_gibfountain_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_gibfountain ()
@@ -4775,37 +4722,37 @@ void ad_misc_gibfountain ()
 void ad_misc_bubble_remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_bubble_remove ();
+	qc::ad_misc_bubble_remove (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_bubble_split ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_bubble_split ();
+	qc::ad_misc_bubble_split (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_bubble_bob ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_bubble_bob ();
+	qc::ad_misc_bubble_bob (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_bubble_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_bubble_spawn ();
+	qc::ad_misc_bubble_spawn (game::self ());
 	QCPP_DONEG();
 }
 void ad_make_bubbles ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_make_bubbles ();
+	qc::ad_make_bubbles (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_bubble_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_bubble_on ();
+	qc::ad_misc_bubble_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_air_bubbles ()
@@ -4817,67 +4764,67 @@ void ad_air_bubbles ()
 void ad_misc_drip_reset ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_drip_reset ();
+	qc::ad_misc_drip_reset (game::self ());
 	QCPP_DONEG();
 }
 void ad_s_splash1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_s_splash1 ();
+	qc::ad_s_splash1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_s_splash2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_s_splash2 ();
+	qc::ad_s_splash2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_s_splash3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_s_splash3 ();
+	qc::ad_s_splash3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_s_splash4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_s_splash4 ();
+	qc::ad_s_splash4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_s_splash5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_s_splash5 ();
+	qc::ad_s_splash5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_s_splash6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_s_splash6 ();
+	qc::ad_s_splash6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_drip_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_drip_touch ();
+	qc::ad_misc_drip_touch (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_drip_water ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_drip_water ();
+	qc::ad_misc_drip_water (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_drip_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_drip_spawn ();
+	qc::ad_misc_drip_spawn (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_drip_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_drip_on ();
+	qc::ad_misc_drip_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_drip ()
@@ -4895,19 +4842,19 @@ void ad_fx_drip ()
 void ad_misc_smoke_model ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_smoke_model ();
+	qc::ad_misc_smoke_model (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_smoke_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_smoke_on ();
+	qc::ad_misc_smoke_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_smoke_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_smoke_off ();
+	qc::ad_misc_smoke_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_smoke_setup ()
@@ -4919,31 +4866,31 @@ void ad_misc_smoke_setup ()
 void ad_misc_smoke ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_smoke ();
+	qc::ad_misc_smoke (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_sparks_fade1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_sparks_fade1 ();
+	qc::ad_misc_sparks_fade1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_sparks_fade2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_sparks_fade2 ();
+	qc::ad_misc_sparks_fade2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_sparks_fade3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_sparks_fade3 ();
+	qc::ad_misc_sparks_fade3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_sparks_fade4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_sparks_fade4 ();
+	qc::ad_misc_sparks_fade4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_spark_switchoff ()
@@ -4961,7 +4908,7 @@ void ad_misc_spark_spawn ()
 void ad_misc_spark_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_spark_on ();
+	qc::ad_misc_spark_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_spark ()
@@ -4973,49 +4920,49 @@ void ad_misc_spark ()
 void ad_misc_shake_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_shake_think ();
+	qc::ad_misc_shake_think (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_shake_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_shake_on ();
+	qc::ad_misc_shake_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_shake ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_shake ();
+	qc::ad_misc_shake (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_screenshake ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_screenshake ();
+	qc::ad_info_screenshake (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_marshlight_move ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_marshlight_move ();
+	qc::ad_misc_marshlight_move (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_marshlight_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_marshlight_spawn ();
+	qc::ad_misc_marshlight_spawn (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_marshlight_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_marshlight_on ();
+	qc::ad_misc_marshlight_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_marshlight_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_marshlight_off ();
+	qc::ad_misc_marshlight_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_marshlight ()
@@ -5033,13 +4980,13 @@ void ad_light_marsh ()
 void ad_misc_deadbody_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_deadbody_on ();
+	qc::ad_misc_deadbody_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_deadbody_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_deadbody_off ();
+	qc::ad_misc_deadbody_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_deadbody_setup ()
@@ -5069,31 +5016,31 @@ void ad_misc_dknight ()
 void ad_misc_builtineffects_fire ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_builtineffects_fire ();
+	qc::ad_misc_builtineffects_fire (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_builtineffects_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_builtineffects_use ();
+	qc::ad_misc_builtineffects_use (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_builtineffects_reset ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_builtineffects_reset ();
+	qc::ad_misc_builtineffects_reset (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_builtineffects_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_builtineffects_setup ();
+	qc::ad_misc_builtineffects_setup (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_builtineffects ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_builtineffects ();
+	qc::ad_misc_builtineffects (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_corpse_die ()
@@ -5105,19 +5052,19 @@ void ad_misc_corpse_die ()
 void ad_misc_corpse_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_corpse_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_misc_corpse_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_misc_corpse_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_corpse_on ();
+	qc::ad_misc_corpse_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_corpse_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_corpse_off ();
+	qc::ad_misc_corpse_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_corpse_setup ()

@@ -151,7 +151,7 @@ float VR_AGPT2_Blow (Ent g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::v
 		// p.weapon = WID_SWORD;
 		Ent (p).set (&qfields::weapon, 13.0f);
 		// entity b = VR_Blow(cVR_MainHand);
-		b = qc::VR_Blow(G->TRUE_).ofs ();
+		b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 		// b.mh_n = 2;
 		Ent (b).set (&qfields::mh_n, 2.0f);
 		// b.mh_pp[0] = c0 - along * 26;
@@ -572,7 +572,7 @@ void VR_AGPar_Test ()
 		// self.classname = "monster_ogre";
 		game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
 		// monster_ogre();
-		qc::monster_ogre();
+		qc::monster_ogre(game::self ());
 		// self.angles_y = vectoyaw(g.origin - self.origin);
 		bi::vectoyaw (E(g_)->origin - E(G->self)->origin);
 		QSETF(G->self, fld::angles_y, 719333, F(OFS_RETURN));

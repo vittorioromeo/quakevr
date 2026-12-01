@@ -448,13 +448,13 @@ float VR_Stealth_Walks (Ent m)
 }
 
 // vr_stealth.qc:148
-void VR_Stealth_Found ()
+void VR_Stealth_Found (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_Found);
 	bool t0;
 	// if(VR_Stealth_AD(self))
-	t0 = qc::VR_Stealth_AD(G->self) != 0.0f;
+	t0 = qc::VR_Stealth_AD(self) != 0.0f;
 	if (t0)
 	{
 		// VR_AD_StealthFound();
@@ -463,12 +463,12 @@ void VR_Stealth_Found ()
 		return;
 	}
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(self);
 	// };
 }
 
 // vr_stealth.qc:159
-float VR_Stealth_MeterOn ()
+float VR_Stealth_MeterOn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_MeterOn);
@@ -477,7 +477,7 @@ float VR_Stealth_MeterOn ()
 	t0 = qbi::cvar_hget(G->cvarh_vr_stealth_meter);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Stealth_Applies(G->self);
+		F(OFS_RETURN) = qc::VR_Stealth_Applies(self);
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -772,7 +772,7 @@ float VR_Stealth_TrailNav (Ent m)
 }
 
 // vr_stealth.qc:285
-float VR_Stealth_GateSight ()
+float VR_Stealth_GateSight (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_GateSight);
@@ -781,7 +781,7 @@ float VR_Stealth_GateSight ()
 	t0 = qbi::cvar_hget(G->cvarh_vr_stealth_gates);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Stealth_MeterOn();
+		F(OFS_RETURN) = qc::VR_Stealth_MeterOn(self);
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -900,11 +900,10 @@ void VR_Stealth_Crossed (Ent m, glm::vec3 xFrom, float xYaw, float xFace, float 
 }
 
 // vr_stealth.qc:354
-void VR_Stealth_ChaseGate (float dist)
+void VR_Stealth_ChaseGate (Ent self, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_ChaseGate);
-	const Ent self = game::self ();
 	float via, t0;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int goal;
@@ -921,10 +920,10 @@ void VR_Stealth_ChaseGate (float dist)
 	{
 		t1 = QI(self->goalentity == self->stl_marker);
 	}
-	if ((t0 && QF(t1)) && qc::VR_Stealth_TrailNav(G->self))
+	if ((t0 && QF(t1)) && qc::VR_Stealth_TrailNav(self))
 	{
 		// VR_AI_MoveToGoal(dist); // (on along his trail through the teleporter he is seen through: VR_Stealth_LoseNow)
-		qc::VR_AI_MoveToGoal(dist);
+		qc::VR_AI_MoveToGoal(self, dist);
 		// return;
 		return;
 	}
@@ -932,7 +931,7 @@ void VR_Stealth_ChaseGate (float dist)
 	t0 = via > 0.0f;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_NAV_Step(dist);
+		F(OFS_RETURN) = qc::VR_NAV_Step(self, dist);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
@@ -943,7 +942,7 @@ void VR_Stealth_ChaseGate (float dist)
 	if (via <= 0.0f)
 	{
 		// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 		self.set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - self->origin));
 		// ChangeYaw();
 		bi::ChangeYaw ();
@@ -954,7 +953,7 @@ void VR_Stealth_ChaseGate (float dist)
 	goal = self->goalentity.ofs ();
 	// self.goalentity = VR_Stealth_MarkerAt(self, VR_Stealth_WayTo(VEC_ORIGIN, via));
 	QSETV(OFS_RETURN, qc::VR_Stealth_WayTo(G->VEC_ORIGIN_, via));
-	I(OFS_RETURN) = qc::VR_Stealth_MarkerAt(G->self, QV(OFS_RETURN)).ofs ();
+	I(OFS_RETURN) = qc::VR_Stealth_MarkerAt(self, QV(OFS_RETURN)).ofs ();
 	self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 	// movetogoal(dist);
 	bi::movetogoal (dist);
@@ -964,15 +963,14 @@ void VR_Stealth_ChaseGate (float dist)
 }
 
 // vr_stealth.qc:382
-void VR_Stealth_MarkerThink ()
+void VR_Stealth_MarkerThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_MarkerThink);
-	const Ent self = game::self ();
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(self.owner.stl_marker != self || self.owner.health <= 0)
-	t0 = QI(E(self->owner)->stl_marker != G->self);
+	t0 = QI(E(self->owner)->stl_marker != self);
 	if (!t0)
 	{
 		t1 = QI(E(self->owner)->health <= 0.0f);
@@ -980,7 +978,7 @@ void VR_Stealth_MarkerThink ()
 	if (QF(t0) || QF(t1))
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -1534,7 +1532,7 @@ void VR_Stealth_Share (Ent ev)
 						{
 							ternary_77519 = m;
 						}
-						F(OFS_RETURN) = qc::infront(Ent (ternary_77519));
+						F(OFS_RETURN) = qc::infront(game::self (), Ent (ternary_77519));
 					}
 					sees = t0 && F(OFS_RETURN);
 					// self = os;
@@ -1791,24 +1789,23 @@ void VR_Stealth_Spot (Ent m, Ent p)
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, p);
 	// VR_Stealth_Found();
-	qc::VR_Stealth_Found();
+	qc::VR_Stealth_Found(game::self ());
 	// self = os;
 	// };
 }
 
 // vr_stealth.qc:717
-void VR_Stealth_Hostile ()
+void VR_Stealth_Hostile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_Hostile);
-	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 v0;
 	// if(self.stl_state == STL_ALERT)
 	if (self->stl_state == G->TRUE_)
 	{
 		// VR_Stealth_SetPath(self, self.stl_post_goal);
-		qc::VR_Stealth_SetPath(G->self, self->stl_post_goal);
+		qc::VR_Stealth_SetPath(self, self->stl_post_goal);
 	}
 	// self.stl_state = STL_IDLE;
 	self.set (&qfields::stl_state, 0.0f);
@@ -1845,7 +1842,7 @@ void VR_Stealth_Hostile ()
 		self.set (&qfields::stl_trail_gate, G->world);
 	}
 	// if(!VR_Stealth_Applies(self) || self.enemy.classname != "player")
-	if (!qc::VR_Stealth_Applies(G->self) || QCPP_SNE(E(self->enemy)->classname, QSTR(53483, "player")))
+	if (!qc::VR_Stealth_Applies(self) || QCPP_SNE(E(self->enemy)->classname, QSTR(53483, "player")))
 	{
 		// return;
 		return;
@@ -1858,9 +1855,9 @@ void VR_Stealth_Hostile ()
 		bi::floattext (self->origin + glm::vec3(0.0f, 0.0f, 40.0f), QSTRS(55954, "!"), glm::vec3(1.0f, 0.200000003f, 0.100000001f), 1.0f);
 	}
 	// VR_Stealth_Log(self, "hostile");
-	qc::VR_Stealth_Log(G->self, QSTRS(55958, "hostile"));
+	qc::VR_Stealth_Log(self, QSTRS(55958, "hostile"));
 	// VR_Stealth_ShareLater(self, TRUE, self.enemy);
-	qc::VR_Stealth_ShareLater(G->self, G->TRUE_, self->enemy);
+	qc::VR_Stealth_ShareLater(self, G->TRUE_, self->enemy);
 	// };
 }
 
@@ -1997,7 +1994,7 @@ float VR_Stealth_SeeNow (Ent client)
 	float d, far_, nearShare, ternary, dot, facing, ternary_77509, ternary_77510, light, ternary_77512, rate, ternary_77514, ternary_77515, dt, t0;
 	glm::vec3 eye, v0;
 	// if(!visible(client))
-	t0 = qc::visible(client);
+	t0 = qc::visible(self, client);
 	if (!QI(t0))
 	{
 		// return FALSE;
@@ -2006,7 +2003,7 @@ float VR_Stealth_SeeNow (Ent client)
 	// vector eye = self.origin + self.view_ofs;
 	eye = self->origin + self->view_ofs;
 	// float d = vlen(VR_AI_Origin(client) + client.view_ofs - eye);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(client));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, client));
 	d = qbi::vlen((QV(OFS_RETURN) + E(client)->view_ofs) - eye);
 	// float far = cvar_hget(cvarh_vr_stealth_sight_range);
 	far_ = qbi::cvar_hget(G->cvarh_vr_stealth_sight_range);
@@ -2032,7 +2029,7 @@ float VR_Stealth_SeeNow (Ent client)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// float dot = normalize(VR_AI_Origin(client) - self.origin) * v_forward;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(client));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, client));
 	QSETV(OFS_RETURN, qbi::normalize(QV(OFS_RETURN) - self->origin));
 	dot = qdot(QV(OFS_RETURN), G->v_forward);
 	// float facing = dot > 0.3 ? 1 : (dot > -0.3 ? cvar_hget(cvarh_vr_stealth_peripheral) : 0);
@@ -2162,7 +2159,7 @@ float VR_Stealth_SeeNow (Ent client)
 		// self.enemy = client;
 		self.set (&qfields::enemy, client);
 		// VR_Stealth_Found();
-		qc::VR_Stealth_Found();
+		qc::VR_Stealth_Found(self);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2180,7 +2177,7 @@ float VR_Stealth_SeeNow (Ent client)
 		if (t0 && F(OFS_RETURN))
 		{
 			// VR_Stealth_AlertVia(self, VR_AI_Origin(client), VR_Stealth_Via(self.vr_ai_gate), STL_A_GLIMPSE, 1, TRUE);
-			v0 = qc::VR_AI_Origin(client);
+			v0 = qc::VR_AI_Origin(self, client);
 			F(OFS_RETURN) = qc::VR_Stealth_Via(self->vr_ai_gate);
 			qc::VR_Stealth_AlertVia(G->self, v0, F(OFS_RETURN), G->MOVETYPE_BOUNCE_, 1.0f, G->TRUE_);
 			// return FALSE;
@@ -2338,7 +2335,7 @@ void ambushHears (int e, glm::vec3 org, float range, int src, float kind, float 
 	const game::Ent was = G->self;
 	G->self = m;
 	const bool seen = d <= quakeNear && !((int)s->flags & flNotarget) && !((int)s->items & itInvisibility) &&
-					  qc::visible (Ent (src)) != 0.0f;
+					  qc::visible (game::self (), Ent (src)) != 0.0f;
 	G->self = was;
 	if (seen)
 		qc::VR_Stealth_Spot (Ent (e), Ent (src));
@@ -2605,11 +2602,10 @@ void VR_Stealth_Tick ()
 }
 
 // vr_stealth.qc:1059
-void VR_Stealth_Turn ()
+void VR_Stealth_Turn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_Turn);
-	const Ent self = game::self ();
 	float ys, t0;
 	// float ys = self.yaw_speed;
 	ys = self->yaw_speed;
@@ -2817,7 +2813,7 @@ float VR_Stealth_ScoutWalk (float dist)
 	// self.goalentity = k;
 	self.set (&qfields::goalentity, Ent (k));
 	// VR_AI_MoveToGoal(dist);
-	qc::VR_AI_MoveToGoal(dist);
+	qc::VR_AI_MoveToGoal(self, dist);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -2860,9 +2856,9 @@ float VR_Stealth_StandNow ()
 			// self.ideal_yaw = self.stl_post_yaw;
 			self.set (&qfields::ideal_yaw, self->stl_post_yaw);
 			// VR_Stealth_Turn();
-			qc::VR_Stealth_Turn();
+			qc::VR_Stealth_Turn(self);
 			// if(FacingIdeal())
-			t0 = qc::FacingIdeal() != 0.0f;
+			t0 = qc::FacingIdeal(self) != 0.0f;
 			if (QI(t0))
 			{
 				// self.stl_settle = 0;
@@ -2887,9 +2883,9 @@ float VR_Stealth_StandNow ()
 		// self.ideal_yaw = vectoyaw(self.stl_point - self.origin);
 		self.set (&qfields::ideal_yaw, bi::vectoyaw (self->stl_point - self->origin));
 		// VR_Stealth_Turn();
-		qc::VR_Stealth_Turn();
+		qc::VR_Stealth_Turn(self);
 		// if(FacingIdeal() || time - self.stl_phase_time > 2.5)
-		t0 = qc::FacingIdeal();
+		t0 = qc::FacingIdeal(self);
 		t2 = QI(t0 != 0.0f);
 		if (!t2)
 		{
@@ -2995,7 +2991,7 @@ float VR_Stealth_StandNow ()
 			self.set (&qfields::ideal_yaw, bi::anglemod (t0 + (QF(t2) * 120.0f)));
 		}
 		// VR_Stealth_Turn();
-		qc::VR_Stealth_Turn();
+		qc::VR_Stealth_Turn(self);
 		// if(time - self.stl_phase_time > howLong)
 		if ((G->time - self->stl_phase_time) > howLong)
 		{
@@ -3224,7 +3220,7 @@ float VR_Stealth_WalkNow (float dist)
 		self.set (&qfields::goalentity, qc::VR_Stealth_MarkerAt(G->self, goal));
 	}
 	// VR_AI_MoveToGoal(dist); // (round the props in its way: vr_ai_props.qc)
-	qc::VR_AI_MoveToGoal(dist);
+	qc::VR_AI_MoveToGoal(self, dist);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -4117,7 +4113,7 @@ float VR_Stealth_LoseNow (float xVis)
 		if (QF(t0) && F(OFS_RETURN))
 		{
 			// self.stl_lost_at = VR_AI_Origin(self.enemy);
-			QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+			QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 			self.set (&qfields::stl_lost_at, QV(OFS_RETURN));
 			// self.stl_lost_via = VR_Stealth_Via(self.vr_ai_gate);
 			F(OFS_RETURN) = qc::VR_Stealth_Via(self->vr_ai_gate);
@@ -4616,7 +4612,7 @@ void VR_Stealth_NoiseGates (glm::vec3 org, float range, Ent src, float kind, flo
 										t0 = t0 && t1;
 										if (QI(t0))
 										{
-											F(OFS_RETURN) = qc::visible(src);
+											F(OFS_RETURN) = qc::visible(game::self (), src);
 										}
 										spotted = t0 && F(OFS_RETURN);
 										// self = os;
@@ -4841,7 +4837,7 @@ void VR_Stealth_NoiseThinkNow ()
 							t0 = QI(QF(t0) && t1);
 							if (t0)
 							{
-								F(OFS_RETURN) = qc::visible(Ent (src));
+								F(OFS_RETURN) = qc::visible(game::self (), Ent (src));
 							}
 							spotted = QF(t0) && F(OFS_RETURN);
 							// self = ev;
@@ -5664,13 +5660,13 @@ void VR_Stealth_Walks ()
 void VR_Stealth_Found ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Stealth_Found ();
+	qc::VR_Stealth_Found (game::self ());
 	QCPP_DONEG();
 }
 void VR_Stealth_MeterOn ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Stealth_MeterOn ();
+	F(OFS_RETURN) = qc::VR_Stealth_MeterOn (game::self ());
 }
 void VR_Stealth_Hearing ()
 {
@@ -5712,7 +5708,7 @@ void VR_Stealth_TrailNav ()
 void VR_Stealth_GateSight ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Stealth_GateSight ();
+	F(OFS_RETURN) = qc::VR_Stealth_GateSight (game::self ());
 }
 void VR_Stealth_Carried ()
 {
@@ -5734,13 +5730,13 @@ void VR_Stealth_Crossed ()
 void VR_Stealth_ChaseGate ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Stealth_ChaseGate (F(OFS_PARM0));
+	qc::VR_Stealth_ChaseGate (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_Stealth_MarkerThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Stealth_MarkerThink ();
+	qc::VR_Stealth_MarkerThink (game::self ());
 	QCPP_DONEG();
 }
 void VR_Stealth_MarkerAt ()
@@ -5823,7 +5819,7 @@ void VR_Stealth_Spot ()
 void VR_Stealth_Hostile ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Stealth_Hostile ();
+	qc::VR_Stealth_Hostile (game::self ());
 	QCPP_DONEG();
 }
 void VR_Stealth_LightOf ()
@@ -5888,7 +5884,7 @@ void VR_Stealth_Tick ()
 void VR_Stealth_Turn ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Stealth_Turn ();
+	qc::VR_Stealth_Turn (game::self ());
 	QCPP_DONEG();
 }
 void VR_Stealth_Molten ()

@@ -39,11 +39,10 @@ namespace qc
 {
 
 // vr_mg_model.qc:29
-void MG_misc_model_think_loop ()
+void MG_misc_model_think_loop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_model_think_loop);
-	const Ent self = game::self ();
 	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if(self.frame == self.cnt)
@@ -58,11 +57,10 @@ void MG_misc_model_think_loop ()
 }
 
 // vr_mg_model.qc:38
-void MG_misc_model_use_loop ()
+void MG_misc_model_use_loop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_model_use_loop);
-	const Ent self = game::self ();
 	float t0;
 	// if(self.spawnflags & MISC_MODEL_ANIMATED_START_OFF)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -74,7 +72,7 @@ void MG_misc_model_use_loop ()
 		// self.think = MG_misc_model_think_loop;
 		self.set (&qfields::think, G->MG_misc_model_think_loop);
 		// MG_misc_model_think_loop();
-		qc::MG_misc_model_think_loop();
+		qc::MG_misc_model_think_loop(self);
 		// }
 		return;
 	}
@@ -88,11 +86,10 @@ void MG_misc_model_use_loop ()
 }
 
 // vr_mg_model.qc:58
-void MG_misc_model_think_once ()
+void MG_misc_model_think_once (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_model_think_once);
-	const Ent self = game::self ();
 	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if(self.frame < self.cnt)
@@ -105,11 +102,10 @@ void MG_misc_model_think_once ()
 }
 
 // vr_mg_model.qc:66
-void MG_misc_model_use_once ()
+void MG_misc_model_use_once (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_model_use_once);
-	const Ent self = game::self ();
 	// self.frame = self.count;
 	self.set (&qfields::frame, self->count);
 	// self.think = MG_misc_model_think_once;
@@ -120,69 +116,69 @@ void MG_misc_model_use_once ()
 }
 
 // vr_mg_model.qc:74
-void misc_model ()
+void misc_model (Ent self)
 {
 	QCPP_ENTERF(1770);
 	float t0, t1;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// if(self.model == "") { objerror("misc_model with no model specified"); }
-	if (QCPP_SEQ(E(G->self)->model, QSTR(53425, "")))
+	if (QCPP_SEQ(E(self)->model, QSTR(53425, "")))
 	{
 		bi::objerror (QSTRS(55455, "misc_model with no model specified"));
 	}
 	// precache_model(self.model);
-	bi::precache_model (E(G->self)->model);
+	bi::precache_model (E(self)->model);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, E(G->self)->model);
+	bi::setmodel (self, E(self)->model);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, E(G->self)->origin);
+	bi::setorigin (self, E(self)->origin);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 149869, 0.0f);
+	QSETF(self, fld::solid, 149869, 0.0f);
 	// if(self.spawnflags == 0)
-	if (E(G->self)->spawnflags == 0.0f)
+	if (E(self)->spawnflags == 0.0f)
 	{
 		// makestatic(self);
-		bi::makestatic (G->self);
+		bi::makestatic (self);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// if(self.cnt < self.frame) { objerror("misc_model with invalid frame range (cnt < frame)"); }
-	if (E(G->self)->cnt < E(G->self)->frame)
+	if (E(self)->cnt < E(self)->frame)
 	{
 		bi::objerror (QSTRS(55456, "misc_model with invalid frame range (cnt < frame)"));
 	}
 	// if(self.targetname == "") { objerror("misc_model with no targetname"); }
-	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(E(self)->targetname, QSTR(53425, "")))
 	{
 		bi::objerror (QSTRS(55457, "misc_model with no targetname"));
 	}
 	// self.count = self.frame;
-	QSETF(G->self, fld::count, 149889, E(G->self)->frame);
+	QSETF(self, fld::count, 149889, E(self)->frame);
 	// if(self.spawnflags & MISC_MODEL_ANIMATED_ONCE)
-	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E(self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.use = MG_misc_model_use_once;
-		QSETI(G->self, fld::use, 149895, G->MG_misc_model_use_once);
+		QSETI(self, fld::use, 149895, G->MG_misc_model_use_once);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(self.spawnflags & (MISC_MODEL_ANIMATED | MISC_MODEL_ANIMATED_START_OFF))
-	if ((float)((int)E(G->self)->spawnflags & (int)5.0f) != 0.0f)
+	if ((float)((int)E(self)->spawnflags & (int)5.0f) != 0.0f)
 	{
 		// self.use = MG_misc_model_use_loop;
-		QSETI(G->self, fld::use, 149902, G->MG_misc_model_use_loop);
+		QSETI(self, fld::use, 149902, G->MG_misc_model_use_loop);
 		// self.spawnflags ^= MISC_MODEL_ANIMATED_START_OFF;
-		t0 = E(G->self)->spawnflags;
+		t0 = E(self)->spawnflags;
 		t1 = (float)((int)t0 & (int)-5.0f);
 		t0 = (float)((int)t1 | (int)(float)((int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ & (int)(-1.0f - t0)));
-		QSETF(G->self, fld::spawnflags, 149909, t0);
+		QSETF(self, fld::spawnflags, 149909, t0);
 		// MG_misc_model_use_loop();
-		qc::MG_misc_model_use_loop();
+		qc::MG_misc_model_use_loop(self);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -195,31 +191,31 @@ namespace qct
 void MG_misc_model_think_loop ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_misc_model_think_loop ();
+	qc::MG_misc_model_think_loop (game::self ());
 	QCPP_DONEG();
 }
 void MG_misc_model_use_loop ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_misc_model_use_loop ();
+	qc::MG_misc_model_use_loop (game::self ());
 	QCPP_DONEG();
 }
 void MG_misc_model_think_once ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_misc_model_think_once ();
+	qc::MG_misc_model_think_once (game::self ());
 	QCPP_DONEG();
 }
 void MG_misc_model_use_once ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_misc_model_use_once ();
+	qc::MG_misc_model_use_once (game::self ());
 	QCPP_DONEG();
 }
 void misc_model ()
 {
 	float *const qg = qcvm->globals;
-	qc::misc_model ();
+	qc::misc_model (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

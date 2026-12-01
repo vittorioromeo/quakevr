@@ -197,10 +197,9 @@ float VR_Knockdown_Held (Ent m)
 }
 
 // vr_knockdown.qc:104
-void VR_Knockdown_SetupOwn (float xChanceH, float xFrame, game::Fn xGetup)
+void VR_Knockdown_SetupOwn (Ent self, float xChanceH, float xFrame, game::Fn xGetup)
 {
 	const FnFrame frame (fnum::VR_Knockdown_SetupOwn);
-	const Ent self = game::self ();
 	// self.vr_kd_chance_h = xChanceH;
 	self.set (&qfields::vr_kd_chance_h, xChanceH);
 	// self.vr_kd_frame = xFrame;
@@ -213,10 +212,9 @@ void VR_Knockdown_SetupOwn (float xChanceH, float xFrame, game::Fn xGetup)
 }
 
 // vr_knockdown.qc:113
-void VR_Knockdown_SetupReverse (float xChanceH, float xLastA, float xFirstA, float xLastB, float xFirstB)
+void VR_Knockdown_SetupReverse (Ent self, float xChanceH, float xLastA, float xFirstA, float xLastB, float xFirstB)
 {
 	const FnFrame frame (fnum::VR_Knockdown_SetupReverse);
-	const Ent self = game::self ();
 	// self.vr_kd_chance_h = xChanceH;
 	self.set (&qfields::vr_kd_chance_h, xChanceH);
 	// self.vr_kd_frame = xLastA;
@@ -231,16 +229,16 @@ void VR_Knockdown_SetupReverse (float xChanceH, float xLastA, float xFirstA, flo
 }
 
 // vr_knockdown.qc:122
-float VR_Knockdown_Interval ()
+float VR_Knockdown_Interval (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Knockdown_Interval);
 	float t0;
 	// return 0.1 / min(10, max(0.1, cvar_hget(cvarh_vr_knockdown_getup_speed) * max(0.1, monstergroupget(self, MGP_GETUP)) *
 	t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_getup_speed);
-	t0 = t0 * qbi::max_(0.100000001f, bi::monstergroupget (G->self, G->IID_ROCKETS_));
+	t0 = t0 * qbi::max_(0.100000001f, bi::monstergroupget (self, G->IID_ROCKETS_));
 	// VR_Attr_Mult(self, VR_ATTR_ST_GETUP)));
-	t0 = t0 * qc::VR_Attr_Mult(G->self, G->IID_WETSUIT_);
+	t0 = t0 * qc::VR_Attr_Mult(self, G->IID_WETSUIT_);
 	t0 = 0.100000001f / qbi::min_(10.0f, qbi::max_(0.100000001f, t0));
 	return t0;
 }
@@ -533,11 +531,10 @@ void VR_Knockdown_FastForwardDeath ()
 }
 
 // vr_knockdown.qc:259
-void VR_Knockdown_EaseDummy ()
+void VR_Knockdown_EaseDummy (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Knockdown_EaseDummy);
-	const Ent self = game::self ();
 	int t0;
 	// self.think = vr_dummy_think;
 	self.set (&qfields::think, G->vr_dummy_think);
@@ -556,11 +553,10 @@ void VR_Knockdown_EaseDummy ()
 }
 
 // vr_knockdown.qc:272
-void VR_Knockdown_Reverse ()
+void VR_Knockdown_Reverse (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Knockdown_Reverse);
-	const Ent self = game::self ();
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.health <= 0 || self.vr_knockdown != 2)
@@ -584,20 +580,20 @@ void VR_Knockdown_Reverse ()
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// if(VR_IsDummy(self)) // (the training dummy: no AI, back to its training pose; VR_Knockdown_Stand)
-		t0 = qc::VR_IsDummy(G->self) != 0.0f;
+		t0 = qc::VR_IsDummy(self) != 0.0f;
 		if (QI(t0))
 		{
 			// VR_Knockdown_EaseDummy();
-			qc::VR_Knockdown_EaseDummy();
+			qc::VR_Knockdown_EaseDummy(self);
 			// return;
 			return;
 		}
 		// if(VR_AD_Code(self))
-		t0 = qc::VR_AD_Code(G->self) != 0.0f;
+		t0 = qc::VR_AD_Code(self) != 0.0f;
 		if (QI(t0))
 		{
 			// VR_AD_RunNow(); // AD support: AD's monsters run by AD's th_run (vr_ad_monsters.qc)
-			qc::VR_AD_RunNow();
+			qc::VR_AD_RunNow(self);
 		}
 		// return;
 		return;
@@ -607,7 +603,7 @@ void VR_Knockdown_Reverse ()
 	// self.think = VR_Knockdown_Reverse;
 	self.set (&qfields::think, G->VR_Knockdown_Reverse);
 	// self.nextthink = time + VR_Knockdown_Interval();
-	F(OFS_RETURN) = qc::VR_Knockdown_Interval();
+	F(OFS_RETURN) = qc::VR_Knockdown_Interval(self);
 	self.set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// };
 }
@@ -664,7 +660,7 @@ void VR_Knockdown_Step ()
 		if (QI(t0))
 		{
 			// VR_Knockdown_EaseDummy();
-			qc::VR_Knockdown_EaseDummy();
+			qc::VR_Knockdown_EaseDummy(game::self ());
 			// self.nextthink = time + 0.05;
 			game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 		}
@@ -676,32 +672,31 @@ void VR_Knockdown_Step ()
 	// self.think = VR_Knockdown_Step;
 	game::self ().set (&qfields::think, G->VR_Knockdown_Step);
 	// self.nextthink = time + VR_Knockdown_Interval();
-	F(OFS_RETURN) = qc::VR_Knockdown_Interval();
+	F(OFS_RETURN) = qc::VR_Knockdown_Interval(game::self ());
 	game::self ().set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// };
 }
 
 // vr_knockdown.qc:331
-void VR_Knockdown_Upright ()
+void VR_Knockdown_Upright (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Knockdown_Upright);
-	const Ent self = game::self ();
 	int t0;
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = self.vr_kd_movetype;
 	self.set (&qfields::movetype, self->vr_kd_movetype);
 	// setsize(self, self.vr_kd_mins, self.vr_kd_maxs);
-	bi::setsize (G->self, self->vr_kd_mins, self->vr_kd_maxs);
+	bi::setsize (self, self->vr_kd_mins, self->vr_kd_maxs);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.flags = self.flags | FL_ONGROUND;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_ONGROUND_));
 	// tracebox(self.origin, self.mins, self.maxs, self.origin - '0 0 2', FALSE, self);
-	bi::tracebox (self->origin, self->mins, self->maxs, self->origin - glm::vec3(0.0f, 0.0f, 2.0f), G->cVR_OffHand, G->self);
+	bi::tracebox (self->origin, self->mins, self->maxs, self->origin - glm::vec3(0.0f, 0.0f, 2.0f), G->cVR_OffHand, self);
 	// if(trace_fraction >= 1 && !trace_startsolid)
 	if ((G->trace_fraction >= 1.0f) && (!G->trace_startsolid))
 	{
@@ -713,24 +708,23 @@ void VR_Knockdown_Upright ()
 }
 
 // vr_knockdown.qc:349
-void VR_Knockdown_Afoot (game::Str xWhat)
+void VR_Knockdown_Afoot (Ent self, game::Str xWhat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Knockdown_Afoot);
-	const Ent self = game::self ();
 	int t0;
 	// VR_Knockdown_Upright();
-	qc::VR_Knockdown_Upright();
+	qc::VR_Knockdown_Upright(self);
 	// self.vr_knockdown = 0;
 	self.set (&qfields::vr_knockdown, 0.0f);
 	// self.vr_kd_stagger = 0;
 	self.set (&qfields::vr_kd_stagger, 0.0f);
 	// VR_Manhandle_Shaken(self); // (just back on its feet: a hand's hold may knock it down again a moment)
-	qc::VR_Manhandle_Shaken(G->self);
+	qc::VR_Manhandle_Shaken(self);
 	// self.think = self.th_run;
 	self.set (&qfields::think, self->th_run);
 	// if(VR_IsDummy(self))
-	t0 = QI(qc::VR_IsDummy(G->self) != 0.0f);
+	t0 = QI(qc::VR_IsDummy(self) != 0.0f);
 	if (t0)
 	{
 		// self.think = vr_dummy_think;
@@ -743,11 +737,11 @@ void VR_Knockdown_Afoot (game::Str xWhat)
 	}
 	else
 	{
-		t0 = QI(qc::VR_AD_Code(G->self) != 0.0f);
+		t0 = QI(qc::VR_AD_Code(self) != 0.0f);
 		if (t0)
 		{
 			// VR_AD_RunNow(); // AD support: AD's monsters run by AD's th_run (its own th_run none: it stood frozen)
-			qc::VR_AD_RunNow();
+			qc::VR_AD_RunNow(self);
 			// else if(!self.think)
 		}
 		else if (!self->think)
@@ -784,7 +778,7 @@ void VR_Knockdown_Stand (float xWhich)
 	// self.vr_knockdown = 2;
 	game::self ().set (&qfields::vr_knockdown, 2.0f);
 	// VR_Knockdown_Upright();
-	qc::VR_Knockdown_Upright();
+	qc::VR_Knockdown_Upright(game::self ());
 	// if(VR_IsDummy(self) && self.vr_kd_getup && !self.vr_dummy_th_run)
 	t0 = QI(qc::VR_IsDummy(G->self));
 	t1 = E(G->self)->vr_kd_getup.bits ();
@@ -796,7 +790,7 @@ void VR_Knockdown_Stand (float xWhich)
 	if (QF(t0) && t1)
 	{
 		// VR_Knockdown_Afoot("returns to its training pose");
-		qc::VR_Knockdown_Afoot(QSTRS(63732, "returns to its training pose"));
+		qc::VR_Knockdown_Afoot(game::self (), QSTRS(63732, "returns to its training pose"));
 		// return;
 		return;
 	}
@@ -840,7 +834,7 @@ void VR_Knockdown_Stand (float xWhich)
 	// self.think = VR_Knockdown_Reverse;
 	game::self ().set (&qfields::think, G->VR_Knockdown_Reverse);
 	// self.nextthink = time + VR_Knockdown_Interval();
-	F(OFS_RETURN) = qc::VR_Knockdown_Interval();
+	F(OFS_RETURN) = qc::VR_Knockdown_Interval(game::self ());
 	game::self ().set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// };
 }
@@ -910,7 +904,7 @@ void VR_Knockdown_Think ()
 				bi::dprint (bi::sprintf (QSTRS(63734, "parry interrupt: %s recovered (a ragdoll's stagger, %.2f s)\n"), E(G->self)->classname.bits (), G->time - E(G->self)->vr_kd_since));
 			}
 			// VR_Knockdown_Afoot("recovers from its stagger");
-			qc::VR_Knockdown_Afoot(QSTRS(63735, "recovers from its stagger"));
+			qc::VR_Knockdown_Afoot(game::self (), QSTRS(63735, "recovers from its stagger"));
 			// return;
 			return;
 		}
@@ -1050,7 +1044,7 @@ void VR_Knockdown_Think ()
 	if (which >= 3.0f)
 	{
 		// VR_Knockdown_Afoot("rises through its get-up");
-		qc::VR_Knockdown_Afoot(QSTRS(63740, "rises through its get-up"));
+		qc::VR_Knockdown_Afoot(game::self (), QSTRS(63740, "rises through its get-up"));
 		// return;
 		return;
 	}
@@ -2230,7 +2224,7 @@ float VR_Knockdown_GetUpShove (Ent e, glm::vec3 xForward, float xPush)
 }
 
 // vr_knockdown.qc:1064
-void VR_Knockdown_WhyNot (Ent m)
+void VR_Knockdown_WhyNot (Ent self, Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Knockdown_WhyNot);
@@ -2261,7 +2255,7 @@ void VR_Knockdown_WhyNot (Ent m)
 	t5 = qc::VR_Stamina_On() != 0.0f;
 	if (QI(t5))
 	{
-		t5 = qc::VR_Stamina_Left(G->self);
+		t5 = qc::VR_Stamina_Left(self);
 		ternary = t5;
 	}
 	else
@@ -2399,19 +2393,19 @@ void VR_Knockdown_Held ()
 void VR_Knockdown_SetupOwn ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Knockdown_SetupOwn (F(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
+	qc::VR_Knockdown_SetupOwn (game::self (), F(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_Knockdown_SetupReverse ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Knockdown_SetupReverse (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	qc::VR_Knockdown_SetupReverse (game::self (), F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 	QCPP_DONEG();
 }
 void VR_Knockdown_Interval ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Knockdown_Interval ();
+	F(OFS_RETURN) = qc::VR_Knockdown_Interval (game::self ());
 }
 void VR_Knockdown_RemoveBody ()
 {
@@ -2438,13 +2432,13 @@ void VR_Knockdown_FastForwardDeath ()
 void VR_Knockdown_EaseDummy ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Knockdown_EaseDummy ();
+	qc::VR_Knockdown_EaseDummy (game::self ());
 	QCPP_DONEG();
 }
 void VR_Knockdown_Reverse ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Knockdown_Reverse ();
+	qc::VR_Knockdown_Reverse (game::self ());
 	QCPP_DONEG();
 }
 void VR_Knockdown_Step ()
@@ -2456,13 +2450,13 @@ void VR_Knockdown_Step ()
 void VR_Knockdown_Upright ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Knockdown_Upright ();
+	qc::VR_Knockdown_Upright (game::self ());
 	QCPP_DONEG();
 }
 void VR_Knockdown_Afoot ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Knockdown_Afoot (game::Str (I(OFS_PARM0)));
+	qc::VR_Knockdown_Afoot (game::self (), game::Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Knockdown_Stand ()
@@ -2525,7 +2519,7 @@ void VR_Knockdown_GetUpShove ()
 void VR_Knockdown_WhyNot ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Knockdown_WhyNot (Ent (I(OFS_PARM0)));
+	qc::VR_Knockdown_WhyNot (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

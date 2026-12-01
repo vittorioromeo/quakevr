@@ -7,9 +7,7 @@
 
 struct qgv_vr_revgrip
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[587];
+	int _0[616];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618

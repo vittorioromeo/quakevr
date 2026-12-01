@@ -6147,11 +6147,10 @@ float VR_RPK_Protected (Ent e)
 }
 
 // vr_run_pickups.qc:244
-void VR_RunPickups_ItemSpawned ()
+void VR_RunPickups_ItemSpawned (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunPickups_ItemSpawned);
-	const Ent self = game::self ();
 	float r, ternary, t0;
 	// if(vr_rpk_busy || vr_spawn_live) return;
 	if (G->vr_rpk_busy || G->vr_spawn_live)
@@ -6159,7 +6158,7 @@ void VR_RunPickups_ItemSpawned ()
 		return;
 	}
 	// float r = VR_RPK_RowOf(self);
-	r = qc::VR_RPK_RowOf(G->self);
+	r = qc::VR_RPK_RowOf(self);
 	// if(r < 0) return;
 	if (r < 0.0f)
 	{
@@ -6179,7 +6178,7 @@ void VR_RunPickups_ItemSpawned ()
 		return;
 	}
 	// self.vr_rpk_row = VR_RPK_Protected(self) ? -(r + 1) : r + 1;
-	t0 = qc::VR_RPK_Protected(G->self) != 0.0f;
+	t0 = qc::VR_RPK_Protected(self) != 0.0f;
 	if (QI(t0))
 	{
 		ternary = 0.0f - (r + 1.0f);
@@ -6823,7 +6822,7 @@ void VR_RPK_Protected ()
 void VR_RunPickups_ItemSpawned ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RunPickups_ItemSpawned ();
+	qc::VR_RunPickups_ItemSpawned (game::self ());
 	QCPP_DONEG();
 }
 void VR_RPK_Roll ()

@@ -488,7 +488,7 @@ void VR_WaterZap_TestFrame ()
 				{
 					const SelfScope selfScope{Ent (p)};
 					// vector ahead = VRGetWeaponFireRotFwd(cVR_MainHand);
-					ahead = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+					ahead = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
 					// vector head = VRGetMuzzlePos(cVR_MainHand);
 					head = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
 					// self = held;

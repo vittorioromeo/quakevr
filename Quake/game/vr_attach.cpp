@@ -142,7 +142,7 @@ void VR_Attach_Ammo (Ent p)
 	// self = p;
 	const SelfScope selfScope (p);
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo();
+	qc::W_SetCurrentAmmo(game::self ());
 	// self = oldSelf;
 	// };
 }
@@ -412,7 +412,7 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 	{
 		const SelfScope selfScope{Ent (e)};
 		// vr_bayonet(); // (it lies where it is put below: its spawn's drop to the floor undone)
-		qc::vr_bayonet();
+		qc::vr_bayonet(game::self ());
 		// self = oldSelf;
 	}
 	// vector a = VRGetEntHandRot(p, xByKey ? xHand : g);

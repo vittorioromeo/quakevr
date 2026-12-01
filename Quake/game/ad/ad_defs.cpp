@@ -37,11 +37,10 @@ namespace qc
 {
 
 // ad/ad_defs.qc:224
-float ad_walkmove (float ad_yaw, float ad_dist)
+float ad_walkmove (Ent self, float ad_yaw, float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_walkmove);
-	const Ent self = game::self ();
 	// if (self.ad_attack_state == ad_AS_TURRET) return ad_FALSE;
 	if (self->ad_attack_state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
@@ -62,11 +61,10 @@ float ad_walkmove (float ad_yaw, float ad_dist)
 }
 
 // ad/ad_defs.qc:231
-void ad_movetogoal (float ad_step)
+void ad_movetogoal (Ent self, float ad_step)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_movetogoal);
-	const Ent self = game::self ();
 	// self.ad_lastorigin = self.origin;
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// if (self.ad_attack_state == ad_AS_TURRET) return;
@@ -178,12 +176,12 @@ namespace qct
 void ad_walkmove ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_walkmove (F(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::ad_walkmove (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 }
 void ad_movetogoal ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_movetogoal (F(OFS_PARM0));
+	qc::ad_movetogoal (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_centerprint ()

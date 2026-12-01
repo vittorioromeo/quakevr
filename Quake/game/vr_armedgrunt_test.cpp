@@ -560,7 +560,7 @@ void VR_AGT_Hunt (Ent g_)
 	// self.enemy = vr_agt_player;
 	game::self ().set (&qfields::enemy, G->vr_agt_player);
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(game::self ());
 	// self = oldself;
 	// };
 }

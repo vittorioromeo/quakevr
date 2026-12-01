@@ -137,7 +137,7 @@ void VR_EF_Begin (float xAsk)
 }
 
 // vr_embedfire_test.qc:76
-void VR_EF_Next ()
+void VR_EF_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_Next);
@@ -146,19 +146,19 @@ void VR_EF_Next ()
 	// VR_EF_To(0);
 	qc::VR_EF_To (0.0f);
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase ();
+	qc::VR_EH_NextCase (self);
 	// };
 }
 
 // vr_embedfire_test.qc:84
-void VR_EF_Note ()
+void VR_EF_Note (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_Note);
 	float ternary;
 	int p;
 	// entity p = self;
-	p = G->self.ofs ();
+	p = self.ofs ();
 	// vr_ef_cells = p.ammo_cells;
 	G->vr_ef_cells = E(p)->ammo_cells;
 	// vr_ef_health = vr_et_m != world ? vr_et_m.health : 0;
@@ -272,7 +272,7 @@ float VR_EF_Stab (float t)
 	t0 = G->vr_et_s == 4.0f;
 	if (QI(t0))
 	{
-		I(OFS_RETURN) = qc::VR_EH_Blade().ofs ();
+		I(OFS_RETURN) = qc::VR_EH_Blade(game::self ()).ofs ();
 		t1 = (I(OFS_RETURN) != G->world.ofs ()) || (t > 0.899999976f);
 	}
 	if (t0 && t1)
@@ -285,7 +285,7 @@ float VR_EF_Stab (float t)
 }
 
 // vr_embedfire_test.qc:149
-void VR_EF_ShotCheck (Ent w, float xProp)
+void VR_EF_ShotCheck (Ent self, Ent w, float xProp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_ShotCheck);
@@ -294,7 +294,7 @@ void VR_EF_ShotCheck (Ent w, float xProp)
 	int p, ternary_77505;
 	glm::vec3 m;
 	// entity p = self;
-	p = G->self.ofs ();
+	p = self.ofs ();
 	// float shots = dw_variant_shots - vr_ef_shots;
 	shots = G->dw_variant_shots - G->vr_ef_shots;
 	// float pshots = vr_pfire_shots - vr_ef_pshots;
@@ -391,7 +391,7 @@ void VR_EF_Frame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// float full = max(0.05, cvar_hget(cvarh_vr_dw_lance_charge));
 	full = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_dw_lance_charge));
 	// if(vr_et_case > (vr_ef_flat ? 2 : 3))
@@ -432,7 +432,7 @@ void VR_EF_Frame ()
 		bi::sprintf (QSTRS(59998, "timed out: case %g state %g/%g"), G->vr_et_case, G->vr_et_s, G->vr_ef_s);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_EF_Next();
-		qc::VR_EF_Next();
+		qc::VR_EF_Next(game::self ());
 		// return;
 		return;
 	}
@@ -498,11 +498,11 @@ void VR_EF_Frame ()
 			// p.ammo_cells = 100;
 			Ent (p).set (&qfields::ammo_cells, 100.0f);
 			// W_SetCurrentAmmoFor(cVR_MainHand);
-			qc::W_SetCurrentAmmoFor(G->TRUE_);
+			qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 			// VRSetAttackFinished(cVR_MainHand, 0);
-			qc::VRSetAttackFinished(G->TRUE_, 0.0f);
+			qc::VRSetAttackFinished(game::self (), G->TRUE_, 0.0f);
 			// VRSetAttackFinished(cVR_OffHand, 0);
-			qc::VRSetAttackFinished(G->cVR_OffHand, 0.0f);
+			qc::VRSetAttackFinished(game::self (), G->cVR_OffHand, 0.0f);
 			// vr_ef_pressed = FALSE;
 			G->vr_ef_pressed = G->cVR_OffHand;
 		}
@@ -521,7 +521,7 @@ void VR_EF_Frame ()
 		if (w == G->world.ofs ())
 		{
 			// VR_EF_Next();
-			qc::VR_EF_Next();
+			qc::VR_EF_Next(game::self ());
 			// return;
 			return;
 		}
@@ -613,7 +613,7 @@ void VR_EF_Frame ()
 		bi::sprintf (QSTRS(60034, "%s: charged full on the stuck Lance (%.2f), still held"), G->vr_ef_name, E(p)->dw_lc1);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EF_Note();
-		qc::VR_EF_Note();
+		qc::VR_EF_Note(game::self ());
 		// VR_EF_Trigger(FALSE);
 		qc::VR_EF_Trigger(G->cVR_OffHand);
 		// VR_EF_To(13);
@@ -631,7 +631,7 @@ void VR_EF_Frame ()
 	if (t0 && t1)
 	{
 		// VR_EF_ShotCheck(w, TRUE);
-		qc::VR_EF_ShotCheck(Ent (w), G->TRUE_);
+		qc::VR_EF_ShotCheck(game::self (), Ent (w), G->TRUE_);
 		// VR_EF_To(14);
 		qc::VR_EF_To(14.0f);
 		// };
@@ -643,7 +643,7 @@ void VR_EF_Frame ()
 	if (t0 && t1)
 	{
 		// VR_EF_Next();
-		qc::VR_EF_Next();
+		qc::VR_EF_Next(game::self ());
 		// };
 		return;
 	}
@@ -678,7 +678,7 @@ void VR_EF_Frame ()
 		bi::sprintf (QSTRS(60035, "%s: let go, it stays stuck (hands %g)"), G->vr_ef_name, ternary_77512);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EF_Note();
-		qc::VR_EF_Note();
+		qc::VR_EF_Note(game::self ());
 		// vr_ef_starts = dw_lc_starts;
 		G->vr_ef_starts = G->dw_lc_starts;
 		// VR_EF_Trigger(TRUE);
@@ -715,7 +715,7 @@ void VR_EF_Frame ()
 		bi::sprintf (QSTRS(60036, "%s: the trigger held and let go fires nothing (shots %g, cha..."), G->vr_ef_name, G->dw_variant_shots - G->vr_ef_shots, G->dw_lc_starts - G->vr_ef_starts, G->vr_ef_cells - E(p)->ammo_cells);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EF_Next();
-		qc::VR_EF_Next();
+		qc::VR_EF_Next(game::self ());
 		// };
 		return;
 	}
@@ -723,7 +723,7 @@ void VR_EF_Frame ()
 	if ((G->vr_ef_s == 30.0f) && (u > 0.100000001f))
 	{
 		// VR_EF_Note();
-		qc::VR_EF_Note();
+		qc::VR_EF_Note(game::self ());
 		// VR_EF_Trigger(FALSE);
 		qc::VR_EF_Trigger(G->cVR_OffHand);
 		// VR_EF_To(31);
@@ -757,7 +757,7 @@ void VR_EF_Frame ()
 		bi::sprintf (QSTRS(60037, "%s: a pull, no shot (pulls %g, shots %g, cells %g)"), G->vr_ef_name, pulls, G->dw_variant_shots - G->vr_ef_shots, G->vr_ef_cells - E(p)->ammo_cells);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EF_Next();
-		qc::VR_EF_Next();
+		qc::VR_EF_Next(game::self ());
 		// };
 		return;
 	}
@@ -816,7 +816,7 @@ void VR_EF_Frame ()
 	if (t1 && t6)
 	{
 		// VR_Test_Check(w == world && DW_LanceInHand(h) && p.dw_lc1 > 0 && dw_lc_starts == vr_ef_starts + 1,
-		t1 = w == G->world.ofs () && qc::DW_LanceInHand(h);
+		t1 = w == G->world.ofs () && qc::DW_LanceInHand(game::self (), h);
 		if (QI(t1))
 		{
 			t6 = E(p)->dw_lc1 > 0.0f;
@@ -834,7 +834,7 @@ void VR_EF_Frame ()
 	if (G->vr_ef_s == 43.0f && (E(p)->dw_lc1 >= 1.0f || u > (full + 1.0f)))
 	{
 		// VR_EF_Note();
-		qc::VR_EF_Note();
+		qc::VR_EF_Note(game::self ());
 		// VR_EF_Trigger(FALSE);
 		qc::VR_EF_Trigger(G->cVR_OffHand);
 		// VR_EF_To(44);
@@ -846,7 +846,7 @@ void VR_EF_Frame ()
 	if (G->vr_ef_s == 44.0f && ((G->dw_variant_shots != G->vr_ef_shots) || (u > G->VR_RAGDOLL_LETGO_SPARE_)))
 	{
 		// VR_EF_ShotCheck(world, FALSE);
-		qc::VR_EF_ShotCheck(G->world, G->cVR_OffHand);
+		qc::VR_EF_ShotCheck(game::self (), G->world, G->cVR_OffHand);
 		// VR_EF_To(45);
 		qc::VR_EF_To(45.0f);
 	}
@@ -878,13 +878,13 @@ void VR_EF_Begin ()
 void VR_EF_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EF_Next ();
+	qc::VR_EF_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_EF_Note ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EF_Note ();
+	qc::VR_EF_Note (game::self ());
 	QCPP_DONEG();
 }
 void VR_EF_Stab ()
@@ -895,7 +895,7 @@ void VR_EF_Stab ()
 void VR_EF_ShotCheck ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EF_ShotCheck (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_EF_ShotCheck (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_EF_Frame ()

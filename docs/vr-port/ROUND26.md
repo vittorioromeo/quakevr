@@ -14102,6 +14102,18 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
 
+## Game C++ idioms: self as a parameter, OFS_RETURN temporaries (qcidiom12, 2026-12-01)
+
+GAME_CPP_IDIOMS.md step 7 proper: 7,862 game functions take `Ent self` (game_self.py --apply, two rounds, --tidy);
+step 9 (OFS_RETURN temporaries to locals, game_rettemp.py) tried and reverted (the agrunt blade cases). Each batch: the 5 state
+hashes identical, saveload 30/0. Fix: the copper hell knight's magic spread read a stale OFS_RETURN (13 calls of
+cu_crandom whose value was dropped since the typed calls): it now gets its random offset. Details: GAME_CPP_IDIOMS.md
+"qcidiom12".
+Merged with origin/next (kickmelee2/3, qcidiom12m): next's VR_HAND_FOOT gates kept with the parameter (`attacker != self`),
+VR_Blow's foot branch reads its `self`, VR_BlowHandVel takes `Ent self` (--apply, --tidy on next's touched files), the
+new VR_FlatKick_Melee (impure: T_Damage) passes `game::self ()`. Proof on f6a9d8b93: the 5 hashes identical to next's,
+saveload 30/0, kick 14/0, kick_hit 17/0, kick_disarm 30/0, kick_jump 8/0, legsweep 23/0 (same as next), agrunt batch
+no new fails (232 PASS; 231 and 74 fail, as on the branch before and next's agrunt3fix2 notes; 92 passed).
 ## includes14: q_defs.h, q_filefwd.h and GLM without the C runtime's base (branch agent/includes14, 2026-12-01)
 
 Build speed only, no behaviour change (brief includes14; build only, his rule for include work). q_defs.h's stdio/stdlib/

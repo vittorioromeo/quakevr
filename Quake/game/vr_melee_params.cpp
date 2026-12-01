@@ -2707,11 +2707,10 @@ float VR_Melee_Strikes (float xKind)
 }
 
 // vr_melee_params.qc:381
-Ent VR_Blow (float xHand)
+Ent VR_Blow (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Blow);
-	const Ent self = game::self ();
 	float t0;
 	int t1 = I(78899); // (read before written on a path: the VM's slot)
 	int b, ternary;
@@ -2719,11 +2718,11 @@ Ent VR_Blow (float xHand)
 	{
 		// kickmelee2: the kick's foot, its own blow (VR_FlatKick_Melee sets it as an unarmed blunt blow before its hit).
 		b = self->vr_blow_foot.ofs ();
-		if (b == G->world.ofs () || QCPP_SNE(E(b)->classname, QSTR(54352, "vr_blow")) || E(b)->owner != G->self)
+		if (b == G->world.ofs () || QCPP_SNE(E(b)->classname, QSTR(54352, "vr_blow")) || E(b)->owner != self)
 		{
 			b = bi::spawn ().ofs ();
 			Ent (b).set (&qfields::classname, QSTRS(54352, "vr_blow"));
-			Ent (b).set (&qfields::owner, G->self);
+			Ent (b).set (&qfields::owner, self);
 			self.set (&qfields::vr_blow_foot, Ent (b));
 		}
 		return Ent (b);
@@ -2747,7 +2746,7 @@ Ent VR_Blow (float xHand)
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
-		t1 = QI(E(b)->owner != G->self);
+		t1 = QI(E(b)->owner != self);
 	}
 	if (t0 || QF(t1))
 	{
@@ -2756,7 +2755,7 @@ Ent VR_Blow (float xHand)
 		// b.classname = "vr_blow";
 		Ent (b).set (&qfields::classname, QSTRS(54352, "vr_blow"));
 		// b.owner = self;
-		Ent (b).set (&qfields::owner, G->self);
+		Ent (b).set (&qfields::owner, self);
 		// if(xHand == cVR_OffHand)
 		if (xHand == G->cVR_OffHand)
 		{
@@ -2773,13 +2772,12 @@ Ent VR_Blow (float xHand)
 }
 
 // kickmelee2: VRGetHandVel(xHand) for a blow's hand (m/s): the hand's, or the kick's foot's (its blow's way times its speed).
-glm::vec3 VR_BlowHandVel (float xHand)
+glm::vec3 VR_BlowHandVel (Ent self, float xHand)
 {
 	QCPP_VM ();
-	const Ent self = game::self ();
 	if (xHand == qc::VR_HAND_FOOT)
 	{
-		const int b = qc::VR_Blow(xHand).ofs ();
+		const int b = qc::VR_Blow(self, xHand).ofs ();
 		return E(b)->mh_c_dir * E(b)->mh_speed;
 	}
 	return (self->handvel * float(xHand != G->cVR_OffHand)) + (self->offhandvel * float(xHand == G->cVR_OffHand));
@@ -2859,7 +2857,7 @@ float VR_Melee_RagdollPush (Ent targ, Ent attacker)
 	{
 		const SelfScope selfScope (attacker);
 		// entity b = VR_Blow(hit_hand);
-		b = qc::VR_Blow(G->hit_hand).ofs ();
+		b = qc::VR_Blow(game::self (), G->hit_hand).ofs ();
 		// float speed = b.mh_dmgspeed > 0 ? b.mh_dmgspeed : b.mh_speed; // m/s
 		if (E(b)->mh_dmgspeed > 0.0f)
 		{
@@ -4887,11 +4885,10 @@ glm::vec3 VR_Melee_At (float xF)
 }
 
 // vr_melee_params.qc:1406
-glm::vec3 VR_Blow_ToPlaySpace (glm::vec3 xVec)
+glm::vec3 VR_Blow_ToPlaySpace (Ent self, glm::vec3 xVec)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Blow_ToPlaySpace);
-	const Ent self = game::self ();
 	float a;
 	glm::vec3 r;
 	// if(self.vryaw != vr_ps_yaw || !vr_ps_set)
@@ -4919,13 +4916,13 @@ glm::vec3 VR_Blow_ToPlaySpace (glm::vec3 xVec)
 }
 
 // vr_melee_params.qc:1424
-glm::vec3 VR_Blow_ToWorld (glm::vec3 xVec)
+glm::vec3 VR_Blow_ToWorld (Ent self, glm::vec3 xVec)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Blow_ToWorld);
 	glm::vec3 r;
 	// VR_Blow_ToPlaySpace('0 0 0'); // (the turn's cosine and sine for this yaw)
-	qc::VR_Blow_ToPlaySpace(glm::vec3(0.0f, 0.0f, 0.0f));
+	qc::VR_Blow_ToPlaySpace(self, glm::vec3(0.0f, 0.0f, 0.0f));
 	// r_x = xVec_x * vr_ps_cos + xVec_y * vr_ps_sin;
 	r.x = (xVec.x * G->vr_ps_cos) + (xVec.y * G->vr_ps_sin);
 	// r_y = -xVec_x * vr_ps_sin + xVec_y * vr_ps_cos;
@@ -4937,20 +4934,18 @@ glm::vec3 VR_Blow_ToWorld (glm::vec3 xVec)
 }
 
 // vr_melee_params.qc:1435
-glm::vec3 VR_Blow_Facing ()
+glm::vec3 VR_Blow_Facing (Ent self)
 {
 	const FnFrame frame (fnum::VR_Blow_Facing);
-	const Ent self = game::self ();
 	// return VRForwardOf('0 1 0' * (self.v_viewangle_y - self.vryaw));
 	return qc::VRForwardOf(glm::vec3(0.0f, 1.0f, 0.0f) * (self->v_viewangle.y - self->vryaw));
 }
 
 // vr_melee_params.qc:1441
-glm::vec3 VR_Melee_Palm (float xHand)
+glm::vec3 VR_Melee_Palm (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_Palm);
-	const Ent self = game::self ();
 	glm::vec3 oldForward, oldRight, oldUp, palm, ternary;
 	// vector oldForward = v_forward;
 	oldForward = G->v_forward;
@@ -4999,23 +4994,22 @@ float VR_Melee_HoldsTorch (Ent p, float xHand)
 }
 
 // vr_melee_params.qc:1463
-float VR_Melee_ClosedFist (float xHand)
+float VR_Melee_ClosedFist (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_ClosedFist);
-	const Ent self = game::self ();
 	float t10;
 	// return VRIsEntHandGrabbingBit(self, xHand) || VR_Melee_HoldsTorch(self, xHand);
 	t10 = ((!(!(float)((int)self->vrbits0 & (int)G->FL_CLIENT_))) * (xHand != G->cVR_OffHand)) + ((!(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (xHand == G->cVR_OffHand));
 	if (!(t10 != 0.0f))
 	{
-		F(OFS_RETURN) = qc::VR_Melee_HoldsTorch(G->self, xHand);
+		F(OFS_RETURN) = qc::VR_Melee_HoldsTorch(self, xHand);
 	}
 	return t10 || F(OFS_RETURN);
 }
 
 // vr_melee_params.qc:1471
-float VR_Melee_BodyCarries (float xHand, float xThing)
+float VR_Melee_BodyCarries (Ent self, float xHand, float xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_BodyCarries);
@@ -5023,22 +5017,21 @@ float VR_Melee_BodyCarries (float xHand, float xThing)
 	if (xThing == G->cVR_OffHand)
 	{
 		// return VR_Melee_ClosedFist(xHand);
-		return qc::VR_Melee_ClosedFist(xHand);
+		return qc::VR_Melee_ClosedFist(self, xHand);
 	}
 	// return xThing != VR_MTHING_GUN && xThing != VR_MTHING_NONE;
 	return (xThing != G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && (xThing != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
 
 // vr_melee_params.qc:1482
-float VR_Melee_OpenHand (float xHand)
+float VR_Melee_OpenHand (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_OpenHand);
-	const Ent self = game::self ();
 	float t7 = F(77508); // (read before written on a path: the VM's slot)
 	float ternary, t3, t13;
 	// if(!VRIsHandEmpty(self, xHand) || VR_Melee_ClosedFist(xHand))
-	if (!qc::VRIsHandEmpty(G->self, xHand) || qc::VR_Melee_ClosedFist(xHand))
+	if (!qc::VRIsHandEmpty(self, xHand) || qc::VR_Melee_ClosedFist(self, xHand))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -5069,7 +5062,7 @@ float VR_Melee_OpenHand (float xHand)
 	if (QI(t3))
 	{
 		// !VR_FoeGrab_HandHolds(self, xHand);
-		t13 = !qc::VR_FoeGrab_HandHolds(G->self, xHand);
+		t13 = !qc::VR_FoeGrab_HandHolds(self, xHand);
 	}
 	return t3 && t13;
 }
@@ -5113,7 +5106,7 @@ float VR_Melee_HandUnderwater (Ent b)
 }
 
 // vr_melee_params.qc:1525
-float VR_Melee_Slaps (float xHand, Ent b)
+float VR_Melee_Slaps (Ent self, float xHand, Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_Slaps);
@@ -5122,7 +5115,7 @@ float VR_Melee_Slaps (float xHand, Ent b)
 	// if(!cvar_hget(cvarh_vr_melee_slap) || b.mh_pushing || !VR_Melee_OpenHand(xHand) || VR_Melee_HandUnderwater(b))
 	t0 = !qbi::cvar_hget(G->cvarh_vr_melee_slap);
 	t5 = E(b)->mh_pushing;
-	if (((t0 || t5) || !qc::VR_Melee_OpenHand(xHand)) || qc::VR_Melee_HandUnderwater(b))
+	if (((t0 || t5) || !qc::VR_Melee_OpenHand(self, xHand)) || qc::VR_Melee_HandUnderwater(b))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -5138,7 +5131,7 @@ float VR_Melee_Slaps (float xHand, Ent b)
 		return 0.0f;
 	}
 	// vector fwd = VR_Blow_Facing();
-	fwd = qc::VR_Blow_Facing();
+	fwd = qc::VR_Blow_Facing(self);
 	// vector right = '0 0 0';
 	right = glm::vec3(0.0f, 0.0f, 0.0f);
 	// right_x = fwd_y;
@@ -5296,7 +5289,7 @@ void VR_Melee_Strikes ()
 void VR_Blow ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Blow (F(OFS_PARM0)).ofs ();
+	I(OFS_RETURN) = qc::VR_Blow (game::self (), F(OFS_PARM0)).ofs ();
 }
 void VR_Melee_MinSpeed ()
 {
@@ -5483,25 +5476,25 @@ void VR_Melee_At ()
 void VR_Blow_ToPlaySpace ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_Blow_ToPlaySpace (QV(OFS_PARM0));
+	const glm::vec3 r = qc::VR_Blow_ToPlaySpace (game::self (), QV(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void VR_Blow_ToWorld ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_Blow_ToWorld (QV(OFS_PARM0));
+	const glm::vec3 r = qc::VR_Blow_ToWorld (game::self (), QV(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void VR_Blow_Facing ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_Blow_Facing ();
+	const glm::vec3 r = qc::VR_Blow_Facing (game::self ());
 	QSETV(OFS_RETURN, r);
 }
 void VR_Melee_Palm ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_Melee_Palm (F(OFS_PARM0));
+	const glm::vec3 r = qc::VR_Melee_Palm (game::self (), F(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void VR_Melee_HoldsTorch ()
@@ -5512,17 +5505,17 @@ void VR_Melee_HoldsTorch ()
 void VR_Melee_ClosedFist ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Melee_ClosedFist (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Melee_ClosedFist (game::self (), F(OFS_PARM0));
 }
 void VR_Melee_BodyCarries ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Melee_BodyCarries (F(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Melee_BodyCarries (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 }
 void VR_Melee_OpenHand ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Melee_OpenHand (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Melee_OpenHand (game::self (), F(OFS_PARM0));
 }
 void VR_Melee_ArmOut ()
 {
@@ -5538,7 +5531,7 @@ void VR_Melee_HandUnderwater ()
 void VR_Melee_Slaps ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Melee_Slaps (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Melee_Slaps (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 }
 void VR_Melee_Event ()
 {

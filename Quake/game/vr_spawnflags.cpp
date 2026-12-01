@@ -142,16 +142,15 @@ s86676:
 }
 
 // vr_spawnflags.qc:77
-float VR_SF_SpawnInhibited ()
+float VR_SF_SpawnInhibited (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_SpawnInhibited);
-	const Ent self = game::self ();
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float r;
 	bool t0;
 	// if(MG3_RuneRemoved()) return TRUE; // (MG3's campaign only)
-	t0 = qc::MG3_RuneRemoved() != 0.0f;
+	t0 = qc::MG3_RuneRemoved(self) != 0.0f;
 	if (t0)
 	{
 		return G->TRUE_;
@@ -179,7 +178,7 @@ float VR_SF_SpawnInhibited ()
 	if (t0 || t1)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -232,7 +231,7 @@ void VR_SF_Bit ()
 void VR_SF_SpawnInhibited ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SF_SpawnInhibited ();
+	F(OFS_RETURN) = qc::VR_SF_SpawnInhibited (game::self ());
 }
 void VR_SF_Has ()
 {

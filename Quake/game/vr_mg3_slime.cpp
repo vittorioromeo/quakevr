@@ -42,14 +42,13 @@ namespace qc
 {
 
 // vr_mg3_slime.qc:35
-void MG3_Slime_Explode ()
+void MG3_Slime_Explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_Explode);
-	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 	// self.origin = self.origin - 8 * normalize(self.velocity);
 	v0 = self->origin;
 	v1 = 8.0f * qbi::normalize(self->velocity);
@@ -61,16 +60,15 @@ void MG3_Slime_Explode ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	bi::WriteVec3 (G->cVR_OffHand, self->origin);
 	// BecomeExplosion();
-	qc::BecomeExplosion();
+	qc::BecomeExplosion(self);
 	// };
 }
 
 // vr_mg3_slime.qc:46
-void MG3_Slime_StartCheck ()
+void MG3_Slime_StartCheck (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_StartCheck);
-	const Ent self = game::self ();
 	float t0;
 	// if(!walkmove(0, 0))
 	t0 = bi::walkmove (0.0f, 0.0f);
@@ -79,7 +77,7 @@ void MG3_Slime_StartCheck ()
 		// mg3_slime_stuck = mg3_slime_stuck + 1;
 		G->mg3_slime_stuck = G->mg3_slime_stuck + 1.0f;
 		// MG3_Slime_Explode();
-		qc::MG3_Slime_Explode();
+		qc::MG3_Slime_Explode(self);
 		// return;
 		return;
 	}
@@ -120,11 +118,11 @@ void MG3_Slime_BlobTouch ()
 		// mg3_slime_hits = mg3_slime_hits + 1;
 		G->mg3_slime_hits = G->mg3_slime_hits + 1.0f;
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_RadiusDamage(self, self, 120, world);
 		qc::T_RadiusDamage(G->self, G->self, 120.0f, G->world);
 		// MG3_Slime_Explode();
-		qc::MG3_Slime_Explode();
+		qc::MG3_Slime_Explode(game::self ());
 		// return;
 		return;
 	}
@@ -187,18 +185,17 @@ void MG3_Slime_BlobTouch ()
 }
 
 // vr_mg3_slime.qc:107
-void MG3_Slime_Blob (float xOffset)
+void MG3_Slime_Blob (Ent self, float xOffset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_Blob);
-	const Ent self = game::self ();
 	int m;
 	// entity m = spawn();
 	m = bi::spawn ().ofs ();
 	// m.classname = "slime_blob";
 	Ent (m).set (&qfields::classname, QSTRS(63096, "slime_blob"));
 	// m.owner = self;
-	Ent (m).set (&qfields::owner, G->self);
+	Ent (m).set (&qfields::owner, self);
 	// m.enemy = self.enemy;
 	Ent (m).set (&qfields::enemy, self->enemy);
 	// m.mg3_slime = self.mg3_slime;
@@ -233,11 +230,10 @@ void MG3_Slime_Blob (float xOffset)
 }
 
 // vr_mg3_slime.qc:130
-void MG3_Slime_Split ()
+void MG3_Slime_Split (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_Split);
-	const Ent self = game::self ();
 	float offset, t0;
 	// if(self.mg3_slime <= 0)
 	if (self->mg3_slime <= 0.0f)
@@ -258,12 +254,12 @@ void MG3_Slime_Split ()
 		t0 = qc::crandom() * 20.0f;
 		offset = 120.0f + t0;
 		// MG3_Slime_Blob(-offset);
-		qc::MG3_Slime_Blob(0.0f - offset);
+		qc::MG3_Slime_Blob(self, 0.0f - offset);
 	}
 	// MG3_Slime_Blob(crandom() * 20);
-	qc::MG3_Slime_Blob(qc::crandom() * 20.0f);
+	qc::MG3_Slime_Blob(self, qc::crandom() * 20.0f);
 	// MG3_Slime_Blob(offset);
-	qc::MG3_Slime_Blob(offset);
+	qc::MG3_Slime_Blob(self, offset);
 	// };
 }
 
@@ -271,11 +267,10 @@ void MG3_Slime_Split ()
 Dawn of the Machine's slime: a spawn that, blowing up, throws two or three blobs that become spawns where they land, which do the same once more (two generations). A blob landing on something alive blows up instead.
 */
 // vr_mg3_slime.qc:148
-void monster_slime ()
+void monster_slime (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_slime);
-	const Ent self = game::self ();
 	// precache_model("progs/v_spike.mdl");
 	bi::precache_model (QSTRS(55604, "progs/v_spike.mdl"));
 	// self.mg3_slime = 2;
@@ -285,7 +280,7 @@ void monster_slime ()
 	// self.classname = "monster_tarbaby";
 	self.set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
 	// monster_tarbaby();
-	qc::monster_tarbaby();
+	qc::monster_tarbaby(self);
 	// if(self.model == "")
 	if (QCPP_SEQ(self->model, QSTR(53425, "")))
 	{
@@ -308,13 +303,13 @@ namespace qct
 void MG3_Slime_Explode ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_Slime_Explode ();
+	qc::MG3_Slime_Explode (game::self ());
 	QCPP_DONEG();
 }
 void MG3_Slime_StartCheck ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_Slime_StartCheck ();
+	qc::MG3_Slime_StartCheck (game::self ());
 	QCPP_DONEG();
 }
 void MG3_Slime_BlobTouch ()
@@ -326,19 +321,19 @@ void MG3_Slime_BlobTouch ()
 void MG3_Slime_Blob ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_Slime_Blob (F(OFS_PARM0));
+	qc::MG3_Slime_Blob (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void MG3_Slime_Split ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_Slime_Split ();
+	qc::MG3_Slime_Split (game::self ());
 	QCPP_DONEG();
 }
 void monster_slime ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_slime ();
+	qc::monster_slime (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

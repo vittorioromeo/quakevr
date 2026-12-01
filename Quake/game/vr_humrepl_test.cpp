@@ -599,7 +599,7 @@ void VR_HUM_Test (Ent p)
 	// self.ammo_cells = 10;
 	game::self ().set (&qfields::ammo_cells, 10.0f);
 	// DropBackpack();
-	qc::DropBackpack();
+	qc::DropBackpack(game::self ());
 	// self = os;
 	G->self = Ent (os);
 	// entity pk = world;
@@ -1082,11 +1082,10 @@ void VR_HUM_CensusNow ()
 }
 
 // vr_humrepl_test.qc:346
-void VR_HUM_CensusThink ()
+void VR_HUM_CensusThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_CensusThink);
-	const Ent self = game::self ();
 	// if(!VR_Player() && time < self.ltime)
 	if (QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ()) && G->time < self->ltime)
 	{
@@ -1108,7 +1107,7 @@ void VR_HUM_CensusThink ()
 	// VR_HUM_CensusNow();
 	qc::VR_HUM_CensusNow();
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -1404,7 +1403,7 @@ void VR_HUM_CensusNow ()
 void VR_HUM_CensusThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_HUM_CensusThink ();
+	qc::VR_HUM_CensusThink (game::self ());
 	QCPP_DONEG();
 }
 void VR_HUM_Census ()

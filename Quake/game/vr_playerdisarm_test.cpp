@@ -104,7 +104,7 @@ void VR_PDT_End ()
 }
 
 // vr_playerdisarm_test.qc:56
-void VR_PDT_Arm (Ent p)
+void VR_PDT_Arm (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Arm);
@@ -115,7 +115,7 @@ void VR_PDT_Arm (Ent p)
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	qc::W_SetCurrentAmmoFor(self, G->TRUE_);
 	// VR_Scene_HoldGiven(p, cVR_MainHand); // (held with the mock's grip unpressed)
 	qc::VR_Scene_HoldGiven(p, G->TRUE_);
 	// p.health = 100;
@@ -256,7 +256,7 @@ void VR_PDT_Laser (Ent)
 	// setorigin(self, vr_pdt_from);
 	bi::setorigin (G->self, G->vr_pdt_from);
 	// vr_pdt_laser = LaunchLaser(vr_pdt_from, vr_pdt_dir);
-	G->vr_pdt_laser = qc::LaunchLaser(G->vr_pdt_from, G->vr_pdt_dir);
+	G->vr_pdt_laser = qc::LaunchLaser(game::self (), G->vr_pdt_from, G->vr_pdt_dir);
 	// vr_pdt_laser.velocity = vr_pdt_dir * 600; // (straight at it: no aim cone)
 	G->vr_pdt_laser.set (&qfields::velocity, G->vr_pdt_dir * 600.0f);
 	// self = oldSelf;
@@ -281,7 +281,7 @@ void VR_PDT_Run (Ent p)
 	if (G->vr_pdt_s == 0.0f)
 	{
 		// VR_PDT_Arm(p);
-		qc::VR_PDT_Arm(p);
+		qc::VR_PDT_Arm(game::self (), p);
 		// VR_PDT_To(1, VR_PDT_POSE_FRAMES);
 		qc::VR_PDT_To(1.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// return;
@@ -400,7 +400,7 @@ void VR_PDT_Run (Ent p)
 		// vr_pdt_drop = world;
 		G->vr_pdt_drop = G->world;
 		// VR_PDT_Arm(p);
-		qc::VR_PDT_Arm(p);
+		qc::VR_PDT_Arm(game::self (), p);
 		// VR_PDT_To(4, VR_PDT_POSE_FRAMES);
 		qc::VR_PDT_To(4.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// return;
@@ -434,7 +434,7 @@ void VR_PDT_Run (Ent p)
 		bi::sprintf (QSTRS(72023, "a blast across the body: no hit on the gun (%g), not disarme..."), G->vr_pd_hits - G->vr_pdt_hits0, G->vr_pd_disarms - G->vr_pdt_dis0);
 		qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 		// VR_PDT_Arm(p);
-		qc::VR_PDT_Arm(p);
+		qc::VR_PDT_Arm(game::self (), p);
 		// VR_PDT_Aim(p, FALSE);
 		qc::VR_PDT_Aim(p, G->cVR_OffHand);
 		// VR_PDT_Laser(p);
@@ -516,7 +516,7 @@ void VR_PDT_Run (Ent p)
 			G->vr_wpn_dropped = G->world;
 		}
 		// VR_PDT_Arm(p);
-		qc::VR_PDT_Arm(p);
+		qc::VR_PDT_Arm(game::self (), p);
 		// localcmd("reset vr_player_disarm\n"); // its default: off in 1.1 (checked in state 7)
 		bi::localcmd (QSTRS(72026, "reset vr_player_disarm\n"));
 		// VR_PDT_To(7, VR_PDT_POSE_FRAMES);
@@ -606,7 +606,7 @@ Ent VR_PDT_Grunt (float wid, float wid2)
 	// g.enemy = p;
 	Ent (g_).set (&qfields::enemy, Ent (p));
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(game::self ());
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;
@@ -627,7 +627,7 @@ void VR_PDT_Melee (Ent p)
 	if (G->vr_pdt_s == 0.0f)
 	{
 		// VR_PDT_Arm(p);
-		qc::VR_PDT_Arm(p);
+		qc::VR_PDT_Arm(game::self (), p);
 		// p.health = 1000;
 		p.set (&qfields::health, 1000.0f);
 		// vr_pdt_hurt = 0;
@@ -705,7 +705,7 @@ void VR_PDT_Melee (Ent p)
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, VR_PDT_CLIP);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, G->AID_LAVA_NAILS_);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// VR_Scene_HoldGiven(p, cVR_MainHand);
 		qc::VR_Scene_HoldGiven(p, G->TRUE_);
 	}
@@ -926,7 +926,7 @@ void VR_PDT_Rules (Ent p)
 		if ((k != 1.0f) && (k != 4.0f))
 		{
 			// VR_PDT_Arm(p);
-			qc::VR_PDT_Arm(p);
+			qc::VR_PDT_Arm(game::self (), p);
 			// VR_PDT_To(1, VR_PDT_POSE_FRAMES);
 			qc::VR_PDT_To(1.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 			// return;
@@ -1221,7 +1221,7 @@ void VR_PDT_End ()
 void VR_PDT_Arm ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PDT_Arm (Ent (I(OFS_PARM0)));
+	qc::VR_PDT_Arm (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_PDT_Shooter ()

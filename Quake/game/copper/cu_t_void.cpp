@@ -310,7 +310,7 @@ void cu_void_fall_hitbottom ()
 	// cu_T_Damage(self.enemy, self.owner, self.owner, 5000, cu_DMGTYPE_FALLING);
 	qc::cu_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), Ent (QI(E(G->self)->owner.bits ())), Ent (QI(E(G->self)->owner.bits ())), 5000.0f, G->VR_HANDGUARD_MAIN_);
 	// cu_SUB_RemoveSoon();
-	qc::cu_SUB_RemoveSoon();
+	qc::cu_SUB_RemoveSoon(game::self ());
 	// }
 }
 
@@ -345,7 +345,7 @@ void cu_void_fallthink ()
 		// cu_void_fall_unplunge();
 		qc::cu_void_fall_unplunge();
 		// cu_SUB_RemoveSoon();
-		qc::cu_SUB_RemoveSoon();
+		qc::cu_SUB_RemoveSoon(game::self ());
 		// return;
 		return;
 	}
@@ -392,11 +392,10 @@ void cu_void_fallthink ()
 }
 
 // copper/cu_t_void.qc:331
-void cu_player_void_monitor_think ()
+void cu_player_void_monitor_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_void_monitor_think);
-	const Ent self = game::self ();
 	float t1;
 	int t0;
 	glm::vec3 v0;
@@ -410,13 +409,13 @@ void cu_player_void_monitor_think ()
 	if (QF(t0) || t1)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// setorigin (self, self.owner.origin + self.owner.view_ofs);
 	v0 = E(self->owner)->origin;
-	bi::setorigin (G->self, v0 + E(self->owner)->view_ofs);
+	bi::setorigin (self, v0 + E(self->owner)->view_ofs);
 	// self.velocity = self.owner.velocity;
 	v0 = E(self->owner)->velocity;
 	self.set (&qfields::velocity, v0);
@@ -426,16 +425,15 @@ void cu_player_void_monitor_think ()
 }
 
 // copper/cu_t_void.qc:351
-void cu_player_spawn_void_monitor ()
+void cu_player_spawn_void_monitor (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_spawn_void_monitor);
-	const Ent self = game::self ();
 	int cu_vmon;
 	// entity cu_vmon = spawn();
 	cu_vmon = bi::spawn ().ofs ();
 	// cu_vmon.owner = self;
-	Ent (cu_vmon).set (&qfields::owner, G->self);
+	Ent (cu_vmon).set (&qfields::owner, self);
 	// cu_vmon.classname = "player_voidmonitor";
 	Ent (cu_vmon).set (&qfields::classname, QSTRS(76026, "player_voidmonitor"));
 	// cu_vmon.movetype = cu_MOVETYPE_TOSS;
@@ -664,11 +662,10 @@ s812667:
 }
 
 // copper/cu_t_void.qc:474
-void cu_void_lock (float cu_unlock)
+void cu_void_lock (Ent self, float cu_unlock)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_void_lock);
-	const Ent self = game::self ();
 	float t0;
 	// if (cu_unlock)
 	if (cu_unlock != 0.0f)
@@ -727,15 +724,14 @@ Fires all "target"s/"killtarget"s when a client touches the plunge trigger (ie t
 If the func_void's first target is an info_teleport_destination, it will hurt the player for "dmg" damage and teleport him to the destination. If "dmg" is enough to kill the player when he falls in, it continues with the fade and splat as normal.
 */
 // copper/cu_t_void.qc:540
-void cu_func_void ()
+void cu_func_void (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_void);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 cu_offset;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -759,7 +755,7 @@ void cu_func_void ()
 	// self.movetype = cu_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// self.touch = cu_void_func_touch;
 	self.set (&qfields::touch, G->cu_void_func_touch);
 	// self.lip = cu_zeroconvertdefault(self.lip, 32);
@@ -781,7 +777,7 @@ void cu_func_void ()
 	// self.cu_buddy.classname = "void_ghost";
 	self->cu_buddy.set (&qfields::classname, QSTRS(76031, "void_ghost"));
 	// self.cu_buddy.owner = self;
-	self->cu_buddy.set (&qfields::owner, G->self);
+	self->cu_buddy.set (&qfields::owner, self);
 	// self.model = cu_string_null;
 	self.set (&qfields::model, G->cu_string_null);
 	// if (!self.height) self.height = 128; // height above func to spawn plunge trigger
@@ -802,7 +798,7 @@ void cu_func_void ()
 	// self.enemy.solid = cu_SOLID_TRIGGER;
 	self->enemy.set (&qfields::solid, G->TRUE_);
 	// self.enemy.owner = self;
-	self->enemy.set (&qfields::owner, G->self);
+	self->enemy.set (&qfields::owner, self);
 	// self.enemy.touch = cu_void_trigger_touch;
 	self->enemy.set (&qfields::touch, G->cu_void_trigger_touch);
 	// self.enemy.height = self.height + 32;
@@ -818,7 +814,7 @@ void cu_func_void ()
 	// self.enemy.noise2 = self.noise2;
 	self->enemy.set (&qfields::noise2, self->noise2);
 	// cu_SUB_CopyTargets(self.enemy);
-	qc::cu_SUB_CopyTargets(self->enemy);
+	qc::cu_SUB_CopyTargets(self, self->enemy);
 	// self.enemy.targetname = self.targetname;
 	self->enemy.set (&qfields::targetname, self->targetname);
 	// cu_offset = cu_VEC_UP * self.height;
@@ -884,13 +880,13 @@ void cu_void_fallthink ()
 void cu_player_void_monitor_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_player_void_monitor_think ();
+	qc::cu_player_void_monitor_think (game::self ());
 	QCPP_DONEG();
 }
 void cu_player_spawn_void_monitor ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_player_spawn_void_monitor ();
+	qc::cu_player_spawn_void_monitor (game::self ());
 	QCPP_DONEG();
 }
 void cu_void_trigger_touch ()
@@ -907,13 +903,13 @@ void cu_void_find_teleport ()
 void cu_void_lock ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_void_lock (F(OFS_PARM0));
+	qc::cu_void_lock (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_func_void ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_func_void ();
+	qc::cu_func_void (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

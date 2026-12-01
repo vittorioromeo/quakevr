@@ -42,7 +42,7 @@ namespace qc
 {
 
 // rogue_dmatch.qc:6
-void tag_token_respawn ()
+void tag_token_respawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tag_token_respawn);
@@ -56,7 +56,7 @@ void tag_token_respawn ()
 		return;
 	}
 	// spawnPoint = SelectSpawnPoint();
-	spawnPoint = qc::SelectSpawnPoint().ofs ();
+	spawnPoint = qc::SelectSpawnPoint(self).ofs ();
 	// setorigin(tagToken, spawnPoint.origin);
 	bi::setorigin (Ent (tagToken), E(spawnPoint)->origin);
 	// tag_token_owner = world;
@@ -77,11 +77,10 @@ void tag_token_respawn ()
 }
 
 // rogue_dmatch.qc:28
-void tag_token_fall ()
+void tag_token_fall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tag_token_fall);
-	const Ent self = game::self ();
 	// self.tag_frags = 0;
 	self.set (&qfields::tag_frags, 0.0f);
 	// self.think = tag_token_respawn;
@@ -127,11 +126,10 @@ void tag_token_drop ()
 }
 
 // rogue_dmatch.qc:58
-void tag_token_think ()
+void tag_token_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tag_token_think);
-	const Ent self = game::self ();
 	// if(self.owner.health > 0)
 	if (E(self->owner)->health > 0.0f)
 	{
@@ -146,7 +144,7 @@ void tag_token_think ()
 			self.set (&qfields::tag_message_time, G->time + 30.0f);
 		}
 		// setorigin(self, self.owner.origin + '0 0 48');
-		bi::setorigin (G->self, E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 48.0f));
+		bi::setorigin (self, E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 48.0f));
 		// self.think = tag_token_think;
 		self.set (&qfields::think, G->tag_token_think);
 		// self.nextthink = time + 0.1;
@@ -160,11 +158,10 @@ void tag_token_think ()
 }
 
 // rogue_dmatch.qc:81
-void tag_token_touch ()
+void tag_token_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tag_token_touch);
-	const Ent self = game::self ();
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
@@ -176,7 +173,7 @@ void tag_token_touch ()
 	// self.tag_frags = 0;
 	self.set (&qfields::tag_frags, 0.0f);
 	// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTRS(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->cVR_OffHand, QSTRS(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
 	// bprint(other.netname);
 	bi::bprint (E(G->other)->netname);
 	// bprint(" got the tag token!\n");
@@ -200,14 +197,13 @@ void tag_token_touch ()
 The deathmatch tag token.
 */
 // rogue_dmatch.qc:105
-void dmatch_tag_token ()
+void dmatch_tag_token (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dmatch_tag_token);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sphere.mdl", "sound/runes/end1.wav", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(53448, "progs/sphere.mdl"), QSTRS(62327, "sound/runes/end1.wav"), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(53448, "progs/sphere.mdl"), QSTRS(62327, "sound/runes/end1.wav"), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -216,7 +212,7 @@ void dmatch_tag_token ()
 	if (qbi::cvar_hget(G->cvarh_teamplay) != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -225,22 +221,22 @@ void dmatch_tag_token ()
 	// precache_sound("runes/end1.wav");
 	bi::precache_sound (QSTRS(62325, "runes/end1.wav"));
 	// setmodel(self, "progs/sphere.mdl");
-	bi::setmodel (G->self, QSTRS(53448, "progs/sphere.mdl"));
+	bi::setmodel (self, QSTRS(53448, "progs/sphere.mdl"));
 	// self.skin = 1;
 	self.set (&qfields::skin, 1.0f);
 	// setsize(self, '-16 -16 -16', '16 16 16');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// self.touch = tag_token_touch;
 	self.set (&qfields::touch, G->tag_token_touch);
 	// self.effects = self.effects | EF_DIMLIGHT;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->FL_CLIENT_));
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// };
 }
 
 // rogue_dmatch.qc:127
-void dmatch_score (Ent targ, Ent attacker)
+void dmatch_score (Ent self, Ent targ, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dmatch_score);
@@ -295,7 +291,7 @@ void dmatch_score (Ent targ, Ent attacker)
 			// tagToken.touch = tag_token_touch;
 			Ent (tagToken).set (&qfields::touch, G->tag_token_touch);
 			// tag_token_respawn();
-			qc::tag_token_respawn();
+			qc::tag_token_respawn(self);
 			// };
 			return;
 		}
@@ -305,7 +301,7 @@ void dmatch_score (Ent targ, Ent attacker)
 			// attacker.frags = attacker.frags + 5;
 			attacker.set (&qfields::frags, E(attacker)->frags + 5.0f);
 			// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QSTRS(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
+			qc::sound(self, G->cVR_OffHand, QSTRS(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
 			// if(attacker.classname == "player")
 			if (!QCPP_SEQ(E(attacker)->classname, QSTR(53483, "player"))) goto s379343;
 			// tag_token_owner = attacker;
@@ -341,13 +337,13 @@ namespace qct
 void tag_token_respawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::tag_token_respawn ();
+	qc::tag_token_respawn (game::self ());
 	QCPP_DONEG();
 }
 void tag_token_fall ()
 {
 	float *const qg = qcvm->globals;
-	qc::tag_token_fall ();
+	qc::tag_token_fall (game::self ());
 	QCPP_DONEG();
 }
 void tag_token_drop ()
@@ -359,25 +355,25 @@ void tag_token_drop ()
 void tag_token_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::tag_token_think ();
+	qc::tag_token_think (game::self ());
 	QCPP_DONEG();
 }
 void tag_token_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::tag_token_touch ();
+	qc::tag_token_touch (game::self ());
 	QCPP_DONEG();
 }
 void dmatch_tag_token ()
 {
 	float *const qg = qcvm->globals;
-	qc::dmatch_tag_token ();
+	qc::dmatch_tag_token (game::self ());
 	QCPP_DONEG();
 }
 void dmatch_score ()
 {
 	float *const qg = qcvm->globals;
-	qc::dmatch_score (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	qc::dmatch_score (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 } // namespace qct

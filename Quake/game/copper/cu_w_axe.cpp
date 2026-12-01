@@ -42,17 +42,17 @@ namespace qc
 {
 
 // copper/cu_w_axe.qc:16
-void cu_W_AxeWhiffSound ()
+void cu_W_AxeWhiffSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeWhiffSound);
 	// sound (self, cu_CHAN_OTHER, "weapons/ax1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(54512, "weapons/ax1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(54512, "weapons/ax1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
 // copper/cu_w_axe.qc:21
-void cu_W_AxeHitSound ()
+void cu_W_AxeHitSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeHitSound);
@@ -62,12 +62,12 @@ void cu_W_AxeHitSound ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_WEAPON, "weapons/axhit1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTRS(75793, "weapons/axhit1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, QSTRS(75793, "weapons/axhit1.wav"), 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "weapons/axhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(75794, "weapons/axhit2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(75794, "weapons/axhit2.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -84,9 +84,9 @@ void cu_W_AxeCycle (float cu_foff)
 	if (E(G->self)->cu_attack_finished <= G->time)
 	{
 		// cu_W_SetIdleWeaponFrame();
-		qc::cu_W_SetIdleWeaponFrame();
+		qc::cu_W_SetIdleWeaponFrame(game::self ());
 		// cu_player_run();
-		qc::cu_player_run();
+		qc::cu_player_run(game::self ());
 		// return;
 		return;
 	}
@@ -144,7 +144,7 @@ void cu_W_AxeSwing ()
 	const FnFrame frame (fnum::cu_W_AxeSwing);
 	float t0;
 	// cu_W_AxeWhiffSound();
-	qc::cu_W_AxeWhiffSound();
+	qc::cu_W_AxeWhiffSound(game::self ());
 	// self.weaponframe = 10 * (floor(4.99 * random()));
 	t0 = 10.0f * qbi::floor(4.98999977f * qbi::random());
 	game::self ().set (&qfields::weaponframe, t0);
@@ -215,7 +215,7 @@ void cu_W_FireAxe ()
 				qc::cu_zombie_knockdown(G->trace_ent);
 			}
 			// cu_W_AxeHitSound();
-			qc::cu_W_AxeHitSound();
+			qc::cu_W_AxeHitSound(game::self ());
 			// else
 			// sound (self, cu_CHAN_WEAPON, "zombie/z_hit.wav", 1, cu_ATTN_IDLE);
 		}
@@ -282,13 +282,13 @@ namespace qct
 void cu_W_AxeWhiffSound ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_W_AxeWhiffSound ();
+	qc::cu_W_AxeWhiffSound (game::self ());
 	QCPP_DONEG();
 }
 void cu_W_AxeHitSound ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_W_AxeHitSound ();
+	qc::cu_W_AxeHitSound (game::self ());
 	QCPP_DONEG();
 }
 void cu_W_AxeCycle ()

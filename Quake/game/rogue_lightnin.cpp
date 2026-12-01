@@ -170,14 +170,13 @@ Default is 0.3 seconds.
 Set the LT_TOGGLE checkbox if you want the lightning shooter to continuously fire until triggered again.
 */
 // rogue_lightnin.qc:105
-void ltrail_start ()
+void ltrail_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_start);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -235,14 +234,13 @@ Set weapon to amount of time to be firing the lightning.
 Default is 0.3 seconds.
 */
 // rogue_lightnin.qc:144
-void ltrail_relay ()
+void ltrail_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_relay);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -284,14 +282,13 @@ Set frags to amount of time before next item is triggered.
 Default is 0.3 seconds.
 */
 // rogue_lightnin.qc:170
-void ltrail_end ()
+void ltrail_end (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_end);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -350,19 +347,19 @@ void ltrail_start_fire ()
 void ltrail_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::ltrail_start ();
+	qc::ltrail_start (game::self ());
 	QCPP_DONEG();
 }
 void ltrail_relay ()
 {
 	float *const qg = qcvm->globals;
-	qc::ltrail_relay ();
+	qc::ltrail_relay (game::self ());
 	QCPP_DONEG();
 }
 void ltrail_end ()
 {
 	float *const qg = qcvm->globals;
-	qc::ltrail_end ();
+	qc::ltrail_end (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

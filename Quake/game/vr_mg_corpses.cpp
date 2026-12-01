@@ -434,20 +434,19 @@ void ArrayGet_MG_poses (float __indexg)
 
 
 // vr_mg_corpses.qc:80
-void misc_corpse ()
+void misc_corpse (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_corpse);
-	const Ent self = game::self ();
 	float pose_frame, t0, t1, t2;
 	int pose;
 	// if(!vr_spawn_live && !MG_WorldGuard()) return;
-	if (!G->vr_spawn_live && !qc::MG_WorldGuard())
+	if (!G->vr_spawn_live && !qc::MG_WorldGuard(self))
 	{
 		return;
 	}
 	// if(MG3_RuneRemoved()) return; // Dawn of the Machine: not with this many runes
-	t0 = qc::MG3_RuneRemoved() != 0.0f;
+	t0 = qc::MG3_RuneRemoved(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -475,18 +474,17 @@ void misc_corpse ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, pose.mdl);
-	bi::setmodel (G->self, Str (pose));
+	bi::setmodel (self, Str (pose));
 	// VR_MG_PlacedBody();
-	qc::VR_MG_PlacedBody();
+	qc::VR_MG_PlacedBody(self);
 	// }
 }
 
 // vr_mg_corpses.qc:105
-void VR_MG_PlacedBody ()
+void VR_MG_PlacedBody (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MG_PlacedBody);
-	const Ent self = game::self ();
 	float t0;
 	int m;
 	// if(!cvar_hget(cvarh_vr_corpse_placed))
@@ -572,7 +570,7 @@ void VR_MG_PlacedBody ()
 	// self.vr_corpse_since = time;
 	self.set (&qfields::vr_corpse_since, G->time);
 	// VR_Corpse_Arm(self); // (lying still: its low box, its corpse health, not solid but touchable, takes damage)
-	qc::VR_Corpse_Arm(G->self);
+	qc::VR_Corpse_Arm(self);
 	// if(vr_corpse_head != "")
 	if (QI(QCPP_SNE(G->vr_corpse_head, QSTR(53425, ""))))
 	{
@@ -600,13 +598,13 @@ void ArrayGet_MG_poses ()
 void misc_corpse ()
 {
 	float *const qg = qcvm->globals;
-	qc::misc_corpse ();
+	qc::misc_corpse (game::self ());
 	QCPP_DONEG();
 }
 void VR_MG_PlacedBody ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_MG_PlacedBody ();
+	qc::VR_MG_PlacedBody (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

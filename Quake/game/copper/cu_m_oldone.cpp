@@ -706,18 +706,17 @@ void cu_old_thrash17 ()
 }
 
 // copper/cu_m_oldone.qc:96
-void cu_old_thrash18 ()
+void cu_old_thrash18 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_old_thrash18);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// void() cu_old_thrash18 =[ $shake18, cu_old_thrash19 ] {lightstyle(0, "j");
 	QCPP_STATE(63.0f, G->cu_old_thrash19);
 	bi::lightstyle (0.0f, QSTRS(55416, "j"));
 	// sound (self, cu_CHAN_VOICE, "misc/null.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54326, "misc/null.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 	// if (!(self.spawnflags & 1) && self.health <= 0)
 	t0 = !(float)((int)self->spawnflags & (int)1.0f);
 	if (QI(t0))
@@ -771,11 +770,10 @@ void cu_old_thrash20 ()
 }
 
 // copper/cu_m_oldone.qc:126
-void cu_shub_set_viewpoints ()
+void cu_shub_set_viewpoints (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_set_viewpoints);
-	const Ent self = game::self ();
 	int cu_pos, cu_pl;
 	// cu_intermission_exittime = time + cu_A_SHITLOAD; // no exit yet
 	G->cu_intermission_exittime = G->time + G->cu_A_SHITLOAD;
@@ -814,11 +812,10 @@ void cu_shub_set_viewpoints ()
 }
 
 // copper/cu_m_oldone.qc:149
-void cu_shub_dudecycle ()
+void cu_shub_dudecycle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_dudecycle);
-	const Ent self = game::self ();
 	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if (cu_skill > 2)
@@ -842,13 +839,13 @@ void cu_shub_dudecycle ()
 }
 
 // copper/cu_m_oldone.qc:163
-void cu_shub_finale_1 ()
+void cu_shub_finale_1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_1);
 	int cu_timer;
 	// cu_shub_set_viewpoints();
-	qc::cu_shub_set_viewpoints();
+	qc::cu_shub_set_viewpoints(self);
 	// cu_timer = spawn();
 	cu_timer = bi::spawn ().ofs ();
 	// cu_timer.nextthink = time + 1;
@@ -856,16 +853,15 @@ void cu_shub_finale_1 ()
 	// cu_timer.think = cu_shub_finale_2;
 	Ent (cu_timer).set (&qfields::think, G->cu_shub_finale_2);
 	// cu_timer.enemy = self;
-	Ent (cu_timer).set (&qfields::enemy, G->self);
+	Ent (cu_timer).set (&qfields::enemy, self);
 	// }
 }
 
 // copper/cu_m_oldone.qc:176
-void cu_shub_finale_2 ()
+void cu_shub_finale_2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_2);
-	const Ent self = game::self ();
 	glm::vec3 cu_o;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
@@ -891,11 +887,10 @@ void cu_shub_finale_2 ()
 }
 
 // copper/cu_m_oldone.qc:196
-void cu_shub_finale_3 ()
+void cu_shub_finale_3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_3);
-	const Ent self = game::self ();
 	// self.enemy.cu_strength = 2;
 	self->enemy.set (&qfields::cu_strength, 2.0f);
 	// self.enemy.think = cu_old_thrash1;
@@ -946,21 +941,21 @@ void cu_shub_finale_4 ()
 				{
 					// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 					t3 = qbi::random() * 180.0f;
-					qc::cu_ThrowGib(QSTRS(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
+					qc::cu_ThrowGib(game::self (), QSTRS(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
 					// else if (cu_r < 0.6)
 				}
 				else if (cu_r < 0.600000024f)
 				{
 					// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 					t3 = qbi::random() * 180.0f;
-					qc::cu_ThrowGib(QSTRS(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
+					qc::cu_ThrowGib(game::self (), QSTRS(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
 					// else
 					// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 				}
 				else
 				{
 					t3 = qbi::random() * 180.0f;
-					qc::cu_ThrowGib(QSTRS(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
+					qc::cu_ThrowGib(game::self (), QSTRS(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
 					// }
 				}
 				y = y + 32.0f;
@@ -988,7 +983,7 @@ void cu_shub_finale_4 ()
 		if (E(G->self)->health >= 0.0f)
 		{
 			// cu_shub_set_viewpoints();
-			qc::cu_shub_set_viewpoints();
+			qc::cu_shub_set_viewpoints(game::self ());
 		}
 		// makevectors(self.angles);
 		bi::makevectors (E(G->self)->angles);
@@ -1056,7 +1051,7 @@ void cu_shub_axefinale_1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_axefinale_1);
 	// cu_shub_set_viewpoints();
-	qc::cu_shub_set_viewpoints ();
+	qc::cu_shub_set_viewpoints (game::self ());
 	// cu_shub_finale_4();
 	qc::cu_shub_finale_4 ();
 	// }
@@ -1117,7 +1112,7 @@ void cu_shub_die ()
 		return;
 	}
 	// cu_shub_finale_1();
-	qc::cu_shub_finale_1();
+	qc::cu_shub_finale_1(game::self ());
 	// }
 }
 
@@ -1177,14 +1172,13 @@ Keyvalues:
 "message" intermission text to show
 */
 // copper/cu_m_oldone.qc:433
-void cu_monster_oldone ()
+void cu_monster_oldone (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_oldone);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -1193,12 +1187,12 @@ void cu_monster_oldone ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// cu_precache_model2_safe ("progs/oldone.mdl");
-	qc::cu_precache_model2_safe(QSTRS(62020, "progs/oldone.mdl"));
+	qc::cu_precache_model2_safe(self, QSTRS(62020, "progs/oldone.mdl"));
 	// cu_precache_sound2_safe ("boss2/death.wav");
 	qc::cu_precache_sound2_safe(QSTRS(62008, "boss2/death.wav"));
 	// cu_precache_sound2_safe ("boss2/idle.wav");
@@ -1214,9 +1208,9 @@ void cu_monster_oldone ()
 	// self.cu_type = "boss";
 	self.set (&qfields::cu_type, QSTRS(61606, "boss"));
 	// setmodel (self, "progs/oldone.mdl");
-	bi::setmodel (G->self, QSTRS(62020, "progs/oldone.mdl"));
+	bi::setmodel (self, QSTRS(62020, "progs/oldone.mdl"));
 	// setsize (self, '-128 -128 -24', '128 128 256');
-	bi::setsize (G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
+	bi::setsize (self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
 	// if (!self.cu_strength)
 	if (!QI(self->cu_strength))
 	{
@@ -1653,7 +1647,7 @@ void cu_old_thrash17 ()
 void cu_old_thrash18 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_old_thrash18 ();
+	qc::cu_old_thrash18 (game::self ());
 	QCPP_DONEG();
 }
 void cu_old_thrash19 ()
@@ -1671,31 +1665,31 @@ void cu_old_thrash20 ()
 void cu_shub_set_viewpoints ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shub_set_viewpoints ();
+	qc::cu_shub_set_viewpoints (game::self ());
 	QCPP_DONEG();
 }
 void cu_shub_dudecycle ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shub_dudecycle ();
+	qc::cu_shub_dudecycle (game::self ());
 	QCPP_DONEG();
 }
 void cu_shub_finale_1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shub_finale_1 ();
+	qc::cu_shub_finale_1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_shub_finale_2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shub_finale_2 ();
+	qc::cu_shub_finale_2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_shub_finale_3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shub_finale_3 ();
+	qc::cu_shub_finale_3 (game::self ());
 	QCPP_DONEG();
 }
 void cu_shub_finale_4 ()
@@ -1737,7 +1731,7 @@ void cu_shub_pain ()
 void cu_monster_oldone ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_monster_oldone ();
+	qc::cu_monster_oldone (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

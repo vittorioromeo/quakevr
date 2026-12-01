@@ -66,10 +66,9 @@ void damagethreshold_killed ()
 }
 
 // hip_brk.qc:29
-void damagethreshold_pain (Ent, float)
+void damagethreshold_pain (Ent self, Ent, float)
 {
 	const FnFrame frame (fnum::damagethreshold_pain);
-	const Ent self = game::self ();
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// };
@@ -90,11 +89,10 @@ Default is 60.
 
 */
 // hip_brk.qc:49
-void trigger_damagethreshold ()
+void trigger_damagethreshold (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_damagethreshold);
-	const Ent self = game::self ();
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
@@ -106,11 +104,11 @@ void trigger_damagethreshold ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins , self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// if(self.spawnflags & INVISIBLE)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -140,11 +138,10 @@ void trigger_damagethreshold ()
 Special walltype that removes itself when triggered.
 */
 // hip_brk.qc:85
-void func_breakawaywall ()
+void func_breakawaywall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_breakawaywall);
-	const Ent self = game::self ();
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
@@ -156,11 +153,11 @@ void func_breakawaywall ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins , self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// self.use = SUB_Remove;
 	self.set (&qfields::use, G->SUB_Remove);
 	// };
@@ -179,7 +176,7 @@ void breakablewallwithrubble_killed ()
 	// self.origin = realorigin(self);
 	self.set (&qfields::origin, qc::realorigin(G->self));
 	// hip_rubble_use();
-	qc::hip_rubble_use();
+	qc::hip_rubble_use(self);
 	// remove(self);
 	bi::remove (G->self);
 	// };
@@ -193,11 +190,10 @@ void func_breakablewallwithrubble_think ()
 }
 
 // hip_brk.qc:128
-void func_breakablewallwithrubble ()
+void func_breakablewallwithrubble (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_breakablewallwithrubble);
-	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
@@ -217,11 +213,11 @@ void func_breakablewallwithrubble ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins, self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// if(!self.health)
 	if (!QI(self->health))
 	{
@@ -254,19 +250,19 @@ void damagethreshold_killed ()
 void damagethreshold_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::damagethreshold_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::damagethreshold_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void trigger_damagethreshold ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_damagethreshold ();
+	qc::trigger_damagethreshold (game::self ());
 	QCPP_DONEG();
 }
 void func_breakawaywall ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_breakawaywall ();
+	qc::func_breakawaywall (game::self ());
 	QCPP_DONEG();
 }
 void breakablewallwithrubble_killed ()
@@ -284,7 +280,7 @@ void func_breakablewallwithrubble_think ()
 void func_breakablewallwithrubble ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_breakablewallwithrubble ();
+	qc::func_breakablewallwithrubble (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

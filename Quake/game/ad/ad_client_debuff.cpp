@@ -418,19 +418,19 @@ void ad_ClientDeBuff ()
 		if (E(G->self)->ad_bleeding != 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			qc::ad_particle_debuff(game::self (), E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (self.ad_poisoned) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_GREEN);
 		}
 		else if (E(G->self)->ad_poisoned != 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->VR_ATT_DAGGER_);
+			qc::ad_particle_debuff(game::self (), E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->VR_ATT_DAGGER_);
 			// else if (self.ad_burning) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_YELLOW);
 		}
 		else if (E(G->self)->ad_burning != 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->TRUE_);
+			qc::ad_particle_debuff(game::self (), E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->TRUE_);
 		}
 		// self.ad_cshift_den = self.ad_cshift_den - self.ad_cshift_step;
 		t0 = E(G->self)->ad_cshift_den - E(G->self)->ad_cshift_step;
@@ -590,13 +590,13 @@ void ad_RotDeBuff (Ent ad_targ, float ad_rotoverride)
 }
 
 // ad/ad_client_debuff.qc:363
-void ad_BurnDeBuff (Ent ad_targ)
+void ad_BurnDeBuff (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_BurnDeBuff);
 	float ad_debuffqty, t0, t1;
 	// if (VR_AD_BurnDebuff(ad_targ)) return;
-	t0 = qc::VR_AD_BurnDebuff(ad_targ) != 0.0f;
+	t0 = qc::VR_AD_BurnDebuff(self, ad_targ) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -732,7 +732,7 @@ void ad_ApplyFireDmg (Ent ad_targ, float ad_playdmg, float ad_mondmg)
 	}
 	qc::ad_T_Damage(ad_targ, G->self, Ent (QI(E(G->self)->owner.bits ())), ad_firedamage, G->VR_ATT_DAGGER_);
 	// ad_BurnDeBuff(ad_targ);
-	qc::ad_BurnDeBuff(ad_targ);
+	qc::ad_BurnDeBuff(game::self (), ad_targ);
 	// };
 }
 } // namespace qc
@@ -797,7 +797,7 @@ void ad_RotDeBuff ()
 void ad_BurnDeBuff ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_BurnDeBuff (Ent (I(OFS_PARM0)));
+	qc::ad_BurnDeBuff (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_PoisonDeBuff ()

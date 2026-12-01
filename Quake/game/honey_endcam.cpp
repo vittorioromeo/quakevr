@@ -51,13 +51,12 @@ namespace qc
 {
 
 // honey_endcam.qc:14
-void info_endcam ()
+void info_endcam (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_endcam);
-	const Ent self = game::self ();
 	// endcam = self;
-	G->endcam = G->self;
+	G->endcam = self;
 	// if(!self.wait) self.wait = 180;
 	if (!QI(self->wait))
 	{
@@ -246,23 +245,22 @@ void execute_endcam ()
 }
 
 // honey_endcam.qc:128
-void endcam_muzak_start ()
+void endcam_muzak_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_muzak_start);
 	// sound(self, CHAN_VOICE, "honey/muzak4.wav", 1, ATTN_NONE);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(62813, "honey/muzak4.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(62813, "honey/muzak4.wav"), 1.0f, G->cVR_OffHand);
 	// }
 }
 
 /*QUAKED endcam_muzak (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
 */
 // honey_endcam.qc:135
-void endcam_muzak ()
+void endcam_muzak (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_muzak);
-	const Ent self = game::self ();
 	// precache_sound("honey/muzak4.wav");
 	bi::precache_sound (QSTRS(62813, "honey/muzak4.wav"));
 	// if(self.targetname != NULLSTR){
@@ -274,21 +272,20 @@ void endcam_muzak ()
 		return;
 	}
 	// endcam_muzak_start();
-	qc::endcam_muzak_start();
+	qc::endcam_muzak_start(self);
 	// };
 }
 
 // honey_endcam.qc:152
-void func_slide_think ()
+void func_slide_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_think);
-	const Ent self = game::self ();
 	glm::vec3 tdest;
 	// tdest = self.origin + self.movedir;
 	tdest = self->origin + self->movedir;
 	// SUB_CalcMove(tdest, self.speed, func_slide_done);
-	qc::SUB_CalcMove(tdest, self->speed, G->func_slide_done);
+	qc::SUB_CalcMove(self, tdest, self->speed, G->func_slide_done);
 	// }
 }
 
@@ -326,7 +323,7 @@ void func_slide_done ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// SUB_Remove();
-	qc::SUB_Remove();
+	qc::SUB_Remove(self);
 	// }
 s395042:
 }
@@ -334,19 +331,18 @@ s395042:
 /*QUAKED func_slide (0.3 0.1 0.6) (? ? ?) (? ? ?)
 */
 // honey_endcam.qc:178
-void func_slide ()
+void func_slide (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide);
-	const Ent self = game::self ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// if(!self.movedir) self.movedir= '128 0 0';
 	if (qvnot(self->movedir))
 	{
@@ -373,14 +369,13 @@ void func_slide ()
 }
 
 // honey_endcam.qc:202
-void func_slide_repeating_think_first ()
+void func_slide_repeating_think_first (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_repeating_think_first);
-	const Ent self = game::self ();
 	int t0;
 	// self.pos1 = self.origin;
-	QSETV3(G->self, fld::pos1_x, 395074, self->origin);
+	QSETV3(self, fld::pos1_x, 395074, self->origin);
 	// self.pos2 = self.pos1 + self.movedir;
 	self.set (&qfields::pos2, self->pos1 + self->movedir);
 	// self.enemy.pos1 = self.pos1;
@@ -399,22 +394,21 @@ void func_slide_repeating_think_first ()
 		return;
 	}
 	// func_slide_repeating_think();
-	qc::func_slide_repeating_think();
+	qc::func_slide_repeating_think(self);
 	// }
 }
 
 // honey_endcam.qc:219
-void func_slide_repeating_think ()
+void func_slide_repeating_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_repeating_think);
-	const Ent self = game::self ();
 	// setorigin(self, self.pos1);
 	QSETV(OFS_PARM1, self->pos1);
-	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM0) = self.ofs ();
 	QCPP_BUILTIN(395104, 2, 3); // setorigin
 	// SUB_CalcMove(self.pos2, 128, func_slide_repeating_done);
-	qc::SUB_CalcMove (self->pos2, 128.0f, G->func_slide_repeating_done);
+	qc::SUB_CalcMove (self, self->pos2, 128.0f, G->func_slide_repeating_done);
 	// }
 }
 
@@ -439,7 +433,7 @@ void func_slide_repeating_done ()
 		G->self = E(G->self)->owner;
 	}
 	// func_slide_repeating_think();
-	qc::func_slide_repeating_think();
+	qc::func_slide_repeating_think(game::self ());
 	// self = oself;
 	G->self = Ent (oself);
 	// }
@@ -448,11 +442,10 @@ void func_slide_repeating_done ()
 /*QUAKED func_slide_repeating (0.3 0.1 0.6) (? ? ?) (? ? ?)
 */
 // honey_endcam.qc:245
-void func_slide_repeating ()
+void func_slide_repeating (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_repeating);
-	const Ent self = game::self ();
 	glm::vec3 org;
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
@@ -461,9 +454,9 @@ void func_slide_repeating ()
 	// org = self.origin + self.pos1;
 	org = self->origin + self->pos1;
 	// setorigin(self, org);
-	bi::setorigin (G->self, org);
+	bi::setorigin (self, org);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// if(!self.movedir) self.movedir= '128 0 128';
 	if (qvnot(self->movedir))
 	{
@@ -474,7 +467,7 @@ void func_slide_repeating ()
 	// self.enemy = spawn();
 	self.set (&qfields::enemy, bi::spawn ());
 	// self.enemy.owner = self;
-	self->enemy.set (&qfields::owner, G->self);
+	self->enemy.set (&qfields::owner, self);
 	// setorigin(self.enemy, org);
 	bi::setorigin (self->enemy, org);
 	// setmodel(self.enemy, self.model);
@@ -493,7 +486,7 @@ namespace qct
 void info_endcam ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_endcam ();
+	qc::info_endcam (game::self ());
 	QCPP_DONEG();
 }
 void clear_idlescale ()
@@ -529,19 +522,19 @@ void execute_endcam ()
 void endcam_muzak_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::endcam_muzak_start ();
+	qc::endcam_muzak_start (game::self ());
 	QCPP_DONEG();
 }
 void endcam_muzak ()
 {
 	float *const qg = qcvm->globals;
-	qc::endcam_muzak ();
+	qc::endcam_muzak (game::self ());
 	QCPP_DONEG();
 }
 void func_slide_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_slide_think ();
+	qc::func_slide_think (game::self ());
 	QCPP_DONEG();
 }
 void func_slide_done ()
@@ -553,19 +546,19 @@ void func_slide_done ()
 void func_slide ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_slide ();
+	qc::func_slide (game::self ());
 	QCPP_DONEG();
 }
 void func_slide_repeating_think_first ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_slide_repeating_think_first ();
+	qc::func_slide_repeating_think_first (game::self ());
 	QCPP_DONEG();
 }
 void func_slide_repeating_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_slide_repeating_think ();
+	qc::func_slide_repeating_think (game::self ());
 	QCPP_DONEG();
 }
 void func_slide_repeating_done ()
@@ -577,7 +570,7 @@ void func_slide_repeating_done ()
 void func_slide_repeating ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_slide_repeating ();
+	qc::func_slide_repeating (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

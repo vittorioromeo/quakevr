@@ -171,7 +171,7 @@ void VR_NPL_Give ()
 	{
 		const SelfScope selfScope{Ent (p)};
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// self = os;
 	}
 	// p.ammo_nails = 50;
@@ -317,7 +317,7 @@ void VR_NPL_Frame ()
 		{
 			const SelfScope selfScope{Ent (p)};
 			// VR_Test_Check(VR_HasOtherAmmo(cVR_MainHand), "the nail pistol has another ammo (its lava nails) to switch to");
-			qc::VR_Test_Check(qc::VR_HasOtherAmmo(G->TRUE_), QSTRS(75350, "the nail pistol has another ammo (its lava nails) to switch ..."));
+			qc::VR_Test_Check(qc::VR_HasOtherAmmo(game::self (), G->TRUE_), QSTRS(75350, "the nail pistol has another ammo (its lava nails) to switch ..."));
 			// self = os1;
 		}
 		// VR_Test_Check(!lava && p.weaponmodel == "progs/v_nailpistol.mdl", sprintf("it starts on its nails (%s)", p.weaponmodel));

@@ -126,12 +126,12 @@ void VR_Climb_TestBlastGo ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion();
-	qc::BecomeExplosion();
+	qc::BecomeExplosion(game::self ());
 	// };
 }
 
 // vr_enemyshove_test.qc:51
-void VR_Climb_TestBlast ()
+void VR_Climb_TestBlast (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Climb_TestBlast);
@@ -141,7 +141,7 @@ void VR_Climb_TestBlast ()
 	// b.classname = "vr_testblast";
 	Ent (b).set (&qfields::classname, QSTRS(55933, "vr_testblast"));
 	// b.owner = self;
-	Ent (b).set (&qfields::owner, G->self);
+	Ent (b).set (&qfields::owner, self);
 	// b.think = VR_Climb_TestBlastGo;
 	Ent (b).set (&qfields::think, G->VR_Climb_TestBlastGo);
 	// b.nextthink = time + 3;
@@ -170,7 +170,7 @@ void VR_Climb_TestBlastGo ()
 void VR_Climb_TestBlast ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Climb_TestBlast ();
+	qc::VR_Climb_TestBlast (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

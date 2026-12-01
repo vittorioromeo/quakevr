@@ -60,11 +60,10 @@ Keys:
 "_dirtgain" Exponent used in dirt calculation, default 1 (lower is darker)
 */
 // copper/cu_world.qc:64
-void cu_worldspawn ()
+void cu_worldspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_worldspawn);
-	const Ent self = game::self ();
 	float t0;
 	// cu_lastspawn = world;
 	G->cu_lastspawn = G->world;
@@ -102,9 +101,9 @@ void cu_worldspawn ()
 	// cu_skill = cvar("skill");
 	G->cu_skill = bi::cvar (QSTRS(51107, "skill"));
 	// self.cu_light_lev = 0; // shut up FTEQCC warning
-	QSETF(G->self, fld::cu_light_lev, 795158, 0.0f);
+	QSETF(self, fld::cu_light_lev, 795158, 0.0f);
 	// cu_fog_fixKeys(); // -1 -> 0 switch, if world has fog values
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// cu_keyType = "Key"; // default if there are no keys placed in the map
 	G->cu_keyType = QSTRS(75757, "Key");
 	// if (cvar("pr_checkextension"))
@@ -355,7 +354,7 @@ namespace qct
 void cu_worldspawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_worldspawn ();
+	qc::cu_worldspawn (game::self ());
 	QCPP_DONEG();
 }
 void cu_bodyqueue ()

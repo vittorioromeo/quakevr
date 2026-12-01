@@ -7,9 +7,7 @@
 
 struct qgv_vr_ropes
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[588];
+	int _0[617];
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618
 };

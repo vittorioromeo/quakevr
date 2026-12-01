@@ -5270,7 +5270,7 @@ void VR_AT_HookCheck ()
 	// dummy.ar_tier = 2;
 	Ent (dummy).set (&qfields::ar_tier, 2.0f);
 	// VR_ARENA_MonsterDie();
-	qc::VR_ARENA_MonsterDie();
+	qc::VR_ARENA_MonsterDie(game::self ());
 	// VR_AT_Check(ar_score == 200, "a second rung fall is scored 200");
 	qc::VR_AT_Check(float(G->ar_score == 200.0f), QSTRS(74270, "a second rung fall is scored 200"));
 	// VR_AT_Check(ar_kills == 1, "a fall is counted once");
@@ -5280,7 +5280,7 @@ void VR_AT_HookCheck ()
 	// VR_AT_Check(VR_ARENA_CountAlive() == 0, "a fallen monster is not alive");
 	qc::VR_AT_Check(float(qc::VR_ARENA_CountAlive() == 0.0f), QSTRS(74273, "a fallen monster is not alive"));
 	// VR_ARENA_MonsterDie();
-	qc::VR_ARENA_MonsterDie();
+	qc::VR_ARENA_MonsterDie(game::self ());
 	// VR_AT_Check(ar_score == 200 && ar_kills == 1, "the same fall is not scored twice");
 	qc::VR_AT_Check(float(float(G->ar_score == 200.0f) && float(G->ar_kills == 1.0f)), QSTRS(74274, "the same fall is not scored twice"));
 	// dummy.ar_slot = 3;
@@ -5288,7 +5288,7 @@ void VR_AT_HookCheck ()
 	// dummy.ar_tier = 2 + AR_BOSS_MARK;
 	Ent (dummy).set (&qfields::ar_tier, 10.0f);
 	// VR_ARENA_MonsterDie();
-	qc::VR_ARENA_MonsterDie();
+	qc::VR_ARENA_MonsterDie(game::self ());
 	// VR_AT_Check(ar_score == 1000, "a boss fall is scored four of its tier");
 	qc::VR_AT_Check(float(G->ar_score == 1000.0f), QSTRS(74275, "a boss fall is scored four of its tier"));
 	// entity body = spawn();
@@ -14605,7 +14605,7 @@ void VR_AT43_Props ()
 			// setorigin(self, AT43_BARREL);
 			bi::setorigin (G->self, G->AT43_BARREL_);
 			// vr_barrel();
-			qc::vr_barrel();
+			qc::vr_barrel(game::self ());
 			// self = oself;
 			G->self = Ent (oself);
 		}
@@ -15392,7 +15392,7 @@ void VR_AT38_Begin ()
 		// self.classname = "info_arena_banner";
 		game::self ().set (&qfields::classname, QSTRS(72402, "info_arena_banner"));
 		// info_arena_banner();
-		qc::info_arena_banner();
+		qc::info_arena_banner(game::self ());
 		// self = oself;
 		G->self = Ent (oself);
 		// VR_AT_Check(ar_banner_n == 0, sprintf("a banner placed off the arena is no board (%g)", ar_banner_n));

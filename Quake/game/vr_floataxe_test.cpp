@@ -308,7 +308,7 @@ void VR_FA_Frame ()
 		// vr_fa_model = m.modelindex;
 		G->vr_fa_model = E(m)->modelindex;
 		// vr_et_w = VR_ET_ThrowAxe(at - go * VR_FA_FROM + '0 0 1' * drop, go, head);
-		G->vr_et_w = qc::VR_ET_ThrowAxe((at - (go * G->AR_NAV_NEAR_)) + (glm::vec3(0.0f, 0.0f, 1.0f) * drop), go, head);
+		G->vr_et_w = qc::VR_ET_ThrowAxe(game::self (), (at - (go * G->AR_NAV_NEAR_)) + (glm::vec3(0.0f, 0.0f, 1.0f) * drop), go, head);
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// return;

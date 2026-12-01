@@ -61,10 +61,9 @@ float MG_WorldCampaign ()
 }
 
 // vr_mg_defs.qc:33
-float MG_ExplicitMoveDir ()
+float MG_ExplicitMoveDir (Ent self)
 {
 	const FnFrame frame (fnum::MG_ExplicitMoveDir);
-	const Ent self = game::self ();
 	float t0;
 	bool t1;
 	// float() MG_ExplicitMoveDir = { return MG_WorldCampaign() && self.movedir != '0 0 0'; };
@@ -78,7 +77,7 @@ float MG_ExplicitMoveDir ()
 }
 
 // vr_mg_defs.qc:34
-float MG_WorldGuard ()
+float MG_WorldGuard (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_WorldGuard);
@@ -89,7 +88,7 @@ float MG_WorldGuard ()
 	{
 		return G->TRUE_;
 	}
-	bi::remove (G->self);
+	bi::remove (self);
 	return 0.0f;
 }
 
@@ -210,12 +209,12 @@ void MG_WorldCampaign ()
 void MG_ExplicitMoveDir ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_ExplicitMoveDir ();
+	F(OFS_RETURN) = qc::MG_ExplicitMoveDir (game::self ());
 }
 void MG_WorldGuard ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_WorldGuard ();
+	F(OFS_RETURN) = qc::MG_WorldGuard (game::self ());
 }
 void MG_RegisterFrameTickEntity ()
 {

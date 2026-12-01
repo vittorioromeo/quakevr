@@ -272,7 +272,7 @@ void MG3_BT_Wake (Ent m, Ent p)
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, p);
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(game::self ());
 	// self = oldself;
 	// };
 }
@@ -347,17 +347,17 @@ void MG3_BT_OrbStep ()
 		bi::vectoyaw (E(G->self)->origin - E(p)->origin);
 		QSETF(G->self, fld::angles_y, 413776, F(OFS_RETURN));
 		// float behind = infront(p);
-		behind = qc::infront(Ent (p));
+		behind = qc::infront(game::self (), Ent (p));
 		// self.angles_y = vectoyaw(p.origin - self.origin);
 		bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 		QSETF(G->self, fld::angles_y, 413785, F(OFS_RETURN));
 		// float ahead = infront(p);
-		ahead = qc::infront(Ent (p));
+		ahead = qc::infront(game::self (), Ent (p));
 		// self.angles_y = 90 + vectoyaw(p.origin - self.origin);
 		t0 = 90.0f + bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 		QSETF(G->self, fld::angles_y, 413795, t0);
 		// float side = infront(p);
-		side = qc::infront(Ent (p));
+		side = qc::infront(game::self (), Ent (p));
 		// self = oldself;
 		G->self = Ent (oldself);
 		// VR_Test_Check(behind && ahead && !side, sprintf("its eyes: ahead %g, behind %g, aside %g", ahead, behind, side));
@@ -397,7 +397,7 @@ void MG3_BT_OrbStep ()
 		// self.pain_finished = 0;
 		QSETF(G->self, fld::pain_finished, 413845, 0.0f);
 		// Orb_Pain(p, 250);
-		qc::Orb_Pain(Ent (p), 250.0f);
+		qc::Orb_Pain(game::self (), Ent (p), 250.0f);
 		// self = oldself;
 		G->self = Ent (oldself);
 		// VR_Test_Check(mg3bt_a.pain_finished > time && mg3bt_a.think == orb_pain2, "a hard hit: its pain (lightning about it)");
@@ -682,7 +682,7 @@ void MG3_BT_GhostSlimeStep ()
 		// self.target = "mg3bt_target";
 		game::self ().set (&qfields::target, QSTRS(63548, "mg3bt_target"));
 		// trigger_sacrifice_counter();
-		qc::trigger_sacrifice_counter();
+		qc::trigger_sacrifice_counter(game::self ());
 		// mg3bt_ctr = self;
 		G->mg3bt_ctr = G->self;
 		// self = oldself;
@@ -1099,7 +1099,7 @@ void MG3_BT_LavaStep ()
 			// self.classname = "monster_lava_man";
 			QSETI(G->self, fld::classname, 414604, QSTR(53859, "monster_lava_man"));
 			// monster_lava_man();
-			qc::monster_lava_man();
+			qc::monster_lava_man(game::self ());
 			// mg3bt_b = self;
 			G->mg3bt_b = G->self;
 			// self = oldself;
@@ -1620,7 +1620,7 @@ void MG3_BT_SuperShamblerStep ()
 		G->mg3bt_n = G->mg3_supsham_plasma;
 		// self = mg3bt_a; supsham_smash1(); self = oldself;
 		G->self = G->mg3bt_a;
-		qc::supsham_smash1();
+		qc::supsham_smash1(game::self ());
 		G->self = Ent (oldself);
 		// mg3bt_step = 62; mg3bt_next = time + 1.5;
 		G->mg3bt_step = 62.0f;
@@ -1639,7 +1639,7 @@ void MG3_BT_SuperShamblerStep ()
 		G->mg3bt_n = G->mg3_supsham_plasma;
 		// self = mg3bt_a; supsham_swingl1(); self = oldself;
 		G->self = G->mg3bt_a;
-		qc::supsham_swingl1();
+		qc::supsham_swingl1(game::self ());
 		G->self = Ent (oldself);
 		// mg3bt_step = 63; mg3bt_next = time + 1.2;
 		G->mg3bt_step = 63.0f;
@@ -1658,7 +1658,7 @@ void MG3_BT_SuperShamblerStep ()
 		G->mg3bt_n = G->mg3_supsham_bolts;
 		// self = mg3bt_a; supsham_magic_b1(); self = oldself;
 		G->self = G->mg3bt_a;
-		qc::supsham_magic_b1();
+		qc::supsham_magic_b1(game::self ());
 		G->self = Ent (oldself);
 		// mg3bt_step = 64; mg3bt_next = time + 1.6;
 		G->mg3bt_step = 64.0f;
@@ -1954,7 +1954,7 @@ void MG3_BT_StockStep ()
 		Ent (g_).set (&qfields::ammo_shells, 5.0f);
 		// self = g; DropBackpack(); self = oldself;
 		G->self = Ent (g_);
-		qc::DropBackpack();
+		qc::DropBackpack(game::self ());
 		G->self = Ent (oldself);
 		// VR_Test_Check(MG3_BT_Backpacks() == packs + (!mg3), sprintf("a grunt's backpack: %g (campaign 5: none)", MG3_BT_Backpacks() - packs));
 		F(OFS_RETURN) = qc::MG3_BT_Backpacks();
@@ -2051,7 +2051,7 @@ void MG3_BT_StockStep ()
 			t1 = QI(!cast);
 			if (!((calls < 6.0f) && QF(t1))) break;
 			calls = calls + 1.0f;
-			cast = qc::MG3_ShamblerCasts();
+			cast = qc::MG3_ShamblerCasts(game::self ());
 		}
 		// self = oldself;
 		G->self = Ent (oldself);
@@ -2101,7 +2101,7 @@ void MG3_BT_StockStep ()
 		G->mg3bt_a.set (&qfields::enemy, Ent (p));
 		// self = mg3bt_a; ShalMissile(); self = oldself;
 		G->self = G->mg3bt_a;
-		qc::ShalMissile();
+		qc::ShalMissile(game::self ());
 		G->self = Ent (oldself);
 		// mg3bt_n = mg3_bn_extra;
 		G->mg3bt_n = G->mg3_bn_extra;
@@ -2111,7 +2111,7 @@ void MG3_BT_StockStep ()
 		Ent (e2).set (&qfields::enemy, Ent (p));
 		// self = e2; enforcer_fire(); self = oldself;
 		G->self = Ent (e2);
-		qc::enforcer_fire();
+		qc::enforcer_fire(game::self ());
 		G->self = Ent (oldself);
 		// VR_Test_Check(mg3_bn_extra - mg3bt_n == bn, sprintf("the enforcer's shot: %g more lasers", mg3_bn_extra - mg3bt_n));
 		t0 = (G->mg3_bn_extra - G->mg3bt_n) == bn;
@@ -2170,9 +2170,9 @@ void MG3_BT_StockStep ()
 		G->mg3bt_b.set (&qfields::enemy, Ent (p));
 		// self = mg3bt_b; Wiz_StartFast(); Wiz_StartFast(); Wiz_StartFast(); self = oldself;
 		G->self = G->mg3bt_b;
-		qc::Wiz_StartFast();
-		qc::Wiz_StartFast();
-		qc::Wiz_StartFast();
+		qc::Wiz_StartFast(game::self ());
+		qc::Wiz_StartFast(game::self ());
+		qc::Wiz_StartFast(game::self ());
 		G->self = Ent (oldself);
 		// mg3bt_n = mg3_bn_extra;
 		G->mg3bt_n = G->mg3_bn_extra;
@@ -2197,7 +2197,7 @@ void MG3_BT_StockStep ()
 			{
 				// self = ball; ShalHome(); self = oldself;
 				G->self = Ent (ball);
-				qc::ShalHome();
+				qc::ShalHome(game::self ());
 				G->self = Ent (oldself);
 				// float want = 250;
 				want = 250.0f;
@@ -2282,8 +2282,8 @@ void MG3_BT_StockStep ()
 			}
 			if (!(t0 && QF(t1))) break;
 			tries = tries + 1.0f;
-			qc::OgreFireGrenade();
-			qc::MG3_OgreBurst();
+			qc::OgreFireGrenade(game::self ());
+			qc::MG3_OgreBurst(game::self ());
 		}
 		// self = oldself;
 		G->self = Ent (oldself);

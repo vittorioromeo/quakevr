@@ -45,16 +45,15 @@ namespace qc
 {
 
 // vr_hotblade_test.qc:7
-glm::vec3 VR_HotBlade_TestTip ()
+glm::vec3 VR_HotBlade_TestTip (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_TestTip);
-	const Ent self = game::self ();
 	float t0;
 	int b;
 	glm::vec3 v0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_).ofs ();
+	b = qc::VR_Blow(self, G->TRUE_).ofs ();
 	// if(b.mh_n <= 0 || self.weapon == WID_FIST)
 	if (E(b)->mh_n <= 0.0f || self->weapon == 0.0f)
 	{
@@ -70,14 +69,13 @@ glm::vec3 VR_HotBlade_TestTip ()
 }
 
 // vr_hotblade_test.qc:19
-void VR_HotBlade_TestPut (glm::vec3 xTo, game::Str xWhat)
+void VR_HotBlade_TestPut (Ent self, glm::vec3 xTo, game::Str xWhat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_TestPut);
-	const Ent self = game::self ();
 	glm::vec3 tip, d;
 	// vector tip = VR_HotBlade_TestTip();
-	tip = qc::VR_HotBlade_TestTip();
+	tip = qc::VR_HotBlade_TestTip(self);
 	// if(tip == '0 0 0')
 	if (qveq(tip, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -89,7 +87,7 @@ void VR_HotBlade_TestPut (glm::vec3 xTo, game::Str xWhat)
 	// vector d = xTo - tip;
 	d = xTo - tip;
 	// setorigin(self, self.origin + d);
-	bi::setorigin (G->self, self->origin + d);
+	bi::setorigin (self, self->origin + d);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// dprint(sprintf("hotblade: test: blade put in %s at %v (moved %.0f)\n", xWhat, xTo, vlen(d)));
@@ -99,7 +97,7 @@ void VR_HotBlade_TestPut (glm::vec3 xTo, game::Str xWhat)
 }
 
 // vr_hotblade_test.qc:34
-glm::vec3 VR_HotBlade_TestFlame ()
+glm::vec3 VR_HotBlade_TestFlame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_TestFlame);
@@ -108,7 +106,7 @@ glm::vec3 VR_HotBlade_TestFlame ()
 	int e;
 	glm::vec3 tip, best, o, ternary;
 	// vector tip = VR_HotBlade_TestTip();
-	tip = qc::VR_HotBlade_TestTip();
+	tip = qc::VR_HotBlade_TestTip(self);
 	// vector best = '0 0 0';
 	best = glm::vec3(0.0f, 0.0f, 0.0f);
 	// float bestD = 100000;
@@ -180,11 +178,10 @@ glm::vec3 VR_HotBlade_TestFlame ()
 }
 
 // vr_hotblade_test.qc:68
-glm::vec3 VR_HotBlade_TestFind (float xContents)
+glm::vec3 VR_HotBlade_TestFind (Ent self, float xContents)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_TestFind);
-	const Ent self = game::self ();
 	float t1 = F(83977); // (read before written on a path: the VM's slot)
 	float bestD, x, y, z;
 	glm::vec3 best, p, v1;
@@ -420,12 +417,12 @@ void VR_HotBlade_TestFrame ()
 	else if (ask == 7.0f)
 	{
 		// vector f = VR_HotBlade_TestFlame();
-		f = qc::VR_HotBlade_TestFlame();
+		f = qc::VR_HotBlade_TestFlame(game::self ());
 		// if(f != '0 0 0')
 		if (qvne(f, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
 			// VR_HotBlade_TestPut(f, "the nearest map flame");
-			qc::VR_HotBlade_TestPut(f, QSTRS(58672, "the nearest map flame"));
+			qc::VR_HotBlade_TestPut(game::self (), f, QSTRS(58672, "the nearest map flame"));
 			// else
 			// dprint(sprintf("hotblade: test: no flame (%g fire spots)\n", vr_fire_spots));
 		}
@@ -449,12 +446,12 @@ void VR_HotBlade_TestFrame ()
 			{
 				ternary = G->CONTENT_SLIME_;
 			}
-			l = qc::VR_HotBlade_TestFind(ternary);
+			l = qc::VR_HotBlade_TestFind(game::self (), ternary);
 			// if(l == '0 0 0' && ask == 11)
 			if (qveq(l, glm::vec3(0.0f, 0.0f, 0.0f)) && (ask == 11.0f))
 			{
 				// l = VR_HotBlade_TestFind(CONTENT_WATER);
-				l = qc::VR_HotBlade_TestFind(G->CONTENT_WATER_);
+				l = qc::VR_HotBlade_TestFind(game::self (), G->CONTENT_WATER_);
 			}
 			// if(l != '0 0 0')
 			if (qvne(l, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -468,7 +465,7 @@ void VR_HotBlade_TestFrame ()
 				{
 					ternary_77517 = QSTR(58674, "water");
 				}
-				qc::VR_HotBlade_TestPut(l, game::Str (ternary_77517));
+				qc::VR_HotBlade_TestPut(game::self (), l, game::Str (ternary_77517));
 				// else
 				// dprint("hotblade: test: none near\n");
 			}
@@ -551,7 +548,7 @@ void VR_HotBlade_TestFrame ()
 			// entity c = VR_Carry_Held(self, cVR_OffHand);
 			c = qc::VR_Carry_Held(G->self, G->cVR_OffHand).ofs ();
 			// vector tip = VR_HotBlade_TestTip();
-			tip = qc::VR_HotBlade_TestTip();
+			tip = qc::VR_HotBlade_TestTip(game::self ());
 			// if(c != world && VR_WallTorch_IsTorch(c) && c.wt_state == 1 && c.wt_fire > 0 && tip != '0 0 0')
 			t8 = c != G->world.ofs ();
 			if (QI(t8))
@@ -734,7 +731,7 @@ void VR_HotBlade_TestFrame ()
 				// VRSetHandEmpty(self, cVR_MainHand);
 				qc::VRSetHandEmpty(G->self, G->TRUE_);
 				// W_SetCurrentAmmoFor(cVR_MainHand);
-				qc::W_SetCurrentAmmoFor(G->TRUE_);
+				qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 				// self = oldSelf;
 			}
 		}
@@ -751,25 +748,25 @@ namespace qct
 void VR_HotBlade_TestTip ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_HotBlade_TestTip ();
+	const glm::vec3 r = qc::VR_HotBlade_TestTip (game::self ());
 	QSETV(OFS_RETURN, r);
 }
 void VR_HotBlade_TestPut ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_HotBlade_TestPut (QV(OFS_PARM0), game::Str (I(OFS_PARM1)));
+	qc::VR_HotBlade_TestPut (game::self (), QV(OFS_PARM0), game::Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_HotBlade_TestFlame ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_HotBlade_TestFlame ();
+	const glm::vec3 r = qc::VR_HotBlade_TestFlame (game::self ());
 	QSETV(OFS_RETURN, r);
 }
 void VR_HotBlade_TestFind ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_HotBlade_TestFind (F(OFS_PARM0));
+	const glm::vec3 r = qc::VR_HotBlade_TestFind (game::self (), F(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void VR_HotBlade_TestFrame ()

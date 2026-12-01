@@ -112,11 +112,10 @@ void ad_entity_state_reset ()
 }
 
 // ad/ad_estate.qc:59
-void ad_entity_state_aframe ()
+void ad_entity_state_aframe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_entity_state_aframe);
-	const Ent self = game::self ();
 	// if (self.ad_estate_aframe) {
 	if (self->ad_estate_aframe)
 	{
@@ -167,7 +166,7 @@ void ad_entity_state_use ()
 			goto s446113;
 		}
 		if (!((float)((int)E(G->other)->ad_estate_trigger & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)) goto s446113;
-		qc::ad_entity_state_aframe();
+		qc::ad_entity_state_aframe(game::self ());
 		// };
 		return;
 	}
@@ -312,15 +311,14 @@ void ad_trigger_entitystate_use ()
 }
 
 // ad/ad_estate.qc:163
-void ad_trigger_entitystate_off ()
+void ad_trigger_entitystate_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_off);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
-	qc::ad_trigger_bmodel_sounds();
+	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
@@ -337,15 +335,14 @@ void ad_trigger_entitystate_off ()
 }
 
 // ad/ad_estate.qc:173
-void ad_trigger_entitystate_on ()
+void ad_trigger_entitystate_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_on);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
-	qc::ad_trigger_bmodel_sounds();
+	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
@@ -362,15 +359,14 @@ void ad_trigger_entitystate_on ()
 }
 
 // ad/ad_estate.qc:183
-void ad_trigger_entitystate_disable ()
+void ad_trigger_entitystate_disable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_disable);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
-	qc::ad_trigger_bmodel_sounds();
+	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
@@ -387,15 +383,14 @@ void ad_trigger_entitystate_disable ()
 }
 
 // ad/ad_estate.qc:193
-void ad_trigger_entitystate_reset ()
+void ad_trigger_entitystate_reset (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_reset);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
-	qc::ad_trigger_bmodel_sounds();
+	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
@@ -412,15 +407,14 @@ void ad_trigger_entitystate_reset ()
 }
 
 // ad/ad_estate.qc:203
-void ad_trigger_entitystate_aframe ()
+void ad_trigger_entitystate_aframe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_aframe);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
-	qc::ad_trigger_bmodel_sounds();
+	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
@@ -467,7 +461,7 @@ void ad_entity_state_reset ()
 void ad_entity_state_aframe ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_entity_state_aframe ();
+	qc::ad_entity_state_aframe (game::self ());
 	QCPP_DONEG();
 }
 void ad_entity_state_use ()
@@ -497,31 +491,31 @@ void ad_trigger_entitystate_use ()
 void ad_trigger_entitystate_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_entitystate_off ();
+	qc::ad_trigger_entitystate_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_entitystate_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_entitystate_on ();
+	qc::ad_trigger_entitystate_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_entitystate_disable ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_entitystate_disable ();
+	qc::ad_trigger_entitystate_disable (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_entitystate_reset ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_entitystate_reset ();
+	qc::ad_trigger_entitystate_reset (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_entitystate_aframe ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_entitystate_aframe ();
+	qc::ad_trigger_entitystate_aframe (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

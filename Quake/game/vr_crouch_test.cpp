@@ -397,7 +397,7 @@ void VR_SphitTest_Lean (float edge)
 	// self.enemy = player;
 	game::self ().set (&qfields::enemy, Ent (player));
 	// float sees = visible(player);
-	sees = qc::visible(Ent (player));
+	sees = qc::visible(game::self (), Ent (player));
 	// float health0 = player.health, armor0 = player.armorvalue;
 	health0 = E(player)->health;
 	armor0 = E(player)->armorvalue;
@@ -650,7 +650,7 @@ void VR_SphitDps_Frame ()
 		// self.enemy = player;
 		game::self ().set (&qfields::enemy, Ent (player));
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(game::self ());
 		// self = oldself;
 		G->self = Ent (oldself);
 		// player.health = 1000;

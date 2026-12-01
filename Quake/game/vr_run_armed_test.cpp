@@ -1010,7 +1010,7 @@ float VR_Classic_DropCheck (float, float, float)
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(15.0f);
 	qc::VRGiveEntWeapon(G->self, G->TRUE_, 15.0f, 0.0f, F(OFS_RETURN));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 	// float clip = VRGetEntWeaponClip(pl, cVR_MainHand);
 	clip = qc::VRGetEntWeaponClip(Ent (pl), G->TRUE_);
 	// self.attack_finished = 0;
@@ -1019,11 +1019,11 @@ float VR_Classic_DropCheck (float, float, float)
 	t0 = QF(QCPP_ADDRESS(G->self, fld::attack_finished, 751641));
 	qc::VR_EnemyGun_Attack(G->TRUE_, 15.0f, 0.0f, QI(t0));
 	// float left = VR_GetBurstLeft(cVR_MainHand);
-	left = qc::VR_GetBurstLeft(G->TRUE_);
+	left = qc::VR_GetBurstLeft(game::self (), G->TRUE_);
 	// float after = VRGetEntWeaponClip(pl, cVR_MainHand);
 	after = qc::VRGetEntWeaponClip(Ent (pl), G->TRUE_);
 	// VR_SetBurst(cVR_MainHand, 0, 0);
-	qc::VR_SetBurst(G->TRUE_, 0.0f, 0.0f);
+	qc::VR_SetBurst(game::self (), G->TRUE_, 0.0f, 0.0f);
 	// self = oldSelf;
 	G->self = game::Ent (oldSelf);
 	// cvar_set("vr_grunt_burst", ftos(burst));

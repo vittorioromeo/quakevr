@@ -42,11 +42,10 @@ namespace qc
 {
 
 // vr_parry_test.qc:5
-void VR_Parry_DragonObserve ()
+void VR_Parry_DragonObserve (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Parry_DragonObserve);
-	const Ent self = game::self ();
 	float t0, t2, t3;
 	int t4 = I(86282); // (read before written on a path: the VM's slot)
 	int m, t1;
@@ -54,7 +53,7 @@ void VR_Parry_DragonObserve ()
 	m = self->owner.ofs ();
 	// m.vr_parry_stagger_until == 0, m.dragonAttacking, m.movetarget == self,
 	t0 = E(m)->vr_parry_stagger_until == 0.0f;
-	t1 = QI(E(m)->movetarget == G->self);
+	t1 = QI(E(m)->movetarget == self);
 	// m.origin != self.pos1, m.nextthink > 0 && m.think != SUB_Null));
 	t2 = qvne(E(m)->origin, self->pos1);
 	t3 = E(m)->nextthink > 0.0f;
@@ -92,7 +91,7 @@ void VR_Parry_DragonTest ()
 	// self.classname = "monster_dragon";
 	game::self ().set (&qfields::classname, QSTRS(53660, "monster_dragon"));
 	// monster_dragon();
-	qc::monster_dragon();
+	qc::monster_dragon(game::self ());
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
 	game::self ().set (&qfields::flags, (float)((int)(float)((int)E(G->self)->flags | (int)G->FL_MONSTER_) | (int)G->TRUE_));
 	// self.takedamage = DAMAGE_AIM;
@@ -147,11 +146,10 @@ void VR_Parry_DragonTest ()
 }
 
 // vr_parry_test.qc:59
-void VR_Parry_DragonSwing ()
+void VR_Parry_DragonSwing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Parry_DragonSwing);
-	const Ent self = game::self ();
 	int p;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
@@ -166,11 +164,11 @@ void VR_Parry_DragonSwing ()
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 	// setorigin(self, p.origin + v_forward * 120);
-	bi::setorigin (G->self, E(p)->origin + (G->v_forward * 120.0f));
+	bi::setorigin (self, E(p)->origin + (G->v_forward * 120.0f));
 	// self.classname = "monster_dragon";
 	self.set (&qfields::classname, QSTRS(53660, "monster_dragon"));
 	// monster_dragon();
-	qc::monster_dragon();
+	qc::monster_dragon(self);
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
 	self.set (&qfields::flags, (float)((int)(float)((int)self->flags | (int)G->FL_MONSTER_) | (int)G->TRUE_));
 	// self.takedamage = DAMAGE_AIM;
@@ -178,7 +176,7 @@ void VR_Parry_DragonSwing ()
 	// self.solid = SOLID_NOT; // (placed close to the player, as VR_Parry_DragonTest)
 	self.set (&qfields::solid, 0.0f);
 	// self.angles_y = p.v_viewangle_y + 180;
-	QSETF(G->self, fld::angles_y, 380824, E(p)->v_viewangle.y + 180.0f);
+	QSETF(self, fld::angles_y, 380824, E(p)->v_viewangle.y + 180.0f);
 	// self.enemy = p;
 	self.set (&qfields::enemy, Ent (p));
 	// self.dragonAttacking = TRUE;
@@ -274,7 +272,7 @@ namespace qct
 void VR_Parry_DragonObserve ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Parry_DragonObserve ();
+	qc::VR_Parry_DragonObserve (game::self ());
 	QCPP_DONEG();
 }
 void VR_Parry_DragonTest ()
@@ -286,7 +284,7 @@ void VR_Parry_DragonTest ()
 void VR_Parry_DragonSwing ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Parry_DragonSwing ();
+	qc::VR_Parry_DragonSwing (game::self ());
 	QCPP_DONEG();
 }
 void VR_Parry_SameCallbackTest ()

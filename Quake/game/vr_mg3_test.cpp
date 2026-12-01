@@ -547,7 +547,7 @@ void MG3_T_Use (Ent e)
 }
 
 // vr_mg3_test.qc:105
-void MG3_T_TriggersLate ()
+void MG3_T_TriggersLate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_T_TriggersLate);
@@ -580,7 +580,7 @@ void MG3_T_TriggersLate ()
 	// VR_Test_VerdictPart("triggers");
 	qc::VR_Test_VerdictPart(QSTRS(61681, "triggers"));
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -835,7 +835,7 @@ void MG3_T_Triggers ()
 	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	Ent (e).set (&qfields::target, QSTRS(61670, "mg3tt_always"));
 	G->self = Ent (e);
-	qc::trigger_always();
+	qc::trigger_always(game::self ());
 	G->self = Ent (os);
 	// MG3_T_Sink("mg3tt_multi"); MG3_T_Sink("mg3tt_multi16"); MG3_T_Sink("mg3tt_multi64");
 	qc::MG3_T_Sink(QSTRS(61672, "mg3tt_multi"));
@@ -845,7 +845,7 @@ void MG3_T_Triggers ()
 	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	Ent (e).set (&qfields::target, QSTRS(61672, "mg3tt_multi"));
 	G->self = Ent (e);
-	qc::trigger_multitouch();
+	qc::trigger_multitouch(game::self ());
 	G->self = Ent (os);
 	// MG3_T_Touch(e); MG3_T_Touch(e);
 	qc::MG3_T_Touch(Ent (e));
@@ -857,7 +857,7 @@ void MG3_T_Triggers ()
 	Ent (e).set (&qfields::target, QSTRS(61674, "mg3tt_multi16"));
 	Ent (e).set (&qfields::spawnflags, 16.0f);
 	G->self = Ent (e);
-	qc::trigger_multitouch();
+	qc::trigger_multitouch(game::self ());
 	G->self = Ent (os);
 	// MG3_T_Touch(e);
 	qc::MG3_T_Touch(Ent (e));
@@ -871,7 +871,7 @@ void MG3_T_Triggers ()
 	Ent (e).set (&qfields::target, QSTRS(61676, "mg3tt_multi64"));
 	Ent (e).set (&qfields::spawnflags, 80.0f);
 	G->self = Ent (e);
-	qc::trigger_multitouch();
+	qc::trigger_multitouch(game::self ());
 	G->self = Ent (os);
 	// MG3_T_Touch(e); p.flags = pf;
 	qc::MG3_T_Touch(Ent (e));
@@ -880,7 +880,7 @@ void MG3_T_Triggers ()
 	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	Ent (e).set (&qfields::dmg, 5.0f);
 	G->self = Ent (e);
-	qc::trigger_heal();
+	qc::trigger_heal(game::self ());
 	G->self = Ent (os);
 	// p.health = 10; MG3_T_Touch(e); float h1 = p.health; MG3_T_Touch(e);
 	Ent (p).set (&qfields::health, 10.0f);
@@ -907,7 +907,7 @@ void MG3_T_Triggers ()
 	}
 	Ent (e).set (&qfields::style, ternary);
 	G->self = Ent (e);
-	qc::trigger_music();
+	qc::trigger_music(game::self ());
 	G->self = Ent (os);
 	// MG3_T_Use(e);
 	qc::MG3_T_Use(Ent (e));
@@ -922,7 +922,7 @@ void MG3_T_Triggers ()
 	// e = MG3_T_Spawn("mg3tt"); self = e; trigger_quad(); self = os;
 	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	G->self = Ent (e);
-	qc::trigger_quad();
+	qc::trigger_quad(game::self ());
 	G->self = Ent (os);
 	// MG3_T_Touch(e);
 	qc::MG3_T_Touch(Ent (e));
@@ -952,7 +952,7 @@ void MG3_T_Triggers ()
 	Ent (e).set (&qfields::category, QSTRS(61698, "mg3tt_cat"));
 	Ent (e).set (&qfields::target, QSTRS(61696, "mg3tt_group"));
 	G->self = Ent (e);
-	qc::trigger_doorgroup_relay();
+	qc::trigger_doorgroup_relay(game::self ());
 	G->self = Ent (os);
 	// MG3_T_Use(e); float g1 = MG3_T_SinkCount("mg3tt_group");
 	qc::MG3_T_Use(Ent (e));
@@ -975,7 +975,7 @@ void MG3_T_Triggers ()
 	Ent (e).set (&qfields::count, 3.0f);
 	Ent (e).set (&qfields::wait, 0.100000001f);
 	G->self = Ent (e);
-	qc::trigger_explosion_repeater();
+	qc::trigger_explosion_repeater(game::self ());
 	G->self = Ent (os);
 	// MG3_T_Use(e);
 	qc::MG3_T_Use(Ent (e));
@@ -1013,7 +1013,7 @@ void MG3_T_Triggers ()
 		Ent (e).set (&qfields::targetname, QSTRS(61702, "mg3tt_kill"));
 		Ent (e).set (&qfields::target, QSTRS(61701, "mg3tt_victim"));
 		G->self = Ent (e);
-		qc::trigger_relay_killmonster();
+		qc::trigger_relay_killmonster(game::self ());
 		G->self = Ent (os);
 		// MG3_T_Use(e);
 		qc::MG3_T_Use(Ent (e));
@@ -1030,7 +1030,7 @@ void MG3_T_Triggers ()
 }
 
 // vr_mg3_test.qc:213
-void MG3_T_RepeatersLate ()
+void MG3_T_RepeatersLate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_T_RepeatersLate);
@@ -1080,7 +1080,7 @@ void MG3_T_RepeatersLate ()
 	// VR_Test_VerdictPart("repeaters");
 	qc::VR_Test_VerdictPart(QSTRS(61708, "repeaters"));
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -1134,7 +1134,7 @@ void MG3_T_Repeaters ()
 }
 
 // vr_mg3_test.qc:251
-void MG3_T_KeysLate ()
+void MG3_T_KeysLate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_T_KeysLate);
@@ -1195,7 +1195,7 @@ void MG3_T_KeysLate ()
 	// VR_Test_VerdictPart("keys");
 	qc::VR_Test_VerdictPart(QSTRS(61714, "keys"));
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -1426,7 +1426,7 @@ void MG3_T_Keys ()
 		// entity os = self; self = m; self.enemy = p; FoundTarget(); self = os;
 		const SelfScope selfScope{Ent (m)};
 		game::self ().set (&qfields::enemy, Ent (p));
-		qc::FoundTarget();
+		qc::FoundTarget(game::self ());
 		// else dprint("mg3test: no sleeping monster with an aggro_target here\n");
 	}
 	else
@@ -1625,7 +1625,7 @@ void MG3_T_Items ()
 		e = bi::spawn ().ofs ();
 		bi::setorigin (Ent (e), E(p)->origin);
 		G->self = Ent (e);
-		qc::item_armor_shard();
+		qc::item_armor_shard(game::self ());
 		G->self = Ent (p);
 		// if(e.handtouch == MG3_armor_shard_touch) { self = e; other = p; MG3_armor_shard_touch(); self = p; }
 		if (E(e)->handtouch == G->MG3_armor_shard_touch)
@@ -1780,7 +1780,7 @@ void MG3_T_Items ()
 		Ent (p).set (&qfields::lavasuit_finished, G->time - 1.0f);
 		{
 			const SelfScope selfScope{Ent (p)};
-			qc::CheckPowerups();
+			qc::CheckPowerups(game::self ());
 		}
 		// float after = MG3_T_LavaHurts(p);
 		after = qc::MG3_T_LavaHurts(Ent (p));
@@ -2012,7 +2012,7 @@ float MG3_T_DoorOpen (Str door)
 }
 
 // vr_mg3_test.qc:465
-void MG3_T_HubLate ()
+void MG3_T_HubLate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_T_HubLate);
@@ -2053,7 +2053,7 @@ void MG3_T_HubLate ()
 	// VR_Test_VerdictPart("hub");
 	qc::VR_Test_VerdictPart(QSTRS(56534, "hub"));
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -3420,7 +3420,7 @@ void MG3_T_Use ()
 void MG3_T_TriggersLate ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_T_TriggersLate ();
+	qc::MG3_T_TriggersLate (game::self ());
 	QCPP_DONEG();
 }
 void MG3_T_Triggers ()
@@ -3432,7 +3432,7 @@ void MG3_T_Triggers ()
 void MG3_T_RepeatersLate ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_T_RepeatersLate ();
+	qc::MG3_T_RepeatersLate (game::self ());
 	QCPP_DONEG();
 }
 void MG3_T_Repeaters ()
@@ -3444,7 +3444,7 @@ void MG3_T_Repeaters ()
 void MG3_T_KeysLate ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_T_KeysLate ();
+	qc::MG3_T_KeysLate (game::self ());
 	QCPP_DONEG();
 }
 void MG3_T_Keys ()
@@ -3483,7 +3483,7 @@ void MG3_T_DoorOpen ()
 void MG3_T_HubLate ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_T_HubLate ();
+	qc::MG3_T_HubLate (game::self ());
 	QCPP_DONEG();
 }
 void MG3_T_Hub ()

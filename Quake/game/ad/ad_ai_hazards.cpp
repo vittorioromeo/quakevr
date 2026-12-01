@@ -176,11 +176,10 @@ void ad_HazardProjectile_Finished (Ent ad_targ)
 }
 
 // ad/ad_ai_hazards.qc:187
-void ad_Animate_HazardProjectile ()
+void ad_Animate_HazardProjectile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Animate_HazardProjectile);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 v0;
@@ -221,7 +220,7 @@ void ad_Animate_HazardProjectile ()
 	// if (self.ad_attack_finished < time) {ad_HazardProjectile_Finished(self); return;}
 	if (self->ad_attack_finished < G->time)
 	{
-		qc::ad_HazardProjectile_Finished(G->self);
+		qc::ad_HazardProjectile_Finished(self);
 		return;
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -232,7 +231,7 @@ void ad_Animate_HazardProjectile ()
 		self.set (&qfields::ad_walkframe, 0.0f);
 	}
 	// self.frame = self.ad_walkframe;
-	t1 = QF(QCPP_ADDRESS(G->self, fld::frame, 473608));
+	t1 = QF(QCPP_ADDRESS(self, fld::frame, 473608));
 	QCPP_STOREP(QI(t1), QI(self->ad_walkframe));
 	// if (self.noise != "" && self.volume < time) {
 	t0 = QI(QCPP_SNE(self->noise, QSTR(53425, "")));
@@ -243,9 +242,9 @@ void ad_Animate_HazardProjectile ()
 	if (QF(t0) && t1)
 	{
 		// sound(self, ad_CHAN_AUTO, self.noise, 0.3, ad_ATTN_IDLE);
-		qc::sound(G->self, G->cVR_OffHand, self->noise, 0.300000012f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->cVR_OffHand, self->noise, 0.300000012f, G->VR_ATT_DAGGER_);
 		// self.volume = time + 1;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::volume, 473624));
+		t1 = QF(QCPP_ADDRESS(self, fld::volume, 473624));
 		QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
 	}
 	// if (ad_ext_dppart) {
@@ -294,7 +293,7 @@ void ad_Animate_HazardProjectile ()
 			t0 = QI(QF(t0) + (F(OFS_RETURN) * self->ad_part_rand));
 			t1 = self->ad_part_life;
 			t1 = t1 + qbi::random();
-			qc::ad_particle_explode(v0, QF(t0), t1, self->ad_part_style, 0.0f);
+			qc::ad_particle_explode(self, v0, QF(t0), t1, self->ad_part_style, 0.0f);
 		}
 		// self.think = ad_Animate_HazardProjectile;
 	}
@@ -317,7 +316,7 @@ void ad_Touch_HazardProjectile ()
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) { ad_HazardProjectile_Finished(self); return;}
-	t0 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
+	t0 = qc::ad_check_skycontent(game::self (), E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
 		qc::ad_HazardProjectile_Finished(G->self);
@@ -814,14 +813,13 @@ s474218:
 }
 
 // ad/ad_ai_hazards.qc:522
-void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, Str ad_proj_sfx)
+void ad_Launch_Trail (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, Str ad_proj_sfx)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Launch_Trail);
-	const Ent self = game::self ();
 	float t0;
 	// if ( !(ad_HazardProjectile_CheckLimit(self,1)) ) return;
-	t0 = qc::ad_HazardProjectile_CheckLimit(G->self, 1.0f);
+	t0 = qc::ad_HazardProjectile_CheckLimit(self, 1.0f);
 	if (!QI(t0))
 	{
 		return;
@@ -837,7 +835,7 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, S
 		return;
 	}
 	// self.ad_proj_trcont.owner = self;
-	self->ad_proj_trcont.set (&qfields::owner, G->self);
+	self->ad_proj_trcont.set (&qfields::owner, self);
 	// self.ad_proj_trcont.classname = "proj_trail";
 	self->ad_proj_trcont.set (&qfields::classname, QSTRS(67627, "proj_trail"));
 	// self.ad_proj_trcont.ad_classtype = ad_CT_CONTROL;
@@ -939,11 +937,11 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, S
 	// self.ad_proj_trcont.ad_finaldest_z = self.ad_proj_trstep + 8;
 	QSETF(self->ad_proj_trcont, fld::ad_finaldest_z, 474358, self->ad_proj_trstep + 8.0f);
 	// traceline(ad_org, ad_org - self.ad_proj_trcont.ad_finaldest, ad_TRUE, self);
-	bi::traceline (ad_org, ad_org - E(self->ad_proj_trcont)->ad_finaldest, G->TRUE_, G->self);
+	bi::traceline (ad_org, ad_org - E(self->ad_proj_trcont)->ad_finaldest, G->TRUE_, self);
 	// self.ad_proj_trcont.pos1 = trace_endpos;
 	self->ad_proj_trcont.set (&qfields::pos1, G->trace_endpos);
 	// ad_Launch_Flame (self, self.ad_proj_trcont.pos1, '0 0 0', self.ad_proj_trcont.lip, -1, -1, 0);
-	qc::ad_Launch_Flame(G->self, E(self->ad_proj_trcont)->pos1, glm::vec3(0.0f, 0.0f, 0.0f), E(self->ad_proj_trcont)->lip, -1.0f, -1.0f, 0.0f);
+	qc::ad_Launch_Flame(self, E(self->ad_proj_trcont)->pos1, glm::vec3(0.0f, 0.0f, 0.0f), E(self->ad_proj_trcont)->lip, -1.0f, -1.0f, 0.0f);
 	// self.ad_proj_trcont.think = ad_Fire_Trail;
 	self->ad_proj_trcont.set (&qfields::think, G->ad_Fire_Trail);
 	// self.ad_proj_trcont.nextthink = time + self.ad_proj_trcont.speed;
@@ -952,15 +950,14 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, S
 }
 
 // ad/ad_ai_hazards.qc:599
-void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, float ad_proj_type)
+void ad_Launch_Hazard (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, float ad_proj_type)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Launch_Hazard);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// if ( !(ad_HazardProjectile_CheckLimit(self,1)) ) return;
-	t0 = qc::ad_HazardProjectile_CheckLimit(G->self, 1.0f);
+	t0 = qc::ad_HazardProjectile_CheckLimit(self, 1.0f);
 	if (!QI(t0))
 	{
 		return;
@@ -968,7 +965,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	G->ad_newmis.set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, self);
 	// ad_newmis.classname = "proj_hazard"; // obj name, not really used anymore
 	G->ad_newmis.set (&qfields::classname, QSTRS(67628, "proj_hazard"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
@@ -991,7 +988,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 	t0 = t0 + qbi::random();
 	G->ad_newmis.set (&qfields::ad_attack_finished, t0);
 	// ad_newmis.ad_proj_source = self;
-	G->ad_newmis.set (&qfields::ad_proj_source, G->self);
+	G->ad_newmis.set (&qfields::ad_proj_source, self);
 	// ad_HazardProjectile_AddCounter(ad_newmis);
 	qc::ad_HazardProjectile_AddCounter(G->ad_newmis);
 	// if (self.flags & ad_FL_MONSTER && self.enemy.flags & ad_FL_MONSTER) {
@@ -1111,7 +1108,7 @@ void ad_HazardProjectile_Finished ()
 void ad_Animate_HazardProjectile ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Animate_HazardProjectile ();
+	qc::ad_Animate_HazardProjectile (game::self ());
 	QCPP_DONEG();
 }
 void ad_Touch_HazardProjectile ()
@@ -1140,13 +1137,13 @@ void ad_Fire_Trail ()
 void ad_Launch_Trail ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Launch_Trail (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), Str (I(OFS_PARM3)));
+	qc::ad_Launch_Trail (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), Str (I(OFS_PARM3)));
 	QCPP_DONEG();
 }
 void ad_Launch_Hazard ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Launch_Hazard (QV(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	qc::ad_Launch_Hazard (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 } // namespace qct

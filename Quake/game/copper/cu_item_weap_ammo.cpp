@@ -95,11 +95,10 @@ void cu_weapon_touch_coop ()
 }
 
 // copper/cu_item_weap_ammo.qc:42
-void cu_weapon_give (Ent cu_to)
+void cu_weapon_give (Ent self, Ent cu_to)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_give);
-	const Ent self = game::self ();
 	float t0;
 	// cu_to.items |= self.items;
 	t0 = (float)((int)E(cu_to)->items | (int)self->items);
@@ -178,7 +177,7 @@ void cu_weapon_touch ()
 		cu_nsw = G->TRUE_;
 	}
 	// cu_weapon_give(other);
-	qc::cu_weapon_give(G->other);
+	qc::cu_weapon_give(self, G->other);
 	// if (cu_nsw)
 	if (cu_nsw != 0.0f)
 	{
@@ -202,7 +201,7 @@ void cu_weapon_touch ()
 			frame.loop ();
 			if (!(cu_pl != G->other.ofs ())) break;
 			// cu_weapon_give(cu_pl);
-			qc::cu_weapon_give(Ent (cu_pl));
+			qc::cu_weapon_give(self, Ent (cu_pl));
 			// cu_pl = cu_get_next_client(cu_pl);
 			cu_pl = qc::cu_get_next_client(Ent (cu_pl)).ofs ();
 		}
@@ -222,17 +221,16 @@ void cu_weapon_touch ()
 }
 
 // copper/cu_item_weap_ammo.qc:119
-void cu_StartWeapon ()
+void cu_StartWeapon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_StartWeapon);
-	const Ent self = game::self ();
 	// self.cu_type = "weapon";
 	self.set (&qfields::cu_type, QSTRS(54574, "weapon"));
 	// self.touch = cu_weapon_touch;
 	self.set (&qfields::touch, G->cu_weapon_touch);
 	// setsize (self, '-16 -16 0', '16 16 56');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// if (deathmatch == 1)
 	if (G->deathmatch == 1.0f)
 	{
@@ -240,7 +238,7 @@ void cu_StartWeapon ()
 		self.set (&qfields::wait, 30.0f);
 	}
 	// cu_StartItem ();
-	qc::cu_StartItem();
+	qc::cu_StartItem(self);
 	// }
 }
 
@@ -254,22 +252,21 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:150
-void cu_weapon_shotgun ()
+void cu_weapon_shotgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_shotgun);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_precache_model3 ("progs/g_shotgn.mdl");
-	qc::cu_precache_model3(QSTRS(75733, "progs/g_shotgn.mdl"));
+	qc::cu_precache_model3(self, QSTRS(75733, "progs/g_shotgn.mdl"));
 	// setmodel (self, "progs/g_shotgn.mdl");
-	bi::setmodel (G->self, QSTRS(75733, "progs/g_shotgn.mdl"));
+	bi::setmodel (self, QSTRS(75733, "progs/g_shotgn.mdl"));
 	// self.items = cu_IT_SHOTGUN;
 	self.set (&qfields::items, G->TRUE_);
 	// self.ammo_shells = 5;
@@ -277,7 +274,7 @@ void cu_weapon_shotgun ()
 	// self.netname = "Shotgun";
 	self.set (&qfields::netname, QSTRS(54095, "Shotgun"));
 	// cu_StartWeapon();
-	qc::cu_StartWeapon();
+	qc::cu_StartWeapon(self);
 	// }
 }
 
@@ -291,22 +288,21 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:175
-void cu_weapon_supershotgun ()
+void cu_weapon_supershotgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_supershotgun);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_precache_model_safe ("progs/g_shot.mdl");
-	qc::cu_precache_model_safe(QSTRS(53941, "progs/g_shot.mdl"));
+	qc::cu_precache_model_safe(self, QSTRS(53941, "progs/g_shot.mdl"));
 	// setmodel (self, "progs/g_shot.mdl");
-	bi::setmodel (G->self, QSTRS(53941, "progs/g_shot.mdl"));
+	bi::setmodel (self, QSTRS(53941, "progs/g_shot.mdl"));
 	// self.items = cu_IT_SUPER_SHOTGUN;
 	self.set (&qfields::items, G->VR_ATT_DAGGER_);
 	// self.ammo_shells = 10;
@@ -314,7 +310,7 @@ void cu_weapon_supershotgun ()
 	// self.netname = "Double-barreled Shotgun";
 	self.set (&qfields::netname, QSTRS(75734, "Double-barreled Shotgun"));
 	// cu_StartWeapon();
-	qc::cu_StartWeapon();
+	qc::cu_StartWeapon(self);
 	// }
 }
 
@@ -328,22 +324,21 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:199
-void cu_weapon_nailgun ()
+void cu_weapon_nailgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_nailgun);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_precache_model_safe ("progs/g_nail.mdl");
-	qc::cu_precache_model_safe(QSTRS(53942, "progs/g_nail.mdl"));
+	qc::cu_precache_model_safe(self, QSTRS(53942, "progs/g_nail.mdl"));
 	// setmodel (self, "progs/g_nail.mdl");
-	bi::setmodel (G->self, QSTRS(53942, "progs/g_nail.mdl"));
+	bi::setmodel (self, QSTRS(53942, "progs/g_nail.mdl"));
 	// self.items = cu_IT_NAILGUN;
 	self.set (&qfields::items, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ammo_nails = 30;
@@ -351,7 +346,7 @@ void cu_weapon_nailgun ()
 	// self.netname = "Nailgun";
 	self.set (&qfields::netname, QSTRS(54102, "Nailgun"));
 	// cu_StartWeapon();
-	qc::cu_StartWeapon();
+	qc::cu_StartWeapon(self);
 	// }
 }
 
@@ -365,22 +360,21 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:223
-void cu_weapon_supernailgun ()
+void cu_weapon_supernailgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_supernailgun);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_precache_model_safe ("progs/g_nail2.mdl");
-	qc::cu_precache_model_safe(QSTRS(53943, "progs/g_nail2.mdl"));
+	qc::cu_precache_model_safe(self, QSTRS(53943, "progs/g_nail2.mdl"));
 	// setmodel (self, "progs/g_nail2.mdl");
-	bi::setmodel (G->self, QSTRS(53943, "progs/g_nail2.mdl"));
+	bi::setmodel (self, QSTRS(53943, "progs/g_nail2.mdl"));
 	// self.items = cu_IT_SUPER_NAILGUN;
 	self.set (&qfields::items, G->FL_CLIENT_);
 	// self.ammo_nails = 30;
@@ -388,7 +382,7 @@ void cu_weapon_supernailgun ()
 	// self.netname = "Perforator";
 	self.set (&qfields::netname, QSTRS(75735, "Perforator"));
 	// cu_StartWeapon();
-	qc::cu_StartWeapon();
+	qc::cu_StartWeapon(self);
 	// }
 }
 
@@ -402,22 +396,21 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:247
-void cu_weapon_grenadelauncher ()
+void cu_weapon_grenadelauncher (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_grenadelauncher);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_precache_model_safe ("progs/g_rock.mdl");
-	qc::cu_precache_model_safe(QSTRS(53944, "progs/g_rock.mdl"));
+	qc::cu_precache_model_safe(self, QSTRS(53944, "progs/g_rock.mdl"));
 	// setmodel (self, "progs/g_rock.mdl");
-	bi::setmodel (G->self, QSTRS(53944, "progs/g_rock.mdl"));
+	bi::setmodel (self, QSTRS(53944, "progs/g_rock.mdl"));
 	// self.items = cu_IT_GRENADE_LAUNCHER;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	// self.ammo_rockets = 5;
@@ -425,7 +418,7 @@ void cu_weapon_grenadelauncher ()
 	// self.netname = "Grenade Launcher";
 	self.set (&qfields::netname, QSTRS(54110, "Grenade Launcher"));
 	// cu_StartWeapon();
-	qc::cu_StartWeapon();
+	qc::cu_StartWeapon(self);
 	// }
 }
 
@@ -439,22 +432,21 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:271
-void cu_weapon_rocketlauncher ()
+void cu_weapon_rocketlauncher (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_rocketlauncher);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_precache_model_safe ("progs/g_rock2.mdl");
-	qc::cu_precache_model_safe(QSTRS(53945, "progs/g_rock2.mdl"));
+	qc::cu_precache_model_safe(self, QSTRS(53945, "progs/g_rock2.mdl"));
 	// setmodel (self, "progs/g_rock2.mdl");
-	bi::setmodel (G->self, QSTRS(53945, "progs/g_rock2.mdl"));
+	bi::setmodel (self, QSTRS(53945, "progs/g_rock2.mdl"));
 	// self.items = cu_IT_ROCKET_LAUNCHER;
 	self.set (&qfields::items, G->FL_MONSTER_);
 	// self.ammo_rockets = 5;
@@ -462,7 +454,7 @@ void cu_weapon_rocketlauncher ()
 	// self.netname = "Rocket Launcher";
 	self.set (&qfields::netname, QSTRS(54116, "Rocket Launcher"));
 	// cu_StartWeapon();
-	qc::cu_StartWeapon();
+	qc::cu_StartWeapon(self);
 	// }
 }
 
@@ -476,22 +468,21 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:296
-void cu_weapon_lightning ()
+void cu_weapon_lightning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_lightning);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_precache_model_safe ("progs/g_light.mdl");
-	qc::cu_precache_model_safe(QSTRS(53946, "progs/g_light.mdl"));
+	qc::cu_precache_model_safe(self, QSTRS(53946, "progs/g_light.mdl"));
 	// setmodel (self, "progs/g_light.mdl");
-	bi::setmodel (G->self, QSTRS(53946, "progs/g_light.mdl"));
+	bi::setmodel (self, QSTRS(53946, "progs/g_light.mdl"));
 	// self.items = cu_IT_LIGHTNING;
 	self.set (&qfields::items, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	// self.ammo_cells = 12;
@@ -499,7 +490,7 @@ void cu_weapon_lightning ()
 	// self.netname = "Thunderbolt";
 	self.set (&qfields::netname, QSTRS(54121, "Thunderbolt"));
 	// cu_StartWeapon();
-	qc::cu_StartWeapon();
+	qc::cu_StartWeapon(self);
 	// }
 }
 
@@ -513,28 +504,27 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:319
-void cu_weapon_axe ()
+void cu_weapon_axe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_axe);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_precache_model_safe ("progs/g_axe.mdl");
-	qc::cu_precache_model_safe(QSTRS(66920, "progs/g_axe.mdl"));
+	qc::cu_precache_model_safe(self, QSTRS(66920, "progs/g_axe.mdl"));
 	// setmodel (self, "progs/g_axe.mdl");
-	bi::setmodel (G->self, QSTRS(66920, "progs/g_axe.mdl"));
+	bi::setmodel (self, QSTRS(66920, "progs/g_axe.mdl"));
 	// self.items = cu_IT_AXE;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 	// self.netname = "Axe";
 	self.set (&qfields::netname, QSTRS(54088, "Axe"));
 	// cu_StartWeapon();
-	qc::cu_StartWeapon();
+	qc::cu_StartWeapon(self);
 	// }
 }
 
@@ -640,15 +630,14 @@ s790107:
 }
 
 // copper/cu_item_weap_ammo.qc:391
-void cu_StartAmmo ()
+void cu_StartAmmo (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_StartAmmo);
-	const Ent self = game::self ();
 	// self.cu_type = "ammo";
 	self.set (&qfields::cu_type, QSTRS(53584, "ammo"));
 	// setsize (self, '0 0 0', '32 32 56');
-	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
+	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
 	// self.touch = cu_ammo_touch;
 	self.set (&qfields::touch, G->cu_ammo_touch);
 	// if (deathmatch == 1)
@@ -664,7 +653,7 @@ void cu_StartAmmo ()
 		self.set (&qfields::wait, 15.0f);
 	}
 	// cu_StartItem ();
-	qc::cu_StartItem();
+	qc::cu_StartItem(self);
 	// }
 }
 
@@ -681,14 +670,13 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:429
-void cu_item_shells ()
+void cu_item_shells (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_shells);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -699,9 +687,9 @@ void cu_item_shells ()
 		// self.ammo_shells = 40;
 		self.set (&qfields::ammo_shells, 40.0f);
 		// cu_precache_model_safe ("progs/m_shell2.mdl");
-		qc::cu_precache_model_safe(QSTRS(75736, "progs/m_shell2.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75736, "progs/m_shell2.mdl"));
 		// setmodel (self, "progs/m_shell2.mdl");
-		bi::setmodel (G->self, QSTRS(75736, "progs/m_shell2.mdl"));
+		bi::setmodel (self, QSTRS(75736, "progs/m_shell2.mdl"));
 		// else
 		// self.ammo_shells = 20;
 	}
@@ -709,16 +697,16 @@ void cu_item_shells ()
 	{
 		self.set (&qfields::ammo_shells, 20.0f);
 		// cu_precache_model_safe ("progs/m_shell1.mdl");
-		qc::cu_precache_model_safe(QSTRS(75737, "progs/m_shell1.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75737, "progs/m_shell1.mdl"));
 		// setmodel (self, "progs/m_shell1.mdl");
-		bi::setmodel (G->self, QSTRS(75737, "progs/m_shell1.mdl"));
+		bi::setmodel (self, QSTRS(75737, "progs/m_shell1.mdl"));
 		// self.weapon = 1;
 	}
 	self.set (&qfields::weapon, 1.0f);
 	// self.netname = "shells";
 	self.set (&qfields::netname, QSTRS(54056, "shells"));
 	// cu_StartAmmo();
-	qc::cu_StartAmmo();
+	qc::cu_StartAmmo(self);
 	// }
 }
 
@@ -735,14 +723,13 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:470
-void cu_item_spikes ()
+void cu_item_spikes (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_spikes);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -753,9 +740,9 @@ void cu_item_spikes ()
 		// self.ammo_nails = 50;
 		self.set (&qfields::ammo_nails, 50.0f);
 		// cu_precache_model_safe ("progs/m_nails2.mdl");
-		qc::cu_precache_model_safe(QSTRS(75738, "progs/m_nails2.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75738, "progs/m_nails2.mdl"));
 		// setmodel (self, "progs/m_nails2.mdl");
-		bi::setmodel (G->self, QSTRS(75738, "progs/m_nails2.mdl"));
+		bi::setmodel (self, QSTRS(75738, "progs/m_nails2.mdl"));
 		// else
 		// self.ammo_nails = 25;
 	}
@@ -763,16 +750,16 @@ void cu_item_spikes ()
 	{
 		self.set (&qfields::ammo_nails, 25.0f);
 		// cu_precache_model_safe ("progs/m_nails1.mdl");
-		qc::cu_precache_model_safe(QSTRS(75739, "progs/m_nails1.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75739, "progs/m_nails1.mdl"));
 		// setmodel (self, "progs/m_nails1.mdl");
-		bi::setmodel (G->self, QSTRS(75739, "progs/m_nails1.mdl"));
+		bi::setmodel (self, QSTRS(75739, "progs/m_nails1.mdl"));
 		// self.weapon = 2;
 	}
 	self.set (&qfields::weapon, 2.0f);
 	// self.netname = "nails";
 	self.set (&qfields::netname, QSTRS(54057, "nails"));
 	// cu_StartAmmo();
-	qc::cu_StartAmmo();
+	qc::cu_StartAmmo(self);
 	// }
 }
 
@@ -789,14 +776,13 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:512
-void cu_item_rockets ()
+void cu_item_rockets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_rockets);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -807,9 +793,9 @@ void cu_item_rockets ()
 		// self.ammo_rockets = 8;
 		self.set (&qfields::ammo_rockets, 8.0f);
 		// cu_precache_model_safe ("progs/m_rock2.mdl");
-		qc::cu_precache_model_safe(QSTRS(75740, "progs/m_rock2.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75740, "progs/m_rock2.mdl"));
 		// setmodel (self, "progs/m_rock2.mdl");
-		bi::setmodel (G->self, QSTRS(75740, "progs/m_rock2.mdl"));
+		bi::setmodel (self, QSTRS(75740, "progs/m_rock2.mdl"));
 		// else
 		// self.ammo_rockets = 4;
 	}
@@ -817,16 +803,16 @@ void cu_item_rockets ()
 	{
 		self.set (&qfields::ammo_rockets, 4.0f);
 		// cu_precache_model_safe ("progs/m_rock1.mdl");
-		qc::cu_precache_model_safe(QSTRS(75741, "progs/m_rock1.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75741, "progs/m_rock1.mdl"));
 		// setmodel (self, "progs/m_rock1.mdl");
-		bi::setmodel (G->self, QSTRS(75741, "progs/m_rock1.mdl"));
+		bi::setmodel (self, QSTRS(75741, "progs/m_rock1.mdl"));
 		// self.weapon = 3;
 	}
 	self.set (&qfields::weapon, 3.0f);
 	// self.netname = "rockets";
 	self.set (&qfields::netname, QSTRS(54058, "rockets"));
 	// cu_StartAmmo();
-	qc::cu_StartAmmo();
+	qc::cu_StartAmmo(self);
 	// }
 }
 
@@ -843,14 +829,13 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_weap_ammo.qc:554
-void cu_item_cells ()
+void cu_item_cells (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_cells);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -861,9 +846,9 @@ void cu_item_cells ()
 		// self.ammo_cells = 12;
 		self.set (&qfields::ammo_cells, 12.0f);
 		// cu_precache_model_safe ("progs/m_cells2.mdl");
-		qc::cu_precache_model_safe(QSTRS(75742, "progs/m_cells2.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75742, "progs/m_cells2.mdl"));
 		// setmodel (self, "progs/m_cells2.mdl");
-		bi::setmodel (G->self, QSTRS(75742, "progs/m_cells2.mdl"));
+		bi::setmodel (self, QSTRS(75742, "progs/m_cells2.mdl"));
 		// else
 		// self.ammo_cells = 6;
 	}
@@ -871,25 +856,24 @@ void cu_item_cells ()
 	{
 		self.set (&qfields::ammo_cells, 6.0f);
 		// cu_precache_model_safe ("progs/m_cells1.mdl");
-		qc::cu_precache_model_safe(QSTRS(75743, "progs/m_cells1.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75743, "progs/m_cells1.mdl"));
 		// setmodel (self, "progs/m_cells1.mdl");
-		bi::setmodel (G->self, QSTRS(75743, "progs/m_cells1.mdl"));
+		bi::setmodel (self, QSTRS(75743, "progs/m_cells1.mdl"));
 		// self.weapon = 4;
 	}
 	self.set (&qfields::weapon, 4.0f);
 	// self.netname = "cells";
 	self.set (&qfields::netname, QSTRS(54059, "cells"));
 	// cu_StartAmmo();
-	qc::cu_StartAmmo();
+	qc::cu_StartAmmo(self);
 	// }
 }
 
 // copper/cu_item_weap_ammo.qc:580
-void cu_item_weapon ()
+void cu_item_weapon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_weapon);
-	const Ent self = game::self ();
 	float cu_WEAPON_SHOTGUN, cu_WEAPON_ROCKET, cu_WEAPON_SPIKES, cu_WEAPON_BIG, cu_oldflags;
 	// float cu_WEAPON_SHOTGUN = 1;
 	cu_WEAPON_SHOTGUN = 1.0f;
@@ -913,7 +897,7 @@ void cu_item_weapon ()
 	if ((float)((int)cu_oldflags & (int)cu_WEAPON_SHOTGUN) != 0.0f)
 	{
 		// cu_item_shells();
-		qc::cu_item_shells();
+		qc::cu_item_shells(self);
 		// };
 		return;
 	}
@@ -921,7 +905,7 @@ void cu_item_weapon ()
 	if ((float)((int)cu_oldflags & (int)cu_WEAPON_SPIKES) != 0.0f)
 	{
 		// cu_item_spikes();
-		qc::cu_item_spikes();
+		qc::cu_item_spikes(self);
 		// };
 		return;
 	}
@@ -929,7 +913,7 @@ void cu_item_weapon ()
 	if ((float)((int)cu_oldflags & (int)cu_WEAPON_ROCKET) != 0.0f)
 	{
 		// cu_item_rockets();
-		qc::cu_item_rockets();
+		qc::cu_item_rockets(self);
 	}
 	// };
 }
@@ -953,7 +937,7 @@ void cu_weapon_touch_coop ()
 void cu_weapon_give ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_weapon_give (Ent (I(OFS_PARM0)));
+	qc::cu_weapon_give (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_weapon_touch ()
@@ -965,55 +949,55 @@ void cu_weapon_touch ()
 void cu_StartWeapon ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_StartWeapon ();
+	qc::cu_StartWeapon (game::self ());
 	QCPP_DONEG();
 }
 void cu_weapon_shotgun ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_weapon_shotgun ();
+	qc::cu_weapon_shotgun (game::self ());
 	QCPP_DONEG();
 }
 void cu_weapon_supershotgun ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_weapon_supershotgun ();
+	qc::cu_weapon_supershotgun (game::self ());
 	QCPP_DONEG();
 }
 void cu_weapon_nailgun ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_weapon_nailgun ();
+	qc::cu_weapon_nailgun (game::self ());
 	QCPP_DONEG();
 }
 void cu_weapon_supernailgun ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_weapon_supernailgun ();
+	qc::cu_weapon_supernailgun (game::self ());
 	QCPP_DONEG();
 }
 void cu_weapon_grenadelauncher ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_weapon_grenadelauncher ();
+	qc::cu_weapon_grenadelauncher (game::self ());
 	QCPP_DONEG();
 }
 void cu_weapon_rocketlauncher ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_weapon_rocketlauncher ();
+	qc::cu_weapon_rocketlauncher (game::self ());
 	QCPP_DONEG();
 }
 void cu_weapon_lightning ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_weapon_lightning ();
+	qc::cu_weapon_lightning (game::self ());
 	QCPP_DONEG();
 }
 void cu_weapon_axe ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_weapon_axe ();
+	qc::cu_weapon_axe (game::self ());
 	QCPP_DONEG();
 }
 void cu_ammo_touch ()
@@ -1025,37 +1009,37 @@ void cu_ammo_touch ()
 void cu_StartAmmo ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_StartAmmo ();
+	qc::cu_StartAmmo (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_shells ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_shells ();
+	qc::cu_item_shells (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_spikes ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_spikes ();
+	qc::cu_item_spikes (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_rockets ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_rockets ();
+	qc::cu_item_rockets (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_cells ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_cells ();
+	qc::cu_item_cells (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_weapon ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_weapon ();
+	qc::cu_item_weapon (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

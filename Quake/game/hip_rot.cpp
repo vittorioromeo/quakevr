@@ -75,11 +75,10 @@ Used to indicate center of rotation.
 Used as the point of rotation for rotatable objects.
 */
 // hip_rot.qc:49
-void info_rotate ()
+void info_rotate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_rotate);
-	const Ent self = game::self ();
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = SUB_Remove;
@@ -88,11 +87,10 @@ void info_rotate ()
 }
 
 // hip_rot.qc:58
-void RotateTargets ()
+void RotateTargets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::RotateTargets);
-	const Ent self = game::self ();
 	int ent;
 	glm::vec3 vx, vy, vz, org, v0;
 	// makevectors(self.angles);
@@ -171,11 +169,10 @@ void RotateTargets ()
 }
 
 // hip_rot.qc:107
-void RotateTargetsFinal ()
+void RotateTargetsFinal (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::RotateTargetsFinal);
-	const Ent self = game::self ();
 	int ent;
 	// ent = find(world, targetname, self.target);
 	ent = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -200,11 +197,10 @@ void RotateTargetsFinal ()
 }
 
 // hip_rot.qc:123
-void SetTargetOrigin ()
+void SetTargetOrigin (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SetTargetOrigin);
-	const Ent self = game::self ();
 	int ent;
 	glm::vec3 v0;
 	// ent = find(world, targetname, self.target);
@@ -236,11 +232,10 @@ void SetTargetOrigin ()
 }
 
 // hip_rot.qc:143
-void LinkRotateTargets ()
+void LinkRotateTargets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::LinkRotateTargets);
-	const Ent self = game::self ();
 	int ent;
 	glm::vec3 v0;
 	// self.oldorigin = self.origin;
@@ -262,7 +257,7 @@ void LinkRotateTargets ()
 			// ent.neworigin = ent.origin - self.oldorigin;
 			Ent (ent).set (&qfields::neworigin, E(ent)->origin - self->oldorigin);
 			// ent.owner = self;
-			Ent (ent).set (&qfields::owner, G->self);
+			Ent (ent).set (&qfields::owner, self);
 			// else if(ent.classname == "func_movewall")
 		}
 		else if (QCPP_SEQ(E(ent)->classname, QSTR(62267, "func_movewall")))
@@ -276,7 +271,7 @@ void LinkRotateTargets ()
 			// ent.neworigin = ent.oldorigin;
 			Ent (ent).set (&qfields::neworigin, E(ent)->oldorigin);
 			// ent.owner = self;
-			Ent (ent).set (&qfields::owner, G->self);
+			Ent (ent).set (&qfields::owner, self);
 			// else
 			// ent.rotate_type = OBJECT_SETORIGIN;
 		}
@@ -296,11 +291,10 @@ void LinkRotateTargets ()
 }
 
 // hip_rot.qc:177
-void SetDamageOnTargets (float amount)
+void SetDamageOnTargets (Ent self, float amount)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SetDamageOnTargets);
-	const Ent self = game::self ();
 	int ent;
 	// ent = find(world, targetname, self.target);
 	ent = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -329,11 +323,10 @@ void SetDamageOnTargets (float amount)
 }
 
 // hip_rot.qc:203
-void rotate_entity_think ()
+void rotate_entity_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_entity_think);
-	const Ent self = game::self ();
 	float t, t0;
 	// t = time - self.ltime;
 	t = G->time - self->ltime;
@@ -364,7 +357,7 @@ void rotate_entity_think ()
 		if (self->count < 0.0f)
 		{
 			// RotateTargetsFinal();
-			qc::RotateTargetsFinal();
+			qc::RotateTargetsFinal(self);
 			// self.state = STATE_INACTIVE;
 			self.set (&qfields::state, G->TRUE_);
 			// self.think = SUB_Null;
@@ -380,18 +373,17 @@ void rotate_entity_think ()
 	// self.angles = SUB_NormalizeAngles(self.angles);
 	self.set (&qfields::angles, qc::SUB_NormalizeAngles(self->angles));
 	// RotateTargets();
-	qc::RotateTargets();
+	qc::RotateTargets(self);
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// };
 }
 
 // hip_rot.qc:242
-void rotate_entity_use ()
+void rotate_entity_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_entity_use);
-	const Ent self = game::self ();
 	// self.frame = 1 - self.frame;
 	self.set (&qfields::frame, 1.0f - self->frame);
 	// if(self.state == STATE_ACTIVE)
@@ -457,13 +449,12 @@ s375742:
 }
 
 // hip_rot.qc:291
-void rotate_entity_firstthink ()
+void rotate_entity_firstthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_entity_firstthink);
-	const Ent self = game::self ();
 	// LinkRotateTargets();
-	qc::LinkRotateTargets();
+	qc::LinkRotateTargets(self);
 	// if(self.spawnflags & START_ON)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -504,19 +495,18 @@ If "deathtype" is set with a string, this is the message that will appear when a
 "speed"  is how long the entity takes to go from standing still to full speed and vice-versa.
 */
 // hip_rot.qc:324
-void func_rotate_entity ()
+void func_rotate_entity (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rotate_entity);
-	const Ent self = game::self ();
 	// self.solid    = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins, self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// if(self.speed != 0)
 	if (self->speed != 0.0f)
 	{
@@ -554,11 +544,10 @@ void func_rotate_entity ()
  "event" is a target to trigger when train arrives at path_rotate.
 */
 // hip_rot.qc:370
-void path_rotate ()
+void path_rotate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::path_rotate);
-	const Ent self = game::self ();
 	// if(self.noise != NULLSTR)
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
@@ -630,7 +619,7 @@ void rotate_train_think ()
 	QSETV(OFS_RETURN, qc::SUB_NormalizeAngles(E(G->self)->angles));
 	QSETV3(G->self, fld::angles, 375850, QV(OFS_RETURN));
 	// RotateTargets();
-	qc::RotateTargets();
+	qc::RotateTargets(game::self ());
 	// self.nextthink = time + 0.02;
 	game::self ().set (&qfields::nextthink, G->time + 0.0199999996f);
 	// };
@@ -661,11 +650,10 @@ void rotate_train_use ()
 }
 
 // hip_rot.qc:436
-void rotate_train_wait ()
+void rotate_train_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_train_wait);
-	const Ent self = game::self ();
 	int t0;
 	// self.state = STATE_WAIT;
 	self.set (&qfields::state, 0.0f);
@@ -673,13 +661,13 @@ void rotate_train_wait ()
 	if (QI(QCPP_SNE(E(self->goalentity)->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.goalentity.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(self->goalentity)->noise.bits ())), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, Str (QI(E(self->goalentity)->noise.bits ())), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// if(self.goalentity.spawnflags & ANGLES)
 	}
 	if ((float)((int)E(self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -704,24 +692,23 @@ void rotate_train_wait ()
 }
 
 // hip_rot.qc:461
-void rotate_train_stop ()
+void rotate_train_stop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_train_stop);
-	const Ent self = game::self ();
 	// self.state = STATE_STOP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// if(self.goalentity.noise != NULLSTR)
 	if (QI(QCPP_SNE(E(self->goalentity)->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.goalentity.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(self->goalentity)->noise.bits ())), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, Str (QI(E(self->goalentity)->noise.bits ())), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// if(self.goalentity.spawnflags & ANGLES)
 	}
 	if ((float)((int)E(self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -841,7 +828,7 @@ void rotate_train_next ()
 	if ((float)((int)E(current)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// SetDamageOnTargets(current.dmg);
-		qc::SetDamageOnTargets(E(current)->dmg);
+		qc::SetDamageOnTargets(self, E(current)->dmg);
 	}
 	// if(current.speed == -1)
 	if (E(current)->speed == -1.0f)
@@ -851,7 +838,7 @@ void rotate_train_next ()
 		// self.endtime = self.ltime + 0.01;
 		self.set (&qfields::endtime, self->ltime + 0.00999999978f);
 		// SetTargetOrigin();
-		qc::SetTargetOrigin();
+		qc::SetTargetOrigin(self);
 		// if(targ.spawnflags & ANGLES)
 		if ((float)((int)E(targ)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
@@ -965,16 +952,15 @@ void rotate_train_next ()
 }
 
 // hip_rot.qc:649
-void rotate_train_find ()
+void rotate_train_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_train_find);
-	const Ent self = game::self ();
 	int targ;
 	// self.state = STATE_FIND;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// LinkRotateTargets();
-	qc::LinkRotateTargets();
+	qc::LinkRotateTargets(self);
 	// targ = find(world, targetname, self.path);
 	targ = bi::find (G->world, fld::targetname, self->path).ofs ();
 	// if(targ.classname != "path_rotate")
@@ -996,11 +982,11 @@ void rotate_train_find ()
 	// self.path = targ.target;
 	self.set (&qfields::path, E(targ)->target);
 	// setorigin(self, targ.origin);
-	bi::setorigin (G->self, E(targ)->origin);
+	bi::setorigin (self, E(targ)->origin);
 	// SetTargetOrigin();
-	qc::SetTargetOrigin();
+	qc::SetTargetOrigin(self);
 	// RotateTargetsFinal();
-	qc::RotateTargetsFinal();
+	qc::RotateTargetsFinal(self);
 	// self.think1 = rotate_train_next;
 	self.set (&qfields::think1, G->rotate_train_next);
 	// if(!self.targetname)
@@ -1064,11 +1050,10 @@ sounds
 1) ratchet metal
 */
 // hip_rot.qc:726
-void func_rotate_train ()
+void func_rotate_train (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rotate_train);
-	const Ent self = game::self ();
 	// if(!self.speed)
 	if (!QI(self->speed))
 	{
@@ -1126,11 +1111,11 @@ void func_rotate_train ()
 	// self.use = rotate_train_use;
 	self.set (&qfields::use, G->rotate_train_use);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins, self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
 	// self.nextthink = self.ltime + 0.1;
@@ -1233,11 +1218,10 @@ void movewall_blocked ()
 }
 
 // hip_rot.qc:843
-void movewall_think ()
+void movewall_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::movewall_think);
-	const Ent self = game::self ();
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
 	// self.nextthink = time + 0.02;
@@ -1257,11 +1241,10 @@ NONBLOCKING makes the brush non-solid.  This is useless if VISIBLE is set.
 "dmg" specifies the damage to cause when touched or blocked.
 */
 // hip_rot.qc:860
-void func_movewall ()
+void func_movewall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_movewall);
-	const Ent self = game::self ();
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_PUSH;
@@ -1287,7 +1270,7 @@ void func_movewall ()
 		self.set (&qfields::touch, G->movewall_touch);
 	}
 	// setmodel(self,self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// if(!(self.spawnflags & VISIBLE))
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
@@ -1307,11 +1290,10 @@ void func_movewall ()
 This defines an object to be rotated.  Used as the target of func_rotate_door.
 */
 // hip_rot.qc:891
-void rotate_object ()
+void rotate_object (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_object);
-	const Ent self = game::self ();
 	// self.classname = "rotate_object";
 	self.set (&qfields::classname, QSTRS(62266, "rotate_object"));
 	// self.solid = SOLID_NOT;
@@ -1319,9 +1301,9 @@ void rotate_object ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self,self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins, self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
 	// };
@@ -1366,16 +1348,15 @@ void rotate_door_think2 ()
 	// self.think = SUB_Null;
 	game::self ().set (&qfields::think, G->SUB_Null);
 	// RotateTargetsFinal();
-	qc::RotateTargetsFinal();
+	qc::RotateTargetsFinal(game::self ());
 	// };
 }
 
 // hip_rot.qc:940
-void rotate_door_think ()
+void rotate_door_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_door_think);
-	const Ent self = game::self ();
 	float t;
 	// t = time - self.ltime;
 	t = G->time - self->ltime;
@@ -1387,7 +1368,7 @@ void rotate_door_think ()
 		// self.angles = self.angles + (self.rotate * t);
 		self.set (&qfields::angles, self->angles + (self->rotate * t));
 		// RotateTargets();
-		qc::RotateTargets();
+		qc::RotateTargets(self);
 		// else
 		// self.angles = self.dest;
 	}
@@ -1395,7 +1376,7 @@ void rotate_door_think ()
 	{
 		self.set (&qfields::angles, self->dest);
 		// RotateTargets();
-		qc::RotateTargets();
+		qc::RotateTargets(self);
 		// self.think = rotate_door_think2;
 		self.set (&qfields::think, G->rotate_door_think2);
 		// self.nextthink = time + 0.01;
@@ -1405,11 +1386,10 @@ void rotate_door_think ()
 }
 
 // hip_rot.qc:962
-void rotate_door_reversedirection ()
+void rotate_door_reversedirection (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_door_reversedirection);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 start, v0;
 	// self.frame = 1 - self.frame;
@@ -1435,7 +1415,7 @@ void rotate_door_reversedirection ()
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// sound(self, CHAN_VOICE, self.noise2, 1, ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 	// self.rotate = (self.dest - start) * (1 / self.speed);
 	v0 = (self->dest - start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
@@ -1470,24 +1450,23 @@ void rotate_door_group_reversedirection ()
 			frame.loop ();
 			if (!G->self) goto s376594;
 			// rotate_door_reversedirection();
-			qc::rotate_door_reversedirection();
+			qc::rotate_door_reversedirection(game::self ());
 			// self = find(self, group, name);
 			G->self = Ent (bi::find (G->self, fld::group, Str (name)).ofs ());
 		}
 		// }
 	}
 	// rotate_door_reversedirection();
-	qc::rotate_door_reversedirection();
+	qc::rotate_door_reversedirection(game::self ());
 	// };
 s376594:
 }
 
 // hip_rot.qc:1012
-void rotate_door_use ()
+void rotate_door_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_door_use);
-	const Ent self = game::self ();
 	glm::vec3 start, v0;
 	// if((self.state != STATE_OPEN) && (self.state != STATE_CLOSED))
 	if (self->state != G->AID_LAVA_NAILS_ && self->state != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -1501,7 +1480,7 @@ void rotate_door_use ()
 		// self.cnt = 1;
 		self.set (&qfields::cnt, 1.0f);
 		// LinkRotateTargets();
-		qc::LinkRotateTargets();
+		qc::LinkRotateTargets(self);
 	}
 	// self.frame = 1 - self.frame;
 	self.set (&qfields::frame, 1.0f - self->frame);
@@ -1526,7 +1505,7 @@ void rotate_door_use ()
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// sound(self, CHAN_VOICE, self.noise2, 1, ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 	// self.rotate = (self.dest - start) * (1 / self.speed);
 	v0 = (self->dest - start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
@@ -1557,11 +1536,10 @@ once door from closing again when it's blocked.
 3) base
 */
 // hip_rot.qc:1067
-void func_rotate_door ()
+void func_rotate_door (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rotate_door);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/airdoor1.wav", "sound/doors/airdoor2.wav", "sound/doors/basesec1.wav", "sound/doors/basesec2.wav") && VR_Has4("sou
 	t0 = qc::VR_Has4(QSTRS(62275, "sound/doors/airdoor1.wav"), QSTRS(62276, "sound/doors/airdoor2.wav"), QSTRS(62277, "sound/doors/basesec1.wav"), QSTRS(62278, "sound/doors/basesec2.wav"));
@@ -1569,7 +1547,7 @@ void func_rotate_door ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62279, "sound/doors/drclos4.wav"), QSTRS(62280, "sound/doors/latch2.wav"), QSTRS(62281, "sound/doors/winch2.wav"), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -1661,11 +1639,11 @@ void func_rotate_door ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setsize(self, self.mins, self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// self.state = STATE_CLOSED;
 	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.use = rotate_door_use;
@@ -1682,67 +1660,67 @@ namespace qct
 void info_rotate ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_rotate ();
+	qc::info_rotate (game::self ());
 	QCPP_DONEG();
 }
 void RotateTargets ()
 {
 	float *const qg = qcvm->globals;
-	qc::RotateTargets ();
+	qc::RotateTargets (game::self ());
 	QCPP_DONEG();
 }
 void RotateTargetsFinal ()
 {
 	float *const qg = qcvm->globals;
-	qc::RotateTargetsFinal ();
+	qc::RotateTargetsFinal (game::self ());
 	QCPP_DONEG();
 }
 void SetTargetOrigin ()
 {
 	float *const qg = qcvm->globals;
-	qc::SetTargetOrigin ();
+	qc::SetTargetOrigin (game::self ());
 	QCPP_DONEG();
 }
 void LinkRotateTargets ()
 {
 	float *const qg = qcvm->globals;
-	qc::LinkRotateTargets ();
+	qc::LinkRotateTargets (game::self ());
 	QCPP_DONEG();
 }
 void SetDamageOnTargets ()
 {
 	float *const qg = qcvm->globals;
-	qc::SetDamageOnTargets (F(OFS_PARM0));
+	qc::SetDamageOnTargets (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void rotate_entity_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_entity_think ();
+	qc::rotate_entity_think (game::self ());
 	QCPP_DONEG();
 }
 void rotate_entity_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_entity_use ();
+	qc::rotate_entity_use (game::self ());
 	QCPP_DONEG();
 }
 void rotate_entity_firstthink ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_entity_firstthink ();
+	qc::rotate_entity_firstthink (game::self ());
 	QCPP_DONEG();
 }
 void func_rotate_entity ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_rotate_entity ();
+	qc::func_rotate_entity (game::self ());
 	QCPP_DONEG();
 }
 void path_rotate ()
 {
 	float *const qg = qcvm->globals;
-	qc::path_rotate ();
+	qc::path_rotate (game::self ());
 	QCPP_DONEG();
 }
 void rotate_train_think ()
@@ -1760,13 +1738,13 @@ void rotate_train_use ()
 void rotate_train_wait ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_train_wait ();
+	qc::rotate_train_wait (game::self ());
 	QCPP_DONEG();
 }
 void rotate_train_stop ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_train_stop ();
+	qc::rotate_train_stop (game::self ());
 	QCPP_DONEG();
 }
 void rotate_train_next ()
@@ -1778,7 +1756,7 @@ void rotate_train_next ()
 void rotate_train_find ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_train_find ();
+	qc::rotate_train_find (game::self ());
 	QCPP_DONEG();
 }
 void rotate_train ()
@@ -1790,7 +1768,7 @@ void rotate_train ()
 void func_rotate_train ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_rotate_train ();
+	qc::func_rotate_train (game::self ());
 	QCPP_DONEG();
 }
 void movewall_touch ()
@@ -1808,19 +1786,19 @@ void movewall_blocked ()
 void movewall_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::movewall_think ();
+	qc::movewall_think (game::self ());
 	QCPP_DONEG();
 }
 void func_movewall ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_movewall ();
+	qc::func_movewall (game::self ());
 	QCPP_DONEG();
 }
 void rotate_object ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_object ();
+	qc::rotate_object (game::self ());
 	QCPP_DONEG();
 }
 void rotate_door_think2 ()
@@ -1832,13 +1810,13 @@ void rotate_door_think2 ()
 void rotate_door_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_door_think ();
+	qc::rotate_door_think (game::self ());
 	QCPP_DONEG();
 }
 void rotate_door_reversedirection ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_door_reversedirection ();
+	qc::rotate_door_reversedirection (game::self ());
 	QCPP_DONEG();
 }
 void rotate_door_group_reversedirection ()
@@ -1850,13 +1828,13 @@ void rotate_door_group_reversedirection ()
 void rotate_door_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_door_use ();
+	qc::rotate_door_use (game::self ());
 	QCPP_DONEG();
 }
 void func_rotate_door ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_rotate_door ();
+	qc::func_rotate_door (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

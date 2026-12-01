@@ -102,7 +102,7 @@ void VR_MST_Give (float xWid, float xClip)
 	// VRGiveEntWeapon(p, vr_mst_hand, xWid, 0, xClip);
 	qc::VRGiveEntWeapon(Ent (p), G->vr_mst_hand, xWid, 0.0f, xClip);
 	// W_SetCurrentAmmoFor(vr_mst_hand);
-	qc::W_SetCurrentAmmoFor(G->vr_mst_hand);
+	qc::W_SetCurrentAmmoFor(game::self (), G->vr_mst_hand);
 	// if(VRGetEntWeapon(p, VRGetOtherHand(vr_mst_hand)) != WID_FIST)
 	t3 = (G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + (G->vr_mst_hand == G->cVR_OffHand);
 	if (((E(p)->weapon * (t3 != G->cVR_OffHand)) + (E(p)->weapon2 * (t3 == G->cVR_OffHand))) != 0.0f)
@@ -785,7 +785,7 @@ void VR_MagSlide_TestFrame ()
 			// p.health = -1;
 			Ent (p).set (&qfields::health, -1.0f);
 			// VR_Reload_MagOutFrame();
-			qc::VR_Reload_MagOutFrame();
+			qc::VR_Reload_MagOutFrame(game::self ());
 			// p.health = hp;
 			Ent (p).set (&qfields::health, hp);
 			// self = os32;

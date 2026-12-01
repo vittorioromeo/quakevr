@@ -624,19 +624,19 @@ void VR_Dummy_TypeSpawn (float xType)
 	// if(xType == 4) { monster_ogre(); return; }
 	if (xType == 4.0f)
 	{
-		qc::monster_ogre();
+		qc::monster_ogre(game::self ());
 		return;
 	}
 	// if(xType == 5) { monster_demon1(); return; }
 	if (xType == 5.0f)
 	{
-		qc::monster_demon1();
+		qc::monster_demon1(game::self ());
 		return;
 	}
 	// if(xType == 6) { monster_shambler(); return; }
 	if (xType == 6.0f)
 	{
-		qc::monster_shambler();
+		qc::monster_shambler(game::self ());
 		return;
 	}
 	// if(xType == 7) { monster_zombie(); return; }
@@ -648,131 +648,131 @@ void VR_Dummy_TypeSpawn (float xType)
 	// if(xType == 8) { monster_shalrath(); return; }
 	if (xType == 8.0f)
 	{
-		qc::monster_shalrath();
+		qc::monster_shalrath(game::self ());
 		return;
 	}
 	// if(xType == 9) { monster_wizard(); return; }
 	if (xType == 9.0f)
 	{
-		qc::monster_wizard();
+		qc::monster_wizard(game::self ());
 		return;
 	}
 	// if(xType == 10) { monster_dog(); return; }
 	if (xType == 10.0f)
 	{
-		qc::monster_dog();
+		qc::monster_dog(game::self ());
 		return;
 	}
 	// if(xType == 11) { monster_tarbaby(); return; }
 	if (xType == 11.0f)
 	{
-		qc::monster_tarbaby();
+		qc::monster_tarbaby(game::self ());
 		return;
 	}
 	// if(xType == 12) { monster_fish(); return; }
 	if (xType == 12.0f)
 	{
-		qc::monster_fish();
+		qc::monster_fish(game::self ());
 		return;
 	}
 	// if(xType == 13) { monster_gremlin(); return; }
 	if (xType == 13.0f)
 	{
-		qc::monster_gremlin();
+		qc::monster_gremlin(game::self ());
 		return;
 	}
 	// if(xType == 14) { monster_scourge(); return; }
 	if (xType == 14.0f)
 	{
-		qc::monster_scourge();
+		qc::monster_scourge(game::self ());
 		return;
 	}
 	// if(xType == 15) { monster_mummy(); return; }
 	if (xType == 15.0f)
 	{
-		qc::monster_mummy();
+		qc::monster_mummy(game::self ());
 		return;
 	}
 	// if(xType == 16) { monster_wrath(); return; }
 	if (xType == 16.0f)
 	{
-		qc::monster_wrath();
+		qc::monster_wrath(game::self ());
 		return;
 	}
 	// if(xType == 17) { monster_super_wrath(); return; }
 	if (xType == 17.0f)
 	{
-		qc::monster_super_wrath();
+		qc::monster_super_wrath(game::self ());
 		return;
 	}
 	// if(xType == 18) { monster_eel(); return; }
 	if (xType == 18.0f)
 	{
-		qc::monster_eel();
+		qc::monster_eel(game::self ());
 		return;
 	}
 	// if(xType == 19) { monster_ogre_rocket(); return; }
 	if (xType == 19.0f)
 	{
-		qc::monster_ogre_rocket();
+		qc::monster_ogre_rocket(game::self ());
 		return;
 	}
 	// if(xType == 20) { monster_demodog(); return; }
 	if (xType == 20.0f)
 	{
-		qc::monster_demodog();
+		qc::monster_demodog(game::self ());
 		return;
 	}
 	// if(xType == 21) { monster_ranged_knight(); return; }
 	if (xType == 21.0f)
 	{
-		qc::monster_ranged_knight();
+		qc::monster_ranged_knight(game::self ());
 		return;
 	}
 	// if(xType == 30) { monster_orb(); return; }
 	if (xType == 30.0f)
 	{
-		qc::monster_orb();
+		qc::monster_orb(game::self ());
 		return;
 	}
 	// if(xType == 31) { monster_slime(); return; }
 	if (xType == 31.0f)
 	{
-		qc::monster_slime();
+		qc::monster_slime(game::self ());
 		return;
 	}
 	// if(xType == 32) { monster_lava_man_mg3(); return; }
 	if (xType == 32.0f)
 	{
-		qc::monster_lava_man_mg3();
+		qc::monster_lava_man_mg3(game::self ());
 		return;
 	}
 	// if(xType == 33) { monster_super_shambler(); return; }
 	if (xType == 33.0f)
 	{
-		qc::monster_super_shambler();
+		qc::monster_super_shambler(game::self ());
 		return;
 	}
 	// if(xType == 50) { monster_oldone_new(); self.mg3_shub_free = TRUE; return; } // (killed, she ends nothing)
 	if (xType == 50.0f)
 	{
-		qc::monster_oldone_new();
+		qc::monster_oldone_new(game::self ());
 		game::self ().set (&qfields::mg3_shub_free, G->TRUE_);
 		return;
 	}
 	// if(xType == 51) { monster_shub_eye(); return; }
 	if (xType == 51.0f)
 	{
-		qc::monster_shub_eye();
+		qc::monster_shub_eye(game::self ());
 		return;
 	}
 	// if(xType == 40) { monster_boss_final(); if(self.classname == "monster_boss") { MG3_Chthon_Body(); } return; } // (risen)
 	if (xType == 40.0f)
 	{
-		qc::monster_boss_final();
+		qc::monster_boss_final(game::self ());
 		if (QCPP_SEQ(E(G->self)->classname, QSTR(53517, "monster_boss")))
 		{
-			qc::MG3_Chthon_Body();
+			qc::MG3_Chthon_Body(game::self ());
 		}
 		return;
 	}

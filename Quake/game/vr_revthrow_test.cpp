@@ -1189,7 +1189,7 @@ float VR_RT_Kind (float i)
 }
 
 // vr_revthrow_test.qc:86
-void VR_RT_Throw ()
+void VR_RT_Throw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Throw);
@@ -1197,7 +1197,7 @@ void VR_RT_Throw ()
 	int p, t0;
 	glm::vec3 go, side, line, v0;
 	// entity p = self;
-	p = G->self.ofs ();
+	p = self.ofs ();
 	// float i = vr_rt_i;
 	i = G->vr_rt_i;
 	// float kind = VR_RT_Kind(i);
@@ -1207,7 +1207,7 @@ void VR_RT_Throw ()
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// VR_ET_FaceWall(VR_RT_WALL);
-	qc::VR_ET_FaceWall(G->VR_GRENSHOT_KNOCK_MIN_);
+	qc::VR_ET_FaceWall(self, G->VR_GRENSHOT_KNOCK_MIN_);
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 	// vector go = normalize(v_forward + '0 0 0.05');
@@ -1274,7 +1274,7 @@ void VR_RT_Throw ()
 	}
 	G->vr_et_flags = (float)((int)flags | (int)ternary_77518);
 	// vr_et_w = VR_ET_ThrowSword(WID_SWORD, p.origin + '0 0 22' + go * 96, go, line, FALSE);
-	G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, (E(p)->origin + glm::vec3(0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, G->cVR_OffHand);
+	G->vr_et_w = qc::VR_ET_ThrowSword(self, 13.0f, (E(p)->origin + glm::vec3(0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, G->cVR_OffHand);
 	// vr_et_flags = 0;
 	G->vr_et_flags = 0.0f;
 	// if(vr_et_w != world)
@@ -1449,7 +1449,7 @@ void VR_RT_Report ()
 }
 
 // vr_revthrow_test.qc:179
-void VR_RT_Frame ()
+void VR_RT_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Frame);
@@ -1483,7 +1483,7 @@ void VR_RT_Frame ()
 			return;
 		}
 		// VR_RT_Throw();
-		qc::VR_RT_Throw();
+		qc::VR_RT_Throw(self);
 		// if(vr_et_w == world)
 		if (G->vr_et_w == G->world)
 		{
@@ -1624,7 +1624,7 @@ void VR_RT_Frame ()
 			// VR_RT_Tune(0);
 			qc::VR_RT_Tune(0.0f);
 			// setorigin(self, vr_eh_home);
-			bi::setorigin (G->self, G->vr_eh_home);
+			bi::setorigin (self, G->vr_eh_home);
 			// VR_RT_Report();
 			qc::VR_RT_Report();
 			// VR_Test_Verdict();
@@ -1713,7 +1713,7 @@ void VR_RT_Kind ()
 void VR_RT_Throw ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RT_Throw ();
+	qc::VR_RT_Throw (game::self ());
 	QCPP_DONEG();
 }
 void VR_RT_Sum ()
@@ -1731,7 +1731,7 @@ void VR_RT_Report ()
 void VR_RT_Frame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RT_Frame ();
+	qc::VR_RT_Frame (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

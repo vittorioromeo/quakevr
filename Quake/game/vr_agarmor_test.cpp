@@ -672,7 +672,7 @@ void VR_ART_Run ()
 	// made = vr_ar_debris_made;
 	made = G->vr_ar_debris_made;
 	// VR_AgArmor_Shed(a, -40);
-	qc::VR_AgArmor_Shed(Ent (a), -40.0f);
+	qc::VR_AgArmor_Shed(game::self (), Ent (a), -40.0f);
 	// VR_ART_Check(vr_ar_debris_made == made + 8 && a.vr_ar_mask == 0, sprintf("gibbed: %g plates shed (8)", vr_ar_debris_made - made));
 	t0 = G->vr_ar_debris_made == (made + 8.0f) && E(a)->vr_ar_mask == 0.0f;
 	t1 = G->vr_ar_debris_made - made;

@@ -48,11 +48,10 @@ namespace qc
 {
 
 // copper/cu_dev.qc:14
-void cu_dev_test ()
+void cu_dev_test (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_test);
-	const Ent self = game::self ();
 	int cu_head;
 	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
@@ -60,7 +59,7 @@ void cu_dev_test ()
 	// cu_org = self.origin + self.view_ofs;
 	cu_org = self->origin + self->view_ofs;
 	// cu_traceline2(cu_org, cu_org + v_forward * 8192, self, 0);
-	qc::cu_traceline2(cu_org, cu_org + (G->v_forward * 8192.0f), G->self, 0.0f);
+	qc::cu_traceline2(cu_org, cu_org + (G->v_forward * 8192.0f), self, 0.0f);
 	// if (trace_fraction == 1.0 || !trace_ent)
 	if ((G->trace_fraction == 1.0f) || QCPP_ENOT(G->trace_ent))
 	{
@@ -87,18 +86,17 @@ void cu_dev_test ()
 }
 
 // copper/cu_dev.qc:33
-void cu_dev_tracetest ()
+void cu_dev_tracetest (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_tracetest);
-	const Ent self = game::self ();
 	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
 	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 2048, cu_FALSE, self);
-	bi::traceline (cu_org, cu_org + (G->v_forward * 2048.0f), G->cVR_OffHand, G->self);
+	bi::traceline (cu_org, cu_org + (G->v_forward * 2048.0f), G->cVR_OffHand, self);
 	// cu_bprint3("startpos: ", vtos(cu_org), "\n");
 	qc::cu_bprint3(QSTRS(75825, "startpos: "), game::Str (QI(bi::vtos (cu_org).bits ())), QSTRS(53510, "\n"));
 	// cu_bprint3("endpos: ", vtos(trace_endpos), "\n");
@@ -110,7 +108,7 @@ void cu_dev_tracetest ()
 	// cu_bprint3("allsolid: ", ftos(trace_allsolid), "\n");
 	qc::cu_bprint3(QSTRS(75829, "allsolid: "), game::Str (QI(bi::ftos (G->trace_allsolid).bits ())), QSTRS(53510, "\n"));
 	// cu_traceline2 (cu_org, cu_org + v_forward * 2048, self, 0);
-	qc::cu_traceline2(cu_org, cu_org + (G->v_forward * 2048.0f), G->self, 0.0f);
+	qc::cu_traceline2(cu_org, cu_org + (G->v_forward * 2048.0f), self, 0.0f);
 	// cu_bprint3("startpos: ", vtos(cu_org), "\n");
 	qc::cu_bprint3(QSTRS(75825, "startpos: "), game::Str (QI(bi::vtos (cu_org).bits ())), QSTRS(53510, "\n"));
 	// cu_bprint3("endpos: ", vtos(trace_endpos), "\n");
@@ -171,11 +169,10 @@ void cu_dev_hitpoints ()
 }
 
 // copper/cu_dev.qc:83
-void cu_dev_warp ()
+void cu_dev_warp (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_warp);
-	const Ent self = game::self ();
 	glm::vec3 cu_org;
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -188,7 +185,7 @@ void cu_dev_warp ()
 	// cu_org = self.origin + self.view_ofs;
 	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
-	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, G->self);
+	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, self);
 	// if (trace_fraction < 1.0)
 	if (G->trace_fraction < 1.0f)
 	{
@@ -198,7 +195,7 @@ void cu_dev_warp ()
 		cu_org = cu_org + (G->trace_plane_normal * 40.0f);
 	}
 	// setorigin(self,cu_org);
-	bi::setorigin (G->self, cu_org);
+	bi::setorigin (self, cu_org);
 	// }
 }
 
@@ -319,11 +316,10 @@ void cu_dev_invoke ()
 }
 
 // copper/cu_dev.qc:141
-void cu_dev_reveal ()
+void cu_dev_reveal (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_reveal);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
@@ -331,7 +327,7 @@ void cu_dev_reveal ()
 	// cu_org = self.origin + self.view_ofs;
 	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
-	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, G->self);
+	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, self);
 	// if (trace_fraction < 1.0 && trace_ent)
 	if ((G->trace_fraction < 1.0f) && G->trace_ent.bits ())
 	{
@@ -468,11 +464,10 @@ s794567:
 }
 
 // copper/cu_dev.qc:213
-void cu_dev_enemychain ()
+void cu_dev_enemychain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_enemychain);
-	const Ent self = game::self ();
 	float cu_i, t0;
 	int cu_e;
 	glm::vec3 cu_org;
@@ -481,7 +476,7 @@ void cu_dev_enemychain ()
 	// cu_org = self.origin + self.view_ofs;
 	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
-	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, G->self);
+	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, self);
 	// cu_i = 0;
 	cu_i = 0.0f;
 	// if (trace_fraction < 1.0 && trace_ent)
@@ -591,12 +586,12 @@ void cu_dev_i_cant_see ()
 }
 
 // copper/cu_dev.qc:275
-void cu_dev_whatami ()
+void cu_dev_whatami (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_whatami);
 	// eprint(self);
-	bi::eprint (G->self);
+	bi::eprint (self);
 	// }
 }
 
@@ -614,7 +609,7 @@ void cu_dev_add_meatball ()
 	// entity cu_meatball = spawn();
 	cu_meatball = bi::spawn ().ofs ();
 	// entity cu_spot = cu_SelectSpawnPoint();
-	cu_spot = qc::cu_SelectSpawnPoint().ofs ();
+	cu_spot = qc::cu_SelectSpawnPoint(game::self ()).ofs ();
 	// cu_meatball.classname = "meatball";
 	Ent (cu_meatball).set (&qfields::classname, QSTRS(75861, "meatball"));
 	// setmodel(cu_meatball, "progs/player.mdl");
@@ -683,13 +678,13 @@ namespace qct
 void cu_dev_test ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dev_test ();
+	qc::cu_dev_test (game::self ());
 	QCPP_DONEG();
 }
 void cu_dev_tracetest ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dev_tracetest ();
+	qc::cu_dev_tracetest (game::self ());
 	QCPP_DONEG();
 }
 void cu_dev_hitpoints ()
@@ -701,7 +696,7 @@ void cu_dev_hitpoints ()
 void cu_dev_warp ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dev_warp ();
+	qc::cu_dev_warp (game::self ());
 	QCPP_DONEG();
 }
 void cu_dev_serverflags ()
@@ -719,7 +714,7 @@ void cu_dev_invoke ()
 void cu_dev_reveal ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dev_reveal ();
+	qc::cu_dev_reveal (game::self ());
 	QCPP_DONEG();
 }
 void cu_dev_trigger ()
@@ -743,7 +738,7 @@ void cu_dev_impulse_list ()
 void cu_dev_enemychain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dev_enemychain ();
+	qc::cu_dev_enemychain (game::self ());
 	QCPP_DONEG();
 }
 void cu_dev_remaining_monsters ()
@@ -761,7 +756,7 @@ void cu_dev_i_cant_see ()
 void cu_dev_whatami ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dev_whatami ();
+	qc::cu_dev_whatami (game::self ());
 	QCPP_DONEG();
 }
 void cu_dev_add_meatball ()

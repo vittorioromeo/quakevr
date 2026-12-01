@@ -476,7 +476,7 @@ void VR_Burn_TestFrame ()
 		{
 			const SelfScope selfScope{Ent (p)};
 			// W_SetCurrentAmmoFor(cVR_MainHand);
-			qc::W_SetCurrentAmmoFor(G->TRUE_);
+			qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 			// self = oself;
 		}
 		// dprint("burning: test 5: lava nails loaded in the main hand\n");

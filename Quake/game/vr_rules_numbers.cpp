@@ -476,11 +476,10 @@ float VR_RN_MegaRot (Ent xPlayer)
 }
 
 // vr_rules_numbers.qc:99
-void VR_RN_PlayerFrame ()
+void VR_RN_PlayerFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_PlayerFrame);
-	const Ent self = game::self ();
 	// if(!self.vr_rn_rot || time < self.vr_rn_rot)
 	if (!self->vr_rn_rot || G->time < self->vr_rn_rot)
 	{
@@ -500,7 +499,7 @@ void VR_RN_PlayerFrame ()
 	// self.vr_rn_rot = 0;
 	self.set (&qfields::vr_rn_rot, 0.0f);
 	// VR_ItemUtil_EntDelItem(self, IID_SUPERHEALTH);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -685,7 +684,7 @@ void VR_RN_MegaRot ()
 void VR_RN_PlayerFrame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RN_PlayerFrame ();
+	qc::VR_RN_PlayerFrame (game::self ());
 	QCPP_DONEG();
 }
 void VR_RN_KeyTake ()

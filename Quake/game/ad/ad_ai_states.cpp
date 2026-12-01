@@ -54,7 +54,7 @@ void ad_ai_stand ()
 	// ad_monster_liquid_check();    // Check for liquid damage
 	qc::ad_monster_liquid_check();
 	// ad_check_tethertimer();    // Check for tethering system
-	qc::ad_check_tethertimer();
+	qc::ad_check_tethertimer(game::self ());
 	// if (ad_FindTarget ()) return;   // Found a player?
 	t0 = QI(qc::ad_FindTarget() != 0.0f);
 	if (t0)
@@ -125,7 +125,7 @@ void ad_ai_walk (float ad_dist)
 	// ad_monster_liquid_check();    // Check for liquid damage
 	qc::ad_monster_liquid_check();
 	// ad_dist = VR_HitReact_Dist(ad_dist); // VR: struck a moment ago: shorter steps, a leg hit's hitch (vr_hitreact.qc)
-	ad_dist = qc::VR_HitReact_Dist(ad_dist);
+	ad_dist = qc::VR_HitReact_Dist(game::self (), ad_dist);
 	// ad_movedist = ad_dist;
 	G->ad_movedist = ad_dist;
 	// if (ad_FindTarget ()) return;   // Found a player?
@@ -178,7 +178,7 @@ void ad_ai_walk (float ad_dist)
 			// ad_movetogoal (ad_dist);
 		}
 	}
-	qc::ad_movetogoal(ad_dist);
+	qc::ad_movetogoal(game::self (), ad_dist);
 	// };
 }
 
@@ -198,14 +198,14 @@ void ad_ai_run (float ad_dist)
 	// ad_monster_liquid_check();   // Check for liquid damage
 	qc::ad_monster_liquid_check();
 	// ad_dist = VR_HitReact_Dist(ad_dist); // VR: struck a moment ago: shorter steps, a leg hit's hitch (vr_hitreact.qc)
-	ad_dist = qc::VR_HitReact_Dist(ad_dist);
+	ad_dist = qc::VR_HitReact_Dist(game::self (), ad_dist);
 	// ad_movedist = ad_dist;
 	G->ad_movedist = ad_dist;
 	// if (ad_SUB_healthEnemyTarget() < 1 || ad_SUB_takedEnemyTarget() == ad_DAMAGE_NO || self.ad_enemyexit) {
-	t0 = qc::ad_SUB_healthEnemyTarget() < 1.0f;
+	t0 = qc::ad_SUB_healthEnemyTarget(game::self ()) < 1.0f;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::ad_SUB_takedEnemyTarget();
+		F(OFS_RETURN) = qc::ad_SUB_takedEnemyTarget(game::self ());
 		t1 = F(OFS_RETURN) == G->cVR_OffHand;
 	}
 	t0 = t0 || t1;
@@ -215,7 +215,7 @@ void ad_ai_run (float ad_dist)
 		// self.ad_enemyexit = ad_FALSE;
 		game::self ().set (&qfields::ad_enemyexit, 0.0f);
 		// ad_SUB_switchEnemyTarget();
-		qc::ad_SUB_switchEnemyTarget();
+		qc::ad_SUB_switchEnemyTarget(game::self ());
 		// self.enemy = self.goalentity = self.ad_movetarget = world;
 		game::self ().set (&qfields::ad_movetarget, G->world);
 		game::self ().set (&qfields::goalentity, G->world);
@@ -231,7 +231,7 @@ void ad_ai_run (float ad_dist)
 			// self.enemy = self.ad_oldenemy;
 			game::self ().set (&qfields::enemy, E(G->self)->ad_oldenemy);
 			// ad_HuntTarget ();
-			qc::ad_HuntTarget();
+			qc::ad_HuntTarget(game::self ());
 			// else {
 			// if (self.ad_passive_mode == ad_TRUE) {
 		}
@@ -271,7 +271,7 @@ void ad_ai_run (float ad_dist)
 	}
 	game::self ().set (&qfields::ad_show_hostile, G->time + 1.0f);
 	// ad_enemy_vis = ad_visible(ad_SUB_entEnemyTarget());
-	G->ad_enemy_vis = qc::ad_visible(game::Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
+	G->ad_enemy_vis = qc::ad_visible(game::self (), game::Ent (QI(qc::ad_SUB_entEnemyTarget(game::self ()).bits ())));
 	// if (ad_enemy_vis) {
 	if (G->ad_enemy_vis != 0.0f)
 	{
@@ -302,14 +302,14 @@ void ad_ai_run (float ad_dist)
 		}
 		// ad_enemy_infront = ad_infront(ad_SUB_entEnemyTarget());
 	}
-	G->ad_enemy_infront = qc::ad_infront(game::Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
+	G->ad_enemy_infront = qc::ad_infront(game::self (), game::Ent (QI(qc::ad_SUB_entEnemyTarget(game::self ()).bits ())));
 	// ad_enemy_range = ad_range(ad_SUB_entEnemyTarget());
-	G->ad_enemy_range = qc::ad_range(game::Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
+	G->ad_enemy_range = qc::ad_range(game::self (), game::Ent (QI(qc::ad_SUB_entEnemyTarget(game::self ()).bits ())));
 	// ad_enemy_yaw = vectoyaw(ad_SUB_orgEnemyTarget() - self.origin);
-	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
+	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget(game::self ()));
 	G->ad_enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
 	// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
-	F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget().bits ();
+	F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget(game::self ()).bits ();
 	F(OFS_PARM1) = G->cVR_OffHand;
 	QCPP_CALL(472002, 2, qct::ad_range_distance);
 	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
@@ -338,7 +338,7 @@ void ad_ai_run (float ad_dist)
 		}
 		// if (ad_check_tethersystem() && self.health > 0) {
 	}
-	t0 = qc::ad_check_tethersystem();
+	t0 = qc::ad_check_tethersystem(game::self ());
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
@@ -363,7 +363,7 @@ void ad_ai_run (float ad_dist)
 		return;
 	}
 	// ad_CheckBlockedBreakable();
-	qc::ad_CheckBlockedBreakable();
+	qc::ad_CheckBlockedBreakable(game::self ());
 	// if (self.ad_attack_state == ad_AS_MISSILE) {
 	if (E(G->self)->ad_attack_state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -401,25 +401,25 @@ void ad_ai_run (float ad_dist)
 	if (E(G->self)->ad_attack_state == G->VR_ATT_DAGGER_)
 	{
 		// ad_ai_run_slide (ad_dist); return;
-		qc::ad_ai_run_slide(ad_dist);
+		qc::ad_ai_run_slide(game::self (), ad_dist);
 		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_SIDESTEP) {
 	if (E(G->self)->ad_attack_state == G->AID_PLASMA_)
 	{
 		// ad_ai_run_sidestep (ad_dist); return;
-		qc::ad_ai_run_sidestep(ad_dist);
+		qc::ad_ai_run_sidestep(game::self (), ad_dist);
 		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_BACKWARD) {
 	if (E(G->self)->ad_attack_state == G->FL_CLIENT_)
 	{
 		// ad_ai_run_backward (ad_dist); return;
-		qc::ad_ai_run_backward(ad_dist);
+		qc::ad_ai_run_backward(game::self (), ad_dist);
 		return;
 	}
 	// ad_movetogoal (ad_dist);
-	qc::ad_movetogoal(ad_dist);
+	qc::ad_movetogoal(game::self (), ad_dist);
 	// };
 }
 } // namespace qc

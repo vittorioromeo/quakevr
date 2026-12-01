@@ -41,11 +41,10 @@ Places a sprite on a wall.  Angles should be opposite of face.
 "model" sprite to place on wall.  Default is "progs/s_blood1.spr".
 */
 // hip_holes.qc:14
-void wallsprite ()
+void wallsprite (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wallsprite);
-	const Ent self = game::self ();
 	// if(!self.model)
 	if (QCPP_SNOT(self->model))
 	{
@@ -55,7 +54,7 @@ void wallsprite ()
 	// precache_model(self.model);
 	bi::precache_model (self->model);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// if(self.angles == '0 -1 0')
 	if (qveq(self->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
 	{
@@ -71,9 +70,9 @@ void wallsprite ()
 	// makeforward(self.angles);
 	bi::makeforward (self->angles);
 	// setorigin(self, self.origin - (v_forward * 0.2));
-	bi::setorigin (G->self, self->origin - (G->v_forward * 0.200000003f));
+	bi::setorigin (self, self->origin - (G->v_forward * 0.200000003f));
 	// makestatic(self);
-	bi::makestatic (G->self);
+	bi::makestatic (self);
 	// };
 }
 
@@ -131,11 +130,10 @@ void remove_bullethole ()
 }
 
 // hip_holes.qc:76
-void placebullethole (glm::vec3 pos)
+void placebullethole (Ent self, glm::vec3 pos)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::placebullethole);
-	const Ent self = game::self ();
 	float t3;
 	int new_, t2;
 	glm::vec3 norm;
@@ -218,7 +216,7 @@ namespace qct
 void wallsprite ()
 {
 	float *const qg = qcvm->globals;
-	qc::wallsprite ();
+	qc::wallsprite (game::self ());
 	QCPP_DONEG();
 }
 void InitBulletHoles ()
@@ -236,7 +234,7 @@ void remove_bullethole ()
 void placebullethole ()
 {
 	float *const qg = qcvm->globals;
-	qc::placebullethole (QV(OFS_PARM0));
+	qc::placebullethole (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 } // namespace qct

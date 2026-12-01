@@ -66,7 +66,7 @@ void VR_AS_Begin ()
 }
 
 // vr_airskewer_test.qc:40
-Ent VR_AS_Gib (Ent p, glm::vec3 xAt, float xThrown)
+Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Gib);
@@ -100,7 +100,7 @@ Ent VR_AS_Gib (Ent p, glm::vec3 xAt, float xThrown)
 		qc::VR_Carry_Loose(Ent (g_));
 		// VR_Carry_Throw(g, '0 0 1' * (VR_AS_THROW * VRMetersToUnits()));
 		F(OFS_RETURN) = qc::VRMetersToUnits();
-		qc::VR_Carry_Throw(Ent (g_), glm::vec3(0.0f, 0.0f, 1.0f) * (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F(OFS_RETURN)));
+		qc::VR_Carry_Throw(self, Ent (g_), glm::vec3(0.0f, 0.0f, 1.0f) * (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F(OFS_RETURN)));
 		// VR_Gib_Released(g, vlen(g.velocity), cVR_OffHand);
 		qc::VR_Gib_Released(Ent (g_), qbi::vlen(E(g_)->velocity), G->cVR_OffHand);
 		// float gs = (g.gravity > 0) ? g.gravity : 1;
@@ -127,11 +127,10 @@ Ent VR_AS_Gib (Ent p, glm::vec3 xAt, float xThrown)
 }
 
 // vr_airskewer_test.qc:68
-void VR_AS_Frame ()
+void VR_AS_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Frame);
-	const Ent self = game::self ();
 	float t2 = F(85778); // (read before written on a path: the VM's slot)
 	float t3 = F(85779); // (read before written on a path: the VM's slot)
 	float t10 = F(85795); // (read before written on a path: the VM's slot)
@@ -139,11 +138,11 @@ void VR_AS_Frame ()
 	int p, b, g_, what, ternary_77521, ternary_77522, ternary_77523, ternary_77524;
 	glm::vec3 at, ternary, mid, move, v3;
 	// entity p = self;
-	p = G->self.ofs ();
+	p = self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_).ofs ();
+	b = qc::VR_Blow(self, G->TRUE_).ofs ();
 	// float cm = VRMetersToUnits();
 	cm = qc::VRMetersToUnits();
 	// if(vr_et_s == 0 && VR_HandGrabUtil_IsHandGrabbing(p, cVR_MainHand))
@@ -158,7 +157,7 @@ void VR_AS_Frame ()
 	if (t0 && t10)
 	{
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give(13.0f, 0.0f);
+		qc::VR_EH_Give(self, 13.0f, 0.0f);
 		// vr_as_rest = VRGetHandPos(cVR_MainHand);
 		G->vr_as_rest = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
 		// VR_ET_To(1);
@@ -208,7 +207,7 @@ void VR_AS_Frame ()
 		}
 		at = v3 + ternary;
 		// vr_as_g = VR_AS_Gib(p, at, vr_as_case != 3);
-		G->vr_as_g = qc::VR_AS_Gib(Ent (p), at, float(G->vr_as_case != 3.0f));
+		G->vr_as_g = qc::VR_AS_Gib(self, Ent (p), at, float(G->vr_as_case != 3.0f));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -378,12 +377,12 @@ void VR_AS_Begin ()
 void VR_AS_Gib ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AS_Gib (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2)).ofs ();
+	I(OFS_RETURN) = qc::VR_AS_Gib (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_AS_Frame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AS_Frame ();
+	qc::VR_AS_Frame (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

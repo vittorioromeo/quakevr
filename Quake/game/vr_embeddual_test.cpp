@@ -62,19 +62,19 @@ void VR_ED_Begin ()
 }
 
 // vr_embeddual_test.qc:28
-void VR_ED_Give (float xHand, float xWid)
+void VR_ED_Give (Ent self, float xHand, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ED_Give);
 	// VRSetEntWeapon(self, xHand, xWid);
-	qc::VRSetEntWeapon(G->self, xHand, xWid);
+	qc::VRSetEntWeapon(self, xHand, xWid);
 	// VRSetEntWeaponFlags(self, xHand, 0);
-	qc::VRSetEntWeaponFlags(G->self, xHand, 0.0f);
+	qc::VRSetEntWeaponFlags(self, xHand, 0.0f);
 	// VRSetEntWeaponInst(self, xHand, WeaponInst_New(0));
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
-	qc::VRSetEntWeaponInst(G->self, xHand, Ent (QI(F(OFS_RETURN))));
+	qc::VRSetEntWeaponInst(self, xHand, Ent (QI(F(OFS_RETURN))));
 	// W_SetCurrentAmmoFor(xHand);
-	qc::W_SetCurrentAmmoFor(xHand);
+	qc::W_SetCurrentAmmoFor(self, xHand);
 	// };
 }
 
@@ -95,11 +95,10 @@ game::Str VR_ED_HandName (float xHand)
 }
 
 // vr_embeddual_test.qc:41
-Ent VR_ED_Blade ()
+Ent VR_ED_Blade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ED_Blade);
-	const Ent self = game::self ();
 	float ternary;
 	int ternary_77500, ternary_77501;
 	// return VR_Hand_Kind(self, vr_ed_hand) == VR_HOLD_EMBED ? VR_Hand_BusyEnt(self, vr_ed_hand) : world;
@@ -221,9 +220,9 @@ void VR_ED_Step ()
 		// p.ammo_shells = 50;
 		Ent (p).set (&qfields::ammo_shells, 50.0f);
 		// VR_ED_Give(vr_ed_hand, WID_AXE);
-		qc::VR_ED_Give(G->vr_ed_hand, 2.0f);
+		qc::VR_ED_Give(game::self (), G->vr_ed_hand, 2.0f);
 		// VR_ED_Give(gun, WID_SHOTGUN);
-		qc::VR_ED_Give(gun, 4.0f);
+		qc::VR_ED_Give(game::self (), gun, 4.0f);
 		// vr_et_m = VR_ET_Grunt(44);
 		G->vr_et_m = qc::VR_ET_Grunt(44.0f);
 		// VR_ED_HandName(vr_ed_hand), VR_ED_HandName(gun), VR_FlatPlay(p)));
@@ -272,7 +271,7 @@ void VR_ED_Step ()
 	if (G->vr_et_s == 3.0f)
 	{
 		// if(VR_ED_Blade() != world)
-		I(OFS_RETURN) = qc::VR_ED_Blade().ofs ();
+		I(OFS_RETURN) = qc::VR_ED_Blade(game::self ()).ofs ();
 		if (I(OFS_RETURN) != G->world.ofs ())
 		{
 			// VR_ET_To(4);
@@ -320,7 +319,7 @@ void VR_ED_Step ()
 		return;
 	}
 	// entity w = VR_ED_Blade();
-	w = qc::VR_ED_Blade().ofs ();
+	w = qc::VR_ED_Blade(game::self ()).ofs ();
 	// if(vr_et_s == 4 && t > 0.4) // (stuck: the hold settled)
 	if ((G->vr_et_s == 4.0f) && (t > 0.400000006f))
 	{
@@ -493,7 +492,7 @@ void VR_ED_Begin ()
 void VR_ED_Give ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ED_Give (F(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_ED_Give (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_ED_HandName ()
@@ -504,7 +503,7 @@ void VR_ED_HandName ()
 void VR_ED_Blade ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ED_Blade ().ofs ();
+	I(OFS_RETURN) = qc::VR_ED_Blade (game::self ()).ofs ();
 }
 void VR_ED_Bit ()
 {

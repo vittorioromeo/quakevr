@@ -347,7 +347,7 @@ float VR_AGPar_PlayerMeets (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	{
 		const SelfScope selfScope (pl);
 		// entity b = VR_Blow(h);
-		b = qc::VR_Blow(h).ofs ();
+		b = qc::VR_Blow(game::self (), h).ofs ();
 		// self = was;
 	}
 	// float n = b.mh_n;
@@ -808,7 +808,7 @@ float VR_AG_StrikeMeets (Ent g_, Ent p, Ent pl, float h)
 	{
 		const SelfScope selfScope (pl);
 		// entity b = VR_Blow(h);
-		b = qc::VR_Blow(h).ofs ();
+		b = qc::VR_Blow(game::self (), h).ofs ();
 		// self = was;
 	}
 	// vector hp = VRGetEntHandPos(pl, h);
@@ -1108,7 +1108,7 @@ void VR_AG_BladeContact (Ent g_, Ent p, Ent pl, float h, glm::vec3 x, float swin
 	{
 		const SelfScope selfScope (pl);
 		// entity b = VR_Blow(h);
-		b = qc::VR_Blow(h).ofs ();
+		b = qc::VR_Blow(game::self (), h).ofs ();
 		// float thing = b.mh_thing;
 		thing = E(b)->mh_thing;
 		// float k = min(2, max(0.25, swing / 6)); // (the blow's strength: 1 at 6 m/s)
@@ -1954,7 +1954,7 @@ float VR_AGPar_HandParries (Ent g_, Ent pl, float h)
 	{
 		const SelfScope selfScope (pl);
 		// entity b = VR_Blow(h);
-		b = qc::VR_Blow(h).ofs ();
+		b = qc::VR_Blow(game::self (), h).ofs ();
 		// self = was;
 	}
 	// float lenient = b.mh_lenient > 0 ? b.mh_lenient : 1;
@@ -2192,7 +2192,7 @@ void VR_AGPar_FrameQC (Ent g_)
 	// float mu = VRMetersToUnits();
 	mu = qc::VRMetersToUnits();
 	// float guard = VR_AGG_Frame(g); // (its guard: the preventive and wind-up parries, vr_armedgrunt_guard.qc)
-	guard = qc::VR_AGG_Frame(g_);
+	guard = qc::VR_AGG_Frame(game::self (), g_);
 	// if(guard != VR_AGG_RAISED && g.vr_agpar_w == 0 && time - g.vr_agpar_seen >= 0.35 && time - vr_melee_begun_last >= 1.5)
 	t0 = guard != G->VR_ATT_DAGGER_;
 	if (QI(t0))

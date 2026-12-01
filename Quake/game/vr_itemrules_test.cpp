@@ -151,27 +151,27 @@ Ent VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 	// if(xClass == "item_health") { item_health(); }
 	if (QCPP_SEQ(xClass, QSTR(54263, "item_health")))
 	{
-		qc::item_health();
+		qc::item_health(game::self ());
 		// else if(xClass == "item_shells") { item_shells(); }
 	}
 	else if (QCPP_SEQ(xClass, QSTR(51081, "item_shells")))
 	{
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(xClass == "item_key1") { item_key1(); }
 	}
 	else if (QCPP_SEQ(xClass, QSTR(56869, "item_key1")))
 	{
-		qc::item_key1();
+		qc::item_key1(game::self ());
 		// else if(xClass == ITEM_NAME_ARMOR1) { item_armor1(); }
 	}
 	else if (QCPP_SEQ(xClass, G->ITEM_NAME_ARMOR1_))
 	{
-		qc::item_armor1();
+		qc::item_armor1(game::self ());
 		// else { weapon_supershotgun(); }
 	}
 	else
 	{
-		qc::weapon_supershotgun();
+		qc::weapon_supershotgun(game::self ());
 		// VRPlaceItemNow();
 	}
 	qc::VRPlaceItemNow();
@@ -777,7 +777,7 @@ float VR_RDT_Clip ()
 }
 
 // vr_itemrules_test.qc:238
-void VR_ReadyTest_Start ()
+void VR_ReadyTest_Start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ReadyTest_Start);
@@ -786,7 +786,7 @@ void VR_ReadyTest_Start ()
 	// VR_Test_BeginFlags("readytime", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTRS(60999, "readytime"), G->TRUE_);
 	// entity p = self;
-	p = G->self.ofs ();
+	p = self.ofs ();
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(4.0f);
 	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 4.0f, 0.0f, F(OFS_RETURN));
@@ -914,7 +914,7 @@ void VR_MjolnirModelTest_Run ()
 	// p.weapon = WID_MJOLNIR;
 	Ent (p).set (&qfields::weapon, 3.0f);
 	// CheckPowerups();
-	qc::CheckPowerups();
+	qc::CheckPowerups(game::self ());
 	// VR_Test_Check(p.modelindex != 0 && p.modelindex == modelindex_player,
 	t0 = QI(E(p)->modelindex != 0.0f);
 	if (t0)
@@ -930,7 +930,7 @@ void VR_MjolnirModelTest_Run ()
 	// p.pain_finished = 0;
 	Ent (p).set (&qfields::pain_finished, 0.0f);
 	// player_pain(world, 1);
-	qc::player_pain(G->world, 1.0f);
+	qc::player_pain(game::self (), G->world, 1.0f);
 	// p.think();
 	QCALLD(E(p)->think);
 	// VR_Test_Check(p.modelindex == modelindex_player, sprintf("in pain holding Mjolnir: model index %g", p.modelindex));
@@ -949,11 +949,10 @@ void VR_MjolnirModelTest_Run ()
 }
 
 // vr_itemrules_test.qc:320
-void VR_CLTest_Wait ()
+void VR_CLTest_Wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CLTest_Wait);
-	const Ent self = game::self ();
 	float t0;
 	int lift, ternary;
 	// entity lift = self.enemy;
@@ -980,7 +979,7 @@ void VR_CLTest_Wait ()
 	bi::sprintf (QSTRS(61010, "the lift came down: state %g (%g: its bottom), its top at z ..."), E(lift)->state, G->TRUE_, E(lift)->absmax.z, ternary);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
@@ -1143,7 +1142,7 @@ void VR_RDT_Clip ()
 void VR_ReadyTest_Start ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ReadyTest_Start ();
+	qc::VR_ReadyTest_Start (game::self ());
 	QCPP_DONEG();
 }
 void VR_ReadyTest_Frame ()
@@ -1161,7 +1160,7 @@ void VR_MjolnirModelTest_Run ()
 void VR_CLTest_Wait ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_CLTest_Wait ();
+	qc::VR_CLTest_Wait (game::self ());
 	QCPP_DONEG();
 }
 void VR_CrucialLiftTest_Run ()

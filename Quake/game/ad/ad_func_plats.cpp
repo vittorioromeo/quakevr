@@ -54,11 +54,10 @@ namespace qc
 {
 
 // ad/ad_func_plats.qc:45
-void ad_func_plat_hit_bottom ()
+void ad_func_plat_hit_bottom (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_hit_bottom);
-	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
 	{
@@ -67,16 +66,15 @@ void ad_func_plat_hit_bottom ()
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
 	// };
 }
 
 // ad/ad_func_plats.qc:53
-void ad_func_plat_go_down ()
+void ad_func_plat_go_down (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_go_down);
-	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
 	{
@@ -85,18 +83,17 @@ void ad_func_plat_go_down ()
 	// self.state = ad_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_plat_hit_bottom);
-	qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_plat_hit_bottom);
+	qc::ad_SUB_CalcMove(self, self->pos2, self->speed, G->ad_func_plat_hit_bottom);
 	// };
 }
 
 // ad/ad_func_plats.qc:62
-void ad_func_plat_hit_top ()
+void ad_func_plat_hit_top (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_hit_top);
-	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
 	{
@@ -105,7 +102,7 @@ void ad_func_plat_hit_top ()
 	// self.state = ad_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
 	// self.think = ad_func_plat_go_down;
 	self.set (&qfields::think, G->ad_func_plat_go_down);
 	// self.nextthink = self.ltime + 3;
@@ -114,11 +111,10 @@ void ad_func_plat_hit_top ()
 }
 
 // ad/ad_func_plats.qc:72
-void ad_func_plat_go_up ()
+void ad_func_plat_go_up (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_go_up);
-	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
 	{
@@ -127,9 +123,9 @@ void ad_func_plat_go_up ()
 	// self.state = ad_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 	// ad_SUB_CalcMove (self.pos1, self.speed, ad_func_plat_hit_top);
-	qc::ad_SUB_CalcMove(self->pos1, self->speed, G->ad_func_plat_hit_top);
+	qc::ad_SUB_CalcMove(self, self->pos1, self->speed, G->ad_func_plat_hit_top);
 	// };
 }
 
@@ -163,7 +159,7 @@ void ad_func_plat_trigger_touch ()
 	// if (self.state == ad_STATE_BOTTOM) ad_func_plat_go_up ();
 	if (E(G->self)->state == G->TRUE_)
 	{
-		qc::ad_func_plat_go_up();
+		qc::ad_func_plat_go_up(game::self ());
 		// };
 		return;
 	}
@@ -177,17 +173,16 @@ void ad_func_plat_trigger_touch ()
 }
 
 // ad/ad_func_plats.qc:96
-void ad_func_plat_trigger_spawn ()
+void ad_func_plat_trigger_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_trigger_spawn);
-	const Ent self = game::self ();
 	int ad_trigger;
 	glm::vec3 ad_tmin, ad_tmax;
 	// ad_trigger = spawn();
 	ad_trigger = bi::spawn ().ofs ();
 	// ad_trigger.owner = self;
-	Ent (ad_trigger).set (&qfields::owner, G->self);
+	Ent (ad_trigger).set (&qfields::owner, self);
 	// ad_trigger.touch = ad_func_plat_trigger_touch;
 	Ent (ad_trigger).set (&qfields::touch, G->ad_func_plat_trigger_touch);
 	// ad_trigger.movetype = ad_MOVETYPE_NONE;
@@ -254,17 +249,16 @@ void ad_func_plat_use ()
 	// if (self.state == ad_STATE_DISABLED) ad_func_plat_go_down();
 	if (E(G->self)->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		qc::ad_func_plat_go_down();
+		qc::ad_func_plat_go_down(game::self ());
 	}
 	// };
 }
 
 // ad/ad_func_plats.qc:145
-void ad_func_plat_on ()
+void ad_func_plat_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_on);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == G->TRUE_)
@@ -281,12 +275,12 @@ void ad_func_plat_on ()
 	// self.solid = ad_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// if (self.state != ad_STATE_DISABLED) {
 	if (self->state != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// setorigin(self, self.pos2);
-		bi::setorigin (G->self, self->pos2);
+		bi::setorigin (self, self->pos2);
 		// self.state = ad_STATE_BOTTOM;
 		self.set (&qfields::state, G->TRUE_);
 		// self.think = ad_SUB_Null;
@@ -301,18 +295,17 @@ void ad_func_plat_on ()
 		// if (self.state == ad_STATE_DISABLED) ad_func_plat_go_down();
 		if (self->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
-			qc::ad_func_plat_go_down();
+			qc::ad_func_plat_go_down(self);
 		}
 		// };
 	}
 }
 
 // ad/ad_func_plats.qc:174
-void ad_func_plat_off ()
+void ad_func_plat_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_off);
-	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
 	{
@@ -325,14 +318,14 @@ void ad_func_plat_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (self, QSTRS(53425, ""));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), self->volume, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), self->volume, G->TRUE_);
 	// if (self.state != ad_STATE_DISABLED) {
 	if (self->state != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// setorigin(self, self.pos2);
-		bi::setorigin (G->self, self->pos2);
+		bi::setorigin (self, self->pos2);
 		// self.state = ad_STATE_BOTTOM;
 		self.set (&qfields::state, G->TRUE_);
 		// self.think = ad_SUB_Null;
@@ -342,11 +335,10 @@ void ad_func_plat_off ()
 }
 
 // ad/ad_func_plats.qc:196
-void ad_func_plat_disable ()
+void ad_func_plat_disable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_disable);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
@@ -364,14 +356,14 @@ void ad_func_plat_blocked ()
 	// if (self.state == ad_STATE_UP) ad_func_plat_go_down ();
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
-		qc::ad_func_plat_go_down();
+		qc::ad_func_plat_go_down(game::self ());
 		// };
 		return;
 	}
 	// else if (self.state == ad_STATE_DOWN) ad_func_plat_go_up ();
 	if (E(G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		qc::ad_func_plat_go_up();
+		qc::ad_func_plat_go_up(game::self ());
 	}
 	// };
 }
@@ -385,7 +377,7 @@ void ad_func_plat ()
 	float t0;
 	glm::vec3 v0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys() != 0.0f;
+	t0 = qc::ad_check_bmodel_keys(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -430,7 +422,7 @@ void ad_func_plat ()
 	// precache_sound (self.noise1);
 	bi::precache_sound (E(G->self)->noise1);
 	// ad_trigger_bmodel_volume(1);
-	qc::ad_trigger_bmodel_volume(1.0f);
+	qc::ad_trigger_bmodel_volume(game::self (), 1.0f);
 	// self.ad_classtype = ad_CT_FUNCPLAT;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCPLAT);
 	// self.ad_classgroup = ad_CG_FUNCMOVER;
@@ -540,13 +532,13 @@ void ad_func_plat ()
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare();
+	F(OFS_RETURN) = qc::ad_check_nightmare(game::self ());
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop();
+	F(OFS_RETURN) = qc::ad_check_coop(game::self ());
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -584,7 +576,7 @@ void ad_func_plat ()
 		QCPP_STOREP(QI(t1), QI(t0));
 		// ad_func_plat_trigger_spawn ();
 	}
-	qc::ad_func_plat_trigger_spawn();
+	qc::ad_func_plat_trigger_spawn(game::self ());
 	// self.blocked = ad_func_plat_blocked;
 	game::self ().set (&qfields::blocked, G->ad_func_plat_blocked);
 	// if (self.targetname != "" && !(self.spawnflags & ad_PLAT_START_LOWER) )
@@ -636,12 +628,12 @@ void ad_func_plat ()
 }
 
 // ad/ad_func_plats.qc:335
-void ad_plat_hit_bottom ()
+void ad_plat_hit_bottom (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_plat_hit_bottom);
 	// void() ad_plat_hit_bottom = { ad_func_plat_hit_bottom(); };
-	qc::ad_func_plat_hit_bottom ();
+	qc::ad_func_plat_hit_bottom (self);
 }
 } // namespace qc
 
@@ -651,25 +643,25 @@ namespace qct
 void ad_func_plat_hit_bottom ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_plat_hit_bottom ();
+	qc::ad_func_plat_hit_bottom (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_plat_go_down ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_plat_go_down ();
+	qc::ad_func_plat_go_down (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_plat_hit_top ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_plat_hit_top ();
+	qc::ad_func_plat_hit_top (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_plat_go_up ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_plat_go_up ();
+	qc::ad_func_plat_go_up (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_plat_trigger_touch ()
@@ -681,7 +673,7 @@ void ad_func_plat_trigger_touch ()
 void ad_func_plat_trigger_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_plat_trigger_spawn ();
+	qc::ad_func_plat_trigger_spawn (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_plat_use ()
@@ -693,19 +685,19 @@ void ad_func_plat_use ()
 void ad_func_plat_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_plat_on ();
+	qc::ad_func_plat_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_plat_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_plat_off ();
+	qc::ad_func_plat_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_plat_disable ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_plat_disable ();
+	qc::ad_func_plat_disable (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_plat_blocked ()
@@ -723,7 +715,7 @@ void ad_func_plat ()
 void ad_plat_hit_bottom ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_plat_hit_bottom ();
+	qc::ad_plat_hit_bottom (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

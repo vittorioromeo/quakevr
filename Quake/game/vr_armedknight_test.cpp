@@ -1371,7 +1371,7 @@ void VR_KMT_Rest ()
 	// vr_agr_hold = vr_agr_hold + 1;
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	// monster_ogre();
-	qc::monster_ogre();
+	qc::monster_ogre(game::self ());
 	// vr_agr_hold = vr_agr_hold - 1;
 	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
 	// vr_kmt_t = self;

@@ -666,11 +666,10 @@ void ad_idshub_pain14 ()
 }
 
 // ad/ad_mon_bossidshub.qc:88
-void ad_idshub_pain15 ()
+void ad_idshub_pain15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_idshub_pain15);
-	const Ent self = game::self ();
 	// void() ad_idshub_pain15 =[ $shake15, ad_idshub_pain16 ] {lightstyle(0, "m");
 	QCPP_STATE(60.0f, G->ad_idshub_pain16);
 	bi::lightstyle (0.0f, QSTRS(55419, "m"));
@@ -733,11 +732,10 @@ void ad_idshub_pain20 ()
 }
 
 // ad/ad_mon_bossidshub.qc:101
-void ad_finale_1 ()
+void ad_finale_1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finale_1);
-	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
 	// ad_intermission_running = ad_INTERMISSION_ENDGAME; //End of the game!
@@ -811,29 +809,28 @@ void ad_finale_1 ()
 }
 
 // ad/ad_mon_bossidshub.qc:142
-void ad_finale_2 ()
+void ad_finale_2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finale_2);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.count < 0) ad_finale_3();
 	if (self->count < 0.0f)
 	{
-		qc::ad_finale_3();
+		qc::ad_finale_3(self);
 		// };
 		return;
 	}
 	// sound (self, ad_CHAN_VOICE, "misc/r_tele1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 	// self.view_ofs_x = ad_crandom()*50;
 	t0 = qc::ad_crandom() * 50.0f;
-	QSETF(G->self, fld::view_ofs, 601591, t0);
+	QSETF(self, fld::view_ofs, 601591, t0);
 	// self.view_ofs_y = -100;
-	QSETF(G->self, fld::view_ofs_y, 601593, -100.0f);
+	QSETF(self, fld::view_ofs_y, 601593, -100.0f);
 	// self.view_ofs_z = random()*100;
 	t0 = qbi::random() * 100.0f;
-	QSETF(G->self, fld::view_ofs_z, 601597, t0);
+	QSETF(self, fld::view_ofs_z, 601597, t0);
 	// self.oldorigin = self.origin + self.view_ofs;
 	self.set (&qfields::oldorigin, self->origin + self->view_ofs);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -857,14 +854,13 @@ void ad_finale_2 ()
 }
 
 // ad/ad_mon_bossidshub.qc:166
-void ad_finale_3 ()
+void ad_finale_3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finale_3);
-	const Ent self = game::self ();
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 	F(OFS_PARM2) = self->ad_death_sound.bits ();
-	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM0) = self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
@@ -956,24 +952,24 @@ void ad_finale_4 ()
 		// if (self.lip < 0.1) ad_ThrowGib(1, 1);
 		if (E(G->self)->lip < 0.100000001f)
 		{
-			qc::ad_ThrowGib(1.0f, 1.0f);
+			qc::ad_ThrowGib(game::self (), 1.0f, 1.0f);
 			// else if (self.lip < 0.3) ad_ThrowGib(2, 1);
 		}
 		else if (E(G->self)->lip < 0.300000012f)
 		{
-			qc::ad_ThrowGib(2.0f, 1.0f);
+			qc::ad_ThrowGib(game::self (), 2.0f, 1.0f);
 			// else if (self.lip < 0.5) ad_ThrowGib(4, 1+random()*3);
 		}
 		else if (E(G->self)->lip < 0.5f)
 		{
 			t0 = QI(qbi::random() * 3.0f);
-			qc::ad_ThrowGib(4.0f, 1.0f + QF(t0));
+			qc::ad_ThrowGib(game::self (), 4.0f, 1.0f + QF(t0));
 			// else ad_ThrowGib(5, 1+random()*3);
 		}
 		else
 		{
 			t0 = QI(qbi::random() * 3.0f);
-			qc::ad_ThrowGib(5.0f, 1.0f + QF(t0));
+			qc::ad_ThrowGib(game::self (), 5.0f, 1.0f + QF(t0));
 			// self.count = self.count - 1;
 		}
 		game::self ().set (&qfields::count, E(G->self)->count - 1.0f);
@@ -1038,21 +1034,19 @@ void ad_finale_4 ()
 }
 
 // ad/ad_mon_bossidshub.qc:269
-void ad_idshub_pain (Ent, Ent, float)
+void ad_idshub_pain (Ent self, Ent, Ent, float)
 {
 	const FnFrame frame (fnum::ad_idshub_pain);
-	const Ent self = game::self ();
 	// self.health = self.max_health;  // reset health
 	self.set (&qfields::health, self->max_health);
 	// };
 }
 
 // ad/ad_mon_bossidshub.qc:275
-void ad_idshub_die ()
+void ad_idshub_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_idshub_die);
-	const Ent self = game::self ();
 	// self.deadflag = ad_DEAD_DEAD; // Nour bites the dust
 	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
 	// self.effects = 0;   // Remove effects on death
@@ -1060,18 +1054,17 @@ void ad_idshub_die ()
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	self.set (&qfields::max_health, G->CONTENT_SLIME_);
 	// ad_finale_1();
-	qc::ad_finale_1();
+	qc::ad_finale_1(self);
 	// };
 }
 
 // ad/ad_mon_bossidshub.qc:286
-void ad_monster_oldone ()
+void ad_monster_oldone (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_oldone);
-	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -1138,7 +1131,7 @@ void ad_monster_oldone ()
 	// self.ad_deathstring = " became one with Shub-Niggurath\n";
 	self.set (&qfields::ad_deathstring, QSTRS(56661, " became one with Shub-Niggurath\n"));
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(G->self);
+	qc::ad_setup_passivestate_boss(self);
 	// self.ad_resist_shells = self.ad_resist_nails = 1;
 	self.set (&qfields::ad_resist_nails, 1.0f);
 	self.set (&qfields::ad_resist_shells, 1.0f);
@@ -1172,9 +1165,9 @@ void ad_monster_oldone ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.takedamage = ad_DAMAGE_YES;    // Can be telefragged!
 	self.set (&qfields::takedamage, G->TRUE_);
 	// self.think = ad_idshub_idle1;
@@ -1551,7 +1544,7 @@ void ad_idshub_pain14 ()
 void ad_idshub_pain15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_idshub_pain15 ();
+	qc::ad_idshub_pain15 (game::self ());
 	QCPP_DONEG();
 }
 void ad_idshub_pain16 ()
@@ -1587,19 +1580,19 @@ void ad_idshub_pain20 ()
 void ad_finale_1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_finale_1 ();
+	qc::ad_finale_1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_finale_2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_finale_2 ();
+	qc::ad_finale_2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_finale_3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_finale_3 ();
+	qc::ad_finale_3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_finale_4 ()
@@ -1611,19 +1604,19 @@ void ad_finale_4 ()
 void ad_idshub_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_idshub_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_idshub_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_idshub_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_idshub_die ();
+	qc::ad_idshub_die (game::self ());
 	QCPP_DONEG();
 }
 void ad_monster_oldone ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_monster_oldone ();
+	qc::ad_monster_oldone (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

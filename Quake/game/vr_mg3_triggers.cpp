@@ -82,11 +82,10 @@ namespace qc
 {
 
 // vr_mg3_triggers.qc:26
-float MG3_CoopRemoved ()
+float MG3_CoopRemoved (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CoopRemoved);
-	const Ent self = game::self ();
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	bool t0;
 	// if((!coop && (self.spawnflags & 32768)) || (coop && (self.spawnflags & 131072))) { remove(self); return TRUE; }
@@ -107,7 +106,7 @@ float MG3_CoopRemoved ()
 	}
 	if (t0 || t1)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return G->TRUE_;
 	}
 	// return FALSE;
@@ -118,14 +117,13 @@ float MG3_CoopRemoved ()
 Fires its targets once, a tenth of a second after the map loads (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:34
-void trigger_always ()
+void trigger_always (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_always);
-	const Ent self = game::self ();
 	float t0;
 	// if(MG3_CoopRemoved()) return;
-	t0 = qc::MG3_CoopRemoved() != 0.0f;
+	t0 = qc::MG3_CoopRemoved(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -175,12 +173,12 @@ void MG3_door_relay_use ()
 				}
 				if (t0 || t1)
 				{
-					qc::door_go_down();
+					qc::door_go_down(game::self ());
 					// else if(t.classname == "func_button") button_return();
 				}
 				else if (QCPP_SEQ(E(t)->classname, QSTR(54047, "func_button")))
 				{
-					qc::button_return();
+					qc::button_return(game::self ());
 				}
 				// self = oself;
 				G->self = Ent (oself);
@@ -214,7 +212,7 @@ void MG3_door_relay_use ()
 					}
 					else if (QCPP_SEQ(E(t)->classname, QSTR(54047, "func_button")))
 					{
-						qc::button_fire();
+						qc::button_fire(game::self ());
 					}
 					// self = oself;
 					G->self = Ent (oself);
@@ -234,16 +232,15 @@ one that is open (or opening). IGNORE_IF_TOP: leave open ones alone; IGNORE_IF_B
 (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:72
-void trigger_door_relay ()
+void trigger_door_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_door_relay);
-	const Ent self = game::self ();
 	// if(!self.target) { dprint("trigger_door_relay without a target: removed\n"); remove(self); return; }
 	if (QCPP_SNOT(self->target))
 	{
 		bi::dprint (QSTRS(56901, "trigger_door_relay without a target: removed\n"));
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// self.use = MG3_door_relay_use;
@@ -315,11 +312,10 @@ When used, fires its targets if every door and button whose "category" is this o
 (0 open, 1 closed): pressure plates, switch codes (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:95
-void trigger_doorgroup_relay ()
+void trigger_doorgroup_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_doorgroup_relay);
-	const Ent self = game::self ();
 	int t1 = I(80793); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(!self.category || !self.target) { dprint("trigger_doorgroup_relay without a category or target: removed\n"); remove(self); return; }
@@ -331,7 +327,7 @@ void trigger_doorgroup_relay ()
 	if (QF(t0) || QF(t1))
 	{
 		bi::dprint (QSTRS(56902, "trigger_doorgroup_relay without a category or target: remove..."));
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// self.use = MG3_doorgroup_relay_use;
@@ -340,11 +336,10 @@ void trigger_doorgroup_relay ()
 }
 
 // vr_mg3_triggers.qc:103
-void MG3_teleport_silent_touch ()
+void MG3_teleport_silent_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_teleport_silent_touch);
-	const Ent self = game::self ();
 	glm::vec3 from, org;
 	// if(other.classname != "player") return;
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -376,18 +371,17 @@ Moves a player who touches it by "height" units straight up (positive) or down (
 speed and view, without effect or sound (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:117
-void trigger_teleport_silent ()
+void trigger_teleport_silent (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_teleport_silent);
-	const Ent self = game::self ();
 	// if(!self.height) self.height = -2048;
 	if (!QI(self->height))
 	{
 		self.set (&qfields::height, -2048.0f);
 	}
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = MG3_teleport_silent_touch;
 	self.set (&qfields::touch, G->MG3_teleport_silent_touch);
 	// };
@@ -463,13 +457,12 @@ Fires its targets when a player first enters it and again when the last one has 
 IGNORE_FIRST_TOUCH / IGNORE_EMPTIED drop either; REQUIRE_ONGROUND counts only players standing (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:147
-void trigger_multitouch ()
+void trigger_multitouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_multitouch);
-	const Ent self = game::self ();
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = MG3_multitouch_touch;
 	self.set (&qfields::touch, G->MG3_multitouch_touch);
 	// self.wait = 0; // 0 empty, 1 touched
@@ -493,7 +486,7 @@ void MG3_explosion_child_activate ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion();
-	qc::BecomeExplosion();
+	qc::BecomeExplosion(game::self ());
 	// };
 }
 
@@ -581,11 +574,10 @@ Once used, explodes at its origin (120 damage) after "delay", then every "wait" 
 random seconds; with USE_COUNT only "count" times (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:197
-void trigger_explosion_repeater ()
+void trigger_explosion_repeater (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_explosion_repeater);
-	const Ent self = game::self ();
 	// self.use = MG3_explosion_repeater_use;
 	self.set (&qfields::use, G->MG3_explosion_repeater_use);
 	// if(!self.wait) self.wait = 0.8;
@@ -597,11 +589,10 @@ void trigger_explosion_repeater ()
 }
 
 // vr_mg3_triggers.qc:204
-void MG3_music_use ()
+void MG3_music_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_music_use);
-	const Ent self = game::self ();
 	int t;
 	// if(self.sounds == self.style) return;
 	if (self->sounds == self->style)
@@ -631,17 +622,16 @@ void MG3_music_use ()
 When used (it needs a targetname), switches the music to track "style" (default 3) (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:215
-void trigger_music ()
+void trigger_music (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_music);
-	const Ent self = game::self ();
 	// self.sounds = world.sounds;
 	self.set (&qfields::sounds, E(G->world)->sounds);
 	// if(!self.targetname) { remove(self); return; }
 	if (QCPP_SNOT(self->targetname))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// if(!self.style) self.style = 3;
@@ -655,11 +645,10 @@ void trigger_music ()
 }
 
 // vr_mg3_triggers.qc:224
-void MG3_heal_touch ()
+void MG3_heal_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_heal_touch);
-	const Ent self = game::self ();
 	// if(other.classname != "player") return;
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
@@ -682,11 +671,10 @@ Heals a player inside it "dmg" health (default 1) every "wait" seconds (default 
 (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:234
-void trigger_heal ()
+void trigger_heal (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_heal);
-	const Ent self = game::self ();
 	// if(!self.dmg) self.dmg = 1;
 	if (!QI(self->dmg))
 	{
@@ -698,7 +686,7 @@ void trigger_heal ()
 		self.set (&qfields::wait, 0.100000001f);
 	}
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = MG3_heal_touch;
 	self.set (&qfields::touch, G->MG3_heal_touch);
 	// };
@@ -735,15 +723,14 @@ void MG3_quad_touch ()
 A player inside it has Quad Damage (it ends a tenth of a second after leaving) (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:254
-void trigger_quad ()
+void trigger_quad (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_quad);
-	const Ent self = game::self ();
 	// precache_sound("items/damage.wav");
 	bi::precache_sound (QSTRS(54016, "items/damage.wav"));
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = MG3_quad_touch;
 	self.set (&qfields::touch, G->MG3_quad_touch);
 	// };
@@ -785,11 +772,10 @@ void MG3_killmonster_use ()
 When used, kills the living monsters it targets (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:271
-void trigger_relay_killmonster ()
+void trigger_relay_killmonster (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_relay_killmonster);
-	const Ent self = game::self ();
 	int t1 = I(80793); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(!self.targetname || !self.target) { dprint("trigger_relay_killmonster without a target or targetname: removed\n"); remove(self); return; }
@@ -801,7 +787,7 @@ void trigger_relay_killmonster ()
 	if (QF(t0) || QF(t1))
 	{
 		bi::dprint (QSTRS(56906, "trigger_relay_killmonster without a target or targetname: re..."));
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// self.use = MG3_killmonster_use;
@@ -866,14 +852,13 @@ Named by a monster's "health_target": fires its targets once, when the monster i
 fraction of its full health, default 0.5) left. Can also be used as a relay (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:301
-void trigger_health_relay ()
+void trigger_health_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_health_relay);
-	const Ent self = game::self ();
 	float t0;
 	// if(MG3_CoopRemoved()) return;
-	t0 = qc::MG3_CoopRemoved() != 0.0f;
+	t0 = qc::MG3_CoopRemoved(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -927,11 +912,10 @@ void MG3_AggroDelayed ()
 }
 
 // vr_mg3_triggers.qc:326
-void MG3_AggroWake ()
+void MG3_AggroWake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_AggroWake);
-	const Ent self = game::self ();
 	float t0;
 	int name, b, t;
 	// if(!cvar_hget(cvarh_vr_mg3_aggro_groups)) return;
@@ -970,11 +954,10 @@ void MG3_AggroWake ()
 }
 
 // vr_mg3_triggers.qc:345
-void MG3_lore_touch ()
+void MG3_lore_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_lore_touch);
-	const Ent self = game::self ();
 	// if(!(other.flags & FL_CLIENT)) return;
 	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
 	{
@@ -994,11 +977,10 @@ void MG3_lore_touch ()
 }
 
 // vr_mg3_triggers.qc:353
-void MG3_LorePostThink ()
+void MG3_LorePostThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_LorePostThink);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(self.MG3_lore_clear && time > self.MG3_lore_clear) {
 	t0 = self->MG3_lore_clear;
@@ -1014,7 +996,7 @@ void MG3_LorePostThink ()
 		// self.MG3_lore_next = 0;
 		self.set (&qfields::MG3_lore_next, 0.0f);
 		// centerprint(self, "");
-		qc::centerprint(G->self, QSTRS(53425, ""));
+		qc::centerprint(self, QSTRS(53425, ""));
 	}
 	// };
 }
@@ -1024,11 +1006,10 @@ Shows its "message" (a $localized string or text) to a player standing in it, go
 (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:364
-void trigger_lore ()
+void trigger_lore (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_lore);
-	const Ent self = game::self ();
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(mapname == "hub") { // the hub's rune hints, once the rune is home
@@ -1080,22 +1061,21 @@ void trigger_lore ()
 	if (t0 && (float)((int)G->serverflags & (int)448.0f))
 	{
 		// remove(self); return; // Bloody Nightmare's hint, once it is known
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = MG3_lore_touch;
 	self.set (&qfields::touch, G->MG3_lore_touch);
 	// };
 }
 
 // vr_mg3_triggers.qc:381
-void MG3_rune_relay_use ()
+void MG3_rune_relay_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_rune_relay_use);
-	const Ent self = game::self ();
 	// if((self.spawnflags & MG3_SF_RUNES & serverflags) != (self.spawnflags & MG3_SF_RUNES)) return;
 	if ((float)((int)(float)((int)self->spawnflags & (int)G->VR_GRAB_AMMO_POUCH_) & (int)G->serverflags) != (float)((int)self->spawnflags & (int)G->VR_GRAB_AMMO_POUCH_))
 	{
@@ -1112,14 +1092,13 @@ void MG3_rune_relay_use ()
 When used, fires its targets if every rune its flags name has been collected (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:389
-void trigger_rune_relay ()
+void trigger_rune_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_rune_relay);
-	const Ent self = game::self ();
 	float t0;
 	// if(MG3_CoopRemoved()) return;
-	t0 = qc::MG3_CoopRemoved() != 0.0f;
+	t0 = qc::MG3_CoopRemoved(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1148,14 +1127,13 @@ void MG3_rune_counter_use ()
 When used, fires its targets if at least "count" runes (default 2) have been collected (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:400
-void trigger_rune_counter ()
+void trigger_rune_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_rune_counter);
-	const Ent self = game::self ();
 	float t0;
 	// if(MG3_CoopRemoved()) return;
-	t0 = qc::MG3_CoopRemoved() != 0.0f;
+	t0 = qc::MG3_CoopRemoved(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1171,11 +1149,10 @@ void trigger_rune_counter ()
 }
 
 // vr_mg3_triggers.qc:410
-void MG3_setskill_use ()
+void MG3_setskill_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_setskill_use);
-	const Ent self = game::self ();
 	int msg;
 	// if(activator.classname != "player") return;
 	if (QI(QCPP_SNE(E(G->activator)->classname, QSTR(53483, "player"))))
@@ -1241,11 +1218,10 @@ When a player uses it, sets the skill named by "message": 0 easy, 1 normal, 2 ha
 (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:431
-void trigger_relay_setskill ()
+void trigger_relay_setskill (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_relay_setskill);
-	const Ent self = game::self ();
 	// self.use = MG3_setskill_use;
 	self.set (&qfields::use, G->MG3_setskill_use);
 	// };
@@ -1321,11 +1297,10 @@ When used, fires its targets only if Bloody Nightmare is in the states its flags
 not (Dawn of the Machine).
 */
 // vr_mg3_triggers.qc:455
-void trigger_bloodynightmare_relay ()
+void trigger_bloodynightmare_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_bloodynightmare_relay);
-	const Ent self = game::self ();
 	// self.use = MG3_bn_relay_use;
 	self.set (&qfields::use, G->MG3_bn_relay_use);
 	// };
@@ -1408,7 +1383,7 @@ void MG3_BossEnding ()
 s193012:
 	G->MG_intermissiontext = QSTRS(56923, "$mg3_qc_boss_finale");
 	// execute_changelevel();
-	qc::execute_changelevel();
+	qc::execute_changelevel(game::self ());
 	// };
 }
 
@@ -1422,7 +1397,7 @@ void MG3_ShubEnding ()
 	// MG_intermissiontext = "$map_dopa_endtext_final"; // (upstream's choice of text)
 	G->MG_intermissiontext = QSTRS(56924, "$map_dopa_endtext_final");
 	// execute_changelevel();
-	qc::execute_changelevel ();
+	qc::execute_changelevel (game::self ());
 	// };
 }
 } // namespace qc
@@ -1433,12 +1408,12 @@ namespace qct
 void MG3_CoopRemoved ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_CoopRemoved ();
+	F(OFS_RETURN) = qc::MG3_CoopRemoved (game::self ());
 }
 void trigger_always ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_always ();
+	qc::trigger_always (game::self ());
 	QCPP_DONEG();
 }
 void MG3_door_relay_use ()
@@ -1450,7 +1425,7 @@ void MG3_door_relay_use ()
 void trigger_door_relay ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_door_relay ();
+	qc::trigger_door_relay (game::self ());
 	QCPP_DONEG();
 }
 void MG3_doorgroup_relay_use ()
@@ -1462,19 +1437,19 @@ void MG3_doorgroup_relay_use ()
 void trigger_doorgroup_relay ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_doorgroup_relay ();
+	qc::trigger_doorgroup_relay (game::self ());
 	QCPP_DONEG();
 }
 void MG3_teleport_silent_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_teleport_silent_touch ();
+	qc::MG3_teleport_silent_touch (game::self ());
 	QCPP_DONEG();
 }
 void trigger_teleport_silent ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_teleport_silent ();
+	qc::trigger_teleport_silent (game::self ());
 	QCPP_DONEG();
 }
 void MG3_multitouch_think ()
@@ -1492,7 +1467,7 @@ void MG3_multitouch_touch ()
 void trigger_multitouch ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_multitouch ();
+	qc::trigger_multitouch (game::self ());
 	QCPP_DONEG();
 }
 void MG3_explosion_child_activate ()
@@ -1510,31 +1485,31 @@ void MG3_explosion_repeater_use ()
 void trigger_explosion_repeater ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_explosion_repeater ();
+	qc::trigger_explosion_repeater (game::self ());
 	QCPP_DONEG();
 }
 void MG3_music_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_music_use ();
+	qc::MG3_music_use (game::self ());
 	QCPP_DONEG();
 }
 void trigger_music ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_music ();
+	qc::trigger_music (game::self ());
 	QCPP_DONEG();
 }
 void MG3_heal_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_heal_touch ();
+	qc::MG3_heal_touch (game::self ());
 	QCPP_DONEG();
 }
 void trigger_heal ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_heal ();
+	qc::trigger_heal (game::self ());
 	QCPP_DONEG();
 }
 void MG3_quad_touch ()
@@ -1546,7 +1521,7 @@ void MG3_quad_touch ()
 void trigger_quad ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_quad ();
+	qc::trigger_quad (game::self ());
 	QCPP_DONEG();
 }
 void MG3_killmonster_use ()
@@ -1558,7 +1533,7 @@ void MG3_killmonster_use ()
 void trigger_relay_killmonster ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_relay_killmonster ();
+	qc::trigger_relay_killmonster (game::self ());
 	QCPP_DONEG();
 }
 void MG3_HealthTarget ()
@@ -1570,7 +1545,7 @@ void MG3_HealthTarget ()
 void trigger_health_relay ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_health_relay ();
+	qc::trigger_health_relay (game::self ());
 	QCPP_DONEG();
 }
 void MG3_AggroDelayed ()
@@ -1582,37 +1557,37 @@ void MG3_AggroDelayed ()
 void MG3_AggroWake ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_AggroWake ();
+	qc::MG3_AggroWake (game::self ());
 	QCPP_DONEG();
 }
 void MG3_lore_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_lore_touch ();
+	qc::MG3_lore_touch (game::self ());
 	QCPP_DONEG();
 }
 void MG3_LorePostThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_LorePostThink ();
+	qc::MG3_LorePostThink (game::self ());
 	QCPP_DONEG();
 }
 void trigger_lore ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_lore ();
+	qc::trigger_lore (game::self ());
 	QCPP_DONEG();
 }
 void MG3_rune_relay_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_rune_relay_use ();
+	qc::MG3_rune_relay_use (game::self ());
 	QCPP_DONEG();
 }
 void trigger_rune_relay ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_rune_relay ();
+	qc::trigger_rune_relay (game::self ());
 	QCPP_DONEG();
 }
 void MG3_rune_counter_use ()
@@ -1624,19 +1599,19 @@ void MG3_rune_counter_use ()
 void trigger_rune_counter ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_rune_counter ();
+	qc::trigger_rune_counter (game::self ());
 	QCPP_DONEG();
 }
 void MG3_setskill_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_setskill_use ();
+	qc::MG3_setskill_use (game::self ());
 	QCPP_DONEG();
 }
 void trigger_relay_setskill ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_relay_setskill ();
+	qc::trigger_relay_setskill (game::self ());
 	QCPP_DONEG();
 }
 void MG3_bn_relay_use ()
@@ -1648,7 +1623,7 @@ void MG3_bn_relay_use ()
 void trigger_bloodynightmare_relay ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_bloodynightmare_relay ();
+	qc::trigger_bloodynightmare_relay (game::self ());
 	QCPP_DONEG();
 }
 void MG3_BossEnding ()

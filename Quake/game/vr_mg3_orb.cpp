@@ -87,11 +87,10 @@ float MG3_Orb_Available ()
 }
 
 // vr_mg3_orb.qc:52
-void MG3_PainLightning (glm::vec3 p)
+void MG3_PainLightning (Ent self, glm::vec3 p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_PainLightning);
-	const Ent self = game::self ();
 	float t2;
 	glm::vec3 tang, org;
 	// vector tang = '0 0 0';
@@ -106,15 +105,15 @@ void MG3_PainLightning (glm::vec3 p)
 	// vector org = self.origin + p;
 	org = self->origin + p;
 	// traceline(org, org + v_forward * 1000, TRUE, self);
-	bi::traceline (org, org + (G->v_forward * 1000.0f), G->TRUE_, G->self);
+	bi::traceline (org, org + (G->v_forward * 1000.0f), G->TRUE_, self);
 	// sound(self, CHAN_BODY, "misc/power.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING3);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity(G->cVR_OffHand, G->self);
+	qc::WriteEntity(G->cVR_OffHand, self);
 	// WriteByte(MSG_BROADCAST, 0); // (Quake VR's beam id: VR_ParseBeamEntity)
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteVec3(MSG_BROADCAST, org);
@@ -163,7 +162,7 @@ float OrbCheckAttack ()
 	// vector spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// vector spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (targ)));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (targ)));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
@@ -176,7 +175,7 @@ float OrbCheckAttack ()
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(Ent (targ)))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(game::self (), Ent (targ)))
 	{
 		// if(self.attack_state != AS_STRAIGHT)
 		if (E(G->self)->attack_state != G->TRUE_)
@@ -248,11 +247,10 @@ s404160:
 }
 
 // vr_mg3_orb.qc:141
-void OrbAttackFinished ()
+void OrbAttackFinished (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::OrbAttackFinished);
-	const Ent self = game::self ();
 	// if(enemy_range >= RANGE_MID || !enemy_vis)
 	if ((G->enemy_range >= G->VR_ATT_DAGGER_) || (!G->enemy_vis))
 	{
@@ -271,11 +269,10 @@ void OrbAttackFinished ()
 }
 
 // vr_mg3_orb.qc:155
-void Orb_idlesound ()
+void Orb_idlesound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Orb_idlesound);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(self.waitmin < time)
 	if (self->waitmin < G->time)
@@ -286,7 +283,7 @@ void Orb_idlesound ()
 		t0 = t0 + t1;
 		self.set (&qfields::waitmin, t0);
 		// sound(self, CHAN_VOICE, "boss2/sight.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53662, "boss2/sight.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53662, "boss2/sight.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -309,7 +306,7 @@ void orb_walk1 ()
 	// void() orb_walk1 = [$hover1, orb_walk1] {ai_walk(8); Orb_idlesound();};
 	QCPP_STATE(0.0f, G->orb_walk1);
 	qc::ai_walk (8.0f);
-	qc::Orb_idlesound ();
+	qc::Orb_idlesound (game::self ());
 }
 
 // vr_mg3_orb.qc:165
@@ -319,9 +316,9 @@ void orb_side1 ()
 	const FnFrame frame (fnum::orb_side1);
 	// void() orb_side1 = [$hover1, orb_side1] {ai_face(); ai_run(16); Orb_idlesound();};
 	QCPP_STATE(0.0f, G->orb_side1);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::ai_run (16.0f);
-	qc::Orb_idlesound ();
+	qc::Orb_idlesound (game::self ());
 }
 
 // vr_mg3_orb.qc:166
@@ -332,22 +329,21 @@ void orb_run1 ()
 	// void() orb_run1 = [$hover1, orb_run1] {ai_run(16); Orb_idlesound();};
 	QCPP_STATE(0.0f, G->orb_run1);
 	qc::ai_run (16.0f);
-	qc::Orb_idlesound ();
+	qc::Orb_idlesound (game::self ());
 }
 
 // vr_mg3_orb.qc:169
-void orb_fast1 ()
+void orb_fast1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_fast1);
-	const Ent self = game::self ();
 	float t0;
 	// void() orb_fast1 = [$hover1, orb_fast2] {self.ammo_nails = 1 + floor(random() * 3 + 0.5); ai_face();};
 	QCPP_STATE(0.0f, G->orb_fast2);
 	t0 = qbi::random() * 3.0f;
 	t0 = 1.0f + qbi::floor(t0 + 0.5f);
 	self.set (&qfields::ammo_nails, t0);
-	qc::ai_face();
+	qc::ai_face(self);
 }
 
 // vr_mg3_orb.qc:170
@@ -360,15 +356,14 @@ void orb_fast2 ()
 }
 
 // vr_mg3_orb.qc:171
-void orb_fast3 ()
+void orb_fast3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_fast3);
-	const Ent self = game::self ();
 	// void() orb_fast3 = [$blink2, orb_fast4] {self.nextthink = time + 0.3; ai_face();};
 	QCPP_STATE(2.0f, G->orb_fast4);
 	self.set (&qfields::nextthink, G->time + 0.300000012f);
-	qc::ai_face();
+	qc::ai_face(self);
 }
 
 // vr_mg3_orb.qc:172
@@ -381,13 +376,13 @@ void orb_fast4 ()
 	// void() orb_fast4 = [$hover1, orb_fast5]
 	QCPP_STATE(0.0f, G->orb_fast5);
 	// if(VR_AimCone_Wait(orb_fast4, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->orb_fast4, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(self, G->orb_fast4, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// ai_face();
-	qc::ai_face();
+	qc::ai_face(self);
 	// orb_blast();
 	qc::orb_blast();
 	// self.nextthink = time + 0.2;
@@ -404,23 +399,22 @@ void orb_fast4 ()
 }
 
 // vr_mg3_orb.qc:183
-void orb_fast5 ()
+void orb_fast5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_fast5);
 	// void() orb_fast5 = [$blink2, orb_run1] {ai_face(); SUB_AttackFinished(2); OrbAttackFinished();};
 	QCPP_STATE(2.0f, G->orb_run1);
-	qc::ai_face ();
-	qc::SUB_AttackFinished (2.0f);
-	qc::OrbAttackFinished ();
+	qc::ai_face (self);
+	qc::SUB_AttackFinished (self, 2.0f);
+	qc::OrbAttackFinished (self);
 }
 
 // vr_mg3_orb.qc:186
-void orb_pain1 ()
+void orb_pain1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_pain1);
-	const Ent self = game::self ();
 	// void() orb_pain1 = [$blink2, orb_pain2] {self.ammo_shells = 3; self.nextthink = time + 0.2;};
 	QCPP_STATE(2.0f, G->orb_pain2);
 	self.set (&qfields::ammo_shells, 3.0f);
@@ -428,15 +422,14 @@ void orb_pain1 ()
 }
 
 // vr_mg3_orb.qc:187
-void orb_pain2 ()
+void orb_pain2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_pain2);
-	const Ent self = game::self ();
 	// void() orb_pain2 = [$blink2, orb_pain3]
 	QCPP_STATE(2.0f, G->orb_pain3);
 	// MG3_PainLightning('0 0 0');
-	qc::MG3_PainLightning(glm::vec3(0.0f, 0.0f, 0.0f));
+	qc::MG3_PainLightning(self, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = time + 0.3;
 	self.set (&qfields::nextthink, G->time + 0.300000012f);
 	// self.ammo_shells = self.ammo_shells - 1;
@@ -469,32 +462,31 @@ void orb_pain4 ()
 }
 
 // vr_mg3_orb.qc:200
-void orb_death1 ()
+void orb_death1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_death1);
-	const Ent self = game::self ();
 	float t0;
 	// void() orb_death1 = [$blink1, orb_death2]
 	QCPP_STATE(1.0f, G->orb_death2);
 	// self.velocity_x = -200 + 400 * random();
 	t0 = 400.0f * qbi::random();
-	QSETF(G->self, fld::velocity_x, 404287, -200.0f + t0);
+	QSETF(self, fld::velocity_x, 404287, -200.0f + t0);
 	// self.velocity_y = -200 + 400 * random();
 	t0 = 400.0f * qbi::random();
-	QSETF(G->self, fld::velocity_y, 404292, -200.0f + t0);
+	QSETF(self, fld::velocity_y, 404292, -200.0f + t0);
 	// self.velocity_z = 150 + 150 * random();
 	t0 = 150.0f * qbi::random();
-	QSETF(G->self, fld::velocity_z, 404297, 150.0f + t0);
+	QSETF(self, fld::velocity_z, 404297, 150.0f + t0);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
 	self.set (&qfields::flags, t0);
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setsize(self, '0 0 0', '0 0 0');
-	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_death.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63067, "owned/mg3/orb/orb_death.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63067, "owned/mg3/orb/orb_death.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -508,11 +500,10 @@ void orb_death2 ()
 }
 
 // vr_mg3_orb.qc:211
-void orb_death3 ()
+void orb_death3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_death3);
-	const Ent self = game::self ();
 	// void() orb_death3 = [$blink2, orb_death4] {self.touch = orb_death_touch;};
 	QCPP_STATE(2.0f, G->orb_death4);
 	self.set (&qfields::touch, G->orb_death_touch);
@@ -586,21 +577,20 @@ void orb_death_touch ()
 }
 
 // vr_mg3_orb.qc:248
-void orb_die ()
+void orb_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_die);
 	// orb_death1();
-	qc::orb_death1 ();
+	qc::orb_death1 (self);
 	// };
 }
 
 // vr_mg3_orb.qc:254
-void Orb_Pain (Ent, float damage)
+void Orb_Pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Orb_Pain);
-	const Ent self = game::self ();
 	float t0;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
@@ -616,21 +606,21 @@ void Orb_Pain (Ent, float damage)
 		return;
 	}
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_pain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63068, "owned/mg3/orb/orb_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63068, "owned/mg3/orb/orb_pain.wav"), 1.0f, G->TRUE_);
 	// self.pain_finished = time + 8;
 	self.set (&qfields::pain_finished, G->time + 8.0f);
 	// orb_pain1();
-	qc::orb_pain1();
+	qc::orb_pain1(self);
 	// };
 }
 
 // vr_mg3_orb.qc:266
-void Orb_Missile ()
+void Orb_Missile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Orb_Missile);
 	// orb_fast1();
-	qc::orb_fast1 ();
+	qc::orb_fast1 (self);
 	// };
 }
 
@@ -644,7 +634,7 @@ void orb_blast ()
 	int mis;
 	glm::vec3 spreadVec, target, org, vel, vec, newVec, v0;
 	// if(!VR_AI_ShotReady(self.origin)) { return; }
-	t0 = qc::VR_AI_ShotReady(self->origin);
+	t0 = qc::VR_AI_ShotReady(self, self->origin);
 	if (!QI(t0))
 	{
 		return;
@@ -669,7 +659,7 @@ void orb_blast ()
 	t0 = qbi::random() * 2.0f;
 	orbs = 4.0f + qbi::floor(t0 + 0.5f);
 	// vector target = VR_AI_Origin(self.enemy);
-	target = qc::VR_AI_Origin(self->enemy);
+	target = qc::VR_AI_Origin(self, self->enemy);
 	// makevectors(vectoangles(target - self.origin));
 	bi::makevectors (bi::vectoangles (target - self->origin));
 	// vector org = self.origin + 15 * v_forward;
@@ -677,7 +667,7 @@ void orb_blast ()
 	// float t = vlen(target - org) / baseSpeed;
 	t = qbi::vlen(target - org) / baseSpeed;
 	// vector vel = VR_AI_Vector(self.enemy.velocity);
-	vel = qc::VR_AI_Vector(E(self->enemy)->velocity);
+	vel = qc::VR_AI_Vector(self, E(self->enemy)->velocity);
 	// vel_z = 0;
 	vel.z = 0.0f;
 	// vector vec = normalize(target + t / 4 * vel - org);
@@ -717,7 +707,7 @@ void orb_blast ()
 		v0 = newVec * (baseSpeed + t0);
 		QSETV3(mis, fld::velocity_x, 404507, v0);
 		// mis.velocity = VR_AimCone_Bend(mis.velocity, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-		QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(mis)->velocity, G->TRUE_));
+		QSETV(OFS_RETURN, qc::VR_AimCone_Bend(self, E(mis)->velocity, G->TRUE_));
 		QSETV3(mis, fld::velocity_x, 404512, QV(OFS_RETURN));
 		// mis.avelocity = '300 300 300';
 		Ent (mis).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
@@ -807,9 +797,9 @@ void T_OrbTouch ()
 	if (E(G->other)->takedamage != 0.0f)
 	{
 		// spawn_touchblood(18);
-		qc::spawn_touchblood(18.0f);
+		qc::spawn_touchblood(game::self (), 18.0f);
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_Damage(other, self, self.owner, 18);
 		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), 18.0f);
 		// else if(self.frags)
@@ -860,14 +850,13 @@ void monster_orb_precache ()
 Dawn of the Machine's orb (needs the owned Dawn of the Machine data, else nothing spawns): a flying eye of 300 health that sees behind it too, bursts spheres at you (18 each) and throws lightning when hurt; killed, it is flung and blows up (100) where it lands.
 */
 // vr_mg3_orb.qc:376
-void monster_orb ()
+void monster_orb (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_orb);
-	const Ent self = game::self ();
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -876,12 +865,12 @@ void monster_orb ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Orb_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Orb_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Orb_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -903,17 +892,17 @@ void monster_orb ()
 	// self.th_die = orb_die;
 	self.set (&qfields::th_die, G->orb_die);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "owned/mg3/progs/teleporter_eye_blink.mdl");
-	bi::setmodel (G->self, QSTRS(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
+	bi::setmodel (self, QSTRS(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX); // (upstream: MONSTER_SIZE_LARGE)
-	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// flymonster_start();
-	qc::flymonster_start();
+	qc::flymonster_start(self);
 	// };
 }
 } // namespace qc
@@ -929,7 +918,7 @@ void MG3_Orb_Available ()
 void MG3_PainLightning ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_PainLightning (QV(OFS_PARM0));
+	qc::MG3_PainLightning (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void OrbCheckAttack ()
@@ -940,13 +929,13 @@ void OrbCheckAttack ()
 void OrbAttackFinished ()
 {
 	float *const qg = qcvm->globals;
-	qc::OrbAttackFinished ();
+	qc::OrbAttackFinished (game::self ());
 	QCPP_DONEG();
 }
 void Orb_idlesound ()
 {
 	float *const qg = qcvm->globals;
-	qc::Orb_idlesound ();
+	qc::Orb_idlesound (game::self ());
 	QCPP_DONEG();
 }
 void orb_stand1 ()
@@ -976,7 +965,7 @@ void orb_run1 ()
 void orb_fast1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_fast1 ();
+	qc::orb_fast1 (game::self ());
 	QCPP_DONEG();
 }
 void orb_fast2 ()
@@ -988,7 +977,7 @@ void orb_fast2 ()
 void orb_fast3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_fast3 ();
+	qc::orb_fast3 (game::self ());
 	QCPP_DONEG();
 }
 void orb_fast4 ()
@@ -1000,19 +989,19 @@ void orb_fast4 ()
 void orb_fast5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_fast5 ();
+	qc::orb_fast5 (game::self ());
 	QCPP_DONEG();
 }
 void orb_pain1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_pain1 ();
+	qc::orb_pain1 (game::self ());
 	QCPP_DONEG();
 }
 void orb_pain2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_pain2 ();
+	qc::orb_pain2 (game::self ());
 	QCPP_DONEG();
 }
 void orb_pain3 ()
@@ -1030,7 +1019,7 @@ void orb_pain4 ()
 void orb_death1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_death1 ();
+	qc::orb_death1 (game::self ());
 	QCPP_DONEG();
 }
 void orb_death2 ()
@@ -1042,7 +1031,7 @@ void orb_death2 ()
 void orb_death3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_death3 ();
+	qc::orb_death3 (game::self ());
 	QCPP_DONEG();
 }
 void orb_death4 ()
@@ -1060,19 +1049,19 @@ void orb_death_touch ()
 void orb_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_die ();
+	qc::orb_die (game::self ());
 	QCPP_DONEG();
 }
 void Orb_Pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::Orb_Pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::Orb_Pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void Orb_Missile ()
 {
 	float *const qg = qcvm->globals;
-	qc::Orb_Missile ();
+	qc::Orb_Missile (game::self ());
 	QCPP_DONEG();
 }
 void orb_blast ()
@@ -1096,7 +1085,7 @@ void monster_orb_precache ()
 void monster_orb ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_orb ();
+	qc::monster_orb (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

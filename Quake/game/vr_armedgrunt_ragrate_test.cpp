@@ -129,7 +129,7 @@ void VR_AGRR_Frame ()
 	const float rate = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate);
 	const game::Ent oldself = G->self;
 	G->self = g_;
-	const float fr = qc::VR_AGAI_FireRate ();
+	const float fr = qc::VR_AGAI_FireRate (g_);
 	G->self = oldself;
 	const float lo = 1.0f / (fr * rate) - 0.03f; // (the standing pause's least: 1 s)
 	const float hi = 2.0f / (fr * rate) + 1.0f;	  // (its most 2 s; a blocked or off-cone look adds 0.2-0.25 s a time)

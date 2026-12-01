@@ -35,11 +35,10 @@ namespace qc
 {
 
 // rogue_random.qc:13
-void random_pick_type ()
+void random_pick_type (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_pick_type);
-	const Ent self = game::self ();
 	float randItem;
 	int pickup, ternary;
 	// randItem = random();
@@ -47,7 +46,7 @@ void random_pick_type ()
 	// self.touch = powerup_touch;
 	self.set (&qfields::touch, G->powerup_touch);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// void() pickup = randItem < 0.4 ? newitems_touch : powerup_touch;
 	if (randItem < 0.400000006f)
 	{
@@ -76,7 +75,7 @@ void random_pick_type ()
 		// self.noise = "shield/pickup.wav";
 		self.set (&qfields::noise, QSTRS(62440, "shield/pickup.wav"));
 		// setmodel(self, "progs/shield.mdl");
-		bi::setmodel (G->self, QSTRS(53439, "progs/shield.mdl"));
+		bi::setmodel (self, QSTRS(53439, "progs/shield.mdl"));
 		// self.netname = "Power Shield";
 		self.set (&qfields::netname, QSTRS(62438, "Power Shield"));
 		// self.vr_itemId = IID_SHIELD;
@@ -90,7 +89,7 @@ void random_pick_type ()
 		// self.noise = "belt/pickup.wav";
 		self.set (&qfields::noise, QSTRS(62441, "belt/pickup.wav"));
 		// setmodel(self, "progs/beltup.mdl");
-		bi::setmodel (G->self, QSTRS(53444, "progs/beltup.mdl"));
+		bi::setmodel (self, QSTRS(53444, "progs/beltup.mdl"));
 		// self.netname = "Anti-Grav Belt";
 		self.set (&qfields::netname, QSTRS(62439, "Anti-Grav Belt"));
 		// self.vr_itemId = IID_ANTIGRAV;
@@ -104,7 +103,7 @@ void random_pick_type ()
 		// self.noise = "items/protect.wav";
 		self.set (&qfields::noise, QSTRS(54003, "items/protect.wav"));
 		// setmodel(self, "progs/invulner.mdl");
-		bi::setmodel (G->self, QSTRS(54002, "progs/invulner.mdl"));
+		bi::setmodel (self, QSTRS(54002, "progs/invulner.mdl"));
 		// self.classname = "item_artifact_invulnerability";
 		self.set (&qfields::classname, QSTRS(53997, "item_artifact_invulnerability"));
 		// self.netname = "Pentagram of Protection";
@@ -120,7 +119,7 @@ void random_pick_type ()
 		// self.noise = "items/inv1.wav";
 		self.set (&qfields::noise, QSTRS(54011, "items/inv1.wav"));
 		// setmodel(self, "progs/invisibl.mdl");
-		bi::setmodel (G->self, QSTRS(54010, "progs/invisibl.mdl"));
+		bi::setmodel (self, QSTRS(54010, "progs/invisibl.mdl"));
 		// self.classname = "item_artifact_invisibility";
 		self.set (&qfields::classname, QSTRS(53998, "item_artifact_invisibility"));
 		// self.netname = "Ring of Shadows";
@@ -133,7 +132,7 @@ void random_pick_type ()
 	// self.noise = "items/damage.wav";
 	self.set (&qfields::noise, QSTRS(54016, "items/damage.wav"));
 	// setmodel(self, "progs/quaddama.mdl");
-	bi::setmodel (G->self, QSTRS(54015, "progs/quaddama.mdl"));
+	bi::setmodel (self, QSTRS(54015, "progs/quaddama.mdl"));
 	// self.classname = "item_artifact_super_damage";
 	self.set (&qfields::classname, QSTRS(54001, "item_artifact_super_damage"));
 	// self.netname = "Quad Damage";
@@ -149,7 +148,7 @@ The Random Box!
 Contains a random powerup.
 */
 // rogue_random.qc:80
-void item_random_powerup ()
+void item_random_powerup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_random_powerup);
@@ -165,7 +164,7 @@ void item_random_powerup ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53441, "sound/shield/hit.wav"), QSTRS(53442, "sound/shield/pickup.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -174,7 +173,7 @@ void item_random_powerup ()
 	if ((!G->deathmatch) && (!G->vr_spawn_live))
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -221,21 +220,21 @@ void item_random_powerup ()
 	// precache_sound("shield/fadeout.wav");
 	bi::precache_sound (QSTRS(56585, "shield/fadeout.wav"));
 	// random_pick_type();
-	qc::random_pick_type();
+	qc::random_pick_type(self);
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// };
 }
 
 // rogue_random.qc:120
-void random_regen ()
+void random_regen (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_regen);
 	// random_pick_type();
-	qc::random_pick_type ();
+	qc::random_pick_type (self);
 	// SUB_regen();
-	qc::SUB_regen ();
+	qc::SUB_regen (self);
 	// };
 }
 } // namespace qc
@@ -246,19 +245,19 @@ namespace qct
 void random_pick_type ()
 {
 	float *const qg = qcvm->globals;
-	qc::random_pick_type ();
+	qc::random_pick_type (game::self ());
 	QCPP_DONEG();
 }
 void item_random_powerup ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_random_powerup ();
+	qc::item_random_powerup (game::self ());
 	QCPP_DONEG();
 }
 void random_regen ()
 {
 	float *const qg = qcvm->globals;
-	qc::random_regen ();
+	qc::random_regen (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct
