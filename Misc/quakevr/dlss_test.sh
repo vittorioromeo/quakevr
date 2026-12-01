@@ -3,7 +3,7 @@
 #  1. forced unavailable (any machine): Upscaling DLSS chosen, vr_nvidia_force_unavailable 5 (no nvngx_dlss.dll): DLSS
 #     off, nothing evaluated (Upscaling acts as FSR), and each forced reason (1, 2, 5, 6) reads back; with Antialiasing
 #     4x, the window keeps its MSAA (dlssopts: nothing else smooths then);
-#  2.-4. DLAA, Quality, Ultra Performance (needs an RTX card, the module built with the DLSS SDK and nvngx_dlss.dll next to
+#  2.-4. DLAA, Quality, Ultra Performance (needs an RTX card, the module and nvngx_dlss.dll next to
 #     the exe; the build only copies the module): every frame's view through DLSS, the output at the view's size, the
 #     render size the mode's, no failure; no MSAA under it and no TAA resolve on top (Quality with Antialiasing 4x, Full
 #     shading and flat TAA on: DLSS does the antialiasing in their place, TEMPORAL.md 9a.8).
