@@ -26,7 +26,7 @@
 #ifndef _SND_CODEC_H_
 #define _SND_CODEC_H_
 
-#include "common.h"
+#include "common.h" // QVR: the includes rounds (the header split)
 
 typedef struct snd_info_s
 {
@@ -76,12 +76,14 @@ snd_stream_t *S_CodecOpenStreamAny (const char *filename, qboolean loop);
 	/* Decides according to file extension. if the
 	 * name has no extension, try all available. */
 
+// QVR BEGIN: a file outside the search path (an owned install's music, read where it is):
 snd_stream_t *S_CodecOpenStreamAt (const char *ospath, long offset, long length, qboolean pak,
 				    const char *name, unsigned int type, qboolean loop);
 	/* QVR: a file outside the search path (an owned install's music, read where it is):
 	 * `length` bytes at `offset` of `ospath` (a loose file: 0 and its size). `name` is the
 	 * stream's name for messages. */
 
+// QVR END
 snd_stream_t *S_CodecOpenStreamExt (const char *filename, qboolean loop);
 	/* Decides according to file extension. the name
 	 * MUST have an extension. */

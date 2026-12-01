@@ -14877,3 +14877,22 @@ so that pushes are 60% strong as what they are now."
 
 ## braidrelief (2026-12-01)
 vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchanged, colour untouched. Shots: scratch/braid_0.8.png, braid_1.2.png (vr_rope_test in vrropes, not a close up).
+
+## Ironwail isolation, batch B8 host + audio (branch agent/iwmove8, 2026-12-01)
+- IRONWAIL_ISOLATION.md's five steps on host.c, every snd_* and bgmusic* (27 files): all 100% marked, `iw_diff.py
+  --check --strict` has no line for them. Batch: +2771/-347, 66% marked -> +1804/-342, 100%.
+- Per file (+/- vs upstream, marked before -> 100%): host.c +680/-131 87% -> +635/-131; snd_dma.c +820/-46 77% ->
+  +313/-46; snd_mix.c +583/-61 66% -> +349/-61; snd_vorbis.c +206/-28 17% -> +129/-18; bgmusic.c +169/-48 29% ->
+  +65/-53; snd_mem.c 57% (+138/-11), snd_sdl.c 17% (+61/-4), snd_codec.c +52/-3 33% -> +11/-3; the 19 small codec
+  files and headers (includes rounds, the counted heap) 0-50% -> 100% at the same size or +1-2 lines.
+- Moved as they were to `Quake/vr/iw/` (25 files, included at the same place): host_clearseats, host_keepmapmodels,
+  host_autosavenow, host_nextseat, host_fixedclock (its include above _Host_Frame's comment); snd_dma_seats, _sfxlist,
+  _mixstate, _mixstats, _forget, _cutoffs, _defer, _seatambient, _mixpool, _soundtime, _mixjob; snd_mix_transfertest,
+  _seatlevels, _seatwater, _desk, _paintrate; snd_vorbis_state, snd_vorbis_stb; snd_codec_openat; bgmusic_streamexts,
+  bgmusic_decode. Kept inline, bracketed: Host_SendPrespawn (upstream's prespawn lines as a function), snd_mix.c's
+  tests' lowpass and shadow filters (their function-local statics would fail the statics check under vr/), the paint
+  loop's S_PaintChannel (upstream's loop body).
+- One reorder, no behaviour change: snd_vorbis.c's S_VORBIS_CodecInitialize/Shutdown back at upstream's place (the
+  `#if VORBIS_HAVE_LIB` split around them); the trailing blank line upstream has restored. Everything else is token for
+  token origin/next's once the iw blocks are inlined (scratch/iwmove8_same.py).
+- seat_state_allowlist.txt: the 9 moved snd_dma.c variables listed under their iw files (renamed, nothing added).
