@@ -760,6 +760,9 @@ int aaRowsState()
         byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness).unavailableBecause(
             dlssOn ? "FSR and NIS only: DLSS enlarges the view itself while Upscaling is DLSS." : nullptr)),
         row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlss::unavailableReason()), // (TEMPORAL.md 9a.7)
+        // (dlss5opt: a player's own OptiScaler_DLSSNR switched through its ini; TEMPORAL.md 9c.4 (a), 9c.8)
+        row(opt::vr_flat_dlss_nr).flatOnly().unavailableBecause(dlssnr::unavailableReason()),
+        info(dlssnr::statusLine).flatOnly(),
         row(opt::vr_foveated).unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
         row(opt::vr_foveated_gaze).advanced(),
         info(foveated::gazeStatus).advanced().vrOnly(), // (the headset's foveation centre)

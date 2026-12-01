@@ -2835,6 +2835,9 @@ QVR_CVAR(vr_nvidia_force_unavailable, "0", 0)           // tests: NVIDIA Reflex 
 // NVIDIA DLSS in flat-screen play (vr_flat_upscale 4; vr_dlss.cpp, TEMPORAL.md 9a.7): the render size a side while it upscales (it overrides vr_flat_render_scale): 0 DLAA (1, antialiasing only), 1 Quality (0.667), 2 Balanced (0.58), 3 Performance (0.5), 4 Ultra Performance (0.333)
 QVR_CVAR(vr_flat_dlss_mode, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_dlss_jitter_sign, "1", 0)               // ... debug: the sign of the jitter handed to DLSS (1 the projection's offset as is, -1 negated)
+// DLSS 5 Neural Rendering through a player-installed injector (vr_dlssnr.cpp; TEMPORAL.md 9c.4 (a)): 1 on, 0 off. Not archived: it mirrors OptiScaler_DLSSNR's OptiScaler.ini `[DlssNr] Enabled=` beside the exe (read once, written on a change: applies at the next start). Quake VR ships no injector and no NVIDIA DLL.
+QVR_CVAR(vr_flat_dlss_nr, "0", 0)
+QVR_CVAR(vr_flat_dlss_nr_dir, "", 0)                     // ... tests: the folder searched for the injector instead of the exe's ("": the exe's)
 QVR_CVAR(vr_flat_model_fov, "0", CVAR_ARCHIVE)         // flat-screen model FOV: the player's own models and what leaves them drawn at this field of view, in the same terms as fov (0: off, as the world's; flatplay::modelFov). Looks only. A tuning constant until 2026-11-30 (a tunables.cfg line for it still sets this)
 // Temporal anti-aliasing in the eyes (vr_temporal.cpp, docs/vr-port/TEMPORAL.md): motion vectors, jitter, a per-eye history
 QVR_CVAR(vr_taa, "0", CVAR_ARCHIVE)                    // 1: temporal anti-aliasing (replaces MSAA in the eyes)

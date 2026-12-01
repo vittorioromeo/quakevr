@@ -13688,3 +13688,15 @@ lower if nothing is hit." / "Leg sweep also needs some camera movement in the sa
   NVIDIA publishes it (likely on 9b's D3D12 bridge); meanwhile bring-your-own OptiScaler_DLSSNR (the only one taking a
   D3D11 DLSS call), RenoDX's ReShade add-on after the D3D12 move. Options designed for Scaling under DLSS Mode (On,
   Structure/Tone Intensity, Model, Keep Natural masks, placement, status line, fallbacks). Not built.
+
+## DLSS 5 row: a player's own DLSS 5 injector detected and switched (branch agent/dlss5opt, 2026-12-01)
+- Flat only (TEMPORAL.md 9c.8, route (a) of 9c.4): Options > Display and Graphics > Scaling, under DLSS Mode, **DLSS 5 Neural
+  Rendering** (`vr_flat_dlss_nr` Off/On, default Off, not archived: it mirrors OptiScaler_DLSSNR's `OptiScaler.ini`
+  `[DlssNr] Enabled=`; a change writes only that value, a backup `OptiScaler.ini.qvr-backup` the first time; applies at the
+  next start). Dimmed with the reason when no injector is next to the exe; a 40-character status line under it; Debug >
+  Profiling > DLSS 5 Injector in the Console (`vr_dlss_nr_status`). Nothing downloaded, shipped, loaded or called.
+- Files: Quake/vr/vr_dlssnr.cpp/.hpp (detection, the ini edit, the version from the DLL's bytes, NVIDIA's RTX 50 rule),
+  vr_menu_rows.inc, vr_menu_settings.inc, vr_menu_debug.inc, vr_cvars.inc (`vr_flat_dlss_nr_dir`: the tests' folder).
+- Test: Misc/quakevr/dlss_nr_test.sh (vr_dlss_nr_test: 32 checks on fake injectors in scratch; the row flat-only in both modes).
+- Not built: 9c.5's intensity/tone/model/mask rows (OptiScaler_DLSSNR documents no ini keys for them: they wait for NVIDIA's
+  SDK). The On case on a real injector is untested (needs his own OptiScaler_DLSSNR and DLL; officially RTX 50).

@@ -6576,6 +6576,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_dlss.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_dlssnr.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_dlssnr.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_doom.cpp">
       <Filter>VR</Filter>
     </ClCompile>
