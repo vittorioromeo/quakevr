@@ -539,6 +539,10 @@ SlideOff::SlideOff(bool want)
     angle = bodyPitch.angle;
     bodyPitch.sliding = 0.f;
     bodyPitch.angle = za::max(bodyPitch.angle, 0.f);
+    // (flatslidefix: and still, as crouched at the same eye: the run's gait still on through the slide (gait.amount), the
+    // trunk's walk motion (tpbody, gaitTrunk) put back into this unslid body moved the slide's guns 1.4 units)
+    gaitAmount = detail::gait.amount;
+    detail::gait.amount = 0.f;
 }
 
 void SlideOff::end()
@@ -547,6 +551,7 @@ void SlideOff::end()
     {
         detail::bodyPitch.sliding = sliding;
         detail::bodyPitch.angle = angle;
+        detail::gait.amount = gaitAmount;
         on = false;
     }
 }
