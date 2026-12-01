@@ -59,8 +59,12 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
 // The kicking foot's toes (the sole to the target, the toes up off the shin `shinDir`) and that turn's share; 0: none.
 [[nodiscard]] float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes);
 // jumpkick: the kicking foot's turn (`rot`, the foot's basis from footToes) by a jumping kick's own Jumping Foot
-// Yaw/Pitch/Roll (vr_flat_kick_jump_foot_*), about the view's level frame; nothing for a kick on the ground.
-void footTurn(int side, glm::mat3& rot);
+// Yaw/Pitch/Roll (vr_flat_kick_jump_foot_*), about the view's level frame; nothing for a kick on the ground. stomp2: a
+// stomp's foot replaced: the standing foot's flat pose (`toe`: the bind's toe off the ankle, on the foot's level frame:
+// forward, left, up) on the ground's normal, turned by Foot Pitch/Yaw/Roll at Top eased to at Contact.
+void footTurn(int side, const glm::vec3& toe, glm::mat3& rot);
+// stomp2: the kicking foot as drawn (its final basis `rot`, the ankle `pos`; `toe` as footTurn's), after the pose.
+void footPosed(int side, const glm::vec3& toe, const glm::mat3& rot, const glm::vec3& pos);
 
 // The review pictures' moments (seconds from the press, the running kick's): halfway up, the chamber's peak (the
 // hand-off), halfway out, full extension, halfway back, halfway down (Misc/quakevr/flat_kick_strip.py's labels).
@@ -277,6 +281,36 @@ struct Stomp
     glm::vec3 at{0.f};   // where it meets the target (the spot within its box, at its top), else the spot
 };
 [[nodiscard]] Stomp stompAim(const edict_s* player, float yaw);
+// stomp2 (his words 2026-12-01, words_1201flat4 item 2: "two-phase animation like the kick ... The knee should be
+// raised up, and then it should hold there for a split second, and then it should stomp down forcefully. ... anything
+// that allows me to calculate and tweak the foot angle and also the target position for the foot would be great"). The
+// running stomp's part: 0 none (no stomp running), 1 the raise, 2 the hold at the top, 3 the stomp down, 4 the settle
+// (the foot planted from the contact), 5 the recovery.
+[[nodiscard]] int stompStage();
+// ... its parts' times (seconds, its own speed; Front Kick: Stomp: Raise/Hold/Stomp/Settle/Recover Time).
+struct StompTimes
+{
+    float raise{0.f}, hold{0.f}, stomp{0.f}, settle{0.f}, recover{0.f};
+};
+[[nodiscard]] StompTimes stompTimes();
+// The stomping foot: at the contact (the first frame of the settle, the game's stomp sent then) and as last drawn.
+struct StompFoot
+{
+    bool      contact{false};        // the contact seen this stomp (the fields below to `roll`)
+    int       contactFrame{-1};      // host_framecount then
+    int       sentFrame{-1};         // the frame the game's stomp (impulse 114) was sent
+    glm::vec3 target{0.f};           // the drawn foot's target (Ahead, Foot Target Forward/Side, Foot Height)
+    glm::vec3 foot{0.f};             // the ankle then
+    glm::vec3 ground{0.f, 0.f, 1.f}; // the ground's normal under the stomp's spot
+    glm::vec3 sole{0.f, 0.f, 1.f};   // the sole's normal (the foot's up, the standing foot's world up turned with it)
+    float     tilt{0.f};             // degrees between the sole's normal and the ground's
+    float     pitch{0.f}, yaw{0.f}, roll{0.f};  // the foot's turn off flat (toes down +, toes out +, outer edge up +)
+    float     ahead{0.f}, side{0.f}, over{0.f}; // the target off him: ahead, out to the leg's side, over his floor
+    bool      drawn{false};                     // the foot drawn this stomp (the debug's axes):
+    glm::vec3 at{0.f};                          // ... the ankle now
+    glm::vec3 axToes{1.f, 0.f, 0.f}, axSide{0.f, 1.f, 0.f}, axSole{0.f, 0.f, 1.f}; // ... its toes, left, sole normal
+};
+[[nodiscard]] const StompFoot& stompFoot();
 // The game's stomps (VR_FlatStomp; the tests read it).
 struct StompReport
 {

@@ -4723,6 +4723,25 @@ vr_flat_kick_stomp_damage|2|Tunables|Front Kick: Stomp: Damage|Advanced Settings
 vr_flat_kick_stomp_stamina|2|Tunables|Front Kick: Stomp: Stamina|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Stamina
 vr_flat_kick_stomp_foot_up|2|Tunables|Front Kick: Stomp: Foot Height|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Height
 vr_flat_kick_stomp_body|2|Tunables|Front Kick: Stomp: Body Share|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Body Share
+vr_flat_kick_stomp_raise_time|2|Tunables|Front Kick: Stomp: Raise Time|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Raise Time
+vr_flat_kick_stomp_raise_ease|2|Tunables|Front Kick: Stomp: Raise Ease|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Raise Ease
+vr_flat_kick_stomp_knee|2|Tunables|Front Kick: Stomp: Knee Height|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Knee Height
+vr_flat_kick_stomp_fold|2|Tunables|Front Kick: Stomp: Knee Fold|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Knee Fold
+vr_flat_kick_stomp_raise_fwd|2|Tunables|Front Kick: Stomp: Knee Forward|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Knee Forward
+vr_flat_kick_stomp_hold_time|2|Tunables|Front Kick: Stomp: Hold Time|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Hold Time
+vr_flat_kick_stomp_time|2|Tunables|Front Kick: Stomp: Stomp Time|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Stomp Time
+vr_flat_kick_stomp_accel|2|Tunables|Front Kick: Stomp: Stomp Acceleration|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Stomp Acceleration
+vr_flat_kick_stomp_overshoot|2|Tunables|Front Kick: Stomp: Overshoot|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Overshoot
+vr_flat_kick_stomp_settle|2|Tunables|Front Kick: Stomp: Settle Time|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Settle Time
+vr_flat_kick_stomp_recover_time|2|Tunables|Front Kick: Stomp: Recover Time|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Recover Time
+vr_flat_kick_stomp_foot_fwd|2|Tunables|Front Kick: Stomp: Foot Target Forward|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Target Forward
+vr_flat_kick_stomp_foot_side|2|Tunables|Front Kick: Stomp: Foot Target Side|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Target Side
+vr_flat_kick_stomp_top_pitch|2|Tunables|Front Kick: Stomp: Foot Pitch at Top|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Pitch at Top
+vr_flat_kick_stomp_top_yaw|2|Tunables|Front Kick: Stomp: Foot Yaw at Top|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Yaw at Top
+vr_flat_kick_stomp_top_roll|2|Tunables|Front Kick: Stomp: Foot Roll at Top|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Roll at Top
+vr_flat_kick_stomp_land_pitch|2|Tunables|Front Kick: Stomp: Foot Pitch at Contact|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Pitch at Contact
+vr_flat_kick_stomp_land_yaw|2|Tunables|Front Kick: Stomp: Foot Yaw at Contact|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Yaw at Contact
+vr_flat_kick_stomp_land_roll|2|Tunables|Front Kick: Stomp: Foot Roll at Contact|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Roll at Contact
 vr_flat_swap_in|2|Tunables|Swap: Meet Time|Advanced Settings > Debug > Tunables > Swap: Meet Time
 vr_flat_swap_out|2|Tunables|Swap: Back Time|Advanced Settings > Debug > Tunables > Swap: Back Time
 vr_flat_swap_gap|2|Tunables|Swap: Hands Apart|Advanced Settings > Debug > Tunables > Swap: Hands Apart
