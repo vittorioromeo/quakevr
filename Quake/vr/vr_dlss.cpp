@@ -48,6 +48,10 @@ namespace
 {
 
 constexpr int kUpscaleDlss = 4; // vr_flat_upscale's DLSS
+constexpr int kViews = MAX_SPLITSEATS; // the views DLSS keeps apart: splitscreen's seats' tiles
+#ifdef QVR_DLSS
+static_assert(kViews == QVR_DLSS_MAX_VIEWS, "the module's views: the seats");
+#endif
 constexpr float kScales[] = {1.f, 0.667f, 0.58f, 0.5f, 0.333f}; // DLAA, Quality, Balanced, Performance, Ultra Performance
 constexpr const char* kNoModule = "The DLSS module (qvr_dlss.dll) isn't installed: this build was made without NVIDIA's DLSS SDK.";
 constexpr const char* kNoDll =
@@ -88,8 +92,14 @@ struct Dlss
     const char* startWhy = nullptr; // a constant reason
     char why[224] = {};             // NGX's reason, or the last evaluation's failure
     bool failed = false;
-    d3dbridge::Shared color, depth, motion, mask, out;
-    int colorFormat = 0; // the scene's GL internal format the shared colour was made for
+    // A view's shared textures (splitscreen: each seat's tile its own, at its sizes: none made again tile by tile)
+    struct View
+    {
+        d3dbridge::Shared color, depth, motion, mask, out;
+        int colorFormat = 0; // the scene's GL internal format the shared colour was made for
+        ViewStats stats;
+    };
+    View views[kViews];
     GLuint readFbo = 0, drawFbo = 0;
     GLuint depthProgram = 0;
     bool programFailed = false;
@@ -246,20 +256,20 @@ void fail(const char* what)
     Con_Printf("dlss: %s\n", d.why);
 }
 
-// The shared inputs at the render size, the output at the view's (made again on a change)
-[[nodiscard]] bool ensureTargets(int rw, int rh, int ow, int oh, int colorFormat)
+// A view's shared inputs at the render size, the output at the view's (made again on a change)
+[[nodiscard]] bool ensureTargets(Dlss::View& v, int rw, int rh, int ow, int oh, int colorFormat)
 {
-    if(d.color.w == rw && d.color.h == rh && d.out.w == ow && d.out.h == oh && d.colorFormat == colorFormat && d.out.d3d)
+    if(v.color.w == rw && v.color.h == rh && v.out.w == ow && v.out.h == oh && v.colorFormat == colorFormat && v.out.d3d)
     {
         return true;
     }
-    d.colorFormat = colorFormat;
+    v.colorFormat = colorFormat;
     // (the depth is written by GL's compute pass, the output by DLSS: both unordered-access)
-    const bool ok = d3dbridge::makeShared(d.color, rw, rh, DXGI_FORMAT_R16G16B16A16_FLOAT) &&
-                    d3dbridge::makeShared(d.depth, rw, rh, DXGI_FORMAT_R32_FLOAT, true) &&
-                    d3dbridge::makeShared(d.motion, rw, rh, DXGI_FORMAT_R16G16_FLOAT) &&
-                    d3dbridge::makeShared(d.mask, rw, rh, DXGI_FORMAT_R8_UNORM) &&
-                    d3dbridge::makeShared(d.out, ow, oh, DXGI_FORMAT_R16G16B16A16_FLOAT, true);
+    const bool ok = d3dbridge::makeShared(v.color, rw, rh, DXGI_FORMAT_R16G16B16A16_FLOAT) &&
+                    d3dbridge::makeShared(v.depth, rw, rh, DXGI_FORMAT_R32_FLOAT, true) &&
+                    d3dbridge::makeShared(v.motion, rw, rh, DXGI_FORMAT_R16G16_FLOAT) &&
+                    d3dbridge::makeShared(v.mask, rw, rh, DXGI_FORMAT_R8_UNORM) &&
+                    d3dbridge::makeShared(v.out, ow, oh, DXGI_FORMAT_R16G16B16A16_FLOAT, true);
     if(!ok)
     {
         fail("Couldn't make DLSS's shared textures.");
@@ -304,8 +314,13 @@ const char* unavailableReason()
 
 bool active()
 {
-    return static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss && flatplay::active() && SCR_ViewsDrawn() <= 1 &&
+    return static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss && flatplay::active() && temporal::flatViewsCollect() &&
            !VR_RenderingEye() && !reason();
+}
+
+ViewStats viewStats(int view)
+{
+    return view >= 0 && view < kViews ? d.views[view].stats : ViewStats{};
 }
 
 bool chosen(bool full)
@@ -351,14 +366,15 @@ bool evaluate(const Inputs& in)
     const int oh = r_refdef.vrect.height;
     const int rw = in.renderWidth;
     const int rh = in.renderHeight;
-    if(ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || !ensureProgram())
+    if(ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || in.view < 0 || in.view >= kViews || !ensureProgram())
     {
         return false;
     }
+    Dlss::View& v = d.views[in.view];
     GLint colorFormat = 0;
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.colorTex);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &colorFormat);
-    if(!ensureTargets(rw, rh, ow, oh, colorFormat))
+    if(!ensureTargets(v, rw, rh, ow, oh, colorFormat))
     {
         return false;
     }
@@ -370,15 +386,15 @@ bool evaluate(const Inputs& in)
         fail("Couldn't lock DLSS's inputs for GL.");
         return false;
     }
-    blitInto(0, in.sceneFbo, d.color.gl, rw, rh);
-    blitInto(in.motionTex, 0, d.motion.gl, rw, rh);
+    blitInto(0, in.sceneFbo, v.color.gl, rw, rh);
+    blitInto(in.motionTex, 0, v.motion.gl, rw, rh);
     if(in.maskTex)
     {
-        blitInto(in.maskTex, 0, d.mask.gl, rw, rh);
+        blitInto(in.maskTex, 0, v.mask.gl, rw, rh);
     }
     GL_UseProgram(d.depthProgram);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
-    GL_BindImageTextureFunc(0, d.depth.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
+    GL_BindImageTextureFunc(0, v.depth.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
     GL_DispatchComputeFunc(static_cast<GLuint>((rw + 15) / 16), static_cast<GLuint>((rh + 15) / 16), 1);
     GL_MemoryBarrierFunc(GL_ALL_BARRIER_BITS);
     GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
@@ -394,11 +410,11 @@ bool evaluate(const Inputs& in)
     }
     QvrDlssEval e = {};
     e.commandList = list;
-    e.color = d.color.d3d;
-    e.depth = d.depth.d3d;
-    e.motion = d.motion.d3d;
-    e.mask = in.maskTex ? d.mask.d3d : nullptr;
-    e.output = d.out.d3d;
+    e.color = v.color.d3d;
+    e.depth = v.depth.d3d;
+    e.motion = v.motion.d3d;
+    e.mask = in.maskTex ? v.mask.d3d : nullptr;
+    e.output = v.out.d3d;
     e.renderWidth = rw;
     e.renderHeight = rh;
     e.outputWidth = ow;
@@ -412,6 +428,7 @@ bool evaluate(const Inputs& in)
     e.mode = mode();
     e.hdr = hdr ? 1 : 0;
     e.depthInverted = in.reversedZ ? 1 : 0;
+    e.view = in.view;
     char why[192] = {};
     const bool evaluated = d.api->evaluate(&e, why, sizeof(why)) == 0;
     if(!d3dbridge::submit() || !evaluated)
@@ -427,7 +444,7 @@ bool evaluate(const Inputs& in)
         return false;
     }
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
-    GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, d.out.gl, 0);
+    GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, v.out.gl, 0);
     glReadBuffer(GL_COLOR_ATTACHMENT0);
     // (into the scene's colour alone: the scene framebuffer also holds the motion target, made at the render size, which
     // limits a draw into it to that size)
@@ -478,10 +495,15 @@ bool evaluate(const Inputs& in)
     d.lastRenderH = rh;
     d.lastOutW = ow;
     d.lastOutH = oh;
+    v.stats.evals++;
+    v.stats.renderWidth = rw;
+    v.stats.renderHeight = rh;
+    v.stats.outWidth = ow;
+    v.stats.outHeight = oh;
     // (frame generation's inputs, later this frame: vr_dlssfg.cpp)
     FrameInputs& f = d.frame;
-    f.depth = d.depth.d3d;
-    f.motion = d.motion.d3d;
+    f.depth = v.depth.d3d;
+    f.motion = v.motion.d3d;
     f.renderWidth = rw;
     f.renderHeight = rh;
     f.jitterX = in.jitterX;

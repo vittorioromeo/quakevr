@@ -13790,6 +13790,55 @@ realistic relaxed pose. The arm that doesn't hold anything should also realistic
   vr_body_lie_test's "slide: no bob" fails here (pelvis 2.69..4.50) with vr_flat_gait_trunk 0 and vr_flat_crawl 0 as well:
   not from this change. With the Dagger the free hand takes its cup grip (vr_flat_melee_two_hand), with the Heavy Revolver
   the view's free grip draws it on the gun: neither is the relaxed pose.
+## lifts2: a lift waits while a monster stands under it and never hurts one (branch agent/lifts2, 2026-12-01)
+
+His words (flat session 2026-12-01, item 1): "Alerted/hostile enemies still seem to navigate under lifts if the player is
+above, causing them to be hurt by the lift as it goes down. We had some work to prevent this, but it doesn't seem to work
+reliably."
+
+- **Looked for:** a new test, `vr_shaft_crushtest <name> <shaft|-1> <classname> <trials> [hold] [seed] [under]`
+  (vr_navshaft.cpp, run each server frame from nav::serverFrame): he rides a lift up and stays on it 8 s while a monster
+  placed below (seeded, 17-240 units out, in sight of the shaft) chases him, then steps off and the lift comes down.
+  Checks: never under the raised lift (its box in the footprint, below the underside), no bounce, not hurt by it (health
+  lost while touching the lift). Shafts: e1m1 1, e2m3 1, e2m4 2, e2m5 1, e3m1 1, e3m2 1 (a door); every other id1 plat
+  is a column (travel = height - 8: nothing fits under it; `developer 1` now prints each mover's verdict). The liftshaft
+  avoidance held in nearly every trial (grunts, knights, dogs; `under 1`, put under the lift as he steps off: out in
+  0.5 s). The walk-under was seen once: an e2m3 knight 19 frames (0.26 s), out before the lift moved.
+- **Fix (the lift stops instead of crushing):** `plat_go_down` (plats.cpp) at rest waits while a live monster stands
+  under the plat (`navshaft::monsterUnder`), checked every 0.25 s, sending it out (VR_Shaft_Blocked's flee), at most
+  `vr_shaft_lift_wait` seconds (new, 6; Debug > Tunables "Lift Waits for Monsters Under It"; 0: Quake's). `plat_crush`
+  still sends the plat back from a monster it meets but no longer hurts it (players still take Quake's 1). A monster that
+  never leaves (`under 2`, its AI held) has the lift come down after the wait and go back: never hurt.
+- **Tests (vr_shaft_crushtest):** knights 4 trials each, seed 12: e1m1 8/0, e2m4 16/0, e3m1 8/0, e2m3 7/1 (the 19
+  frames above), e2m5 7/1 (12 health lost beside the lift, 0 bounces: not the plat's damage, now gone; not traced).
+  Grunts chasing 6 trials: e1m1 12/0, e2m4 24/0. under 1 grunts: e1m1 8/0, e2m4 16/0, e2m5 8/0. under 2 (held) e1m1 4/0
+  (`vr_shaft_lift_wait 0`: 2 passed 2 failed, hurt by 1). Scene `shaft_crush` (e1m1, a knight).
+- **Open:** the e2m3 walk-under (a knight's lunge or leap rather than SV_movestep, likely) and e2m5's 12 health not
+  traced; doors and trains as shafts (e3m2's door, AD's and Copper's movers) keep Quake's crush.
+## The room's reverb at half the mix's rate (branch agent/questopt6-2, 2026-12-01)
+
+The spatial mix's reverb (Steam Audio's convolution with 2 s of the simulated response, 4 ambisonic channels) was its
+biggest part: 1.8 ms a paint call on the Quest in ad_tears (the open map's ambient sounds keep it running), 85% of
+the mix's wall time on PC. Now its simulation and convolution run at half the mix's rate (22.05 kHz, frames of 128):
+the voices' sends summed and decimated (`HalfBand`, a 47-tap Blackman sinc at a quarter of the rate), the four
+ambisonic channels interpolated back for the decode at 44.1 kHz (Steam Audio makes HRTFs at 44.1 and 48 kHz only),
+the level kept (x1.414: its response has the same level a sample at any rate, half the energy a second). The same
+sound: with Quake's 11 kHz sound (sndspeed 11025, the default) the reverb is low-passed to 5.5 kHz after it anyway
+(renderVoices' AntiAlias); with any other sndspeed, or the parametric reverb (quality 0), it stays at the full rate.
+
+- `vr_snd_reverb_half` (1; not archived): 0 the full rate. Changing it rebuilds the simulation (a hitch, then some
+  seconds without reverb). The game-time render (vr_timescale_wav) follows the live one's rate.
+- Files: vr_audio.cpp/.hpp (Mixer::setReverb's div, reverbConvolve, reverbDecode, HalfBand), vr_audio_internal.hpp,
+  vr_audiotest_room.cpp (testReverbHalf), vr_cvars.inc.
+- Tests: `vr_snd_test reverbhalf` (also under `reverb` and `all`): energy in three windows within 1.5 dB and RT60 within
+  20% of the full rate's (measured 0.6 dB, 4%); it writes reverb_half_{on,off}_{small,hall}.wav to listen to.
+  `vr_snd_test all` 41/0, vr_snd_mixcheck_test 4/0. PC runs need `-Sound` and `SDL_AUDIODRIVER=dummy` (no device).
+- Quest (QUEST_OPTIMISATIONS.md, "The room's reverb at half the mix's rate"): reverb_conv 1.78 -> 0.88 ms a call, the
+  mix 4.8 -> 3.9 ms; PC 44 -> 15-22 ms a second of sound.
+- Not done (budget): the world shader's light loop (step 2 of the brief); the reverb's remaining wait on busy pool
+  threads (above). Seen: Steam Audio's reflection simulation takes 362 ms a run on PC in ad_tears (388k triangles),
+  every 0.25 s on a pool worker: on the Quest likely most of a core; worth a look (fewer rays outdoors, a longer
+  interval when the listener stands still).
 ## Tutorial and hub panels: swim rows, fixed layout, the dagger pile, no Game Style panel, flat underwater view (branch agent/tutfix3, 2026-12-01)
 
 His words (words_1201t): 10. "the swimming options world UI panel should not include "air supply" nor "underwater fx".
@@ -13922,3 +13971,22 @@ default."
   the turn's): 13 passed, 0 failed. `exec default.cfg; bind F10` prints vr_flat_tp_toggle.
 - Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
   mouse looks down; a death-specific distance or pitch could follow if he wants one.
+
+## DLSS, flat TAA and FSR in each splitscreen tile (branch agent/splitdlss, 2026-12-01)
+
+His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly applied in splitscreen mode."
+
+- Cause: flat TAA and DLSS ran only with one view drawn (one history), but choosing them still took MSAA away, so
+  splitscreen tiles had no antialiasing at all and DLSS's render size was never used.
+- Now each seat's tile is its own view: its own TAA history at its tile's render size, its own DLSS feature (the
+  module's ABI 3: `QvrDlssEval.view`) and shared D3D12 textures; the frame counter moves once a screen frame (the tiles
+  share the jitter), the models' motion slots are keyed by (entity, seat). FSR/NIS already resampled per tile; now
+  counted per seat. Frame Generation is off in splitscreen, with the reason on its row. Mixedseats' desk view beside
+  the headset's eyes still has none (as before). Details: TEMPORAL.md 9a.9.
+- Files: `vr_temporal.cpp/.hpp`, `vr_dlss.cpp/.hpp`, `dlss/qvr_dlss_abi.h`, `dlss/qvr_dlss_module.cpp`,
+  `vr_dlssfg.cpp`, `vr_upscale.cpp/.hpp`, new `vr_splitupscale_test.cpp`, `quakevr/scenarios/split_dlss.txt`.
+- Tests: `Misc/quakevr/split_upscale_test.sh` 94 passed, 0 failed (2 and 4 seats, DLSS Quality and FSR 0.75 + TAA: each
+  tile 60/60 frames through its own history/feature, 0 restarts though the seats look 90 degrees apart, DLSS 320x180 ->
+  480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
+  `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
+- Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").

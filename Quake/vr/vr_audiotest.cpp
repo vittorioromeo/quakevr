@@ -395,6 +395,10 @@ void test_f()
         testReverb(res);
         testReverbSide(res);
     }
+    if(all || !ZA_STRCMP(which, "reverbhalf") || !ZA_STRCMP(which, "reverb"))
+    {
+        testReverbHalf(res);
+    }
     if(all || !ZA_STRCMP(which, "doppler"))
     {
         testDoppler(res);
