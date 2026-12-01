@@ -14918,3 +14918,6 @@ vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchan
 - seat_state_allowlist.txt: the 9 moved snd_dma.c variables listed under their iw files (renamed, nothing added).
 ## iwmove9 (B9 platform/build/rest + the plan's last step)
 B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` pairs, hooks `// QVR: ...`, 30 blocks of 4+ lines bracketed (`--check --strict` is silent for B9); `Makefile.w64`'s cosmetic win32 -> win64 comment edit reverted. `iw_diff.py` counts a deleted file as marked. Added `iw_markers` to qvr_checks (`iw_diff.py --check --strict`): REPORTING-ONLY (non-fatal in `main.cpp`'s allEntries) because B8 (host + audio, 66%) is not shipped: flip its `fatal` to true when iwmove8 is in. IRONWAIL_ISOLATION.md / IRONWAIL_DIFF.md totals regenerated (97% marked, +21098/-7272). `seat_state --tighten` dropped 40 stale allowlist entries (not ~53).
+- iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
+- Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
+  music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.
