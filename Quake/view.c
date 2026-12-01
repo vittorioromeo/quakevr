@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // view.c -- player eye positioning
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_defs.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -51,6 +52,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 /*
 
@@ -87,7 +89,7 @@ cvar_t	v_ipitch_level = {"v_ipitch_level", "0.3", CVAR_NONE};
 cvar_t	v_idlescale = {"v_idlescale", "0", CVAR_NONE};
 
 cvar_t	crosshair = {"crosshair", "0", CVAR_ARCHIVE|CVAR_SEATPREF}; // QVR: (splitopts: each player's)
-// seat-shared: the crosshair cvar's character (a preference)
+// QVR: seat-shared: the crosshair cvar's character (a preference)
 char	crosshair_char = '\0';
 
 cvar_t	gl_cshiftpercent = {"gl_cshiftpercent", "100", CVAR_ARCHIVE};
@@ -282,10 +284,12 @@ void V_DriftPitch (void)
 ==============================================================================
 */
 
-static const cshift_t cshift_water = { {130,80,50}, 128 };
-static const cshift_t cshift_slime = { {0,25,5}, 150 };
-static const cshift_t cshift_lava = { {255,80,0}, 150 };
+// QVR: was cshift_t cshift_empty (splitscreen: per seat, seatview_t contents)
+static cshift_t cshift_water = { {130,80,50}, 128 };
+static cshift_t cshift_slime = { {0,25,5}, 150 };
+static cshift_t cshift_lava = { {255,80,0}, 150 };
 
+// QVR: was static float v_dmg_time, v_dmg_roll, v_dmg_pitch; float v_blend[4]; (splitscreen: per seat, seatview_t)
 
 //johnfitz -- deleted BuildGammaTable(), V_CheckGamma(), gammatable[], and ramps[][]
 
@@ -296,12 +300,14 @@ V_ResetEffects
 */
 void V_ResetEffects (void)
 {
+	// QVR BEGIN: splitscreen: the seat's view state; was the v_dmg_*, v_blend and cshift_empty globals
 	seatview_t *sv = V_SeatView (); // QVR: splitscreen: the current seat's
 	sv->contents.percent = 0;
 	memset (sv->blend, 0, sizeof (sv->blend));
 	sv->dmg_time = 0.f;
 	sv->dmg_roll = 0.f;
 	sv->dmg_pitch = 0.f;
+	// QVR END
 }
 
 /*
@@ -369,12 +375,12 @@ void V_ParseDamage (void)
 	AngleVectors (ent->angles, forward, right, up);
 
 	side = DotProduct (from, right);
-	sv->dmg_roll = count*side*v_kickroll.value;
+	sv->dmg_roll = count*side*v_kickroll.value; // QVR: splitscreen: the seat's
 
 	side = DotProduct (from, forward);
-	sv->dmg_pitch = count*side*v_kickpitch.value;
+	sv->dmg_pitch = count*side*v_kickpitch.value; // QVR: splitscreen: the seat's
 
-	sv->dmg_time = v_kicktime.value;
+	sv->dmg_time = v_kicktime.value; // QVR: splitscreen: the seat's
 }
 
 
@@ -385,11 +391,13 @@ V_cshift_f
 */
 void V_cshift_f (void)
 {
+	// QVR BEGIN: splitscreen: the seat's contents shift; was cshift_empty
 	seatview_t *sv = V_SeatView (); // QVR: splitscreen: the current seat's
 	sv->contents.destcolor[0] = atoi(Cmd_Argv(1));
 	sv->contents.destcolor[1] = atoi(Cmd_Argv(2));
 	sv->contents.destcolor[2] = atoi(Cmd_Argv(3));
 	sv->contents.percent = atoi(Cmd_Argv(4));
+	// QVR END
 }
 
 
@@ -422,7 +430,7 @@ void V_SetContentsColor (int contents)
 	case CONTENTS_EMPTY:
 	case CONTENTS_SOLID:
 	case CONTENTS_SKY: //johnfitz -- no blend in sky
-		cl.cshifts[CSHIFT_CONTENTS] = V_SeatView ()->contents;
+		cl.cshifts[CSHIFT_CONTENTS] = V_SeatView ()->contents; // QVR: splitscreen: the seat's
 		break;
 	case CONTENTS_LAVA:
 		cl.cshifts[CSHIFT_CONTENTS] = cshift_lava;
@@ -520,6 +528,7 @@ void V_CalcBlend (void)
 		g = g*(1-a2) + cl.cshifts[j].destcolor[1]*a2;
 		b = b*(1-a2) + cl.cshifts[j].destcolor[2]*a2;
 	}
+	// QVR BEGIN: AD support's screen tint; splitscreen: the seat's blend (was v_blend)
 	if (gl_cshiftpercent.value && !cl.intermission)
 		VR_AD_TintBlend (&r, &g, &b, &a, gl_cshiftpercent.value); // QVR: AD support: Arcane Dimensions' screen tint (vr_ad.cpp)
 
@@ -531,6 +540,7 @@ void V_CalcBlend (void)
 		sv->blend[3] = 1;
 	if (sv->blend[3] < 0)
 		sv->blend[3] = 0;
+	// QVR END
 }
 
 /*
@@ -582,9 +592,9 @@ void V_UpdateBlend (void)
 V_PolyBlend -- johnfitz -- moved here from gl_rmain.c
 ============
 */
-static void V_PolyBlend (seatview_t *sv)
+static void V_PolyBlend (seatview_t *sv) // QVR: splitscreen: the seat's blend
 {
-	if (!gl_polyblend.value || !sv->blend[3])
+	if (!gl_polyblend.value || !sv->blend[3]) // QVR: splitscreen: the seat's
 		return;
 
 	if (softemu)
@@ -597,7 +607,7 @@ static void V_PolyBlend (seatview_t *sv)
 		// to make it easier to read (e.g. books in Arcane Dimensions). Applying the effect
 		// at the end of the frame would defeat its purpose (and make the UI harder to use),
 		// so we detect this case and apply the effect here.
-		int maxcolor = q_max (sv->contents.destcolor[0], q_max (sv->contents.destcolor[1], sv->contents.destcolor[2]));
+		int maxcolor = q_max (sv->contents.destcolor[0], q_max (sv->contents.destcolor[1], sv->contents.destcolor[2])); // QVR: splitscreen: the seat's
 		if (!sv->contents.percent || maxcolor > 0)
 			return;
 	}
@@ -617,7 +627,7 @@ static void V_PolyBlend (seatview_t *sv)
 
 	glDrawArrays (GL_TRIANGLES, 0, 3);
 
-	sv->blend[3] = 0.f; // make sure this doesn't get applied again later in the pipeline
+	sv->blend[3] = 0.f; // make sure this doesn't get applied again later in the pipeline // QVR: splitscreen: the seat's
 }
 
 /*
@@ -641,9 +651,10 @@ float angledelta (float a)
 CalcGunAngle
 ==================
 */
-static void CalcGunAngle (seatview_t *sv)
+static void CalcGunAngle (seatview_t *sv) // QVR: splitscreen: the seat's gun angles
 {
 	float	yaw, pitch, move;
+	// QVR: was static float oldyaw, oldpitch; (splitscreen: per seat, seatview_t gunyaw/gunpitch)
 
 	yaw = r_refdef.viewangles[YAW];
 	pitch = -r_refdef.viewangles[PITCH];
@@ -659,29 +670,29 @@ static void CalcGunAngle (seatview_t *sv)
 	if (pitch < -10)
 		pitch = -10;
 	move = host_frametime*20;
-	if (yaw > sv->gunyaw)
+	if (yaw > sv->gunyaw) // QVR: splitscreen: the seat's
 	{
-		if (sv->gunyaw + move < yaw)
+		if (sv->gunyaw + move < yaw) // QVR: splitscreen: the seat's
 			yaw = sv->gunyaw + move;
 	}
 	else
 	{
-		if (sv->gunyaw - move > yaw)
+		if (sv->gunyaw - move > yaw) // QVR: splitscreen: the seat's
 			yaw = sv->gunyaw - move;
 	}
 
-	if (pitch > sv->gunpitch)
+	if (pitch > sv->gunpitch) // QVR: splitscreen: the seat's
 	{
-		if (sv->gunpitch + move < pitch)
+		if (sv->gunpitch + move < pitch) // QVR: splitscreen: the seat's
 			pitch = sv->gunpitch + move;
 	}
 	else
 	{
-		if (sv->gunpitch - move > pitch)
+		if (sv->gunpitch - move > pitch) // QVR: splitscreen: the seat's
 			pitch = sv->gunpitch - move;
 	}
 
-	sv->gunyaw = yaw;
+	sv->gunyaw = yaw; // QVR: splitscreen: the seat's
 	sv->gunpitch = pitch;
 
 	cl.viewent.angles[YAW] = r_refdef.viewangles[YAW] + yaw;
@@ -742,16 +753,16 @@ V_CalcViewRoll
 Roll is induced by movement and damage
 ==============
 */
-static void V_CalcViewRoll (seatview_t *sv)
+static void V_CalcViewRoll (seatview_t *sv) // QVR: splitscreen: the seat's view
 {
 	float		side;
 
 	side = V_CalcRoll (cl_entities[cl.viewentity].angles, cl.velocity);
 	r_refdef.viewangles[ROLL] += side;
 
-	if (sv->dmg_time > 0)
+	if (sv->dmg_time > 0) // QVR: splitscreen: the seat's
 	{
-		r_refdef.viewangles[ROLL] += sv->dmg_time/v_kicktime.value*sv->dmg_roll;
+		r_refdef.viewangles[ROLL] += sv->dmg_time/v_kicktime.value*sv->dmg_roll; // QVR: splitscreen: the seat's
 		r_refdef.viewangles[PITCH] += sv->dmg_time/v_kicktime.value*sv->dmg_pitch;
 		sv->dmg_time -= fabs (cl.time - cl.oldtime);
 	}
@@ -795,13 +806,14 @@ void V_CalcIntermissionRefdef (void)
 V_CalcRefdef
 ==================
 */
-static void V_CalcRefdef (seatview_t *sv)
+static void V_CalcRefdef (seatview_t *sv) // QVR: splitscreen: the seat's view
 {
 	entity_t	*ent, *view;
 	int			i;
 	vec3_t		forward, right, up;
 	vec3_t		angles;
 	float		bob;
+	// QVR: was static float oldz; (splitscreen: per seat, seatview_t stepz)
 
 	V_DriftPitch ();
 
@@ -830,7 +842,7 @@ static void V_CalcRefdef (seatview_t *sv)
 	r_refdef.vieworg[2] += 1.0/32;
 
 	VectorCopy (cl.viewangles, r_refdef.viewangles);
-	V_CalcViewRoll (sv);
+	V_CalcViewRoll (sv); // QVR: splitscreen: the seat's
 	V_AddIdle ();
 
 // offsets
@@ -849,7 +861,7 @@ static void V_CalcRefdef (seatview_t *sv)
 // set up gun position
 	VectorCopy (cl.viewangles, view->angles);
 
-	CalcGunAngle (sv);
+	CalcGunAngle (sv); // QVR: splitscreen: the seat's
 
 	VectorCopy (ent->origin, view->origin);
 	view->origin[2] += cl.viewheight;
@@ -895,12 +907,13 @@ static void V_CalcRefdef (seatview_t *sv)
 		if (punchblend < 0.0f) punchblend = 0.0f;
 		if (punchblend > 1.0f) punchblend = 1.0f;
 
-		r_refdef.viewangles[0] += sv->punchangles[1][0] + (sv->punchangles[0][0] - sv->punchangles[1][0]) * punchblend;
+		r_refdef.viewangles[0] += sv->punchangles[1][0] + (sv->punchangles[0][0] - sv->punchangles[1][0]) * punchblend; // QVR: splitscreen: the seat's
 		r_refdef.viewangles[1] += sv->punchangles[1][1] + (sv->punchangles[0][1] - sv->punchangles[1][1]) * punchblend;
 		r_refdef.viewangles[2] += sv->punchangles[1][2] + (sv->punchangles[0][2] - sv->punchangles[1][2]) * punchblend;
 	}
 //johnfitz
 
+	// QVR BEGIN: lifts: the view rides a rising plat (vr_view_lift_follow)
 	// QVR: carried up by a lift (a rise no faster than vr_view_lift_follow units a second) the view rides with it; only a
 	// step's jump is smoothed (at Quake's 80 units a second the eye fell up to 12 units behind a rising plat)
 	{
@@ -909,9 +922,10 @@ static void V_CalcRefdef (seatview_t *sv)
 		if (cl.onground && rise > 0)
 			sv->stepz += VR_ViewLiftRise (rise, (float)(cl.time - cl.oldtime));
 	}
+	// QVR END
 
 // smooth out stair step ups
-	if (!noclip_anglehack && cl.onground && ent->origin[2] - sv->stepz > 0) //johnfitz -- added exception for noclip
+	if (!noclip_anglehack && cl.onground && ent->origin[2] - sv->stepz > 0) //johnfitz -- added exception for noclip // QVR: splitscreen: the seat's
 	//FIXME: noclip_anglehack is set on the server, so in a nonlocal game this won't work.
 	{
 		float steptime;
@@ -921,6 +935,7 @@ static void V_CalcRefdef (seatview_t *sv)
 			//FIXME	I_Error ("steptime < 0");
 			steptime = 0;
 
+		// QVR BEGIN: splitscreen: the seat's step smoothing (was static oldz)
 		sv->stepz += steptime * 80;
 		if (sv->stepz > ent->origin[2])
 			sv->stepz = ent->origin[2];
@@ -928,13 +943,15 @@ static void V_CalcRefdef (seatview_t *sv)
 			sv->stepz = ent->origin[2] - 12;
 		r_refdef.vieworg[2] += sv->stepz - ent->origin[2];
 		view->origin[2] += sv->stepz - ent->origin[2];
+		// QVR END
 	}
 	else
-		sv->stepz = ent->origin[2];
+		sv->stepz = ent->origin[2]; // QVR: splitscreen: the seat's
 
 	if (chase_active.value)
 		Chase_UpdateForDrawing (); //johnfitz
 
+	// QVR BEGIN: the tools' and the flatscreen cameras
 	VR_RagtoolView (r_refdef.vieworg, r_refdef.viewangles); // QVR: the ragdoll tool's orbit camera
 	VR_RigStudioView (r_refdef.vieworg, r_refdef.viewangles); // QVR: the Rig Studio's camera (vr/vr_rigstudio.cpp)
 	VR_FlatViewDrop (r_refdef.vieworg, r_refdef.viewangles); // QVR: a flatscreen player holding his crouch (Left Ctrl) sees from lower, and from where vr_flat_cam_fwd / _up / _side put his eye in this view's own frame (vr/vr_flatplay.cpp)
@@ -945,6 +962,7 @@ static void V_CalcRefdef (seatview_t *sv)
 	VR_WeaponStudioView (r_refdef.vieworg, r_refdef.viewangles); // QVR: the Weapon Studio's camera, flown out of his eyes while its window is open and its camera is on (vr/vr_weaponstudio.cpp); while it is off -- the default -- the view above is left as it is
 	VR_FlatFlycamView (r_refdef.vieworg, r_refdef.viewangles); // QVR: the flatscreen fly camera (vr_flat_flycam; vr/vr_flycam.cpp): his own eye remembered, then the view flown free while it is on
 	VR_ReloadStudioView (r_refdef.vieworg, r_refdef.viewangles); // QVR: the Reload Studio's orbit camera round him while its window and its camera are on (vr/vr_reloadstudio.cpp); else the view is left as it is
+	// QVR END
 }
 
 /*
@@ -969,52 +987,38 @@ The player's clipping box goes from (-16 -16 -24) to (16 16 32) from
 the entity origin, so any view position inside that will be valid
 ==================
 */
-/*
-==================
-V_SetupView -- QVR
-
-The view's refdef and the view entities, without drawing (V_RenderView; VR_HeadlessView's frames)
-==================
-*/
-void V_SetupView (void) // QVR
-{
-	{
-		VR_TRACY_SCOPE ("view: calc refdef"); // QVR: profiling builds only
-		if (cl.intermission)
-			V_CalcIntermissionRefdef ();
-		else if (!cl.paused /* && (cl.maxclients > 1 || key_dest == key_game) */)
-			V_CalcRefdef (V_SeatView ()); // QVR: splitscreen: the seat's view
-	}
-
-	//johnfitz -- removed lcd code
-
-	VR_SetupViewEntities (); // QVR
-	VR_AddMpAvatars (); // QVR: the other players' hands and weapons, as their clients drew them
-}
+#include "vr/iw/view_setupview.c" // QVR: V_SetupView, the view's refdef and entities without drawing (split out of V_RenderView) (moved out as it was)
+// QVR: was extern vrect_t scr_vrect; (unused)
 
 void V_RenderView (void)
 {
 	if (con_forcedup)
 		return;
 
+	// QVR BEGIN: single-pass stereo's view set up before the pass; portals; profiling scope
 	if (!VR_StereoSingleViewReady ()) // QVR: single-pass stereo: the eye's view was set up before the multiview pass
 		V_SetupView (); // QVR: split out
 	{
 		VR_TRACY_SCOPE ("view: portals for view"); // QVR: profiling builds only
 		VR_RenderPortalForView (); // each eye, flat-screen and spectator use their own portal view
 	}
+	// QVR END
 
+	// QVR BEGIN: profiling scope
 	{
 		VR_TRACY_SCOPE ("view: R_RenderView"); // QVR: profiling builds only
 		R_RenderView ();
 	}
+	// QVR END
 
 	VR_RagtoolOverlay (); // QVR: the ragdoll tool's lines over the flat view (in a headset: the eye's UI pass)
 
+	// QVR BEGIN: profiling scope; splitscreen: the seat's blend
 	{
 		VR_TRACY_SCOPE ("view: poly blend"); // QVR: profiling builds only
 		V_PolyBlend (V_SeatView ()); //johnfitz -- moved here from R_Renderview (); (QVR: the seat's)
 	}
+	// QVR END
 }
 
 /*

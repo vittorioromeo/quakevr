@@ -143,7 +143,7 @@ static conselection_t	con_mouseselection;
 static conselection_t	con_selection;
 static int				con_clickx;
 static int				con_clicky;
-static qboolean			con_inputpress;	// seat-shared: one console (QVR textedit: the press is on the line being typed)
+static qboolean			con_inputpress;	// QVR: seat-shared: one console (QVR textedit: the press is on the line being typed)
 static int Con_InputFirstShown (void);
 
 cvar_t		con_notifytime = {"con_notifytime","3",CVAR_NONE};	//seconds
@@ -162,9 +162,9 @@ double		con_times[NUM_CON_TIMES];	// realtime time the line was generated
 // QVR: splitscreen (splitmenu, item 4): the seats each notify line is for, a bit a seat: a server's print (svc_print)
 // parsed by a seat's client is that seat's alone ("You got the cells" only in the tile of the player who picked them
 // up); any other line every seat's (0xff). One seat in play: every line shown, as before.
-static unsigned char	con_seats[NUM_CON_TIMES]; // seat-shared: the one console's lines, each marked with its seats
+static unsigned char	con_seats[NUM_CON_TIMES]; // QVR: seat-shared: the one console's lines, each marked with its seats
 static qboolean Con_NotifyForSeat (int i);
-static qboolean	con_allseats; // seat-shared: the server's print being printed is for every seat (a broadcast: Con_ServerPrint)
+static qboolean	con_allseats; // QVR: seat-shared: the server's print being printed is for every seat (a broadcast: Con_ServerPrint)
 
 // QVR: the same for more lines, for the wrist gadget's log (vr_notify_wrist, Con_NotifyLine).
 #define	VR_CON_TIMES 16
@@ -213,12 +213,12 @@ static const float	con_rgb_label[3] = {0.92f, 0.88f, 0.80f};		// the buttons' la
 
 // Each line of the buffer (by its slot, line % con_totallines): its time (seconds into the day, -1 none) and how it
 // began: 0 a new message, 1 a word wrapped onto it, 2 a line too long cut onto it (Con_CheckResize joins those again).
-static int				*con_stamps;	// seat-shared: the one console's
-static unsigned char	*con_wrapped;	// seat-shared: the one console's
-static int				con_wrapkind;		// seat-shared: the one console's; the next line's (Con_Print)
-static int				con_used;			// seat-shared: the one console's; lines printed since the last clear (the scroll bar's and Con_Scroll's end)
-static time_t			con_stamptime;		// seat-shared: the one console's; the last time asked, and its seconds into the day
-static int				con_stampsecs;	// seat-shared: the one console's
+static int				*con_stamps;	// QVR: seat-shared: the one console's
+static unsigned char	*con_wrapped;	// QVR: seat-shared: the one console's
+static int				con_wrapkind;		// QVR: seat-shared: the one console's; the next line's (Con_Print)
+static int				con_used;			// QVR: seat-shared: the one console's; lines printed since the last clear (the scroll bar's and Con_Scroll's end)
+static time_t			con_stamptime;		// QVR: seat-shared: the one console's; the last time asked, and its seconds into the day
+static int				con_stampsecs;	// QVR: seat-shared: the one console's
 
 // Where the parts go on the console canvas (Con_UpdateLayout): the log's rows go up from logbottom, the newest first.
 typedef struct
@@ -232,7 +232,7 @@ typedef struct
 	int		inputy;		// the line being typed
 	int		bartop;		// the status bar's
 } conlayout_t;
-static conlayout_t	con_layout;	// seat-shared: the one console's
+static conlayout_t	con_layout;	// QVR: seat-shared: the one console's
 
 typedef enum
 {
@@ -262,10 +262,10 @@ typedef struct
 	int			button;
 } conhit_t;
 
-static conhit_t	con_uihover;		// seat-shared: the one console's; under the mouse, not pressed
-static conhit_t	con_uipress;		// seat-shared: the one console's; a press held on a part
-static float	con_resizegrab;		// seat-shared: the one console's; window pixels from the mouse down to the bottom edge, at the press
-static float	con_drawalpha = 1.f;	// seat-shared: the one console's; Con_DrawConsole's fade (the options' previews)
+static conhit_t	con_uihover;		// QVR: seat-shared: the one console's; under the mouse, not pressed
+static conhit_t	con_uipress;		// QVR: seat-shared: the one console's; a press held on a part
+static float	con_resizegrab;		// QVR: seat-shared: the one console's; window pixels from the mouse down to the bottom edge, at the press
+static float	con_drawalpha = 1.f;	// QVR: seat-shared: the one console's; Con_DrawConsole's fade (the options' previews)
 
 static void Con_ViewAction (const char *arg);
 static void Con_View_f (void);
@@ -333,9 +333,9 @@ static int Con_MaxBackscroll (void)
 
 // QVR (vrkeyboard): a headset's laser on the console's panel stands in for the desktop mouse (Con_VRPointer, from
 // vr/vr_menuui.cpp): its window position while on, else SDL's mouse.
-static qboolean	con_vrpointer;					// seat-shared: the one console's, the headset's laser
-static int		con_vrpointerx;					// seat-shared: as con_vrpointer
-static int		con_vrpointery;					// seat-shared: as con_vrpointer
+static qboolean	con_vrpointer;					// QVR: seat-shared: the one console's, the headset's laser
+static int		con_vrpointerx;					// QVR: seat-shared: as con_vrpointer
+static int		con_vrpointery;					// QVR: seat-shared: as con_vrpointer
 
 void Con_VRPointer (qboolean on, int x, int y)
 {

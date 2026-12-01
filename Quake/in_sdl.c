@@ -64,8 +64,8 @@ extern cvar_t ui_mouse;
 extern cvar_t language;
 
 static qboolean windowhasfocus = true;	//just in case sdl fails to tell us... -- seat-shared: the window's
-static textmode_t textmode = TEXTMODE_OFF;	// seat-shared: the window's text input (the console and menus': one, phase 9)
-static keydevice_t lastactivetype = KD_NONE;	// seat-shared: the menus' button glyphs (one menu, phase 9)
+static textmode_t textmode = TEXTMODE_OFF;	// QVR: seat-shared: the window's text input (the console and menus': one, phase 9)
+static keydevice_t lastactivetype = KD_NONE;	// QVR: seat-shared: the menus' button glyphs (one menu, phase 9)
 
 static cvar_t in_debugkeys = {"in_debugkeys", "0", CVAR_NONE};
 
@@ -178,14 +178,14 @@ typedef struct joypad_s
 } joypad_t;
 
 #define MAX_JOYPADS 4
-static joypad_t joy_pads[MAX_JOYPADS] = // seat-shared: the controllers open, each driving the seat IN_PadSeat names
+static joypad_t joy_pads[MAX_JOYPADS] = // QVR: seat-shared: the controllers open, each driving the seat IN_PadSeat names
 {
 	{NULL, -1, -1}, {NULL, -1, -1}, {NULL, -1, -1}, {NULL, -1, -1}
 };
 #define joy_primary (&joy_pads[0])
 static void IN_PadKeepAsRead (joypad_t *pad); // QVR: splitscreen (below)
 
-static qboolean	no_mouse = false; // seat-shared: the system's mouse (-nomouse)
+static qboolean	no_mouse = false; // QVR: seat-shared: the system's mouse (-nomouse)
 
 static const int buttonremap[] =
 {
@@ -201,8 +201,8 @@ static const int buttonremap[] =
 
 // used for gyro calibration
 #define GYRO_CALIBRATION_SAMPLES	300
-static float gyro_accum[3] = {0.f, 0.f, 0.f};	// seat-shared: the calibration's (pad 0's: the Options menu's gamepad)
-static unsigned int updates_countdown = 0;		// seat-shared: the calibration's
+static float gyro_accum[3] = {0.f, 0.f, 0.f};	// QVR: seat-shared: the calibration's (pad 0's: the Options menu's gamepad)
+static unsigned int updates_countdown = 0;		// QVR: seat-shared: the calibration's
 
 // split11: pad k left its seat in the local multiplayer game running now (IN_PadSetUnseated): it drives no seat
 static qboolean IN_PadIsUnseated (int k)
@@ -817,7 +817,7 @@ static struct
 {
 	double	until[2];
 	float	amount[2];
-} in_haptic; // seat-shared: a haptic event carries no seat (haptics::pulse); every active pad plays it
+} in_haptic; // QVR: seat-shared: a haptic event carries no seat (haptics::pulse); every active pad plays it
 
 void IN_HapticPulse (int motor, float seconds, float amount)
 {
@@ -1456,7 +1456,7 @@ frame each pad lets go in its seat; then its state is kept as read, so a button 
 (Start, which starts the game) is not pressed again in the pad's new seat.
 ================
 */
-static qboolean joy_joinscreen = false; // seat-shared: the join screen had the pads last frame (one screen: seat 1's)
+static qboolean joy_joinscreen = false; // QVR: seat-shared: the join screen had the pads last frame (one screen: seat 1's)
 
 static void IN_PadsToJoinScreen (const joybuttonstate_t *nobuttons, const joyaxisstate_t *noaxes)
 {

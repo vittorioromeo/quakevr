@@ -250,7 +250,7 @@ static const char *const nintendo_names[K_GAMEPAD_COUNT] =
 // (Enter, Tab completion, the history on Up and Down, Ctrl+Home/End and Page Up/Down scrolling, Insert's overtype,
 // Right at the line's end taking the last line's letter) come first.
 extern	char *con_text, key_tabpartial[MAXCMDLINE];
-int		key_lineanchor = -1;	// seat-shared: the console is seat 1's (the line's selection's other end, -1: none)
+int		key_lineanchor = -1;	// QVR: seat-shared: the console is seat 1's (the line's selection's other end, -1: none)
 
 static qboolean Key_CtrlDown (void)
 {
@@ -294,7 +294,7 @@ Interactive line editing and console scrollback
 */
 extern	int con_current, con_linewidth, con_vislines;
 
-static	char key_currentline[MAXCMDLINE] = "";	// seat-shared: the console is seat 1's (the line typed while the history is walked)
+static	char key_currentline[MAXCMDLINE] = "";	// QVR: seat-shared: the console is seat 1's (the line typed while the history is walked)
 
 void Key_Console (int key)
 {
@@ -515,8 +515,8 @@ void Char_Console (int key)
 //============================================================================
 
 // QVR (textedit): the console key pressed in a menu: the character the system sends after it dropped (Char_Event)
-static qboolean	key_eatchar;		// seat-shared: one desk keyboard
-static int		key_eatkey = -1;	// seat-shared: (as key_eatchar) the key, its release ends the wait
+static qboolean	key_eatchar;		// QVR: seat-shared: one desk keyboard
+static int		key_eatkey = -1;	// QVR: seat-shared: (as key_eatchar) the key, its release ends the wait
 
 // The key runs toggleconsole (its binding, the menus' seat).
 qboolean Key_IsConsoleToggle (int key)
@@ -530,8 +530,8 @@ qboolean Key_IsConsoleToggle (int key)
 
 qboolean	chat_team = false;
 static char	chat_buffer[MAXCMDLINE];
-static int	chat_caret = 0;		// seat-shared: chat is seat 1's (QVR textedit: its caret and selection, vr/vr_textedit.h)
-static int	chat_anchor = -1;	// seat-shared: (as chat_caret)
+static int	chat_caret = 0;		// QVR: seat-shared: chat is seat 1's (QVR textedit: its caret and selection, vr/vr_textedit.h)
+static int	chat_anchor = -1;	// QVR: seat-shared: (as chat_caret)
 
 static textedit_t Key_ChatEdit (void)
 {
