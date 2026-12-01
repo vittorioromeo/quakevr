@@ -14318,3 +14318,33 @@ punches, but with the added effect of shoving enemies as they do now." (kickmele
   away". Tried: RagProp's undrawn bone from weapondrawnpose 36 instead of the nearest bone: no change (reverted). Lead for a
   fix: a downed tug whose body is dragged (stretch ~0, the joint well over its still pull) should count the drag, and the
   forearm's blow-up under a tug hold wants a speed cap; or judge case 6 drawn only.
+
+## A downed tug survives the get-up's roll and counts a sliding body's drag (branch agent/agrunt92, 2026-12-01)
+
+- **The forearm's blow-up (8038 u/s): the get-up's roll over, not the hold.** Test 92 case 6 under `sv_random_seed 1`
+  (undrawn) repeats it every run: the knocked-down grunt falls off the ledge, lands, begins its get-up (lying the other way
+  up: `ragactive::rollOver` first) while your hand still holds its sword arm. rollOver set every part's velocity towards
+  the roll each frame from that part's own spin (and its motion round the edge it rolls over); on the held forearm, against
+  the hold's spring, that fed back on itself: 150, 540, 70, 2500, 570, 8000 u/s on alternate steps, then "left behind"
+  (73 units) and the tug "torn away". Now rollOver skips the limbs a hand holds or a throw pins (`heldLimbs` of the
+  Context's `held`: the tug holds are in it): the held arm follows the rolling body through its joints. Not changed:
+  `turnWhole` / `holdLevel` (the standing tug's stagger turns use turnWhole; no blow-up seen from them).
+- **The pull counted when the body slides.** `VR_AG_TugPull`: a downed tug counted only the stretch (hand to pelvis, flat)
+  until the arm was 5 cm out; a body dragged along with its weapon keeps its arm's length (stretch 0) while the hold
+  carries 120-270 N, so 0 N was counted and the tug either lost or won late (13 of 20 random-seed undrawn runs failed
+  "within 2 s": won after 2.2-4.4 s, one torn away). New `ragdolltug(g, pl, h, 18)`: the hand's pull out since it took
+  hold (m; flat, along its way out from the body then, all of it when the hand was over the body; box3d
+  `RagdollGrab::tugHandAt/tugHandOut`, set for both tug kinds). A downed tug now takes the larger of stretch and hold
+  force once the stretch or that pull out passes 5 cm. A still hand (travel 0) still counts only the stretch (the hold's
+  force alone carries the body's fall: "held still 0.4 s: it holds" passes as before).
+- **Drawn vs undrawn grip (kept; decision).** The mock's `weaponPoint` (agweapon) keeps reading the drawn weapon
+  (`disarmhull::weapon`, the hand goes where you see it) and the undrawn run, which has no drawn place, the server's. They
+  can't be made one cheaply: the drawn place comes from the arms' solve in the alias draw path (vr_hitreact_skin
+  relinkSkinned), which `VR_HeadlessView` doesn't run. For the downed sword the two differ by ~2 units (case 6 is now robust
+  to it); for a standing grunt's shotgun (test 92's first cases) by ~21 units (the server's prop place is not the posed
+  hand's). A headless arms solve would make undrawn runs match: BACKLOG candidate.
+- **Tests:** 92: undrawn 20/20 runs 22/0 (case 6 won after 0.29-0.47 s), drawn 3/3 22/0 (0.29-0.42 s), seed 1 undrawn
+  22/0 (was the blow-up every run). Files: vr_ragactive.cpp (rollOver), vr_box3d_ragparts.cpp (what 18, tugHandStart),
+  vr_box3d_internal.hpp, Quake/game/vr_armedgrunt_play.cpp (VR_AG_TugPull).
+- **agrunt batch** (run_baseline `--groups agrunt`): 229 PASS, 5 FAIL: 231 (its usual adpose reach rows), 82 / 202 / 237
+  (pass rerun; known batch flakes), 239 (ragfire revolver on its back, 0 shots: drawn, fails ~3 in 4 without this change too).
