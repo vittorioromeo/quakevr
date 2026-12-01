@@ -20,6 +20,7 @@
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "vr_climb.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
@@ -197,7 +198,7 @@ void bodyPitch_f()
     const BodyPitch& p = bodyPitch;
     Con_Printf("body_pitch: angle %.2f target %.2f rate %.2f source %s waterlevel %d ground %d ledge %.1f frames %u "
                "lying %.2f\n",
-        p.angle, p.target, p.rate, p.source == PitchSource::Swim ? "swim" : p.source == PitchSource::Prone ? "prone" : p.source == PitchSource::Slide ? "slide" : "none",
+        p.angle, p.target, p.rate, p.source == PitchSource::Swim ? "swim" : p.source == PitchSource::Prone ? "prone" : p.source == PitchSource::Slide ? "slide" : p.source == PitchSource::Mantle ? "mantle" : "none",
         p.waterlevel, p.onGround ? 1 : 0, p.ledgeDist, p.updates, p.lying);
     // vr_body_pitch <range>: also the nearest ledge out of the water within that many units of the eyes (finding one).
     if(Cmd_Argc() >= 2)
@@ -497,6 +498,16 @@ void updateBodyPitch(const hands::State& s, float dt)
             p.slidingFrom = 0.f;
             p.slidingShare = p.slidingRate = 0.f;
         }
+    }
+    // (mantleanim, his flat note 2026-12-01: the forearms on the ledge) A flat mantle seen in third person, the drawn body
+    // leant in over the ledge (climb::mantleLean): the trunk forward by vr_flat_mantle_pitch about the neck, by the lean's
+    // share, so the chest and the shoulders go over the top while the hips stay off its face; the legs half with it.
+    if(const float share = posingOther() || swimming || lying || slid ? 0.f : climb::mantleLeanShare(); share > 0.f)
+    {
+        p.target = za::clamp(vr_flat_mantle_pitch.value, 0.f, 60.f) * share;
+        p.source = PitchSource::Mantle;
+        p.easeTime = 0.12f;
+        p.legs = 0.5f;
     }
     easePitch(p.angle, p.rate, p.target, p.easeTime, dt);
     // (Sliding's share: its own spring, on the angle's clock -- BodyPitch::sliding.)

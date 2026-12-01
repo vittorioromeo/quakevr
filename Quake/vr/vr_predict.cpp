@@ -1336,6 +1336,9 @@ void parseState()
         }
         mantle.at = MSG_ReadFloat();
         mantle.time = MSG_ReadFloat();
+        mantle.zoneFrom = MSG_ReadFloat(); // (mantleanim: its push up's zone)
+        mantle.zoneTo = MSG_ReadFloat();
+        mantle.zoneShare = MSG_ReadFloat();
     }
     pmove::Hang hang;
     if(bits & bitHang)
@@ -2215,6 +2218,9 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
         }
         MSG_WriteFloat(msg, mantle.at);
         MSG_WriteFloat(msg, mantle.time);
+        MSG_WriteFloat(msg, mantle.zoneFrom); // (mantleanim)
+        MSG_WriteFloat(msg, mantle.zoneTo);
+        MSG_WriteFloat(msg, mantle.zoneShare);
     }
     if(hanging)
     {

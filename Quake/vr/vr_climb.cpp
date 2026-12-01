@@ -162,6 +162,8 @@
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_rope.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flattp.hpp"
+#include "vr_geom_closest.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
 #include "tunables/vr_tunables_parry.hpp"
@@ -1399,6 +1401,8 @@ struct Climber
     Grip grips[2];
     Phase phase{Phase::Free};
     float mantleAt{0.f}; // the mantle's time run (its frames', or a remote client's moves': MP B8h)
+    float mantleDur{0.3f}; // and the time it takes (mantleTime; a flatscreen one's vr_flat_mantle_duration: mantleanim)
+    float mantleZone[3]{0.f, 0.f, 0.f}; // (mantleanim) its push up's zone: from, to (units along its way), its share of the time
     glm::vec3 mantleFrom{0.f}, mantleMid{0.f}, mantleTo{0.f};
     int mantleEnt{0};           // the brush model mantled onto (0: the world): the way follows it,
     glm::vec3 mantleBase{0.f};  // from where it was at the start
@@ -3205,7 +3209,10 @@ pmove::Mantle mantleWay(Climber& c, edict_t*& onto)
     setVec(m.mid, c.mantleMid + c.mantleShift);
     setVec(m.to, c.mantleTo + c.mantleShift);
     m.at = c.mantleAt;
-    m.time = mantleTime;
+    m.time = c.mantleDur;
+    m.zoneFrom = c.mantleZone[0];
+    m.zoneTo = c.mantleZone[1];
+    m.zoneShare = c.mantleZone[2];
     return m;
 }
 
@@ -3520,9 +3527,21 @@ void reachCheck(Hang& hang)
 // The mantle begins (the hang's steps' test, the flat mantle): its way from `from` up to `mid` and over to `to`,
 // following the hold's brush model or prop.
 void startMantle(edict_t* ent, Climber& c, const Grip& g, const glm::vec3& from, const glm::vec3& mid,
-    const glm::vec3& to, float headAbove)
+    const glm::vec3& to, float headAbove, float duration = mantleTime, bool flatPush = false)
 {
     c.mantleAt = 0.f;
+    c.mantleDur = duration;
+    // (mantleanim, his flat note 2026-12-01: the forearms on the ledge, "a tad slower") A flatscreen mantle's push up: the
+    // stretch of the way up from where the shoulders reach the top (pushShoulders under the eyes, the head headAbove over
+    // it as it began) to an arm's length (pushReach) over it takes vr_flat_mantle_push_share of the time, the pull up to
+    // it and the roll over the top the rest (quicker than before): the elbows go down and push up there, seen.
+    constexpr float pushShoulders = 7.f; // units: the shoulders under the eyes
+    constexpr float pushReach = 18.f;    // units: the arm's length over the top, the push's end
+    const float rise = glm::distance(from, mid);
+    const float zoneFrom = za::clamp(pushShoulders - headAbove, 0.f, rise);
+    c.mantleZone[0] = zoneFrom;
+    c.mantleZone[1] = za::min(rise, zoneFrom + pushReach);
+    c.mantleZone[2] = flatPush ? za::clamp(vr_flat_mantle_push_share.value, 0.f, 0.9f) : 0.f;
     c.mantleFrom = from;
     c.mantleMid = mid;
     c.mantleTo = to;
@@ -3549,7 +3568,7 @@ void startMantle(edict_t* ent, Climber& c, const Grip& g, const glm::vec3& from,
 void beginMantle(edict_t* ent, Climber& c, int k, const pmove::Mantle& m)
 {
     const Grip& g = c.grips[k & 1];
-    startMantle(ent, c, g, vec(m.from), vec(m.mid), vec(m.to), m.headAbove);
+    startMantle(ent, c, g, vec(m.from), vec(m.mid), vec(m.to), m.headAbove, m.time > 0.f ? m.time : mantleTime);
     // The step that began it moved the body (the pull, up to its full speed: 60 units in 25 frames is 2.4 a frame) and
     // skips the frame's settling, which records it: recorded here, or the next frame's check (letGoIfForced, 2 units)
     // takes the climb's own move for something else's and lets go mid-mantle (the tutorial's room 3 ledge, 2026-12-01).
@@ -3599,6 +3618,12 @@ bool mantleFrom(edict_t* ent, Climber& c, int h, float headAbove, bool& noRoom)
     return true;
 }
 
+// The flatscreen mantle's time up and over (mantleanim: vr_flat_mantle_duration; the headset's mantleTime).
+[[nodiscard]] float flatMantleDuration()
+{
+    return za::clamp(vr_flat_mantle_duration.value, 0.2f, 1.f);
+}
+
 // No room on top: a soft buzz in the holding hands.
 void feelNoRoom(edict_t* ent, const Climber& c)
 {
@@ -3632,14 +3657,18 @@ void noRoomBuzz(edict_t* ent, Climber& c, bool noRoom)
 // for the mantle and goes back after, drawn so: vr_view_hands.cpp), that one; both holding something, none. Each at its
 // own side of where the ledge was found, vr_flat_mantle_hand_spread apart along the lip, its hand's place on it as a
 // grip's (holdLedge: on the edge's line); a new hold to the drawn hand (its serial), eased on from where it was drawn.
+// mantleanim (his flat note 2026-12-01: the forearms on the ledge, "also visible when holding weapons"): with the forearms'
+// pose (vr_flat_mantle_arms) and vr_flat_mantle_armed, a hand holding something goes on the ledge too; the client draws it
+// there only where vr_flat_mantle_armed says (third person, or always), its weapon in it (drawnHand's mantlePlant).
 void flatMantleHands(edict_t* ent, Climber& c, const VrMove* move, const Grip& g)
 {
     const glm::vec3 right{-g.ledge.out.y, g.ledge.out.x, 0.f}; // (facing the ledge, away from `out`: his right)
     const float half = 0.5f * za::clamp(vr_flat_mantle_hand_spread.value, 0.f, 32.f);
+    const bool armed = vr_flat_mantle_arms.value != 0.f && vr_flat_mantle_armed.value != 0.f && !c.flatMount;
     for(int h = 0; h < 2; h++)
     {
         Climber::FlatHold& f = c.flatHolds[h];
-        f.on = handEmpty(ent, move, h);
+        f.on = armed || handEmpty(ent, move, h);
         if(!f.on)
         {
             continue;
@@ -3793,7 +3822,7 @@ void flatMantle(edict_t* ent, Climber& c, const VrMove* move, double time)
     c.gruntAt = gruntAt > time ? gruntAt : -1.0;
     c.flatJumpAt = -1.0;
     c.flatMantles++;
-    startMantle(ent, c, g, vec(ent->v.origin), mid, to, eye.z - best->top);
+    startMantle(ent, c, g, vec(ent->v.origin), mid, to, eye.z - best->top, flatMantleDuration(), true);
     flatMantleHands(ent, c, move, g);
 }
 
@@ -4348,7 +4377,7 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
         glm::vec3 mid, to;
         if(findMantle(ent, g, mid, to))
         {
-            startMantle(ent, c, g, vec(ent->v.origin), mid, to, headAbove);
+            startMantle(ent, c, g, vec(ent->v.origin), mid, to, headAbove, flatMantleDuration(), true);
             flatMantleHands(ent, c, &move, g);
             return 1;
         }
@@ -5310,6 +5339,23 @@ struct Pin
     bool rungFound{false};
     glm::vec3 rungAxis{0.f};
     float rungThick{0.f};
+    // (mantleanim) A flatscreen mantle's hand (mantlePlant): its hold's serial, whether it is armed (a weapon in it), the
+    // forearm laid on the ledge (planted: the elbow's and the palm's places), the plant's and the push off's shares
+    // (0..1, eased), and what this frame made of them (the place's weight, the elbow's pull).
+    struct Plant
+    {
+        int serial{-1};
+        bool on{false};      // this frame: the hand is a flat mantle's, posed by mantlePlant
+        bool armed{false};
+        bool planted{false};
+        bool released{false};
+        float plant{0.f}, release{0.f};
+        glm::vec3 elbow{0.f}, palm{0.f};
+        glm::quat turn{1.f, 0.f, 0.f, 0.f}; // the hand's turn planted (palm down, or the weapon level along the ledge)
+        float elbowWeight{0.f};
+        float keep{1.f};     // the hand's weight on the ledge (1 - the push off)
+        float topZ{0.f};     // the ledge's top (the test's elbow check)
+    } plant;
     [[nodiscard]] float eased() const
     {
         return along * along * (3.f - 2.f * along);
@@ -5323,6 +5369,8 @@ struct Pin
 struct Pins
 {
     Pin hand[2];
+    glm::vec3 lean{0.f}; // (mantleanim) the drawn body's lean in over a flat mantle's ledge (mantleLean), eased
+    double leanLast{-1.0};
 };
 [[nodiscard]] Pin* pins()
 {
@@ -5396,6 +5444,132 @@ constexpr float ropeHandSurface = 0.4f; // of its thickness: at least this far (
     glm::mat3 m{front, -up * side, left * side};
     m = glm::mat3_cast(glm::angleAxis(-glm::radians(vr_climb_hand_pitch.value), left)) * m;
     return m * glm::mat3_cast(glm::angleAxis(glm::radians(vr_climb_hand_roll.value) * side, glm::vec3{1.f, 0.f, 0.f}));
+}
+
+// mantleanim (his flat note 2026-12-01, item 6): a flatscreen mantle's hands. "The mantling animation also causes the arms
+// to stretch in a very unnatural way ... try designing it around putting the elbows/forearms on the ledge instead of
+// grabbing it with the fingers to make it more realistic and also visible when holding weapons." The hand holding a
+// weapon or a carried thing (the stats' weapon and carry: held::handEmpty's) is armed.
+constexpr float plantEase = 0.06f;    // seconds the forearm takes to go down onto the ledge
+constexpr float plantRelease = 0.12f; // and the hand to push off it
+constexpr float plantElbowLift = 0.035f; // m (the body's): the elbow joint over the top, its flesh under it
+constexpr float plantPalmLift = 0.02f;   // m: the palm's middle over the top, laid flat
+constexpr float plantFistLift = 0.045f;  // m: an armed fist's, on its side round the weapon's grip
+constexpr float plantPalmAhead = 0.045f; // m: the palm's middle ahead of the wrist
+[[nodiscard]] bool armedHand(int hand)
+{
+    using namespace protocol;
+    const bool main = hand == 1;
+    return cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] != 0 || cl.stats[main ? STAT_QVR_CARRYMAIN : STAT_QVR_CARRYOFF] != 0;
+}
+// Whether this frame's flat mantle (the stats' bit) poses its hands so (vr_flat_mantle_arms), and whether an armed hand
+// is shown on the ledge (vr_flat_mantle_armed: 1 in third person, 2 always).
+[[nodiscard]] bool plantMantle(int bits)
+{
+    return (bits & mantleStatBit) != 0 && flatplay::active() && vr_flat_mantle_arms.value != 0.f;
+}
+[[nodiscard]] bool plantArmedShown()
+{
+    const int mode = static_cast<int>(vr_flat_mantle_armed.value);
+    return mode >= 2 || (mode == 1 && flattp::on());
+}
+
+// The palm laid flat on a ledge whose way out is `out`: down on its top, the fingers in along it (holdTurn's without its
+// looks' turn: no fingers curled over the lip). Mirrored for the off hand.
+[[nodiscard]] glm::mat3 flatPalmTurn(const glm::vec3& out, bool mirrored)
+{
+    const float side = mirrored ? -1.f : 1.f;
+    const glm::vec3 up{0.f, 0.f, 1.f};
+    glm::vec3 front{-out.x, -out.y, 0.f};
+    front = glm::length(front) > 1e-4f ? glm::normalize(front) : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3 left = glm::cross(up, front);
+    return glm::mat3{front, -up * side, left * side};
+}
+
+// The hand on its mantle's hold `at` (on the lip; `out` the way off it), its palm's place (`hold`): reaching, the palm flat
+// on the top just in from the lip; once the shoulder (the body as last posed) is vr_flat_mantle_elbow_rise of the upper
+// arm over the top, the forearm goes down on the ledge (plantEase): the elbow where the upper arm reaches the top from the
+// shoulder (at least vr_flat_mantle_elbow_in in from the lip, under the shoulder along it), the forearm from it towards
+// the hold's place on the lip's line, the palm at its end. Planted it stays: the body rising and going over pushes up on
+// it, the elbow lifting off, and once the shoulder is vr_flat_mantle_release of the arm's length from the wrist the hand
+// pushes off (plantRelease: eased back to its own place). Display only: the mantle's way is the server's. False: not a
+// flat mantle's hand, or the body not posed yet (the hand on the lip as before).
+bool mantlePlant(Pin& pin, int hand, int bits, int serial, const glm::vec3& at, const glm::vec3& out, float dt, glm::vec3& hold)
+{
+    Pin::Plant& p = pin.plant;
+    p.on = false;
+    avatar::Shoulder sh;
+    float upper = 0.f, fore = 0.f;
+    if(!plantMantle(bits) || !avatar::shoulder(hand, sh) || !avatar::armBones(hand, upper, fore) || upper <= 0.f || fore <= 0.f)
+    {
+        p.serial = -1;
+        return false;
+    }
+    if(serial != p.serial)
+    {
+        p = Pin::Plant{};
+        p.serial = serial;
+        p.armed = armedHand(hand);
+    }
+    const glm::vec3 up{0.f, 0.f, 1.f};
+    const glm::vec3 in = qvr::geom::safeNormalize(glm::vec3{-out.x, -out.y, 0.f}, glm::vec3{1.f, 0.f, 0.f});
+    const glm::vec3 lip = glm::cross(up, in); // along the lip
+    const float m = sh.m2w;
+    const float lift = (p.armed ? plantFistLift : plantPalmLift) * m;
+    const glm::vec3 S = sh.joint;
+    p.topZ = at.z;
+    const glm::vec3 reach = at + in * (plantPalmAhead * m) + up * lift;
+    if(!p.planted)
+    {
+        const float elbowZ = at.z + plantElbowLift * m;
+        const float over = S.z - elbowZ;
+        const float outOf = glm::dot(S - at, out); // the shoulder out from the lip, towards the drop
+        const float across = glm::sqrt(za::max(0.f, upper * upper - over * over));
+        const float leastIn = za::clamp(vr_flat_mantle_elbow_in.value, 0.f, 12.f);
+        // (high enough, and near enough for the upper arm to reach the top there -- the body leaning in, mantleLean -- or
+        // past where it could: the push up on the palms at once)
+        if(over >= za::clamp(vr_flat_mantle_elbow_rise.value, 0.f, 1.f) * upper && (across - outOf >= leastIn - 0.5f || over >= 0.95f * upper))
+        {
+            const float elbowIn = za::max(leastIn, across - outOf);
+            p.elbow = at + lip * glm::dot(S - at, lip) + in * elbowIn;
+            p.elbow.z = elbowZ;
+            glm::vec3 way = at + in * (elbowIn + fore) - p.elbow;
+            way.z = 0.f;
+            way = qvr::geom::safeNormalize(way, in);
+            p.palm = p.elbow + way * (fore + plantPalmAhead * m);
+            p.palm.z = at.z + lift;
+            p.planted = true;
+            if(vr_climb_debug.value >= 2.f)
+            {
+                Con_Printf("climb: mantle %s forearm down: shoulder %.1f over, %.1f out; elbow %.1f in; arm %.1f+%.1f; lean %.1f\n",
+                    handName(hand), over, outOf, elbowIn, upper, fore, glm::length(seat::part<Pins>(seat::current(), seat::Part::ClimbPins).lean));
+            }
+        }
+    }
+    if(p.planted)
+    {
+        p.plant = za::min(1.f, p.plant + dt / plantEase);
+        const glm::vec3 wrist = p.palm - qvr::geom::safeNormalize(p.palm - p.elbow, in) * (plantPalmAhead * m);
+        if(!p.released && p.plant >= 1.f &&
+            glm::distance(S, wrist) > za::clamp(vr_flat_mantle_release.value, 0.7f, 1.2f) * (upper + fore))
+        {
+            p.released = true;
+            if(vr_climb_debug.value >= 2.f)
+            {
+                Con_Printf("climb: mantle %s pushes off the ledge\n", handName(hand));
+            }
+        }
+    }
+    if(p.released)
+    {
+        p.release = za::min(1.f, p.release + dt / plantRelease);
+    }
+    const float planted = p.plant * p.plant * (3.f - 2.f * p.plant);
+    p.keep = 1.f - p.release * p.release * (3.f - 2.f * p.release);
+    p.elbowWeight = planted * p.keep;
+    hold = p.planted ? glm::mix(reach, p.palm, planted) : reach;
+    p.on = true;
+    return true;
 }
 
 // (ropes5) The drawn hand's turn gripping a rope whose way up at the hold is `up` (as drawn), the hold's way out (towards
@@ -6043,7 +6217,11 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
     const float dt = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
     pin.last = vr_gametime;
     const int bits = cl.stats[STAT_QVR_CLIMB];
-    if(bits & (1 << hand))
+    // (mantleanim) An armed hand on a flat mantle's ledge is drawn there only where vr_flat_mantle_armed says (in first
+    // person it keeps its weapon where it was).
+    // (pin.plant kept as it was while the hand eases off after the mantle: mantlePlant sets it again on a hold.)
+    const bool armedHidden = plantMantle(bits) && armedHand(hand) && !plantArmedShown();
+    if((bits & (1 << hand)) && !armedHidden)
     {
         const int first = hand ? STAT_QVR_CLIMBMAINX : STAT_QVR_CLIMBOFFX;
         const float yaw = static_cast<float>((bits >> (14 + 8 * hand)) & 255) / yawSteps * glm::two_pi<float>();
@@ -6104,6 +6282,10 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
             pin.thickness = 0.f;
             pin.offset = handOffset(out, hand);
             hold = at + pin.offset;
+            if(mantlePlant(pin, hand, bits, holdSerial, at, out, dt, hold))
+            {
+                pin.offset = hold - at;
+            }
         }
         // (flatfb1124b, his flat note 2026-11-24: "the arms/IK jitter" sliding down) Sliding: the grip kept as it was when
         // the slide began, sliding down with him (its place from the body, its turn), not the server's hold, a tick's step
@@ -6219,7 +6401,8 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
     {
         return 0.f;
     }
-    const float w = pin.weight * pin.weight * (3.f - 2.f * pin.weight);
+    // (mantleanim: a flat mantle's hand pushing off the ledge eases back to its own place by the plant's keep)
+    const float w = pin.weight * pin.weight * (3.f - 2.f * pin.weight) * (pin.plant.on ? pin.plant.keep : 1.f);
 
     // The hand's turn: the hold's (facing it), blended towards the controller's by vr_climb_hand_turn_blend (1: the
     // controller's, as it was), eased in and out with the hand's place.
@@ -6229,7 +6412,16 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
                     onTo = glm::quat_cast(turnOn(pin.toOut, pin.toUp, mirrored, pin.toRung));
     const glm::quat qDrawn = glm::normalize(glm::quat_cast(drawn));
     const glm::quat qHold = glm::normalize(glm::slerp(onFrom, onTo, pin.eased()));
-    const glm::quat qBlend = glm::slerp(qHold, qDrawn, CLAMP(0.f, vr_climb_hand_turn_blend.value, 1.f));
+    glm::quat qBlend = glm::slerp(qHold, qDrawn, CLAMP(0.f, vr_climb_hand_turn_blend.value, 1.f));
+    if(pin.plant.on)
+    {
+        // (mantleanim) The palm laid flat on the top; an armed hand's weapon level along the ledge, held as aimed there
+        // (its controller turned to look along it: the hand's own turn on it).
+        const glm::vec3 up{0.f, 0.f, 1.f};
+        const glm::vec3 in = qvr::geom::safeNormalize(glm::vec3{-pin.toOut.x, -pin.toOut.y, 0.f}, glm::vec3{1.f, 0.f, 0.f});
+        qBlend = glm::normalize(glm::quat_cast(pin.plant.armed ? glm::mat3{in, glm::cross(up, in), up} * handTurn
+                                                               : flatPalmTurn(pin.toOut, mirrored)));
+    }
     rot = axesAngles(glm::mat3_cast(glm::normalize(glm::slerp(qDrawn, qBlend, w))) * glm::transpose(handTurn));
 
     // The palm's middle on the hold (the palm where the hand, so turned, has it).
@@ -6297,8 +6489,81 @@ float qvr::climb::drawnShare(int hand)
     {
         return 0.f;
     }
-    const float w = pins()[hand].weight;
-    return w * w * (3.f - 2.f * w);
+    const Pin& p = pins()[hand];
+    const float w = p.weight;
+    return w * w * (3.f - 2.f * w) * (p.plant.on ? p.plant.keep : 1.f);
+}
+
+float qvr::climb::mantleArms(int hand)
+{
+    if(hand < 0 || hand > 1 || !pins()[hand].plant.on)
+    {
+        return 0.f;
+    }
+    return drawnShare(hand);
+}
+
+float qvr::climb::mantleElbow(int hand, glm::vec3& elbow)
+{
+    if(hand < 0 || hand > 1 || !pins()[hand].plant.on || !pins()[hand].plant.planted)
+    {
+        return 0.f;
+    }
+    elbow = pins()[hand].plant.elbow;
+    return drawnShare(hand) * pins()[hand].plant.elbowWeight;
+}
+
+glm::vec3 qvr::climb::mantleLean(const glm::vec3& head)
+{
+    using namespace protocol;
+    Pins& all = seat::part<Pins>(seat::current(), seat::Part::ClimbPins);
+    const float dt = all.leanLast >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - all.leanLast, 0.1)) : 0.f;
+    all.leanLast = vr_gametime;
+    const int bits = cl.stats[STAT_QVR_CLIMB];
+    glm::vec3 want{0.f};
+    const int h = (bits & 2) ? 1 : 0;
+    if(plantMantle(bits) && flattp::on() && (bits & 3) != 0)
+    {
+        const int first = h ? STAT_QVR_CLIMBMAINX : STAT_QVR_CLIMBOFFX;
+        const float yaw = static_cast<float>((bits >> (14 + 8 * h)) & 255) / yawSteps * glm::two_pi<float>();
+        const glm::vec3 out{za::cos(yaw), za::sin(yaw), 0.f};
+        const glm::vec3 at = glm::vec3{static_cast<float>(cl.stats[first]), static_cast<float>(cl.stats[first + 1]),
+                                 static_cast<float>(cl.stats[first + 2])} /
+                             statScale;
+        // (the shoulders, as last posed less the lean they had, out from the lip: to leanShoulders out of it, near enough
+        // for the elbows to go down on the top, the trunk bent forward over it (vr_flat_mantle_pitch) and the hips back
+        // off the face; going over, less and less. The head's place before the body was first posed.)
+        constexpr float leanShoulders = 2.f;
+        glm::vec3 from = head;
+        if(avatar::Shoulder s0, s1; avatar::shoulder(0, s0) && avatar::shoulder(1, s1))
+        {
+            from = (s0.joint + s1.joint) * 0.5f - all.lean;
+        }
+        const float outOf = glm::dot(from - at, out) - leanShoulders;
+        want = -out * za::clamp(outOf, 0.f, za::clamp(vr_flat_mantle_lean.value, 0.f, 32.f));
+    }
+    constexpr float leanEase = 0.035f; // seconds (time constant): no pop as the mantle starts or ends, in before the shoulders are up
+    all.lean += (want - all.lean) * (dt > 0.f ? za::min(1.f, dt / leanEase) : 0.f);
+    return all.lean;
+}
+
+float qvr::climb::mantleLeanShare()
+{
+    const Pins& all = seat::part<Pins>(seat::current(), seat::Part::ClimbPins);
+    return za::min(1.f, glm::length(all.lean) / za::max(1.f, za::clamp(vr_flat_mantle_lean.value, 0.f, 32.f)));
+}
+
+bool qvr::climb::mantlePlanted(int hand, glm::vec3& elbow, float& top, float& share)
+{
+    if(hand < 0 || hand > 1 || !pins()[hand].plant.on || !pins()[hand].plant.planted)
+    {
+        return false;
+    }
+    const Pin::Plant& p = pins()[hand].plant;
+    elbow = p.elbow;
+    top = p.topZ;
+    share = p.plant * p.keep;
+    return true;
 }
 
 bool qvr::climb::drawnPalm(int hand, glm::vec3& palm)

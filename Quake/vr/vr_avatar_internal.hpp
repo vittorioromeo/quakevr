@@ -263,6 +263,7 @@ enum class PitchSource : int
     Swim,  // fully under water, off the bottom (vr_body_swim_tilt)
     Prone, // lying down (vr_prone: the server's box, vr_hull.cpp isProne), the legs on the floor behind
     Slide, // flat-screen sliding (vr_flat_slide: vr_flatmove.cpp), the trunk leant back, the legs out in front
+    Mantle, // (mantleanim) a flat-screen mantle seen in third person: the trunk forward over the ledge (vr_flat_mantle_pitch)
 };
 
 struct BodyPitch

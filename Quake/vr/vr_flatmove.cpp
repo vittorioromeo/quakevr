@@ -213,6 +213,17 @@ struct MantleTest
     int empty{-1};     // and the hands empty as it started (climb::handFree), the same bits
     float fovPeak{1.f}; // the speed FOV's widest while it mantled (vr_flat_mantle_fov_bonus)
     bool fovBack{false}; // a mantle's widening to see eased back before the next jump
+    // (mantleanim) The arms while it mantled (vr_climb.cpp mantlePlant; the body drawn): the most each arm's IK stretched
+    // and its wrist was off the arm while its hand was on the ledge; each planted elbow's nearest to its place on the ledge
+    // (as posed) and its height over the top there; whether each hand's forearm went down at all.
+    float maxStretch[2]{1.f, 1.f};
+    float maxGap[2]{0.f, 0.f};
+    float elbowOff[2]{1e9f, 1e9f};
+    float elbowOver[2]{0.f, 0.f};
+    bool planted[2]{false, false};
+    int armFrames{0};
+    int shotEvery{0}; // vr_flatmantle_test <case> <frames>: a screenshot every that many frames while it mantles (a frame strip)
+    int shotFrame{0};
 };
 
 // vr_flatladder_test (maps/vrtutorial.bsp): its lesson 3 ladder walked into and climbed to the top, climbed down from
@@ -2009,6 +2020,15 @@ void mantleTestFrame()
             t.airborne = false;
             t.onLedge = 0;
             t.empty = -1;
+            for(int h = 0; h < 2; h++)
+            {
+                t.maxStretch[h] = 1.f;
+                t.maxGap[h] = 0.f;
+                t.elbowOff[h] = 1e9f;
+                t.elbowOver[h] = 0.f;
+                t.planted[h] = false;
+            }
+            t.armFrames = 0;
             Cbuf_InsertText("+jump\n");
             next(3);
         }
@@ -2028,6 +2048,44 @@ void mantleTestFrame()
             t.onLedge |= cl.stats[protocol::STAT_QVR_CLIMB] & 3;
             t.fovPeak = za::max(t.fovPeak, flatspeedfov::multiplier());
         }
+        // (mantleanim) The arms: while each hand is on the ledge (and easing off it), its stretch and wrist; planted, its
+        // elbow against its place on the top.
+        if(t.shotEvery > 0 && (mantling || climb::mantleArms(0) > 0.f || climb::mantleArms(1) > 0.f) && t.shotFrame++ % t.shotEvery == 0)
+        {
+            Cbuf_AddText("screenshot\n");
+        }
+        if(avatar::Skeleton sk; avatar::skeleton(sk))
+        {
+            for(int h = 0; h < 2; h++)
+            {
+                if(climb::mantleArms(h) <= 0.f)
+                {
+                    continue;
+                }
+                t.armFrames++;
+                // (an arm past the mantle's stretch: each such frame, for the failure's story)
+                if(avatar::armStretched(h) > za::clamp(vr_flat_mantle_arm_stretch.value, 1.f, 1.5f) + 0.005f)
+                {
+                    Con_Printf("flatmantle: arm %.3f %s: on it %.2f, stretch x%.3f, wrist off %.2f, elbow %.1f over the feet\n", now,
+                        h ? "main" : "off", climb::mantleArms(h), avatar::armStretched(h), avatar::armWristGap(h),
+                        sk.elbow[h].z - (pl->v.origin[2] + pl->v.mins[2]));
+                }
+                t.maxStretch[h] = za::max(t.maxStretch[h], avatar::armStretched(h));
+                t.maxGap[h] = za::max(t.maxGap[h], avatar::armWristGap(h));
+                glm::vec3 elbow{0.f};
+                float top = 0.f, share = 0.f;
+                if(climb::mantlePlanted(h, elbow, top, share) && share >= 0.5f)
+                {
+                    t.planted[h] = true;
+                    const float off = glm::distance(sk.elbow[h], elbow);
+                    if(off < t.elbowOff[h])
+                    {
+                        t.elbowOff[h] = off;
+                        t.elbowOver[h] = sk.elbow[h].z - top;
+                    }
+                }
+            }
+        }
         t.frames = t.airborne && ground && !mantling ? t.frames + 1 : 0;
         if(t.frames >= 5)
         {
@@ -2041,11 +2099,32 @@ void mantleTestFrame()
             testCheck(t.tally, tag, ok, line);
             if(mantled)
             {
-                // The empty hands on the ledge, the others not (his notes 2026-11-08).
-                const int want = za::max(t.empty, 0);
+                // The empty hands on the ledge, the others not (his notes 2026-11-08); with the forearms' pose and
+                // vr_flat_mantle_armed, all of them (mantleanim: the client draws an armed one where that says).
+                const bool allOn = vr_flat_mantle_arms.value != 0.f && vr_flat_mantle_armed.value != 0.f;
+                const int want = allOn ? 3 : za::max(t.empty, 0);
                 q_snprintf(line, sizeof(line), "lip %.0f: hands on the ledge off %d main %d (empty: off %d main %d)", k.lip,
                     t.onLedge & 1, (t.onLedge >> 1) & 1, za::max(t.empty, 0) & 1, (za::max(t.empty, 0) >> 1) & 1);
                 testCheck(t.tally, tag, t.empty >= 0 && t.onLedge == want, line);
+                // (mantleanim) The arms, the body drawn and the forearms' pose on: each arm within the mantle's IK stretch
+                // (vr_flat_mantle_arm_stretch) and its wrist on it; each planted elbow on the ledge's top (its joint
+                // within 3 units over it: the flesh's 1.3 under it) and at its place there.
+                if(t.armFrames > 0 && vr_flat_mantle_arms.value != 0.f)
+                {
+                    const float cap = za::clamp(vr_flat_mantle_arm_stretch.value, 1.f, 1.5f) + 0.005f;
+                    q_snprintf(line, sizeof(line), "lip %.0f: arms within the IK limit x%.2f: stretch off x%.3f main x%.3f, wrist off the arm %.2f %.2f",
+                        k.lip, cap - 0.005f, t.maxStretch[0], t.maxStretch[1], t.maxGap[0], t.maxGap[1]);
+                    testCheck(t.tally, tag, t.maxStretch[0] <= cap && t.maxStretch[1] <= cap && t.maxGap[0] < 0.5f && t.maxGap[1] < 0.5f, line);
+                    bool elbowsOk = t.planted[0] || t.planted[1];
+                    for(int h = 0; h < 2; h++)
+                    {
+                        elbowsOk = elbowsOk && (!t.planted[h] || (t.elbowOff[h] <= 2.f && t.elbowOver[h] >= -0.5f && t.elbowOver[h] <= 3.f));
+                    }
+                    q_snprintf(line, sizeof(line), "lip %.0f: elbows on the ledge at the plant: off %s %.1f over the top (%.1f from its place), main %s %.1f (%.1f)",
+                        k.lip, t.planted[0] ? "planted" : "not", t.elbowOver[0], t.elbowOff[0] < 1e8f ? t.elbowOff[0] : -1.f,
+                        t.planted[1] ? "planted" : "not", t.elbowOver[1], t.elbowOff[1] < 1e8f ? t.elbowOff[1] : -1.f);
+                    testCheck(t.tally, tag, elbowsOk, line);
+                }
                 // The FOV kick (the speed FOV on): wider while it mantled, at least half the extra (its ease in).
                 const float extra = za::clamp(vr_flat_mantle_fov_bonus.value, 0.f, 0.5f);
                 if(vr_flat_speed_fov.value != 0.f && extra > 0.f)
@@ -2084,6 +2163,10 @@ void mantleTest_f()
     {
         client.mantleTest.only = za::max(0, Q_atoi(Cmd_Argv(1)));
         client.mantleTest.index = client.mantleTest.only;
+    }
+    if(Cmd_Argc() > 2)
+    {
+        client.mantleTest.shotEvery = za::max(0, Q_atoi(Cmd_Argv(2)));
     }
 }
 

@@ -34,8 +34,8 @@
 #   mantle vr_flatmantle_test in vrmantle (Misc/quakevr/climb/make_vrmantle_map.py): a jump at each block, the jump key
 #          held, looking up 35 degrees (vr_flat_mantle_look 30): mantled onto the 48, 64, 80 and 96 high ones, not the 128 and 160 ones; looking up
 #          only 20 at the 64 one, no mantle (vr_climb.cpp flatMantle). Each mantle: its empty hands on the ledge (the
-#          drawn hands' hold bits, STAT_QVR_CLIMB), the others not (flatMantleHands): both hands empty, both; then the
-#          64 one alone with a gun in the main hand (the off hand on it), and dual wielding (none).
+#          drawn hands' hold bits, STAT_QVR_CLIMB), the others not (flatMantleHands; mantleanim: the armed ones too, vr_flat_mantle_armed): both hands empty, both; then the
+#          64 one alone with a gun in the main hand (the off hand on it), and dual wielding (both).
 #   sights e1m1, the shotgun on the ironsight: the sights on the drawn ray upright, leant right, leant right crouched
 #          and leant left (vr_flat_sight_check), and the shot along the view (flataim).
 #   keys   E and Q lean (vr_mock_key), 3 swaps the hands, R reloads (not a grab: mouse 4 alone force-grabs); an old config's binds on E and 3 do not run
@@ -133,7 +133,7 @@ out=$(tb_run_sh "${N[@]}" -QuitOn "^flatmantle: [0-9]+ passed" -Timeout 120 -Fil
 echo "$out" | grep -a "^flatmantle.*FAIL"
 expect_verdict "$out" "flatmantle" "mantle: after a jump, looking up 35, onto ledges 48..96 high; not 128 or 160, nor looking up only 20"
 check $([ "$(echo "$out" | grep -ac "^flatmantle: PASS lip [0-9]*: hands on the ledge off 1 main 1")" = 4 ] && echo 1 || echo 0) "mantle: both hands empty, both on the ledge at each of the 4 mantles"
-for lo in "154; wait5; impulse 170|off 1 main 0|a gun in the main hand: the off hand alone" "152; wait5; impulse 172|off 0 main 0|dual wielding: no hand"; do
+for lo in "154; wait5; impulse 170|off 1 main 1|a gun in the main hand: both (mantleanim: the armed hand too, vr_flat_mantle_armed)" "152; wait5; impulse 172|off 1 main 1|dual wielding: both (the armed hands too)"; do
     out=$(tb_run_sh "${N[@]}" -QuitOn "^flatmantle: [0-9]+ passed" -Timeout 120 -Filter "^flatmantle" \
         -Script "map vrmantle; wait60; god; notarget; impulse ${lo%%|*}; wait20; vr_flatmantle_test 1; wait3000; toggleconsole; quit" 2>&1)
     rest=${lo#*|}

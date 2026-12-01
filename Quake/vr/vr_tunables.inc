@@ -2423,6 +2423,16 @@ QVR_TUNABLE(vr_flat_wall_arm_keep, "9") // a wall pushes a hipfire gun back towa
 QVR_TUNABLE(vr_flat_wall_fold, "5") // in the wall state (a hipfire gun pushed back or tilted at a wall) the arm may fold further, to this far from the shoulder (0..20 units; more than vr_flat_wall_arm_keep: no further), the stock to the chest; less: the gun comes nearer the eyes, more: it tilts more
 QVR_TUNABLE(vr_flat_wall_margin, "4") // a hipfire gun, and the hand on it, counts as clear of a wall only this far off it: the push back and the tilt start this much sooner (0..24 units; 0: only once in it)
 QVR_TUNABLE(vr_flat_mantle_hand_spread, "14") // flatscreen mantle: the hands on the ledge this far apart along its lip (units, 0..32: about his shoulders' width)
+QVR_TUNABLE(vr_flat_mantle_duration, "0.45") // mantleanim (his flat note 2026-12-01: "a tad slower"): seconds the flatscreen mantle's way up and over takes (0.2..1; the headset's stays 0.3, as it was here)
+QVR_TUNABLE(vr_flat_mantle_push_share, "0.5") // mantleanim: the share of a flatscreen mantle's time (0..0.9) its push up takes: the shoulders from its top to an arm's length over it, the elbows down and the push on the palms (vr_climb.cpp startMantle); the pull up to it and the roll over quicker. 0: even, as before
+QVR_TUNABLE(vr_flat_mantle_arms, "1") // mantleanim: the flatscreen mantle's arms: 1 the forearms laid on the ledge, the elbows on its top, then a push up on the palms (vr_climb.cpp mantlePlant); 0 the hands gripping the lip, as before
+QVR_TUNABLE(vr_flat_mantle_armed, "1") // mantleanim: a hand holding a weapon in a flatscreen mantle: 1 its forearm on the ledge too, the weapon in it, seen in third person (vr_flat_tp); 2 in first person too; 0 it keeps its weapon pose
+QVR_TUNABLE(vr_flat_mantle_elbow_rise, "0.3") // mantleanim: the elbows go down on the ledge once the shoulders are this share of the upper arm over its top (0..1; 0 at once level with it)
+QVR_TUNABLE(vr_flat_mantle_elbow_in, "1.5") // mantleanim: units the elbows lie at least in from the ledge's lip (0..12)
+QVR_TUNABLE(vr_flat_mantle_arm_stretch, "1.04") // mantleanim: the most the arms' IK stretches while the hands are on the ledge (1..1.5; vr_body_arm_stretch elsewhere): past it the hands push off
+QVR_TUNABLE(vr_flat_mantle_lean, "24") // mantleanim: in third person the drawn body leans in over the ledge by up to this (units, 0..32): the shoulders near its lip as it rises (the box's middle is 16 off its face), going over with the body (display only)
+QVR_TUNABLE(vr_flat_mantle_pitch, "30") // mantleanim: and its trunk forward by this (degrees, 0..60) about the neck, the chest over the top, the hips back off the face
+QVR_TUNABLE(vr_flat_mantle_release, "1.04") // mantleanim: the planted hands push off once the shoulder is this share of the arm's full length from the wrist (0.7..1.2; 1.04: straightened to vr_flat_mantle_arm_stretch)
 QVR_TUNABLE(vr_flat_ladder_speed, "100") // flatscreen ledge ladder (vr_flat_ladder): how fast he climbs up or down it (units/s, 20..400)
 QVR_TUNABLE(vr_flat_ladder_look_down, "35") // flatscreen ledge ladder: looking down further than this (degrees, 0..90), forward climbs down
 QVR_TUNABLE(vr_flat_ladder_push, "120") // flatscreen ledge ladder: jump pushes off it at this speed away from it (units/s, 0..600; and half that up)
