@@ -1,0 +1,86 @@
+// QVR: IN_Pads_f and the tests' mock pads (IN_MockPad*, vr_seat_test).
+// Moved as it was out of in_sdl.c, which includes this file at the same place (one translation unit: the
+// same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
+
+/*
+================
+IN_Pads_f -- QVR (splitscreen)
+
+in_pads: the controllers open and the seat each drives (Debug menu: Splitscreen pads)
+================
+*/
+static void IN_Pads_f (void)
+{
+	int k, seat;
+	const joypad_t *pad;
+
+	Con_Printf ("%d seat(s) in play; seat 1: keyboard and mouse\n", CL_SeatsInPlay ());
+	for (k = 0; k < MAX_JOYPADS; k++)
+	{
+		pad = &joy_pads[k];
+		seat = IN_PadSeat (k);
+		if (!pad->controller && !pad->mock)
+			Con_Printf ("pad %d: -\n", k + 1);
+		else
+			Con_Printf ("pad %d: %s (device %d)%s, %s%s\n", k + 1, pad->mock ? "mock pad" : pad->name, pad->device,
+				k == 0 ? ", the Options menu's" : "", seat < 0 ? "drives no seat" : "drives seat ",
+				seat < 0 ? "" : va ("%d", seat + 1));
+	}
+}
+
+/*
+================
+IN_MockPad, IN_MockPadButton, IN_MockPadAxes -- QVR (vr_seat_test)
+
+A pad without a controller, its buttons and sticks set by the test, polled by IN_Commands as a real one is. split12: a
+real controller plugged in at k is stood in for while the mock is on (its reads are the mock's: every read takes
+mockbuttons / mockaxes when pad->mock), so the tests run the same with a controller attached (the seat tests' pad 0 was
+the plugged-in one, its stick at rest).
+================
+*/
+void IN_MockPad (int k, qboolean on)
+{
+	joypad_t *pad;
+
+	if (k < 0 || k >= MAX_JOYPADS)
+		return;
+	pad = &joy_pads[k];
+	if (pad->controller)
+	{
+		pad->mock = on;
+		memset (&pad->mockbuttons, 0, sizeof (pad->mockbuttons));
+		memset (&pad->mockaxes, 0, sizeof (pad->mockaxes));
+		return;
+	}
+	memset (pad, 0, sizeof (*pad));
+	pad->instanceid = -1;
+	pad->device = -1;
+	pad->seat = -1;
+	pad->mock = on;
+	if (on)
+		q_strlcpy (pad->name, "mock pad", sizeof (pad->name));
+}
+
+void IN_MockPadButton (int k, int button, qboolean down)
+{
+	if (k >= 0 && k < MAX_JOYPADS && button >= 0 && button < SDL_CONTROLLER_BUTTON_MAX)
+		joy_pads[k].mockbuttons.buttondown[button] = down;
+}
+
+void IN_MockPadAxes (int k, float lx, float ly, float rx, float ry)
+{
+	if (k < 0 || k >= MAX_JOYPADS)
+		return;
+	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_LEFTX] = lx;
+	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_LEFTY] = ly;
+	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_RIGHTX] = rx;
+	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_RIGHTY] = ry;
+}
+
+void IN_MockPadTriggers (int k, float left, float right)
+{
+	if (k < 0 || k >= MAX_JOYPADS)
+		return;
+	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERLEFT] = left;
+	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERRIGHT] = right;
+}
