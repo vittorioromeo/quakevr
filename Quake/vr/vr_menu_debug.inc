@@ -1202,6 +1202,7 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flat_visor_fx fog 2: the visor fogs up as under water for two seconds, then clears as after "
                   "surfacing."),
         row(opt::vr_flatplay_debug),
+        row(opt::vr_flat_kick_debug),
         command("Flatscreen Reload Report", "vr_flatreload_report")
             .help("vr_flatreload_report: each hand's reload trip as drawn (the server's bit, the share of the way to the hip, "
                   "which hip, the hand's distance from it, its pitch and hotspot) and R's presses."),
@@ -1303,6 +1304,11 @@ za::Vector<Item> pageDebugReports()
                   "downed grunt stomped for a punch's damage and less stamina than a kick; a standing grunt in front not "
                   "stomped; a corpse stomped; just under the threshold a front kick. Ends \"flat_kick_stomp_test: N passed, M "
                   "failed\"."),
+        command("Front Kick Spot Test", "map vrtesthall; god; notarget; vr_flat_kick_spot_test")
+            .help("vr_flat_kick_spot_test: flat-screen, Show Front Kick Spot's prediction against the game's kicks: a grunt in "
+                  "the torso aim's range but past the sweep's reach (missed, as foretold), one close (hit, as foretold, at the "
+                  "aim's height); looking down, the stomp's spot; nothing ahead, no body; the marker drawn. Ends "
+                  "\"flat_kick_spot_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),
