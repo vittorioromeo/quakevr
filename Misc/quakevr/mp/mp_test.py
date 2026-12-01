@@ -4438,6 +4438,22 @@ def meleearc_status(inst):
             int(re.search(r"remote wanted (\d)", line).group(1)))
 
 
+def coopspawn(s):
+    """(coopspawn, 2026-12-01; beta7: on vrtesthall a joining player telefragged the host) A listen host A on vrtesthall
+    (one info_player_start, no coop start), seat 2 joined on A's machine (a mock pad) and B a remote client, none moved
+    off the start first: A's vr_coop_spawn_test 3 2 (Quake/vr/vr_seatlocal.cpp) judges the three once in: nobody
+    telefragged, each within 160 units of the start, no two overlapping."""
+    srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1; vr_coop_spawn_test 3 2")
+    _, verdict = srv.wait(r"coop_spawn_test: \d+ passed, \d+ failed", 120, 0, "A's vr_coop_spawn_test verdict")
+    fails = [l.strip() for l in srv.lines if "coop_spawn_test: FAIL" in l]
+    passes = [l.strip() for l in srv.lines if "coop_spawn_test: PASS" in l and "units from a start" in l]
+    s.note("A's vr_coop_spawn_test: %s | %s" % (verdict.strip(), " | ".join(passes)))
+    s.check("host, local seat 2 and remote B: nobody telefragged, all beside the one start (vr_coop_spawn_test 3 2)",
+            not fails and re.search(r": \d+ passed, 0 failed", verdict) is not None, "; ".join(fails) or verdict.strip())
+    tele = srv.find(r"was telefragged by")  # (the obituary; the test's own PASS lines say "not telefragged")
+    s.check("no 'was telefragged by' line on the host", tele is None, str(tele))
+
+
 def meleearcs(s):
     """(mparcs) Show Melee Arcs' armed humanoids' swings on a remote client: a listen host A on vrtesthall, B (a remote
     client) turns his own Show Melee Arcs on (the server learns he draws them: "vr_meleearcs_want 1"); A's QC test
@@ -11629,6 +11645,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             botgrab(s)
         elif test == "mp_meleearcs":
             meleearcs(s)
+        elif test == "mp_coopspawn":
+            coopspawn(s)
         elif test == "mp_beastmp":
             beastmp(s, True)
         elif test == "mp_beastmp_dedicated":
@@ -11737,6 +11755,7 @@ SUITE = [
     ("mp_botrevolver", ()),
     ("mp_debugviz", ()),
     ("mp_meleearcs", ()),
+    ("mp_coopspawn", ()),
     ("mp_beastmp", ()),
     ("mp_debugviz_listen", ()),
     ("mp_wristscore", ()),
@@ -11768,7 +11787,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"])
+    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -11837,7 +11856,7 @@ def main_run(args):
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)

@@ -33,6 +33,7 @@ Flat-screen: in third person, jump at a block looking up with the jump held: the
 Flat-screen: the same mantle in third person holding a gun in one hand, then two guns: the armed forearms go on the ledge too, the guns in the hands, and go back to aiming after; in first person the guns stay where they were. {tags:flatscreen,weapons} {test:flat_mantle_arms}
 Flat-screen: DLSS Quality and Frame Generation 2x still work with the new qvr_dlss.dll (no NVIDIA library inside); the console shows no NGX error {tags:flatscreen} {test:dlss}
 Flat-screen: Upscaling DLSS, Frame Generation 2x with an FPS limit of 120: the FPS counter shows about 240 (twice Off's) and motion is smoother, never lower than Off; the DLSS 5 row is gone {tags:flatscreen} {test:flat_dlss_aa}
+Flat-screen or VR: co-op on vrtesthall (one start): a second local seat and a remote client spawn beside the start, the host not telefragged {tags:multiplayer,splitscreen,vr,flatscreen} {test:coop_spawn}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
