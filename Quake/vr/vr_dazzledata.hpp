@@ -51,4 +51,13 @@ struct Shield
 // The shield's extra IK stretch now (agShieldSend: the hints PF_agpose set).
 [[nodiscard]] float stretchNow(int kind, int set, bool melee);
 
+// The shield only while the body is upright (his words 2026-12-01, item 18; ROUND26.md "dazzleup"): how high an armed
+// humanoid's head is in frame `frame` of its model (the server's sv.models[modelIndex], a Quake MDL), over its feet, as a
+// share of its standing frame's (`standFrame`): 1 standing, about 0.5 in a grunt's fall to its knees, near 0 lying. Its
+// head: the standing frame's vertices within `radius` of `eye` (its model's space: x forward, y left, z up; QC's vr_am_eye),
+// followed into `frame`. 1 when not known (no such model or frame, no vertex there).
+[[nodiscard]] float headHeightShare(int modelIndex, int frame, int standFrame, const glm::vec3& eye, float radius);
+// Its model's frames (0: not a Quake MDL on the server).
+[[nodiscard]] int frameCount(int modelIndex);
+
 } // namespace qvr::dazzledata

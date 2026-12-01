@@ -238,7 +238,7 @@ Quake VR ships its own DLSS module, `qvr_dlss.dll` (our MIT code, in the package
 `nvngx_*.dll`; `make_release.ps1` refuses a zip with one). The Options page's "NVIDIA DLSS (downloads from NVIDIA)" box
 (PC installs only) is **unticked by default** (`NvidiaDlss.OnByDefault`); NVIDIA's terms are shown with it (a summary and
 the link to `LICENSE.txt` at the SDK tag), and ticking it accepts them. Ticked, after the mods, `nvngx_dlss.dll` of
-DLSS SDK 310.9.16 (the release `qvr_dlss.dll` is built against) is downloaded from NVIDIA's own GitHub
+DLSS SDK 310.9.16 (the runtime `qvr_dlss.dll` is tested with; the module itself has no NVIDIA code) is downloaded from NVIDIA's own GitHub
 (`raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/lib/Windows_x86_64/rel/nvngx_dlss.dll`, then github.com's raw link),
 checked (pinned: 58,956,912 bytes, SHA-256 `d00b5b0a...123e`, then NVIDIA Corporation's valid Authenticode signature:
 anything else is refused and nothing placed), and put beside `ironwail.exe`, recorded in install.json as component

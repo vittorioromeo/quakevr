@@ -7,9 +7,7 @@
 
 struct qgv_vr_armedgrunt_dazzle_test
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[1];
+	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
 	int _32[27];
@@ -38,7 +36,13 @@ struct qgv_vr_armedgrunt_dazzle_test
 	float cvarh_vr_agrunt_test_kind; // 1781
 	int _1782[34830];
 	game::Str vr_am_spawnname; // 36612
-	int _36613[2780];
+	int _36613[15];
+	float vr_am_f_stand; // 36628
+	int _36629[1];
+	float vr_am_f_run; // 36630
+	int _36631[43];
+	float vr_am_arm; // 36674
+	int _36675[2718];
 	float vr_agt_step; // 39393
 	int _39394[4];
 	game::Ent vr_agt_grunt; // 39398

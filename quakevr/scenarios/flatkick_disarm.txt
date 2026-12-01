@@ -1,0 +1,9 @@
+# flatkick_disarm: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: the front kick and the
+# jumping kick on an armed grunt's gun knock it out of its hands, as a punch on it does, and still shove the grunt
+# (ROUND26.md "kickmelee"; vr_flat_kick_disarm_test).
+title Flat-screen: kicking a grunt's gun out of its hands
+map vrtesthall
+god
+notarget
+spawn "Grunt" 96 0
+hint Walk up to the grunt and kick (middle mouse button) at its gun: the gun should fly out of its hands as when you punch it, and the grunt is still shoved back. Try a jumping kick too (it strikes a little harder). With the grunt aware of you (notarget off) its raised guard sometimes parries the kick instead, as it parries punches. Front Kick: Strike Speed (Debug > Tunables) sets how hard the foot strikes.

@@ -7,9 +7,7 @@
 
 struct qgv_vr_run_test
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[1];
+	int _0[30];
 	game::Ent world; // 30
 	int _31[3];
 	game::Str mapname; // 34
