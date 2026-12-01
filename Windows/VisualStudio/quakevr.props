@@ -358,6 +358,7 @@
       ..\..\Quake\vr\vr_flatkick.cpp;
       ..\..\Quake\vr\vr_flatkick_disarm.cpp;
       ..\..\Quake\vr\vr_flatkick_jump.cpp;
+      ..\..\Quake\vr\vr_flatkick_tilt.cpp;
       ..\..\Quake\vr\vr_flatleanpose.cpp;
       ..\..\Quake\vr\vr_flatlegsweep.cpp;
       ..\..\Quake\vr\vr_flatlook.cpp;
