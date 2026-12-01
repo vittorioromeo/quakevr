@@ -867,6 +867,41 @@ void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt)
     }
 }
 
+const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played)
+{
+    played = 0;
+    volume *= master();
+    if(volume <= 0.f || !sv.active)
+    {
+        return "";
+    }
+    // The texture under the foot: into the wall's face from just off it (grab's walk, along the facing).
+    const int index = wallEnt ? static_cast<int>(wallEnt->v.modelindex) : 1;
+    const qmodel_t* m = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    const glm::vec3 local = wallEnt ? at - geom::vec(wallEnt->v.origin) : at;
+    const msurface_t* s = surfaceOnSegment(m, local + normal * 4.f, local - normal * 12.f);
+    const char* texture = s && s->texinfo && s->texinfo->texnum >= 0 && s->texinfo->texnum < m->numtextures &&
+                                  m->textures[s->texinfo->texnum]
+                              ? m->textures[s->texinfo->texnum]->name
+                              : "";
+    const GrabKind kind = grabKindOf(texture);
+    const int k = static_cast<int>(kind);
+    // The boot's knock (a medium wood or metal knock, a heavy soft thud on stone) and the material's own tap over it,
+    // from the world at the contact.
+    const int mat = static_cast<int>(kind == GrabKind::Wood ? Material::Wood : kind == GrabKind::Metal ? Material::Metal : Material::Soft);
+    const int weight = kind == GrabKind::Stone ? 2 : 1;
+    played += emit(0, 0, pick(impactSets[mat][weight], state.impacts[mat][weight]), volume, 1.f, at, jitter()) ? 1 : 0;
+    played += emit(0, 0, pick(grabSets[k], state.grabs[k]), volume * 0.6f, 1.f, at, jitter()) ? 1 : 0;
+    const char* name = kind == GrabKind::Wood ? "wood" : kind == GrabKind::Metal ? "metal" : "stone";
+    if(debug())
+    {
+        Con_Printf("physsound: %.2f %d kicks off a wall of %s (%s): %s, volume %.2f, %d sounds\n", qcvm->time,
+            player ? NUM_FOR_EDICT(player) : 0, texture[0] ? texture : "?", wallEnt ? PR_GetString(wallEnt->v.classname) : "the world",
+            name, volume, played);
+    }
+    return name;
+}
+
 namespace
 {
 

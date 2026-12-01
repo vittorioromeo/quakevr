@@ -1457,6 +1457,123 @@ bool mantleStep(Mantle& m, float dt, float* out)
 
 namespace
 {
+// Wall jumps (vr_walljump.hpp), after the jump: the press and the wall remembered, the jump off it when both are within
+// the window of each other. `onground`: at the move's start (the ground's jump has the press then).
+void wallJumpStep(Body& b, const Input& in, const Rules& r, bool onground, MoveNotes* notes)
+{
+    walljump::State& w = b.wallJump;
+    const walljump::Tuning& t = r.wallJump;
+    const float dt = static_cast<float>(in.dt);
+    const bool press = in.jump && !w.jumpWas;
+    w.jumpWas = in.jump;
+    w.pressAgo = za::min(w.pressAgo + dt, walljump::never);
+    w.wallAgo = za::min(w.wallAgo + dt, walljump::never);
+    w.cooldown = za::max(0.f, w.cooldown - dt);
+    if(!t.on || r.jumpSpeed <= 0.f || onground || (b.flags & FL_ONGROUND))
+    {
+        // On the ground (or off): a new airtime, nothing pending.
+        w.used = 0;
+        w.pressAgo = w.wallAgo = walljump::never;
+        return;
+    }
+    if(b.waterLevel >= 2 || (b.flags & FL_WATERJUMP) || r.crawl || b.grapple.on)
+    {
+        return; // (swimming, a water jump out, crawling, on a grappling rope: not his to kick off)
+    }
+    if(press)
+    {
+        w.pressAgo = 0.f;
+    }
+    // A wall near: along his way, the stick's and back at the wall last met, the nearest.
+    vec3_t steer, forward, right, up;
+    VectorCopy(in.steer, steer);
+    steer[PITCH] = steer[ROLL] = 0.f;
+    AngleVectors(steer, forward, right, up);
+    glm::vec2 wish{forward[0] * in.forward + right[0] * in.side, forward[1] * in.forward + right[1] * in.side};
+    const float wishLen = glm::length(wish);
+    wish = wishLen > 1.f ? wish / wishLen : glm::vec2{0.f};
+    const glm::vec2 vel{b.velocity[0], b.velocity[1]};
+    const float speed = glm::length(vel);
+    const glm::vec2 dirs[3] = {speed > 1.f ? vel / speed : glm::vec2{0.f}, wish,
+        w.wallAgo < walljump::never ? -glm::vec2{w.normal[0], w.normal[1]} : glm::vec2{0.f}};
+    const float reach = za::clamp(t.reach, 0.f, 64.f);
+    const float sameCos = za::cos(glm::radians(za::clamp(t.sameWall, 0.f, 180.f)));
+    float best = 2.f;
+    glm::vec2 met{0.f};
+    for(const glm::vec2& d : dirs)
+    {
+        if(reach <= 0.f || glm::dot(d, d) < 0.5f)
+        {
+            continue;
+        }
+        const vec3_t end{b.origin[0] + d.x * reach, b.origin[1] + d.y * reach, b.origin[2]};
+        const trace_t tr = b.traceWorld(b.origin, end);
+        if(tr.startsolid || tr.allsolid || tr.fraction >= 1.f || tr.fraction >= best || za::fabs(tr.plane.normal[2]) >= 0.7f)
+        {
+            continue; // (none, or a floor or ceiling: a wall is steeper than any floor)
+        }
+        const glm::vec2 n{tr.plane.normal[0], tr.plane.normal[1]};
+        const float nl = glm::length(n);
+        if(nl < 1e-3f)
+        {
+            continue;
+        }
+        if(w.used > 0 && t.sameWall > 0.f && glm::dot(n / nl, glm::vec2{w.lastNormal[0], w.lastNormal[1]}) >= sameCos)
+        {
+            continue; // (the wall he last jumped off: once a wall an airtime)
+        }
+        best = tr.fraction;
+        met = n / nl;
+    }
+    if(best < 2.f)
+    {
+        // Met: a new contact (none lately, or another wall) takes his way in now; the same one keeps the way that went
+        // into it hardest (once he is against it, his way along it is what is left).
+        const bool fresh = w.wallAgo > t.window || glm::dot(met, glm::vec2{w.normal[0], w.normal[1]}) < 0.9f;
+        if(fresh || glm::dot(vel, met) < glm::dot(glm::vec2{w.inVel[0], w.inVel[1]}, met))
+        {
+            w.inVel[0] = vel.x;
+            w.inVel[1] = vel.y;
+        }
+        w.normal[0] = met.x;
+        w.normal[1] = met.y;
+        w.wallAgo = 0.f;
+    }
+    if(w.pressAgo > t.window || w.wallAgo > t.window || w.cooldown > 0.f || w.used >= t.most ||
+        (t.stamina > 0.f && b.staminaLeft + 1e-3f < t.stamina))
+    {
+        return;
+    }
+    // Off the wall: the bounce, the stick and the look mixed (walljump::bankShot), a little up.
+    const float yaw = glm::radians(in.view[YAW]);
+    const float look[2] = {za::cos(yaw), za::sin(yaw)};
+    const float wishF[2] = {wish.x, wish.y};
+    float out[2];
+    walljump::bankShot(t, w.inVel, w.normal, wishF, look, out);
+    walljump::Kick k;
+    k.normal = glm::vec3{w.normal[0], w.normal[1], 0.f};
+    k.at = glm::vec3{b.origin[0], b.origin[1], b.origin[2]};
+    k.inVel = glm::vec3{w.inVel[0], w.inVel[1], 0.f};
+    k.wish = glm::vec3{wish, 0.f};
+    k.look = glm::vec3{look[0], look[1], 0.f};
+    k.cost = za::max(0.f, t.stamina);
+    b.velocity[0] = out[0];
+    b.velocity[1] = out[1];
+    b.velocity[2] = za::max(b.velocity[2], t.up);
+    k.out = glm::vec3{b.velocity[0], b.velocity[1], b.velocity[2]};
+    b.flags &= ~FL_JUMPRELEASED; // (as the ground's jump: held on, no hop as he lands)
+    w.used++;
+    w.cooldown = za::max(0.f, t.cooldown);
+    w.lastNormal[0] = w.normal[0];
+    w.lastNormal[1] = w.normal[1];
+    w.pressAgo = w.wallAgo = walljump::never;
+    if(notes)
+    {
+        notes->air = true;
+    }
+    b.wallJumped(k);
+}
+
 void playerMoveOne(Body& b, const Input& in, const Rules& r, MoveNotes* notes)
 {
     // (the VR pieces' and QuakeC's frame time: a float, as theirs; sv_user.c's and sv_phys.c's: in.dt, a double)
@@ -1602,6 +1719,7 @@ void playerMoveOne(Body& b, const Input& in, const Rules& r, MoveNotes* notes)
             }
         }
     }
+    wallJumpStep(b, in, r, onground, notes); // (wall jumps: vr_walljump.hpp)
     // QC VR_Grapple_PlayerFrame's rope (PlayerPreThink, after the jump; its .vr_movegrapple leaves the hold and the reel
     // to the moves: B8j part 4), on the move's B/Y.
     if(b.grapple.on)

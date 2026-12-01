@@ -110,6 +110,7 @@
 #include "vr_trace.hpp"
 #include "vr_twohand.hpp"
 #include "vr_view.hpp"
+#include "vr_walljump.hpp"
 #include "vr_weapons.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_weight.hpp"
@@ -1376,6 +1377,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_PRECACHE_SOUND: parsePrecacheSound(); break;
         case QVR_SVC_HAPTIC: input::parseHaptic(); break;
         case QVR_SVC_HANDIMPACT: view::parseHandImpact(); break;
+        case QVR_SVC_WALLKICK: walljump::parseKick(); break; // our wall jump: the drawn foot's kick (vr_walljump.cpp)
         case QVR_SVC_WORLDTEXT_MAKE:
         case QVR_SVC_WORLDTEXT_TEXT:
         case QVR_SVC_WORLDTEXT_POS:
