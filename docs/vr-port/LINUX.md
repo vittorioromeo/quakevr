@@ -325,3 +325,12 @@ reading Virtual Desktop's settings. Steam Audio looks for `libphonon.so` (not sh
 `qvr-kit/linux/README.md`: `arch_setup.sh` (packages), `monado_build.sh` (Monado from source: Arch has it in the AUR
 only), `linux_wsl.sh <worker>` (build + a Monado run), `QVR_WSL_MODE=mock linux_wsl.sh <worker>` (build + the e1m1 mock
 smoke), `wsl_run.sh` (one run with any commands).
+
+`Misc/linux/linuxcheck.sh` (2026-12-02, flatpakfix) is the Flatpak's engine build (its CMake options, clang) of a
+Windows checkout in WSL, incremental in `/var/tmp/qvr-linuxcheck/<checkout>`, every error at once (`ninja -k 0`), ending
+with `linuxcheck: OK, N warnings` or `linuxcheck: FAILED, ...`:
+`wsl -d archlinux -- bash /mnt/c/<checkout>/Misc/linux/linuxcheck.sh`. The Flatpak CI job was red from 2026-11-29
+to 12-02 on two Linux-only breaks the Windows and Android builds can't see: `<pthread.h>`/`<time.h>` lost from
+`vr_backend_openxr.cpp`, and Zancle's `__make_unsigned` builtin, which Clang demotes to an identifier once libstdc++'s
+`<type_traits>` declares `std::__make_unsigned` (`Zancle/Trait/MakeUnsigned.hpp` now takes its fallback when
+libstdc++ is around).

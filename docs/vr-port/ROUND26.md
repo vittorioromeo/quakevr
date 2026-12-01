@@ -15987,3 +15987,25 @@ before the fix), seat_opts_test 13/0, 15/0, 17/0 (2-4 seats), vr_sight_front_tes
   right foot's distance r 0.02, the knee-width share 68% vs 50%; this file's crawlvrlegs section: 21/10 on origin/next).
   `vr_flattpbody_test vr` (vrcrawllegs) 5/0: the drawn arms follow the controllers.
 - Open: the three pre-existing flattpbody failures (the foot-distance metrics should move to the knees, as gunLeg does).
+
+## flatpakfix: the Linux/Flatpak build links again (branch agent/flatpakfix, 2026-12-02)
+
+- The Flatpak CI job went red at 1512b10b2 (run 46323219375, 2026-11-29 23:25 UTC; the last green run was 03ff328b6
+  at 23:12) and stayed red or cancelled for every push to next since. Two Linux-only breaks, neither visible to the
+  Windows (MSVC STL) or Android (libc++) builds:
+  - `Zancle/Trait/MakeUnsigned.hpp` used Clang's `__make_unsigned(T)` builtin whenever `__has_builtin` said so. With
+    libstdc++, `<type_traits>` declares a class template `std::__make_unsigned`, and Clang then demotes the keyword to a
+    plain identifier for the rest of the translation unit: `FastNonCryptoRng::getI` failed with "unknown type name
+    '__make_unsigned'" in 36 TUs. Fix: the header's own fallback (partial specializations) whenever
+    `<bits/c++config.h>` exists (`__has_include`, independent of include order; `__GLIBCXX__` would not be). The first
+    red runs show only this error; the later ones (e.g. 46768808313, 12-01) stopped at the second break first.
+  - `vr_backend_openxr.cpp` lost `<time.h>` (clock_gettime, localtime_r, `tm`: wallClock) and `<pthread.h>`
+    (pthread_self: the GL-context log line) in the includes rounds; now included in the file's non-Windows branch.
+- Check: WSL Arch, clang 23 (the Flatpak uses llvm22), the Flatpak's CMake options: 1274/1274, links, 1 warning (the
+  bundled mimalloc's `-Wattribute-alias` in alloc-override.c, upstream code). Windows Release 0 warnings; Android
+  configure OK and the two changed TUs compile for arm64.
+- Recurrence: `Misc/linux/linuxcheck.sh` runs the same build in WSL (incremental in `/var/tmp/qvr-linuxcheck/<tree>`,
+  `ninja -k 0`, verdict line `linuxcheck: OK|FAILED`; docs/vr-port/LINUX.md, "Testing from Windows (WSL)"). A
+  qvr_checks rule listing POSIX identifiers would have caught only the first of the two breaks (the libstdc++ keyword
+  clash is not an include problem), so the WSL build is the check; wiring it into the ship (an incremental rebuild is
+  seconds to a few minutes) is the coordinator's call.
