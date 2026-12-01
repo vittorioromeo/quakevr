@@ -84,8 +84,8 @@ constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
 constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
 constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -167,8 +167,8 @@ void cu_SuperDamageSound (Ent self)
 	const FnFrame frame (fnum::cu_SuperDamageSound);
 	float t0;
 	// if (!cu_has_quad(self)) return;
-	t0 = qc::cu_has_quad(self);
-	if (!QI(t0))
+	t0 = qc::cu_has_quad (self);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -183,7 +183,7 @@ void cu_SuperDamageSound (Ent self)
 		// self.cu_super_sound = time + 0.9;
 		self.set (&qfields::cu_super_sound, G->time + 0.899999976f);
 		// sound (self, cu_CHAN_POWERUP, "items/damage3.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->AID_LAVA_NAILS_, qstr::items_damage3_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->AID_LAVA_NAILS_, qstr::items_damage3_wav, 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -194,7 +194,7 @@ float cu_W_RankForWeapon (float cu_w)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_RankForWeapon);
 	// if (!cu_w)
-	if (!QI(cu_w))
+	if (!QI (cu_w))
 	{
 		// return 666;
 		return 666.0f;
@@ -244,23 +244,23 @@ void cu_W_BetterWeapon (Ent cu_e, float cu_new)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_BetterWeapon);
-	float t1 = F(77503); // (read before written on a path: the VM's slot)
+	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	float t0;
 	int cu_oself;
 	// entity cu_oself = self;
 	cu_oself = G->self.ofs ();
 	// if (!deathmatch)
-	if (!QI(G->deathmatch))
+	if (!QI (G->deathmatch))
 	{
 		// if ( (cu_has_quad(cu_e) || cu_has_invis(cu_e)) &&
-		t0 = qc::cu_has_quad(cu_e);
+		t0 = qc::cu_has_quad (cu_e);
 		t1 = t0 != 0.0f;
-		if (!QI(t1))
+		if (!QI (t1))
 		{
-			F(OFS_RETURN) = qc::cu_has_invis(cu_e);
+			F (OFS_RETURN) = qc::cu_has_invis (cu_e);
 		}
-		t0 = t0 || F(OFS_RETURN);
-		if (QI(t0))
+		t0 = t0 || F (OFS_RETURN);
+		if (QI (t0))
 		{
 			// (cu_new == cu_IT_ROCKET_LAUNCHER || cu_new == cu_IT_GRENADE_LAUNCHER))
 			t1 = (cu_new == G->FL_MONSTER_) || (cu_new == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
@@ -272,7 +272,7 @@ void cu_W_BetterWeapon (Ent cu_e, float cu_new)
 		}
 		// if (cu_e.waterlevel >= 2 && cu_new == cu_IT_LIGHTNING)
 		t1 = cu_new == G->QVR_VRBITS0_OFFHAND_RELOADING_;
-		if ((E(cu_e)->waterlevel >= 2.0f) && t1)
+		if ((E (cu_e)->waterlevel >= 2.0f) && t1)
 		{
 			// return;
 			return;
@@ -282,15 +282,15 @@ void cu_W_BetterWeapon (Ent cu_e, float cu_new)
 	G->self = cu_e;
 	// if (!deathmatch || cu_W_RankForWeapon (cu_new) < cu_W_RankForWeapon (self.weapon) )
 	t0 = !G->deathmatch;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = qc::cu_W_RankForWeapon(cu_new);
-		t1 = t1 < qc::cu_W_RankForWeapon(E(G->self)->weapon);
+		t1 = qc::cu_W_RankForWeapon (cu_new);
+		t1 = t1 < qc::cu_W_RankForWeapon (E (G->self)->weapon);
 	}
 	if (t0 || t1)
 	{
 		// cu_W_Select(cu_new);
-		qc::cu_W_Select(game::self (), cu_new);
+		qc::cu_W_Select (game::self (), cu_new);
 	}
 	// self = cu_oself;
 	G->self = Ent (cu_oself);
@@ -352,9 +352,9 @@ float cu_W_BestWeapon (Ent self)
 	t0 = (float)((int)self->items & (int)G->FL_CLIENT_);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_W_HasAmmo(self, G->FL_CLIENT_);
+		F (OFS_RETURN) = qc::cu_W_HasAmmo (self, G->FL_CLIENT_);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// return cu_IT_SUPER_NAILGUN;
 		return G->FL_CLIENT_;
@@ -363,9 +363,9 @@ float cu_W_BestWeapon (Ent self)
 	t0 = (float)((int)self->items & (int)G->VR_ATT_DAGGER_);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_W_HasAmmo(self, G->VR_ATT_DAGGER_);
+		F (OFS_RETURN) = qc::cu_W_HasAmmo (self, G->VR_ATT_DAGGER_);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// return cu_IT_SUPER_SHOTGUN;
 		return G->VR_ATT_DAGGER_;
@@ -373,11 +373,11 @@ float cu_W_BestWeapon (Ent self)
 	// if (self.items & (cu_IT_LIGHTNING) && self.waterlevel <= 1 && cu_W_HasAmmo(cu_IT_LIGHTNING))
 	t0 = (float)((int)self->items & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
 		t1 = self->waterlevel <= 1.0f;
 	}
-	if ((t0 && t1) && qc::cu_W_HasAmmo(self, G->QVR_VRBITS0_OFFHAND_RELOADING_))
+	if ((t0 && t1) && qc::cu_W_HasAmmo (self, G->QVR_VRBITS0_OFFHAND_RELOADING_))
 	{
 		// return cu_IT_LIGHTNING;
 		return G->QVR_VRBITS0_OFFHAND_RELOADING_;
@@ -386,9 +386,9 @@ float cu_W_BestWeapon (Ent self)
 	t0 = (float)((int)self->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_W_HasAmmo(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		F (OFS_RETURN) = qc::cu_W_HasAmmo (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// return cu_IT_NAILGUN;
 		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -397,9 +397,9 @@ float cu_W_BestWeapon (Ent self)
 	t0 = (float)((int)self->items & (int)G->TRUE_);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_W_HasAmmo(self, G->TRUE_);
+		F (OFS_RETURN) = qc::cu_W_HasAmmo (self, G->TRUE_);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// return cu_IT_SHOTGUN;
 		return G->TRUE_;
@@ -414,9 +414,9 @@ float cu_W_BestWeapon (Ent self)
 	t0 = (float)((int)self->items & (int)G->FL_MONSTER_);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_W_HasAmmo(self, G->FL_MONSTER_);
+		F (OFS_RETURN) = qc::cu_W_HasAmmo (self, G->FL_MONSTER_);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// return cu_IT_ROCKET_LAUNCHER;
 		return G->FL_MONSTER_;
@@ -425,9 +425,9 @@ float cu_W_BestWeapon (Ent self)
 	t0 = (float)((int)self->items & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_W_HasAmmo(self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		F (OFS_RETURN) = qc::cu_W_HasAmmo (self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// return cu_IT_GRENADE_LAUNCHER;
 		return G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
@@ -451,28 +451,28 @@ void cu_W_SelectBestShotgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_SelectBestShotgun);
-	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.items & (cu_IT_SHOTGUN|cu_IT_SUPER_SHOTGUN))
 	if ((float)((int)self->items & (int)3.0f) != 0.0f)
 	{
 		// if (!cu_W_Select(cu_IT_SHOTGUN) && !cu_W_Select(cu_IT_SUPER_SHOTGUN))
-		t0 = !qc::cu_W_Select(self, G->TRUE_);
-		if (QI(t0))
+		t0 = !qc::cu_W_Select (self, G->TRUE_);
+		if (QI (t0))
 		{
-			t1 = !qc::cu_W_Select(self, G->VR_ATT_DAGGER_);
+			t1 = !qc::cu_W_Select (self, G->VR_ATT_DAGGER_);
 		}
 		if (!(t0 && t1))
 		{
 			return;
 		}
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(self, qstr::not_enough_ammo_nl);
+		qc::sprint (self, qstr::not_enough_ammo_nl);
 		// }
 		return;
 	}
 	// sprint(self, "no weapon.\n");
-	qc::sprint(self, qstr::no_weapon_nl);
+	qc::sprint (self, qstr::no_weapon_nl);
 	// }
 }
 
@@ -481,28 +481,28 @@ void cu_W_SelectBestNailgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_SelectBestNailgun);
-	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.items & (cu_IT_NAILGUN|cu_IT_SUPER_NAILGUN))
 	if ((float)((int)self->items & (int)12.0f) != 0.0f)
 	{
 		// if (!cu_W_Select(cu_IT_NAILGUN) && !cu_W_Select(cu_IT_SUPER_NAILGUN))
-		t0 = !qc::cu_W_Select(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		if (QI(t0))
+		t0 = !qc::cu_W_Select (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		if (QI (t0))
 		{
-			t1 = !qc::cu_W_Select(self, G->FL_CLIENT_);
+			t1 = !qc::cu_W_Select (self, G->FL_CLIENT_);
 		}
 		if (!(t0 && t1))
 		{
 			return;
 		}
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(self, qstr::not_enough_ammo_nl);
+		qc::sprint (self, qstr::not_enough_ammo_nl);
 		// }
 		return;
 	}
 	// sprint(self, "no weapon.\n");
-	qc::sprint(self, qstr::no_weapon_nl);
+	qc::sprint (self, qstr::no_weapon_nl);
 	// }
 }
 
@@ -512,7 +512,7 @@ void cu_W_ChangeWeapon (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_ChangeWeapon);
 	[[maybe_unused]] float cu_it;
-	float cu_fl = F(77346); // (read before written on a path: the VM's slot)
+	float cu_fl = F (77346); // (read before written on a path: the VM's slot)
 	float cu_am;
 	// if (self.cu_customflags & cu_CFL_PLUNGE)
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
@@ -525,97 +525,97 @@ void cu_W_ChangeWeapon (Ent self)
 	// cu_am = 0;
 	cu_am = 0.0f;
 	// if (self.impulse == 1)
-	switch (qcpp_case(self->impulse))
+	switch (qcpp_case (self->impulse))
 	{
-	case 1:
-		// cu_fl = cu_IT_AXE;
-		cu_fl = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
-		// else if (self.impulse == 2)
-		break;
-	case 2:
-		// cu_fl = cu_IT_SHOTGUN;
-		cu_fl = G->TRUE_;
-		// if (self.ammo_shells < 1)
-		if (self->ammo_shells < 1.0f)
-		{
-			// cu_am = 1;
-			cu_am = 1.0f;
-		}
-		// else if (self.impulse == 3)
-		break;
-	case 3:
-		// cu_fl = cu_IT_SUPER_SHOTGUN;
-		cu_fl = G->VR_ATT_DAGGER_;
-		// if (self.ammo_shells < 2)
-		if (self->ammo_shells < 2.0f)
-		{
-			// cu_am = 1;
-			cu_am = 1.0f;
-		}
-		// else if (self.impulse == 4)
-		break;
-	case 4:
-		// cu_fl = cu_IT_NAILGUN;
-		cu_fl = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-		// if (self.ammo_nails < 1)
-		if (self->ammo_nails < 1.0f)
-		{
-			// cu_am = 1;
-			cu_am = 1.0f;
-		}
-		// else if (self.impulse == 5)
-		break;
-	case 5:
-		// cu_fl = cu_IT_SUPER_NAILGUN;
-		cu_fl = G->FL_CLIENT_;
-		// if (self.ammo_nails < 2)
-		if (self->ammo_nails < 2.0f)
-		{
-			// cu_am = 1;
-			cu_am = 1.0f;
-		}
-		// else if (self.impulse == 6)
-		break;
-	case 6:
-		// cu_fl = cu_IT_GRENADE_LAUNCHER;
-		cu_fl = G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
-		// if (self.ammo_rockets < 1)
-		if (self->ammo_rockets < 1.0f)
-		{
-			// cu_am = 1;
-			cu_am = 1.0f;
-		}
-		// else if (self.impulse == 7)
-		break;
-	case 7:
-		// cu_fl = cu_IT_ROCKET_LAUNCHER;
-		cu_fl = G->FL_MONSTER_;
-		// if (self.ammo_rockets < 1)
-		if (self->ammo_rockets < 1.0f)
-		{
-			// cu_am = 1;
-			cu_am = 1.0f;
-		}
-		// else if (self.impulse == 8)
-		break;
-	case 8:
-		// cu_fl = cu_IT_LIGHTNING;
-		cu_fl = G->QVR_VRBITS0_OFFHAND_RELOADING_;
-		// if (self.ammo_cells < 1)
-		if (self->ammo_cells < 1.0f)
-		{
-			// cu_am = 1;
-			cu_am = 1.0f;
-		}
-		// self.impulse = 0;
-		break;
+		case 1:
+			// cu_fl = cu_IT_AXE;
+			cu_fl = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+			// else if (self.impulse == 2)
+			break;
+		case 2:
+			// cu_fl = cu_IT_SHOTGUN;
+			cu_fl = G->TRUE_;
+			// if (self.ammo_shells < 1)
+			if (self->ammo_shells < 1.0f)
+			{
+				// cu_am = 1;
+				cu_am = 1.0f;
+			}
+			// else if (self.impulse == 3)
+			break;
+		case 3:
+			// cu_fl = cu_IT_SUPER_SHOTGUN;
+			cu_fl = G->VR_ATT_DAGGER_;
+			// if (self.ammo_shells < 2)
+			if (self->ammo_shells < 2.0f)
+			{
+				// cu_am = 1;
+				cu_am = 1.0f;
+			}
+			// else if (self.impulse == 4)
+			break;
+		case 4:
+			// cu_fl = cu_IT_NAILGUN;
+			cu_fl = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			// if (self.ammo_nails < 1)
+			if (self->ammo_nails < 1.0f)
+			{
+				// cu_am = 1;
+				cu_am = 1.0f;
+			}
+			// else if (self.impulse == 5)
+			break;
+		case 5:
+			// cu_fl = cu_IT_SUPER_NAILGUN;
+			cu_fl = G->FL_CLIENT_;
+			// if (self.ammo_nails < 2)
+			if (self->ammo_nails < 2.0f)
+			{
+				// cu_am = 1;
+				cu_am = 1.0f;
+			}
+			// else if (self.impulse == 6)
+			break;
+		case 6:
+			// cu_fl = cu_IT_GRENADE_LAUNCHER;
+			cu_fl = G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
+			// if (self.ammo_rockets < 1)
+			if (self->ammo_rockets < 1.0f)
+			{
+				// cu_am = 1;
+				cu_am = 1.0f;
+			}
+			// else if (self.impulse == 7)
+			break;
+		case 7:
+			// cu_fl = cu_IT_ROCKET_LAUNCHER;
+			cu_fl = G->FL_MONSTER_;
+			// if (self.ammo_rockets < 1)
+			if (self->ammo_rockets < 1.0f)
+			{
+				// cu_am = 1;
+				cu_am = 1.0f;
+			}
+			// else if (self.impulse == 8)
+			break;
+		case 8:
+			// cu_fl = cu_IT_LIGHTNING;
+			cu_fl = G->QVR_VRBITS0_OFFHAND_RELOADING_;
+			// if (self.ammo_cells < 1)
+			if (self->ammo_cells < 1.0f)
+			{
+				// cu_am = 1;
+				cu_am = 1.0f;
+			}
+			// self.impulse = 0;
+			break;
 	}
 	self.set (&qfields::impulse, 0.0f);
 	// if (!(self.items & cu_fl))
-	if (!QI((float)((int)self->items & (int)cu_fl)))
+	if (!QI ((float)((int)self->items & (int)cu_fl)))
 	{
 		// sprint (self, "no weapon.\n");
-		qc::sprint(self, qstr::no_weapon_nl);
+		qc::sprint (self, qstr::no_weapon_nl);
 		// return;
 		return;
 	}
@@ -623,12 +623,12 @@ void cu_W_ChangeWeapon (Ent self)
 	if (cu_am != 0.0f)
 	{
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(self, qstr::not_enough_ammo_nl);
+		qc::sprint (self, qstr::not_enough_ammo_nl);
 		// return;
 		return;
 	}
 	// cu_W_Select(cu_fl);
-	qc::cu_W_Select(self, cu_fl);
+	qc::cu_W_Select (self, cu_fl);
 	// }
 }
 
@@ -682,10 +682,10 @@ void cu_CycleWeaponCommand (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (!cu_weap)
-	if (!QI(cu_weap))
+	if (!QI (cu_weap))
 	{
 		// cu_weap = cu_W_BestWeapon();
-		cu_weap = qc::cu_W_BestWeapon(self);
+		cu_weap = qc::cu_W_BestWeapon (self);
 		// else do {
 	}
 	else
@@ -693,25 +693,26 @@ void cu_CycleWeaponCommand (Ent self)
 		// cu_weap = cu_W_Next(cu_weap);
 	s792614:
 		frame.loop ();
-		cu_weap = qc::cu_W_Next(cu_weap);
+		cu_weap = qc::cu_W_Next (cu_weap);
 		// if (self.items & cu_weap && cu_W_HasAmmo(cu_weap))
-		t0 = QI((float)((int)self->items & (int)cu_weap));
-		if (QF(t0) != 0.0f)
+		t0 = QI ((float)((int)self->items & (int)cu_weap));
+		if (QF (t0) != 0.0f)
 		{
-			F(OFS_RETURN) = qc::cu_W_HasAmmo(self, cu_weap);
+			F (OFS_RETURN) = qc::cu_W_HasAmmo (self, cu_weap);
 		}
-		if (QF(t0) && F(OFS_RETURN))
+		if (QF (t0) && F (OFS_RETURN))
 		{
 			// break;
 			// } while (cu_weap != self.weapon);
 		}
 		else
 		{
-			if (cu_weap != self->weapon) goto s792614;
+			if (cu_weap != self->weapon)
+				goto s792614;
 			// cu_W_Select (cu_weap);
 		}
 	}
-	qc::cu_W_Select(self, cu_weap);
+	qc::cu_W_Select (self, cu_weap);
 	// }
 }
 
@@ -727,10 +728,10 @@ void cu_CycleWeaponReverseCommand (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (!cu_weap)
-	if (!QI(cu_weap))
+	if (!QI (cu_weap))
 	{
 		// cu_weap = cu_W_BestWeapon();
-		cu_weap = qc::cu_W_BestWeapon(self);
+		cu_weap = qc::cu_W_BestWeapon (self);
 		// else do {
 	}
 	else
@@ -738,25 +739,26 @@ void cu_CycleWeaponReverseCommand (Ent self)
 		// cu_weap = cu_W_Prev(cu_weap);
 	s792639:
 		frame.loop ();
-		cu_weap = qc::cu_W_Prev(cu_weap);
+		cu_weap = qc::cu_W_Prev (cu_weap);
 		// if (self.items & cu_weap && cu_W_HasAmmo(cu_weap))
-		t0 = QI((float)((int)self->items & (int)cu_weap));
-		if (QF(t0) != 0.0f)
+		t0 = QI ((float)((int)self->items & (int)cu_weap));
+		if (QF (t0) != 0.0f)
 		{
-			F(OFS_RETURN) = qc::cu_W_HasAmmo(self, cu_weap);
+			F (OFS_RETURN) = qc::cu_W_HasAmmo (self, cu_weap);
 		}
-		if (QF(t0) && F(OFS_RETURN))
+		if (QF (t0) && F (OFS_RETURN))
 		{
 			// break;
 			// } while (cu_weap != self.weapon);
 		}
 		else
 		{
-			if (cu_weap != self->weapon) goto s792639;
+			if (cu_weap != self->weapon)
+				goto s792639;
 			// cu_W_Select (cu_weap);
 		}
 	}
-	qc::cu_W_Select(self, cu_weap);
+	qc::cu_W_Select (self, cu_weap);
 	// }
 }
 
@@ -777,8 +779,8 @@ void cu_W_SetCurrentAmmo (Ent self)
 	float t0, t1;
 	// self.items = self.items - ( self.items & (cu_IT_SHELLS | cu_IT_NAILS | cu_IT_ROCKETS | cu_IT_CELLS) );
 	t0 = self->items - (float)((int)self->items & (int)3840.0f);
-	t1 = QF(QCPP_ADDRESS(self, fld::items, 792664));
-	QCPP_STOREP(QI(t1), QI(t0));
+	t1 = QF (QCPP_ADDRESS (self, fld::items, 792664));
+	QCPP_STOREP (QI (t1), QI (t0));
 	// if (self.weapon == cu_IT_SHOTGUN || self.weapon == cu_IT_SUPER_SHOTGUN)
 	if (self->weapon == G->TRUE_ || self->weapon == G->VR_ATT_DAGGER_)
 	{
@@ -830,7 +832,7 @@ void cu_W_ResetWeaponState (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_ResetWeaponState);
 	// cu_player_run ();  // get out of any weapon firing states
-	qc::cu_player_run(self);
+	qc::cu_player_run (self);
 	// self.lip = 0; // reset nailgun barrel cycle
 	self.set (&qfields::lip, 0.0f);
 	// self.weaponframe = 0;
@@ -839,7 +841,7 @@ void cu_W_ResetWeaponState (Ent self)
 	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// self.weaponmodel = VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl");
-		self.set (&qfields::weaponmodel, qc::VR_ModelOr(qstr::progs_v_axe2_mdl, qstr::progs_v_axe_mdl));
+		self.set (&qfields::weaponmodel, qc::VR_ModelOr (qstr::progs_v_axe2_mdl, qstr::progs_v_axe_mdl));
 		// else if (self.weapon == cu_IT_SHOTGUN)
 	}
 	else if (self->weapon == G->TRUE_)
@@ -890,7 +892,7 @@ void cu_W_ResetWeaponState (Ent self)
 		self.set (&qfields::weaponmodel, G->cu_string_null);
 		// cu_W_SetCurrentAmmo();
 	}
-	qc::cu_W_SetCurrentAmmo(self);
+	qc::cu_W_SetCurrentAmmo (self);
 	// }
 }
 
@@ -902,7 +904,7 @@ void cu_W_SelectLastWeapon (Ent self)
 	if (self->cu_attack_state != 0.0f)
 	{
 		// cu_W_Select(self.cu_attack_state);
-		qc::cu_W_Select(self, self->cu_attack_state);
+		qc::cu_W_Select (self, self->cu_attack_state);
 	}
 	// }
 }
@@ -927,8 +929,8 @@ float cu_W_Select (Ent self, float cu_weap)
 			return 0.0f;
 		}
 		// if (!cu_W_HasAmmo(cu_weap)) return cu_FALSE;
-		t0 = qc::cu_W_HasAmmo(self, cu_weap);
-		if (!QI(t0))
+		t0 = qc::cu_W_HasAmmo (self, cu_weap);
+		if (!QI (t0))
 		{
 			return 0.0f;
 		}
@@ -938,7 +940,7 @@ float cu_W_Select (Ent self, float cu_weap)
 	// self.weapon = cu_weap;
 	self.set (&qfields::weapon, cu_weap);
 	// cu_W_ResetWeaponState();
-	qc::cu_W_ResetWeaponState(self);
+	qc::cu_W_ResetWeaponState (self);
 	// return cu_TRUE;
 	return G->TRUE_;
 }
@@ -950,105 +952,105 @@ void cu_W_Attack ()
 	const FnFrame frame (fnum::cu_W_Attack);
 	float t0, t1;
 	// if (self.weapon && !cu_W_HasAmmo(self.weapon))
-	t0 = E(G->self)->weapon;
+	t0 = E (G->self)->weapon;
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = !qc::cu_W_HasAmmo(game::self (), E(G->self)->weapon);
+		t1 = !qc::cu_W_HasAmmo (game::self (), E (G->self)->weapon);
 	}
 	if (t0 && t1)
 	{
 		// cu_W_SelectBestWeapon();
-		qc::cu_W_SelectBestWeapon(game::self ());
+		qc::cu_W_SelectBestWeapon (game::self ());
 		// if (!self.weapon || self.weapon == cu_IT_AXE)
-		if (!E(G->self)->weapon || E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+		if (!E (G->self)->weapon || E (G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 		{
 			// sprint (self, "not enough ammo.\n");
-			qc::sprint(G->self, qstr::not_enough_ammo_nl);
+			qc::sprint (G->self, qstr::not_enough_ammo_nl);
 			// return;
 			return;
 		}
 		// if (self.cu_customflags & (cu_CFL_PLUNGE|cu_CFL_LIMBO))
 	}
-	if ((float)((int)E(G->self)->cu_customflags & (int)2112.0f) != 0.0f)
+	if ((float)((int)E (G->self)->cu_customflags & (int)2112.0f) != 0.0f)
 	{
 		// return;
 		return;
 	}
 	// makevectors (self.v_angle);   // calculate forward angle for velocity
-	bi::makevectors (E(G->self)->v_angle);
+	bi::makevectors (E (G->self)->v_angle);
 	// if (self.weapon == cu_IT_AXE)
-	if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	if (E (G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// cu_player_axe();
-		qc::cu_player_axe(game::self ());
+		qc::cu_player_axe (game::self ());
 		// cu_W_AxeSwing();
-		qc::cu_W_AxeSwing();
+		qc::cu_W_AxeSwing ();
 		// return;
 		return;
 	}
 	// self.cu_show_hostile = time + 1;
-	t1 = QF(QCPP_ADDRESS(G->self, fld::cu_show_hostile, 792848));
-	QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
+	t1 = QF (QCPP_ADDRESS (G->self, fld::cu_show_hostile, 792848));
+	QCPP_STOREP (QI (t1), QI (G->time + 1.0f));
 	// if (self.weapon == cu_IT_SHOTGUN)
-	if (E(G->self)->weapon == G->TRUE_)
+	if (E (G->self)->weapon == G->TRUE_)
 	{
 		// cu_player_shot1 ();
-		qc::cu_player_shot1(game::self ());
+		qc::cu_player_shot1 (game::self ());
 		// cu_W_FireShotgun ();
-		qc::cu_W_FireShotgun();
+		qc::cu_W_FireShotgun ();
 		// }
 		return;
 	}
 	// else if (self.weapon == cu_IT_SUPER_SHOTGUN)
-	if (E(G->self)->weapon == G->VR_ATT_DAGGER_)
+	if (E (G->self)->weapon == G->VR_ATT_DAGGER_)
 	{
 		// cu_player_shot1 ();
-		qc::cu_player_shot1(game::self ());
+		qc::cu_player_shot1 (game::self ());
 		// cu_W_FireSuperShotgun ();
-		qc::cu_W_FireSuperShotgun();
+		qc::cu_W_FireSuperShotgun ();
 		// }
 		return;
 	}
 	// else if (self.weapon == cu_IT_NAILGUN || self.weapon == cu_IT_SUPER_NAILGUN)
-	if (E(G->self)->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || E(G->self)->weapon == G->FL_CLIENT_)
+	if (E (G->self)->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || E (G->self)->weapon == G->FL_CLIENT_)
 	{
 		// cu_player_nail();
-		qc::cu_player_nail(game::self ());
+		qc::cu_player_nail (game::self ());
 		// cu_W_FireSpikes ();
-		qc::cu_W_FireSpikes(game::self ());
+		qc::cu_W_FireSpikes (game::self ());
 		// }
 		return;
 	}
 	// else if (self.weapon == cu_IT_GRENADE_LAUNCHER)
-	if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+	if (E (G->self)->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// cu_player_rocket1();
-		qc::cu_player_rocket1(game::self ());
+		qc::cu_player_rocket1 (game::self ());
 		// cu_W_FireGrenade();
-		qc::cu_W_FireGrenade(game::self ());
+		qc::cu_W_FireGrenade (game::self ());
 		// }
 		return;
 	}
 	// else if (self.weapon == cu_IT_ROCKET_LAUNCHER)
-	if (E(G->self)->weapon == G->FL_MONSTER_)
+	if (E (G->self)->weapon == G->FL_MONSTER_)
 	{
 		// cu_player_rocket1();
-		qc::cu_player_rocket1(game::self ());
+		qc::cu_player_rocket1 (game::self ());
 		// cu_W_FireRocket();
-		qc::cu_W_FireRocket(game::self ());
+		qc::cu_W_FireRocket (game::self ());
 		// }
 		return;
 	}
 	// else if (self.weapon == cu_IT_LIGHTNING)
-	if (E(G->self)->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
+	if (E (G->self)->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 	{
 		// cu_player_light1();
-		qc::cu_player_light1();
+		qc::cu_player_light1 ();
 		// self.cu_attack_finished = time + 0.1;
 		game::self ().set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 		// sound (self, cu_CHAN_AUTO, "weapons/lstart.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -1060,116 +1062,116 @@ namespace qct
 {
 void cu_W_Precache ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_Precache ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_SuperDamageSound ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_SuperDamageSound (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_RankForWeapon ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_W_RankForWeapon (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_W_RankForWeapon (F (OFS_PARM0));
 }
 void cu_W_BetterWeapon ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_W_BetterWeapon (Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_W_BetterWeapon (Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void cu_W_HasAmmo ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_W_HasAmmo (game::self (), F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_W_HasAmmo (game::self (), F (OFS_PARM0));
 }
 void cu_W_BestWeapon ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_W_BestWeapon (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_W_BestWeapon (game::self ());
 }
 void cu_W_SelectBestWeapon ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_SelectBestWeapon (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_SelectBestShotgun ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_SelectBestShotgun (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_SelectBestNailgun ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_SelectBestNailgun (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_ChangeWeapon ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_ChangeWeapon (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_Next ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_W_Next (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_W_Next (F (OFS_PARM0));
 }
 void cu_W_Prev ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_W_Prev (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_W_Prev (F (OFS_PARM0));
 }
 void cu_CycleWeaponCommand ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_CycleWeaponCommand (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_CycleWeaponReverseCommand ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_CycleWeaponReverseCommand (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_SetIdleWeaponFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_SetIdleWeaponFrame (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_SetCurrentAmmo ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_SetCurrentAmmo (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_ResetWeaponState ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_ResetWeaponState (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_SelectLastWeapon ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_SelectLastWeapon (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_W_Select ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_W_Select (game::self (), F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_W_Select (game::self (), F (OFS_PARM0));
 }
 void cu_W_Attack ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_W_Attack ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

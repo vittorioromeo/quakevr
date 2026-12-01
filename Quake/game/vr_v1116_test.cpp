@@ -115,15 +115,15 @@ Ent VR_V16_Knight (Ent p)
 	int oldself, g_;
 	glm::vec3 fw, at;
 	// makevectors(p.angles);
-	bi::makevectors (E(p)->angles);
+	bi::makevectors (E (p)->angles);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// fw_z = 0;
 	fw.z = 0.0f;
 	// fw = normalize(fw);
-	fw = qbi::normalize(fw);
+	fw = qbi::normalize (fw);
 	// traceline(p.origin, p.origin + fw * 140, TRUE, p);
-	bi::traceline (E(p)->origin, E(p)->origin + (fw * 140.0f), G->TRUE_, p);
+	bi::traceline (E (p)->origin, E (p)->origin + (fw * 140.0f), G->TRUE_, p);
 	// vector at = trace_endpos - fw * 24;
 	at = G->trace_endpos - (fw * 24.0f);
 	// entity oldself = self;
@@ -133,12 +133,12 @@ Ent VR_V16_Knight (Ent p)
 	// setorigin(self, at);
 	bi::setorigin (G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
-	bi::vectoyaw (E(p)->origin - at);
-	QSETF(G->self, fld::angles_y, 777191, F(OFS_RETURN));
+	bi::vectoyaw (E (p)->origin - at);
+	QSETF (G->self, fld::angles_y, 777191, F (OFS_RETURN));
 	// self.weapon = WID_CHAINSAW;
 	game::self ().set (&qfields::weapon, 14.0f);
 	// VR_AM_Spawn(VR_AM_KNIGHT);
-	qc::VR_AM_Spawn(G->VR_ATT_DAGGER_);
+	qc::VR_AM_Spawn (G->VR_ATT_DAGGER_);
 	// entity g = self;
 	g_ = G->self.ofs ();
 	// self = oldself;
@@ -146,7 +146,7 @@ Ent VR_V16_Knight (Ent p)
 	// vr_agt_player = p;
 	G->vr_agt_player = p;
 	// VR_AGT_Hunt(g);
-	qc::VR_AGT_Hunt(Ent (g_));
+	qc::VR_AGT_Hunt (Ent (g_));
 	// return g;
 	return Ent (g_);
 }
@@ -156,19 +156,19 @@ void VR_V16_Saw (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Saw);
-	float t2 = F(87828); // (read before written on a path: the VM's slot)
+	float t2 = F (87828); // (read before written on a path: the VM's slot)
 	float ternary, t1;
 	int n, g_;
 	glm::vec3 dir;
 	// string n = VR_V16_Case(vr_v16_case);
-	n = qc::VR_V16_Case(G->vr_v16_case).id ();
+	n = qc::VR_V16_Case (G->vr_v16_case).id ();
 	// if(vr_v16_s == 0)
 	if (G->vr_v16_s == 0.0f)
 	{
 		// vr_v16_g = VR_V16_Knight(p);
-		G->vr_v16_g = qc::VR_V16_Knight(p);
+		G->vr_v16_g = qc::VR_V16_Knight (p);
 		// VR_V16_To(1);
-		qc::VR_V16_To(1.0f);
+		qc::VR_V16_To (1.0f);
 		// return;
 		return;
 	}
@@ -184,7 +184,7 @@ void VR_V16_Saw (Ent p)
 		// localcmd(sprintf("vr_snd_loops check %s_running 9 1\n", n)); // (read next frame: before the transition)
 		bi::localcmd (bi::sprintf (qstr::vr_snd_loops_check_s_running, n));
 		// VR_V16_To(4);
-		qc::VR_V16_To(4.0f);
+		qc::VR_V16_To (4.0f);
 		// return;
 		return;
 	}
@@ -202,41 +202,41 @@ void VR_V16_Saw (Ent p)
 		// entity g = vr_v16_g;
 		g_ = G->vr_v16_g.ofs ();
 		// if(vr_v16_case == 0)
-		switch (qcpp_case(G->vr_v16_case))
+		switch (qcpp_case (G->vr_v16_case))
 		{
-		case 0:
-			// VR_AG_DropHeld(g, '0 0 120');
-			qc::VR_AG_DropHeld(Ent (g_), glm::vec3(0.0f, 0.0f, 120.0f));
-			// else if(vr_v16_case == 1)
-			break;
-		case 1:
-			// T_Damage(g, p, p, g.health + 5);
-			qc::T_Damage(Ent (g_), p, p, E(g_)->health + 5.0f);
-			// else if(vr_v16_case == 2)
-			break;
-		case 2:
-			// T_Damage(g, p, p, g.health + 200);
-			qc::T_Damage(Ent (g_), p, p, E(g_)->health + 200.0f);
-			// else if(vr_v16_case == 3)
-			break;
-		case 3:
-			// vector dir = g.origin - p.origin;
-			dir = E(g_)->origin - E(p)->origin;
-			// dir_z = 0;
-			dir.z = 0.0f;
-			// VR_Bash_Hit(g, g.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
-			qc::VR_Bash_Hit(Ent (g_), E(g_)->origin, qbi::normalize(dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
-			// else
-			// remove(g);
-			break;
-		default:
-			bi::remove (Ent (g_));
-			// vr_v16_g = world;
-			G->vr_v16_g = G->world;
-			// VR_V16_To(2);
-			break;
+			case 0:
+				// VR_AG_DropHeld(g, '0 0 120');
+				qc::VR_AG_DropHeld (Ent (g_), glm::vec3 (0.0f, 0.0f, 120.0f));
+				// else if(vr_v16_case == 1)
+				break;
+			case 1:
+				// T_Damage(g, p, p, g.health + 5);
+				qc::T_Damage (Ent (g_), p, p, E (g_)->health + 5.0f);
+				// else if(vr_v16_case == 2)
+				break;
+			case 2:
+				// T_Damage(g, p, p, g.health + 200);
+				qc::T_Damage (Ent (g_), p, p, E (g_)->health + 200.0f);
+				// else if(vr_v16_case == 3)
+				break;
+			case 3:
+				// vector dir = g.origin - p.origin;
+				dir = E (g_)->origin - E (p)->origin;
+				// dir_z = 0;
+				dir.z = 0.0f;
+				// VR_Bash_Hit(g, g.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
+				qc::VR_Bash_Hit (Ent (g_), E (g_)->origin, qbi::normalize (dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
+				// else
+				// remove(g);
+				break;
+			default:
+				bi::remove (Ent (g_));
+				// vr_v16_g = world;
+				G->vr_v16_g = G->world;
+				// VR_V16_To(2);
+				break;
 		}
-		qc::VR_V16_To(2.0f);
+		qc::VR_V16_To (2.0f);
 		// return;
 		return;
 	}
@@ -245,18 +245,18 @@ void VR_V16_Saw (Ent p)
 	{
 		// if(vr_v16_case == 3 && vr_v16_g && vr_v16_g.health > 0 && time >= vr_v16_t0 + 0.5)
 		t1 = (G->vr_v16_case == 3.0f) && G->vr_v16_g.bits ();
-		if (QI(t1))
+		if (QI (t1))
 		{
-			t2 = E(G->vr_v16_g)->health > 0.0f;
+			t2 = E (G->vr_v16_g)->health > 0.0f;
 		}
 		if ((t1 && t2) && G->time >= (G->vr_v16_t0 + 0.5f))
 		{
 			// T_Damage(vr_v16_g, p, p, vr_v16_g.health + 5); // (down: killed as it lies)
-			qc::T_Damage(G->vr_v16_g, p, p, E(G->vr_v16_g)->health + 5.0f);
+			qc::T_Damage (G->vr_v16_g, p, p, E (G->vr_v16_g)->health + 5.0f);
 		}
 		// if(time < vr_v16_t0 + cvar_hget(cvarh_vr_chainsaw_drop_run) + 1.5)
-		t1 = G->time < ((G->vr_v16_t0 + qbi::cvar_hget(G->cvarh_vr_chainsaw_drop_run)) + 1.5f);
-		if (QI(t1))
+		t1 = G->time < ((G->vr_v16_t0 + qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_run)) + 1.5f);
+		if (QI (t1))
 		{
 			// return; // (a chainsaw dropped running runs on, then stalls)
 			return;
@@ -266,7 +266,7 @@ void VR_V16_Saw (Ent p)
 		// if(vr_v16_g && !VR_AG_Freed(vr_v16_g))
 		if (G->vr_v16_g)
 		{
-			t1 = !qc::VR_AG_Freed(G->vr_v16_g);
+			t1 = !qc::VR_AG_Freed (G->vr_v16_g);
 		}
 		if (G->vr_v16_g.bits () && t1)
 		{
@@ -286,7 +286,7 @@ void VR_V16_Saw (Ent p)
 		{
 			ternary = 3.0f;
 		}
-		qc::VR_V16_To(ternary);
+		qc::VR_V16_To (ternary);
 		// return;
 		return;
 	}
@@ -314,34 +314,35 @@ void VR_V16_Wet (Ent p)
 		// float n = 0;
 		n = 0.0f;
 		// entity e = findradius(p.origin, 700);
-		e = bi::findradius (E(p)->origin, 700.0f).ofs ();
+		e = bi::findradius (E (p)->origin, 700.0f).ofs ();
 		// while(e)
 		for (;;)
 		{
 			frame.loop ();
-			if (!e) break;
+			if (!e)
+				break;
 			// if((e.flags & FL_MONSTER) && e.health > 0)
-			t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
 			t1 = t0 != 0.0f;
-			if (QI(t1))
+			if (QI (t1))
 			{
-				t1 = E(e)->health > 0.0f;
+				t1 = E (e)->health > 0.0f;
 			}
 			if (t0 && t1)
 			{
 				// T_Damage(e, e, e, e.health + 5); // (its own blow: no push, killed where it stands)
-				qc::T_Damage(Ent (e), Ent (e), Ent (e), E(e)->health + 5.0f);
+				qc::T_Damage (Ent (e), Ent (e), Ent (e), E (e)->health + 5.0f);
 				// n++;
 				n = n + 1.0f;
 			}
 			// e = e.chain;
-			e = E(e)->chain.ofs ();
+			e = E (e)->chain.ofs ();
 		}
 		// }
 		// dprint(sprintf("v16wet: %g monsters killed\n", n));
 		bi::dprint (bi::sprintf (qstr::v16wet_g_monsters_killed_nl, n));
 		// VR_V16_To(1);
-		qc::VR_V16_To(1.0f);
+		qc::VR_V16_To (1.0f);
 		// return;
 		return;
 	}
@@ -386,7 +387,7 @@ void VR_V1116Test_Frame ()
 	float ask;
 	int p, ternary;
 	// float ask = cvar_hget(cvarh_vr_v1116_test);
-	ask = qbi::cvar_hget(G->cvarh_vr_v1116_test);
+	ask = qbi::cvar_hget (G->cvarh_vr_v1116_test);
 	// if(ask && !vr_v16_on)
 	if (ask && (!G->vr_v16_on))
 	{
@@ -395,12 +396,12 @@ void VR_V1116Test_Frame ()
 		// vr_v16_case = 0;
 		G->vr_v16_case = 0.0f;
 		// VR_V16_To(0);
-		qc::VR_V16_To(0.0f);
+		qc::VR_V16_To (0.0f);
 	}
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!vr_v16_on || !p)
-	if ((!G->vr_v16_on) || QCPP_ENOT(p))
+	if ((!G->vr_v16_on) || QCPP_ENOT (p))
 	{
 		// return;
 		return;
@@ -429,7 +430,7 @@ void VR_V1116Test_Frame ()
 	if (G->vr_v16_on == 1.0f)
 	{
 		// VR_V16_Saw(p);
-		qc::VR_V16_Saw(Ent (p));
+		qc::VR_V16_Saw (Ent (p));
 		// };
 		return;
 	}
@@ -437,7 +438,7 @@ void VR_V1116Test_Frame ()
 	if (G->vr_v16_on == 2.0f)
 	{
 		// VR_V16_Wet(p);
-		qc::VR_V16_Wet(Ent (p));
+		qc::VR_V16_Wet (Ent (p));
 	}
 	// };
 }
@@ -448,37 +449,37 @@ namespace qct
 {
 void VR_V16_To ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_V16_To (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_V16_To (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_V16_Case ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_V16_Case (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_V16_Case (F (OFS_PARM0)).id ();
 }
 void VR_V16_Knight ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_V16_Knight (Ent (I(OFS_PARM0))).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_V16_Knight (Ent (I (OFS_PARM0))).ofs ();
 }
 void VR_V16_Saw ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_V16_Saw (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_V16_Saw (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_V16_Wet ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_V16_Wet (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_V16_Wet (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_V1116Test_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_V1116Test_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

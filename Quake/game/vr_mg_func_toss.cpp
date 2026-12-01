@@ -40,8 +40,8 @@ namespace qstr
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm no_pos2_provided_for_func_shatter {55400}; // "No pos2 provided for func_shatter\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -56,8 +56,8 @@ void MG_func_toss_think (Ent self)
 	const FnFrame frame (fnum::MG_func_toss_think);
 	float t0;
 	// if(vlen(self.velocity) < 0.01)
-	t0 = qbi::vlen(self->velocity) < 0.00999999978f;
-	if (QI(t0))
+	t0 = qbi::vlen (self->velocity) < 0.00999999978f;
+	if (QI (t0))
 	{
 		// if(self.spawnflags & TOSS_REMOVE_ON_STOP)
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -66,8 +66,9 @@ void MG_func_toss_think (Ent self)
 			if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 			{
 				// if(vlen(self.oldorigin - self.origin) > 64)
-				t0 = qbi::vlen(self->oldorigin - self->origin) > 64.0f;
-				if (!QI(t0)) goto s148838;
+				t0 = qbi::vlen (self->oldorigin - self->origin) > 64.0f;
+				if (!QI (t0))
+					goto s148838;
 				// remove(self);
 				bi::remove (self);
 				// return;
@@ -79,8 +80,8 @@ void MG_func_toss_think (Ent self)
 			return;
 		}
 		// self.velocity = '0 0 0';
-s148838:
-		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	s148838:
+		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.solid = SOLID_BSP;
 		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.movetype = MOVETYPE_PUSH;
@@ -100,9 +101,9 @@ void MG_func_toss_toss (Ent self)
 	const FnFrame frame (fnum::MG_func_toss_toss);
 	glm::vec3 min_, max_;
 	// vector min = self.mins + '4 4 0';
-	min_ = self->mins + glm::vec3(4.0f, 4.0f, 0.0f);
+	min_ = self->mins + glm::vec3 (4.0f, 4.0f, 0.0f);
 	// vector max = self.maxs - '4 4 0' - self.dest2;
-	max_ = (self->maxs - glm::vec3(4.0f, 4.0f, 0.0f)) - self->dest2;
+	max_ = (self->maxs - glm::vec3 (4.0f, 4.0f, 0.0f)) - self->dest2;
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// if(self.spawnflags & TOSS_NO_BOUNCE)
@@ -122,10 +123,10 @@ void MG_func_toss_toss (Ent self)
 	// self.velocity = self.movedir;
 	self.set (&qfields::velocity, self->movedir);
 	// if(self.noise != "")
-	if (QI(QCPP_SNE(self->noise, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
 		// sound (self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// self.think = MG_func_toss_think;
 	self.set (&qfields::think, G->MG_func_toss_think);
@@ -148,13 +149,13 @@ void MG_func_toss_use (Ent self)
 		// self.think = MG_func_toss_toss;
 		self.set (&qfields::think, G->MG_func_toss_toss);
 		// self.nextthink = self.ltime + self.delay;
-		t0 = QI(self->ltime + self->delay);
-		self.set (&qfields::nextthink, QF(t0));
+		t0 = QI (self->ltime + self->delay);
+		self.set (&qfields::nextthink, QF (t0));
 		// }
 		return;
 	}
 	// MG_func_toss_toss();
-	qc::MG_func_toss_toss(self);
+	qc::MG_func_toss_toss (self);
 	// }
 }
 
@@ -174,16 +175,17 @@ void MG_func_toss_linkcascade (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!o) break;
+		if (!o)
+			break;
 		// if(o.targetname == self.targetname)
-		if (QCPP_SEQ(E(o)->targetname, self->targetname))
+		if (QCPP_SEQ (E (o)->targetname, self->targetname))
 		{
 			// vector p = self.mins + self.size * 0.5;
 			p = self->mins + (self->size * 0.5f);
 			// p -= o.mins + o.size * 0.5;
-			p = p - (E(o)->mins + (E(o)->size * 0.5f));
+			p = p - (E (o)->mins + (E (o)->size * 0.5f));
 			// dist = vlen(p) / o.speed;
-			dist = qbi::vlen(p) / E(o)->speed;
+			dist = qbi::vlen (p) / E (o)->speed;
 			// if(dist < mindist) mindist = dist;
 			if (dist < mindist)
 			{
@@ -210,8 +212,8 @@ void func_toss (Ent self)
 	const FnFrame frame (fnum::func_toss);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -228,26 +230,26 @@ void func_toss (Ent self)
 	// self.use = MG_func_toss_use;
 	self.set (&qfields::use, G->MG_func_toss_use);
 	// if(!self.movedir)
-	if (qvnot(self->movedir))
+	if (qvnot (self->movedir))
 	{
 		// self.movedir = '0 0 200';
-		self.set (&qfields::movedir, glm::vec3(0.0f, 0.0f, 200.0f));
+		self.set (&qfields::movedir, glm::vec3 (0.0f, 0.0f, 200.0f));
 	}
 	// if(self.dest)
-	if (!qvnot(self->dest))
+	if (!qvnot (self->dest))
 	{
 		// self.movedir_x += crandom() * self.dest_x;
-		F(OFS_RETURN) = qc::crandom();
-		t0 = self->movedir.x + (F(OFS_RETURN) * self->dest.x);
-		QSETF(self, fld::movedir, 148973, t0);
+		F (OFS_RETURN) = qc::crandom ();
+		t0 = self->movedir.x + (F (OFS_RETURN) * self->dest.x);
+		QSETF (self, fld::movedir, 148973, t0);
 		// self.movedir_y += crandom() * self.dest_y;
-		F(OFS_RETURN) = qc::crandom();
-		t0 = self->movedir.y + (F(OFS_RETURN) * self->dest.y);
-		QSETF(self, fld::movedir_y, 148980, t0);
+		F (OFS_RETURN) = qc::crandom ();
+		t0 = self->movedir.y + (F (OFS_RETURN) * self->dest.y);
+		QSETF (self, fld::movedir_y, 148980, t0);
 		// self.movedir_z += crandom() * self.dest_z;
-		F(OFS_RETURN) = qc::crandom();
-		t0 = self->movedir.z + (F(OFS_RETURN) * self->dest.z);
-		QSETF(self, fld::movedir_z, 148987, t0);
+		F (OFS_RETURN) = qc::crandom ();
+		t0 = self->movedir.z + (F (OFS_RETURN) * self->dest.z);
+		QSETF (self, fld::movedir_z, 148987, t0);
 	}
 	// if(self.spawnflags & TOSS_WAVE_ORIGIN)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -255,13 +257,13 @@ void func_toss (Ent self)
 		// self.netname = TOSS_WAVE_NETNAME;
 		self.set (&qfields::netname, game::Str (G->TOSS_WAVE_NETNAME_));
 		// if(!self.speed) self.speed = 200;
-		if (!QI(self->speed))
+		if (!QI (self->speed))
 		{
 			self.set (&qfields::speed, 200.0f);
 		}
 		// else if(!self.delay)
 	}
-	else if (!QI(self->delay))
+	else if (!QI (self->delay))
 	{
 		// self.think = MG_func_toss_linkcascade;
 		self.set (&qfields::think, G->MG_func_toss_linkcascade);
@@ -269,7 +271,7 @@ void func_toss (Ent self)
 		self.set (&qfields::nextthink, self->ltime + 0.200000003f);
 	}
 	// if(self.noise != "")
-	if (QI(QCPP_SNE(self->noise, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
 		// precache_sound (self.noise);
 		bi::precache_sound (self->noise);
@@ -301,8 +303,8 @@ void func_shatter (Ent self)
 	float dist, t0;
 	glm::vec3 v0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -317,19 +319,19 @@ void func_shatter (Ent self)
 	// self.pos1 = (self.absmax - (self.size/2));
 	self.set (&qfields::pos1, self->absmax - (self->size * 0.5f));
 	// if(!self.pos2)
-	if (qvnot(self->pos2))
+	if (qvnot (self->pos2))
 	{
 		// dprint("No pos2 provided for func_shatter\n");
 		bi::dprint (qstr::no_pos2_provided_for_func_shatter);
 		// self.pos2 = self.origin - '0 0 100';
-		self.set (&qfields::pos2, self->origin - glm::vec3(0.0f, 0.0f, 100.0f));
+		self.set (&qfields::pos2, self->origin - glm::vec3 (0.0f, 0.0f, 100.0f));
 	}
 	// dist = vlen(self.pos1 - self.pos2);
-	dist = qbi::vlen(self->pos1 - self->pos2);
+	dist = qbi::vlen (self->pos1 - self->pos2);
 	// dist = dist * dist;
 	dist = dist * dist;
 	// if(!self.speed)
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		// self.speed = 200;
 		self.set (&qfields::speed, 200.0f);
@@ -337,29 +339,29 @@ void func_shatter (Ent self)
 	// self.speed = self.speed * 10000/dist;
 	self.set (&qfields::speed, (self->speed * 10000.0f) / dist);
 	// if(!self.wait) // use for random variance
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		// self.wait = 10;
 		self.set (&qfields::wait, 10.0f);
 	}
 	// self.movedir = normalize(self.pos1 - self.pos2) * self.speed;
-	v0 = qbi::normalize(self->pos1 - self->pos2) * self->speed;
+	v0 = qbi::normalize (self->pos1 - self->pos2) * self->speed;
 	self.set (&qfields::movedir, v0);
 	// self.movedir_x = self.movedir_x + crandom() * self.wait;
 	t0 = self->movedir.x;
-	F(OFS_RETURN) = qc::crandom();
-	t0 = t0 + (F(OFS_RETURN) * self->wait);
-	QSETF(self, fld::movedir, 149085, t0);
+	F (OFS_RETURN) = qc::crandom ();
+	t0 = t0 + (F (OFS_RETURN) * self->wait);
+	QSETF (self, fld::movedir, 149085, t0);
 	// self.movedir_y = self.movedir_y + crandom() * self.wait;
 	t0 = self->movedir.y;
-	F(OFS_RETURN) = qc::crandom();
-	t0 = t0 + (F(OFS_RETURN) * self->wait);
-	QSETF(self, fld::movedir_y, 149092, t0);
+	F (OFS_RETURN) = qc::crandom ();
+	t0 = t0 + (F (OFS_RETURN) * self->wait);
+	QSETF (self, fld::movedir_y, 149092, t0);
 	// self.movedir_z = self.movedir_z + crandom() * self.wait;
 	t0 = self->movedir.z;
-	F(OFS_RETURN) = qc::crandom();
-	t0 = t0 + (F(OFS_RETURN) * self->wait);
-	QSETF(self, fld::movedir_z, 149099, t0);
+	F (OFS_RETURN) = qc::crandom ();
+	t0 = t0 + (F (OFS_RETURN) * self->wait);
+	QSETF (self, fld::movedir_z, 149099, t0);
 	// self.use = MG_func_shatter_use;
 	self.set (&qfields::use, G->MG_func_shatter_use);
 	// }
@@ -371,44 +373,44 @@ namespace qct
 {
 void MG_func_toss_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_func_toss_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_func_toss_toss ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_func_toss_toss (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_func_toss_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_func_toss_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_func_toss_linkcascade ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_func_toss_linkcascade (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_toss ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_toss (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_func_shatter_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_func_shatter_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_shatter ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_shatter (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

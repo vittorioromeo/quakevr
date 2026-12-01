@@ -11,8 +11,10 @@ clang-tidy checks to our first-party code", from Zancle's configurations). The t
 (`VC/Tools/Llvm/x64/bin`, found as the toolchain finds clang-cl: `qvr_paths.find_llvm`, `QVR_LLVM_DIR` to override).
 
 - **Scope**: `Misc/quakevr/clang_scope.txt`, one list both checks read: `Quake/vr/vr_*`, the 24 split headers
-  (`Quake/q_*.h`, `client_seat.h`, ...; not the generated `q_glapi.h`), `Tools/qvr_checks`. Not yet `Quake/game`: tools
-  read its text with whitespace-exact regexes (the list says which and what to do first). Out: Ironwail's own files
+  (`Quake/q_*.h`, `client_seat.h`, ...; not the generated `q_glapi.h`), `Tools/qvr_checks`, and the game code
+  `Quake/game` (format only, not tidy: a `-tidy` line) with its own `Quake/game/.clang-format` (tabs, `f (x)`, no column
+  alignment, comments kept whole); a tool reading game code parses tokens, not spacing (`Misc/quakevr/game_src.py`:
+  `tight`, `logical_lines`), since clang-format moves spaces and line breaks. Out: Ironwail's own files
   and every hook in them, `Quake/vr/iw/*.c`,
   `Quake/vr/external`, `Quake/thirdparty`, generated files (`Quake/vr/cvars`, `Quake/vr/tunables`, the generated
   `vr_*.inc` data: their generator's output is the truth). A new generated file goes into the list as a `-` line.

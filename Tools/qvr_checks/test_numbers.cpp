@@ -309,7 +309,8 @@ za::String dispatcherBody(za::StringView raw, za::StringView func, int& line0)
     za::SizeT            start = npos;
     for (za::SizeT i = 0; start == npos && (i = tv.find(func, i)) != npos; ++i)
     {
-        if (!wordStart(tv, i) || tv.substrByPosLen(i + func.size(), 2) != " (")
+        const za::SizeT p = skipSpace(tv, i + func.size()); // (`f (`, `f(`: any spacing, the game is clang-formatted)
+        if (!wordStart(tv, i) || p >= tv.size() || tv[p] != '(')
         {
             continue;
         }
@@ -322,7 +323,7 @@ za::String dispatcherBody(za::StringView raw, za::StringView func, int& line0)
         {
             continue; // (a call or a declaration inside code: not at a line's start)
         }
-        const za::SizeT q = matchClose(tv, i + func.size() + 1, '(', ')');
+        const za::SizeT q = matchClose(tv, p, '(', ')');
         if (q == npos)
         {
             continue;

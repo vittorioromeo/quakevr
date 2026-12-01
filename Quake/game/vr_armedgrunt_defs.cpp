@@ -41,7 +41,7 @@ namespace qc
 // vr_armedgrunt_defs.qc:276
 void ArrayGet_vr_ar_hp (float __indexg)
 {
-	QCPP_ENTERF(24879);
+	QCPP_ENTERF (24879);
 	// .float vr_ar_hp[15];   // each piece's pool left
 	if (!(__indexg < 0.0f))
 	{
@@ -51,72 +51,88 @@ void ArrayGet_vr_ar_hp (float __indexg)
 			{
 				if (__indexg < 1.0f)
 				{
-					QCPP_RETURNG(g::vr_ar_hp); return;
+					QCPP_RETURNG (g::vr_ar_hp);
+					return;
 				}
 				if (__indexg < 2.0f)
 				{
-					QCPP_RETURNG(g::vr_ar_hp + 1); return;
+					QCPP_RETURNG (g::vr_ar_hp + 1);
+					return;
 				}
 				if (__indexg < 3.0f)
 				{
-					QCPP_RETURNG(g::vr_ar_hp + 2); return;
+					QCPP_RETURNG (g::vr_ar_hp + 2);
+					return;
 				}
 			}
 			if (__indexg < 4.0f)
 			{
-				QCPP_RETURNG(g::vr_ar_hp + 3); return;
+				QCPP_RETURNG (g::vr_ar_hp + 3);
+				return;
 			}
 			if (__indexg < 5.0f)
 			{
-				QCPP_RETURNG(g::vr_ar_hp + 4); return;
+				QCPP_RETURNG (g::vr_ar_hp + 4);
+				return;
 			}
 			if (__indexg < 6.0f)
 			{
-				QCPP_RETURNG(g::vr_ar_hp + 5); return;
+				QCPP_RETURNG (g::vr_ar_hp + 5);
+				return;
 			}
 			if (__indexg < 7.0f)
 			{
-				QCPP_RETURNG(g::vr_ar_hp + 6); return;
+				QCPP_RETURNG (g::vr_ar_hp + 6);
+				return;
 			}
 		}
 		if (__indexg < 12.0f)
 		{
 			if (__indexg < 8.0f)
 			{
-				QCPP_RETURNG(g::vr_ar_hp + 7); return;
+				QCPP_RETURNG (g::vr_ar_hp + 7);
+				return;
 			}
 			if (__indexg < 9.0f)
 			{
-				QCPP_RETURNG(g::vr_ar_hp + 8); return;
+				QCPP_RETURNG (g::vr_ar_hp + 8);
+				return;
 			}
 			if (__indexg < 10.0f)
 			{
-				QCPP_RETURNG(g::vr_ar_hp + 9); return;
+				QCPP_RETURNG (g::vr_ar_hp + 9);
+				return;
 			}
 			if (__indexg < 11.0f)
 			{
-				QCPP_RETURNG(g::vr_ar_hp + 10); return;
+				QCPP_RETURNG (g::vr_ar_hp + 10);
+				return;
 			}
 		}
 		if (__indexg < 12.0f)
 		{
-			QCPP_RETURNG(g::vr_ar_hp + 11); return;
+			QCPP_RETURNG (g::vr_ar_hp + 11);
+			return;
 		}
 		if (__indexg < 13.0f)
 		{
-			QCPP_RETURNG(g::vr_ar_hp + 12); return;
+			QCPP_RETURNG (g::vr_ar_hp + 12);
+			return;
 		}
 		if (__indexg < 14.0f)
 		{
-			QCPP_RETURNG(g::vr_ar_hp + 13); return;
+			QCPP_RETURNG (g::vr_ar_hp + 13);
+			return;
 		}
 		if (__indexg < 15.0f)
 		{
-			QCPP_RETURNG(g::vr_ar_hp + 14); return;
+			QCPP_RETURNG (g::vr_ar_hp + 14);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
-	QCPP_RETURNG(g::vr_ar_hp + 14); return;
+	QCPP_RETURNG (g::vr_ar_hp + 14);
+	return;
 }
 
 
@@ -139,7 +155,7 @@ void VR_ScanShare_Check (float differs)
 	}
 	G->vr_scan_share_diffs = G->vr_scan_share_diffs + ternary;
 	// if(vr_scan_share_checks == floor(vr_scan_share_checks / 4000) * 4000)
-	t0 = qbi::floor(G->vr_scan_share_checks / 4000.0f) * 4000.0f;
+	t0 = qbi::floor (G->vr_scan_share_checks / 4000.0f) * 4000.0f;
 	if (G->vr_scan_share_checks == t0)
 	{
 		// bprint(sprintf("scanshare: %g compared, %g differed\n", vr_scan_share_checks, vr_scan_share_diffs));
@@ -155,16 +171,16 @@ float VR_AG_Still (game::Ent g_)
 	const FnFrame frame (fnum::VR_AG_Still);
 	float t0, t1;
 	// float(entity g) VR_AG_Still = { return cvar_hget(cvarh_vr_agrunt_freeze) && g.health > 0 && !g.vr_agk_live; };
-	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_freeze);
+	t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_freeze);
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = E(g_)->health > 0.0f;
+		t1 = E (g_)->health > 0.0f;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = !E(g_)->vr_agk_live;
+		t1 = !E (g_)->vr_agk_live;
 	}
 	return t0 && t1;
 }
@@ -174,28 +190,28 @@ float VR_AG_Freed (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Freed);
-	float t1 = F(77998); // (read before written on a path: the VM's slot)
+	float t1 = F (77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e != world && !e.modelindex && e.nextthink == -1 && e.solid == SOLID_NOT && e.takedamage == DAMAGE_NO;
 	t0 = e != G->world;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = !E(e)->modelindex;
+		t1 = !E (e)->modelindex;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(e)->nextthink == -1.0f;
+		t1 = E (e)->nextthink == -1.0f;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(e)->solid == G->cVR_OffHand;
+		t1 = E (e)->solid == G->cVR_OffHand;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(e)->takedamage == G->cVR_OffHand;
+		t1 = E (e)->takedamage == G->cVR_OffHand;
 	}
 	return t0 && t1;
 }
@@ -206,23 +222,23 @@ namespace qct
 {
 void ArrayGet_vr_ar_hp ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_vr_ar_hp (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_vr_ar_hp (F (OFS_PARM0));
 }
 void VR_ScanShare_Check ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_ScanShare_Check (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_ScanShare_Check (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_AG_Still ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AG_Still (game::Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_AG_Still (game::Ent (I (OFS_PARM0)));
 }
 void VR_AG_Freed ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AG_Freed (game::Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_AG_Freed (game::Ent (I (OFS_PARM0)));
 }
 } // namespace qct

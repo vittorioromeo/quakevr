@@ -46,8 +46,8 @@ constexpr game::StrImm misc_quake_wav {55496}; // "misc/quake.wav"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm sound_equake_rumble_wav {62364}; // "sound/equake/rumble.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -64,13 +64,13 @@ void earthquake_rumble (Ent self)
 	if (self->attack_finished < G->time)
 	{
 		// stop_earthquake();
-		qc::stop_earthquake(self);
+		qc::stop_earthquake (self);
 		// };
 		return;
 	}
 	// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NONE);
-	I(OFS_RETURN) = qc::VR_SoundOr(qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).id ();
-	qc::sound(self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->cVR_OffHand);
+	I (OFS_RETURN) = qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).id ();
+	qc::sound (self, G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->cVR_OffHand);
 	// self.think = earthquake_rumble;
 	self.set (&qfields::think, G->earthquake_rumble);
 	// self.nextthink = time + 1;
@@ -89,8 +89,8 @@ void start_earthquake (Ent self)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.attack_finished = time + random() * self.delay;
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::attack_finished, G->time + (F(OFS_RETURN) * self->delay));
+		F (OFS_RETURN) = qbi::random ();
+		self.set (&qfields::attack_finished, G->time + (F (OFS_RETURN) * self->delay));
 		// else
 		// self.attack_finished = time + self.delay;
 	}
@@ -99,7 +99,7 @@ void start_earthquake (Ent self)
 		self.set (&qfields::attack_finished, G->time + self->delay);
 		// earthquake_rumble();
 	}
-	qc::earthquake_rumble(self);
+	qc::earthquake_rumble (self);
 	// };
 }
 
@@ -116,8 +116,8 @@ void stop_earthquake (Ent self)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.nextthink = time + random() * self.wait;
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::nextthink, G->time + (F(OFS_RETURN) * self->wait));
+		F (OFS_RETURN) = qbi::random ();
+		self.set (&qfields::nextthink, G->time + (F (OFS_RETURN) * self->wait));
 		// };
 		return;
 	}
@@ -145,31 +145,32 @@ void earthquake (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::earthquake);
 	// if(!self.delay)
-	if (!QI(self->delay))
+	if (!QI (self->delay))
 	{
 		// self.delay = 20;
 		self.set (&qfields::delay, 20.0f);
 	}
 	// if(!self.wait)
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		// self.wait = 60;
 		self.set (&qfields::wait, 60.0f);
 	}
 	// if(!self.weapon)
-	if (!QI(self->weapon))
+	if (!QI (self->weapon))
 	{
 		// self.weapon = 40;
 		self.set (&qfields::weapon, 40.0f);
 	}
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
-	bi::precache_sound (Str (QI (qc::VR_SoundOr(qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).bits ())));
+	bi::precache_sound (
+	    Str (QI (qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).bits ())));
 	// earthquake_active = 0;
 	G->earthquake_active = 0.0f;
 	// earthquake_intensity = self.weapon * 0.5;
 	G->earthquake_intensity = self->weapon * 0.5f;
 	// setsize(self, '0 0 0', '0 0 0');
-	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.think = stop_earthquake;
 	self.set (&qfields::think, G->stop_earthquake);
 	// self.nextthink = time + 1;
@@ -190,41 +191,42 @@ void earthquake_touch (Ent self)
 		if (self->attack_finished < G->time)
 		{
 			// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NORM);
-			I(OFS_RETURN) = qc::VR_SoundOr(qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).id ();
-			qc::sound(self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
+			I (OFS_RETURN) = qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav)
+			                     .id ();
+			qc::sound (self, G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
 			// self.attack_finished = time + 1;
 			self.set (&qfields::attack_finished, G->time + 1.0f);
 		}
 		// if(other.classname == "player")
-		if (QCPP_SEQ(E(G->other)->classname, qstr::player))
+		if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 		{
 			// if(other.flags & FL_ONGROUND)
-			if ((float)((int)E(G->other)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+			if ((float)((int)E (G->other)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 			{
 				// other.velocity_x = other.velocity_x +
-				t0 = E(G->other)->velocity.x;
+				t0 = E (G->other)->velocity.x;
 				// (random() * self.weapon * 2) -
-				F(OFS_RETURN) = qbi::random();
-				t0 = t0 + ((F(OFS_RETURN) * self->weapon) * 2.0f);
+				F (OFS_RETURN) = qbi::random ();
+				t0 = t0 + ((F (OFS_RETURN) * self->weapon) * 2.0f);
 				// self.weapon;
 				t0 = t0 - self->weapon;
-				QSETF(G->other, fld::velocity_x, 381045, t0);
+				QSETF (G->other, fld::velocity_x, 381045, t0);
 				// other.velocity_y = other.velocity_y +
-				t0 = E(G->other)->velocity.y;
+				t0 = E (G->other)->velocity.y;
 				// (random() * self.weapon * 2) -
-				F(OFS_RETURN) = qbi::random();
-				t0 = t0 + ((F(OFS_RETURN) * self->weapon) * 2.0f);
+				F (OFS_RETURN) = qbi::random ();
+				t0 = t0 + ((F (OFS_RETURN) * self->weapon) * 2.0f);
 				// self.weapon;
 				t0 = t0 - self->weapon;
-				QSETF(G->other, fld::velocity_y, 381055, t0);
+				QSETF (G->other, fld::velocity_y, 381055, t0);
 				// other.velocity_z = other.velocity_z +
-				t0 = E(G->other)->velocity.z;
+				t0 = E (G->other)->velocity.z;
 				// (random() * self.weapon * 2) -
-				F(OFS_RETURN) = qbi::random();
-				t0 = t0 + ((F(OFS_RETURN) * self->weapon) * 2.0f);
+				F (OFS_RETURN) = qbi::random ();
+				t0 = t0 + ((F (OFS_RETURN) * self->weapon) * 2.0f);
 				// self.weapon;
 				t0 = t0 - self->weapon;
-				QSETF(G->other, fld::velocity_z, 381065, t0);
+				QSETF (G->other, fld::velocity_z, 381065, t0);
 			}
 			// };
 		}
@@ -256,9 +258,10 @@ void trigger_earthquake (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_earthquake);
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
-	bi::precache_sound (Str (QI (qc::VR_SoundOr(qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).bits ())));
+	bi::precache_sound (
+	    Str (QI (qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).bits ())));
 	// if(!self.weapon)
-	if (!QI(self->weapon))
+	if (!QI (self->weapon))
 	{
 		// self.weapon = 40;
 		self.set (&qfields::weapon, 40.0f);
@@ -270,7 +273,7 @@ void trigger_earthquake (Ent self)
 	// self.touch = earthquake_touch;
 	self.set (&qfields::touch, G->earthquake_touch);
 	// if(self.targetname != NULLSTR)
-	if (QI(QCPP_SNE(self->targetname, I(616))))
+	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
 		// self.use = rogue_earthquake_use;
 		self.set (&qfields::use, G->rogue_earthquake_use);
@@ -278,7 +281,7 @@ void trigger_earthquake (Ent self)
 		self.set (&qfields::delay, 0.0f);
 	}
 	// InitTrigger();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// };
 }
 
@@ -289,7 +292,7 @@ void kill_earthquake ()
 	const FnFrame frame (fnum::kill_earthquake);
 	int eq;
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -318,7 +321,7 @@ void trigger_earthquake_kill (Ent self)
 	// self.touch = kill_earthquake;
 	self.set (&qfields::touch, G->kill_earthquake);
 	// InitTrigger();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// };
 }
 } // namespace qc
@@ -328,56 +331,56 @@ namespace qct
 {
 void earthquake_rumble ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::earthquake_rumble (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void start_earthquake ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::start_earthquake (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void stop_earthquake ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::stop_earthquake (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void earthquake ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::earthquake (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void earthquake_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::earthquake_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void rogue_earthquake_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::rogue_earthquake_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_earthquake ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_earthquake (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void kill_earthquake ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::kill_earthquake ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_earthquake_kill ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_earthquake_kill (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

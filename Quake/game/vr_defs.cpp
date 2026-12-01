@@ -33,14 +33,14 @@ float VR_PelletHeavy (game::Ent targ, float xDamage, float xMult, float xHealth)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PelletHeavy);
-	float t1 = F(77504); // (read before written on a path: the VM's slot)
+	float t1 = F (77504); // (read before written on a path: the VM's slot)
 	float t0;
 	t0 = xMult > 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = (float)((int)E(targ)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (targ)->flags & (int)G->FL_MONSTER_);
 	}
-	if ((t0 && t1) && E(targ)->max_health >= xHealth)
+	if ((t0 && t1) && E (targ)->max_health >= xHealth)
 	{
 		return xDamage * xMult;
 	}
@@ -53,7 +53,7 @@ namespace qct
 {
 void VR_PelletHeavy ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_PelletHeavy (game::Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_PelletHeavy (game::Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
 }
 } // namespace qct

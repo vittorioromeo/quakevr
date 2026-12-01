@@ -49,8 +49,8 @@ constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm vr_ad_mtest {51129}; // "vr_ad_mtest"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -63,7 +63,7 @@ void AD_MT_Report ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MT_Report);
-	float t1 = F(86936); // (read before written on a path: the VM's slot)
+	float t1 = F (86936); // (read before written on a path: the VM's slot)
 	float n, count, reg, rig, alive, t0;
 	int e, f;
 	// float n = 0;
@@ -73,16 +73,17 @@ void AD_MT_Report ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// if(!(e.flags & FL_MONSTER) || !(e.ad_classtype || e.dw_mon) || e.vr_ad_tested)
-		t0 = !(float)((int)E(e)->flags & (int)G->FL_MONSTER_);
-		if (!QI(t0))
+		t0 = !(float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		if (!QI (t0))
 		{
-			t1 = E(e)->ad_classtype;
-			t1 = !(t1 || E(e)->dw_mon);
+			t1 = E (e)->ad_classtype;
+			t1 = !(t1 || E (e)->dw_mon);
 		}
 		t0 = t0 || t1;
-		t1 = E(e)->vr_ad_tested;
+		t1 = E (e)->vr_ad_tested;
 		if (t0 || t1)
 		{
 			// continue;
@@ -99,19 +100,20 @@ void AD_MT_Report ()
 			for (;;)
 			{
 				frame.loop ();
-				if (!f) break;
+				if (!f)
+					break;
 				// if((f.flags & FL_MONSTER) && (f.ad_classtype || f.dw_mon) && f.classname == e.classname)
-				t0 = (float)((int)E(f)->flags & (int)G->FL_MONSTER_);
+				t0 = (float)((int)E (f)->flags & (int)G->FL_MONSTER_);
 				t1 = t0 != 0.0f;
-				if (QI(t1))
+				if (QI (t1))
 				{
-					t1 = E(f)->ad_classtype;
-					t1 = t1 || E(f)->dw_mon;
+					t1 = E (f)->ad_classtype;
+					t1 = t1 || E (f)->dw_mon;
 				}
 				t0 = t0 && t1;
-				if (QI(t0))
+				if (QI (t0))
 				{
-					t1 = QCPP_SEQ(E(f)->classname, E(e)->classname);
+					t1 = QCPP_SEQ (E (f)->classname, E (e)->classname);
 				}
 				if (t0 && t1)
 				{
@@ -120,18 +122,18 @@ void AD_MT_Report ()
 					// count++;
 					count = count + 1.0f;
 					// if(f.vr_ad_mon) { reg++; }
-					if (E(f)->vr_ad_mon != 0.0f)
+					if (E (f)->vr_ad_mon != 0.0f)
 					{
 						reg = reg + 1.0f;
 					}
 					// if(canragdoll(f)) { rig++; }
 					t0 = bi::canragdoll (Ent (f)) != 0.0f;
-					if (QI(t0))
+					if (QI (t0))
 					{
 						rig = rig + 1.0f;
 					}
 					// if(f.health > 0) { alive++; }
-					if (E(f)->health > 0.0f)
+					if (E (f)->health > 0.0f)
 					{
 						alive = alive + 1.0f;
 					}
@@ -142,7 +144,13 @@ void AD_MT_Report ()
 			// n++;
 			n = n + 1.0f;
 			// e.model));
-			bi::dprint (bi::sprintf (qstr::admtest_s_g_registered_g_rigged, E(e)->classname.bits (), count, reg, rig, alive, E(e)->model.bits ()));
+			bi::dprint (bi::sprintf (qstr::admtest_s_g_registered_g_rigged,
+			                         E (e)->classname.bits (),
+			                         count,
+			                         reg,
+			                         rig,
+			                         alive,
+			                         E (e)->model.bits ()));
 			// }
 		}
 		e = bi::nextent (Ent (e)).ofs ();
@@ -152,7 +160,8 @@ void AD_MT_Report ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// e.vr_ad_tested = 0;
 		Ent (e).set (&qfields::vr_ad_tested, 0.0f);
 		// }
@@ -181,28 +190,29 @@ Ent AD_MT_Find ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// if((e.flags & FL_MONSTER) && (e.ad_classtype || e.dw_mon) && e.modelindex && vlen(e.origin - p.origin) < bestd)
-		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
 		t1 = t0 != 0.0f;
-		if (QI(t1))
+		if (QI (t1))
 		{
-			t1 = E(e)->ad_classtype;
-			t1 = t1 || E(e)->dw_mon;
+			t1 = E (e)->ad_classtype;
+			t1 = t1 || E (e)->dw_mon;
 		}
 		t0 = t0 && t1;
-		t1 = E(e)->modelindex;
+		t1 = E (e)->modelindex;
 		t0 = t0 && t1;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = qbi::vlen(E(e)->origin - E(p)->origin) < bestd;
+			t1 = qbi::vlen (E (e)->origin - E (p)->origin) < bestd;
 		}
 		if (t0 && t1)
 		{
 			// best = e;
 			best = e;
 			// bestd = vlen(e.origin - p.origin);
-			bestd = qbi::vlen(E(e)->origin - E(p)->origin);
+			bestd = qbi::vlen (E (e)->origin - E (p)->origin);
 		}
 		// }
 		e = bi::nextent (Ent (e)).ofs ();
@@ -220,43 +230,66 @@ Ent AD_MT_Find ()
 // vr_ad_monsters_test.qc:69
 void AD_MT_Nearest ()
 {
-	QCPP_ENTERF(19740);
+	QCPP_ENTERF (19740);
 	float head, t0, t1;
 	int p, m;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity m = AD_MT_Find();
-	m = qc::AD_MT_Find().ofs ();
+	m = qc::AD_MT_Find ().ofs ();
 	// if(m == world)
 	if (m == G->world.ofs ())
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		QCPP_LEAVE ();
+		return;
 	}
 	// float head = VR_AD_PositionalHead(m);
-	head = qc::VR_AD_PositionalHead(Ent (m));
+	head = qc::VR_AD_PositionalHead (Ent (m));
 	// dprint(sprintf("admtest: near %s model %s mon %g head %g", m.classname, m.model, m.vr_ad_mon, head));
-	bi::dprint (bi::sprintf (qstr::admtest_near_s_model_s_mon, E(m)->classname.bits (), E(m)->model.bits (), E(m)->vr_ad_mon, head));
+	bi::dprint (
+	    bi::sprintf (qstr::admtest_near_s_model_s_mon, E (m)->classname.bits (), E (m)->model.bits (), E (m)->vr_ad_mon, head));
 	// dprint(sprintf(" (%g %g %g left %g) headmdl %s", m.vr_ad_headf, m.vr_ad_headu, m.vr_ad_headr, m.vr_ad_headl, VR_Decap_HeadModel(m)));
-	I(OFS_RETURN) = qc::VR_Decap_HeadModel(Ent (m)).id ();
-	bi::dprint (bi::sprintf (qstr::g_g_g_left_g_headmdl, E(m)->vr_ad_headf, E(m)->vr_ad_headu, E(m)->vr_ad_headr, E(m)->vr_ad_headl, F(OFS_RETURN)));
+	I (OFS_RETURN) = qc::VR_Decap_HeadModel (Ent (m)).id ();
+	bi::dprint (bi::sprintf (qstr::g_g_g_left_g_headmdl,
+	                         E (m)->vr_ad_headf,
+	                         E (m)->vr_ad_headu,
+	                         E (m)->vr_ad_headr,
+	                         E (m)->vr_ad_headl,
+	                         F (OFS_RETURN)));
 	// dprint(sprintf(" corpse %g kd %g rig %g\n", m.vr_ad_corpseh != 0, m.vr_kd_chance_h != 0, canragdoll(m)));
-	t0 = E(m)->vr_ad_corpseh != 0.0f;
-	t1 = E(m)->vr_kd_chance_h != 0.0f;
+	t0 = E (m)->vr_ad_corpseh != 0.0f;
+	t1 = E (m)->vr_kd_chance_h != 0.0f;
 	bi::dprint (bi::sprintf (qstr::corpse_g_kd_g_rig_g, t0, t1, bi::canragdoll (Ent (m))));
 	// dprint(sprintf("admtest: state health %g ragdoll %g knockdown %g headless %g limbcut %g", m.health, isragdoll(m),
 	bi::isragdoll (Ent (m));
 	// m.vr_knockdown, m.vr_headless, m.vr_limbcut));
-	bi::dprint (bi::sprintf (qstr::admtest_state_health_g_ragdoll_g, E(m)->health, F(OFS_RETURN), E(m)->vr_knockdown, E(m)->vr_headless, E(m)->vr_limbcut));
+	bi::dprint (bi::sprintf (qstr::admtest_state_health_g_ragdoll_g,
+	                         E (m)->health,
+	                         F (OFS_RETURN),
+	                         E (m)->vr_knockdown,
+	                         E (m)->vr_headless,
+	                         E (m)->vr_limbcut));
 	// m.ad_gibbed));
-	bi::dprint (bi::sprintf (qstr::corpse_g_dying_g_solid_g, E(m)->vr_corpse, E(m)->vr_corpse_dying, E(m)->solid, E(m)->frame, E(m)->ad_gibbed));
+	bi::dprint (bi::sprintf (qstr::corpse_g_dying_g_solid_g,
+	                         E (m)->vr_corpse,
+	                         E (m)->vr_corpse_dying,
+	                         E (m)->solid,
+	                         E (m)->frame,
+	                         E (m)->ad_gibbed));
 	// dprint(sprintf(" flags %g away %.0f\n", m.flags, vlen(m.origin - p.origin)));
-	bi::dprint (bi::sprintf (qstr::flags_g_away_0f_nl, E(m)->flags, qbi::vlen(E(m)->origin - E(p)->origin)));
+	bi::dprint (bi::sprintf (qstr::flags_g_away_0f_nl, E (m)->flags, qbi::vlen (E (m)->origin - E (p)->origin)));
 	// dprint(sprintf("admtest: stealth enemy %s state %g meter %.2f class %g time %.1f\n", m.enemy.classname, m.stl_state,
 	// m.stl_meter, m.stl_class, time));
-	bi::dprint (bi::sprintf (qstr::admtest_stealth_enemy_s_state_g, E(E(m)->enemy)->classname.bits (), E(m)->stl_state, E(m)->stl_meter, E(m)->stl_class, G->time));
+	bi::dprint (bi::sprintf (qstr::admtest_stealth_enemy_s_state_g,
+	                         E (E (m)->enemy)->classname.bits (),
+	                         E (m)->stl_state,
+	                         E (m)->stl_meter,
+	                         E (m)->stl_class,
+	                         G->time));
 	// };
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 // vr_ad_monsters_test.qc:90
@@ -264,13 +297,13 @@ void AD_MonstersTestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MonstersTestFrame);
-	float t2 = F(77512); // (read before written on a path: the VM's slot)
+	float t2 = F (77512); // (read before written on a path: the VM's slot)
 	float request, ternary, before, r, t0, t1;
 	int p, m, p5, m5, e5;
 	// float request = cvar_hget(cvarh_vr_ad_mtest);
-	request = qbi::cvar_hget(G->cvarh_vr_ad_mtest);
+	request = qbi::cvar_hget (G->cvarh_vr_ad_mtest);
 	// if(!request)
-	if (!QI(request))
+	if (!QI (request))
 	{
 		// return;
 		return;
@@ -281,7 +314,7 @@ void AD_MonstersTestFrame ()
 	if (request == 1.0f)
 	{
 		// AD_MT_Report();
-		qc::AD_MT_Report();
+		qc::AD_MT_Report ();
 		// };
 		return;
 	}
@@ -289,7 +322,7 @@ void AD_MonstersTestFrame ()
 	if (request == 2.0f)
 	{
 		// AD_MT_Nearest();
-		qc::AD_MT_Nearest();
+		qc::AD_MT_Nearest ();
 		// };
 		return;
 	}
@@ -299,7 +332,7 @@ void AD_MonstersTestFrame ()
 		// entity p = VR_Player();
 		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// entity m = AD_MT_Find();
-		m = qc::AD_MT_Find().ofs ();
+		m = qc::AD_MT_Find ().ofs ();
 		// if(m != world)
 		if (!(m != G->world.ofs ()))
 		{
@@ -308,22 +341,27 @@ void AD_MonstersTestFrame ()
 		// entity oldSelf = self;
 		// self = p;
 		{
-			const SelfScope selfScope{Ent (p)};
+			const SelfScope selfScope {Ent (p)};
 			// T_Damage(m, p, p, request == 3 ? max(1, m.health) : 1000);
 			if (request == 3.0f)
 			{
-				t0 = qbi::max_(1.0f, E(m)->health);
+				t0 = qbi::max_ (1.0f, E (m)->health);
 				ternary = t0;
 			}
 			else
 			{
 				ternary = 1000.0f;
 			}
-			qc::T_Damage(Ent (m), Ent (p), Ent (p), ternary);
+			qc::T_Damage (Ent (m), Ent (p), Ent (p), ternary);
 			// self = oldSelf;
 		}
 		// m.ad_gibbed, m.modelindex != 0));
-		bi::dprint (bi::sprintf (qstr::admtest_s_hit_health_g_corpse, E(m)->classname.bits (), E(m)->health, E(m)->vr_corpse, E(m)->ad_gibbed, float(E(m)->modelindex != 0.0f)));
+		bi::dprint (bi::sprintf (qstr::admtest_s_hit_health_g_corpse,
+		                         E (m)->classname.bits (),
+		                         E (m)->health,
+		                         E (m)->vr_corpse,
+		                         E (m)->ad_gibbed,
+		                         float (E (m)->modelindex != 0.0f)));
 		// };
 		return;
 	}
@@ -339,27 +377,28 @@ void AD_MonstersTestFrame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!e5) break;
+			if (!e5)
+				break;
 			// if((e5.flags & FL_MONSTER) && (e5.ad_classtype || e5.dw_mon) && e5.health > 0 && e5.takedamage &&
-			t0 = (float)((int)E(e5)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (e5)->flags & (int)G->FL_MONSTER_);
 			t1 = t0 != 0.0f;
-			if (QI(t1))
+			if (QI (t1))
 			{
-				t1 = E(e5)->ad_classtype;
-				t2 = E(e5)->dw_mon;
+				t1 = E (e5)->ad_classtype;
+				t2 = E (e5)->dw_mon;
 				t1 = t1 || t2;
 			}
-			t0 = (t0 && t1) && E(e5)->health > 0.0f;
-			t1 = E(e5)->takedamage;
+			t0 = (t0 && t1) && E (e5)->health > 0.0f;
+			t1 = E (e5)->takedamage;
 			t0 = t0 && t1;
-			if (QI(t0))
+			if (QI (t0))
 			{
 				// (m5 == world || vlen(e5.origin - p5.origin) < vlen(m5.origin - p5.origin)))
 				t1 = m5 == G->world.ofs ();
-				if (!QI(t1))
+				if (!QI (t1))
 				{
-					t2 = qbi::vlen(E(e5)->origin - E(p5)->origin);
-					t2 = t2 < qbi::vlen(E(m5)->origin - E(p5)->origin);
+					t2 = qbi::vlen (E (e5)->origin - E (p5)->origin);
+					t2 = t2 < qbi::vlen (E (m5)->origin - E (p5)->origin);
 				}
 				t1 = t1 || t2;
 			}
@@ -379,13 +418,18 @@ void AD_MonstersTestFrame ()
 			// entity oldSelf5 = self;
 			// self = p5;
 			{
-				const SelfScope selfScope2{Ent (p5)};
+				const SelfScope selfScope2 {Ent (p5)};
 				// float r = VR_FoeGrab_NeckSnap(m5, 1, 0);
-				r = qc::VR_FoeGrab_NeckSnap(Ent (m5), 1.0f, 0.0f);
+				r = qc::VR_FoeGrab_NeckSnap (Ent (m5), 1.0f, 0.0f);
 				// self = oldSelf5;
 			}
 			// m5.health, m5.deadflag, killed_monsters - before));
-			bi::dprint (bi::sprintf (qstr::admtest_s_neck_snapped_result_g, E(m5)->classname.bits (), r, E(m5)->health, E(m5)->deadflag, G->killed_monsters - before));
+			bi::dprint (bi::sprintf (qstr::admtest_s_neck_snapped_result_g,
+			                         E (m5)->classname.bits (),
+			                         r,
+			                         E (m5)->health,
+			                         E (m5)->deadflag,
+			                         G->killed_monsters - before));
 		}
 		// };
 	}
@@ -397,26 +441,26 @@ namespace qct
 {
 void AD_MT_Report ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AD_MT_Report ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void AD_MT_Find ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::AD_MT_Find ().ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::AD_MT_Find ().ofs ();
 }
 void AD_MT_Nearest ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AD_MT_Nearest ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void AD_MonstersTestFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AD_MonstersTestFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

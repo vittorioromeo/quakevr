@@ -43,8 +43,8 @@ constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
 constexpr game::StrImm skill {51107}; // "skill"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -60,7 +60,7 @@ void SPAWNFLAG_TRIGGER_SPAWN_use ()
 	// self.targetname = "";
 	game::self ().set (&qfields::targetname, qstr::empty);
 	// SUB_DoLater(self.think1, 0.1);
-	qc::SUB_DoLater(game::Fn (QI(E(G->self)->think1.bits ())), 0.100000001f);
+	qc::SUB_DoLater (game::Fn (QI (E (G->self)->think1.bits ())), 0.100000001f);
 	// }
 }
 
@@ -109,7 +109,7 @@ void relay_many_think ()
 	// activator = self.enemy;
 	G->activator = self->enemy;
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self.cnt = self.cnt - 1;
 	self.set (&qfields::cnt, self->cnt - 1.0f);
 	// if(self.cnt > 0)
@@ -137,7 +137,7 @@ void relay_many_use ()
 	// self.cnt = self.count;
 	self.set (&qfields::cnt, self->count);
 	// relay_many_think();
-	qc::relay_many_think();
+	qc::relay_many_think ();
 	// }
 }
 
@@ -154,12 +154,12 @@ void trigger_relay_many (Ent self)
 	// self.think = relay_many_think;
 	self.set (&qfields::think, G->relay_many_think);
 	// if(!self.count) self.count = 3;
-	if (!QI(self->count))
+	if (!QI (self->count))
 	{
 		self.set (&qfields::count, 3.0f);
 	}
 	// if(!self.wait) self.wait = 1;
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		self.set (&qfields::wait, 1.0f);
 	}
@@ -172,9 +172,9 @@ void trigger_skill_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_skill_use);
 	// cvar_set ("skill", self.message);
-	F(OFS_PARM1) = self->message.bits ();
-	I(OFS_PARM0) = qstr::skill.id ();
-	QCPP_BUILTIN(400288, 2, 49); // cvar_set
+	F (OFS_PARM1) = self->message.bits ();
+	I (OFS_PARM0) = qstr::skill.id ();
+	QCPP_BUILTIN (400288, 2, 49); // cvar_set
 	// };
 }
 
@@ -194,13 +194,13 @@ void trigger_babyhop_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_babyhop_touch);
 	// if(other.classname != "monster_tarbaby")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::monster_tarbaby)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_tarbaby)))
 	{
 		// return;
 		return;
 	}
 	// other.velocity_z = other.velocity_z * -1;
-	QSETF(G->other, fld::velocity_z, 400299, E(G->other)->velocity.z * -1.0f);
+	QSETF (G->other, fld::velocity_z, 400299, E (G->other)->velocity.z * -1.0f);
 	// }
 }
 
@@ -212,7 +212,7 @@ void trigger_babyhop (Ent self)
 	// self.touch = trigger_babyhop_touch;
 	self.set (&qfields::touch, G->trigger_babyhop_touch);
 	// InitTrigger();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// }
 }
 
@@ -222,7 +222,7 @@ void trigger_babyboost_touch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_babyboost_touch);
 	// if(other.classname != "monster_tarbaby")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::monster_tarbaby)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_tarbaby)))
 	{
 		// return;
 		return;
@@ -238,12 +238,12 @@ void trigger_babyboost (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_babyboost);
 	// if(!self.speed) self.speed = 500;
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 500.0f);
 	}
 	// InitTrigger();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// self.touch = trigger_babyboost_touch;
 	self.set (&qfields::touch, G->trigger_babyboost_touch);
 	// }
@@ -255,80 +255,80 @@ namespace qct
 {
 void SPAWNFLAG_TRIGGER_SPAWN_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SPAWNFLAG_TRIGGER_SPAWN_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_once_spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_once_spawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_multiple_spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_multiple_spawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_monsterjump_spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_monsterjump_spawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void relay_many_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::relay_many_think ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void relay_many_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::relay_many_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_relay_many ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_relay_many (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_skill_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_skill_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void target_setskill ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::target_setskill (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_babyhop_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_babyhop_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_babyhop ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_babyhop (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_babyboost_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_babyboost_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_babyboost ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_babyboost (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

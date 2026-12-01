@@ -82,7 +82,7 @@ for dp, dn, fn in os.walk(TREE + "/Quake"):
             for c in re.findall(r'Cmd_AddCommand\w*\s*\(\s*"([A-Za-z0-9_]+)"', read(p)):
                 known.add(c); cmd_owner[c].add(rel_of(p))
 GAME = TREE + "/Quake/game"
-QC_DEF = re.compile(r"^// \S+\.qc:\d+\n[\w:<>\s\*]*?\b(\w+) \(", re.M)  # (a game function: its QuakeC line, then it)
+QC_DEF = re.compile(r"^// \S+\.qc:\d+\n[\w:<>\s\*]*?\b(\w+)\s*\(", re.M)  # (a game function: its QuakeC line, then it; any spacing)
 qc_defs = collections.defaultdict(set)  # file -> functions it defines
 qc_text = {}
 for dp, dn, fn in os.walk(GAME):

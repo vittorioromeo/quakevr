@@ -29,8 +29,8 @@ namespace qstr
 {
 constexpr game::StrImm misc_rope_segment {55458}; // "misc_rope_segment"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -63,11 +63,12 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(cnt < self->count)) break;
+		if (!(cnt < self->count))
+			break;
 		// e = self.chain.chain;
-		e = E(self->chain)->chain.ofs ();
+		e = E (self->chain)->chain.ofs ();
 		// if(self.chain.classname == "misc_rope_segment")
-		if (QCPP_SEQ(E(self->chain)->classname, qstr::misc_rope_segment))
+		if (QCPP_SEQ (E (self->chain)->classname, qstr::misc_rope_segment))
 		{
 			// remove(self.chain);
 			bi::remove (self->chain);
@@ -82,7 +83,8 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(cnt > self->count)) break;
+		if (!(cnt > self->count))
+			break;
 		// e = spawn();
 		e = bi::spawn ().ofs ();
 		// e.classname = "misc_rope_segment";
@@ -94,7 +96,7 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 		// e.movetype = MOVETYPE_NONE;
 		Ent (e).set (&qfields::movetype, 0.0f);
 		// setsize(e, '-4 -4 0', '4 4 128');
-		bi::setsize (Ent (e), glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 128.0f));
+		bi::setsize (Ent (e), glm::vec3 (-4.0f, -4.0f, 0.0f), glm::vec3 (4.0f, 4.0f, 128.0f));
 		// setmodel(e, misc_rope_mdl);
 		bi::setmodel (Ent (e), Str (G->misc_rope_mdl));
 		// e.frame = 3;
@@ -128,26 +130,27 @@ void MG_misc_rope_tick (Ent self, float)
 	// traceline(self.oldorigin, self.oldorigin - tdist, TRUE, self);
 	bi::traceline (self->oldorigin, self->oldorigin - G->tdist, G->TRUE_, self);
 	// float dist = vlen(trace_endpos - top_pos);
-	dist = qbi::vlen(G->trace_endpos - top_pos);
+	dist = qbi::vlen (G->trace_endpos - top_pos);
 	// float num_segments = floor(dist / 32);
-	num_segments = qbi::floor(dist / 32.0f);
+	num_segments = qbi::floor (dist / 32.0f);
 	// float num_models = floor(num_segments / 4);
-	num_models = qbi::floor(num_segments / 4.0f);
+	num_models = qbi::floor (num_segments / 4.0f);
 	// num_models = MG_misc_rope_spawn_models(num_models);
-	num_models = qc::MG_misc_rope_spawn_models(self, num_models);
+	num_models = qc::MG_misc_rope_spawn_models (self, num_models);
 	// e = self.chain;
 	e = self->chain.ofs ();
 	// while(num_models > 0)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(num_models > 0.0f)) break;
+		if (!(num_models > 0.0f))
+			break;
 		// setorigin(e, trace_endpos);
 		bi::setorigin (Ent (e), G->trace_endpos);
 		// trace_endpos += '0 0 128';
-		G->trace_endpos = G->trace_endpos + glm::vec3(0.0f, 0.0f, 128.0f);
+		G->trace_endpos = G->trace_endpos + glm::vec3 (0.0f, 0.0f, 128.0f);
 		// e = e.chain;
-		e = E(e)->chain.ofs ();
+		e = E (e)->chain.ofs ();
 		// num_models--;
 		num_models = num_models + -1.0f;
 		// num_segments -= 4;
@@ -159,11 +162,11 @@ void MG_misc_rope_tick (Ent self, float)
 	// self.frame = num_segments;
 	self.set (&qfields::frame, num_segments);
 	// vector sz = '4 4 32';
-	sz = glm::vec3(4.0f, 4.0f, 32.0f);
+	sz = glm::vec3 (4.0f, 4.0f, 32.0f);
 	// sz_z = 32 * (num_segments + 1);
 	sz.z = 32.0f * (num_segments + 1.0f);
 	// setsize(self, '-4 -4 0', sz);
-	bi::setsize (self, glm::vec3(-4.0f, -4.0f, 0.0f), sz);
+	bi::setsize (self, glm::vec3 (-4.0f, -4.0f, 0.0f), sz);
 	// }
 }
 
@@ -174,8 +177,8 @@ void misc_rope (Ent self)
 	const FnFrame frame (fnum::misc_rope);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -194,11 +197,11 @@ void misc_rope (Ent self)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setsize(self, '-4 -4 0', '4 4 32');
-	bi::setsize (self, glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-4.0f, -4.0f, 0.0f), glm::vec3 (4.0f, 4.0f, 32.0f));
 	// self.MG_tick = MG_misc_rope_tick;
 	self.set (&qfields::MG_tick, G->MG_misc_rope_tick);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(self);
+	qc::MG_RegisterFrameTickEntity (self);
 	// }
 }
 } // namespace qc
@@ -208,19 +211,19 @@ namespace qct
 {
 void MG_misc_rope_spawn_models ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_misc_rope_spawn_models (game::self (), F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG_misc_rope_spawn_models (game::self (), F (OFS_PARM0));
 }
 void MG_misc_rope_tick ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG_misc_rope_tick (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG_misc_rope_tick (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void misc_rope ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::misc_rope (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

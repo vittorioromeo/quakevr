@@ -47,8 +47,8 @@ constexpr game::StrImm owned_mg1_progs_flame3_mdl {55439}; // "owned/mg1/progs/f
 constexpr game::StrImm owned_mg3_progs_flame3_mdl {55440}; // "owned/mg3/progs/flame3.mdl"
 constexpr game::StrImm progs_flame3_mdl {55438}; // "progs/flame3.mdl"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -59,7 +59,7 @@ namespace qc
 // vr_mg_lights.qc:19
 void ArrayGet_LightStyles (float __indexg)
 {
-	QCPP_ENTERF(24834);
+	QCPP_ENTERF (24834);
 	// const string LightStyles[] = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
 	if (!(__indexg < 0.0f))
 	{
@@ -71,60 +71,73 @@ void ArrayGet_LightStyles (float __indexg)
 				{
 					if (__indexg < 1.0f)
 					{
-						QCPP_RETURNG(g::LightStyles); return;
+						QCPP_RETURNG (g::LightStyles);
+						return;
 					}
 					if (__indexg < 2.0f)
 					{
-						QCPP_RETURNG(g::LightStyles + 1); return;
+						QCPP_RETURNG (g::LightStyles + 1);
+						return;
 					}
 					if (__indexg < 3.0f)
 					{
-						QCPP_RETURNG(g::LightStyles + 2); return;
+						QCPP_RETURNG (g::LightStyles + 2);
+						return;
 					}
 				}
 				if (__indexg < 4.0f)
 				{
-					QCPP_RETURNG(g::LightStyles + 3); return;
+					QCPP_RETURNG (g::LightStyles + 3);
+					return;
 				}
 				if (__indexg < 5.0f)
 				{
-					QCPP_RETURNG(g::LightStyles + 4); return;
+					QCPP_RETURNG (g::LightStyles + 4);
+					return;
 				}
 				if (__indexg < 6.0f)
 				{
-					QCPP_RETURNG(g::LightStyles + 5); return;
+					QCPP_RETURNG (g::LightStyles + 5);
+					return;
 				}
 			}
 			if (__indexg < 10.0f)
 			{
 				if (__indexg < 7.0f)
 				{
-					QCPP_RETURNG(g::LightStyles + 6); return;
+					QCPP_RETURNG (g::LightStyles + 6);
+					return;
 				}
 				if (__indexg < 8.0f)
 				{
-					QCPP_RETURNG(g::LightStyles + 7); return;
+					QCPP_RETURNG (g::LightStyles + 7);
+					return;
 				}
 				if (__indexg < 9.0f)
 				{
-					QCPP_RETURNG(g::LightStyles + 8); return;
+					QCPP_RETURNG (g::LightStyles + 8);
+					return;
 				}
 			}
 			if (__indexg < 10.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 9); return;
+				QCPP_RETURNG (g::LightStyles + 9);
+				return;
 			}
 			if (__indexg < 11.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 10); return;
+				QCPP_RETURNG (g::LightStyles + 10);
+				return;
 			}
 			if (__indexg < 12.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 11); return;
+				QCPP_RETURNG (g::LightStyles + 11);
+				return;
 			}
 			if (__indexg < 13.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 12); return;
+				QCPP_RETURNG (g::LightStyles + 12);
+				return;
 			}
 		}
 		if (__indexg < 20.0f)
@@ -133,70 +146,84 @@ void ArrayGet_LightStyles (float __indexg)
 			{
 				if (__indexg < 14.0f)
 				{
-					QCPP_RETURNG(g::LightStyles + 13); return;
+					QCPP_RETURNG (g::LightStyles + 13);
+					return;
 				}
 				if (__indexg < 15.0f)
 				{
-					QCPP_RETURNG(g::LightStyles + 14); return;
+					QCPP_RETURNG (g::LightStyles + 14);
+					return;
 				}
 				if (__indexg < 16.0f)
 				{
-					QCPP_RETURNG(g::LightStyles + 15); return;
+					QCPP_RETURNG (g::LightStyles + 15);
+					return;
 				}
 			}
 			if (__indexg < 17.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 16); return;
+				QCPP_RETURNG (g::LightStyles + 16);
+				return;
 			}
 			if (__indexg < 18.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 17); return;
+				QCPP_RETURNG (g::LightStyles + 17);
+				return;
 			}
 			if (__indexg < 19.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 18); return;
+				QCPP_RETURNG (g::LightStyles + 18);
+				return;
 			}
 		}
 		if (__indexg < 23.0f)
 		{
 			if (__indexg < 20.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 19); return;
+				QCPP_RETURNG (g::LightStyles + 19);
+				return;
 			}
 			if (__indexg < 21.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 20); return;
+				QCPP_RETURNG (g::LightStyles + 20);
+				return;
 			}
 			if (__indexg < 22.0f)
 			{
-				QCPP_RETURNG(g::LightStyles + 21); return;
+				QCPP_RETURNG (g::LightStyles + 21);
+				return;
 			}
 		}
 		if (__indexg < 23.0f)
 		{
-			QCPP_RETURNG(g::LightStyles + 22); return;
+			QCPP_RETURNG (g::LightStyles + 22);
+			return;
 		}
 		if (__indexg < 24.0f)
 		{
-			QCPP_RETURNG(g::LightStyles + 23); return;
+			QCPP_RETURNG (g::LightStyles + 23);
+			return;
 		}
 		if (__indexg < 25.0f)
 		{
-			QCPP_RETURNG(g::LightStyles + 24); return;
+			QCPP_RETURNG (g::LightStyles + 24);
+			return;
 		}
 		if (__indexg < 26.0f)
 		{
-			QCPP_RETURNG(g::LightStyles + 25); return;
+			QCPP_RETURNG (g::LightStyles + 25);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 26.0f));
-	QCPP_RETURNG(g::LightStyles + 25); return;
+	QCPP_RETURNG (g::LightStyles + 25);
+	return;
 }
 
 // vr_mg_lights.qc:21
 void ArrayGet_LightStylesHalf (float __indexg)
 {
-	QCPP_ENTERF(24835);
+	QCPP_ENTERF (24835);
 	// const string LightStylesHalf[] = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"};
 	if (!(__indexg < 0.0f))
 	{
@@ -206,64 +233,78 @@ void ArrayGet_LightStylesHalf (float __indexg)
 			{
 				if (__indexg < 1.0f)
 				{
-					QCPP_RETURNG(g::LightStylesHalf); return;
+					QCPP_RETURNG (g::LightStylesHalf);
+					return;
 				}
 				if (__indexg < 2.0f)
 				{
-					QCPP_RETURNG(g::LightStylesHalf + 1); return;
+					QCPP_RETURNG (g::LightStylesHalf + 1);
+					return;
 				}
 				if (__indexg < 3.0f)
 				{
-					QCPP_RETURNG(g::LightStylesHalf + 2); return;
+					QCPP_RETURNG (g::LightStylesHalf + 2);
+					return;
 				}
 			}
 			if (__indexg < 4.0f)
 			{
-				QCPP_RETURNG(g::LightStylesHalf + 3); return;
+				QCPP_RETURNG (g::LightStylesHalf + 3);
+				return;
 			}
 			if (__indexg < 5.0f)
 			{
-				QCPP_RETURNG(g::LightStylesHalf + 4); return;
+				QCPP_RETURNG (g::LightStylesHalf + 4);
+				return;
 			}
 			if (__indexg < 6.0f)
 			{
-				QCPP_RETURNG(g::LightStylesHalf + 5); return;
+				QCPP_RETURNG (g::LightStylesHalf + 5);
+				return;
 			}
 		}
 		if (__indexg < 10.0f)
 		{
 			if (__indexg < 7.0f)
 			{
-				QCPP_RETURNG(g::LightStylesHalf + 6); return;
+				QCPP_RETURNG (g::LightStylesHalf + 6);
+				return;
 			}
 			if (__indexg < 8.0f)
 			{
-				QCPP_RETURNG(g::LightStylesHalf + 7); return;
+				QCPP_RETURNG (g::LightStylesHalf + 7);
+				return;
 			}
 			if (__indexg < 9.0f)
 			{
-				QCPP_RETURNG(g::LightStylesHalf + 8); return;
+				QCPP_RETURNG (g::LightStylesHalf + 8);
+				return;
 			}
 		}
 		if (__indexg < 10.0f)
 		{
-			QCPP_RETURNG(g::LightStylesHalf + 9); return;
+			QCPP_RETURNG (g::LightStylesHalf + 9);
+			return;
 		}
 		if (__indexg < 11.0f)
 		{
-			QCPP_RETURNG(g::LightStylesHalf + 10); return;
+			QCPP_RETURNG (g::LightStylesHalf + 10);
+			return;
 		}
 		if (__indexg < 12.0f)
 		{
-			QCPP_RETURNG(g::LightStylesHalf + 11); return;
+			QCPP_RETURNG (g::LightStylesHalf + 11);
+			return;
 		}
 		if (__indexg < 13.0f)
 		{
-			QCPP_RETURNG(g::LightStylesHalf + 12); return;
+			QCPP_RETURNG (g::LightStylesHalf + 12);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 13.0f));
-	QCPP_RETURNG(g::LightStylesHalf + 12); return;
+	QCPP_RETURNG (g::LightStylesHalf + 12);
+	return;
 }
 
 
@@ -277,14 +318,14 @@ void dynamiclight (Ent self)
 	const FnFrame frame (fnum::dynamiclight);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if(coop && self.spawnflags & DYNAMICLIGHT_NOT_IN_COOP)
 	t0 = G->coop != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
 	}
@@ -304,19 +345,21 @@ Str MG_LightFractionToStyle (float frac)
 	// if(frac <= 0) return LightStyles[0];
 	if (frac <= 0.0f)
 	{
-		QCPP_RETURNG(g::LightStyles); return Str (I(OFS_RETURN));
+		QCPP_RETURNG (g::LightStyles);
+		return Str (I (OFS_RETURN));
 	}
 	// if(frac >= 1) return LightStyles[LightStyles_MAX];
 	if (frac >= 1.0f)
 	{
-		QCPP_RETURNG(g::LightStyles + 25); return Str (I(OFS_RETURN));
+		QCPP_RETURNG (g::LightStyles + 25);
+		return Str (I (OFS_RETURN));
 	}
 	// frac*= LightStyles.length;
 	frac = frac * 26.0f;
 	// frac = floor(frac);
-	frac = qbi::floor(frac);
+	frac = qbi::floor (frac);
 	// return LightStyles[frac];
-	return Str ((qc::ArrayGet_LightStyles(frac), I(OFS_RETURN)));
+	return Str ((qc::ArrayGet_LightStyles (frac), I (OFS_RETURN)));
 }
 
 // vr_mg_lights.qc:100
@@ -327,19 +370,21 @@ Str MG_LightFractionToStyleHalf (float frac)
 	// if(frac <= 0) return LightStylesHalf[0];
 	if (frac <= 0.0f)
 	{
-		QCPP_RETURNG(g::LightStylesHalf); return Str (I(OFS_RETURN));
+		QCPP_RETURNG (g::LightStylesHalf);
+		return Str (I (OFS_RETURN));
 	}
 	// if(frac >= 1) return LightStylesHalf[LightStylesHalf_MAX];
 	if (frac >= 1.0f)
 	{
-		QCPP_RETURNG(g::LightStylesHalf + 12); return Str (I(OFS_RETURN));
+		QCPP_RETURNG (g::LightStylesHalf + 12);
+		return Str (I (OFS_RETURN));
 	}
 	// frac*= LightStylesHalf.length;
 	frac = frac * 13.0f;
 	// frac = floor(frac);
-	frac = qbi::floor(frac);
+	frac = qbi::floor (frac);
 	// return LightStylesHalf[frac];
-	return Str ((qc::ArrayGet_LightStylesHalf(frac), I(OFS_RETURN)));
+	return Str ((qc::ArrayGet_LightStylesHalf (frac), I (OFS_RETURN)));
 }
 
 // vr_mg_lights.qc:118
@@ -351,12 +396,12 @@ void MG_target_lightramp_setlight (Ent self, float style, float frac)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// lightstyle(style, MG_LightFractionToStyle(frac));
-		bi::lightstyle (style, Str (QI (qc::MG_LightFractionToStyle(frac).bits ())));
+		bi::lightstyle (style, Str (QI (qc::MG_LightFractionToStyle (frac).bits ())));
 		// }
 		return;
 	}
 	// lightstyle(style, MG_LightFractionToStyleHalf(frac));
-	bi::lightstyle (style, Str (QI (qc::MG_LightFractionToStyleHalf(frac).bits ())));
+	bi::lightstyle (style, Str (QI (qc::MG_LightFractionToStyleHalf (frac).bits ())));
 	// }
 }
 
@@ -372,19 +417,19 @@ void MG_target_lightramp_tick (Ent self, float dt)
 	t0 = self->state;
 	switch (qcpp_case (t0))
 	{
-		// self.cnt-= diff;
-	case 3:
-		self.set (&qfields::cnt, self->cnt - diff);
-		// break;
-		break;
-		// self.cnt+= diff;
-	case 1:
-		self.set (&qfields::cnt, self->cnt + diff);
-		// break;
-		break;
-		// switch(self.state)
+			// self.cnt-= diff;
+		case 3:
+			self.set (&qfields::cnt, self->cnt - diff);
+			// break;
+			break;
+			// self.cnt+= diff;
+		case 1:
+			self.set (&qfields::cnt, self->cnt + diff);
+			// break;
+			break;
+			// switch(self.state)
 	}
-	qc::MG_target_lightramp_setlight(self, E(self->owner)->style, self->cnt);
+	qc::MG_target_lightramp_setlight (self, E (self->owner)->style, self->cnt);
 	// if(self.cnt >= 1)
 	if (self->cnt >= 1.0f)
 	{
@@ -393,7 +438,7 @@ void MG_target_lightramp_tick (Ent self, float dt)
 		// self.state = LightRampStateOn;
 		self.set (&qfields::state, 2.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(self);
+		qc::MG_RemoveFrameTickEntity (self);
 	}
 	// if(self.cnt <= 0)
 	if (self->cnt <= 0.0f)
@@ -403,7 +448,7 @@ void MG_target_lightramp_tick (Ent self, float dt)
 		// self.state = LightRampStateOff;
 		self.set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(self);
+		qc::MG_RemoveFrameTickEntity (self);
 	}
 	// }
 }
@@ -418,31 +463,31 @@ void MG_target_lightramp_use (Ent self)
 	t0 = self->state;
 	switch (qcpp_case (t0))
 	{
-		// self.state = LightRampStateFadeUp;
-	case 3:
-		self.set (&qfields::state, 1.0f);
-		// return;
-		return;
-		// self.state = LightRampStateFadeUp;
-	case 0:
-		self.set (&qfields::state, 1.0f);
-		// MG_RegisterFrameTickEntity(self);
-		qc::MG_RegisterFrameTickEntity(self);
-		// return;
-		return;
-		// self.state = LightRampStateFadeDown;
-	case 2:
-		self.set (&qfields::state, 3.0f);
-		// MG_RegisterFrameTickEntity(self);
-		qc::MG_RegisterFrameTickEntity(self);
-		// return;
-		return;
-		// self.state = LightRampStateFadeDown;
-	case 1:
-		self.set (&qfields::state, 3.0f);
-		// return;
-		return;
-		// switch(self.state)
+			// self.state = LightRampStateFadeUp;
+		case 3:
+			self.set (&qfields::state, 1.0f);
+			// return;
+			return;
+			// self.state = LightRampStateFadeUp;
+		case 0:
+			self.set (&qfields::state, 1.0f);
+			// MG_RegisterFrameTickEntity(self);
+			qc::MG_RegisterFrameTickEntity (self);
+			// return;
+			return;
+			// self.state = LightRampStateFadeDown;
+		case 2:
+			self.set (&qfields::state, 3.0f);
+			// MG_RegisterFrameTickEntity(self);
+			qc::MG_RegisterFrameTickEntity (self);
+			// return;
+			return;
+			// self.state = LightRampStateFadeDown;
+		case 1:
+			self.set (&qfields::state, 3.0f);
+			// return;
+			return;
+			// switch(self.state)
 	}
 }
 
@@ -454,12 +499,12 @@ void MG_target_lightramp_init (Ent self)
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
 	// if(!self.target) objerror("\n\ntarget_lightramp with no target.\n\n");
-	if (QCPP_SNOT(self->target))
+	if (QCPP_SNOT (self->target))
 	{
 		bi::objerror (qstr::nl_nl_target_lightramp_with_no);
 	}
 	// if(!self.targetname) objerror("\n\ntarget_lightramp with no targetname.\n\n");
-	if (QCPP_SNOT(self->targetname))
+	if (QCPP_SNOT (self->targetname))
 	{
 		bi::objerror (qstr::nl_nl_target_lightramp_with_no_2);
 	}
@@ -471,7 +516,7 @@ void MG_target_lightramp_init (Ent self)
 		bi::objerror (qstr::nl_nl_target_lightramp_with_unmatched);
 	}
 	// if(self.owner.spawnflags & START_OFF)
-	if ((float)((int)E(self->owner)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (self->owner)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.state = LightRampStateOff;
 		self.set (&qfields::state, 0.0f);
@@ -500,13 +545,13 @@ void target_lightramp (Ent self)
 	const FnFrame frame (fnum::target_lightramp);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if(!self.delay) self.delay = 1;
-	if (!QI(self->delay))
+	if (!QI (self->delay))
 	{
 		self.set (&qfields::delay, 1.0f);
 	}
@@ -557,9 +602,9 @@ void light_flame_gas (Ent self)
 	const FnFrame frame (fnum::light_flame_gas);
 	int m, s;
 	// string m = VR_MG_FlameModel();
-	m = qc::VR_MG_FlameModel().id ();
+	m = qc::VR_MG_FlameModel ().id ();
 	// if(m == "") { remove(self); return; }
-	if (QCPP_SEQ(m, qstr::empty))
+	if (QCPP_SEQ (m, qstr::empty))
 	{
 		bi::remove (self);
 		return;
@@ -583,7 +628,7 @@ void light_flame_gas (Ent self)
 	// s.angles = self.angles;
 	Ent (s).set (&qfields::angles, self->angles);
 	// VR_FireSpot(0);
-	qc::VR_FireSpot(self, 0.0f);
+	qc::VR_FireSpot (self, 0.0f);
 	// };
 }
 } // namespace qc
@@ -593,69 +638,69 @@ namespace qct
 {
 void ArrayGet_LightStyles ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_LightStyles (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_LightStyles (F (OFS_PARM0));
 }
 void ArrayGet_LightStylesHalf ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_LightStylesHalf (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_LightStylesHalf (F (OFS_PARM0));
 }
 void dynamiclight ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::dynamiclight (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_LightFractionToStyle ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG_LightFractionToStyle (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::MG_LightFractionToStyle (F (OFS_PARM0)).id ();
 }
 void MG_LightFractionToStyleHalf ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG_LightFractionToStyleHalf (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::MG_LightFractionToStyleHalf (F (OFS_PARM0)).id ();
 }
 void MG_target_lightramp_setlight ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG_target_lightramp_setlight (game::self (), F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG_target_lightramp_setlight (game::self (), F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void MG_target_lightramp_tick ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG_target_lightramp_tick (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG_target_lightramp_tick (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void MG_target_lightramp_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_target_lightramp_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_target_lightramp_init ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_target_lightramp_init (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void target_lightramp ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::target_lightramp (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_MG_FlameModel ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_MG_FlameModel ().id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_MG_FlameModel ().id ();
 }
 void light_flame_gas ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::light_flame_gas (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

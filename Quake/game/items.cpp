@@ -272,8 +272,8 @@ constexpr game::StrImm you_receive {53895}; // "You receive "
 constexpr game::StrImm your_armour_is_better_nl {53911}; // "Your armour is better\n"
 constexpr game::StrImm your_armour_is_full_nl {53910}; // "Your armour is full\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -292,22 +292,22 @@ void VRItemPickupHaptic (Ent entPlayer)
 	const FnFrame frame (fnum::VRItemPickupHaptic);
 	float t0;
 	// if(!entPlayer.ishuman)
-	if (!QI(E(entPlayer)->ishuman))
+	if (!QI (E (entPlayer)->ishuman))
 	{
 		// return;
 		return;
 	}
 	// if(VRIsTouchingHandFake(entPlayer))
-	t0 = qc::VRIsTouchingHandFake(entPlayer) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VRIsTouchingHandFake (entPlayer) != 0.0f;
+	if (QI (t0))
 	{
 		// VR_Haptic_Both(VR_Haptic_Pickup);
-		qc::VR_Haptic_Both(G->VR_Haptic_Pickup);
+		qc::VR_Haptic_Both (G->VR_Haptic_Pickup);
 		// return;
 		return;
 	}
 	// VR_Haptic_Pickup(VRGetTouchingHand(entPlayer));
-	qc::VR_Haptic_Pickup(qc::VRGetTouchingHand(entPlayer));
+	qc::VR_Haptic_Pickup (qc::VRGetTouchingHand (entPlayer));
 	// }
 }
 
@@ -321,7 +321,7 @@ void SUB_regen (Ent self)
 	// self.solid = SOLID_TRIGGER;    // allow it to be touched again
 	self.set (&qfields::solid, G->TRUE_);
 	// sound(self, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);    // play respawn sound
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::items_itembk2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::items_itembk2_wav, 1.0f, G->TRUE_);
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// };
@@ -349,46 +349,46 @@ float IsAmmoBox (Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::IsAmmoBox);
-	int t1 = I(78200); // (read before written on a path: the VM's slot)
+	int t1 = I (78200); // (read before written on a path: the VM's slot)
 	int t0;
 	// return ent.classname == ITEM_NAME_SHELLS ||
-	t0 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_SHELLS_));
+	t0 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_SHELLS_));
 	if (!t0)
 	{
 		// ent.classname == ITEM_NAME_SPIKES ||
-		t1 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_SPIKES_));
+		t1 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_SPIKES_));
 	}
-	t0 = QI(QF(t0) || QF(t1));
+	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// ent.classname == ITEM_NAME_ROCKETS ||
-		t1 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_ROCKETS_));
+		t1 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_ROCKETS_));
 	}
-	t0 = QI(QF(t0) || QF(t1));
+	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// ent.classname == ITEM_NAME_CELLS ||
-		t1 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_CELLS_));
+		t1 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_CELLS_));
 	}
-	t0 = QI(QF(t0) || QF(t1));
+	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// ent.classname == ITEM_NAME_LAVA_SPIKES || // (Rogue's: SpawnAmmoBoxWeaponsImpl has their rows)
-		t1 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_LAVA_SPIKES_));
+		t1 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_LAVA_SPIKES_));
 	}
-	t0 = QI(QF(t0) || QF(t1));
+	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// ent.classname == ITEM_NAME_MULTI_ROCKETS ||
-		t1 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_MULTI_ROCKETS_));
+		t1 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_MULTI_ROCKETS_));
 	}
-	t0 = QI(QF(t0) || QF(t1));
+	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// ent.classname == ITEM_NAME_PLASMA;
-		t1 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_PLASMA_));
+		t1 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_PLASMA_));
 	}
-	return QF(t0) || QF(t1);
+	return QF (t0) || QF (t1);
 }
 
 // items.qc:53
@@ -411,7 +411,7 @@ float ShouldDropImpl (float xFactor, float xMult)
 		chance = 1.0f;
 	}
 	// return random() > chance;
-	t0 = qbi::random() > chance;
+	t0 = qbi::random () > chance;
 	return t0;
 }
 
@@ -421,7 +421,7 @@ float ShouldDropEnemyWpn (float xFactor)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShouldDropEnemyWpn);
 	// return ShouldDropImpl(xFactor, cvar_hget(cvarh_vr_enemy_drops_chance_mult));
-	return qc::ShouldDropImpl(xFactor, qbi::cvar_hget(G->cvarh_vr_enemy_drops_chance_mult));
+	return qc::ShouldDropImpl (xFactor, qbi::cvar_hget (G->cvarh_vr_enemy_drops_chance_mult));
 }
 
 // items.qc:76
@@ -430,7 +430,7 @@ float ShouldDropAmmoBox (float xFactor)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShouldDropAmmoBox);
 	// return ShouldDropImpl(xFactor, cvar_hget(cvarh_vr_ammobox_drops_chance_mult));
-	return qc::ShouldDropImpl(xFactor, qbi::cvar_hget(G->cvarh_vr_ammobox_drops_chance_mult));
+	return qc::ShouldDropImpl (xFactor, qbi::cvar_hget (G->cvarh_vr_ammobox_drops_chance_mult));
 }
 
 // items.qc:81
@@ -439,38 +439,38 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 	QCPP_VM ();
 	const FnFrame frame (fnum::SpawnAmmoBoxWeaponsImpl);
 	float t0;
-	int t1 = I(78200); // (read before written on a path: the VM's slot)
+	int t1 = I (78200); // (read before written on a path: the VM's slot)
 	// if(!ShouldDropAmmoBox(0.45))
-	t0 = qc::ShouldDropAmmoBox(0.449999988f);
-	if (!QI(t0))
+	t0 = qc::ShouldDropAmmoBox (0.449999988f);
+	if (!QI (t0))
 	{
 		// return;
 		return;
 	}
 	// if(ent.classname == ITEM_NAME_SHELLS)
-	if (QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_SHELLS_))
+	if (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_SHELLS_))
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_AXE, 0.2))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 2.0f, 0.200000003f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 2.0f, 0.200000003f);
+		if (QI (t0))
 		{
 			return;
 		}
 		// if(!TryAmmoBoxDropRule(ent, entPlayer, WID_REVOLVER, 0.10, AMMOBOX_RULE_SSG_OR_SELF)) // (later in the game: the super shotgun first)
-		t0 = qc::TryAmmoBoxDropRule(ent, entPlayer, 31.0f, 0.100000001f, 2.0f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDropRule (ent, entPlayer, 31.0f, 0.100000001f, 2.0f);
+		if (QI (t0))
 		{
 			return;
 		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_SHOTGUN, 0.5))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 4.0f, 0.5f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 4.0f, 0.5f);
+		if (QI (t0))
 		{
 			return;
 		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_SUPER_SHOTGUN, 0.7))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 5.0f, 0.699999988f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 5.0f, 0.699999988f);
+		if (QI (t0))
 		{
 			return;
 		}
@@ -478,34 +478,34 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 		return;
 	}
 	// else if(ent.classname == ITEM_NAME_SPIKES || ent.classname == ITEM_NAME_LAVA_SPIKES)
-	t0 = QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_SPIKES_);
-	if (!QI(t0))
+	t0 = QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_SPIKES_);
+	if (!QI (t0))
 	{
-		t1 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_LAVA_SPIKES_));
+		t1 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_LAVA_SPIKES_));
 	}
-	if (t0 || QF(t1))
+	if (t0 || QF (t1))
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_NAILGUN, 0.4))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 6.0f, 0.400000006f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 6.0f, 0.400000006f);
+		if (QI (t0))
 		{
 			return;
 		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_SUPER_NAILGUN, 0.5))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 7.0f, 0.5f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 7.0f, 0.5f);
+		if (QI (t0))
 		{
 			return;
 		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_AXE, 0.2))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 2.0f, 0.200000003f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 2.0f, 0.200000003f);
+		if (QI (t0))
 		{
 			return;
 		}
 		// if(!TryAmmoBoxDropRule(ent, entPlayer, WID_NAILPISTOL, 0.15, AMMOBOX_RULE_ANYONE)) // (weak: any map)
-		t0 = qc::TryAmmoBoxDropRule(ent, entPlayer, 29.0f, 0.150000006f, 1.0f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDropRule (ent, entPlayer, 29.0f, 0.150000006f, 1.0f);
+		if (QI (t0))
 		{
 			return;
 		}
@@ -513,34 +513,34 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 		return;
 	}
 	// else if(ent.classname == ITEM_NAME_ROCKETS || ent.classname == ITEM_NAME_MULTI_ROCKETS)
-	t0 = QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_ROCKETS_);
-	if (!QI(t0))
+	t0 = QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_ROCKETS_);
+	if (!QI (t0))
 	{
-		t1 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_MULTI_ROCKETS_));
+		t1 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_MULTI_ROCKETS_));
 	}
-	if (t0 || QF(t1))
+	if (t0 || QF (t1))
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_GRENADE_LAUNCHER, 0.3))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 8.0f, 0.300000012f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 8.0f, 0.300000012f);
+		if (QI (t0))
 		{
 			return;
 		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_PROXIMITY_GUN, 0.4))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 9.0f, 0.400000006f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 9.0f, 0.400000006f);
+		if (QI (t0))
 		{
 			return;
 		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_ROCKET_LAUNCHER, 0.5))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 10.0f, 0.5f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 10.0f, 0.5f);
+		if (QI (t0))
 		{
 			return;
 		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_AXE, 0.2))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 2.0f, 0.200000003f);
-		if (QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 2.0f, 0.200000003f);
+		if (QI (t0))
 		{
 			return;
 		}
@@ -548,28 +548,28 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 		return;
 	}
 	// else if(ent.classname == ITEM_NAME_CELLS || ent.classname == ITEM_NAME_PLASMA)
-	t0 = QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_CELLS_);
-	if (!QI(t0))
+	t0 = QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_CELLS_);
+	if (!QI (t0))
 	{
-		t1 = QI(QCPP_SEQ(E(ent)->classname, G->ITEM_NAME_PLASMA_));
+		t1 = QI (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_PLASMA_));
 	}
-	if (t0 || QF(t1))
+	if (t0 || QF (t1))
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_LIGHTNING, 0.3))
-		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 11.0f, 0.300000012f);
-		if (!QI(t0))
+		t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 11.0f, 0.300000012f);
+		if (!QI (t0))
 		{
 			// if(!TryAmmoBoxDrop(ent, entPlayer, WID_LASER_CANNON, 0.4))
-			t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 12.0f, 0.400000006f);
-			if (!QI(t0))
+			t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 12.0f, 0.400000006f);
+			if (!QI (t0))
 			{
 				// if(!TryAmmoBoxDrop(ent, entPlayer, WID_MJOLNIR, 0.4))
-				t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 3.0f, 0.400000006f);
-				if (!QI(t0))
+				t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 3.0f, 0.400000006f);
+				if (!QI (t0))
 				{
 					// if(!TryAmmoBoxDrop(ent, entPlayer, WID_AXE, 0.2))
-					t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 2.0f, 0.200000003f);
-					if (!QI(t0))
+					t0 = qc::TryAmmoBoxDrop (ent, entPlayer, 2.0f, 0.200000003f);
+					if (!QI (t0))
 					{
 					}
 					// }
@@ -585,11 +585,11 @@ void VR_AmmoBox_Roll (Ent ent, Ent entPlayer)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoBox_Roll);
 	// ent.vr_ammobox_rolls = ent.vr_ammobox_rolls + 1;
-	ent.set (&qfields::vr_ammobox_rolls, E(ent)->vr_ammobox_rolls + 1.0f);
+	ent.set (&qfields::vr_ammobox_rolls, E (ent)->vr_ammobox_rolls + 1.0f);
 	// vr_ammobox_roller = entPlayer;
 	G->vr_ammobox_roller = entPlayer;
 	// SpawnAmmoBoxWeaponsImpl(ent, entPlayer);
-	qc::SpawnAmmoBoxWeaponsImpl(ent, entPlayer);
+	qc::SpawnAmmoBoxWeaponsImpl (ent, entPlayer);
 	// };
 }
 
@@ -601,8 +601,8 @@ void SpawnAmmoBoxWeapons (Ent ent)
 	int entPlayer;
 	bool t0;
 	// if(!IsAmmoBox(ent) || ent.vr_ammobox_rolls || !vr_ammobox_rolled_map)
-	t0 = !qc::IsAmmoBox(ent);
-	t0 = t0 || E(ent)->vr_ammobox_rolls;
+	t0 = !qc::IsAmmoBox (ent);
+	t0 = t0 || E (ent)->vr_ammobox_rolls;
 	if (t0 || (!G->vr_ammobox_rolled_map))
 	{
 		// return; // (not a box, rolled, or the map's roll at the first PutClientInServer takes it)
@@ -617,7 +617,7 @@ void SpawnAmmoBoxWeapons (Ent ent)
 		return;
 	}
 	// VR_AmmoBox_Roll(ent, entPlayer);
-	qc::VR_AmmoBox_Roll(ent, Ent (entPlayer));
+	qc::VR_AmmoBox_Roll (ent, Ent (entPlayer));
 	// }
 }
 
@@ -629,7 +629,7 @@ void VRScalePickup (Ent self)
 	float s, r, t0, t1;
 	glm::vec3 lo, hi;
 	// float s = cvar_hget(cvarh_vr_pickup_scale);
-	s = qbi::cvar_hget(G->cvarh_vr_pickup_scale);
+	s = qbi::cvar_hget (G->cvarh_vr_pickup_scale);
 	// if(s <= 0 || s == 1 || self.vr_pickup_spin) // (a weapon drawn as its prop: at its size, as dropped)
 	t0 = (s <= 0.0f) || (s == 1.0f);
 	t1 = self->vr_pickup_spin;
@@ -646,17 +646,17 @@ void VRScalePickup (Ent self)
 		return;
 	}
 	// VR_ScaleUtil_SetScale(self, VR_ScaleUtil_GetUniformScaleVector(s));
-	QSETV(OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector(s));
-	qc::VR_ScaleUtil_SetScale(self, QV(OFS_RETURN));
+	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (s));
+	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
 	// vector lo = modelbounds(self, 0) * s;
 	lo = bi::modelbounds (self, 0.0f) * s;
 	// vector hi = modelbounds(self, 1) * s;
 	hi = bi::modelbounds (self, 1.0f) * s;
 	// float r = max(max(fabs(lo_x), fabs(hi_x)), max(fabs(lo_y), fabs(hi_y)));
-	t0 = qbi::fabs(lo.x);
-	t0 = qbi::max_(t0, qbi::fabs(hi.x));
-	t1 = qbi::fabs(lo.y);
-	r = qbi::max_(t0, qbi::max_(t1, qbi::fabs(hi.y)));
+	t0 = qbi::fabs (lo.x);
+	t0 = qbi::max_ (t0, qbi::fabs (hi.x));
+	t1 = qbi::fabs (lo.y);
+	r = qbi::max_ (t0, qbi::max_ (t1, qbi::fabs (hi.y)));
 	// lo_x = -r;
 	lo.x = 0.0f - r;
 	// lo_y = -r;
@@ -671,7 +671,7 @@ void VRScalePickup (Ent self)
 	if (self->movetype != G->cVR_OffHand)
 	{
 		// self.origin_z = self.origin_z + 2;
-		QSETF(self, fld::origin_z, 97867, self->origin.z + 2.0f);
+		QSETF (self, fld::origin_z, 97867, self->origin.z + 2.0f);
 		// droptofloor();
 		bi::droptofloor ();
 	}
@@ -683,27 +683,27 @@ void VRFloatPickup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRFloatPickup);
-	float t1 = F(78200); // (read before written on a path: the VM's slot)
+	float t1 = F (78200); // (read before written on a path: the VM's slot)
 	float h, t0;
 	// float h = cvar_hget(cvarh_vr_item_float_height);
-	h = qbi::cvar_hget(G->cvarh_vr_item_float_height);
+	h = qbi::cvar_hget (G->cvarh_vr_item_float_height);
 	if ((int)self->spawnflags & VR_ITEM_RESTS)
 	{
 		h = 0.0f; // (spawnflag "Rests where placed": VR_PickupObj_Place)
 	}
 	// if(h <= 0 || self.movetype == MOVETYPE_NONE || (self.flags & FL_FORCEGRABBABLE) ||
 	t0 = h <= 0.0f;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		t1 = self->movetype == G->cVR_OffHand;
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		t1 = (float)((int)self->flags & (int)G->FL_FORCEGRABBABLE_);
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// self.think2 == AfterPlacementAmmoBox || self.think2 == AfterPlacementHealthBox || self.vr_pickup_obj)
 		t1 = self->think2 == G->AfterPlacementAmmoBox;
@@ -717,9 +717,9 @@ void VRFloatPickup (Ent self)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setsize(self, self.mins - '0 0 1' * h, self.maxs);
-	bi::setsize (self, self->mins - (glm::vec3(0.0f, 0.0f, 1.0f) * h), self->maxs);
+	bi::setsize (self, self->mins - (glm::vec3 (0.0f, 0.0f, 1.0f) * h), self->maxs);
 	// setorigin(self, self.origin + '0 0 1' * h);
-	bi::setorigin (self, self->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * h));
+	bi::setorigin (self, self->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * h));
 	// };
 }
 
@@ -730,12 +730,12 @@ void PlaceItem ()
 	const FnFrame frame (fnum::PlaceItem);
 	const Ent self = game::self ();
 	[[maybe_unused]] float oldz;
-	float t2 = F(78201); // (read before written on a path: the VM's slot)
+	float t2 = F (78201); // (read before written on a path: the VM's slot)
 	float enableHoneyExtensions;
 	int t0, t1;
 	// self.mdl = self.model;       // so it can be restored on respawn
-	t1 = QCPP_ADDRESS(G->self, fld::mdl, 97912);
-	QCPP_STOREP(t1, self->model);
+	t1 = QCPP_ADDRESS (G->self, fld::mdl, 97912);
+	QCPP_STOREP (t1, self->model);
 	// self.flags = FL_ITEM;        // make extra wide
 	self.set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	// self.solid = SOLID_TRIGGER;
@@ -743,17 +743,17 @@ void PlaceItem ()
 	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.velocity = '0 0 0';
-	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// float enableHoneyExtensions = VR_GameUtil_EnableHoneyExtensions();
-	enableHoneyExtensions = qc::VR_GameUtil_EnableHoneyExtensions();
+	enableHoneyExtensions = qc::VR_GameUtil_EnableHoneyExtensions ();
 	// if(enableHoneyExtensions &&
-	t0 = QI(enableHoneyExtensions != 0.0f);
+	t0 = QI (enableHoneyExtensions != 0.0f);
 	if (t0)
 	{
 		// (self.spawnflags & HONEY_SPAWNFLAG_ITEM_FLOATING))
-		t0 = QI((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		t0 = QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	}
-	if (enableHoneyExtensions && QF(t0))
+	if (enableHoneyExtensions && QF (t0))
 	{
 		// self.movetype = MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
@@ -764,11 +764,11 @@ void PlaceItem ()
 	}
 	else
 	{
-		QSETF(G->self, fld::origin_z, 97938, self->origin.z + 6.0f);
+		QSETF (G->self, fld::origin_z, 97938, self->origin.z + 6.0f);
 		// oldz = self.origin_z;
 		oldz = self->origin.z;
 		// if(!droptofloor())
-		t0 = QI(bi::droptofloor ());
+		t0 = QI (bi::droptofloor ());
 		if (!t0)
 		{
 			// dprint("Bonus item fell out of level!\n");
@@ -787,45 +787,45 @@ void PlaceItem ()
 			return;
 		}
 		// if(MG3_Campaign() && (self.spawnflags & 65536))
-		t0 = QI(qc::MG3_Campaign());
-		t1 = QI(QF(t0) != 0.0f);
+		t0 = QI (qc::MG3_Campaign ());
+		t1 = QI (QF (t0) != 0.0f);
 		if (t1)
 		{
-			t1 = QI((float)((int)self->spawnflags & (int)65536.0f));
+			t1 = QI ((float)((int)self->spawnflags & (int)65536.0f));
 		}
-		if (QF(t0) && QF(t1))
+		if (QF (t0) && QF (t1))
 		{
 			// self.movetype = MOVETYPE_NONE; // Dawn of the Machine's DROPTOFLOOR_DISABLE: placed, then it stays put
 			self.set (&qfields::movetype, 0.0f);
 		}
 		// if(enableHoneyExtensions &&
 	}
-	t0 = QI(enableHoneyExtensions != 0.0f);
+	t0 = QI (enableHoneyExtensions != 0.0f);
 	if (t0)
 	{
 		// (self.spawnflags & HONEY_SPAWNFLAG_ITEM_SECRET))
-		t0 = QI((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_));
+		t0 = QI ((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_));
 	}
-	if (enableHoneyExtensions && QF(t0))
+	if (enableHoneyExtensions && QF (t0))
 	{
 		// total_secrets += 1;
 		G->total_secrets = G->total_secrets + 1.0f;
 		// if(!self.message)
-		if (QCPP_SNOT(self->message))
+		if (QCPP_SNOT (self->message))
 		{
 			// self.message = "You found a secret item!";
 			self.set (&qfields::message, qstr::you_found_a_secret_item);
 		}
 		// if(skill == 0 || world.model == "maps/start.bsp")
-		t0 = QI(G->skill == 0.0f);
+		t0 = QI (G->skill == 0.0f);
 		if (!t0)
 		{
-			t1 = QI(QCPP_SEQ(E(G->world)->model, qstr::maps_start_bsp));
+			t1 = QI (QCPP_SEQ (E (G->world)->model, qstr::maps_start_bsp));
 		}
-		if (QF(t0) || QF(t1))
+		if (QF (t0) || QF (t1))
 		{
 			// ambient_secret_think();
-			qc::ambient_secret_think(self);
+			qc::ambient_secret_think (self);
 		}
 		// self.th_die = self.handtouch; // Overriding self.touch and saving it to support items flagged as secret
 	}
@@ -836,54 +836,54 @@ void PlaceItem ()
 	if (G->vr_spawn_live != 2.0f)
 	{
 		// SpawnAmmoBoxWeapons(self);
-		qc::SpawnAmmoBoxWeapons(G->self);
+		qc::SpawnAmmoBoxWeapons (G->self);
 	}
 	// VRScalePickup();
-	qc::VRScalePickup(self);
+	qc::VRScalePickup (self);
 	// VRFloatPickup();
-	qc::VRFloatPickup(self);
+	qc::VRFloatPickup (self);
 	// self.nextthink = time + 0.2;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 98000);
-	QCPP_STOREP(t1, QI(G->time + 0.200000003f));
+	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 98000);
+	QCPP_STOREP (t1, QI (G->time + 0.200000003f));
 	// self.think = PlacedItem;
 	self.set (&qfields::think, G->PlacedItem);
 	// VRBoxObjectNow();
-	qc::VRBoxObjectNow(self);
+	qc::VRBoxObjectNow (self);
 	// if(!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN))
-	t0 = QI(!qc::VR_OtherFlags());
+	t0 = QI (!qc::VR_OtherFlags ());
 	if (t0)
 	{
-		t1 = QI((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+		t1 = QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_));
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
 		// item_unspawn();
-		qc::item_unspawn(self);
+		qc::item_unspawn (self);
 		// };
 		return;
 	}
 	// else if(MG3_Campaign() && ((self.classname != "item_sigil" && (self.spawnflags & MG3_ITEM_SPAWNED))
-	t0 = QI(qc::MG3_Campaign());
-	t1 = QI(QF(t0) != 0.0f);
+	t0 = QI (qc::MG3_Campaign ());
+	t1 = QI (QF (t0) != 0.0f);
 	if (t1)
 	{
-		t1 = QI(QCPP_SNE(self->classname, qstr::item_sigil));
+		t1 = QI (QCPP_SNE (self->classname, qstr::item_sigil));
 		if (t1)
 		{
 			t2 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
-		t1 = QI(QF(t1) && t2);
+		t1 = QI (QF (t1) && t2);
 		// || (self.classname == "item_sigil" && (self.spawnflags & 128))))
 		if (!t1)
 		{
-			t2 = QCPP_SEQ(self->classname, qstr::item_sigil) && (float)((int)self->spawnflags & (int)128.0f);
+			t2 = QCPP_SEQ (self->classname, qstr::item_sigil) && (float)((int)self->spawnflags & (int)128.0f);
 		}
-		t1 = QI(QF(t1) || t2);
+		t1 = QI (QF (t1) || t2);
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
 		// MG3_ItemUnspawn(); // Dawn of the Machine: one a trigger brings (upstream SPAWNED; vr_mg3_items.qc)
-		qc::MG3_ItemUnspawn(self);
+		qc::MG3_ItemUnspawn (self);
 	}
 	// };
 }
@@ -893,15 +893,15 @@ void VRBoxObjectNow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRBoxObjectNow);
-	int t1 = I(78200); // (read before written on a path: the VM's slot)
+	int t1 = I (78200); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(self.think2 != AfterPlacementAmmoBox && self.think2 != AfterPlacementHealthBox)
-	t0 = QI(self->think2 != G->AfterPlacementAmmoBox);
+	t0 = QI (self->think2 != G->AfterPlacementAmmoBox);
 	if (t0)
 	{
-		t1 = QI(self->think2 != G->AfterPlacementHealthBox);
+		t1 = QI (self->think2 != G->AfterPlacementHealthBox);
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
 		// return;
 		return;
@@ -910,13 +910,13 @@ void VRBoxObjectNow (Ent self)
 	if (self->think2 == G->AfterPlacementAmmoBox)
 	{
 		// AfterPlacementAmmoBox();
-		qc::AfterPlacementAmmoBox(self);
+		qc::AfterPlacementAmmoBox (self);
 		// else
 		// AfterPlacementHealthBox();
 	}
 	else
 	{
-		qc::AfterPlacementHealthBox(self);
+		qc::AfterPlacementHealthBox (self);
 		// self.think2 = SUB_Null;
 	}
 	self.set (&qfields::think2, G->SUB_Null);
@@ -938,7 +938,7 @@ float VRPlaceItemNow ()
 		return G->TRUE_;
 	}
 	// PlaceItem();
-	qc::PlaceItem();
+	qc::PlaceItem ();
 	// return self.nextthink >= 0;
 	return self->nextthink >= 0.0f;
 }
@@ -950,19 +950,19 @@ void StartItem (Ent self)
 	const FnFrame frame (fnum::StartItem);
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// if(AD_ItemStartOff()) return; // AD support: an AD map's STARTOFF item waits for its trigger (vr_ad_bridge.qc)
-	t0 = qc::AD_ItemStartOff(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::AD_ItemStartOff (self) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// VR_Run_ItemSpawned(); // the run's mutators' item hook (vr_run.qc)
-	qc::VR_Run_ItemSpawned(self);
+	qc::VR_Run_ItemSpawned (self);
 	// self.nextthink = time + 0.2;    // items start after other solids
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = PlaceItem;
@@ -975,40 +975,40 @@ float T_Heal (Ent e, float healamount, float ignore)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::T_Heal);
-	float t1 = F(78200); // (read before written on a path: the VM's slot)
+	float t1 = F (78200); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(e.health <= 0)
-	if (E(e)->health <= 0.0f)
+	if (E (e)->health <= 0.0f)
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// if((!ignore) && (e.health >= other.max_health))
-	if (!ignore && E(e)->health >= E(G->other)->max_health)
+	if (!ignore && E (e)->health >= E (G->other)->max_health)
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// healamount = ceil(healamount);
-	healamount = qbi::ceil(healamount);
+	healamount = qbi::ceil (healamount);
 	// MGH_ResetHunger(e);
-	qc::MGH_ResetHunger(e);
+	qc::MGH_ResetHunger (e);
 	// e.health = e.health + healamount;
-	t1 = QF(QCPP_ADDRESS(e, fld::health, 98097));
-	QCPP_STOREP(QI(t1), QI(E(e)->health + healamount));
+	t1 = QF (QCPP_ADDRESS (e, fld::health, 98097));
+	QCPP_STOREP (QI (t1), QI (E (e)->health + healamount));
 	// if((!ignore) && (e.health >= other.max_health))
-	if (!ignore && E(e)->health >= E(G->other)->max_health)
+	if (!ignore && E (e)->health >= E (G->other)->max_health)
 	{
 		// e.health = other.max_health;
-		e.set (&qfields::health, E(G->other)->max_health);
+		e.set (&qfields::health, E (G->other)->max_health);
 	}
 	// if(e.health > VR_MegaHealthCap(e))
-	t0 = E(e)->health;
-	t0 = t0 > qc::VR_MegaHealthCap(e);
-	if (QI(t0))
+	t0 = E (e)->health;
+	t0 = t0 > qc::VR_MegaHealthCap (e);
+	if (QI (t0))
 	{
 		// e.health = VR_MegaHealthCap(e);
-		e.set (&qfields::health, qc::VR_MegaHealthCap(e));
+		e.set (&qfields::health, qc::VR_MegaHealthCap (e));
 	}
 	// return 1;
 	return 1.0f;
@@ -1044,7 +1044,7 @@ void item_health (Ent self)
 		// self.healtype = 0;
 		self.set (&qfields::healtype, 0.0f);
 		// setsize(self, '0 0 0', '32 32 16');
-		bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 16.0f));
+		bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 16.0f));
 		// if(deathmatch) { self.wait = 20; }
 		if (G->deathmatch != 0.0f)
 		{
@@ -1067,7 +1067,7 @@ void item_health (Ent self)
 		// self.healtype = 2;
 		self.set (&qfields::healtype, 2.0f);
 		// setsize(self, '0 0 0', '32 32 32');
-		bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 32.0f));
+		bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 32.0f));
 		// if(deathmatch) { self.wait = 35; }
 		if (G->deathmatch != 0.0f)
 		{
@@ -1090,7 +1090,7 @@ void item_health (Ent self)
 		// self.healtype = 1;
 		self.set (&qfields::healtype, 1.0f);
 		// setsize(self, '0 0 0', '32 32 16');
-		bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 16.0f));
+		bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 16.0f));
 		// if(deathmatch) { self.wait = 20; }
 		if (G->deathmatch != 0.0f)
 		{
@@ -1098,7 +1098,7 @@ void item_health (Ent self)
 		}
 		// StartItem();
 	}
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// self.think2 = AfterPlacementHealthBox;
 	self.set (&qfields::think2, G->AfterPlacementHealthBox);
 	// self.nextthink2 = time + 0.75;
@@ -1111,29 +1111,30 @@ void health_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::health_touch);
-	float t1 = F(78200); // (read before written on a path: the VM's slot)
+	float t1 = F (78200); // (read before written on a path: the VM's slot)
 	float t0;
 	int s;
 	// if(self.healtype == 2) // Megahealth?  Ignore max_health...
-	if (E(G->self)->healtype == 2.0f)
+	if (E (G->self)->healtype == 2.0f)
 	{
 		// if(other.health >= VR_MegaHealthCap(other))
-		t0 = E(G->other)->health;
-		t0 = t0 >= qc::VR_MegaHealthCap(G->other);
-		if (QI(t0))
+		t0 = E (G->other)->health;
+		t0 = t0 >= qc::VR_MegaHealthCap (G->other);
+		if (QI (t0))
 		{
 			// return;
 			return;
 		}
 		// if(!T_Heal(other, self.healamount, 1))
-		t0 = qc::T_Heal(G->other, E(G->self)->healamount, 1.0f);
-		if (QI(t0)) goto s98225;
+		t0 = qc::T_Heal (G->other, E (G->self)->healamount, 1.0f);
+		if (QI (t0))
+			goto s98225;
 		// return;
 		return;
 	}
 	// if(!T_Heal(other, self.healamount, 0))
-	t0 = qc::T_Heal(G->other, E(G->self)->healamount, 0.0f);
-	if (!QI(t0))
+	t0 = qc::T_Heal (G->other, E (G->self)->healamount, 0.0f);
+	if (!QI (t0))
 	{
 		// return;
 		return;
@@ -1142,50 +1143,50 @@ void health_touch ()
 s98225:
 	G->item_taken = G->TRUE_;
 	// VRItemPickupHaptic(other);
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic (G->other);
 	// sprint(other, "You receive ");
-	qc::sprint(G->other, qstr::you_receive);
+	qc::sprint (G->other, qstr::you_receive);
 	// s = ftos(self.healamount);
-	s = bi::ftos (E(G->self)->healamount).id ();
+	s = bi::ftos (E (G->self)->healamount).id ();
 	// sprint(other, s);
-	qc::sprint(G->other, Str (s));
+	qc::sprint (G->other, Str (s));
 	// sprint(other, " health\n");
-	qc::sprint(G->other, qstr::health_nl);
+	qc::sprint (G->other, qstr::health_nl);
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// if(self.healtype == 2 && !RuneHasElder(other) && AD_MegaRot(other))
-	t0 = E(G->self)->healtype == 2.0f;
-	if (QI(t0))
+	t0 = E (G->self)->healtype == 2.0f;
+	if (QI (t0))
 	{
-		t1 = !qc::RuneHasElder(G->other);
+		t1 = !qc::RuneHasElder (G->other);
 	}
-	if ((t0 && t1) && qc::AD_MegaRot(G->other))
+	if ((t0 && t1) && qc::AD_MegaRot (G->other))
 	{
 		// };
 		return;
 	}
 	// else if(self.healtype == 2 && !RuneHasElder(other) && VR_RN_MegaRot(other))
-	t0 = E(G->self)->healtype == 2.0f;
-	if (QI(t0))
+	t0 = E (G->self)->healtype == 2.0f;
+	if (QI (t0))
 	{
-		t1 = !qc::RuneHasElder(G->other);
+		t1 = !qc::RuneHasElder (G->other);
 	}
-	if ((t0 && t1) && qc::VR_RN_MegaRot(G->other))
+	if ((t0 && t1) && qc::VR_RN_MegaRot (G->other))
 	{
 		// };
 		return;
 	}
 	// else if(self.healtype == 2 && !RuneHasElder(other))
-	if (E(G->self)->healtype == 2.0f && !qc::RuneHasElder(G->other))
+	if (E (G->self)->healtype == 2.0f && !qc::RuneHasElder (G->other))
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_SUPERHEALTH);
-		qc::VR_ItemUtil_EntAddItem(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::VR_ItemUtil_EntAddItem (G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.nextthink = time + 5;
 		game::self ().set (&qfields::nextthink, G->time + 5.0f);
 		// self.think = item_megahealth_rot;
@@ -1204,17 +1205,17 @@ void item_megahealth_rot (Ent self)
 	// other = self.owner;
 	G->other = self->owner;
 	// if(other.health > other.max_health)
-	if (E(G->other)->health > E(G->other)->max_health)
+	if (E (G->other)->health > E (G->other)->max_health)
 	{
 		// other.health = other.health - 1;
-		G->other.set (&qfields::health, E(G->other)->health - 1.0f);
+		G->other.set (&qfields::health, E (G->other)->health - 1.0f);
 		// self.nextthink = time + 1;
 		self.set (&qfields::nextthink, G->time + 1.0f);
 		// return;
 		return;
 	}
 	// VR_ItemUtil_EntDelItem(other, IID_SUPERHEALTH);
-	qc::VR_ItemUtil_EntDelItem(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem (G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -1225,12 +1226,12 @@ float VR_Armor_Tier (Ent xArmor)
 	const FnFrame frame (fnum::VR_Armor_Tier);
 	float ternary, ternary_77501;
 	// return xArmor.classname == ITEM_NAME_ARMOR1 ? 0 : xArmor.classname == ITEM_NAME_ARMOR2 ? 1 : 2;
-	if (QCPP_SEQ(E(xArmor)->classname, G->ITEM_NAME_ARMOR1_))
+	if (QCPP_SEQ (E (xArmor)->classname, G->ITEM_NAME_ARMOR1_))
 	{
 		ternary = 0.0f;
 		return ternary;
 	}
-	if (QCPP_SEQ(E(xArmor)->classname, G->ITEM_NAME_ARMOR2_))
+	if (QCPP_SEQ (E (xArmor)->classname, G->ITEM_NAME_ARMOR2_))
 	{
 		ternary_77501 = 1.0f;
 	}
@@ -1248,29 +1249,29 @@ void armor_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::armor_touch);
 	float type, value, itemId, tier, ternary, ternary_77504;
-	int t1 = I(78200); // (read before written on a path: the VM's slot)
+	int t1 = I (78200); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.classname == ITEM_NAME_ARMORINV);
-	t0 = QI(QCPP_SEQ(E(G->self)->classname, G->ITEM_NAME_ARMOR1_));
+	t0 = QI (QCPP_SEQ (E (G->self)->classname, G->ITEM_NAME_ARMOR1_));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->classname, G->ITEM_NAME_ARMOR2_));
+		t1 = QI (QCPP_SEQ (E (G->self)->classname, G->ITEM_NAME_ARMOR2_));
 	}
-	t0 = QI(QF(t0) || QF(t1));
+	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// float tier = VR_Armor_Tier(self);
-		t1 = QI(QCPP_SEQ(E(G->self)->classname, G->ITEM_NAME_ARMORINV_));
+		t1 = QI (QCPP_SEQ (E (G->self)->classname, G->ITEM_NAME_ARMORINV_));
 	}
-	if (!(QF(t0) || QF(t1)))
+	if (!(QF (t0) || QF (t1)))
 	{
 		// type = VR_RN_ArmorType(tier); // (the ruleset's: vr_rules_numbers.qc)
 		bi::bprint (qstr::assertion_failure_nl_armor_touch_at);
 	}
 	// float tier = VR_Armor_Tier(self);
-	tier = qc::VR_Armor_Tier(G->self);
+	tier = qc::VR_Armor_Tier (G->self);
 	// type = VR_RN_ArmorType(tier); // (the ruleset's: vr_rules_numbers.qc)
-	type = qc::VR_RN_ArmorType(tier);
+	type = qc::VR_RN_ArmorType (tier);
 	// value = 100 + 50 * tier;
 	value = 100.0f + (50.0f * tier);
 	// itemId = tier == 2 ? IID_ARMOR3 : tier == 1 ? IID_ARMOR2 : IID_ARMOR1;
@@ -1292,9 +1293,9 @@ void armor_touch ()
 	}
 	itemId = ternary;
 	// value = VR_RN_ArmorTake(other, type, value); // (only a better one, by the ruleset's rule)
-	value = qc::VR_RN_ArmorTake(G->other, type, value);
+	value = qc::VR_RN_ArmorTake (G->other, type, value);
 	// if(!value)
-	if (!QI(value))
+	if (!QI (value))
 	{
 		// return;
 		return;
@@ -1306,27 +1307,27 @@ void armor_touch ()
 	// other.armorvalue = value;
 	G->other.set (&qfields::armorvalue, value);
 	// VR_ARK_ArmorBonus(other, value); // QVR: Survival Arena's Iron Skin (vr_arena_perks.qc)
-	qc::VR_ARK_ArmorBonus(G->other, value);
+	qc::VR_ARK_ArmorBonus (G->other, value);
 	// VR_ItemUtil_EntDelItem(other, IID_ARMOR1);
-	qc::VR_ItemUtil_EntDelItem(G->other, G->TRUE_);
+	qc::VR_ItemUtil_EntDelItem (G->other, G->TRUE_);
 	// VR_ItemUtil_EntDelItem(other, IID_ARMOR2);
-	qc::VR_ItemUtil_EntDelItem(G->other, G->VR_ATT_DAGGER_);
+	qc::VR_ItemUtil_EntDelItem (G->other, G->VR_ATT_DAGGER_);
 	// VR_ItemUtil_EntDelItem(other, IID_ARMOR3);
-	qc::VR_ItemUtil_EntDelItem(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// VR_ItemUtil_EntAddItem(other, itemId);
-	qc::VR_ItemUtil_EntAddItem(G->other, itemId);
+	qc::VR_ItemUtil_EntAddItem (G->other, itemId);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// VRItemPickupHaptic(other);
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic (G->other);
 	// sprint(other, "You got armor\n");
-	qc::sprint(G->other, qstr::you_got_armor_nl);
+	qc::sprint (G->other, qstr::you_got_armor_nl);
 	// sound(other, CHAN_ITEM, "items/armor1.wav", 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// };
 }
 
@@ -1354,21 +1355,21 @@ float VR_PickupObj_Enabled (Ent xItem)
 	const FnFrame frame (fnum::VR_PickupObj_Enabled);
 	float t0;
 	// if(!cvar_hget(cvarh_vr_carry))
-	t0 = qbi::cvar_hget(G->cvarh_vr_carry);
-	if (!QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_vr_carry);
+	if (!QI (t0))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(xItem.vr_pickup_obj == QVR_PICKUPOBJ_ARMOUR)
-	if (E(xItem)->vr_pickup_obj == G->TRUE_)
+	if (E (xItem)->vr_pickup_obj == G->TRUE_)
 	{
 		// return cvar_hget(cvarh_vr_armor_wear) != 0;
-		t0 = qbi::cvar_hget(G->cvarh_vr_armor_wear) != 0.0f;
+		t0 = qbi::cvar_hget (G->cvarh_vr_armor_wear) != 0.0f;
 		return t0;
 	}
 	// return cvar_hget(cvarh_vr_item_objects) != 0;
-	t0 = qbi::cvar_hget(G->cvarh_vr_item_objects) != 0.0f;
+	t0 = qbi::cvar_hget (G->cvarh_vr_item_objects) != 0.0f;
 	return t0;
 }
 
@@ -1378,7 +1379,7 @@ float VR_Armor_IsShard (Ent xArmor)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Armor_IsShard);
 	// return xArmor.classname == "item_armor_shard";
-	return QCPP_SEQ(E(xArmor)->classname, qstr::item_armor_shard);
+	return QCPP_SEQ (E (xArmor)->classname, qstr::item_armor_shard);
 }
 
 // items.qc:629
@@ -1388,17 +1389,17 @@ float VR_Armor_IsBetter (Ent xPlayer, Ent xArmor)
 	const FnFrame frame (fnum::VR_Armor_IsBetter);
 	float tier, t0;
 	// if(VR_Armor_IsShard(xArmor))
-	t0 = qc::VR_Armor_IsShard(xArmor) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_Armor_IsShard (xArmor) != 0.0f;
+	if (QI (t0))
 	{
 		// return xPlayer.armorvalue < 200;
-		return E(xPlayer)->armorvalue < 200.0f;
+		return E (xPlayer)->armorvalue < 200.0f;
 	}
 	// float tier = VR_Armor_Tier(xArmor);
-	tier = qc::VR_Armor_Tier(xArmor);
+	tier = qc::VR_Armor_Tier (xArmor);
 	// return VR_RN_ArmorTake(xPlayer, VR_RN_ArmorType(tier), 100 + 50 * tier) > 0;
-	F(OFS_RETURN) = qc::VR_RN_ArmorType(tier);
-	t0 = qc::VR_RN_ArmorTake(xPlayer, F(OFS_RETURN), 100.0f + (50.0f * tier)) > 0.0f;
+	F (OFS_RETURN) = qc::VR_RN_ArmorType (tier);
+	t0 = qc::VR_RN_ArmorTake (xPlayer, F (OFS_RETURN), 100.0f + (50.0f * tier)) > 0.0f;
 	return t0;
 }
 
@@ -1407,23 +1408,23 @@ float VR_Armor_PointAtTorso (Ent xPlayer, glm::vec3 xPos)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Armor_PointAtTorso);
-	float t2 = F(78200); // (read before written on a path: the VM's slot)
+	float t2 = F (78200); // (read before written on a path: the VM's slot)
 	float m2u, ternary, drop, t0;
 	glm::vec3 head, d;
 	// float m2u = VRMetersToUnits();
-	m2u = qc::VRMetersToUnits();
+	m2u = qc::VRMetersToUnits ();
 	// vector head = VRGetHeadPos(xPlayer);
-	head = qc::VRGetHeadPos(xPlayer);
+	head = qc::VRGetHeadPos (xPlayer);
 	// makevectors('0 1 0' * (xPlayer.headpos != '0 0 0' ? xPlayer.v_viewangle_y : xPlayer.v_angle_y));
-	if (qvne(E(xPlayer)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
+	if (qvne (E (xPlayer)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
-		ternary = E(xPlayer)->v_viewangle.y;
+		ternary = E (xPlayer)->v_viewangle.y;
 	}
 	else
 	{
-		ternary = E(xPlayer)->v_angle.y;
+		ternary = E (xPlayer)->v_angle.y;
 	}
-	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * ternary);
+	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * ternary);
 	// vector d = xPos - (head + v_forward * (0.06 * m2u));
 	d = xPos - (head + (G->v_forward * (0.0599999987f * m2u)));
 	// float drop = -d_z;
@@ -1432,19 +1433,19 @@ float VR_Armor_PointAtTorso (Ent xPlayer, glm::vec3 xPos)
 	d.z = 0.0f;
 	// return drop >= 0.1 * m2u && drop <= 0.7 * m2u && vlen(d) <= 0.3 * m2u && d * v_forward >= -0.15 * m2u;
 	t0 = drop >= (0.100000001f * m2u);
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t2 = drop <= (0.699999988f * m2u);
 	}
 	t0 = t0 && t2;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t2 = qbi::vlen(d) <= (0.300000012f * m2u);
+		t2 = qbi::vlen (d) <= (0.300000012f * m2u);
 	}
 	t0 = t0 && t2;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t2 = qdot(d, G->v_forward) >= (-0.150000006f * m2u);
+		t2 = qdot (d, G->v_forward) >= (-0.150000006f * m2u);
 	}
 	return t0 && t2;
 }
@@ -1456,20 +1457,22 @@ float VR_Armor_AtTorso (Ent self, Ent xPlayer, float xHand, Ent xArmor)
 	const FnFrame frame (fnum::VR_Armor_AtTorso);
 	float t0, t1;
 	// if(VR_Armor_IsShard(xArmor) && xPlayer == self && VR_Carry_AtHolster(xHand))
-	t0 = qc::VR_Armor_IsShard(xArmor);
-	if ((t0 && (xPlayer == self)) && qc::VR_Carry_AtHolster(self, xHand))
+	t0 = qc::VR_Armor_IsShard (xArmor);
+	if ((t0 && (xPlayer == self)) && qc::VR_Carry_AtHolster (self, xHand))
 	{
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// return VR_Armor_PointAtTorso(xPlayer, VRGetEntHandPos(xPlayer, xHand)) ||
-	t1 = qc::VR_Armor_PointAtTorso(xPlayer, (E(xPlayer)->handpos * float(xHand != G->cVR_OffHand)) + (E(xPlayer)->offhandpos * float(xHand == G->cVR_OffHand)));
+	t1 = qc::VR_Armor_PointAtTorso (xPlayer,
+	                                (E (xPlayer)->handpos * float (xHand != G->cVR_OffHand)) +
+	                                    (E (xPlayer)->offhandpos * float (xHand == G->cVR_OffHand)));
 	if (!(t1 != 0.0f))
 	{
 		// VR_Armor_PointAtTorso(xPlayer, (xArmor.absmin + xArmor.absmax) * 0.5);
-		F(OFS_RETURN) = qc::VR_Armor_PointAtTorso(xPlayer, (E(xArmor)->absmin + E(xArmor)->absmax) * 0.5f);
+		F (OFS_RETURN) = qc::VR_Armor_PointAtTorso (xPlayer, (E (xArmor)->absmin + E (xArmor)->absmax) * 0.5f);
 	}
-	return t1 || F(OFS_RETURN);
+	return t1 || F (OFS_RETURN);
 }
 
 // items.qc:667
@@ -1486,19 +1489,19 @@ void VR_PickupObj_Return (Ent xItem)
 	// xItem.solid = SOLID_NOT_BUT_TOUCHABLE;
 	xItem.set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// xItem.angles = xItem.mangle;
-	xItem.set (&qfields::angles, E(xItem)->mangle);
+	xItem.set (&qfields::angles, E (xItem)->mangle);
 	// xItem.velocity = '0 0 0';
-	xItem.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	xItem.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// xItem.avelocity = '0 0 0';
-	xItem.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	xItem.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// xItem.vr_spin = '0 0 0';
-	xItem.set (&qfields::vr_spin, glm::vec3(0.0f, 0.0f, 0.0f));
+	xItem.set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// xItem.throwhit = QVR_THROWHIT_HIT;
 	xItem.set (&qfields::throwhit, G->TRUE_);
 	// xItem.owner = world;
 	xItem.set (&qfields::owner, G->world);
 	// xItem.movetype = xItem.vr_wear_floats ? MOVETYPE_NONE : MOVETYPE_TOSS;
-	if (E(xItem)->vr_wear_floats != 0.0f)
+	if (E (xItem)->vr_wear_floats != 0.0f)
 	{
 		ternary = G->cVR_OffHand;
 	}
@@ -1508,16 +1511,16 @@ void VR_PickupObj_Return (Ent xItem)
 	}
 	xItem.set (&qfields::movetype, ternary);
 	// xItem.vr_rigid = !xItem.vr_wear_floats;
-	xItem.set (&qfields::vr_rigid, !E(xItem)->vr_wear_floats);
+	xItem.set (&qfields::vr_rigid, !E (xItem)->vr_wear_floats);
 	// xItem.flags = xItem.flags - (xItem.flags & FL_ONGROUND);
-	t0 = QI(E(xItem)->flags - (float)((int)E(xItem)->flags & (int)G->FL_ONGROUND_));
-	xItem.set (&qfields::flags, QF(t0));
+	t0 = QI (E (xItem)->flags - (float)((int)E (xItem)->flags & (int)G->FL_ONGROUND_));
+	xItem.set (&qfields::flags, QF (t0));
 	// xItem.rad_time = -999;
 	xItem.set (&qfields::rad_time, -999.0f);
 	// setorigin(xItem, xItem.oldorigin);
-	bi::setorigin (xItem, E(xItem)->oldorigin);
+	bi::setorigin (xItem, E (xItem)->oldorigin);
 	// dprint("pickup: "); dprint(xItem.classname); dprint(" back at "); dprint(vtos(xItem.origin)); dprint("\n");
-	game::dprint (qstr::pickup, E(xItem)->classname, qstr::back_at, E(xItem)->origin, qstr::nl);
+	game::dprint (qstr::pickup, E (xItem)->classname, qstr::back_at, E (xItem)->origin, qstr::nl);
 	// };
 }
 
@@ -1527,9 +1530,9 @@ void VR_PickupObj_Regen (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupObj_Regen);
 	// SUB_regen();
-	qc::SUB_regen(self);
+	qc::SUB_regen (self);
 	// VR_PickupObj_Return(self);
-	qc::VR_PickupObj_Return(self);
+	qc::VR_PickupObj_Return (self);
 	// self.think = forcegrabbable_item_think;
 	self.set (&qfields::think, G->forcegrabbable_item_think);
 	// self.nextthink = time + 0.02;
@@ -1543,21 +1546,21 @@ void VR_PickupObj_Taken (Ent xItem)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupObj_Taken);
 	// AD_ItemTaken(xItem); // AD support: AD's item respawn in an AD map (vr_ad_bridge.qc)
-	qc::AD_ItemTaken(xItem);
+	qc::AD_ItemTaken (xItem);
 	// if(xItem.model != string_null)
-	if (QI(QCPP_SNE(E(xItem)->model, G->string_null)))
+	if (QI (QCPP_SNE (E (xItem)->model, G->string_null)))
 	{
 		// return;
 		return;
 	}
 	// if(xItem.think2 == SUB_regen)
-	if (E(xItem)->think2 == G->SUB_regen)
+	if (E (xItem)->think2 == G->SUB_regen)
 	{
 		// xItem.think2 = VR_PickupObj_Regen;
 		xItem.set (&qfields::think2, G->VR_PickupObj_Regen);
 	}
 	// if(xItem.think == SUB_regen) // (a powerup's own respawn: the biosuit's, the wetsuit's, the horn's)
-	if (E(xItem)->think == G->SUB_regen)
+	if (E (xItem)->think == G->SUB_regen)
 	{
 		// xItem.think = VR_PickupObj_Regen;
 		xItem.set (&qfields::think, G->VR_PickupObj_Regen);
@@ -1574,29 +1577,29 @@ float VR_Armor_LetGo (float xHand, Ent xArmor)
 	float t0;
 	int ternary;
 	// if(!cvar_hget(cvarh_vr_armor_wear) || !VR_Armor_AtTorso(self, xHand, xArmor))
-	if (!qbi::cvar_hget(G->cvarh_vr_armor_wear) || !qc::VR_Armor_AtTorso(self, G->self, xHand, xArmor))
+	if (!qbi::cvar_hget (G->cvarh_vr_armor_wear) || !qc::VR_Armor_AtTorso (self, G->self, xHand, xArmor))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// VR_Carry_Take(xHand, xArmor);
-	qc::VR_Carry_Take(xHand, xArmor);
+	qc::VR_Carry_Take (xHand, xArmor);
 	// if(xArmor.model == string_null)
-	if (QCPP_SEQ(E(xArmor)->model, G->string_null))
+	if (QCPP_SEQ (E (xArmor)->model, G->string_null))
 	{
 		// dprint("armour: worn ("); dprint(xArmor.classname); dprint("), armour ");
 		// dprint(ftos(self.armorvalue)); dprint(" type "); dprint(ftos(self.armortype)); dprint("\n");
-		game::dprint (qstr::armour_worn, E(xArmor)->classname, qstr::armour, self->armorvalue, qstr::type, self->armortype, qstr::nl);
+		game::dprint (qstr::armour_worn, E (xArmor)->classname, qstr::armour, self->armorvalue, qstr::type, self->armortype, qstr::nl);
 		// VR_PickupObj_Taken(xArmor);
-		qc::VR_PickupObj_Taken(xArmor);
+		qc::VR_PickupObj_Taken (xArmor);
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// dprint("armour: not worn, yours is as good\n");
 	bi::dprint (qstr::armour_not_worn_yours_is_as);
 	// sprint(self, VR_Armor_IsShard(xArmor) ? "Your armour is full\n" : "Your armour is better\n");
-	t0 = qc::VR_Armor_IsShard(xArmor) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_Armor_IsShard (xArmor) != 0.0f;
+	if (QI (t0))
 	{
 		ternary = qstr::your_armour_is_full_nl.id ();
 	}
@@ -1604,14 +1607,14 @@ float VR_Armor_LetGo (float xHand, Ent xArmor)
 	{
 		ternary = qstr::your_armour_is_better_nl.id ();
 	}
-	qc::sprint(G->self, Str (ternary));
+	qc::sprint (G->self, Str (ternary));
 	// sound(self, CHAN_ITEM, "player/land.wav", 0.6, ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_land_wav, 0.600000024f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_land_wav, 0.600000024f, G->TRUE_);
 	// if(self.ishuman)
 	if (self->ishuman != 0.0f)
 	{
 		// VR_Haptic_Refuse(xHand);
-		qc::VR_Haptic_Refuse(xHand);
+		qc::VR_Haptic_Refuse (xHand);
 	}
 	// return FALSE;
 	return 0.0f;
@@ -1627,49 +1630,49 @@ void VR_PickupObj_Holster (float xHand, Ent xItem)
 	// float had = FALSE;
 	had = 0.0f;
 	// if(xItem.vr_itemId)
-	if (E(xItem)->vr_itemId != 0.0f)
+	if (E (xItem)->vr_itemId != 0.0f)
 	{
 		// had = VR_ItemUtil_EntHasItem(self, xItem.vr_itemId);
-		had = qc::VR_ItemUtil_EntHasItem(G->self, E(xItem)->vr_itemId);
+		had = qc::VR_ItemUtil_EntHasItem (G->self, E (xItem)->vr_itemId);
 	}
 	// VR_Carry_Take(xHand, xItem);
-	qc::VR_Carry_Take(xHand, xItem);
+	qc::VR_Carry_Take (xHand, xItem);
 	// if(xItem.model == string_null)
-	if (QCPP_SEQ(E(xItem)->model, G->string_null))
+	if (QCPP_SEQ (E (xItem)->model, G->string_null))
 	{
 		// dprint("pickup: "); dprint(xItem.netname); dprint(" taken at a holster\n");
-		game::dprint (qstr::pickup, E(xItem)->netname, qstr::taken_at_a_holster_nl);
+		game::dprint (qstr::pickup, E (xItem)->netname, qstr::taken_at_a_holster_nl);
 		// VR_PickupObj_Taken(xItem);
-		qc::VR_PickupObj_Taken(xItem);
+		qc::VR_PickupObj_Taken (xItem);
 		// return;
 		return;
 	}
 	// VR_Hand_Release(self, xHand, "pickup");
-	qc::VR_Hand_Release(G->self, xHand, qstr::pickup_2);
+	qc::VR_Hand_Release (G->self, xHand, qstr::pickup_2);
 	// if(!had && xItem.vr_itemId && VR_ItemUtil_EntHasItem(self, xItem.vr_itemId))
-	if (((!had) && E(xItem)->vr_itemId) && qc::VR_ItemUtil_EntHasItem(G->self, E(xItem)->vr_itemId))
+	if (((!had) && E (xItem)->vr_itemId) && qc::VR_ItemUtil_EntHasItem (G->self, E (xItem)->vr_itemId))
 	{
 		// dprint("pickup: "); dprint(xItem.netname); dprint(" taken at a holster, left for the others\n");
-		game::dprint (qstr::pickup, E(xItem)->netname, qstr::taken_at_a_holster_left_for);
+		game::dprint (qstr::pickup, E (xItem)->netname, qstr::taken_at_a_holster_left_for);
 		// VR_PickupObj_Return(xItem);
-		qc::VR_PickupObj_Return(xItem);
+		qc::VR_PickupObj_Return (xItem);
 		// return;
 		return;
 	}
 	// dprint("pickup: "); dprint(xItem.netname); dprint(" not taken (you have it)\n");
-	game::dprint (qstr::pickup, E(xItem)->netname, qstr::not_taken_you_have_it_nl);
+	game::dprint (qstr::pickup, E (xItem)->netname, qstr::not_taken_you_have_it_nl);
 	// sound(self, CHAN_ITEM, "player/land.wav", 0.6, ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_land_wav, 0.600000024f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_land_wav, 0.600000024f, G->TRUE_);
 	// if(self.ishuman)
 	if (self->ishuman != 0.0f)
 	{
 		// VR_Haptic_Refuse(xHand);
-		qc::VR_Haptic_Refuse(xHand);
+		qc::VR_Haptic_Refuse (xHand);
 	}
 	// VR_Carry_Loose(xItem);
-	qc::VR_Carry_Loose(xItem);
+	qc::VR_Carry_Loose (xItem);
 	// xItem.velocity = '0 0 0';
-	xItem.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	xItem.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// };
 }
 
@@ -1680,34 +1683,34 @@ void VR_Armor_HeldFrame (Ent self, float xHand, Ent xArmor)
 	const FnFrame frame (fnum::VR_Armor_HeldFrame);
 	float at, t0;
 	// float at = cvar_hget(cvarh_vr_armor_wear) && VR_Armor_AtTorso(self, xHand, xArmor);
-	t0 = qbi::cvar_hget(G->cvarh_vr_armor_wear);
+	t0 = qbi::cvar_hget (G->cvarh_vr_armor_wear);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Armor_AtTorso(self, self, xHand, xArmor);
+		F (OFS_RETURN) = qc::VR_Armor_AtTorso (self, self, xHand, xArmor);
 	}
-	at = t0 && F(OFS_RETURN);
+	at = t0 && F (OFS_RETURN);
 	// if(at && !xArmor.vr_wear_hover && self.ishuman)
 	t0 = at != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t0 = !E(xArmor)->vr_wear_hover;
+		t0 = !E (xArmor)->vr_wear_hover;
 	}
 	if ((at && t0) && self->ishuman)
 	{
 		// dprint("armour: over the torso\n");
 		bi::dprint (qstr::armour_over_the_torso_nl);
 		// if(VR_Armor_IsBetter(self, xArmor))
-		t0 = qc::VR_Armor_IsBetter(self, xArmor) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_Armor_IsBetter (self, xArmor) != 0.0f;
+		if (QI (t0))
 		{
 			// VR_Haptic_HolsterHover(xHand);
-			qc::VR_Haptic_HolsterHover(xHand);
+			qc::VR_Haptic_HolsterHover (xHand);
 			// else
 			// VR_Haptic_FaintTap(xHand);
 		}
 		else
 		{
-			qc::VR_Haptic_FaintTap(xHand);
+			qc::VR_Haptic_FaintTap (xHand);
 			// xArmor.vr_wear_hover = at;
 		}
 	}
@@ -1722,14 +1725,14 @@ void VR_PickupObj_WeaponTouch ()
 	const FnFrame frame (fnum::VR_PickupObj_WeaponTouch);
 	float hand, ternary, t0;
 	// float hand = VRGetTouchingHand(other);
-	hand = qc::VRGetTouchingHand(G->other);
+	hand = qc::VRGetTouchingHand (G->other);
 	// if((forcegrabCatching || VR_Carry_GripPressed(other, hand) || VR_Carry_FloatGraceGrip(other, hand, self)) &&
 	if (!(G->forcegrabCatching != 0.0f))
 	{
-		F(OFS_RETURN) = qc::VR_Carry_GripPressed(G->other, hand);
+		F (OFS_RETURN) = qc::VR_Carry_GripPressed (G->other, hand);
 	}
-	t0 = (G->forcegrabCatching || F(OFS_RETURN)) || qc::VR_Carry_FloatGraceGrip(G->other, hand, G->self);
-	if (QI(t0))
+	t0 = (G->forcegrabCatching || F (OFS_RETURN)) || qc::VR_Carry_FloatGraceGrip (G->other, hand, G->self);
+	if (QI (t0))
 	{
 		// VR_Hand_Free(other, hand, forcegrabCatching ? VR_HANDFREE_LOCKED : 0))
 		if (G->forcegrabCatching != 0.0f)
@@ -1740,38 +1743,38 @@ void VR_PickupObj_WeaponTouch ()
 		{
 			ternary = 0.0f;
 		}
-		F(OFS_RETURN) = qc::VR_Hand_Free(G->other, hand, ternary);
+		F (OFS_RETURN) = qc::VR_Hand_Free (G->other, hand, ternary);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// self.solid = SOLID_NOT_BUT_TOUCHABLE;
 		game::self ().set (&qfields::solid, G->AID_LAVA_NAILS_);
 		// self.carry_use();
-		QCALLD(E(G->self)->carry_use);
+		QCALLD (E (G->self)->carry_use);
 		// VR_PickupObj_Taken(self);
-		qc::VR_PickupObj_Taken(G->self);
+		qc::VR_PickupObj_Taken (G->self);
 		// if(self.model != string_null)
-		if (QI(QCPP_SNE(E(G->self)->model, G->string_null)))
+		if (QI (QCPP_SNE (E (G->self)->model, G->string_null)))
 		{
 			// dprint("pickup: "); dprint(self.netname); dprint(" not taken away\n");
-			game::dprint (qstr::pickup, E(G->self)->netname, qstr::not_taken_away_nl);
+			game::dprint (qstr::pickup, E (G->self)->netname, qstr::not_taken_away_nl);
 			// if(forcegrabCatching)
 			if (!(G->forcegrabCatching != 0.0f))
 			{
 				return;
 			}
 			// VR_PickupObj_Return(self);
-			qc::VR_PickupObj_Return(G->self);
+			qc::VR_PickupObj_Return (G->self);
 			// return;
 			return;
 		}
 		// dprint("pickup: "); dprint(self.netname); dprint(" taken as a weapon\n");
-		game::dprint (qstr::pickup, E(G->self)->netname, qstr::taken_as_a_weapon_nl);
+		game::dprint (qstr::pickup, E (G->self)->netname, qstr::taken_as_a_weapon_nl);
 		// return;
 		return;
 	}
 	// VR_Carry_Nudge(other, hand, self);
-	qc::VR_Carry_Nudge(G->other, hand, G->self);
+	qc::VR_Carry_Nudge (G->other, hand, G->self);
 	// };
 }
 
@@ -1780,92 +1783,92 @@ void VR_PickupObj_Handtouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupObj_Handtouch);
-	float t4 = F(78225); // (read before written on a path: the VM's slot)
+	float t4 = F (78225); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	// if(MG1_Campaign() && self.MG1_rune_locked) return;
-	t0 = qc::MG1_Campaign();
-	t1 = E(G->self)->MG1_rune_locked;
+	t0 = qc::MG1_Campaign ();
+	t1 = E (G->self)->MG1_rune_locked;
 	if (t0 && t1)
 	{
 		return;
 	}
 	// if(!VR_PickupObj_Enabled(self))
-	t0 = qc::VR_PickupObj_Enabled(G->self);
-	if (!QI(t0))
+	t0 = qc::VR_PickupObj_Enabled (G->self);
+	if (!QI (t0))
 	{
 		// self.carry_use(); // touching takes it
-		QCALLD(E(G->self)->carry_use);
+		QCALLD (E (G->self)->carry_use);
 		// VR_PickupObj_Taken(self);
-		qc::VR_PickupObj_Taken(G->self);
+		qc::VR_PickupObj_Taken (G->self);
 		// return;
 		return;
 	}
 	// if(!self.vr_rigid && self.carry_player == world)
-	if (!E(G->self)->vr_rigid && E(G->self)->carry_player == G->world)
+	if (!E (G->self)->vr_rigid && E (G->self)->carry_player == G->world)
 	{
 		// self.angles_y = anglemod(100 * time);
 		bi::anglemod (100.0f * G->time);
-		QSETF(G->self, fld::angles_y, 98854, F(OFS_RETURN));
+		QSETF (G->self, fld::angles_y, 98854, F (OFS_RETURN));
 	}
 	// if(VR_Run_RefusesEnt(self))
-	t0 = qc::VR_Run_RefusesEnt(G->self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_Run_RefusesEnt (G->self) != 0.0f;
+	if (QI (t0))
 	{
 		// if(other.classname == "player" && !VRIsTouchingHandFake(other))
-		if (QCPP_SEQ(E(G->other)->classname, qstr::player) && !qc::VRIsTouchingHandFake(G->other))
+		if (QCPP_SEQ (E (G->other)->classname, qstr::player) && !qc::VRIsTouchingHandFake (G->other))
 		{
 			// VR_Carry_Nudge(other, VRGetTouchingHand(other), self);
-			F(OFS_RETURN) = qc::VRGetTouchingHand(G->other);
-			qc::VR_Carry_Nudge(G->other, F(OFS_RETURN), G->self);
+			F (OFS_RETURN) = qc::VRGetTouchingHand (G->other);
+			qc::VR_Carry_Nudge (G->other, F (OFS_RETURN), G->self);
 		}
 		// return;
 		return;
 	}
 	// if(other.classname == "player" && VRIsTouchingHandFake(other))
-	t0 = QCPP_SEQ(E(G->other)->classname, qstr::player);
-	if (QI(t0))
+	t0 = QCPP_SEQ (E (G->other)->classname, qstr::player);
+	if (QI (t0))
 	{
-		F(OFS_RETURN) = qc::VRIsTouchingHandFake(G->other);
+		F (OFS_RETURN) = qc::VRIsTouchingHandFake (G->other);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// if(other.ishuman && VRHandsTracked(other) && !VR_FlatPlay(other) && self.vr_pickup_obj != QVR_PICKUPOBJ_WEAPON)
-		t0 = E(G->other)->ishuman;
+		t0 = E (G->other)->ishuman;
 		if (t0 != 0.0f)
 		{
-			t4 = !(!(float)((int)E(G->other)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+			t4 = !(!(float)((int)E (G->other)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
 		}
 		t0 = t0 && t4;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t4 = !qc::VR_FlatPlay(G->other);
+			t4 = !qc::VR_FlatPlay (G->other);
 		}
-		if ((t0 && t4) && E(G->self)->vr_pickup_obj != G->VR_ATT_DAGGER_)
+		if ((t0 && t4) && E (G->self)->vr_pickup_obj != G->VR_ATT_DAGGER_)
 		{
 			// return;
 			return;
 		}
 		// self.carry_use();
-		QCALLD(E(G->self)->carry_use);
+		QCALLD (E (G->self)->carry_use);
 		// VR_PickupObj_Taken(self);
-		qc::VR_PickupObj_Taken(G->self);
+		qc::VR_PickupObj_Taken (G->self);
 		// return;
 		return;
 	}
 	// if(self.vr_pickup_obj == QVR_PICKUPOBJ_WEAPON && other.classname == "player")
-	if (E(G->self)->vr_pickup_obj == G->VR_ATT_DAGGER_ && QCPP_SEQ(E(G->other)->classname, qstr::player))
+	if (E (G->self)->vr_pickup_obj == G->VR_ATT_DAGGER_ && QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
 		// VR_PickupObj_WeaponTouch();
-		qc::VR_PickupObj_WeaponTouch();
+		qc::VR_PickupObj_WeaponTouch ();
 		// return;
 		return;
 	}
 	// VR_Carry_Handtouch();
-	qc::VR_Carry_Handtouch();
+	qc::VR_Carry_Handtouch ();
 	// VR_PickupObj_Taken(self);
-	qc::VR_PickupObj_Taken(G->self);
+	qc::VR_PickupObj_Taken (G->self);
 	// if(self.carry_player != world)
-	if (E(G->self)->carry_player != G->world)
+	if (E (G->self)->carry_player != G->world)
 	{
 		// self.vr_rigid = 1; // held, it no longer spins as a pickup
 		game::self ().set (&qfields::vr_rigid, 1.0f);
@@ -1884,11 +1887,11 @@ void VR_PickupObj_Mark (Ent self, float xKind)
 	// if(xKind == QVR_PICKUPOBJ_ARMOUR ? !cvar_hget(cvarh_vr_armor_wear) : !cvar_hget(cvarh_vr_item_objects))
 	if (xKind == G->TRUE_)
 	{
-		ternary = QI(!qbi::cvar_hget(G->cvarh_vr_armor_wear));
+		ternary = QI (!qbi::cvar_hget (G->cvarh_vr_armor_wear));
 	}
 	else
 	{
-		ternary = QI(!qbi::cvar_hget(G->cvarh_vr_item_objects));
+		ternary = QI (!qbi::cvar_hget (G->cvarh_vr_item_objects));
 	}
 	if (ternary)
 	{
@@ -1910,11 +1913,11 @@ void VR_PickupObj_Place (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupObj_Place);
 	float s, ternary, floorZ, h, ternary_77512;
-	int t4 = I(78225); // (read before written on a path: the VM's slot)
+	int t4 = I (78225); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 lo, hi, o;
 	// if(self.model == string_null)
-	if (QCPP_SEQ(self->model, G->string_null))
+	if (QCPP_SEQ (self->model, G->string_null))
 	{
 		// self.nextthink2 = time + 0.5; // not spawned yet (a trigger spawns it)
 		self.set (&qfields::nextthink2, G->time + 0.5f);
@@ -1930,12 +1933,12 @@ void VR_PickupObj_Place (Ent self)
 		return;
 	}
 	// float s = cvar_hget((self.vr_pickup_obj == QVR_PICKUPOBJ_ARMOUR && !VR_Armor_IsShard(self)) ? cvarh_vr_armor_scale
-	t0 = QI(self->vr_pickup_obj == G->TRUE_);
+	t0 = QI (self->vr_pickup_obj == G->TRUE_);
 	if (t0)
 	{
-		t4 = QI(!qc::VR_Armor_IsShard(self));
+		t4 = QI (!qc::VR_Armor_IsShard (self));
 	}
-	if (QF(t0) && QF(t4))
+	if (QF (t0) && QF (t4))
 	{
 		ternary = G->cvarh_vr_armor_scale;
 		// : cvarh_vr_pickup_scale);
@@ -1944,7 +1947,7 @@ void VR_PickupObj_Place (Ent self)
 	{
 		ternary = G->cvarh_vr_pickup_scale;
 	}
-	s = qbi::cvar_hget(ternary);
+	s = qbi::cvar_hget (ternary);
 	// if(s <= 0 || self.vr_pickup_spin) // (a weapon drawn as its prop: at its size, as the weapon dropped is)
 	if ((s <= 0.0f) || self->vr_pickup_spin)
 	{
@@ -1954,12 +1957,12 @@ void VR_PickupObj_Place (Ent self)
 	// float floorZ = self.origin_z + self.mins_z; // PlaceItem dropped its box onto the floor
 	floorZ = self->origin.z + self->mins.z;
 	// VR_ScaleUtil_SetScale(self, VR_ScaleUtil_GetUniformScaleVector(s));
-	QSETV(OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector(s));
-	qc::VR_ScaleUtil_SetScale(self, QV(OFS_RETURN));
+	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (s));
+	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
 	// self.model_scale_origin = '0 0 0';
-	self.set (&qfields::model_scale_origin, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::model_scale_origin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.model_offset = '0 0 0';
-	self.set (&qfields::model_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::model_offset, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// vector lo = modelbounds(self, 0) * s;
 	lo = bi::modelbounds (self, 0.0f) * s;
 	// vector hi = modelbounds(self, 1) * s;
@@ -1968,7 +1971,7 @@ void VR_PickupObj_Place (Ent self)
 	if (self->vr_pickup_spin != 0.0f)
 	{
 		// self.model_offset = modeloffsetto(self, '0 0 0');
-		self.set (&qfields::model_offset, bi::modeloffsetto (self, glm::vec3(0.0f, 0.0f, 0.0f)));
+		self.set (&qfields::model_offset, bi::modeloffsetto (self, glm::vec3 (0.0f, 0.0f, 0.0f)));
 		// lo = drawnbounds(self, 0);
 		lo = bi::drawnbounds (self, 0.0f);
 		// hi = drawnbounds(self, 1);
@@ -1977,7 +1980,7 @@ void VR_PickupObj_Place (Ent self)
 	// setsize(self, lo, hi);
 	bi::setsize (self, lo, hi);
 	// float h = cvar_hget(cvarh_vr_item_float_height);
-	h = qbi::cvar_hget(G->cvarh_vr_item_float_height);
+	h = qbi::cvar_hget (G->cvarh_vr_item_float_height);
 	// (spawnflag "Rests where placed": on a table or a shelf, not Item Float Height over it: vrtutorial's benches)
 	if ((int)self->spawnflags & VR_ITEM_RESTS)
 	{
@@ -2016,7 +2019,7 @@ void VR_PickupObj_Place (Ent self)
 	// self.rad_time = -999;
 	self.set (&qfields::rad_time, -999.0f);
 	// MakeGrabbable(self);
-	qc::MakeGrabbable(self);
+	qc::MakeGrabbable (self);
 	// self.flags |= FL_FORCEGRABBABLE;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_FORCEGRABBABLE_));
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -2024,9 +2027,9 @@ void VR_PickupObj_Place (Ent self)
 	// self.throwhit = QVR_THROWHIT_HIT;
 	self.set (&qfields::throwhit, G->TRUE_);
 	// SetThrownWeaponDealDamage(self, FALSE);
-	qc::SetThrownWeaponDealDamage(self, G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage (self, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
-	qc::SetThrownWeaponDisappearOnHit(self, G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit (self, G->cVR_OffHand);
 	// self.think = forcegrabbable_item_think;
 	self.set (&qfields::think, G->forcegrabbable_item_think);
 	// self.nextthink = time + 0.02;
@@ -2036,7 +2039,7 @@ void VR_PickupObj_Place (Ent self)
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// VR_Carry_Setup(self);
-	qc::VR_Carry_Setup(self);
+	qc::VR_Carry_Setup (self);
 	// self.handtouch = VR_PickupObj_Handtouch;
 	self.set (&qfields::handtouch, G->VR_PickupObj_Handtouch);
 	// self.vr_wearable = self.vr_pickup_obj == QVR_PICKUPOBJ_ARMOUR;
@@ -2069,17 +2072,17 @@ void impl_equipment_armor (Ent self, float xSkin)
 	QCPP_VM ();
 	const FnFrame frame (fnum::impl_equipment_armor);
 	// impl_equipment_item("progs/armor.mdl", 20);
-	qc::impl_equipment_item(self, qstr::progs_armor_mdl, 20.0f);
+	qc::impl_equipment_item (self, qstr::progs_armor_mdl, 20.0f);
 	// self.handtouch = armor_touch;
 	self.set (&qfields::handtouch, G->armor_touch);
 	// self.skin = xSkin;
 	self.set (&qfields::skin, xSkin);
 	// setsize(self, '-11 -11 0', '11 11 31');
-	bi::setsize (self, glm::vec3(-11.0f, -11.0f, 0.0f), glm::vec3(11.0f, 11.0f, 31.0f));
+	bi::setsize (self, glm::vec3 (-11.0f, -11.0f, 0.0f), glm::vec3 (11.0f, 11.0f, 31.0f));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_ARMOUR);
-	qc::VR_PickupObj_Mark(self, G->TRUE_);
+	qc::VR_PickupObj_Mark (self, G->TRUE_);
 	// }
 }
 
@@ -2135,33 +2138,33 @@ void bound_other_ammo ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::bound_other_ammo);
 	// other.ammo_shells = min(other.ammo_shells, VR_MaxAmmo(other, AID_SHELLS));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->TRUE_);
-	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_shells, F(OFS_RETURN));
-	G->other.set (&qfields::ammo_shells, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::VR_MaxAmmo (G->other, G->TRUE_);
+	F (OFS_RETURN) = qbi::min_ (E (G->other)->ammo_shells, F (OFS_RETURN));
+	G->other.set (&qfields::ammo_shells, F (OFS_RETURN));
 	// other.ammo_nails = min(other.ammo_nails, VR_MaxAmmo(other, AID_NAILS));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->VR_ATT_DAGGER_);
-	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_nails, F(OFS_RETURN));
-	G->other.set (&qfields::ammo_nails, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::VR_MaxAmmo (G->other, G->VR_ATT_DAGGER_);
+	F (OFS_RETURN) = qbi::min_ (E (G->other)->ammo_nails, F (OFS_RETURN));
+	G->other.set (&qfields::ammo_nails, F (OFS_RETURN));
 	// other.ammo_rockets = min(other.ammo_rockets, VR_MaxAmmo(other, AID_ROCKETS));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_rockets, F(OFS_RETURN));
-	G->other.set (&qfields::ammo_rockets, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::VR_MaxAmmo (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	F (OFS_RETURN) = qbi::min_ (E (G->other)->ammo_rockets, F (OFS_RETURN));
+	G->other.set (&qfields::ammo_rockets, F (OFS_RETURN));
 	// other.ammo_cells = min(other.ammo_cells, VR_MaxAmmo(other, AID_CELLS));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_cells, F(OFS_RETURN));
-	G->other.set (&qfields::ammo_cells, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::VR_MaxAmmo (G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	F (OFS_RETURN) = qbi::min_ (E (G->other)->ammo_cells, F (OFS_RETURN));
+	G->other.set (&qfields::ammo_cells, F (OFS_RETURN));
 	// other.ammo_lava_nails = min(other.ammo_lava_nails, VR_MaxAmmo(other, AID_LAVA_NAILS));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->AID_LAVA_NAILS_);
-	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_lava_nails, F(OFS_RETURN));
-	G->other.set (&qfields::ammo_lava_nails, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::VR_MaxAmmo (G->other, G->AID_LAVA_NAILS_);
+	F (OFS_RETURN) = qbi::min_ (E (G->other)->ammo_lava_nails, F (OFS_RETURN));
+	G->other.set (&qfields::ammo_lava_nails, F (OFS_RETURN));
 	// other.ammo_multi_rockets = min(other.ammo_multi_rockets, VR_MaxAmmo(other, AID_MULTI_ROCKETS));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_multi_rockets, F(OFS_RETURN));
-	G->other.set (&qfields::ammo_multi_rockets, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::VR_MaxAmmo (G->other, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	F (OFS_RETURN) = qbi::min_ (E (G->other)->ammo_multi_rockets, F (OFS_RETURN));
+	G->other.set (&qfields::ammo_multi_rockets, F (OFS_RETURN));
 	// other.ammo_plasma = min(other.ammo_plasma, VR_MaxAmmo(other, AID_PLASMA));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->AID_PLASMA_);
-	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_plasma, F(OFS_RETURN));
-	G->other.set (&qfields::ammo_plasma, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::VR_MaxAmmo (G->other, G->AID_PLASMA_);
+	F (OFS_RETURN) = qbi::min_ (E (G->other)->ammo_plasma, F (OFS_RETURN));
+	G->other.set (&qfields::ammo_plasma, F (OFS_RETURN));
 	// };
 }
 
@@ -2173,20 +2176,21 @@ void weapon_touch ()
 	float hadammo, leave, touchinghandIsBody, weaponId, ternary, ammoId, clip, touchinghand, t0, t1, t2, t4;
 	int stemp;
 	// touchinghandIsBody = VRIsTouchingHandFake(other);
-	touchinghandIsBody = qc::VRIsTouchingHandFake(G->other);
+	touchinghandIsBody = qc::VRIsTouchingHandFake (G->other);
 	// if(other.ishuman && !touchinghandIsBody)
-	t0 = E(G->other)->ishuman;
+	t0 = E (G->other)->ishuman;
 	if (t0 && (!touchinghandIsBody))
 	{
 		// if(!VR_HandGrabUtil_IsHandGrabbing(other, VRGetTouchingHand(other)) ||
-		t0 = qc::VRGetTouchingHand(G->other);
-		t1 = E(G->other)->vrbits0;
-		t0 = !(((!(!(float)((int)t1 & (int)G->FL_CLIENT_))) * (t0 != G->cVR_OffHand)) + ((!(!(float)((int)E(G->other)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (t0 == G->cVR_OffHand)));
-		if (!QI(t0))
+		t0 = qc::VRGetTouchingHand (G->other);
+		t1 = E (G->other)->vrbits0;
+		t0 = !(((!(!(float)((int)t1 & (int)G->FL_CLIENT_))) * (t0 != G->cVR_OffHand)) +
+		       ((!(!(float)((int)E (G->other)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (t0 == G->cVR_OffHand)));
+		if (!QI (t0))
 		{
 			// !VR_Hand_Free(other, VRGetTouchingHand(other), VR_HANDFREE_LOCKED))
-			F(OFS_RETURN) = qc::VRGetTouchingHand(G->other);
-			t1 = !qc::VR_Hand_Free(G->other, F(OFS_RETURN), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			F (OFS_RETURN) = qc::VRGetTouchingHand (G->other);
+			t1 = !qc::VR_Hand_Free (G->other, F (OFS_RETURN), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
 		if (t0 || t1)
 		{
@@ -2195,19 +2199,19 @@ void weapon_touch ()
 		}
 		// if(other.ishuman && touchinghandIsBody &&
 	}
-	t0 = E(G->other)->ishuman;
+	t0 = E (G->other)->ishuman;
 	t1 = t0 != 0.0f;
 	t0 = t0 && touchinghandIsBody;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// !VR_Hand_Free(other, cVR_MainHand, VR_HANDFREE_LOCKED) &&
-		t1 = !qc::VR_Hand_Free(G->other, G->TRUE_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = !qc::VR_Hand_Free (G->other, G->TRUE_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// !VR_Hand_Free(other, cVR_OffHand, VR_HANDFREE_LOCKED))
-		t1 = !qc::VR_Hand_Free(G->other, G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = !qc::VR_Hand_Free (G->other, G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	if (t0 && t1)
 	{
@@ -2227,18 +2231,18 @@ void weapon_touch ()
 		leave = 0.0f;
 		// weaponId = (self.weapon > WID_FIST && self.weapon <= WID_LAST) ? self.weapon : WeaponClassNameToWeaponId(self.classname);
 	}
-	t0 = E(G->self)->weapon > 0.0f;
-	if (QI(t0))
+	t0 = E (G->self)->weapon > 0.0f;
+	if (QI (t0))
 	{
-		t1 = E(G->self)->weapon <= 31.0f;
+		t1 = E (G->self)->weapon <= 31.0f;
 	}
 	if (t0 && t1)
 	{
-		ternary = E(G->self)->weapon;
+		ternary = E (G->self)->weapon;
 	}
 	else
 	{
-		ternary = qc::WeaponClassNameToWeaponId(Str (QI(E(G->self)->classname.bits ())));
+		ternary = qc::WeaponClassNameToWeaponId (Str (QI (E (G->self)->classname.bits ())));
 	}
 	weaponId = ternary;
 	// if(weaponId == WID_FIST)
@@ -2248,20 +2252,20 @@ void weapon_touch ()
 		bi::objerror (qstr::weapon_touch_unknown_classname);
 	}
 	// if(VR_Run_RefusesPickup(weaponId)) return; // the run's mutators: Melee Only leaves guns (vr_run.qc)
-	t0 = qc::VR_Run_RefusesPickup(weaponId) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_Run_RefusesPickup (weaponId) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// if(leave && VR_WeaponUtil_EntHasWeapon(other, weaponId) && !DW_PickupNewVariant(self, other))
 	if (leave != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon(G->other, weaponId);
+		F (OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon (G->other, weaponId);
 	}
-	t0 = leave && F(OFS_RETURN);
-	if (QI(t0))
+	t0 = leave && F (OFS_RETURN);
+	if (QI (t0))
 	{
-		t1 = !qc::DW_PickupNewVariant(G->self, G->other);
+		t1 = !qc::DW_PickupNewVariant (G->self, G->other);
 	}
 	if (t0 && t1)
 	{
@@ -2269,52 +2273,52 @@ void weapon_touch ()
 		return;
 	}
 	// ammoId = WeaponIdToAmmoId(weaponId, 0 /* weaponflags ./);
-	ammoId = qc::WeaponIdToAmmoId(weaponId, 0.0f);
+	ammoId = qc::WeaponIdToAmmoId (weaponId, 0.0f);
 	// if(ammoId != AID_NONE) // AD support: the Shadow Axe's pickup (weapon_upgrade_axe) is an axe: no ammo
 	if (ammoId != G->cVR_OffHand)
 	{
 		// hadammo = VR_AmmoUtil_GetAmmoCountByAmmoId(other, ammoId);
-		hadammo = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->other, ammoId);
+		hadammo = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->other, ammoId);
 		// hadammo + WeaponIdToInitialAmmoCount(weaponId));
-		t0 = hadammo + qc::WeaponIdToInitialAmmoCount(weaponId);
-		qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->other, ammoId, t0);
+		t0 = hadammo + qc::WeaponIdToInitialAmmoCount (weaponId);
+		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (G->other, ammoId, t0);
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire; in coop and deathmatch 2 it stays, taken by this player)
 	G->item_taken = G->TRUE_;
 	// VRItemPickupHaptic(other);
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic (G->other);
 	// sprint(other, "You got the ");
-	qc::sprint(G->other, qstr::you_got_the);
+	qc::sprint (G->other, qstr::you_got_the);
 	// sprint(other, self.netname);
-	qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
+	qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
 	// sprint(other, "\n");
-	qc::sprint(G->other, qstr::nl);
+	qc::sprint (G->other, qstr::nl);
 	// VR_SoundVaried(other, CHAN_ITEM, "weapons/pkup.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_pkup_wav, 1.0f, G->TRUE_);
+	qc::VR_SoundVaried (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_pkup_wav, 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// bound_other_ammo();
-	qc::bound_other_ammo();
+	qc::bound_other_ammo ();
 	// float clip = 0;
 	clip = 0.0f;
 	// if(other.ishuman && VRIsWeaponReloadingEnabledForWeapon(other, weaponId))
-	t0 = E(G->other)->ishuman;
+	t0 = E (G->other)->ishuman;
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VRIsWeaponReloadingEnabledForWeapon(G->other, weaponId);
+		F (OFS_RETURN) = qc::VRIsWeaponReloadingEnabledForWeapon (G->other, weaponId);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// clip = max(0, min(WeaponIdToBaseClipSize(weaponId), VR_AmmoUtil_GetAmmoCountByAmmoId(other, ammoId)));
-		t0 = qc::WeaponIdToBaseClipSize(weaponId);
-		clip = qbi::max_(0.0f, qbi::min_(t0, qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->other, ammoId)));
+		t0 = qc::WeaponIdToBaseClipSize (weaponId);
+		clip = qbi::max_ (0.0f, qbi::min_ (t0, qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->other, ammoId)));
 		// VR_AmmoUtil_DelAmmoCountByAmmoId(other, ammoId, clip);
-		qc::VR_AmmoUtil_DelAmmoCountByAmmoId(G->other, ammoId, clip);
+		qc::VR_AmmoUtil_DelAmmoCountByAmmoId (G->other, ammoId, clip);
 	}
 	// VR_WeaponUtil_EntAddWeapon(other, weaponId);
-	qc::VR_WeaponUtil_EntAddWeapon(G->other, weaponId);
+	qc::VR_WeaponUtil_EntAddWeapon (G->other, weaponId);
 	// DW_PickupOwned(self, other); // a mod weapon's variant his from now on, with or without a hand for it (a bot's too)
-	qc::DW_PickupOwned(G->self, G->other);
+	qc::DW_PickupOwned (G->self, G->other);
 	// stemp = self;
 	stemp = G->self.ofs ();
 	// self = other;
@@ -2323,35 +2327,35 @@ void weapon_touch ()
 	if (touchinghandIsBody != 0.0f)
 	{
 		// if(other.ishuman)
-		if (E(G->other)->ishuman != 0.0f)
+		if (E (G->other)->ishuman != 0.0f)
 		{
 			// if(VR_Hand_Free(other, cVR_MainHand, VR_HANDFREE_LOCKED))
-			t0 = qc::VR_Hand_Free(G->other, G->TRUE_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
-			if (QI(t0))
+			t0 = qc::VR_Hand_Free (G->other, G->TRUE_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
+			if (QI (t0))
 			{
 				// VRGiveEntWeapon(other, cVR_MainHand, weaponId, 0, clip);
-				qc::VRGiveEntWeapon(G->other, G->TRUE_, weaponId, 0.0f, clip);
+				qc::VRGiveEntWeapon (G->other, G->TRUE_, weaponId, 0.0f, clip);
 				// AD_UpgradeGiven(stemp, other, cVR_MainHand); // AD support: an upgrade's on the weapon it gives
-				qc::AD_UpgradeGiven(game::self (), Ent (stemp), G->other, G->TRUE_);
+				qc::AD_UpgradeGiven (game::self (), Ent (stemp), G->other, G->TRUE_);
 				// DW_VariantGiven(stemp, other, cVR_MainHand); // Dwell's weapons: their variant
-				qc::DW_VariantGiven(Ent (stemp), G->other, G->TRUE_);
+				qc::DW_VariantGiven (Ent (stemp), G->other, G->TRUE_);
 				// W_SetCurrentAmmoFor(cVR_MainHand);
-				qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
+				qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
 				// else if(VR_Hand_Free(other, cVR_OffHand, VR_HANDFREE_LOCKED))
 			}
 			else
 			{
-				t0 = qc::VR_Hand_Free(G->other, G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
-				if (QI(t0))
+				t0 = qc::VR_Hand_Free (G->other, G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
+				if (QI (t0))
 				{
 					// VRGiveEntWeapon(other, cVR_OffHand, weaponId, 0, clip);
-					qc::VRGiveEntWeapon(G->other, G->cVR_OffHand, weaponId, 0.0f, clip);
+					qc::VRGiveEntWeapon (G->other, G->cVR_OffHand, weaponId, 0.0f, clip);
 					// AD_UpgradeGiven(stemp, other, cVR_OffHand); // AD support
-					qc::AD_UpgradeGiven(game::self (), Ent (stemp), G->other, G->cVR_OffHand);
+					qc::AD_UpgradeGiven (game::self (), Ent (stemp), G->other, G->cVR_OffHand);
 					// DW_VariantGiven(stemp, other, cVR_OffHand); // Dwell's weapons
-					qc::DW_VariantGiven(Ent (stemp), G->other, G->cVR_OffHand);
+					qc::DW_VariantGiven (Ent (stemp), G->other, G->cVR_OffHand);
 					// W_SetCurrentAmmoFor(cVR_OffHand);
-					qc::W_SetCurrentAmmoFor(game::self (), G->cVR_OffHand);
+					qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
 					// else
 					// bprint("BUG: Attempting to pick weapon with no hands free.");
 				}
@@ -2365,33 +2369,33 @@ void weapon_touch ()
 		}
 		else
 		{
-			t0 = E(G->other)->weapon;
-			t4 = t0 + (E(G->other)->weapon2 * 0.0f);
+			t0 = E (G->other)->weapon;
+			t4 = t0 + (E (G->other)->weapon2 * 0.0f);
 			// VRGetEntWeaponFlags(other, cVR_MainHand));
-			t2 = E(G->other)->weaponflags;
-			qc::DropWeaponInHand(game::self (), G->other, G->TRUE_, t4, t2 + (E(G->other)->weaponflags2 * 0.0f));
+			t2 = E (G->other)->weaponflags;
+			qc::DropWeaponInHand (game::self (), G->other, G->TRUE_, t4, t2 + (E (G->other)->weaponflags2 * 0.0f));
 			// else
 			// touchinghand = VRGetTouchingHand(other);
 		}
 	}
 	else
 	{
-		touchinghand = qc::VRGetTouchingHand(G->other);
+		touchinghand = qc::VRGetTouchingHand (G->other);
 		// if(!VRIsHandEmpty(other, touchinghand))
-		t4 = qc::VRIsHandEmpty(G->other, touchinghand);
-		if (!QI(t4))
+		t4 = qc::VRIsHandEmpty (G->other, touchinghand);
+		if (!QI (t4))
 		{
 			// bprint("BUG: Attempting to pick weapon with full hand.");
 			bi::bprint (qstr::bug_attempting_to_pick_weapon_with_2);
 		}
 		// VRGiveEntWeapon(other, touchinghand, weaponId, 0, clip);
-		qc::VRGiveEntWeapon(G->other, touchinghand, weaponId, 0.0f, clip);
+		qc::VRGiveEntWeapon (G->other, touchinghand, weaponId, 0.0f, clip);
 		// AD_UpgradeGiven(stemp, other, touchinghand); // AD support: an upgrade's on the weapon it gives
-		qc::AD_UpgradeGiven(game::self (), Ent (stemp), G->other, touchinghand);
+		qc::AD_UpgradeGiven (game::self (), Ent (stemp), G->other, touchinghand);
 		// DW_VariantGiven(stemp, other, touchinghand); // Dwell's weapons: their variant
-		qc::DW_VariantGiven(Ent (stemp), G->other, touchinghand);
+		qc::DW_VariantGiven (Ent (stemp), G->other, touchinghand);
 		// W_SetCurrentAmmoFor(touchinghand);
-		qc::W_SetCurrentAmmoFor(game::self (), touchinghand);
+		qc::W_SetCurrentAmmoFor (game::self (), touchinghand);
 		// self = stemp;
 	}
 	G->self = Ent (stemp);
@@ -2415,14 +2419,15 @@ void VR_WeaponPickup_Centre (Ent self)
 	const FnFrame frame (fnum::VR_WeaponPickup_Centre);
 	glm::vec3 lo;
 	// self.model_offset = modeloffsetto(self, '0 0 1' * self.vr_pickup_mid);
-	self.set (&qfields::model_offset, bi::modeloffsetto (self, glm::vec3(0.0f, 0.0f, 1.0f) * self->vr_pickup_mid));
+	self.set (&qfields::model_offset, bi::modeloffsetto (self, glm::vec3 (0.0f, 0.0f, 1.0f) * self->vr_pickup_mid));
 	// vector lo = drawnbounds(self, 0);
 	lo = bi::drawnbounds (self, 0.0f);
 	// if(lo_z < -3)
 	if (lo.z < -3.0f)
 	{
 		// self.model_offset = modeloffsetto(self, '0 0 1' * (self.vr_pickup_mid - 3 - lo_z));
-		self.set (&qfields::model_offset, bi::modeloffsetto (self, glm::vec3(0.0f, 0.0f, 1.0f) * ((self->vr_pickup_mid - 3.0f) - lo.z)));
+		self.set (&qfields::model_offset,
+		          bi::modeloffsetto (self, glm::vec3 (0.0f, 0.0f, 1.0f) * ((self->vr_pickup_mid - 3.0f) - lo.z)));
 	}
 	// }
 }
@@ -2436,15 +2441,15 @@ void weapon_item_think (Ent self)
 	if (self->vr_pickup_spin == 1.0f && !self->vr_pickup_obj)
 	{
 		// VR_WeaponPickup_Centre();
-		qc::VR_WeaponPickup_Centre(self);
+		qc::VR_WeaponPickup_Centre (self);
 		// self.vr_pickup_spin = 2; // (centred with the weapon models' scale)
 		self.set (&qfields::vr_pickup_spin, 2.0f);
 	}
 	// if(self.model != string_null)
-	if (QI(QCPP_SNE(self->model, G->string_null)))
+	if (QI (QCPP_SNE (self->model, G->string_null)))
 	{
 		// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_GUNPICKUP, 1);
-		bi::particle2 (self->origin, glm::vec3(0.0f, 0.0f, 0.0f), G->FL_CLIENT_, 1.0f);
+		bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), G->FL_CLIENT_, 1.0f);
 		// self.nextthink2 = time + 0.25;
 		self.set (&qfields::nextthink2, G->time + 0.25f);
 	}
@@ -2456,12 +2461,12 @@ void VR_WeaponPickup_SetModel (Ent self, Str xClassic, float xWeaponId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponPickup_SetModel);
-	float t3 = F(78229); // (read before written on a path: the VM's slot)
+	float t3 = F (78229); // (read before written on a path: the VM's slot)
 	float hasProp, hasClassic, cs, ternary;
 	int prop, ternary_77512, t0;
 	glm::vec3 clo, chi;
 	// string prop = WeaponIdToModel(xWeaponId, 0);
-	prop = qc::WeaponIdToModel(xWeaponId, 0.0f).id ();
+	prop = qc::WeaponIdToModel (xWeaponId, 0.0f).id ();
 	// float hasProp = fileexists(prop);
 	hasProp = bi::fileexists (Str (prop));
 	// float hasClassic = fileexists(xClassic);
@@ -2480,9 +2485,9 @@ void VR_WeaponPickup_SetModel (Ent self, Str xClassic, float xWeaponId)
 		// vector chi = modelbounds(self, 1);
 		chi = bi::modelbounds (self, 1.0f);
 		// float cs = cvar_hget(cvarh_vr_pickup_scale); // (the classic model drawn at it: VRScalePickup)
-		cs = qbi::cvar_hget(G->cvarh_vr_pickup_scale);
+		cs = qbi::cvar_hget (G->cvarh_vr_pickup_scale);
 		// self.vr_pickup_mid = (clo_z + chi_z) * 0.5 * (cs > 0 ? cs : 1);
-		t0 = QI((clo.z + chi.z) * 0.5f);
+		t0 = QI ((clo.z + chi.z) * 0.5f);
 		if (cs > 0.0f)
 		{
 			ternary = cs;
@@ -2491,8 +2496,8 @@ void VR_WeaponPickup_SetModel (Ent self, Str xClassic, float xWeaponId)
 		{
 			ternary = 1.0f;
 		}
-		t3 = QF(QCPP_ADDRESS(self, fld::vr_pickup_mid, 99561));
-		QCPP_STOREP(QI(t3), QI(QF(t0) * ternary));
+		t3 = QF (QCPP_ADDRESS (self, fld::vr_pickup_mid, 99561));
+		QCPP_STOREP (QI (t3), QI (QF (t0) * ternary));
 	}
 	// if(hasProp)
 	if (hasProp != 0.0f)
@@ -2503,19 +2508,19 @@ void VR_WeaponPickup_SetModel (Ent self, Str xClassic, float xWeaponId)
 	// self.vr_pickup_spin = 0;
 	self.set (&qfields::vr_pickup_spin, 0.0f);
 	// self.model_offset = '0 0 0';
-	self.set (&qfields::model_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::model_offset, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if(!hasProp || (hasClassic && !cvar_hget(cvarh_vr_pickup_prop_models)))
-	t0 = QI(!hasProp);
+	t0 = QI (!hasProp);
 	if (!t0)
 	{
 		t3 = hasClassic != 0.0f;
-		if (QI(t3))
+		if (QI (t3))
 		{
-			t3 = !qbi::cvar_hget(G->cvarh_vr_pickup_prop_models);
+			t3 = !qbi::cvar_hget (G->cvarh_vr_pickup_prop_models);
 		}
 		t3 = hasClassic && t3;
 	}
-	if (QF(t0) || t3)
+	if (QF (t0) || t3)
 	{
 		// setmodel(self, hasClassic ? xClassic : prop);
 		if (hasClassic != 0.0f)
@@ -2535,7 +2540,7 @@ void VR_WeaponPickup_SetModel (Ent self, Str xClassic, float xWeaponId)
 	// self.vr_pickup_spin = 1;
 	self.set (&qfields::vr_pickup_spin, 1.0f);
 	// VR_WeaponPickup_Centre();
-	qc::VR_WeaponPickup_Centre(self);
+	qc::VR_WeaponPickup_Centre (self);
 	// }
 }
 
@@ -2546,20 +2551,20 @@ void impl_weapon_item (Ent self, Str xModelName, float xWeaponId)
 	const FnFrame frame (fnum::impl_weapon_item);
 	float t0;
 	// if(!VR_Pack_WeaponAvailable(xWeaponId)) { remove(self); return; }
-	t0 = qc::VR_Pack_WeaponAvailable(xWeaponId);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_WeaponAvailable (xWeaponId);
+	if (!QI (t0))
 	{
 		bi::remove (self);
 		return;
 	}
 	// VR_WeaponPickup_SetModel(xModelName, xWeaponId);
-	qc::VR_WeaponPickup_SetModel(self, xModelName, xWeaponId);
+	qc::VR_WeaponPickup_SetModel (self, xModelName, xWeaponId);
 	// self.weapon = xWeaponId;
 	self.set (&qfields::weapon, xWeaponId);
 	// self.vr_itemId = WeaponIdToItemId(self.weapon);
-	self.set (&qfields::vr_itemId, qc::WeaponIdToItemId(self->weapon));
+	self.set (&qfields::vr_itemId, qc::WeaponIdToItemId (self->weapon));
 	// self.netname = WeaponIdToWeaponName(self.weapon);
-	self.set (&qfields::netname, qc::WeaponIdToWeaponName(self->weapon));
+	self.set (&qfields::netname, qc::WeaponIdToWeaponName (self->weapon));
 	// self.handtouch = weapon_touch;
 	self.set (&qfields::handtouch, G->weapon_touch);
 	// self.think2 = weapon_item_think;
@@ -2567,16 +2572,16 @@ void impl_weapon_item (Ent self, Str xModelName, float xWeaponId)
 	// self.nextthink2 = time + 0.05;
 	self.set (&qfields::nextthink2, G->time + 0.0500000007f);
 	// setsize(self, '-8 -8 -4', '8 8 38');
-	bi::setsize (self, glm::vec3(-8.0f, -8.0f, -4.0f), glm::vec3(8.0f, 8.0f, 38.0f));
+	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -4.0f), glm::vec3 (8.0f, 8.0f, 38.0f));
 	// if(deathmatch) { self.wait = 30; }
 	if (G->deathmatch != 0.0f)
 	{
 		self.set (&qfields::wait, 30.0f);
 	}
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_WEAPON);
-	qc::VR_PickupObj_Mark(self, G->VR_ATT_DAGGER_);
+	qc::VR_PickupObj_Mark (self, G->VR_ATT_DAGGER_);
 	// }
 }
 
@@ -2669,145 +2674,145 @@ void ammo_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ammo_touch);
-	float t1 = F(78229); // (read before written on a path: the VM's slot)
+	float t1 = F (78229); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.model == string_null || self.solid == SOLID_NOT)
-	t0 = QI(QCPP_SEQ(E(G->self)->model, G->string_null));
+	t0 = QI (QCPP_SEQ (E (G->self)->model, G->string_null));
 	if (!t0)
 	{
-		t1 = E(G->self)->solid == G->cVR_OffHand;
+		t1 = E (G->self)->solid == G->cVR_OffHand;
 	}
-	if (QF(t0) || t1)
+	if (QF (t0) || t1)
 	{
 		// return;
 		return;
 	}
 	// if(VR_Run_RefusesEnt(self)) return; // Melee Only: no rounds for a gun you can't hold (vr_run_meleeonly.qc)
-	t0 = QI(qc::VR_Run_RefusesEnt(G->self) != 0.0f);
+	t0 = QI (qc::VR_Run_RefusesEnt (G->self) != 0.0f);
 	if (t0)
 	{
 		return;
 	}
 	// if(self.weapon == AID_SHELLS)
-	if (E(G->self)->weapon == G->TRUE_)
+	if (E (G->self)->weapon == G->TRUE_)
 	{
 		// if(other.ammo_shells >= VR_MaxAmmo(other, AID_SHELLS)) { return; }
-		t0 = QI(E(G->other)->ammo_shells);
-		t0 = QI(QF(t0) >= qc::VR_MaxAmmo(G->other, G->TRUE_));
+		t0 = QI (E (G->other)->ammo_shells);
+		t0 = QI (QF (t0) >= qc::VR_MaxAmmo (G->other, G->TRUE_));
 		if (t0)
 		{
 			return;
 		}
 		// other.ammo_shells = other.ammo_shells + self.aflag;
-		t0 = QI(E(G->other)->ammo_shells + E(G->self)->aflag);
-		G->other.set (&qfields::ammo_shells, QF(t0));
+		t0 = QI (E (G->other)->ammo_shells + E (G->self)->aflag);
+		G->other.set (&qfields::ammo_shells, QF (t0));
 		// else if(self.weapon == AID_NAILS)
 	}
-	else if (E(G->self)->weapon == G->VR_ATT_DAGGER_)
+	else if (E (G->self)->weapon == G->VR_ATT_DAGGER_)
 	{
 		// if(other.ammo_nails >= VR_MaxAmmo(other, AID_NAILS)) { return; }
-		t0 = QI(E(G->other)->ammo_nails);
-		t0 = QI(QF(t0) >= qc::VR_MaxAmmo(G->other, G->VR_ATT_DAGGER_));
+		t0 = QI (E (G->other)->ammo_nails);
+		t0 = QI (QF (t0) >= qc::VR_MaxAmmo (G->other, G->VR_ATT_DAGGER_));
 		if (t0)
 		{
 			return;
 		}
 		// other.ammo_nails = other.ammo_nails + self.aflag;
-		t0 = QI(E(G->other)->ammo_nails + E(G->self)->aflag);
-		G->other.set (&qfields::ammo_nails, QF(t0));
+		t0 = QI (E (G->other)->ammo_nails + E (G->self)->aflag);
+		G->other.set (&qfields::ammo_nails, QF (t0));
 		// else if(self.weapon == AID_ROCKETS)
 	}
-	else if (E(G->self)->weapon == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->weapon == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// if(other.ammo_rockets >= VR_MaxAmmo(other, AID_ROCKETS)) { return; }
-		t0 = QI(E(G->other)->ammo_rockets);
-		t0 = QI(QF(t0) >= qc::VR_MaxAmmo(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+		t0 = QI (E (G->other)->ammo_rockets);
+		t0 = QI (QF (t0) >= qc::VR_MaxAmmo (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
 		if (t0)
 		{
 			return;
 		}
 		// other.ammo_rockets = other.ammo_rockets + self.aflag;
-		t0 = QI(E(G->other)->ammo_rockets + E(G->self)->aflag);
-		G->other.set (&qfields::ammo_rockets, QF(t0));
+		t0 = QI (E (G->other)->ammo_rockets + E (G->self)->aflag);
+		G->other.set (&qfields::ammo_rockets, QF (t0));
 		// else if(self.weapon == AID_CELLS)
 	}
-	else if (E(G->self)->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// if(other.ammo_cells >= VR_MaxAmmo(other, AID_CELLS)) { return; }
-		t0 = QI(E(G->other)->ammo_cells);
-		t0 = QI(QF(t0) >= qc::VR_MaxAmmo(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		t0 = QI (E (G->other)->ammo_cells);
+		t0 = QI (QF (t0) >= qc::VR_MaxAmmo (G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		if (t0)
 		{
 			return;
 		}
 		// other.ammo_cells = other.ammo_cells + self.aflag;
-		t0 = QI(E(G->other)->ammo_cells + E(G->self)->aflag);
-		G->other.set (&qfields::ammo_cells, QF(t0));
+		t0 = QI (E (G->other)->ammo_cells + E (G->self)->aflag);
+		G->other.set (&qfields::ammo_cells, QF (t0));
 		// else if(self.weapon == AID_LAVA_NAILS)
 	}
-	else if (E(G->self)->weapon == G->AID_LAVA_NAILS_)
+	else if (E (G->self)->weapon == G->AID_LAVA_NAILS_)
 	{
 		// if(other.ammo_lava_nails >= VR_MaxAmmo(other, AID_LAVA_NAILS)) { return; }
-		t0 = QI(E(G->other)->ammo_lava_nails);
-		t0 = QI(QF(t0) >= qc::VR_MaxAmmo(G->other, G->AID_LAVA_NAILS_));
+		t0 = QI (E (G->other)->ammo_lava_nails);
+		t0 = QI (QF (t0) >= qc::VR_MaxAmmo (G->other, G->AID_LAVA_NAILS_));
 		if (t0)
 		{
 			return;
 		}
 		// other.ammo_lava_nails = other.ammo_lava_nails + self.aflag;
-		t0 = QI(E(G->other)->ammo_lava_nails + E(G->self)->aflag);
-		G->other.set (&qfields::ammo_lava_nails, QF(t0));
+		t0 = QI (E (G->other)->ammo_lava_nails + E (G->self)->aflag);
+		G->other.set (&qfields::ammo_lava_nails, QF (t0));
 		// else if(self.weapon == AID_MULTI_ROCKETS)
 	}
-	else if (E(G->self)->weapon == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	else if (E (G->self)->weapon == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		// if(other.ammo_multi_rockets >= VR_MaxAmmo(other, AID_MULTI_ROCKETS)) { return; }
-		t0 = QI(E(G->other)->ammo_multi_rockets);
-		t0 = QI(QF(t0) >= qc::VR_MaxAmmo(G->other, G->QVR_HS_RIGHT_HIP_HOLSTER_));
+		t0 = QI (E (G->other)->ammo_multi_rockets);
+		t0 = QI (QF (t0) >= qc::VR_MaxAmmo (G->other, G->QVR_HS_RIGHT_HIP_HOLSTER_));
 		if (t0)
 		{
 			return;
 		}
 		// other.ammo_multi_rockets = other.ammo_multi_rockets + self.aflag;
-		t0 = QI(E(G->other)->ammo_multi_rockets + E(G->self)->aflag);
-		G->other.set (&qfields::ammo_multi_rockets, QF(t0));
+		t0 = QI (E (G->other)->ammo_multi_rockets + E (G->self)->aflag);
+		G->other.set (&qfields::ammo_multi_rockets, QF (t0));
 		// else if(self.weapon == AID_PLASMA)
 	}
-	else if (E(G->self)->weapon == G->AID_PLASMA_)
+	else if (E (G->self)->weapon == G->AID_PLASMA_)
 	{
 		// if(other.ammo_plasma >= VR_MaxAmmo(other, AID_PLASMA)) { return; }
-		t0 = QI(E(G->other)->ammo_plasma);
-		t0 = QI(QF(t0) >= qc::VR_MaxAmmo(G->other, G->AID_PLASMA_));
+		t0 = QI (E (G->other)->ammo_plasma);
+		t0 = QI (QF (t0) >= qc::VR_MaxAmmo (G->other, G->AID_PLASMA_));
 		if (t0)
 		{
 			return;
 		}
 		// other.ammo_plasma = other.ammo_plasma + self.aflag;
-		t0 = QI(E(G->other)->ammo_plasma + E(G->self)->aflag);
-		G->other.set (&qfields::ammo_plasma, QF(t0));
+		t0 = QI (E (G->other)->ammo_plasma + E (G->self)->aflag);
+		G->other.set (&qfields::ammo_plasma, QF (t0));
 	}
 	// bound_other_ammo();
-	qc::bound_other_ammo();
+	qc::bound_other_ammo ();
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = G->TRUE_;
 	// VRItemPickupHaptic(other);
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic (G->other);
 	// sprint(other, "You got the ");
-	qc::sprint(G->other, qstr::you_got_the);
+	qc::sprint (G->other, qstr::you_got_the);
 	// sprint(other, self.netname);
-	qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
+	qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
 	// sprint(other, "\n");
-	qc::sprint(G->other, qstr::nl);
+	qc::sprint (G->other, qstr::nl);
 	// sound(other, CHAN_ITEM, "weapons/lock4.wav", 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// stemp = self;
 	// self = other;
 	{
 		const SelfScope selfScope (G->other);
 		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo(game::self ());
+		qc::W_SetCurrentAmmo (game::self ());
 		// self = stemp;
 	}
 	// self.model = string_null;
@@ -2840,7 +2845,7 @@ void forcegrabbable_item_reposition (Ent self, float xTime)
 	// o1.z = 0;
 	o1.z = 0.0f;
 	// float origDiff = vlen(o1 - o0);
-	origDiff = qbi::vlen(o1 - o0);
+	origDiff = qbi::vlen (o1 - o0);
 	// if(origDiff > 1 || (time < self.nextthink2))
 	if (origDiff > 1.0f || G->time < self->nextthink2)
 	{
@@ -2863,7 +2868,7 @@ void forcegrabbable_item_reposition (Ent self, float xTime)
 			if (self->solid != G->cVR_OffHand)
 			{
 				// sound(self, CHAN_AUTO, "misc/r_tele4.wav", 0.25, ATTN_NORM);
-				qc::sound(self, G->cVR_OffHand, qstr::misc_r_tele4_wav, 0.25f, G->TRUE_);
+				qc::sound (self, G->cVR_OffHand, qstr::misc_r_tele4_wav, 0.25f, G->TRUE_);
 			}
 			// }
 		}
@@ -2891,31 +2896,31 @@ void forcegrabbable_item_think (Ent self)
 	if (G->vr_forcegrabbable_return > 0.0f)
 	{
 		// forcegrabbable_item_reposition(vr_forcegrabbable_return);
-		qc::forcegrabbable_item_reposition(self, G->vr_forcegrabbable_return);
+		qc::forcegrabbable_item_reposition (self, G->vr_forcegrabbable_return);
 	}
 	// if(self.vr_pickup_obj)
 	if (self->vr_pickup_obj != 0.0f)
 	{
 		// if(self.vr_wear_floats && self.origin != wasAt && self.origin == self.oldorigin)
-		t0 = QI(self->vr_wear_floats);
-		t1 = QI(QF(t0) != 0.0f);
+		t0 = QI (self->vr_wear_floats);
+		t1 = QI (QF (t0) != 0.0f);
 		if (t1)
 		{
-			t1 = QI(qvne(self->origin, wasAt));
+			t1 = QI (qvne (self->origin, wasAt));
 		}
-		t0 = QI(QF(t0) && QF(t1));
+		t0 = QI (QF (t0) && QF (t1));
 		if (t0)
 		{
-			t1 = QI(qveq(self->origin, self->oldorigin));
+			t1 = QI (qveq (self->origin, self->oldorigin));
 		}
-		if (QF(t0) && QF(t1))
+		if (QF (t0) && QF (t1))
 		{
 			// self.movetype = MOVETYPE_NONE;
 			self.set (&qfields::movetype, 0.0f);
 			// self.velocity = '0 0 0';
-			self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+			self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// self.vr_spin = '0 0 0';
-			self.set (&qfields::vr_spin, glm::vec3(0.0f, 0.0f, 0.0f));
+			self.set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// self.angles = self.mangle;
 			self.set (&qfields::angles, self->mangle);
 			// self.vr_rigid = 0;
@@ -2924,52 +2929,52 @@ void forcegrabbable_item_think (Ent self)
 		}
 		else
 		{
-			t0 = QI(!self->vr_rigid);
+			t0 = QI (!self->vr_rigid);
 			if (t0)
 			{
-				t1 = QI(self->movetype != G->cVR_OffHand);
+				t1 = QI (self->movetype != G->cVR_OffHand);
 			}
-			if (QF(t0) && QF(t1))
+			if (QF (t0) && QF (t1))
 			{
 				// self.vr_rigid = 1;
 				self.set (&qfields::vr_rigid, 1.0f);
 			}
 			// if(!self.vr_rigid && self.movetype == MOVETYPE_NONE)
 		}
-		t0 = QI(!self->vr_rigid);
+		t0 = QI (!self->vr_rigid);
 		if (t0)
 		{
-			t1 = QI(self->movetype == G->cVR_OffHand);
+			t1 = QI (self->movetype == G->cVR_OffHand);
 		}
-		if (QF(t0) && QF(t1))
+		if (QF (t0) && QF (t1))
 		{
 			// self.angles_y = anglemod(100 * time);
 			bi::anglemod (100.0f * G->time);
-			QSETF(self, fld::angles_y, 99919, F(OFS_RETURN));
+			QSETF (self, fld::angles_y, 99919, F (OFS_RETURN));
 			// VR_Carry_FloatGraceFrame(self); // (vr_carry.qc: a hand gone from it reaches it anew)
-			qc::VR_Carry_FloatGraceFrame(self);
+			qc::VR_Carry_FloatGraceFrame (self);
 		}
 		// if(self.vr_pickup_obj == QVR_PICKUPOBJ_WEAPON && time >= self.vr_pickup_sparkle && self.model != string_null)
-		t0 = QI(self->vr_pickup_obj == G->VR_ATT_DAGGER_);
+		t0 = QI (self->vr_pickup_obj == G->VR_ATT_DAGGER_);
 		if (t0)
 		{
-			t1 = QI(G->time >= self->vr_pickup_sparkle);
+			t1 = QI (G->time >= self->vr_pickup_sparkle);
 		}
-		t0 = QI(QF(t0) && QF(t1));
+		t0 = QI (QF (t0) && QF (t1));
 		if (t0)
 		{
-			t1 = QI(QCPP_SNE(self->model, G->string_null));
+			t1 = QI (QCPP_SNE (self->model, G->string_null));
 		}
-		if (QF(t0) && QF(t1))
+		if (QF (t0) && QF (t1))
 		{
 			// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_GUNPICKUP, 1);
-			bi::particle2 (self->origin, glm::vec3(0.0f, 0.0f, 0.0f), G->FL_CLIENT_, 1.0f);
+			bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), G->FL_CLIENT_, 1.0f);
 			// self.vr_pickup_sparkle = time + 0.25;
 			self.set (&qfields::vr_pickup_sparkle, G->time + 0.25f);
 		}
 		// forcegrabbable_think_impl();
 	}
-	qc::forcegrabbable_think_impl(self);
+	qc::forcegrabbable_think_impl (self);
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// }
@@ -2983,7 +2988,7 @@ void MakeItemGrabbable (Ent self)
 	float scaleFactor;
 	glm::vec3 lo, hi, centre, half, o;
 	// float scaleFactor = cvar_hget(cvarh_vr_forcegrabbable_box_scale);
-	scaleFactor = qbi::cvar_hget(G->cvarh_vr_forcegrabbable_box_scale);
+	scaleFactor = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_box_scale);
 	// if(scaleFactor <= 0)
 	if (scaleFactor <= 0.0f)
 	{
@@ -3005,18 +3010,18 @@ void MakeItemGrabbable (Ent self)
 	// vector half = (hi - lo) * (0.5 * scaleFactor);
 	half = (hi - lo) * (0.5f * scaleFactor);
 	// VR_ScaleUtil_SetScale(self, VR_ScaleUtil_GetUniformScaleVector(scaleFactor));
-	QSETV(OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector(scaleFactor));
-	qc::VR_ScaleUtil_SetScale(self, QV(OFS_RETURN));
+	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (scaleFactor));
+	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
 	// self.model_scale_origin = '0 0 0';
-	self.set (&qfields::model_scale_origin, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::model_scale_origin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.model_offset = -centre; // model units, before the scale
-	self.set (&qfields::model_offset, glm::vec3(0.0f, 0.0f, 0.0f) - centre);
+	self.set (&qfields::model_offset, glm::vec3 (0.0f, 0.0f, 0.0f) - centre);
 	// vector o = self.origin + centre;
 	o = self->origin + centre;
 	// o_z = self.origin_z + lo_z + half_z + 0.25;
 	o.z = ((self->origin.z + lo.z) + half.z) + 0.25f;
 	// setsize(self, -half, half);
-	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f) - half, half);
+	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f) - half, half);
 	// setorigin(self, o);
 	bi::setorigin (self, o);
 	// self.oldorigin = self.origin;
@@ -3024,15 +3029,15 @@ void MakeItemGrabbable (Ent self)
 	// self.rad_time = -999;
 	self.set (&qfields::rad_time, -999.0f);
 	// MakeGrabbable(self);
-	qc::MakeGrabbable(self);
+	qc::MakeGrabbable (self);
 	// self.flags |= FL_FORCEGRABBABLE;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_FORCEGRABBABLE_));
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
 	self.set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// SetThrownWeaponDealDamage(self, FALSE);
-	qc::SetThrownWeaponDealDamage(self, G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage (self, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
-	qc::SetThrownWeaponDisappearOnHit(self, G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit (self, G->cVR_OffHand);
 	// self.think = forcegrabbable_item_think;
 	self.set (&qfields::think, G->forcegrabbable_item_think);
 	// self.nextthink = time + 0.02;
@@ -3042,7 +3047,7 @@ void MakeItemGrabbable (Ent self)
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// VR_Carry_Setup(self);
-	qc::VR_Carry_Setup(self);
+	qc::VR_Carry_Setup (self);
 	// }
 }
 
@@ -3053,11 +3058,11 @@ void AfterPlacementAmmoBox (Ent self)
 	const FnFrame frame (fnum::AfterPlacementAmmoBox);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_forcegrabbable_ammo_boxes))
-	t0 = qbi::cvar_hget(G->cvarh_vr_forcegrabbable_ammo_boxes) != 0.0f;
+	t0 = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_ammo_boxes) != 0.0f;
 	if (t0)
 	{
 		// MakeItemGrabbable();
-		qc::MakeItemGrabbable(self);
+		qc::MakeItemGrabbable (self);
 	}
 	// }
 }
@@ -3069,29 +3074,35 @@ void AfterPlacementHealthBox (Ent self)
 	const FnFrame frame (fnum::AfterPlacementHealthBox);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_forcegrabbable_health_boxes))
-	t0 = qbi::cvar_hget(G->cvarh_vr_forcegrabbable_health_boxes) != 0.0f;
+	t0 = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_health_boxes) != 0.0f;
 	if (t0)
 	{
 		// MakeItemGrabbable();
-		qc::MakeItemGrabbable(self);
+		qc::MakeItemGrabbable (self);
 	}
 	// }
 }
 
 // items.qc:1582
-void impl_item_ammo_pickup (Ent self, Str xModelNameSmall, Str xModelNameBig, float xAmmoCountSmall, float xAmmoCountBig, float xAmmoId, glm::vec3 xSize)
+void impl_item_ammo_pickup (Ent self,
+                            Str xModelNameSmall,
+                            Str xModelNameBig,
+                            float xAmmoCountSmall,
+                            float xAmmoCountBig,
+                            float xAmmoId,
+                            glm::vec3 xSize)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::impl_item_ammo_pickup);
-	float t1 = F(78229); // (read before written on a path: the VM's slot)
+	float t1 = F (78229); // (read before written on a path: the VM's slot)
 	float t0;
 	// xModelNameSmall = AD_AmmoModel(xAmmoId, FALSE, xModelNameSmall); // AD support: appearance only, VR pickup remains owner
-	xModelNameSmall = qc::AD_AmmoModel(xAmmoId, G->cVR_OffHand, xModelNameSmall);
+	xModelNameSmall = qc::AD_AmmoModel (xAmmoId, G->cVR_OffHand, xModelNameSmall);
 	// xModelNameBig = AD_AmmoModel(xAmmoId, TRUE, xModelNameBig); // AD support
-	xModelNameBig = qc::AD_AmmoModel(xAmmoId, G->TRUE_, xModelNameBig);
+	xModelNameBig = qc::AD_AmmoModel (xAmmoId, G->TRUE_, xModelNameBig);
 	// if(!VR_Pack_AmmoAvailable(xAmmoId) || !fileexists(xModelNameSmall) || !fileexists(xModelNameBig))
-	t0 = !qc::VR_Pack_AmmoAvailable(xAmmoId);
-	if (!QI(t0))
+	t0 = !qc::VR_Pack_AmmoAvailable (xAmmoId);
+	if (!QI (t0))
 	{
 		t1 = !bi::fileexists (xModelNameSmall);
 	}
@@ -3127,20 +3138,20 @@ void impl_item_ammo_pickup (Ent self, Str xModelNameSmall, Str xModelNameBig, fl
 	}
 	self.set (&qfields::weapon, xAmmoId);
 	// self.netname = VR_AmmoUtil_AmmoIdToNetname(xAmmoId);
-	self.set (&qfields::netname, qc::VR_AmmoUtil_AmmoIdToNetname(xAmmoId));
+	self.set (&qfields::netname, qc::VR_AmmoUtil_AmmoIdToNetname (xAmmoId));
 	// self.classname = VR_AmmoUtil_AmmoIdToItemName(xAmmoId);
-	self.set (&qfields::classname, qc::VR_AmmoUtil_AmmoIdToItemName(xAmmoId));
+	self.set (&qfields::classname, qc::VR_AmmoUtil_AmmoIdToItemName (xAmmoId));
 	// setsize(self, '0 0 0', xSize);
-	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), xSize);
+	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), xSize);
 	// AD_AmmoBoxFit(xSize); // AD support: an AD ammo model's bounds and frame (vr_ad_bridge.qc)
-	qc::AD_AmmoBoxFit(self, xSize);
+	qc::AD_AmmoBoxFit (self, xSize);
 	// if(deathmatch) { self.wait = 30; }
 	if (G->deathmatch != 0.0f)
 	{
 		self.set (&qfields::wait, 30.0f);
 	}
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// self.think2 = AfterPlacementAmmoBox;
 	self.set (&qfields::think2, G->AfterPlacementAmmoBox);
 	// self.nextthink2 = time + 0.75;
@@ -3157,7 +3168,13 @@ void item_shells (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_shells);
 	// AID_SHELLS, '24 24 24');
-	qc::impl_item_ammo_pickup (self, qstr::maps_b_shell0_bsp, qstr::maps_b_shell1_bsp, 20.0f, 40.0f, G->TRUE_, glm::vec3(24.0f, 24.0f, 24.0f));
+	qc::impl_item_ammo_pickup (self,
+	                           qstr::maps_b_shell0_bsp,
+	                           qstr::maps_b_shell1_bsp,
+	                           20.0f,
+	                           40.0f,
+	                           G->TRUE_,
+	                           glm::vec3 (24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3170,7 +3187,13 @@ void item_spikes (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_spikes);
 	// AID_NAILS, '24 24 24');
-	qc::impl_item_ammo_pickup (self, qstr::maps_b_nail0_bsp, qstr::maps_b_nail1_bsp, 25.0f, 50.0f, G->VR_ATT_DAGGER_, glm::vec3(24.0f, 24.0f, 24.0f));
+	qc::impl_item_ammo_pickup (self,
+	                           qstr::maps_b_nail0_bsp,
+	                           qstr::maps_b_nail1_bsp,
+	                           25.0f,
+	                           50.0f,
+	                           G->VR_ATT_DAGGER_,
+	                           glm::vec3 (24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3183,7 +3206,13 @@ void item_lava_spikes (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_lava_spikes);
 	// AID_LAVA_NAILS, '24 24 24');
-	qc::impl_item_ammo_pickup (self, qstr::maps_b_lnail0_bsp, qstr::maps_b_lnail1_bsp, 25.0f, 50.0f, G->AID_LAVA_NAILS_, glm::vec3(24.0f, 24.0f, 24.0f));
+	qc::impl_item_ammo_pickup (self,
+	                           qstr::maps_b_lnail0_bsp,
+	                           qstr::maps_b_lnail1_bsp,
+	                           25.0f,
+	                           50.0f,
+	                           G->AID_LAVA_NAILS_,
+	                           glm::vec3 (24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3196,7 +3225,13 @@ void item_rockets (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_rockets);
 	// AID_ROCKETS, '16 16 32');
-	qc::impl_item_ammo_pickup (self, qstr::maps_b_rock0_bsp, qstr::maps_b_rock1_bsp, 5.0f, 10.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, glm::vec3(16.0f, 16.0f, 32.0f));
+	qc::impl_item_ammo_pickup (self,
+	                           qstr::maps_b_rock0_bsp,
+	                           qstr::maps_b_rock1_bsp,
+	                           5.0f,
+	                           10.0f,
+	                           G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+	                           glm::vec3 (16.0f, 16.0f, 32.0f));
 	// };
 }
 
@@ -3209,7 +3244,13 @@ void item_multi_rockets (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_multi_rockets);
 	// AID_MULTI_ROCKETS, '24 24 24');
-	qc::impl_item_ammo_pickup (self, qstr::maps_b_mrock1_bsp, qstr::maps_b_mrock0_bsp, 5.0f, 10.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_, glm::vec3(24.0f, 24.0f, 24.0f));
+	qc::impl_item_ammo_pickup (self,
+	                           qstr::maps_b_mrock1_bsp,
+	                           qstr::maps_b_mrock0_bsp,
+	                           5.0f,
+	                           10.0f,
+	                           G->QVR_HS_RIGHT_HIP_HOLSTER_,
+	                           glm::vec3 (24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3222,7 +3263,13 @@ void item_cells (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_cells);
 	// AID_CELLS, '24 24 24');
-	qc::impl_item_ammo_pickup (self, qstr::maps_b_batt1_bsp, qstr::maps_b_batt0_bsp, 6.0f, 12.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, glm::vec3(24.0f, 24.0f, 24.0f));
+	qc::impl_item_ammo_pickup (self,
+	                           qstr::maps_b_batt1_bsp,
+	                           qstr::maps_b_batt0_bsp,
+	                           6.0f,
+	                           12.0f,
+	                           G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+	                           glm::vec3 (24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3235,7 +3282,13 @@ void item_plasma (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_plasma);
 	// AID_PLASMA, '24 24 24');
-	qc::impl_item_ammo_pickup (self, qstr::maps_b_plas1_bsp, qstr::maps_b_plas0_bsp, 6.0f, 12.0f, G->AID_PLASMA_, glm::vec3(24.0f, 24.0f, 24.0f));
+	qc::impl_item_ammo_pickup (self,
+	                           qstr::maps_b_plas1_bsp,
+	                           qstr::maps_b_plas0_bsp,
+	                           6.0f,
+	                           12.0f,
+	                           G->AID_PLASMA_,
+	                           glm::vec3 (24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3246,10 +3299,10 @@ void key_touch ()
 	const FnFrame frame (fnum::key_touch);
 	float had, t0;
 	// float had = VR_ItemUtil_EntHasItem(other, self.vr_itemId);
-	had = qc::VR_ItemUtil_EntHasItem(G->other, E(G->self)->vr_itemId);
+	had = qc::VR_ItemUtil_EntHasItem (G->other, E (G->self)->vr_itemId);
 	// if(!VR_RN_KeyTake(other, self.vr_itemId, had)) // (one of a colour, or the ruleset's stack: vr_rules_numbers.qc)
-	t0 = qc::VR_RN_KeyTake(G->other, E(G->self)->vr_itemId, had);
-	if (!QI(t0))
+	t0 = qc::VR_RN_KeyTake (G->other, E (G->self)->vr_itemId, had);
+	if (!QI (t0))
 	{
 		// return;
 		return;
@@ -3257,33 +3310,33 @@ void key_touch ()
 	// item_taken = TRUE; // (itemTouch: its targets fire; in coop the key stays for the others)
 	G->item_taken = G->TRUE_;
 	// VRItemPickupHaptic(other);
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic (G->other);
 	// if(had)
 	if (had != 0.0f)
 	{
 		// sprint(other, sprintf("You have %g of the %s\n", VR_RN_KeyCount(other, self.vr_itemId, TRUE), self.netname));
-		F(OFS_RETURN) = qc::VR_RN_KeyCount(G->other, E(G->self)->vr_itemId, G->TRUE_);
-		bi::sprintf (qstr::you_have_g_of_the_s, F(OFS_RETURN), E(G->self)->netname.bits ());
-		qc::sprint(G->other, Str (QI(F(OFS_RETURN))));
+		F (OFS_RETURN) = qc::VR_RN_KeyCount (G->other, E (G->self)->vr_itemId, G->TRUE_);
+		bi::sprintf (qstr::you_have_g_of_the_s, F (OFS_RETURN), E (G->self)->netname.bits ());
+		qc::sprint (G->other, Str (QI (F (OFS_RETURN))));
 		// else
 		// sprint(other, "You got the ");
 	}
 	else
 	{
-		qc::sprint(G->other, qstr::you_got_the);
+		qc::sprint (G->other, qstr::you_got_the);
 		// sprint(other, self.netname);
-		qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
+		qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
 		// sprint(other,"\n");
-		qc::sprint(G->other, qstr::nl);
+		qc::sprint (G->other, qstr::nl);
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 	}
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
-	qc::VR_ItemUtil_EntAddItem(G->other, E(G->self)->vr_itemId);
+	qc::VR_ItemUtil_EntAddItem (G->other, E (G->self)->vr_itemId);
 	// if(!coop)
-	if (!QI(G->coop))
+	if (!QI (G->coop))
 	{
 		// self.solid = SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
@@ -3311,7 +3364,7 @@ float VR_KeyStyle (Ent self)
 		return self->worldtype;
 	}
 	// return world.worldtype;
-	return E(G->world)->worldtype;
+	return E (G->world)->worldtype;
 }
 
 // items.qc:1761
@@ -3321,8 +3374,8 @@ void key_setsounds (Ent self)
 	const FnFrame frame (fnum::key_setsounds);
 	float t0;
 	// if(VR_KeyStyle() == 0)
-	t0 = qc::VR_KeyStyle(self) == 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_KeyStyle (self) == 0.0f;
+	if (QI (t0))
 	{
 		// precache_sound("misc/medkey.wav");
 		bi::precache_sound (qstr::misc_medkey_wav);
@@ -3332,8 +3385,8 @@ void key_setsounds (Ent self)
 		return;
 	}
 	// else if(VR_KeyStyle() == 1)
-	t0 = qc::VR_KeyStyle(self) == 1.0f;
-	if (QI(t0))
+	t0 = qc::VR_KeyStyle (self) == 1.0f;
+	if (QI (t0))
 	{
 		// precache_sound("misc/runekey.wav");
 		bi::precache_sound (qstr::misc_runekey_wav);
@@ -3343,8 +3396,8 @@ void key_setsounds (Ent self)
 		return;
 	}
 	// else if(VR_KeyStyle() == 2)
-	t0 = qc::VR_KeyStyle(self) == 2.0f;
-	if (QI(t0))
+	t0 = qc::VR_KeyStyle (self) == 2.0f;
+	if (QI (t0))
 	{
 		// precache_sound2("misc/basekey.wav");
 		bi::precache_sound2 (qstr::misc_basekey_wav);
@@ -3371,8 +3424,8 @@ void item_key1 (Ent self)
 	const FnFrame frame (fnum::item_key1);
 	float t0;
 	// if(VR_KeyStyle() == 0)
-	t0 = qc::VR_KeyStyle(self) == 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_KeyStyle (self) == 0.0f;
+	if (QI (t0))
 	{
 		// precache_model("progs/w_s_key.mdl");
 		bi::precache_model (qstr::progs_w_s_key_mdl);
@@ -3384,8 +3437,8 @@ void item_key1 (Ent self)
 	}
 	else
 	{
-		t0 = qc::VR_KeyStyle(self) == 1.0f;
-		if (QI(t0))
+		t0 = qc::VR_KeyStyle (self) == 1.0f;
+		if (QI (t0))
 		{
 			// precache_model("progs/m_s_key.mdl");
 			bi::precache_model (qstr::progs_m_s_key_mdl);
@@ -3397,8 +3450,8 @@ void item_key1 (Ent self)
 		}
 		else
 		{
-			t0 = qc::VR_KeyStyle(self) == 2.0f;
-			if (QI(t0))
+			t0 = qc::VR_KeyStyle (self) == 2.0f;
+			if (QI (t0))
 			{
 				// precache_model2("progs/b_s_key.mdl");
 				bi::precache_model2 (qstr::progs_b_s_key_mdl);
@@ -3410,17 +3463,17 @@ void item_key1 (Ent self)
 			// key_setsounds();
 		}
 	}
-	qc::key_setsounds(self);
+	qc::key_setsounds (self);
 	// self.handtouch = key_touch;
 	self.set (&qfields::handtouch, G->key_touch);
 	// self.vr_itemId = IID_KEY1;
 	self.set (&qfields::vr_itemId, G->AID_LAVA_NAILS_);
 	// setsize(self, '-8 -8 -24', '8 8 32');
-	bi::setsize (self, glm::vec3(-8.0f, -8.0f, -24.0f), glm::vec3(8.0f, 8.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -3441,8 +3494,8 @@ void item_key2 (Ent self)
 	const FnFrame frame (fnum::item_key2);
 	float t0;
 	// if(VR_KeyStyle() == 0)
-	t0 = qc::VR_KeyStyle(self) == 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_KeyStyle (self) == 0.0f;
+	if (QI (t0))
 	{
 		// precache_model("progs/w_g_key.mdl");
 		bi::precache_model (qstr::progs_w_g_key_mdl);
@@ -3454,8 +3507,8 @@ void item_key2 (Ent self)
 	}
 	else
 	{
-		t0 = qc::VR_KeyStyle(self) == 1.0f;
-		if (QI(t0))
+		t0 = qc::VR_KeyStyle (self) == 1.0f;
+		if (QI (t0))
 		{
 			// precache_model("progs/m_g_key.mdl");
 			bi::precache_model (qstr::progs_m_g_key_mdl);
@@ -3467,8 +3520,8 @@ void item_key2 (Ent self)
 		}
 		else
 		{
-			t0 = qc::VR_KeyStyle(self) == 2.0f;
-			if (QI(t0))
+			t0 = qc::VR_KeyStyle (self) == 2.0f;
+			if (QI (t0))
 			{
 				// precache_model2("progs/b_g_key.mdl");
 				bi::precache_model2 (qstr::progs_b_g_key_mdl);
@@ -3480,17 +3533,17 @@ void item_key2 (Ent self)
 			// key_setsounds();
 		}
 	}
-	qc::key_setsounds(self);
+	qc::key_setsounds (self);
 	// self.handtouch = key_touch;
 	self.set (&qfields::handtouch, G->key_touch);
 	// self.vr_itemId = IID_KEY2;
 	self.set (&qfields::vr_itemId, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setsize(self, '-8 -8 -24', '8 8 32');
-	bi::setsize (self, glm::vec3(-8.0f, -8.0f, -24.0f), glm::vec3(8.0f, 8.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -3502,11 +3555,11 @@ void sigil_touch (Ent self)
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = G->TRUE_;
 	// centerprint(other, "You got the rune!");
-	qc::centerprint(G->other, qstr::you_got_the_rune);
+	qc::centerprint (G->other, qstr::you_got_the_rune);
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.model = string_null;
@@ -3528,21 +3581,21 @@ void item_sigil (Ent self)
 	const FnFrame frame (fnum::item_sigil);
 	float t0;
 	// if(MG1_Campaign()) { MG1_item_sigil(); return; }
-	t0 = qc::MG1_Campaign() != 0.0f;
-	if (QI(t0))
+	t0 = qc::MG1_Campaign () != 0.0f;
+	if (QI (t0))
 	{
-		qc::MG1_item_sigil(self);
+		qc::MG1_item_sigil (self);
 		return;
 	}
 	// if(MG3_Campaign()) { MG3_item_sigil(); return; } // vr_mg3_items.qc
-	t0 = qc::MG3_Campaign() != 0.0f;
-	if (QI(t0))
+	t0 = qc::MG3_Campaign () != 0.0f;
+	if (QI (t0))
 	{
-		qc::MG3_item_sigil(self);
+		qc::MG3_item_sigil (self);
 		return;
 	}
 	// if(!self.spawnflags)
-	if (!QI(self->spawnflags))
+	if (!QI (self->spawnflags))
 	{
 		// objerror ("no spawnflags");
 		bi::objerror (qstr::no_spawnflags);
@@ -3588,11 +3641,11 @@ void item_sigil (Ent self)
 	// self.netname = "rune";
 	self.set (&qfields::netname, qstr::rune);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -3606,9 +3659,9 @@ void powerup_touch ()
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = G->TRUE_;
 	// VRItemPickupHaptic(other);
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic (G->other);
 	// sprint(other, self.MGH_powerup_expire ? "You got " : "You got the ");
-	if (E(G->self)->MGH_powerup_expire != 0.0f)
+	if (E (G->self)->MGH_powerup_expire != 0.0f)
 	{
 		ternary = qstr::you_got.id ();
 	}
@@ -3616,19 +3669,19 @@ void powerup_touch ()
 	{
 		ternary = qstr::you_got_the.id ();
 	}
-	qc::sprint(G->other, Str (ternary));
+	qc::sprint (G->other, Str (ternary));
 	// sprint(other, self.netname);
-	qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
+	qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
 	// sprint(other,"\n");
-	qc::sprint(G->other, qstr::nl);
+	qc::sprint (G->other, qstr::nl);
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
 		// self.mdl = self.model;
-		t1 = QCPP_ADDRESS(G->self, fld::mdl, 100463);
-		QCPP_STOREP(t1, E(G->self)->model);
+		t1 = QCPP_ADDRESS (G->self, fld::mdl, 100463);
+		QCPP_STOREP (t1, E (G->self)->model);
 		// if(self.classname == "item_random_powerup")
-		if (QCPP_SEQ(E(G->self)->classname, qstr::item_random_powerup))
+		if (QCPP_SEQ (E (G->self)->classname, qstr::item_random_powerup))
 		{
 			// self.nextthink = time + 30;
 			game::self ().set (&qfields::nextthink, G->time + 30.0f);
@@ -3639,13 +3692,13 @@ void powerup_touch ()
 		}
 		else
 		{
-			t0 = QCPP_SEQ(E(G->self)->classname, qstr::item_artifact_invulnerability);
-			if (!QI(t0))
+			t0 = QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_invulnerability);
+			if (!QI (t0))
 			{
 				// (self.classname == "item_artifact_invisibility"))
-				t1 = QI(QCPP_SEQ(E(G->self)->classname, qstr::item_artifact_invisibility));
+				t1 = QI (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_invisibility));
 			}
-			if (t0 || QF(t1))
+			if (t0 || QF (t1))
 			{
 				// self.nextthink = time + 60*5;
 				game::self ().set (&qfields::nextthink, G->time + 300.0f);
@@ -3661,17 +3714,17 @@ void powerup_touch ()
 			// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		}
 	}
-	qc::sound(G->other, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->other, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
-	qc::VR_ItemUtil_EntAddItem(G->other, E(G->self)->vr_itemId);
+	qc::VR_ItemUtil_EntAddItem (G->other, E (G->self)->vr_itemId);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// if(self.classname == "item_artifact_envirosuit")
-	if (QCPP_SEQ(E(G->self)->classname, qstr::item_artifact_envirosuit))
+	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_envirosuit))
 	{
 		// other.rad_time = 1;
 		G->other.set (&qfields::rad_time, 1.0f);
@@ -3679,7 +3732,7 @@ void powerup_touch ()
 		G->other.set (&qfields::radsuit_finished, G->time + 30.0f);
 	}
 	// if(self.classname == "item_artifact_lavasuit") // Dawn of the Machine (vr_mg3_items.qc)
-	if (QCPP_SEQ(E(G->self)->classname, qstr::item_artifact_lavasuit))
+	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_lavasuit))
 	{
 		// other.lavasuit_time = 1;
 		G->other.set (&qfields::lavasuit_time, 1.0f);
@@ -3687,7 +3740,7 @@ void powerup_touch ()
 		G->other.set (&qfields::lavasuit_finished, G->time + 30.0f);
 	}
 	// if(self.classname == "item_artifact_invulnerability")
-	if (QCPP_SEQ(E(G->self)->classname, qstr::item_artifact_invulnerability))
+	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_invulnerability))
 	{
 		// other.invincible_time = 1;
 		G->other.set (&qfields::invincible_time, 1.0f);
@@ -3695,7 +3748,7 @@ void powerup_touch ()
 		G->other.set (&qfields::invincible_finished, G->time + 30.0f);
 	}
 	// if(self.classname == "item_artifact_invisibility")
-	if (QCPP_SEQ(E(G->self)->classname, qstr::item_artifact_invisibility))
+	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_invisibility))
 	{
 		// other.invisible_time = 1;
 		G->other.set (&qfields::invisible_time, 1.0f);
@@ -3703,7 +3756,7 @@ void powerup_touch ()
 		G->other.set (&qfields::invisible_finished, G->time + 30.0f);
 	}
 	// if(self.classname == "item_artifact_super_damage")
-	if (QCPP_SEQ(E(G->self)->classname, qstr::item_artifact_super_damage))
+	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_super_damage))
 	{
 		// other.super_time = 1;
 		G->other.set (&qfields::super_time, 1.0f);
@@ -3742,14 +3795,14 @@ void item_artifact_invulnerability (Ent self)
 	// self.vr_itemId = IID_INVULNERABILITY;
 	self.set (&qfields::vr_itemId, G->FL_CLIENT_);
 	// setsize(self, '-8 -8 -24', '8 8 32');
-	bi::setsize (self, glm::vec3(-8.0f, -8.0f, -24.0f), glm::vec3(8.0f, 8.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	// if(deathmatch) { self.wait = 60*5; }
 	if (G->deathmatch != 0.0f)
 	{
 		self.set (&qfields::wait, 300.0f);
 	}
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// };
 }
 
@@ -3780,16 +3833,16 @@ void item_artifact_envirosuit (Ent self)
 	// self.vr_itemId = IID_SUIT;
 	self.set (&qfields::vr_itemId, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// setsize(self, '-8 -8 -24', '8 8 32');
-	bi::setsize (self, glm::vec3(-8.0f, -8.0f, -24.0f), glm::vec3(8.0f, 8.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	// if(deathmatch) { self.wait = 60; }
 	if (G->deathmatch != 0.0f)
 	{
 		self.set (&qfields::wait, 60.0f);
 	}
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -3822,14 +3875,14 @@ void item_artifact_invisibility (Ent self)
 	// self.vr_itemId = IID_INVISIBILITY;
 	self.set (&qfields::vr_itemId, G->AID_PLASMA_);
 	// setsize(self, '-8 -8 -24', '8 8 32');
-	bi::setsize (self, glm::vec3(-8.0f, -8.0f, -24.0f), glm::vec3(8.0f, 8.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	// if(deathmatch) { self.wait = 60*5; }
 	if (G->deathmatch != 0.0f)
 	{
 		self.set (&qfields::wait, 300.0f);
 	}
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// };
 }
 
@@ -3862,14 +3915,14 @@ void item_artifact_super_damage (Ent self)
 	// self.vr_itemId = IID_QUAD;
 	self.set (&qfields::vr_itemId, G->MOVETYPE_BOUNCE_);
 	// setsize(self, '-8 -8 -24', '8 8 32');
-	bi::setsize (self, glm::vec3(-8.0f, -8.0f, -24.0f), glm::vec3(8.0f, 8.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	// if(deathmatch) { self.wait = 60; }
 	if (G->deathmatch != 0.0f)
 	{
 		self.set (&qfields::wait, 60.0f);
 	}
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// };
 }
 
@@ -3878,39 +3931,39 @@ float Backpack_HasAmmo (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Backpack_HasAmmo);
-	float t1 = F(78229); // (read before written on a path: the VM's slot)
+	float t1 = F (78229); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e.ammo_shells > 0 || e.ammo_nails > 0 || e.ammo_rockets > 0 || e.ammo_cells > 0 || e.ammo_lava_nails > 0 ||
-	t0 = E(e)->ammo_shells > 0.0f;
-	if (!QI(t0))
+	t0 = E (e)->ammo_shells > 0.0f;
+	if (!QI (t0))
 	{
-		t1 = E(e)->ammo_nails > 0.0f;
+		t1 = E (e)->ammo_nails > 0.0f;
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = E(e)->ammo_rockets > 0.0f;
+		t1 = E (e)->ammo_rockets > 0.0f;
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = E(e)->ammo_cells > 0.0f;
+		t1 = E (e)->ammo_cells > 0.0f;
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = E(e)->ammo_lava_nails > 0.0f;
+		t1 = E (e)->ammo_lava_nails > 0.0f;
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// e.ammo_multi_rockets > 0 || e.ammo_plasma > 0;
-		t1 = E(e)->ammo_multi_rockets > 0.0f;
+		t1 = E (e)->ammo_multi_rockets > 0.0f;
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = E(e)->ammo_plasma > 0.0f;
+		t1 = E (e)->ammo_plasma > 0.0f;
 	}
 	return t0 || t1;
 }
@@ -3923,13 +3976,13 @@ void BackpackTouch ()
 	float acount;
 	int s, t0;
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
 	}
 	// if(other.health <= 0)
-	if (E(G->other)->health <= 0.0f)
+	if (E (G->other)->health <= 0.0f)
 	{
 		// return;
 		return;
@@ -3937,17 +3990,21 @@ void BackpackTouch ()
 	// vr_backpack_last_empty = 0;
 	G->vr_backpack_last_empty = 0.0f;
 	// if(VR_Run_RefusesEnt(self)) return; // Melee Only: its rounds left in it (vr_run_meleeonly.qc)
-	t0 = QI(qc::VR_Run_RefusesEnt(G->self) != 0.0f);
+	t0 = QI (qc::VR_Run_RefusesEnt (G->self) != 0.0f);
 	if (t0)
 	{
 		return;
 	}
 	// if(!Backpack_HasAmmo(self))
-	t0 = QI(qc::Backpack_HasAmmo(G->self));
+	t0 = QI (qc::Backpack_HasAmmo (G->self));
 	if (!t0)
 	{
 		// self.classname, self.vr_wp_state, self.vr_monster_drop > 0, self.origin));
-		bi::dprint (bi::sprintf (qstr::backpack_an_empty_one_taken_silently, E(G->self)->classname.bits (), E(G->self)->vr_wp_state, float(E(G->self)->vr_monster_drop > 0.0f), E(G->self)->origin));
+		bi::dprint (bi::sprintf (qstr::backpack_an_empty_one_taken_silently,
+		                         E (G->self)->classname.bits (),
+		                         E (G->self)->vr_wp_state,
+		                         float (E (G->self)->vr_monster_drop > 0.0f),
+		                         E (G->self)->origin));
 		// vr_backpack_empties = vr_backpack_empties + 1;
 		G->vr_backpack_empties = G->vr_backpack_empties + 1.0f;
 		// vr_backpack_last_empty = 1;
@@ -3960,186 +4017,186 @@ void BackpackTouch ()
 		return;
 	}
 	// self.ammo_shells = max(0, self.ammo_shells);
-	game::self ().set (&qfields::ammo_shells, qbi::max_(0.0f, E(G->self)->ammo_shells));
+	game::self ().set (&qfields::ammo_shells, qbi::max_ (0.0f, E (G->self)->ammo_shells));
 	// self.ammo_nails = max(0, self.ammo_nails);
-	game::self ().set (&qfields::ammo_nails, qbi::max_(0.0f, E(G->self)->ammo_nails));
+	game::self ().set (&qfields::ammo_nails, qbi::max_ (0.0f, E (G->self)->ammo_nails));
 	// self.ammo_rockets = max(0, self.ammo_rockets);
-	game::self ().set (&qfields::ammo_rockets, qbi::max_(0.0f, E(G->self)->ammo_rockets));
+	game::self ().set (&qfields::ammo_rockets, qbi::max_ (0.0f, E (G->self)->ammo_rockets));
 	// self.ammo_cells = max(0, self.ammo_cells);
-	game::self ().set (&qfields::ammo_cells, qbi::max_(0.0f, E(G->self)->ammo_cells));
+	game::self ().set (&qfields::ammo_cells, qbi::max_ (0.0f, E (G->self)->ammo_cells));
 	// self.ammo_lava_nails = max(0, self.ammo_lava_nails);
-	game::self ().set (&qfields::ammo_lava_nails, qbi::max_(0.0f, E(G->self)->ammo_lava_nails));
+	game::self ().set (&qfields::ammo_lava_nails, qbi::max_ (0.0f, E (G->self)->ammo_lava_nails));
 	// self.ammo_multi_rockets = max(0, self.ammo_multi_rockets);
-	game::self ().set (&qfields::ammo_multi_rockets, qbi::max_(0.0f, E(G->self)->ammo_multi_rockets));
+	game::self ().set (&qfields::ammo_multi_rockets, qbi::max_ (0.0f, E (G->self)->ammo_multi_rockets));
 	// self.ammo_plasma = max(0, self.ammo_plasma);
-	game::self ().set (&qfields::ammo_plasma, qbi::max_(0.0f, E(G->self)->ammo_plasma));
+	game::self ().set (&qfields::ammo_plasma, qbi::max_ (0.0f, E (G->self)->ammo_plasma));
 	// VRItemPickupHaptic(other);
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic (G->other);
 	// acount = 0;
 	acount = 0.0f;
 	// sprint(other, "You get ");
-	qc::sprint(G->other, qstr::you_get);
+	qc::sprint (G->other, qstr::you_get);
 	// other.ammo_shells += self.ammo_shells;
-	t0 = QI(E(G->other)->ammo_shells + E(G->self)->ammo_shells);
-	G->other.set (&qfields::ammo_shells, QF(t0));
+	t0 = QI (E (G->other)->ammo_shells + E (G->self)->ammo_shells);
+	G->other.set (&qfields::ammo_shells, QF (t0));
 	// other.ammo_nails += self.ammo_nails;
-	t0 = QI(E(G->other)->ammo_nails + E(G->self)->ammo_nails);
-	G->other.set (&qfields::ammo_nails, QF(t0));
+	t0 = QI (E (G->other)->ammo_nails + E (G->self)->ammo_nails);
+	G->other.set (&qfields::ammo_nails, QF (t0));
 	// other.ammo_rockets += self.ammo_rockets;
-	t0 = QI(E(G->other)->ammo_rockets + E(G->self)->ammo_rockets);
-	G->other.set (&qfields::ammo_rockets, QF(t0));
+	t0 = QI (E (G->other)->ammo_rockets + E (G->self)->ammo_rockets);
+	G->other.set (&qfields::ammo_rockets, QF (t0));
 	// other.ammo_cells += self.ammo_cells;
-	t0 = QI(E(G->other)->ammo_cells + E(G->self)->ammo_cells);
-	G->other.set (&qfields::ammo_cells, QF(t0));
+	t0 = QI (E (G->other)->ammo_cells + E (G->self)->ammo_cells);
+	G->other.set (&qfields::ammo_cells, QF (t0));
 	// other.ammo_lava_nails += self.ammo_lava_nails;
-	t0 = QI(E(G->other)->ammo_lava_nails + E(G->self)->ammo_lava_nails);
-	G->other.set (&qfields::ammo_lava_nails, QF(t0));
+	t0 = QI (E (G->other)->ammo_lava_nails + E (G->self)->ammo_lava_nails);
+	G->other.set (&qfields::ammo_lava_nails, QF (t0));
 	// other.ammo_multi_rockets += self.ammo_multi_rockets;
-	t0 = QI(E(G->other)->ammo_multi_rockets + E(G->self)->ammo_multi_rockets);
-	G->other.set (&qfields::ammo_multi_rockets, QF(t0));
+	t0 = QI (E (G->other)->ammo_multi_rockets + E (G->self)->ammo_multi_rockets);
+	G->other.set (&qfields::ammo_multi_rockets, QF (t0));
 	// other.ammo_plasma += self.ammo_plasma;
-	t0 = QI(E(G->other)->ammo_plasma + E(G->self)->ammo_plasma);
-	G->other.set (&qfields::ammo_plasma, QF(t0));
+	t0 = QI (E (G->other)->ammo_plasma + E (G->self)->ammo_plasma);
+	G->other.set (&qfields::ammo_plasma, QF (t0));
 	// bound_other_ammo();
-	qc::bound_other_ammo();
+	qc::bound_other_ammo ();
 	// if(self.ammo_shells)
-	if (E(G->self)->ammo_shells != 0.0f)
+	if (E (G->self)->ammo_shells != 0.0f)
 	{
 		// if(acount)
 		if (acount != 0.0f)
 		{
 			// sprint(other, ", ");
-			qc::sprint(G->other, qstr::comma_space);
+			qc::sprint (G->other, qstr::comma_space);
 		}
 		// acount = 1;
 		acount = 1.0f;
 		// s = ftos(self.ammo_shells);
-		s = bi::ftos (E(G->self)->ammo_shells).id ();
+		s = bi::ftos (E (G->self)->ammo_shells).id ();
 		// sprint(other, s);
-		qc::sprint(G->other, Str (s));
+		qc::sprint (G->other, Str (s));
 		// sprint(other, " shells");
-		qc::sprint(G->other, qstr::shells);
+		qc::sprint (G->other, qstr::shells);
 	}
 	// if(self.ammo_nails)
-	if (E(G->self)->ammo_nails != 0.0f)
+	if (E (G->self)->ammo_nails != 0.0f)
 	{
 		// if(acount)
 		if (acount != 0.0f)
 		{
 			// sprint(other, ", ");
-			qc::sprint(G->other, qstr::comma_space);
+			qc::sprint (G->other, qstr::comma_space);
 		}
 		// acount = 1;
 		acount = 1.0f;
 		// s = ftos(self.ammo_nails);
-		s = bi::ftos (E(G->self)->ammo_nails).id ();
+		s = bi::ftos (E (G->self)->ammo_nails).id ();
 		// sprint(other, s);
-		qc::sprint(G->other, Str (s));
+		qc::sprint (G->other, Str (s));
 		// sprint(other, " nails");
-		qc::sprint(G->other, qstr::nails);
+		qc::sprint (G->other, qstr::nails);
 	}
 	// if(self.ammo_rockets)
-	if (E(G->self)->ammo_rockets != 0.0f)
+	if (E (G->self)->ammo_rockets != 0.0f)
 	{
 		// if(acount)
 		if (acount != 0.0f)
 		{
 			// sprint(other, ", ");
-			qc::sprint(G->other, qstr::comma_space);
+			qc::sprint (G->other, qstr::comma_space);
 		}
 		// acount = 1;
 		acount = 1.0f;
 		// s = ftos(self.ammo_rockets);
-		s = bi::ftos (E(G->self)->ammo_rockets).id ();
+		s = bi::ftos (E (G->self)->ammo_rockets).id ();
 		// sprint(other, s);
-		qc::sprint(G->other, Str (s));
+		qc::sprint (G->other, Str (s));
 		// sprint(other, " rockets");
-		qc::sprint(G->other, qstr::rockets);
+		qc::sprint (G->other, qstr::rockets);
 	}
 	// if(self.ammo_cells)
-	if (E(G->self)->ammo_cells != 0.0f)
+	if (E (G->self)->ammo_cells != 0.0f)
 	{
 		// if(acount)
 		if (acount != 0.0f)
 		{
 			// sprint(other, ", ");
-			qc::sprint(G->other, qstr::comma_space);
+			qc::sprint (G->other, qstr::comma_space);
 		}
 		// acount = 1;
 		acount = 1.0f;
 		// s = ftos(self.ammo_cells);
-		s = bi::ftos (E(G->self)->ammo_cells).id ();
+		s = bi::ftos (E (G->self)->ammo_cells).id ();
 		// sprint(other, s);
-		qc::sprint(G->other, Str (s));
+		qc::sprint (G->other, Str (s));
 		// sprint(other, " cells");
-		qc::sprint(G->other, qstr::cells);
+		qc::sprint (G->other, qstr::cells);
 	}
 	// if(self.ammo_lava_nails)
-	if (E(G->self)->ammo_lava_nails != 0.0f)
+	if (E (G->self)->ammo_lava_nails != 0.0f)
 	{
 		// if(acount)
 		if (acount != 0.0f)
 		{
 			// sprint(other, ", ");
-			qc::sprint(G->other, qstr::comma_space);
+			qc::sprint (G->other, qstr::comma_space);
 		}
 		// acount = 1;
 		acount = 1.0f;
 		// s = ftos(self.ammo_lava_nails);
-		s = bi::ftos (E(G->self)->ammo_lava_nails).id ();
+		s = bi::ftos (E (G->self)->ammo_lava_nails).id ();
 		// sprint(other, s);
-		qc::sprint(G->other, Str (s));
+		qc::sprint (G->other, Str (s));
 		// sprint(other, " lava nails");
-		qc::sprint(G->other, qstr::lava_nails);
+		qc::sprint (G->other, qstr::lava_nails);
 	}
 	// if(self.ammo_multi_rockets)
-	if (E(G->self)->ammo_multi_rockets != 0.0f)
+	if (E (G->self)->ammo_multi_rockets != 0.0f)
 	{
 		// if(acount)
 		if (acount != 0.0f)
 		{
 			// sprint(other, ", ");
-			qc::sprint(G->other, qstr::comma_space);
+			qc::sprint (G->other, qstr::comma_space);
 		}
 		// acount = 1;
 		acount = 1.0f;
 		// s = ftos(self.ammo_multi_rockets);
-		s = bi::ftos (E(G->self)->ammo_multi_rockets).id ();
+		s = bi::ftos (E (G->self)->ammo_multi_rockets).id ();
 		// sprint(other, s);
-		qc::sprint(G->other, Str (s));
+		qc::sprint (G->other, Str (s));
 		// sprint(other, " multi rockets");
-		qc::sprint(G->other, qstr::multi_rockets);
+		qc::sprint (G->other, qstr::multi_rockets);
 	}
 	// if(self.ammo_plasma)
-	if (E(G->self)->ammo_plasma != 0.0f)
+	if (E (G->self)->ammo_plasma != 0.0f)
 	{
 		// if(acount)
 		if (acount != 0.0f)
 		{
 			// sprint(other, ", ");
-			qc::sprint(G->other, qstr::comma_space);
+			qc::sprint (G->other, qstr::comma_space);
 		}
 		// acount = 1;
 		acount = 1.0f;
 		// s = ftos(self.ammo_plasma);
-		s = bi::ftos (E(G->self)->ammo_plasma).id ();
+		s = bi::ftos (E (G->self)->ammo_plasma).id ();
 		// sprint(other, s);
-		qc::sprint(G->other, Str (s));
+		qc::sprint (G->other, Str (s));
 		// sprint(other, " plasma balls");
-		qc::sprint(G->other, qstr::plasma_balls);
+		qc::sprint (G->other, qstr::plasma_balls);
 	}
 	// sprint(other, "\n");
-	qc::sprint(G->other, qstr::nl);
+	qc::sprint (G->other, qstr::nl);
 	// sound(other, CHAN_ITEM, "weapons/lock4.wav", 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// remove(self);
 	bi::remove (G->self);
 	// self = other;
 	G->self = G->other;
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo(game::self ());
+	qc::W_SetCurrentAmmo (game::self ());
 	// };
 }
 
@@ -4157,7 +4214,7 @@ void backpack_think (Ent self)
 		return;
 	}
 	// forcegrabbable_think_impl();
-	qc::forcegrabbable_think_impl(self);
+	qc::forcegrabbable_think_impl (self);
 	// }
 }
 
@@ -4169,8 +4226,8 @@ void DropBackpack (Ent self)
 	float t0;
 	int item;
 	// if(MG3_NoBackpack(self))
-	t0 = qc::MG3_NoBackpack(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::MG3_NoBackpack (self) != 0.0f;
+	if (QI (t0))
 	{
 		// return; // QVR: Dawn of the Machine's monsters drop none (vr_mg3_bn.qc)
 		return;
@@ -4182,8 +4239,8 @@ void DropBackpack (Ent self)
 		return;
 	}
 	// if(!Backpack_HasAmmo(self))
-	t0 = qc::Backpack_HasAmmo(self);
-	if (!QI(t0))
+	t0 = qc::Backpack_HasAmmo (self);
+	if (!QI (t0))
 	{
 		// return;    // nothing in it (QVR: more than none of something: a sum of a negative and a positive was "something")
 		return;
@@ -4191,7 +4248,7 @@ void DropBackpack (Ent self)
 	// entity item = spawn();
 	item = bi::spawn ().ofs ();
 	// item.origin = self.origin - '0 0 24';
-	Ent (item).set (&qfields::origin, self->origin - glm::vec3(0.0f, 0.0f, 24.0f));
+	Ent (item).set (&qfields::origin, self->origin - glm::vec3 (0.0f, 0.0f, 24.0f));
 	// if((self.flags & FL_MONSTER) || self.vr_was_monster) // (a gibbed one's head: SoldierDrop after ThrowHead)
 	t0 = (float)((int)self->flags & (int)G->FL_MONSTER_);
 	if (t0 || self->vr_was_monster)
@@ -4214,20 +4271,20 @@ void DropBackpack (Ent self)
 	// item.ammo_plasma = self.ammo_plasma;
 	Ent (item).set (&qfields::ammo_plasma, self->ammo_plasma);
 	// item.velocity_z = 300;
-	QSETF(item, fld::velocity_z, 101010, 300.0f);
+	QSETF (item, fld::velocity_z, 101010, 300.0f);
 	// item.velocity_x = -100 + (random() * 200);
-	t0 = qbi::random() * 200.0f;
-	QSETF(item, fld::velocity, 101015, -100.0f + t0);
+	t0 = qbi::random () * 200.0f;
+	QSETF (item, fld::velocity, 101015, -100.0f + t0);
 	// item.velocity_y = -100 + (random() * 200);
-	t0 = qbi::random() * 200.0f;
-	QSETF(item, fld::velocity_y, 101020, -100.0f + t0);
+	t0 = qbi::random () * 200.0f;
+	QSETF (item, fld::velocity_y, 101020, -100.0f + t0);
 	// item.angles_z = 90;
-	QSETF(item, fld::angles_z, 101022, 90.0f);
+	QSETF (item, fld::angles_z, 101022, 90.0f);
 	// item.angles_y = random() * 360;
-	t0 = qbi::random() * 360.0f;
-	QSETF(item, fld::angles_y, 101026, t0);
+	t0 = qbi::random () * 360.0f;
+	QSETF (item, fld::angles_y, 101026, t0);
 	// Backpack_Setup(item, 0.75);
-	qc::Backpack_Setup(Ent (item), 0.75f);
+	qc::Backpack_Setup (Ent (item), 0.75f);
 	// if(self.vr_hum_look > 0)
 	if (self->vr_hum_look > 0.0f)
 	{
@@ -4253,25 +4310,25 @@ void Backpack_Setup (Ent item, float scaleFactor)
 	// setmodel(item, "progs/backpack.mdl");
 	bi::setmodel (item, qstr::progs_backpack_mdl);
 	// vector factorVector = VR_ScaleUtil_GetUniformScaleVector(scaleFactor);
-	factorVector = qc::VR_ScaleUtil_GetUniformScaleVector(scaleFactor);
+	factorVector = qc::VR_ScaleUtil_GetUniformScaleVector (scaleFactor);
 	// VR_ScaleUtil_SetScale(item, factorVector);
-	qc::VR_ScaleUtil_SetScale(item, factorVector);
+	qc::VR_ScaleUtil_SetScale (item, factorVector);
 	// setsize(item, '-10 -10 0' * scaleFactor, '10 10 18' * scaleFactor);
-	bi::setsize (item, glm::vec3(-10.0f, -10.0f, 0.0f) * scaleFactor, glm::vec3(10.0f, 10.0f, 18.0f) * scaleFactor);
+	bi::setsize (item, glm::vec3 (-10.0f, -10.0f, 0.0f) * scaleFactor, glm::vec3 (10.0f, 10.0f, 18.0f) * scaleFactor);
 	// item.model_offset = '0 120 0';
-	item.set (&qfields::model_offset, glm::vec3(0.0f, 120.0f, 0.0f));
+	item.set (&qfields::model_offset, glm::vec3 (0.0f, 120.0f, 0.0f));
 	// item.handtouch = BackpackTouch;
 	item.set (&qfields::handtouch, G->BackpackTouch);
 	// MakeGrabbable(item);
-	qc::MakeGrabbable(item);
+	qc::MakeGrabbable (item);
 	// item.solid = SOLID_NOT_BUT_TOUCHABLE;
 	item.set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// item.flags |= FL_FORCEGRABBABLE;
-	item.set (&qfields::flags, (float)((int)E(item)->flags | (int)G->FL_FORCEGRABBABLE_));
+	item.set (&qfields::flags, (float)((int)E (item)->flags | (int)G->FL_FORCEGRABBABLE_));
 	// SetThrownWeaponDealDamage(item, FALSE);
-	qc::SetThrownWeaponDealDamage(item, G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage (item, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(item, FALSE);
-	qc::SetThrownWeaponDisappearOnHit(item, G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit (item, G->cVR_OffHand);
 	// item.think = backpack_think; // no deathmatch return: it has no place of its own
 	item.set (&qfields::think, G->backpack_think);
 	// item.nextthink = time + 0.02;
@@ -4285,20 +4342,20 @@ void Backpack_Setup (Ent item, float scaleFactor)
 	// item.vr_rigid = 1;
 	item.set (&qfields::vr_rigid, 1.0f);
 	// item.vr_spin_x = crandom() * 2;
-	t0 = QI(qc::crandom() * 2.0f);
-	QSETF(item, fld::vr_spin, 101094, QF(t0));
+	t0 = QI (qc::crandom () * 2.0f);
+	QSETF (item, fld::vr_spin, 101094, QF (t0));
 	// item.vr_spin_y = crandom() * 2;
-	t0 = QI(qc::crandom() * 2.0f);
-	QSETF(item, fld::vr_spin_y, 101098, QF(t0));
+	t0 = QI (qc::crandom () * 2.0f);
+	QSETF (item, fld::vr_spin_y, 101098, QF (t0));
 	// item.vr_spin_z = crandom() * 4;
-	t0 = QI(qc::crandom() * 4.0f);
-	QSETF(item, fld::vr_spin_z, 101102, QF(t0));
+	t0 = QI (qc::crandom () * 4.0f);
+	QSETF (item, fld::vr_spin_z, 101102, QF (t0));
 	// item.nextthink2 = time + 120;    // remove after 2 minutes
 	item.set (&qfields::nextthink2, G->time + 120.0f);
 	// item.think2 = SUB_Remove;
 	item.set (&qfields::think2, G->SUB_Remove);
 	// VR_Carry_Setup(item);
-	qc::VR_Carry_Setup(item);
+	qc::VR_Carry_Setup (item);
 	// };
 }
 } // namespace qc
@@ -4308,515 +4365,521 @@ namespace qct
 {
 void VRItemPickupHaptic ()
 {
-	float *const qg = qcvm->globals;
-	qc::VRItemPickupHaptic (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VRItemPickupHaptic (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void SUB_regen ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SUB_regen (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void noclass ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::noclass (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void IsAmmoBox ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::IsAmmoBox (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::IsAmmoBox (Ent (I (OFS_PARM0)));
 }
 void ShouldDropImpl ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ShouldDropImpl (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ShouldDropImpl (F (OFS_PARM0), F (OFS_PARM1));
 }
 void ShouldDropEnemyWpn ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ShouldDropEnemyWpn (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ShouldDropEnemyWpn (F (OFS_PARM0));
 }
 void ShouldDropAmmoBox ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ShouldDropAmmoBox (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ShouldDropAmmoBox (F (OFS_PARM0));
 }
 void SpawnAmmoBoxWeaponsImpl ()
 {
-	float *const qg = qcvm->globals;
-	qc::SpawnAmmoBoxWeaponsImpl (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SpawnAmmoBoxWeaponsImpl (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void VR_AmmoBox_Roll ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_AmmoBox_Roll (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_AmmoBox_Roll (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void SpawnAmmoBoxWeapons ()
 {
-	float *const qg = qcvm->globals;
-	qc::SpawnAmmoBoxWeapons (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SpawnAmmoBoxWeapons (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VRScalePickup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VRScalePickup (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VRFloatPickup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VRFloatPickup (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void PlaceItem ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::PlaceItem ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VRBoxObjectNow ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VRBoxObjectNow (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VRPlaceItemNow ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VRPlaceItemNow ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VRPlaceItemNow ();
 }
 void StartItem ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::StartItem (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void T_Heal ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::T_Heal (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::T_Heal (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 void item_health ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_health (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void health_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::health_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_megahealth_rot ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_megahealth_rot (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_Armor_Tier ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Armor_Tier (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Armor_Tier (Ent (I (OFS_PARM0)));
 }
 void armor_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::armor_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void impl_equipment_item ()
 {
-	float *const qg = qcvm->globals;
-	qc::impl_equipment_item (game::self (), Str (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::impl_equipment_item (game::self (), Str (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void VR_PickupObj_Enabled ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_PickupObj_Enabled (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_PickupObj_Enabled (Ent (I (OFS_PARM0)));
 }
 void VR_Armor_IsShard ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Armor_IsShard (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Armor_IsShard (Ent (I (OFS_PARM0)));
 }
 void VR_Armor_IsBetter ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Armor_IsBetter (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Armor_IsBetter (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
 }
 void VR_Armor_PointAtTorso ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Armor_PointAtTorso (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Armor_PointAtTorso (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
 }
 void VR_Armor_AtTorso ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Armor_AtTorso (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1), Ent (I(OFS_PARM2)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Armor_AtTorso (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1), Ent (I (OFS_PARM2)));
 }
 void VR_PickupObj_Return ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_PickupObj_Return (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_PickupObj_Return (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_PickupObj_Regen ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_PickupObj_Regen (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_PickupObj_Taken ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_PickupObj_Taken (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_PickupObj_Taken (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_Armor_LetGo ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Armor_LetGo (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Armor_LetGo (F (OFS_PARM0), Ent (I (OFS_PARM1)));
 }
 void VR_PickupObj_Holster ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_PickupObj_Holster (F(OFS_PARM0), Ent (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_PickupObj_Holster (F (OFS_PARM0), Ent (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void VR_Armor_HeldFrame ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Armor_HeldFrame (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Armor_HeldFrame (game::self (), F (OFS_PARM0), Ent (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void VR_PickupObj_WeaponTouch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_PickupObj_WeaponTouch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_PickupObj_Handtouch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_PickupObj_Handtouch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_PickupObj_Mark ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_PickupObj_Mark (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_PickupObj_Mark (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_PickupObj_Place ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_PickupObj_Place (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void impl_equipment_armor ()
 {
-	float *const qg = qcvm->globals;
-	qc::impl_equipment_armor (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::impl_equipment_armor (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void item_armor1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_armor1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_armor2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_armor2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_armorInv ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_armorInv (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_armorinv ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_armorinv ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void bound_other_ammo ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::bound_other_ammo ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_WeaponPickup_Centre ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_WeaponPickup_Centre (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_item_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_item_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_WeaponPickup_SetModel ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_WeaponPickup_SetModel (game::self (), Str (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_WeaponPickup_SetModel (game::self (), Str (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void impl_weapon_item ()
 {
-	float *const qg = qcvm->globals;
-	qc::impl_weapon_item (game::self (), Str (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::impl_weapon_item (game::self (), Str (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void weapon_shotgun ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_shotgun (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_supershotgun ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_supershotgun (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_nailgun ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_nailgun (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_supernailgun ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_supernailgun (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_grenadelauncher ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_grenadelauncher (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_rocketlauncher ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_rocketlauncher (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_lightning ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_lightning (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ammo_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ammo_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void PlacedItem ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::PlacedItem ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void forcegrabbable_item_reposition ()
 {
-	float *const qg = qcvm->globals;
-	qc::forcegrabbable_item_reposition (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::forcegrabbable_item_reposition (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void forcegrabbable_item_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::forcegrabbable_item_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MakeItemGrabbable ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MakeItemGrabbable (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void AfterPlacementAmmoBox ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AfterPlacementAmmoBox (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void AfterPlacementHealthBox ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AfterPlacementHealthBox (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void impl_item_ammo_pickup ()
 {
-	float *const qg = qcvm->globals;
-	qc::impl_item_ammo_pickup (game::self (), Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), QV(OFS_PARM5));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::impl_item_ammo_pickup (game::self (),
+	                           Str (I (OFS_PARM0)),
+	                           Str (I (OFS_PARM1)),
+	                           F (OFS_PARM2),
+	                           F (OFS_PARM3),
+	                           F (OFS_PARM4),
+	                           QV (OFS_PARM5));
+	QCPP_DONEG ();
 }
 void item_shells ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_shells (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_spikes ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_spikes (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_lava_spikes ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_lava_spikes (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_rockets ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_rockets (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_multi_rockets ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_multi_rockets (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_cells ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_cells (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_plasma ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_plasma (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void key_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::key_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_KeyStyle ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KeyStyle (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_KeyStyle (game::self ());
 }
 void key_setsounds ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::key_setsounds (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_key1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_key1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_key2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_key2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void sigil_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::sigil_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_sigil ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_sigil (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void powerup_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::powerup_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_artifact_invulnerability ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_artifact_invulnerability (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_artifact_envirosuit ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_artifact_envirosuit (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_artifact_invisibility ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_artifact_invisibility (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_artifact_super_damage ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_artifact_super_damage (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void Backpack_HasAmmo ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::Backpack_HasAmmo (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::Backpack_HasAmmo (Ent (I (OFS_PARM0)));
 }
 void BackpackTouch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::BackpackTouch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void backpack_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::backpack_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void DropBackpack ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::DropBackpack (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void Backpack_Setup ()
 {
-	float *const qg = qcvm->globals;
-	qc::Backpack_Setup (Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::Backpack_Setup (Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 } // namespace qct

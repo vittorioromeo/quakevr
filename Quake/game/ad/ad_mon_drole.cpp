@@ -256,8 +256,8 @@ constexpr game::StrImm progs_h_drole_mdl {68998}; // "progs/h_drole.mdl"
 constexpr game::StrImm progs_mon_drole_mdl {68997}; // "progs/mon_drole.mdl"
 constexpr game::StrImm was_decimated_by_a_drole_nl {69008}; // " was decimated by a Drole\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1268,21 +1268,21 @@ void ad_drole_standC30 ()
 	// self.ad_idlebusy = ad_FALSE;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
-	F(OFS_RETURN) = qbi::random();
-	if (F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
+	F (OFS_RETURN) = qbi::random ();
+	if (F (OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
 	{
 		// self.ad_idlebusy = ad_TRUE;
 		game::self ().set (&qfields::ad_idlebusy, G->TRUE_);
 		// self.lefty = random();
-		F(OFS_RETURN) = qbi::random();
-		game::self ().set (&qfields::lefty, F(OFS_RETURN));
+		F (OFS_RETURN) = qbi::random ();
+		game::self ().set (&qfields::lefty, F (OFS_RETURN));
 		// if (self.lefty < 0.3) self.think = ad_drole_standA1;
-		if (E(G->self)->lefty < 0.300000012f)
+		if (E (G->self)->lefty < 0.300000012f)
 		{
 			game::self ().set (&qfields::think, G->ad_drole_standA1);
 			// else if (self.lefty < 0.6) self.think = ad_drole_standB1;
 		}
-		else if (E(G->self)->lefty < 0.600000024f)
+		else if (E (G->self)->lefty < 0.600000024f)
 		{
 			game::self ().set (&qfields::think, G->ad_drole_standB1);
 			// else self.think = ad_drole_standC1;
@@ -1293,7 +1293,7 @@ void ad_drole_standC30 ()
 			// ad_ai_stand();
 		}
 	}
-	qc::ad_ai_stand();
+	qc::ad_ai_stand ();
 	// };
 }
 
@@ -1553,14 +1553,14 @@ void ad_drole_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_run);
 	// if (self.ad_attack_rage) ad_drole_rage1();
-	if (E(G->self)->ad_attack_rage != 0.0f)
+	if (E (G->self)->ad_attack_rage != 0.0f)
 	{
-		qc::ad_drole_rage1();
+		qc::ad_drole_rage1 ();
 		// };
 		return;
 	}
 	// else ad_drole_run1();
-	qc::ad_drole_run1();
+	qc::ad_drole_run1 ();
 	// };
 }
 
@@ -1570,61 +1570,61 @@ void ad_drole_claw (float ad_side)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_claw);
 	float ad_ldmg;
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (!self.enemy) return;
-	if (!E(G->self)->enemy)
+	if (!E (G->self)->enemy)
 	{
 		return;
 	}
 	// if (self.health < 1) return;
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
 	// VR_MeleeArc_TurnBegin(); ad_ai_face (); VR_MeleeArc_TurnEnd(); // AD support: melee arc: the swing's turn held (fight.qc)      // Turn towards enemy target
-	qc::VR_MeleeArc_TurnBegin(game::self ());
-	qc::ad_ai_face(game::self ());
-	qc::VR_MeleeArc_TurnEnd(game::self ());
+	qc::VR_MeleeArc_TurnBegin (game::self ());
+	qc::ad_ai_face (game::self ());
+	qc::VR_MeleeArc_TurnEnd (game::self ());
 	// ad_ai_damagebreakable(50);   // Damage any breakables
-	qc::ad_ai_damagebreakable(50.0f);
+	qc::ad_ai_damagebreakable (50.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEDROLE1,ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE) // AD support: reach and melee arc (fight.qc VR_MeleeBlow)
-	F(OFS_RETURN) = qc::ad_ai_checkmelee(game::self (), G->VR_GREN_BOUNCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	t0 = QI(!qc::VR_MeleeBlow(game::self (), F(OFS_RETURN), float(ad_side != 0.0f), G->cVR_OffHand));
+	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), G->VR_GREN_BOUNCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = QI (!qc::VR_MeleeBlow (game::self (), F (OFS_RETURN), float (ad_side != 0.0f), G->cVR_OffHand));
 	// || !self.enemy.takedamage) {
 	if (!t0)
 	{
-		t1 = QI(!E(E(G->self)->enemy)->takedamage);
+		t1 = QI (!E (E (G->self)->enemy)->takedamage);
 	}
-	if (QF(t0) || QF(t1))
+	if (QF (t0) || QF (t1))
 	{
 		// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, qstr::drole_swipe_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->TRUE_, qstr::drole_swipe_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// if (random() < 0.5) sound (self, ad_CHAN_WEAPON, "drole/strike1.wav", 1, ad_ATTN_NORM);
-	t0 = QI(qbi::random() < 0.5f);
+	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self, G->TRUE_, qstr::drole_strike1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->TRUE_, qstr::drole_strike1_wav, 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_WEAPON, "drole/strike2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, qstr::drole_strike2_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->TRUE_, qstr::drole_strike2_wav, 1.0f, G->TRUE_);
 		// ad_ldmg = 12 + 6*random();
 	}
-	t0 = QI(6.0f * qbi::random());
-	ad_ldmg = 12.0f + QF(t0);
+	t0 = QI (6.0f * qbi::random ());
+	ad_ldmg = 12.0f + QF (t0);
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
-	qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_side);
+	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_side);
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
-	if (E(G->self)->ad_poisonous != 0.0f)
+	if (E (G->self)->ad_poisonous != 0.0f)
 	{
-		qc::ad_PoisonDeBuff(Ent (QI(E(G->self)->enemy.bits ())));
+		qc::ad_PoisonDeBuff (Ent (QI (E (G->self)->enemy.bits ())));
 	}
 	// };
 }
@@ -1636,12 +1636,12 @@ void ad_drole_charge (Ent self, float ad_ragespd)
 	// if (self.ad_attack_rage) ad_ai_charge(ad_ragespd);
 	if (self->ad_attack_rage != 0.0f)
 	{
-		qc::ad_ai_charge(self, ad_ragespd);
+		qc::ad_ai_charge (self, ad_ragespd);
 		// }
 		return;
 	}
 	// else ad_ai_charge(rint(ad_ragespd*0.7));
-	qc::ad_ai_charge(self, qbi::rint(ad_ragespd * 0.699999988f));
+	qc::ad_ai_charge (self, qbi::rint (ad_ragespd * 0.699999988f));
 	// }
 }
 
@@ -1812,21 +1812,21 @@ void ad_drole_clawR16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR16);
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	bool t0;
 	// void() ad_drole_clawR16 = [ $clawR16, ad_drole_run ] {ad_drole_charge(28);
 	game::self ().state (152.0f, G->ad_drole_run);
-	qc::ad_drole_charge(self, 28.0f);
+	qc::ad_drole_charge (self, 28.0f);
 	// if (random() < 0.5 && ad_ai_checkmelee(ad_MONAI_MELEEDROLE2, ad_MONAI_MELEEZTALL) &&
-	t0 = qbi::random() < 0.5f && qc::ad_ai_checkmelee(self, G->MIN_CHARMER_DISTANCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, G->MIN_CHARMER_DISTANCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	if (t0)
 	{
 		// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawL1();
-		t1 = QI(E(self->enemy)->health > 0.0f);
+		t1 = QI (E (self->enemy)->health > 0.0f);
 	}
-	if ((t0 && QF(t1)) && qc::ad_visible(self, self->enemy))
+	if ((t0 && QF (t1)) && qc::ad_visible (self, self->enemy))
 	{
-		qc::ad_drole_clawL1(self);
+		qc::ad_drole_clawL1 (self);
 	}
 	// };
 }
@@ -1998,21 +1998,21 @@ void ad_drole_clawL16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL16);
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	bool t0;
 	// void() ad_drole_clawL16 = [ $clawL16, ad_drole_run ] {ad_drole_charge(28);
 	game::self ().state (168.0f, G->ad_drole_run);
-	qc::ad_drole_charge(self, 28.0f);
+	qc::ad_drole_charge (self, 28.0f);
 	// if (random() < 0.5 && ad_ai_checkmelee(ad_MONAI_MELEEDROLE2, ad_MONAI_MELEEZTALL) &&
-	t0 = qbi::random() < 0.5f && qc::ad_ai_checkmelee(self, G->MIN_CHARMER_DISTANCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, G->MIN_CHARMER_DISTANCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	if (t0)
 	{
 		// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawR1();
-		t1 = QI(E(self->enemy)->health > 0.0f);
+		t1 = QI (E (self->enemy)->health > 0.0f);
 	}
-	if ((t0 && QF(t1)) && qc::ad_visible(self, self->enemy))
+	if ((t0 && QF (t1)) && qc::ad_visible (self, self->enemy))
 	{
-		qc::ad_drole_clawR1(self);
+		qc::ad_drole_clawR1 (self);
 	}
 	// };
 }
@@ -2023,15 +2023,15 @@ void ad_drole_melee ()
 	const FnFrame frame (fnum::ad_drole_melee);
 	bool t0;
 	// if (random() < 0.5) ad_drole_clawR1();
-	t0 = qbi::random() < 0.5f;
+	t0 = qbi::random () < 0.5f;
 	if (t0)
 	{
-		qc::ad_drole_clawR1(game::self ());
+		qc::ad_drole_clawR1 (game::self ());
 		// };
 		return;
 	}
 	// else ad_drole_clawL1();
-	qc::ad_drole_clawL1(game::self ());
+	qc::ad_drole_clawL1 (game::self ());
 	// };
 }
 
@@ -2094,8 +2094,8 @@ void ad_drole_fire (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_avel, v0;
 	// if (VR_AimCone_Wait(ad_drole_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(self, G->ad_drole_fire, G->TRUE_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_AimCone_Wait (self, G->ad_drole_fire, G->TRUE_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -2115,15 +2115,15 @@ void ad_drole_fire (Ent self)
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
+	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize((self.ad_attack_track + '0 0 -8') - ad_org);
-	ad_dir = qbi::normalize((self->ad_attack_track + glm::vec3(0.0f, 0.0f, -8.0f)) - ad_org);
+	ad_dir = qbi::normalize ((self->ad_attack_track + glm::vec3 (0.0f, 0.0f, -8.0f)) - ad_org);
 	// ad_avel = ad_avel = ad_vecrand(100,200,ad_FALSE);
-	QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
-	ad_avel = QV(OFS_RETURN);
-	ad_avel = QV(OFS_RETURN);
+	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand));
+	ad_avel = QV (OFS_RETURN);
+	ad_avel = QV (OFS_RETURN);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_DROLE, self.ad_attack_speed);
-	qc::ad_Launch_Missile(self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_DROLE, self->ad_attack_speed);
+	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_DROLE, self->ad_attack_speed);
 	// };
 }
 
@@ -2136,10 +2136,10 @@ void ad_drole_magic1 (Ent self)
 	// void() ad_drole_magic1 = [ $magic1, ad_drole_magic2 ] {
 	self.state (100.0f, G->ad_drole_magic2);
 	// self.ad_attack_track = self.enemy.origin;
-	v0 = E(self->enemy)->origin;
+	v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// sound(self, ad_CHAN_WEAPON, "drole/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::drole_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::drole_fire_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -2290,24 +2290,24 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_pain);
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
+	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (self.ad_attack_rage) sound (self, ad_CHAN_VOICE, "drole/enrage.wav", 0.5, ad_ATTN_NORM);
 		if (self->ad_attack_rage != 0.0f)
 		{
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::drole_enrage_wav, 0.5f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::drole_enrage_wav, 0.5f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1) ad_drole_pain1 ();
 		}
 		if (self->ad_pain_check == 1.0f)
 		{
-			qc::ad_drole_pain1(self);
+			qc::ad_drole_pain1 (self);
 			// };
 			return;
 		}
@@ -2319,7 +2319,7 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_drole_pain1 ();
-			qc::ad_drole_pain1(self);
+			qc::ad_drole_pain1 (self);
 		}
 		// };
 	}
@@ -2351,7 +2351,7 @@ void ad_drole_death3 ()
 	const FnFrame frame (fnum::ad_drole_death3);
 	// void() ad_drole_death3 = [ $death3, ad_drole_death4 ] {ad_monster_check_gib();
 	game::self ().state (171.0f, G->ad_drole_death4);
-	qc::ad_monster_check_gib();
+	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT;};
 	game::self ().set (&qfields::solid, 0.0f);
 }
@@ -2571,14 +2571,14 @@ void ad_drole_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_die);
 	// ad_monster_death_precheck();
-	qc::ad_monster_death_precheck();
+	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "drole/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::drole_death_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::drole_death_wav, 1.0f, G->TRUE_);
 		// ad_drole_death1 ();
-		qc::ad_drole_death1();
+		qc::ad_drole_death1 ();
 	}
 	// };
 }
@@ -2590,8 +2590,8 @@ void ad_monster_drole ()
 	const FnFrame frame (fnum::ad_monster_drole);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -2647,7 +2647,7 @@ void ad_monster_drole ()
 	if (self->ad_poisonous != 0.0f)
 	{
 		// ad_precache_poisongibs();   // precache gibs
-		qc::ad_precache_poisongibs();
+		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_DROLEGRN); // growing poisonball
@@ -2684,7 +2684,7 @@ void ad_monster_drole ()
 	// self.ad_blockudeath = ad_TRUE;   // no humanoid death sound
 	self.set (&qfields::ad_blockudeath, G->TRUE_);
 	// self.ad_attack_offset = '0 0 34';  // Middle of chest
-	self.set (&qfields::ad_attack_offset, glm::vec3(0.0f, 0.0f, 34.0f));
+	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 34.0f));
 	// self.ad_deathstring = " was decimated by a Drole\n";
 	self.set (&qfields::ad_deathstring, qstr::was_decimated_by_a_drole_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
@@ -2718,7 +2718,7 @@ void ad_monster_drole ()
 	// self.ad_classmove = ad_MON_MOVEWALK;
 	self.set (&qfields::ad_classmove, G->TRUE_);
 	// ad_monster_start();
-	qc::ad_monster_start();
+	qc::ad_monster_start ();
 	// };
 }
 } // namespace qc
@@ -2728,1256 +2728,1256 @@ namespace qct
 {
 void ad_drole_standA1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA25 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA25 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA26 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA26 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA27 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA27 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA28 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA28 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA29 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA29 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standA30 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standA30 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB25 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB25 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB26 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB26 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB27 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB27 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB28 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB28 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB29 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB29 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB30 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB30 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB31 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB31 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB32 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB32 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB33 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB33 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB34 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB34 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB35 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB35 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB36 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB36 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB37 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB37 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB38 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB38 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB39 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB39 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standB40 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standB40 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC25 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC25 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC26 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC26 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC27 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC27 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC28 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC28 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC29 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC29 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_standC30 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_standC30 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_walk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_walk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_walk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_walk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_walk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_walk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_walk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_walk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rage1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rage1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rage2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rage2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rage3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rage3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rage4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rage4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rage5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rage5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rage6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rage6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rage7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rage7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rage8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rage8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_run1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_run1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_run2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_run2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_run3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_run3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_run4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_run4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_run5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_run5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_run6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_run6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_run7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_run7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_run8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_run8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_run ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_run ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_claw ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_drole_claw (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_drole_claw (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_drole_charge ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_drole_charge (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_drole_charge (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_drole_clawR1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawR16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawR16 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_clawL16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_clawL16 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_melee ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_melee ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rocket1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rocket1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rocket2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rocket2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rocket3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rocket3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_rocket4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_rocket4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_fire (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_magic1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_magic1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_magic2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_magic2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_magic3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_magic3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_magic4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_magic4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_magic5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_magic5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_magic6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_magic6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_magic7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_magic7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_magic8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_magic8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_magic9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_magic9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_pain1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_pain1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_pain2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_pain2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_pain3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_pain3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_pain4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_pain4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_pain5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_pain5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_pain6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_pain6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_drole_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_drole_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void ad_drole_death1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death25 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death25 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_death26 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_death26 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_drole_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_drole_die ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_drole ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_drole ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

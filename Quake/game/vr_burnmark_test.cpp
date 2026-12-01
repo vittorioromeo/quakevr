@@ -49,8 +49,8 @@ constexpr game::StrImm vr_permdecal_info_nl_save_bm {58735}; // "vr_permdecal_in
 constexpr game::StrImm vr_permdecal_info_nl_screenshot_nl {58737}; // "vr_permdecal_info\nscreenshot\n"
 constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -66,7 +66,7 @@ void VR_BurnMark_TestFrame ()
 	float ask, t0;
 	int p, t1;
 	// float ask = cvar_hget(cvarh_vr_burnmark_test);
-	ask = qbi::cvar_hget(G->cvarh_vr_burnmark_test);
+	ask = qbi::cvar_hget (G->cvarh_vr_burnmark_test);
 	// if(ask > 0)
 	if (ask > 0.0f)
 	{
@@ -82,7 +82,7 @@ void VR_BurnMark_TestFrame ()
 		bi::localcmd (qstr::vr_mock_look_0_0_nl);
 	}
 	// if(!vr_bmt_case)
-	if (!QI(G->vr_bmt_case))
+	if (!QI (G->vr_bmt_case))
 	{
 		// return;
 		return;
@@ -100,15 +100,15 @@ void VR_BurnMark_TestFrame ()
 	// p.movetype = MOVETYPE_NOCLIP;
 	Ent (p).set (&qfields::movetype, G->FL_CLIENT_);
 	// p.velocity = '0 0 0';
-	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags | FL_GODMODE;
-	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// setorigin(p, VR_BMT_EYE - p.view_ofs);
-	bi::setorigin (Ent (p), G->VR_BMT_EYE_ - E(p)->view_ofs);
+	bi::setorigin (Ent (p), G->VR_BMT_EYE_ - E (p)->view_ofs);
 	// p.angles = '0 270 0';
-	Ent (p).set (&qfields::angles, glm::vec3(0.0f, 270.0f, 0.0f));
+	Ent (p).set (&qfields::angles, glm::vec3 (0.0f, 270.0f, 0.0f));
 	// p.v_angle = '0 270 0';
-	Ent (p).set (&qfields::v_angle, glm::vec3(0.0f, 270.0f, 0.0f));
+	Ent (p).set (&qfields::v_angle, glm::vec3 (0.0f, 270.0f, 0.0f));
 	// p.fixangle = TRUE;
 	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// if(vr_bmt_frame == VR_BMT_FRAME_GIVE)
@@ -145,7 +145,7 @@ void VR_BurnMark_TestFrame ()
 	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_SAVE_) && (ask == 0.0f))
 	{
 		// bprint(sprintf("burnmark: %g: cells %g\n", vr_bmt_case, p.ammo_cells));
-		bi::bprint (bi::sprintf (qstr::burnmark_g_cells_g_nl, G->vr_bmt_case, E(p)->ammo_cells));
+		bi::bprint (bi::sprintf (qstr::burnmark_g_cells_g_nl, G->vr_bmt_case, E (p)->ammo_cells));
 		// localcmd("vr_permdecal_info\nsave bm_test\n");
 		bi::localcmd (qstr::vr_permdecal_info_nl_save_bm);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_LOAD && ask == 0)
@@ -183,7 +183,7 @@ void VR_BurnMark_TestFrame ()
 			// vr_bmt_mark = spawn();
 			G->vr_bmt_mark = Ent (bi::spawn ().ofs ());
 			// setorigin(vr_bmt_mark, VR_BMT_SPOT - '0 0 16');
-			bi::setorigin (G->vr_bmt_mark, glm::vec3(-400.0f, -480.0f, 54.0f));
+			bi::setorigin (G->vr_bmt_mark, glm::vec3 (-400.0f, -480.0f, 54.0f));
 			// vr_bmt_caster = spawn();
 			G->vr_bmt_caster = Ent (bi::spawn ().ofs ());
 			// vr_bmt_caster.classname = "monster_shambler";
@@ -191,20 +191,20 @@ void VR_BurnMark_TestFrame ()
 			// vr_bmt_caster.flags = FL_MONSTER;
 			G->vr_bmt_caster.set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_bmt_caster, VR_BMT_EYE - '0 0 40');
-			bi::setorigin (G->vr_bmt_caster, glm::vec3(-400.0f, -350.0f, 30.0f));
+			bi::setorigin (G->vr_bmt_caster, glm::vec3 (-400.0f, -350.0f, 30.0f));
 			// vr_bmt_caster.enemy = vr_bmt_mark;
 			G->vr_bmt_caster.set (&qfields::enemy, G->vr_bmt_mark);
 		}
 		// if(vr_bmt_frame - VR_BMT_FRAME_FIRE == floor((vr_bmt_frame - VR_BMT_FRAME_FIRE) / 7) * 7)
 		t0 = G->vr_bmt_frame - G->VR_BMT_FRAME_FIRE_;
-		t1 = QI(qbi::floor((G->vr_bmt_frame - G->VR_BMT_FRAME_FIRE_) / 7.0f) * 7.0f);
-		if (t0 == QF(t1))
+		t1 = QI (qbi::floor ((G->vr_bmt_frame - G->VR_BMT_FRAME_FIRE_) / 7.0f) * 7.0f);
+		if (t0 == QF (t1))
 		{
 			// entity oself = self;
 			// self = vr_bmt_caster;
 			const SelfScope selfScope (G->vr_bmt_caster);
 			// CastLightning();
-			qc::CastLightning();
+			qc::CastLightning ();
 			// self = oself;
 		}
 		// };
@@ -217,9 +217,9 @@ namespace qct
 {
 void VR_BurnMark_TestFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_BurnMark_TestFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

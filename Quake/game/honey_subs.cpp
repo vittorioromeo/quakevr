@@ -32,8 +32,8 @@ namespace qstr
 constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
 constexpr game::StrImm no_time_is_defined {62968}; // "No time is defined!"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -48,7 +48,7 @@ void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn fu
 	const FnFrame frame (fnum::SUB_CalcMove_time);
 	glm::vec3 vdestdelta, v0;
 	// if(!traveltime)
-	if (!QI(traveltime))
+	if (!QI (traveltime))
 	{
 		// objerror("No time is defined!");
 		bi::objerror (qstr::no_time_is_defined);
@@ -60,10 +60,10 @@ void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn fu
 	// self.think = SUB_CalcMoveDone;
 	self.set (&qfields::think, G->SUB_CalcMoveDone);
 	// if(tdest == self.origin)
-	if (qveq(tdest, self->origin))
+	if (qveq (tdest, self->origin))
 	{
 		// self.velocity = '0 0 0';
-		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.nextthink = self.ltime + traveltime;
 		self.set (&qfields::nextthink, self->ltime + traveltime);
 		// return;
@@ -88,7 +88,7 @@ void SUB_Activate (Ent e)
 	// self = e;
 	const SelfScope selfScope (e);
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self = tmp;
 	// }
 }
@@ -112,20 +112,20 @@ namespace qct
 {
 void SUB_CalcMove_time ()
 {
-	float *const qg = qcvm->globals;
-	qc::SUB_CalcMove_time (game::self (), QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SUB_CalcMove_time (game::self (), QV (OFS_PARM0), F (OFS_PARM1), game::Fn (I (OFS_PARM2)));
+	QCPP_DONEG ();
 }
 void SUB_Activate ()
 {
-	float *const qg = qcvm->globals;
-	qc::SUB_Activate (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SUB_Activate (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void DelayCenterprint_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::DelayCenterprint_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

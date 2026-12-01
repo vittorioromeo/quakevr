@@ -43,8 +43,8 @@ constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm starting_disabled_with_no_targetname_nl {68419}; // "......... Starting DISABLED with no targetname!\n"
 constexpr game::StrImm starting_off_with_no_targetname_nl {68420}; // "......... Starting OFF with no targetname!\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -87,14 +87,14 @@ void ad_func_pswitch_return (Ent self)
 			// self.ad_presstimersound = time + 1;
 			self.set (&qfields::ad_presstimersound, G->time + 1.0f);
 			// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-			qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
 		}
 		// self.ltime = time;
 		self.set (&qfields::ltime, G->time);
 		// self.state = ad_STATE_MOVING;
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// ad_SUB_CalcMove (self.pos1, self.speed, ad_func_pswitch_ready);
-		qc::ad_SUB_CalcMove(self, self->pos1, self->speed, G->ad_func_pswitch_ready);
+		qc::ad_SUB_CalcMove (self, self->pos1, self->speed, G->ad_func_pswitch_ready);
 	}
 	// };
 }
@@ -106,14 +106,14 @@ void ad_func_pswitch_finished ()
 	const FnFrame frame (fnum::ad_func_pswitch_finished);
 	const Ent self = game::self ();
 	// if (self.message != "") {
-	if (QI(QCPP_SNE(self->message, qstr::empty)))
+	if (QI (QCPP_SNE (self->message, qstr::empty)))
 	{
 		// msg_entity = self;
 		G->msg_entity = G->self;
 		// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
-		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_CELLS_);
+		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_CELLS_);
 		// WriteString (ad_MSG_ALL, self.message);
-		qc::WriteString(G->VR_ATT_DAGGER_, self->message);
+		qc::WriteString (G->VR_ATT_DAGGER_, self->message);
 		// if (self.wait < 0) self.message = "";
 		if (self->wait < 0.0f)
 		{
@@ -121,10 +121,10 @@ void ad_func_pswitch_finished ()
 		}
 		// if (self.target != "") {
 	}
-	if (QI(QCPP_SNE(self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, qstr::empty)))
 	{
 		// ad_trigger_strs(self.target, world);
-		qc::ad_trigger_strs(self->target, G->world);
+		qc::ad_trigger_strs (self->target, G->world);
 		// if (self.wait < 0) self.target = "";
 		if (self->wait < 0.0f)
 		{
@@ -171,14 +171,14 @@ void ad_func_pswitch_use (Ent self)
 			// self.ad_presstimersound = time + 1;
 			self.set (&qfields::ad_presstimersound, G->time + 1.0f);
 			// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-			qc::sound(self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 		}
 		// self.ltime = time;
 		self.set (&qfields::ltime, G->time);
 		// self.state = ad_STATE_MOVING;
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_pswitch_finished);
-		qc::ad_SUB_CalcMove(self, self->pos2, self->speed, G->ad_func_pswitch_finished);
+		qc::ad_SUB_CalcMove (self, self->pos2, self->speed, G->ad_func_pswitch_finished);
 		// };
 		return;
 	}
@@ -245,7 +245,7 @@ void ad_func_pswitch_off (Ent self)
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// setorigin(self, self.pos1);
 	bi::setorigin (self, self->pos1);
 	// self.state = ad_STATE_UP;
@@ -266,50 +266,50 @@ void ad_func_pressureswitch ()
 	int t1;
 	glm::vec3 v0, v1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys(game::self ()) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_check_bmodel_keys (game::self ()) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
-	if (QCPP_SEQ(E(G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
 	{
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// if (self.sounds == 0) self.noise = "buttons/airbut1.wav";
-	switch (qcpp_case(E(G->self)->sounds))
+	switch (qcpp_case (E (G->self)->sounds))
 	{
-	case 0:
-		game::self ().set (&qfields::noise, qstr::buttons_airbut1_wav);
-		// else if (self.sounds == 1) self.noise = "buttons/switch21.wav";
-		break;
-	case 1:
-		game::self ().set (&qfields::noise, qstr::buttons_switch21_wav);
-		// else if (self.sounds == 2) self.noise = "buttons/switch02.wav";
-		break;
-	case 2:
-		game::self ().set (&qfields::noise, qstr::buttons_switch02_wav);
-		// else if (self.sounds == 3) self.noise = "buttons/switch04.wav";
-		break;
-	case 3:
-		game::self ().set (&qfields::noise, qstr::buttons_switch04_wav);
-		// else if (self.sounds == 4) self.noise = ad_SOUND_EMPTY;
-		break;
-	case 4:
-		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
-		break;
+		case 0:
+			game::self ().set (&qfields::noise, qstr::buttons_airbut1_wav);
+			// else if (self.sounds == 1) self.noise = "buttons/switch21.wav";
+			break;
+		case 1:
+			game::self ().set (&qfields::noise, qstr::buttons_switch21_wav);
+			// else if (self.sounds == 2) self.noise = "buttons/switch02.wav";
+			break;
+		case 2:
+			game::self ().set (&qfields::noise, qstr::buttons_switch02_wav);
+			// else if (self.sounds == 3) self.noise = "buttons/switch04.wav";
+			break;
+		case 3:
+			game::self ().set (&qfields::noise, qstr::buttons_switch04_wav);
+			// else if (self.sounds == 4) self.noise = ad_SOUND_EMPTY;
+			break;
+		case 4:
+			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+			break;
 	}
 	// precache_sound (self.noise);
-	bi::precache_sound (E(G->self)->noise);
+	bi::precache_sound (E (G->self)->noise);
 	// if (self.noise1 == "") self.noise1 = self.noise;
-	if (QCPP_SEQ(E(G->self)->noise1, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise1, qstr::empty))
 	{
-		game::self ().set (&qfields::noise1, E(G->self)->noise);
+		game::self ().set (&qfields::noise1, E (G->self)->noise);
 	}
 	// precache_sound (self.noise1);
-	bi::precache_sound (E(G->self)->noise1);
+	bi::precache_sound (E (G->self)->noise1);
 	// ad_trigger_bmodel_volume(1);
-	qc::ad_trigger_bmodel_volume(game::self (), 1.0f);
+	qc::ad_trigger_bmodel_volume (game::self (), 1.0f);
 	// self.ad_classtype = ad_CT_FUNCPSWITCH;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCPSWITCH);
 	// self.ad_classgroup = ad_CG_FUNCMOVER;
@@ -317,18 +317,18 @@ void ad_func_pressureswitch ()
 	// self.ad_bsporigin = ad_TRUE;
 	game::self ().set (&qfields::ad_bsporigin, G->TRUE_);
 	// self.mdl = self.model;
-	game::self ().set (&qfields::mdl, E(G->self)->model);
+	game::self ().set (&qfields::mdl, E (G->self)->model);
 	// self.movedir = '0 0 -1';
-	game::self ().set (&qfields::movedir, glm::vec3(0.0f, 0.0f, -1.0f));
+	game::self ().set (&qfields::movedir, glm::vec3 (0.0f, 0.0f, -1.0f));
 	// self.angles = '0 0 0';
-	game::self ().set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if (!self.speed) self.speed = 40;
-	if (!QI(E(G->self)->speed))
+	if (!QI (E (G->self)->speed))
 	{
 		game::self ().set (&qfields::speed, 40.0f);
 	}
 	// if (!self.lip) self.lip = 4;
-	if (!QI(E(G->self)->lip))
+	if (!QI (E (G->self)->lip))
 	{
 		game::self ().set (&qfields::lip, 4.0f);
 	}
@@ -349,70 +349,70 @@ void ad_func_pressureswitch ()
 	// self.solid = ad_SOLID_BSP;
 	game::self ().set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	bi::setmodel (G->self, E(G->self)->mdl);
+	bi::setmodel (G->self, E (G->self)->mdl);
 	// self.pos1 = self.origin;
-	game::self ().set (&qfields::pos1, E(G->self)->origin);
+	game::self ().set (&qfields::pos1, E (G->self)->origin);
 	// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
-	v0 = E(G->self)->pos1;
-	v1 = E(G->self)->movedir;
-	v0 = v0 + (v1 * (qbi::fabs(qdot(E(G->self)->movedir, E(G->self)->size)) - E(G->self)->lip));
+	v0 = E (G->self)->pos1;
+	v1 = E (G->self)->movedir;
+	v0 = v0 + (v1 * (qbi::fabs (qdot (E (G->self)->movedir, E (G->self)->size)) - E (G->self)->lip));
 	game::self ().set (&qfields::pos2, v0);
 	// if (self.spawnflags & ad_BUTTON_STARTDIS && self.targetname == "") {
-	t0 = (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_);
-	t1 = QI(t0 != 0.0f);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_);
+	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->targetname, qstr::empty));
+		t1 = QI (QCPP_SEQ (E (G->self)->targetname, qstr::empty));
 	}
-	if (t0 && QF(t1))
+	if (t0 && QF (t1))
 	{
 		// dprint("\b[PSWITCH]\b Starting DISABLED with no targetname!\n");
 		bi::dprint (qstr::starting_disabled_with_no_targetname_nl);
 		// self.oldorigin = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-		QSETV3(G->self, fld::oldorigin, 523321, QV(OFS_RETURN));
+		QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
+		QSETV3 (G->self, fld::oldorigin, 523321, QV (OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide (G->self);
 		// return;
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF && self.targetname == "") {
-	t0 = (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	t1 = QI(t0 != 0.0f);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->targetname, qstr::empty));
+		t1 = QI (QCPP_SEQ (E (G->self)->targetname, qstr::empty));
 	}
-	if (t0 && QF(t1))
+	if (t0 && QF (t1))
 	{
 		// dprint("\b[PSWITCH]\b Starting OFF with no targetname!\n");
 		bi::dprint (qstr::starting_off_with_no_targetname_nl);
 		// self.oldorigin = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-		QSETV3(G->self, fld::oldorigin, 523341, QV(OFS_RETURN));
+		QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
+		QSETV3 (G->self, fld::oldorigin, 523341, QV (OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide (G->self);
 		// return;
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare(game::self ());
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop(game::self ());
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -423,14 +423,14 @@ void ad_func_pressureswitch ()
 	// self.ad_estate_use = ad_func_pswitch_use;
 	game::self ().set (&qfields::ad_estate_use, G->ad_func_pswitch_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
-		QCALLD(E(G->self)->ad_estate_off);
+		QCALLD (E (G->self)->ad_estate_off);
 		// };
 		return;
 	}
 	// else self.ad_estate_on();
-	QCALLD(E(G->self)->ad_estate_on);
+	QCALLD (E (G->self)->ad_estate_on);
 	// };
 }
 } // namespace qc
@@ -440,44 +440,44 @@ namespace qct
 {
 void ad_func_pswitch_ready ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_pswitch_ready (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_pswitch_return ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_pswitch_return (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_pswitch_finished ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_pswitch_finished ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_pswitch_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_pswitch_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_pswitch_on ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_pswitch_on (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_pswitch_off ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_pswitch_off (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_pressureswitch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_pressureswitch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

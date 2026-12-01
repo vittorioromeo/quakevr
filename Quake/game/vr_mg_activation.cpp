@@ -41,8 +41,8 @@ namespace qstr
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm info_player_coop {55342}; // "info_player_coop"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -55,7 +55,7 @@ void MG_MonsterBeginWalking ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterBeginWalking);
 	// if(self.health <= 0 || self.deadflag) return; // QVR: killed while it stood paused: its trigger never raises the body
-	if ((E(G->self)->health <= 0.0f) || E(G->self)->deadflag)
+	if ((E (G->self)->health <= 0.0f) || E (G->self)->deadflag)
 	{
 		return;
 	}
@@ -64,7 +64,7 @@ void MG_MonsterBeginWalking ()
 	// self.pausetime = 0;
 	game::self ().set (&qfields::pausetime, 0.0f);
 	// self.th_walk();
-	QCALLD(E(G->self)->th_walk);
+	QCALLD (E (G->self)->th_walk);
 	// };
 }
 
@@ -75,11 +75,11 @@ float MG_MonsterStartPaused ()
 	const FnFrame frame (fnum::MG_MonsterStartPaused);
 	float t0, t1;
 	// if(!(MG_WorldCampaign() && (self.spawnflags & 4096))) return FALSE;
-	t0 = qc::MG_WorldCampaign();
+	t0 = qc::MG_WorldCampaign ();
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = (float)((int)E(G->self)->spawnflags & (int)4096.0f);
+		t1 = (float)((int)E (G->self)->spawnflags & (int)4096.0f);
 	}
 	if (!(t0 && t1))
 	{
@@ -88,7 +88,7 @@ float MG_MonsterStartPaused ()
 	// self.pausetime = 99999999;
 	game::self ().set (&qfields::pausetime, 100000000.0f);
 	// self.th_stand();
-	QCALLD(E(G->self)->th_stand);
+	QCALLD (E (G->self)->th_stand);
 	// self.use = MG_MonsterBeginWalking;
 	game::self ().set (&qfields::use, G->MG_MonsterBeginWalking);
 	// return TRUE;
@@ -105,25 +105,25 @@ void MG_MonsterRunStart ()
 	// entity oldact = activator;
 	oldact = G->activator.ofs ();
 	// activator = self.MG_monster_activator;
-	G->activator = E(G->self)->MG_monster_activator;
+	G->activator = E (G->self)->MG_monster_activator;
 	// self.MG_monster_start();
-	QCALLD(E(G->self)->MG_monster_start);
+	QCALLD (E (G->self)->MG_monster_start);
 	// if(MGH_Active()) MGH_MarkMonster();
-	t0 = QI(qc::MGH_Active() != 0.0f);
+	t0 = QI (qc::MGH_Active () != 0.0f);
 	if (t0)
 	{
-		qc::MGH_MarkMonster(game::self ());
+		qc::MGH_MarkMonster (game::self ());
 	}
 	// if((self.spawnflags & 4) && (self.spawnflags & 8)) monster_use();
-	t0 = QI((float)((int)E(G->self)->spawnflags & (int)4.0f));
-	t1 = QF(t0) != 0.0f;
-	if (QI(t1))
+	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)4.0f));
+	t1 = QF (t0) != 0.0f;
+	if (QI (t1))
 	{
-		t1 = (float)((int)E(G->self)->spawnflags & (int)8.0f);
+		t1 = (float)((int)E (G->self)->spawnflags & (int)8.0f);
 	}
-	if (QF(t0) && t1)
+	if (QF (t0) && t1)
 	{
-		qc::monster_use(game::self ());
+		qc::monster_use (game::self ());
 	}
 	// activator = oldact;
 	G->activator = Ent (oldact);
@@ -136,7 +136,7 @@ void MG_MonsterActivate (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterActivate);
 	// if(!self.MG_deferred) return;
-	if (!QI(self->MG_deferred))
+	if (!QI (self->MG_deferred))
 	{
 		return;
 	}
@@ -155,11 +155,11 @@ void MG_MonsterActivate (Ent self)
 	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
 	// spawn_tdeath(self.origin, self);
-	qc::spawn_tdeath(self->origin, self);
+	qc::spawn_tdeath (self->origin, self);
 	// if(self.spawnflags & 16) spawn_tfog(self.origin);
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
-		qc::spawn_tfog(self->origin);
+		qc::spawn_tfog (self->origin);
 	}
 	// self.think = MG_MonsterRunStart;
 	self.set (&qfields::think, G->MG_MonsterRunStart);
@@ -175,13 +175,13 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	const FnFrame frame (fnum::MG_MonsterPrepare);
 	float t0;
 	// if(MG3_RuneRemoved()) return TRUE; // Dawn of the Machine: not with this many runes (every monster's start)
-	t0 = qc::MG3_RuneRemoved(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::MG3_RuneRemoved (self) != 0.0f;
+	if (QI (t0))
 	{
 		return G->TRUE_;
 	}
 	// if(!MG_WorldCampaign() || !(self.spawnflags & 4)) return FALSE;
-	if (!qc::MG_WorldCampaign() || !(float)((int)self->spawnflags & (int)4.0f))
+	if (!qc::MG_WorldCampaign () || !(float)((int)self->spawnflags & (int)4.0f))
 	{
 		return 0.0f;
 	}
@@ -227,22 +227,22 @@ void MG_KillTarget (Ent t)
 	const FnFrame frame (fnum::MG_KillTarget);
 	float t0, t1;
 	// if(t.MG_deferred) MG_MonsterKillDeferred(t, activator);
-	if (E(t)->MG_deferred != 0.0f)
+	if (E (t)->MG_deferred != 0.0f)
 	{
-		qc::MG_MonsterKillDeferred(t, G->activator);
+		qc::MG_MonsterKillDeferred (t, G->activator);
 		// };
 		return;
 	}
 	// else if(t.flags & FL_MONSTER && t.health > 0) Killed(t, activator);
-	t0 = (float)((int)E(t)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (t)->flags & (int)G->FL_MONSTER_);
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = E(t)->health > 0.0f;
+		t1 = E (t)->health > 0.0f;
 	}
 	if (t0 && t1)
 	{
-		qc::Killed(t, G->activator);
+		qc::Killed (t, G->activator);
 		// };
 		return;
 	}
@@ -257,7 +257,7 @@ void MG_MonsterKillDeferred (Ent m, Ent)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterKillDeferred);
 	// if(!m.MG_deferred) return;
-	if (!QI(E(m)->MG_deferred))
+	if (!QI (E (m)->MG_deferred))
 	{
 		return;
 	}
@@ -266,7 +266,7 @@ void MG_MonsterKillDeferred (Ent m, Ent)
 	// killed_monsters++;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);
-	qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 	// remove(m);
 	bi::remove (m);
 	// };
@@ -285,8 +285,9 @@ void MG_CoopActivate (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!s) break;
-		if (QCPP_SEQ(E(s)->targetname, self->target))
+		if (!s)
+			break;
+		if (QCPP_SEQ (E (s)->targetname, self->target))
 		{
 			ternary = 73.0f;
 		}
@@ -310,13 +311,13 @@ void trigger_activate_coop_spawns (Ent self)
 	const FnFrame frame (fnum::trigger_activate_coop_spawns);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if(!coop) { remove(self); return; }
-	if (!QI(G->coop))
+	if (!QI (G->coop))
 	{
 		bi::remove (self);
 		return;
@@ -332,54 +333,54 @@ namespace qct
 {
 void MG_MonsterBeginWalking ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_MonsterBeginWalking ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_MonsterStartPaused ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_MonsterStartPaused ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG_MonsterStartPaused ();
 }
 void MG_MonsterRunStart ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_MonsterRunStart ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_MonsterActivate ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_MonsterActivate (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_MonsterPrepare ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_MonsterPrepare (game::self (), game::Fn (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG_MonsterPrepare (game::self (), game::Fn (I (OFS_PARM0)));
 }
 void MG_KillTarget ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG_KillTarget (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG_KillTarget (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void MG_MonsterKillDeferred ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG_MonsterKillDeferred (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG_MonsterKillDeferred (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void MG_CoopActivate ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_CoopActivate (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_activate_coop_spawns ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_activate_coop_spawns (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

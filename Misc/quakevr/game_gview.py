@@ -29,18 +29,21 @@ GAME = os.path.join(TREE, "Quake", "game")
 VIEWS = os.path.join(GAME, "gview")
 CHECK = os.path.join(GAME, "game_gview_check.cpp")
 
-MEMBER = re.compile(r"^\t(\S+) ([A-Za-z_]\w*)((?:\[\d+\])*);(?: // (\d+))?")
+# (any spacing: the game files are clang-formatted; an #include indented inside an #if is still one)
+MEMBER = re.compile(r"^[ \t]+(\S+)[ \t]+([A-Za-z_]\w*)[ \t]*((?:\[[ \t]*\d+[ \t]*\])*)[ \t]*;(?:[ \t]*//[ \t]*(\d+))?")
 PAD = re.compile(r"^_(\d+)$")  # padding (`int _28[3];`, a free slot `int _1696;`): named after its offset
 SIZE = {"glm::vec3": 3}
-GLOBALS_INC = re.compile(r'^#include "game_globals\.h"[^\n]*$', re.M)
-VIEW_INC = re.compile(r'^#include "gview/([A-Za-z0-9_/]+)\.h"', re.M)
+GLOBALS_INC = re.compile(r'^([ \t]*#[ \t]*)include[ \t]*"game_globals\.h"[^\n]*$', re.M)
+VIEW_INC = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"gview/([A-Za-z0-9_/]+)\.h"', re.M)
 USES = [re.compile(r"\bG->([A-Za-z_]\w*)"), re.compile(r"\bQG_VIEW::([A-Za-z_]\w*)"),
-        re.compile(r"\bglob<QG_VIEW> \(\)\.([A-Za-z_]\w*)"), re.compile(r"\(QG_VIEW \*\)[\w>-]*\)->([A-Za-z_]\w*)")]
+        re.compile(r"\bglob<QG_VIEW>\s*\(\s*\)\s*\.([A-Za-z_]\w*)"),
+        re.compile(r"\(\s*QG_VIEW\s*\*\s*\)\s*[\w>-]*\s*\)\s*->\s*([A-Za-z_]\w*)")]
 UNUSED = "// (no longer a view: game_gview.py)\n"
 GLOB_LOCAL = re.compile(r"\bg\.([A-Za-z_]\w*)")  # `QG_VIEW &g = game::glob<QG_VIEW> ();` (only where glob is called)
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 NAMES_GLOBALS = re.compile(r"\bG->|\bQG_VIEW\b")
-GAME_INC = re.compile(r'^#include "(?:game_[a-z]+\.h|decls/[A-Za-z0-9_]+\.h)"[^\n]*$', re.M)
+GAME_INC = re.compile(r'^([ \t]*#[ \t]*)include[ \t]*"(?:game_[a-z]+\.h|decls/[A-Za-z0-9_]+\.h)"[^\n]*$', re.M)
+GLOB_CALL = r"\bgame::glob\s*\(\s*\)"
 
 
 def read(p):
@@ -154,7 +157,7 @@ def to_view(text):
     out = []
     for line in text.split("\n"):
         code, sep, comment = line.partition("//")
-        code = re.sub(r"\bqglobals\b", "QG_VIEW", code).replace("game::glob ()", "game::glob<QG_VIEW> ()")
+        code = re.sub(GLOB_CALL, "game::glob<QG_VIEW> ()", re.sub(r"\bqglobals\b", "QG_VIEW", code))
         out.append(code + sep + comment)
     return "\n".join(out)
 
@@ -168,7 +171,7 @@ def main():
         text = read(p)
         m = VIEW_INC.search(text)
         has_globals = GLOBALS_INC.search(text)
-        full = re.search(r"\bqglobals\b|\bgame::glob \(\)", code_of(text))
+        full = re.search(r"\bqglobals\b|" + GLOB_CALL, code_of(text))
         if full and rel not in WHOLE:
             # code written before the views (a branch merged since): the whole struct's names -> the file's view
             text = to_view(text)
@@ -181,7 +184,7 @@ def main():
                 continue
         elif has_globals and not full:
             # a new file (or one converted from QuakeC): its view instead of the whole struct
-            text = GLOBALS_INC.sub('#include "gview/%s.h"' % rel[:-4], text, count=1)
+            text = GLOBALS_INC.sub(lambda g: g.group(1) + 'include "gview/%s.h"' % rel[:-4], text, count=1)
             writes[p] = text
             problems.append("%s includes game_globals.h: its view gview/%s.h instead" % (rel, rel[:-4]))
         elif not has_globals and NAMES_GLOBALS.search(code_of(text)):
@@ -192,7 +195,7 @@ def main():
                 problems.append("%s names globals but includes no game header" % rel)
                 continue
             at = last[-1].end()
-            text = text[:at] + '\n#include "gview/%s.h"' % rel[:-4] + text[at:]
+            text = text[:at] + '\n%sinclude "gview/%s.h"' % (last[-1].group(1), rel[:-4]) + text[at:]
             writes[p] = text
             problems.append("%s names globals without its view gview/%s.h: included" % (rel, rel[:-4]))
         else:

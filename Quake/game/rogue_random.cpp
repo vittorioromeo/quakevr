@@ -76,8 +76,8 @@ constexpr game::StrImm sound_shield_fadeout_wav {53443}; // "sound/shield/fadeou
 constexpr game::StrImm sound_shield_hit_wav {53441}; // "sound/shield/hit.wav"
 constexpr game::StrImm sound_shield_pickup_wav {53442}; // "sound/shield/pickup.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -92,11 +92,11 @@ void random_pick_type (Ent self)
 	float randItem;
 	int pickup, ternary;
 	// randItem = random();
-	randItem = qbi::random();
+	randItem = qbi::random ();
 	// self.touch = powerup_touch;
 	self.set (&qfields::touch, G->powerup_touch);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// void() pickup = randItem < 0.4 ? newitems_touch : powerup_touch;
 	if (randItem < 0.400000006f)
 	{
@@ -204,18 +204,29 @@ void item_random_powerup (Ent self)
 	const FnFrame frame (fnum::item_random_powerup);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "progs/p_shield.mdl", "progs/shield.mdl", "sound/belt/fadeout.wav") && VR_Has4("sound/belt/pickup.wav", "so
-	t0 = qc::VR_Has4(qstr::progs_beltup_mdl, qstr::progs_p_shield_mdl, qstr::progs_shield_mdl, qstr::sound_belt_fadeout_wav);
+	t0 = qc::VR_Has4 (qstr::progs_beltup_mdl, qstr::progs_p_shield_mdl, qstr::progs_shield_mdl, qstr::sound_belt_fadeout_wav);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_belt_pickup_wav, qstr::sound_belt_use_wav, qstr::sound_items_damage_wav, qstr::sound_items_damage2_wav);
+		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_belt_pickup_wav,
+		                              qstr::sound_belt_use_wav,
+		                              qstr::sound_items_damage_wav,
+		                              qstr::sound_items_damage2_wav);
 	}
-	t0 = ((t0 && F(OFS_RETURN)) && qc::VR_Has4(qstr::sound_items_damage3_wav, qstr::sound_items_inv1_wav, qstr::sound_items_inv2_wav, qstr::sound_items_inv3_wav)) && qc::VR_Has4(qstr::sound_items_protect_wav, qstr::sound_items_protect2_wav, qstr::sound_items_protect3_wav, qstr::sound_shield_fadeout_wav);
-	if (QI(t0))
+	t0 = ((t0 && F (OFS_RETURN)) &&
+	      qc::VR_Has4 (qstr::sound_items_damage3_wav,
+	                   qstr::sound_items_inv1_wav,
+	                   qstr::sound_items_inv2_wav,
+	                   qstr::sound_items_inv3_wav)) &&
+	     qc::VR_Has4 (qstr::sound_items_protect_wav,
+	                  qstr::sound_items_protect2_wav,
+	                  qstr::sound_items_protect3_wav,
+	                  qstr::sound_shield_fadeout_wav);
+	if (QI (t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_shield_hit_wav, qstr::sound_shield_pickup_wav, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_shield_hit_wav, qstr::sound_shield_pickup_wav, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::rogue);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -270,9 +281,9 @@ void item_random_powerup (Ent self)
 	// precache_sound("shield/fadeout.wav");
 	bi::precache_sound (qstr::shield_fadeout_wav);
 	// random_pick_type();
-	qc::random_pick_type(self);
+	qc::random_pick_type (self);
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// };
 }
 
@@ -294,20 +305,20 @@ namespace qct
 {
 void random_pick_type ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::random_pick_type (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_random_powerup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_random_powerup (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void random_regen ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::random_regen (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

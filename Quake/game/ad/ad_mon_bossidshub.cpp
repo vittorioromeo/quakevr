@@ -117,8 +117,10 @@ constexpr game::StrImm boss2_sight_wav {53662}; // "boss2/sight.wav"
 constexpr game::StrImm c {55409}; // "c"
 constexpr game::StrImm cannot_find_info_intermission {70000}; // "Cannot find info_intermission"
 constexpr game::StrImm cannot_find_teleporttrain {70001}; // "Cannot find teleporttrain"
-constexpr game::StrImm congratulations_and_well_done_you_have {70005}; // "Congratulations and well done! You have\nbeaten the hideo..."
-constexpr game::StrImm congratulations_and_well_done_you_have_2 {70012}; // "Congratulations and well done! You have\nbeaten the hideo..."
+constexpr game::StrImm congratulations_and_well_done_you_have {
+    70005}; // "Congratulations and well done! You have\nbeaten the hideo..."
+constexpr game::StrImm congratulations_and_well_done_you_have_2 {
+    70012}; // "Congratulations and well done! You have\nbeaten the hideo..."
 constexpr game::StrImm e {55411}; // "e"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm g {55413}; // "g"
@@ -131,8 +133,8 @@ constexpr game::StrImm misc_teleporttrain {62003}; // "misc_teleporttrain"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm progs_oldone_mdl {62020}; // "progs/oldone.mdl"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -791,21 +793,22 @@ void ad_finale_1 (Ent self)
 		bi::remove (self->enemy);
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 	}
-	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (ad_MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, qstr::empty);
+	qc::WriteString (G->VR_ATT_DAGGER_, qstr::empty);
 	// self.enemy = find (world, classname, "player");
 	self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	// while (self.enemy != world) {
 	for (;;)
 	{
 		frame.loop ();
-		if (!(self->enemy != G->world)) break;
+		if (!(self->enemy != G->world))
+			break;
 		// self.enemy.view_ofs = '0 0 0';
-		self->enemy.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		self->enemy.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.enemy.angles = self.enemy.v_angle = self.owner.mangle;
 		t0 = self->enemy.ofs ();
-		v0 = E(self->owner)->mangle;
+		v0 = E (self->owner)->mangle;
 		self->enemy.set (&qfields::v_angle, v0);
 		Ent (t0).set (&qfields::angles, v0);
 		// self.enemy.fixangle = ad_TRUE;  // turn this way immediately
@@ -823,7 +826,7 @@ void ad_finale_1 (Ent self)
 		// self.enemy.modelindex = 0;
 		self->enemy.set (&qfields::modelindex, 0.0f);
 		// setorigin (self.enemy, self.owner.origin);
-		bi::setorigin (self->enemy, E(self->owner)->origin);
+		bi::setorigin (self->enemy, E (self->owner)->origin);
 		// self.enemy = find (self.enemy, classname, "player");
 		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
 	}
@@ -846,36 +849,36 @@ void ad_finale_2 (Ent self)
 	// if (self.count < 0) ad_finale_3();
 	if (self->count < 0.0f)
 	{
-		qc::ad_finale_3(self);
+		qc::ad_finale_3 (self);
 		// };
 		return;
 	}
 	// sound (self, ad_CHAN_VOICE, "misc/r_tele1.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
 	// self.view_ofs_x = ad_crandom()*50;
-	t0 = qc::ad_crandom() * 50.0f;
-	QSETF(self, fld::view_ofs, 601591, t0);
+	t0 = qc::ad_crandom () * 50.0f;
+	QSETF (self, fld::view_ofs, 601591, t0);
 	// self.view_ofs_y = -100;
-	QSETF(self, fld::view_ofs_y, 601593, -100.0f);
+	QSETF (self, fld::view_ofs_y, 601593, -100.0f);
 	// self.view_ofs_z = random()*100;
-	t0 = qbi::random() * 100.0f;
-	QSETF(self, fld::view_ofs_z, 601597, t0);
+	t0 = qbi::random () * 100.0f;
+	QSETF (self, fld::view_ofs_z, 601597, t0);
 	// self.oldorigin = self.origin + self.view_ofs;
 	self.set (&qfields::oldorigin, self->origin + self->view_ofs);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
-	qc::WriteByte(G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
 	// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_x);
-	qc::WriteCoord(G->cVR_OffHand, self->oldorigin.x);
+	qc::WriteCoord (G->cVR_OffHand, self->oldorigin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_y);
-	qc::WriteCoord(G->cVR_OffHand, self->oldorigin.y);
+	qc::WriteCoord (G->cVR_OffHand, self->oldorigin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_z);
-	qc::WriteCoord(G->cVR_OffHand, self->oldorigin.z);
+	qc::WriteCoord (G->cVR_OffHand, self->oldorigin.z);
 	// self.count = self.count - 1;
 	self.set (&qfields::count, self->count - 1.0f);
 	// self.nextthink = time + random()*0.5;
-	t0 = qbi::random() * 0.5f;
+	t0 = qbi::random () * 0.5f;
 	self.set (&qfields::nextthink, G->time + t0);
 	// self.think = ad_finale_2;
 	self.set (&qfields::think, G->ad_finale_2);
@@ -888,12 +891,12 @@ void ad_finale_3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finale_3);
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-	F(OFS_PARM2) = self->ad_death_sound.bits ();
-	I(OFS_PARM0) = self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(601636, 5, qct::sound);
+	F (OFS_PARM2) = self->ad_death_sound.bits ();
+	I (OFS_PARM0) = self.ofs ();
+	F (OFS_PARM1) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM3) = 1.0f;
+	F (OFS_PARM4) = G->TRUE_;
+	QCPP_CALL (601636, 5, qct::sound);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
 	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
 	// ad_idshub_pain1();
@@ -910,38 +913,39 @@ void ad_finale_4 ()
 	int ad_entlist, t0;
 	glm::vec3 v0;
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound2, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound2.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound2.bits ())), 1.0f, G->TRUE_);
 	// self.oldorigin = self.origin;
-	game::self ().set (&qfields::oldorigin, E(G->self)->origin);
+	game::self ().set (&qfields::oldorigin, E (G->self)->origin);
 	// ad_entlist = nextent(world);
 	ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
 	for (;;)
 	{
 		frame.loop ();
-		if (!ad_entlist) break;
+		if (!ad_entlist)
+			break;
 		// if (ad_entlist.flags & ad_FL_MONSTER && ad_entlist.health > 0) {
-		t0 = QI((float)((int)E(ad_entlist)->flags & (int)G->FL_MONSTER_));
-		t1 = QF(t0) != 0.0f;
-		if (QI(t1))
+		t0 = QI ((float)((int)E (ad_entlist)->flags & (int)G->FL_MONSTER_));
+		t1 = QF (t0) != 0.0f;
+		if (QI (t1))
 		{
-			t1 = E(ad_entlist)->health > 0.0f;
+			t1 = E (ad_entlist)->health > 0.0f;
 		}
-		if (QF(t0) && t1)
+		if (QF (t0) && t1)
 		{
 			// self.view_ofs = self.origin + ad_vecrand(0,64,ad_TRUE);
-			v0 = E(G->self)->origin;
-			v0 = v0 + qc::ad_vecrand(0.0f, 64.0f, G->TRUE_);
+			v0 = E (G->self)->origin;
+			v0 = v0 + qc::ad_vecrand (0.0f, 64.0f, G->TRUE_);
 			game::self ().set (&qfields::view_ofs, v0);
 			// self.view_ofs_z = 50 + random()*200;
-			t0 = QI(qbi::random() * 200.0f);
-			QSETF(G->self, fld::view_ofs_z, 601674, 50.0f + QF(t0));
+			t0 = QI (qbi::random () * 200.0f);
+			QSETF (G->self, fld::view_ofs_z, 601674, 50.0f + QF (t0));
 			// setorigin(ad_entlist, self.view_ofs);
-			bi::setorigin (Ent (ad_entlist), E(G->self)->view_ofs);
+			bi::setorigin (Ent (ad_entlist), E (G->self)->view_ofs);
 			// ad_entlist.max_health = ad_MON_GIBFOUNTAIN;
 			Ent (ad_entlist).set (&qfields::max_health, G->CONTENT_WATER_);
 			// ad_monster_remove_kill(ad_entlist, ad_TRUE, ad_TRUE);
-			qc::ad_monster_remove_kill(Ent (ad_entlist), G->TRUE_, G->TRUE_);
+			qc::ad_monster_remove_kill (Ent (ad_entlist), G->TRUE_, G->TRUE_);
 		}
 		// ad_entlist = nextent(ad_entlist);
 		ad_entlist = bi::nextent (Ent (ad_entlist)).ofs ();
@@ -950,84 +954,85 @@ void ad_finale_4 ()
 	// self.ad_movelast = spawn();
 	game::self ().set (&qfields::ad_movelast, bi::spawn ());
 	// self.ad_movelast.oldorigin = self.origin - '0 0 -300';
-	Ent (E(G->self)->ad_movelast).set (&qfields::oldorigin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, -300.0f));
+	Ent (E (G->self)->ad_movelast).set (&qfields::oldorigin, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, -300.0f));
 	// setorigin (self.ad_movelast, self.ad_movelast.oldorigin);
-	bi::setorigin (E(G->self)->ad_movelast, E(E(G->self)->ad_movelast)->oldorigin);
+	bi::setorigin (E (G->self)->ad_movelast, E (E (G->self)->ad_movelast)->oldorigin);
 	// setmodel (self.ad_movelast, ad_MODEL_BROKEN);
-	bi::setmodel (E(G->self)->ad_movelast, Str (G->ad_MODEL_BROKEN));
+	bi::setmodel (E (G->self)->ad_movelast, Str (G->ad_MODEL_BROKEN));
 	// self.enemy = self.ad_movelast;
-	game::self ().set (&qfields::enemy, E(G->self)->ad_movelast);
+	game::self ().set (&qfields::enemy, E (G->self)->ad_movelast);
 	// self.count = 16;
 	game::self ().set (&qfields::count, 16.0f);
 	// while (self.count > 0) {
 	for (;;)
 	{
 		frame.loop ();
-		if (!(E(G->self)->count > 0.0f)) break;
+		if (!(E (G->self)->count > 0.0f))
+			break;
 		// self.view_ofs = ad_vecrand(0,64,ad_TRUE);    // random xyz volume loc
-		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 64.0f, G->TRUE_));
-		QSETV3(G->self, fld::view_ofs, 601716, QV(OFS_RETURN));
+		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 64.0f, G->TRUE_));
+		QSETV3 (G->self, fld::view_ofs, 601716, QV (OFS_RETURN));
 		// self.view_ofs_z = 50 + random()*200;   // Extra lift up
-		t0 = QI(qbi::random() * 200.0f);
-		QSETF(G->self, fld::view_ofs_z, 601721, 50.0f + QF(t0));
+		t0 = QI (qbi::random () * 200.0f);
+		QSETF (G->self, fld::view_ofs_z, 601721, 50.0f + QF (t0));
 		// self.origin = self.oldorigin + self.view_ofs; // Move origin around
-		game::self ().set (&qfields::origin, E(G->self)->oldorigin + E(G->self)->view_ofs);
+		game::self ().set (&qfields::origin, E (G->self)->oldorigin + E (G->self)->view_ofs);
 		// self.health = 0 - random()*200;     // Velocity boast
-		t0 = QI(qbi::random() * 200.0f);
-		game::self ().set (&qfields::health, 0.0f - QF(t0));
+		t0 = QI (qbi::random () * 200.0f);
+		game::self ().set (&qfields::health, 0.0f - QF (t0));
 		// self.lip = random();
-		F(OFS_RETURN) = qbi::random();
-		game::self ().set (&qfields::lip, F(OFS_RETURN));
+		F (OFS_RETURN) = qbi::random ();
+		game::self ().set (&qfields::lip, F (OFS_RETURN));
 		// if (self.lip < 0.1) ad_ThrowGib(1, 1);
-		if (E(G->self)->lip < 0.100000001f)
+		if (E (G->self)->lip < 0.100000001f)
 		{
-			qc::ad_ThrowGib(game::self (), 1.0f, 1.0f);
+			qc::ad_ThrowGib (game::self (), 1.0f, 1.0f);
 			// else if (self.lip < 0.3) ad_ThrowGib(2, 1);
 		}
-		else if (E(G->self)->lip < 0.300000012f)
+		else if (E (G->self)->lip < 0.300000012f)
 		{
-			qc::ad_ThrowGib(game::self (), 2.0f, 1.0f);
+			qc::ad_ThrowGib (game::self (), 2.0f, 1.0f);
 			// else if (self.lip < 0.5) ad_ThrowGib(4, 1+random()*3);
 		}
-		else if (E(G->self)->lip < 0.5f)
+		else if (E (G->self)->lip < 0.5f)
 		{
-			t0 = QI(qbi::random() * 3.0f);
-			qc::ad_ThrowGib(game::self (), 4.0f, 1.0f + QF(t0));
+			t0 = QI (qbi::random () * 3.0f);
+			qc::ad_ThrowGib (game::self (), 4.0f, 1.0f + QF (t0));
 			// else ad_ThrowGib(5, 1+random()*3);
 		}
 		else
 		{
-			t0 = QI(qbi::random() * 3.0f);
-			qc::ad_ThrowGib(game::self (), 5.0f, 1.0f + QF(t0));
+			t0 = QI (qbi::random () * 3.0f);
+			qc::ad_ThrowGib (game::self (), 5.0f, 1.0f + QF (t0));
 			// self.count = self.count - 1;
 		}
-		game::self ().set (&qfields::count, E(G->self)->count - 1.0f);
+		game::self ().set (&qfields::count, E (G->self)->count - 1.0f);
 	}
 	// }
 	// if (ad_Client_QueryEvilmode()) {
-	t0 = QI(qc::ad_Client_QueryEvilmode() != 0.0f);
+	t0 = QI (qc::ad_Client_QueryEvilmode () != 0.0f);
 	if (t0)
 	{
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
-		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You h
-		qc::WriteString(G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have);
+		qc::WriteString (G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have);
 		// self.oldorigin = self.oldorigin - '32 235 0';
-		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 235.0f, 0.0f));
+		game::self ().set (&qfields::oldorigin, E (G->self)->oldorigin - glm::vec3 (32.0f, 235.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
-		bi::setorigin (E(G->self)->ad_movelast, E(G->self)->oldorigin);
+		bi::setorigin (E (G->self)->ad_movelast, E (G->self)->oldorigin);
 		// setmodel (self.ad_movelast, ad_MODEL_PLAYER_DANCE);
-		bi::setmodel (E(G->self)->ad_movelast, Str (G->ad_MODEL_PLAYER_DANCE));
+		bi::setmodel (E (G->self)->ad_movelast, Str (G->ad_MODEL_PLAYER_DANCE));
 		// self.ad_movelast.angles = '0 330 0';
-		Ent (E(G->self)->ad_movelast).set (&qfields::angles, glm::vec3(0.0f, 330.0f, 0.0f));
+		Ent (E (G->self)->ad_movelast).set (&qfields::angles, glm::vec3 (0.0f, 330.0f, 0.0f));
 		// self.ad_movelast.frame = 0;
-		Ent (E(G->self)->ad_movelast).set (&qfields::frame, 0.0f);
+		Ent (E (G->self)->ad_movelast).set (&qfields::frame, 0.0f);
 		// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-		qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+		qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 		// WriteByte (ad_MSG_ALL, 35);
-		qc::WriteByte(G->VR_ATT_DAGGER_, 35.0f);
+		qc::WriteByte (G->VR_ATT_DAGGER_, 35.0f);
 		// WriteByte (ad_MSG_ALL, 35);
-		qc::WriteByte(G->VR_ATT_DAGGER_, 35.0f);
+		qc::WriteByte (G->VR_ATT_DAGGER_, 35.0f);
 		// lightstyle(0, "m");
 		bi::lightstyle (0.0f, qstr::m);
 		// else {
@@ -1035,30 +1040,30 @@ void ad_finale_4 ()
 	}
 	else
 	{
-		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You h
-		qc::WriteString(G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have_2);
+		qc::WriteString (G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have_2);
 		// self.oldorigin = self.oldorigin - '32 264 0';
-		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 264.0f, 0.0f));
+		game::self ().set (&qfields::oldorigin, E (G->self)->oldorigin - glm::vec3 (32.0f, 264.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
-		bi::setorigin (E(G->self)->ad_movelast, E(G->self)->oldorigin);
+		bi::setorigin (E (G->self)->ad_movelast, E (G->self)->oldorigin);
 		// setmodel (self.ad_movelast, ad_MODEL_PLAYER);
-		bi::setmodel (E(G->self)->ad_movelast, Str (G->ad_MODEL_PLAYER));
+		bi::setmodel (E (G->self)->ad_movelast, Str (G->ad_MODEL_PLAYER));
 		// self.ad_movelast.angles = '0 290 0';
-		Ent (E(G->self)->ad_movelast).set (&qfields::angles, glm::vec3(0.0f, 290.0f, 0.0f));
+		Ent (E (G->self)->ad_movelast).set (&qfields::angles, glm::vec3 (0.0f, 290.0f, 0.0f));
 		// self.ad_movelast.frame = 1;
-		Ent (E(G->self)->ad_movelast).set (&qfields::frame, 1.0f);
+		Ent (E (G->self)->ad_movelast).set (&qfields::frame, 1.0f);
 		// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-		qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+		qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 		// WriteByte (ad_MSG_ALL, 3);
-		qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
+		qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
 		// WriteByte (ad_MSG_ALL, 3);
-		qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
+		qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
 		// lightstyle(0, "m");
 		bi::lightstyle (0.0f, qstr::m);
 		// ad_entity_hide(self);
 	}
-	qc::ad_entity_hide(G->self);
+	qc::ad_entity_hide (G->self);
 	// };
 }
 
@@ -1083,7 +1088,7 @@ void ad_idshub_die (Ent self)
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	self.set (&qfields::max_health, G->CONTENT_SLIME_);
 	// ad_finale_1();
-	qc::ad_finale_1(self);
+	qc::ad_finale_1 (self);
 	// };
 }
 
@@ -1093,8 +1098,8 @@ void ad_monster_oldone (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_oldone);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1129,9 +1134,9 @@ void ad_monster_oldone (Ent self)
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
 	self.set (&qfields::movetype, 0.0f);
 	// self.ad_bbmins = '-96 -96 -24'; // has own entity setup
-	self.set (&qfields::ad_bbmins, glm::vec3(-96.0f, -96.0f, -24.0f));
+	self.set (&qfields::ad_bbmins, glm::vec3 (-96.0f, -96.0f, -24.0f));
 	// self.ad_bbmaxs = '96 96 192';
-	self.set (&qfields::ad_bbmaxs, glm::vec3(96.0f, 96.0f, 192.0f));
+	self.set (&qfields::ad_bbmaxs, glm::vec3 (96.0f, 96.0f, 192.0f));
 	// self.ad_bboxtype = ad_BBOX_CUSTOM; // Custom BBox size
 	self.set (&qfields::ad_bboxtype, G->ad_BBOX_CUSTOM);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
@@ -1154,13 +1159,13 @@ void ad_monster_oldone (Ent self)
 	// self.ad_poisonous = ad_FALSE;   // Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.velocity = '0 0 0';  // Make sure stationary
-	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// self.ad_deathstring = " became one with Shub-Niggurath\n";
 	self.set (&qfields::ad_deathstring, qstr::became_one_with_shub_niggurath_nl);
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(self);
+	qc::ad_setup_passivestate_boss (self);
 	// self.ad_resist_shells = self.ad_resist_nails = 1;
 	self.set (&qfields::ad_resist_nails, 1.0f);
 	self.set (&qfields::ad_resist_shells, 1.0f);
@@ -1212,440 +1217,440 @@ namespace qct
 {
 void ad_idshub_idle1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle25 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle25 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle26 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle26 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle27 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle27 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle28 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle28 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle29 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle29 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle30 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle30 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle31 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle31 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle32 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle32 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle33 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle33 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle34 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle34 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle35 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle35 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle36 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle36 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle37 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle37 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle38 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle38 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle39 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle39 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle40 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle40 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle41 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle41 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle42 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle42 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle43 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle43 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle44 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle44 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle45 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle45 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_idle46 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_idle46 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_pain20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_finale_1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_finale_1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_finale_2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_finale_2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_finale_3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_finale_3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_finale_4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_finale_4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idshub_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_idshub_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_idshub_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void ad_idshub_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idshub_die (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_oldone ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_oldone (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

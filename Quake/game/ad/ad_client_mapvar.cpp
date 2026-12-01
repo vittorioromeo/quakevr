@@ -56,8 +56,8 @@ constexpr game::StrImm space {53739}; // " "
 constexpr game::StrImm space_dash_space {67773}; // " - "
 constexpr game::StrImm system_has_not_been_setup_yet {67770}; // "........ System has not been setup yet!\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -67,7 +67,7 @@ namespace qc
 // ad/ad_client_mapvar.qc:23
 void ArraySet_ad_bitflags (float indexs___, float value___)
 {
-	QCPP_ENTERF(24963);
+	QCPP_ENTERF (24963);
 	// float ad_bitflags[24];    // Bitflag values
 	if (!(indexs___ < 0.0f))
 	{
@@ -82,33 +82,39 @@ void ArraySet_ad_bitflags (float indexs___, float value___)
 						if (indexs___ < 1.0f)
 						{
 							G->ad_bitflags[0] = value___;
-							QCPP_LEAVE(); return;
+							QCPP_LEAVE ();
+							return;
 						}
 						if (indexs___ < 2.0f)
 						{
 							G->ad_bitflags[1] = value___;
-							QCPP_LEAVE(); return;
+							QCPP_LEAVE ();
+							return;
 						}
 						if (indexs___ < 3.0f)
 						{
 							G->ad_bitflags[2] = value___;
-							QCPP_LEAVE(); return;
+							QCPP_LEAVE ();
+							return;
 						}
 					}
 					if (indexs___ < 4.0f)
 					{
 						G->ad_bitflags[3] = value___;
-						QCPP_LEAVE(); return;
+						QCPP_LEAVE ();
+						return;
 					}
 					if (indexs___ < 5.0f)
 					{
 						G->ad_bitflags[4] = value___;
-						QCPP_LEAVE(); return;
+						QCPP_LEAVE ();
+						return;
 					}
 					if (indexs___ < 6.0f)
 					{
 						G->ad_bitflags[5] = value___;
-						QCPP_LEAVE(); return;
+						QCPP_LEAVE ();
+						return;
 					}
 				}
 				if (indexs___ < 10.0f)
@@ -116,33 +122,39 @@ void ArraySet_ad_bitflags (float indexs___, float value___)
 					if (indexs___ < 7.0f)
 					{
 						G->ad_bitflags[6] = value___;
-						QCPP_LEAVE(); return;
+						QCPP_LEAVE ();
+						return;
 					}
 					if (indexs___ < 8.0f)
 					{
 						G->ad_bitflags[7] = value___;
-						QCPP_LEAVE(); return;
+						QCPP_LEAVE ();
+						return;
 					}
 					if (indexs___ < 9.0f)
 					{
 						G->ad_bitflags[8] = value___;
-						QCPP_LEAVE(); return;
+						QCPP_LEAVE ();
+						return;
 					}
 				}
 				if (indexs___ < 10.0f)
 				{
 					G->ad_bitflags[9] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 11.0f)
 				{
 					G->ad_bitflags[10] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 12.0f)
 				{
 					G->ad_bitflags[11] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 			}
 			if (indexs___ < 19.0f)
@@ -152,33 +164,39 @@ void ArraySet_ad_bitflags (float indexs___, float value___)
 					if (indexs___ < 13.0f)
 					{
 						G->ad_bitflags[12] = value___;
-						QCPP_LEAVE(); return;
+						QCPP_LEAVE ();
+						return;
 					}
 					if (indexs___ < 14.0f)
 					{
 						G->ad_bitflags[13] = value___;
-						QCPP_LEAVE(); return;
+						QCPP_LEAVE ();
+						return;
 					}
 					if (indexs___ < 15.0f)
 					{
 						G->ad_bitflags[14] = value___;
-						QCPP_LEAVE(); return;
+						QCPP_LEAVE ();
+						return;
 					}
 				}
 				if (indexs___ < 16.0f)
 				{
 					G->ad_bitflags[15] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 17.0f)
 				{
 					G->ad_bitflags[16] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 18.0f)
 				{
 					G->ad_bitflags[17] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 			}
 			if (indexs___ < 22.0f)
@@ -186,44 +204,51 @@ void ArraySet_ad_bitflags (float indexs___, float value___)
 				if (indexs___ < 19.0f)
 				{
 					G->ad_bitflags[18] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 20.0f)
 				{
 					G->ad_bitflags[19] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 21.0f)
 				{
 					G->ad_bitflags[20] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 			}
 			if (indexs___ < 22.0f)
 			{
 				G->ad_bitflags[21] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 23.0f)
 			{
 				G->ad_bitflags[22] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 24.0f)
 			{
 				G->ad_bitflags[23] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 		}
 	}
 	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 // ad/ad_client_mapvar.qc:24
 void ArraySet_ad_mapvar (float indexs___, float value___)
 {
-	QCPP_ENTERF(24964);
+	QCPP_ENTERF (24964);
 	// float ad_mapvar[6];    // Map variables stored in savefile
 	if (!(indexs___ < 0.0f))
 	{
@@ -234,44 +259,51 @@ void ArraySet_ad_mapvar (float indexs___, float value___)
 				if (indexs___ < 1.0f)
 				{
 					G->ad_mapvar[0] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 2.0f)
 				{
 					G->ad_mapvar[1] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 3.0f)
 				{
 					G->ad_mapvar[2] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 			}
 			if (indexs___ < 4.0f)
 			{
 				G->ad_mapvar[3] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 5.0f)
 			{
 				G->ad_mapvar[4] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 6.0f)
 			{
 				G->ad_mapvar[5] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 		}
 	}
 	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 // ad/ad_client_mapvar.qc:24
 void ArrayGet_ad_mapvar (float __indexg)
 {
-	QCPP_ENTERF(24965);
+	QCPP_ENTERF (24965);
 	// float ad_mapvar[6];    // Map variables stored in savefile
 	if (!(__indexg < 0.0f))
 	{
@@ -279,38 +311,45 @@ void ArrayGet_ad_mapvar (float __indexg)
 		{
 			if (__indexg < 1.0f)
 			{
-				QCPP_RETURNG(g::ad_mapvar); return;
+				QCPP_RETURNG (g::ad_mapvar);
+				return;
 			}
 			if (__indexg < 2.0f)
 			{
-				QCPP_RETURNG(g::ad_mapvar + 1); return;
+				QCPP_RETURNG (g::ad_mapvar + 1);
+				return;
 			}
 			if (__indexg < 3.0f)
 			{
-				QCPP_RETURNG(g::ad_mapvar + 2); return;
+				QCPP_RETURNG (g::ad_mapvar + 2);
+				return;
 			}
 		}
 		if (__indexg < 4.0f)
 		{
-			QCPP_RETURNG(g::ad_mapvar + 3); return;
+			QCPP_RETURNG (g::ad_mapvar + 3);
+			return;
 		}
 		if (__indexg < 5.0f)
 		{
-			QCPP_RETURNG(g::ad_mapvar + 4); return;
+			QCPP_RETURNG (g::ad_mapvar + 4);
+			return;
 		}
 		if (__indexg < 6.0f)
 		{
-			QCPP_RETURNG(g::ad_mapvar + 5); return;
+			QCPP_RETURNG (g::ad_mapvar + 5);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG(g::ad_mapvar + 5); return;
+	QCPP_RETURNG (g::ad_mapvar + 5);
+	return;
 }
 
 // ad/ad_client_mapvar.qc:23
 void ArrayGet_ad_bitflags (float __indexg)
 {
-	QCPP_ENTERF(24966);
+	QCPP_ENTERF (24966);
 	// float ad_bitflags[24];    // Bitflag values
 	if (!(__indexg < 0.0f))
 	{
@@ -322,56 +361,68 @@ void ArrayGet_ad_bitflags (float __indexg)
 				{
 					if (__indexg < 1.0f)
 					{
-						QCPP_RETURNG(g::ad_bitflags); return;
+						QCPP_RETURNG (g::ad_bitflags);
+						return;
 					}
 					if (__indexg < 2.0f)
 					{
-						QCPP_RETURNG(g::ad_bitflags + 1); return;
+						QCPP_RETURNG (g::ad_bitflags + 1);
+						return;
 					}
 					if (__indexg < 3.0f)
 					{
-						QCPP_RETURNG(g::ad_bitflags + 2); return;
+						QCPP_RETURNG (g::ad_bitflags + 2);
+						return;
 					}
 				}
 				if (__indexg < 4.0f)
 				{
-					QCPP_RETURNG(g::ad_bitflags + 3); return;
+					QCPP_RETURNG (g::ad_bitflags + 3);
+					return;
 				}
 				if (__indexg < 5.0f)
 				{
-					QCPP_RETURNG(g::ad_bitflags + 4); return;
+					QCPP_RETURNG (g::ad_bitflags + 4);
+					return;
 				}
 				if (__indexg < 6.0f)
 				{
-					QCPP_RETURNG(g::ad_bitflags + 5); return;
+					QCPP_RETURNG (g::ad_bitflags + 5);
+					return;
 				}
 			}
 			if (__indexg < 10.0f)
 			{
 				if (__indexg < 7.0f)
 				{
-					QCPP_RETURNG(g::ad_bitflags + 6); return;
+					QCPP_RETURNG (g::ad_bitflags + 6);
+					return;
 				}
 				if (__indexg < 8.0f)
 				{
-					QCPP_RETURNG(g::ad_bitflags + 7); return;
+					QCPP_RETURNG (g::ad_bitflags + 7);
+					return;
 				}
 				if (__indexg < 9.0f)
 				{
-					QCPP_RETURNG(g::ad_bitflags + 8); return;
+					QCPP_RETURNG (g::ad_bitflags + 8);
+					return;
 				}
 			}
 			if (__indexg < 10.0f)
 			{
-				QCPP_RETURNG(g::ad_bitflags + 9); return;
+				QCPP_RETURNG (g::ad_bitflags + 9);
+				return;
 			}
 			if (__indexg < 11.0f)
 			{
-				QCPP_RETURNG(g::ad_bitflags + 10); return;
+				QCPP_RETURNG (g::ad_bitflags + 10);
+				return;
 			}
 			if (__indexg < 12.0f)
 			{
-				QCPP_RETURNG(g::ad_bitflags + 11); return;
+				QCPP_RETURNG (g::ad_bitflags + 11);
+				return;
 			}
 		}
 		if (__indexg < 19.0f)
@@ -380,60 +431,73 @@ void ArrayGet_ad_bitflags (float __indexg)
 			{
 				if (__indexg < 13.0f)
 				{
-					QCPP_RETURNG(g::ad_bitflags + 12); return;
+					QCPP_RETURNG (g::ad_bitflags + 12);
+					return;
 				}
 				if (__indexg < 14.0f)
 				{
-					QCPP_RETURNG(g::ad_bitflags + 13); return;
+					QCPP_RETURNG (g::ad_bitflags + 13);
+					return;
 				}
 				if (__indexg < 15.0f)
 				{
-					QCPP_RETURNG(g::ad_bitflags + 14); return;
+					QCPP_RETURNG (g::ad_bitflags + 14);
+					return;
 				}
 			}
 			if (__indexg < 16.0f)
 			{
-				QCPP_RETURNG(g::ad_bitflags + 15); return;
+				QCPP_RETURNG (g::ad_bitflags + 15);
+				return;
 			}
 			if (__indexg < 17.0f)
 			{
-				QCPP_RETURNG(g::ad_bitflags + 16); return;
+				QCPP_RETURNG (g::ad_bitflags + 16);
+				return;
 			}
 			if (__indexg < 18.0f)
 			{
-				QCPP_RETURNG(g::ad_bitflags + 17); return;
+				QCPP_RETURNG (g::ad_bitflags + 17);
+				return;
 			}
 		}
 		if (__indexg < 22.0f)
 		{
 			if (__indexg < 19.0f)
 			{
-				QCPP_RETURNG(g::ad_bitflags + 18); return;
+				QCPP_RETURNG (g::ad_bitflags + 18);
+				return;
 			}
 			if (__indexg < 20.0f)
 			{
-				QCPP_RETURNG(g::ad_bitflags + 19); return;
+				QCPP_RETURNG (g::ad_bitflags + 19);
+				return;
 			}
 			if (__indexg < 21.0f)
 			{
-				QCPP_RETURNG(g::ad_bitflags + 20); return;
+				QCPP_RETURNG (g::ad_bitflags + 20);
+				return;
 			}
 		}
 		if (__indexg < 22.0f)
 		{
-			QCPP_RETURNG(g::ad_bitflags + 21); return;
+			QCPP_RETURNG (g::ad_bitflags + 21);
+			return;
 		}
 		if (__indexg < 23.0f)
 		{
-			QCPP_RETURNG(g::ad_bitflags + 22); return;
+			QCPP_RETURNG (g::ad_bitflags + 22);
+			return;
 		}
 		if (__indexg < 24.0f)
 		{
-			QCPP_RETURNG(g::ad_bitflags + 23); return;
+			QCPP_RETURNG (g::ad_bitflags + 23);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 24.0f));
-	QCPP_RETURNG(g::ad_bitflags + 23); return;
+	QCPP_RETURNG (g::ad_bitflags + 23);
+	return;
 }
 
 
@@ -449,9 +513,10 @@ void ad_mapvar_setuparray ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_bitindex < 24.0f)) break;
+		if (!(ad_bitindex < 24.0f))
+			break;
 		// ad_bitflags[ad_bitindex] = ad_bitpow;
-		qc::ArraySet_ad_bitflags(ad_bitindex, ad_bitpow);
+		qc::ArraySet_ad_bitflags (ad_bitindex, ad_bitpow);
 		// ad_bitpow = ad_bitpow * 2;
 		ad_bitpow = ad_bitpow * 2.0f;
 		// ad_bitindex = ad_bitindex + 1;
@@ -473,9 +538,10 @@ void ad_mapvar_reset ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_mapv_bank < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
+		if (!(ad_mapv_bank < G->QVR_HS_RIGHT_HIP_HOLSTER_))
+			break;
 		// ad_mapvar[ad_mapv_bank] = 0;
-		qc::ArraySet_ad_mapvar(ad_mapv_bank, 0.0f);
+		qc::ArraySet_ad_mapvar (ad_mapv_bank, 0.0f);
 		// ad_mapv_bank = ad_mapv_bank + 1;
 		ad_mapv_bank = ad_mapv_bank + 1.0f;
 	}
@@ -490,7 +556,7 @@ float ad_query_mapvar (float ad_mapv_indx)
 	const FnFrame frame (fnum::ad_query_mapvar);
 	float ad_mapv_bank, ad_mapv_cell, ad_mapv_bit, t0;
 	// ad_mapv_bank = floor(ad_mapv_indx/ad_MAPV_BITS);
-	ad_mapv_bank = qbi::floor(ad_mapv_indx / G->VR_GUARD_NEAR_);
+	ad_mapv_bank = qbi::floor (ad_mapv_indx / G->VR_GUARD_NEAR_);
 	// ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank*ad_MAPV_BITS);
 	ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * G->VR_GUARD_NEAR_);
 	// if (ad_mapv_bank < 0 || ad_mapv_bank >= ad_MAPV_BLCK) ad_mapv_bank = 0;
@@ -504,9 +570,9 @@ float ad_query_mapvar (float ad_mapv_indx)
 		ad_mapv_cell = 0.0f;
 	}
 	// ad_mapv_bit = ad_mapvar[ad_mapv_bank] & ad_bitflags[ad_mapv_cell];
-	qc::ArrayGet_ad_mapvar(ad_mapv_bank);
-	t0 = F(OFS_RETURN);
-	ad_mapv_bit = (float)((int)t0 & (int)(qc::ArrayGet_ad_bitflags(ad_mapv_cell), F(OFS_RETURN)));
+	qc::ArrayGet_ad_mapvar (ad_mapv_bank);
+	t0 = F (OFS_RETURN);
+	ad_mapv_bit = (float)((int)t0 & (int)(qc::ArrayGet_ad_bitflags (ad_mapv_cell), F (OFS_RETURN)));
 	// if (ad_mapv_bit > 0) return ad_TRUE;
 	if (ad_mapv_bit > 0.0f)
 	{
@@ -523,7 +589,7 @@ void ad_update_mapvar (float ad_mapv_indx, float ad_mapv_val)
 	const FnFrame frame (fnum::ad_update_mapvar);
 	float ad_mapv_bank, ad_mapv_cell, t0, t1;
 	// ad_mapv_bank = floor(ad_mapv_indx/ad_MAPV_BITS);
-	ad_mapv_bank = qbi::floor(ad_mapv_indx / G->VR_GUARD_NEAR_);
+	ad_mapv_bank = qbi::floor (ad_mapv_indx / G->VR_GUARD_NEAR_);
 	// ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank*ad_MAPV_BITS);
 	ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * G->VR_GUARD_NEAR_);
 	// if (ad_mapv_bank < 0 || ad_mapv_bank >= ad_MAPV_BLCK) ad_mapv_bank = 0;
@@ -537,20 +603,20 @@ void ad_update_mapvar (float ad_mapv_indx, float ad_mapv_val)
 		ad_mapv_cell = 0.0f;
 	}
 	// ad_mapvar[ad_mapv_bank] = ad_mapvar[ad_mapv_bank] - (ad_mapvar[ad_mapv_bank] & ad_bitflags[ad_mapv_cell]);
-	qc::ArrayGet_ad_mapvar(ad_mapv_bank);
-	t0 = F(OFS_RETURN);
-	qc::ArrayGet_ad_mapvar(ad_mapv_bank);
-	t1 = F(OFS_RETURN);
-	t1 = (float)((int)t1 & (int)(qc::ArrayGet_ad_bitflags(ad_mapv_cell), F(OFS_RETURN)));
-	qc::ArraySet_ad_mapvar(ad_mapv_bank, t0 - t1);
+	qc::ArrayGet_ad_mapvar (ad_mapv_bank);
+	t0 = F (OFS_RETURN);
+	qc::ArrayGet_ad_mapvar (ad_mapv_bank);
+	t1 = F (OFS_RETURN);
+	t1 = (float)((int)t1 & (int)(qc::ArrayGet_ad_bitflags (ad_mapv_cell), F (OFS_RETURN)));
+	qc::ArraySet_ad_mapvar (ad_mapv_bank, t0 - t1);
 	// if (ad_mapv_val == ad_TRUE) {
 	if (ad_mapv_val == G->TRUE_)
 	{
 		// ad_mapvar[ad_mapv_bank] = ad_mapvar[ad_mapv_bank] | ad_bitflags[ad_mapv_cell];
-		qc::ArrayGet_ad_mapvar(ad_mapv_bank);
-		t0 = F(OFS_RETURN);
-		t0 = (float)((int)t0 | (int)(qc::ArrayGet_ad_bitflags(ad_mapv_cell), F(OFS_RETURN)));
-		qc::ArraySet_ad_mapvar(ad_mapv_bank, t0);
+		qc::ArrayGet_ad_mapvar (ad_mapv_bank);
+		t0 = F (OFS_RETURN);
+		t0 = (float)((int)t0 | (int)(qc::ArrayGet_ad_bitflags (ad_mapv_cell), F (OFS_RETURN)));
+		qc::ArraySet_ad_mapvar (ad_mapv_bank, t0);
 	}
 	// };
 }
@@ -562,11 +628,11 @@ void ad_mapvar_range (glm::vec3 ad_mapv_range)
 	float ad_mapv_swap, ad_mapv_loop;
 	glm::vec3 ad_mapv_dest;
 	// ad_mapv_dest_x = fabs(rint(ad_mapv_range_x));
-	ad_mapv_dest.x = qbi::fabs(qbi::rint(ad_mapv_range.x));
+	ad_mapv_dest.x = qbi::fabs (qbi::rint (ad_mapv_range.x));
 	// ad_mapv_dest_y = fabs(rint(ad_mapv_range_y));
-	ad_mapv_dest.y = qbi::fabs(qbi::rint(ad_mapv_range.y));
+	ad_mapv_dest.y = qbi::fabs (qbi::rint (ad_mapv_range.y));
 	// ad_mapv_dest_z = fabs(rint(ad_mapv_range_z));
-	ad_mapv_dest.z = qbi::fabs(qbi::rint(ad_mapv_range.z));
+	ad_mapv_dest.z = qbi::fabs (qbi::rint (ad_mapv_range.z));
 	// if (ad_mapv_dest_x >= (ad_MAPV_BLCK*ad_MAPV_BITS))
 	if (ad_mapv_dest.x >= 132.0f)
 	{
@@ -600,9 +666,10 @@ void ad_mapvar_range (glm::vec3 ad_mapv_range)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_mapv_loop <= ad_mapv_dest.y)) break;
+		if (!(ad_mapv_loop <= ad_mapv_dest.y))
+			break;
 		// ad_update_mapvar(ad_mapv_loop, ad_mapv_dest_z);
-		qc::ad_update_mapvar(ad_mapv_loop, ad_mapv_dest.z);
+		qc::ad_update_mapvar (ad_mapv_loop, ad_mapv_dest.z);
 		// ad_mapv_loop = ad_mapv_loop + 1;
 		ad_mapv_loop = ad_mapv_loop + 1.0f;
 	}
@@ -617,7 +684,7 @@ void ad_display_mapvar (Ent self)
 	const FnFrame frame (fnum::ad_display_mapvar);
 	float ad_loopbank, ad_loopcell, ad_loopspace, ad_loopval;
 	// if ( !(self.flags & ad_FL_CLIENT) ) return;
-	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)self->flags & (int)G->FL_CLIENT_)))
 	{
 		return;
 	}
@@ -625,15 +692,15 @@ void ad_display_mapvar (Ent self)
 	if (G->ad_developer == 0.0f)
 	{
 		// sprint(self,"\b[IMPULSE]\b Only works in developer mode!\n");
-		qc::sprint(self, qstr::only_works_in_developer_mode_nl);
+		qc::sprint (self, qstr::only_works_in_developer_mode_nl);
 		// return;
 		return;
 	}
 	// if (!ad_mapvar_cvar) {
-	if (!QI(G->ad_mapvar_cvar))
+	if (!QI (G->ad_mapvar_cvar))
 	{
 		// sprint(self,"\b[MAPVAR]\b System has not been setup yet!\n");
-		qc::sprint(self, qstr::system_has_not_been_setup_yet);
+		qc::sprint (self, qstr::system_has_not_been_setup_yet);
 		// return;
 		return;
 	}
@@ -649,7 +716,8 @@ void ad_display_mapvar (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_loopbank < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
+		if (!(ad_loopbank < G->QVR_HS_RIGHT_HIP_HOLSTER_))
+			break;
 		// dprint("Bank "); dprint(ftos(ad_loopbank)); dprint(" - ");
 		game::dprint (qstr::bank, ad_loopbank, qstr::space_dash_space);
 		// ad_loopcell = 0; ad_loopspace = 4;
@@ -659,15 +727,17 @@ void ad_display_mapvar (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(ad_loopcell < G->VR_GUARD_NEAR_)) break;
+			if (!(ad_loopcell < G->VR_GUARD_NEAR_))
+				break;
 			// ad_loopval = ad_query_mapvar((ad_loopbank*ad_MAPV_BITS)+ad_loopcell);
-			ad_loopval = qc::ad_query_mapvar((ad_loopbank * G->VR_GUARD_NEAR_) + ad_loopcell);
+			ad_loopval = qc::ad_query_mapvar ((ad_loopbank * G->VR_GUARD_NEAR_) + ad_loopcell);
 			// dprint(ftos(ad_loopval));
 			game::dprint (ad_loopval);
 			// ad_loopcell = ad_loopcell+1;
 			ad_loopcell = ad_loopcell + 1.0f;
 			// if (ad_loopcell == ad_loopspace) {
-			if (!(ad_loopcell == ad_loopspace)) continue;
+			if (!(ad_loopcell == ad_loopspace))
+				continue;
 			// dprint(" ");
 			bi::dprint (qstr::space);
 			// ad_loopspace = ad_loopspace+4;
@@ -707,41 +777,41 @@ void ad_trigger_mapvar_base_use ()
 		// self.lefty = self.cnt;
 		self.set (&qfields::lefty, self->cnt);
 		// ad_update_mapvar(self.count, self.cnt);
-		qc::ad_update_mapvar(self->count, self->cnt);
+		qc::ad_update_mapvar (self->count, self->cnt);
 		// else if (self.style == ad_MAPV_TOGGLE) {
 	}
 	else if (self->style == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// self.lefty = ad_query_mapvar(self.count);
-		self.set (&qfields::lefty, qc::ad_query_mapvar(self->count));
+		self.set (&qfields::lefty, qc::ad_query_mapvar (self->count));
 		// self.lefty = 1 - self.lefty;
 		self.set (&qfields::lefty, 1.0f - self->lefty);
 		// ad_update_mapvar(self.count, self.lefty);
-		qc::ad_update_mapvar(self->count, self->lefty);
+		qc::ad_update_mapvar (self->count, self->lefty);
 		// else {
 		// self.lefty = ad_query_mapvar(self.count);
 	}
 	else
 	{
-		self.set (&qfields::lefty, qc::ad_query_mapvar(self->count));
+		self.set (&qfields::lefty, qc::ad_query_mapvar (self->count));
 		// if (self.lefty == ad_FALSE) {
 	}
 	if (self->lefty == G->cVR_OffHand)
 	{
 		// if (self.target != "") ad_trigger_strs(self.target, ad_activator);
-		if (QI(QCPP_SNE(self->target, qstr::empty)))
+		if (QI (QCPP_SNE (self->target, qstr::empty)))
 		{
-			qc::ad_trigger_strs(self->target, G->ad_activator);
+			qc::ad_trigger_strs (self->target, G->ad_activator);
 		}
 		// else {
 		// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, ad_activator);
 	}
-	else if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
+	else if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
 	{
-		qc::ad_trigger_strs(self->ad_target2, G->ad_activator);
+		qc::ad_trigger_strs (self->ad_target2, G->ad_activator);
 	}
 	// if (self.noise != "") {
-	if (QI(QCPP_SNE(self->noise, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
 		// if (!self.ad_oldenemy)
 		if (!self->ad_oldenemy)
@@ -750,7 +820,7 @@ void ad_trigger_mapvar_base_use ()
 			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->noise));
 		}
 		// if (self.ad_oldenemy.ad_bsporigin) {
-		if (E(self->ad_oldenemy)->ad_bsporigin != 0.0f)
+		if (E (self->ad_oldenemy)->ad_bsporigin != 0.0f)
 		{
 			// if (self.lefty == ad_TRUE) self.ad_oldenemy.frame = 0;
 			if (self->lefty == G->TRUE_)
@@ -781,15 +851,15 @@ void ad_trigger_mapvar_base (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_base);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.targetname == "") dprint("\b[MAPVAR]\b Missing targetname!\n");
-	if (QCPP_SEQ(self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		bi::dprint (qstr::missing_targetname_nl);
 	}
 	// self.count = fabs(rint(self.count));
-	self.set (&qfields::count, qbi::fabs(qbi::rint(self->count)));
+	self.set (&qfields::count, qbi::fabs (qbi::rint (self->count)));
 	// if (self.count >= (ad_MAPV_BLCK*ad_MAPV_BITS))
 	if (self->count >= 132.0f)
 	{
@@ -797,17 +867,17 @@ void ad_trigger_mapvar_base (Ent self)
 		self.set (&qfields::count, 131.0f);
 	}
 	// if (self.cnt < ad_FALSE || self.cnt > ad_TRUE) self.cnt = ad_FALSE;
-	t0 = QI(self->cnt < G->cVR_OffHand);
+	t0 = QI (self->cnt < G->cVR_OffHand);
 	if (!t0)
 	{
 		t1 = self->cnt > G->TRUE_;
 	}
-	if (QF(t0) || t1)
+	if (QF (t0) || t1)
 	{
 		self.set (&qfields::cnt, 0.0f);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -828,7 +898,7 @@ void ad_trigger_mapvar_query (Ent self)
 	// self.style = ad_MAPV_QUERY;
 	self.set (&qfields::style, G->TRUE_);
 	// ad_trigger_mapvar_base();
-	qc::ad_trigger_mapvar_base(self);
+	qc::ad_trigger_mapvar_base (self);
 	// };
 }
 
@@ -842,7 +912,7 @@ void ad_trigger_mapvar_update (Ent self)
 	// self.style = ad_MAPV_UPDATE;
 	self.set (&qfields::style, G->VR_ATT_DAGGER_);
 	// ad_trigger_mapvar_base();
-	qc::ad_trigger_mapvar_base(self);
+	qc::ad_trigger_mapvar_base (self);
 	// };
 }
 
@@ -856,7 +926,7 @@ void ad_trigger_mapvar_toggle (Ent self)
 	// self.style = ad_MAPV_TOGGLE;
 	self.set (&qfields::style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_trigger_mapvar_base();
-	qc::ad_trigger_mapvar_base(self);
+	qc::ad_trigger_mapvar_base (self);
 	// };
 }
 
@@ -872,7 +942,7 @@ void ad_trigger_mapvar_multiple_fire ()
 		return;
 	}
 	// self.lefty = ad_query_mapvar(self.count);
-	self.set (&qfields::lefty, qc::ad_query_mapvar(self->count));
+	self.set (&qfields::lefty, qc::ad_query_mapvar (self->count));
 	// if (self.lefty == ad_FALSE) {
 	if (self->lefty == G->cVR_OffHand)
 	{
@@ -890,14 +960,14 @@ void ad_trigger_mapvar_multiple_fire ()
 		self.set (&qfields::message, self->ad_idle_soundcom2);
 		// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
-	if (QI(QCPP_SNE(self->noise, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// ad_activator = self.ad_bmodel_act;
 	G->ad_activator = self->ad_bmodel_act;
 	// ad_SUB_UseTargets();
-	qc::ad_SUB_UseTargets();
+	qc::ad_SUB_UseTargets ();
 	// if (self.wait > 0) {
 	if (self->wait > 0.0f)
 	{
@@ -913,7 +983,7 @@ void ad_trigger_mapvar_multiple_fire ()
 	// self.ad_attack_finished = ad_LARGE_TIMER;
 	self.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
 	// self.ad_estate_off();
-	QCALLD(self->ad_estate_off);
+	QCALLD (self->ad_estate_off);
 	// };
 }
 
@@ -924,52 +994,52 @@ void ad_trigger_mapvar_multiple ()
 	const FnFrame frame (fnum::ad_trigger_mapvar_multiple);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys(game::self ()) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_check_bmodel_keys (game::self ()) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// self.lefty = 0;
 	game::self ().set (&qfields::lefty, 0.0f);
 	// if (self.spawnflags & ad_MAPV_MONSTERS) self.lefty = self.lefty | ad_MAPV_MONSTERS;
-	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		game::self ().set (&qfields::lefty, (float)((int)E(G->self)->lefty | (int)G->FL_MONSTER_));
+		game::self ().set (&qfields::lefty, (float)((int)E (G->self)->lefty | (int)G->FL_MONSTER_));
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.lefty = self.lefty | ad_ENT_STARTOFF;
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
-		game::self ().set (&qfields::lefty, (float)((int)E(G->self)->lefty | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		game::self ().set (&qfields::lefty, (float)((int)E (G->self)->lefty | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	}
 	// self.spawnflags = self.lefty;
-	game::self ().set (&qfields::spawnflags, E(G->self)->lefty);
+	game::self ().set (&qfields::spawnflags, E (G->self)->lefty);
 	// self.count = fabs(rint(self.count));
-	game::self ().set (&qfields::count, qbi::fabs(qbi::rint(E(G->self)->count)));
+	game::self ().set (&qfields::count, qbi::fabs (qbi::rint (E (G->self)->count)));
 	// if (self.count >= (ad_MAPV_BLCK*ad_MAPV_BITS))
-	if (E(G->self)->count >= 132.0f)
+	if (E (G->self)->count >= 132.0f)
 	{
 		// self.count = (ad_MAPV_BLCK*ad_MAPV_BITS) - 1;
 		game::self ().set (&qfields::count, 131.0f);
 	}
 	// ad_trigger_bmodel_sounds();
-	qc::ad_trigger_bmodel_sounds(game::self ());
+	qc::ad_trigger_bmodel_sounds (game::self ());
 	// self.ad_classtype = ad_CT_MAPVAR;
 	game::self ().set (&qfields::ad_classtype, G->VR_BUZZ_FLING_);
 	// ad_InitTrigger ();
-	qc::ad_InitTrigger(game::self ());
+	qc::ad_InitTrigger (game::self ());
 	// if (!self.wait) self.wait = 0.2;
-	if (!QI(E(G->self)->wait))
+	if (!QI (E (G->self)->wait))
 	{
 		game::self ().set (&qfields::wait, 0.200000003f);
 	}
 	// self.ad_idle_sound = self.target;
-	game::self ().set (&qfields::ad_idle_sound, E(G->self)->target);
+	game::self ().set (&qfields::ad_idle_sound, E (G->self)->target);
 	// self.ad_idle_sound2 = self.ad_target2;
-	game::self ().set (&qfields::ad_idle_sound2, E(G->self)->ad_target2);
+	game::self ().set (&qfields::ad_idle_sound2, E (G->self)->ad_target2);
 	// self.ad_idle_soundcom = self.message;
-	game::self ().set (&qfields::ad_idle_soundcom, E(G->self)->message);
+	game::self ().set (&qfields::ad_idle_soundcom, E (G->self)->message);
 	// self.ad_idle_soundcom2 = self.ad_message2;
-	game::self ().set (&qfields::ad_idle_soundcom2, E(G->self)->ad_message2);
+	game::self ().set (&qfields::ad_idle_soundcom2, E (G->self)->ad_message2);
 	// self.target = ""; self.ad_target2 = "";
 	game::self ().set (&qfields::target, qstr::empty);
 	game::self ().set (&qfields::ad_target2, qstr::empty);
@@ -979,7 +1049,7 @@ void ad_trigger_mapvar_multiple ()
 	// self.ad_estate_fire = ad_trigger_mapvar_multiple_fire;
 	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_mapvar_multiple_fire);
 	// ad_trigger_bmodel_setup();
-	qc::ad_trigger_bmodel_setup();
+	qc::ad_trigger_bmodel_setup ();
 	// };
 }
 } // namespace qc
@@ -989,101 +1059,101 @@ namespace qct
 {
 void ArraySet_ad_bitflags ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArraySet_ad_bitflags (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ArraySet_ad_bitflags (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ArraySet_ad_mapvar ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArraySet_ad_mapvar (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ArraySet_ad_mapvar (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ArrayGet_ad_mapvar ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_ad_mapvar (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_ad_mapvar (F (OFS_PARM0));
 }
 void ArrayGet_ad_bitflags ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_ad_bitflags (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_ad_bitflags (F (OFS_PARM0));
 }
 void ad_mapvar_setuparray ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_mapvar_setuparray ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_mapvar_reset ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_mapvar_reset ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_query_mapvar ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_query_mapvar (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_query_mapvar (F (OFS_PARM0));
 }
 void ad_update_mapvar ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_update_mapvar (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_update_mapvar (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ad_mapvar_range ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_mapvar_range (QV(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_mapvar_range (QV (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_display_mapvar ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_display_mapvar (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_mapvar_base_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_mapvar_base_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_mapvar_base ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_mapvar_base (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_mapvar_query ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_mapvar_query (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_mapvar_update ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_mapvar_update (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_mapvar_toggle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_mapvar_toggle (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_mapvar_multiple_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_mapvar_multiple_fire ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_mapvar_multiple ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_mapvar_multiple ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

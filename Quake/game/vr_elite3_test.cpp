@@ -69,8 +69,8 @@ constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 constexpr game::StrImm vr_knockdown_time_max {52599}; // "vr_knockdown_time_max"
 constexpr game::StrImm vr_knockdown_time_min {52600}; // "vr_knockdown_time_min"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -81,67 +81,76 @@ namespace qc
 // vr_elite3_test.qc:26
 void ArrayGet_e3_ents (float __indexg)
 {
-	QCPP_ENTERF(25075);
+	QCPP_ENTERF (25075);
 	// entity e3_ents[2];
 	if (!(__indexg < 0.0f))
 	{
 		if (__indexg < 1.0f)
 		{
-			QCPP_RETURNG(g::e3_ents); return;
+			QCPP_RETURNG (g::e3_ents);
+			return;
 		}
 		if (__indexg < 2.0f)
 		{
-			QCPP_RETURNG(g::e3_ents + 1); return;
+			QCPP_RETURNG (g::e3_ents + 1);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG(g::e3_ents + 1); return;
+	QCPP_RETURNG (g::e3_ents + 1);
+	return;
 }
 
 // vr_elite3_test.qc:22
 void ArrayGet_e3_done (float __indexg)
 {
-	QCPP_ENTERF(25076);
+	QCPP_ENTERF (25076);
 	// float e3_done[2];             // (ordinary, elite) this trial: 0 going, 1 recovered or standing, 2 fell
 	if (!(__indexg < 0.0f))
 	{
 		if (__indexg < 1.0f)
 		{
-			QCPP_RETURNG(g::e3_done); return;
+			QCPP_RETURNG (g::e3_done);
+			return;
 		}
 		if (__indexg < 2.0f)
 		{
-			QCPP_RETURNG(g::e3_done + 1); return;
+			QCPP_RETURNG (g::e3_done + 1);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG(g::e3_done + 1); return;
+	QCPP_RETURNG (g::e3_done + 1);
+	return;
 }
 
 // vr_elite3_test.qc:23
 void ArrayGet_e3_rose (float __indexg)
 {
-	QCPP_ENTERF(25077);
+	QCPP_ENTERF (25077);
 	// float e3_took[2], e3_rose[2]; // this trial: s to its outcome, s to its get-up due
 	if (!(__indexg < 0.0f))
 	{
 		if (__indexg < 1.0f)
 		{
-			QCPP_RETURNG(g::e3_rose); return;
+			QCPP_RETURNG (g::e3_rose);
+			return;
 		}
 		if (__indexg < 2.0f)
 		{
-			QCPP_RETURNG(g::e3_rose + 1); return;
+			QCPP_RETURNG (g::e3_rose + 1);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG(g::e3_rose + 1); return;
+	QCPP_RETURNG (g::e3_rose + 1);
+	return;
 }
 
 // vr_elite3_test.qc:23
 void ArraySet_e3_rose (float indexs___, float value___)
 {
-	QCPP_ENTERF(25078);
+	QCPP_ENTERF (25078);
 	// float e3_took[2], e3_rose[2]; // this trial: s to its outcome, s to its get-up due
 	if (!(indexs___ < 0.0f))
 	{
@@ -150,23 +159,26 @@ void ArraySet_e3_rose (float indexs___, float value___)
 			if (indexs___ < 1.0f)
 			{
 				G->e3_rose[0] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 2.0f)
 			{
 				G->e3_rose[1] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 		}
 	}
 	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 // vr_elite3_test.qc:22
 void ArraySet_e3_done (float indexs___, float value___)
 {
-	QCPP_ENTERF(25079);
+	QCPP_ENTERF (25079);
 	// float e3_done[2];             // (ordinary, elite) this trial: 0 going, 1 recovered or standing, 2 fell
 	if (!(indexs___ < 0.0f))
 	{
@@ -175,23 +187,26 @@ void ArraySet_e3_done (float indexs___, float value___)
 			if (indexs___ < 1.0f)
 			{
 				G->e3_done[0] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 2.0f)
 			{
 				G->e3_done[1] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 		}
 	}
 	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 // vr_elite3_test.qc:23
 void ArraySet_e3_took (float indexs___, float value___)
 {
-	QCPP_ENTERF(25080);
+	QCPP_ENTERF (25080);
 	// float e3_took[2], e3_rose[2]; // this trial: s to its outcome, s to its get-up due
 	if (!(indexs___ < 0.0f))
 	{
@@ -200,63 +215,72 @@ void ArraySet_e3_took (float indexs___, float value___)
 			if (indexs___ < 1.0f)
 			{
 				G->e3_took[0] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 2.0f)
 			{
 				G->e3_took[1] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 		}
 	}
 	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 // vr_elite3_test.qc:24
 void ArrayGet_e3_n (float __indexg)
 {
-	QCPP_ENTERF(25081);
+	QCPP_ENTERF (25081);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(__indexg < 0.0f))
 	{
 		if (__indexg < 1.0f)
 		{
-			QCPP_RETURNG(g::e3_n); return;
+			QCPP_RETURNG (g::e3_n);
+			return;
 		}
 		if (__indexg < 2.0f)
 		{
-			QCPP_RETURNG(g::e3_n + 1); return;
+			QCPP_RETURNG (g::e3_n + 1);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG(g::e3_n + 1); return;
+	QCPP_RETURNG (g::e3_n + 1);
+	return;
 }
 
 // vr_elite3_test.qc:24
 void ArrayGet_e3_sum (float __indexg)
 {
-	QCPP_ENTERF(25082);
+	QCPP_ENTERF (25082);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(__indexg < 0.0f))
 	{
 		if (__indexg < 1.0f)
 		{
-			QCPP_RETURNG(g::e3_sum); return;
+			QCPP_RETURNG (g::e3_sum);
+			return;
 		}
 		if (__indexg < 2.0f)
 		{
-			QCPP_RETURNG(g::e3_sum + 1); return;
+			QCPP_RETURNG (g::e3_sum + 1);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG(g::e3_sum + 1); return;
+	QCPP_RETURNG (g::e3_sum + 1);
+	return;
 }
 
 // vr_elite3_test.qc:24
 void ArraySet_e3_sum (float indexs___, float value___)
 {
-	QCPP_ENTERF(25083);
+	QCPP_ENTERF (25083);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -265,43 +289,49 @@ void ArraySet_e3_sum (float indexs___, float value___)
 			if (indexs___ < 1.0f)
 			{
 				G->e3_sum[0] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 2.0f)
 			{
 				G->e3_sum[1] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 		}
 	}
 	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 // vr_elite3_test.qc:24
 void ArrayGet_e3_risesum (float __indexg)
 {
-	QCPP_ENTERF(25084);
+	QCPP_ENTERF (25084);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(__indexg < 0.0f))
 	{
 		if (__indexg < 1.0f)
 		{
-			QCPP_RETURNG(g::e3_risesum); return;
+			QCPP_RETURNG (g::e3_risesum);
+			return;
 		}
 		if (__indexg < 2.0f)
 		{
-			QCPP_RETURNG(g::e3_risesum + 1); return;
+			QCPP_RETURNG (g::e3_risesum + 1);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG(g::e3_risesum + 1); return;
+	QCPP_RETURNG (g::e3_risesum + 1);
+	return;
 }
 
 // vr_elite3_test.qc:24
 void ArraySet_e3_risesum (float indexs___, float value___)
 {
-	QCPP_ENTERF(25085);
+	QCPP_ENTERF (25085);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -310,43 +340,49 @@ void ArraySet_e3_risesum (float indexs___, float value___)
 			if (indexs___ < 1.0f)
 			{
 				G->e3_risesum[0] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 2.0f)
 			{
 				G->e3_risesum[1] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 		}
 	}
 	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 // vr_elite3_test.qc:23
 void ArrayGet_e3_took (float __indexg)
 {
-	QCPP_ENTERF(25086);
+	QCPP_ENTERF (25086);
 	// float e3_took[2], e3_rose[2]; // this trial: s to its outcome, s to its get-up due
 	if (!(__indexg < 0.0f))
 	{
 		if (__indexg < 1.0f)
 		{
-			QCPP_RETURNG(g::e3_took); return;
+			QCPP_RETURNG (g::e3_took);
+			return;
 		}
 		if (__indexg < 2.0f)
 		{
-			QCPP_RETURNG(g::e3_took + 1); return;
+			QCPP_RETURNG (g::e3_took + 1);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG(g::e3_took + 1); return;
+	QCPP_RETURNG (g::e3_took + 1);
+	return;
 }
 
 // vr_elite3_test.qc:24
 void ArraySet_e3_n (float indexs___, float value___)
 {
-	QCPP_ENTERF(25087);
+	QCPP_ENTERF (25087);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -355,17 +391,20 @@ void ArraySet_e3_n (float indexs___, float value___)
 			if (indexs___ < 1.0f)
 			{
 				G->e3_n[0] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 2.0f)
 			{
 				G->e3_n[1] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 		}
 	}
 	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 
@@ -420,87 +459,87 @@ void VR_E3_Thresholds ()
 	// entity e = e3_ents[1];
 	e = G->e3_ents[1];
 	// float steady = cvar_hget(cvarh_vr_elite_steady);
-	steady = qbi::cvar_hget(G->cvarh_vr_elite_steady);
+	steady = qbi::cvar_hget (G->cvarh_vr_elite_steady);
 	// float getup = cvar_hget(cvarh_vr_elite_getup);
-	getup = qbi::cvar_hget(G->cvarh_vr_elite_getup);
+	getup = qbi::cvar_hget (G->cvarh_vr_elite_getup);
 	// float recover = cvar_hget(cvarh_vr_elite_recover);
-	recover = qbi::cvar_hget(G->cvarh_vr_elite_recover);
+	recover = qbi::cvar_hget (G->cvarh_vr_elite_recover);
 	// VR_AGT_Check(sprintf("elite3: the elite is one (%g), the other not (%g)", VR_Attrs(e), VR_Attrs(n)),
-	t0 = qc::VR_Attrs(Ent (e));
-	F(OFS_RETURN) = qc::VR_Attrs(Ent (n));
-	bi::sprintf (qstr::elite3_the_elite_is_one_g, t0, F(OFS_RETURN));
+	t0 = qc::VR_Attrs (Ent (e));
+	F (OFS_RETURN) = qc::VR_Attrs (Ent (n));
+	bi::sprintf (qstr::elite3_the_elite_is_one_g, t0, F (OFS_RETURN));
 	// (VR_Attrs(e) & VR_ATTR_ELITE) && !VR_Attrs(n));
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Attrs(Ent (e));
-	t1 = (float)((int)F(OFS_RETURN) & (int)G->VR_ATT_DAGGER_);
+	t0 = F (OFS_RETURN);
+	F (OFS_RETURN) = qc::VR_Attrs (Ent (e));
+	t1 = (float)((int)F (OFS_RETURN) & (int)G->VR_ATT_DAGGER_);
 	t2 = t1 != 0.0f;
-	if (QI(t2))
+	if (QI (t2))
 	{
-		t2 = !qc::VR_Attrs(Ent (n));
+		t2 = !qc::VR_Attrs (Ent (n));
 	}
-	qc::VR_AGT_Check(Str (QI(t0)), float(t1 && t2));
+	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && t2));
 	// VR_AGT_Check(sprintf("elite3: knockdown chances x%.3f (1 / vr_elite_steady %g)", VR_KD_Scale(e) / max(0.001, VR_KD_Scale(n)),
-	t0 = qc::VR_KD_Scale(Ent (e));
-	F(OFS_RETURN) = qc::VR_KD_Scale(Ent (n));
-	t0 = t0 / qbi::max_(0.00100000005f, F(OFS_RETURN));
+	t0 = qc::VR_KD_Scale (Ent (e));
+	F (OFS_RETURN) = qc::VR_KD_Scale (Ent (n));
+	t0 = t0 / qbi::max_ (0.00100000005f, F (OFS_RETURN));
 	// steady), VR_ATT_Near(VR_KD_Scale(e) * steady, VR_KD_Scale(n)));
 	bi::sprintf (qstr::elite3_knockdown_chances_x_3f_1, t0, steady);
-	t0 = F(OFS_RETURN);
-	t1 = qc::VR_KD_Scale(Ent (e)) * steady;
-	F(OFS_RETURN) = qc::VR_KD_Scale(Ent (n));
-	F(OFS_RETURN) = qc::VR_ATT_Near(t1, F(OFS_RETURN));
-	qc::VR_AGT_Check(Str (QI(t0)), F(OFS_RETURN));
+	t0 = F (OFS_RETURN);
+	t1 = qc::VR_KD_Scale (Ent (e)) * steady;
+	F (OFS_RETURN) = qc::VR_KD_Scale (Ent (n));
+	F (OFS_RETURN) = qc::VR_ATT_Near (t1, F (OFS_RETURN));
+	qc::VR_AGT_Check (Str (QI (t0)), F (OFS_RETURN));
 	// VR_AGT_Check(sprintf("elite3: time down x%.3f (1 / vr_elite_getup %g)", VR_KD_DownScale(e) / VR_KD_DownScale(n), getup),
-	F(OFS_RETURN) = qc::VR_KD_DownScale(Ent (e));
-	t0 = F(OFS_RETURN);
-	t0 = t0 / qc::VR_KD_DownScale(Ent (n));
+	F (OFS_RETURN) = qc::VR_KD_DownScale (Ent (e));
+	t0 = F (OFS_RETURN);
+	t0 = t0 / qc::VR_KD_DownScale (Ent (n));
 	bi::sprintf (qstr::elite3_time_down_x_3f_1, t0, getup);
 	// VR_ATT_Near(VR_KD_DownScale(e) * getup, VR_KD_DownScale(n)));
-	t0 = F(OFS_RETURN);
-	t1 = qc::VR_KD_DownScale(Ent (e)) * getup;
-	F(OFS_RETURN) = qc::VR_KD_DownScale(Ent (n));
-	F(OFS_RETURN) = qc::VR_ATT_Near(t1, F(OFS_RETURN));
-	qc::VR_AGT_Check(Str (QI(t0)), F(OFS_RETURN));
+	t0 = F (OFS_RETURN);
+	t1 = qc::VR_KD_DownScale (Ent (e)) * getup;
+	F (OFS_RETURN) = qc::VR_KD_DownScale (Ent (n));
+	F (OFS_RETURN) = qc::VR_ATT_Near (t1, F (OFS_RETURN));
+	qc::VR_AGT_Check (Str (QI (t0)), F (OFS_RETURN));
 	// entity body = spawn();
 	body = bi::spawn ().ofs ();
 	// body.classname = "elite3_body";
 	Ent (body).set (&qfields::classname, qstr::elite3_body);
 	// setorigin(body, n.origin + '0 0 40');
-	bi::setorigin (Ent (body), E(n)->origin + glm::vec3(0.0f, 0.0f, 40.0f));
+	bi::setorigin (Ent (body), E (n)->origin + glm::vec3 (0.0f, 0.0f, 40.0f));
 	// VR_KdTrig_Class(n, 80);
-	qc::VR_KdTrig_Class(Ent (n), 80.0f);
+	qc::VR_KdTrig_Class (Ent (n), 80.0f);
 	// float tier = cvar_hget(cvarh_vr_ragknock_stagger) * 1.15;
-	tier = qbi::cvar_hget(G->cvarh_vr_ragknock_stagger) * 1.14999998f;
+	tier = qbi::cvar_hget (G->cvarh_vr_ragknock_stagger) * 1.14999998f;
 	// float speed = tier * vr_kdt_tweight * max(1, cvar_hget(cvarh_vr_kdtrig_thrown_speed)) / 80;
 	t0 = tier * G->vr_kdt_tweight;
-	t0 = t0 * qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_kdtrig_thrown_speed));
+	t0 = t0 * qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_thrown_speed));
 	speed = t0 / 80.0f;
 	// makevectors('0 1 0' * vr_agt_player.angles_y);
-	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_agt_player)->angles.y);
+	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->vr_agt_player)->angles.y);
 	// n.vr_kdt_bump = e.vr_kdt_bump = 0;
 	Ent (e).set (&qfields::vr_kdt_bump, 0.0f);
 	Ent (n).set (&qfields::vr_kdt_bump, 0.0f);
 	// VR_KdTrig_BodyHit(n, body, 80, v_forward * speed);
-	qc::VR_KdTrig_BodyHit(Ent (n), Ent (body), 80.0f, G->v_forward * speed);
+	qc::VR_KdTrig_BodyHit (Ent (n), Ent (body), 80.0f, G->v_forward * speed);
 	// setorigin(body, e.origin + '0 0 40');
-	bi::setorigin (Ent (body), E(e)->origin + glm::vec3(0.0f, 0.0f, 40.0f));
+	bi::setorigin (Ent (body), E (e)->origin + glm::vec3 (0.0f, 0.0f, 40.0f));
 	// VR_KdTrig_BodyHit(e, body, 80, v_forward * speed);
-	qc::VR_KdTrig_BodyHit(Ent (e), Ent (body), 80.0f, G->v_forward * speed);
+	qc::VR_KdTrig_BodyHit (Ent (e), Ent (body), 80.0f, G->v_forward * speed);
 	// remove(body);
 	bi::remove (Ent (body));
 	// tier, speed, n.vr_kdt_bump, e.vr_kdt_bump), n.vr_kdt_bump >= 1 && e.vr_kdt_bump == 0);
-	bi::sprintf (qstr::elite3_a_thrown_body_at_strike, tier, speed, E(n)->vr_kdt_bump, E(e)->vr_kdt_bump);
-	t0 = E(n)->vr_kdt_bump >= 1.0f;
-	t1 = F(OFS_RETURN);
-	if (QI(t0))
+	bi::sprintf (qstr::elite3_a_thrown_body_at_strike, tier, speed, E (n)->vr_kdt_bump, E (e)->vr_kdt_bump);
+	t0 = E (n)->vr_kdt_bump >= 1.0f;
+	t1 = F (OFS_RETURN);
+	if (QI (t0))
 	{
-		t2 = E(e)->vr_kdt_bump == 0.0f;
+		t2 = E (e)->vr_kdt_bump == 0.0f;
 	}
-	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t2));
+	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
 	// vr_parry_noragdoll = 1;
 	G->vr_parry_noragdoll = 1.0f;
 	// VR_Parry_InterruptFor(e, vr_agt_player, 1);
-	qc::VR_Parry_InterruptFor(Ent (e), G->vr_agt_player, 1.0f);
+	qc::VR_Parry_InterruptFor (Ent (e), G->vr_agt_player, 1.0f);
 	// float elite = vr_parry_last_stagger;
 	elite = G->vr_parry_last_stagger;
 	// vr_parry_noragdoll = 0;
@@ -508,8 +547,8 @@ void VR_E3_Thresholds ()
 	// VR_AGT_Check(sprintf("elite3: a parry's 1 s stagger on the elite %.3f s (1 / vr_elite_recover %g)", elite, recover),
 	bi::sprintf (qstr::elite3_a_parry_s_1_s, elite, recover);
 	// VR_ATT_Near(elite * recover, 1));
-	t0 = F(OFS_RETURN);
-	qc::VR_AGT_Check(Str (QI(t0)), qc::VR_ATT_Near(elite * recover, 1.0f));
+	t0 = F (OFS_RETURN);
+	qc::VR_AGT_Check (Str (QI (t0)), qc::VR_ATT_Near (elite * recover, 1.0f));
 	// };
 }
 
@@ -521,44 +560,44 @@ void VR_E3_Watch (float i)
 	float t0, t1;
 	int g_;
 	// entity g = e3_ents[i];
-	g_ = (qc::ArrayGet_e3_ents(i), I(OFS_RETURN));
+	g_ = (qc::ArrayGet_e3_ents (i), I (OFS_RETURN));
 	// if(e3_done[i] || g == world)
-	t0 = (qc::ArrayGet_e3_done(i), F(OFS_RETURN));
+	t0 = (qc::ArrayGet_e3_done (i), F (OFS_RETURN));
 	if (t0 || (g_ == G->world.ofs ()))
 	{
 		// return;
 		return;
 	}
 	// if(e3_case == 2 && g.vr_kd_rise && !e3_rose[i])
-	t1 = E(g_)->vr_kd_rise;
-	if (((G->e3_case == 2.0f) && t1) && !(qc::ArrayGet_e3_rose(i), F(OFS_RETURN)))
+	t1 = E (g_)->vr_kd_rise;
+	if (((G->e3_case == 2.0f) && t1) && !(qc::ArrayGet_e3_rose (i), F (OFS_RETURN)))
 	{
 		// e3_rose[i] = time - e3_t0;
-		qc::ArraySet_e3_rose(i, G->time - G->e3_t0);
+		qc::ArraySet_e3_rose (i, G->time - G->e3_t0);
 	}
 	// if(g.health <= 0)
-	if (E(g_)->health <= 0.0f)
+	if (E (g_)->health <= 0.0f)
 	{
 		// e3_done[i] = 2;
-		qc::ArraySet_e3_done(i, 2.0f);
+		qc::ArraySet_e3_done (i, 2.0f);
 		// else if(!g.vr_knockdown)
 	}
-	else if (!QI(E(g_)->vr_knockdown))
+	else if (!QI (E (g_)->vr_knockdown))
 	{
 		// e3_done[i] = 1; // (back on its feet: VR_Knockdown_Afoot)
-		qc::ArraySet_e3_done(i, 1.0f);
+		qc::ArraySet_e3_done (i, 1.0f);
 		// else if(e3_case == 1 && !g.vr_kd_stagger)
 	}
 	else
 	{
-		if (G->e3_case == 1.0f && !E(g_)->vr_kd_stagger)
+		if (G->e3_case == 1.0f && !E (g_)->vr_kd_stagger)
 		{
 			// e3_done[i] = 2; // (its stagger over, still down: it fell instead)
-			qc::ArraySet_e3_done(i, 2.0f);
+			qc::ArraySet_e3_done (i, 2.0f);
 		}
 		// e3_took[i] = time - e3_t0;
 	}
-	qc::ArraySet_e3_took(i, G->time - G->e3_t0);
+	qc::ArraySet_e3_took (i, G->time - G->e3_t0);
 	// };
 }
 
@@ -567,11 +606,11 @@ void VR_E3_Begin ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E3_Begin);
-	float t1 = F(87717); // (read before written on a path: the VM's slot)
+	float t1 = F (87717); // (read before written on a path: the VM's slot)
 	float i, t0;
 	int g_;
 	// makevectors('0 1 0' * vr_agt_player.angles_y);
-	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_agt_player)->angles.y);
+	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->vr_agt_player)->angles.y);
 	// e3_t0 = time;
 	G->e3_t0 = G->time;
 	// for(i = 0; i < 2; i++)
@@ -579,34 +618,35 @@ void VR_E3_Begin ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 2.0f)) break;
+		if (!(i < 2.0f))
+			break;
 		// entity g = e3_ents[i];
-		g_ = (qc::ArrayGet_e3_ents(i), I(OFS_RETURN));
+		g_ = (qc::ArrayGet_e3_ents (i), I (OFS_RETURN));
 		// if(e3_case == 1)
 		if (G->e3_case == 1.0f)
 		{
 			// g.velocity = v_forward * 300 + '0 0 60'; // (a two-hand shove's: VR_Push)
-			Ent (g_).set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 60.0f));
+			Ent (g_).set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3 (0.0f, 0.0f, 60.0f));
 			// if(!VR_Knockdown_Stagger(g, v_forward, 1, 1) || !g.vr_kd_stagger)
-			t0 = !qc::VR_Knockdown_Stagger(Ent (g_), G->v_forward, 1.0f, 1.0f);
-			if (!QI(t0))
+			t0 = !qc::VR_Knockdown_Stagger (Ent (g_), G->v_forward, 1.0f, 1.0f);
+			if (!QI (t0))
 			{
-				t1 = !E(g_)->vr_kd_stagger;
+				t1 = !E (g_)->vr_kd_stagger;
 			}
 			if (t0 || t1)
 			{
 				// e3_done[i] = 2;
-				qc::ArraySet_e3_done(i, 2.0f);
+				qc::ArraySet_e3_done (i, 2.0f);
 			}
 			// else if(!VR_Knockdown_Start(g))
 		}
 		else
 		{
-			t0 = qc::VR_Knockdown_Start(Ent (g_));
-			if (!QI(t0))
+			t0 = qc::VR_Knockdown_Start (Ent (g_));
+			if (!QI (t0))
 			{
 				// e3_done[i] = 2;
-				qc::ArraySet_e3_done(i, 2.0f);
+				qc::ArraySet_e3_done (i, 2.0f);
 			}
 			// }
 		}
@@ -626,27 +666,28 @@ void VR_E3_Over ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 2.0f)) break;
+		if (!(i < 2.0f))
+			break;
 		// if(e3_n[i] > 0)
-		t0 = (qc::ArrayGet_e3_n(i), F(OFS_RETURN)) > 0.0f;
-		if (QI(t0))
+		t0 = (qc::ArrayGet_e3_n (i), F (OFS_RETURN)) > 0.0f;
+		if (QI (t0))
 		{
 			// e3_sum[i] = e3_sum[i] / e3_n[i];
-			qc::ArrayGet_e3_sum(i);
-			t0 = F(OFS_RETURN);
-			t0 = t0 / (qc::ArrayGet_e3_n(i), F(OFS_RETURN));
-			qc::ArraySet_e3_sum(i, t0);
+			qc::ArrayGet_e3_sum (i);
+			t0 = F (OFS_RETURN);
+			t0 = t0 / (qc::ArrayGet_e3_n (i), F (OFS_RETURN));
+			qc::ArraySet_e3_sum (i, t0);
 			// e3_risesum[i] = e3_risesum[i] / e3_n[i];
-			qc::ArrayGet_e3_risesum(i);
-			t0 = F(OFS_RETURN);
-			t0 = t0 / (qc::ArrayGet_e3_n(i), F(OFS_RETURN));
-			qc::ArraySet_e3_risesum(i, t0);
+			qc::ArrayGet_e3_risesum (i);
+			t0 = F (OFS_RETURN);
+			t0 = t0 / (qc::ArrayGet_e3_n (i), F (OFS_RETURN));
+			qc::ArraySet_e3_risesum (i, t0);
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// float want = 1 / cvar_hget(cvarh_vr_elite_recover);
-	want = 1.0f / qbi::cvar_hget(G->cvarh_vr_elite_recover);
+	want = 1.0f / qbi::cvar_hget (G->cvarh_vr_elite_recover);
 	// if(e3_case == 1)
 	if (G->e3_case == 1.0f)
 	{
@@ -660,20 +701,27 @@ void VR_E3_Over ()
 			ternary = 0.0f;
 			// E3_TRIALS), e3_n[0] == E3_TRIALS && e3_n[1] == E3_TRIALS && e3_sum[1] < e3_sum[0] * E3_STAGGER_MOST);
 		}
-		bi::sprintf (qstr::elite3_stagger_to_back_on_its, G->e3_sum[0], G->e3_sum[1], ternary, want, G->e3_n[0], G->e3_n[1], G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		t1 = F(OFS_RETURN);
+		bi::sprintf (qstr::elite3_stagger_to_back_on_its,
+		             G->e3_sum[0],
+		             G->e3_sum[1],
+		             ternary,
+		             want,
+		             G->e3_n[0],
+		             G->e3_n[1],
+		             G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = F (OFS_RETURN);
 		t2 = G->e3_n[1] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		t0 = (G->e3_n[0] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && t2;
-		if (QI(t0))
+		if (QI (t0))
 		{
 			t2 = G->e3_sum[1] < (G->e3_sum[0] * G->VR_AGP_SAW_REACH_R_);
 		}
-		qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t2));
+		qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
 		// return;
 		return;
 	}
 	// want = 1 / cvar_hget(cvarh_vr_elite_getup);
-	want = 1.0f / qbi::cvar_hget(G->cvarh_vr_elite_getup);
+	want = 1.0f / qbi::cvar_hget (G->cvarh_vr_elite_getup);
 	// float rise0 = e3_sum[0] - e3_risesum[0];
 	rise0 = G->e3_sum[0] - G->e3_risesum[0];
 	// float rise1 = e3_sum[1] - e3_risesum[1];
@@ -689,14 +737,14 @@ void VR_E3_Over ()
 	}
 	bi::sprintf (qstr::elite3_knocked_down_its_get_up, G->e3_risesum[0], G->e3_risesum[1], ternary_77504, want);
 	// e3_n[0] == E3_TRIALS && e3_n[1] == E3_TRIALS && fabs(e3_risesum[1] - e3_risesum[0] * want) < 0.12);
-	t1 = F(OFS_RETURN);
+	t1 = F (OFS_RETURN);
 	t2 = G->e3_n[1] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	t0 = (G->e3_n[0] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && t2;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t2 = qbi::fabs(G->e3_risesum[1] - (G->e3_risesum[0] * want)) < 0.119999997f;
+		t2 = qbi::fabs (G->e3_risesum[1] - (G->e3_risesum[0] * want)) < 0.119999997f;
 	}
-	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t2));
+	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
 	// rise0, rise1, rise0 > 0 ? rise1 / rise0 : 0, e3_sum[1], e3_sum[0]), rise1 > 0 && rise1 < rise0 * 0.92 && e3_sum[1] < e3_sum[0]);
 	if (rise0 > 0.0f)
 	{
@@ -708,13 +756,13 @@ void VR_E3_Over ()
 	}
 	bi::sprintf (qstr::elite3_its_get_up_to_standing, rise0, rise1, ternary_77505, G->e3_sum[1], G->e3_sum[0]);
 	t0 = rise1 > 0.0f;
-	t1 = F(OFS_RETURN);
-	if (QI(t0))
+	t1 = F (OFS_RETURN);
+	if (QI (t0))
 	{
 		t2 = rise1 < (rise0 * 0.920000017f);
 	}
 	t0 = t0 && t2;
-	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && (G->e3_sum[1] < G->e3_sum[0])));
+	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && (G->e3_sum[1] < G->e3_sum[0])));
 	// };
 }
 
@@ -729,11 +777,11 @@ void VR_E3_Frame ()
 	if ((G->e3_frames == 0.0f) && (G->e3_case == 0.0f))
 	{
 		// VR_AGT_Print("elite3: an ordinary and an elite armed grunt: thresholds, staggers, get-ups");
-		qc::VR_AGT_Print(qstr::elite3_an_ordinary_and_an_elite);
+		qc::VR_AGT_Print (qstr::elite3_an_ordinary_and_an_elite);
 		// e3_keep_min = cvar_hget(cvarh_vr_knockdown_time_min);
-		G->e3_keep_min = qbi::cvar_hget(G->cvarh_vr_knockdown_time_min);
+		G->e3_keep_min = qbi::cvar_hget (G->cvarh_vr_knockdown_time_min);
 		// e3_keep_max = cvar_hget(cvarh_vr_knockdown_time_max);
-		G->e3_keep_max = qbi::cvar_hget(G->cvarh_vr_knockdown_time_max);
+		G->e3_keep_max = qbi::cvar_hget (G->cvarh_vr_knockdown_time_max);
 		// e3_trial = 0;
 		G->e3_trial = 0.0f;
 		// e3_sum[0] = e3_sum[1] = e3_risesum[0] = e3_risesum[1] = e3_n[0] = e3_n[1] = 0;
@@ -750,7 +798,7 @@ void VR_E3_Frame ()
 	if (G->e3_frames == 1.0f)
 	{
 		// VR_E3_Spawn();
-		qc::VR_E3_Spawn();
+		qc::VR_E3_Spawn ();
 		// return;
 		return;
 	}
@@ -761,9 +809,9 @@ void VR_E3_Frame ()
 		if (G->e3_frames == 3.0f)
 		{
 			// VR_E3_Thresholds();
-			qc::VR_E3_Thresholds();
+			qc::VR_E3_Thresholds ();
 			// VR_E3_Clear();
-			qc::VR_E3_Clear();
+			qc::VR_E3_Clear ();
 			// e3_case = 1;
 			G->e3_case = 1.0f;
 			// e3_frames = 0;
@@ -784,7 +832,7 @@ void VR_E3_Frame ()
 			bi::cvar_set (qstr::vr_knockdown_time_max, Str (QI (bi::ftos (G->VR_MELEE_GUN_LAND_).bits ())));
 		}
 		// VR_E3_Begin();
-		qc::VR_E3_Begin();
+		qc::VR_E3_Begin ();
 		// return;
 		return;
 	}
@@ -795,9 +843,9 @@ void VR_E3_Frame ()
 		return;
 	}
 	// VR_E3_Watch(0);
-	qc::VR_E3_Watch(0.0f);
+	qc::VR_E3_Watch (0.0f);
 	// VR_E3_Watch(1);
-	qc::VR_E3_Watch(1.0f);
+	qc::VR_E3_Watch (1.0f);
 	// float timedOut = time - e3_t0 > E3_GIVEUP;
 	timedOut = (G->time - G->e3_t0) > G->IID_EMPATHY_SHIELDS_;
 	// if(!(e3_done[0] && e3_done[1]) && !timedOut)
@@ -811,7 +859,8 @@ void VR_E3_Frame ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 2.0f)) break;
+		if (!(i < 2.0f))
+			break;
 		// i ? "elite" : "ordinary", e3_done[i] == 1 ? "up" : e3_done[i] == 2 ? "fell" : "still going", e3_took[i], e3_rose[i],
 		if (i != 0.0f)
 		{
@@ -821,15 +870,15 @@ void VR_E3_Frame ()
 		{
 			ternary = qstr::ordinary.id ();
 		}
-		t0 = (qc::ArrayGet_e3_done(i), F(OFS_RETURN)) == 1.0f;
-		if (QI(t0))
+		t0 = (qc::ArrayGet_e3_done (i), F (OFS_RETURN)) == 1.0f;
+		if (QI (t0))
 		{
 			ternary_77502 = qstr::up.id ();
 		}
 		else
 		{
-			t0 = (qc::ArrayGet_e3_done(i), F(OFS_RETURN)) == 2.0f;
-			if (QI(t0))
+			t0 = (qc::ArrayGet_e3_done (i), F (OFS_RETURN)) == 2.0f;
+			if (QI (t0))
 			{
 				ternary_77503 = qstr::fell.id ();
 			}
@@ -839,11 +888,11 @@ void VR_E3_Frame ()
 			}
 			ternary_77502 = ternary_77503;
 		}
-		qc::ArrayGet_e3_took(i);
-		t0 = F(OFS_RETURN);
-		qc::ArrayGet_e3_rose(i);
+		qc::ArrayGet_e3_took (i);
+		t0 = F (OFS_RETURN);
+		qc::ArrayGet_e3_rose (i);
 		// timedOut ? " (timed out)" : ""));
-		t2 = F(OFS_RETURN);
+		t2 = F (OFS_RETURN);
 		if (timedOut != 0.0f)
 		{
 			ternary_77504 = qstr::timed_out.id ();
@@ -852,7 +901,9 @@ void VR_E3_Frame ()
 		{
 			ternary_77504 = qstr::empty.id ();
 		}
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::elite3_case_g_trial_g_the, G->e3_case, G->e3_trial, ternary, ternary_77502, t0, t2, ternary_77504).bits ())));
+		qc::VR_AGT_Print (Str (QI (
+		    bi::sprintf (qstr::elite3_case_g_trial_g_the, G->e3_case, G->e3_trial, ternary, ternary_77502, t0, t2, ternary_77504)
+		        .bits ())));
 		// }
 		i = i + 1.0f;
 	}
@@ -860,39 +911,40 @@ void VR_E3_Frame ()
 	if (timedOut != 0.0f)
 	{
 		// VR_AGT_Check(sprintf("elite3: case %g trial %g timed out", e3_case, e3_trial), FALSE);
-		F(OFS_PARM0) = bi::sprintf (qstr::elite3_case_g_trial_g_timed, G->e3_case, G->e3_trial).bits ();
-		F(OFS_PARM1) = G->cVR_OffHand;
-		QCPP_CALL(724910, 2, qct::VR_AGT_Check);
+		F (OFS_PARM0) = bi::sprintf (qstr::elite3_case_g_trial_g_timed, G->e3_case, G->e3_trial).bits ();
+		F (OFS_PARM1) = G->cVR_OffHand;
+		QCPP_CALL (724910, 2, qct::VR_AGT_Check);
 	}
 	// for(i = 0; i < 2; i++)
 	i = 0.0f;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 2.0f)) break;
+		if (!(i < 2.0f))
+			break;
 		// if(e3_done[i] == 1)
-		t0 = (qc::ArrayGet_e3_done(i), F(OFS_RETURN)) == 1.0f;
-		if (QI(t0))
+		t0 = (qc::ArrayGet_e3_done (i), F (OFS_RETURN)) == 1.0f;
+		if (QI (t0))
 		{
 			// e3_sum[i] = e3_sum[i] + e3_took[i];
-			qc::ArrayGet_e3_sum(i);
-			t0 = F(OFS_RETURN);
-			t0 = t0 + (qc::ArrayGet_e3_took(i), F(OFS_RETURN));
-			qc::ArraySet_e3_sum(i, t0);
+			qc::ArrayGet_e3_sum (i);
+			t0 = F (OFS_RETURN);
+			t0 = t0 + (qc::ArrayGet_e3_took (i), F (OFS_RETURN));
+			qc::ArraySet_e3_sum (i, t0);
 			// e3_risesum[i] = e3_risesum[i] + e3_rose[i];
-			qc::ArrayGet_e3_risesum(i);
-			t0 = F(OFS_RETURN);
-			t0 = t0 + (qc::ArrayGet_e3_rose(i), F(OFS_RETURN));
-			qc::ArraySet_e3_risesum(i, t0);
+			qc::ArrayGet_e3_risesum (i);
+			t0 = F (OFS_RETURN);
+			t0 = t0 + (qc::ArrayGet_e3_rose (i), F (OFS_RETURN));
+			qc::ArraySet_e3_risesum (i, t0);
 			// e3_n[i] = e3_n[i] + 1;
-			t0 = (qc::ArrayGet_e3_n(i), F(OFS_RETURN)) + 1.0f;
-			qc::ArraySet_e3_n(i, t0);
+			t0 = (qc::ArrayGet_e3_n (i), F (OFS_RETURN)) + 1.0f;
+			qc::ArraySet_e3_n (i, t0);
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// VR_E3_Clear();
-	qc::VR_E3_Clear();
+	qc::VR_E3_Clear ();
 	// e3_frames = 0;
 	G->e3_frames = 0.0f;
 	// e3_trial = e3_trial + 1;
@@ -904,7 +956,7 @@ void VR_E3_Frame ()
 		return;
 	}
 	// VR_E3_Over();
-	qc::VR_E3_Over();
+	qc::VR_E3_Over ();
 	// e3_trial = 0;
 	G->e3_trial = 0.0f;
 	// e3_sum[0] = e3_sum[1] = e3_risesum[0] = e3_risesum[1] = e3_n[0] = e3_n[1] = 0;
@@ -939,116 +991,116 @@ namespace qct
 {
 void ArrayGet_e3_ents ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_e3_ents (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_e3_ents (F (OFS_PARM0));
 }
 void ArrayGet_e3_done ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_e3_done (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_e3_done (F (OFS_PARM0));
 }
 void ArrayGet_e3_rose ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_e3_rose (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_e3_rose (F (OFS_PARM0));
 }
 void ArraySet_e3_rose ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArraySet_e3_rose (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ArraySet_e3_rose (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ArraySet_e3_done ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArraySet_e3_done (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ArraySet_e3_done (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ArraySet_e3_took ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArraySet_e3_took (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ArraySet_e3_took (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ArrayGet_e3_n ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_e3_n (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_e3_n (F (OFS_PARM0));
 }
 void ArrayGet_e3_sum ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_e3_sum (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_e3_sum (F (OFS_PARM0));
 }
 void ArraySet_e3_sum ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArraySet_e3_sum (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ArraySet_e3_sum (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ArrayGet_e3_risesum ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_e3_risesum (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_e3_risesum (F (OFS_PARM0));
 }
 void ArraySet_e3_risesum ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArraySet_e3_risesum (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ArraySet_e3_risesum (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ArrayGet_e3_took ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_e3_took (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_e3_took (F (OFS_PARM0));
 }
 void ArraySet_e3_n ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArraySet_e3_n (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ArraySet_e3_n (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void VR_E3_Spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_E3_Spawn ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_E3_Clear ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_E3_Clear ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_E3_Thresholds ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_E3_Thresholds ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_E3_Watch ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_E3_Watch (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_E3_Watch (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_E3_Begin ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_E3_Begin ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_E3_Over ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_E3_Over ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_E3_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_E3_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

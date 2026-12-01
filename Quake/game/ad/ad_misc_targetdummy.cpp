@@ -80,8 +80,8 @@ constexpr game::StrImm wizard_wpain_wav {55614}; // "wizard/wpain.wav"
 constexpr game::StrImm wpn {68564}; // "Wpn ("
 constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -96,7 +96,7 @@ void ad_misc_targetdummy_trigger (float ad_tvalue, Str ad_tdstr)
 	const FnFrame frame (fnum::ad_misc_targetdummy_trigger);
 	int ad_tdfind, ad_tself, ad_tother;
 	// if (ad_tdstr == "") return;
-	if (QCPP_SEQ(ad_tdstr, qstr::empty))
+	if (QCPP_SEQ (ad_tdstr, qstr::empty))
 	{
 		return;
 	}
@@ -105,7 +105,7 @@ void ad_misc_targetdummy_trigger (float ad_tvalue, Str ad_tdstr)
 	// ad_tdfind = find(world, targetname, ad_tdstr);
 	ad_tdfind = bi::find (G->world, fld::targetname, ad_tdstr).ofs ();
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
-	if (E(ad_tdfind)->ad_classtype == G->ad_CT_TARGETNUMBER)
+	if (E (ad_tdfind)->ad_classtype == G->ad_CT_TARGETNUMBER)
 	{
 		// ad_tself = self; ad_tother = other;
 		ad_tself = G->self.ofs ();
@@ -114,7 +114,7 @@ void ad_misc_targetdummy_trigger (float ad_tvalue, Str ad_tdstr)
 		G->self = Ent (ad_tdfind);
 		G->other = Ent (ad_tself);
 		// self.use();
-		QCALLD(E(G->self)->use);
+		QCALLD (E (G->self)->use);
 		// self = ad_tself; other = ad_tother;
 		G->self = Ent (ad_tself);
 		G->other = Ent (ad_tother);
@@ -153,12 +153,12 @@ void ad_misc_targetdummy_stand ()
 		else
 		{
 			t0 = (float)((int)self->weapon & (int)G->VR_ATT_DAGGER_);
-			t1 = QI(t0 != 0.0f);
+			t1 = QI (t0 != 0.0f);
 			if (t1)
 			{
-				t1 = QI((float)((int)self->ad_moditems & (int)G->VR_ATT_DAGGER_));
+				t1 = QI ((float)((int)self->ad_moditems & (int)G->VR_ATT_DAGGER_));
 			}
-			if (t0 && QF(t1))
+			if (t0 && QF (t1))
 			{
 				// dprint("Shotgun Upgrade");
 				bi::dprint (qstr::shotgun_upgrade);
@@ -192,12 +192,12 @@ void ad_misc_targetdummy_stand ()
 			else
 			{
 				t0 = (float)((int)self->weapon & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-				t1 = QI(t0 != 0.0f);
+				t1 = QI (t0 != 0.0f);
 				if (t1)
 				{
-					t1 = QI((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+					t1 = QI ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 				}
-				if (t0 && QF(t1))
+				if (t0 && QF (t1))
 				{
 					// dprint("Lightning Upgrade");
 					bi::dprint (qstr::lightning_upgrade);
@@ -216,18 +216,18 @@ void ad_misc_targetdummy_stand ()
 			}
 		}
 		bi::dprint (qstr::dist);
-		qc::ad_lftos(G->self, self->ad_enemydist, 3.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (G->self, self->ad_enemydist, 3.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(") Dmg ("); dprint(ftos(self.dmg));
 		// dprint(") % (");
 		game::dprint (qstr::dmg, self->dmg, qstr::rp_space_pct_space_lp);
 		// if (self.weapon & ad_IT_SHOTGUN || self.weapon & ad_IT_SUPER_SHOTGUN) {
 		t0 = (float)((int)self->weapon & (int)G->TRUE_);
-		t1 = QI(t0 != 0.0f);
+		t1 = QI (t0 != 0.0f);
 		if (!t1)
 		{
-			t1 = QI((float)((int)self->weapon & (int)G->VR_ATT_DAGGER_));
+			t1 = QI ((float)((int)self->weapon & (int)G->VR_ATT_DAGGER_));
 		}
-		if (t0 || QF(t1))
+		if (t0 || QF (t1))
 		{
 			// if (self.weapon & ad_IT_SHOTGUN) self.cnt = self.dmg / 28;
 			if ((float)((int)self->weapon & (int)G->TRUE_) != 0.0f)
@@ -253,17 +253,17 @@ void ad_misc_targetdummy_stand ()
 			self.set (&qfields::cnt, 100.0f);
 			// ad_lftos(self, self.cnt, 3, 2, ad_BUFFER_DPRINT);
 		}
-		qc::ad_lftos(G->self, self->cnt, 3.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (G->self, self->cnt, 3.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(")\n");
 		bi::dprint (qstr::nl);
 		// ad_misc_targetdummy_trigger(self.weapon, self.noise1);
-		qc::ad_misc_targetdummy_trigger(self->weapon, self->noise1);
+		qc::ad_misc_targetdummy_trigger (self->weapon, self->noise1);
 		// ad_misc_targetdummy_trigger(self.ad_enemydist, self.noise2);
-		qc::ad_misc_targetdummy_trigger(self->ad_enemydist, self->noise2);
+		qc::ad_misc_targetdummy_trigger (self->ad_enemydist, self->noise2);
 		// ad_misc_targetdummy_trigger(self.dmg, self.noise3);
-		qc::ad_misc_targetdummy_trigger(self->dmg, self->noise3);
+		qc::ad_misc_targetdummy_trigger (self->dmg, self->noise3);
 		// ad_misc_targetdummy_trigger(self.cnt, self.noise4);
-		qc::ad_misc_targetdummy_trigger(self->cnt, self->noise4);
+		qc::ad_misc_targetdummy_trigger (self->cnt, self->noise4);
 		// self.health = self.max_health;
 		self.set (&qfields::health, self->max_health);
 		// self.ad_attack_finished = ad_LARGE_TIMER;
@@ -285,21 +285,21 @@ void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, floa
 	if (self->ad_pain_check < G->time)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// self.ad_pain_check = time + 1;
 		self.set (&qfields::ad_pain_check, G->time + 1.0f);
 	}
 	// if (ad_attacker.flags & ad_FL_CLIENT) {
-	if ((float)((int)E(ad_attacker)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (ad_attacker)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.weapon = ad_attacker.weapon;
-		self.set (&qfields::weapon, E(ad_attacker)->weapon);
+		self.set (&qfields::weapon, E (ad_attacker)->weapon);
 		// self.items = ad_attacker.items;
-		self.set (&qfields::items, E(ad_attacker)->items);
+		self.set (&qfields::items, E (ad_attacker)->items);
 		// self.ad_moditems = ad_attacker.ad_moditems;
-		self.set (&qfields::ad_moditems, E(ad_attacker)->ad_moditems);
+		self.set (&qfields::ad_moditems, E (ad_attacker)->ad_moditems);
 		// self.ad_enemydist = ad_range_distance(ad_attacker, ad_TRUE);
-		self.set (&qfields::ad_enemydist, qc::ad_range_distance(self, ad_attacker, G->TRUE_));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance (self, ad_attacker, G->TRUE_));
 		// else self.weapon = self.ad_enemydist = 0;
 	}
 	else
@@ -308,7 +308,7 @@ void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, floa
 		self.set (&qfields::weapon, 0.0f);
 		// if (ad_inflictor.ad_classgroup == ad_CG_PROJSHELLS) self.dmg = ad_damage;
 	}
-	if (E(ad_inflictor)->ad_classgroup == G->ad_PARTICLE_STYLE_PENT)
+	if (E (ad_inflictor)->ad_classgroup == G->ad_PARTICLE_STYLE_PENT)
 	{
 		self.set (&qfields::dmg, ad_damage);
 		// else self.dmg = self.dmg + ad_damage;
@@ -330,10 +330,10 @@ void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, floa
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
 	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
 	// ad_newmis.skin = rint(random()*7);
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 7.0f);
-	G->ad_newmis.set (&qfields::skin, F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::rint (qbi::random () * 7.0f);
+	G->ad_newmis.set (&qfields::skin, F (OFS_RETURN));
 	// setorigin(ad_newmis, ad_inflictor.origin);
-	bi::setorigin (G->ad_newmis, E(ad_inflictor)->origin);
+	bi::setorigin (G->ad_newmis, E (ad_inflictor)->origin);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.think = ad_SUB_Remove;
@@ -369,7 +369,7 @@ void ad_misc_targetdummy (Ent self)
 		// self.ad_bboxtype = ad_BBOX_SHORT;
 		self.set (&qfields::ad_bboxtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.pos1 = '0 9 0'; // stand1-9
-		self.set (&qfields::pos1, glm::vec3(0.0f, 9.0f, 0.0f));
+		self.set (&qfields::pos1, glm::vec3 (0.0f, 9.0f, 0.0f));
 		// else if (self.spawnflags & ad_MISC_TARGWIZARD) {
 	}
 	else if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -385,7 +385,7 @@ void ad_misc_targetdummy (Ent self)
 		// self.ad_bboxtype = ad_BBOX_TALL;
 		self.set (&qfields::ad_bboxtype, G->AID_LAVA_NAILS_);
 		// self.pos1 = '0 8 0'; // hover1-8
-		self.set (&qfields::pos1, glm::vec3(0.0f, 8.0f, 0.0f));
+		self.set (&qfields::pos1, glm::vec3 (0.0f, 8.0f, 0.0f));
 		// else if (self.spawnflags & ad_MISC_TARGOGRE) {
 	}
 	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -401,7 +401,7 @@ void ad_misc_targetdummy (Ent self)
 		// self.ad_bboxtype = ad_BBOX_WIDE;
 		self.set (&qfields::ad_bboxtype, G->AID_PLASMA_);
 		// self.pos1 = '0 9 0'; // stand1-9
-		self.set (&qfields::pos1, glm::vec3(0.0f, 9.0f, 0.0f));
+		self.set (&qfields::pos1, glm::vec3 (0.0f, 9.0f, 0.0f));
 		// else if (self.spawnflags & ad_MISC_TARGHELLKNIGHT) {
 	}
 	else if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
@@ -417,7 +417,7 @@ void ad_misc_targetdummy (Ent self)
 		// self.ad_bboxtype = ad_BBOX_TALL;
 		self.set (&qfields::ad_bboxtype, G->AID_LAVA_NAILS_);
 		// self.pos1 = '0 9 0'; // stand1-9
-		self.set (&qfields::pos1, glm::vec3(0.0f, 9.0f, 0.0f));
+		self.set (&qfields::pos1, glm::vec3 (0.0f, 9.0f, 0.0f));
 		// else if (self.spawnflags & ad_MISC_TARGZOMBIE) {
 	}
 	else if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
@@ -433,7 +433,7 @@ void ad_misc_targetdummy (Ent self)
 		// self.ad_bboxtype = ad_BBOX_SHORT;
 		self.set (&qfields::ad_bboxtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.pos1 = '0 15 0'; // stand 1-15
-		self.set (&qfields::pos1, glm::vec3(0.0f, 15.0f, 0.0f));
+		self.set (&qfields::pos1, glm::vec3 (0.0f, 15.0f, 0.0f));
 		// else if (self.spawnflags & ad_MISC_TARGDEMON) {
 	}
 	else if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
@@ -449,7 +449,7 @@ void ad_misc_targetdummy (Ent self)
 		// self.ad_bboxtype = ad_BBOX_WIDE;
 		self.set (&qfields::ad_bboxtype, G->AID_PLASMA_);
 		// self.pos1 = '0 13 0'; // stand 1-13
-		self.set (&qfields::pos1, glm::vec3(0.0f, 13.0f, 0.0f));
+		self.set (&qfields::pos1, glm::vec3 (0.0f, 13.0f, 0.0f));
 		// else if (self.spawnflags & ad_MISC_TARGSHALRATH) {
 	}
 	else if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
@@ -465,7 +465,7 @@ void ad_misc_targetdummy (Ent self)
 		// self.ad_bboxtype = ad_BBOX_WIDE;
 		self.set (&qfields::ad_bboxtype, G->AID_PLASMA_);
 		// self.pos1 = '0 1 0'; // stand 1
-		self.set (&qfields::pos1, glm::vec3(0.0f, 1.0f, 0.0f));
+		self.set (&qfields::pos1, glm::vec3 (0.0f, 1.0f, 0.0f));
 		// else if (self.spawnflags & ad_MISC_TARGSHAMBLER) {
 	}
 	else if ((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
@@ -481,7 +481,7 @@ void ad_misc_targetdummy (Ent self)
 		// self.ad_bboxtype = ad_BBOX_MASSIVE;
 		self.set (&qfields::ad_bboxtype, G->MOVETYPE_BOUNCE_);
 		// self.pos1 = '0 17 0'; // stand1-17
-		self.set (&qfields::pos1, glm::vec3(0.0f, 17.0f, 0.0f));
+		self.set (&qfields::pos1, glm::vec3 (0.0f, 17.0f, 0.0f));
 		// self.ad_resist_rockets = 0.5;
 		self.set (&qfields::ad_resist_rockets, 0.5f);
 		// else { remove(self); return; }
@@ -526,11 +526,11 @@ void ad_misc_targetdummy (Ent self)
 	// self.ad_attack_finished = ad_LARGE_TIMER; // Reset timer for checks
 	self.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
 	// self.view_ofs = '0 0 24';   // Default monster offset
-	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 24.0f));
+	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 24.0f));
 	// self.takedamage = ad_DAMAGE_AIM;  // Always take damage
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// ad_monster_bbox();      // Setup bounding box
-	qc::ad_monster_bbox(self);
+	qc::ad_monster_bbox (self);
 	// setmodel(self, self.mdl);   // Display model
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Update bbox
@@ -580,9 +580,9 @@ void ad_misc_targetdummy (Ent self)
 	// self.think = self.ad_th_stand;
 	self.set (&qfields::think, self->ad_th_stand);
 	// self.nextthink = time + 0.5 + random();
-	t0 = QI(G->time + 0.5f);
-	t0 = QI(QF(t0) + qbi::random());
-	self.set (&qfields::nextthink, QF(t0));
+	t0 = QI (G->time + 0.5f);
+	t0 = QI (QF (t0) + qbi::random ());
+	self.set (&qfields::nextthink, QF (t0));
 	// };
 }
 
@@ -596,24 +596,25 @@ void ad_misc_targetnumber_dispno (Ent self)
 	// ad_str_counter = self.pos1_x;  // Upper number length
 	ad_str_counter = self->pos1.x;
 	// ad_str_pow = ad_mathlib_powbit(self.pos1_x,10);// Setup initial base 10 power for checking
-	ad_str_pow = qc::ad_mathlib_powbit(self->pos1.x, 10.0f);
+	ad_str_pow = qc::ad_mathlib_powbit (self->pos1.x, 10.0f);
 	// self.count = fabs(self.count);
-	self.set (&qfields::count, qbi::fabs(self->count));
+	self.set (&qfields::count, qbi::fabs (self->count));
 	// if (self.count > ad_str_pow)
 	if (self->count > ad_str_pow)
 	{
 		// self.count = ad_mathlib_truncate(self.count, self.pos1_x, self.pos1_y);
-		self.set (&qfields::count, qc::ad_mathlib_truncate(self->count, self->pos1.x, self->pos1.y));
+		self.set (&qfields::count, qc::ad_mathlib_truncate (self->count, self->pos1.x, self->pos1.y));
 	}
 	// while(ad_str_counter > 0) {
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_str_counter > 0.0f)) break;
+		if (!(ad_str_counter > 0.0f))
+			break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
 		// ad_str_result = ad_mathlib_divisible(self.count, ad_str_pow);
-		ad_str_result = qc::ad_mathlib_divisible(self->count, ad_str_pow);
+		ad_str_result = qc::ad_mathlib_divisible (self->count, ad_str_pow);
 		// if (ad_str_result > 9) ad_str_result = 9;
 		if (ad_str_result > 9.0f)
 		{
@@ -625,27 +626,27 @@ void ad_misc_targetnumber_dispno (Ent self)
 			ad_str_result = 0.0f;
 		}
 		// if (ad_str_counter == 4) self.ad_tno8.skin = ad_str_result;
-		switch (qcpp_case(ad_str_counter))
+		switch (qcpp_case (ad_str_counter))
 		{
-		case 4:
-			self->ad_tno8.set (&qfields::skin, ad_str_result);
-			// else if (ad_str_counter == 3) self.ad_tno7.skin = ad_str_result;
-			break;
-		case 3:
-			self->ad_tno7.set (&qfields::skin, ad_str_result);
-			// else if (ad_str_counter == 2) self.ad_tno6.skin = ad_str_result;
-			break;
-		case 2:
-			self->ad_tno6.set (&qfields::skin, ad_str_result);
-			// else if (ad_str_counter == 1) self.ad_tno5.skin = ad_str_result;
-			break;
-		case 1:
-			self->ad_tno5.set (&qfields::skin, ad_str_result);
-			break;
+			case 4:
+				self->ad_tno8.set (&qfields::skin, ad_str_result);
+				// else if (ad_str_counter == 3) self.ad_tno7.skin = ad_str_result;
+				break;
+			case 3:
+				self->ad_tno7.set (&qfields::skin, ad_str_result);
+				// else if (ad_str_counter == 2) self.ad_tno6.skin = ad_str_result;
+				break;
+			case 2:
+				self->ad_tno6.set (&qfields::skin, ad_str_result);
+				// else if (ad_str_counter == 1) self.ad_tno5.skin = ad_str_result;
+				break;
+			case 1:
+				self->ad_tno5.set (&qfields::skin, ad_str_result);
+				break;
 		}
 		// self.count = self.count - (ad_str_result * ad_str_pow);
-		t0 = QI(self->count - (ad_str_result * ad_str_pow));
-		self.set (&qfields::count, QF(t0));
+		t0 = QI (self->count - (ad_str_result * ad_str_pow));
+		self.set (&qfields::count, QF (t0));
 		// ad_str_counter = ad_str_counter - 1;
 		ad_str_counter = ad_str_counter - 1.0f;
 	}
@@ -654,12 +655,13 @@ void ad_misc_targetnumber_dispno (Ent self)
 	ad_str_counter = self->pos1.y;
 	ad_str_low = ad_str_counter;
 	// ad_str_pow = ad_mathlib_powbit(self.pos1_y,10);
-	ad_str_pow = qc::ad_mathlib_powbit(self->pos1.y, 10.0f);
+	ad_str_pow = qc::ad_mathlib_powbit (self->pos1.y, 10.0f);
 	// while (ad_str_low > 0) {
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_str_low > 0.0f)) break;
+		if (!(ad_str_low > 0.0f))
+			break;
 		// self.count = self.count * 10;
 		self.set (&qfields::count, self->count * 10.0f);
 		// ad_str_low = ad_str_low - 1;
@@ -670,11 +672,12 @@ void ad_misc_targetnumber_dispno (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_str_counter > 0.0f)) break;
+		if (!(ad_str_counter > 0.0f))
+			break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
 		// ad_str_result = ad_mathlib_divisible(self.count, ad_str_pow);
-		ad_str_result = qc::ad_mathlib_divisible(self->count, ad_str_pow);
+		ad_str_result = qc::ad_mathlib_divisible (self->count, ad_str_pow);
 		// if (ad_str_result > 9) ad_str_result = 9;
 		if (ad_str_result > 9.0f)
 		{
@@ -686,23 +689,23 @@ void ad_misc_targetnumber_dispno (Ent self)
 			ad_str_result = 0.0f;
 		}
 		// if (ad_str_counter == 3) self.ad_tno3.skin = ad_str_result;
-		switch (qcpp_case(ad_str_counter))
+		switch (qcpp_case (ad_str_counter))
 		{
-		case 3:
-			self->ad_tno3.set (&qfields::skin, ad_str_result);
-			// else if (ad_str_counter == 2) self.ad_tno2.skin = ad_str_result;
-			break;
-		case 2:
-			self->ad_tno2.set (&qfields::skin, ad_str_result);
-			// else if (ad_str_counter == 1) self.ad_tno1.skin = ad_str_result;
-			break;
-		case 1:
-			self->ad_tno1.set (&qfields::skin, ad_str_result);
-			break;
+			case 3:
+				self->ad_tno3.set (&qfields::skin, ad_str_result);
+				// else if (ad_str_counter == 2) self.ad_tno2.skin = ad_str_result;
+				break;
+			case 2:
+				self->ad_tno2.set (&qfields::skin, ad_str_result);
+				// else if (ad_str_counter == 1) self.ad_tno1.skin = ad_str_result;
+				break;
+			case 1:
+				self->ad_tno1.set (&qfields::skin, ad_str_result);
+				break;
 		}
 		// self.count = self.count - (ad_str_result * ad_str_pow);
-		t0 = QI(self->count - (ad_str_result * ad_str_pow));
-		self.set (&qfields::count, QF(t0));
+		t0 = QI (self->count - (ad_str_result * ad_str_pow));
+		self.set (&qfields::count, QF (t0));
 		// ad_str_counter = ad_str_counter - 1;
 		ad_str_counter = ad_str_counter - 1.0f;
 	}
@@ -716,9 +719,9 @@ void ad_misc_targetnumber_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetnumber_use);
 	// self.count = fabs(other.ad_targetnumber);
-	self.set (&qfields::count, qbi::fabs(E(G->other)->ad_targetnumber));
+	self.set (&qfields::count, qbi::fabs (E (G->other)->ad_targetnumber));
 	// ad_misc_targetnumber_dispno();
-	qc::ad_misc_targetnumber_dispno(self);
+	qc::ad_misc_targetnumber_dispno (self);
 	// };
 }
 
@@ -757,10 +760,10 @@ void ad_misc_targetnumber (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetnumber);
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.mdl == "") self.mdl = "progs/misc_digit.mdl";
-	if (QCPP_SEQ(self->mdl, qstr::empty))
+	if (QCPP_SEQ (self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, qstr::progs_misc_digit_mdl);
 	}
@@ -780,21 +783,21 @@ void ad_misc_targetnumber (Ent self)
 	// if (self.cnt > 0) self.count = self.cnt;
 	if (self->cnt > 0.0f)
 	{
-		t1 = QCPP_ADDRESS(self, fld::count, 534220);
-		QCPP_STOREP(t1, QI(self->cnt));
+		t1 = QCPP_ADDRESS (self, fld::count, 534220);
+		QCPP_STOREP (t1, QI (self->cnt));
 	}
 	// if (self.pos1_x > 4 || self.pos1_y > 3) {
-	t0 = QI(self->pos1.x > 4.0f);
+	t0 = QI (self->pos1.x > 4.0f);
 	if (!t0)
 	{
-		t1 = QI(self->pos1.y > 3.0f);
+		t1 = QI (self->pos1.y > 3.0f);
 	}
-	if (QF(t0) || QF(t1))
+	if (QF (t0) || QF (t1))
 	{
 		// dprint("\b[MISCNUM]\b pos1 limited to '4 3 0'\n");
 		bi::dprint (qstr::pos1_limited_to_4_3_0);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 	}
 	// if (self.pos1_y > 0) {
 	if (self->pos1.y > 0.0f)
@@ -803,89 +806,89 @@ void ad_misc_targetnumber (Ent self)
 		if (self->pos1.y == 1.0f)
 		{
 			// self.ad_tno1 = ad_misc_targetnumber_spawn(0, 0);
-			self.set (&qfields::ad_tno1, qc::ad_misc_targetnumber_spawn(self, 0.0f, 0.0f));
+			self.set (&qfields::ad_tno1, qc::ad_misc_targetnumber_spawn (self, 0.0f, 0.0f));
 			// else if (self.pos1_y == 2) {
 		}
 		else if (self->pos1.y == 2.0f)
 		{
 			// self.ad_tno1 = ad_misc_targetnumber_spawn(0, 0);
-			self.set (&qfields::ad_tno1, qc::ad_misc_targetnumber_spawn(self, 0.0f, 0.0f));
+			self.set (&qfields::ad_tno1, qc::ad_misc_targetnumber_spawn (self, 0.0f, 0.0f));
 			// self.ad_tno2 = ad_misc_targetnumber_spawn(1, 0);
-			self.set (&qfields::ad_tno2, qc::ad_misc_targetnumber_spawn(self, 1.0f, 0.0f));
+			self.set (&qfields::ad_tno2, qc::ad_misc_targetnumber_spawn (self, 1.0f, 0.0f));
 			// else {
 			// self.pos1_y = 3;
 		}
 		else
 		{
-			QSETF(self, fld::pos1_y, 534260, 3.0f);
+			QSETF (self, fld::pos1_y, 534260, 3.0f);
 			// self.ad_tno1 = ad_misc_targetnumber_spawn(0, 0);
-			self.set (&qfields::ad_tno1, qc::ad_misc_targetnumber_spawn(self, 0.0f, 0.0f));
+			self.set (&qfields::ad_tno1, qc::ad_misc_targetnumber_spawn (self, 0.0f, 0.0f));
 			// self.ad_tno2 = ad_misc_targetnumber_spawn(1, 0);
-			self.set (&qfields::ad_tno2, qc::ad_misc_targetnumber_spawn(self, 1.0f, 0.0f));
+			self.set (&qfields::ad_tno2, qc::ad_misc_targetnumber_spawn (self, 1.0f, 0.0f));
 			// self.ad_tno3 = ad_misc_targetnumber_spawn(2, 0);
-			self.set (&qfields::ad_tno3, qc::ad_misc_targetnumber_spawn(self, 2.0f, 0.0f));
+			self.set (&qfields::ad_tno3, qc::ad_misc_targetnumber_spawn (self, 2.0f, 0.0f));
 			// self.ad_tno4 = ad_misc_targetnumber_spawn(self.pos1_y, 10);
 		}
-		self.set (&qfields::ad_tno4, qc::ad_misc_targetnumber_spawn(self, self->pos1.y, 10.0f));
+		self.set (&qfields::ad_tno4, qc::ad_misc_targetnumber_spawn (self, self->pos1.y, 10.0f));
 		// self.pos1_z = self.pos1_y +1;
-		QSETF(self, fld::pos1_z, 534284, self->pos1.y + 1.0f);
+		QSETF (self, fld::pos1_z, 534284, self->pos1.y + 1.0f);
 		// else self.pos1_z = 0;
 	}
 	else
 	{
-		QSETF(self, fld::pos1_z, 534287, 0.0f);
+		QSETF (self, fld::pos1_z, 534287, 0.0f);
 		// if (self.pos1_x < 1) self.pos1_x = 1;
 	}
 	if (self->pos1.x < 1.0f)
 	{
-		QSETF(self, fld::pos1, 534292, 1.0f);
+		QSETF (self, fld::pos1, 534292, 1.0f);
 	}
 	// if (self.pos1_x == 1)
-	switch (qcpp_case(self->pos1.x))
+	switch (qcpp_case (self->pos1.x))
 	{
-	case 1:
-		// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
-		self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn(self, self->pos1.z, 0.0f));
-		// else if (self.pos1_x == 2) {
-		break;
-	case 2:
-		// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
-		self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn(self, self->pos1.z, 0.0f));
-		// self.ad_tno6 = ad_misc_targetnumber_spawn(self.pos1_z+1, 0);
-		self.set (&qfields::ad_tno6, qc::ad_misc_targetnumber_spawn(self, self->pos1.z + 1.0f, 0.0f));
-		// else if (self.pos1_x == 3) {
-		break;
-	case 3:
-		// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
-		self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn(self, self->pos1.z, 0.0f));
-		// self.ad_tno6 = ad_misc_targetnumber_spawn(self.pos1_z+1, 0);
-		self.set (&qfields::ad_tno6, qc::ad_misc_targetnumber_spawn(self, self->pos1.z + 1.0f, 0.0f));
-		// self.ad_tno7 = ad_misc_targetnumber_spawn(self.pos1_z+2, 0);
-		self.set (&qfields::ad_tno7, qc::ad_misc_targetnumber_spawn(self, self->pos1.z + 2.0f, 0.0f));
-		// else {
-		// self.pos1_x = 4;
-		break;
-	default:
-		QSETF(self, fld::pos1, 534339, 4.0f);
-		// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
-		self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn(self, self->pos1.z, 0.0f));
-		// self.ad_tno6 = ad_misc_targetnumber_spawn(self.pos1_z+1, 0);
-		self.set (&qfields::ad_tno6, qc::ad_misc_targetnumber_spawn(self, self->pos1.z + 1.0f, 0.0f));
-		// self.ad_tno7 = ad_misc_targetnumber_spawn(self.pos1_z+2, 0);
-		self.set (&qfields::ad_tno7, qc::ad_misc_targetnumber_spawn(self, self->pos1.z + 2.0f, 0.0f));
-		// self.ad_tno8 = ad_misc_targetnumber_spawn(self.pos1_z+3, 0);
-		self.set (&qfields::ad_tno8, qc::ad_misc_targetnumber_spawn(self, self->pos1.z + 3.0f, 0.0f));
-		// if (self.targetname != "") self.use = ad_misc_targetnumber_use;
-		break;
+		case 1:
+			// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
+			self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn (self, self->pos1.z, 0.0f));
+			// else if (self.pos1_x == 2) {
+			break;
+		case 2:
+			// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
+			self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn (self, self->pos1.z, 0.0f));
+			// self.ad_tno6 = ad_misc_targetnumber_spawn(self.pos1_z+1, 0);
+			self.set (&qfields::ad_tno6, qc::ad_misc_targetnumber_spawn (self, self->pos1.z + 1.0f, 0.0f));
+			// else if (self.pos1_x == 3) {
+			break;
+		case 3:
+			// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
+			self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn (self, self->pos1.z, 0.0f));
+			// self.ad_tno6 = ad_misc_targetnumber_spawn(self.pos1_z+1, 0);
+			self.set (&qfields::ad_tno6, qc::ad_misc_targetnumber_spawn (self, self->pos1.z + 1.0f, 0.0f));
+			// self.ad_tno7 = ad_misc_targetnumber_spawn(self.pos1_z+2, 0);
+			self.set (&qfields::ad_tno7, qc::ad_misc_targetnumber_spawn (self, self->pos1.z + 2.0f, 0.0f));
+			// else {
+			// self.pos1_x = 4;
+			break;
+		default:
+			QSETF (self, fld::pos1, 534339, 4.0f);
+			// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
+			self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn (self, self->pos1.z, 0.0f));
+			// self.ad_tno6 = ad_misc_targetnumber_spawn(self.pos1_z+1, 0);
+			self.set (&qfields::ad_tno6, qc::ad_misc_targetnumber_spawn (self, self->pos1.z + 1.0f, 0.0f));
+			// self.ad_tno7 = ad_misc_targetnumber_spawn(self.pos1_z+2, 0);
+			self.set (&qfields::ad_tno7, qc::ad_misc_targetnumber_spawn (self, self->pos1.z + 2.0f, 0.0f));
+			// self.ad_tno8 = ad_misc_targetnumber_spawn(self.pos1_z+3, 0);
+			self.set (&qfields::ad_tno8, qc::ad_misc_targetnumber_spawn (self, self->pos1.z + 3.0f, 0.0f));
+			// if (self.targetname != "") self.use = ad_misc_targetnumber_use;
+			break;
 	}
-	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_misc_targetnumber_use);
 	}
 	// if (self.cnt > 0) ad_misc_targetnumber_dispno();
 	if (self->cnt > 0.0f)
 	{
-		qc::ad_misc_targetnumber_dispno(self);
+		qc::ad_misc_targetnumber_dispno (self);
 	}
 	// };
 }
@@ -896,49 +899,49 @@ namespace qct
 {
 void ad_misc_targetdummy_trigger ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_misc_targetdummy_trigger (F(OFS_PARM0), Str (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_misc_targetdummy_trigger (F (OFS_PARM0), Str (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void ad_misc_targetdummy_stand ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_targetdummy_stand ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_targetdummy_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_misc_targetdummy_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_misc_targetdummy_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void ad_misc_targetdummy ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_targetdummy (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_targetnumber_dispno ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_targetnumber_dispno (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_targetnumber_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_targetnumber_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_targetnumber_spawn ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_misc_targetnumber_spawn (game::self (), F(OFS_PARM0), F(OFS_PARM1)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::ad_misc_targetnumber_spawn (game::self (), F (OFS_PARM0), F (OFS_PARM1)).ofs ();
 }
 void ad_misc_targetnumber ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_targetnumber (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

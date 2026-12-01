@@ -36,8 +36,8 @@ constexpr game::StrImm progs_s_bullet_spr {62103}; // "progs/s_bullet.spr"
 constexpr game::StrImm remove_bullethole_bulletholes_nullentity {62104}; // "remove_bullethole: bulletholes == nullentity! "
 constexpr game::StrImm remove_bullethole_tried_to_remove_non {62106}; // "remove_bullethole: Tried to remove non-bullethole!"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -55,7 +55,7 @@ void wallsprite (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wallsprite);
 	// if(!self.model)
-	if (QCPP_SNOT(self->model))
+	if (QCPP_SNOT (self->model))
 	{
 		// self.model = "progs/s_blood1.spr";
 		self.set (&qfields::model, qstr::progs_s_blood1_spr);
@@ -65,16 +65,16 @@ void wallsprite (Ent self)
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// if(self.angles == '0 -1 0')
-	if (qveq(self->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
+	if (qveq (self->angles, glm::vec3 (0.0f, -1.0f, 0.0f)))
 	{
 		// self.angles = '-90 0 0';
-		self.set (&qfields::angles, glm::vec3(-90.0f, 0.0f, 0.0f));
+		self.set (&qfields::angles, glm::vec3 (-90.0f, 0.0f, 0.0f));
 		// else if(self.angles == '0 -2 0')
 	}
-	else if (qveq(self->angles, glm::vec3(0.0f, -2.0f, 0.0f)))
+	else if (qveq (self->angles, glm::vec3 (0.0f, -2.0f, 0.0f)))
 	{
 		// self.angles = '90 0 0';
-		self.set (&qfields::angles, glm::vec3(90.0f, 0.0f, 0.0f));
+		self.set (&qfields::angles, glm::vec3 (90.0f, 0.0f, 0.0f));
 	}
 	// makeforward(self.angles);
 	bi::makeforward (self->angles);
@@ -118,13 +118,13 @@ void remove_bullethole ()
 	// ent = bulletholes;
 	ent = G->bulletholes.ofs ();
 	// if(ent.classname != "bullethole")
-	if (QI(QCPP_SNE(E(ent)->classname, qstr::bullethole)))
+	if (QI (QCPP_SNE (E (ent)->classname, qstr::bullethole)))
 	{
 		// objerror("remove_bullethole: Tried to remove non-bullethole!");
 		bi::objerror (qstr::remove_bullethole_tried_to_remove_non);
 	}
 	// bulletholes = bulletholes.lastvictim;
-	G->bulletholes = E(G->bulletholes)->lastvictim;
+	G->bulletholes = E (G->bulletholes)->lastvictim;
 	// remove(ent);
 	bi::remove (Ent (ent));
 	// if(lastbullet == ent)
@@ -159,7 +159,7 @@ void placebullethole (Ent self, glm::vec3 pos)
 	// setmodel(new, "progs/s_bullet.spr");
 	bi::setmodel (Ent (new_), qstr::progs_s_bullet_spr);
 	// setsize(new, '0 0 0', '0 0 0');
-	bi::setsize (Ent (new_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (new_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// norm = trace_plane_normal;
 	norm = G->trace_plane_normal;
 	// norm_x = 0 - norm_x;
@@ -169,11 +169,11 @@ void placebullethole (Ent self, glm::vec3 pos)
 	// new.angles = vectoangles(norm);
 	Ent (new_).set (&qfields::angles, bi::vectoangles (norm));
 	// new.angles_z = lastbulletholeroll;
-	QSETF(new_, fld::angles_z, 367176, G->lastbulletholeroll);
+	QSETF (new_, fld::angles_z, 367176, G->lastbulletholeroll);
 	// lastbulletholeroll = lastbulletholeroll + 35 + 15 * random();
-	t2 = QI(G->lastbulletholeroll + 35.0f);
-	t3 = 15.0f * qbi::random();
-	G->lastbulletholeroll = QF(t2) + t3;
+	t2 = QI (G->lastbulletholeroll + 35.0f);
+	t3 = 15.0f * qbi::random ();
+	G->lastbulletholeroll = QF (t2) + t3;
 	// if(lastbulletholeroll > 360)
 	if (G->lastbulletholeroll > 360.0f)
 	{
@@ -181,23 +181,23 @@ void placebullethole (Ent self, glm::vec3 pos)
 		G->lastbulletholeroll = 0.0f;
 	}
 	// makeforward_mdl(self.angles);
-	qc::makeforward_mdl(self->angles);
+	qc::makeforward_mdl (self->angles);
 	// setorigin(new, pos - (v_forward * (0.03 + new.angles_z / 450)));
-	bi::setorigin (Ent (new_), pos - (G->v_forward * (0.0299999993f + (E(new_)->angles.z / 450.0f))));
+	bi::setorigin (Ent (new_), pos - (G->v_forward * (0.0299999993f + (E (new_)->angles.z / 450.0f))));
 	// new.think = remove_bullethole;
 	Ent (new_).set (&qfields::think, G->remove_bullethole);
 	// new.nextthink = time + 250 + (150 * random());
-	t2 = QI(G->time + 250.0f);
-	t3 = 150.0f * qbi::random();
-	t2 = QI(QF(t2) + t3);
-	Ent (new_).set (&qfields::nextthink, QF(t2));
+	t2 = QI (G->time + 250.0f);
+	t3 = 150.0f * qbi::random ();
+	t2 = QI (QF (t2) + t3);
+	Ent (new_).set (&qfields::nextthink, QF (t2));
 	// numbulletholes = numbulletholes + 1;
 	G->numbulletholes = G->numbulletholes + 1.0f;
 	// if(numbulletholes > 64)
 	if (G->numbulletholes > 64.0f)
 	{
 		// remove_bullethole();
-		qc::remove_bullethole();
+		qc::remove_bullethole ();
 	}
 	// if(lastbullet != nullentity)
 	if (G->lastbullet != G->nullentity)
@@ -224,26 +224,26 @@ namespace qct
 {
 void wallsprite ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wallsprite (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void InitBulletHoles ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::InitBulletHoles ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void remove_bullethole ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::remove_bullethole ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void placebullethole ()
 {
-	float *const qg = qcvm->globals;
-	qc::placebullethole (game::self (), QV(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::placebullethole (game::self (), QV (OFS_PARM0));
+	QCPP_DONEG ();
 }
 } // namespace qct

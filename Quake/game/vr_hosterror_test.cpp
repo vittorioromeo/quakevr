@@ -30,8 +30,8 @@ namespace qstr
 {
 constexpr game::StrImm vr_hosterror_test_quakec_writes_a {58633}; // "vr_hosterror_test: QuakeC writes a field of the world: a ..."
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -49,7 +49,7 @@ void VR_HostErrorTest_Raise ()
 	// dprint("vr_hosterror_test: QuakeC writes a field of the world: a QuakeC error\n");
 	bi::dprint (qstr::vr_hosterror_test_quakec_writes_a);
 	// e.frags = e.frags + 1;
-	Ent (e).set (&qfields::frags, E(e)->frags + 1.0f);
+	Ent (e).set (&qfields::frags, E (e)->frags + 1.0f);
 	// };
 }
 } // namespace qc
@@ -59,9 +59,9 @@ namespace qct
 {
 void VR_HostErrorTest_Raise ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_HostErrorTest_Raise ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

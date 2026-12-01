@@ -55,8 +55,8 @@ constexpr game::StrImm start {54065}; // "start"
 constexpr game::StrImm v_iyaw_level {62810}; // "v_iyaw_level "
 constexpr game::StrImm v_iyaw_level_0_nl_v {62809}; // "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -71,7 +71,7 @@ void info_endcam (Ent self)
 	// endcam = self;
 	G->endcam = self;
 	// if(!self.wait) self.wait = 180;
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		self.set (&qfields::wait, 180.0f);
 	}
@@ -89,23 +89,24 @@ void clear_idlescale ()
 	const FnFrame frame (fnum::clear_idlescale);
 	int p;
 	// endcam.pos1_x = cvar_hget(cvarh_v_iyaw_level);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_v_iyaw_level);
-	QSETF(G->endcam, fld::pos1_x, 394830, F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_v_iyaw_level);
+	QSETF (G->endcam, fld::pos1_x, 394830, F (OFS_RETURN));
 	// endcam.pos1_y = cvar_hget(cvarh_v_iroll_level);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_v_iroll_level);
-	QSETF(G->endcam, fld::pos1_y, 394834, F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_v_iroll_level);
+	QSETF (G->endcam, fld::pos1_y, 394834, F (OFS_RETURN));
 	// endcam.pos1_z = cvar_hget(cvarh_v_ipitch_level);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_v_ipitch_level);
-	QSETF(G->endcam, fld::pos1_z, 394838, F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_v_ipitch_level);
+	QSETF (G->endcam, fld::pos1_z, 394838, F (OFS_RETURN));
 	// p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (p != world)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(p != G->world.ofs ())) break;
+		if (!(p != G->world.ofs ()))
+			break;
 		// stuffcmd(p, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n");
-		qc::stuffcmd(Ent (p), qstr::v_iyaw_level_0_nl_v);
+		qc::stuffcmd (Ent (p), qstr::v_iyaw_level_0_nl_v);
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
@@ -125,21 +126,22 @@ void reset_idlescale ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(p != G->world.ofs ())) break;
+		if (!(p != G->world.ofs ()))
+			break;
 		// stuffcmd(p, "v_iyaw_level ");
-		qc::stuffcmd(Ent (p), qstr::v_iyaw_level);
+		qc::stuffcmd (Ent (p), qstr::v_iyaw_level);
 		// stuffcmd_float(p, endcam.pos1_x);
-		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.x);
+		qc::stuffcmd_float (Ent (p), E (G->endcam)->pos1.x);
 		// stuffcmd(p, "\nv_iroll_level ");
-		qc::stuffcmd(Ent (p), qstr::nl_v_iroll_level);
+		qc::stuffcmd (Ent (p), qstr::nl_v_iroll_level);
 		// stuffcmd_float(p, endcam.pos1_y);
-		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.y);
+		qc::stuffcmd_float (Ent (p), E (G->endcam)->pos1.y);
 		// stuffcmd(p, "\nv_ipitch_level ");
-		qc::stuffcmd(Ent (p), qstr::nl_v_ipitch_level);
+		qc::stuffcmd (Ent (p), qstr::nl_v_ipitch_level);
 		// stuffcmd_float(p, endcam.pos1_z);
-		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.z);
+		qc::stuffcmd_float (Ent (p), E (G->endcam)->pos1.z);
 		// stuffcmd(p, "\n");
-		qc::stuffcmd(Ent (p), qstr::nl);
+		qc::stuffcmd (Ent (p), qstr::nl);
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
@@ -153,15 +155,15 @@ void endcam_done ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_done);
 	// reset_idlescale();
-	qc::reset_idlescale();
+	qc::reset_idlescale ();
 	// if(!nextmap)
-	if (QCPP_SNOT(G->nextmap))
+	if (QCPP_SNOT (G->nextmap))
 	{
 		// if(endcam.map != NULLSTR)
-		if (QI(QCPP_SNE(E(G->endcam)->map, I(616))))
+		if (QI (QCPP_SNE (E (G->endcam)->map, I (616))))
 		{
 			// nextmap = endcam.map;
-			G->nextmap = E(G->endcam)->map;
+			G->nextmap = E (G->endcam)->map;
 			// else nextmap = "start";
 		}
 		else
@@ -170,7 +172,7 @@ void endcam_done ()
 			// GotoNextMap();
 		}
 	}
-	qc::GotoNextMap();
+	qc::GotoNextMap ();
 	// }
 }
 
@@ -186,11 +188,12 @@ void endcam_cutscene ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(G->other != G->world)) break;
+		if (!(G->other != G->world))
+			break;
 		// other.view_ofs = '0 0 0';
-		G->other.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		G->other.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// other.angles = other.v_angle = endcam.mangle;
-		v0 = E(G->endcam)->mangle;
+		v0 = E (G->endcam)->mangle;
 		G->other.set (&qfields::v_angle, v0);
 		G->other.set (&qfields::angles, v0);
 		// other.fixangle = TRUE;        // turn this way immediately
@@ -208,15 +211,15 @@ void endcam_cutscene ()
 		// other.modelindex = 0;
 		G->other.set (&qfields::modelindex, 0.0f);
 		// setorigin(other, endcam.origin);
-		bi::setorigin (G->other, E(G->endcam)->origin);
+		bi::setorigin (G->other, E (G->endcam)->origin);
 		// other = VR_NextPlayer(other);
 		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
-	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, qstr::empty);
+	qc::WriteString (G->VR_ATT_DAGGER_, qstr::empty);
 	// }
 }
 
@@ -226,20 +229,21 @@ void execute_endcam ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::execute_endcam);
 	// clear_idlescale();
-	qc::clear_idlescale();
+	qc::clear_idlescale ();
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, 0);
-	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 0.0f);
 	// WriteByte(MSG_ALL, 0);
-	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 0.0f);
 	// other = VR_Player();
 	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	// while (other != world)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(G->other != G->world)) break;
+		if (!(G->other != G->world))
+			break;
 		// other.movetype = MOVETYPE_NOCLIP;
 		G->other.set (&qfields::movetype, G->FL_CLIENT_);
 		// other = VR_NextPlayer(other);
@@ -247,13 +251,13 @@ void execute_endcam ()
 	}
 	// }
 	// SUB_DoLater(endcam_cutscene, 0);
-	qc::SUB_DoLater(G->endcam_cutscene, 0.0f);
+	qc::SUB_DoLater (G->endcam_cutscene, 0.0f);
 	// SUB_Activate(endcam);
-	qc::SUB_Activate(G->endcam);
+	qc::SUB_Activate (G->endcam);
 	// endcam.think = endcam_done;
 	G->endcam.set (&qfields::think, G->endcam_done);
 	// endcam.nextthink = time + endcam.wait;
-	G->endcam.set (&qfields::nextthink, G->time + E(G->endcam)->wait);
+	G->endcam.set (&qfields::nextthink, G->time + E (G->endcam)->wait);
 	// };
 }
 
@@ -277,7 +281,7 @@ void endcam_muzak (Ent self)
 	// precache_sound("honey/muzak4.wav");
 	bi::precache_sound (qstr::honey_muzak4_wav);
 	// if(self.targetname != NULLSTR){
-	if (QI(QCPP_SNE(self->targetname, I(616))))
+	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
 		// self.use = endcam_muzak_start;
 		self.set (&qfields::use, G->endcam_muzak_start);
@@ -285,7 +289,7 @@ void endcam_muzak (Ent self)
 		return;
 	}
 	// endcam_muzak_start();
-	qc::endcam_muzak_start(self);
+	qc::endcam_muzak_start (self);
 	// };
 }
 
@@ -298,7 +302,7 @@ void func_slide_think (Ent self)
 	// tdest = self.origin + self.movedir;
 	tdest = self->origin + self->movedir;
 	// SUB_CalcMove(tdest, self.speed, func_slide_done);
-	qc::SUB_CalcMove(self, tdest, self->speed, G->func_slide_done);
+	qc::SUB_CalcMove (self, tdest, self->speed, G->func_slide_done);
 	// }
 }
 
@@ -337,9 +341,9 @@ void func_slide_done ()
 		return;
 	}
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// SUB_Remove();
-	qc::SUB_Remove(self);
+	qc::SUB_Remove (self);
 	// }
 }
 
@@ -359,22 +363,22 @@ void func_slide (Ent self)
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// if(!self.movedir) self.movedir= '128 0 0';
-	if (qvnot(self->movedir))
+	if (qvnot (self->movedir))
 	{
-		self.set (&qfields::movedir, glm::vec3(128.0f, 0.0f, 0.0f));
+		self.set (&qfields::movedir, glm::vec3 (128.0f, 0.0f, 0.0f));
 	}
 	// if(!self.speed)   self.speed = 512;
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 512.0f);
 	}
 	// if(!self.wait)    self.wait = 3;
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		self.set (&qfields::wait, 3.0f);
 	}
 	// if(!self.cnt)     self.cnt = 20;
-	if (!QI(self->cnt))
+	if (!QI (self->cnt))
 	{
 		self.set (&qfields::cnt, 20.0f);
 	}
@@ -390,11 +394,11 @@ void func_slide_repeating_think_first (Ent self)
 	const FnFrame frame (fnum::func_slide_repeating_think_first);
 	int t0;
 	// self.pos1 = self.origin;
-	QSETV3(self, fld::pos1_x, 395074, self->origin);
+	QSETV3 (self, fld::pos1_x, 395074, self->origin);
 	// self.pos2 = self.pos1 + self.movedir;
 	self.set (&qfields::pos2, self->pos1 + self->movedir);
 	// self.enemy.pos1 = self.pos1;
-	QSETV3(self->enemy, fld::pos1_x, 395083, self->pos1);
+	QSETV3 (self->enemy, fld::pos1_x, 395083, self->pos1);
 	// self.enemy.pos2 = self.pos2;
 	self->enemy.set (&qfields::pos2, self->pos2);
 	// if(self.delay){
@@ -403,13 +407,13 @@ void func_slide_repeating_think_first (Ent self)
 		// self.think = func_slide_repeating_think;
 		self.set (&qfields::think, G->func_slide_repeating_think);
 		// self.nextthink = self.ltime + self.delay;
-		t0 = QI(self->ltime + self->delay);
-		self.set (&qfields::nextthink, QF(t0));
+		t0 = QI (self->ltime + self->delay);
+		self.set (&qfields::nextthink, QF (t0));
 		// }
 		return;
 	}
 	// func_slide_repeating_think();
-	qc::func_slide_repeating_think(self);
+	qc::func_slide_repeating_think (self);
 	// }
 }
 
@@ -419,9 +423,9 @@ void func_slide_repeating_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_repeating_think);
 	// setorigin(self, self.pos1);
-	QSETV(OFS_PARM1, self->pos1);
-	I(OFS_PARM0) = self.ofs ();
-	QCPP_BUILTIN(395104, 2, 3); // setorigin
+	QSETV (OFS_PARM1, self->pos1);
+	I (OFS_PARM0) = self.ofs ();
+	QCPP_BUILTIN (395104, 2, 3); // setorigin
 	// SUB_CalcMove(self.pos2, 128, func_slide_repeating_done);
 	qc::SUB_CalcMove (self, self->pos2, 128.0f, G->func_slide_repeating_done);
 	// }
@@ -436,19 +440,19 @@ void func_slide_repeating_done ()
 	// oself = self;
 	oself = G->self.ofs ();
 	// if(self.enemy){
-	if (E(G->self)->enemy)
+	if (E (G->self)->enemy)
 	{
 		// self = self.enemy;
-		G->self = E(G->self)->enemy;
+		G->self = E (G->self)->enemy;
 		// }else if(self.owner){
 	}
-	else if (E(G->self)->owner)
+	else if (E (G->self)->owner)
 	{
 		// self = self.owner;
-		G->self = E(G->self)->owner;
+		G->self = E (G->self)->owner;
 	}
 	// func_slide_repeating_think();
-	qc::func_slide_repeating_think(game::self ());
+	qc::func_slide_repeating_think (game::self ());
 	// self = oself;
 	G->self = Ent (oself);
 	// }
@@ -473,9 +477,9 @@ void func_slide_repeating (Ent self)
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// if(!self.movedir) self.movedir= '128 0 128';
-	if (qvnot(self->movedir))
+	if (qvnot (self->movedir))
 	{
-		self.set (&qfields::movedir, glm::vec3(128.0f, 0.0f, 128.0f));
+		self.set (&qfields::movedir, glm::vec3 (128.0f, 0.0f, 128.0f));
 	}
 	// self.use = func_slide_repeating_think_first;
 	self.set (&qfields::use, G->func_slide_repeating_think_first);
@@ -500,92 +504,92 @@ namespace qct
 {
 void info_endcam ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::info_endcam (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void clear_idlescale ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::clear_idlescale ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void reset_idlescale ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::reset_idlescale ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void endcam_done ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::endcam_done ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void endcam_cutscene ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::endcam_cutscene ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void execute_endcam ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::execute_endcam ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void endcam_muzak_start ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::endcam_muzak_start (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void endcam_muzak ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::endcam_muzak (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_slide_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_slide_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_slide_done ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_slide_done ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_slide ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_slide (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_slide_repeating_think_first ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_slide_repeating_think_first (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_slide_repeating_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_slide_repeating_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_slide_repeating_done ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_slide_repeating_done ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_slide_repeating ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_slide_repeating (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

@@ -40,18 +40,23 @@ def git(*args):
     return r.stdout if r.returncode == 0 else None
 
 
-def read_scope():
-    rules = []
+def read_scope(tidy=False):
+    """The scope's rules; tidy: with its `-tidy glob` lines (out of clang-tidy's scope only), which come last."""
+    rules, tidy_out = [], []
     with open(SCOPE_FILE, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
+            if line.startswith("-tidy "):
+                glob = line[len("-tidy "):].strip()
+                tidy_out.append((False, glob_regex(glob), glob))
+                continue
             sign, glob = line[0], line[1:].strip()
             if sign not in "+-" or not glob:
                 raise SystemExit("clang_checks: bad line in clang_scope.txt: %s" % line)
             rules.append((sign == "+", glob_regex(glob), glob))
-    return rules
+    return rules + tidy_out if tidy else rules
 
 
 def glob_regex(glob):
@@ -224,7 +229,7 @@ def load_baseline():
 
 
 def cmd_tidy(opts):
-    rules = read_scope()
+    rules = read_scope(tidy=True)
     known = ensure_compdb()
     files = pick_files(opts, rules)
     tus = [f for f in files if f.endswith(TU_EXTS) and f.lower() in known]

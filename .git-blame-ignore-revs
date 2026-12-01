@@ -2,3 +2,5 @@
 # reads this file by itself). Misc/quakevr/format_all.py adds its reformat here.
 # clang-format first-party code (1060 files)
 0dab545c3aec32546d08fdb7cfd6dd405a707e7d
+# clang-format first-party code (721 files)
+b72dcdfda3c486bc2ba667a4c7ecb2da0725a3ab

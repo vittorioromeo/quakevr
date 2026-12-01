@@ -47,8 +47,8 @@ constexpr game::StrImm sound_buttons_switch02_wav {62375}; // "sound/buttons/swi
 constexpr game::StrImm sound_buttons_switch04_wav {62376}; // "sound/buttons/switch04.wav"
 constexpr game::StrImm sound_buttons_switch21_wav {62377}; // "sound/buttons/switch21.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -86,7 +86,7 @@ void elvtr_button_wait ()
 	// activator = self.enemy;
 	G->activator = self->enemy;
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self.frame = 1;            // use alternate textures
 	self.set (&qfields::frame, 1.0f);
 	// };
@@ -110,7 +110,7 @@ void elvtr_button_return (Ent self)
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos1, self.speed, elvtr_button_done);
-	qc::SUB_CalcMove(self, self->pos1, self->speed, G->elvtr_button_done);
+	qc::SUB_CalcMove (self, self->pos1, self->speed, G->elvtr_button_done);
 	// self.frame = 0;            // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// if(self.health)
@@ -141,11 +141,11 @@ void elvtr_button_fire (Ent self)
 		return;
 	}
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.pos2, self.speed, elvtr_button_wait);
-	qc::SUB_CalcMove(self, self->pos2, self->speed, G->elvtr_button_wait);
+	qc::SUB_CalcMove (self, self->pos2, self->speed, G->elvtr_button_wait);
 	// };
 }
 
@@ -157,7 +157,7 @@ void elvtr_button_use (Ent self)
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
 	// elvtr_button_fire ();
-	qc::elvtr_button_fire(self);
+	qc::elvtr_button_fire (self);
 	// };
 }
 
@@ -167,7 +167,7 @@ void elvtr_button_touch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_touch);
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -175,7 +175,7 @@ void elvtr_button_touch (Ent self)
 	// self.enemy = other;
 	self.set (&qfields::enemy, G->other);
 	// elvtr_button_fire ();
-	qc::elvtr_button_fire(self);
+	qc::elvtr_button_fire (self);
 	// };
 }
 
@@ -191,7 +191,7 @@ void elvtr_button_killed (Ent self)
 	// self.takedamage = DAMAGE_NO;    // wil be reset upon return
 	self.set (&qfields::takedamage, 0.0f);
 	// elvtr_button_fire ();
-	qc::elvtr_button_fire(self);
+	qc::elvtr_button_fire (self);
 	// };
 }
 
@@ -223,8 +223,13 @@ void func_elvtr_button (Ent self)
 	float t0;
 	glm::vec3 v0, v1;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/buttons/airbut1.wav", "sound/buttons/switch02.wav", "sound/buttons/switch04.wav", "sound/buttons/switch21.wav"), "Rogue"
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::sound_buttons_airbut1_wav, qstr::sound_buttons_switch02_wav, qstr::sound_buttons_switch04_wav, qstr::sound_buttons_switch21_wav), qstr::rogue);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::sound_buttons_airbut1_wav,
+	                                            qstr::sound_buttons_switch02_wav,
+	                                            qstr::sound_buttons_switch04_wav,
+	                                            qstr::sound_buttons_switch21_wav),
+	                               qstr::rogue);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -261,7 +266,7 @@ void func_elvtr_button (Ent self)
 		self.set (&qfields::noise, qstr::buttons_switch04_wav);
 	}
 	// SetMovedir ();
-	qc::SetMovedir(self);
+	qc::SetMovedir (self);
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// self.solid = SOLID_BSP;
@@ -289,19 +294,19 @@ void func_elvtr_button (Ent self)
 		self.set (&qfields::touch, G->elvtr_button_touch);
 		// if(!self.speed)
 	}
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		// self.speed = 40;
 		self.set (&qfields::speed, 40.0f);
 	}
 	// if(!self.wait)
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		// self.wait = 1;
 		self.set (&qfields::wait, 1.0f);
 	}
 	// if(!self.lip)
-	if (!QI(self->lip))
+	if (!QI (self->lip))
 	{
 		// self.lip = 4;
 		self.set (&qfields::lip, 4.0f);
@@ -313,7 +318,7 @@ void func_elvtr_button (Ent self)
 	// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
 	v0 = self->pos1;
 	v1 = self->movedir;
-	v0 = v0 + (v1 * (qbi::fabs(qdot(self->movedir, self->size)) - self->lip));
+	v0 = v0 + (v1 * (qbi::fabs (qdot (self->movedir, self->size)) - self->lip));
 	self.set (&qfields::pos2, v0);
 	// };
 }
@@ -324,56 +329,56 @@ namespace qct
 {
 void elvtr_button_wait ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::elvtr_button_wait ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void elvtr_button_done ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::elvtr_button_done (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void elvtr_button_return ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::elvtr_button_return (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void elvtr_button_blocked ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::elvtr_button_blocked ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void elvtr_button_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::elvtr_button_fire (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void elvtr_button_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::elvtr_button_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void elvtr_button_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::elvtr_button_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void elvtr_button_killed ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::elvtr_button_killed (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_elvtr_button ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_elvtr_button (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

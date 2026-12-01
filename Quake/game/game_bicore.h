@@ -20,33 +20,33 @@ struct Vectors
 
 namespace game::bi::core
 {
-inline Vectors makevectors (const glm::vec3 &angles)
+inline Vectors makevectors (const glm::vec3& angles)
 {
 	PFC_makevectors (&angles.x);
-	const globalvars_t *const g = pr_global_struct;
-	return Vectors{glm::vec3 (g->v_forward[0], g->v_forward[1], g->v_forward[2]),
-				   glm::vec3 (g->v_right[0], g->v_right[1], g->v_right[2]),
-				   glm::vec3 (g->v_up[0], g->v_up[1], g->v_up[2])};
+	const globalvars_t* const g = pr_global_struct;
+	return Vectors {glm::vec3 (g->v_forward[0], g->v_forward[1], g->v_forward[2]),
+	                glm::vec3 (g->v_right[0], g->v_right[1], g->v_right[2]),
+	                glm::vec3 (g->v_up[0], g->v_up[1], g->v_up[2])};
 }
-inline void setorigin (Ent e, const glm::vec3 &o)
+inline void setorigin (Ent e, const glm::vec3& o)
 {
 	PFC_setorigin (e.ofs (), &o.x);
 }
-inline void setsize (Ent e, const glm::vec3 &mn, const glm::vec3 &mx)
+inline void setsize (Ent e, const glm::vec3& mn, const glm::vec3& mx)
 {
 	PFC_setsize (e.ofs (), &mn.x, &mx.x);
 }
-inline float vectoyaw (const glm::vec3 &v)
+inline float vectoyaw (const glm::vec3& v)
 {
 	return PFC_vectoyaw (&v.x);
 }
-inline glm::vec3 vectoangles (const glm::vec3 &v)
+inline glm::vec3 vectoangles (const glm::vec3& v)
 {
 	glm::vec3 r;
 	PFC_vectoangles (&v.x, &r.x);
 	return r;
 }
-inline void traceline (const glm::vec3 &v1, const glm::vec3 &v2, float nomonsters, Ent e)
+inline void traceline (const glm::vec3& v1, const glm::vec3& v2, float nomonsters, Ent e)
 {
 	PFC_traceline (&v1.x, &v2.x, nomonsters, e.ofs ());
 }
@@ -54,7 +54,7 @@ inline Ent checkclient ()
 {
 	return Ent (PFC_checkclient ());
 }
-inline Ent findradius (const glm::vec3 &org, float rad)
+inline Ent findradius (const glm::vec3& org, float rad)
 {
 	return Ent (PFC_findradius (&org.x, rad));
 }
@@ -70,7 +70,7 @@ inline Ent find (Ent start, int field, Str match)
 {
 	return Ent (PFC_find (start.ofs (), field, match.id ()));
 }
-inline float pointcontents (const glm::vec3 &p)
+inline float pointcontents (const glm::vec3& p)
 {
 	return PFC_pointcontents (&p.x);
 }
@@ -115,16 +115,15 @@ inline Str ftos (float v)
 {
 	return Str (PFC_ftos (v));
 }
-inline Str vtos (const glm::vec3 &v)
+inline Str vtos (const glm::vec3& v)
 {
 	return Str (PFC_vtos (&v.x));
 }
-inline void tracebox (const glm::vec3 &v1, const glm::vec3 &mins, const glm::vec3 &maxs, const glm::vec3 &v2,
-					  float nomonsters, Ent e)
+inline void tracebox (const glm::vec3& v1, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& v2, float nomonsters, Ent e)
 {
 	PFC_tracebox (&v1.x, &mins.x, &maxs.x, &v2.x, nomonsters, e.ofs ());
 }
-inline void makeforward (const glm::vec3 &angles)
+inline void makeforward (const glm::vec3& angles)
 {
 	PFC_makeforward (&angles.x);
 }
@@ -147,30 +146,35 @@ namespace game
 {
 namespace detail
 {
-template <void (*P) (const char *const *, int)> void printPiece (Str s)
+template <void (*P) (const char* const*, int)>
+void printPiece (Str s)
 {
-	const char *t = s.c_str ();
+	const char* t = s.c_str ();
 	P (&t, 1);
 }
-template <void (*P) (const char *const *, int)> void printPiece (float v)
+template <void (*P) (const char* const*, int)>
+void printPiece (float v)
 {
 	const Str s (PFC_ftos (v));
-	((int *)qcvm->globals)[OFS_RETURN] = s.id ();
+	((int*)qcvm->globals)[OFS_RETURN] = s.id ();
 	printPiece<P> (s);
 }
-template <void (*P) (const char *const *, int)> void printPiece (const glm::vec3 &v)
+template <void (*P) (const char* const*, int)>
+void printPiece (const glm::vec3& v)
 {
 	const Str s (PFC_vtos (&v.x));
-	((int *)qcvm->globals)[OFS_RETURN] = s.id ();
+	((int*)qcvm->globals)[OFS_RETURN] = s.id ();
 	printPiece<P> (s);
 }
 } // namespace detail
 
-template <typename... A> void dprint (const A &...a)
+template <typename... A>
+void dprint (const A&... a)
 {
 	(detail::printPiece<PFC_dprint> (a), ...);
 }
-template <typename... A> void bprint (const A &...a)
+template <typename... A>
+void bprint (const A&... a)
 {
 	(detail::printPiece<PFC_bprint> (a), ...);
 }

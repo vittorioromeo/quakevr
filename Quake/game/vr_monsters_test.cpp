@@ -77,15 +77,16 @@ void VR_MonstersTest_Run (float xRequest)
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// if(e.MG_deferred || AD_TestWaiting(e)) // (AD support: AD's own delayed monsters too)
-		t0 = E(e)->MG_deferred;
+		t0 = E (e)->MG_deferred;
 		t1 = t0 != 0.0f;
-		if (!QI(t1))
+		if (!QI (t1))
 		{
-			F(OFS_RETURN) = qc::AD_TestWaiting(Ent (e));
+			F (OFS_RETURN) = qc::AD_TestWaiting (Ent (e));
 		}
-		if (t0 || F(OFS_RETURN))
+		if (t0 || F (OFS_RETURN))
 		{
 			// if(xRequest == 4)
 			if (xRequest == 4.0f)
@@ -95,7 +96,7 @@ void VR_MonstersTest_Run (float xRequest)
 				// activator = p;
 				G->activator = game::Ent (p);
 				// self.use(); // MG_MonsterActivate (AD support: AD_MonsterActivate, AD's monster_spawn)
-				QCALLD(E(G->self)->use);
+				QCALLD (E (G->self)->use);
 				// acted++;
 				acted = acted + 1.0f;
 				// else
@@ -108,17 +109,17 @@ void VR_MonstersTest_Run (float xRequest)
 				// if(!(e.flags & FL_MONSTER))
 			}
 		}
-		else if (!QI((float)((int)E(e)->flags & (int)G->FL_MONSTER_)))
+		else if (!QI ((float)((int)E (e)->flags & (int)G->FL_MONSTER_)))
 		{
 			// continue;
 			// if(e.health <= 0 || e.deadflag != DEAD_NO)
 		}
 		else
 		{
-			t0 = E(e)->health <= 0.0f;
-			if (!QI(t0))
+			t0 = E (e)->health <= 0.0f;
+			if (!QI (t0))
 			{
-				t1 = E(e)->deadflag != G->cVR_OffHand;
+				t1 = E (e)->deadflag != G->cVR_OffHand;
 			}
 			if (t0 || t1)
 			{
@@ -129,23 +130,23 @@ void VR_MonstersTest_Run (float xRequest)
 			}
 			else
 			{
-				t0 = QF(p) && (xRequest == 2.0f);
-				if (QI(t0))
+				t0 = QF (p) && (xRequest == 2.0f);
+				if (QI (t0))
 				{
-					t1 = E(e)->enemy.ofs () != p;
+					t1 = E (e)->enemy.ofs () != p;
 				}
 				t0 = t0 && t1;
-				if (QI(t0))
+				if (QI (t0))
 				{
-					F(OFS_RETURN) = qc::AD_Run(Ent (e));
+					F (OFS_RETURN) = qc::AD_Run (Ent (e));
 				}
-				if (t0 && F(OFS_RETURN))
+				if (t0 && F (OFS_RETURN))
 				{
 					// self = e;
 					G->self = game::Ent (e);
 					// if(AD_TestWake(p)) acted++; // AD support: AD's monsters by AD's AI
-					t0 = qc::AD_TestWake(game::self (), Ent (p)) != 0.0f;
-					if (QI(t0))
+					t0 = qc::AD_TestWake (game::self (), Ent (p)) != 0.0f;
+					if (QI (t0))
 					{
 						acted = acted + 1.0f;
 					}
@@ -153,30 +154,30 @@ void VR_MonstersTest_Run (float xRequest)
 				}
 				else
 				{
-					t0 = QF(p) && (xRequest == 2.0f);
-					if (QI(t0))
+					t0 = QF (p) && (xRequest == 2.0f);
+					if (QI (t0))
 					{
-						t1 = E(e)->enemy.ofs () != p;
+						t1 = E (e)->enemy.ofs () != p;
 					}
 					t0 = t0 && t1;
-					if (t0 && E(e)->th_run.bits ())
+					if (t0 && E (e)->th_run.bits ())
 					{
 						// self = e;
 						G->self = game::Ent (e);
 						// self.enemy = p;
 						game::self ().set (&qfields::enemy, game::Ent (p));
 						// FoundTarget();
-						qc::FoundTarget(game::self ());
+						qc::FoundTarget (game::self ());
 						// acted++;
 						acted = acted + 1.0f;
 						// else if(p && xRequest == 3 && e.takedamage)
 					}
-					else if ((QF(p) && (xRequest == 3.0f)) && E(e)->takedamage)
+					else if ((QF (p) && (xRequest == 3.0f)) && E (e)->takedamage)
 					{
 						// self = oself;
 						G->self = game::Ent (oself);
 						// T_Damage(e, p, p, e.health + 1);
-						qc::T_Damage(Ent (e), Ent (p), Ent (p), E(e)->health + 1.0f);
+						qc::T_Damage (Ent (e), Ent (p), Ent (p), E (e)->health + 1.0f);
 						// acted++;
 						acted = acted + 1.0f;
 					}
@@ -192,16 +193,20 @@ void VR_MonstersTest_Run (float xRequest)
 					if (p)
 					{
 						// traceline(e.origin + e.view_ofs, p.origin + p.view_ofs, TRUE, e);
-						v0 = E(e)->origin + E(e)->view_ofs;
-						bi::traceline (v0, E(p)->origin + E(p)->view_ofs, G->TRUE_, Ent (e));
+						v0 = E (e)->origin + E (e)->view_ofs;
+						bi::traceline (v0, E (p)->origin + E (p)->view_ofs, G->TRUE_, Ent (e));
 						// sees = trace_fraction == 1;
 						sees = G->trace_fraction == 1.0f;
 					}
 					// e.enemy.classname, sees));
-					bi::dprint (bi::sprintf (qstr::monsterstest_s_at_v_enemy_s, E(e)->classname.bits (), E(e)->origin, E(E(e)->enemy)->classname.bits (), sees));
+					bi::dprint (bi::sprintf (qstr::monsterstest_s_at_v_enemy_s,
+					                         E (e)->classname.bits (),
+					                         E (e)->origin,
+					                         E (E (e)->enemy)->classname.bits (),
+					                         sees));
 				}
 				// if(e.enemy)
-				if (E(e)->enemy)
+				if (E (e)->enemy)
 				{
 					// awake++;
 					awake = awake + 1.0f;
@@ -218,7 +223,8 @@ void VR_MonstersTest_Run (float xRequest)
 	// activator = oact;
 	G->activator = game::Ent (oact);
 	// awake, dead, waiting, acted));
-	bi::bprint (bi::sprintf (qstr::monsterstest_request_g_map_s_live, xRequest, G->mapname, live, awake, dead, waiting, acted));
+	bi::bprint (
+	    bi::sprintf (qstr::monsterstest_request_g_map_s_live, xRequest, G->mapname, live, awake, dead, waiting, acted));
 	// };
 }
 
@@ -227,7 +233,7 @@ void VR_MonstersTest_HitProbe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonstersTest_HitProbe);
-	float t2 = F(86274); // (read before written on a path: the VM's slot)
+	float t2 = F (86274); // (read before written on a path: the VM's slot)
 	float best, from, last, open, hits, z, k, t0;
 	int p, m, e;
 	glm::vec3 dir, a, b, v0;
@@ -242,17 +248,18 @@ void VR_MonstersTest_HitProbe ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// if(e.health > 0 && vlen(e.origin - p.origin) < best)
-		t0 = E(e)->health > 0.0f;
-		if (QI(t0))
+		t0 = E (e)->health > 0.0f;
+		if (QI (t0))
 		{
-			t2 = qbi::vlen(E(e)->origin - E(p)->origin) < best;
+			t2 = qbi::vlen (E (e)->origin - E (p)->origin) < best;
 		}
 		if (t0 && t2)
 		{
 			// best = vlen(e.origin - p.origin);
-			best = qbi::vlen(E(e)->origin - E(p)->origin);
+			best = qbi::vlen (E (e)->origin - E (p)->origin);
 			// m = e;
 			m = e;
 		}
@@ -268,27 +275,28 @@ void VR_MonstersTest_HitProbe ()
 		return;
 	}
 	// vector dir = m.origin - p.origin;
-	dir = E(m)->origin - E(p)->origin;
+	dir = E (m)->origin - E (p)->origin;
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// dir = normalize(dir);
-	dir = qbi::normalize(dir);
+	dir = qbi::normalize (dir);
 	// float from = 0, last = 0, open = FALSE, hits = 0;
 	from = 0.0f;
 	last = 0.0f;
 	open = 0.0f;
 	hits = 0.0f;
 	// for(float z = m.mins_z - 16; z <= m.maxs_z + 160; z = z + 8)
-	z = E(m)->mins.z - 16.0f;
+	z = E (m)->mins.z - 16.0f;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(z <= (E(m)->maxs.z + 160.0f))) break;
+		if (!(z <= (E (m)->maxs.z + 160.0f)))
+			break;
 		// vector a = m.origin - dir * (m.maxs_x + 72) + '0 0 1' * z;
-		v0 = E(m)->origin - (dir * (E(m)->maxs.x + 72.0f));
-		a = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * z);
+		v0 = E (m)->origin - (dir * (E (m)->maxs.x + 72.0f));
+		a = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * z);
 		// vector b = a + dir * (2 * m.maxs_x + 144);
-		b = a + (dir * ((2.0f * E(m)->maxs.x) + 144.0f));
+		b = a + (dir * ((2.0f * E (m)->maxs.x) + 144.0f));
 		// traceline(a, b, MOVE_HITMODEL, p);
 		bi::traceline (a, b, G->FL_ONGROUND_, Ent (p));
 		// for(float k = 0; k < 4 && trace_ent != m && trace_ent != world && trace_fraction < 1; k++)
@@ -298,7 +306,8 @@ void VR_MonstersTest_HitProbe ()
 			frame.loop ();
 			t0 = (k < 4.0f) && (G->trace_ent.ofs () != m);
 			t0 = t0 && (G->trace_ent != G->world);
-			if (!(t0 && (G->trace_fraction < 1.0f))) break;
+			if (!(t0 && (G->trace_fraction < 1.0f)))
+				break;
 			// traceline(trace_endpos + dir, b, MOVE_HITMODEL, trace_ent);
 			bi::traceline (G->trace_endpos + dir, b, G->FL_ONGROUND_, G->trace_ent);
 			// }
@@ -310,7 +319,7 @@ void VR_MonstersTest_HitProbe ()
 			// hits = hits + 1;
 			hits = hits + 1.0f;
 			// if(!open)
-			if (!QI(open))
+			if (!QI (open))
 			{
 				// from = z;
 				from = z;
@@ -338,7 +347,14 @@ void VR_MonstersTest_HitProbe ()
 		bi::bprint (bi::sprintf (qstr::hitprobe_hit_from_g_to_g, from, last));
 	}
 	// m.origin, m.solid, best, m.mins_z, m.maxs_z, hits));
-	bi::bprint (bi::sprintf (qstr::hitprobe_s_at_v_solid_g, E(m)->classname.bits (), E(m)->origin, E(m)->solid, best, E(m)->mins.z, E(m)->maxs.z, hits));
+	bi::bprint (bi::sprintf (qstr::hitprobe_s_at_v_solid_g,
+	                         E (m)->classname.bits (),
+	                         E (m)->origin,
+	                         E (m)->solid,
+	                         best,
+	                         E (m)->mins.z,
+	                         E (m)->maxs.z,
+	                         hits));
 	// };
 }
 
@@ -349,9 +365,9 @@ void VR_MonstersTest_Frame ()
 	const FnFrame frame (fnum::VR_MonstersTest_Frame);
 	float request;
 	// float request = cvar_hget(cvarh_vr_test_monsters);
-	request = qbi::cvar_hget(G->cvarh_vr_test_monsters);
+	request = qbi::cvar_hget (G->cvarh_vr_test_monsters);
 	// if(!request)
-	if (!QI(request))
+	if (!QI (request))
 	{
 		// return;
 		return;
@@ -362,12 +378,12 @@ void VR_MonstersTest_Frame ()
 	if (request == 5.0f)
 	{
 		// VR_MonstersTest_HitProbe();
-		qc::VR_MonstersTest_HitProbe();
+		qc::VR_MonstersTest_HitProbe ();
 		// return;
 		return;
 	}
 	// VR_MonstersTest_Run(request);
-	qc::VR_MonstersTest_Run(request);
+	qc::VR_MonstersTest_Run (request);
 	// };
 }
 } // namespace qc
@@ -377,21 +393,21 @@ namespace qct
 {
 void VR_MonstersTest_Run ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_MonstersTest_Run (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_MonstersTest_Run (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_MonstersTest_HitProbe ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_MonstersTest_HitProbe ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_MonstersTest_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_MonstersTest_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

@@ -19,9 +19,10 @@ namespace game
 
 // The VM's globals (QuakeC's time, self, other, ...) as the file's view of them (G's type, game_rt.h):
 // `glob<QG_VIEW> ().time`.
-template <typename View> inline View &glob ()
+template <typename View>
+inline View& glob ()
 {
-	return *(View *)qcvm->globals;
+	return *(View*)qcvm->globals;
 }
 
 // QuakeC's truth of a float (`if (f)`, `!f`): its bits, as the VM's IF/IFNOT test them, so -0 is true. A field that
@@ -34,56 +35,57 @@ inline bool truthy (float f)
 // Str, Fn and Ent are game_types.h's (the members of game_fields.h and game_globals.h carry them); Ent's field access:
 // a member's field offset in ints (what QSETF's fld:: constants were), from the edict itself, so the compiler folds it
 // to the constant without offsetof on a member pointer.
-template <typename T> inline int Ent::index (T qfields::*m) const
+template <typename T>
+inline int Ent::index (T qfields::* m) const
 {
-	const qfields *const f = E (ofs_);
-	return (int)((const int *)&(f->*m) - (const int *)f);
+	const qfields* const f = E (ofs_);
+	return (int)((const int*)&(f->*m) - (const int*)f);
 }
-inline Str Ent::str (int qfields::*m) const
+inline Str Ent::str (int qfields::* m) const
 {
 	return Str (E (ofs_)->*m);
 }
-inline Ent Ent::ent (int qfields::*m) const
+inline Ent Ent::ent (int qfields::* m) const
 {
 	return Ent (E (ofs_)->*m);
 }
-inline Fn Ent::fn (int qfields::*m) const
+inline Fn Ent::fn (int qfields::* m) const
 {
 	return Fn (E (ofs_)->*m);
 }
-inline Str Ent::str (Str qfields::*m) const
+inline Str Ent::str (Str qfields::* m) const
 {
 	return E (ofs_)->*m;
 }
-inline Ent Ent::ent (Ent qfields::*m) const
+inline Ent Ent::ent (Ent qfields::* m) const
 {
 	return E (ofs_)->*m;
 }
-inline Fn Ent::fn (Fn qfields::*m) const
+inline Fn Ent::fn (Fn qfields::* m) const
 {
 	return E (ofs_)->*m;
 }
-inline void Ent::set (float qfields::*m, float v) const
+inline void Ent::set (float qfields::* m, float v) const
 {
 	qcpp_setf (qcvm, ofs_, index (m), 0, v);
 }
-inline void Ent::set (glm::vec3 qfields::*m, const glm::vec3 &v) const
+inline void Ent::set (glm::vec3 qfields::* m, const glm::vec3& v) const
 {
 	qcpp_setv (qcvm, ofs_, index (m), 0, v);
 }
-inline void Ent::set (int qfields::*m, int v) const
+inline void Ent::set (int qfields::* m, int v) const
 {
 	qcpp_seti (qcvm, ofs_, index (m), 0, v);
 }
-inline void Ent::set (Str qfields::*m, Str v) const
+inline void Ent::set (Str qfields::* m, Str v) const
 {
 	qcpp_seti (qcvm, ofs_, index (m), 0, v.id ());
 }
-inline void Ent::set (Ent qfields::*m, Ent v) const
+inline void Ent::set (Ent qfields::* m, Ent v) const
 {
 	qcpp_seti (qcvm, ofs_, index (m), 0, v.ofs ());
 }
-inline void Ent::set (Fn qfields::*m, Fn v) const
+inline void Ent::set (Fn qfields::* m, Fn v) const
 {
 	qcpp_seti (qcvm, ofs_, index (m), 0, v.num ());
 }
@@ -93,7 +95,7 @@ inline void Ent::set (Fn qfields::*m, Fn v) const
 // world check). game_flow.py --state writes `self.state (frame, G->next)` where self is the global.
 inline void Ent::state (float frame, Fn think) const
 {
-	edict_t *const ed = PROG_TO_EDICT (ofs_);
+	edict_t* const ed = PROG_TO_EDICT (ofs_);
 	ed->v.nextthink = pr_global_struct->time + 0.1;
 	ed->v.frame = frame;
 	ed->v.think = think.num ();
@@ -105,8 +107,8 @@ inline void Ent::state (float frame, Fn think) const
 struct SelfOther
 {
 	int _0[28];
-	Ent self{}; // 28 (the VM's memory, never constructed: {} for game_types.py's rule)
-	Ent other{}; // 29
+	Ent self {}; // 28 (the VM's memory, never constructed: {} for game_types.py's rule)
+	Ent other {}; // 29
 };
 inline Ent self ()
 {
@@ -123,13 +125,19 @@ inline Ent other ()
 class SelfScope
 {
 public:
-	explicit SelfScope (Ent e) : old_ (glob<SelfOther> ().self) { glob<SelfOther> ().self = e; }
-	~SelfScope () { glob<SelfOther> ().self = old_; }
-	SelfScope (const SelfScope &) = delete;
-	SelfScope &operator= (const SelfScope &) = delete;
+	explicit SelfScope (Ent e) : old_ (glob<SelfOther> ().self)
+	{
+		glob<SelfOther> ().self = e;
+	}
+	~SelfScope ()
+	{
+		glob<SelfOther> ().self = old_;
+	}
+	SelfScope (const SelfScope&) = delete;
+	SelfScope& operator= (const SelfScope&) = delete;
 
 private:
-	Ent old_{};
+	Ent old_ {};
 };
 
 // A call through a function reference (QCALLD: a think, touch or use; the interpreter's dynamic call, which checks the
@@ -154,14 +162,17 @@ inline void doneReturn ()
 class FnFrame
 {
 public:
-	explicit FnFrame (int num) : vm_ (qcvm), depth_ (qcvm->depth) { qcpp_enter (vm_, num); }
+	explicit FnFrame (int num) : vm_ (qcvm), depth_ (qcvm->depth)
+	{
+		qcpp_enter (vm_, num);
+	}
 	~FnFrame ()
 	{
 		vm_->depth = depth_;
 		vm_->xfunction = vm_->stack[depth_].f;
 	}
-	FnFrame (const FnFrame &) = delete;
-	FnFrame &operator= (const FnFrame &) = delete;
+	FnFrame (const FnFrame&) = delete;
+	FnFrame& operator= (const FnFrame&) = delete;
 
 	// a loop iteration: its count and the runaway check (QCPP_LOOP)
 	void loop () const
@@ -171,7 +182,7 @@ public:
 	}
 
 private:
-	qcvm_t *const vm_;
+	qcvm_t* const vm_;
 	const int depth_;
 };
 

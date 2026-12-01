@@ -229,8 +229,8 @@ constexpr game::StrImm weapons_ssg1_wav {67737}; // "weapons/ssg1.wav"
 constexpr game::StrImm weapons_ssg2_wav {67738}; // "weapons/ssg2.wav"
 constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -246,194 +246,194 @@ void ad_main ()
 	// dprint ("\b[MAIN]\b function started ...\n");
 	bi::dprint (qstr::function_started_nl);
 	// precache_file ("progs.dat");
-	I(OFS_PARM0) = qstr::progs_dat.id ();
-	QCPP_BUILTIN(482803, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::progs_dat.id ();
+	QCPP_BUILTIN (482803, 1, 46); // precache_file
 	// precache_file ("gfx.wad");
-	I(OFS_PARM0) = qstr::gfx_wad.id ();
-	QCPP_BUILTIN(482805, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_wad.id ();
+	QCPP_BUILTIN (482805, 1, 46); // precache_file
 	// precache_file ("quake.rc");
-	I(OFS_PARM0) = qstr::quake_rc.id ();
-	QCPP_BUILTIN(482807, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::quake_rc.id ();
+	QCPP_BUILTIN (482807, 1, 46); // precache_file
 	// precache_file ("default.cfg");
-	I(OFS_PARM0) = qstr::default_cfg.id ();
-	QCPP_BUILTIN(482809, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::default_cfg.id ();
+	QCPP_BUILTIN (482809, 1, 46); // precache_file
 	// precache_file ("end1.bin");
-	I(OFS_PARM0) = qstr::end1_bin.id ();
-	QCPP_BUILTIN(482811, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::end1_bin.id ();
+	QCPP_BUILTIN (482811, 1, 46); // precache_file
 	// precache_file2 ("end2.bin");
-	I(OFS_PARM0) = qstr::end2_bin.id ();
-	QCPP_BUILTIN(482813, 1, 53); // precache_file2
+	I (OFS_PARM0) = qstr::end2_bin.id ();
+	QCPP_BUILTIN (482813, 1, 53); // precache_file2
 	// precache_file ("gfx/palette.lmp");
-	I(OFS_PARM0) = qstr::gfx_palette_lmp.id ();
-	QCPP_BUILTIN(482815, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_palette_lmp.id ();
+	QCPP_BUILTIN (482815, 1, 46); // precache_file
 	// precache_file ("gfx/colormap.lmp");
-	I(OFS_PARM0) = qstr::gfx_colormap_lmp.id ();
-	QCPP_BUILTIN(482817, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_colormap_lmp.id ();
+	QCPP_BUILTIN (482817, 1, 46); // precache_file
 	// precache_file2 ("gfx/pop.lmp");
-	I(OFS_PARM0) = qstr::gfx_pop_lmp.id ();
-	QCPP_BUILTIN(482819, 1, 53); // precache_file2
+	I (OFS_PARM0) = qstr::gfx_pop_lmp.id ();
+	QCPP_BUILTIN (482819, 1, 53); // precache_file2
 	// precache_file ("gfx/complete.lmp");
-	I(OFS_PARM0) = qstr::gfx_complete_lmp.id ();
-	QCPP_BUILTIN(482821, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_complete_lmp.id ();
+	QCPP_BUILTIN (482821, 1, 46); // precache_file
 	// precache_file ("gfx/inter.lmp");
-	I(OFS_PARM0) = qstr::gfx_inter_lmp.id ();
-	QCPP_BUILTIN(482823, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_inter_lmp.id ();
+	QCPP_BUILTIN (482823, 1, 46); // precache_file
 	// precache_file ("gfx/ranking.lmp");
-	I(OFS_PARM0) = qstr::gfx_ranking_lmp.id ();
-	QCPP_BUILTIN(482825, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_ranking_lmp.id ();
+	QCPP_BUILTIN (482825, 1, 46); // precache_file
 	// precache_file ("gfx/vidmodes.lmp");
-	I(OFS_PARM0) = qstr::gfx_vidmodes_lmp.id ();
-	QCPP_BUILTIN(482827, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_vidmodes_lmp.id ();
+	QCPP_BUILTIN (482827, 1, 46); // precache_file
 	// precache_file ("gfx/finale.lmp");
-	I(OFS_PARM0) = qstr::gfx_finale_lmp.id ();
-	QCPP_BUILTIN(482829, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_finale_lmp.id ();
+	QCPP_BUILTIN (482829, 1, 46); // precache_file
 	// precache_file ("gfx/conback.lmp");
-	I(OFS_PARM0) = qstr::gfx_conback_lmp.id ();
-	QCPP_BUILTIN(482831, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_conback_lmp.id ();
+	QCPP_BUILTIN (482831, 1, 46); // precache_file
 	// precache_file ("gfx/qplaque.lmp");
-	I(OFS_PARM0) = qstr::gfx_qplaque_lmp.id ();
-	QCPP_BUILTIN(482833, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_qplaque_lmp.id ();
+	QCPP_BUILTIN (482833, 1, 46); // precache_file
 	// precache_file ("gfx/menudot1.lmp");
-	I(OFS_PARM0) = qstr::gfx_menudot1_lmp.id ();
-	QCPP_BUILTIN(482835, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_menudot1_lmp.id ();
+	QCPP_BUILTIN (482835, 1, 46); // precache_file
 	// precache_file ("gfx/menudot2.lmp");
-	I(OFS_PARM0) = qstr::gfx_menudot2_lmp.id ();
-	QCPP_BUILTIN(482837, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_menudot2_lmp.id ();
+	QCPP_BUILTIN (482837, 1, 46); // precache_file
 	// precache_file ("gfx/menudot3.lmp");
-	I(OFS_PARM0) = qstr::gfx_menudot3_lmp.id ();
-	QCPP_BUILTIN(482839, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_menudot3_lmp.id ();
+	QCPP_BUILTIN (482839, 1, 46); // precache_file
 	// precache_file ("gfx/menudot4.lmp");
-	I(OFS_PARM0) = qstr::gfx_menudot4_lmp.id ();
-	QCPP_BUILTIN(482841, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_menudot4_lmp.id ();
+	QCPP_BUILTIN (482841, 1, 46); // precache_file
 	// precache_file ("gfx/menudot5.lmp");
-	I(OFS_PARM0) = qstr::gfx_menudot5_lmp.id ();
-	QCPP_BUILTIN(482843, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_menudot5_lmp.id ();
+	QCPP_BUILTIN (482843, 1, 46); // precache_file
 	// precache_file ("gfx/menudot6.lmp");
-	I(OFS_PARM0) = qstr::gfx_menudot6_lmp.id ();
-	QCPP_BUILTIN(482845, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_menudot6_lmp.id ();
+	QCPP_BUILTIN (482845, 1, 46); // precache_file
 	// precache_file ("gfx/menuplyr.lmp");
-	I(OFS_PARM0) = qstr::gfx_menuplyr_lmp.id ();
-	QCPP_BUILTIN(482847, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_menuplyr_lmp.id ();
+	QCPP_BUILTIN (482847, 1, 46); // precache_file
 	// precache_file ("gfx/bigbox.lmp");
-	I(OFS_PARM0) = qstr::gfx_bigbox_lmp.id ();
-	QCPP_BUILTIN(482849, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_bigbox_lmp.id ();
+	QCPP_BUILTIN (482849, 1, 46); // precache_file
 	// precache_file ("gfx/dim_modm.lmp");
-	I(OFS_PARM0) = qstr::gfx_dim_modm_lmp.id ();
-	QCPP_BUILTIN(482851, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_dim_modm_lmp.id ();
+	QCPP_BUILTIN (482851, 1, 46); // precache_file
 	// precache_file ("gfx/dim_drct.lmp");
-	I(OFS_PARM0) = qstr::gfx_dim_drct_lmp.id ();
-	QCPP_BUILTIN(482853, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_dim_drct_lmp.id ();
+	QCPP_BUILTIN (482853, 1, 46); // precache_file
 	// precache_file ("gfx/dim_ipx.lmp");
-	I(OFS_PARM0) = qstr::gfx_dim_ipx_lmp.id ();
-	QCPP_BUILTIN(482855, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_dim_ipx_lmp.id ();
+	QCPP_BUILTIN (482855, 1, 46); // precache_file
 	// precache_file ("gfx/dim_tcp.lmp");
-	I(OFS_PARM0) = qstr::gfx_dim_tcp_lmp.id ();
-	QCPP_BUILTIN(482857, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_dim_tcp_lmp.id ();
+	QCPP_BUILTIN (482857, 1, 46); // precache_file
 	// precache_file ("gfx/dim_mult.lmp");
-	I(OFS_PARM0) = qstr::gfx_dim_mult_lmp.id ();
-	QCPP_BUILTIN(482859, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_dim_mult_lmp.id ();
+	QCPP_BUILTIN (482859, 1, 46); // precache_file
 	// precache_file ("gfx/mainmenu.lmp");
-	I(OFS_PARM0) = qstr::gfx_mainmenu_lmp.id ();
-	QCPP_BUILTIN(482861, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_mainmenu_lmp.id ();
+	QCPP_BUILTIN (482861, 1, 46); // precache_file
 	// precache_file ("gfx/box_tl.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_tl_lmp.id ();
-	QCPP_BUILTIN(482863, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_tl_lmp.id ();
+	QCPP_BUILTIN (482863, 1, 46); // precache_file
 	// precache_file ("gfx/box_tm.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_tm_lmp.id ();
-	QCPP_BUILTIN(482865, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_tm_lmp.id ();
+	QCPP_BUILTIN (482865, 1, 46); // precache_file
 	// precache_file ("gfx/box_tr.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_tr_lmp.id ();
-	QCPP_BUILTIN(482867, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_tr_lmp.id ();
+	QCPP_BUILTIN (482867, 1, 46); // precache_file
 	// precache_file ("gfx/box_ml.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_ml_lmp.id ();
-	QCPP_BUILTIN(482869, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_ml_lmp.id ();
+	QCPP_BUILTIN (482869, 1, 46); // precache_file
 	// precache_file ("gfx/box_mm.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_mm_lmp.id ();
-	QCPP_BUILTIN(482871, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_mm_lmp.id ();
+	QCPP_BUILTIN (482871, 1, 46); // precache_file
 	// precache_file ("gfx/box_mm2.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_mm2_lmp.id ();
-	QCPP_BUILTIN(482873, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_mm2_lmp.id ();
+	QCPP_BUILTIN (482873, 1, 46); // precache_file
 	// precache_file ("gfx/box_mr.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_mr_lmp.id ();
-	QCPP_BUILTIN(482875, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_mr_lmp.id ();
+	QCPP_BUILTIN (482875, 1, 46); // precache_file
 	// precache_file ("gfx/box_bl.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_bl_lmp.id ();
-	QCPP_BUILTIN(482877, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_bl_lmp.id ();
+	QCPP_BUILTIN (482877, 1, 46); // precache_file
 	// precache_file ("gfx/box_bm.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_bm_lmp.id ();
-	QCPP_BUILTIN(482879, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_bm_lmp.id ();
+	QCPP_BUILTIN (482879, 1, 46); // precache_file
 	// precache_file ("gfx/box_br.lmp");
-	I(OFS_PARM0) = qstr::gfx_box_br_lmp.id ();
-	QCPP_BUILTIN(482881, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_box_br_lmp.id ();
+	QCPP_BUILTIN (482881, 1, 46); // precache_file
 	// precache_file ("gfx/sp_menu.lmp");
-	I(OFS_PARM0) = qstr::gfx_sp_menu_lmp.id ();
-	QCPP_BUILTIN(482883, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_sp_menu_lmp.id ();
+	QCPP_BUILTIN (482883, 1, 46); // precache_file
 	// precache_file ("gfx/ttl_sgl.lmp");
-	I(OFS_PARM0) = qstr::gfx_ttl_sgl_lmp.id ();
-	QCPP_BUILTIN(482885, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_ttl_sgl_lmp.id ();
+	QCPP_BUILTIN (482885, 1, 46); // precache_file
 	// precache_file ("gfx/ttl_main.lmp");
-	I(OFS_PARM0) = qstr::gfx_ttl_main_lmp.id ();
-	QCPP_BUILTIN(482887, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_ttl_main_lmp.id ();
+	QCPP_BUILTIN (482887, 1, 46); // precache_file
 	// precache_file ("gfx/ttl_cstm.lmp");
-	I(OFS_PARM0) = qstr::gfx_ttl_cstm_lmp.id ();
-	QCPP_BUILTIN(482889, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_ttl_cstm_lmp.id ();
+	QCPP_BUILTIN (482889, 1, 46); // precache_file
 	// precache_file ("gfx/mp_menu.lmp");
-	I(OFS_PARM0) = qstr::gfx_mp_menu_lmp.id ();
-	QCPP_BUILTIN(482891, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_mp_menu_lmp.id ();
+	QCPP_BUILTIN (482891, 1, 46); // precache_file
 	// precache_file ("gfx/netmen1.lmp");
-	I(OFS_PARM0) = qstr::gfx_netmen1_lmp.id ();
-	QCPP_BUILTIN(482893, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_netmen1_lmp.id ();
+	QCPP_BUILTIN (482893, 1, 46); // precache_file
 	// precache_file ("gfx/netmen2.lmp");
-	I(OFS_PARM0) = qstr::gfx_netmen2_lmp.id ();
-	QCPP_BUILTIN(482895, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_netmen2_lmp.id ();
+	QCPP_BUILTIN (482895, 1, 46); // precache_file
 	// precache_file ("gfx/netmen3.lmp");
-	I(OFS_PARM0) = qstr::gfx_netmen3_lmp.id ();
-	QCPP_BUILTIN(482897, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_netmen3_lmp.id ();
+	QCPP_BUILTIN (482897, 1, 46); // precache_file
 	// precache_file ("gfx/netmen4.lmp");
-	I(OFS_PARM0) = qstr::gfx_netmen4_lmp.id ();
-	QCPP_BUILTIN(482899, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_netmen4_lmp.id ();
+	QCPP_BUILTIN (482899, 1, 46); // precache_file
 	// precache_file ("gfx/netmen5.lmp");
-	I(OFS_PARM0) = qstr::gfx_netmen5_lmp.id ();
-	QCPP_BUILTIN(482901, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_netmen5_lmp.id ();
+	QCPP_BUILTIN (482901, 1, 46); // precache_file
 	// precache_file ("gfx/sell.lmp");
-	I(OFS_PARM0) = qstr::gfx_sell_lmp.id ();
-	QCPP_BUILTIN(482903, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_sell_lmp.id ();
+	QCPP_BUILTIN (482903, 1, 46); // precache_file
 	// precache_file ("gfx/help0.lmp");
-	I(OFS_PARM0) = qstr::gfx_help0_lmp.id ();
-	QCPP_BUILTIN(482905, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_help0_lmp.id ();
+	QCPP_BUILTIN (482905, 1, 46); // precache_file
 	// precache_file ("gfx/help1.lmp");
-	I(OFS_PARM0) = qstr::gfx_help1_lmp.id ();
-	QCPP_BUILTIN(482907, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_help1_lmp.id ();
+	QCPP_BUILTIN (482907, 1, 46); // precache_file
 	// precache_file ("gfx/help2.lmp");
-	I(OFS_PARM0) = qstr::gfx_help2_lmp.id ();
-	QCPP_BUILTIN(482909, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_help2_lmp.id ();
+	QCPP_BUILTIN (482909, 1, 46); // precache_file
 	// precache_file ("gfx/help3.lmp");
-	I(OFS_PARM0) = qstr::gfx_help3_lmp.id ();
-	QCPP_BUILTIN(482911, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_help3_lmp.id ();
+	QCPP_BUILTIN (482911, 1, 46); // precache_file
 	// precache_file ("gfx/help4.lmp");
-	I(OFS_PARM0) = qstr::gfx_help4_lmp.id ();
-	QCPP_BUILTIN(482913, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_help4_lmp.id ();
+	QCPP_BUILTIN (482913, 1, 46); // precache_file
 	// precache_file ("gfx/help5.lmp");
-	I(OFS_PARM0) = qstr::gfx_help5_lmp.id ();
-	QCPP_BUILTIN(482915, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_help5_lmp.id ();
+	QCPP_BUILTIN (482915, 1, 46); // precache_file
 	// precache_file ("gfx/pause.lmp");
-	I(OFS_PARM0) = qstr::gfx_pause_lmp.id ();
-	QCPP_BUILTIN(482917, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_pause_lmp.id ();
+	QCPP_BUILTIN (482917, 1, 46); // precache_file
 	// precache_file ("gfx/loading.lmp");
-	I(OFS_PARM0) = qstr::gfx_loading_lmp.id ();
-	QCPP_BUILTIN(482919, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_loading_lmp.id ();
+	QCPP_BUILTIN (482919, 1, 46); // precache_file
 	// precache_file ("gfx/p_option.lmp");
-	I(OFS_PARM0) = qstr::gfx_p_option_lmp.id ();
-	QCPP_BUILTIN(482921, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_p_option_lmp.id ();
+	QCPP_BUILTIN (482921, 1, 46); // precache_file
 	// precache_file ("gfx/p_load.lmp");
-	I(OFS_PARM0) = qstr::gfx_p_load_lmp.id ();
-	QCPP_BUILTIN(482923, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_p_load_lmp.id ();
+	QCPP_BUILTIN (482923, 1, 46); // precache_file
 	// precache_file ("gfx/p_save.lmp");
-	I(OFS_PARM0) = qstr::gfx_p_save_lmp.id ();
-	QCPP_BUILTIN(482925, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_p_save_lmp.id ();
+	QCPP_BUILTIN (482925, 1, 46); // precache_file
 	// precache_file ("gfx/p_multi.lmp");
-	I(OFS_PARM0) = qstr::gfx_p_multi_lmp.id ();
-	QCPP_BUILTIN(482927, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::gfx_p_multi_lmp.id ();
+	QCPP_BUILTIN (482927, 1, 46); // precache_file
 	// precache_sound ("misc/menu1.wav");
 	bi::precache_sound (qstr::misc_menu1_wav);
 	// precache_sound ("misc/menu2.wav");
@@ -445,11 +445,11 @@ void ad_main ()
 	// precache_sound ("ambience/wind2.wav");
 	bi::precache_sound (qstr::ambience_wind2_wav);
 	// precache_file ("maps/start.bsp");
-	I(OFS_PARM0) = qstr::maps_start_bsp.id ();
-	QCPP_BUILTIN(482939, 1, 46); // precache_file
+	I (OFS_PARM0) = qstr::maps_start_bsp.id ();
+	QCPP_BUILTIN (482939, 1, 46); // precache_file
 	// precache_file2 ("gfx/pop.lmp");
-	I(OFS_PARM0) = qstr::gfx_pop_lmp.id ();
-	QCPP_BUILTIN(482941, 1, 53); // precache_file2
+	I (OFS_PARM0) = qstr::gfx_pop_lmp.id ();
+	QCPP_BUILTIN (482941, 1, 53); // precache_file2
 	// };
 }
 
@@ -458,14 +458,14 @@ void ad_worldspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_worldspawn);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// dprint ("\b[WORLDSPAWN]\b function started ...\n");
 	bi::dprint (qstr::function_started_nl_2);
 	// ad_lastspawn = world;
 	G->ad_lastspawn = G->world;
 	// ad_InitBodyQue ();
-	qc::ad_InitBodyQue();
+	qc::ad_InitBodyQue ();
 	// ad_developer = cvar("developer");
 	G->ad_developer = bi::cvar (qstr::developer);
 	// self.ad_classtype = ad_CT_WORLD;
@@ -479,10 +479,10 @@ void ad_worldspawn (Ent self)
 	// if (self.angles_y != 0) self.angles = '0 0 0';
 	if (self->angles.y != 0.0f)
 	{
-		self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// ad_Client_SyncEvilmode();
-	qc::ad_Client_SyncEvilmode();
+	qc::ad_Client_SyncEvilmode ();
 	// precache_sound ("weapons/r_exp3.wav");  // Hardcoded Explosion (null)
 	bi::precache_sound (qstr::weapons_r_exp3_wav);
 	// precache_sound ("weapons/rocket1i.wav"); // spike gun
@@ -878,7 +878,7 @@ void ad_worldspawn (Ent self)
 	// ad_engine = ad_ENG_FITZ;      // Default engine type (no extensions)
 	G->ad_engine = G->TRUE_;
 	// ad_ext_active = VR_AD_Extensions(); // Check for extra extensions
-	G->ad_ext_active = qc::VR_AD_Extensions();
+	G->ad_ext_active = qc::VR_AD_Extensions ();
 	// if (ad_ext_active) {
 	if (G->ad_ext_active != 0.0f)
 	{
@@ -912,7 +912,7 @@ void ad_worldspawn (Ent self)
 		// ad_ext_sprintf = ad_checkextension("DP_QC_SPRINTF");
 		G->ad_ext_sprintf = bi::ad_checkextension (qstr::dp_qc_sprintf.id ());
 		// if (cvar("scratch1") < 0) cvar_set("cl_nocsqc", "1");
-		t0 = QI(bi::cvar (qstr::scratch1) < 0.0f);
+		t0 = QI (bi::cvar (qstr::scratch1) < 0.0f);
 		if (t0)
 		{
 			bi::cvar_set (qstr::cl_nocsqc, qstr::n1);
@@ -964,12 +964,12 @@ void ad_worldspawn (Ent self)
 		// ad_liquid_alpha = self.ad_water_alpha;
 		G->ad_liquid_alpha = self->ad_water_alpha;
 		// VR_AD_WaterAlpha(ad_liquid_alpha);
-		qc::VR_AD_WaterAlpha(G->ad_liquid_alpha);
+		qc::VR_AD_WaterAlpha (G->ad_liquid_alpha);
 	}
 	// ad_autoaim_cvar = 1;
 	G->ad_autoaim_cvar = 1.0f;
 	// ad_playerprojsize = world.ad_no_bigprojectiles;
-	G->ad_playerprojsize = E(G->world)->ad_no_bigprojectiles;
+	G->ad_playerprojsize = E (G->world)->ad_no_bigprojectiles;
 	// if (self.ad_no_trackondeath == ad_TRUE) ad_map_notrackondeath = ad_TRUE;
 	if (self->ad_no_trackondeath == G->TRUE_)
 	{
@@ -1011,7 +1011,7 @@ void ad_worldspawn (Ent self)
 		G->ad_map_hazarddmg_z = self->ad_hazard_dmg.z;
 		// if (!self.gravity) ad_map_gravity = ad_DEF_GRAVITY;
 	}
-	if (!QI(self->gravity))
+	if (!QI (self->gravity))
 	{
 		G->ad_map_gravity = G->ad_DEF_GRAVITY;
 		// else ad_map_gravity = self.gravity;
@@ -1021,21 +1021,21 @@ void ad_worldspawn (Ent self)
 		G->ad_map_gravity = self->gravity;
 		// if (self.model == "maps/e1m8.bsp") ad_map_gravity = 100; // Ziggy secret map
 	}
-	if (QCPP_SEQ(self->model, qstr::maps_e1m8_bsp))
+	if (QCPP_SEQ (self->model, qstr::maps_e1m8_bsp))
 	{
 		G->ad_map_gravity = 100.0f;
 	}
 	// cvar_set ("sv_gravity", ftos(ad_map_gravity));
 	bi::cvar_set (qstr::sv_gravity, Str (QI (bi::ftos (G->ad_map_gravity).bits ())));
 	// ad_player_fallspeed_reset();
-	qc::ad_player_fallspeed_reset();
+	qc::ad_player_fallspeed_reset ();
 	// ad_player_fallspeed_setup();
-	qc::ad_player_fallspeed_setup(self);
+	qc::ad_player_fallspeed_setup (self);
 	// if (!ad_CheckZeroVector(world.ad_plasmagun_dmg)) ad_map_plasmagundmg = world.ad_plasmagun_dmg;
-	t0 = QI(qc::ad_CheckZeroVector(E(G->world)->ad_plasmagun_dmg));
+	t0 = QI (qc::ad_CheckZeroVector (E (G->world)->ad_plasmagun_dmg));
 	if (!t0)
 	{
-		G->ad_map_plasmagundmg = E(G->world)->ad_plasmagun_dmg;
+		G->ad_map_plasmagundmg = E (G->world)->ad_plasmagun_dmg;
 		// else ad_map_plasmagundmg = ad_DAMAGE_PGPLAYER;
 	}
 	else
@@ -1043,10 +1043,10 @@ void ad_worldspawn (Ent self)
 		G->ad_map_plasmagundmg = G->ad_DAMAGE_PGPLAYER;
 		// if (!ad_CheckZeroVector(world.ad_bleeding_dmg)) ad_map_bleedingdmg = world.ad_bleeding_dmg;
 	}
-	t0 = QI(qc::ad_CheckZeroVector(E(G->world)->ad_bleeding_dmg));
+	t0 = QI (qc::ad_CheckZeroVector (E (G->world)->ad_bleeding_dmg));
 	if (!t0)
 	{
-		G->ad_map_bleedingdmg = E(G->world)->ad_bleeding_dmg;
+		G->ad_map_bleedingdmg = E (G->world)->ad_bleeding_dmg;
 		// else ad_map_bleedingdmg = ad_DAMAGE_BLEEDING;
 	}
 	else
@@ -1116,7 +1116,7 @@ void ad_worldspawn (Ent self)
 	}
 	G->ad_configflag = bi::cvar (qstr::temp1);
 	// ad_sycn_worldspawn();
-	qc::ad_sycn_worldspawn(self);
+	qc::ad_sycn_worldspawn (self);
 	// ad_temp1flag = ad_configflag;
 	G->ad_temp1flag = G->ad_configflag;
 	// dprint("\b[WORLD]\b TEMP1 + Worldspawn (");
@@ -1125,8 +1125,8 @@ void ad_worldspawn (Ent self)
 	bi::dprint (bi::ftos (G->ad_temp1flag));
 	bi::dprint (qstr::nl_2);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
-	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F(OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	if (F (OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 	{
 		// if (self.ad_particlemax > ad_PARTICLE_MAXENTS) ad_part_max = self.ad_particlemax;
 		if (self->ad_particlemax > G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
@@ -1139,19 +1139,19 @@ void ad_worldspawn (Ent self)
 			G->ad_part_max = G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_;
 			// if (ad_engine == ad_ENG_DPEXT && ad_query_configflag(ad_SVR_SPRPARTON) == ad_FALSE
 		}
-		t0 = QI(G->ad_engine == G->VR_ATT_DAGGER_);
+		t0 = QI (G->ad_engine == G->VR_ATT_DAGGER_);
 		if (t0)
 		{
-			F(OFS_RETURN) = qc::ad_query_configflag(G->FL_ONGROUND_);
-			t1 = F(OFS_RETURN) == G->cVR_OffHand;
+			F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
+			t1 = F (OFS_RETURN) == G->cVR_OffHand;
 		}
-		t0 = QI(QF(t0) && t1);
+		t0 = QI (QF (t0) && t1);
 		// && self.ad_sprite_particles == ad_FALSE)
 		if (t0)
 		{
 			t1 = self->ad_sprite_particles == G->cVR_OffHand;
 		}
-		if (QF(t0) && t1)
+		if (QF (t0) && t1)
 		{
 			// ad_part_multiplier = 0.5;
 			G->ad_part_multiplier = 0.5f;
@@ -1169,14 +1169,14 @@ void ad_worldspawn (Ent self)
 		bi::dprint (bi::ftos (G->ad_part_max));
 		bi::dprint (qstr::nl_2);
 		// ad_setup_particlechain();  // Setup intial particle chain
-		qc::ad_setup_particlechain();
+		qc::ad_setup_particlechain ();
 	}
 	// if (ad_ext_ftepart == ad_TRUE) {
 	if (G->ad_ext_ftepart == G->TRUE_)
 	{
 		// if (ad_query_configflag(ad_SVR_SPRPARTON) == ad_SVR_SPRPARTON) {
-		F(OFS_RETURN) = qc::ad_query_configflag(G->FL_ONGROUND_);
-		if (F(OFS_RETURN) == G->FL_ONGROUND_)
+		F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
+		if (F (OFS_RETURN) == G->FL_ONGROUND_)
 		{
 			// particleeffectnum("effectvanilla.txt");
 			bi::particleeffectnum (qstr::effectvanilla_txt);
@@ -1193,7 +1193,7 @@ void ad_worldspawn (Ent self)
 			G->ad_ext_ftepart = G->TRUE_;
 			G->ad_ext_dppart = G->TRUE_;
 			// if (ad_checkextension("FTE_PART_NAMESPACE_EFFECTINFO")) {
-			t0 = QI(bi::ad_checkextension (qstr::fte_part_namespace_effectinfo.id ()) != 0.0f);
+			t0 = QI (bi::ad_checkextension (qstr::fte_part_namespace_effectinfo.id ()) != 0.0f);
 			if (t0)
 			{
 				// particleeffectnum("effectinfo.txt");
@@ -1204,7 +1204,7 @@ void ad_worldspawn (Ent self)
 			// ad_light_style_boundary();
 		}
 	}
-	qc::ad_light_style_boundary();
+	qc::ad_light_style_boundary ();
 	// dprint("\b[WORLD]\b Switchable lights start (");
 	bi::dprint (qstr::switchable_lights_start);
 	// dprint(ftos(ad_mapstyle_start)); dprint(")\n");
@@ -1213,19 +1213,19 @@ void ad_worldspawn (Ent self)
 	// dprint("\b[WORLD]\b Setup Light style array\n");
 	bi::dprint (qstr::setup_light_style_array_nl);
 	// ad_light_style_setuparray();
-	qc::ad_light_style_setuparray();
+	qc::ad_light_style_setuparray ();
 	// dprint("\b[WORLD]\b Setup Pendulum vector array\n");
 	bi::dprint (qstr::setup_pendulum_vector_array_nl);
 	// ad_pendulum_setuparray();
-	qc::ad_pendulum_setuparray();
+	qc::ad_pendulum_setuparray ();
 	// dprint("\b[WORLD]\b Setup Map Var bitflag array\n");
 	bi::dprint (qstr::setup_map_var_bitflag_array_nl);
 	// ad_mapvar_setuparray();
-	qc::ad_mapvar_setuparray();
+	qc::ad_mapvar_setuparray ();
 	// dprint("\b[WORLD]\b Setup Shadow lightstyle array\n");
 	bi::dprint (qstr::setup_shadow_lightstyle_array_nl);
 	// ad_switch_shadow_setuparray();
-	qc::ad_switch_shadow_setuparray();
+	qc::ad_switch_shadow_setuparray ();
 	// };
 }
 
@@ -1273,7 +1273,8 @@ void ad_InitBodyQue ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_num < ad_numBodies)) break;
+		if (!(ad_num < ad_numBodies))
+			break;
 		// ad_e = spawn();
 		ad_e = bi::spawn ().ofs ();
 		// ad_e.classname = "bodyque";
@@ -1305,27 +1306,27 @@ void ad_CopyToBodyQue (Ent ad_ent)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CopyToBodyQue);
 	// ad_bodyque_head.angles = ad_ent.angles;
-	G->ad_bodyque_head.set (&qfields::angles, E(ad_ent)->angles);
+	G->ad_bodyque_head.set (&qfields::angles, E (ad_ent)->angles);
 	// ad_bodyque_head.model = ad_ent.model;
-	G->ad_bodyque_head.set (&qfields::model, E(ad_ent)->model);
+	G->ad_bodyque_head.set (&qfields::model, E (ad_ent)->model);
 	// ad_bodyque_head.modelindex = ad_ent.modelindex;
-	G->ad_bodyque_head.set (&qfields::modelindex, E(ad_ent)->modelindex);
+	G->ad_bodyque_head.set (&qfields::modelindex, E (ad_ent)->modelindex);
 	// ad_bodyque_head.frame = ad_ent.frame;
-	G->ad_bodyque_head.set (&qfields::frame, E(ad_ent)->frame);
+	G->ad_bodyque_head.set (&qfields::frame, E (ad_ent)->frame);
 	// ad_bodyque_head.colormap = ad_ent.colormap;
-	G->ad_bodyque_head.set (&qfields::colormap, E(ad_ent)->colormap);
+	G->ad_bodyque_head.set (&qfields::colormap, E (ad_ent)->colormap);
 	// ad_bodyque_head.movetype = ad_ent.movetype;
-	G->ad_bodyque_head.set (&qfields::movetype, E(ad_ent)->movetype);
+	G->ad_bodyque_head.set (&qfields::movetype, E (ad_ent)->movetype);
 	// ad_bodyque_head.velocity = ad_ent.velocity;
-	G->ad_bodyque_head.set (&qfields::velocity, E(ad_ent)->velocity);
+	G->ad_bodyque_head.set (&qfields::velocity, E (ad_ent)->velocity);
 	// ad_bodyque_head.flags = 0;
 	G->ad_bodyque_head.set (&qfields::flags, 0.0f);
 	// setorigin (ad_bodyque_head, ad_ent.origin);
-	bi::setorigin (G->ad_bodyque_head, E(ad_ent)->origin);
+	bi::setorigin (G->ad_bodyque_head, E (ad_ent)->origin);
 	// setsize (ad_bodyque_head, ad_ent.mins, ad_ent.maxs);
-	bi::setsize (G->ad_bodyque_head, E(ad_ent)->mins, E(ad_ent)->maxs);
+	bi::setsize (G->ad_bodyque_head, E (ad_ent)->mins, E (ad_ent)->maxs);
 	// ad_bodyque_head = ad_bodyque_head.owner;
-	G->ad_bodyque_head = E(G->ad_bodyque_head)->owner;
+	G->ad_bodyque_head = E (G->ad_bodyque_head)->owner;
 	// };
 }
 
@@ -1418,7 +1419,7 @@ void ad_trigger_onlyregistered_touch ()
 	const Ent self = game::self ();
 	float t0;
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
-	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
 	{
 		return;
 	}
@@ -1431,24 +1432,24 @@ void ad_trigger_onlyregistered_touch ()
 	self.set (&qfields::ad_attack_finished, G->time + 2.0f);
 	// if (cvar("registered")) {
 	t0 = bi::cvar (qstr::registered) != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// self.message = "";
 		self.set (&qfields::message, qstr::empty);
 		// ad_SUB_UseTargets ();
-		qc::ad_SUB_UseTargets();
+		qc::ad_SUB_UseTargets ();
 		// remove (self);
 		bi::remove (G->self);
 		// };
 		return;
 	}
 	// if (self.message != "") {
-	if (QI(QCPP_SNE(self->message, qstr::empty)))
+	if (QI (QCPP_SNE (self->message, qstr::empty)))
 	{
 		// ad_centerprint (other, self.message);
-		qc::ad_centerprint(G->other, self->message);
+		qc::ad_centerprint (G->other, self->message);
 		// sound (other, ad_CHAN_BODY, ad_SOUND_TALK, 1, ad_ATTN_NORM);
-		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_TALK), 1.0f, G->TRUE_);
+		qc::sound (G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_TALK), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -1459,7 +1460,7 @@ void ad_trigger_onlyregistered (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_onlyregistered);
 	// ad_InitTrigger ();
-	qc::ad_InitTrigger(self);
+	qc::ad_InitTrigger (self);
 	// self.touch = ad_trigger_onlyregistered_touch;
 	self.set (&qfields::touch, G->ad_trigger_onlyregistered_touch);
 	// };
@@ -1477,13 +1478,13 @@ void ad_dpcompiler_errors ()
 	// ad_gettaginfo_name = "";
 	G->ad_gettaginfo_name = qstr::empty;
 	// ad_gettaginfo_offset = '0 0 0';
-	G->ad_gettaginfo_offset = glm::vec3(0.0f, 0.0f, 0.0f);
+	G->ad_gettaginfo_offset = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_gettaginfo_forward = '0 0 0';
-	G->ad_gettaginfo_forward = glm::vec3(0.0f, 0.0f, 0.0f);
+	G->ad_gettaginfo_forward = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_gettaginfo_right = '0 0 0';
-	G->ad_gettaginfo_right = glm::vec3(0.0f, 0.0f, 0.0f);
+	G->ad_gettaginfo_right = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_gettaginfo_up = '0 0 0';
-	G->ad_gettaginfo_up = glm::vec3(0.0f, 0.0f, 0.0f);
+	G->ad_gettaginfo_up = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_trace_dpstartcontents = 0;
 	G->ad_trace_dpstartcontents = 0.0f;
 	// ad_trace_dphitcontents = 0;
@@ -1501,110 +1502,110 @@ namespace qct
 {
 void ad_main ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_main ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_worldspawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_worldspawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_StartFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_StartFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_bodyque ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_bodyque ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_InitBodyQue ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_InitBodyQue ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_CopyToBodyQue ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_CopyToBodyQue (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_CopyToBodyQue (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void ad_item_weapon ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_item_weapon (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_noisemaker ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_noisemaker (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_noclass ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_noclass (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_test_fodder ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_test_fodder (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_test_goaway ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_test_goaway (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_test_spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_test_spawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_test_teleport ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_test_teleport (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_testplayerstart ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_testplayerstart (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_viewthing ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_viewthing (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_onlyregistered_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_onlyregistered_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_onlyregistered ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_onlyregistered (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dpcompiler_errors ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dpcompiler_errors ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

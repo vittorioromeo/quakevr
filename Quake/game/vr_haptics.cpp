@@ -60,9 +60,9 @@ void VR_Haptic_Both (game::Fn xPreset)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_Both);
 	// xPreset(cVR_OffHand);
-	QCALLD(xPreset, G->cVR_OffHand);
+	QCALLD (xPreset, G->cVR_OffHand);
 	// xPreset(cVR_MainHand);
-	QCALLD(xPreset, G->TRUE_);
+	QCALLD (xPreset, G->TRUE_);
 	// };
 }
 
@@ -106,7 +106,7 @@ void VR_Haptic_HolsterHover (float xHand)
 	const FnFrame frame (fnum::VR_Haptic_HolsterHover);
 	float t;
 	// float t = max(0.05, cvar_hget(cvarh_vr_holster_haptic_time));
-	t = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_holster_haptic_time));
+	t = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_holster_haptic_time));
 	// haptic(xHand, 0.0, t * 0.45, 80, 0.65);
 	bi::haptic (xHand, 0.0f, t * 0.449999988f, 80.0f, 0.649999976f);
 	// haptic(xHand, t * 0.4, t * 0.35, 80, 0.4);
@@ -317,158 +317,158 @@ namespace qct
 {
 void VR_Haptic_Both ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_Both (game::Fn (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_Both (game::Fn (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_Haptic_Pickup ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_Pickup (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_Pickup (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_Refuse ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_Refuse (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_Refuse (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_FaintTap ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_FaintTap (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_FaintTap (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_HolsterHover ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_HolsterHover (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_HolsterHover (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_GrabProp ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_GrabProp (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_GrabProp (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_SoftKnock ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_SoftKnock (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_SoftKnock (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_KnockOut ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_KnockOut (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_KnockOut (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_PackFull ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_PackFull (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_PackFull (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_RagdollTouch ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_RagdollTouch (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_RagdollTouch (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_LampDetach ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_LampDetach (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_LampDetach (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_LampAttach ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_LampAttach (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_LampAttach (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_GrenadeTrap ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_GrenadeTrap (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_GrenadeTrap (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_GrenadeTick ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_GrenadeTick (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_GrenadeTick (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_ForceCatch ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_ForceCatch (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_ForceCatch (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_ForceLaunch ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_ForceLaunch (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_ForceLaunch (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_ForceEligible ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_ForceEligible (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_ForceEligible (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_ForceTarget ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_ForceTarget (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_ForceTarget (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_GrabFoe ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_GrabFoe (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_GrabFoe (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_FoeTorn ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_FoeTorn (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_FoeTorn (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_FoeDown ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_FoeDown (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_FoeDown (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_FoeHolds ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_FoeHolds (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_FoeHolds (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_FoeBreakFree ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_FoeBreakFree (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_FoeBreakFree (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_NeckSnap ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_NeckSnap (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_NeckSnap (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_NeckCrack ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_NeckCrack (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_NeckCrack (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_Haptic_NeckBreak ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Haptic_NeckBreak (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Haptic_NeckBreak (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 } // namespace qct

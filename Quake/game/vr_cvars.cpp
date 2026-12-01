@@ -57,7 +57,7 @@ void VR_CVars_InitAllHandles ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CVars_InitAllHandles);
 	// cvar_hclear();
-	QCPP_BUILTIN(82518, 0, 242); // cvar_hclear
+	QCPP_BUILTIN (82518, 0, 242); // cvar_hclear
 	// vr_cvar_handles_bad = 0;
 	G->vr_cvar_handles_bad = 0.0f;
 	// VR_CVars_InitGenerated(); // (vr_cvars_gen.qc)
@@ -72,19 +72,19 @@ void VR_CVars_Frame ()
 	const FnFrame frame (fnum::VR_CVars_Frame);
 	float ternary, t0;
 	// vr_weapondrop_particles_on = cvar_hget(cvarh_vr_weapondrop_particles);
-	G->vr_weapondrop_particles_on = qbi::cvar_hget(G->cvarh_vr_weapondrop_particles);
+	G->vr_weapondrop_particles_on = qbi::cvar_hget (G->cvarh_vr_weapondrop_particles);
 	// vr_grab_gibs_level = cvar_hget(cvarh_vr_grab_gibs);
-	G->vr_grab_gibs_level = qbi::cvar_hget(G->cvarh_vr_grab_gibs);
+	G->vr_grab_gibs_level = qbi::cvar_hget (G->cvarh_vr_grab_gibs);
 	// vr_forcegrabbable_return = deathmatch ? cvar_hget(cvarh_vr_forcegrabbable_return_time_deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		t0 = qbi::cvar_hget(G->cvarh_vr_forcegrabbable_return_time_deathmatch);
+		t0 = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_deathmatch);
 		ternary = t0;
 		// : cvar_hget(cvarh_vr_forcegrabbable_return_time_singleplayer);
 	}
 	else
 	{
-		ternary = qbi::cvar_hget(G->cvarh_vr_forcegrabbable_return_time_singleplayer);
+		ternary = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_singleplayer);
 	}
 	G->vr_forcegrabbable_return = ternary;
 	// }
@@ -96,19 +96,19 @@ namespace qct
 {
 void VR_CVar_Make ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_CVar_Make (Str (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_CVar_Make (Str (I (OFS_PARM0)));
 }
 void VR_CVars_InitAllHandles ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_CVars_InitAllHandles ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_CVars_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_CVars_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

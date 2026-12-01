@@ -35,11 +35,11 @@ float VR_AD_Code (game::Ent e)
 	const FnFrame frame (fnum::VR_AD_Code);
 	float t0, t1;
 	// return e.vr_ad_mon && !(e.vr_ad_mon & VR_ADM_OURS);
-	t0 = E(e)->vr_ad_mon;
+	t0 = E (e)->vr_ad_mon;
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = !(float)((int)E(e)->vr_ad_mon & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (e)->vr_ad_mon & (int)G->FL_MONSTER_);
 	}
 	return t0 && t1;
 }
@@ -50,7 +50,7 @@ namespace qct
 {
 void VR_AD_Code ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_Code (game::Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_AD_Code (game::Ent (I (OFS_PARM0)));
 }
 } // namespace qct

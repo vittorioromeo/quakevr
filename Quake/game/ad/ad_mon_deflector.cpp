@@ -182,8 +182,8 @@ constexpr game::StrImm progs_mon_deflector_mdl {68913}; // "progs/mon_deflector.
 constexpr game::StrImm progs_w_enforcergun_mdl {68763}; // "progs/w_enforcergun.mdl"
 constexpr game::StrImm was_crushed_by_the_deflector_nl {68926}; // " was crushed by the Deflector\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -273,23 +273,23 @@ void ad_deflect_shieldparticle (Ent self)
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.pos1_z = self.pos1_z - (random()*20);
-	t0 = QI(self->pos1.z);
-	t1 = qbi::random() * 20.0f;
-	t0 = QI(QF(t0) - t1);
-	QSETF(self, fld::pos1_z, 553198, QF(t0));
+	t0 = QI (self->pos1.z);
+	t1 = qbi::random () * 20.0f;
+	t0 = QI (QF (t0) - t1);
+	QSETF (self, fld::pos1_z, 553198, QF (t0));
 	// self.cnt = rint(5 + random()*10);
-	t0 = QI(qbi::random() * 10.0f);
-	self.set (&qfields::cnt, qbi::rint(5.0f + QF(t0)));
+	t0 = QI (qbi::random () * 10.0f);
+	self.set (&qfields::cnt, qbi::rint (5.0f + QF (t0)));
 	// if (self.spawnflags & ad_MON_DEFLECTOR_PLASMA)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// ad_particle_explode(self.pos1, self.cnt, 1, ad_PARTICLE_BURST_BLUE, ad_PARTICLE_BURST_UPWARD);
-		qc::ad_particle_explode(self, self->pos1, self->cnt, 1.0f, G->FL_CLIENT_, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+		qc::ad_particle_explode (self, self->pos1, self->cnt, 1.0f, G->FL_CLIENT_, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 		// };
 		return;
 	}
 	// ad_particle_explode(self.pos1, self.cnt, 1, ad_PARTICLE_BURST_YELLOW, ad_PARTICLE_BURST_UPWARD);
-	qc::ad_particle_explode(self, self->pos1, self->cnt, 1.0f, G->TRUE_, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::ad_particle_explode (self, self->pos1, self->cnt, 1.0f, G->TRUE_, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	// };
 }
 
@@ -300,19 +300,19 @@ void ad_deflect_stand1 ()
 	const FnFrame frame (fnum::ad_deflect_stand1);
 	// void() ad_deflect_stand1=[ $stand1, ad_deflect_stand2] {ad_ai_stand();
 	game::self ().state (0.0f, G->ad_deflect_stand2);
-	qc::ad_ai_stand();
+	qc::ad_ai_stand ();
 	// if (self.ad_weaponstate == ad_DEFLECT_WALK && self.health > 0) {
-	if (E(G->self)->ad_weaponstate == G->TRUE_ && E(G->self)->health > 0.0f)
+	if (E (G->self)->ad_weaponstate == G->TRUE_ && E (G->self)->health > 0.0f)
 	{
 		// self.ad_weaponstate = ad_DEFLECT_IDLE;
 		game::self ().set (&qfields::ad_weaponstate, 0.0f);
 		// ad_deflect_stands7();
-		qc::ad_deflect_stands7();
+		qc::ad_deflect_stands7 ();
 		// };
 		return;
 	}
 	// else ad_monster_idle_sound();
-	qc::ad_monster_idle_sound(game::self ());
+	qc::ad_monster_idle_sound (game::self ());
 	// };
 }
 
@@ -416,19 +416,19 @@ void ad_deflect_walk1 ()
 	const FnFrame frame (fnum::ad_deflect_walk1);
 	// void() ad_deflect_walk1=[ $walk1, ad_deflect_walk2] {ad_ai_walk(2);
 	game::self ().state (7.0f, G->ad_deflect_walk2);
-	qc::ad_ai_walk(2.0f);
+	qc::ad_ai_walk (2.0f);
 	// if (self.ad_weaponstate == ad_DEFLECT_IDLE && self.health > 0) {
-	if (E(G->self)->ad_weaponstate == G->cVR_OffHand && E(G->self)->health > 0.0f)
+	if (E (G->self)->ad_weaponstate == G->cVR_OffHand && E (G->self)->health > 0.0f)
 	{
 		// self.ad_weaponstate = ad_DEFLECT_WALK;
 		game::self ().set (&qfields::ad_weaponstate, G->TRUE_);
 		// ad_deflect_walks5();
-		qc::ad_deflect_walks5();
+		qc::ad_deflect_walks5 ();
 		// };
 		return;
 	}
 	// else ad_monster_idle_sound();
-	qc::ad_monster_idle_sound(game::self ());
+	qc::ad_monster_idle_sound (game::self ());
 	// };
 }
 
@@ -626,47 +626,47 @@ void ad_deflect_run (float ad_movespd)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_run);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.health < 1) return;
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
 	// if (self.ad_walkframe == 0) ad_monster_idle_sound();
-	if (E(G->self)->ad_walkframe == 0.0f)
+	if (E (G->self)->ad_walkframe == 0.0f)
 	{
-		qc::ad_monster_idle_sound(game::self ());
+		qc::ad_monster_idle_sound (game::self ());
 	}
 	// if (self.ad_weaponstate == ad_DEFLECT_IDLE) {
-	if (E(G->self)->ad_weaponstate == G->cVR_OffHand)
+	if (E (G->self)->ad_weaponstate == G->cVR_OffHand)
 	{
 		// self.ad_weaponstate = ad_DEFLECT_RUN;
 		game::self ().set (&qfields::ad_weaponstate, G->VR_ATT_DAGGER_);
 		// ad_deflect_shieldsound_on();
-		qc::ad_deflect_shieldsound_on(game::self ());
+		qc::ad_deflect_shieldsound_on (game::self ());
 	}
 	// ad_deflect_shieldon();
-	qc::ad_deflect_shieldon(game::self ());
+	qc::ad_deflect_shieldon (game::self ());
 	// if (self.enemy) {
-	if (E(G->self)->enemy)
+	if (E (G->self)->enemy)
 	{
 		// if (self.ad_walkframe > 0 && self.ad_attack_switch < time) {
-		t0 = E(G->self)->ad_walkframe > 0.0f;
-		if (QI(t0))
+		t0 = E (G->self)->ad_walkframe > 0.0f;
+		if (QI (t0))
 		{
-			t1 = E(G->self)->ad_attack_switch < G->time;
+			t1 = E (G->self)->ad_attack_switch < G->time;
 		}
 		if (t0 && t1)
 		{
 			// self.ad_attack_switch = time + 1 + random();
 			t0 = G->time + 1.0f;
-			t0 = t0 + qbi::random();
+			t0 = t0 + qbi::random ();
 			game::self ().set (&qfields::ad_attack_switch, t0);
 			// ad_enemy_vis = ad_visible(self.enemy);
-			G->ad_enemy_vis = qc::ad_visible(game::self (), Ent (QI(E(G->self)->enemy.bits ())));
+			G->ad_enemy_vis = qc::ad_visible (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
 			// if (!ad_enemy_vis) self.think = ad_deflect_fast1;
-			if (!QI(G->ad_enemy_vis))
+			if (!QI (G->ad_enemy_vis))
 			{
 				game::self ().set (&qfields::think, G->ad_deflect_fast1);
 				// else self.think = ad_deflect_slow1;
@@ -678,9 +678,9 @@ void ad_deflect_run (float ad_movespd)
 			}
 		}
 	}
-	qc::ad_ai_run(ad_movespd);
+	qc::ad_ai_run (ad_movespd);
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 1.0f);
+	game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
 	// };
 }
 
@@ -692,7 +692,7 @@ void ad_deflect_slow1 ()
 	// void() ad_deflect_slow1=[ $walk1, ad_deflect_slow2 ] {self.ad_walkframe=0;ad_deflect_run(3);};
 	game::self ().state (7.0f, G->ad_deflect_slow2);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
-	qc::ad_deflect_run(3.0f);
+	qc::ad_deflect_run (3.0f);
 }
 
 // ad/ad_mon_deflector.qc:216
@@ -861,7 +861,7 @@ void ad_deflect_fast1 ()
 	// void() ad_deflect_fast1=[ $run1, ad_deflect_fast2] {self.ad_walkframe=0;ad_deflect_run(18); };
 	game::self ().state (23.0f, G->ad_deflect_fast2);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
-	qc::ad_deflect_run(18.0f);
+	qc::ad_deflect_run (18.0f);
 }
 
 // ad/ad_mon_deflector.qc:239
@@ -961,16 +961,16 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "deflector/flame_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::deflector_flame_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::deflector_flame_fire_wav, 1.0f, G->TRUE_);
 	// ad_ai_face();
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
+	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_eorg = ad_org + ad_attack_vector('16 0 16');
-	ad_eorg = ad_org + qc::ad_attack_vector(glm::vec3(16.0f, 0.0f, 16.0f));
+	ad_eorg = ad_org + qc::ad_attack_vector (glm::vec3 (16.0f, 0.0f, 16.0f));
 	// if (ad_fire_explode == ad_TRUE) {
 	if (ad_fire_explode == G->TRUE_)
 	{
@@ -984,7 +984,7 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 		// self.ad_proj_attarc = -self.ad_proj_attarc;
 		self.set (&qfields::ad_proj_attarc, 0.0f - self->ad_proj_attarc);
 		// if (random() < 0.5) ad_expl_type = ad_EXPLODE_MED;
-		t1 = QI(qbi::random() < 0.5f);
+		t1 = QI (qbi::random () < 0.5f);
 		if (t1)
 		{
 			ad_expl_type = G->VR_ATT_DAGGER_;
@@ -995,25 +995,25 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 			ad_expl_type = G->TRUE_;
 			// ad_SpawnExplosion(ad_expl_type, ad_eorg, "deflector/flame_explode.wav");
 		}
-		qc::ad_SpawnExplosion(ad_expl_type, ad_eorg, qstr::deflector_flame_explode_wav);
+		qc::ad_SpawnExplosion (ad_expl_type, ad_eorg, qstr::deflector_flame_explode_wav);
 		// else {
 		// if (random() > 0.5) ad_SpawnProjectileSmoke(ad_eorg, 200, 50, 250);
 	}
 	else
 	{
-		t1 = QI(qbi::random() > 0.5f);
+		t1 = QI (qbi::random () > 0.5f);
 		if (t1)
 		{
-			qc::ad_SpawnProjectileSmoke(ad_eorg, 200.0f, 50.0f, 250.0f);
+			qc::ad_SpawnProjectileSmoke (ad_eorg, 200.0f, 50.0f, 250.0f);
 		}
 		// makevectors (self.angles);
 	}
 	bi::makevectors (self->angles);
 	// ad_torg = self.enemy.origin + (v_right * (self.ad_proj_attarc*24));
-	v0 = E(self->enemy)->origin;
+	v0 = E (self->enemy)->origin;
 	ad_torg = v0 + (G->v_right * (self->ad_proj_attarc * 24.0f));
 	// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_FLAME);
-	ad_targetang = qc::ad_SUB_Elevation(self, G->IID_LAVA_NAILGUN_, self->origin, ad_torg, G->VR_TRAILER_CLEAN_RADIUS_);
+	ad_targetang = qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, ad_torg, G->VR_TRAILER_CLEAN_RADIUS_);
 	// ad_ang = vectoangles(ad_torg - ad_org);
 	ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -ad_targetang; // Negative = upwards angle
@@ -1021,10 +1021,10 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 	// makevectors (ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + (v_up * (random()*0.1)) ) * ad_SPEED_FLAME;
-	t1 = QI(qbi::random() * 0.100000001f);
-	ad_dir = (G->v_forward + (G->v_up * QF(t1))) * G->VR_TRAILER_CLEAN_RADIUS_;
+	t1 = QI (qbi::random () * 0.100000001f);
+	ad_dir = (G->v_forward + (G->v_up * QF (t1))) * G->VR_TRAILER_CLEAN_RADIUS_;
 	// ad_Launch_Flame (self, ad_org, ad_dir, ad_FLAME_RED, -1, -1, ad_SPEED_FLAME);
-	qc::ad_Launch_Flame(self, ad_org, ad_dir, G->cVR_OffHand, -1.0f, -1.0f, G->VR_TRAILER_CLEAN_RADIUS_);
+	qc::ad_Launch_Flame (self, ad_org, ad_dir, G->cVR_OffHand, -1.0f, -1.0f, G->VR_TRAILER_CLEAN_RADIUS_);
 	// self.ad_proj_attarc = self.ad_proj_attarc + 1;
 	self.set (&qfields::ad_proj_attarc, self->ad_proj_attarc + 1.0f);
 	// };
@@ -1051,11 +1051,11 @@ void ad_deflect_flameframe (Ent self)
 		// self.frame = $attack20;
 		self.set (&qfields::frame, 50.0f);
 		// ad_deflect_shieldon(); ad_deflect_shieldsound_on();
-		qc::ad_deflect_shieldon(self);
-		qc::ad_deflect_shieldsound_on(self);
+		qc::ad_deflect_shieldon (self);
+		qc::ad_deflect_shieldsound_on (self);
 		// self.ad_attack_timer = time + 1 + random();
 		t0 = G->time + 1.0f;
-		t0 = t0 + qbi::random();
+		t0 = t0 + qbi::random ();
 		self.set (&qfields::ad_attack_timer, t0);
 		// self.ad_attack_state = ad_AS_STRAIGHT;
 		self.set (&qfields::ad_attack_state, G->TRUE_);
@@ -1070,42 +1070,42 @@ void ad_deflect_flameframe (Ent self)
 		self.set (&qfields::ad_attack_timer, 0.0f);
 		self.set (&qfields::ad_attack_switch, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "deflector/melee_attack.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, qstr::deflector_melee_attack_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::deflector_melee_attack_wav, 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 1) { self.frame = $attack2;ad_ai_face();
 	}
 	else if (self->ad_walkframe == 1.0f)
 	{
 		self.set (&qfields::frame, 32.0f);
-		qc::ad_ai_face(self);
+		qc::ad_ai_face (self);
 		// ad_deflect_shieldoff(); ad_deflect_shieldsound_off();
-		qc::ad_deflect_shieldoff(self);
-		qc::ad_deflect_shieldsound_off(self);
+		qc::ad_deflect_shieldoff (self);
+		qc::ad_deflect_shieldsound_off (self);
 		// else if (self.ad_walkframe == 2) { self.frame = $attack3; ad_ai_face();}
 	}
 	else if (self->ad_walkframe == 2.0f)
 	{
 		self.set (&qfields::frame, 33.0f);
-		qc::ad_ai_face(self);
+		qc::ad_ai_face (self);
 		// else if (self.ad_walkframe == 3) { self.frame = $attack14; ad_ai_face();
 	}
 	else if (self->ad_walkframe == 3.0f)
 	{
 		self.set (&qfields::frame, 44.0f);
-		qc::ad_ai_face(self);
+		qc::ad_ai_face (self);
 		// self.ad_attack_count = ad_SpriteCount_Flame(self.ad_proj_attqty);
-		self.set (&qfields::ad_attack_count, qc::ad_SpriteCount_Flame(self->ad_proj_attqty));
+		self.set (&qfields::ad_attack_count, qc::ad_SpriteCount_Flame (self->ad_proj_attqty));
 		// else if (self.ad_walkframe == 4) { self.frame = $attack15; ad_ai_face();}
 	}
 	else if (self->ad_walkframe == 4.0f)
 	{
 		self.set (&qfields::frame, 45.0f);
-		qc::ad_ai_face(self);
+		qc::ad_ai_face (self);
 		// else if (self.ad_walkframe == 5) { self.frame = $attack16; ad_deflect_fireflame(ad_TRUE);}
 	}
 	else if (self->ad_walkframe == 5.0f)
 	{
 		self.set (&qfields::frame, 46.0f);
-		qc::ad_deflect_fireflame(self, G->TRUE_);
+		qc::ad_deflect_fireflame (self, G->TRUE_);
 		// else if (self.ad_walkframe >= 6) {
 	}
 	else if (self->ad_walkframe >= 6.0f)
@@ -1118,7 +1118,7 @@ void ad_deflect_flameframe (Ent self)
 			// self.frame = $attack17;
 			self.set (&qfields::frame, 47.0f);
 			// ad_deflect_fireflame(ad_FALSE);
-			qc::ad_deflect_fireflame(self, G->cVR_OffHand);
+			qc::ad_deflect_fireflame (self, G->cVR_OffHand);
 			// self.nextthink = time + 0.05;
 			self.set (&qfields::nextthink, G->time + 0.0500000007f);
 			// else {
@@ -1133,20 +1133,24 @@ void ad_deflect_flameframe (Ent self)
 			if (self->ad_attack_rage == G->TRUE_)
 			{
 				// self.ad_attack_count = ad_SpriteCount_Flame(self.ad_proj_attqty);
-				F(OFS_RETURN) = qc::ad_SpriteCount_Flame(self->ad_proj_attqty);
-				self.set (&qfields::ad_attack_count, F(OFS_RETURN));
+				F (OFS_RETURN) = qc::ad_SpriteCount_Flame (self->ad_proj_attqty);
+				self.set (&qfields::ad_attack_count, F (OFS_RETURN));
 				// if (ad_HazardProjectile_CheckLimit(self, self.ad_attack_count)) {
-				t0 = qc::ad_HazardProjectile_CheckLimit(self, self->ad_attack_count) != 0.0f;
-				if (QI(t0))
+				t0 = qc::ad_HazardProjectile_CheckLimit (self, self->ad_attack_count) != 0.0f;
+				if (QI (t0))
 				{
 					// if (ad_ai_checkmelee(ad_MONAI_RANGEDEFLECT,ad_FALSE) &&
-					t0 = qc::ad_ai_checkmelee(self, G->VR_BUZZ_FLING_, G->cVR_OffHand);
+					t0 = qc::ad_ai_checkmelee (self, G->VR_BUZZ_FLING_, G->cVR_OffHand);
 					if (t0 != 0.0f)
 					{
 						// ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) {
-						F(OFS_RETURN) = qc::ad_visxray(self, self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
+						F (OFS_RETURN) = qc::ad_visxray (self,
+						                                 self->enemy,
+						                                 self->ad_attack_offset,
+						                                 glm::vec3 (0.0f, 0.0f, 0.0f),
+						                                 G->cVR_OffHand);
 					}
-					if (t0 && F(OFS_RETURN))
+					if (t0 && F (OFS_RETURN))
 					{
 						// self.frame = $attack3;
 						self.set (&qfields::frame, 33.0f);
@@ -1178,22 +1182,22 @@ void ad_deflect_fireplasma (Ent self, float ad_sideang)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_PLASMA_FIRE, 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_DEFLECTBOLT + (ad_skill * ad_SPEED_DEFLECTBSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_BAT_MIN_SPEED_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
 	// ad_ai_trackenemy();
-	qc::ad_ai_trackenemy(self);
+	qc::ad_ai_trackenemy (self);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
+	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_targ_org = self.ad_attack_track + '0 0 -16' + (v_right * (ad_sideang * 24));
-	ad_targ_org = (self->ad_attack_track + glm::vec3(0.0f, 0.0f, -16.0f)) + (G->v_right * (ad_sideang * 24.0f));
+	ad_targ_org = (self->ad_attack_track + glm::vec3 (0.0f, 0.0f, -16.0f)) + (G->v_right * (ad_sideang * 24.0f));
 	// ad_dir = normalize(ad_targ_org - self.origin);
-	ad_dir = qbi::normalize(ad_targ_org - self->origin);
+	ad_dir = qbi::normalize (ad_targ_org - self->origin);
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONDEFLECTOR, self.ad_attack_speed);
-	qc::ad_launch_plasma(self, ad_org, ad_dir, G->ad_CT_MONDEFLECTOR, self->ad_attack_speed);
+	qc::ad_launch_plasma (self, ad_org, ad_dir, G->ad_CT_MONDEFLECTOR, self->ad_attack_speed);
 	// };
 }
 
@@ -1213,107 +1217,111 @@ void ad_deflect_plasmaframe (Ent self)
 	// self.think = ad_deflect_plasmaframe;
 	self.set (&qfields::think, G->ad_deflect_plasmaframe);
 	// if (self.ad_walkframe == 0) { self.frame = $attack1; ad_ai_face();
-	switch (qcpp_case(self->ad_walkframe))
+	switch (qcpp_case (self->ad_walkframe))
 	{
-	case 0:
-		self.set (&qfields::frame, 31.0f);
-		qc::ad_ai_face(self);
-		// self.ad_attack_count = self.ad_attack_switch = self.ad_attack_timer = 0;
-		self.set (&qfields::ad_attack_timer, 0.0f);
-		self.set (&qfields::ad_attack_switch, 0.0f);
-		self.set (&qfields::ad_attack_count, 0.0f);
-		// sound (self, ad_CHAN_WEAPON, "deflector/melee_attack.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, qstr::deflector_melee_attack_wav, 1.0f, G->TRUE_);
-		// else if (self.ad_walkframe == 1) { self.frame = $attack2; ad_ai_face();
-		break;
-	case 1:
-		self.set (&qfields::frame, 32.0f);
-		qc::ad_ai_face(self);
-		// self.ad_attack_track = ad_SUB_orgEnemyTarget();
-		QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget(self));
-		self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
-		// ad_deflect_shieldoff(); ad_deflect_shieldsound_off();
-		qc::ad_deflect_shieldoff(self);
-		qc::ad_deflect_shieldsound_off(self);
-		// else if (self.ad_walkframe == 2) { self.frame = $attack3; ad_ai_trackenemy();}
-		break;
-	case 2:
-		self.set (&qfields::frame, 33.0f);
-		qc::ad_ai_trackenemy(self);
-		// else if (self.ad_walkframe == 3) { self.frame = $attack14; ad_ai_trackenemy();}
-		break;
-	case 3:
-		self.set (&qfields::frame, 44.0f);
-		qc::ad_ai_trackenemy(self);
-		// else if (self.ad_walkframe == 4) { self.frame = $attack15; ad_deflect_fireplasma(0);}
-		break;
-	case 4:
-		self.set (&qfields::frame, 45.0f);
-		qc::ad_deflect_fireplasma(self, 0.0f);
-		// else if (self.ad_walkframe == 5) { self.frame = $attack16; ad_ai_trackenemy();}
-		break;
-	case 5:
-		self.set (&qfields::frame, 46.0f);
-		qc::ad_ai_trackenemy(self);
-		// else if (self.ad_walkframe == 6) { self.frame = $attack17; ad_deflect_fireplasma(-1);}
-		break;
-	case 6:
-		self.set (&qfields::frame, 47.0f);
-		qc::ad_deflect_fireplasma(self, -1.0f);
-		// else if (self.ad_walkframe == 7) { self.frame = $attack18; ad_ai_trackenemy();}
-		break;
-	case 7:
-		self.set (&qfields::frame, 48.0f);
-		qc::ad_ai_trackenemy(self);
-		// else if (self.ad_walkframe == 8) { self.frame = $attack19; ad_deflect_fireplasma(1);}
-		break;
-	case 8:
-		self.set (&qfields::frame, 49.0f);
-		qc::ad_deflect_fireplasma(self, 1.0f);
-		// else if (self.ad_walkframe >= 9) {
-		break;
-	default:
-		if (self->ad_walkframe >= 9.0f)
-		{
-			// if (self.ad_attack_rage == ad_FALSE) self.ad_attack_count = self.ad_proj_attqty_z+1;
-			if (self->ad_attack_rage == G->cVR_OffHand)
+		case 0:
+			self.set (&qfields::frame, 31.0f);
+			qc::ad_ai_face (self);
+			// self.ad_attack_count = self.ad_attack_switch = self.ad_attack_timer = 0;
+			self.set (&qfields::ad_attack_timer, 0.0f);
+			self.set (&qfields::ad_attack_switch, 0.0f);
+			self.set (&qfields::ad_attack_count, 0.0f);
+			// sound (self, ad_CHAN_WEAPON, "deflector/melee_attack.wav", 1, ad_ATTN_NORM);
+			qc::sound (self, G->TRUE_, qstr::deflector_melee_attack_wav, 1.0f, G->TRUE_);
+			// else if (self.ad_walkframe == 1) { self.frame = $attack2; ad_ai_face();
+			break;
+		case 1:
+			self.set (&qfields::frame, 32.0f);
+			qc::ad_ai_face (self);
+			// self.ad_attack_track = ad_SUB_orgEnemyTarget();
+			QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
+			self.set (&qfields::ad_attack_track, QV (OFS_RETURN));
+			// ad_deflect_shieldoff(); ad_deflect_shieldsound_off();
+			qc::ad_deflect_shieldoff (self);
+			qc::ad_deflect_shieldsound_off (self);
+			// else if (self.ad_walkframe == 2) { self.frame = $attack3; ad_ai_trackenemy();}
+			break;
+		case 2:
+			self.set (&qfields::frame, 33.0f);
+			qc::ad_ai_trackenemy (self);
+			// else if (self.ad_walkframe == 3) { self.frame = $attack14; ad_ai_trackenemy();}
+			break;
+		case 3:
+			self.set (&qfields::frame, 44.0f);
+			qc::ad_ai_trackenemy (self);
+			// else if (self.ad_walkframe == 4) { self.frame = $attack15; ad_deflect_fireplasma(0);}
+			break;
+		case 4:
+			self.set (&qfields::frame, 45.0f);
+			qc::ad_deflect_fireplasma (self, 0.0f);
+			// else if (self.ad_walkframe == 5) { self.frame = $attack16; ad_ai_trackenemy();}
+			break;
+		case 5:
+			self.set (&qfields::frame, 46.0f);
+			qc::ad_ai_trackenemy (self);
+			// else if (self.ad_walkframe == 6) { self.frame = $attack17; ad_deflect_fireplasma(-1);}
+			break;
+		case 6:
+			self.set (&qfields::frame, 47.0f);
+			qc::ad_deflect_fireplasma (self, -1.0f);
+			// else if (self.ad_walkframe == 7) { self.frame = $attack18; ad_ai_trackenemy();}
+			break;
+		case 7:
+			self.set (&qfields::frame, 48.0f);
+			qc::ad_ai_trackenemy (self);
+			// else if (self.ad_walkframe == 8) { self.frame = $attack19; ad_deflect_fireplasma(1);}
+			break;
+		case 8:
+			self.set (&qfields::frame, 49.0f);
+			qc::ad_deflect_fireplasma (self, 1.0f);
+			// else if (self.ad_walkframe >= 9) {
+			break;
+		default:
+			if (self->ad_walkframe >= 9.0f)
 			{
-				self.set (&qfields::ad_attack_count, self->ad_proj_attqty.z + 1.0f);
+				// if (self.ad_attack_rage == ad_FALSE) self.ad_attack_count = self.ad_proj_attqty_z+1;
+				if (self->ad_attack_rage == G->cVR_OffHand)
+				{
+					self.set (&qfields::ad_attack_count, self->ad_proj_attqty.z + 1.0f);
+				}
+				// if (self.ad_attack_count <= self.ad_proj_attqty_z &&
+				t0 = self->ad_attack_count <= self->ad_proj_attqty.z;
+				if (QI (t0))
+				{
+					// ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE) ) {
+					F (OFS_RETURN) = qc::ad_visxray (self,
+					                                 self->enemy,
+					                                 self->ad_attack_offset,
+					                                 glm::vec3 (0.0f, 0.0f, 0.0f),
+					                                 G->cVR_OffHand);
+				}
+				if (t0 && F (OFS_RETURN))
+				{
+					// self.ad_walkframe = 3; self.frame = $attack14; ad_ai_trackenemy();
+					self.set (&qfields::ad_walkframe, 3.0f);
+					self.set (&qfields::frame, 44.0f);
+					qc::ad_ai_trackenemy (self);
+					// else {
+					// self.frame = $attack20;
+				}
+				else
+				{
+					self.set (&qfields::frame, 50.0f);
+					// ad_deflect_shieldon(); ad_deflect_shieldsound_on();
+					qc::ad_deflect_shieldon (self);
+					qc::ad_deflect_shieldsound_on (self);
+					// self.ad_attack_timer = time + 1 + random();
+					t0 = G->time + 1.0f;
+					t0 = t0 + qbi::random ();
+					self.set (&qfields::ad_attack_timer, t0);
+					// self.ad_attack_state = ad_AS_STRAIGHT;
+					self.set (&qfields::ad_attack_state, G->TRUE_);
+					// self.think = self.ad_th_run;
+					self.set (&qfields::think, self->ad_th_run);
+					// self.ad_walkframe = self.ad_walkframe + 1;
+				}
 			}
-			// if (self.ad_attack_count <= self.ad_proj_attqty_z &&
-			t0 = self->ad_attack_count <= self->ad_proj_attqty.z;
-			if (QI(t0))
-			{
-				// ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE) ) {
-				F(OFS_RETURN) = qc::ad_visxray(self, self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
-			}
-			if (t0 && F(OFS_RETURN))
-			{
-				// self.ad_walkframe = 3; self.frame = $attack14; ad_ai_trackenemy();
-				self.set (&qfields::ad_walkframe, 3.0f);
-				self.set (&qfields::frame, 44.0f);
-				qc::ad_ai_trackenemy(self);
-				// else {
-				// self.frame = $attack20;
-			}
-			else
-			{
-				self.set (&qfields::frame, 50.0f);
-				// ad_deflect_shieldon(); ad_deflect_shieldsound_on();
-				qc::ad_deflect_shieldon(self);
-				qc::ad_deflect_shieldsound_on(self);
-				// self.ad_attack_timer = time + 1 + random();
-				t0 = G->time + 1.0f;
-				t0 = t0 + qbi::random();
-				self.set (&qfields::ad_attack_timer, t0);
-				// self.ad_attack_state = ad_AS_STRAIGHT;
-				self.set (&qfields::ad_attack_state, G->TRUE_);
-				// self.think = self.ad_th_run;
-				self.set (&qfields::think, self->ad_th_run);
-				// self.ad_walkframe = self.ad_walkframe + 1;
-			}
-		}
-		break;
+			break;
 	}
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
 	// };
@@ -1333,12 +1341,12 @@ void ad_deflect_melee (Ent self)
 	// if (self.spawnflags & ad_MON_DEFLECTOR_PLASMA) ad_deflect_plasmaframe();
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
-		qc::ad_deflect_plasmaframe(self);
+		qc::ad_deflect_plasmaframe (self);
 		// };
 		return;
 	}
 	// else ad_deflect_flameframe();
-	qc::ad_deflect_flameframe(self);
+	qc::ad_deflect_flameframe (self);
 	// };
 }
 
@@ -1356,22 +1364,22 @@ void ad_deflect_fire_rocket (Ent self, float ad_sideang)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "deflector/rocket_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::deflector_rocket_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::deflector_rocket_fire_wav, 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_DEFLECTROCKET + (ad_skill * ad_SPEED_DEFLECTRSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_SPEED_DEFLECTROCKET + (G->ad_skill * G->VR_PROP_BREAK_HEALTH_));
 	// ad_ai_trackenemy();
-	qc::ad_ai_trackenemy(self);
+	qc::ad_ai_trackenemy (self);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_meleeoffset);
 	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector(self->ad_meleeoffset);
+	ad_org = v0 + qc::ad_attack_vector (self->ad_meleeoffset);
 	// ad_torg = self.ad_attack_track + (v_right * (ad_sideang * 24));
 	ad_torg = self->ad_attack_track + (G->v_right * (ad_sideang * 24.0f));
 	// ad_dir = normalize(ad_torg - ad_org);
-	ad_dir = qbi::normalize(ad_torg - ad_org);
+	ad_dir = qbi::normalize (ad_torg - ad_org);
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_DEFLECT1, self.ad_attack_speed);
-	qc::ad_Launch_Missile(self, ad_org, ad_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_DEFLECT1, self->ad_attack_speed);
+	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_DEFLECT1, self->ad_attack_speed);
 	// };
 }
 
@@ -1390,88 +1398,88 @@ void ad_deflect_rocketframe (Ent self)
 	// self.think = ad_deflect_rocketframe;
 	self.set (&qfields::think, G->ad_deflect_rocketframe);
 	// if (self.ad_walkframe == 0) { ad_ai_face();
-	switch (qcpp_case(self->ad_walkframe))
+	switch (qcpp_case (self->ad_walkframe))
 	{
-	case 0:
-		qc::ad_ai_face(self);
-		// self.frame = $attackp1;
-		self.set (&qfields::frame, 112.0f);
-		// self.ad_pain_finished = time + 1;
-		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
-		// self.ad_attack_track = ad_SUB_orgEnemyTarget();
-		self.set (&qfields::ad_attack_track, qc::ad_SUB_orgEnemyTarget(self));
-		// sound (self, ad_CHAN_WEAPON, "deflector/rocket_load.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, qstr::deflector_rocket_load_wav, 1.0f, G->TRUE_);
-		// else if (self.ad_walkframe == 1) {
-		break;
-	case 1:
-		// ad_ai_trackenemy(); self.frame = $attackp2;
-		qc::ad_ai_trackenemy(self);
-		self.set (&qfields::frame, 113.0f);
-		// ad_deflect_shieldoff(); ad_deflect_shieldsound_off();
-		qc::ad_deflect_shieldoff(self);
-		qc::ad_deflect_shieldsound_off(self);
-		// else if (self.ad_walkframe == 2) { ad_ai_trackenemy(); self.frame = $attackp3; }
-		break;
-	case 2:
-		qc::ad_ai_trackenemy(self);
-		self.set (&qfields::frame, 114.0f);
-		// else if (self.ad_walkframe == 3) { ad_ai_trackenemy(); self.frame = $attackp4; }
-		break;
-	case 3:
-		qc::ad_ai_trackenemy(self);
-		self.set (&qfields::frame, 115.0f);
-		// else if (self.ad_walkframe == 4) { self.frame = $attackp5; ad_deflect_fire_rocket(0); }
-		break;
-	case 4:
-		self.set (&qfields::frame, 116.0f);
-		qc::ad_deflect_fire_rocket(self, 0.0f);
-		// else if (self.ad_walkframe == 5) { self.frame = $attackp4;
-		break;
-	case 5:
-		self.set (&qfields::frame, 115.0f);
-		// if (ad_skill >= ad_SKILL_NORMAL) ad_deflect_fire_rocket(-1); }
-		if (G->ad_skill >= G->TRUE_)
-		{
-			qc::ad_deflect_fire_rocket(self, -1.0f);
-		}
-		// else if (self.ad_walkframe == 6) { self.frame = $attackp5;
-		break;
-	case 6:
-		self.set (&qfields::frame, 116.0f);
-		// if (ad_skill >= ad_SKILL_HARD) ad_deflect_fire_rocket(1); }
-		if (G->ad_skill >= G->VR_ATT_DAGGER_)
-		{
-			qc::ad_deflect_fire_rocket(self, 1.0f);
-		}
-		// else if (self.ad_walkframe == 7) { self.frame = $attackp4; }
-		break;
-	case 7:
-		self.set (&qfields::frame, 115.0f);
-		// else if (self.ad_walkframe == 8) { self.frame = $attackp3; }
-		break;
-	case 8:
-		self.set (&qfields::frame, 114.0f);
-		// else if (self.ad_walkframe == 9) { self.frame = $attackp2; }
-		break;
-	case 9:
-		self.set (&qfields::frame, 113.0f);
-		// else if (self.ad_walkframe >= 10) {
-		break;
-	default:
-		if (self->ad_walkframe >= 10.0f)
-		{
+		case 0:
+			qc::ad_ai_face (self);
 			// self.frame = $attackp1;
 			self.set (&qfields::frame, 112.0f);
-			// ad_deflect_shieldon(); ad_deflect_shieldsound_on();
-			qc::ad_deflect_shieldon(self);
-			qc::ad_deflect_shieldsound_on(self);
-			// self.ad_attack_state = ad_AS_STRAIGHT;
-			self.set (&qfields::ad_attack_state, G->TRUE_);
-			// self.think = self.ad_th_run;
-			self.set (&qfields::think, self->ad_th_run);
-		}
-		break;
+			// self.ad_pain_finished = time + 1;
+			self.set (&qfields::ad_pain_finished, G->time + 1.0f);
+			// self.ad_attack_track = ad_SUB_orgEnemyTarget();
+			self.set (&qfields::ad_attack_track, qc::ad_SUB_orgEnemyTarget (self));
+			// sound (self, ad_CHAN_WEAPON, "deflector/rocket_load.wav", 1, ad_ATTN_NORM);
+			qc::sound (self, G->TRUE_, qstr::deflector_rocket_load_wav, 1.0f, G->TRUE_);
+			// else if (self.ad_walkframe == 1) {
+			break;
+		case 1:
+			// ad_ai_trackenemy(); self.frame = $attackp2;
+			qc::ad_ai_trackenemy (self);
+			self.set (&qfields::frame, 113.0f);
+			// ad_deflect_shieldoff(); ad_deflect_shieldsound_off();
+			qc::ad_deflect_shieldoff (self);
+			qc::ad_deflect_shieldsound_off (self);
+			// else if (self.ad_walkframe == 2) { ad_ai_trackenemy(); self.frame = $attackp3; }
+			break;
+		case 2:
+			qc::ad_ai_trackenemy (self);
+			self.set (&qfields::frame, 114.0f);
+			// else if (self.ad_walkframe == 3) { ad_ai_trackenemy(); self.frame = $attackp4; }
+			break;
+		case 3:
+			qc::ad_ai_trackenemy (self);
+			self.set (&qfields::frame, 115.0f);
+			// else if (self.ad_walkframe == 4) { self.frame = $attackp5; ad_deflect_fire_rocket(0); }
+			break;
+		case 4:
+			self.set (&qfields::frame, 116.0f);
+			qc::ad_deflect_fire_rocket (self, 0.0f);
+			// else if (self.ad_walkframe == 5) { self.frame = $attackp4;
+			break;
+		case 5:
+			self.set (&qfields::frame, 115.0f);
+			// if (ad_skill >= ad_SKILL_NORMAL) ad_deflect_fire_rocket(-1); }
+			if (G->ad_skill >= G->TRUE_)
+			{
+				qc::ad_deflect_fire_rocket (self, -1.0f);
+			}
+			// else if (self.ad_walkframe == 6) { self.frame = $attackp5;
+			break;
+		case 6:
+			self.set (&qfields::frame, 116.0f);
+			// if (ad_skill >= ad_SKILL_HARD) ad_deflect_fire_rocket(1); }
+			if (G->ad_skill >= G->VR_ATT_DAGGER_)
+			{
+				qc::ad_deflect_fire_rocket (self, 1.0f);
+			}
+			// else if (self.ad_walkframe == 7) { self.frame = $attackp4; }
+			break;
+		case 7:
+			self.set (&qfields::frame, 115.0f);
+			// else if (self.ad_walkframe == 8) { self.frame = $attackp3; }
+			break;
+		case 8:
+			self.set (&qfields::frame, 114.0f);
+			// else if (self.ad_walkframe == 9) { self.frame = $attackp2; }
+			break;
+		case 9:
+			self.set (&qfields::frame, 113.0f);
+			// else if (self.ad_walkframe >= 10) {
+			break;
+		default:
+			if (self->ad_walkframe >= 10.0f)
+			{
+				// self.frame = $attackp1;
+				self.set (&qfields::frame, 112.0f);
+				// ad_deflect_shieldon(); ad_deflect_shieldsound_on();
+				qc::ad_deflect_shieldon (self);
+				qc::ad_deflect_shieldsound_on (self);
+				// self.ad_attack_state = ad_AS_STRAIGHT;
+				self.set (&qfields::ad_attack_state, G->TRUE_);
+				// self.think = self.ad_th_run;
+				self.set (&qfields::think, self->ad_th_run);
+			}
+			break;
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
@@ -1484,7 +1492,7 @@ void ad_deflector_range (Ent self)
 	const FnFrame frame (fnum::ad_deflector_range);
 	// void() ad_deflector_range = { self.ad_walkframe = 0; ad_deflect_rocketframe(); };
 	self.set (&qfields::ad_walkframe, 0.0f);
-	qc::ad_deflect_rocketframe(self);
+	qc::ad_deflect_rocketframe (self);
 }
 
 // ad/ad_mon_deflector.qc:540
@@ -1838,52 +1846,52 @@ void ad_deflect_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_pain);
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
+	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// self.lip = random ();
-		self.set (&qfields::lip, qbi::random());
+		self.set (&qfields::lip, qbi::random ());
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{
-			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// ad_deflect_shieldoff();
 		}
-		qc::ad_deflect_shieldoff(self);
+		qc::ad_deflect_shieldoff (self);
 		// ad_deflect_shieldsound_off();
-		qc::ad_deflect_shieldsound_off(self);
+		qc::ad_deflect_shieldsound_off (self);
 		// if (self.ad_pain_check == 1) {
 		if (self->ad_pain_check == 1.0f)
 		{
 			// if (self.lip < 0.2) ad_deflect_paina1 ();
 			if (self->lip < 0.200000003f)
 			{
-				qc::ad_deflect_paina1();
+				qc::ad_deflect_paina1 ();
 				// else if (self.lip < 0.4) ad_deflect_painb1 ();
 				return;
 			}
 			if (self->lip < 0.400000006f)
 			{
-				qc::ad_deflect_painb1();
+				qc::ad_deflect_painb1 ();
 				// else if (self.lip < 0.7) ad_deflect_painc1 ();
 				return;
 			}
 			if (self->lip < 0.699999988f)
 			{
-				qc::ad_deflect_painc1();
+				qc::ad_deflect_painc1 ();
 				// else {
 				return;
 			}
 			// self.ad_pain_finished = time + 2;
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 			// ad_deflect_paind1 ();
-			qc::ad_deflect_paind1();
+			qc::ad_deflect_paind1 ();
 			// };
 			return;
 		}
@@ -1895,7 +1903,7 @@ void ad_deflect_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_deflect_paind1 ();
-			qc::ad_deflect_paind1();
+			qc::ad_deflect_paind1 ();
 		}
 		// };
 	}
@@ -1927,12 +1935,12 @@ void ad_deflect_die3 ()
 	const FnFrame frame (fnum::ad_deflect_die3);
 	// void() ad_deflect_die3=[ $death3, ad_deflect_die4] {ad_monster_check_gib();
 	game::self ().state (53.0f, G->ad_deflect_die4);
-	qc::ad_monster_check_gib();
+	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();};
 	game::self ().set (&qfields::solid, 0.0f);
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::ad_DropBackpack();
+		qc::ad_DropBackpack ();
 	}
 }
 
@@ -2069,12 +2077,12 @@ void ad_deflect_fdie3 ()
 	const FnFrame frame (fnum::ad_deflect_fdie3);
 	// void() ad_deflect_fdie3=[ $fdeath3, ad_deflect_fdie4] {ad_monster_check_gib();
 	game::self ().state (67.0f, G->ad_deflect_fdie4);
-	qc::ad_monster_check_gib();
+	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();};
 	game::self ().set (&qfields::solid, 0.0f);
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::ad_DropBackpack();
+		qc::ad_DropBackpack ();
 	}
 }
 
@@ -2159,27 +2167,27 @@ void ad_deflect_die ()
 	const FnFrame frame (fnum::ad_deflect_die);
 	float t0;
 	// ad_monster_death_precheck();
-	qc::ad_monster_death_precheck();
+	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// ad_deflect_shieldsound_off();
-		qc::ad_deflect_shieldsound_off(game::self ());
+		qc::ad_deflect_shieldsound_off (game::self ());
 		// if (random() > 0.5) {
-		t0 = qbi::random() > 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () > 0.5f;
+		if (QI (t0))
 		{
 			// ad_deflect_die1 ();
-			qc::ad_deflect_die1();
+			qc::ad_deflect_die1 ();
 			// sound (self, ad_CHAN_VOICE, self.ad_death_sound2, 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound2.bits ())), 1.0f, G->TRUE_);
+			qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound2.bits ())), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// ad_deflect_fdie1 ();
-		qc::ad_deflect_fdie1();
+		qc::ad_deflect_fdie1 ();
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -2190,11 +2198,11 @@ void ad_monster_deflector ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_deflector);
 	const Ent self = game::self ();
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -2238,7 +2246,7 @@ void ad_monster_deflector ()
 	}
 	else
 	{
-		qc::ad_PreCache_Flame();
+		qc::ad_PreCache_Flame ();
 		// precache_sound ("deflector/flame_fire.wav");
 		bi::precache_sound (qstr::deflector_flame_fire_wav);
 		// precache_sound ("deflector/flame_explode.wav");
@@ -2331,9 +2339,9 @@ void ad_monster_deflector ()
 	// self.ad_weaponstate = ad_DEFLECT_IDLE; // No Shield active
 	self.set (&qfields::ad_weaponstate, 0.0f);
 	// self.ad_meleeoffset = '8 8 28';  // Shoulder gun
-	self.set (&qfields::ad_meleeoffset, glm::vec3(8.0f, 8.0f, 28.0f));
+	self.set (&qfields::ad_meleeoffset, glm::vec3 (8.0f, 8.0f, 28.0f));
 	// self.ad_attack_offset = '28 8.5 16'; // End of Gun
-	self.set (&qfields::ad_attack_offset, glm::vec3(28.0f, 8.5f, 16.0f));
+	self.set (&qfields::ad_attack_offset, glm::vec3 (28.0f, 8.5f, 16.0f));
 	// self.ad_deathstring = " was crushed by the Deflector\n";
 	self.set (&qfields::ad_deathstring, qstr::was_crushed_by_the_deflector_nl);
 	// self.ad_attack_count = self.ad_attack_timer = 0;
@@ -2354,7 +2362,7 @@ void ad_monster_deflector ()
 	}
 	// if (self.ad_attack_rage == ad_TRUE && self.ad_proj_limit == 0)
 	t0 = self->ad_attack_rage == G->TRUE_;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t1 = self->ad_proj_limit == 0.0f;
 	}
@@ -2369,21 +2377,21 @@ void ad_monster_deflector ()
 		// if (self.ad_proj_attqty_z <= 0) self.ad_proj_attqty_z = ad_MONAI_DEFLECTMAX; }
 		if (self->ad_proj_attqty.z <= 0.0f)
 		{
-			QSETF(G->self, fld::ad_proj_attqty_z, 554541, G->IID_LAVA_NAILGUN_);
+			QSETF (G->self, fld::ad_proj_attqty_z, 554541, G->IID_LAVA_NAILGUN_);
 		}
 		// else {
 		// if (ad_CheckZeroVector(self.ad_proj_attqty)) self.ad_proj_attqty = '3 2 7'; }
 	}
 	else
 	{
-		t0 = qc::ad_CheckZeroVector(self->ad_proj_attqty) != 0.0f;
-		if (QI(t0))
+		t0 = qc::ad_CheckZeroVector (self->ad_proj_attqty) != 0.0f;
+		if (QI (t0))
 		{
-			self.set (&qfields::ad_proj_attqty, glm::vec3(3.0f, 2.0f, 7.0f));
+			self.set (&qfields::ad_proj_attqty, glm::vec3 (3.0f, 2.0f, 7.0f));
 		}
 		// ad_deflect_shieldoff();
 	}
-	qc::ad_deflect_shieldoff(self);
+	qc::ad_deflect_shieldoff (self);
 	// self.ad_th_checkattack = ad_DeflectorCheckAttack;
 	self.set (&qfields::ad_th_checkattack, G->ad_DeflectorCheckAttack);
 	// self.ad_th_stand = ad_deflect_stand1;
@@ -2407,7 +2415,7 @@ void ad_monster_deflector ()
 	// self.ad_classmove = ad_MON_MOVEWALK;
 	self.set (&qfields::ad_classmove, G->TRUE_);
 	// ad_monster_start();
-	qc::ad_monster_start();
+	qc::ad_monster_start ();
 	// };
 }
 } // namespace qc
@@ -2417,788 +2425,788 @@ namespace qct
 {
 void ad_deflect_shieldon ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_shieldon (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_shieldoff ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_shieldoff (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_shieldsound_on ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_shieldsound_on (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_shieldsound_off ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_shieldsound_off (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_shieldparticle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_shieldparticle (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stand1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stand1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stands7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stands7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stands6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stands6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stands5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stands5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stand2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stand2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stand3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stand3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stand4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stand4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stand5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stand5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stand6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stand6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_stand7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_stand7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walks5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walks5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walks6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walks6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walks7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walks7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_walk16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_walk16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_run ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_deflect_run (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_deflect_run (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_deflect_slow1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_slow16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_slow16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fast1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fast1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fast2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fast2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fast3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fast3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fast4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fast4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fast5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fast5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fast6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fast6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fast7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fast7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fast8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fast8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fireflame ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_deflect_fireflame (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_deflect_fireflame (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_deflect_flameframe ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_flameframe (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fireplasma ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_deflect_fireplasma (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_deflect_fireplasma (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_deflect_plasmaframe ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_plasmaframe (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_melee ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_melee (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fire_rocket ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_deflect_fire_rocket (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_deflect_fire_rocket (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_deflect_rocketframe ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_rocketframe (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflector_range ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflector_range (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paina1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paina1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paina2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paina2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paina3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paina3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paina4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paina4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painb1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painb1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painb2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painb2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painb3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painb3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painb4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painb4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painb5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painb5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painc1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painc1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painc2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painc2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painc3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painc3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painc4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painc4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painc5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painc5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painc6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painc6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painc7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painc7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_painc8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_painc8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_paind19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_paind19 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_deflect_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_deflect_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void ad_deflect_die1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_fdie11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_fdie11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_deflect_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_deflect_die ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_deflector ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_deflector ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

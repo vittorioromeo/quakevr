@@ -131,7 +131,8 @@ constexpr int WrathMissileTouch = 8291;
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
-constexpr game::StrImm assertion_failure_nl_wrathmissile_at_285 {62808}; // "Assertion failure!\n'WrathMissile' at 285\nExpression is ..."
+constexpr game::StrImm assertion_failure_nl_wrathmissile_at_285 {
+    62808}; // "Assertion failure!\n'WrathMissile' at 285\nExpression is ..."
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm monster_super_wrath {53774}; // "monster_super_wrath"
 constexpr game::StrImm monster_wrath {53644}; // "monster_wrath"
@@ -153,8 +154,8 @@ constexpr game::StrImm wrath_wdthc_wav {62668}; // "wrath/wdthc.wav"
 constexpr game::StrImm wrath_wpain_wav {62654}; // "wrath/wpain.wav"
 constexpr game::StrImm wrath_wsee_wav {53645}; // "wrath/wsee.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -838,27 +839,27 @@ void wrath_attack (Ent self)
 	const FnFrame frame (fnum::wrath_attack);
 	float r;
 	// r = random();
-	r = qbi::random();
+	r = qbi::random ();
 	// if(r < 0.25)
 	if (r < 0.25f)
 	{
 		// wrath_at_a01();
-		qc::wrath_at_a01(self);
+		qc::wrath_at_a01 (self);
 		// else if(r < 0.65)
 	}
 	else if (r < 0.649999976f)
 	{
 		// wrath_at_b01();
-		qc::wrath_at_b01(self);
+		qc::wrath_at_b01 (self);
 		// else
 		// wrath_at_c01();
 	}
 	else
 	{
-		qc::wrath_at_c01(self);
+		qc::wrath_at_c01 (self);
 		// sound(self, CHAN_VOICE, "wrath/watt.wav", 1, ATTN_NORM);
 	}
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::wrath_watt_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wrath_watt_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1028,7 +1029,7 @@ void wrath_pain (Ent self, Ent, float)
 		return;
 	}
 	// r = random();
-	r = qbi::random();
+	r = qbi::random ();
 	// if(r > 0.1)
 	if (r > 0.100000001f)
 	{
@@ -1041,18 +1042,18 @@ void wrath_pain (Ent self, Ent, float)
 	if (r < 0.0700000003f)
 	{
 		// wrath_pn_a01();
-		qc::wrath_pn_a01();
+		qc::wrath_pn_a01 ();
 		// else
 		// wrath_pn_b01();
 	}
 	else
 	{
-		qc::wrath_pn_b01();
+		qc::wrath_pn_b01 ();
 		// self.pain_finished = time + 3;
 	}
 	self.set (&qfields::pain_finished, G->time + 3.0f);
 	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::wrath_wpain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wrath_wpain_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1138,25 +1139,25 @@ void wrath_die15 ()
 	// void()    wrath_die15 =[ $wrthdt15, wrath_die15 ]
 	game::self ().state (86.0f, G->wrath_die15);
 	// ThrowGib("progs/wrthgib1.mdl", self.health);
-	qc::ThrowGib(game::self (), qstr::progs_wrthgib1_mdl, E(G->self)->health);
+	qc::ThrowGib (game::self (), qstr::progs_wrthgib1_mdl, E (G->self)->health);
 	// ThrowGib("progs/wrthgib2.mdl", self.health);
-	qc::ThrowGib(game::self (), qstr::progs_wrthgib2_mdl, E(G->self)->health);
+	qc::ThrowGib (game::self (), qstr::progs_wrthgib2_mdl, E (G->self)->health);
 	// ThrowGib("progs/wrthgib3.mdl", self.health);
-	qc::ThrowGib(game::self (), qstr::progs_wrthgib3_mdl, E(G->self)->health);
+	qc::ThrowGib (game::self (), qstr::progs_wrthgib3_mdl, E (G->self)->health);
 	// T_RadiusDamage(self, self, 80, world);
-	qc::T_RadiusDamage(G->self, G->self, 80.0f, G->world);
+	qc::T_RadiusDamage (G->self, G->self, 80.0f, G->world);
 	// self.origin = self.origin + '0 0 24';
-	game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
+	game::self ().set (&qfields::origin, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 24.0f));
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
 	// WriteByte(MSG_BROADCAST, 0);
-	qc::WriteByte(G->cVR_OffHand, 0.0f);
+	qc::WriteByte (G->cVR_OffHand, 0.0f);
 	// WriteByte(MSG_BROADCAST, 4);
-	qc::WriteByte(G->cVR_OffHand, 4.0f);
+	qc::WriteByte (G->cVR_OffHand, 4.0f);
 	// remove(self);
 	bi::remove (G->self);
 	// };
@@ -1171,18 +1172,21 @@ void monster_wrath (Ent self)
 	const FnFrame frame (fnum::monster_wrath);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/w_ball.mdl", "progs/wrath.mdl", "progs/wrthgib1.mdl", "progs/wrthgib2.mdl") && VR_Has4("progs/wrthgib3.mdl", "sound/wrat
-	t0 = qc::VR_Has4(qstr::progs_w_ball_mdl, qstr::progs_wrath_mdl, qstr::progs_wrthgib1_mdl, qstr::progs_wrthgib2_mdl);
+	t0 = qc::VR_Has4 (qstr::progs_w_ball_mdl, qstr::progs_wrath_mdl, qstr::progs_wrthgib1_mdl, qstr::progs_wrthgib2_mdl);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(qstr::progs_wrthgib3_mdl, qstr::sound_wrath_watt_wav, qstr::sound_wrath_wdthc_wav, qstr::sound_wrath_wpain_wav);
+		F (OFS_RETURN) = qc::VR_Has4 (qstr::progs_wrthgib3_mdl,
+		                              qstr::sound_wrath_watt_wav,
+		                              qstr::sound_wrath_wdthc_wav,
+		                              qstr::sound_wrath_wpain_wav);
 	}
-	t0 = t0 && F(OFS_RETURN);
-	if (QI(t0))
+	t0 = t0 && F (OFS_RETURN);
+	if (QI (t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_wrath_wsee_wav, qstr::empty, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_wrath_wsee_wav, qstr::empty, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::rogue);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -1213,7 +1217,7 @@ void monster_wrath (Ent self)
 	// precache_sound("wrath/wdthc.wav");
 	bi::precache_sound (qstr::wrath_wdthc_wav);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter(self);
+	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
@@ -1239,7 +1243,7 @@ void monster_wrath (Ent self)
 	// self.th_die = wrath_die02;
 	self.set (&qfields::th_die, G->wrath_die02);
 	// flymonster_start();
-	qc::flymonster_start(self);
+	qc::flymonster_start (self);
 	// };
 }
 
@@ -1252,17 +1256,17 @@ void WrathMissile (Ent self, float AttackNumber)
 	int missile;
 	glm::vec3 dir, org, v0;
 	// if(!VR_AI_ShotReady(self.origin + self.view_ofs)) { return; }
-	t0 = qc::VR_AI_ShotReady(self, self->origin + self->view_ofs);
-	if (!QI(t0))
+	t0 = qc::VR_AI_ShotReady (self, self->origin + self->view_ofs);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// dir = normalize((VR_AI_Origin(self.enemy) + '0 0 10') - self.origin);
-	v0 = qc::VR_AI_Origin(self, self->enemy) + glm::vec3(0.0f, 0.0f, 10.0f);
-	dir = qbi::normalize(v0 - self->origin);
+	v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
+	dir = qbi::normalize (v0 - self->origin);
 	// dist = vlen(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
-	dist = qbi::vlen(QV(OFS_RETURN) - self->origin);
+	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
+	dist = qbi::vlen (QV (OFS_RETURN) - self->origin);
 	// flytime = dist * 0.002;
 	flytime = dist * 0.00200000009f;
 	// if(flytime < 0.1)
@@ -1280,7 +1284,7 @@ void WrathMissile (Ent self, float AttackNumber)
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// VR_AI_Tag(missile);
-	qc::VR_AI_Tag(self, Ent (missile));
+	qc::VR_AI_Tag (self, Ent (missile));
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
@@ -1288,43 +1292,43 @@ void WrathMissile (Ent self, float AttackNumber)
 	// setmodel(missile, "progs/w_ball.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_w_ball_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
-	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if(AttackNumber == 1)
-	switch (qcpp_case(AttackNumber))
+	switch (qcpp_case (AttackNumber))
 	{
-	case 1:
-		// org = self.origin + v_forward*20 + v_up*12; // 20 // 44;
-		v0 = self->origin + (G->v_forward * 20.0f);
-		org = v0 + (G->v_up * 12.0f);
-		// else if(AttackNumber == 2)
-		break;
-	case 2:
-		// org = self.origin + v_forward*18 + v_up*10; // 18 // 42;
-		v0 = self->origin + (G->v_forward * 18.0f);
-		org = v0 + (G->v_up * 10.0f);
-		// else if(AttackNumber == 3)
-		break;
-	case 3:
-		// org = self.origin + v_forward*12 + v_up*12 + v_right*20;
-		v0 = self->origin + (G->v_forward * 12.0f);
-		v0 = v0 + (G->v_up * 12.0f);
-		org = v0 + (G->v_right * 20.0f);
-		// else
-		// ASSERT(AttackNumber == 4);
-		break;
-	default:
-		if (!(AttackNumber == 4.0f))
-		{
-			bi::bprint (qstr::assertion_failure_nl_wrathmissile_at_285);
-		}
-		// org = self.origin + v_forward*20 + v_up*16;
-		v0 = self->origin + (G->v_forward * 20.0f);
-		org = v0 + (G->v_up * 16.0f);
-		// if(!VR_AI_ShotReady(org)) { remove(missile); return; }
-		break;
+		case 1:
+			// org = self.origin + v_forward*20 + v_up*12; // 20 // 44;
+			v0 = self->origin + (G->v_forward * 20.0f);
+			org = v0 + (G->v_up * 12.0f);
+			// else if(AttackNumber == 2)
+			break;
+		case 2:
+			// org = self.origin + v_forward*18 + v_up*10; // 18 // 42;
+			v0 = self->origin + (G->v_forward * 18.0f);
+			org = v0 + (G->v_up * 10.0f);
+			// else if(AttackNumber == 3)
+			break;
+		case 3:
+			// org = self.origin + v_forward*12 + v_up*12 + v_right*20;
+			v0 = self->origin + (G->v_forward * 12.0f);
+			v0 = v0 + (G->v_up * 12.0f);
+			org = v0 + (G->v_right * 20.0f);
+			// else
+			// ASSERT(AttackNumber == 4);
+			break;
+		default:
+			if (!(AttackNumber == 4.0f))
+			{
+				bi::bprint (qstr::assertion_failure_nl_wrathmissile_at_285);
+			}
+			// org = self.origin + v_forward*20 + v_up*16;
+			v0 = self->origin + (G->v_forward * 20.0f);
+			org = v0 + (G->v_up * 16.0f);
+			// if(!VR_AI_ShotReady(org)) { remove(missile); return; }
+			break;
 	}
-	t0 = qc::VR_AI_ShotReady(self, org);
-	if (!QI(t0))
+	t0 = qc::VR_AI_ShotReady (self, org);
+	if (!QI (t0))
 	{
 		bi::remove (Ent (missile));
 		return;
@@ -1334,7 +1338,7 @@ void WrathMissile (Ent self, float AttackNumber)
 	// missile.velocity = dir * 400;
 	Ent (missile).set (&qfields::velocity, dir * 400.0f);
 	// missile.avelocity = '300 300 300';
-	Ent (missile).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
+	Ent (missile).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
 	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
 	// missile.touch = WrathMissileTouch;
@@ -1356,7 +1360,7 @@ void WrathHome (Ent self)
 	float ternary;
 	glm::vec3 aim, v0;
 	// if(self.enemy.health < 1)
-	if (E(self->enemy)->health < 1.0f)
+	if (E (self->enemy)->health < 1.0f)
 	{
 		// remove(self);
 		bi::remove (self);
@@ -1364,12 +1368,12 @@ void WrathHome (Ent self)
 		return;
 	}
 	// vector aim = VR_AI_HomePoint(self.enemy.origin);
-	aim = qc::VR_AI_HomePoint(self, E(self->enemy)->origin);
+	aim = qc::VR_AI_HomePoint (self, E (self->enemy)->origin);
 	// if(self.vr_ai_gate > 0)
 	if (self->vr_ai_gate > 0.0f)
 	{
 		// self.velocity = normalize(aim - self.origin) * (skill == 3 ? 550 : 400);
-		v0 = qbi::normalize(aim - self->origin);
+		v0 = qbi::normalize (aim - self->origin);
 		if (G->skill == 3.0f)
 		{
 			ternary = 550.0f;
@@ -1384,13 +1388,13 @@ void WrathHome (Ent self)
 	else if (G->skill == 3.0f)
 	{
 		// ai_track(self.enemy, 550);
-		qc::ai_track(self, self->enemy, 550.0f);
+		qc::ai_track (self, self->enemy, 550.0f);
 		// else
 		// ai_track(self.enemy, 400);
 	}
 	else
 	{
-		qc::ai_track(self, self->enemy, 400.0f);
+		qc::ai_track (self, self->enemy, 400.0f);
 		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -1404,22 +1408,22 @@ void WrathMissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WrathMissileTouch);
-	int t1 = I(86367); // (read before written on a path: the VM's slot)
+	int t1 = I (86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other == self.owner ||
-	t0 = QI(G->other == E(G->self)->owner);
+	t0 = QI (G->other == E (G->self)->owner);
 	if (!t0)
 	{
 		// other.classname == "monster_wrath" ||
-		t1 = QI(QCPP_SEQ(E(G->other)->classname, qstr::monster_wrath));
+		t1 = QI (QCPP_SEQ (E (G->other)->classname, qstr::monster_wrath));
 	}
-	t0 = QI(QF(t0) || QF(t1));
+	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// other.classname == "monster_super_wrath")
-		t1 = QI(QCPP_SEQ(E(G->other)->classname, qstr::monster_super_wrath));
+		t1 = QI (QCPP_SEQ (E (G->other)->classname, qstr::monster_super_wrath));
 	}
-	if (QF(t0) || QF(t1))
+	if (QF (t0) || QF (t1))
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -1427,25 +1431,25 @@ void WrathMissileTouch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if(other.classname == "monster_zombie")
-	if (QCPP_SEQ(E(G->other)->classname, qstr::monster_zombie))
+	if (QCPP_SEQ (E (G->other)->classname, qstr::monster_zombie))
 	{
 		// T_Damage(other, self, self, 110);
-		qc::T_Damage(G->other, G->self, G->self, 110.0f);
+		qc::T_Damage (G->other, G->self, G->self, 110.0f);
 	}
 	// T_RadiusDamage(self, self.owner, 20, world);
-	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), 20.0f, G->world);
+	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 20.0f, G->world);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
 	// self.velocity = '0 0 0';
-	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
@@ -1453,7 +1457,7 @@ void WrathMissileTouch ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
-	qc::s_explode1();
+	qc::s_explode1 ();
 	// };
 }
 } // namespace qc
@@ -1463,596 +1467,596 @@ namespace qct
 {
 void wrath_stand1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_stand1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk01 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk02 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk03 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk04 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk05 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk06 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk07 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk08 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk08 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk09 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_walk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_walk12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run01 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run02 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run03 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run04 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run05 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run06 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run07 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run08 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run08 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run09 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_run12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_run12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a01 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a02 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a03 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a04 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a05 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a06 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a07 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a08 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a08 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a09 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_a14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_a14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b01 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b02 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b03 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b04 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b05 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b06 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b07 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b08 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b08 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b09 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_b13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_b13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c01 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c02 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c03 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c04 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c05 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c06 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c07 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c08 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c08 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c09 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_at_c15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_at_c15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_attack ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_attack (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_a01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_a01 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_a02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_a02 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_a03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_a03 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_a04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_a04 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_a05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_a05 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_a06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_a06 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b01 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b02 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b03 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b04 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b05 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b06 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b07 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b08 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b08 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b09 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pn_b11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_pn_b11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::wrath_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::wrath_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void wrath_die02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_die02 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_die03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_die03 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_die04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_die04 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_die05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_die05 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_die07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_die07 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_die09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_die09 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_die11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_die11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_die13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_die13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wrath_die15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wrath_die15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_wrath ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_wrath (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void WrathMissile ()
 {
-	float *const qg = qcvm->globals;
-	qc::WrathMissile (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::WrathMissile (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void WrathHome ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::WrathHome (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void WrathMissileTouch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::WrathMissileTouch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
