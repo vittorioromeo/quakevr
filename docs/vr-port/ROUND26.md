@@ -14303,3 +14303,31 @@ punches, but with the added effect of shoving enemies as they do now." (kickmele
   away". Tried: RagProp's undrawn bone from weapondrawnpose 36 instead of the nearest bone: no change (reverted). Lead for a
   fix: a downed tug whose body is dragged (stretch ~0, the joint well over its still pull) should count the drag, and the
   forearm's blow-up under a tug hold wants a speed cap; or judge case 6 drawn only.
+
+## kickmelee3: kick loose ends: the wall kick's dent check, the disarm test's two-weapon grunts, a 0-damage jump-kick hit (branch agent/kickmelee3, 2026-12-01)
+
+Follow-up to kickmelee and kickmelee2 (their Open lists). Game behaviour unchanged; tests and the kick's report.
+
+- **vr_flat_kick_hit_test 16/1 ("the kick on the wall is a melee hit"): a test miscount, not the game.** The wall kick always
+  struck (struck 1, its sound, a dent laid), but the check compared `decals::liveCount()` before and after, and the ring
+  drops its oldest and faded marks: since kickmelee2 the body kicks lay blood, which fades during the wall's series
+  (seen 8 -> 6, 4 -> 1). New `decals::laidCount()` (vr_decals.cpp: marks put in the ring since start-up plus those baked at
+  once; only grows); the wall check reads it. 5/5 runs 17/0 (was 3 of 5).
+- **vr_flat_kick_disarm_test "disarm counted, grunt still armed": two-weapon grunts.** `vr_agrunt_dual_chance` (0.25) gives
+  some spawned grunts a second gun; a disarm (VR_AG_DisarmBy -> VR_AG_DropHeld) drops the struck one and the other settles
+  into its first hand, so "no weapon since the blow" read it as armed. Not a double count: the game counted one disarm,
+  correctly. The test now counts weapons in hand (vr_ag_prop, vr_ag_prop2): disarmed = one fewer since the blow
+  ("weapons held 2 -> 1" printed); and it spawns one-weapon grunts (vr_agrunt_repl_dual and vr_agrunt_dual_chance 0 while
+  it runs, restored at the end): a two-weapon grunt holds its guns elsewhere, and its placed jumping kicks missed the body.
+- **The 0-damage jump-kick hit (landed, zone 2): its armour plates.** The first counted jumping kick (kick 5) met a grunt
+  wearing vr_agarmor plates (vr_ar_type 1, a random roll) on the chest: VR_AgArmor_Damage took the whole 4.5 (7.5 x the
+  torso's 0.6), health 30 -> 30, as it takes a punch's (the same T_Damage_VRMelee path). Correct, no fix. The report adds
+  `footAsked`, `footPlates`, `footPlated` (vr_ar_last_save when plated); the test prints them and checks "hurts it, or its
+  armour plates take the blow".
+- Files: `Quake/vr/vr_decals.cpp/.hpp`, `vr_flatkick.cpp/.hpp`, `vr_flatkick_disarm.cpp`, `Quake/game/vr_melee_bash.cpp`
+  (the report's fields), gview regenerated.
+- Tests: vr_flat_kick_disarm_test 30/0 in 23 of 24 runs (14 green in a row, then 9 of 10), vr_flat_kick_hit_test 17/0 x5,
+  vr_flat_kick_test 14/0, vr_flat_kick_jump_test 8/0, vr_flat_legsweep_test 23/0, agrunt 19 5/0, 60 6/0, 94 15/0.
+- Open: 1 run in 24 the jumping kicks 5 and 6 missed the body (travel 0, no foot melee hit) while still disarming, with
+  one-weapon grunts; its log was not kept (the run before had the same look with a two-weapon grunt: the foot ended 13 units
+  higher off him than the learnt jumping path). Lead: the jump's height at the blow against the calibration's (path.rise).
