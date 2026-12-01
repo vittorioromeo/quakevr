@@ -11,6 +11,8 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 
+struct cvar_s;
+
 namespace qvr::flatprocreload
 {
 
@@ -27,6 +29,11 @@ void apply(hands::State& s);
 // of a two-handed grip (vr_twohand.cpp, vr_flatsight.cpp), the gun keeps its stance, and neither hand pushes the other
 // (vr_selfcollide.cpp, vr_view_hands.cpp pushOut): its way is drawn through the gun.
 [[nodiscard]] bool busy(int h);
+// flatfix (his words 2026-12-01 item 19): a key of the hands' own actions (swap, throw / drop, the quick grenade, the holster
+// and drop keys, the force grab, attach; flatplay::keyHeld asks) held during a trip: the trip is cancelled (impulse 106, the
+// round back in the pouch) and the key reads as not held until the server's reload has stopped, then as held: the press
+// goes through once the hands are free (a tap shorter than that only cancels). False for any other key, or no trip.
+[[nodiscard]] bool holdsBack(const cvar_s& key);
 // The loading port of the gun in hand `g` the move sends while a trip reloads it (vr_client.cpp): from the gun hand of `s`
 // (position and turn) and the port as measured in that hand's frame, the very place the free hand aims the round at (so
 // the server's test, round against port, is the hands' relative placement: the player's motion, the view's sway, a turn

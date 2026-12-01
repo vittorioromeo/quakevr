@@ -399,6 +399,14 @@ za::Vector<Item> pageDebugViews()
         command("Flashlight Beam Cost", "vr_flashlight_beam_cost")
             .help("vr_flashlight_beam_cost: in the console, what shaping the visible beams in the air cost since the last "
                   "time (yours and the other players', Flashlight > Visible Beams): how many, microseconds and traces each."),
+        command("Flashlight Bob Trace", "vr_flashlight_bobtrace 144")
+            .help("vr_flashlight_bobtrace: in the console, over the next 144 frames (2 s), how far the torch's lens moved and "
+                  "its beam turned against the view: its bob on the screen while you walk (Torch Beam Bob, "
+                  "vr_flat_flashlight_bob)."),
+        command("Wall Torch Flame Trace", "vr_walltorch_flametrace 144")
+            .help("vr_walltorch_flametrace: in the console, over the next 144 frames (2 s), how far a held wall torch's flame "
+                  "was drawn off the torch's head, and how far the drawn torch stood off where the game holds it (its bob "
+                  "and lag) (Flame Follows Drawn Torch, vr_walltorch_flame_follow)."),
         command("Cell Cord Info", "vr_cellcord_info")
             .help("vr_cellcord_info: in the console, the cell cords (Weapons > Reloading > Cell Cords): each one's weapon, "
                   "its ends (the weapon's bottom, the pouch's cell), loose or plugged in, its length and rings."),
