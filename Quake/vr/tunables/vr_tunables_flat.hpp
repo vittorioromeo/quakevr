@@ -192,7 +192,7 @@ inline constexpr Tunable vr_flat_kick_cam_settle{"vr_flat_kick_cam_settle", "0.2
 inline constexpr Tunable vr_flat_kick_stamina{"vr_flat_kick_stamina", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_flat_kick_push{"vr_flat_kick_push", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_flat_kick_knockdown{"vr_flat_kick_knockdown", "1.75", tunableValue("1.75")};
-inline constexpr Tunable vr_flat_kick_damage{"vr_flat_kick_damage", "1.25", tunableValue("1.25")};
+inline constexpr Tunable vr_flat_kick_damage{"vr_flat_kick_damage", "2", tunableValue("2")};
 inline constexpr Tunable vr_flat_kick_sweep_reach{"vr_flat_kick_sweep_reach", "1.3", tunableValue("1.3")};
 inline constexpr Tunable vr_flat_kick_sweep_width{"vr_flat_kick_sweep_width", "1.15", tunableValue("1.15")};
 inline constexpr Tunable vr_flat_kick_aim_cone{"vr_flat_kick_aim_cone", "25", tunableValue("25")};

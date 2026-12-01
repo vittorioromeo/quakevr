@@ -188,6 +188,8 @@ struct State
 {
     za::Vector<Panel> panels;
     const qmodel_t* readFor{nullptr}; // the world its panels were read from
+    const char* readEnts{nullptr};    // (and that world's entity text: a new map's model may take the old one's slot, so the pointer alone goes stale)
+    char readName[MAX_QPATH]{};       // (and its file name, for the same reason: dopa's start showed vrstart's four panels)
     gfx::RenderTarget canvas;
     Pointer ptrs[2]; // by hand (HAND_OFF, HAND_MAIN); the flat screen's view and the mock's: HAND_MAIN's
     MockPointer mock[2];
@@ -284,11 +286,15 @@ void viewOf(Panel& p)
 // The map's panels, from its entities (each client's own: the server frees them).
 void readMap()
 {
-    if(st.readFor == cl.worldmodel)
+    const char* ents = cl.worldmodel ? cl.worldmodel->entities : nullptr;
+    const char* name = cl.worldmodel ? cl.worldmodel->name : "";
+    if(st.readFor == cl.worldmodel && st.readEnts == ents && !q_strcasecmp(st.readName, name))
     {
         return;
     }
     st.readFor = cl.worldmodel;
+    st.readEnts = ents;
+    q_strlcpy(st.readName, name, sizeof(st.readName));
     st.panels.clear();
     st.ptrs[HAND_OFF] = {};
     st.ptrs[HAND_MAIN] = {};
