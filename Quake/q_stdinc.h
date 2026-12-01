@@ -28,6 +28,7 @@
 #ifndef QSTDINC_H
 #define QSTDINC_H
 
+// QVR BEGIN: includes (includes-6: q_defs.h and the C library headers)
 /* QVR (includes-6): q_defs.h (types, limits, attributes) plus the C library headers Quake's code once got here.
    New code includes q_defs.h and the C library headers it calls. */
 #include "q_defs.h"
@@ -40,5 +41,6 @@
 #if defined(_WIN32) && defined(_MAX_PATH)
 COMPILE_TIME_ASSERT(max_ospath, PATH_MAX == _MAX_PATH * 3); /* q_defs.h's PATH_MAX without <stdlib.h> */
 #endif
+// QVR END
 
-#endif /* QSTDINC_H */
+#endif	/* QSTDINC_H */

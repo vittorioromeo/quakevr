@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // gl_vidsdl.c -- SDL GL vid component
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "sys.h"
@@ -46,9 +47,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "glquake.h"
 #include "host.h"
 #include "filelist.h"
+// QVR END
 #include "cfgfile.h"
 #include "bgmusic.h"
 #include "resource.h"
+// QVR BEGIN: includes (the VR modules' C API, Tracy)
 #include "vr/vr_tracy.h"
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
@@ -56,6 +59,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
 #else
@@ -92,8 +96,8 @@ vmode_t	modelist[MAX_MODE_LIST];
 int		nummodes;
 
 static qboolean	vid_initialized = false;
-static unsigned	vid_framesdrawn; // seat-shared: the window's; QVR: frames GL_EndRendering drew (VID_LoadingLastFrame: the loading panel's backdrop)
-static qboolean	vid_lastpresented; // seat-shared: the window's; QVR: the last of them presented (else left in the back buffer: VR_SkipSwap)
+static unsigned	vid_framesdrawn; // QVR: seat-shared: the window's; QVR: frames GL_EndRendering drew (VID_LoadingLastFrame: the loading panel's backdrop)
+static qboolean	vid_lastpresented; // QVR: seat-shared: the window's; QVR: the last of them presented (else left in the back buffer: VR_SkipSwap)
 
 static SDL_Window	*draw_context;
 static SDL_GLContext	gl_context;
@@ -104,7 +108,7 @@ static SDL_Cursor		*cursor_move; // QVR: the flat screen's VR menu panel's corne
 
 static qboolean	vid_locked = false; //johnfitz
 static qboolean vid_changed = false;
-// QVR: -window (-w) on the command line: a normal window with its title bar and borders, to drag and resize, whatever
+// QVR BEGIN: -window (-w) on the command line: a normal window with its title bar and borders, to drag and resize, whatever
 // vid_borderless says (kept as it is: the next launch without -window is borderless again if it was)
 static qboolean vid_cmdline_window = false;
 // QVR: -windowpos <x> <y> on the command line: a window (not fullscreen) placed with its inside's top-left there, in
@@ -116,6 +120,7 @@ static qboolean VID_Borderless (void)
 {
 	return vid_borderless.value && !vid_cmdline_window;
 }
+// QVR END
 
 void VID_Menu_Init (void); //johnfitz
 
@@ -141,105 +146,13 @@ unsigned glstate;
 GLint ssbo_align;
 GLint ubo_align;
 static GLuint globalvao;
-unsigned int gl_attribserial; // seat-shared: the GL context's state. QVR (questopt5-12): every vertex attribute pointer set (glquake.h)
+unsigned int gl_attribserial; // QVR: seat-shared: the GL context's state. QVR (questopt5-12): every vertex attribute pointer set (glquake.h)
 
 #define QGL_DEFINE_FUNC(ret, name, args) ret (APIENTRYP GL_##name##Func) args = NULL;
 QGL_ALL_FUNCTIONS(QGL_DEFINE_FUNC)
 #undef QGL_DEFINE_FUNC
 
-// QVR: the framebuffer bindings' shadow (glquake.h, GL_BoundDrawFramebuffer). The driver's own function behind the
-// engine's pointer, which every bind goes through (vr_foveated.cpp wraps it again for a scene, and puts this back).
-static void (APIENTRYP gl_driverbindframebuffer) (GLenum target, GLuint framebuffer);
-static GLuint gl_drawframebuffer, gl_readframebuffer;
-
-static void APIENTRY GL_ShadowBindFramebuffer (GLenum target, GLuint framebuffer)
-{
-	if (vr_glpass_trace && target != GL_READ_FRAMEBUFFER && framebuffer != gl_drawframebuffer)
-		VR_GLPassBind (framebuffer); // QVR: vr_gl_passes (vr/vr_profile.cpp)
-	if (target != GL_READ_FRAMEBUFFER)
-		gl_drawframebuffer = framebuffer;
-	if (target != GL_DRAW_FRAMEBUFFER)
-		gl_readframebuffer = framebuffer;
-	gl_driverbindframebuffer (target, framebuffer);
-}
-
-// QVR: vr_gl_passes' render pass breakers (qfov3): the calls a tiler may end its render pass at (compute between draws,
-// blits, buffer and texture updates, invalidations), noted in the frame's order with the binds while it traces.
-static void (APIENTRYP gl_driverdispatchcompute) (GLuint x, GLuint y, GLuint z);
-static void (APIENTRYP gl_driverblitframebuffer) (GLint sx0, GLint sy0, GLint sx1, GLint sy1, GLint dx0, GLint dy0, GLint dx1, GLint dy1, GLbitfield mask, GLenum filter);
-static void (APIENTRYP gl_driverbuffersubdata) (GLenum target, GLintptr offset, GLsizeiptr size, const GLvoid *data);
-static void (APIENTRYP gl_drivertexsubimage3d) (GLenum target, GLint level, GLint x, GLint y, GLint z, GLsizei w, GLsizei h, GLsizei d, GLenum format, GLenum type, const GLvoid *pixels);
-static void (APIENTRYP gl_drivergeneratemipmap) (GLenum target);
-
-static void APIENTRY GL_ShadowDispatchCompute (GLuint x, GLuint y, GLuint z)
-{
-	if (vr_glpass_trace)
-		VR_GLPassBreak ("compute");
-	gl_driverdispatchcompute (x, y, z);
-}
-
-static void APIENTRY GL_ShadowBlitFramebuffer (GLint sx0, GLint sy0, GLint sx1, GLint sy1, GLint dx0, GLint dy0, GLint dx1, GLint dy1, GLbitfield mask, GLenum filter)
-{
-	if (vr_glpass_trace)
-		VR_GLPassBreak ("blit");
-	gl_driverblitframebuffer (sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, mask, filter);
-}
-
-static void APIENTRY GL_ShadowBufferSubData (GLenum target, GLintptr offset, GLsizeiptr size, const GLvoid *data)
-{
-	if (vr_glpass_trace)
-		VR_GLPassBreak ("buffer update");
-	gl_driverbuffersubdata (target, offset, size, data);
-}
-
-static void APIENTRY GL_ShadowTexSubImage3D (GLenum target, GLint level, GLint x, GLint y, GLint z, GLsizei w, GLsizei h, GLsizei d, GLenum format, GLenum type, const GLvoid *pixels)
-{
-	if (vr_glpass_trace)
-		VR_GLPassBreak ("texture update (3D)");
-	gl_drivertexsubimage3d (target, level, x, y, z, w, h, d, format, type, pixels);
-}
-
-static void APIENTRY GL_ShadowGenerateMipmap (GLenum target)
-{
-	if (vr_glpass_trace)
-		VR_GLPassBreak ("mipmaps");
-	gl_drivergeneratemipmap (target);
-}
-
-#define GL_INSTALL_SHADOW(name, driver) \
-	if (GL_##name##Func && GL_##name##Func != GL_Shadow##name) /* (loaded anew by a vid_restart's GL_CheckExtensions) */ \
-		driver = GL_##name##Func; \
-	if (driver) \
-		GL_##name##Func = GL_Shadow##name;
-
-static void GL_InstallFramebufferShadow (void)
-{
-	GL_INSTALL_SHADOW (DispatchCompute, gl_driverdispatchcompute) // QVR: vr_gl_passes' breakers (qfov3)
-	GL_INSTALL_SHADOW (BlitFramebuffer, gl_driverblitframebuffer)
-	GL_INSTALL_SHADOW (BufferSubData, gl_driverbuffersubdata)
-	GL_INSTALL_SHADOW (TexSubImage3D, gl_drivertexsubimage3d)
-	GL_INSTALL_SHADOW (GenerateMipmap, gl_drivergeneratemipmap)
-	if (GL_BindFramebufferFunc != GL_ShadowBindFramebuffer) // (loaded anew by a vid_restart's GL_CheckExtensions)
-		gl_driverbindframebuffer = GL_BindFramebufferFunc;
-	GL_BindFramebufferFunc = GL_ShadowBindFramebuffer;
-	GL_BindFramebufferFunc (GL_FRAMEBUFFER, 0); // a known start
-}
-
-GLuint GL_BoundDrawFramebuffer (void)
-{
-	return gl_drawframebuffer;
-}
-
-void GL_CheckBoundFramebuffers (const char *where)
-{
-	GLint draw = 0, read = 0;
-	glGetIntegerv (GL_DRAW_FRAMEBUFFER_BINDING, &draw);
-	glGetIntegerv (GL_READ_FRAMEBUFFER_BINDING, &read);
-	if ((GLuint) draw != gl_drawframebuffer || (GLuint) read != gl_readframebuffer)
-		Con_Printf ("glstate: %s: framebuffers draw %d read %d bound, the engine believes %u, %u\n", where, draw, read,
-			gl_drawframebuffer, gl_readframebuffer);
-}
-
+#include "vr/iw/gl_vidsdl_fbshadow.c" // QVR: the framebuffer bindings' shadow (GL_BoundDrawFramebuffer: no glGet on NVIDIA's threaded driver) (moved out as it was)
 typedef struct glfunc_t {
 	void**			ptr;
 	const char*		name;
@@ -354,10 +267,12 @@ void VID_SetMouseCursor (mousecursor_t cursor)
 		SDL_SetCursor (cursor_ibeam);
 		return;
 
+	// QVR BEGIN: the move cursor (a VR menu's drag)
 	case MOUSECURSOR_MOVE: // QVR
 		SDL_SetCursor (cursor_move);
 		return;
 
+	// QVR END
 	default:
 		return;
 	}
@@ -509,11 +424,12 @@ qboolean VID_HasMouseOrInputFocus (void)
 	return (SDL_GetWindowFlags(draw_context) & (SDL_WINDOW_MOUSE_FOCUS | SDL_WINDOW_INPUT_FOCUS)) != 0;
 }
 
-// QVR: the keyboard's focus alone (the menus' "not focused" warning: the mouse over the window is not the focus)
+// QVR BEGIN: the keyboard's focus alone (the menus' "not focused" warning: the mouse over the window is not the focus)
 qboolean VID_HasInputFocus (void)
 {
 	return draw_context && (SDL_GetWindowFlags(draw_context) & SDL_WINDOW_INPUT_FOCUS) != 0;
 }
+// QVR END
 
 /*
 ====================
@@ -590,7 +506,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 {
 	int		temp;
 	Uint32	flags;
-	char		caption[64];
+	char		caption[64]; // QVR: was char caption[50] (Quake VR's longer title)
 	int		depthbits, stencilbits;
 	int		previous_display;
 
@@ -614,9 +530,10 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 	{
 		flags = SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE;
 
-		if (VID_Borderless ())
+		if (VID_Borderless ()) // QVR: was vid_borderless.value (-window wins: VID_Borderless)
 			flags |= SDL_WINDOW_BORDERLESS;
 
+// QVR BEGIN: Android (the Quest): an OpenGL ES 3.2 context through EGL; the renderer's ES profile is on there
 #ifdef __ANDROID__
 		// QVR: Android (the Quest): an OpenGL ES 3.2 context through EGL; the renderer's ES profile is on there
 		// (VR_GLESCompat, vr_glsafe.cpp; QUEST_OPTIMISATIONS.md)
@@ -624,10 +541,11 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
 #else
+// QVR END
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, MIN_GL_VERSION_MAJOR);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, MIN_GL_VERSION_MINOR);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-#endif
+#endif // QVR: Android's EGL context (above)
 #ifndef NDEBUG
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
 #else
@@ -678,6 +596,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 			Sys_Error ("Couldn't set fullscreen state mode");
 	}
 
+	// QVR BEGIN: automated test runs can stay hidden (never shown)
 	if (getenv ("QVR_TEST_HIDDEN") || COM_PrepareRun () || VR_HideMirror ()) // QVR: automated test runs can stay hidden (never shown on the desktop); the installer's preparation run too (vr_prepare.cpp); a standalone headset's (-hidemirror: the Steam Frame, its GL context without a desktop window; vr_main.cpp, windowUnfocused)
 	{
 	}
@@ -691,6 +610,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 		SDL_ShowWindow (draw_context);
 		SDL_RaiseWindow (draw_context);
 	}
+	// QVR END
 
 	/* Create GL context if needed */
 	if (!gl_context) {
@@ -732,6 +652,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 
 	vid.width = VID_GetCurrentWidth();
 	vid.height = VID_GetCurrentHeight();
+	// QVR: was vid.maxscale = q_max (4, vid.height / 240); (flatscale: vr_flat_render_scale replaced r_scale)
 	vid.refreshrate = VID_GetCurrentRefreshRate();
 	vid.conwidth = vid.width & 0xFFFFFFF8;
 	vid.conheight = vid.conwidth * vid.height / vid.width;
@@ -786,11 +707,13 @@ static void VID_ApplyVSync (void)
 		Con_SafePrintf ("VSync interval %d too high, clamping to %d\n", abs(interval), MAX_INTERVAL);
 		interval = interval < 0 ? -MAX_INTERVAL : MAX_INTERVAL;
 	}
+	// QVR BEGIN: in VR the desktop window never waits for vsync (vid_vsync is the flat screen's)
 	if (VR_SwapIntervalOverride (&interval)) // QVR: in VR the desktop window never waits for vsync (vid_vsync is the flat screen's)
 	{
 		SDL_GL_SetSwapInterval (interval);
 		return;
 	}
+	// QVR END
 	if (SDL_GL_SetSwapInterval (interval) != 0)
 	{
 		if (interval == 0)
@@ -857,14 +780,16 @@ void VID_Changed_f (cvar_t *var)
 
 void VID_RecalcConsoleSize (void)
 {
+	// QVR BEGIN: in the headset the console fills the menus' central zone
 	float zx, zy, zw, zh;
 	// QVR: in the headset the console fills the menus' central zone: its width counts, the font size (scr_conscale) as in the zone
 	qboolean inzone = VR_ConsoleZone (&zx, &zy, &zw, &zh);
 	float basew = inzone ? zw : vid.guiwidth;
 	vid.conwidth = (scr_conwidth.value > 0) ? (int)scr_conwidth.value : (scr_conscale.value > 0) ? (int)(basew/scr_conscale.value) : (int)basew;
 	vid.conwidth = CLAMP (320, vid.conwidth, (int)q_max (basew, 320.f));
+	// QVR END
 	vid.conwidth &= 0xFFFFFFF8;
-	vid.conheight = inzone ? (int)(vid.conwidth * zh / zw) : vid.conwidth * vid.guiheight / vid.guiwidth;
+	vid.conheight = inzone ? (int)(vid.conwidth * zh / zw) : vid.conwidth * vid.guiheight / vid.guiwidth; // QVR: in the headset, the console's height from the menus' central zone (above)
 }
 
 void VID_RecalcInterfaceSize (void)
@@ -1099,6 +1024,7 @@ GL_EndGroup
 */
 void GL_EndGroup (void)
 {
+	// QVR BEGIN: GPU profile markers (vr_gl_markers) and the framebuffers' debug labels
 	VR_GLMarkerEnd (); // QVR
 }
 
@@ -1117,6 +1043,7 @@ void GL_LabelNewFramebuffer (GLuint fbo, const char *name)
 	GL_BindFramebufferFunc (GL_DRAW_FRAMEBUFFER, fbo);
 	GL_ObjectLabelFunc (GL_FRAMEBUFFER, fbo, -1, name);
 	GL_BindFramebufferFunc (GL_DRAW_FRAMEBUFFER, (GLuint) prev);
+	// QVR END
 }
 
 /*
@@ -1124,7 +1051,7 @@ void GL_LabelNewFramebuffer (GLuint fbo, const char *name)
 GL_DebugCallback
 ===============
 */
-static unsigned gl_debug_callers[64]; // GL_DebugCallback: the stacks already printed (VR_DescribeCallers' hashes)
+static unsigned gl_debug_callers[64]; // GL_DebugCallback: the stacks already printed (VR_DescribeCallers' hashes) // QVR: GL_DebugCallback's stacks printed once (VR_DescribeCallers)
 static int gl_debug_callers_count;
 
 static void APIENTRY GL_DebugCallback (GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
@@ -1183,7 +1110,7 @@ static void APIENTRY GL_DebugCallback (GLenum source, GLenum type, GLuint id, GL
 	{
 		Con_SafePrintf ("\x02GL %s %s[#%u/%s]: ", str_source, str_type, id, str_severity);
 		Con_SafePrintf ("%s\n", message);
-		// QVR: an error or undefined behaviour names the code that caused it (synchronous output: the GL call is on
+		// QVR BEGIN: an error or undefined behaviour names the code that caused it (synchronous output: the GL call is on
 		// this thread's stack), once per distinct stack.
 		if (type == GL_DEBUG_TYPE_ERROR || type == GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR)
 		{
@@ -1199,6 +1126,7 @@ static void APIENTRY GL_DebugCallback (GLenum source, GLenum type, GLuint id, GL
 				Con_SafePrintf ("GL error caller: %s\n", callers);
 			}
 		}
+		// QVR END
 	}
 }
 
@@ -1207,10 +1135,12 @@ static void APIENTRY GL_DebugCallback (GLenum source, GLenum type, GLuint id, GL
 GL_InitFunctions
 ===============
 */
+// QVR BEGIN: GL_InitFunctions' ES names of core functions
 #ifdef __ANDROID__
 static const char *const gl_es_suffixes[] = {"EXT", "OES", "KHR"}; // QVR: GL_InitFunctions' ES names of core functions
 #endif
 
+// QVR END
 qboolean GL_InitFunctions (const glfunc_t *funcs, qboolean required)
 {
 	qboolean ret = true;
@@ -1219,6 +1149,7 @@ qboolean GL_InitFunctions (const glfunc_t *funcs, qboolean required)
 	{
 		if ((*funcs->ptr = SDL_GL_GetProcAddress (funcs->name)) == NULL)
 		{
+// QVR BEGIN: OpenGL ES: the extension's name of a desktop core function
 #ifdef __ANDROID__
 			// QVR: OpenGL ES: the extension's name of a desktop core function (glMultiDrawElementsIndirectEXT, ...), else
 			// none: the ES profile never calls those (VR_GLESInstallForms puts its ES forms in after this), so only listed
@@ -1233,6 +1164,7 @@ qboolean GL_InitFunctions (const glfunc_t *funcs, qboolean required)
 			funcs++;
 			continue;
 #endif
+// QVR END
 			if (required)
 			{
 				Sys_Error ("OpenGL function %s not found\n", funcs->name);
@@ -1271,10 +1203,11 @@ static void GL_CheckExtensions (void)
 		GL_DebugMessageCallbackFunc (&GL_DebugCallback, NULL);
 		glEnable (GL_DEBUG_OUTPUT);
 		glEnable (GL_DEBUG_OUTPUT_SYNCHRONOUS);
-		// QVR: diagnostics mode: one message of our own, so gl_debug.log shows the output works (vr/vr_diagnostics.cpp).
+		// QVR BEGIN: diagnostics mode: one message of our own, so gl_debug.log shows the output works (vr/vr_diagnostics.cpp).
 		if (VR_DiagnosticsOn ())
 			GL_DebugMessageInsertFunc (GL_DEBUG_SOURCE_APPLICATION, GL_DEBUG_TYPE_MARKER, 1, GL_DEBUG_SEVERITY_NOTIFICATION, -1,
 				"Quake VR diagnostics: GL debug output on (synchronous)");
+		// QVR END
 	}
 
 	// anisotropic filtering
@@ -1348,6 +1281,7 @@ static void GL_CheckExtensions (void)
 		(GL_FindExtension ("GL_ARB_clip_control") || (VR_GLESCompat () && GL_FindExtension ("GL_EXT_clip_control"))) && // QVR: ES: glClipControlEXT (GL_InitFunctions' ES names), the same enums
 		GL_InitFunctions (gl_arb_clip_control_functions, false)
 	;
+// QVR BEGIN: the shadow maps' casters drawn into all their faces at once (vr/vr_lighting.cpp, vr_shadow_layered)
 
 	// QVR: the shadow maps' casters drawn into all their faces at once (vr/vr_lighting.cpp, vr_shadow_layered)
 	gl_viewport_layer_able =
@@ -1357,6 +1291,7 @@ static void GL_CheckExtensions (void)
 		GL_FindExtension ("GL_AMD_vertex_shader_viewport_index") ? 2 :
 		GL_FindExtension ("GL_NV_viewport_array2") ? 3 : 0
 	;
+// QVR END
 }
 
 /*
@@ -1364,11 +1299,9 @@ static void GL_CheckExtensions (void)
 GL_SetStateEx
 =============
 */
-
 static void GL_SetStateEx (unsigned mask, unsigned force)
 {
 	unsigned diff = (mask ^ glstate) | force;
-
 
 	if (diff & GLS_MASK_BLEND)
 	{
@@ -1491,6 +1424,7 @@ void GL_ResetState (void)
 	GL_SetStateEx (GLS_DEFAULT_STATE, ~0u);
 }
 
+// QVR BEGIN: per-sample shading switchable (vr_gl_sample_shading) and off for the draws that ask
 /*
 =============
 GL_SampleShading -- QVR
@@ -1507,6 +1441,7 @@ void GL_SampleShading (qboolean on)
 		glDisable (GL_SAMPLE_SHADING);
 }
 
+// QVR END
 /*
 ===============
 GL_SetupState -- johnfitz
@@ -1525,7 +1460,7 @@ static void GL_SetupState (void)
 	}
 	else
 	{
-		GL_ClearDepthfFunc (1.f);
+		GL_ClearDepthfFunc (1.f); // QVR: was glClearDepth (1.f) (OpenGL ES has only glClearDepthf)
 		glDepthFunc (GL_LEQUAL);
 	}
 	glFrontFace (GL_CW); //johnfitz -- glquake used CCW with backwards culling -- let's do it right
@@ -1554,6 +1489,7 @@ static void GL_Init (void)
 	Con_SafePrintf ("GL_VENDOR:   %s\n", gl_vendor);
 	Con_SafePrintf ("GL_RENDERER: %s\n", gl_renderer);
 	Con_SafePrintf ("GL_VERSION:  %s\n", gl_version);
+	// QVR BEGIN: the driver's limits a program can run out of (OpenGL ES may offer few storage blocks)
 	{ // QVR: the driver's limits a program can run out of (OpenGL ES may offer few or no storage blocks to the vertex
 	  // and fragment shaders; Intel's "Out of resource error" names none): here, in the run's system.txt and in the
 	  // crash report; a failed link names them too (gl_shaders.c)
@@ -1571,7 +1507,9 @@ static void GL_Init (void)
 		VR_LogsSystemLine (va ("GPU: %s\n", gpu)); // QVR: the run's system.txt (vr/vr_runlogs.cpp)
 		VR_LogsSystemLine (va ("GL safe mode: %s\n", VR_GLSafeDescribe ())); // QVR: (vr/vr_glsafe.cpp, decided at VID_Init)
 	}
+	// QVR END
 
+// QVR BEGIN: an OpenGL ES context ("OpenGL ES 3.2 V@..."): ES 3.2 under the ES profile (VR_GLESCompat)
 #ifdef __ANDROID__ // QVR: an OpenGL ES context ("OpenGL ES 3.2 V@..."): ES 3.2 under the ES profile (VR_GLESCompat)
 	if (gl_version == NULL || sscanf(gl_version, "OpenGL ES %d.%d", &gl_version_major, &gl_version_minor) < 2)
 	{
@@ -1582,6 +1520,7 @@ static void GL_Init (void)
 	if (gl_version_number < MAKE_GL_VERSION(3, 2))
 		Sys_Error("OpenGL ES 3.2 required, found %d.%d\n", gl_version_major, gl_version_minor);
 #else
+// QVR END
 	if (gl_version == NULL || sscanf(gl_version, "%d.%d", &gl_version_major, &gl_version_minor) < 2)
 	{
 		gl_version_major = 0;
@@ -1590,7 +1529,7 @@ static void GL_Init (void)
 	gl_version_number = MAKE_GL_VERSION(gl_version_major, gl_version_minor);
 	if (gl_version_number < MIN_GL_VERSION)
 		Sys_Error("OpenGL " MIN_GL_VERSION_STR " required, found %d.%d\n", gl_version_major, gl_version_minor);
-#endif
+#endif // QVR: the ES context's version check (above)
 
 	VR_GLStep ("GL functions and extensions (GL_CheckExtensions)"); // QVR
 	GL_CheckExtensions ();
@@ -1632,7 +1571,7 @@ static void GL_Init (void)
 	}
 	//johnfitz
 
-	// QVR: GL_KHR_parallel_shader_compile (or ARB's): the engine's shaders compiled and linked by the driver's threads,
+	// QVR BEGIN: GL_KHR_parallel_shader_compile (or ARB's): the engine's shaders compiled and linked by the driver's threads,
 	// as many as it likes, every status read at GL_CreateShaders' end (not after each)
 	{
 		qboolean khr = GL_FindExtension ("GL_KHR_parallel_shader_compile");
@@ -1656,16 +1595,17 @@ static void GL_Init (void)
 		VR_TIMED ("VR programs compiled and linked (VR_PrecompilePrograms)", VR_PrecompilePrograms ()); // QVR: none at a first draw in play
 	}
 	VR_GLStep ("framebuffers (GL_CreateFrameBuffers)"); // QVR: breadcrumbs (vr/vr_glsafe.cpp)
+	// QVR END
 	GL_CreateFrameBuffers ();
-	VR_GLStep ("light tiles (GLLight_CreateResources)");
+	VR_GLStep ("light tiles (GLLight_CreateResources)"); // QVR: the start-up's GL steps logged (VR_GLStep)
 	GLLight_CreateResources ();
-	VR_GLStep ("palette (GLPalette_CreateResources)");
+	VR_GLStep ("palette (GLPalette_CreateResources)"); // QVR: the start-up's GL steps logged (VR_GLStep)
 	GLPalette_CreateResources ();
 
 	GL_ClearBufferBindings ();
-	VR_GLStep ("frame resources (GL_CreateFrameResources: %s buffers)", gl_buffer_storage_able ? "persistent mapped" : "plain");
+	VR_GLStep ("frame resources (GL_CreateFrameResources: %s buffers)", gl_buffer_storage_able ? "persistent mapped" : "plain"); // QVR: the start-up's GL steps logged (VR_GLStep)
 	GL_CreateFrameResources ();
-	VR_GLStep ("GL_Init done");
+	VR_GLStep ("GL_Init done"); // QVR: the start-up's GL steps logged (VR_GLStep)
 }
 
 /*
@@ -1710,6 +1650,7 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 	GL_BindFramebufferFunc (GL_FRAMEBUFFER, GL_NeedsPostprocess () ? framebufs.composite.fbo : 0);
 }
 
+// QVR BEGIN: the window's vsync interval for the D3D12 bridge's present (VR_ReflexPresent)
 /*
 =================
 VID_PresentInterval -- QVR
@@ -1724,6 +1665,7 @@ static int VID_PresentInterval (void)
 	return interval;
 }
 
+// QVR END
 /*
 =================
 GL_EndRendering
@@ -1734,14 +1676,18 @@ void GL_EndRendering (void)
 	if (!VR_NoWindow ()) // QVR: Android with VR running: no window image (vr/vr_main.cpp)
 		GL_PostProcess ();
 	GL_ReleaseFrameResources ();
+
 	if (!scr_skipupdate)
+		// QVR BEGIN: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)
 		VR_ImGuiRender (); // QVR: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)
 	if (!scr_skipupdate)
 		VR_FrameDrawn (); // QVR: vr_screenshot_frames
 
 	VR_GLFrame (); // QVR: the start-up's breadcrumbs (vr/vr_glsafe.cpp)
 	if (!scr_skipupdate) // QVR
+		// QVR END
 	{
+		// QVR BEGIN: unpaced test frames present only now and then
 		vid_framesdrawn++;
 		vid_lastpresented = false;
 	}
@@ -1755,53 +1701,18 @@ void GL_EndRendering (void)
 		}
 		VR_MirrorPresented (swapstart); // QVR
 		VR_RenderDocPresented (); // QVR: the frame boundary RenderDoc sees
+		// QVR END
 	}
 }
 
 
-/*
-=================
-VID_LoadingSize, VID_LoadingSwap -- QVR
-
-The loading panel's frames (vr/vr_shaderload.cpp: the shaders queued): the window's drawable size, its image shown.
-=================
-*/
-void VID_LoadingSize (int *w, int *h)
-{
-	SDL_GL_GetDrawableSize (draw_context, w, h);
-}
-
-void VID_LoadingSwap (void)
-{
-	if (!VR_NoWindow () && !VR_SkipSwap () && !VR_ReflexPresent (VID_PresentInterval ()))
-		SDL_GL_SwapWindow (draw_context);
-}
-
-/*
-=================
-VID_LoadingLastFrame -- QVR
-
-The loading panel's backdrop (flatloadbar2): the number of the last frame GL_EndRendering drew (0: none yet) and the
-window's buffer that holds it: the front once presented, else the back (left unpresented: nothing drew there since, as
-a load draws nothing). ES can't read its front buffer (and its back is undefined after a present): none.
-=================
-*/
-unsigned VID_LoadingLastFrame (int *buffer)
-{
-	*buffer = vid_lastpresented ? GL_FRONT : GL_BACK;
-#ifdef __ANDROID__
-	if (vid_lastpresented)
-		return 0;
-#endif
-	return vid_framesdrawn;
-}
-
+#include "vr/iw/gl_vidsdl_loading.c" // QVR: the loading panel's frames in the window (vr/vr_shaderload.cpp) (moved out as it was)
 void	VID_Shutdown (void)
 {
 	if (vid_initialized)
 	{
 		VID_FreeMouseCursors();
-		VR_TracyGLShutdown();
+		VR_TracyGLShutdown(); // QVR: Tracy's GPU zones shut down
 		SDL_GL_DeleteContext(gl_context);
 		gl_context = NULL;
 		SDL_DestroyWindow(draw_context);
@@ -1996,10 +1907,12 @@ void	VID_Init (void)
 		"gl_compress_textures",
 		"r_softemu_metric",
 		"scr_pixelaspect",
+		// QVR BEGIN: GL safe mode, decided before the window opens (vr/vr_glsafe.cpp)
 		"vr_glsafe", // QVR: GL safe mode, decided before the window opens (vr/vr_glsafe.cpp)
 		"vr_diagnostics", // QVR: diagnostics mode, from before the window (vr/vr_diagnostics.cpp)
 		"vr_gl_workarounds",
 		"vr_program_cache", // QVR: the GL programs' binaries, used by GL_CreateShaders (vr/vr_diskcache.cpp)
+		// QVR END
 	};
 #define num_readvars	Q_COUNTOF(read_vars)
 
@@ -2050,6 +1963,7 @@ void	VID_Init (void)
 
 	putenv (vid_center);	/* SDL_putenv is problematic in versions <= 1.2.9 */
 
+// QVR BEGIN: the OpenXR runtime may need SDL on X11 with GLX (SteamVR: vr/vr_xr_runtime.hpp)
 #ifndef _WIN32
 	// QVR: the OpenXR runtime may need SDL on X11 with GLX (SteamVR: vr/vr_xr_runtime.hpp, beforeVideoInit): the
 	// config's runtime settings first (and the runtime test environment's, from the command line: TESTING.md).
@@ -2066,6 +1980,7 @@ void	VID_Init (void)
 	}
 #endif
 
+// QVR END
 	if (SDL_InitSubSystem(SDL_INIT_VIDEO) < 0)
 		Sys_Error("Couldn't init SDL video: %s", SDL_GetError());
 
@@ -2133,10 +2048,12 @@ void	VID_Init (void)
 			refreshrate = Q_atoi(com_argv[p+1]);
 
 		if (COM_CheckParm("-window") || COM_CheckParm("-w"))
+		// QVR BEGIN: -window: a normal window (vid_cmdline_window)
 		{
 			fullscreen = false;
 			vid_cmdline_window = true;
 		}
+		// QVR END
 		else if (COM_CheckParm("-fullscreen") || COM_CheckParm("-f"))
 			fullscreen = true;
 	}
@@ -2145,6 +2062,7 @@ void	VID_Init (void)
 	if (p && p < com_argc-1)
 		fsaa = atoi(com_argv[p+1]);
 
+	// QVR BEGIN: -windowpos: the window placed (several games side by side)
 	p = COM_CheckParm ("-windowpos"); // QVR
 	if (p && p < com_argc-2)
 	{
@@ -2153,6 +2071,7 @@ void	VID_Init (void)
 		vid_cmdline_y = atoi (com_argv[p+2]);
 	}
 
+	// QVR END
 	if (!VID_ValidMode(width, height, refreshrate, fullscreen))
 	{
 		width = (int)vid_width.value;

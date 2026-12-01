@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the quakedef.h split: this file's own)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include <stdlib.h>
@@ -54,6 +55,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_proto.h"
 #include "cvar_type.h"
 #include "progdefs.h"
+// QVR END
 
 #define	STRINGTEMP_BUFFERS		1024
 #define	STRINGTEMP_LENGTH		1024
@@ -87,6 +89,7 @@ int PR_MakeTempString (const char *val)
 ===============================================================================
 */
 
+// QVR BEGIN (qcidiom13): PF_VarString on n texts read through get (PR_VarStrings), for the game's typed prints
 /* QVR (qcidiom13): PF_VarString's work on n texts read through get (each read when PF_VarString read it), so the game's
    typed prints (PFC_dprint / PFC_bprint: game_ent.h's game::dprint / bprint) build the same text from C strings */
 typedef const char *(*pr_vartext_t) (int idx, void *userdata);
@@ -165,6 +168,7 @@ static const char *PR_GetArrayText (int idx, void *userdata)
 	return ((const char *const *) userdata)[idx];
 }
 
+// (qcidiom8/9) the value cores PFC_dprint, PFC_bprint for the C++ game code (game_bicore.h)
 void PFC_dprint (const char *const *texts, int n)
 {
 	Con_DPrintf ("%s", PR_VarStrings (PR_GetArrayText, (void *) texts, n));
@@ -174,6 +178,7 @@ void PFC_bprint (const char *const *texts, int n)
 {
 	SV_BroadcastPrintf ("%s", PR_VarStrings (PR_GetArrayText, (void *) texts, n));
 }
+// QVR END
 
 
 /*
@@ -235,6 +240,7 @@ Writes new values for v_forward, v_up, and v_right based on angles
 makevectors(vector)
 ==============
 */
+// QVR BEGIN (qcidiom8/9): PF_makevectors split: the value core PFC_makevectors for the C++ game code (game_bicore.h)
 // QVR (qcidiom8): the value cores of the hottest builtins, PFC_* (Quake/game/game_bicore.h: the game's bi:: wrappers
 // call them without the OFS_PARM stores); the PF_* reads its parameters into its core and writes the result to
 // OFS_RETURN. A core copies its vector arguments first: the game passes references that may be the entity's own fields.
@@ -248,6 +254,7 @@ static void PF_makevectors (void)
 {
 	PFC_makevectors (G_VECTOR(OFS_PARM0));
 }
+// QVR END
 
 /*
 =================
@@ -263,6 +270,7 @@ teleported.
 setorigin (entity, origin)
 =================
 */
+// QVR BEGIN (qcidiom8/9): PF_setorigin split: the value core PFC_setorigin for the C++ game code (game_bicore.h)
 void PFC_setorigin (int ent, const float *org)
 {
 	edict_t	*e;
@@ -275,6 +283,7 @@ static void PF_setorigin (void)
 {
 	PFC_setorigin (G_INT(OFS_PARM0), G_VECTOR(OFS_PARM1));
 }
+// QVR END
 
 
 static void SetMinMaxSize (edict_t *e, float *minvec, float *maxvec, qboolean rotate)
@@ -360,6 +369,7 @@ the size box is rotated by the current angle
 setsize (entity, minvector, maxvector)
 =================
 */
+// QVR BEGIN (qcidiom8/9): PF_setsize split: the value core PFC_setsize for the C++ game code (game_bicore.h)
 void PFC_setsize (int ent, const float *minvec, const float *maxvec)
 {
 	vec3_t	mn, mx;
@@ -372,6 +382,7 @@ static void PF_setsize (void)
 {
 	PFC_setsize (G_INT(OFS_PARM0), G_VECTOR(OFS_PARM1), G_VECTOR(OFS_PARM2));
 }
+// QVR END
 
 
 /*
@@ -381,6 +392,7 @@ PF_setmodel
 setmodel(entity, model)
 =================
 */
+// QVR BEGIN (qcidiom8/9): PF_setmodel split: the value core PFC_setmodel for the C++ game code (game_bicore.h)
 void PFC_setmodel (int entofs, int model)
 {
 	int		i;
@@ -427,6 +439,7 @@ static void PF_setmodel (void)
 {
 	PFC_setmodel (G_INT(OFS_PARM0), G_INT(OFS_PARM1));
 }
+// QVR END
 
 /*
 =================
@@ -565,6 +578,7 @@ PF_vectoyaw
 float vectoyaw(vector)
 =================
 */
+// QVR BEGIN (qcidiom8/9): PF_vectoyaw split: the value core PFC_vectoyaw for the C++ game code (game_bicore.h)
 float PFC_vectoyaw (const float *value1)
 {
 	float	yaw;
@@ -584,6 +598,7 @@ static void PF_vectoyaw (void)
 {
 	G_FLOAT(OFS_RETURN) = PFC_vectoyaw (G_VECTOR(OFS_PARM0));
 }
+// QVR END
 
 
 /*
@@ -593,6 +608,7 @@ PF_vectoangles
 vector vectoangles(vector)
 =================
 */
+// QVR BEGIN (qcidiom8/9): PF_vectoangles split: the value core PFC_vectoangles for the C++ game code (game_bicore.h)
 void PFC_vectoangles (const float *value1, float *out)
 {
 	float	forward;
@@ -630,6 +646,7 @@ static void PF_vectoangles (void)
 	PFC_vectoangles (v, r);
 	VectorCopy (r, G_VECTOR(OFS_RETURN));
 }
+// QVR END
 
 /*
 =================
@@ -642,6 +659,7 @@ random()
 */
 cvar_t sv_gameplayfix_random = {"sv_gameplayfix_random", "1", CVAR_ARCHIVE};
 cvar_t sv_random_seed = {"sv_random_seed", "0", CVAR_NONE}; // QVR: the server's random numbers' seed at each map load (tests: the same AI every run; 0: the clock's; vr_srvrandom.cpp)
+// QVR BEGIN: random()'s number on its own (PR_RandomNumber), from the server's stream or the probes'
 float PR_RandomNumber (void) // QVR: random()'s number, for the engine's natives of QuakeC too (vr_propthink.cpp)
 {
 	float		num;
@@ -656,6 +674,7 @@ float PR_RandomNumber (void) // QVR: random()'s number, for the engine's natives
 
 	return num;
 }
+// QVR END
 
 static void PF_random (void)
 {
@@ -781,11 +800,12 @@ static void PF_sound (void)
 	attenuation = G_FLOAT(OFS_PARM4);
 	VR_DebugImpactSound (NUM_FOR_EDICT (entity), channel, sample, volume, attenuation); // QVR: vr_debug_impacts
 
-	// QVR: a sixth argument, the pitch in percent (DP's and FTE's speedpct: 100 as recorded; 0 the same)
+	// QVR BEGIN: a sixth argument, the pitch in percent (DP's and FTE's speedpct: 100 as recorded; 0 the same)
 	if (qcvm->argc > 5 && G_FLOAT(OFS_PARM5) > 0.f)
 		SV_StartSoundPitch (entity, channel, sample, volume, attenuation, G_FLOAT(OFS_PARM5) * 0.01f);
 	else
 		SV_StartSound (entity, channel, sample, volume, attenuation);
+	// QVR END
 }
 
 /*
@@ -813,6 +833,7 @@ if the tryents flag is set.
 traceline (vector1, vector2, tryents)
 =================
 */
+// QVR BEGIN (qcidiom8/9): PF_traceline split: the value core PFC_traceline for the C++ game code (game_bicore.h)
 void PFC_traceline (const float *a, const float *b, float nomonsters_f, int entofs)
 {
 	vec3_t	v1, v2;
@@ -840,6 +861,7 @@ void PFC_traceline (const float *a, const float *b, float nomonsters_f, int ento
 	if (IS_NAN(v2[0]) || IS_NAN(v2[1]) || IS_NAN(v2[2]))
 		v2[0] = v2[1] = v2[2] = 0;
 
+	// QVR: (the last portal trace's crossings forgotten)
 	VR_PortalTraceBegin (); // QVR: (the last portal trace's crossings forgotten)
 	lagcomp = (nomonsters & MOVE_HITMODEL) ? VR_LagCompBegin (ent) : 0; // QVR: a remote client's shot: what he saw (vr/vr_lagcomp.cpp)
 	trace = SV_Move (v1, vec3_origin, vec3_origin, v2, nomonsters & ~MOVE_PORTALS, ent);
@@ -865,6 +887,7 @@ static void PF_traceline (void)
 {
 	PFC_traceline (G_VECTOR(OFS_PARM0), G_VECTOR(OFS_PARM1), G_FLOAT(OFS_PARM2), G_INT(OFS_PARM3));
 }
+// QVR END
 
 /*
 =================
@@ -938,7 +961,7 @@ static int PF_newcheckclient (int check)
 	if (checkpvs == NULL || pvsbytes > checkpvs_capacity)
 	{
 		checkpvs_capacity = pvsbytes;
-		checkpvs = (byte *) VR_HeapRealloc (checkpvs, checkpvs_capacity);
+		checkpvs = (byte *) VR_HeapRealloc (checkpvs, checkpvs_capacity); // QVR: was realloc (the counted heap)
 		if (!checkpvs)
 			Sys_Error ("PF_newcheckclient: realloc() failed on %d bytes", checkpvs_capacity);
 	}
@@ -964,6 +987,7 @@ name checkclient ()
 */
 #define	MAX_CHECK	16
 static int c_invis, c_notvis;
+// QVR BEGIN (qcidiom8/9): PF_checkclient split: the value core PFC_checkclient for the C++ game code (game_bicore.h)
 int PFC_checkclient (void)
 {
 	edict_t	*ent, *self;
@@ -1002,6 +1026,7 @@ static void PF_checkclient (void)
 {
 	G_INT(OFS_RETURN) = PFC_checkclient ();
 }
+// QVR END
 
 //============================================================================
 
@@ -1072,6 +1097,7 @@ PF_cvar_set
 float cvar (string)
 =================
 */
+// QVR BEGIN (qcidiom8/9): PF_cvar_set split: the value core PFC_cvar_set for the C++ game code (game_bicore.h)
 void PFC_cvar_set (int var, int val)
 {
 	Cvar_Set (PR_GetString(var), PR_GetString(val));
@@ -1080,6 +1106,7 @@ static void PF_cvar_set (void)
 {
 	PFC_cvar_set (G_INT(OFS_PARM0), G_INT(OFS_PARM1));
 }
+// QVR END
 
 /*
 =================
@@ -1090,6 +1117,7 @@ Returns a chain of entities that have origins within a spherical area
 findradius (origin, radius)
 =================
 */
+// QVR BEGIN (qcidiom8/9): PF_findradius split: the value core PFC_findradius for the C++ game code (game_bicore.h)
 // QVR: vr/vr_findradius.cpp: the same walk, or on a big map the area grid with the edicts changed since they were
 // linked: the same chain either way, in the same order.
 int PFC_findradius (const float *org, float rad)
@@ -1103,6 +1131,7 @@ static void PF_findradius (void)
 {
 	G_INT(OFS_RETURN) = PFC_findradius (G_VECTOR(OFS_PARM0), G_FLOAT(OFS_PARM1));
 }
+// QVR END
 
 /*
 =========
@@ -1115,6 +1144,7 @@ static void PF_dprint (void)
 }
 
 /* QVR (qcidiom13): ftos's and vtos's text into the caller's buffer (PFC_TEXT_LENGTH: game::dprint's pieces) */
+// QVR BEGIN (qcidiom8/9): PF_ftostext, PF_vtostext, PF_ftos split: the value cores PFC_ftostext, PFC_vtostext, PFC_ftos for the C++ game code (game_bicore.h)
 void PFC_ftostext (float v, char *s)
 {
 	if (v == (int)v)
@@ -1143,6 +1173,7 @@ static void PF_ftos (void)
 {
 	G_INT(OFS_RETURN) = PFC_ftos (G_FLOAT(OFS_PARM0));
 }
+// QVR END
 
 static void PF_fabs (void)
 {
@@ -1151,6 +1182,7 @@ static void PF_fabs (void)
 	G_FLOAT(OFS_RETURN) = fabs(v);
 }
 
+// QVR BEGIN (qcidiom8/9): PF_vtos, PF_spawn split: the value cores PFC_vtos, PFC_spawn for the C++ game code (game_bicore.h)
 int PFC_vtos (const float *v)
 {
 	char	*s;
@@ -1174,7 +1206,9 @@ static void PF_Spawn (void)
 {
 	G_INT(OFS_RETURN) = PFC_spawn ();
 }
+// QVR END
 
+// QVR BEGIN (qcidiom8/9): PF_remove split: the value core PFC_remove for the C++ game code (game_bicore.h)
 void PFC_remove (int ent)
 {
 	ED_Free (PROG_TO_EDICT(ent));
@@ -1183,8 +1217,10 @@ static void PF_Remove (void)
 {
 	PFC_remove (G_INT(OFS_PARM0));
 }
+// QVR END
 
 
+// QVR BEGIN (qcidiom8/9): PF_find split: the value core PFC_find for the C++ game code (game_bicore.h)
 // entity (entity start, .string field, string match) find = #5;
 int PFC_find (int start, int f, int match)
 {
@@ -1197,6 +1233,7 @@ int PFC_find (int start, int f, int match)
 	if (!s)
 		PR_RunError ("PF_Find: bad search string");
 
+	// QVR: .classname through the edict index (vr_edictindex.cpp), the same edict as the walk
 	if (qcvm == &sv.qcvm) // QVR: .classname through the edict index (vr_edictindex.cpp), the same edict as the walk
 	{
 		const int found = VR_EdictIndex_Find (e, f, s);
@@ -1222,6 +1259,7 @@ static void PF_Find (void)
 {
 	G_INT(OFS_RETURN) = PFC_find (G_INT(OFS_PARM0), G_INT(OFS_PARM1), G_INT(OFS_PARM2));
 }
+// QVR END
 
 static void PR_CheckEmptyString (const char *s)
 {
@@ -1278,7 +1316,7 @@ static void PF_precache_model (void)
 			double t0 = Sys_DoubleTime (); // QVR: a late one's load (the frame's hitch), said with developer 1
 			sv.model_precache[i] = s;
 			sv.models[i] = Mod_ForName (s, true);
-			if (sv.state == ss_active)
+			if (sv.state == ss_active) // QVR: (above)
 				Con_DPrintf ("late precache: %s, %.1f ms\n", s, (Sys_DoubleTime () - t0) * 1000.0);
 			return;
 		}
@@ -1316,6 +1354,7 @@ PF_walkmove
 float(float yaw, float dist) walkmove
 ===============
 */
+// QVR BEGIN (qcidiom8/9): PF_walkmove split: the value core PFC_walkmove for the C++ game code (game_bicore.h)
 float PFC_walkmove (float yaw, float dist) /* QVR (qcidiom9): the value core */
 {
 	edict_t	*ent;
@@ -1351,6 +1390,7 @@ static void PF_walkmove (void)
 {
 	G_FLOAT(OFS_RETURN) = PFC_walkmove (G_FLOAT(OFS_PARM0), G_FLOAT(OFS_PARM1));
 }
+// QVR END
 
 /*
 ===============
@@ -1359,6 +1399,7 @@ PF_droptofloor
 void() droptofloor
 ===============
 */
+// QVR BEGIN (qcidiom8/9): PF_droptofloor split: the value core PFC_droptofloor for the C++ game code (game_bicore.h)
 float PFC_droptofloor (void) /* QVR (qcidiom9): the value core */
 {
 	edict_t		*ent;
@@ -1391,6 +1432,7 @@ static void PF_droptofloor (void)
 {
 	G_FLOAT(OFS_RETURN) = PFC_droptofloor ();
 }
+// QVR END
 
 /*
 ===============
@@ -1460,6 +1502,8 @@ static void PF_ceil (void)
 PF_checkbottom
 =============
 */
+// QVR BEGIN (qcidiom8/9): PF_checkbottom split: the value core PFC_checkbottom for the C++ game code (game_bicore.h)
+// QVR: the value core
 float PFC_checkbottom (int ent) /* QVR (qcidiom9): the value core */
 {
 	return SV_CheckBottom ((edict_t *)((byte *)qcvm->edicts + ent));
@@ -1468,12 +1512,14 @@ static void PF_checkbottom (void)
 {
 	G_FLOAT(OFS_RETURN) = PFC_checkbottom (G_INT(OFS_PARM0));
 }
+// QVR END
 
 /*
 =============
 PF_pointcontents
 =============
 */
+// QVR BEGIN (qcidiom8/9): PF_pointcontents split: the value core PFC_pointcontents for the C++ game code (game_bicore.h)
 float PFC_pointcontents (const float *p)
 {
 	vec3_t	v;
@@ -1485,6 +1531,7 @@ static void PF_pointcontents (void)
 {
 	G_FLOAT(OFS_RETURN) = PFC_pointcontents (G_VECTOR(OFS_PARM0));
 }
+// QVR END
 
 /*
 =============
@@ -1493,6 +1540,7 @@ PF_nextent
 entity nextent(entity)
 =============
 */
+// QVR BEGIN (qcidiom8/9): PF_nextent split: the value core PFC_nextent for the C++ game code (game_bicore.h)
 int PFC_nextent (int start)
 {
 	int		i;
@@ -1513,6 +1561,7 @@ static void PF_nextent (void)
 {
 	G_INT(OFS_RETURN) = PFC_nextent (G_INT(OFS_PARM0));
 }
+// QVR END
 
 /*
 =============
@@ -1602,6 +1651,8 @@ This was a major timewaster in progs, so it was converted to C
 ==============
 */
 void PF_changeyaw (void)
+// QVR BEGIN (qcidiom8/9): PF_changeyaw split: the value core PFC_changeyaw for the C++ game code (game_bicore.h)
+// QVR: the core (no parameters, no value: only the dispatch saved)
 {
 	PFC_changeyaw ();
 }
@@ -1641,6 +1692,7 @@ void PFC_changeyaw (void) /* QVR (qcidiom9): the core (no parameters, no value: 
 
 	ent->v.angles[1] = anglemod (current + move);
 }
+// QVR END
 
 /*
 ===============================================================================
@@ -1727,10 +1779,12 @@ static void PF_WriteCoord (void)
 
 static void PF_WriteString (void)
 {
+	// QVR BEGIN: the broadcast's room asked for the string's size; its end marked (vr/vr_server.cpp)
 	const char *str = LOC_GetString(G_STRING(OFS_PARM1));
 	sizebuf_t *dest = WriteDest ((int) strlen (str) + 1);
 	MSG_WriteString (dest, str);
-	VR_BroadcastWritten (dest); // QVR
+	VR_BroadcastWritten (dest);
+	// QVR END
 }
 
 static void PF_WriteEntity (void)
@@ -2224,7 +2278,7 @@ void PR_ReloadPics(qboolean purge)
 {
 	numqcpics = 0;
 
-	VR_HeapFree(qcpics);
+	VR_HeapFree(qcpics); // QVR: the counted heap (was free/realloc)
 	qcpics = NULL;
 	maxqcpics = 0;
 }
@@ -2259,7 +2313,7 @@ static qpic_t *DrawQC_CachePic(const char *picname, unsigned int flags)
 	if (i+1 > maxqcpics)
 	{
 		maxqcpics = i + 32;
-		qcpics = VR_HeapRealloc(qcpics, maxqcpics * sizeof(*qcpics));
+		qcpics = VR_HeapRealloc(qcpics, maxqcpics * sizeof(*qcpics)); // QVR: the counted heap (was free/realloc)
 	}
 
 	strcpy(qcpics[i].name, picname);
@@ -2577,7 +2631,7 @@ static void PF_strlen(void)
 	const char *s = G_STRING(OFS_PARM0);
 	G_FLOAT(OFS_RETURN) = strlen(s);
 }
-// QVR: float(string str, string sub, optional float startpos) strstrofs = #221 (FTE_STRINGS, DP's semantics): the byte
+// QVR BEGIN: float(string str, string sub, optional float startpos) strstrofs = #221 (FTE_STRINGS, DP's semantics): the byte
 // offset of `sub` in `str` at or after `startpos`, -1 when it isn't there or `startpos` is outside the string; an empty
 // `sub` matches at `startpos`. It was missing: a `strstrofs = #0` declaration (AD's) bound to nothing and returned 0.
 static void PF_strstrofs(void)
@@ -2594,6 +2648,7 @@ static void PF_strstrofs(void)
 	at = strstr(str + first, sub);
 	G_FLOAT(OFS_RETURN) = at ? (float)(at - str) : -1;
 }
+// QVR END
 static void PF_strcat(void)
 {
 	int		i;
@@ -2681,7 +2736,7 @@ static void PF_strzone(void)
 	buf = Z_Malloc(len);
 	G_INT(OFS_RETURN) = PR_SetEngineString(buf);
 	id = -1-G_INT(OFS_RETURN);
-	PR_MarkZonedString(id);
+	PR_MarkZonedString(id); // QVR: was the bitmap grown here with Z_Realloc (realloc now: PR_MarkZonedString)
 
 	for (i = 0; i < qcvm->argc; i++)
 	{
@@ -3274,7 +3329,7 @@ static int tokenizeqc(const char *str, qboolean dpfuckage)
 	while(qctoken_count > 0)
 	{
 		qctoken_count--;
-		VR_HeapFree(qctoken[qctoken_count].token);
+		VR_HeapFree(qctoken[qctoken_count].token); // QVR: the counted heap (was free/realloc)
 	}
 	qctoken_count = 0;
 	while (qctoken_count < MAXQCTOKENS)
@@ -3553,12 +3608,13 @@ builtindef_t pr_builtindefs[] =
 	{"strzone",					PF_BOTH(PF_strzone),			118,	FRIK_FILE},	// string(string s, ...)
 	{"strunzone",				PF_BOTH(PF_strunzone),			119,	FRIK_FILE},	// void(string s)
 
-	{"strstrofs",				PF_BOTH(PF_strstrofs),			221,	FTE_STRINGS},	// float(string str, string sub, optional float startpos)
+	{"strstrofs",				PF_BOTH(PF_strstrofs),			221,	FTE_STRINGS},	// float(string str, string sub, optional float startpos) (QVR)
 	{"str2chr",					PF_BOTH(PF_str2chr),			222,	FTE_STRINGS},	// float(string str, float index)
 	{"chr2str",					PF_BOTH(PF_chr2str),			223,	FTE_STRINGS},	// string(float chr, ...)
 	{"strconv",					PF_BOTH(PF_strconv),			224,	FTE_STRINGS},	// string(float ccase, float redalpha, float redchars, string str, ...)
 
 	{"clientstat",				PF_SSQC(PF_clientstat),			232},	// void(float num, float type, .__variant fld)
+	// QVR BEGIN: AD support: DP's name for clientstat
 	{"addstat",					PF_SSQC(PF_clientstat)},				// QVR: AD support: DP's name for clientstat
 
 	// QVR: AD support: the DP/FTE builtins AD imports by name (PF_bitshift and the ones after it)
@@ -3571,6 +3627,7 @@ builtindef_t pr_builtindefs[] =
 	{"te_explosion2",			PF_SSQC(PF_te_explosion2),		427},	// void(vector org, float color, float colorlength)
 	{"getsurfacetexture",		PF_SSQC(PF_getsurfacetexture),	437},	// string(entity e, float s)
 	{"getsurfacenearpoint",		PF_SSQC(PF_getsurfacenearpoint),	438},	// float(entity e, vector p)
+	// QVR END
 
 	{"mod",						PF_BOTH(PF_mod),				245},	// float(float a, float n)
 

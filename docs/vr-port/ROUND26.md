@@ -14722,6 +14722,40 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 - `Misc/quakevr/iw_diff.py` (0.4 s): per Ironwail file lines, hunks, marked hunks, hunk classes a/b/c/d; `--batches`, `--md N`, `--check [--strict]` (off by default). Plan, one marker convention (`// QVR: why`, `// QVR BEGIN: why` / `// QVR END`) and the 9 batches: `IRONWAIL_ISOLATION.md`.
 - Totals vs base `1eabd0df`: 151 of 179 files touched, +28277/-7107, 4235 hunks, 58% marked (70% of lines), 1757 unmarked (123 include-only); the includes rounds split quakedef.h into 25 new headers and rewrote 54 files' include lists. No source edits.
 
+## iwmove7: batch B7 (server/QuakeC) isolated and marked (2026-12-01)
+
+- Files: world.c/h, sv_main/phys/user/move.c, server.h, pr_cmds/edict/exec.c, pr_comp.h, progs.h, progdefs.h. `iw_diff.py`:
+  B7 61% -> 100% marked, +3111/-1018 -> +2727/-1034; `--check --strict` has no line for them. No behaviour change.
+- Moved as they were (verbatim, one translation unit: `Quake/vr/iw/`): `pr_exec_run.c` (PR_ExecuteProgram's C++ run, its
+  calls and returns), `world_areaarray.c`, `world_areaedicts.c`, `world_ftehull.c`, `world_clipqvr.c`,
+  `pr_edict_svglobals.c`, `pr_edict_secondname.c`. The seat_state allowlist key of `sv_areaarrays` follows its move.
+- Marked: include lists get one `QVR BEGIN: includes` pair (the split headers' extern "C" opening inside it); each builtin
+  split into a `PFC_` value core plus its `PF_` wrapper is one `QVR BEGIN (qcidiom8/9)` block; restructured stretches
+  (SV_WriteSound/SV_StartSoundPitch, the pusher's candidate loop, SV_Physics' edict loop, SV_ReadClientMove, PR_LoadProgs'
+  FTE kinds and widening) one block each; replaced upstream lines carry `// QVR: was ...`.
+- Reverted: progdefs.h's empty extern "C" block, a stray blank line in world.c and progs.h, the braces added round
+  sv_main.c's U_LERPFINISH write.
+- Helpers used (scratch, not committed): auto-bracketing a weak hunk from its leading `// QVR:` comment; a PFC-split
+  bracketer. Worth folding into iw_diff.py if the other batches want them.
+## iwmove6: batch B6 (core + includes) isolated and marked (branch agent/iwmove6, 2026-12-01)
+
+- Batch B6 of `iw_diff.py --batches` (zone, common, cmd, cvar, quakedef.h, q_stdinc.h, q_sound.h, sys.h, mathlib, crc, wad,
+  bspfile.h, cfgfile.c, json, default_cfg.h, quakedef.c; 24 files): 43% marked -> 100%, `--check --strict` silent for them;
+  +2176/-1566 -> +1531/-1642 vs upstream. No behaviour change: whole definitions moved as they were, the rest is comments.
+- zone.c (+629/-682 -> +245/-758): its -682 is not reordered upstream text. The kept upstream functions are in upstream order
+  (checked definition by definition); the removed lines are Ironwail's allocators themselves (Z_TagMalloc, Z_Realloc, the
+  hunk's segments, the cache's LRU, Cache_TryAlloc, Memory_InitZone), replaced by ours over the heap ("nozone", "nohunk").
+  Our new definitions moved to `Quake/vr/iw/zone_{heap,hunk,usage,temp,cache,tracy}.c`; the upstream functions we rewrote in
+  place (Z_Free, Z_Malloc, Hunk_Check/Print/AllocInternal/FreeToLowMark, Cache_Flush/Print/Free/Check/Alloc, Memory_Init)
+  stay bracketed `QVR BEGIN/END`; removed ones get `// QVR: was ...`. Upstream-identical functions stay where they were.
+- Other moves: `vr/iw/common_parmimplied.c` (COM_CheckParmImplied), `common_packhash.c` (COM_PackHash, the probes),
+  `cmd_cbuf.c` (Cbuf_Reserve, the seat markers), `cmd_pending.c` (Cbuf_Pending, Cbuf_TailToFront), `cvar_reserve.c`
+  (Cvar_Reserve, Cvar_EnsureSorted), `mathlib_anglemod.c` (AngleMod360). seat_state_allowlist.txt / seat_local_reviewed.txt
+  follow the zone statics to their iw files.
+- Includes ("Keep the split", his decision 2026-12-01): the split q_*.h headers stay, quakedef.h is the umbrella over them;
+  each rewritten include list carries one `// QVR BEGIN: includes ...` / `// QVR END` pair. quakedef.h's empty
+  `extern "C" {}` pair (nothing inside) removed; whitespace-only edits reverted (common.c x3, q_stdinc.h).
+- Tools used (scratch only, not committed): a line-op applier (tag / was / block / move) driven by iw_diff's hunks.
 ## Zancle vendored from upstream master (branch agent/zanclemaster, 2026-12-01)
 
 - Upstream branch is now `master` (his word, 2026-12-01). Vendored `826841b2` (the merge of vittorioromeo/zancle#28, which
@@ -14789,6 +14823,27 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
   vr_seat_test 68/2 ("seat 3 has none of flat play's / the hands' parts made"): the code is identical to origin/next,
   so not this branch's; ROUND26 last recorded 70/0.
 
+## iwmove5: batch B5 (GL glue) isolated and marked (branch agent/iwmove5, 2026-12-01)
+
+- IRONWAIL_ISOLATION.md's five steps on B5 (gl_shaders.h/c, glquake.h, gl_rmain/rmisc/screen/draw/vidsdl/texmgr.c,
+  gl_texmgr.h, image.c/h, draw.h, screen.h, vid.h): every hunk vs base `1eabd0df` marked (76% before, 100% now),
+  `iw_diff.py --check --strict` has no line for them; the batch's diff +5445/-447 became +4091/-450.
+- Moved verbatim to `Quake/vr/iw/` (included at the same place): gl_shaders_strings, _multiview, _deferred, _async,
+  _reload; gl_draw_menurecolor, _texrect, _fillquad, _canvaspixels; gl_rmain_sceneviewport, _stereosingle;
+  gl_screen_seattiles, _nethud, _relight, _drawsbar; gl_texmgr_mipmapodd, _reloadalpha, _skippedbind;
+  gl_vidsdl_fbshadow, _loading; image_decodememory. Draw_KeepMenuGlyphSize's block stays in gl_draw.c (bracketed): it
+  has a function-local `static const` table the statics check rejects under Quake/vr. Hot render paths stay inline
+  (only whole definitions moved). The seat_state allowlist keys of the moved state now name the iw files.
+- gl_shaders.h's GLSL blocks are bracketed; inside a C macro the marker lines are `/* QVR BEGIN: why */ \` and
+  `/* QVR END */ \` (a `//` would end the macro), and one-line markers go before the continuation backslash.
+  gl_screen.c's and gl_vidsdl.c's `// seat-shared:` notes became `// QVR: seat-shared:`.
+- No code change: the 15 files with their iw blocks expanded equal the branch base once comments, whitespace and line
+  splices are stripped. Class d: gl_vidsdl.c's 3 whitespace hunks reverted; the rest is needed (includes rounds, C
+  linkage, splitscreen renames, GLSL ES's uint literals, the counted heap, zone.c's removed NoFill allocs): marked.
+- Tests: targeted baseline (selfchecks, animsmooth, vrtrailer, reload_magcollide, reload_gunshape, xr_runtime) green;
+  xr_runtime failed once ("vr_xr_unfocused_pause 0: the game runs on": a console line not seen) and passed on the rerun
+  (106/0): a flake, not GL glue. Smoke e1m1 with vr_shader_reload (the moved reload and queue code): shaders compiled
+  again, no errors.
 ## vrstartonly (round25)
 - vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
 
