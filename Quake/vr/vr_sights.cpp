@@ -231,12 +231,35 @@ float appliedHue        = ownHue;
 float appliedSaturation = 1.f;
 float appliedShift      = 0.f;
 
-void onSightColorChanged(cvar_t*)
+// The sighted models' skins' name prefixes ("progs/v_shot.mdl:"), for TexMgr_SwapImagesNamed (it keeps the list's
+// address: the textures it names found again only when textures come or go).
+constexpr za::SizeT sightedCount = sizeof(sightedModels) / sizeof(sightedModels[0]);
+struct SightPrefixes
 {
-    if (VR_SeatPrefsExchanging())
+    bool        made = false;
+    char        names[sightedCount][MAX_QPATH]{};
+    const char* list[sightedCount]{};
+};
+SightPrefixes sightPrefixes; // seat-shared: the models' names, the same for every seat
+
+// A colour's key for TexMgr_SwapImagesNamed (nonzero): its three numbers' bits mixed.
+[[nodiscard]] unsigned int colorKey(const float hue, const float sat, const float shift)
+{
+    unsigned int key = 2166136261u;
+    for (const float f : {hue, sat, shift})
     {
-        return; // (splitopts: a seat's preferences swapped in or out: its pass applies them, VR_SightsApply)
+        unsigned int bits = 0;
+        ZA_MEMCPY(&bits, &f, sizeof(bits));
+        key = (key ^ bits) * 16777619u;
     }
+    return key ? key : 1u;
+}
+
+// The sighted skins given the current colour: uploaded again (a setting changed), or with `swap` (a splitscreen seat's
+// pass, VR_SightsApply) each seat's colour's images kept and swapped back in (gl_texmgr_variants.c; splitprof: the
+// uploads at every seat's pass cost ~13 ms a frame with 2 seats).
+void applySightColor(const bool swap)
+{
     const float hue   = sightHue();
     const float sat   = sightSaturation();
     const float shift = frontShift();
@@ -249,12 +272,36 @@ void onSightColorChanged(cvar_t*)
     appliedShift      = shift;
     // Loaded skins are uploaded again (with VR_SightPalette's palette); ones not loaded yet take it
     // as they load.
+    if (swap)
+    {
+        SightPrefixes& p = sightPrefixes;
+        if (!p.made)
+        {
+            for (za::SizeT i = 0; i < sightedCount; ++i)
+            {
+                q_snprintf(p.names[i], sizeof(p.names[i]), "%s:", sightedModels[i]);
+                p.list[i] = p.names[i];
+            }
+            p.made = true;
+        }
+        TexMgr_SwapImagesNamed(p.list, static_cast<int>(sightedCount), colorKey(hue, sat, shift));
+        return;
+    }
     for (const char* m : sightedModels)
     {
         char prefix[MAX_QPATH];
         q_snprintf(prefix, sizeof(prefix), "%s:", m);
         TexMgr_ReloadImagesNamed(prefix);
     }
+}
+
+void onSightColorChanged(cvar_t*)
+{
+    if (VR_SeatPrefsExchanging())
+    {
+        return; // (splitopts: a seat's preferences swapped in or out: its pass applies them, VR_SightsApply)
+    }
+    applySightColor(false);
 }
 
 } // namespace
@@ -487,5 +534,5 @@ void init()
 // only when it differs from the colour last applied)
 extern "C" void VR_SightsApply()
 {
-    onSightColorChanged(nullptr);
+    applySightColor(true);
 }

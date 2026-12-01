@@ -15477,6 +15477,32 @@ His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves co
 - pole elbows: stale limit, not a pose fault: the approved ropeclimb3c pose reads 1.6 cm out of the shoulders on average (one frame 1.9 inside the line); limit now average >= 1 cm and least > -3 (was 3 and > 0). Look untouched.
 - chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
 - thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
+## Splitscreen performance: sight colours swapped, per-seat visor layer, per-seat profiler views (branch agent/splitprof, 2026-12-01)
+His report: 360 fps single player, ~120 (his capture: 60) with two flat seats, DLSS off. His capture (e1m6 coop, 3440x1441) and
+his Tracy trace (F:/qvr_trace_splitscreen.tracy, 4545 frames) agree: per frame 60 "Texture upload"s, 28 "File open"s
+(3.3 ms CPU) + "File system probe" (2.1 ms), 4 "disk cache read"s, "visor layer" 2.23 ms CPU (2 a frame); GPU "3D" 19.8 ms
+of which ~11 ms outside every named zone (the uploads), visor 2.69 + visor panels 2.41, scene 2.46 (both seats).
+- Cause 1 (~13 ms): each seat has its own iron sights' colour (vr_player_hue), so VR_SightsApply at every seat's pass
+  re-uploaded every sighted weapon skin (palette, edge fill, normal maps read from the disk cache, mips): ~44 textures a
+  pass. Now TexMgr_SwapImagesNamed (gl_texmgr.c; Quake/vr/iw/gl_texmgr_variants.c) keeps each texture's image for the
+  colour it leaves (keyed by hue/saturation/front shift) and swaps the wanted one back in: an upload only the first time
+  a colour is seen. At most 3 kept per texture (pool 256); dropped on any other reload, filter change, free or vid_restart.
+  The textures named are found again only when textures come or go. A colour change from the menus still reloads.
+- Cause 2 (~1 ms CPU a seat): the flat visor's cached panel atlas (vr_visor.cpp LayerPass) was one for all seats, so
+  every seat's pass rebuilt it; now one per seat (layerPasses[seat], the program shared).
+- Profiler: each seat's pass is a view ("seat 1".."seat 4": vr_profile_report's views line shows shared + each seat,
+  CPU and GPU; CSV gains view_seat_N columns); scopes "sight colours" (its own system) and "seat hud" (ui/hud/menu).
+- Measured (flat, e1m6 coop, 3440x1440 hidden window, uncapped, fast-mode off, Release no-LTO, a busy machine: best of 3):
+  before 1 seat 349 fps (2.87 ms, GPU 1.40), 2 seats 54.1 fps (18.47 ms, GPU 15.1, CPU busy 18.4; "3D" self 11.6 CPU /
+  10.3 GPU, visor layer 2.08); after 1 seat 347 fps (2.88 ms, GPU 1.41), 2 seats 275 fps (3.64 ms, GPU 1.95, CPU busy
+  2.53): 79% of single player (target 50%). After, nothing large is left unattributed: top 2-seat GPU world+brush 0.64,
+  sky 0.33, visor 0.22, visor panels 0.19; CPU swap (waiting on the GPU) 1.6, shadow alias draw 0.33.
+- Pixdiff (deterministic 2-seat e1m1 shot, 960x540): 46 of 518400 pixels differ by at most 2/255, all at seat 2's visor
+  frame corners (its atlas now drawn incrementally as single player's is, not rebuilt every pass).
+- Tests: seat_opts_test.sh 45/0 (new checks: 2/3/4 seats each swap, 14 skins keyed, uploads once per colour),
+  split_upscale_test.sh 94/0, visor_test.sh 37/0, vr_sight_front_test 10/0.
+- Bench scripts (not committed): scratch/splitprof_bench.sh (note `vid_unlock` before vid_width in a run script: the
+  autoexec's waits run before the engine's own vid_unlock, so a vid_restart there is ignored).
 
 
 ## Flat mantle sequencing and first-person view, mantle4 (branch agent/mantle4, 2026-12-01)

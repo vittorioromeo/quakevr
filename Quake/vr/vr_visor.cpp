@@ -842,8 +842,14 @@ struct LayerPass
     glm::vec4 drawnRect{0.f};
     bool      tintDrawn{false};
 };
-// seat-shared: GL resources (the glass's grid and passes; phase 7's per-view caches)
-LayerPass layerPass;
+// One a seat (splitprof: splitscreen's seats each draw their visor in their tile; one cached atlas made every seat's
+// pass draw its panels again, ~1 ms CPU each), indexed by the current seat; the program is seat 1's (layerPasses[0]).
+LayerPass layerPasses[seat::maxSeats]; // seat-shared: GL resources, one a seat (indexed by seat::current())
+
+[[nodiscard]] LayerPass& layerPass()
+{
+    return layerPasses[za::clamp(seat::current().index, 0, seat::maxSeats - 1)];
+}
 
 // The frosted glass (vr_flat_visor_glass_*): the view at half its size, blurred back and forth between two targets.
 struct GlassPass
@@ -1028,7 +1034,7 @@ void drawPanel(LayerPass& lp, int p, bool all)
 {
     PanelLayer& pl = lp.panels[p];
     Panel       unseen; // (the headset's pass: no flat panel's rectangle)
-    Panel&      out = &lp == &layerPass ? state().panels[p] : unseen;
+    Panel&      out = &lp == &layerPass() ? state().panels[p] : unseen;
     if (!pl.built)
     {
         return;
@@ -1353,7 +1359,7 @@ const cvar_t* const layerCvars[] =
 {
     unsigned long long sig = diskcache::fnvStart;
     const auto         add = [&sig](const auto& v) { sig = diskcache::fnv(sig, &v, sizeof(v)); };
-    add(w), add(h), add(ss), add(layerPass.atlas.tex);
+    add(w), add(h), add(ss), add(layerPass().atlas.tex);
     for (const cvar_t* c : layerCvars)
     {
         add(c->value);
@@ -1369,11 +1375,11 @@ const cvar_t* const layerCvars[] =
 }
 
 // Panel p's rectangle on a w x h view this frame: where it is at rest (PanelLayer::screen) and as far round it as the
-// sway moves it now (layerPass.swayPad), at `scale` and `pad` pixels more (x0, y0, x1, y1; y down).
+// sway moves it now (layerPass().swayPad), at `scale` and `pad` pixels more (x0, y0, x1, y1; y down).
 [[nodiscard]] glm::ivec4 boxOf(int p, int w, int h, float scale, float pad)
 {
-    const glm::vec4 b = layerPass.panels[p].screen;
-    pad += layerPass.swayPad * scale;
+    const glm::vec4 b = layerPass().panels[p].screen;
+    pad += layerPass().swayPad * scale;
     return {za::max(0, static_cast<int>(za::floor(b.x * scale - pad))),
             za::max(0, static_cast<int>(za::floor(b.y * scale - pad))),
             za::min(w, static_cast<int>(za::ceil(b.z * scale + pad))),
@@ -1402,13 +1408,14 @@ void eachBox(int x, int y, int w, int h, float scale, float pad, F&& draw)
 
 [[nodiscard]] bool ensureLayerProgram()
 {
-    if (layerPass.program || layerPass.failed)
+    LayerPass& shared = layerPasses[0]; // (one program for every seat's layer)
+    if (shared.program || shared.failed)
     {
-        return !layerPass.failed;
+        return !shared.failed;
     }
-    layerPass.program = gfx::glProgram(layerVs, layerFs, "vr visor layer");
-    layerPass.failed  = !layerPass.program;
-    return !layerPass.failed;
+    shared.program = gfx::glProgram(layerVs, layerFs, "vr visor layer");
+    shared.failed  = !shared.program;
+    return !shared.failed;
 }
 
 // The glass's settings now: on (some blur or bend), and its program and targets ready for a w x h view.
@@ -1575,7 +1582,7 @@ void panelUniforms(const LayerPass& lp, int p, const glm::vec2& shift, const glm
 
 void composite(int x, int y, int w, int h, const za::Array<glm::vec2, VisorPanelCount>& fades, bool alphaOnly)
 {
-    const LayerPass& lp    = layerPass;
+    const LayerPass& lp    = layerPass();
     const glm::vec2  shift = swayShift(lp.L, state().sway, lp.tx);
     glEnable(GL_SCISSOR_TEST);
     for (int p = 0; p < VisorPanelCount; p++)
@@ -1640,7 +1647,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     const float aspect = static_cast<float>(w) / static_cast<float>(h);
     drawGlass(aspect);
 
-    LayerPass& lp = layerPass;
+    LayerPass& lp = layerPass();
     GlassPass& gp = glassPass;
     gp.on         = glassReady(w, h);
     // The panels' atlas, drawn again only when what it shows changed (standing, walking, turning: never).
@@ -1705,7 +1712,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
 
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
     glViewport(x, y, w, h);
-    GL_UseProgram(lp.program);
+    GL_UseProgram(layerPasses[0].program); // (every seat's: seat 1's slot holds it)
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // (premultiplied)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, lp.atlas.tex);
@@ -1758,7 +1765,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
 constexpr float headsetTexels = 4.f;
 struct HeadsetPass
 {
-    LayerPass          layer;        // (its atlas; the program is layerPass's)
+    LayerPass          layer;        // (its atlas; the program is layerPass()'s)
     unsigned long long signature{0}; // what its atlas was drawn from (headsetSignature; 0 never)
     gfx::RenderTarget  out;
     HeadsetCenter      look;
@@ -1839,7 +1846,7 @@ void renderHeadset()
     glViewport(0, 0, w, h);
     glClearColor(0.f, 0.f, 0.f, 0.f);
     glClear(GL_COLOR_BUFFER_BIT);
-    GL_UseProgram(layerPass.program);
+    GL_UseProgram(layerPasses[0].program);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // (premultiplied)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, lp.atlas.tex);
@@ -1910,17 +1917,17 @@ void report_f()
                s.center.pops,
                centerSize.x,
                centerSize.y,
-               layerPass.L.centerScale,
+               layerPass().L.centerScale,
                s.center.claimed >= host_framecount - 1 ? 1 : 0);
     constexpr const char* names[VisorPanelCount] =
         {"vitals", "status", "lefthand", "righthand", "log", "sideleft", "sideright", "center"};
     // The edge contact with the sway now (the layer as last drawn, swayed as the composite does).
-    Layer L = layerPass.L;
-    L.shift = swayShift(L, s.sway, layerPass.tx);
+    Layer L = layerPass().L;
+    L.shift = swayShift(L, s.sway, layerPass().tx);
     for (int p = 0; p < VisorPanelCount; p++)
     {
         const Panel& q       = s.panels[p];
-        const bool   contact = layerPass.panels[p].built && edgeContact(L, p, layerPass.panels[p].mount);
+        const bool   contact = layerPass().panels[p].built && edgeContact(L, p, layerPass().panels[p].mount);
         Con_Printf("visor: panel %s drawn %d rect %.1f %.1f %.1f %.1f contact %d (view %d x %d)\n",
                    names[p],
                    q.drawn ? 1 : 0,
@@ -2034,7 +2041,7 @@ bool logShown()
 
 unsigned tintMask(glm::vec4& rect)
 {
-    const LayerPass& lp = layerPass;
+    const LayerPass& lp = layerPass();
     if (vr_flat_visor_no_bt_tint.value == 0.f || lp.drawnFrame != host_framecount || !lp.tintDrawn || !active())
     {
         return 0;
