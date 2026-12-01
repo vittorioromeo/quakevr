@@ -51,6 +51,7 @@ namespace qc
 void cu_spikeshooter_fire (Ent self)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_spikeshooter_fire);
 	float t0;
 	int cu_e = I(77432); // (read before written on a path: the VM's slot)
@@ -85,8 +86,8 @@ void cu_spikeshooter_fire (Ent self)
 		if (cu_e)
 		{
 			// cu_dir = normalize(cu_BoundsCenter(cu_e) - self.origin);
-			QSETV(OFS_RETURN, qc::cu_BoundsCenter(Ent (cu_e)));
-			cu_dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
+			retV = qc::cu_BoundsCenter(Ent (cu_e));
+			cu_dir = qbi::normalize(retV - self->origin);
 			// else
 			// cu_dir = self.movedir;
 		}
@@ -253,6 +254,7 @@ When triggered, fires a spike in the direction set by "angle".
 void cu_trap_spikeshooter (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_trap_spikeshooter);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -264,8 +266,8 @@ void cu_trap_spikeshooter (Ent self)
 	// cu_SetMovedir ();
 	qc::cu_SetMovedir(self);
 	// self.volume = cu_zeroconvertdefault_saturate(self.volume, 1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault_saturate(self->volume, 1.0f);
-	self.set (&qfields::volume, F(OFS_RETURN));
+	retF = qc::cu_zeroconvertdefault_saturate(self->volume, 1.0f);
+	self.set (&qfields::volume, retF);
 	// self.use = cu_shooter_once_think;
 	self.set (&qfields::use, G->cu_shooter_once_think);
 	// if (self.spawnflags & (cu_SF_SHOOT_OGRENADE | cu_SF_SHOOT_ROCKET))
@@ -278,8 +280,8 @@ void cu_trap_spikeshooter (Ent self)
 			self.set (&qfields::deathtype, QSTRS(76011, "blew up"));
 		}
 		// self.speed = cu_zeroconvertdefault(self.speed, 400);
-		F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->speed, 400.0f);
-		self.set (&qfields::speed, F(OFS_RETURN));
+		retF = qc::cu_zeroconvertdefault(self->speed, 400.0f);
+		self.set (&qfields::speed, retF);
 	}
 	// if (self.spawnflags & cu_SF_SHOOT_LASER)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -797,6 +799,7 @@ AT_ACTIVATOR	Ignore target and fire at whatever activated it if LOS is not broke
 void cu_trap_lightning (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_trap_lightning);
 	float t0;
 	glm::vec3 v0;
@@ -817,9 +820,9 @@ void cu_trap_lightning (Ent self)
 		self.set (&qfields::movedir, v0);
 	}
 	// self.cu_strength = cu_min(3, cu_max(1, self.cu_strength));
-	F(OFS_RETURN) = qc::cu_max(1.0f, self->cu_strength);
-	F(OFS_RETURN) = qc::cu_min(3.0f, F(OFS_RETURN));
-	self.set (&qfields::cu_strength, F(OFS_RETURN));
+	retF = qc::cu_max(1.0f, self->cu_strength);
+	retF = qc::cu_min(3.0f, retF);
+	self.set (&qfields::cu_strength, retF);
 	// precache_sound ("weapons/lstart.wav");
 	bi::precache_sound (QSTRS(57019, "weapons/lstart.wav"));
 	// precache_sound ("misc/power.wav");
@@ -827,8 +830,8 @@ void cu_trap_lightning (Ent self)
 	// precache_sound ("weapons/lhit.wav");
 	bi::precache_sound (QSTRS(57012, "weapons/lhit.wav"));
 	// self.volume = cu_zeroconvertdefault_saturate(self.volume, 1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault_saturate(self->volume, 1.0f);
-	self.set (&qfields::volume, F(OFS_RETURN));
+	retF = qc::cu_zeroconvertdefault_saturate(self->volume, 1.0f);
+	self.set (&qfields::volume, retF);
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// self.count = 0;

@@ -1010,6 +1010,7 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 void ad_deflect_flameframe (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_deflect_flameframe);
 	float t0;
 	// if (self.health < 1) return;
@@ -1109,8 +1110,8 @@ void ad_deflect_flameframe (Ent self)
 			if (self->ad_attack_rage == G->TRUE_)
 			{
 				// self.ad_attack_count = ad_SpriteCount_Flame(self.ad_proj_attqty);
-				F(OFS_RETURN) = qc::ad_SpriteCount_Flame(self->ad_proj_attqty);
-				self.set (&qfields::ad_attack_count, F(OFS_RETURN));
+				retF = qc::ad_SpriteCount_Flame(self->ad_proj_attqty);
+				self.set (&qfields::ad_attack_count, retF);
 				// if (ad_HazardProjectile_CheckLimit(self, self.ad_attack_count)) {
 				t0 = qc::ad_HazardProjectile_CheckLimit(self, self->ad_attack_count) != 0.0f;
 				if (QI(t0))
@@ -1120,9 +1121,9 @@ void ad_deflect_flameframe (Ent self)
 					if (t0 != 0.0f)
 					{
 						// ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) {
-						F(OFS_RETURN) = qc::ad_visxray(self, self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
+						retF = qc::ad_visxray(self, self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 					}
-					if (t0 && F(OFS_RETURN))
+					if (t0 && retF)
 					{
 						// self.frame = $attack3;
 						self.set (&qfields::frame, 33.0f);

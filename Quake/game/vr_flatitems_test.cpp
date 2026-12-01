@@ -505,13 +505,14 @@ void VR_FFX_MakeFull (Ent p)
 void VR_FFX_LookAt (Ent p, Ent xItem)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FFX_LookAt);
 	glm::vec3 at;
 	// makeforward(p.v_angle);
 	bi::makeforward (E(p)->v_angle);
 	// vector at = VRGetHeadPos(p) + v_forward * 36 - (xItem.mins + xItem.maxs) * 0.5;
-	QSETV(OFS_RETURN, qc::VRGetHeadPos(p));
-	at = (QV(OFS_RETURN) + (G->v_forward * 36.0f)) - ((E(xItem)->mins + E(xItem)->maxs) * 0.5f);
+	retV = qc::VRGetHeadPos(p);
+	at = (retV + (G->v_forward * 36.0f)) - ((E(xItem)->mins + E(xItem)->maxs) * 0.5f);
 	// setorigin(xItem, at);
 	bi::setorigin (xItem, at);
 	// xItem.velocity = '0 0 0';

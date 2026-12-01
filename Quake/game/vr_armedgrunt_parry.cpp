@@ -679,24 +679,25 @@ float VR_AG_StrikeGap (glm::vec3 a, glm::vec3 b, float r, float extra)
 void VR_AG_BoxAdd (glm::vec3 v)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AG_BoxAdd);
 	float t0, t1;
 	glm::vec3 v0;
 	// vr_ag_bx_lo = [min(vr_ag_bx_lo_x, v_x), min(vr_ag_bx_lo_y, v_y), min(vr_ag_bx_lo_z, v_z)];
 	t0 = qbi::min_(G->vr_ag_bx_lo.x, v.x);
 	t1 = qbi::min_(G->vr_ag_bx_lo.y, v.y);
-	F(OFS_RETURN) = qbi::min_(G->vr_ag_bx_lo.z, v.z);
+	retF = qbi::min_(G->vr_ag_bx_lo.z, v.z);
 	v0.x = t0;
 	v0.y = t1;
-	v0.z = F(OFS_RETURN);
+	v0.z = retF;
 	G->vr_ag_bx_lo = v0;
 	// vr_ag_bx_hi = [max(vr_ag_bx_hi_x, v_x), max(vr_ag_bx_hi_y, v_y), max(vr_ag_bx_hi_z, v_z)];
 	t0 = qbi::max_(G->vr_ag_bx_hi.x, v.x);
 	t1 = qbi::max_(G->vr_ag_bx_hi.y, v.y);
-	F(OFS_RETURN) = qbi::max_(G->vr_ag_bx_hi.z, v.z);
+	retF = qbi::max_(G->vr_ag_bx_hi.z, v.z);
 	v0.x = t0;
 	v0.y = t1;
-	v0.z = F(OFS_RETURN);
+	v0.z = retF;
 	G->vr_ag_bx_hi = v0;
 	// };
 }
@@ -705,6 +706,7 @@ void VR_AG_BoxAdd (glm::vec3 v)
 void VR_AG_StrikeBroad ()
 {
 	QCPP_VM ();
+	[[maybe_unused]] float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AG_StrikeBroad);
 	float r, cr, grow, clear, ternary;
 	int g_ = I(OFS_PARM0);
@@ -753,7 +755,7 @@ void VR_AG_StrikeBroad ()
 	if ((!v.z) || (v.x <= clear))
 	{
 		// return FALSE;
-		F(OFS_RETURN) = 0.0f; return;
+		retF = 0.0f; return;
 	}
 	// v = disarmhull(g, p.vr_ag_left ? 32 : 31, vr_ag_bx_lo, vr_ag_bx_hi, grow);
 	if (E(p)->vr_ag_left != 0.0f)
@@ -766,7 +768,7 @@ void VR_AG_StrikeBroad ()
 	}
 	v = bi::disarmhull (Ent (g_), ternary, G->vr_ag_bx_lo, G->vr_ag_bx_hi, grow);
 	// return v_z && v_x > clear;
-	F(OFS_RETURN) = v.z && (v.x > clear); return;
+	retF = v.z && (v.x > clear); return;
 }
 
 // vr_armedgrunt_parry.qc:403

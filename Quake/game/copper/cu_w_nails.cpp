@@ -78,13 +78,14 @@ glm::vec3 cu_W_SpikeOrigin (Ent self, glm::vec3 cu_muzzle)
 glm::vec3 cu_W_SpikeDir (glm::vec3 cu_fwd, float cu_spread)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_W_SpikeDir);
 	glm::vec3 v0;
 	// return normalize(cu_fwd + (2 * v_right * cu_crandom() + v_up * cu_crandom()) * cu_spread / 100);
 	v0 = 2.0f * G->v_right;
 	v0 = v0 * qc::cu_crandom();
-	F(OFS_RETURN) = qc::cu_crandom();
-	return qbi::normalize(cu_fwd + (((v0 + (G->v_up * F(OFS_RETURN))) * cu_spread) * 0.00999999978f));
+	retF = qc::cu_crandom();
+	return qbi::normalize(cu_fwd + (((v0 + (G->v_up * retF)) * cu_spread) * 0.00999999978f));
 }
 
 // copper/cu_w_nails.qc:44

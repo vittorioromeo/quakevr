@@ -1582,6 +1582,7 @@ void cu_trigger_push (Ent self)
 void cu_trigger_monsterjump_touch (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_trigger_monsterjump_touch);
 	float t1;
 	int t2 = I(87872); // (read before written on a path: the VM's slot)
@@ -1766,8 +1767,8 @@ void cu_trigger_monsterjump_touch (Ent self)
 			// other.flags = cu_not(other.flags, cu_FL_ONGROUND);
 		}
 	}
-	F(OFS_RETURN) = qc::cu_not(E(G->other)->flags, G->FL_ONGROUND_);
-	G->other.set (&qfields::flags, F(OFS_RETURN));
+	retF = qc::cu_not(E(G->other)->flags, G->FL_ONGROUND_);
+	G->other.set (&qfields::flags, retF);
 	// other.velocity_z = self.height;
 	QSETF(G->other, fld::velocity_z, 803358, self->height);
 	// }

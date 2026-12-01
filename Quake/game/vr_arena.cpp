@@ -8430,6 +8430,7 @@ float VR_ARENA_GunDeal (float i)
 float VR_ARENA_GunEligible (float i)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_GunEligible);
 	float from;
 	// float from = VR_ARENA_GunFrom(i);
@@ -8440,8 +8441,8 @@ float VR_ARENA_GunEligible (float i)
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// return max(AR_GUN_FIRST, VR_ARENA_WaveAdj(from));
-	F(OFS_RETURN) = qc::VR_ARENA_WaveAdj(from);
-	return qbi::max_(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, F(OFS_RETURN));
+	retF = qc::VR_ARENA_WaveAdj(from);
+	return qbi::max_(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, retF);
 }
 
 // vr_arena.qc:778
@@ -8738,6 +8739,7 @@ float VR_ARENA_ClassicKind (float xWave, float i)
 void VR_ARENA_PlanAdd (float xKind, float xGun, float xBoss)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_PlanAdd);
 	// if(ar_plan_n >= AR_PLAN_MAX) { return; } // (a wave is planned no thicker than this)
 	if (G->ar_plan_n >= 40.0f)
@@ -8751,8 +8753,8 @@ void VR_ARENA_PlanAdd (float xKind, float xGun, float xBoss)
 	// ar_plan_boss[ar_plan_n]  = xBoss;
 	qc::ArraySet_ar_plan_boss(G->ar_plan_n, xBoss);
 	// ar_plan_tier[ar_plan_n]  = VR_ARENA_WeaponTier(xKind, xGun);
-	F(OFS_RETURN) = qc::VR_ARENA_WeaponTier(xKind, xGun);
-	qc::ArraySet_ar_plan_tier(G->ar_plan_n, F(OFS_RETURN));
+	retF = qc::VR_ARENA_WeaponTier(xKind, xGun);
+	qc::ArraySet_ar_plan_tier(G->ar_plan_n, retF);
 	// ar_plan_armour[ar_plan_n] = 0; // (VR_ARENA_PlanArmour dresses the humanoids once the plan is written)
 	qc::ArraySet_ar_plan_armour(G->ar_plan_n, 0.0f);
 	// ar_plan_amask[ar_plan_n]  = 0;
@@ -8895,6 +8897,7 @@ float VR_ARENA_ArmourPieces (float xWave)
 void VR_ARENA_ArmourRoll (float xWave, float xBoss, float xBossWave)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_ArmourRoll);
 	float c, best, n, i, r, rt, need, t0, t1;
 	// float c = VR_ARENA_ArmourChance(xWave);
@@ -8926,8 +8929,8 @@ void VR_ARENA_ArmourRoll (float xWave, float xBoss, float xBossWave)
 	{
 		if (xBossWave != 0.0f)
 		{
-			F(OFS_RETURN) = qc::VR_ARENA_Opt_ArmourScale();
-			c = qc::clamp(c + (G->VR_PARRY_ROCK_ * F(OFS_RETURN)), 0.0f, G->VR_SKEWER_HILT_);
+			retF = qc::VR_ARENA_Opt_ArmourScale();
+			c = qc::clamp(c + (G->VR_PARRY_ROCK_ * retF), 0.0f, G->VR_SKEWER_HILT_);
 		}
 		// ar_arm_seq = ar_arm_seq + 1;
 		G->ar_arm_seq = G->ar_arm_seq + 1.0f;
@@ -8960,8 +8963,8 @@ void VR_ARENA_ArmourRoll (float xWave, float xBoss, float xBossWave)
 		if ((qc::VR_ARENA_Rand() * (10.0f - i)) < need)
 		{
 			// ar_arm_mask = ar_arm_mask | VR_AgArmor_Bit(i);
-			F(OFS_RETURN) = qc::VR_AgArmor_Bit(i);
-			G->ar_arm_mask = (float)((int)G->ar_arm_mask | (int)F(OFS_RETURN));
+			retF = qc::VR_AgArmor_Bit(i);
+			G->ar_arm_mask = (float)((int)G->ar_arm_mask | (int)retF);
 			// need = need - 1;
 			need = need - 1.0f;
 		}
@@ -9030,10 +9033,11 @@ void VR_ARENA_PlanArmour (float xWave)
 float VR_ARENA_ArmourWorth (float xScore, float xType)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_ArmourWorth);
 	// return VR_ARENA_SkillWhole(xScore * (1 + AR_ARM_PAY * clamp(xType, 0, 3)));
-	F(OFS_RETURN) = qc::clamp(xType, 0.0f, 3.0f);
-	return qc::VR_ARENA_SkillWhole(xScore * (1.0f + (G->VR_COUNTER_PULSE_EVERY_ * F(OFS_RETURN))));
+	retF = qc::clamp(xType, 0.0f, 3.0f);
+	return qc::VR_ARENA_SkillWhole(xScore * (1.0f + (G->VR_COUNTER_PULSE_EVERY_ * retF)));
 }
 
 // vr_arena.qc:1041
@@ -10079,10 +10083,11 @@ void VR_ARENA_PresetPlan (float xWave)
 float VR_ARENA_AnyPlayerUp ()
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_AnyPlayerUp);
 	// float() VR_ARENA_AnyPlayerUp = { return VR_PlayerAlive() != world; }
-	I(OFS_RETURN) = qc::VR_PlayerAlive().ofs ();
-	return I(OFS_RETURN) != G->world.ofs ();
+	retI = qc::VR_PlayerAlive().ofs ();
+	return retI != G->world.ofs ();
 }
 
 // vr_arena.qc:1499
@@ -10392,6 +10397,7 @@ Ent VR_ARENA_BoxBlocker (glm::vec3 xLo, glm::vec3 xHi, Ent xSkip)
 float VR_ARENA_FoeBoxClear (glm::vec3 o)
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_FoeBoxClear);
 	glm::vec3 at, lo, ternary, hi, ternary_77514;
 	// vector at = o + '0 0 32';
@@ -10417,8 +10423,8 @@ float VR_ARENA_FoeBoxClear (glm::vec3 o)
 	}
 	hi = (at + ternary_77514) + glm::vec3(8.0f, 8.0f, 8.0f);
 	// return VR_ARENA_BoxBlocker(lo, hi, world) == world;
-	I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(lo, hi, G->world).ofs ();
-	return I(OFS_RETURN) == G->world.ofs ();
+	retI = qc::VR_ARENA_BoxBlocker(lo, hi, G->world).ofs ();
+	return retI == G->world.ofs ();
 }
 
 // vr_arena.qc:1637
@@ -10859,6 +10865,7 @@ glm::vec3 VR_ARENA_DropAside (float k)
 glm::vec3 VR_ARENA_FreeNear (glm::vec3 xAt)
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_FreeNear);
 	float k;
 	glm::vec3 c, lo, hi;
@@ -10881,8 +10888,8 @@ glm::vec3 VR_ARENA_FreeNear (glm::vec3 xAt)
 			// vector hi = c + '32 32 64' + AR_CLEAR_PAD * '1 1 1';
 			hi = (c + glm::vec3(32.0f, 32.0f, 64.0f)) + glm::vec3(8.0f, 8.0f, 8.0f);
 			// if(VR_ARENA_BoxBlocker(lo, hi, world) != world) { continue; }
-			I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(lo, hi, G->world).ofs ();
-			if (I(OFS_RETURN) != G->world.ofs ())
+			retI = qc::VR_ARENA_BoxBlocker(lo, hi, G->world).ofs ();
+			if (retI != G->world.ofs ())
 			{
 				// ar_place_ok = TRUE;
 			}
@@ -11594,6 +11601,7 @@ void VR_ARENA_HuntPlayer ()
 void VR_ARENA_MonsterDie (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_MonsterDie);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float worth, t0;
@@ -11628,8 +11636,8 @@ void VR_ARENA_MonsterDie (Ent self)
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_TierOf(self->ar_tier);
-		worth = qc::VR_ARENA_KillScore(F(OFS_RETURN), float(self->ar_tier >= G->FL_CLIENT_));
+		retF = qc::VR_ARENA_TierOf(self->ar_tier);
+		worth = qc::VR_ARENA_KillScore(retF, float(self->ar_tier >= G->FL_CLIENT_));
 		// if(self.ar_armour > 0) { worth = VR_ARENA_ArmourWorth(worth, self.ar_armour); } // (an armoured foe pays more)
 		if (self->ar_armour > 0.0f)
 		{

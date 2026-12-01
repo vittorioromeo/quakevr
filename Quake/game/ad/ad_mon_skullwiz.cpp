@@ -1459,6 +1459,7 @@ void ad_skullw_remove_attachment (Ent self)
 void ad_skullw_sumball (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_skullw_sumball);
 	float t0;
 	glm::vec3 ad_org, v0;
@@ -1491,8 +1492,8 @@ void ad_skullw_sumball (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
 	t0 = self->ad_attachment.bits ();
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
-	QSETF(QI(t0), fld::angles_y, 582781, F(OFS_RETURN));
+	retF = qbi::rint(qbi::random() * 359.0f);
+	QSETF(QI(t0), fld::angles_y, 582781, retF);
 	// self.ad_attachment.frame = ad_dbframe;
 	self->ad_attachment.set (&qfields::frame, ad_dbframe);
 	// if (self.aflag == ad_TRUE) ad_particle_explode(self.pos2, 3, 1, self.ad_part_style, ad_PARTICLE_BURST_MINOTAUR);

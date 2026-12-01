@@ -642,6 +642,7 @@ void ad_func_pushable_on (Ent self)
 void ad_func_pushable ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_pushable);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -832,14 +833,14 @@ void ad_func_pushable ()
 	// self.t_width = rint((self.size_x + self.size_y) * 0.5);
 	game::self ().set (&qfields::t_width, qbi::rint((E(G->self)->size.x + E(G->self)->size.y) * 0.5f));
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare(game::self ());
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_nightmare(game::self ());
+	if (retF == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop(game::self ());
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_coop(game::self ());
+	if (retF == G->TRUE_)
 	{
 		return;
 	}

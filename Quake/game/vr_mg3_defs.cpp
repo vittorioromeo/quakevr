@@ -205,6 +205,7 @@ float MG3_BitCount (float mask)
 float MG3_Capacity (float kind)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::MG3_Capacity);
 	float base;
 	// if(deathmatch) {
@@ -241,8 +242,8 @@ float MG3_Capacity (float kind)
 		base = G->VR_SHOVE_MINSPEED_;
 	}
 	// return base + MG3_UPGRADE_AMOUNT * MG3_BitCount(MG3_UpgradeMask(kind));
-	F(OFS_RETURN) = qc::MG3_BitCount(qc::MG3_UpgradeMask(kind));
-	return base + (G->MOVETYPE_BOUNCE_ * F(OFS_RETURN));
+	retF = qc::MG3_BitCount(qc::MG3_UpgradeMask(kind));
+	return base + (G->MOVETYPE_BOUNCE_ * retF);
 }
 
 // vr_mg3_defs.qc:117

@@ -135,6 +135,7 @@ void dw_kami_die (Ent self)
 float dw_kami_reached (Ent self, Ent e)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::dw_kami_reached);
 	float t7 = F(87952); // (read before written on a path: the VM's slot)
 	float t6;
@@ -175,8 +176,8 @@ float dw_kami_reached (Ent self, Ent e)
 		return G->TRUE_;
 	}
 	// return vlen(VR_AI_Origin(e) - self.origin) < 64;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, e));
-	t6 = qbi::vlen(QV(OFS_RETURN) - self->origin) < 64.0f;
+	retV = qc::VR_AI_Origin(self, e);
+	t6 = qbi::vlen(retV - self->origin) < 64.0f;
 	return t6;
 }
 

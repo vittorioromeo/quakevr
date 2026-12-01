@@ -45,6 +45,7 @@ namespace qc
 float VR_SpearHeld (Ent self, float xHand)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_SpearHeld);
 	float t9 = F(87880); // (read before written on a path: the VM's slot)
 	float t4;
@@ -52,8 +53,8 @@ float VR_SpearHeld (Ent self, float xHand)
 	t4 = ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 13.0f;
 	if (QI(t4))
 	{
-		F(OFS_RETURN) = qc::VR_ADMelee_Kind((self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)));
-		t9 = F(OFS_RETURN) == G->IID_HORN_OF_CONJURING_;
+		retF = qc::VR_ADMelee_Kind((self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)));
+		t9 = retF == G->IID_HORN_OF_CONJURING_;
 	}
 	return t4 && t9;
 }

@@ -130,6 +130,7 @@ void ad_trigger_bmodel_sounds (Ent self)
 void ad_trigger_bmodel_inview ()
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_bmodel_inview);
 	float ad_play_dist, ad_play_range, ad_play_angle, t0;
 	int ad_client;
@@ -146,8 +147,8 @@ void ad_trigger_bmodel_inview ()
 		// self.ad_attachment.owner = self;
 		Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
 		// self.oldorigin = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-		QSETV3(G->self, fld::oldorigin, 509775, QV(OFS_RETURN));
+		retV = qc::ad_bmodel_origin(G->self);
+		QSETV3(G->self, fld::oldorigin, 509775, retV);
 		// setorigin(self.ad_attachment, self.oldorigin);
 		bi::setorigin (E(G->self)->ad_attachment, E(G->self)->oldorigin);
 	}
@@ -435,6 +436,7 @@ void ad_trigger_bmodel_killed ()
 void ad_trigger_bmodel_restore (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_bmodel_restore);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -475,14 +477,14 @@ void ad_trigger_bmodel_restore (Ent self)
 	}
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_nightmare(self);
+	if (retF == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_coop(self);
+	if (retF == G->TRUE_)
 	{
 		return;
 	}

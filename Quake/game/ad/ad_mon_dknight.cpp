@@ -1228,14 +1228,15 @@ void ad_dknight_stand11 ()
 void ad_dknight_stand12 (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_dknight_stand12);
 	// void() ad_dknight_stand12 =[ $stand12, ad_dknight_stand1 ] {
 	QCPP_STATE(11.0f, G->ad_dknight_stand1);
 	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
-	F(OFS_RETURN) = qbi::random();
-	if (F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
+	retF = qbi::random();
+	if (retF < G->VR_CARRY_GRIP_WINDOW_)
 	{
 		// self.ad_idlebusy = ad_TRUE;
 		self.set (&qfields::ad_idlebusy, G->TRUE_);

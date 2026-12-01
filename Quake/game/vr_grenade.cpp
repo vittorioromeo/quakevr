@@ -633,10 +633,11 @@ void VR_Grenade_Sparks (Ent g_, float xCount, float xSpeed)
 void VR_Grenade_Relight (Ent g_)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Grenade_Relight);
 	// g.vr_gren_fuse = time + VR_Grenade_Fuse();
-	F(OFS_RETURN) = qc::VR_Grenade_Fuse();
-	g_.set (&qfields::vr_gren_fuse, G->time + F(OFS_RETURN));
+	retF = qc::VR_Grenade_Fuse();
+	g_.set (&qfields::vr_gren_fuse, G->time + retF);
 	// vr_gren_fuse_last = max(vr_gren_fuse_last, g.vr_gren_fuse);
 	G->vr_gren_fuse_last = qbi::max_(G->vr_gren_fuse_last, E(g_)->vr_gren_fuse);
 	// g.vr_gren_set = TRUE;
@@ -1225,6 +1226,7 @@ void VR_Grenade_Take (Ent p, float xHand, Ent g_, Str xHow)
 void VR_Grenade_TrapHold (Ent g_)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Grenade_TrapHold);
 	float h;
 	int p;
@@ -1235,8 +1237,8 @@ void VR_Grenade_TrapHold (Ent g_)
 	h = E(g_)->vr_gren_trap_hand;
 	// vector at = VRGetEntHandPos(p, h) + VR_Grenade_PalmDir(p, h) * (VR_GREN_PALM + g.maxs_x);
 	v4 = (E(p)->handpos * float(h != G->cVR_OffHand)) + (E(p)->offhandpos * float(h == G->cVR_OffHand));
-	QSETV(OFS_RETURN, qc::VR_Grenade_PalmDir(Ent (p), h));
-	at = v4 + (QV(OFS_RETURN) * (G->VR_MELEE_GUN_LAND_ + E(g_)->maxs.x));
+	retV = qc::VR_Grenade_PalmDir(Ent (p), h);
+	at = v4 + (retV * (G->VR_MELEE_GUN_LAND_ + E(g_)->maxs.x));
 	// setorigin(g, at - (g.mins + g.maxs) * 0.5);
 	bi::setorigin (g_, at - ((E(g_)->mins + E(g_)->maxs) * 0.5f));
 	// g.velocity = VRGetEntHandVel(p, h) * VRMetersToUnits();

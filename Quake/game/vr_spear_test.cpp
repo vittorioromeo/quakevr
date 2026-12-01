@@ -63,6 +63,7 @@ float VR_SP_Flags ()
 float VR_SP_InHand (Ent p, float h)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_SP_InHand);
 	float t9 = F(85302); // (read before written on a path: the VM's slot)
 	float t4;
@@ -70,8 +71,8 @@ float VR_SP_InHand (Ent p, float h)
 	t4 = ((E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand))) == 13.0f;
 	if (QI(t4))
 	{
-		F(OFS_RETURN) = qc::VR_ADMelee_Kind((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand)));
-		t9 = F(OFS_RETURN) == G->IID_HORN_OF_CONJURING_;
+		retF = qc::VR_ADMelee_Kind((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand)));
+		t9 = retF == G->IID_HORN_OF_CONJURING_;
 	}
 	return t4 && t9;
 }

@@ -2137,12 +2137,13 @@ Ent MGH_SpawnMonster (Str class_, glm::vec3 org, glm::vec3 v0)
 void MGH_MonsterStart ()
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::MGH_MonsterStart);
 	// self.MGH_start();
 	QCALLD(E(G->self)->MGH_start);
 	// self.enemy = MGH_HordeFindTarget();
-	I(OFS_RETURN) = qc::MGH_HordeFindTarget().ofs ();
-	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	retI = qc::MGH_HordeFindTarget().ofs ();
+	game::self ().set (&qfields::enemy, Ent (retI));
 	// if(self.enemy) { self.think = FoundTarget; self.nextthink = time + 0.1; }
 	if (E(G->self)->enemy)
 	{
@@ -4254,6 +4255,7 @@ void MGH_horde_powerup_think (Ent self)
 void MGH_horde_spawn_powerup ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::MGH_horde_spawn_powerup);
 	float t0;
 	int powerup;
@@ -4264,8 +4266,8 @@ void MGH_horde_spawn_powerup ()
 		G->MGH_powerup_chance = G->MGH_DEFAULT_POWERUP_CHANCE_;
 	}
 	// if (random() < MGH_powerup_chance) // "if(1)" to guarantee powerup drop
-	F(OFS_RETURN) = qbi::random();
-	if (F(OFS_RETURN) < G->MGH_powerup_chance)
+	retF = qbi::random();
+	if (retF < G->MGH_powerup_chance)
 	{
 		// dprint("powerup chance was: ");
 		bi::dprint (QSTRS(55721, "powerup chance was: "));

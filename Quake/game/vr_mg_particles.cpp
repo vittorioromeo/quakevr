@@ -42,6 +42,7 @@ namespace qc
 void MG_particle_embers_think (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::MG_particle_embers_think);
 	float t0, t6;
 	glm::vec3 pos, speed, v0;
@@ -49,11 +50,11 @@ void MG_particle_embers_think (Ent self)
 	v0 = glm::vec3(0.0f, 0.0f, 2.0f) * qbi::random();
 	speed = v0 + glm::vec3(0.0f, 0.0f, 2.0f);
 	// speed_x = crandom() * self.velocity_x;
-	F(OFS_RETURN) = qc::crandom();
-	speed.x = F(OFS_RETURN) * self->velocity.x;
+	retF = qc::crandom();
+	speed.x = retF * self->velocity.x;
 	// speed_y = crandom() * self.velocity_y;
-	F(OFS_RETURN) = qc::crandom();
-	speed.y = F(OFS_RETURN) * self->velocity.y;
+	retF = qc::crandom();
+	speed.y = retF * self->velocity.y;
 	// speed_z = speed_z * self.velocity_z;
 	speed.z = speed.z * self->velocity.z;
 	// pos = self.origin;
@@ -249,15 +250,16 @@ void particle_tele (Ent self)
 void MG_particle_tele_fountain_think (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::MG_particle_tele_fountain_think);
 	float t3, t4;
 	glm::vec3 dir;
 	// dir_x = crandom() * self.velocity_x;
-	F(OFS_RETURN) = qc::crandom();
-	dir.x = F(OFS_RETURN) * self->velocity.x;
+	retF = qc::crandom();
+	dir.x = retF * self->velocity.x;
 	// dir_y = crandom() * self.velocity_y;
-	F(OFS_RETURN) = qc::crandom();
-	dir.y = F(OFS_RETURN) * self->velocity.y;
+	retF = qc::crandom();
+	dir.y = retF * self->velocity.y;
 	// dir_z = self.velocity_z;
 	dir.z = self->velocity.z;
 	// particle(self.origin, dir, 13, 2);

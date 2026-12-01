@@ -904,6 +904,7 @@ void player_grapple5 (Ent self, float xHand)
 void player_nail_BaseImpl (float xHand, float xOffset, float xNailAtt, game::Fn xNailFn, float xAmmoCount, game::Fn xFireFn)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::player_nail_BaseImpl);
 	float t12;
 	// if(xAmmoCount < 1 || !VRGetFireButtonPressed(xHand))
@@ -946,8 +947,8 @@ void player_nail_BaseImpl (float xHand, float xOffset, float xNailAtt, game::Fn 
 	// xFireFn(xHand, xOffset);
 	QCALLD(xFireFn, xHand, xOffset);
 	// VRSetAttackFinished(xHand, time + RuneApplyHell(0.2, self));
-	F(OFS_RETURN) = qc::RuneApplyHell(0.200000003f, G->self);
-	qc::VRSetAttackFinished(game::self (), xHand, G->time + F(OFS_RETURN));
+	retF = qc::RuneApplyHell(0.200000003f, G->self);
+	qc::VRSetAttackFinished(game::self (), xHand, G->time + retF);
 	// }
 }
 

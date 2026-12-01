@@ -563,6 +563,7 @@ s448537:
 void ad_warning_chaosmode (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_warning_chaosmode);
 	// if (!(self.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
@@ -570,8 +571,8 @@ void ad_warning_chaosmode (Ent self)
 		return;
 	}
 	// if (ad_check_randflags() == ad_TRUE) {
-	F(OFS_RETURN) = qc::ad_check_randflags();
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_randflags();
+	if (retF == G->TRUE_)
 	{
 		// sprint(self, "\n\bChaos\b mode ("); sprint(self, ftos(ad_randomflags));
 		qc::sprint(self, QSTRS(66958, "\n..... mode ("));
@@ -591,6 +592,7 @@ void ad_warning_chaosmode (Ent self)
 void ad_displaydebug_randflags (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_displaydebug_randflags);
 	float t0;
 	// if (!(self.flags & ad_FL_CLIENT)) return;
@@ -599,8 +601,8 @@ void ad_displaydebug_randflags (Ent self)
 		return;
 	}
 	// if (ad_check_randflags() == ad_FALSE) {
-	F(OFS_RETURN) = qc::ad_check_randflags();
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_check_randflags();
+	if (retF == G->cVR_OffHand)
 	{
 		// ad_centerprint(self, "Chaos System not active!\n");
 		qc::ad_centerprint(self, QSTRS(66957, "Chaos System not active!\n"));
@@ -1169,6 +1171,7 @@ void ad_displaydebug_weaponupgrades (Ent self)
 float ad_generate_randomseed ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_generate_randomseed);
 	float ad_rndcount, ad_rndloop, ad_flip_val, ad_ret_val, t0;
 	// ad_rndcount = floor(1+ (random() * 3));
@@ -1182,8 +1185,8 @@ float ad_generate_randomseed ()
 		frame.loop ();
 		if (!(ad_rndloop > 0.0f)) break;
 		// ad_ret_val = floor(ad_ret_val + (random() * (ad_RND_RANGEMAX/ad_rndcount)));
-		F(OFS_RETURN) = qbi::random();
-		ad_ret_val = qbi::floor(ad_ret_val + (F(OFS_RETURN) * (G->ad_RND_RANGEMAX / ad_rndcount)));
+		retF = qbi::random();
+		ad_ret_val = qbi::floor(ad_ret_val + (retF * (G->ad_RND_RANGEMAX / ad_rndcount)));
 		// }
 		ad_rndloop = ad_rndloop + -1.0f;
 	}
@@ -3291,10 +3294,11 @@ s451082:
 void ad_health_touchrandomizer (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_health_touchrandomizer);
 	// if (ad_check_randflags() == ad_FALSE) return;
-	F(OFS_RETURN) = qc::ad_check_randflags();
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_check_randflags();
+	if (retF == G->cVR_OffHand)
 	{
 		return;
 	}
@@ -3346,11 +3350,12 @@ void ad_health_touchrandomizer (Ent self)
 void ad_armour_touchrandomizer (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_armour_touchrandomizer);
 	float t0;
 	// if (ad_check_randflags() == ad_FALSE) return;
-	F(OFS_RETURN) = qc::ad_check_randflags();
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_check_randflags();
+	if (retF == G->cVR_OffHand)
 	{
 		return;
 	}
@@ -3405,10 +3410,11 @@ void ad_armour_touchrandomizer (Ent self)
 void ad_artifact_touchrandomizer (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_artifact_touchrandomizer);
 	// if (ad_check_randflags() == ad_FALSE) return;
-	F(OFS_RETURN) = qc::ad_check_randflags();
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_check_randflags();
+	if (retF == G->cVR_OffHand)
 	{
 		return;
 	}
@@ -3826,12 +3832,13 @@ void ad_rnd_addpoison (Ent self, float ad_rndperc)
 float ad_rnd_CheckNoQuickLoad ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_rnd_CheckNoQuickLoad);
 	// dprint("\b[RND_LOAD]\b Checking load exceptions!\n");
 	bi::dprint (QSTRS(67074, ".......... Checking load exceptions!\n"));
 	// if (ad_check_customflags(ad_savegamechaos) == ad_FALSE) return ad_FALSE;
-	F(OFS_RETURN) = qc::ad_check_customflags(G->ad_savegamechaos);
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_check_customflags(G->ad_savegamechaos);
+	if (retF == G->cVR_OffHand)
 	{
 		return 0.0f;
 	}

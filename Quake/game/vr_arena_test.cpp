@@ -6246,175 +6246,176 @@ void VR_AT5_Early ()
 void VR_AT5_Bestiary ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AT5_Bestiary);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	bool t0;
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// VR_AT_Check(VR_ARENA_ClassicKind(5, 1) == AR_SP_ZOMBIE && VR_ARENA_ClassicKind(6, 1) == AR_SP_DOG, "a dog from wave 6 at Normal");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(5.0f, 1.0f);
-	t0 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
+	retF = qc::VR_ARENA_ClassicKind(5.0f, 1.0f);
+	t0 = retF == G->VR_ATT_DAGGER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(6.0f, 1.0f);
-		t1 = F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		retF = qc::VR_ARENA_ClassicKind(6.0f, 1.0f);
+		t1 = retF == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74342, "a dog from wave 6 at Normal"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(3, 2) == AR_SP_ZOMBIE && VR_ARENA_ClassicKind(4, 2) == AR_SP_KNIGHT, "a knight from wave 4 at Normal");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(3.0f, 2.0f);
-	t0 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
+	retF = qc::VR_ARENA_ClassicKind(3.0f, 2.0f);
+	t0 = retF == G->VR_ATT_DAGGER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(4.0f, 2.0f);
-		t1 = F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		retF = qc::VR_ARENA_ClassicKind(4.0f, 2.0f);
+		t1 = retF == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74343, "a knight from wave 4 at Normal"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(7, 2) == AR_SP_KNIGHT && VR_ARENA_ClassicKind(8, 2) == AR_SP_OGRE, "an ogre from wave 8 at Normal");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(7.0f, 2.0f);
-	t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	retF = qc::VR_ARENA_ClassicKind(7.0f, 2.0f);
+	t0 = retF == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(8.0f, 2.0f);
-		t1 = F(OFS_RETURN) == G->AID_LAVA_NAILS_;
+		retF = qc::VR_ARENA_ClassicKind(8.0f, 2.0f);
+		t1 = retF == G->AID_LAVA_NAILS_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74344, "an ogre from wave 8 at Normal"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(11, 3) == AR_SP_KNIGHT && VR_ARENA_ClassicKind(12, 3) == AR_SP_FIEND, "a fiend from wave 12 at Normal");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(11.0f, 3.0f);
-	t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	retF = qc::VR_ARENA_ClassicKind(11.0f, 3.0f);
+	t0 = retF == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(12.0f, 3.0f);
-		t1 = F(OFS_RETURN) == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		retF = qc::VR_ARENA_ClassicKind(12.0f, 3.0f);
+		t1 = retF == G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74345, "a fiend from wave 12 at Normal"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(15, 3) == AR_SP_FIEND && VR_ARENA_ClassicKind(16, 3) == AR_SP_HKNIGHT, "a death knight from wave 16 at Normal");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(15.0f, 3.0f);
-	t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	retF = qc::VR_ARENA_ClassicKind(15.0f, 3.0f);
+	t0 = retF == G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(16.0f, 3.0f);
-		t1 = F(OFS_RETURN) == G->AID_PLASMA_;
+		retF = qc::VR_ARENA_ClassicKind(16.0f, 3.0f);
+		t1 = retF == G->AID_PLASMA_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74346, "a death knight from wave 16 at Normal"));
 	// VR_AT_Check(VR_ARENA_BossKind(9) == AR_SP_ENFORCER && VR_ARENA_BossKind(10) == AR_SP_OGRE, "an ogre boss from wave 10 at Normal");
-	F(OFS_RETURN) = qc::VR_ARENA_BossKind(9.0f);
-	t0 = F(OFS_RETURN) == G->TRUE_;
+	retF = qc::VR_ARENA_BossKind(9.0f);
+	t0 = retF == G->TRUE_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_BossKind(10.0f);
-		t1 = F(OFS_RETURN) == G->AID_LAVA_NAILS_;
+		retF = qc::VR_ARENA_BossKind(10.0f);
+		t1 = retF == G->AID_LAVA_NAILS_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74347, "an ogre boss from wave 10 at Normal"));
 	// VR_AT_Check(VR_ARENA_BossKind(15) == AR_SP_OGRE && VR_ARENA_BossKind(16) == AR_SP_HKNIGHT, "a death knight boss from wave 16 at Normal");
-	F(OFS_RETURN) = qc::VR_ARENA_BossKind(15.0f);
-	t0 = F(OFS_RETURN) == G->AID_LAVA_NAILS_;
+	retF = qc::VR_ARENA_BossKind(15.0f);
+	t0 = retF == G->AID_LAVA_NAILS_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_BossKind(16.0f);
-		t1 = F(OFS_RETURN) == G->AID_PLASMA_;
+		retF = qc::VR_ARENA_BossKind(16.0f);
+		t1 = retF == G->AID_PLASMA_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74348, "a death knight boss from wave 16 at Normal"));
 	// VR_AT_SetSkill(3);
 	qc::VR_AT_SetSkill(3.0f);
 	// VR_AT_Check(VR_ARENA_ClassicKind(1, 1) == AR_SP_ZOMBIE && VR_ARENA_ClassicKind(2, 1) == AR_SP_DOG, "a dog from wave 2 at Nightmare");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(1.0f, 1.0f);
-	t0 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
+	retF = qc::VR_ARENA_ClassicKind(1.0f, 1.0f);
+	t0 = retF == G->VR_ATT_DAGGER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(2.0f, 1.0f);
-		t1 = F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		retF = qc::VR_ARENA_ClassicKind(2.0f, 1.0f);
+		t1 = retF == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74349, "a dog from wave 2 at Nightmare"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(3, 2) == AR_SP_KNIGHT && VR_ARENA_ClassicKind(4, 2) == AR_SP_OGRE, "a knight from wave 2 and an ogre from wave 4 at Nightmare")
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(3.0f, 2.0f);
-	t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	retF = qc::VR_ARENA_ClassicKind(3.0f, 2.0f);
+	t0 = retF == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(4.0f, 2.0f);
-		t1 = F(OFS_RETURN) == G->AID_LAVA_NAILS_;
+		retF = qc::VR_ARENA_ClassicKind(4.0f, 2.0f);
+		t1 = retF == G->AID_LAVA_NAILS_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74350, "a knight from wave 2 and an ogre from wave 4 at Nightmare"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(7, 3) == AR_SP_KNIGHT && VR_ARENA_ClassicKind(8, 3) == AR_SP_FIEND, "a fiend from wave 8 at Nightmare");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(7.0f, 3.0f);
-	t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	retF = qc::VR_ARENA_ClassicKind(7.0f, 3.0f);
+	t0 = retF == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(8.0f, 3.0f);
-		t1 = F(OFS_RETURN) == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		retF = qc::VR_ARENA_ClassicKind(8.0f, 3.0f);
+		t1 = retF == G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74351, "a fiend from wave 8 at Nightmare"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(11, 3) == AR_SP_FIEND && VR_ARENA_ClassicKind(12, 3) == AR_SP_HKNIGHT, "a death knight from wave 12 at Nightmare");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(11.0f, 3.0f);
-	t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	retF = qc::VR_ARENA_ClassicKind(11.0f, 3.0f);
+	t0 = retF == G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(12.0f, 3.0f);
-		t1 = F(OFS_RETURN) == G->AID_PLASMA_;
+		retF = qc::VR_ARENA_ClassicKind(12.0f, 3.0f);
+		t1 = retF == G->AID_PLASMA_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74352, "a death knight from wave 12 at Nightmare"));
 	// VR_AT_Check(VR_ARENA_BossKind(5) == AR_SP_ENFORCER && VR_ARENA_BossKind(6) == AR_SP_OGRE, "an ogre boss from wave 6 at Nightmare");
-	F(OFS_RETURN) = qc::VR_ARENA_BossKind(5.0f);
-	t0 = F(OFS_RETURN) == G->TRUE_;
+	retF = qc::VR_ARENA_BossKind(5.0f);
+	t0 = retF == G->TRUE_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_BossKind(6.0f);
-		t1 = F(OFS_RETURN) == G->AID_LAVA_NAILS_;
+		retF = qc::VR_ARENA_BossKind(6.0f);
+		t1 = retF == G->AID_LAVA_NAILS_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74353, "an ogre boss from wave 6 at Nightmare"));
 	// VR_AT_Check(VR_ARENA_BossKind(11) == AR_SP_OGRE && VR_ARENA_BossKind(12) == AR_SP_HKNIGHT, "a death knight boss from wave 12 at Nightmare");
-	F(OFS_RETURN) = qc::VR_ARENA_BossKind(11.0f);
-	t0 = F(OFS_RETURN) == G->AID_LAVA_NAILS_;
+	retF = qc::VR_ARENA_BossKind(11.0f);
+	t0 = retF == G->AID_LAVA_NAILS_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_BossKind(12.0f);
-		t1 = F(OFS_RETURN) == G->AID_PLASMA_;
+		retF = qc::VR_ARENA_BossKind(12.0f);
+		t1 = retF == G->AID_PLASMA_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74354, "a death knight boss from wave 12 at Nightmare"));
 	// VR_AT_SetSkill(0);
 	qc::VR_AT_SetSkill(0.0f);
 	// VR_AT_Check(VR_ARENA_ClassicKind(8, 1) == AR_SP_ZOMBIE && VR_ARENA_ClassicKind(9, 1) == AR_SP_DOG, "a dog not before wave 9 at Easy");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(8.0f, 1.0f);
-	t0 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
+	retF = qc::VR_ARENA_ClassicKind(8.0f, 1.0f);
+	t0 = retF == G->VR_ATT_DAGGER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(9.0f, 1.0f);
-		t1 = F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		retF = qc::VR_ARENA_ClassicKind(9.0f, 1.0f);
+		t1 = retF == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74355, "a dog not before wave 9 at Easy"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(3, 2) == AR_SP_ZOMBIE && VR_ARENA_ClassicKind(7, 2) == AR_SP_KNIGHT, "a knight from wave 7 at Easy");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(3.0f, 2.0f);
-	t0 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
+	retF = qc::VR_ARENA_ClassicKind(3.0f, 2.0f);
+	t0 = retF == G->VR_ATT_DAGGER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(7.0f, 2.0f);
-		t1 = F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		retF = qc::VR_ARENA_ClassicKind(7.0f, 2.0f);
+		t1 = retF == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74356, "a knight from wave 7 at Easy"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(10, 2) == AR_SP_KNIGHT && VR_ARENA_ClassicKind(11, 2) == AR_SP_OGRE, "an ogre not before wave 11 at Easy");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(10.0f, 2.0f);
-	t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	retF = qc::VR_ARENA_ClassicKind(10.0f, 2.0f);
+	t0 = retF == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(11.0f, 2.0f);
-		t1 = F(OFS_RETURN) == G->AID_LAVA_NAILS_;
+		retF = qc::VR_ARENA_ClassicKind(11.0f, 2.0f);
+		t1 = retF == G->AID_LAVA_NAILS_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74357, "an ogre not before wave 11 at Easy"));
 	// VR_AT_Check(VR_ARENA_ClassicKind(18, 3) == AR_SP_FIEND && VR_ARENA_ClassicKind(19, 3) == AR_SP_HKNIGHT, "a death knight not before wave 19 at Easy");
-	F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(18.0f, 3.0f);
-	t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	retF = qc::VR_ARENA_ClassicKind(18.0f, 3.0f);
+	t0 = retF == G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_ClassicKind(19.0f, 3.0f);
-		t1 = F(OFS_RETURN) == G->AID_PLASMA_;
+		retF = qc::VR_ARENA_ClassicKind(19.0f, 3.0f);
+		t1 = retF == G->AID_PLASMA_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74358, "a death knight not before wave 19 at Easy"));
 	// VR_AT_Check(VR_ARENA_BossKind(12) == AR_SP_ENFORCER && VR_ARENA_BossKind(13) == AR_SP_OGRE, "an ogre boss not before wave 13 at Easy");
-	F(OFS_RETURN) = qc::VR_ARENA_BossKind(12.0f);
-	t0 = F(OFS_RETURN) == G->TRUE_;
+	retF = qc::VR_ARENA_BossKind(12.0f);
+	t0 = retF == G->TRUE_;
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ARENA_BossKind(13.0f);
-		t1 = F(OFS_RETURN) == G->AID_LAVA_NAILS_;
+		retF = qc::VR_ARENA_BossKind(13.0f);
+		t1 = retF == G->AID_LAVA_NAILS_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74359, "an ogre boss not before wave 13 at Easy"));
 	// dprint("arena: t5 boss kinds: an ogre boss from wave 13 / 10 / 6 and a death knight boss from wave 19 / 16 / 12 (Easy Normal Nightmare)\n");
@@ -9418,6 +9419,7 @@ void VR_AT10_Cell (float xWave, float xBoss, float xBossWave)
 void VR_AT10_Gates ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AT10_Gates);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	bool t0;
@@ -9462,8 +9464,8 @@ void VR_AT10_Gates ()
 	if (t0)
 	{
 		// VR_ARENA_ArmourChance(40) == AR_ARM_CAP, "Normal: 0 at 3, 10% at 4, 34% at 12, 58% at 20, the cap by 40");
-		F(OFS_RETURN) = qc::VR_ARENA_ArmourChance(40.0f);
-		t1 = F(OFS_RETURN) == G->VR_SKEWER_HILT_;
+		retF = qc::VR_ARENA_ArmourChance(40.0f);
+		t1 = retF == G->VR_SKEWER_HILT_;
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTRS(74578, "Normal: 0 at 3, 10% at 4, 34% at 12, 58% at 20, the cap by 4..."));
 	// VR_AT_Check(VR_ARENA_ArmourBest(11) == 1 && VR_ARENA_ArmourBest(12) == 2 && VR_ARENA_ArmourBest(21) == 2 && VR_ARENA_ArmourBest(22) == 3, "Normal: yellow from 1

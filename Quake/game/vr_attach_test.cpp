@@ -345,12 +345,13 @@ float VR_AT_OffHolds (Ent p)
 float VR_AT_OffEmpty (Ent p)
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AT_OffEmpty);
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_Carry_Held(p, cVR_OffHand) == world && (vr_at_kind != VR_ATT_DAGGER || VRIsHandEmpty(p, cVR_OffHand));
-	I(OFS_RETURN) = qc::VR_Carry_Held(p, G->cVR_OffHand).ofs ();
-	t0 = I(OFS_RETURN) == G->world.ofs ();
+	retI = qc::VR_Carry_Held(p, G->cVR_OffHand).ofs ();
+	t0 = retI == G->world.ofs ();
 	if (QI(t0))
 	{
 		t1 = G->vr_at_kind != G->VR_ATT_DAGGER_ || qc::VRIsHandEmpty(p, G->cVR_OffHand);

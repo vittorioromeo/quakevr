@@ -590,6 +590,7 @@ void VR_AGG_Drop (Ent g_)
 float VR_AGG_ReadReach ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AGG_ReadReach);
 	float t0, t1, t2;
 	// if(vr_agg_reach_at != time)
@@ -601,10 +602,10 @@ float VR_AGG_ReadReach ()
 		// max(max(VR_AGG_Mult(VR_AGG_CAT_MELEE, VR_AGG_M_RANGE), VR_AGG_Mult(VR_AGG_CAT_GUN, VR_AGG_M_RANGE)),
 		t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_windup_range);
 		t1 = qc::VR_AGG_Mult(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		F(OFS_RETURN) = qc::VR_AGG_Mult(G->TRUE_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		F(OFS_RETURN) = qbi::max_(t1, F(OFS_RETURN));
+		retF = qc::VR_AGG_Mult(G->TRUE_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		retF = qbi::max_(t1, retF);
 		// max(VR_AGG_Mult(VR_AGG_CAT_PROP, VR_AGG_M_RANGE), VR_AGG_Mult(VR_AGG_CAT_FIST, VR_AGG_M_RANGE)));
-		t1 = F(OFS_RETURN);
+		t1 = retF;
 		t2 = qc::VR_AGG_Mult(G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		G->vr_agg_reach = t0 * qbi::max_(t1, qbi::max_(t2, qc::VR_AGG_Mult(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_)));
 	}

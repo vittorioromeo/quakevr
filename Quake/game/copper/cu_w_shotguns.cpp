@@ -55,13 +55,14 @@ glm::vec3 cu_SpreadVector (glm::vec3 cu_dir, glm::vec3 cu_spread)
 glm::vec3 cu_BulletImpact (float cu_damage, glm::vec3 cu_dir)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_BulletImpact);
 	glm::vec3 cu_vel, cu_org, v0;
 	// cu_vel = normalize(cu_dir + v_up*cu_crandom() + v_right*cu_crandom());
-	F(OFS_RETURN) = qc::cu_crandom();
-	v0 = cu_dir + (G->v_up * F(OFS_RETURN));
-	F(OFS_RETURN) = qc::cu_crandom();
-	cu_vel = qbi::normalize(v0 + (G->v_right * F(OFS_RETURN)));
+	retF = qc::cu_crandom();
+	v0 = cu_dir + (G->v_up * retF);
+	retF = qc::cu_crandom();
+	cu_vel = qbi::normalize(v0 + (G->v_right * retF));
 	// cu_vel = cu_vel + 2*trace_plane_normal;
 	cu_vel = cu_vel + (2.0f * G->trace_plane_normal);
 	// cu_org = trace_endpos - cu_dir*4;

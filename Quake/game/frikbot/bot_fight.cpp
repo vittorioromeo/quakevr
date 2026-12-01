@@ -963,6 +963,7 @@ glm::vec3 bot_aim_point (Ent self, Ent e)
 float bot_fire_ready (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::bot_fire_ready);
 	float t2;
 	int t0, t1;
@@ -1012,8 +1013,8 @@ float bot_fire_ready (Ent self)
 			return 0.0f;
 		}
 		// self.vr_botburst_until = time + bot_burst(self);
-		F(OFS_RETURN) = qc::bot_burst(self);
-		self.set (&qfields::vr_botburst_until, G->time + F(OFS_RETURN));
+		retF = qc::bot_burst(self);
+		self.set (&qfields::vr_botburst_until, G->time + retF);
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -1585,6 +1586,7 @@ void bot_reach_frame (glm::vec3 xChest)
 float bot_punch_pose (Ent self, glm::vec3 xChest, glm::vec3 xRest)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::bot_punch_pose);
 	float st, thrust, t0;
 	int e;
@@ -1614,8 +1616,8 @@ float bot_punch_pose (Ent self, glm::vec3 xChest, glm::vec3 xRest)
 	}
 	// float thrust = max(0.02, vlen(aim - back) / (BOT_PUNCH_SPEED * VRMetersToUnits()));
 	t0 = qbi::vlen(aim - back);
-	F(OFS_RETURN) = qc::VRMetersToUnits();
-	thrust = qbi::max_(0.0199999996f, t0 / (G->QVR_HS_RIGHT_HIP_HOLSTER_ * F(OFS_RETURN)));
+	retF = qc::VRMetersToUnits();
+	thrust = qbi::max_(0.0199999996f, t0 / (G->QVR_HS_RIGHT_HIP_HOLSTER_ * retF));
 	// vr_botfistdir = normalize(aim - back);
 	G->vr_botfistdir = qbi::normalize(aim - back);
 	// if(st < BOT_PUNCH_BACK)

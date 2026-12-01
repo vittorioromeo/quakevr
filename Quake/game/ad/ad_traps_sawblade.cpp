@@ -112,6 +112,7 @@ void ad_trap_sawblade_touch ()
 void ad_trap_sawblade_stopthink (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trap_sawblade_stopthink);
 	float ad_remaining, t0, t1;
 	glm::vec3 v0;
@@ -143,8 +144,8 @@ void ad_trap_sawblade_stopthink (Ent self)
 		self.set (&qfields::ad_rad_time, 0.0f);
 	}
 	// if (ad_CheckZeroVector(self.velocity) == ad_FALSE)
-	F(OFS_RETURN) = qc::ad_CheckZeroVector(self->velocity);
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_CheckZeroVector(self->velocity);
+	if (retF == G->cVR_OffHand)
 	{
 		// self.velocity = normalize(self.velocity) * self.speed * ad_remaining;
 		v0 = (qbi::normalize(self->velocity) * self->speed) * ad_remaining;

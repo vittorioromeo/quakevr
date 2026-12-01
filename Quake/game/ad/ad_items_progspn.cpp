@@ -172,6 +172,7 @@ void ad_item_progspawn_off (Ent ad_targ)
 void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_item_progspawn_on);
 	float t1;
 	int t0;
@@ -213,8 +214,8 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 	// ad_targ.ad_moditems = ad_spnlist.ad_moditems;
 	ad_targ.set (&qfields::ad_moditems, E(ad_spnlist)->ad_moditems);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
-	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F(OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	retF = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	if (retF == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 	{
 		// if (ad_spnlist.spawnflags & ad_ITEM_NOEFFECTS && ad_targ.ad_part_emitter)
 		t0 = QI((float)((int)E(ad_spnlist)->spawnflags & (int)G->VR_HANDGUARD_MAIN_));
@@ -256,8 +257,8 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 		// if (ad_spnlist.angles_y < 1) ad_targ.angles_y = rint(random()*359);
 		if (E(ad_spnlist)->angles.y < 1.0f)
 		{
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
-			QSETF(ad_targ, fld::angles_y, 504274, F(OFS_RETURN));
+			retF = qbi::rint(qbi::random() * 359.0f);
+			QSETF(ad_targ, fld::angles_y, 504274, retF);
 			// else ad_targ.angles = ad_spnlist.angles;
 		}
 		else

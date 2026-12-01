@@ -1931,6 +1931,7 @@ s341786:
 float VR_Dummy_AttackFrame (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Dummy_AttackFrame);
 	float wind, blow, u, t0, t1;
 	// float wind = max(1, floor(vr_dt_atks * 4 / 9));
@@ -1946,9 +1947,9 @@ float VR_Dummy_AttackFrame (Ent self)
 		u = qbi::min_(1.0f, t0);
 		// return vr_dt_atk + min(wind - 1, floor(u * wind));
 		t0 = wind - 1.0f;
-		F(OFS_RETURN) = qbi::floor(u * wind);
-		F(OFS_RETURN) = qbi::min_(t0, F(OFS_RETURN));
-		return G->vr_dt_atk + F(OFS_RETURN);
+		retF = qbi::floor(u * wind);
+		retF = qbi::min_(t0, retF);
+		return G->vr_dt_atk + retF;
 	}
 	// u = min(1, (time - self.vr_dummy_atk_start) / VR_DUMMY_FOLLOW);
 	u = qbi::min_(1.0f, (G->time - self->vr_dummy_atk_start) / G->VR_RAGDOLL_LETGO_SPARE_);

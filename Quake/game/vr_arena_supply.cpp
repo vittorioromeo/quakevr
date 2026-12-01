@@ -444,6 +444,7 @@ float VR_ARENA_ScatterCrowded (glm::vec3 f)
 float VR_ARENA_SupplyRoom (glm::vec3 f)
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_SupplyRoom);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t0;
@@ -475,8 +476,8 @@ float VR_ARENA_SupplyRoom (glm::vec3 f)
 		return 0.0f;
 	}
 	// return VR_ARENA_BoxBlocker(f + '-24 -24 0', f + '24 24 64', world) == world;
-	I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(f + glm::vec3(-24.0f, -24.0f, 0.0f), f + glm::vec3(24.0f, 24.0f, 64.0f), G->world).ofs ();
-	return I(OFS_RETURN) == G->world.ofs ();
+	retI = qc::VR_ARENA_BoxBlocker(f + glm::vec3(-24.0f, -24.0f, 0.0f), f + glm::vec3(24.0f, 24.0f, 64.0f), G->world).ofs ();
+	return retI == G->world.ofs ();
 }
 
 // vr_arena_supply.qc:159

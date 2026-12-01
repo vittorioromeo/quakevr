@@ -474,6 +474,7 @@ float ad_SpriteCount_Flame (glm::vec3 ad_waveqty)
 void ad_Launch_Flame (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, float ad_proj_size, float ad_proj_life, float ad_proj_speed)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_Launch_Flame);
 	float t0, t1;
 	// if ( !(ad_HazardProjectile_CheckLimit(ad_targ,1)) ) return;
@@ -555,8 +556,8 @@ void ad_Launch_Flame (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	if (ad_proj_size <= 0.0f)
 	{
 		// ad_newmis.lip = random();
-		F(OFS_RETURN) = qbi::random();
-		G->ad_newmis.set (&qfields::lip, F(OFS_RETURN));
+		retF = qbi::random();
+		G->ad_newmis.set (&qfields::lip, retF);
 		// if (ad_newmis.lip < 0.2) ad_proj_size = ad_FLAME_MED;
 		if (E(G->ad_newmis)->lip < 0.200000003f)
 		{
@@ -627,9 +628,9 @@ void ad_Launch_Flame (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	}
 	bi::setsize (G->ad_newmis, E(G->ad_newmis)->ad_bbmins, E(G->ad_newmis)->ad_bbmaxs);
 	// ad_newmis.ad_walkframe = rint(random() * ad_FRAME_FLAME);
-	F(OFS_RETURN) = qbi::random();
-	F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * G->VR_GRAB_GRENADE_POUCH_);
-	G->ad_newmis.set (&qfields::ad_walkframe, F(OFS_RETURN));
+	retF = qbi::random();
+	retF = qbi::rint(retF * G->VR_GRAB_GRENADE_POUCH_);
+	G->ad_newmis.set (&qfields::ad_walkframe, retF);
 	// if (ad_newmis.ad_walkframe >= ad_FRAME_FLAME) ad_newmis.ad_walkframe = 0;
 	if (E(G->ad_newmis)->ad_walkframe >= G->VR_GRAB_GRENADE_POUCH_)
 	{
@@ -642,8 +643,8 @@ void ad_Launch_Flame (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	// ad_newmis.avelocity = '0 0 0';
 	G->ad_newmis.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ad_newmis.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	G->ad_newmis.set (&qfields::lip, F(OFS_RETURN));
+	retF = qbi::random();
+	G->ad_newmis.set (&qfields::lip, retF);
 	// if (ad_newmis.lip < 0.25) ad_newmis.noise = "ambience/flames1.wav";
 	if (E(G->ad_newmis)->lip < 0.25f)
 	{

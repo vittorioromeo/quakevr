@@ -389,6 +389,7 @@ float VR_Disarm_Add (Ent h, float amount, glm::vec3 dir)
 float VR_Disarm_Roll (Ent h, float scale)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Disarm_Roll);
 	float need, acc, chance;
 	int t0;
@@ -424,9 +425,9 @@ float VR_Disarm_Roll (Ent h, float scale)
 	if (G->vr_disarm_r >= chance)
 	{
 		// h.vr_ags_cool = time + max(0, cvar_hget(cvarh_vr_agrunt_shotdisarm_cooldown));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_cooldown);
-		F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-		h.set (&qfields::vr_ags_cool, G->time + F(OFS_RETURN));
+		retF = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_cooldown);
+		retF = qbi::max_(0.0f, retF);
+		h.set (&qfields::vr_ags_cool, G->time + retF);
 		// return FALSE;
 		return 0.0f;
 	}

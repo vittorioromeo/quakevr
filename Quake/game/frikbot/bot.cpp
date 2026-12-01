@@ -720,6 +720,7 @@ void ClientInRankings ()
 void ClientDisconnected (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ClientDisconnected);
 	// if(player_head == self)
 	if (G->player_head == self)
@@ -740,8 +741,8 @@ void ClientDisconnected (Ent self)
 		self->_last.set (&qfields::_next, self->_next);
 	}
 	// active_clients = active_clients - (active_clients & ClientBitFlag(self.b_clientno));
-	F(OFS_RETURN) = qc::ClientBitFlag(self->b_clientno);
-	G->active_clients = G->active_clients - (float)((int)G->active_clients & (int)F(OFS_RETURN));
+	retF = qc::ClientBitFlag(self->b_clientno);
+	G->active_clients = G->active_clients - (float)((int)G->active_clients & (int)retF);
 	// };
 }
 
@@ -1145,6 +1146,7 @@ float ClientBitFlag (float clientno)
 float ClientNextAvailable ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ClientNextAvailable);
 	float clientno;
 	// clientno = max_clients;
@@ -1157,8 +1159,8 @@ s428544:
 		// clientno = clientno - 1;
 		clientno = clientno - 1.0f;
 		// if(!(active_clients & ClientBitFlag(clientno)))
-		F(OFS_RETURN) = qc::ClientBitFlag(clientno);
-		if (QI((float)((int)G->active_clients & (int)F(OFS_RETURN)))) goto s428544;
+		retF = qc::ClientBitFlag(clientno);
+		if (QI((float)((int)G->active_clients & (int)retF))) goto s428544;
 		// return clientno;
 		return clientno;
 	}
@@ -1428,6 +1430,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 void BotDisconnect (Ent bot)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::BotDisconnect);
 	int h;
 	// uself = self;
@@ -1436,8 +1439,8 @@ void BotDisconnect (Ent bot)
 	// bot_count = bot_count - 1;
 	G->bot_count = G->bot_count - 1.0f;
 	// current_bots = current_bots - (current_bots & ClientBitFlag(self.b_num - 1));
-	F(OFS_RETURN) = qc::ClientBitFlag(E(G->self)->b_num - 1.0f);
-	G->current_bots = G->current_bots - (float)((int)G->current_bots & (int)F(OFS_RETURN));
+	retF = qc::ClientBitFlag(E(G->self)->b_num - 1.0f);
+	G->current_bots = G->current_bots - (float)((int)G->current_bots & (int)retF);
 	// h = ftos(current_bots);
 	h = bi::ftos (G->current_bots).id ();
 	// cvar_set("scratch1", h);
@@ -1474,8 +1477,8 @@ void BotDisconnect (Ent bot)
 		// UpdateClient(self);
 		qc::UpdateClient(G->self);
 		// active_clients = active_clients - (active_clients & ClientBitFlag(self.b_clientno));
-		F(OFS_RETURN) = qc::ClientBitFlag(E(G->self)->b_clientno);
-		G->active_clients = G->active_clients - (float)((int)G->active_clients & (int)F(OFS_RETURN));
+		retF = qc::ClientBitFlag(E(G->self)->b_clientno);
+		G->active_clients = G->active_clients - (float)((int)G->active_clients & (int)retF);
 		// self.b_clientno = -1;
 		game::self ().set (&qfields::b_clientno, -1.0f);
 	}

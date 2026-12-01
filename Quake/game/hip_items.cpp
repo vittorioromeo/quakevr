@@ -1302,6 +1302,7 @@ targets enemies in vicinity and fires at them
 void trap_tesla_coil (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::trap_tesla_coil);
 	float t0;
 	// precache_sound("misc/tesla.wav");
@@ -1354,8 +1355,8 @@ void trap_tesla_coil (Ent self)
 		self.set (&qfields::delay, -1.0f);
 	}
 	// self.nextthink = time + random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::nextthink, G->time + F(OFS_RETURN));
+	retF = qbi::random();
+	self.set (&qfields::nextthink, G->time + retF);
 	// self.think = trap_tesla_think;
 	self.set (&qfields::think, G->trap_tesla_think);
 	// self.lastvictim = world;

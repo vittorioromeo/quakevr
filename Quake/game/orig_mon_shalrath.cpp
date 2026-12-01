@@ -714,6 +714,7 @@ void shalrath_die (Ent self)
 void ShalMissile (Ent self)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ShalMissile);
 	float dist, flytime, t0;
 	int missile;
@@ -728,8 +729,8 @@ void ShalMissile (Ent self)
 	v0 = qc::VR_AI_Origin(self, self->enemy) + glm::vec3(0.0f, 0.0f, 10.0f);
 	dir = qbi::normalize(v0 - self->origin);
 	// dist = vlen(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
-	dist = qbi::vlen(QV(OFS_RETURN) - self->origin);
+	retV = qc::VR_AI_Origin(self, self->enemy);
+	dist = qbi::vlen(retV - self->origin);
 	// flytime = dist * 0.002;
 	flytime = dist * 0.00200000009f;
 	// if(flytime < 0.1)

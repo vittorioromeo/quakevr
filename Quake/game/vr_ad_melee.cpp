@@ -416,6 +416,7 @@ void VR_ADMelee_Drop (Ent self)
 void VR_Flail_Rattle (Ent p, float, float xSpeed)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Flail_Rattle);
 	// if(!cvar_hget(cvarh_vr_flail_rattle) || !cvar_hget(cvarh_vr_ad_mounted))
 	if (!qbi::cvar_hget(G->cvarh_vr_flail_rattle) || !qbi::cvar_hget(G->cvarh_vr_ad_mounted))
@@ -426,9 +427,9 @@ void VR_Flail_Rattle (Ent p, float, float xSpeed)
 	// vr_flail_rattles++;
 	G->vr_flail_rattles = G->vr_flail_rattles + 1.0f;
 	// sound(p, CHAN_AUTO, VR_FLAIL_RATTLE, min(1, cvar_hget(cvarh_vr_flail_rattle) * (0.25 + xSpeed / 25)), ATTN_NORM);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flail_rattle);
-	F(OFS_RETURN) = qbi::min_(1.0f, F(OFS_RETURN) * (0.25f + (xSpeed / 25.0f)));
-	qc::sound(p, G->cVR_OffHand, Str (G->VR_FLAIL_RATTLE_), F(OFS_RETURN), G->TRUE_);
+	retF = qbi::cvar_hget(G->cvarh_vr_flail_rattle);
+	retF = qbi::min_(1.0f, retF * (0.25f + (xSpeed / 25.0f)));
+	qc::sound(p, G->cVR_OffHand, Str (G->VR_FLAIL_RATTLE_), retF, G->TRUE_);
 	// };
 }
 
@@ -624,6 +625,7 @@ void VR_Flail_Hit (Ent p, float xHand, Ent t, glm::vec3 xAt, glm::vec3 xDir, flo
 float VR_FlailHead_IsFlail (Ent w)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FlailHead_IsFlail);
 	float t1 = F(86836); // (read before written on a path: the VM's slot)
 	int t0;
@@ -636,8 +638,8 @@ float VR_FlailHead_IsFlail (Ent w)
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_ADMelee_Kind(E(w)->weaponflags);
-		t1 = F(OFS_RETURN) == G->IID_WETSUIT_;
+		retF = qc::VR_ADMelee_Kind(E(w)->weaponflags);
+		t1 = retF == G->IID_WETSUIT_;
 	}
 	return QF(t0) && t1;
 }

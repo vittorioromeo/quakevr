@@ -385,6 +385,7 @@ void VR_FlatGrenade_Cancel (Ent self, Str xWhy)
 float VR_FlatGrenade_OnGrip (Ent self, float xHand)
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FlatGrenade_OnGrip);
 	float t11 = F(77511); // (read before written on a path: the VM's slot)
 	float t16 = F(82287); // (read before written on a path: the VM's slot)
@@ -405,8 +406,8 @@ float VR_FlatGrenade_OnGrip (Ent self, float xHand)
 	if (QI(t3))
 	{
 		// VR_Carry_Held(self, xHand) == world;
-		I(OFS_RETURN) = qc::VR_Carry_Held(self, xHand).ofs ();
-		t16 = I(OFS_RETURN) == G->world.ofs ();
+		retI = qc::VR_Carry_Held(self, xHand).ofs ();
+		t16 = retI == G->world.ofs ();
 	}
 	return t3 && t16;
 }
@@ -3125,6 +3126,7 @@ float VR_FlatThrow_Guides (Ent p, float xHand)
 float VR_FlatThrow_StillHeld (Ent self)
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FlatThrow_StillHeld);
 	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	float t10 = F(82462); // (read before written on a path: the VM's slot)
@@ -3152,8 +3154,8 @@ float VR_FlatThrow_StillHeld (Ent self)
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			I(OFS_RETURN) = qc::VR_Carry_Held(self, self->vr_flatgren_hand).ofs ();
-			t1 = I(OFS_RETURN) == self->vr_flatgren_ent.ofs ();
+			retI = qc::VR_Carry_Held(self, self->vr_flatgren_hand).ofs ();
+			t1 = retI == self->vr_flatgren_ent.ofs ();
 		}
 		return t0 && t1;
 	}
@@ -3179,12 +3181,12 @@ float VR_FlatThrow_StillHeld (Ent self)
 		if (QI(t0))
 		{
 			// (VR_FlatGrab_Held(self, cVR_OffHand) == self.vr_flatthrow_ent || VR_FlatGrab_Held(self, cVR_MainHand) == self.vr_flatthrow_ent);
-			I(OFS_RETURN) = qc::VR_FlatGrab_Held(self, G->cVR_OffHand).ofs ();
-			t1 = I(OFS_RETURN) == self->vr_flatthrow_ent.ofs ();
+			retI = qc::VR_FlatGrab_Held(self, G->cVR_OffHand).ofs ();
+			t1 = retI == self->vr_flatthrow_ent.ofs ();
 			if (!QI(t1))
 			{
-				I(OFS_RETURN) = qc::VR_FlatGrab_Held(self, G->TRUE_).ofs ();
-				t2 = QI(I(OFS_RETURN) == self->vr_flatthrow_ent.ofs ());
+				retI = qc::VR_FlatGrab_Held(self, G->TRUE_).ofs ();
+				t2 = QI(retI == self->vr_flatthrow_ent.ofs ());
 			}
 			t1 = t1 || QF(t2);
 		}
@@ -3197,8 +3199,8 @@ float VR_FlatThrow_StillHeld (Ent self)
 		t0 = self->vr_flatthrow_ent != G->world;
 		if (QI(t0))
 		{
-			I(OFS_RETURN) = qc::VR_Carry_Held(self, h).ofs ();
-			t1 = I(OFS_RETURN) == self->vr_flatthrow_ent.ofs ();
+			retI = qc::VR_Carry_Held(self, h).ofs ();
+			t1 = retI == self->vr_flatthrow_ent.ofs ();
 		}
 		return t0 && t1;
 	}
@@ -3421,6 +3423,7 @@ void VR_FlatThrow_Aim (Ent self)
 void VR_FlatThrow_WatchHit ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FlatThrow_WatchHit);
 	float t0;
 	int t;
@@ -3456,15 +3459,15 @@ void VR_FlatThrow_WatchHit ()
 		return;
 	}
 	// vector fall = vr_flatthrow_hitvel - '0 0 1' * (VR_Throw_Gravity() * frametime);
-	F(OFS_RETURN) = qc::VR_Throw_Gravity();
-	fall = G->vr_flatthrow_hitvel - (glm::vec3(0.0f, 0.0f, 1.0f) * (F(OFS_RETURN) * G->frametime));
+	retF = qc::VR_Throw_Gravity();
+	fall = G->vr_flatthrow_hitvel - (glm::vec3(0.0f, 0.0f, 1.0f) * (retF * G->frametime));
 	// if(vlen(t.velocity - fall) > 100 || VR_AxeStick_IsStuck(t))
 	t0 = qbi::vlen(E(t)->velocity - fall) > 100.0f;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_AxeStick_IsStuck(Ent (t));
+		retF = qc::VR_AxeStick_IsStuck(Ent (t));
 	}
-	if (t0 || F(OFS_RETURN))
+	if (t0 || retF)
 	{
 		// dprint(sprintf("flat throw: first hit at %v (%s)\n", t.origin, t.classname));
 		bi::dprint (bi::sprintf (QSTRS(57542, "flat throw: first hit at %v (%s)\n"), E(t)->origin, E(t)->classname.bits ()));

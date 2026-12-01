@@ -556,6 +556,7 @@ void VR_Knockdown_EaseDummy (Ent self)
 void VR_Knockdown_Reverse (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Knockdown_Reverse);
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float t0;
@@ -603,8 +604,8 @@ void VR_Knockdown_Reverse (Ent self)
 	// self.think = VR_Knockdown_Reverse;
 	self.set (&qfields::think, G->VR_Knockdown_Reverse);
 	// self.nextthink = time + VR_Knockdown_Interval();
-	F(OFS_RETURN) = qc::VR_Knockdown_Interval(self);
-	self.set (&qfields::nextthink, G->time + F(OFS_RETURN));
+	retF = qc::VR_Knockdown_Interval(self);
+	self.set (&qfields::nextthink, G->time + retF);
 	// };
 }
 
@@ -612,6 +613,7 @@ void VR_Knockdown_Reverse (Ent self)
 void VR_Knockdown_Step ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Knockdown_Step);
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float t0, t2;
@@ -672,8 +674,8 @@ void VR_Knockdown_Step ()
 	// self.think = VR_Knockdown_Step;
 	game::self ().set (&qfields::think, G->VR_Knockdown_Step);
 	// self.nextthink = time + VR_Knockdown_Interval();
-	F(OFS_RETURN) = qc::VR_Knockdown_Interval(game::self ());
-	game::self ().set (&qfields::nextthink, G->time + F(OFS_RETURN));
+	retF = qc::VR_Knockdown_Interval(game::self ());
+	game::self ().set (&qfields::nextthink, G->time + retF);
 	// };
 }
 
@@ -772,6 +774,7 @@ void VR_Knockdown_Afoot (Ent self, game::Str xWhat)
 void VR_Knockdown_Stand (float xWhich)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Knockdown_Stand);
 	float ternary, ternary_77501, t1;
 	int t0;
@@ -834,8 +837,8 @@ void VR_Knockdown_Stand (float xWhich)
 	// self.think = VR_Knockdown_Reverse;
 	game::self ().set (&qfields::think, G->VR_Knockdown_Reverse);
 	// self.nextthink = time + VR_Knockdown_Interval();
-	F(OFS_RETURN) = qc::VR_Knockdown_Interval(game::self ());
-	game::self ().set (&qfields::nextthink, G->time + F(OFS_RETURN));
+	retF = qc::VR_Knockdown_Interval(game::self ());
+	game::self ().set (&qfields::nextthink, G->time + retF);
 	// };
 }
 

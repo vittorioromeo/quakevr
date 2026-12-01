@@ -496,12 +496,13 @@ glm::vec3 VR_AG_DazzleTurn (glm::vec3 v, glm::vec3 turn)
 glm::vec3 VR_AG_ShieldPole (Ent g_, glm::vec3 face)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AG_ShieldPole);
 	float r, c;
 	glm::vec3 pole, tw, a, v0, v1;
 	// vector pole = normalize(VR_AG_SHIELD_POLE + VR_AG_DazzleTweak(g, VR_AG_DZT_ELBOW));
-	QSETV(OFS_RETURN, qc::VR_AG_DazzleTweak(g_, G->VR_ATT_DAGGER_));
-	pole = qbi::normalize(G->VR_AG_SHIELD_POLE_ + QV(OFS_RETURN));
+	retV = qc::VR_AG_DazzleTweak(g_, G->VR_ATT_DAGGER_);
+	pole = qbi::normalize(G->VR_AG_SHIELD_POLE_ + retV);
 	// vector tw = VR_AG_DazzleTweak(g, VR_AG_DZT_TWIST);
 	tw = qc::VR_AG_DazzleTweak(g_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(tw_x != 0)

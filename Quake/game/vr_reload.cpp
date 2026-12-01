@@ -236,16 +236,17 @@ void VR_Reload_Precache ()
 float VR_Reload_Immersive ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Reload_Immersive);
 	float t1 = F(79471); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_Reload_BestMode() == QVR_RELOADMODE_IMMERSIVE && getWeaponMode() == QVR_WEAPONMODE_IMMERSIVE;
-	F(OFS_RETURN) = qc::VR_Reload_BestMode();
-	t0 = F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	retF = qc::VR_Reload_BestMode();
+	t0 = retF == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::getWeaponMode();
-		t1 = F(OFS_RETURN) == G->cVR_OffHand;
+		retF = qc::getWeaponMode();
+		t1 = retF == G->cVR_OffHand;
 	}
 	return t0 && t1;
 }
@@ -254,16 +255,17 @@ float VR_Reload_Immersive ()
 float VR_Reload_ImmersiveFor (float xWeapon)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Reload_ImmersiveFor);
 	float t1 = F(79471); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_Reload_ModeOf(xWeapon) == QVR_RELOADMODE_IMMERSIVE && getWeaponMode() == QVR_WEAPONMODE_IMMERSIVE;
-	F(OFS_RETURN) = qc::VR_Reload_ModeOf(xWeapon);
-	t0 = F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	retF = qc::VR_Reload_ModeOf(xWeapon);
+	t0 = retF == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::getWeaponMode();
-		t1 = F(OFS_RETURN) == G->cVR_OffHand;
+		retF = qc::getWeaponMode();
+		t1 = retF == G->cVR_OffHand;
 	}
 	return t0 && t1;
 }

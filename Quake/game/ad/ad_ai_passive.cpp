@@ -354,6 +354,7 @@ void ad_trigger_monsterpassivestate_use ()
 void ad_trigger_monsterpassivestate (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_monsterpassivestate);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -378,14 +379,14 @@ void ad_trigger_monsterpassivestate (Ent self)
 		self.set (&qfields::state, 0.0f);
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_nightmare(self);
+	if (retF == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_coop(self);
+	if (retF == G->TRUE_)
 	{
 		return;
 	}

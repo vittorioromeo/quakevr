@@ -977,6 +977,7 @@ float cu_light_candle_check_bob (Ent self)
 void cu_light_candle_group_off (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_light_candle_group_off);
 	int cu_c;
 	// cu_c = self;
@@ -984,8 +985,8 @@ void cu_light_candle_group_off (Ent self)
 	// cu_c.frame = cu_not(cu_c.frame, 1);
 s808010:
 	frame.loop ();
-	F(OFS_RETURN) = qc::cu_not(E(cu_c)->frame, 1.0f);
-	Ent (cu_c).set (&qfields::frame, F(OFS_RETURN));
+	retF = qc::cu_not(E(cu_c)->frame, 1.0f);
+	Ent (cu_c).set (&qfields::frame, retF);
 	// cu_c = cu_c.cu_buddy;
 	cu_c = E(cu_c)->cu_buddy.ofs ();
 	// } while (cu_c != self && cu_c != world);

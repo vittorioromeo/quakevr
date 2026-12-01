@@ -665,6 +665,7 @@ s812667:
 void cu_void_lock (Ent self, float cu_unlock)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_void_lock);
 	float t0;
 	// if (cu_unlock)
@@ -680,12 +681,12 @@ void cu_void_lock (Ent self, float cu_unlock)
 		self.set (&qfields::flags, qc::cu_not(self->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// self.enemy.flags = cu_not(self.enemy.flags, cu_CFL_LOCKED);
 		t0 = self->enemy.bits ();
-		F(OFS_RETURN) = qc::cu_not(E(self->enemy)->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		Ent (QI(t0)).set (&qfields::flags, F(OFS_RETURN));
+		retF = qc::cu_not(E(self->enemy)->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		Ent (QI(t0)).set (&qfields::flags, retF);
 		// self.cu_buddy.flags = cu_not(self.cu_buddy.flags, cu_CFL_LOCKED);
 		t0 = self->cu_buddy.bits ();
-		F(OFS_RETURN) = qc::cu_not(E(self->cu_buddy)->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		Ent (QI(t0)).set (&qfields::flags, F(OFS_RETURN));
+		retF = qc::cu_not(E(self->cu_buddy)->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		Ent (QI(t0)).set (&qfields::flags, retF);
 		// }
 		return;
 	}

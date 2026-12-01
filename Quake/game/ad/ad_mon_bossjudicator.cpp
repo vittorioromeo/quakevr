@@ -1940,6 +1940,7 @@ void ad_judge_fireflameline (Ent self)
 void ad_judge_flameline ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_judge_flameline);
 	float t0;
 	// if (self.health < 1) return;
@@ -1958,8 +1959,8 @@ void ad_judge_flameline ()
 		return;
 	}
 	// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-	F(OFS_RETURN) = qc::ad_judge_WaveCheck();
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_judge_WaveCheck();
+	if (retF == G->TRUE_)
 	{
 		QCALLD(E(G->self)->ad_th_summon);
 		return;
@@ -3874,11 +3875,12 @@ void ad_judge_awake ()
 void ad_monster_judicator (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_judicator);
 	float t0, t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_monster_checkspawn(self);
+	if (retF == G->TRUE_)
 	{
 		return;
 	}

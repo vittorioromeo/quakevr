@@ -363,6 +363,7 @@ void ad_change_fog (Ent ad_client)
 void ad_fog_controller_think (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_fog_controller_think);
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -436,14 +437,14 @@ void ad_fog_controller_think (Ent self)
 				self.set (&qfields::ad_fog_currden, 99.0f);
 			}
 			// self.ad_fog_currcol_x = ad_fog_check_range(self.ad_fog_currcol_x);
-			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_fog_currcol.x);
-			QSETF(self, fld::ad_fog_currcol, 448123, F(OFS_RETURN));
+			retF = qc::ad_fog_check_range(self->ad_fog_currcol.x);
+			QSETF(self, fld::ad_fog_currcol, 448123, retF);
 			// self.ad_fog_currcol_y = ad_fog_check_range(self.ad_fog_currcol_y);
-			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_fog_currcol.y);
-			QSETF(self, fld::ad_fog_currcol_y, 448127, F(OFS_RETURN));
+			retF = qc::ad_fog_check_range(self->ad_fog_currcol.y);
+			QSETF(self, fld::ad_fog_currcol_y, 448127, retF);
 			// self.ad_fog_currcol_z = ad_fog_check_range(self.ad_fog_currcol_z);
-			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_fog_currcol.z);
-			QSETF(self, fld::ad_fog_currcol_z, 448131, F(OFS_RETURN));
+			retF = qc::ad_fog_check_range(self->ad_fog_currcol.z);
+			QSETF(self, fld::ad_fog_currcol_z, 448131, retF);
 			// ad_change_fog(self.owner);
 			qc::ad_change_fog(self->owner);
 			// else if (self.state == ad_STATE_ON) {

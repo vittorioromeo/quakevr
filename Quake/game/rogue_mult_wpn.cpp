@@ -488,6 +488,7 @@ void HomingMissileAcquire ()
 void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::MultiRocketLaunch);
 	int missile;
 	glm::vec3 aimangle, v3;
@@ -540,8 +541,8 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 		v3 = qc::VRGetWeaponFireRotFwd(self, xHand) * 1000.0f;
 		Ent (missile).set (&qfields::velocity, v3);
 		// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
-		QSETV(OFS_RETURN, qc::vrProjectileVelocity(self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
-		Ent (missile).set (&qfields::velocity, E(missile)->velocity + QV(OFS_RETURN));
+		retV = qc::vrProjectileVelocity(self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (missile).set (&qfields::velocity, E(missile)->velocity + retV);
 		// missile.angles = vectoangles(missile.velocity);
 		Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 		// missile.think = MultiRocketExplode;
@@ -556,8 +557,8 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 	// missile.velocity = v_forward * 1000 - v_right*offset*8;
 	Ent (missile).set (&qfields::velocity, (G->v_forward * 1000.0f) - ((G->v_right * offset) * 8.0f));
 	// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
-	QSETV(OFS_RETURN, qc::vrProjectileVelocity(self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
-	Ent (missile).set (&qfields::velocity, E(missile)->velocity + QV(OFS_RETURN));
+	retV = qc::vrProjectileVelocity(self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (missile).set (&qfields::velocity, E(missile)->velocity + retV);
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 	// missile.v_angle = self.v_angle;

@@ -832,6 +832,7 @@ float DW_LanceHeld (Ent self, float xHand)
 Str DW_WeaponModel (float xWid, Ent xInst)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::DW_WeaponModel);
 	float t1 = F(87930); // (read before written on a path: the VM's slot)
 	float bit, t0;
@@ -845,8 +846,8 @@ Str DW_WeaponModel (float xWid, Ent xInst)
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::DW_VariantFor(xWid);
-		t1 = F(OFS_RETURN) != E(xInst)->wi_dwvar;
+		retF = qc::DW_VariantFor(xWid);
+		t1 = retF != E(xInst)->wi_dwvar;
 	}
 	if ((t0 || t1) || !qc::DW_Data())
 	{
@@ -1383,6 +1384,7 @@ float DW_LanceCanPay (Ent self, float xHand)
 void DW_LanceChargeSend (Ent self, float xHand, float xState)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::DW_LanceChargeSend);
 	float t0;
 	// WriteByte(MSG_ALL, 39); // svc_quakevr
@@ -1397,9 +1399,9 @@ void DW_LanceChargeSend (Ent self, float xHand, float xState)
 	qc::WriteByte(G->VR_ATT_DAGGER_, xState);
 	// WriteByte(MSG_ALL, rint(min(255, max(1, cvar_hget(cvarh_vr_dw_lance_charge) * 50))));
 	t0 = qbi::cvar_hget(G->cvarh_vr_dw_lance_charge) * 50.0f;
-	F(OFS_RETURN) = qbi::max_(1.0f, t0);
-	F(OFS_RETURN) = qbi::rint(qbi::min_(255.0f, F(OFS_RETURN)));
-	qc::WriteByte(G->VR_ATT_DAGGER_, F(OFS_RETURN));
+	retF = qbi::max_(1.0f, t0);
+	retF = qbi::rint(qbi::min_(255.0f, retF));
+	qc::WriteByte(G->VR_ATT_DAGGER_, retF);
 	// };
 }
 

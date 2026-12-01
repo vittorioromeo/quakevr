@@ -2326,6 +2326,7 @@ glm::vec3 VR_AGP_Arc (glm::vec3 v, glm::vec3 a, glm::vec3 b)
 void VR_AGP_TurnFrame (glm::vec3 fw0, glm::vec3 up0, glm::vec3 fw1, glm::vec3 up1, float u)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AGP_TurnFrame);
 	float s, th, r, t0;
 	glm::vec3 k, ternary, upArc, u1, up;
@@ -2370,8 +2371,8 @@ void VR_AGP_TurnFrame (glm::vec3 fw0, glm::vec3 up0, glm::vec3 fw1, glm::vec3 up
 	// vr_agp_sfw = normalize(VR_AG_Rotate(fw0, k, th * u));
 	G->vr_agp_sfw = qbi::normalize(qc::VR_AG_Rotate(fw0, k, th * u));
 	// vector up = VR_AG_Rotate(VR_AG_Rotate(up0, k, th * u), vr_agp_sfw, r * u);
-	QSETV(OFS_RETURN, qc::VR_AG_Rotate(up0, k, th * u));
-	up = qc::VR_AG_Rotate(QV(OFS_RETURN), G->vr_agp_sfw, r * u);
+	retV = qc::VR_AG_Rotate(up0, k, th * u);
+	up = qc::VR_AG_Rotate(retV, G->vr_agp_sfw, r * u);
 	// vr_agp_sup = normalize(up - vr_agp_sfw * (up * vr_agp_sfw));
 	G->vr_agp_sup = qbi::normalize(up - (G->vr_agp_sfw * qdot(up, G->vr_agp_sfw)));
 	// };
@@ -2381,6 +2382,7 @@ void VR_AGP_TurnFrame (glm::vec3 fw0, glm::vec3 up0, glm::vec3 fw1, glm::vec3 up
 void VR_AGP_SawHold (Ent g_, float rdy)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AGP_SawHold);
 	glm::vec3 g0, d, ternary, at, v0;
 	// VR_AM_Row(g.vr_ag_kind);
@@ -2399,8 +2401,8 @@ void VR_AGP_SawHold (Ent g_, float rdy)
 	}
 	d = ternary;
 	// vector at = vr_am_sh_r + VR_AGP_Arc(vr_am_grip_r - vr_am_sh_r, g0, d);
-	QSETV(OFS_RETURN, qc::VR_AGP_Arc(G->vr_am_grip_r - G->vr_am_sh_r, g0, d));
-	at = G->vr_am_sh_r + QV(OFS_RETURN);
+	retV = qc::VR_AGP_Arc(G->vr_am_grip_r - G->vr_am_sh_r, g0, d);
+	at = G->vr_am_sh_r + retV;
 	// vr_agp_sawat_x = (at_x - vr_am_fit_shift_x) / vr_am_fit_scale_x;
 	G->vr_agp_sawat.x = (at.x - G->vr_am_fit_shift.x) / G->vr_am_fit_scale.x;
 	// vr_agp_sawat_y = (at_y - vr_am_fit_shift_y) / vr_am_fit_scale_y;
@@ -3112,19 +3114,20 @@ void VR_AGP_WriteVec (glm::vec3 v)
 void VR_AGP_WriteShorts (glm::vec3 v, float per)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AGP_WriteShorts);
 	// WriteShort(MSG_BROADCAST, rint(max(-32000, min(32000, v_x * per))));
-	F(OFS_RETURN) = qbi::min_(32000.0f, v.x * per);
-	F(OFS_RETURN) = qbi::rint(qbi::max_(-32000.0f, F(OFS_RETURN)));
-	qc::WriteShort(G->cVR_OffHand, F(OFS_RETURN));
+	retF = qbi::min_(32000.0f, v.x * per);
+	retF = qbi::rint(qbi::max_(-32000.0f, retF));
+	qc::WriteShort(G->cVR_OffHand, retF);
 	// WriteShort(MSG_BROADCAST, rint(max(-32000, min(32000, v_y * per))));
-	F(OFS_RETURN) = qbi::min_(32000.0f, v.y * per);
-	F(OFS_RETURN) = qbi::rint(qbi::max_(-32000.0f, F(OFS_RETURN)));
-	qc::WriteShort(G->cVR_OffHand, F(OFS_RETURN));
+	retF = qbi::min_(32000.0f, v.y * per);
+	retF = qbi::rint(qbi::max_(-32000.0f, retF));
+	qc::WriteShort(G->cVR_OffHand, retF);
 	// WriteShort(MSG_BROADCAST, rint(max(-32000, min(32000, v_z * per))));
-	F(OFS_RETURN) = qbi::min_(32000.0f, v.z * per);
-	F(OFS_RETURN) = qbi::rint(qbi::max_(-32000.0f, F(OFS_RETURN)));
-	qc::WriteShort(G->cVR_OffHand, F(OFS_RETURN));
+	retF = qbi::min_(32000.0f, v.z * per);
+	retF = qbi::rint(qbi::max_(-32000.0f, retF));
+	qc::WriteShort(G->cVR_OffHand, retF);
 	// };
 }
 
@@ -3444,6 +3447,7 @@ float VR_AGP_TorsoNow (Ent g_)
 glm::vec3 VR_AGP_TurnDir (glm::vec3 d)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AGP_TurnDir);
 	float r, p, y, t0, t1;
 	glm::vec3 v0;
@@ -3461,18 +3465,18 @@ glm::vec3 VR_AGP_TurnDir (glm::vec3 d)
 		// vr_agp_trc = [cos(r), cos(p), cos(y)];
 		t0 = qbi::cos(r);
 		t1 = qbi::cos(p);
-		F(OFS_RETURN) = qbi::cos(y);
+		retF = qbi::cos(y);
 		v0.x = t0;
 		v0.y = t1;
-		v0.z = F(OFS_RETURN);
+		v0.z = retF;
 		G->vr_agp_trc = v0;
 		// vr_agp_trs = [sin(r), sin(p), sin(y)];
 		t0 = qbi::sin(r);
 		t1 = qbi::sin(p);
-		F(OFS_RETURN) = qbi::sin(y);
+		retF = qbi::sin(y);
 		v0.x = t0;
 		v0.y = t1;
-		v0.z = F(OFS_RETURN);
+		v0.z = retF;
 		G->vr_agp_trs = v0;
 	}
 	// return turnrpy(d, vr_agp_trc, vr_agp_trs);

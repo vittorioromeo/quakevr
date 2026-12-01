@@ -619,6 +619,7 @@ void frik_dodge_obstruction (Ent self)
 void frik_movetogoal (Ent self)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::frik_movetogoal);
 	float g_;
 	int t0;
@@ -634,8 +635,8 @@ void frik_movetogoal (Ent self)
 		return;
 	}
 	// way = realorigin(self.target1) - self.origin;
-	QSETV(OFS_RETURN, qc::realorigin(self->target1));
-	way = QV(OFS_RETURN) - self->origin;
+	retV = qc::realorigin(self->target1);
+	way = retV - self->origin;
 	// if(vlen(way) < 25)
 	t0 = QI(qbi::vlen(way) < 25.0f);
 	if (t0)

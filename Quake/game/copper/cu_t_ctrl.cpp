@@ -563,6 +563,7 @@ void cu_unlock_targets ()
 void cu_target_lock_use ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_target_lock_use);
 	const Ent self = game::self ();
 	float cu_undoing = F(77399); // (read before written on a path: the VM's slot)
@@ -575,8 +576,8 @@ void cu_target_lock_use ()
 		cu_undoing = G->TRUE_;
 		// self.nextthink = time + self.wait + random() * self.cu_rand;
 		t0 = G->time + self->wait;
-		F(OFS_RETURN) = qbi::random();
-		t0 = t0 + (F(OFS_RETURN) * self->healamount);
+		retF = qbi::random();
+		t0 = t0 + (retF * self->healamount);
 		self.set (&qfields::nextthink, t0);
 	}
 	// if (!(self.spawnflags & cu_SPAWN_LOCK_NOTOGGLE))
@@ -878,6 +879,7 @@ void cu_trigger_counter (Ent self)
 void cu_timer_think ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_timer_think);
 	const Ent self = game::self ();
 	float t0;
@@ -899,8 +901,8 @@ void cu_timer_think ()
 	}
 	// self.nextthink = time + self.wait + random() * self.cu_rand;
 	t0 = G->time + self->wait;
-	F(OFS_RETURN) = qbi::random();
-	t0 = t0 + (F(OFS_RETURN) * self->healamount);
+	retF = qbi::random();
+	t0 = t0 + (retF * self->healamount);
 	self.set (&qfields::nextthink, t0);
 	// self.state += 1;
 	self.set (&qfields::state, self->state + 1.0f);

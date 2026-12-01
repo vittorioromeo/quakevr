@@ -375,6 +375,7 @@ void ad_AddMultiDamage (Ent ad_hit, float ad_damage)
 void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_MarkAttack);
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
@@ -387,8 +388,8 @@ void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
 	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
 	// ad_newmis.skin = rint(random()*7);
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 7.0f);
-	G->ad_newmis.set (&qfields::skin, F(OFS_RETURN));
+	retF = qbi::rint(qbi::random() * 7.0f);
+	G->ad_newmis.set (&qfields::skin, retF);
 	// setorigin(ad_newmis, ad_org);
 	bi::setorigin (G->ad_newmis, ad_org);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);

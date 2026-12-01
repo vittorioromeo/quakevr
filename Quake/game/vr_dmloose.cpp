@@ -89,6 +89,7 @@ float VR_DMLoose_GibCounts (Ent g_)
 float VR_DMLoose_WeaponCounts (Ent w)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_DMLoose_WeaponCounts);
 	float t1 = F(81780); // (read before written on a path: the VM's slot)
 	int t0;
@@ -101,8 +102,8 @@ float VR_DMLoose_WeaponCounts (Ent w)
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::GetThrownWeaponTimeout(w);
-		t1 = G->time <= F(OFS_RETURN);
+		retF = qc::GetThrownWeaponTimeout(w);
+		t1 = G->time <= retF;
 	}
 	return QF(t0) && t1;
 }

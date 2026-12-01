@@ -237,6 +237,7 @@ void ad_misc_targetdummy_stand ()
 void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_targetdummy_pain);
 	// self.ad_pain_finished = 0;
 	self.set (&qfields::ad_pain_finished, 0.0f);
@@ -289,8 +290,8 @@ void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, floa
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
 	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
 	// ad_newmis.skin = rint(random()*7);
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 7.0f);
-	G->ad_newmis.set (&qfields::skin, F(OFS_RETURN));
+	retF = qbi::rint(qbi::random() * 7.0f);
+	G->ad_newmis.set (&qfields::skin, retF);
 	// setorigin(ad_newmis, ad_inflictor.origin);
 	bi::setorigin (G->ad_newmis, E(ad_inflictor)->origin);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);

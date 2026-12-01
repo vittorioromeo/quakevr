@@ -205,6 +205,7 @@ float VR_DDT_Weapon (float s)
 float VR_DDT_Flags (float s)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_DDT_Flags);
 	// if(s >= 6) { return 0; }
 	if (s >= 6.0f)
@@ -214,8 +215,8 @@ float VR_DDT_Flags (float s)
 	// if(s == 1) { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; }
 	if (s == 1.0f)
 	{
-		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		return (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		retF = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
+		return (float)((int)retF | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	}
 	// return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER);
 	return qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);

@@ -2392,6 +2392,7 @@ void VR_Corpse_Arm (Ent e)
 float VR_Corpse_PositionalFactor (Ent targ)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Corpse_PositionalFactor);
 	float head, limb, leg, f, body, t0;
 	// if(cvar_hget(cvarh_vr_positional_damage) == 0)
@@ -2414,8 +2415,8 @@ float VR_Corpse_PositionalFactor (Ent targ)
 	if (QI(t0))
 	{
 		// float body = VR_Hit_Pellets() - hit_pelparts_x - hit_pelparts_y - hit_pelparts_z;
-		F(OFS_RETURN) = qc::VR_Hit_Pellets();
-		body = ((F(OFS_RETURN) - G->hit_pelparts.x) - G->hit_pelparts.y) - G->hit_pelparts.z;
+		retF = qc::VR_Hit_Pellets();
+		body = ((retF - G->hit_pelparts.x) - G->hit_pelparts.y) - G->hit_pelparts.z;
 		// f = (body + hit_pelparts_x * head + hit_pelparts_y * limb + hit_pelparts_z * leg) / VR_Hit_Pellets();
 		t0 = (body + (G->hit_pelparts.x * head)) + (G->hit_pelparts.y * limb);
 		t0 = t0 + (G->hit_pelparts.z * leg);

@@ -1760,13 +1760,14 @@ void rknight_magicc11 ()
 void rknight_magic (Ent self)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::rknight_magic);
 	float r, ternary, ternary_77504;
 	glm::vec3 vec;
 	bool t1;
 	// vector vec = VR_AI_Origin(self.enemy) - self.origin;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
-	vec = QV(OFS_RETURN) - self->origin;
+	retV = qc::VR_AI_Origin(self, self->enemy);
+	vec = retV - self->origin;
 	// float r = vlen(vec) > 300 ? 0.6 : 0.2;
 	t1 = qbi::vlen(vec) > 300.0f;
 	if (t1)

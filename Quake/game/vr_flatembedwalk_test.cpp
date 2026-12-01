@@ -253,11 +253,12 @@ void VR_FW_Setup ()
 float VR_FW_How (Ent self, Ent p, Ent)
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FW_How);
 	float t0;
 	// if(VR_EH_Blade() != world)
-	I(OFS_RETURN) = qc::VR_EH_Blade(self).ofs ();
-	if (I(OFS_RETURN) != G->world.ofs ())
+	retI = qc::VR_EH_Blade(self).ofs ();
+	if (retI != G->world.ofs ())
 	{
 		// return 3;
 		return 3.0f;

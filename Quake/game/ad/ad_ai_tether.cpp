@@ -178,6 +178,7 @@ void ad_setup_tethersystem (Ent self)
 float ad_check_tethersystem (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_check_tethersystem);
 	float t0;
 	glm::vec3 ad_org;
@@ -197,13 +198,13 @@ float ad_check_tethersystem (Ent self)
 		ad_org = E(self->ad_tethertarg)->origin;
 		// self.ad_tetherdist = vlen(self.origin - ad_org);
 	}
-	F(OFS_RETURN) = qbi::vlen(self->origin - ad_org);
-	self.set (&qfields::ad_tetherdist, F(OFS_RETURN));
+	retF = qbi::vlen(self->origin - ad_org);
+	self.set (&qfields::ad_tetherdist, retF);
 	// if (self.enemy) self.ad_tetherenemy = vlen(self.enemy.origin - ad_org);
 	if (self->enemy)
 	{
-		F(OFS_RETURN) = qbi::vlen(E(self->enemy)->origin - ad_org);
-		self.set (&qfields::ad_tetherenemy, F(OFS_RETURN));
+		retF = qbi::vlen(E(self->enemy)->origin - ad_org);
+		self.set (&qfields::ad_tetherenemy, retF);
 		// else self.ad_tetherenemy = 0;
 	}
 	else
@@ -221,9 +222,9 @@ float ad_check_tethersystem (Ent self)
 	t0 = qc::ad_infront(self, self->ad_tethertarg);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::ad_infront(self, self->enemy);
+		retF = qc::ad_infront(self, self->enemy);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && retF)
 	{
 		// return ad_FALSE;
 		return 0.0f;
@@ -245,8 +246,8 @@ float ad_check_tethersystem (Ent self)
 	if (self->ad_tetherpause > 0.0f)
 	{
 		// if (random() <= self.ad_tetherpause) return ad_TRUE;
-		F(OFS_RETURN) = qbi::random();
-		if (F(OFS_RETURN) <= self->ad_tetherpause)
+		retF = qbi::random();
+		if (retF <= self->ad_tetherpause)
 		{
 			return G->TRUE_;
 		}

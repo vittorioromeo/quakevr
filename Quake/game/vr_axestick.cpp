@@ -666,14 +666,15 @@ void VR_AxeStick_Fall (Ent e)
 void VR_AxeStick_Tug (Ent e, Ent xPlayer, float xHand)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AxeStick_Tug);
 	int t0;
 	// e.vr_stick_tugstart = time;
 	e.set (&qfields::vr_stick_tugstart, G->time);
 	// e.vr_stick_tug = time + max(0, cvar_hget(cvarh_vr_axestick_tug));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_axestick_tug);
-	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	e.set (&qfields::vr_stick_tug, G->time + F(OFS_RETURN));
+	retF = qbi::cvar_hget(G->cvarh_vr_axestick_tug);
+	retF = qbi::max_(0.0f, retF);
+	e.set (&qfields::vr_stick_tug, G->time + retF);
 	// e.vr_stick_tugger = xPlayer;
 	e.set (&qfields::vr_stick_tugger, xPlayer);
 	// e.vr_stick_tughand = xHand;

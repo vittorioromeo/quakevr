@@ -421,6 +421,7 @@ void ad_ambient_custom_stop (Ent self)
 void ad_ambient_custom_play ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_ambient_custom_play);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
@@ -437,8 +438,8 @@ void ad_ambient_custom_play ()
 	{
 		// self.volume = self.t_width + (random() * self.t_length);
 		t0 = self->t_width;
-		F(OFS_RETURN) = qbi::random();
-		t0 = t0 + (F(OFS_RETURN) * self->t_length);
+		retF = qbi::random();
+		t0 = t0 + (retF * self->t_length);
 		t1 = QF(QCPP_ADDRESS(G->self, fld::volume, 536779));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// if (self.volume > 1) self.volume = 1;
@@ -451,8 +452,8 @@ void ad_ambient_custom_play ()
 	if (self->ad_check_weather == G->TRUE_)
 	{
 		// if (ad_query_weathersystem() == ad_TRUE) {
-		F(OFS_RETURN) = qc::ad_query_weathersystem();
-		if (F(OFS_RETURN) == G->TRUE_)
+		retF = qc::ad_query_weathersystem();
+		if (retF == G->TRUE_)
 		{
 			// sound (self, self.impulse, self.noise, self.volume, self.speed);
 			qc::sound(G->self, self->impulse, self->noise, self->volume, self->speed);
@@ -506,8 +507,8 @@ void ad_ambient_custom_play ()
 	else
 	{
 		t0 = G->time + self->delay;
-		F(OFS_RETURN) = qbi::random();
-		t0 = t0 + (F(OFS_RETURN) * self->wait);
+		retF = qbi::random();
+		t0 = t0 + (retF * self->wait);
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_ambient_custom_play;
 	}
@@ -595,6 +596,7 @@ void ad_ambient_custom_disable (Ent self)
 void ad_ambient_custom_sound ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_ambient_custom_sound);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -721,8 +723,8 @@ void ad_ambient_custom_sound ()
 	{
 		// self.nextthink = time + self.waitmin + random()*self.waitmin;
 		t0 = QI(G->time + E(G->self)->waitmin);
-		F(OFS_RETURN) = qbi::random();
-		t0 = QI(QF(t0) + (F(OFS_RETURN) * E(G->self)->waitmin));
+		retF = qbi::random();
+		t0 = QI(QF(t0) + (retF * E(G->self)->waitmin));
 		game::self ().set (&qfields::nextthink, QF(t0));
 		// self.think = self.ad_estate_on;
 		game::self ().set (&qfields::think, E(G->self)->ad_estate_on);

@@ -1014,12 +1014,13 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 void cu_hknight_shot (Ent self, float cu_h_offset, float cu_v_offset)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_hknight_shot);
 	float cu_badaim;
 	glm::vec3 cu_offang, cu_vec;
 	// cu_vec = cu_enemy_vispos() - self.origin;
-	QSETV(OFS_RETURN, qc::cu_enemy_vispos(self));
-	cu_vec = QV(OFS_RETURN) - self->origin;
+	retV = qc::cu_enemy_vispos(self);
+	cu_vec = retV - self->origin;
 	// cu_vec += cu_enemy_aim_vertical();
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical(self);
 	// cu_offang = vectoangles(cu_vec);
@@ -1049,11 +1050,12 @@ void cu_hknight_shot (Ent self, float cu_h_offset, float cu_v_offset)
 void cu_hknight_shot2 (Ent self, float cu_v_offset)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_hknight_shot2);
 	glm::vec3 cu_vec;
 	// cu_vec = cu_enemy_vispos() - self.origin;
-	QSETV(OFS_RETURN, qc::cu_enemy_vispos(self));
-	cu_vec = QV(OFS_RETURN) - self->origin;
+	retV = qc::cu_enemy_vispos(self);
+	cu_vec = retV - self->origin;
 	// cu_vec += cu_enemy_aim_vertical();
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical(self);
 	// cu_vec = normalize(cu_vec) + '0 0 0.02' * cu_v_offset;

@@ -201,6 +201,7 @@ void MG_func_toss_linkcascade (Ent self)
 void func_toss (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::func_toss);
 	float t0;
 	// if(!MG_WorldGuard()) return;
@@ -231,16 +232,16 @@ void func_toss (Ent self)
 	if (!qvnot(self->dest))
 	{
 		// self.movedir_x += crandom() * self.dest_x;
-		F(OFS_RETURN) = qc::crandom();
-		t0 = self->movedir.x + (F(OFS_RETURN) * self->dest.x);
+		retF = qc::crandom();
+		t0 = self->movedir.x + (retF * self->dest.x);
 		QSETF(self, fld::movedir, 148973, t0);
 		// self.movedir_y += crandom() * self.dest_y;
-		F(OFS_RETURN) = qc::crandom();
-		t0 = self->movedir.y + (F(OFS_RETURN) * self->dest.y);
+		retF = qc::crandom();
+		t0 = self->movedir.y + (retF * self->dest.y);
 		QSETF(self, fld::movedir_y, 148980, t0);
 		// self.movedir_z += crandom() * self.dest_z;
-		F(OFS_RETURN) = qc::crandom();
-		t0 = self->movedir.z + (F(OFS_RETURN) * self->dest.z);
+		retF = qc::crandom();
+		t0 = self->movedir.z + (retF * self->dest.z);
 		QSETF(self, fld::movedir_z, 148987, t0);
 	}
 	// if(self.spawnflags & TOSS_WAVE_ORIGIN)
@@ -291,6 +292,7 @@ void MG_func_shatter_use (Ent self)
 void func_shatter (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::func_shatter);
 	float dist, t0;
 	glm::vec3 v0;
@@ -341,18 +343,18 @@ void func_shatter (Ent self)
 	self.set (&qfields::movedir, v0);
 	// self.movedir_x = self.movedir_x + crandom() * self.wait;
 	t0 = self->movedir.x;
-	F(OFS_RETURN) = qc::crandom();
-	t0 = t0 + (F(OFS_RETURN) * self->wait);
+	retF = qc::crandom();
+	t0 = t0 + (retF * self->wait);
 	QSETF(self, fld::movedir, 149085, t0);
 	// self.movedir_y = self.movedir_y + crandom() * self.wait;
 	t0 = self->movedir.y;
-	F(OFS_RETURN) = qc::crandom();
-	t0 = t0 + (F(OFS_RETURN) * self->wait);
+	retF = qc::crandom();
+	t0 = t0 + (retF * self->wait);
 	QSETF(self, fld::movedir_y, 149092, t0);
 	// self.movedir_z = self.movedir_z + crandom() * self.wait;
 	t0 = self->movedir.z;
-	F(OFS_RETURN) = qc::crandom();
-	t0 = t0 + (F(OFS_RETURN) * self->wait);
+	retF = qc::crandom();
+	t0 = t0 + (retF * self->wait);
 	QSETF(self, fld::movedir_z, 149099, t0);
 	// self.use = MG_func_shatter_use;
 	self.set (&qfields::use, G->MG_func_shatter_use);

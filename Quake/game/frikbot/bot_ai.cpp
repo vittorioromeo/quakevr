@@ -269,6 +269,7 @@ void bot_lost (Ent self, Ent targ, float success)
 void bot_check_lost (Ent self, Ent targ)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::bot_check_lost);
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float t1;
@@ -280,8 +281,8 @@ void bot_check_lost (Ent self, Ent targ)
 		return;
 	}
 	// vector dist = realorigin(targ) - self.origin;
-	QSETV(OFS_RETURN, qc::realorigin(targ));
-	dist = QV(OFS_RETURN) - self->origin;
+	retV = qc::realorigin(targ);
+	dist = retV - self->origin;
 	// dist_z = 0;
 	dist.z = 0.0f;
 	// if(targ.flags & FL_ITEM)

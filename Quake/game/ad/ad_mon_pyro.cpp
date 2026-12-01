@@ -602,6 +602,7 @@ void ad_pyroflame_think (Ent self)
 void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_pyroflame_spawn);
 	float ad_roll, ad_pointc;
 	int t0;
@@ -697,8 +698,8 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 	t0 = QI(qbi::random() * 20.0f);
 	ad_roll = 350.0f + QF(t0);
 	// ad_newmis.angles_z = ad_anglemod(ad_roll);
-	F(OFS_RETURN) = qc::ad_anglemod(ad_roll);
-	QSETF(G->ad_newmis, fld::angles_z, 578409, F(OFS_RETURN));
+	retF = qc::ad_anglemod(ad_roll);
+	QSETF(G->ad_newmis, fld::angles_z, 578409, retF);
 	// if (ad_engine == ad_ENG_DPEXT) ad_newmis.effects = ad_newmis.effects + ad_EF_NOSHADOW;
 	if (G->ad_engine == G->VR_ATT_DAGGER_)
 	{
@@ -793,6 +794,7 @@ void ad_pyro_atk3 (Ent self)
 void ad_pyro_atk4 (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_pyro_atk4);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -807,8 +809,8 @@ void ad_pyro_atk4 (Ent self)
 	if (!QI(t0))
 	{
 		// (ad_range(self.enemy) == ad_RANGE_MELEE && self.enemy.health > 0) )
-		F(OFS_RETURN) = qc::ad_range(self, self->enemy);
-		t1 = F(OFS_RETURN) == G->cVR_OffHand;
+		retF = qc::ad_range(self, self->enemy);
+		t1 = retF == G->cVR_OffHand;
 		if (QI(t1))
 		{
 			t2 = QI(E(self->enemy)->health > 0.0f);

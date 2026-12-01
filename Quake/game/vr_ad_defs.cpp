@@ -48,10 +48,11 @@ float VR_Pack_AD ()
 float AD_Rules ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::AD_Rules);
 	// float() AD_Rules = { return VR_Ruleset() == VR_RULES_AD; };
-	F(OFS_RETURN) = qc::VR_Ruleset();
-	return F(OFS_RETURN) == G->VR_ATT_DAGGER_;
+	retF = qc::VR_Ruleset();
+	return retF == G->VR_ATT_DAGGER_;
 }
 
 // vr_ad_defs.qc:18

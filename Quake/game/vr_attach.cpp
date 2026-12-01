@@ -81,6 +81,7 @@ float VR_Attach_PropKind (Ent e)
 float VR_Attach_HeldDagger (Ent p, float xHand)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Attach_HeldDagger);
 	float t9 = F(80353); // (read before written on a path: the VM's slot)
 	float f, t4;
@@ -96,8 +97,8 @@ float VR_Attach_HeldDagger (Ent p, float xHand)
 	if (QI(t4))
 	{
 		// VR_ADMelee_Kind(f) == VR_SWORDKIND_DAGGER && !(f & QVR_WPNFLAG_FOREGRIP_CARRIED);
-		F(OFS_RETURN) = qc::VR_ADMelee_Kind(f);
-		t9 = F(OFS_RETURN) == G->IID_EMPATHY_SHIELDS_;
+		retF = qc::VR_ADMelee_Kind(f);
+		t9 = retF == G->IID_EMPATHY_SHIELDS_;
 	}
 	t4 = t4 && t9;
 	if (QI(t4))

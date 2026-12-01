@@ -462,6 +462,7 @@ float WeaponInst_IdTop ()
 float WeaponInst_Taken (float xUid)
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::WeaponInst_Taken);
 	float t1 = F(77865); // (read before written on a path: the VM's slot)
 	float t0;
@@ -469,8 +470,8 @@ float WeaponInst_Taken (float xUid)
 	t0 = xUid < qc::WeaponInst_IdTop();
 	if (QI(t0))
 	{
-		I(OFS_RETURN) = qc::WeaponInst_Find(xUid).ofs ();
-		t1 = I(OFS_RETURN) != G->world.ofs ();
+		retI = qc::WeaponInst_Find(xUid).ofs ();
+		t1 = retI != G->world.ofs ();
 	}
 	return t0 && t1;
 }

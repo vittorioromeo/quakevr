@@ -236,14 +236,15 @@ void ad_raind_stand7 ()
 void ad_raind_stand8 (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_raind_stand8);
 	// void() ad_raind_stand8 = [ $stand4, ad_raind_stand1 ] {
 	QCPP_STATE(14.0f, G->ad_raind_stand1);
 	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) self.think = ad_raind_idlefeet1;
-	F(OFS_RETURN) = qbi::random();
-	if (F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
+	retF = qbi::random();
+	if (retF < G->VR_CARRY_GRIP_WINDOW_)
 	{
 		self.set (&qfields::think, G->ad_raind_idlefeet1);
 	}

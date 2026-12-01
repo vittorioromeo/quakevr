@@ -567,6 +567,7 @@ void path_rotate (Ent self)
 void rotate_train_think ()
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::rotate_train_think);
 	float t, timeelapsed, t0, t1;
 	// t = time - self.ltime;
@@ -616,8 +617,8 @@ void rotate_train_think ()
 	}
 	game::self ().set (&qfields::angles, E(G->self)->angles + (E(G->self)->rotate * t));
 	// self.angles = SUB_NormalizeAngles(self.angles);
-	QSETV(OFS_RETURN, qc::SUB_NormalizeAngles(E(G->self)->angles));
-	QSETV3(G->self, fld::angles, 375850, QV(OFS_RETURN));
+	retV = qc::SUB_NormalizeAngles(E(G->self)->angles);
+	QSETV3(G->self, fld::angles, 375850, retV);
 	// RotateTargets();
 	qc::RotateTargets(game::self ());
 	// self.nextthink = time + 0.02;

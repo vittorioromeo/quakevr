@@ -2299,6 +2299,7 @@ void ad_breakable_cache (Ent self)
 void ad_breakable_defaults (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_breakable_defaults);
 	int t0, t1;
 	// self.waitmin = self.ad_waitmin2 = ad_FALSE;
@@ -2323,8 +2324,8 @@ void ad_breakable_defaults (Ent self)
 	else
 	{
 		t0 = QI(self->count);
-		F(OFS_RETURN) = qbi::random();
-		t0 = QI(QF(t0) + qbi::rint(F(OFS_RETURN) * self->cnt));
+		retF = qbi::random();
+		t0 = QI(QF(t0) + qbi::rint(retF * self->cnt));
 		self.set (&qfields::height, QF(t0));
 		// self.count = self.height;
 	}
@@ -2772,6 +2773,7 @@ void ad_breakable_wall_state (Ent self)
 void ad_breakable_wall_use (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_breakable_wall_use);
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -2812,8 +2814,8 @@ void ad_breakable_wall_use (Ent self)
 	{
 		// self.nextthink = time + self.waitmin + random()*self.waitmin;
 		t0 = G->time + self->waitmin;
-		F(OFS_RETURN) = qbi::random();
-		t0 = t0 + (F(OFS_RETURN) * self->waitmin);
+		retF = qbi::random();
+		t0 = t0 + (retF * self->waitmin);
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_breakable_remove;
 		self.set (&qfields::think, G->ad_breakable_remove);
@@ -2995,6 +2997,7 @@ void ad_trigger_monsterbreak (Ent self)
 void ad_func_breakable_ceramic_model (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_breakable_ceramic_model);
 	int t0;
 	// self.ad_classtype = ad_CT_FUNCBREAKMDL;
@@ -3021,8 +3024,8 @@ void ad_func_breakable_ceramic_model (Ent self)
 	// if (self.angles_y <= 0) self.angles_y = rint(random()*359);
 	if (self->angles.y <= 0.0f)
 	{
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
-		QSETF(self, fld::angles_y, 457966, F(OFS_RETURN));
+		retF = qbi::rint(qbi::random() * 359.0f);
+		QSETF(self, fld::angles_y, 457966, retF);
 	}
 	// self.pos2 = self.angles; // Save for later
 	self.set (&qfields::pos2, self->angles);
@@ -3148,6 +3151,7 @@ void ad_func_breakable_vase (Ent self)
 void ad_misc_breakable_pot_setup (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_breakable_pot_setup);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -3353,8 +3357,8 @@ void ad_misc_breakable_pot_setup (Ent self)
 						// if (self.angles_y <= 0) self.angles_y = rint(random()*359);
 						if (self->angles.y <= 0.0f)
 						{
-							F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
-							QSETF(self, fld::angles_y, 458277, F(OFS_RETURN));
+							retF = qbi::rint(qbi::random() * 359.0f);
+							QSETF(self, fld::angles_y, 458277, retF);
 						}
 						// self.ad_bbmins = ad_mathlib_vectorotateZ('-20 -12 -16', self.angles_y);
 						self.set (&qfields::ad_bbmins, qc::ad_mathlib_vectorotateZ(glm::vec3(-20.0f, -12.0f, -16.0f), self->angles.y));

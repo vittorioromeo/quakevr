@@ -42,6 +42,7 @@ namespace qc
 float VR_AG_RagFireGun (Ent p)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AG_RagFireGun);
 	float t1 = F(87330); // (read before written on a path: the VM's slot)
 	float wid, t0;
@@ -60,8 +61,8 @@ float VR_AG_RagFireGun (Ent p)
 	t0 = QF(inst) && E(inst)->wi_dwvar;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::DW_VariantFor(wid);
-		t1 = F(OFS_RETURN) == E(inst)->wi_dwvar;
+		retF = qc::DW_VariantFor(wid);
+		t1 = retF == E(inst)->wi_dwvar;
 	}
 	if (t0 && t1)
 	{

@@ -429,6 +429,7 @@ void cu_func_button (Ent self)
 void cu_func_button_spawn (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_func_button_spawn);
 	glm::vec3 v0;
 	// self.movetype = cu_MOVETYPE_PUSH;
@@ -438,9 +439,9 @@ void cu_func_button_spawn (Ent self)
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
-	F(OFS_RETURN) = qbi::fabs(qdot(self->movedir, self->size));
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN) - self->lip);
-	self.set (&qfields::distance, F(OFS_RETURN));
+	retF = qbi::fabs(qdot(self->movedir, self->size));
+	retF = qc::cu_zeroconvertdefault(self->distance, retF - self->lip);
+	self.set (&qfields::distance, retF);
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.pos2 = self.pos1 + self.movedir * self.distance;
@@ -731,6 +732,7 @@ Alt Target Pattern: 'target' when touched, 'target2' when fully depressed, 'targ
 void cu_func_button_skill (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_func_button_skill);
 	float t0;
 	glm::vec3 v0;
@@ -794,9 +796,9 @@ void cu_func_button_skill (Ent self)
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
-	F(OFS_RETURN) = qbi::fabs(qdot(self->movedir, self->size));
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN) - self->lip);
-	self.set (&qfields::distance, F(OFS_RETURN));
+	retF = qbi::fabs(qdot(self->movedir, self->size));
+	retF = qc::cu_zeroconvertdefault(self->distance, retF - self->lip);
+	self.set (&qfields::distance, retF);
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.pos2 = self.pos1 + self.movedir * self.distance;

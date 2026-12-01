@@ -152,6 +152,7 @@ float cu_plat_try_find_trigger (Ent self)
 void cu_plat_spawn_inside_trigger (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_plat_spawn_inside_trigger);
 	float cu_high, cu_low;
 	int cu_t, t6;
@@ -172,11 +173,11 @@ void cu_plat_spawn_inside_trigger (Ent self)
 	}
 	cu_t = bi::spawn ().ofs ();
 	// cu_high = cu_max(self.pos1_z, self.pos2_z) + self.maxs_z;
-	F(OFS_RETURN) = qc::cu_max(self->pos1.z, self->pos2.z);
-	cu_high = F(OFS_RETURN) + self->maxs.z;
+	retF = qc::cu_max(self->pos1.z, self->pos2.z);
+	cu_high = retF + self->maxs.z;
 	// cu_low = cu_min(self.pos1_z, self.pos2_z) + self.maxs_z;
-	F(OFS_RETURN) = qc::cu_min(self->pos1.z, self->pos2.z);
-	cu_low = F(OFS_RETURN) + self->maxs.z;
+	retF = qc::cu_min(self->pos1.z, self->pos2.z);
+	cu_low = retF + self->maxs.z;
 	// cu_tmin = self.mins + '25 25 0';
 	cu_tmin = self->mins + glm::vec3(25.0f, 25.0f, 0.0f);
 	// cu_tmax = self.maxs - '25 25 0';
@@ -414,6 +415,7 @@ float cu_plat_check_other_clients ()
 void cu_plat_center_touch ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_plat_center_touch);
 	const Ent self = game::self ();
 	float t0;
@@ -439,8 +441,8 @@ void cu_plat_center_touch ()
 	{
 		// self.enemy.nextthink = cu_max(self.enemy.nextthink, self.enemy.ltime + 1); // delay going down
 		t0 = self->enemy.bits ();
-		F(OFS_RETURN) = qc::cu_max(E(self->enemy)->nextthink, E(self->enemy)->ltime + 1.0f);
-		Ent (QI(t0)).set (&qfields::nextthink, F(OFS_RETURN));
+		retF = qc::cu_max(E(self->enemy)->nextthink, E(self->enemy)->ltime + 1.0f);
+		Ent (QI(t0)).set (&qfields::nextthink, retF);
 	}
 	// }
 s805945:
@@ -1399,6 +1401,7 @@ void cu_train_use ()
 void cu_train_wait ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_train_wait);
 	int cu_corner;
 	// entity cu_corner = self.enemy;
@@ -1445,8 +1448,8 @@ void cu_train_wait ()
 		// self.think = cu_train_next;
 		game::self ().set (&qfields::think, G->cu_train_next);
 		// self.nextthink = cu_localtime(self) + self.wait;
-		F(OFS_RETURN) = qc::cu_localtime(G->self);
-		game::self ().set (&qfields::nextthink, F(OFS_RETURN) + E(G->self)->wait);
+		retF = qc::cu_localtime(G->self);
+		game::self ().set (&qfields::nextthink, retF + E(G->self)->wait);
 		// if (self.wait > 0.1)
 		if (E(G->self)->wait > 0.100000001f)
 		{
@@ -1641,6 +1644,7 @@ void cu_train_next ()
 void cu_func_train_find ()
 {
 	QCPP_VM ();
+	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::cu_func_train_find);
 	float t1;
 	int t0;
@@ -1648,8 +1652,8 @@ void cu_func_train_find ()
 	if (!E(G->self)->enemy)
 	{
 		// self.enemy = cu_findunlockedtarget(self, world);
-		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self, G->world).ofs ();
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		retI = qc::cu_findunlockedtarget(G->self, G->world).ofs ();
+		game::self ().set (&qfields::enemy, Ent (retI));
 	}
 	// setorigin (self, self.enemy.origin - self.movedir);
 	bi::setorigin (G->self, E(E(G->self)->enemy)->origin - E(G->self)->movedir);
@@ -2212,6 +2216,7 @@ void cu_func_bobbing_point (Ent self)
 void cu_teleball_init (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_teleball_init);
 	float t0;
 	int t1;
@@ -2229,8 +2234,8 @@ void cu_teleball_init (Ent self)
 	// self.avelocity = 50 * cu_Vector(cu_crandom(), cu_crandom(), cu_crandom());
 	t0 = qc::cu_crandom();
 	t1 = QI(qc::cu_crandom());
-	F(OFS_RETURN) = qc::cu_crandom();
-	v0 = 50.0f * qc::cu_Vector(t0, QF(t1), F(OFS_RETURN));
+	retF = qc::cu_crandom();
+	v0 = 50.0f * qc::cu_Vector(t0, QF(t1), retF);
 	self.set (&qfields::avelocity, v0);
 	// self.use = cu_SUB_Null;
 	self.set (&qfields::use, G->cu_SUB_Null);

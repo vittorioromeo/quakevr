@@ -63,6 +63,7 @@ namespace qc
 float VR_FlatHolsters (Ent p)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FlatHolsters);
 	float t0;
 	bool t1;
@@ -76,8 +77,8 @@ float VR_FlatHolsters (Ent p)
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::getWeaponMode();
-		t1 = F(OFS_RETURN) == G->cVR_OffHand;
+		retF = qc::getWeaponMode();
+		t1 = retF == G->cVR_OffHand;
 	}
 	return t0 && t1;
 }

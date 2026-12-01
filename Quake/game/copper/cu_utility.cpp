@@ -1265,63 +1265,64 @@ float cu_PlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_point)
 float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, glm::vec3 cu_mx)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_BoxPlaneTest);
 	float cu_outCount;
 	bool t0;
 	// cu_outCount = 0;
 	cu_outCount = 0.0f;
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mn_y, cu_mn_z)) <= 0) cu_outCount++;
-	QSETV(OFS_RETURN, qc::cu_Vector(cu_mn.x, cu_mn.y, cu_mn.z));
-	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, QV(OFS_RETURN)) <= 0.0f;
+	retV = qc::cu_Vector(cu_mn.x, cu_mn.y, cu_mn.z);
+	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, retV) <= 0.0f;
 	if (t0)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mn_y, cu_mn_z)) <= 0) cu_outCount++;
-	QSETV(OFS_RETURN, qc::cu_Vector(cu_mx.x, cu_mn.y, cu_mn.z));
-	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, QV(OFS_RETURN)) <= 0.0f;
+	retV = qc::cu_Vector(cu_mx.x, cu_mn.y, cu_mn.z);
+	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, retV) <= 0.0f;
 	if (t0)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mx_y, cu_mn_z)) <= 0) cu_outCount++;
-	QSETV(OFS_RETURN, qc::cu_Vector(cu_mn.x, cu_mx.y, cu_mn.z));
-	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, QV(OFS_RETURN)) <= 0.0f;
+	retV = qc::cu_Vector(cu_mn.x, cu_mx.y, cu_mn.z);
+	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, retV) <= 0.0f;
 	if (t0)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mx_y, cu_mn_z)) <= 0) cu_outCount++;
-	QSETV(OFS_RETURN, qc::cu_Vector(cu_mx.x, cu_mx.y, cu_mn.z));
-	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, QV(OFS_RETURN)) <= 0.0f;
+	retV = qc::cu_Vector(cu_mx.x, cu_mx.y, cu_mn.z);
+	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, retV) <= 0.0f;
 	if (t0)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mn_y, cu_mx_z)) <= 0) cu_outCount++;
-	QSETV(OFS_RETURN, qc::cu_Vector(cu_mn.x, cu_mn.y, cu_mx.z));
-	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, QV(OFS_RETURN)) <= 0.0f;
+	retV = qc::cu_Vector(cu_mn.x, cu_mn.y, cu_mx.z);
+	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, retV) <= 0.0f;
 	if (t0)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mn_y, cu_mx_z)) <= 0) cu_outCount++;
-	QSETV(OFS_RETURN, qc::cu_Vector(cu_mx.x, cu_mn.y, cu_mx.z));
-	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, QV(OFS_RETURN)) <= 0.0f;
+	retV = qc::cu_Vector(cu_mx.x, cu_mn.y, cu_mx.z);
+	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, retV) <= 0.0f;
 	if (t0)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mx_y, cu_mx_z)) <= 0) cu_outCount++;
-	QSETV(OFS_RETURN, qc::cu_Vector(cu_mn.x, cu_mx.y, cu_mx.z));
-	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, QV(OFS_RETURN)) <= 0.0f;
+	retV = qc::cu_Vector(cu_mn.x, cu_mx.y, cu_mx.z);
+	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, retV) <= 0.0f;
 	if (t0)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mx_y, cu_mx_z)) <= 0) cu_outCount++;
-	QSETV(OFS_RETURN, qc::cu_Vector(cu_mx.x, cu_mx.y, cu_mx.z));
-	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, QV(OFS_RETURN)) <= 0.0f;
+	retV = qc::cu_Vector(cu_mx.x, cu_mx.y, cu_mx.z);
+	t0 = qc::cu_PlaneTest(cu_planeN, cu_planeD, retV) <= 0.0f;
 	if (t0)
 	{
 		cu_outCount = cu_outCount + 1.0f;

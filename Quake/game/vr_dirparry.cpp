@@ -123,6 +123,7 @@ float VR_DRP_Lunge (Ent g_)
 void VR_DRP_LungeLine (Ent g_, Ent pl, glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_DRP_LungeLine);
 	glm::vec3 from, to, at, head, v0;
 	// vector from = g.origin;
@@ -141,16 +142,16 @@ void VR_DRP_LungeLine (Ent g_, Ent pl, glm::vec3 a, glm::vec3 b)
 	// vector head = VRGetHeadPos(pl);
 	head = qc::VRGetHeadPos(pl);
 	// vr_drp_la = [at_x, at_y, min(g.absmin_z, pl.absmin_z)];
-	F(OFS_RETURN) = qbi::min_(E(g_)->absmin.z, E(pl)->absmin.z);
+	retF = qbi::min_(E(g_)->absmin.z, E(pl)->absmin.z);
 	v0.x = at.x;
 	v0.y = at.y;
-	v0.z = F(OFS_RETURN);
+	v0.z = retF;
 	G->vr_drp_la = v0;
 	// vr_drp_lb = [at_x, at_y, max(g.absmax_z, head_z)];
-	F(OFS_RETURN) = qbi::max_(E(g_)->absmax.z, head.z);
+	retF = qbi::max_(E(g_)->absmax.z, head.z);
 	v0.x = at.x;
 	v0.y = at.y;
-	v0.z = F(OFS_RETURN);
+	v0.z = retF;
 	G->vr_drp_lb = v0;
 	// };
 }
@@ -262,6 +263,7 @@ float VR_DRP_Done (Ent g_)
 glm::vec3 VR_DRP_Stretch (Ent g_, glm::vec3 m)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_DRP_Stretch);
 	float y, t0;
 	glm::vec3 fw, v0;
@@ -269,9 +271,9 @@ glm::vec3 VR_DRP_Stretch (Ent g_, glm::vec3 m)
 	y = E(g_)->angles.y * 0.0174532998f;
 	// vector fw = [cos(y), sin(y), 0];
 	t0 = qbi::cos(y);
-	F(OFS_RETURN) = qbi::sin(y);
+	retF = qbi::sin(y);
 	v0.x = t0;
-	v0.y = F(OFS_RETURN);
+	v0.y = retF;
 	v0.z = 0.0f;
 	fw = v0;
 	// return fw * min(VR_DRP_STRETCH, max(0, (m - g.origin) * fw - vr_blow_more_x));
@@ -994,6 +996,7 @@ void VR_DRP_Show (Ent, Ent w, float parried)
 void VR_DRP_Debug (Ent g_, float verdict)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_DRP_Debug);
 	float half, shown, ternary, t0;
 	glm::vec3 v0, v1, v2, v3, v4;
@@ -1022,9 +1025,9 @@ void VR_DRP_Debug (Ent g_, float verdict)
 	// debugdirparry(7, vr_drp_ne, vr_drp_np);
 	bi::debugdirparry (7.0f, G->vr_drp_ne, G->vr_drp_np);
 	// float shown = debugdirparrynote(verdict, vr_drp_at, [vr_drp_score, cvar_hget(cvarh_vr_dirparry_threshold), vr_drp_cut],
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_threshold);
+	retF = qbi::cvar_hget(G->cvarh_vr_dirparry_threshold);
 	v0.x = G->vr_drp_score;
-	v0.y = F(OFS_RETURN);
+	v0.y = retF;
 	v0.z = G->vr_drp_cut;
 	// [vr_drp_off, vr_drp_lims_x, vr_drp_lims_y], [vr_drp_gap, vr_drp_lims_z, vr_drp_limz],
 	v1.x = G->vr_drp_off;
@@ -1045,10 +1048,10 @@ void VR_DRP_Debug (Ent g_, float verdict)
 	{
 		ternary = 0.0f;
 	}
-	F(OFS_RETURN) = qc::VR_AGP_Speed(g_);
+	retF = qc::VR_AGP_Speed(g_);
 	v4.x = ternary;
 	v4.y = G->vr_drp_tau;
-	v4.z = F(OFS_RETURN);
+	v4.z = retF;
 	shown = bi::debugdirparrynote (verdict, G->vr_drp_at, v0, v1, v2, v3, v4);
 	// vr_drp_dbg_n = vr_drp_dbg_n + shown;
 	G->vr_drp_dbg_n = G->vr_drp_dbg_n + shown;

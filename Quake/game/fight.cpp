@@ -95,6 +95,7 @@ float CheckAttack ()
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: CheckAttack");
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::CheckAttack);
 	float t1 = F(78200); // (read before written on a path: the VM's slot)
 	float chance, ternary, t0;
@@ -105,8 +106,8 @@ float CheckAttack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (targ)));
-	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
+	retV = qc::VR_AI_Origin(game::self (), Ent (targ));
+	spot2 = retV + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
 	{
@@ -617,12 +618,13 @@ float VR_MeleeReach (Ent self, float base)
 float VR_MeleeArc_Off (Ent self)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_MeleeArc_Off);
 	float a, ternary;
 	glm::vec3 d;
 	// vector d = VR_AI_Origin(self.enemy) - self.origin;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
-	d = QV(OFS_RETURN) - self->origin;
+	retV = qc::VR_AI_Origin(self, self->enemy);
+	d = retV - self->origin;
 	// d_z = 0;
 	d.z = 0.0f;
 	// if(d == '0 0 0')
@@ -1313,6 +1315,7 @@ void ai_melee_side ()
 float SoldierCheckAttack ()
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::SoldierCheckAttack);
 	float chance, ternary, t0;
 	int targ;
@@ -1322,8 +1325,8 @@ float SoldierCheckAttack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (targ)));
-	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
+	retV = qc::VR_AI_Origin(game::self (), Ent (targ));
+	spot2 = retV + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
 	{
@@ -1408,6 +1411,7 @@ float SoldierCheckAttack ()
 float ShamCheckAttack (Ent self)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ShamCheckAttack);
 	float t1 = F(78200); // (read before written on a path: the VM's slot)
 	float ternary, t0;
@@ -1448,8 +1452,8 @@ float ShamCheckAttack (Ent self)
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, Ent (targ)));
-	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
+	retV = qc::VR_AI_Origin(self, Ent (targ));
+	spot2 = retV + E(targ)->view_ofs;
 	// if(vlen(spot1 - spot2) > 600)
 	t0 = qbi::vlen(spot1 - spot2) > 600.0f;
 	if (QI(t0))
@@ -1498,6 +1502,7 @@ float ShamCheckAttack (Ent self)
 float OgreCheckAttack (Ent self)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::OgreCheckAttack);
 	[[maybe_unused]] float chance;
 	float t1 = F(78200); // (read before written on a path: the VM's slot)
@@ -1539,8 +1544,8 @@ float OgreCheckAttack (Ent self)
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, Ent (targ)));
-	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
+	retV = qc::VR_AI_Origin(self, Ent (targ));
+	spot2 = retV + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (self->vr_ai_gate > 0.0f)
 	{

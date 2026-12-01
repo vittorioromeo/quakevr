@@ -272,12 +272,13 @@ float VR_AimCone_Yaw (Ent m, glm::vec3 dir)
 float VR_AimCone_Off (Ent self, Ent m)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AimCone_Off);
 	float ternary;
 	glm::vec3 d;
 	// vector d = VR_AI_Origin(m.enemy) - m.origin;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, E(m)->enemy));
-	d = QV(OFS_RETURN) - E(m)->origin;
+	retV = qc::VR_AI_Origin(self, E(m)->enemy);
+	d = retV - E(m)->origin;
 	// d_z = 0;
 	d.z = 0.0f;
 	// return d == '0 0 0' ? 0 : fabs(VR_AimCone_Yaw(m, d));

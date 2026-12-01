@@ -1718,6 +1718,7 @@ void VR_FNK_Press (Str key)
 float VR_FNK_Matches (Ent p)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FNK_Matches);
 	float t6 = F(86121); // (read before written on a path: the VM's slot)
 	float t2, t4;
@@ -1734,39 +1735,39 @@ float VR_FNK_Matches (Ent p)
 	if (t3)
 	{
 		// VR_FNK_Hol(p, 0) == vr_fnk_e0 && VR_FNK_Hol(p, 1) == vr_fnk_e1 && VR_FNK_Hol(p, 2) == vr_fnk_e2 &&
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 0.0f);
-		t6 = F(OFS_RETURN) == G->vr_fnk_e0;
+		retF = qc::VR_FNK_Hol(p, 0.0f);
+		t6 = retF == G->vr_fnk_e0;
 	}
 	t3 = QI(QF(t3) && t6);
 	if (t3)
 	{
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 1.0f);
-		t6 = F(OFS_RETURN) == G->vr_fnk_e1;
+		retF = qc::VR_FNK_Hol(p, 1.0f);
+		t6 = retF == G->vr_fnk_e1;
 	}
 	t3 = QI(QF(t3) && t6);
 	if (t3)
 	{
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 2.0f);
-		t6 = F(OFS_RETURN) == G->vr_fnk_e2;
+		retF = qc::VR_FNK_Hol(p, 2.0f);
+		t6 = retF == G->vr_fnk_e2;
 	}
 	t3 = QI(QF(t3) && t6);
 	if (t3)
 	{
 		// VR_FNK_Hol(p, 3) == vr_fnk_e3 && VR_FNK_Hol(p, 4) == vr_fnk_e4 && VR_FNK_Hol(p, 5) == vr_fnk_e5;
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 3.0f);
-		t6 = F(OFS_RETURN) == G->vr_fnk_e3;
+		retF = qc::VR_FNK_Hol(p, 3.0f);
+		t6 = retF == G->vr_fnk_e3;
 	}
 	t3 = QI(QF(t3) && t6);
 	if (t3)
 	{
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 4.0f);
-		t6 = F(OFS_RETURN) == G->vr_fnk_e4;
+		retF = qc::VR_FNK_Hol(p, 4.0f);
+		t6 = retF == G->vr_fnk_e4;
 	}
 	t3 = QI(QF(t3) && t6);
 	if (t3)
 	{
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 5.0f);
-		t6 = F(OFS_RETURN) == G->vr_fnk_e5;
+		retF = qc::VR_FNK_Hol(p, 5.0f);
+		t6 = retF == G->vr_fnk_e5;
 	}
 	return QF(t3) && t6;
 }

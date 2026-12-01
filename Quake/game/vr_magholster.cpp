@@ -171,6 +171,7 @@ float VR_MagHolster_SlotOf (float hs)
 void VR_MagHolster_DrawSound (Ent ent, float, float hs, Ent inst)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_MagHolster_DrawSound);
 	float s, dv, t1;
 	bool t0;
@@ -188,8 +189,8 @@ void VR_MagHolster_DrawSound (Ent ent, float, float hs, Ent inst)
 	t0 = t0 || t1;
 	if (!t0)
 	{
-		F(OFS_RETURN) = qc::VR_MagHolster_Bound(ent, s);
-		t1 = F(OFS_RETURN) != E(inst)->wi_uid;
+		retF = qc::VR_MagHolster_Bound(ent, s);
+		t1 = retF != E(inst)->wi_uid;
 	}
 	t0 = t0 || t1;
 	if (t0 || (dv <= 0.0f))

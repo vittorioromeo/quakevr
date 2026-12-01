@@ -277,6 +277,7 @@ void cu_projectile_passthru_think (Ent self)
 void cu_projectile_toss_think ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_projectile_toss_think);
 	// if (time > self.cu_lifetime_finished)
 	if (G->time > E(G->self)->cu_lifetime_finished)
@@ -303,8 +304,8 @@ void cu_projectile_toss_think ()
 		return;
 	}
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(E(G->self)->flags, G->FL_ONGROUND_);
-	game::self ().set (&qfields::flags, F(OFS_RETURN));
+	retF = qc::cu_not(E(G->self)->flags, G->FL_ONGROUND_);
+	game::self ().set (&qfields::flags, retF);
 	// self.cu_oldvelocity = self.velocity;
 	game::self ().set (&qfields::cu_oldvelocity, E(G->self)->velocity);
 	// self.nextthink = time + 0.05; // 10hz is probably enough, but 20hz is surely twice as good

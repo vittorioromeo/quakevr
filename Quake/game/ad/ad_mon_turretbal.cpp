@@ -819,6 +819,7 @@ void ad_turretb_idle9 ()
 void ad_turretb_idle10 (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_turretb_idle10);
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -827,8 +828,8 @@ void ad_turretb_idle10 (Ent self)
 	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION && !self.enemy) {
-	F(OFS_RETURN) = qbi::random();
-	t0 = QI(F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_);
+	retF = qbi::random();
+	t0 = QI(retF < G->VR_CARRY_GRIP_WINDOW_);
 	if (t0)
 	{
 		t1 = QI(QCPP_ENOT(self->enemy));
@@ -1234,14 +1235,15 @@ void ad_turretb_closing7 ()
 void ad_turretb_closing8 (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_turretb_closing8);
 	float t0;
 	// void() ad_turretb_closing8 = [ $move1, ad_turretb_closed ] {
 	QCPP_STATE(1.0f, G->ad_turretb_closed);
 	// self.ad_attack_timer = time + self.ad_waitmin2 + (random() * self.ad_waitmin2);
 	t0 = G->time + self->ad_waitmin2;
-	F(OFS_RETURN) = qbi::random();
-	t0 = t0 + (F(OFS_RETURN) * self->ad_waitmin2);
+	retF = qbi::random();
+	t0 = t0 + (retF * self->ad_waitmin2);
 	self.set (&qfields::ad_attack_timer, t0);
 	// };
 }

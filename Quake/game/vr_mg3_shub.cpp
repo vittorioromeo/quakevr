@@ -3302,6 +3302,7 @@ s410826:
 void spawn_sphere_manager (Ent self, float max_)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::spawn_sphere_manager);
 	int m, t1;
 	glm::vec3 vec;
@@ -3328,8 +3329,8 @@ void spawn_sphere_manager (Ent self, float max_)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// m.aflag = (MG3_FlatDot(v_right, VR_Cross(vec, '0 0 1')) > 1);
-	QSETV(OFS_RETURN, qc::VR_Cross(vec, glm::vec3(0.0f, 0.0f, 1.0f)));
-	t1 = QI(qc::MG3_FlatDot(G->v_right, QV(OFS_RETURN)) > 1.0f);
+	retV = qc::VR_Cross(vec, glm::vec3(0.0f, 0.0f, 1.0f));
+	t1 = QI(qc::MG3_FlatDot(G->v_right, retV) > 1.0f);
 	Ent (m).set (&qfields::aflag, QF(t1));
 	// m.angles = vectoangles(vec);
 	Ent (m).set (&qfields::angles, bi::vectoangles (vec));

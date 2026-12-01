@@ -488,6 +488,7 @@ void cu_sound_delayed (Ent cu_on, float cu__chan, game::Str cu__noise, float cu_
 game::Str cu_target_sound_next (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_target_sound_next);
 	float cu_r, t0;
 	// if (self.cu_width == 0) return self.noise;
@@ -506,15 +507,15 @@ game::Str cu_target_sound_next (Ent self)
 			frame.loop ();
 			if (!(cu_r == self->lip)) goto s811209;
 			// self.lip = floor(random() * (self.cu_width + 0.98));
-			F(OFS_RETURN) = qbi::random();
-			F(OFS_RETURN) = qbi::floor(F(OFS_RETURN) * (self->cu_width + 0.980000019f));
-			self.set (&qfields::lip, F(OFS_RETURN));
+			retF = qbi::random();
+			retF = qbi::floor(retF * (self->cu_width + 0.980000019f));
+			self.set (&qfields::lip, retF);
 		}
 		// }
 	}
 	// self.lip = (self.lip + 1) % (self.cu_width + 1);
-	F(OFS_RETURN) = qc::mod(self->lip + 1.0f, self->cu_width + 1.0f);
-	self.set (&qfields::lip, F(OFS_RETURN));
+	retF = qc::mod(self->lip + 1.0f, self->cu_width + 1.0f);
+	self.set (&qfields::lip, retF);
 	// switch(self.lip)
 s811209:
 	t0 = self->lip;
@@ -620,6 +621,7 @@ void cu_target_sound_go (Ent self)
 void cu_target_sound_think (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_target_sound_think);
 	float t0;
 	// cu_target_sound_go();
@@ -642,8 +644,8 @@ void cu_target_sound_think (Ent self)
 		// self.nextthink = time + self.wait + random() * self.cu_rand;
 	}
 	t0 = G->time + self->wait;
-	F(OFS_RETURN) = qbi::random();
-	t0 = t0 + (F(OFS_RETURN) * self->healamount);
+	retF = qbi::random();
+	t0 = t0 + (retF * self->healamount);
 	self.set (&qfields::nextthink, t0);
 	// }
 }
@@ -770,10 +772,11 @@ play a cd track when triggered.
 void cu_target_music (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_target_music);
 	// self.sounds = cu_zeroconvertdefault(self.sounds, 2);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->sounds, 2.0f);
-	self.set (&qfields::sounds, F(OFS_RETURN));
+	retF = qc::cu_zeroconvertdefault(self->sounds, 2.0f);
+	self.set (&qfields::sounds, retF);
 	// self.use = cu_target_music_use;
 	self.set (&qfields::use, G->cu_target_music_use);
 	// }

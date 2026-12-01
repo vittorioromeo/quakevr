@@ -400,6 +400,7 @@ void VR_STT2_Ways (glm::vec3 org, Ent src)
 float VR_STT2_Heard (Ent m, Str xName, glm::vec3 xWay, Ent src, float xKind, float xWant)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_STT2_Heard);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float heard, d, f, reach, should, t0;
@@ -420,8 +421,8 @@ float VR_STT2_Heard (Ent m, Str xName, glm::vec3 xWay, Ent src, float xKind, flo
 	// float f = xWay_x;
 	f = xWay.x;
 	// float reach = stt2_r * VR_Stealth_Hearing(m) * f;
-	F(OFS_RETURN) = qc::VR_Stealth_Hearing(m);
-	reach = (G->stt2_r * F(OFS_RETURN)) * f;
+	retF = qc::VR_Stealth_Hearing(m);
+	reach = (G->stt2_r * retF) * f;
 	// float should = reach >= d;
 	should = reach >= d;
 	// heard, f, reach, xWant));

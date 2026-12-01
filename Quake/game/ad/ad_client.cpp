@@ -203,6 +203,7 @@ void ad_SetNewParms ()
 void ad_DecodeWorldParms (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_DecodeWorldParms);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_parm_items, t0;
@@ -305,8 +306,8 @@ void ad_DecodeWorldParms (Ent self)
 	t0 = E(G->world)->ad_no_axestart == G->TRUE_;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::ad_Client_QueryEvilmode();
-		t1 = F(OFS_RETURN) == G->cVR_OffHand;
+		retF = qc::ad_Client_QueryEvilmode();
+		t1 = retF == G->cVR_OffHand;
 	}
 	if (t0 && t1)
 	{
@@ -392,8 +393,8 @@ void ad_DecodeWorldParms (Ent self)
 	}
 	G->parm1 = ad_parm_items;
 	// if (ad_Client_QueryEvilmode() == ad_FALSE) {
-	F(OFS_RETURN) = qc::ad_Client_QueryEvilmode();
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_Client_QueryEvilmode();
+	if (retF == G->cVR_OffHand)
 	{
 		// if (world.ad_reset_health > 0 && world.ad_reset_health <= ad_HEAL_PLAYMAX) {
 		if (E(G->world)->ad_reset_health > 0.0f && E(G->world)->ad_reset_health <= G->VR_SHOVE_MINSPEED_)
@@ -670,10 +671,11 @@ void ad_DecodeWorldParms (Ent self)
 void ad_SyncModInventory ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_SyncModInventory);
 	// if (ad_Client_QueryEvilmode() == ad_FALSE) {
-	F(OFS_RETURN) = qc::ad_Client_QueryEvilmode();
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_Client_QueryEvilmode();
+	if (retF == G->cVR_OffHand)
 	{
 		// if (world.ad_upgrade_axe < 0) {
 		if (E(G->world)->ad_upgrade_axe < 0.0f)
@@ -717,8 +719,8 @@ void ad_SyncModInventory ()
 		}
 		// if (ad_Client_QueryEvilmode() == ad_FALSE) {
 	}
-	F(OFS_RETURN) = qc::ad_Client_QueryEvilmode();
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_Client_QueryEvilmode();
+	if (retF == G->cVR_OffHand)
 	{
 		// if (world.ad_upgrade_ghook < 0) {
 		if (E(G->world)->ad_upgrade_ghook < 0.0f)
@@ -942,6 +944,7 @@ void ad_GotoNextMap ()
 void ad_NextLevel ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_NextLevel);
 	float t0;
 	int ad_o;
@@ -957,8 +960,8 @@ void ad_NextLevel ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qc::ad_query_configflag(G->TRUE_);
-			if (F(OFS_RETURN) == G->cVR_OffHand)
+			retF = qc::ad_query_configflag(G->TRUE_);
+			if (retF == G->cVR_OffHand)
 			{
 				// mapname = "e1m1";
 				G->mapname = QSTRS(56156, "e1m1");
@@ -968,8 +971,8 @@ void ad_NextLevel ()
 			}
 			else
 			{
-				F(OFS_RETURN) = qc::ad_query_configflag(G->VR_ATT_DAGGER_);
-				if (F(OFS_RETURN) == G->cVR_OffHand)
+				retF = qc::ad_query_configflag(G->VR_ATT_DAGGER_);
+				if (retF == G->cVR_OffHand)
 				{
 					// mapname = "e2m1";
 					G->mapname = QSTRS(56556, "e2m1");
@@ -979,8 +982,8 @@ void ad_NextLevel ()
 				}
 				else
 				{
-					F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-					if (F(OFS_RETURN) == G->cVR_OffHand)
+					retF = qc::ad_query_configflag(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+					if (retF == G->cVR_OffHand)
 					{
 						// mapname = "e3m1";
 						G->mapname = QSTRS(56557, "e3m1");
@@ -990,8 +993,8 @@ void ad_NextLevel ()
 					}
 					else
 					{
-						F(OFS_RETURN) = qc::ad_query_configflag(G->FL_CLIENT_);
-						if (F(OFS_RETURN) == G->cVR_OffHand)
+						retF = qc::ad_query_configflag(G->FL_CLIENT_);
+						if (retF == G->cVR_OffHand)
 						{
 							// mapname = "e4m1";
 							G->mapname = QSTRS(56558, "e4m1");
@@ -1547,12 +1550,13 @@ s489753:
 void ad_Client_LadderSounds (Ent ad_targ)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_Client_LadderSounds);
 	float ad_rndsound, t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP) == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_SECONDARY_);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_SECONDARY_);
+	if (retF == G->TRUE_)
 	{
 		return;
 	}

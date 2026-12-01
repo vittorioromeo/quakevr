@@ -854,12 +854,13 @@ float VR_AM_StandFrame (Ent g_, float n)
 float VR_AM_Holds (Ent g_, float c)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AM_Holds);
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return (vr_am_classes & (1 << c)) != 0;
-	F(OFS_RETURN) = qbi::floor(bi::pow (2.0f, c));
-	return (float)((int)G->vr_am_classes & (int)F(OFS_RETURN)) != 0.0f;
+	retF = qbi::floor(bi::pow (2.0f, c));
+	return (float)((int)G->vr_am_classes & (int)retF) != 0.0f;
 }
 
 // vr_armedmon.qc:512

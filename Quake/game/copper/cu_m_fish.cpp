@@ -745,6 +745,7 @@ void cu_fish_checkcontinuedash ()
 void cu_f_dash (Ent self)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_f_dash);
 	glm::vec3 v0;
 	// cu_ai_face();
@@ -752,8 +753,8 @@ void cu_f_dash (Ent self)
 	// cu_ai_face();
 	qc::cu_ai_face(self);
 	// self.velocity = normalize(cu_enemy_vispos() - self.origin) * 300;
-	QSETV(OFS_RETURN, qc::cu_enemy_vispos(self));
-	v0 = qbi::normalize(QV(OFS_RETURN) - self->origin) * 300.0f;
+	retV = qc::cu_enemy_vispos(self);
+	v0 = qbi::normalize(retV - self->origin) * 300.0f;
 	self.set (&qfields::velocity, v0);
 	// self.cu_oldvelocity = self.velocity;
 	self.set (&qfields::cu_oldvelocity, self->velocity);

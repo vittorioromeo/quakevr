@@ -1647,6 +1647,7 @@ float VR_Embed_Spring (Ent e, Ent p, Ent h, float xIn, float xAxial)
 float VR_Embed_PropSpring (Ent e, Ent p, Ent h, float xAxial, float xDt)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Embed_PropSpring);
 	float hand, ternary, ternary_77506, byH, ternary_77511, forceH, pullH, ternary_77517, by, ternary_77528, force, pull, ternary_77531, t1;
 	int t2;
@@ -1767,8 +1768,8 @@ float VR_Embed_PropSpring (Ent e, Ent p, Ent h, float xAxial, float xDt)
 	going = ternary_77524;
 	// if(vlen(going) > VR_EMBED_JUMP * VRMetersToUnits())
 	t1 = qbi::vlen(going);
-	F(OFS_RETURN) = qc::VRMetersToUnits();
-	if (t1 > (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F(OFS_RETURN)))
+	retF = qc::VRMetersToUnits();
+	if (t1 > (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * retF))
 	{
 		// going = '0 0 0'; // (a jump of the hand: no throw)
 		going = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -1883,6 +1884,7 @@ void VR_Embed_Drag (Ent e, Ent h, glm::vec3 xHand, float xFar, glm::vec3 xWalk)
 float VR_Embed_TetherShare (Ent p)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Embed_TetherShare);
 	float t2 = F(83333); // (read before written on a path: the VM's slot)
 	int t1 = I(83331); // (read before written on a path: the VM's slot)
@@ -1912,9 +1914,9 @@ float VR_Embed_TetherShare (Ent p)
 	if (t0 || QF(t1))
 	{
 		// return max(0.05, min(1, cvar_hget(cvarh_vr_embed_tether_speed)));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_embed_tether_speed);
-		F(OFS_RETURN) = qbi::min_(1.0f, F(OFS_RETURN));
-		return qbi::max_(0.0500000007f, F(OFS_RETURN));
+		retF = qbi::cvar_hget(G->cvarh_vr_embed_tether_speed);
+		retF = qbi::min_(1.0f, retF);
+		return qbi::max_(0.0500000007f, retF);
 	}
 	// return 1;
 	return 1.0f;
@@ -2155,6 +2157,7 @@ void VR_Embed_FlatArmGaps (Ent e, Ent p)
 float VR_Embed_CanTwoHand (Ent e)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Embed_CanTwoHand);
 	float t1 = F(83331); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2162,8 +2165,8 @@ float VR_Embed_CanTwoHand (Ent e)
 	t0 = E(e)->weapon == 13.0f;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_ADMelee_Kind(E(e)->weaponflags);
-		t1 = F(OFS_RETURN) == G->IID_EMPATHY_SHIELDS_;
+		retF = qc::VR_ADMelee_Kind(E(e)->weaponflags);
+		t1 = retF == G->IID_EMPATHY_SHIELDS_;
 	}
 	t0 = t0 && t1;
 	if (QI(t0))

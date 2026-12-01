@@ -330,6 +330,7 @@ void path_follow2 (Ent self)
 float range (Ent self, Ent targ)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::range);
 	float t2 = F(77999); // (read before written on a path: the VM's slot)
 	float r, scale, t0;
@@ -338,8 +339,8 @@ float range (Ent self, Ent targ)
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, targ));
-	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
+	retV = qc::VR_AI_Origin(self, targ);
+	spot2 = retV + E(targ)->view_ofs;
 	// r = vlen(spot1 - spot2);
 	r = qbi::vlen(spot1 - spot2);
 	// if(self.rangescale) { scale = self.rangescale; }
@@ -538,14 +539,15 @@ float visible (Ent self, Ent client)
 float infront (Ent self, Ent targ)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::infront);
 	float dot;
 	glm::vec3 vec;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vec = normalize(VR_AI_Origin(targ) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, targ));
-	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
+	retV = qc::VR_AI_Origin(self, targ);
+	vec = qbi::normalize(retV - self->origin);
 	// dot = vec * v_forward;
 	dot = qdot(vec, G->v_forward);
 	// if(dot > 0.3)
@@ -1687,6 +1689,7 @@ void ai_run_missile ()
 void ai_run_slide (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ai_run_slide);
 	float ofs, sideStep, ternary;
 	int t0;
@@ -1709,8 +1712,8 @@ void ai_run_slide (Ent self)
 	}
 	if (self->vr_ag != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_AG_StepDir(self, self->ideal_yaw + ofs);
-		ternary = G->movedist * F(OFS_RETURN);
+		retF = qc::VR_AG_StepDir(self, self->ideal_yaw + ofs);
+		ternary = G->movedist * retF;
 	}
 	else
 	{

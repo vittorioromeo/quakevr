@@ -230,6 +230,7 @@ float VR_Skewer_Radius (Ent g_)
 float VR_Skewer_Mass (Ent g_)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Skewer_Mass);
 	float ternary, t0;
 	// if(g.vr_gib_healthmult >= 1.5)
@@ -247,12 +248,12 @@ float VR_Skewer_Mass (Ent g_)
 	{
 		ternary = G->cvarh_vr_embed_skewer_mass_gib;
 	}
-	F(OFS_RETURN) = qbi::cvar_hget(ternary);
-	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
+	retF = qbi::cvar_hget(ternary);
+	retF = qbi::max_(0.0f, retF);
 	// min(1.5, max(0.5, VR_Skewer_Radius(g) / VR_SKEWER_MIDDLING));
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Skewer_Radius(g_);
-	t0 = t0 * qbi::min_(1.5f, qbi::max_(0.5f, F(OFS_RETURN) / G->AID_LAVA_NAILS_));
+	t0 = retF;
+	retF = qc::VR_Skewer_Radius(g_);
+	t0 = t0 * qbi::min_(1.5f, qbi::max_(0.5f, retF / G->AID_LAVA_NAILS_));
 	return t0;
 }
 

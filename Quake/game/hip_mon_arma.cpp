@@ -204,6 +204,7 @@ namespace qc
 void armagon_launch_missile (Ent self, float ofs, float turn)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::armagon_launch_missile);
 	float dist, t1;
 	int missile;
@@ -236,8 +237,8 @@ void armagon_launch_missile (Ent self, float ofs, float turn)
 		return;
 	}
 	// targ = VR_AI_Origin(self.enemy) + self.enemy.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
-	targ = QV(OFS_RETURN) + E(self->enemy)->view_ofs;
+	retV = qc::VR_AI_Origin(self, self->enemy);
+	targ = retV + E(self->enemy)->view_ofs;
 	// if(skill!=0)
 	if (G->skill != 0.0f)
 	{
@@ -2886,6 +2887,7 @@ void armagon_stand_attack ()
 float ArmagonCheckAttack ()
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ArmagonCheckAttack);
 	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float ang, delta, dist, ternary;
@@ -2898,8 +2900,8 @@ float ArmagonCheckAttack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (targ)));
-	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
+	retV = qc::VR_AI_Origin(game::self (), Ent (targ));
+	spot2 = retV + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
 	{

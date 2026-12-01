@@ -270,6 +270,7 @@ void MG3_LaserAltTouch ()
 void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::MG3_EnforcerAltLaser);
 	float ternary, t0;
 	int m;
@@ -284,8 +285,8 @@ void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vector vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
-	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
+	retV = qc::VR_AI_Origin(self, self->enemy);
+	vec = qbi::normalize(retV - self->origin);
 	// vec = normalize(vec + v_right * (self.mg3_altside ? 0.05 : -0.05));
 	if (self->mg3_altside != 0.0f)
 	{
@@ -542,6 +543,7 @@ void MG3_OgreBurst (Ent self)
 glm::vec3 MG3_OgreBurstVelocity (Ent self, glm::vec3 vel)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::MG3_OgreBurstVelocity);
 	float t3 = F(86387); // (read before written on a path: the VM's slot)
 	float zBoost, t0;
@@ -590,8 +592,8 @@ glm::vec3 MG3_OgreBurstVelocity (Ent self, glm::vec3 vel)
 	}
 	bi::makevectors (self->angles);
 	// return vel + v_right * crandom() * 64;
-	F(OFS_RETURN) = qc::crandom();
-	return vel + ((G->v_right * F(OFS_RETURN)) * 64.0f);
+	retF = qc::crandom();
+	return vel + ((G->v_right * retF) * 64.0f);
 }
 } // namespace qc
 

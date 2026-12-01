@@ -322,6 +322,7 @@ void ad_pe_splash6 (Ent self)
 void ad_emitepp_weather (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_emitepp_weather);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -335,20 +336,20 @@ void ad_emitepp_weather (Ent self)
 	{
 		// self.ad_attack_speed = time + self.speed + (random()*self.speed);
 		t0 = G->time + self->speed;
-		F(OFS_RETURN) = qbi::random();
-		t0 = t0 + (F(OFS_RETURN) * self->speed);
+		retF = qbi::random();
+		t0 = t0 + (retF * self->speed);
 		self.set (&qfields::ad_attack_speed, t0);
 		// self.ad_pos3_x = ad_crandom() * self.pos2_x;
-		F(OFS_RETURN) = qc::ad_crandom();
-		QSETF(self, fld::ad_pos3_x, 460080, F(OFS_RETURN) * self->pos2.x);
+		retF = qc::ad_crandom();
+		QSETF(self, fld::ad_pos3_x, 460080, retF * self->pos2.x);
 		// self.ad_pos3_y = ad_crandom() * self.pos2_y;
-		F(OFS_RETURN) = qc::ad_crandom();
-		QSETF(self, fld::ad_pos3_y, 460085, F(OFS_RETURN) * self->pos2.y);
+		retF = qc::ad_crandom();
+		QSETF(self, fld::ad_pos3_y, 460085, retF * self->pos2.y);
 	}
 	// self.t_width = self.pos1_x + random()*self.pos1_z;
 	t0 = self->pos1.x;
-	F(OFS_RETURN) = qbi::random();
-	t0 = t0 + (F(OFS_RETURN) * self->pos1.z);
+	retF = qbi::random();
+	t0 = t0 + (retF * self->pos1.z);
 	self.set (&qfields::t_width, t0);
 	// self.t_length = self.count * 0.75 + ((random() * 0.5) * self.count);
 	t0 = self->count * 0.75f;
@@ -361,8 +362,8 @@ void ad_emitepp_weather (Ent self)
 	t0 = t0 + (t1 * self->pos2.z);
 	QSETF(self, fld::ad_pos3_z, 460110, t0);
 	// if (ad_query_weathersystem() == ad_FALSE) {
-	F(OFS_RETURN) = qc::ad_query_weathersystem();
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	retF = qc::ad_query_weathersystem();
+	if (retF == G->cVR_OffHand)
 	{
 		// self.think = ad_emitepp_weather;
 		self.set (&qfields::think, G->ad_emitepp_weather);
@@ -949,6 +950,7 @@ s460834:
 void ad_particle_style (Ent ad_part_ent, float ad_part_style)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_particle_style);
 	float ad_ring_rand;
 	// ad_ring_rand = random();
@@ -1068,8 +1070,8 @@ void ad_particle_style (Ent ad_part_ent, float ad_part_style)
 		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_GREY));
 		// ad_part.frame = rint(random()*3);
 	}
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-	G->ad_part.set (&qfields::frame, F(OFS_RETURN));
+	retF = qbi::rint(qbi::random() * 3.0f);
+	G->ad_part.set (&qfields::frame, retF);
 	// };
 }
 

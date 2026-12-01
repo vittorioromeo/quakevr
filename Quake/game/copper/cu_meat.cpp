@@ -75,6 +75,7 @@ glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_ThrowGib);
 	float t1;
 	int cu_gib, t0;
@@ -111,8 +112,8 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 	// cu_gib.avelocity = cu_Vector(random(),random(),random()) * 600;
 	t0 = QI(qbi::random());
 	t1 = qbi::random();
-	F(OFS_RETURN) = qbi::random();
-	v0 = qc::cu_Vector(QF(t0), t1, F(OFS_RETURN)) * 600.0f;
+	retF = qbi::random();
+	v0 = qc::cu_Vector(QF(t0), t1, retF) * 600.0f;
 	Ent (cu_gib).set (&qfields::avelocity, v0);
 	// cu_gib.movetype = cu_MOVETYPE_BOUNCE;
 	Ent (cu_gib).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
@@ -126,6 +127,7 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 {
 	QCPP_VM ();
+	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_ThrowHead);
 	int t0;
 	glm::vec3 v0;
@@ -148,8 +150,8 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 	// setsize (self, '-16 -16 0', '16 16 56');
 	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// self.velocity += cu_GibVelocityForHealth(cu_dm);
-	QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(cu_dm));
-	self.set (&qfields::velocity, self->velocity + QV(OFS_RETURN));
+	retV = qc::cu_GibVelocityForHealth(cu_dm);
+	self.set (&qfields::velocity, self->velocity + retV);
 	// self.origin_z = self.origin_z - 24;
 	QSETF(self, fld::origin_z, 786927, self->origin.z - 24.0f);
 	// self.flags = self.flags - (self.flags & cu_FL_ONGROUND);

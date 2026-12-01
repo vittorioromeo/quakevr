@@ -3771,11 +3771,12 @@ float VR_TTK_Type (float s)
 float VR_TTK_Mask (float s)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_TTK_Mask);
 	float n, t0;
 	// float n = max(1, min(VR_AR_PIECES, floor(VR_AgArmor_SkillValue(s, 2))));
-	F(OFS_RETURN) = qbi::floor(qc::VR_AgArmor_SkillValue(s, 2.0f));
-	n = qbi::max_(1.0f, qbi::min_(G->MOVETYPE_BOUNCE_, F(OFS_RETURN)));
+	retF = qbi::floor(qc::VR_AgArmor_SkillValue(s, 2.0f));
+	n = qbi::max_(1.0f, qbi::min_(G->MOVETYPE_BOUNCE_, retF));
 	// return VR_AgArmor_Bit(n) - 1;
 	t0 = qc::VR_AgArmor_Bit(n) - 1.0f;
 	return t0;

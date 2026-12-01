@@ -180,6 +180,7 @@ Ent VR_AGBY_Spawn (float wid, float dist, Str xChance)
 float VR_AGBY_Has (Ent g_)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AGBY_Has);
 	int t1 = I(87690); // (read before written on a path: the VM's slot)
 	int t0;
@@ -187,8 +188,8 @@ float VR_AGBY_Has (Ent g_)
 	t0 = QI(g_.bits () && E(g_)->vr_ag_prop.bits ());
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_Attach_Of(Ent (QI(E(E(g_)->vr_ag_prop)->weaponinst.bits ())));
-		t1 = QI(F(OFS_RETURN) == G->TRUE_);
+		retF = qc::VR_Attach_Of(Ent (QI(E(E(g_)->vr_ag_prop)->weaponinst.bits ())));
+		t1 = QI(retF == G->TRUE_);
 	}
 	return QF(t0) && QF(t1);
 }

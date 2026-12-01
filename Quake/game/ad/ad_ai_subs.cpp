@@ -121,6 +121,7 @@ float ad_check_liquidblock (Ent self, glm::vec3 ad_org_source, glm::vec3 ad_org_
 float ad_visible (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_visible);
 	glm::vec3 ad_spot1, ad_spot2, v0;
 	// ad_spot1 = self.origin + self.view_ofs;
@@ -150,8 +151,8 @@ float ad_visible (Ent self, Ent ad_targ)
 		bi::setorigin (G->ad_debugent1, ad_spot2);
 	}
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
-	F(OFS_RETURN) = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
+	if (retF == G->TRUE_)
 	{
 		return 0.0f;
 	}
@@ -168,6 +169,7 @@ float ad_visible (Ent self, Ent ad_targ)
 float ad_visxray (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_t_offset, float ad_nomonsters)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_visxray);
 	glm::vec3 ad_spot1, ad_spot2;
 	// if (self.ad_bsporigin) ad_spot1 = ad_bmodel_origin(self) + ad_s_offset;
@@ -185,8 +187,8 @@ float ad_visxray (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_t_o
 	// traceline (ad_spot1, ad_spot2, ad_nomonsters, self); // custom options
 	bi::traceline (ad_spot1, ad_spot2, ad_nomonsters, self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
-	F(OFS_RETURN) = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
+	if (retF == G->TRUE_)
 	{
 		return 0.0f;
 	}
@@ -214,6 +216,7 @@ float ad_visxray (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_t_o
 float ad_visang (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_targang, float ad_nomonsters)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_visang);
 	glm::vec3 ad_spot1, ad_spot2;
 	// if (self.ad_bsporigin) ad_spot1 = ad_bmodel_origin(self) + ad_s_offset;
@@ -233,8 +236,8 @@ float ad_visang (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_targ
 	// traceline (ad_spot1, ad_spot2, ad_nomonsters, self);
 	bi::traceline (ad_spot1, ad_spot2, ad_nomonsters, self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
-	F(OFS_RETURN) = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
+	if (retF == G->TRUE_)
 	{
 		return 0.0f;
 	}
@@ -262,6 +265,7 @@ float ad_visang (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_targ
 float ad_visblocked (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_visblocked);
 	glm::vec3 ad_spot1, ad_spot2, v0;
 	// ad_spot1 = self.origin + self.view_ofs;
@@ -272,8 +276,8 @@ float ad_visblocked (Ent self, Ent ad_targ)
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self); // blocked by monsters
 	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
-	F(OFS_RETURN) = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
+	if (retF == G->TRUE_)
 	{
 		return 0.0f;
 	}
@@ -290,6 +294,7 @@ float ad_visblocked (Ent self, Ent ad_targ)
 float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3 ad_t_ofset)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_visblocked_wide);
 	float ad_tr_leftmon, ad_tr_rightmon, ad_tr_result;
 	glm::vec3 ad_spot1, ad_spot2, ad_spot3, ad_tr_line, v0;
@@ -314,8 +319,8 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 		ad_tr_line.x = 1.0f;
 	}
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) ad_tr_line_x = 0;
-	F(OFS_RETURN) = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
-	if (F(OFS_RETURN) == G->TRUE_)
+	retF = qc::ad_check_liquidblock(self, ad_spot1, ad_spot2);
+	if (retF == G->TRUE_)
 	{
 		ad_tr_line.x = 0.0f;
 	}
@@ -1969,6 +1974,7 @@ void ad_ai_melee_side ()
 void ad_ai_shockwave_think (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_ai_shockwave_think);
 	float t0;
 	// self.wait = rint((time - self.ltime)*10);
@@ -1995,8 +2001,8 @@ void ad_ai_shockwave_think (Ent self)
 	}
 	// self.angles_y = ad_anglemod(self.angles_y + rint(random()*20));
 	t0 = self->angles.y;
-	F(OFS_RETURN) = qc::ad_anglemod(t0 + qbi::rint(qbi::random() * 20.0f));
-	QSETF(self, fld::angles_y, 471570, F(OFS_RETURN));
+	retF = qc::ad_anglemod(t0 + qbi::rint(qbi::random() * 20.0f));
+	QSETF(self, fld::angles_y, 471570, retF);
 	// self.nextthink = time + ad_TIME_MINTICK;
 	self.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
 	// };

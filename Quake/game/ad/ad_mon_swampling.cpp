@@ -346,6 +346,7 @@ void ad_swampling_walk5 ()
 void ad_swampling_runpause ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_swampling_runpause);
 	// if (!self.enemy) return;
 	if (!E(G->self)->enemy)
@@ -363,8 +364,8 @@ void ad_swampling_runpause ()
 		QCALLD(E(G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(game::self (), Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
-	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
+	retF = qc::ad_range_distance(game::self (), Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
+	game::self ().set (&qfields::ad_enemydist, retF);
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E(G->self)->ad_enemydist < G->VR_HANDGUARD_MAIN_)
 	{

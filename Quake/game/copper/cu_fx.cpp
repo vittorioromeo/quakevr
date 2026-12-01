@@ -1679,12 +1679,13 @@ Ent cu_bubble_spawn (glm::vec3 cu_org)
 void cu_make_bubbles (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_make_bubbles);
 	// cu_bubble_spawn(self.origin);
 	qc::cu_bubble_spawn(self->origin);
 	// self.nextthink = time + random() + 0.5;
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::nextthink, (G->time + F(OFS_RETURN)) + 0.5f);
+	retF = qbi::random();
+	self.set (&qfields::nextthink, (G->time + retF) + 0.5f);
 	// self.think = cu_make_bubbles;
 	self.set (&qfields::think, G->cu_make_bubbles);
 	// };
@@ -1720,6 +1721,7 @@ void cu_air_bubbles_make (Ent self)
 void cu_air_bubbles_think (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_air_bubbles_think);
 	float t0;
 	// if (!self.state)
@@ -1734,8 +1736,8 @@ void cu_air_bubbles_think (Ent self)
 		// self.wait = cu_zeroconvertdefault(self.wait, 1);
 		self.set (&qfields::wait, qc::cu_zeroconvertdefault(self->wait, 1.0f));
 		// self.cu_rand = cu_zeroconvertdefault(self.cu_rand, 1);
-		F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->healamount, 1.0f);
-		QSETF(self, fld::cu_rand, 814205, F(OFS_RETURN));
+		retF = qc::cu_zeroconvertdefault(self->healamount, 1.0f);
+		QSETF(self, fld::cu_rand, 814205, retF);
 	}
 	// if (!cu_particlefield_should_sleep())
 	t0 = qc::cu_particlefield_should_sleep(self);
@@ -1745,8 +1747,8 @@ void cu_air_bubbles_think (Ent self)
 		qc::cu_air_bubbles_make(self);
 	}
 	// self.nextthink = time + random() * self.cu_rand + self.wait;
-	F(OFS_RETURN) = qbi::random();
-	t0 = (G->time + (F(OFS_RETURN) * self->healamount)) + self->wait;
+	retF = qbi::random();
+	t0 = (G->time + (retF * self->healamount)) + self->wait;
 	self.set (&qfields::nextthink, t0);
 	// self.think = cu_air_bubbles_think;
 	self.set (&qfields::think, G->cu_air_bubbles_think);
@@ -1757,6 +1759,7 @@ void cu_air_bubbles_think (Ent self)
 void cu_air_bubbles_use (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_air_bubbles_use);
 	float cu_i, t0;
 	// if (self.spawnflags & 8)
@@ -1791,8 +1794,8 @@ void cu_air_bubbles_use (Ent self)
 		// self.think = cu_air_bubbles_think;
 		self.set (&qfields::think, G->cu_air_bubbles_think);
 		// self.nextthink = time + random() * self.cu_rand + self.wait;
-		F(OFS_RETURN) = qbi::random();
-		t0 = (G->time + (F(OFS_RETURN) * self->healamount)) + self->wait;
+		retF = qbi::random();
+		t0 = (G->time + (retF * self->healamount)) + self->wait;
 		self.set (&qfields::nextthink, t0);
 	}
 	// }

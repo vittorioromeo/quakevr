@@ -172,11 +172,12 @@ game::Str VR_BurstSound ()
 float VR_GruntGun_ClipSize ()
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_GruntGun_ClipSize);
 	// return max(VR_BURST_ROUNDS, rint(cvar_hget(cvarh_vr_gruntgun_ammo) / VR_BURST_ROUNDS) * VR_BURST_ROUNDS);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_gruntgun_ammo);
-	F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) / G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	return qbi::max_(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, F(OFS_RETURN) * G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	retF = qbi::cvar_hget(G->cvarh_vr_gruntgun_ammo);
+	retF = qbi::rint(retF / G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	return qbi::max_(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, retF * G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 }
 
 // vr_enemyguns.qc:86
@@ -294,11 +295,12 @@ float VR_EnemyWeapons_Spared (Ent e)
 void VR_EnemyWeapons_FadeThink (Ent self)
 {
 	QCPP_VM ();
+	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_EnemyWeapons_FadeThink);
 	// self.alpha = min(1, max(0.01, 1 - (time - self.vr_drop_fade) / VR_DROPCAP_FADE)); // (a scenery one's: 1 before)
-	F(OFS_RETURN) = qbi::max_(0.00999999978f, 1.0f - ((G->time - self->vr_drop_fade) / G->VR_RAGDOLL_LETGO_SPARE_));
-	F(OFS_RETURN) = qbi::min_(1.0f, F(OFS_RETURN));
-	self.set (&qfields::alpha, F(OFS_RETURN));
+	retF = qbi::max_(0.00999999978f, 1.0f - ((G->time - self->vr_drop_fade) / G->VR_RAGDOLL_LETGO_SPARE_));
+	retF = qbi::min_(1.0f, retF);
+	self.set (&qfields::alpha, retF);
 	// if(time >= self.vr_drop_fade + VR_DROPCAP_FADE)
 	if (G->time >= (self->vr_drop_fade + G->VR_RAGDOLL_LETGO_SPARE_))
 	{
