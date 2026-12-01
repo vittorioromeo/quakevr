@@ -22,6 +22,7 @@ Ironwail files Quake VR deleted (2026-10-07, archive/REPO_CLEANUP.md; `--diff-fi
 | Now (2026-10-06, `c86c27c4`: the fixed server tick in `host.c`, the QuakeC build target, campaigns, ...) | 91 | 5209 | 722 | 749 |
 | Before iwextract (2026-11-28, `49dc13fd`; also counting the build files, `.github` and the readme) | 114 | 25391 | 3503 | 3246 |
 | After iwextract (`Quake/vr/iw/`, below) | 114 | 20958 | 3423 | 3224 |
+| After the isolation batches B1-B7, B9 (2026-12-01, `iw_diff.py`; the includes rounds' 25 `q_*.h` headers not counted; 3 files deleted) | 151 | 21098 | 7272 | 4110 (97% marked) |
 
 The per-file table below is from the 74-file state; the files changed since are not in it. The iwextract table after it
 has the 15 files that round moved blocks out of.
