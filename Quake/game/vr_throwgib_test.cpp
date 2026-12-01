@@ -110,7 +110,7 @@ float VR_TG_KillSpeed (Ent m, float xWid)
 	if (xWid >= 0.0f)
 	{
 		// inf = CreateThrownWeapon(p, xWid, 0, WeaponInst_New(0), m.origin - normalize(m.origin - p.origin) * 40, '0 0 0', '0 0 0',
-		I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 		v0 = E(m)->origin;
 		t0 = QI(F(OFS_RETURN));
 		v1 = qbi::normalize(E(m)->origin - E(p)->origin) * 40.0f;
@@ -159,7 +159,7 @@ void VR_TG_KillPush ()
 	if (k < 4.0f && (float)((int)G->vr_et_s & (int)1.0f) == 0.0f)
 	{
 		// vr_et_m = VR_ET_Grunt(110);
-		G->vr_et_m = Ent (qc::VR_ET_Grunt(110.0f));
+		G->vr_et_m = qc::VR_ET_Grunt(110.0f);
 		// VR_ET_To(vr_et_s + 1);
 		qc::VR_ET_To(G->vr_et_s + 1.0f);
 		// return;
@@ -376,7 +376,7 @@ void VR_TG_Frame ()
 		// vr_tg_count0 = vr_throw_bladein_count;
 		G->vr_tg_count0 = G->vr_throw_bladein_count;
 		// vr_et_m = VR_ET_Grunt(110);
-		G->vr_et_m = Ent (qc::VR_ET_Grunt(110.0f));
+		G->vr_et_m = qc::VR_ET_Grunt(110.0f);
 		// vr_et_m.health = 30; // (a grunt's own)
 		G->vr_et_m.set (&qfields::health, 30.0f);
 		// vr_tg_model = vr_et_m.model;
@@ -403,7 +403,7 @@ void VR_TG_Frame ()
 		{
 			ternary_77513 = go;
 		}
-		G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, v0, go, ternary_77513, G->TRUE_));
+		G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, v0, go, ternary_77513, G->TRUE_);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (VR_TG_SPEED * VRMetersToUnits());

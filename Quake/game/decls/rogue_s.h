@@ -7,8 +7,8 @@
 namespace qc
 {
 float isSpawnPointEmpty (game::Ent);
-int overlord_find_dest3 ();
-int overlord_find_dest ();
+game::Ent overlord_find_dest3 ();
+game::Ent overlord_find_dest ();
 void overlord_teleport ();
 void overlord_stand1 ();
 void overlord_walk01 ();

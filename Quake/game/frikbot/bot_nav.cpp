@@ -41,7 +41,7 @@ namespace qc
 {
 
 // frikbot/bot_nav.qc:12
-int BotNav_StackGoal ()
+Ent BotNav_StackGoal ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_StackGoal);
@@ -61,7 +61,7 @@ int BotNav_StackGoal ()
 	}
 	if (QF(t0) && QF(t1))
 	{
-		return self->target1.ofs ();
+		return self->target1;
 	}
 	// if(self.target2 && self.target2.classname != "waypoint" && self.target2.classname != "temp_waypoint") { return self.target2; }
 	t0 = self->target2.ofs ();
@@ -76,7 +76,7 @@ int BotNav_StackGoal ()
 	}
 	if (QF(t0) && QF(t1))
 	{
-		return self->target2.ofs ();
+		return self->target2;
 	}
 	// if(self.target3 && self.target3.classname != "waypoint" && self.target3.classname != "temp_waypoint") { return self.target3; }
 	t0 = self->target3.ofs ();
@@ -91,7 +91,7 @@ int BotNav_StackGoal ()
 	}
 	if (QF(t0) && QF(t1))
 	{
-		return self->target3.ofs ();
+		return self->target3;
 	}
 	// if(self.target4 && self.target4.classname != "waypoint" && self.target4.classname != "temp_waypoint") { return self.target4; }
 	t0 = self->target4.ofs ();
@@ -106,29 +106,29 @@ int BotNav_StackGoal ()
 	}
 	if (QF(t0) && QF(t1))
 	{
-		return self->target4.ofs ();
+		return self->target4;
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // frikbot/bot_nav.qc:21
-int BotNav_Why (float why)
+game::Str BotNav_Why (float why)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_Why);
 	// if(why == 1) { return "seen"; }
 	if (why == 1.0f)
 	{
-		return QSTR(64121, "seen");
+		return game::Str (QSTR(64121, "seen"));
 	}
 	// if(why == 2) { return "no route"; }
 	if (why == 2.0f)
 	{
-		return QSTR(64122, "no route");
+		return game::Str (QSTR(64122, "no route"));
 	}
 	// return "shorter";
-	return QSTR(64123, "shorter");
+	return game::Str (QSTR(64123, "shorter"));
 }
 
 // frikbot/bot_nav.qc:29
@@ -151,7 +151,7 @@ void BotNav_NoteSeen ()
 	}
 	else
 	{
-		g_ = qc::BotNav_StackGoal();
+		g_ = qc::BotNav_StackGoal().ofs ();
 		// if(g.classname == "player" && fisible(g))
 		t0 = QI(QCPP_SEQ(E(g_)->classname, QSTR(53483, "player")));
 		if (t0)
@@ -287,7 +287,7 @@ void BotNav_Stop (game::Str why)
 	// ClearMyRoute();
 	qc::ClearMyRoute();
 	// self.last_way = FindWayPoint(self.current_way);
-	self.set (&qfields::last_way, game::Ent (qc::FindWayPoint(self->current_way)));
+	self.set (&qfields::last_way, qc::FindWayPoint(self->current_way));
 	// };
 }
 
@@ -343,7 +343,7 @@ float BotNav_Take (Ent g_, float why, float route)
 	if (self->vr_botnav != g_)
 	{
 		// BotNav_Why(why), pr_y, route));
-		I(OFS_RETURN) = qc::BotNav_Why(why);
+		I(OFS_RETURN) = qc::BotNav_Why(why).id ();
 		bi::dprint (bi::sprintf (QSTRS(64127, "botnav: %s navmesh to %s (%s: path %.0f, route %.0f)\n"), self->netname.bits (), E(g_)->classname.bits (), F(OFS_RETURN), pr.y, route));
 	}
 	// navbot(self, world, 2);
@@ -462,7 +462,7 @@ float BotNav_Step ()
 		return 0.0f;
 	}
 	// entity g = BotNav_StackGoal();
-	g_ = qc::BotNav_StackGoal();
+	g_ = qc::BotNav_StackGoal().ofs ();
 	// entity goal = world;
 	goal = G->world.ofs ();
 	// float why = 0;
@@ -549,7 +549,7 @@ float BotNav_Step ()
 		{
 			ternary_77503 = E(goal)->classname.id ();
 		}
-		I(OFS_RETURN) = qc::BotNav_Why(why);
+		I(OFS_RETURN) = qc::BotNav_Why(why).id ();
 		bi::dprint (bi::sprintf (QSTRS(64133, "botnav: %s navmesh to %s (%s)\n"), self->netname.bits (), ternary_77503, F(OFS_RETURN)));
 		// navbot(self, world, 2);
 		bi::navbot (G->self, G->world, 2.0f);
@@ -726,12 +726,12 @@ namespace qct
 void BotNav_StackGoal ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::BotNav_StackGoal ();
+	I(OFS_RETURN) = qc::BotNav_StackGoal ().ofs ();
 }
 void BotNav_Why ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::BotNav_Why (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::BotNav_Why (F(OFS_PARM0)).id ();
 }
 void BotNav_NoteSeen ()
 {

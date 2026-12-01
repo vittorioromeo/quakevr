@@ -44,6 +44,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_flatlegsweep.hpp"
+#include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flatspeedfov.hpp"
 #include "vr_flycam.hpp"
@@ -3333,7 +3334,9 @@ bool qvr::flatplay::keyHeld(const cvar_t& c)
     {
         if(Key_Seat()->down[keys[i]])
         {
-            return true;
+            // (A key of the hands' own actions during a procedural reload: the reload cancelled, the press held back till
+            // the hands are free. flatfix, vr_flatprocreload.cpp holdsBack.)
+            return !flatprocreload::holdsBack(c);
         }
     }
     return false;

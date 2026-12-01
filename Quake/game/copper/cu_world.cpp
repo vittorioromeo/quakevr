@@ -252,7 +252,7 @@ void cu_worldspawn ()
 	// precache_model ("progs/s_explod.spr"); // sprite explosion
 	bi::precache_model (QSTRS(57005, "progs/s_explod.spr"));
 	// precache_model (VR_ModelOr("progs/s_explo2.spr", "progs/s_explod.spr")); // sprite weak explosion
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(75870, "progs/s_explo2.spr"), QSTRS(57005, "progs/s_explod.spr"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(75870, "progs/s_explo2.spr"), QSTRS(57005, "progs/s_explod.spr")).bits ())));
 	// precache_model ("progs/bolt.mdl");  // for lightning gun
 	bi::precache_model (QSTRS(55595, "progs/bolt.mdl"));
 	// precache_model ("progs/bolt2.mdl");  // for lightning gun

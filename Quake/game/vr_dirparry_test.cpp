@@ -57,6 +57,7 @@ constexpr int VR_DRPT_Frame = 21090;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -65,106 +66,106 @@ namespace qc
 {
 
 // vr_dirparry_test.qc:112
-int VR_DRPT_Name (float c)
+Str VR_DRPT_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DRPT_Name);
 	// if(c == 0) { return "overhead vs your fists (reference)"; }
 	if (c == 0.0f)
 	{
-		return QSTR(73240, "overhead vs your fists (reference)");
+		return Str (QSTR(73240, "overhead vs your fists (reference)"));
 	}
 	// if(c == 1) { return "horizontal vs your fists (reference)"; }
 	if (c == 1.0f)
 	{
-		return QSTR(73241, "horizontal vs your fists (reference)");
+		return Str (QSTR(73241, "horizontal vs your fists (reference)"));
 	}
 	// if(c == 2) { return "overhead vs your sword level across"; }
 	if (c == 2.0f)
 	{
-		return QSTR(73242, "overhead vs your sword level across");
+		return Str (QSTR(73242, "overhead vs your sword level across"));
 	}
 	// if(c == 3) { return "overhead (a diagonal cut) vs your sword upright"; }
 	if (c == 3.0f)
 	{
-		return QSTR(73243, "overhead (a diagonal cut) vs your sword upright");
+		return Str (QSTR(73243, "overhead (a diagonal cut) vs your sword upright"));
 	}
 	// if(c == 4) { return "horizontal vs your sword upright"; }
 	if (c == 4.0f)
 	{
-		return QSTR(73244, "horizontal vs your sword upright");
+		return Str (QSTR(73244, "horizontal vs your sword upright"));
 	}
 	// if(c == 5) { return "horizontal vs your sword level across"; }
 	if (c == 5.0f)
 	{
-		return QSTR(73245, "horizontal vs your sword level across");
+		return Str (QSTR(73245, "horizontal vs your sword level across"));
 	}
 	// if(c == 6) { return "overhead vs a shotgun's barrel level across"; }
 	if (c == 6.0f)
 	{
-		return QSTR(73246, "overhead vs a shotgun's barrel level across");
+		return Str (QSTR(73246, "overhead vs a shotgun's barrel level across"));
 	}
 	// if(c == 7) { return "overhead vs your sword level across, 40 units to the side"; }
 	if (c == 7.0f)
 	{
-		return QSTR(73247, "overhead vs your sword level across, 40 units to the side");
+		return Str (QSTR(73247, "overhead vs your sword level across, 40 units to the side"));
 	}
 	// if(c == 9) { return "Show Directional Parry on: overhead vs your sword level across"; }
 	if (c == 9.0f)
 	{
-		return QSTR(73248, "Show Directional Parry on: overhead vs your sword level acro...");
+		return Str (QSTR(73248, "Show Directional Parry on: overhead vs your sword level acro..."));
 	}
 	// if(c == 10) { return "contact distance past its gap: overhead vs your sword level across, 40 units to the side"; }
 	if (c == 10.0f)
 	{
-		return QSTR(73249, "contact distance past its gap: overhead vs your sword level ...");
+		return Str (QSTR(73249, "contact distance past its gap: overhead vs your sword level ..."));
 	}
 	// if(c == 11) { return "Enemy Melee Speed 0.5: overhead vs your fists"; }
 	if (c == 11.0f)
 	{
-		return QSTR(73250, "Enemy Melee Speed 0.5: overhead vs your fists");
+		return Str (QSTR(73250, "Enemy Melee Speed 0.5: overhead vs your fists"));
 	}
 	// if(c == 12) { return "Enemy Melee Speed 0.5: overhead vs your sword level across"; }
 	if (c == 12.0f)
 	{
-		return QSTR(73251, "Enemy Melee Speed 0.5: overhead vs your sword level across");
+		return Str (QSTR(73251, "Enemy Melee Speed 0.5: overhead vs your sword level across"));
 	}
 	// if(c == 13) { return "the line on the drawn weapon: a grunt's sword, swings 0-3"; }
 	if (c == 13.0f)
 	{
-		return QSTR(73252, "the line on the drawn weapon: a grunt's sword, swings 0-3");
+		return Str (QSTR(73252, "the line on the drawn weapon: a grunt's sword, swings 0-3"));
 	}
 	// if(c == 14) { return "the line on the drawn weapon: a grunt's axe, swings 0-3"; }
 	if (c == 14.0f)
 	{
-		return QSTR(73253, "the line on the drawn weapon: a grunt's axe, swings 0-3");
+		return Str (QSTR(73253, "the line on the drawn weapon: a grunt's axe, swings 0-3"));
 	}
 	// if(c == 15) { return "the line on the drawn weapon: an armed knight's sword, swings 0-3"; }
 	if (c == 15.0f)
 	{
-		return QSTR(73254, "the line on the drawn weapon: an armed knight's sword, swing...");
+		return Str (QSTR(73254, "the line on the drawn weapon: an armed knight's sword, swing..."));
 	}
 	// if(c == 16) { return "the line on the drawn weapon: a grunt's Mjolnir, swings 0-3"; }
 	if (c == 16.0f)
 	{
-		return QSTR(73255, "the line on the drawn weapon: a grunt's Mjolnir, swings 0-3");
+		return Str (QSTR(73255, "the line on the drawn weapon: a grunt's Mjolnir, swings 0-3"));
 	}
 	// if(c == 17) { return "the line on the drawn weapon: a grunt's chainsaw, swings 0-3 and its thrust"; }
 	if (c == 17.0f)
 	{
-		return QSTR(73256, "the line on the drawn weapon: a grunt's chainsaw, swings 0-3...");
+		return Str (QSTR(73256, "the line on the drawn weapon: a grunt's chainsaw, swings 0-3..."));
 	}
 	// if(c == 18) { return "the line on the drawn weapon: a grunt's crowbar (AD), swings 0-3"; }
 	if (c == 18.0f)
 	{
-		return QSTR(73257, "the line on the drawn weapon: a grunt's crowbar (AD), swings...");
+		return Str (QSTR(73257, "the line on the drawn weapon: a grunt's crowbar (AD), swings..."));
 	}
 	// return "the line on the drawn weapon: a grunt's super axe (AD), swings 0-3";
-	return QSTR(73258, "the line on the drawn weapon: a grunt's super axe (AD), swin...");
+	return Str (QSTR(73258, "the line on the drawn weapon: a grunt's super axe (AD), swin..."));
 }
 
 // vr_dirparry_test.qc:136
-int VR_DRPT_Knight (float dist)
+Ent VR_DRPT_Knight (float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DRPT_Knight);
@@ -202,7 +203,7 @@ int VR_DRPT_Knight (float dist)
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_dirparry_test.qc:156
@@ -879,7 +880,7 @@ void VR_DRPT_Judge (Ent g_, float c)
 	}
 	ok = ok && extra;
 	// VR_AGT_Check(sprintf("dirparry %s: %s; expected %s", VR_DRPT_Name(c), got, want ? "parried, no damage, sparks at "
-	t4 = QF (qc::VR_DRPT_Name(c));
+	t4 = qc::VR_DRPT_Name(c).bits ();
 	if (want != 0.0f)
 	{
 		ternary = QSTR(73275, "parried, no damage, sparks at the meeting");
@@ -1098,7 +1099,7 @@ float VR_DRPT_BMark (Ent g_, float k)
 }
 
 // vr_dirparry_test.qc:433
-int VR_DRPT_BName (float c)
+Str VR_DRPT_BName (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DRPT_BName);
@@ -1243,7 +1244,7 @@ int VR_DRPT_BName (float c)
 		}
 		ternary_77511 = ternary_77512;
 	}
-	return bi::sprintf (QSTRS(73286, "%s vs %s"), who, ternary_77511).id ();
+	return bi::sprintf (QSTRS(73286, "%s vs %s"), who, ternary_77511);
 }
 
 // vr_dirparry_test.qc:445
@@ -1437,7 +1438,7 @@ void VR_DRPT_BFrame ()
 				{
 					// VR_AGT_Check(sprintf("dirparry %s: timed out (weapon %g, want %g, its line %.1f)", VR_DRPT_BName(c), p.weapon,
 					// vr_drpt_wid, vlen(vr_drp_pb - vr_drp_pa)), FALSE);
-					t0 = QF (qc::VR_DRPT_BName(c));
+					t0 = qc::VR_DRPT_BName(c).bits ();
 					F(OFS_RETURN) = qbi::vlen(G->vr_drp_pb - G->vr_drp_pa);
 					F(OFS_PARM0) = bi::sprintf (QSTRS(73298, "dirparry %s: timed out (weapon %g, want %g, its line %.1f)"), t0, E(p)->weapon, G->vr_drpt_wid, F(OFS_RETURN)).bits ();
 					F(OFS_PARM1) = G->cVR_OffHand;
@@ -1563,7 +1564,7 @@ void VR_DRPT_BFrame ()
 		// vr_agt_grunt = k == 8 ? VR_AGT_Spawn(WID_SWORD, dist) :
 		if (k == 8.0f)
 		{
-			t0 = QF(qc::VR_AGT_Spawn(13.0f, dist));
+			t0 = qc::VR_AGT_Spawn(13.0f, dist).bits ();
 			ternary_77533 = QI(t0);
 			// VR_Test_Spawn(world, ((k == 0) || (k == 6)) ? 5 : k < 3 ? 1 : ((k == 3) || (k == 7)) ? 9 : k == 4 ? 3 : 7, at, vectoyaw(fw * -1));
 		}
@@ -1601,7 +1602,7 @@ void VR_DRPT_BFrame ()
 				}
 				ternary_77534 = ternary_77535;
 			}
-			ternary_77533 = qc::VR_Test_Spawn(G->world, ternary_77534, at, bi::vectoyaw (fw * -1.0f));
+			ternary_77533 = qc::VR_Test_Spawn(G->world, ternary_77534, at, bi::vectoyaw (fw * -1.0f)).ofs ();
 		}
 		G->vr_agt_grunt = Ent (ternary_77533);
 		// vr_agt_step = 2;
@@ -1698,7 +1699,7 @@ void VR_DRPT_BFrame ()
 			if (G->time > G->vr_drpt_until)
 			{
 				// VR_AGT_Check(sprintf("dirparry %s: timed out (no monster)", VR_DRPT_BName(c)), FALSE);
-				I(OFS_RETURN) = qc::VR_DRPT_BName(c);
+				I(OFS_RETURN) = qc::VR_DRPT_BName(c).id ();
 				F(OFS_PARM0) = bi::sprintf (QSTRS(73299, "dirparry %s: timed out (no monster)"), F(OFS_RETURN)).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
 				QCPP_CALL(726416, 2, qct::VR_AGT_Check);
@@ -1826,7 +1827,7 @@ void VR_DRPT_BFrame ()
 				// localcmd("screenshot\n");
 				bi::localcmd (QSTRS(58264, "screenshot\n"));
 				// VR_AGT_Print(sprintf("dirparryshot: %s", VR_DRPT_BName(c)));
-				I(OFS_RETURN) = qc::VR_DRPT_BName(c);
+				I(OFS_RETURN) = qc::VR_DRPT_BName(c).id ();
 				qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73300, "dirparryshot: %s"), F(OFS_RETURN)).bits ())));
 			}
 			// float tt = k == 4 ? 0.05 : 0;
@@ -1913,7 +1914,7 @@ void VR_DRPT_BFrame ()
 				// vector ptr = normalize(p.origin - g.origin);
 				ptr = qbi::normalize(E(p)->origin - E(g_)->origin);
 				// VR_DRPT_BName(c), vlen(vr_drpt_b_b - vr_drpt_b_a), ax * ptr, ax_z, way * ptr, way_z);
-				t0 = QF (qc::VR_DRPT_BName(c));
+				t0 = qc::VR_DRPT_BName(c).bits ();
 				F(OFS_RETURN) = qbi::vlen(G->vr_drpt_b_b - G->vr_drpt_b_a);
 				lt = bi::sprintf (QSTRS(73301, "dirparry %s: its line %.1f long, along (to you, up) [%.2f %...."), t0, F(OFS_RETURN), qdot(ax, ptr), ax.z, qdot(way, ptr), way.z).id ();
 				// VR_AGT_Print(sprintf("%s, square (up) %.2f; %g lines at its blow", lt, vr_drpt_b_sq_z, vr_drpt_b_n));
@@ -1947,7 +1948,7 @@ void VR_DRPT_BFrame ()
 			// localcmd("screenshot\n");
 			bi::localcmd (QSTRS(58264, "screenshot\n"));
 			// VR_AGT_Print(sprintf("dirparryshot: %s, its saw at rest", VR_DRPT_BName(c)));
-			I(OFS_RETURN) = qc::VR_DRPT_BName(c);
+			I(OFS_RETURN) = qc::VR_DRPT_BName(c).id ();
 			qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73303, "dirparryshot: %s, its saw at rest"), F(OFS_RETURN)).bits ())));
 		}
 		// if(time - vr_drpt_t0 < vr_drpt_b_len)
@@ -2099,7 +2100,7 @@ void VR_DRPT_BFrame ()
 			ok = (evals == 0.0f) && (G->vr_parried == 1.0f);
 			// VR_AGT_Check(sprintf("dirparry %s: %s; reference hurt %g", VR_DRPT_BName(c), got, vr_drpt_b_hurt), ok);
 		}
-		I(OFS_RETURN) = qc::VR_DRPT_BName(c);
+		I(OFS_RETURN) = qc::VR_DRPT_BName(c).id ();
 		qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73308, "dirparry %s: %s; reference hurt %g"), F(OFS_RETURN), got, G->vr_drpt_b_hurt).bits ())), ok);
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
@@ -2130,7 +2131,7 @@ void VR_DRPT_Frame ()
 	const FnFrame frame (fnum::VR_DRPT_Frame);
 	float t2 = F(87717); // (read before written on a path: the VM's slot)
 	float c, ternary_77504, geo, ternary_77507, ternary_77508, k, gc, upright, ternary_77546, ternary_77548, ternary_77550, t0;
-	int p, g_, ternary, ternary_77503, ternary_77505, ternary_77545, was2, was;
+	int p, g_, ternary, ternary_77503, ternary_77505, ternary_77545;
 	glm::vec3 h, r, ternary_77515, ra, ternary_77522, rb, ternary_77528, toG, side, ternary_77539, ternary_77542, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -2355,7 +2356,7 @@ void VR_DRPT_Frame ()
 				if (G->time > G->vr_drpt_until)
 				{
 					// VR_DRPT_Name(c), p.weapon, vr_drpt_wid, vlen(vr_drp_pb - vr_drp_pa)), FALSE);
-					t0 = QF (qc::VR_DRPT_Name(c));
+					t0 = qc::VR_DRPT_Name(c).bits ();
 					F(OFS_RETURN) = qbi::vlen(G->vr_drp_pb - G->vr_drp_pa);
 					F(OFS_PARM0) = bi::sprintf (QSTRS(73312, "dirparry %s: timed out (weapon %g, want %g, its line %.1f un..."), t0, E(p)->weapon, G->vr_drpt_wid, F(OFS_RETURN)).bits ();
 					F(OFS_PARM1) = G->cVR_OffHand;
@@ -2437,7 +2438,7 @@ void VR_DRPT_Frame ()
 		// vr_agt_grunt = c == 15 ? VR_DRPT_Knight(60) : VR_AGT_Spawn(c >= 13 ? VR_DRPT_LineWid(c) : WID_SWORD, 60);
 		if (c == 15.0f)
 		{
-			t0 = QF(qc::VR_DRPT_Knight(60.0f));
+			t0 = qc::VR_DRPT_Knight(60.0f).bits ();
 			ternary_77545 = QI(t0);
 		}
 		else
@@ -2451,7 +2452,7 @@ void VR_DRPT_Frame ()
 			{
 				ternary_77546 = 13.0f;
 			}
-			ternary_77545 = qc::VR_AGT_Spawn(ternary_77546, 60.0f);
+			ternary_77545 = qc::VR_AGT_Spawn(ternary_77546, 60.0f).ofs ();
 		}
 		G->vr_agt_grunt = Ent (ternary_77545);
 		// vr_drpt_lk = 0;
@@ -2489,7 +2490,7 @@ void VR_DRPT_Frame ()
 			if (G->time > G->vr_drpt_until)
 			{
 				// VR_AGT_Check(sprintf("dirparry %s: timed out (takedamage %g, weapon %g)", VR_DRPT_Name(c), g.takedamage,
-				I(OFS_RETURN) = qc::VR_DRPT_Name(c);
+				I(OFS_RETURN) = qc::VR_DRPT_Name(c).id ();
 				// g.vr_ag_prop != world), FALSE);
 				F(OFS_PARM0) = bi::sprintf (QSTRS(73314, "dirparry %s: timed out (takedamage %g, weapon %g)"), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world)).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
@@ -2516,29 +2517,29 @@ void VR_DRPT_Frame ()
 		if ((c >= 13.0f) && (G->vr_drpt_lk > 0.0f))
 		{
 			// entity was2 = self;
-			was2 = G->self.ofs ();
 			// self = g;
-			G->self = Ent (g_);
-			// g.enemy = p;
-			Ent (g_).set (&qfields::enemy, Ent (p));
-			// VR_AGP_Begin(vr_drpt_lk >= 4 ? VR_AGP_SAW : VR_AGP_SWING);
-			if (G->vr_drpt_lk >= 4.0f)
 			{
-				ternary_77548 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				const SelfScope selfScope{Ent (g_)};
+				// g.enemy = p;
+				Ent (g_).set (&qfields::enemy, Ent (p));
+				// VR_AGP_Begin(vr_drpt_lk >= 4 ? VR_AGP_SAW : VR_AGP_SWING);
+				if (G->vr_drpt_lk >= 4.0f)
+				{
+					ternary_77548 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				}
+				else
+				{
+					ternary_77548 = G->VR_ATT_DAGGER_;
+				}
+				qc::VR_AGP_Begin(ternary_77548);
+				// g.vr_ag_act_kind = min(3, vr_drpt_lk);
+				Ent (g_).set (&qfields::vr_ag_act_kind, qbi::min_(3.0f, G->vr_drpt_lk));
+				// g.vr_ag_act_hand = 0;
+				Ent (g_).set (&qfields::vr_ag_act_hand, 0.0f);
+				// g.vr_ag_act_var = 0.5;
+				Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
+				// self = was2;
 			}
-			else
-			{
-				ternary_77548 = G->VR_ATT_DAGGER_;
-			}
-			qc::VR_AGP_Begin(ternary_77548);
-			// g.vr_ag_act_kind = min(3, vr_drpt_lk);
-			Ent (g_).set (&qfields::vr_ag_act_kind, qbi::min_(3.0f, G->vr_drpt_lk));
-			// g.vr_ag_act_hand = 0;
-			Ent (g_).set (&qfields::vr_ag_act_hand, 0.0f);
-			// g.vr_ag_act_var = 0.5;
-			Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
-			// self = was2;
-			G->self = Ent (was2);
 			// vr_drpt_t0 = time;
 			G->vr_drpt_t0 = G->time;
 			// vr_agt_step = 3;
@@ -2573,21 +2574,21 @@ void VR_DRPT_Frame ()
 		// vr_drp_hand = -1;
 		G->vr_drp_hand = -1.0f;
 		// entity was = self;
-		was = G->self.ofs ();
 		// self = g;
-		G->self = Ent (g_);
-		// g.enemy = p;
-		Ent (g_).set (&qfields::enemy, Ent (p));
-		// VR_AGP_Begin(VR_AGP_SWING);
-		qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
-		// g.vr_ag_act_kind = VR_DRPT_Kind(c);
-		Ent (g_).set (&qfields::vr_ag_act_kind, qc::VR_DRPT_Kind(c));
-		// g.vr_ag_act_hand = 0;
-		Ent (g_).set (&qfields::vr_ag_act_hand, 0.0f);
-		// g.vr_ag_act_var = 0.5; // (its swing's variation fixed: a random one moved case 5's blade from run to run)
-		Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
-		// self = was;
-		G->self = Ent (was);
+		{
+			const SelfScope selfScope2{Ent (g_)};
+			// g.enemy = p;
+			Ent (g_).set (&qfields::enemy, Ent (p));
+			// VR_AGP_Begin(VR_AGP_SWING);
+			qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
+			// g.vr_ag_act_kind = VR_DRPT_Kind(c);
+			Ent (g_).set (&qfields::vr_ag_act_kind, qc::VR_DRPT_Kind(c));
+			// g.vr_ag_act_hand = 0;
+			Ent (g_).set (&qfields::vr_ag_act_hand, 0.0f);
+			// g.vr_ag_act_var = 0.5; // (its swing's variation fixed: a random one moved case 5's blade from run to run)
+			Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
+			// self = was;
+		}
 		// vr_drpt_t0 = time;
 		G->vr_drpt_t0 = G->time;
 		// vr_drpt_refd = FALSE;
@@ -2739,12 +2740,12 @@ namespace qct
 void VR_DRPT_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DRPT_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DRPT_Name (F(OFS_PARM0)).id ();
 }
 void VR_DRPT_Knight ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DRPT_Knight (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DRPT_Knight (F(OFS_PARM0)).ofs ();
 }
 void VR_DRPT_Geo ()
 {
@@ -2826,7 +2827,7 @@ void VR_DRPT_BMark ()
 void VR_DRPT_BName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DRPT_BName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DRPT_BName (F(OFS_PARM0)).id ();
 }
 void VR_DRPT_BStart ()
 {

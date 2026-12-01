@@ -962,6 +962,7 @@ void init()
     flamewobble::registerCommands();
     brainjiggle::registerCommands();
     Cmd_AddCommand("vr_walltorch_tilt_test", walltorch::tiltTest);
+    Cmd_AddCommand("vr_walltorch_flametrace", walltorch::flameTrace);
     shock::registerCommands();
     humlook::registerCommands();
     smoulder::registerCommands();

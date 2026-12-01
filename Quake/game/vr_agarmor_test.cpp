@@ -89,7 +89,7 @@ float VR_ART_PieceDebris (Str base, float i)
 	float n, mine, t0;
 	int whole, h, ternary, ternary_77506;
 	// string whole = VR_AgArmor_ModelOf(base, i);
-	whole = qc::VR_AgArmor_ModelOf(base, i);
+	whole = qc::VR_AgArmor_ModelOf(base, i).id ();
 	// float n = 0;
 	n = 0.0f;
 	// vr_art_deb = world;
@@ -285,7 +285,7 @@ void VR_ART_SplitCheckBy (game::Fn check, Str who, Str base, float i)
 }
 
 // vr_agarmor_test.qc:118
-int VR_ART_SpawnKind (Ent p, float side, float kind, float ahead)
+Ent VR_ART_SpawnKind (Ent p, float side, float kind, float ahead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ART_SpawnKind);
@@ -324,11 +324,11 @@ int VR_ART_SpawnKind (Ent p, float side, float kind, float ahead)
 	// g.health = 1000;
 	Ent (g_).set (&qfields::health, 1000.0f);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_agarmor_test.qc:137
-int VR_ART_Spawn (Ent p, float side)
+Ent VR_ART_Spawn (Ent p, float side)
 {
 	const FnFrame frame (fnum::VR_ART_Spawn);
 	// entity(entity p, float side) VR_ART_Spawn = { return VR_ART_SpawnKind(p, side, 0, 128); };
@@ -1501,11 +1501,11 @@ void VR_AgArmor_TestFrame ()
 		if (request == 2.0f)
 		{
 			// VR_AgArmor_Give(VR_ART_Spawn(p, -44), 1, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_ART_Spawn(Ent (p), -44.0f)))), 1.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_Spawn(Ent (p), -44.0f).bits ())), 1.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_ART_Spawn(p, 0), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_ART_Spawn(Ent (p), 0.0f)))), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_Spawn(Ent (p), 0.0f).bits ())), 2.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_ART_Spawn(p, 44), 3, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_ART_Spawn(Ent (p), 44.0f)))), 3.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_Spawn(Ent (p), 44.0f).bits ())), 3.0f, 1023.0f);
 			// return;
 			return;
 		}
@@ -1521,7 +1521,7 @@ void VR_AgArmor_TestFrame ()
 				frame.loop ();
 				if (!(i24 < 4.0f)) break;
 				// entity e24 = VR_ART_SpawnKind(p, -57 + 38 * i24, k24, 370);
-				e24 = qc::VR_ART_SpawnKind(Ent (p), -57.0f + (38.0f * i24), k24, 370.0f);
+				e24 = qc::VR_ART_SpawnKind(Ent (p), -57.0f + (38.0f * i24), k24, 370.0f).ofs ();
 				// e24.angles_y = e24.angles_y - 35;
 				QSETF(e24, fld::angles_y, 282637, E(e24)->angles.y - 35.0f);
 				// if(i24 > 0)
@@ -1540,17 +1540,17 @@ void VR_AgArmor_TestFrame ()
 		if (request == 3.0f)
 		{
 			// entity e3 = VR_ART_SpawnKind(p, -44, 1, 128);
-			e3 = qc::VR_ART_SpawnKind(Ent (p), -44.0f, 1.0f, 128.0f);
+			e3 = qc::VR_ART_SpawnKind(Ent (p), -44.0f, 1.0f, 128.0f).ofs ();
 			// VR_AgArmor_Give(e3, 1, 1023);
 			qc::VR_AgArmor_Give(Ent (e3), 1.0f, 1023.0f);
 			// e3 = VR_ART_SpawnKind(p, 0, 1, 128);
-			e3 = qc::VR_ART_SpawnKind(Ent (p), 0.0f, 1.0f, 128.0f);
+			e3 = qc::VR_ART_SpawnKind(Ent (p), 0.0f, 1.0f, 128.0f).ofs ();
 			// e3.angles_y = e3.angles_y + 90;
 			QSETF(e3, fld::angles_y, 282668, E(e3)->angles.y + 90.0f);
 			// VR_AgArmor_Give(e3, 2, 1023);
 			qc::VR_AgArmor_Give(Ent (e3), 2.0f, 1023.0f);
 			// e3 = VR_ART_SpawnKind(p, 44, 1, 128);
-			e3 = qc::VR_ART_SpawnKind(Ent (p), 44.0f, 1.0f, 128.0f);
+			e3 = qc::VR_ART_SpawnKind(Ent (p), 44.0f, 1.0f, 128.0f).ofs ();
 			// e3.angles_y = e3.angles_y + 180;
 			QSETF(e3, fld::angles_y, 282682, E(e3)->angles.y + 180.0f);
 			// VR_AgArmor_Give(e3, 3, 1023);
@@ -1562,9 +1562,9 @@ void VR_AgArmor_TestFrame ()
 		if (request == 6.0f)
 		{
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, -40, 0, 80), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_ART_SpawnKind(Ent (p), -40.0f, 0.0f, 80.0f)))), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), -40.0f, 0.0f, 80.0f).bits ())), 2.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, 40, 1, 80), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_ART_SpawnKind(Ent (p), 40.0f, 1.0f, 80.0f)))), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), 40.0f, 1.0f, 80.0f).bits ())), 2.0f, 1023.0f);
 			// return;
 			return;
 		}
@@ -1572,9 +1572,9 @@ void VR_AgArmor_TestFrame ()
 		if (request == 8.0f)
 		{
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, -44, 2, 110), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_ART_SpawnKind(Ent (p), -44.0f, 2.0f, 110.0f)))), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), -44.0f, 2.0f, 110.0f).bits ())), 2.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, 44, 3, 130), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_ART_SpawnKind(Ent (p), 44.0f, 3.0f, 130.0f)))), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), 44.0f, 3.0f, 130.0f).bits ())), 2.0f, 1023.0f);
 			// return;
 			return;
 		}
@@ -1582,9 +1582,9 @@ void VR_AgArmor_TestFrame ()
 		if (request == 14.0f)
 		{
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, -44, 2, 110), 2, 2);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_ART_SpawnKind(Ent (p), -44.0f, 2.0f, 110.0f)))), 2.0f, 2.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), -44.0f, 2.0f, 110.0f).bits ())), 2.0f, 2.0f);
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, 44, 3, 130), 2, 2);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_ART_SpawnKind(Ent (p), 44.0f, 3.0f, 130.0f)))), 2.0f, 2.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), 44.0f, 3.0f, 130.0f).bits ())), 2.0f, 2.0f);
 			// return;
 			return;
 		}
@@ -1594,9 +1594,9 @@ void VR_AgArmor_TestFrame ()
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
 			qc::VR_Test_BeginFlags(QSTRS(59059, "agarmor test"), G->TRUE_);
 			// vr_art_k = VR_ART_SpawnKind(p, -48, 2, 128);
-			G->vr_art_k = Ent (qc::VR_ART_SpawnKind(Ent (p), -48.0f, 2.0f, 128.0f));
+			G->vr_art_k = qc::VR_ART_SpawnKind(Ent (p), -48.0f, 2.0f, 128.0f);
 			// vr_art_dk = VR_ART_SpawnKind(p, 48, 3, 160);
-			G->vr_art_dk = Ent (qc::VR_ART_SpawnKind(Ent (p), 48.0f, 3.0f, 160.0f));
+			G->vr_art_dk = qc::VR_ART_SpawnKind(Ent (p), 48.0f, 3.0f, 160.0f);
 			// VR_AgArmor_Give(vr_art_k, 2, 1023);
 			qc::VR_AgArmor_Give(G->vr_art_k, 2.0f, 1023.0f);
 			// VR_AgArmor_Give(vr_art_dk, 2, 1023);
@@ -1618,7 +1618,7 @@ void VR_AgArmor_TestFrame ()
 			// vr_art_made0 = vr_ar_debris_made;
 			G->vr_art_made0 = G->vr_ar_debris_made;
 			// vr_art_a = VR_ART_Spawn(p, 0);
-			G->vr_art_a = Ent (qc::VR_ART_Spawn(Ent (p), 0.0f));
+			G->vr_art_a = qc::VR_ART_Spawn(Ent (p), 0.0f);
 			// VR_AgArmor_Give(vr_art_a, 1, 1023);
 			qc::VR_AgArmor_Give(G->vr_art_a, 1.0f, 1023.0f);
 			// vr_art_frames = 0;
@@ -1650,9 +1650,9 @@ void VR_AgArmor_TestFrame ()
 			// cvar_set("vr_agarmor_debris_time", "0.5");
 			bi::cvar_set (QSTRS(51188, "vr_agarmor_debris_time"), QSTRS(58905, "0.5"));
 			// vr_art_k = VR_ART_SpawnKind(p, -48, 2, 128);
-			G->vr_art_k = Ent (qc::VR_ART_SpawnKind(Ent (p), -48.0f, 2.0f, 128.0f));
+			G->vr_art_k = qc::VR_ART_SpawnKind(Ent (p), -48.0f, 2.0f, 128.0f);
 			// vr_art_dk = VR_ART_SpawnKind(p, 48, 3, 160);
-			G->vr_art_dk = Ent (qc::VR_ART_SpawnKind(Ent (p), 48.0f, 3.0f, 160.0f));
+			G->vr_art_dk = qc::VR_ART_SpawnKind(Ent (p), 48.0f, 3.0f, 160.0f);
 			// vr_art_mode = 7;
 			G->vr_art_mode = 7.0f;
 			// vr_art_state = 1;
@@ -1670,7 +1670,7 @@ void VR_AgArmor_TestFrame ()
 				frame.loop ();
 				if (!(k < 3.0f)) break;
 				// entity g = VR_ART_SpawnKind(p, -36 + 36 * k, 0, 96);
-				g_ = qc::VR_ART_SpawnKind(Ent (p), -36.0f + (36.0f * k), 0.0f, 96.0f);
+				g_ = qc::VR_ART_SpawnKind(Ent (p), -36.0f + (36.0f * k), 0.0f, 96.0f).ofs ();
 				// VR_AgArmor_Give(g, 2, 1023);
 				qc::VR_AgArmor_Give(Ent (g_), 2.0f, 1023.0f);
 				// for(i = 0; i < VR_AR_PIECES; i++)
@@ -1713,11 +1713,11 @@ void VR_AgArmor_TestFrame ()
 		// cvar_set("vr_agarmor_debris_time", "0.5");
 		bi::cvar_set (QSTRS(51188, "vr_agarmor_debris_time"), QSTRS(58905, "0.5"));
 		// vr_art_a = VR_ART_Spawn(p, -40);
-		G->vr_art_a = Ent (qc::VR_ART_Spawn(Ent (p), -40.0f));
+		G->vr_art_a = qc::VR_ART_Spawn(Ent (p), -40.0f);
 		// vr_art_b = VR_ART_Spawn(p, 40);
-		G->vr_art_b = Ent (qc::VR_ART_Spawn(Ent (p), 40.0f));
+		G->vr_art_b = qc::VR_ART_Spawn(Ent (p), 40.0f);
 		// vr_art_c = VR_ART_SpawnKind(p, 0, 1, 200);
-		G->vr_art_c = Ent (qc::VR_ART_SpawnKind(Ent (p), 0.0f, 1.0f, 200.0f));
+		G->vr_art_c = qc::VR_ART_SpawnKind(Ent (p), 0.0f, 1.0f, 200.0f);
 		// vr_art_state = 1;
 		G->vr_art_state = 1.0f;
 		// return; // (their poses first drawn)
@@ -1953,12 +1953,12 @@ void VR_ART_SplitCheckBy ()
 void VR_ART_SpawnKind ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ART_SpawnKind (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_ART_SpawnKind (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_ART_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ART_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_ART_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 void VR_ART_Hit ()
 {

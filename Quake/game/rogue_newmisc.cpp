@@ -174,7 +174,7 @@ void rubble_throw ()
 	// rubble.velocity = throw * 300;
 	Ent (rubble).set (&qfields::velocity, throw_ * 300.0f);
 	// setmodel(rubble, VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	bi::setmodel (Ent (rubble), Str (QI (QF (qc::VR_ModelOr(QSTRS(62442, "progs/rubble.mdl"), QSTRS(55056, "progs/vr_rock4.mdl"))))));
+	bi::setmodel (Ent (rubble), Str (QI (qc::VR_ModelOr(QSTRS(62442, "progs/rubble.mdl"), QSTRS(55056, "progs/vr_rock4.mdl")).bits ())));
 	// setsize(rubble, '-16 -16 -16', '16 16 16');
 	bi::setsize (Ent (rubble), glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// setorigin(rubble, self.origin);
@@ -244,7 +244,7 @@ void rubble_generator ()
 	const FnFrame frame (fnum::rubble_generator);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(62442, "progs/rubble.mdl"), QSTRS(55056, "progs/vr_rock4.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62442, "progs/rubble.mdl"), QSTRS(55056, "progs/vr_rock4.mdl")).bits ())));
 	// if(!self.target)
 	if (QCPP_SNOT(self->target))
 	{

@@ -77,7 +77,7 @@ void VR_AGK_Hold (game::Ent, game::Ent);
 void VR_AGK_Release (game::Ent);
 void VR_AGK_TargetPain (game::Ent, float);
 void VR_AGK_TargetDie ();
-int VR_AGK_LiveTarget ();
+game::Ent VR_AGK_LiveTarget ();
 void VR_AGK_LiveEnd (game::Ent);
 void VR_AGK_Live (game::Ent, game::Ent, float);
 void VR_AGP_LeftBlade (game::Ent, game::Ent);

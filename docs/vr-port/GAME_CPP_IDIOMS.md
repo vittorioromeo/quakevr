@@ -268,6 +268,34 @@ Still left for step 6: the refused calls (117 + 97 + 10, by hand with a local pe
 temporaries (step 9), the ArrayGet accessors, the typed returns, and the cores (tracebox, setmodel, ftos/vtos,
 cvar_set, the VR builtins).
 
+qcidiom11 (2026-12-01), three batches, each proven by the 5 hashes identical to the base and saveload 30/0:
+1. **The typed returns.** `Misc/quakevr/game_returns.py` (its docstring; game_params.py's shape) reads the QuakeC
+   return types from the same git tree and types each qc:: `int` return QuakeC declared entity / string: **610 of 617**
+   (Ent 350, Str 260; 7 have no QuakeC) in the decls and the definitions, 2,017 `return e;` (`Ent (e)`, or the typed
+   value an `e.ofs ()` was read from: `return G->world;`), 648 `Ent (qc::f (...))` copies dropped; then
+   `game_params.py --fix` named each int use of a call (3,292 `qc::f ().ofs ()` / `.id ()`), 4 by hand. A `return`
+   on a comment line or in a string is skipped (the first run rewrote the kept QuakeC comments: fixed).
+2. **The cores**, 7 more (game_bi.txt `core`, pr_bicore.h, game_bicore.h): setmodel, cvar_set, ftos, vtos (the
+   tempstring's string_t) in pr_cmds.c; the VR builtins in profile order (vr_tracy.cpp's measured list: cvar_hget was
+   already straight, `qbi::cvar_hget`) isragdoll, makeforward, and tracebox, in vr_builtins.cpp at file scope (C
+   linkage). Each core copies its vectors first, as the parameter slots were copies.
+3. **Step 7 begun: the scoped swaps.** `game_ent.h`'s `SelfScope` (self is e until the scope ends, then what it was)
+   and `Misc/quakevr/game_self.py --swaps`: `o = G->self.ofs (); G->self = e; ... G->self = Ent (o);` ->
+   `const SelfScope selfScope (e);` (`selfScope{Ent (x)}` for an int: the vexing parse), in its own `{ }` block when
+   statements follow the restore; only where the writes stay where they were (rules in the docstring). **334 swaps in
+   150 files** (armed grunts and ai.cpp first: 3 there; the rest of the tree in the same batch). Refused, by reason:
+   294 a save not followed by its swap (an `other` swap between, a save of self kept for later), 82 a swap value with a
+   call (`bi::spawn ()`), 51 a `return`/`break`/`continue` between (QuakeC left self swapped there), 41 the saved name
+   used elsewhere, 37 no restore in the block, 4 at another depth.
+   `game_self.py --plan Quake/game` is the call graph's proposal for `self` as a parameter (step 7 proper): 16,344 of
+   24,831 functions are pure in self (no write, no dynamic call, callees the same), **4,406 of them read it**
+   (scratch/game_self_plan.txt, by callers: ad_ai_face 596, ad_ai_charge 564, ai_charge 340...; 113 in the armed grunts
+   and ai.cpp). Not applied yet: the next pass takes those bottom-up, `Ent self` as the first parameter, callers passing
+   their `self` where no swap precedes the call, the qct:: thunk reading the global.
+Still left for step 6: the refused calls, the late temporaries (step 9), the ArrayGet accessors; the 104 hand-written
+functions' int parameters and their 7 int returns (no QuakeC: by hand). Cores not split: the rest of the VR builtins
+(modelbounds, drawnbounds, forcegrabpoint...: by call count next).
+
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
 (pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time

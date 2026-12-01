@@ -799,7 +799,7 @@ void VR_AGP_Shield (Ent g_, Ent p)
 }
 
 // vr_armedgrunt_dazzle.qc:390
-int VR_DazzleStudio_WeaponName (float kind, float code, float with)
+game::Str VR_DazzleStudio_WeaponName (float kind, float code, float with)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DazzleStudio_WeaponName);
@@ -813,7 +813,7 @@ int VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	if (t0 || t1)
 	{
 		// return "";
-		return QSTR(53425, "");
+		return game::Str (QSTR(53425, ""));
 	}
 	// float wid = vr_ag_dec_wid;
 	wid = G->vr_ag_dec_wid;
@@ -827,34 +827,34 @@ int VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	if (!QI((float)((int)G->vr_am_classes & (int)F(OFS_RETURN))))
 	{
 		// return "";
-		return QSTR(53425, "");
+		return game::Str (QSTR(53425, ""));
 	}
 	// if(with == 0 && !VR_AG_Pairable(wid, fl))
 	if (with == 0.0f && !qc::VR_AG_Pairable(wid, fl))
 	{
 		// return "";
-		return QSTR(53425, "");
+		return game::Str (QSTR(53425, ""));
 	}
 	// if(with > 0 && (!VR_AG_Decode(with) || !VR_AG_Pairs(vr_ag_dec_wid, vr_ag_dec_flags, wid, fl)))
 	if (with > 0.0f && (!qc::VR_AG_Decode(with) || !qc::VR_AG_Pairs(G->vr_ag_dec_wid, G->vr_ag_dec_flags, wid, fl)))
 	{
 		// return "";
-		return QSTR(53425, "");
+		return game::Str (QSTR(53425, ""));
 	}
 	// if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
 	if (code == qk::VR_AG_CODE_SHADOWAXE)
 	{
-		return QSTR(68115, "Shadow Axe");
+		return game::Str (QSTR(68115, "Shadow Axe"));
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
 	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
-		return QSTR(70372, "Widowmaker");
+		return game::Str (QSTR(70372, "Widowmaker"));
 	}
 	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
 	if (code == qk::VR_AG_CODE_PLASMAGUN)
 	{
-		return QSTR(68118, "Plasma Gun");
+		return game::Str (QSTR(68118, "Plasma Gun"));
 	}
 	// return VR_AG_NameOf(wid, fl, world);
 	return qc::VR_AG_NameOf(wid, fl, G->world);
@@ -898,7 +898,7 @@ float VR_DazzleStudio_Bayonet (float on)
 		return 0.0f;
 	}
 	// vector fits = attachinfo(AD_WeaponModel(p.weapon, p.weaponflags, p.weaponinst), VR_ATT_BAYONET, 0);
-	F(OFS_PARM0) = QF(qc::AD_WeaponModel(E(p)->weapon, E(p)->weaponflags, E(p)->weaponinst));
+	F(OFS_PARM0) = qc::AD_WeaponModel(E(p)->weapon, E(p)->weaponflags, E(p)->weaponinst).bits ();
 	F(OFS_PARM1) = G->TRUE_;
 	F(OFS_PARM2) = 0.0f;
 	QCPP_BUILTIN(665523, 3, 126); // attachinfo
@@ -1051,7 +1051,7 @@ void VR_AGP_Shield ()
 void VR_DazzleStudio_WeaponName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DazzleStudio_WeaponName (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_DazzleStudio_WeaponName (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2)).id ();
 }
 void VR_DazzleStudio_Bayonet ()
 {

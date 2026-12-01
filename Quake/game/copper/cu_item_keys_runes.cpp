@@ -410,7 +410,7 @@ void cu_key_touch ()
 }
 
 // copper/cu_item_keys_runes.qc:227
-int cu_key_sound ()
+game::Str cu_key_sound ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_sound);
@@ -418,16 +418,16 @@ int cu_key_sound ()
 	if (E(G->world)->worldtype == 1.0f)
 	{
 		// return "misc/runekey.wav";
-		return QSTR(53968, "misc/runekey.wav");
+		return game::Str (QSTR(53968, "misc/runekey.wav"));
 	}
 	// if (world.worldtype == 2)
 	if (E(G->world)->worldtype == 2.0f)
 	{
 		// return "misc/basekey.wav";
-		return QSTR(53969, "misc/basekey.wav");
+		return game::Str (QSTR(53969, "misc/basekey.wav"));
 	}
 	// return "misc/medkey.wav";
-	return QSTR(53967, "misc/medkey.wav");
+	return game::Str (QSTR(53967, "misc/medkey.wav"));
 }
 
 // copper/cu_item_keys_runes.qc:237
@@ -437,7 +437,7 @@ void cu_key_setsounds ()
 	const Ent self = game::self ();
 	int cu_key;
 	// string cu_key = cu_key_sound();
-	cu_key = qc::cu_key_sound();
+	cu_key = qc::cu_key_sound().id ();
 	// cu_precache_sound_safe (cu_key);
 	qc::cu_precache_sound_safe(game::Str (cu_key));
 	// self.noise = cu_key;
@@ -802,7 +802,7 @@ void cu_key_touch ()
 void cu_key_sound ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_key_sound ();
+	I(OFS_RETURN) = qc::cu_key_sound ().id ();
 }
 void cu_key_setsounds ()
 {

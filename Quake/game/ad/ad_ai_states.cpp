@@ -271,7 +271,7 @@ void ad_ai_run (float ad_dist)
 	}
 	game::self ().set (&qfields::ad_show_hostile, G->time + 1.0f);
 	// ad_enemy_vis = ad_visible(ad_SUB_entEnemyTarget());
-	G->ad_enemy_vis = qc::ad_visible(game::Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
+	G->ad_enemy_vis = qc::ad_visible(game::Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
 	// if (ad_enemy_vis) {
 	if (G->ad_enemy_vis != 0.0f)
 	{
@@ -302,14 +302,14 @@ void ad_ai_run (float ad_dist)
 		}
 		// ad_enemy_infront = ad_infront(ad_SUB_entEnemyTarget());
 	}
-	G->ad_enemy_infront = qc::ad_infront(game::Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
+	G->ad_enemy_infront = qc::ad_infront(game::Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
 	// ad_enemy_range = ad_range(ad_SUB_entEnemyTarget());
-	G->ad_enemy_range = qc::ad_range(game::Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
+	G->ad_enemy_range = qc::ad_range(game::Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
 	// ad_enemy_yaw = vectoyaw(ad_SUB_orgEnemyTarget() - self.origin);
 	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
 	G->ad_enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
 	// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
-	F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
+	F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget().bits ();
 	F(OFS_PARM1) = G->cVR_OffHand;
 	QCPP_CALL(472002, 2, qct::ad_range_distance);
 	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));

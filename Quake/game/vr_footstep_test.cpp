@@ -159,47 +159,47 @@ float VR_FST_Spawn ()
 }
 
 // vr_footstep_test.qc:62
-int VR_FST_Class ()
+game::Str VR_FST_Class ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FST_Class);
 	// if(vr_fst_case == 1) { return "monster_army"; }
 	if (G->vr_fst_case == 1.0f)
 	{
-		return QSTR(53651, "monster_army");
+		return game::Str (QSTR(53651, "monster_army"));
 	}
 	// if(vr_fst_case == 2) { return "monster_enforcer"; }
 	if (G->vr_fst_case == 2.0f)
 	{
-		return QSTR(53646, "monster_enforcer");
+		return game::Str (QSTR(53646, "monster_enforcer"));
 	}
 	// if(vr_fst_case == 3) { return "monster_knight"; }
 	if (G->vr_fst_case == 3.0f)
 	{
-		return QSTR(53524, "monster_knight");
+		return game::Str (QSTR(53524, "monster_knight"));
 	}
 	// if(vr_fst_case == 4) { return "monster_hell_knight"; }
 	if (G->vr_fst_case == 4.0f)
 	{
-		return QSTR(53638, "monster_hell_knight");
+		return game::Str (QSTR(53638, "monster_hell_knight"));
 	}
 	// if(vr_fst_case == 5) { return "monster_zombie"; }
 	if (G->vr_fst_case == 5.0f)
 	{
-		return QSTR(53635, "monster_zombie");
+		return game::Str (QSTR(53635, "monster_zombie"));
 	}
 	// if(vr_fst_case == 6) { return "monster_ogre"; }
 	if (G->vr_fst_case == 6.0f)
 	{
-		return QSTR(53624, "monster_ogre");
+		return game::Str (QSTR(53624, "monster_ogre"));
 	}
 	// if(vr_fst_case == 7) { return "monster_demon1"; }
 	if (G->vr_fst_case == 7.0f)
 	{
-		return QSTR(53520, "monster_demon1");
+		return game::Str (QSTR(53520, "monster_demon1"));
 	}
 	// return "monster_shambler";
-	return QSTR(53630, "monster_shambler");
+	return game::Str (QSTR(53630, "monster_shambler"));
 }
 
 // vr_footstep_test.qc:75
@@ -236,7 +236,7 @@ void VR_FST_Next ()
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// self.classname = VR_FST_Class();
-	I(OFS_RETURN) = qc::VR_FST_Class();
+	I(OFS_RETURN) = qc::VR_FST_Class().id ();
 	game::self ().set (&qfields::classname, game::Str (I(OFS_RETURN)));
 	// setorigin(self, VR_FST_At(120));
 	QSETV(OFS_RETURN, qc::VR_FST_At(120.0f));
@@ -497,7 +497,7 @@ void VR_FST_Spawn ()
 void VR_FST_Class ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FST_Class ();
+	I(OFS_RETURN) = qc::VR_FST_Class ().id ();
 }
 void VR_FST_At ()
 {

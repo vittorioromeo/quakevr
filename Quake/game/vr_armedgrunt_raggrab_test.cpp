@@ -44,7 +44,7 @@ namespace qc
 {
 
 // vr_armedgrunt_raggrab_test.qc:34
-int VR_AGRB_Trig (float c)
+Str VR_AGRB_Trig (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRB_Trig);
@@ -53,14 +53,14 @@ int VR_AGRB_Trig (float c)
 	if (c == 10.0f || qbi::floor(c / 5.0f) == 0.0f)
 	{
 		ternary = QSTR(58570, "lying");
-		return ternary;
+		return Str (ternary);
 	}
 	ternary = QSTR(59348, "staggering");
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_raggrab_test.qc:36
-int VR_AGRB_Point (float c)
+Str VR_AGRB_Point (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRB_Point);
@@ -69,7 +69,7 @@ int VR_AGRB_Point (float c)
 	// if(c == 10) { return "grip+forearm"; }
 	if (c == 10.0f)
 	{
-		return QSTR(72988, "grip+forearm");
+		return Str (QSTR(72988, "grip+forearm"));
 	}
 	// float k = c - floor(c / 5) * 5;
 	t0 = qbi::floor(c / 5.0f) * 5.0f;
@@ -78,7 +78,7 @@ int VR_AGRB_Point (float c)
 	if (k == 0.0f)
 	{
 		ternary = QSTR(72989, "grip");
-		return ternary;
+		return Str (ternary);
 	}
 	if (k == 1.0f)
 	{
@@ -105,7 +105,7 @@ int VR_AGRB_Point (float c)
 		ternary_77502 = ternary_77503;
 	}
 	ternary = ternary_77502;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_raggrab_test.qc:41
@@ -377,7 +377,7 @@ void VR_AGRB_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 80);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 80.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 80.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400; // (a landing's impact damage never kills it)
@@ -467,8 +467,8 @@ void VR_AGRB_Frame ()
 		return;
 	}
 	// string name = sprintf("raggrab %s %s", VR_AGRB_Trig(c), VR_AGRB_Point(c));
-	t0 = QF (qc::VR_AGRB_Trig(c));
-	I(OFS_RETURN) = qc::VR_AGRB_Point(c);
+	t0 = qc::VR_AGRB_Trig(c).bits ();
+	I(OFS_RETURN) = qc::VR_AGRB_Point(c).id ();
 	name = bi::sprintf (QSTRS(72995, "raggrab %s %s"), t0, F(OFS_RETURN)).id ();
 	// float lying = (VR_AGRB_Trig(c) == "lying");
 	lying = QCPP_SEQ(qc::VR_AGRB_Trig(c), QSTR(58570, "lying"));
@@ -1001,12 +1001,12 @@ namespace qct
 void VR_AGRB_Trig ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGRB_Trig (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGRB_Trig (F(OFS_PARM0)).id ();
 }
 void VR_AGRB_Point ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGRB_Point (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGRB_Point (F(OFS_PARM0)).id ();
 }
 void VR_AGRB_Pt ()
 {

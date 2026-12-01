@@ -44,7 +44,7 @@ namespace qc
 {
 
 // frikbot/bot_misc.qc:54
-int BotName (float r)
+Str BotName (float r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotName);
@@ -59,7 +59,7 @@ int BotName (float r)
 		// self.b_shirt = 0;
 		self.set (&qfields::b_shirt, 0.0f);
 		// return "Vincent";
-		return QSTR(64045, "Vincent");
+		return Str (QSTR(64045, "Vincent"));
 	}
 	// else if(r == 2)
 	if (r == 2.0f)
@@ -69,7 +69,7 @@ int BotName (float r)
 		// self.b_shirt = 3;
 		self.set (&qfields::b_shirt, 3.0f);
 		// return "Bishop";
-		return QSTR(64046, "Bishop");
+		return Str (QSTR(64046, "Bishop"));
 	}
 	// else if(r == 3)
 	if (r == 3.0f)
@@ -79,7 +79,7 @@ int BotName (float r)
 		// self.b_shirt = 2;
 		self.set (&qfields::b_shirt, 2.0f);
 		// return "Nomad";
-		return QSTR(64047, "Nomad");
+		return Str (QSTR(64047, "Nomad"));
 	}
 	// else if(r == 4)
 	if (r == 4.0f)
@@ -89,7 +89,7 @@ int BotName (float r)
 		// self.b_shirt = 6;
 		self.set (&qfields::b_shirt, 6.0f);
 		// return "Hudson";
-		return QSTR(64048, "Hudson");
+		return Str (QSTR(64048, "Hudson"));
 	}
 	// else if(r == 5)
 	if (r == 5.0f)
@@ -99,7 +99,7 @@ int BotName (float r)
 		// self.b_shirt = 6;
 		self.set (&qfields::b_shirt, 6.0f);
 		// return "Lore";
-		return QSTR(64049, "Lore");
+		return Str (QSTR(64049, "Lore"));
 	}
 	// else if(r == 6)
 	if (r == 6.0f)
@@ -109,7 +109,7 @@ int BotName (float r)
 		// self.b_shirt = 4;
 		self.set (&qfields::b_shirt, 4.0f);
 		// return "Servo";
-		return QSTR(64050, "Servo");
+		return Str (QSTR(64050, "Servo"));
 	}
 	// else if(r == 7)
 	if (r == 7.0f)
@@ -119,7 +119,7 @@ int BotName (float r)
 		// self.b_shirt = 5;
 		self.set (&qfields::b_shirt, 5.0f);
 		// return "Gort";
-		return QSTR(64051, "Gort");
+		return Str (QSTR(64051, "Gort"));
 	}
 	// else if(r == 8)
 	if (r == 8.0f)
@@ -129,7 +129,7 @@ int BotName (float r)
 		// self.b_shirt = 3;
 		self.set (&qfields::b_shirt, 3.0f);
 		// return "Kryten";
-		return QSTR(64052, "Kryten");
+		return Str (QSTR(64052, "Kryten"));
 	}
 	// else if(r == 9)
 	if (r == 9.0f)
@@ -139,7 +139,7 @@ int BotName (float r)
 		// self.b_shirt = 4;
 		self.set (&qfields::b_shirt, 4.0f);
 		// return "Pimp Bot";
-		return QSTR(64053, "Pimp Bot");
+		return Str (QSTR(64053, "Pimp Bot"));
 	}
 	// else if(r == 10)
 	if (r == 10.0f)
@@ -149,7 +149,7 @@ int BotName (float r)
 		// self.b_shirt = 7;
 		self.set (&qfields::b_shirt, 7.0f);
 		// return "Max";
-		return QSTR(64054, "Max");
+		return Str (QSTR(64054, "Max"));
 	}
 	// else if(r == 11)
 	if (r == 11.0f)
@@ -159,7 +159,7 @@ int BotName (float r)
 		// self.b_shirt = 11;
 		self.set (&qfields::b_shirt, 11.0f);
 		// return "Marvin";
-		return QSTR(64055, "Marvin");
+		return Str (QSTR(64055, "Marvin"));
 	}
 	// else if(r == 12)
 	if (r == 12.0f)
@@ -169,7 +169,7 @@ int BotName (float r)
 		// self.b_shirt = 12;
 		self.set (&qfields::b_shirt, 12.0f);
 		// return "Erwin";
-		return QSTR(64056, "Erwin");
+		return Str (QSTR(64056, "Erwin"));
 	}
 	// else if(r == 13)
 	if (r == 13.0f)
@@ -179,7 +179,7 @@ int BotName (float r)
 		// self.b_shirt = 2;
 		self.set (&qfields::b_shirt, 2.0f);
 		// return "FrikBot";
-		return QSTR(64057, "FrikBot");
+		return Str (QSTR(64057, "FrikBot"));
 	}
 	// else if(r == 14)
 	if (r == 14.0f)
@@ -189,7 +189,7 @@ int BotName (float r)
 		// self.b_shirt = 2;
 		self.set (&qfields::b_shirt, 2.0f);
 		// return "Krosis";
-		return QSTR(64058, "Krosis");
+		return Str (QSTR(64058, "Krosis"));
 	}
 	// else if(r == 15)
 	if (r == 15.0f)
@@ -199,18 +199,18 @@ int BotName (float r)
 		// self.b_shirt = 9;
 		self.set (&qfields::b_shirt, 9.0f);
 		// return "Gypsy";
-		return QSTR(64059, "Gypsy");
+		return Str (QSTR(64059, "Gypsy"));
 	}
 	// self.b_pants = 5;
 	self.set (&qfields::b_pants, 5.0f);
 	// self.b_shirt = 10;
 	self.set (&qfields::b_shirt, 10.0f);
 	// return "Hal";
-	return QSTR(64060, "Hal");
+	return Str (QSTR(64060, "Hal"));
 }
 
 // frikbot/bot_misc.qc:154
-int PickARandomName ()
+Str PickARandomName ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PickARandomName);
@@ -220,7 +220,7 @@ int PickARandomName ()
 	if (G->bot_count > 16.0f)
 	{
 		// return "player";
-		return QSTR(53483, "player");
+		return Str (QSTR(53483, "player"));
 	}
 	// string h = "Random";
 	h = QSTR(64061, "Random");
@@ -234,7 +234,7 @@ int PickARandomName ()
 		// test = ceil(random() * 16);
 		test = qbi::ceil(qbi::random() * 16.0f);
 		// h = BotName(test);
-		h = qc::BotName(test);
+		h = qc::BotName(test).id ();
 		// t = find(world, netname, h);
 		t = bi::find (G->world, fld::netname, Str (h)).ofs ();
 		// if(t == world)
@@ -244,7 +244,7 @@ int PickARandomName ()
 	}
 	// }
 	// return h;
-	return h;
+	return Str (h);
 }
 
 // frikbot/bot_misc.qc:200
@@ -1182,12 +1182,12 @@ namespace qct
 void BotName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::BotName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::BotName (F(OFS_PARM0)).id ();
 }
 void PickARandomName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::PickARandomName ();
+	I(OFS_RETURN) = qc::PickARandomName ().id ();
 }
 void bot_start_topic ()
 {

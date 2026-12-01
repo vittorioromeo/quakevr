@@ -200,6 +200,7 @@ constexpr int ad_set_suicide_frame = 10788;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -747,14 +748,11 @@ void ad_remoteplayer_run (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_remoteplayer_run);
-	int ad_tself;
 	// ad_tself = self; self = ad_targ;
-	ad_tself = G->self.ofs ();
-	G->self = ad_targ;
+	const SelfScope selfScope (ad_targ);
 	// ad_player_run_nofeet();
 	qc::ad_player_run_nofeet();
 	// self = ad_tself;
-	G->self = Ent (ad_tself);
 	// };
 }
 

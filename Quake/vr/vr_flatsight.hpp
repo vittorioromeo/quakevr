@@ -85,6 +85,9 @@ void noteDrawn(const hands::State& s);
 // field of view's narrowing are spent over, and what flatplay eases vr_flat_gun_near to vr_flat_ads_near by when it
 // decides whether a drawn view counts as the player's own eyes (flatplay::keepNear). 0 outside the mode.
 [[nodiscard]] float adsShare();
+// Whether the ironsight is asked for now (the right mouse button, held or toggled on, or vr_flat_aim): its travel may not have
+// begun (adsShare). A procedural reload is cancelled as it is asked for (vr_flatprocreload.cpp, flatfix).
+[[nodiscard]] bool adsWanted();
 
 // The same travel as far as it brings the weapon onto its sights: adsShare, but 0 for a zoom-only gun (weapons.txt
 // fsight_mode 1: the view narrows and the gun stays in its pose, the crosshair kept). What the pose's easings read

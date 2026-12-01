@@ -51,7 +51,7 @@ namespace qc
 {
 
 // ad/ad_ai_pathcorner.qc:61
-int ad_path_corner_spawnarrow (Str ad_arrowmdl, glm::vec3 ad_arroworg)
+Ent ad_path_corner_spawnarrow (Str ad_arrowmdl, glm::vec3 ad_arroworg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_spawnarrow);
@@ -76,7 +76,7 @@ int ad_path_corner_spawnarrow (Str ad_arrowmdl, glm::vec3 ad_arroworg)
 		Ent (ad_arrow).set (&qfields::effects, E(ad_arrow)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 	}
 	// return ad_arrow;
-	return ad_arrow;
+	return Ent (ad_arrow);
 }
 
 // ad/ad_ai_pathcorner.qc:86
@@ -214,7 +214,7 @@ void ad_path_corner_setuparrow ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// self.ad_attachment3 = ad_path_corner_spawnarrow( self.mdl, self.oldorigin+'0 0 -8');
-		self.set (&qfields::ad_attachment3, game::Ent (qc::ad_path_corner_spawnarrow(self->mdl, self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f))));
+		self.set (&qfields::ad_attachment3, qc::ad_path_corner_spawnarrow(self->mdl, self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f)));
 		// self.movedir = normalize(self.ad_movetarget3.oldorigin - self.oldorigin);
 		self.set (&qfields::movedir, qbi::normalize(E(self->ad_movetarget3)->oldorigin - self->oldorigin));
 		// self.ad_attachment3.angles = vectoangles(self.movedir);
@@ -236,7 +236,7 @@ void ad_path_corner_setuparrow ()
 			self.set (&qfields::ad_oldenemy, G->self);
 			// self.ad_attachment3 = ad_path_corner_spawnarrow( self.mdl, self.oldorigin+'0 0 -8');
 		}
-		self.set (&qfields::ad_attachment3, game::Ent (qc::ad_path_corner_spawnarrow(self->mdl, self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f))));
+		self.set (&qfields::ad_attachment3, qc::ad_path_corner_spawnarrow(self->mdl, self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f)));
 		// self.movedir = normalize(self.ad_oldenemy.oldorigin - self.oldorigin);
 		self.set (&qfields::movedir, qbi::normalize(E(self->ad_oldenemy)->oldorigin - self->oldorigin));
 		// self.ad_attachment3.angles = vectoangles(self.movedir);
@@ -255,7 +255,7 @@ void ad_path_corner_setuparrow ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// self.ad_attachment = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
-		self.set (&qfields::ad_attachment, game::Ent (qc::ad_path_corner_spawnarrow(self->ad_headmdl, self->oldorigin)));
+		self.set (&qfields::ad_attachment, qc::ad_path_corner_spawnarrow(self->ad_headmdl, self->oldorigin));
 		// self.movedir = normalize(self.ad_movetarget.oldorigin - self.oldorigin);
 		self.set (&qfields::movedir, qbi::normalize(E(self->ad_movetarget)->oldorigin - self->oldorigin));
 		// self.ad_attachment.angles = vectoangles(self.movedir);
@@ -277,7 +277,7 @@ void ad_path_corner_setuparrow ()
 			self.set (&qfields::ad_oldenemy, G->self);
 			// self.ad_attachment = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
 		}
-		self.set (&qfields::ad_attachment, game::Ent (qc::ad_path_corner_spawnarrow(self->ad_headmdl, self->oldorigin)));
+		self.set (&qfields::ad_attachment, qc::ad_path_corner_spawnarrow(self->ad_headmdl, self->oldorigin));
 		// self.movedir = normalize(self.ad_oldenemy.oldorigin - self.oldorigin);
 		self.set (&qfields::movedir, qbi::normalize(E(self->ad_oldenemy)->oldorigin - self->oldorigin));
 		// self.ad_attachment.angles = vectoangles(self.movedir);
@@ -296,7 +296,7 @@ void ad_path_corner_setuparrow ()
 	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// self.ad_attachment2 = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
-		self.set (&qfields::ad_attachment2, game::Ent (qc::ad_path_corner_spawnarrow(self->ad_headmdl, self->oldorigin)));
+		self.set (&qfields::ad_attachment2, qc::ad_path_corner_spawnarrow(self->ad_headmdl, self->oldorigin));
 		// self.movedir = normalize(self.ad_movetarget2.oldorigin - self.oldorigin);
 		self.set (&qfields::movedir, qbi::normalize(E(self->ad_movetarget2)->oldorigin - self->oldorigin));
 		// self.ad_attachment2.angles = vectoangles(self.movedir);
@@ -995,7 +995,7 @@ namespace qct
 void ad_path_corner_spawnarrow ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_path_corner_spawnarrow (Str (I(OFS_PARM0)), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::ad_path_corner_spawnarrow (Str (I(OFS_PARM0)), QV(OFS_PARM1)).ofs ();
 }
 void ad_path_corner_updatearrow ()
 {

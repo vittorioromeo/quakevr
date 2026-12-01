@@ -73,6 +73,7 @@ constexpr int AD_SpawnLive_Finish = 19513;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -348,7 +349,7 @@ void AD_NailPierce (Ent xBody)
 	// self = p;
 	G->self = Ent (p);
 	// entity n = launch_spike(at, dir);
-	n = qc::launch_spike(at, dir);
+	n = qc::launch_spike(at, dir).ofs ();
 	// self = nail;
 	G->self = Ent (nail);
 	// n.classname = nail.classname;
@@ -1136,12 +1137,11 @@ void VR_AD_BackpackSetup (Ent bag)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_BackpackSetup);
-	int os, ref;
+	int ref;
 	glm::vec3 lo, hi, target, size, scale, v0;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = bag;
-	G->self = bag;
+	const SelfScope selfScope (bag);
 	// vector lo = modelbounds(bag, 0), hi = modelbounds(bag, 1);
 	lo = bi::modelbounds (bag, 0.0f);
 	hi = bi::modelbounds (bag, 1.0f);
@@ -1208,7 +1208,6 @@ void VR_AD_BackpackSetup (Ent bag)
 		bag.set (&qfields::nextthink2, E(bag)->ad_item_expired);
 	}
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 

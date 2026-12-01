@@ -901,7 +901,7 @@ float VR_AM_Takes (Ent g_, float wid)
 }
 
 // vr_armedmon.qc:526
-int VR_AM_Pain (Ent g_)
+game::Str VR_AM_Pain (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Pain);
@@ -914,10 +914,10 @@ int VR_AM_Pain (Ent g_)
 	if (t0)
 	{
 		ternary = G->vr_am_pain1.id ();
-		return ternary;
+		return game::Str (ternary);
 	}
 	ternary = G->vr_am_pain2.id ();
-	return ternary;
+	return game::Str (ternary);
 }
 } // namespace qc
 
@@ -1020,6 +1020,6 @@ void VR_AM_Takes ()
 void VR_AM_Pain ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AM_Pain (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_AM_Pain (Ent (I(OFS_PARM0))).id ();
 }
 } // namespace qct

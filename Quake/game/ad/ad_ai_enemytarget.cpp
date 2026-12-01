@@ -173,7 +173,7 @@ glm::vec3 ad_SUB_orgEnemyTarget ()
 }
 
 // ad/ad_ai_enemytarget.qc:89
-int ad_SUB_entEnemyTarget ()
+Ent ad_SUB_entEnemyTarget ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_entEnemyTarget);
@@ -181,7 +181,7 @@ int ad_SUB_entEnemyTarget ()
 	// if (!self.enemy) return world;
 	if (!self->enemy)
 	{
-		return G->world.ofs ();
+		return G->world;
 	}
 	// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) {
 	if (E(self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
@@ -189,13 +189,13 @@ int ad_SUB_entEnemyTarget ()
 		// if (self.enemy.state == ad_STATE_ON) return self.enemy.enemy;
 		if (E(self->enemy)->state == G->TRUE_)
 		{
-			return E(self->enemy)->enemy.ofs ();
+			return E(self->enemy)->enemy;
 		}
 		// else return self.enemy;
-		return self->enemy.ofs ();
+		return self->enemy;
 	}
 	// else return self.enemy;
-	return self->enemy.ofs ();
+	return self->enemy;
 }
 
 // ad/ad_ai_enemytarget.qc:116
@@ -282,7 +282,7 @@ void ad_SUB_updateEnemyTarget ()
 			t0 = QI(QF(t0) + (F(OFS_RETURN) * self->wait));
 			self.set (&qfields::waitmin, QF(t0));
 			// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
-			F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
+			F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget().bits ();
 			F(OFS_PARM1) = G->cVR_OffHand;
 			QCPP_CALL(467262, 2, qct::ad_range_distance);
 			self.set (&qfields::ad_enemydist, F(OFS_RETURN));
@@ -460,7 +460,7 @@ void ad_SUB_orgEnemyTarget ()
 void ad_SUB_entEnemyTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget ();
+	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget ().ofs ();
 }
 void ad_SUB_switchEnemyTarget ()
 {

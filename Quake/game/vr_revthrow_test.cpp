@@ -1274,7 +1274,7 @@ void VR_RT_Throw ()
 	}
 	G->vr_et_flags = (float)((int)flags | (int)ternary_77518);
 	// vr_et_w = VR_ET_ThrowSword(WID_SWORD, p.origin + '0 0 22' + go * 96, go, line, FALSE);
-	G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, (E(p)->origin + glm::vec3(0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, G->cVR_OffHand));
+	G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, (E(p)->origin + glm::vec3(0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, G->cVR_OffHand);
 	// vr_et_flags = 0;
 	G->vr_et_flags = 0.0f;
 	// if(vr_et_w != world)

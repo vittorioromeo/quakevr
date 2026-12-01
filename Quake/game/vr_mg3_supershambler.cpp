@@ -307,7 +307,7 @@ void supsham_plasma (glm::vec3 org, glm::vec3 vec, float speed, float up)
 	const FnFrame frame (fnum::supsham_plasma);
 	int m, t0;
 	// entity m = launch_spike(org, vec);
-	m = qc::launch_spike(org, vec);
+	m = qc::launch_spike(org, vec).ofs ();
 	// m.classname = "knightspike";
 	Ent (m).set (&qfields::classname, QSTRS(55222, "knightspike"));
 	// setmodel(m, "owned/mg3/progs/rogue/plasma.mdl");

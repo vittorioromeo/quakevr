@@ -707,7 +707,7 @@ void ad_spawn_arrow (glm::vec3 ad_marker_org, glm::vec3 ad_marker_ang, float ad_
 }
 
 // ad/ad_subs_soc.qc:471
-int ad_spawn_devmarker (glm::vec3 ad_spawn_org)
+Ent ad_spawn_devmarker (glm::vec3 ad_spawn_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spawn_devmarker);
@@ -727,7 +727,7 @@ int ad_spawn_devmarker (glm::vec3 ad_spawn_org)
 	// setsize (ad_spawn_ent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (Ent (ad_spawn_ent), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// return ad_spawn_ent;
-	return ad_spawn_ent;
+	return Ent (ad_spawn_ent);
 }
 
 // ad/ad_subs_soc.qc:489
@@ -1160,7 +1160,7 @@ void ad_spawn_arrow ()
 void ad_spawn_devmarker ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_spawn_devmarker (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::ad_spawn_devmarker (QV(OFS_PARM0)).ofs ();
 }
 void ad_monster_devmarker ()
 {

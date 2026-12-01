@@ -303,7 +303,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 			if (xTest == 33.0f)
 			{
 				// s = launch_spike(at - dir * 4, dir);
-				s = qc::launch_spike(at - (dir * 4.0f), dir);
+				s = qc::launch_spike(at - (dir * 4.0f), dir).ofs ();
 				// else
 				// s = spawn();
 			}
@@ -385,7 +385,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 			t0 = E(G->self)->weapon;
 			wasWeapon = t0 + (E(G->self)->weapon2 * 0.0f);
 			// entity wasInst = VRGetEntWeaponInst(self, cVR_MainHand);
-			wasInst = qc::VRGetEntWeaponInst(G->self, G->TRUE_);
+			wasInst = qc::VRGetEntWeaponInst(G->self, G->TRUE_).ofs ();
 			// VRSetEntWeapon(self, cVR_MainHand, WID_FIST);
 			qc::VRSetEntWeapon(G->self, G->TRUE_, 0.0f);
 			// VRSetEntWeaponInst(self, cVR_MainHand, world);
@@ -404,7 +404,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 			}
 			else
 			{
-				bl = qc::VR_Blow(G->TRUE_);
+				bl = qc::VR_Blow(G->TRUE_).ofs ();
 				// bl.mh_thing = VR_MTHING_FIST;
 				Ent (bl).set (&qfields::mh_thing, 0.0f);
 				// bl.mh_kind = VR_MKIND_PUNCH;
@@ -646,7 +646,7 @@ void VR_Limb_WearTest (float xTest)
 	int m, wasI, ternary, ternary_77522, ternary_77535, ternary_77536;
 	glm::vec3 at, ternary_77518, v0;
 	// entity m = VR_Limb_TestTarget(0);
-	m = qc::VR_Limb_TestTarget(0.0f);
+	m = qc::VR_Limb_TestTarget(0.0f).ofs ();
 	// if(m == world || !isragdoll(m))
 	t0 = m == G->world.ofs ();
 	if (!QI(t0))
@@ -686,11 +686,11 @@ void VR_Limb_WearTest (float xTest)
 		t0 = E(G->self)->weapon;
 		wasW = t0 + (E(G->self)->weapon2 * 0.0f);
 		// entity wasI = VRGetEntWeaponInst(self, cVR_MainHand);
-		wasI = qc::VRGetEntWeaponInst(G->self, G->TRUE_);
+		wasI = qc::VRGetEntWeaponInst(G->self, G->TRUE_).ofs ();
 		// VRSetEntWeapon(self, cVR_MainHand, WID_SHOTGUN);
 		qc::VRSetEntWeapon(G->self, G->TRUE_, 4.0f);
 		// VRSetEntWeaponInst(self, cVR_MainHand, WeaponInst_New(0));
-		I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 		qc::VRSetEntWeaponInst(G->self, G->TRUE_, Ent (QI(F(OFS_RETURN))));
 		// float n = 0;
 		n = 0.0f;

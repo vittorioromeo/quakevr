@@ -1195,6 +1195,10 @@ extern "C" void VR_AliasLightModifier(const entity_t* e, float lightcolor[3])
         }
     }
     view::bareLight(e, lightcolor); // bare forearms: the hands in your body's light
+    if(ve)
+    {
+        view::noteLit(e, lightcolor); // (vr_body_light_check)
+    }
     // The flare gun's flares (QC vr_flaregun.qc) burn: lit by their own fire, fading with them (its alpha), whatever
     // the room's light.
     if(e->model && modelmeta::is(e->model, modelmeta::Id::VrFlare))

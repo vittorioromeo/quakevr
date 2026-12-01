@@ -815,7 +815,7 @@ void spikeshooter_use ()
 		// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 		// newmis = launch_spike (self.origin, self.movedir);
-		newmis = qc::launch_spike(self->origin, self->movedir);
+		newmis = qc::launch_spike(self->origin, self->movedir).ofs ();
 		// newmis.velocity = self.movedir * 500;
 		Ent (newmis).set (&qfields::velocity, self->movedir * 500.0f);
 		// if(self.spawnflags & SPAWNFLAG_SUPERSPIKE)
@@ -835,7 +835,7 @@ void spikeshooter_use ()
 			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 		}
 		// newmis = LaunchLaser (self.origin, self.movedir);
-		newmis = qc::LaunchLaser(self->origin, self->movedir);
+		newmis = qc::LaunchLaser(self->origin, self->movedir).ofs ();
 		// newmis.spawnflags = self.spawnflags;
 		Ent (newmis).set (&qfields::spawnflags, self->spawnflags);
 		// };
@@ -845,7 +845,7 @@ void spikeshooter_use ()
 	if (kind == 2.0f)
 	{
 		// newmis = launch_fireball (self.origin, self.movedir);
-		newmis = qc::launch_fireball(self->origin, self->movedir);
+		newmis = qc::launch_fireball(self->origin, self->movedir).ofs ();
 		// };
 		return;
 	}
@@ -875,7 +875,7 @@ void spikeshooter_use ()
 		// lavaball.touch = T_MissileTouch;
 		Ent (lavaball).set (&qfields::touch, G->T_MissileTouch);
 		// setmodel(lavaball, VR_ModelOr("progs/lavarock.mdl", "progs/lavaball.mdl"));
-		bi::setmodel (Ent (lavaball), Str (QI (QF (qc::VR_ModelOr(QSTRS(53451, "progs/lavarock.mdl"), QSTRS(56721, "progs/lavaball.mdl"))))));
+		bi::setmodel (Ent (lavaball), Str (QI (qc::VR_ModelOr(QSTRS(53451, "progs/lavarock.mdl"), QSTRS(56721, "progs/lavaball.mdl")).bits ())));
 		// setsize(lavaball, '-4 -4 -4', '4 4 4');
 		bi::setsize (Ent (lavaball), glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
 		// setorigin(lavaball, self.origin);
@@ -899,7 +899,7 @@ void spikeshooter_use ()
 			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 		}
 		// newmis = VR_LaunchRocket(self, self.origin + self.movedir*8, self.movedir);
-		newmis = qc::VR_LaunchRocket(G->self, self->origin + (self->movedir * 8.0f), self->movedir);
+		newmis = qc::VR_LaunchRocket(G->self, self->origin + (self->movedir * 8.0f), self->movedir).ofs ();
 		// };
 		return;
 	}
@@ -909,7 +909,7 @@ void spikeshooter_use ()
 		// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 		// newmis = launch_lava_spike (self.origin, self.movedir);
-		newmis = qc::launch_lava_spike(self->origin, self->movedir);
+		newmis = qc::launch_lava_spike(self->origin, self->movedir).ofs ();
 		// newmis.velocity = self.movedir * 500;
 		Ent (newmis).set (&qfields::velocity, self->movedir * 500.0f);
 		// if(self.spawnflags & SPAWNFLAG_SUPERLAVA)
@@ -934,7 +934,7 @@ void spikeshooter_use ()
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	}
 	// newmis = launch_spike (self.origin, self.movedir);
-	newmis = qc::launch_spike(self->origin, self->movedir);
+	newmis = qc::launch_spike(self->origin, self->movedir).ofs ();
 	// newmis.velocity = self.movedir * 500;
 	Ent (newmis).set (&qfields::velocity, self->movedir * 500.0f);
 	// if(self.spawnflags & SPAWNFLAG_SUPERSPIKE)
@@ -1064,7 +1064,7 @@ void trap_spikeshooter ()
 	if (kind == 3.0f)
 	{
 		// precache_model(VR_ModelOr("progs/lavarock.mdl", "progs/lavaball.mdl"));
-		bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(53451, "progs/lavarock.mdl"), QSTRS(56721, "progs/lavaball.mdl"))))));
+		bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(53451, "progs/lavarock.mdl"), QSTRS(56721, "progs/lavaball.mdl")).bits ())));
 		// precache_sound2("misc/spike.wav");
 		bi::precache_sound2 (QSTRS(56732, "misc/spike.wav"));
 		// }

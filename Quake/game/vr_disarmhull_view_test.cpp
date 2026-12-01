@@ -83,7 +83,7 @@ void VR_DHV_Frame ()
 		{
 			ternary = 2.0f;
 		}
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 48.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 48.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_dhv_still = 0;

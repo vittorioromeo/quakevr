@@ -530,7 +530,7 @@ void cu_target_fogblend_use ()
 	const Ent self = game::self ();
 	int t0;
 	// self.enemy = cu_SUB_PlayerizeActivator();
-	self.set (&qfields::enemy, game::Ent (qc::cu_SUB_PlayerizeActivator()));
+	self.set (&qfields::enemy, qc::cu_SUB_PlayerizeActivator());
 	// if (!(self.spawnflags & 1))
 	if (!QI((float)((int)self->spawnflags & (int)1.0f)))
 	{

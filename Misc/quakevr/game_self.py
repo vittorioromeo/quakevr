@@ -1,0 +1,292 @@
+"""game_self.py -- GAME_CPP_IDIOMS.md step 7, `self` as a parameter: the scoped swaps, and the call graph's proposal.
+
+--swaps <files|dirs>: QuakeC's `oself = self; self = e; ...; self = oself;` -> `const SelfScope selfScope (e);`
+(game_ent.h: self is e until the scope ends, then what it was). A swap is converted only where that is the same writes
+at the same points:
+  - the save `o = G->self.ofs ();` (or `o = G->self;`) is followed by the swap `G->self = <e>;` (comments between), and
+    <e> reads no state but self and locals (a name, `Ent (name)`, `G->x`, `E(..)->field`: no call), so reading it
+    before the save is the same value;
+  - the restore `G->self = Ent (o);` (`= o;`) is in the same block, and after it the block holds only comments and at
+    most `return <name or literal>;` (the destructor runs where the restore did);
+  - between the swap and the restore: no `return`, `break`, `continue`, and no `goto` to a label outside them (each
+    would leave the scope and run the restore where QuakeC didn't);
+  - `o` is used nowhere else (its declaration goes).
+Each function is converted at most once per swap; a second swap in a block is `selfScope2`.
+
+--plan <files|dirs>: the call graph's proposal for self as a parameter, bottom-up: a qc:: function that reads self
+(`game::self ()`, `G->self`) and never writes it, and whose qc:: callees all are such (or don't use self), is a
+candidate; printed with the number of callers (scratch/game_self_plan.txt). A human reviews (a callee that changes
+self is the risk).
+
+    python Misc/quakevr/game_self.py --swaps Quake/game/ai.cpp Quake/game/vr_armedgrunt.cpp ...
+    python Misc/quakevr/game_self.py --plan Quake/game
+"""
+import os
+import re
+import sys
+
+TREE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+
+SAVE = re.compile(r'^([ \t]*)(\w+) = G->self(?:\.ofs \(\))?;\n')
+SWAP = re.compile(r'[ \t]*G->self = ([^;\n]+);\n')  # (matched at a line's start: no ^, which pos ignores)
+SIMPLE_E = re.compile(r'^(?:\w+|Ent \(\w+\)|G->\w+|E\((?:G->\w+|\w+)\)->\w+|game::other \(\))$')
+FUNC = re.compile(r'^[\w:]+(?:\s*\*)? (\w+) \(([^()\n]*)\)\n\{', re.M)
+
+
+def files_of(args):
+    out = []
+    for a in args:
+        p = os.path.join(TREE, a)
+        if os.path.isdir(p):
+            for root, _, fs in os.walk(p):
+                out += [os.path.join(root, f) for f in fs if f.endswith('.cpp')]
+        else:
+            out.append(p)
+    return sorted(out)
+
+
+def code_only(s):
+    """s with comments and string/char literals blanked (same length: offsets stay)"""
+    out = list(s)
+    i = 0
+    n = len(s)
+    while i < n:
+        c = s[i]
+        if s.startswith('//', i):
+            j = s.find('\n', i)
+            j = n if j < 0 else j
+            for k in range(i, j):
+                out[k] = ' '
+            i = j
+        elif s.startswith('/*', i):
+            j = s.find('*/', i + 2)
+            j = n if j < 0 else j + 2
+            for k in range(i, j):
+                if out[k] != '\n':
+                    out[k] = ' '
+            i = j
+        elif c in '"\'':
+            j = i + 1
+            while j < n and s[j] != c:
+                j += 2 if s[j] == '\\' else 1
+            for k in range(i + 1, min(j, n)):
+                out[k] = ' '
+            i = j + 1
+        else:
+            i += 1
+    return ''.join(out)
+
+
+def bodies(text):
+    """(name, body start, body end) of each column-0 function: the body is text[start:end], `{` .. the `}` line"""
+    for m in FUNC.finditer(text):
+        e = text.find('\n}\n', m.end())
+        if e < 0:
+            continue
+        yield m.group(1), m.end() - 1, e + 2
+
+
+def block_end(code, i):
+    """the offset of the `}` closing the block that contains code[i] (or -1)"""
+    depth = 0
+    j = i
+    while j < len(code):
+        c = code[j]
+        if c == '{':
+            depth += 1
+        elif c == '}':
+            if depth == 0:
+                return j
+            depth -= 1
+        j += 1
+    return -1
+
+
+def convert_body(body):
+    """the body with its provable swaps converted; (body, count, refusals {reason: n})"""
+    n = 0
+    refused = {}
+    names = 0
+    pos = 0
+    while True:
+        code = code_only(body)
+        found = None
+        for m in re.finditer(r'^[ \t]*(\w+) = G->self(?:\.ofs \(\))?;\n', code[pos:], re.M):
+            found = m
+            break
+        if not found:
+            break
+        a = pos + found.start()
+        save_end = pos + found.end()
+        o = found.group(1)
+        pos = save_end
+
+        def refuse(why):
+            refused[why] = refused.get(why, 0) + 1
+        # the swap: the next code line
+        k = save_end
+        while True:
+            line_end = code.find('\n', k)
+            if line_end < 0 or code[k:line_end].strip():
+                break
+            k = line_end + 1
+        sm = SWAP.match(code, k)
+        if not sm:
+            refuse('no swap after the save')
+            continue
+        e = body[sm.start(1):sm.end(1)].strip()
+        if not SIMPLE_E.match(e):
+            refuse('swap value not simple')
+            continue
+        swap_end = sm.end()
+        # the restore in the same block
+        close = block_end(code, swap_end)
+        if close < 0:
+            refuse('no block end')
+            continue
+        rest = code[swap_end:close]
+        rm = None
+        for r in re.finditer(r'^[ \t]*G->self = (?:Ent \(%s\)|%s);\n' % (o, o), rest, re.M):
+            rm = r
+        if not rm:
+            refuse('no restore in the block')
+            continue
+        # the restore at the swap's depth
+        depth = 0
+        ok = True
+        for c in rest[:rm.start()]:
+            depth += 1 if c == '{' else -1 if c == '}' else 0
+            if depth < 0:
+                ok = False
+                break
+        if not ok or depth != 0:
+            refuse('restore at another depth')
+            continue
+        after = rest[rm.end():]
+        # statements after the restore: the swap gets its own block, `{ const SelfScope s (e); ... }`
+        own_block = bool(after.strip()) and not re.match(r'^\s*return(?:\s+(?:\w+|-?[\d.]+f?))?;\s*$', after)
+        region = rest[:rm.start()]
+        if re.search(r'\b(?:return|break|continue)\b', region):
+            refuse('leaves the region early')
+            continue
+        labels_in = set(re.findall(r'^(\w+):\s*$', region, re.M))
+        if any(g not in labels_in for g in re.findall(r'\bgoto (\w+);', region)):
+            refuse('goto out of the region')
+            continue
+        outside = code[:a] + code[swap_end + rm.end():]
+        if any(re.search(r'\bgoto %s;' % l, outside) for l in labels_in):
+            refuse('goto into the region')
+            continue
+        # o used only by the save, the restore and its declaration
+        uses = len(re.findall(r'\b%s\b' % o, code))
+        decl = re.search(r'^[ \t]*(?:int|Ent|game::Ent) ([\w, ]*\b%s\b[\w, ]*);\n' % o, code, re.M)
+        if not decl or uses != 3:
+            refuse('the saved name used elsewhere')
+            continue
+        names += 1
+        var = 'selfScope' if names == 1 else 'selfScope%d' % names
+        # (`s (Ent (x))` would declare a function, the vexing parse: braces then)
+        decl = '%s{%s}' % (var, e) if e.startswith('Ent (') else '%s (%s)' % (var, e)
+        indent = found.group(0)[:len(found.group(0)) - len(found.group(0).lstrip(' \t'))]
+        r0 = swap_end + rm.start()
+        r1 = swap_end + rm.end()
+        if own_block:
+            inner = ''.join(('\t' + l if l.strip() else l) for l in body[swap_end:r0].splitlines(True))
+            new = (body[:a] + body[save_end:k] + '%s{\n%s\tconst SelfScope %s;\n' % (indent, indent, decl) + inner
+                   + '%s}\n' % indent + body[r1:])
+        else:
+            new = (body[:a] + body[save_end:k] + '%sconst SelfScope %s;\n' % (indent, decl)
+                   + body[swap_end:r0] + body[r1:])
+        # the declaration: o dropped from its list
+        d = re.search(r'^([ \t]*)(int|Ent|game::Ent) ([\w, ]*\b%s\b[\w, ]*);\n' % o, new, re.M)
+        rest_names = [x.strip() for x in d.group(3).split(',') if x.strip() != o]
+        rep = '%s%s %s;\n' % (d.group(1), d.group(2), ', '.join(rest_names)) if rest_names else ''
+        body = new[:d.start()] + rep + new[d.end():]
+        n += 1
+        pos = 0
+    return body, n, refused
+
+
+def swaps(paths):
+    total = 0
+    refused = {}
+    files = 0
+    for p in paths:
+        text = open(p, encoding='latin-1', newline='').read()
+        out = []
+        last = 0
+        cnt = 0
+        for name, a, b in bodies(text):
+            body = text[a:b]
+            if 'G->self = ' not in body:
+                continue
+            nb, k, rf = convert_body(body)
+            for r, v in rf.items():
+                refused[r] = refused.get(r, 0) + v
+            if k:
+                out.append(text[last:a])
+                out.append(nb)
+                last = b
+                cnt += k
+        if cnt:
+            out.append(text[last:])
+            open(p, 'w', encoding='latin-1', newline='').write(''.join(out))
+            total += cnt
+            files += 1
+    print('game_self --swaps: %d swaps scoped in %d files; refused %s' % (total, files, refused))
+
+
+def plan(paths):
+    funcs = {}
+    for p in paths:
+        text = open(p, encoding='latin-1').read()
+        if 'namespace qc' not in text:
+            continue
+        thunks = text.find('\nnamespace qct\n')
+        for name, a, b in bodies(text):
+            if 0 <= thunks < a:
+                break  # (the thunks, qct::, have the same names)
+            code = code_only(text[a:b])
+            reads = bool(re.search(r'\bgame::self \(\)|\bG->self\b|\bself\b', code))
+            writes = bool(re.search(r'\bG->self = |SelfScope', code))
+            callees = set(re.findall(r'\bqc::(\w+)\s*\(', code))
+            dyn = bool(re.search(r'\bQCALLD?\b|\bgame::call \(|qcpp_calld', code))
+            funcs[name] = (reads, writes, callees, dyn, os.path.relpath(p, TREE))
+    callers = {}
+    for f, (_, _, cs, _, _) in funcs.items():
+        for c in cs:
+            callers[c] = callers.get(c, 0) + 1
+    # bottom-up: a function is "pure in self" when it doesn't write self, makes no dynamic call, and its callees are
+    # pure in self (unknown callees -- builtins, C++ helpers -- are taken as not touching self)
+    pure = {f for f, v in funcs.items() if not v[1] and not v[3]}
+    changed = True
+    while changed:
+        changed = False
+        for f in list(pure):
+            if any(c in funcs and c not in pure for c in funcs[f][2]):
+                pure.discard(f)
+                changed = True
+    cand = sorted((f for f in pure if funcs[f][0]), key=lambda f: (-callers.get(f, 0), f))
+    out = os.path.join(TREE, 'scratch', 'game_self_plan.txt')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, 'w') as fo:
+        for f in cand:
+            fo.write('%s %d %s\n' % (f, callers.get(f, 0), funcs[f][4]))
+    print('game_self --plan: %d functions, %d pure in self (no write, no dynamic call, callees pure), %d of them read '
+          'self: candidates in scratch/game_self_plan.txt' % (len(funcs), len(pure), len(cand)))
+
+
+def main():
+    argv = sys.argv[1:]
+    if not argv:
+        print(__doc__)
+        return
+    paths = files_of([a for a in argv if not a.startswith('--')])
+    if '--swaps' in argv:
+        swaps(paths)
+    elif '--plan' in argv:
+        plan(paths)
+
+
+if __name__ == '__main__':
+    main()

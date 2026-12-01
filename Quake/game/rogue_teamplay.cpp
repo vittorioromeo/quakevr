@@ -69,27 +69,27 @@ namespace qc
 {
 
 // rogue_teamplay.qc:109
-int GetCTFTeam (float Team)
+Str GetCTFTeam (float Team)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GetCTFTeam);
 	// if(Team == TEAM1) return ".........";
 	if (Team == G->AID_LAVA_NAILS_)
 	{
-		return QSTR(62690, ".........");
+		return Str (QSTR(62690, "........."));
 	}
 	// else if(Team == TEAM2) return "............";
 	if (Team == G->VR_GRAB_GRENADE_POUCH_)
 	{
-		return QSTR(62691, "............");
+		return Str (QSTR(62691, "............"));
 	}
 	// else if(Team == TEAM3) return "............";
 	if (Team == G->TRUE_)
 	{
-		return QSTR(62691, "............");
+		return Str (QSTR(62691, "............"));
 	}
 	// return "UNKNOWN";
-	return QSTR(62692, "UNKNOWN");
+	return Str (QSTR(62692, "UNKNOWN"));
 }
 
 // rogue_teamplay.qc:126
@@ -292,7 +292,7 @@ void TeamAssists (Ent targ, Ent attacker)
 	// flag_carrier_radius = 0;
 	flag_carrier_radius = 0.0f;
 	// s = GetCTFTeam(attacker.steam);
-	s = qc::GetCTFTeam(E(attacker)->steam);
+	s = qc::GetCTFTeam(E(attacker)->steam).id ();
 	// if((targ.ctf_lasthurtcarrier + CTF_CARRIER_DANGER_PROTECT_TIMEOUT > time) &&
 	t0 = (E(targ)->ctf_lasthurtcarrier + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) > G->time;
 	if (QI(t0))
@@ -656,7 +656,7 @@ void TeamCheckTeam ()
 	// self.ctf_flags = self.ctf_flags | CTF_FLAG_STUFF_COLOR;
 	self.set (&qfields::ctf_flags, (float)((int)self->ctf_flags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// n = GetCTFTeam(newcolor);
-	n = qc::GetCTFTeam(newcolor);
+	n = qc::GetCTFTeam(newcolor).id ();
 	// sprint(self, "You have been assigned to ");
 	qc::sprint(G->self, QSTRS(62704, "You have been assigned to "));
 	// sprint(self, n);
@@ -2336,11 +2336,11 @@ void TeamCheckUpdate ()
 	total2 = 0.0f;
 	total1 = 0.0f;
 	// ts1 = GetCTFTeam(TEAM1);
-	ts1 = qc::GetCTFTeam(G->AID_LAVA_NAILS_);
+	ts1 = qc::GetCTFTeam(G->AID_LAVA_NAILS_).id ();
 	// ts2 = GetCTFTeam(TEAM2);
-	ts2 = qc::GetCTFTeam(G->VR_GRAB_GRENADE_POUCH_);
+	ts2 = qc::GetCTFTeam(G->VR_GRAB_GRENADE_POUCH_).id ();
 	// ts3 = GetCTFTeam(TEAM3);
-	ts3 = qc::GetCTFTeam(G->TRUE_);
+	ts3 = qc::GetCTFTeam(G->TRUE_).id ();
 	// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ALT || teamplay == TEAM_CTF_ONEFLAG) {
 	t0 = (G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	if (t0 || (G->teamplay == G->AID_LAVA_NAILS_))
@@ -2631,7 +2631,7 @@ namespace qct
 void GetCTFTeam ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::GetCTFTeam (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::GetCTFTeam (F(OFS_PARM0)).id ();
 }
 void TeamArmorDam ()
 {

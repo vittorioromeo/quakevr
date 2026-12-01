@@ -1391,7 +1391,7 @@ void cu_fish_throwgib ()
 	// cu_mvel_z = random() * 256;
 	cu_mvel.z = qbi::random() * 256.0f;
 	// cu_meat = cu_ThrowGib("progs/zom_gib.mdl", cu_mvel);
-	cu_meat = qc::cu_ThrowGib(QSTRS(55616, "progs/zom_gib.mdl"), cu_mvel);
+	cu_meat = qc::cu_ThrowGib(QSTRS(55616, "progs/zom_gib.mdl"), cu_mvel).ofs ();
 	// cu_meat.cu_lifetime_finished = time + 1;
 	Ent (cu_meat).set (&qfields::cu_lifetime_finished, G->time + 1.0f);
 	// }

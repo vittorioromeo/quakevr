@@ -280,7 +280,7 @@ float ad_judge_CheckTether ()
 	t0 = qc::ad_infront(self->ad_movelast);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::ad_infront(Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
+		F(OFS_RETURN) = qc::ad_infront(Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
 	}
 	if (t0 && F(OFS_RETURN))
 	{

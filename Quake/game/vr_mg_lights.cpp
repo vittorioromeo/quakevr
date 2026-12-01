@@ -286,49 +286,49 @@ void dynamiclight ()
 }
 
 // vr_mg_lights.qc:92
-int MG_LightFractionToStyle (float frac)
+Str MG_LightFractionToStyle (float frac)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_LightFractionToStyle);
 	// if(frac <= 0) return LightStyles[0];
 	if (frac <= 0.0f)
 	{
-		QCPP_RETURNG(g::LightStyles); return I(OFS_RETURN);
+		QCPP_RETURNG(g::LightStyles); return Str (I(OFS_RETURN));
 	}
 	// if(frac >= 1) return LightStyles[LightStyles_MAX];
 	if (frac >= 1.0f)
 	{
-		QCPP_RETURNG(g::LightStyles + 25); return I(OFS_RETURN);
+		QCPP_RETURNG(g::LightStyles + 25); return Str (I(OFS_RETURN));
 	}
 	// frac*= LightStyles.length;
 	frac = frac * 26.0f;
 	// frac = floor(frac);
 	frac = qbi::floor(frac);
 	// return LightStyles[frac];
-	return (qc::ArrayGet_LightStyles(frac), I(OFS_RETURN));
+	return Str ((qc::ArrayGet_LightStyles(frac), I(OFS_RETURN)));
 }
 
 // vr_mg_lights.qc:100
-int MG_LightFractionToStyleHalf (float frac)
+Str MG_LightFractionToStyleHalf (float frac)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_LightFractionToStyleHalf);
 	// if(frac <= 0) return LightStylesHalf[0];
 	if (frac <= 0.0f)
 	{
-		QCPP_RETURNG(g::LightStylesHalf); return I(OFS_RETURN);
+		QCPP_RETURNG(g::LightStylesHalf); return Str (I(OFS_RETURN));
 	}
 	// if(frac >= 1) return LightStylesHalf[LightStylesHalf_MAX];
 	if (frac >= 1.0f)
 	{
-		QCPP_RETURNG(g::LightStylesHalf + 12); return I(OFS_RETURN);
+		QCPP_RETURNG(g::LightStylesHalf + 12); return Str (I(OFS_RETURN));
 	}
 	// frac*= LightStylesHalf.length;
 	frac = frac * 13.0f;
 	// frac = floor(frac);
 	frac = qbi::floor(frac);
 	// return LightStylesHalf[frac];
-	return (qc::ArrayGet_LightStylesHalf(frac), I(OFS_RETURN));
+	return Str ((qc::ArrayGet_LightStylesHalf(frac), I(OFS_RETURN)));
 }
 
 // vr_mg_lights.qc:118
@@ -341,12 +341,12 @@ void MG_target_lightramp_setlight (float style, float frac)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// lightstyle(style, MG_LightFractionToStyle(frac));
-		bi::lightstyle (style, Str (QI (QF (qc::MG_LightFractionToStyle(frac)))));
+		bi::lightstyle (style, Str (QI (qc::MG_LightFractionToStyle(frac).bits ())));
 		// }
 		return;
 	}
 	// lightstyle(style, MG_LightFractionToStyleHalf(frac));
-	bi::lightstyle (style, Str (QI (QF (qc::MG_LightFractionToStyleHalf(frac)))));
+	bi::lightstyle (style, Str (QI (qc::MG_LightFractionToStyleHalf(frac).bits ())));
 	// }
 }
 
@@ -527,7 +527,7 @@ void target_lightramp ()
 }
 
 // vr_mg_lights.qc:214
-int VR_MG_FlameModel ()
+Str VR_MG_FlameModel ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MG_FlameModel);
@@ -536,22 +536,22 @@ int VR_MG_FlameModel ()
 	t0 = bi::fileexists (QSTRS(55438, "progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
-		return QSTR(55438, "progs/flame3.mdl");
+		return Str (QSTR(55438, "progs/flame3.mdl"));
 	}
 	// if(fileexists("owned/mg1/progs/flame3.mdl")) { return "owned/mg1/progs/flame3.mdl"; }
 	t0 = bi::fileexists (QSTRS(55439, "owned/mg1/progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
-		return QSTR(55439, "owned/mg1/progs/flame3.mdl");
+		return Str (QSTR(55439, "owned/mg1/progs/flame3.mdl"));
 	}
 	// if(fileexists("owned/mg3/progs/flame3.mdl")) { return "owned/mg3/progs/flame3.mdl"; }
 	t0 = bi::fileexists (QSTRS(55440, "owned/mg3/progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
-		return QSTR(55440, "owned/mg3/progs/flame3.mdl");
+		return Str (QSTR(55440, "owned/mg3/progs/flame3.mdl"));
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 /*QUAKED light_flame_gas (0 1 0) (-10 -10 -40) (10 10 40) START_OFF
@@ -565,7 +565,7 @@ void light_flame_gas ()
 	const Ent self = game::self ();
 	int m, s;
 	// string m = VR_MG_FlameModel();
-	m = qc::VR_MG_FlameModel();
+	m = qc::VR_MG_FlameModel().id ();
 	// if(m == "") { remove(self); return; }
 	if (QCPP_SEQ(m, QSTR(53425, "")))
 	{
@@ -618,12 +618,12 @@ void dynamiclight ()
 void MG_LightFractionToStyle ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG_LightFractionToStyle (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::MG_LightFractionToStyle (F(OFS_PARM0)).id ();
 }
 void MG_LightFractionToStyleHalf ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG_LightFractionToStyleHalf (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::MG_LightFractionToStyleHalf (F(OFS_PARM0)).id ();
 }
 void MG_target_lightramp_setlight ()
 {
@@ -658,7 +658,7 @@ void target_lightramp ()
 void VR_MG_FlameModel ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_MG_FlameModel ();
+	I(OFS_RETURN) = qc::VR_MG_FlameModel ().id ();
 }
 void light_flame_gas ()
 {

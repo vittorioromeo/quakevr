@@ -93,7 +93,7 @@ void VR_AGGD_Frame ()
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_grunt = VR_AGT_Spawn(-1, 160);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(-1.0f, 160.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(-1.0f, 160.0f);
 		// vr_aggd_at = time;
 		G->vr_aggd_at = G->time;
 		// vr_aggd_step = 1;

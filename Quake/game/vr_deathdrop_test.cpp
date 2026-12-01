@@ -39,6 +39,7 @@ constexpr int VR_DeathDropTest_Frame = 9646;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -261,14 +262,14 @@ void VR_DDT_Arm (Ent p)
 		{
 			ternary = 0.0f;
 		}
-		r = qc::WeaponInst_New(ternary);
+		r = qc::WeaponInst_New(ternary).ofs ();
 		// setHolsterWeapon(hs, wid);
 		qc::setHolsterWeapon(hs, wid);
 		// setHolsterWeaponFlags(hs, VR_DDT_Flags(s));
 		qc::setHolsterWeaponFlags(hs, qc::VR_DDT_Flags(s));
 		// setHolsterWeaponModel(hs, WeaponIdToModel(wid, VR_DDT_Flags(s)));
 		F(OFS_RETURN) = qc::VR_DDT_Flags(s);
-		I(OFS_RETURN) = qc::WeaponIdToModel(wid, F(OFS_RETURN));
+		I(OFS_RETURN) = qc::WeaponIdToModel(wid, F(OFS_RETURN)).id ();
 		qc::setHolsterWeaponModel(hs, game::Str (QI(F(OFS_RETURN))));
 		// VRSetEntHolsterWeaponInst(p, hs, r);
 		qc::VRSetEntHolsterWeaponInst(p, hs, Ent (r));
@@ -290,19 +291,19 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 	const FnFrame frame (fnum::VR_DDT_KillAndCheck);
 	float s, want, rev;
 	int t1 = I(77513); // (read before written on a path: the VM's slot)
-	int oself, w, hit, from, ternary, ternary_77507, what, ternary_77511, t0;
+	int w, hit, from, ternary, ternary_77507, what, ternary_77511, t0;
 	// VR_DDT_Arm(p);
 	qc::VR_DDT_Arm(p);
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// p.health = 0;
-	p.set (&qfields::health, 0.0f);
-	// PlayerDie();
-	qc::PlayerDie();
-	// self = oself;
-	G->self = Ent (oself);
+	{
+		const SelfScope selfScope (p);
+		// p.health = 0;
+		p.set (&qfields::health, 0.0f);
+		// PlayerDie();
+		qc::PlayerDie();
+		// self = oself;
+	}
 	// float s = 0;
 	s = 0.0f;
 	// while(s < 8)
@@ -499,7 +500,7 @@ void VR_DeathDropTest_Run ()
 		// BotConnect(0, 0, 1);
 		qc::BotConnect(0.0f, 0.0f, 1.0f);
 		// entity bot = GetClientEntity(f);
-		bot = qc::GetClientEntity(f);
+		bot = qc::GetClientEntity(f).ofs ();
 		// VR_DDT_KillAndCheck(bot, "the bot");
 		qc::VR_DDT_KillAndCheck(Ent (bot), QSTRS(64278, "the bot"));
 	}

@@ -89,7 +89,7 @@ float VR_TD_Way (float c)
 }
 
 // vr_throwdmg_test.qc:38
-int VR_TD_Name (float c)
+game::Str VR_TD_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TD_Name);
@@ -143,7 +143,7 @@ int VR_TD_Name (float c)
 		}
 		ternary_77505 = ternary_77506;
 	}
-	return bi::sprintf (QSTRS(60376, "%s, %s %s"), ternary, ternary_77504, ternary_77505).id ();
+	return bi::sprintf (QSTRS(60376, "%s, %s %s"), ternary, ternary_77504, ternary_77505);
 }
 
 // vr_throwdmg_test.qc:46
@@ -284,7 +284,7 @@ void VR_TD_Frame ()
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_tp_yaw);
 		// vr_et_m = VR_Test_Spawn(p, VR_TD_Kind(vr_td_case), p.origin + v_forward * 160, vr_tp_yaw + 180);
 		F(OFS_RETURN) = qc::VR_TD_Kind(G->vr_td_case);
-		G->vr_et_m = Ent (qc::VR_Test_Spawn(Ent (p), F(OFS_RETURN), E(p)->origin + (G->v_forward * 160.0f), G->vr_tp_yaw + 180.0f));
+		G->vr_et_m = qc::VR_Test_Spawn(Ent (p), F(OFS_RETURN), E(p)->origin + (G->v_forward * 160.0f), G->vr_tp_yaw + 180.0f);
 		// VR_ET_To(11);
 		qc::VR_ET_To(11.0f);
 		// return;
@@ -338,7 +338,7 @@ void VR_TD_Frame ()
 		}
 		G->vr_et_flags = ternary;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, at - go * VR_TD_FROM, go, line, TRUE);
-		G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, at - (go * G->VR_TD_FROM_), go, line, G->TRUE_));
+		G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, at - (go * G->VR_TD_FROM_), go, line, G->TRUE_);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (vr_td_speed * VRMetersToUnits());
@@ -457,7 +457,7 @@ void VR_TD_Frame ()
 			return;
 		}
 		// string name = VR_TD_Name(vr_td_case);
-		name = qc::VR_TD_Name(G->vr_td_case);
+		name = qc::VR_TD_Name(G->vr_td_case).id ();
 		// float dealt = vr_td_hp - max(m.health, -100);
 		dealt = G->vr_td_hp - qbi::max_(E(m)->health, -100.0f);
 		// float way = VR_TD_Way(vr_td_case);
@@ -573,7 +573,7 @@ void VR_TD_Way ()
 void VR_TD_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_TD_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_TD_Name (F(OFS_PARM0)).id ();
 }
 void VR_TD_Start ()
 {
