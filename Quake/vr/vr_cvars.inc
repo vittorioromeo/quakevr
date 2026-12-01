@@ -461,6 +461,9 @@ QVR_CVAR(vr_snd_reverb, "0.5", CVAR_ARCHIVE)          // the room's reverb, simu
 QVR_CVAR(vr_snd_reverb_own, "0.25", CVAR_ARCHIVE)     // your own gun's and hands' sounds (from the hand) in the room's reverb: a share of any other sound's (1 the same; 0.25: a shot's crack over the room's wash, not buried in it, as with a gun in your hand; ROUND26.md "muffled")
 QVR_CVAR(vr_snd_reverb_quality, "1", CVAR_ARCHIVE)    // 0 parametric (cheapest), 1 convolution (2 s of the simulated response), 2 convolution (3 s, more rays)
 QVR_CVAR(vr_snd_reverb_interval, "0.25", CVAR_ARCHIVE) // s between the room's simulations (a pool task)
+QVR_CVAR(vr_snd_reverb_duty, "-1", CVAR_NONE)         // the room's simulation (a pool task: ~300 ms a run on the Quest 3 in ad_tears, every vr_snd_reverb_interval: a core always busy) kept to this share of a worker, the next run waiting its last run's time over it; -1: 0.25 on the standalone headset, 0 (no cap) on a PC (questopt6c)
+QVR_CVAR(vr_snd_reverb_still, "16", CVAR_NONE)        // units: the listener within this of the last simulation's place counts as standing still, and the room's simulation then runs every vr_snd_reverb_still_time (its response is in the world's frame: turning needs none); 0 off (questopt6c)
+QVR_CVAR(vr_snd_reverb_still_time, "2", CVAR_NONE)    // s between the room's simulations while the listener stands still (vr_snd_reverb_still; questopt6c)
 QVR_CVAR(vr_snd_reverb_half, "1", CVAR_NONE)          // the room's reverb simulated and convolved at half the mix's rate (22 kHz), its input and output resampled: about half its cost, the same sound, as it is low-passed to 5.5 kHz afterwards anyway (Quake's 11 kHz sound: sndspeed 11025); 0 at the full rate (questopt6-2)
 QVR_CVAR(vr_snd_pitch_jitter, "10", CVAR_ARCHIVE)     // percent: the most frequent sounds (blows, swings, squishes, knocks, casings, footsteps) each played up to this much higher or lower at random (0 off)
 // Punchier gunfire (vr_gunsfx.cpp; archive/ROUND23.md, "Punchier gunfire"; Sound > Gunfire).
@@ -2838,9 +2841,6 @@ QVR_CVAR(vr_flat_dlss_mode, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_dlss_jitter_sign, "1", 0)               // ... debug: the sign of the jitter handed to DLSS (1 the projection's offset as is, -1 negated)
 // NVIDIA DLSS Frame Generation in flat-screen play (vr_dlssfg.cpp, TEMPORAL.md 9b): frames generated between the real ones while Upscaling is DLSS (it needs NVIDIA Reflex, forced on, and an RTX 40-series card or newer): 0 off, 1 2x, 2 3x, 3 4x (3x and 4x where the card can: RTX 50; else 2x). Paused while a menu or the console shows.
 QVR_CVAR(vr_flat_dlss_fg, "0", CVAR_ARCHIVE)
-// DLSS 5 Neural Rendering through a player-installed injector (vr_dlssnr.cpp; TEMPORAL.md 9c.4 (a)): 1 on, 0 off. Not archived: it mirrors OptiScaler_DLSSNR's OptiScaler.ini `[DlssNr] Enabled=` beside the exe (read once, written on a change: applies at the next start). Quake VR ships no injector and no NVIDIA DLL.
-QVR_CVAR(vr_flat_dlss_nr, "0", 0)
-QVR_CVAR(vr_flat_dlss_nr_dir, "", 0)                     // ... tests: the folder searched for the injector instead of the exe's ("": the exe's)
 QVR_CVAR(vr_flat_model_fov, "0", CVAR_ARCHIVE)         // flat-screen model FOV: the player's own models and what leaves them drawn at this field of view, in the same terms as fov (0: off, as the world's; flatplay::modelFov). Looks only. A tuning constant until 2026-11-30 (a tunables.cfg line for it still sets this)
 // Temporal anti-aliasing in the eyes (vr_temporal.cpp, docs/vr-port/TEMPORAL.md): motion vectors, jitter, a per-eye history
 QVR_CVAR(vr_taa, "0", CVAR_ARCHIVE)                    // 1: temporal anti-aliasing (replaces MSAA in the eyes)

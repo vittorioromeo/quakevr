@@ -3221,3 +3221,63 @@ had no response yet after 900 frames). Medians a paint call (ms), and ms a secon
   10-15 s without reverb): an A/B switch, not a player setting.
 - Headset afterwards: beta7 reinstalled (`install -r`, md5 4e82b178...), his 461 files (39 saves) md5-equal, the
   launches' 5 new files moved to `/data/local/tmp/q6_parked/`.
+
+## The world's GPU is its geometry; the room's simulation capped; co-op measured (questopt6c, 2026-12-01)
+
+Measurement APK of agent/questopt6-2 (beta7 + the half-rate reverb; probes) and of agent/questopt6c (A/B by cvar), his
+config, unworn, 72 Hz, seeds 7, skill 2, god; scale pinned 0.7 unless said; 216-frame blocks within one launch a scene
+(`scratch/q6c/mk.py`, `runall.sh`, `snd.py`; not committed). GPU ms a host frame, medians of each block.
+
+**The world shader (item 1 of the brief): not its lights, not its pixels' shading.** The Quest preset draws the world's
+dynamic lights through the light texture (`vr_gl_world_dlmap 1`: the unlit programs, the loop compiled out), so there is
+no per-pixel light loop left to cull. The shader cut by stage (`vr_gles_define`, in-session) and the fragment shaders
+made a constant:
+
+| scene | base | CUT1 (colour read alone) | CUT3 (x lightmap) | CUT5 (before the lights) | FSCONST (every fragment shader a constant) | world out | base @0.5 | world out @0.5 |
+|---|---|---|---|---|---|---|---|---|
+| vrstart hub | 8.14-10.19 | 9.10 | 9.38 | 10.78 | **7.18** (base 8.14) | 2.57-2.99 | 7.21 | 2.14 |
+| ad_magna, all woken | 19.19-19.67 | 19.64 | 19.63 | 19.67 | **19.01** (base 19.19) | 7.82-8.10 | 13.39 | 6.20 |
+
+- ad_magna's world costs 11.4 ms at 0.7 and 7.2 at 0.5, and **none of it goes with a constant fragment shader** (-0.2
+  ms): it is the world's geometry, processed per bin (Adreno's binning: more pixels, more bins, the same triangles walked
+  again in each) and per eye. The hub's world: 5.6 ms at 0.7, 5.1 at 0.5, 1 ms of it shading. Cheaper attenuation or
+  culling lights per cluster would save nothing here.
+- The lever is the geometry: single-pass stereo (the world once for both eyes) is not available on the ES path
+  (`vr_stereo_single 1`: "multiview not available ... no GL_OVR_multiview2", though the runtime offers it), so the
+  world's vertices are processed twice. Next: multiview on the Quest (into the swapchain's array, foveation kept), or
+  fewer world triangles a bin (the world vertex shader's many outputs, coarser culling for far faces).
+- Oddity seen, not chased: `vr_stereo_single 1` (multiview refused every frame) drew the hub at 7.2-7.3 against 8.3 ms
+  in both of its blocks; ad_magna's the same either way.
+
+**The room's simulation (Steam Audio's reflections; item 5):** 296-307 ms a run on the Quest 3 in ad_tears (388k
+triangles), started every 0.25 s: a pool worker always busy, and the mix's reverb waited for workers (questopt6-2's
+"waiting"). Now `vr_snd_reverb_duty` (-1: 0.25 of a worker on the headset, none on a PC: the next run waits its last
+run's time over it, ~1.2 s) and `vr_snd_reverb_still` (16 units: a listener standing within it of the last run's place
+gets a new run every `vr_snd_reverb_still_time` 2 s; the response is in the world's frame, turning needs none).
+ad_tears (start, nothing woken), scale 0.7, 4-s `vr_snd_bench` blocks interleaved (old, duty, still), 3 launches + 1
+reversed; the map's first two blocks dropped (warm-up):
+
+| setting | blocks | reflection runs / 4 s | spatial mix | reverb (wall) | reverb_conv | busy | busy p90 | late |
+|---|---|---|---|---|---|---|---|---|
+| old (`vr_snd_reverb_duty 0; vr_snd_reverb_still 0`) | 9 | 13-14 | 3.77-4.12 | 2.92-3.32 | 0.87-0.90 | 12.72-13.02 | 13.80-15.84 (med 15.13) | 0-8.8% (med 3.3) |
+| duty 0.25 (`still 0`) | 7 | 3 | **2.27-2.50** | **1.03-1.62** | 0.86-0.89 | 12.62-12.95 | 13.54-14.61 (med 13.84) | 1.8-4.2% (med 3.3) |
+| duty + still (shipped) | 8 | 1-2 | **2.29-2.38** | **1.03-1.14** | 0.86-0.90 | 12.66-13.31 | 13.36-20.31 (med 13.81) | 0-12% (med 2.6) |
+
+- The mix's wall time -1.5 ms a paint call (-38%), its reverb -2 ms: the same convolution (0.87), no longer waiting for a
+  worker. The frame's busy median holds (ad_tears ran near 72 Hz in these blocks), its p90 and late frames fall.
+  PC (`-RealTime`, 8 s): 32 runs -> 11 (duty 0.25) -> 4 (still); the PC's own default keeps no cap (duty 0).
+- The sound: the same response, fresher or staler: a new room's reverb up to ~1.2 s late while walking on the headset
+  (0.25 s before), 2 s while standing still (a door opening beside a still listener).
+
+**Co-op with 2 players (item 6):** measurable from a launch's cfg once the multiplayer settings come right before the map:
+the VR start's own `maxplayers 1; deathmatch 0; coop 0; map vrstart` (vr_main.cpp, no map running at the first frame)
+reset the ones set at the top of questopt6-1's cfg. e1m1, coop, seat 2 on a mock pad (`seat_mockpad 1 1; seat_join 1`:
+"seat 2 joins", slot 1 connected), every monster woken, free block: busy 8.07 / period 13.93 ms, GPU 8.12 at dynres, 2.2%
+late. No code change.
+
+**Cold start (item 4):** the measurement APK's first launch after its install read every program from the cache (start-up
+7.4 s, "100 from the program cache, 0 compiled"): the cache survives an APK update whose shaders don't change, so the
+29-35 s compile comes only with new shader sources. Not worked on (budget), nor items 2 and 3.
+
+- Headset afterwards: beta7 reinstalled (`install -r`, md5 4e82b178...), his 461 files (39 saves) md5-equal, the
+  launches' 6 new files moved to `/data/local/tmp/q6_parked/`; no headset setting changed.

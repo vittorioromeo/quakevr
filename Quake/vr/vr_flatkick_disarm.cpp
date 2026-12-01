@@ -1,0 +1,432 @@
+// vr_flatkick_disarm.cpp -- vr_flat_kick_disarm_test (kickmelee; his words 2026-12-01: "can you make the kick and jump-kick
+// disarm enemies if the kick hits their weapon? In general, they should share the same code paths and interactions as other
+// melee attacks such as punches, but with the added effect of shoving enemies as they do now"; vr_flatkick.hpp FootBlow).
+//
+// vrtesthall, god, notarget, flat-screen. An armed grunt (vr_physics_spawn monster_army: a map's, armed; 44 units ahead, facing him, idle: its parry not
+// raised) kicked on its weapon: first a kick to learn the foot's path off him (the game's footPath at the blow, in his
+// level frame), then `runs` kicks each at a fresh grunt moved sideways so its weapon's middle lies on that path; the same
+// for jumping kicks (pressed airFrames into a jump). Each kick: 1) the game asked its weapon (VR_AG_BlowOnWeapon with the
+// foot) and it was disarmed (vr_ag_prop cleared); 2) the kick still shoved it (its travel); 3) a jumping kick's strike
+// speed vr_flat_kick_strike_speed times vr_flat_kick_jump_push, a ground one's the tunable's. Seeded (rollSeed) before each
+// kick. Each wait is a condition; a wait past giveUp frames is a FAIL "timed out". Ends "flat_kick_disarm_test: N passed,
+// M failed".
+
+#include "vr_flatkick.hpp"
+#include "q_limits.h"
+#include "tunables/vr_tunables_flat.hpp"
+#include <glm/geometric.hpp>
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "progs.h"
+#include "world.h"
+#include "client.h"
+#include "server.h"
+#include "vr_geom.hpp"
+#include "vr_progs.hpp"
+#include "vr_srvrandom.hpp"
+#include "vr_testkit.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
+
+namespace qvr::flatkick
+{
+namespace
+{
+
+constexpr const char* name = "flat_kick_disarm_test";
+constexpr int giveUp = 600;          // frames any one wait may take
+constexpr int settleFrames = 12;     // frames the fresh grunt stands before it is placed
+constexpr int placedFrames = 4;      // ... and after it is placed, before the kick
+constexpr int airFrames = 3;         // frames off the ground before a jumping kick is pressed
+constexpr int watchFrames = 72;      // frames its weapon and its travel are watched after the blow
+constexpr float shovedLeast = 16.f;  // units: the kicked grunt's least travel (the shove's)
+constexpr float pathShare = 0.85f;   // where along the foot's path (hip 0, full extension 1) its weapon is put
+constexpr za::U64 seed = 1201u;
+constexpr float degToRad = 0.0174532925f;
+
+enum class Stage
+{
+    Spawn,   // a fresh grunt asked for
+    Settle,  // standing; then placed on the foot's path
+    Placed,  // placed: then the kick (or the jump)
+    Rise,    // jumped: waiting to be airFrames in the air
+    Kick,    // the kick asked until it runs
+    Run,     // until the game's blow is counted and the kick is over
+    Watch,   // its weapon and travel watched
+    Done
+};
+
+struct Path
+{
+    bool known{false};
+    glm::vec3 from{0.f}, to{0.f}; // off his origin, in his level frame (x forward, y left, z up)
+    float rise{0.f};              // his origin over where he stood, at the blow (a jump's height then)
+};
+
+struct DisarmTest
+{
+    bool on{false};
+    Stage stage{Stage::Spawn};
+    int runs{3};       // counted kicks of each kind
+    int kick{0};       // 0 the ground calibration, 1..runs ground, runs+1 the jump calibration, then the jumping ones
+    int frames{0};
+    int total{0};
+    int ent{0};
+    bool spawned{false};
+    int kicksWas{0}, disarmsWas{0}, triesWas{0};
+    glm::vec3 from{0.f};
+    float travel{0.f};
+    float standZ{0.f}; // his origin's height where he stood for the kick
+    float aimConeWas{40.f};
+    bool holding{false};
+    glm::vec3 hold{0.f}; // a jumping kick's grunt held here till the blow (its weapon at the foot's height)
+    Path path[2];      // [0] ground, [1] jumping
+    int disarmed[2]{0, 0};
+    testkit::Tally tally;
+};
+
+DisarmTest dt; // seat-shared: a test's own (one at a time)
+
+[[nodiscard]] bool jumpRun(const DisarmTest& t)
+{
+    return t.kick > t.runs;
+}
+
+[[nodiscard]] bool calibration(const DisarmTest& t)
+{
+    return t.kick == 0 || t.kick == t.runs + 1;
+}
+
+void check(bool ok, const char* what)
+{
+    if(dt.tally.check(ok, name, what))
+    {
+        Con_Printf("%s: PASS %s\n", name, what);
+    }
+}
+
+[[nodiscard]] glm::vec3 fwdOf(float yaw)
+{
+    return {za::cos(yaw * degToRad), za::sin(yaw * degToRad), 0.f};
+}
+
+[[nodiscard]] glm::vec3 leftOf(float yaw)
+{
+    return {-za::sin(yaw * degToRad), za::cos(yaw * degToRad), 0.f};
+}
+
+// `v` (world) off `org` into his level frame.
+[[nodiscard]] glm::vec3 toLevel(const glm::vec3& v, const glm::vec3& org, float yaw)
+{
+    const glm::vec3 d = v - org;
+    return {glm::dot(d, fwdOf(yaw)), glm::dot(d, leftOf(yaw)), d.z};
+}
+
+// The living monster nearest him within 120 units.
+[[nodiscard]] int nearGrunt(const edict_t* p)
+{
+    int best = 0;
+    float bestD = 120.f;
+    for(int i = 1; i < qcvm->num_edicts; i++)
+    {
+        const edict_t* e = EDICT_NUM(i);
+        if(e->free || !(static_cast<int>(e->v.flags) & FL_MONSTER) || e->v.health <= 0.f)
+        {
+            continue;
+        }
+        const float d = glm::length(geom::vec(e->v.origin) - geom::vec(p->v.origin));
+        if(d < bestD)
+        {
+            bestD = d;
+            best = i;
+        }
+    }
+    return best;
+}
+
+// Its weapon in hand (vr_ag_prop), else nullptr.
+[[nodiscard]] edict_t* weaponOf(edict_t* g)
+{
+    const int ofs = progs::fields().vr_ag_prop;
+    if(ofs < 0 || progs::fieldFloatOr(g, progs::fields().vr_ag, 0.f) == 0.f)
+    {
+        return nullptr;
+    }
+    const int prop = progs::fieldInt(g, ofs);
+    return prop != 0 ? PROG_TO_EDICT(prop) : nullptr;
+}
+
+[[nodiscard]] glm::vec3 middleOf(const edict_t* e)
+{
+    return geom::vec(e->v.origin); // (a held weapon's: its grip, kept up to date as drawn; its box is not)
+}
+
+// The grunt moved so its weapon's middle lies on the learnt path, pathShare of the way out (sideways, and along: a jumping
+// kick reaches less far forward, its foot coming down at the torso).
+void place(DisarmTest& t, edict_t* p, edict_t* g)
+{
+    const Path& path = t.path[jumpRun(t) ? 1 : 0];
+    edict_t* w = weaponOf(g);
+    if(!w || !path.known)
+    {
+        return;
+    }
+    const float yaw = cl.viewangles[YAW];
+    const glm::vec3 org = geom::vec(p->v.origin);
+    const glm::vec3 wl = toLevel(middleOf(w), org, yaw);
+    const glm::vec3 at = path.from + (path.to - path.from) * pathShare;
+    const float side = at.y - wl.y;
+    const float along = at.x - wl.x;
+    // (A jumping kick's foot goes at the height of his jump then, over a standing grunt's gun: the grunt held up there till
+    // the blow, as one on a ledge would be.)
+    const float lift = jumpRun(t) ? za::max(0.f, at.z + path.rise - wl.z) : 0.f;
+    const glm::vec3 to = geom::vec(g->v.origin) + leftOf(yaw) * side + fwdOf(yaw) * along + glm::vec3(0.f, 0.f, lift);
+    geom::store(to, g->v.origin);
+    SV_LinkEdict(g, false);
+    t.holding = true; // (where it was put, till the blow: no step aside)
+    t.hold = to;
+    Con_Printf("%s: kick %d: its weapon %.1f ahead, %.1f left, %.1f up; the path there %.1f ahead, %.1f left, %.1f up (his "
+               "rise %.1f): moved %.1f left, %.1f ahead, %.1f up\n",
+        name, t.kick, wl.x, wl.y, wl.z, at.x, at.y, at.z, path.rise, side, along, lift);
+}
+
+// A held grunt kept where it was put (no fall), till the blow.
+void keepHeld(DisarmTest& t)
+{
+    if(!t.holding || t.ent <= 0)
+    {
+        return;
+    }
+    edict_t* g = EDICT_NUM(t.ent);
+    geom::store(t.hold, g->v.origin);
+    geom::store(glm::vec3(0.f), g->v.velocity);
+    SV_LinkEdict(g, false);
+}
+
+void learn(DisarmTest& t, const edict_t* p)
+{
+    const GameReport& r = gameReport();
+    const float yaw = cl.viewangles[YAW];
+    const glm::vec3 org = geom::vec(p->v.origin);
+    // (Read the frame the blow is counted: a jumping kick's off his origin then; the same jump each time.)
+    Path& path = t.path[jumpRun(t) ? 1 : 0];
+    path = {true, toLevel(r.footFrom, org, yaw), toLevel(r.footTo, org, yaw), org.z - t.standZ};
+    Con_Printf("%s: %s path: %.1f %.1f %.1f .. %.1f %.1f %.1f (forward, left, up off him; he %.1f up)\n", name,
+        jumpRun(t) ? "jumping" : "ground", path.from.x, path.from.y, path.from.z, path.to.x, path.to.y, path.to.z, path.rise);
+}
+
+void watched(DisarmTest& t, edict_t* g)
+{
+    const GameReport& r = gameReport();
+    const bool jump = jumpRun(t);
+    const bool armed = g && !g->free && weaponOf(g) != nullptr;
+    Con_Printf("%s: kick %d (%s): monsters near %d, weapons asked %d, disarms %d -> %d, parried %d, strike %.1f m/s, still armed "
+               "%d, travel %.1f\n",
+        name, t.kick, jump ? "jumping" : "ground", r.weaponNear, r.weaponTries - t.triesWas, t.disarmsWas, r.disarms, r.parried,
+        r.strikeSpeed, armed ? 1 : 0, t.travel);
+    if(calibration(t))
+    {
+        return;
+    }
+    const bool disarmed = r.disarms == t.disarmsWas + 1 && !armed;
+    t.disarmed[jump ? 1 : 0] += disarmed ? 1 : 0;
+    check(disarmed, va("%s kick %d on its weapon disarms the grunt (the punch's strike test)", jump ? "a jumping" : "a ground", t.kick));
+    check(t.travel >= shovedLeast, va("%s kick %d still shoves the grunt (%.1f units)", jump ? "the jumping" : "the ground", t.kick, t.travel));
+    const float want = za::max(0.f, vr_flat_kick_strike_speed.value) * (jump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
+    check(r.jump == jump && za::abs(r.strikeSpeed - want) < 0.01f,
+        va("%s kick's strike speed is %.2f m/s (vr_flat_kick_strike_speed%s)", jump ? "a jumping" : "a ground", want,
+            jump ? " times vr_flat_kick_jump_push" : ""));
+}
+
+[[nodiscard]] bool step(DisarmTest& t)
+{
+    const progs::ServerVm vm;
+    edict_t* p = progs::localPlayer();
+    if(!p)
+    {
+        return false;
+    }
+    t.frames++;
+    keepHeld(t);
+    const int lastKick = 2 * t.runs + 1;
+    switch(t.stage)
+    {
+        case Stage::Spawn:
+            if(t.frames == 1)
+            {
+                Cbuf_AddText("-jump\nvr_debug_stamina_hold 0; vr_stamina_set 1; vr_debug_stamina_hold 1\n");
+                if(t.kick == t.runs + 1)
+                {
+                    // (The jumping kicks aim at his own torso height (no target in the cone): the same path with the grunt
+                    // held up at it as without, so the learnt path holds.)
+                    Cbuf_AddText("vr_flat_kick_aim_cone 0\n");
+                }
+                t.spawned = false;
+                return false;
+            }
+            if(!t.spawned && t.frames % 30 == 15 && nearGrunt(p) != 0)
+            {
+                Cbuf_AddText("vr_test_kill 1\n");
+            }
+            else if(!t.spawned && t.frames > 2 && nearGrunt(p) == 0 && cl.onground)
+            {
+                t.spawned = true;
+                Cbuf_AddText("vr_test_spawn_facing 1; vr_physics_spawn monster_army 44\n"); // (a map's grunt: armed, vr_agrunt_repl)
+            }
+            else if(t.spawned && (t.ent = nearGrunt(p)) > 0)
+            {
+                t.stage = Stage::Settle;
+                t.frames = 0;
+            }
+            break;
+        case Stage::Settle:
+            if(t.frames >= settleFrames && !busy() && cl.onground)
+            {
+                edict_t* g = EDICT_NUM(t.ent);
+                if(!weaponOf(g))
+                {
+                    check(false, va("kick %d: the spawned grunt holds no weapon (vr_agrunt_repl?)", t.kick));
+                    t.stage = Stage::Done;
+                    break;
+                }
+                t.standZ = p->v.origin[2];
+                place(t, p, g);
+                t.stage = Stage::Placed;
+                t.frames = 0;
+            }
+            break;
+        case Stage::Placed:
+            if(t.frames >= placedFrames)
+            {
+                const GameReport& r = gameReport();
+                t.kicksWas = r.kicks;
+                t.disarmsWas = r.disarms;
+                t.triesWas = r.weaponTries;
+                t.from = geom::vec(EDICT_NUM(t.ent)->v.origin);
+                t.travel = 0.f;
+                srvrandom::seedNow(seed);
+                t.stage = jumpRun(t) ? Stage::Rise : Stage::Kick;
+                t.frames = 0;
+                if(jumpRun(t))
+                {
+                    Cbuf_AddText("+jump\n");
+                }
+            }
+            break;
+        case Stage::Rise:
+            if(cl.onground)
+            {
+                t.frames = t.frames > 60 ? giveUp + 1 : t.frames;
+            }
+            else if(t.frames >= airFrames)
+            {
+                Cbuf_AddText("-jump\n");
+                t.stage = Stage::Kick;
+                t.frames = 0;
+            }
+            break;
+        case Stage::Kick:
+            if(busy())
+            {
+                t.stage = Stage::Run;
+                t.frames = 0;
+            }
+            else
+            {
+                Cbuf_AddText("vr_flat_kick_now\n"); // (asked each frame until it takes)
+            }
+            break;
+        case Stage::Run:
+            if(gameReport().kicks != t.kicksWas)
+            {
+                t.holding = false;
+                if(calibration(t))
+                {
+                    learn(t, p);
+                }
+                t.stage = Stage::Watch;
+                t.frames = 0;
+            }
+            break;
+        case Stage::Watch:
+        {
+            edict_t* g = t.ent > 0 ? EDICT_NUM(t.ent) : nullptr;
+            if(g && !g->free)
+            {
+                const glm::vec3 d = geom::vec(g->v.origin) - t.from;
+                t.travel = za::max(t.travel, glm::length(glm::vec3(d.x, d.y, 0.f)));
+            }
+            if(t.frames >= watchFrames && !busy() && cl.onground)
+            {
+                watched(t, g);
+                if(++t.kick > lastKick)
+                {
+                    t.stage = Stage::Done;
+                    return true;
+                }
+                t.stage = Stage::Spawn;
+                t.frames = 0;
+            }
+            break;
+        }
+        case Stage::Done:
+            return true;
+    }
+    if(t.frames > giveUp)
+    {
+        check(false, va("timed out (kick %d)", t.kick));
+        return true;
+    }
+    return false;
+}
+
+void finish()
+{
+    DisarmTest& t = dt;
+    Con_Printf("%s: disarmed: ground %d of %d, jumping %d of %d\n", name, t.disarmed[0], t.runs, t.disarmed[1], t.runs);
+    Cbuf_AddText(va("-jump\nvr_debug_stamina_hold 0; vr_stamina_set 1; vr_test_spawn_facing 0; vr_flat_kick_aim_cone %g\n", t.aimConeWas));
+    t.tally.verdict(name);
+    t.on = false;
+}
+
+void disarmTest_f()
+{
+    dt = DisarmTest{};
+    dt.on = true;
+    dt.aimConeWas = vr_flat_kick_aim_cone.value;
+    if(Cmd_Argc() >= 2)
+    {
+        dt.runs = za::clamp(Q_atoi(Cmd_Argv(1)), 1, 20);
+    }
+    Con_Printf("%s: started (%d runs of each kick)\n", name, dt.runs);
+}
+
+} // namespace
+
+void disarmTestInit()
+{
+    Cmd_AddCommand("vr_flat_kick_disarm_test", disarmTest_f);
+}
+
+void disarmTestFrame()
+{
+    DisarmTest& t = dt;
+    if(!t.on || !sv.active || cls.signon != SIGNONS)
+    {
+        return;
+    }
+    if(++t.total > giveUp * 30 || step(t))
+    {
+        if(t.total > giveUp * 30)
+        {
+            check(false, "timed out (the whole test)");
+        }
+        finish();
+    }
+}
+
+} // namespace qvr::flatkick

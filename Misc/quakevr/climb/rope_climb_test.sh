@@ -6,7 +6,9 @@
 #   rope_jump   up, the nudge, a jump: up by vr_rope_jump over the rope's own, its level speed kept
 #   rope_pump   up, the forward key held 6 s: the swing pumped to at least 250 units/s at the hands, no more than the cap
 #   rope_hands, chain_hands  (ropejitter) rope_pump on a rope or a chain: the drawn hands, arms and elbows smooth
-#               (their jitter a frame) and on it (off the drawn rope, the wrists off the arms), at most rope_plays.py's limits
+#               (their jitter a frame) and on it (off the drawn rope, the wrists off the arms), at most rope_plays.py's limits;
+#               (ropewrist) the wrists' bend at most WRIST_BEND degrees
+#   pole_hands  (ropewrist) up a wooden pole, then both hands on it 2 s: the wrists' bend, the hands smooth on it
 #   rope_calm   (ropes6) four pulls up hand over hand, the body close to it: up at least 50, the swing at the hands at
 #               most 25 units/s and its free end at most 30 (each regrab barely moves it)
 #   rope_short  (ropes6) a short rope (425 long: its end near his legs) taken overhead with both hands and pulled up off
@@ -28,7 +30,7 @@
 #   (ropes14) rope_climb and pole_wood/metal also check the feet eased (legjerk: vr_rope_leg_smooth)
 # Each ends on its verdict line ("vr_rope_climb_test: N passed, M failed").
 AGENT=${1:?agent}; shift
-PLAYS=${*:-rope_climb rope_jump rope_pump rope_hands chain_hands rope_calm rope_short pole_wood pole_metal monkey_drop monkey_jump pole_monkey pole_jump pole_through monkey_keep monkey_support}
+PLAYS=${*:-rope_climb rope_jump rope_pump rope_hands chain_hands pole_hands rope_calm rope_short pole_wood pole_metal monkey_drop monkey_jump pole_monkey pole_jump pole_through monkey_keep monkey_support}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 HERE=$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)
 D=C:/OHWorkspace/qvr-agents/$AGENT/scratch/climb
@@ -40,6 +42,7 @@ for play in $PLAYS; do
     [ "$play" = pole_wood ] && length="0 wood"
     [ "$play" = pole_metal ] && length="0 metal"
     [ "$play" = pole_jump ] && length="0 wood"
+    [ "$play" = pole_hands ] && length="0 wood"
     case $play in monkey_*) length="0 strung" ;; esac
     [ "$play" = pole_monkey ] && length="0 strungpole"
     [ "$play" = pole_through ] && length="0 wood"

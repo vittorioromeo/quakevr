@@ -7,9 +7,7 @@
 
 struct qgv_vr_nplava_test
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[1];
+	int _0[30];
 	game::Ent world; // 30
 	int _31[585];
 	float cVR_OffHand; // 616

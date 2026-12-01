@@ -5581,16 +5581,38 @@ bool mantlePlant(Pin& pin, int hand, int bits, int serial, const glm::vec3& at, 
     front = glm::length(front) > 1e-4f ? glm::normalize(front) : glm::vec3{1.f, 0.f, 0.f};
     return glm::mat3{front, glm::cross(up, front), up};
 }
-[[nodiscard]] glm::mat3 ropeTurn(const glm::vec3& out, const glm::vec3& up)
+// (ropes10, his flat note 2026-11-23: the knuckles exactly level) The turn pitching a hand gripping a rope (gripAxes(`out`,
+// `up`)) up by vr_rope_hand_pitch: about the level line square to its front, the front towards the world's up (a monkey
+// traverse's knuckles, already up, stay). (ropewrist: vr_view_hands.cpp ropeGrip turns the drawn hand by it again, about
+// its fist on the rope, after laying its fist along the rope undid it.)
+[[nodiscard]] glm::mat3 ropePitchTurn(const glm::vec3& out, const glm::vec3& up)
 {
-    const glm::mat3 m = gripAxes(out, up);
-    const glm::vec3 front = m[0];
-    // (ropes10, his flat note 2026-11-23: the knuckles exactly level) Pitched up by vr_rope_hand_pitch: turned about the
-    // level line square to the front, the front towards the world's up (a monkey traverse's knuckles, already up, stay).
+    const glm::vec3 front = gripAxes(out, up)[0];
     const glm::vec3 axis = glm::cross(front, glm::vec3{0.f, 0.f, 1.f});
     const float lean = glm::length(axis);
-    const float pitch = glm::radians(za::clamp(vr_rope_hand_pitch.value, 0.f, 45.f)) * za::min(1.f, lean / 0.5f);
-    return pitch > 1e-4f ? glm::mat3_cast(glm::angleAxis(pitch, axis / lean)) * m : m;
+    const float pitch = glm::radians(qvr::climb::ropeHandPitch()) * za::min(1.f, lean / 0.5f);
+    return pitch > 1e-4f ? glm::mat3_cast(glm::angleAxis(pitch, axis / lean)) : glm::mat3{1.f};
+}
+[[nodiscard]] glm::mat3 ropeTurn(const glm::vec3& out, const glm::vec3& up)
+{
+    return ropePitchTurn(out, up) * gripAxes(out, up);
+}
+
+constexpr float ropeSideRamp = 3.f; // (ropewrist) units: a shoulder this far to a side of the rope turns its hand all of vr_rope_hand_yaw
+
+// (ropewrist, his note 2026-12-01: "the hands always point exactly forward, but they should actually be rotated a bit
+// depending on what side of the rope/pole/chain they sit to relax the wrist angle") The way out from an upright rope's
+// axis `axis` (its way up `up`) to a hand's palm, `out` (square to the rope: towards the climber), turned round the rope by
+// vr_rope_hand_yaw towards the side the hand's shoulder `shoulder` is on: the hand sits on that side of it, its knuckles
+// (gripAxes' front, -out) across towards the other side, in line with the forearm coming in from that shoulder. A shoulder
+// nearer the rope's line than ropeSideRamp turns it less (none on the line: no flip as it crosses).
+[[nodiscard]] glm::vec3 ropeSideOut(const glm::vec3& out, const glm::vec3& up, const glm::vec3& axis, const glm::vec3& shoulder)
+{
+    const glm::vec3 side = glm::cross(up, out); // (the climber's right, facing the rope)
+    const float by = za::clamp(glm::dot(shoulder - axis, side) / ropeSideRamp, -1.f, 1.f);
+    const float most = flatplay::active() ? vr_flat_rope_hand_yaw.value : vr_rope_hand_yaw.value;
+    const float yaw = glm::radians(za::clamp(most, 0.f, 90.f)) * by;
+    return qvr::geom::safeNormalize(out * za::cos(yaw) + side * za::sin(yaw), out);
 }
 
 // (ropes8b, his flat note 2026-11-23) Under a monkey traverse's rope (the palm out from it downwards, `out`): which way
@@ -6255,6 +6277,12 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
                 pin.keepSign = 0.f;
                 pin.support = 0.f;
                 pin.supportOn = false;
+                // (ropewrist) On an upright one: the hand round it on its shoulder's side (ropeSideOut), as far from its axis.
+                glm::vec3 shoulders[2];
+                avatar::restShoulders(s, shoulders);
+                const float reach = glm::length(hold - axis);
+                palmOut = ropeSideOut(palmOut, ropeUp, axis, shoulders[hand]);
+                hold = axis + palmOut * reach;
             }
             pin.offset = hold - at;
             pin.axis = axis - hold;
@@ -6480,6 +6508,26 @@ bool qvr::climb::gripLine(int hand, glm::vec3& at, glm::vec3& up, float& thickne
     up = glm::normalize(pin.toUp);
     thickness = pin.thickness;
     weight = pin.weight * pin.weight * (3.f - 2.f * pin.weight);
+    return true;
+}
+
+float qvr::climb::ropeHandPitch()
+{
+    return za::clamp(flatplay::active() ? vr_flat_rope_hand_pitch.value : vr_rope_hand_pitch.value, 0.f, 45.f);
+}
+
+bool qvr::climb::ropePitch(int hand, glm::mat3& turn)
+{
+    glm::vec3 at, up;
+    float thick = 0.f, weight = 0.f;
+    const int grip = static_cast<int>(vr_rope_hand_grip.value);
+    if(!ropeLine(hand, at, up, thick, weight) || !(grip >= 2 || (grip == 1 && flatplay::active())))
+    {
+        return false;
+    }
+    const Pin& pin = pins()[hand];
+    const glm::vec3 out = qvr::geom::safeNormalize(glm::mix(pin.fromOut, pin.toOut, pin.eased()), pin.toOut);
+    turn = ropePitchTurn(out, up);
     return true;
 }
 

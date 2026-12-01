@@ -197,6 +197,8 @@ glm::vec3 VR_AG_DazzleEye (game::Ent);
 float VR_AG_DazzleFrom (game::Ent, game::Ent);
 void VR_AG_DazzleTick (game::Ent);
 float VR_AG_DazzleShare (game::Ent);
+float VR_AG_DazzleUpright (game::Ent); // (C++ only: the shield's share in its body's pose; ROUND26.md "dazzleup")
+float VR_AG_DazzleHeadShare (game::Ent, float frame);
 float VR_AG_GunTwoHands (game::Ent, game::Ent);
 float VR_AG_DazzleAim (game::Ent);
 float VR_AG_ShieldDual (game::Ent);

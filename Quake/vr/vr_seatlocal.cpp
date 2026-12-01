@@ -551,10 +551,189 @@ void localTest_f()
     Con_Printf("seat_local_test: %d seats started (it runs once the map is up)%s\n", localTest.seats,
         localTest.sound ? ", the rumble judged" : "");
 }
+
+// coopspawn (2026-12-01; beta7: on vrtesthall, one info_player_start and no coop start, a joining seat telefragged the
+// host: client.cpp VR_DMSpotBeside found no place beside a start standing on the floor). vr_coop_spawn_test <players 2-4>
+// [local seats 1-4, default the players]: the local seats join one by one (mock pads), the rest are remote clients
+// (mp_test.py coopspawn); once `players` are in the game and have stood a second: nobody is dead (no telefrag), each
+// stands within spawnRadius of a start, no two players' boxes overlap. Verdict "coop_spawn_test: N passed, M failed".
+struct SpawnTest
+{
+    testkit::Tally tally;
+    bool on = false;
+    int players = 2;
+    int seats = 2;
+    int stage = 0;
+    int frames = 0;
+    int joined = 1;
+} spawnTest; // seat-shared: a test's own state
+
+constexpr float spawnRadius = 160.f; // units from a start (VR_DMSpotBeside's places: 48 to 144 off it)
+
+bool spawnCheck(const bool ok, const char* what)
+{
+    if(spawnTest.tally.check(ok, "coop_spawn_test", what))
+    {
+        Con_Printf("coop_spawn_test: PASS %s\n", what);
+    }
+    return ok;
+}
+
+// The players in the game (signed on and spawned), local seats and remote clients alike.
+int spawnedPlayers(edict_t** out)
+{
+    int n = 0;
+    for(int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
+    {
+        if(svs.clients[i].active && svs.clients[i].spawned && svs.clients[i].edict)
+        {
+            out[n++] = svs.clients[i].edict;
+        }
+    }
+    return n;
+}
+
+// Units from `org` to the nearest player start (info_player_start, info_player_coop); a big number with none.
+float startDistance(const glm::vec3& org)
+{
+    float best = 1e9f;
+    for(int e = 1; e < qcvm->num_edicts; e++)
+    {
+        const edict_t* ed = EDICT_NUM(e);
+        if(ed->free)
+        {
+            continue;
+        }
+        const char* kind = PR_GetString(ed->v.classname);
+        if(ZA_STRCMP(kind, "info_player_start") && ZA_STRCMP(kind, "info_player_coop"))
+        {
+            continue;
+        }
+        best = za::min(best, glm::length(org - glm::vec3{ed->v.origin[0], ed->v.origin[1], ed->v.origin[2]}));
+    }
+    return best;
+}
+
+void spawnFinish()
+{
+    for(int s = maxSeats - 1; s >= 1; s--)
+    {
+        if(plays(s))
+        {
+            Cbuf_AddText(va("seat_leave %d\n", s + 1));
+        }
+    }
+    for(int k = 0; k < maxSeats; k++)
+    {
+        IN_MockPad(k, false);
+    }
+    spawnTest.on = false;
+    spawnTest.tally.verdict("coop_spawn_test");
+}
+
+void spawnJudge()
+{
+    const progs::ServerVm vm; // (the starts' classnames: the server's strings)
+    edict_t* who[MAX_SCOREBOARD]{};
+    const int n = spawnedPlayers(who);
+    spawnCheck(n == spawnTest.players, va("%d players in the game (%d local seats)", spawnTest.players, spawnTest.seats));
+    for(int i = 0; i < n; i++)
+    {
+        const edict_t* p = who[i];
+        const glm::vec3 org{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+        spawnCheck(p->v.health > 0.f && p->v.deadflag == 0.f,
+            va("player %d alive (health %.0f, deadflag %.0f): not telefragged", i + 1, p->v.health, p->v.deadflag));
+        const float far = startDistance(org);
+        spawnCheck(far <= spawnRadius, va("player %d at %.0f %.0f %.0f, %.0f units from a start (at most %.0f)", i + 1,
+                                           org.x, org.y, org.z, far, spawnRadius));
+        for(int j = i + 1; j < n; j++)
+        {
+            const edict_t* q = who[j];
+            const bool overlap = za::abs(p->v.origin[0] - q->v.origin[0]) < 32.f &&
+                                 za::abs(p->v.origin[1] - q->v.origin[1]) < 32.f &&
+                                 za::abs(p->v.origin[2] - q->v.origin[2]) < 50.f;
+            spawnCheck(!overlap, va("players %d and %d apart (%.0f units)", i + 1, j + 1,
+                                     glm::length(org - glm::vec3{q->v.origin[0], q->v.origin[1], q->v.origin[2]})));
+        }
+    }
+}
+
+void spawnTestFrame()
+{
+    SpawnTest& t = spawnTest;
+    if(!t.on)
+    {
+        return;
+    }
+    if(++t.frames > giveUpFrames)
+    {
+        edict_t* who[MAX_SCOREBOARD]{};
+        spawnCheck(false, va("timed out (stage %d, joined %d of %d seats, %d of %d players in)", t.stage, t.joined, t.seats,
+                              spawnedPlayers(who), t.players));
+        spawnFinish();
+        return;
+    }
+    switch(t.stage)
+    {
+        case 0: // the host in
+            if(sv.active && signedOn(0) && t.frames >= 36)
+            {
+                t.stage = 1;
+                t.frames = 0;
+            }
+            return;
+        case 1: // the local seats, one by one
+            if(t.joined >= t.seats)
+            {
+                t.stage = 2;
+                t.frames = 0;
+                return;
+            }
+            if(t.frames == 1)
+            {
+                IN_MockPad(t.joined - 1, true);
+                Cbuf_AddText(va("seat_join %d\n", t.joined - 1));
+            }
+            if(signedOn(t.joined) && t.frames > 36)
+            {
+                t.joined++;
+                t.frames = 0;
+            }
+            return;
+        case 2: // every player in (the remote ones too), then a second stood
+        {
+            edict_t* who[MAX_SCOREBOARD]{};
+            if(spawnedPlayers(who) < t.players)
+            {
+                t.frames = 0;
+                return;
+            }
+            if(t.frames < 72)
+            {
+                return;
+            }
+            spawnJudge();
+            spawnFinish();
+            return;
+        }
+        default: return;
+    }
+}
+
+void spawnTest_f()
+{
+    spawnTest = SpawnTest{};
+    spawnTest.players = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 2, 2, MAX_SCOREBOARD);
+    spawnTest.seats = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : spawnTest.players, 1, za::min(maxSeats, spawnTest.players));
+    spawnTest.on = true;
+    Con_Printf("coop_spawn_test: %d players, %d local seats started (it runs once the map is up)\n", spawnTest.players,
+        spawnTest.seats);
+}
 } // namespace
 
 void localTestFrame()
 {
+    spawnTestFrame(); // coopspawn
     LocalTest& t = localTest;
     if(!t.on)
     {
@@ -573,6 +752,7 @@ void localTestFrame()
 void registerLocalCommands()
 {
     Cmd_AddCommand("vr_seat_local_test", localTest_f);
+    Cmd_AddCommand("vr_coop_spawn_test", spawnTest_f); // coopspawn
 }
 
 } // namespace qvr::seat

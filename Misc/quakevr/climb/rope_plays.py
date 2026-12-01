@@ -15,6 +15,9 @@ REST = {"off": (-0.12, 1.2, -0.3), "main": (0.12, 1.2, -0.3)}
 AT = {"off": -0.02, "main": 0.02}
 HANDS_JITTER = 1.0  # (ropejitter) units: a drawn palm's, arm's or elbow's jitter a frame at most, pumped (were 2.3-2.7)
 HANDS_GAP = 1.5  # units: the palm off the drawn rope, the wrist off the arm, at most (0.9, 0)
+WRIST_BEND = "45 60"  # (ropewrist) degrees: a drawn hand's wrist bend (the hand off the forearm's way) on the rope, pole or
+# chain: its mean and most at most (were 75-79 and 86-108)
+WRIST_BEND_PUMPED = "45 75"  # pumped: the swing's moments bend it further
 FWD = -0.5
 
 
@@ -144,6 +147,7 @@ def hands():
     p.check(3.9, "mark")
     p.cmd(3.9, "+forward")
     p.check(4.5, "handsmark")
+    p.check(9.9, f"wrist {WRIST_BEND_PUMPED}")  # (ropewrist: the wrists' bend; before "hands", which ends the sampling)
     p.check(9.9, f"hands {HANDS_JITTER} {HANDS_GAP}")
     p.check(9.9, "swing 200")
     p.cmd(9.9, "-forward")
@@ -227,6 +231,22 @@ def pole(material):
     p.check(4.7, "lowered 15")
     p.check(4.7, "fixed")
     p.check(4.8, "done")
+    return p
+
+
+def pole_hands():
+    # (ropewrist, his note 2026-12-01: the wrists bent at extreme angles) up a pole hand over hand, then hanging on it 2 s
+    # with both hands: the drawn wrists' bend (the hand's way off the forearm's) at most WRIST_BEND, the hands smooth on it
+    p = Play()
+    up_two(p)
+    p.rope(3.5, "main", 1.55)
+    p.cmd(3.6, "+grabmain")
+    p.check(3.7, "held 2")
+    p.check(4.0, "handsmark")
+    p.check(6.0, f"wrist {WRIST_BEND}")
+    p.check(6.0, f"hands {HANDS_JITTER} {HANDS_GAP}")
+    p.check(6.0, "fixed")
+    p.check(6.1, "done")
     return p
 
 
@@ -408,6 +428,7 @@ if __name__ == "__main__":
     monkey("drop").write(os.path.join(out, "pole_monkey.txt"))  # (ropes8a: on a level pole, `... 0 strungpole`)
     pole("wood").write(os.path.join(out, "pole_wood.txt"))
     pole("metal").write(os.path.join(out, "pole_metal.txt"))
+    pole_hands().write(os.path.join(out, "pole_hands.txt"))  # (ropewrist: `... 0 wood`)
     pole_jump().write(os.path.join(out, "pole_jump.txt"))
     pole_through().write(os.path.join(out, "pole_through.txt"))
     monkey_keep().write(os.path.join(out, "monkey_keep.txt"))

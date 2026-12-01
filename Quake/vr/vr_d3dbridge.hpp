@@ -78,6 +78,7 @@ struct PresentStats
     double spreadGapMs = 0.0; // standard deviation
     double meanGenToRealMs = 0.0; // a generated frame to the real one after it
     double meanRealToGenMs = 0.0;
+    double meanCallMs = 0.0; // the present thread's time in a present (the copy's recording and Present)
 };
 [[nodiscard]] PresentStats presentStats();
 void resetPresentStats();

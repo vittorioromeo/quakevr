@@ -87,7 +87,12 @@ struct SimSettings
     float hybridTransition{0.1f}; // s: convolution for this much, parametric after (hybrid)
     double directInterval{1.0 / 30.0};
     double reverbInterval{0.25};
-    bool second{false};        // a second room response, for the game-time render's own reverb (an effect takes each
+    // questopt6c: the room's simulation (a pool task; ~300 ms a run on the Quest 3 in ad_tears) kept to this share of a
+    // worker: the next run waits its last run's time over this (0: no cap, the interval alone).
+    double reverbDuty{0.0};
+    float reverbStill{0.f};      // metres: the listener within this of the last run's place counts as still (0: never)
+    double reverbStillTime{2.0}; // s between runs while the listener stays still
+    bool second{false};       // a second room response, for the game-time render's own reverb (an effect takes each
                                // new response from its source once: one source can't feed two)
 };
 
@@ -249,6 +254,7 @@ private:
     ReflectionsJob reflectionsJob; // the same for reflections
     double lastDirect{-1e9};
     double lastReflections{-1e9};
+    IPLVector3 lastReflectionsAt{0.f, 0.f, 0.f}; // the listener's place at the last run (Steam Audio's metres)
 
     mutable za::AtomicMutex mutex; // guards what follows
     za::Array<DirectResult, maxSources> directOut{};

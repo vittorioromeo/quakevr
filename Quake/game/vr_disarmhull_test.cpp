@@ -21,6 +21,7 @@ namespace g
 namespace fld
 {
 constexpr int flags = 76;
+constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
@@ -312,11 +313,13 @@ void VR_DHT_Measure (Ent g_, Ent p, float side, Str wn)
 	// vector at = f;
 	at = f;
 	// for(k = 0; k < 4; k++)
+	// (agrunt3fix: up to 16 steps, until within 0.05 of 3 units: the gap is not linear in the step on every hull, and
+	// four steps left the enforcer's rocket launcher at 2.43 after the 2026-11-30 pose keys, 1.65 with the old grips)
 	k = 0.0f;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(k < 4.0f)) break;
+		if (!(k < 16.0f) || qbi::fabs (gk - 3.0f) < 0.05f) break;
 		// at = at + side * (3 - gk);
 		at = at + (side_77557 * (3.0f - gk));
 		// gk = VR_AG_BlowGap(g, p, at);
@@ -546,6 +549,15 @@ void VR_DHT_Frame ()
 		G->vr_agk_test_hold = 0.0f;
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(Ent (g_));
+		// (agrunt3fix: the weapons this case's blows disarmed go too: still flying, one knocked the next case's dual
+		// grunt's right nail pistol out of its hand (its left one then its vr_ag_prop: "held in its right hand (left 1)"))
+		for (Ent w = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")); w;)
+		{
+			const Ent next = bi::find (w, fld::classname, QSTRS(53762, "thrown_weapon"));
+			w.set (&qfields::weaponinst, G->world);
+			bi::remove (w);
+			w = next;
+		}
 		// vr_agt_grunt = world;
 		G->vr_agt_grunt = G->world;
 		// vr_dht_w = vr_dht_w + 1;
