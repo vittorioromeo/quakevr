@@ -853,7 +853,7 @@ constexpr float tugFlailHz  = 1.1f;  // Hz: ... its pace (noise: three sines out
 // The share of its travel its pin's anchor has gone at `t` (easing out: fast at first).
 [[nodiscard]] float staggerShare(const Stagger& g, float t)
 {
-    const float u = za::clamp(t / za::max(g.time, 0.05f), 0.f, 1.f);
+    const float u = za::clamp((t - g.from) / za::max(g.time - g.from, 0.05f), 0.f, 1.f);
     return 1.f - (1.f - u) * (1.f - u);
 }
 
@@ -4127,6 +4127,65 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     }
     s.on = true;
     (void)t;
+}
+
+void restagger(State& s, const Parts& p, const glm::vec3& dir, float more, float push, float balance, double now)
+{
+    Stagger&        g = s.stagger;
+    const float     t = static_cast<float>(now - s.begun);
+    const glm::vec3 d = glm::length(level(dir)) > 1e-3f ? glm::normalize(level(dir)) : g.dir;
+    // Where its pin's anchor is and how fast it goes along its way now (its carry easing out over from..time).
+    const float     carried = staggerCarry(g, t);
+    const float     span    = za::max(g.time - g.from, 0.05f);
+    const float     u       = za::clamp((t - g.from) / span, 0.f, 1.f);
+    const float     wasV    = g.stopShare >= 0.f ? 0.f : 2.f * g.travel * (1.f - u) / span;
+    const glm::vec3 wasDir  = g.dir;
+    const float     left    = g.stopShare >= 0.f ? 0.f : za::max(g.travel - carried, 0.f);
+    const glm::vec3 way     = g.dir * left + d * za::max(more, 0.f);
+    const float     whole   = glm::length(way);
+    if (whole < 1e-4f)
+    {
+        return;
+    }
+    g.lift      = g.lift + g.dir * carried; // (its pin's anchor where it is now: the new carry from there)
+    g.dir       = way / whole;
+    g.travel    = whole;
+    g.from      = t;
+    g.time      = t + za::clamp(0.4f + 0.3f * whole * g.pace * g.pace, 0.3f, 1.6f) / g.pace;
+    g.stopShare = -1.f;
+    g.over      = -1.f;
+    g.farSince  = -1.f;
+    g.recoverAt = -1.f; // (a parry's time over: up again by its balance)
+    g.balance   = za::min(g.balance, za::clamp(balance, 0.f, 1.f));
+    // (Steps enough for the new carry: a fresh stagger's from here; beaten, it gives way after a beaten one's.)
+    const int fresh = za::clamp(static_cast<int>(vr_ragdoll_active_stagger_steps.value + 0.5f), 1, 10);
+    g.stepsMost     = za::min(g.steps + fresh, 10);
+    g.giveAfter = g.sure || g.balance >= 0.5f ? -1 : g.steps + za::min(3 + static_cast<int>(g.balance * 4.f), fresh);
+    const float hold = 0.7f + 0.3f * g.balance;
+    s.pin.force      = za::max(vr_ragdoll_active_stagger_pin.value, 0.f) * (0.1f + 0.9f * hold);
+    // The blow: its pelvis on at the new carry's first speed (the old carry's speed along its way taken off), its top
+    // pushed harder (by its height over its planted feet: the feet none), as beginStagger's.
+    float footZ = 1e30f;
+    for (int leg = 2; leg < 4; leg++)
+    {
+        footZ = limbWhole(s, p, leg) ? za::min(footZ, g.planted[static_cast<za::SizeT>(leg - 2)].z) : footZ;
+    }
+    footZ                 = footZ < 1e29f ? footZ : glmv(b3Body_GetWorldCenter(p.body[0])).z - g.height;
+    const glm::vec3 dv    = g.dir * (2.f * g.travel / (g.time - t)) - wasDir * wasV;
+    const float     extra = za::max(push, 0.f) * za::max(vr_ragdoll_active_stagger_push.value, 0.f) / g.pace;
+    for (int b = 0; b < p.count; b++)
+    {
+        if (cut(p, b))
+        {
+            continue;
+        }
+        const float     up    = glmv(b3Body_GetWorldCenter(p.body[b])).z - footZ;
+        const float     share = za::clamp(up / za::max(2.f * g.height, 0.1f), 0.f, 1.f);
+        const glm::vec3 v     = glmv(b3Body_GetLinearVelocity(p.body[b])) + dv * smooth01(share * 2.f) +
+                                d * (extra * share * share);
+        b3Body_SetLinearVelocity(p.body[b], b3v(v));
+        b3Body_SetAwake(p.body[b], true);
+    }
 }
 
 void beginFall(State& s, const Parts& p, const glm::vec3& dir, za::U32 slack, float slackTime, bool curl, double now, float legsHold)

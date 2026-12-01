@@ -1790,6 +1790,10 @@ float VR_Bash_FindNow (Ent self, float, Ent b, glm::vec3 xForward)
 						t2 = bi::hitmodel_segment (Ent (e), a + off, c + off, pad, G->VR_ATT_DAGGER_) >= 0.0f;
 					}
 					t1 = t1 || t2;
+					// stagger2: one staggering as a ragdoll (.vr_knockdown 1, .vr_kd_stagger) met by its box alone: its
+					// model's test missed it at every step (a grunt backpedaling, the flat shove's hands at its chest), so a
+					// second blow while it staggered met nothing (VR_Knockdown_Restagger's).
+					t1 = t1 || (E (e)->vr_knockdown == 1.0f && E (e)->vr_kd_stagger != 0.0f);
 				}
 				if (t0 && t1)
 				{

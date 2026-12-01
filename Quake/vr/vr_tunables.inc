@@ -520,6 +520,8 @@ QVR_TUNABLE(vr_knockdown_ledge_backpedal_tip, "100") // u/s: gone over the lip, 
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_past, "32") // units: ... this far on or until it has dropped
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_vary, "0.2") // its first speed and how far it goes, each times 1 plus or minus up to this, by chance
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_carry, "2") // how far it goes at least, times the way to past the edge (its speed slows evenly to none over it: more goes over the edge faster), times up to the vary's more
+QVR_TUNABLE(vr_knockdown_restagger_push, "1") // stagger2: a shove or kick on one already staggering adds this many times a fresh blow's carry to what was left of the first's (its stagger begun again along both); its fall's push (toppled) times this too
+QVR_TUNABLE(vr_knockdown_restagger_topple, "2.5") // stagger2: ... it goes over at once at its knockdown chance times this (at most 1; the stamina's cut too); else it staggers on, the less steady
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_balance, "0.7") // its balance, from this to 1 by chance (its torso's tone: how it flails going back; under about this it sags too far to keep going)
 QVR_TUNABLE(vr_knockdown_ledge_topple, "56") // units: a shove with a ledge this near ahead of its middle topples it over at once (the old launch); further, up to vr_knockdown_ledge_backpedal_reach, it backpedals (his note, 2026-11-05)
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_reach, "92") // units: ... with a ledge further than this ahead of its middle, the shove is an ordinary one (no ledge)

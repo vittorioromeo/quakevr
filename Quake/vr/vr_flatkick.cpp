@@ -1972,6 +1972,7 @@ void init()
     tiltTestInit();                                     // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
     stompTestInit();                                    // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
     spotTestInit();                                     // vr_flat_kick_spot_test (Debug > Tests; kickspot)
+    restaggerTestInit();                                // vr_flat_restagger_test (Debug > Tests; stagger2)
 }
 
 void press(const char* from)
@@ -2049,6 +2050,7 @@ void frame(bool on)
     tiltTestFrame();
     stompTestFrame();
     spotTestFrame();
+    restaggerTestFrame();
     Kick& k = st();
     if (!on)
     {

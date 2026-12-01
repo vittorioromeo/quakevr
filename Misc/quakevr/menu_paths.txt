@@ -3224,6 +3224,8 @@ vr_knockdown_ledge_backpedal_tip|2|Tunables|Ledge Shove: Tip Over Speed|Advanced
 vr_knockdown_ledge_backpedal_past|2|Tunables|Ledge Shove: Carried Past|Advanced Settings > Debug > Tunables > Ledge Shove: Carried Past
 vr_knockdown_ledge_backpedal_vary|2|Tunables|Ledge Shove: Variation|Advanced Settings > Debug > Tunables > Ledge Shove: Variation
 vr_knockdown_ledge_backpedal_carry|2|Tunables|Ledge Shove: Past the Edge|Advanced Settings > Debug > Tunables > Ledge Shove: Past the Edge
+vr_knockdown_restagger_push|2|Tunables|Shove Again: Extra Carry|Advanced Settings > Debug > Tunables > Shove Again: Extra Carry
+vr_knockdown_restagger_topple|2|Tunables|Shove Again: Topple Boost|Advanced Settings > Debug > Tunables > Shove Again: Topple Boost
 vr_knockdown_ledge_backpedal_balance|2|Tunables|Ledge Shove: Balance|Advanced Settings > Debug > Tunables > Ledge Shove: Balance
 vr_knockdown_ledge_topple|2|Tunables|Ledge Shove: Topple Within|Advanced Settings > Debug > Tunables > Ledge Shove: Topple Within
 vr_knockdown_ledge_backpedal_reach|2|Tunables|Ledge Shove: Backpedal Within|Advanced Settings > Debug > Tunables > Ledge Shove: Backpedal Within
@@ -5001,6 +5003,8 @@ vr_flat_rope_wrist_pitch|2|Tunables|Rope Grip: Wrist Pitch|Advanced Settings > D
 vr_flat_rope_elbow_wide|2|Tunables|Rope Grip: Elbows Wide|Advanced Settings > Debug > Tunables > Rope Grip: Elbows Wide
 vr_flat_rope_bar_palm_down|2|Tunables|Bar Grip: Palms Down|Advanced Settings > Debug > Tunables > Bar Grip: Palms Down
 vr_flat_rope_bar_elbow_wide|2|Tunables|Bar Grip: Elbows Wide|Advanced Settings > Debug > Tunables > Bar Grip: Elbows Wide
+vr_flat_rope_bar_lead_fwd|2|Tunables|Bar Grip: Hands Ahead Forward|Advanced Settings > Debug > Tunables > Bar Grip: Hands Ahead Forward
+vr_flat_rope_bar_lead_back|2|Tunables|Bar Grip: Hands Ahead Backward|Advanced Settings > Debug > Tunables > Bar Grip: Hands Ahead Backward
 vr_flat_rope_wrist_roll|2|Tunables|Rope Grip: Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Roll
 vr_flat_rope_slide_hands_in|2|Tunables|Rope Slide: Hands In|Advanced Settings > Debug > Tunables > Rope Slide: Hands In
 vr_flat_ladder_reach|2|Tunables|Ladder Reach|Advanced Settings > Debug > Tunables > Ladder Reach
@@ -6360,6 +6364,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Camera Tilt Test|Advanced Settings > Debug > Reports > Front Kick Camera Tilt Test
 |2|Debug - Reports|Front Kick Stomp Test|Advanced Settings > Debug > Reports > Front Kick Stomp Test
 |2|Debug - Reports|Front Kick Spot Test|Advanced Settings > Debug > Reports > Front Kick Spot Test
+|2|Debug - Reports|Shove Again Test|Advanced Settings > Debug > Reports > Shove Again Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test
 |2|Debug - Reports|Leg Sweep Report|Advanced Settings > Debug > Reports > Leg Sweep Report
