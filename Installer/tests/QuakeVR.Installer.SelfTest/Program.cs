@@ -416,6 +416,18 @@ var tests = new List<(string Name, Action Body)>
             True(real.IsNvidia, $"the SDK's DLL: NVIDIA's valid signature ({real.Detail}; {real.Signer})");
             True(NvidiaDlss.ForWindows(null).Reject(sdkDll) is null, "the real check accepts it");
         }
+        // (dlssfg) Frame generation's DLL: the same release, the same checks
+        var fg = NvidiaDlss.FrameGeneration;
+        True(fg.Mirrors.Count > 0 && fg.Mirrors.All(u => u.Scheme == "https" && u.AbsolutePath.Contains($"v{NvidiaDlss.Version}/") &&
+            u.AbsolutePath.EndsWith("/Windows_x86_64/rel/nvngx_dlssg.dll", StringComparison.Ordinal) && u.Host is "raw.githubusercontent.com" or "github.com"),
+            "nvngx_dlssg.dll: every mirror NVIDIA's GitHub, the tag's x64 release DLL");
+        var sdkFg = @"C:\OHWorkspace\tools\DLSS\lib\Windows_x86_64\rel\nvngx_dlssg.dll";
+        if (File.Exists(sdkFg))
+        {
+            Eq(fg.Size, new FileInfo(sdkFg).Length, "the SDK's nvngx_dlssg.dll: the pinned size");
+            Eq(fg.Sha256, PackageManifest.HashFile(sdkFg), "the SDK's nvngx_dlssg.dll: the pinned SHA-256");
+            True(NvidiaDlss.ForWindows(null).Reject(sdkFg) is null, "the SDK's nvngx_dlssg.dll: NVIDIA's signature accepted");
+        }
         else
         {
             Console.WriteLine("    (no DLSS SDK on this PC: the real file's pin and signature not checked)");

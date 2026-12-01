@@ -38,7 +38,13 @@ public sealed class DlssOptions
     public string Sha256 { get; init; } = NvidiaDlss.Sha256;
     public required string DownloadDir { get; init; }
     public int AttemptsPerMirror { get; init; } = 2;
+    /// <summary>Frame generation's DLL, fetched the same way after the main one (<see cref="NvidiaDlss.FrameGeneration"/>; null: not
+    /// fetched, as the self-tests' fake files).</summary>
+    public DlssFile? FrameGeneration { get; init; }
 }
+
+/// <summary>One more NVIDIA file of the DLSS SDK release: its name, pinned size and SHA-256, and where it comes from.</summary>
+public sealed record DlssFile(string FileName, long Size, string Sha256, IReadOnlyList<Uri> Mirrors);
 
 /// <summary>
 /// NVIDIA DLSS for flat-screen play (docs/vr-port/TEMPORAL.md 9a.7, question 9: "Fetched by the installer, optionally").
@@ -61,6 +67,15 @@ public sealed class NvidiaDlss(ISignatureVerifier verifier, HttpClient? http)
     /// <summary>lib/Windows_x86_64/rel/nvngx_dlss.dll at tag v310.9.16 (checked 2026-11-30: NVIDIA's signature valid).</summary>
     public const long Size = 58_956_912;
     public const string Sha256 = "d00b5b0ab29c3ca101b70c3a5ecb3a01b7ef33766a3383a28a18623083e6123e";
+    /// <summary>DLSS Frame Generation's runtime (TEMPORAL.md 9b): lib/Windows_x86_64/rel/nvngx_dlssg.dll at the same tag (its size
+    /// and SHA-256 those of the SDK's copy on the build machine, 2026-12-01; NVIDIA-signed like nvngx_dlss.dll).</summary>
+    public static readonly DlssFile FrameGeneration = new("nvngx_dlssg.dll", 7_506_544,
+        "8d59d49b36410dd6b62fef2503a5871d347415bd85d943fa0848563a95dd50c7",
+        [
+            new($"https://raw.githubusercontent.com/NVIDIA/DLSS/v{Version}/lib/Windows_x86_64/rel/nvngx_dlssg.dll"),
+            new($"https://github.com/NVIDIA/DLSS/raw/v{Version}/lib/Windows_x86_64/rel/nvngx_dlssg.dll"),
+        ]);
+
     public const string LicenseUrl = "https://github.com/NVIDIA/DLSS/blob/v310.9.16/LICENSE.txt";
     public const string HomeUrl = "https://github.com/NVIDIA/DLSS";
 
@@ -90,8 +105,25 @@ public sealed class NvidiaDlss(ISignatureVerifier verifier, HttpClient? http)
             : $"{Path.GetFileName(path)} is not signed by NVIDIA ({signature.Detail}{(signature.Signer is { } s ? "; signer " + s : "")})";
     }
 
-    /// <summary>The whole optional step, after the main install. Never throws.</summary>
+    /// <summary>The whole optional step, after the main install: nvngx_dlss.dll, then (when the options name it) frame
+    /// generation's nvngx_dlssg.dll the same way. Never throws.</summary>
     public async Task<DlssOutcome> AddAsync(string installDir, DlssOptions options, IProgress<InstallProgress>? progress, CancellationToken ct)
+    {
+        var main = await AddFileAsync(installDir, options, FileName, progress, ct).ConfigureAwait(false);
+        if (options.FrameGeneration is not { } fg || main.Kind is not (DlssOutcomeKind.Installed or DlssOutcomeKind.AlreadyThere or DlssOutcomeKind.DryRun))
+        {
+            return main;
+        }
+        var fgOptions = new DlssOptions
+        {
+            AcceptedLicense = options.AcceptedLicense, DryRun = options.DryRun, Offline = options.Offline, Mirrors = fg.Mirrors,
+            Size = fg.Size, Sha256 = fg.Sha256, DownloadDir = options.DownloadDir, AttemptsPerMirror = options.AttemptsPerMirror,
+        };
+        var extra = await AddFileAsync(installDir, fgOptions, fg.FileName, progress, ct).ConfigureAwait(false);
+        return main with { Message = $"{main.Message} Frame Generation ({fg.FileName}): {extra.Message}" };
+    }
+
+    async Task<DlssOutcome> AddFileAsync(string installDir, DlssOptions options, string fileName, IProgress<InstallProgress>? progress, CancellationToken ct)
     {
         void Log(string text, LogLevel level = LogLevel.Info) => progress?.Report(new InstallProgress(0, "NVIDIA DLSS", text, level));
         const string later = "Quake VR itself is installed; DLSS stays off (the game uses FSR). To add it later, run Setup again and tick NVIDIA DLSS.";
@@ -114,8 +146,8 @@ public sealed class NvidiaDlss(ISignatureVerifier verifier, HttpClient? http)
         {
             return new DlssOutcome(DlssOutcomeKind.Skipped, $"NVIDIA DLSS not added: no Quake VR install in {installDir}.");
         }
-        var dest = Path.Combine(target, FileName);
-        var ours = record.Files.FirstOrDefault(f => f.Component == Components.NvidiaDlss && f.Path.Equals(FileName, StringComparison.OrdinalIgnoreCase));
+        var dest = Path.Combine(target, fileName);
+        var ours = record.Files.FirstOrDefault(f => f.Component == Components.NvidiaDlss && f.Path.Equals(fileName, StringComparison.OrdinalIgnoreCase));
         if (File.Exists(dest))
         {
             if (ours is not null && string.Equals(PackageManifest.HashFile(dest), ours.Sha256, StringComparison.OrdinalIgnoreCase) &&
@@ -127,11 +159,11 @@ public sealed class NvidiaDlss(ISignatureVerifier verifier, HttpClient? http)
             {
                 // The player's own copy (put there by hand): never overwritten, whatever its version.
                 return Reject(dest) is null
-                    ? new DlssOutcome(DlssOutcomeKind.AlreadyThere, $"NVIDIA DLSS: your own {FileName} (signed by NVIDIA) is beside the game: kept.")
+                    ? new DlssOutcome(DlssOutcomeKind.AlreadyThere, $"NVIDIA DLSS: your own {fileName} (signed by NVIDIA) is beside the game: kept.")
                     : new DlssOutcome(DlssOutcomeKind.Skipped, $"NVIDIA DLSS not added: {dest} is already there, Setup did not put it there and it is not signed by NVIDIA. Move it away, then run Setup again.");
             }
         }
-        var download = Path.Combine(options.DownloadDir, FileName);
+        var download = Path.Combine(options.DownloadDir, fileName);
         if (options.DryRun)
         {
             return new DlssOutcome(DlssOutcomeKind.DryRun,
@@ -144,7 +176,7 @@ public sealed class NvidiaDlss(ISignatureVerifier verifier, HttpClient? http)
         }
         try
         {
-            Log($"Downloading NVIDIA DLSS {Version} ({FileName}, {PathUtil.FormatSize(options.Size)}) from {options.Mirrors.FirstOrDefault()?.Host} (NVIDIA's GitHub).");
+            Log($"Downloading NVIDIA DLSS {Version} ({fileName}, {PathUtil.FormatSize(options.Size)}) from {options.Mirrors.FirstOrDefault()?.Host} (NVIDIA's GitHub).");
             await new Downloader(http).DownloadAsync(options.Mirrors, download, options.Size, options.Sha256, null, ct, options.AttemptsPerMirror).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
@@ -170,8 +202,8 @@ public sealed class NvidiaDlss(ISignatureVerifier verifier, HttpClient? http)
             var temp = dest + ".qvrnew";
             File.Copy(download, temp, overwrite: true);
             File.Move(temp, dest, overwrite: true);
-            record.Files.RemoveAll(f => f.Component == Components.NvidiaDlss);
-            record.Files.Add(new InstalledFile { Path = FileName, Size = new FileInfo(dest).Length, Sha256 = options.Sha256.ToLowerInvariant(), Component = Components.NvidiaDlss });
+            record.Files.RemoveAll(f => f.Component == Components.NvidiaDlss && f.Path.Equals(fileName, StringComparison.OrdinalIgnoreCase));
+            record.Files.Add(new InstalledFile { Path = fileName, Size = new FileInfo(dest).Length, Sha256 = options.Sha256.ToLowerInvariant(), Component = Components.NvidiaDlss });
             record.Choices.NvidiaDlss = true;
             record.Save(target);
         }
