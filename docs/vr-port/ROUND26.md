@@ -15201,3 +15201,26 @@ target location feels a bit off on enemies, I would like to see it and be able t
 - **Test:** `vr_flat_legsweep_test` gained stage 8 (the dummy): vrtesthall's dummy, him 40 ahead facing it, crouched;
   free: met, result 1, knocked down, hurt, back up still the dummy; anchored: met, result 2, standing, hurt.
   26 passed, 0 failed (grunts, knights, ogres, shamblers unchanged). Scenario `flat_legsweep_dummy`.
+
+## flatslide_test.sh's failing checks on next: causes and fixes (branch agent/flatslidefix, 2026-12-01)
+- **Slide pose (vrtesthall and e1m1, 3 checks each): real regression, fixed.** Bisected (first-parent, clean builds) to the
+  tpbody merge 31abb111a (603462071, the trunk's walk motion, gaitTrunk). The slide's guns are posed from the body solved
+  with the slide taken out (avatar::SlideOff, "as he crouches at the same eye"), but the run's gait (gait.amount ~1) stays
+  on through a slide, so that unslid body got the trunk's walk turn, sway and bob: the main hand's gun 1.0-1.4 units off the
+  crouched one mid-slide (limit 1). SlideOff now also zeroes gait.amount for its scope (vr_avatar_pitch.cpp,
+  SlideOff::gaitAmount): crouched still, as the test and ROUND24's "arms ride the eye" mean. 60/0 on both maps.
+- **Lean head shot (flatlean): stale check, test fixed.** Since hitzones/playerhitpose the shots meet his drawn body (leant
+  as he leans, vr_playerhit.cpp) and the lean boxes are only the fallback when there is no shape (VR_LeanHitBoxes returns
+  0); the test's plain MOVE_NORMAL line met neither. It now traces as a bullet does (MOVE_HITGIBS | MOVE_HITMODEL, weapons.qc
+  FireBullets); "his box alone" stays the plain line with the lean boxes off. Enemy bullets already trace that way: in
+  play the leant head is hit. 7/0.
+- **Keys (3 swaps, R reloads, mouse 4 grabs): stale check, test fixed.** No bind collision: vr_flat_key_swap "3 YBUTTON_ALT",
+  vr_flat_key_reload "r XBUTTON", vr_flat_key_grab "mouse4 DPAD_RIGHT"; the debug lines print the cvar's whole value since
+  padflat (1797edb89a, 2026-11-28) added the gamepad slot, and the test's run filter and greps wanted "3:", "r:",
+  "mouse4:". Both now allow the pad suffix. flatkeybind_test 31/0.
+- Build: the first run here (after a checkout, stale objects) failed 21 of 30; every result above is from clean builds.
+- Open: flatslide_test.sh is 28/2 (twice): the two flat mantle checks "elbows on the ledge" (first person empty hands, lips
+  48/64/96: 5.0 over and 4.1 off against mantle3's 4 / 3.5; third person lip 48: 4.3 over). They fail the same at mantle3's
+  own tip (bf2ac7f52) and its merge (ac6000cb9), clean builds, drawn or not, gait trunk on or off: mantle3's new limits, not
+  this branch; left to mantle3's owner. prone_test.py here 26/6 (flat jump, crawl speed 0, the tunnel): movement, never in a
+  slide (SlideOff is not entered), not this change; not compared against next.
