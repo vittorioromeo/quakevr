@@ -19,6 +19,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; DgrmRandom's system random source)
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"
@@ -53,6 +54,7 @@ unsigned char __stdcall SystemFunction036 (void *buffer, unsigned long length); 
 #elif !defined(__APPLE__) && !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
 #include <unistd.h> // (getentropy)
 #endif
+// QVR END
 
 // This is enables a simple IP banning mechanism
 #define BAN_TEST
@@ -82,860 +84,10 @@ static struct
 
 static int myDriverLevel;
 
-// QVR: (review 2026-11-18, finding 2) 32 random bits no other host can predict (a connection's first sequences, a room
-// request's nonce): the system's random source, with the clock and a counter mixed in (a failed call still differs)
-static unsigned int DgrmRandom (void)
-{
-	static unsigned int	count;
-	unsigned int	r = 0;
-	unsigned long long	x;
-
-#if defined(_WIN32)
-	SystemFunction036 (&r, sizeof (r));
-#elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
-	r = arc4random ();
-#else
-	if (getentropy (&r, sizeof (r)) != 0)
-		r = 0;
-#endif
-	x = (unsigned long long) (Sys_DoubleTime () * 1e9) ^ ((unsigned long long) ++count << 32) ^ r; // (splitmix64)
-	x += 0x9E3779B97F4A7C15ull;
-	x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
-	x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
-	return r ^ (unsigned int) (x ^ (x >> 31));
-}
-
 extern qboolean m_return_onerror;
 extern char m_return_reason[256]; // QVR: (netmismatch) 32 before: a refusal's whole reason
 
-// QVR: (B23) one server socket for every client (docs/vr-port/archive/MP_DESIGN.md "NAT traversal", step 1). NetQuake's server
-// opened a socket on a new port for each client and named that port in its accept: behind a router that doesn't keep a
-// port's number outside, that socket's mapping got another, and a host who had forwarded his port still couldn't be
-// joined. The server now talks to every client from its listening socket and tells them apart by address and port:
-// that socket's datagrams are read here and queued for their client (qsocket_t's qvrIn, which its Datagram_GetMessage
-// takes), the rest (connect requests, queries, the room service's) for _Datagram_CheckNewConnections. Bounded: past
-// a queue's most its oldest datagram goes, as a full socket buffer would drop one.
-#define DGRM_QUEUE_CLIENT	256	// 3.5 s of a client's moves
-#define DGRM_QUEUE_CONTROL	64
-
-typedef struct dgrmpacket_s
-{
-	struct dgrmpacket_s	*next;
-	struct qsockaddr	from;
-	int		length;
-	byte	data[4];	// (length bytes: allocated so)
-} dgrmpacket_t;
-
-static dgrmqueue_t	controlQueue[MAX_NET_DRIVERS];	// each LAN driver's listening socket's
-static byte		sharedBuffer[NET_DATAGRAMSIZE];
-static int		sharedQueueDrops;	// datagrams dropped from a full queue (net_stats)
-
-// QVR: (review O2) the queued datagrams' nodes, each of NET_DATAGRAMSIZE, kept for the next once popped (at most
-// DGRM_POOL_MOST kept: ~0.7 MB) instead of a malloc and a free per datagram (72 a second for each player)
-#define DGRM_POOL_MOST	512
-static dgrmpacket_t	*packetPool; // seat-shared: the datagram driver's packet pool
-static int		packetPoolCount; // seat-shared: the packet pool
-static int		packetPoolAllocs;	// nodes malloc'ed (net_stats) // seat-shared: the packet pool
-
-static dgrmpacket_t *PacketGet (void)
-{
-	dgrmpacket_t *p = packetPool;
-	if (p)
-	{
-		packetPool = p->next;
-		packetPoolCount--;
-		return p;
-	}
-	packetPoolAllocs++;
-	return (dgrmpacket_t *) malloc (sizeof (dgrmpacket_t) + NET_DATAGRAMSIZE);
-}
-
-static void PacketPut (dgrmpacket_t *p)
-{
-	if (packetPoolCount >= DGRM_POOL_MOST)
-	{
-		free (p);
-		return;
-	}
-	p->next = packetPool;
-	packetPool = p;
-	packetPoolCount++;
-}
-
-static void QueuePush (dgrmqueue_t *q, int most, const byte *data, int length, const struct qsockaddr *from)
-{
-	dgrmpacket_t *p;
-	if (length < 0 || length > NET_DATAGRAMSIZE || !(p = PacketGet ()))
-		return;
-	p->next = NULL;
-	p->from = *from;
-	p->length = length;
-	memcpy (p->data, data, length);
-	if (q->last)
-		q->last->next = p;
-	else
-		q->first = p;
-	q->last = p;
-	if (++q->count > most)
-	{
-		dgrmpacket_t *old = q->first;
-		q->first = old->next;
-		q->count--;
-		PacketPut (old);
-		sharedQueueDrops++;
-	}
-}
-
-// The oldest datagram into `out` (at most `size` bytes) -> its length; 0: none
-static int QueuePop (dgrmqueue_t *q, byte *out, int size, struct qsockaddr *from)
-{
-	dgrmpacket_t *p = q->first;
-	int length;
-	if (!p)
-		return 0;
-	q->first = p->next;
-	if (!q->first)
-		q->last = NULL;
-	q->count--;
-	length = q_min (p->length, size);
-	memcpy (out, p->data, length);
-	*from = p->from;
-	PacketPut (p);
-	return length;
-}
-
-static void QueueClear (dgrmqueue_t *q)
-{
-	while (q->first)
-	{
-		dgrmpacket_t *p = q->first;
-		q->first = p->next;
-		PacketPut (p);
-	}
-	q->last = NULL;
-	q->count = 0;
-}
-
-// QVR: (B23) hosting and joining by room code (archive/MP_DESIGN.md "NAT traversal", step 2; the service: Misc/rendezvous/).
-// A host whose vr_mp_room is on registers with the room service (vr_mp_rendezvous) from his listening socket every
-// ROOM_REGISTER_EVERY seconds: the service sees his router's outside address and port for that socket and gives him
-// a room code. A joiner asks the service for the room's host from the socket he will play on; the service tells each
-// the other's outside address, and both send at once -- the joiner his connect requests, the host ROOM_PUNCH
-// datagrams -- so each router sees its side's datagram go out first and lets the other's in (UDP hole punching: cone
-// NATs; a symmetric NAT on either side maps each destination to another port and the join fails with the reason).
-// The wire format (Misc/rendezvous/qvr_rendezvous.py has the service's side): "QVRR", version, type, two zero bytes,
-// then the type's fields; requests are ROOM_REQUEST bytes, replies ROOM_REPLY (a reply never outgrows its request).
-// (review 2026-11-18, finding 11; version 2) A REGISTER carries the cookie the service gave this host's address
-// (ROOM_COOKIE: an HMAC of it, so spoofed registrations from addresses that can't read the reply make no room), and
-// every reply the host acts on has the nonce of his last request (a REFUSED or BADVERSION forged from the service's
-// address stopped registering for 600 s).
-// (2026-11-21, the port check; version 3) Once registered, the host asks the service (ROOM_PROBECHECK, the one
-// request of version 3: REGISTER and JOIN stay version 2, so a version 2 service still gives room codes) to send a
-// ROOM_PROBE from another of its ports to his outside IP address at his game port (net_hostport). His router has
-// never sent to that port, so the probe gets in only through a forward (or a router that lets anything in): it arrives
-// -> reachable (anyone can join, a player behind a symmetric NAT too); ROOM_PROBING (the probe sent) and no probe
-// within ROOM_PROBE_WAIT -> not reachable (room codes still work for most players: hole punching); a version 2 service
-// (BADVERSION) or none -> unknown. NET_PortCheck* (net.h): the Host Game page, the net HUD, vr_mp_roomcode.
-#define ROOM_MAGIC	"QVRR"
-#define ROOM_VERSION	2
-#define ROOM_VERSION_PROBE	3	// (the port check's request only)
-#define ROOM_COOKIE_LEN	8
-#define ROOM_REQUEST	64
-#define ROOM_REPLY	32
-#define ROOM_CODE_LEN	6
-#define ROOM_REGISTER	0x01	// host -> service: code wanted (6 bytes or zeros) at 8, nonce at 14, cookie at 18 (or zeros)
-#define ROOM_JOIN	0x02	// joiner -> service: code at 8, nonce at 14
-#define ROOM_PROBECHECK	0x03	// host -> service (version 3): code at 8, nonce at 14, his game port at 22
-#define ROOM_REGISTERED	0x81	// -> host: code at 8, nonce at 14, his outside IPv4 at 18, port at 22
-#define ROOM_PEER	0x82	// -> joiner: code, nonce, the host's outside address
-#define ROOM_INCOMING	0x83	// -> host: code, 0, the joiner's outside address (punch it)
-#define ROOM_NOROOM	0x84	// -> joiner: code, nonce: no such room
-#define ROOM_REFUSED	0x85	// -> host: code, nonce, why at 18 (1: the service is full)
-#define ROOM_BADVERSION	0x86	// -> either: code, nonce, the service's version at 18
-#define ROOM_COOKIE	0x87	// -> host: code, nonce, his address's cookie at 24 (to be echoed in a REGISTER)
-#define ROOM_PROBING	0x88	// -> host: code, nonce, the probes sent at 18 (0: this registration's was used)
-#define ROOM_PROBE	0x89	// -> host's game port, from the service's other port: code, nonce, where it was sent
-#define ROOM_PUNCH	0x90	// host -> joiner: opens the host's router to him (the joiner ignores it)
-#define ROOM_DEFAULT_PORT	26100
-#define ROOM_REGISTER_EVERY	20.0	// s (the service forgets a room 120 s after its last registration)
-#define ROOM_RETRY_EVERY	2.0	// s, until the first reply
-#define ROOM_PUNCH_FOR		1.0	// s a host punches towards a joiner (mpfix A4: 8 s at 0.1 s before -- 80 punches for one forged JOIN
-					// with a victim's source; his router is open to the joiner after the first, and his connect
-					// requests, which go on 8 s, are answered directly)
-#define ROOM_PUNCH_EVERY	0.2	// s (5 punches)
-#define ROOM_JOIN_WAIT		3.0	// s a joiner waits for the service's answer
-#define ROOM_CONNECT_TRIES	32	// a room's connect requests (punches), ROOM_CONNECT_EVERY apart
-#define ROOM_CONNECT_EVERY	0.25	// s
-#define ROOM_PEERS	8
-#define ROOM_PROBE_WAIT		2.0	// s after ROOM_PROBING without the probe: not reachable
-#define ROOM_PROBE_GIVEUP	6.0	// s without ROOM_PROBING: unknown (asked again at the next registration)
-
-typedef struct
-{
-	struct qsockaddr	addr;
-	double	until;
-	double	next;
-} roompeer_t;
-
-static struct
-{
-	char	service[64];		// vr_mp_rendezvous as last resolved ("": none)
-	struct qsockaddr	serviceAddr;
-	qboolean	resolved;
-	double	resolveAt;		// the next look at the lookup (finding 6: its own back-off, vr_netlookup.cpp)
-	qboolean	toldNotFound;
-	char	code[ROOM_CODE_LEN + 1];	// this host's room ("": none yet)
-	unsigned int	nonce;
-	byte	cookie[ROOM_COOKIE_LEN];	// the service's last cookie for this host (zeros: none yet)
-	double	nextRegister;
-	double	firstSent;		// the first unanswered registration's time (0: answered)
-	qboolean	toldUnanswered;
-	roompeer_t	peers[ROOM_PEERS];
-	// (the port check) its state (NET_PORTCHECK_*), its request's nonce, when it was sent (0: none waiting) and
-	// answered (PROBING; 0: not yet), the port checked, the outside address it was checked at
-	int		probeState;
-	unsigned int	probeNonce;
-	double	probeSent;
-	double	probeAnswered;
-	int		probePort;
-	struct qsockaddr	probeOutside;
-	qboolean	probeAsk;		// a REGISTERED wants a check sent (by RoomHostTick: the socket's)
-	qboolean	listening;		// Datagram_Listen's last (a new hosting checks again)
-} room;
-
-static const char roomLetters[] = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // (no I or O: read as 1 and 0)
-
-static const char *RoomServiceName (void)
-{
-	return Cvar_VariableString ("vr_mp_rendezvous");
-}
-
-// QVR: (review 2026-11-18, finding 6) "host[:port]" (the port `port` when none is given) into `out` -> 1; 0 a name still
-// being looked up (on a worker: vr_netlookup.cpp; none started unless `mayStart`); -1 not found, refused or malformed.
-// An address in figures is read at once; a name is never looked up on the game thread (gethostbyname held the frame
-// for the resolver's timeout, seconds, with no working DNS).
-static int LookupAddr (const char *text, int port, struct qsockaddr *out, qboolean mayStart)
-{
-	char	host[64];
-	char	*colon;
-	unsigned int	ip;
-	int		found;
-
-	q_strlcpy (host, text, sizeof (host));
-	if (!host[0])
-		return -1;
-	if (net_landriverlevel != 0) // (not the IPv4 driver: IPX's names are its own, read at once)
-		return dfunc.GetAddrFromName (host, out) == -1 ? -1 : 1;
-	if ((colon = strrchr (host, ':')) != NULL)
-	{
-		*colon = 0;
-		port = Q_atoi (colon + 1);
-	}
-	if (port <= 0 || port > 65535)
-		return -1;
-	if (host[0] >= '0' && host[0] <= '9')
-	{
-		if (dfunc.GetAddrFromName (host, out) == -1)
-			return -1;
-	}
-	else
-	{
-		if (NET_LoopbackRefusesName (host, NULL))
-			return -1;
-		found = VR_NetLookup (host, &ip, mayStart);
-		if (found != 1)
-			return found;
-		memset (out, 0, sizeof (*out));
-		out->qsa_family = AF_INET;
-		((struct sockaddr_in *) out)->sin_addr.s_addr = ip;
-	}
-	dfunc.SetSocketPort (out, port);
-	return 1;
-}
-
-// QVR: (finding 6) a lookup may start: no remote client is connected (a hosted game in play keeps its worker)
-static qboolean LookupMayStart (void)
-{
-	qsocket_t *s;
-	for (s = net_activeSockets; s; s = s->next)
-		if (s->qvrShared)
-			return false;
-	return true;
-}
-
-static void RoomWrite (sys_socket_t s, int type, const char *code, unsigned int nonce, const byte *cookie, int size,
-	const struct qsockaddr *to)
-{
-	byte	pkt[ROOM_REQUEST];
-
-	memset (pkt, 0, sizeof (pkt));
-	memcpy (pkt, ROOM_MAGIC, 4);
-	pkt[4] = type == ROOM_PROBECHECK ? ROOM_VERSION_PROBE : ROOM_VERSION;
-	pkt[5] = (byte) type;
-	if (type == ROOM_PROBECHECK) // (the port checked: this game's)
-	{
-		pkt[22] = (byte) (net_hostport >> 8);
-		pkt[23] = (byte) net_hostport;
-	}
-	if (code)
-		memcpy (pkt + 8, code, q_min ((int) strlen (code), ROOM_CODE_LEN));
-	pkt[14] = (byte) (nonce >> 24);
-	pkt[15] = (byte) (nonce >> 16);
-	pkt[16] = (byte) (nonce >> 8);
-	pkt[17] = (byte) nonce;
-	if (cookie)
-		memcpy (pkt + 18, cookie, ROOM_COOKIE_LEN);
-	dfunc.Write (s, pkt, size, (struct qsockaddr *) to);
-}
-
-static qboolean IsRoomPacket (const byte *data, int length)
-{
-	return length >= 8 && memcmp (data, ROOM_MAGIC, 4) == 0;
-}
-
-static unsigned int RoomNonce (const byte *pkt)
-{
-	return ((unsigned int) pkt[14] << 24) | ((unsigned int) pkt[15] << 16) | ((unsigned int) pkt[16] << 8) | pkt[17];
-}
-
-// The address a reply carries (IPv4 at 18, port at 22, network order)
-static void RoomAddr (const byte *pkt, struct qsockaddr *out)
-{
-	memset (out, 0, sizeof (*out));
-	out->qsa_family = AF_INET;
-	memcpy (&((struct sockaddr_in *) out)->sin_addr, pkt + 18, 4);
-	memcpy (&((struct sockaddr_in *) out)->sin_port, pkt + 22, 2);
-}
-
-// A room code typed by a player ("abc-def", " ABCDEF") made the service's -> qtrue
-static qboolean RoomCleanCode (const char *in, char *out)
-{
-	int n = 0;
-	for (; *in; in++)
-	{
-		char c = (char) q_toupper (*in);
-		if (c == ' ' || c == '-')
-			continue;
-		if (n >= ROOM_CODE_LEN || !strchr (roomLetters, c))
-			return false;
-		out[n++] = c;
-	}
-	out[n] = 0;
-	return n == ROOM_CODE_LEN;
-}
-
-const char *NET_RoomCode (void)
-{
-	return room.code;
-}
-
-// QVR: (the port check) this host's game port's reachability (NET_PORTCHECK_*; net.h)
-int NET_PortCheck (void)
-{
-	if (!Cvar_VariableValue ("vr_mp_room") || !RoomServiceName ()[0])
-		return NET_PORTCHECK_OFF;
-	return room.probeState == NET_PORTCHECK_OFF ? NET_PORTCHECK_WAITING : room.probeState;
-}
-
-// seat-shared: NET_PortCheckText's scratch
-static char portCheckText[160]; // (NET_PortCheckText's)
-static const char *const portCheckBriefs[] = {"unknown", "checking", "reachable", "NOT REACHABLE", "unknown", "unknown"};
-
-// QVR: (the port check) as text: `brief` the net HUD's ("port 26000 reachable"), else the Host Game page's and
-// vr_mp_roomcode's ("Port 26000: reachable")
-const char *NET_PortCheckText (qboolean brief)
-{
-	const char *const *briefs = portCheckBriefs;
-	const int state = NET_PortCheck ();
-	if (brief)
-		q_snprintf (portCheckText, sizeof (portCheckText), "port %d %s", net_hostport, briefs[state]);
-	else if (state == NET_PORTCHECK_CLOSED)
-		q_snprintf (portCheckText, sizeof (portCheckText), "Port %d: not reachable from the internet (forward UDP %d "
-			"for players behind strict routers)", net_hostport, net_hostport);
-	else
-		q_snprintf (portCheckText, sizeof (portCheckText), "Port %d: %s", net_hostport,
-			state == NET_PORTCHECK_OFF ? "unknown (room service off)"
-			: state == NET_PORTCHECK_WAITING ? "checking..."
-			: state == NET_PORTCHECK_REACHABLE ? "reachable"
-			: state == NET_PORTCHECK_OLDSERVICE ? "unknown (the room service is too old to check)"
-			: "unknown (the room service does not answer)");
-	return portCheckText;
-}
-
-// (the port check) The result found: told once in the console
-static void RoomProbeDecide (int state)
-{
-	if (state == room.probeState)
-		return;
-	room.probeState = state;
-	if (state == NET_PORTCHECK_REACHABLE)
-		Con_Printf ("Port %d is reachable from the internet (the room service's probe got in)\n", room.probePort);
-	else if (state == NET_PORTCHECK_CLOSED)
-		Con_Printf ("Port %d is not reachable from the internet: players behind strict routers can't join (forward UDP "
-			"%d to this computer in your router; room codes still work for most players)\n", room.probePort,
-			room.probePort);
-	else if (state == NET_PORTCHECK_OLDSERVICE)
-		Con_Printf ("Port %d: unknown (the room service %s is too old to check it)\n", room.probePort, room.service);
-}
-
-// (the port check) The room service's answers to it -> qtrue: taken. Its PROBE comes from another of the service's
-// ports (the same IP address), so it is read before the service's own replies' source check.
-static qboolean RoomProbeRead (const byte *pkt, int length, struct qsockaddr *from)
-{
-	if (!room.resolved || length < ROOM_REPLY || room.probeNonce == 0 || RoomNonce (pkt) != room.probeNonce
-		|| memcmp (room.code, pkt + 8, ROOM_CODE_LEN) != 0 || dfunc.AddrCompare (from, &room.serviceAddr) < 0)
-		return false;
-	if (pkt[5] == ROOM_PROBE)
-	{
-		room.probeSent = 0;
-		RoomProbeDecide (NET_PORTCHECK_REACHABLE);
-		return true;
-	}
-	if (dfunc.AddrCompare (from, &room.serviceAddr) != 0)
-		return false;
-	switch (pkt[5])
-	{
-	case ROOM_PROBING:
-		if (room.probeSent == 0)
-			break;
-		if (pkt[18] == 0)
-			room.probeSent = 0; // (this registration's probe used: asked again at the next)
-		else if (room.probeAnswered == 0)
-			room.probeAnswered = net_time;
-		break;
-	case ROOM_BADVERSION: // (a version 2 service: no check; its room codes still work)
-		room.probeSent = 0;
-		RoomProbeDecide (NET_PORTCHECK_OLDSERVICE);
-		break;
-	case ROOM_NOROOM: // (the room not yet his from this address: asked again at the next registration)
-		room.probeSent = 0;
-		break;
-	default:
-		return false;
-	}
-	return true;
-}
-
-// A host's datagram from the room service (on his listening socket) -> qtrue: taken (any datagram of the room format
-// is: a stray one is dropped)
-static qboolean RoomHostRead (const byte *pkt, int length, struct qsockaddr *from)
-{
-	int i;
-	struct qsockaddr peer;
-
-	if (!IsRoomPacket (pkt, length))
-		return false;
-	if (RoomProbeRead (pkt, length, from))
-		return true;
-	if (!room.resolved || length < ROOM_REPLY || dfunc.AddrCompare (from, &room.serviceAddr) != 0)
-		return true;
-	// (finding 11) every reply acted on answers this host's last request (a UDP source is anyone's to write)
-	if (pkt[5] != ROOM_INCOMING && RoomNonce (pkt) != room.nonce)
-		return true;
-	switch (pkt[5])
-	{
-	case ROOM_COOKIE:
-		// (finding 11) the service wants its cookie for this address echoed: registered again at once with it
-		memcpy (room.cookie, pkt + 24, ROOM_COOKIE_LEN);
-		room.nextRegister = net_time;
-		break;
-	case ROOM_REGISTERED:
-		room.firstSent = 0;
-		room.toldUnanswered = false;
-		// (the port check) asked for while undecided, and again when his outside address or game port changed
-		RoomAddr (pkt, &peer);
-		if (room.probeSent == 0 && (room.probeState == NET_PORTCHECK_WAITING || room.probeState == NET_PORTCHECK_NOANSWER
-			|| room.probePort != net_hostport || dfunc.AddrCompare (&peer, &room.probeOutside) != 0))
-		{
-			if (room.probePort != net_hostport || dfunc.AddrCompare (&peer, &room.probeOutside) != 0)
-				room.probeState = NET_PORTCHECK_WAITING;
-			room.probeOutside = peer;
-			room.probePort = net_hostport;
-			room.probeAsk = true;
-		}
-		if (memcmp (room.code, pkt + 8, ROOM_CODE_LEN) != 0)
-		{
-			memcpy (room.code, pkt + 8, ROOM_CODE_LEN);
-			room.code[ROOM_CODE_LEN] = 0;
-			RoomAddr (pkt, &peer);
-			Con_Printf ("Room code: %s (players join with it at Multiplayer > Join Game; you are %s to the room "
-				"service %s)\n", room.code, dfunc.AddrToString (&peer), room.service);
-		}
-		room.nextRegister = net_time + ROOM_REGISTER_EVERY;
-		break;
-	case ROOM_INCOMING:
-		if (memcmp (room.code, pkt + 8, ROOM_CODE_LEN) != 0)
-			break;
-		RoomAddr (pkt, &peer);
-		for (i = 0; i < ROOM_PEERS; i++)
-			if (room.peers[i].until < net_time || dfunc.AddrCompare (&room.peers[i].addr, &peer) == 0)
-				break;
-		if (i == ROOM_PEERS)
-			break; // (8 joiners in the last 8 s: the next gets punched for at his retry)
-		room.peers[i].addr = peer;
-		room.peers[i].until = net_time + ROOM_PUNCH_FOR;
-		room.peers[i].next = net_time;
-		Con_DPrintf ("Room %s: %s is joining\n", room.code, dfunc.AddrToString (&peer));
-		break;
-	case ROOM_REFUSED:
-		if (!room.toldUnanswered)
-			Con_Printf ("The room service %s has no room for this game now (players can still join by your IP address)\n",
-				room.service);
-		room.toldUnanswered = true;
-		room.nextRegister = net_time + 60.0;
-		break;
-	case ROOM_BADVERSION:
-		if (!room.toldUnanswered)
-			Con_Printf ("The room service %s speaks version %d, this game %d: no room code\n", room.service, pkt[18],
-				ROOM_VERSION);
-		room.toldUnanswered = true;
-		room.nextRegister = net_time + 600.0;
-		break;
-	}
-	return true;
-}
-
-// A host's room each server frame: registered (again), its joiners punched for
-static void RoomHostTick (sys_socket_t acceptsock)
-{
-	const char	*name = RoomServiceName ();
-	qsocket_t	*s;
-	int		i;
-
-	if (!Cvar_VariableValue ("vr_mp_room") || !name[0])
-	{
-		room.code[0] = 0;
-		room.service[0] = 0;
-		room.resolved = false;
-		room.probeState = NET_PORTCHECK_OFF;
-		return;
-	}
-	if (Q_strcmp (name, room.service) != 0)
-	{
-		room.probeState = NET_PORTCHECK_WAITING;
-		room.probeSent = 0;
-		room.probeAsk = false;
-		memset (&room.probeOutside, 0, sizeof (room.probeOutside));
-		q_strlcpy (room.service, name, sizeof (room.service));
-		room.resolved = false;
-		room.resolveAt = 0;
-		room.toldNotFound = false;
-		room.code[0] = 0;
-		memset (room.cookie, 0, sizeof (room.cookie));
-		room.nextRegister = 0;
-		room.firstSent = 0;
-		room.toldUnanswered = false;
-	}
-	if (!room.resolved)
-	{
-		int found;
-		if (net_time < room.resolveAt)
-			return;
-		// (finding 6: on a worker, none started while remote clients are connected; a failed name tried again after
-		// the lookup's back-off)
-		found = LookupAddr (room.service, ROOM_DEFAULT_PORT, &room.serviceAddr, LookupMayStart ());
-		if (found != 1)
-		{
-			if (found == -1 && !room.toldNotFound)
-				Con_Printf ("The room service %s was not found: no room code (players can still join by your IP "
-					"address)\n", room.service);
-			room.toldNotFound |= found == -1;
-			if (found == -1 && room.probeState == NET_PORTCHECK_WAITING)
-				room.probeState = NET_PORTCHECK_NOANSWER;
-			room.resolveAt = net_time + (found == -1 ? 1.0 : 0.1);
-			return;
-		}
-		room.resolved = true;
-	}
-	if (net_time >= room.nextRegister)
-	{
-		room.nonce = DgrmRandom (); // (finding 11: not guessable)
-		RoomWrite (acceptsock, ROOM_REGISTER, room.code, room.nonce, room.cookie, ROOM_REQUEST, &room.serviceAddr);
-		if (room.firstSent == 0)
-			room.firstSent = net_time;
-		room.nextRegister = net_time + (room.code[0] ? ROOM_REGISTER_EVERY / 4 : ROOM_RETRY_EVERY);
-		if (net_time - room.firstSent > 3 * ROOM_RETRY_EVERY && !room.toldUnanswered)
-		{
-			Con_Printf ("The room service %s does not answer: no room code yet (players can still join by your IP "
-				"address)\n", room.service);
-			room.toldUnanswered = true;
-			if (room.probeState == NET_PORTCHECK_WAITING)
-				room.probeState = NET_PORTCHECK_NOANSWER;
-		}
-		if (net_time - room.firstSent > 60.0)
-			room.nextRegister = net_time + ROOM_REGISTER_EVERY; // (gone a minute: asked less often)
-	}
-	// (the port check) asked for by a REGISTERED; decided by the probe (RoomProbeRead) or its absence
-	if (room.probeAsk)
-	{
-		room.probeAsk = false;
-		do
-			room.probeNonce = DgrmRandom ();
-		while (room.probeNonce == 0);
-		room.probeSent = net_time;
-		room.probeAnswered = 0;
-		RoomWrite (acceptsock, ROOM_PROBECHECK, room.code, room.probeNonce, NULL, ROOM_REQUEST, &room.serviceAddr);
-	}
-	if (room.probeSent != 0 && room.probeAnswered != 0 && net_time - room.probeAnswered > ROOM_PROBE_WAIT)
-	{
-		room.probeSent = 0;
-		RoomProbeDecide (NET_PORTCHECK_CLOSED);
-	}
-	else if (room.probeSent != 0 && room.probeAnswered == 0 && net_time - room.probeSent > ROOM_PROBE_GIVEUP)
-	{
-		room.probeSent = 0;
-		RoomProbeDecide (NET_PORTCHECK_NOANSWER);
-	}
-	for (i = 0; i < ROOM_PEERS; i++)
-	{
-		roompeer_t *p = &room.peers[i];
-		if (p->until < net_time || p->next > net_time)
-			continue;
-		for (s = net_activeSockets; s; s = s->next)
-			if (s->qvrShared && dfunc.AddrCompare (&s->addr, &p->addr) == 0)
-				break;
-		if (s)
-		{
-			p->until = 0; // (joined)
-			continue;
-		}
-		RoomWrite (acceptsock, ROOM_PUNCH, room.code, 0, NULL, ROOM_REPLY, &p->addr);
-		p->next = net_time + ROOM_PUNCH_EVERY;
-	}
-}
-
-// The listening socket's datagrams read: each client's queued for him, the room service's taken, the rest queued for
-// _Datagram_CheckNewConnections
-#define DGRM_SHARED_READS	1024
-#define DGRM_SHARED_IDLE	0.001
-static double	sharedEmptyAt[MAX_NET_DRIVERS];	// (review O1) when each driver's listening socket was last read empty // seat-shared: the listening sockets (the server's)
-static int		sharedReads;	// its reads (net_stats) // seat-shared: the listening sockets' reads
-static void ReadShared (int landriver, sys_socket_t acceptsock)
-{
-	struct qsockaddr	from;
-	int		length;
-	unsigned int	head;
-	qsocket_t	*s;
-	net_landriver_t	*driver = &net_landrivers[landriver];
-
-	int		reads = 0;
-	const double	now = Sys_DoubleTime ();
-
-	// QVR: (review O1) the socket found empty under DGRM_SHARED_IDLE ago: not read again (every client's
-	// Datagram_GetMessage came here: 16 players made 17 reads a frame, 16 of them empty); what came meanwhile waits in
-	// the system's buffer for the next read, within the next frame
-	if (now - sharedEmptyAt[landriver] < DGRM_SHARED_IDLE && now >= sharedEmptyAt[landriver])
-		return;
-	net_landriverlevel = landriver; // (dfunc: RoomHostRead's)
-
-	// (mpfix A5) DGRM_SHARED_READS a call at most: a flood as fast as it is read kept the server frame in this loop (the
-	// rest waits in the system's buffer for the next call, the next frame's at the latest)
-	while (1)
-	{
-		if (reads++ >= DGRM_SHARED_READS)
-			break;
-		sharedReads++;
-		if ((length = driver->Read (acceptsock, sharedBuffer, sizeof (sharedBuffer), &from)) <= 0)
-		{
-			sharedEmptyAt[landriver] = now;
-			break;
-		}
-		if (RoomHostRead (sharedBuffer, length, &from))
-			continue;
-		head = length >= 4 ? ((unsigned int) sharedBuffer[0] << 24) : 0;
-		if (length >= NET_HEADERSIZE && !(head & NETFLAG_CTL))
-		{
-			for (s = net_activeSockets; s; s = s->next)
-				if (s->qvrShared && s->landriver == landriver && driver->AddrCompare (&from, &s->addr) == 0)
-					break;
-			if (s)
-				QueuePush (&s->qvrIn, DGRM_QUEUE_CLIENT, sharedBuffer, length, &from);
-			continue; // (nobody's: a client gone)
-		}
-		QueuePush (&controlQueue[landriver], DGRM_QUEUE_CONTROL, sharedBuffer, length, &from);
-	}
-}
-
-// A connection's next datagram into packetBuffer -> its length (0 none, -1 an error)
-static int ReadDatagram (qsocket_t *sock, struct qsockaddr *from)
-{
-	if (!sock->qvrShared)
-		return sfunc.Read (sock->socket, (byte *)&packetBuffer, NET_DATAGRAMSIZE, from);
-	if (!sock->qvrIn.first) // (review O1: his queue's own first; the socket read when it is empty)
-		ReadShared (sock->landriver, sock->socket);
-	return QueuePop (&sock->qvrIn, (byte *)&packetBuffer, NET_DATAGRAMSIZE, from);
-}
-
-// QVR: (B23) joining by room code: the room's host asked of the room service from the joiner's socket -> qtrue, his
-// outside address in `host`; qfalse: m_return_reason says why (the console the whole of it)
-static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr *host)
-{
-	char	code[ROOM_CODE_LEN + 1];
-	struct qsockaddr	service;
-	struct qsockaddr	from;
-	const char	*name = RoomServiceName ();
-	unsigned int	nonce;
-	double	start, sent;
-	int		length;
-
-	if (!RoomCleanCode (typed, code))
-	{
-		Con_Printf ("\"%s\" is not a room code: a room code is %d letters (the host's Multiplayer > Host Game page "
-			"shows it)\n", typed, ROOM_CODE_LEN);
-		q_strlcpy (m_return_reason, "A room code is 6 letters", sizeof (m_return_reason));
-		return false;
-	}
-	if (!name[0])
-	{
-		Con_Printf ("No room service set (vr_mp_rendezvous): join by the host's IP address\n");
-		q_strlcpy (m_return_reason, "No room service set", sizeof (m_return_reason));
-		return false;
-	}
-	// (finding 6: looked up on a worker, waited for at most ROOM_JOIN_WAIT: a resolver with no network held the
-	// connect for its own timeout)
-	start = SetNetTime ();
-	while ((length = LookupAddr (name, ROOM_DEFAULT_PORT, &service, true)) == 0 && SetNetTime () - start < ROOM_JOIN_WAIT)
-		Sys_Sleep (5);
-	if (length != 1)
-	{
-		Con_Printf ("The room service %s was not found (no internet?): join by the host's IP address\n", name);
-		q_strlcpy (m_return_reason, "Room service not found", sizeof (m_return_reason));
-		return false;
-	}
-	Con_Printf ("Looking up room %s at %s...\n", code, name);
-	SCR_UpdateScreen ();
-	nonce = DgrmRandom (); // (finding 11: not guessable)
-	start = SetNetTime ();
-	sent = -1.0;
-	while (SetNetTime () - start < ROOM_JOIN_WAIT)
-	{
-		if (sent < 0 || net_time - sent >= 0.5)
-		{
-			RoomWrite (sock, ROOM_JOIN, code, nonce, NULL, ROOM_REQUEST, &service);
-			sent = net_time;
-		}
-		length = dfunc.Read (sock, net_message.data, net_message.maxsize, &from);
-		if (length <= 0)
-		{
-			Sys_Sleep (1);
-			continue;
-		}
-		if (length < ROOM_REPLY || !IsRoomPacket (net_message.data, length) || dfunc.AddrCompare (&from, &service) != 0)
-			continue;
-		if (RoomNonce (net_message.data) != nonce) // (finding 11: a BADVERSION too)
-			continue;
-		if (net_message.data[5] == ROOM_BADVERSION)
-		{
-			Con_Printf ("The room service %s speaks version %d, this game %d: join by the host's IP address\n", name,
-				net_message.data[18], ROOM_VERSION);
-			q_strlcpy (m_return_reason, "Room service: other version", sizeof (m_return_reason));
-			return false;
-		}
-		if (memcmp (net_message.data + 8, code, ROOM_CODE_LEN) != 0)
-			continue;
-		if (net_message.data[5] == ROOM_NOROOM)
-		{
-			Con_Printf ("No room %s at %s: check the code (a room ends 2 minutes after its game)\n", code, name);
-			q_strlcpy (m_return_reason, "No room with that code", sizeof (m_return_reason));
-			return false;
-		}
-		if (net_message.data[5] == ROOM_PEER)
-		{
-			RoomAddr (net_message.data, host);
-			Con_Printf ("Room %s: the host is %s\n", code, dfunc.AddrToString (host));
-			return true;
-		}
-	}
-	Con_Printf ("The room service %s does not answer: try again later, or join by the host's IP address\n", name);
-	q_strlcpy (m_return_reason, "Room service not answering", sizeof (m_return_reason));
-	return false;
-}
-
-static void NET_RoomCode_f (void)
-{
-	if (sv.active && svs.maxclients > 1) // (the port check: also without a code)
-		Con_Printf ("%s\n", NET_PortCheckText (false));
-	if (!room.code[0] || !sv.active)
-	{
-		Con_Printf ("No room code: %s\n", !sv.active || svs.maxclients < 2 ? "not hosting a multiplayer game"
-			: !Cvar_VariableValue ("vr_mp_room") ? "vr_mp_room is 0"
-			: !RoomServiceName ()[0] ? "no room service (vr_mp_rendezvous)" : "the room service has not answered yet");
-		return;
-	}
-	Con_Printf ("Room code: %s\n", room.code);
-	if (cls.state != ca_dedicated && Cmd_Argc () > 1 && !Q_strcmp (Cmd_Argv (1), "copy"))
-	{
-		if (SDL_SetClipboardText (room.code) == 0)
-			Con_Printf ("(copied to the clipboard)\n");
-	}
-}
-
-
-// QVR: (B23, tests) -natgateway <port>: every datagram of the IPv4 driver (the first LAN driver, both platforms) by way of
-// the multiplayer harness's NAT simulator on 127.0.0.1:<port> (Misc/quakevr/mp/mp_nat.py), the real address before it
-// in 6 bytes (IPv4 and port, network order) both ways; a datagram from anywhere else is dropped (only the NAT reaches
-// this game). The driver's Read and Write are wrapped at start-up (NatShim), so the drivers carry no test code.
-static struct
-{
-	struct qsockaddr	gateway;
-	int		(*read) (sys_socket_t socketid, byte *buf, int len, struct qsockaddr *addr);
-	int		(*write) (sys_socket_t socketid, byte *buf, int len, struct qsockaddr *addr);
-	byte	buffer[NET_DATAGRAMSIZE + 6];
-} nat;
-
-static int NatRead (sys_socket_t socketid, byte *buf, int len, struct qsockaddr *addr)
-{
-	struct qsockaddr	from;
-	int		ret, skipped;
-
-	for (skipped = 0; skipped < NET_EMPTY_READS; skipped++)
-	{
-		ret = nat.read (socketid, nat.buffer, sizeof (nat.buffer), &from);
-		if (ret <= 0)
-			return ret;
-		if (ret <= 6 || net_landrivers[0].AddrCompare (&from, &nat.gateway) != 0)
-			continue; // (an empty one skipped as the drivers' Read does; another sender's dropped)
-		memset (addr, 0, sizeof (*addr));
-		addr->qsa_family = AF_INET;
-		memcpy (&((struct sockaddr_in *) addr)->sin_addr, nat.buffer, 4);
-		memcpy (&((struct sockaddr_in *) addr)->sin_port, nat.buffer + 4, 2);
-		ret = q_min (ret - 6, len);
-		memcpy (buf, nat.buffer + 6, ret);
-		return ret;
-	}
-	return 0;
-}
-
-static int NatWrite (sys_socket_t socketid, byte *buf, int len, struct qsockaddr *addr)
-{
-	if (NET_LoopbackRefusesTo (addr)) // (the real destination's fence: the gateway's is loopback)
-		return len;
-	if (len < 0 || len > NET_DATAGRAMSIZE)
-		return nat.write (socketid, buf, len, addr);
-	memcpy (nat.buffer, &((struct sockaddr_in *) addr)->sin_addr, 4);
-	memcpy (nat.buffer + 4, &((struct sockaddr_in *) addr)->sin_port, 2);
-	memcpy (nat.buffer + 6, buf, len);
-	return nat.write (socketid, nat.buffer, len + 6, &nat.gateway) < 0 ? 0 : len;
-}
-
-static void NatShim (void)
-{
-	struct sockaddr_in	*gw = (struct sockaddr_in *) &nat.gateway;
-	int		i = COM_CheckParm ("-natgateway");
-
-	if (!i || i + 1 >= com_argc)
-		return;
-	memset (&nat.gateway, 0, sizeof (nat.gateway));
-	gw->sin_family = AF_INET;
-	gw->sin_addr.s_addr = htonl (INADDR_LOOPBACK);
-	gw->sin_port = htons ((unsigned short) Q_atoi (com_argv[i + 1]));
-	nat.read = net_landrivers[0].Read;
-	nat.write = net_landrivers[0].Write;
-	net_landrivers[0].Read = NatRead;
-	net_landrivers[0].Write = NatWrite;
-	Con_SafePrintf ("UDP: every datagram through the NAT simulator on 127.0.0.1:%s\n", com_argv[i + 1]);
-}
-
+#include "vr/iw/net_dgrm_rooms.c" // QVR: the random source, the shared server socket and its queues, the room service and the NAT simulator (DgrmRandom, ReadShared, Room*, NatShim) (moved out as it was)
 
 static char *StrAddr (struct qsockaddr *addr)
 {
@@ -958,7 +110,7 @@ static void NET_Ban_f (void)
 {
 	char	addrStr [32];
 	char	maskStr [32];
-	// QVR: (review S1) the console's only: a guest's `ban` is refused before it gets here (cmd.c, B28)
+	// QVR BEGIN: (review S1) the console's only: a guest's `ban` is refused before it gets here (cmd.c, B28); was: src_command or SV_ClientPrintf
 	void	(*print_fn)(const char *fmt, ...) FUNCP_PRINTF(1,2) = Con_Printf;
 
 	if (!sv.active)
@@ -966,6 +118,7 @@ static void NET_Ban_f (void)
 		Cmd_ForwardToServer ();
 		return;
 	}
+	// QVR END
 
 	switch (Cmd_Argc ())
 	{
@@ -1001,6 +154,7 @@ static void NET_Ban_f (void)
 #endif	// BAN_TEST
 
 
+// QVR BEGIN: (B2, B12b, B13) reliable messages in chunks, a window of them in flight, selective acks, resend timeouts
 // QVR: a reliable message goes out in chunks of at most DGRM_RELIABLE_CHUNK bytes (each its own UDP datagram, small
 // enough never to be IP-fragmented: NetQuake sent up to MAX_DATAGRAM, 64000 B, one lost fragment losing it all and some
 // routers dropping fragments), with up to DGRM_RELIABLE_WINDOW chunks in flight (NetQuake waited for each chunk's ack: a
@@ -1153,6 +307,7 @@ int Datagram_SendMessage (qsocket_t *sock, sizebuf_t *data)
 
 	return SendMessageNext (sock); // QVR: its first chunks, as many as the window takes
 }
+// QVR END
 
 
 qboolean Datagram_CanSendMessage (qsocket_t *sock)
@@ -1197,56 +352,9 @@ int Datagram_SendUnreliableMessage (qsocket_t *sock, sizebuf_t *data)
 }
 
 
-// QVR: (B13) the next reliable chunk in order taken into the message: 1 the message is whole (in net_message), -1 it
-// overflows (a broken peer)
-static int TakeChunk (qsocket_t *sock, const byte *data, unsigned int length, qboolean eom)
-{
-	sock->receiveSequence++;
-	if ((unsigned int) sock->receiveMessageLength + length > NET_MAXMESSAGE)
-	{
-		Con_Printf ("Reliable message too long\n");
-		sock->receiveMessageLength = 0;
-		return -1;
-	}
-	if (eom)
-	{
-		SZ_Clear (&net_message);
-		SZ_Write (&net_message, sock->receiveMessage, sock->receiveMessageLength);
-		SZ_Write (&net_message, data, length);
-		sock->receiveMessageLength = 0;
-		return 1;
-	}
-	Q_memcpy (sock->receiveMessage + sock->receiveMessageLength, data, length);
-	sock->receiveMessageLength += length;
-	return 0;
-}
+#include "vr/iw/net_dgrm_chunks.c" // QVR: the received reliable chunks taken in order or held, and their acks (TakeChunk, TakeHeldChunks, SendAck; B13 selective acks) (moved out as it was)
 
-// QVR: (B13) the held chunks next in order taken (selective acks, above): as TakeChunk
-static int TakeHeldChunks (qsocket_t *sock)
-{
-	int	slot, length, ret;
-
-	for (;;)
-	{
-		slot = sock->receiveSequence % DGRM_RELIABLE_WINDOW;
-		length = sock->heldLength[slot];
-		if (length <= 0)
-			return 0;
-		sock->heldLength[slot] = 0;
-		ret = TakeChunk (sock, sock->held[slot], (unsigned int) length, sock->heldEom[slot]);
-		if (ret)
-			return ret;
-	}
-}
-
-static void SendAck (qsocket_t *sock, unsigned int sequence, struct qsockaddr *to)
-{
-	packetBuffer.length = BigLong(NET_HEADERSIZE | NETFLAG_ACK);
-	packetBuffer.sequence = BigLong(sequence);
-	sfunc.Write (sock->socket, (byte *)&packetBuffer, NET_HEADERSIZE, to);
-	sock->qvrBytesOut += NET_HEADERSIZE; // QVR: (B13) the net HUD's
-}
-
+// QVR BEGIN: (B12b, B13, B20, B23) the chunk window and selective acks, the unreliable window, the shared socket's queue
 int	Datagram_GetMessage (qsocket_t *sock)
 {
 	unsigned int	length;
@@ -1470,6 +578,7 @@ int	Datagram_GetMessage (qsocket_t *sock)
 
 	return ret;
 }
+// QVR END
 
 
 static void PrintStats(qsocket_t *s)
@@ -1498,10 +607,12 @@ static void NET_Stats_f (void)
 		Con_Printf("receivedDuplicateCount     = %i\n", receivedDuplicateCount);
 		Con_Printf("shortPacketCount           = %i\n", shortPacketCount);
 		Con_Printf("droppedDatagrams           = %i\n", droppedDatagrams);
+		// QVR BEGIN: (B23, review O1) the shared socket's counts
 		Con_Printf("server queue drops         = %i\n", sharedQueueDrops); // QVR (B23)
 		Con_Printf("server socket reads        = %i\n", sharedReads); // QVR (review O1)
 		Con_Printf("server queue nodes         = %i made, %i kept\n", packetPoolAllocs, packetPoolCount); // QVR (review O2)
 		Con_Printf("out of window              = %i\n", outOfWindow); // QVR (review 2026-11-18, finding 2)
+		// QVR END
 	}
 	else if (Q_strcmp(Cmd_Argv(1), "*") == 0)
 	{
@@ -1536,7 +647,7 @@ static void NET_Stats_f (void)
 
 
 // recognize ip:port (based on ProQuake)
-// QVR: (review A8) the port goes to *port (0: none given) for that one address (GetAddrWithPort), no longer into
+// QVR BEGIN: (review A8) the port goes to *port (0: none given) for that one address (GetAddrWithPort), no longer into
 // net_hostport for the rest of the session (a favourite without a port was then asked at the last one joined)
 static char	strip_port_noport[MAX_QPATH]; /* array size as in Host_Connect_f() */ // seat-shared: an address parse's scratch
 static const char *Strip_Port (const char *host, int *port)
@@ -1566,6 +677,7 @@ static int GetAddrWithPort (const char *host, int port, struct qsockaddr *addr)
 		dfunc.SetSocketPort (addr, port);
 	return 0;
 }
+// QVR END
 
 
 static qboolean testInProgress = false;
@@ -1637,13 +749,13 @@ static void Test_f (void)
 	const char	*host;
 	int		n;
 	int		maxusers = MAX_SCOREBOARD;
-	int		port;
+	int		port; // QVR: (review A8) Strip_Port's port
 	struct qsockaddr sendaddr;
 
 	if (testInProgress)
 		return;
 
-	host = Strip_Port (Cmd_Argv(1), &port);
+	host = Strip_Port (Cmd_Argv(1), &port); // QVR: (review A8)
 
 	if (host && hostCacheCount)
 	{
@@ -1670,7 +782,7 @@ static void Test_f (void)
 			continue;
 
 		// see if we can resolve the host name
-		if (GetAddrWithPort(host, port, &sendaddr) != -1)
+		if (GetAddrWithPort(host, port, &sendaddr) != -1) // QVR: (review A8) was GetAddrFromName with net_hostport
 			break;
 	}
 
@@ -1773,13 +885,13 @@ static void Test2_f (void)
 {
 	const char	*host;
 	int		n;
-	int		port;
+	int		port; // QVR: (review A8) Strip_Port's port
 	struct qsockaddr sendaddr;
 
 	if (test2InProgress)
 		return;
 
-	host = Strip_Port (Cmd_Argv(1), &port);
+	host = Strip_Port (Cmd_Argv(1), &port); // QVR: (review A8)
 
 	if (host && hostCacheCount)
 	{
@@ -1805,7 +917,7 @@ static void Test2_f (void)
 			continue;
 
 		// see if we can resolve the host name
-		if (GetAddrWithPort(host, port, &sendaddr) != -1)
+		if (GetAddrWithPort(host, port, &sendaddr) != -1) // QVR: (review A8) was GetAddrFromName with net_hostport
 			break;
 	}
 
@@ -1903,10 +1015,12 @@ void Datagram_Shutdown (void)
 
 void Datagram_Close (qsocket_t *sock)
 {
+	// QVR BEGIN: (B23) the shared listening socket
 	if (sock->qvrShared) // QVR: (B23) the server's listening socket: not his to close
 		QueueClear (&sock->qvrIn);
 	else
 		sfunc.Close_Socket(sock->socket);
+	// QVR END
 }
 
 
@@ -1914,7 +1028,7 @@ void Datagram_Listen (qboolean state)
 {
 	int i;
 
-	// QVR: (the port check) a new hosting checked again (his router's forwards may have changed since)
+	// QVR BEGIN: (the port check) a new hosting checked again (his router's forwards may have changed since)
 	if (state && !room.listening)
 	{
 		room.probePort = 0;
@@ -1923,6 +1037,7 @@ void Datagram_Listen (qboolean state)
 			room.probeState = NET_PORTCHECK_WAITING;
 	}
 	room.listening = state;
+	// QVR END
 
 	for (i = 0; i < net_numlandrivers; i++)
 	{
@@ -1932,218 +1047,9 @@ void Datagram_Listen (qboolean state)
 }
 
 
-// QVR: (B15) seconds without a message from a connection after which a connect request of the same name from its
-// address on another port is that player back from a crash (his game sends moves every frame while it runs)
-#define QVR_GHOST_SILENCE 3.0
+#include "vr/iw/net_dgrm_control.c" // QVR: the connect requests' helpers: client keys, accepts, address cookies (SipHash), the control replies' budget, challenges (moved out as it was)
 
-// QVR: (B25) vr_mp_clientkey made up when empty (16 hex digits from the clock and this process; kept in the config, so
-// the same game after a crash and a restart sends the same)
-static void ClientKeyMade (void)
-{
-	char		key[24];
-	unsigned	a, b;
-
-	if (Cvar_VariableString ("vr_mp_clientkey")[0])
-		return;
-	a = DgrmRandom (); // (mpfix A12: the system's random source; the clock, rand() and stack addresses before)
-	b = DgrmRandom ();
-	q_snprintf (key, sizeof (key), "%08x%08x", a, b);
-	Cvar_Set ("vr_mp_clientkey", key);
-}
-
-// QVR: a connection's CCREP_ACCEPT (its first, and again for a duplicate request): the listening socket's port (a
-// NetQuake client switches to it), (B13) this server's network version (selective acks) and (review finding 2) the
-// first sequence of the server's channels to a client that sent his
-static void SendAccept (sys_socket_t acceptsock, const struct qsockaddr *to, const qsocket_t *sock)
-{
-	struct qsockaddr	self;
-
-	SZ_Clear(&net_message);
-	// save space for the header, filled in later
-	MSG_WriteLong(&net_message, 0);
-	MSG_WriteByte(&net_message, CCREP_ACCEPT);
-	dfunc.GetSocketAddr(acceptsock, &self);
-	MSG_WriteLong(&net_message, dfunc.GetSocketPort(&self));
-	MSG_WriteLong(&net_message, QVR_NET_VERSION);
-	if (sock->qvrSeeded)
-		MSG_WriteLong(&net_message, (int) sock->qvrFirstOut);
-	*((int *)net_message.data) = BigLong(NETFLAG_CTL | (net_message.cursize & NETFLAG_LENGTH_MASK));
-	dfunc.Write (acceptsock, net_message.data, net_message.cursize, (struct qsockaddr *) to);
-	SZ_Clear(&net_message);
-}
-
-// QVR: (mpfix A1) NetQuake gave a slot (and queued the serverinfo, resent for 300 s) to any CCREQ_CONNECT: 16 forged
-// ones filled a server, and one with a spoofed source made it send a victim the serverinfo window again and again. A
-// request now gets a slot only with a cookie this server made for its address and port (CCREP_CHALLENGE: smaller than
-// the request it answers), a keyed hash (SipHash-2-4, a key drawn once a run) of the address and the time in
-// QVR_COOKIE_PERIOD steps (this step's or the last's taken). Stateless: a forged request costs one small reply.
-#define QVR_COOKIE_PERIOD	10.0
-#define SIP_ROTL(x, b)	(((x) << (b)) | ((x) >> (64 - (b))))
-#define SIP_ROUND	do { v0 += v1; v1 = SIP_ROTL (v1, 13); v1 ^= v0; v0 = SIP_ROTL (v0, 32); v2 += v3; v3 = SIP_ROTL (v3, 16); \
-	v3 ^= v2; v0 += v3; v3 = SIP_ROTL (v3, 21); v3 ^= v0; v2 += v1; v1 = SIP_ROTL (v1, 17); v1 ^= v2; \
-	v2 = SIP_ROTL (v2, 32); } while (0)
-static unsigned long long	cookieKey[2];
-static qboolean	cookieKeyMade;
-
-static unsigned long long SipHash24 (const unsigned long long k[2], const byte *in, size_t len)
-{
-	unsigned long long	v0 = 0x736f6d6570736575ull ^ k[0], v1 = 0x646f72616e646f6dull ^ k[1];
-	unsigned long long	v2 = 0x6c7967656e657261ull ^ k[0], v3 = 0x7465646279746573ull ^ k[1];
-	unsigned long long	m, last = (unsigned long long) len << 56;
-	size_t	i, j;
-
-	for (i = 0; i + 8 <= len; i += 8)
-	{
-		for (m = 0, j = 0; j < 8; j++)
-			m |= (unsigned long long) in[i + j] << (8 * j);
-		v3 ^= m; SIP_ROUND; SIP_ROUND; v0 ^= m;
-	}
-	for (j = 0; i + j < len; j++)
-		last |= (unsigned long long) in[i + j] << (8 * j);
-	v3 ^= last; SIP_ROUND; SIP_ROUND; v0 ^= last;
-	v2 ^= 0xff; SIP_ROUND; SIP_ROUND; SIP_ROUND; SIP_ROUND;
-	return v0 ^ v1 ^ v2 ^ v3;
-}
-
-// the cookie for `addr` (its address and port) in time step `step` (never 0)
-static unsigned int ConnectCookie (const struct qsockaddr *addr, int step)
-{
-	char	text[NET_NAMELEN + 16];
-	int		len;
-
-	if (!cookieKeyMade)
-	{
-		cookieKey[0] = ((unsigned long long) DgrmRandom () << 32) | DgrmRandom ();
-		cookieKey[1] = ((unsigned long long) DgrmRandom () << 32) | DgrmRandom ();
-		cookieKeyMade = true;
-	}
-	len = q_snprintf (text, sizeof (text), "%s|%d", dfunc.AddrToString ((struct qsockaddr *) addr), step);
-	len = q_min (len, (int) sizeof (text) - 1);
-	return (unsigned int) SipHash24 (cookieKey, (const byte *) text, (size_t) q_max (len, 0)) | 1u;
-}
-
-// whether `cookie` is one ConnectCookie made for `addr` this step or the last
-static qboolean CookieValid (const struct qsockaddr *addr, unsigned int cookie)
-{
-	const int	step = (int) (net_time / QVR_COOKIE_PERIOD);
-
-	return cookie == ConnectCookie (addr, step) || cookie == ConnectCookie (addr, step - 1);
-}
-
-// QVR: (review A10) the replies to connectionless requests (server info, players, rules, rejects) are 5-10x their
-// requests and go to whatever address a request names: a reflector. Each source IP address (any port) has a byte budget
-// for them, CTL_REPLY_BURST, refilled at CTL_REPLY_RATE a second (a browser's refresh is a few hundred bytes); this
-// machine's own (127.0.0.1: the tests, `test`) has none. A table of slots by a keyed hash of the address (ConnectCookie's
-// key: no one can aim two addresses at one slot); a slot taken by another address starts full.
-#define CTL_REPLY_SLOTS	1024
-#define CTL_REPLY_BURST	8192.f
-#define CTL_REPLY_RATE	4096.f
-typedef struct
-{
-	unsigned int	tag; // the address's hash (0: never used)
-	float			bytes;
-	double			time;
-} ctlbudget_t;
-static ctlbudget_t	ctl_budget[CTL_REPLY_SLOTS]; // seat-shared: the server's control replies
-static int			ctl_budget_refused; // replies not sent (vr_net_ctlbudget) // seat-shared: the server's control replies
-
-static qboolean ControlReplyAllowed (const struct qsockaddr *to, int bytes)
-{
-	struct qsockaddr	ip = *to;
-	unsigned int		h;
-	ctlbudget_t			*b;
-
-	if (to->qsa_family == AF_INET && ((const struct sockaddr_in *) to)->sin_addr.s_addr == htonl (INADDR_LOOPBACK))
-		return true;
-	dfunc.SetSocketPort (&ip, 0);
-	h = ConnectCookie (&ip, 0); // (never 0)
-	b = &ctl_budget[h % CTL_REPLY_SLOTS];
-	if (b->tag != h)
-	{
-		b->tag = h;
-		b->bytes = CTL_REPLY_BURST;
-	}
-	else
-		b->bytes = q_min (CTL_REPLY_BURST, b->bytes + (float) (net_time - b->time) * CTL_REPLY_RATE);
-	b->time = net_time;
-	if (b->bytes < (float) bytes)
-	{
-		ctl_budget_refused++;
-		return false;
-	}
-	b->bytes -= (float) bytes;
-	return true;
-}
-
-// the control reply in net_message to `to`, within its address's budget (ControlReplyAllowed)
-static void ControlReply (sys_socket_t acceptsock, struct qsockaddr *to)
-{
-	if (ControlReplyAllowed (to, net_message.cursize))
-		dfunc.Write (acceptsock, net_message.data, net_message.cursize, to);
-}
-
-// vr_net_ctlbudget [selftest]: the replies refused so far; selftest: a source's budget spent, refused, refilled
-static void CtlBudget_f (void)
-{
-	struct qsockaddr	a, b2;
-	const double		was = net_time;
-	const int			refusedWas = ctl_budget_refused;
-	int					passed = 0, failed = 0, n = 0;
-	qboolean			ok;
-
-	Con_Printf ("vr_net_ctlbudget: %d control replies refused (budget %.0f bytes, %.0f a second, per address)\n",
-		ctl_budget_refused, CTL_REPLY_BURST, CTL_REPLY_RATE);
-	if (Cmd_Argc () < 2 || Q_strcmp (Cmd_Argv (1), "selftest") != 0)
-		return;
-#define CTL_CHECK(cond, what) do { ok = (cond); if (ok) passed++; else failed++; Con_Printf ("  %s: %s\n", ok ? "PASS" : "FAIL", what); } while (0)
-	for (net_landriverlevel = 0; net_landriverlevel < net_numlandrivers; net_landriverlevel++)
-		if (net_landrivers[net_landriverlevel].initialized)
-			break; // (the UDP driver: dfunc's SetSocketPort, AddrToString)
-	if (net_landriverlevel == net_numlandrivers)
-	{
-		Con_Printf ("vr_net_ctlbudget_selftest: 0 passed, 1 failed (no network driver)\n");
-		return;
-	}
-	memset (&a, 0, sizeof (a));
-	a.qsa_family = AF_INET;
-	((struct sockaddr_in *) &a)->sin_addr.s_addr = htonl (0xCB007105); // 203.0.113.5 (documentation range)
-	b2 = a;
-	dfunc.SetSocketPort (&a, 26000);
-	dfunc.SetSocketPort (&b2, 26001);
-	net_time = 1000000.0;
-	memset (ctl_budget, 0, sizeof (ctl_budget));
-	while (n < 1000 && ControlReplyAllowed (n & 1 ? &b2 : &a, 100))
-		n++;
-	CTL_CHECK (n == (int) (CTL_REPLY_BURST / 100), va ("a source's 100-byte replies until its budget is spent: %d (any port)", n));
-	net_time += 0.5;
-	CTL_CHECK (ControlReplyAllowed (&a, 2000) && !ControlReplyAllowed (&a, 200), "half a second later: half the rate back");
-	net_time += 10.0;
-	CTL_CHECK (ControlReplyAllowed (&a, (int) CTL_REPLY_BURST) && !ControlReplyAllowed (&a, 1), "later: the full budget, no more");
-	((struct sockaddr_in *) &b2)->sin_addr.s_addr = htonl (0xCB007106);
-	CTL_CHECK (ControlReplyAllowed (&b2, 4000), "another address: its own budget");
-	((struct sockaddr_in *) &b2)->sin_addr.s_addr = htonl (INADDR_LOOPBACK);
-	for (n = 0; n < 100 && ControlReplyAllowed (&b2, 1000); n++)
-		;
-	CTL_CHECK (n == 100, "this machine (127.0.0.1): no budget");
-#undef CTL_CHECK
-	memset (ctl_budget, 0, sizeof (ctl_budget));
-	net_time = was;
-	ctl_budget_refused = refusedWas;
-	Con_Printf ("vr_net_ctlbudget_selftest: %d passed, %d failed\n", passed, failed);
-}
-
-static void SendChallenge (sys_socket_t acceptsock, const struct qsockaddr *to)
-{
-	SZ_Clear(&net_message);
-	MSG_WriteLong(&net_message, 0);
-	MSG_WriteByte(&net_message, CCREP_CHALLENGE);
-	MSG_WriteLong(&net_message, (int) ConnectCookie (to, (int) (net_time / QVR_COOKIE_PERIOD)));
-	*((int *)net_message.data) = BigLong(NETFLAG_CTL | (net_message.cursize & NETFLAG_LENGTH_MASK));
-	dfunc.Write (acceptsock, net_message.data, net_message.cursize, (struct qsockaddr *) to);
-	SZ_Clear(&net_message);
-}
-
-// QVR: (B23) a datagram of the listening socket's that isn't a client's (in net_message: its length `len`, from `from`)
+// QVR BEGIN: (B23) a datagram of the listening socket's that isn't a client's (in net_message: its length `len`, from `from`)
 static qsocket_t *_Datagram_ControlRequest (sys_socket_t acceptsock, const struct qsockaddr *from, int len)
 {
 	struct qsockaddr clientaddr = *from;
@@ -2474,8 +1380,9 @@ static qsocket_t *_Datagram_ControlRequest (sys_socket_t acceptsock, const struc
 
 	return sock;
 }
+// QVR END
 
-// QVR: (B23) the listening socket read (its clients' datagrams queued for them), the host's room kept, then its other
+// QVR BEGIN: (B23) the listening socket read (its clients' datagrams queued for them), the host's room kept, then its other
 // datagrams answered until one is a new connection
 static qsocket_t *_Datagram_CheckNewConnections (void)
 {
@@ -2499,6 +1406,7 @@ static qsocket_t *_Datagram_CheckNewConnections (void)
 			return sock;
 	}
 }
+// QVR END
 
 qsocket_t *Datagram_CheckNewConnections (void)
 {
@@ -2516,7 +1424,7 @@ qsocket_t *Datagram_CheckNewConnections (void)
 }
 
 
-// QVR: (B13) the server browser's addresses (its favourites and recent servers, vr_serverbrowser.cpp), asked one by one
+// QVR BEGIN: (B13) the server browser's addresses (its favourites and recent servers, vr_serverbrowser.cpp), asked one by one
 // besides the broadcast: their resolved addresses (a reply from one of them is listed under the address he wrote), and
 // the last query's time (a reply's round trip: its ping); each LAN driver's own
 typedef struct
@@ -2678,6 +1586,7 @@ static void _Datagram_SearchForHosts (qboolean xmit)
 		}
 	}
 }
+// QVR END
 
 void Datagram_SearchForHosts (qboolean xmit)
 {
@@ -2691,7 +1600,7 @@ void Datagram_SearchForHosts (qboolean xmit)
 }
 
 
-// QVR: a connect request (CCREQ_CONNECT; `cookie`: the server's for this address, mpfix A1, 0 none yet)
+// QVR BEGIN: a connect request (CCREQ_CONNECT; `cookie`: the server's for this address, mpfix A1, 0 none yet)
 static void SendConnectRequest (sys_socket_t sock, struct qsockaddr *to, unsigned int firstOut, unsigned int cookie)
 {
 	SZ_Clear(&net_message);
@@ -2939,18 +1848,19 @@ ErrorReturn2:
 	}
 	return NULL;
 }
+// QVR END
 
 qsocket_t *Datagram_Connect (const char *host)
 {
 	qsocket_t *ret = NULL;
-	int port;
+	int port; // QVR: (review A8) Strip_Port's port
 
-	host = Strip_Port (host, &port);
+	host = Strip_Port (host, &port); // QVR: (review A8)
 	for (net_landriverlevel = 0; net_landriverlevel < net_numlandrivers; net_landriverlevel++)
 	{
 		if (net_landrivers[net_landriverlevel].initialized)
 		{
-			if ((ret = _Datagram_Connect (host, port)) != NULL)
+			if ((ret = _Datagram_Connect (host, port)) != NULL) // QVR: (review A8) the port given
 				break;
 		}
 	}
