@@ -15066,3 +15066,6 @@ amount. Damage should be 1.5x higher (after quad is applied), and push 1.5x high
 - Tests: vr_flat_kick_test 17/0 (was 13/1), vr_flat_kick_stomp_test 12/0, vr_flat_kick_jump_test 8/0, tunables_test 13/0,
   flatmelee_test 12/0. Scene `flatkick_quad`.
 - Not done: menu_paths.txt not refreshed for the two new Tunables rows (needs a game dump run).
+## tunablesdep (menuvis tree)
+
+Root cause of "renumbered tunables / edited headers or unity members do not rebuild": the ccache build (CMake default for clang-cl: a .d file via -clang:-MD -clang:-MF) got no .d on a cache hit, so Ninja recorded 0 header deps for every cached object (927 of 1043). CMakeLists.txt (QVR_CCACHE) now uses /showIncludes (deps=msvc), which ccache replays on a hit: ninja -t deps lists headers for all but 2 objects; editing a unity member (gu_ad_breakable) or tunables/vr_tunables_misc_2.hpp rebuilds its dependents (vr_tunables.cpp: its static_asserts then catch a stale table). First build after this change recompiles everything (new cache keys).
