@@ -14252,6 +14252,21 @@ correctly work in those situations, or only enable the dazzle pose when the huma
     the runner.
 - **92**: passes alone drawn (22/0 x3) but fails under `vr_mock_fast 2` ("two 6: pulled at 0.6 m/s: torn away after
   1.83 s ... within 2 s", 21/1), as qcidiom11 saw. Not bisected (out of budget): the drawn/undrawn difference is the lead.
+
+## Single-pass stereo on the Quest's GLES path (branch agent/questopt6d, 2026-12-01)
+
+- `vr_stereo_single 1` now runs on the Quest: the layers' views through GL_OES_texture_view (vr_stereo_single.cpp; the
+  refusal says what is missing). The world's array twins and the alias forms get multiview twins (gl_shaders.c
+  `GL_WorldArraysRegister`, the ported names): drawn without, the right eye showed the left eye's world under the ES
+  profile. A non-ported program drawn in the pass is counted in `vr_stereo_single_info`.
+- New: `vr_eye_direct` (Debug > Profiling and Memory > Eyes Straight Into Images; 1 default): 0 sends the Quest's eyes
+  through the post-process (single-pass's path) for the A/B. `vr_stereo_single_ran` (read-only): 1 when the last frame
+  ran single-pass (tests wait on it).
+- Test: `Misc/quakevr/stereo_single_es_test.sh` (5 checks: ES profile, Quest preset, paused fight, both eyes identical to
+  two-pass, every twin builds). selfchecks and stereo_targets pass.
+- Measured on the headset (QUEST_OPTIMISATIONS.md "Single-pass stereo on the Quest"): -0.7 ms GPU and -1.2 ms CPU in
+  ad_magna, +2 ms GPU in the hub and +1.4 in ad_tears against the shipped direct, foveated path; a black silhouette in
+  the hub's left eye on the device only. Left off. Next: multiview straight into an array swapchain with its foveation.
 ## kickmelee2: a kick's body hit is a punch's melee hit; the kick tests made stable (branch agent/kickmelee2, 2026-12-01)
 
 His words (words_1201v.md): kicks "should share the same code paths and interactions as other melee attacks such as
@@ -14310,3 +14325,60 @@ punches, but with the added effect of shoving enemies as they do now." (kickmele
   away". Tried: RagProp's undrawn bone from weapondrawnpose 36 instead of the nearest bone: no change (reverted). Lead for a
   fix: a downed tug whose body is dragged (stretch ~0, the joint well over its still pull) should count the drag, and the
   forearm's blow-up under a tug hold wants a speed cap; or judge case 6 drawn only.
+
+## kickmelee3: kick loose ends: the wall kick's dent check, the disarm test's two-weapon grunts, a 0-damage jump-kick hit (branch agent/kickmelee3, 2026-12-01)
+
+Follow-up to kickmelee and kickmelee2 (their Open lists). Game behaviour unchanged; tests and the kick's report.
+
+- **vr_flat_kick_hit_test 16/1 ("the kick on the wall is a melee hit"): a test miscount, not the game.** The wall kick always
+  struck (struck 1, its sound, a dent laid), but the check compared `decals::liveCount()` before and after, and the ring
+  drops its oldest and faded marks: since kickmelee2 the body kicks lay blood, which fades during the wall's series
+  (seen 8 -> 6, 4 -> 1). New `decals::laidCount()` (vr_decals.cpp: marks put in the ring since start-up plus those baked at
+  once; only grows); the wall check reads it. 5/5 runs 17/0 (was 3 of 5).
+- **vr_flat_kick_disarm_test "disarm counted, grunt still armed": two-weapon grunts.** `vr_agrunt_dual_chance` (0.25) gives
+  some spawned grunts a second gun; a disarm (VR_AG_DisarmBy -> VR_AG_DropHeld) drops the struck one and the other settles
+  into its first hand, so "no weapon since the blow" read it as armed. Not a double count: the game counted one disarm,
+  correctly. The test now counts weapons in hand (vr_ag_prop, vr_ag_prop2): disarmed = one fewer since the blow
+  ("weapons held 2 -> 1" printed); and it spawns one-weapon grunts (vr_agrunt_repl_dual and vr_agrunt_dual_chance 0 while
+  it runs, restored at the end): a two-weapon grunt holds its guns elsewhere, and its placed jumping kicks missed the body.
+- **The 0-damage jump-kick hit (landed, zone 2): its armour plates.** The first counted jumping kick (kick 5) met a grunt
+  wearing vr_agarmor plates (vr_ar_type 1, a random roll) on the chest: VR_AgArmor_Damage took the whole 4.5 (7.5 x the
+  torso's 0.6), health 30 -> 30, as it takes a punch's (the same T_Damage_VRMelee path). Correct, no fix. The report adds
+  `footAsked`, `footPlates`, `footPlated` (vr_ar_last_save when plated); the test prints them and checks "hurts it, or its
+  armour plates take the blow".
+- Files: `Quake/vr/vr_decals.cpp/.hpp`, `vr_flatkick.cpp/.hpp`, `vr_flatkick_disarm.cpp`, `Quake/game/vr_melee_bash.cpp`
+  (the report's fields), gview regenerated.
+- Tests: vr_flat_kick_disarm_test 30/0 in 23 of 24 runs (14 green in a row, then 9 of 10), vr_flat_kick_hit_test 17/0 x5,
+  vr_flat_kick_test 14/0, vr_flat_kick_jump_test 8/0, vr_flat_legsweep_test 23/0, agrunt 19 5/0, 60 6/0, 94 15/0.
+- Open: 1 run in 24 the jumping kicks 5 and 6 missed the body (travel 0, no foot melee hit) while still disarming, with
+  one-weapon grunts; its log was not kept (the run before had the same look with a two-weapon grunt: the foot ended 13 units
+  higher off him than the learnt jumping path). Lead: the jump's height at the blow against the calibration's (path.rise).
+## A downed tug survives the get-up's roll and counts a sliding body's drag (branch agent/agrunt92, 2026-12-01)
+
+- **The forearm's blow-up (8038 u/s): the get-up's roll over, not the hold.** Test 92 case 6 under `sv_random_seed 1`
+  (undrawn) repeats it every run: the knocked-down grunt falls off the ledge, lands, begins its get-up (lying the other way
+  up: `ragactive::rollOver` first) while your hand still holds its sword arm. rollOver set every part's velocity towards
+  the roll each frame from that part's own spin (and its motion round the edge it rolls over); on the held forearm, against
+  the hold's spring, that fed back on itself: 150, 540, 70, 2500, 570, 8000 u/s on alternate steps, then "left behind"
+  (73 units) and the tug "torn away". Now rollOver skips the limbs a hand holds or a throw pins (`heldLimbs` of the
+  Context's `held`: the tug holds are in it): the held arm follows the rolling body through its joints. Not changed:
+  `turnWhole` / `holdLevel` (the standing tug's stagger turns use turnWhole; no blow-up seen from them).
+- **The pull counted when the body slides.** `VR_AG_TugPull`: a downed tug counted only the stretch (hand to pelvis, flat)
+  until the arm was 5 cm out; a body dragged along with its weapon keeps its arm's length (stretch 0) while the hold
+  carries 120-270 N, so 0 N was counted and the tug either lost or won late (13 of 20 random-seed undrawn runs failed
+  "within 2 s": won after 2.2-4.4 s, one torn away). New `ragdolltug(g, pl, h, 18)`: the hand's pull out since it took
+  hold (m; flat, along its way out from the body then, all of it when the hand was over the body; box3d
+  `RagdollGrab::tugHandAt/tugHandOut`, set for both tug kinds). A downed tug now takes the larger of stretch and hold
+  force once the stretch or that pull out passes 5 cm. A still hand (travel 0) still counts only the stretch (the hold's
+  force alone carries the body's fall: "held still 0.4 s: it holds" passes as before).
+- **Drawn vs undrawn grip (kept; decision).** The mock's `weaponPoint` (agweapon) keeps reading the drawn weapon
+  (`disarmhull::weapon`, the hand goes where you see it) and the undrawn run, which has no drawn place, the server's. They
+  can't be made one cheaply: the drawn place comes from the arms' solve in the alias draw path (vr_hitreact_skin
+  relinkSkinned), which `VR_HeadlessView` doesn't run. For the downed sword the two differ by ~2 units (case 6 is now robust
+  to it); for a standing grunt's shotgun (test 92's first cases) by ~21 units (the server's prop place is not the posed
+  hand's). A headless arms solve would make undrawn runs match: BACKLOG candidate.
+- **Tests:** 92: undrawn 20/20 runs 22/0 (case 6 won after 0.29-0.47 s), drawn 3/3 22/0 (0.29-0.42 s), seed 1 undrawn
+  22/0 (was the blow-up every run). Files: vr_ragactive.cpp (rollOver), vr_box3d_ragparts.cpp (what 18, tugHandStart),
+  vr_box3d_internal.hpp, Quake/game/vr_armedgrunt_play.cpp (VR_AG_TugPull).
+- **agrunt batch** (run_baseline `--groups agrunt`): 229 PASS, 5 FAIL: 231 (its usual adpose reach rows), 82 / 202 / 237
+  (pass rerun; known batch flakes), 239 (ragfire revolver on its back, 0 shots: drawn, fails ~3 in 4 without this change too).

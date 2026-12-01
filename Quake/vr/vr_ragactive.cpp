@@ -409,9 +409,13 @@ void rollOver(const Parts& p, const Context& c, const glm::vec3& axis, float sig
     glm::vec3 pivot = pelvis + side * width;
     pivot.z = floor;
     const float g = 1.f - za::exp(-c.dt / 0.05f);
+    // (Not a limb a hand holds: its own spin set towards the roll's every frame, against the hold's spring on a light part,
+    // fed back on itself; a downed grunt rolling over, its sword arm held in a tug, flung its forearm to 8000 u/s and the
+    // hold tore off. The held limb follows the rolling body through its joints.)
+    const za::U32 held = heldLimbs(*p.rig, p.count, c.held);
     for(int b = 0; b < p.count; b++)
     {
-        if(cut(p, b) || p.rig->bones[b].joint == ragdoll::Joint::Loose)
+        if(cut(p, b) || p.rig->bones[b].joint == ragdoll::Joint::Loose || (held & (1u << b)) != 0u)
         {
             continue;
         }

@@ -144,6 +144,9 @@ void atlas_f();
 
 // Decals on the walls (vr_memstats).
 [[nodiscard]] int liveCount();
+// Marks laid since start-up (into the ring or baked at once): only grows, unlike liveCount, which the ring's oldest
+// and faded marks leave (a test's "a mark was laid": vr_flat_kick_hit_test's wall dent).
+[[nodiscard]] long long laidCount();
 
 // A save: the live marks on the static world not among the permanent layer's stamps (as they settle), into `out`.
 void liveStamps(za::Vector<permdecals::Stamp>& out);

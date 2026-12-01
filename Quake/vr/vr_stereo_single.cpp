@@ -82,6 +82,7 @@ constexpr GLuint viewsBinding = 5;
 struct State
 {
     int support = -1; // -1 not checked yet, 0 no, 1 yes
+    const char* unsupported = "no GL_OVR_multiview2"; // why not (support 0)
     MultiviewFn multiview = nullptr;
     TextureViewFn textureView = nullptr;
 
@@ -129,11 +130,13 @@ bool supported()
     state.support = 0;
     GLint count = 0;
     glGetIntegerv(GL_NUM_EXTENSIONS, &count);
-    bool found = false, multisample = false, parallelKhr = false, parallelArb = false;
+    bool found = false, multisample = false, parallelKhr = false, parallelArb = false, viewsOes = false, viewsExt = false;
     for(GLint i = 0; i < count; i++)
     {
         const auto* name = reinterpret_cast<const char*>(GL_GetStringiFunc(GL_EXTENSIONS, static_cast<GLuint>(i)));
         found = found || (name && !ZA_STRCMP(name, "GL_OVR_multiview2"));
+        viewsOes = viewsOes || (name && !ZA_STRCMP(name, "GL_OES_texture_view"));
+        viewsExt = viewsExt || (name && !ZA_STRCMP(name, "GL_EXT_texture_view"));
         multisample = multisample || (name && !ZA_STRCMP(name, "GL_EXT_multiview_texture_multisample"));
         parallelKhr = parallelKhr || (name && !ZA_STRCMP(name, "GL_KHR_parallel_shader_compile"));
         parallelArb = parallelArb || (name && !ZA_STRCMP(name, "GL_ARB_parallel_shader_compile"));
@@ -157,13 +160,20 @@ bool supported()
     if(found)
     {
         state.multiview = reinterpret_cast<MultiviewFn>(SDL_GL_GetProcAddress("glFramebufferTextureMultiviewOVR"));
-        // (Not under -glescompat: ES 3.2 has no texture views. The Quest's multiview draws into the OpenXR swapchain's
-        // array layers directly: C4.)
-        state.textureView =
-            VR_GLESForm(VR_GLES_FORM_VIEWS) ? nullptr : reinterpret_cast<TextureViewFn>(SDL_GL_GetProcAddress("glTextureView"));
+        // The layers' texture views: OpenGL 4.3's glTextureView; ES 3.2 has none in its core, but the Quest 3's Adreno
+        // offers GL_OES_texture_view (the same call and rules, immutable storage: the arrays are; questopt6d). Under
+        // -glescompat the PC's driver lists neither ES extension: two-pass there unless `-glesdebug keep:views`.
+        const char* viewFn = !VR_GLESForm(VR_GLES_FORM_VIEWS) ? "glTextureView"
+                             : viewsOes                       ? "glTextureViewOES"
+                             : viewsExt                       ? "glTextureViewEXT"
+                                                              : nullptr;
+        state.textureView = viewFn ? reinterpret_cast<TextureViewFn>(SDL_GL_GetProcAddress(viewFn)) : nullptr;
         state.support = state.multiview && state.textureView ? 1 : 0;
+        state.unsupported = !state.multiview ? "no glFramebufferTextureMultiviewOVR"
+                                             : "no texture views (glTextureView, GL_OES/EXT_texture_view)";
     }
-    Con_DPrintf("VR: single-pass stereo (GL_OVR_multiview2) %s\n", state.support ? "available" : "not available");
+    Con_Printf("VR: single-pass stereo (GL_OVR_multiview2) %s%s%s\n", state.support ? "available" : "not available",
+        state.support ? "" : ": ", state.support ? "" : state.unsupported);
     return state.support == 1;
 }
 
@@ -517,7 +527,7 @@ bool wanted(int samples)
     }
     if(!supported())
     {
-        state.reason = "no GL_OVR_multiview2";
+        state.reason = state.unsupported;
         return false;
     }
     if(samples > 1 && !state.storageMultisample)
@@ -625,6 +635,10 @@ void endEye()
 
 void endFrame()
 {
+    if((vr_stereo_single_ran.value != 0.f) != state.active)
+    {
+        Cvar_SetROM(vr_stereo_single_ran.name, state.active ? "1" : "0"); // (read-only to the console)
+    }
     state.active = false;
     state.captured = false;
     state.viewReady = false;
