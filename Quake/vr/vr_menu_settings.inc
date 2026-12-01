@@ -740,8 +740,7 @@ int aaRowsState()
         row(opt::vr_dynres_min_fight).advanced(),
         dynresMaxSlider().advanced(),
         byMode(row(opt::vr_upscale), row(opt::vr_flat_upscale)),
-        byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness).unavailableBecause(
-            dlssOn ? "FSR and NIS only: DLSS enlarges the view itself while Upscaling is DLSS." : nullptr)),
+        byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness)), // (dlsssharpen: on DLSS's output too)
         row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlss::unavailableReason()), // (TEMPORAL.md 9a.7)
         row(opt::vr_flat_dlss_fg).flatOnly().unavailableBecause(dlssfg::unavailableReason()), // (TEMPORAL.md 9b)
         row(opt::vr_foveated).unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),

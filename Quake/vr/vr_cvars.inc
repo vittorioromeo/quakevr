@@ -2851,7 +2851,7 @@ QVR_CVAR(vr_flat_taa, "0", CVAR_ARCHIVE)               // flat-screen temporal a
 // The window's render scale (flatscale; vr_upscale.cpp, R_WarpScaleView): its 3D view drawn at this scale a side (0.25 .. 2; above 1 its scene targets are made larger) and brought to the window by vr_flat_upscale; the HUD and menus at the window's size. Replaced Ironwail's r_scale (an old r_scale N: 1/N with Nearest, configVersion 227).
 QVR_CVAR(vr_flat_render_scale, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_upscale, "1", CVAR_ARCHIVE)           // ... the upscale (vr_upscale's choices): 0 bilinear, 1 AMD FSR 1, 2 NVIDIA Image Scaling, 3 nearest (pixelated)
-QVR_CVAR(vr_flat_upscale_sharpness, "0.5", CVAR_ARCHIVE) // ... its sharpening (FSR, NIS), 0 none .. 1 most
+QVR_CVAR(vr_flat_upscale_sharpness, "0.5", CVAR_ARCHIVE) // ... its sharpening (FSR, NIS; DLSS: RCAS on its output), 0 none .. 1 most
 // NVIDIA Reflex in flat-screen play (vr_reflex.cpp, vr_d3dbridge.cpp; TEMPORAL.md 9a): 0 off, 1 on, 2 on + boost (the GPU's clocks kept up). On: the window presents through a D3D12 flip swapchain (to the session's end; vr_d3dbridge.cpp), NVAPI's sleep mode limits the frames (host_maxfps's interval) and its markers measure the latency (vr_reflex_stats). Not in VR.
 QVR_CVAR(vr_flat_reflex, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_nvidia_force_unavailable, "0", 0)           // tests: NVIDIA Reflex / DLSS unavailable for a forced reason on any machine: 1 not an NVIDIA card, 2 no GL_EXT_memory_object_win32 / semaphore_win32, 3 no nvapi64.dll, 4 NVAPI failing (Reflex), 5 no nvngx_dlss.dll, 6 no DLSS module (DLSS), 7 no nvngx_dlssg.dll, 8 a card without frame generation (Frame Generation) (0 off)

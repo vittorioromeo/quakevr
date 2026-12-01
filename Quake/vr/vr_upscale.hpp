@@ -41,7 +41,8 @@ struct Lens
 void releaseTargets();
 
 // flatscale: the window's own (vr_flat_render_scale, vr_flat_upscale, vr_flat_upscale_sharpness; R_WarpScaleView
-// calls VR_FlatUpscaling, VR_FlatUpscaleSource, VR_FlatUpscaleResolve). init: the scale's callback (the window's
+// calls VR_FlatUpscaling, VR_FlatUpscaleSource, VR_FlatUpscaleResolve; under DLSS, RCAS alone on its full-size output
+// at vr_flat_upscale_sharpness: dlsssharpen). init: the scale's callback (the window's
 // targets made again when they must grow). sceneTargetFactor: the size over vid's the window's scene targets are made
 // at (1, or the scale above 1). flatViewScale: the scale the window's view is drawn at (within its targets).
 void init();
@@ -55,6 +56,7 @@ struct FlatResolveStats
     unsigned count = 0;
     int mode = 0; // upscaling's (0 Bilinear, 1 FSR, 2 NIS)
     int srcWidth = 0, srcHeight = 0, dstWidth = 0, dstHeight = 0;
+    unsigned sharpens = 0; // of `count`: DLSS's output sharpened at its own size (dlsssharpen; vr_dlss_test)
 };
 [[nodiscard]] FlatResolveStats flatResolveStats(int seat);
 
