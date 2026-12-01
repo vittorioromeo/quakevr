@@ -770,6 +770,7 @@ void test_f()
     auto* bones       = reinterpret_cast<boneinfo_t*>(reinterpret_cast<byte*>(hdr) + hdr->boneinfo);
     for (int i = 0; i < boneCount; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.strcpy): short literals into a name buffer
         ZA_STRCPY(bones[i].name, i % 4 == 0 ? "hand_l" : i % 4 == 1 ? "upperarm_r" : i % 4 == 2 ? "chest" : "thigh_r");
     }
     float parts[4], expected[4];

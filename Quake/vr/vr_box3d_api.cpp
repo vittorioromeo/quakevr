@@ -221,6 +221,7 @@ edict_t* spawnClass(const char*      classname,
     {
         char*     copy = nullptr;
         const int str  = PR_AllocString(static_cast<int>(ZA_STRLEN(text)) + 1, &copy);
+        // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.strcpy): copy: allocated strlen + 1
         ZA_STRCPY(copy, text);
         return str;
     };

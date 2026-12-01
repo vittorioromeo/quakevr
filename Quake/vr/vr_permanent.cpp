@@ -392,6 +392,7 @@ int spawnEntry(const Entry& en)
     {
         char* copy     = nullptr;
         e->v.classname = PR_AllocString(static_cast<int>(ZA_STRLEN(classname)) + 1, &copy);
+        // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.strcpy): copy: allocated strlen + 1
         ZA_STRCPY(copy, classname);
     }
     if (!box3d::runLiveSpawn(e, fn))

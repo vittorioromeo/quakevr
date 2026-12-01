@@ -107,7 +107,6 @@ Quake/vr/vr_bodycal.cpp cppcoreguidelines-interfaces-global-init 1
 Quake/vr/vr_bodycal.cpp readability-simplify-boolean-expr 1
 Quake/vr/vr_bodytrack_xr.cpp bugprone-invalid-enum-default-initialization 2
 Quake/vr/vr_box3d.cpp misc-unused-using-decls 1
-Quake/vr/vr_box3d_api.cpp clang-analyzer-security.insecureAPI.strcpy 1
 Quake/vr/vr_box3d_api.cpp misc-unused-parameters 1
 Quake/vr/vr_box3d_api.cpp readability-simplify-boolean-expr 2
 Quake/vr/vr_box3d_climb.cpp misc-unused-parameters 1
@@ -157,7 +156,6 @@ Quake/vr/vr_crates.cpp readability-make-member-function-const 1
 Quake/vr/vr_crtheap.c bugprone-macro-parentheses 1
 Quake/vr/vr_crtheap.c bugprone-reserved-identifier 13
 Quake/vr/vr_crtheap.c readability-use-concise-preprocessor-directives 1
-Quake/vr/vr_crtheap_info.c clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling 5
 Quake/vr/vr_crtheap_info.c readability-use-concise-preprocessor-directives 2
 Quake/vr/vr_cvars.cpp bugprone-macro-parentheses 3
 Quake/vr/vr_cvars.cpp readability-container-contains 2
@@ -309,7 +307,6 @@ Quake/vr/vr_modelkeep.cpp readability-redundant-declaration 1
 Quake/vr/vr_modelkeep.cpp readability-simplify-boolean-expr 1
 Quake/vr/vr_modelload.cpp modernize-use-nullptr 14
 Quake/vr/vr_modelload.cpp readability-inconsistent-ifelse-braces 2
-Quake/vr/vr_modelmetadata.cpp clang-analyzer-security.insecureAPI.strcpy 1
 Quake/vr/vr_modelmetadata.hpp readability-inconsistent-declaration-parameter-name 2
 Quake/vr/vr_modelwatch.cpp readability-container-contains 2
 Quake/vr/vr_motion.cpp readability-redundant-declaration 3
@@ -343,7 +340,6 @@ Quake/vr/vr_pbr.cpp cppcoreguidelines-no-malloc 1
 Quake/vr/vr_pbr.cpp readability-inconsistent-ifelse-braces 1
 Quake/vr/vr_pbr.cpp readability-simplify-boolean-expr 1
 Quake/vr/vr_permanent.cpp clang-analyzer-security.ArrayBound 1
-Quake/vr/vr_permanent.cpp clang-analyzer-security.insecureAPI.strcpy 1
 Quake/vr/vr_permanent.cpp readability-redundant-declaration 1
 Quake/vr/vr_permdecals.cpp bugprone-inc-dec-in-conditions 1
 Quake/vr/vr_physics_water.cpp readability-redundant-declaration 2
