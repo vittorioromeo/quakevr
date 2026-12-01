@@ -14950,3 +14950,27 @@ B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` p
 - iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
 - Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
   music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.
+
+## quadkick: Quad Damage scales the kick harder (branch agent/quadkick, 2026-12-01)
+
+His words (words_1201flat3 item 5): "make the kick damage scale a bit harder with quad damage on? And also the physics push
+amount. Damage should be 1.5x higher (after quad is applied), and push 1.5x higher too. Make these customizable".
+- With quad on (super_damage_finished > time), the flat kick's damage asked is times `vr_flat_kick_quad_damage` (1.5) and
+  its push times `vr_flat_kick_quad_push` (1.5) (VR_FlatShove's kick branch, vr_melee_bash.cpp VR_FlatKick_QuadMul).
+  T_Damage's quad x4 still applies to the damage, so a quad kick deals 6x a plain one; the push feeds the stagger/knockdown
+  launch, the ragdoll and the props (vr_flat_blow_prop_speed times it). Jumping kicks get it on top of their own numbers.
+  Debug > Tunables > Front Kick: Game: Quad Damage / Quad Push. The headset has no kick (VR_FlatKick is flat play only).
+- Stomp (kickstomp): it applies too. The stomp is the kick key looking down, so the key's quad extra goes on its punch-sized
+  damage (r.punch already has the punch's vr_quad_melee_damage; T_Damage's x4 on top); StompReport.quad shows it. A stomp
+  has no push.
+- vr_flat_kick_test's knockdown-chance check (13/1 on origin/next, kick 0.388 vs want 0.413): a test baseline, not a game
+  regression. The test averaged GameReport.chance over all 16 kicks, but a kick whose own stagger already toppled the grunt
+  (its vr_knockdown 1 before VR_Knockdown_Try, which then returns before setting the chance) never rolls; the report kept
+  the last chance (0 at the series' start, the push series runs vr_knockdown 0), so one stale 0 pulled the mean to 0.388.
+  Measured: 5-7 of 16 kicks topple before the roll, every shove rolls (the kick falls more often, as meant). The test
+  now clears the chance before each blow and averages over the blows that rolled (at least half of each required).
+- vr_flat_kick_test series 5 (after the blow states): a fresh grunt, quad on (the field set, 30 s; cleared at the end), a
+  kick: damage asked 3.00 vs 2.00, push 1.51 vs 1.01, the grunt killed (plain kick: 13 lost of 30). 3 new checks.
+- Tests: vr_flat_kick_test 17/0 (was 13/1), vr_flat_kick_stomp_test 12/0, vr_flat_kick_jump_test 8/0, tunables_test 13/0,
+  flatmelee_test (see report). Scene `flatkick_quad`.
+- Not done: menu_paths.txt not refreshed for the two new Tunables rows (needs a game dump run).
