@@ -814,16 +814,22 @@ extern "C" void VR_BrushTransform(const entity_t* e, float matrix[16])
     applyPost(e, net, matrix);
 }
 
-extern "C" int VR_BrushDrawOffset(const entity_t* e, float out[3])
+// A brush entity drawn off its origin (a networked model_offset: the rerelease's func_explode as a prop, its submodel
+// drawn round its middle): its bounds for culling, the sphere it turns in round its origin (R_GetEntityBounds).
+extern "C" int VR_BrushOffsetBounds(const entity_t* e, float mins[3], float maxs[3])
 {
-    const client::EntityVr* net = networkData(e);
+    const client::EntityVr* net = e->model && e->model->type == mod_brush ? networkData(e) : nullptr;
     if(!net || net->offset == glm::vec3{0.f})
     {
         return 0;
     }
-    out[0] = net->offset.x;
-    out[1] = net->offset.y;
-    out[2] = net->offset.z;
+    const glm::vec3 lo = geom::vec(e->model->mins) + net->offset, hi = geom::vec(e->model->maxs) + net->offset;
+    const float r = glm::length(glm::max(glm::abs(lo), glm::abs(hi))) * VR_EntityScale(e);
+    for(int i = 0; i < 3; i++)
+    {
+        mins[i] = e->origin[i] - r;
+        maxs[i] = e->origin[i] + r;
+    }
     return 1;
 }
 
