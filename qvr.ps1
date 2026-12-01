@@ -19,6 +19,10 @@ prompt, nothing to install beyond Visual Studio's "C++ Clang tools for Windows" 
   qvr mode    [flat|vr]                     show or set the default mode for run and br
   qvr default [config]                      show or set the default configuration (release unless set)
   qvr basedir [path]                        show or set the game folder (default: Steam's Quake folder)
+  qvr compdb [config]                       compile_commands.json at the repository root for clangd (VS Code) and
+                                            clang-tidy: every source file its own entry (the preset compdb: no unity
+                                            groups, no precompiled header); with a config, that preset's own export.
+                                            configure, build and rebuild refresh it too (QVR_COMPDB=0: not them)
 
 A run: in the game folder, "-basedir <it> -game quakevr", -flatscreenmode in flat mode
 (none in VR mode), the console log (-condebug into build/win-<config>/qconsole.log) streamed here until the game exits,
@@ -36,7 +40,7 @@ Shorter commands: dot-source Misc/quakevr/qvr_profile.ps1 in your $PROFILE (the 
 commands and configurations, and qb, qr, qbr).
 
 .PARAMETER Command
-build, run, br, rebuild, clean, configure, configs, mode, default, basedir, help.
+build, run, br, rebuild, clean, configure, configs, compdb, mode, default, basedir, help.
 
 .PARAMETER Config
 A CMakePresets.json preset (tab completes). The default: "qvr default", else release. For mode: flat or vr; for
@@ -89,7 +93,7 @@ The debug build in VR on the mock headset, hidden, quitting once e1m1 has loaded
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('build', 'run', 'br', 'rebuild', 'clean', 'configure', 'configs', 'mode', 'default', 'basedir', 'help')]
+    [ValidateSet('build', 'run', 'br', 'rebuild', 'clean', 'configure', 'configs', 'compdb', 'mode', 'default', 'basedir', 'help')]
     [string]$Command = 'help',
 
     [Parameter(Position = 1)]
@@ -240,6 +244,16 @@ function Invoke-Configure([string]$cfg, [bool]$fresh) {
     $out | Where-Object { $_ -match 'warning|QVR' } | Out-Host
 }
 
+# compile_commands.json at the repository root, where clangd finds it for every file (Misc/quakevr/compile_db.py: the
+# preset compdb's per-file entries, or $preset's own export). A failure only warns: the build itself is what counts.
+function Update-CompileDb([string]$preset = 'compdb') {
+    $out = @(& python (Join-Path $Root 'Misc\quakevr\compile_db.py') --preset $preset 2>&1)
+    if ($LASTEXITCODE -ne 0) { $out | Out-Host; Write-Qvr "compile_commands.json not refreshed ($preset)" 'Yellow'; return $false }
+    Write-Qvr "$($out[-1])"
+    return $true
+}
+function Update-CompileDbAfter() { if ($env:QVR_COMPDB -ne '0') { [void](Update-CompileDb) } }
+
 function Invoke-Build([string]$cfg, [bool]$cleanFirst) {
     if (Test-NeedsConfigure $cfg) { Invoke-Configure $cfg $false }
     $sw = [Diagnostics.Stopwatch]::StartNew()
@@ -255,6 +269,7 @@ function Invoke-Build([string]$cfg, [bool]$cleanFirst) {
     $secs = '{0:N1}' -f $sw.Elapsed.TotalSeconds
     if ($script:buildRc -ne 0) { Stop-Qvr "BUILD FAILED ($cfg, exit $($script:buildRc), $secs s)" 1 }
     Write-Qvr "built $cfg in $secs s: build\win-$cfg\ironwail.exe" 'Green'
+    Update-CompileDbAfter
 }
 
 # --- the game folder ---
@@ -407,10 +422,14 @@ switch ($Command) {
     }
 }
 
+if ($Command -eq 'compdb') {
+    $p = 'compdb'; if ($Config) { $p = Resolve-Config $Config $settings }
+    if (Update-CompileDb $p) { exit 0 } else { exit 1 }
+}
 $cfg = Resolve-Config $Config $settings
 $script:CMake = Find-CMake
 switch ($Command) {
-    'configure' { Invoke-Configure $cfg ([bool]$Fresh); Write-Qvr "configured $cfg" 'Green'; exit 0 }
+    'configure' { Invoke-Configure $cfg ([bool]$Fresh); Write-Qvr "configured $cfg" 'Green'; Update-CompileDbAfter; exit 0 }
     'build' { Invoke-Build $cfg $false; exit 0 }
     'rebuild' { Invoke-Build $cfg $true; exit 0 }
     'clean' {

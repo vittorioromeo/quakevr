@@ -230,6 +230,24 @@ if (QVR_WINCLANG)
 		"${CMAKE_CURRENT_SOURCE_DIR}/Windows/curl/lib/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/zlib/x64/*.dll"
 		"${CMAKE_CURRENT_SOURCE_DIR}/Quake/vr/external/steamaudio/lib/windows-x64/phonon.dll")
 	list(APPEND QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Quake/ironwail.pak")
+	# NVIDIA's DLSS runtime for development runs (docs/vr-port/TEMPORAL.md: NGX finds nvngx_dlss.dll, and the frame
+	# generation's nvngx_dlssg.dll, next to the exe): the DLSS SDK's x64 release DLLs, when a copy of the SDK is on this
+	# machine (QVR_DLSS_SDK: the cache or the environment; else C:/OHWorkspace/tools/DLSS, the 310.9.16 tag). Never
+	# shipped: Windows/package-quakevr.ps1 leaves nvngx_* out (Setup's optional "NVIDIA DLSS" component downloads it).
+	if (NOT QVR_DLSS_SDK AND DEFINED ENV{QVR_DLSS_SDK})
+		set(QVR_DLSS_SDK "$ENV{QVR_DLSS_SDK}")
+	endif()
+	if (NOT QVR_DLSS_SDK AND EXISTS "C:/OHWorkspace/tools/DLSS/lib/Windows_x86_64/rel")
+		set(QVR_DLSS_SDK "C:/OHWorkspace/tools/DLSS")
+	endif()
+	set(QVR_DLSS_SDK "${QVR_DLSS_SDK}" CACHE PATH "The NVIDIA DLSS SDK (its lib/Windows_x86_64/rel DLLs are copied beside the exe for development runs; empty: none)")
+	file(GLOB QVR_DLSS_RUNTIME "${QVR_DLSS_SDK}/lib/Windows_x86_64/rel/nvngx_dlss*.dll")
+	if (QVR_DLSS_SDK AND QVR_DLSS_RUNTIME)
+		list(APPEND QVR_RUNTIME_DLLS ${QVR_DLSS_RUNTIME})
+		message(STATUS "Quake VR: DLSS runtime from ${QVR_DLSS_SDK} (development runs only; never packaged)")
+	else()
+		message(STATUS "Quake VR: no DLSS SDK (QVR_DLSS_SDK): DLSS needs nvngx_dlss.dll beside the exe")
+	endif()
 	add_custom_command(TARGET ironwail POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${QVR_RUNTIME_DLLS} $<TARGET_FILE_DIR:ironwail>
 		VERBATIM)

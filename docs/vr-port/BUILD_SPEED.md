@@ -1931,3 +1931,40 @@ The kit (build.sh, run.ps1/run.sh, eval, HANDOFF/README) is shared with the live
 coordinator after this lands (scratch/msbuildout_kit.md in the branch's worktree has each replacement). Left on
 purpose: the installer's .NET build (Installer/*.sln, Directory.Build.props: the .NET SDK's own MSBuild, not the C++
 projects), and the history above (timings and notes that name the old projects).
+
+### clangd and compile_commands.json (agent/msbuildout, his ask 2026-12-01: "clangd errors in VSCode")
+
+Every Windows preset exports `compile_commands.json` into its own folder (CMAKE_EXPORT_COMPILE_COMMANDS, set on release
+and inherited). The one clangd reads is a copy at the **repository root** (git-ignored; clangd finds it for every file
+under the root, no `--compile-commands-dir` needed; his .vscode/settings.json has no clangd arguments that would point
+elsewhere). It comes from the preset **compdb** (configure only: QVR_GAME_UNITY=0, QVR_PCH=OFF), so every real source
+has its own entry: each Quake/game/*.cpp (not only the unity groups' gu_*.cpp), the engine's C files and the VR files
+without a precompiled header to load (clangd can't use clang-cl's .pch); /WX is dropped. Headers get their command from
+the nearest source (clangd's own interpolation). Written by `Misc/quakevr/compile_db.py` (only what changed is
+reconfigured; the build's qvr_buildver.h generated, nothing compiled), and by qvr.ps1: `qvr compdb [config]` (a config:
+that preset's own export instead), and after every `qvr configure`, `qvr build` and `qvr rebuild` (QVR_COMPDB=0: not
+those). A new source file joins at the next refresh (the preset's globs are CONFIGURE_DEPENDS).
+
+Check (VS 2026's clangd 22, `clangd --check-locations=false --check=<file>` from the root; errors as clangd counts them):
+
+| file | no database (before) | root database (after) |
+|---|---|---|
+| Quake/vr/vr_hands.cpp | 21 | 0 |
+| Quake/sv_phys.c | 0 (warnings only) | 0 |
+| Quake/game/combat.cpp (a unity member) | 21 | 0 |
+| Quake/vr/vr_hands.hpp | 21 | 0 |
+
+(Without `--check-locations=false`, clangd's per-token self-test also counts its own SwapBinaryOperands tweak failures
+as "errors" (732 on combat.cpp): not diagnostics, and not something an editor shows.)
+
+### DLSS runtime beside the CMake exe (agent/msbuildout, his ask 2026-12-01: "qvr run: the DLSS dlls are not found")
+
+The projects never copied NVIDIA's DLLs: they had been put in Build-ironwail/bin/x64/Release by hand. CMakeLists.txt now
+copies the DLSS SDK's x64 release DLLs (nvngx_dlss.dll, nvngx_dlssd.dll, nvngx_dlssg.dll) beside the exe after every
+link of every Windows preset, when the SDK is on the machine (QVR_DLSS_SDK: cache or environment; else
+C:/OHWorkspace/tools/DLSS, the 310.9.16 tag). Packages still leave every nvngx_* out (package-quakevr.ps1's $dlssNever:
+Setup's optional "NVIDIA DLSS" component downloads it), as before. nvngx_dlssnr.dll and nvngx.dll_dlssnr.dll in his old
+MSBuild folder came with the third-party DLSS/ReShade mod files there (RenoDX DLSS5, GITC-Uplift "DLSS Neural
+Rendering"): nothing of Quake VR loads them, so they are not copied. The rest of that folder's extras (ReShade.ini,
+dxgi.dllx, *.addon64, reshade-shaders) are that mod's too; the only Quake VR file the CMake folder lacked was ironwail.pak
+(copied since msbuildout).

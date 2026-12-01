@@ -14707,6 +14707,13 @@ tool-by-tool table: BUILD_SPEED.md, "MSBuild retired".
   kit build.sh replacement built this tree with ccache and the pool; a smoke run and an MP case from build/win-release.
 - The kit (build.sh, run.ps1/run.sh, bench.sh, ship scripts, run_baseline.py) is switched by the coordinator:
   scratch/msbuildout_kit.md and scratch/msbuildout_build.sh in this worktree.
+- clangd (his VS Code errors): compile_commands.json at the repository root, from the preset compdb (one entry per real
+  source, Quake/game files included; no PCH), written by compile_db.py and by qvr.ps1 (`qvr compdb [config]`, and after
+  configure/build/rebuild). clangd --check-locations=false: vr_hands.cpp 21 -> 0 errors, combat.cpp 21 -> 0,
+  vr_hands.hpp 21 -> 0, sv_phys.c 0 -> 0 (BUILD_SPEED.md, "clangd and compile_commands.json").
+- DLSS for `qvr run`: CMakeLists.txt copies the DLSS SDK's nvngx_dlss/dlssd/dlssg.dll beside the exe in every Windows
+  preset (QVR_DLSS_SDK, default C:/OHWorkspace/tools/DLSS); packages still leave nvngx_* out. dlss_test.sh 4/0 on the
+  CMake exe. nvngx_dlssnr.dll / nvngx.dll_dlssnr.dll were a third-party DLSS mod's, not ours.
 ## cltidy6 (2026-12-01)
 
 Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 1-11, stereo x3 and split DLSS/FSR merged, new "Building" sub-heading in section 11, tags fixed, sub-headings ordered Flat-screen / Flat-screen or VR / VR. 273 -> 271 lines. checklist_fold_check 41/0; checklist_tests_check fails only on scenes of new lines not yet shipped (pre-existing).
