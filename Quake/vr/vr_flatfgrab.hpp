@@ -26,12 +26,12 @@ void init();
 // E's press (flatplay::pollKeys): the hand is chosen and starts turning its palm out; nothing when neither hand is free.
 void press();
 
-// Once a frame, from flatplay::frame (`on`: the mode runs and the fly camera isn't flying): each hand's grab stepped (the
-// turn's end sends the grab; the pull's end, from the server's STAT_QVR_FGMAIN / _FGOFF, starts the way back).
+// Once a frame, from flatplay::frame (`on`: the mode runs and the fly camera isn't flying): each hand's grab stepped
+// (the turn's end sends the grab; the pull's end, from the server's STAT_QVR_FGMAIN / _FGOFF, starts the way back).
 void frame(bool on);
 
-// After flatplay's pose, the ironsight's and the reload's (flatplay::poseHands): a hand on its grab moved and turned to its
-// palm pose by its share, and a hand holding a prop to the carry pose by its own. `aim`: the view's angles.
+// After flatplay's pose, the ironsight's and the reload's (flatplay::poseHands): a hand on its grab moved and turned to
+// its palm pose by its share, and a hand holding a prop to the carry pose by its own. `aim`: the view's angles.
 void apply(hands::State& s, const glm::vec3& aim);
 
 // Whether hand `h` is on a grab (turning out, or holding the pose while its object flies): it lets go of a gun's grip

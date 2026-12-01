@@ -1,7 +1,7 @@
 #pragma once
 
-// vr_relight_tool.hpp -- ericw-tools' light got from its GitHub release when the game finds none (Graphics > Relighting's
-// "Download ericw-tools"; vr_relight_get_tool). Windows only (the release's light.exe).
+// vr_relight_tool.hpp -- ericw-tools' light got from its GitHub release when the game finds none (Graphics >
+// Relighting's "Download ericw-tools"; vr_relight_get_tool). Windows only (the release's light.exe).
 //
 // One file, pinned: ericw-tools 2.0.0-alpha11's Windows zip (version, URL, size and sha256 below; the release package
 // ships the same files, Windows/package-quakevr.ps1). Downloaded into memory with the engine's Download (libcurl), on a
@@ -26,7 +26,7 @@ namespace qvr::relight::tool
 // Starts the download (false: one is running, or this platform has none; the console says why).
 bool start();
 // Cancels the running one (false: none).
-bool cancel();
+bool               cancel();
 [[nodiscard]] bool running();
 
 // The main thread's part (relight::poll, each frame): a finished job's console line, and the lookup told.
@@ -36,7 +36,7 @@ void poll();
 [[nodiscard]] int generation();
 
 // The page's lines: its bar (below 0: no bar), the bar's text and a line of status ("" : nothing to say).
-[[nodiscard]] float progress();
+[[nodiscard]] float       progress();
 [[nodiscard]] const char* progressText();
 [[nodiscard]] const char* statusLine();
 

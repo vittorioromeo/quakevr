@@ -113,23 +113,29 @@ namespace
 struct PosedMeshScratch
 {
     za::Vector<unsigned char> vertPart; // a surface's vertices' parts
-    auto members() { return qvr::mem::list(vertPart); }
+    auto                      members()
+    {
+        return qvr::mem::list(vertPart);
+    }
 };
 mem::Scratch<PosedMeshScratch> posedMeshScratch{"avatar posed mesh"};
 
 
 // The twist joints' places along the forearm, from the elbow (make_vrbody.py's TWISTS: at its rings).
-constexpr int twistJoints = 4;
+constexpr int   twistJoints              = 4;
 constexpr float twistPlaces[twistJoints] = {0.05f / 0.26f, 0.12f / 0.26f, 0.19f / 0.26f, 0.225f / 0.26f};
 
-constexpr const char* jointNames[JointCount] = {"pelvis", "spine", "chest", "neck", "head", "clavicle_l",
-    "upperarm_l", "forearm_l", "hand_l", "clavicle_r", "upperarm_r", "forearm_r", "hand_r", "thigh_l", "calf_l",
-    "foot_l", "thigh_r", "calf_r", "foot_r", "foretwist1_l", "foretwist2_l", "foretwist3_l", "foretwist4_l", "wrist_l",
-    "foretwist1_r", "foretwist2_r", "foretwist3_r", "foretwist4_r", "wrist_r"};
+constexpr const char* jointNames[JointCount] =
+    {"pelvis",       "spine",        "chest",        "neck",         "head",         "clavicle_l",
+     "upperarm_l",   "forearm_l",    "hand_l",       "clavicle_r",   "upperarm_r",   "forearm_r",
+     "hand_r",       "thigh_l",      "calf_l",       "foot_l",       "thigh_r",      "calf_r",
+     "foot_r",       "foretwist1_l", "foretwist2_l", "foretwist3_l", "foretwist4_l", "wrist_l",
+     "foretwist1_r", "foretwist2_r", "foretwist3_r", "foretwist4_r", "wrist_r"};
 
-constexpr int parentOf[JointCount] = {-1, Pelvis, Spine, Chest, Neck, Chest, ClavicleL, UpperArmL, ForearmL, Chest,
-    ClavicleR, UpperArmR, ForearmR, Pelvis, ThighL, CalfL, Pelvis, ThighR, CalfR, ForearmL, ForearmL, ForearmL,
-    ForearmL, ForearmL, ForearmR, ForearmR, ForearmR, ForearmR, ForearmR};
+constexpr int parentOf[JointCount] =
+    {-1,        Pelvis,    Spine,    Chest,    Neck,     Chest,    ClavicleL, UpperArmL, ForearmL, Chest,
+     ClavicleR, UpperArmR, ForearmR, Pelvis,   ThighL,   CalfL,    Pelvis,    ThighR,    CalfR,    ForearmL,
+     ForearmL,  ForearmL,  ForearmL, ForearmL, ForearmR, ForearmR, ForearmR,  ForearmR,  ForearmR};
 
 // The first of a side's forearm helper joints (ForeTwist1 .. 4, then Wrist).
 [[nodiscard]] constexpr int foreHelpers(int side)
@@ -146,8 +152,8 @@ namespace detail
 [[nodiscard]] glm::mat3 basis(const glm::vec3& dir, const glm::vec3& hint)
 {
     const glm::vec3 x = safeNormalize(dir);
-    glm::vec3 z = hint - x * glm::dot(hint, x);
-    if(glm::length(z) < 1e-5f)
+    glm::vec3       z = hint - x * glm::dot(hint, x);
+    if (glm::length(z) < 1e-5f)
     {
         z = glm::cross(x, za::abs(x.z) < 0.9f ? UP : FWD);
     }
@@ -161,58 +167,59 @@ namespace
 {
 
 // Built before main (no first-call guard): read by any thread.
-const Bind bindPose = [] {
+const Bind bindPose = []
+{
     Bind r{};
     r.pos[Pelvis] = {0.f, 0.f, 0.95f};
-    r.pos[Spine] = {-0.01f, 0.f, 1.10f};
-    r.pos[Chest] = {-0.01f, 0.f, 1.28f};
-    r.pos[Neck] = {-0.01f, 0.f, 1.47f};
-    r.pos[Head] = {0.f, 0.f, 1.57f};
+    r.pos[Spine]  = {-0.01f, 0.f, 1.10f};
+    r.pos[Chest]  = {-0.01f, 0.f, 1.28f};
+    r.pos[Neck]   = {-0.01f, 0.f, 1.47f};
+    r.pos[Head]   = {0.f, 0.f, 1.57f};
 
     const float s30 = za::sin(glm::radians(30.f));
     const float c30 = za::cos(glm::radians(30.f));
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
-        const float sy = side == 0 ? 1.f : -1.f;
-        const int clav = side == 0 ? ClavicleL : ClavicleR;
-        r.pos[clav] = {0.f, 0.03f * sy, 1.43f};
-        r.pos[clav + 1] = {-0.01f, 0.19f * sy, 1.42f};
-        r.pos[clav + 2] = r.pos[clav + 1] + glm::vec3{0.f, 0.29f * s30 * sy, -0.29f * c30};
-        r.pos[clav + 3] = r.pos[clav + 2] + glm::vec3{0.f, 0.26f * s30 * sy, -0.26f * c30};
+        const float sy   = side == 0 ? 1.f : -1.f;
+        const int   clav = side == 0 ? ClavicleL : ClavicleR;
+        r.pos[clav]      = {0.f, 0.03f * sy, 1.43f};
+        r.pos[clav + 1]  = {-0.01f, 0.19f * sy, 1.42f};
+        r.pos[clav + 2]  = r.pos[clav + 1] + glm::vec3{0.f, 0.29f * s30 * sy, -0.29f * c30};
+        r.pos[clav + 3]  = r.pos[clav + 2] + glm::vec3{0.f, 0.26f * s30 * sy, -0.26f * c30};
 
-        const int thigh = side == 0 ? ThighL : ThighR;
-        r.pos[thigh] = {0.f, 0.09f * sy, 0.92f};
+        const int thigh  = side == 0 ? ThighL : ThighR;
+        r.pos[thigh]     = {0.f, 0.09f * sy, 0.92f};
         r.pos[thigh + 1] = {0.f, 0.09f * sy, 0.50f};
         r.pos[thigh + 2] = {-0.02f, 0.09f * sy, 0.08f};
-        r.toe[side] = {0.15f, 0.09f * sy, 0.02f};
+        r.toe[side]      = {0.15f, 0.09f * sy, 0.02f};
     }
 
-    for(int j : {Pelvis, Spine, Chest, Neck})
+    for (int j : {Pelvis, Spine, Chest, Neck})
     {
         r.rot[j] = basis(r.pos[j + 1] - r.pos[j], FWD);
     }
     r.rot[Head] = basis(UP, FWD);
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
-        const int clav = side == 0 ? ClavicleL : ClavicleR;
-        r.rot[clav] = basis(r.pos[clav + 1] - r.pos[clav], UP);
+        const int clav  = side == 0 ? ClavicleL : ClavicleR;
+        r.rot[clav]     = basis(r.pos[clav + 1] - r.pos[clav], UP);
         r.rot[clav + 1] = basis(r.pos[clav + 2] - r.pos[clav + 1], BACK);
         r.rot[clav + 2] = basis(r.pos[clav + 3] - r.pos[clav + 2], BACK);
         r.rot[clav + 3] = basis(r.pos[clav + 3] - r.pos[clav + 2], BACK);
-        for(int k = 0; k <= twistJoints; k++)
+        for (int k = 0; k <= twistJoints; k++)
         {
             const int j = foreHelpers(side) + k;
-            r.pos[j] = glm::mix(r.pos[clav + 2], r.pos[clav + 3], k < twistJoints ? twistPlaces[k] : 1.f);
-            r.rot[j] = r.rot[clav + 2];
+            r.pos[j]    = glm::mix(r.pos[clav + 2], r.pos[clav + 3], k < twistJoints ? twistPlaces[k] : 1.f);
+            r.rot[j]    = r.rot[clav + 2];
         }
 
-        const int thigh = side == 0 ? ThighL : ThighR;
-        r.rot[thigh] = basis(r.pos[thigh + 1] - r.pos[thigh], FWD);
+        const int thigh  = side == 0 ? ThighL : ThighR;
+        r.rot[thigh]     = basis(r.pos[thigh + 1] - r.pos[thigh], FWD);
         r.rot[thigh + 1] = basis(r.pos[thigh + 2] - r.pos[thigh + 1], FWD);
         r.rot[thigh + 2] = basis(r.toe[side] - r.pos[thigh + 2], UP);
     }
 
-    for(int j = Pelvis + 1; j < JointCount; j++)
+    for (int j = Pelvis + 1; j < JointCount; j++)
     {
         const int p = parentOf[j];
         r.offset[j] = glm::transpose(r.rot[p]) * (r.pos[j] - r.pos[p]);
@@ -313,7 +320,7 @@ bodycal::Arms arms()
 [[nodiscard]] glm::vec3 childPos(const Body& b, int joint)
 {
     const Bone& p = b.bones[parentOf[joint]];
-    glm::vec3 o = localOffset(joint) * (b.m2w * p.size);
+    glm::vec3   o = localOffset(joint) * (b.m2w * p.size);
     o.x *= p.stretch;
     return p.pos + p.rot * o;
 }
@@ -334,21 +341,21 @@ namespace
 // that stands (world units). Seated, with the reference poses (standingHeight their own height) or off: none.
 [[nodiscard]] float legFit(const hands::State& s, Body& b, float floorLift)
 {
-    b.legM2w = b.m2w;
-    const float m2u = detail::metresToUnits();
+    b.legM2w              = b.m2w;
+    const float m2u       = detail::metresToUnits();
     const float scaledFor = b.m2w / m2u * units::modelEyeHeight; // the eye height the body is scaled to
-    if(!vr_body_leg_fit.value || posedSeated() || s.standingHeight <= 0.f)
+    if (!vr_body_leg_fit.value || posedSeated() || s.standingHeight <= 0.f)
     {
         return 0.f;
     }
     const float leg = (boneLength(ThighL, ThighL + 1) + boneLength(ThighL + 1, ThighL + 2)) * b.m2w;
-    if(leg <= 0.f)
+    if (leg <= 0.f)
     {
         return 0.f;
     }
     // (flatfeet: the floor raised to the box's by `floorLift` units, the standing eyes that much nearer it)
     const float fit = CLAMP(0.75f, 1.f + ((s.standingHeight - scaledFor) * m2u - floorLift) / leg, 1.3f);
-    b.legM2w = b.m2w * fit;
+    b.legM2w        = b.m2w * fit;
     return (fit - 1.f) * leg;
 }
 
@@ -364,99 +371,101 @@ namespace
 struct GunSight
 {
     glm::vec3 rear{0.f}, front{0.f};
-    int hand{HAND_MAIN};
+    int       hand{HAND_MAIN};
 };
 [[nodiscard]] bool gunSight(const hands::State& s, const glm::vec3& eye, GunSight& out)
 {
-    if(posingOther())
+    if (posingOther())
     {
         out = GunSight{subject->sightRear, subject->sightFront, subject->sightHand};
         return subject->sight;
     }
-    if(!localSeenFromOutside())
+    if (!localSeenFromOutside())
     {
         return false;
     }
     float best = 1e9f;
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
-        view::WeaponFrame wf;
-        const sightalign::SightLine line = view::weaponFrame(s, h, wf) ? sightalign::sightLine(wf.model) : sightalign::SightLine{};
-        const glm::vec3 rear{wf.modelToWorld * glm::vec4{line.rear, 1.f}};
-        if(line.valid && glm::distance(rear, eye) < best)
+        view::WeaponFrame           wf;
+        const sightalign::SightLine line = view::weaponFrame(s, h, wf) ? sightalign::sightLine(wf.model)
+                                                                       : sightalign::SightLine{};
+        const glm::vec3             rear{wf.modelToWorld * glm::vec4{line.rear, 1.f}};
+        if (line.valid && glm::distance(rear, eye) < best)
         {
             best = glm::distance(rear, eye);
-            out = GunSight{rear, glm::vec3{wf.modelToWorld * glm::vec4{line.front, 1.f}}, h};
+            out  = GunSight{rear, glm::vec3{wf.modelToWorld * glm::vec4{line.front, 1.f}}, h};
         }
     }
     return best < 1e9f;
 }
 
-// The head of a flat-screen player on his sights, seen from outside (vr_flat_seen_*): his eye is on the sight line behind
-// the rear sight (the ironsight solved the gun so: vr_flatsight.cpp), so the drawn head is put there, looking along the
-// sights, tilted onto the stock (the cheek weld) with its middle off the line away from the gun, the aiming eye over it;
-// the chest pitched by a share of the look, the shoulders going up and down with the gun. `w` how far on the sights the
-// gun is (0: not: the sight line off the look, or off the eye, or the rear sight not ahead of it), eased so that the
-// ironsight's travel takes the head there and back. Its middle eye `mid` and its turn `rot` (solveTorso's basis: x up, z
-// forward).
+// The head of a flat-screen player on his sights, seen from outside (vr_flat_seen_*): his eye is on the sight line
+// behind the rear sight (the ironsight solved the gun so: vr_flatsight.cpp), so the drawn head is put there, looking
+// along the sights, tilted onto the stock (the cheek weld) with its middle off the line away from the gun, the aiming
+// eye over it; the chest pitched by a share of the look, the shoulders going up and down with the gun. `w` how far on
+// the sights the gun is (0: not: the sight line off the look, or off the eye, or the rear sight not ahead of it), eased
+// so that the ironsight's travel takes the head there and back. Its middle eye `mid` and its turn `rot` (solveTorso's
+// basis: x up, z forward).
 struct SeenAds
 {
-    float w{0.f};
+    float     w{0.f};
     glm::vec3 mid{0.f};
     glm::mat3 rot{1.f};
-    float chest{0.f};
+    float     chest{0.f};
     glm::vec3 dir{0.f}, up{0.f}, right{0.f}; // the sight line's way, its up and right (untilted)
-    int hand{HAND_MAIN};
+    int       hand{HAND_MAIN};
 };
 [[nodiscard]] SeenAds seenAds(const hands::State& s, const glm::vec3& eye, const glm::vec3& hf, const glm::vec3& hu)
 {
-    SeenAds out;
+    SeenAds  out;
     GunSight g;
-    if(vr_flat_seen_ads.value == 0.f || !gunSight(s, eye, g))
+    if (vr_flat_seen_ads.value == 0.f || !gunSight(s, eye, g))
     {
         return out;
     }
     const float len = glm::distance(g.front, g.rear);
-    if(len < 1.f)
+    if (len < 1.f)
     {
         return out;
     }
-    const glm::vec3 dir = (g.front - g.rear) / len;
+    const glm::vec3 dir  = (g.front - g.rear) / len;
     const glm::vec3 back = eye - g.rear;
-    const float t = glm::dot(back, dir); // (negative: the eye behind the rear sight)
-    const float off = glm::length(back - dir * t);
-    // (On the look: within 14 degrees all, none past 25; the eye within 3 units of the line, none past 7 -- the copy's eye
-    // is the head he sends, which the neck's turn leaves up to 5.5 off his view's: FLATPLAY.md, "The neck"; the rear sight
-    // ahead of the eye by up to 22, none past 30: the relief is 14 at most.)
+    const float     t    = glm::dot(back, dir); // (negative: the eye behind the rear sight)
+    const float     off  = glm::length(back - dir * t);
+    // (On the look: within 14 degrees all, none past 25; the eye within 3 units of the line, none past 7 -- the copy's
+    // eye is the head he sends, which the neck's turn leaves up to 5.5 off his view's: FLATPLAY.md, "The neck"; the
+    // rear sight ahead of the eye by up to 22, none past 30: the relief is 14 at most.)
     out.w = geom::smooth01((glm::dot(dir, hf) - 0.906f) / 0.064f) * (1.f - geom::smooth01((off - 3.f) / 4.f)) *
             (1.f - geom::smooth01((-t - 22.f) / 8.f)) * geom::smooth01((2.f - t) / 2.f);
-    if(out.w <= 0.f)
+    if (out.w <= 0.f)
     {
         return out;
     }
-    const glm::vec3 up = safeNormalize(hu - dir * glm::dot(hu, dir), UP);
+    const glm::vec3 up    = safeNormalize(hu - dir * glm::dot(hu, dir), UP);
     const glm::vec3 right = safeNormalize(glm::cross(dir, up), -FWD);
     const float side = g.hand == HAND_OFF ? -1.f : 1.f; // (the gun's side: HAND_OFF is the left controller, left-handed too)
     // (the head at the eye, which the ironsight stood behind the rear sight: only the cheek's offset off it, not snapped
     // onto the line, which a gun held off the eye's line by up to 3 units took the drawn eyes away from his own)
     out.mid = eye - right * (side * za::clamp(vr_flat_seen_cheek_side.value, 0.f, 4.f));
-    const glm::vec3 tilted = glm::angleAxis(glm::radians(side * za::clamp(vr_flat_seen_cheek_roll.value, 0.f, 30.f)), dir) * up;
-    out.rot = basis(tilted, dir);
+    const glm::vec3 tilted = glm::angleAxis(glm::radians(side * za::clamp(vr_flat_seen_cheek_roll.value, 0.f, 30.f)), dir) *
+                             up;
+    out.rot   = basis(tilted, dir);
     out.chest = s.headAngles.x * za::clamp(vr_flat_seen_chest.value, 0.f, 1.f);
-    out.dir = dir;
-    out.up = up;
+    out.dir   = dir;
+    out.up    = up;
     out.right = right;
-    out.hand = g.hand;
+    out.hand  = g.hand;
     return out;
 }
 
-// solveArm on the sights seen from outside (Body::seenAds): the elbows' way off the gun's down, out at the arm's side by
-// these shares of it (the gun hand's well out: a rifleman's raised a little; the other under the fore-end), the gun hand's
-// a little back along the line.
+// solveArm on the sights seen from outside (Body::seenAds): the elbows' way off the gun's down, out at the arm's side
+// by these shares of it (the gun hand's well out: a rifleman's raised a little; the other under the fore-end), the gun
+// hand's a little back along the line.
 constexpr float ropeHipsMostDeg = 45.f; // the trunk turned at most this far about the neck towards a rope (ropeHips)
 constexpr float seenGunElbowOut = 0.8f;
 constexpr float seenSupportElbowOut = 0.25f;
-constexpr float seenGunElbowBack = 0.f;
+constexpr float seenGunElbowBack    = 0.f;
 
 // The spine from the head. The top of the neck is found behind and below the eyes. A crouch lowers
 // the pelvis straight down under the neck (the legs bend) and tilts the back forward about it, as a
@@ -472,14 +481,14 @@ constexpr float seenGunElbowBack = 0.f;
 // turn about the spine's base, the pelvis moves and tips on top; the shoulders and the elbows in solveArm.
 // flatfeet: a player's box's feet under its origin (Quake's player box, crouched too: the crouch lowers its top), and the
 // most a flat-screen body's floor is moved to it (units: a body height at the ends of vr_flat_body_height's range).
-constexpr float flatBoxFeet = 24.f;
+constexpr float flatBoxFeet  = 24.f;
 constexpr float flatLiftMost = 24.f;
 
 void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true)
 {
     const Bind& bd = bind();
-    b.m2w = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
-    b.floorZ = s.head.z - s.headHeight * detail::metresToUnits();
+    b.m2w          = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
+    b.floorZ       = s.head.z - s.headHeight * detail::metresToUnits();
     // flatfeet (his feedback 2026-11-29: "in flatscreen mode it seems like the players' feet penetrate the floor a little
     // bit, this is noticeable in splitscreen"): a flat-screen body's head stands at Quake's view height over its box's feet
     // (46 units), not at its body height (vr_flat_body_height: 1.55 m at vr_world_scale 1.2 is 48.8 units), so the floor
@@ -487,118 +496,122 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // that much shorter: legFit, the trunk where it was), and its feet stand on its box's floor (footFloorZ: the local body's
     // floorZ also rides the view's bob and a step's easing with the drawn body; the feet do not).
     const bool flatBody = posingOther() ? subject->flat : localFlat();
-    const float floorLift =
-        flatBody && s.standingHeight > 0.f
-            ? za::clamp(s.standingHeight * detail::metresToUnits() - (DEFAULT_VIEWHEIGHT + flatBoxFeet), -flatLiftMost, flatLiftMost)
-            : 0.f;
+    const float floorLift = flatBody && s.standingHeight > 0.f
+                                ? za::clamp(s.standingHeight * detail::metresToUnits() - (DEFAULT_VIEWHEIGHT + flatBoxFeet),
+                                            -flatLiftMost,
+                                            flatLiftMost)
+                                : 0.f;
     b.floorZ += floorLift;
-    b.footFloorZ = flatBody ? s.playerOrigin.z - flatBoxFeet : b.floorZ;
+    b.footFloorZ          = flatBody ? s.playerOrigin.z - flatBoxFeet : b.floorZ;
     const float standLift = legFit(s, b, floorLift);
 
     // A headset's slide (vr_slide_legs; slide::headsetLegs, the flat slide's turn): the hips and legs to the slide's
     // way, the chest turned back to the tracked body's below (the local body only: the flat one turns its s.bodyYaw).
     const bool headsetSlideLegs = crouchPose && !subject && !flatplay::active();
-    glm::vec3 right, up;
+    glm::vec3  right, up;
     hands::angleVectors({0.f, s.bodyYaw + (headsetSlideLegs ? slide::headsetLegsOff() : 0.f), 0.f}, b.fwd, right, up);
     b.left = -right;
 
     glm::vec3 hf, hr, hu;
     hands::angleVectors(s.headAngles, hf, hr, hu);
-    // Flatscreen play: a pitch of the view turns the eye about itself: the eye stays where it is and the head does not nod, so
-    // the neck under it is measured as with a level look (with the look's pitch, the whole body slid back and up under a look
-    // down and forward past the eye under a look up: the camera inside its chest and shoulders).
+    // Flatscreen play: a pitch of the view turns the eye about itself: the eye stays where it is and the head does not
+    // nod, so the neck under it is measured as with a level look (with the look's pitch, the whole body slid back and
+    // up under a look down and forward past the eye under a look up: the camera inside its chest and shoulders).
     glm::vec3 nf = hf, nr = hr, nu = hu;
-    if(localFlat())
+    if (localFlat())
     {
         hands::angleVectors({0.f, s.headAngles.y, 0.f}, nf, nr, nu);
     }
     glm::vec3 standingTop = s.head - (nf * vr_body_eye_forward.value + nu * vr_body_eye_up.value) * b.m2w;
-    // adspose: seen from outside (another's flat body, the local one from the third-person camera), the head is at the eye
-    // (the flat eye's own crouch and look offsets below are the eye view's: they leave the head under it) and, on the
-    // sights, on the stock (seenAds).
-    // (another flat-screen player's eye: the head he sends turned about his neck as his own view is: flatplay::neckTurn)
-    // (vr_flat_seen_ads 0: none of it, the body as the eye view poses it)
-    const bool seenOn = vr_flat_seen_ads.value != 0.f;
-    const float seen = seenOn && localSeenFromOutside() ? 1.f : 0.f;
-    const bool flatOther = seenOn && posingOther() && subject->flat;
-    // (the local one's: the eye the crosshair's ray and the sights are solved from, flatplay::crosshairRay's -- in his own
-    // view the head turned about the neck, seen from outside the head itself: adding the neck's turn there again stood the
-    // drawn eyes 4.7 behind and under it at 40 up, the orbit view's "head 5.7 under the eye", adspose2)
+    // adspose: seen from outside (another's flat body, the local one from the third-person camera), the head is at the
+    // eye (the flat eye's own crouch and look offsets below are the eye view's: they leave the head under it) and, on
+    // the sights, on the stock (seenAds). (another flat-screen player's eye: the head he sends turned about his neck as
+    // his own view is: flatplay::neckTurn) (vr_flat_seen_ads 0: none of it, the body as the eye view poses it)
+    const bool  seenOn    = vr_flat_seen_ads.value != 0.f;
+    const float seen      = seenOn && localSeenFromOutside() ? 1.f : 0.f;
+    const bool  flatOther = seenOn && posingOther() && subject->flat;
+    // (the local one's: the eye the crosshair's ray and the sights are solved from, flatplay::crosshairRay's -- in his
+    // own view the head turned about the neck, seen from outside the head itself: adding the neck's turn there again
+    // stood the drawn eyes 4.7 behind and under it at 40 up, the orbit view's "head 5.7 under the eye", adspose2)
     glm::vec3 eyeAt = s.head + (flatOther ? flatplay::seenEyeShift(s.headAngles) : glm::vec3{0.f});
-    if(!posingOther() && localFlat())
+    if (!posingOther() && localFlat())
     {
         glm::vec3 rayDir;
         flatplay::crosshairRay(s, s.headAngles, eyeAt, rayDir);
     }
-    // (ropepose) Hanging on a rope (crouchPose: not the reference poses), the neck under the eye as his own view poses it
-    // (the level look's, as localFlat's above), not turned with the look and its eye shift: another flat player's copy hung
-    // ~4 units further off the rope than he does (looking up at it), his trunk and legs with it.
+    // (ropepose) Hanging on a rope (crouchPose: not the reference poses), the neck under the eye as his own view poses
+    // it (the level look's, as localFlat's above), not turned with the look and its eye shift: another flat player's
+    // copy hung ~4 units further off the rope than he does (looking up at it), his trunk and legs with it.
     const float onRope = crouchPose ? detail::ropeHang() : 0.f;
-    if(seen > 0.f || flatOther)
+    if (seen > 0.f || flatOther)
     {
-        const glm::vec3 lookTop = eyeAt - (hf * vr_body_eye_forward.value + hu * vr_body_eye_up.value) * b.m2w; // (the head turns with the look)
-        glm::vec3 lf, lr, lu;
+        const glm::vec3 lookTop = eyeAt - (hf * vr_body_eye_forward.value + hu * vr_body_eye_up.value) *
+                                              b.m2w; // (the head turns with the look)
+        glm::vec3       lf, lr, lu;
         hands::angleVectors({0.f, s.headAngles.y, 0.f}, lf, lr, lu);
         const glm::vec3 levelTop = s.head - (lf * vr_body_eye_forward.value + lu * vr_body_eye_up.value) * b.m2w;
-        standingTop = glm::mix(lookTop, levelTop, onRope);
+        standingTop              = glm::mix(lookTop, levelTop, onRope);
     }
     const SeenAds ads = crouchPose ? seenAds(s, eyeAt, hf, hu) : SeenAds{};
-    if(ads.w > 0.f)
+    if (ads.w > 0.f)
     {
-        standingTop = glm::mix(standingTop, ads.mid - (ads.rot[2] * vr_body_eye_forward.value + ads.rot[0] * vr_body_eye_up.value) * b.m2w,
-            ads.w);
+        standingTop = glm::mix(standingTop,
+                               ads.mid - (ads.rot[2] * vr_body_eye_forward.value + ads.rot[0] * vr_body_eye_up.value) * b.m2w,
+                               ads.w);
     }
-    b.seenAds = ads.w * za::clamp(vr_flat_seen_elbows.value, 0.f, 1.f);
-    b.seenDir = ads.dir;
-    b.seenUp = ads.up;
+    b.seenAds   = ads.w * za::clamp(vr_flat_seen_elbows.value, 0.f, 1.f);
+    b.seenDir   = ads.dir;
+    b.seenUp    = ads.up;
     b.seenRight = ads.right;
-    b.seenHand = ads.hand;
+    b.seenHand  = ads.hand;
 
     const float torsoLen = glm::distance(bd.pos[Pelvis], bd.pos[Head]) * b.m2w;
 
     // The lean's tilt: how far out it swings the top of the neck (at most as far as the head has gone down allows, and
     // a fifth of the lean always in the hips), and how much of the drop below the calibrated height that takes; the
     // rest is a crouch.
-    // Climbing (updateClimbing, last frame's), the body hangs under the head, by the face, not leant back over the box's
-    // middle: its feet within reach of footholds (not the reference poses).
-    const float leanKeep = crouchPose ? 1.f - climbHang : 1.f;
+    // Climbing (updateClimbing, last frame's), the body hangs under the head, by the face, not leant back over the
+    // box's middle: its feet within reach of footholds (not the reference poses).
+    const float     leanKeep = crouchPose ? 1.f - climbHang : 1.f;
     const glm::vec3 leanOff{s.lean.x * leanKeep, s.lean.y * leanKeep, 0.f};
-    const float leanLen = glm::length(leanOff);
-    float tiltReach = 0.f;
-    if(leanLen > 0.01f)
+    const float     leanLen   = glm::length(leanOff);
+    float           tiltReach = 0.f;
+    if (leanLen > 0.01f)
     {
         // Down from where the player stands up straight (learnt: the calibrated height is only close to it).
         const float leanDrop = za::max(0.f, s.standingHeight - s.headHeight) * detail::metresToUnits();
-        const float h = za::min(leanDrop, torsoLen);
-        const float allowed = za::sqrt(za::max(0.f, torsoLen * torsoLen - (torsoLen - h) * (torsoLen - h)));
+        const float h        = za::min(leanDrop, torsoLen);
+        const float allowed  = za::sqrt(za::max(0.f, torsoLen * torsoLen - (torsoLen - h) * (torsoLen - h)));
         // Only as sure as it is a lean (vr_lean_detect): the body lagging the head as the player walks in the room
         // stays upright, the hips with the head, the feet catching up.
         const float sure = vr_lean_detect.value > 0.f ? s.leanHold : 1.f;
-        tiltReach = sure * za::min(leanLen * 0.8f, allowed, 0.7f * torsoLen);
+        tiltReach        = sure * za::min(leanLen * 0.8f, allowed, 0.7f * torsoLen);
     }
     // Body tracking (vr_bodytrack.cpp; not the reference poses): the tracked spine's tilt blended in, which then also
     // tells the crouch from the lean (the drop it does not explain is a crouch) and replaces the crouch's own tilt.
     const bodytrack::Trunk tracked = crouchPose && !posingOther() ? bodytrack::trunk() : bodytrack::Trunk{};
-    glm::vec3 leanDir = leanLen > 0.01f ? leanOff / leanLen : b.fwd;
-    if(tracked.weight > 0.f)
+    glm::vec3              leanDir = leanLen > 0.01f ? leanOff / leanLen : b.fwd;
+    if (tracked.weight > 0.f)
     {
         const glm::vec3 v = glm::mix(leanDir * tiltReach, tracked.dir * (torsoLen * za::sin(tracked.tilt)), tracked.weight);
         tiltReach = za::min(glm::length(v), 0.95f * torsoLen);
-        leanDir = tiltReach > 1e-4f ? glm::normalize(v) : leanDir;
+        leanDir   = tiltReach > 1e-4f ? glm::normalize(v) : leanDir;
     }
     // Lying down (vr_prone; vr_avatar_pitch.cpp, BodyPitch::lying): the trunk straight under the neck, no lean, crouch
     // or crouch tilt, by its share: the body's pitch below lays that straight trunk on the floor behind the head.
-    const float lying = crouchPose ? za::max(bodyPitch.lying, bodyPitch.sliding) : 0.f; // (sliding: the same straight trunk, leant back)
+    const float lying = crouchPose ? za::max(bodyPitch.lying, bodyPitch.sliding)
+                                   : 0.f; // (sliding: the same straight trunk, leant back)
     tiltReach *= 1.f - lying;
     const float tiltDrop = torsoLen - za::sqrt(torsoLen * torsoLen - tiltReach * tiltReach);
 
     // How deep the crouch is: 0 standing, 1 with the pelvis at squatting height.
     // (Standing: as high as the height you stand at, the legs fitted to it: legFit.)
-    const float standZ = b.floorZ + standLift + bd.pos[Pelvis].z * b.m2w;
-    const float squatZ = b.floorZ + 0.3f * b.legM2w;
-    const auto depthUnder = [&](const glm::vec3& neck) {
+    const float standZ     = b.floorZ + standLift + bd.pos[Pelvis].z * b.m2w;
+    const float squatZ     = b.floorZ + 0.3f * b.legM2w;
+    const auto  depthUnder = [&](const glm::vec3& neck)
+    {
         const float headDrop = za::max(0.f, b.floorZ + standLift + bd.pos[Head].z * b.m2w - neck.z);
-        const float drop = za::max(0.f, headDrop - tiltDrop);
+        const float drop     = za::max(0.f, headDrop - tiltDrop);
         return standZ > squatZ ? za::min(1.f, drop / (standZ - squatZ)) : 0.f;
     };
 
@@ -606,69 +619,71 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // a little more, which the pose below follows).
     // (ropepose: hanging on a rope, no crouch -- no floor under him: another's copy, his head lower than his standing
     // height, took a fifth of it, the trunk further back off the rope; swimming too: keep the regular swimming pose)
-    b.crouchPose =
-        crouchPose ? crouchPoseWeight(depthUnder(standingTop)) * (1.f - lying) * (1.f - onRope) * (1.f - detail::water.swim) : 0.f;
+    b.crouchPose  = crouchPose ? crouchPoseWeight(depthUnder(standingTop)) * (1.f - lying) * (1.f - onRope) *
+                                     (1.f - detail::water.swim)
+                               : 0.f;
     const float w = b.crouchPose;
     glm::vec3 top = standingTop - (nf * vr_body_crouch_eye_forward.value + nu * vr_body_crouch_eye_up.value) * (w * b.m2w);
     // Flatscreen play: the crouch takes his shoulders further down off the eye than his head goes (world units, as the mode's own).
     top += posingOther() ? glm::vec3{0.f} : flatplay::crouchNeck(nf, s.headAngles.x) * (w * (1.f - seen));
     // Sliding (flat-screen play, vr_flatmove.cpp): the leant-back trunk hangs off a neck further back than the eye (the
     // chin to the chest): the chest under the view, the legs out in front seen past it (vr_flat_slide_neck_back).
-    // (Not the reference poses: the Follower's upright reference moved back with it, the holsters and pouches it carries
-    // ended up that far forward on the slid body, the ammo pouch in front of the camera: his note 2026-11-08.)
+    // (Not the reference poses: the Follower's upright reference moved back with it, the holsters and pouches it
+    // carries ended up that far forward on the slid body, the ammo pouch in front of the camera: his note 2026-11-08.)
     top -= b.fwd * (crouchPose ? flatmove::slideNeckBack(posingOther()) * bodyPitch.sliding : 0.f);
-    // Flat-screen lying down: the trunk hangs from further under the eye (vr_flat_prone_neck_drop; the head and the neck
-    // are not drawn), so the body lies lower than the view, the chest almost on the floor (his note 2026-11-08: the torso
-    // too high), the view and the gun's poses (made for that eye: their floor clearance) as they were. Your own body's
-    // alone (playerhitpose): another player's head and neck are drawn, and your flat-screen drop sank his lying body
-    // into the floor under them (his legs under it, out of the shots' reach).
+    // Flat-screen lying down: the trunk hangs from further under the eye (vr_flat_prone_neck_drop; the head and the
+    // neck are not drawn), so the body lies lower than the view, the chest almost on the floor (his note 2026-11-08:
+    // the torso too high), the view and the gun's poses (made for that eye: their floor clearance) as they were. Your
+    // own body's alone (playerhitpose): another player's head and neck are drawn, and your flat-screen drop sank his
+    // lying body into the floor under them (his legs under it, out of the shots' reach).
     top -= UP * (crouchPose && !posingOther() ? flatplay::proneNeckDrop() * bodyPitch.lying : 0.f);
-    const glm::vec3 top0 = top + UP * tiltDrop; // the neck as it would be without the tilt
-    const float crouch = depthUnder(top);
-    const float tilt = glm::radians(CLAMP(0.f, vr_body_crouch_tilt.value, 80.f)) * crouch * (1.f - tracked.weight);
-    float crouchedZ = za::max(top0.z - torsoLen * za::cos(tilt), squatZ);
+    const glm::vec3 top0   = top + UP * tiltDrop; // the neck as it would be without the tilt
+    const float     crouch = depthUnder(top);
+    const float     tilt = glm::radians(CLAMP(0.f, vr_body_crouch_tilt.value, 80.f)) * crouch * (1.f - tracked.weight);
+    float           crouchedZ = za::max(top0.z - torsoLen * za::cos(tilt), squatZ);
     crouchedZ = za::min(crouchedZ, top0.z - 0.3f * torsoLen); // lying down: keep the back from folding over
-    // Lying down or sliding: the straight trunk, its full length, by its share -- the crouched trunk's lean forward taken
-    // off by it, not its pelvis's height. (Mixing the heights, a trunk nearly straight met the squat's floor where the slide
-    // took the crouch to it: the lean, the square root of what the height leaves of the trunk, grew from 0.1 to 1.7 units
-    // in a frame and the shoulders and the gun jumped with it, down e1m1's ramp.)
+    // Lying down or sliding: the straight trunk, its full length, by its share -- the crouched trunk's lean forward
+    // taken off by it, not its pelvis's height. (Mixing the heights, a trunk nearly straight met the squat's floor
+    // where the slide took the crouch to it: the lean, the square root of what the height leaves of the trunk, grew
+    // from 0.1 to 1.7 units in a frame and the shoulders and the gun jumped with it, down e1m1's ramp.)
     const float crouchedDz = top0.z - crouchedZ;
-    const float lean = (crouchedDz < torsoLen ? za::sqrt(torsoLen * torsoLen - crouchedDz * crouchedDz) : 0.f) * (1.f - lying);
-    const float dz = za::sqrt(za::max(0.f, torsoLen * torsoLen - lean * lean));
-    const float pelvisZ = top0.z - dz;
+    const float lean       = (crouchedDz < torsoLen ? za::sqrt(torsoLen * torsoLen - crouchedDz * crouchedDz) : 0.f) *
+                             (1.f - lying);
+    const float dz         = za::sqrt(za::max(0.f, torsoLen * torsoLen - lean * lean));
+    const float pelvisZ    = top0.z - dz;
 
     // The torso sits vr_body_torso_back behind the neck (looking down shows the chest rather than
     // the top of the shoulders), the pelvis under it; the back leans forward from there.
-    const glm::vec3 back = b.fwd * (vr_body_torso_back.value * b.m2w);
+    const glm::vec3 back    = b.fwd * (vr_body_torso_back.value * b.m2w);
     const glm::vec3 pelvis0 = glm::vec3{top0.x, top0.y, pelvisZ} - back;
-    const glm::vec3 axis = safeNormalize(b.fwd * lean + UP * za::min(dz, torsoLen));
+    const glm::vec3 axis    = safeNormalize(b.fwd * lean + UP * za::min(dz, torsoLen));
 
     // Tilted about the hips towards the lean, so that the neck comes to where it is: the hips end up over the feet
     // (less what the tilt could not reach).
     glm::mat3 turn{1.f};
-    if(tiltReach > 0.f)
+    if (tiltReach > 0.f)
     {
         const glm::vec3 spine = top0 - pelvis0;
-        float angle = za::asin(za::min(1.f, tiltReach / za::max(glm::length(spine), 1e-3f)));
+        float           angle = za::asin(za::min(1.f, tiltReach / za::max(glm::length(spine), 1e-3f)));
         // crouchlean (his note 2026-11-30: "Leaning while crouched seems to put the player in a very extreme angle"):
-        // crouched, the pelvis sits under the neck only the crouch's short drop (the trunk's length goes into its forward
-        // lean), so the same reach asked for 90 degrees and the forward-leant trunk lay flat on its side, the head by the hip
-        // (the flat lean: 54 degrees sideways, 90 off straight up). By how deep the crouch is, the tilt is held to at most
-        // vr_body_crouch_lean_most, the hips taking the rest; upright (crouch 0) the limit is 90 degrees, past any asin:
-        // the upright lean exactly as it was.
+        // crouched, the pelvis sits under the neck only the crouch's short drop (the trunk's length goes into its
+        // forward lean), so the same reach asked for 90 degrees and the forward-leant trunk lay flat on its side, the
+        // head by the hip (the flat lean: 54 degrees sideways, 90 off straight up). By how deep the crouch is, the tilt
+        // is held to at most vr_body_crouch_lean_most, the hips taking the rest; upright (crouch 0) the limit is 90
+        // degrees, past any asin: the upright lean exactly as it was.
         const float most = glm::radians(za::clamp(vr_body_crouch_lean_most.value, 5.f, 90.f));
-        angle = za::min(angle, glm::half_pi<float>() + (most - glm::half_pi<float>()) * crouch);
-        turn = glm::mat3_cast(glm::angleAxis(angle, safeNormalize(glm::cross(UP, leanDir), b.left)));
+        angle            = za::min(angle, glm::half_pi<float>() + (most - glm::half_pi<float>()) * crouch);
+        turn             = glm::mat3_cast(glm::angleAxis(angle, safeNormalize(glm::cross(UP, leanDir), b.left)));
     }
     // (ropes4) On a climbable rope (updateClimbing's ropeWrap, last frame's): the trunk turned about the neck so the hips
     // come in to the rope under the hands (ropeHips), the legs round it within reach -- not hanging behind as off a ledge.
-    if(glm::vec3 in; crouchPose && detail::ropeHips(top - turn * (top0 - pelvis0), in))
+    if (glm::vec3 in; crouchPose && detail::ropeHips(top - turn * (top0 - pelvis0), in))
     {
         const glm::vec3 from = -turn * (top0 - pelvis0);
-        const glm::vec3 to = from + in;
+        const glm::vec3 to   = from + in;
         const float angle = za::min(za::acos(za::clamp(glm::dot(glm::normalize(from), glm::normalize(to)), -1.f, 1.f)),
-            glm::radians(ropeHipsMostDeg));
-        if(const glm::vec3 axis = glm::cross(from, to); angle > 1e-4f && glm::length(axis) > 1e-6f)
+                                    glm::radians(ropeHipsMostDeg));
+        if (const glm::vec3 axis = glm::cross(from, to); angle > 1e-4f && glm::length(axis) > 1e-6f)
         {
             turn = glm::mat3_cast(glm::angleAxis(angle, glm::normalize(axis))) * turn;
         }
@@ -678,45 +693,49 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // deep as the crouch: all of it in a full crouch, none at crouch 0 -- standing on the sights the neck sits a hair under
     // its standing height, a fraction of a degree of lean that stays, so the upright arms are as they were)
     b.unlean = glm::mat3{1.f};
-    if(lean > 0.f && crouch > 0.f)
+    if (lean > 0.f && crouch > 0.f)
     {
         const float leanAngle = za::atan2(lean, za::min(dz, torsoLen)) * za::min(crouch, 1.f);
-        b.unlean = turn * glm::mat3_cast(glm::angleAxis(-leanAngle, safeNormalize(glm::cross(UP, b.fwd), b.left))) * glm::transpose(turn);
+        b.unlean = turn * glm::mat3_cast(glm::angleAxis(-leanAngle, safeNormalize(glm::cross(UP, b.fwd), b.left))) *
+                   glm::transpose(turn);
     }
 
     Bone& p = b.bones[Pelvis];
-    p = Bone{};
-    p.pos = pelvis;
-    p.rot = turn * basis(glm::mix(UP, axis, 0.4f), b.fwd);
+    p       = Bone{};
+    p.pos   = pelvis;
+    p.rot   = turn * basis(glm::mix(UP, axis, 0.4f), b.fwd);
 
     Bone& sp = b.bones[Spine];
-    sp = Bone{};
-    sp.pos = childPos(b, Spine);
-    sp.rot = turn * basis(glm::mix(UP, axis, 0.75f), b.fwd);
+    sp       = Bone{};
+    sp.pos   = childPos(b, Spine);
+    sp.rot   = turn * basis(glm::mix(UP, axis, 0.75f), b.fwd);
 
     Bone& c = b.bones[Chest];
-    c = Bone{};
-    c.pos = childPos(b, Chest);
-    c.rot = turn * basis(axis, b.fwd);
+    c       = Bone{};
+    c.pos   = childPos(b, Chest);
+    c.rot   = turn * basis(axis, b.fwd);
 
     // The crouched pose: the trunk moves (the legs follow the pelvis), the spine and chest turn about the spine's base,
     // the pelvis moves and tips on top (in the body's facing; Body Calibration's upright chest never has it).
-    if(w != 0.f)
+    if (w != 0.f)
     {
         const glm::vec3 bodyRight = -b.left;
-        const glm::vec3 trunk = (-b.fwd * vr_body_crouch_torso_back.value + UP * vr_body_crouch_torso_up.value +
-                                    bodyRight * vr_body_crouch_torso_right.value) *
-                                (w * b.m2w);
-        const glm::vec3 hips = (-b.fwd * vr_body_crouch_pelvis_back.value + UP * vr_body_crouch_pelvis_up.value) * (w * b.m2w);
-        const glm::mat3 torsoTurn = bodyTurn(b, vr_body_crouch_torso_pitch.value * w, vr_body_crouch_torso_yaw.value * w,
-            vr_body_crouch_torso_roll.value * w);
+        const glm::vec3 trunk     = (-b.fwd * vr_body_crouch_torso_back.value + UP * vr_body_crouch_torso_up.value +
+                                     bodyRight * vr_body_crouch_torso_right.value) *
+                                    (w * b.m2w);
+        const glm::vec3 hips      = (-b.fwd * vr_body_crouch_pelvis_back.value + UP * vr_body_crouch_pelvis_up.value) *
+                                    (w * b.m2w);
+        const glm::mat3 torsoTurn = bodyTurn(b,
+                                             vr_body_crouch_torso_pitch.value * w,
+                                             vr_body_crouch_torso_yaw.value * w,
+                                             vr_body_crouch_torso_roll.value * w);
         const glm::vec3 chestFromSpine = c.pos - sp.pos;
         p.pos += trunk + hips;
         p.rot = bodyTurn(b, vr_body_crouch_pelvis_pitch.value * w, 0.f, 0.f) * p.rot;
         sp.pos += trunk;
         sp.rot = torsoTurn * sp.rot;
-        c.pos = sp.pos + torsoTurn * chestFromSpine;
-        c.rot = torsoTurn * c.rot;
+        c.pos  = sp.pos + torsoTurn * chestFromSpine;
+        c.rot  = torsoTurn * c.rot;
     }
     // Sliding with the hips and legs to the slide's way (flatscreen play's vr_flat_slide_legs, flatplay::trunkTwist; a
     // headset's vr_slide_legs, slide::headsetLegsTwist): the chest turned back to the view about the trunk, half of it
@@ -725,70 +744,71 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     {
         // (Turned about the upright trunk, then leant back with it by the body's pitch: the chest's facing seen from
         // above turns further, by 1 / cos(pitch). Less here, so that it faces the view.)
-        twist = glm::degrees(za::atan2(za::sin(glm::radians(twist)) * za::cos(glm::radians(bodyPitch.angle)), za::cos(glm::radians(twist))));
-        const glm::vec3 axis = safeNormalize(c.pos - p.pos, UP);
-        const glm::mat3 half = glm::mat3_cast(glm::angleAxis(glm::radians(0.5f * twist), axis));
+        twist = glm::degrees(za::atan2(za::sin(glm::radians(twist)) * za::cos(glm::radians(bodyPitch.angle)),
+                                       za::cos(glm::radians(twist))));
+        const glm::vec3 axis      = safeNormalize(c.pos - p.pos, UP);
+        const glm::mat3 half      = glm::mat3_cast(glm::angleAxis(glm::radians(0.5f * twist), axis));
         const glm::vec3 fromSpine = c.pos - sp.pos;
-        sp.rot = half * sp.rot;
-        c.pos = sp.pos + half * fromSpine;
-        c.rot = half * half * c.rot;
+        sp.rot                    = half * sp.rot;
+        c.pos                     = sp.pos + half * fromSpine;
+        c.rot                     = half * half * c.rot;
     };
     // Flatscreen play: the chest takes a share of the look's pitch, half of it in the spine below (flatplay::chestPitch), and leans
     // into a gun sighted in both hands (flatsight::stanceLean: the head stays, the collapsed neck spans it).
-    if(crouchPose && localFlat())
+    if (crouchPose && localFlat())
     {
         // (Not in a slide: the leant-back trunk stays straight, its chest under the view: vr_flatmove.cpp.)
         const float lean = (flatplay::chestPitch(s.headAngles.x) + (flatplay::onBody() ? flatsight::stanceLean() : 0.f)) *
                            (1.f - bodyPitch.sliding);
         const glm::vec3 chestFromSpine = c.pos - sp.pos;
-        const glm::mat3 spineTurn = bodyTurn(b, 0.5f * lean, 0.f, 0.f);
-        sp.rot = spineTurn * sp.rot;
-        c.pos = sp.pos + spineTurn * chestFromSpine;
-        c.rot = bodyTurn(b, lean, 0.f, 0.f) * c.rot;
-        if(const float twist = flatplay::trunkTwist(); twist != 0.f)
+        const glm::mat3 spineTurn      = bodyTurn(b, 0.5f * lean, 0.f, 0.f);
+        sp.rot                         = spineTurn * sp.rot;
+        c.pos                          = sp.pos + spineTurn * chestFromSpine;
+        c.rot                          = bodyTurn(b, lean, 0.f, 0.f) * c.rot;
+        if (const float twist = flatplay::trunkTwist(); twist != 0.f)
         {
             twistChest(twist);
         }
     }
-    if(const float twist = headsetSlideLegs ? slide::headsetLegsTwist() : 0.f; twist != 0.f)
+    if (const float twist = headsetSlideLegs ? slide::headsetLegsTwist() : 0.f; twist != 0.f)
     {
         twistChest(twist);
     }
     // adspose: on the sights, seen from outside, the chest pitched by a share of the look (half of it in the spine): the
     // shoulders go up and down with the gun, not left under it (vr_flat_seen_chest). Not in a slide (its trunk is straight).
-    if(const float lean = ads.chest * ads.w * (1.f - bodyPitch.sliding); lean != 0.f)
+    if (const float lean = ads.chest * ads.w * (1.f - bodyPitch.sliding); lean != 0.f)
     {
         const glm::vec3 chestFromSpine = c.pos - sp.pos;
-        const glm::mat3 spineTurn = bodyTurn(b, 0.5f * lean, 0.f, 0.f);
-        sp.rot = spineTurn * sp.rot;
-        c.pos = sp.pos + spineTurn * chestFromSpine;
-        c.rot = bodyTurn(b, lean, 0.f, 0.f) * c.rot;
+        const glm::mat3 spineTurn      = bodyTurn(b, 0.5f * lean, 0.f, 0.f);
+        sp.rot                         = spineTurn * sp.rot;
+        c.pos                          = sp.pos + spineTurn * chestFromSpine;
+        c.rot                          = bodyTurn(b, lean, 0.f, 0.f) * c.rot;
     }
     // The tracked chest's twist from the hips (the hips face bodyYaw: bodytrack::bodyYaw), half in the spine.
-    if(tracked.weight > 0.f && tracked.twist != 0.f)
+    if (tracked.weight > 0.f && tracked.twist != 0.f)
     {
         const glm::vec3 axis = safeNormalize(c.pos - p.pos, UP);
         const glm::mat3 half = glm::mat3_cast(glm::angleAxis(glm::radians(0.5f * tracked.twist * tracked.weight), axis));
         const glm::vec3 chestFromSpine = c.pos - sp.pos;
-        sp.rot = half * sp.rot;
-        c.pos = sp.pos + half * chestFromSpine;
-        c.rot = half * half * c.rot;
+        sp.rot                         = half * sp.rot;
+        c.pos                          = sp.pos + half * chestFromSpine;
+        c.rot                          = half * half * c.rot;
     }
-    // And the trunk swung about the top of the neck until the spine (the pelvis to the neck) has the tracked tilt from its
-    // upright direction (what the crouched pose's own turns and moves left), by the torso weight.
-    if(tracked.weight > 0.f)
+    // And the trunk swung about the top of the neck until the spine (the pelvis to the neck) has the tracked tilt from
+    // its upright direction (what the crouched pose's own turns and moves left), by the torso weight.
+    if (tracked.weight > 0.f)
     {
-        const glm::vec3 upright = safeNormalize(UP * torsoLen + back);
+        const glm::vec3 upright  = safeNormalize(UP * torsoLen + back);
         const glm::vec3 tiltAxis = safeNormalize(glm::cross(UP, tracked.dir), b.left);
-        const glm::vec3 want = glm::angleAxis(tracked.tilt, tiltAxis) * upright;
-        const glm::vec3 now = safeNormalize(top - p.pos);
-        const glm::vec3 axis = glm::cross(now, want);
-        const float s = glm::length(axis);
-        if(s > 1e-5f)
+        const glm::vec3 want     = glm::angleAxis(tracked.tilt, tiltAxis) * upright;
+        const glm::vec3 now      = safeNormalize(top - p.pos);
+        const glm::vec3 axis     = glm::cross(now, want);
+        const float     s        = glm::length(axis);
+        if (s > 1e-5f)
         {
-            const float angle = za::atan2(s, glm::dot(now, want)) * tracked.weight;
+            const float     angle = za::atan2(s, glm::dot(now, want)) * tracked.weight;
             const glm::mat3 swing = glm::mat3_cast(glm::angleAxis(angle, axis / s));
-            for(Bone* bone : {&p, &sp, &c})
+            for (Bone* bone : {&p, &sp, &c})
             {
                 bone->pos = top + swing * (bone->pos - top);
                 bone->rot = swing * bone->rot;
@@ -799,21 +819,24 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // tpbody (his words 2026-12-01: "the player's torso is almost completely still while walking/running, which looks
     // unnatural"): the trunk moves with the walk (vr_avatar_legs.cpp gaitTrunk: the hips and the chest turned against each
     // other, a sway and a bob), not the reference poses; less lying down, sliding, on a rope, swimming, climbing, sighted.
-    if(crouchPose)
+    if (crouchPose)
     {
         // (Gone within the first fifth of a slide's ease: its pelvis on the floor bobbed 1.8 units with it, vr_body_lie_test.)
         const float unslid = za::max(0.f, 1.f - 5.f * bodyPitch.sliding);
-        gaitTrunk(b, top, (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) * leanKeep * (1.f - ads.w), flatBody);
+        gaitTrunk(b,
+                  top,
+                  (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) * leanKeep * (1.f - ads.w),
+                  flatBody);
     }
 
-    // The body's pitch (vr_avatar_pitch.cpp; swimming under water: vr_body_swim_tilt): the trunk turned forward about the
-    // top of the neck, so the head stays at the eyes; the arms and legs solve from the turned shoulders and hips (not
-    // the reference poses).
-    if(crouchPose && bodyPitch.angle != 0.f)
+    // The body's pitch (vr_avatar_pitch.cpp; swimming under water: vr_body_swim_tilt): the trunk turned forward about
+    // the top of the neck, so the head stays at the eyes; the arms and legs solve from the turned shoulders and hips
+    // (not the reference poses).
+    if (crouchPose && bodyPitch.angle != 0.f)
     {
         // (Lying down, the flat-screen lean rolls the lying trunk in place: bodyLeanRollTurn, identity otherwise.)
         const glm::mat3 pitch = bodyLeanRollTurn(b) * bodyPitchTurn(b);
-        for(Bone* bone : {&p, &sp, &c})
+        for (Bone* bone : {&p, &sp, &c})
         {
             bone->pos = top + pitch * (bone->pos - top);
             bone->rot = pitch * bone->rot;
@@ -823,11 +846,11 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // trunk rolled about its own length (the neck's top to the pelvis), so the hips stay on the floor where they lie and
     // the belly turns to the side or up; + takes the left side up. solveLeg rolls the legs with it (Body::lieRoll).
     b.lieRoll = glm::mat3{1.f};
-    if(const float roll = crouchPose && !posingOther() ? proneroll::drawnRoll() * bodyPitch.lying : 0.f; roll != 0.f)
+    if (const float roll = crouchPose && !posingOther() ? proneroll::drawnRoll() * bodyPitch.lying : 0.f; roll != 0.f)
     {
         const glm::vec3 along = safeNormalize(top - p.pos, b.fwd);
-        b.lieRoll = glm::mat3_cast(glm::angleAxis(glm::radians(roll), along));
-        for(Bone* bone : {&p, &sp, &c})
+        b.lieRoll             = glm::mat3_cast(glm::angleAxis(glm::radians(roll), along));
+        for (Bone* bone : {&p, &sp, &c})
         {
             bone->pos = top + b.lieRoll * (bone->pos - top);
             bone->rot = b.lieRoll * bone->rot;
@@ -835,24 +858,24 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     }
     // The front kick's lean back (flat-screen play, vr_flatkick.cpp; his own body only): the trunk about the neck's top
     // as the pitch's, so the head stays at the eyes and the hips come forward under the kick.
-    if(crouchPose && !posingOther())
+    if (crouchPose && !posingOther())
     {
-        if(const float lean = flatkick::torsoLean(); lean != 0.f)
+        if (const float lean = flatkick::torsoLean(); lean != 0.f)
         {
             const glm::mat3 kickTurn = glm::mat3_cast(glm::angleAxis(glm::radians(lean), b.left));
-            for(Bone* bone : {&p, &sp, &c})
+            for (Bone* bone : {&p, &sp, &c})
             {
                 bone->pos = top + kickTurn * (bone->pos - top);
                 bone->rot = kickTurn * bone->rot;
             }
         }
-        // The crouched leg sweep's (sweepkick, vr_flatlegsweep.cpp): the trunk leaned over the sweep and turned with the
-        // foot, about the neck's top as the kick's.
-        if(float lean = 0.f, twist = 0.f; flatlegsweep::torso(lean, twist))
+        // The crouched leg sweep's (sweepkick, vr_flatlegsweep.cpp): the trunk leaned over the sweep and turned with
+        // the foot, about the neck's top as the kick's.
+        if (float lean = 0.f, twist = 0.f; flatlegsweep::torso(lean, twist))
         {
             const glm::mat3 sweepTurn = glm::mat3_cast(glm::angleAxis(glm::radians(twist), glm::vec3{0.f, 0.f, 1.f}) *
                                                        glm::angleAxis(glm::radians(lean), b.left));
-            for(Bone* bone : {&p, &sp, &c})
+            for (Bone* bone : {&p, &sp, &c})
             {
                 bone->pos = top + sweepTurn * (bone->pos - top);
                 bone->rot = sweepTurn * bone->rot;
@@ -863,18 +886,18 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // The neck spans the rest of the way to the top of the neck; the head sits there. Neither is
     // drawn: the eyes are inside them.
     Bone& n = b.bones[Neck];
-    n = Bone{};
-    n.pos = childPos(b, Neck);
+    n       = Bone{};
+    n.pos   = childPos(b, Neck);
     // (flatscreen play: the chest's share of the look carries the head; seen from outside it stays at the eye)
     const glm::vec3 headAt = top + (posingOther() ? glm::vec3{0.f} : flatplay::headLean(s.headAngles) * (1.f - seen));
-    n.rot = basis(headAt - n.pos, turn * b.fwd);
-    n.size = COLLAPSED;
+    n.rot                  = basis(headAt - n.pos, turn * b.fwd);
+    n.size                 = COLLAPSED;
 
     Bone& h = b.bones[Head];
-    h = Bone{};
-    h.pos = headAt;
-    h.rot = basis(hu, hf);
-    if(ads.w > 0.f)
+    h       = Bone{};
+    h.pos   = headAt;
+    h.rot   = basis(hu, hf);
+    if (ads.w > 0.f)
     {
         h.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(h.rot), glm::quat_cast(ads.rot), ads.w)); // (on the stock)
     }
@@ -895,19 +918,25 @@ namespace detail
 }
 
 // Two-bone chain from `root` towards `target`, bending towards `pole`: the middle joint.
-[[nodiscard]] glm::vec3 twoBone(const glm::vec3& root, const glm::vec3& target, float a, float b, const glm::vec3& pole,
-    const glm::vec3& fallbackPole, glm::vec3& bend)
+[[nodiscard]] glm::vec3 twoBone(
+    const glm::vec3& root,
+    const glm::vec3& target,
+    float            a,
+    float            b,
+    const glm::vec3& pole,
+    const glm::vec3& fallbackPole,
+    glm::vec3&       bend)
 {
     const glm::vec3 toTarget = target - root;
-    const float d = glm::length(toTarget);
-    const glm::vec3 dir = d > 1e-4f ? toTarget / d : -UP;
-    const float reach = CLAMP(za::abs(a - b) + 1e-3f, d, a + b - 1e-4f);
+    const float     d        = glm::length(toTarget);
+    const glm::vec3 dir      = d > 1e-4f ? toTarget / d : -UP;
+    const float     reach    = CLAMP(za::abs(a - b) + 1e-3f, d, a + b - 1e-4f);
 
     const float cosA = CLAMP(-1.f, (a * a + reach * reach - b * b) / (2.f * a * reach), 1.f);
     const float sinA = za::sqrt(za::max(0.f, 1.f - cosA * cosA));
 
     bend = pole - dir * glm::dot(pole, dir);
-    if(glm::length(bend) < 1e-3f)
+    if (glm::length(bend) < 1e-3f)
     {
         bend = fallbackPole - dir * glm::dot(fallbackPole, dir);
     }
@@ -935,12 +964,12 @@ struct WristTurn
 [[nodiscard]] WristTurn wristTurn(const glm::vec3& foreDir, const glm::vec3& hint, const glm::mat3& handRot, int side)
 {
     const glm::mat3 untwisted = basis(foreDir, hint);
-    const glm::quat turn = glm::normalize(glm::quat_cast(handRot * glm::transpose(untwisted)));
-    float twist = 2.f * za::atan2(glm::dot(glm::vec3{turn.x, turn.y, turn.z}, foreDir), turn.w);
+    const glm::quat turn      = glm::normalize(glm::quat_cast(handRot * glm::transpose(untwisted)));
+    float           twist     = 2.f * za::atan2(glm::dot(glm::vec3{turn.x, turn.y, turn.z}, foreDir), turn.w);
     twist -= glm::two_pi<float>() * za::round(twist / glm::two_pi<float>());
-    const glm::vec3 h = glm::transpose(glm::mat3_cast(glm::angleAxis(twist, foreDir)) * untwisted) * handRot[0];
-    const float bend = za::acos(CLAMP(-1.f, h.x, 1.f));
-    const float across = za::sqrt(h.y * h.y + h.z * h.z);
+    const glm::vec3 h      = glm::transpose(glm::mat3_cast(glm::angleAxis(twist, foreDir)) * untwisted) * handRot[0];
+    const float     bend   = za::acos(CLAMP(-1.f, h.x, 1.f));
+    const float     across = za::sqrt(h.y * h.y + h.z * h.z);
     // The rolled forearm's y (its z, the little finger's side, times its x) is the back of a right hand and the palm
     // of a left one (the hands mirror each other).
     const float toPalm = side == 0 ? 1.f : -1.f;
@@ -951,8 +980,8 @@ struct WristTurn
 struct ArmCostTrace
 {
     static constexpr int count = 24;
-    bool want = false;
-    float cost[count]{};
+    bool                 want  = false;
+    float                cost[count]{};
 };
 ArmCostTrace costTrace;
 
@@ -960,16 +989,16 @@ ArmCostTrace costTrace;
 // lopsided: about 85 degrees of flexion and 80 of extension, 45 towards the little finger and 30 towards the thumb (a
 // hand gripping something rests in a little extension and ulnar deviation). The bend is measured against that range,
 // quadrant by quadrant (an ellipse's quarter in each), and strains only 15% past it, reaching 1 at 45% past: a real
-// elbow doesn't move while the wrist bends, even hard; only a bend no wrist makes says the forearm is elsewhere. The roll strains from 60 degrees (a forearm turns about
-// 85 either way; past that, the upper arm turns and the elbow swings), reaching 1 at 85. A strain of 1 is worth
-// swinging the elbow 45 degrees (easeWrist).
+// elbow doesn't move while the wrist bends, even hard; only a bend no wrist makes says the forearm is elsewhere. The
+// roll strains from 60 degrees (a forearm turns about 85 either way; past that, the upper arm turns and the elbow
+// swings), reaching 1 at 85. A strain of 1 is worth swinging the elbow 45 degrees (easeWrist).
 [[nodiscard]] float wristStrain(const WristTurn& t, float limits)
 {
-    const float flexRange = t.flexion >= 0.f ? 85.f : 80.f;
-    const float devRange = t.deviation >= 0.f ? 45.f : 30.f;
-    const float bend = za::sqrt(glm::pow(t.flexion / glm::radians(flexRange * limits), 2.f) +
-                                 glm::pow(t.deviation / glm::radians(devRange * limits), 2.f));
-    const float bendStrain = za::max(0.f, bend - 1.15f) / 0.3f;
+    const float flexRange   = t.flexion >= 0.f ? 85.f : 80.f;
+    const float devRange    = t.deviation >= 0.f ? 45.f : 30.f;
+    const float bend        = za::sqrt(glm::pow(t.flexion / glm::radians(flexRange * limits), 2.f) +
+                                       glm::pow(t.deviation / glm::radians(devRange * limits), 2.f));
+    const float bendStrain  = za::max(0.f, bend - 1.15f) / 0.3f;
     const float twistStrain = za::max(0.f, za::abs(t.twist) - glm::radians(60.f * limits)) / glm::radians(25.f);
     return bendStrain * bendStrain + twistStrain * twistStrain;
 }
@@ -992,33 +1021,47 @@ ArmCostTrace costTrace;
 // A tucked arm (`tuck`, 0 .. 1: elbowTuck) keeps its elbow where the pole puts it (down and back): the wrist's strain
 // counts for less (down to 0.15 of it) and the swing for more (up to 7 times), so that the elbow swings out or across
 // only a little for a hand turned past a wrist's reach by the face, and never round to the neck.
-[[nodiscard]] float easeWrist(const glm::vec3& shoulder, const glm::vec3& wrist, const glm::vec3& elbow,
-    const glm::vec3& bend, const glm::mat3& handRot, int side, float limits, float last, const glm::vec3& up,
-    const glm::vec3& outward, const glm::vec3& forward, float upperArm, float lift, float elbowRadius,
-    float spread, float tuck)
+[[nodiscard]] float easeWrist(
+    const glm::vec3& shoulder,
+    const glm::vec3& wrist,
+    const glm::vec3& elbow,
+    const glm::vec3& bend,
+    const glm::mat3& handRot,
+    int              side,
+    float            limits,
+    float            last,
+    const glm::vec3& up,
+    const glm::vec3& outward,
+    const glm::vec3& forward,
+    float            upperArm,
+    float            lift,
+    float            elbowRadius,
+    float            spread,
+    float            tuck)
 {
-    const float strainWeight = 1.f - 0.85f * tuck;
-    const float swingWeight = 1.f + 6.f * tuck;
-    const glm::vec3 axis = safeNormalize(wrist - shoulder);
-    const glm::vec3 centre = shoulder + axis * glm::dot(elbow - shoulder, axis);
-    const float most = glm::radians(150.f);
-    const float freeRise = za::max(0.f, glm::dot(elbow - shoulder, up));
-    const float freeIn = za::max(0.f, -glm::dot(elbow - shoulder, outward));
-    const float liftScale = 0.4f * upperArm;
+    const float     strainWeight = 1.f - 0.85f * tuck;
+    const float     swingWeight  = 1.f + 6.f * tuck;
+    const glm::vec3 axis         = safeNormalize(wrist - shoulder);
+    const glm::vec3 centre       = shoulder + axis * glm::dot(elbow - shoulder, axis);
+    const float     most         = glm::radians(150.f);
+    const float     freeRise     = za::max(0.f, glm::dot(elbow - shoulder, up));
+    const float     freeIn       = za::max(0.f, -glm::dot(elbow - shoulder, outward));
+    const float     liftScale    = 0.4f * upperArm;
     constexpr float crossing = 1.192f; // tan 50 degrees: how far across, per its distance ahead, an elbow goes freely
-    const auto cost = [&](float swivel) {
-        const glm::quat q = glm::angleAxis(swivel, axis);
-        const glm::vec3 swung = centre + q * (elbow - centre);
+    const auto      cost     = [&](float swivel)
+    {
+        const glm::quat q       = glm::angleAxis(swivel, axis);
+        const glm::vec3 swung   = centre + q * (elbow - centre);
         const glm::vec3 foreDir = safeNormalize(wrist - swung, axis);
-        const float s = swivel / glm::radians(45.f);
+        const float     s       = swivel / glm::radians(45.f);
         float c = strainWeight * wristStrain(wristTurn(foreDir, q * bend, handRot, side), limits) + swingWeight * s * s;
-        if(lift > 0.f)
+        if (lift > 0.f)
         {
-            const glm::vec3 e = swung - shoulder;
-            const float across = -glm::dot(e, outward);
+            const glm::vec3 e      = swung - shoulder;
+            const float     across = -glm::dot(e, outward);
             const float in = za::max(0.f, across - za::max(freeIn, za::max(0.f, glm::dot(e, forward)) * crossing)) / liftScale;
-            const float rise = za::max(0.f, glm::dot(e, up) - freeRise) / liftScale *
-                               za::max(spread, CLAMP(0.f, across / liftScale, 1.f));
+            const float rise   = za::max(0.f, glm::dot(e, up) - freeRise) / liftScale *
+                                 za::max(spread, CLAMP(0.f, across / liftScale, 1.f));
             const float inside = selfcollide::elbowDepth(swung, elbowRadius) / liftScale;
             c += lift * (rise * rise + in * in + 4.f * inside * inside);
         }
@@ -1026,32 +1069,34 @@ ArmCostTrace costTrace;
     };
 
     // A swing's cost is at least its own term (the wrist's strain and the lift's are never negative): a swing whose own
-    // term is no less than the best cost so far cannot beat it, and is not tried (the same result, far fewer tries while
-    // the wrist is within its reach). The same expression as cost's: rounding keeps the sum no less than it.
-    const bool prune = strainWeight >= 0.f;
-    const auto swingAlone = [&](float swivel) {
+    // term is no less than the best cost so far cannot beat it, and is not tried (the same result, far fewer tries
+    // while the wrist is within its reach). The same expression as cost's: rounding keeps the sum no less than it.
+    const bool prune      = strainWeight >= 0.f;
+    const auto swingAlone = [&](float swivel)
+    {
         const float s = swivel / glm::radians(45.f);
         return swingWeight * s * s;
     };
 
     // The least cost within `reach` steps of `step` from `from`, then finer about it, and last the least of the
     // parabola through it and its neighbours (so that the elbow moves smoothly as the hand does).
-    const auto search = [&](float from, float step, int reach, float& found) {
-        float best = CLAMP(-most, from, most);
+    const auto search = [&](float from, float step, int reach, float& found)
+    {
+        float best     = CLAMP(-most, from, most);
         float bestCost = cost(best);
-        for(int stage = 0; stage < 3; stage++, step *= 0.2f, reach = 5)
+        for (int stage = 0; stage < 3; stage++, step *= 0.2f, reach = 5)
         {
             const float at = best;
-            for(int i = -reach; i <= reach; i++)
+            for (int i = -reach; i <= reach; i++)
             {
                 const float swivel = at + step * static_cast<float>(i);
-                if(i == 0 || za::abs(swivel) > most || (prune && swingAlone(swivel) >= bestCost))
+                if (i == 0 || za::abs(swivel) > most || (prune && swingAlone(swivel) >= bestCost))
                 {
                     continue;
                 }
-                if(const float c = cost(swivel); c < bestCost)
+                if (const float c = cost(swivel); c < bestCost)
                 {
-                    best = swivel;
+                    best     = swivel;
                     bestCost = c;
                 }
             }
@@ -1059,23 +1104,23 @@ ArmCostTrace costTrace;
         step *= 5.f; // the last stage's
         const float below = cost(best - step);
         const float above = cost(best + step);
-        if(const float curve = below + above - 2.f * bestCost; curve > 1e-6f)
+        if (const float curve = below + above - 2.f * bestCost; curve > 1e-6f)
         {
             best = CLAMP(-most, best + CLAMP(-0.5f, 0.5f * (below - above) / curve, 0.5f) * step, most);
         }
         found = best;
         return cost(best);
     };
-    if(costTrace.want)
+    if (costTrace.want)
     {
-        for(int i = 0; i < ArmCostTrace::count; i++)
+        for (int i = 0; i < ArmCostTrace::count; i++)
         {
             costTrace.cost[i] = cost(glm::radians(15.f * static_cast<float>(i - ArmCostTrace::count / 2)));
         }
     }
-    float anywhere, nearby;
+    float       anywhere, nearby;
     const float anywhereCost = search(0.f, glm::radians(10.f), 15, anywhere);
-    const float nearbyCost = search(last, glm::radians(2.f), 15, nearby);
+    const float nearbyCost   = search(last, glm::radians(2.f), 15, nearby);
     return anywhereCost < 0.8f * nearbyCost - 0.05f ? anywhere : nearby;
 }
 
@@ -1109,42 +1154,78 @@ glm::vec3 debugHead{0.f}; // the head this frame
 // The debug traces' open files (vr_debug_arm 2, vr_debug_lean: the main thread's frame).
 struct Traces
 {
-    FILE* arm = nullptr;  // arm_trace.txt (traceArm)
+    FILE* arm  = nullptr; // arm_trace.txt (traceArm)
     FILE* lean = nullptr; // lean_trace.txt (traceLean)
 };
 Traces traces;
 
-void traceArm(const Body& b, int side, const glm::vec3& shoulder, const glm::vec3& poleElbow, const glm::vec3& poleBend,
-    const glm::vec3& elbow, const glm::vec3& bend, const glm::vec3& wrist, const glm::mat3& handRot, float swivel,
-    float tuck, float out)
+void traceArm(const Body&      b,
+              int              side,
+              const glm::vec3& shoulder,
+              const glm::vec3& poleElbow,
+              const glm::vec3& poleBend,
+              const glm::vec3& elbow,
+              const glm::vec3& bend,
+              const glm::vec3& wrist,
+              const glm::mat3& handRot,
+              float            swivel,
+              float            tuck,
+              float            out)
 {
-    const glm::vec3 o = b.bones[Chest].pos;
-    const auto dir = [&](const glm::vec3& v) { return glm::vec3{glm::dot(v, b.fwd), glm::dot(v, b.left), glm::dot(v, UP)}; };
+    const glm::vec3 o   = b.bones[Chest].pos;
+    const auto      dir = [&](const glm::vec3& v)
+    { return glm::vec3{glm::dot(v, b.fwd), glm::dot(v, b.left), glm::dot(v, UP)}; };
     const auto cm = [&](const glm::vec3& v) { return dir(v - o) * (100.f / b.m2w); };
-    const auto tr = [&](const glm::vec3& v) {
-        return glm::vec3{-glm::dot(v, b.left), glm::dot(v, UP), -glm::dot(v, b.fwd)};
-    };
-    const auto trm = [&](const glm::vec3& v) { return tr(v - debugHead) / units::metresToUnits(); };
-    const auto turnFrom = [&](const glm::vec3& e, const glm::vec3& h) {
-        return wristTurn(safeNormalize(wrist - e, glm::normalize(e - shoulder)), h, handRot, side);
-    };
-    const float limits = vr_body_wrist_limits.value > 0.f ? vr_body_wrist_limits.value : 1.f; // (0: as at 1)
+    const auto tr = [&](const glm::vec3& v)
+    { return glm::vec3{-glm::dot(v, b.left), glm::dot(v, UP), -glm::dot(v, b.fwd)}; };
+    const auto trm      = [&](const glm::vec3& v) { return tr(v - debugHead) / units::metresToUnits(); };
+    const auto turnFrom = [&](const glm::vec3& e, const glm::vec3& h)
+    { return wristTurn(safeNormalize(wrist - e, glm::normalize(e - shoulder)), h, handRot, side); };
+    const float     limits = vr_body_wrist_limits.value > 0.f ? vr_body_wrist_limits.value : 1.f; // (0: as at 1)
     const WristTurn t = turnFrom(elbow, bend), t0 = turnFrom(poleElbow, poleBend);
-    const float angle = glm::degrees(za::acos(
-        CLAMP(-1.f, glm::dot(glm::normalize(shoulder - elbow), safeNormalize(wrist - elbow, UP)), 1.f)));
+    const float     angle = glm::degrees(
+        za::acos(CLAMP(-1.f, glm::dot(glm::normalize(shoulder - elbow), safeNormalize(wrist - elbow, UP)), 1.f)));
     const glm::vec3 S = cm(shoulder), E = cm(elbow), E0 = cm(poleElbow), W = cm(wrist), hf = dir(handRot[0]),
-                    hu = dir(-handRot[2]);
-    const char* line = va("%s S %.1f %.1f %.1f E %.1f %.1f %.1f E0 %.1f %.1f %.1f W %.1f %.1f %.1f elbow %.1f swivel %.1f "
-                          "hand f %.3f %.3f %.3f u %.3f %.3f %.3f wrist flex %.1f dev %.1f twist %.1f strain %.3f "
-                          "pole flex %.1f dev %.1f twist %.1f strain %.3f tuck %.2f torso %.1f",
-        side == 0 ? "L" : "R", S.x, S.y, S.z, E.x, E.y, E.z, E0.x, E0.y, E0.z, W.x, W.y, W.z, angle,
-        glm::degrees(swivel), hf.x, hf.y, hf.z, hu.x, hu.y, hu.z, glm::degrees(t.flexion), glm::degrees(t.deviation),
-        glm::degrees(t.twist), wristStrain(t, limits), glm::degrees(t0.flexion), glm::degrees(t0.deviation),
-        glm::degrees(t0.twist), wristStrain(t0, limits), tuck, glm::degrees(out));
-    if(vr_debug_arm.value >= 2.f)
+                    hu   = dir(-handRot[2]);
+    const char*     line = va(
+        "%s S %.1f %.1f %.1f E %.1f %.1f %.1f E0 %.1f %.1f %.1f W %.1f %.1f %.1f elbow %.1f swivel %.1f "
+        "hand f %.3f %.3f %.3f u %.3f %.3f %.3f wrist flex %.1f dev %.1f twist %.1f strain %.3f "
+        "pole flex %.1f dev %.1f twist %.1f strain %.3f tuck %.2f torso %.1f",
+        side == 0 ? "L" : "R",
+        S.x,
+        S.y,
+        S.z,
+        E.x,
+        E.y,
+        E.z,
+        E0.x,
+        E0.y,
+        E0.z,
+        W.x,
+        W.y,
+        W.z,
+        angle,
+        glm::degrees(swivel),
+        hf.x,
+        hf.y,
+        hf.z,
+        hu.x,
+        hu.y,
+        hu.z,
+        glm::degrees(t.flexion),
+        glm::degrees(t.deviation),
+        glm::degrees(t.twist),
+        wristStrain(t, limits),
+        glm::degrees(t0.flexion),
+        glm::degrees(t0.deviation),
+        glm::degrees(t0.twist),
+        wristStrain(t0, limits),
+        tuck,
+        glm::degrees(out));
+    if (vr_debug_arm.value >= 2.f)
     {
         FILE*& file = traces.arm;
-        if(!file && !(file = fopen(va("%s/arm_trace.txt", com_gamedir), "w")))
+        if (!file && !(file = fopen(va("%s/arm_trace.txt", com_gamedir), "w")))
         {
             return;
         }
@@ -1152,10 +1233,10 @@ void traceArm(const Body& b, int side, const glm::vec3& shoulder, const glm::vec
         return;
     }
     Con_Printf("arm %s\n", line);
-    if(costTrace.want)
+    if (costTrace.want)
     {
         Con_Printf("armcost %s", side == 0 ? "L" : "R");
-        for(const float c : costTrace.cost)
+        for (const float c : costTrace.cost)
         {
             Con_Printf(" %.2f", c);
         }
@@ -1163,30 +1244,45 @@ void traceArm(const Body& b, int side, const glm::vec3& shoulder, const glm::vec
     }
     const glm::vec3 ts = trm(shoulder), te = trm(elbow), tw = trm(wrist), tf = tr(handRot[0]), tu = tr(-handRot[2]);
     Con_Printf("armT %s S %.4f %.4f %.4f E %.4f %.4f %.4f W %.4f %.4f %.4f F %.4f %.4f %.4f U %.4f %.4f %.4f\n",
-        side == 0 ? "L" : "R", ts.x, ts.y, ts.z, te.x, te.y, te.z, tw.x, tw.y, tw.z, tf.x, tf.y, tf.z, tu.x, tu.y, tu.z);
-    if(side == 1)
+               side == 0 ? "L" : "R",
+               ts.x,
+               ts.y,
+               ts.z,
+               te.x,
+               te.y,
+               te.z,
+               tw.x,
+               tw.y,
+               tw.z,
+               tf.x,
+               tf.y,
+               tf.z,
+               tu.x,
+               tu.y,
+               tu.z);
+    if (side == 1)
     {
         Cvar_SetValueQuick(&vr_debug_arm, 0.f);
     }
 }
 
 // The arms' lengths in world units: the upper arm (the shoulder joint to the elbow) and the forearm (the elbow to the
-// drawn hand's wrist). Measured (Body Calibration: vr_bodycal_upper_arm and vr_bodycal_forearm, real centimetres), or the
-// model's proportions times vr_body_arm_length; the player's tweak on top (vr_body_tweak_*, cm).
+// drawn hand's wrist). Measured (Body Calibration: vr_bodycal_upper_arm and vr_bodycal_forearm, real centimetres), or
+// the model's proportions times vr_body_arm_length; the player's tweak on top (vr_body_tweak_*, cm).
 struct ArmLengths
 {
     float upper{0.f}, fore{0.f};
-    bool calibrated{false};
+    bool  calibrated{false};
 };
 [[nodiscard]] ArmLengths armLengths(float m2w)
 {
     const float length = subject ? subject->armLength : vr_body_arm_length.value;
-    const float cm = detail::metresToUnits() * 0.01f;
-    ArmLengths r;
+    const float cm     = detail::metresToUnits() * 0.01f;
+    ArmLengths  r;
     // (another player's: his measurements and tweaks, from his calibration: MP_PLAN B3c)
     const bodycal::Arms a = detail::arms();
-    r.upper = armBoneLength(boneLength(UpperArmL, ForearmL) * m2w, length, a.measuredCm[0], a.tweakCm[0], cm);
-    r.fore = armBoneLength(boneLength(ForearmL, HandL) * m2w, length, a.measuredCm[1], a.tweakCm[1], cm);
+    r.upper      = armBoneLength(boneLength(UpperArmL, ForearmL) * m2w, length, a.measuredCm[0], a.tweakCm[0], cm);
+    r.fore       = armBoneLength(boneLength(ForearmL, HandL) * m2w, length, a.measuredCm[1], a.tweakCm[1], cm);
     r.calibrated = a.calibrated();
     return r;
 }
@@ -1198,43 +1294,55 @@ struct ArmLengths
 // calibrated ones (Body Calibration), continuously from the hand 0.6 of the arm below the shoulder (the arm about 37
 // degrees below level) to straight up, as a real shoulder rises through the arm's whole lift (the clavicle's elevation
 // with the humerus's, after Ludewig et al. 2009): the calibration's fit measures its amount with this same model.
-[[nodiscard]] glm::mat3 clavicleTurn(const glm::vec3& reach, const glm::vec3& lateral, const glm::vec3& cUp, const glm::vec3& cFwd,
-    float armLen, float upDegrees, float forwardDegrees, bool calibrated)
+[[nodiscard]] glm::mat3 clavicleTurn(
+    const glm::vec3& reach,
+    const glm::vec3& lateral,
+    const glm::vec3& cUp,
+    const glm::vec3& cFwd,
+    float            armLen,
+    float            upDegrees,
+    float            forwardDegrees,
+    bool             calibrated)
 {
-    const float from = calibrated ? -0.6f : 0.f;
-    const float to = calibrated ? 1.f : 0.6f;
-    const float raiseAmount = CLAMP(0.f, (glm::dot(reach, cUp) / armLen - from) / (to - from), 1.f);
-    const float swingAmount = CLAMP(0.f, (glm::dot(reach, cFwd) / armLen - 0.5f) / 0.4f, 1.f);
-    const glm::quat raise = glm::angleAxis(glm::radians(upDegrees * raiseAmount), safeNormalize(glm::cross(lateral, cUp), cFwd));
-    const glm::quat swing =
-        glm::angleAxis(glm::radians(forwardDegrees * swingAmount), safeNormalize(glm::cross(lateral, cFwd), cUp));
+    const float     from        = calibrated ? -0.6f : 0.f;
+    const float     to          = calibrated ? 1.f : 0.6f;
+    const float     raiseAmount = CLAMP(0.f, (glm::dot(reach, cUp) / armLen - from) / (to - from), 1.f);
+    const float     swingAmount = CLAMP(0.f, (glm::dot(reach, cFwd) / armLen - 0.5f) / 0.4f, 1.f);
+    const glm::quat raise       = glm::angleAxis(glm::radians(upDegrees * raiseAmount),
+                                                 safeNormalize(glm::cross(lateral, cUp), cFwd));
+    const glm::quat swing       = glm::angleAxis(glm::radians(forwardDegrees * swingAmount),
+                                                 safeNormalize(glm::cross(lateral, cFwd), cUp));
     return glm::mat3_cast(raise * swing);
 }
 
-// How tucked a folded arm's elbow is (0 .. 1, vr_body_elbow_tuck): the wrist within vr_body_elbow_tuck_near of the arm's
-// length `armLen` from the shoulder (the hand at the face or the chest) fully, fading out by vr_body_elbow_tuck_far
-// (the arm out in front). Only with the hand in front of the shoulder (fading in over its first 0.15 of the arm's
-// length) and not raised to the forehead or over it (fading out from 0.15 of the arm's length above the shoulder to
-// 0.32): a hand there, or behind the head, lifts the elbow up and out, as a person's does. `up` and `forward` are the
-// chest's.
-[[nodiscard]] float elbowTuck(const glm::vec3& shoulder, const glm::vec3& wrist, float armLen, const glm::vec3& up,
-    const glm::vec3& forward)
+// How tucked a folded arm's elbow is (0 .. 1, vr_body_elbow_tuck): the wrist within vr_body_elbow_tuck_near of the
+// arm's length `armLen` from the shoulder (the hand at the face or the chest) fully, fading out by
+// vr_body_elbow_tuck_far (the arm out in front). Only with the hand in front of the shoulder (fading in over its first
+// 0.15 of the arm's length) and not raised to the forehead or over it (fading out from 0.15 of the arm's length above
+// the shoulder to 0.32): a hand there, or behind the head, lifts the elbow up and out, as a person's does. `up` and
+// `forward` are the chest's.
+[[nodiscard]] float elbowTuck(const glm::vec3& shoulder,
+                              const glm::vec3& wrist,
+                              float            armLen,
+                              const glm::vec3& up,
+                              const glm::vec3& forward)
 {
     const float strength = CLAMP(0.f, vr_body_elbow_tuck.value, 1.f);
-    if(strength <= 0.f || armLen <= 0.f)
+    if (strength <= 0.f || armLen <= 0.f)
     {
         return 0.f;
     }
-    const auto smooth = [](float from, float to, float x) {
+    const auto smooth = [](float from, float to, float x)
+    {
         const float t = CLAMP(0.f, (x - from) / (to - from), 1.f);
         return t * t * (3.f - 2.f * t);
     };
-    const glm::vec3 r = (wrist - shoulder) / armLen;
-    const float fullAt = CLAMP(0.1f, vr_body_elbow_tuck_near.value, 1.5f);
-    const float noneAt = za::max(fullAt + 0.05f, vr_body_elbow_tuck_far.value);
-    const float folded = 1.f - smooth(fullAt, noneAt, glm::length(r));
-    const float ahead = smooth(0.f, 0.15f, glm::dot(r, forward));
-    const float below = 1.f - smooth(0.15f, 0.32f, glm::dot(r, up));
+    const glm::vec3 r      = (wrist - shoulder) / armLen;
+    const float     fullAt = CLAMP(0.1f, vr_body_elbow_tuck_near.value, 1.5f);
+    const float     noneAt = za::max(fullAt + 0.05f, vr_body_elbow_tuck_far.value);
+    const float     folded = 1.f - smooth(fullAt, noneAt, glm::length(r));
+    const float     ahead  = smooth(0.f, 0.15f, glm::dot(r, forward));
+    const float     below  = 1.f - smooth(0.15f, 0.32f, glm::dot(r, up));
     return strength * folded * ahead * below;
 }
 
@@ -1250,62 +1358,66 @@ struct ArmLengths
 // The arms' easing from one frame to the next, per side (solveArm: the main thread's frame).
 struct ArmEase
 {
-    float swivel[2]{0.f, 0.f};         // the elbow's swing about the shoulder-wrist line (easing the wrist)
-    double swivelTime[2]{-1.0, -1.0};  // when it was set (-1: never)
-    float out[2]{0.f, 0.f};            // the elbow's swing out of the torso
+    float  swivel[2]{0.f, 0.f};       // the elbow's swing about the shoulder-wrist line (easing the wrist)
+    double swivelTime[2]{-1.0, -1.0}; // when it was set (-1: never)
+    float  out[2]{0.f, 0.f};          // the elbow's swing out of the torso
     double outTime[2]{-1.0, -1.0};
     // (mantle3) A flat mantle's arm: the elbow as drawn last (from its shoulder: its swivel about the
-    // shoulder-to-wrist line eased from there), how long since the mantle let it go (catching up with the solved one), and
-    // when it was set (-1: not on a mantle).
+    // shoulder-to-wrist line eased from there), how long since the mantle let it go (catching up with the solved one),
+    // and when it was set (-1: not on a mantle).
     glm::vec3 mantleElbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    float mantleOff[2]{0.f, 0.f};
-    double mantleTime[2]{-1.0, -1.0};
-    float twist[2]{0.f, 0.f};          // the forearm's twist (kept continuous past a half turn)
-    float embed[2]{0.f, 0.f};          // 0..1: the hand on a blade in a body, its arm's stretch eased in (vr_embed_arm_stretch)
-    double embedTime[2]{-1.0, -1.0};   // when it was last eased
-    float embedGapCm[2]{0.f, 0.f};     // cm the wrist was past that stretch, last solved
-    float embedPastCm[2]{0.f, 0.f};    // cm the wrist was past the most the arm reaches (signed: negative within it), last solved
-    float flatHeld[2]{1.f, 1.f};       // flat play: the stretch kept while the hand is on a blade (armStretchNow)
+    float     mantleOff[2]{0.f, 0.f};
+    double    mantleTime[2]{-1.0, -1.0};
+    float     twist[2]{0.f, 0.f}; // the forearm's twist (kept continuous past a half turn)
+    float  embed[2]{0.f, 0.f}; // 0..1: the hand on a blade in a body, its arm's stretch eased in (vr_embed_arm_stretch)
+    double embedTime[2]{-1.0, -1.0}; // when it was last eased
+    float  embedGapCm[2]{0.f, 0.f};  // cm the wrist was past that stretch, last solved
+    float embedPastCm[2]{0.f, 0.f}; // cm the wrist was past the most the arm reaches (signed: negative within it), last solved
+    float flatHeld[2]{1.f, 1.f}; // flat play: the stretch kept while the hand is on a blade (armStretchNow)
     glm::vec3 pastSeen[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the blade each hand was on as drawn as embedPastCm was measured
-    glm::vec3 pastEye{0.f};                                 // and the eye then
-    glm::vec3 reachShoulder[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // (embedReachNow) the shoulder from the eye, in player-yaw-local axes
-    float reachMost[2]{0.f, 0.f};                               // the most the arm's wrist reaches then (units)
-    bool reachValid[2]{false, false};
-    float stretched[2]{1.f, 1.f};      // the arm's stretch taken, last solved (1: none; up to armStretchNow)
-    float wristGap[2]{0.f, 0.f};       // (climbfix) units from the drawn wrist to the arm's end, your own body last solved
-    float upperLen[2]{0.f, 0.f};       // (mantleanim) the upper arm's and the forearm's lengths, unstretched (world units),
-    float foreLen[2]{0.f, 0.f};        // your own body last solved
+    glm::vec3 pastEye{0.f};                                // and the eye then
+    glm::vec3 reachShoulder[2]{glm::vec3{0.f},
+                               glm::vec3{0.f}}; // (embedReachNow) the shoulder from the eye, in player-yaw-local axes
+    float     reachMost[2]{0.f, 0.f};           // the most the arm's wrist reaches then (units)
+    bool      reachValid[2]{false, false};
+    float     stretched[2]{1.f, 1.f}; // the arm's stretch taken, last solved (1: none; up to armStretchNow)
+    float wristGap[2]{0.f, 0.f}; // (climbfix) units from the drawn wrist to the arm's end, your own body last solved
+    float upperLen[2]{0.f, 0.f}; // (mantleanim) the upper arm's and the forearm's lengths, unstretched (world units),
+    float foreLen[2]{0.f, 0.f};  // your own body last solved
 };
 ArmEase armEase;
 
-// The stretch the arm of `side` may take now (vr_body_arm_stretch, or towards vr_embed_arm_stretch while its hand is on a blade in a body:
-// his note 2026-11-05, "a little bit of IK stretch like we did for the enemies"), eased in and back (once a frame of game time).
+// The stretch the arm of `side` may take now (vr_body_arm_stretch, or towards vr_embed_arm_stretch while its hand is on
+// a blade in a body: his note 2026-11-05, "a little bit of IK stretch like we did for the enemies"), eased in and back
+// (once a frame of game time).
 [[nodiscard]] float armStretchNow(int side)
 {
-    const bool onBlade = !posingOther() && axestick::handOnBlade(side);
-    float& w = armEase.embed[side];
-    double& at = armEase.embedTime[side];
-    const float dt = at >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - at, 0.1)) : 0.f;
-    at = vr_gametime;
-    const float ease = za::max(vr_embed_arm_stretch_ease.value, 0.001f);
-    w = onBlade ? za::min(1.f, w + dt / ease) : za::max(0.f, w - dt / ease);
-    const float normal = za::max(1.f, vr_body_arm_stretch.value);
-    const float smooth = w * w * (3.f - 2.f * w);
+    const bool  onBlade = !posingOther() && axestick::handOnBlade(side);
+    float&      w       = armEase.embed[side];
+    double&     at      = armEase.embedTime[side];
+    const float dt      = at >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - at, 0.1)) : 0.f;
+    at                  = vr_gametime;
+    const float ease    = za::max(vr_embed_arm_stretch_ease.value, 0.001f);
+    w                   = onBlade ? za::min(1.f, w + dt / ease) : za::max(0.f, w - dt / ease);
+    const float normal  = za::max(1.f, vr_body_arm_stretch.value);
+    const float smooth  = w * w * (3.f - 2.f * w);
     const float stretch = glm::mix(normal, za::max(normal, vr_embed_arm_stretch.value), smooth);
-    // (Flatscreen play's spear thrust: both arms towards vr_flat_thrust_arm_stretch as it goes out, so the other hand keeps
-    // on the pole; lanceoffhand, his flat note 2026-11-24. The thrust's own ease is the ease.)
-    if(posingOther() || !localFlat())
+    // (Flatscreen play's spear thrust: both arms towards vr_flat_thrust_arm_stretch as it goes out, so the other hand
+    // keeps on the pole; lanceoffhand, his flat note 2026-11-24. The thrust's own ease is the ease.)
+    if (posingOther() || !localFlat())
     {
         return stretch;
     }
     const float out = za::max(flatplay::thrustOutShare(HAND_MAIN), flatplay::thrustOutShare(HAND_OFF));
-    const float now = out > 0.f ? glm::mix(stretch, za::max(stretch, za::clamp(vr_flat_thrust_arm_stretch.value, 1.f, 2.f)), out) : stretch;
+    const float now = out > 0.f
+                          ? glm::mix(stretch, za::max(stretch, za::clamp(vr_flat_thrust_arm_stretch.value, 1.f, 2.f)), out)
+                          : stretch;
     // (A thrust that stuck: the most the arm had as it went in it keeps while the hand is on the blade or easing off it,
     // not shrinking out from under keepOnArm while smoothstep is still near 1; eased back once off it. embedhold2/embedholdfix.)
-    float& held = armEase.flatHeld[side];
+    float&     held        = armEase.flatHeld[side];
     const bool keepStretch = onBlade || view::embedEasing(side);
-    held = keepStretch ? za::max(held, now) : za::max(now, held - dt / ease * 0.5f);
-    const float most = za::max(now, held);
+    held                   = keepStretch ? za::max(held, now) : za::max(now, held - dt / ease * 0.5f);
+    const float most       = za::max(now, held);
     // (mantleanim, his flat note 2026-12-01: the mantle "causes the arms to stretch in a very unnatural way") A hand on a
     // flat mantle's ledge (easing on or off it too): at most vr_flat_mantle_arm_stretch (keepOnArm keeps it on the arm).
     const float mantle = climb::mantleArms(side == 0 ? HAND_OFF : HAND_MAIN);
@@ -1316,14 +1428,14 @@ ArmEase armEase;
 // tracked shoulder, and it and each arm bone keep within 1 / vr_bodytrack_arm_fit_stretch to vr_bodytrack_arm_fit_stretch
 // of their lengths to reach the tracked shoulder and elbow (archive/ROUND22.md, "Elbow fit on real data": Meta's skeleton is
 // its own, wider and longer-armed than ours, and its wrists are not ours: 0.8 to 1.25 left the elbow 7 to 12 cm off).
-constexpr float trackedShoulderTurn = 60.f;
+constexpr float     trackedShoulderTurn = 60.f;
 [[nodiscard]] float trackedBoneLong()
 {
     return CLAMP(1.f, vr_bodytrack_arm_fit_stretch.value, 3.f);
 }
 
-// A clavicle before the hand turns it: where its joint stands and its rest turn (the chest's, the shoulders' own offset, the
-// crouched pose's). solveArm goes on from here; restShoulders reads the arm's joint off it.
+// A clavicle before the hand turns it: where its joint stands and its rest turn (the chest's, the shoulders' own
+// offset, the crouched pose's). solveArm goes on from here; restShoulders reads the arm's joint off it.
 struct ClavicleRest
 {
     glm::vec3 pos{0.f};
@@ -1333,23 +1445,25 @@ struct ClavicleRest
 
 [[nodiscard]] ClavicleRest clavicleRest(const Body& b, int clav)
 {
-    const Bind& bd = bind();
-    const Bone& chest = b.bones[Chest];
-    const glm::vec3 cUp = chest.rot[0];
-    const glm::vec3 cFwd = chest.rot[2];
-    ClavicleRest out;
-    out.rot = chest.rot * glm::transpose(bd.rot[Chest]) * bd.rot[clav];
+    const Bind&     bd    = bind();
+    const Bone&     chest = b.bones[Chest];
+    const glm::vec3 cUp   = chest.rot[0];
+    const glm::vec3 cFwd  = chest.rot[2];
+    ClavicleRest    out;
+    out.rot     = chest.rot * glm::transpose(bd.rot[Chest]) * bd.rot[clav];
     out.lateral = out.rot[0];
     // The shoulders' own offset from the chest (bodycal::shoulderOffset: measured, or the default body's, and the
     // tweaks): back, up, and outwards along the clavicle, in metres.
     // Crouched (vr_body_crouch_shoulders_*): further back, up and out, and the collarbone swung back and up about the
     // base of the neck, as deep as the crouch (Body::crouchPose).
-    const float crouched = b.crouchPose;
-    const glm::vec3 so = detail::arms().shoulderOffset + glm::vec3{vr_body_crouch_shoulders_back.value,
-                                                         vr_body_crouch_shoulders_up.value, vr_body_crouch_shoulders_out.value} *
-                                                         crouched;
-    out.pos = childPos(b, clav) + (-cFwd * so.x + cUp * so.y + out.lateral * so.z) * b.m2w;
-    if(crouched != 0.f && (vr_body_crouch_shoulders_swing.value != 0.f || vr_body_crouch_shoulders_shrug.value != 0.f))
+    const float     crouched = b.crouchPose;
+    const glm::vec3 so       = detail::arms().shoulderOffset +
+                               glm::vec3{vr_body_crouch_shoulders_back.value,
+                                         vr_body_crouch_shoulders_up.value,
+                                         vr_body_crouch_shoulders_out.value} *
+                                   crouched;
+    out.pos                  = childPos(b, clav) + (-cFwd * so.x + cUp * so.y + out.lateral * so.z) * b.m2w;
+    if (crouched != 0.f && (vr_body_crouch_shoulders_swing.value != 0.f || vr_body_crouch_shoulders_shrug.value != 0.f))
     {
         const glm::vec3 swingAxis = safeNormalize(glm::cross(out.lateral, -cFwd), cUp);
         const glm::vec3 shrugAxis = safeNormalize(glm::cross(out.lateral, cUp), cFwd);
@@ -1362,80 +1476,82 @@ struct ClavicleRest
 
 void solveArm(Body& b, int side, const HandPose& handPose)
 {
-    const int clav = side == 0 ? ClavicleL : ClavicleR;
+    const int clav  = side == 0 ? ClavicleL : ClavicleR;
     const int upper = clav + 1;
-    const int fore = clav + 2;
-    const int hand = clav + 3;
+    const int fore  = clav + 2;
+    const int hand  = clav + 3;
 
-    const Bone& chest = b.bones[Chest];
-    const glm::vec3 chestUp = chest.rot[0];
-    const glm::vec3 chestFwd = chest.rot[2];
-    const glm::vec3& wrist = handPose.wrist;
-    const glm::vec3& handUp = handPose.up;
+    const Bone&      chest    = b.bones[Chest];
+    const glm::vec3  chestUp  = chest.rot[0];
+    const glm::vec3  chestFwd = chest.rot[2];
+    const glm::vec3& wrist    = handPose.wrist;
+    const glm::vec3& handUp   = handPose.up;
 
     // The shoulder rises when the hand is above it, and swings forward when the hand reaches far
     // forward (the clavicle turns about the base of the neck).
-    Bone& c = b.bones[clav];
-    c = Bone{};
-    const float crouched = b.crouchPose;
+    Bone& c                     = b.bones[clav];
+    c                           = Bone{};
+    const float        crouched = b.crouchPose;
     const ClavicleRest clavRest = clavicleRest(b, clav);
-    const glm::mat3& rest = clavRest.rot;
-    const glm::vec3& lateral = clavRest.lateral;
-    c.pos = clavRest.pos;
+    const glm::mat3&   rest     = clavRest.rot;
+    const glm::vec3&   lateral  = clavRest.lateral;
+    c.pos                       = clavRest.pos;
 
-    const ArmLengths lengths = armLengths(b.m2w);
-    const float armLen =
-        lengths.calibrated ? lengths.upper + lengths.fore : (boneLength(upper, fore) + boneLength(fore, hand)) * b.m2w;
-    const glm::vec3 restShoulder = c.pos + rest * (localOffset(upper) * b.m2w);
-    const bodycal::Arms arms = detail::arms();
-    c.rot = clavicleTurn(wrist - restShoulder, lateral, chestUp, chestFwd, armLen, arms.rise, arms.swing, lengths.calibrated) * rest;
-    // The elbow's axes below (its pole: down, back; the tuck, the spread, the wrist's ease): the chest's, without the crouched
-    // trunk's forward lean (Body::unlean; crouchads, his note 2026-11-30: "the elbow/arms are all crooked" crouched on the
-    // sights). Leant 46 degrees forward in a full crouch, the chest's down pointed back and its back up, both nearly along an
-    // arm reaching forward and up to the sights; what was left of the pole across that arm was a little up and out, and the
-    // hand's roll (vr_body_elbow_hand) turned the support elbow straight up over the shoulder. A crouched person's elbows
-    // still hang down: the upright arm, lower. (Standing straight unlean is the identity: the same axes as before.)
-    const glm::vec3 cUp = b.unlean * chestUp;
+    const ArmLengths    lengths      = armLengths(b.m2w);
+    const float         armLen       = lengths.calibrated ? lengths.upper + lengths.fore
+                                                          : (boneLength(upper, fore) + boneLength(fore, hand)) * b.m2w;
+    const glm::vec3     restShoulder = c.pos + rest * (localOffset(upper) * b.m2w);
+    const bodycal::Arms arms         = detail::arms();
+    c.rot = clavicleTurn(wrist - restShoulder, lateral, chestUp, chestFwd, armLen, arms.rise, arms.swing, lengths.calibrated) *
+            rest;
+    // The elbow's axes below (its pole: down, back; the tuck, the spread, the wrist's ease): the chest's, without the
+    // crouched trunk's forward lean (Body::unlean; crouchads, his note 2026-11-30: "the elbow/arms are all crooked"
+    // crouched on the sights). Leant 46 degrees forward in a full crouch, the chest's down pointed back and its back
+    // up, both nearly along an arm reaching forward and up to the sights; what was left of the pole across that arm was
+    // a little up and out, and the hand's roll (vr_body_elbow_hand) turned the support elbow straight up over the
+    // shoulder. A crouched person's elbows still hang down: the upright arm, lower. (Standing straight unlean is the
+    // identity: the same axes as before.)
+    const glm::vec3 cUp  = b.unlean * chestUp;
     const glm::vec3 cFwd = b.unlean * chestFwd;
 
-    // Body tracking (vr_bodytrack_arm_fit, by the arm weight): the clavicle turns on, about the base of the neck, to take
-    // the shoulder towards the tracked one (a shrug, the shoulder forward or back), by up to trackedShoulderTurn.
-    glm::vec3 trackedShoulder{0.f};
-    glm::vec3 trackedElbow{0.f};
-    float trackedFit = 0.f;
+    // Body tracking (vr_bodytrack_arm_fit, by the arm weight): the clavicle turns on, about the base of the neck, to
+    // take the shoulder towards the tracked one (a shrug, the shoulder forward or back), by up to trackedShoulderTurn.
+    glm::vec3         trackedShoulder{0.f};
+    glm::vec3         trackedElbow{0.f};
+    float             trackedFit = 0.f;
     bodytrack::ArmFit fitReport; // (vr_bodytrack_stats, vr_bodytrack_dump)
-    if(easeWrists && !posingOther() && bodytrack::trackedArm(side, trackedShoulder, trackedElbow, trackedFit))
+    if (easeWrists && !posingOther() && bodytrack::trackedArm(side, trackedShoulder, trackedElbow, trackedFit))
     {
-        fitReport.weight = trackedFit;
+        fitReport.weight     = trackedFit;
         const glm::vec3 from = safeNormalize(c.rot * localOffset(upper), lateral);
-        const glm::vec3 to = trackedShoulder - c.pos;
+        const glm::vec3 to   = trackedShoulder - c.pos;
         const glm::vec3 axis = glm::cross(from, to);
-        if(glm::length(to) > 1e-4f && glm::length(axis) > 1e-6f)
+        if (glm::length(to) > 1e-4f && glm::length(axis) > 1e-6f)
         {
-            const float angle = glm::acos(CLAMP(-1.f, glm::dot(from, glm::normalize(to)), 1.f));
+            const float angle     = glm::acos(CLAMP(-1.f, glm::dot(from, glm::normalize(to)), 1.f));
             fitReport.turnLimited = angle > glm::radians(trackedShoulderTurn);
-            const float turn = za::min(angle, glm::radians(trackedShoulderTurn)) * trackedFit;
-            c.rot = glm::mat3_cast(glm::angleAxis(turn, glm::normalize(axis))) * c.rot;
+            const float turn      = za::min(angle, glm::radians(trackedShoulderTurn)) * trackedFit;
+            c.rot                 = glm::mat3_cast(glm::angleAxis(turn, glm::normalize(axis))) * c.rot;
         }
         // ... and lengthens or shortens (within the arm bones' shares) to put it there: the tracked shoulders may
         // be wider or narrower than ours.
-        const glm::vec3 o = localOffset(upper) * b.m2w;
-        const glm::vec3 along = c.rot * glm::vec3{o.x, 0.f, 0.f};
+        const glm::vec3 o         = localOffset(upper) * b.m2w;
+        const glm::vec3 along     = c.rot * glm::vec3{o.x, 0.f, 0.f};
         const glm::vec3 fixedPart = c.pos + c.rot * glm::vec3{0.f, o.y, o.z};
-        if(const float l2 = glm::dot(along, along); l2 > 1e-8f)
+        if (const float l2 = glm::dot(along, along); l2 > 1e-8f)
         {
-            const float want = glm::dot(trackedShoulder - fixedPart, along) / l2;
-            const float s = CLAMP(1.f / trackedBoneLong(), want, trackedBoneLong());
+            const float want          = glm::dot(trackedShoulder - fixedPart, along) / l2;
+            const float s             = CLAMP(1.f / trackedBoneLong(), want, trackedBoneLong());
             fitReport.clavicleClamped = s != want;
-            c.stretch = glm::mix(1.f, s, trackedFit);
+            c.stretch                 = glm::mix(1.f, s, trackedFit);
         }
     }
 
     // The arm: the elbow points down, somewhat out and back, and away from the thumb (turning the palm up brings the
     // elbow in). It may stretch a little to reach.
     Bone& u = b.bones[upper];
-    u = Bone{};
-    u.pos = childPos(b, upper);
+    u       = Bone{};
+    u.pos   = childPos(b, upper);
 
     // The model's arms (vr_body_arm_length times its proportions) stretch up to vr_body_arm_stretch, then the shoulder
     // reaches out by up to vr_body_shoulder_reach metres. Calibrated arms (Body Calibration) are the player's own
@@ -1443,70 +1559,83 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // of it does the hand leave the arm.
     float a = lengths.upper;
     float l = lengths.fore;
-    if(!posingOther())
+    if (!posingOther())
     {
         armEase.upperLen[side] = a; // (mantleanim: climb::mantlePlant's elbow on the ledge)
-        armEase.foreLen[side] = l;
+        armEase.foreLen[side]  = l;
     }
-    float d = glm::distance(wrist, u.pos);
+    float       d          = glm::distance(wrist, u.pos);
     const float maxStretch = armStretchNow(side);
     // (embedArmPastCm: from where the hand is going on a blade, view::embedPinLead, not where it is drawn on its way there.)
-    const float dOn = posingOther() ? d : glm::distance(wrist + view::embedPinLead(side), u.pos);
-    armEase.embedPastCm[side] = (dOn - (a + l) * maxStretch - za::max(0.f, vr_body_shoulder_reach.value) * b.m2w) / b.m2w * 100.f;
-    if(!posingOther())
+    const float dOn           = posingOther() ? d : glm::distance(wrist + view::embedPinLead(side), u.pos);
+    armEase.embedPastCm[side] = (dOn - (a + l) * maxStretch - za::max(0.f, vr_body_shoulder_reach.value) * b.m2w) /
+                                b.m2w * 100.f;
+    if (!posingOther())
     {
         armEase.pastSeen[side] = view::embedPinSeen(side); // (what that was measured against: embedArmPastFrom)
-        armEase.pastEye = qvr::geom::vec(r_refdef.vieworg);
+        armEase.pastEye        = qvr::geom::vec(r_refdef.vieworg);
         // (embedReachNow: the shoulder from the eye in player-yaw-local axes, and the most the arm's wrist reaches.)
         armEase.reachShoulder[side] = glm::transpose(playerYawAxes()) * (u.pos - armEase.pastEye);
-        armEase.reachMost[side] = (a + l) * maxStretch + za::max(0.f, vr_body_shoulder_reach.value) * b.m2w;
-        armEase.reachValid[side] = true;
+        armEase.reachMost[side]     = (a + l) * maxStretch + za::max(0.f, vr_body_shoulder_reach.value) * b.m2w;
+        armEase.reachValid[side]    = true;
     }
-    if(vr_debug_axestick.value >= 4 && !posingOther() && axestick::handOnBlade(side))
+    if (vr_debug_axestick.value >= 4 && !posingOther() && axestick::handOnBlade(side))
     {
-        Con_Printf("embedarm: side %d wrist %.1f %.1f %.1f shoulder %.1f %.1f %.1f: %.1f (on it %.1f) of %.1f x%.2f, past %.1f cm\n", side, wrist.x,
-            wrist.y, wrist.z, u.pos.x, u.pos.y, u.pos.z, d, dOn, a + l, maxStretch, armEase.embedPastCm[side]);
+        Con_Printf("embedarm: side %d wrist %.1f %.1f %.1f shoulder %.1f %.1f %.1f: %.1f (on it %.1f) of %.1f x%.2f, past %.1f cm\n",
+                   side,
+                   wrist.x,
+                   wrist.y,
+                   wrist.z,
+                   u.pos.x,
+                   u.pos.y,
+                   u.pos.z,
+                   d,
+                   dOn,
+                   a + l,
+                   maxStretch,
+                   armEase.embedPastCm[side]);
     }
-    const auto reachOut = [&] {
-        if(const float excess = d - (a + l); excess > 0.f)
+    const auto reachOut = [&]
+    {
+        if (const float excess = d - (a + l); excess > 0.f)
         {
             const float reach = za::min(excess, za::max(0.f, vr_body_shoulder_reach.value) * b.m2w);
             u.pos += (wrist - u.pos) / d * reach;
             d -= reach;
         }
     };
-    if(lengths.calibrated)
+    if (lengths.calibrated)
     {
         reachOut();
     }
-    const float stretch = CLAMP(1.f, d / (a + l), maxStretch);
+    const float stretch     = CLAMP(1.f, d / (a + l), maxStretch);
     armEase.stretched[side] = stretch;
     a *= stretch;
     l *= stretch;
-    if(!lengths.calibrated)
+    if (!lengths.calibrated)
     {
         reachOut();
     }
     // (Always: QC measures from what it was as the hand took hold, the stretch not yet eased in.)
     armEase.embedGapCm[side] = za::max(0.f, d - (a + l)) / b.m2w * 100.f;
 
-    // A soft reach (vr_body_arm_soft; polewall, his flat note 2026-11-24): over the last share `s` of the arm's length the
-    // elbow eases straight (the solved reach goes on towards the arm's length, never quite to it) and the bones lengthen by
-    // as little as keeps the wrist where it is: 1 / (1 - 0.37 s) at the full length, on top of the stretch and the
-    // shoulder's reach. A two-bone elbow swings ever faster as its arm comes straight: the shoulders lowered under a hand
-    // locked on a pole snapped it 9 cm in a frame (the flat pole slide). Past all of it (the hand off the arm) the arm
-    // goes on easing straight towards the wrist, solved for the soft reach's point on the way to it (`ikWrist`), not
-    // straight at once (which snapped the other arm 8 cm as its shoulder's reach ran out).
+    // A soft reach (vr_body_arm_soft; polewall, his flat note 2026-11-24): over the last share `s` of the arm's length
+    // the elbow eases straight (the solved reach goes on towards the arm's length, never quite to it) and the bones
+    // lengthen by as little as keeps the wrist where it is: 1 / (1 - 0.37 s) at the full length, on top of the stretch
+    // and the shoulder's reach. A two-bone elbow swings ever faster as its arm comes straight: the shoulders lowered
+    // under a hand locked on a pole snapped it 9 cm in a frame (the flat pole slide). Past all of it (the hand off the
+    // arm) the arm goes on easing straight towards the wrist, solved for the soft reach's point on the way to it
+    // (`ikWrist`), not straight at once (which snapped the other arm 8 cm as its shoulder's reach ran out).
     glm::vec3 ikWrist = wrist;
-    if(const float s = CLAMP(0.f, vr_body_arm_soft.value, 0.5f); s > 0.f && d > (a + l) * (1.f - s))
+    if (const float s = CLAMP(0.f, vr_body_arm_soft.value, 0.5f); s > 0.f && d > (a + l) * (1.f - s))
     {
         const float reach = a + l, from = reach * (1.f - s), band = reach * s;
-        const auto soft = [&](float at) { return from + band * (1.f - za::exp(-(at - from) / band)); };
-        const float at = za::min(d, reach);
-        const float k = at / soft(at);
+        const auto  soft = [&](float at) { return from + band * (1.f - za::exp(-(at - from) / band)); };
+        const float at   = za::min(d, reach);
+        const float k    = at / soft(at);
         a *= k;
         l *= k;
-        if(d > reach)
+        if (d > reach)
         {
             ikWrist = u.pos + (wrist - u.pos) * (soft(d) * k / d);
         }
@@ -1518,11 +1647,11 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // (Crouched, vr_body_crouch_elbow_out and _back more, as deep as the crouch.)
     const glm::vec3 bodyPole = -cUp + lateral * (vr_body_elbow_out.value + vr_body_crouch_elbow_out.value * crouched) -
                                cFwd * (vr_body_elbow_back.value + vr_body_crouch_elbow_back.value * crouched);
-    glm::vec3 bend;
-    const glm::vec3 foreGuess = safeNormalize(wrist - twoBone(u.pos, ikWrist, a, l, bodyPole, lateral, bend), cFwd);
+    glm::vec3       bend;
+    const glm::vec3 foreGuess   = safeNormalize(wrist - twoBone(u.pos, ikWrist, a, l, bodyPole, lateral, bend), cFwd);
     const glm::vec3 thumbAcross = safeNormalize(handUp - foreGuess * glm::dot(handUp, foreGuess), handUp);
-    glm::vec3 pole = bodyPole - thumbAcross * vr_body_elbow_hand.value;
-    float spreadBy = 0.f; // (easeWrist)
+    glm::vec3       pole        = bodyPole - thumbAcross * vr_body_elbow_hand.value;
+    float           spreadBy    = 0.f; // (easeWrist)
 
     // A folded arm (the hand at the face or the chest) tucks its elbow down and back by the ribs, as a person aiming
     // down the sights or holding an axe up by the face does (vr_body_elbow_tuck: elbowTuck): the pole turns down and
@@ -1532,10 +1661,10 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // little (easeWrist), and by the face the hand palm down spreads it less (below).
     // (The drawn arms only, as the wrist's ease: the body-off forearm that carries the wrist gadget stays as it was.)
     const float tuck = easeWrists ? elbowTuck(u.pos, wrist, a + l, cUp, cFwd) : 0.f;
-    if(tuck > 0.f)
+    if (tuck > 0.f)
     {
-        const glm::vec3 tucked =
-            -cUp + lateral * (0.5f * vr_body_elbow_out.value) - cFwd * za::max(0.f, vr_body_elbow_tuck_back.value);
+        const glm::vec3 tucked = -cUp + lateral * (0.5f * vr_body_elbow_out.value) -
+                                 cFwd * za::max(0.f, vr_body_elbow_tuck_back.value);
         pole = glm::mix(pole, tucked * (glm::length(pole) / za::max(1e-4f, glm::length(tucked))), tuck);
     }
 
@@ -1543,60 +1672,61 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // level with the forearm, as a person's does (wings), instead of standing the forearm up in front of the chest with
     // the wrist bent back 70-80 degrees (within its reach, so nothing else moved it): the pole turns out, by
     // vr_body_elbow_spread. Palm up (facing the face) or on its side (a guard), the pole is as before: the elbow tucked
-    // in, under the hand. Folded: the wrist within 0.65 of the arm's length of the shoulder, fading out by 0.8 (the hand
-    // out in front or at the side swings as before). Palm down: from 0.3 (a little past on its side) to 0.7 (45 degrees
-    // from flat).
-    if(const float spread = za::max(0.f, vr_body_elbow_spread.value); spread > 0.f && glm::length(handPose.forward) > 0.5f)
+    // in, under the hand. Folded: the wrist within 0.65 of the arm's length of the shoulder, fading out by 0.8 (the
+    // hand out in front or at the side swings as before). Palm down: from 0.3 (a little past on its side) to 0.7 (45
+    // degrees from flat).
+    if (const float spread = za::max(0.f, vr_body_elbow_spread.value); spread > 0.f && glm::length(handPose.forward) > 0.5f)
     {
-        const float folded = CLAMP(0.f, (0.8f - glm::distance(wrist, u.pos) / (a + l)) / 0.15f, 1.f);
+        const float     folded = CLAMP(0.f, (0.8f - glm::distance(wrist, u.pos) / (a + l)) / 0.15f, 1.f);
         const glm::vec3 palm = side == 0 ? glm::cross(handPose.forward, handUp) : glm::cross(handUp, handPose.forward);
-        const float palmDown = CLAMP(0.f, (-glm::dot(safeNormalize(palm), UP) - 0.3f) / 0.4f, 1.f);
-        const glm::vec3 wings = (lateral - cUp * 0.35f) * glm::length(pole);
+        const float     palmDown = CLAMP(0.f, (-glm::dot(safeNormalize(palm), UP) - 0.3f) / 0.4f, 1.f);
+        const glm::vec3 wings    = (lateral - cUp * 0.35f) * glm::length(pole);
         // By the face (the wrist from 0.15 of the arm's length below the shoulder up) or with the hand pointing up
-        // (from 15 degrees over level to 30), a tucked elbow doesn't spread: a palm down there is a gun canted or an axe
-        // raised, not the forearm held level before the chest (a look at the wrist), which still spreads.
-        const float rise = glm::dot(wrist - u.pos, cUp) / (a + l);
-        const float byFace = CLAMP(0.f, (rise + 0.15f) / 0.15f, 1.f);
+        // (from 15 degrees over level to 30), a tucked elbow doesn't spread: a palm down there is a gun canted or an
+        // axe raised, not the forearm held level before the chest (a look at the wrist), which still spreads.
+        const float rise     = glm::dot(wrist - u.pos, cUp) / (a + l);
+        const float byFace   = CLAMP(0.f, (rise + 0.15f) / 0.15f, 1.f);
         const float pointsUp = CLAMP(0.f, (glm::dot(safeNormalize(handPose.forward), cUp) - 0.25f) / 0.25f, 1.f);
-        spreadBy = za::min(1.f, folded * palmDown * spread) * (1.f - tuck * za::max(byFace, pointsUp));
-        pole = glm::mix(pole, wings, spreadBy);
+        spreadBy             = za::min(1.f, folded * palmDown * spread) * (1.f - tuck * za::max(byFace, pointsUp));
+        pole                 = glm::mix(pole, wings, spreadBy);
     }
-    // Flatscreen play: the free hand on a gun's fore-end, looking up, takes its elbow down under the gun and out at its side
-    // (flatsight::elbowPole), as a person's support elbow goes, not up in front of the eye the arm's own pole turns it to there;
-    // the wrist's ease below swings it back by as little of that share.
+    // Flatscreen play: the free hand on a gun's fore-end, looking up, takes its elbow down under the gun and out at its
+    // side (flatsight::elbowPole), as a person's support elbow goes, not up in front of the eye the arm's own pole
+    // turns it to there; the wrist's ease below swings it back by as little of that share.
     float flatElbow = 0.f;
-    if(glm::vec3 way; easeWrists && !posingOther() && (flatElbow = flatsight::elbowPole(side == 0 ? HAND_OFF : HAND_MAIN, way)) > 0.f)
+    if (glm::vec3 way;
+        easeWrists && !posingOther() && (flatElbow = flatsight::elbowPole(side == 0 ? HAND_OFF : HAND_MAIN, way)) > 0.f)
     {
         pole = glm::mix(pole, way * glm::length(pole), flatElbow);
     }
     // Lying down (BodyPitch::lying; vr_prone_elbow_out): the elbows out to the sides and down to the floor, as a person
-    // aiming lying on his front plants them. The pole above is the chest's: turned forward with the laid trunk, its back
-    // (the tuck's, the elbow's own) points up, which stood a sighted gun's elbow up past the head, over the view (his note
-    // 2026-11-08). Before the wrist's ease, which still swings it as little as eases the wrist.
-    if(const float flare = bodyPitch.lying * CLAMP(0.f, vr_prone_elbow_out.value, 1.f); flare > 0.f)
+    // aiming lying on his front plants them. The pole above is the chest's: turned forward with the laid trunk, its
+    // back (the tuck's, the elbow's own) points up, which stood a sighted gun's elbow up past the head, over the view
+    // (his note 2026-11-08). Before the wrist's ease, which still swings it as little as eases the wrist.
+    if (const float flare = bodyPitch.lying * CLAMP(0.f, vr_prone_elbow_out.value, 1.f); flare > 0.f)
     {
-        const glm::vec3 side = safeNormalize(lateral - UP * glm::dot(lateral, UP), lateral);
+        const glm::vec3 side    = safeNormalize(lateral - UP * glm::dot(lateral, UP), lateral);
         const glm::vec3 planted = side - UP * 0.25f;
-        pole = glm::mix(pole, planted * (glm::length(pole) / glm::length(planted)), flare);
+        pole                    = glm::mix(pole, planted * (glm::length(pole) / glm::length(planted)), flare);
     }
-    // adspose: a flat-screen player on his sights seen from outside (Body::seenAds, vr_flat_seen_elbows): the arms hold the
-    // gun from below, as a rifleman's do: the gun hand's elbow down and out at its side (seenGunElbowOut), the other's
-    // down under the fore-end and a little out (seenSupportElbowOut), in the sight line's frame, so neither forearm stands
-    // up across the face whatever the look (the arm's own pole is the chest's: looking down the tuck's back turned up
-    // past the head, the spread's wings out level with it). Over the rest, and the wrist's ease below swings it back by
-    // as little of that share.
-    if(b.seenAds > 0.f)
+    // adspose: a flat-screen player on his sights seen from outside (Body::seenAds, vr_flat_seen_elbows): the arms hold
+    // the gun from below, as a rifleman's do: the gun hand's elbow down and out at its side (seenGunElbowOut), the
+    // other's down under the fore-end and a little out (seenSupportElbowOut), in the sight line's frame, so neither
+    // forearm stands up across the face whatever the look (the arm's own pole is the chest's: looking down the tuck's
+    // back turned up past the head, the spread's wings out level with it). Over the rest, and the wrist's ease below
+    // swings it back by as little of that share.
+    if (b.seenAds > 0.f)
     {
-        const bool gunArm = (side == 0 ? HAND_OFF : HAND_MAIN) == b.seenHand;
+        const bool      gunArm  = (side == 0 ? HAND_OFF : HAND_MAIN) == b.seenHand;
         const glm::vec3 outward = b.seenRight * (side == 0 ? -1.f : 1.f);
-        // (down: half the gun's, half the world's -- the gun's alone, looking down 40, took the gun hand's elbow back to the
-        // eye's height behind the head, a wing up by the face from in front)
+        // (down: half the gun's, half the world's -- the gun's alone, looking down 40, took the gun hand's elbow back
+        // to the eye's height behind the head, a wing up by the face from in front)
         const glm::vec3 down = safeNormalize(-b.seenUp - UP, -UP);
-        const glm::vec3 way = safeNormalize(down + outward * (gunArm ? seenGunElbowOut : seenSupportElbowOut) -
-                                                b.seenDir * (gunArm ? seenGunElbowBack : 0.f),
-            -cUp);
-        pole = glm::mix(pole, way * glm::length(pole), b.seenAds);
-        flatElbow = za::max(flatElbow, b.seenAds);
+        const glm::vec3 way  = safeNormalize(down + outward * (gunArm ? seenGunElbowOut : seenSupportElbowOut) -
+                                                 b.seenDir * (gunArm ? seenGunElbowBack : 0.f),
+                                             -cUp);
+        pole                 = glm::mix(pole, way * glm::length(pole), b.seenAds);
+        flatElbow            = za::max(flatElbow, b.seenAds);
     }
     // (ropes10, climbfix, flatwaterclimb) On a climbable rope or pole (local per-hand ropeLine for 0-lag VR/flatscreen
     // detection even without legs/climb_feet, combined with ropeHang for the reaching hand and other players' copies):
@@ -1604,42 +1734,42 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // flares outwards away from the torso centerline and stays comfortably below/level with the shoulder (never rising
     // into eye level or folding inward across the chest/camera).
     float handRopeW = 0.f;
-    if(!posingOther())
+    if (!posingOther())
     {
         glm::vec3 ropeAt{0.f}, ropeUp{0.f};
-        float ropeThick = 0.f, w = 0.f;
-        if(climb::ropeLine(side == 0 ? HAND_OFF : HAND_MAIN, ropeAt, ropeUp, ropeThick, w))
+        float     ropeThick = 0.f, w = 0.f;
+        if (climb::ropeLine(side == 0 ? HAND_OFF : HAND_MAIN, ropeAt, ropeUp, ropeThick, w))
         {
             handRopeW = w;
         }
     }
-    const glm::vec3 worldOut = side == 0 ? b.left : -b.left;
-    const float ropeShare = za::clamp(vr_rope_elbow_out.value, 0.f, 1.f) * za::max(ropeHang(), handRopeW);
-    if(ropeShare > 0.f)
+    const glm::vec3 worldOut  = side == 0 ? b.left : -b.left;
+    const float     ropeShare = za::clamp(vr_rope_elbow_out.value, 0.f, 1.f) * za::max(ropeHang(), handRopeW);
+    if (ropeShare > 0.f)
     {
         const glm::vec3 armDir = safeNormalize(ikWrist - u.pos, -UP);
-        const glm::vec3 uOut = safeNormalize(worldOut - armDir * glm::dot(worldOut, armDir), worldOut);
+        const glm::vec3 uOut   = safeNormalize(worldOut - armDir * glm::dot(worldOut, armDir), worldOut);
         // Down and back in the player's upright frame (not the tilted chest's cUp, which leans back on a swinging rope
-        // so -cUp pointed forward into the camera). Kept unnormalized after orthogonalization against armDir and uOut so
-        // it vanishes smoothly (never sign-flipping during a pole slide) and still has dot(uDown, worldOut) == 0.
-        const glm::vec3 downRef = glm::normalize(-UP - b.fwd * 0.5f);
-        const glm::vec3 uDown = downRef - armDir * glm::dot(downRef, armDir) - uOut * glm::dot(downRef, uOut);
-        const float wide = za::clamp(vr_rope_elbow_wide.value, 0.f, 10.f);
-        const float downEffect = za::max(0.f, -glm::dot(uDown, UP));
-        const float downW = 0.8f + za::max(0.f, glm::dot(uOut, UP)) * downEffect * wide * 0.9f;
-        const glm::vec3 way = safeNormalize(uOut * wide + uDown * downW, uOut);
-        pole = glm::mix(pole, way * glm::length(pole), ropeShare);
-        flatElbow = za::max(flatElbow, ropeShare);
+        // so -cUp pointed forward into the camera). Kept unnormalized after orthogonalization against armDir and uOut
+        // so it vanishes smoothly (never sign-flipping during a pole slide) and still has dot(uDown, worldOut) == 0.
+        const glm::vec3 downRef    = glm::normalize(-UP - b.fwd * 0.5f);
+        const glm::vec3 uDown      = downRef - armDir * glm::dot(downRef, armDir) - uOut * glm::dot(downRef, uOut);
+        const float     wide       = za::clamp(vr_rope_elbow_wide.value, 0.f, 10.f);
+        const float     downEffect = za::max(0.f, -glm::dot(uDown, UP));
+        const float     downW      = 0.8f + za::max(0.f, glm::dot(uOut, UP)) * downEffect * wide * 0.9f;
+        const glm::vec3 way        = safeNormalize(uOut * wide + uDown * downW, uOut);
+        pole                       = glm::mix(pole, way * glm::length(pole), ropeShare);
+        flatElbow                  = za::max(flatElbow, ropeShare);
     }
-    // (mantleanim) A flat mantle's forearm laid on the ledge (climb::mantleElbow): the elbow towards its place there, from the
-    // middle of the shoulder-to-wrist line; the wrist's ease below leaves it.
-    if(glm::vec3 onLedge{0.f}; easeWrists && !posingOther())
+    // (mantleanim) A flat mantle's forearm laid on the ledge (climb::mantleElbow): the elbow towards its place there,
+    // from the middle of the shoulder-to-wrist line; the wrist's ease below leaves it.
+    if (glm::vec3 onLedge{0.f}; easeWrists && !posingOther())
     {
-        if(const float w = climb::mantleElbow(side == 0 ? HAND_OFF : HAND_MAIN, onLedge); w > 0.f)
+        if (const float w = climb::mantleElbow(side == 0 ? HAND_OFF : HAND_MAIN, onLedge); w > 0.f)
         {
             const glm::vec3 way = safeNormalize(onLedge - (u.pos + ikWrist) * 0.5f, -UP);
-            pole = glm::mix(pole, way * glm::length(pole), w);
-            flatElbow = za::max(flatElbow, w);
+            pole                = glm::mix(pole, way * glm::length(pole), w);
+            flatElbow           = za::max(flatElbow, w);
         }
     }
     glm::vec3 elbow = twoBone(u.pos, ikWrist, a, l, pole, ropeShare > 0.f ? worldOut : lateral, bend);
@@ -1654,55 +1784,70 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // turns up, up or down when the hand points away from the forearm (easeWrist); it follows the best swing in about
     // a twentieth of a second.
     const glm::vec3 poleElbow = elbow, poleBend = bend; // (vr_debug_arm)
-    float(&lastSwivel)[2] = armEase.swivel;
-    double(&lastSwivelTime)[2] = armEase.swivelTime;
-    float swivel = 0.f;
-    costTrace.want = easeWrists && !posingOther() && vr_debug_arm.value == 1.f;
-    if(const float limits = easeWrists ? vr_body_wrist_limits.value : 0.f; limits > 0.f && glm::length(handPose.forward) > 0.5f)
+    float (&lastSwivel)[2]      = armEase.swivel;
+    double (&lastSwivelTime)[2] = armEase.swivelTime;
+    float swivel                = 0.f;
+    costTrace.want              = easeWrists && !posingOther() && vr_debug_arm.value == 1.f;
+    if (const float limits = easeWrists ? vr_body_wrist_limits.value : 0.f;
+        limits > 0.f && glm::length(handPose.forward) > 0.5f)
     {
-        const glm::vec3 axis = safeNormalize(wrist - u.pos);
-        const float best = easeWrist(u.pos, wrist, elbow, bend, handRot, side, limits, lastSwivel[side], cUp, lateral, cFwd,
-            a, za::max(0.f, vr_body_elbow_lift.value), 0.03f * b.m2w, spreadBy, tuck);
-        const double now = vr_gametime;
-        const double since = lastSwivelTime[side] >= 0.0 ? CLAMP(0.0, now - lastSwivelTime[side], 0.1) : -1.0;
-        swivel = since < 0.0 ? best
-                             : glm::mix(lastSwivel[side], best, 1.f - za::exp(-static_cast<float>(since) / 0.05f));
+        const glm::vec3 axis  = safeNormalize(wrist - u.pos);
+        const float     best  = easeWrist(u.pos,
+                                          wrist,
+                                          elbow,
+                                          bend,
+                                          handRot,
+                                          side,
+                                          limits,
+                                          lastSwivel[side],
+                                          cUp,
+                                          lateral,
+                                          cFwd,
+                                          a,
+                                          za::max(0.f, vr_body_elbow_lift.value),
+                                          0.03f * b.m2w,
+                                          spreadBy,
+                                          tuck);
+        const double    now   = vr_gametime;
+        const double    since = lastSwivelTime[side] >= 0.0 ? CLAMP(0.0, now - lastSwivelTime[side], 0.1) : -1.0;
+        swivel = since < 0.0 ? best : glm::mix(lastSwivel[side], best, 1.f - za::exp(-static_cast<float>(since) / 0.05f));
         const glm::vec3 centre = u.pos + axis * glm::dot(elbow - u.pos, axis);
-        const glm::quat q = glm::angleAxis(swivel * (1.f - flatElbow), axis);
-        elbow = centre + q * (elbow - centre);
-        bend = q * bend;
-        lastSwivelTime[side] = now;
+        const glm::quat q      = glm::angleAxis(swivel * (1.f - flatElbow), axis);
+        elbow                  = centre + q * (elbow - centre);
+        bend                   = q * bend;
+        lastSwivelTime[side]   = now;
     }
     lastSwivel[side] = swivel;
 
     // Body tracking (vr_bodytrack.cpp): the elbow swung round to the tracked elbow's side (the hand stays).
-    if(easeWrists && !posingOther())
+    if (easeWrists && !posingOther())
     {
         bodytrack::swivelElbow(side, u.pos, wrist, elbow, bend);
     }
 
     // An elbow in the torso (the hand across the chest, the pole down and back) swings out of it about the same line,
     // as little as takes it out (vr_body_collide_elbows: the torso's capsules, vr_selfcollide.cpp), eased as above.
-    float(&lastOut)[2] = armEase.out;
-    double(&lastOutTime)[2] = armEase.outTime;
-    if(easeWrists)
+    float (&lastOut)[2]      = armEase.out;
+    double (&lastOutTime)[2] = armEase.outTime;
+    if (easeWrists)
     {
         // (Its joint kept 2 cm out: 3 cm of its flesh's 5.5, less the centimetre an arm at rest lies against the torso
         // by; a relaxed arm hanging at the side is 2.5 cm out.)
         // (another player's: none; the torso's capsules are the local body's)
-        const float want = posingOther() ? 0.f : selfcollide::elbowSwing(u.pos, elbow, wrist, 0.03f * b.m2w);
-        const double now = vr_gametime;
+        const float  want  = posingOther() ? 0.f : selfcollide::elbowSwing(u.pos, elbow, wrist, 0.03f * b.m2w);
+        const double now   = vr_gametime;
         const double since = lastOutTime[side] >= 0.0 ? CLAMP(0.0, now - lastOutTime[side], 0.1) : -1.0;
-        const float out = since < 0.0 ? want : glm::mix(lastOut[side], want, 1.f - za::exp(-static_cast<float>(since) / 0.05f));
-        lastOut[side] = za::abs(out) < 1e-4f ? 0.f : out;
+        const float out = since < 0.0 ? want
+                                      : glm::mix(lastOut[side], want, 1.f - za::exp(-static_cast<float>(since) / 0.05f));
+        lastOut[side]     = za::abs(out) < 1e-4f ? 0.f : out;
         lastOutTime[side] = now;
-        if(lastOut[side] != 0.f)
+        if (lastOut[side] != 0.f)
         {
-            const glm::vec3 axis = safeNormalize(wrist - u.pos);
+            const glm::vec3 axis   = safeNormalize(wrist - u.pos);
             const glm::vec3 centre = u.pos + axis * glm::dot(elbow - u.pos, axis);
-            const glm::quat q = glm::angleAxis(lastOut[side], axis);
-            elbow = centre + q * (elbow - centre);
-            bend = q * bend;
+            const glm::quat q      = glm::angleAxis(lastOut[side], axis);
+            elbow                  = centre + q * (elbow - centre);
+            bend                   = q * bend;
         }
     }
 
@@ -1713,102 +1858,109 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // about that line follows the solved one eased (vr_flat_mantle_elbow_ease) and at most vr_flat_mantle_elbow_rate a
     // second (planted on the ledge, quicker: the elbow goes to its place there), the arm's lengths and its hand unchanged.
     // Begun as solved; once the mantle lets it go it catches up with the solved one the same way, then lets go itself.
-    if(easeWrists && !posingOther())
+    if (easeWrists && !posingOther())
     {
-        constexpr float catchUpMost = 0.6f;                         // seconds: let go after this whatever the gap
-        constexpr float caughtUp = glm::radians(1.5f);              // within this of the solved one: let go
-        const int hand = side == 0 ? HAND_OFF : HAND_MAIN;
-        const float ease = za::clamp(vr_flat_mantle_elbow_ease.value, 0.f, 0.3f);
+        constexpr float catchUpMost = 0.6f;               // seconds: let go after this whatever the gap
+        constexpr float caughtUp    = glm::radians(1.5f); // within this of the solved one: let go
+        const int       hand        = side == 0 ? HAND_OFF : HAND_MAIN;
+        const float     ease        = za::clamp(vr_flat_mantle_elbow_ease.value, 0.f, 0.3f);
         const bool on = ease > 0.f && localFlat() && (climb::mantleArms(hand) > 0.f || climb::mantleLeanShare() > 0.f);
-        double& at = armEase.mantleTime[side];
+        double&    at = armEase.mantleTime[side];
         glm::vec3& drawnElbow = armEase.mantleElbow[side];
-        float& off = armEase.mantleOff[side];
-        if(on || at >= 0.0)
+        float&     off        = armEase.mantleOff[side];
+        if (on || at >= 0.0)
         {
-            const auto wrapPi = [](float x) {
-                return x - glm::two_pi<float>() * za::round(x / glm::two_pi<float>());
-            };
-            const glm::vec3 axis = safeNormalize(wrist - u.pos);
-            const glm::vec3 ref = safeNormalize(worldOut - axis * glm::dot(worldOut, axis), cUp);
-            const glm::vec3 centre = u.pos + axis * glm::dot(elbow - u.pos, axis);
-            const glm::vec3 v = elbow - centre;
-            const bool bent = glm::length(v) > 0.005f * b.m2w; // (half a centimetre: a straight arm's swivel is no turn: kept)
-            const auto swivelOf = [&](const glm::vec3& w) { return za::atan2(glm::dot(glm::cross(ref, w), axis), glm::dot(ref, w)); };
-            const float solved = swivelOf(v);
-            const double now = vr_gametime;
-            const float dt = at >= 0.0 ? static_cast<float>(CLAMP(0.0, now - at, 0.1)) : 0.f;
-            // (Where the elbow was drawn last frame, from the shoulder, put on this frame's circle of elbows: the nearest
-            // to it, not the same angle about a line that may have swung -- the hand going past the shoulder turns it a
-            // quarter turn in a frame, and the same angle about it was a 15-unit jump.)
-            const glm::vec3 last = u.pos + drawnElbow - centre;
+            const auto wrapPi = [](float x) { return x - glm::two_pi<float>() * za::round(x / glm::two_pi<float>()); };
+            const glm::vec3 axis     = safeNormalize(wrist - u.pos);
+            const glm::vec3 ref      = safeNormalize(worldOut - axis * glm::dot(worldOut, axis), cUp);
+            const glm::vec3 centre   = u.pos + axis * glm::dot(elbow - u.pos, axis);
+            const glm::vec3 v        = elbow - centre;
+            const bool      bent     = glm::length(v) >
+                                       0.005f * b.m2w; // (half a centimetre: a straight arm's swivel is no turn: kept)
+            const auto      swivelOf = [&](const glm::vec3& w)
+            { return za::atan2(glm::dot(glm::cross(ref, w), axis), glm::dot(ref, w)); };
+            const float  solved = swivelOf(v);
+            const double now    = vr_gametime;
+            const float  dt     = at >= 0.0 ? static_cast<float>(CLAMP(0.0, now - at, 0.1)) : 0.f;
+            // (Where the elbow was drawn last frame, from the shoulder, put on this frame's circle of elbows: the
+            // nearest to it, not the same angle about a line that may have swung -- the hand going past the shoulder
+            // turns it a quarter turn in a frame, and the same angle about it was a 15-unit jump.)
+            const glm::vec3 last       = u.pos + drawnElbow - centre;
             const glm::vec3 lastAcross = last - axis * glm::dot(last, axis);
             float drawnSwivel = at >= 0.0 && glm::length(lastAcross) > 0.005f * b.m2w ? swivelOf(lastAcross) : solved;
-            if(bent && dt > 0.f)
+            if (bent && dt > 0.f)
             {
-                glm::vec3 onLedge{0.f};
+                glm::vec3   onLedge{0.f};
                 const float pinned = climb::mantleElbow(hand, onLedge); // (planted: as solved, its place on the ledge)
-                const float most = glm::radians(za::clamp(vr_flat_mantle_elbow_rate.value, 60.f, 1440.f)) * dt * (1.f + 7.f * pinned);
-                const float step = wrapPi(solved - drawnSwivel) * (1.f - za::exp(-dt / za::max(1e-4f, ease * (1.f - pinned))));
-                drawnSwivel = wrapPi(drawnSwivel + za::clamp(step, -most, most));
+                const float most   = glm::radians(za::clamp(vr_flat_mantle_elbow_rate.value, 60.f, 1440.f)) * dt *
+                                     (1.f + 7.f * pinned);
+                const float step   = wrapPi(solved - drawnSwivel) *
+                                     (1.f - za::exp(-dt / za::max(1e-4f, ease * (1.f - pinned))));
+                drawnSwivel        = wrapPi(drawnSwivel + za::clamp(step, -most, most));
             }
-            off = on ? 0.f : off + dt;
+            off              = on ? 0.f : off + dt;
             const float turn = wrapPi(drawnSwivel - solved);
-            at = !on && (za::abs(turn) < caughtUp || off > catchUpMost) ? -1.0 : now;
-            if(vr_debug_arm.value == 4.f)
+            at               = !on && (za::abs(turn) < caughtUp || off > catchUpMost) ? -1.0 : now;
+            if (vr_debug_arm.value == 4.f)
             {
-                Con_Printf("mantlearm %d: on %d, solved %.1f, drawn %.1f, bent %d, dt %.4f\n", side, on ? 1 : 0, glm::degrees(solved),
-                    glm::degrees(drawnSwivel), bent ? 1 : 0, dt);
+                Con_Printf("mantlearm %d: on %d, solved %.1f, drawn %.1f, bent %d, dt %.4f\n",
+                           side,
+                           on ? 1 : 0,
+                           glm::degrees(solved),
+                           glm::degrees(drawnSwivel),
+                           bent ? 1 : 0,
+                           dt);
             }
-            if(at >= 0.0 && bent && za::abs(turn) > 1e-5f)
+            if (at >= 0.0 && bent && za::abs(turn) > 1e-5f)
             {
                 const glm::quat q = glm::angleAxis(turn, axis);
-                elbow = centre + q * v;
-                bend = q * bend;
+                elbow             = centre + q * v;
+                bend              = q * bend;
             }
             drawnElbow = elbow - u.pos;
         }
     }
 
-    // Body tracking (vr_bodytrack_arm_fit): the elbow onto the tracked elbow itself (the swivel above took it only to its
-    // side, on our arm's lengths from our shoulder): the upper arm and forearm take the lengths that put it there (each
-    // within trackedBoneLong's shares of its own), the hand still on the controller. Last, over the guesses and
+    // Body tracking (vr_bodytrack_arm_fit): the elbow onto the tracked elbow itself (the swivel above took it only to
+    // its side, on our arm's lengths from our shoulder): the upper arm and forearm take the lengths that put it there
+    // (each within trackedBoneLong's shares of its own), the hand still on the controller. Last, over the guesses and
     // the torso's push: the tracked elbow is where the real one is.
-    if(trackedFit > 0.f)
+    if (trackedFit > 0.f)
     {
         const glm::vec3 target = glm::mix(elbow, trackedElbow, trackedFit);
-        const float wantA = glm::distance(target, u.pos), wantL = glm::distance(wrist, target);
-        const float longest = trackedBoneLong();
-        float fa = CLAMP(a / longest, wantA, a * longest);
-        float fl = CLAMP(l / longest, wantL, l * longest);
-        fitReport.upperClamped = fa != wantA;
-        fitReport.foreClamped = fl != wantL;
-        const float reach = za::min(glm::distance(wrist, u.pos), a + l); // (as far as the arm reached before)
-        if(fa + fl < reach)
+        const float     wantA = glm::distance(target, u.pos), wantL = glm::distance(wrist, target);
+        const float     longest = trackedBoneLong();
+        float           fa      = CLAMP(a / longest, wantA, a * longest);
+        float           fl      = CLAMP(l / longest, wantL, l * longest);
+        fitReport.upperClamped  = fa != wantA;
+        fitReport.foreClamped   = fl != wantL;
+        const float reach       = za::min(glm::distance(wrist, u.pos), a + l); // (as far as the arm reached before)
+        if (fa + fl < reach)
         {
             const float k = reach / (fa + fl);
             fa *= k;
             fl *= k;
         }
         glm::vec3 fitBend;
-        elbow = twoBone(u.pos, wrist, fa, fl, target - u.pos, bend, fitBend);
-        bend = fitBend;
+        elbow                = twoBone(u.pos, wrist, fa, fl, target - u.pos, bend, fitBend);
+        bend                 = fitBend;
         fitReport.upperShare = fa / za::max(1e-4f, a);
-        fitReport.foreShare = fl / za::max(1e-4f, l);
-        fitReport.miss = glm::distance(elbow, trackedElbow);
-        a = fa;
-        l = fl;
+        fitReport.foreShare  = fl / za::max(1e-4f, l);
+        fitReport.miss       = glm::distance(elbow, trackedElbow);
+        a                    = fa;
+        l                    = fl;
     }
-    if(easeWrists && !posingOther())
+    if (easeWrists && !posingOther())
     {
         bodytrack::armFitted(side, fitReport);
     }
 
-    if(easeWrists && !posingOther() && vr_debug_arm.value != 0.f)
+    if (easeWrists && !posingOther() && vr_debug_arm.value != 0.f)
     {
         traceArm(b, side, u.pos, poleElbow, poleBend, elbow, bend, wrist, handRot, swivel, tuck, lastOut[side]);
     }
 
-    u.rot = basis(elbow - u.pos, bend);
+    u.rot     = basis(elbow - u.pos, bend);
     u.stretch = a / (boneLength(upper, fore) * b.m2w); // (the drawn upper arm and forearm each their own length)
 
     // The forearm turns with the hand's roll: none of it at the elbow, all of it at the wrist, spread along it by
@@ -1817,73 +1969,74 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // (whatever the twist, the least turn from the forearm to the hand). The bind pose has the palms facing the
     // thighs, thumbs forward: the bones' hint axis is the little finger's side, opposite the top of the (gripping)
     // hand, where the thumb is.
-    const glm::vec3 foreDir = safeNormalize(wrist - elbow, glm::normalize(elbow - u.pos));
+    const glm::vec3 foreDir   = safeNormalize(wrist - elbow, glm::normalize(elbow - u.pos));
     const glm::mat3 untwisted = basis(foreDir, bend);
-    const glm::quat turn = glm::normalize(glm::quat_cast(handRot * glm::transpose(untwisted)));
-    float twist = 2.f * za::atan2(glm::dot(glm::vec3{turn.x, turn.y, turn.z}, foreDir), turn.w);
+    const glm::quat turn      = glm::normalize(glm::quat_cast(handRot * glm::transpose(untwisted)));
+    float           twist     = 2.f * za::atan2(glm::dot(glm::vec3{turn.x, turn.y, turn.z}, foreDir), turn.w);
     // Kept continuous past a half turn (the nearest to the last frame's, up to 1.25 turns either way): a hand
     // held upside down would otherwise flip the forearm's twist from one side to the other as it shakes.
-    float(&lastTwist)[2] = armEase.twist;
+    float (&lastTwist)[2] = armEase.twist;
     twist -= glm::two_pi<float>() * za::round((twist - lastTwist[side]) / glm::two_pi<float>());
-    if(za::abs(twist) > glm::radians(225.f))
+    if (za::abs(twist) > glm::radians(225.f))
     {
         twist -= glm::two_pi<float>() * za::round(twist / glm::two_pi<float>());
     }
-    lastTwist[side] = twist;
-    const glm::quat roll = glm::angleAxis(twist, foreDir);
+    lastTwist[side]            = twist;
+    const glm::quat roll       = glm::angleAxis(twist, foreDir);
     const glm::quat wristSwing = glm::normalize(turn * glm::conjugate(roll));
 
-    Bone& f = b.bones[fore];
-    f = Bone{};
-    f.pos = elbow;
-    f.rot = untwisted;
+    Bone& f   = b.bones[fore];
+    f         = Bone{};
+    f.pos     = elbow;
+    f.rot     = untwisted;
     f.stretch = l / (boneLength(fore, hand) * b.m2w);
 
     const float share = CLAMP(0.f, vr_body_forearm_twist.value, 1.f);
-    for(int k = 0; k < twistJoints; k++)
+    for (int k = 0; k < twistJoints; k++)
     {
         const float at = twistPlaces[k];
-        const float s = at <= 0.5f ? share * at / 0.5f : share + (1.f - share) * (at - 0.5f) / 0.5f;
-        Bone& t = b.bones[foreHelpers(side) + k];
-        t = Bone{};
-        t.pos = elbow + foreDir * (l * at);
-        t.rot = glm::mat3_cast(glm::angleAxis(twist * s, foreDir)) * untwisted;
-        t.stretch = f.stretch;
+        const float s  = at <= 0.5f ? share * at / 0.5f : share + (1.f - share) * (at - 0.5f) / 0.5f;
+        Bone&       t  = b.bones[foreHelpers(side) + k];
+        t              = Bone{};
+        t.pos          = elbow + foreDir * (l * at);
+        t.rot          = glm::mat3_cast(glm::angleAxis(twist * s, foreDir)) * untwisted;
+        t.stretch      = f.stretch;
     }
 
     // The wrist joint: all of the roll and half of the bend (the bisector of the forearm and the hand), stretched
     // across the bend by 1 / cos(half the bend), as a mitre joint's section is, so that the bent wrist keeps the
     // thickness of the arm on both sides of it.
-    const float bendAngle = 2.f * za::acos(CLAMP(-1.f, za::abs(wristSwing.w), 1.f));
-    const glm::quat halfWristSwing =
-        glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, wristSwing.w < 0.f ? -wristSwing : wristSwing, 0.5f);
-    Bone& w = b.bones[foreHelpers(side) + twistJoints];
-    w = Bone{};
-    w.pos = elbow + foreDir * l;
-    w.rot = glm::mat3_cast(halfWristSwing * roll) * untwisted;
-    w.stretch = f.stretch; // the forearm's side of the wrist's rings
-    if(bendAngle > 1e-3f)
+    const float     bendAngle      = 2.f * za::acos(CLAMP(-1.f, za::abs(wristSwing.w), 1.f));
+    const glm::quat halfWristSwing = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f},
+                                                wristSwing.w < 0.f ? -wristSwing : wristSwing,
+                                                0.5f);
+    Bone&           w              = b.bones[foreHelpers(side) + twistJoints];
+    w                              = Bone{};
+    w.pos                          = elbow + foreDir * l;
+    w.rot                          = glm::mat3_cast(halfWristSwing * roll) * untwisted;
+    w.stretch                      = f.stretch; // the forearm's side of the wrist's rings
+    if (bendAngle > 1e-3f)
     {
         const glm::vec3 across = glm::transpose(w.rot) * (handRot[0] - foreDir); // in the wrist joint's axes
-        const glm::vec3 n = safeNormalize(across - glm::vec3{across.x, 0.f, 0.f}, glm::vec3{0.f, 0.f, 1.f});
-        const float mitre = 1.f / za::cos(za::min(bendAngle, glm::radians(120.f)) * 0.5f);
-        w.shape = glm::mat3{1.f} + (mitre - 1.f) * glm::outerProduct(n, n);
+        const glm::vec3 n      = safeNormalize(across - glm::vec3{across.x, 0.f, 0.f}, glm::vec3{0.f, 0.f, 1.f});
+        const float     mitre  = 1.f / za::cos(za::min(bendAngle, glm::radians(120.f)) * 0.5f);
+        w.shape                = glm::mat3{1.f} + (mitre - 1.f) * glm::outerProduct(n, n);
     }
 
     // The hand bone turns with the hand itself, the whole bend: the bracer's lip over the base of the hand goes
     // with it, so that the hand never comes off the arm.
     Bone& h = b.bones[hand];
-    h = Bone{};
-    h.pos = elbow + foreDir * l;
-    h.rot = handRot;
-    if(!posingOther())
+    h       = Bone{};
+    h.pos   = elbow + foreDir * l;
+    h.rot   = handRot;
+    if (!posingOther())
     {
         armEase.wristGap[side] = glm::distance(wrist, h.pos);
     }
 
     // Bare forearms: their ends, fitted round the hand at the default sizes, as big as the hand is drawn against the
     // body (the hand bone's axes are the hand's: x its x, y its y either way, z its -z); the wrist's ring across.
-    if(bareArms && handPose.unit.x > 0.f)
+    if (bareArms && handPose.unit.x > 0.f)
     {
         const glm::vec3 grow = glm::clamp(handPose.unit / (b.m2w * handUnit), glm::vec3{0.5f}, glm::vec3{2.f});
         h.shape = glm::mat3{glm::vec3{grow.x, 0.f, 0.f}, glm::vec3{0.f, grow.y, 0.f}, glm::vec3{0.f, 0.f, grow.z}};
@@ -1895,10 +2048,10 @@ void solveArm(Body& b, int side, const HandPose& handPose)
 // missing build's fallback isn't checked again every frame.
 struct ModelInfo
 {
-    const qmodel_t* model{nullptr};
-    za::String name; // the model's (its slot is reused by another after a game change)
-    bool usable{false};
-    bool bare{false}; // bare forearms (progs/vrbody*_bare)
+    const qmodel_t*            model{nullptr};
+    za::String                 name; // the model's (its slot is reused by another after a game change)
+    bool                       usable{false};
+    bool                       bare{false}; // bare forearms (progs/vrbody*_bare)
     za::Array<int, JointCount> boneOf{};
 };
 
@@ -1906,9 +2059,9 @@ za::Vector<ModelInfo> infos;
 
 [[nodiscard]] const ModelInfo* infoOf(const qmodel_t* model)
 {
-    for(const ModelInfo& i : infos)
+    for (const ModelInfo& i : infos)
     {
-        if(i.model == model && (!model || i.name == model->name))
+        if (i.model == model && (!model || i.name == model->name))
         {
             return &i;
         }
@@ -1919,37 +2072,37 @@ za::Vector<ModelInfo> infos;
 // The pose being drawn: skinning matrices in model bone order (the model has JointCount bones).
 struct Posed
 {
-    const entity_t* ent{nullptr};
-    float scale{0.f};
+    const entity_t*                   ent{nullptr};
+    float                             scale{0.f};
     za::Array<float, JointCount * 12> skin{};
     za::Array<float, JointCount * 12> shadowSkin{}; // skin with the neck and head drawn (the shadow maps': shadowLight)
-    glm::vec3 eyes{0.f};                            // the head this frame (world)
-    float m2w{0.f};                                 // world units per metre
-    bool shadowHead{false};                         // the light being drawn casts the head's shadow (shadowLight)
-    glm::vec3 wrist[2]{glm::vec3{0.f}, glm::vec3{0.f}};   // per hand
-    glm::vec3 forearm[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    Shoulder shoulders[2];                                // per side
-    bool legs{false};
-    glm::vec3 thighJoint[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // per side, in the pelvis's frame
-    glm::mat3 thighNow[2]{glm::mat3{1.f}, glm::mat3{1.f}};
-    glm::mat3 thighStill[2]{glm::mat3{1.f}, glm::mat3{1.f}};
+    glm::vec3                         eyes{0.f};    // the head this frame (world)
+    float                             m2w{0.f};     // world units per metre
+    bool                              shadowHead{false}; // the light being drawn casts the head's shadow (shadowLight)
+    glm::vec3                         wrist[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // per hand
+    glm::vec3                         forearm[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    Shoulder                          shoulders[2]; // per side
+    bool                              legs{false};
+    glm::vec3                         thighJoint[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // per side, in the pelvis's frame
+    glm::mat3                         thighNow[2]{glm::mat3{1.f}, glm::mat3{1.f}};
+    glm::mat3                         thighStill[2]{glm::mat3{1.f}, glm::mat3{1.f}};
     float climb{0.f}; // (ropes8b) the climbing pose's weight as posed (climbHang): Follower::thigh's gear on the hips
 };
 
-Posed posed;
+Posed    posed;
 Skeleton posedSkeleton; // (skeleton(): valid while posed.ent is set)
 
 // The forearms' frames as last posed or solved (forearmFrame), per hand: the twist, about the forearm's axis from
 // its untwisted axes, at the elbow (none), at each twist joint and at the wrist (the hand's whole roll).
 struct ForearmTwist
 {
-    bool valid{false};
+    bool      valid{false};
     glm::vec3 elbow{0.f};
     glm::mat3 untwisted{1.f}; // the forearm bone's axes
     glm::mat3 hand{1.f};      // the hand bone's
-    float length{0.f};
-    float places[twistJoints + 2]{};
-    float angles[twistJoints + 2]{}; // radians
+    float     length{0.f};
+    float     places[twistJoints + 2]{};
+    float     angles[twistJoints + 2]{}; // radians
 };
 ForearmTwist forearms[2];
 
@@ -1957,14 +2110,14 @@ ForearmTwist forearms[2];
 // globals above (the body being posed) while it is posed, and what was posed.
 struct Other
 {
-    int frame{-1};        // host_framecount it was last posed
-    double posedAt{-1.0}; // realtime then (a body not posed for a while starts afresh)
-    Motion motion;
-    ArmEase armEase;
+    int          frame{-1};     // host_framecount it was last posed
+    double       posedAt{-1.0}; // realtime then (a body not posed for a while starts afresh)
+    Motion       motion;
+    ArmEase      armEase;
     ForearmTwist forearms[2];
-    Posed posed;
-    Skeleton skeleton;
-    bool bareArms{false};
+    Posed        posed;
+    Skeleton     skeleton;
+    bool         bareArms{false};
 };
 // Splitscreen (phase 7): each seat's client poses the bodies it sees (its own entities, each its own memory).
 struct Others
@@ -1990,13 +2143,13 @@ void swapOther(Other& o)
 // The other player's body drawn as `e` this frame, or null.
 [[nodiscard]] const Other* otherDrawn(const entity_t* e)
 {
-    if(!e) // (single player too: your own dead body, Subject::doll)
+    if (!e) // (single player too: your own dead body, Subject::doll)
     {
         return nullptr;
     }
-    for(const Other& o : othersNow())
+    for (const Other& o : othersNow())
     {
-        if(o.posed.ent == e && o.frame == host_framecount)
+        if (o.posed.ent == e && o.frame == host_framecount)
         {
             return &o;
         }
@@ -2008,7 +2161,7 @@ void swapOther(Other& o)
 [[nodiscard]] float twistAbout(const glm::mat3& from, const glm::mat3& to, const glm::vec3& axis)
 {
     const glm::quat q = glm::normalize(glm::quat_cast(to * glm::transpose(from)));
-    float t = 2.f * za::atan2(glm::dot(glm::vec3{q.x, q.y, q.z}, axis), q.w);
+    float           t = 2.f * za::atan2(glm::dot(glm::vec3{q.x, q.y, q.z}, axis), q.w);
     return t - glm::two_pi<float>() * za::round(t / glm::two_pi<float>());
 }
 
@@ -2016,27 +2169,27 @@ void swapOther(Other& o)
 // angles add up past it).
 void keepForearms(const Body& b)
 {
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
-        const int clav = side == 0 ? ClavicleL : ClavicleR;
-        const Bone& fore = b.bones[clav + 2];
-        const Bone& hand = b.bones[clav + 3];
-        ForearmTwist& f = forearms[side == 0 ? HAND_OFF : HAND_MAIN]; // (the left controller, left-handed too)
-        f.valid = true;
-        f.elbow = fore.pos;
-        f.untwisted = fore.rot;
-        f.hand = hand.rot;
-        f.length = glm::distance(fore.pos, hand.pos);
+        const int     clav   = side == 0 ? ClavicleL : ClavicleR;
+        const Bone&   fore   = b.bones[clav + 2];
+        const Bone&   hand   = b.bones[clav + 3];
+        ForearmTwist& f      = forearms[side == 0 ? HAND_OFF : HAND_MAIN]; // (the left controller, left-handed too)
+        f.valid              = true;
+        f.elbow              = fore.pos;
+        f.untwisted          = fore.rot;
+        f.hand               = hand.rot;
+        f.length             = glm::distance(fore.pos, hand.pos);
         const glm::vec3 axis = fore.rot[0];
-        glm::mat3 last = fore.rot;
-        f.places[0] = 0.f;
-        f.angles[0] = 0.f;
-        for(int k = 1; k <= twistJoints + 1; k++)
+        glm::mat3       last = fore.rot;
+        f.places[0]          = 0.f;
+        f.angles[0]          = 0.f;
+        for (int k = 1; k <= twistJoints + 1; k++)
         {
             const glm::mat3& r = k <= twistJoints ? b.bones[foreHelpers(side) + k - 1].rot : hand.rot;
-            f.places[k] = k <= twistJoints ? twistPlaces[k - 1] : 1.f;
-            f.angles[k] = f.angles[k - 1] + twistAbout(last, r, axis);
-            last = glm::mat3_cast(glm::angleAxis(f.angles[k], axis)) * f.untwisted;
+            f.places[k]        = k <= twistJoints ? twistPlaces[k - 1] : 1.f;
+            f.angles[k]        = f.angles[k - 1] + twistAbout(last, r, axis);
+            last               = glm::mat3_cast(glm::angleAxis(f.angles[k], axis)) * f.untwisted;
         }
     }
 }
@@ -2048,44 +2201,67 @@ int debugFrame = -1;
 void traceLean(const Body& b, const hands::State& s)
 {
     FILE*& file = traces.lean;
-    if(!vr_debug_lean.value)
+    if (!vr_debug_lean.value)
     {
-        if(file)
+        if (file)
         {
             fclose(file);
             file = nullptr;
         }
         return;
     }
-    if(!file && !(file = fopen(va("%s/lean_trace.txt", com_gamedir), "w")))
+    if (!file && !(file = fopen(va("%s/lean_trace.txt", com_gamedir), "w")))
     {
         return;
     }
     const glm::vec3& p = b.bones[Pelvis].pos;
-    const Foot& l = stance.feet[0];
-    const Foot& r = stance.feet[1];
+    const Foot&      l = stance.feet[0];
+    const Foot&      r = stance.feet[1];
     fprintf(file,
-        "%.4f %.3f %.3f %.3f %.4f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %d %d %.3f %.3f %.4f "
-        "%.4f %.4f %.4f\n",
-        vr_gametime, s.head.x, s.head.y, s.head.z, s.headHeight, s.playerOrigin.x, s.playerOrigin.y, s.lean.x, s.lean.y, p.x,
-        p.y, p.z, l.pos.x, l.pos.y, l.lift, r.pos.x, r.pos.y, r.lift, l.step >= 0.f, r.step >= 0.f, gait.amount,
-        s.leanHold, s.leanCues.x, s.leanCues.y, s.leanCues.z, s.leanCues.w);
+            "%.4f %.3f %.3f %.3f %.4f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %d %d %.3f %.3f %.4f "
+            "%.4f %.4f %.4f\n",
+            vr_gametime,
+            s.head.x,
+            s.head.y,
+            s.head.z,
+            s.headHeight,
+            s.playerOrigin.x,
+            s.playerOrigin.y,
+            s.lean.x,
+            s.lean.y,
+            p.x,
+            p.y,
+            p.z,
+            l.pos.x,
+            l.pos.y,
+            l.lift,
+            r.pos.x,
+            r.pos.y,
+            r.lift,
+            l.step >= 0.f,
+            r.step >= 0.f,
+            gait.amount,
+            s.leanHold,
+            s.leanCues.x,
+            s.leanCues.y,
+            s.leanCues.z,
+            s.leanCues.w);
     fflush(file);
 }
 
 void queueDebug(const Body& b)
 {
-    if(!vr_body_debug.value || debugFrame == host_framecount)
+    if (!vr_body_debug.value || debugFrame == host_framecount)
     {
         return;
     }
     debugFrame = host_framecount;
 
-    for(int j = 0; j < JointCount; j++)
+    for (int j = 0; j < JointCount; j++)
     {
         const Bone& bone = b.bones[j];
         lines::point(bone.pos, 0.8f, {1.f, 0.9f, 0.2f, 0.8f});
-        if(parentOf[j] >= 0)
+        if (parentOf[j] >= 0)
         {
             lines::line(b.bones[parentOf[j]].pos, bone.pos, 0.3f, {1.f, 0.5f, 0.1f, 0.8f}, {1.f, 0.9f, 0.2f, 0.8f});
         }
@@ -2098,14 +2274,14 @@ void queueDebug(const Body& b)
 
 void resetMotion()
 {
-    gait = Gait{};
-    stance = Stance{};
-    water = Water{};
-    climbing = Climbing{};
+    gait      = Gait{};
+    stance    = Stance{};
+    water     = Water{};
+    climbing  = Climbing{};
     climbHang = 0.f;
     bodyPitch = BodyPitch{};
-    armEase = ArmEase{};
-    for(ForearmTwist& f : forearms)
+    armEase   = ArmEase{};
+    for (ForearmTwist& f : forearms)
     {
         f = ForearmTwist{};
     }
@@ -2113,7 +2289,7 @@ void resetMotion()
 
 void seatSwitched(seat::Seat& from, seat::Seat& to)
 {
-    if(&from == &to) // (never called inside poseOther: no seat switch there)
+    if (&from == &to) // (never called inside poseOther: no seat switch there)
     {
         return;
     }
@@ -2132,23 +2308,23 @@ void restShoulders(const hands::State& s, glm::vec3 out[2])
 {
     Body b;
     solveTorso(s, b);
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
-        const int clav = side == 0 ? ClavicleL : ClavicleR;
-        const ClavicleRest c = clavicleRest(b, clav);
-        out[side] = c.pos + c.rot * (localOffset(clav + 1) * b.m2w);
+        const int          clav = side == 0 ? ClavicleL : ClavicleR;
+        const ClavicleRest c    = clavicleRest(b, clav);
+        out[side]               = c.pos + c.rot * (localOffset(clav + 1) * b.m2w);
     }
 }
 
 float crouchPoseWeight(float depth)
 {
-    if(vr_body_crouch_preview.value >= 0.f)
+    if (vr_body_crouch_preview.value >= 0.f)
     {
         depth = vr_body_crouch_preview.value;
     }
-    depth = CLAMP(0.f, depth, 1.f);
+    depth                = CLAMP(0.f, depth, 1.f);
     const float strength = za::max(0.f, vr_body_crouch_pose_strength.value);
-    if(strength <= 0.f || depth <= 0.f)
+    if (strength <= 0.f || depth <= 0.f)
     {
         return 0.f;
     }
@@ -2164,12 +2340,12 @@ hands::State standing(const hands::State& s)
 {
     hands::State out = s;
     out.head.z += (units::eyeHeight() - s.headHeight) * units::metresToUnits();
-    out.headHeight = units::eyeHeight();
-    out.headAngles = {0.f, s.bodyYaw, 0.f};
+    out.headHeight  = units::eyeHeight();
+    out.headAngles  = {0.f, s.bodyYaw, 0.f};
     out.crouchRatio = 0.f;
     // Standing where the head is, upright over it: the box's middle moved under the head, no lean.
     out.playerOrigin += glm::vec3{s.lean.x, s.lean.y, 0.f};
-    out.lean = glm::vec3{0.f};
+    out.lean           = glm::vec3{0.f};
     out.standingHeight = out.headHeight;
     return out;
 }
@@ -2177,7 +2353,7 @@ hands::State standing(const hands::State& s)
 void armBones(float& upper, float& fore)
 {
     upper = boneLength(UpperArmL, ForearmL);
-    fore = boneLength(ForearmL, HandL);
+    fore  = boneLength(ForearmL, HandL);
 }
 
 float armBoneLength(float modelLen, float armLength, float measuredCm, float tweakCm, float cm)
@@ -2187,13 +2363,13 @@ float armBoneLength(float modelLen, float armLength, float measuredCm, float twe
 
 Frame uprightChest(const hands::State& s, float yaw, float eyeHeight)
 {
-    hands::State u = s;
-    const float rise = (eyeHeight - s.headHeight) * units::metresToUnits();
+    hands::State u    = s;
+    const float  rise = (eyeHeight - s.headHeight) * units::metresToUnits();
     u.head.z += rise;
-    u.headHeight = eyeHeight;
+    u.headHeight     = eyeHeight;
     u.standingHeight = eyeHeight;
-    u.bodyYaw = yaw;
-    u.crouchRatio = 0.f;
+    u.bodyYaw        = yaw;
+    u.crouchRatio    = 0.f;
     u.playerOrigin += glm::vec3{s.lean.x, s.lean.y, 0.f};
     u.lean = glm::vec3{0.f};
     Body b;
@@ -2203,18 +2379,18 @@ Frame uprightChest(const hands::State& s, float yaw, float eyeHeight)
 
 glm::vec3 shoulderInChest(int side, const glm::vec3& wrist, const ShoulderModel& m)
 {
-    const Bind& bd = bind();
-    const int clav = side == 0 ? ClavicleL : ClavicleR;
+    const Bind& bd   = bind();
+    const int   clav = side == 0 ? ClavicleL : ClavicleR;
     // The chest bone's axes (up the spine, right, forward) to forward, left, up.
-    const auto flu = [](const glm::vec3& v) { return glm::vec3{v.z, -v.y, v.x}; };
+    const auto      flu       = [](const glm::vec3& v) { return glm::vec3{v.z, -v.y, v.x}; };
     const glm::mat3 restLocal = glm::transpose(bd.rot[Chest]) * bd.rot[clav];
-    const glm::vec3 lateral = flu(restLocal[0]);
+    const glm::vec3 lateral   = flu(restLocal[0]);
     const glm::vec3 up{0.f, 0.f, 1.f}, fwd{1.f, 0.f, 0.f};
-    const glm::vec3 offset = -fwd * m.offset.x + up * m.offset.y + lateral * m.offset.z;
-    const glm::vec3 pivot = (flu(localOffset(clav)) + offset) * m.scale;
+    const glm::vec3 offset     = -fwd * m.offset.x + up * m.offset.y + lateral * m.offset.z;
+    const glm::vec3 pivot      = (flu(localOffset(clav)) + offset) * m.scale;
     const glm::vec3 toShoulder = flu(restLocal * localOffset(clav + 1)) * m.scale;
-    const glm::mat3 turn = clavicleTurn(wrist - (pivot + toShoulder), lateral, up, fwd, m.armLength, m.upDegrees,
-        m.forwardDegrees, m.calibrated);
+    const glm::mat3
+        turn = clavicleTurn(wrist - (pivot + toShoulder), lateral, up, fwd, m.armLength, m.upDegrees, m.forwardDegrees, m.calibrated);
     return pivot + turn * toShoulder;
 }
 
@@ -2226,7 +2402,7 @@ namespace
 [[nodiscard]] hands::State drawnLean(const hands::State& s)
 {
     hands::State out = s;
-    if(!posingOther() && localFlat())
+    if (!posingOther() && localFlat())
     {
         const glm::vec3 lean = climb::mantleLeanPosed();
         out.head += lean;
@@ -2249,14 +2425,14 @@ glm::vec3 Follower::operator()(Part part, const glm::vec3& standingPoint) const
 
 bool Follower::thigh(int side, ThighMotion& out) const
 {
-    if(!posed.ent || !posed.legs || side < 0 || side > 1)
+    if (!posed.ent || !posed.legs || side < 0 || side > 1)
     {
         return false;
     }
-    const Frame& p = now.pelvis;
-    out.joint = p.pos + p.rot * posed.thighJoint[side];
+    const Frame& p        = now.pelvis;
+    out.joint             = p.pos + p.rot * posed.thighJoint[side];
     const glm::mat3 still = p.rot * posed.thighStill[side];
-    out.down = still[0];
+    out.down              = still[0];
     out.turn = p.rot * posed.thighNow[side] * glm::transpose(posed.thighStill[side]) * glm::transpose(p.rot);
     // Lying down (BodyPitch::lying): the gear stays on the hips and the belt, by its share. Sliding (::sliding), the hips'
     // holsters ride the legs, down on the floor in front where they are drawn (with the hips, leant back with the trunk,
@@ -2264,10 +2440,10 @@ bool Follower::thigh(int side, ThighMotion& out) const
     // belt (out.sliding: onBothThighs).
     // (ropes8b, his flat note 2026-11-23: climbing a rope the guns stood out in front of the hips, turned with the thighs
     // wrapped round it) Climbing (a rope, a pole, a ledge: the climbing pose's weight) likewise: the gear stays on the hips.
-    if(const float lie = za::max(bodyPitch.lying, posed.climb); lie > 0.f)
+    if (const float lie = za::max(bodyPitch.lying, posed.climb); lie > 0.f)
     {
         const glm::quat q = glm::normalize(glm::quat_cast(out.turn));
-        out.turn = glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, q, 1.f - za::min(1.f, lie)));
+        out.turn          = glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, q, 1.f - za::min(1.f, lie)));
     }
     out.sliding = za::min(1.f, bodyPitch.sliding);
     return true;
@@ -2280,34 +2456,34 @@ void reset()
 
 bool usable(qmodel_t* model)
 {
-    if(const ModelInfo* known = infoOf(model))
+    if (const ModelInfo* known = infoOf(model))
     {
         return known->usable;
     }
-    if(infos.size() >= 16)
+    if (infos.size() >= 16)
     {
         infos.clear(); // not expected: a handful of models at most
     }
     infos.emplaceBack();
     ModelInfo& info = infos.back();
-    info.model = model;
-    info.name = model ? model->name : "";
-    if(!model || model->type != mod_alias)
+    info.model      = model;
+    info.name       = model ? model->name : "";
+    if (!model || model->type != mod_alias)
     {
         return false;
     }
 
     const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(model));
-    if(hdr->poseverttype != aliashdr_t::PV_IQM || hdr->numbones != JointCount)
+    if (hdr->poseverttype != aliashdr_t::PV_IQM || hdr->numbones != JointCount)
     {
         return false;
     }
 
     const auto* bones = reinterpret_cast<const boneinfo_t*>(reinterpret_cast<const byte*>(hdr) + hdr->boneinfo);
-    for(int j = 0; j < JointCount; j++)
+    for (int j = 0; j < JointCount; j++)
     {
         const int found = modelmeta::boneIndex(model, jointNames[j], true);
-        if(found < 0)
+        if (found < 0)
         {
             Con_Printf("%s: no bone \"%s\", not usable as the VR body\n", model->name, jointNames[j]);
             return false;
@@ -2315,18 +2491,19 @@ bool usable(qmodel_t* model)
         info.boneOf[j] = found;
 
         // The bind position (the inverse bind matrix is [R^T | -R^T p]) should be ours.
-        const float* m = bones[found].inverse.mat;
+        const float*    m = bones[found].inverse.mat;
         const glm::vec3 t{m[3], m[7], m[11]};
-        const glm::vec3 pos{-(m[0] * t.x + m[4] * t.y + m[8] * t.z), -(m[1] * t.x + m[5] * t.y + m[9] * t.z),
-            -(m[2] * t.x + m[6] * t.y + m[10] * t.z)};
-        if(glm::distance(pos, bind().pos[j] * UNITS) > 0.5f)
+        const glm::vec3 pos{-(m[0] * t.x + m[4] * t.y + m[8] * t.z),
+                            -(m[1] * t.x + m[5] * t.y + m[9] * t.z),
+                            -(m[2] * t.x + m[6] * t.y + m[10] * t.z)};
+        if (glm::distance(pos, bind().pos[j] * UNITS) > 0.5f)
         {
             Con_DPrintf("%s: bone \"%s\" is not where vr_avatar.cpp expects it\n", model->name, jointNames[j]);
         }
     }
 
     info.usable = true;
-    info.bare = ZA_STRSTR(model->name, "_bare.") != nullptr; // (progs/vrbody*_bare.mdl)
+    info.bare   = ZA_STRSTR(model->name, "_bare.") != nullptr; // (progs/vrbody*_bare.mdl)
     return true;
 }
 
@@ -2335,8 +2512,8 @@ bool usable(qmodel_t* model)
 {
     const glm::vec3 a = safeNormalize(from, UP);
     const glm::vec3 c = safeNormalize(to, UP);
-    const float d = glm::dot(a, c);
-    if(d < -0.9999f)
+    const float     d = glm::dot(a, c);
+    if (d < -0.9999f)
     {
         return glm::angleAxis(glm::pi<float>(), safeNormalize(glm::cross(a, za::abs(a.z) < 0.9f ? UP : FWD), FWD));
     }
@@ -2344,61 +2521,59 @@ bool usable(qmodel_t* model)
     return glm::normalize(glm::quat{1.f + d, axis.x, axis.y, axis.z});
 }
 
-// A dead player's body (Subject::doll; vr_mpavatar.cpp addDolls): the trunk and head turned as the doll's (each bone's bind
-// turned onto its rig bone's rest direction, then with that bone), from the doll's pelvis, the body's own lengths down
-// from it; the legs reaching the doll's ankles (scaled to the body's legs) and bending to its knees, the feet with its
-// shins; the arms by solveArm to the hands drawn at the doll's wrists (as a living body's to its hands).
+// A dead player's body (Subject::doll; vr_mpavatar.cpp addDolls): the trunk and head turned as the doll's (each bone's
+// bind turned onto its rig bone's rest direction, then with that bone), from the doll's pelvis, the body's own lengths
+// down from it; the legs reaching the doll's ankles (scaled to the body's legs) and bending to its knees, the feet with
+// its shins; the arms by solveArm to the hands drawn at the doll's wrists (as a living body's to its hands).
 void solveDoll(Body& b, const DollPose& d, const HandPose handPoses[2], glm::mat3 still[2])
 {
-    const Bind& bd = bind();
-    b.m2w = detail::metresToUnits() * detail::bodyScale();
-    b.legM2w = b.m2w;
+    const Bind& bd        = bind();
+    b.m2w                 = detail::metresToUnits() * detail::bodyScale();
+    b.legM2w              = b.m2w;
     const glm::mat3 chest = glm::mat3_cast(d.chestRot);
-    b.fwd = safeNormalize(chest * FWD, FWD);
-    b.left = safeNormalize(chest * glm::vec3{0.f, 1.f, 0.f}, glm::cross(UP, b.fwd));
-    b.floorZ = za::min(d.ankle[0].z, d.ankle[1].z);
-    b.footFloorZ = b.floorZ;
-    const auto turned = [&](int j, const glm::quat& q, const glm::vec3& rest) {
-        return glm::mat3_cast(q * turnBetween(bd.rot[j][0], rest)) * bd.rot[j];
-    };
-    Bone& p = b.bones[Pelvis];
-    p = Bone{};
-    p.pos = d.pelvis;
-    p.rot = turned(Pelvis, d.pelvisRot, d.pelvisRest);
+    b.fwd                 = safeNormalize(chest * FWD, FWD);
+    b.left                = safeNormalize(chest * glm::vec3{0.f, 1.f, 0.f}, glm::cross(UP, b.fwd));
+    b.floorZ              = za::min(d.ankle[0].z, d.ankle[1].z);
+    b.footFloorZ          = b.floorZ;
+    const auto turned     = [&](int j, const glm::quat& q, const glm::vec3& rest)
+    { return glm::mat3_cast(q * turnBetween(bd.rot[j][0], rest)) * bd.rot[j]; };
+    Bone& p                  = b.bones[Pelvis];
+    p                        = Bone{};
+    p.pos                    = d.pelvis;
+    p.rot                    = turned(Pelvis, d.pelvisRot, d.pelvisRest);
     const glm::quat spineRot = glm::slerp(d.pelvisRot, d.chestRot, 0.5f);
-    const int trunk[] = {Spine, Chest, Neck, Head};
-    for(const int j : trunk)
+    const int       trunk[]  = {Spine, Chest, Neck, Head};
+    for (const int j : trunk)
     {
         Bone& bone = b.bones[j];
-        bone = Bone{};
-        bone.pos = childPos(b, j);
-        bone.rot = j == Spine ? turned(j, spineRot, glm::normalize(d.pelvisRest + d.chestRest))
-                   : j == Chest ? turned(j, d.chestRot, d.chestRest)
-                                : turned(j, d.headRot, d.headRest);
-        bone.size = d.hideHead && (j == Neck || j == Head) ? COLLAPSED : 1.f;
+        bone       = Bone{};
+        bone.pos   = childPos(b, j);
+        bone.rot   = j == Spine   ? turned(j, spineRot, glm::normalize(d.pelvisRest + d.chestRest))
+                     : j == Chest ? turned(j, d.chestRot, d.chestRest)
+                                  : turned(j, d.headRot, d.headRest);
+        bone.size  = d.hideHead && (j == Neck || j == Head) ? COLLAPSED : 1.f;
     }
     solveArm(b, 0, handPoses[HAND_OFF]);
     solveArm(b, 1, handPoses[HAND_MAIN]);
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         const int thigh = side == 0 ? ThighL : ThighR;
-        Bone& t = b.bones[thigh];
-        Bone& c = b.bones[thigh + 1];
-        Bone& f = b.bones[thigh + 2];
-        t = c = f = Bone{};
-        t.pos = childPos(b, thigh);
-        const float a = boneLength(thigh, thigh + 1) * b.legM2w;
-        const float l = boneLength(thigh + 1, thigh + 2) * b.legM2w;
-        const float dollLeg = glm::distance(d.hip[side], d.knee[side]) + glm::distance(d.knee[side], d.ankle[side]);
-        const glm::vec3 target = t.pos + (d.ankle[side] - d.hip[side]) * ((a + l) / za::max(dollLeg, 1.f));
-        glm::vec3 bend;
-        const glm::vec3 knee =
-            twoBone(t.pos, target, a, l, d.knee[side] - 0.5f * (d.hip[side] + d.ankle[side]), b.fwd, bend);
-        t.rot = basis(knee - t.pos, bend);
-        c.pos = knee;
+        Bone&     t     = b.bones[thigh];
+        Bone&     c     = b.bones[thigh + 1];
+        Bone&     f     = b.bones[thigh + 2];
+        t = c = f               = Bone{};
+        t.pos                   = childPos(b, thigh);
+        const float     a       = boneLength(thigh, thigh + 1) * b.legM2w;
+        const float     l       = boneLength(thigh + 1, thigh + 2) * b.legM2w;
+        const float     dollLeg = glm::distance(d.hip[side], d.knee[side]) + glm::distance(d.knee[side], d.ankle[side]);
+        const glm::vec3 target  = t.pos + (d.ankle[side] - d.hip[side]) * ((a + l) / za::max(dollLeg, 1.f));
+        glm::vec3       bend;
+        const glm::vec3 knee = twoBone(t.pos, target, a, l, d.knee[side] - 0.5f * (d.hip[side] + d.ankle[side]), b.fwd, bend);
+        t.rot                   = basis(knee - t.pos, bend);
+        c.pos                   = knee;
         const glm::vec3 shinDir = safeNormalize(target - knee, -UP);
-        c.rot = basis(shinDir, bend);
-        f.pos = knee + shinDir * l;
+        c.rot                   = basis(shinDir, bend);
+        f.pos                   = knee + shinDir * l;
         f.rot = glm::mat3_cast(d.shinRot[side] * turnBetween(bd.rot[thigh + 1][0], d.shinRest[side])) * bd.rot[thigh + 2];
         still[side] = t.rot;
     }
@@ -2412,19 +2587,19 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
 {
     QVR_PROFILE("avatar IK");
     const glm::vec3 lean = posingOther() || !localFlat() ? glm::vec3{0.f} : climb::mantleLean(sIn.head);
-    if(lean != glm::vec3{0.f})
+    if (lean != glm::vec3{0.f})
     {
         leantState = sIn;
         leantState.head += lean;
         leantState.playerOrigin += lean;
     }
     const hands::State& s = lean != glm::vec3{0.f} ? leantState : sIn;
-    Body b;
-    const ModelInfo* known = infoOf(model);
-    bareArms = known && known->bare;
-    glm::mat3 still[2];
+    Body                b;
+    const ModelInfo*    known = infoOf(model);
+    bareArms                  = known && known->bare;
+    glm::mat3       still[2];
     const DollPose* doll = posingOther() ? subject->doll : nullptr;
-    if(doll)
+    if (doll)
     {
         solveDoll(b, *doll, handPoses, still);
     }
@@ -2437,7 +2612,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
         solveArm(b, 0, handPoses[HAND_OFF]);
         solveArm(b, 1, handPoses[HAND_MAIN]);
         const float dt = legsDeltaTime();
-        if(legs)
+        if (legs)
         {
             updateWater(b, s, dt);
         }
@@ -2449,14 +2624,14 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
         {
             const double t0 = vr_debug_climb_feet.value >= 2.f && !posingOther() ? Sys_DoubleTime() : 0.0;
             updateClimbing(b, dt, legs); // (another player's from his holds: Subject::holds)
-            if(!posingOther())
+            if (!posingOther())
             {
                 climbing.updateMs = vr_debug_climb_feet.value >= 2.f ? (Sys_DoubleTime() - t0) * 1000.0 : 0.0;
             }
         }
         solveLeg(b, stand, 0, legs, still[0]);
         solveLeg(b, stand, 1, legs, still[1]);
-        if(!posingOther())
+        if (!posingOther())
         {
             logClimbing(b);
             traceLean(b, s);
@@ -2466,66 +2641,66 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
     }
 
     // The thighs relative to the pelvis, as they are and standing still (Follower::thigh).
-    posed.legs = legs;
+    posed.legs  = legs;
     posed.climb = za::clamp(climbHang, 0.f, 1.f);
     {
-        const Bone& p = b.bones[Pelvis];
+        const Bone&     p        = b.bones[Pelvis];
         const glm::mat3 toPelvis = glm::transpose(p.rot);
-        for(int side = 0; side < 2; side++)
+        for (int side = 0; side < 2; side++)
         {
-            const Bone& t = b.bones[side == 0 ? ThighL : ThighR];
+            const Bone& t          = b.bones[side == 0 ? ThighL : ThighR];
             posed.thighJoint[side] = toPelvis * (t.pos - p.pos);
-            posed.thighNow[side] = toPelvis * t.rot;
+            posed.thighNow[side]   = toPelvis * t.rot;
             posed.thighStill[side] = toPelvis * still[side];
         }
     }
 
     // The joints where the body is (before the preview moves it), for the collision proxies (skeleton()).
     {
-        Skeleton& k = posedSkeleton;
-        k.m2w = b.m2w;
-        k.head = s.head;
-        k.headJoint = b.bones[Head].pos;
-        k.headEye = headEyeOf(b);
-        k.pelvis = b.bones[Pelvis].pos;
+        Skeleton& k   = posedSkeleton;
+        k.m2w         = b.m2w;
+        k.head        = s.head;
+        k.headJoint   = b.bones[Head].pos;
+        k.headEye     = headEyeOf(b);
+        k.pelvis      = b.bones[Pelvis].pos;
         k.pelvisFrame = {b.bones[Pelvis].pos, b.bones[Pelvis].rot};
-        k.chestFrame = {b.bones[Chest].pos, b.bones[Chest].rot};
-        k.headFrame = {b.bones[Head].pos, b.bones[Head].rot};
-        k.legs = legs;
-        for(int side = 0; side < 2; side++)
+        k.chestFrame  = {b.bones[Chest].pos, b.bones[Chest].rot};
+        k.headFrame   = {b.bones[Head].pos, b.bones[Head].rot};
+        k.legs        = legs;
+        for (int side = 0; side < 2; side++)
         {
-            const int clav = side == 0 ? ClavicleL : ClavicleR;
-            const int hand = side == 0 ? HAND_OFF : HAND_MAIN; // (the left controller, left-handed too)
+            const int clav   = side == 0 ? ClavicleL : ClavicleR;
+            const int hand   = side == 0 ? HAND_OFF : HAND_MAIN; // (the left controller, left-handed too)
             k.shoulder[hand] = b.bones[clav + 1].pos;
-            k.elbow[hand] = b.bones[clav + 2].pos;
-            k.wrist[hand] = b.bones[clav + 3].pos;
-            k.hip[side] = b.bones[side == 0 ? ThighL : ThighR].pos;
-            k.knee[side] = b.bones[side == 0 ? CalfL : CalfR].pos;
+            k.elbow[hand]    = b.bones[clav + 2].pos;
+            k.wrist[hand]    = b.bones[clav + 3].pos;
+            k.hip[side]      = b.bones[side == 0 ? ThighL : ThighR].pos;
+            k.knee[side]     = b.bones[side == 0 ? CalfL : CalfR].pos;
             const Bone& foot = b.bones[side == 0 ? FootL : FootR];
-            k.ankle[side] = foot.pos;
-            k.toe[side] = foot.pos + foot.rot[0] * (toeLength(side) * b.m2w);
-            k.sole[side] = ankleHeight(side) * b.m2w;
-            k.steps[side] = footSteps[side];
+            k.ankle[side]    = foot.pos;
+            k.toe[side]      = foot.pos + foot.rot[0] * (toeLength(side) * b.m2w);
+            k.sole[side]     = ankleHeight(side) * b.m2w;
+            k.steps[side]    = footSteps[side];
         }
         // Body tracking's debug skeleton and error log (vr_bodytrack.cpp).
         bodytrack::Posed bt;
-        bt.pelvis = b.bones[Pelvis].pos;
-        bt.top = b.bones[Head].pos;
+        bt.pelvis  = b.bones[Pelvis].pos;
+        bt.top     = b.bones[Head].pos;
         bt.neutral = safeNormalize(UP * (glm::distance(bind().pos[Pelvis], bind().pos[Head]) * b.m2w) +
                                    b.fwd * (vr_body_torso_back.value * b.m2w));
-        bt.fwd = b.fwd;
-        for(int side = 0; side < 2; side++)
+        bt.fwd     = b.fwd;
+        for (int side = 0; side < 2; side++)
         {
-            const int hand = side == 0 ? HAND_OFF : HAND_MAIN;
+            const int hand    = side == 0 ? HAND_OFF : HAND_MAIN;
             bt.shoulder[side] = k.shoulder[hand];
-            bt.elbow[side] = k.elbow[hand];
-            bt.wrist[side] = k.wrist[hand];
-            bt.hip[side] = k.hip[side];
-            bt.knee[side] = k.knee[side];
-            bt.ankle[side] = k.ankle[side];
+            bt.elbow[side]    = k.elbow[hand];
+            bt.wrist[side]    = k.wrist[hand];
+            bt.hip[side]      = k.hip[side];
+            bt.knee[side]     = k.knee[side];
+            bt.ankle[side]    = k.ankle[side];
         }
         bt.leanHold = s.leanHold;
-        if(!posingOther())
+        if (!posingOther())
         {
             bodytrack::posed(bt);
         }
@@ -2533,13 +2708,13 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
 
     // Preview: the body in front of the player, with its head, facing them (2) or turned to show
     // its left side (3).
-    if(vr_body_debug.value >= 2.f && !posingOther())
+    if (vr_body_debug.value >= 2.f && !posingOther())
     {
         const glm::vec3 root{s.head.x, s.head.y, 0.f};
         const glm::vec3 centre = root + b.fwd * (1.8f * b.m2w);
-        const float angle = glm::radians(vr_body_debug.value >= 3.f ? -90.f : 180.f);
-        const glm::mat3 turn = glm::mat3_cast(glm::angleAxis(angle, UP));
-        for(Bone& bone : b.bones)
+        const float     angle  = glm::radians(vr_body_debug.value >= 3.f ? -90.f : 180.f);
+        const glm::mat3 turn   = glm::mat3_cast(glm::angleAxis(angle, UP));
+        for (Bone& bone : b.bones)
         {
             bone.pos = centre + turn * (bone.pos - root);
             bone.rot = turn * bone.rot;
@@ -2547,34 +2722,37 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
         b.bones[Neck].size = b.bones[Head].size = 1.f;
     }
 
-    if(!posingOther())
+    if (!posingOther())
     {
         queueDebug(b);
     }
 
     // Skinning matrices, relative to the entity (at the pelvis, scaled by k: world units per
     // model unit, so that the bones themselves keep the model's scale and its normals).
-    const glm::vec3 origin = b.bones[Pelvis].pos;
-    const float k = b.m2w / UNITS;
-    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(model));
-    const auto* bones = reinterpret_cast<const boneinfo_t*>(reinterpret_cast<const byte*>(hdr) + hdr->boneinfo);
+    const glm::vec3  origin = b.bones[Pelvis].pos;
+    const float      k      = b.m2w / UNITS;
+    const auto*      hdr    = static_cast<const aliashdr_t*>(Mod_Extradata(model));
+    const auto*      bones  = reinterpret_cast<const boneinfo_t*>(reinterpret_cast<const byte*>(hdr) + hdr->boneinfo);
     const ModelInfo* modelInfo = infoOf(model);
-    if(!modelInfo || !modelInfo->usable)
+    if (!modelInfo || !modelInfo->usable)
     {
         return origin; // not checked (usable() first) or not usable
     }
     const za::Array<int, JointCount>& boneOf = modelInfo->boneOf;
 
-    const auto skinBone = [&](const Bone& bone, float size, const float* inv, float* out) {
-        const glm::mat3 r = bone.rot * bone.shape * glm::mat3{glm::vec3{bone.stretch * size, 0.f, 0.f},
-                                           glm::vec3{0.f, size, 0.f}, glm::vec3{0.f, 0.f, size}};
+    const auto skinBone = [&](const Bone& bone, float size, const float* inv, float* out)
+    {
+        const glm::mat3 r = bone.rot * bone.shape *
+                            glm::mat3{glm::vec3{bone.stretch * size, 0.f, 0.f},
+                                      glm::vec3{0.f, size, 0.f},
+                                      glm::vec3{0.f, 0.f, size}};
         const glm::vec3 t = (bone.pos - origin) / k;
-        for(int row = 0; row < 3; row++)
+        for (int row = 0; row < 3; row++)
         {
-            for(int col = 0; col < 4; col++)
+            for (int col = 0; col < 4; col++)
             {
                 float v = r[0][row] * inv[col] + r[1][row] * inv[4 + col] + r[2][row] * inv[8 + col];
-                if(col == 3)
+                if (col == 3)
                 {
                     v += t[row];
                 }
@@ -2582,15 +2760,15 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             }
         }
     };
-    for(int j = 0; j < JointCount; j++)
+    for (int j = 0; j < JointCount; j++)
     {
-        const Bone& bone = b.bones[j];
-        const int i = boneOf[j];
-        const float* inv = bones[i].inverse.mat;
+        const Bone&  bone = b.bones[j];
+        const int    i    = boneOf[j];
+        const float* inv  = bones[i].inverse.mat;
         skinBone(bone, bone.size, inv, &posed.skin[i * 12]);
         // The shadow maps': the neck and head as the model has them (the eye views collapse them, solveTorso).
         float* shadow = &posed.shadowSkin[i * 12];
-        if((j == Neck || j == Head) && !(doll && doll->hideHead))
+        if ((j == Neck || j == Head) && !(doll && doll->hideHead))
         {
             skinBone(bone, 1.f, inv, shadow);
         }
@@ -2599,27 +2777,30 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             ZA_MEMCPY(shadow, &posed.skin[i * 12], 12 * sizeof(float));
         }
     }
-    posed.eyes = s.head + (posingOther() ? glm::vec3{0.f} : flatplay::eyeNudge(s.headAngles)); // (the flatscreen eye, nudged: its inside is hidden from there too)
+    posed.eyes = s.head +
+                 (posingOther()
+                      ? glm::vec3{0.f}
+                      : flatplay::eyeNudge(s.headAngles)); // (the flatscreen eye, nudged: its inside is hidden from there too)
     posed.m2w = b.m2w;
 
     posed.ent = ent;
-    if(!posingOther())
+    if (!posingOther())
     {
         playersteps::frame(posedSkeleton); // the player's steps on the feet just posed
     }
-    posed.scale = k;
+    posed.scale    = k;
     const Bind& bd = bind();
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         const int clav = side == 0 ? ClavicleL : ClavicleR;
-        Shoulder& sh = posed.shoulders[side];
-        sh.joint = b.bones[clav + 1].pos;
-        sh.clavicle = glm::normalize(glm::quat_cast(b.bones[clav].rot * glm::transpose(bd.rot[clav])));
-        sh.upperArm = glm::normalize(glm::quat_cast(b.bones[clav + 1].rot * glm::transpose(bd.rot[clav + 1])));
-        sh.m2w = b.m2w;
+        Shoulder& sh   = posed.shoulders[side];
+        sh.joint       = b.bones[clav + 1].pos;
+        sh.clavicle    = glm::normalize(glm::quat_cast(b.bones[clav].rot * glm::transpose(bd.rot[clav])));
+        sh.upperArm    = glm::normalize(glm::quat_cast(b.bones[clav + 1].rot * glm::transpose(bd.rot[clav + 1])));
+        sh.m2w         = b.m2w;
 
-        const int hand = side == 0 ? HAND_OFF : HAND_MAIN; // (the left controller, left-handed too)
-        posed.wrist[hand] = b.bones[clav + 3].pos;
+        const int hand      = side == 0 ? HAND_OFF : HAND_MAIN; // (the left controller, left-handed too)
+        posed.wrist[hand]   = b.bones[clav + 3].pos;
         posed.forearm[hand] = b.bones[clav + 2].rot[0];
     }
     keepForearms(b);
@@ -2628,7 +2809,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
 
 bool skeleton(Skeleton& out)
 {
-    if(!posed.ent)
+    if (!posed.ent)
     {
         return false;
     }
@@ -2636,31 +2817,35 @@ bool skeleton(Skeleton& out)
     return true;
 }
 
-glm::vec3 poseOther(int player, const Subject& who, const hands::State& s, qmodel_t* model, const entity_t* ent,
-    const HandPose handPoses[2])
+glm::vec3 poseOther(int                 player,
+                    const Subject&      who,
+                    const hands::State& s,
+                    qmodel_t*           model,
+                    const entity_t*     ent,
+                    const HandPose      handPoses[2])
 {
-    if(player < 1 || player >= otherKeys || subject)
+    if (player < 1 || player >= otherKeys || subject)
     {
         return s.head;
     }
     Other& o = othersNow()[player];
-    if(o.posedAt < 0.0 || realtime - o.posedAt > 0.5 || realtime < o.posedAt)
+    if (o.posedAt < 0.0 || realtime - o.posedAt > 0.5 || realtime < o.posedAt)
     {
         o = Other{}; // (out of sight a while, or another player in the slot: his feet placed afresh)
     }
     swapOther(o);
-    subject = &who;
+    subject                = &who;
     const glm::vec3 origin = pose(s, model, ent, handPoses, true); // (seen from outside: always with legs)
-    subject = nullptr;
+    subject                = nullptr;
     swapOther(o);
-    o.frame = host_framecount;
+    o.frame   = host_framecount;
     o.posedAt = realtime;
     return origin;
 }
 
 void forgetOther(int key)
 {
-    if(key >= 1 && key < otherKeys)
+    if (key >= 1 && key < otherKeys)
     {
         othersNow()[key] = Other{};
     }
@@ -2668,7 +2853,7 @@ void forgetOther(int key)
 
 bool otherSkeleton(int player, Skeleton& out)
 {
-    if(player < 1 || player >= otherKeys || othersNow()[player].frame != host_framecount || !othersNow()[player].posed.ent)
+    if (player < 1 || player >= otherKeys || othersNow()[player].frame != host_framecount || !othersNow()[player].posed.ent)
     {
         return false;
     }
@@ -2679,7 +2864,7 @@ bool otherSkeleton(int player, Skeleton& out)
 bool seatOtherSkeleton(int seatIndex, int player, Skeleton& out)
 {
     const Other* list = seat::part<Others>(seat::at(seatIndex), seat::Part::AvatarOthers).list;
-    if(player < 1 || player >= otherKeys || list[player].frame < host_framecount - 1 || !list[player].posed.ent)
+    if (player < 1 || player >= otherKeys || list[player].frame < host_framecount - 1 || !list[player].posed.ent)
     {
         return false;
     }
@@ -2690,24 +2875,25 @@ bool seatOtherSkeleton(int seatIndex, int player, Skeleton& out)
 bool otherPitch(int player, float& angle, float& lying, float& sliding)
 {
     // (this frame or the last: a report between two frames' poses)
-    if(player < 1 || player >= otherKeys || othersNow()[player].frame < host_framecount - 1 || !othersNow()[player].posed.ent)
+    if (player < 1 || player >= otherKeys || othersNow()[player].frame < host_framecount - 1 ||
+        !othersNow()[player].posed.ent)
     {
         return false;
     }
-    angle = othersNow()[player].motion.bodyPitch.angle;
-    lying = othersNow()[player].motion.bodyPitch.lying;
+    angle   = othersNow()[player].motion.bodyPitch.angle;
+    lying   = othersNow()[player].motion.bodyPitch.lying;
     sliding = othersNow()[player].motion.bodyPitch.sliding;
     return true;
 }
 
 bool ownPitch(float& angle, float& lying, float& sliding)
 {
-    if(!posed.ent)
+    if (!posed.ent)
     {
         return false;
     }
-    angle = bodyPitch.angle;
-    lying = bodyPitch.lying;
+    angle   = bodyPitch.angle;
+    lying   = bodyPitch.lying;
     sliding = bodyPitch.sliding;
     return true;
 }
@@ -2716,19 +2902,21 @@ GaitNow ownGait()
 {
     // (outside poseOther the globals are your own body's motion: swapMotion puts them back)
     GaitNow g;
-    g.phase = gait.phase;
-    g.walk = gait.amount * (1.f - za::max(bodyPitch.lying, bodyPitch.sliding)) * (1.f - water.swim) * (1.f - za::clamp(climbing.weight, 0.f, 1.f));
-    g.run = gait.run;
-    g.forward = gait.forward;
+    g.phase      = gait.phase;
+    g.walk       = gait.amount * (1.f - za::max(bodyPitch.lying, bodyPitch.sliding)) * (1.f - water.swim) *
+                   (1.f - za::clamp(climbing.weight, 0.f, 1.f));
+    g.run        = gait.run;
+    g.forward    = gait.forward;
     g.crawlPhase = gait.crawlPhase;
-    g.crawl = crawlShare(); // (vr_flat_crawl 0: the hands keep still too)
-    g.crawling = gait.crawl * bodyPitch.lying;
+    g.crawl      = crawlShare(); // (vr_flat_crawl 0: the hands keep still too)
+    g.crawling   = gait.crawl * bodyPitch.lying;
     return g;
 }
 
 bool otherClimb(int player, float& weight)
 {
-    if(player < 1 || player >= otherKeys || othersNow()[player].frame < host_framecount - 1 || !othersNow()[player].posed.ent)
+    if (player < 1 || player >= otherKeys || othersNow()[player].frame < host_framecount - 1 ||
+        !othersNow()[player].posed.ent)
     {
         return false;
     }
@@ -2738,7 +2926,7 @@ bool otherClimb(int player, float& weight)
 
 bool otherShoulder(int player, int side, Shoulder& out)
 {
-    if(player < 1 || player >= otherKeys || side < 0 || side > 1 || othersNow()[player].frame != host_framecount ||
+    if (player < 1 || player >= otherKeys || side < 0 || side > 1 || othersNow()[player].frame != host_framecount ||
         !othersNow()[player].posed.ent)
     {
         return false;
@@ -2749,12 +2937,12 @@ bool otherShoulder(int player, int side, Shoulder& out)
 
 bool skeletonUnder(const glm::vec3& head, Skeleton& out)
 {
-    if(!skeleton(out))
+    if (!skeleton(out))
     {
         return false;
     }
     const glm::vec3 move = head - out.head;
-    for(int i = 0; i < 2; i++)
+    for (int i = 0; i < 2; i++)
     {
         out.shoulder[i] += move;
         out.elbow[i] += move;
@@ -2774,17 +2962,18 @@ namespace
 [[nodiscard]] glm::vec3 skinnedVertex(const iqmvert_t& v, const float* skin = nullptr)
 {
     glm::vec3 p{0.f};
-    for(int w = 0; w < 4; w++)
+    for (int w = 0; w < 4; w++)
     {
-        if(v.weight[w] == 0)
+        if (v.weight[w] == 0)
         {
             continue;
         }
-        const float* m = (skin ? skin : posed.skin.data()) + v.idx[w] * 12;
-        const float share = static_cast<float>(v.weight[w]) / 255.f;
-        for(int row = 0; row < 3; row++)
+        const float* m     = (skin ? skin : posed.skin.data()) + v.idx[w] * 12;
+        const float  share = static_cast<float>(v.weight[w]) / 255.f;
+        for (int row = 0; row < 3; row++)
         {
-            p[row] += share * (m[row * 4] * v.xyz[0] + m[row * 4 + 1] * v.xyz[1] + m[row * 4 + 2] * v.xyz[2] + m[row * 4 + 3]);
+            p[row] += share *
+                      (m[row * 4] * v.xyz[0] + m[row * 4 + 1] * v.xyz[1] + m[row * 4 + 2] * v.xyz[2] + m[row * 4 + 3]);
         }
     }
     return p;
@@ -2793,30 +2982,30 @@ namespace
 
 bool posedPoint(const unsigned vert[3], const glm::vec3& bary, glm::vec3& at)
 {
-    if(!posed.ent || !posed.ent->model || posed.ent->model->type != mod_alias)
+    if (!posed.ent || !posed.ent->model || posed.ent->model->type != mod_alias)
     {
         return false;
     }
     const ModelInfo* const info = infoOf(posed.ent->model);
-    if(!info || !info->usable)
+    if (!info || !info->usable)
     {
         return false;
     }
     glm::vec3 p{0.f};
-    int found = 0;
-    unsigned base = 0;
-    for(const aliashdr_t* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(posed.ent->model)); hdr && found < 3;
-        hdr = Mod_NextSurface(const_cast<aliashdr_t*>(hdr)))
+    int       found = 0;
+    unsigned  base  = 0;
+    for (const aliashdr_t* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(posed.ent->model)); hdr && found < 3;
+         hdr                   = Mod_NextSurface(const_cast<aliashdr_t*>(hdr)))
     {
-        if(hdr->poseverttype != aliashdr_t::PV_IQM)
+        if (hdr->poseverttype != aliashdr_t::PV_IQM)
         {
             continue;
         }
         const unsigned count = static_cast<unsigned>(hdr->numverts_vbo);
-        const auto* v = reinterpret_cast<const iqmvert_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
-        for(int k = 0; k < 3; k++)
+        const auto*    v     = reinterpret_cast<const iqmvert_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
+        for (int k = 0; k < 3; k++)
         {
-            if(vert[k] >= base && vert[k] < base + count)
+            if (vert[k] >= base && vert[k] < base + count)
             {
                 p += bary[k] * skinnedVertex(v[vert[k] - base]);
                 found++;
@@ -2824,7 +3013,7 @@ bool posedPoint(const unsigned vert[3], const glm::vec3& bary, glm::vec3& at)
         }
         base += count;
     }
-    if(found < 3)
+    if (found < 3)
     {
         return false;
     }
@@ -2832,60 +3021,67 @@ bool posedPoint(const unsigned vert[3], const glm::vec3& bary, glm::vec3& at)
     return true;
 }
 
-bool posedMesh(za::Vector<glm::vec3>& verts, za::Vector<unsigned>& tris, za::Vector<unsigned char>& parts, bool withHead, za::Vector<glm::vec2>* st)
+bool posedMesh(za::Vector<glm::vec3>&     verts,
+               za::Vector<unsigned>&      tris,
+               za::Vector<unsigned char>& parts,
+               bool                       withHead,
+               za::Vector<glm::vec2>*     st)
 {
     verts.clear();
     tris.clear();
     parts.clear();
-    if(st)
+    if (st)
     {
         st->clear();
     }
-    if(!posed.ent || !posed.ent->model || posed.ent->model->type != mod_alias)
+    if (!posed.ent || !posed.ent->model || posed.ent->model->type != mod_alias)
     {
         return false;
     }
-    qmodel_t* const model = posed.ent->model;
-    const ModelInfo* const info = infoOf(model);
-    if(!info || !info->usable)
+    qmodel_t* const        model = posed.ent->model;
+    const ModelInfo* const info  = infoOf(model);
+    if (!info || !info->usable)
     {
         return false;
     }
-    const glm::vec3 origin = geom::vec(posed.ent->origin);
+    const glm::vec3                      origin = geom::vec(posed.ent->origin);
     za::Array<unsigned char, JointCount> partOfBone{};
-    for(int j = 0; j < JointCount; j++)
+    for (int j = 0; j < JointCount; j++)
     {
-        const char* const name = jointNames[j];
+        const char* const name      = jointNames[j];
         partOfBone[info->boneOf[j]] = j == Neck || j == Head ? 1
-            : ZA_STRSTR(name, "arm") || ZA_STRSTR(name, "hand") || ZA_STRSTR(name, "wrist") || ZA_STRSTR(name, "twist") ? 2 : 0;
+                                      : ZA_STRSTR(name, "arm") || ZA_STRSTR(name, "hand") || ZA_STRSTR(name, "wrist") ||
+                                              ZA_STRSTR(name, "twist")
+                                          ? 2
+                                          : 0;
     }
-    for(const aliashdr_t* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(model)); hdr;
-        hdr = Mod_NextSurface(const_cast<aliashdr_t*>(hdr)))
+    for (const aliashdr_t* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(model)); hdr;
+         hdr                   = Mod_NextSurface(const_cast<aliashdr_t*>(hdr)))
     {
-        if(hdr->poseverttype != aliashdr_t::PV_IQM)
+        if (hdr->poseverttype != aliashdr_t::PV_IQM)
         {
             continue;
         }
         const unsigned base = static_cast<unsigned>(verts.size());
-        const auto* v = reinterpret_cast<const iqmvert_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
-        const auto* idx = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
+        const auto*    v    = reinterpret_cast<const iqmvert_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
+        const auto*    idx = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
         za::Vector<unsigned char>& vertPart = posedMeshScratch.vertPart;
         vertPart.clear();
-        for(int i = 0; i < hdr->numverts_vbo; i++)
+        for (int i = 0; i < hdr->numverts_vbo; i++)
         {
             int weightOf[3]{0, 0, 0};
-            for(int w = 0; w < 4; w++)
+            for (int w = 0; w < 4; w++)
             {
                 weightOf[partOfBone[v[i].idx[w]]] += v[i].weight[w];
             }
             verts.pushBack(origin + skinnedVertex(v[i], withHead ? posed.shadowSkin.data() : nullptr) * posed.scale);
-            if(st)
+            if (st)
             {
                 st->pushBack(glm::vec2{v[i].st[0], v[i].st[1]});
             }
             vertPart.pushBack(weightOf[1] >= 127 ? 1 : weightOf[2] >= 127 ? 2 : 0);
         }
-        for(int i = 0; i + 2 < hdr->numindexes; i += 3)
+        for (int i = 0; i + 2 < hdr->numindexes; i += 3)
         {
             tris.pushBack(base + idx[i]);
             tris.pushBack(base + idx[i + 1]);
@@ -2902,17 +3098,17 @@ bool posedMesh(za::Vector<glm::vec3>& verts, za::Vector<unsigned>& tris, za::Vec
 
 void hide()
 {
-    posed.ent = nullptr;
+    posed.ent         = nullptr;
     forearms[0].valid = forearms[1].valid = false;
 }
 
 bool forearm(int hand, glm::vec3& wrist, glm::vec3& direction)
 {
-    if(!posed.ent)
+    if (!posed.ent)
     {
         return false;
     }
-    wrist = posed.wrist[hand];
+    wrist     = posed.wrist[hand];
     direction = posed.forearm[hand];
     return true;
 }
@@ -2929,19 +3125,19 @@ float embedArmPastCm(int hand)
 
 bool embedReachNow(int hand, const glm::vec3& eye, glm::vec3& shoulder, float& most)
 {
-    if((hand != 0 && hand != 1) || !armEase.reachValid[hand])
+    if ((hand != 0 && hand != 1) || !armEase.reachValid[hand])
     {
         return false;
     }
     shoulder = eye + playerYawAxes() * armEase.reachShoulder[hand];
-    most = armEase.reachMost[hand];
+    most     = armEase.reachMost[hand];
     return most > 0.f;
 }
 
 void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye)
 {
     seen = hand == 0 || hand == 1 ? armEase.pastSeen[hand] : glm::vec3{0.f};
-    eye = armEase.pastEye;
+    eye  = armEase.pastEye;
 }
 
 float armWristGap(int hand)
@@ -2956,35 +3152,35 @@ float armStretched(int hand)
 
 bool armBones(int hand, float& upper, float& fore)
 {
-    if(hand != 0 && hand != 1)
+    if (hand != 0 && hand != 1)
     {
         return false;
     }
     upper = armEase.upperLen[hand];
-    fore = armEase.foreLen[hand];
+    fore  = armEase.foreLen[hand];
     return upper > 0.f && fore > 0.f;
 }
 
 bool forearmFrame(int hand, float along, ForearmFrame& out)
 {
-    if(hand < 0 || hand > 1 || !forearms[hand].valid)
+    if (hand < 0 || hand > 1 || !forearms[hand].valid)
     {
         return false;
     }
     const ForearmTwist& f = forearms[hand];
-    along = CLAMP(0.f, along, 1.f);
-    int k = 1;
-    while(k < twistJoints + 1 && f.places[k] < along)
+    along                 = CLAMP(0.f, along, 1.f);
+    int k                 = 1;
+    while (k < twistJoints + 1 && f.places[k] < along)
     {
         k++;
     }
-    const float t = (along - f.places[k - 1]) / za::max(f.places[k] - f.places[k - 1], 1e-4f);
-    const float angle = glm::mix(f.angles[k - 1], f.angles[k], t);
-    const glm::vec3 axis = f.untwisted[0];
-    out.point = f.elbow + axis * (f.length * along);
-    out.axes = glm::mat3_cast(glm::angleAxis(angle, axis)) * f.untwisted;
-    out.hand = f.hand;
-    out.length = f.length;
+    const float     t     = (along - f.places[k - 1]) / za::max(f.places[k] - f.places[k - 1], 1e-4f);
+    const float     angle = glm::mix(f.angles[k - 1], f.angles[k], t);
+    const glm::vec3 axis  = f.untwisted[0];
+    out.point             = f.elbow + axis * (f.length * along);
+    out.axes              = glm::mat3_cast(glm::angleAxis(angle, axis)) * f.untwisted;
+    out.hand              = f.hand;
+    out.length            = f.length;
     return true;
 }
 
@@ -3011,9 +3207,9 @@ const BuildShape& buildShape(int build)
 
 void forearmGirth(int build, float along, float& hint, float& other, bool bare)
 {
-    // make_vrbody.py: BUILDS' muscularity m (0.9, 1.2, 1.5, 0.9), forearms fm = 1.08 m, wrists wm = 1 + 0.3 (m - 1); the
-    // bracer's rings (loft "bracer") at 0.13, 0.19 and 0.225 m from the elbow and at the wrist (0.26).
-    const float m = buildShape(build).muscle;
+    // make_vrbody.py: BUILDS' muscularity m (0.9, 1.2, 1.5, 0.9), forearms fm = 1.08 m, wrists wm = 1 + 0.3 (m - 1);
+    // the bracer's rings (loft "bracer") at 0.13, 0.19 and 0.225 m from the elbow and at the wrist (0.26).
+    const float m  = buildShape(build).muscle;
     const float fm = m * 1.08f;
     const float wm = 1.f + (m - 1.f) * 0.3f;
     struct Ring
@@ -3021,39 +3217,39 @@ void forearmGirth(int build, float along, float& hint, float& other, bool bare)
         float at, u, v;
     };
     Ring rings[6] = {{0.13f, 0.049f * fm, 0.043f * fm},
-        {0.19f, za::max(0.041f * wm, 0.040f), za::max(0.033f * wm, 0.0335f)},
-        {0.225f, za::max(0.0385f * wm, 0.039f), za::max(0.030f * wm, 0.0325f)},
-        {0.26f, za::max(0.036f * wm, 0.037f), za::max(0.027f * wm, 0.0295f)}};
-    int count = 4;
-    if(bare)
+                     {0.19f, za::max(0.041f * wm, 0.040f), za::max(0.033f * wm, 0.0335f)},
+                     {0.225f, za::max(0.0385f * wm, 0.039f), za::max(0.030f * wm, 0.0325f)},
+                     {0.26f, za::max(0.036f * wm, 0.037f), za::max(0.027f * wm, 0.0295f)}};
+    int  count    = 4;
+    if (bare)
     {
         // make_vrbody.py's bare_rings: the skin's ring at 0.15 m, then smoothly down to the hand's wrist (its fitted
         // ring's extents, the back's and the palm's sides averaged), the jointed hand at the default size.
         constexpr float handU = bodybare::wristU, handV = bodybare::wristV;
-        const float u15 = glm::mix(0.046f * fm, 0.037f * wm, 3.f / 7.f);
-        const float v15 = glm::mix(0.040f * fm, 0.029f * wm, 3.f / 7.f);
-        const float places[] = {0.15f, 0.19f, 0.225f, 0.26f};
+        const float     u15      = glm::mix(0.046f * fm, 0.037f * wm, 3.f / 7.f);
+        const float     v15      = glm::mix(0.040f * fm, 0.029f * wm, 3.f / 7.f);
+        const float     places[] = {0.15f, 0.19f, 0.225f, 0.26f};
         // The elbow lug can lie before the bare taper begins. Fit that thicker skin too, rather than
         // clamping both bands to the smaller 0.15 m ring and burying the elbow band inside the arm.
         rings[0] = {0.05f, 0.052f * fm, 0.050f * fm};
         rings[1] = {0.12f, 0.046f * fm, 0.040f * fm};
-        count = 6;
-        for(int k = 0; k < 4; k++)
+        count    = 6;
+        for (int k = 0; k < 4; k++)
         {
-            const float t = (places[k] - 0.15f) / 0.11f;
+            const float t    = (places[k] - 0.15f) / 0.11f;
             const float ease = 1.f - t * t * (3.f - 2.f * t);
-            rings[k + 2] = {places[k], handU + (u15 - handU) * ease, handV + (v15 - handV) * ease};
+            rings[k + 2]     = {places[k], handU + (u15 - handU) * ease, handV + (v15 - handV) * ease};
         }
     }
     const float at = CLAMP(rings[0].at, along * 0.26f, rings[count - 1].at);
-    int k = 1;
-    while(k < count - 1 && rings[k].at < at)
+    int         k  = 1;
+    while (k < count - 1 && rings[k].at < at)
     {
         k++;
     }
     const float t = (at - rings[k - 1].at) / (rings[k].at - rings[k - 1].at);
-    hint = glm::mix(rings[k - 1].u, rings[k].u, t);
-    other = glm::mix(rings[k - 1].v, rings[k].v, t);
+    hint          = glm::mix(rings[k - 1].u, rings[k].u, t);
+    other         = glm::mix(rings[k - 1].v, rings[k].v, t);
 }
 
 void solveArms(const hands::State& s, const HandPose handPoses[2])
@@ -3062,7 +3258,7 @@ void solveArms(const hands::State& s, const HandPose handPoses[2])
     Body b;
     solveTorso(s, b);
     easeWrists = false;
-    bareArms = false; // (no body drawn: its frames only)
+    bareArms   = false; // (no body drawn: its frames only)
     solveArm(b, 0, handPoses[HAND_OFF]);
     solveArm(b, 1, handPoses[HAND_MAIN]);
     easeWrists = true;
@@ -3071,7 +3267,7 @@ void solveArms(const hands::State& s, const HandPose handPoses[2])
 
 bool shoulder(int side, Shoulder& out)
 {
-    if(!posed.ent || side < 0 || side > 1)
+    if (!posed.ent || side < 0 || side > 1)
     {
         return false;
     }
@@ -3091,19 +3287,19 @@ const float* skinWithHead()
 
 float modelScale(const entity_t* e)
 {
-    if(const entity_t* source = view::cloneSource(e))
+    if (const entity_t* source = view::cloneSource(e))
     {
         e = source; // (the body's mirror image: vr_bodyclone.cpp)
     }
-    if(const entity_t* body = mpavatar::plateBody(e))
+    if (const entity_t* body = mpavatar::plateBody(e))
     {
         e = body; // (another player's plates: his body's)
     }
-    if(e && qvr::view::plateBonePoses(e, nullptr, qvr::view::PlatePass::View))
+    if (e && qvr::view::plateBonePoses(e, nullptr, qvr::view::PlatePass::View))
     {
         return posed.ent ? posed.scale : 0.f; // (the armour's plates on it)
     }
-    if(const Other* o = e && e != posed.ent ? otherDrawn(e) : nullptr)
+    if (const Other* o = e && e != posed.ent ? otherDrawn(e) : nullptr)
     {
         return o->posed.scale; // (another player's body)
     }
@@ -3127,7 +3323,7 @@ float legsMetreUnits()
 
 float personStep(float speed)
 {
-    constexpr float base = 0.55f;     // metres
+    constexpr float base     = 0.55f; // metres
     constexpr float perSpeed = 0.19f; // metres per metre a second
     return CLAMP(0.6f, base + perSpeed * speed, 2.2f);
 }
@@ -3138,15 +3334,15 @@ extern "C" int VR_AliasShadowBonePosesSerial(const entity_t* e, const float** ma
 {
     using namespace qvr::avatar;
     *serial = 0;
-    if(const int plates = qvr::view::plateBonePoses(e, matrices, qvr::view::PlatePass::Shadow))
+    if (const int plates = qvr::view::plateBonePoses(e, matrices, qvr::view::PlatePass::Shadow))
     {
         return plates; // the player's armour plates (vr_view_body.cpp)
     }
     const int count = VR_AliasBonePosesSerial(e, matrices, serial);
-    if(count && e && e == posed.ent && posed.shadowHead)
+    if (count && e && e == posed.ent && posed.shadowHead)
     {
         *serial = 0;
-        if(matrices)
+        if (matrices)
         {
             *matrices = posed.shadowSkin.data();
         }
@@ -3165,15 +3361,15 @@ extern "C" int VR_AliasWoundBonePoses(const entity_t* e, const float** matrices)
 {
     using namespace qvr::avatar;
     const int count = VR_AliasBonePoses(e, matrices);
-    if(count == JointCount && matrices && e && e == posed.ent)
+    if (count == JointCount && matrices && e && e == posed.ent)
     {
         *matrices = posed.shadowSkin.data();
     }
     return count;
 }
 
-// questopt5-10: one count for every pose serial (a ragdoll's, a body's on the authored rig, an armour's: a skinned model
-// can be drawn by more than one of them; never 0)
+// questopt5-10: one count for every pose serial (a ragdoll's, a body's on the authored rig, an armour's: a skinned
+// model can be drawn by more than one of them; never 0)
 namespace
 {
 unsigned int aliasPoseSerials = 0; // seat-shared: a serial is never given twice, in any seat
@@ -3195,67 +3391,66 @@ extern "C" int VR_AliasBonePosesSerial(const entity_t* e, const float** matrices
 {
     using namespace qvr::avatar;
     *serial = 0; // (only the armour's and the ragdolls' have one)
-    if(const int armour = qvr::agarmor::bonePoses(e, matrices, serial))
+    if (const int armour = qvr::agarmor::bonePoses(e, matrices, serial))
     {
         return armour; // an armed humanoid's armour: its body's bones as drawn (vr_agarmor.cpp)
     }
-    if(const int plates = qvr::view::plateBonePoses(e, matrices, qvr::view::PlatePass::View))
+    if (const int plates = qvr::view::plateBonePoses(e, matrices, qvr::view::PlatePass::View))
     {
         return plates; // the player's armour plates: the body's bones (vr_view_body.cpp)
     }
-    if(const int hand = qvr::view::handBonePoses(e, matrices))
+    if (const int hand = qvr::view::handBonePoses(e, matrices))
     {
         return hand; // the jointed hands (vr_handrig.cpp)
     }
-    if(const int remote = qvr::mpavatar::bonePoses(e, matrices))
+    if (const int remote = qvr::mpavatar::bonePoses(e, matrices))
     {
         return remote; // another player's jointed hand, posed as his client drew it (vr_mpavatar.cpp)
     }
-    if(const int ragdollBones = qvr::ragdoll::bonePoses(e, matrices, serial))
+    if (const int ragdollBones = qvr::ragdoll::bonePoses(e, matrices, serial))
     {
         return ragdollBones; // a ragdoll (vr_ragdoll.cpp)
     }
-    if(const int rig2Bones = qvr::rig2::bonePoses(e, matrices, serial))
+    if (const int rig2Bones = qvr::rig2::bonePoses(e, matrices, serial))
     {
         return rig2Bones; // the Rig Studio's subject on the authored rig (vr_rig2.cpp)
     }
-    if(const entity_t* source = qvr::view::cloneSource(e))
+    if (const entity_t* source = qvr::view::cloneSource(e))
     {
         // The body's mirror image (vr_bodyclone.cpp): its source's bones, the body's with its head (it is seen from
         // outside).
-        if(const int plates = qvr::view::plateBonePoses(source, matrices, qvr::view::PlatePass::Clone))
+        if (const int plates = qvr::view::plateBonePoses(source, matrices, qvr::view::PlatePass::Clone))
         {
             return plates;
         }
         const int count = VR_AliasBonePoses(source, matrices);
-        if(count && matrices && source == posed.ent)
+        if (count && matrices && source == posed.ent)
         {
             *matrices = posed.shadowSkin.data();
         }
         return count;
     }
-    if(const Other* other = e && e != posed.ent ? otherDrawn(e) : nullptr)
+    if (const Other* other = e && e != posed.ent ? otherDrawn(e) : nullptr)
     {
-        if(matrices)
+        if (matrices)
         {
             *matrices = other->posed.shadowSkin.data(); // another player's body: seen from outside, with its head
         }
         return JointCount;
     }
-    if(!e || e != posed.ent)
+    if (!e || e != posed.ent)
     {
         return 0;
     }
-    if(matrices)
+    if (matrices)
     {
         // Seen through a teleporter (the loop's gates show you your own back), the body has its head: the eyes' views
         // collapse it (solveTorso), so as not to see its inside. Not when the view through the gate is drawn from
         // within a head's length of the eyes (an eye half through a gate looking back through the gate it is in). So
         // too any other view from outside the head (vr_mock_camera's spectator view, a third-person camera).
-        const bool away = glm::distance(qvr::geom::vec(r_refdef.vieworg),
-                              posed.eyes) > 0.3f * posed.m2w;
+        const bool away = glm::distance(qvr::geom::vec(r_refdef.vieworg), posed.eyes) > 0.3f * posed.m2w;
         const bool head = away && (VR_PortalDrawing() ? qvr::vr_teleporter_self_head.value != 0.f : true);
-        *matrices = head ? posed.shadowSkin.data() : posed.skin.data();
+        *matrices       = head ? posed.shadowSkin.data() : posed.skin.data();
     }
     return JointCount;
 }

@@ -94,13 +94,13 @@ constexpr ClassAlias headClasses[] = {
 
 const char* headVrClass(const char* model)
 {
-    if(!model)
+    if (!model)
     {
         return nullptr;
     }
-    for(const ClassAlias& h : headClasses)
+    for (const ClassAlias& h : headClasses)
     {
-        if(!ZA_STRCMP(model, h.ad))
+        if (!ZA_STRCMP(model, h.ad))
         {
             return vrClass(h.vr);
         }
@@ -110,13 +110,13 @@ const char* headVrClass(const char* model)
 
 const char* vrClass(const char* classname)
 {
-    if(!classname || ZA_STRNCMP(classname, "monster_", 8) != 0)
+    if (!classname || ZA_STRNCMP(classname, "monster_", 8) != 0)
     {
         return classname;
     }
-    for(const ClassAlias& a : classAliases)
+    for (const ClassAlias& a : classAliases)
     {
-        if(!ZA_STRCMP(classname, a.ad))
+        if (!ZA_STRCMP(classname, a.ad))
         {
             return a.vr;
         }

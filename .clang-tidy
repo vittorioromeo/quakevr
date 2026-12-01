@@ -1,0 +1,122 @@
+---
+# Quake VR's clang-tidy checks: Zancle's .clang-tidy (Vittorio's SFML/Zancle checkout) minus the checks that flood on
+# code we can't reasonably change (the last 14 lines of the list). The files: Misc/quakevr/clang_scope.txt
+# (clang_checks.py passes the header filters from it); the run and the baseline: docs/vr-port/CODE_STYLE.md,
+# "Formatting and clang-tidy".
+#
+# QVR changes to Zancle's (2026-12-01; counts: Zancle's set over the 541 .cpp files in scope, 26,381 findings in all):
+#   no objc-* (no Objective-C); no readability-identifier-naming options and no HeaderFilterRegex (ours: snake_case
+#   engine API and camelCase VR code side by side; the header filter comes from the scope); UseColor false (logs).
+#   Dropped, finding count first:
+#   12960 cppcoreguidelines-pro-bounds-avoid-unchecked-container-access  (every operator[] on a za:: container)
+#    5090 readability-isolate-declaration         (Quake's `float a, b;` everywhere)
+#    1122 misc-const-correctness                  (local const-ness: a rewrite of every function)
+#     901 misc-use-internal-linkage               (unity groups and the engine's extern hooks)
+#     737 modernize-use-integer-sign-comparison   (std::cmp_less: std, not Zancle)
+#     712 cppcoreguidelines-init-variables        (C-style out-parameters filled by the engine)
+#     645 modernize-use-auto                      (style churn)
+#     546 cppcoreguidelines-pro-type-cstyle-cast, 312 modernize-avoid-c-style-cast  (the engine's C structs and APIs)
+#     347 bugprone-unchecked-string-to-number-conversion  (atof/atoi on cvar and console text, Quake's way)
+#     342 modernize-deprecated-headers            (<math.h>, <string.h> shared with the C engine)
+#     206 modernize-use-std-print, 13 readability-use-std-min-max  (std, not Zancle: docs/vr-port/ZANCLE.md)
+#     203 bugprone-incorrect-roundings            (the engine's (int)(x + 0.5f), kept for identical results)
+#   The other 2,245 findings (1,105 file/check pairs) are the baseline (Misc/quakevr/clang_tidy_baseline.txt): fix or NOLINT as
+#   files are touched; a new one fails `qvr tidy`.
+Checks: >
+  bugprone-*,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-branch-clone,
+  -bugprone-casting-through-void,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-integer-division,
+  -bugprone-misplaced-widening-cast,
+  -bugprone-narrowing-conversions,
+  -bugprone-signed-char-misuse,
+  -bugprone-string-integer-assignment,
+  -bugprone-suspicious-stringview-data-usage,
+  -bugprone-switch-missing-default-case,
+  -bugprone-unchecked-optional-access,
+  -clang-analyzer-nullability.NullablePassedToNonnull,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
+  -clang-analyzer-optin.cplusplus.VirtualCall,
+  -clang-analyzer-optin.osx.*,
+  -clang-analyzer-osx.*,
+  -clang-analyzer-unix.Malloc,
+  -clang-analyzer-unix.StdCLibraryFunctions,
+  -cppcoreguidelines-avoid-c-arrays,
+  -cppcoreguidelines-avoid-const-or-ref-data-members,
+  -cppcoreguidelines-avoid-do-while,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-macro-to-enum,
+  -cppcoreguidelines-macro-usage,
+  -cppcoreguidelines-narrowing-conversions,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-prefer-member-initializer,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-type-const-cast,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-type-static-cast-downcast,
+  -cppcoreguidelines-pro-type-union-access,
+  -cppcoreguidelines-pro-type-vararg,
+  -cppcoreguidelines-rvalue-reference-param-not-moved,
+  -cppcoreguidelines-special-member-functions,
+  -cppcoreguidelines-missing-std-forward,
+  -misc-include-cleaner,
+  -misc-misplaced-const,
+  -misc-no-recursion,
+  -misc-non-private-member-variables-in-classes,
+  -modernize-avoid-c-arrays,
+  -modernize-macro-to-enum,
+  -modernize-use-designated-initializers,
+  -modernize-use-trailing-return-type,
+  -modernize-use-ranges,
+  -modernize-use-std-numbers,
+  -performance-avoid-endl,
+  -performance-enum-size,
+  -performance-inefficient-string-concatenation,
+  -performance-no-int-to-ptr,
+  -readability-avoid-nested-conditional-operator,
+  -readability-braces-around-statements,
+  -readability-convert-member-functions-to-static,
+  -readability-enum-initial-value,
+  -readability-function-cognitive-complexity,
+  -readability-function-size,
+  -readability-identifier-length,
+  -readability-implicit-bool-conversion,
+  -readability-magic-numbers,
+  -readability-math-missing-parentheses,
+  -readability-named-parameter,
+  -readability-redundant-casting,
+  -readability-redundant-inline-specifier,
+  -readability-uppercase-literal-suffix,
+  -readability-use-anyofallof,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -readability-isolate-declaration,
+  -misc-const-correctness,
+  -misc-use-internal-linkage,
+  -modernize-use-integer-sign-comparison,
+  -cppcoreguidelines-init-variables,
+  -modernize-use-auto,
+  -cppcoreguidelines-pro-type-cstyle-cast,
+  -modernize-avoid-c-style-cast,
+  -bugprone-unchecked-string-to-number-conversion,
+  -modernize-deprecated-headers,
+  -modernize-use-std-print,
+  -bugprone-incorrect-roundings,
+  -readability-use-std-min-max,
+WarningsAsErrors: '*'
+UseColor: false
+...

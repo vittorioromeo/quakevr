@@ -7,11 +7,11 @@
 #ifndef VR_REGION_SHARED_H
 #define VR_REGION_SHARED_H
 
-#define VR_REGION_NONE -1 // positional damage does not apply (no head, the option off), or not known
-#define VR_REGION_BODY 0  // the torso: what is none of the others
-#define VR_REGION_HEAD 1  // the head sphere (and a rig's head and jaw bones)
-#define VR_REGION_ARM 2   // an extremity: far out from its middle (a rig's arm bones)
-#define VR_REGION_LEG 3   // below its origin (a rig's leg bones)
+#define VR_REGION_NONE  -1 // positional damage does not apply (no head, the option off), or not known
+#define VR_REGION_BODY  0  // the torso: what is none of the others
+#define VR_REGION_HEAD  1  // the head sphere (and a rig's head and jaw bones)
+#define VR_REGION_ARM   2  // an extremity: far out from its middle (a rig's arm bones)
+#define VR_REGION_LEG   3  // below its origin (a rig's leg bones)
 #define VR_REGION_COUNT 4
 
 #endif

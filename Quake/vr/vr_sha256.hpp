@@ -1,8 +1,8 @@
 #pragma once
 
 // vr_sha256.hpp -- SHA-256 (FIPS 180-4), for checking a download against the hash its index gives (the Map Library's
-// zips: vr_mapinstall.cpp; vr_pbr.cpp's content hash of each world texture). Portable, about 200 MB/s; with the processor's SHA
-// extensions (vr_sha256.cpp: detected at start) 7-8 times that.
+// zips: vr_mapinstall.cpp; vr_pbr.cpp's content hash of each world texture). Portable, about 200 MB/s; with the
+// processor's SHA extensions (vr_sha256.cpp: detected at start) 7-8 times that.
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -22,14 +22,14 @@ struct Digest
 class Hasher
 {
 public:
-    void update(const void* data, za::SizeT n);
+    void                 update(const void* data, za::SizeT n);
     [[nodiscard]] Digest finish(); // (once; the hasher is spent after it)
 
 private:
-    za::U32 h[8] = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
-    za::U8 block[64] = {};
-    za::SizeT held = 0; // bytes in `block`
-    za::U64 total = 0;  // bytes fed
+    za::U32   h[8] = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
+    za::U8    block[64] = {};
+    za::SizeT held      = 0; // bytes in `block`
+    za::U64   total     = 0; // bytes fed
 };
 
 // The digest as 64 lowercase hex digits and a NUL.

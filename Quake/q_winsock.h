@@ -14,9 +14,9 @@ of the License, or (at your option) any later version.
 // platforms.
 
 #ifdef _WIN32
-#include "q_windows.h"
-#include <winsock2.h>
-#include <ws2tcpip.h>
+    #include "q_windows.h"
+    #include <winsock2.h>
+    #include <ws2tcpip.h>
 #endif
 
 #endif /* Q_WINSOCK_H */

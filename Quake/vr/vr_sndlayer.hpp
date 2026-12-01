@@ -13,29 +13,29 @@ namespace qvr::sndlayer
 struct SoundLayer
 {
     const char* source{nullptr};
-    float rate{1.f};   // its speed (0.8: ~4 semitones down)
-    float gain{1.f};
-    float delay{0.f};  // s into the sound it starts
-    float length{0.f}; // s of it kept (0: all of it), its last `fade` s faded out
-    float fade{0.f};
+    float       rate{1.f}; // its speed (0.8: ~4 semitones down)
+    float       gain{1.f};
+    float       delay{0.f};  // s into the sound it starts
+    float       length{0.f}; // s of it kept (0: all of it), its last `fade` s faded out
+    float       fade{0.f};
 };
 
 // What is done to the layers' sum before it is saturated (all off by default: the sum as it is).
 struct SoundFx
 {
-    float lowpass{0.f};  // Hz: a two-pole low-pass at it (a thump's body; 0 none)
-    float reverb{0.f};   // s: the sum replaced by its reverb (wet only: a room's tail), ringing out over this (T60; 0 none)
+    float lowpass{0.f}; // Hz: a two-pole low-pass at it (a thump's body; 0 none)
+    float reverb{0.f}; // s: the sum replaced by its reverb (wet only: a room's tail), ringing out over this (T60; 0 none)
     float predelay{0.f}; // s before the reverb starts
-    float echo{0.f};     // s: a distant echo of the sum (and its reverb) this late, and a fainter one twice as late (0 none)
-    float peak{0.f};     // the result scaled to this peak before the saturation (0: as it comes)
+    float echo{0.f}; // s: a distant echo of the sum (and its reverb) this late, and a fainter one twice as late (0 none)
+    float peak{0.f}; // the result scaled to this peak before the saturation (0: as it comes)
 };
 
 struct LayeredSound
 {
     const char* name{nullptr};
-    SoundLayer layers[4]{};
-    float drive{1.f}; // the saturation: denser, louder the more (0.1: clean)
-    SoundFx fx{};
+    SoundLayer  layers[4]{};
+    float       drive{1.f}; // the saturation: denser, louder the more (0.1: clean)
+    SoundFx     fx{};
 };
 
 } // namespace qvr::sndlayer

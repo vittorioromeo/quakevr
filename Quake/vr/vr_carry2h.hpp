@@ -40,7 +40,7 @@ struct Hold
     glm::quat inHand[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // the object's turn in each hand
     glm::vec3 grip[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each hand's grip, in the object's frame (from its origin)
     glm::vec3 axis{1.f, 0.f, 0.f}; // from the off hand's grip to the main hand's, in the object's frame (unit)
-    float span{0.f};               // the grips' distance (world units)
+    float     span{0.f};           // the grips' distance (world units)
     // Where each hand holds it from, off its controller, in the controller's frame (world units): a hand that took it
     // drawn held out of it at its surface while the real hand was in it (vr_hand_collide_props_keep_out), or whose grip
     // the grip fit moved out of it, keeps that reach, so the grip stays at the surface; zero otherwise.
@@ -61,46 +61,47 @@ struct Hold
 
 // A turn from angles (held::axesFromAngles's conventions) and back.
 [[nodiscard]] glm::quat fromAngles(const float* angles, bool brush);
-void toAngles(const glm::quat& q, float* out, bool brush);
+void                    toAngles(const glm::quat& q, float* out, bool brush);
 
 // Server side (QC's carry2h): the object `ent` the player `player` holds in both hands. `grab`: the second hand has
 // just taken hold (the grips are kept; the result is where it is). Else the place it should go to (its angles are
 // set now); kept first if nothing was (a saved game, a new server). Its hands are the player's fields.
 [[nodiscard]] glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab);
 
-// Entity `num`, held in both hands, moved from `from` to `to` (its origin and turn): `to` kept out of the level's solids
-// (box3d::holdClear: its box stops at a wall and slides along it; its turn kept if the new one would put it in), however
-// far the hands push (vr_carry_two_hands_solid). Server side (serverPlace) and a listen server's client (vr_held.cpp).
-// True if the level stopped it.
+// Entity `num`, held in both hands, moved from `from` to `to` (its origin and turn): `to` kept out of the level's
+// solids (box3d::holdClear: its box stops at a wall and slides along it; its turn kept if the new one would put it in),
+// however far the hands push (vr_carry_two_hands_solid). Server side (serverPlace) and a listen server's client
+// (vr_held.cpp). True if the level stopped it.
 bool clear(int num, const Frame& from, Frame& to);
 // Solid carried props cannot sweep through the carrier's torso. Uses the drawn box and the physics body's width.
-bool bodyClear(edict_t* ent, edict_t* player, const Frame& from, Frame& to);
-[[nodiscard]] bool bodyFits(edict_t* ent, edict_t* player, const Frame& at);
+bool                    bodyClear(edict_t* ent, edict_t* player, const Frame& from, Frame& to);
+[[nodiscard]] bool      bodyFits(edict_t* ent, edict_t* player, const Frame& at);
 [[nodiscard]] glm::vec3 bodyPlace(edict_t* ent, edict_t* player, const glm::vec3& target);
-[[nodiscard]] float moveScale(edict_t* player);
+[[nodiscard]] float     moveScale(edict_t* player);
 // Dragging a body (vr_carry_drag; Carrying and Throwing > Carrying, "Drag Slowdown"): while a hand holds one (a dead
-// ragdoll, an active ragdoll, an enemy held standing: vr_foegrab), the walk is cut by vr_carry_drag times its mass over a
-// grunt's (its ragdoll's, else QC VR_Grapple_MonsterMass), the bodies in the two hands added (one in both counts once),
-// at most vr_carry_drag_max. VR_CarryMoveScale applies 1 - cut on top of the props' load (moveScale).
+// ragdoll, an active ragdoll, an enemy held standing: vr_foegrab), the walk is cut by vr_carry_drag times its mass over
+// a grunt's (its ragdoll's, else QC VR_Grapple_MonsterMass), the bodies in the two hands added (one in both counts
+// once), at most vr_carry_drag_max. VR_CarryMoveScale applies 1 - cut on top of the props' load (moveScale).
 struct DragLoad
 {
-    int bodies{0};    // distinct bodies held
-    float mass{0.f};  // kg, theirs together
-    float cut{0.f};   // the walk speed taken off (0..vr_carry_drag_max)
+    int   bodies{0}; // distinct bodies held
+    float mass{0.f}; // kg, theirs together
+    float cut{0.f};  // the walk speed taken off (0..vr_carry_drag_max)
 };
 inline constexpr float dragGruntKg = 80.f; // a grunt's (VR_Grapple_MonsterMass's monster_army; its ragdoll's parts too)
 [[nodiscard]] DragLoad dragLoad(edict_t* player);
-void loadTest_f();
-void dragTest_f(); // vr_carry_drag_test (vr_carry2h.cpp)
-void gripTest_f(); // vr_carry2h_grip_test (vr_carry2h.cpp)
+void                   loadTest_f();
+void                   dragTest_f(); // vr_carry_drag_test (vr_carry2h.cpp)
+void                   gripTest_f(); // vr_carry2h_grip_test (vr_carry2h.cpp)
 
 // Server side (QC's carryreach): whether `player`'s `hand` (0 off, 1 main) can take hold of `ent`: its fist touches the
 // thing's drawn surface, as a hand touching it can (held::grabTouch); vr_debug_carry draws the test. Or, the hand that
 // let go of it held in both (keep), within Two-Handed Grab Reach of where it held it (gripping it again where it is).
 [[nodiscard]] bool reaches(edict_t* ent, edict_t* player, int hand);
 
-// A listen server's own player: whether `hand` holds, or can take hold of, a gib skewered on that player's blade (QC vr_skewer.qc): its grip
-// is for the gib (VR_Skewer_Grip), not for the weapon the gib is on (vr_twohand.cpp: its grips on a blade).
+// A listen server's own player: whether `hand` holds, or can take hold of, a gib skewered on that player's blade (QC
+// vr_skewer.qc): its grip is for the gib (VR_Skewer_Grip), not for the weapon the gib is on (vr_twohand.cpp: its grips
+// on a blade).
 [[nodiscard]] bool reachesSkewered(int hand);
 
 // Server side (QC's carry2hoff): which hands have been pulled off `ent`, held in both of `player`'s: bit 1 the off

@@ -74,8 +74,8 @@ enum class Preset : int
     // AD support: a body poisoned (vr_ad_enemyguns.qc's poison): `count` puffs of green smoke over it, `dir` its half
     // size / 16 (the box they rise from).
     PoisonPuff,
-    // AD support: an electric gun's muzzle and its bolt's hit (AD's plasma rifles: vr_ad_enemyguns.qc): `count` blue-white
-    // sparks thrown along `dir` (a direction) and short crackling arcs.
+    // AD support: an electric gun's muzzle and its bolt's hit (AD's plasma rifles: vr_ad_enemyguns.qc): `count`
+    // blue-white sparks thrown along `dir` (a direction) and short crackling arcs.
     ElectricSparks,
     // AD support: a flamethrower's flame spent on a wall, the floor or other geometry (QC vr_ad_enemyguns.qc
     // VR_ADGun_FlameTouch; `dir` the way it flew): a scorch there every time (vr_adgun_fx_scorch, vr_decals.cpp
@@ -119,10 +119,15 @@ void bloodSpecks(const glm::vec3& org, const glm::vec3& normal, int count, const
 // A drop of blood flying (the blood streams' spurts and splashes, vr_bloodstream.cpp): `size` units, fading and shrinking
 // over its `life` seconds as it falls, in `color` (lit already); gone below `floorZ`. From the pool (no allocation).
 // `wet`: let in a liquid (the caller's one test, water::bloodInLiquid): slowed to a slowly sinking cloud, its own life.
-void bloodDroplet(const glm::vec3& org, const glm::vec3& vel, float size, float life, const glm::vec3& color, float floorZ,
-    bool wet = false);
-// vr_water_blood_spray [distance] [count]: a hit's blood (Preset::Blood, count 30) that far ahead (64), across the view:
-// under water, its slowed clouds (vr_water_blood).
+void bloodDroplet(const glm::vec3& org,
+                  const glm::vec3& vel,
+                  float            size,
+                  float            life,
+                  const glm::vec3& color,
+                  float            floorZ,
+                  bool             wet = false);
+// vr_water_blood_spray [distance] [count]: a hit's blood (Preset::Blood, count 30) that far ahead (64), across the
+// view: under water, its slowed clouds (vr_water_blood).
 void bloodSprayTest_f();
 
 // Exact burst of additional fire particles for a flame-model source.
@@ -151,20 +156,20 @@ struct GunParticle
         Spark,
         Smoke,
         Glow,
-        Chip  // the spark's shape, not hot, drawn as its colour (wood chips: the caller shades it by the place)
+        Chip // the spark's shape, not hot, drawn as its colour (wood chips: the caller shades it by the place)
     };
-    Kind kind{Smoke};
+    Kind      kind{Smoke};
     glm::vec3 org{0.f};
     glm::vec3 vel{0.f};
     glm::vec4 color{1.f};
-    float scale{1.f};
-    float grow{0.f};    // scale a second
-    float life{0.5f};   // seconds (it fades out over them)
-    float drag{0.f};    // the part of its speed lost a second
-    float gravity{0.f}; // times Quake's (negative: it rises)
-    float streak{0.f};  // seconds of its motion it is drawn stretched along (sparks)
-    float turb{0.f};    // carried about by a swirling flow this strongly (units a second squared: smoke's turbulence)
-    float fadeIn{0.f};  // seconds it fades in over first (0: at full from the start)
+    float     scale{1.f};
+    float     grow{0.f};    // scale a second
+    float     life{0.5f};   // seconds (it fades out over them)
+    float     drag{0.f};    // the part of its speed lost a second
+    float     gravity{0.f}; // times Quake's (negative: it rises)
+    float     streak{0.f};  // seconds of its motion it is drawn stretched along (sparks)
+    float     turb{0.f}; // carried about by a swirling flow this strongly (units a second squared: smoke's turbulence)
+    float     fadeIn{0.f}; // seconds it fades in over first (0: at full from the start)
 };
 bool gunParticle(const GunParticle& g);
 
@@ -178,7 +183,8 @@ bool gunArcs(const glm::vec3& org, const glm::vec3& dir, int count, float size);
 void shellSplash(const glm::vec3& org, const glm::vec3& dir, float strength);
 
 // Bubbles off a swimming hand under water at `org` (flat-screen swimming's strokes, vr_flatswim.cpp), starting at
-// `vel` (units a second; jittered, slowed by the water): `count` of them (times vr_particle_mult, cut to a whole number), rising. Nothing with vr_particles 0.
+// `vel` (units a second; jittered, slowed by the water): `count` of them (times vr_particle_mult, cut to a whole
+// number), rising. Nothing with vr_particles 0.
 void swimBubbles(const glm::vec3& org, const glm::vec3& vel, float count);
 
 // A lava nail's streak (vr_emissive.cpp) from `from` to `to`: a hot, short-lived glowing core and a
@@ -187,8 +193,8 @@ void swimBubbles(const glm::vec3& org, const glm::vec3& vel, float count);
 // vector, or zero), each vr_chainsaw_smoke_alpha opaque. Nothing with vr_particles 0.
 void chainsawSmoke(const glm::vec3& org, const glm::vec3& dir, int count);
 
-// A thunderbolt cell's contact sparks (Preset::ContactSparks) and a spent one's smoke (Preset::BatterySmoke): `count` of
-// them at `org`. Nothing with vr_particles 0.
+// A thunderbolt cell's contact sparks (Preset::ContactSparks) and a spent one's smoke (Preset::BatterySmoke): `count`
+// of them at `org`. Nothing with vr_particles 0.
 void contactSparks(const glm::vec3& org, int count);
 void batterySmoke(const glm::vec3& org, int count);
 
@@ -200,8 +206,8 @@ void lavaNailTrail(const glm::vec3& from, const glm::vec3& to);
 void torchSmoke(const glm::vec3& org, const glm::vec3& drift, int count, float alpha);
 void torchDrip(const glm::vec3& org, const glm::vec3& vel);
 // A body smouldering (vr_smoulder.cpp: struck by lightning, burning or burnt): `count` thin grey wisps off its skin at
-// `org`, lifting off along `out` (the way out of the body there, a unit vector) and rising, `alpha` opaque. Nothing with
-// vr_particles 0.
+// `org`, lifting off along `out` (the way out of the body there, a unit vector) and rising, `alpha` opaque. Nothing
+// with vr_particles 0.
 void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float alpha);
 
 // The counter glow (vr_meleehud.cpp): a golden ember leaving a held weapon's surface at `org`, going `vel`, `bright`
@@ -214,8 +220,8 @@ void counterEmber(const glm::vec3& org, const glm::vec3& vel, float bright);
 void hotEmber(const glm::vec3& org, const glm::vec3& vel, const glm::vec3& color, float bright);
 void hotTrail(const glm::vec3& org, const glm::vec3& vel, const glm::vec3& color, float bright, float life, bool spark);
 
-// The gore's blood mist (vr_gore_mist*): the large, faint clouds every blood effect makes, at `org` drifting along `dir`,
-// as for a blood effect `count` strong. Nothing with vr_particles 0 or vr_gore_mist 0.
+// The gore's blood mist (vr_gore_mist*): the large, faint clouds every blood effect makes, at `org` drifting along
+// `dir`, as for a blood effect `count` strong. Nothing with vr_particles 0 or vr_gore_mist 0.
 void bloodMist(const glm::vec3& org, const glm::vec3& dir, int count);
 // vr_gore_mist_test [distance]: a bleed's mist that far ahead (64), drifting right.
 void mistTest_f();
@@ -232,7 +238,7 @@ void wasteReport_f();
 void shoreFoamInfo_f();
 // Live particles (vr_memstats).
 [[nodiscard]] int liveCount();
-void truncate(int n); // the particles spawned since the pool had n taken back (splitscreen: CL_SeatFxEnd)
-[[nodiscard]] int capacity(); // the pool's size (vr_limits)
+void              truncate(int n); // the particles spawned since the pool had n taken back (splitscreen: CL_SeatFxEnd)
+[[nodiscard]] int capacity();      // the pool's size (vr_limits)
 
 } // namespace qvr::particles

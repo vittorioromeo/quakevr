@@ -35,7 +35,7 @@ constexpr int kMaxSmoothing = 8;
 struct Sample
 {
     glm::vec3 pos;
-    float halfWidth;
+    float     halfWidth;
     glm::vec4 color;
 };
 
@@ -43,51 +43,52 @@ struct Sample
 
 View sceneView(float minPixels)
 {
-    View v;
+    View      v;
     glm::vec3 right, up;
     gfx::sceneCamera(v.eye, right, up);
     int viewport[4];
     R_SceneViewport(viewport);
     // (Quake's projection, its rows swapped about: 1 / tan(fov y / 2) at [2][1]; R_DrawParticles reads it so too.)
     v.pixelsPerUnit = za::abs(r_matproj[2 * 4 + 1]) * 0.5f * static_cast<float>(viewport[3]);
-    v.minPixels = minPixels;
+    v.minPixels     = minPixels;
     return v;
 }
 
 int append(za::Vector<gfx::Vertex>& out, const View& view, za::Span<const Point> points, int smoothing)
 {
     const int n = static_cast<int>(points.size());
-    if(n < 2)
+    if (n < 2)
     {
         return 0;
     }
-    const int k = za::clamp(smoothing, 1, kMaxSmoothing);
+    const int       k      = za::clamp(smoothing, 1, kMaxSmoothing);
     const za::SizeT before = out.size();
-    glm::vec3 lastSide{0.f, 0.f, 1.f};
-    gfx::Vertex prevA{}, prevB{};
-    bool havePrev = false;
-    glm::vec3 prevPos{0.f};
+    glm::vec3       lastSide{0.f, 0.f, 1.f};
+    gfx::Vertex     prevA{}, prevB{};
+    bool            havePrev = false;
+    glm::vec3       prevPos{0.f};
     // Each sample in turn: its two corners across the ribbon, joined to the last sample's.
-    const auto put = [&](const Sample& s, const glm::vec3& tangent) {
-        const glm::vec3 toEye = view.eye - s.pos;
-        const float distance = glm::length(toEye);
-        glm::vec3 side = glm::cross(tangent, toEye);
-        const float l = glm::length(side);
-        side = l > 1e-6f ? side / l : lastSide;
-        lastSide = side;
+    const auto put = [&](const Sample& s, const glm::vec3& tangent)
+    {
+        const glm::vec3 toEye    = view.eye - s.pos;
+        const float     distance = glm::length(toEye);
+        glm::vec3       side     = glm::cross(tangent, toEye);
+        const float     l        = glm::length(side);
+        side                     = l > 1e-6f ? side / l : lastSide;
+        lastSide                 = side;
         // No thinner than minPixels on screen: wider, its alpha lowered as much (the same light over the pixels).
-        float hw = s.halfWidth;
-        float alpha = s.color.a * glm::smoothstep(view.nearFade * 0.33f, view.nearFade, distance);
+        float       hw     = s.halfWidth;
+        float       alpha  = s.color.a * glm::smoothstep(view.nearFade * 0.33f, view.nearFade, distance);
         const float pixels = 2.f * hw * view.pixelsPerUnit / za::max(distance, 0.01f);
-        if(pixels < view.minPixels && view.pixelsPerUnit > 0.f)
+        if (pixels < view.minPixels && view.pixelsPerUnit > 0.f)
         {
             alpha *= za::max(pixels, 0.f) / view.minPixels;
             hw = 0.5f * view.minPixels * za::max(distance, 0.01f) / view.pixelsPerUnit;
         }
-        const glm::vec4 c{s.color.r, s.color.g, s.color.b, alpha};
+        const glm::vec4   c{s.color.r, s.color.g, s.color.b, alpha};
         const gfx::Vertex a{s.pos - side * hw, glm::vec2{-1.f, 0.f}, c};
         const gfx::Vertex b{s.pos + side * hw, glm::vec2{1.f, 0.f}, c};
-        if(havePrev && (prevA.color.a > 0.f || alpha > 0.f))
+        if (havePrev && (prevA.color.a > 0.f || alpha > 0.f))
         {
             out.pushBack(prevA);
             out.pushBack(prevB);
@@ -96,28 +97,29 @@ int append(za::Vector<gfx::Vertex>& out, const View& view, za::Span<const Point>
             out.pushBack(b);
             out.pushBack(a);
         }
-        prevA = a;
-        prevB = b;
+        prevA    = a;
+        prevB    = b;
         havePrev = true;
     };
-    const auto pointAt = [&](int i) -> const glm::vec3& { return points[static_cast<za::SizeT>(za::clamp(i, 0, n - 1))].pos; };
-    for(int i = 0; i < n - 1; i++)
+    const auto pointAt = [&](int i) -> const glm::vec3&
+    { return points[static_cast<za::SizeT>(za::clamp(i, 0, n - 1))].pos; };
+    for (int i = 0; i < n - 1; i++)
     {
-        const Point& p = points[static_cast<za::SizeT>(i)];
-        const Point& q = points[static_cast<za::SizeT>(i + 1)];
+        const Point&     p = points[static_cast<za::SizeT>(i)];
+        const Point&     q = points[static_cast<za::SizeT>(i + 1)];
         const glm::vec3& a = pointAt(i - 1);
         const glm::vec3& d = pointAt(i + 2);
-        for(int j = (i == 0 ? 0 : 1); j <= k; j++)
+        for (int j = (i == 0 ? 0 : 1); j <= k; j++)
         {
             const float t = static_cast<float>(j) / static_cast<float>(k);
-            Sample s;
-            s.pos = k > 1 ? catmullRom(a, p.pos, q.pos, d, t) : glm::mix(p.pos, q.pos, t);
+            Sample      s;
+            s.pos       = k > 1 ? catmullRom(a, p.pos, q.pos, d, t) : glm::mix(p.pos, q.pos, t);
             s.halfWidth = p.halfWidth + (q.halfWidth - p.halfWidth) * t;
-            s.color = glm::mix(p.color, q.color, t);
+            s.color     = glm::mix(p.color, q.color, t);
             // Its way along: towards the next sample (the last: from the one before).
-            const float tn = za::min(1.f, t + 1.f / static_cast<float>(k));
-            glm::vec3 tangent = (k > 1 ? catmullRom(a, p.pos, q.pos, d, tn) : glm::mix(p.pos, q.pos, tn)) - s.pos;
-            if(glm::dot(tangent, tangent) < 1e-10f)
+            const float tn      = za::min(1.f, t + 1.f / static_cast<float>(k));
+            glm::vec3   tangent = (k > 1 ? catmullRom(a, p.pos, q.pos, d, tn) : glm::mix(p.pos, q.pos, tn)) - s.pos;
+            if (glm::dot(tangent, tangent) < 1e-10f)
             {
                 tangent = havePrev ? s.pos - prevPos : q.pos - p.pos;
             }
@@ -130,15 +132,20 @@ int append(za::Vector<gfx::Vertex>& out, const View& view, za::Span<const Point>
 
 void draw(za::Span<const gfx::Vertex> triangles, bool additive)
 {
-    if(triangles.empty())
+    if (triangles.empty())
     {
         return;
     }
     // Each pixel drawn once (State::once): where a ribbon folds over itself on a sharp turn, or two cross, the smoke is
     // no denser (it was: creases).
-    gfx::draw(triangles, gfx::sceneViewProjection(),
-        gfx::State{.shade = gfx::Shade::SoftEdge, .blend = additive ? gfx::Blend::Additive : gfx::Blend::Alpha, .depthTest = true,
-            .depthWrite = false, .once = true, .flatModelFov = true}); // (his guns' wisps)
+    gfx::draw(triangles,
+              gfx::sceneViewProjection(),
+              gfx::State{.shade        = gfx::Shade::SoftEdge,
+                         .blend        = additive ? gfx::Blend::Additive : gfx::Blend::Alpha,
+                         .depthTest    = true,
+                         .depthWrite   = false,
+                         .once         = true,
+                         .flatModelFov = true}); // (his guns' wisps)
 }
 
 } // namespace qvr::ribbons

@@ -28,7 +28,7 @@ struct State
 {
     double started{-1.0}; // realtime of the first frame with a map running
     double next{0.0};     // realtime of the next periodic line
-    int players{-1};      // the count at the last line (-1: none printed)
+    int    players{-1};   // the count at the last line (-1: none printed)
 };
 State state;
 
@@ -44,7 +44,7 @@ void clock(char* out, za::SizeT size, double seconds)
 [[nodiscard]] int activePlayers()
 {
     int n = 0;
-    for(int i = 0; i < svs.maxclients; i++)
+    for (int i = 0; i < svs.maxclients; i++)
     {
         n += svs.clients[i].active ? 1 : 0;
     }
@@ -55,35 +55,40 @@ void print()
 {
     char line[lineLength];
     char mode[64];
-    if(deathmatch.value != 0.f)
+    if (deathmatch.value != 0.f)
     {
-        q_snprintf(mode, sizeof(mode), "deathmatch %g, fraglimit %g, timelimit %g", static_cast<double>(deathmatch.value),
-            static_cast<double>(fraglimit.value), static_cast<double>(timelimit.value));
+        q_snprintf(mode,
+                   sizeof(mode),
+                   "deathmatch %g, fraglimit %g, timelimit %g",
+                   static_cast<double>(deathmatch.value),
+                   static_cast<double>(fraglimit.value),
+                   static_cast<double>(timelimit.value));
     }
     else
     {
-        q_snprintf(mode, sizeof(mode), "%s, skill %g", coop.value != 0.f ? "coop" : "single player",
-            static_cast<double>(skill.value));
+        q_snprintf(mode,
+                   sizeof(mode),
+                   "%s, skill %g",
+                   coop.value != 0.f ? "coop" : "single player",
+                   static_cast<double>(skill.value));
     }
-    int len = q_snprintf(line, sizeof(line), "status: %s (%s) | %d of %d players", sv.name, mode, activePlayers(),
-        svs.maxclients);
+    int len = q_snprintf(line, sizeof(line), "status: %s (%s) | %d of %d players", sv.name, mode, activePlayers(), svs.maxclients);
     const char* sep = ": ";
-    for(int i = 0; i < svs.maxclients && len > 0 && len < lineLength; i++)
+    for (int i = 0; i < svs.maxclients && len > 0 && len < lineLength; i++)
     {
         const client_t& c = svs.clients[i];
-        if(!c.active)
+        if (!c.active)
         {
             continue;
         }
-        len += q_snprintf(line + len, sizeof(line) - static_cast<za::SizeT>(len), "%s%s %d ms", sep, c.name,
-            VR_ClientPingMs(i));
+        len += q_snprintf(line + len, sizeof(line) - static_cast<za::SizeT>(len), "%s%s %d ms", sep, c.name, VR_ClientPingMs(i));
         sep = ", ";
     }
     char mapTime[32];
     char upTime[32];
     clock(mapTime, sizeof(mapTime), sv.qcvm.time);
     clock(upTime, sizeof(upTime), state.started >= 0.0 ? realtime - state.started : 0.0);
-    if(len > 0 && len < lineLength)
+    if (len > 0 && len < lineLength)
     {
         q_snprintf(line + len, sizeof(line) - static_cast<za::SizeT>(len), " | map %s, up %s", mapTime, upTime);
     }
@@ -92,7 +97,7 @@ void print()
 
 void now_f()
 {
-    if(!sv.active)
+    if (!sv.active)
     {
         Con_Printf("vr_sv_status_now: no server running\n");
         return;
@@ -108,13 +113,13 @@ using namespace qvr;
 
 extern "C" int VR_ClientPingMs(int slot)
 {
-    if(slot < 0 || slot >= svs.maxclients)
+    if (slot < 0 || slot >= svs.maxclients)
     {
         return 0;
     }
-    const client_t& c = svs.clients[slot];
-    float total = 0.f;
-    for(int j = 0; j < NUM_PING_TIMES; j++)
+    const client_t& c     = svs.clients[slot];
+    float           total = 0.f;
+    for (int j = 0; j < NUM_PING_TIMES; j++)
     {
         total += c.ping_times[j];
     }
@@ -129,18 +134,18 @@ extern "C" void VR_ServerStatusInit(void)
 extern "C" void VR_ServerStatusFrame(void)
 {
     svstatus::State& st = svstatus::state;
-    if(cls.state != ca_dedicated || !sv.active)
+    if (cls.state != ca_dedicated || !sv.active)
     {
         st.players = -1;
         return;
     }
-    if(st.started < 0.0)
+    if (st.started < 0.0)
     {
         st.started = realtime;
     }
-    const double every = static_cast<double>(vr_sv_status.value);
-    const int players = svstatus::activePlayers();
-    if(every > 0.0 && (players != st.players || realtime >= st.next))
+    const double every   = static_cast<double>(vr_sv_status.value);
+    const int    players = svstatus::activePlayers();
+    if (every > 0.0 && (players != st.players || realtime >= st.next))
     {
         svstatus::print();
         st.next = realtime + every;

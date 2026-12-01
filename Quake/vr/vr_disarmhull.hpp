@@ -32,29 +32,29 @@ namespace qvr::disarmhull
 
 struct Hull
 {
-    za::Vector<b3Vec3> corners;   // its corners (Box3D's quickhull, at most `budget` of them)
+    za::Vector<b3Vec3>    corners; // its corners (Box3D's quickhull, at most `budget` of them)
     za::Vector<glm::vec4> planes; // its faces (n, w): n.x <= w for every point it was made of (pushed out to hold them)
     za::Vector<glm::ivec2> edges; // corner pairs (drawing)
-    float slack{0.f};             // the most a point lay outside the corners' hull (the planes pushed out by it)
-    glm::vec3 lo{0.f}, hi{0.f};   // the points' box
-    int points{0};                // how many it was made of
-    bool ok{false};
+    float                  slack{0.f}; // the most a point lay outside the corners' hull (the planes pushed out by it)
+    glm::vec3              lo{0.f}, hi{0.f}; // the points' box
+    int                    points{0};        // how many it was made of
+    bool                   ok{false};
 };
 
 // A hull where it is: world = origin + axes * local.
 struct Placed
 {
     const Hull* hull{nullptr};
-    glm::mat3 axes{1.f};
-    glm::vec3 origin{0.f};
+    glm::mat3   axes{1.f};
+    glm::vec3   origin{0.f};
 };
 
 // The hull of the points (none, or all in a plane: their box's).
 void make(const glm::vec3* points, int count, Hull& out);
 
-// The gap (units) between the path a..b (world; a point if a == b) and the hull grown by `grow` (signed: each face moved
-// out by it; under 0 in). 0 or less: they meet; `along` (if given) the path's share where it first does (or its nearest
-// point's, if they do not).
+// The gap (units) between the path a..b (world; a point if a == b) and the hull grown by `grow` (signed: each face
+// moved out by it; under 0 in). 0 or less: they meet; `along` (if given) the path's share where it first does (or its
+// nearest point's, if they do not).
 [[nodiscard]] float gap(const Placed& p, const glm::vec3& a, const glm::vec3& b, float grow, float* along = nullptr);
 
 // Spheres (world centre, radius in w: a fist's) against the hull grown by `grow`: the least of each one's gap (gap() of
@@ -67,8 +67,8 @@ void make(const glm::vec3* points, int count, Hull& out);
 // Where a hand's hull came from: its body as drawn on the authored rig alive (drawnpose::armedMesh), its ragdoll's.
 enum class HandSource : int
 {
-    None = 0,
-    Live = 1,
+    None    = 0,
+    Live    = 1,
     Ragdoll = 2,
 };
 // A hand's volume: two hulls, its hand and its forearm (agarms::armPart; one hull of both was a concave arm's hull, far

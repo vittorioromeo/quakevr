@@ -1,6 +1,6 @@
-// vr_setup.hpp -- VR Calibration: the first-time setup (the main menu's first row, "VR CALIBRATION", confirmed). It takes
-// the player to the calibration room (maps/vrcalibration.bsp, made by Misc/quakevr/make_vrcalibration_map.py) and, a few
-// seconds after the player appears, calibrates step by step, the instructions floating in front of the eyes:
+// vr_setup.hpp -- VR Calibration: the first-time setup (the main menu's first row, "VR CALIBRATION", confirmed). It
+// takes the player to the calibration room (maps/vrcalibration.bsp, made by Misc/quakevr/make_vrcalibration_map.py)
+// and, a few seconds after the player appears, calibrates step by step, the instructions floating in front of the eyes:
 //
 //  0. A welcome in the middle of the view for a few seconds (a start; not the restart after the menu).
 //  1. Height: standing tall and still: vr_height_calibration, as Options > Set Height Now; with Position: Seated,
@@ -21,11 +21,10 @@
 //
 // A map's func_button with buttonEffect 3 and targetname "vr_setup_option <key>\n" (the test hall's wall buttons:
 // maps/vrtesthall.bsp) steps one of the main settings through its presets (the table in vr_setup.cpp: turning,
-// locomotion, the sticks, the gadget's arm, the torch's hip, world scale, the body, the HUD...), prints the new value and
-// saves the config; each such button's value is drawn on a small screen above it.
-// The room's board says where each calibration is in the menus: its text names the pages ({menu:<page title>},
-// menu::expandPaths), so the paths follow the menus, and a page or row that no longer exists shows and warns
-// (vr_menu_path_check).
+// locomotion, the sticks, the gadget's arm, the torch's hip, world scale, the body, the HUD...), prints the new value
+// and saves the config; each such button's value is drawn on a small screen above it. The room's board says where each
+// calibration is in the menus: its text names the pages ({menu:<page title>}, menu::expandPaths), so the paths follow
+// the menus, and a page or row that no longer exists shows and warns (vr_menu_path_check).
 
 #pragma once
 

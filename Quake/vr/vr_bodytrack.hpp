@@ -24,30 +24,30 @@ namespace qvr::bodytrack
 // XR_FULL_BODY_JOINT_*_META (openxr.h): the ones used here.
 enum Joint : int
 {
-    Hips = 1,
-    SpineLower = 2,
+    Hips        = 1,
+    SpineLower  = 2,
     SpineMiddle = 3,
-    SpineUpper = 4,
-    Chest = 5,
-    Neck = 6,
-    Head = 7,
-    ArmUpperL = 10, // the shoulder (the upper arm's root)
-    ArmLowerL = 11,   // the elbow
+    SpineUpper  = 4,
+    Chest       = 5,
+    Neck        = 6,
+    Head        = 7,
+    ArmUpperL   = 10, // the shoulder (the upper arm's root)
+    ArmLowerL   = 11, // the elbow
     WristTwistL = 12, // the forearm's twist joint, by the wrist (valid without the hand's joints)
-    WristL = 19,      // (the hand's: Virtual Desktop sends no hand joints with controllers)
-    ArmUpperR = 15,
-    ArmLowerR = 16,
+    WristL      = 19, // (the hand's: Virtual Desktop sends no hand joints with controllers)
+    ArmUpperR   = 15,
+    ArmLowerR   = 16,
     WristTwistR = 17,
-    WristR = 45,
-    UpperLegL = 70, // the hip joint
-    LowerLegL = 71, // the knee
-    AnkleL = 73,
-    BallL = 76,
-    UpperLegR = 77,
-    LowerLegR = 78,
-    AnkleR = 80,
-    BallR = 83,
-    JointCount = 84,
+    WristR      = 45,
+    UpperLegL   = 70, // the hip joint
+    LowerLegL   = 71, // the knee
+    AnkleL      = 73,
+    BallL       = 76,
+    UpperLegR   = 77,
+    LowerLegR   = 78,
+    AnkleR      = 80,
+    BallR       = 83,
+    JointCount  = 84,
 };
 
 // Per joint: XrSpaceLocationFlags' position and orientation bits.
@@ -56,12 +56,12 @@ inline constexpr unsigned POS_VALID = 1u, POS_TRACKED = 2u, ROT_VALID = 4u, ROT_
 // One frame from a source, in the tracking space (metres; +x right, +y up, -z forward).
 struct Raw
 {
-    bool active{false};      // XrBodyJointLocationsFB::isActive
-    float confidence{0.f};   // 0 .. 1
-    int fidelity{0};         // 0 unknown, 1 low, 2 high (XrBodyTrackingFidelityStatusMETA)
-    int calibration{0};      // 0 unknown, 1 valid, 2 calibrating, 3 invalid (XrBodyTrackingCalibrationStatusMETA)
+    bool      active{false};   // XrBodyJointLocationsFB::isActive
+    float     confidence{0.f}; // 0 .. 1
+    int       fidelity{0};     // 0 unknown, 1 low, 2 high (XrBodyTrackingFidelityStatusMETA)
+    int       calibration{0};  // 0 unknown, 1 valid, 2 calibrating, 3 invalid (XrBodyTrackingCalibrationStatusMETA)
     glm::vec3 pos[JointCount]{};
-    unsigned flags[JointCount]{};
+    unsigned  flags[JointCount]{};
 };
 
 // What the backend found and made (vr_bodytrack_status).
@@ -73,10 +73,10 @@ struct BackendStatus
     bool calibrationExtension{false}; // XR_META_body_tracking_calibration
     bool systemSupports{false};       // XrSystemBodyTrackingPropertiesFB::supportsBodyTracking
     bool trackerCreated{false};
-    bool fullBodySet{false};          // the tracker made with XR_BODY_JOINT_SET_FULL_BODY_META
+    bool fullBodySet{false}; // the tracker made with XR_BODY_JOINT_SET_FULL_BODY_META
     bool highFidelityRequested{false};
-    int locateFailures{0};
-    char error[96]{};                 // the last failure (empty: none)
+    int  locateFailures{0};
+    char error[96]{}; // the last failure (empty: none)
 };
 BackendStatus& backendStatus();
 
@@ -88,7 +88,7 @@ void submit(const Raw& raw);
 // done by the source at its next frame. takeRestart: the source's question, once a frame; true (taken) when asked:
 // the source restarts (the OpenXR tracker made again with its calibration reset), the joints here start over (the
 // regions eased out and back in) and the start-up watch again.
-void requestRestart(const char* why);
+void               requestRestart(const char* why);
 [[nodiscard]] bool takeRestart();
 
 // The mock (vr_backend_mock.cpp, after its head and hands are set): with vr_bodytrack_synth, a synthetic body (leans,
@@ -99,8 +99,8 @@ void synthesize(TrackingState& t);
 
 // hands.cpp, once a frame in VR after the head is placed: the joints into the world as the hands are (`base` the world
 // point under the head's tracking-space floor point `floorBelowHead`, `turnYaw` the play space's turn, `m2u` units per
-// metre), smoothed (vr_bodytrack_smooth), and the regions' weights eased. `head`: the headset in the tracking space (the
-// start-up watch: the tracked head joint far from it is a broken start).
+// metre), smoothed (vr_bodytrack_smooth), and the regions' weights eased. `head`: the headset in the tracking space
+// (the start-up watch: the tracked head joint far from it is a broken start).
 void place(const glm::vec3& base, const glm::vec3& floorBelowHead, const glm::vec3& head, float turnYaw, float m2u);
 
 // The regions' blend weights now (0: today's guesses alone, bit-identical).
@@ -111,11 +111,11 @@ void place(const glm::vec3& base, const glm::vec3& floorBelowHead, const glm::ve
 // zero when upright), `tilt` radians; the chest's twist from the hips (degrees, left positive); the hips' yaw.
 struct Trunk
 {
-    float weight{0.f};
+    float     weight{0.f};
     glm::vec3 dir{0.f};
-    float tilt{0.f};
-    float twist{0.f};
-    float hipsYaw{0.f};
+    float     tilt{0.f};
+    float     twist{0.f};
+    float     hipsYaw{0.f};
 };
 [[nodiscard]] Trunk trunk();
 
@@ -139,14 +139,14 @@ bool trackedArm(int side, glm::vec3& shoulder, glm::vec3& elbow, float& weight);
 struct ArmFit
 {
     float weight{0.f};
-    bool turnLimited{false}, clavicleClamped{false}, upperClamped{false}, foreClamped{false};
+    bool  turnLimited{false}, clavicleClamped{false}, upperClamped{false}, foreClamped{false};
     float upperShare{1.f}, foreShare{1.f}; // the bones' lengths taken, as shares of their own
     float miss{0.f};
 };
 void armFitted(int side, const ArmFit& fit);
 
-// solveLeg: the foot's target and the knee's direction towards the tracked leg's, scaled to the avatar's leg (`hip`, its
-// `reach`), by the leg weight times `keep` (1 less what climbing and swimming take).
+// solveLeg: the foot's target and the knee's direction towards the tracked leg's, scaled to the avatar's leg (`hip`,
+// its `reach`), by the leg weight times `keep` (1 less what climbing and swimming take).
 void leg(int side, const glm::vec3& hip, float reach, float floorZ, float keep, glm::vec3& target, glm::vec3& kneeDir);
 
 // The avatar as posed (avatar.cpp's pose()): for the debug skeleton beside it and the error log (vr_bodytrack_stats).
@@ -156,7 +156,7 @@ struct Posed
     glm::vec3 fwd;
     glm::vec3 shoulder[2], elbow[2], wrist[2]; // [0] left
     glm::vec3 hip[2], knee[2], ankle[2];
-    float leanHold;
+    float     leanHold;
 };
 void posed(const Posed& p);
 
@@ -186,13 +186,13 @@ inline constexpr float GUESSED_WEIGHT = 0.2f;
 struct Sample
 {
     glm::vec3 pos[CalJointCount]{};
-    float weight[CalJointCount]{};
+    float     weight[CalJointCount]{};
 };
 [[nodiscard]] bool sample(Sample& out);
 
 // Whether tracking data comes in now (the source live and active), and the Body page's line saying so (with the
 // extensions and the fidelity).
-[[nodiscard]] bool available();
+[[nodiscard]] bool        available();
 [[nodiscard]] const char* availabilityLine();
 
 void registerCommands(); // vr_bodytrack_status, vr_bodytrack_stats, vr_bodytrack_dump, vr_bodytrack_restart(_test)

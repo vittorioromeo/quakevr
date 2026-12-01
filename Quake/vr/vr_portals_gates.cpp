@@ -62,7 +62,7 @@ namespace detail
 
 ClientState clients[MAX_SCOREBOARD];
 
-int unstuckCount = 0; // times a player was got out of the wall behind a gate (vr_portals_stuck prints it)
+int unstuckCount  = 0; // times a player was got out of the wall behind a gate (vr_portals_stuck prints it)
 int playerCarries = 0; // players carried through a gate (vr_portals_walktest counts its trials' crossings)
 int monsterCarries = 0, monsterTeleports = 0; // monsters walked through a gate / left to Quake's teleport (vr_nav_teletest)
 
@@ -71,14 +71,14 @@ za::Vector<ClientState> monsters; // by edict number
 ClientState& crossingState(edict_t* ent)
 {
     const int num = NUM_FOR_EDICT(ent);
-    if(num > svs.maxclients && static_cast<za::SizeT>(num) >= monsters.size())
+    if (num > svs.maxclients && static_cast<za::SizeT>(num) >= monsters.size())
     {
         monsters.resize(static_cast<za::SizeT>(za::max(num + 1, qcvm->num_edicts)));
     }
     ClientState& state = num > svs.maxclients ? monsters[static_cast<za::SizeT>(num)] : clients[num - 1];
-    if(state.generation != worldGeneration())
+    if (state.generation != worldGeneration())
     {
-        state = {};
+        state            = {};
         state.generation = worldGeneration();
     }
     return state;
@@ -87,7 +87,7 @@ ClientState& crossingState(edict_t* ent)
 [[nodiscard]] bool walkOn()
 {
     return enabled() && vr_portals.value > 0.f && vr_portals_walk.value > 0.f && sv.active && sv.state == ss_active &&
-        sv.worldmodel;
+           sv.worldmodel;
 }
 
 // A living monster (not a player) walking (vr_portals_monsters): it goes through gates as a player does (every gate),
@@ -95,28 +95,28 @@ ClientState& crossingState(edict_t* ent)
 [[nodiscard]] bool monsterWalks(edict_t* ent)
 {
     return vr_portals_monsters.value > 0.f && !ent->free && NUM_FOR_EDICT(ent) > svs.maxclients &&
-        (static_cast<int>(ent->v.flags) & FL_MONSTER) && ent->v.health > 0.f &&
-        static_cast<int>(ent->v.solid) == SOLID_SLIDEBOX && static_cast<int>(ent->v.movetype) == MOVETYPE_STEP;
+           (static_cast<int>(ent->v.flags) & FL_MONSTER) && ent->v.health > 0.f &&
+           static_cast<int>(ent->v.solid) == SOLID_SLIDEBOX && static_cast<int>(ent->v.movetype) == MOVETYPE_STEP;
 }
 
 // As teleport_touch: a trigger waiting to be fired (a targetname, not IGNORE_TARGETNAME) is shut until then.
 [[nodiscard]] bool triggerActive(const edict_t* trig)
 {
-    if(trig->free || static_cast<int>(trig->v.solid) != SOLID_TRIGGER)
+    if (trig->free || static_cast<int>(trig->v.solid) != SOLID_TRIGGER)
     {
         return false;
     }
-    const bool official = vr_campaign.value >= 3.f && vr_campaign.value <= 5.f;
-    const int ignoreTargetnameFlag = official ? 4 : 8;
-    return !PR_GetString(trig->v.targetname)[0] ||
-        (static_cast<int>(trig->v.spawnflags) & ignoreTargetnameFlag) || trig->v.nextthink >= qcvm->time;
+    const bool official             = vr_campaign.value >= 3.f && vr_campaign.value <= 5.f;
+    const int  ignoreTargetnameFlag = official ? 4 : 8;
+    return !PR_GetString(trig->v.targetname)[0] || (static_cast<int>(trig->v.spawnflags) & ignoreTargetnameFlag) ||
+           trig->v.nextthink >= qcvm->time;
 }
 
 [[nodiscard]] bool overlaps(const edict_t* a, const edict_t* b)
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
-        if(a->v.absmin[i] > b->v.absmax[i] + 1.f || a->v.absmax[i] < b->v.absmin[i] - 1.f)
+        if (a->v.absmin[i] > b->v.absmax[i] + 1.f || a->v.absmax[i] < b->v.absmin[i] - 1.f)
         {
             return false;
         }
@@ -133,23 +133,27 @@ ClientState& crossingState(edict_t* ent)
 {
     // One of the built sides: its exit as made in build (the same numbers).
     const za::UIntPtrT at = reinterpret_cast<za::UIntPtrT>(&entry), first = reinterpret_cast<za::UIntPtrT>(sides.data());
-    if(exits.size() == sides.size() && at >= first && at < first + sides.size() * sizeof(Side))
+    if (exits.size() == sides.size() && at >= first && at < first + sides.size() * sizeof(Side))
     {
         return exits[static_cast<za::SizeT>((at - first) / sizeof(Side))];
     }
     Side exitGate;
-    exitGate = entry;
-    exitGate.from = entry.to;
-    exitGate.to = entry.from;
+    exitGate        = entry;
+    exitGate.from   = entry.to;
+    exitGate.to     = entry.from;
     exitGate.normal = entry.turn * -entry.normal;
-    exitGate.dist = glm::dot(exitGate.normal, entry.to);
-    exitGate.turn = glm::transpose(entry.turn);
-    exitGate.mins = glm::vec3{1e9f}; exitGate.maxs = glm::vec3{-1e9f};
-    for(int c = 0; c < 8; c++)
+    exitGate.dist   = glm::dot(exitGate.normal, entry.to);
+    exitGate.turn   = glm::transpose(entry.turn);
+    exitGate.mins   = glm::vec3{1e9f};
+    exitGate.maxs   = glm::vec3{-1e9f};
+    for (int c = 0; c < 8; c++)
     {
-        const glm::vec3 p = carried(entry, glm::vec3{(c&1)?entry.maxs.x:entry.mins.x,
-                (c&2)?entry.maxs.y:entry.mins.y, (c&4)?entry.maxs.z:entry.mins.z});
-        exitGate.mins = glm::min(exitGate.mins, p); exitGate.maxs = glm::max(exitGate.maxs, p);
+        const glm::vec3 p = carried(entry,
+                                    glm::vec3{(c & 1) ? entry.maxs.x : entry.mins.x,
+                                              (c & 2) ? entry.maxs.y : entry.mins.y,
+                                              (c & 4) ? entry.maxs.z : entry.mins.z});
+        exitGate.mins     = glm::min(exitGate.mins, p);
+        exitGate.maxs     = glm::max(exitGate.maxs, p);
     }
     exitGate.yaw = -entry.yaw;
     return exitGate;
@@ -165,15 +169,15 @@ ClientState& crossingState(edict_t* ent)
 // The player's head (the client's, from its box; else Quake's view).
 [[nodiscard]] glm::vec3 headOf(edict_t* ent)
 {
-    const VrMove* move = server::clientMove(ent);
+    const VrMove*   move   = server::clientMove(ent);
     const glm::vec3 origin = vec(ent->v.origin);
     return move ? origin + (move->headPos - move->origin) : origin + vec(ent->v.view_ofs);
 }
 
 // The player's torso, as his collision box has it: the point on the body's own axis where its middle plane is, the
 // plane that halves the box (his feet to the top of his head). A gate takes the player when that plane is through its
-// plane: leaning in, reaching with the hands, or brushing the aperture does not cross. The box and not the head, because
-// the box is what the world stops: what he collides with and what goes through are then the same thing.
+// plane: leaning in, reaching with the hands, or brushing the aperture does not cross. The box and not the head,
+// because the box is what the world stops: what he collides with and what goes through are then the same thing.
 [[nodiscard]] glm::vec3 torsoOf(edict_t* ent)
 {
     return vec(ent->v.origin) + glm::vec3{0.f, 0.f, 0.5f * (ent->v.mins[2] + ent->v.maxs[2])};
@@ -183,9 +187,9 @@ ClientState& crossingState(edict_t* ent)
 // collision through QuakeC's old teleport. Triggers with no teleporter faces retain Quake's behaviour.
 [[nodiscard]] bool engineCarries(int t)
 {
-    for(const Side& sd : sides)
+    for (const Side& sd : sides)
     {
-        if(sd.trigger == t)
+        if (sd.trigger == t)
         {
             return true;
         }
@@ -197,14 +201,14 @@ ClientState& crossingState(edict_t* ent)
 // bars just past the plane stop the box short). 0 or under: it reaches it and goes through.
 [[nodiscard]] float reachOf(edict_t* ent, const Side& sd, const glm::vec3& origin, float d)
 {
-    if(d <= 0.f)
+    if (d <= 0.f)
     {
         return 0.f;
     }
-    vec3_t start{origin.x, origin.y, origin.z};
+    vec3_t          start{origin.x, origin.y, origin.z};
     const glm::vec3 to = origin - sd.normal * (d + 1.f);
-    vec3_t end{to.x, to.y, to.z};
-    const trace_t tr = SV_Move(start, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
+    vec3_t          end{to.x, to.y, to.z};
+    const trace_t   tr = SV_Move(start, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
     return tr.startsolid ? d : d - tr.fraction * (d + 1.f);
 }
 
@@ -213,17 +217,18 @@ ClientState& crossingState(edict_t* ent)
 [[nodiscard]] bool bodyFitsGateAt(edict_t* ent, const Side& sd, const glm::vec3& origin)
 {
     vec3_t mins, maxs;
-    if(!VR_HullMoveBox(ent, ent->v.mins, ent->v.maxs, mins, maxs))
+    if (!VR_HullMoveBox(ent, ent->v.mins, ent->v.maxs, mins, maxs))
     {
         VectorCopy(ent->v.mins, mins);
         VectorCopy(ent->v.maxs, maxs);
     }
-    for(int c = 0; c < 8; c++)
+    for (int c = 0; c < 8; c++)
     {
-        const glm::vec3 corner = origin + glm::vec3{(c & 1) ? maxs[0] : mins[0],
-            (c & 2) ? maxs[1] : mins[1], (c & 4) ? maxs[2] : mins[2]};
+        const glm::vec3 corner    = origin + glm::vec3{(c & 1) ? maxs[0] : mins[0],
+                                                       (c & 2) ? maxs[1] : mins[1],
+                                                       (c & 4) ? maxs[2] : mins[2]};
         const glm::vec3 projected = corner - sd.normal * (glm::dot(sd.normal, corner) - sd.dist);
-        if(!onGate(sd, projected, 0.03125f)) // the hull trace's 1/32-unit contact tolerance
+        if (!onGate(sd, projected, 0.03125f)) // the hull trace's 1/32-unit contact tolerance
         {
             return false;
         }
@@ -247,48 +252,51 @@ ClientState& crossingState(edict_t* ent)
     return bodyFitsGateAt(ent, sd, origin) || (clearOfWorld(ent, origin) && clearOfWorld(ent, carried(sd, origin)));
 }
 
-// Whether a monster's box can walk into an upright gate's opening: its bottom at most a step (Quake's STEPSIZE) over the
-// floor just in front of it, and the opening as tall as the box from there. e1m1's teleporter (unpaired) has its opening
-// on a bar 23 units over the floor: a walker pressed against the bar, never got in, and stood there (archive/ROUND25.md
-// "onewaytele"). Monsters walk through every gate (paired or not, as a player); this decides which they step into. A gate in the floor or the ceiling, or one standing free
-// where the box would pass it a step up (`atPlane`: its origin carried onto the plane; dm5's sheets): yes (as before).
+// Whether a monster's box can walk into an upright gate's opening: its bottom at most a step (Quake's STEPSIZE) over
+// the floor just in front of it, and the opening as tall as the box from there. e1m1's teleporter (unpaired) has its
+// opening on a bar 23 units over the floor: a walker pressed against the bar, never got in, and stood there
+// (archive/ROUND25.md "onewaytele"). Monsters walk through every gate (paired or not, as a player); this decides which
+// they step into. A gate in the floor or the ceiling, or one standing free where the box would pass it a step up
+// (`atPlane`: its origin carried onto the plane; dm5's sheets): yes (as before).
 [[nodiscard]] bool monsterCanStepIn(edict_t* ent, const Side& sd, const glm::vec3& atPlane)
 {
     constexpr float stepSize = 18.f; // (sv_move.c's STEPSIZE)
     const glm::vec2 n{sd.normal.x, sd.normal.y};
-    if(glm::length(n) < 0.7f || crossFits(ent, sd, atPlane + glm::vec3{0.f, 0.f, stepSize}))
+    if (glm::length(n) < 0.7f || crossFits(ent, sd, atPlane + glm::vec3{0.f, 0.f, stepSize}))
     {
         return true;
     }
     // The floor `out` units in front of the opening's bottom middle (64 under it at most); none: startsolid.
-    const glm::vec2 mid = glm::vec2{sd.mins.x + sd.maxs.x, sd.mins.y + sd.maxs.y} * 0.5f;
-    const auto floorAt = [&](float out, float& z) {
+    const glm::vec2 mid     = glm::vec2{sd.mins.x + sd.maxs.x, sd.mins.y + sd.maxs.y} * 0.5f;
+    const auto      floorAt = [&](float out, float& z)
+    {
         const glm::vec2 at = mid + glm::normalize(n) * out;
-        vec3_t start{at.x, at.y, sd.mins.z + 1.f}, end{at.x, at.y, sd.mins.z - 64.f}, none{0.f, 0.f, 0.f};
-        const trace_t tr = SV_Move(start, none, none, end, MOVE_NOMONSTERS, ent);
-        z = tr.endpos[2];
+        vec3_t          start{at.x, at.y, sd.mins.z + 1.f}, end{at.x, at.y, sd.mins.z - 64.f}, none{0.f, 0.f, 0.f};
+        const trace_t   tr = SV_Move(start, none, none, end, MOVE_NOMONSTERS, ent);
+        z                  = tr.endpos[2];
         return !tr.startsolid;
     };
     // Two steps at most: onto what is just in front of the plane (a sill, a frame's bar), from where its box stands
     // in front of that (or where its feet are, if higher). e1m1: the bar's top is the opening's bottom, 23 over the floor.
     const float reach = za::max(za::max(-ent->v.mins[0], ent->v.maxs[0]), za::max(-ent->v.mins[1], ent->v.maxs[1])) + 4.f;
     float sill = 0.f, before = 0.f;
-    if(!floorAt(1.f, sill) || !floorAt(reach, before))
+    if (!floorAt(1.f, sill) || !floorAt(reach, before))
     {
         return true; // (no floor to tell from: as before)
     }
-    before = za::max(before, ent->v.origin[2] + ent->v.mins[2]);
+    before          = za::max(before, ent->v.origin[2] + ent->v.mins[2]);
     const float top = za::max(sd.mins.z, sill);
-    return top - sill <= stepSize + 0.5f && sill - before <= stepSize + 0.5f && sd.maxs.z - top >= ent->v.maxs[2] - ent->v.mins[2];
+    return top - sill <= stepSize + 0.5f && sill - before <= stepSize + 0.5f &&
+           sd.maxs.z - top >= ent->v.maxs[2] - ent->v.mins[2];
 }
 
 // A two-sided sheet: whether `p` is in front of the other face of `sd`'s gate (its side turned the other way).
 [[nodiscard]] bool inFrontOfOpposite(const Side& sd, const glm::vec3& p)
 {
-    for(const Side& o : sides)
+    for (const Side& o : sides)
     {
-        if(&o != &sd && o.trigger == sd.trigger && glm::dot(o.normal, sd.normal) < -0.99f &&
-           glm::dot(o.normal, p) - o.dist > 0.f)
+        if (&o != &sd && o.trigger == sd.trigger && glm::dot(o.normal, sd.normal) < -0.99f &&
+            glm::dot(o.normal, p) - o.dist > 0.f)
         {
             return true;
         }
@@ -309,39 +317,39 @@ void setVec(float* out, const glm::vec3& v)
 void portalCrossed(edict_t* ent, const Side& sd, edict_t* trig, const glm::vec3& from, int returnSide)
 {
     const func_t fn = progs::findFunction("VR_Portal_Crossed");
-    if(!fn)
+    if (!fn)
     {
         return;
     }
     const int count = static_cast<int>(sides.size());
     const int index = returnSide >= 0 ? returnSide : static_cast<int>(&sd - sides.data());
-    int face = 0, back = 0;
-    if(index >= 0 && index < count)
+    int       face = 0, back = 0;
+    if (index >= 0 && index < count)
     {
-        const int pair = sides[index].paired ? sides[index].pair : -1;
+        const int pair  = sides[index].paired ? sides[index].pair : -1;
         const int other = pair >= 0 && pair < count ? pair + 1 : 0;
-        face = returnSide >= 0 ? other : index + 1;
-        back = returnSide >= 0 ? index + 1 : other;
+        face            = returnSide >= 0 ? other : index + 1;
+        back            = returnSide >= 0 ? index + 1 : other;
     }
-    const int oldSelf = pr_global_struct->self;
-    const int oldOther = pr_global_struct->other;
-    pr_global_struct->self = EDICT_TO_PROG(trig);
+    const int oldSelf       = pr_global_struct->self;
+    const int oldOther      = pr_global_struct->other;
+    pr_global_struct->self  = EDICT_TO_PROG(trig);
     pr_global_struct->other = EDICT_TO_PROG(ent);
-    pr_global_struct->time = qcvm->time;
+    pr_global_struct->time  = qcvm->time;
     setVec(G_VECTOR(OFS_PARM0), from);
     G_FLOAT(OFS_PARM1) = returnSide >= 0 ? 1.f : 0.f;
     G_FLOAT(OFS_PARM2) = sd.yaw;
     G_FLOAT(OFS_PARM3) = static_cast<float>(face);
     G_FLOAT(OFS_PARM4) = static_cast<float>(back);
     PR_ExecuteProgram(fn);
-    pr_global_struct->self = oldSelf;
+    pr_global_struct->self  = oldSelf;
     pr_global_struct->other = oldOther;
 }
 
 void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, int returnSide)
 {
     const glm::vec3 from = vec(ent->v.origin);
-    glm::vec3 to = carried(sd, from);
+    glm::vec3       to   = carried(sd, from);
     // Entry collision already tested both body halves. Keep the exact mapping and retain the split at the exit
     // until the trailing half clears it; a backing wall must not force a forward jump after the torso crosses.
 
@@ -349,25 +357,32 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
     setVec(ent->v.oldorigin, to);
     setVec(ent->v.velocity, sd.turn * vec(ent->v.velocity));
     const float* head = server::clientHeadAngles(ent);
-    const float yaw = (head ? head[YAW] : ent->v.v_angle[YAW]) + sd.yaw;
+    const float  yaw  = (head ? head[YAW] : ent->v.v_angle[YAW]) + sd.yaw;
     // (A headset's view is its own, this only faces the play space. A flat-screen player's view IS this: the pitch he looks
     // at stays. His own client goes on from the view it has, VR_FlatPortalAngle; this is for a client on another machine.)
     ent->v.angles[PITCH] = progs::fieldFloatOr(ent, progs::fields().vr_flatscreen, 0.f) != 0.f ? ent->v.v_angle[PITCH] : 0.f;
     ent->v.angles[ROLL] = 0.f;
-    ent->v.angles[YAW] = anglemod(yaw);
+    ent->v.angles[YAW]  = anglemod(yaw);
     ent->v.v_angle[YAW] = anglemod(ent->v.v_angle[YAW] + sd.yaw);
-    ent->v.fixangle = 1;
-    ent->v.flags = static_cast<float>(static_cast<int>(ent->v.flags) & ~FL_ONGROUND);
+    ent->v.fixangle     = 1;
+    ent->v.flags        = static_cast<float>(static_cast<int>(ent->v.flags) & ~FL_ONGROUND);
     SV_LinkEdict(ent, true);
-    cs.crossed = qcvm->time;
+    cs.crossed     = qcvm->time;
     cs.leavingSide = returnSide >= 0 ? -1 : static_cast<int>(&sd - sides.data());
     ++playerCarries;
-    Con_DPrintf("VR portal: carried edict %d through side %d: %.0f %.0f %.0f -> %.0f %.0f %.0f\n", NUM_FOR_EDICT(ent),
-        returnSide >= 0 ? returnSide : cs.leavingSide, from.x, from.y, from.z, to.x, to.y, to.z);
+    Con_DPrintf("VR portal: carried edict %d through side %d: %.0f %.0f %.0f -> %.0f %.0f %.0f\n",
+                NUM_FOR_EDICT(ent),
+                returnSide >= 0 ? returnSide : cs.leavingSide,
+                from.x,
+                from.y,
+                from.z,
+                to.x,
+                to.y,
+                to.z);
 
     // This machine's player (single player, a listen server's host): its client turns the play space by the gate's yaw
     // and keeps the head's lean and the stairs' easing through the jump, so that the view goes on as it was.
-    if(cls.state == ca_connected && svs.maxclients >= 1 && ent == svs.clients[0].edict)
+    if (cls.state == ca_connected && svs.maxclients >= 1 && ent == svs.clients[0].edict)
     {
         hands::portalCrossing(sd.yaw);
     }
@@ -390,40 +405,41 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
 // front of the plane, else carried on after all. Never left in the wall, however he got there.
 bool unstick(edict_t* ent, ClientState& cs)
 {
-    if(vr_portals_unstick.value <= 0.f || static_cast<int>(ent->v.movetype) != MOVETYPE_WALK)
+    if (vr_portals_unstick.value <= 0.f || static_cast<int>(ent->v.movetype) != MOVETYPE_WALK)
     {
         return false; // (noclip goes through walls: let it)
     }
     const glm::vec3 origin = vec(ent->v.origin), torso = torsoOf(ent), size = vec(ent->v.maxs) - vec(ent->v.mins);
-    const Side* best = nullptr;
-    float bestD = 0.f, bestHalf = 0.f;
-    for(const Side& sd : sides)
+    const Side*     best  = nullptr;
+    float           bestD = 0.f, bestHalf = 0.f;
+    for (const Side& sd : sides)
     {
-        const float d = glm::dot(sd.normal, torso) - sd.dist;
+        const float d    = glm::dot(sd.normal, torso) - sd.dist;
         const float half = 0.5f * glm::dot(glm::abs(sd.normal), size);
-        if(d > half || d < -(2.f * half + 32.f) || !onGate(sd, torso - sd.normal * d, 8.f) ||
-           (best && za::fabs(d) >= za::fabs(bestD)))
+        if (d > half || d < -(2.f * half + 32.f) || !onGate(sd, torso - sd.normal * d, 8.f) ||
+            (best && za::fabs(d) >= za::fabs(bestD)))
         {
             continue;
         }
-        best = &sd;
-        bestD = d;
+        best     = &sd;
+        bestD    = d;
         bestHalf = half;
     }
-    if(!best || !solidAt(ent, origin))
+    if (!best || !solidAt(ent, origin))
     {
         return false;
     }
-    const Side& sd = *best;
-    const int index = static_cast<int>(&sd - sides.data());
+    const Side&     sd         = *best;
+    const int       index      = static_cast<int>(&sd - sides.data());
     const glm::vec3 exitNormal = sd.turn * -sd.normal;
-    const auto complete = [&]() -> bool {
+    const auto      complete   = [&]() -> bool
+    {
         const int oldLeaving = cs.leavingSide;
-        cs.leavingSide = index; // (its trailing half behind the exit's plane is split as a crossing's is)
-        for(float k = 0.f; k <= 2.f * bestHalf + 32.f; k += 2.f)
+        cs.leavingSide       = index; // (its trailing half behind the exit's plane is split as a crossing's is)
+        for (float k = 0.f; k <= 2.f * bestHalf + 32.f; k += 2.f)
         {
             const glm::vec3 to = carried(sd, origin) + exitNormal * k;
-            if(!solidAt(ent, to))
+            if (!solidAt(ent, to))
             {
                 crossPlayer(ent, sd, EDICT_NUM(sd.trigger), cs);
                 setVec(ent->v.origin, to);
@@ -436,11 +452,12 @@ bool unstick(edict_t* ent, ClientState& cs)
         cs.leavingSide = oldLeaving;
         return false;
     };
-    const auto revert = [&]() -> bool {
-        for(float k = za::max(-bestD, 0.f) + 1.f; k <= za::max(-bestD, 0.f) + bestHalf + 32.f; k += 2.f)
+    const auto revert = [&]() -> bool
+    {
+        for (float k = za::max(-bestD, 0.f) + 1.f; k <= za::max(-bestD, 0.f) + bestHalf + 32.f; k += 2.f)
         {
             const glm::vec3 to = origin + sd.normal * k;
-            if(!solidAt(ent, to))
+            if (!solidAt(ent, to))
             {
                 setVec(ent->v.origin, to);
                 setVec(ent->v.oldorigin, to);
@@ -452,7 +469,7 @@ bool unstick(edict_t* ent, ClientState& cs)
         return false;
     };
     const bool done = bestD < 0.f ? (complete() || revert()) : (revert() || complete());
-    if(done)
+    if (done)
     {
         unstuckCount++;
     }
@@ -469,19 +486,26 @@ bool unstick(edict_t* ent, ClientState& cs)
 void crossMonster(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, int returnSide)
 {
     const glm::vec3 from = vec(ent->v.origin);
-    const glm::vec3 to = carried(sd, from);
+    const glm::vec3 to   = carried(sd, from);
     setVec(ent->v.origin, to);
     setVec(ent->v.oldorigin, to);
     setVec(ent->v.velocity, sd.turn * vec(ent->v.velocity));
     ent->v.angles[YAW] = anglemod(ent->v.angles[YAW] + sd.yaw);
-    ent->v.ideal_yaw = anglemod(ent->v.ideal_yaw + sd.yaw);
+    ent->v.ideal_yaw   = anglemod(ent->v.ideal_yaw + sd.yaw);
     SV_LinkEdict(ent, true);
-    cs.crossed = qcvm->time;
+    cs.crossed     = qcvm->time;
     cs.leavingSide = returnSide >= 0 ? -1 : static_cast<int>(&sd - sides.data());
-    cs.lastTorso = torsoOf(ent);
+    cs.lastTorso   = torsoOf(ent);
     ++monsterCarries;
-    Con_DPrintf("VR portal: carried monster %d through side %d: %.1f %.1f %.1f -> %.1f %.1f %.1f\n", NUM_FOR_EDICT(ent),
-        returnSide >= 0 ? returnSide : cs.leavingSide, from.x, from.y, from.z, to.x, to.y, to.z);
+    Con_DPrintf("VR portal: carried monster %d through side %d: %.1f %.1f %.1f -> %.1f %.1f %.1f\n",
+                NUM_FOR_EDICT(ent),
+                returnSide >= 0 ? returnSide : cs.leavingSide,
+                from.x,
+                from.y,
+                from.z,
+                to.x,
+                to.y,
+                to.z);
     portalCrossed(ent, sd, trig, from, returnSide);
 }
 } // namespace detail
@@ -490,49 +514,65 @@ void crossMonster(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, 
 // SV_Move: while straddling a gate, each half of the body collides in its own room. The normal, intact world trace
 // remains the fallback outside a fully fitting aperture, and the gate's rim limits lateral motion during entry.
 // A monster's too (vr_portals_monsters), at every gate.
-extern "C" int VR_PortalBodyMove(edict_t* ent, const float* start, const float* mins, const float* maxs,
-                                 const float* end, int type, trace_t* trace)
+extern "C" int VR_PortalBodyMove(
+    edict_t*     ent,
+    const float* start,
+    const float* mins,
+    const float* maxs,
+    const float* end,
+    int          type,
+    trace_t*     trace)
 {
     using namespace qvr::portals;
-    if(!ent || !walkOn() || (type != MOVE_NORMAL && type != MOVE_NOMONSTERS) || NUM_FOR_EDICT(ent) < 1 ||
-       (NUM_FOR_EDICT(ent) > svs.maxclients && !monsterWalks(ent)) || ent->v.health <= 0.f ||
-       vec(mins) != vec(ent->v.mins) || vec(maxs) != vec(ent->v.maxs))
+    if (!ent || !walkOn() || (type != MOVE_NORMAL && type != MOVE_NOMONSTERS) || NUM_FOR_EDICT(ent) < 1 ||
+        (NUM_FOR_EDICT(ent) > svs.maxclients && !monsterWalks(ent)) || ent->v.health <= 0.f ||
+        vec(mins) != vec(ent->v.mins) || vec(maxs) != vec(ent->v.maxs))
     {
         return 0;
     }
-    if(!current()) { build(); }
+    if (!current())
+    {
+        build();
+    }
     const glm::vec3 a = vec(start), b = vec(end);
     const glm::vec3 torso = a + glm::vec3{0.f, 0.f, 0.5f * (mins[2] + maxs[2])};
-    const Side* gate = nullptr;
-    Side exitGate;
-    ClientState& state = crossingState(ent);
-    if(state.leavingSide >= 0 && state.leavingSide < static_cast<int>(sides.size()))
+    const Side*     gate  = nullptr;
+    Side            exitGate;
+    ClientState&    state = crossingState(ent);
+    if (state.leavingSide >= 0 && state.leavingSide < static_cast<int>(sides.size()))
     {
         const Side& entry = sides[state.leavingSide];
-        exitGate = reverseSide(entry);
+        exitGate          = reverseSide(entry);
         vec3_t lo, hi;
-        if(!VR_HullMoveBox(ent, mins, maxs, lo, hi))
+        if (!VR_HullMoveBox(ent, mins, maxs, lo, hi))
         {
             VectorCopy(mins, lo);
             VectorCopy(maxs, hi);
         }
         bool clear = true;
-        for(int c = 0; c < 8; c++)
+        for (int c = 0; c < 8; c++)
         {
-            const glm::vec3 p =
-                a + glm::vec3{(c & 1) ? hi[0] : lo[0], (c & 2) ? hi[1] : lo[1], (c & 4) ? hi[2] : lo[2]};
+            const glm::vec3 p = a + glm::vec3{(c & 1) ? hi[0] : lo[0], (c & 2) ? hi[1] : lo[1], (c & 4) ? hi[2] : lo[2]};
             clear &= glm::dot(exitGate.normal, p) - exitGate.dist > 0.03125f;
         }
-        if(clear || !bodyFitsGateAt(ent, exitGate, a)) { state.leavingSide = -1; }
-        else { gate = &exitGate; }
+        if (clear || !bodyFitsGateAt(ent, exitGate, a))
+        {
+            state.leavingSide = -1;
+        }
+        else
+        {
+            gate = &exitGate;
+        }
     }
     float nearest = kCross;
-    for(const Side& sd : sides)
+    for (const Side& sd : sides)
     {
-        if(gate == &exitGate) { break; }
+        if (gate == &exitGate)
+        {
+            break;
+        }
         const float d = glm::dot(sd.normal, torso) - sd.dist;
-        if(d < -kCross || za::fabs(d) >= nearest || !triggerActive(EDICT_NUM(sd.trigger)) ||
-           !bodyFitsGateAt(ent, sd, a))
+        if (d < -kCross || za::fabs(d) >= nearest || !triggerActive(EDICT_NUM(sd.trigger)) || !bodyFitsGateAt(ent, sd, a))
         {
             continue;
         }
@@ -540,52 +580,67 @@ extern "C" int VR_PortalBodyMove(edict_t* ent, const float* start, const float* 
         // gate's side turned the other way) walking into that face. (Any torso behind a plane walking back out of it
         // was taken for that, and a player half through a gate in a wall, not carried yet, could not back out of it:
         // he stood frozen in the wall, archive/ROUND21.md "Teleporters: shooting yourself, stuck behind a gate".)
-        if(d < 0.f && glm::dot(sd.normal, b - a) > 0.f && inFrontOfOpposite(sd, torso)) { continue; }
+        if (d < 0.f && glm::dot(sd.normal, b - a) > 0.f && inFrontOfOpposite(sd, torso))
+        {
+            continue;
+        }
         nearest = za::fabs(d);
-        gate = &sd;
+        gate    = &sd;
     }
-    if(!gate) { return 0; }
-    const Side& sd = *gate;
-    float limit = 1.f;
-    if(!bodyFitsGateAt(ent, sd, b))
+    if (!gate)
+    {
+        return 0;
+    }
+    const Side& sd    = *gate;
+    float       limit = 1.f;
+    if (!bodyFitsGateAt(ent, sd, b))
     {
         float lo = 0.f, hi = 1.f;
-        for(int i = 0; i < 24; i++)
+        for (int i = 0; i < 24; i++)
         {
             const float mid = (lo + hi) * 0.5f;
-            if(bodyFitsGateAt(ent, sd, glm::mix(a, b, mid))) { lo = mid; }
-            else { hi = mid; }
+            if (bodyFitsGateAt(ent, sd, glm::mix(a, b, mid)))
+            {
+                lo = mid;
+            }
+            else
+            {
+                hi = mid;
+            }
         }
         limit = lo;
     }
     const glm::vec3 stop = glm::mix(a, b, limit);
-    vec3_t boxLo, boxHi;
-    if(!VR_HullMoveBox(ent, mins, maxs, boxLo, boxHi))
+    vec3_t          boxLo, boxHi;
+    if (!VR_HullMoveBox(ent, mins, maxs, boxLo, boxHi))
     {
         VectorCopy(mins, boxLo);
         VectorCopy(maxs, boxHi);
     }
-    vec3_t from{a.x, a.y, a.z}, to{stop.x, stop.y, stop.z};
-    float sourcePlane[4]{sd.normal.x, sd.normal.y, sd.normal.z, sd.dist};
-    trace_t source = SV_MovePortalHalf(from, boxLo, boxHi, to, type, ent, sourcePlane);
-    const glm::vec3 ahead = sd.turn * -sd.normal;
-    const float destPlane[4]{ahead.x, ahead.y, ahead.z, glm::dot(ahead, sd.to)};
-    trace_t dest = destHalf(sd, carried(sd, a), carried(sd, stop), boxLo, boxHi, type, ent, destPlane);
-    const bool destHit = dest.fraction < source.fraction;
-    *trace = destHit ? dest : source;
-    if(destHit)
+    vec3_t          from{a.x, a.y, a.z}, to{stop.x, stop.y, stop.z};
+    float           sourcePlane[4]{sd.normal.x, sd.normal.y, sd.normal.z, sd.dist};
+    trace_t         source = SV_MovePortalHalf(from, boxLo, boxHi, to, type, ent, sourcePlane);
+    const glm::vec3 ahead  = sd.turn * -sd.normal;
+    const float     destPlane[4]{ahead.x, ahead.y, ahead.z, glm::dot(ahead, sd.to)};
+    trace_t         dest    = destHalf(sd, carried(sd, a), carried(sd, stop), boxLo, boxHi, type, ent, destPlane);
+    const bool      destHit = dest.fraction < source.fraction;
+    *trace                  = destHit ? dest : source;
+    if (destHit)
     {
         const glm::vec3 normal = glm::transpose(sd.turn) * vec(dest.plane.normal);
         setVec(trace->plane.normal, normal);
         trace->plane.dist = dest.plane.dist - glm::dot(vec(dest.plane.normal), sd.to) + glm::dot(normal, sd.from);
     }
     trace->startsolid = source.startsolid || dest.startsolid;
-    trace->allsolid = source.allsolid || dest.allsolid;
+    trace->allsolid   = source.allsolid || dest.allsolid;
     trace->fraction *= limit;
-    if(limit < 1.f && trace->fraction >= limit && !trace->startsolid)
+    if (limit < 1.f && trace->fraction >= limit && !trace->startsolid)
     {
         const glm::vec3 tangent = (b - a) - sd.normal * glm::dot(sd.normal, b - a);
-        if(glm::length(tangent) > 1e-6f) { setVec(trace->plane.normal, -glm::normalize(tangent)); }
+        if (glm::length(tangent) > 1e-6f)
+        {
+            setVec(trace->plane.normal, -glm::normalize(tangent));
+        }
         trace->ent = qcvm->edicts;
     }
     setVec(trace->endpos, glm::mix(a, b, trace->fraction));
@@ -594,11 +649,17 @@ extern "C" int VR_PortalBodyMove(edict_t* ent, const float* start, const float* 
 
 namespace qvr::portals
 {
-trace_t destHalf(const detail::Side& sd, const glm::vec3& from, const glm::vec3& to, const float* lo, const float* hi, int type,
-    edict_t* ent, const float* plane)
+trace_t destHalf(const detail::Side& sd,
+                 const glm::vec3&    from,
+                 const glm::vec3&    to,
+                 const float*        lo,
+                 const float*        hi,
+                 int                 type,
+                 edict_t*            ent,
+                 const float*        plane)
 {
     glm::vec3 boundLo{1e9f}, boundHi{-1e9f};
-    for(int c = 0; c < 8; c++)
+    for (int c = 0; c < 8; c++)
     {
         const glm::vec3 p = sd.turn * glm::vec3{(c & 1) ? hi[0] : lo[0], (c & 2) ? hi[1] : lo[1], (c & 4) ? hi[2] : lo[2]};
         boundLo = glm::min(boundLo, p);
@@ -606,18 +667,28 @@ trace_t destHalf(const detail::Side& sd, const glm::vec3& from, const glm::vec3&
     }
     vec3_t a{from.x, from.y, from.z}, b{to.x, to.y, to.z};
     vec3_t mins{boundLo.x, boundLo.y, boundLo.z}, maxs{boundHi.x, boundHi.y, boundHi.z};
-    bool square = true; // a whole number of right angles: that bound is the box
-    for(int axis = 0; axis < 3; axis++)
+    bool   square = true; // a whole number of right angles: that bound is the box
+    for (int axis = 0; axis < 3; axis++)
     {
         const glm::vec3 column = glm::abs(sd.turn[axis]);
         square &= za::max(column.x, za::max(column.y, column.z)) > 0.9999f;
     }
-    if(square)
+    if (square)
     {
         return SV_MovePortalHalf(a, mins, maxs, b, type, ent, plane);
     }
-    const float turned[12]{sd.turn[0].x, sd.turn[0].y, sd.turn[0].z, sd.turn[1].x, sd.turn[1].y, sd.turn[1].z,
-        sd.turn[2].x, sd.turn[2].y, sd.turn[2].z, (hi[0] - lo[0]) * 0.5f, (hi[1] - lo[1]) * 0.5f, (hi[2] - lo[2]) * 0.5f};
+    const float turned[12]{sd.turn[0].x,
+                           sd.turn[0].y,
+                           sd.turn[0].z,
+                           sd.turn[1].x,
+                           sd.turn[1].y,
+                           sd.turn[1].z,
+                           sd.turn[2].x,
+                           sd.turn[2].y,
+                           sd.turn[2].z,
+                           (hi[0] - lo[0]) * 0.5f,
+                           (hi[1] - lo[1]) * 0.5f,
+                           (hi[2] - lo[2]) * 0.5f};
     return SV_MovePortalTurned(a, mins, maxs, b, type, ent, plane, turned);
 }
 
@@ -627,43 +698,55 @@ testkit::Tally turnedTally; // vr_portals_turned_test's
 }
 
 // vr_portals_turned_test start | at <label> <x> <y> <most> | past <label> <x> <y> <yaw> <least> | end
-// (Misc/quakevr/teleporters/turned_exit_test.sh): "at": the player is within <most> units of x y; "past": at least <least>
-// units along yaw beyond x y. "end" prints "vr_portals_turned_test: N passed, M failed".
+// (Misc/quakevr/teleporters/turned_exit_test.sh): "at": the player is within <most> units of x y; "past": at least
+// <least> units along yaw beyond x y. "end" prints "vr_portals_turned_test: N passed, M failed".
 void turnedTest_f()
 {
     constexpr const char* name = "vr_portals_turned_test";
-    const char* step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    if(!ZA_STRCMP(step, "start"))
+    const char*           step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    if (!ZA_STRCMP(step, "start"))
     {
         turnedTally.reset();
         return;
     }
-    if(!ZA_STRCMP(step, "end"))
+    if (!ZA_STRCMP(step, "end"))
     {
         turnedTally.verdict(name);
         return;
     }
     edict_t* const player = sv.active ? progs::playerEdict() : nullptr;
-    if(!player || Cmd_Argc() < 6)
+    if (!player || Cmd_Argc() < 6)
     {
         turnedTally.check(false, name, "no player, or too few arguments");
         return;
     }
     const glm::vec2 at{player->v.origin[0], player->v.origin[1]};
     const glm::vec2 point{Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
-    if(!ZA_STRCMP(step, "at"))
+    if (!ZA_STRCMP(step, "at"))
     {
         const float off = glm::distance(at, point);
-        Con_Printf("%s: %s: the player at %.1f %.1f, %.1f units from %.1f %.1f\n", name, Cmd_Argv(2), static_cast<double>(at.x),
-            static_cast<double>(at.y), static_cast<double>(off), static_cast<double>(point.x), static_cast<double>(point.y));
+        Con_Printf("%s: %s: the player at %.1f %.1f, %.1f units from %.1f %.1f\n",
+                   name,
+                   Cmd_Argv(2),
+                   static_cast<double>(at.x),
+                   static_cast<double>(at.y),
+                   static_cast<double>(off),
+                   static_cast<double>(point.x),
+                   static_cast<double>(point.y));
         turnedTally.check(off <= Q_atof(Cmd_Argv(5)), name, va("%s: not there", Cmd_Argv(2)));
     }
-    else if(!ZA_STRCMP(step, "past") && Cmd_Argc() > 6)
+    else if (!ZA_STRCMP(step, "past") && Cmd_Argc() > 6)
     {
-        const float yaw = glm::radians(Q_atof(Cmd_Argv(5)));
+        const float yaw   = glm::radians(Q_atof(Cmd_Argv(5)));
         const float along = glm::dot(at - point, glm::vec2{ZA_MATH_COSF(yaw), ZA_MATH_SINF(yaw)});
-        Con_Printf("%s: %s: the player at %.1f %.1f, %.1f units beyond %.1f %.1f\n", name, Cmd_Argv(2), static_cast<double>(at.x),
-            static_cast<double>(at.y), static_cast<double>(along), static_cast<double>(point.x), static_cast<double>(point.y));
+        Con_Printf("%s: %s: the player at %.1f %.1f, %.1f units beyond %.1f %.1f\n",
+                   name,
+                   Cmd_Argv(2),
+                   static_cast<double>(at.x),
+                   static_cast<double>(at.y),
+                   static_cast<double>(along),
+                   static_cast<double>(point.x),
+                   static_cast<double>(point.y));
         turnedTally.check(along >= Q_atof(Cmd_Argv(6)), name, va("%s: not through", Cmd_Argv(2)));
     }
 }
@@ -674,31 +757,31 @@ void turnedTest_f()
 extern "C" void VR_PortalClientCross(edict_t* ent)
 {
     using namespace qvr::portals;
-    if(!walkOn())
+    if (!walkOn())
     {
         return;
     }
-    if(!current())
+    if (!current())
     {
         build();
     }
     const int num = NUM_FOR_EDICT(ent) - 1;
-    if(sides.empty() || num < 0 || num >= MAX_SCOREBOARD || ent->v.health <= 0.f)
+    if (sides.empty() || num < 0 || num >= MAX_SCOREBOARD || ent->v.health <= 0.f)
     {
         return;
     }
     ClientState& cs = crossingState(ent);
-    if(cs.leavingSide >= 0 && cs.leavingSide < static_cast<int>(sides.size()))
+    if (cs.leavingSide >= 0 && cs.leavingSide < static_cast<int>(sides.size()))
     {
-        const int index = cs.leavingSide;
+        const int  index    = cs.leavingSide;
         const Side exitGate = reverseSide(sides[index]);
-        if(glm::dot(exitGate.normal, torsoOf(ent)) < exitGate.dist && crossFits(ent, exitGate, vec(ent->v.origin)))
+        if (glm::dot(exitGate.normal, torsoOf(ent)) < exitGate.dist && crossFits(ent, exitGate, vec(ent->v.origin)))
         {
             crossPlayer(ent, exitGate, EDICT_NUM(exitGate.trigger), cs, index);
             return;
         }
     }
-    if(cs.crossed == qcvm->time || unstick(ent, cs)) // (one crossing a tick; out of a gate's wall)
+    if (cs.crossed == qcvm->time || unstick(ent, cs)) // (one crossing a tick; out of a gate's wall)
     {
         return;
     }
@@ -706,27 +789,27 @@ extern "C" void VR_PortalClientCross(edict_t* ent)
     // The gate his body stands in the middle of: the side whose plane his torso's middle plane is nearest to (a
     // sheet's two sides: the one his body is in, not the one behind it). Its trigger touched and active, as Quake's
     // teleport would need it.
-    const Side* best = nullptr;
-    float bestD = kCross;
-    for(const Side& sd : sides)
+    const Side* best  = nullptr;
+    float       bestD = kCross;
+    for (const Side& sd : sides)
     {
         const edict_t* trig = EDICT_NUM(sd.trigger);
-        if(!triggerActive(trig) || !overlaps(ent, trig))
+        if (!triggerActive(trig) || !overlaps(ent, trig))
         {
             continue;
         }
         const float d = glm::dot(sd.normal, torso) - sd.dist;
         // A thick two-sided sheet has another face behind this one. Being behind that opposite face is not entry:
         // the body must move into this face, rather than away from it or merely jump in front of the sheet.
-        if(d > 0.f || za::fabs(d) >= bestD || glm::dot(sd.normal, vec(ent->v.velocity)) >= 0.f ||
-           !onGate(sd, torso - sd.normal * d, kAperture) || !crossFits(ent, sd, vec(ent->v.origin)))
+        if (d > 0.f || za::fabs(d) >= bestD || glm::dot(sd.normal, vec(ent->v.velocity)) >= 0.f ||
+            !onGate(sd, torso - sd.normal * d, kAperture) || !crossFits(ent, sd, vec(ent->v.origin)))
         {
             continue;
         }
-        best = &sd;
+        best  = &sd;
         bestD = za::fabs(d);
     }
-    if(!best)
+    if (!best)
     {
         return;
     }
@@ -744,31 +827,44 @@ namespace qvr::portals
 void stuck_f()
 {
     edict_t* ent = progs::playerEdict();
-    if(!ent || !enabled())
+    if (!ent || !enabled())
     {
         Con_Printf("portal stuck: no server, or teleporters off\n");
         return;
     }
     progs::ServerVm serverVm;
-    if(!current()) { build(); }
-    vec3_t o{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
-    const trace_t tr = SV_Move(o, ent->v.mins, ent->v.maxs, o, MOVE_NOMONSTERS, ent);
-    const glm::vec3 torso = torsoOf(ent);
-    int nearest = -1;
-    float nearestD = 1e9f;
-    for(int i = 0; i < static_cast<int>(sides.size()); i++)
+    if (!current())
+    {
+        build();
+    }
+    vec3_t          o{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
+    const trace_t   tr       = SV_Move(o, ent->v.mins, ent->v.maxs, o, MOVE_NOMONSTERS, ent);
+    const glm::vec3 torso    = torsoOf(ent);
+    int             nearest  = -1;
+    float           nearestD = 1e9f;
+    for (int i = 0; i < static_cast<int>(sides.size()); i++)
     {
         const Side& sd = sides[static_cast<za::SizeT>(i)];
-        const float d = glm::dot(sd.normal, torso) - sd.dist;
-        if(za::fabs(d) < za::fabs(nearestD) && onGate(sd, torso - sd.normal * d, 16.f)) { nearest = i; nearestD = d; }
+        const float d  = glm::dot(sd.normal, torso) - sd.dist;
+        if (za::fabs(d) < za::fabs(nearestD) && onGate(sd, torso - sd.normal * d, 16.f))
+        {
+            nearest  = i;
+            nearestD = d;
+        }
     }
-    Con_Printf("portal stuck: %d at %.1f %.1f %.1f, side %d torso %.1f, unstuck %d\n", tr.startsolid ? 1 : 0, o[0], o[1],
-        o[2], nearest, nearest >= 0 ? nearestD : 0.f, unstuckCount);
+    Con_Printf("portal stuck: %d at %.1f %.1f %.1f, side %d torso %.1f, unstuck %d\n",
+               tr.startsolid ? 1 : 0,
+               o[0],
+               o[1],
+               o[2],
+               nearest,
+               nearest >= 0 ? nearestD : 0.f,
+               unstuckCount);
 }
 
 void monsterCrossings(int& walked, int& teleported)
 {
-    walked = monsterCarries;
+    walked     = monsterCarries;
     teleported = monsterTeleports;
 }
 
@@ -781,43 +877,48 @@ void monsterCrossings(int& walked, int& teleported)
 // `pwt|...` line a trial, a summary, the verdict line (archive/ROUND25.md, "Seamless teleporters: dm5, monsters").
 struct WalkTest
 {
-    za::String name;
-    bool armed = false, active = false;
-    int lanes = 5, angles = 5, speeds = 4;
+    za::String      name;
+    bool            armed = false, active = false;
+    int             lanes = 5, angles = 5, speeds = 4;
     za::Vector<int> gateSides;
-    int trial = -1, carriesAt = 0, side = -1;
-    double since = 0.0;
-    glm::vec3 dir{0.f}, lastOrigin{0.f};
-    float speed = 0.f, angle = 0.f, lane = 0.f;
-    bool roomy = true; // the trial's line leaves the box room in the opening (else the frame may stop it: not failed)
-    int passed = 0, walkedThrough = 0, blocked = 0, framed = 0, jumped = 0, skipped = 0;
+    int             trial = -1, carriesAt = 0, side = -1;
+    double          since = 0.0;
+    glm::vec3       dir{0.f}, lastOrigin{0.f};
+    float           speed = 0.f, angle = 0.f, lane = 0.f;
+    bool roomy  = true; // the trial's line leaves the box room in the opening (else the frame may stop it: not failed)
+    int  passed = 0, walkedThrough = 0, blocked = 0, framed = 0, jumped = 0, skipped = 0;
 };
 WalkTest walkTest;
 
 void walkTest_f()
 {
-    if(Cmd_Argc() < 2 || !sv.active || !enabled())
+    if (Cmd_Argc() < 2 || !sv.active || !enabled())
     {
         Con_Printf("vr_portals_walktest <name> [lanes 5] [angles 5] [speeds 4]\n");
         return;
     }
     const progs::ServerVm serverVm;
-    if(!current()) { build(); }
-    walkTest = WalkTest{};
-    walkTest.name = Cmd_Argv(1);
-    walkTest.lanes = Cmd_Argc() > 2 ? za::max(atoi(Cmd_Argv(2)), 1) : 5;
+    if (!current())
+    {
+        build();
+    }
+    walkTest        = WalkTest{};
+    walkTest.name   = Cmd_Argv(1);
+    walkTest.lanes  = Cmd_Argc() > 2 ? za::max(atoi(Cmd_Argv(2)), 1) : 5;
     walkTest.angles = Cmd_Argc() > 3 ? za::max(atoi(Cmd_Argv(3)), 1) : 5;
     walkTest.speeds = Cmd_Argc() > 4 ? za::max(atoi(Cmd_Argv(4)), 1) : 4;
-    for(int i = 0; i < static_cast<int>(sides.size()); i++)
+    for (int i = 0; i < static_cast<int>(sides.size()); i++)
     {
-        if(za::fabs(sides[static_cast<za::SizeT>(i)].normal.z) < 0.3f)
+        if (za::fabs(sides[static_cast<za::SizeT>(i)].normal.z) < 0.3f)
         {
             walkTest.gateSides.pushBack(i);
         }
     }
     walkTest.armed = true;
-    Con_Printf("vr_portals_walktest %s: %d sides, %d trials each\n", walkTest.name.cStr(),
-        static_cast<int>(walkTest.gateSides.size()), walkTest.lanes * walkTest.angles * walkTest.speeds);
+    Con_Printf("vr_portals_walktest %s: %d sides, %d trials each\n",
+               walkTest.name.cStr(),
+               static_cast<int>(walkTest.gateSides.size()),
+               walkTest.lanes * walkTest.angles * walkTest.speeds);
 }
 
 namespace detail
@@ -829,50 +930,57 @@ namespace detail
 
 void walkTestStart(edict_t* ent)
 {
-    WalkTest& t = walkTest;
+    WalkTest& t       = walkTest;
     const int perSide = t.lanes * t.angles * t.speeds;
-    t.side = t.gateSides[static_cast<za::SizeT>(t.trial / perSide)];
-    const Side& sd = sides[static_cast<za::SizeT>(t.side)];
-    const int k = t.trial % perSide;
-    t.lane = spreadOf(k / (t.angles * t.speeds), t.lanes, -0.85f, 0.85f);
-    t.angle = t.angles > 1 ? spreadOf((k / t.speeds) % t.angles, t.angles, -50.f, 50.f) : 0.f;
-    t.speed = spreadOf(k % t.speeds, t.speeds, 120.f, 450.f);
+    t.side            = t.gateSides[static_cast<za::SizeT>(t.trial / perSide)];
+    const Side& sd    = sides[static_cast<za::SizeT>(t.side)];
+    const int   k     = t.trial % perSide;
+    t.lane            = spreadOf(k / (t.angles * t.speeds), t.lanes, -0.85f, 0.85f);
+    t.angle           = t.angles > 1 ? spreadOf((k / t.speeds) % t.angles, t.angles, -50.f, 50.f) : 0.f;
+    t.speed           = spreadOf(k % t.speeds, t.speeds, 120.f, 450.f);
     const glm::vec3 n = glm::normalize(glm::vec3{sd.normal.x, sd.normal.y, 0.f});
     const glm::vec3 across{-n.y, n.x, 0.f};
-    const float half = 0.5f * za::fabs(glm::dot(sd.maxs - sd.mins, across));
+    const float     half   = 0.5f * za::fabs(glm::dot(sd.maxs - sd.mins, across));
     const glm::vec3 middle = 0.5f * (sd.mins + sd.maxs);
-    const glm::vec3 meet = middle + across * (t.lane * half);
-    vec3_t lo, hi;
-    if(!VR_HullMoveBox(ent, ent->v.mins, ent->v.maxs, lo, hi))
+    const glm::vec3 meet   = middle + across * (t.lane * half);
+    vec3_t          lo, hi;
+    if (!VR_HullMoveBox(ent, ent->v.mins, ent->v.maxs, lo, hi))
     {
         VectorCopy(ent->v.mins, lo);
         VectorCopy(ent->v.maxs, hi);
     }
-    t.roomy = za::fabs(t.lane) * half + 0.5f * (hi[0] - lo[0]) <= half + 0.5f;
+    t.roomy       = za::fabs(t.lane) * half + 0.5f * (hi[0] - lo[0]) <= half + 0.5f;
     const float a = glm::radians(t.angle);
-    t.dir = glm::vec3{-n.x * glm::cos(a) + n.y * glm::sin(a), -n.x * glm::sin(a) - n.y * glm::cos(a), 0.f};
+    t.dir         = glm::vec3{-n.x * glm::cos(a) + n.y * glm::sin(a), -n.x * glm::sin(a) - n.y * glm::cos(a), 0.f};
     // (The torso's line meets the plane at `meet`: the feet start 64 units back along it, dropped onto the floor.)
     const glm::vec3 torsoUp{0.f, 0.f, 0.5f * (ent->v.mins[2] + ent->v.maxs[2])};
     const glm::vec3 above = meet - t.dir * (64.f / za::max(glm::dot(-t.dir, n), 0.2f)) - torsoUp;
-    vec3_t start{above.x, above.y, above.z}, end{above.x, above.y, above.z - 256.f};
-    const trace_t down = SV_Move(start, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
-    if(down.startsolid || down.allsolid || down.fraction >= 1.f)
+    vec3_t          start{above.x, above.y, above.z}, end{above.x, above.y, above.z - 256.f};
+    const trace_t   down = SV_Move(start, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
+    if (down.startsolid || down.allsolid || down.fraction >= 1.f)
     {
-        Con_Printf("pwt|side %d|lane %.2f|angle %.0f|speed %.0f|skipped (%s at %.0f %.0f %.0f)\n", t.side, t.lane, t.angle,
-            t.speed, down.fraction >= 1.f ? "no floor" : "in a wall", above.x, above.y, above.z);
+        Con_Printf("pwt|side %d|lane %.2f|angle %.0f|speed %.0f|skipped (%s at %.0f %.0f %.0f)\n",
+                   t.side,
+                   t.lane,
+                   t.angle,
+                   t.speed,
+                   down.fraction >= 1.f ? "no floor" : "in a wall",
+                   above.x,
+                   above.y,
+                   above.z);
         ++t.skipped;
         return;
     }
     ClientState& cs = crossingState(ent);
-    cs.leavingSide = -1;
-    cs.crossed = -1e9;
+    cs.leavingSide  = -1;
+    cs.crossed      = -1e9;
     VectorCopy(down.endpos, ent->v.origin);
     VectorCopy(down.endpos, ent->v.oldorigin);
     setVec(ent->v.velocity, t.dir * t.speed);
     SV_LinkEdict(ent, false); // (no touches: the next move's)
-    t.active = true;
-    t.since = qcvm->time;
-    t.carriesAt = playerCarries;
+    t.active     = true;
+    t.since      = qcvm->time;
+    t.carriesAt  = playerCarries;
     t.lastOrigin = vec(ent->v.origin);
 }
 
@@ -881,8 +989,13 @@ void walkTestEnd(const char* outcome, int& count)
     WalkTest& t = walkTest;
     ++count;
     t.active = false;
-    Con_Printf("pwt|side %d|lane %.2f|angle %.0f|speed %.0f|%s %.2f s\n", t.side, t.lane, t.angle, t.speed, outcome,
-        qcvm->time - t.since);
+    Con_Printf("pwt|side %d|lane %.2f|angle %.0f|speed %.0f|%s %.2f s\n",
+               t.side,
+               t.lane,
+               t.angle,
+               t.speed,
+               outcome,
+               qcvm->time - t.since);
 }
 } // namespace detail
 
@@ -890,45 +1003,53 @@ void walkTestEnd(const char* outcome, int& count)
 void walkTestTick(edict_t* ent)
 {
     WalkTest& t = walkTest;
-    if(!t.armed || NUM_FOR_EDICT(ent) != 1)
+    if (!t.armed || NUM_FOR_EDICT(ent) != 1)
     {
         return;
     }
     const int total = static_cast<int>(t.gateSides.size()) * t.lanes * t.angles * t.speeds;
-    if(!t.active)
+    if (!t.active)
     {
-        if(++t.trial >= total)
+        if (++t.trial >= total)
         {
             t.armed = false;
             VectorCopy(vec3_origin, ent->v.velocity);
-            Con_Printf("walktest %s: %d trials (%d skipped): %d carried, %d walked through, %d blocked, %d jumped; %d stopped "
-                       "by the frame (not counted: the box wider than the room its line left)\n",
-                t.name.cStr(), total, t.skipped, t.passed, t.walkedThrough, t.blocked, t.jumped, t.framed);
+            Con_Printf(
+                "walktest %s: %d trials (%d skipped): %d carried, %d walked through, %d blocked, %d jumped; %d stopped "
+                "by the frame (not counted: the box wider than the room its line left)\n",
+                t.name.cStr(),
+                total,
+                t.skipped,
+                t.passed,
+                t.walkedThrough,
+                t.blocked,
+                t.jumped,
+                t.framed);
             testkit::verdict(t.name.cStr(), t.passed, t.walkedThrough + t.blocked + t.jumped);
             return;
         }
         walkTestStart(ent);
         return;
     }
-    const Side& sd = sides[static_cast<za::SizeT>(t.side)];
+    const Side&     sd     = sides[static_cast<za::SizeT>(t.side)];
     const glm::vec3 origin = vec(ent->v.origin);
-    const bool jump = glm::length(origin - t.lastOrigin) > 64.f;
-    t.lastOrigin = origin;
-    if(playerCarries != t.carriesAt)
+    const bool      jump   = glm::length(origin - t.lastOrigin) > 64.f;
+    t.lastOrigin           = origin;
+    if (playerCarries != t.carriesAt)
     {
         walkTestEnd("carried", t.passed);
     }
-    else if(jump)
+    else if (jump)
     {
         walkTestEnd("JUMPED (teleported, not carried)", t.jumped);
     }
-    else if(glm::dot(sd.normal, torsoOf(ent)) - sd.dist < -40.f)
+    else if (glm::dot(sd.normal, torsoOf(ent)) - sd.dist < -40.f)
     {
         walkTestEnd("WALKED THROUGH", t.walkedThrough);
     }
-    else if(qcvm->time - t.since > 3.0)
+    else if (qcvm->time - t.since > 3.0)
     {
-        if(t.roomy)
+        if (t.roomy)
         {
             walkTestEnd("BLOCKED", t.blocked);
         }
@@ -939,12 +1060,12 @@ void walkTestTick(edict_t* ent)
     }
     else
     {
-        const glm::vec3 v = t.dir * t.speed;
+        const glm::vec3 v  = t.dir * t.speed;
         ent->v.velocity[0] = v.x;
         ent->v.velocity[1] = v.y;
         VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     }
-    if(!t.active)
+    if (!t.active)
     {
         VectorCopy(vec3_origin, ent->v.velocity);
     }
@@ -964,25 +1085,25 @@ extern "C" void VR_PortalWalkTestTick(edict_t* ent)
 extern "C" int VR_PortalLerpFrom(const float older[3], const float newer[3], float from[3], float* yaw)
 {
     using namespace qvr::portals;
-    if(!walkOn() || !current())
+    if (!walkOn() || !current())
     {
         return 0;
     }
     const glm::vec3 o = vec(older), n = vec(newer);
-    float best = kStraddle * 2.f;
-    for(const Side& entry : sides)
+    float           best = kStraddle * 2.f;
+    for (const Side& entry : sides)
     {
-        for(int back = 0; back < 2; back++)
+        for (int back = 0; back < 2; back++)
         {
-            const Side sd = back ? reverseSide(entry) : entry;
-            const float d = glm::dot(sd.normal, o) - sd.dist;
-            if(za::fabs(d) >= kStraddle || !onGate(sd, o - sd.normal * d, kStraddle))
+            const Side  sd = back ? reverseSide(entry) : entry;
+            const float d  = glm::dot(sd.normal, o) - sd.dist;
+            if (za::fabs(d) >= kStraddle || !onGate(sd, o - sd.normal * d, kStraddle))
             {
                 continue;
             }
-            const glm::vec3 c = carried(sd, o);
-            const float miss = glm::distance(c, n);
-            if(miss < best)
+            const glm::vec3 c    = carried(sd, o);
+            const float     miss = glm::distance(c, n);
+            if (miss < best)
             {
                 best = miss;
                 setVec(from, c);
@@ -998,12 +1119,24 @@ namespace qvr::portals
 
 glm::vec3 aiMap(int gate, const glm::vec3& value, bool direction)
 {
-    if(!walkOn() || !vr_portals_ai.value) { return value; }
-    if(!current()) { build(); }
-    if(gate <= 0 || gate > 2 * static_cast<int>(sides.size())) { return value; }
-    const int count = static_cast<int>(sides.size());
-    const Side sd = gate <= count ? sides[gate - 1] : reverseSide(sides[gate - count - 1]);
-    if(!triggerActive(EDICT_NUM(sd.trigger))) { return value; }
+    if (!walkOn() || !vr_portals_ai.value)
+    {
+        return value;
+    }
+    if (!current())
+    {
+        build();
+    }
+    if (gate <= 0 || gate > 2 * static_cast<int>(sides.size()))
+    {
+        return value;
+    }
+    const int  count = static_cast<int>(sides.size());
+    const Side sd    = gate <= count ? sides[gate - 1] : reverseSide(sides[gate - count - 1]);
+    if (!triggerActive(EDICT_NUM(sd.trigger)))
+    {
+        return value;
+    }
     const Side inverse = reverseSide(sd);
     return direction ? inverse.turn * value : carried(inverse, value);
 }
@@ -1015,17 +1148,17 @@ bool teleporterOpen(const edict_s* trigger)
 
 bool teleporterWalked(int trigger)
 {
-    if(!walkOn() || vr_portals_monsters.value <= 0.f)
+    if (!walkOn() || vr_portals_monsters.value <= 0.f)
     {
         return false;
     }
-    if(!current())
+    if (!current())
     {
         build();
     }
-    for(const Side& sd : sides)
+    for (const Side& sd : sides)
     {
-        if(sd.trigger == trigger) // (every gate, paired or not)
+        if (sd.trigger == trigger) // (every gate, paired or not)
         {
             return true;
         }
@@ -1035,13 +1168,13 @@ bool teleporterWalked(int trigger)
 
 bool teleporterPaired(int trigger)
 {
-    if(!current())
+    if (!current())
     {
         build();
     }
-    for(const Side& sd : sides)
+    for (const Side& sd : sides)
     {
-        if(sd.trigger == trigger && sd.paired)
+        if (sd.trigger == trigger && sd.paired)
         {
             return true;
         }
@@ -1053,8 +1186,14 @@ bool teleporterPaired(int trigger)
 // their exits.
 int aiGateCount()
 {
-    if(!walkOn() || !vr_portals_ai.value) { return 0; }
-    if(!current()) { build(); }
+    if (!walkOn() || !vr_portals_ai.value)
+    {
+        return 0;
+    }
+    if (!current())
+    {
+        build();
+    }
     return static_cast<int>(sides.size());
 }
 
@@ -1064,7 +1203,10 @@ namespace detail
 [[nodiscard]] bool aiGateSide(int gate, Side& out)
 {
     const int count = aiGateCount();
-    if(gate <= 0 || gate > 2 * count) { return false; }
+    if (gate <= 0 || gate > 2 * count)
+    {
+        return false;
+    }
     out = gate <= count ? sides[gate - 1] : reverseSide(sides[gate - count - 1]);
     return true;
 }
@@ -1073,19 +1215,31 @@ namespace detail
 int aiGateFlags(int gate)
 {
     Side sd;
-    if(!aiGateSide(gate, sd)) { return 0; }
-    const int count = static_cast<int>(sides.size());
-    const edict_t* trig = EDICT_NUM(sd.trigger);
-    if(!triggerActive(trig)) { return 0; }
+    if (!aiGateSide(gate, sd))
+    {
+        return 0;
+    }
+    const int      count = static_cast<int>(sides.size());
+    const edict_t* trig  = EDICT_NUM(sd.trigger);
+    if (!triggerActive(trig))
+    {
+        return 0;
+    }
     int flags = 1;
-    if(!sd.paired) { return flags; }
+    if (!sd.paired)
+    {
+        return flags;
+    }
     flags |= 2;
     // The face a monster walks into: this side's own, or (an exit) its pair's, which carries it back.
     const int face = gate <= count ? gate - 1 : sd.pair;
-    if(face < 0 || face >= count) { return flags; }
+    if (face < 0 || face >= count)
+    {
+        return flags;
+    }
     const edict_t* faceTrig = EDICT_NUM(sides[face].trigger);
-    if(vr_portals_monsters.value > 0.f && sides[face].paired && triggerActive(faceTrig) &&
-       !(static_cast<int>(faceTrig->v.spawnflags) & 1))
+    if (vr_portals_monsters.value > 0.f && sides[face].paired && triggerActive(faceTrig) &&
+        !(static_cast<int>(faceTrig->v.spawnflags) & 1))
     {
         flags |= 4;
     }
@@ -1095,59 +1249,100 @@ int aiGateFlags(int gate)
 int aiGateFace(int gate)
 {
     Side sd;
-    if(!aiGateSide(gate, sd)) { return 0; }
+    if (!aiGateSide(gate, sd))
+    {
+        return 0;
+    }
     const int count = static_cast<int>(sides.size());
-    if(gate <= count) { return gate; }
+    if (gate <= count)
+    {
+        return gate;
+    }
     return sd.paired && sd.pair >= 0 && sd.pair < count ? sd.pair + 1 : 0;
 }
 
 glm::vec3 aiGateVec(int gate, int what, const glm::vec3& p)
 {
     Side sd;
-    if(!aiGateSide(gate, sd)) { return p; }
-    switch(what)
+    if (!aiGateSide(gate, sd))
     {
-        case 0: return (sd.mins + sd.maxs) * 0.5f;
-        case 1: return sd.normal;
-        case 2: return glm::clamp(p - sd.normal * (glm::dot(sd.normal, p) - sd.dist), sd.mins, sd.maxs);
-        default: return carried(sd, p);
+        return p;
+    }
+    switch (what)
+    {
+        case 0:
+            return (sd.mins + sd.maxs) * 0.5f;
+        case 1:
+            return sd.normal;
+        case 2:
+            return glm::clamp(p - sd.normal * (glm::dot(sd.normal, p) - sd.dist), sd.mins, sd.maxs);
+        default:
+            return carried(sd, p);
     }
 }
 
-int aiImage(edict_t* observer, edict_t* target, const glm::vec3& from, const glm::vec3& point,
-    int gate, glm::vec3& image)
+int aiImage(edict_t* observer, edict_t* target, const glm::vec3& from, const glm::vec3& point, int gate, glm::vec3& image)
 {
     image = point;
-    if(!walkOn() || !vr_portals_ai.value || !target || target->free ||
-       !(static_cast<int>(target->v.flags) & FL_CLIENT) || target->v.health <= 0.f) { return 0; }
-    if(!current()) { build(); }
-    float best = 1e30f;
-    int picked = 0;
-    for(int i = 0; i < 2 * static_cast<int>(sides.size()); i++)
+    if (!walkOn() || !vr_portals_ai.value || !target || target->free ||
+        !(static_cast<int>(target->v.flags) & FL_CLIENT) || target->v.health <= 0.f)
     {
-        if(gate > 0 && gate != i + 1) { continue; }
-        const int count = static_cast<int>(sides.size());
-        const Side sd = i < count ? sides[i] : reverseSide(sides[i - count]);
-        if(!triggerActive(EDICT_NUM(sd.trigger)) || (static_cast<int>(EDICT_NUM(sd.trigger)->v.spawnflags) & 1)) { continue; }
-        const Side inverse = reverseSide(sd);
+        return 0;
+    }
+    if (!current())
+    {
+        build();
+    }
+    float best   = 1e30f;
+    int   picked = 0;
+    for (int i = 0; i < 2 * static_cast<int>(sides.size()); i++)
+    {
+        if (gate > 0 && gate != i + 1)
+        {
+            continue;
+        }
+        const int  count = static_cast<int>(sides.size());
+        const Side sd    = i < count ? sides[i] : reverseSide(sides[i - count]);
+        if (!triggerActive(EDICT_NUM(sd.trigger)) || (static_cast<int>(EDICT_NUM(sd.trigger)->v.spawnflags) & 1))
+        {
+            continue;
+        }
+        const Side      inverse   = reverseSide(sd);
         const glm::vec3 candidate = carried(inverse, point);
-        const float a = glm::dot(sd.normal, from) - sd.dist, b = glm::dot(sd.normal, candidate) - sd.dist;
-        const float distance = glm::distance(from, candidate);
-        if(a <= 0.f || b >= 0.f || distance >= best) { continue; }
+        const float     a = glm::dot(sd.normal, from) - sd.dist, b = glm::dot(sd.normal, candidate) - sd.dist;
+        const float     distance = glm::distance(from, candidate);
+        if (a <= 0.f || b >= 0.f || distance >= best)
+        {
+            continue;
+        }
         const glm::vec3 entry = glm::mix(from, candidate, a / (a - b));
-        if(!onGate(sd, entry, 1.f)) { continue; }
+        if (!onGate(sd, entry, 1.f))
+        {
+            continue;
+        }
         const glm::vec3 exit = carried(sd, entry);
-        const glm::vec3 ray = point - exit;
-        if(glm::length(ray) < 0.01f) { continue; }
+        const glm::vec3 ray  = point - exit;
+        if (glm::length(ray) < 0.01f)
+        {
+            continue;
+        }
         const glm::vec3 farStart = exit + glm::normalize(ray) * 0.05f;
         // Ordinary traces in each room: they cannot accidentally recurse through another gate.
         const trace_t nearTrace = worldtrace::serverLine(from, entry, observer, MOVE_NORMAL);
-        if(nearTrace.startsolid || nearTrace.fraction < 0.999f) { continue; }
+        if (nearTrace.startsolid || nearTrace.fraction < 0.999f)
+        {
+            continue;
+        }
         const trace_t farTrace = worldtrace::serverLine(farStart, point, observer, MOVE_NORMAL);
-        if(farTrace.startsolid || (farTrace.fraction < 0.999f && farTrace.ent != target)) { continue; }
+        if (farTrace.startsolid || (farTrace.fraction < 0.999f && farTrace.ent != target))
+        {
+            continue;
+        }
         // *teleport shimmer reports water at the entry plane; it is not a water boundary.
         // Attack traces keep their ordinary contents checks in the reached room.
-        image = candidate; best = distance; picked = i + 1;
+        image  = candidate;
+        best   = distance;
+        picked = i + 1;
     }
     return picked;
 }
@@ -1156,56 +1351,98 @@ void pullSearchOrigins(const glm::vec3& from, za::Vector<glm::vec3>& out, float 
 {
     out.clear();
     out.pushBack(from);
-    if(!walkOn()) { return; }
-    if(!current()) { build(); }
-    for(const Side& sd : sides)
+    if (!walkOn())
     {
-        if(!triggerActive(EDICT_NUM(sd.trigger)) || (static_cast<int>(EDICT_NUM(sd.trigger)->v.spawnflags) & 1) ||
-           glm::dot(sd.normal, from) - sd.dist < 0.f) { continue; }
+        return;
+    }
+    if (!current())
+    {
+        build();
+    }
+    for (const Side& sd : sides)
+    {
+        if (!triggerActive(EDICT_NUM(sd.trigger)) || (static_cast<int>(EDICT_NUM(sd.trigger)->v.spawnflags) & 1) ||
+            glm::dot(sd.normal, from) - sd.dist < 0.f)
+        {
+            continue;
+        }
         // A gate whose aperture is out of reach takes nothing to the hand (pullImage's line from the hand crosses the
         // aperture within the range): its room is not searched (range < 0: every gate).
-        if(range >= 0.f && glm::distance(nearestPoint(sd, from), from) > range + 1.f) { continue; }
+        if (range >= 0.f && glm::distance(nearestPoint(sd, from), from) > range + 1.f)
+        {
+            continue;
+        }
         out.pushBack(carried(sd, from));
     }
 }
 
 glm::vec3 pullImage(const glm::vec3& from, const glm::vec3& point, int* gate)
 {
-    if(gate) { *gate = 0; }
-    if(!walkOn()) { return point; }
-    if(!current()) { build(); }
+    if (gate)
+    {
+        *gate = 0;
+    }
+    if (!walkOn())
+    {
+        return point;
+    }
+    if (!current())
+    {
+        build();
+    }
     glm::vec3 result = point;
-    float best = 1e30f;
-    for(int i = 0; i < static_cast<int>(sides.size()); ++i)
+    float     best   = 1e30f;
+    for (int i = 0; i < static_cast<int>(sides.size()); ++i)
     {
         const Side& sd = sides[i];
-        if(!triggerActive(EDICT_NUM(sd.trigger)) || (static_cast<int>(EDICT_NUM(sd.trigger)->v.spawnflags) & 1)) { continue; }
+        if (!triggerActive(EDICT_NUM(sd.trigger)) || (static_cast<int>(EDICT_NUM(sd.trigger)->v.spawnflags) & 1))
+        {
+            continue;
+        }
         // Only the inverse point transform is needed here, not reverseSide's eight-corner aperture bounds.
         const glm::vec3 image = glm::transpose(sd.turn) * (point - sd.to) + sd.from;
-        if(vr_prop_query_verify.value && image != carried(reverseSide(sd), point))
+        if (vr_prop_query_verify.value && image != carried(reverseSide(sd), point))
         {
             Sys_Error("portal inverse point transform differs at gate %d", i);
         }
         const float d0 = glm::dot(sd.normal, from) - sd.dist, d1 = glm::dot(sd.normal, image) - sd.dist;
         const float distance = glm::distance(from, image);
-        if(d0 < 0.f || d1 >= 0.f || distance >= best || distance > za::max(1.f, vr_forcegrab_distance.value) * 1.25f) { continue; }
+        if (d0 < 0.f || d1 >= 0.f || distance >= best || distance > za::max(1.f, vr_forcegrab_distance.value) * 1.25f)
+        {
+            continue;
+        }
         const glm::vec3 entry = glm::mix(from, image, d0 / (d0 - d1));
-        if(!onGate(sd, entry, 1.f)) { continue; }
-        const glm::vec3 exit = carried(sd, entry) + glm::normalize(point - carried(sd, entry)) * 0.5f;
-        const trace_t first = worldtrace::serverLine(from, entry);
-        if(first.startsolid || first.fraction < 0.999f) { continue; }
+        if (!onGate(sd, entry, 1.f))
+        {
+            continue;
+        }
+        const glm::vec3 exit  = carried(sd, entry) + glm::normalize(point - carried(sd, entry)) * 0.5f;
+        const trace_t   first = worldtrace::serverLine(from, entry);
+        if (first.startsolid || first.fraction < 0.999f)
+        {
+            continue;
+        }
         const trace_t second = worldtrace::serverLine(exit, point);
-        if(second.startsolid || second.fraction < 0.999f) { continue; }
+        if (second.startsolid || second.fraction < 0.999f)
+        {
+            continue;
+        }
         result = image;
-        best = distance;
-        if(gate) { *gate = i + 1; }
+        best   = distance;
+        if (gate)
+        {
+            *gate = i + 1;
+        }
     }
     return result;
 }
 
 glm::vec3 pullImageSeen(const glm::vec3& from, const glm::vec3& point)
 {
-    if(!walkOn()) { return point; }
+    if (!walkOn())
+    {
+        return point;
+    }
     progs::ServerVm serverVm;
     const glm::vec3 image = pullImage(from, point);
     return image;
@@ -1219,32 +1456,50 @@ extern "C" void VR_PortalPullTarget(edict_t* ent, const float hand[3], int begin
     using namespace qvr::portals;
     const int field = qvr::progs::fields().fg_portal;
     setVec(out, vec(hand));
-    if(field < 0) { return; }
+    if (field < 0)
+    {
+        return;
+    }
     eval_t* state = GetEdictFieldValue(ent, field);
-    if(begin)
+    if (begin)
     {
         int gate = 0;
         pullImage(vec(hand), physics::modelCentre(ent), &gate);
         state->_float = static_cast<float>(gate);
     }
     const int index = static_cast<int>(state->_float) - 1;
-    if(index < 0) { return; }
-    if(!walkOn() || index >= static_cast<int>(sides.size())) { state->_float = -1.f; return; }
+    if (index < 0)
+    {
+        return;
+    }
+    if (!walkOn() || index >= static_cast<int>(sides.size()))
+    {
+        state->_float = -1.f;
+        return;
+    }
     const Side& sd = sides[index];
-    if(!triggerActive(EDICT_NUM(sd.trigger))) { state->_float = -1.f; return; }
-    const Side exit = reverseSide(sd);
-    const glm::vec3 middle = physics::modelCentre(ent);
-    const float distance = glm::dot(exit.normal, middle) - exit.dist;
-    if(distance <= 0.f)
+    if (!triggerActive(EDICT_NUM(sd.trigger)))
+    {
+        state->_float = -1.f;
+        return;
+    }
+    const Side      exit     = reverseSide(sd);
+    const glm::vec3 middle   = physics::modelCentre(ent);
+    const float     distance = glm::dot(exit.normal, middle) - exit.dist;
+    if (distance <= 0.f)
     {
         // A moving hand can pull the trajectory outside the aperture. Drop
         // the object where it is rather than catching it through a wall.
-        if(!onGate(exit, middle - exit.normal * distance, 2.f)) { state->_float = -1.f; return; }
+        if (!onGate(exit, middle - exit.normal * distance, 2.f))
+        {
+            state->_float = -1.f;
+            return;
+        }
         setVec(ent->v.origin, carried(exit, vec(ent->v.origin)));
         setVec(ent->v.oldorigin, vec(ent->v.origin));
         setVec(ent->v.velocity, exit.turn * vec(ent->v.velocity));
         ent->v.angles[YAW] = anglemod(ent->v.angles[YAW] + exit.yaw);
-        state->_float = 0.f;
+        state->_float      = 0.f;
         SV_LinkEdict(ent, false);
         Con_DPrintf("force grab: crossed teleporter %d\n", index + 1);
         return;
@@ -1257,7 +1512,10 @@ namespace qvr::portals
 
 int aiRoute(edict_t* entity)
 {
-    if(!entity || !vr_portals_ai.value) { return 0; }
+    if (!entity || !vr_portals_ai.value)
+    {
+        return 0;
+    }
     const int offset = progs::fields().vr_ai_gate;
     return offset >= 0 ? static_cast<int>(GetEdictFieldValue(entity, offset)->_float) : 0;
 }
@@ -1268,11 +1526,11 @@ int aiRoute(edict_t* entity)
 extern "C" void VR_PortalToss(edict_t* ent)
 {
     using namespace qvr::portals;
-    if(!walkOn())
+    if (!walkOn())
     {
         return;
     }
-    if(!current())
+    if (!current())
     {
         build();
     }
@@ -1280,97 +1538,122 @@ extern "C" void VR_PortalToss(edict_t* ent)
     // model's drawn middle (a rigid body's box is its model's, not its Quake box: physics::modelCentre), else its box's.
     const glm::vec3 mid = physics::modelCentre(ent) - vec(ent->v.origin);
     const glm::vec3 o = vec(ent->v.origin) + mid, v = vec(ent->v.velocity);
-    const bool debug = vr_portals_debug_split.value != 0.f;
-    if(debug)
+    const bool      debug = vr_portals_debug_split.value != 0.f;
+    if (debug)
     {
         Con_Printf("toss %d: middle %.1f %.1f %.1f velocity %.1f %.1f %.1f\n", NUM_FOR_EDICT(ent), o.x, o.y, o.z, v.x, v.y, v.z);
     }
-    if(sides.empty() || glm::dot(v, v) < 1.f)
+    if (sides.empty() || glm::dot(v, v) < 1.f)
     {
         return;
     }
-    const glm::vec3 e = o + v * static_cast<float>(host_frametime);
-    const int count = static_cast<int>(sides.size());
-    const int route = aiRoute(ent);
-    for(int i = -1; i < count; i++)
+    const glm::vec3 e     = o + v * static_cast<float>(host_frametime);
+    const int       count = static_cast<int>(sides.size());
+    const int       route = aiRoute(ent);
+    for (int i = -1; i < count; i++)
     {
-        if(i < 0 && (route <= count || route > 2 * count)) { continue; }
-        const Side sd = i < 0 ? reverseSide(sides[route - count - 1]) : sides[i];
+        if (i < 0 && (route <= count || route > 2 * count))
+        {
+            continue;
+        }
+        const Side  sd = i < 0 ? reverseSide(sides[route - count - 1]) : sides[i];
         const float d0 = glm::dot(sd.normal, o) - sd.dist, d1 = glm::dot(sd.normal, e) - sd.dist;
         // Already past the plane, still straddling it and moving in (a frame it found no room in the destination, or
         // pushed in slowly by Box3D, whose copy at the destination lets it past the wall behind: else it went on
         // into that wall, uncarried): carried now.
         const float halfDepth = 0.5f * glm::dot(glm::abs(sd.normal), vec(ent->v.maxs) - vec(ent->v.mins));
-        const bool behind = d0 < 0.f && d0 > -halfDepth && glm::dot(sd.normal, v) < 0.f;
-        if(!behind && (d0 < 0.f || d1 >= 0.f))
+        const bool  behind    = d0 < 0.f && d0 > -halfDepth && glm::dot(sd.normal, v) < 0.f;
+        if (!behind && (d0 < 0.f || d1 >= 0.f))
         {
             continue;
         }
-        const glm::vec3 c = behind ? o - sd.normal * d0 : o + (e - o) * (d0 / (d0 - d1));
-        edict_t* trig = EDICT_NUM(sd.trigger);
-        if(!onGate(sd, c, 2.f) || !triggerActive(trig) || (static_cast<int>(trig->v.spawnflags) & 1)) // PLAYER_ONLY
+        const glm::vec3 c    = behind ? o - sd.normal * d0 : o + (e - o) * (d0 / (d0 - d1));
+        edict_t*        trig = EDICT_NUM(sd.trigger);
+        if (!onGate(sd, c, 2.f) || !triggerActive(trig) || (static_cast<int>(trig->v.spawnflags) & 1)) // PLAYER_ONLY
         {
             continue;
         }
         // Its middle's way to the plane clear (its box, wider than the gate's brush, would reach the wall behind it).
         const trace_t tr = behind ? trace_t{} : worldtrace::serverLine(o, c, ent);
-        if(!behind && (tr.startsolid || tr.fraction < 1.f))
+        if (!behind && (tr.startsolid || tr.fraction < 1.f))
         {
-            if(debug) { Con_Printf("toss %d: blocked on the way (%.2f)\n", NUM_FOR_EDICT(ent), tr.fraction); }
+            if (debug)
+            {
+                Con_Printf("toss %d: blocked on the way (%.2f)\n", NUM_FOR_EDICT(ent), tr.fraction);
+            }
             continue; // it hits something on the way
         }
         // Its middle carried through (its box's offset kept: it is axis-aligned), a little further on where it does not fit.
         const glm::vec3 dir = sd.turn * v;
-        glm::vec3 to = carried(sd, vec(ent->v.origin));
+        glm::vec3       to  = carried(sd, vec(ent->v.origin));
         // A small thing (a nail, a rocket: its box shallower than its middle's way to the plane) would come out wholly
         // behind the exit's plane, inside the wall there, and strike it: its middle put just out of the plane instead
         // (where its path crossed, carried), the frame's move going on from there.
-        if(!behind && halfDepth < d0)
+        if (!behind && halfDepth < d0)
         {
             const Side out = reverseSide(sd);
-            to = carried(sd, c) + out.normal * (halfDepth + 0.5f) - sd.turn * mid;
+            to             = carried(sd, c) + out.normal * (halfDepth + 0.5f) - sd.turn * mid;
         }
         // Keep the straddling placement. Only its destination half needs to
         // clear the level; the trailing half belongs to the original room.
-        const Side exit = reverseSide(sd);
+        const Side  exit = reverseSide(sd);
         const float plane[4]{exit.normal.x, exit.normal.y, exit.normal.z, exit.dist};
-        vec3_t at{to.x, to.y, to.z};
+        vec3_t      at{to.x, to.y, to.z};
         // Its box turned with it (a gate turning 90 degrees swaps a long box's sides), 4 units in from each face: a prop
         // sliding on the floor rests on it (its Quake box a little round its model, under the floor), not a wall in the way.
         glm::vec3 lo{1e9f}, hi{-1e9f};
-        for(int c = 0; c < 8; c++)
+        for (int c = 0; c < 8; c++)
         {
             const glm::vec3 p = sd.turn * glm::vec3{(c & 1) ? ent->v.maxs[0] : ent->v.mins[0],
-                (c & 2) ? ent->v.maxs[1] : ent->v.mins[1], (c & 4) ? ent->v.maxs[2] : ent->v.mins[2]};
-            lo = glm::min(lo, p); hi = glm::max(hi, p);
+                                                    (c & 2) ? ent->v.maxs[1] : ent->v.mins[1],
+                                                    (c & 4) ? ent->v.maxs[2] : ent->v.mins[2]};
+            lo                = glm::min(lo, p);
+            hi                = glm::max(hi, p);
         }
         const glm::vec3 inset = glm::min(glm::vec3{4.f}, (hi - lo) * 0.25f); // (a Quake box a little round its model)
-        lo += inset; hi -= inset;
-        vec3_t boxLo{lo.x, lo.y, lo.z}, boxHi{hi.x, hi.y, hi.z};
+        lo += inset;
+        hi -= inset;
+        vec3_t        boxLo{lo.x, lo.y, lo.z}, boxHi{hi.x, hi.y, hi.z};
         const trace_t placement = SV_MovePortalHalf(at, boxLo, boxHi, at, MOVE_NOMONSTERS, ent, plane);
-        if(placement.startsolid || placement.allsolid)
+        if (placement.startsolid || placement.allsolid)
         {
-            if(debug)
+            if (debug)
             {
-                Con_Printf("toss %d: no room at %.1f %.1f %.1f (box %.1f %.1f %.1f .. %.1f %.1f %.1f, %s)\n", NUM_FOR_EDICT(ent),
-                    to.x, to.y, to.z, lo.x, lo.y, lo.z, hi.x, hi.y, hi.z, placement.allsolid ? "all solid" : "start solid");
+                Con_Printf("toss %d: no room at %.1f %.1f %.1f (box %.1f %.1f %.1f .. %.1f %.1f %.1f, %s)\n",
+                           NUM_FOR_EDICT(ent),
+                           to.x,
+                           to.y,
+                           to.z,
+                           lo.x,
+                           lo.y,
+                           lo.z,
+                           hi.x,
+                           hi.y,
+                           hi.z,
+                           placement.allsolid ? "all solid" : "start solid");
             }
             continue;
         }
         setVec(ent->v.origin, to);
         setVec(ent->v.oldorigin, to);
         setVec(ent->v.velocity, dir);
-        ent->v.angles[YAW] = anglemod(ent->v.angles[YAW] + sd.yaw);
+        ent->v.angles[YAW]  = anglemod(ent->v.angles[YAW] + sd.yaw);
         const int spinField = progs::fields().vr_spin; // a rigid body's spin (rad/s, the world's axes)
-        if(spinField >= 0)
+        if (spinField >= 0)
         {
             eval_t* spin = GetEdictFieldValue(ent, spinField);
             setVec(spin->vector, sd.turn * vec(spin->vector));
         }
         const int gateField = progs::fields().vr_ai_gate;
-        if(gateField >= 0) { GetEdictFieldValue(ent, gateField)->_float = 0.f; }
+        if (gateField >= 0)
+        {
+            GetEdictFieldValue(ent, gateField)->_float = 0.f;
+        }
         // Come out of a gate, it meets its owner (VR_PortalHitsOwner): your nail at your own image hits you.
-        if(progs::fields().vr_gate_crossed >= 0) { progs::fieldFloat(ent, progs::fields().vr_gate_crossed) = za::max(static_cast<float>(qcvm->time), 0.001f); }
+        if (progs::fields().vr_gate_crossed >= 0)
+        {
+            progs::fieldFloat(ent, progs::fields().vr_gate_crossed) = za::max(static_cast<float>(qcvm->time), 0.001f);
+        }
         SV_LinkEdict(ent, false);
         return;
     }
@@ -1386,9 +1669,9 @@ float portalHandles(edict_t* trig, edict_t* who, int num);
 extern "C" float VR_PortalHandles(edict_t* trig, edict_t* who)
 {
     using namespace qvr::portals;
-    const int num = NUM_FOR_EDICT(who) - 1;
+    const int   num     = NUM_FOR_EDICT(who) - 1;
     const float handled = portalHandles(trig, who, num);
-    if(num >= svs.maxclients && handled == 0.f)
+    if (num >= svs.maxclients && handled == 0.f)
     {
         ++monsterTeleports; // (QuakeC teleports it now: alive and solid, its own checks before this)
     }
@@ -1399,186 +1682,196 @@ namespace qvr::portals::detail
 {
 float portalHandles(edict_t* trig, edict_t* who, int num)
 {
-    if(!walkOn() || num < 0 || (num >= svs.maxclients && !monsterWalks(who)) || (num < svs.maxclients && num >= MAX_SCOREBOARD))
+    if (!walkOn() || num < 0 || (num >= svs.maxclients && !monsterWalks(who)) ||
+        (num < svs.maxclients && num >= MAX_SCOREBOARD))
     {
         return 0.f;
     }
-    if(!current())
+    if (!current())
     {
         build();
     }
-    if(num < svs.maxclients)
+    if (num < svs.maxclients)
     {
         return engineCarries(NUM_FOR_EDICT(trig)) ? 1.f : 0.f;
     }
-    // A monster (vr_portals_monsters): the engine carries it as its torso goes through the opening (VR_PortalMonsterCross),
-    // as a player is, at every gate (paired, or out at a destination marker). Its box
-    // goes into the opening as it stands, a step up (a sill) or already straddling, or the gate stands free (nothing
-    // frames the opening: crossFits): always the engine's. Else (its box wider than the opening, or off to the side of
-    // it) the engine's too while it makes headway into the gate, unless the opening is over a sill it can't step onto or
-    // too low for it (monsterCanStepIn: Quake's teleport at once, as the navmesh plans it); one making none for vr_portals_monster_giveup seconds
-    // (a shambler at a player's gate, caught on the frame) is left to Quake's teleport, so none is stuck there. (Deciding
-    // at the first touch, as this did, sent most to Quake's teleport: a box not fitting the opening yet as it touched a
-    // trigger reaching out in front of the gate, or a dog wider than dm5's 48-unit opening.)
-    const int t = NUM_FOR_EDICT(trig);
-    const glm::vec3 o = vec(who->v.origin);
-    float nearest = 1e9f;
-    for(const Side& sd : sides)
+    // A monster (vr_portals_monsters): the engine carries it as its torso goes through the opening
+    // (VR_PortalMonsterCross), as a player is, at every gate (paired, or out at a destination marker). Its box goes
+    // into the opening as it stands, a step up (a sill) or already straddling, or the gate stands free (nothing frames
+    // the opening: crossFits): always the engine's. Else (its box wider than the opening, or off to the side of it) the
+    // engine's too while it makes headway into the gate, unless the opening is over a sill it can't step onto or too
+    // low for it (monsterCanStepIn: Quake's teleport at once, as the navmesh plans it); one making none for
+    // vr_portals_monster_giveup seconds (a shambler at a player's gate, caught on the frame) is left to Quake's
+    // teleport, so none is stuck there. (Deciding at the first touch, as this did, sent most to Quake's teleport: a box
+    // not fitting the opening yet as it touched a trigger reaching out in front of the gate, or a dog wider than dm5's
+    // 48-unit opening.)
+    const int       t       = NUM_FOR_EDICT(trig);
+    const glm::vec3 o       = vec(who->v.origin);
+    float           nearest = 1e9f;
+    for (const Side& sd : sides)
     {
-        if(sd.trigger != t) { continue; }
-        const float d = glm::dot(sd.normal, torsoOf(who)) - sd.dist;
-        float low = 1e9f, high = -1e9f;
-        for(int c = 0; c < 8; c++)
+        if (sd.trigger != t)
         {
-            const glm::vec3 p = o + glm::vec3{(c & 1) ? who->v.maxs[0] : who->v.mins[0],
-                (c & 2) ? who->v.maxs[1] : who->v.mins[1], (c & 4) ? who->v.maxs[2] : who->v.mins[2]};
-            const float pd = glm::dot(sd.normal, p) - sd.dist;
-            low = za::min(low, pd); high = za::max(high, pd);
+            continue;
+        }
+        const float d   = glm::dot(sd.normal, torsoOf(who)) - sd.dist;
+        float       low = 1e9f, high = -1e9f;
+        for (int c = 0; c < 8; c++)
+        {
+            const glm::vec3 p  = o + glm::vec3{(c & 1) ? who->v.maxs[0] : who->v.mins[0],
+                                               (c & 2) ? who->v.maxs[1] : who->v.mins[1],
+                                               (c & 4) ? who->v.maxs[2] : who->v.mins[2]};
+            const float     pd = glm::dot(sd.normal, p) - sd.dist;
+            low                = za::min(low, pd);
+            high               = za::max(high, pd);
         }
         const bool straddling = low < 0.f && high > 0.f && d > -kCross;
-        if(straddling || bodyFitsGateAt(who, sd, o) || bodyFitsGateAt(who, sd, o + glm::vec3{0.f, 0.f, 18.f}) ||
-           crossFits(who, sd, o - sd.normal * d))
+        if (straddling || bodyFitsGateAt(who, sd, o) || bodyFitsGateAt(who, sd, o + glm::vec3{0.f, 0.f, 18.f}) ||
+            crossFits(who, sd, o - sd.normal * d))
         {
             crossingState(who).touchTrigger = -1; // (never given up: it goes in, or stands free of any frame)
             return 1.f;
         }
         // An opening over a sill it can't step onto, or too low for it: Quake's teleport at the touch (it would only
         // press against the sill till the give-up; meanwhile the navmesh's walker backed off, which restarted it).
-        if(!monsterCanStepIn(who, sd, o - sd.normal * d)) { continue; }
+        if (!monsterCanStepIn(who, sd, o - sd.normal * d))
+        {
+            continue;
+        }
         nearest = za::min(nearest, za::fabs(d));
     }
-    if(nearest >= 1e9f)
+    if (nearest >= 1e9f)
     {
         return 0.f; // (no gate of this trigger it walks through, or none it can walk into)
     }
     // (Watched each frame from here on while it touches the trigger, moving or not: VR_PortalMonsterCross, giveUp.)
     ClientState& cs = crossingState(who);
-    if(cs.givingUp)
+    if (cs.givingUp)
     {
         return 0.f;
     }
-    if(cs.touchTrigger != t)
+    if (cs.touchTrigger != t)
     {
         cs.touchTrigger = t;
-        cs.touchBest = nearest;
-        cs.touchSince = qcvm->time;
+        cs.touchBest    = nearest;
+        cs.touchSince   = qcvm->time;
     }
     return 1.f;
 }
 
-// VR_PortalMonsterCross, each frame: a monster touching a trigger whose opening its box doesn't fit (portalHandles) that
-// made no headway into the gate for vr_portals_monster_giveup seconds is given to Quake's teleport after all (the
+// VR_PortalMonsterCross, each frame: a monster touching a trigger whose opening its box doesn't fit (portalHandles)
+// that made no headway into the gate for vr_portals_monster_giveup seconds is given to Quake's teleport after all (the
 // trigger's own touch, QuakeC's teleport_touch, run now: standing still, the monster touches nothing by itself).
 void giveUp(edict_t* ent, ClientState& cs)
 {
-    if(cs.touchTrigger < 0)
+    if (cs.touchTrigger < 0)
     {
         return;
     }
     edict_t* trig = EDICT_NUM(cs.touchTrigger);
-    if(!triggerActive(trig) || !overlaps(ent, trig) || !trig->v.touch)
+    if (!triggerActive(trig) || !overlaps(ent, trig) || !trig->v.touch)
     {
         cs.touchTrigger = -1; // (it left the trigger, or the trigger shut)
         return;
     }
-    const glm::vec3 torso = torsoOf(ent);
-    float nearest = 1e9f;
-    for(const Side& sd : sides)
+    const glm::vec3 torso   = torsoOf(ent);
+    float           nearest = 1e9f;
+    for (const Side& sd : sides)
     {
-        if(sd.trigger == cs.touchTrigger)
+        if (sd.trigger == cs.touchTrigger)
         {
             nearest = za::min(nearest, za::fabs(glm::dot(sd.normal, torso) - sd.dist));
         }
     }
-    if(nearest < cs.touchBest - 1.f)
+    if (nearest < cs.touchBest - 1.f)
     {
-        cs.touchBest = nearest;
+        cs.touchBest  = nearest;
         cs.touchSince = qcvm->time;
     }
     const float limit = vr_portals_monster_giveup.value;
-    if(limit <= 0.f || qcvm->time - cs.touchSince < static_cast<double>(limit))
+    if (limit <= 0.f || qcvm->time - cs.touchSince < static_cast<double>(limit))
     {
         return;
     }
-    cs.touchTrigger = -1;
-    cs.givingUp = true;
-    const int oldSelf = pr_global_struct->self;
-    const int oldOther = pr_global_struct->other;
-    pr_global_struct->self = EDICT_TO_PROG(trig);
+    cs.touchTrigger         = -1;
+    cs.givingUp             = true;
+    const int oldSelf       = pr_global_struct->self;
+    const int oldOther      = pr_global_struct->other;
+    pr_global_struct->self  = EDICT_TO_PROG(trig);
     pr_global_struct->other = EDICT_TO_PROG(ent);
-    pr_global_struct->time = qcvm->time;
+    pr_global_struct->time  = qcvm->time;
     PR_ExecuteProgram(trig->v.touch);
-    pr_global_struct->self = oldSelf;
+    pr_global_struct->self  = oldSelf;
     pr_global_struct->other = oldOther;
-    cs.givingUp = false;
+    cs.givingUp             = false;
 }
 } // namespace qvr::portals::detail
 
 // SV_Physics_Step, after its think (its walk, a leap): a monster (vr_portals_monsters) carried through a gate (any)
-// as its torso's middle plane goes in through the plane over the aperture, its box fitting it or the gate free (as a player is:
-// VR_PortalClientCross), kept where it is and how it moves and faces relative to the gate. Stepping back out through
-// the exit before its trailing half cleared it carries it back.
+// as its torso's middle plane goes in through the plane over the aperture, its box fitting it or the gate free (as a
+// player is: VR_PortalClientCross), kept where it is and how it moves and faces relative to the gate. Stepping back out
+// through the exit before its trailing half cleared it carries it back.
 extern "C" void VR_PortalMonsterCross(edict_t* ent)
 {
     using namespace qvr::portals;
-    if(!walkOn() || !monsterWalks(ent))
+    if (!walkOn() || !monsterWalks(ent))
     {
         return;
     }
-    if(!current())
+    if (!current())
     {
         build();
     }
-    if(sides.empty())
+    if (sides.empty())
     {
         return;
     }
-    ClientState& cs = crossingState(ent);
+    ClientState&    cs    = crossingState(ent);
     const glm::vec3 torso = torsoOf(ent);
-    const glm::vec3 was = cs.torsoKnown ? cs.lastTorso : torso;
-    cs.lastTorso = torso;
-    cs.torsoKnown = true;
+    const glm::vec3 was   = cs.torsoKnown ? cs.lastTorso : torso;
+    cs.lastTorso          = torso;
+    cs.torsoKnown         = true;
     const glm::vec3 moved = torso - was;
-    if(cs.leavingSide >= 0 && cs.leavingSide < static_cast<int>(sides.size()))
+    if (cs.leavingSide >= 0 && cs.leavingSide < static_cast<int>(sides.size()))
     {
-        const int index = cs.leavingSide;
+        const int  index    = cs.leavingSide;
         const Side exitGate = reverseSide(sides[index]);
-        if(glm::dot(exitGate.normal, torso) < exitGate.dist && glm::dot(exitGate.normal, moved) < 0.f &&
+        if (glm::dot(exitGate.normal, torso) < exitGate.dist && glm::dot(exitGate.normal, moved) < 0.f &&
             crossFits(ent, exitGate, vec(ent->v.origin)))
         {
             crossMonster(ent, exitGate, EDICT_NUM(exitGate.trigger), cs, index);
             return;
         }
     }
-    if(cs.crossed == qcvm->time) // (one crossing a tick)
+    if (cs.crossed == qcvm->time) // (one crossing a tick)
     {
         return;
     }
-    const Side* best = nullptr;
-    float bestD = kCross;
-    for(const Side& sd : sides)
+    const Side* best  = nullptr;
+    float       bestD = kCross;
+    for (const Side& sd : sides)
     {
         const edict_t* trig = EDICT_NUM(sd.trigger);
-        if(!triggerActive(trig) || !overlaps(ent, trig))
+        if (!triggerActive(trig) || !overlaps(ent, trig))
         {
             continue;
         }
         const float d = glm::dot(sd.normal, torso) - sd.dist;
         // A long step (a dog's run: up to 64 units a think) can take the torso from in front of the plane to more than
         // kCross past it: then where its step went through the plane is what must be over the opening.
-        const float dWas = glm::dot(sd.normal, was) - sd.dist;
-        const bool swept = dWas > 0.f && d <= 0.f;
-        const float score = swept ? za::min(za::fabs(d), kCross * 0.5f) : za::fabs(d);
-        const glm::vec3 at = swept ? glm::mix(was, torso, dWas / (dWas - d)) : torso - sd.normal * d;
-        if(d > 0.f || score >= bestD || glm::dot(sd.normal, moved) >= 0.f || !onGate(sd, at, kAperture) ||
-           !crossFits(ent, sd, vec(ent->v.origin)))
+        const float     dWas  = glm::dot(sd.normal, was) - sd.dist;
+        const bool      swept = dWas > 0.f && d <= 0.f;
+        const float     score = swept ? za::min(za::fabs(d), kCross * 0.5f) : za::fabs(d);
+        const glm::vec3 at    = swept ? glm::mix(was, torso, dWas / (dWas - d)) : torso - sd.normal * d;
+        if (d > 0.f || score >= bestD || glm::dot(sd.normal, moved) >= 0.f || !onGate(sd, at, kAperture) ||
+            !crossFits(ent, sd, vec(ent->v.origin)))
         {
             continue;
         }
-        best = &sd;
+        best  = &sd;
         bestD = score;
     }
-    if(best)
+    if (best)
     {
         crossMonster(ent, *best, EDICT_NUM(best->trigger), cs);
         cs.touchTrigger = -1;

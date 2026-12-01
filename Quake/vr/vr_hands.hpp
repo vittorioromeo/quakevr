@@ -32,22 +32,22 @@ struct State
     // world place is spaceOrigin + rotateYaw(its place in the room, turnYaw). Only the artificial movement (the stick's
     // walk and turn, a push, a fall, the stairs) moves it; the real body's moves in the room do not.
     glm::vec3 spaceOrigin{};
-    glm::vec3 head{};        // world eye position
-    glm::vec3 headAngles{};  // pitch, yaw, roll (view convention: pitch down is positive)
-    float headHeight{0.f};      // metres above the play-space floor
-    float bodyYaw{0.f};
+    glm::vec3 head{};          // world eye position
+    glm::vec3 headAngles{};    // pitch, yaw, roll (view convention: pitch down is positive)
+    float     headHeight{0.f}; // metres above the play-space floor
+    float     bodyYaw{0.f};
     // Equipment Anchor Headset (vr_gear_anchor 1, your own body in a headset only): the holsters and pouches keep their
-    // place from the head, turned to gearYaw (the head's yaw, past a deadzone: torso::gearYaw) instead of riding the body
-    // (body::holsterPositions and the rest).
-    bool gearOnHead{false};
+    // place from the head, turned to gearYaw (the head's yaw, past a deadzone: torso::gearYaw) instead of riding the
+    // body (body::holsterPositions and the rest).
+    bool  gearOnHead{false};
     float gearYaw{0.f};
-    float crouchRatio{0.f};     // 0 standing .. 1 crouched (relative to vr_height_calibration)
+    float crouchRatio{0.f}; // 0 standing .. 1 crouched (relative to vr_height_calibration)
     // Leaning (vr_lean_detect): how sure the head's offset from the box is a lean (1: the body stays where it stands)
     // rather than a step (0: it follows), and the cues that told (vr_debug_lean): the head's drop below its standing
     // height, its tilt towards the offset, the hands left behind, and that standing height (metres).
-    float leanHold{0.f};
+    float     leanHold{0.f};
     glm::vec4 leanCues{};
-    float standingHeight{0.f}; // the head's standing height (metres), learnt: how far down it has gone for a lean
+    float     standingHeight{0.f}; // the head's standing height (metres), learnt: how far down it has gone for a lean
 
     glm::vec3 eyeOrigin[2]{}; // [0] left, [1] right (headset only)
     glm::vec3 eyeAngles[2]{};
@@ -83,7 +83,7 @@ struct State
 
     // Where each hand's palm is (its middle, as the jointed hand is drawn free: the empty hand) relative to pos, in the
     // frame of rot (x forward, y right, z up: hands::redirect's), set by the view: a cup hotspot is taken by the palm.
-    bool palmValid[2]{false, false};
+    bool      palmValid[2]{false, false};
     glm::vec3 palmLocal[2]{};
     glm::vec3 visualRot[2]{}; // what the weapons are drawn at (flick spin)
 
@@ -101,11 +101,11 @@ struct State
 
     // Weapon muzzles, from the weapon models' anchor vertices: set by the view when it renders,
     // and kept until the next render (moves are sent before rendering).
-    bool muzzleValid[2]{false, false};
+    bool      muzzleValid[2]{false, false};
     glm::vec3 muzzle[2]{};
     // Each held gun's loading port (immersive reloading, vr_view.cpp loadPorts), placed with the muzzles: where a round
     // held in the other hand goes in.
-    bool loadPortValid[2]{false, false};
+    bool      loadPortValid[2]{false, false};
     glm::vec3 loadPort[2]{};
     // And the way a round lies going in there (unit, world; zero: none): the shotgun's tube and the super shotgun's
     // barrels forward (a shell's open end leads), a magazine gun's well up (the seated magazine's feed end). A loose
@@ -117,12 +117,12 @@ struct State
     // The magazine attached to each hand's gun (held by its handle or carried; immersive reloading, vr_view.cpp
     // magazineBox), as drawn: a box, its middle and its three half-axes (the first from the middle to the feed end, up
     // into the well; then across it, then through it). All four zero: none. The server tests hits and grips on it.
-    bool magBoxValid[2]{false, false};
+    bool      magBoxValid[2]{false, false};
     glm::vec3 magBox[2][4]{};
     // Where a magazine sits seated in each hand's gun, whether one is in or not (reloadmags: flat play's procedural reload
     // brings a new one there, vr_flatprocreload.cpp): the magazine prop's origin (its middle) and its model's axes (unit,
     // world: forward, left, up to the feed end), as QC VR_Reload_SeatedMagAngles has a seated one. Placed with the ports.
-    bool magSeatValid[2]{false, false};
+    bool      magSeatValid[2]{false, false};
     glm::vec3 magSeat[2][4]{};
     // Each hand on the magazine of the other hand's gun (within Pull Reach of its box, nearer it than the gun's other
     // grips; or holding it two-handed): its hotspot is body::HS_MAGAZINE from the next frame (twohand::updateHotspots).
@@ -130,22 +130,22 @@ struct State
     // Where each hand was (pos) when the view placed the muzzles and ports above, at the end of its render. A move is
     // sent before the frame's render, so it carries them along by how far the hand has gone since (vr_client.cpp
     // handMuzzle): after a map load (the last render was the old map's, or this one's with the player at the world's
-    // origin), a load or a teleport they were left far behind, and the server's line from the hand to its muzzle crossed
-    // the map, pressing a button on the way (archive/ROUND21.md, "A far button pressed at a map load").
+    // origin), a load or a teleport they were left far behind, and the server's line from the hand to its muzzle
+    // crossed the map, pressing a button on the way (archive/ROUND21.md, "A far button pressed at a map load").
     glm::vec3 placedFrom[2]{};
-    // And the play space's turn then (turnYaw): carriedSincePlaced carries a muzzle with the stick's turn since too (a snap
-    // turn's 45 degrees: the server's blade line, and the gibs it places on it, from the hand turned). Not the wrist's own
-    // turn: the blade line keeps following the swing as it always has (melee).
+    // And the play space's turn then (turnYaw): carriedSincePlaced carries a muzzle with the stick's turn since too (a
+    // snap turn's 45 degrees: the server's blade line, and the gibs it places on it, from the hand turned). Not the
+    // wrist's own turn: the blade line keeps following the swing as it always has (melee).
     float placedTurnYaw{0.f};
 
     // Where the other hand grips each weapon in the "fixed" two-handed display mode (a
     // foregrip vertex of the weapon model), placed with the muzzles.
-    bool grip2HValid[2]{false, false};
+    bool      grip2HValid[2]{false, false};
     glm::vec3 grip2H[2]{};
-    float grip2HBias[2]{0.f, 0.f}; // its hotspot's bias: units off the distance it is taken by (round 21)
-    bool grip2HCup[2]{false, false}; // it is a cup (a two-handed pistol grip): held, but no two-handed aim
+    float     grip2HBias[2]{0.f, 0.f};    // its hotspot's bias: units off the distance it is taken by (round 21)
+    bool      grip2HCup[2]{false, false}; // it is a cup (a two-handed pistol grip): held, but no two-handed aim
     bool grip2HPalm[2]{false, false}; // a cup hotspot: grip2H is where the helping hand's palm goes (taken by the palm)
-    float grip2HSticky[2]{1.f, 1.f};  // its hotspot's Stickiness: times how far the held hand may go off it before it lets go
+    float grip2HSticky[2]{1.f, 1.f}; // its hotspot's Stickiness: times how far the held hand may go off it before it lets go
 };
 
 // Hand calibration (Hand/Gun Calibration > Hand Calibration): where each hand sits on its controller, so that the drawn
@@ -164,9 +164,9 @@ struct Calibration
 
 // Sides. The hands are the physical ones: HAND_OFF is always the left controller and HAND_MAIN the right, drawn, posed
 // and solved as such (both work the same: either holds, fires, swings and climbs). There is no main hand setting: each
-// thing with a side has its own (archive/ROUND21.md, "Handedness: separate options"): the stick that moves (vr_stick_swap; with
-// Move Towards: Hand, its hand's pointing steers; the other stick turns), the wrist gadget's arm (vr_gadget_arm) and the
-// torch's hip (vr_flashlight_side, vr_flashlight.cpp).
+// thing with a side has its own (archive/ROUND21.md, "Handedness: separate options"): the stick that moves
+// (vr_stick_swap; with Move Towards: Hand, its hand's pointing steers; the other stick turns), the wrist gadget's arm
+// (vr_gadget_arm) and the torch's hip (vr_flashlight_side, vr_flashlight.cpp).
 [[nodiscard]] int moveHand();   // the moving stick's hand: HAND_OFF (the left), or HAND_MAIN with vr_stick_swap 1
 [[nodiscard]] int gadgetHand(); // the wrist gadget's arm: HAND_OFF (the left), or HAND_MAIN with vr_gadget_arm 1
 
@@ -191,7 +191,7 @@ void portalCrossing(float yawDegrees);
 // Turns the play space (thumbstick turning), in degrees, positive to the left.
 void addTurn(float degrees);
 // A turn of the turning stick (smooth, or a snap): the play space's, and the lean kept on the body (vr_lean_turn).
-void stickTurn(float degrees, bool snap);
+void                stickTurn(float degrees, bool snap);
 [[nodiscard]] float playSpaceYaw();
 
 // vr_body_error [mark|label]: where the game has the body (its box, the feet) in the room and which way it faces there,
@@ -251,10 +251,9 @@ void undoWholeOffset(const State& s, int h, glm::vec3& pos, glm::vec3& rot);
 
 // Helpers.
 [[nodiscard]] glm::vec3 forward(const glm::vec3& angles);
-void angleVectors(
-    const glm::vec3& angles, glm::vec3& fwd, glm::vec3& right, glm::vec3& up);
-[[nodiscard]] glm::vec3 rotateYaw(const glm::vec3& v, float degrees); // about the vertical axis
-[[nodiscard]] glm::vec3 redirect(const glm::vec3& v, const glm::vec3& angles); // f*x + r*y + u*z
+void                    angleVectors(const glm::vec3& angles, glm::vec3& fwd, glm::vec3& right, glm::vec3& up);
+[[nodiscard]] glm::vec3 rotateYaw(const glm::vec3& v, float degrees);                 // about the vertical axis
+[[nodiscard]] glm::vec3 redirect(const glm::vec3& v, const glm::vec3& angles);        // f*x + r*y + u*z
 [[nodiscard]] glm::vec3 anglesFromVectors(const glm::vec3& fwd, const glm::vec3& up); // Quake angles
 [[nodiscard]] glm::mat3 basisOf(const glm::vec3& angles); // Quake angles' axes (forward, left, up)
 // A point the view placed on hand `h` at the end of its render (State::placedFrom, placedTurnYaw: the muzzle), carried

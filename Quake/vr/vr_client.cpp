@@ -153,25 +153,25 @@ za::U32 puffState = 0x9E3779B9u;
 // QC/vr_defs.qc QVR_VRBITS0_*.
 enum VrBits0 : int
 {
-    VRBITS0_TELEPORTING = 1 << 0,
-    VRBITS0_OFFHAND_GRABBING = 1 << 1,
-    VRBITS0_OFFHAND_PREVGRABBING = 1 << 2,
-    VRBITS0_MAINHAND_GRABBING = 1 << 3,
-    VRBITS0_MAINHAND_PREVGRABBING = 1 << 4,
-    VRBITS0_2H_AIMING = 1 << 5,
-    VRBITS0_OFFHAND_RELOADING = 1 << 6,
-    VRBITS0_OFFHAND_PREVRELOADING = 1 << 7,
-    VRBITS0_MAINHAND_RELOADING = 1 << 8,
-    VRBITS0_MAINHAND_PREVRELOADING = 1 << 9,
-    VRBITS0_OFFHAND_RELOADFLICKING = 1 << 10,
-    VRBITS0_OFFHAND_PREVRELOADFLICKING = 1 << 11,
-    VRBITS0_MAINHAND_RELOADFLICKING = 1 << 12,
+    VRBITS0_TELEPORTING                 = 1 << 0,
+    VRBITS0_OFFHAND_GRABBING            = 1 << 1,
+    VRBITS0_OFFHAND_PREVGRABBING        = 1 << 2,
+    VRBITS0_MAINHAND_GRABBING           = 1 << 3,
+    VRBITS0_MAINHAND_PREVGRABBING       = 1 << 4,
+    VRBITS0_2H_AIMING                   = 1 << 5,
+    VRBITS0_OFFHAND_RELOADING           = 1 << 6,
+    VRBITS0_OFFHAND_PREVRELOADING       = 1 << 7,
+    VRBITS0_MAINHAND_RELOADING          = 1 << 8,
+    VRBITS0_MAINHAND_PREVRELOADING      = 1 << 9,
+    VRBITS0_OFFHAND_RELOADFLICKING      = 1 << 10,
+    VRBITS0_OFFHAND_PREVRELOADFLICKING  = 1 << 11,
+    VRBITS0_MAINHAND_RELOADFLICKING     = 1 << 12,
     VRBITS0_MAINHAND_PREVRELOADFLICKING = 1 << 13,
     // (Not a QC bit: this client plays flatscreen, -flatscreenmode; the server takes it out of the bits and sets the
     // player's .vr_flatscreen: vr_server.cpp, protocol::moveFlatplayBit.)
-    VRBITS0_FLATPLAY = protocol::moveFlatplayBit,
+    VRBITS0_FLATPLAY   = protocol::moveFlatplayBit,
     VRBITS0_FLATCROUCH = protocol::moveFlatCrouchBit,
-    VRBITS0_FLATPRONE = protocol::moveFlatProneBit,
+    VRBITS0_FLATPRONE  = protocol::moveFlatProneBit,
 };
 
 // ----------------------------------------------------------------------------
@@ -187,9 +187,9 @@ struct HandButtons
 struct SeatClientButtons // the seat's (seat::Part::ClientButtons; splitscreen phase 5)
 {
     HandButtons leftButtons, rightButtons;
-    bool offhandAttack = false;
-    bool offhandAttackImpulse = false; // pressed and released between two moves
-    bool moveLmb = false;              // this move's +attack as cl_input.c read it (VR_MoveMainFire), for the off hand's bit
+    bool        offhandAttack        = false;
+    bool        offhandAttackImpulse = false; // pressed and released between two moves
+    bool        moveLmb = false; // this move's +attack as cl_input.c read it (VR_MoveMainFire), for the off hand's bit
 };
 SeatClientButtons& seatButtons()
 {
@@ -221,14 +221,14 @@ SeatClientButtons& seatButtons()
     return input::mirroredKey(key) ? 1 - hand : hand;
 }
 
-#define QVR_BUTTON_COMMANDS(name, hand, member)            \
-    void name##Down_f()                                    \
-    {                                                      \
-        handButtons(commandHand(hand)).member = true;      \
-    }                                                      \
-    void name##Up_f()                                      \
-    {                                                      \
-        handButtons(commandHand(hand)).member = false;     \
+#define QVR_BUTTON_COMMANDS(name, hand, member)        \
+    void name##Down_f()                                \
+    {                                                  \
+        handButtons(commandHand(hand)).member = true;  \
+    }                                                  \
+    void name##Up_f()                                  \
+    {                                                  \
+        handButtons(commandHand(hand)).member = false; \
     }
 
 QVR_BUTTON_COMMANDS(GrabLeft, HAND_OFF, grab)
@@ -248,7 +248,7 @@ QVR_BUTTON_COMMANDS(ReloadOff, HAND_OFF, reload)
 
 void OffhandAttackDown_f()
 {
-    seatButtons().offhandAttack = true;
+    seatButtons().offhandAttack        = true;
     seatButtons().offhandAttackImpulse = true;
 }
 
@@ -264,8 +264,8 @@ void OffhandAttackUp_f()
 // The throw estimate taken when each hand let go.
 struct SeatClientThrown // the seat's (seat::Part::ClientThrown; splitscreen phase 5)
 {
-    bool wasGrabbing[2]{false, false};
-    bool thrownValid[2]{false, false};
+    bool               wasGrabbing[2]{false, false};
+    bool               thrownValid[2]{false, false};
     throwing::Estimate thrown[2];
 };
 SeatClientThrown& seatThrown()
@@ -278,59 +278,73 @@ SeatClientThrown& seatThrown()
 // (forward, right, up; per slot, mirrored or not) while it is held normally, and put where the carried gun is drawn.
 struct MuzzleOffset
 {
-    bool valid = false;
+    bool      valid = false;
     glm::vec3 local{0.f};
 };
 // seat-shared: the weapons' settings
 za::Vector<MuzzleOffset> muzzleOffsets; // slot * 2 + mirrored
 
-// The throw estimate hand `h`'s move carries (buildMove) and `latest`, its newest sample's time. Every move carries one:
-// while grabbing, as if let go now (the helping hand of a two-handed throw); once let go, the one taken at the release,
-// until the next grab (the server throws with the move that carries the release, or a later one).
+// The throw estimate hand `h`'s move carries (buildMove) and `latest`, its newest sample's time. Every move carries
+// one: while grabbing, as if let go now (the helping hand of a two-handed throw); once let go, the one taken at the
+// release, until the next grab (the server throws with the move that carries the release, or a later one).
 [[nodiscard]] throwing::Estimate throwEstimateFor(int h, const hands::State& hs, double& latest)
 {
     const bool grabbing = gripping(h);
-    latest = throwing::latestTime(h);
-    if(seatThrown().wasGrabbing[h] && !grabbing)
+    latest              = throwing::latestTime(h);
+    if (seatThrown().wasGrabbing[h] && !grabbing)
     {
         const double at = throwing::releaseAt(h);
-        if(!held::bothHandsThrow(h, at, true, seatThrown().thrown[h])) // a prop held in both hands: its own motion
+        if (!held::bothHandsThrow(h, at, true, seatThrown().thrown[h])) // a prop held in both hands: its own motion
         {
             seatThrown().thrown[h] = throwing::release(1 << h, at);
         }
         seatThrown().thrownValid[h] = true;
 
-        if(vr_debug_throw.value)
+        if (vr_debug_throw.value)
         {
             const throwing::Estimate& e = seatThrown().thrown[h];
             Con_Printf("throw %s: %.2f m/s (%.2f %.2f %.2f), spin %.1f rad/s, hand now %.2f m/s\n",
-                h == HAND_MAIN ? "main" : "off", glm::length(e.vel), e.vel.x, e.vel.y, e.vel.z,
-                glm::length(e.angVel), glm::length(hs.vel[h]));
-            if(e.gain > 0.f) // slow motion, or the slowed hands catching up after it
+                       h == HAND_MAIN ? "main" : "off",
+                       glm::length(e.vel),
+                       e.vel.x,
+                       e.vel.y,
+                       e.vel.z,
+                       glm::length(e.angVel),
+                       glm::length(hs.vel[h]));
+            if (e.gain > 0.f) // slow motion, or the slowed hands catching up after it
             {
-                Con_Printf("  slow motion: the stroke %.3f m in %.2f s, peak %.2f m/s real, tempo %.3f s: gain x%.2f "
-                           "(windows x%.2f; the slowed hand %.1f deg off, %.2f m behind)\n",
-                    e.travel, e.strokeTime, e.peak, e.tempo, e.gain, e.rate, e.aimTurn, e.lag);
+                Con_Printf(
+                    "  slow motion: the stroke %.3f m in %.2f s, peak %.2f m/s real, tempo %.3f s: gain x%.2f "
+                    "(windows x%.2f; the slowed hand %.1f deg off, %.2f m behind)\n",
+                    e.travel,
+                    e.strokeTime,
+                    e.peak,
+                    e.tempo,
+                    e.gain,
+                    e.rate,
+                    e.aimTurn,
+                    e.lag);
             }
-            if(vr_debug_throw.value >= 2.f)
+            if (vr_debug_throw.value >= 2.f)
             {
                 Con_Printf("  released %.0f ms after the peak, sent %.0f ms after the release\n",
-                    (at - e.time) * 1000.0, (latest - at) * 1000.0);
+                           (at - e.time) * 1000.0,
+                           (latest - at) * 1000.0);
             }
         }
     }
-    if(grabbing)
+    if (grabbing)
     {
         seatThrown().thrownValid[h] = false;
     }
     seatThrown().wasGrabbing[h] = grabbing;
 
     throwing::Estimate e;
-    if(seatThrown().thrownValid[h])
+    if (seatThrown().thrownValid[h])
     {
         e = seatThrown().thrown[h];
     }
-    else if(!held::bothHandsThrow(h, latest, false, e))
+    else if (!held::bothHandsThrow(h, latest, false, e))
     {
         e = throwing::estimate(h);
     }
@@ -340,46 +354,46 @@ za::Vector<MuzzleOffset> muzzleOffsets; // slot * 2 + mirrored
 [[nodiscard]] glm::vec3 handMuzzle(const hands::State& hs, int h)
 {
     const int slot = weapons::heldSlot(h);
-    if(slot < 0)
+    if (slot < 0)
     {
         return hs.pos[h] + hands::forward(hs.rot[h]) * 8.f;
     }
-    if(muzzleOffsets.size() <= static_cast<za::SizeT>(slot * 2 + 1))
+    if (muzzleOffsets.size() <= static_cast<za::SizeT>(slot * 2 + 1))
     {
         muzzleOffsets.resize(slot * 2 + 2);
     }
-    // As drawn by the last render, carried along with the hand since (hands::State::placedFrom: after a map load, a load
-    // or a teleport the last render's muzzle is where the hand was, and the server's line from the hand to it crossed
-    // the map). And turned with the play space: a snap turn (or the stick's) since the render turned the hand and the
-    // blade about the body, and the server's line from the hand to a muzzle left where the turn began put the gibs on a
-    // blade a frame off it, 48 cm on a 45-degree snap (vr_embed_probe_skewj). Flatscreen play's muzzle is already carried
-    // with the hand's turn (and aimed: vr_flatsight.cpp keepMuzzle sets it for this move).
+    // As drawn by the last render, carried along with the hand since (hands::State::placedFrom: after a map load, a
+    // load or a teleport the last render's muzzle is where the hand was, and the server's line from the hand to it
+    // crossed the map). And turned with the play space: a snap turn (or the stick's) since the render turned the hand
+    // and the blade about the body, and the server's line from the hand to a muzzle left where the turn began put the
+    // gibs on a blade a frame off it, 48 cm on a 45-degree snap (vr_embed_probe_skewj). Flatscreen play's muzzle is
+    // already carried with the hand's turn (and aimed: vr_flatsight.cpp keepMuzzle sets it for this move).
     const glm::vec3 since = hs.pos[h] - hs.placedFrom[h];
-    if(hs.muzzleValid[h])
+    if (hs.muzzleValid[h])
     {
         const glm::vec3 muzzle = flatplay::active() ? hs.muzzle[h] + since : hands::carriedSincePlaced(hs, h, hs.muzzle[h]);
         glm::vec3 f, r, u;
         hands::angleVectors(hs.visualRot[h], f, r, u);
-        const glm::vec3 d = muzzle - hs.pos[h];
+        const glm::vec3 d                                 = muzzle - hs.pos[h];
         muzzleOffsets[slot * 2 + (h == HAND_OFF ? 1 : 0)] = {true, {glm::dot(d, f), glm::dot(d, r), glm::dot(d, u)}};
         return muzzle;
     }
     // Carried off its handle: its tip as drawn (anywhere on it, it may never have been held by its handle).
     glm::vec3 carriedPos, carriedRot, carriedTip;
-    bool carriedMirrored = false;
-    if(twohand::carrying(h) && view::carriedWeaponPose(h, carriedPos, carriedRot, carriedMirrored, carriedTip))
+    bool      carriedMirrored = false;
+    if (twohand::carrying(h) && view::carriedWeaponPose(h, carriedPos, carriedRot, carriedMirrored, carriedTip))
     {
         return carriedTip + since;
     }
     twohand::HeldAs held{hs.pos[h], hs.visualRot[h], h == HAND_OFF};
-    if(twohand::carrying(h) && twohand::carriedWeapon(hs, h, held))
+    if (twohand::carrying(h) && twohand::carriedWeapon(hs, h, held))
     {
-        const MuzzleOffset& same = muzzleOffsets[slot * 2 + (held.mirrored ? 1 : 0)];
+        const MuzzleOffset& same  = muzzleOffsets[slot * 2 + (held.mirrored ? 1 : 0)];
         const MuzzleOffset& other = muzzleOffsets[slot * 2 + (held.mirrored ? 0 : 1)];
-        if(same.valid || other.valid)
+        if (same.valid || other.valid)
         {
             glm::vec3 local = same.valid ? same.local : other.local;
-            if(!same.valid)
+            if (!same.valid)
             {
                 local.y = -local.y; // held in the other hand: mirrored
             }
@@ -403,28 +417,28 @@ SeatClientUnposed& seatUnposed()
 void handMove(VrMove& move, const hands::State& hs, int h)
 {
     VrHandMove& hand = move.hands[h];
-    hand.pos = hs.pos[h];
-    hand.tracked = hs.pos[h] - handpose::wallPush(h);
-    hand.rot = hs.rot[h];
+    hand.pos         = hs.pos[h];
+    hand.tracked     = hs.pos[h] - handpose::wallPush(h);
+    hand.rot         = hs.rot[h];
 
-    double latest = 0.0;
-    const throwing::Estimate e = throwEstimateFor(h, hs, latest);
-    hand.vel = hs.vel[h];
-    hand.ownVel = hs.ownVel[h];
-    hand.velMag = glm::length(hs.vel[h]);
-    hand.throwVel = e.vel;
-    hand.angVel = e.angVel;
-    hand.throwFlick = e.flick;
-    hand.throwPos = e.pos;
-    hand.throwAge = static_cast<float>(za::max(0.0, latest - e.time));
-    // A hand whose motion this frame is synthesized (vr_handsource.hpp: the flat-screen look, a lean, the wall tilt) sends
-    // none: the server's gestures that go by the velocities (a force grab's flick, the revolver's push, a reload's toss,
-    // a crate burst by the hand) see a still hand, and the ones that go by the poses ask .handsynth (QC
+    double                   latest = 0.0;
+    const throwing::Estimate e      = throwEstimateFor(h, hs, latest);
+    hand.vel                        = hs.vel[h];
+    hand.ownVel                     = hs.ownVel[h];
+    hand.velMag                     = glm::length(hs.vel[h]);
+    hand.throwVel                   = e.vel;
+    hand.angVel                     = e.angVel;
+    hand.throwFlick                 = e.flick;
+    hand.throwPos                   = e.pos;
+    hand.throwAge                   = static_cast<float>(za::max(0.0, latest - e.time));
+    // A hand whose motion this frame is synthesized (vr_handsource.hpp: the flat-screen look, a lean, the wall tilt)
+    // sends none: the server's gestures that go by the velocities (a force grab's flick, the revolver's push, a
+    // reload's toss, a crate burst by the hand) see a still hand, and the ones that go by the poses ask .handsynth (QC
     // VR_HandMotionTracked). Its throw's estimate stays: letting go is a button.
-    if(!handsource::gestures(h))
+    if (!handsource::gestures(h))
     {
         hand.vel = hand.ownVel = hand.angVel = glm::vec3{0.f};
-        hand.velMag = 0.f;
+        hand.velMag                          = 0.f;
     }
 
     move.hotspots[h] = static_cast<za::U8>(hs.hotspot[h]);
@@ -432,10 +446,10 @@ void handMove(VrMove& move, const hands::State& hs, int h)
     // Muzzles come from the weapon models (vr_view.cpp), as of the last rendered frame, moved with the hand since;
     // a carried gun's from where it is drawn (handMuzzle). The loading port as the muzzle.
     move.muzzlePos[h] = handMuzzle(hs, h);
-    // The Crystal Lance shoots from its middle crystal's tip as drawn (lance3; the bolt is drawn from there: lancebolt),
-    // whichever way it is held.
+    // The Crystal Lance shoots from its middle crystal's tip as drawn (lance3; the bolt is drawn from there:
+    // lancebolt), whichever way it is held.
     glm::vec3 tip;
-    if(hs.muzzleValid[h] && lancecharge::boltStart(cl.viewentity, h, hs.muzzle[h], tip))
+    if (hs.muzzleValid[h] && lancecharge::boltStart(cl.viewentity, h, hs.muzzle[h], tip))
     {
         move.muzzlePos[h] += tip - hs.muzzle[h];
     }
@@ -444,30 +458,31 @@ void handMove(VrMove& move, const hands::State& hs, int h)
     (void)flatprocreload::portNow(hs, h, move.loadPort[h]);
     move.loadPortAxis[h] = hs.loadPortValid[h] ? hs.loadPortAxis[h] : glm::vec3{0.f};
     move.loadPortFace[h] = hs.loadPortValid[h] ? hs.loadPortFace[h] : glm::vec3{0.f};
-    move.launchOfs[h] = adcrossbow::launchOffset(h); // (the AD crossbow's bolt as drawn; zero: the muzzle)
+    move.launchOfs[h]    = adcrossbow::launchOffset(h); // (the AD crossbow's bolt as drawn; zero: the muzzle)
     // Its magazine's box the same way (none: all zero).
-    for(int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
         move.magBox[h][i] = hs.magBoxValid[h] ? hs.magBox[h][i] : glm::vec3{0.f};
     }
-    if(hs.magBoxValid[h])
+    if (hs.magBoxValid[h])
     {
         move.magBox[h][0] += hs.pos[h] - hs.placedFrom[h];
     }
 
     // Where its shots go: the aim turned by the weapon's Shot Pitch and Yaw (the drawn weapon doesn't move).
     move.shotRot[h] = view::heldShotAngles(hs.rot[h], h); // (a flipped pole weapon: the way it is drawn, lance3)
-    // Flatscreen play: a gun a wall turned shoots the way its muzzle points (vr_flat_wall_shot; its muzzle is the drawn one:
-    // flatsight's keepMuzzle).
+    // Flatscreen play: a gun a wall turned shoots the way its muzzle points (vr_flat_wall_shot; its muzzle is the drawn
+    // one: flatsight's keepMuzzle).
     move.shotRot[h] = flatsight::wallShotAngles(h, move.shotRot[h]);
 }
 
 // The VR bits (current state only).
 void setVrBits(VrMove& move, const hands::State& hs)
 {
-    int bits = 0;
-    const auto set = [&](bool on, int bit) {
-        if(on)
+    int        bits = 0;
+    const auto set  = [&](bool on, int bit)
+    {
+        if (on)
         {
             bits |= bit;
         }
@@ -477,8 +492,8 @@ void setVrBits(VrMove& move, const hands::State& hs)
     set(handButtons(HAND_OFF).reload, VRBITS0_OFFHAND_RELOADING);
     set(handButtons(HAND_MAIN).reload, VRBITS0_MAINHAND_RELOADING);
     // (Not with the other hand on its barrel or anywhere on it: flick::allowed.)
-    // (The super shotgun pried open or lifted shut with both hands on it: the other hand's bit, the front one's, so that
-    // the server tells it from a flick: flick::pried; QC vr_reload.qc VR_Reload_SsgFrame.)
+    // (The super shotgun pried open or lifted shut with both hands on it: the other hand's bit, the front one's, so
+    // that the server tells it from a flick: flick::pried; QC vr_reload.qc VR_Reload_SsgFrame.)
     set(((handButtons(HAND_OFF).flickReload || flick::flicking(HAND_OFF)) && flick::allowed(HAND_OFF)) ||
             flick::pried(HAND_MAIN),
         VRBITS0_OFFHAND_RELOADFLICKING);
@@ -501,45 +516,45 @@ void setButtons(VrMove& move)
     // Flatscreen play routes the mouse's buttons by what the hands hold (flatplay::routeFire: one weapon, the right
     // button is the ironsight's and fires nothing).
     const bool rmb = seatButtons().offhandAttack || seatButtons().offhandAttackImpulse;
-    if(flatplay::active() ? flatplay::routeFire(seatButtons().moveLmb, rmb).fire[HAND_OFF] : rmb)
+    if (flatplay::active() ? flatplay::routeFire(seatButtons().moveLmb, rmb).fire[HAND_OFF] : rmb)
     {
         move.buttons |= QVR_BUTTON_OFFHANDATTACK;
     }
     seatButtons().offhandAttackImpulse = false;
 
-    if(vrActive() || flatplay::active())
+    if (vrActive() || flatplay::active())
     {
         // -flatscreenmode too: the game code runs its VR gameplay for a player whose hands the game poses itself
         // (QVR_VRBITS0_HANDSTRACKED; held weapons, the force grab, melee, the holsters).
         move.buttons |= QVR_BUTTON_HANDSTRACKED;
     }
     // A hand holding the flashlight (or a chainsaw's cord) does not force grab.
-    move.sawCord = chainsaw::moveBits();
-    move.handDrop = weight::dropBits();
+    move.sawCord   = chainsaw::moveBits();
+    move.handDrop  = weight::dropBits();
     move.handSynth = handsource::moveBits();
-    if(flashlight::holds(HAND_OFF) || chainsaw::holds(HAND_OFF))
+    if (flashlight::holds(HAND_OFF) || chainsaw::holds(HAND_OFF))
     {
         move.buttons |= QVR_BUTTON_OFFHANDBUSY;
     }
-    if(flashlight::holds(HAND_MAIN) || chainsaw::holds(HAND_MAIN))
+    if (flashlight::holds(HAND_MAIN) || chainsaw::holds(HAND_MAIN))
     {
         move.buttons |= QVR_BUTTON_MAINHANDBUSY;
     }
     // The upper face buttons held (B/Y): the grappling hook reels in while its hand's is (QC vr_grapple.qc).
-    if(input::secondaryHeld(HAND_OFF))
+    if (input::secondaryHeld(HAND_OFF))
     {
         move.buttons |= QVR_BUTTON_OFFHANDSECONDARY;
     }
-    if(input::secondaryHeld(HAND_MAIN))
+    if (input::secondaryHeld(HAND_MAIN))
     {
         move.buttons |= QVR_BUTTON_MAINHANDSECONDARY;
     }
     // The lower ones (A/X): the hook unreels while its hand's is, in the air (QC vr_grapple.qc).
-    if(input::primaryHeld(HAND_OFF))
+    if (input::primaryHeld(HAND_OFF))
     {
         move.buttons |= QVR_BUTTON_OFFHANDPRIMARY;
     }
-    if(input::primaryHeld(HAND_MAIN))
+    if (input::primaryHeld(HAND_MAIN))
     {
         move.buttons |= QVR_BUTTON_MAINHANDPRIMARY;
     }
@@ -550,29 +565,29 @@ void setButtons(VrMove& move)
 void poseMove(VrMove& move)
 {
     const bool flying = flycam::on();
-    if(posing::active() || flying)
+    if (posing::active() || flying)
     {
         const glm::vec3 walked = move.origin - seatUnposed().unposed.origin;
-        for(int h = 0; h < HAND_COUNT; h++)
+        for (int h = 0; h < HAND_COUNT; h++)
         {
             VrHandMove& hand = move.hands[h];
-            hand = seatUnposed().unposed.hands[h];
+            hand             = seatUnposed().unposed.hands[h];
             hand.pos += walked;
             hand.tracked += walked;
             hand.throwPos += walked;
             hand.vel = hand.throwVel = hand.angVel = hand.throwFlick = hand.ownVel = glm::vec3{0.f};
-            hand.velMag = 0.f;
-            move.hotspots[h] = seatUnposed().unposed.hotspots[h];
-            move.muzzlePos[h] = seatUnposed().unposed.muzzlePos[h] + walked;
-            move.loadPort[h] = seatUnposed().unposed.loadPort[h] + walked;
+            hand.velMag                                                            = 0.f;
+            move.hotspots[h]                                                       = seatUnposed().unposed.hotspots[h];
+            move.muzzlePos[h]    = seatUnposed().unposed.muzzlePos[h] + walked;
+            move.loadPort[h]     = seatUnposed().unposed.loadPort[h] + walked;
             move.loadPortAxis[h] = seatUnposed().unposed.loadPortAxis[h];
             move.loadPortFace[h] = seatUnposed().unposed.loadPortFace[h];
-            move.launchOfs[h] = seatUnposed().unposed.launchOfs[h];
-            for(int i = 0; i < 4; i++)
+            move.launchOfs[h]    = seatUnposed().unposed.launchOfs[h];
+            for (int i = 0; i < 4; i++)
             {
                 move.magBox[h][i] = seatUnposed().unposed.magBox[h][i];
             }
-            if(seatUnposed().unposed.magBox[h][1] != glm::vec3{0.f})
+            if (seatUnposed().unposed.magBox[h][1] != glm::vec3{0.f})
             {
                 move.magBox[h][0] += walked;
             }
@@ -582,7 +597,7 @@ void poseMove(VrMove& move)
         const int kept = VRBITS0_OFFHAND_GRABBING | VRBITS0_MAINHAND_GRABBING | VRBITS0_OFFHAND_RELOADING |
                          VRBITS0_MAINHAND_RELOADING |
                          (flying ? VRBITS0_2H_AIMING | VRBITS0_FLATPLAY | VRBITS0_FLATCROUCH | VRBITS0_FLATPRONE : 0);
-        move.vrBits0 = static_cast<za::U16>(seatUnposed().unposed.vrBits0 & kept);
+        move.vrBits0   = static_cast<za::U16>(seatUnposed().unposed.vrBits0 & kept);
         move.buttons &= ~(QVR_BUTTON_OFFHANDATTACK | QVR_BUTTON_OFFHANDSECONDARY | QVR_BUTTON_MAINHANDSECONDARY |
                           QVR_BUTTON_OFFHANDPRIMARY | QVR_BUTTON_MAINHANDPRIMARY);
     }
@@ -596,71 +611,72 @@ void poseMove(VrMove& move)
 {
     VrMove move;
 
-    // Flatscreen: the hands made again with this frame's mouse turn (they were made at the frame's start, before it): the
-    // shots go where the crosshair is now, not a frame behind a turn.
-    if(flatplay::active())
+    // Flatscreen: the hands made again with this frame's mouse turn (they were made at the frame's start, before it):
+    // the shots go where the crosshair is now, not a frame behind a turn.
+    if (flatplay::active())
     {
         hands::relatch();
-        if(vr_flatplay_debug.value >= 2.f)
+        if (vr_flatplay_debug.value >= 2.f)
         {
             flatplay::printMove(hands::current());
         }
     }
     const hands::State& hs = hands::current();
-    if(!hs.valid)
+    if (!hs.valid)
     {
         return move;
     }
 
     move.headAngles = hs.headAngles;
-    if(!vrActive())
+    if (!vrActive())
     {
         // Flat screen: the server walks by these (VR_MoveAngles), so they are the view's as it is sent, as Quake's
         // .v_angle: the hands' state was taken at the frame's start, before this frame's mouse turned the view (the
         // first move after a turn went the old way, and the walk lined up with the view 80 ms late: vr_inputlag_test turn).
         move.headAngles = {cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
     }
-    move.vrYaw = hands::playSpaceYaw();
-    move.origin = hs.playerOrigin;
-    move.headPos = hs.head;
-    move.poseClock = hs.poseTime >= 0.0 ? static_cast<float>(za::fmod(hs.poseTime, static_cast<double>(VR_POSE_CLOCK_WRAP)))
-                                        : -1.f;
+    move.vrYaw     = hands::playSpaceYaw();
+    move.origin    = hs.playerOrigin;
+    move.headPos   = hs.head;
+    move.poseClock = hs.poseTime >= 0.0
+                         ? static_cast<float>(za::fmod(hs.poseTime, static_cast<double>(VR_POSE_CLOCK_WRAP)))
+                         : -1.f;
     // The monsters' senses (QC vr_stealth.qc): his lamp as lit and the light on him, as this client sees them.
     move.lampLit = flashlight::beamNow(move.lampLens, move.lampDir, move.lampRange, move.lampCos);
-    move.light = stealth::lightAt(move.origin);
+    move.light   = stealth::lightAt(move.origin);
 
     // The server walks the player by this over its frame (units per second).
-    if(host_frametime > 0.0)
+    if (host_frametime > 0.0)
     {
         move.roomscaleMove = hands::takeRoomscaleMove() / static_cast<float>(host_frametime);
     }
 
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
         handMove(move, hs, h);
     }
-    // The hands and weapons as drawn (last frame's view): the other players draw them so (MP_PLAN.md, B2b). Multiplayer only
-    // (the server passes them on to nobody in single player: 2 bytes).
-    if(cl.maxclients > 1)
+    // The hands and weapons as drawn (last frame's view): the other players draw them so (MP_PLAN.md, B2b). Multiplayer
+    // only (the server passes them on to nobody in single player: 2 bytes).
+    if (cl.maxclients > 1)
     {
         view::netHands(move.drawn);
         // (and how his body is posed under them: B2d)
-        move.body.valid = hs.valid;
-        move.body.yaw = hs.bodyYaw;
-        move.body.headHeight = hs.headHeight;
+        move.body.valid          = hs.valid;
+        move.body.yaw            = hs.bodyYaw;
+        move.body.headHeight     = hs.headHeight;
         move.body.standingHeight = hs.standingHeight;
-        move.body.leanHold = hs.leanHold;
+        move.body.leanHold       = hs.leanHold;
         view::netHolsters(move.holsters); // (and his holsters: B6b)
         flashlight::netLamp(move.lamp);   // (and his torch: wpnsync)
         view::netGear(move.gear);         // (and his worn gear: syncfix)
     }
 
     move.headVel = hs.headVel;
-    // The ammo pouch's rounds as placed last frame (pouch reloading; all zero: no pouch). It goes with the body, not the
-    // hands: no move since it was placed.
-    if(!view::ammoPouchRounds(move.ammoPouch))
+    // The ammo pouch's rounds as placed last frame (pouch reloading; all zero: no pouch). It goes with the body, not
+    // the hands: no move since it was placed.
+    if (!view::ammoPouchRounds(move.ammoPouch))
     {
-        for(glm::vec3& v : move.ammoPouch)
+        for (glm::vec3& v : move.ammoPouch)
         {
             v = glm::vec3{0.f};
         }
@@ -672,9 +688,9 @@ void poseMove(VrMove& move)
 
     setButtons(move);
 
-    // The weapon posing mode (vr_posing.cpp): the game sees the hands held still where they were when it began (with the
-    // player, who may walk round the weapon), their buttons as they were, no two-handed aim, no teleport and no attack:
-    // no shot, blow, grab, holster or throw while the hands pose.
+    // The weapon posing mode (vr_posing.cpp): the game sees the hands held still where they were when it began (with
+    // the player, who may walk round the weapon), their buttons as they were, no two-handed aim, no teleport and no
+    // attack: no shot, blow, grab, holster or throw while the hands pose.
     poseMove(move);
     flatxhair::noteMove(move); // (flatscreen play's crosshair traces each shot's line as sent: vr_flatxhair.cpp)
 
@@ -688,7 +704,7 @@ void poseMove(VrMove& move)
 // Brush models precached after the map loaded (parsePrecacheModel): not drawn (client::lateBrushModel).
 struct SeatClientEntities // the seat's (seat::Part::ClientEntities; splitscreen phase 5)
 {
-    za::Vector<client::EntityVr> entityData;
+    za::Vector<client::EntityVr>           entityData;
     za::InPlaceVector<const qmodel_t*, 32> lateBrushModels;
 };
 SeatClientEntities& seatClientEnts()
@@ -715,7 +731,7 @@ mem::Reset clientStateReset{"client", mem::ResetEvent::ClientState, mem::ResetPh
 [[nodiscard]] glm::vec3 readFloats3()
 {
     glm::vec3 v;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         v[i] = MSG_ReadFloat();
     }
@@ -725,7 +741,7 @@ mem::Reset clientStateReset{"client", mem::ResetEvent::ClientState, mem::ResetPh
 [[nodiscard]] glm::vec3 readCoords3()
 {
     glm::vec3 v;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         v[i] = MSG_ReadCoord(cl.protocolflags);
     }
@@ -735,33 +751,33 @@ mem::Reset clientStateReset{"client", mem::ResetEvent::ClientState, mem::ResetPh
 void parseParticle2()
 {
     vec3_t org, dir;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         org[i] = MSG_ReadCoord(cl.protocolflags);
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         dir[i] = MSG_ReadChar() * (1.f / 16.f);
     }
     using particles::Preset;
     const auto preset = static_cast<Preset>(MSG_ReadByte());
-    const int count = MSG_ReadShort();
+    const int  count  = MSG_ReadShort();
 
     const glm::vec3 o{org[0], org[1], org[2]};
     const glm::vec3 d{dir[0], dir[1], dir[2]};
-    if(gore::event(o, d, static_cast<int>(preset), count) || decals::meleeEvent(o, d, static_cast<int>(preset), count))
+    if (gore::event(o, d, static_cast<int>(preset), count) || decals::meleeEvent(o, d, static_cast<int>(preset), count))
     {
         return; // the gore's (vr_gore.cpp), a melee blow's mark (vr_decals.cpp): marks only
     }
     decals::fromEffect(o, d, preset, count);
     // Route an explosion through its one common entry point, including the particle-off fallback.
     // Otherwise spawn() makes physical debris and a fallback R_ParticleExplosion makes a second batch.
-    if(preset == Preset::Explosion)
+    if (preset == Preset::Explosion)
     {
         R_ParticleExplosion(org);
         return;
     }
-    if(particles::spawn(o, d, preset, count))
+    if (particles::spawn(o, d, preset, count))
     {
         return;
     }
@@ -769,60 +785,107 @@ void parseParticle2()
     // Without Quake VR's particles (vr_particles 0): the old engine's particle presets,
     // approximated with Quake's own effects and palette colours.
     const auto puff = [&](int color, int n) { R_RunParticleEffect(org, dir, color, q_min(n, 255)); };
-    switch(preset)
+    switch (preset)
     {
-        case Preset::BulletPuff: puff(0, count); break;
-        case Preset::Blood: puff(73, count); break;
-        case Preset::Explosion: R_ParticleExplosion(org); break;
-        case Preset::Lightning: puff(225, count); break;
-        case Preset::Smoke: puff(6, count); break;
-        case Preset::Sparks: puff(111, count); break;
-        case Preset::GunSmoke: puff(4, q_max(count / 2, 1)); break;
-        case Preset::Teleport: R_TeleportSplash(org); break;
-        case Preset::GunPickup: puff(254, count); break;
-        case Preset::GunForceGrab: puff(208, count); break;
-        case Preset::LavaSpike: puff(235, count); break;
-        case Preset::BigSmoke: puff(6, count * 2); break;
-        case Preset::Splash: break; // Quake had none (vr_particles.cpp)
-        case Preset::WoodDust: puff(22, count * 2); break; // (the browns)
-        case Preset::ChainsawSmoke: break;                 // (too faint for Quake's dots)
-        case Preset::ContactSparks: puff(111, count); break;
-        case Preset::BatterySmoke: break;                  // (too faint for Quake's dots)
-        case Preset::AdFlame: break;                       // (AD's own flame sprites stand alone)
-        case Preset::AdPoison: break;
-        case Preset::PoisonPuff: puff(56 + static_cast<int>(vrand::xorshift32(puffState) & 7u), count * 2); break; // (the greens)
-        case Preset::ElectricSparks: puff(244, count); break;
-        case Preset::AdFlameHit: break; // (its scorch alone)
-        case Preset::Steam: puff(12, count * 2); break;
-        case Preset::TankFire: puff(232 + static_cast<int>(vrand::xorshift32(puffState) & 3u), count * 2); break; // (the fire's yellows and oranges)
-        case Preset::TankSmoke: break;                                     // (too faint for Quake's dots)
-        case Preset::TankCloud: puff(56 + static_cast<int>(vrand::xorshift32(puffState) & 7u), count * 3); break; // (the greens)
-        default: puff(73, count); break;
+        case Preset::BulletPuff:
+            puff(0, count);
+            break;
+        case Preset::Blood:
+            puff(73, count);
+            break;
+        case Preset::Explosion:
+            R_ParticleExplosion(org);
+            break;
+        case Preset::Lightning:
+            puff(225, count);
+            break;
+        case Preset::Smoke:
+            puff(6, count);
+            break;
+        case Preset::Sparks:
+            puff(111, count);
+            break;
+        case Preset::GunSmoke:
+            puff(4, q_max(count / 2, 1));
+            break;
+        case Preset::Teleport:
+            R_TeleportSplash(org);
+            break;
+        case Preset::GunPickup:
+            puff(254, count);
+            break;
+        case Preset::GunForceGrab:
+            puff(208, count);
+            break;
+        case Preset::LavaSpike:
+            puff(235, count);
+            break;
+        case Preset::BigSmoke:
+            puff(6, count * 2);
+            break;
+        case Preset::Splash:
+            break; // Quake had none (vr_particles.cpp)
+        case Preset::WoodDust:
+            puff(22, count * 2);
+            break; // (the browns)
+        case Preset::ChainsawSmoke:
+            break; // (too faint for Quake's dots)
+        case Preset::ContactSparks:
+            puff(111, count);
+            break;
+        case Preset::BatterySmoke:
+            break; // (too faint for Quake's dots)
+        case Preset::AdFlame:
+            break; // (AD's own flame sprites stand alone)
+        case Preset::AdPoison:
+            break;
+        case Preset::PoisonPuff:
+            puff(56 + static_cast<int>(vrand::xorshift32(puffState) & 7u), count * 2);
+            break; // (the greens)
+        case Preset::ElectricSparks:
+            puff(244, count);
+            break;
+        case Preset::AdFlameHit:
+            break; // (its scorch alone)
+        case Preset::Steam:
+            puff(12, count * 2);
+            break;
+        case Preset::TankFire:
+            puff(232 + static_cast<int>(vrand::xorshift32(puffState) & 3u), count * 2);
+            break; // (the fire's yellows and oranges)
+        case Preset::TankSmoke:
+            break; // (too faint for Quake's dots)
+        case Preset::TankCloud:
+            puff(56 + static_cast<int>(vrand::xorshift32(puffState) & 7u), count * 3);
+            break; // (the greens)
+        default:
+            puff(73, count);
+            break;
     }
 }
 
 void parsePrecacheModel()
 {
-    const int index = MSG_ReadShort();
-    const char* name = MSG_ReadString();
+    const int   index = MSG_ReadShort();
+    const char* name  = MSG_ReadString();
 
-    if(index <= 0 || index >= MAX_MODELS)
+    if (index <= 0 || index >= MAX_MODELS)
     {
         Host_Error("svc_quakevr: bad model precache index %d", index);
     }
 
-    if(cl.model_precache[index] && !ZA_STRCMP(cl.model_precache[index]->name, name))
+    if (cl.model_precache[index] && !ZA_STRCMP(cl.model_precache[index]->name, name))
     {
         return; // (a datagram's repeat of one known: VR_WriteRecentPrecaches)
     }
-    qmodel_t* const model = Mod_ForName(name, false);
+    qmodel_t* const model    = Mod_ForName(name, false);
     cl.model_precache[index] = model;
-    if(model && model->type == mod_brush && name[0] != '*')
+    if (model && model->type == mod_brush && name[0] != '*')
     {
         // A brush model's lightmaps and vertices are built with the map (R_NewMap): one loaded after is not drawn. The
         // toolgun's are precached with every map (QC VR_Toolgun_Precache).
         Con_DPrintf("late brush model %s: not drawn until the map loads again (precache it at the map's load)\n", name);
-        if(seatClientEnts().lateBrushModels.size() < seatClientEnts().lateBrushModels.capacity())
+        if (seatClientEnts().lateBrushModels.size() < seatClientEnts().lateBrushModels.capacity())
         {
             seatClientEnts().lateBrushModels.pushBack(model);
         }
@@ -831,15 +894,15 @@ void parsePrecacheModel()
 
 void parsePrecacheSound()
 {
-    const int index = MSG_ReadShort();
-    const char* name = MSG_ReadString();
+    const int   index = MSG_ReadShort();
+    const char* name  = MSG_ReadString();
 
-    if(index <= 0 || index >= MAX_SOUNDS)
+    if (index <= 0 || index >= MAX_SOUNDS)
     {
         Host_Error("svc_quakevr: bad sound precache index %d", index);
     }
 
-    if(cl.sound_precache[index] && !ZA_STRCMP(cl.sound_precache[index]->name, name))
+    if (cl.sound_precache[index] && !ZA_STRCMP(cl.sound_precache[index]->name, name))
     {
         return; // (a datagram's repeat: VR_WriteRecentPrecaches)
     }
@@ -853,7 +916,7 @@ void parsePrecacheSound()
 struct TestSprite
 {
     glm::vec3 at{0.f};
-    double start = 0.0, until = -1.0;
+    double    start = 0.0, until = -1.0;
     qmodel_t* model = nullptr;
 };
 // seat-shared: a test's
@@ -864,7 +927,7 @@ TestSprite testSprite;
 // within 2048 units (going that way).
 void particleTest_f()
 {
-    if(Cmd_Argc() < 2 || cls.state != ca_connected)
+    if (Cmd_Argc() < 2 || cls.state != ca_connected)
     {
         Con_Printf("usage: vr_particle_test <preset 0..11 | quake> [count] [distance]\n");
         return;
@@ -873,8 +936,8 @@ void particleTest_f()
     AngleVectors(r_refdef.viewangles, fwd, right, up);
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const glm::vec3 f{fwd[0], fwd[1], fwd[2]};
-    glm::vec3 org = eye + f * (Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 64.f);
-    if(!q_strcasecmp(Cmd_Argv(1), "quake"))
+    glm::vec3       org = eye + f * (Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 64.f);
+    if (!q_strcasecmp(Cmd_Argv(1), "quake"))
     {
         vec3_t o{org.x, org.y, org.z};
         R_ParticleExplosion(o);
@@ -882,31 +945,32 @@ void particleTest_f()
         Con_Printf("vr_particle_test: Quake's explosion particles and sprite at %.0f %.0f %.0f\n", org.x, org.y, org.z);
         return;
     }
-    glm::vec3 dir{0.f};
+    glm::vec3  dir{0.f};
     const auto preset = static_cast<particles::Preset>(Q_atoi(Cmd_Argv(1)));
-    if(preset == particles::Preset::Splash && cl.worldmodel)
+    if (preset == particles::Preset::Splash && cl.worldmodel)
     {
-        const auto contents = [](const glm::vec3& p) {
+        const auto contents = [](const glm::vec3& p)
+        {
             vec3_t v{p.x, p.y, p.z};
             return Mod_PointInLeaf(v, cl.worldmodel)->contents;
         };
-        const auto liquid = [](int c) { return worldtrace::isLiquid(c); };
+        const auto liquid   = [](int c) { return worldtrace::isLiquid(c); };
         const bool startWet = liquid(contents(eye));
-        glm::vec3 last = eye;
-        for(float d = 4.f; d <= 2048.f; d += 4.f)
+        glm::vec3  last     = eye;
+        for (float d = 4.f; d <= 2048.f; d += 4.f)
         {
             const glm::vec3 q = eye + f * d;
-            const int c = contents(q);
-            if(c == CONTENTS_SOLID || c == CONTENTS_SKY)
+            const int       c = contents(q);
+            if (c == CONTENTS_SOLID || c == CONTENTS_SKY)
             {
                 break;
             }
-            if(liquid(c) != startWet)
+            if (liquid(c) != startWet)
             {
                 glm::vec3 a = last, b = q; // a on the eye's side
-                for(int i = 0; i < 12; i++)
+                for (int i = 0; i < 12; i++)
                 {
-                    const glm::vec3 mid = (a + b) * 0.5f;
+                    const glm::vec3 mid                         = (a + b) * 0.5f;
                     (liquid(contents(mid)) == startWet ? a : b) = mid;
                 }
                 org = (a + b) * 0.5f;
@@ -917,7 +981,7 @@ void particleTest_f()
         }
     }
     const int count = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 8;
-    if(!particles::spawn(org, dir, preset, count))
+    if (!particles::spawn(org, dir, preset, count))
     {
         Con_Printf("vr_particle_test: Quake VR particles are off (vr_particles) or unavailable\n");
     }
@@ -930,20 +994,20 @@ extern "C" void VR_TestEffects(void)
 {
     qvr::toolgun::tempEntities(); // the toolgun's ghost (vr_toolgun.cpp)
     TestSprite& s = testSprite;
-    if(!s.model || cl.time > s.until || cl.time < s.start)
+    if (!s.model || cl.time > s.until || cl.time < s.start)
     {
         return;
     }
     entity_t* ent = CL_NewTempEntity();
-    if(!ent)
+    if (!ent)
     {
         return;
     }
     ent->origin[0] = s.at.x;
     ent->origin[1] = s.at.y;
     ent->origin[2] = s.at.z;
-    ent->model = s.model;
-    ent->frame = static_cast<int>((cl.time - s.start) * 10.0) % za::max(s.model->numframes, 1);
+    ent->model     = s.model;
+    ent->frame     = static_cast<int>((cl.time - s.start) * 10.0) % za::max(s.model->numframes, 1);
 }
 
 namespace qvr::client
@@ -1019,12 +1083,12 @@ bool reloadHeld(int hand)
 
 bool attacking(int hand)
 {
-    if(flycam::on())
+    if (flycam::on())
     {
         return false; // (the fly camera has the mouse: vr_flycam.cpp)
     }
     const bool lmb = (seat::current().input.attack.state & 1) != 0;
-    if(flatplay::active()) // (the mouse's buttons as flatscreen play routes them)
+    if (flatplay::active()) // (the mouse's buttons as flatscreen play routes them)
     {
         return flatplay::routeFire(lmb, seatButtons().offhandAttack).fire[hand];
     }
@@ -1033,7 +1097,7 @@ bool attacking(int hand)
 
 const EntityVr* entityVr(int num)
 {
-    if(!vrProtocol() || num < 0 || num >= static_cast<int>(seatClientEnts().entityData.size()))
+    if (!vrProtocol() || num < 0 || num >= static_cast<int>(seatClientEnts().entityData.size()))
     {
         return nullptr;
     }
@@ -1041,9 +1105,9 @@ const EntityVr* entityVr(int num)
     return &seatClientEnts().entityData[num];
 }
 
-// (mpoverflow) Commands that did not fit on cls.message (it goes to the server only once the server has acknowledged the
-// last: a Wi-Fi stall holds it for a while), held in order for the next frames instead of overflowing it (a Host_Error:
-// "SZ_GetSpace: overflow without allowoverflow set", the game gone).
+// (mpoverflow) Commands that did not fit on cls.message (it goes to the server only once the server has acknowledged
+// the last: a Wi-Fi stall holds it for a while), held in order for the next frames instead of overflowing it (a
+// Host_Error: "SZ_GetSpace: overflow without allowoverflow set", the game gone).
 namespace
 {
 constexpr int heldMost = 64 * 1024; // past this a command is dropped, said (minutes of typing or binds)
@@ -1051,7 +1115,7 @@ constexpr int heldMost = 64 * 1024; // past this a command is dropped, said (min
 struct HeldCommands
 {
     za::Vector<char> text; // each command NUL-terminated, oldest first
-    int count{0};
+    int              count{0};
     // vr_net_stats
     int peakOut{0};  // cls.message's most
     int peakHeld{0}; // the most held
@@ -1088,15 +1152,18 @@ bool roomForCommand(int n)
 void forwardCommand(const char* text)
 {
     const int n = static_cast<int>(ZA_STRLEN(text));
-    if(heldCommands().count == 0 && fitsNow(n))
+    if (heldCommands().count == 0 && fitsNow(n))
     {
         writeCommand(text);
         return;
     }
-    if(static_cast<int>(heldCommands().text.size()) + n + 1 > heldMost || n + 2 > cls.message.maxsize)
+    if (static_cast<int>(heldCommands().text.size()) + n + 1 > heldMost || n + 2 > cls.message.maxsize)
     {
         heldCommands().dropped++;
-        Con_Printf("\x02" "\"%.40s\" not sent: the messages to the server are held up (%d commands waiting)\n", text,
+        Con_Printf(
+            "\x02"
+            "\"%.40s\" not sent: the messages to the server are held up (%d commands waiting)\n",
+            text,
             heldCommands().count);
         return;
     }
@@ -1108,7 +1175,7 @@ void forwardCommand(const char* text)
 
 void flushHeldCommands()
 {
-    if(cls.state != ca_connected || cls.demoplayback)
+    if (cls.state != ca_connected || cls.demoplayback)
     {
         heldCommands().text.clear(); // (a new connection starts with none)
         heldCommands().count = 0;
@@ -1116,11 +1183,11 @@ void flushHeldCommands()
     }
     int taken = 0;
     int count = 0;
-    while(taken < static_cast<int>(heldCommands().text.size()))
+    while (taken < static_cast<int>(heldCommands().text.size()))
     {
         const char* const text = heldCommands().text.data() + taken;
-        const int n = static_cast<int>(ZA_STRLEN(text));
-        if(!fitsNow(n))
+        const int         n    = static_cast<int>(ZA_STRLEN(text));
+        if (!fitsNow(n))
         {
             break;
         }
@@ -1128,7 +1195,7 @@ void flushHeldCommands()
         taken += n + 1;
         count++;
     }
-    if(taken > 0)
+    if (taken > 0)
     {
         heldCommands().text.erase(heldCommands().text.data(), heldCommands().text.data() + taken);
         heldCommands().count -= count;
@@ -1138,19 +1205,27 @@ void flushHeldCommands()
 
 void reliableStats()
 {
-    if(cls.state != ca_connected)
+    if (cls.state != ca_connected)
     {
         return;
     }
-    Con_Printf("vr_net_stats: client: reliable out peak %d B of %d, %d commands held now (%d B), at most %d B, %d held "
-               "ever, %d dropped; moves peak %d B (of %d)\n",
-        heldCommands().peakOut, cls.message.maxsize, heldCommands().count, static_cast<int>(heldCommands().text.size()),
-        heldCommands().peakHeld, heldCommands().held, heldCommands().dropped, netmove::clientPeakBytes(), QVR_MOVE_BUFFER);
+    Con_Printf(
+        "vr_net_stats: client: reliable out peak %d B of %d, %d commands held now (%d B), at most %d B, %d held "
+        "ever, %d dropped; moves peak %d B (of %d)\n",
+        heldCommands().peakOut,
+        cls.message.maxsize,
+        heldCommands().count,
+        static_cast<int>(heldCommands().text.size()),
+        heldCommands().peakHeld,
+        heldCommands().held,
+        heldCommands().dropped,
+        netmove::clientPeakBytes(),
+        QVR_MOVE_BUFFER);
 }
 
 int entityNumber(const entity_t* e, int limit)
 {
-    if(!e || !cl_entities || e <= cl_entities || e >= cl_entities + (limit < 0 ? cl.num_entities : limit))
+    if (!e || !cl_entities || e <= cl_entities || e >= cl_entities + (limit < 0 ? cl.num_entities : limit))
     {
         return -1;
     }
@@ -1159,9 +1234,9 @@ int entityNumber(const entity_t* e, int limit)
 
 bool lateBrushModel(const qmodel_t* model)
 {
-    for(const qmodel_t* m : seatClientEnts().lateBrushModels)
+    for (const qmodel_t* m : seatClientEnts().lateBrushModels)
     {
-        if(m == model)
+        if (m == model)
         {
             return true;
         }
@@ -1180,15 +1255,15 @@ extern "C" void VR_OnSetAngle(float yaw)
 // quarter, which suits VR's scale better.
 extern "C" float VR_BeamScale(qmodel_t* model)
 {
-    if(!vrProtocol() || !model)
+    if (!vrProtocol() || !model)
     {
         return 1.f;
     }
-    if(modelmeta::is(model, modelmeta::Id::Bolt2))
+    if (modelmeta::is(model, modelmeta::Id::Bolt2))
     {
         return 0.5f;
     }
-    if(modelmeta::is(model, modelmeta::Id::Beam))
+    if (modelmeta::is(model, modelmeta::Id::Beam))
     {
         return 0.25f;
     }
@@ -1199,7 +1274,7 @@ extern "C" float VR_BeamScale(qmodel_t* model)
 extern "C" void VR_WriteDemoState(sizebuf_t* msg)
 {
     netsnap::clientWantWhole(); // (a remote server's snapshots: a whole one soon, the demo's to start from; B7b)
-    if(vrProtocol())
+    if (vrProtocol())
     {
         worldtext::clientWriteAll(msg);
         tips::clientWriteAll(msg);
@@ -1217,11 +1292,14 @@ extern "C" void VR_OnClientClearState()
 extern "C" int VR_MoveMainFire(int lmb)
 {
     seatButtons().moveLmb = lmb != 0 && !flycam::on(); // (the fly camera has the mouse: vr_flycam.cpp)
-    if(!flatplay::active())
+    if (!flatplay::active())
     {
         return seatButtons().moveLmb ? 1 : 0;
     }
-    return flatplay::routeFire(seatButtons().moveLmb, seatButtons().offhandAttack || seatButtons().offhandAttackImpulse).fire[HAND_MAIN] ? 1 : 0;
+    return flatplay::routeFire(seatButtons().moveLmb, seatButtons().offhandAttack || seatButtons().offhandAttackImpulse)
+                   .fire[HAND_MAIN]
+               ? 1
+               : 0;
 }
 
 extern "C" int VR_MoveJump(int state)
@@ -1231,24 +1309,27 @@ extern "C" int VR_MoveJump(int state)
 
 extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up, int buttons, int impulse)
 {
-    if(vrProtocol())
+    if (vrProtocol())
     {
-        if(netmove::clientUses())
+        if (netmove::clientUses())
         {
             // A remote client: the whole move (clc_move's part written before this, and the VR block) as QVR_CLC_MOVES
             // instead, with the moves the server has not acknowledged (MP_PLAN.md, B7).
             netmove::WireMove m;
-            m.time = static_cast<float>(cl.mtime[0]);
-            m.frameTime = static_cast<float>(host_frametime); // (this tick's: the server walks him for it, as his prediction does)
+            m.time      = static_cast<float>(cl.mtime[0]);
+            m.frameTime = static_cast<float>(
+                host_frametime); // (this tick's: the server walks him for it, as his prediction does)
             // (the others drawn this far behind the newest message: his shots are judged there, B8b)
-            m.viewBack = netsnap::interpActive() ? za::clamp(static_cast<float>(cl.mtime[0] - netsnap::interpTime()), 0.f, 1.f) : 0.f;
+            m.viewBack   = netsnap::interpActive()
+                               ? za::clamp(static_cast<float>(cl.mtime[0] - netsnap::interpTime()), 0.f, 1.f)
+                               : 0.f;
             m.viewAngles = glm::vec3{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
-            m.forward = forward;
-            m.side = side;
-            m.up = up;
-            m.buttons = buttons;
-            m.impulse = impulse;
-            if(vr_mp_lockstep_ahead.value >= 1.f && netmove::clientSent() == 0)
+            m.forward    = forward;
+            m.side       = side;
+            m.up         = up;
+            m.buttons    = buttons;
+            m.impulse    = impulse;
+            if (vr_mp_lockstep_ahead.value >= 1.f && netmove::clientSent() == 0)
             {
                 // (the harness's lockstep, B19: the hands' throw history from the first move on. The frames before it,
                 // loading and joining, are as many as the machine's timing makes them, and the history's samples from
@@ -1258,7 +1339,7 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
                 seatThrown().thrownValid[0] = seatThrown().thrownValid[1] = false;
             }
             m.vr = buildMove();
-            if(vr_mp_test_cheat.value != 0.f)
+            if (vr_mp_test_cheat.value != 0.f)
             {
                 moveguard::cheatForTest(static_cast<int>(vr_mp_test_cheat.value), m.vr, m.time, m.viewBack);
             }
@@ -1277,51 +1358,54 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
 
 extern "C" void VR_ParseEntityUpdate(int num, int bits)
 {
-    if(!vrProtocol())
+    if (!vrProtocol())
     {
         return;
     }
 
-    if(num >= static_cast<int>(seatClientEnts().entityData.size()))
+    if (num >= static_cast<int>(seatClientEnts().entityData.size()))
     {
         seatClientEnts().entityData.resize(num + 1);
     }
 
     // Absent bits mean "zero": the server never puts these in baselines.
     client::EntityVr& data = seatClientEnts().entityData[num];
-    data.scale = (bits & U_QVR_SCALE) ? readFloats3() : glm::vec3{0.f};
-    data.scaleOrigin = (bits & U_QVR_SCALEORIGIN) ? readCoords3() : glm::vec3{0.f};
-    data.offset = (bits & U_QVR_OFFSET) ? readCoords3() : glm::vec3{0.f};
-    data.noRotate = (bits & U_QVR_NOROTATE) != 0;
-    data.spin = (bits & U_QVR_SPIN) != 0;
-    const int uidBits = (bits & U_QVR_WEAPONUID) ? MSG_ReadLong() : 0;
-    data.weaponUid = uidBits & 0xFFFFFF;
-    data.hotGlow = static_cast<float>((uidBits >> 24) & 127) / 127.f; // an incandescent blade's (vr_hotblade.cpp)
+    data.scale             = (bits & U_QVR_SCALE) ? readFloats3() : glm::vec3{0.f};
+    data.scaleOrigin       = (bits & U_QVR_SCALEORIGIN) ? readCoords3() : glm::vec3{0.f};
+    data.offset            = (bits & U_QVR_OFFSET) ? readCoords3() : glm::vec3{0.f};
+    data.noRotate          = (bits & U_QVR_NOROTATE) != 0;
+    data.spin              = (bits & U_QVR_SPIN) != 0;
+    const int uidBits      = (bits & U_QVR_WEAPONUID) ? MSG_ReadLong() : 0;
+    data.weaponUid         = uidBits & 0xFFFFFF;
+    data.hotGlow  = static_cast<float>((uidBits >> 24) & 127) / 127.f; // an incandescent blade's (vr_hotblade.cpp)
     data.depleted = data.weaponUid != 0 && (static_cast<za::U32>(uidBits) & 0x80000000u) != 0u; // (vr_lootbeams.cpp)
     const int clipByte = (bits & U_QVR_WEAPONUID) ? MSG_ReadByte() : -1;
     // Weapon id 0: not a weapon prop, the byte its loot beam's (a magazine's fullness, carried: vr_server.cpp lootByte).
-    data.clip = data.weaponUid != 0 ? clipByte : -1;
-    data.clipSize = data.weaponUid != 0 ? MSG_ReadByte() : 0;
-    data.loot = data.weaponUid == 0 ? clipByte : -1;
-    data.noMag = (bits & U_QVR_NOMAG) != 0;
-    data.ssgOpen = (bits & U_QVR_SSGOPEN) != 0;
+    data.clip      = data.weaponUid != 0 ? clipByte : -1;
+    data.clipSize  = data.weaponUid != 0 ? MSG_ReadByte() : 0;
+    data.loot      = data.weaponUid == 0 ? clipByte : -1;
+    data.noMag     = (bits & U_QVR_NOMAG) != 0;
+    data.ssgOpen   = (bits & U_QVR_SSGOPEN) != 0;
     data.ssgLoaded = data.ssgOpen ? MSG_ReadByte() : 0;
     // A stepping monster in the air: its move drawn over the time between messages (R_SetupEntityTransform).
-    if(num > 0 && num < cl_max_edicts)
+    if (num > 0 && num < cl_max_edicts)
     {
         entity_t& e = cl_entities[num];
-        e.lerpflags = static_cast<byte>((bits & U_QVR_MOVEFRAME) ? (e.lerpflags | LERP_MOVEFRAME) : (e.lerpflags & ~LERP_MOVEFRAME));
+        e.lerpflags = static_cast<byte>(
+            (bits & U_QVR_MOVEFRAME) ? (e.lerpflags | LERP_MOVEFRAME) : (e.lerpflags & ~LERP_MOVEFRAME));
     }
 }
 
 extern "C" int VR_SuppressModelRotate(int num)
 {
-    return vrProtocol() && num >= 0 && num < static_cast<int>(seatClientEnts().entityData.size()) && seatClientEnts().entityData[num].noRotate;
+    return vrProtocol() && num >= 0 && num < static_cast<int>(seatClientEnts().entityData.size()) &&
+           seatClientEnts().entityData[num].noRotate;
 }
 
 extern "C" int VR_ModelSpins(int num)
 {
-    return vrProtocol() && num >= 0 && num < static_cast<int>(seatClientEnts().entityData.size()) && seatClientEnts().entityData[num].spin;
+    return vrProtocol() && num >= 0 && num < static_cast<int>(seatClientEnts().entityData.size()) &&
+           seatClientEnts().entityData[num].spin;
 }
 
 namespace
@@ -1332,7 +1416,7 @@ namespace
 // effects, casings: their handlers ask CL_SeatFxRepeat).
 [[nodiscard]] bool repeatSkipped(const int subcmd)
 {
-    switch(subcmd)
+    switch (subcmd)
     {
         case QVR_SVC_PARTICLE2:
         case QVR_SVC_WOUND:
@@ -1340,64 +1424,108 @@ namespace
         case QVR_SVC_BLADEWOUND:
         case QVR_SVC_WEAPONGONE:
         case QVR_SVC_HITREACT:
-        case QVR_SVC_GORESOUND: return true;
-        default: return false;
+        case QVR_SVC_GORESOUND:
+            return true;
+        default:
+            return false;
     }
 }
 } // namespace
 
 extern "C" int VR_ParseServerMessage(int cmd)
 {
-    if(cmd != svc_quakevr)
+    if (cmd != svc_quakevr)
     {
         return 0;
     }
     // The server's campaign and map package come before its svc_serverinfo (vr_mpdownload.cpp): read whatever protocol
     // the last server had (a Quake VR server takes Quake VR clients of its own network version only: net_dgrm.c).
-    const bool package = msg_readcount < net_message.cursize &&
-        (net_message.data[msg_readcount] == QVR_SVC_PACKAGE || net_message.data[msg_readcount] == QVR_SVC_CAMPAIGN);
-    if(!vrProtocol() && !package)
+    const bool package = msg_readcount < net_message.cursize && (net_message.data[msg_readcount] == QVR_SVC_PACKAGE ||
+                                                                 net_message.data[msg_readcount] == QVR_SVC_CAMPAIGN);
+    if (!vrProtocol() && !package)
     {
         return 0;
     }
 
     seatfxmark_t fxmark; // splitscreen: a later seat's same event: its particles taken back (CL_SeatFxEnd)
     CL_SeatFxBegin(&fxmark, msg_readcount);
-    if(fxmark.repeat > 0 && repeatSkipped(net_message.data[msg_readcount]))
+    if (fxmark.repeat > 0 && repeatSkipped(net_message.data[msg_readcount]))
     {
         msg_readcount += fxmark.repeat; // (splitscreen: another drawn seat fed it this frame; its memories are all shared)
         CL_SeatFxEnd(&fxmark);
         return 1;
     }
     const int subcmd = MSG_ReadByte();
-    switch(subcmd)
+    switch (subcmd)
     {
-        case QVR_SVC_PARTICLE2: parseParticle2(); break;
-        case QVR_SVC_PRECACHE_MODEL: parsePrecacheModel(); break;
-        case QVR_SVC_PRECACHE_SOUND: parsePrecacheSound(); break;
-        case QVR_SVC_HAPTIC: input::parseHaptic(); break;
-        case QVR_SVC_HANDIMPACT: view::parseHandImpact(); break;
-        case QVR_SVC_WALLKICK: walljump::parseKick(); break; // our wall jump: the drawn foot's kick (vr_walljump.cpp)
+        case QVR_SVC_PARTICLE2:
+            parseParticle2();
+            break;
+        case QVR_SVC_PRECACHE_MODEL:
+            parsePrecacheModel();
+            break;
+        case QVR_SVC_PRECACHE_SOUND:
+            parsePrecacheSound();
+            break;
+        case QVR_SVC_HAPTIC:
+            input::parseHaptic();
+            break;
+        case QVR_SVC_HANDIMPACT:
+            view::parseHandImpact();
+            break;
+        case QVR_SVC_WALLKICK:
+            walljump::parseKick();
+            break; // our wall jump: the drawn foot's kick (vr_walljump.cpp)
         case QVR_SVC_WORLDTEXT_MAKE:
         case QVR_SVC_WORLDTEXT_TEXT:
         case QVR_SVC_WORLDTEXT_POS:
         case QVR_SVC_WORLDTEXT_ANGLES:
         case QVR_SVC_WORLDTEXT_HALIGN:
-        case QVR_SVC_WORLDTEXT_SCALE: worldtext::clientParse(subcmd); break;
-        case QVR_SVC_FLOATTEXT: worldtext::clientParseFloatText(); break;
-        case QVR_SVC_VIEWMESSAGE: worldtext::clientParseViewMessage(false); break;
-        case QVR_SVC_ARENAMESSAGE: worldtext::clientParseViewMessage(true); break;
-        case QVR_SVC_AVATAR: mpavatar::parse(); break; // another player's head and hands (vr_mpavatar.cpp)
-        case QVR_SVC_MOVEACK: netmove::parseAck(); break; // the newest of our moves the server read (vr_netmove.cpp)
-        case QVR_SVC_PREDICT: predict::parseState(); break; // our state after the newest of our moves the server ran (vr_predict.cpp)
-        case QVR_SVC_NAVFOLLOW: navfollow::parse(); break; // our vr_nav_follow path (vr_navfollow.cpp)
-        case QVR_SVC_BOTPATH: navfollow::parseBotPath(); break; // a bot's navmesh path, for vr_nav_debug (vr_navfollow.cpp)
-        case QVR_SVC_HELDPLACE: held::parsePlaces(); break; // where the server has what our hands hold (vr_held.cpp, B27)
-        case QVR_SVC_SNAPSHOT: netsnap::parse(); break; // our state, the entities and avatars, delta-coded (vr_netsnap.cpp)
-        case QVR_SVC_PACKAGE: mpdownload::parsePackage(); break; // the server's map package (vr_mpdownload.cpp)
-        case QVR_SVC_CAMPAIGN: mpdownload::parseCampaign(); break; // the server's campaign (vr_mpdownload.cpp, mpcampaign)
-        case QVR_SVC_AVATARCAL: mpavatar::parseCalibration(); break; // a player's height, arms, gloves, body (vr_mpavatar.cpp)
-        case QVR_SVC_VOICE: voicechat::parse(); break; // another player's voice frames (vr_voicechat.cpp, B10v)
+        case QVR_SVC_WORLDTEXT_SCALE:
+            worldtext::clientParse(subcmd);
+            break;
+        case QVR_SVC_FLOATTEXT:
+            worldtext::clientParseFloatText();
+            break;
+        case QVR_SVC_VIEWMESSAGE:
+            worldtext::clientParseViewMessage(false);
+            break;
+        case QVR_SVC_ARENAMESSAGE:
+            worldtext::clientParseViewMessage(true);
+            break;
+        case QVR_SVC_AVATAR:
+            mpavatar::parse();
+            break; // another player's head and hands (vr_mpavatar.cpp)
+        case QVR_SVC_MOVEACK:
+            netmove::parseAck();
+            break; // the newest of our moves the server read (vr_netmove.cpp)
+        case QVR_SVC_PREDICT:
+            predict::parseState();
+            break; // our state after the newest of our moves the server ran (vr_predict.cpp)
+        case QVR_SVC_NAVFOLLOW:
+            navfollow::parse();
+            break; // our vr_nav_follow path (vr_navfollow.cpp)
+        case QVR_SVC_BOTPATH:
+            navfollow::parseBotPath();
+            break; // a bot's navmesh path, for vr_nav_debug (vr_navfollow.cpp)
+        case QVR_SVC_HELDPLACE:
+            held::parsePlaces();
+            break; // where the server has what our hands hold (vr_held.cpp, B27)
+        case QVR_SVC_SNAPSHOT:
+            netsnap::parse();
+            break; // our state, the entities and avatars, delta-coded (vr_netsnap.cpp)
+        case QVR_SVC_PACKAGE:
+            mpdownload::parsePackage();
+            break; // the server's map package (vr_mpdownload.cpp)
+        case QVR_SVC_CAMPAIGN:
+            mpdownload::parseCampaign();
+            break; // the server's campaign (vr_mpdownload.cpp, mpcampaign)
+        case QVR_SVC_AVATARCAL:
+            mpavatar::parseCalibration();
+            break; // a player's height, arms, gloves, body (vr_mpavatar.cpp)
+        case QVR_SVC_VOICE:
+            voicechat::parse();
+            break; // another player's voice frames (vr_voicechat.cpp, B10v)
         case QVR_SVC_TIP_MAKE:
         case QVR_SVC_TIP_NAME:
         case QVR_SVC_TIP_TEXT:
@@ -1406,13 +1534,27 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_TIP_DISTANCE:
         case QVR_SVC_TIP_SIZE:
         case QVR_SVC_TIP_DELAY:
-        case QVR_SVC_TIP_FLAGS: tips::clientParse(subcmd); break;
-        case QVR_SVC_EJECT: shells::parseEject(); break;
-        case QVR_SVC_EJECTOTHER: shells::parseEjectOther(); break; // (another player's: syncfix2)
-        case QVR_SVC_WOUND: wounds::parseEvent(); break;
-        case QVR_SVC_WOUNDCLEAR: wounds::parseClear(); break;
-        case QVR_SVC_BLADEWOUND: wounds::parseBladeWound(); break;
-        case QVR_SVC_HITREACT: hitreact::parseEvent(); break;
+        case QVR_SVC_TIP_FLAGS:
+            tips::clientParse(subcmd);
+            break;
+        case QVR_SVC_EJECT:
+            shells::parseEject();
+            break;
+        case QVR_SVC_EJECTOTHER:
+            shells::parseEjectOther();
+            break; // (another player's: syncfix2)
+        case QVR_SVC_WOUND:
+            wounds::parseEvent();
+            break;
+        case QVR_SVC_WOUNDCLEAR:
+            wounds::parseClear();
+            break;
+        case QVR_SVC_BLADEWOUND:
+            wounds::parseBladeWound();
+            break;
+        case QVR_SVC_HITREACT:
+            hitreact::parseEvent();
+            break;
         case QVR_SVC_ARMPOSE:
         {
             const int at = msg_readcount;
@@ -1420,27 +1562,68 @@ extern "C" int VR_ParseServerMessage(int cmd)
             agarms::hashMessage(net_message.data + at, msg_readcount - at); // (vr_agarms_hash)
             break;
         }
-        case QVR_SVC_RIGSEQ: rigseq::parseMessage(); break;
-        case QVR_SVC_RAGPOSE: netrag::clientParse(); break;
-        case QVR_SVC_ARMOR: agarmor::parseEvent(); break;
-        case QVR_SVC_XRAY: arenaxray::parseEvent(); break;
-        case QVR_SVC_WEAPONATTACH: attach::parseEvent(); break;
-        case QVR_SVC_HUMLOOK: humlook::parseEvent(); break;
-        case QVR_SVC_MELEEARC: meleeshow::parseFoes(); break; // Show Melee Arcs' armed swings (vr_meleeshow.cpp)
-        case QVR_SVC_PLAYERPOS: coopmarkers::parse(); break; // the other players' places (vr_coopmarkers.cpp)
-        case QVR_SVC_CLIMBROPE: climbrope::parse(); break;
-        case QVR_SVC_LANCECHARGE: lancecharge::parse(); break; // Dwell's Crystal Lance's charge (vr_lancecharge.cpp)
-        case QVR_SVC_GORESOUND: goresound::parseEvent(); break;
-        case QVR_SVC_WEAPONGONE: wounds::parseWeaponGone(); break;
-        case QVR_SVC_CATCHBLEND: drawblend::parseCatch(); break;
-        case QVR_SVC_ROPE: rope::parseCorners(); break;
-        case QVR_SVC_SHOCK: shock::parse(); break;
-        case QVR_SVC_FIRED: weaponfx::parseFired(); break;
-        case QVR_SVC_TRACER: weaponfx::parseTracer(); break;
-        case QVR_SVC_RULES: serverrules::clientParse(); break;
-        case QVR_SVC_COLLECT: collectfx::parse(); break;
-        case QVR_SVC_MAPCHECK: mapcheck::parse(); break; // the server's map files' hashes (vr_mapcheck.cpp)
-        default: Host_Error("svc_quakevr: unknown command %d", subcmd);
+        case QVR_SVC_RIGSEQ:
+            rigseq::parseMessage();
+            break;
+        case QVR_SVC_RAGPOSE:
+            netrag::clientParse();
+            break;
+        case QVR_SVC_ARMOR:
+            agarmor::parseEvent();
+            break;
+        case QVR_SVC_XRAY:
+            arenaxray::parseEvent();
+            break;
+        case QVR_SVC_WEAPONATTACH:
+            attach::parseEvent();
+            break;
+        case QVR_SVC_HUMLOOK:
+            humlook::parseEvent();
+            break;
+        case QVR_SVC_MELEEARC:
+            meleeshow::parseFoes();
+            break; // Show Melee Arcs' armed swings (vr_meleeshow.cpp)
+        case QVR_SVC_PLAYERPOS:
+            coopmarkers::parse();
+            break; // the other players' places (vr_coopmarkers.cpp)
+        case QVR_SVC_CLIMBROPE:
+            climbrope::parse();
+            break;
+        case QVR_SVC_LANCECHARGE:
+            lancecharge::parse();
+            break; // Dwell's Crystal Lance's charge (vr_lancecharge.cpp)
+        case QVR_SVC_GORESOUND:
+            goresound::parseEvent();
+            break;
+        case QVR_SVC_WEAPONGONE:
+            wounds::parseWeaponGone();
+            break;
+        case QVR_SVC_CATCHBLEND:
+            drawblend::parseCatch();
+            break;
+        case QVR_SVC_ROPE:
+            rope::parseCorners();
+            break;
+        case QVR_SVC_SHOCK:
+            shock::parse();
+            break;
+        case QVR_SVC_FIRED:
+            weaponfx::parseFired();
+            break;
+        case QVR_SVC_TRACER:
+            weaponfx::parseTracer();
+            break;
+        case QVR_SVC_RULES:
+            serverrules::clientParse();
+            break;
+        case QVR_SVC_COLLECT:
+            collectfx::parse();
+            break;
+        case QVR_SVC_MAPCHECK:
+            mapcheck::parse();
+            break; // the server's map files' hashes (vr_mapcheck.cpp)
+        default:
+            Host_Error("svc_quakevr: unknown command %d", subcmd);
     }
     CL_SeatFxEnd(&fxmark);
 
@@ -1449,11 +1632,11 @@ extern "C" int VR_ParseServerMessage(int cmd)
 
 extern "C" int VR_ParseBeamEntity(int ent)
 {
-    if(!vrProtocol())
+    if (!vrProtocol())
     {
         return ent;
     }
-    if(!(cl.protocolflags & PRFL_QUAKEVR_PROGS))
+    if (!(cl.protocolflags & PRFL_QUAKEVR_PROGS))
     {
         // Another mod's progs (compatibility mode) send no beam id; still keep Ironwail from
         // snapping the player's beam to the view: it starts at the gun (vr_compat_muzzle), the
@@ -1465,16 +1648,16 @@ extern "C" int VR_ParseBeamEntity(int ent)
     // weapon) can own several beams. Folding it into the key also stops Ironwail snapping
     // the beam start to the player origin: VR beams start at the weapon muzzle.
     int beamId = MSG_ReadByte();
-    // A grappling hook's slack rope (QC vr_grapple.qc GrappleTrail): ids 4 .. 255 are the rope of hand `id & 1` (id 2 or 3)
-    // with (id - 4) / 2 / 125 of its length slack; 2 and 3 a taut one.
+    // A grappling hook's slack rope (QC vr_grapple.qc GrappleTrail): ids 4 .. 255 are the rope of hand `id & 1` (id 2
+    // or 3) with (id - 4) / 2 / 125 of its length slack; 2 and 3 a taut one.
     float slack = 0.f;
-    if(beamId >= 4)
+    if (beamId >= 4)
     {
-        slack = static_cast<float>((beamId - 4) >> 1) / 125.f;
+        slack  = static_cast<float>((beamId - 4) >> 1) / 125.f;
         beamId = 2 + (beamId & 1);
     }
     const int key = ent | ((beamId + 1) << 16);
-    if(beamId == 2 || beamId == 3)
+    if (beamId == 2 || beamId == 3)
     {
         rope::setSlack(key, slack); // (vr_rope.cpp draws it)
     }
@@ -1492,12 +1675,13 @@ extern "C" int VR_ParseBeamEntity(int ent)
 // fades out in a twentieth of a second (vr_colored_lights keeps the colours, as bright).
 extern "C" void VR_TuneDlight(int kind, int ent, void* dlight)
 {
-    dlight_t* dl = static_cast<dlight_t*>(dlight);
-    const bool colored = vr_colored_lights.value != 0.f;
+    dlight_t*  dl         = static_cast<dlight_t*>(dlight);
+    const bool colored    = vr_colored_lights.value != 0.f;
     const bool darkplaces = vr_dlight_falloff.value != 0.f;
-    float brightness = 1.f; // a muzzle flash is dimmer than an explosion: it reaches far, not glaring
-    const auto color = [&](float r, float g, float b) {
-        if(colored)
+    float      brightness = 1.f; // a muzzle flash is dimmer than an explosion: it reaches far, not glaring
+    const auto color      = [&](float r, float g, float b)
+    {
+        if (colored)
         {
             dl->color[0] = r * brightness;
             dl->color[1] = g * brightness;
@@ -1505,16 +1689,17 @@ extern "C" void VR_TuneDlight(int kind, int ent, void* dlight)
         }
     };
     // DarkPlaces' colour; without colours, as bright in white.
-    const auto dpColor = [&](float r, float g, float b) {
+    const auto dpColor = [&](float r, float g, float b)
+    {
         const float grey = (r + g + b) / 3.f;
-        dl->color[0] = colored ? r : grey;
-        dl->color[1] = colored ? g : grey;
-        dl->color[2] = colored ? b : grey;
+        dl->color[0]     = colored ? r : grey;
+        dl->color[1]     = colored ? g : grey;
+        dl->color[2]     = colored ? b : grey;
     };
 
-    if(kind == QVR_DLIGHT_ROCKET)
+    if (kind == QVR_DLIGHT_ROCKET)
     {
-        if(darkplaces)
+        if (darkplaces)
         {
             dl->radius = 200.f * za::max(0.f, vr_explosion_light_scale.value);
             dpColor(3.f, 1.5f, 0.5f);
@@ -1525,14 +1710,14 @@ extern "C" void VR_TuneDlight(int kind, int ent, void* dlight)
         color(1.f, 0.65f, 0.35f);
         return;
     }
-    if(kind == QVR_DLIGHT_EXPLOSION)
+    if (kind == QVR_DLIGHT_EXPLOSION)
     {
         const float k = za::max(0.f, vr_explosion_light_scale.value);
-        if(darkplaces)
+        if (darkplaces)
         {
             dl->radius = 350.f * k;
-            dl->decay = 700.f * k;
-            dl->die = static_cast<float>(cl.time + 0.5);
+            dl->decay  = 700.f * k;
+            dl->die    = static_cast<float>(cl.time + 0.5);
             dpColor(4.f, 2.f, 0.5f);
             lighting::dlightLook(dl, 0.25f, 0.f);
             return;
@@ -1543,13 +1728,13 @@ extern "C" void VR_TuneDlight(int kind, int ent, void* dlight)
         return;
     }
 
-    if(darkplaces)
+    if (darkplaces)
     {
         // DarkPlaces' muzzle flash: white, four times full light, gone in a twentieth of a second.
-        dl->radius = 150.f * za::max(0.f, vr_flash_scale.value);
-        dl->die = static_cast<float>(cl.time + 0.05);
-        dl->decay = 0.f;
-        brightness = 4.f;
+        dl->radius   = 150.f * za::max(0.f, vr_flash_scale.value);
+        dl->die      = static_cast<float>(cl.time + 0.05);
+        dl->decay    = 0.f;
+        brightness   = 4.f;
         dl->color[0] = dl->color[1] = dl->color[2] = brightness;
         lighting::dlightLook(dl, 0.f, 0.05f);
     }
@@ -1557,58 +1742,59 @@ extern "C" void VR_TuneDlight(int kind, int ent, void* dlight)
     {
         // A muzzle flash: bright at once, gone in about a tenth of a second.
         dl->radius *= za::max(0.f, vr_flash_scale.value);
-        dl->die = cl.time + 0.12;
-        dl->decay = dl->radius * 6.f;
+        dl->die    = cl.time + 0.12;
+        dl->decay  = dl->radius * 6.f;
         brightness = 0.75f;
     }
     color(1.f, 0.85f, 0.6f);
 
-    if(!vrProtocol() || ent != cl.viewentity)
+    if (!vrProtocol() || ent != cl.viewentity)
     {
         return;
     }
-    const hands::State& s = hands::current();
-    const int hand = s.muzzleValid[1] ? 1 : s.muzzleValid[0] ? 0 : -1;
-    if(hand < 0)
+    const hands::State& s    = hands::current();
+    const int           hand = s.muzzleValid[1] ? 1 : s.muzzleValid[0] ? 0 : -1;
+    if (hand < 0)
     {
         return;
     }
     // A little back from the muzzle, so that it is not inside the wall the gun touches; where the gun is drawn (held
     // out of a monster: vr_model_collide).
-    const glm::vec3 p = s.muzzle[hand] + modelcollide::drawnOffset(hand) + selfcollide::drawnOffset(hand) - hands::forward(s.rot[hand]) * 4.f;
-    dl->origin[0] = p.x;
-    dl->origin[1] = p.y;
-    dl->origin[2] = p.z;
+    const glm::vec3 p = s.muzzle[hand] + modelcollide::drawnOffset(hand) + selfcollide::drawnOffset(hand) -
+                        hands::forward(s.rot[hand]) * 4.f;
+    dl->origin[0]     = p.x;
+    dl->origin[1]     = p.y;
+    dl->origin[2]     = p.z;
 
     // The weapon's colour.
     const qmodel_t* model = weapons::heldModel(hand);
-    const char* n = model ? model->name : "";
+    const char*     n     = model ? model->name : "";
     // (the plasma ones first: our Thunderbolt's plasma variant is v_light_plasma.mdl; AD's Plasma Gun v_plasma.mdl#vr)
-    if(ZA_STRSTR(n, "v_light_plasma") || ZA_STRSTR(n, "v_plasma"))
+    if (ZA_STRSTR(n, "v_light_plasma") || ZA_STRSTR(n, "v_plasma"))
     {
         color(0.6f, 0.8f, 1.f);
     }
-    else if(ZA_STRSTR(n, "dw_rail") || ZA_STRSTR(n, "dw_lance")) // (Dwell's Crystal Lance: its crystals' violet)
+    else if (ZA_STRSTR(n, "dw_rail") || ZA_STRSTR(n, "dw_lance")) // (Dwell's Crystal Lance: its crystals' violet)
     {
         color(0.8f, 0.55f, 1.f);
     }
-    else if(ZA_STRSTR(n, "v_light"))
+    else if (ZA_STRSTR(n, "v_light"))
     {
         color(0.55f, 0.7f, 1.f);
     }
-    else if(ZA_STRSTR(n, "v_laserg"))
+    else if (ZA_STRSTR(n, "v_laserg"))
     {
         color(1.f, 0.35f, 0.3f);
     }
-    else if(ZA_STRSTR(n, "v_nail") || ZA_STRSTR(n, "v_lava"))
+    else if (ZA_STRSTR(n, "v_nail") || ZA_STRSTR(n, "v_lava"))
     {
         color(1.f, 0.65f, 0.35f);
     }
-    else if(ZA_STRSTR(n, "v_rock") || ZA_STRSTR(n, "v_prox") || ZA_STRSTR(n, "v_multi"))
+    else if (ZA_STRSTR(n, "v_rock") || ZA_STRSTR(n, "v_prox") || ZA_STRSTR(n, "v_multi"))
     {
         color(1.f, 0.55f, 0.3f);
     }
-    else if(const int v = adguns::variantOf(n); v >= 0) // AD support: an AD soldier's gun's own (vr_adguns.hpp FireFeel)
+    else if (const int v = adguns::variantOf(n); v >= 0) // AD support: an AD soldier's gun's own (vr_adguns.hpp FireFeel)
     {
         const adguns::FireFeel& feel = adguns::fireFeel(v);
         color(feel.light.r, feel.light.g, feel.light.b);
@@ -1628,7 +1814,7 @@ namespace
 struct RopeStartState
 {
     glm::vec3 lastOut{0.f}; // the start we put: the server's sent again only with its next beam
-    double logAt = 0.0;     // vr_grapple_debug 2's next print
+    double    logAt = 0.0;  // vr_grapple_debug 2's next print
 };
 // seat-shared: a drawn effect's memory (the effects: phase 7)
 RopeStartState ropeStart;
@@ -1637,65 +1823,83 @@ RopeStartState ropeStart;
 void thrownGunRopeStart(int key, float* start)
 {
     const glm::vec3 s{start[0], start[1], start[2]};
-    const entity_t* gun = nullptr;
-    float best = 96.f;
-    for(int i = 1; i < cl.num_entities; i++)
+    const entity_t* gun  = nullptr;
+    float           best = 96.f;
+    for (int i = 1; i < cl.num_entities; i++)
     {
         const entity_t& e = cl_entities[i];
-        if(!e.model || e.model->type != mod_alias || e.msgtime != cl.mtime[0] || !modelmeta::is(e.model, modelmeta::Id::VGrpple))
+        if (!e.model || e.model->type != mod_alias || e.msgtime != cl.mtime[0] ||
+            !modelmeta::is(e.model, modelmeta::Id::VGrpple))
         {
             continue;
         }
         const glm::vec3 at{e.origin[0], e.origin[1], e.origin[2]};
-        const float d = glm::distance(at, s);
-        if(d >= best)
+        const float     d = glm::distance(at, s);
+        if (d >= best)
         {
             continue;
         }
         bool others = false;
-        for(int k = 0; k < MAX_BEAMS && !others; k++)
+        for (int k = 0; k < MAX_BEAMS && !others; k++)
         {
             const beam_t& b = cl_beams[k];
-            others = b.entity != key && b.model && b.starttime <= cl.time && b.endtime >= cl.time &&
-                     (b.entity >> 16) - 1 == 2 && (b.entity & 0xFFFF) != cl.viewentity &&
-                     glm::distance(at, geom::vec(b.start)) < d;
+            others          = b.entity != key && b.model && b.starttime <= cl.time && b.endtime >= cl.time &&
+                              (b.entity >> 16) - 1 == 2 && (b.entity & 0xFFFF) != cl.viewentity &&
+                              glm::distance(at, geom::vec(b.start)) < d;
         }
-        if(!others)
+        if (!others)
         {
             best = d;
-            gun = &e;
+            gun  = &e;
         }
     }
     const int slot = gun ? weapons::slotForModel(gun->model) : -1;
-    if(slot < 0)
+    if (slot < 0)
     {
         return;
     }
     const glm::vec3 handle{gun->origin[0], gun->origin[1], gun->origin[2]};
-    const glm::vec3 muzzle = view::anchorPosition(*gun, false, 0.f,
-        weapons::anchor(slot, weapons::Key::MuzzleAnchor),
-        weapons::vec(slot, weapons::Key::MuzzleOffsetX, weapons::Key::MuzzleOffsetY, weapons::Key::MuzzleOffsetZ));
-    const glm::vec3 along = muzzle - handle;
-    const float len = glm::length(along);
-    const glm::vec3 at = len > 1e-3f ? muzzle - along * (za::max(0.f, vr_grapple_rope_depth.value) / len) : muzzle;
-    glm::vec3& lastOut = ropeStart.lastOut;
-    const bool fromServer = glm::distance(s, lastOut) > 0.01f;
-    lastOut = at;
-    if(vr_grapple_debug.value >= 2 && developer.value && fromServer)
+    const glm::vec3 muzzle  = view::anchorPosition(*gun,
+                                                   false,
+                                                   0.f,
+                                                   weapons::anchor(slot, weapons::Key::MuzzleAnchor),
+                                                   weapons::vec(slot,
+                                                                weapons::Key::MuzzleOffsetX,
+                                                                weapons::Key::MuzzleOffsetY,
+                                                                weapons::Key::MuzzleOffsetZ));
+    const glm::vec3 along   = muzzle - handle;
+    const float     len     = glm::length(along);
+    const glm::vec3 at      = len > 1e-3f ? muzzle - along * (za::max(0.f, vr_grapple_rope_depth.value) / len) : muzzle;
+    glm::vec3&      lastOut = ropeStart.lastOut;
+    const bool      fromServer = glm::distance(s, lastOut) > 0.01f;
+    lastOut                    = at;
+    if (vr_grapple_debug.value >= 2 && developer.value && fromServer)
     {
         double& logAt = ropeStart.logAt;
-        if(realtime >= logAt)
+        if (realtime >= logAt)
         {
-            logAt = realtime + 0.5;
+            logAt                 = realtime + 0.5;
             const glm::vec3 local = glm::transpose(held::axesFromAngles(gun->angles, false)) * (muzzle - handle);
             Con_Printf("grapple: the gun lying about: its muzzle at %.2f %.2f %.2f on it (modelpoint's axes)\n",
-                static_cast<double>(local.x), static_cast<double>(local.y), static_cast<double>(local.z));
-            Con_Printf("grapple: the gun lying about: its rope from %.1f %.1f %.1f (the server's %.1f %.1f %.1f, %.1f away); the "
-                       "gun at %.1f %.1f %.1f, angles %.1f %.1f %.1f\n",
-                static_cast<double>(at.x), static_cast<double>(at.y), static_cast<double>(at.z), static_cast<double>(s.x),
-                static_cast<double>(s.y), static_cast<double>(s.z), static_cast<double>(glm::distance(at, s)),
-                static_cast<double>(handle.x), static_cast<double>(handle.y), static_cast<double>(handle.z),
-                static_cast<double>(gun->angles[0]), static_cast<double>(gun->angles[1]), static_cast<double>(gun->angles[2]));
+                       static_cast<double>(local.x),
+                       static_cast<double>(local.y),
+                       static_cast<double>(local.z));
+            Con_Printf(
+                "grapple: the gun lying about: its rope from %.1f %.1f %.1f (the server's %.1f %.1f %.1f, %.1f away); the "
+                "gun at %.1f %.1f %.1f, angles %.1f %.1f %.1f\n",
+                static_cast<double>(at.x),
+                static_cast<double>(at.y),
+                static_cast<double>(at.z),
+                static_cast<double>(s.x),
+                static_cast<double>(s.y),
+                static_cast<double>(s.z),
+                static_cast<double>(glm::distance(at, s)),
+                static_cast<double>(handle.x),
+                static_cast<double>(handle.y),
+                static_cast<double>(handle.z),
+                static_cast<double>(gun->angles[0]),
+                static_cast<double>(gun->angles[1]),
+                static_cast<double>(gun->angles[2]));
         }
     }
     start[0] = at.x;
@@ -1709,14 +1913,14 @@ void thrownGunRopeStart(int key, float* start)
 extern "C" int VR_BeamGone(int ent)
 {
     const int id = (ent >> 16) - 1;
-    if(!vrProtocol() || !(cl.protocolflags & PRFL_QUAKEVR_PROGS) || id < 0 || id > 1 || (ent & 0xFFFF) != cl.viewentity)
+    if (!vrProtocol() || !(cl.protocolflags & PRFL_QUAKEVR_PROGS) || id < 0 || id > 1 || (ent & 0xFFFF) != cl.viewentity)
     {
         return 0;
     }
-    // (any lightning-kind model: our Thunderbolt's, Dwell's Crystal Lance's: its beam ended the frame it began, only its
-    // impact's smoke shown; NOTES.md vrtesthall_2026-11-22_15-57-29)
+    // (any lightning-kind model: our Thunderbolt's, Dwell's Crystal Lance's: its beam ended the frame it began, only
+    // its impact's smoke shown; NOTES.md vrtesthall_2026-11-22_15-57-29)
     const qmodel_t* const held = weapons::heldModel(id);
-    if(held && (modelmeta::is(held, modelmeta::Id::VLight) || gunfx::weaponIdOf(held) == WID_LIGHTNING))
+    if (held && (modelmeta::is(held, modelmeta::Id::VLight) || gunfx::weaponIdOf(held) == WID_LIGHTNING))
     {
         return 0;
     }
@@ -1737,46 +1941,47 @@ extern "C" float VR_BeamLife(int ent)
 extern "C" int VR_UpdateBeam(int ent, float* start, float* end)
 {
     const int id = (ent >> 16) - 1;
-    if(!vrProtocol() || id < 0 || id > 3)
+    if (!vrProtocol() || id < 0 || id > 3)
     {
         return 0;
     }
-    if((ent & 0xFFFF) != cl.viewentity)
+    if ((ent & 0xFFFF) != cl.viewentity)
     {
         glm::vec3 tip;
-        if(id == 2)
+        if (id == 2)
         {
             thrownGunRopeStart(ent, start);
         }
-        else if(id < 2 && lancecharge::boltStart(ent & 0xFFFF, id, geom::vec(start), tip))
+        else if (id < 2 && lancecharge::boltStart(ent & 0xFFFF, id, geom::vec(start), tip))
         {
             geom::store(tip, start); // (another player's Crystal Lance: its bolt from its middle crystal's tip as drawn)
         }
         return 0;
     }
 
-    const int hand = id & 1;
-    const hands::State& s = hands::current();
-    if(s.muzzleValid[hand])
+    const int           hand = id & 1;
+    const hands::State& s    = hands::current();
+    if (s.muzzleValid[hand])
     {
-        const glm::vec3 muzzle = s.muzzle[hand] + modelcollide::drawnOffset(hand) + selfcollide::drawnOffset(hand); // as drawn (vr_model_collide, vr_body_collide)
-        if(id < 2)
+        const glm::vec3 muzzle = s.muzzle[hand] + modelcollide::drawnOffset(hand) +
+                                 selfcollide::drawnOffset(hand); // as drawn (vr_model_collide, vr_body_collide)
+        if (id < 2)
         {
-            const float len = glm::distance(geom::vec(start), geom::vec(end));
-            const glm::vec3 e = muzzle + hands::forward(view::heldShotAngles(s.rot[hand], hand)) * len;
-            end[0] = e.x;
-            end[1] = e.y;
-            end[2] = e.z;
+            const float     len = glm::distance(geom::vec(start), geom::vec(end));
+            const glm::vec3 e   = muzzle + hands::forward(view::heldShotAngles(s.rot[hand], hand)) * len;
+            end[0]              = e.x;
+            end[1]              = e.y;
+            end[2]              = e.z;
         }
         glm::vec3 from = muzzle;
-        if(id >= 2)
+        if (id >= 2)
         {
             // The rope: a little inside the barrel (it comes out of the gun, not off its end).
             from -= hands::forward(weapons::shotAngles(s.rot[hand], weapons::heldSlot(hand), hand == HAND_OFF)) *
                     za::max(0.f, vr_grapple_rope_depth.value);
         }
         glm::vec3 tip;
-        if(id < 2 && lancecharge::boltStart(cl.viewentity, hand, from, tip))
+        if (id < 2 && lancecharge::boltStart(cl.viewentity, hand, from, tip))
         {
             from = tip; // (the Crystal Lance: its bolt from its middle crystal's tip as drawn; its end kept on the aim)
         }
@@ -1784,7 +1989,7 @@ extern "C" int VR_UpdateBeam(int ent, float* start, float* end)
         start[1] = from.y;
         start[2] = from.z;
     }
-    if(id < 2)
+    if (id < 2)
     {
         return 0;
     }
@@ -1792,25 +1997,24 @@ extern "C" int VR_UpdateBeam(int ent, float* start, float* end)
     // The rope's end: the hook as drawn (interpolated) rather than as last sent, the nearest hook
     // to where the server put the end.
     const entity_t* hook = nullptr;
-    float best = 48.f;
-    for(int i = 1; i < cl.num_entities; i++)
+    float           best = 48.f;
+    for (int i = 1; i < cl.num_entities; i++)
     {
         const entity_t& e = cl_entities[i];
-        if(!e.model || e.msgtime != cl.mtime[0] || !modelmeta::is(e.model, modelmeta::Id::Hook))
+        if (!e.model || e.msgtime != cl.mtime[0] || !modelmeta::is(e.model, modelmeta::Id::Hook))
         {
             continue;
         }
-        const float d = glm::distance(geom::vec(e.msg_origins[0]),
-            geom::vec(end));
-        if(d < best)
+        const float d = glm::distance(geom::vec(e.msg_origins[0]), geom::vec(end));
+        if (d < best)
         {
             best = d;
             hook = &e;
         }
     }
-    if(hook)
+    if (hook)
     {
-        for(int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             end[k] += hook->origin[k] - hook->msg_origins[0][k];
         }

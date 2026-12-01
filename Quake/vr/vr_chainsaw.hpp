@@ -39,10 +39,10 @@ void setupView(const hands::State& s);
 // The cord and the handle in the hand, in each eye's opaque scene: lit, depth-tested.
 void drawOpaque();
 
-// The cord's handle out of its seat this frame (in a fist, or flying back), drawn as the model's own (its frame `frame`:
-// the handle alone; vr_chainsaw_model_handle): the chainsaw it belongs to, and the origin and angles to draw that
-// model at (as the chainsaw, mirrored and scaled as it is). False when the handle is seated or the model has no such
-// frame (drawOpaque draws a plain tube then).
+// The cord's handle out of its seat this frame (in a fist, or flying back), drawn as the model's own (its frame
+// `frame`: the handle alone; vr_chainsaw_model_handle): the chainsaw it belongs to, and the origin and angles to draw
+// that model at (as the chainsaw, mirrored and scaled as it is). False when the handle is seated or the model has no
+// such frame (drawOpaque draws a plain tube then).
 [[nodiscard]] bool handleEntity(const view::ViewEntity*& saw, glm::vec3& origin, glm::vec3& angles, int& frame);
 
 // The cord's hint (vr_chainsaw_cord_hint): the chainsaw in `hand` drawn without its seated handle this frame (the handle
@@ -50,8 +50,8 @@ void drawOpaque();
 // vr_chainsaw_cord_info prints it; vr_chainsaw_cord_pulled 0|1 sets whether a cord has been pulled (as a pull does).
 [[nodiscard]] bool handleOff(int hand, int& frame);
 
-// The grip of `hand` pressed or released (vr_input.cpp): true when the cord takes it (the game does not see it). A press
-// it takes, it also takes the release of.
+// The grip of `hand` pressed or released (vr_input.cpp): true when the cord takes it (the game does not see it). A
+// press it takes, it also takes the release of.
 [[nodiscard]] bool grip(int hand, bool pressed);
 
 // Whether `hand` holds a chainsaw's cord (a busy hand: no force grab).

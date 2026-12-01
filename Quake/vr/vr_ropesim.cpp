@@ -57,32 +57,32 @@ using namespace qvr;
 namespace
 {
 
-constexpr int maxCorners = 16;       // corners of a rope at most
-constexpr float sightSlack = 1.f;    // units short of the far end a line of sight may stop (the end is on a surface)
-constexpr float sentMoved = 1.f;     // units a corner moves before it is sent again
+constexpr int    maxCorners  = 16;   // corners of a rope at most
+constexpr float  sightSlack  = 1.f;  // units short of the far end a line of sight may stop (the end is on a surface)
+constexpr float  sentMoved   = 1.f;  // units a corner moves before it is sent again
 constexpr double refreshTime = 0.25; // seconds between two sends of unchanged corners (a lost datagram)
-constexpr int searchSteps = 10;      // halvings of the frame searching for when a piece met something
+constexpr int    searchSteps = 10;   // halvings of the frame searching for when a piece met something
 
 struct Rope
 {
-    za::Vector<glm::vec3> corners; // from the gun's end to the hook's
-    glm::vec3 lastA{0.f};           // last frame's ends: the gun, the hook
-    glm::vec3 lastB{0.f};
-    int frame{-1};                  // the server frame stepped last (sv.qcvm.time's)
-    double time{0.0};
-    int blocked{0};                 // pieces left blocked last step (no corner found: a last resort, drawn through)
-    ropesim::Shape shape;
-    za::Vector<glm::vec3> sent;    // the corners as last sent, and when
-    double sentAt{-1.0};
-    int emptySends{0};              // no corners, sent this many times since (twice: a lost datagram)
-    int sentOwner{-1};              // the beam they were sent for (a new one: sent at once, whatever changed)
-    int sentBeam{-1};
+    za::Vector<glm::vec3> corners;    // from the gun's end to the hook's
+    glm::vec3             lastA{0.f}; // last frame's ends: the gun, the hook
+    glm::vec3             lastB{0.f};
+    int                   frame{-1}; // the server frame stepped last (sv.qcvm.time's)
+    double                time{0.0};
+    int                   blocked{0}; // pieces left blocked last step (no corner found: a last resort, drawn through)
+    ropesim::Shape        shape;
+    za::Vector<glm::vec3> sent; // the corners as last sent, and when
+    double                sentAt{-1.0};
+    int                   emptySends{0}; // no corners, sent this many times since (twice: a lost datagram)
+    int                   sentOwner{-1}; // the beam they were sent for (a new one: sent at once, whatever changed)
+    int                   sentBeam{-1};
 };
 
 ankerl::unordered_dense::map<int, Rope> ropes;
-int countedFrame = -1;
-int countRopes = 0;
-int countPoints = 0;
+int                                     countedFrame = -1;
+int                                     countRopes   = 0;
+int                                     countPoints  = 0;
 
 [[nodiscard]] float radius()
 {
@@ -98,7 +98,7 @@ int countPoints = 0;
 [[nodiscard]] bool sees(const glm::vec3& a, const glm::vec3& b, int skipA, int skipB)
 {
     box3d::RopeHit hit;
-    if(!box3d::ropeCast(a, b, sightRadius(), skipA, skipB, hit))
+    if (!box3d::ropeCast(a, b, sightRadius(), skipA, skipB, hit))
     {
         return true;
     }
@@ -109,18 +109,17 @@ int countPoints = 0;
 // A corner for the blocked piece `s`..`e` (last frame `s0`..`e0`), off the surface by the rope's thickness: where the
 // piece first met something as it moved; or, blocked already last frame (a door closed on it, the first frame), a point
 // off what blocks it that sees both ends. False: none found.
-bool findCorner(const glm::vec3& s0, const glm::vec3& e0, const glm::vec3& s, const glm::vec3& e, int skipA, int skipB,
-    glm::vec3& out)
+bool findCorner(const glm::vec3& s0, const glm::vec3& e0, const glm::vec3& s, const glm::vec3& e, int skipA, int skipB, glm::vec3& out)
 {
-    const float margin = radius();
+    const float    margin = radius();
     box3d::RopeHit hit;
-    if(sees(s0, e0, skipA, skipB))
+    if (sees(s0, e0, skipA, skipB))
     {
         float lo = 0.f, hi = 1.f;
-        for(int i = 0; i < searchSteps; i++)
+        for (int i = 0; i < searchSteps; i++)
         {
             const float mid = 0.5f * (lo + hi);
-            if(sees(glm::mix(s0, s, mid), glm::mix(e0, e, mid), skipA, skipB))
+            if (sees(glm::mix(s0, s, mid), glm::mix(e0, e, mid), skipA, skipB))
             {
                 lo = mid;
             }
@@ -130,10 +129,10 @@ bool findCorner(const glm::vec3& s0, const glm::vec3& e0, const glm::vec3& s, co
             }
         }
         const glm::vec3 a = glm::mix(s0, s, hi), b = glm::mix(e0, e, hi);
-        if(box3d::ropeCast(a, b, sightRadius(), skipA, skipB, hit))
+        if (box3d::ropeCast(a, b, sightRadius(), skipA, skipB, hit))
         {
             const glm::vec3 c = hit.centre + hit.normal * margin;
-            if(!box3d::ropeOverlaps(c, sightRadius(), skipA, skipB))
+            if (!box3d::ropeOverlaps(c, sightRadius(), skipA, skipB))
             {
                 out = c;
                 return true;
@@ -142,32 +141,33 @@ bool findCorner(const glm::vec3& s0, const glm::vec3& e0, const glm::vec3& s, co
     }
 
     // Blocked all along: round what is in the way, from either end's first hit, the nearest point off it seeing both.
-    const glm::vec3 d = e - s;
-    const float len = glm::length(d);
-    if(len < 1e-3f)
+    const glm::vec3 d   = e - s;
+    const float     len = glm::length(d);
+    if (len < 1e-3f)
     {
         return false;
     }
     const glm::vec3 along = d / len;
-    for(int from = 0; from < 2; from++)
+    for (int from = 0; from < 2; from++)
     {
-        if(!box3d::ropeCast(from == 0 ? s : e, from == 0 ? e : s, sightRadius(), skipA, skipB, hit))
+        if (!box3d::ropeCast(from == 0 ? s : e, from == 0 ? e : s, sightRadius(), skipA, skipB, hit))
         {
             continue;
         }
         const glm::vec3 base = hit.centre + hit.normal * margin;
-        glm::vec3 side = glm::cross(along, hit.normal);
-        side = glm::dot(side, side) > 1e-6f ? glm::normalize(side) : glm::vec3{0.f, 1.f, 0.f};
-        glm::vec3 lift = hit.normal - along * glm::dot(hit.normal, along);
-        lift = glm::dot(lift, lift) > 1e-6f ? glm::normalize(lift) : glm::vec3{0.f, 0.f, 1.f};
-        const glm::vec3 dirs[] = {lift, side, -side, glm::normalize(lift + side), glm::normalize(lift - side),
-            glm::vec3{0.f, 0.f, 1.f}};
-        for(const float reach : {2.f, 4.f, 8.f, 16.f, 32.f, 64.f})
+        glm::vec3       side = glm::cross(along, hit.normal);
+        side                 = glm::dot(side, side) > 1e-6f ? glm::normalize(side) : glm::vec3{0.f, 1.f, 0.f};
+        glm::vec3 lift       = hit.normal - along * glm::dot(hit.normal, along);
+        lift                 = glm::dot(lift, lift) > 1e-6f ? glm::normalize(lift) : glm::vec3{0.f, 0.f, 1.f};
+        const glm::vec3 dirs[] =
+            {lift, side, -side, glm::normalize(lift + side), glm::normalize(lift - side), glm::vec3{0.f, 0.f, 1.f}};
+        for (const float reach : {2.f, 4.f, 8.f, 16.f, 32.f, 64.f})
         {
-            for(const glm::vec3& dir : dirs)
+            for (const glm::vec3& dir : dirs)
             {
                 const glm::vec3 c = base + dir * reach;
-                if(!box3d::ropeOverlaps(c, sightRadius(), skipA, skipB) && sees(s, c, skipA, skipB) && sees(c, e, skipA, skipB))
+                if (!box3d::ropeOverlaps(c, sightRadius(), skipA, skipB) && sees(s, c, skipA, skipB) &&
+                    sees(c, e, skipA, skipB))
                 {
                     out = c;
                     return true;
@@ -183,27 +183,27 @@ bool findCorner(const glm::vec3& s0, const glm::vec3& e0, const glm::vec3& s, co
 void tighten(Rope& r, const glm::vec3& a, const glm::vec3& b, int skipA, int skipB)
 {
     za::Vector<glm::vec3>& c = r.corners;
-    for(int pass = 0; pass < 2 && !c.empty(); pass++)
+    for (int pass = 0; pass < 2 && !c.empty(); pass++)
     {
-        for(za::SizeT k = 0; k < c.size();)
+        for (za::SizeT k = 0; k < c.size();)
         {
             const glm::vec3 prev = k == 0 ? a : c[k - 1];
             const glm::vec3 next = k + 1 == c.size() ? b : c[k + 1];
-            if(sees(prev, next, skipA, skipB))
+            if (sees(prev, next, skipA, skipB))
             {
                 c.erase(c.begin() + static_cast<za::PtrDiffT>(k));
                 continue;
             }
-            const glm::vec3 pn = next - prev;
-            const float pn2 = glm::dot(pn, pn);
-            const float t = pn2 > 1e-4f ? za::clamp(glm::dot(c[k] - prev, pn) / pn2, 0.f, 1.f) : 0.f;
+            const glm::vec3 pn     = next - prev;
+            const float     pn2    = glm::dot(pn, pn);
+            const float     t      = pn2 > 1e-4f ? za::clamp(glm::dot(c[k] - prev, pn) / pn2, 0.f, 1.f) : 0.f;
             const glm::vec3 target = prev + pn * t;
-            float lo = 0.f, hi = 1.f;
-            for(int step = 0; step < 6; step++)
+            float           lo = 0.f, hi = 1.f;
+            for (int step = 0; step < 6; step++)
             {
-                const float mid = 0.5f * (lo + hi);
-                const glm::vec3 x = glm::mix(c[k], target, mid);
-                if(sees(prev, x, skipA, skipB) && sees(x, next, skipA, skipB))
+                const float     mid = 0.5f * (lo + hi);
+                const glm::vec3 x   = glm::mix(c[k], target, mid);
+                if (sees(prev, x, skipA, skipB) && sees(x, next, skipA, skipB))
                 {
                     lo = mid;
                 }
@@ -223,16 +223,17 @@ void update(Rope& r, const glm::vec3& a, const glm::vec3& b, int skipA, int skip
 {
     za::Vector<glm::vec3>& c = r.corners;
     // Corners something moved into.
-    c.erase(za::removeIf(c.begin(), c.end(),
-                [&](const glm::vec3& q) { return box3d::ropeOverlaps(q, 0.5f * sightRadius(), skipA, skipB); }),
-        c.end());
+    c.erase(za::removeIf(c.begin(),
+                         c.end(),
+                         [&](const glm::vec3& q) { return box3d::ropeOverlaps(q, 0.5f * sightRadius(), skipA, skipB); }),
+            c.end());
 
     // Unwrap: a corner the rope no longer needs.
-    for(za::SizeT k = 0; k < c.size();)
+    for (za::SizeT k = 0; k < c.size();)
     {
         const glm::vec3 prev = k == 0 ? a : c[k - 1];
         const glm::vec3 next = k + 1 == c.size() ? b : c[k + 1];
-        if(sees(prev, next, skipA, skipB))
+        if (sees(prev, next, skipA, skipB))
         {
             c.erase(c.begin() + static_cast<za::PtrDiffT>(k));
             k = k > 0 ? k - 1 : 0;
@@ -241,27 +242,27 @@ void update(Rope& r, const glm::vec3& a, const glm::vec3& b, int skipA, int skip
         k++;
     }
 
-    // Wrap: each piece that doesn't see through gets a corner where it met what is in the way (the gun inside something,
-    // a hand through a wall: nothing is wrapped this frame).
+    // Wrap: each piece that doesn't see through gets a corner where it met what is in the way (the gun inside
+    // something, a hand through a wall: nothing is wrapped this frame).
     r.blocked = 0;
-    if(!box3d::ropeOverlaps(a, 0.5f * sightRadius(), skipA, skipB))
+    if (!box3d::ropeOverlaps(a, 0.5f * sightRadius(), skipA, skipB))
     {
         int budget = 3 * maxCorners;
-        for(za::SizeT i = 0; i <= c.size() && budget > 0; budget--)
+        for (za::SizeT i = 0; i <= c.size() && budget > 0; budget--)
         {
-            const bool first = i == 0, last = i == c.size();
+            const bool      first = i == 0, last = i == c.size();
             const glm::vec3 s = first ? a : c[i - 1];
             const glm::vec3 e = last ? b : c[i];
-            if(sees(s, e, skipA, skipB))
+            if (sees(s, e, skipA, skipB))
             {
                 i++;
                 continue;
             }
-            glm::vec3 corner;
+            glm::vec3  corner;
             const bool found = static_cast<int>(c.size()) < maxCorners &&
                                findCorner(first ? r.lastA : s, last ? r.lastB : e, s, e, skipA, skipB, corner) &&
                                glm::distance(corner, s) > 0.5f && glm::distance(corner, e) > 0.5f;
-            if(!found)
+            if (!found)
             {
                 r.blocked++;
                 i++;
@@ -277,27 +278,27 @@ void update(Rope& r, const glm::vec3& a, const glm::vec3& b, int skipA, int skip
 ropesim::Shape shapeOf(const Rope& r, const glm::vec3& game, const glm::vec3& end)
 {
     ropesim::Shape s;
-    glm::vec3 at = game;
-    for(const glm::vec3& q : r.corners)
+    glm::vec3      at = game;
+    for (const glm::vec3& q : r.corners)
     {
         s.path += glm::distance(at, q);
         at = q;
     }
     s.path += glm::distance(at, end);
-    s.pivotA = r.corners.empty() ? end : r.corners.front();
+    s.pivotA  = r.corners.empty() ? end : r.corners.front();
     s.beyondA = s.path - glm::distance(game, s.pivotA);
-    s.pivotB = r.corners.empty() ? game : r.corners.back();
+    s.pivotB  = r.corners.empty() ? game : r.corners.back();
     s.beyondB = s.path - glm::distance(end, s.pivotB);
     return s;
 }
 
 void count(int points)
 {
-    if(countedFrame != host_framecount)
+    if (countedFrame != host_framecount)
     {
         countedFrame = host_framecount;
-        countRopes = 0;
-        countPoints = 0;
+        countRopes   = 0;
+        countPoints  = 0;
     }
     countRopes++;
     countPoints += points;
@@ -306,24 +307,36 @@ void count(int points)
 // vr_grapple_rope_dump: each rope's corners and taut path (tests).
 void dump_f()
 {
-    for(const auto& [num, r] : ropes)
+    for (const auto& [num, r] : ropes)
     {
-        Con_Printf("rope %d: %d corners; taut path %.1f, first corners %.1f %.1f %.1f (%.1f beyond) and %.1f %.1f %.1f (%.1f "
-                   "beyond)\n",
-            num, static_cast<int>(r.corners.size()), static_cast<double>(r.shape.path), static_cast<double>(r.shape.pivotA.x),
-            static_cast<double>(r.shape.pivotA.y), static_cast<double>(r.shape.pivotA.z), static_cast<double>(r.shape.beyondA),
-            static_cast<double>(r.shape.pivotB.x), static_cast<double>(r.shape.pivotB.y), static_cast<double>(r.shape.pivotB.z),
+        Con_Printf(
+            "rope %d: %d corners; taut path %.1f, first corners %.1f %.1f %.1f (%.1f beyond) and %.1f %.1f %.1f (%.1f "
+            "beyond)\n",
+            num,
+            static_cast<int>(r.corners.size()),
+            static_cast<double>(r.shape.path),
+            static_cast<double>(r.shape.pivotA.x),
+            static_cast<double>(r.shape.pivotA.y),
+            static_cast<double>(r.shape.pivotA.z),
+            static_cast<double>(r.shape.beyondA),
+            static_cast<double>(r.shape.pivotB.x),
+            static_cast<double>(r.shape.pivotB.y),
+            static_cast<double>(r.shape.pivotB.z),
             static_cast<double>(r.shape.beyondB));
         int inside = 0; // (corners in the world or a prop: none, the rope goes round)
-        for(const glm::vec3& q : r.corners)
+        for (const glm::vec3& q : r.corners)
         {
             inside += box3d::ropeOverlaps(q, 0.5f * sightRadius(), 0, 0) ? 1 : 0;
         }
         Con_Printf("rope %d: %d corners inside the world or a prop, %d pieces blocked\n", num, inside, r.blocked);
-        for(za::SizeT i = 0; i < r.corners.size(); i++)
+        for (za::SizeT i = 0; i < r.corners.size(); i++)
         {
-            Con_Printf("rope %d corner %d: %.1f %.1f %.1f\n", num, static_cast<int>(i), static_cast<double>(r.corners[i].x),
-                static_cast<double>(r.corners[i].y), static_cast<double>(r.corners[i].z));
+            Con_Printf("rope %d corner %d: %.1f %.1f %.1f\n",
+                       num,
+                       static_cast<int>(i),
+                       static_cast<double>(r.corners[i].x),
+                       static_cast<double>(r.corners[i].y),
+                       static_cast<double>(r.corners[i].z));
         }
     }
 }
@@ -331,55 +344,68 @@ void dump_f()
 // vr_grapple_rope_cast x y z x y z [radius]: the rope's sweep between two points (tests).
 void cast_f()
 {
-    if(Cmd_Argc() < 7)
+    if (Cmd_Argc() < 7)
     {
         Con_Printf("vr_grapple_rope_cast x y z x y z [radius]\n");
         return;
     }
     const glm::vec3 a{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
     const glm::vec3 b{Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6))};
-    const float rad = Cmd_Argc() > 7 ? Q_atof(Cmd_Argv(7)) : radius();
-    box3d::RopeHit hit;
-    const bool any = box3d::ropeCast(a, b, rad, 0, 0, hit);
+    const float     rad = Cmd_Argc() > 7 ? Q_atof(Cmd_Argv(7)) : radius();
+    box3d::RopeHit  hit;
+    const bool      any = box3d::ropeCast(a, b, rad, 0, 0, hit);
     Con_Printf("rope cast: %s, fraction %.3f, centre %.1f %.1f %.1f, normal %.2f %.2f %.2f; overlaps at the end: %d\n",
-        any ? "hit" : "clear", static_cast<double>(hit.fraction), static_cast<double>(hit.centre.x),
-        static_cast<double>(hit.centre.y), static_cast<double>(hit.centre.z), static_cast<double>(hit.normal.x),
-        static_cast<double>(hit.normal.y), static_cast<double>(hit.normal.z), box3d::ropeOverlaps(b, rad, 0, 0) ? 1 : 0);
+               any ? "hit" : "clear",
+               static_cast<double>(hit.fraction),
+               static_cast<double>(hit.centre.x),
+               static_cast<double>(hit.centre.y),
+               static_cast<double>(hit.centre.z),
+               static_cast<double>(hit.normal.x),
+               static_cast<double>(hit.normal.y),
+               static_cast<double>(hit.normal.z),
+               box3d::ropeOverlaps(b, rad, 0, 0) ? 1 : 0);
 }
 
-// vr_grapple_test_aim x y z: the flying hook turns to fly at the world point x y z, at its speed (tests: the hook's bite
-// against a turned prop, from where it is now).
+// vr_grapple_test_aim x y z: the flying hook turns to fly at the world point x y z, at its speed (tests: the hook's
+// bite against a turned prop, from where it is now).
 void testAim_f()
 {
-    if(Cmd_Argc() < 4 || !sv.active)
+    if (Cmd_Argc() < 4 || !sv.active)
     {
         Con_Printf("vr_grapple_test_aim x y z (a hook flying)\n");
         return;
     }
     const glm::vec3 target{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
     progs::ServerVm vm;
-    edict_t* hook = nullptr;
-    progs::forEachEdict(1, [&](edict_t* e) {
-        if(static_cast<int>(e->v.movetype) == MOVETYPE_FLYMISSILE && !ZA_STRCMP(PR_GetString(e->v.classname), "hook"))
+    edict_t*        hook = nullptr;
+    progs::forEachEdict(1,
+                        [&](edict_t* e)
+    {
+        if (static_cast<int>(e->v.movetype) == MOVETYPE_FLYMISSILE && !ZA_STRCMP(PR_GetString(e->v.classname), "hook"))
         {
             hook = e;
         }
     });
-    if(hook)
+    if (hook)
     {
         const glm::vec3 from{hook->v.origin[0], hook->v.origin[1], hook->v.origin[2]};
         const glm::vec3 v{hook->v.velocity[0], hook->v.velocity[1], hook->v.velocity[2]};
         const glm::vec3 dir = glm::normalize(target - from + glm::vec3{0.f, 0.f, 1e-6f});
-        const glm::vec3 nv = dir * glm::length(v);
+        const glm::vec3 nv  = dir * glm::length(v);
         hook->v.velocity[0] = nv.x;
         hook->v.velocity[1] = nv.y;
         hook->v.velocity[2] = nv.z;
         VR_FindRadius_MayMove(hook); // (findradiusmoving's movers)
         vec3_t fwd{dir.x, dir.y, dir.z};
         VectorAngles(fwd, hook->v.angles);
-        Con_Printf("grapple test aim: hook %d from %.2f %.2f %.2f dir %.5f %.5f %.5f\n", NUM_FOR_EDICT(hook),
-            static_cast<double>(from.x), static_cast<double>(from.y), static_cast<double>(from.z), static_cast<double>(dir.x),
-            static_cast<double>(dir.y), static_cast<double>(dir.z));
+        Con_Printf("grapple test aim: hook %d from %.2f %.2f %.2f dir %.5f %.5f %.5f\n",
+                   NUM_FOR_EDICT(hook),
+                   static_cast<double>(from.x),
+                   static_cast<double>(from.y),
+                   static_cast<double>(from.z),
+                   static_cast<double>(dir.x),
+                   static_cast<double>(dir.y),
+                   static_cast<double>(dir.z));
     }
     else
     {
@@ -392,7 +418,7 @@ bool commandsRegistered = false; // (registerCommands: once)
 void registerCommands()
 {
     bool& registered = commandsRegistered;
-    if(!registered)
+    if (!registered)
     {
         registered = true;
         Cmd_AddCommand("vr_grapple_test_aim", testAim_f);
@@ -406,12 +432,11 @@ void registerCommands()
 namespace qvr::ropesim
 {
 
-Shape step(edict_t* hook, const glm::vec3& gun, const glm::vec3& game, const glm::vec3& end, float /*length*/, int skipA,
-    int skipB)
+Shape step(edict_t* hook, const glm::vec3& gun, const glm::vec3& game, const glm::vec3& end, float /*length*/, int skipA, int skipB)
 {
-    Rope& r = ropes[NUM_FOR_EDICT(hook)];
+    Rope&     r     = ropes[NUM_FOR_EDICT(hook)];
     const int frame = static_cast<int>(za::lround(sv.qcvm.time * 1000.0));
-    if(r.frame == frame)
+    if (r.frame == frame)
     {
         return r.shape;
     }
@@ -420,44 +445,50 @@ Shape step(edict_t* hook, const glm::vec3& gun, const glm::vec3& game, const glm
     // A new rope (or one not stepped for a while, or whose ends jumped): straight, from here on.
     const bool fresh = r.frame < 0 || sv.qcvm.time - r.time > 0.5 || glm::distance(r.lastA, gun) > 256.f ||
                        glm::distance(r.lastB, end) > 256.f;
-    if(fresh)
+    if (fresh)
     {
         r.corners.clear();
         r.lastA = gun;
         r.lastB = end;
     }
     r.frame = frame;
-    r.time = sv.qcvm.time;
+    r.time  = sv.qcvm.time;
     update(r, gun, end, skipA, skipB);
     r.lastA = gun;
     r.lastB = end;
     r.shape = shapeOf(r, game, end);
     count(static_cast<int>(r.corners.size()) + 2);
-    if(vr_grapple_debug.value >= 2 && static_cast<int>(sv.qcvm.time * 2.0) != static_cast<int>((sv.qcvm.time - host_frametime) * 2.0))
+    if (vr_grapple_debug.value >= 2 &&
+        static_cast<int>(sv.qcvm.time * 2.0) != static_cast<int>((sv.qcvm.time - host_frametime) * 2.0))
     {
         Con_Printf("grapple: rope %d: %d corners (%d pieces blocked), taut path %.1f, first corner %.1f %.1f %.1f (%.1f beyond)\n",
-            NUM_FOR_EDICT(hook), static_cast<int>(r.corners.size()), r.blocked, static_cast<double>(r.shape.path),
-            static_cast<double>(r.shape.pivotA.x), static_cast<double>(r.shape.pivotA.y), static_cast<double>(r.shape.pivotA.z),
-            static_cast<double>(r.shape.beyondA));
+                   NUM_FOR_EDICT(hook),
+                   static_cast<int>(r.corners.size()),
+                   r.blocked,
+                   static_cast<double>(r.shape.path),
+                   static_cast<double>(r.shape.pivotA.x),
+                   static_cast<double>(r.shape.pivotA.y),
+                   static_cast<double>(r.shape.pivotA.z),
+                   static_cast<double>(r.shape.beyondA));
     }
     return r.shape;
 }
 
 glm::vec3 retract(edict_t* hook, const glm::vec3& gun, const glm::vec3& end, float remaining)
 {
-    Rope& r = ropes[NUM_FOR_EDICT(hook)];
-    glm::vec3 at = gun;
-    glm::vec3 out = end;
-    float walked = 0.f;
-    const za::SizeT n = r.corners.size();
-    for(za::SizeT i = 0; i <= n; i++)
+    Rope&           r      = ropes[NUM_FOR_EDICT(hook)];
+    glm::vec3       at     = gun;
+    glm::vec3       out    = end;
+    float           walked = 0.f;
+    const za::SizeT n      = r.corners.size();
+    for (za::SizeT i = 0; i <= n; i++)
     {
-        const glm::vec3 next = i < n ? r.corners[i] : end;
-        const float piece = glm::distance(at, next);
-        if(walked + piece >= remaining)
+        const glm::vec3 next  = i < n ? r.corners[i] : end;
+        const float     piece = glm::distance(at, next);
+        if (walked + piece >= remaining)
         {
             const float along = za::max(0.f, remaining - walked);
-            out = piece > 0.001f ? at + (next - at) * (along / piece) : at;
+            out               = piece > 0.001f ? at + (next - at) * (along / piece) : at;
             r.corners.resize(i); // (the corners past it: the rope has come off them)
             break;
         }
@@ -465,7 +496,7 @@ glm::vec3 retract(edict_t* hook, const glm::vec3& gun, const glm::vec3& end, flo
         at = next;
     }
     r.frame = static_cast<int>(za::lround(sv.qcvm.time * 1000.0));
-    r.time = sv.qcvm.time;
+    r.time  = sv.qcvm.time;
     r.lastA = gun;
     r.lastB = out;
     r.shape = shapeOf(r, gun, out);
@@ -486,25 +517,25 @@ const Shape& shape(edict_t* hook)
 void send(edict_t* hook, edict_t* owner, int beamId)
 {
     const auto it = ropes.find(NUM_FOR_EDICT(hook));
-    if(it == ropes.end() || sv.state != ss_active)
+    if (it == ropes.end() || sv.state != ss_active)
     {
         return;
     }
-    Rope& r = it->second;
-    const za::Vector<glm::vec3>& c = r.corners;
-    const int ownerNum = NUM_FOR_EDICT(owner);
-    bool changed = c.size() != r.sent.size() || ownerNum != r.sentOwner || beamId != r.sentBeam;
-    for(za::SizeT i = 0; i < c.size() && !changed; i++)
+    Rope&                        r        = it->second;
+    const za::Vector<glm::vec3>& c        = r.corners;
+    const int                    ownerNum = NUM_FOR_EDICT(owner);
+    bool                         changed = c.size() != r.sent.size() || ownerNum != r.sentOwner || beamId != r.sentBeam;
+    for (za::SizeT i = 0; i < c.size() && !changed; i++)
     {
         changed = glm::distance(c[i], r.sent[i]) > sentMoved;
     }
     const bool due = sv.qcvm.time - r.sentAt >= refreshTime || sv.qcvm.time < r.sentAt;
-    if(!changed && !(due && (!c.empty() || r.emptySends < 2)))
+    if (!changed && !(due && (!c.empty() || r.emptySends < 2)))
     {
         return;
     }
     const int n = static_cast<int>(c.size());
-    if(sv.datagram.cursize + 16 + 6 * n > MAX_DATAGRAM - 64)
+    if (sv.datagram.cursize + 16 + 6 * n > MAX_DATAGRAM - 64)
     {
         return;
     }
@@ -515,11 +546,11 @@ void send(edict_t* hook, edict_t* owner, int beamId)
     MSG_WriteByte(&sv.datagram, n);
     r.sent.resize(c.size());
     glm::vec3 at{0.f};
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
-        if(i == 0)
+        if (i == 0)
         {
-            for(int k = 0; k < 3; k++)
+            for (int k = 0; k < 3; k++)
             {
                 MSG_WriteCoord(&sv.datagram, c[0][k], sv.protocolflags);
             }
@@ -528,9 +559,11 @@ void send(edict_t* hook, edict_t* owner, int beamId)
         else
         {
             // From the one before as the client has it (no error adds up): eighths of a unit.
-            for(int k = 0; k < 3; k++)
+            for (int k = 0; k < 3; k++)
             {
-                const int q = za::clamp(static_cast<int>(za::lround((c[static_cast<za::SizeT>(i)][k] - at[k]) * 8.f)), -32767, 32767);
+                const int q = za::clamp(static_cast<int>(za::lround((c[static_cast<za::SizeT>(i)][k] - at[k]) * 8.f)),
+                                        -32767,
+                                        32767);
                 MSG_WriteShort(&sv.datagram, q);
                 at[k] += static_cast<float>(q) / 8.f;
             }
@@ -538,15 +571,15 @@ void send(edict_t* hook, edict_t* owner, int beamId)
         r.sent[static_cast<za::SizeT>(i)] = c[static_cast<za::SizeT>(i)];
     }
     r.emptySends = n == 0 ? (changed ? 1 : r.emptySends + 1) : 0;
-    r.sentAt = sv.qcvm.time;
-    r.sentOwner = ownerNum;
-    r.sentBeam = beamId;
+    r.sentAt     = sv.qcvm.time;
+    r.sentOwner  = ownerNum;
+    r.sentBeam   = beamId;
     VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
 }
 
 void sendEnded(edict_t* owner, int beamId)
 {
-    if(sv.state != ss_active || sv.datagram.cursize + 16 > MAX_DATAGRAM - 64)
+    if (sv.state != ss_active || sv.datagram.cursize + 16 > MAX_DATAGRAM - 64)
     {
         return;
     }
@@ -578,8 +611,8 @@ mem::Reset serverWorldReset{"ropesim", mem::ResetEvent::ServerWorld, mem::ResetP
 void profileCounts(int& nRopes, int& nPoints)
 {
     const bool now = countedFrame == host_framecount || countedFrame == host_framecount - 1;
-    nRopes = now ? countRopes : 0;
-    nPoints = now ? countPoints : 0;
+    nRopes         = now ? countRopes : 0;
+    nPoints        = now ? countPoints : 0;
 }
 
 } // namespace qvr::ropesim

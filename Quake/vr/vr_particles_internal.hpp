@@ -32,7 +32,7 @@ namespace qvr::particles::detail
 {
 
 // Colour ramps (palette indices).
-inline constexpr int ramp1[8] = {111, 112, 107, 105, 103, 101, 99, 97}; // gold, brown, peach
+inline constexpr int ramp1[8] = {111, 112, 107, 105, 103, 101, 99, 97};   // gold, brown, peach
 inline constexpr int ramp2[8] = {111, 110, 109, 108, 107, 106, 104, 102}; // gold, brown
 
 enum Type : za::U8
@@ -64,12 +64,12 @@ enum Cell : za::U8
     CellSpark,
     CellRock,
     CellGunSmoke,
-    CellGlow, // a soft round glow (generated)
-    CellRing, // a soft ring (generated): ripples on a liquid
+    CellGlow,  // a soft round glow (generated)
+    CellRing,  // a soft ring (generated): ripples on a liquid
     CellDrop,  // a drop of liquid (generated): a clear ball with a bright rim and a glint, drawn streaked
     CellSpray, // a cloud of fine droplets in a haze (generated)
     CellFoam,  // a patch of bubbly foam (generated), lying on a liquid
-    CellFire, // generated wispy flame tongue; emission sources keep their low-poly flame models
+    CellFire,  // generated wispy flame tongue; emission sources keep their low-poly flame models
     CellCount
 };
 
@@ -90,44 +90,44 @@ struct Particle
     glm::vec3 vel{0.f};
     glm::vec3 acc{0.f};
     glm::vec4 color{1.f};
-    float angle{0.f};
-    float scale{1.f};
-    float ramp{0.f};
-    double die{0.0};
-    float fade{0.f}; // Custom: alpha per second,
-    float grow{0.f}; // scale per second,
-    float drag{0.f}; // the part of its speed lost per second,
-    float spin{0.f}; // radians per second
-    float floor{-1e9f}; // gone once it falls below this height (a drop back into its liquid)
-    float streak{0.f};  // stretched along its motion as seen, by this many seconds of it (drops; 0: a square quad)
-    int liquid{0};      // a splash's (CONTENTS_*; 0 none): its floor (a drop's, and a flat one's: the surface) rises and
-    float rise{0.f};    // sinks with the waves and ripples on it (water::surfaceRise), by `rise` now
-    Type type{Static};
-    Cell cell{CellCircle};
-    bool spinBack{false};
-    bool additive{false}; // glows: added to the scene (else alpha blended)
-    bool flat{false};     // lying flat (a ripple on a liquid), not facing the view
-    bool plink{false};    // a drop that leaves a little ring where it falls back into its liquid (at `floor`)
+    float     angle{0.f};
+    float     scale{1.f};
+    float     ramp{0.f};
+    double    die{0.0};
+    float     fade{0.f};    // Custom: alpha per second,
+    float     grow{0.f};    // scale per second,
+    float     drag{0.f};    // the part of its speed lost per second,
+    float     spin{0.f};    // radians per second
+    float     floor{-1e9f}; // gone once it falls below this height (a drop back into its liquid)
+    float     streak{0.f};  // stretched along its motion as seen, by this many seconds of it (drops; 0: a square quad)
+    int   liquid{0}; // a splash's (CONTENTS_*; 0 none): its floor (a drop's, and a flat one's: the surface) rises and
+    float rise{0.f}; // sinks with the waves and ripples on it (water::surfaceRise), by `rise` now
+    Type  type{Static};
+    Cell  cell{CellCircle};
+    bool  spinBack{false};
+    bool  additive{false}; // glows: added to the scene (else alpha blended)
+    bool  flat{false};     // lying flat (a ripple on a liquid), not facing the view
+    bool  plink{false};    // a drop that leaves a little ring where it falls back into its liquid (at `floor`)
     // Custom: pushed about by a swirling flow (swirl: turbulence), 2 x this many units a second squared (a byte: it
     // fits the struct's padding); its own offset in the flow's time comes from `die` (puffs side by side swirl apart).
     za::U8 turb{0};
     // The cosine and sine of `angle` as of `csAngle` (buildInstances, buildLying): worked out again only when it has
     // turned since (most particles never turn).
     glm::vec2 cs{1.f, 0.f};
-    float csAngle{ZA_FLOAT_NAN};
+    float     csAngle{ZA_FLOAT_NAN};
     // Lit (vr_particle_light): the lightmap's light where it was last traced (lightCache.pos; again once it has moved
     // 8 units), read again every few frames for the light styles' flicker; 0..255, 128 Quake's full light.
     lightcache_t lightCache{};
-    za::U8 lightmap[3]{128, 128, 128};
-    bool lightKnown{false};
-    bool lightStyled{false}; // (the model light grid's: its cell's light moves with a light style)
-    Lighting lighting{Lighting::Auto};
+    za::U8       lightmap[3]{128, 128, 128};
+    bool         lightKnown{false};
+    bool         lightStyled{false}; // (the model light grid's: its cell's light moves with a light style)
+    Lighting     lighting{Lighting::Auto};
 };
 
 inline constexpr za::SizeT maxParticles = 32768;
 
 extern za::Vector<Particle> pool; // reserved to maxParticles at startup (init): it never reallocates in play
-extern double lastRun;
+extern double               lastRun;
 extern za::FastNonCryptoRng rng;
 
 [[nodiscard]] inline int rndi(int lo, int hiExclusive)
@@ -156,7 +156,7 @@ template <typename F>
 inline void make(float count, F&& f, bool multiply = true)
 {
     const int n = static_cast<int>(count * (multiply ? za::max(0.f, vr_particle_mult.value) : 1.f));
-    for(int i = 0; i < n && pool.size() < maxParticles; i++)
+    for (int i = 0; i < n && pool.size() < maxParticles; i++)
     {
         Particle p;
         p.angle = rndAngle();
@@ -201,8 +201,8 @@ inline void setColor(Particle& p, int index, float alpha255)
 inline const glm::vec3 scragGreen{0.45f, 1.f, 0.2f};
 inline const glm::vec3 knightOrange{1.f, 0.52f, 0.16f};
 inline const glm::vec3 vorePurple{0.95f, 0.4f, 0.9f};
-extern glm::vec3 lastMistOrg; // the last clouds' place and time
-extern double lastMistTime;
+extern glm::vec3       lastMistOrg; // the last clouds' place and time
+extern double          lastMistTime;
 
 // vr_particles.cpp
 void explosion(const glm::vec3& org);
@@ -215,7 +215,7 @@ void soak(Particle& p, float lifeMult = 1.f); // (vr_particles_blood.cpp)
 [[nodiscard]] float nearBloodKeep(const glm::vec3& org);
 // ... a drop at org made or not by that share (always made when it is 1: no random number taken).
 [[nodiscard]] bool nearBloodMade(const glm::vec3& org);
-void blood(const glm::vec3& org, const glm::vec3& dir, int count);
+void               blood(const glm::vec3& org, const glm::vec3& dir, int count);
 // The blood emitters (vr_blood_emitters' tally by emitter; vr_particles_blood.cpp).
 enum class BloodFrom
 {
@@ -234,7 +234,19 @@ void smoke(const glm::vec3& org, int count, bool big);
 void steam(const glm::vec3& org, int count);
 void sparks(const glm::vec3& org, int count, int lo, int hi, float scale, double life);
 void gunSmoke(const glm::vec3& org, int count);
-void sparkles(const glm::vec3& org, int count, int lo, int hi, float alphaLo, float alphaHi, double life, float scale, float grav, float spread, float speed, float upLo, float upHi);
+void sparkles(const glm::vec3& org,
+              int              count,
+              int              lo,
+              int              hi,
+              float            alphaLo,
+              float            alphaHi,
+              double           life,
+              float            scale,
+              float            grav,
+              float            spread,
+              float            speed,
+              float            upLo,
+              float            upHi);
 void explosion2(const glm::vec3& org, int colorStart, int colorLength);
 [[nodiscard]] glm::vec3 fireColor();
 void flames(const glm::vec3& from, const glm::vec3& to, float spacing, float scale, const glm::vec3& tint);
@@ -247,25 +259,25 @@ void magicImpact(const glm::vec3& org, const glm::vec3& color, int count);
 void blobExplosion(const glm::vec3& org);
 void lavaSplash(const glm::vec3& org);
 void teleportSplash(const glm::vec3& org);
- // The client's map's contents at `p`: a liquid's (currents are water), or 0 for anything else. [[nodiscard]] int liquidAt(const glm::vec3& p);
-[[nodiscard]] int liquidUnder(const glm::vec3& org);
-[[nodiscard]] bool surfaceAbove(const glm::vec3& p, float range, glm::vec3& out);
+// The client's map's contents at `p`: a liquid's (currents are water), or 0 for anything else. [[nodiscard]] int liquidAt(const glm::vec3& p);
+[[nodiscard]] int   liquidUnder(const glm::vec3& org);
+[[nodiscard]] bool  surfaceAbove(const glm::vec3& p, float range, glm::vec3& out);
 [[nodiscard]] float shadeAt(const glm::vec3& org);
 void mist(const glm::vec3& org, const glm::vec3& dir, int count, bool wet = false); // the gore's blood mist
 void splash(const glm::vec3& org, const glm::vec3& dir, int count);
-[[nodiscard]] int underwaterExplosion(const glm::vec3& org, glm::vec3& surface);
-[[nodiscard]] float someOf(float n);
-void adStreamFire(const glm::vec3& org, const glm::vec3& dir, int count, bool poison);
-void adStreamTongues(const glm::vec3& org, const glm::vec3& vel, int count, bool poison);
-void poisonPuff(const glm::vec3& org, const glm::vec3& half, int count);
+[[nodiscard]] int       underwaterExplosion(const glm::vec3& org, glm::vec3& surface);
+[[nodiscard]] float     someOf(float n);
+void                    adStreamFire(const glm::vec3& org, const glm::vec3& dir, int count, bool poison);
+void                    adStreamTongues(const glm::vec3& org, const glm::vec3& vel, int count, bool poison);
+void                    poisonPuff(const glm::vec3& org, const glm::vec3& half, int count);
 [[nodiscard]] glm::vec3 inDisc(float radius);
-void tankFire(const glm::vec3& org, const glm::vec3& dir, int count);
-void tankSmoke(const glm::vec3& org, const glm::vec3& dir, int count);
-void tankCloud(const glm::vec3& org, const glm::vec3& dir, int count);
-void electricArcs(const glm::vec3& org, float count, float reach, float size);
-void electricSparks(const glm::vec3& org, const glm::vec3& dir, int count, float size = 1.f);
-void electricTrail(const glm::vec3& from, const glm::vec3& to);
-[[nodiscard]] bool adElectricBolt(const qmodel_t* m);
+void                    tankFire(const glm::vec3& org, const glm::vec3& dir, int count);
+void                    tankSmoke(const glm::vec3& org, const glm::vec3& dir, int count);
+void                    tankCloud(const glm::vec3& org, const glm::vec3& dir, int count);
+void                    electricArcs(const glm::vec3& org, float count, float reach, float size);
+void                    electricSparks(const glm::vec3& org, const glm::vec3& dir, int count, float size = 1.f);
+void                    electricTrail(const glm::vec3& from, const glm::vec3& to);
+[[nodiscard]] bool      adElectricBolt(const qmodel_t* m);
 
 } // namespace qvr::particles::detail
 
@@ -273,41 +285,41 @@ namespace qvr::particles
 {
 
 // vr_particles.cpp's state that the reports (vr_particles_diag.cpp) read
-inline constexpr float kShoreReach = 640.f;   // units: none further (the shader's foam fades out from 600)
-inline constexpr float kShoreNear = 320.f;    // ... fewer past this
-inline constexpr float kShoreRelist = 64.f;   // the near list made again once the eye has moved this far
-inline constexpr float kShoreRate = 0.15f;    // particles a second for each unit of shore at 1 (15 for 100 units)
+inline constexpr float kShoreReach   = 640.f; // units: none further (the shader's foam fades out from 600)
+inline constexpr float kShoreNear    = 320.f; // ... fewer past this
+inline constexpr float kShoreRelist  = 64.f;  // the near list made again once the eye has moved this far
+inline constexpr float kShoreRate    = 0.15f; // particles a second for each unit of shore at 1 (15 for 100 units)
 inline constexpr float kShoreMaxLive = 600.f; // about this many alive at most
 
 struct ShoreNear
 {
-    za::Vector<za::U32> list; // indices into water::shoreSegments
-    glm::vec3 at{1e9f};       // where the eye was as it was made
-    unsigned generation = ~0u;
-    double last = -1.0;       // cl.time of the last spawn (once a frame)
-    int spawned = 0;          // the last frame's (vr_water_foam_info)
-    float expectedLive = 0.f; // ... how many would be alive at the rate asked, before the cap
-    double costMs = 0.0;      // ... and its cost
+    za::Vector<za::U32> list;     // indices into water::shoreSegments
+    glm::vec3           at{1e9f}; // where the eye was as it was made
+    unsigned            generation   = ~0u;
+    double              last         = -1.0; // cl.time of the last spawn (once a frame)
+    int                 spawned      = 0;    // the last frame's (vr_water_foam_info)
+    float               expectedLive = 0.f;  // ... how many would be alive at the rate asked, before the cap
+    double              costMs       = 0.0;  // ... and its cost
 };
 extern ShoreNear shoreNear;
 
 // The last frame's numbers (vr_particle_light_report).
 struct LightStats
 {
-    int lit{0}, emissive{0}, traces{0}, shared{0}, refreshed{0}, stale{0}, lights{0};
+    int       lit{0}, emissive{0}, traces{0}, shared{0}, refreshed{0}, stale{0}, lights{0};
     za::SizeT reached{0}; // a dynamic light that reaches a lit particle, counted once for each such pair
-    double ms{0.0}; // lightParticles' time
+    double    ms{0.0};    // lightParticles' time
 };
-extern LightStats lightStats;
+extern LightStats            lightStats;
 extern za::Vector<glm::vec3> lightOf;
-extern za::SizeT lightCount;
-extern double lightMsSum;
-extern int lightFrames;
-extern long long lightTraceSum;
-extern long long lightLitSum;
-extern za::U64 wasteTotals[gfx::particleWasteSlots * 3];
-extern bool wasteCounted;
-void drainWaste();
+extern za::SizeT             lightCount;
+extern double                lightMsSum;
+extern int                   lightFrames;
+extern long long             lightTraceSum;
+extern long long             lightLitSum;
+extern za::U64               wasteTotals[gfx::particleWasteSlots * 3];
+extern bool                  wasteCounted;
+void                         drainWaste();
 
 // vr_particles_diag.cpp
 void mistTest_f();

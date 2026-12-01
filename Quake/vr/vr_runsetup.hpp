@@ -50,39 +50,42 @@ constexpr int maxOptions = 5;
 // A registry line (designated initializers: a line names only what it needs; the rest is the defaults below).
 struct Mutator
 {
-    const char* id{nullptr};                 // vr_runpick_<id>, vr_run_<id>, the save line's key
-    const char* label{nullptr};              // the screen's row
-    Section section{Section::Mutators};
-    const char* options[maxOptions]{};       // the choices (value = index; saved picks keep these numbers)
-    const int* order{nullptr};               // the screen's order of the values (as many as the options); nullptr: theirs
-    const char* tags[maxOptions]{};          // the run's summary ("Hard / Unleashed / Glass cannon"): each value's part,
-                                             // nullptr or "": none
-    int def{0};                              // vr_runpick_<id>'s default (vr_cvars.inc says the same)
-    int oldSave{0};                          // a saved game without the run line: this value (-1: left as it is now)
+    const char* id{nullptr};    // vr_runpick_<id>, vr_run_<id>, the save line's key
+    const char* label{nullptr}; // the screen's row
+    Section     section{Section::Mutators};
+    const char* options[maxOptions]{}; // the choices (value = index; saved picks keep these numbers)
+    const int*  order{nullptr};        // the screen's order of the values (as many as the options); nullptr: theirs
+    const char* tags[maxOptions]{};    // the run's summary ("Hard / Unleashed / Glass cannon"): each value's part,
+                                       // nullptr or "": none
+    int         def{0};                // vr_runpick_<id>'s default (vr_cvars.inc says the same)
+    int         oldSave{0};            // a saved game without the run line: this value (-1: left as it is now)
     const char* help{nullptr};
-    cvar_s* pick{nullptr};                   // vr_runpick_<id>
-    cvar_s* active{nullptr};                 // vr_run_<id>
+    cvar_s*     pick{nullptr};               // vr_runpick_<id>
+    cvar_s*     active{nullptr};             // vr_run_<id>
     void (*apply)(int value, Phase phase){}; // nullptr: only the cvar (the QC reads it)
     int (*forced)(){};                       // the value another choice holds this one at, or -1; nullptr: never
     bool (*shown)(){};                       // nullptr: always shown
     const char* heldBy{nullptr};             // the choice whose rule holds it (the screen: "held by ..."), or nullptr
-    bool ownRow{true};                       // false: no row on the screen (a saved game's Bloody Nightmare: the summary's)
+    bool        ownRow{true}; // false: no row on the screen (a saved game's Bloody Nightmare: the summary's)
 
     [[nodiscard]] int optionCount() const
     {
         int n = 0;
-        while(n < maxOptions && options[n])
+        while (n < maxOptions && options[n])
         {
             n++;
         }
         return n;
     }
-    [[nodiscard]] bool isShown() const { return !shown || shown(); }
+    [[nodiscard]] bool isShown() const
+    {
+        return !shown || shown();
+    }
 };
 
-[[nodiscard]] int count();
+[[nodiscard]] int            count();
 [[nodiscard]] const Mutator& at(int i);
-[[nodiscard]] int find(const char* id); // -1: none
+[[nodiscard]] int            find(const char* id); // -1: none
 
 // The value a row starts the run with: its forced one, else its pick.
 [[nodiscard]] int pickValue(int i);
@@ -95,26 +98,27 @@ struct Mutator
 // screen without a launch, `vr_run start` (the map comes later: the player's own changes meanwhile stay).
 void start(bool mapNow = true);
 
-// Arena Mode (Select Campaign's row under Arcane Dimensions; archive/ROUND25.md, "arenacamp"): its Run Setup screen shows only
-// Difficulty, Gore, Ironman, Glass Cannon and Melee Only (arenaShows: the player's picks); every other choice is fixed
-// for the arena's balance (arenaValue: Unleashed, Armed Humanoids and Smarter AI on, Ranged Knights off -- the arena's
-// waves bring gun knights in themselves -- the rest at their defaults). startArena starts the run with those values,
-// the picks untouched (the next run's Start sets its own again).
+// Arena Mode (Select Campaign's row under Arcane Dimensions; archive/ROUND25.md, "arenacamp"): its Run Setup screen
+// shows only Difficulty, Gore, Ironman, Glass Cannon and Melee Only (arenaShows: the player's picks); every other
+// choice is fixed for the arena's balance (arenaValue: Unleashed, Armed Humanoids and Smarter AI on, Ranged Knights off
+// -- the arena's waves bring gun knights in themselves -- the rest at their defaults). startArena starts the run with
+// those values, the picks untouched (the next run's Start sets its own again).
 [[nodiscard]] bool arenaShows(int i);
-[[nodiscard]] int arenaValue(int i);
-void startArena();
+[[nodiscard]] int  arenaValue(int i);
+void               startArena();
 
 // Host_Map_f (VR_RunNewGame): a new game (the tutorial, vrtutorial: always Easy and the basic run setup, whatever the
-// Run Setup says -- his VR session 2026-11-30: all-elites made its first enemy an elite; the picks stay, put back after). Begun by the screen's Start, the hub's end of a run or `vr_run <id> <value>`,
-// or with a run's cvar set by hand since the last map: as set; else (the Firing Range button, `map` typed) the screen's
-// mutators made the run's (never the last run's), the rows that write settings left to the screen's Start.
+// Run Setup says -- his VR session 2026-11-30: all-elites made its first enemy an elite; the picks stay, put back
+// after). Begun by the screen's Start, the hub's end of a run or `vr_run <id> <value>`, or with a run's cvar set by
+// hand since the last map: as set; else (the Firing Range button, `map` typed) the screen's mutators made the run's
+// (never the last run's), the rows that write settings left to the screen's Start.
 void newGame(const char* map);
 
 // VR_OnSpawnServerBeforeLoad, before a map's entities spawn: a map started (not a saved game) in a game begun without
 // the Run Setup's Start (a map from the console, `vr_run <id> <value>`) gets its run seed now, so its restarts and
 // changelevels keep one layout too; the run's values it spawns with are kept (spawnedWith: vr_runlaunch_test).
-void beforeMapLoad(bool loadingSave);
-[[nodiscard]] int mapSpawns();       // maps begun so far
+void              beforeMapLoad(bool loadingSave);
+[[nodiscard]] int mapSpawns();        // maps begun so far
 [[nodiscard]] int spawnedWith(int i); // registry row i's value the last map spawned with
 [[nodiscard]] int spawnPresetSets();  // the presets' settings the last spawn set back to its Start's (0: none changed)
 // The server's QC check `name` with up to three floats: true when it answers non-zero (false: no such function).

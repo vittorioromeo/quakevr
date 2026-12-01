@@ -23,6 +23,6 @@ namespace qvr::reflex
 // vr_dlssfg_bench's numbers.
 [[nodiscard]] double gpuRenderMs();
 [[nodiscard]] double sleepSeconds();
-void registerCommands();
+void                 registerCommands();
 
 } // namespace qvr::reflex

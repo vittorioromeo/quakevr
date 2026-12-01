@@ -81,8 +81,8 @@ DataTable<Key, numSlots, numKeys> slots{weaponStandIns};
 // The named values (vr_weaponvalues.inc): slot, key and old cvar name.
 struct NamedValue
 {
-    int slot;
-    Key key;
+    int         slot;
+    Key         key;
     const char* name;
 };
 constexpr NamedValue namedValues[] = {
@@ -102,10 +102,13 @@ constexpr NamedValue namedValues[] = {
 // before 74 taking theirs on them as they did on the cvars, and takeRecoilUnits74 converting them to the new keys.
 struct OldRecoilDefault
 {
-    int slot;
+    int       slot;
     OldRecoil values;
 };
-constexpr OldRecoilDefault oldRecoilDefaults[] = {{1, {1, 1, 3.85f, 1.4f, 0.35f, 1}}, {2, {1, 1, 5.3f, 0.95f, 0.3f, 1}},
+constexpr OldRecoilDefault oldRecoilDefaults[] =
+    {{1, {1, 1, 3.85f, 1.4f, 0.35f, 1}},
+     {2, {1, 1, 5.3f, 0.95f, 0.3f, 1}},
+     // clang-format off
     {3, {1, 0.65f, 0.5f, 0.5f, 0.15f, 1}}, {4, {1, 0.785f, 0.76f, 0.835f, 0.15f, 1}}, {5, {1, 1, 5.3f, 3, 0.35f, 1}},
     {6, {1, 1, 5.2f, 1.35f, 0.3f, 1}}, {7, {1, 1, 0.4f, 0.25f, 0.1f, 1}}, {9, {1, 0.71f, 0.835f, 0.735f, 0.15f, 1}},
     {10, {1, 1, 5.3f, 3, 0.35f, 1}}, {11, {1, 0.65f, 0.5f, 0.5f, 0.15f, 1}}, {12, {1, 0.785f, 0.76f, 0.835f, 0.15f, 1}},
@@ -115,6 +118,7 @@ constexpr OldRecoilDefault oldRecoilDefaults[] = {{1, {1, 1, 3.85f, 1.4f, 0.35f,
     {30, {1, 1, 1, 1, 0.12f, 1}}, {31, {1, 1, 1, 1, 0.12f, 1}}, {32, {1, 1.2f, 1, 1, 0.325f, 1}},
     {34, {1, 1.405f, 1, 1, 0.15f, 1}}, {35, {1, 0.6f, 1, 1, 0.12f, 1}}, {36, {1, 0.6f, 1, 1, 0.1f, 1}},
     {37, {1, 1, 1, 1, 0.15f, 1}}, {38, {1, 1.6f, 1, 1, 0.16f, 1}}};
+// clang-format on
 
 // seat-shared: the weapons' settings (preferences) and their caches of the shared models
 za::Array<OldRecoil, numSlots> oldRecoil{}; // this start's (oldRecoilDefaults, then the config's lines)
@@ -127,16 +131,19 @@ bool recoilConverted = false; // this start converted them (a config from before
 struct OldRecoilName
 {
     const char* name;
-    float OldRecoil::*field;
+    float OldRecoil::* field;
 };
-constexpr OldRecoilName oldRecoilNames[] = {{"fx_recoil", &OldRecoil::on}, {"fx_recoil_str", &OldRecoil::strength},
-    {"fx_recoil_kick", &OldRecoil::kick}, {"fx_recoil_rise", &OldRecoil::rise}, {"fx_recoil_time", &OldRecoil::time},
-    {"fx_recoil_rec", &OldRecoil::recovery}};
+constexpr OldRecoilName oldRecoilNames[] = {{"fx_recoil", &OldRecoil::on},
+                                            {"fx_recoil_str", &OldRecoil::strength},
+                                            {"fx_recoil_kick", &OldRecoil::kick},
+                                            {"fx_recoil_rise", &OldRecoil::rise},
+                                            {"fx_recoil_time", &OldRecoil::time},
+                                            {"fx_recoil_rec", &OldRecoil::recovery}};
 
 // A step before 74 on an old recoil value: where the config still holds `before`, the slot's old shipped value.
-void takeOldRecoil(int slot, float OldRecoil::*field, float before)
+void takeOldRecoil(int slot, float OldRecoil::* field, float before)
 {
-    if(ZA_MATH_FABSF(oldRecoil[slot].*field - before) < 1e-4f)
+    if (ZA_MATH_FABSF(oldRecoil[slot].*field - before) < 1e-4f)
     {
         oldRecoil[slot].*field = oldRecoilDefault(slot).*field;
     }
@@ -152,7 +159,7 @@ za::Array<bool, numSlots * numKeys> ownDefaults{};
 // default is not marked the slot's own).
 [[nodiscard]] bool takesParents(int slot, Key key, int from)
 {
-    if(from < 0)
+    if (from < 0)
     {
         return false;
     }
@@ -177,8 +184,8 @@ unsigned generation = 1;
 // Model -> its drawn transform (modelTransform), with what it was made from besides the model.
 struct TransformMemo
 {
-    unsigned generation{0};
-    float inputs[7]{};
+    unsigned       generation{0};
+    float          inputs[7]{};
     ModelTransform t;
 };
 // seat-shared: the weapons' settings (preferences) and their caches of the shared models
@@ -224,76 +231,72 @@ namespace
     return info.is(modelmeta::Id::HandRig) || info.is(modelmeta::Id::HandRigF);
 }
 
-// Configs archived every slot's settings until configVersion 218 (sparse since: a slot's line only when changed from its
-// default, so a changed default needs no step from now on; a step only transforms values: CODE_STYLE.md, "Settings and
-// the config"), so a slot whose defaults changed kept a config's old values: vr_wofs_version
-// says which of these changes a config has seen (vr_props_version is the held objects'). The changes before 1.0.0
-// (versions 1-40) were dropped with the configs older than 1.0.0 (vr_cvars.cpp resetOldConfig resets those). 41: the
-// anchors (round 22: points on the models' surfaces, not vertex indices; vr_anchor.hpp): each of the config's indices to
-// its slot's default, that vertex's point (convertAnchors). 42: the toolgun's muzzle (slot 26) on its lens's front middle
+// Configs archived every slot's settings until configVersion 218 (sparse since: a slot's line only when changed from
+// its default, so a changed default needs no step from now on; a step only transforms values: CODE_STYLE.md, "Settings
+// and the config"), so a slot whose defaults changed kept a config's old values: vr_wofs_version says which of these
+// changes a config has seen (vr_props_version is the held objects'). The changes before 1.0.0 (versions 1-40) were
+// dropped with the configs older than 1.0.0 (vr_cvars.cpp resetOldConfig resets those). 41: the anchors (round 22:
+// points on the models' surfaces, not vertex indices; vr_anchor.hpp): each of the config's indices to its slot's
+// default, that vertex's point (convertAnchors). 42: the toolgun's muzzle (slot 26) on its lens's front middle
 // (`15.4 0.0064 5.7941`, make_toolgun.py's point; the old one, a corner of the lens's back, was about 1 cm off), where
 // the config still held the old point. 43: slots 27-31 (AD support: Arcane Dimensions' soldiers' guns, vr_adguns.cpp;
 // unused placeholders before). 44: slot 33 (the AD crossbow) on its model turned to face +x (vr_adguns.cpp
-// turnedModels): the sideways model's offsets would turn it wrong; his pose converted is its default. 45: slots 27-31 again (the AD guns now our burst rifle's
-// variants, vr_adgunart.cpp: their IDs and anchors). 46: the AD hunter ogres' hammer and mace (slots 44-45) head-heavy
-// (their centre of mass 35 and 30 cm ahead of the grip, was 15), where the config still held 15. 47: AD's Widowmaker and
-// Plasma Gun (slots 34-35, vr_adweapons.cpp) remade: the Widowmaker's anchors, front handle hotspot and weight, the Plasma
-// Gun's button off and its kick and flash: both slots to their defaults (their own values were the placeholders that
-// inherit, and the old models' anchors). 48: no AD weapon inherits (round 22, adnoinherit): slots 27-31, 33-35 own what
-// they inherited (their defaults the parents', vr_weapons.inc QVR_WEAPON_UNINHERITED; a config's inherited values made
-// theirs, so a Shadow Axe tuned on the axe's slot keeps it); the plain axe back to its size before adweapons2 (where the
-// config holds the Shadow Axe's size adweapons2 put there); the AD crossbow (slot 32) his. 49: the AD melee weapons'
-// tips (slots 40-44) on their models made anew (vr_admelee.cpp: the fury's sword and the hammer turned half round),
-// where the config still held the old tip. 50: the Widowmaker's grips his (slot 34: hotspot 1 a cup round the rear
-// handle, hotspot 2 off; takeWidowmakerGrips). 51: the Widowmaker's muzzle (slot 34) on its top barrel's front (its
-// barrels turn as a Gatling's, vr_adweapons.cpp; it was their middle, 44 0 6.8), where the config still held the old one,
-// and its muzzle offsets none where it held the super shotgun's (takeWidowmakerMuzzle). 52: the AD fury's sword's,
-// hunter ogre's hammer's and mace's (slots 40, 44, 45) poses and grips his (takeAdMeleeTuning). 53: his Widowmaker's kick
-// and flash (slot 34) and AD swords' poses and grips (slots 40-43; takeAdTuning53). A first start (no saved config) takes
-// this version as it is: its settings are these defaults (markCurrent).
-// 55: the Widowmaker's (slot 34) weight and balance point and its readout's place (his config of 2026-10-19): taken where
-// the config still holds the old defaults (mass 6, balance 22, readout y -0.85, z 0.4).
-// 56: the shotgun's (slot 1) first hotspot 9.66, -0.67 (his config of 2026-10-19; was 9.6656, -0.7315).
-// 57: the justice knight's and judicator's swords (indices 48-49) his (takeMonsterSwords57).
-// 58: the flail's handle smaller (index 50; takeFlailHandle58).
-// 59: his blade shapes (the shotgun's, the AD fury's sword's, the AD mace's: indices 1, 40, 45; the sword's tip) and the
-// axe's head box corners where the config still holds the zeros of before they shipped (takeBladeShapes59).
-// 60: the shotgun's (slot 1) blade tip his as its own Blade Tip (shipped): a config whose Muzzle offset still holds the
-// tip he dragged there (-0.2229 0.2441 0.4977, which also moved its shots) gets the shipped muzzle back (takeShotgunTip60).
-// 63: the Widowmaker's (slot 34) ammo readout and button on its hand-made model's receiver top (z 11.4, was 10;
-// Misc/quakevr/models_src/widowmaker), where the config still holds the old anchors (takeWidowmakerArt63).
-// 65: the Widowmaker's (slot 34) tracer colour (54 had put it on the plasma gun's, 35: undone) and stock pitch his
-// (takeWidowmaker65).
-// 66: the AD death guard's sword (slot 43) the death knight's (41) values as its own, inheriting none (takeGuardSword66).
-// 67: the flare gun's slot (37) at its defaults (takeFlareGun67).
-// 68: the heavy revolver's slot (38) at its defaults (takeRevolver68).
-// 69: his config of 2026-10-26: the Widowmaker's (slot 34) readout place and the nail pistol's (36) cup hotspot
-// (takeHis69).
-// 70: the Widowmaker's (slot 34) cup, hotspot 1, aims by both hands (Two-Handed Aim, hs1_aim2h: his notes 2026-10-26)
-// where the config holds the old 0 (takeWidowmakerCupAim70).
-// 71: the heavy revolver's (slot 38) longer barrel: its muzzle, length, balance and mass (takeRevolverBarrel71).
-// 72: his flare gun and heavy revolver (slots 37, 38): grip poses, cup hotspots, the revolver's Two-Handed (takeHis72).
-// 73: Quake's guns' programmatic recoil, where a full config still holds the old "off" (takeRecoil73).
-// 74: the recoil in cm, degrees and seconds, the old multipliers converted (takeRecoilUnits74).
-// 75: the Thunderbolt's plasma model's new name, v_light_plasma.mdl, for a config's old slot ID (takeLightPlasma75).
-// 76: the grenade launcher's ammo screen housings (slots 5, 13): the glass leans with the plate (takeGlHousing76).
-// 77: the multi-rocket model's ammo screen housing (slot 14): the glass at the rocket launcher's lean
-// (takeMultiRocketHousing77).
-// 78: the lava super nailgun's ammo screen housing (slot 12): the glass in the wedge, slot 4's place
-// (takeLavaSngHousing78).
-// 79: one model per gun (vr_gunvariants.inc): the gun variants' slots (11, 12, 14, 15) only his differences, the rest
-// their gun's; a config's values still those they shipped with to the new defaults (takeGunVariants79).
-// 80: the dagger as a bayonet mounted in its frame (blade forward, guard across): a config's own att2 mounts converted,
-// the blade kept, its guard level (takeDaggerFrame80).
-// 81: every attachment hangs from the gun's mount (mountoffs: mnt_* the mount on the gun, att1_*/att2_* from it past the
-// global vr_attach_<kind>_* offsets): a config's own values converted, a moved mount taking its bayonet and dagger along
-// (takeMountOffsets81).
-// 82: the nail pistol's lava look in slot 39, its ammo button shown on its inner side (takeNailPistolLava82).
+// turnedModels): the sideways model's offsets would turn it wrong; his pose converted is its default. 45: slots 27-31
+// again (the AD guns now our burst rifle's variants, vr_adgunart.cpp: their IDs and anchors). 46: the AD hunter ogres'
+// hammer and mace (slots 44-45) head-heavy (their centre of mass 35 and 30 cm ahead of the grip, was 15), where the
+// config still held 15. 47: AD's Widowmaker and Plasma Gun (slots 34-35, vr_adweapons.cpp) remade: the Widowmaker's
+// anchors, front handle hotspot and weight, the Plasma Gun's button off and its kick and flash: both slots to their
+// defaults (their own values were the placeholders that inherit, and the old models' anchors). 48: no AD weapon
+// inherits (round 22, adnoinherit): slots 27-31, 33-35 own what they inherited (their defaults the parents',
+// vr_weapons.inc QVR_WEAPON_UNINHERITED; a config's inherited values made theirs, so a Shadow Axe tuned on the axe's
+// slot keeps it); the plain axe back to its size before adweapons2 (where the config holds the Shadow Axe's size
+// adweapons2 put there); the AD crossbow (slot 32) his. 49: the AD melee weapons' tips (slots 40-44) on their models
+// made anew (vr_admelee.cpp: the fury's sword and the hammer turned half round), where the config still held the old
+// tip. 50: the Widowmaker's grips his (slot 34: hotspot 1 a cup round the rear handle, hotspot 2 off;
+// takeWidowmakerGrips). 51: the Widowmaker's muzzle (slot 34) on its top barrel's front (its barrels turn as a
+// Gatling's, vr_adweapons.cpp; it was their middle, 44 0 6.8), where the config still held the old one, and its muzzle
+// offsets none where it held the super shotgun's (takeWidowmakerMuzzle). 52: the AD fury's sword's, hunter ogre's
+// hammer's and mace's (slots 40, 44, 45) poses and grips his (takeAdMeleeTuning). 53: his Widowmaker's kick and flash
+// (slot 34) and AD swords' poses and grips (slots 40-43; takeAdTuning53). A first start (no saved config) takes this
+// version as it is: its settings are these defaults (markCurrent). 55: the Widowmaker's (slot 34) weight and balance
+// point and its readout's place (his config of 2026-10-19): taken where the config still holds the old defaults (mass
+// 6, balance 22, readout y -0.85, z 0.4). 56: the shotgun's (slot 1) first hotspot 9.66, -0.67 (his config of
+// 2026-10-19; was 9.6656, -0.7315). 57: the justice knight's and judicator's swords (indices 48-49) his
+// (takeMonsterSwords57). 58: the flail's handle smaller (index 50; takeFlailHandle58). 59: his blade shapes (the
+// shotgun's, the AD fury's sword's, the AD mace's: indices 1, 40, 45; the sword's tip) and the axe's head box corners
+// where the config still holds the zeros of before they shipped (takeBladeShapes59). 60: the shotgun's (slot 1) blade
+// tip his as its own Blade Tip (shipped): a config whose Muzzle offset still holds the tip he dragged there (-0.2229
+// 0.2441 0.4977, which also moved its shots) gets the shipped muzzle back (takeShotgunTip60). 63: the Widowmaker's
+// (slot 34) ammo readout and button on its hand-made model's receiver top (z 11.4, was 10; Misc/quakevr/models_src/widowmaker),
+// where the config still holds the old anchors (takeWidowmakerArt63). 65: the Widowmaker's (slot 34) tracer colour (54
+// had put it on the plasma gun's, 35: undone) and stock pitch his (takeWidowmaker65). 66: the AD death guard's sword
+// (slot 43) the death knight's (41) values as its own, inheriting none (takeGuardSword66). 67: the flare gun's slot
+// (37) at its defaults (takeFlareGun67). 68: the heavy revolver's slot (38) at its defaults (takeRevolver68). 69: his
+// config of 2026-10-26: the Widowmaker's (slot 34) readout place and the nail pistol's (36) cup hotspot (takeHis69). 70:
+// the Widowmaker's (slot 34) cup, hotspot 1, aims by both hands (Two-Handed Aim, hs1_aim2h: his notes 2026-10-26) where
+// the config holds the old 0 (takeWidowmakerCupAim70). 71: the heavy revolver's (slot 38) longer barrel: its muzzle,
+// length, balance and mass (takeRevolverBarrel71). 72: his flare gun and heavy revolver (slots 37, 38): grip poses, cup
+// hotspots, the revolver's Two-Handed (takeHis72). 73: Quake's guns' programmatic recoil, where a full config still
+// holds the old "off" (takeRecoil73). 74: the recoil in cm, degrees and seconds, the old multipliers converted
+// (takeRecoilUnits74). 75: the Thunderbolt's plasma model's new name, v_light_plasma.mdl, for a config's old slot ID
+// (takeLightPlasma75). 76: the grenade launcher's ammo screen housings (slots 5, 13): the glass leans with the plate
+// (takeGlHousing76). 77: the multi-rocket model's ammo screen housing (slot 14): the glass at the rocket launcher's
+// lean (takeMultiRocketHousing77). 78: the lava super nailgun's ammo screen housing (slot 12): the glass in the wedge,
+// slot 4's place (takeLavaSngHousing78). 79: one model per gun (vr_gunvariants.inc): the gun variants' slots (11, 12,
+// 14, 15) only his differences, the rest their gun's; a config's values still those they shipped with to the new
+// defaults (takeGunVariants79). 80: the dagger as a bayonet mounted in its frame (blade forward, guard across): a
+// config's own att2 mounts converted, the blade kept, its guard level (takeDaggerFrame80). 81: every attachment hangs
+// from the gun's mount (mountoffs: mnt_* the mount on the gun, att1_*/att2_* from it past the global vr_attach_<kind>_*
+// offsets): a config's own values converted, a moved mount taking its bayonet and dagger along (takeMountOffsets81). 82:
+// the nail pistol's lava look in slot 39, its ammo button shown on its inner side (takeNailPistolLava82).
 constexpr int settingsVersion = 82;
 
 // The AD melee weapons' tips (slots 40-44) before 49.
-constexpr const char* oldAdMeleeTips[] = {"41.5783 -0.0077 82.5216", "35.5648 -0.2178 93.7809",
-    "34.8005 -0.1473 91.7639", "35.565 -0.2178 93.7812", "18.6015 -0.0368 92.3618"};
+constexpr const char* oldAdMeleeTips[] = {"41.5783 -0.0077 82.5216",
+                                          "35.5648 -0.2178 93.7809",
+                                          "34.8005 -0.1473 91.7639",
+                                          "35.565 -0.2178 93.7812",
+                                          "18.6015 -0.0368 92.3618"};
 
 // AD support: the AD weapons that inherited another slot's settings until 48, and from which.
 struct Uninherited
@@ -301,8 +304,8 @@ struct Uninherited
     int slot;
     int from;
 };
-constexpr Uninherited uninherited[] = {{27, 21}, {28, 21}, {29, 21}, {30, 21}, {31, 21}, {33, 0}, {34, 2}, {35, 7}};
-constexpr int numUninherited = sizeof(uninherited) / sizeof(uninherited[0]);
+constexpr Uninherited uninherited[]  = {{27, 21}, {28, 21}, {29, 21}, {30, 21}, {31, 21}, {33, 0}, {34, 2}, {35, 7}};
+constexpr int         numUninherited = sizeof(uninherited) / sizeof(uninherited[0]);
 
 // Their defaults before 48 (weapons.txt's, but vr_weapons_before48.inc's where they changed in 48): a config's value
 // that is still one of these was a placeholder that gave way to the parent's.
@@ -311,9 +314,9 @@ za::Array<const char*, numUninherited * numKeys> oldDefaults{};
 
 [[nodiscard]] constexpr int uninheritedIndex(int slot)
 {
-    for(int i = 0; i < numUninherited; i++)
+    for (int i = 0; i < numUninherited; i++)
     {
-        if(uninherited[i].slot == slot)
+        if (uninherited[i].slot == slot)
         {
             return i;
         }
@@ -327,16 +330,22 @@ struct SlotKey
     int slot;
     Key key;
 };
-constexpr SlotKey ownBefore48[] = {{34, Key::Hotspot1Type}, {34, Key::Hotspot1X}, {34, Key::Hotspot1Y}, {34, Key::Hotspot1Z},
+constexpr SlotKey ownBefore48[] =
+    {{34, Key::Hotspot1Type},
+     {34, Key::Hotspot1X},
+     {34, Key::Hotspot1Y},
+     {34, Key::Hotspot1Z},
+     // clang-format off
     {34, Key::Hotspot1Pitch}, {34, Key::Hotspot1Yaw}, {34, Key::Hotspot1Roll}, {34, Key::Mass}, {34, Key::Balance},
     {34, Key::Span}, {35, Key::WpnButtonMode},
     {35, Key::Flash}, {35, Key::FlashSize}};
+// clang-format on
 
 [[nodiscard]] bool ownBefore(int slot, Key key)
 {
-    for(const SlotKey& sk : ownBefore48)
+    for (const SlotKey& sk : ownBefore48)
     {
-        if(sk.slot == slot && sk.key == key)
+        if (sk.slot == slot && sk.key == key)
         {
             return true;
         }
@@ -347,21 +356,25 @@ constexpr SlotKey ownBefore48[] = {{34, Key::Hotspot1Type}, {34, Key::Hotspot1X}
 // A slot's keys whose default changed, with the default before: a config still holding that one takes the new.
 struct OldValue
 {
-    int slot;
-    Key key;
+    int   slot;
+    Key   key;
     float value;
 };
 constexpr OldValue changedIn48[] = {
     // The plain axe: the Shadow Axe's size adweapons2 had put on its slot.
-    {0, Key::Scale, 0.36f}, {0, Key::OffsetY, 0.84f}, {0, Key::OffsetZ, -0.6f},
+    {0, Key::Scale, 0.36f},
+    {0, Key::OffsetY, 0.84f},
+    {0, Key::OffsetZ, -0.6f},
     // The AD crossbow: the defaults before his tweaks.
+    // clang-format off
     {32, Key::Pitch, 3.801594f}, {32, Key::Roll, 3.026701f}, {32, Key::Yaw, -7.244246f}, {32, Key::ShotPitch, 7.f},
     {32, Key::ShotYaw, 0.f}, {32, Key::Mass, 6.f}, {32, Key::Balance, 25.f},
     {32, Key::Flash, 1.f}, {32, Key::StockPitch, 0.f}, {32, Key::TorchForward, 0.f}};
+// clang-format on
 
-// A reload key (the named values' keys, vr_weaponvalues.inc: each gun's load point, magazine, well and magazine grip). As
-// when they were cvars of their own, the slot's whole-slot steps leave them: no reset of the slot (a migration step, the
-// menu's reset), no inheriting.
+// A reload key (the named values' keys, vr_weaponvalues.inc: each gun's load point, magazine, well and magazine grip).
+// As when they were cvars of their own, the slot's whole-slot steps leave them: no reset of the slot (a migration step,
+// the menu's reset), no inheriting.
 [[nodiscard]] bool reloadKey(Key key)
 {
     return key >= Key::ReloadPortX && key <= Key::ReloadHoldCurlPinky;
@@ -369,9 +382,9 @@ constexpr OldValue changedIn48[] = {
 
 void resetSlot(int slot)
 {
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
-        if(reloadKey(static_cast<Key>(key)))
+        if (reloadKey(static_cast<Key>(key)))
         {
             continue;
         }
@@ -387,17 +400,17 @@ void resetSlot(int slot)
 void convertAnchors()
 {
     int converted = 0;
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
-        for(int k = 0; k < static_cast<int>(Key::Count); k++)
+        for (int k = 0; k < static_cast<int>(Key::Count); k++)
         {
             const Key key = static_cast<Key>(k);
-            if(!anchorKey(key))
+            if (!anchorKey(key))
             {
                 continue;
             }
             cvar_t& var = cvarAt(slot, key);
-            if(!anchor::isAnchor(var.string))
+            if (!anchor::isAnchor(var.string))
             {
                 Cvar_SetQuick(&var, var.default_string);
                 converted++;
@@ -411,7 +424,7 @@ void convertAnchors()
 void takeToolgunMuzzle()
 {
     cvar_t& var = cvarAt(26, Key::MuzzleAnchor);
-    if(!ZA_STRCMP(var.string, "15.0245 -0.6162 5.3987"))
+    if (!ZA_STRCMP(var.string, "15.0245 -0.6162 5.3987"))
     {
         Cvar_SetQuick(&var, var.default_string);
     }
@@ -420,7 +433,7 @@ void takeToolgunMuzzle()
 // AD support: the AD soldiers' guns (43; unused placeholders before; 45: made from our burst rifle, vr_adgunart.cpp).
 void takeAdGuns()
 {
-    for(int slot = 27; slot <= 31; slot++)
+    for (int slot = 27; slot <= 31; slot++)
     {
         resetSlot(slot);
     }
@@ -435,10 +448,10 @@ void takeAdCrossbow()
 // AD support: the hammer's and the mace's balance (46), where the config holds the old default.
 void takeAdHeavyBalance()
 {
-    for(int slot = 44; slot <= 45; slot++)
+    for (int slot = 44; slot <= 45; slot++)
     {
         cvar_t& var = cvarAt(slot, Key::Balance);
-        if(var.value == 15.f)
+        if (var.value == 15.f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -458,21 +471,21 @@ void takeAdUpgrades()
 // config holds the old ones. (The parents first: the Shadow Axe takes the axe's slot's size before the axe gets back its own.)
 void takeUninherited()
 {
-    for(int i = 0; i < numUninherited; i++)
+    for (int i = 0; i < numUninherited; i++)
     {
-        const Uninherited& u = uninherited[i];
-        cvar_t& inherit = cvarAt(u.slot, Key::InheritFrom);
-        if(static_cast<int>(inherit.value) - 1 != u.from)
+        const Uninherited& u       = uninherited[i];
+        cvar_t&            inherit = cvarAt(u.slot, Key::InheritFrom);
+        if (static_cast<int>(inherit.value) - 1 != u.from)
         {
             continue;
         }
         int taken = 0;
-        for(int k = 0; k < numKeys; k++)
+        for (int k = 0; k < numKeys; k++)
         {
-            const Key key = static_cast<Key>(k);
-            cvar_t& var = cvarAt(u.slot, key);
+            const Key   key = static_cast<Key>(k);
+            cvar_t&     var = cvarAt(u.slot, key);
             const char* old = oldDefaults[i * numKeys + k];
-            if(!inheritable(key) || ownBefore(u.slot, key) || !old || ZA_STRCMP(var.string, old) != 0)
+            if (!inheritable(key) || ownBefore(u.slot, key) || !old || ZA_STRCMP(var.string, old) != 0)
             {
                 continue;
             }
@@ -480,9 +493,9 @@ void takeUninherited()
             taken++;
         }
         // The old recoil keys of then (on, strength, time; retired at 74: oldRecoil), but the plasma gun's, its own.
-        for(float OldRecoil::*field : {&OldRecoil::on, &OldRecoil::strength, &OldRecoil::time})
+        for (float OldRecoil::* field : {&OldRecoil::on, &OldRecoil::strength, &OldRecoil::time})
         {
-            if(u.slot != 35 && oldRecoil[u.slot].*field == OldRecoil{}.*field)
+            if (u.slot != 35 && oldRecoil[u.slot].*field == OldRecoil{}.*field)
             {
                 oldRecoil[u.slot].*field = oldRecoil[u.from].*field;
                 taken++;
@@ -491,10 +504,10 @@ void takeUninherited()
         Cvar_SetQuick(&inherit, inherit.default_string);
         Con_DPrintf("Weapon settings: slot %d took %d values it inherited from slot %d\n", u.slot, taken, u.from);
     }
-    for(const OldValue& o : changedIn48)
+    for (const OldValue& o : changedIn48)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-5f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-5f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -506,10 +519,10 @@ void takeUninherited()
 // AD support: the AD melee weapons' tips (49) on their models made anew, where the config holds the old tip.
 void takeAdMeleeTips()
 {
-    for(int slot = 40; slot <= 44; slot++)
+    for (int slot = 40; slot <= 44; slot++)
     {
         cvar_t& var = cvarAt(slot, Key::MuzzleAnchor);
-        if(!ZA_STRCMP(var.string, oldAdMeleeTips[slot - 40]))
+        if (!ZA_STRCMP(var.string, oldAdMeleeTips[slot - 40]))
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -519,27 +532,32 @@ void takeAdMeleeTips()
 // AD support: the Widowmaker's grips (50): his hotspot 1 (a cup round the rear handle) and hotspot 2 off, where the
 // config still holds the defaults before (hotspot 1 the front handle's grip; hotspot 2 the super shotgun's cup, or the
 // super shotgun's own hotspot 2 that 48 gave it). Hotspot 1 as a whole: only a config holding all of the old one.
-constexpr OldValue widowmakerGrip1Before50[] = {{34, Key::Hotspot1Type, 1.f}, {34, Key::Hotspot1X, 6.78f},
-    {34, Key::Hotspot1Y, -2.4406f}, {34, Key::Hotspot1Z, -0.6209f}, {34, Key::Hotspot1Pitch, 7.f}, {34, Key::Hotspot1Yaw, 0.f},
-    {34, Key::Hotspot1Roll, 0.f}};
+constexpr OldValue widowmakerGrip1Before50[] =
+    {{34, Key::Hotspot1Type, 1.f},
+     {34, Key::Hotspot1X, 6.78f},
+     {34, Key::Hotspot1Y, -2.4406f},
+     {34, Key::Hotspot1Z, -0.6209f},
+     {34, Key::Hotspot1Pitch, 7.f},
+     {34, Key::Hotspot1Yaw, 0.f},
+     {34, Key::Hotspot1Roll, 0.f}};
 
 void takeWidowmakerGrips()
 {
     bool old1 = true;
-    for(const OldValue& o : widowmakerGrip1Before50)
+    for (const OldValue& o : widowmakerGrip1Before50)
     {
         old1 = old1 && ZA_MATH_FABSF(cvarAt(o.slot, o.key).value - o.value) < 1e-4f;
     }
-    if(old1)
+    if (old1)
     {
-        for(const OldValue& o : widowmakerGrip1Before50)
+        for (const OldValue& o : widowmakerGrip1Before50)
         {
             cvar_t& var = cvarAt(o.slot, o.key);
             Cvar_SetQuick(&var, var.default_string);
         }
     }
     cvar_t& hs2 = cvarAt(34, Key::Hotspot2Type);
-    if(hs2.value == 3.f || hs2.value == cvarAt(2, Key::Hotspot2Type).value)
+    if (hs2.value == 3.f || hs2.value == cvarAt(2, Key::Hotspot2Type).value)
     {
         Cvar_SetQuick(&hs2, hs2.default_string);
     }
@@ -547,7 +565,10 @@ void takeWidowmakerGrips()
 
 // AD support: the author's fury's sword, hunter ogre's hammer and mace (52; his config of 2026-10-19): their poses,
 // grips, thumbs and fit, each value where the config still holds the default before.
-constexpr OldValue adMeleeBefore52[] = {{40, Key::Hotspot1Pitch, 0.f}, {40, Key::Hotspot1Roll, 0.f},
+constexpr OldValue adMeleeBefore52[] =
+    {{40, Key::Hotspot1Pitch, 0.f},
+     {40, Key::Hotspot1Roll, 0.f},
+     // clang-format off
     {40, Key::Hotspot1X, -3.2833f}, {40, Key::Hotspot1Y, 1.598f}, {40, Key::Hotspot1Yaw, 0.f}, {40, Key::Hotspot1Z, -8.6794f},
     {40, Key::Hotspot2Type, 2.f}, {40, Key::Hotspot2X, 0.7f}, {40, Key::Pitch, 0.f}, {40, Key::Roll, 0.f},
     {40, Key::OffsetX, 2.004f}, {40, Key::OffsetY, 2.253f}, {40, Key::Yaw, 0.79998f}, {40, Key::OffsetZ, 8.628f},
@@ -561,14 +582,15 @@ constexpr OldValue adMeleeBefore52[] = {{40, Key::Hotspot1Pitch, 0.f}, {40, Key:
     {45, Key::Hotspot1Yaw, 0.f}, {45, Key::Hotspot1Z, -13.6382f}, {45, Key::Hotspot2Type, 2.f}, {45, Key::GripOverlap, 0.3f},
     {45, Key::Pitch, 0.f}, {45, Key::Roll, 0.f}, {45, Key::OffsetX, 2.004f}, {45, Key::OffsetY, 2.253f},
     {45, Key::Yaw, 0.79998f}, {45, Key::OffsetZ, 8.628f}};
+// clang-format on
 
 void takeAdMeleeTuning()
 {
     int taken = 0;
-    for(const OldValue& o : adMeleeBefore52)
+    for (const OldValue& o : adMeleeBefore52)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -579,24 +601,24 @@ void takeAdMeleeTuning()
 
 // AD support: the Widowmaker's muzzle on its top barrel's front (51), where the config holds the barrels' middle, and no
 // muzzle offset where it holds the super shotgun's (0.5 0.35 -0.7, inherited until 48: they put the shot 0.6 off it).
-constexpr OldValue widowmakerMuzzleOffsetsBefore51[] = {{34, Key::MuzzleOffsetX, 0.499997f}, {34, Key::MuzzleOffsetY, 0.35f},
-    {34, Key::MuzzleOffsetZ, -0.7f}};
+constexpr OldValue widowmakerMuzzleOffsetsBefore51[] =
+    {{34, Key::MuzzleOffsetX, 0.499997f}, {34, Key::MuzzleOffsetY, 0.35f}, {34, Key::MuzzleOffsetZ, -0.7f}};
 
 void takeWidowmakerMuzzle()
 {
     cvar_t& var = cvarAt(34, Key::MuzzleAnchor);
-    if(!ZA_STRCMP(var.string, "44 0 6.8"))
+    if (!ZA_STRCMP(var.string, "44 0 6.8"))
     {
         Cvar_SetQuick(&var, var.default_string);
     }
     bool old = true;
-    for(const OldValue& o : widowmakerMuzzleOffsetsBefore51)
+    for (const OldValue& o : widowmakerMuzzleOffsetsBefore51)
     {
         old = old && ZA_MATH_FABSF(cvarAt(o.slot, o.key).value - o.value) < 1e-4f;
     }
-    for(const OldValue& o : widowmakerMuzzleOffsetsBefore51)
+    for (const OldValue& o : widowmakerMuzzleOffsetsBefore51)
     {
-        if(old)
+        if (old)
         {
             cvar_t& offset = cvarAt(o.slot, o.key);
             Cvar_SetQuick(&offset, offset.default_string);
@@ -605,10 +627,12 @@ void takeWidowmakerMuzzle()
 }
 
 // AD support: his tuning of 2026-10-19 (53): the Widowmaker's kick and muzzle flash (slot 34: on, the kick 1.405), and
-// the AD swords' poses and grips (slots 40-43: the fury's, the death knight's, the zombie knight's and the death guard's;
-// the death guard's sword the death knight's, which it inherited in his config), each value where the config still holds
-// the default before.
-constexpr OldValue adTuningBefore53[] = {{34, Key::Flash, 0.f},
+// the AD swords' poses and grips (slots 40-43: the fury's, the death knight's, the zombie knight's and the death
+// guard's; the death guard's sword the death knight's, which it inherited in his config), each value where the config
+// still holds the default before.
+constexpr OldValue adTuningBefore53[] =
+    {{34, Key::Flash, 0.f},
+     // clang-format off
     {40, Key::FingerIndexBias, 0.f}, {40, Key::FingerThumbBias, 0.f}, {40, Key::GripOverlap, 0.3f}, {40, Key::Pitch, 14.712841f},
     {40, Key::Roll, -1.272115f}, {40, Key::OffsetX, 4.76676f}, {40, Key::OffsetY, 0.988259f}, {40, Key::Yaw, -2.909016f},
     {40, Key::OffsetZ, 5.517184f}, {41, Key::Hotspot1Pitch, 0.f}, {41, Key::Hotspot1Roll, 0.f}, {41, Key::Hotspot1X, -2.8225f},
@@ -621,14 +645,15 @@ constexpr OldValue adTuningBefore53[] = {{34, Key::Flash, 0.f},
     {43, Key::Hotspot1X, -2.8225f}, {43, Key::Hotspot1Y, 1.5769f}, {43, Key::Hotspot1Yaw, 0.f}, {43, Key::Hotspot1Z, -7.464f},
     {43, Key::Pitch, 0.f}, {43, Key::Roll, 0.f}, {43, Key::OffsetX, 2.004f}, {43, Key::OffsetY, 2.253f},
     {43, Key::Yaw, 0.79998f}, {43, Key::OffsetZ, 8.628f}};
+// clang-format on
 
 void takeAdTuning53()
 {
     int taken = 0;
-    for(const OldValue& o : adTuningBefore53)
+    for (const OldValue& o : adTuningBefore53)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -648,7 +673,7 @@ float migratedFrom = 0.f;
 void takeTracerOwnColour54()
 {
     cvar_t& var = cvarAt(34, Key::TracerOwnColour);
-    if(ZA_MATH_FABSF(var.value) < 1e-4f)
+    if (ZA_MATH_FABSF(var.value) < 1e-4f)
     {
         Cvar_SetQuick(&var, var.default_string);
     }
@@ -656,12 +681,12 @@ void takeTracerOwnColour54()
 
 void takeWidowmakerTuning55()
 {
-    constexpr OldValue old[] = {{34, Key::Mass, 6.f}, {34, Key::Balance, 22.f}, {34, Key::WpnTextY, -0.85f},
-        {34, Key::WpnTextZ, 0.4f}};
-    for(const OldValue& o : old)
+    constexpr OldValue old[] =
+        {{34, Key::Mass, 6.f}, {34, Key::Balance, 22.f}, {34, Key::WpnTextY, -0.85f}, {34, Key::WpnTextZ, 0.4f}};
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -671,10 +696,10 @@ void takeWidowmakerTuning55()
 void takeShotgunHotspot56()
 {
     constexpr OldValue old[] = {{1, Key::Hotspot1X, 9.6656f}, {1, Key::Hotspot1Y, -0.7315f}};
-    for(const OldValue& o : old)
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -682,20 +707,24 @@ void takeShotgunHotspot56()
 }
 
 // 57: his monster swords (his config of 2026-10-23, vrfiringrange_2026-10-23_17-40-11): the justice knight's sword
-// (Weapon Offsets slot 49, index 48) its grip, weight and balance point; the judicator's (slot 50, index 49) its weight,
-// balance point and spring sag, its second hand's grip at the handle (hotspot 2 X 0). Taken where the config still holds
-// the swords4 defaults.
+// (Weapon Offsets slot 49, index 48) its grip, weight and balance point; the judicator's (slot 50, index 49) its
+// weight, balance point and spring sag, its second hand's grip at the handle (hotspot 2 X 0). Taken where the config
+// still holds the swords4 defaults.
 void takeMonsterSwords57()
 {
-    constexpr OldValue old[] = {{48, Key::Hotspot1X, -5.713772f}, {48, Key::Hotspot1Y, 0.203918f},
+    constexpr OldValue old[] =
+        {{48, Key::Hotspot1X, -5.713772f},
+         {48, Key::Hotspot1Y, 0.203918f},
+         // clang-format off
         {48, Key::Hotspot1Z, -8.120815f}, {48, Key::Hotspot1Pitch, 6.122126f}, {48, Key::Hotspot1Roll, 3.97255f},
         {48, Key::Hotspot1Yaw, 13.860517f}, {48, Key::Mass, 6.f}, {48, Key::Balance, 18.f}, {49, Key::Hotspot2X, 0.7f},
         {49, Key::Mass, 8.f}, {49, Key::Balance, 22.f}, {49, Key::SpringSag, 1.f}};
+    // clang-format on
     int taken = 0;
-    for(const OldValue& o : old)
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -709,25 +738,30 @@ void takeMonsterSwords57()
 // slot's Scale scales the model about its box's corner: swords4's rule). Taken where the config holds the old values.
 void takeFlailHandle58()
 {
-    constexpr OldValue old[] = {{50, Key::Scale, 0.34f}, {50, Key::OffsetX, 1.79f}, {50, Key::OffsetY, 3.886f},
-        {50, Key::OffsetZ, 4.70f}};
-    for(const OldValue& o : old)
+    constexpr OldValue old[] =
+        {{50, Key::Scale, 0.34f}, {50, Key::OffsetX, 1.79f}, {50, Key::OffsetY, 3.886f}, {50, Key::OffsetZ, 4.70f}};
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
     }
 }
 
-// 59: his blade shapes (his config of 2026-10-24, edited with Edit Blade Shape; archive/ROUND22.md, "His blade shapes and fist
-// line as defaults"; the rows from Misc/quakevr/blade_defaults.py): each key taken where the config still holds its old
-// default. And the axe's head box corners (index 0; the Head Box On seed, shipped without a migration while the config
-// kept 0 for each): taken where all six are still 0.
+// 59: his blade shapes (his config of 2026-10-24, edited with Edit Blade Shape; archive/ROUND22.md, "His blade shapes
+// and fist line as defaults"; the rows from Misc/quakevr/blade_defaults.py): each key taken where the config still
+// holds its old default. And the axe's head box corners (index 0; the Head Box On seed, shipped without a migration
+// while the config kept 0 for each): taken where all six are still 0.
 void takeBladeShapes59()
 {
-    constexpr OldValue old[] = {{1, Key::BladeWidth, 1.f}, {40, Key::BladeNear, -1.f}, {40, Key::BladeWidth, 1.f}, {40, Key::BladeSpine, 0.f},
+    constexpr OldValue old[] =
+        {{1, Key::BladeWidth, 1.f},
+         {40, Key::BladeNear, -1.f},
+         {40, Key::BladeWidth, 1.f},
+         {40, Key::BladeSpine, 0.f},
+         // clang-format off
         {40, Key::BladeSpine1Off, 0.f}, {40, Key::BladeSpine1Side, 0.f}, {40, Key::BladeSpine2Off, 0.f},
         {40, Key::BladeSpine2Side, 0.f}, {40, Key::BladeSpine3Off, 0.f}, {40, Key::BladeSpine3Side, 0.f},
         {40, Key::BladeSpine4Off, 0.f}, {40, Key::BladeSpine4Side, 0.f}, {40, Key::BladeSpine5Off, 0.f},
@@ -735,33 +769,35 @@ void takeBladeShapes59()
         {40, Key::MuzzleOffsetZ, 0.f}, {45, Key::BladeNear, -1.f}, {45, Key::BladeWidth, 1.f}, {45, Key::BladeHead, 0.f},
         {45, Key::BladeHeadLoX, 0.f}, {45, Key::BladeHeadLoY, 0.f}, {45, Key::BladeHeadLoZ, 0.f},
         {45, Key::BladeHeadHiX, 0.f}, {45, Key::BladeHeadHiY, 0.f}, {45, Key::BladeHeadHiZ, 0.f}};
+    // clang-format on
     int taken = 0;
-    for(const OldValue& o : old)
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
         }
     }
-    constexpr Key axeBox[] = {Key::BladeHeadLoX, Key::BladeHeadLoY, Key::BladeHeadLoZ, Key::BladeHeadHiX,
-        Key::BladeHeadHiY, Key::BladeHeadHiZ};
+    constexpr Key axeBox[] =
+        {Key::BladeHeadLoX, Key::BladeHeadLoY, Key::BladeHeadLoZ, Key::BladeHeadHiX, Key::BladeHeadHiY, Key::BladeHeadHiZ};
     bool zero = true;
-    for(const Key key : axeBox)
+    for (const Key key : axeBox)
     {
         zero = zero && ZA_MATH_FABSF(cvarAt(0, key).value) < 1e-4f;
     }
-    if(zero)
+    if (zero)
     {
-        for(const Key key : axeBox)
+        for (const Key key : axeBox)
         {
             cvar_t& var = cvarAt(0, key);
             Cvar_SetQuick(&var, var.default_string);
         }
     }
-    Con_DPrintf("Weapon settings: the blade shapes took %d of the author's values%s\n", taken,
-        zero ? ", the axe its head box" : "");
+    Con_DPrintf("Weapon settings: the blade shapes took %d of the author's values%s\n",
+                taken,
+                zero ? ", the axe its head box" : "");
 }
 
 // 60: his shotgun bash tip, dragged in Edit Blade Shape before a gun's tip had keys of its own, moved its Muzzle offset
@@ -769,15 +805,17 @@ void takeBladeShapes59()
 // holding his muzzle gets the shipped one back, so the line is his once and the shots start where they did.
 void takeShotgunTip60()
 {
-    constexpr OldValue his[] = {{1, Key::MuzzleOffsetX, -0.2229f}, {1, Key::MuzzleOffsetY, 0.2441f}, {1, Key::MuzzleOffsetZ, 0.4977f}};
-    bool all = true;
-    for(const OldValue& o : his)
+    constexpr OldValue his[] = {{1, Key::MuzzleOffsetX, -0.2229f},
+                                {1, Key::MuzzleOffsetY, 0.2441f},
+                                {1, Key::MuzzleOffsetZ, 0.4977f}};
+    bool               all   = true;
+    for (const OldValue& o : his)
     {
         all = all && ZA_MATH_FABSF(cvarAt(o.slot, o.key).value - o.value) < 1e-4f;
     }
-    if(all)
+    if (all)
     {
-        for(const OldValue& o : his)
+        for (const OldValue& o : his)
         {
             cvar_t& var = cvarAt(o.slot, o.key);
             Cvar_SetQuick(&var, var.default_string);
@@ -792,19 +830,24 @@ void takeNailPistol61()
     resetSlot(36);
 }
 
-// 62: the nail pistol's grip, sights and holsters (vr_weapons.inc, slot 36): a config still holding a key at 61's default
-// takes the new one; a key tuned since stays.
+// 62: the nail pistol's grip, sights and holsters (vr_weapons.inc, slot 36): a config still holding a key at 61's
+// default takes the new one; a key tuned since stays.
 void takeNailPistolGrip62()
 {
-    constexpr OldValue old[] = {{36, Key::OffsetY, 0.f}, {36, Key::OffsetZ, 0.f}, {36, Key::Pitch, 0.f},
+    constexpr OldValue old[] =
+        {{36, Key::OffsetY, 0.f},
+         {36, Key::OffsetZ, 0.f},
+         {36, Key::Pitch, 0.f},
+         // clang-format off
         {36, Key::ShotPitch, 0.f}, {36, Key::HipHolsterX, 0.2f}, {36, Key::HipHolsterY, 1.6f}, {36, Key::HipHolsterZ, -1.7f},
         {36, Key::HipHolsterYaw, 2.f}, {36, Key::UpperHolsterX, 2.5f}, {36, Key::UpperHolsterY, 3.f},
         {36, Key::UpperHolsterZ, -4.f}, {36, Key::UpperHolsterYaw, 25.f}, {36, Key::UpperHolsterRoll, 15.f}};
+    // clang-format on
     int taken = 0;
-    for(const OldValue& o : old)
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -813,16 +856,17 @@ void takeNailPistolGrip62()
     Con_DPrintf("Weapon settings: the nail pistol took %d of its new grip, sight and holster values\n", taken);
 }
 
-// 64: the nail pistol's grip is his tuned one (vr_weapons.inc, slot 36: Pitch -6.85, Offset X -0.18, Y 0.57, Z -1.05): a
-// config still holding a key at 62's default takes the new one; a key set otherwise stays.
+// 64: the nail pistol's grip is his tuned one (vr_weapons.inc, slot 36: Pitch -6.85, Offset X -0.18, Y 0.57, Z -1.05):
+// a config still holding a key at 62's default takes the new one; a key set otherwise stays.
 void takeNailPistolHis64()
 {
-    constexpr OldValue old[] = {{36, Key::Pitch, -7.f}, {36, Key::OffsetX, 0.f}, {36, Key::OffsetY, 0.6f}, {36, Key::OffsetZ, -1.2f}};
+    constexpr OldValue old[] =
+        {{36, Key::Pitch, -7.f}, {36, Key::OffsetX, 0.f}, {36, Key::OffsetY, 0.6f}, {36, Key::OffsetZ, -1.2f}};
     int taken = 0;
-    for(const OldValue& o : old)
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -835,10 +879,10 @@ void takeNailPistolHis64()
 // tall there; the model made from AD's 10.4): a config still holding the old anchors takes the new ones.
 void takeWidowmakerArt63()
 {
-    for(const Key key : {Key::WpnTextAnchor, Key::WpnButtonAnchor})
+    for (const Key key : {Key::WpnTextAnchor, Key::WpnButtonAnchor})
     {
         cvar_t& var = cvarAt(34, key);
-        if(!ZA_STRCMP(var.string, "12 0.85 10"))
+        if (!ZA_STRCMP(var.string, "12 0.85 10"))
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -853,62 +897,64 @@ void takeWidowmakerArt63()
 void takeWidowmaker65()
 {
     int taken = 0;
-    for(const Key key : {Key::TracerOwnColour, Key::StockPitch})
+    for (const Key key : {Key::TracerOwnColour, Key::StockPitch})
     {
         cvar_t& var = cvarAt(34, key);
-        if(ZA_MATH_FABSF(var.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
         }
     }
-    cvar_t& plasma = cvarAt(35, Key::TracerOwnColour);
+    cvar_t&    plasma = cvarAt(35, Key::TracerOwnColour);
     const bool undone = migratedFrom >= 54.f && ZA_MATH_FABSF(plasma.value - 1.f) < 1e-4f;
-    if(undone)
+    if (undone)
     {
         Cvar_SetQuick(&plasma, plasma.default_string);
     }
-    Con_DPrintf("Weapon settings: the Widowmaker took %d of his values%s\n", taken,
-        undone ? ", the plasma gun its tracer colour back" : "");
+    Con_DPrintf("Weapon settings: the Widowmaker took %d of his values%s\n",
+                taken,
+                undone ? ", the plasma gun its tracer colour back" : "");
 }
 
-// 66: the AD death guard's sword (slot 43) has the death knight's sword's (slot 41) values as its own defaults (approved
-// 2026-10-25): of them only its Heft differed (0.3, now 0.35). A config whose slot 43 inherits slot 41 (the author's
-// did: Inherit From 42 in the menu) takes, for each value still at its default, what it showed (the death knight's
-// sword's, as that config has it), then inherits nothing: it looks as before. Any other config's Heft still at 0.3
-// takes the new default.
+// 66: the AD death guard's sword (slot 43) has the death knight's sword's (slot 41) values as its own defaults
+// (approved 2026-10-25): of them only its Heft differed (0.3, now 0.35). A config whose slot 43 inherits slot 41 (the
+// author's did: Inherit From 42 in the menu) takes, for each value still at its default, what it showed (the death
+// knight's sword's, as that config has it), then inherits nothing: it looks as before. Any other config's Heft still at
+// 0.3 takes the new default.
 void takeGuardSword66()
 {
     constexpr int guard = 43, knight = 41;
-    cvar_t& inherit = cvarAt(guard, Key::InheritFrom);
-    cvar_t& heft = cvarAt(guard, Key::Heft);
-    if(static_cast<int>(inherit.value) - 1 != knight)
+    cvar_t&       inherit = cvarAt(guard, Key::InheritFrom);
+    cvar_t&       heft    = cvarAt(guard, Key::Heft);
+    if (static_cast<int>(inherit.value) - 1 != knight)
     {
-        if(!ZA_STRCMP(heft.string, "0.3"))
+        if (!ZA_STRCMP(heft.string, "0.3"))
         {
             Cvar_SetQuick(&heft, heft.default_string);
         }
         return;
     }
     int taken = 0;
-    for(int k = 0; k < numKeys; k++)
+    for (int k = 0; k < numKeys; k++)
     {
-        const Key key = static_cast<Key>(k);
-        cvar_t& var = cvarAt(guard, key);
+        const Key   key = static_cast<Key>(k);
+        cvar_t&     var = cvarAt(guard, key);
         const char* old = key == Key::Heft ? "0.3" : var.default_string; // (the defaults before 66)
-        if(!inheritable(key) || ownDefaults[guard * numKeys + k] || ZA_STRCMP(var.string, old) != 0)
+        if (!inheritable(key) || ownDefaults[guard * numKeys + k] || ZA_STRCMP(var.string, old) != 0)
         {
             continue; // its own value: it showed that
         }
         const cvar_t& shown = cvarAt(ownerSlot(knight, key), key);
-        if(ZA_STRCMP(var.string, shown.string) != 0)
+        if (ZA_STRCMP(var.string, shown.string) != 0)
         {
             Cvar_SetQuick(&var, shown.string);
             taken++;
         }
     }
     Cvar_SetQuick(&inherit, inherit.default_string);
-    Con_DPrintf("Weapon settings: the death guard's sword took %d values from the death knight's, inherits no more\n", taken);
+    Con_DPrintf("Weapon settings: the death guard's sword took %d values from the death knight's, inherits no more\n",
+                taken);
 }
 
 // The flare gun's slot (67; unused before: a config archived its keys at the empty slot's defaults).
@@ -931,27 +977,35 @@ void takeHis69()
 {
     constexpr OldValue old[] = {{34, Key::WpnTextPitch, 66.5f}, {34, Key::WpnTextX, -4.6f}, {34, Key::WpnTextZ, 0.375f}};
     int taken = 0;
-    for(const OldValue& o : old)
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
         }
     }
     const bool cup = ZA_MATH_FABSF(cvarAt(36, Key::Hotspot1Type).value) < 1e-4f;
-    if(cup)
+    if (cup)
     {
-        for(const Key key : {Key::Hotspot1Type, Key::Hotspot1X, Key::Hotspot1Y, Key::Hotspot1Z, Key::Hotspot1Pitch,
-                Key::Hotspot1Yaw, Key::Hotspot1Roll, Key::Hotspot1Overlap})
+        for (const Key key :
+             {Key::Hotspot1Type,
+              Key::Hotspot1X,
+              Key::Hotspot1Y,
+              Key::Hotspot1Z,
+              Key::Hotspot1Pitch,
+              Key::Hotspot1Yaw,
+              Key::Hotspot1Roll,
+              Key::Hotspot1Overlap})
         {
             cvar_t& var = cvarAt(36, key);
             Cvar_SetQuick(&var, var.default_string);
         }
     }
-    Con_DPrintf("Weapon settings: the Widowmaker's readout took %d of his values%s\n", taken,
-        cup ? ", the nail pistol his cup grip" : "");
+    Con_DPrintf("Weapon settings: the Widowmaker's readout took %d of his values%s\n",
+                taken,
+                cup ? ", the nail pistol his cup grip" : "");
 }
 
 // The Widowmaker's cup aiming by both hands (70; the key is new: a config before it holds nothing, or the 0 every slot
@@ -959,7 +1013,7 @@ void takeHis69()
 void takeWidowmakerCupAim70()
 {
     cvar_t& var = cvarAt(34, Key::Hotspot1CupAim);
-    if(!ZA_STRCMP(var.string, "0"))
+    if (!ZA_STRCMP(var.string, "0"))
     {
         Cvar_SetQuick(&var, var.default_string);
     }
@@ -970,15 +1024,15 @@ void takeWidowmakerCupAim70()
 void takeRevolverBarrel71()
 {
     cvar_t& muzzle = cvarAt(38, Key::MuzzleAnchor);
-    if(!ZA_STRCMP(muzzle.string, "16.964 0 7.058"))
+    if (!ZA_STRCMP(muzzle.string, "16.964 0 7.058"))
     {
         Cvar_SetQuick(&muzzle, muzzle.default_string);
     }
     constexpr OldValue old[] = {{38, Key::Span, 29.f}, {38, Key::Balance, 10.f}, {38, Key::Mass, 1.4f}};
-    for(const OldValue& o : old)
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -987,33 +1041,45 @@ void takeRevolverBarrel71()
 
 // 72: his config of 2026-10-27 (NOTES.md vrragtriggers_2026-10-27_02-01-22: "make all of them the new defaults"): the
 // flare gun's and the heavy revolver's (indices 37, 38) grip poses (Pitch, Roll, Yaw, Offset X..Z) and the revolver's
-// Two-Handed (Allowed, No Stock), each taken where the config still holds the old default; their hotspot 1 a cup, all of
-// its keys taken where its type is still None (0), as takeHis69's.
+// Two-Handed (Allowed, No Stock), each taken where the config still holds the old default; their hotspot 1 a cup, all
+// of its keys taken where its type is still None (0), as takeHis69's.
 void takeHis72()
 {
-    constexpr OldValue old[] = {{37, Key::Pitch, -6.85f}, {37, Key::Roll, 0.f}, {37, Key::Yaw, 0.f},
+    constexpr OldValue old[] =
+        {{37, Key::Pitch, -6.85f},
+         {37, Key::Roll, 0.f},
+         {37, Key::Yaw, 0.f},
+         // clang-format off
         {37, Key::OffsetX, -0.25f}, {37, Key::OffsetY, 0.57f}, {37, Key::OffsetZ, 0.3f}, {38, Key::Pitch, -6.85f},
         {38, Key::Roll, 0.f}, {38, Key::Yaw, 0.f}, {38, Key::OffsetX, -0.18f}, {38, Key::OffsetY, 0.57f},
         {38, Key::OffsetZ, -1.05f}, {38, Key::TwoHMode, 0.f}};
+    // clang-format on
     int taken = 0;
-    for(const OldValue& o : old)
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
         }
     }
     int cups = 0;
-    for(const int slot : {37, 38})
+    for (const int slot : {37, 38})
     {
-        if(ZA_MATH_FABSF(cvarAt(slot, Key::Hotspot1Type).value) >= 1e-4f)
+        if (ZA_MATH_FABSF(cvarAt(slot, Key::Hotspot1Type).value) >= 1e-4f)
         {
             continue; // (a hotspot a player set up stays his)
         }
-        for(const Key key : {Key::Hotspot1Type, Key::Hotspot1X, Key::Hotspot1Y, Key::Hotspot1Z, Key::Hotspot1Pitch,
-                Key::Hotspot1Yaw, Key::Hotspot1Roll, Key::Hotspot1Overlap})
+        for (const Key key :
+             {Key::Hotspot1Type,
+              Key::Hotspot1X,
+              Key::Hotspot1Y,
+              Key::Hotspot1Z,
+              Key::Hotspot1Pitch,
+              Key::Hotspot1Yaw,
+              Key::Hotspot1Roll,
+              Key::Hotspot1Overlap})
         {
             cvar_t& var = cvarAt(slot, key);
             Cvar_SetQuick(&var, var.default_string);
@@ -1032,10 +1098,10 @@ void takeHis72()
 void takeRecoil73()
 {
     constexpr int slotsTaken[] = {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15};
-    int taken = 0;
-    for(const int slot : slotsTaken)
+    int           taken        = 0;
+    for (const int slot : slotsTaken)
     {
-        if(ZA_MATH_FABSF(oldRecoil[slot].on) >= 1e-4f)
+        if (ZA_MATH_FABSF(oldRecoil[slot].on) >= 1e-4f)
         {
             continue; // (turned on already: the player's)
         }
@@ -1052,9 +1118,9 @@ void takeRecoil73()
 // Slot `slot`'s `key` to `value`: its default where it is that (within float rounding). 1 where it is not.
 int setConverted(int slot, Key key, float value)
 {
-    cvar_t& var = cvarAt(slot, key);
+    cvar_t&     var = cvarAt(slot, key);
     const float def = Q_atof(var.default_string);
-    if(ZA_MATH_FABSF(value - def) <= 1e-5f * za::max(1.f, ZA_MATH_FABSF(def)))
+    if (ZA_MATH_FABSF(value - def) <= 1e-5f * za::max(1.f, ZA_MATH_FABSF(def)))
     {
         Cvar_SetQuick(&var, var.default_string);
         return 0;
@@ -1063,51 +1129,55 @@ int setConverted(int slot, Key key, float value)
     return 1;
 }
 
-// 74: the recoil in cm, degrees and seconds (archive/ROUND23.md, "Recoil in cm, degrees and seconds"; the author's approval of
-// 2026-10-30): each slot's old values (oldRecoil: its lines over the old defaults, the global vr_recoil_kick and
-// vr_recoil_rise his config held, or 1.5 and 4) converted, the drawn kick the same (convertRecoil). Its Haptic Punch,
-// which read the old multipliers (Strength times the mean of Kick Back and Muzzle Rise) and reads the new values in the
-// old units (weapons::recoilFeel) now, scaled to keep the spike as hard, where the spike was not and is not at full
-// anyway; a gun whose recoil was off has none to read (the toolgun's punch goes).
+// 74: the recoil in cm, degrees and seconds (archive/ROUND23.md, "Recoil in cm, degrees and seconds"; the author's
+// approval of 2026-10-30): each slot's old values (oldRecoil: its lines over the old defaults, the global
+// vr_recoil_kick and vr_recoil_rise his config held, or 1.5 and 4) converted, the drawn kick the same (convertRecoil).
+// Its Haptic Punch, which read the old multipliers (Strength times the mean of Kick Back and Muzzle Rise) and reads the
+// new values in the old units (weapons::recoilFeel) now, scaled to keep the spike as hard, where the spike was not and
+// is not at full anyway; a gun whose recoil was off has none to read (the toolgun's punch goes).
 void takeRecoilUnits74()
 {
     int changed = 0, punched = 0;
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
         const OldRecoil& o = oldRecoil[slot];
-        const NewRecoil n = convertRecoil(o, oldRecoilGlobals);
+        const NewRecoil  n = convertRecoil(o, oldRecoilGlobals);
         // A slot whose recoil was the shipped one of then takes today's defaults (his of 2026-10-30 since then), as a
         // setting left alone does: its keys and Haptic Punch stay as they are.
         const NewRecoil then = convertRecoil(oldRecoilDefault(slot), OldRecoilGlobals{});
         const auto near = [](float a, float b) { return ZA_MATH_FABSF(a - b) <= 1e-5f * za::max(1.f, ZA_MATH_FABSF(b)); };
-        if(near(n.kickCm, then.kickCm) && near(n.riseDeg, then.riseDeg) && near(n.returnTime, then.returnTime))
+        if (near(n.kickCm, then.kickCm) && near(n.riseDeg, then.riseDeg) && near(n.returnTime, then.returnTime))
         {
             continue;
         }
         changed += setConverted(slot, Key::RecoilKick, n.kickCm) + setConverted(slot, Key::RecoilRise, n.riseDeg) +
                    setConverted(slot, Key::RecoilReturn, n.returnTime);
         const float before = za::max(o.strength, 0.f) * 0.5f * (za::max(o.kick, 0.f) + za::max(o.rise, 0.f));
-        const float now = recoilFeel(n.kickCm, n.riseDeg);
-        cvar_t& punch = cvarAt(slot, Key::HapticPunch);
-        const float full = 0.85f * za::max(punch.value, 0.f);
-        if(before > 0.f && now > 0.f && ZA_MATH_FABSF(now - before) > 1e-4f * before && full * za::sqrt(za::min(before, now)) < 1.f)
+        const float now    = recoilFeel(n.kickCm, n.riseDeg);
+        cvar_t&     punch  = cvarAt(slot, Key::HapticPunch);
+        const float full   = 0.85f * za::max(punch.value, 0.f);
+        if (before > 0.f && now > 0.f && ZA_MATH_FABSF(now - before) > 1e-4f * before &&
+            full * za::sqrt(za::min(before, now)) < 1.f)
         {
             punched += setConverted(slot, Key::HapticPunch, punch.value * za::sqrt(before / now));
         }
     }
     recoilConverted = true;
-    Con_DPrintf("Weapon settings: the recoil in cm, degrees and seconds (%d values not the defaults, %d haptic punches "
-                "kept)\n", changed, punched);
+    Con_DPrintf(
+        "Weapon settings: the recoil in cm, degrees and seconds (%d values not the defaults, %d haptic punches "
+        "kept)\n",
+        changed,
+        punched);
 }
 
 // 75: the Thunderbolt's plasma model renamed (progs/v_plasma.mdl, Rogue's and AD's name, is v_light_plasma.mdl): a
 // slot whose ID a config still holds as the old name names the new one (its values, vr_wofs_*_16, are its slot's).
 void takeLightPlasma75()
 {
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
         cvar_t& id = cvarAt(slot, Key::ID);
-        if(!q_strcasecmp(id.string, "progs/v_plasma.mdl"))
+        if (!q_strcasecmp(id.string, "progs/v_plasma.mdl"))
         {
             Cvar_SetQuick(&id, "progs/v_light_plasma.mdl");
             Con_DPrintf("Weapon settings: slot %d's model is progs/v_light_plasma.mdl (was progs/v_plasma.mdl)\n", slot);
@@ -1120,10 +1190,10 @@ void takeLightPlasma75()
 void takeGlHousing76()
 {
     constexpr OldValue old[] = {{5, Key::WpnTextPitch, 28.4f}, {13, Key::WpnTextPitch, 28.4f}};
-    for(const OldValue& o : old)
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-3f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-3f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -1135,7 +1205,7 @@ void takeGlHousing76()
 void takeMultiRocketHousing77()
 {
     cvar_t& var = cvarAt(14, Key::WpnTextPitch);
-    if(ZA_MATH_FABSF(var.value - 28.f) < 1e-3f)
+    if (ZA_MATH_FABSF(var.value - 28.f) < 1e-3f)
     {
         Cvar_SetQuick(&var, var.default_string);
     }
@@ -1146,12 +1216,11 @@ void takeMultiRocketHousing77()
 // takes it.
 void takeLavaSngHousing78()
 {
-    constexpr OldValue old[] = {
-        {12, Key::WpnTextPitch, 0.f}, {12, Key::WpnTextX, -4.2f}, {12, Key::WpnTextZ, 3.f}};
-    for(const OldValue& o : old)
+    constexpr OldValue old[] = {{12, Key::WpnTextPitch, 0.f}, {12, Key::WpnTextX, -4.2f}, {12, Key::WpnTextZ, 3.f}};
+    for (const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_MATH_FABSF(var.value - o.value) < 1e-3f)
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-3f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -1161,23 +1230,23 @@ void takeLavaSngHousing78()
 // Whether two settings' texts are the same value: the same numbers (a vector's each within 1e-3), or the same text.
 [[nodiscard]] bool sameSetting(const char* a, const char* b)
 {
-    for(;;)
+    for (;;)
     {
-        char* ea = nullptr;
-        char* eb = nullptr;
+        char*       ea = nullptr;
+        char*       eb = nullptr;
         const float fa = strtof(a, &ea);
         const float fb = strtof(b, &eb);
-        if(ea == a || eb == b)
+        if (ea == a || eb == b)
         {
             return ea == a && eb == b && !ZA_STRCMP(a, b);
         }
-        if(ZA_MATH_FABSF(fa - fb) >= 1e-3f)
+        if (ZA_MATH_FABSF(fa - fb) >= 1e-3f)
         {
             return false;
         }
         a = ea;
         b = eb;
-        if(!*a || !*b)
+        if (!*a || !*b)
         {
             return !*a && !*b;
         }
@@ -1188,8 +1257,8 @@ void takeLavaSngHousing78()
 // other value their gun's. A config (an old full one) still holding a value they shipped with gets today's default.
 struct Before79
 {
-    int slot;
-    Key key;
+    int         slot;
+    Key         key;
     const char* value;
 };
 constexpr Before79 before79[] = {
@@ -1200,10 +1269,10 @@ constexpr Before79 before79[] = {
 void takeGunVariants79()
 {
     int taken = 0;
-    for(const Before79& o : before79)
+    for (const Before79& o : before79)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(ZA_STRCMP(var.string, var.default_string) && sameSetting(var.string, o.value))
+        if (ZA_STRCMP(var.string, var.default_string) && sameSetting(var.string, o.value))
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -1212,41 +1281,41 @@ void takeGunVariants79()
     Con_DPrintf("Weapon settings: the gun variants' slots took their gun's values for %d shipped values\n", taken);
 }
 
-// 80: the dagger as a bayonet (att2_*) mounted in its frame (attach::KindInfo: blade forward, guard across; flatbayonet):
-// a config's own dagger mount (any of its place and turn not today's default; the rest the old defaults: his of
-// 2026-11-27 on the shotguns, slots 1 and 2) converted to the frame, the blade where it was and its guard level
+// 80: the dagger as a bayonet (att2_*) mounted in its frame (attach::KindInfo: blade forward, guard across;
+// flatbayonet): a config's own dagger mount (any of its place and turn not today's default; the rest the old defaults:
+// his of 2026-11-27 on the shotguns, slots 1 and 2) converted to the frame, the blade where it was and its guard level
 // (attach::convertOldMount).
 void takeDaggerFrame80()
 {
     constexpr Key keys[6] = {Key::Att2X, Key::Att2Y, Key::Att2Z, Key::Att2Pitch, Key::Att2Yaw, Key::Att2Roll};
     struct Old
     {
-        int slot;
+        int   slot;
         float v[6];
     };
     constexpr Old olds[] = {{1, {26.56f, 0.f, -2.5f, -70.f, 0.f, 180.f}}, {2, {20.19f, 0.f, 0.95f, -68.5f, 0.f, 180.f}}};
-    const int daggerSlot = 51; // (progs/v_dagger.mdl: its Scale is the drawn dagger's)
-    const float own = cvarAt(daggerSlot, Key::Scale).value > 0.f ? cvarAt(daggerSlot, Key::Scale).value : 1.f;
-    int taken = 0;
-    for(int slot = 0; slot < numSlots; slot++)
+    const int   daggerSlot = 51; // (progs/v_dagger.mdl: its Scale is the drawn dagger's)
+    const float own        = cvarAt(daggerSlot, Key::Scale).value > 0.f ? cvarAt(daggerSlot, Key::Scale).value : 1.f;
+    int         taken      = 0;
+    for (int slot = 0; slot < numSlots; slot++)
     {
         bool own6[6]{};
         bool any = false;
-        for(int i = 0; i < 6; i++)
+        for (int i = 0; i < 6; i++)
         {
             const cvar_t& var = cvarAt(slot, keys[i]);
-            own6[i] = !sameSetting(var.string, var.default_string);
-            any = any || own6[i];
+            own6[i]           = !sameSetting(var.string, var.default_string);
+            any               = any || own6[i];
         }
-        if(!any)
+        if (!any)
         {
             continue;
         }
         float v[6];
-        for(int i = 0; i < 6; i++)
+        for (int i = 0; i < 6; i++)
         {
             v[i] = cvarAt(slot, keys[i]).value;
-            for(const Old& o : olds)
+            for (const Old& o : olds)
             {
                 v[i] = o.slot == slot && !own6[i] ? o.v[i] : v[i];
             }
@@ -1255,15 +1324,15 @@ void takeDaggerFrame80()
         glm::vec3 angles{v[3], v[4], v[5]};
         // (its old scale, the gun's: today's att2_scale is from the mount, mnt_size its default part: mountoffs, 81)
         const cvar_t& scaleVar = cvarAt(slot, Key::Att2Scale);
-        float scale = scaleVar.value > 0.f ? scaleVar.value : 1.f;
-        if(sameSetting(scaleVar.string, scaleVar.default_string))
+        float         scale    = scaleVar.value > 0.f ? scaleVar.value : 1.f;
+        if (sameSetting(scaleVar.string, scaleVar.default_string))
         {
             const float size = static_cast<float>(Q_atof(cvarAt(slot, Key::MntSize).default_string));
             scale *= size > 0.f ? size : 1.f;
         }
         attach::convertOldMount(attach::Dagger, pos, angles, scale * own);
         const float out[6] = {pos.x, pos.y, pos.z, angles.x, angles.y, angles.z};
-        for(int i = 0; i < 6; i++)
+        for (int i = 0; i < 6; i++)
         {
             Cvar_SetValueQuick(&cvarAt(slot, keys[i]), za::floor(out[i] * 1000.f + 0.5f) / 1000.f);
         }
@@ -1272,71 +1341,74 @@ void takeDaggerFrame80()
     Con_DPrintf("Weapon settings: %d dagger bayonet mounts turned into the dagger's frame\n", taken);
 }
 
-// 81 (mountoffs): a config's own attachment values (att1_*, att2_*, mnt_*: any not today's default) converted to the mount
-// hierarchy (attach::convertToMountOffsets). The ones it doesn't have are the old defaults, read back from today's: the
-// old att1 place is today's mount (the shipped mnt_* were all 0 then), the old att2 today's mount, global offset and att2
-// composed, the old mnt_* 0 (size 1).
+// 81 (mountoffs): a config's own attachment values (att1_*, att2_*, mnt_*: any not today's default) converted to the
+// mount hierarchy (attach::convertToMountOffsets). The ones it doesn't have are the old defaults, read back from
+// today's: the old att1 place is today's mount (the shipped mnt_* were all 0 then), the old att2 today's mount, global
+// offset and att2 composed, the old mnt_* 0 (size 1).
 void takeMountOffsets81()
 {
     constexpr int n = 7;
     constexpr Key a1Keys[n] = {Key::Att1X, Key::Att1Y, Key::Att1Z, Key::Att1Pitch, Key::Att1Yaw, Key::Att1Roll, Key::Att1Scale};
     constexpr Key a2Keys[n] = {Key::Att2X, Key::Att2Y, Key::Att2Z, Key::Att2Pitch, Key::Att2Yaw, Key::Att2Roll, Key::Att2Scale};
     constexpr Key mKeys[n] = {Key::MntX, Key::MntY, Key::MntZ, Key::MntPitch, Key::MntYaw, Key::MntRoll, Key::MntSize};
-    const auto toArray = [](const attach::MountValues& v, float (&out)[n]) {
+    const auto    toArray  = [](const attach::MountValues& v, float (&out)[n])
+    {
         const float a[n] = {v.pos.x, v.pos.y, v.pos.z, v.angles.x, v.angles.y, v.angles.z, v.scale};
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             out[i] = a[i];
         }
     };
-    const auto fromArray = [](const float (&a)[n]) {
-        return attach::MountValues{glm::vec3{a[0], a[1], a[2]}, glm::vec3{a[3], a[4], a[5]}, a[6]};
-    };
-    const auto defaults = [&fromArray](int slot, const Key (&keys)[n]) {
+    const auto fromArray = [](const float (&a)[n])
+    { return attach::MountValues{glm::vec3{a[0], a[1], a[2]}, glm::vec3{a[3], a[4], a[5]}, a[6]}; };
+    const auto defaults = [&fromArray](int slot, const Key(&keys)[n])
+    {
         float a[n];
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             a[i] = static_cast<float>(Q_atof(cvarAt(slot, keys[i]).default_string));
         }
         return fromArray(a);
     };
-    const auto own = [](int slot, Key key) {
+    const auto own = [](int slot, Key key)
+    {
         const cvar_t& var = cvarAt(slot, key);
         return !sameSetting(var.string, var.default_string);
     };
     int taken = 0;
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
         bool any = false;
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             any = any || own(slot, a1Keys[i]) || own(slot, a2Keys[i]) || own(slot, mKeys[i]);
         }
-        if(!any)
+        if (!any)
         {
             continue;
         }
         // The old defaults (today's, composed back), then the config's own values over them.
         const attach::MountValues mountDef = defaults(slot, mKeys);
-        float a1[n], a2[n], m[n];
+        float                     a1[n], a2[n], m[n];
         toArray(mountDef, a1);
         attach::MountValues a2Def = defaults(slot, a2Keys);
         attach::composeMountDefaults(mountDef, a2Def);
         toArray(a2Def, a2);
         toArray(attach::MountValues{}, m);
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             a1[i] = own(slot, a1Keys[i]) ? cvarAt(slot, a1Keys[i]).value : a1[i];
             a2[i] = own(slot, a2Keys[i]) ? cvarAt(slot, a2Keys[i]).value : a2[i];
-            m[i] = own(slot, mKeys[i]) ? cvarAt(slot, mKeys[i]).value : m[i];
+            m[i]  = own(slot, mKeys[i]) ? cvarAt(slot, mKeys[i]).value : m[i];
         }
         attach::MountValues v1 = fromArray(a1), v2 = fromArray(a2), vm = fromArray(m);
         attach::convertToMountOffsets(v1, v2, vm);
         toArray(v1, a1);
         toArray(v2, a2);
         toArray(vm, m);
-        const auto put = [](cvar_t& var, float v) {
-            if(za::fabs(v - static_cast<float>(Q_atof(var.default_string))) < 5e-4f)
+        const auto put = [](cvar_t& var, float v)
+        {
+            if (za::fabs(v - static_cast<float>(Q_atof(var.default_string))) < 5e-4f)
             {
                 Cvar_SetQuick(&var, var.default_string);
             }
@@ -1345,7 +1417,7 @@ void takeMountOffsets81()
                 Cvar_SetValueQuick(&var, za::floor(v * 10000.f + 0.5f) / 10000.f);
             }
         };
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             put(cvarAt(slot, a1Keys[i]), a1[i]);
             put(cvarAt(slot, a2Keys[i]), a2[i]);
@@ -1363,17 +1435,17 @@ void takeNailPistolLava82()
 {
     resetSlot(39);
     int taken = 0;
-    for(const Key key : {Key::WpnButtonMode, Key::WpnButtonRoll})
+    for (const Key key : {Key::WpnButtonMode, Key::WpnButtonRoll})
     {
         cvar_t& var = cvarAt(36, key);
-        if(ZA_MATH_FABSF(var.value) < 1e-4f)
+        if (ZA_MATH_FABSF(var.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
         }
     }
     cvar_t& anchor = cvarAt(36, Key::WpnButtonAnchor);
-    if(!ZA_STRCMP(anchor.string, "-1.4 1.2 4.6"))
+    if (!ZA_STRCMP(anchor.string, "-1.4 1.2 4.6"))
     {
         Cvar_SetQuick(&anchor, anchor.default_string);
         taken++;
@@ -1436,14 +1508,14 @@ static_assert(steps[sizeof(steps) / sizeof(steps[0]) - 1].version == settingsVer
 // The configs are read before anything asks for a slot.
 void migrate()
 {
-    if(vr_wofs_version.value >= settingsVersion)
+    if (vr_wofs_version.value >= settingsVersion)
     {
         return;
     }
     migratedFrom = vr_wofs_version.value;
-    for(const Step& step : steps)
+    for (const Step& step : steps)
     {
-        if(vr_wofs_version.value < static_cast<float>(step.version))
+        if (vr_wofs_version.value < static_cast<float>(step.version))
         {
             step.run();
         }
@@ -1464,17 +1536,17 @@ void registerCvars()
 {
     // Every slot's values from quakevr/data/weapons.txt (the defaults; the config's lines go over them).
     const DataFileSpec spec{"data/weapons.txt", "weapon", "vr_weapons.inc", numSlots, keyNames};
-    if(!slots.load(spec, "vr_wofs_", onChanged))
+    if (!slots.load(spec, "vr_wofs_", onChanged))
     {
         Con_Printf("\x02No %s in the game folder: every weapon's settings are 0 (reinstall the game)\n", spec.path);
     }
     // The named values go by their old cvar names (the config's lines, the menus' rows, the QC's handles); their
     // vr_wofs_<key>_NN names still find them.
-    for(const NamedValue& v : namedValues)
+    for (const NamedValue& v : namedValues)
     {
         slots.rename(v.slot, v.key, v.name);
     }
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
         oldRecoil[slot] = oldRecoilDefault(slot); // (the old recoil values at their old defaults)
     }
@@ -1484,9 +1556,9 @@ void registerCvars()
 #undef QVR_WEAPON_OWN
 
     // The AD weapons' defaults before vr_wofs_version 48 (takeUninherited): today's, but those 48 changed.
-    for(int i = 0; i < numUninherited; i++)
+    for (int i = 0; i < numUninherited; i++)
     {
-        for(int key = 0; key < numKeys; key++)
+        for (int key = 0; key < numKeys; key++)
         {
             oldDefaults[i * numKeys + key] = cvarAt(uninherited[i].slot, static_cast<Key>(key)).default_string;
         }
@@ -1516,7 +1588,7 @@ za::Span<cvar_t> standIns()
 int slotsUsed()
 {
     int n = 0;
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
         const char* id = cvarAt(slot, Key::ID).string;
         n += id[0] && ZA_STRCMP(id, "-1") != 0;
@@ -1531,8 +1603,8 @@ cvar_t* cvar(int slot, Key key)
 
 bool anchorKey(Key key)
 {
-    return key == Key::HandAnchor || key == Key::MuzzleAnchor || key == Key::TwoHHandAnchor || key == Key::WpnButtonAnchor ||
-           key == Key::WpnTextAnchor;
+    return key == Key::HandAnchor || key == Key::MuzzleAnchor || key == Key::TwoHHandAnchor ||
+           key == Key::WpnButtonAnchor || key == Key::WpnTextAnchor;
 }
 
 const char* anchor(int slot, Key key)
@@ -1551,18 +1623,19 @@ void markCurrent()
 // the peak (whose kick up, min(35 ms, 3/7 of it), is the old one's where Recovery is 1, or the Time over 0.117 s).
 NewRecoil convertRecoil(const OldRecoil& old, const OldRecoilGlobals& globals)
 {
-    const float on = old.on != 0.f ? 1.f : 0.f;
+    const float on       = old.on != 0.f ? 1.f : 0.f;
     const float strength = za::max(old.strength, 0.f) * on;
-    const float time = za::max(old.time, 0.02f);
-    return {globals.kickCm * za::max(old.kick, 0.f) * strength, globals.riseDeg * za::max(old.rise, 0.f) * strength,
-        (time - za::min(0.035f, 0.3f * time)) * za::max(old.recovery, 0.05f)};
+    const float time     = za::max(old.time, 0.02f);
+    return {globals.kickCm * za::max(old.kick, 0.f) * strength,
+            globals.riseDeg * za::max(old.rise, 0.f) * strength,
+            (time - za::min(0.035f, 0.3f * time)) * za::max(old.recovery, 0.05f)};
 }
 
 OldRecoil oldRecoilDefault(int slot)
 {
-    for(const OldRecoilDefault& d : oldRecoilDefaults)
+    for (const OldRecoilDefault& d : oldRecoilDefaults)
     {
-        if(d.slot == slot)
+        if (d.slot == slot)
         {
             return d.values;
         }
@@ -1572,11 +1645,11 @@ OldRecoil oldRecoilDefault(int slot)
 
 bool recoilMigrated(int slot, OldRecoil& old, OldRecoilGlobals& globals)
 {
-    if(slot < 0 || slot >= numSlots)
+    if (slot < 0 || slot >= numSlots)
     {
         return false;
     }
-    old = oldRecoil[slot];
+    old     = oldRecoil[slot];
     globals = oldRecoilGlobals;
     return recoilConverted;
 }
@@ -1584,11 +1657,11 @@ bool recoilMigrated(int slot, OldRecoil& old, OldRecoilGlobals& globals)
 bool retiredTwoHandLine(const char* name, const char* value)
 {
     // vr_recoil_two_hand: Weapon Effects' sliders.
-    if(!q_strcasecmp(name, "vr_recoil_two_hand"))
+    if (!q_strcasecmp(name, "vr_recoil_two_hand"))
     {
-        if(value)
+        if (value)
         {
-            for(cvar_t* c : {&vr_recoil_2h_kick, &vr_recoil_2h_rise, &vr_recoil_2h_time, &vr_recoil_2h_haptic})
+            for (cvar_t* c : {&vr_recoil_2h_kick, &vr_recoil_2h_rise, &vr_recoil_2h_time, &vr_recoil_2h_haptic})
             {
                 Cvar_SetQuick(c, value);
             }
@@ -1597,15 +1670,15 @@ bool retiredTwoHandLine(const char* name, const char* value)
     }
     // vr_wofs_fx_recoil_2h_NN: the slot's own.
     constexpr const char* prefix = "vr_wofs_fx_recoil_2h_";
-    const za::SizeT len = ZA_STRLEN(name), prefixLen = ZA_STRLEN(prefix);
-    if(len != prefixLen + 2 || q_strncasecmp(name, prefix, prefixLen) != 0)
+    const za::SizeT       len = ZA_STRLEN(name), prefixLen = ZA_STRLEN(prefix);
+    if (len != prefixLen + 2 || q_strncasecmp(name, prefix, prefixLen) != 0)
     {
         return false;
     }
     const int slot = atoi(name + prefixLen) - 1;
-    if(value && slot >= 0 && slot < numSlots)
+    if (value && slot >= 0 && slot < numSlots)
     {
-        for(const Key key : {Key::Recoil2hKick, Key::Recoil2hRise, Key::Recoil2hTime, Key::Recoil2hHaptic})
+        for (const Key key : {Key::Recoil2hKick, Key::Recoil2hRise, Key::Recoil2hTime, Key::Recoil2hHaptic})
         {
             Cvar_SetQuick(&cvarAt(slot, key), value);
         }
@@ -1616,9 +1689,9 @@ bool retiredTwoHandLine(const char* name, const char* value)
 bool retiredRecoilLine(const char* name, const char* value)
 {
     const float v = value ? Q_atof(value) : 0.f;
-    if(!q_strcasecmp(name, "vr_recoil_kick") || !q_strcasecmp(name, "vr_recoil_rise"))
+    if (!q_strcasecmp(name, "vr_recoil_kick") || !q_strcasecmp(name, "vr_recoil_rise"))
     {
-        if(value)
+        if (value)
         {
             (name[10] == 'k' || name[10] == 'K' ? oldRecoilGlobals.kickCm : oldRecoilGlobals.riseDeg) = v;
         }
@@ -1626,17 +1699,17 @@ bool retiredRecoilLine(const char* name, const char* value)
     }
     // vr_wofs_<name>_NN
     constexpr za::SizeT prefix = 8; // "vr_wofs_"
-    const za::SizeT len = ZA_STRLEN(name);
-    if(len < prefix + 4 || q_strncasecmp(name, "vr_wofs_fx_recoil", 17) != 0 || name[len - 3] != '_')
+    const za::SizeT     len    = ZA_STRLEN(name);
+    if (len < prefix + 4 || q_strncasecmp(name, "vr_wofs_fx_recoil", 17) != 0 || name[len - 3] != '_')
     {
         return false;
     }
     const int slot = atoi(name + len - 2) - 1;
-    for(const OldRecoilName& n : oldRecoilNames)
+    for (const OldRecoilName& n : oldRecoilNames)
     {
-        if(ZA_STRLEN(n.name) == len - prefix - 3 && !q_strncasecmp(name + prefix, n.name, len - prefix - 3))
+        if (ZA_STRLEN(n.name) == len - prefix - 3 && !q_strncasecmp(name + prefix, n.name, len - prefix - 3))
         {
-            if(value && slot >= 0 && slot < numSlots)
+            if (value && slot >= 0 && slot < numSlots)
             {
                 oldRecoil[slot].*n.field = v;
             }
@@ -1648,7 +1721,7 @@ bool retiredRecoilLine(const char* name, const char* value)
 
 bool weightKey(Key key)
 {
-    switch(key)
+    switch (key)
     {
         case Key::Mass:
         case Key::Balance:
@@ -1670,8 +1743,10 @@ bool weightKey(Key key)
         case Key::MeleeCurve:
         case Key::Heft:
         case Key::Droop:
-        case Key::HeavyRecoil: return true;
-        default: return false;
+        case Key::HeavyRecoil:
+            return true;
+        default:
+            return false;
     }
 }
 
@@ -1679,24 +1754,25 @@ namespace
 {
 [[nodiscard]] bool inPart(Key key, Part part)
 {
-    return !reloadKey(key) && (part == Part::All || (part == Part::Weights) == weightKey(key)); // (reload keys: their own pages)
+    return !reloadKey(key) &&
+           (part == Part::All || (part == Part::Weights) == weightKey(key)); // (reload keys: their own pages)
 }
 } // namespace
 
 void resetSlotToDefaults(int slot, Part part)
 {
-    if(slot < 0 || slot >= numSlots)
+    if (slot < 0 || slot >= numSlots)
     {
         return;
     }
-    if(part == Part::All)
+    if (part == Part::All)
     {
         resetSlot(slot);
         return;
     }
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
-        if(inPart(static_cast<Key>(key), part))
+        if (inPart(static_cast<Key>(key), part))
         {
             cvar_t& var = cvarAt(slot, static_cast<Key>(key));
             Cvar_SetQuick(&var, var.default_string);
@@ -1707,27 +1783,27 @@ void resetSlotToDefaults(int slot, Part part)
 // The slot's settings that differ from the shipped defaults, as vr_weapons.inc lines.
 Key hotspotKey(int index, int field)
 {
-    if(field < 5)
+    if (field < 5)
     {
         return static_cast<Key>(static_cast<int>(Key::Hotspot1Type) + 5 * index + field);
     }
-    if(field < 9)
+    if (field < 9)
     {
         return static_cast<Key>(static_cast<int>(Key::Hotspot1Pitch) + 4 * index + (field - 5));
     }
-    if(field < 16)
+    if (field < 16)
     {
         return static_cast<Key>(static_cast<int>(Key::Hotspot1Overlap) + 7 * index + (field - 9));
     }
-    if(field < 23)
+    if (field < 23)
     {
         return static_cast<Key>(static_cast<int>(Key::Hotspot1Manual) + 7 * index + (field - 16));
     }
-    if(field < 24)
+    if (field < 24)
     {
         return static_cast<Key>(static_cast<int>(Key::Hotspot1Sticky) + index);
     }
-    if(field < 25)
+    if (field < 25)
     {
         return static_cast<Key>(static_cast<int>(Key::Hotspot1CupAim) + index);
     }
@@ -1752,56 +1828,59 @@ bool isGripType(HotspotType type)
 Hotspot hotspot(int slot, int index)
 {
     Hotspot h;
-    if(slot < 0 || slot >= numSlots || index < 0 || index >= maxHotspots)
+    if (slot < 0 || slot >= numSlots || index < 0 || index >= maxHotspots)
     {
         return h;
     }
     const int type = static_cast<int>(value(slot, hotspotKey(index, 0)));
-    h.type = type == 1 ? HotspotType::Grip : type == 2 ? HotspotType::Blade : type == 3 ? HotspotType::Cup : HotspotType::None;
-    h.pos = vec(slot, hotspotKey(index, 1), hotspotKey(index, 2), hotspotKey(index, 3));
-    h.bias = value(slot, hotspotKey(index, 4));
-    h.angles = vec(slot, hotspotKey(index, 5), hotspotKey(index, 6), hotspotKey(index, 7));
-    h.style = value(slot, hotspotKey(index, 8)) >= 0.5f ? HotspotStyle::ThumbTop : HotspotStyle::Wrap;
-    h.overlap = value(slot, hotspotKey(index, 9));
-    h.visualPos = vec(slot, hotspotKey(index, 10), hotspotKey(index, 11), hotspotKey(index, 12));
+    h.type         = type == 1   ? HotspotType::Grip
+                     : type == 2 ? HotspotType::Blade
+                     : type == 3 ? HotspotType::Cup
+                                 : HotspotType::None;
+    h.pos          = vec(slot, hotspotKey(index, 1), hotspotKey(index, 2), hotspotKey(index, 3));
+    h.bias         = value(slot, hotspotKey(index, 4));
+    h.angles       = vec(slot, hotspotKey(index, 5), hotspotKey(index, 6), hotspotKey(index, 7));
+    h.style        = value(slot, hotspotKey(index, 8)) >= 0.5f ? HotspotStyle::ThumbTop : HotspotStyle::Wrap;
+    h.overlap      = value(slot, hotspotKey(index, 9));
+    h.visualPos    = vec(slot, hotspotKey(index, 10), hotspotKey(index, 11), hotspotKey(index, 12));
     h.visualAngles = vec(slot, hotspotKey(index, 13), hotspotKey(index, 14), hotspotKey(index, 15));
-    h.manual = value(slot, hotspotKey(index, 16)) >= 0.5f;
-    for(int f = 0; f < 5; f++)
+    h.manual       = value(slot, hotspotKey(index, 16)) >= 0.5f;
+    for (int f = 0; f < 5; f++)
     {
         h.curl[f] = value(slot, hotspotKey(index, 17 + f));
     }
     h.thumbAcross = value(slot, hotspotKey(index, 22));
-    h.sticky = value(slot, hotspotKey(index, 23));
-    h.cupAim = value(slot, hotspotKey(index, 24)) >= 0.5f;
-    h.still = value(slot, hotspotKey(index, 25)) >= 0.5f;
+    h.sticky      = value(slot, hotspotKey(index, 23));
+    h.cupAim      = value(slot, hotspotKey(index, 24)) >= 0.5f;
+    h.still       = value(slot, hotspotKey(index, 25)) >= 0.5f;
     return h;
 }
 
 void setHotspot(int slot, int index, const Hotspot& h)
 {
-    if(slot < 0 || slot >= numSlots || index < 0 || index >= maxHotspots)
+    if (slot < 0 || slot >= numSlots || index < 0 || index >= maxHotspots)
     {
         return;
     }
     Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 0)), static_cast<float>(static_cast<int>(h.type)));
-    for(int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++)
     {
         Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 1 + k)), h.pos[k]);
     }
     Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 4)), h.bias);
-    for(int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++)
     {
         Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 5 + k)), h.angles[k]);
     }
     Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 8)), static_cast<float>(static_cast<int>(h.style)));
     Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 9)), h.overlap);
-    for(int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++)
     {
         Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 10 + k)), h.visualPos[k]);
         Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 13 + k)), h.visualAngles[k]);
     }
     Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 16)), h.manual ? 1.f : 0.f);
-    for(int f = 0; f < 5; f++)
+    for (int f = 0; f < 5; f++)
     {
         Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 17 + f)), h.curl[f]);
     }
@@ -1813,7 +1892,7 @@ void setHotspot(int slot, int index, const Hotspot& h)
 
 bool inherits(int slot, Key key)
 {
-    if(inheritable(key))
+    if (inheritable(key))
     {
         return true;
     }
@@ -1821,7 +1900,7 @@ bool inherits(int slot, Key key)
     // another skin) can take every key but its ID and its parent: its anchors, hand places, barrel mask and reload
     // settings are the base's too unless it has its own (a difference kept as the variant's).
     const int from = inheritsFrom(slot);
-    if(from < 0 || key == Key::ID || key == Key::InheritFrom)
+    if (from < 0 || key == Key::ID || key == Key::InheritFrom)
     {
         return false;
     }
@@ -1831,10 +1910,10 @@ bool inherits(int slot, Key key)
 
 int ownerSlot(int slot, Key key)
 {
-    for(int depth = 0; depth < 4 && slot >= 0 && inherits(slot, key); depth++)
+    for (int depth = 0; depth < 4 && slot >= 0 && inherits(slot, key); depth++)
     {
         const int from = inheritsFrom(slot);
-        if(!takesParents(slot, key, from))
+        if (!takesParents(slot, key, from))
         {
             break;
         }
@@ -1853,22 +1932,45 @@ bool removedKeyLine(const char* name)
     // that only starts with one of these (vr_wofs_fgr_thumb_across_NN, vr_wofs_fgr_bias_thumb_NN) is not taken for a
     // removed one; the removed keys' own lines set nothing, so no value is kept. The same day, his call: the seven only
     // vr_hotspots_check still read (2h_dispmd, 2h_fxd_ox/oy/oz, gunoff_x/y/z) went with that check.
-    constexpr const char* removed[] = {"2h_fxd_mh_ox", "2h_fxd_mh_oy", "2h_fxd_mh_oz", "2h_blade", "2h_fgr_open",
-        "2h_fgr_thumb", "fgr_index", "fgr_middle", "fgr_open", "fgr_pinky", "fgr_ring", "fgr_thumb", "fgr_x", "fgr_y",
-        "fgr_z", "length", "2h_dispmd", "2h_fxd_ox", "2h_fxd_oy", "2h_fxd_oz", "gunoff_x", "gunoff_y", "gunoff_z",
-        // 2026-11-05: the flatscreen ironsight is solved from the sight line (vr_flatsight.cpp).
-        "flat_ads_fwd", "flat_ads_up", "flat_ads_out"};
+    constexpr const char* removed[] =
+        {"2h_fxd_mh_ox",
+         "2h_fxd_mh_oy",
+         "2h_fxd_mh_oz",
+         "2h_blade",
+         "2h_fgr_open",
+         "2h_fgr_thumb",
+         "fgr_index",
+         "fgr_middle",
+         "fgr_open",
+         "fgr_pinky",
+         "fgr_ring",
+         "fgr_thumb",
+         "fgr_x",
+         "fgr_y",
+         "fgr_z",
+         "length",
+         "2h_dispmd",
+         "2h_fxd_ox",
+         "2h_fxd_oy",
+         "2h_fxd_oz",
+         "gunoff_x",
+         "gunoff_y",
+         "gunoff_z",
+         // 2026-11-05: the flatscreen ironsight is solved from the sight line (vr_flatsight.cpp).
+         "flat_ads_fwd",
+         "flat_ads_up",
+         "flat_ads_out"};
     constexpr za::SizeT prefix = 8; // "vr_wofs_"
-    const za::SizeT len = ZA_STRLEN(name);
-    if(len < prefix + 4 || q_strncasecmp(name, "vr_wofs_", prefix) != 0 || name[len - 3] != '_' ||
-       name[len - 2] < '0' || name[len - 2] > '9' || name[len - 1] < '0' || name[len - 1] > '9')
+    const za::SizeT     len    = ZA_STRLEN(name);
+    if (len < prefix + 4 || q_strncasecmp(name, "vr_wofs_", prefix) != 0 || name[len - 3] != '_' ||
+        name[len - 2] < '0' || name[len - 2] > '9' || name[len - 1] < '0' || name[len - 1] > '9')
     {
         return false;
     }
     const za::SizeT keyLen = len - prefix - 3;
-    for(const char* key : removed)
+    for (const char* key : removed)
     {
-        if(ZA_STRLEN(key) == keyLen && !q_strncasecmp(name + prefix, key, keyLen))
+        if (ZA_STRLEN(key) == keyLen && !q_strncasecmp(name + prefix, key, keyLen))
         {
             return true;
         }
@@ -1878,23 +1980,23 @@ bool removedKeyLine(const char* name)
 
 glm::vec3 shotAngles(const glm::vec3& aimRot, int slot, bool mirrored)
 {
-    if(slot < 0 || slot >= numSlots || slot == fistSlot())
+    if (slot < 0 || slot >= numSlots || slot == fistSlot())
     {
         return aimRot;
     }
     float pitch = value(slot, Key::ShotPitch);
-    float yaw = value(slot, Key::ShotYaw) * (mirrored ? -1.f : 1.f);
-    pitch = ZA_ISFINITE(pitch) ? pitch : 0.f;
-    yaw = ZA_ISFINITE(yaw) ? yaw : 0.f;
-    if(pitch == 0.f && yaw == 0.f)
+    float yaw   = value(slot, Key::ShotYaw) * (mirrored ? -1.f : 1.f);
+    pitch       = ZA_ISFINITE(pitch) ? pitch : 0.f;
+    yaw         = ZA_ISFINITE(yaw) ? yaw : 0.f;
+    if (pitch == 0.f && yaw == 0.f)
     {
         return aimRot;
     }
     // In the aim's frame (x forward, y left, z up): pitched up by `pitch`, then turned left by `yaw` about the aim's up.
-    const float p = glm::radians(pitch), y = glm::radians(yaw);
+    const float     p = glm::radians(pitch), y = glm::radians(yaw);
     const glm::vec3 localFwd{za::cos(p) * za::cos(y), za::cos(p) * za::sin(y), za::sin(p)};
     const glm::vec3 localUp{-za::sin(p) * za::cos(y), -za::sin(p) * za::sin(y), za::cos(p)};
-    glm::vec3 f, r, u;
+    glm::vec3       f, r, u;
     hands::angleVectors(aimRot, f, r, u);
     const auto toWorld = [&](const glm::vec3& l) { return f * l.x - r * l.y + u * l.z; };
     return hands::anglesFromVectors(glm::normalize(toWorld(localFwd)), glm::normalize(toWorld(localUp)));
@@ -1909,27 +2011,30 @@ Key holsteredKey(HolsterKind kind, int field)
 
 HolsteredPose holsteredPose(int slot, HolsterKind kind)
 {
-    if(slot < 0)
+    if (slot < 0)
     {
         return {};
     }
     return {vec(slot, holsteredKey(kind, 0), holsteredKey(kind, 1), holsteredKey(kind, 2)),
-        vec(slot, holsteredKey(kind, 3), holsteredKey(kind, 4), holsteredKey(kind, 5))};
+            vec(slot, holsteredKey(kind, 3), holsteredKey(kind, 4), holsteredKey(kind, 5))};
 }
 
 void printSlot(int slot, Part part)
 {
-    if(slot < 0 || slot >= numSlots)
+    if (slot < 0 || slot >= numSlots)
     {
         return;
     }
-    Con_Printf("// %s (vr_wofs_*_%02d): the settings changed from quakevr/data/weapons.txt, as lines of its block \"weapon "
-               "%d\"\n",
-        cvarAt(slot, Key::ID).string, slot + 1, slot);
-    for(int key = 0; key < numKeys; key++)
+    Con_Printf(
+        "// %s (vr_wofs_*_%02d): the settings changed from quakevr/data/weapons.txt, as lines of its block \"weapon "
+        "%d\"\n",
+        cvarAt(slot, Key::ID).string,
+        slot + 1,
+        slot);
+    for (int key = 0; key < numKeys; key++)
     {
         const cvar_t& var = cvarAt(slot, static_cast<Key>(key));
-        if(inPart(static_cast<Key>(key), part) && ZA_STRCMP(var.string, var.default_string))
+        if (inPart(static_cast<Key>(key), part) && ZA_STRCMP(var.string, var.default_string))
         {
             Con_Printf("    %s \"%s\" // was \"%s\"\n", keyNames[key], var.string, var.default_string);
         }
@@ -1939,21 +2044,26 @@ void printSlot(int slot, Part part)
 int slotForPart(const qmodel_t* model)
 {
     int slot = slotForModel(model);
-    if(slot >= 0 || !model)
+    if (slot >= 0 || !model)
     {
         return slot;
     }
-    if(const auto it = partSlotCache.find(model); it != partSlotCache.end())
+    if (const auto it = partSlotCache.find(model); it != partSlotCache.end())
     {
         return it->second;
     }
-    // A part drawn on its gun, made in the gun's model space (make_mags.py's magazine and well; the shotgun's auto pump's
-    // parts, vr_view.cpp setupPumps; the super shotgun's two, open: make_ssg_open.py): the gun's slot.
-    for(const char* prefix : {"progs/vr_mag_on_", "progs/vr_magwell_on_", "progs/vr_pump_on_", "progs/vr_pumpbody_on_",
-             "progs/vr_ssg_frame_on_", "progs/vr_ssg_barrels_on_"})
+    // A part drawn on its gun, made in the gun's model space (make_mags.py's magazine and well; the shotgun's auto
+    // pump's parts, vr_view.cpp setupPumps; the super shotgun's two, open: make_ssg_open.py): the gun's slot.
+    for (const char* prefix :
+         {"progs/vr_mag_on_",
+          "progs/vr_magwell_on_",
+          "progs/vr_pump_on_",
+          "progs/vr_pumpbody_on_",
+          "progs/vr_ssg_frame_on_",
+          "progs/vr_ssg_barrels_on_"})
     {
         const za::SizeT length = ZA_STRLEN(prefix);
-        if(!ZA_STRNCMP(model->name, prefix, length))
+        if (!ZA_STRNCMP(model->name, prefix, length))
         {
             char gun[MAX_QPATH];
             q_snprintf(gun, sizeof(gun), "progs/%s", model->name + length);
@@ -1962,7 +2072,7 @@ int slotForPart(const qmodel_t* model)
         }
     }
     // The heavy revolver's parts (vr_view.cpp setupRevolverParts: each in its own frame, drawn on the gun): its slot.
-    if(slot < 0 && !ZA_STRNCMP(model->name, "progs/v_revolver_", ZA_STRLEN("progs/v_revolver_")))
+    if (slot < 0 && !ZA_STRNCMP(model->name, "progs/v_revolver_", ZA_STRLEN("progs/v_revolver_")))
     {
         slot = slotForName("progs/v_revolver.mdl");
     }
@@ -1972,7 +2082,7 @@ int slotForPart(const qmodel_t* model)
 
 int drawnSkin(const qmodel_t* model, int clip)
 {
-    if(clip < 0 || !model || !modelmeta::is(model, modelmeta::Id::VFlareGun))
+    if (clip < 0 || !model || !modelmeta::is(model, modelmeta::Id::VFlareGun))
     {
         return 0;
     }
@@ -1981,21 +2091,21 @@ int drawnSkin(const qmodel_t* model, int clip)
 
 int slotForModel(const qmodel_t* model)
 {
-    if(!model)
+    if (!model)
     {
         return -1;
     }
 
     migrate();
-    if(const auto it = slotCache.find(model); it != slotCache.end())
+    if (const auto it = slotCache.find(model); it != slotCache.end())
     {
         return it->second;
     }
 
     int found = -1;
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
-        if(namesModel(cvarAt(slot, Key::ID).string, model->name))
+        if (namesModel(cvarAt(slot, Key::ID).string, model->name))
         {
             found = slot;
             break;
@@ -2008,14 +2118,14 @@ int slotForModel(const qmodel_t* model)
 
 int slotForName(const char* name)
 {
-    if(!name || !name[0])
+    if (!name || !name[0])
     {
         return -1;
     }
     migrate();
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
-        if(namesModel(cvarAt(slot, Key::ID).string, name))
+        if (namesModel(cvarAt(slot, Key::ID).string, name))
         {
             return slot;
         }
@@ -2025,9 +2135,9 @@ int slotForName(const char* name)
 
 Key keyByName(const char* name)
 {
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
-        if(!ZA_STRCMP(keyNames[key], name))
+        if (!ZA_STRCMP(keyNames[key], name))
         {
             return static_cast<Key>(key);
         }
@@ -2054,15 +2164,15 @@ int heldSlot(int hand)
 
 int fistSlot()
 {
-    if(fistCache != -2)
+    if (fistCache != -2)
     {
         return fistCache;
     }
 
     fistCache = -1;
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
-        if(modelmeta::identifyPath(cvarAt(slot, Key::ID).string) == modelmeta::Id::Hand)
+        if (modelmeta::identifyPath(cvarAt(slot, Key::ID).string) == modelmeta::Id::Hand)
         {
             fistCache = slot;
             break;
@@ -2073,7 +2183,7 @@ int fistSlot()
 
 bool heldAtOrigin(const qmodel_t* model)
 {
-    if(!model || model->type != mod_alias)
+    if (!model || model->type != mod_alias)
     {
         return false;
     }
@@ -2083,7 +2193,7 @@ bool heldAtOrigin(const qmodel_t* model)
 
 bool inheritable(Key key)
 {
-    switch(key)
+    switch (key)
     {
         case Key::ID:
         case Key::InheritFrom:
@@ -2092,31 +2202,35 @@ bool inheritable(Key key)
         case Key::TwoHHandAnchor:
         case Key::WpnTextAnchor:
         case Key::WpnButtonAnchor:
-        case Key::GunfxBarrelMask: return false; // (its own model's triangles)
+        case Key::GunfxBarrelMask:
+            return false; // (its own model's triangles)
         // The hand's place on the weapon is read from the model this slot draws (vr_view.cpp's holster grip zone): a
         // child takes its own.
         case Key::HandOffsetX:
         case Key::HandOffsetY:
-        case Key::HandOffsetZ: return false; // (the model's own hand's place)
-        default: return !reloadKey(key); // (a reload key: each gun's own, never a parent's)
+        case Key::HandOffsetZ:
+            return false; // (the model's own hand's place)
+        default:
+            return !reloadKey(key); // (a reload key: each gun's own, never a parent's)
     }
 }
 
 int inheritsFrom(int slot)
 {
-    if(slot < 0 || slot >= numSlots)
+    if (slot < 0 || slot >= numSlots)
     {
         return -1;
     }
     const int from = static_cast<int>(cvarAt(slot, Key::InheritFrom).value) - 1;
-    return from >= 0 && from < numSlots && from != slot && cvarAt(from, Key::ID).string[0] && ZA_STRCMP(cvarAt(from, Key::ID).string, "-1")
+    return from >= 0 && from < numSlots && from != slot && cvarAt(from, Key::ID).string[0] &&
+                   ZA_STRCMP(cvarAt(from, Key::ID).string, "-1")
                ? from
                : -1;
 }
 
 float value(int slot, Key key)
 {
-    if(slot < 0 || slot >= numSlots) // (a slot from the network past the table: mpfix C1)
+    if (slot < 0 || slot >= numSlots) // (a slot from the network past the table: mpfix C1)
     {
         return 0.f;
     }
@@ -2127,28 +2241,28 @@ float value(int slot, Key key)
 
 void stopInheriting(int slot)
 {
-    if(inheritsFrom(slot) < 0)
+    if (inheritsFrom(slot) < 0)
     {
         return;
     }
     // Every inherited value made this slot's own, then no parent.
     float values[numKeys];
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
         values[key] = value(slot, static_cast<Key>(key));
     }
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
         const Key k = static_cast<Key>(key);
-        if(!takesParents(slot, k, inheritsFrom(slot)))
+        if (!takesParents(slot, k, inheritsFrom(slot)))
         {
             continue;
         }
-        if(inheritable(k))
+        if (inheritable(k))
         {
             Cvar_SetValueQuick(&cvarAt(slot, k), values[key]);
         }
-        else if(inherits(slot, k)) // (a gun variant's anchors and the like: their text, a vector or a mask)
+        else if (inherits(slot, k)) // (a gun variant's anchors and the like: their text, a vector or a mask)
         {
             Cvar_SetQuick(&cvarAt(slot, k), cvarAt(ownerSlot(slot, k), k).string);
         }
@@ -2159,41 +2273,48 @@ void stopInheriting(int slot)
 void dump_f()
 {
     migrate(); // the config's settings as the game takes them
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
         int n = 0;
-        for(int slot = 0; slot < numSlots; slot++)
+        for (int slot = 0; slot < numSlots; slot++)
         {
             const int from = inheritsFrom(slot);
-            if(from >= 0)
+            if (from >= 0)
             {
-                Con_Printf("wofs slot %d (%s) inherits slot %d (%s)\n", slot, cvarAt(slot, Key::ID).string, from,
-                    cvarAt(from, Key::ID).string);
+                Con_Printf("wofs slot %d (%s) inherits slot %d (%s)\n",
+                           slot,
+                           cvarAt(slot, Key::ID).string,
+                           from,
+                           cvarAt(from, Key::ID).string);
                 n++;
             }
         }
         Con_Printf("wofs: %d slots inherit (vr_wofs_dump <slot> ... prints a slot's values)\n", n);
         return;
     }
-    for(int arg = 1; arg < Cmd_Argc(); arg++)
+    for (int arg = 1; arg < Cmd_Argc(); arg++)
     {
         const int slot = Q_atoi(Cmd_Argv(arg));
-        if(slot < 0 || slot >= numSlots)
+        if (slot < 0 || slot >= numSlots)
         {
             continue;
         }
-        for(int k = 0; k < numKeys; k++)
+        for (int k = 0; k < numKeys; k++)
         {
-            const Key key = static_cast<Key>(k);
+            const Key key   = static_cast<Key>(k);
             const int owner = ownerSlot(slot, key);
-            if(owner == slot)
+            if (owner == slot)
             {
                 Con_Printf("wofs %d %s \"%s\"\n", slot, keyNames[k], cvarAt(slot, key).string);
             }
             else
             {
-                Con_Printf("wofs %d %s \"%s\" <-%d (own \"%s\")\n", slot, keyNames[k], cvarAt(owner, key).string, owner,
-                    cvarAt(slot, key).string);
+                Con_Printf("wofs %d %s \"%s\" <-%d (own \"%s\")\n",
+                           slot,
+                           keyNames[k],
+                           cvarAt(owner, key).string,
+                           owner,
+                           cvarAt(slot, key).string);
             }
         }
     }
@@ -2215,7 +2336,7 @@ namespace
 void onChanged(cvar_t* var)
 {
     generation++;
-    if(slots.keyOf(var) == static_cast<int>(Key::ID))
+    if (slots.keyOf(var) == static_cast<int>(Key::ID))
     {
         onIdChanged(var);
     }
@@ -2228,26 +2349,26 @@ void onChanged(cvar_t* var)
     t.k = modelScale();
 
     const auto& info = modelmeta::get(model);
-    if(info.is(modelmeta::Id::Legholster))
+    if (info.is(modelmeta::Id::Legholster))
     {
         t.active = true;
-        t.scale = glm::vec3{vr_leg_holster_model_scale.value};
-        t.offset = {vr_leg_holster_model_x_offset.value, vr_leg_holster_model_y_offset.value,
-            vr_leg_holster_model_z_offset.value};
+        t.scale  = glm::vec3{vr_leg_holster_model_scale.value};
+        t.offset = {vr_leg_holster_model_x_offset.value,
+                    vr_leg_holster_model_y_offset.value,
+                    vr_leg_holster_model_z_offset.value};
         return t;
     }
 
     // (A part drawn on its gun: the gun's own Scale and offsets: slotForPart.)
     const int slot = isHandPart(info) ? fistSlot() : slotForPart(model);
-    if(slot < 0)
+    if (slot < 0)
     {
         return t;
     }
 
     t.active = true;
-    t.scale = glm::vec3{value(slot, Key::Scale)};
-    t.offset = vec(slot, Key::OffsetX, Key::OffsetY, Key::OffsetZ) +
-               glm::vec3{0.f, 0.f, vr_gunmodely.value};
+    t.scale  = glm::vec3{value(slot, Key::Scale)};
+    t.offset = vec(slot, Key::OffsetX, Key::OffsetY, Key::OffsetZ) + glm::vec3{0.f, 0.f, vr_gunmodely.value};
     return t;
 }
 
@@ -2262,22 +2383,27 @@ ModelTransform modelTransform(const qmodel_t* model)
     // before sv.active, with the server's QC running (qcvm its): an AD or Quoth soldier made an armed humanoid there
     // measured its gun at that size and kept it, its arms on a gun three times too long (quothpose, ROUND26.md).
     const bool serverQc = sv.active || (sv.state == ss_loading && qcvm == &sv.qcvm);
-    const bool quakevr = (cl.protocolflags & PRFL_QUAKEVR) || (serverQc && (sv.protocolflags & PRFL_QUAKEVR));
-    if(!model || model->type != mod_alias || !quakevr)
+    const bool quakevr  = (cl.protocolflags & PRFL_QUAKEVR) || (serverQc && (sv.protocolflags & PRFL_QUAKEVR));
+    if (!model || model->type != mod_alias || !quakevr)
     {
         return ModelTransform{};
     }
     // Made once per model (the name's slot, its settings), again when a setting it is made from changes.
-    const float inputs[7] = {vr_world_scale.value, vr_gunmodelscale.value, vr_gunmodely.value, vr_leg_holster_model_scale.value,
-        vr_leg_holster_model_x_offset.value, vr_leg_holster_model_y_offset.value, vr_leg_holster_model_z_offset.value};
-    if(const auto it = transformCache.find(model); it != transformCache.end() && it->second.generation == generation &&
-                                                   ZA_MEMCMP(it->second.inputs, inputs, sizeof(inputs)) == 0)
+    const float inputs[7] = {vr_world_scale.value,
+                             vr_gunmodelscale.value,
+                             vr_gunmodely.value,
+                             vr_leg_holster_model_scale.value,
+                             vr_leg_holster_model_x_offset.value,
+                             vr_leg_holster_model_y_offset.value,
+                             vr_leg_holster_model_z_offset.value};
+    if (const auto it = transformCache.find(model); it != transformCache.end() && it->second.generation == generation &&
+                                                    ZA_MEMCMP(it->second.inputs, inputs, sizeof(inputs)) == 0)
     {
         return it->second.t;
     }
-    const ModelTransform t = makeModelTransform(model); // (may find the slots again: the cache emptied)
-    TransformMemo& memo = transformCache[model];
-    memo.generation = generation;
+    const ModelTransform t    = makeModelTransform(model); // (may find the slots again: the cache emptied)
+    TransformMemo&       memo = transformCache[model];
+    memo.generation           = generation;
     ZA_MEMCPY(memo.inputs, inputs, sizeof(inputs));
     memo.t = t;
     return t;

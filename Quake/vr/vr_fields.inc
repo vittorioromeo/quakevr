@@ -3,6 +3,8 @@
 // when progs load; a field missing from the progs has offset -1.
 
 // Head, hands and weapons (written from the VR usercmd).
+// A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// clang-format off
 QVR_FIELD(v_viewangle)
 QVR_FIELD(vryaw)
 QVR_FIELD(handpos)

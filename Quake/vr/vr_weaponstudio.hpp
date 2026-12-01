@@ -5,8 +5,8 @@
 // menus, the config, the console and the game see every change at once. Flat screen only (start with -flatscreenmode);
 // the game's physics is held while it is open, and while its window is open its keys and its mouse belong to its own
 // drawn camera -- W A S D and Q E fly the view out of his eyes so the held weapon and both hand poses are seen from
-// outside -- which pauses his own walking until the window closes (VR_AdjustMove, vr_input.cpp). See vr_weaponstudio.cpp
-// and vr_weaponstudio_ui.cpp.
+// outside -- which pauses his own walking until the window closes (VR_AdjustMove, vr_input.cpp). See
+// vr_weaponstudio.cpp and vr_weaponstudio_ui.cpp.
 
 #pragma once
 
@@ -37,5 +37,5 @@ void viewFrame(const hands::State& s);
 // The shipped armed-humanoid arms solve asked to publish its pose notes to us too (vr_hitreact_skin.cpp): the preview
 // humanoid says what it is doing and which weapons' slots its guns draw with.
 [[nodiscard]] bool wantsNotes();
-void note(const posestudio::Note& n);
+void               note(const posestudio::Note& n);
 } // namespace qvr::weaponstudio

@@ -101,21 +101,21 @@ namespace
 {
 
 // A set of Ironwail's framebuffers of one size: the eyes', and the window's spectator camera's (vr_window.cpp).
-// Allocated at allocatedWidth x allocatedHeight (what vid.width/vid.height say while they are drawn into); a frame draws
-// their bottom left drawnWidth x drawnHeight (useView), the rest left as it was.
+// Allocated at allocatedWidth x allocatedHeight (what vid.width/vid.height say while they are drawn into); a frame
+// draws their bottom left drawnWidth x drawnHeight (useView), the rest left as it was.
 struct SceneTargets
 {
     glframebufs_t fb{};
-    int allocatedWidth = 0;
-    int allocatedHeight = 0;
-    int drawnWidth = 0; // the part the last frame drew
-    int drawnHeight = 0;
-    float fsaa = 0.f;    // the MSAA they were made with (vid_fsaa; the spectator camera's: vr_spectator_aa)
-    unsigned format = 0; // their scene colour format (vr_tonemap: float)
-    unsigned depth = 0;  // their depth/stencil format (vr_depth_float)
-    unsigned generation = 0; // bumped each time they are made (single-pass stereo's framebuffers follow)
-    bool foveated = false;   // their scene colour foveated (vr_gl_foveation)
-    int foveatedParts = 0;   // which of their attachments (vr_gl_foveation_parts)
+    int           allocatedWidth  = 0;
+    int           allocatedHeight = 0;
+    int           drawnWidth      = 0; // the part the last frame drew
+    int           drawnHeight     = 0;
+    float         fsaa       = 0.f; // the MSAA they were made with (vid_fsaa; the spectator camera's: vr_spectator_aa)
+    unsigned      format     = 0;   // their scene colour format (vr_tonemap: float)
+    unsigned      depth      = 0;   // their depth/stencil format (vr_depth_float)
+    unsigned      generation = 0;   // bumped each time they are made (single-pass stereo's framebuffers follow)
+    bool          foveated   = false; // their scene colour foveated (vr_gl_foveation)
+    int           foveatedParts = 0;  // which of their attachments (vr_gl_foveation_parts)
 };
 SceneTargets eyeTargets;
 // vr_eye_targets_split: the right eye's own targets, swapped into eyeTargets while it is drawn (QUEST_OPTIMISATIONS.md 6o).
@@ -126,21 +126,21 @@ SceneTargets spectatorTargets;
 // the cameras one depth up show.
 struct PortalTargets
 {
-    SceneTargets scene;
-    GLuint fbo = 0;
+    SceneTargets         scene;
+    GLuint               fbo = 0;
     za::Array<GLuint, 4> array{};
-    za::Array<int, 4> layers{};
+    za::Array<int, 4>    layers{};
 };
 PortalTargets eyePortals, spectatorPortals; // separate sizes avoid reallocating every camera each frame
-bool creatingSceneTargets = false; // VR_SceneColorFormat, VR_SceneSamples
-unsigned creatingFormat = 0;
-unsigned creatingDepth = 0;
+bool          creatingSceneTargets = false; // VR_SceneColorFormat, VR_SceneSamples
+unsigned      creatingFormat       = 0;
+unsigned      creatingDepth        = 0;
 bool flatFloatDepth = false; // the window's targets were made with the eyes' float depth for flatscreen play (VR_SceneDepthFormat)
-float creatingFsaa = 0.f;
-bool creatingFoveated = false; // VR_SceneAttachmentFoveation: the eyes' scene colour foveated
-int creatingFoveatedParts = 0;  // and which attachments (vr_gl_foveation_parts)
+float  creatingFsaa          = 0.f;
+bool   creatingFoveated      = false; // VR_SceneAttachmentFoveation: the eyes' scene colour foveated
+int    creatingFoveatedParts = 0;     // and which attachments (vr_gl_foveation_parts)
 GLenum foveationIncomplete = 0; // VR_SceneFoveationIncomplete: a foveated eye framebuffer's status while they are made
-GLuint targetFbo = 0;
+GLuint targetFbo           = 0;
 // Form 2 (C5, QUEST_OPTIMISATIONS.md 6w; qfov2): the eye image with a depth/stencil renderbuffer of its own (no
 // texture: a foveated colour beside an unfoveated depth texture keeps the driver from foveating), as Meta's GLES samples
 // make it: a framebuffer per swapchain image, made once with the image attached for good (never attached and detached
@@ -150,7 +150,7 @@ GLuint targetFbo = 0;
 struct DirectImage
 {
     GLuint image{0}; // the swapchain's GL texture (0: the slot is free)
-    int eye{0};
+    int    eye{0};
     GLuint fbo{0};   // the image and its eye's depth: the scene's
     GLuint uiFbo{0}; // the image alone: the UI's, the eyeshots'
     // vr_xr_eye_array (questopt6e): the image is both eyes' layers (GL_TEXTURE_2D_ARRAY); fbo and uiFbo are the eye's
@@ -160,43 +160,43 @@ struct DirectImage
 struct DirectDepth
 {
     GLuint depth{0}; // shared by the eye's images (drawn one after another; invalidated after the scene)
-    int width{0};
-    int height{0};
+    int    width{0};
+    int    height{0};
     bool array{false}; // depth: a two-layer depth/stencil texture, both eyes' (depths[0]: vr_xr_eye_array), not a renderbuffer
 };
 constexpr int directImageSlots = 8; // (the Quest's swapchains have 3 images an eye)
 struct DirectTargets
 {
     za::Array<DirectImage, directImageSlots> images{};
-    za::Array<DirectDepth, 2> depths{};
-    unsigned serial{0}; // the backend's eyeImagesSerial they were made for
-    bool made{false};
+    za::Array<DirectDepth, 2>                depths{};
+    unsigned                                 serial{0}; // the backend's eyeImagesSerial they were made for
+    bool                                     made{false};
 };
 DirectTargets directTargets;
 
 void deleteDirectTargets()
 {
     using DeleteFn = void(APIENTRY*)(GLsizei, const GLuint*);
-    for(DirectImage& d : directTargets.images)
+    for (DirectImage& d : directTargets.images)
     {
-        if(d.fbo)
+        if (d.fbo)
         {
             GL_DeleteFramebuffersFunc(1, &d.fbo);
             GL_DeleteFramebuffersFunc(1, &d.uiFbo);
         }
-        if(d.multiFbo)
+        if (d.multiFbo)
         {
             GL_DeleteFramebuffersFunc(1, &d.multiFbo);
         }
         d = DirectImage{};
     }
-    for(DirectDepth& d : directTargets.depths)
+    for (DirectDepth& d : directTargets.depths)
     {
-        if(d.depth && d.array)
+        if (d.depth && d.array)
         {
             GL_DeleteNativeTexture(d.depth);
         }
-        else if(d.depth)
+        else if (d.depth)
         {
             reinterpret_cast<DeleteFn>(SDL_GL_GetProcAddress("glDeleteRenderbuffers"))(1, &d.depth);
         }
@@ -208,7 +208,7 @@ void deleteDirectTargets()
 // The eye's image (layered: its layer of the two-layer image) on the bound framebuffer's colour attachment.
 void attachEyeImage(GLuint image, int eye, bool layered)
 {
-    if(layered)
+    if (layered)
     {
         GL_FramebufferTextureLayerFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, image, 0, eye);
     }
@@ -223,44 +223,45 @@ void attachEyeImage(GLuint image, int eye, bool layered)
 // no renderbuffer), the eye's layers attached, and the multiview framebuffer of both (none without the multiview extension).
 const DirectImage* directImage(int eye, GLuint image, int width, int height, unsigned serial, bool layered = false)
 {
-    using GenFn = void(APIENTRY*)(GLsizei, GLuint*);
-    using BindFn = void(APIENTRY*)(GLenum, GLuint);
-    using StorageFn = void(APIENTRY*)(GLenum, GLenum, GLsizei, GLsizei);
-    using AttachFn = void(APIENTRY*)(GLenum, GLenum, GLenum, GLuint);
-    using MultiviewFn = void(APIENTRY*)(GLenum, GLenum, GLuint, GLint, GLint, GLsizei);
+    using GenFn        = void(APIENTRY*)(GLsizei, GLuint*);
+    using BindFn       = void(APIENTRY*)(GLenum, GLuint);
+    using StorageFn    = void(APIENTRY*)(GLenum, GLenum, GLsizei, GLsizei);
+    using AttachFn     = void(APIENTRY*)(GLenum, GLenum, GLenum, GLuint);
+    using MultiviewFn  = void(APIENTRY*)(GLenum, GLenum, GLuint, GLint, GLint, GLsizei);
     DirectDepth& depth = directTargets.depths[layered ? 0 : eye];
-    if(directTargets.made && (directTargets.serial != serial ||
-                                 (depth.depth && (depth.width != width || depth.height != height || depth.array != layered))))
+    if (directTargets.made &&
+        (directTargets.serial != serial ||
+         (depth.depth && (depth.width != width || depth.height != height || depth.array != layered))))
     {
         deleteDirectTargets(); // (new swapchains, or the images' size: everything made again)
     }
-    directTargets.made = true;
+    directTargets.made   = true;
     directTargets.serial = serial;
-    DirectImage* free = nullptr;
-    for(DirectImage& d : directTargets.images)
+    DirectImage* free    = nullptr;
+    for (DirectImage& d : directTargets.images)
     {
-        if(d.image == image && d.eye == eye)
+        if (d.image == image && d.eye == eye)
         {
             return &d;
         }
         free = !free && !d.image ? &d : free;
     }
-    if(!free)
+    if (!free)
     {
         return nullptr;
     }
     // (the log's GL error: this set-up's own; one the drawing since the last glGetError left pending, printed apart:
     // beta3check's 0x502 came from the eye drawn before, most likely the in-tile pass: vr_tonemap.cpp drawInTile)
     const GLenum pending = glGetError();
-    for(int i = 0; i < 16 && glGetError() != GL_NO_ERROR; i++)
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; i++)
     {
     }
-    if(!depth.depth)
+    if (!depth.depth)
     {
-        depth.width = width;
+        depth.width  = width;
         depth.height = height;
-        depth.array = layered;
-        if(layered)
+        depth.array  = layered;
+        if (layered)
         {
             glGenTextures(1, &depth.depth);
             GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, depth.depth);
@@ -272,32 +273,35 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         {
             reinterpret_cast<GenFn>(SDL_GL_GetProcAddress("glGenRenderbuffers"))(1, &depth.depth);
             reinterpret_cast<BindFn>(SDL_GL_GetProcAddress("glBindRenderbuffer"))(GL_RENDERBUFFER, depth.depth);
-            reinterpret_cast<StorageFn>(SDL_GL_GetProcAddress("glRenderbufferStorage"))(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+            reinterpret_cast<StorageFn>(
+                SDL_GL_GetProcAddress("glRenderbufferStorage"))(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
             reinterpret_cast<BindFn>(SDL_GL_GetProcAddress("glBindRenderbuffer"))(GL_RENDERBUFFER, 0);
         }
     }
     DirectImage& d = *free;
-    d.image = image;
-    d.eye = eye;
+    d.image        = image;
+    d.eye          = eye;
     GL_GenFramebuffersFunc(1, &d.fbo);
     GL_GenFramebuffersFunc(1, &d.uiFbo);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.uiFbo);
     attachEyeImage(image, eye, layered);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.fbo);
     attachEyeImage(image, eye, layered);
-    if(layered)
+    if (layered)
     {
         GL_FramebufferTextureLayerFunc(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depth.depth, 0, eye);
     }
     else
     {
-        reinterpret_cast<AttachFn>(SDL_GL_GetProcAddress("glFramebufferRenderbuffer"))(GL_FRAMEBUFFER,
-            GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depth.depth);
+        reinterpret_cast<AttachFn>(SDL_GL_GetProcAddress(
+            "glFramebufferRenderbuffer"))(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depth.depth);
     }
-    const GLenum status = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
-    GLenum multiStatus = 0;
-    const auto multiview = layered ? reinterpret_cast<MultiviewFn>(SDL_GL_GetProcAddress("glFramebufferTextureMultiviewOVR")) : nullptr;
-    if(multiview)
+    const GLenum status      = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
+    GLenum       multiStatus = 0;
+    const auto multiview = layered
+                               ? reinterpret_cast<MultiviewFn>(SDL_GL_GetProcAddress("glFramebufferTextureMultiviewOVR"))
+                               : nullptr;
+    if (multiview)
     {
         GL_GenFramebuffersFunc(1, &d.multiFbo);
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.multiFbo);
@@ -305,16 +309,16 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         multiview(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, image, 0, 0, 2);
         multiview(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depth.depth, 0, 0, 2);
         multiStatus = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
-        if(multiStatus != GL_FRAMEBUFFER_COMPLETE)
+        if (multiStatus != GL_FRAMEBUFFER_COMPLETE)
         {
             GL_DeleteFramebuffersFunc(1, &d.multiFbo);
             d.multiFbo = 0;
         }
     }
     // What the driver has on the image (the runtime's XR_FB_foveation sets its QCOM_texture_foveated bits): once an image
-    GLint bits = -1, points = 0;
+    GLint   bits = -1, points = 0;
     GLfloat minDensity = -1.f;
-    if(SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
+    if (SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
     {
         const GLenum target = layered ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
         GL_BindNative(GL_TEXTURE0, target, image);
@@ -323,11 +327,24 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         glGetTexParameteriv(target, 0x8BFE, &points);     // GL_TEXTURE_FOVEATED_NUM_FOCAL_POINTS_QUERY_QCOM
         GL_BindNative(GL_TEXTURE0, target, 0);
     }
-    Con_Printf("VR: eye %d image %u%s: its own framebuffer %u (%d x %d, depth %s %u): status 0x%x%s, foveation bits %d, "
-               "min density %g, focal points %d, GL error 0x%x (pending before 0x%x)\n", eye, image,
-        layered ? va(" (layer %d)", eye) : "", d.fbo, width, height, layered ? "array" : "renderbuffer", depth.depth, status,
-        layered ? va(", multiview %u: 0x%x", d.multiFbo, multiStatus) : "", bits, static_cast<double>(minDensity), points,
-        glGetError(), pending);
+    Con_Printf(
+        "VR: eye %d image %u%s: its own framebuffer %u (%d x %d, depth %s %u): status 0x%x%s, foveation bits %d, "
+        "min density %g, focal points %d, GL error 0x%x (pending before 0x%x)\n",
+        eye,
+        image,
+        layered ? va(" (layer %d)", eye) : "",
+        d.fbo,
+        width,
+        height,
+        layered ? "array" : "renderbuffer",
+        depth.depth,
+        status,
+        layered ? va(", multiview %u: 0x%x", d.multiFbo, multiStatus) : "",
+        bits,
+        static_cast<double>(minDensity),
+        points,
+        glGetError(),
+        pending);
     return &d;
 }
 
@@ -335,21 +352,25 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
 // that size, and resampled (upscale::resample) into the eye image, which keeps the runtime's size.
 // At scale 1 too with vr_upscale_sharpen_native (sharpened into the image).
 gfx::RenderTarget resample;
-bool resampling = false; // this frame's eyes are
+bool              resampling = false; // this frame's eyes are
 
-bool renderingEye = false;
-int directForm = 0; // this eye drawn straight into its image (directEye): 0 no, 1 the composite's depth, 2 its own
-int directNoted = 0; // the form the console last said the eyes are drawn with (-1 wanted but not possible)
-int partNoted = -1;  // the part's place the console last said (vr_eye_rect_place: x * 65536 + y; -1 none said)
+bool renderingEye  = false;
+int  directForm    = 0;  // this eye drawn straight into its image (directEye): 0 no, 1 the composite's depth, 2 its own
+int  directNoted   = 0;  // the form the console last said the eyes are drawn with (-1 wanted but not possible)
+int  partNoted     = -1; // the part's place the console last said (vr_eye_rect_place: x * 65536 + y; -1 none said)
 bool spectatorView = false; // rendering the window's spectator camera (as an eye)
-int currentEye = 0;
-bool firstEye = false; // no other eye rendered before it this frame
+int  currentEye    = 0;
+bool firstEye      = false; // no other eye rendered before it this frame
 
 void ensureResampleTarget(int width, int height)
 {
-    if(!resample.ensure(width, height,
-           gfx::RenderTargetFormat{.internalFormat = GL_RGBA8, .clampToEdge = false, .maxLevel0 = true, .fboName = "vr resample"},
-           "stereo resample target"))
+    if (!resample.ensure(width,
+                         height,
+                         gfx::RenderTargetFormat{.internalFormat = GL_RGBA8,
+                                                 .clampToEdge    = false,
+                                                 .maxLevel0      = true,
+                                                 .fboName        = "vr resample"},
+                         "stereo resample target"))
     {
         Con_Warning("VR: the stereo resample target's framebuffer is incomplete (%d x %d)\n", width, height);
     }
@@ -371,13 +392,20 @@ void ensureResampleTarget(int width, int height)
 // vr_gl_foveation: GL_QCOM_texture_foveated (the Quest's Adreno) on the eyes' scene colours: the driver renders the
 // tiles away from each eye's centre at a lower resolution (fixed foveated rendering into our own targets; the runtime's
 // XR_FB_foveation, vr_xr_foveation, foveates only its swapchain, which takes just the post-process). QUEST_OPTIMISATIONS.md 6o.
-constexpr GLint foveationEnable = 0x1 | 0x2;   // GL_FOVEATION_ENABLE_BIT_QCOM | GL_FOVEATION_SCALED_BIN_METHOD_BIT_QCOM
-using FoveationParamsFn = void(APIENTRY*)(GLuint texture, GLuint layer, GLuint focalPoint, GLfloat focalX, GLfloat focalY,
-    GLfloat gainX, GLfloat gainY, GLfloat foveaArea);
+constexpr GLint foveationEnable = 0x1 | 0x2; // GL_FOVEATION_ENABLE_BIT_QCOM | GL_FOVEATION_SCALED_BIN_METHOD_BIT_QCOM
+using FoveationParamsFn         = void(APIENTRY*)(
+    GLuint  texture,
+    GLuint  layer,
+    GLuint  focalPoint,
+    GLfloat focalX,
+    GLfloat focalY,
+    GLfloat gainX,
+    GLfloat gainY,
+    GLfloat foveaArea);
 FoveationParamsFn foveationParams = nullptr;
-bool foveationLooked = false; // the extension looked up (once a context: the eyes' targets live with it)
-GLint foveationPoints = 1;    // the focal points the driver gives a foveated texture (each one set: an unset one's
-                              // density may be full everywhere, the densest point winning)
+bool              foveationLooked = false; // the extension looked up (once a context: the eyes' targets live with it)
+GLint foveationPoints = 1;     // the focal points the driver gives a foveated texture (each one set: an unset one's
+                               // density may be full everywhere, the densest point winning)
 unsigned foveationRefused = 0; // the vr_gl_foveation_parts the driver refused (an incomplete framebuffer), a bit each
 
 // vr_gl_foveation_parts: which of the eyes' attachments are foveated (1 the scene colours, 2 their depth/stencil, 4 the
@@ -389,10 +417,10 @@ unsigned foveationRefused = 0; // the vr_gl_foveation_parts the driver refused (
 
 [[nodiscard]] int foveationLevel()
 {
-    if(!foveationLooked)
+    if (!foveationLooked)
     {
         foveationLooked = true;
-        if(SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
+        if (SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
         {
             foveationParams = reinterpret_cast<FoveationParamsFn>(SDL_GL_GetProcAddress("glTextureFoveationParametersQCOM"));
         }
@@ -405,8 +433,12 @@ unsigned foveationRefused = 0; // the vr_gl_foveation_parts the driver refused (
 [[nodiscard]] za::Array<GLuint, 6> foveatedTextures(const SceneTargets& t)
 {
     const int p = t.foveatedParts;
-    return {t.fb.composite.color_tex, t.fb.scene.color_tex, (p & 2) ? t.fb.composite.depth_stencil_tex : 0u,
-        (p & 2) ? t.fb.scene.depth_stencil_tex : 0u, (p & 4) ? t.fb.oit.accum_tex : 0u, (p & 4) ? t.fb.oit.revealage_tex : 0u};
+    return {t.fb.composite.color_tex,
+            t.fb.scene.color_tex,
+            (p & 2) ? t.fb.composite.depth_stencil_tex : 0u,
+            (p & 2) ? t.fb.scene.depth_stencil_tex : 0u,
+            (p & 4) ? t.fb.oit.accum_tex : 0u,
+            (p & 4) ? t.fb.oit.revealage_tex : 0u};
 }
 
 // Whether `t` is already made for this size, MSAA and format (and foveation: its bits can't be taken off a texture).
@@ -422,21 +454,21 @@ unsigned foveationRefused = 0; // the vr_gl_foveation_parts the driver refused (
 void ensureSceneTargets(SceneTargets& t, int allocatedWidth, int allocatedHeight, float fsaa, bool foveate = false)
 {
     const unsigned format = tonemap::sceneFormat();
-    if(sceneTargetsFit(t, allocatedWidth, allocatedHeight, fsaa, foveate))
+    if (sceneTargetsFit(t, allocatedWidth, allocatedHeight, fsaa, foveate))
     {
         return;
     }
-    t.fsaa = fsaa;
-    t.format = format;
-    t.depth = sceneDepthFormat();
-    t.foveated = foveate && fsaa < 2.f && foveationLevel() > 0;
+    t.fsaa          = fsaa;
+    t.format        = format;
+    t.depth         = sceneDepthFormat();
+    t.foveated      = foveate && fsaa < 2.f && foveationLevel() > 0;
     t.foveatedParts = t.foveated ? foveationParts() : 0;
 
     const glframebufs_t windowFramebufs = framebufs;
-    const int windowWidth = vid.width;
-    const int windowHeight = vid.height;
+    const int           windowWidth     = vid.width;
+    const int           windowHeight    = vid.height;
 
-    if(t.allocatedWidth)
+    if (t.allocatedWidth)
     {
         framebufs = t.fb;
         GL_DeleteFrameBuffers();
@@ -448,30 +480,30 @@ void ensureSceneTargets(SceneTargets& t, int allocatedWidth, int allocatedHeight
         framebufs = glframebufs_t{};
     }
 
-    vid.width = allocatedWidth; // (GL_CreateFBOAttachment's size)
-    vid.height = allocatedHeight;
-    creatingSceneTargets = true;
-    creatingFormat = format;
-    creatingDepth = t.depth;
-    creatingFsaa = fsaa;
-    creatingFoveated = t.foveated;
+    vid.width             = allocatedWidth; // (GL_CreateFBOAttachment's size)
+    vid.height            = allocatedHeight;
+    creatingSceneTargets  = true;
+    creatingFormat        = format;
+    creatingDepth         = t.depth;
+    creatingFsaa          = fsaa;
+    creatingFoveated      = t.foveated;
     creatingFoveatedParts = t.foveatedParts;
-    foveationIncomplete = 0;
+    foveationIncomplete   = 0;
     GL_CreateFrameBuffers();
     creatingSceneTargets = false;
-    creatingFoveated = false;
-    t.fb = framebufs;
+    creatingFoveated     = false;
+    t.fb                 = framebufs;
 
-    framebufs = windowFramebufs;
-    vid.width = windowWidth;
+    framebufs  = windowFramebufs;
+    vid.width  = windowWidth;
     vid.height = windowHeight;
 
-    t.allocatedWidth = allocatedWidth;
+    t.allocatedWidth  = allocatedWidth;
     t.allocatedHeight = allocatedHeight;
     t.drawnWidth = t.drawnHeight = 0;
     ++t.generation;
 
-    if(t.foveated)
+    if (t.foveated)
     {
         // (the scene's colours, drawn into without MSAA: t.foveated asks for none; their bits set before their storage
         // by VR_SceneAttachmentFoveation, never cleared: the targets are made anew when it is turned off)
@@ -479,10 +511,11 @@ void ensureSceneTargets(SceneTargets& t, int allocatedWidth, int allocatedHeight
         const GLenum status = foveationIncomplete ? foveationIncomplete : GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
         foveationIncomplete = 0;
-        if(status != GL_FRAMEBUFFER_COMPLETE)
+        if (status != GL_FRAMEBUFFER_COMPLETE)
         {
-            Con_Printf("VR: the eyes' foveated scene framebuffer is incomplete (0x%x, parts %d): no foveation\n", status,
-                t.foveatedParts);
+            Con_Printf("VR: the eyes' foveated scene framebuffer is incomplete (0x%x, parts %d): no foveation\n",
+                       status,
+                       t.foveatedParts);
             foveationRefused |= 1u << t.foveatedParts; // (made anew without it next frame)
         }
         else
@@ -496,14 +529,23 @@ void ensureSceneTargets(SceneTargets& t, int allocatedWidth, int allocatedHeight
             GLfloat minDensity = -1.f;
             glGetTexParameterfv(GL_TEXTURE_2D, 0x8BFC, &minDensity); // GL_TEXTURE_FOVEATED_MIN_PIXEL_DENSITY_QCOM
             GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-            Con_Printf("VR: the eyes' scene foveated (%d x %d, parts %d, format 0x%x): bits %d, offered %d, focal points %d, "
-                       "min density %.3f, error 0x%x\n",
-                allocatedWidth, allocatedHeight, t.foveatedParts, format, bits, offered, points, minDensity, glGetError());
+            Con_Printf(
+                "VR: the eyes' scene foveated (%d x %d, parts %d, format 0x%x): bits %d, offered %d, focal points %d, "
+                "min density %.3f, error 0x%x\n",
+                allocatedWidth,
+                allocatedHeight,
+                t.foveatedParts,
+                format,
+                bits,
+                offered,
+                points,
+                minDensity,
+                glGetError());
             foveationPoints = za::clamp(points, 1, 4);
         }
     }
 
-    if(!targetFbo)
+    if (!targetFbo)
     {
         GL_GenFramebuffersFunc(1, &targetFbo);
         GL_LabelNewFramebuffer(targetFbo, "vr eye target");
@@ -519,7 +561,7 @@ void focusTexture(GLuint texture, GLint points, const Fov& fov, float sx, float 
     const float l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
     const float focalX = -1.f + (1.f - (r + l) / (r - l)) * sx;
     const float focalY = -1.f + (1.f - (u + d) / (u - d)) * sy;
-    for(GLint point = 0; texture && point < points; point++)
+    for (GLint point = 0; texture && point < points; point++)
     {
         foveationParams(texture, 0, static_cast<GLuint>(point), focalX, focalY, gain / sx, gain / sy, area);
     }
@@ -538,29 +580,29 @@ constexpr float foveationAreas[] = {0.f, 0.5f, 0.25f, 0.1f};
 [[nodiscard]] foveated::DensityZones glFoveationZones(const Fov& fov)
 {
     foveated::DensityZones z;
-    if(!eyeTargets.foveated || foveationLevel() == 0)
+    if (!eyeTargets.foveated || foveationLevel() == 0)
     {
         return z;
     }
     const float l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
     z.focalX = -(r + l) / (r - l);
     z.focalY = -(u + d) / (u - d);
-    z.gain = foveationGains[foveationLevel()];
-    z.area = foveationAreas[foveationLevel()];
+    z.gain   = foveationGains[foveationLevel()];
+    z.area   = foveationAreas[foveationLevel()];
     return z;
 }
 
 void foveateEye(const Fov& fov)
 {
-    if(!eyeTargets.foveated || foveationLevel() == 0) // (none: the targets made again without it, an incomplete framebuffer)
+    if (!eyeTargets.foveated || foveationLevel() == 0) // (none: the targets made again without it, an incomplete framebuffer)
     {
         return;
     }
-    const int level = foveationLevel();
-    const SceneTargets& t = eyeTargets;
+    const int           level = foveationLevel();
+    const SceneTargets& t     = eyeTargets;
     const float sx = t.allocatedWidth > 0 && t.drawnWidth > 0 ? static_cast<float>(t.drawnWidth) / t.allocatedWidth : 1.f;
     const float sy = t.allocatedHeight > 0 && t.drawnHeight > 0 ? static_cast<float>(t.drawnHeight) / t.allocatedHeight : 1.f;
-    for(const GLuint texture : foveatedTextures(t))
+    for (const GLuint texture : foveatedTextures(t))
     {
         focusTexture(texture, foveationPoints, fov, sx, sy, foveationGains[level], foveationAreas[level]);
     }
@@ -569,17 +611,17 @@ void foveateEye(const Fov& fov)
 // Frees a set (releaseTargets): made from nothing at its next ensureSceneTargets.
 void deleteSceneTargets(SceneTargets& t)
 {
-    if(!t.allocatedWidth)
+    if (!t.allocatedWidth)
     {
         return;
     }
     const glframebufs_t windowFramebufs = framebufs;
-    framebufs = t.fb;
+    framebufs                           = t.fb;
     GL_DeleteFrameBuffers();
-    framebufs = windowFramebufs;
+    framebufs                 = windowFramebufs;
     const unsigned generation = t.generation;
-    t = SceneTargets{};
-    t.generation = generation + 1; // (single-pass stereo's arrays follow)
+    t                         = SceneTargets{};
+    t.generation              = generation + 1; // (single-pass stereo's arrays follow)
 }
 
 // The setting -1 (auto): under the ES profile (the Quest's tiled GPU), where it pays.
@@ -590,8 +632,8 @@ void deleteSceneTargets(SceneTargets& t)
 
 // vr_eye_targets_split: the right eye drawn into its own targets, so that its clear never touches what the left eye's
 // post-process (and mirror) still read. On a tiler (the Quest 3's Adreno) the clear of targets still in use waited for
-// or copied them: ~10 ms of the right eye's "scene setup" a frame (QUEST_OPTIMISATIONS.md 6o). Not with single-pass stereo (its
-// own layered targets) nor TAA (its history follows one set of targets).
+// or copied them: ~10 ms of the right eye's "scene setup" a frame (QUEST_OPTIMISATIONS.md 6o). Not with single-pass
+// stereo (its own layered targets) nor TAA (its history follows one set of targets).
 [[nodiscard]] bool splitEyeTargets(int samples)
 {
     return autoOn(vr_eye_targets_split.value) && !stereosingle::wanted(samples) && !temporal::wanted();
@@ -608,13 +650,13 @@ void deleteSceneTargets(SceneTargets& t)
 // the scene resolves into, or draws into without MSAA).
 void invalidateSceneDepth()
 {
-    if(!invalidating())
+    if (!invalidating())
     {
         return;
     }
     constexpr GLenum depthStencil[] = {GL_DEPTH_ATTACHMENT, GL_STENCIL_ATTACHMENT};
-    const GLuint bound = GL_BoundDrawFramebuffer();
-    if(framebufs.scene.samples > 1) // (else the scene drew into the composite: its MSAA framebuffer unused)
+    const GLuint     bound          = GL_BoundDrawFramebuffer();
+    if (framebufs.scene.samples > 1) // (else the scene drew into the composite: its MSAA framebuffer unused)
     {
         GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, framebufs.scene.fbo);
         GL_InvalidateFramebufferFunc(GL_DRAW_FRAMEBUFFER, 2, depthStencil);
@@ -630,32 +672,32 @@ void invalidateSceneDepth()
 // GL_PostProcess's viewports). The passes read both through viewSize(), never vid.width for the drawn size.
 void useView(SceneTargets& t, int drawnWidth, int drawnHeight)
 {
-    framebufs = t.fb;
-    vid.width = t.allocatedWidth;
+    framebufs  = t.fb;
+    vid.width  = t.allocatedWidth;
     vid.height = t.allocatedHeight;
-    glx = gly = 0;
-    glwidth = drawnWidth;
-    glheight = drawnHeight;
+    glx = gly        = 0;
+    glwidth          = drawnWidth;
+    glheight         = drawnHeight;
     r_refdef.vrect.x = r_refdef.vrect.y = 0;
-    r_refdef.vrect.width = drawnWidth;
-    r_refdef.vrect.height = drawnHeight;
-    t.drawnWidth = drawnWidth;
-    t.drawnHeight = drawnHeight;
+    r_refdef.vrect.width                = drawnWidth;
+    r_refdef.vrect.height               = drawnHeight;
+    t.drawnWidth                        = drawnWidth;
+    t.drawnHeight                       = drawnHeight;
 }
 
 void deletePortalTargets(PortalTargets& p)
 {
     deleteSceneTargets(p.scene);
-    for(int d = 0; d < 4; d++)
+    for (int d = 0; d < 4; d++)
     {
-        if(p.array[d])
+        if (p.array[d])
         {
             GL_DeleteNativeTexture(p.array[d]);
         }
-        p.array[d] = 0;
+        p.array[d]  = 0;
         p.layers[d] = 0;
     }
-    if(p.fbo)
+    if (p.fbo)
     {
         GL_DeleteFramebuffersFunc(1, &p.fbo);
         p.fbo = 0;
@@ -672,7 +714,7 @@ void deletePortalTargets(PortalTargets& p)
 // pulse between sharp and soft as a bilinear read would; bilinear from a spectator camera larger than the window),
 // black outside the scene, with the eyes' underwater wobble and blur (gl_shaders.h's post-process).
 GLuint mirrorProgram = 0;
-bool mirrorFailed = false;
+bool   mirrorFailed  = false;
 GLuint linearSampler = 0; // unit 0, while the window's view reads a scene filtered
 
 constexpr const char* mirrorVs = gfx::fullscreenTriangleVs;
@@ -797,7 +839,7 @@ enum class Sampling
 // faintly, offset, turning with the head).
 struct SceneLook
 {
-    GLuint glow = 0;
+    GLuint    glow = 0;
     glm::vec4 glowView{1.f}; // its drawn part's size, its texture's (bloom::result)
     glm::vec4 proj{0.f};
     glm::vec3 forward{0.f}, left{0.f}, up{0.f};
@@ -806,35 +848,48 @@ struct SceneLook
 [[nodiscard]] SceneLook sceneLook()
 {
     SceneLook l;
-    unsigned glow = 0;
-    l.glow = bloom::result(glow, l.glowView) ? glow : 0;
-    l.proj = {r_matproj[0], r_matproj[4], r_matproj[1], r_matproj[9]};
-    l.forward = {vpn[0], vpn[1], vpn[2]};
-    l.left = {-vright[0], -vright[1], -vright[2]};
-    l.up = {vup[0], vup[1], vup[2]};
+    unsigned  glow = 0;
+    l.glow         = bloom::result(glow, l.glowView) ? glow : 0;
+    l.proj         = {r_matproj[0], r_matproj[4], r_matproj[1], r_matproj[9]};
+    l.forward      = {vpn[0], vpn[1], vpn[2]};
+    l.left         = {-vright[0], -vright[1], -vright[2]};
+    l.up           = {vup[0], vup[1], vup[2]};
     return l;
 }
 
 // Draws the scene `source` (its colours, width x height) into the window's rectangle dx0..dx1 by windowHeight through
 // `map`, with its view's glow and underwater wobble (`look`).
-void drawToWindow(const SceneTargets& source, const SceneLook& look, const glm::mat3& map, Sampling sampling,
-    GLuint windowTarget, int dx0, int dx1, int windowHeight)
+void drawToWindow(const SceneTargets& source,
+                  const SceneLook&    look,
+                  const glm::mat3&    map,
+                  Sampling            sampling,
+                  GLuint              windowTarget,
+                  int                 dx0,
+                  int                 dx1,
+                  int                 windowHeight)
 {
-    if(!mirrorProgram && !mirrorFailed)
+    if (!mirrorProgram && !mirrorFailed)
     {
         mirrorProgram = gfx::glProgram(mirrorVs, mirrorFs, "vr mirror");
-        mirrorFailed = !mirrorProgram;
+        mirrorFailed  = !mirrorProgram;
         gfx::ownDeferred(mirrorProgram, &mirrorFailed);
     }
-    if(mirrorFailed)
+    if (mirrorFailed)
     {
         // The crop Map gives the corners of (a turn is not a blit: then the eye as it is).
         const glm::vec3 a = map * glm::vec3{-1.f, -1.f, 1.f}, b = map * glm::vec3{1.f, 1.f, 1.f};
         GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, source.fb.composite.fbo);
         GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, windowTarget);
-        GL_BlitFramebufferFunc(static_cast<int>(a.x / a.z * source.drawnWidth), static_cast<int>(a.y / a.z * source.drawnHeight),
-            static_cast<int>(b.x / b.z * source.drawnWidth), static_cast<int>(b.y / b.z * source.drawnHeight), dx0, 0, dx1,
-            windowHeight, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+        GL_BlitFramebufferFunc(static_cast<int>(a.x / a.z * source.drawnWidth),
+                               static_cast<int>(a.y / a.z * source.drawnHeight),
+                               static_cast<int>(b.x / b.z * source.drawnWidth),
+                               static_cast<int>(b.y / b.z * source.drawnHeight),
+                               dx0,
+                               0,
+                               dx1,
+                               windowHeight,
+                               GL_COLOR_BUFFER_BIT,
+                               GL_LINEAR);
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, windowTarget);
         return;
     }
@@ -847,9 +902,9 @@ void drawToWindow(const SceneTargets& source, const SceneLook& look, const glm::
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, source.fb.composite.color_tex);
     GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, look.glow);
     const bool filtered = sampling != Sampling::Nearest;
-    if(filtered)
+    if (filtered)
     {
-        if(!linearSampler)
+        if (!linearSampler)
         {
             GL_GenSamplersFunc(1, &linearSampler);
             GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -863,7 +918,13 @@ void drawToWindow(const SceneTargets& source, const SceneLook& look, const glm::
     GL_Uniform1fFunc(2, hasGlow ? 1.f : 0.f);
     const glm::vec4 tone = tonemap::bind(3);
     GL_Uniform4fFunc(3, tone.x, tone.y, tone.z, tone.w);
-    GL_Uniform4fFunc(4, sampling == Sampling::Nearest ? 0.f : sampling == Sampling::CatmullRom ? 1.f : 2.f, 0.f, 0.f, 0.f);
+    GL_Uniform4fFunc(4,
+                     sampling == Sampling::Nearest      ? 0.f
+                     : sampling == Sampling::CatmullRom ? 1.f
+                                                        : 2.f,
+                     0.f,
+                     0.f,
+                     0.f);
     const glm::vec3 water = filtered ? water::viewWobble() : glm::vec3{0.f};
     GL_Uniform4fFunc(5, water.x, water.y, water.z, 0.f);
     GL_Uniform4fFunc(6, look.proj.x, look.proj.y, look.proj.z, look.proj.w);
@@ -875,18 +936,21 @@ void drawToWindow(const SceneTargets& source, const SceneLook& look, const glm::
     GL_Uniform3fFunc(12, map[2].x, map[2].y, map[2].z);
     // Only the actual spectator scene: toggling this setting never changes either mirror mode or the headset.
     // This also follows the live fade while the spectator repeats a retained scene between camera frames.
-    const bullettime::Look slow = &source == &spectatorTargets && vr_spectator_bullettime_fx.value != 0.f ?
-        bullettime::look() : bullettime::Look{};
+    const bullettime::Look slow = &source == &spectatorTargets && vr_spectator_bullettime_fx.value != 0.f
+                                      ? bullettime::look()
+                                      : bullettime::Look{};
     GL_Uniform4fFunc(13, slow.strength, slow.desaturate, slow.vignette, 0.f);
     GL_Uniform3fFunc(14, slow.tint.x, slow.tint.y, slow.tint.z);
     GL_Uniform2fFunc(15, static_cast<float>(source.drawnWidth), static_cast<float>(source.drawnHeight));
     const glm::vec4 sceneMap = viewUvMap(source.drawnWidth, source.drawnHeight, source.allocatedWidth, source.allocatedHeight);
     GL_Uniform4fFunc(16, sceneMap.x, sceneMap.y, sceneMap.z, sceneMap.w);
-    const glm::vec4 glowMap = viewUvMap(static_cast<int>(look.glowView.x), static_cast<int>(look.glowView.y),
-        static_cast<int>(look.glowView.z), static_cast<int>(look.glowView.w));
+    const glm::vec4 glowMap = viewUvMap(static_cast<int>(look.glowView.x),
+                                        static_cast<int>(look.glowView.y),
+                                        static_cast<int>(look.glowView.z),
+                                        static_cast<int>(look.glowView.w));
     GL_Uniform4fFunc(17, glowMap.x, glowMap.y, glowMap.z, glowMap.w);
     glDrawArrays(GL_TRIANGLES, 0, 3);
-    if(filtered)
+    if (filtered)
     {
         GL_BindSamplerFunc(0, 0);
     }
@@ -895,8 +959,9 @@ void drawToWindow(const SceneTargets& source, const SceneLook& look, const glm::
 // The map of a crop: the window's rectangle (-1..1) onto the scene's uv rectangle x0, y0, width, height.
 [[nodiscard]] glm::mat3 cropMap(float x0, float y0, float w, float h)
 {
-    return glm::mat3{glm::vec3{0.5f * w, 0.f, 0.f}, glm::vec3{0.f, 0.5f * h, 0.f},
-        glm::vec3{x0 + 0.5f * w, y0 + 0.5f * h, 1.f}};
+    return glm::mat3{glm::vec3{0.5f * w, 0.f, 0.f},
+                     glm::vec3{0.f, 0.5f * h, 0.f},
+                     glm::vec3{x0 + 0.5f * w, y0 + 0.5f * h, 1.f}};
 }
 
 // The window's view of the eye just rendered: the shown eye (or each, side by side: vr_window_view) cropped to the
@@ -904,64 +969,71 @@ void drawToWindow(const SceneTargets& source, const SceneLook& look, const glm::
 void mirrorToWindow(int eye, GLuint windowTarget, int windowWidth, int windowHeight)
 {
     // The eye's own targets (framebufs: with single-pass stereo, its layer's views; else the eyes' targets).
-    SceneTargets source = eyeTargets;
-    source.fb = framebufs;
-    const window::View view = window::view();
-    const int shown = window::eye();
-    if(view == window::View::Smoothed)
+    SceneTargets source      = eyeTargets;
+    source.fb                = framebufs;
+    const window::View view  = window::view();
+    const int          shown = window::eye();
+    if (view == window::View::Smoothed)
     {
-        if(eye != shown)
+        if (eye != shown)
         {
             return;
         }
         QVR_GPU_PROFILE("mirror");
-        Backend* be = backend();
+        Backend*          be     = backend();
         const HiddenArea* hidden = be && vr_visibility_mask.value != 0.f ? be->hiddenArea(eye) : nullptr;
-        if(hidden && hidden->indices.empty())
+        if (hidden && hidden->indices.empty())
         {
             hidden = nullptr;
         }
         const glm::mat3 map = window::mirrorMap(frameState().eyes[eye].fov,
-            static_cast<float>(windowWidth) / static_cast<float>(windowHeight), hidden);
+                                                static_cast<float>(windowWidth) / static_cast<float>(windowHeight),
+                                                hidden);
         drawToWindow(source, sceneLook(), map, Sampling::CatmullRom, windowTarget, 0, windowWidth, windowHeight);
         return;
     }
 
-    if(view != window::View::Raw || (shown >= 0 && eye != shown))
+    if (view != window::View::Raw || (shown >= 0 && eye != shown))
     {
         return;
     }
     QVR_GPU_PROFILE("mirror");
 
     int dx0 = 0, dx1 = windowWidth;
-    if(shown < 0)
+    if (shown < 0)
     {
         dx0 = eye * windowWidth / 2;
         dx1 = dx0 + windowWidth / 2;
     }
 
     // The eye's drawn part (its targets may be larger: dynamic resolution's ceiling).
-    const int drawnWidth = eyeTargets.drawnWidth, drawnHeight = eyeTargets.drawnHeight;
-    const float eyeAspect = static_cast<float>(drawnWidth) / drawnHeight;
+    const int   drawnWidth = eyeTargets.drawnWidth, drawnHeight = eyeTargets.drawnHeight;
+    const float eyeAspect    = static_cast<float>(drawnWidth) / drawnHeight;
     const float windowAspect = static_cast<float>(dx1 - dx0) / windowHeight;
 
     int x0 = 0, y0 = 0, x1 = drawnWidth, y1 = drawnHeight;
-    if(windowAspect > eyeAspect)
+    if (windowAspect > eyeAspect)
     {
         const int h = static_cast<int>(drawnWidth / windowAspect);
-        y0 = (drawnHeight - h) / 2;
-        y1 = y0 + h;
+        y0          = (drawnHeight - h) / 2;
+        y1          = y0 + h;
     }
     else
     {
         const int w = static_cast<int>(drawnHeight * windowAspect);
-        x0 = (drawnWidth - w) / 2;
-        x1 = x0 + w;
+        x0          = (drawnWidth - w) / 2;
+        x1          = x0 + w;
     }
     const float ew = static_cast<float>(drawnWidth);
     const float eh = static_cast<float>(drawnHeight);
-    drawToWindow(source, sceneLook(), cropMap(x0 / ew, y0 / eh, (x1 - x0) / ew, (y1 - y0) / eh), Sampling::Nearest, windowTarget,
-        dx0, dx1, windowHeight);
+    drawToWindow(source,
+                 sceneLook(),
+                 cropMap(x0 / ew, y0 / eh, (x1 - x0) / ew, (y1 - y0) / eh),
+                 Sampling::Nearest,
+                 windowTarget,
+                 dx0,
+                 dx1,
+                 windowHeight);
 }
 
 // The UI in an eye, into `fbo` (width x height): the lasers, the HUD panel or the menu (with its pointer), the wrist
@@ -969,8 +1041,14 @@ void mirrorToWindow(int eye, GLuint windowTarget, int windowWidth, int windowHei
 // prints, notify lines): the spectator camera's and the mirror's choice (vr_spectator_hide_hud_text,
 // vr_mirror_hide_hud_text), for recording. `headset`: the headset's own eye (not the mirror's copy nor the spectator
 // camera): the takes' recording light and rating prompt (vr_takes.cpp), never in what OBS records.
-void drawUi(const glm::vec3& viewOrigin, GLuint fbo, int width, int height, bool headText = true, bool headset = false,
-    int x = 0, int y = 0)
+void drawUi(const glm::vec3& viewOrigin,
+            GLuint           fbo,
+            int              width,
+            int              height,
+            bool             headText = true,
+            bool             headset  = false,
+            int              x        = 0,
+            int              y        = 0)
 {
     QVR_GPU_PROFILE("ui");
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
@@ -978,7 +1056,7 @@ void drawUi(const glm::vec3& viewOrigin, GLuint fbo, int width, int height, bool
     lines::drawInEye(viewOrigin);
     panel::drawInEye(hands::current(), headText);
     text3d::drawOverlay();
-    if(headset)
+    if (headset)
     {
         takes::drawInEye(hands::current());
     }
@@ -987,14 +1065,14 @@ void drawUi(const glm::vec3& viewOrigin, GLuint fbo, int width, int height, bool
 // Whether the window mirrors this eye (mirrorToWindow).
 [[nodiscard]] bool mirrored(int eye)
 {
-    switch(window::view())
+    switch (window::view())
     {
-    case window::View::Raw:
-        return window::eye() < 0 || window::eye() == eye;
-    case window::View::Smoothed:
-        return window::eye() == eye;
-    default:
-        return false;
+        case window::View::Raw:
+            return window::eye() < 0 || window::eye() == eye;
+        case window::View::Smoothed:
+            return window::eye() == eye;
+        default:
+            return false;
     }
 }
 
@@ -1010,14 +1088,14 @@ struct HiddenMesh
 {
     gfx::StaticTriangles triangles;
     // What they were made from (made: false, nothing yet).
-    bool made = false;
-    Fov fov;
-    float z = 0.f;
+    bool                  made = false;
+    Fov                   fov;
+    float                 z = 0.f;
     za::Vector<glm::vec2> vertices; // the runtime's mesh, copied
-    za::Vector<za::U32> indices;
+    za::Vector<za::U32>   indices;
 };
 za::Array<HiddenMesh, 2> hiddenMeshes;
-za::Vector<gfx::Vertex> hiddenTriangles; // (a mesh's triangles before their upload)
+za::Vector<gfx::Vertex>  hiddenTriangles; // (a mesh's triangles before their upload)
 
 [[nodiscard]] bool sameFov(const Fov& a, const Fov& b)
 {
@@ -1032,47 +1110,49 @@ template <typename T>
 
 void drawHiddenArea()
 {
-    Backend* be = backend();
-    const HiddenArea* h = be && vr_visibility_mask.value != 0.f ? be->hiddenArea(currentEye) : nullptr;
-    if(!h || h->indices.empty())
+    Backend*          be = backend();
+    const HiddenArea* h  = be && vr_visibility_mask.value != 0.f ? be->hiddenArea(currentEye) : nullptr;
+    if (!h || h->indices.empty())
     {
         return;
     }
     QVR_GPU_PROFILE("hidden area");
 
-    const Fov& fov = frameState().eyes[currentEye].fov;
+    const Fov&  fov = frameState().eyes[currentEye].fov;
     const float l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
-    if(r - l <= 0.f || u - d <= 0.f)
+    if (r - l <= 0.f || u - d <= 0.f)
     {
         return;
     }
-    const float z = gl_clipcontrol_able ? 1.f : -1.f;
+    const float z    = gl_clipcontrol_able ? 1.f : -1.f;
     HiddenMesh& mesh = hiddenMeshes[currentEye & 1];
-    if(!mesh.made || !sameFov(mesh.fov, fov) || mesh.z != z || !sameContents(mesh.vertices, h->vertices) ||
+    if (!mesh.made || !sameFov(mesh.fov, fov) || mesh.z != z || !sameContents(mesh.vertices, h->vertices) ||
         !sameContents(mesh.indices, h->indices))
     {
         hiddenTriangles.clear();
-        for(const za::U32 i : h->indices)
+        for (const za::U32 i : h->indices)
         {
             const glm::vec2 t = h->vertices[i];
-            gfx::Vertex v;
-            v.pos = {(2.f * t.x - (r + l)) / (r - l), (2.f * t.y - (u + d)) / (u - d), z};
+            gfx::Vertex     v;
+            v.pos   = {(2.f * t.x - (r + l)) / (r - l), (2.f * t.y - (u + d)) / (u - d), z};
             v.color = glm::vec4{0.f};
             hiddenTriangles.pushBack(v);
         }
         gfx::upload(mesh.triangles, hiddenTriangles);
-        mesh.made = true;
-        mesh.fov = fov;
-        mesh.z = z;
+        mesh.made     = true;
+        mesh.fov      = fov;
+        mesh.z        = z;
         mesh.vertices = h->vertices;
-        mesh.indices = h->indices;
-        Con_DPrintf("VR: the hidden area of eye %d made (%d triangles)\n", currentEye, static_cast<int>(h->indices.size() / 3));
+        mesh.indices  = h->indices;
+        Con_DPrintf("VR: the hidden area of eye %d made (%d triangles)\n",
+                    currentEye,
+                    static_cast<int>(h->indices.size() / 3));
     }
 
     gfx::State state;
-    state.shade = gfx::Shade::Color;
-    state.blend = gfx::Blend::Opaque;
-    state.depthTest = true; // passes against the clear (GL skips depth writes without the test)
+    state.shade      = gfx::Shade::Color;
+    state.blend      = gfx::Blend::Opaque;
+    state.depthTest  = true; // passes against the clear (GL skips depth writes without the test)
     state.depthWrite = true;
     gfx::draw(mesh.triangles, glm::mat4{1.f}, state);
 }
@@ -1084,10 +1164,13 @@ void renderPortal(const ViewSize& size, int depth);
 void renderPortals(const ViewSize& size, int depth)
 {
     portals::update(r_refdef.vieworg, r_refdef.viewangles, depth);
-    for(int i = 0; i < portals::viewCount(depth) && portals::moreViews(depth); ++i)
+    for (int i = 0; i < portals::viewCount(depth) && portals::moreViews(depth); ++i)
     {
         portals::selectView(i, depth);
-        if(portals::wantedForView()) { renderPortal(size, depth + 1); }
+        if (portals::wantedForView())
+        {
+            renderPortal(size, depth + 1);
+        }
     }
 }
 
@@ -1101,8 +1184,8 @@ void renderPortal(const ViewSize& size, int depth)
 {
     QVR_GPU_PROFILE("portal");
     const glframebufs_t savedTargets = framebufs;
-    const refdef_t savedView = r_refdef;
-    if(depth < portals::maxDepth())
+    const refdef_t      savedView    = r_refdef;
+    if (depth < portals::maxDepth())
     {
         portals::carryCamera(depth);
         renderPortals(size, depth);
@@ -1110,20 +1193,20 @@ void renderPortal(const ViewSize& size, int depth)
     }
     // (the window's views, the spectator camera's or mixedseats' desk seat's, at the window's size: the eyes' kept apart)
     PortalTargets& target = isWindowView() ? spectatorPortals : eyePortals;
-    const int slot = za::clamp(depth, 1, 4) - 1;
-    const int layers = portals::viewLimit(depth - 1);
-    const bool same = sceneTargetsFit(target.scene, size.allocatedWidth, size.allocatedHeight, 0.f);
+    const int      slot   = za::clamp(depth, 1, 4) - 1;
+    const int      layers = portals::viewLimit(depth - 1);
+    const bool     same   = sceneTargetsFit(target.scene, size.allocatedWidth, size.allocatedHeight, 0.f);
     ensureSceneTargets(target.scene, size.allocatedWidth, size.allocatedHeight, 0.f);
-    GLuint& array = target.array[slot];
-    const bool made = !same || target.layers[slot] != layers || !array;
-    if(made)
+    GLuint&    array = target.array[slot];
+    const bool made  = !same || target.layers[slot] != layers || !array;
+    if (made)
     {
-        for(int d = 0; d < 4; d++) // (all of them: another size)
+        for (int d = 0; d < 4; d++) // (all of them: another size)
         {
-            if(target.array[d] && (d == slot || !same))
+            if (target.array[d] && (d == slot || !same))
             {
                 GL_DeleteNativeTexture(target.array[d]);
-                target.array[d] = 0;
+                target.array[d]  = 0;
                 target.layers[d] = 0;
             }
         }
@@ -1137,18 +1220,23 @@ void renderPortal(const ViewSize& size, int depth)
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         target.layers[slot] = layers;
     }
-    if(!target.fbo) { GL_GenFramebuffersFunc(1, &target.fbo); GL_LabelNewFramebuffer(target.fbo, "portal view array"); }
+    if (!target.fbo)
+    {
+        GL_GenFramebuffersFunc(1, &target.fbo);
+        GL_LabelNewFramebuffer(target.fbo, "portal view array");
+    }
     framebufs = target.scene.fb;
     // (the window's own scale, vr_flat_render_scale's, times the gate's: never above its targets' size, nor so small a
     // view has no pixels: a 240-line view at the least)
-    r_refdef.scale = za::clamp(savedView.scale * static_cast<float>(portals::scaleAt(depth)), 1.f,
-        za::max(4.f, static_cast<float>(vid.height) / 240.f));
+    r_refdef.scale  = za::clamp(savedView.scale * static_cast<float>(portals::scaleAt(depth)),
+                                1.f,
+                                za::max(4.f, static_cast<float>(vid.height) / 240.f));
     const int layer = portals::layer(depth);
     portals::beginView(depth);
-    // splitview (his item 2, 2026-11-28): the view drawn at its targets' origin, whatever part of the window or eye image
-    // the camera's own view is drawn to (glx, gly: a splitscreen seat's tile, vr_eye_rect_place's part): the blit below
-    // and the gate's pixels (VR_PortalFrameData's PortalUV, vr_water.cpp) read it there. A seat's tile off the window's
-    // corner drew it outside its target: the teleporters blank or smeared for every seat but the first.
+    // splitview (his item 2, 2026-11-28): the view drawn at its targets' origin, whatever part of the window or eye
+    // image the camera's own view is drawn to (glx, gly: a splitscreen seat's tile, vr_eye_rect_place's part): the blit
+    // below and the gate's pixels (VR_PortalFrameData's PortalUV, vr_water.cpp) read it there. A seat's tile off the
+    // window's corner drew it outside its target: the teleporters blank or smeared for every seat but the first.
     const int savedGlx = glx, savedGly = gly;
     glx = gly = 0;
     R_RenderView(); // the caller already set up this camera and its entities
@@ -1160,20 +1248,19 @@ void renderPortal(const ViewSize& size, int depth)
     GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, array, 0, layer);
     // Checked when the array is made (its other layers are alike): the check makes the driver validate the target
     // anew each view.
-    if(made && GL_CheckFramebufferStatusFunc(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+    if (made && GL_CheckFramebufferStatusFunc(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
     {
         Sys_Error("portal view array framebuffer is incomplete");
     }
     // (the part drawn: its composite's, r_refdef.vrect, whatever r_refdef.scale drew the scene at)
-    GL_BlitFramebufferFunc(0, 0, size.drawnWidth, size.drawnHeight, 0, 0, size.drawnWidth, size.drawnHeight, GL_COLOR_BUFFER_BIT,
-        GL_NEAREST);
+    GL_BlitFramebufferFunc(0, 0, size.drawnWidth, size.drawnHeight, 0, 0, size.drawnWidth, size.drawnHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     portals::endView(array, depth);
-    if(portals::shotWanted())
+    if (portals::shotWanted())
     {
         portals::takeShot(target.scene.fb.composite.fbo, size.drawnWidth, size.drawnHeight);
     }
     framebufs = savedTargets;
-    r_refdef = savedView;
+    r_refdef  = savedView;
 }
 
 // The window's spectator camera (vr_window.cpp): the scene a third time, after the eyes (their images already given to
@@ -1186,11 +1273,11 @@ void renderPortal(const ViewSize& size, int depth)
 // follows the head every frame (window::update), so each image is where the camera is at its time.
 struct SpectatorPace
 {
-    double lastFrame = -1.0; // realtime at the last VR frame that showed the spectator camera
-    double owed = 0.0;       // seconds since the last image, less the cap's period (at most one period)
-    int frames = 0;          // frames since the last image (every 2nd or 3rd)
-    bool shown = false;      // the targets hold an image of this window view (made since the view came back)
-    SceneLook look;          // that image's glow and view axes
+    double    lastFrame = -1.0;  // realtime at the last VR frame that showed the spectator camera
+    double    owed      = 0.0;   // seconds since the last image, less the cap's period (at most one period)
+    int       frames    = 0;     // frames since the last image (every 2nd or 3rd)
+    bool      shown     = false; // the targets hold an image of this window view (made since the view came back)
+    SceneLook look;              // that image's glow and view axes
 };
 SpectatorPace spectatorPace;
 
@@ -1198,21 +1285,21 @@ SpectatorPace spectatorPace;
 // must, as they are made again).
 [[nodiscard]] bool spectatorDue(bool fits)
 {
-    SpectatorPace& p = spectatorPace;
-    const double now = realtime;
-    const bool continued = p.shown && fits && p.lastFrame >= 0.0 && now - p.lastFrame < 0.25;
-    const double dt = continued ? now - p.lastFrame : 0.0;
-    p.lastFrame = now;
-    const int rate = static_cast<int>(vr_spectator_rate.value);
-    if(!continued || rate <= 1)
+    SpectatorPace& p         = spectatorPace;
+    const double   now       = realtime;
+    const bool     continued = p.shown && fits && p.lastFrame >= 0.0 && now - p.lastFrame < 0.25;
+    const double   dt        = continued ? now - p.lastFrame : 0.0;
+    p.lastFrame              = now;
+    const int rate           = static_cast<int>(vr_spectator_rate.value);
+    if (!continued || rate <= 1)
     {
-        p.owed = 0.0;
+        p.owed   = 0.0;
         p.frames = 0;
         return true;
     }
-    if(rate <= 3)
+    if (rate <= 3)
     {
-        if(++p.frames < rate)
+        if (++p.frames < rate)
         {
             return false;
         }
@@ -1223,7 +1310,7 @@ SpectatorPace spectatorPace;
     // it), the time over kept for the next (at most a period: no burst after a hitch).
     const double period = 1.0 / static_cast<double>(rate);
     p.owed += dt;
-    if(p.owed < period - 0.0005)
+    if (p.owed < period - 0.0005)
     {
         return false;
     }
@@ -1237,32 +1324,38 @@ SpectatorPace spectatorPace;
 struct SpectatorPreview
 {
     gfx::RenderTarget target;
-    int images = 0;        // the camera's images so far
-    int made = -1;         // the image it was made from
-    double madeAt = -1.0;  // realtime when it was last made or found current
+    int               images = 0;    // the camera's images so far
+    int               made   = -1;   // the image it was made from
+    double            madeAt = -1.0; // realtime when it was last made or found current
 };
 SpectatorPreview previewState;
-constexpr int previewWidth = 384;
+constexpr int    previewWidth = 384;
 
 void makePreview(int windowWidth, int windowHeight)
 {
     SpectatorPreview& p = previewState;
-    if(!menuui::spectatorPreviewWanted())
+    if (!menuui::spectatorPreviewWanted())
     {
         return;
     }
-    const int height = za::max(16, static_cast<int>(za::lround(static_cast<double>(previewWidth) * windowHeight / windowWidth)));
-    if(p.made != p.images || p.target.width != previewWidth || p.target.height != height)
+    const int height = za::max(16,
+                               static_cast<int>(za::lround(static_cast<double>(previewWidth) * windowHeight / windowWidth)));
+    if (p.made != p.images || p.target.width != previewWidth || p.target.height != height)
     {
         QVR_GPU_PROFILE("spectator preview");
-        if(!p.target.ensure(previewWidth, height, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
-               "spectator preview"))
+        if (!p.target.ensure(previewWidth, height, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "spectator preview"))
         {
             Con_Warning("VR: the spectator preview's framebuffer is incomplete\n");
             return;
         }
-        drawToWindow(spectatorTargets, spectatorPace.look, cropMap(0.f, 0.f, 1.f, 1.f), Sampling::Bilinear,
-            p.target.fbo, 0, p.target.width, p.target.height);
+        drawToWindow(spectatorTargets,
+                     spectatorPace.look,
+                     cropMap(0.f, 0.f, 1.f, 1.f),
+                     Sampling::Bilinear,
+                     p.target.fbo,
+                     0,
+                     p.target.width,
+                     p.target.height);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, p.target.tex);
         GL_GenerateMipmapFunc(GL_TEXTURE_2D);
         p.made = p.images;
@@ -1277,17 +1370,17 @@ void makePreview(int windowWidth, int windowHeight)
 struct SpectatorSkip
 {
     bool skipping = false;
-    int frames = 0; // frames skipped since it began
+    int  frames   = 0; // frames skipped since it began
 };
 SpectatorSkip spectatorSkip;
 
 [[nodiscard]] bool spectatorSkipped()
 {
     SpectatorSkip& s = spectatorSkip;
-    const bool skip = vr_spectator_skip_hidden.value != 0.f && windowNotVisible() && !menuui::spectatorPreviewWanted();
-    if(skip != s.skipping)
+    const bool skip  = vr_spectator_skip_hidden.value != 0.f && windowNotVisible() && !menuui::spectatorPreviewWanted();
+    if (skip != s.skipping)
     {
-        if(skip)
+        if (skip)
         {
             Con_DPrintf("spectator camera: skipped, the window not visible\n");
         }
@@ -1296,9 +1389,9 @@ SpectatorSkip spectatorSkip;
             Con_DPrintf("spectator camera: drawn again, the window visible (%d frames skipped)\n", s.frames);
         }
         s.skipping = skip;
-        s.frames = 0;
+        s.frames   = 0;
     }
-    if(skip)
+    if (skip)
     {
         s.frames++;
     }
@@ -1307,43 +1400,54 @@ SpectatorSkip spectatorSkip;
 
 void renderSpectator(GLuint windowTarget, int windowWidth, int windowHeight)
 {
-    const float scale = window::spectatorScale();
-    const int width = za::max(16, static_cast<int>(za::lround(windowWidth * scale)));
-    const int height = za::max(16, static_cast<int>(za::lround(windowHeight * scale)));
-    const float fsaa = spectatorFsaa();
-    if(!spectatorDue(sceneTargetsFit(spectatorTargets, width, height, fsaa)))
+    const float scale  = window::spectatorScale();
+    const int   width  = za::max(16, static_cast<int>(za::lround(windowWidth * scale)));
+    const int   height = za::max(16, static_cast<int>(za::lround(windowHeight * scale)));
+    const float fsaa   = spectatorFsaa();
+    if (!spectatorDue(sceneTargetsFit(spectatorTargets, width, height, fsaa)))
     {
         // Its last image again.
         makePreview(windowWidth, windowHeight);
         QVR_GPU_PROFILE("window view");
-        drawToWindow(spectatorTargets, spectatorPace.look, cropMap(0.f, 0.f, 1.f, 1.f),
-            scale > 1.f ? Sampling::Bilinear : Sampling::CatmullRom, windowTarget, 0, windowWidth, windowHeight);
+        drawToWindow(spectatorTargets,
+                     spectatorPace.look,
+                     cropMap(0.f, 0.f, 1.f, 1.f),
+                     scale > 1.f ? Sampling::Bilinear : Sampling::CatmullRom,
+                     windowTarget,
+                     0,
+                     windowWidth,
+                     windowHeight);
         return;
     }
     QVR_GPU_PROFILE("spectator");
     ensureSceneTargets(spectatorTargets, width, height, fsaa);
     spectatorPace.shown = true;
-    const window::Camera& camera =
-        window::spectator(static_cast<float>(windowWidth) / static_cast<float>(windowHeight));
+    const window::Camera& camera = window::spectator(static_cast<float>(windowWidth) / static_cast<float>(windowHeight));
 
     useView(spectatorTargets, width, height); // (drawn whole: its size is the window's, not dynamic resolution's)
 
-    renderingEye = true;
+    renderingEye  = true;
     spectatorView = true;
-    currentEye = 0;
-    firstEye = false; // the eyes' entities, as they set them up
+    currentEye    = 0;
+    firstEye      = false; // the eyes' entities, as they set them up
     V_RenderView();
     bloom::apply(framebufs.composite.color_tex, viewSize());
     spectatorPace.look = sceneLook();
     drawUi(camera.origin, framebufs.composite.fbo, width, height, vr_spectator_hide_hud_text.value == 0.f && !recordingClean());
     spectatorView = false;
-    renderingEye = false;
+    renderingEye  = false;
     previewState.images++;
     makePreview(windowWidth, windowHeight);
 
     QVR_GPU_PROFILE("window view");
-    drawToWindow(spectatorTargets, spectatorPace.look, cropMap(0.f, 0.f, 1.f, 1.f),
-        scale > 1.f ? Sampling::Bilinear : Sampling::CatmullRom, windowTarget, 0, windowWidth, windowHeight);
+    drawToWindow(spectatorTargets,
+                 spectatorPace.look,
+                 cropMap(0.f, 0.f, 1.f, 1.f),
+                 scale > 1.f ? Sampling::Bilinear : Sampling::CatmullRom,
+                 windowTarget,
+                 0,
+                 windowWidth,
+                 windowHeight);
 }
 
 } // namespace
@@ -1366,14 +1470,16 @@ ViewSize viewSize()
 glm::vec4 viewUvMap(int drawnWidth, int drawnHeight, int allocatedWidth, int allocatedHeight)
 {
     const double w = za::max(allocatedWidth, 1), h = za::max(allocatedHeight, 1);
-    return {static_cast<float>(drawnWidth / w), static_cast<float>(drawnHeight / h), static_cast<float>(0.5 / w),
-        static_cast<float>(0.5 / h)};
+    return {static_cast<float>(drawnWidth / w),
+            static_cast<float>(drawnHeight / h),
+            static_cast<float>(0.5 / w),
+            static_cast<float>(0.5 / h)};
 }
 
 unsigned spectatorPreview(float& aspect)
 {
     const SpectatorPreview& p = previewState;
-    if(!p.target.tex || p.made < 0 || p.madeAt < 0.0 || realtime - p.madeAt > 0.25)
+    if (!p.target.tex || p.made < 0 || p.madeAt < 0.0 || realtime - p.madeAt > 0.25)
     {
         return 0;
     }
@@ -1409,7 +1515,7 @@ void setCurrentEye(int eye)
 void drawHiddenAreaOf(int eye)
 {
     const int saved = currentEye;
-    currentEye = eye;
+    currentEye      = eye;
     drawHiddenArea();
     currentEye = saved;
 }
@@ -1418,28 +1524,29 @@ void drawHiddenAreaOf(int eye)
 // the hidden area is (the vertex colour, no discard, depth tested and written, every colour channel): 0 near (half the
 // depth range), 1 behind it, 2 far behind the scene. Made once per depth convention.
 za::Array<gfx::StaticTriangles, 3> lrzProbeQuads;
-za::Vector<gfx::Vertex> lrzProbeVertices;
+za::Vector<gfx::Vertex>            lrzProbeVertices;
 float lrzProbeMadeFor = 0.f; // 1: reversed depth (clip control), -1: OpenGL's; 0: not made yet
 
 void drawLrzProbe(int point)
 {
     const int probe = static_cast<int>(vr_debug_lrz_probe.value);
-    if(probe == 0 || (probe < 0 ? -probe : probe) != point)
+    if (probe == 0 || (probe < 0 ? -probe : probe) != point)
     {
         return;
     }
     const float convention = gl_clipcontrol_able ? 1.f : -1.f;
-    if(lrzProbeMadeFor != convention)
+    if (lrzProbeMadeFor != convention)
     {
         static constexpr float nearness[3] = {0.5f, 0.25f, 0.0005f}; // window depth from the far plane (0) to the near one (1)
-        static constexpr float corners[6][2] = {{-0.5f, -0.5f}, {0.5f, -0.5f}, {0.5f, 0.5f}, {-0.5f, -0.5f}, {0.5f, 0.5f}, {-0.5f, 0.5f}};
-        for(int q = 0; q < 3; q++)
+        static constexpr float corners[6][2] =
+            {{-0.5f, -0.5f}, {0.5f, -0.5f}, {0.5f, 0.5f}, {-0.5f, -0.5f}, {0.5f, 0.5f}, {-0.5f, 0.5f}};
+        for (int q = 0; q < 3; q++)
         {
             lrzProbeVertices.clear();
-            for(const auto& c : corners)
+            for (const auto& c : corners)
             {
                 gfx::Vertex v;
-                v.pos = {c[0], c[1], gl_clipcontrol_able ? nearness[q] : 1.f - 2.f * nearness[q]};
+                v.pos   = {c[0], c[1], gl_clipcontrol_able ? nearness[q] : 1.f - 2.f * nearness[q]};
                 v.color = q == 0 ? glm::vec4{1.f, 0.f, 1.f, 1.f} : glm::vec4{0.f, 1.f, 0.f, 1.f};
                 lrzProbeVertices.pushBack(v);
             }
@@ -1448,11 +1555,11 @@ void drawLrzProbe(int point)
         lrzProbeMadeFor = convention;
     }
     gfx::State state;
-    state.shade = gfx::Shade::Color;
-    state.blend = gfx::Blend::Opaque;
-    state.depthTest = true;
+    state.shade      = gfx::Shade::Color;
+    state.blend      = gfx::Blend::Opaque;
+    state.depthTest  = true;
     state.depthWrite = true;
-    if(probe > 0)
+    if (probe > 0)
     {
         gfx::draw(lrzProbeQuads[0], glm::mat4{1.f}, state);
         gfx::draw(lrzProbeQuads[1], glm::mat4{1.f}, state);
@@ -1483,10 +1590,10 @@ unsigned eyeTargetsGeneration()
 // Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
 void precompilePrograms()
 {
-    if(!mirrorProgram && !mirrorFailed)
+    if (!mirrorProgram && !mirrorFailed)
     {
         mirrorProgram = gfx::glProgram(mirrorVs, mirrorFs, "vr mirror");
-        mirrorFailed = !mirrorProgram;
+        mirrorFailed  = !mirrorProgram;
         gfx::ownDeferred(mirrorProgram, &mirrorFailed);
     }
 }
@@ -1494,25 +1601,25 @@ void precompilePrograms()
 void releaseTargets()
 {
     const bool held = eyeTargets.allocatedWidth || rightEyeTargets.allocatedWidth || spectatorTargets.allocatedWidth ||
-        eyePortals.scene.allocatedWidth || spectatorPortals.scene.allocatedWidth;
+                      eyePortals.scene.allocatedWidth || spectatorPortals.scene.allocatedWidth;
     deleteSceneTargets(eyeTargets);
     deleteSceneTargets(rightEyeTargets);
     deleteSceneTargets(spectatorTargets);
     deletePortalTargets(eyePortals);
     deletePortalTargets(spectatorPortals);
     resample.destroy();
-    if(targetFbo)
+    if (targetFbo)
     {
         GL_DeleteFramebuffersFunc(1, &targetFbo);
         targetFbo = 0;
     }
     deleteDirectTargets(); // (form 2's)
     previewState.target.destroy();
-    previewState.made = -1;
+    previewState.made   = -1;
     spectatorPace.shown = false;
-    for(HiddenMesh& mesh : hiddenMeshes)
+    for (HiddenMesh& mesh : hiddenMeshes)
     {
-        if(mesh.triangles.buffer)
+        if (mesh.triangles.buffer)
         {
             GL_DeleteBuffer(mesh.triangles.buffer);
         }
@@ -1527,7 +1634,7 @@ void releaseTargets()
     water::releaseTargets();
     upscale::releaseTargets();
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0); // (the window's: GL_DeleteFrameBuffers left none bound)
-    if(held)
+    if (held)
     {
         Con_DPrintf("VR: the eyes' targets released\n");
     }
@@ -1542,15 +1649,15 @@ namespace
 struct TargetsTest
 {
     testkit::Tally tally;
-    int frame = 0;
-    long long hiddenUploads[2] = {};
-    int underMade = 0;
-    unsigned eyeGeneration = 0; // the eye targets' at begin (made again: another)
-    int renderTargetsMade = 0;  // gfx::targetsMade at begin (the resample target, the glow's chain, the particles')
-    int dynresChanges = 0;
-    int drawnWidth = 0;
+    int            frame            = 0;
+    long long      hiddenUploads[2] = {};
+    int            underMade        = 0;
+    unsigned       eyeGeneration    = 0; // the eye targets' at begin (made again: another)
+    int renderTargetsMade = 0; // gfx::targetsMade at begin (the resample target, the glow's chain, the particles')
+    int dynresChanges     = 0;
+    int drawnWidth        = 0;
 };
-TargetsTest targetsTest;
+TargetsTest           targetsTest;
 constexpr const char* targetsTestName = "stereo_targets";
 
 void targetsCheck(bool ok, const char* what)
@@ -1561,80 +1668,104 @@ void targetsCheck(bool ok, const char* what)
 
 void targetsTest_f()
 {
-    TargetsTest& t = targetsTest;
-    const char* step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    if(!q_strcasecmp(step, "begin"))
+    TargetsTest& t    = targetsTest;
+    const char*  step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    if (!q_strcasecmp(step, "begin"))
     {
         t.tally.reset();
         t.frame = host_framecount;
-        for(int eye = 0; eye < 2; eye++)
+        for (int eye = 0; eye < 2; eye++)
         {
             t.hiddenUploads[eye] = hiddenMeshes[eye].triangles.uploads;
         }
-        t.underMade = gfx::underTargetsMade();
-        t.eyeGeneration = eyeTargets.generation;
+        t.underMade         = gfx::underTargetsMade();
+        t.eyeGeneration     = eyeTargets.generation;
         t.renderTargetsMade = gfx::targetsMade;
-        t.dynresChanges = dynres::changes();
-        t.drawnWidth = eyeTargets.drawnWidth;
-        Con_Printf("%s: begun (hidden area uploads %lld %lld, reverse-order framebuffers %d)\n", targetsTestName,
-            t.hiddenUploads[0], t.hiddenUploads[1], t.underMade);
+        t.dynresChanges     = dynres::changes();
+        t.drawnWidth        = eyeTargets.drawnWidth;
+        Con_Printf("%s: begun (hidden area uploads %lld %lld, reverse-order framebuffers %d)\n",
+                   targetsTestName,
+                   t.hiddenUploads[0],
+                   t.hiddenUploads[1],
+                   t.underMade);
     }
-    else if(!q_strcasecmp(step, "steady"))
+    else if (!q_strcasecmp(step, "steady"))
     {
-        targetsCheck(host_framecount - t.frame >= 10 && eyeTargets.drawnWidth > 0, va("eyes drawn since begin (%d frames, %dx%d)",
-            host_framecount - t.frame, eyeTargets.drawnWidth, eyeTargets.drawnHeight));
-        if(vr_visibility_mask.value != 0.f && vr_mock_hidden_area.value != 0.f)
+        targetsCheck(host_framecount - t.frame >= 10 && eyeTargets.drawnWidth > 0,
+                     va("eyes drawn since begin (%d frames, %dx%d)",
+                        host_framecount - t.frame,
+                        eyeTargets.drawnWidth,
+                        eyeTargets.drawnHeight));
+        if (vr_visibility_mask.value != 0.f && vr_mock_hidden_area.value != 0.f)
         {
-            for(int eye = 0; eye < 2; eye++)
+            for (int eye = 0; eye < 2; eye++)
             {
                 const long long uploads = hiddenMeshes[eye].triangles.uploads;
-                targetsCheck(hiddenMeshes[eye].made && uploads >= 1, va("eye %d's hidden area made (%lld uploads)", eye, uploads));
-                targetsCheck(uploads == t.hiddenUploads[eye], va("eye %d's hidden area not uploaded again (%lld at begin, %lld now)",
-                    eye, t.hiddenUploads[eye], uploads));
+                targetsCheck(hiddenMeshes[eye].made && uploads >= 1,
+                             va("eye %d's hidden area made (%lld uploads)", eye, uploads));
+                targetsCheck(uploads == t.hiddenUploads[eye],
+                             va("eye %d's hidden area not uploaded again (%lld at begin, %lld now)",
+                                eye,
+                                t.hiddenUploads[eye],
+                                uploads));
             }
         }
-        if(vr_particle_saturate.value != 0.f)
+        if (vr_particle_saturate.value != 0.f)
         {
             targetsCheck(gfx::underTargetsMade() > 0 && gfx::underTargetsMade() == t.underMade,
-                va("reverse-order particles' framebuffers not made again (%d at begin, %d now)", t.underMade,
-                    gfx::underTargetsMade()));
+                         va("reverse-order particles' framebuffers not made again (%d at begin, %d now)",
+                            t.underMade,
+                            gfx::underTargetsMade()));
         }
     }
-    else if(!q_strcasecmp(step, "stepped"))
+    else if (!q_strcasecmp(step, "stepped"))
     {
         // (after dynamic resolution stepped: vr_dynres 2 and a load, vr_dynres_test_load)
-        targetsCheck(dynres::changes() > t.dynresChanges, va("dynamic resolution stepped since begin (%d steps)",
-            dynres::changes() - t.dynresChanges));
+        targetsCheck(dynres::changes() > t.dynresChanges,
+                     va("dynamic resolution stepped since begin (%d steps)", dynres::changes() - t.dynresChanges));
         targetsCheck(eyeTargets.drawnWidth != t.drawnWidth && eyeTargets.drawnWidth < eyeTargets.allocatedWidth,
-            va("the eyes drawn at another size, a part of their targets (%dx%d of %dx%d; %d wide at begin)", eyeTargets.drawnWidth,
-                eyeTargets.drawnHeight, eyeTargets.allocatedWidth, eyeTargets.allocatedHeight, t.drawnWidth));
-        targetsCheck(eyeTargets.generation == t.eyeGeneration, va("the eyes' targets not made again (generation %u at begin, %u now)",
-            t.eyeGeneration, eyeTargets.generation));
-        targetsCheck(gfx::targetsMade == t.renderTargetsMade, va("no render target made again (%d made at begin, %d now: %s)",
-            t.renderTargetsMade, gfx::targetsMade, gfx::targetsMadeByName().cStr()));
+                     va("the eyes drawn at another size, a part of their targets (%dx%d of %dx%d; %d wide at begin)",
+                        eyeTargets.drawnWidth,
+                        eyeTargets.drawnHeight,
+                        eyeTargets.allocatedWidth,
+                        eyeTargets.allocatedHeight,
+                        t.drawnWidth));
+        targetsCheck(eyeTargets.generation == t.eyeGeneration,
+                     va("the eyes' targets not made again (generation %u at begin, %u now)",
+                        t.eyeGeneration,
+                        eyeTargets.generation));
+        targetsCheck(gfx::targetsMade == t.renderTargetsMade,
+                     va("no render target made again (%d made at begin, %d now: %s)",
+                        t.renderTargetsMade,
+                        gfx::targetsMade,
+                        gfx::targetsMadeByName().cStr()));
     }
-    else if(!q_strcasecmp(step, "released"))
+    else if (!q_strcasecmp(step, "released"))
     {
         // (after VR stopped: vr_enabled 0)
         targetsCheck(backend() == nullptr, "VR stopped");
         targetsCheck(!eyeTargets.allocatedWidth && !eyeTargets.fb.scene.fbo && !eyeTargets.fb.composite.fbo,
-            va("the eyes' targets released (%dx%d, scene framebuffer %u)", eyeTargets.allocatedWidth, eyeTargets.allocatedHeight,
-                eyeTargets.fb.scene.fbo));
-        targetsCheck(!spectatorTargets.allocatedWidth && !spectatorTargets.fb.scene.fbo, "the spectator camera's targets released");
+                     va("the eyes' targets released (%dx%d, scene framebuffer %u)",
+                        eyeTargets.allocatedWidth,
+                        eyeTargets.allocatedHeight,
+                        eyeTargets.fb.scene.fbo));
+        targetsCheck(!spectatorTargets.allocatedWidth && !spectatorTargets.fb.scene.fbo,
+                     "the spectator camera's targets released");
         bool portals = true;
-        for(const PortalTargets* p : {&eyePortals, &spectatorPortals})
+        for (const PortalTargets* p : {&eyePortals, &spectatorPortals})
         {
             portals = portals && !p->scene.allocatedWidth && !p->fbo;
-            for(const GLuint array : p->array)
+            for (const GLuint array : p->array)
             {
                 portals = portals && !array;
             }
         }
         targetsCheck(portals, "the views through teleporters' targets and arrays released");
         targetsCheck(!resample.tex && !targetFbo, "the resample target and the eye image's framebuffer released");
-        targetsCheck(!hiddenMeshes[0].triangles.buffer && !hiddenMeshes[1].triangles.buffer, "the hidden areas' buffers released");
+        targetsCheck(!hiddenMeshes[0].triangles.buffer && !hiddenMeshes[1].triangles.buffer,
+                     "the hidden areas' buffers released");
     }
-    else if(!q_strcasecmp(step, "verdict"))
+    else if (!q_strcasecmp(step, "verdict"))
     {
         t.tally.verdict(targetsTestName);
     }
@@ -1683,25 +1814,25 @@ extern "C" void VR_WindowViewEnd()
 
 extern "C" int VR_RenderView()
 {
-    Backend* be = backend();
+    Backend*          be    = backend();
     const FrameState& frame = frameState();
 
     // frameActive: not again after the frame was finished (a loading plaque redraws the screen).
-    if(!be || !frame.shouldRender || !be->frameActive() || cls.state != ca_connected || cls.signon != SIGNONS ||
+    if (!be || !frame.shouldRender || !be->frameActive() || cls.state != ca_connected || cls.signon != SIGNONS ||
         !cl.worldmodel || con_forcedup || !hands::current().valid)
     {
         return 0; // the backend ends the frame without layers
     }
 
-    // The window's render scale (vr_flat_render_scale: its view drawn at 1/r_refdef.scale) is the flat screen's: the eyes'
-    // size is vr_render_scale's (and dynres), and it would shrink them on top of it and turn foveated rendering off. The
-    // frame's view at full size, for the eyes, the gates and the spectator (vr_spectator_scale); SCR_UpdateScreen sets
-    // it from vr_flat_render_scale again next frame.
+    // The window's render scale (vr_flat_render_scale: its view drawn at 1/r_refdef.scale) is the flat screen's: the
+    // eyes' size is vr_render_scale's (and dynres), and it would shrink them on top of it and turn foveated rendering
+    // off. The frame's view at full size, for the eyes, the gates and the spectator (vr_spectator_scale);
+    // SCR_UpdateScreen sets it from vr_flat_render_scale again next frame.
     r_refdef.scale = 1;
 
     // The runtime's menu has the focus (vr_xr_unfocused): its last frame shown again, the GPU left to the menu. The
     // window keeps its last image.
-    if(frame.hold)
+    if (frame.hold)
     {
         profile::begin("xr submit", true); // xrEndFrame
         be->endFrame(true);
@@ -1713,7 +1844,7 @@ extern "C" int VR_RenderView()
     // rendered at (vr_render_scale times it), resampled into the images when it differs.
     int imageWidth = 0, imageHeight = 0;
     be->eyeResolution(imageWidth, imageHeight);
-    if(imageWidth <= 0 || imageHeight <= 0)
+    if (imageWidth <= 0 || imageHeight <= 0)
     {
         return 0;
     }
@@ -1721,26 +1852,27 @@ extern "C" int VR_RenderView()
     dynres::beginFrame(); // (the scale this frame is drawn at, for its GPU time read back later)
     gfxpresets::frame();  // (a graphics pick too slow to use: put back, questcrash)
     // The size the eyes are drawn at this frame, and the size their targets are allocated at.
-    const int drawnWidth = scaledEyeSize(imageWidth, sizes.maxWidth);
+    const int drawnWidth  = scaledEyeSize(imageWidth, sizes.maxWidth);
     const int drawnHeight = scaledEyeSize(imageHeight, sizes.maxHeight);
     // Under dynamic resolution the ceiling's (vr_dynres.hpp): allocated once, its bucket's part drawn; else the same.
     const int allocatedWidth = za::max(drawnWidth, dynres::eyeSize(imageWidth, sizes.maxWidth, dynres::allocationScale()));
-    const int allocatedHeight = za::max(drawnHeight, dynres::eyeSize(imageHeight, sizes.maxHeight, dynres::allocationScale()));
-    stereo::resampling = drawnWidth != imageWidth || drawnHeight != imageHeight || upscale::sharpenAtNative();
-    // vr_eye_subimage (QUEST_OPTIMISATIONS.md C2g): an eye drawn smaller and resampled bilinearly is post-processed straight
-    // into its image's lower left part instead, and the layer shows that part: the compositor's own sampling scales it
-    // (it resamples the image anyway), one full-screen read and write an eye fewer (a tiler's bandwidth). The part's
-    // pixels are the resample target's; the UI is drawn into it at the eye's size.
+    const int allocatedHeight = za::max(drawnHeight,
+                                        dynres::eyeSize(imageHeight, sizes.maxHeight, dynres::allocationScale()));
+    stereo::resampling        = drawnWidth != imageWidth || drawnHeight != imageHeight || upscale::sharpenAtNative();
+    // vr_eye_subimage (QUEST_OPTIMISATIONS.md C2g): an eye drawn smaller and resampled bilinearly is post-processed
+    // straight into its image's lower left part instead, and the layer shows that part: the compositor's own sampling
+    // scales it (it resamples the image anyway), one full-screen read and write an eye fewer (a tiler's bandwidth). The
+    // part's pixels are the resample target's; the UI is drawn into it at the eye's size.
     const int subImageMode = static_cast<int>(vr_eye_subimage.value);
-    // vr_menu_native (questvis): with a menu open, never the part: the world resampled to the image's size and the UI (the
-    // menu) drawn over it at that size, as sharp as at scale 1 while the world keeps its own scale
+    // vr_menu_native (questvis): with a menu open, never the part: the world resampled to the image's size and the UI
+    // (the menu) drawn over it at that size, as sharp as at scale 1 while the world keeps its own scale
     const bool menuNative = key_dest == key_menu && vr_menu_native.value != 0.f;
-    bool subImage = stereo::resampling && !menuNative && drawnWidth <= imageWidth && drawnHeight <= imageHeight &&
-                    (subImageMode >= 2 || (subImageMode == 1 && (VR_GLESCompat() || VR_Android()))) &&
-                    upscale::resamplesBilinearly(drawnWidth, drawnHeight, imageWidth, imageHeight);
-    subImage = be->setEyeImageRect(0, subImage ? drawnWidth : 0, subImage ? drawnHeight : 0) && subImage;
-    subImage = be->setEyeImageRect(1, subImage ? drawnWidth : 0, subImage ? drawnHeight : 0) && subImage;
-    if(subImage)
+    bool       subImage = stereo::resampling && !menuNative && drawnWidth <= imageWidth && drawnHeight <= imageHeight &&
+                          (subImageMode >= 2 || (subImageMode == 1 && (VR_GLESCompat() || VR_Android()))) &&
+                          upscale::resamplesBilinearly(drawnWidth, drawnHeight, imageWidth, imageHeight);
+    subImage            = be->setEyeImageRect(0, subImage ? drawnWidth : 0, subImage ? drawnHeight : 0) && subImage;
+    subImage            = be->setEyeImageRect(1, subImage ? drawnWidth : 0, subImage ? drawnHeight : 0) && subImage;
+    if (subImage)
     {
         stereo::resampling = false;
     }
@@ -1756,7 +1888,7 @@ extern "C" int VR_RenderView()
 
     stereo::ensureSceneTargets(stereo::eyeTargets, allocatedWidth, allocatedHeight, temporal::eyeFsaa(vid_fsaa.value), true); // (no MSAA under TAA)
     const bool splitTargets = stereo::splitEyeTargets(stereo::eyeTargets.fb.scene.samples);
-    if(splitTargets)
+    if (splitTargets)
     {
         stereo::ensureSceneTargets(stereo::rightEyeTargets, allocatedWidth, allocatedHeight, temporal::eyeFsaa(vid_fsaa.value), true);
     }
@@ -1764,22 +1896,24 @@ extern "C" int VR_RenderView()
     {
         stereo::deleteSceneTargets(stereo::rightEyeTargets);
     }
-    if(stereo::resampling)
+    if (stereo::resampling)
     {
         stereo::ensureResampleTarget(allocatedWidth, allocatedHeight);
     }
     // SpaceWarp (vr_spacewarp.cpp): its motion vectors are temporal AA's, so it decides before temporal::beginFrame
     spacewarp::beginFrame();
     // Temporal AA (vr_temporal.cpp): this frame's slots for the models' positions, the motion target on the eye targets
-    temporal::beginFrame(stereo::eyeTargets.fb.scene.fbo, stereo::eyeTargets.fb.composite.fbo,
-        stereo::ViewSize{allocatedWidth, allocatedHeight, drawnWidth, drawnHeight}, stereo::eyeTargets.fb.scene.samples);
+    temporal::beginFrame(stereo::eyeTargets.fb.scene.fbo,
+                         stereo::eyeTargets.fb.composite.fbo,
+                         stereo::ViewSize{allocatedWidth, allocatedHeight, drawnWidth, drawnHeight},
+                         stereo::eyeTargets.fb.scene.samples);
 
     const glframebufs_t windowFramebufs = framebufs;
-    const int windowWidth = vid.width, windowHeight = vid.height;
-    const GLuint windowTarget = GL_NeedsPostprocess() ? framebufs.composite.fbo : 0;
-    const int savedGlx = glx, savedGly = gly, savedGlwidth = glwidth, savedGlheight = glheight;
-    const vrect_t savedVrect = r_refdef.vrect;
-    const float savedFovX = r_refdef.fov_x, savedFovY = r_refdef.fov_y;
+    const int           windowWidth = vid.width, windowHeight = vid.height;
+    const GLuint        windowTarget = GL_NeedsPostprocess() ? framebufs.composite.fbo : 0;
+    const int           savedGlx = glx, savedGly = gly, savedGlwidth = glwidth, savedGlheight = glheight;
+    const vrect_t       savedVrect = r_refdef.vrect;
+    const float         savedFovX = r_refdef.fov_x, savedFovY = r_refdef.fov_y;
 
     window::update(frame, hands::current()); // what the window shows, the steadied head
     crosshair::queue(hands::current());
@@ -1798,18 +1932,18 @@ extern "C" int VR_RenderView()
         profile::begin("xr acquire", true); // xrWaitSwapchainImage (layered: the first eye's; the second's has it)
         const unsigned image = be->acquireEyeImage(eye);
         profile::end();
-        if(image && attach) // (not for an image with framebuffers of its own: form 2)
+        if (image && attach) // (not for an image with framebuffers of its own: form 2)
         {
             // The engine's own record of the binding, not glGetIntegerv: a glGet waits for NVIDIA's threaded driver to
             // run all queued so far, 0.2-0.3 ms of the CPU an eye (VRTRACE 2026-10-16, B7).
-            if(keepBinding && VR_DebugGLState())
+            if (keepBinding && VR_DebugGLState())
             {
                 GL_CheckBoundFramebuffers("late acquire");
             }
             const GLuint bound = keepBinding ? GL_BoundDrawFramebuffer() : 0;
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, stereo::targetFbo);
             stereo::attachEyeImage(image, eye, layered);
-            if(keepBinding)
+            if (keepBinding)
             {
                 GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
             }
@@ -1820,8 +1954,8 @@ extern "C" int VR_RenderView()
     // for the image overlaps the scene's drawing.
     const bool lateAcquire = vr_xr_late_acquire.value != 0.f;
 
-    // Single-pass stereo (vr_stereo_single.cpp, vr_stereo_single): both eyes' views set up first and the passes ported so
-    // far drawn once into both; each eye below draws the rest of its scene from its layer.
+    // Single-pass stereo (vr_stereo_single.cpp, vr_stereo_single): both eyes' views set up first and the passes ported
+    // so far drawn once into both; each eye below draws the rest of its scene from its layer.
     const bool singlePass = stereosingle::wanted(stereo::eyeTargets.fb.scene.samples);
     // C5's first path (QUEST_OPTIMISATIONS.md 6w; the ES profile only): the eye's scene drawn straight
     // into its swapchain image, the image in place of the composite target's colour, no post-process (no tone curve:
@@ -1838,18 +1972,19 @@ extern "C" int VR_RenderView()
     // (vr_xr_foveation_probe 4: from the cvar, the crash's check)
     const bool xrFoveation = VR_Android() && ((fovProbe & 4) ? vr_xr_foveation.value > 0.f : be->eyeImagesFoveated());
     // questcrash2: on the Quest the post-process path takes that order with plain images too (Quest Foveation Off, OIT,
-    // bloom). His config's eyes went through the post-process into plain images (late acquire, the invalidate) and every
-    // worn start crashed in xrEndFrame as C4p did (unworn runs never draw enough frames to show it); the order the
-    // foveated images take there (under water in Standalone) has never crashed. (probe 1: the late order, the A/B)
+    // bloom). His config's eyes went through the post-process into plain images (late acquire, the invalidate) and
+    // every worn start crashed in xrEndFrame as C4p did (unworn runs never draw enough frames to show it); the order
+    // the foveated images take there (under water in Standalone) has never crashed. (probe 1: the late order, the A/B)
     const bool xrEarlyOrder = VR_Android() && !(fovProbe & 1);
     // qfov: the runtime's foveation reaches the scene only drawn straight into the images, so with it the eyes are, with
     // framebuffers of each image's own and its depth renderbuffer (2; the tiler keeps it on chip, as Meta's samples do;
-    // form 1's unfoveated depth texture keeps the driver from foveating; form 1 only when no image slot is free). Drawn there the scene's shaders roll their colours off themselves (VR_SceneTone) and the in-tile pass
-    // grades and dithers (tonemap::drawInTile): only while that is all the post-process would do (tonemap::postInScene;
-    // no bloom, no OIT, not under water) and the eye fits in its image (at its size, or its lower left part:
-    // vr_eye_subimage, dynamic resolution's buckets).
-    const int directWanted = xrFoveation ? 2 : 0;
-    const glm::vec3 wobble = water::viewWobble(); // (the last frame's liquid: the eye's own is known in its view)
+    // form 1's unfoveated depth texture keeps the driver from foveating; form 1 only when no image slot is free). Drawn
+    // there the scene's shaders roll their colours off themselves (VR_SceneTone) and the in-tile pass grades and dithers
+    // (tonemap::drawInTile): only while that is all the post-process would do (tonemap::postInScene; no bloom, no OIT,
+    // not under water) and the eye fits in its image (at its size, or its lower left part: vr_eye_subimage, dynamic resolution's buckets).
+    const int       directWanted = xrFoveation ? 2 : 0;
+    const glm::vec3 wobble       = water::viewWobble(); // (the last frame's liquid: the eye's own is known in its view)
+    // clang-format off
     const char* const notDirect = directWanted <= 0                       ? ""
                                   : !VR_GLESForm(VR_GLES_FORM_GLSL)       ? "not OpenGL ES"
                                   : vr_eye_direct.value == 0.f            ? "vr_eye_direct 0"
@@ -1864,14 +1999,17 @@ extern "C" int VR_RenderView()
                                   : R_GetEffectiveAlphaMode() == ALPHAMODE_OIT ? "OIT"
                                   : wobble.y + wobble.z > 0.f             ? "under water"
                                                                           : nullptr;
+    // clang-format on
     const bool direct = notDirect == nullptr;
-    if(const int noted = direct ? directWanted : directWanted > 0 ? -1 : 0; noted != stereo::directNoted)
+    if (const int noted = direct ? directWanted : directWanted > 0 ? -1 : 0; noted != stereo::directNoted)
     {
         stereo::directNoted = noted;
-        Con_Printf("VR: eyes %s%s%s\n", noted > 0 ? va("drawn straight into the headset's images (form %d)", noted)
-                                         : noted < 0 ? "through the post-process (straight into the images wanted, not now: "
-                                                     : "through the post-process",
-            noted < 0 ? notDirect : "", noted < 0 ? ")" : "");
+        Con_Printf("VR: eyes %s%s%s\n",
+                   noted > 0   ? va("drawn straight into the headset's images (form %d)", noted)
+                   : noted < 0 ? "through the post-process (straight into the images wanted, not now: "
+                               : "through the post-process",
+                   noted < 0 ? notDirect : "",
+                   noted < 0 ? ")" : "");
     }
     const bool late = lateAcquire && !direct && !xrEarlyOrder;
     // vr_eye_rect_place (qeye): an eye drawn straight into a part of its image with framebuffers of the image's own (form
@@ -1880,47 +2018,54 @@ extern "C" int VR_RenderView()
     // stayed full at every level (qfov4). The scene's viewport (glx, gly: R_SetupGL, R_WarpScaleView), the in-tile pass,
     // the UI, the eyeshots and the rect submitted all take the corner. Measured (qeye): the middle is slower (the full
     // bins round the rect's centre then straddle the grid's middle lines: 4 an eye at 0.65 instead of 2), so 0 stays.
-    const float place = subImage && direct && directWanted >= 2 && !singlePass ? za::clamp(vr_eye_rect_place.value, 0.f, 2.f) * 0.5f : 0.f;
-    const int partX = static_cast<int>(place * static_cast<float>(imageWidth - drawnWidth) + 0.5f);
-    const int partY = static_cast<int>(place * static_cast<float>(imageHeight - drawnHeight) + 0.5f);
-    if(const int noted = place > 0.f ? partX * 65536 + partY : -1; noted != stereo::partNoted)
+    const float place = subImage && direct && directWanted >= 2 && !singlePass
+                            ? za::clamp(vr_eye_rect_place.value, 0.f, 2.f) * 0.5f
+                            : 0.f;
+    const int   partX = static_cast<int>(place * static_cast<float>(imageWidth - drawnWidth) + 0.5f);
+    const int   partY = static_cast<int>(place * static_cast<float>(imageHeight - drawnHeight) + 0.5f);
+    if (const int noted = place > 0.f ? partX * 65536 + partY : -1; noted != stereo::partNoted)
     {
         stereo::partNoted = noted;
-        Con_DPrintf("VR: the eyes' %dx%d part at %d %d of their %dx%d images (vr_eye_rect_place)\n", drawnWidth, drawnHeight,
-            partX, partY, imageWidth, imageHeight);
+        Con_DPrintf("VR: the eyes' %dx%d part at %d %d of their %dx%d images (vr_eye_rect_place)\n",
+                    drawnWidth,
+                    drawnHeight,
+                    partX,
+                    partY,
+                    imageWidth,
+                    imageHeight);
     }
     // The images' own framebuffers (form 2) let go as soon as their images are gone (new swapchains: a level
     // changed) or the eyes no longer use them: a framebuffer kept with a destroyed foveated image attached crashed the
     // driver in xrEndFrame (qfov2: the post-process path after foveation was turned off mid-game).
-    if(stereo::directTargets.made &&
+    if (stereo::directTargets.made &&
         (!(direct && directWanted >= 2) || stereo::directTargets.serial != be->eyeImagesSerial()))
     {
         stereo::deleteDirectTargets();
     }
     // questopt6e: single-pass straight into the eyes' two-layer image (vr_xr_eye_array; direct with single-pass is only
-    // layered): the image acquired before the pass, its framebuffers (both eyes' layers, multiview) made; the pass draws
-    // into the multiview one, each eye then on into its layer as two-pass direct does. Not possible (no image, no slot,
-    // no multiview framebuffer): two-pass direct this frame.
+    // layered): the image acquired before the pass, its framebuffers (both eyes' layers, multiview) made; the pass
+    // draws into the multiview one, each eye then on into its layer as two-pass direct does. Not possible (no image, no
+    // slot, no multiview framebuffer): two-pass direct this frame.
     bool singleRun = singlePass;
-    if(singlePass && direct && directWanted >= 2)
+    if (singlePass && direct && directWanted >= 2)
     {
-        const unsigned image = acquire(0, false, false);
+        const unsigned image  = acquire(0, false, false);
         const unsigned serial = be->eyeImagesSerial();
-        const stereo::DirectImage* const left =
-            image ? stereo::directImage(0, image, imageWidth, imageHeight, serial, true) : nullptr;
-        const stereo::DirectImage* const right =
-            left ? stereo::directImage(1, image, imageWidth, imageHeight, serial, true) : nullptr;
+        const stereo::DirectImage* const left = image ? stereo::directImage(0, image, imageWidth, imageHeight, serial, true)
+                                                      : nullptr;
+        const stereo::DirectImage* const right = left ? stereo::directImage(1, image, imageWidth, imageHeight, serial, true)
+                                                      : nullptr;
         singleRun = right && left->multiFbo;
         stereosingle::setDirect(singleRun ? left->multiFbo : 0, singleRun ? left->fbo : 0, singleRun ? right->fbo : 0);
     }
-    if(singleRun)
+    if (singleRun)
     {
         stereo::useView(stereo::eyeTargets, drawnWidth, drawnHeight);
-        for(int eye = 0; eye < 2; eye++)
+        for (int eye = 0; eye < 2; eye++)
         {
             stereo::renderingEye = true;
-            stereo::currentEye = eye;
-            stereo::firstEye = eye == 0;
+            stereo::currentEye   = eye;
+            stereo::firstEye     = eye == 0;
             V_SetupView();
             stereosingle::captureEye(eye);
         }
@@ -1929,25 +2074,26 @@ extern "C" int VR_RenderView()
         stereo::renderingEye = false;
     }
 
-    int eyesRendered = 0;
+    int  eyesRendered   = 0;
     bool rightTargetsIn = false; // vr_eye_targets_split: rightEyeTargets swapped into eyeTargets for the right eye
-    for(int eye = 0; eye < 2; eye++)
+    for (int eye = 0; eye < 2; eye++)
     {
-        if(splitTargets && eye == 1)
+        if (splitTargets && eye == 1)
         {
             za::genericSwap(stereo::eyeTargets, stereo::rightEyeTargets);
             rightTargetsIn = true;
         }
-        unsigned eyeImage = 0;
+        unsigned   eyeImage  = 0;
         const bool ownWanted = direct && directWanted >= 2; // (direct: never a late acquire)
-        if(!late && !(eyeImage = acquire(eye, false, !ownWanted)))
+        if (!late && !(eyeImage = acquire(eye, false, !ownWanted)))
         {
             continue;
         }
         // Form 2: the image's own framebuffers (the scene's with the eye's depth; the UI's), for the eye
-        const stereo::DirectImage* const own =
-            ownWanted ? stereo::directImage(eye, eyeImage, imageWidth, imageHeight, be->eyeImagesSerial(), layered) : nullptr;
-        if(ownWanted && !own) // (no free slot: the shared framebuffers, form 1)
+        const stereo::DirectImage* const
+            own = ownWanted ? stereo::directImage(eye, eyeImage, imageWidth, imageHeight, be->eyeImagesSerial(), layered)
+                            : nullptr;
+        if (ownWanted && !own) // (no free slot: the shared framebuffers, form 1)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, stereo::targetFbo);
             stereo::attachEyeImage(eyeImage, eye, layered);
@@ -1956,29 +2102,29 @@ extern "C" int VR_RenderView()
 
         stereo::useView(stereo::eyeTargets, drawnWidth, drawnHeight);
         const bool directOwn = own != nullptr;
-        stereo::directForm = direct && eyeImage ? (directOwn ? 2 : 1) : 0;
+        stereo::directForm   = direct && eyeImage ? (directOwn ? 2 : 1) : 0;
         // The eye's part in its image (vr_eye_rect_place: form 2 alone; the corner else, as useView left it)
         const int eyeX = directOwn ? partX : 0, eyeY = directOwn ? partY : 0;
-        if(subImage)
+        if (subImage)
         {
             be->setEyeImageRect(eye, drawnWidth, drawnHeight, eyeX, eyeY);
         }
         glx = eyeX;
         gly = eyeY;
-        if(directOwn)
+        if (directOwn)
         {
             framebufs.composite.fbo = own->fbo;
-            stereo::targetFbo = own->uiFbo; // (until the image's release)
+            stereo::targetFbo       = own->uiFbo; // (until the image's release)
         }
-        else if(direct && eyeImage)
+        else if (direct && eyeImage)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
             stereo::attachEyeImage(eyeImage, eye, layered);
         }
 
         stereo::renderingEye = true;
-        stereo::currentEye = eye;
-        stereo::firstEye = eyesRendered == 0;
+        stereo::currentEye   = eye;
+        stereo::firstEye     = eyesRendered == 0;
         QVR_GPU_PROFILE(eye == 0 ? "eye L" : "eye R");
 
         // The models' set-up the same for both eyes: the first eye's kept for the second (vr_alias_eye_cache; r_alias.c)
@@ -1986,12 +2132,12 @@ extern "C" int VR_RenderView()
         R_AliasEyeCacheBegin(eyeCache <= 0 ? 0 : stereo::firstEye ? 1 : eyeCache >= 2 ? 3 : 2);
         stereosingle::beginEye(eye);
         temporal::beginEye(eye);
-        tonemap::glProbeScene(true); // (vr_gl_probe)
+        tonemap::glProbeScene(true);             // (vr_gl_probe)
         stereo::foveateEye(frame.eyes[eye].fov); // (vr_gl_foveation; the runtime's own, vr_xr_foveation, follows the rect)
-        tonemap::sceneDithered = false; // (VR_SceneDither: set by the eye's view)
+        tonemap::sceneDithered = false;          // (VR_SceneDither: set by the eye's view)
         V_RenderView();
         closeup::afterEye(eye); // (vr_debug_coverage: the monsters' share of the eye)
-        if(stereo::directForm) // (no GPU scope of its own: in the scene's render pass, the tile still on chip)
+        if (stereo::directForm) // (no GPU scope of its own: in the scene's render pass, the tile still on chip)
         {
             tonemap::drawInTile(framebufs.composite.fbo, eyeX, eyeY, drawnWidth, drawnHeight); // (the image's framebuffer, as drawn)
         }
@@ -2007,28 +2153,35 @@ extern "C" int VR_RenderView()
         // own colour wasn't drawn this frame, so the post-process reading it would put an old picture over the image.
         // The composite target gets its own colour back.
         const bool drawnDirect = direct && eyeImage;
-        stereo::directForm = 0; // (the scene's: not the UI's, nor the spectator camera's after the eyes)
-        if(directOwn)
+        stereo::directForm     = 0; // (the scene's: not the UI's, nor the spectator camera's after the eyes)
+        if (directOwn)
         {
             framebufs.composite.fbo = stereo::eyeTargets.fb.composite.fbo; // (the image stays in its own framebuffers)
         }
-        else if(direct && eyeImage)
+        else if (direct && eyeImage)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
             GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, framebufs.composite.color_tex, 0);
         }
-        tonemap::glProbe(eye, 0, framebufs.scene.fbo, framebufs.composite.fbo, stereo::targetFbo, drawnWidth, drawnHeight, shownWidth,
-            shownHeight); // (vr_gl_probe: Debug > Startup)
+        tonemap::glProbe(eye,
+                         0,
+                         framebufs.scene.fbo,
+                         framebufs.composite.fbo,
+                         stereo::targetFbo,
+                         drawnWidth,
+                         drawnHeight,
+                         shownWidth,
+                         shownHeight);                                           // (vr_gl_probe: Debug > Startup)
         dynres::testLoad(eye, framebufs.composite.fbo, drawnWidth, drawnHeight); // (vr_dynres_test_load: Debug > Profiling)
         {
             QVR_TRACY_SCOPE(zoneFoveated, "eye: foveated end"); // (profiling builds only: the eye's own steps)
-            foveated::endScene(); // begun after the scene's clear (VR_DrawHiddenArea)
+            foveated::endScene();                               // begun after the scene's clear (VR_DrawHiddenArea)
         }
-        if(!drawnDirect)
+        if (!drawnDirect)
         {
             bloom::apply(framebufs.composite.color_tex, stereo::viewSize()); // added by GL_PostProcess
         }
-        if(late && !acquire(eye, true))
+        if (late && !acquire(eye, true))
         {
             stereo::renderingEye = false;
             continue;
@@ -2038,52 +2191,60 @@ extern "C" int VR_RenderView()
         // rendered one (before the resample) with its float scene; 3 the final image with the UI (the HUD panel, the
         // menus), as the headset shows it.
         const bool shotFinal = vr_eyeshot.value > 0.f && vr_eyeshot.value < 2.f;
-        const bool shotUi = vr_eyeshot.value >= 3.f;
+        const bool shotUi    = vr_eyeshot.value >= 3.f;
         profile::begin("postprocess", true);
-        if(!stereo::resampling && stereo::invalidating() && !drawnDirect && !xrEarlyOrder) // (the Quest: C4p, questcrash2)
+        if (!stereo::resampling && stereo::invalidating() && !drawnDirect && !xrEarlyOrder) // (the Quest: C4p, questcrash2)
         {
             // The image's old colours: the post-process writes over all of the eye's part of it, the rest unshown.
             constexpr GLenum color0[] = {GL_COLOR_ATTACHMENT0};
             GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, stereo::targetFbo);
             GL_InvalidateFramebufferFunc(GL_DRAW_FRAMEBUFFER, 1, color0);
         }
-        if(!drawnDirect)
+        if (!drawnDirect)
         {
             GL_PostProcess(); // into the image, or the resample target (VR_PostProcessTarget)
         }
-        if(!shotFinal && !shotUi)
+        if (!shotFinal && !shotUi)
         {
             tonemap::eyeshot(eye, VR_PostProcessTarget(), framebufs.composite.fbo, drawnWidth, drawnHeight, eyeX, eyeY);
         }
         profile::end();
-        if(stereo::resampling)
+        if (stereo::resampling)
         {
             // After the tone curve, grade, gamma and dither (FSR and NIS want the display's colours), before the UI.
             QVR_GPU_PROFILE("upscale");
-            upscale::resample(eye, stereo::resample.tex, stereo::resample.fbo, drawnWidth, drawnHeight, stereo::resample.width,
-                stereo::resample.height, stereo::targetFbo, imageWidth, imageHeight);
+            upscale::resample(eye,
+                              stereo::resample.tex,
+                              stereo::resample.fbo,
+                              drawnWidth,
+                              drawnHeight,
+                              stereo::resample.width,
+                              stereo::resample.height,
+                              stereo::targetFbo,
+                              imageWidth,
+                              imageHeight);
         }
         {
             QVR_TRACY_SCOPE(zoneFoveatedDebug, "eye: foveated debug");
             // (questrender) The Quest's foveation: the GL one on our scene (vr_gl_foveation), else the runtime's on the
             // eye images (vr_xr_foveation, modelled; vr_foveated_debug 2: its zones at that level on any headset)
             foveated::DensityZones questZones;
-            if(vr_foveated_debug.value != 0.f)
+            if (vr_foveated_debug.value != 0.f)
             {
                 questZones = drawnDirect ? foveated::DensityZones{} : stereo::glFoveationZones(frame.eyes[eye].fov);
-                if(questZones.gain <= 0.f && (xrFoveation || vr_foveated_debug.value >= 2.f))
+                if (questZones.gain <= 0.f && (xrFoveation || vr_foveated_debug.value >= 2.f))
                 {
                     questZones = foveated::runtimeZones(za::max(1, static_cast<int>(vr_xr_foveation.value)),
-                        vr_xr_foveation_offset.value);
+                                                        vr_xr_foveation_offset.value);
                 }
             }
             foveated::drawDebug(eye, stereo::targetFbo, shownWidth, shownHeight, drawnWidth, drawnHeight, questZones); // vr_foveated_debug
-            if(stereo::mirrored(eye))
+            if (stereo::mirrored(eye))
             {
                 foveated::drawDebug(eye, framebufs.composite.fbo, drawnWidth, drawnHeight, drawnWidth, drawnHeight, questZones);
             }
         }
-        if(shotFinal)
+        if (shotFinal)
         {
             tonemap::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
         }
@@ -2096,18 +2257,27 @@ extern "C" int VR_RenderView()
         panel::noteEyeImage(static_cast<float>(shownHeight) / za::max(1e-3f, za::tan(eyeFov.up) - za::tan(eyeFov.down)));
         {
             QVR_TRACY_SCOPE(zoneUi, "eye: UI");
-            stereo::drawUi(hands::current().eyeOrigin[eye], stereo::targetFbo, shownWidth, shownHeight, !recordingClean(), true, eyeX,
-                eyeY); // (recording mode: no head text)
+            stereo::drawUi(hands::current().eyeOrigin[eye],
+                           stereo::targetFbo,
+                           shownWidth,
+                           shownHeight,
+                           !recordingClean(),
+                           true,
+                           eyeX,
+                           eyeY); // (recording mode: no head text)
         }
-        if(shotUi)
+        if (shotUi)
         {
             tonemap::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
         }
         tonemap::glProbe(eye, 2, 0, framebufs.composite.fbo, stereo::targetFbo, drawnWidth, drawnHeight, shownWidth, shownHeight);
-        if(stereo::mirrored(eye))
+        if (stereo::mirrored(eye))
         {
-            stereo::drawUi(hands::current().eyeOrigin[eye], framebufs.composite.fbo, drawnWidth, drawnHeight,
-                vr_mirror_hide_hud_text.value == 0.f && !recordingClean());
+            stereo::drawUi(hands::current().eyeOrigin[eye],
+                           framebufs.composite.fbo,
+                           drawnWidth,
+                           drawnHeight,
+                           vr_mirror_hide_hud_text.value == 0.f && !recordingClean());
         }
 
         stereo::renderingEye = false;
@@ -2116,19 +2286,19 @@ extern "C" int VR_RenderView()
         // bound) before the release, as Meta's samples do (C4q: the foveated images' crash, QUEST_OPTIMISATIONS.md 6x;
         // vr_xr_foveation_probe 2: after it, as before; the PC keeps the old order).
         const bool detachAfter = !VR_Android() || (fovProbe & 2) != 0;
-        if(detachAfter)
+        if (detachAfter)
         {
             profile::begin("xr release", true);
             be->releaseEyeImage(eye);
             profile::end();
         }
-        if(!directOwn) // (an image's own framebuffers keep it: Meta's samples')
+        if (!directOwn) // (an image's own framebuffers keep it: Meta's samples')
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, stereo::targetFbo);
             GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
         }
         stereo::targetFbo = sharedTargetFbo;
-        if(!detachAfter)
+        if (!detachAfter)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
             profile::begin("xr release", true); // xrReleaseSwapchainImage
@@ -2140,7 +2310,7 @@ extern "C" int VR_RenderView()
         QVR_TRACY_SCOPE(zoneMirror, "eye: mirror to window");
         stereo::mirrorToWindow(eye, windowTarget, windowWidth, windowHeight);
     }
-    if(rightTargetsIn)
+    if (rightTargetsIn)
     {
         za::genericSwap(stereo::eyeTargets, stereo::rightEyeTargets);
     }
@@ -2159,9 +2329,9 @@ extern "C" int VR_RenderView()
 
     // The window's spectator camera, once the headset has its images: it does not delay them. Not while nothing of the
     // window can be seen (minimized or hidden: vr_spectator_skip_hidden), unless the menus' preview shows it.
-    const bool spectatorOn = window::view() == window::View::Spectator && eyesRendered == 2;
+    const bool spectatorOn      = window::view() == window::View::Spectator && eyesRendered == 2;
     const bool spectatorSkipped = spectatorOn && stereo::spectatorSkipped();
-    if(spectatorOn && !spectatorSkipped)
+    if (spectatorOn && !spectatorSkipped)
     {
         stereo::renderSpectator(windowTarget, windowWidth, windowHeight);
     }
@@ -2170,13 +2340,13 @@ extern "C" int VR_RenderView()
         stereo::spectatorPace.shown = false; // (drawn anew when it comes back)
     }
 
-    framebufs = windowFramebufs;
-    vid.width = windowWidth;
-    vid.height = windowHeight;
-    glx = savedGlx;
-    gly = savedGly;
-    glwidth = savedGlwidth;
-    glheight = savedGlheight;
+    framebufs      = windowFramebufs;
+    vid.width      = windowWidth;
+    vid.height     = windowHeight;
+    glx            = savedGlx;
+    gly            = savedGly;
+    glwidth        = savedGlwidth;
+    glheight       = savedGlheight;
     r_refdef.vrect = savedVrect;
     r_refdef.fov_x = savedFovX;
     r_refdef.fov_y = savedFovY;
@@ -2190,51 +2360,51 @@ extern "C" int VR_RenderView()
 // samples), at the eyes' sizes. Not the drawing's queues (crosshair, HUD glow...) nor the window: nothing is drawn.
 extern "C" void VR_HeadlessView()
 {
-    Backend* be = backend();
+    Backend*          be    = backend();
     const FrameState& frame = frameState();
-    if(!be || !frame.shouldRender || !be->frameActive() || cls.state != ca_connected || cls.signon != SIGNONS ||
+    if (!be || !frame.shouldRender || !be->frameActive() || cls.state != ca_connected || cls.signon != SIGNONS ||
         !cl.worldmodel || con_forcedup || !hands::current().valid)
     {
         return;
     }
     int imageWidth = 0, imageHeight = 0;
     be->eyeResolution(imageWidth, imageHeight);
-    if(imageWidth <= 0 || imageHeight <= 0)
+    if (imageWidth <= 0 || imageHeight <= 0)
     {
         return;
     }
-    const EyeSizes sizes = be->eyeSizes();
-    const int width = scaledEyeSize(imageWidth, sizes.maxWidth); // (drawn; allocated as VR_RenderView's: vid)
-    const int height = scaledEyeSize(imageHeight, sizes.maxHeight);
+    const EyeSizes sizes     = be->eyeSizes();
+    const int      width     = scaledEyeSize(imageWidth, sizes.maxWidth); // (drawn; allocated as VR_RenderView's: vid)
+    const int      height    = scaledEyeSize(imageHeight, sizes.maxHeight);
     const int allocatedWidth = za::max(width, dynres::eyeSize(imageWidth, sizes.maxWidth, dynres::allocationScale()));
     const int allocatedHeight = za::max(height, dynres::eyeSize(imageHeight, sizes.maxHeight, dynres::allocationScale()));
 
-    const int windowWidth = vid.width, windowHeight = vid.height;
-    const int savedGlx = glx, savedGly = gly, savedGlwidth = glwidth, savedGlheight = glheight;
+    const int     windowWidth = vid.width, windowHeight = vid.height;
+    const int     savedGlx = glx, savedGly = gly, savedGlwidth = glwidth, savedGlheight = glheight;
     const vrect_t savedVrect = r_refdef.vrect;
-    const float savedFovX = r_refdef.fov_x, savedFovY = r_refdef.fov_y;
-    for(int eye = 0; eye < 2; eye++)
+    const float   savedFovX = r_refdef.fov_x, savedFovY = r_refdef.fov_y;
+    for (int eye = 0; eye < 2; eye++)
     {
-        vid.width = allocatedWidth;
+        vid.width  = allocatedWidth;
         vid.height = allocatedHeight;
-        glx = gly = 0;
-        glwidth = width;
-        glheight = height;
+        glx = gly        = 0;
+        glwidth          = width;
+        glheight         = height;
         r_refdef.vrect.x = r_refdef.vrect.y = 0;
-        r_refdef.vrect.width = width;
-        r_refdef.vrect.height = height;
-        stereo::renderingEye = true;
-        stereo::currentEye = eye;
-        stereo::firstEye = eye == 0;
+        r_refdef.vrect.width                = width;
+        r_refdef.vrect.height               = height;
+        stereo::renderingEye                = true;
+        stereo::currentEye                  = eye;
+        stereo::firstEye                    = eye == 0;
         V_SetupView();
         stereo::renderingEye = false;
     }
-    vid.width = windowWidth;
-    vid.height = windowHeight;
-    glx = savedGlx;
-    gly = savedGly;
-    glwidth = savedGlwidth;
-    glheight = savedGlheight;
+    vid.width      = windowWidth;
+    vid.height     = windowHeight;
+    glx            = savedGlx;
+    gly            = savedGly;
+    glwidth        = savedGlwidth;
+    glheight       = savedGlheight;
     r_refdef.vrect = savedVrect;
     r_refdef.fov_x = savedFovX;
     r_refdef.fov_y = savedFovY;
@@ -2247,7 +2417,7 @@ extern "C" int VR_RenderingEye()
 
 extern "C" void VR_LrzProbe(int point)
 {
-    if(stereo::renderingEye && !stereo::spectatorView && vr_debug_lrz_probe.value != 0.f)
+    if (stereo::renderingEye && !stereo::spectatorView && vr_debug_lrz_probe.value != 0.f)
     {
         stereo::drawLrzProbe(point);
     }
@@ -2255,10 +2425,10 @@ extern "C" void VR_LrzProbe(int point)
 
 extern "C" void VR_DrawHiddenArea()
 {
-    if(stereo::renderingEye && !stereo::spectatorView) // no lenses in front of the spectator camera
+    if (stereo::renderingEye && !stereo::spectatorView) // no lenses in front of the spectator camera
     {
         stereo::drawHiddenArea();
-        tonemap::glProbeDraw(false); // vr_gl_probe 2: blue under the scene
+        tonemap::glProbeDraw(false);                      // vr_gl_probe 2: blue under the scene
         const stereo::ViewSize size = stereo::viewSize(); // (the lens's place in the part drawn)
         foveated::beginScene(stereo::currentEye, size.drawnWidth, size.drawnHeight); // vr_foveated, until the scene ends
     }
@@ -2271,14 +2441,14 @@ extern "C" int VR_SceneAttachmentFoveation(const char* name)
     // (C4n: the depth foveated too makes the framebuffer incomplete on the Quest 3, 0x8BFF: the colour alone)
     // (C4o: the scene fbo's colour too: the eye's scene is drawn there with scene effects, the blood's or the water's;
     // their depth and the OIT targets by vr_gl_foveation_parts)
-    if(!stereo::creatingSceneTargets || !stereo::creatingFoveated)
+    if (!stereo::creatingSceneTargets || !stereo::creatingFoveated)
     {
         return 0;
     }
-    const int parts = stereo::creatingFoveatedParts;
+    const int  parts  = stereo::creatingFoveatedParts;
     const bool colour = !ZA_STRCMP(name, "composite colors") || !ZA_STRCMP(name, "scene colors");
-    const bool depth = !ZA_STRCMP(name, "composite depth/stencil") || !ZA_STRCMP(name, "scene depth/stencil");
-    const bool oit = !ZA_STRCMP(name, "oit accum") || !ZA_STRCMP(name, "oit revealage");
+    const bool depth  = !ZA_STRCMP(name, "composite depth/stencil") || !ZA_STRCMP(name, "scene depth/stencil");
+    const bool oit    = !ZA_STRCMP(name, "oit accum") || !ZA_STRCMP(name, "oit revealage");
     return colour || (depth && (parts & 2)) || (oit && (parts & 4)) ? stereo::foveationEnable : 0;
 }
 
@@ -2286,7 +2456,7 @@ extern "C" int VR_SceneFoveationIncomplete(unsigned status, const char* name)
 {
     // (GL_CreateFBO: a foveated eye framebuffer the driver won't take, 0x8BFF GL_FRAMEBUFFER_INCOMPLETE_FOVEATION_QCOM:
     // kept for ensureSceneTargets, which makes them again without foveation, instead of an error)
-    if(!stereo::creatingSceneTargets || !stereo::creatingFoveated)
+    if (!stereo::creatingSceneTargets || !stereo::creatingFoveated)
     {
         return 0;
     }
@@ -2310,23 +2480,24 @@ extern "C" float VR_SceneTargetFactor(void)
 
 extern "C" unsigned VR_SceneDepthFormat(unsigned format)
 {
-    if(stereo::creatingSceneTargets)
+    if (stereo::creatingSceneTargets)
     {
         return stereo::creatingDepth;
     }
     // The window's own targets. Flatscreen play draws the VR body at a monitor's camera, so it takes the eyes' depth too
     // (VR_FlatNearPlane); a config's vr_depth_float comes after the first of these, and applies when they are next made.
-    stereo::flatFloatDepth = flatplay::windowFlat() && stereo::sceneDepthFormat() == GL_DEPTH32F_STENCIL8; // (mixedseats: the desk seat's too)
+    stereo::flatFloatDepth = flatplay::windowFlat() &&
+                             stereo::sceneDepthFormat() == GL_DEPTH32F_STENCIL8; // (mixedseats: the desk seat's too)
     return stereo::flatFloatDepth ? GL_DEPTH32F_STENCIL8 : format;
 }
 
-// Flatscreen play's near plane, the headset's (vr_nearclip), with the window's targets holding the eyes' float depth: the
-// desktop's near plane of up to 4 units (12 cm) cuts open the hands, the arms and the weapons the mode holds at the camera
-// (a shouldered gun at the ironsight, a hand raised to the face). Everything takes the one projection, the world too, so
-// the model's shadows, outlines and the overlays on it line up as they do in a headset, and its depth against nearby world
-// is the true one. Reversed Z in float depth loses nothing by it: a relative 2^-24 at any near plane and distance, against
-// the 24-bit depth's z/(4 * 2^24) at the desktop's. 0: the desktop's plane is kept (no clip control, or vr_depth_float 0:
-// 24 bits have no precision to spare, so held items are only drawn at the plane, VR_AliasNearEye).
+// Flatscreen play's near plane, the headset's (vr_nearclip), with the window's targets holding the eyes' float depth:
+// the desktop's near plane of up to 4 units (12 cm) cuts open the hands, the arms and the weapons the mode holds at the
+// camera (a shouldered gun at the ironsight, a hand raised to the face). Everything takes the one projection, the world
+// too, so the model's shadows, outlines and the overlays on it line up as they do in a headset, and its depth against
+// nearby world is the true one. Reversed Z in float depth loses nothing by it: a relative 2^-24 at any near plane and
+// distance, against the 24-bit depth's z/(4 * 2^24) at the desktop's. 0: the desktop's plane is kept (no clip control,
+// or vr_depth_float 0: 24 bits have no precision to spare, so held items are only drawn at the plane, VR_AliasNearEye).
 extern "C" float VR_FlatNearPlane()
 {
     return stereo::flatFloatDepth && flatplay::active() ? CLAMP(0.02f, vr_nearclip.value, 4.f) : 0.f;
@@ -2335,7 +2506,8 @@ extern "C" float VR_FlatNearPlane()
 extern "C" int VR_SceneSamples(int samples)
 {
     // (the window's: none under flat-screen play's TAA, vr_flat_taa)
-    return stereo::creatingSceneTargets ? Q_nextPow2(static_cast<int>(q_max(1.f, stereo::creatingFsaa))) : temporal::windowSamples(samples);
+    return stereo::creatingSceneTargets ? Q_nextPow2(static_cast<int>(q_max(1.f, stereo::creatingFsaa)))
+                                        : temporal::windowSamples(samples);
 }
 
 extern "C" void VR_PostProcessView()
@@ -2344,12 +2516,12 @@ extern "C" void VR_PostProcessView()
     GL_Uniform4fFunc(12, static_cast<float>(size.drawnWidth), static_cast<float>(size.drawnHeight), 0.f, 0.f);
     const glm::vec4 map = stereo::viewUvMap(size.drawnWidth, size.drawnHeight, size.allocatedWidth, size.allocatedHeight);
     GL_Uniform4fFunc(14, map.x, map.y, map.z, map.w); // (SceneMap)
-    GL_Uniform4fFunc(13, 1.f, 1.f, 0.f, 0.f); // (BloomMap: VR_PostProcessBloom's when an eye's glow is added)
+    GL_Uniform4fFunc(13, 1.f, 1.f, 0.f, 0.f);         // (BloomMap: VR_PostProcessBloom's when an eye's glow is added)
 }
 
 extern "C" unsigned VR_PostProcessTarget()
 {
-    if(!stereo::renderingEye)
+    if (!stereo::renderingEye)
     {
         return 0;
     }
@@ -2360,7 +2532,7 @@ extern "C" unsigned VR_PostProcessTarget()
 static void setProjectionNear(float matrix[16], const float n)
 {
     const float f = gl_farclip.value;
-    if(gl_clipcontrol_able)
+    if (gl_clipcontrol_able)
     {
         matrix[0 * 4 + 2] = -n / (f - n);
         matrix[3 * 4 + 2] = f * n / (f - n);
@@ -2377,9 +2549,9 @@ static void setProjectionNear(float matrix[16], const float n)
 // change, the (reversed-Z) depth terms are kept.
 extern "C" void VR_OverrideProjection(float matrix[16])
 {
-    if(!stereo::renderingEye)
+    if (!stereo::renderingEye)
     {
-        if(const float flatNear = VR_FlatNearPlane(); flatNear > 0.f)
+        if (const float flatNear = VR_FlatNearPlane(); flatNear > 0.f)
         {
             setProjectionNear(matrix, flatNear);
         }
@@ -2387,26 +2559,26 @@ extern "C" void VR_OverrideProjection(float matrix[16])
     }
 
     float l, r, u, d;
-    if(stereo::spectatorView)
+    if (stereo::spectatorView)
     {
         const window::Camera& c = window::spectatorCamera();
-        l = -c.tanX;
-        r = c.tanX;
-        u = c.tanY;
-        d = -c.tanY;
+        l                       = -c.tanX;
+        r                       = c.tanX;
+        u                       = c.tanY;
+        d                       = -c.tanY;
     }
     else
     {
         const Fov& fov = frameState().eyes[stereo::currentEye].fov;
-        l = za::tan(fov.left);
-        r = za::tan(fov.right);
-        u = za::tan(fov.up);
-        d = za::tan(fov.down);
+        l              = za::tan(fov.left);
+        r              = za::tan(fov.right);
+        u              = za::tan(fov.up);
+        d              = za::tan(fov.down);
     }
 
-    matrix[1 * 4 + 0] = -2.f / (r - l);   // clip x from -y (right)
+    matrix[1 * 4 + 0] = -2.f / (r - l);     // clip x from -y (right)
     matrix[0 * 4 + 0] = -(r + l) / (r - l); // off-axis shift, times depth (x)
-    matrix[2 * 4 + 1] = 2.f / (u - d);    // clip y from z (up)
+    matrix[2 * 4 + 1] = 2.f / (u - d);      // clip y from z (up)
     matrix[0 * 4 + 1] = -(u + d) / (u - d);
 
     // Hands, weapons and the body come much closer to the eyes than to a monitor's view: the

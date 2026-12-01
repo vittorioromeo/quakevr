@@ -22,7 +22,6 @@ void init(); // the settings' callbacks, the commands (vr_voice_test, vr_voice_e
 
 // `in` (-1..1 at inRate) pitched up `semitones` with its formants raised `formantPercent`, into `out` (at outRate,
 // the same duration). Anything the main thread's: no shared state.
-void transform(const za::Vector<float>& in, int inRate, int outRate, float semitones, float formantPercent,
-    za::Vector<float>& out);
+void transform(const za::Vector<float>& in, int inRate, int outRate, float semitones, float formantPercent, za::Vector<float>& out);
 
 } // namespace qvr::voice

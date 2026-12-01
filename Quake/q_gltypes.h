@@ -11,7 +11,7 @@ of the License, or (at your option) any later version.
 // that include gl_model.h through world.h and the VR headers). The same typedefs as every Khronos header (gl.h,
 // glext.h, the GLES headers), so including q_gl.h before or after is fine. A file that calls GL includes q_gl.h.
 typedef unsigned int GLenum;
-typedef int GLint;
+typedef int          GLint;
 typedef unsigned int GLuint;
-typedef int GLsizei;
+typedef int          GLsizei;
 #endif /* Q_GLTYPES_H */

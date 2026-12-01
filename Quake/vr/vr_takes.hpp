@@ -38,7 +38,7 @@ void drawInEye(const hands::State& s);
 // The wrist gadget: whether its screen shows the takes' page now, and that page drawn (its 2D pass, its virtual
 // screen's size in pixels) with its touch buttons acted on.
 [[nodiscard]] bool gadgetPage();
-void drawGadgetPage(float width, float height);
+void               drawGadgetPage(float width, float height);
 
 // A controller button changed (vr_input.cpp, before the rest takes it): the in/out marks' chord (vr_takes_chord).
 // `button`: posing::Button's order (0 trigger, 1 grip, 2 primary, 3 secondary, 4 stick click). True: taken.

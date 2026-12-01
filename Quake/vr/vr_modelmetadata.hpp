@@ -7,7 +7,10 @@
 #include "vr_modelmetadata.h"
 
 struct qmodel_s;
-namespace qvr::retro { enum class Category; }
+namespace qvr::retro
+{
+enum class Category;
+}
 
 namespace qvr::modelmeta
 {
@@ -34,18 +37,30 @@ static_assert(static_cast<int>(Trait::Count) <= 64);
 
 struct ModelMetadata
 {
-    Id id{Id::Unknown};
+    Id      id{Id::Unknown};
     za::U64 traits{};
 
-    [[nodiscard]] bool is(Id value) const { return value != Id::Unknown && id == value; }
-    [[nodiscard]] bool has(Trait value) const { return (traits & (za::U64{1} << static_cast<int>(value))) != 0; }
+    [[nodiscard]] bool is(Id value) const
+    {
+        return value != Id::Unknown && id == value;
+    }
+    [[nodiscard]] bool has(Trait value) const
+    {
+        return (traits & (za::U64{1} << static_cast<int>(value))) != 0;
+    }
 };
 
 // Main thread only. Stable through other insertions; valid until map/game-dir change or model reload.
 // Null has no identity/traits. Does not load a model or retain pointers into its evictable alias data.
 [[nodiscard]] const ModelMetadata& get(const qmodel_s* model);
-[[nodiscard]] inline bool is(const qmodel_s* model, Id id) { return get(model).is(id); }
-[[nodiscard]] inline bool has(const qmodel_s* model, Trait trait) { return get(model).has(trait); }
+[[nodiscard]] inline bool          is(const qmodel_s* model, Id id)
+{
+    return get(model).is(id);
+}
+[[nodiscard]] inline bool has(const qmodel_s* model, Trait trait)
+{
+    return get(model).has(trait);
+}
 // Quake's grenade models: progs/grenade.mdl, the mission packs' multi-grenade (progs/mervup.mdl) and proximity grenade
 // (progs/proxbomb.mdl). The launchers' shots, the ogres', and the pouches' grenades (QC vr_grenade.qc VR_HandGrenade_Make:
 // held, lying about, a launcher's round going in); drawn at vr_grenade_scale (vr_props.cpp drawnSize).
@@ -65,11 +80,11 @@ struct ModelMetadata
 [[nodiscard]] bool isSubmodel(const qmodel_s* model);
 // Pre-load hooks and other string-only callers: no cache, engine access, or mutable state; worker-safe.
 [[nodiscard]] ModelMetadata describePath(const char* path);
-[[nodiscard]] Id identifyPath(const char* path);
-[[nodiscard]] const char* path(Id id);
+[[nodiscard]] Id            identifyPath(const char* path);
+[[nodiscard]] const char*   path(Id id);
 // A model made from another's file (Mod_LoadModel's "<file>#<tag>": a ragdoll's skinned copy "#rag", the authored rig's
-// "#rig2", drawn in the .mdl's place; AD's VR weapons "#vr", melee weapons "#melee", our guns' "#adv<n>", "#gun<n>"): its
-// file's name (the part before the '#') into `out`; false (`out` untouched) for a model of its own. Any thread.
+// "#rig2", drawn in the .mdl's place; AD's VR weapons "#vr", melee weapons "#melee", our guns' "#adv<n>", "#gun<n>"):
+// its file's name (the part before the '#') into `out`; false (`out` untouched) for a model of its own. Any thread.
 bool sourceName(const char* name, char* out, za::SizeT size);
 // A skinned copy of a .mdl drawn in its place (Ragdoll's "#rag", AuthoredRig's "#rig2"): the .mdl's skins and look.
 [[nodiscard]] bool skinnedCopy(const qmodel_s* model);
@@ -88,7 +103,12 @@ void rightBones(const qmodel_s* model, float out[2]);
 // Copied bone-name map, lazy like bodyParts; returns the first or last duplicate as requested.
 // Main thread only; positions, inverse matrices and animated poses remain in the caller.
 [[nodiscard]] int boneIndex(const qmodel_s* model, const char* name, bool last = false);
-enum class BoneRole { Other, Chest, Head };
+enum class BoneRole
+{
+    Other,
+    Chest,
+    Head
+};
 [[nodiscard]] BoneRole boneRole(const char* name); // pure, also used while building rigs on workers
 // Regression command: independent legacy predicates, cache growth, live flags, invalidation, real loaded models.
 void test_f();

@@ -1,5 +1,5 @@
-// vr_cellcord.hpp -- the cell cords: a weapon that draws cells, held, has a coiled cord (vr_coil.cpp's, the flashlight's
-// Coiled) from its bottom into a cell standing in the ammo pouch, "as if draining the pouch" (the author,
+// vr_cellcord.hpp -- the cell cords: a weapon that draws cells, held, has a coiled cord (vr_coil.cpp's, the
+// flashlight's Coiled) from its bottom into a cell standing in the ammo pouch, "as if draining the pouch" (the author,
 // vrfiringrange_2026-10-08_14-33-07): the laser cannon (vr_cellcord_laser), Mjolnir (vr_cellcord_hammer), the Super
 // Axe (vr_cellcord_superaxe). Held with its cord on, the pouch gives and shows cells (QC vr_reload.qc
 // VR_Reload_Corded: the lightning gun's, one a 36 up to 6, view::ammoPouchCells), and the cord's plug sits on a cell's

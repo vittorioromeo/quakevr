@@ -82,7 +82,6 @@
 #include "vr_api_render.h"
 
 
-
 extern "C" qboolean Image_WritePNG(const char* name, byte* data, int width, int height, int bpp, qboolean upsidedown); // image.c
 
 namespace qvr::wounds
@@ -91,51 +90,51 @@ namespace
 {
 using namespace detail;
 
-constexpr int ownSlots = 4;            // the fine masks (vr_wounds_own_res): your body and two hands, the body's right side (the last)
-constexpr int maxSplats = 16;          // per draw (the shader's uniform array)
-constexpr float tick = 0.1f;           // seconds between the drying, cooling and healing steps
+constexpr int ownSlots = 4; // the fine masks (vr_wounds_own_res): your body and two hands, the body's right side (the last)
+constexpr int   maxSplats = 16;   // per draw (the shader's uniform array)
+constexpr float tick      = 0.1f; // seconds between the drying, cooling and healing steps
 // Seconds a soaked model takes to dry (vr_wounds_wet_time; 1/255 a step): the coat full for the first quarter (wetCoat).
 [[nodiscard]] float dryTime()
 {
     return za::clamp(vr_wounds_wet_time.value, 2.f, 600.f);
 }
-constexpr float coolTime = 4.f;        // seconds a fresh burn's embers take to go out
-constexpr float healRate = 0.08f;      // of the blood a step while healing (all of it in about 1.3 s)
+constexpr float coolTime = 4.f;   // seconds a fresh burn's embers take to go out
+constexpr float healRate = 0.08f; // of the blood a step while healing (all of it in about 1.3 s)
 
 static_assert(sizeof(Splat) == 20 * sizeof(float));
 
 ankerl::unordered_dense::map<const entity_t*, int> maskOf;
 GLuint fineArray = 0; // your own body's and hands' finer masks (vr_wounds_own_res): masks layers .. layers + ownSlots - 1
-GLuint bloodArray = 0; // ... and the blood on them that isn't theirs (spatter, gibs: one channel): healing leaves it (chunky:
-                       // your masks in the pool, a layer each, the last your body's right side's)
-bool foreign = false;  // painting blood that isn't yours (paintOnYou's): into bloodArray
-int allocatedOwnRes = -1, allocatedBodyRes = -1; // routing changes also clear masks, even with the same array size
+GLuint bloodArray = 0; // ... and the blood on them that isn't theirs (spatter, gibs: one channel): healing leaves it
+                       // (chunky: your masks in the pool, a layer each, the last your body's right side's)
+bool foreign         = false;                     // painting blood that isn't yours (paintOnYou's): into bloodArray
+int  allocatedOwnRes = -1, allocatedBodyRes = -1; // routing changes also clear masks, even with the same array size
 GLuint washStencil = 0; // a depth-stencil texture as big as the largest mask: a wash takes its blood off each texel once
-int washStencilSize = 0;
-double lastTick = -1.0;
-int playerHealth = -1000;
-za::U32 rng = 0x9e3779b9u;
-bool painting = false;
-bool chanOn[3]{true, true, true}; // vr_wounds, vr_wounds_burns, vr_wounds_wet as last seen
-bool bloodOnly = false;           // re-opening the player's wounds (reopen): their blood only, no char, no heat
-float bloodShare = 1.f;           // ... and how much of it (a wound bleeding back in: vr_gore_reopen_fade)
-bool reopenSpread = true;         // ... and its blood runs over the arms and onto what lies near (once, as it is half back)
-float handWetLeft[2]{};           // seconds each hand's weapon may still be drying: the hand was under the liquid's surface
-                                  // (the weapons have no wetness of their own in a mask: wetCoat)
+int     washStencilSize = 0;
+double  lastTick        = -1.0;
+int     playerHealth    = -1000;
+za::U32 rng             = 0x9e3779b9u;
+bool    painting        = false;
+bool    chanOn[3]{true, true, true}; // vr_wounds, vr_wounds_burns, vr_wounds_wet as last seen
+bool    bloodOnly    = false;        // re-opening the player's wounds (reopen): their blood only, no char, no heat
+float   bloodShare   = 1.f;          // ... and how much of it (a wound bleeding back in: vr_gore_reopen_fade)
+bool    reopenSpread = true; // ... and its blood runs over the arms and onto what lies near (once, as it is half back)
+float   handWetLeft[2]{};    // seconds each hand's weapon may still be drying: the hand was under the liquid's surface
+                             // (the weapons have no wetness of their own in a mask: wetCoat)
 
-// Blood on your weapons (vr_gore_gear) goes with the weapon: its id (QC vr_weaponinst.qc; a hand's STAT_QVR_WEAPONUID*, a
-// weapon prop's U_QVR_WEAPONUID) keys its mask, put each frame on whatever shows that id (gearFrame), kept (parked,
+// Blood on your weapons (vr_gore_gear) goes with the weapon: its id (QC vr_weaponinst.qc; a hand's STAT_QVR_WEAPONUID*,
+// a weapon prop's U_QVR_WEAPONUID) keys its mask, put each frame on whatever shows that id (gearFrame), kept (parked,
 // under a key of its own) while nothing drawn does (holstered, its prop just taken), freed when the server says the
 // weapon is gone (QVR_SVC_WEAPONGONE).
 ankerl::unordered_dense::map<int, int> maskOfWeapon; // weapon id -> its mask
-constexpr int maxParked = 16;
-entity_t parkKeys[maxParked]{}; // the parked masks' keys (maskOf's): their model, where they were last shown
-double parkedSince[maxParked]{}; // cl.time each was parked
+constexpr int                          maxParked = 16;
+entity_t parkKeys[maxParked]{};    // the parked masks' keys (maskOf's): their model, where they were last shown
+double   parkedSince[maxParked]{}; // cl.time each was parked
 struct GibSeen
 {
     glm::vec3 at{0.f};
-    double seen{-1e9};   // cl.time
-    double struck{-1e9}; // cl.time it last bloodied you
+    double    seen{-1e9};   // cl.time
+    double    struck{-1e9}; // cl.time it last bloodied you
 };
 ankerl::unordered_dense::map<int, GibSeen> gibsSeen; // the gibs flying round you (vr_gore_spatter_gibs)
 
@@ -143,7 +142,10 @@ struct WoundScratch
 {
     za::Vector<Splat> splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
     za::Vector<Splat> blown;  // a blow's spatter put on the side of what struck (facingBlow)
-    auto members() { return mem::list(splats, blown); }
+    auto              members()
+    {
+        return mem::list(splats, blown);
+    }
 };
 mem::Scratch<WoundScratch> scratch{"wounds"};
 
@@ -158,23 +160,23 @@ constexpr int maxSplashes = 32;
 // blade), the part that went in is painted, from the wound in along the blow (payOwedBlood), its weapon's wherever it goes.
 struct OwedBlood
 {
-    glm::vec3 at{0.f};  // the wound
-    glm::vec3 dir{0.f}; // the blow's way in (unit)
-    float k = 0.f;      // the blow's spatter strength
-    int weapon = 0;     // the weapon id (0: none owed)
-    int hand = 0;
-    double until = -1e9; // cl.time it is given up by (the blade never stayed in)
+    glm::vec3 at{0.f};      // the wound
+    glm::vec3 dir{0.f};     // the blow's way in (unit)
+    float     k      = 0.f; // the blow's spatter strength
+    int       weapon = 0;   // the weapon id (0: none owed)
+    int       hand   = 0;
+    double    until  = -1e9; // cl.time it is given up by (the blade never stayed in)
 };
-constexpr int maxOwed = 4;
-constexpr double owedFor = 0.5;   // seconds the blood waits for the blade to show stuck
-constexpr float owedDepth = 10.f; // units in from the wound that are painted (a stab's tip, an axe's edge)
-constexpr float owedStep = 2.5f;
-constexpr float owedRadius = 3.5f;
-OwedBlood owedBlood[maxOwed]{};
-int lastHandWeapon[2]{};       // each hand's last weapon id (gearFrame), kept a moment after the hand lets it go:
+constexpr int    maxOwed    = 4;
+constexpr double owedFor    = 0.5;  // seconds the blood waits for the blade to show stuck
+constexpr float  owedDepth  = 10.f; // units in from the wound that are painted (a stab's tip, an axe's edge)
+constexpr float  owedStep   = 2.5f;
+constexpr float  owedRadius = 3.5f;
+OwedBlood        owedBlood[maxOwed]{};
+int    lastHandWeapon[2]{};         // each hand's last weapon id (gearFrame), kept a moment after the hand lets it go:
 double lastHandSeen[2]{-1e9, -1e9}; // the blow that put the blade in may come in after the hand is empty (cl.time)
 constexpr double handWeaponKept = 0.5;
-void payOwedBlood();
+void             payOwedBlood();
 
 } // namespace
 namespace detail
@@ -193,7 +195,7 @@ void resetGear()
     gibsSeen.clear();
     spatteredNow.clear();
     splashes.clear();
-    for(OwedBlood& o : owedBlood)
+    for (OwedBlood& o : owedBlood)
     {
         o = OwedBlood{};
     }
@@ -219,15 +221,15 @@ namespace
 // What the options let a splat paint.
 [[nodiscard]] glm::vec4 allowed(glm::vec4 paint)
 {
-    if(!vr_wounds.value)
+    if (!vr_wounds.value)
     {
         paint.r = 0.f;
     }
-    if(!vr_wounds_burns.value)
+    if (!vr_wounds_burns.value)
     {
         paint.g = paint.a = 0.f;
     }
-    if(!vr_wounds_wet.value)
+    if (!vr_wounds_wet.value)
     {
         paint.b = 0.f;
     }
@@ -243,12 +245,12 @@ namespace
 [[nodiscard]] int detailRes(float value)
 {
     const int want = static_cast<int>(value);
-    if(want <= 0)
+    if (want <= 0)
     {
         return 0;
     }
     int res = 512;
-    while(res < want && res < 2048)
+    while (res < want && res < 2048)
     {
         res *= 2;
     }
@@ -258,8 +260,14 @@ namespace
 } // namespace
 namespace detail
 {
-[[nodiscard]] int ownRes() { return detailRes(vr_wounds_own_res.value); }
-[[nodiscard]] int bodyRes() { return za::max(ownRes(), detailRes(vr_wounds_body_res.value)); }
+[[nodiscard]] int ownRes()
+{
+    return detailRes(vr_wounds_own_res.value);
+}
+[[nodiscard]] int bodyRes()
+{
+    return za::max(ownRes(), detailRes(vr_wounds_body_res.value));
+}
 } // namespace detail
 namespace
 {
@@ -323,11 +331,11 @@ namespace detail
 {
 [[nodiscard]] int bloodLayerOf(int in)
 {
-    if(!bloodArray)
+    if (!bloodArray)
     {
         return -1;
     }
-    if(isFine(in))
+    if (isFine(in))
     {
         return layerIn(in);
     }
@@ -352,14 +360,14 @@ namespace
 // Chunky: a free layer of bloodArray for one of your masks in the pool (-1 none; the last is your body's right side's).
 [[nodiscard]] int freeOtherSlot()
 {
-    for(int slot = 0; slot < ownSlots - 1; slot++)
+    for (int slot = 0; slot < ownSlots - 1; slot++)
     {
         bool taken = fineSize > 0 && masks[static_cast<za::SizeT>(layers + slot)].ent;
-        for(const Mask& m : masks)
+        for (const Mask& m : masks)
         {
             taken = taken || (m.ent && m.otherSlot == slot);
         }
-        if(!taken)
+        if (!taken)
         {
             return slot;
         }
@@ -373,15 +381,15 @@ namespace detail
 {
 int layersOf(int layer, int out[2], int side[2])
 {
-    if(isSided(layer))
+    if (isSided(layer))
     {
-        out[0] = layer;
+        out[0]  = layer;
         side[0] = 0;
-        out[1] = twinLayer();
+        out[1]  = twinLayer();
         side[1] = 1;
         return 2;
     }
-    out[0] = layer;
+    out[0]  = layer;
     side[0] = -1;
     return 1;
 }
@@ -422,29 +430,29 @@ namespace
 // (GL_DeleteNativeTexture: out of the engine's bound-texture cache too, as the names come back at once in ensureTexture.)
 void releaseTexture()
 {
-    if(array)
+    if (array)
     {
         GL_DeleteNativeTexture(array);
         array = 0;
     }
-    if(fineArray)
+    if (fineArray)
     {
         GL_DeleteNativeTexture(fineArray);
         fineArray = 0;
     }
-    if(bloodArray)
+    if (bloodArray)
     {
         GL_DeleteNativeTexture(bloodArray);
         bloodArray = 0;
     }
     fineSize = 0;
-    if(washStencil)
+    if (washStencil)
     {
         GL_DeleteNativeTexture(washStencil);
-        washStencil = 0;
+        washStencil     = 0;
         washStencilSize = 0;
     }
-    if(fbo)
+    if (fbo)
     {
         GL_DeleteFramebuffersFunc(1, &fbo);
         fbo = 0;
@@ -463,8 +471,8 @@ bool ensureTexture()
 {
     const int wantOwn = ownRes(), wantBody = bodyRes();
     const int wantFine = za::max(wantOwn, wantBody);
-    const int want = poolSize() + (wantFine > 0 ? 0 : 1); // (chunky: your body's right side, an extra layer)
-    if(array && layers == want && fineSize == wantFine && allocatedOwnRes == wantOwn && allocatedBodyRes == wantBody)
+    const int want     = poolSize() + (wantFine > 0 ? 0 : 1); // (chunky: your body's right side, an extra layer)
+    if (array && layers == want && fineSize == wantFine && allocatedOwnRes == wantOwn && allocatedBodyRes == wantBody)
     {
         return true;
     }
@@ -477,7 +485,7 @@ bool ensureTexture()
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    if(wantFine > 0)
+    if (wantFine > 0)
     {
         // Read smoothly (bilinear) on their own finer grid, not the skin's: soft edges, and a relief from their slopes.
         glGenTextures(1, &fineArray);
@@ -503,18 +511,25 @@ bool ensureTexture()
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);
     GL_GenFramebuffersFunc(1, &fbo);
     GL_LabelNewFramebuffer(fbo, "wound slots");
-    layers = want;
-    fineSize = wantFine;
-    allocatedOwnRes = wantOwn;
+    layers           = want;
+    fineSize         = wantFine;
+    allocatedOwnRes  = wantOwn;
     allocatedBodyRes = wantBody;
     masks.clear();
     masks.resize(static_cast<za::SizeT>(want + (wantFine > 0 ? ownSlots : 0)), Mask{});
     maskOf.clear();
     resetGear();
-    Con_DPrintf("wounds: %d masks of %dx%d (%.1f MB), yours %dx%d (%.1f MB), the blood not yours %dx%d (%.1f MB)\n", want,
-        layerSize, layerSize, static_cast<double>(want) * layerSize * layerSize * 4.0 / (1024.0 * 1024.0), wantFine, wantFine,
-        static_cast<double>(wantFine > 0 ? ownSlots : 0) * wantFine * wantFine * 4.0 / (1024.0 * 1024.0), otherSide, otherSide,
-        static_cast<double>(ownSlots) * otherSide * otherSide / (1024.0 * 1024.0));
+    Con_DPrintf("wounds: %d masks of %dx%d (%.1f MB), yours %dx%d (%.1f MB), the blood not yours %dx%d (%.1f MB)\n",
+                want,
+                layerSize,
+                layerSize,
+                static_cast<double>(want) * layerSize * layerSize * 4.0 / (1024.0 * 1024.0),
+                wantFine,
+                wantFine,
+                static_cast<double>(wantFine > 0 ? ownSlots : 0) * wantFine * wantFine * 4.0 / (1024.0 * 1024.0),
+                otherSide,
+                otherSide,
+                static_cast<double>(ownSlots) * otherSide * otherSide / (1024.0 * 1024.0));
     return true;
 }
 } // namespace detail
@@ -528,7 +543,7 @@ namespace
 
 void begin()
 {
-    if(painting)
+    if (painting)
     {
         return;
     }
@@ -541,7 +556,7 @@ namespace detail
 {
 void end()
 {
-    if(!painting)
+    if (!painting)
     {
         return;
     }
@@ -567,16 +582,22 @@ void subtract(int layer, const glm::vec4& amount, bool ownOnly = false)
 {
     begin();
     const Mask& m = masks[static_cast<za::SizeT>(layer)];
-    if(vr_wounds_debug.value >= 3)
+    if (vr_wounds_debug.value >= 3)
     {
-        Con_Printf("wounds: mask %d (%s) less %.2f %.2f %.2f %.2f\n", layer, m.model ? m.model->name : "-", amount.r, amount.g, amount.b, amount.a);
+        Con_Printf("wounds: mask %d (%s) less %.2f %.2f %.2f %.2f\n",
+                   layer,
+                   m.model ? m.model->name : "-",
+                   amount.r,
+                   amount.g,
+                   amount.b,
+                   amount.a);
     }
-    int in[2], side[2];
-    const int n = layersOf(layer, in, side);
+    int        in[2], side[2];
+    const int  n     = layersOf(layer, in, side);
     const bool other = !ownOnly && amount.r > 0.f && hasOther(layer);
-    for(int k = 0; k < n * (other ? 2 : 1); k++)
+    for (int k = 0; k < n * (other ? 2 : 1); k++)
     {
-        if(k < n)
+        if (k < n)
         {
             attach(GL_DRAW_FRAMEBUFFER, in[k]);
         }
@@ -614,7 +635,7 @@ namespace
 // box) by its box (r_world.c's R_PaintBrushWounds).
 void paintModel(entity_t* e, int n, const float* splats, int side)
 {
-    if(e->model && e->model->type == mod_brush)
+    if (e->model && e->model->type == mod_brush)
     {
         R_PaintBrushWounds(e, n, splats);
     }
@@ -627,12 +648,12 @@ void paintModel(entity_t* e, int n, const float* splats, int side)
 // A skin's height in texels as its texture was made (0: none).
 [[nodiscard]] int skinRows(const qmodel_t* model)
 {
-    if(!model || model->type != mod_alias)
+    if (!model || model->type != mod_alias)
     {
         return 0;
     }
     auto* hdr = static_cast<aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
-    if(!hdr || hdr->numskins <= 0)
+    if (!hdr || hdr->numskins <= 0)
     {
         return 0;
     }
@@ -643,12 +664,12 @@ void paintModel(entity_t* e, int n, const float* splats, int side)
 // ... and its width.
 [[nodiscard]] int skinCols(const qmodel_t* model)
 {
-    if(!model || model->type != mod_alias)
+    if (!model || model->type != mod_alias)
     {
         return 0;
     }
     auto* hdr = static_cast<aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
-    if(!hdr || hdr->numskins <= 0)
+    if (!hdr || hdr->numskins <= 0)
     {
         return 0;
     }
@@ -679,7 +700,7 @@ void paintModel(entity_t* e, int n, const float* splats, int side)
 [[nodiscard]] int drawnAs(entity_t* e, entity_t* out[2])
 {
     const int n = view::gunPartsOf(e, out);
-    if(n > 0)
+    if (n > 0)
     {
         return n;
     }
@@ -698,27 +719,27 @@ namespace detail
 {
 void paint(int layer, entity_t* e, const za::Vector<Splat>& splats)
 {
-    if(splats.empty())
+    if (splats.empty())
     {
         return;
     }
     begin();
-    int in[2], side[2];
-    const int count = layersOf(layer, in, side);
+    int        in[2], side[2];
+    const int  count = layersOf(layer, in, side);
     const bool other = foreign && hasOther(layer);
-    entity_t* as[2];
-    const int drawn = drawnAs(e, as);
-    for(int k = 0; k < count; k++) // (your body's: its left side and middle into its layer, its right side into the last)
+    entity_t*  as[2];
+    const int  drawn = drawnAs(e, as);
+    for (int k = 0; k < count; k++) // (your body's: its left side and middle into its layer, its right side into the last)
     {
         target(in[k], masks[static_cast<za::SizeT>(layer)]);
-        if(other) // (blood that isn't yours: its own channel, healing leaves it)
+        if (other) // (blood that isn't yours: its own channel, healing leaves it)
         {
             attachBlood(GL_DRAW_FRAMEBUFFER, in[k]);
         }
-        for(int d = 0; d < drawn; d++)
+        for (int d = 0; d < drawn; d++)
         {
             targetAs(masks[static_cast<za::SizeT>(layer)], e, as[d]);
-            for(za::SizeT i = 0; i < splats.size(); i += maxSplats)
+            for (za::SizeT i = 0; i < splats.size(); i += maxSplats)
             {
                 const int n = static_cast<int>(za::min<za::SizeT>(maxSplats, splats.size() - i));
                 GL_BlendEquationFunc(GL_MAX);
@@ -728,9 +749,9 @@ void paint(int layer, entity_t* e, const za::Vector<Splat>& splats)
     }
     GL_BlendEquationFunc(GL_FUNC_ADD);
     masks[static_cast<za::SizeT>(layer)].painted = vr_gametime;
-    for(const Splat& s : splats)
+    for (const Splat& s : splats)
     {
-        if(s.v[2].x > 0.f && s.v[1].w != 3.f) // blood, not a liquid's line (bloodInWater)
+        if (s.v[2].x > 0.f && s.v[1].w != 3.f) // blood, not a liquid's line (bloodInWater)
         {
             masks[static_cast<za::SizeT>(layer)].bled = cl.time;
             break;
@@ -754,19 +775,20 @@ constexpr float boxTexels = 2.5f; // a unit (the monsters' skins' about 2)
 // mask can't be for (not an alias model nor such a brush model, several surfaces: several skins over one layout).
 [[nodiscard]] bool regionOf(const qmodel_t* model, int& w, int& h, int fine, bool box = false)
 {
-    if(model && model->type == mod_brush && box && fine <= 0)
+    if (model && model->type == mod_brush && box && fine <= 0)
     {
-        const float side = za::max(model->maxs[0] - model->mins[0], za::max(model->maxs[1] - model->mins[1], model->maxs[2] - model->mins[2]));
-        if(side <= 0.f)
+        const float side = za::max(model->maxs[0] - model->mins[0],
+                                   za::max(model->maxs[1] - model->mins[1], model->maxs[2] - model->mins[2]));
+        if (side <= 0.f)
         {
             return false;
         }
         const int cell = za::clamp(static_cast<int>(za::lround(side * boxTexels)), 8, layerSize / 3);
-        w = cell * 3;
-        h = cell * 2;
+        w              = cell * 3;
+        h              = cell * 2;
         return true;
     }
-    if(!model || model->type != mod_alias)
+    if (!model || model->type != mod_alias)
     {
         return false;
     }
@@ -774,48 +796,49 @@ constexpr float boxTexels = 2.5f; // a unit (the monsters' skins' about 2)
     // One surface, or the jointed hand's and bare forearms' glove shells after it (vr_handrig.cpp gloveShells: the
     // skin's layout, u + 2; only the first surface is painted, the shells read its mask), or a body's detailed head
     // after them (vr_rangerhead.cpp: its texels its own skin's, the mask read there all the same).
-    if(!hdr || (Mod_NextSurface(hdr) && !handrig::gloveShellSurfaces(model->name) && !rangerhead::hasOwnMesh(model->name)) ||
+    if (!hdr ||
+        (Mod_NextSurface(hdr) && !handrig::gloveShellSurfaces(model->name) && !rangerhead::hasOwnMesh(model->name)) ||
         hdr->numskins <= 0)
     {
         return false;
     }
-    const gltexture_t* t = hdr->gltextures[0][0];
-    const int sw = t ? static_cast<int>(t->source_width) : hdr->skinwidth;
-    const int sh = t ? static_cast<int>(t->source_height) : hdr->skinheight;
-    if(sw <= 0 || sh <= 0)
+    const gltexture_t* t  = hdr->gltextures[0][0];
+    const int          sw = t ? static_cast<int>(t->source_width) : hdr->skinwidth;
+    const int          sh = t ? static_cast<int>(t->source_height) : hdr->skinheight;
+    if (sw <= 0 || sh <= 0)
     {
         return false;
     }
-    const int side = fine > 0 ? fine : layerSize;
-    const float k = fine > 0 ? static_cast<float>(fine) / static_cast<float>(za::max(sw, sh))
-                             : za::min(1.f, static_cast<float>(layerSize) / static_cast<float>(za::max(sw, sh)));
-    w = za::clamp(static_cast<int>(za::lround(sw * k)), 4, side);
-    h = za::clamp(static_cast<int>(za::lround(sh * k)), 4, side);
+    const int   side = fine > 0 ? fine : layerSize;
+    const float k    = fine > 0 ? static_cast<float>(fine) / static_cast<float>(za::max(sw, sh))
+                                : za::min(1.f, static_cast<float>(layerSize) / static_cast<float>(za::max(sw, sh)));
+    w                = za::clamp(static_cast<int>(za::lround(sw * k)), 4, side);
+    h                = za::clamp(static_cast<int>(za::lround(sh * k)), 4, side);
     return true;
 }
 
 // The player's body builds share their skin's layout: a mask stays across them.
 [[nodiscard]] bool sameLayout(const qmodel_t* a, const qmodel_t* b)
 {
-    if(a == b)
+    if (a == b)
     {
         return true;
     }
-    if(!a || !b)
+    if (!a || !b)
     {
         return false;
     }
     // A ragdoll's skinned model and its own (vr_ragdoll.cpp: "<model>#rag", its skins), the authored rig's (vr_rig2.cpp:
     // "<model>#rig2"): the mask stays across the swap (modelmeta::skinnedCopy, sourceName).
     const qmodel_t* copy = modelmeta::skinnedCopy(a) ? a : modelmeta::skinnedCopy(b) ? b : nullptr;
-    char base[MAX_QPATH];
-    if(copy && modelmeta::sourceName(copy->name, base, sizeof(base)) && ZA_STRCMP(base, (copy == a ? b : a)->name) == 0)
+    char            base[MAX_QPATH];
+    if (copy && modelmeta::sourceName(copy->name, base, sizeof(base)) && ZA_STRCMP(base, (copy == a ? b : a)->name) == 0)
     {
         return true;
     }
-    // A gun and its other ammo's (view::sameGun: the lava nailguns, the multi-rocket launchers, the plasma gun: the mission
-    // packs' reskins of id's, their skins laid out alike): one gun, its blood kept across an ammo switch.
-    if(view::sameGun(a, b) && skinCols(a) == skinCols(b) && skinRows(a) == skinRows(b) && skinCols(a) > 0)
+    // A gun and its other ammo's (view::sameGun: the lava nailguns, the multi-rocket launchers, the plasma gun: the
+    // mission packs' reskins of id's, their skins laid out alike): one gun, its blood kept across an ammo switch.
+    if (view::sameGun(a, b) && skinCols(a) == skinCols(b) && skinRows(a) == skinRows(b) && skinCols(a) > 0)
     {
         return true;
     }
@@ -825,13 +848,13 @@ constexpr float boxTexels = 2.5f; // a unit (the monsters' skins' about 2)
 void freeMask(int layer)
 {
     Mask& m = masks[static_cast<za::SizeT>(layer)];
-    if(m.ent)
+    if (m.ent)
     {
         maskOf.erase(m.ent); // (a parked one's key free again)
     }
-    if(m.weapon)
+    if (m.weapon)
     {
-        if(const auto it = maskOfWeapon.find(m.weapon); it != maskOfWeapon.end() && it->second == layer)
+        if (const auto it = maskOfWeapon.find(m.weapon); it != maskOfWeapon.end() && it->second == layer)
         {
             maskOfWeapon.erase(it);
         }
@@ -845,17 +868,17 @@ namespace detail
 {
 int acquire(const entity_t* e, bool view, bool create, bool box)
 {
-    if(!ensureTexture())
+    if (!ensureTexture())
     {
         return -1;
     }
     const auto it = maskOf.find(e);
-    if(it != maskOf.end())
+    if (it != maskOf.end())
     {
         Mask& m = masks[static_cast<za::SizeT>(it->second)];
-        if(sameLayout(m.model, e->model))
+        if (sameLayout(m.model, e->model))
         {
-            if(m.model != e->model && m.sides[0] + m.sides[1] > 0.f)
+            if (m.model != e->model && m.sides[0] + m.sides[1] > 0.f)
             {
                 rightBones(e->model, m.sides); // another build: its bones' order may differ
             }
@@ -864,75 +887,75 @@ int acquire(const entity_t* e, bool view, bool create, bool box)
         }
         freeMask(it->second); // another model now
     }
-    if(!create)
+    if (!create)
     {
         return -1;
     }
     // The tall body atlas needs finer blood than the hands to give their arms comparable texels per metre.
     // Preserve vr_wounds_own_res (including chunky hands); a body-only minimum selects its fine mask.
-    const int resolution = modelmeta::has(e->model, modelmeta::Trait::Body) ? bodyRes() : ownRes();
-    const bool fine = view && fineSize > 0 && resolution > 0;
-    int w = 0, h = 0;
-    if(!regionOf(e->model, w, h, fine ? resolution : 0, box))
+    const int  resolution = modelmeta::has(e->model, modelmeta::Trait::Body) ? bodyRes() : ownRes();
+    const bool fine       = view && fineSize > 0 && resolution > 0;
+    int        w = 0, h = 0;
+    if (!regionOf(e->model, w, h, fine ? resolution : 0, box))
     {
         return -1;
     }
 
     // A free layer, else the one least worth keeping: drawn longest ago (and farther), never the player's own (in the
     // fine masks: the one drawn longest ago, a body or hand no longer drawn).
-    int best = -1;
-    float bestScore = -1.f;
+    int             best      = -1;
+    float           bestScore = -1.f;
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const int end = fine || fineSize == 0 ? twinLayer() : layers; // (not your body's right side's layer)
-    for(int i = fine ? layers : 0; i < end; i++)
+    const int       end = fine || fineSize == 0 ? twinLayer() : layers; // (not your body's right side's layer)
+    for (int i = fine ? layers : 0; i < end; i++)
     {
         const Mask& m = masks[static_cast<za::SizeT>(i)];
-        if(fine)
+        if (fine)
         {
             bool shared = false;
-            for(int p = 0; p < layers; p++)
+            for (int p = 0; p < layers; p++)
             {
                 const Mask& pooled = masks[static_cast<za::SizeT>(p)];
-                shared = shared || (pooled.ent && pooled.otherSlot == i - layers);
+                shared             = shared || (pooled.ent && pooled.otherSlot == i - layers);
             }
-            if(shared)
+            if (shared)
             {
                 continue;
             }
         }
-        if(!m.ent)
+        if (!m.ent)
         {
             best = i;
             break;
         }
-        if((m.view && !fine) || m.painted == vr_gametime)
+        if ((m.view && !fine) || m.painted == vr_gametime)
         {
             continue;
         }
         const glm::vec3 at{m.ent->origin[0], m.ent->origin[1], m.ent->origin[2]};
         const float score = static_cast<float>(vr_gametime - m.lastDrawn) + (fine ? 0.f : glm::distance(at, eye) / 300.f);
-        if(score > bestScore)
+        if (score > bestScore)
         {
             bestScore = score;
-            best = i;
+            best      = i;
         }
     }
-    if(best < 0)
+    if (best < 0)
     {
         return -1;
     }
     freeMask(best);
-    Mask& m = masks[static_cast<za::SizeT>(best)];
-    m.ent = e;
-    m.model = e->model;
-    m.w = w;
-    m.h = h;
-    m.view = view;
+    Mask& m     = masks[static_cast<za::SizeT>(best)];
+    m.ent       = e;
+    m.model     = e->model;
+    m.w         = w;
+    m.h         = h;
+    m.view      = view;
     m.lastDrawn = vr_gametime;
-    if(view)
+    if (view)
     {
         rightBones(e->model, m.sides); // (your body's: one layer a side, fine or chunky)
-        if(!fine)
+        if (!fine)
         {
             m.otherSlot = freeOtherSlot(); // (chunky: the blood on it not yours kept apart too, as the fine masks')
         }
@@ -951,8 +974,16 @@ namespace
 } // namespace
 namespace detail
 {
-[[nodiscard]] Splat woundSplat(const glm::vec3& c, float r, const glm::vec3& axis, const glm::vec3& along, float stretch,
-    float depth, float facing, float run, const glm::vec4& what)
+[[nodiscard]] Splat woundSplat(
+    const glm::vec3& c,
+    float            r,
+    const glm::vec3& axis,
+    const glm::vec3& along,
+    float            stretch,
+    float            depth,
+    float            facing,
+    float            run,
+    const glm::vec4& what)
 {
     Splat s;
     s.v[0] = glm::vec4{c, r};
@@ -967,7 +998,13 @@ namespace
 {
 
 // Charred fully within `inner` of `c`, raggedly out to `r`.
-[[nodiscard]] Splat burnSplat(const glm::vec3& c, float r, float inner, const glm::vec3& axis, bool blast, float facing, const glm::vec4& what)
+[[nodiscard]] Splat burnSplat(const glm::vec3& c,
+                              float            r,
+                              float            inner,
+                              const glm::vec3& axis,
+                              bool             blast,
+                              float            facing,
+                              const glm::vec4& what)
 {
     Splat s;
     s.v[0] = glm::vec4{c, r};
@@ -1006,20 +1043,24 @@ struct WoundSize
 // `blunt`: a melee blow by a blunt thing (the event's extra 1: a pommel, a fist, a brick): rounder.
 [[nodiscard]] WoundSize woundSize(int kind, int amount, bool blunt = false)
 {
-    WoundSize s;
+    WoundSize   s;
     const float a = static_cast<float>(amount);
-    switch(kind)
+    switch (kind)
     {
-        case KindShot: s.r = za::min(1.6f + 0.1f * a, 3.f); break;
+        case KindShot:
+            s.r = za::min(1.6f + 0.1f * a, 3.f);
+            break;
         case KindMelee:
-            s.r = za::min(2.4f + 0.05f * a, 5.f);
+            s.r       = za::min(2.4f + 0.05f * a, 5.f);
             s.stretch = blunt ? vrand::xorshiftRange(rng, 1.f, 1.4f) : vrand::xorshiftRange(rng, 1.8f, 2.6f);
             break;
-        default: s.r = za::min(2.f + 0.07f * a, 3.8f); break;
+        default:
+            s.r = za::min(2.f + 0.07f * a, 3.8f);
+            break;
     }
     s.r *= vrand::xorshiftRange(rng, 0.85f, 1.15f);
     const float runChance = kind == KindShot ? 0.45f : kind == KindMelee ? 1.f : 0.75f;
-    if(vrand::xorshift01(rng) < runChance)
+    if (vrand::xorshift01(rng) < runChance)
     {
         s.run = s.r * vrand::xorshiftRange(rng, 1.5f, kind == KindMelee ? 4.f : 3.f);
     }
@@ -1033,25 +1074,25 @@ struct WoundSize
 struct Surface
 {
     za::Vector<glm::vec3> tris; // three corners each
-    glm::vec3 lo{0.f}, hi{0.f};
+    glm::vec3             lo{0.f}, hi{0.f};
 };
 
 [[nodiscard]] glm::vec3 outward(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c)
 {
     const glm::vec3 n = glm::cross(b - a, c - a);
-    const float l = glm::length(n);
+    const float     l = glm::length(n);
     return l > 1e-8f ? -n / l : glm::vec3{0.f, 0.f, 1.f};
 }
 
 bool surfaceOf(const entity_t& e, int num, Surface& out)
 {
-    if(!modelcollide::drawnTriangles(e, num, out.tris) || out.tris.empty())
+    if (!modelcollide::drawnTriangles(e, num, out.tris) || out.tris.empty())
     {
         return false;
     }
     out.lo = glm::vec3{1e30f};
     out.hi = glm::vec3{-1e30f};
-    for(const glm::vec3& p : out.tris)
+    for (const glm::vec3& p : out.tris)
     {
         out.lo = glm::min(out.lo, p);
         out.hi = glm::max(out.hi, p);
@@ -1062,75 +1103,74 @@ bool surfaceOf(const entity_t& e, int num, Surface& out)
 // The point on the model a blow at `org` going `dir` struck: the front face the line through it meets nearest to it
 // (64 units either side), else the front-facing triangle nearest the line. Its outward normal too.
 // (strikeTriangles: the struck triangle's first corner too.)
-bool strikeTris(za::Span<const glm::vec3> tris, const glm::vec3& org, const glm::vec3& dir, glm::vec3& at, glm::vec3& normal,
-    int& tri)
+bool strikeTris(za::Span<const glm::vec3> tris, const glm::vec3& org, const glm::vec3& dir, glm::vec3& at, glm::vec3& normal, int& tri)
 {
-    tri = -1;
-    const glm::vec3 a0 = org - dir * 64.f;
-    const glm::vec3 d = dir * 128.f;
-    float bestT = 1e30f;
-    for(za::SizeT i = 0; i + 2 < tris.size(); i += 3)
+    tri                   = -1;
+    const glm::vec3 a0    = org - dir * 64.f;
+    const glm::vec3 d     = dir * 128.f;
+    float           bestT = 1e30f;
+    for (za::SizeT i = 0; i + 2 < tris.size(); i += 3)
     {
-        const glm::vec3& a = tris[i];
-        const glm::vec3 e1 = tris[i + 1] - a, e2 = tris[i + 2] - a;
-        const glm::vec3 pv = glm::cross(d, e2);
-        const float det = glm::dot(e1, pv);
-        if(det >= -1e-9f) // not going into its front
+        const glm::vec3& a  = tris[i];
+        const glm::vec3  e1 = tris[i + 1] - a, e2 = tris[i + 2] - a;
+        const glm::vec3  pv  = glm::cross(d, e2);
+        const float      det = glm::dot(e1, pv);
+        if (det >= -1e-9f) // not going into its front
         {
             continue;
         }
-        const float inv = 1.f / det;
-        const glm::vec3 tv = a0 - a;
-        const float u = glm::dot(tv, pv) * inv;
-        if(u < 0.f || u > 1.f)
+        const float     inv = 1.f / det;
+        const glm::vec3 tv  = a0 - a;
+        const float     u   = glm::dot(tv, pv) * inv;
+        if (u < 0.f || u > 1.f)
         {
             continue;
         }
         const glm::vec3 qv = glm::cross(tv, e1);
-        const float v = glm::dot(d, qv) * inv;
-        if(v < 0.f || u + v > 1.f)
+        const float     v  = glm::dot(d, qv) * inv;
+        if (v < 0.f || u + v > 1.f)
         {
             continue;
         }
         const float t = glm::dot(e2, qv) * inv;
-        if(t < 0.f || t > 1.f)
+        if (t < 0.f || t > 1.f)
         {
             continue;
         }
-        if(za::fabs(t - 0.5f) < za::fabs(bestT - 0.5f))
+        if (za::fabs(t - 0.5f) < za::fabs(bestT - 0.5f))
         {
-            bestT = t;
-            at = a0 + d * t;
+            bestT  = t;
+            at     = a0 + d * t;
             normal = outward(a, tris[i + 1], tris[i + 2]);
-            tri = static_cast<int>(i);
+            tri    = static_cast<int>(i);
         }
     }
-    if(bestT < 1e29f)
+    if (bestT < 1e29f)
     {
         return true;
     }
     // Missed (the box was struck, not the model): the facing triangle nearest the line.
     float best = 1e30f;
-    for(za::SizeT i = 0; i + 2 < tris.size(); i += 3)
+    for (za::SizeT i = 0; i + 2 < tris.size(); i += 3)
     {
         const glm::vec3 n = outward(tris[i], tris[i + 1], tris[i + 2]);
-        if(glm::dot(n, dir) > -0.2f)
+        if (glm::dot(n, dir) > -0.2f)
         {
             continue;
         }
-        const glm::vec3 c = (tris[i] + tris[i + 1] + tris[i + 2]) / 3.f;
-        const glm::vec3 rel = c - org;
-        const float along = glm::dot(rel, dir);
-        const float off = glm::length(rel - dir * along) + za::fabs(along) * 0.25f;
-        if(off < best)
+        const glm::vec3 c     = (tris[i] + tris[i + 1] + tris[i + 2]) / 3.f;
+        const glm::vec3 rel   = c - org;
+        const float     along = glm::dot(rel, dir);
+        const float     off   = glm::length(rel - dir * along) + za::fabs(along) * 0.25f;
+        if (off < best)
         {
-            best = off;
-            at = c;
+            best   = off;
+            at     = c;
             normal = n;
-            tri = static_cast<int>(i);
+            tri    = static_cast<int>(i);
         }
     }
-    if(best >= 24.f)
+    if (best >= 24.f)
     {
         tri = -1;
     }
@@ -1154,18 +1194,18 @@ struct SurfacePoint
 void facingPoints(const Surface& s, const glm::vec3& from, int count, za::Vector<SurfacePoint>& out)
 {
     const za::SizeT n = s.tris.size() / 3;
-    if(!n)
+    if (!n)
     {
         return;
     }
-    for(int tries = 0; tries < count * 12 && static_cast<int>(out.size()) < count; tries++)
+    for (int tries = 0; tries < count * 12 && static_cast<int>(out.size()) < count; tries++)
     {
         const za::SizeT i = za::min(n - 1, static_cast<za::SizeT>(vrand::xorshift01(rng) * static_cast<float>(n))) * 3;
         const glm::vec3 c = (s.tris[i] + s.tris[i + 1] + s.tris[i + 2]) / 3.f;
         const glm::vec3 nrm = outward(s.tris[i], s.tris[i + 1], s.tris[i + 2]);
-        const glm::vec3 to = from - c;
-        const float d = glm::length(to);
-        if(d < 1e-3f || glm::dot(nrm, to / d) < 0.25f)
+        const glm::vec3 to  = from - c;
+        const float     d   = glm::length(to);
+        if (d < 1e-3f || glm::dot(nrm, to / d) < 0.25f)
         {
             continue;
         }
@@ -1178,7 +1218,7 @@ void facingPoints(const Surface& s, const glm::vec3& from, int count, za::Vector
 // round them as they are posed -- the torso and the legs round the pelvis, each forearm from the elbow to the wrist,
 // each hand past the wrist (vr_selfshot.cpp: the same your own shots meet) -- and the first one the blow's line goes into.
 
-using Capsule = selfshot::Capsule;
+using Capsule        = selfshot::Capsule;
 using PlayerCapsules = selfshot::Capsules;
 
 PlayerCapsules playerCapsules(entity_t* const own[3])
@@ -1192,13 +1232,13 @@ PlayerCapsules copyCapsules(entity_t* const copy[3])
     return selfshot::buildCopy(copy);
 }
 
-// Each other player's copy's wounds (syncfix5): kept on him and on his dead body, forgotten when he lives again (his copy
-// drawn living after his dead body) or leaves; there is no health of his here to heal them by.
+// Each other player's copy's wounds (syncfix5): kept on him and on his dead body, forgotten when he lives again (his
+// copy drawn living after his dead body) or leaves; there is no health of his here to heal them by.
 struct CopyWounds
 {
     entity_t* ents[3]{};
-    bool painted{false};
-    bool doll{false};
+    bool      painted{false};
+    bool      doll{false};
 };
 // (splitsync: by seat, each seat's copies of the others and, seats 2-4, its own body and hands: copyOf)
 CopyWounds copyWounds[MAX_SPLITSEATS][MAX_SCOREBOARD + 1]; // seat-shared: every seat's, indexed by seat (the effects: phase 7)
@@ -1220,22 +1260,29 @@ using geom::closestOnSegment;
 
 // The first capsule the line through `org` going `dir` goes into (`from` to `to` units along it, `step` apart): where,
 // its normal there, and its part (selfshot::Part).
-bool strikeCapsules(za::Span<const Capsule> caps, const glm::vec3& org, const glm::vec3& dir, glm::vec3& at, glm::vec3& normal,
-    float from = -48.f, float to = 48.f, float step = 0.4f, int* part = nullptr)
+bool strikeCapsules(za::Span<const Capsule> caps,
+                    const glm::vec3&        org,
+                    const glm::vec3&        dir,
+                    glm::vec3&              at,
+                    glm::vec3&              normal,
+                    float                   from = -48.f,
+                    float                   to   = 48.f,
+                    float                   step = 0.4f,
+                    int*                    part = nullptr)
 {
-    for(float s = from; s <= to; s += step)
+    for (float s = from; s <= to; s += step)
     {
         const glm::vec3 p = org + dir * s;
-        for(const Capsule& c : caps)
+        for (const Capsule& c : caps)
         {
             const glm::vec3 q = closestOnSegment(p, c.a, c.b);
             const glm::vec3 d = p - q;
-            const float l = glm::length(d);
-            if(l < c.r)
+            const float     l = glm::length(d);
+            if (l < c.r)
             {
-                at = p;
+                at     = p;
                 normal = l > 1e-4f ? d / l : -dir;
-                if(part)
+                if (part)
                 {
                     *part = c.part;
                 }
@@ -1249,34 +1296,38 @@ bool strikeCapsules(za::Span<const Capsule> caps, const glm::vec3& org, const gl
 // A self-hit's wound (Event::precise: your own shot, vr_selfshot): at its point exactly, on the part it struck -- the
 // line from just before the point to a little past it, finely, no spread nor jitter nor the body's room-scale shift.
 // False when nothing drawn is there now (painted as any other hit then).
-bool strikePrecise(za::Span<const Capsule> caps, const glm::vec3& org, const glm::vec3& dir, glm::vec3& at, glm::vec3& normal,
-    int* partOut = nullptr)
+bool strikePrecise(za::Span<const Capsule> caps,
+                   const glm::vec3&        org,
+                   const glm::vec3&        dir,
+                   glm::vec3&              at,
+                   glm::vec3&              normal,
+                   int*                    partOut = nullptr)
 {
-    int part = -1;
+    int             part   = -1;
     constexpr float before = 2.f;
-    if(!strikeCapsules(caps, org, dir, at, normal, -before, 4.f, 0.05f, &part))
+    if (!strikeCapsules(caps, org, dir, at, normal, -before, 4.f, 0.05f, &part))
     {
         return false;
     }
-    if(glm::distance(at, org - dir * before) < 1e-3f)
+    if (glm::distance(at, org - dir * before) < 1e-3f)
     {
         at = org; // (already inside where the line starts: it started inside, a muzzle pressed into you)
     }
     selfshot::notePreciseWound(glm::distance(at, org), part);
-    if(partOut)
+    if (partOut)
     {
         *partOut = part;
     }
     return true;
 }
 
-// The first point a wound on you struck (wound(): your body's target), for your own gore (vr_playergore.cpp: its stream,
-// drips and splash from where it is painted); handed over once its event is painted (apply).
+// The first point a wound on you struck (wound(): your body's target), for your own gore (vr_playergore.cpp: its
+// stream, drips and splash from where it is painted); handed over once its event is painted (apply).
 struct OwnStruck
 {
-    bool have{false};
+    bool      have{false};
     glm::vec3 at{0.f}, normal{0.f}, way{0.f};
-    int part{-1};
+    int       part{-1};
 };
 OwnStruck ownStruck;
 
@@ -1286,8 +1337,8 @@ OwnStruck ownStruck;
 struct Target
 {
     entity_t* ent{nullptr};
-    int num{-1};     // its entity number (cl_entities), -1: the player's own body or hand
-    bool view{false};
+    int       num{-1}; // its entity number (cl_entities), -1: the player's own body or hand
+    bool      view{false};
     bool copy{false}; // another player's copy's body or hand (syncfix5): placed by capsules as yours, in a pooled mask
     const PlayerCapsules* capsules{nullptr}; // the player's (or the copy's): where blows meet it
     glm::vec3 shift{0.f}; // the player's: where the body is drawn off the player's box (room-scale), added to the blow
@@ -1297,12 +1348,12 @@ struct Target
 // within 15 s): that blood in the water, a cloud there once a second (vr_water_blood), less the longer since.
 void bloodInWater(Mask& m, const glm::vec3& surface)
 {
-    if(cl.time - m.bloodCloud < 1.0 && cl.time >= m.bloodCloud)
+    if (cl.time - m.bloodCloud < 1.0 && cl.time >= m.bloodCloud)
     {
         return;
     }
     const float since = static_cast<float>(cl.time - m.bled);
-    if(since < 0.f || since >= 15.f)
+    if (since < 0.f || since >= 15.f)
     {
         return;
     }
@@ -1313,7 +1364,7 @@ void bloodInWater(Mask& m, const glm::vec3& surface)
 void onLiquid(Mask& m, const Event& ev)
 {
     m.waterline = ev.org.z;
-    m.liquid = ev.extra == 1 ? 1 : 0;
+    m.liquid    = ev.extra == 1 ? 1 : 0;
 }
 
 // The body and its hands are distinct models but one skin surface. Paint the very same world-space splats on
@@ -1325,14 +1376,14 @@ void bridgeOwnWound(entity_t* source, const za::Vector<Splat>& splats)
 {
     entity_t* own[3]{};
     view::woundTargets(own);
-    for(entity_t* e : own)
+    for (entity_t* e : own)
     {
-        if(!e || e == source)
+        if (!e || e == source)
         {
             continue;
         }
         const int layer = acquire(e, true, true);
-        if(layer >= 0)
+        if (layer >= 0)
         {
             paint(layer, e, splats);
         }
@@ -1346,146 +1397,181 @@ namespace
 void dentOnly(const Target& t, const Event& ev)
 {
     Surface surf;
-    if(!vr_dummy_dents.value || t.view || !surfaceOf(*t.ent, t.num, surf))
+    if (!vr_dummy_dents.value || t.view || !surfaceOf(*t.ent, t.num, surf))
     {
         return;
     }
     const glm::vec3 dir = glm::length(ev.dir) > 0.1f ? glm::normalize(ev.dir) : glm::vec3{0.f, 0.f, -1.f};
-    if(ev.kind == KindBlast)
+    if (ev.kind == KindBlast)
     {
         dents::struck(t.ent, surf.tris, ev.org, glm::vec3{0.f}, dir, dents::kindBlast, static_cast<float>(ev.amount));
         return;
     }
-    if(ev.kind != KindShot && ev.kind != KindNail && ev.kind != KindMelee)
+    if (ev.kind != KindShot && ev.kind != KindNail && ev.kind != KindMelee)
     {
         return;
     }
     glm::vec3 at, n;
-    if(strike(surf, ev.org, dir, at, n))
+    if (strike(surf, ev.org, dir, at, n))
     {
         const bool blunt = ev.kind == KindMelee && ev.extra == 1;
-        dents::struck(t.ent, surf.tris, at, n, dir, blunt ? dents::kindBlunt : ev.kind,
-            static_cast<float>(ev.amount) / static_cast<float>(ev.kind == KindShot ? za::max(1, ev.extra) : 1));
+        dents::struck(t.ent,
+                      surf.tris,
+                      at,
+                      n,
+                      dir,
+                      blunt ? dents::kindBlunt : ev.kind,
+                      static_cast<float>(ev.amount) / static_cast<float>(ev.kind == KindShot ? za::max(1, ev.extra) : 1));
     }
 }
 
 void wound(const Target& t, const Event& ev)
 {
-    if(ev.clean)
+    if (ev.clean)
     {
         dentOnly(t, ev);
         return;
     }
     const int layer = acquire(t.ent, t.view, true);
-    if(layer < 0)
+    if (layer < 0)
     {
         return;
     }
-    Mask& m = masks[static_cast<za::SizeT>(layer)];
+    Mask&              m      = masks[static_cast<za::SizeT>(layer)];
     za::Vector<Splat>& splats = scratch.splats;
     splats.clear();
     const glm::vec3 dir = glm::length(ev.dir) > 0.1f ? glm::normalize(ev.dir) : glm::vec3{0.f, 0.f, -1.f};
 
-    Surface surf;
+    Surface    surf;
     const bool jointed = t.view || t.copy; // (a player's body and hands, yours or another's copy: no triangles here)
-    const bool mesh = !jointed && surfaceOf(*t.ent, t.num, surf);
+    const bool mesh    = !jointed && surfaceOf(*t.ent, t.num, surf);
 
     // A blow at a point: where it meets the model (its triangles), else (the player's jointed body and hands) as it
     // goes, over what faces it within its radius of its line.
     // The player's own are seen close: smaller wounds; the hands' smaller still (a hand is a few units across).
-    const float own = !jointed ? 1.f : modelmeta::has(t.ent->model, modelmeta::Trait::Hand) ? 0.65f : 0.75f;
-    const auto blow = [&](const glm::vec3& org, const glm::vec3& way, int kind, const glm::vec4& what, float scale) {
+    const float own  = !jointed ? 1.f : modelmeta::has(t.ent->model, modelmeta::Trait::Hand) ? 0.65f : 0.75f;
+    const auto  blow = [&](const glm::vec3& org, const glm::vec3& way, int kind, const glm::vec4& what, float scale)
+    {
         const bool blunt = kind == KindMelee && ev.kind == KindMelee && ev.extra == 1; // (QC vr_wounds.qc VR_Wound_Hit)
-        WoundSize ws = woundSize(kind, ev.amount, blunt);
+        WoundSize  ws    = woundSize(kind, ev.amount, blunt);
         ws.run *= own;
         const float r = ws.r * scale * own;
-        glm::vec3 at, n;
-        if(mesh)
+        glm::vec3   at, n;
+        if (mesh)
         {
-            if(!strike(surf, org, way, at, n))
+            if (!strike(surf, org, way, at, n))
             {
                 return;
             }
             splats.pushBack(woundSplat(at, r, n, way, ws.stretch, r * 0.9f + 1.f, -0.25f, ws.run, what));
-            if(ev.kind == KindShot || ev.kind == KindNail || ev.kind == KindMelee) // the flesh dented (vr_dents.cpp)
+            if (ev.kind == KindShot || ev.kind == KindNail || ev.kind == KindMelee) // the flesh dented (vr_dents.cpp)
             {
-                dents::struck(t.ent, surf.tris, at, n, way, blunt ? dents::kindBlunt : kind,
-                    static_cast<float>(ev.amount) / static_cast<float>(ev.kind == KindShot ? za::max(1, ev.extra) : 1));
+                dents::struck(t.ent,
+                              surf.tris,
+                              at,
+                              n,
+                              way,
+                              blunt ? dents::kindBlunt : kind,
+                              static_cast<float>(ev.amount) /
+                                  static_cast<float>(ev.kind == KindShot ? za::max(1, ev.extra) : 1));
             }
         }
-        else if(jointed && t.capsules)
+        else if (jointed && t.capsules)
         {
             // Your own shot: where it struck (strikePrecise). Else not struck where the jitter put it: a little nearer
             // the line's middle, a few times.
-            int part = -1;
+            int  part   = -1;
             bool struck = ev.precise && strikePrecise(*t.capsules, org, way, at, n, &part);
-            for(int i = 0; i < 6 && !struck; i++)
+            for (int i = 0; i < 6 && !struck; i++)
             {
-                struck = strikeCapsules(*t.capsules, org + t.shift + (i ? glm::vec3{vrand::xorshiftRange(rng, -6.f, 6.f), vrand::xorshiftRange(rng, -6.f, 6.f), vrand::xorshiftRange(rng, -8.f, 8.f)} : glm::vec3{0.f}), way, at, n, -48.f, 48.f, 0.4f, &part);
+                struck = strikeCapsules(*t.capsules,
+                                        org + t.shift +
+                                            (i ? glm::vec3{vrand::xorshiftRange(rng, -6.f, 6.f),
+                                                           vrand::xorshiftRange(rng, -6.f, 6.f),
+                                                           vrand::xorshiftRange(rng, -8.f, 8.f)}
+                                               : glm::vec3{0.f}),
+                                        way,
+                                        at,
+                                        n,
+                                        -48.f,
+                                        48.f,
+                                        0.4f,
+                                        &part);
             }
-            if(!struck)
+            if (!struck)
             {
                 return;
             }
-            if(!ownStruck.have && (t.view || t.copy))
+            if (!ownStruck.have && (t.view || t.copy))
             {
                 ownStruck = OwnStruck{true, at, n, way, part};
             }
             // (the capsules are round, the body flatter: reach in to its surface under the point, facing it)
             splats.pushBack(woundSplat(at, r, n, way, ws.stretch, r * 0.9f + 6.f, 0.f, ws.run, what));
         }
-        if(vr_wounds_debug.value)
+        if (vr_wounds_debug.value)
         {
-            Con_Printf("wounds: kind %d on %s (layer %d): %s at %.1f %.1f %.1f r %.1f\n", kind, t.ent->model->name,
-                layer, "struck", at.x, at.y, at.z, r);
+            Con_Printf("wounds: kind %d on %s (layer %d): %s at %.1f %.1f %.1f r %.1f\n",
+                       kind,
+                       t.ent->model->name,
+                       layer,
+                       "struck",
+                       at.x,
+                       at.y,
+                       at.z,
+                       r);
         }
     };
     // The player's: spread over the body (the server's point is the box's middle, not where it struck).
-    const auto spread = [&](const glm::vec3& org, const glm::vec3& way) {
-        if(!jointed || ev.precise) // (your own shot's point is where it struck)
+    const auto spread = [&](const glm::vec3& org, const glm::vec3& way)
+    {
+        if (!jointed || ev.precise) // (your own shot's point is where it struck)
         {
             return org;
         }
-        glm::vec3 side = glm::cross(way, glm::vec3{0.f, 0.f, 1.f});
-        side = glm::length(side) > 0.1f ? glm::normalize(side) : glm::vec3{1.f, 0.f, 0.f};
+        glm::vec3 side     = glm::cross(way, glm::vec3{0.f, 0.f, 1.f});
+        side               = glm::length(side) > 0.1f ? glm::normalize(side) : glm::vec3{1.f, 0.f, 0.f};
         const glm::vec3 up = glm::normalize(glm::cross(side, way));
-        return org + side * vrand::xorshiftRange(rng, -7.f, 7.f) + up * vrand::xorshiftRange(rng, -6.f, 20.f); // the box's middle is the pelvis: more on the chest
+        return org + side * vrand::xorshiftRange(rng, -7.f, 7.f) +
+               up * vrand::xorshiftRange(rng, -6.f, 20.f); // the box's middle is the pelvis: more on the chest
     };
 
-    switch(ev.kind)
+    switch (ev.kind)
     {
         case KindShot:
         {
             const int pellets = za::max(1, ev.extra);
-            for(int i = 0; i < pellets; i++)
+            for (int i = 0; i < pellets; i++)
             {
                 blow(spread(ev.org, dir), dir, KindShot, paintBlood, 1.f);
             }
             break;
         }
         case KindNail:
-        case KindMelee: blow(spread(ev.org, dir), dir, ev.kind, paintBlood, 1.f); break;
+        case KindMelee:
+            blow(spread(ev.org, dir), dir, ev.kind, paintBlood, 1.f);
+            break;
         case KindZap:
         case KindBurn:
         {
-            const bool zap = ev.kind == KindZap;
-            const float r = ((zap ? 3.f : 4.f) + za::min(static_cast<float>(ev.amount), 60.f) * 0.08f) * own;
+            const bool      zap = ev.kind == KindZap;
+            const float     r   = ((zap ? 3.f : 4.f) + za::min(static_cast<float>(ev.amount), 60.f) * 0.08f) * own;
             const glm::vec3 org = spread(ev.org, dir);
-            glm::vec3 at, n;
-            const bool struck =
-                mesh ? strike(surf, org, dir, at, n) :
-                       (t.capsules && ((ev.precise && strikePrecise(*t.capsules, org, dir, at, n)) ||
-                                          strikeCapsules(*t.capsules, org + t.shift, dir, at, n)));
-            if(vr_wounds_debug.value)
+            glm::vec3       at, n;
+            const bool struck = mesh ? strike(surf, org, dir, at, n)
+                                     : (t.capsules && ((ev.precise && strikePrecise(*t.capsules, org, dir, at, n)) ||
+                                                       strikeCapsules(*t.capsules, org + t.shift, dir, at, n)));
+            if (vr_wounds_debug.value)
             {
                 Con_Printf("wounds: burn kind %d on %s: %s\n", ev.kind, t.ent->model->name, struck ? "struck" : "missed");
             }
-            if(!struck)
+            if (!struck)
             {
                 break;
             }
-            splats.pushBack(burnSplat(at, r, r * 0.25f, n, false, 0.1f, glm::vec4{0.f, zap ? 0.8f : 0.9f, 0.f, zap ? 0.6f : 0.9f}));
-            if(!zap && ev.extra != 1) // a small wound under it (extra 1: a fire's flame, a burn alone: QC vr_burning.qc)
+            splats.pushBack(
+                burnSplat(at, r, r * 0.25f, n, false, 0.1f, glm::vec4{0.f, zap ? 0.8f : 0.9f, 0.f, zap ? 0.6f : 0.9f}));
+            if (!zap && ev.extra != 1) // a small wound under it (extra 1: a fire's flame, a burn alone: QC vr_burning.qc)
             {
                 blow(org, dir, KindNail, paintBlood, 0.6f);
             }
@@ -1497,9 +1583,9 @@ void wound(const Target& t, const Event& ev)
             const glm::vec3 centre = ev.org + t.shift;
             // Scorched on the side facing it: fully a little past the nearest of it, fading a hand's width on.
             float nearest = 1e30f;
-            if(mesh)
+            if (mesh)
             {
-                for(const glm::vec3& p : surf.tris)
+                for (const glm::vec3& p : surf.tris)
                 {
                     nearest = za::min(nearest, glm::distance(centre, p));
                 }
@@ -1508,31 +1594,43 @@ void wound(const Target& t, const Event& ev)
             {
                 nearest = za::max(0.f, glm::distance(centre, geom::vec(t.ent->origin)) - 10.f);
             }
-            const float a = za::min(static_cast<float>(ev.amount), 120.f);
+            const float a     = za::min(static_cast<float>(ev.amount), 120.f);
             const float char_ = za::clamp(a / 120.f, 0.3f, 0.75f);
-            splats.pushBack(burnSplat(centre, nearest + 14.f + a * 0.12f, nearest + 3.f + a * 0.05f, glm::vec3{0.f}, true, 0.05f,
-                glm::vec4{0.f, char_, 0.f, char_ * 0.8f}));
-            m.hotLeft = coolTime;
+            splats.pushBack(burnSplat(centre,
+                                      nearest + 14.f + a * 0.12f,
+                                      nearest + 3.f + a * 0.05f,
+                                      glm::vec3{0.f},
+                                      true,
+                                      0.05f,
+                                      glm::vec4{0.f, char_, 0.f, char_ * 0.8f}));
+            m.hotLeft        = coolTime;
             const int bleeds = za::clamp(ev.amount / 14, 1, 7);
-            if(mesh)
+            if (mesh)
             {
                 za::Vector<SurfacePoint> pts;
                 facingPoints(surf, centre, bleeds, pts);
                 dents::struck(t.ent, surf.tris, centre, glm::vec3{0.f}, dir, dents::kindBlast, static_cast<float>(ev.amount)); // its crater
                 int bleedDents = 0;
-                for(const auto& [p, n] : pts)
+                for (const auto& [p, n] : pts)
                 {
                     const WoundSize ws = woundSize(KindNail, ev.amount / 3);
-                    splats.pushBack(woundSplat(p, ws.r, n, glm::normalize(p - centre), 1.f, ws.r + 1.f, -0.25f, ws.run, paintBlood));
-                    if(bleedDents++ < 2) // and a couple of lesser ones round it
+                    splats.pushBack(
+                        woundSplat(p, ws.r, n, glm::normalize(p - centre), 1.f, ws.r + 1.f, -0.25f, ws.run, paintBlood));
+                    if (bleedDents++ < 2) // and a couple of lesser ones round it
                     {
-                        dents::struck(t.ent, surf.tris, p, n, glm::normalize(p - centre), dents::kindBlastBleed, static_cast<float>(ev.amount) / 3.f);
+                        dents::struck(t.ent,
+                                      surf.tris,
+                                      p,
+                                      n,
+                                      glm::normalize(p - centre),
+                                      dents::kindBlastBleed,
+                                      static_cast<float>(ev.amount) / 3.f);
                     }
                 }
             }
             else
             {
-                for(int i = 0; i < bleeds; i++)
+                for (int i = 0; i < bleeds; i++)
                 {
                     blow(spread(ev.org, dir), dir, KindNail, paintBlood, 1.f);
                 }
@@ -1543,40 +1641,44 @@ void wound(const Target& t, const Event& ev)
             splats.pushBack(liquidSplat(ev.org.z, 14.f, 0.4f, glm::vec4{0.f, 0.9f, 0.f, 0.9f}));
             m.hotLeft = coolTime;
             break;
-        case KindSlime: splats.pushBack(liquidSplat(ev.org.z, 20.f, 0.5f, glm::vec4{0.f, 0.6f, 0.f, 0.f})); break;
+        case KindSlime:
+            splats.pushBack(liquidSplat(ev.org.z, 20.f, 0.5f, glm::vec4{0.f, 0.6f, 0.f, 0.f}));
+            break;
         case KindLiquid:
-            if(ev.extra == 2) // lava: nothing wet (its burns come with its damage)
+            if (ev.extra == 2) // lava: nothing wet (its burns come with its damage)
             {
                 break;
             }
             splats.pushBack(liquidSplat(ev.org.z, 30.f, 0.f, glm::vec4{0.f, 0.f, 1.f, 0.f}));
             bloodInWater(m, ev.org);
-            if(vr_wounds_wet.value)
+            if (vr_wounds_wet.value)
             {
                 m.wetLeft = dryTime();
                 onLiquid(m, ev);
             }
             break;
-        default: break;
+        default:
+            break;
     }
 
-    if(bloodOnly)
+    if (bloodOnly)
     {
-        for(Splat& s : splats)
+        for (Splat& s : splats)
         {
             s.v[2] = glm::vec4{s.v[2].r * bloodShare, 0.f, 0.f, 0.f};
         }
     }
-    splats.erase(za::removeIf(splats.begin(), splats.end(), [](const Splat& s) { return !paintsAnything(s); }), splats.end());
+    splats.erase(za::removeIf(splats.begin(), splats.end(), [](const Splat& s) { return !paintsAnything(s); }),
+                 splats.end());
     paint(layer, t.ent, splats);
-    if(t.view)
+    if (t.view)
     {
         bridgeOwnWound(t.ent, splats);
     }
 }
 
 void logPlayerWound(const Event& ev); // (below: the player's wounds, to re-open after a wash)
-void park(int layer); // (below: blood on you and your gear)
+void park(int layer);                 // (below: blood on you and your gear)
 void splashFrom(const Event& ev);
 void hurtSpread(const Event& ev);
 
@@ -1586,21 +1688,21 @@ namespace detail
 {
 
 // splitsync (his items 9, 10): seats 2-4 draw their own client's entities (their copies of the other players, their own
-// body and hands, the monsters as each has them), so each event is painted on those too, in masks of their own, with the
-// draws seat 1's take (`rng` as it is now: the same wound). The paint alone: the gore, the blood thrown onto you, healing
-// and re-opening stay seat 1's (shared memories, or its own body's); a seat 2-4's own body takes its wounds as a copy
-// does (a pooled mask: the fine masks are seat 1's body's), forgotten when its player lives again (copyLives).
+// body and hands, the monsters as each has them), so each event is painted on those too, in masks of their own, with
+// the draws seat 1's take (`rng` as it is now: the same wound). The paint alone: the gore, the blood thrown onto you,
+// healing and re-opening stay seat 1's (shared memories, or its own body's); a seat 2-4's own body takes its wounds as
+// a copy does (a pooled mask: the fine masks are seat 1's body's), forgotten when its player lives again (copyLives).
 // splitfix3 (his item 1, 2026-11-30: "they do not match positions and shapes"): another seat's player is drawn in this
 // seat as a copy, which had a mask of its own, painted on the copy as posed here (its capsules, its pose, the pool's
 // chunky mask, no side of its own: a leg's wound on both legs) while his own seat painted his own body (its fine mask,
 // one a side). Every seat now draws a local player with his own seat's masks: the copy's body and hands read the masks
-// of that seat's own body and hands (aliasMask), the same texels in every tile. The copy is still painted (its gore, and
-// drawn by its own mask while his own seat draws no body).
+// of that seat's own body and hands (aliasMask), the same texels in every tile. The copy is still painted (its gore,
+// and drawn by its own mask while his own seat draws no body).
 struct SharedMask
 {
     const entity_t* own{nullptr}; // his seat's own body or hand
-    int num{0};                   // his entity
-    int seat{-1};                 // his seat
+    int             num{0};       // his entity
+    int             seat{-1};     // his seat
 };
 ankerl::unordered_dense::map<const entity_t*, SharedMask> sharedMasks; // seat-shared: keyed by each seat's own copy entities
 
@@ -1608,7 +1710,7 @@ ankerl::unordered_dense::map<const entity_t*, SharedMask> sharedMasks; // seat-s
 void shareCopy(const int s, const int num, entity_t* const copy[3])
 {
     const int owner = seat::seatOfPlayer(num);
-    if(owner < 0 || owner == s)
+    if (owner < 0 || owner == s)
     {
         return;
     }
@@ -1617,9 +1719,9 @@ void shareCopy(const int s, const int num, entity_t* const copy[3])
         const seat::Scope in(seat::at(owner));
         view::woundTargets(own);
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
-        if(copy[i] && own[i] && sameLayout(copy[i]->model, own[i]->model))
+        if (copy[i] && own[i] && sameLayout(copy[i]->model, own[i]->model))
         {
             sharedMasks[copy[i]] = SharedMask{own[i], num, owner};
         }
@@ -1629,74 +1731,77 @@ void shareCopy(const int s, const int num, entity_t* const copy[3])
 // The mask `key` (a copy of a local player) is drawn with: his own seat's (shareCopy), -1 none.
 [[nodiscard]] int sharedMask(const entity_t* key)
 {
-    if(sharedMasks.empty())
+    if (sharedMasks.empty())
     {
         return -1;
     }
     const auto it = sharedMasks.find(key);
-    if(it == sharedMasks.end() || seat::seatOfPlayer(it->second.num) != it->second.seat)
+    if (it == sharedMasks.end() || seat::seatOfPlayer(it->second.num) != it->second.seat)
     {
         return -1;
     }
     const auto own = maskOf.find(it->second.own);
-    return own != maskOf.end() && sameLayout(masks[static_cast<za::SizeT>(own->second)].model, key->model) ? own->second : -1;
+    return own != maskOf.end() && sameLayout(masks[static_cast<za::SizeT>(own->second)].model, key->model)
+               ? own->second
+               : -1;
 }
 
 void otherSeats(const Event& ev)
 {
-    if(bloodOnly || ev.kind == KindWeaponGone)
+    if (bloodOnly || ev.kind == KindWeaponGone)
     {
         return;
     }
-    const za::U32 seed = rng;
+    const za::U32   seed = rng;
     const OwnStruck keep = ownStruck;
-    for(int s = 1; s < MAX_SPLITSEATS; s++)
+    for (int s = 1; s < MAX_SPLITSEATS; s++)
     {
-        if(!seatDrawn(s))
+        if (!seatDrawn(s))
         {
             continue;
         }
         const seat::Scope in(seat::at(s));
-        if(ev.kind == KindClear)
+        if (ev.kind == KindClear)
         {
             const auto it = ev.num > 0 && ev.num < cl_max_edicts ? maskOf.find(&cl_entities[ev.num]) : maskOf.end();
-            if(it != maskOf.end() && !masks[static_cast<za::SizeT>(it->second)].view && !masks[static_cast<za::SizeT>(it->second)].weapon)
+            if (it != maskOf.end() && !masks[static_cast<za::SizeT>(it->second)].view &&
+                !masks[static_cast<za::SizeT>(it->second)].weapon)
             {
                 freeMask(it->second);
             }
             continue;
         }
-        if(ev.num <= 0 || ev.num >= cl.num_entities)
+        if (ev.num <= 0 || ev.num >= cl.num_entities)
         {
             continue;
         }
-        entity_t* ents[3]{};
-        bool doll = false;
-        const bool own = ev.num == cl.viewentity;
-        if(own)
+        entity_t*  ents[3]{};
+        bool       doll = false;
+        const bool own  = ev.num == cl.viewentity;
+        if (own)
         {
             view::woundTargets(ents);
         }
-        const bool player = own ? (ents[0] || ents[1] || ents[2])
-                                : mpavatar::woundTargets(ev.num, ents, doll) && (ents[0] || ents[1] || ents[2]);
-        Target targets[3];
-        int count = 0;
+        const bool     player = own ? (ents[0] || ents[1] || ents[2])
+                                    : mpavatar::woundTargets(ev.num, ents, doll) && (ents[0] || ents[1] || ents[2]);
+        Target         targets[3];
+        int            count = 0;
         PlayerCapsules caps;
-        if(player)
+        if (player)
         {
-            caps = own ? playerCapsules(ents) : copyCapsules(ents);
+            caps               = own ? playerCapsules(ents) : copyCapsules(ents);
             const entity_t& pl = cl_entities[ev.num];
-            CopyWounds& cw = copyOf(ev.num);
-            for(int i = 0; i < 3; i++)
+            CopyWounds&     cw = copyOf(ev.num);
+            for (int i = 0; i < 3; i++)
             {
-                if(entity_t* e = ents[i])
+                if (entity_t* e = ents[i])
                 {
-                    Target& t = targets[count++];
-                    t.ent = e;
-                    t.num = ev.num;
-                    t.copy = true;
+                    Target& t  = targets[count++];
+                    t.ent      = e;
+                    t.num      = ev.num;
+                    t.copy     = true;
                     t.capsules = &caps;
-                    if(ents[0])
+                    if (ents[0])
                     {
                         t.shift = glm::vec3{ents[0]->origin[0] - pl.origin[0], ents[0]->origin[1] - pl.origin[1], 0.f};
                     }
@@ -1704,7 +1809,7 @@ void otherSeats(const Event& ev)
                 }
             }
             cw.painted = true;
-            if(!own)
+            if (!own)
             {
                 shareCopy(s, ev.num, ents);
             }
@@ -1712,43 +1817,44 @@ void otherSeats(const Event& ev)
         else
         {
             entity_t& e = cl_entities[ev.num];
-            if(e.model && e.model->type == mod_alias && e.msgtime >= cl.mtime[1] - 0.2)
+            if (e.model && e.model->type == mod_alias && e.msgtime >= cl.mtime[1] - 0.2)
             {
                 targets[count++] = Target{&e, ev.num, false, false, nullptr, glm::vec3{0.f}};
             }
         }
-        for(int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++)
         {
             rng = seed;
             wound(targets[i], ev);
         }
     }
-    rng = seed;
+    rng       = seed;
     ownStruck = keep;
 }
 
 void apply(const Event& ev)
 {
-    if(ev.seed != 0u)
+    if (ev.seed != 0u)
     {
         rng = ev.seed; // (splitfix3: the message's own draws: the same wound on every seat and client, re-opened too)
     }
     otherSeats(ev); // (splitsync: seats 2-4's own entities; seat 1's below, its draws the same)
-    if(ev.kind == KindClear)
+    if (ev.kind == KindClear)
     {
         // Removed on the server: its mask freed (a new entity in the slot, with the same model, starts clean).
-        if(ev.num > 0 && ev.num < cl_max_edicts)
+        if (ev.num > 0 && ev.num < cl_max_edicts)
         {
             dents::forget(&cl_entities[ev.num]); // its flesh dents too (vr_dents.cpp)
             drips::forget(&cl_entities[ev.num]); // and its wetness (the wet coat's shine: wetCoat)
-            if(const auto it = maskOf.find(&cl_entities[ev.num]); it != maskOf.end() && !masks[static_cast<za::SizeT>(it->second)].view)
+            if (const auto it = maskOf.find(&cl_entities[ev.num]);
+                it != maskOf.end() && !masks[static_cast<za::SizeT>(it->second)].view)
             {
                 const bool weapon = masks[static_cast<za::SizeT>(it->second)].weapon != 0;
-                if(vr_wounds_debug.value)
+                if (vr_wounds_debug.value)
                 {
                     Con_Printf("wounds: entity %d removed, its mask %s\n", ev.num, weapon ? "kept for its weapon" : "freed");
                 }
-                if(weapon) // a bloody weapon taken into a hand: its blood goes with it (gearFrame)
+                if (weapon) // a bloody weapon taken into a hand: its blood goes with it (gearFrame)
                 {
                     park(it->second);
                 }
@@ -1760,11 +1866,11 @@ void apply(const Event& ev)
         }
         return;
     }
-    if(ev.kind == KindWeaponGone) // the weapon is gone (nothing has it on the server): its blood with it
+    if (ev.kind == KindWeaponGone) // the weapon is gone (nothing has it on the server): its blood with it
     {
-        if(const auto it = maskOfWeapon.find(ev.num); it != maskOfWeapon.end())
+        if (const auto it = maskOfWeapon.find(ev.num); it != maskOfWeapon.end())
         {
-            if(vr_wounds_debug.value)
+            if (vr_wounds_debug.value)
             {
                 Con_Printf("wounds: weapon #%d gone, its mask freed\n", ev.num);
             }
@@ -1772,75 +1878,92 @@ void apply(const Event& ev)
         }
         return;
     }
-    if(vr_wounds_debug.value)
+    if (vr_wounds_debug.value)
     {
-        Con_Printf("wounds: event kind %d on entity %d%s, amount %d, extra %d, at %.1f %.1f %.1f going %.2f %.2f %.2f\n", ev.kind,
-            ev.num, ev.num == cl.viewentity ? " (you)" : "", ev.amount, ev.extra, ev.org.x, ev.org.y, ev.org.z, ev.dir.x, ev.dir.y, ev.dir.z);
+        Con_Printf("wounds: event kind %d on entity %d%s, amount %d, extra %d, at %.1f %.1f %.1f going %.2f %.2f %.2f\n",
+                   ev.kind,
+                   ev.num,
+                   ev.num == cl.viewentity ? " (you)" : "",
+                   ev.amount,
+                   ev.extra,
+                   ev.org.x,
+                   ev.org.y,
+                   ev.org.z,
+                   ev.dir.x,
+                   ev.dir.y,
+                   ev.dir.z);
     }
     PlayerCapsules caps;
-    Target targets[3];
-    int count = 0;
-    entity_t* copy[3]{};
-    bool copyDoll = false;
-    const bool onCopy = ev.num != cl.viewentity && mpavatar::woundTargets(ev.num, copy, copyDoll) &&
-                        (copy[0] || copy[1] || copy[2]);
-    if(ev.num == cl.viewentity)
+    Target         targets[3];
+    int            count = 0;
+    entity_t*      copy[3]{};
+    bool           copyDoll = false;
+    const bool     onCopy   = ev.num != cl.viewentity && mpavatar::woundTargets(ev.num, copy, copyDoll) &&
+                              (copy[0] || copy[1] || copy[2]);
+    if (ev.num == cl.viewentity)
     {
         logPlayerWound(ev);
         // The player: its own body and jointed hands, as drawn.
         entity_t* own[3]{};
         view::woundTargets(own);
         caps = playerCapsules(own);
-        if(ev.kind == KindLiquid && ev.extra != 2 && vr_wounds_wet.value) // a hand under the surface: what it holds wet too
+        if (ev.kind == KindLiquid && ev.extra != 2 && vr_wounds_wet.value) // a hand under the surface: what it holds wet too
         {
-            for(int hand = 0; hand < 2; hand++)
+            for (int hand = 0; hand < 2; hand++)
             {
-                if(own[1 + hand] && own[1 + hand]->origin[2] < ev.org.z)
+                if (own[1 + hand] && own[1 + hand]->origin[2] < ev.org.z)
                 {
                     handWetLeft[hand] = dryTime();
                 }
             }
         }
-        if(vr_wounds_debug.value >= 2)
+        if (vr_wounds_debug.value >= 2)
         {
-            for(const Capsule& c : caps)
+            for (const Capsule& c : caps)
             {
-                Con_Printf("wounds: capsule %.1f %.1f %.1f - %.1f %.1f %.1f r %.1f\n", c.a.x, c.a.y, c.a.z, c.b.x, c.b.y, c.b.z, c.r);
+                Con_Printf("wounds: capsule %.1f %.1f %.1f - %.1f %.1f %.1f r %.1f\n",
+                           c.a.x,
+                           c.a.y,
+                           c.a.z,
+                           c.b.x,
+                           c.b.y,
+                           c.b.z,
+                           c.r);
             }
         }
         const entity_t& pl = cl_entities[cl.viewentity];
-        for(entity_t* e : own)
+        for (entity_t* e : own)
         {
-            if(e)
+            if (e)
             {
-                Target& t = targets[count++];
-                t.ent = e;
-                t.view = true;
+                Target& t  = targets[count++];
+                t.ent      = e;
+                t.view     = true;
                 t.capsules = &caps;
-                if(own[0])
+                if (own[0])
                 {
                     t.shift = glm::vec3{own[0]->origin[0] - pl.origin[0], own[0]->origin[1] - pl.origin[1], 0.f};
                 }
             }
         }
     }
-    else if(onCopy)
+    else if (onCopy)
     {
         // Another player (syncfix5): his copy's body and jointed hands, as drawn (his own entity is not drawn), placed as
         // yours are (capsules round them), in the pool's masks (his copy's, not yours: no healing, no gore of yours).
-        caps = copyCapsules(copy);
+        caps               = copyCapsules(copy);
         const entity_t& pl = cl_entities[ev.num];
-        CopyWounds& cw = copyOf(ev.num);
-        for(int i = 0; i < 3; i++)
+        CopyWounds&     cw = copyOf(ev.num);
+        for (int i = 0; i < 3; i++)
         {
-            if(entity_t* e = copy[i])
+            if (entity_t* e = copy[i])
             {
-                Target& t = targets[count++];
-                t.ent = e;
-                t.num = ev.num;
-                t.copy = true;
+                Target& t  = targets[count++];
+                t.ent      = e;
+                t.num      = ev.num;
+                t.copy     = true;
                 t.capsules = &caps;
-                if(copy[0])
+                if (copy[0])
                 {
                     t.shift = glm::vec3{copy[0]->origin[0] - pl.origin[0], copy[0]->origin[1] - pl.origin[1], 0.f};
                 }
@@ -1850,35 +1973,40 @@ void apply(const Event& ev)
         cw.painted = true;
         shareCopy(0, ev.num, copy);
     }
-    else if(ev.num > 0 && ev.num < cl.num_entities)
+    else if (ev.num > 0 && ev.num < cl.num_entities)
     {
         entity_t& e = cl_entities[ev.num];
-        if(e.model && e.model->type == mod_alias && e.msgtime >= cl.mtime[1] - 0.2)
+        if (e.model && e.model->type == mod_alias && e.msgtime >= cl.mtime[1] - 0.2)
         {
             targets[count++] = Target{&e, ev.num, false, false, nullptr, glm::vec3{0.f}};
         }
     }
     // The same draws for each (the player's body and hands: the same point, the same wound).
     const za::U32 seed = rng;
-    ownStruck.have = false;
-    for(int i = 0; i < count; i++)
+    ownStruck.have     = false;
+    for (int i = 0; i < count; i++)
     {
         rng = seed;
         wound(targets[i], ev);
     }
-    if((ev.num == cl.viewentity || onCopy) && ownStruck.have && !bloodOnly)
+    if ((ev.num == cl.viewentity || onCopy) && ownStruck.have && !bloodOnly)
     {
         // Your own gore from where it was painted (vr_player_gore; a re-opened wound's paint is not a new hit); another
         // player's on his copy the same (mpopen: his stream, its pour heard, his splash and drips).
-        playergore::onWound(ownStruck.at, ownStruck.normal, ownStruck.way, ownStruck.part, ev.kind, ev.amount,
-            ev.num == cl.viewentity ? 0 : ev.num);
+        playergore::onWound(ownStruck.at,
+                            ownStruck.normal,
+                            ownStruck.way,
+                            ownStruck.part,
+                            ev.kind,
+                            ev.amount,
+                            ev.num == cl.viewentity ? 0 : ev.num);
     }
     static_cast<void>(vrand::xorshift01(rng));
-    if(bloodOnly && !reopenSpread)
+    if (bloodOnly && !reopenSpread)
     {
         return; // (a re-opened wound painted again, more of its blood: what runs from it ran already)
     }
-    if(ev.num == cl.viewentity)
+    if (ev.num == cl.viewentity)
     {
         hurtSpread(ev); // blood running over your arms too
     }
@@ -1898,33 +2026,33 @@ namespace
 void bloodyHead(entity_t& e, int num)
 {
     const int layer = acquire(&e, false, true);
-    Surface surf;
-    if(layer < 0 || !surfaceOf(e, num, surf))
+    Surface   surf;
+    if (layer < 0 || !surfaceOf(e, num, surf))
     {
         return;
     }
     za::Vector<Splat>& splats = scratch.splats;
     splats.clear();
     const float lowZ = surf.lo.z + (surf.hi.z - surf.lo.z) * 0.3f;
-    for(int tries = 0; tries < 60 && splats.size() < 6; tries++)
+    for (int tries = 0; tries < 60 && splats.size() < 6; tries++)
     {
         const za::SizeT n = surf.tris.size() / 3;
         const za::SizeT i = za::min(n - 1, static_cast<za::SizeT>(vrand::xorshift01(rng) * static_cast<float>(n))) * 3;
         const glm::vec3 c = (surf.tris[i] + surf.tris[i + 1] + surf.tris[i + 2]) / 3.f;
-        if(splats.size() < 3 && c.z > lowZ)
+        if (splats.size() < 3 && c.z > lowZ)
         {
             continue; // the neck first
         }
         const glm::vec3 nrm = outward(surf.tris[i], surf.tris[i + 1], surf.tris[i + 2]);
-        const WoundSize ws = woundSize(KindNail, 20);
+        const WoundSize ws  = woundSize(KindNail, 20);
         splats.pushBack(woundSplat(c, ws.r * 1.2f, nrm, -nrm, 1.f, ws.r + 1.f, -0.25f, ws.run, paintBlood));
     }
     paint(layer, &e, splats);
 }
 
 // ----------------------------------------------------------------------------
-// Gore: bloody hands, washing, wounds re-opening (vr_gore_hands, vr_gore_wash*, vr_gore_reopen*; archive/ROUND21.md, "Gore:
-// bloody hands, washing, dying bodies, blood mist").
+// Gore: bloody hands, washing, wounds re-opening (vr_gore_hands, vr_gore_wash*, vr_gore_reopen*; archive/ROUND21.md,
+// "Gore: bloody hands, washing, dying bodies, blood mist").
 //
 // A hand that takes a gib or a head (what it carries: STAT_QVR_CARRYMAIN/OFF, a gib's or a head's model) is smeared
 // with its blood: patches over the hand (blood in its mask, as its wounds), more the longer it holds it. Water washes
@@ -1936,17 +2064,17 @@ void bloodyHead(entity_t& e, int num)
 // blood washed off does not come back. With the wound skins (vr_wounds 0) instead: the hands' skin
 // is a bloody one while a gib's blood is on it, and a part washed shows no wounds until they re-open (skinLevel).
 
-constexpr za::SizeT maxLogged = 48;
-constexpr float gibBlotEvery = 1.f; // seconds a held gib smears its hand again
-constexpr int gibBlotsMore = 4;     // and how many more times at most, a hold
-constexpr float reopenHandBlood = 1.f; // the hands' blood (as vr_gore_hands) when the wounds re-open
+constexpr za::SizeT maxLogged       = 48;
+constexpr float     gibBlotEvery    = 1.f; // seconds a held gib smears its hand again
+constexpr int       gibBlotsMore    = 4;   // and how many more times at most, a hold
+constexpr float     reopenHandBlood = 1.f; // the hands' blood (as vr_gore_hands) when the wounds re-open
 constexpr float reopenFadeStep = 0.5f; // seconds between a re-opening wound's paintings, at most (vr_gore_reopen_fade)
-constexpr int reopenFadeLevels = 16;   // and how many of them, at most
+constexpr int   reopenFadeLevels = 16; // and how many of them, at most
 
-int heldGib[2]{0, 0};                 // the gib each hand held at the last look (0: none)
-double heldGibNext[2]{0.0, 0.0};      // when it smears the hand again
-int heldGibBlots[2]{0, 0};            // the times it did, this hold
-za::SizeT reopened = 0;               // how many of them have
+int       heldGib[2]{0, 0};         // the gib each hand held at the last look (0: none)
+double    heldGibNext[2]{0.0, 0.0}; // when it smears the hand again
+int       heldGibBlots[2]{0, 0};    // the times it did, this hold
+za::SizeT reopened = 0;             // how many of them have
 
 [[nodiscard]] bool isBlood(int kind)
 {
@@ -1960,11 +2088,12 @@ namespace detail
 {
 [[nodiscard]] bool isGib(int num)
 {
-    if(num <= 0 || num >= cl.num_entities || !cl_entities[num].model)
+    if (num <= 0 || num >= cl.num_entities || !cl_entities[num].model)
     {
         return false;
     }
-    return modelmeta::has(cl_entities[num].model, modelmeta::Trait::Head) || modelmeta::has(cl_entities[num].model, modelmeta::Trait::ContainsGib) ||
+    return modelmeta::has(cl_entities[num].model, modelmeta::Trait::Head) ||
+           modelmeta::has(cl_entities[num].model, modelmeta::Trait::ContainsGib) ||
            modelmeta::has(cl_entities[num].model, modelmeta::Trait::Limb);
 }
 } // namespace detail
@@ -1973,7 +2102,7 @@ namespace
 
 [[nodiscard]] bool inWater(const glm::vec3& p)
 {
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         return false;
     }
@@ -1986,29 +2115,29 @@ namespace
 bool waterSurface(const glm::vec3& p, float reach, float& surface)
 {
     constexpr float step = 3.f;
-    float top = 0.f;
-    bool any = false;
-    for(float z = -reach; z <= reach; z += step)
+    float           top  = 0.f;
+    bool            any  = false;
+    for (float z = -reach; z <= reach; z += step)
     {
-        if(inWater(p + glm::vec3{0.f, 0.f, z}))
+        if (inWater(p + glm::vec3{0.f, 0.f, z}))
         {
             any = true;
             top = z;
         }
     }
-    if(!any)
+    if (!any)
     {
         return false;
     }
     float lo = top, hi = top + step;
-    if(inWater(p + glm::vec3{0.f, 0.f, hi}))
+    if (inWater(p + glm::vec3{0.f, 0.f, hi}))
     {
         surface = p.z + hi + 64.f;
         return true;
     }
-    for(int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
-        const float mid = (lo + hi) * 0.5f;
+        const float mid                                   = (lo + hi) * 0.5f;
         (inWater(p + glm::vec3{0.f, 0.f, mid}) ? lo : hi) = mid;
     }
     surface = p.z + (lo + hi) * 0.5f;
@@ -2019,11 +2148,11 @@ bool waterSurface(const glm::vec3& p, float reach, float& surface)
 bool ensureWashStencil()
 {
     const int size = za::max(layerSize, fineSize);
-    if(washStencil && washStencilSize == size)
+    if (washStencil && washStencilSize == size)
     {
         return true;
     }
-    if(washStencil)
+    if (washStencil)
     {
         GL_DeleteNativeTexture(washStencil);
     }
@@ -2048,13 +2177,13 @@ namespace detail
 void washUnder(int layer, entity_t* e, float surface, float amount)
 {
     const Splat s = liquidSplat(surface, 1.f, 0.f, glm::vec4{amount, 0.f, 0.f, 0.f});
-    if(!paintsAnything(s))
+    if (!paintsAnything(s))
     {
         return;
     }
     begin();
     const bool once = ensureWashStencil(); // (no stencil: as many times as drawn)
-    if(once)
+    if (once)
     {
         GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, washStencil, 0);
         glEnable(GL_STENCIL_TEST);
@@ -2063,17 +2192,17 @@ void washUnder(int layer, entity_t* e, float surface, float amount)
         glStencilOp(GL_KEEP, GL_KEEP, GL_INCR);
         glClearStencil(0);
     }
-    int in[2], side[2];
-    const int n = layersOf(layer, in, side);
+    int        in[2], side[2];
+    const int  n     = layersOf(layer, in, side);
     const bool other = hasOther(layer);
-    for(int k = 0; k < n * (other ? 2 : 1); k++) // (your masks': the blood on them that isn't yours too)
+    for (int k = 0; k < n * (other ? 2 : 1); k++) // (your masks': the blood on them that isn't yours too)
     {
         target(in[k % n], masks[static_cast<za::SizeT>(layer)]);
-        if(k >= n)
+        if (k >= n)
         {
             attachBlood(GL_DRAW_FRAMEBUFFER, in[k - n]);
         }
-        if(once)
+        if (once)
         {
             glClear(GL_STENCIL_BUFFER_BIT);
         }
@@ -2083,7 +2212,7 @@ void washUnder(int layer, entity_t* e, float surface, float amount)
         GL_BlendEquationFunc(GL_FUNC_REVERSE_SUBTRACT);
         entity_t* as[2];
         const int drawn = drawnAs(e, as); // (the open super shotgun's parts: their texels apart, the stencil holds)
-        for(int d = 0; d < drawn; d++)
+        for (int d = 0; d < drawn; d++)
         {
             targetAs(masks[static_cast<za::SizeT>(layer)], e, as[d]);
             paintModel(as[d], 1, &s.v[0].x, side[k % n]);
@@ -2091,7 +2220,7 @@ void washUnder(int layer, entity_t* e, float surface, float amount)
         GL_BlendEquationFunc(GL_FUNC_ADD);
         glBlendFunc(GL_ONE, GL_ZERO);
     }
-    if(once)
+    if (once)
     {
         glDisable(GL_STENCIL_TEST);
         GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
@@ -2101,56 +2230,60 @@ void washUnder(int layer, entity_t* e, float surface, float amount)
 namespace
 {
 
-// A gib's blood smeared over `hand` (0 off, 1 main): `blots` ragged patches of blood over all of it (the liquids' paint,
-// in patches: where its noise is over a threshold), `amount` (vr_gore_hands) how much of the hand each covers.
+// A gib's blood smeared over `hand` (0 off, 1 main): `blots` ragged patches of blood over all of it (the liquids'
+// paint, in patches: where its noise is over a threshold), `amount` (vr_gore_hands) how much of the hand each covers.
 } // namespace
 namespace detail
 {
 void smearHand(int hand, int blots, float amount, bool theirs)
 {
-    if(theirs && blots > 0 && amount > 0.f && cl.stats[STAT_HEALTH] > 0)
+    if (theirs && blots > 0 && amount > 0.f && cl.stats[STAT_HEALTH] > 0)
     {
         bloodprints::bloodyHand(hand, static_cast<float>(blots) * amount); // (its handprints: vr_bloodprints.cpp)
     }
     entity_t* own[3]{};
     view::woundTargets(own);
     entity_t* e = own[1 + hand];
-    if(!e || amount <= 0.f || blots <= 0)
+    if (!e || amount <= 0.f || blots <= 0)
     {
         return;
     }
     const int layer = acquire(e, true, true);
-    if(layer < 0)
+    if (layer < 0)
     {
         return;
     }
     za::Vector<Splat>& splats = scratch.splats;
     splats.clear();
     const float k = za::clamp(amount, 0.f, 3.f);
-    for(int i = 0; i < blots; i++)
+    for (int i = 0; i < blots; i++)
     {
         // a patch threshold of the noise (0..1, about 0.5 on average): 0.6 covers about a fifth, 0.5 half
         const float patch = za::clamp(0.68f - 0.06f * k + vrand::xorshiftRange(rng, -0.03f, 0.03f), 0.4f, 0.9f);
-        splats.pushBack(liquidSplat(e->origin[2] + 64.f, 1.f, patch, glm::vec4{vrand::xorshiftRange(rng, 0.85f, 1.f), 0.f, 0.f, 0.f}));
+        splats.pushBack(
+            liquidSplat(e->origin[2] + 64.f, 1.f, patch, glm::vec4{vrand::xorshiftRange(rng, 0.85f, 1.f), 0.f, 0.f, 0.f}));
     }
-    splats.erase(za::removeIf(splats.begin(), splats.end(), [](const Splat& s) { return !paintsAnything(s); }), splats.end());
-    if(vr_wounds_debug.value)
+    splats.erase(za::removeIf(splats.begin(), splats.end(), [](const Splat& s) { return !paintsAnything(s); }),
+                 splats.end());
+    if (vr_wounds_debug.value)
     {
-        Con_Printf("wounds: blood smeared on the %s hand, %d patches\n", hand ? "main" : "off", static_cast<int>(splats.size()));
+        Con_Printf("wounds: blood smeared on the %s hand, %d patches\n",
+                   hand ? "main" : "off",
+                   static_cast<int>(splats.size()));
     }
     foreign = theirs; // (a gib's, a blow's: not yours, healing leaves it; your wounds re-opening: yours)
     paint(layer, e, splats);
-    if(own[0])
+    if (own[0])
     {
         avatar::Skeleton sk;
-        const int bodyLayer = acquire(own[0], true, true);
-        if(bodyLayer >= 0 && avatar::skeleton(sk))
+        const int        bodyLayer = acquire(own[0], true, true);
+        if (bodyLayer >= 0 && avatar::skeleton(sk))
         {
             // Reuse the hand's patch noise on the wrist, fading a few centimetres up the arm. A whole-body liquid
             // smear would paint every surface below the hand; this spherical bound keeps it local to this wrist.
-            for(Splat& s : splats)
+            for (Splat& s : splats)
             {
-                s.v[3] = glm::vec4{sk.wrist[hand], s.v[3].w};
+                s.v[3]   = glm::vec4{sk.wrist[hand], s.v[3].w};
                 s.v[4].x = 0.12f * sk.m2w;
             }
             paint(bodyLayer, own[0], splats);
@@ -2165,24 +2298,24 @@ namespace
 // Each frame: a gib taken into a hand smears it, and again now and then while it is held.
 void gibHands(double now)
 {
-    for(int hand = 0; hand < 2; hand++)
+    for (int hand = 0; hand < 2; hand++)
     {
-        const int ent = cl.stats[hand == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
+        const int  ent = cl.stats[hand == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
         const bool gib = vr_gore_hands.value > 0.f && cl.stats[STAT_HEALTH] > 0 && isGib(ent);
-        if(!gib)
+        if (!gib)
         {
             heldGib[hand] = 0;
             continue;
         }
-        if(heldGib[hand] != ent)
+        if (heldGib[hand] != ent)
         {
-            heldGib[hand] = ent;
+            heldGib[hand]      = ent;
             heldGibBlots[hand] = 0;
-            heldGibNext[hand] = now + gibBlotEvery;
+            heldGibNext[hand]  = now + gibBlotEvery;
             smearHand(hand, za::max(1, static_cast<int>(vr_gore_hands.value * 4.f + 0.5f)), vr_gore_hands.value);
             armMarks(hand, static_cast<int>(vr_gore_spread.value * 2.f + 0.5f), 0.8f, 0.f, true); // and up its wrist
         }
-        else if(now >= heldGibNext[hand] && heldGibBlots[hand] < gibBlotsMore)
+        else if (now >= heldGibNext[hand] && heldGibBlots[hand] < gibBlotsMore)
         {
             heldGibBlots[hand]++;
             heldGibNext[hand] = now + gibBlotEvery;
@@ -2193,12 +2326,12 @@ void gibHands(double now)
 
 void logPlayerWound(const Event& ev)
 {
-    if(bloodOnly || !isBlood(ev.kind))
+    if (bloodOnly || !isBlood(ev.kind))
     {
         return;
     }
     const entity_t& pl = cl_entities[cl.viewentity];
-    if(playerWounds.size() >= maxLogged)
+    if (playerWounds.size() >= maxLogged)
     {
         playerWounds.erase(playerWounds.begin());
     }
@@ -2209,11 +2342,11 @@ void logPlayerWound(const Event& ev)
 void forgetPlayerWounds(float share)
 {
     const auto n = static_cast<za::SizeT>(za::ceil(share * static_cast<float>(playerWounds.size()) - 1e-4f));
-    if(n >= playerWounds.size())
+    if (n >= playerWounds.size())
     {
         playerWounds.clear();
     }
-    else if(n > 0)
+    else if (n > 0)
     {
         playerWounds.erase(playerWounds.begin(), playerWounds.begin() + n);
     }
@@ -2225,35 +2358,35 @@ void washGear(float amount); // (below: blood on you and your gear)
 
 void wash(int n)
 {
-    if(!vr_gore_wash.value || !vr_wounds.value || cl.stats[STAT_HEALTH] <= 0)
+    if (!vr_gore_wash.value || !vr_wounds.value || cl.stats[STAT_HEALTH] <= 0)
     {
         return;
     }
     entity_t* own[3]{};
     view::woundTargets(own);
-    bool washing = false;
-    const float amount = static_cast<float>(n) * tick / za::max(0.05f, vr_gore_wash_time.value);
+    bool        washing = false;
+    const float amount  = static_cast<float>(n) * tick / za::max(0.05f, vr_gore_wash_time.value);
     washGear(amount); // your weapons and props, held or lying about
-    for(int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++)
     {
-        if(!own[k])
+        if (!own[k])
         {
             continue;
         }
         const glm::vec3 at{own[k]->origin[0], own[k]->origin[1], own[k]->origin[2]};
-        float surface;
-        if(!waterSurface(at, k == 0 ? 40.f : 9.f, surface))
+        float           surface;
+        if (!waterSurface(at, k == 0 ? 40.f : 9.f, surface))
         {
             continue;
         }
-        washing = true;
+        washing         = true;
         const int layer = acquire(own[k], true, false);
-        if(layer >= 0)
+        if (layer >= 0)
         {
             washUnder(layer, own[k], surface, amount);
         }
     }
-    if(washing)
+    if (washing)
     {
         detail::markWashed();
     }
@@ -2265,19 +2398,19 @@ namespace detail
 // Being washed now (wash, vr_gore_wash_test): the wounds re-open once clean long enough, their blood from nothing.
 void markWashed()
 {
-    if(vr_wounds_debug.value && cl.time - lastWash > 1.0)
+    if (vr_wounds_debug.value && cl.time - lastWash > 1.0)
     {
         Con_Printf("wounds: washing (%d wounds to re-open)\n", static_cast<int>(playerWounds.size()));
     }
-    lastWash = cl.time;
-    reopenStart = -1.0;
-    reopened = 0;
+    lastWash     = cl.time;
+    reopenStart  = -1.0;
+    reopened     = 0;
     reopenSmears = 0;
-    for(LoggedWound& w : playerWounds)
+    for (LoggedWound& w : playerWounds)
     {
         w.bled = 0.f; // (washed again: their blood comes back from nothing)
     }
-    if(!vr_gore_reopen.value)
+    if (!vr_gore_reopen.value)
     {
         playerWounds.clear(); // washed for good
     }
@@ -2290,21 +2423,21 @@ namespace
 // Each frame: washed while hurt, the wounds re-open (their blood only) once clean long enough, one after another.
 void reopen(double now)
 {
-    if(!reopenPending || !vr_gore_reopen.value || now - lastWash < vr_gore_reopen_delay.value)
+    if (!reopenPending || !vr_gore_reopen.value || now - lastWash < vr_gore_reopen_delay.value)
     {
         return;
     }
-    if(playerWounds.empty() || cl.stats[STAT_HEALTH] <= 0)
+    if (playerWounds.empty() || cl.stats[STAT_HEALTH] <= 0)
     {
         reopenPending = false;
         return;
     }
-    if(reopenStart < 0.0)
+    if (reopenStart < 0.0)
     {
-        reopenStart = now;
-        reopened = 0;
+        reopenStart  = now;
+        reopened     = 0;
         reopenSmears = 0;
-        if(vr_wounds_debug.value)
+        if (vr_wounds_debug.value)
         {
             Con_Printf("wounds: %d wounds re-open\n", static_cast<int>(playerWounds.size()));
         }
@@ -2313,12 +2446,12 @@ void reopen(double now)
     // again, more of it each time: the mask keeps the most). Its blood runs over the arms once it is half back; the
     // hands get theirs in two smears, at a third and two thirds of the whole (wherever the wounds land again).
     const float spread = za::max(0.f, vr_gore_reopen_time.value);
-    const float fade = za::max(0.f, vr_gore_reopen_fade.value);
+    const float fade   = za::max(0.f, vr_gore_reopen_fade.value);
     const int levels = fade <= 0.f ? 1 : za::clamp(static_cast<int>(za::ceil(fade / reopenFadeStep)), 1, reopenFadeLevels);
     const float elapsed = static_cast<float>(now - reopenStart);
-    const float whole = spread + fade;
-    const int blots = za::clamp(static_cast<int>(playerWounds.size() / 2), 2, 4);
-    for(; reopenSmears < 2 && elapsed >= whole * (reopenSmears == 0 ? 0.33f : 0.67f); reopenSmears++)
+    const float whole   = spread + fade;
+    const int   blots   = za::clamp(static_cast<int>(playerWounds.size() / 2), 2, 4);
+    for (; reopenSmears < 2 && elapsed >= whole * (reopenSmears == 0 ? 0.33f : 0.67f); reopenSmears++)
     {
         const int n = reopenSmears == 0 ? (blots + 1) / 2 : blots / 2;
         smearHand(0, n, reopenHandBlood, false);
@@ -2326,31 +2459,31 @@ void reopen(double now)
         armMarks(-1, static_cast<int>(static_cast<float>(n) * vr_gore_spread.value + 0.5f), 1.f, 0.25f, false); // and over the arms
     }
     const za::SizeT total = playerWounds.size();
-    const entity_t& pl = cl_entities[cl.viewentity];
+    const entity_t& pl    = cl_entities[cl.viewentity];
     const glm::vec3 origin{pl.origin[0], pl.origin[1], pl.origin[2]};
-    const za::U32 draws = rng; // (the replays' draws are theirs: the sequence goes on after them as it was)
-    bloodOnly = true;
-    bool all = true;
-    reopened = 0;
-    for(za::SizeT i = 0; i < total; i++)
+    const za::U32   draws = rng; // (the replays' draws are theirs: the sequence goes on after them as it was)
+    bloodOnly             = true;
+    bool all              = true;
+    reopened              = 0;
+    for (za::SizeT i = 0; i < total; i++)
     {
         LoggedWound& w = playerWounds[i];
-        const float t = elapsed - spread * static_cast<float>(i) / static_cast<float>(total);
-        if(t < 0.f)
+        const float  t = elapsed - spread * static_cast<float>(i) / static_cast<float>(total);
+        if (t < 0.f)
         {
             all = false;
             continue;
         }
-        const float f = fade <= 0.f ? 1.f : za::min(1.f, t / fade);
+        const float f     = fade <= 0.f ? 1.f : za::min(1.f, t / fade);
         const float share = za::min(1.f, za::ceil(f * static_cast<float>(levels) - 1e-3f) / static_cast<float>(levels));
         const float level = za::max(share, 1.f / static_cast<float>(levels));
-        if(level > w.bled + 1e-4f)
+        if (level > w.bled + 1e-4f)
         {
-            Event ev = w.ev;
-            rng = w.seed;
-            ev.org = origin + w.rel;
-            ev.num = cl.viewentity;
-            bloodShare = level;
+            Event ev     = w.ev;
+            rng          = w.seed;
+            ev.org       = origin + w.rel;
+            ev.num       = cl.viewentity;
+            bloodShare   = level;
             reopenSpread = w.bled < 0.5f && level >= 0.5f; // (once)
             apply(ev);
             w.bled = level;
@@ -2358,20 +2491,20 @@ void reopen(double now)
         reopened++;
         all = all && w.bled >= 1.f;
     }
-    bloodOnly = false;
-    bloodShare = 1.f;
+    bloodOnly    = false;
+    bloodShare   = 1.f;
     reopenSpread = true;
-    rng = draws;
-    if(all && reopenSmears >= 2)
+    rng          = draws;
+    if (all && reopenSmears >= 2)
     {
         reopenPending = false;
-        reopenStart = -1.0;
+        reopenStart   = -1.0;
     }
 }
 
 // ----------------------------------------------------------------------------
-// Blood on you and your gear (vr_gore_spatter*, vr_gore_gear, vr_gore_spread; archive/ROUND21.md, "Blood on you, your weapons
-// and props").
+// Blood on you and your gear (vr_gore_spatter*, vr_gore_gear, vr_gore_spread; archive/ROUND21.md, "Blood on you, your
+// weapons and props").
 //
 // A hit that bleeds near you (a monster's or a corpse's wound) throws its blood onto what of you faces it: your body,
 // your hands and what they hold (a weapon, a prop), as drops (a spatter: all of it covered right at the hit, fewer
@@ -2379,8 +2512,8 @@ void reopen(double now)
 // shots that hit close to you a few (vr_gore_spatter_shots, within vr_gore_spatter_range). A gib flying into you
 // bloodies you where it strikes. A weapon's or a prop's blood stays on it: a prop is the world's entity (its mask its
 // own); a weapon's goes with the weapon, by its id (QC vr_weaponinst.qc): a hand's, a holster's, the prop it lies as;
-// thrown, taken, holstered, drawn, handed over (gearFrame). Water washes it all off. Hurt, holding a gib, or as your wounds re-open, blood runs
-// over your arms (and a little your legs) too: bleeding marks along them (vr_gore_spread).
+// thrown, taken, holstered, drawn, handed over (gearFrame). Water washes it all off. Hurt, holding a gib, or as your
+// wounds re-open, blood runs over your arms (and a little your legs) too: bleeding marks along them (vr_gore_spread).
 
 } // namespace
 namespace detail
@@ -2399,7 +2532,8 @@ namespace detail
 {
 [[nodiscard]] float modelRadius(const qmodel_t* m)
 {
-    return m ? 0.5f * glm::length(glm::vec3{m->maxs[0] - m->mins[0], m->maxs[1] - m->mins[1], m->maxs[2] - m->mins[2]}) : 0.f;
+    return m ? 0.5f * glm::length(glm::vec3{m->maxs[0] - m->mins[0], m->maxs[1] - m->mins[1], m->maxs[2] - m->mins[2]})
+             : 0.f;
 }
 } // namespace detail
 namespace
@@ -2412,13 +2546,13 @@ namespace detail
 {
 [[nodiscard]] entity_t* gearOf(int hand)
 {
-    if(const view::ViewEntity* ve = view::heldWeapon(hand))
+    if (const view::ViewEntity* ve = view::heldWeapon(hand))
     {
         return const_cast<entity_t*>(&ve->ent);
     }
-    const int n = cl.stats[hand == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
+    const int       n     = cl.stats[hand == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
     const qmodel_t* model = n > 0 && n < cl.num_entities ? cl_entities[n].model : nullptr;
-    if(model && n != cl.viewentity && (model->type == mod_alias || model->type == mod_brush) && !isGib(n))
+    if (model && n != cl.viewentity && (model->type == mod_alias || model->type == mod_brush) && !isGib(n))
     {
         return &cl_entities[n];
     }
@@ -2458,10 +2592,10 @@ namespace detail
 {
 void holstered(entity_t* out[protocol::numHolsters], int weapon[protocol::numHolsters])
 {
-    for(int stat = 0; stat < protocol::numHolsters; stat++)
+    for (int stat = 0; stat < protocol::numHolsters; stat++)
     {
         weapon[stat] = cl.stats[protocol::STAT_QVR_HOLSTERWEAPONUID0 + stat];
-        out[stat] = weapon[stat] ? view::holsteredWeapon(stat) : nullptr;
+        out[stat]    = weapon[stat] ? view::holsteredWeapon(stat) : nullptr;
     }
 }
 } // namespace detail
@@ -2474,7 +2608,7 @@ namespace detail
 {
 [[nodiscard]] glm::vec3 thingCentre(const entity_t& e)
 {
-    if(e.model && e.model->type == mod_brush)
+    if (e.model && e.model->type == mod_brush)
     {
         float c[3];
         R_BModelCentre(const_cast<entity_t*>(&e), c);
@@ -2490,57 +2624,57 @@ namespace
 void park(int layer)
 {
     Mask& m = masks[static_cast<za::SizeT>(layer)];
-    if(parkIndex(m.ent) >= 0)
+    if (parkIndex(m.ent) >= 0)
     {
         return;
     }
     int slot = -1;
-    for(int i = 0; i < maxParked; i++)
+    for (int i = 0; i < maxParked; i++)
     {
-        if(maskOf.find(&parkKeys[i]) == maskOf.end())
+        if (maskOf.find(&parkKeys[i]) == maskOf.end())
         {
             slot = i;
             break;
         }
-        if(slot < 0 || parkedSince[i] < parkedSince[slot])
+        if (slot < 0 || parkedSince[i] < parkedSince[slot])
         {
             slot = i;
         }
     }
-    if(const auto it = maskOf.find(&parkKeys[slot]); it != maskOf.end())
+    if (const auto it = maskOf.find(&parkKeys[slot]); it != maskOf.end())
     {
         freeMask(it->second);
     }
     entity_t& key = parkKeys[slot];
-    key.model = const_cast<qmodel_t*>(m.model);
-    if(m.ent)
+    key.model     = const_cast<qmodel_t*>(m.model);
+    if (m.ent)
     {
         key.origin[0] = m.ent->origin[0];
         key.origin[1] = m.ent->origin[1];
         key.origin[2] = m.ent->origin[2];
         maskOf.erase(m.ent);
     }
-    m.ent = &key;
-    maskOf[&key] = layer;
+    m.ent             = &key;
+    maskOf[&key]      = layer;
     parkedSince[slot] = cl.time;
-    if(vr_wounds_debug.value)
+    if (vr_wounds_debug.value)
     {
         Con_Printf("wounds: weapon #%d's blood kept (%s)\n", m.weapon, m.model ? m.model->name : "?");
     }
 }
 
-// Weapon mask `layer` onto `e`, which shows its weapon now (a hand's drawn weapon, a weapon prop); what `e` showed before
-// kept for its own weapon, or freed.
+// Weapon mask `layer` onto `e`, which shows its weapon now (a hand's drawn weapon, a weapon prop); what `e` showed
+// before kept for its own weapon, or freed.
 void show(int layer, entity_t* e)
 {
     Mask& m = masks[static_cast<za::SizeT>(layer)];
-    if(m.ent == e)
+    if (m.ent == e)
     {
         return;
     }
-    if(const auto it = maskOf.find(e); it != maskOf.end())
+    if (const auto it = maskOf.find(e); it != maskOf.end())
     {
-        if(masks[static_cast<za::SizeT>(it->second)].weapon)
+        if (masks[static_cast<za::SizeT>(it->second)].weapon)
         {
             park(it->second);
         }
@@ -2549,16 +2683,16 @@ void show(int layer, entity_t* e)
             freeMask(it->second);
         }
     }
-    if(m.ent)
+    if (m.ent)
     {
         maskOf.erase(m.ent);
     }
-    m.ent = e;
-    m.view = false;
-    m.gear = true;
+    m.ent       = e;
+    m.view      = false;
+    m.gear      = true;
     m.lastDrawn = vr_gametime;
-    maskOf[e] = layer;
-    if(vr_wounds_debug.value)
+    maskOf[e]   = layer;
+    if (vr_wounds_debug.value)
     {
         Con_Printf("wounds: weapon #%d's blood on %s\n", m.weapon, inWorld(e) ? "its prop" : "a hand or a holster");
     }
@@ -2569,7 +2703,7 @@ void show(int layer, entity_t* e)
 // new mask of its own, which took the id and freed the one with what it carried (bindWeapon: the newer wins).
 void wearWeaponMask(entity_t* e, int weapon)
 {
-    if(const auto it = maskOfWeapon.find(weapon); weapon && it != maskOfWeapon.end())
+    if (const auto it = maskOfWeapon.find(weapon); weapon && it != maskOfWeapon.end())
     {
         show(it->second, e);
     }
@@ -2585,19 +2719,19 @@ void wearWeaponMask(entity_t* e, int weapon)
 void bindWeapon(int layer, int weapon)
 {
     Mask& m = masks[static_cast<za::SizeT>(layer)];
-    if(weapon == 0 || m.weapon == weapon)
+    if (weapon == 0 || m.weapon == weapon)
     {
         return;
     }
-    if(const auto it = maskOfWeapon.find(weapon); it != maskOfWeapon.end() && it->second != layer)
+    if (const auto it = maskOfWeapon.find(weapon); it != maskOfWeapon.end() && it->second != layer)
     {
         freeMask(it->second); // (kept elsewhere a frame too long: this one's newer)
     }
-    if(m.weapon)
+    if (m.weapon)
     {
         maskOfWeapon.erase(m.weapon);
     }
-    m.weapon = weapon;
+    m.weapon             = weapon;
     maskOfWeapon[weapon] = layer;
 }
 
@@ -2607,72 +2741,74 @@ void gearFrame()
     // What no longer shows its mask's weapon (a hand that let it go or holds another, a holster emptied, a prop's slot
     // taken by another entity): kept.
     entity_t* held[2]{};
-    for(int hand = 0; hand < 2; hand++)
+    for (int hand = 0; hand < 2; hand++)
     {
-        if(const view::ViewEntity* ve = view::heldWeapon(hand))
+        if (const view::ViewEntity* ve = view::heldWeapon(hand))
         {
             held[hand] = const_cast<entity_t*>(&ve->ent);
         }
     }
-    for(int hand = 0; hand < 2; hand++)
+    for (int hand = 0; hand < 2; hand++)
     {
-        if(handWeapon(hand)) // (for the blows that come after: payOwedBlood)
+        if (handWeapon(hand)) // (for the blows that come after: payOwedBlood)
         {
             lastHandWeapon[hand] = handWeapon(hand);
-            lastHandSeen[hand] = cl.time;
+            lastHandSeen[hand]   = cl.time;
         }
     }
     entity_t* inHolster[protocol::numHolsters];
-    int holsterWeapon[protocol::numHolsters];
+    int       holsterWeapon[protocol::numHolsters];
     holstered(inHolster, holsterWeapon);
-    for(int i = 0; i < maskCount(); i++)
+    for (int i = 0; i < maskCount(); i++)
     {
         Mask& m = masks[static_cast<za::SizeT>(i)];
-        if(!m.weapon || !m.ent || parkIndex(m.ent) >= 0)
+        if (!m.weapon || !m.ent || parkIndex(m.ent) >= 0)
         {
             continue;
         }
-        const int hand = m.ent == held[0] ? 0 : m.ent == held[1] ? 1 : -1;
-        int shows = hand >= 0 ? handWeapon(hand) : inWorld(m.ent) ? entityWeapon(static_cast<int>(m.ent - cl_entities)) : 0;
-        for(int stat = 0; stat < protocol::numHolsters && hand < 0; stat++)
+        const int hand  = m.ent == held[0] ? 0 : m.ent == held[1] ? 1 : -1;
+        int       shows = hand >= 0        ? handWeapon(hand)
+                          : inWorld(m.ent) ? entityWeapon(static_cast<int>(m.ent - cl_entities))
+                                           : 0;
+        for (int stat = 0; stat < protocol::numHolsters && hand < 0; stat++)
         {
             shows = m.ent == inHolster[stat] ? holsterWeapon[stat] : shows;
         }
-        if(shows != m.weapon)
+        if (shows != m.weapon)
         {
             park(i);
         }
     }
-    if(maskOfWeapon.empty())
+    if (maskOfWeapon.empty())
     {
         return;
     }
     // What shows a weapon with a mask: it gets it.
-    for(int hand = 0; hand < 2; hand++)
+    for (int hand = 0; hand < 2; hand++)
     {
         const int weapon = handWeapon(hand);
-        if(const auto it = maskOfWeapon.find(weapon); weapon && held[hand] && it != maskOfWeapon.end())
+        if (const auto it = maskOfWeapon.find(weapon); weapon && held[hand] && it != maskOfWeapon.end())
         {
             show(it->second, held[hand]);
         }
     }
     // Holstered: the same weapon, the same blood (vr_gore_gear_holstered or not: it only says whether it takes more).
-    for(int stat = 0; stat < protocol::numHolsters; stat++)
+    for (int stat = 0; stat < protocol::numHolsters; stat++)
     {
-        if(const auto it = maskOfWeapon.find(holsterWeapon[stat]); inHolster[stat] && it != maskOfWeapon.end())
+        if (const auto it = maskOfWeapon.find(holsterWeapon[stat]); inHolster[stat] && it != maskOfWeapon.end())
         {
             show(it->second, inHolster[stat]);
         }
     }
-    for(int num = 1; num < cl.num_entities; num++)
+    for (int num = 1; num < cl.num_entities; num++)
     {
         const int weapon = entityWeapon(num);
-        entity_t& e = cl_entities[num];
-        if(!weapon || !e.model || e.msgtime < cl.mtime[0] - 0.001)
+        entity_t& e      = cl_entities[num];
+        if (!weapon || !e.model || e.msgtime < cl.mtime[0] - 0.001)
         {
             continue; // (not a weapon, or not here this frame)
         }
-        if(const auto it = maskOfWeapon.find(weapon); it != maskOfWeapon.end())
+        if (const auto it = maskOfWeapon.find(weapon); it != maskOfWeapon.end())
         {
             show(it->second, &e);
         }
@@ -2683,25 +2819,28 @@ void gearFrame()
 // `c` isn't in it.
 [[nodiscard]] bool leavesBox(const entity_t& g, const glm::vec3& c, const glm::vec3& d, float pad, glm::vec3& out)
 {
-    if(!g.model)
+    if (!g.model)
     {
         return false;
     }
     const glm::mat3 axes = held::axesFromAngles(g.angles, g.model->type == mod_brush);
-    const float k = za::max(VR_EntityScale(&g), 0.01f);
-    const glm::vec3 p = glm::transpose(axes) * (c - originOf(g)) / k;
-    const glm::vec3 v = glm::transpose(axes) * d;
-    float t = 1e30f;
-    for(int i = 0; i < 3; i++)
+    const float     k    = za::max(VR_EntityScale(&g), 0.01f);
+    const glm::vec3 p    = glm::transpose(axes) * (c - originOf(g)) / k;
+    const glm::vec3 v    = glm::transpose(axes) * d;
+    float           t    = 1e30f;
+    for (int i = 0; i < 3; i++)
     {
         const float lo = g.model->mins[i] - pad / k, hi = g.model->maxs[i] + pad / k;
-        if(p[i] < lo || p[i] > hi) { return false; }
-        if(za::fabs(v[i]) > 1e-4f)
+        if (p[i] < lo || p[i] > hi)
+        {
+            return false;
+        }
+        if (za::fabs(v[i]) > 1e-4f)
         {
             t = za::min(t, ((v[i] > 0.f ? hi : lo) - p[i]) / v[i]);
         }
     }
-    if(t > 1e29f)
+    if (t > 1e29f)
     {
         return false;
     }
@@ -2714,28 +2853,27 @@ void gearFrame()
 // one facing you; it is put just past where the blow's line leaves the box, so the side that struck takes the blood.
 void facingBlow(const za::Vector<Splat>& splats, const entity_t& g, const glm::vec3& dir, za::Vector<Splat>& out)
 {
-    out = splats;
+    out             = splats;
     const float len = glm::length(dir);
-    if(len < 1e-3f)
+    if (len < 1e-3f)
     {
         return;
     }
     const glm::vec3 d = dir / len;
-    for(Splat& s : out)
+    for (Splat& s : out)
     {
         const glm::vec3 c{s.v[0].x, s.v[0].y, s.v[0].z};
-        const glm::mat3 axes = held::axesFromAngles(g.angles, g.model->type == mod_brush);
-        const float k = za::max(VR_EntityScale(&g), 0.01f);
-        glm::vec3 local = glm::transpose(axes) * (c - originOf(g)) / k;
-        local = glm::clamp(local, geom::vec(g.model->mins),
-                                 geom::vec(g.model->maxs));
+        const glm::mat3 axes   = held::axesFromAngles(g.angles, g.model->type == mod_brush);
+        const float     k      = za::max(VR_EntityScale(&g), 0.01f);
+        glm::vec3       local  = glm::transpose(axes) * (c - originOf(g)) / k;
+        local                  = glm::clamp(local, geom::vec(g.model->mins), geom::vec(g.model->maxs));
         const glm::vec3 inside = originOf(g) + axes * local * k;
-        glm::vec3 exit;
-        if(leavesBox(g, inside, d, 1.f, exit))
+        glm::vec3       exit;
+        if (leavesBox(g, inside, d, 1.f, exit))
         {
             const glm::vec3 to = exit + d * 2.f;
-            s.v[0] = glm::vec4{to, s.v[0].w + glm::distance(c, to)}; // (reaching as far past it as before)
-            if(vr_wounds_debug.value >= 2)
+            s.v[0]             = glm::vec4{to, s.v[0].w + glm::distance(c, to)}; // (reaching as far past it as before)
+            if (vr_wounds_debug.value >= 2)
             {
                 Con_Printf("wounds: a blow's blood inside what struck: from %.0f %.0f %.0f instead\n", to.x, to.y, to.z);
             }
@@ -2750,90 +2888,96 @@ namespace detail
 {
 void paintOnYou(const za::Vector<Splat>& splats, const glm::vec3& at, float reach, bool gear, const glm::vec3* blow)
 {
-    if(splats.empty())
+    if (splats.empty())
     {
         return;
     }
     entity_t* own[3]{};
     view::woundTargets(own);
-    for(int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++)
     {
-        if(vr_wounds_debug.value >= 2)
+        if (vr_wounds_debug.value >= 2)
         {
-            Con_Printf("wounds: onto you: %s %s, %.0f units (reach %.0f)\n", k == 0 ? "body" : k == 1 ? "off hand" : "main hand",
-                own[k] ? "drawn" : "not drawn", own[k] ? static_cast<double>(glm::distance(originOf(*own[k]), at)) : 0.0,
-                static_cast<double>(reach));
+            Con_Printf("wounds: onto you: %s %s, %.0f units (reach %.0f)\n",
+                       k == 0   ? "body"
+                       : k == 1 ? "off hand"
+                                : "main hand",
+                       own[k] ? "drawn" : "not drawn",
+                       own[k] ? static_cast<double>(glm::distance(originOf(*own[k]), at)) : 0.0,
+                       static_cast<double>(reach));
         }
-        if(!own[k] || glm::distance(originOf(*own[k]), at) > reach + (k == 0 ? 64.f : 10.f))
+        if (!own[k] || glm::distance(originOf(*own[k]), at) > reach + (k == 0 ? 64.f : 10.f))
         {
             continue;
         }
         const int layer = acquire(own[k], true, true);
-        if(layer >= 0)
+        if (layer >= 0)
         {
             foreign = gear; // (a spatter's, a gib's: not your blood; your arms' marks are)
             paint(layer, own[k], splats);
             foreign = false;
         }
     }
-    if(!gear || !vr_gore_gear.value)
+    if (!gear || !vr_gore_gear.value)
     {
         return;
     }
-    for(int hand = 0; hand < 2; hand++)
+    for (int hand = 0; hand < 2; hand++)
     {
         entity_t* g = gearOf(hand);
-        if(!g || glm::distance(originOf(*g), at) > reach + za::max(modelRadius(g->model), 8.f))
+        if (!g || glm::distance(originOf(*g), at) > reach + za::max(modelRadius(g->model), 8.f))
         {
             continue;
         }
-        if(const view::ViewEntity* ve = view::heldWeapon(hand); ve && &ve->ent == g)
+        if (const view::ViewEntity* ve = view::heldWeapon(hand); ve && &ve->ent == g)
         {
             wearWeaponMask(g, heldWeaponId(hand));
         }
         const int layer = acquire(g, false, true, true);
-        if(layer < 0)
+        if (layer < 0)
         {
             continue;
         }
         masks[static_cast<za::SizeT>(layer)].gear = true;
-        if(const view::ViewEntity* ve = view::heldWeapon(hand); ve && &ve->ent == g)
+        if (const view::ViewEntity* ve = view::heldWeapon(hand); ve && &ve->ent == g)
         {
             bindWeapon(layer, handWeapon(hand)); // (its blood goes with the weapon)
         }
-        if(blow)
+        if (blow)
         {
             facingBlow(splats, *g, *blow, scratch.blown);
         }
         paint(layer, g, blow ? scratch.blown : splats);
     }
-    if(!vr_gore_gear_holstered.value)
+    if (!vr_gore_gear_holstered.value)
     {
         return;
     }
     // Your holstered weapons, near enough (as your body and hands are: the splats reach only so far).
     entity_t* inHolster[protocol::numHolsters];
-    int holsterWeapon[protocol::numHolsters];
+    int       holsterWeapon[protocol::numHolsters];
     holstered(inHolster, holsterWeapon);
-    for(int stat = 0; stat < protocol::numHolsters; stat++)
+    for (int stat = 0; stat < protocol::numHolsters; stat++)
     {
         entity_t* g = inHolster[stat];
-        if(!g || glm::distance(originOf(*g), at) > reach + za::max(modelRadius(g->model), 8.f))
+        if (!g || glm::distance(originOf(*g), at) > reach + za::max(modelRadius(g->model), 8.f))
         {
             continue;
         }
         const int layer = acquire(g, false, true);
-        if(layer < 0)
+        if (layer < 0)
         {
             continue;
         }
         masks[static_cast<za::SizeT>(layer)].gear = true;
         bindWeapon(layer, holsterWeapon[stat]);
         paint(layer, g, splats);
-        if(vr_wounds_debug.value >= 2)
+        if (vr_wounds_debug.value >= 2)
         {
-            Con_Printf("wounds: onto holster %d's weapon #%d, %.0f units\n", stat, holsterWeapon[stat],
-                static_cast<double>(glm::distance(originOf(*g), at)));
+            Con_Printf("wounds: onto holster %d's weapon #%d, %.0f units\n",
+                       stat,
+                       holsterWeapon[stat],
+                       static_cast<double>(glm::distance(originOf(*g), at)));
         }
     }
 }
@@ -2848,13 +2992,13 @@ namespace detail
 {
 [[nodiscard]] Splat spatterSplat(const glm::vec3& c, float radius, float core, float ref, float share, float drop)
 {
-    Splat s;
+    Splat       s;
     const float q = za::max(ref, core) / za::max(core, 0.1f);
-    s.v[0] = glm::vec4{c, radius};
-    s.v[1] = glm::vec4{0.f, 0.f, 0.f, 4.f};
-    s.v[2] = allowed(paintBlood);
-    s.v[3] = glm::vec4{0.f, 0.f, 0.f, vrand::xorshiftRange(rng, 0.f, 97.f)};
-    s.v[4] = glm::vec4{core, -0.05f, 1.f / za::max(drop, 0.1f), share * q * q};
+    s.v[0]        = glm::vec4{c, radius};
+    s.v[1]        = glm::vec4{0.f, 0.f, 0.f, 4.f};
+    s.v[2]        = allowed(paintBlood);
+    s.v[3]        = glm::vec4{0.f, 0.f, 0.f, vrand::xorshiftRange(rng, 0.f, 97.f)};
+    s.v[4]        = glm::vec4{core, -0.05f, 1.f / za::max(drop, 0.1f), share * q * q};
     return s;
 }
 } // namespace detail
@@ -2863,25 +3007,25 @@ namespace
 
 // Entity `num` lies about and takes blood near it (vr_gore_gear_nearby): a weapon, a prop, an item; not a monster, a
 // player, a gib (it bleeds its own), a door or a lift (the map's own brush models), nor what you carry (yours:
-// paintOnYou). A weapon prop (its id), a rigid body (U_QVR_NOROTATE), a pickup (its model spins: EF_ROTATE, or U_QVR_SPIN), a box (a
-// brush model of its own: maps/b_*.bsp).
+// paintOnYou). A weapon prop (its id), a rigid body (U_QVR_NOROTATE), a pickup (its model spins: EF_ROTATE, or
+// U_QVR_SPIN), a box (a brush model of its own: maps/b_*.bsp).
 [[nodiscard]] bool liesAbout(int num)
 {
-    if(num <= cl.maxclients || num >= cl.num_entities || num == cl.viewentity || num == cl.stats[protocol::STAT_QVR_CARRYMAIN] ||
-        num == cl.stats[protocol::STAT_QVR_CARRYOFF])
+    if (num <= cl.maxclients || num >= cl.num_entities || num == cl.viewentity ||
+        num == cl.stats[protocol::STAT_QVR_CARRYMAIN] || num == cl.stats[protocol::STAT_QVR_CARRYOFF])
     {
         return false;
     }
     const entity_t& e = cl_entities[num];
-    if(!e.model || e.msgtime < cl.mtime[0] - 0.001 || isGib(num))
+    if (!e.model || e.msgtime < cl.mtime[0] - 0.001 || isGib(num))
     {
         return false; // (not here this frame)
     }
-    if(e.model->type == mod_brush)
+    if (e.model->type == mod_brush)
     {
         return !modelmeta::has(e.model, modelmeta::Trait::Submodel);
     }
-    if(e.model->type != mod_alias)
+    if (e.model->type != mod_alias)
     {
         return false;
     }
@@ -2893,36 +3037,37 @@ namespace
 // gibbing (its drops), soaked all over. False: not reached (yet).
 bool splashOnto(int num, const Splash& s)
 {
-    entity_t& e = cl_entities[num];
+    entity_t&       e   = cl_entities[num];
     const glm::vec3 mid = thingCentre(e);
-    const float r = za::max(modelRadius(e.model), 4.f);
-    const float d = glm::distance(mid, s.at);
-    if(d > s.reach + r)
+    const float     r   = za::max(modelRadius(e.model), 4.f);
+    const float     d   = glm::distance(mid, s.at);
+    if (d > s.reach + r)
     {
         return false;
     }
     const int layer = acquire(&e, false, true, true);
-    if(layer < 0)
+    if (layer < 0)
     {
         return true;
     }
     Mask& m = masks[static_cast<za::SizeT>(layer)];
-    m.gear = true; // (washed; kept taken and dropped)
-    if(const int weapon = entityWeapon(num))
+    m.gear  = true; // (washed; kept taken and dropped)
+    if (const int weapon = entityWeapon(num))
     {
         bindWeapon(layer, weapon); // (its blood goes with the weapon)
     }
     za::Vector<Splat>& splats = scratch.splats;
     splats.clear();
     const bool soaked = s.soak > 0.f && d < s.core + r * 0.5f;
-    if(soaked)
+    if (soaked)
     {
         // From all round and above: covered over most of it.
         const glm::vec3 from[5]{{1.f, 0.f, 0.3f}, {-1.f, 0.f, 0.3f}, {0.f, 1.f, 0.3f}, {0.f, -1.f, 0.3f}, {0.f, 0.f, 1.f}};
-        for(const glm::vec3& f : from)
+        for (const glm::vec3& f : from)
         {
             const glm::vec3 c = mid + glm::normalize(f) * (r + 3.f);
-            splats.pushBack(spatterSplat(c, 2.f * r + 6.f, za::min(r * 0.45f * s.soak, r * 1.2f), r + 3.f, za::min(0.5f * s.soak, 0.95f), 1.f));
+            splats.pushBack(
+                spatterSplat(c, 2.f * r + 6.f, za::min(r * 0.45f * s.soak, r * 1.2f), r + 3.f, za::min(0.5f * s.soak, 0.95f), 1.f));
         }
     }
     else
@@ -2930,10 +3075,17 @@ bool splashOnto(int num, const Splash& s)
         splats.pushBack(spatterSplat(s.at, d + r + 8.f, 1.5f, za::max(d - r * 0.5f, 2.f), za::min(s.share, 0.9f), 1.f));
     }
     paint(layer, &e, splats);
-    if(vr_wounds_debug.value)
+    if (vr_wounds_debug.value)
     {
-        Con_Printf("wounds: blood near %.0f %.0f %.0f onto entity %d (%s, weapon #%d), %.0f units%s\n", s.at.x, s.at.y, s.at.z, num,
-            e.model->name, m.weapon, static_cast<double>(d), soaked ? ", soaked" : "");
+        Con_Printf("wounds: blood near %.0f %.0f %.0f onto entity %d (%s, weapon #%d), %.0f units%s\n",
+                   s.at.x,
+                   s.at.y,
+                   s.at.z,
+                   num,
+                   e.model->name,
+                   m.weapon,
+                   static_cast<double>(d),
+                   soaked ? ", soaked" : "");
     }
     return true;
 }
@@ -2942,34 +3094,34 @@ bool splashOnto(int num, const Splash& s)
 // their side facing it, what lies within `core` soaked (`soak`), for `linger` seconds (what comes there meanwhile).
 void splashAt(const glm::vec3& at, float reach, float share, float soak, float core, double linger)
 {
-    if(vr_gore_gear_nearby.value <= 0.f || !vr_gore_gear.value || !vr_wounds.value || share <= 0.f)
+    if (vr_gore_gear_nearby.value <= 0.f || !vr_gore_gear.value || !vr_wounds.value || share <= 0.f)
     {
         return;
     }
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    if(glm::distance(eye, at) > 1500.f)
+    if (glm::distance(eye, at) > 1500.f)
     {
         return; // (far off: not worth a mask)
     }
-    for(Splash& s : splashes)
+    for (Splash& s : splashes)
     {
-        if(glm::distance(s.at, at) < 6.f && cl.time < s.until && s.soak <= 0.f && soak <= 0.f)
+        if (glm::distance(s.at, at) < 6.f && cl.time < s.until && s.soak <= 0.f && soak <= 0.f)
         {
             s.reach = za::max(s.reach, reach); // (a blast's pellets, a cut's several hits: one)
             s.share = za::max(s.share, share);
             return;
         }
     }
-    if(static_cast<int>(splashes.size()) >= maxSplashes)
+    if (static_cast<int>(splashes.size()) >= maxSplashes)
     {
         splashes.erase(splashes.begin());
     }
     Splash s;
-    s.at = at;
+    s.at    = at;
     s.reach = reach;
     s.share = share * vr_gore_gear_nearby.value;
-    s.soak = soak;
-    s.core = core;
+    s.soak  = soak;
+    s.core  = core;
     s.until = cl.time + linger;
     splashes.pushBack(s);
 }
@@ -2977,17 +3129,17 @@ void splashAt(const glm::vec3& at, float reach, float share, float soak, float c
 // A bleeding hit's blood onto what lies near (a monster's, a corpse's, yours): a few drops, more for a harder hit.
 void splashFrom(const Event& ev)
 {
-    if(!isBlood(ev.kind) || ev.kind == KindBurn || ev.num <= 0 || ev.num >= cl.num_entities)
+    if (!isBlood(ev.kind) || ev.kind == KindBurn || ev.num <= 0 || ev.num >= cl.num_entities)
     {
         return;
     }
     glm::vec3 at = ev.org;
-    if(ev.kind == KindBlast) // (its centre: the blast's; the blood comes from the one it struck)
+    if (ev.kind == KindBlast) // (its centre: the blast's; the blood comes from the one it struck)
     {
         const entity_t& e = cl_entities[ev.num];
-        at = originOf(e);
+        at                = originOf(e);
     }
-    const float hit = za::clamp(static_cast<float>(ev.amount) / 20.f, 0.5f, 3.f);
+    const float hit   = za::clamp(static_cast<float>(ev.amount) / 20.f, 0.5f, 3.f);
     const float reach = ev.kind == KindBlast ? 56.f : ev.kind == KindMelee ? 40.f : 32.f;
     splashAt(at, reach * za::sqrt(hit), 0.08f * hit, 0.f, 0.f, 0.1);
 }
@@ -2995,37 +3147,37 @@ void splashFrom(const Event& ev)
 // Each frame: the splashes onto what lies within their reach (once each), dropped when done.
 void splashFrame()
 {
-    if(splashes.empty())
+    if (splashes.empty())
     {
         return;
     }
     // questspikes2: a frame's splashes painted for at most vr_wounds_splash_budget ms (a crowd gibbed at once: 13-17 ms
-    // of the Quest's frame); the splashes not reached keep their turn (their `until` put off, at most splashHoldMax) and
-    // are painted the next frames, in order.
+    // of the Quest's frame); the splashes not reached keep their turn (their `until` put off, at most splashHoldMax)
+    // and are painted the next frames, in order.
     const double budgetMs = za::max(vr_wounds_splash_budget.value, 0.f);
-    const double t0 = Sys_DoubleTime();
-    bool over = false;
-    int painted = 0;
-    for(Splash& s : splashes)
+    const double t0       = Sys_DoubleTime();
+    bool         over     = false;
+    int          painted  = 0;
+    for (Splash& s : splashes)
     {
-        if(over)
+        if (over)
         {
             const double put = za::min(splashHoldMax - s.held, za::max(0.0, cl.time + splashHoldStep - s.until));
-            if(put > 0.0)
+            if (put > 0.0)
             {
                 s.until += put;
                 s.held += put;
             }
             continue;
         }
-        for(int num = cl.maxclients + 1; num < cl.num_entities && s.doneCount < splashThings; num++)
+        for (int num = cl.maxclients + 1; num < cl.num_entities && s.doneCount < splashThings; num++)
         {
-            if(budgetMs > 0.0 && painted > 0 && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs)
+            if (budgetMs > 0.0 && painted > 0 && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs)
             {
                 over = true;
                 splashesHeld++;
                 const double put = za::min(splashHoldMax - s.held, za::max(0.0, cl.time + splashHoldStep - s.until));
-                if(put > 0.0)
+                if (put > 0.0)
                 {
                     s.until += put;
                     s.held += put;
@@ -3033,28 +3185,30 @@ void splashFrame()
                 break;
             }
             bool done = false;
-            for(int k = 0; k < s.doneCount; k++)
+            for (int k = 0; k < s.doneCount; k++)
             {
                 done = done || s.done[k] == num;
             }
-            if(done || !liesAbout(num))
+            if (done || !liesAbout(num))
             {
                 continue;
             }
             const entity_t& e = cl_entities[num];
-            if(glm::distance(originOf(e), s.at) > s.reach + 2.f * modelRadius(e.model) + 64.f)
+            if (glm::distance(originOf(e), s.at) > s.reach + 2.f * modelRadius(e.model) + 64.f)
             {
                 continue; // (the cheap test first)
             }
             painted++; // (tried: the budget's first one always goes)
-            if(splashOnto(num, s))
+            if (splashOnto(num, s))
             {
                 s.done[s.doneCount++] = num;
             }
         }
     }
-    splashes.erase(za::removeIf(splashes.begin(), splashes.end(), [](const Splash& s) { return cl.time >= s.until || s.doneCount >= splashThings; }),
-        splashes.end());
+    splashes.erase(za::removeIf(splashes.begin(),
+                                splashes.end(),
+                                [](const Splash& s) { return cl.time >= s.until || s.doneCount >= splashThings; }),
+                   splashes.end());
 }
 
 // The nearest of your hands to `at` (its fist or what it holds), and how near: -1 none drawn.
@@ -3063,15 +3217,15 @@ int nearestHand(const glm::vec3& at, float& dist)
     entity_t* own[3]{};
     view::woundTargets(own);
     int best = -1;
-    dist = 1e30f;
-    for(int hand = 0; hand < 2; hand++)
+    dist     = 1e30f;
+    for (int hand = 0; hand < 2; hand++)
     {
         float d = own[1 + hand] ? glm::distance(originOf(*own[1 + hand]), at) : 1e30f;
-        if(const entity_t* g = gearOf(hand))
+        if (const entity_t* g = gearOf(hand))
         {
             d = za::min(d, za::max(0.f, glm::distance(originOf(*g), at) - modelRadius(g->model) * 0.5f));
         }
-        if(d < dist)
+        if (d < dist)
         {
             dist = d;
             best = hand;
@@ -3093,34 +3247,34 @@ namespace detail
 {
 void spatterFrom(const Event& ev, int saw)
 {
-    if(!vr_gore_spatter.value || !vr_wounds.value || bloodOnly || cl.stats[STAT_HEALTH] <= 0 ||
+    if (!vr_gore_spatter.value || !vr_wounds.value || bloodOnly || cl.stats[STAT_HEALTH] <= 0 ||
         (ev.kind != KindShot && ev.kind != KindNail && ev.kind != KindMelee))
     {
         return;
     }
     const glm::vec3 at = ev.org;
-    for(const glm::vec3& p : spatteredNow)
+    for (const glm::vec3& p : spatteredNow)
     {
-        if(glm::distance(p, at) < 6.f)
+        if (glm::distance(p, at) < 6.f)
         {
             return; // (a blast's pellets, a cut's several hits: one spatter a frame)
         }
     }
-    float dHand;
-    const int hand = nearestHand(at, dHand);
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const float dEye = glm::distance(eye, at);
-    const float hit = za::clamp(static_cast<float>(ev.amount) / 20.f, 0.5f, 2.f);
+    float             dHand;
+    const int         hand = nearestHand(at, dHand);
+    const glm::vec3   eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const float       dEye = glm::distance(eye, at);
+    const float       hit  = za::clamp(static_cast<float>(ev.amount) / 20.f, 0.5f, 2.f);
     za::Vector<Splat> splats;
-    float reach;
-    if(ev.kind == KindMelee && hand >= 0 && dHand < 40.f)
+    float             reach;
+    if (ev.kind == KindMelee && hand >= 0 && dHand < 40.f)
     {
         // A blow by your hand, or what it holds: the blade or fist in it bloodied, drops round it; a chainsaw's spray
         // over the hands and arms.
         // (A chainsaw's cuts are many small ones, a few a second: their spray by the cut, not by its damage.)
-        const bool cut = saw >= 0 ? saw == 1 : holdsSaw(hand);
-        const float k = vr_gore_spatter.value * (cut ? vr_gore_spatter_saw.value : vr_gore_spatter_melee.value * hit);
-        if(k <= 0.f)
+        const bool  cut = saw >= 0 ? saw == 1 : holdsSaw(hand);
+        const float k   = vr_gore_spatter.value * (cut ? vr_gore_spatter_saw.value : vr_gore_spatter_melee.value * hit);
+        if (k <= 0.f)
         {
             return;
         }
@@ -3128,23 +3282,24 @@ void spatterFrom(const Event& ev, int saw)
         entity_t* own[3]{};
         view::woundTargets(own);
         const float fist = own[1 + hand] ? glm::distance(originOf(*own[1 + hand]), at) : dHand;
-        reach = za::max(fist + (cut ? 24.f : 12.f), cut ? 40.f : 24.f);
-        splats.pushBack(spatterSplat(at, reach, cut ? 3.f : 1.5f, za::max(fist, 6.f), za::min((cut ? 0.06f : 0.03f) * k, 0.9f), cut ? 1.2f : 1.f));
+        reach            = za::max(fist + (cut ? 24.f : 12.f), cut ? 40.f : 24.f);
+        splats.pushBack(
+            spatterSplat(at, reach, cut ? 3.f : 1.5f, za::max(fist, 6.f), za::min((cut ? 0.06f : 0.03f) * k, 0.9f), cut ? 1.2f : 1.f));
         paintOnYou(splats, at, reach, true, &ev.dir);
         // The hands too: blood running down the blade, the fist in it (a blow's some; the saw's spray, the other hand
         // on its handle too, a lot over a few seconds' cutting).
-        for(int h = 0; h < 2; h++)
+        for (int h = 0; h < 2; h++)
         {
             const float d = own[1 + h] ? glm::distance(originOf(*own[1 + h]), at) : 1e30f;
-            if(h != hand && !(cut && d < 32.f))
+            if (h != hand && !(cut && d < 32.f))
             {
                 continue;
             }
-            if(vrand::xorshift01(rng) < za::min(1.f, (cut ? 0.12f : 0.35f) * k))
+            if (vrand::xorshift01(rng) < za::min(1.f, (cut ? 0.12f : 0.35f) * k))
             {
                 smearHand(h, 1, za::min(0.3f * k, 3.f));
             }
-            if(cut && vrand::xorshift01(rng) < za::min(1.f, 0.1f * k * vr_gore_spread.value))
+            if (cut && vrand::xorshift01(rng) < za::min(1.f, 0.1f * k * vr_gore_spread.value))
             {
                 armMarks(h, 1, 0.9f, 0.f, true);
             }
@@ -3152,15 +3307,18 @@ void spatterFrom(const Event& ev, int saw)
         // A blade that may have stayed in: its blood owed to it (payOwedBlood).
         const bool owes = !cut && vr_gore_gear.value && lastHandWeapon[hand] &&
                           cl.time - lastHandSeen[hand] <= handWeaponKept && glm::length(ev.dir) > 0.5f;
-        if(vr_wounds_debug.value)
+        if (vr_wounds_debug.value)
         {
-            Con_Printf("wounds: blow by hand %d (weapon #%d, now #%d): blood owed %s\n", hand, lastHandWeapon[hand],
-                handWeapon(hand), owes ? "yes" : "no");
+            Con_Printf("wounds: blow by hand %d (weapon #%d, now #%d): blood owed %s\n",
+                       hand,
+                       lastHandWeapon[hand],
+                       handWeapon(hand),
+                       owes ? "yes" : "no");
         }
-        if(owes)
+        if (owes)
         {
             OwedBlood* slot = &owedBlood[0];
-            for(OwedBlood& o : owedBlood)
+            for (OwedBlood& o : owedBlood)
             {
                 slot = !o.weapon || o.until < slot->until ? &o : slot;
             }
@@ -3171,14 +3329,15 @@ void spatterFrom(const Event& ev, int saw)
     {
         // A shot (or another's blow) hitting near you: a few drops reach you.
         const float range = za::max(vr_gore_spatter_range.value, 1.f);
-        const float d = za::min(dHand, za::max(0.f, dEye - 6.f));
-        if(d > range)
+        const float d     = za::min(dHand, za::max(0.f, dEye - 6.f));
+        if (d > range)
         {
             return;
         }
         const float f = 1.f - d / range;
-        const float k = vr_gore_spatter.value * vr_gore_spatter_shots.value * f * (ev.kind == KindMelee ? 2.f : 1.f) * za::sqrt(hit);
-        if(k <= 0.f)
+        const float k = vr_gore_spatter.value * vr_gore_spatter_shots.value * f * (ev.kind == KindMelee ? 2.f : 1.f) *
+                        za::sqrt(hit);
+        if (k <= 0.f)
         {
             return;
         }
@@ -3187,10 +3346,17 @@ void spatterFrom(const Event& ev, int saw)
         paintOnYou(splats, at, reach, true);
     }
     spatteredNow.pushBack(at);
-    if(vr_wounds_debug.value)
+    if (vr_wounds_debug.value)
     {
-        Con_Printf("wounds: spatter from kind %d (%d) at %.0f %.0f %.0f: hand %d %.0f units, eyes %.0f\n", ev.kind, ev.amount, at.x, at.y,
-            at.z, hand, static_cast<double>(dHand), static_cast<double>(dEye));
+        Con_Printf("wounds: spatter from kind %d (%d) at %.0f %.0f %.0f: hand %d %.0f units, eyes %.0f\n",
+                   ev.kind,
+                   ev.amount,
+                   at.x,
+                   at.y,
+                   at.z,
+                   hand,
+                   static_cast<double>(dHand),
+                   static_cast<double>(dEye));
     }
 }
 } // namespace detail
@@ -3214,7 +3380,7 @@ namespace
 // Each frame: the gibs flying round you that strike you (by the capsules round your body and hands, as drawn).
 void gibContacts(double now)
 {
-    if(!vr_gore_spatter_gibs.value || !vr_wounds.value || cl.stats[STAT_HEALTH] <= 0 || cl.viewentity <= 0)
+    if (!vr_gore_spatter_gibs.value || !vr_wounds.value || cl.stats[STAT_HEALTH] <= 0 || cl.viewentity <= 0)
     {
         gibsSeen.clear();
         return;
@@ -3222,49 +3388,54 @@ void gibContacts(double now)
     entity_t* own[3]{};
     view::woundTargets(own);
     const PlayerCapsules caps = playerCapsules(own);
-    const glm::vec3 me = originOf(cl_entities[cl.viewentity]);
-    const int carried[2]{cl.stats[protocol::STAT_QVR_CARRYOFF], cl.stats[protocol::STAT_QVR_CARRYMAIN]};
-    for(int i = 1; i < cl.num_entities && !caps.empty(); i++)
+    const glm::vec3      me   = originOf(cl_entities[cl.viewentity]);
+    const int            carried[2]{cl.stats[protocol::STAT_QVR_CARRYOFF], cl.stats[protocol::STAT_QVR_CARRYMAIN]};
+    for (int i = 1; i < cl.num_entities && !caps.empty(); i++)
     {
         entity_t& e = cl_entities[i];
-        if(!e.model || e.model->type != mod_alias || e.msgtime < cl.mtime[1] - 0.2 || i == carried[0] || i == carried[1])
+        if (!e.model || e.model->type != mod_alias || e.msgtime < cl.mtime[1] - 0.2 || i == carried[0] || i == carried[1])
         {
             continue;
         }
         const glm::vec3 at = originOf(e);
-        if(glm::distance(at, me) > 96.f || !isGib(i))
+        if (glm::distance(at, me) > 96.f || !isGib(i))
         {
             continue;
         }
-        const auto it = gibsSeen.find(i);
-        const bool first = it == gibsSeen.end() || now - it->second.seen > 0.5;
-        GibSeen& g = gibsSeen[i];
+        const auto  it    = gibsSeen.find(i);
+        const bool  first = it == gibsSeen.end() || now - it->second.seen > 0.5;
+        GibSeen&    g     = gibsSeen[i];
         const float speed = first ? 1e9f : glm::distance(at, g.at) / static_cast<float>(za::max(now - g.seen, 1e-3));
-        g.at = at;
-        g.seen = now;
-        if(now - g.struck < 0.75 || speed < 40.f)
+        g.at              = at;
+        g.seen            = now;
+        if (now - g.struck < 0.75 || speed < 40.f)
         {
             continue;
         }
         const float r = za::clamp(modelRadius(e.model) * VR_EntityScale(&e) * 0.5f, 1.f, 8.f);
-        for(const Capsule& c : caps)
+        for (const Capsule& c : caps)
         {
-            if(glm::distance(at, closestOnSegment(at, c.a, c.b)) < c.r + r)
+            if (glm::distance(at, closestOnSegment(at, c.a, c.b)) < c.r + r)
             {
                 g.struck = now;
                 gibStrike(at, r, vr_gore_spatter_gibs.value * za::clamp(r / 3.f, 0.5f, 1.5f));
-                if(vr_wounds_debug.value)
+                if (vr_wounds_debug.value)
                 {
-                    Con_Printf("wounds: gib %d (%s, %.1f across) struck you at %.0f %.0f %.0f\n", i, e.model->name, static_cast<double>(r * 2.f),
-                        at.x, at.y, at.z);
+                    Con_Printf("wounds: gib %d (%s, %.1f across) struck you at %.0f %.0f %.0f\n",
+                               i,
+                               e.model->name,
+                               static_cast<double>(r * 2.f),
+                               at.x,
+                               at.y,
+                               at.z);
                 }
                 break;
             }
         }
     }
-    for(auto it = gibsSeen.begin(); it != gibsSeen.end();)
+    for (auto it = gibsSeen.begin(); it != gibsSeen.end();)
     {
-        if(now - it->second.seen > 2.0)
+        if (now - it->second.seen > 2.0)
         {
             it = gibsSeen.erase(it);
         }
@@ -3284,59 +3455,72 @@ namespace detail
 void armMarks(int hand, int count, float size, float legs, bool lower)
 {
     avatar::Skeleton sk;
-    if(count <= 0 || size <= 0.f || !vr_wounds.value || !avatar::skeleton(sk))
+    if (count <= 0 || size <= 0.f || !vr_wounds.value || !avatar::skeleton(sk))
     {
         return;
     }
-    const glm::vec3 up{0.f, 0.f, 1.f};
+    const glm::vec3   up{0.f, 0.f, 1.f};
     za::Vector<Splat> splats;
-    glm::vec3 mid{0.f};
-    for(int i = 0; i < count; i++)
+    glm::vec3         mid{0.f};
+    for (int i = 0; i < count; i++)
     {
         glm::vec3 a, b;
-        float rad, u;
-        if(sk.legs && vrand::xorshift01(rng) < legs)
+        float     rad, u;
+        if (sk.legs && vrand::xorshift01(rng) < legs)
         {
-            const int side = vrand::xorshift01(rng) < 0.5f ? 0 : 1;
+            const int  side  = vrand::xorshift01(rng) < 0.5f ? 0 : 1;
             const bool thigh = vrand::xorshift01(rng) < 0.6f;
-            a = thigh ? sk.hip[side] : sk.knee[side];
-            b = thigh ? sk.knee[side] : sk.ankle[side];
-            rad = (thigh ? 0.085f : 0.06f) * sk.m2w;
-            u = vrand::xorshiftRange(rng, 0.15f, 0.85f);
+            a                = thigh ? sk.hip[side] : sk.knee[side];
+            b                = thigh ? sk.knee[side] : sk.ankle[side];
+            rad              = (thigh ? 0.085f : 0.06f) * sk.m2w;
+            u                = vrand::xorshiftRange(rng, 0.15f, 0.85f);
         }
         else
         {
-            const int h = hand >= 0 ? hand : (vrand::xorshift01(rng) < 0.5f ? 0 : 1);
+            const int  h     = hand >= 0 ? hand : (vrand::xorshift01(rng) < 0.5f ? 0 : 1);
             const bool upper = !lower && vrand::xorshift01(rng) < 0.4f;
-            a = upper ? sk.shoulder[h] : sk.elbow[h];
-            b = upper ? sk.elbow[h] : sk.wrist[h];
-            rad = (upper ? 0.058f : 0.046f) * sk.m2w;
-            u = lower ? vrand::xorshiftRange(rng, 0.5f, 0.92f) : vrand::xorshiftRange(rng, 0.12f, 0.92f);
+            a                = upper ? sk.shoulder[h] : sk.elbow[h];
+            b                = upper ? sk.elbow[h] : sk.wrist[h];
+            rad              = (upper ? 0.058f : 0.046f) * sk.m2w;
+            u                = lower ? vrand::xorshiftRange(rng, 0.5f, 0.92f) : vrand::xorshiftRange(rng, 0.12f, 0.92f);
         }
-        glm::vec3 axis = b - a;
-        const float len = glm::length(axis);
-        if(len < 1.f)
+        glm::vec3   axis = b - a;
+        const float len  = glm::length(axis);
+        if (len < 1.f)
         {
             continue;
         }
         axis /= len;
-        const glm::vec3 p = a + axis * (len * u);
-        glm::vec3 top = up - axis * glm::dot(up, axis);
+        const glm::vec3 p   = a + axis * (len * u);
+        glm::vec3       top = up - axis * glm::dot(up, axis);
         top = glm::length(top) > 0.2f ? glm::normalize(top) : glm::normalize(glm::cross(axis, glm::vec3{1.f, 0.f, 0.f}));
-        const float ang = vrand::xorshiftRange(rng, -2.f, 2.f); // round from its top, either way
+        const float     ang = vrand::xorshiftRange(rng, -2.f, 2.f); // round from its top, either way
         const glm::vec3 dir = top * za::cos(ang) + glm::cross(axis, top) * za::sin(ang);
-        const float r = vrand::xorshiftRange(rng, 0.6f, 1.2f) * size;
-        const glm::vec3 c = p + dir * rad;
-        splats.pushBack(woundSplat(c, r, dir, axis, vrand::xorshiftRange(rng, 1.3f, 2.2f), rad * 0.9f + 0.5f, 0.1f, vrand::xorshift01(rng) < 0.7f ? r * vrand::xorshiftRange(rng, 1.5f, 4.f) : 0.f, paintBlood));
+        const float     r   = vrand::xorshiftRange(rng, 0.6f, 1.2f) * size;
+        const glm::vec3 c   = p + dir * rad;
+        splats.pushBack(
+            woundSplat(c,
+                       r,
+                       dir,
+                       axis,
+                       vrand::xorshiftRange(rng, 1.3f, 2.2f),
+                       rad * 0.9f + 0.5f,
+                       0.1f,
+                       vrand::xorshift01(rng) < 0.7f ? r * vrand::xorshiftRange(rng, 1.5f, 4.f) : 0.f,
+                       paintBlood));
         mid += c;
     }
-    if(splats.empty())
+    if (splats.empty())
     {
         return;
     }
-    if(vr_wounds_debug.value)
+    if (vr_wounds_debug.value)
     {
-        Con_Printf("wounds: %d bleeding marks on your %s\n", static_cast<int>(splats.size()), hand < 0 ? "arms" : hand ? "main arm" : "off arm");
+        Con_Printf("wounds: %d bleeding marks on your %s\n",
+                   static_cast<int>(splats.size()),
+                   hand < 0 ? "arms"
+                   : hand   ? "main arm"
+                            : "off arm");
     }
     paintOnYou(splats, mid / static_cast<float>(splats.size()), 48.f, false);
 }
@@ -3347,38 +3531,39 @@ namespace
 // A wound of yours that bleeds: blood running over your arms too (and now and then a leg), more for a harder hit.
 void hurtSpread(const Event& ev)
 {
-    if(!isBlood(ev.kind) || ev.kind == KindBurn || vr_gore_spread.value <= 0.f)
+    if (!isBlood(ev.kind) || ev.kind == KindBurn || vr_gore_spread.value <= 0.f)
     {
         return;
     }
-    const float want = vr_gore_spread.value * za::clamp(static_cast<float>(ev.amount) / 15.f, 0.3f, 3.f) * (ev.kind == KindShot ? 0.6f : 1.f);
-    const int whole = static_cast<int>(want);
-    const int n = za::min(4, whole + (vrand::xorshift01(rng) < want - static_cast<float>(whole) ? 1 : 0));
+    const float want  = vr_gore_spread.value * za::clamp(static_cast<float>(ev.amount) / 15.f, 0.3f, 3.f) *
+                        (ev.kind == KindShot ? 0.6f : 1.f);
+    const int   whole = static_cast<int>(want);
+    const int   n     = za::min(4, whole + (vrand::xorshift01(rng) < want - static_cast<float>(whole) ? 1 : 0));
     armMarks(-1, n, 1.f, 0.2f, false);
 }
 
 // Each tick (`amount` of it off): your gear under water washed, held or lying about (vr_gore_wash).
 void washGear(float amount)
 {
-    for(int i = 0; i < maskCount(); i++)
+    for (int i = 0; i < maskCount(); i++)
     {
         Mask& m = masks[static_cast<za::SizeT>(i)];
-        if(!m.gear || !m.ent || parkIndex(m.ent) >= 0 || vr_gametime - m.lastDrawn > 1.0)
+        if (!m.gear || !m.ent || parkIndex(m.ent) >= 0 || vr_gametime - m.lastDrawn > 1.0)
         {
             continue;
         }
         glm::vec3 at = originOf(*m.ent);
-        if(m.ent->model && m.ent->model->type == mod_brush) // (a box's origin is its corner: its middle)
+        if (m.ent->model && m.ent->model->type == mod_brush) // (a box's origin is its corner: its middle)
         {
             float c[3];
             R_BModelCentre(const_cast<entity_t*>(m.ent), c);
             at = geom::vec(c);
         }
         float surface;
-        if(waterSurface(at, 16.f, surface))
+        if (waterSurface(at, 16.f, surface))
         {
             washUnder(i, const_cast<entity_t*>(m.ent), surface, amount);
-            if(surface <= at.z + 16.f) // (not under more of it)
+            if (surface <= at.z + 16.f) // (not under more of it)
             {
                 bloodInWater(m, glm::vec3{at.x, at.y, surface}); // (a bloody prop afloat, a weapon dropped in)
             }
@@ -3392,17 +3577,17 @@ namespace detail
 {
 void maskBlood(int layer, int& count, double& sum, int region)
 {
-    const Mask& m = masks[static_cast<za::SizeT>(region >= 0 ? region : layer)];
+    const Mask&      m = masks[static_cast<za::SizeT>(region >= 0 ? region : layer)];
     za::Vector<byte> rgba(static_cast<za::SizeT>(m.w) * static_cast<za::SizeT>(m.h) * 4);
-    GLint previous = 0;
+    GLint            previous = 0;
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
     attach(GL_READ_FRAMEBUFFER, layer);
     glReadPixels(0, 0, m.w, m.h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
     count = 0;
-    sum = 0.0;
-    for(za::SizeT p = 0; p < rgba.size(); p += 4)
+    sum   = 0.0;
+    for (za::SizeT p = 0; p < rgba.size(); p += 4)
     {
         count += rgba[p] > 0 ? 1 : 0;
         sum += rgba[p] / 255.0;
@@ -3419,35 +3604,35 @@ void steps(float dt)
 {
     // Drying: 1/255 of the wetness a step (dryTime from soaked); embers cooling; the player's heal.
     const int n = za::max(1, static_cast<int>(dt / tick + 0.5f));
-    for(float& left : handWetLeft)
+    for (float& left : handWetLeft)
     {
         left = za::max(0.f, left - dt);
     }
-    for(int i = 0; i < maskCount(); i++)
+    for (int i = 0; i < maskCount(); i++)
     {
         Mask& m = masks[static_cast<za::SizeT>(i)];
-        if(!m.ent)
+        if (!m.ent)
         {
             continue;
         }
         glm::vec4 take{0.f};
-        if(m.wetLeft > 0.f)
+        if (m.wetLeft > 0.f)
         {
             take.b = static_cast<float>(n) * tick / dryTime();
             m.wetLeft -= dt;
         }
-        if(m.hotLeft > 0.f)
+        if (m.hotLeft > 0.f)
         {
             take.a = static_cast<float>(n) * tick / coolTime;
             m.hotLeft -= dt;
         }
-        if(m.heal > 0.f)
+        if (m.heal > 0.f)
         {
             const float h = za::min(m.heal, healRate * static_cast<float>(n));
             take.r = take.g = h;
             m.heal -= h;
         }
-        if(take != glm::vec4{0.f})
+        if (take != glm::vec4{0.f})
         {
             subtract(i, take, true); // (healing: your own wounds', not the blood on you that isn't yours)
         }
@@ -3456,15 +3641,15 @@ void steps(float dt)
 
 void checkEntities()
 {
-    for(int i = 0; i < maskCount(); i++)
+    for (int i = 0; i < maskCount(); i++)
     {
         Mask& m = masks[static_cast<za::SizeT>(i)];
-        if(!m.ent || m.view || m.weapon)
+        if (!m.ent || m.view || m.weapon)
         {
             continue; // (a weapon's: on what shows its weapon, gearFrame; drawn where its model is)
         }
         const auto* e = const_cast<entity_t*>(m.ent);
-        if(sameLayout(m.model, e->model) || (m.gear && !e->model))
+        if (sameLayout(m.model, e->model) || (m.gear && !e->model))
         {
             continue; // (your gear not drawn this frame: out of sight, or removed and taken: its clear says)
         }
@@ -3473,14 +3658,14 @@ void checkEntities()
         const bool bled = vr_wounds.value && m.painted > -1e8;
         freeMask(i);
         // (splitsync: the seat whose client's entity it is, seats 2-4's too: its head bloodied in that seat's masks)
-        for(int s = 0; s < MAX_SPLITSEATS && head && bled; s++)
+        for (int s = 0; s < MAX_SPLITSEATS && head && bled; s++)
         {
             const clientseat_t* n = s == 0 || seatDrawn(s) ? CL_SeatNetIfMade(s) : nullptr;
-            if(n && n->entities && e >= n->entities && e < n->entities + n->max_edicts)
+            if (n && n->entities && e >= n->entities && e < n->entities + n->max_edicts)
             {
                 const seat::Scope in(seat::at(s));
-                const int num = static_cast<int>(e - cl_entities);
-                if(num > 0 && num < cl.num_entities)
+                const int         num = static_cast<int>(e - cl_entities);
+                if (num > 0 && num < cl.num_entities)
                 {
                     bloodyHead(cl_entities[num], num);
                 }
@@ -3493,29 +3678,30 @@ void checkEntities()
 // The player: healing takes the blood (and char) off; a respawn, all of it.
 void playerState()
 {
-    const int health = cl.stats[STAT_HEALTH];
+    const int  health    = cl.stats[STAT_HEALTH];
     const bool respawned = playerHealth <= 0 && playerHealth > -1000 && health > 0;
-    const bool healed = playerHealth > 0 && health > playerHealth;
-    const float heal = health >= 100 ? 1.f
-                                     : static_cast<float>(health - playerHealth) / static_cast<float>(za::max(1, 100 - playerHealth));
+    const bool healed    = playerHealth > 0 && health > playerHealth;
+    const float heal = health >= 100
+                           ? 1.f
+                           : static_cast<float>(health - playerHealth) / static_cast<float>(za::max(1, 100 - playerHealth));
     playerHealth = health;
-    if(!respawned && !healed)
+    if (!respawned && !healed)
     {
         return;
     }
     forgetPlayerWounds(respawned ? 1.f : za::clamp(heal, 0.f, 1.f));
-    if(respawned)
+    if (respawned)
     {
         handWetLeft[0] = handWetLeft[1] = 0.f;
     }
-    for(int i = 0; i < maskCount(); i++)
+    for (int i = 0; i < maskCount(); i++)
     {
         Mask& m = masks[static_cast<za::SizeT>(i)];
-        if(!m.ent || !m.view)
+        if (!m.ent || !m.view)
         {
             continue;
         }
-        if(respawned)
+        if (respawned)
         {
             subtract(i, glm::vec4{1.f});
             m.wetLeft = m.hotLeft = m.heal = 0.f;
@@ -3531,27 +3717,27 @@ void playerState()
 void optionsChanged()
 {
     const bool on[3]{vr_wounds.value != 0.f, vr_wounds_burns.value != 0.f, vr_wounds_wet.value != 0.f};
-    glm::vec4 take{0.f};
-    if(chanOn[0] && !on[0])
+    glm::vec4  take{0.f};
+    if (chanOn[0] && !on[0])
     {
         take.r = 1.f;
     }
-    if(chanOn[1] && !on[1])
+    if (chanOn[1] && !on[1])
     {
         take.g = take.a = 1.f;
     }
-    if(chanOn[2] && !on[2])
+    if (chanOn[2] && !on[2])
     {
         take.b = 1.f;
     }
     za::copy(on, on + 3, chanOn);
-    if(take == glm::vec4{0.f})
+    if (take == glm::vec4{0.f})
     {
         return;
     }
-    for(int i = 0; i < maskCount(); i++)
+    for (int i = 0; i < maskCount(); i++)
     {
-        if(masks[static_cast<za::SizeT>(i)].ent)
+        if (masks[static_cast<za::SizeT>(i)].ent)
         {
             subtract(i, take);
         }
@@ -3569,19 +3755,19 @@ int strikeTriangles(za::Span<const glm::vec3> tris, const glm::vec3& org, const 
 bool dripPoint(const entity_t& e, int num, float below, glm::vec3& at, float& lowZ)
 {
     Surface surf;
-    if(num <= 0 || num >= cl.num_entities || !surfaceOf(e, num, surf))
+    if (num <= 0 || num >= cl.num_entities || !surfaceOf(e, num, surf))
     {
         return false;
     }
     const za::SizeT n = surf.tris.size() / 3;
-    for(int tries = 0; tries < 10; tries++)
+    for (int tries = 0; tries < 10; tries++)
     {
         const za::SizeT k = za::min(n - 1, static_cast<za::SizeT>(vrand::xorshift01(rng) * static_cast<float>(n))) * 3;
         const glm::vec3 c = (surf.tris[k] + surf.tris[k + 1] + surf.tris[k + 2]) / 3.f;
         const glm::vec3 nrm = outward(surf.tris[k], surf.tris[k + 1], surf.tris[k + 2]);
-        if(c.z < below && nrm.z < 0.3f)
+        if (c.z < below && nrm.z < 0.3f)
         {
-            at = c + nrm * 0.6f;
+            at   = c + nrm * 0.6f;
             lowZ = surf.lo.z;
             return true;
         }
@@ -3591,47 +3777,53 @@ bool dripPoint(const entity_t& e, int num, float below, glm::vec3& at, float& lo
 
 void dummyReset_f()
 {
-    if(!sv.active)
+    if (!sv.active)
     {
         Con_Printf("vr_dummy_gore_reset: not hosting a game\n");
         return;
     }
-    int found = 0;
+    int     found = 0;
     qcvm_t* oldvm = nullptr;
     PR_PushQCVM(&sv.qcvm, &oldvm);
-    for(int i = 1; i < qcvm->num_edicts && i < cl_max_edicts; i++)
+    for (int i = 1; i < qcvm->num_edicts && i < cl_max_edicts; i++)
     {
         edict_t* ed = EDICT_NUM(i);
-        if(ed->free || !progs::isTrainingDummy(ed))
+        if (ed->free || !progs::isTrainingDummy(ed))
         {
             continue;
         }
         found++;
         dents::forget(&cl_entities[i]);
         bloodstream::forget(i, true);
-        if(enabled() && events.size() < 512) // its painted wounds too (as if removed)
+        if (enabled() && events.size() < 512) // its painted wounds too (as if removed)
         {
             Event ev;
-            ev.num = i;
+            ev.num  = i;
             ev.kind = KindClear;
             events.pushBack(ev);
         }
     }
     PR_PopQCVM(oldvm);
-    Con_Printf("vr_dummy_gore_reset: %d training %s cleared (dents, blood streams, wounds)\n", found, found == 1 ? "dummy" : "dummies");
+    Con_Printf("vr_dummy_gore_reset: %d training %s cleared (dents, blood streams, wounds)\n",
+               found,
+               found == 1 ? "dummy" : "dummies");
 }
 
 void burst(const float org[3], float size)
 {
-    if(!enabled() || size <= 0.f)
+    if (!enabled() || size <= 0.f)
     {
         return;
     }
     // A gibbed monster (2), a gib (1 or more), a small gib's puff (0.35): farther and more for a bigger one; what lies
     // right at a big one soaked (its drops: they come a moment later, so it lingers a second).
     const float soak = size >= 1.5f ? 1.5f : size >= 1.f ? 0.75f : 0.f;
-    splashAt(geom::vec(org), 32.f + 28.f * za::min(size, 3.f), za::min(0.3f * size, 0.9f),
-        soak * vr_gore_gear_drops.value, 20.f + 8.f * za::min(size, 3.f), size >= 1.f ? 1.0 : 0.2);
+    splashAt(geom::vec(org),
+             32.f + 28.f * za::min(size, 3.f),
+             za::min(0.3f * size, 0.9f),
+             soak * vr_gore_gear_drops.value,
+             20.f + 8.f * za::min(size, 3.f),
+             size >= 1.f ? 1.0 : 0.2);
 }
 
 void parseWeaponGone()
@@ -3640,11 +3832,11 @@ void parseWeaponGone()
     ev.num = MSG_ReadLong();
     attach::forgetUid(ev.num); // (its attachment too: vr_attach.cpp)
     ev.kind = KindWeaponGone;
-    if(vr_wounds_debug.value >= 2)
+    if (vr_wounds_debug.value >= 2)
     {
         Con_Printf("wounds: received weapon #%d gone\n", ev.num);
     }
-    if(enabled() && events.size() < 1024) // (past a full frame's wounds: never lost to them)
+    if (enabled() && events.size() < 1024) // (past a full frame's wounds: never lost to them)
     {
         events.pushBack(ev);
     }
@@ -3652,38 +3844,38 @@ void parseWeaponGone()
 
 namespace
 {
-// The other players' copies' wounds forgotten (syncfix5) when he lives again (his copy drawn living after his dead body)
-// or his place on the scoreboard is empty (he left).
+// The other players' copies' wounds forgotten (syncfix5) when he lives again (his copy drawn living after his dead
+// body) or his place on the scoreboard is empty (he left).
 void copyLivesIn()
 {
-    for(int p = 1; p <= MAX_SCOREBOARD; p++)
+    for (int p = 1; p <= MAX_SCOREBOARD; p++)
     {
         CopyWounds& cw = copyOf(p);
-        if(!cw.painted)
+        if (!cw.painted)
         {
             continue;
         }
-        entity_t* now[3]{};
-        bool doll = false;
+        entity_t*  now[3]{};
+        bool       doll     = false;
         const bool drawnNow = mpavatar::woundTargets(p, now, doll);
-        const bool left = p > cl.maxclients || !cl.scores[p - 1].name[0];
+        const bool left     = p > cl.maxclients || !cl.scores[p - 1].name[0];
         // (splitsync: a seat 2-4's own body, painted as a copy is: its wounds gone as its player lives again)
-        const int s = za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1);
+        const int  s        = za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1);
         const bool ownAgain = s > 0 && p == cl.viewentity && seatHealth[s] <= 0 && cl.stats[STAT_HEALTH] > 0;
-        if(left || ownAgain || (drawnNow && cw.doll && !doll))
+        if (left || ownAgain || (drawnNow && cw.doll && !doll))
         {
-            for(entity_t* e : cw.ents)
+            for (entity_t* e : cw.ents)
             {
-                if(const auto it = e ? maskOf.find(e) : maskOf.end(); it != maskOf.end())
+                if (const auto it = e ? maskOf.find(e) : maskOf.end(); it != maskOf.end())
                 {
                     freeMask(it->second);
                 }
             }
-            if(vr_wounds_debug.value)
+            if (vr_wounds_debug.value)
             {
                 Con_Printf("wounds: player %d's copy's wounds forgotten (%s)\n", p, left ? "he left" : "he lives again");
             }
-            if(s == 0)
+            if (s == 0)
             {
                 playergore::forgetOther(p); // (his drips too: seat 1's, the gore's memories are shared)
             }
@@ -3698,9 +3890,9 @@ void copyLivesIn()
 void copyLives()
 {
     copyLivesIn();
-    for(int s = 1; s < MAX_SPLITSEATS; s++)
+    for (int s = 1; s < MAX_SPLITSEATS; s++)
     {
-        if(seatDrawn(s))
+        if (seatDrawn(s))
         {
             const seat::Scope in(seat::at(s));
             copyLivesIn();
@@ -3712,23 +3904,23 @@ void copyLives()
 
 void frame()
 {
-    if(!enabled() || !glprogs.woundpaint[0])
+    if (!enabled() || !glprogs.woundpaint[0])
     {
-        if(array)
+        if (array)
         {
             releaseTexture();
         }
         events.clear();
         clearQueue();
-        chanOn[0] = vr_wounds.value != 0.f;
-        chanOn[1] = vr_wounds_burns.value != 0.f;
-        chanOn[2] = vr_wounds_wet.value != 0.f;
+        chanOn[0]    = vr_wounds.value != 0.f;
+        chanOn[1]    = vr_wounds_burns.value != 0.f;
+        chanOn[2]    = vr_wounds_wet.value != 0.f;
         playerHealth = cl.stats[STAT_HEALTH];
         return;
     }
     QVR_GPU_PROFILE("wounds");
     const auto t0 = Sys_DoubleTime();
-    if(!ensureTexture())
+    if (!ensureTexture())
     {
         return;
     }
@@ -3736,8 +3928,8 @@ void frame()
     spatteredNow.clear();
     {
         QVR_PROFILE("wounds entities"); // (questspikes: the parts timed apart, for the hitch log)
-        gearFrame(); // (before checkEntities: a hand's weapon let go keeps its blood)
-        payOwedBlood(); // (a blade that stayed in: the blood of the blow that put it there)
+        gearFrame();                    // (before checkEntities: a hand's weapon let go keeps its blood)
+        payOwedBlood();                 // (a blade that stayed in: the blood of the blow that put it there)
         checkEntities();
     }
     {
@@ -3745,8 +3937,8 @@ void frame()
         copyLives();
         playerState();
     }
-    const auto t1 = Sys_DoubleTime();
-    int received = 0;
+    const auto t1       = Sys_DoubleTime();
+    int        received = 0;
     {
         QVR_PROFILE("wounds paint");
         enqueue(); // (vr_wounds_budget: a burst's spread over the next frames, each in its body's frame)
@@ -3762,12 +3954,12 @@ void frame()
     }
     const auto t2 = Sys_DoubleTime();
 
-    if(lastTick < 0.0 || now < lastTick || now - lastTick > 5.0)
+    if (lastTick < 0.0 || now < lastTick || now - lastTick > 5.0)
     {
         lastTick = now;
     }
     QVR_PROFILE("wounds steps");
-    if(now - lastTick >= tick)
+    if (now - lastTick >= tick)
     {
         const float dt = static_cast<float>(now - lastTick);
         steps(dt);
@@ -3776,10 +3968,14 @@ void frame()
     }
     end(); // (the water dripping off what is wet: vr_drips.cpp, its own frame)
     lastPaintMs = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
-    if(lastPaintMs > 4.f)
+    if (lastPaintMs > 4.f)
     {
-        Con_DPrintf("wounds: a slow frame, %.1f ms (%.1f before the %d wounds, %.1f painting them)%c", static_cast<double>(lastPaintMs),
-            (t1 - t0) * 1000.0, static_cast<int>(received), (t2 - t1) * 1000.0, 10);
+        Con_DPrintf("wounds: a slow frame, %.1f ms (%.1f before the %d wounds, %.1f painting them)%c",
+                    static_cast<double>(lastPaintMs),
+                    (t1 - t0) * 1000.0,
+                    static_cast<int>(received),
+                    (t2 - t1) * 1000.0,
+                    10);
     }
 }
 
@@ -3790,19 +3986,19 @@ bool replacesSkins()
 
 void clear()
 {
-    for(auto& bySeat : copyWounds)
+    for (auto& bySeat : copyWounds)
     {
-        for(CopyWounds& cw : bySeat)
+        for (CopyWounds& cw : bySeat)
         {
             cw = CopyWounds{};
         }
     }
-    for(int& h : seatHealth)
+    for (int& h : seatHealth)
     {
         h = 0;
     }
     dents::clear(); // the flesh dents too (vr_dents.cpp)
-    for(int i = 0; i < maskCount(); i++)
+    for (int i = 0; i < maskCount(); i++)
     {
         masks[static_cast<za::SizeT>(i)] = Mask{};
     }
@@ -3810,17 +4006,17 @@ void clear()
     resetGear();
     events.clear();
     clearQueue();
-    lastTick = -1.0;
+    lastTick     = -1.0;
     playerHealth = -1000;
     playerWounds.clear();
     heldGib[0] = heldGib[1] = 0;
     handWetLeft[0] = handWetLeft[1] = 0.f;
-    lastWash = -1e9;
-    reopenPending = false;
-    reopenStart = -1.0;
-    reopened = 0;
-    reopenSmears = 0;
-    for(SkinPart& p : skinParts)
+    lastWash                        = -1e9;
+    reopenPending                   = false;
+    reopenStart                     = -1.0;
+    reopened                        = 0;
+    reopenSmears                    = 0;
+    for (SkinPart& p : skinParts)
     {
         p = SkinPart{};
     }
@@ -3848,8 +4044,7 @@ Surface palmSurface; // (palmTouch's: a thing's triangles as drawn)
 
 // The line `from` + `dir` * t, t in `lo`..`hi`, into brush entity `e`'s box (its model's bounds, as drawn: turned and
 // moved with it): t and the outward normal of the face it enters by.
-[[nodiscard]] bool lineIntoBox(entity_t& e, const glm::vec3& from, const glm::vec3& dir, float lo, float hi, float& t,
-    glm::vec3& normal)
+[[nodiscard]] bool lineIntoBox(entity_t& e, const glm::vec3& from, const glm::vec3& dir, float lo, float hi, float& t, glm::vec3& normal)
 {
     float mat[16];
     VR_BModelMatrix(&e, mat);
@@ -3859,14 +4054,14 @@ Surface palmSurface; // (palmTouch's: a thing's triangles as drawn)
     const glm::vec3 d{toModel * glm::vec4{dir, 0.f}};
     const glm::vec3 mins{e.model->mins[0], e.model->mins[1], e.model->mins[2]};
     const glm::vec3 maxs{e.model->maxs[0], e.model->maxs[1], e.model->maxs[2]};
-    float enter = lo, leave = hi;
-    int axis = -1;
-    float side = 0.f;
-    for(int i = 0; i < 3; i++)
+    float           enter = lo, leave = hi;
+    int             axis = -1;
+    float           side = 0.f;
+    for (int i = 0; i < 3; i++)
     {
-        if(za::fabs(d[i]) < 1e-6f)
+        if (za::fabs(d[i]) < 1e-6f)
         {
-            if(a[i] < mins[i] - 0.01f || a[i] > maxs[i] + 0.01f)
+            if (a[i] < mins[i] - 0.01f || a[i] > maxs[i] + 0.01f)
             {
                 return false;
             }
@@ -3874,33 +4069,33 @@ Surface palmSurface; // (palmTouch's: a thing's triangles as drawn)
         }
         float t0 = (mins[i] - a[i]) / d[i], t1 = (maxs[i] - a[i]) / d[i];
         float s = -1.f; // (entering by the min face: its normal -axis)
-        if(t0 > t1)
+        if (t0 > t1)
         {
             const float k = t0;
-            t0 = t1;
-            t1 = k;
-            s = 1.f;
+            t0            = t1;
+            t1            = k;
+            s             = 1.f;
         }
-        if(t0 > enter)
+        if (t0 > enter)
         {
             enter = t0;
-            axis = i;
-            side = s;
+            axis  = i;
+            side  = s;
         }
         leave = za::min(leave, t1);
-        if(enter > leave)
+        if (enter > leave)
         {
             return false;
         }
     }
-    if(axis < 0)
+    if (axis < 0)
     {
         return false; // (from inside it)
     }
     glm::vec3 n{0.f};
     n[axis] = side;
-    normal = glm::normalize(glm::vec3{toWorld * glm::vec4{n, 0.f}});
-    t = enter;
+    normal  = glm::normalize(glm::vec3{toWorld * glm::vec4{n, 0.f}});
+    t       = enter;
     return true;
 }
 
@@ -3910,59 +4105,63 @@ bool paintPalm(entity_t* e, int weapon, const glm::vec3& at, float radius, float
 {
     wearWeaponMask(e, weapon);
     const int layer = acquire(e, false, true, true);
-    if(layer < 0)
+    if (layer < 0)
     {
         return false;
     }
     masks[static_cast<za::SizeT>(layer)].gear = true;
-    if(weapon)
+    if (weapon)
     {
         bindWeapon(layer, weapon);
     }
-    const float s = za::clamp(strength, 0.f, 1.f);
+    const float       s = za::clamp(strength, 0.f, 1.f);
     za::Vector<Splat> splats;
     splats.pushBack(spatterSplat(at, radius * 1.4f, radius * (0.35f + 0.4f * s), radius, 0.35f + 0.5f * s, 0.8f));
     paint(layer, e, splats);
     return true;
 }
 
-// The blood a blow owes the blade that stayed in (spatterFrom's OwedBlood): its weapon shown as a world entity (the stuck
-// blade, its id the hand's before) while the hand no longer holds it takes it on the part that went in, from the wound
-// along the blow, owedDepth units. Given up after owedFor seconds (the blade came back out, or never stayed in).
+// The blood a blow owes the blade that stayed in (spatterFrom's OwedBlood): its weapon shown as a world entity (the
+// stuck blade, its id the hand's before) while the hand no longer holds it takes it on the part that went in, from the
+// wound along the blow, owedDepth units. Given up after owedFor seconds (the blade came back out, or never stayed in).
 void payOwedBlood()
 {
-    for(OwedBlood& o : owedBlood)
+    for (OwedBlood& o : owedBlood)
     {
-        if(!o.weapon)
+        if (!o.weapon)
         {
             continue;
         }
-        if(cl.time > o.until)
+        if (cl.time > o.until)
         {
-            if(vr_wounds_debug.value)
+            if (vr_wounds_debug.value)
             {
                 Con_Printf("wounds: weapon #%d's blow blood: no blade stayed in\n", o.weapon);
             }
             o.weapon = 0;
             continue;
         }
-        for(int num = cl.maxclients + 1; num < cl.num_entities; num++)
+        for (int num = cl.maxclients + 1; num < cl.num_entities; num++)
         {
             entity_t& e = cl_entities[num];
-            if(entityWeapon(num) != o.weapon || !e.model || e.model->type != mod_alias || e.msgtime < cl.mtime[0] - 0.001)
+            if (entityWeapon(num) != o.weapon || !e.model || e.model->type != mod_alias || e.msgtime < cl.mtime[0] - 0.001)
             {
                 continue;
             }
             const float strength = za::clamp(0.3f + 0.25f * o.k, 0.3f, 1.f);
-            int painted = 0;
-            for(float s = 0.f; s <= owedDepth; s += owedStep)
+            int         painted  = 0;
+            for (float s = 0.f; s <= owedDepth; s += owedStep)
             {
                 painted += paintPalm(&e, o.weapon, o.at + o.dir * s, owedRadius, strength) ? 1 : 0;
             }
-            if(vr_wounds_debug.value)
+            if (vr_wounds_debug.value)
             {
                 Con_Printf("wounds: weapon #%d's blow blood on the part that went in (entity %d, %s): %d of %d spots\n",
-                    o.weapon, num, e.model->name, painted, static_cast<int>(owedDepth / owedStep) + 1);
+                           o.weapon,
+                           num,
+                           e.model->name,
+                           painted,
+                           static_cast<int>(owedDepth / owedStep) + 1);
             }
             o.weapon = 0;
             break;
@@ -3973,39 +4172,41 @@ void payOwedBlood()
 
 int palmTouch(const glm::vec3& from, const glm::vec3& dir, float reach, glm::vec3& at, glm::vec3& normal)
 {
-    if(!enabled() || !vr_gore_gear.value || !vr_handprint_props.value)
+    if (!enabled() || !vr_gore_gear.value || !vr_handprint_props.value)
     {
         return 0;
     }
-    int best = 0;
+    int   best      = 0;
     float bestAlong = reach;
-    for(int num = cl.maxclients + 1; num < cl.num_entities; num++)
+    for (int num = cl.maxclients + 1; num < cl.num_entities; num++)
     {
-        if(!liesAbout(num)) // (not what a hand carries: gripPrint's)
+        if (!liesAbout(num)) // (not what a hand carries: gripPrint's)
         {
             continue;
         }
         entity_t& e = cl_entities[num];
-        if(!e.model || entityWeapon(num) != 0 || isGib(num))
+        if (!e.model || entityWeapon(num) != 0 || isGib(num))
         {
             continue;
         }
         const float r = za::max(modelRadius(e.model), 4.f);
-        if(glm::distance(thingCentre(e), from) > r + reach + 4.f)
+        if (glm::distance(thingCentre(e), from) > r + reach + 4.f)
         {
             continue;
         }
-        if(vr_bloodprints_debug.value >= 2.f)
+        if (vr_bloodprints_debug.value >= 2.f)
         {
-            Con_Printf("wounds: palm near entity %d (%s), %.1f units\n", num, e.model->name,
-                static_cast<double>(glm::distance(thingCentre(e), from)));
+            Con_Printf("wounds: palm near entity %d (%s), %.1f units\n",
+                       num,
+                       e.model->name,
+                       static_cast<double>(glm::distance(thingCentre(e), from)));
         }
         constexpr float lo = 0.f;
-        glm::vec3 p, n;
-        float along;
-        if(e.model->type == mod_brush)
+        glm::vec3       p, n;
+        float           along;
+        if (e.model->type == mod_brush)
         {
-            if(!lineIntoBox(e, from, dir, lo, bestAlong, along, n))
+            if (!lineIntoBox(e, from, dir, lo, bestAlong, along, n))
             {
                 continue;
             }
@@ -4013,128 +4214,145 @@ int palmTouch(const glm::vec3& from, const glm::vec3& dir, float reach, glm::vec
         }
         else
         {
-            if(e.model->type != mod_alias || !surfaceOf(e, num, palmSurface) || !strike(palmSurface, from, dir, p, n))
+            if (e.model->type != mod_alias || !surfaceOf(e, num, palmSurface) || !strike(palmSurface, from, dir, p, n))
             {
-                if(vr_bloodprints_debug.value >= 2.f)
+                if (vr_bloodprints_debug.value >= 2.f)
                 {
-                    Con_Printf("wounds: palm on %d: no triangles struck (%d drawn)\n", num,
-                        static_cast<int>(palmSurface.tris.size() / 3));
+                    Con_Printf("wounds: palm on %d: no triangles struck (%d drawn)\n",
+                               num,
+                               static_cast<int>(palmSurface.tris.size() / 3));
                 }
                 continue;
             }
-            along = glm::dot(p - from, dir);
+            along               = glm::dot(p - from, dir);
             const glm::vec3 off = p - from - dir * along;
-            if(vr_bloodprints_debug.value >= 2.f)
+            if (vr_bloodprints_debug.value >= 2.f)
             {
-                Con_Printf("wounds: palm on %d: struck at %.1f along, %.1f off the line, facing %.2f\n", num,
-                    static_cast<double>(along), static_cast<double>(glm::length(off)), static_cast<double>(glm::dot(n, dir)));
+                Con_Printf("wounds: palm on %d: struck at %.1f along, %.1f off the line, facing %.2f\n",
+                           num,
+                           static_cast<double>(along),
+                           static_cast<double>(glm::length(off)),
+                           static_cast<double>(glm::dot(n, dir)));
             }
-            if(along < lo || along > bestAlong || glm::dot(off, off) > 16.f)
+            if (along < lo || along > bestAlong || glm::dot(off, off) > 16.f)
             {
                 continue;
             }
         }
-        if(glm::dot(n, dir) > -0.3f)
+        if (glm::dot(n, dir) > -0.3f)
         {
             continue; // (not facing the palm)
         }
-        best = num;
+        best      = num;
         bestAlong = along;
-        at = p;
-        normal = n;
+        at        = p;
+        normal    = n;
     }
     return best;
 }
 
 bool handprintOn(int num, const glm::vec3& at, float radius, float strength)
 {
-    if(num <= 0 || num >= cl.num_entities || !cl_entities[num].model)
+    if (num <= 0 || num >= cl.num_entities || !cl_entities[num].model)
     {
         return false;
     }
     const bool painted = paintPalm(&cl_entities[num], 0, at, radius, strength);
-    if(vr_wounds_debug.value || vr_bloodprints_debug.value)
+    if (vr_wounds_debug.value || vr_bloodprints_debug.value)
     {
-        Con_Printf("wounds: a bloody palm on entity %d (%s) at %.1f %.1f %.1f, %.1f units, strength %.2f: %s\n", num,
-            cl_entities[num].model->name, at.x, at.y, at.z, static_cast<double>(radius), static_cast<double>(strength),
-            painted ? "painted" : "no mask");
+        Con_Printf("wounds: a bloody palm on entity %d (%s) at %.1f %.1f %.1f, %.1f units, strength %.2f: %s\n",
+                   num,
+                   cl_entities[num].model->name,
+                   at.x,
+                   at.y,
+                   at.z,
+                   static_cast<double>(radius),
+                   static_cast<double>(strength),
+                   painted ? "painted" : "no mask");
     }
     return painted;
 }
 
 bool gripPrint(int hand, const glm::vec3& at, float radius, float strength)
 {
-    if(hand < 0 || hand > 1 || !enabled() || !vr_gore_gear.value || !vr_handprint_gear.value)
+    if (hand < 0 || hand > 1 || !enabled() || !vr_gore_gear.value || !vr_handprint_gear.value)
     {
         return false;
     }
     entity_t* g = gearOf(hand);
-    if(!g || !g->model)
+    if (!g || !g->model)
     {
         return false;
     }
-    const view::ViewEntity* ve = view::heldWeapon(hand);
-    const int weapon = ve && &ve->ent == g ? heldWeaponId(hand) : 0;
-    const bool painted = paintPalm(g, weapon, at, radius, strength);
-    if(vr_bloodprints_debug.value)
+    const view::ViewEntity* ve      = view::heldWeapon(hand);
+    const int               weapon  = ve && &ve->ent == g ? heldWeaponId(hand) : 0;
+    const bool              painted = paintPalm(g, weapon, at, radius, strength);
+    if (vr_bloodprints_debug.value)
     {
-        Con_Printf("wounds: hand %d's grip on %s (weapon #%d) at %.1f %.1f %.1f, %.1f units, strength %.2f: %s\n", hand,
-            g->model->name, weapon, at.x, at.y, at.z, static_cast<double>(radius), static_cast<double>(strength),
-            painted ? "painted" : "no mask");
+        Con_Printf("wounds: hand %d's grip on %s (weapon #%d) at %.1f %.1f %.1f, %.1f units, strength %.2f: %s\n",
+                   hand,
+                   g->model->name,
+                   weapon,
+                   at.x,
+                   at.y,
+                   at.z,
+                   static_cast<double>(radius),
+                   static_cast<double>(strength),
+                   painted ? "painted" : "no mask");
     }
     return painted;
 }
 
 int skinLevel(int part, int level, const float* origin)
 {
-    if(part < 0 || part > 2)
+    if (part < 0 || part > 2)
     {
         return level;
     }
-    SkinPart& s = skinParts[part];
+    SkinPart&    s   = skinParts[part];
     const double now = cl.time;
-    if(now < s.seen - 1.0)
+    if (now < s.seen - 1.0)
     {
         s = SkinPart{}; // time went back: another map, a loaded game
     }
-    s.seen = now;
+    s.seen           = now;
     const bool alive = cl.stats[STAT_HEALTH] > 0;
-    if(!alive)
+    if (!alive)
     {
-        s = SkinPart{};
+        s      = SkinPart{};
         s.seen = now;
         return level;
     }
-    if(part < 2)
+    if (part < 2)
     {
-        const int ent = cl.stats[part == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
+        const int  ent = cl.stats[part == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
         const bool gib = vr_gore_hands.value > 0.f && isGib(ent);
-        if(gib && s.gibEnt != ent)
+        if (gib && s.gibEnt != ent)
         {
             s.gib = za::max(s.gib, za::clamp(static_cast<int>(za::lround(vr_gore_hands.value * 2.f)), 1, 3));
         }
         s.gibEnt = gib ? ent : 0;
     }
-    if(vr_gore_wash.value && origin && inWater(geom::vec(origin)))
+    if (vr_gore_wash.value && origin && inWater(geom::vec(origin)))
     {
-        if(s.washed < -1e8)
+        if (s.washed < -1e8)
         {
             s.washedLevel = level;
         }
         s.washed = now;
-        s.gib = 0;
+        s.gib    = 0;
     }
     int shown = level;
-    if(s.washed > -1e8)
+    if (s.washed > -1e8)
     {
         const bool reopened_ = vr_gore_reopen.value && now - s.washed >= vr_gore_reopen_delay.value;
-        if(reopened_ || level > s.washedLevel) // re-opened, or hurt again since
+        if (reopened_ || level > s.washedLevel) // re-opened, or hurt again since
         {
             s.washed = -1e9;
         }
         else
         {
-            shown = 0;
+            shown         = 0;
             s.washedLevel = za::min(s.washedLevel, level); // (healed meanwhile: a later hit shows)
         }
     }
@@ -4150,48 +4368,48 @@ namespace
 
 // vr_wounds_debug 4: each alias entity drawn that shows a bloody weapon (a hand's, a holster's, a prop's, or a part drawn
 // in its place), once a frame, with its blood or without: "wounds: drawn <model> frame F: weapon #W blood L|none".
-int drawnLogFrame = -1;
+int                         drawnLogFrame = -1;
 za::Vector<const entity_t*> drawnLogged;
 
 void logDrawn(const entity_t* e, const entity_t* key, int layer)
 {
-    if(vr_wounds_debug.value < 4.f || !e->model || maskOfWeapon.empty())
+    if (vr_wounds_debug.value < 4.f || !e->model || maskOfWeapon.empty())
     {
         return;
     }
-    int weapon = layer >= 0 ? masks[static_cast<za::SizeT>(layer)].weapon : 0;
-    bool isWeapon = false;
-    const int hand = weapon ? -1 : view::handOf(key, isWeapon);
-    weapon = hand >= 0 && isWeapon ? handWeapon(hand) : weapon;
-    if(!weapon && inWorld(key))
+    int       weapon   = layer >= 0 ? masks[static_cast<za::SizeT>(layer)].weapon : 0;
+    bool      isWeapon = false;
+    const int hand     = weapon ? -1 : view::handOf(key, isWeapon);
+    weapon             = hand >= 0 && isWeapon ? handWeapon(hand) : weapon;
+    if (!weapon && inWorld(key))
     {
         weapon = entityWeapon(static_cast<int>(key - cl_entities));
     }
-    for(int stat = 0; stat < protocol::numHolsters && !weapon; stat++)
+    for (int stat = 0; stat < protocol::numHolsters && !weapon; stat++)
     {
         weapon = key == view::holsteredWeapon(stat) ? cl.stats[protocol::STAT_QVR_HOLSTERWEAPONUID0 + stat] : 0;
     }
     // (A part drawn in a gun's place not taken for its gun: "progs/vr_<part>_on_<gun>.mdl", polish_weapons.py
     // SPLIT_OUTPUTS: listed too; not the magazines and their wells, drawn with the gun, their skins their own.)
     const bool part = !weapon && ZA_STRSTR(e->model->name, "_on_v_") != nullptr && !ZA_STRSTR(e->model->name, "/vr_mag");
-    if(!part && (!weapon || maskOfWeapon.find(weapon) == maskOfWeapon.end()))
+    if (!part && (!weapon || maskOfWeapon.find(weapon) == maskOfWeapon.end()))
     {
         return; // (not a weapon with blood on it)
     }
-    if(drawnLogFrame != host_framecount)
+    if (drawnLogFrame != host_framecount)
     {
         drawnLogFrame = host_framecount;
         drawnLogged.clear();
     }
-    for(const entity_t* x : drawnLogged)
+    for (const entity_t* x : drawnLogged)
     {
-        if(x == e)
+        if (x == e)
         {
             return;
         }
     }
     drawnLogged.pushBack(e);
-    if(layer >= 0)
+    if (layer >= 0)
     {
         Con_Printf("wounds: drawn %s frame %d: weapon #%d blood %d\n", e->model->name, e->frame, weapon, layer);
     }
@@ -4207,12 +4425,12 @@ int aliasMask(const entity_t* e, const entity_t*& key, const entity_t*& gun)
     // A part drawn in a gun's place (the open super shotgun's, the auto pump's, the gun it morphs out of): the gun's blood.
     gun = maskOf.empty() ? nullptr : view::gunPartSource(e);
     key = gun ? gun : e;
-    if(const int shared = gun ? -1 : sharedMask(key); shared >= 0)
+    if (const int shared = gun ? -1 : sharedMask(key); shared >= 0)
     {
         return shared; // (splitfix3: a local player's copy, drawn with his own seat's masks)
     }
     const auto it = maskOf.find(key);
-    if(it == maskOf.end())
+    if (it == maskOf.end())
     {
         return -1;
     }
@@ -4225,37 +4443,38 @@ int aliasMask(const entity_t* e, const entity_t*& key, const entity_t*& gun)
 // under the surface), else only where its mask is wet (under the waterline it was in).
 float wetCoat(const entity_t* e, bool& whole)
 {
-    whole = false;
+    whole                = false;
     const float strength = vr_wounds_wet.value ? za::clamp(vr_wounds_wet_coat.value, 0.f, 2.f) : 0.f;
-    if(strength <= 0.f)
+    if (strength <= 0.f)
     {
         return 0.f;
     }
-    const auto curve = [&](float left) { return strength * glm::smoothstep(0.f, 0.75f, za::clamp(left / dryTime(), 0.f, 1.f)); };
-    const entity_t* part = view::gunPartSource(e);
-    bool weapon = false;
-    const int hand = view::handOf(part ? part : e, weapon);
+    const auto curve = [&](float left)
+    { return strength * glm::smoothstep(0.f, 0.75f, za::clamp(left / dryTime(), 0.f, 1.f)); };
+    const entity_t* part   = view::gunPartSource(e);
+    bool            weapon = false;
+    const int       hand   = view::handOf(part ? part : e, weapon);
     // The shine follows the wetness drips keeps (a load restores that: no state of its own): the seconds of drying it stands for.
-    const float wetE = drips::wetOf(e); // (a scan of drips' wet things: once)
+    const float wetE     = drips::wetOf(e); // (a scan of drips' wet things: once)
     const float dripLeft = (wetE > 0.f ? wetE : drips::wetOf(part)) * dryTime();
-    if(hand >= 0 && weapon)
+    if (hand >= 0 && weapon)
     {
         whole = true;
         return curve(za::max(handWetLeft[hand], dripLeft));
     }
-    for(int h = 0; h < 2; h++) // a prop carried in a wet hand
+    for (int h = 0; h < 2; h++) // a prop carried in a wet hand
     {
-        if(e == gearOf(h) && (handWetLeft[h] > 0.f || dripLeft > 0.f))
+        if (e == gearOf(h) && (handWetLeft[h] > 0.f || dripLeft > 0.f))
         {
             whole = true;
             return curve(za::max(handWetLeft[h], dripLeft));
         }
     }
-    const entity_t* key = e;
-    const entity_t* gun = nullptr;
-    const int layer = maskOf.empty() ? -1 : aliasMask(e, key, gun);
-    const float maskLeft = layer >= 0 ? masks[static_cast<za::SizeT>(layer)].wetLeft : 0.f;
-    if(maskLeft > 0.f)
+    const entity_t* key      = e;
+    const entity_t* gun      = nullptr;
+    const int       layer    = maskOf.empty() ? -1 : aliasMask(e, key, gun);
+    const float     maskLeft = layer >= 0 ? masks[static_cast<za::SizeT>(layer)].wetLeft : 0.f;
+    if (maskLeft > 0.f)
     {
         return curve(za::max(maskLeft, dripLeft)); // (where its mask is wet)
     }
@@ -4269,10 +4488,16 @@ void detail::wetInfo()
 {
     entity_t* own[3]{};
     view::woundTargets(own);
-    bool whole = false;
+    bool       whole  = false;
     const auto coatOf = [&](const entity_t* e) { return e ? wetCoat(e, whole) : -1.f; };
-    Con_Printf("wet: coat body %.3f hands %.3f %.3f, their weapons %.3f %.3f (%.1f %.1f s left)\n", coatOf(own[0]), coatOf(own[1]),
-        coatOf(own[2]), coatOf(gearOf(0)), coatOf(gearOf(1)), static_cast<double>(handWetLeft[0]), static_cast<double>(handWetLeft[1]));
+    Con_Printf("wet: coat body %.3f hands %.3f %.3f, their weapons %.3f %.3f (%.1f %.1f s left)\n",
+               coatOf(own[0]),
+               coatOf(own[1]),
+               coatOf(own[2]),
+               coatOf(gearOf(0)),
+               coatOf(gearOf(1)),
+               static_cast<double>(handWetLeft[0]),
+               static_cast<double>(handWetLeft[1]));
 }
 
 int shownMask(const entity_t* e)
@@ -4285,26 +4510,26 @@ int shownMask(const entity_t* e)
 bool shownBlood(const entity_t* e, za::Vector<unsigned char>& out, int& w, int& h, int& layer)
 {
     layer = shownMask(e);
-    if(layer < 0)
+    if (layer < 0)
     {
         return false;
     }
     const Mask& m = masks[static_cast<za::SizeT>(layer)];
-    w = m.w;
-    h = m.h;
+    w             = m.w;
+    h             = m.h;
     out.clear();
     out.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h), 0);
     za::Vector<unsigned char> rgba(out.size() * 4, 0);
-    int in[2], side[2];
-    const int n = layersOf(layer, in, side);
-    GLint previous = 0;
+    int                       in[2], side[2];
+    const int                 n        = layersOf(layer, in, side);
+    GLint                     previous = 0;
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
-    for(int k = 0; k < n; k++)
+    for (int k = 0; k < n; k++)
     {
         attach(GL_READ_FRAMEBUFFER, in[k]);
         glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
-        for(za::SizeT p = 0; p < out.size(); p++)
+        for (za::SizeT p = 0; p < out.size(); p++)
         {
             out[p] = za::max(out[p], za::max(rgba[p * 4], rgba[p * 4 + 1]));
         }
@@ -4326,9 +4551,9 @@ void noteOwnDrawn(const entity_t* e, int layer)
     entity_t* own[3]{};
     view::woundTargets(own);
     const int s = za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
-        if(own[i] == e)
+        if (own[i] == e)
         {
             ownDrawnProbe.layer[s][i] = za::max(ownDrawnProbe.layer[s][i], layer);
         }
@@ -4338,9 +4563,9 @@ void noteOwnDrawn(const entity_t* e, int layer)
 
 void clearOwnDrawn()
 {
-    for(auto& seatLayers : ownDrawnProbe.layer)
+    for (auto& seatLayers : ownDrawnProbe.layer)
     {
-        for(int& l : seatLayers)
+        for (int& l : seatLayers)
         {
             l = -2;
         }
@@ -4359,32 +4584,32 @@ extern "C" void VR_AliasWound(const entity_t* e, float out[4], float side[4])
     using namespace qvr::wounds;
     out[0] = out[1] = out[2] = out[3] = 0.f;
     side[0] = side[1] = side[2] = 0.f;
-    side[3] = za::clamp(qvr::vr_wounds_blood_alpha.value, 0.f, 1.f);
-    if(!array)
+    side[3]                     = za::clamp(qvr::vr_wounds_blood_alpha.value, 0.f, 1.f);
+    if (!array)
     {
         return;
     }
-    const entity_t* key = e;
-    const entity_t* gun = nullptr;
-    const int layer = aliasMask(e, key, gun);
+    const entity_t* key   = e;
+    const entity_t* gun   = nullptr;
+    const int       layer = aliasMask(e, key, gun);
     logDrawn(e, key, layer);
     noteOwnDrawn(e, layer);
-    if(layer < 0)
+    if (layer < 0)
     {
         return;
     }
-    Mask& m = masks[static_cast<za::SizeT>(layer)];
+    Mask& m     = masks[static_cast<za::SizeT>(layer)];
     m.lastDrawn = vr_gametime;
-    out[0] = isFine(layer) ? -static_cast<float>(layerIn(layer) + 1) : static_cast<float>(layer + 1);
-    out[1] = static_cast<float>(m.w);
+    out[0]      = isFine(layer) ? -static_cast<float>(layerIn(layer) + 1) : static_cast<float>(layer + 1);
+    out[1]      = static_cast<float>(m.w);
     out[2] = gun ? static_cast<float>(za::lround(static_cast<float>(m.h) * partRows(e, gun))) : static_cast<float>(m.h);
     out[3] = static_cast<float>(za::fmod(cl.time, 1000.0));
-    if(isSided(layer))
+    if (isSided(layer))
     {
         side[0] = m.sides[0];
         side[1] = m.sides[1];
     }
-    if(!isFine(layer) && m.otherSlot >= 0 && bloodArray)
+    if (!isFine(layer) && m.otherSlot >= 0 && bloodArray)
     {
         side[2] = -static_cast<float>(m.otherSlot + 1); // (chunky, yours: the blood on it not yours, its bloodArray layer)
     }
@@ -4393,12 +4618,12 @@ extern "C" void VR_AliasWound(const entity_t* e, float out[4], float side[4])
 extern "C" void VR_AliasWetCoat(const entity_t* e, float out[2])
 {
     bool whole = false;
-    out[0] = qvr::wounds::wetCoat(e, whole);
-    out[1] = whole && out[0] > 0.f ? 1.f : 0.f;
+    out[0]     = qvr::wounds::wetCoat(e, whole);
+    out[1]     = whole && out[0] > 0.f ? 1.f : 0.f;
     // A brain chunk (make_brains.py) is wet of its own, all over (vr_smallgibs_brains_gloss): w 2, the sheen without
     // the coat's darkening or its film over the bumps (the folds' relief stays), and a warm rim (the light through it).
     const float gloss = za::clamp(qvr::vr_smallgibs_brains_gloss.value, 0.f, 2.f);
-    if(gloss > 0.f && e && e->model && ZA_STRNCMP(e->model->name, "progs/gib_brain", 15) == 0)
+    if (gloss > 0.f && e && e->model && ZA_STRNCMP(e->model->name, "progs/gib_brain", 15) == 0)
     {
         out[0] = za::max(out[0], gloss);
         out[1] = 2.f;
@@ -4410,29 +4635,29 @@ extern "C" void VR_BrushWound(const entity_t* e, float wound[4], float box[4])
     using namespace qvr::wounds;
     wound[0] = wound[1] = wound[2] = wound[3] = 0.f;
     box[0] = box[1] = box[2] = box[3] = 0.f;
-    if(!array || maskOf.empty())
+    if (!array || maskOf.empty())
     {
         return;
     }
     const auto it = maskOf.find(e);
-    if(it == maskOf.end() || isFine(it->second))
+    if (it == maskOf.end() || isFine(it->second))
     {
         return;
     }
-    Mask& m = masks[static_cast<za::SizeT>(it->second)];
+    Mask&           m     = masks[static_cast<za::SizeT>(it->second)];
     const qmodel_t* model = e->model;
-    if(m.model != model || !model || model->type != mod_brush)
+    if (m.model != model || !model || model->type != mod_brush)
     {
         return;
     }
     m.lastDrawn = vr_gametime;
-    float side = 0.f;
-    for(int i = 0; i < 3; i++)
+    float side  = 0.f;
+    for (int i = 0; i < 3; i++)
     {
         box[i] = 0.5f * (model->mins[i] + model->maxs[i]);
-        side = za::max(side, model->maxs[i] - model->mins[i]);
+        side   = za::max(side, model->maxs[i] - model->mins[i]);
     }
-    box[3] = side > 0.f ? 1.f / side : 0.f;
+    box[3]   = side > 0.f ? 1.f / side : 0.f;
     wound[0] = static_cast<float>(it->second + 1);
     wound[1] = static_cast<float>(m.w);
     wound[2] = static_cast<float>(m.h);
@@ -4443,10 +4668,10 @@ extern "C" void VR_AliasWoundPaintSide(const entity_t* e, int side, float out[4]
 {
     using namespace qvr::wounds;
     out[0] = out[1] = 0.f;
-    out[2] = side >= 0 ? static_cast<float>(side + 1) : 0.f;
-    out[3] = 1.f;
-    const auto it = maskOf.find(e);
-    if(side >= 0 && it != maskOf.end() && isSided(it->second))
+    out[2]          = side >= 0 ? static_cast<float>(side + 1) : 0.f;
+    out[3]          = 1.f;
+    const auto it   = maskOf.find(e);
+    if (side >= 0 && it != maskOf.end() && isSided(it->second))
     {
         out[0] = masks[static_cast<za::SizeT>(it->second)].sides[0];
         out[1] = masks[static_cast<za::SizeT>(it->second)].sides[1];

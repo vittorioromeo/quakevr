@@ -29,8 +29,8 @@ void queue(const hands::State& s, bool flat = false);
 // on, 3 flying to the hand) and the point it is taken by (its middle as drawn; a weapon its handle). False: none.
 [[nodiscard]] bool handTarget(int hand, int& ent, int& state, glm::vec3& at);
 
-// Where the effects start from on hand `hand`: its palm (hands::palmPoint, the empty jointed hand's), not a point ahead of
-// the hand's own (his note 2026-11-10: the effect began above the hand).
+// Where the effects start from on hand `hand`: its palm (hands::palmPoint, the empty jointed hand's), not a point ahead
+// of the hand's own (his note 2026-11-10: the effect began above the hand).
 [[nodiscard]] glm::vec3 palmOrigin(const hands::State& s, int hand);
 
 } // namespace qvr::fgfx

@@ -37,13 +37,13 @@ namespace
 {
 
 // The shipped grip offsets (vr_agrunt_grip_dump prints rows to paste here): each kind's hands' grip frames for every
-// weapon (the weapon's entity frame is the hand's, as your controller's is: its Weapon Offsets draw it off that), on top
-// of each hand's rest grip frame (its middle, turned as the rest pose's gun). The Grip Editor's "All Weapons" entries; a
-// weapon's own (vr_agrunt_grips' rows) go on top of these.
+// weapon (the weapon's entity frame is the hand's, as your controller's is: its Weapon Offsets draw it off that), on
+// top of each hand's rest grip frame (its middle, turned as the rest pose's gun). The Grip Editor's "All Weapons"
+// entries; a weapon's own (vr_agrunt_grips' rows) go on top of these.
 struct GlobalRow
 {
-    int kind;
-    int hand;
+    int   kind;
+    int   hand;
     float x, y, z, pitch, yaw, roll;
 };
 constexpr GlobalRow globalDefaults[] = {
@@ -78,8 +78,8 @@ constexpr GlobalRow globalDefaults[] = {
 // its wrist to its middle and its elbow's hinge; rows to paste here). The Grip Editor's entries go on top as for any kind.
 struct FitRow
 {
-    int kind;
-    int hand;
+    int   kind;
+    int   hand;
     float pitch, yaw, roll;
 };
 constexpr FitRow gripFits[] = {
@@ -93,10 +93,10 @@ constexpr FitRow gripFits[] = {
 // Editor's entries of that weapon replace them (vr_agrunt_grip_dump prints rows to paste here).
 struct Row
 {
-    int kind;
+    int         kind;
     const char* weapon;
-    int hand;
-    float x, y, z, pitch, yaw, roll;
+    int         hand;
+    float       x, y, z, pitch, yaw, roll;
 };
 constexpr Row defaults[] = {
     {0, "progs/w_dcrossbow.mdl#gun", aggrip::Second, 5.25f, 0.00f, -5.35f, 0.0f, 0.0f, 0.0f},
@@ -108,49 +108,52 @@ constexpr Row defaults[] = {
 
 struct Override
 {
-    int kind{0};
-    int slot{-1};
-    int hand{0};
+    int            kind{0};
+    int            slot{-1};
+    int            hand{0};
     aggrip::Offset o;
 };
 
 constexpr int maxOverrides = 128;
-constexpr int textSize = 8192;
+constexpr int textSize     = 8192;
 
 struct Key
 {
-    int kind{-1};
-    int slot{-1};
-    int hand{-1};
-    [[nodiscard]] bool operator==(const Key& k) const { return kind == k.kind && slot == k.slot && hand == k.hand; }
+    int                kind{-1};
+    int                slot{-1};
+    int                hand{-1};
+    [[nodiscard]] bool operator==(const Key& k) const
+    {
+        return kind == k.kind && slot == k.slot && hand == k.hand;
+    }
 };
 
 struct State
 {
     Override over[maxOverrides];
-    int numOver{0};
-    char parsed[textSize]{}; // the vr_agrunt_grips text parsed into `over`
-    bool everParsed{false};
+    int      numOver{0};
+    char     parsed[textSize]{}; // the vr_agrunt_grips text parsed into `over`
+    bool     everParsed{false};
     // the editor
-    Key loaded;
+    Key   loaded;
     float sliders[6]{};
-    int subjectFrame{-1};
+    int   subjectFrame{-1};
     float subjectDist{1e30f};
-    int subjectKind{-1}, subjectSlot{-1}, subjectSlotL{-1};
-    Key subject; // the last frame's
-    char line[256]{}; // subjectLine's
+    int   subjectKind{-1}, subjectSlot{-1}, subjectSlotL{-1};
+    Key   subject;     // the last frame's
+    char  line[256]{}; // subjectLine's
     // the Pose Studio's entry being dragged (setPreview)
-    Key preview;
+    Key            preview;
     aggrip::Offset previewOffset;
 };
 State state;
 
-cvar_t* const sliderCvars[6] = {&vr_agrunt_grip_x, &vr_agrunt_grip_y, &vr_agrunt_grip_z, &vr_agrunt_grip_pitch,
-    &vr_agrunt_grip_yaw, &vr_agrunt_grip_roll};
+cvar_t* const sliderCvars[6] =
+    {&vr_agrunt_grip_x, &vr_agrunt_grip_y, &vr_agrunt_grip_z, &vr_agrunt_grip_pitch, &vr_agrunt_grip_yaw, &vr_agrunt_grip_roll};
 
 [[nodiscard]] const char* slotId(int slot)
 {
-    if(slot == aggrip::allWeapons)
+    if (slot == aggrip::allWeapons)
     {
         return "*";
     }
@@ -160,7 +163,7 @@ cvar_t* const sliderCvars[6] = {&vr_agrunt_grip_x, &vr_agrunt_grip_y, &vr_agrunt
 
 void parse()
 {
-    if(state.everParsed && ZA_STRCMP(state.parsed, vr_agrunt_grips.string) == 0)
+    if (state.everParsed && ZA_STRCMP(state.parsed, vr_agrunt_grips.string) == 0)
     {
         return;
     }
@@ -169,23 +172,34 @@ void parse()
     q_strlcpy(state.parsed, vr_agrunt_grips.string, sizeof(state.parsed));
     state.numOver = 0;
     const char* p = state.parsed;
-    while(*p && state.numOver < maxOverrides)
+    while (*p && state.numOver < maxOverrides)
     {
-        char id[256];
+        char     id[256];
         Override o;
-        int used = 0;
-        if(sscanf(p, " %d %255s %d %f %f %f %f %f %f%n", &o.kind, id, &o.hand, &o.o.pos.x, &o.o.pos.y, &o.o.pos.z,
-               &o.o.angles.x, &o.o.angles.y, &o.o.angles.z, &used) == 9)
+        int      used = 0;
+        if (sscanf(p,
+                   " %d %255s %d %f %f %f %f %f %f%n",
+                   &o.kind,
+                   id,
+                   &o.hand,
+                   &o.o.pos.x,
+                   &o.o.pos.y,
+                   &o.o.pos.z,
+                   &o.o.angles.x,
+                   &o.o.angles.y,
+                   &o.o.angles.z,
+                   &used) == 9)
         {
             o.slot = ZA_STRCMP(id, "*") == 0 ? aggrip::allWeapons : weapons::slotForName(id);
-            if((o.slot >= 0 || o.slot == aggrip::allWeapons) && o.kind >= 0 && o.kind < aggrip::numKinds && o.hand >= 0 && o.hand < aggrip::NumHands)
+            if ((o.slot >= 0 || o.slot == aggrip::allWeapons) && o.kind >= 0 && o.kind < aggrip::numKinds &&
+                o.hand >= 0 && o.hand < aggrip::NumHands)
             {
                 state.over[state.numOver++] = o;
             }
             p += used;
         }
         const char* semi = ZA_STRCHR(p, ';');
-        if(!semi)
+        if (!semi)
         {
             break;
         }
@@ -197,12 +211,22 @@ void write()
 {
     char text[textSize];
     text[0] = 0;
-    for(int i = 0; i < state.numOver; i++)
+    for (int i = 0; i < state.numOver; i++)
     {
         const Override& o = state.over[i];
-        char row[512];
-        q_snprintf(row, sizeof(row), "%d %s %d %g %g %g %g %g %g;", o.kind, slotId(o.slot), o.hand, o.o.pos.x, o.o.pos.y,
-            o.o.pos.z, o.o.angles.x, o.o.angles.y, o.o.angles.z);
+        char            row[512];
+        q_snprintf(row,
+                   sizeof(row),
+                   "%d %s %d %g %g %g %g %g %g;",
+                   o.kind,
+                   slotId(o.slot),
+                   o.hand,
+                   o.o.pos.x,
+                   o.o.pos.y,
+                   o.o.pos.z,
+                   o.o.angles.x,
+                   o.o.angles.y,
+                   o.o.angles.z);
         q_strlcat(text, row, sizeof(text));
     }
     Cvar_SetQuick(&vr_agrunt_grips, text);
@@ -211,30 +235,31 @@ void write()
 
 [[nodiscard]] bool defaultOf(int kind, int slot, int hand, aggrip::Offset& out)
 {
-    if(slot == aggrip::allWeapons)
+    if (slot == aggrip::allWeapons)
     {
-        for(const GlobalRow& r : globalDefaults)
+        for (const GlobalRow& r : globalDefaults)
         {
-            if(r.kind == kind && r.hand == hand)
+            if (r.kind == kind && r.hand == hand)
             {
-                out.pos = {r.x, r.y, r.z};
+                out.pos    = {r.x, r.y, r.z};
                 out.angles = {r.pitch, r.yaw, r.roll};
                 return true;
             }
         }
-        // (AD's knights (adposekind): none, their own zero default: they hold their weapons as their rest frame does, as they
-        // did on the knight's kind with his shipped grips taken off (adrigfix's gripRigidOf); the knight's would turn their
-        // weapons up to 49 degrees, made for his own rest sword)
+        // (AD's knights (adposekind): none, their own zero default: they hold their weapons as their rest frame does,
+        // as they did on the knight's kind with his shipped grips taken off (adrigfix's gripRigidOf); the knight's
+        // would turn their weapons up to 49 degrees, made for his own rest sword)
         const int from = kind == agpose::adKnight ? kind : agpose::shippedKind(kind);
-        if(from == kind || hand == aggrip::Second || !defaultOf(from, slot, hand, out))
+        if (from == kind || hand == aggrip::Second || !defaultOf(from, slot, hand, out))
         {
             return false;
         }
-        for(const FitRow& f : gripFits)
+        for (const FitRow& f : gripFits)
         {
-            if(f.kind == kind && f.hand == hand)
+            if (f.kind == kind && f.hand == hand)
             {
-                const rigpose::Rigid fit = aggrip::toRigid(aggrip::Offset{glm::vec3{0.f}, glm::vec3{f.pitch, f.yaw, f.roll}});
+                const rigpose::Rigid fit = aggrip::toRigid(
+                    aggrip::Offset{glm::vec3{0.f}, glm::vec3{f.pitch, f.yaw, f.roll}});
                 const rigpose::Rigid o = aggrip::toRigid(out);
                 out = aggrip::fromRigid(rigpose::Rigid{glm::normalize(fit.rot * o.rot), fit.rot * o.pos});
             }
@@ -242,11 +267,11 @@ void write()
         return true;
     }
     const char* id = slot >= 0 ? slotId(slot) : nullptr;
-    for(const Row& r : defaults)
+    for (const Row& r : defaults)
     {
-        if(id && r.kind == kind && r.hand == hand && ZA_STRCMP(r.weapon, id) == 0)
+        if (id && r.kind == kind && r.hand == hand && ZA_STRCMP(r.weapon, id) == 0)
         {
-            out.pos = {r.x, r.y, r.z};
+            out.pos    = {r.x, r.y, r.z};
             out.angles = {r.pitch, r.yaw, r.roll};
             return true;
         }
@@ -263,55 +288,100 @@ void dumpInto(za::String& out, bool all)
 {
     parse();
     out += va("// vr_agrunt_grip_dump%s: rows for vr_aggrip.cpp's defaults (kind -1 both kinds)\n", all ? " all" : "");
-    for(int i = 0; i < state.numOver; i++)
+    for (int i = 0; i < state.numOver; i++)
     {
         const Override& o = state.over[i];
-        if(o.slot == aggrip::allWeapons)
+        if (o.slot == aggrip::allWeapons)
         {
-            out += va("    {%d, aggrip::%s, %.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %.1ff}, // (globalDefaults: every weapon)\n", o.kind,
-                handName(o.hand), o.o.pos.x, o.o.pos.y, o.o.pos.z, o.o.angles.x, o.o.angles.y, o.o.angles.z);
+            out += va("    {%d, aggrip::%s, %.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %.1ff}, // (globalDefaults: every weapon)\n",
+                      o.kind,
+                      handName(o.hand),
+                      o.o.pos.x,
+                      o.o.pos.y,
+                      o.o.pos.z,
+                      o.o.angles.x,
+                      o.o.angles.y,
+                      o.o.angles.z);
             continue;
         }
-        out += va("    {%d, \"%s\", aggrip::%s, %.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %.1ff},\n", o.kind, slotId(o.slot),
-            handName(o.hand), o.o.pos.x, o.o.pos.y, o.o.pos.z, o.o.angles.x, o.o.angles.y, o.o.angles.z);
+        out += va("    {%d, \"%s\", aggrip::%s, %.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %.1ff},\n",
+                  o.kind,
+                  slotId(o.slot),
+                  handName(o.hand),
+                  o.o.pos.x,
+                  o.o.pos.y,
+                  o.o.pos.z,
+                  o.o.angles.x,
+                  o.o.angles.y,
+                  o.o.angles.z);
     }
-    if(all)
+    if (all)
     {
-        for(const GlobalRow& r : globalDefaults)
+        for (const GlobalRow& r : globalDefaults)
         {
-            out += va("    {%d, aggrip::%s, %.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %.1ff}, // (default: every weapon)\n", r.kind,
-                handName(r.hand), r.x, r.y, r.z, r.pitch, r.yaw, r.roll);
+            out += va("    {%d, aggrip::%s, %.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %.1ff}, // (default: every weapon)\n",
+                      r.kind,
+                      handName(r.hand),
+                      r.x,
+                      r.y,
+                      r.z,
+                      r.pitch,
+                      r.yaw,
+                      r.roll);
         }
-        for(const Row& r : defaults)
+        for (const Row& r : defaults)
         {
-            out += va("    {%d, \"%s\", aggrip::%s, %.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %.1ff}, // (default)\n", r.kind,
-                r.weapon, handName(r.hand), r.x, r.y, r.z, r.pitch, r.yaw, r.roll);
+            out += va("    {%d, \"%s\", aggrip::%s, %.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %.1ff}, // (default)\n",
+                      r.kind,
+                      r.weapon,
+                      handName(r.hand),
+                      r.x,
+                      r.y,
+                      r.z,
+                      r.pitch,
+                      r.yaw,
+                      r.roll);
         }
     }
-    if(state.numOver == 0 && !all)
+    if (state.numOver == 0 && !all)
     {
         out += "// (no changes from the defaults; vr_agrunt_grip_dump all prints those)\n";
     }
 }
 
-// vr_agrunt_grip_dump effective: every kind's hands' grips in effect (archived, else default), raw: each kind and hand's
-// All Weapons one, then every weapon slot's own that is not zero; the same lines whether archived or shipped.
+// vr_agrunt_grip_dump effective: every kind's hands' grips in effect (archived, else default), raw: each kind and
+// hand's All Weapons one, then every weapon slot's own that is not zero; the same lines whether archived or shipped.
 void dumpEffective()
 {
-    for(int k = 0; k < aggrip::numKinds; k++)
+    for (int k = 0; k < aggrip::numKinds; k++)
     {
-        for(int h = 0; h < aggrip::NumHands; h++)
+        for (int h = 0; h < aggrip::NumHands; h++)
         {
             const aggrip::Offset g = aggrip::global(k, h);
-            Con_Printf("grip %d * %d %g %g %g %g %g %g\n", k, h, g.pos.x, g.pos.y, g.pos.z, g.angles.x, g.angles.y,
-                g.angles.z);
-            for(int s = 0; s < weapons::numSlots; s++)
+            Con_Printf("grip %d * %d %g %g %g %g %g %g\n",
+                       k,
+                       h,
+                       g.pos.x,
+                       g.pos.y,
+                       g.pos.z,
+                       g.angles.x,
+                       g.angles.y,
+                       g.angles.z);
+            for (int s = 0; s < weapons::numSlots; s++)
             {
                 const aggrip::Offset o = aggrip::offset(k, s, h);
-                if(o.pos != glm::vec3{0.f} || o.angles != glm::vec3{0.f})
+                if (o.pos != glm::vec3{0.f} || o.angles != glm::vec3{0.f})
                 {
-                    Con_Printf("grip %d %s %d %g %g %g %g %g %g\n", k, slotId(s), h, o.pos.x, o.pos.y, o.pos.z, o.angles.x,
-                        o.angles.y, o.angles.z);
+                    Con_Printf("grip %d %s %d %g %g %g %g %g %g\n",
+                               k,
+                               slotId(s),
+                               h,
+                               o.pos.x,
+                               o.pos.y,
+                               o.pos.z,
+                               o.angles.x,
+                               o.angles.y,
+                               o.angles.z);
                 }
             }
         }
@@ -321,7 +391,7 @@ void dumpEffective()
 
 void dump_f()
 {
-    if(Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "effective") == 0)
+    if (Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "effective") == 0)
     {
         dumpEffective();
         return;
@@ -336,21 +406,27 @@ void dump_f()
 // <row>`; a kind not drawn yet: `... not drawn`).
 void fit_f()
 {
-    for(int kind = 0; kind < aggrip::numKinds; kind++)
+    for (int kind = 0; kind < aggrip::numKinds; kind++)
     {
         const int from = kind == agpose::adKnight ? kind : agpose::shippedKind(kind); // (AD's: no fit, defaultOf)
-        for(int hand = aggrip::Main; hand <= aggrip::Off && from != kind; hand++)
+        for (int hand = aggrip::Main; hand <= aggrip::Off && from != kind; hand++)
         {
             glm::quat aK, gK, aF, gF;
-            if(!agarms::restHand(kind, hand, aK, gK) || !agarms::restHand(from, hand, aF, gF))
+            if (!agarms::restHand(kind, hand, aK, gK) || !agarms::restHand(from, hand, aF, gF))
             {
                 Con_Printf("aggrip fit: %d %s: kind %d or %d not drawn\n", kind, handName(hand), kind, from);
                 continue;
             }
-            const glm::quat fit = glm::normalize(glm::inverse(gK) * aK * glm::inverse(aF) * gF);
-            const aggrip::Offset o = aggrip::fromRigid(rigpose::Rigid{fit, glm::vec3{0.f}});
-            Con_Printf("aggrip fit: %d %s:     {%d, aggrip::%s, %.1ff, %.1ff, %.1ff},\n", kind, handName(hand), kind,
-                handName(hand), o.angles.x, o.angles.y, o.angles.z);
+            const glm::quat      fit = glm::normalize(glm::inverse(gK) * aK * glm::inverse(aF) * gF);
+            const aggrip::Offset o   = aggrip::fromRigid(rigpose::Rigid{fit, glm::vec3{0.f}});
+            Con_Printf("aggrip fit: %d %s:     {%d, aggrip::%s, %.1ff, %.1ff, %.1ff},\n",
+                       kind,
+                       handName(hand),
+                       kind,
+                       handName(hand),
+                       o.angles.x,
+                       o.angles.y,
+                       o.angles.z);
         }
     }
 }
@@ -359,12 +435,12 @@ void fit_f()
 void reset_f()
 {
     parse();
-    const bool all = Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "all") == 0;
-    int kept = 0;
-    for(int i = 0; i < state.numOver; i++)
+    const bool all  = Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "all") == 0;
+    int        kept = 0;
+    for (int i = 0; i < state.numOver; i++)
     {
         const Override& o = state.over[i];
-        if(!all && !(Key{o.kind, o.slot, o.hand} == state.loaded))
+        if (!all && !(Key{o.kind, o.slot, o.hand} == state.loaded))
         {
             state.over[kept++] = o;
         }
@@ -401,14 +477,14 @@ Offset offset(int kind, int slot, int hand)
 {
     kind = gripKind(kind);
     parse();
-    if(Key{kind, slot, hand} == state.preview)
+    if (Key{kind, slot, hand} == state.preview)
     {
         return state.previewOffset;
     }
-    for(int i = 0; i < state.numOver; i++)
+    for (int i = 0; i < state.numOver; i++)
     {
         const Override& o = state.over[i];
-        if(o.kind == kind && o.slot == slot && o.hand == hand)
+        if (o.kind == kind && o.slot == slot && o.hand == hand)
         {
             return o.o;
         }
@@ -421,16 +497,16 @@ Offset offset(int kind, int slot, int hand)
 void noteSubject(int kind, int slot, int slotL, float dist)
 {
     kind = gripKind(kind);
-    if(state.subjectFrame != host_framecount)
+    if (state.subjectFrame != host_framecount)
     {
         state.subjectFrame = host_framecount;
-        state.subjectDist = 1e30f;
+        state.subjectDist  = 1e30f;
     }
-    if(dist < state.subjectDist)
+    if (dist < state.subjectDist)
     {
-        state.subjectDist = dist;
-        state.subjectKind = kind;
-        state.subjectSlot = slot;
+        state.subjectDist  = dist;
+        state.subjectKind  = kind;
+        state.subjectSlot  = slot;
         state.subjectSlotL = slotL;
     }
 }
@@ -439,21 +515,21 @@ void frame()
 {
     parse();
     const int hand = za::clamp(static_cast<int>(vr_agrunt_grip_hand.value), 0, static_cast<int>(NumHands) - 1);
-    if(state.subjectFrame == host_framecount && state.subjectKind >= 0)
+    if (state.subjectFrame == host_framecount && state.subjectKind >= 0)
     {
         const int slot = hand == Off ? state.subjectSlotL : state.subjectSlot;
-        state.subject = Key{state.subjectKind, vr_agrunt_grip_scope.value == 0.f ? allWeapons : slot, hand};
+        state.subject  = Key{state.subjectKind, vr_agrunt_grip_scope.value == 0.f ? allWeapons : slot, hand};
     }
     const Key key = state.subject;
-    if(key.kind < 0 || (key.slot < 0 && key.slot != allWeapons))
+    if (key.kind < 0 || (key.slot < 0 && key.slot != allWeapons))
     {
         return;
     }
-    if(!(key == state.loaded))
+    if (!(key == state.loaded))
     {
-        const Offset o = offset(key.kind, key.slot, key.hand);
-        const float v[6] = {o.pos.x, o.pos.y, o.pos.z, o.angles.x, o.angles.y, o.angles.z};
-        for(int i = 0; i < 6; i++)
+        const Offset o    = offset(key.kind, key.slot, key.hand);
+        const float  v[6] = {o.pos.x, o.pos.y, o.pos.z, o.angles.x, o.angles.y, o.angles.z};
+        for (int i = 0; i < 6; i++)
         {
             state.sliders[i] = v[i];
             Cvar_SetValueQuick(sliderCvars[i], v[i]);
@@ -462,61 +538,66 @@ void frame()
         return;
     }
     bool changed = false;
-    for(int i = 0; i < 6; i++)
+    for (int i = 0; i < 6; i++)
     {
         changed = changed || sliderCvars[i]->value != state.sliders[i];
     }
-    if(!changed)
+    if (!changed)
     {
         return;
     }
-    for(int i = 0; i < 6; i++)
+    for (int i = 0; i < 6; i++)
     {
         state.sliders[i] = sliderCvars[i]->value;
     }
     int at = -1;
-    for(int i = 0; i < state.numOver; i++)
+    for (int i = 0; i < state.numOver; i++)
     {
-        if(Key{state.over[i].kind, state.over[i].slot, state.over[i].hand} == key)
+        if (Key{state.over[i].kind, state.over[i].slot, state.over[i].hand} == key)
         {
             at = i;
         }
     }
-    if(at < 0 && state.numOver < maxOverrides)
+    if (at < 0 && state.numOver < maxOverrides)
     {
         at = state.numOver++;
     }
-    if(at < 0)
+    if (at < 0)
     {
         return;
     }
     Override& o = state.over[at];
-    o.kind = key.kind;
-    o.slot = key.slot;
-    o.hand = key.hand;
-    o.o.pos = {state.sliders[0], state.sliders[1], state.sliders[2]};
-    o.o.angles = {state.sliders[3], state.sliders[4], state.sliders[5]};
+    o.kind      = key.kind;
+    o.slot      = key.slot;
+    o.hand      = key.hand;
+    o.o.pos     = {state.sliders[0], state.sliders[1], state.sliders[2]};
+    o.o.angles  = {state.sliders[3], state.sliders[4], state.sliders[5]};
     write();
 }
 
 const char* subjectLine()
 {
     const Key k = state.subject;
-    if(k.kind < 0 || (k.slot < 0 && k.slot != allWeapons))
+    if (k.kind < 0 || (k.slot < 0 && k.slot != allWeapons))
     {
         q_snprintf(state.line, sizeof(state.line), "No armed grunt near (spawn one)");
         return state.line;
     }
-    q_snprintf(state.line, sizeof(state.line), "%s: %s, %s", agpose::kindTitle(k.kind),
-        k.slot == allWeapons ? "every weapon" : slotId(k.slot),
-        k.hand == Main ? "main hand" : k.hand == Off ? "off hand (dual)" : "off hand on its second grip");
+    q_snprintf(state.line,
+               sizeof(state.line),
+               "%s: %s, %s",
+               agpose::kindTitle(k.kind),
+               k.slot == allWeapons ? "every weapon" : slotId(k.slot),
+               k.hand == Main  ? "main hand"
+               : k.hand == Off ? "off hand (dual)"
+                               : "off hand on its second grip");
     return state.line;
 }
 
 void setPreview(int kind, int slot, int hand, const Offset& o)
 {
-    kind = gripKind(kind);
-    state.preview = Key{kind, slot, hand};
+    kind                = gripKind(kind);
+    state.preview       = Key{kind, slot, hand};
     state.previewOffset = o;
 }
 
@@ -529,37 +610,36 @@ void set(int kind, int slot, int hand, const Offset& o)
 {
     kind = gripKind(kind);
     parse();
-    const Key key{kind, slot, hand};
-    Offset d;
+    const Key  key{kind, slot, hand};
+    Offset     d;
     const bool hasDefault = defaultOf(kind, slot, hand, d);
-    const auto within = [](const glm::vec3& a, const glm::vec3& b, float eps) {
-        return za::abs(a.x - b.x) <= eps && za::abs(a.y - b.y) <= eps && za::abs(a.z - b.z) <= eps;
-    };
+    const auto within     = [](const glm::vec3& a, const glm::vec3& b, float eps)
+    { return za::abs(a.x - b.x) <= eps && za::abs(a.y - b.y) <= eps && za::abs(a.z - b.z) <= eps; };
     // (rounded as the dump prints them: hundredths of a unit, tenths of a degree)
     Offset r;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         r.pos[i] = static_cast<float>(static_cast<int>(o.pos[i] * 100.f + (o.pos[i] < 0.f ? -0.5f : 0.5f))) / 100.f;
         r.angles[i] = static_cast<float>(static_cast<int>(o.angles[i] * 10.f + (o.angles[i] < 0.f ? -0.5f : 0.5f))) / 10.f;
     }
     const bool isDefault = within(r.pos, hasDefault ? d.pos : glm::vec3{0.f}, 0.005f) &&
                            within(r.angles, hasDefault ? d.angles : glm::vec3{0.f}, 0.05f);
-    int kept = 0;
-    for(int i = 0; i < state.numOver; i++)
+    int        kept      = 0;
+    for (int i = 0; i < state.numOver; i++)
     {
-        if(!(Key{state.over[i].kind, state.over[i].slot, state.over[i].hand} == key))
+        if (!(Key{state.over[i].kind, state.over[i].slot, state.over[i].hand} == key))
         {
             state.over[kept++] = state.over[i];
         }
     }
     state.numOver = kept;
-    if(!isDefault && state.numOver < maxOverrides)
+    if (!isDefault && state.numOver < maxOverrides)
     {
         Override& n = state.over[state.numOver++];
-        n.kind = kind;
-        n.slot = slot;
-        n.hand = hand;
-        n.o = r;
+        n.kind      = kind;
+        n.slot      = slot;
+        n.hand      = hand;
+        n.o         = r;
     }
     write();
 }
@@ -567,45 +647,45 @@ void set(int kind, int slot, int hand, const Offset& o)
 int dropDefaultEqual()
 {
     parse();
-    int entries = 0; // (each ';'-ended, and a last one without)
-    bool open = false;
-    for(const char* p = vr_agrunt_grips.string; p && *p; p++)
+    int  entries = 0; // (each ';'-ended, and a last one without)
+    bool open    = false;
+    for (const char* p = vr_agrunt_grips.string; p && *p; p++)
     {
-        if(*p == ';')
+        if (*p == ';')
         {
             entries++;
             open = false;
         }
-        else if(*p != ' ')
+        else if (*p != ' ')
         {
             open = true;
         }
     }
     entries += open ? 1 : 0;
-    if(entries != state.numOver)
+    if (entries != state.numOver)
     {
         return 0;
     }
     int kept = 0;
-    for(int i = 0; i < state.numOver; i++)
+    for (int i = 0; i < state.numOver; i++)
     {
         const Override& o = state.over[i];
-        Offset d;
-        const bool hasDefault = defaultOf(o.kind, o.slot, o.hand, d);
-        const glm::vec3 dp = hasDefault ? d.pos : glm::vec3{0.f};
-        const glm::vec3 da = hasDefault ? d.angles : glm::vec3{0.f};
-        bool equal = true;
-        for(int a = 0; a < 3; a++)
+        Offset          d;
+        const bool      hasDefault = defaultOf(o.kind, o.slot, o.hand, d);
+        const glm::vec3 dp         = hasDefault ? d.pos : glm::vec3{0.f};
+        const glm::vec3 da         = hasDefault ? d.angles : glm::vec3{0.f};
+        bool            equal      = true;
+        for (int a = 0; a < 3; a++)
         {
             equal = equal && za::abs(o.o.pos[a] - dp[a]) <= 0.005f && za::abs(o.o.angles[a] - da[a]) <= 0.05f;
         }
-        if(!equal)
+        if (!equal)
         {
             state.over[kept++] = o;
         }
     }
     const int dropped = state.numOver - kept;
-    if(dropped > 0)
+    if (dropped > 0)
     {
         state.numOver = kept;
         write();
@@ -618,9 +698,9 @@ void resetEntries(int kind, int slot)
     kind = gripKind(kind);
     parse();
     int kept = 0;
-    for(int i = 0; i < state.numOver; i++)
+    for (int i = 0; i < state.numOver; i++)
     {
-        if(!(state.over[i].kind == kind && state.over[i].slot == slot))
+        if (!(state.over[i].kind == kind && state.over[i].slot == slot))
         {
             state.over[kept++] = state.over[i];
         }
@@ -632,42 +712,42 @@ void resetEntries(int kind, int slot)
 int copyKind(int from, int to)
 {
     from = gripKind(from);
-    to = gripKind(to);
+    to   = gripKind(to);
     parse();
-    if(from < 0 || from >= numKinds || to < 0 || to >= numKinds || from == to)
+    if (from < 0 || from >= numKinds || to < 0 || to >= numKinds || from == to)
     {
         return 0;
     }
     Override copied[maxOverrides];
-    int numCopied = 0;
-    int kept = 0;
-    for(int i = 0; i < state.numOver; i++)
+    int      numCopied = 0;
+    int      kept      = 0;
+    for (int i = 0; i < state.numOver; i++)
     {
         const Override o = state.over[i];
-        if(o.kind == from && numCopied < maxOverrides)
+        if (o.kind == from && numCopied < maxOverrides)
         {
             Override c = o;
-            c.kind = to;
-            if(o.slot == allWeapons)
+            c.kind     = to;
+            if (o.slot == allWeapons)
             {
                 Offset dFrom, dTo;
                 const rigpose::Rigid df = defaultOf(from, allWeapons, o.hand, dFrom) ? toRigid(dFrom) : rigpose::Rigid{};
                 const rigpose::Rigid dt = defaultOf(to, allWeapons, o.hand, dTo) ? toRigid(dTo) : rigpose::Rigid{};
-                const rigpose::Rigid t = toRigid(o.o);
+                const rigpose::Rigid t  = toRigid(o.o);
                 // (T_to = D_to * D_from^-1 * T_from)
-                const glm::quat dfInv = glm::inverse(df.rot);
+                const glm::quat      dfInv = glm::inverse(df.rot);
                 const rigpose::Rigid change{dfInv * t.rot, dfInv * (t.pos - df.pos)};
                 c.o = fromRigid(rigpose::Rigid{glm::normalize(dt.rot * change.rot), dt.rot * change.pos + dt.pos});
             }
             copied[numCopied++] = c;
         }
-        if(o.kind != to)
+        if (o.kind != to)
         {
             state.over[kept++] = o;
         }
     }
     state.numOver = kept;
-    for(int i = 0; i < numCopied && state.numOver < maxOverrides; i++)
+    for (int i = 0; i < numCopied && state.numOver < maxOverrides; i++)
     {
         state.over[state.numOver++] = copied[i];
     }
@@ -683,7 +763,7 @@ void dumpText(za::String& out)
 rigpose::Rigid toRigid(const Offset& o)
 {
     constexpr float d2r = 3.14159265f / 180.f;
-    rigpose::Rigid r;
+    rigpose::Rigid  r;
     r.rot = glm::normalize(glm::angleAxis(o.angles.y * d2r, glm::vec3{0.f, 0.f, 1.f}) *
                            glm::angleAxis(o.angles.x * d2r, glm::vec3{0.f, 1.f, 0.f}) *
                            glm::angleAxis(o.angles.z * d2r, glm::vec3{1.f, 0.f, 0.f}));
@@ -695,9 +775,9 @@ Offset fromRigid(const rigpose::Rigid& r)
 {
     // R = Rz(yaw) Ry(pitch) Rx(roll): R20 = -sin(pitch), R10 / R00 the yaw, R21 / R22 the roll (glm: m[column][row]).
     constexpr float r2d = 180.f / 3.14159265f;
-    const glm::mat3 m = glm::mat3_cast(glm::normalize(r.rot));
-    Offset o;
-    o.pos = r.pos;
+    const glm::mat3 m   = glm::mat3_cast(glm::normalize(r.rot));
+    Offset          o;
+    o.pos      = r.pos;
     o.angles.x = za::asin(za::clamp(-m[0][2], -1.f, 1.f)) * r2d;
     o.angles.y = za::atan2(m[0][1], m[0][0]) * r2d;
     o.angles.z = za::atan2(m[1][2], m[2][2]) * r2d;
@@ -722,21 +802,33 @@ namespace
 struct HoldRow
 {
     const char* key;
-    int code;
+    int         code;
     const char* label;
-    int autoHands[agholds::numKinds];
-    cvar_t* setting[agholds::numKinds];
-    int autoClass;                          // a gun's pose category's Auto (agpose::Class; -1 a melee weapon)
-    const char* poseLabel;                  // ... its Pose Category row's label
-    cvar_t* category[agholds::numKinds];    // ... each kind's setting (nullptr a melee weapon)
+    int         autoHands[agholds::numKinds];
+    cvar_t*     setting[agholds::numKinds];
+    int         autoClass;                   // a gun's pose category's Auto (agpose::Class; -1 a melee weapon)
+    const char* poseLabel;                   // ... its Pose Category row's label
+    cvar_t*     category[agholds::numKinds]; // ... each kind's setting (nullptr a melee weapon)
 };
 
-#define QVR_AGHOLD(key, code, label, grunt, enforcer) \
-    {#key, code, label, {grunt, enforcer}, {&vr_agrunt_hold_grunt_##key, &vr_agrunt_hold_enforcer_##key}, -1, "", \
-        {nullptr, nullptr}},
-#define QVR_AGGUN(key, code, label, grunt, enforcer, cat) \
-    {#key, code, label, {grunt, enforcer}, {&vr_agrunt_hold_grunt_##key, &vr_agrunt_hold_enforcer_##key}, agpose::cat, \
-        label ": Poses", {&vr_agrunt_posecat_grunt_##key, &vr_agrunt_posecat_enforcer_##key}},
+#define QVR_AGHOLD(key, code, label, grunt, enforcer)               \
+    {#key,                                                          \
+     code,                                                          \
+     label,                                                         \
+     {grunt, enforcer},                                             \
+     {&vr_agrunt_hold_grunt_##key, &vr_agrunt_hold_enforcer_##key}, \
+     -1,                                                            \
+     "",                                                            \
+     {nullptr, nullptr}},
+#define QVR_AGGUN(key, code, label, grunt, enforcer, cat)           \
+    {#key,                                                          \
+     code,                                                          \
+     label,                                                         \
+     {grunt, enforcer},                                             \
+     {&vr_agrunt_hold_grunt_##key, &vr_agrunt_hold_enforcer_##key}, \
+     agpose::cat,                                                   \
+     label ": Poses",                                               \
+     {&vr_agrunt_posecat_grunt_##key, &vr_agrunt_posecat_enforcer_##key}},
 const HoldRow holdRows[] = {
 #include "vr_agholds.inc"
 };
@@ -759,16 +851,16 @@ constexpr int numHoldRows = static_cast<int>(sizeof(holdRows) / sizeof(holdRows[
 
 void holdsInfo_f()
 {
-    for(int r = 0; r < numHoldRows; r++)
+    for (int r = 0; r < numHoldRows; r++)
     {
         const HoldRow& w = holdRows[r];
         Con_Printf("aghold %-14s code %3d", w.key, w.code);
-        for(int k = 0; k < agholds::numKinds; k++)
+        for (int k = 0; k < agholds::numKinds; k++)
         {
-            int set = 0;
-            const int h = agholds::hands(k, w.code, &set);
+            int       set = 0;
+            const int h   = agholds::hands(k, w.code, &set);
             Con_Printf("  %s %s (%s)", agpose::kindName(k), handsName(h), set ? "set" : "auto");
-            if(w.autoClass >= 0)
+            if (w.autoClass >= 0)
             {
                 const int klass = agholds::poseClass(k, w.code, &set);
                 Con_Printf(" poses %s (%s)", agpose::classTitle(klass), set ? "set" : "auto");
@@ -815,21 +907,21 @@ int autoHands(int kind, int row)
 
 int hands(int kind, int code, int* settingOut)
 {
-    if(settingOut)
+    if (settingOut)
     {
         *settingOut = 0;
     }
-    if(kind < 0 || kind >= agpose::numKinds)
+    if (kind < 0 || kind >= agpose::numKinds)
     {
         return 0;
     }
     kind = kind < numKinds ? kind : 0; // (a kind with no holds of its own, the knight, the death knight: the grunt's)
-    for(const HoldRow& w : holdRows)
+    for (const HoldRow& w : holdRows)
     {
-        if(w.code == code)
+        if (w.code == code)
         {
             const int s = static_cast<int>(w.setting[kind]->value);
-            if(settingOut)
+            if (settingOut)
             {
                 *settingOut = s == 1 || s == 2 ? s : 0;
             }
@@ -852,7 +944,7 @@ const char* poseLabel(int row)
 cvar_t& categorySetting(int kind, int row)
 {
     const HoldRow& w = holdRows[za::clamp(row, 0, numHoldRows - 1)];
-    cvar_t* c = w.category[za::clamp(kind, 0, numKinds - 1)];
+    cvar_t*        c = w.category[za::clamp(kind, 0, numKinds - 1)];
     return c ? *c : *w.setting[za::clamp(kind, 0, numKinds - 1)]; // (a melee row has none: never asked)
 }
 
@@ -863,18 +955,18 @@ int autoClass(int row)
 
 int poseClass(int kind, int code, int* settingOut)
 {
-    if(settingOut)
+    if (settingOut)
     {
         *settingOut = 0;
     }
     kind = kind >= numKinds && kind < agpose::numKinds ? 0 : kind; // (the knights: the grunt's, as hands())
-    for(const HoldRow& w : holdRows)
+    for (const HoldRow& w : holdRows)
     {
-        if(w.code == code && w.autoClass >= 0 && kind >= 0 && kind < numKinds)
+        if (w.code == code && w.autoClass >= 0 && kind >= 0 && kind < numKinds)
         {
-            const int s = static_cast<int>(w.category[kind]->value);
+            const int s     = static_cast<int>(w.category[kind]->value);
             const int klass = categoryClass(s, w.autoClass);
-            if(settingOut)
+            if (settingOut)
             {
                 *settingOut = s >= 1 && s <= agpose::numGunCategories ? s : 0;
             }
@@ -886,15 +978,15 @@ int poseClass(int kind, int code, int* settingOut)
 
 void reset()
 {
-    for(const HoldRow& w : holdRows)
+    for (const HoldRow& w : holdRows)
     {
-        for(cvar_t* c : w.setting)
+        for (cvar_t* c : w.setting)
         {
             Cvar_SetQuick(c, "0");
         }
-        for(cvar_t* c : w.category)
+        for (cvar_t* c : w.category)
         {
-            if(c)
+            if (c)
             {
                 Cvar_SetQuick(c, "0");
             }

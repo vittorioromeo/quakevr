@@ -62,7 +62,7 @@ namespace qvr::hue
 [[nodiscard]] inline float saturation(const cvar_t& own, const cvar_t& ownSaturation, float s)
 {
     const float k = za::clamp(ownSaturation.value, 0.f, 2.f) *
-                     (follows(own) ? za::clamp(vr_player_saturation.value, 0.f, 2.f) : 1.f);
+                    (follows(own) ? za::clamp(vr_player_saturation.value, 0.f, 2.f) : 1.f);
     return za::clamp(s * k, 0.f, 1.f);
 }
 

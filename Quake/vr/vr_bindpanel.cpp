@@ -39,11 +39,11 @@ namespace
 // its title.
 struct Action
 {
-    const char* label;
-    const cvar_t* key;    // nullptr: by `command`
-    const char* command;  // the bind's command ("" none)
+    const char*   label;
+    const cvar_t* key;     // nullptr: by `command`
+    const char*   command; // the bind's command ("" none)
     const cvar_t* second; // a left / right pair (the wheel, cycle, holster, drop): the right hand's key (each its first)
-    bool minor;
+    bool        minor;
     const char* header;
 };
 const Action actions[] = {
@@ -78,16 +78,16 @@ static_assert(za::getArraySize(actions) <= maxRows, "maxRows holds them");
 // frame for that seat.
 struct Texts
 {
-    char keys[maxRows][2][16]{};
-    char actions[maxRows][20]{};
+    char        keys[maxRows][2][16]{};
+    char        actions[maxRows][20]{};
     const char* glyphNames[maxRows]{};
 };
 
 struct Image
 {
     gadget::VisorImage image;
-    int frame{-1};        // host_framecount it was made in
-    bool headset{false};  // the headset's panel (else the flat rows)
+    int                frame{-1};      // host_framecount it was made in
+    bool               headset{false}; // the headset's panel (else the flat rows)
 };
 
 struct BindPanelSeat
@@ -118,15 +118,15 @@ Device device; // seat-shared: a debug override (vr_bindpanel_device)
 constexpr int maxCallouts = 32;
 struct Headset
 {
-    bindsetup::PanelButton buttons[maxCallouts];
+    bindsetup::PanelButton   buttons[maxCallouts];
     gadget::BindPanelCallout callouts[maxCallouts];
-    char texts[maxCallouts][20]{};
+    char                     texts[maxCallouts][20]{};
     bindsetup::PanelPictures pictures;
-    int count{0};
-    bindsetup::Model model{bindsetup::Model::Count};
-    int renders{0};     // images made
-    int lastFrame{-10}; // host_framecount of the last
-    int glyphs{0};      // the last one's callouts with a glyph
+    int                      count{0};
+    bindsetup::Model         model{bindsetup::Model::Count};
+    int                      renders{0};     // images made
+    int                      lastFrame{-10}; // host_framecount of the last
+    int                      glyphs{0};      // the last one's callouts with a glyph
 };
 Headset headset; // seat-shared: the headset's panel (VR plays one seat)
 
@@ -135,7 +135,7 @@ template <int N>
 void fitInto(const char* text, char (&out)[N])
 {
     q_strlcpy(out, text, N);
-    if(static_cast<int>(ZA_STRLEN(text)) >= N)
+    if (static_cast<int>(ZA_STRLEN(text)) >= N)
     {
         out[N - 3] = '.';
         out[N - 2] = '.';
@@ -145,16 +145,16 @@ void fitInto(const char* text, char (&out)[N])
 // The flat rows' device: a gamepad when it is the device last used (a model forced, or SDL's type), else the keyboard.
 [[nodiscard]] bindsetup::Model flatDevice()
 {
-    if(device.forced != bindsetup::Model::Count)
+    if (device.forced != bindsetup::Model::Count)
     {
         return device.forced;
     }
-    if(padSeat()) // (split20: the seat's own pad, IN_GetGamepadSdlType's current seat; a mock pad: a generic one)
+    if (padSeat()) // (split20: the seat's own pad, IN_GetGamepadSdlType's current seat; a mock pad: a generic one)
     {
         const bindsetup::Model m = bindsetup::modelForPad(IN_GetGamepadSdlType());
         return m == bindsetup::Model::Keyboard ? bindsetup::Model::GenericPad : m;
     }
-    if(IN_GamepadLastUsed())
+    if (IN_GamepadLastUsed())
     {
         return bindsetup::modelForPad(IN_GetGamepadSdlType());
     }
@@ -171,29 +171,29 @@ void fitInto(const char* text, char (&out)[N])
 int controllerRows(bindsetup::Model m, gadget::BindPanelRow* out, int max)
 {
     bindsetup::PanelPictures pics;
-    bindsetup::PanelButton buttons[maxCallouts];
-    const int count = bindsetup::panelButtons(m, pics, buttons, maxCallouts);
-    Texts& texts = panelSeat().texts;
-    int n = 0;
-    for(int i = 0; i < count && n < max && n < maxRows; i++)
+    bindsetup::PanelButton   buttons[maxCallouts];
+    const int                count = bindsetup::panelButtons(m, pics, buttons, maxCallouts);
+    Texts&                   texts = panelSeat().texts;
+    int                      n     = 0;
+    for (int i = 0; i < count && n < max && n < maxRows; i++)
     {
         const bindsetup::PanelButton& b = buttons[i];
-        if(b.fixed || !b.action[0])
+        if (b.fixed || !b.action[0])
         {
             continue;
         }
         fitInto(b.action, texts.actions[n]);
         q_strlcpy(texts.keys[n][0], b.name, sizeof(texts.keys[n][0]));
-        texts.keys[n][1][0] = 0;
-        texts.glyphNames[n] = b.glyphName;
+        texts.keys[n][1][0]     = 0;
+        texts.glyphNames[n]     = b.glyphName;
         gadget::BindPanelRow& r = out[n++];
-        r.action = texts.actions[n - 1];
-        r.keys[0] = texts.keys[n - 1][0];
-        r.keys[1] = "";
-        r.glyphs[0] = b.glyph;
-        r.glyphs[1] = nullptr;
-        r.minor = false; // (a pad's bound buttons: one group, all large)
-        r.header = "";
+        r.action                = texts.actions[n - 1];
+        r.keys[0]               = texts.keys[n - 1][0];
+        r.keys[1]               = "";
+        r.glyphs[0]             = b.glyph;
+        r.glyphs[1]             = nullptr;
+        r.minor                 = false; // (a pad's bound buttons: one group, all large)
+        r.header                = "";
     }
     return n;
 }
@@ -202,27 +202,34 @@ int controllerRows(bindsetup::Model m, gadget::BindPanelRow* out, int max)
 void keyName(int key, char (&out)[16])
 {
     out[0] = 0;
-    if(key < 0)
+    if (key < 0)
     {
         return;
     }
     const char* name = Key_KeynumToString(key);
-    if(!name || !name[0] || !q_strcasecmp(name, "<UNKNOWN KEYNUM>"))
+    if (!name || !name[0] || !q_strcasecmp(name, "<UNKNOWN KEYNUM>"))
     {
         return;
     }
-    constexpr const char* shortNames[][2] = {{"MOUSE1", "LMB"}, {"MOUSE2", "RMB"}, {"MOUSE3", "MMB"}, {"MOUSE4", "M4"},
-        {"MOUSE5", "M5"}, {"MWHEELUP", "WHEEL UP"}, {"MWHEELDOWN", "WHEEL DN"}, {"CAPSLOCK", "CAPS"}};
-    for(const auto& s : shortNames)
+    constexpr const char* shortNames[][2] =
+        {{"MOUSE1", "LMB"},
+         {"MOUSE2", "RMB"},
+         {"MOUSE3", "MMB"},
+         {"MOUSE4", "M4"},
+         {"MOUSE5", "M5"},
+         {"MWHEELUP", "WHEEL UP"},
+         {"MWHEELDOWN", "WHEEL DN"},
+         {"CAPSLOCK", "CAPS"}};
+    for (const auto& s : shortNames)
     {
-        if(!q_strcasecmp(name, s[0]))
+        if (!q_strcasecmp(name, s[0]))
         {
             q_strlcpy(out, s[1], sizeof(out));
             return;
         }
     }
     q_strlcpy(out, name, sizeof(out));
-    for(char* c = out; *c; c++)
+    for (char* c = out; *c; c++)
     {
         *c = static_cast<char>(toupper(static_cast<unsigned char>(*c)));
     }
@@ -231,12 +238,13 @@ void keyName(int key, char (&out)[16])
 // The first `n` keys bound to `command` (-1 past them), the current seat's (its bindings).
 void boundKeys(const char* command, int (&out)[2])
 {
-    out[0] = out[1] = -1;
-    int n = 0;
+    out[0] = out[1]      = -1;
+    int               n  = 0;
     const seatkeys_t* sk = Key_Seat();
-    for(int k = 0; k < MAX_KEYS && n < 2; k++)
+    for (int k = 0; k < MAX_KEYS && n < 2; k++)
     {
-        if(sk->bindings[k] && !q_strcasecmp(sk->bindings[k], command) && (Key_GetDeviceMaskForKeynum(k) & KDM_KEYBOARD_AND_MOUSE))
+        if (sk->bindings[k] && !q_strcasecmp(sk->bindings[k], command) &&
+            (Key_GetDeviceMaskForKeynum(k) & KDM_KEYBOARD_AND_MOUSE))
         {
             out[n++] = k;
         }
@@ -247,30 +255,30 @@ void boundKeys(const char* command, int (&out)[2])
 
 int rows(gadget::BindPanelRow* out, int max)
 {
-    Texts& texts = panelSeat().texts;
-    const bindsetup::Model m = flatDevice();
-    if(m != bindsetup::Model::Keyboard)
+    Texts&                 texts = panelSeat().texts;
+    const bindsetup::Model m     = flatDevice();
+    if (m != bindsetup::Model::Keyboard)
     {
         const int n = controllerRows(m, out, max);
-        if(n > 0)
+        if (n > 0)
         {
             return n;
         }
     }
     int n = 0;
-    for(const Action& a : actions)
+    for (const Action& a : actions)
     {
-        if(n >= max || n >= maxRows)
+        if (n >= max || n >= maxRows)
         {
             break;
         }
         int keys[2] = {-1, -1};
-        if(a.second)
+        if (a.second)
         {
             keys[0] = flatplay::keyNumKeyboard(*a.key, 0); // (a gamepad's buttons: the pad's own rows, controllerRows)
             keys[1] = flatplay::keyNumKeyboard(*a.second, 0);
         }
-        else if(a.key)
+        else if (a.key)
         {
             keys[0] = flatplay::keyNumKeyboard(*a.key, 0);
             keys[1] = flatplay::keyNumKeyboard(*a.key, 1);
@@ -280,16 +288,16 @@ int rows(gadget::BindPanelRow* out, int max)
             boundKeys(a.command, keys);
         }
         gadget::BindPanelRow& r = out[n];
-        texts.glyphNames[n] = nullptr;
-        r.action = a.label;
-        r.minor = a.minor;
-        r.header = a.header;
-        for(int s = 0; s < 2; s++)
+        texts.glyphNames[n]     = nullptr;
+        r.action                = a.label;
+        r.minor                 = a.minor;
+        r.header                = a.header;
+        for (int s = 0; s < 2; s++)
         {
             keyName(keys[s], texts.keys[n][s]);
             r.keys[s] = texts.keys[n][s];
         }
-        if(!r.keys[0][0] && r.keys[1][0]) // (the second alone: first)
+        if (!r.keys[0][0] && r.keys[1][0]) // (the second alone: first)
         {
             r.keys[0] = r.keys[1];
             r.keys[1] = "";
@@ -309,15 +317,15 @@ namespace
 [[nodiscard]] const gadget::VisorImage& image()
 {
     Image& panelImage = panelSeat().panelImage;
-    if(panelImage.frame != host_framecount || panelImage.headset)
+    if (panelImage.frame != host_framecount || panelImage.headset)
     {
-        panelImage.frame = host_framecount;
+        panelImage.frame   = host_framecount;
         panelImage.headset = false;
-        gadget::BindPanelRow r[maxRows];
+        gadget::BindPanelRow  r[maxRows];
         gadget::BindPanelView v;
-        v.rows = r;
-        v.rowCount = rows(r, maxRows);
-        v.columns = 2;
+        v.rows           = r;
+        v.rowCount       = rows(r, maxRows);
+        v.columns        = 2;
         panelImage.image = gadget::renderBindPanel(v);
     }
     return panelImage.image;
@@ -326,18 +334,18 @@ namespace
 
 glm::vec2 size()
 {
-    gadget::BindPanelRow r[maxRows];
+    gadget::BindPanelRow  r[maxRows];
     gadget::BindPanelView v;
-    v.rows = r;
+    v.rows     = r;
     v.rowCount = rows(r, maxRows);
-    v.columns = 2;
+    v.columns  = 2;
     return gadget::bindPanelSize(v);
 }
 
 void drawOnWindow(float x, float y, float scale, float alpha)
 {
     const gadget::VisorImage& img = image();
-    if(!img.shown || alpha <= 0.f)
+    if (!img.shown || alpha <= 0.f)
     {
         return;
     }
@@ -355,41 +363,41 @@ namespace
 // out). False when there is no controller to show.
 [[nodiscard]] bool headsetView(gadget::BindPanelView& v)
 {
-    Headset& h = headset;
-    h.model = headsetDevice();
+    Headset& h      = headset;
+    h.model         = headsetDevice();
     const int count = bindsetup::panelButtons(h.model, h.pictures, h.buttons, maxCallouts);
-    h.count = 0;
-    h.glyphs = 0;
-    for(int i = 0; i < count; i++)
+    h.count         = 0;
+    h.glyphs        = 0;
+    for (int i = 0; i < count; i++)
     {
         const bindsetup::PanelButton& b = h.buttons[i];
-        if(b.fixed || !b.action[0])
+        if (b.fixed || !b.action[0])
         {
             continue;
         }
         gadget::BindPanelCallout& c = h.callouts[h.count];
         fitInto(b.action, h.texts[h.count]);
         c.picture = b.picture;
-        c.u = b.u;
-        c.v = b.v;
-        c.glyph = b.glyph;
-        c.text = h.texts[h.count];
+        c.u       = b.u;
+        c.v       = b.v;
+        c.glyph   = b.glyph;
+        c.text    = h.texts[h.count];
         h.glyphs += b.glyph ? 1 : 0;
         h.buttons[h.count] = b; // (kept in the callouts' order: the report's)
         h.count++;
     }
-    if(h.pictures.count <= 0 || h.count <= 0)
+    if (h.pictures.count <= 0 || h.count <= 0)
     {
         return false;
     }
-    v.title = bindsetup::modelName(h.model);
+    v.title        = bindsetup::modelName(h.model);
     v.pictureCount = h.pictures.count;
-    for(int p = 0; p < h.pictures.count; p++)
+    for (int p = 0; p < h.pictures.count; p++)
     {
         v.pictures[p] = h.pictures.pic[p];
-        v.aspects[p] = h.pictures.aspect[p];
+        v.aspects[p]  = h.pictures.aspect[p];
     }
-    v.callouts = h.callouts;
+    v.callouts     = h.callouts;
     v.calloutCount = h.count;
     return true;
 }
@@ -397,18 +405,18 @@ namespace
 
 gadget::VisorImage headsetImage()
 {
-    if(vr_wheel_bind_panel.value == 0.f)
+    if (vr_wheel_bind_panel.value == 0.f)
     {
         return {};
     }
     Image& panelImage = panelSeat().panelImage;
-    if(panelImage.frame != host_framecount || !panelImage.headset)
+    if (panelImage.frame != host_framecount || !panelImage.headset)
     {
-        panelImage.frame = host_framecount;
+        panelImage.frame   = host_framecount;
         panelImage.headset = true;
         gadget::BindPanelView v;
         panelImage.image = headsetView(v) ? gadget::renderBindPanel(v) : gadget::VisorImage{};
-        if(panelImage.image.shown)
+        if (panelImage.image.shown)
         {
             headset.renders++;
             headset.lastFrame = host_framecount;
@@ -422,7 +430,7 @@ void setupBindings()
     // (the device the panel shows: a pad's screen while a pad is in use, else the keyboard's keys; bindpanel2. The
     // headset's controllers are not asked here: the main menu's panel is a flat screen's.)
     const bindsetup::Model m = flatDevice();
-    if(m != bindsetup::Model::Keyboard && bindsetup::open(m))
+    if (m != bindsetup::Model::Keyboard && bindsetup::open(m))
     {
         Con_DPrintf("bindpanel: Setup Bindings: the controller binding screen\n");
         return;
@@ -438,32 +446,57 @@ namespace
 void report_f()
 {
     gadget::BindPanelRow r[maxRows];
-    const int n = rows(r, maxRows);
-    int glyphs = 0;
-    const Texts& texts = panelSeat().texts;
-    for(int i = 0; i < n; i++)
+    const int            n      = rows(r, maxRows);
+    int                  glyphs = 0;
+    const Texts&         texts  = panelSeat().texts;
+    for (int i = 0; i < n; i++)
     {
         glyphs += r[i].glyphs[0] ? 1 : 0;
-        Con_Printf("bindpanel: row %d \"%s\" keys \"%s\" \"%s\"%s%s%s%s%s%s\n", i, r[i].action, r[i].keys[0], r[i].keys[1],
-            texts.glyphNames[i] ? " glyph \"" : "", texts.glyphNames[i] ? texts.glyphNames[i] : "", texts.glyphNames[i] ? "\"" : "",
-            r[i].minor ? " minor" : "", r[i].header[0] ? " group " : "", r[i].header);
+        Con_Printf("bindpanel: row %d \"%s\" keys \"%s\" \"%s\"%s%s%s%s%s%s\n",
+                   i,
+                   r[i].action,
+                   r[i].keys[0],
+                   r[i].keys[1],
+                   texts.glyphNames[i] ? " glyph \"" : "",
+                   texts.glyphNames[i] ? texts.glyphNames[i] : "",
+                   texts.glyphNames[i] ? "\"" : "",
+                   r[i].minor ? " minor" : "",
+                   r[i].header[0] ? " group " : "",
+                   r[i].header);
     }
     menuui::bindPanelReport();
     // The headset's panel (bindpanel2): its view now (the controller the weapon wheel would show) and how often it was made.
     gadget::BindPanelView v;
-    const bool has = headsetView(v);
-    for(int i = 0; i < headset.count; i++)
+    const bool            has = headsetView(v);
+    for (int i = 0; i < headset.count; i++)
     {
         const bindsetup::PanelButton& b = headset.buttons[i];
-        Con_Printf("bindpanel: callout %d hand %d \"%s\" glyph \"%s\"%s \"%s\"\n", i, b.picture, b.name, b.glyphName,
-            b.glyph ? "" : " (missing)", headset.texts[i]);
+        Con_Printf("bindpanel: callout %d hand %d \"%s\" glyph \"%s\"%s \"%s\"\n",
+                   i,
+                   b.picture,
+                   b.name,
+                   b.glyphName,
+                   b.glyph ? "" : " (missing)",
+                   headset.texts[i]);
     }
     Con_Printf("bindpanel: headset panel %s: %s, pictures %d, callouts %d, glyphs %d; made %d times, last %d frames ago\n",
-        vr_wheel_bind_panel.value != 0.f && has ? "on" : "off", bindsetup::modelId(headset.model), headset.pictures.count,
-        headset.count, headset.glyphs, headset.renders, host_framecount - headset.lastFrame);
-    const char* menu = key_dest != key_menu ? "none" : m_state == m_main ? "main" : m_state == m_keys ? "keys" : "other";
-    Con_Printf("bindpanel: %d rows, shown %d, menu %s, device %s, glyphs %d\n", n, shown() ? 1 : 0, menu,
-        bindsetup::modelId(flatDevice()), glyphs);
+               vr_wheel_bind_panel.value != 0.f && has ? "on" : "off",
+               bindsetup::modelId(headset.model),
+               headset.pictures.count,
+               headset.count,
+               headset.glyphs,
+               headset.renders,
+               host_framecount - headset.lastFrame);
+    const char* menu = key_dest != key_menu ? "none"
+                       : m_state == m_main  ? "main"
+                       : m_state == m_keys  ? "keys"
+                                            : "other";
+    Con_Printf("bindpanel: %d rows, shown %d, menu %s, device %s, glyphs %d\n",
+               n,
+               shown() ? 1 : 0,
+               menu,
+               bindsetup::modelId(flatDevice()),
+               glyphs);
 }
 
 // vr_bindpanel_device [model | auto | next]: the controller the reminder panels show (a model id as menu_bindsetup's:
@@ -473,27 +506,28 @@ void device_f()
 {
     using bindsetup::Model;
     const char* arg = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "";
-    Model m = Model::Count;
-    if(!q_strcasecmp(arg, "next"))
+    Model       m   = Model::Count;
+    if (!q_strcasecmp(arg, "next"))
     {
-        const int at = device.forced == Model::Count ? -1 : static_cast<int>(device.forced);
+        const int at  = device.forced == Model::Count ? -1 : static_cast<int>(device.forced);
         device.forced = static_cast<Model>((at + 1) % static_cast<int>(Model::Count));
     }
-    else if(!q_strcasecmp(arg, "auto"))
+    else if (!q_strcasecmp(arg, "auto"))
     {
         device.forced = Model::Count;
     }
-    else if(arg[0] && bindsetup::modelFromId(arg, m))
+    else if (arg[0] && bindsetup::modelFromId(arg, m))
     {
         device.forced = m;
     }
-    else if(arg[0])
+    else if (arg[0])
     {
         Con_Printf("bindpanel: no controller \"%s\"\n", arg);
         return;
     }
-    Con_Printf("bindpanel: device %s (%s)\n", device.forced == Model::Count ? "auto" : bindsetup::modelId(device.forced),
-        device.forced == Model::Count ? "detected" : bindsetup::modelName(device.forced));
+    Con_Printf("bindpanel: device %s (%s)\n",
+               device.forced == Model::Count ? "auto" : bindsetup::modelId(device.forced),
+               device.forced == Model::Count ? "detected" : bindsetup::modelName(device.forced));
 }
 } // namespace
 

@@ -44,17 +44,24 @@ namespace qvr::held
 // angles tilt it down), a brush model's not (R_DrawBrushModels inverts it once more). View angles
 // (the hands) turn as a brush model.
 [[nodiscard]] glm::mat3 axesFromAngles(const float* angles, bool brush);
-void anglesFromAxes(const glm::mat3& m, float* out, bool brush);
+void                    anglesFromAxes(const glm::mat3& m, float* out, bool brush);
 
 // The box `model` is drawn in, in its axes, relative to the entity's origin, as vr_render.cpp
 // transforms it: `scale` (the networked scale, an offset from 1) about `scaleOrigin`, the weapon
 // scaling, then the model's own and `offset` (on raw vertices; brush models: before the scale).
-void modelBox(const qmodel_t* model, const glm::vec3& scale, const glm::vec3& scaleOrigin, const glm::vec3& offset,
-    glm::vec3& lo, glm::vec3& hi);
+void modelBox(const qmodel_t*  model,
+              const glm::vec3& scale,
+              const glm::vec3& scaleOrigin,
+              const glm::vec3& offset,
+              glm::vec3&       lo,
+              glm::vec3&       hi);
 // The same transform for one point of the model's own space (its bounds'): where it is drawn, in the entity's axes,
 // relative to its origin (a rigid body's frame: vr_box3d.cpp syncPropRopes's rope ends).
-[[nodiscard]] glm::vec3 drawnPoint(const qmodel_t* model, const glm::vec3& scale, const glm::vec3& scaleOrigin,
-    const glm::vec3& offset, const glm::vec3& point);
+[[nodiscard]] glm::vec3 drawnPoint(const qmodel_t*  model,
+                                   const glm::vec3& scale,
+                                   const glm::vec3& scaleOrigin,
+                                   const glm::vec3& offset,
+                                   const glm::vec3& point);
 
 // The middle of client entity `num` as drawn.
 [[nodiscard]] glm::vec3 drawnCentre(int num);
@@ -105,9 +112,9 @@ void parsePlaces();
 // hand eases back onto its controller. False (unchanged) otherwise.
 bool drawnHand(int hand, glm::vec3& pos, glm::vec3& angles);
 
-// Client side (archive/ROUND21.md, "Held props against weapons, monsters and walls"): the entity the local player's `hand` holds
-// in it alone (not in both hands), drawn there this frame (0: none), and how far it and the hand are drawn moved off
-// the hand's place by meeting the other hand's prop or weapon, and the walls (`drawnOffset`, units).
+// Client side (archive/ROUND21.md, "Held props against weapons, monsters and walls"): the entity the local player's
+// `hand` holds in it alone (not in both hands), drawn there this frame (0: none), and how far it and the hand are drawn
+// moved off the hand's place by meeting the other hand's prop or weapon, and the walls (`drawnOffset`, units).
 [[nodiscard]] int heldAlone(int hand, glm::vec3* drawnOffset = nullptr);
 
 // Client side, for vr_embed_probe (vr_view_weapon.cpp, as the weapon in `hand` is drawn: `weapon`, its entity's rigid
@@ -120,15 +127,15 @@ bool drawnHand(int hand, glm::vec3& pos, glm::vec3& angles);
 // the view moves the hand by it, with vr_model_collide's push: modelcollide::beginView).
 [[nodiscard]] glm::vec3 drawnPush(int hand);
 
-// Client side, the view (modelcollide::beginView): the prop `hand` holds alone drawn moved by `push` from where the hand
-// has it this frame, with the hand (held out of a monster: vr_model_collide).
+// Client side, the view (modelcollide::beginView): the prop `hand` holds alone drawn moved by `push` from where the
+// hand has it this frame, with the hand (held out of a monster: vr_model_collide).
 void viewPush(int hand, const glm::vec3& push);
 
-// Client side, the view (vr_view.cpp; flatscreen play, vr_flat_carry_drawn): each prop held in one hand moved with its hand
-// from the hand it was placed on as the frame began (the game's, VR_RelinkHeld) onto `drawn`, the hand as the view draws it
-// now (made again from the view, with its sway, bob and turn's lag: his note 2026-11-10, a force-grabbed prop bobbed and
-// lagged or led the hand as the mouse turned). Before viewPush, which moves it on from there. The gibs skewered on a blade
-// in a hand (skewerFrame) too, with vr_carry_local.
+// Client side, the view (vr_view.cpp; flatscreen play, vr_flat_carry_drawn): each prop held in one hand moved with its
+// hand from the hand it was placed on as the frame began (the game's, VR_RelinkHeld) onto `drawn`, the hand as the view
+// draws it now (made again from the view, with its sway, bob and turn's lag: his note 2026-11-10, a force-grabbed prop
+// bobbed and lagged or led the hand as the mouse turned). Before viewPush, which moves it on from there. The gibs
+// skewered on a blade in a hand (skewerFrame) too, with vr_carry_local.
 void followDrawnHands(const hands::State& drawn);
 // The same for the prop held in `hand` alone, onto the hand drawn at (`pos`, `rot`) (reloadstudio2: flat play's procedural
 // reload's free hand as finally drawn, carried on the drawn gun: the round rigid in it, as the Reload Studio's lock draws it).
@@ -146,14 +153,14 @@ bool bothHandsThrow(int hand, double at, bool release, throwing::Estimate& out);
 // networked scale and offset), its nearest point in `nearest`; -1 if it has no surface to measure.
 [[nodiscard]] float surfaceDistance(edict_t* ent, const glm::vec3& point, glm::vec3* nearest = nullptr);
 
-// Server side: the convex hull of `ent`'s drawn mesh's triangles (as surfaceDistance measures it), in its axes relative to
-// its origin (forward, left, up): made once per mesh (vr_disarmhull.hpp: an armed humanoid's weapon's disarm volume).
-// Null: no drawn surface.
+// Server side: the convex hull of `ent`'s drawn mesh's triangles (as surfaceDistance measures it), in its axes relative
+// to its origin (forward, left, up): made once per mesh (vr_disarmhull.hpp: an armed humanoid's weapon's disarm
+// volume). Null: no drawn surface.
 [[nodiscard]] const disarmhull::Hull* drawnHull(edict_t* ent);
 
-// Server side: `ent`'s drawn shape's long axis (drawnHull's two corners farthest apart: whichever way its model has it),
-// in its axes relative to its origin: `back` and `front` its ends along that axis (front: further along its forward)
-// through its corners' middle, `radius` their most off that line. An armed humanoid's held weapon's line (QC
+// Server side: `ent`'s drawn shape's long axis (drawnHull's two corners farthest apart: whichever way its model has
+// it), in its axes relative to its origin: `back` and `front` its ends along that axis (front: further along its
+// forward) through its corners' middle, `radius` their most off that line. An armed humanoid's held weapon's line (QC
 // VR_AG_WeaponLine: weapondrawnpose 33-35; the parry's). False: no drawn surface.
 bool drawnExtent(edict_t* ent, glm::vec3& back, glm::vec3& front, float& radius);
 
@@ -162,11 +169,10 @@ bool drawnExtent(edict_t* ent, glm::vec3& back, glm::vec3& front, float& radius)
 // drawn in (not measured), or when it has no surface to measure (`surface` false). Its mesh is made once (the model's
 // frame as drawn, in its own space, with a box tree: every surface query here uses it); `stopAt`: done as soon as a
 // sphere is that near (the gap returned is then at most it, not the least).
-[[nodiscard]] float fistGap(edict_t* ent, const za::Vector<glm::vec4>& spheres, float within, bool& surface,
-    float stopAt = -1e30f);
+[[nodiscard]] float fistGap(edict_t* ent, const za::Vector<glm::vec4>& spheres, float within, bool& surface, float stopAt = -1e30f);
 
-// vr_agrunt_grab_bench: fistGap's cost a call against `ent` (the old per-sphere re-posing, posed once a call, the cached
-// mesh's tree exact, stopping at `allowed`), printed with each one's gap.
+// vr_agrunt_grab_bench: fistGap's cost a call against `ent` (the old per-sphere re-posing, posed once a call, the
+// cached mesh's tree exact, stopping at `allowed`), printed with each one's gap.
 void benchFistGap(edict_t* ent, const za::Vector<glm::vec4>& spheres, float allowed, int calls);
 
 // Server side: the corners of `ent`'s drawn surface (as surfaceDistance measures it: the alias model's current frame,
@@ -174,15 +180,15 @@ void benchFistGap(edict_t* ent, const za::Vector<glm::vec4>& spheres, float allo
 // bodies' convex hulls, vr_box3d.cpp).
 [[nodiscard]] bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out);
 
-// Server side: the mean of drawnVertices (its drawn shape's middle, in its axes relative to its origin), the same bit for
-// bit, kept for each model, pose and drawn transform (the buried test: every rigid body that moves, every frame); false
-// as drawnVertices. forgetDrawnCentres: a new world (its models may be others at the same addresses).
+// Server side: the mean of drawnVertices (its drawn shape's middle, in its axes relative to its origin), the same bit
+// for bit, kept for each model, pose and drawn transform (the buried test: every rigid body that moves, every frame);
+// false as drawnVertices. forgetDrawnCentres: a new world (its models may be others at the same addresses).
 [[nodiscard]] bool drawnCentre(edict_t* ent, glm::vec3& out);
-void forgetDrawnCentres();
+void               forgetDrawnCentres();
 
 // Server side: where the point `p` of `ent`'s model (in the model's own space: its bounds', an alias model's vertices
-// as scale * v + scale_origin) is drawn, in its axes relative to its origin (the weapon scaling, the networked scale and
-// offset, as drawnVertices). `p` itself without a model.
+// as scale * v + scale_origin) is drawn, in its axes relative to its origin (the weapon scaling, the networked scale
+// and offset, as drawnVertices). `p` itself without a model.
 [[nodiscard]] glm::vec3 drawnModelPoint(edict_t* ent, const glm::vec3& p);
 
 // The vertices of alias model `model`'s first pose as the view draws a weapon with it (weapons::ModelTransform), in its
@@ -193,9 +199,9 @@ void forgetDrawnCentres();
 [[nodiscard]] bool modelTriangles(const qmodel_t* model, bool mirrored, za::Vector<glm::vec3>& out);
 
 // The vertices of the magazine model `mag` (made in the magazine gun `gun`'s model space: view::magazineModelOf) seated
-// in it, as the view draws it on a held `gun` (vr_view.cpp setMagazine: placed by the gun's ModelTransform), in the gun's
-// entity's axes; `mirrored` (the off hand's): y negated. False without Quake vertices. Its seated magazine solid with
-// the gun (vr_reload_mag_collide: the gun's body in Box3D).
+// in it, as the view draws it on a held `gun` (vr_view.cpp setMagazine: placed by the gun's ModelTransform), in the
+// gun's entity's axes; `mirrored` (the off hand's): y negated. False without Quake vertices. Its seated magazine solid
+// with the gun (vr_reload_mag_collide: the gun's body in Box3D).
 [[nodiscard]] bool magazineVertices(const qmodel_t* gun, const qmodel_t* mag, bool mirrored, za::Vector<glm::vec3>& out);
 
 // Server side: the same on the gun `gun` lying about (its networked scale and offset, as drawnVertices).
@@ -223,8 +229,8 @@ void fistInWorld(int hand, const glm::vec3& pos, const glm::vec3& angles, za::Ve
 // The fist of `hand` (setFist's: the hand's frame, world units; empty: not known).
 [[nodiscard]] const za::Vector<glm::vec4>& fist(int hand);
 
-// Server: `player`'s fist of `hand` (MP_PLAN.md, B3) from his slot (setPlayerFist): a remote player's as his client sent
-// it, this game's own player's put there by setFist while it hosts (B9); empty: not known.
+// Server: `player`'s fist of `hand` (MP_PLAN.md, B3) from his slot (setPlayerFist): a remote player's as his client
+// sent it, this game's own player's put there by setFist while it hosts (B9); empty: not known.
 [[nodiscard]] const za::Vector<glm::vec4>& fistOf(const edict_t* player, int hand);
 
 // fistInWorld with `player`'s fist (fistOf).
@@ -236,12 +242,12 @@ void setPlayerFist(int slot, int hand, const za::Vector<glm::vec4>& spheres);
 // Server: the touches a remote player's own fist made (grabTouch true), per client slot (vr_mp_prefs; mp_grab).
 [[nodiscard]] int playerFistGrabs(int slot);
 
-// What a fist found against a thing's drawn surface: the least gap (units) from a sphere of it to the surface (negative:
-// sunk in), that sphere's middle and the surface's nearest point to it.
+// What a fist found against a thing's drawn surface: the least gap (units) from a sphere of it to the surface
+// (negative: sunk in), that sphere's middle and the surface's nearest point to it.
 struct FistContact
 {
-    float gap{0.f};
-    int sphere{-1};
+    float     gap{0.f};
+    int       sphere{-1};
     glm::vec3 from{0.f}, at{0.f};
 };
 
@@ -260,8 +266,14 @@ bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach
 [[nodiscard]] bool grabTouch(edict_t* ent, edict_t* player, int hand, float slack = 0.f);
 
 // vr_debug_carry: what a hand's touch test found (the server's), and drawn by the view (lines, this frame).
-void noteCarryProbe(int hand, edict_t* ent, const glm::vec3& at, float distance, const glm::vec3& nearest, float reach,
-    const za::Vector<glm::vec4>* fist = nullptr, int touching = -1);
+void noteCarryProbe(int                          hand,
+                    edict_t*                     ent,
+                    const glm::vec3&             at,
+                    float                        distance,
+                    const glm::vec3&             nearest,
+                    float                        reach,
+                    const za::Vector<glm::vec4>* fist     = nullptr,
+                    int                          touching = -1);
 void drawCarryProbes();
 
 // Client side, a new map or a loaded game (VR_OnClientClearState): what the hands held is forgotten (it is taken

@@ -38,25 +38,25 @@ namespace qvr::autopump
 namespace
 {
 
-constexpr float backPart = 0.35f; // of the stroke: going back,
-constexpr float holdPart = 0.10f; // held at the back; the rest coming forward
-constexpr float maxTravel = 3.2f; // model units (the fore-end's back then meets the actuator housings)
-constexpr double shotWindow = 0.1; // a shell's eject message within this of the stroke's shot is that shot's
+constexpr float  backPart   = 0.35f; // of the stroke: going back,
+constexpr float  holdPart   = 0.10f; // held at the back; the rest coming forward
+constexpr float  maxTravel  = 3.2f;  // model units (the fore-end's back then meets the actuator housings)
+constexpr double shotWindow = 0.1;   // a shell's eject message within this of the stroke's shot is that shot's
 
 constexpr const char* backSoundName = "vr/autopump_back.wav";
 constexpr const char* homeSoundName = "vr/autopump_home.wav";
-constexpr float homeSoundLead = 0.053f; // seconds from the home clack's start to its loudest moment
+constexpr float       homeSoundLead = 0.053f; // seconds from the home clack's start to its loudest moment
 
 struct Stroke
 {
-    double shot{-1.0};  // game time of the shot (-1: none)
-    double start{-1.0}; // game time it starts, vr_autopump_delay after the shot (-1: none)
-    float time{0.3f};   // its length, as vr_autopump_time was then
-    float travel{2.5f}; // and its travel
-    bool backSounded{false};
-    bool rearLogged{false};
-    bool homeSounded{false};
-    bool endLogged{false};
+    double shot{-1.0};   // game time of the shot (-1: none)
+    double start{-1.0};  // game time it starts, vr_autopump_delay after the shot (-1: none)
+    float  time{0.3f};   // its length, as vr_autopump_time was then
+    float  travel{2.5f}; // and its travel
+    bool   backSounded{false};
+    bool   rearLogged{false};
+    bool   homeSounded{false};
+    bool   endLogged{false};
 };
 
 // split19: each seat's (seat::Part::AutoPump): the auto pump's strokes of your shotguns.
@@ -79,8 +79,8 @@ sfx_t* homeSound = nullptr;
     return za::clamp(vr_autopump_time.value, 0.1f, 0.48f); // (the shotgun refires after 0.5 s)
 }
 
-// The shot, a moment, then the stroke (the author's note, 2026-10-08 13:58: it started with the shot): cut short so that
-// the stroke is home before the shotgun can fire again.
+// The shot, a moment, then the stroke (the author's note, 2026-10-08 13:58: it started with the shot): cut short so
+// that the stroke is home before the shotgun can fire again.
 [[nodiscard]] float strokeDelay(float time)
 {
     return za::clamp(vr_autopump_delay.value, 0.f, za::max(0.f, 0.48f - time));
@@ -94,16 +94,16 @@ sfx_t* homeSound = nullptr;
 // How far back (0..1) at `u` (0..1) of the stroke.
 [[nodiscard]] float position(float u)
 {
-    if(u <= 0.f || u >= 1.f)
+    if (u <= 0.f || u >= 1.f)
     {
         return 0.f;
     }
-    if(u < backPart)
+    if (u < backPart)
     {
         const float a = 1.f - u / backPart;
         return 1.f - a * a * a; // fast away, easing into the back
     }
-    if(u < backPart + holdPart)
+    if (u < backPart + holdPart)
     {
         return 1.f;
     }
@@ -118,7 +118,7 @@ sfx_t* homeSound = nullptr;
 
 void tick(int hand, float amplitude)
 {
-    if(Backend* be = backend(); be && !vr_disablehaptics.value && vr_autopump_haptics.value > 0.f)
+    if (Backend* be = backend(); be && !vr_disablehaptics.value && vr_autopump_haptics.value > 0.f)
     {
         be->haptic(hand, 0.02f, 160.f, za::clamp(amplitude * vr_autopump_haptics.value, 0.f, 1.f));
     }
@@ -127,7 +127,7 @@ void tick(int hand, float amplitude)
 void sound(sfx_t* sfx, const float (&where)[3])
 {
     const float volume = za::clamp(vr_autopump_sound.value, 0.f, 1.f);
-    if(sfx && volume > 0.f)
+    if (sfx && volume > 0.f)
     {
         // (there, as the shells' tinks: not the player's own channel)
         audio::playAt(sfx, geom::vec(where), volume, 1.5f);
@@ -140,68 +140,72 @@ namespace
 {
 void begin(Stroke& s)
 {
-    s = Stroke{};
-    s.shot = cl.time;
-    s.time = strokeTime();
-    s.start = cl.time + strokeDelay(s.time);
+    s        = Stroke{};
+    s.shot   = cl.time;
+    s.time   = strokeTime();
+    s.start  = cl.time + strokeDelay(s.time);
     s.travel = strokeTravel();
 }
 
-// Stroke `s` this frame (`own`: your hand `hand`'s, its ticks and logs; else another player's, its clacks alone), its clacks
-// at `where` when `sounded` (the shotgun there).
+// Stroke `s` this frame (`own`: your hand `hand`'s, its ticks and logs; else another player's, its clacks alone), its
+// clacks at `where` when `sounded` (the shotgun there).
 void step(Stroke& s, int hand, bool own, bool sounded, const float (&where)[3])
 {
-    if(s.start < 0.0)
+    if (s.start < 0.0)
     {
         return;
     }
-    if(cl.time < s.shot || cl.time > s.start + s.time + 1.0)
+    if (cl.time < s.shot || cl.time > s.start + s.time + 1.0)
     {
         s = Stroke{}; // (a time going back: a new map, a demo)
         return;
     }
-    if(cl.time < s.start)
+    if (cl.time < s.start)
     {
         return; // (the delay after the shot: vr_autopump_delay)
     }
     const float u = progress(s);
-    if(!s.backSounded)
+    if (!s.backSounded)
     {
         s.backSounded = true;
-        if(sounded)
+        if (sounded)
         {
             sound(backSound, where);
         }
     }
-    if(!s.rearLogged && u >= backPart)
+    if (!s.rearLogged && u >= backPart)
     {
         s.rearLogged = true;
-        if(own && sounded)
+        if (own && sounded)
         {
             tick(hand, 0.35f);
         }
-        if(own && vr_debug_weaponfx.value)
+        if (own && vr_debug_weaponfx.value)
         {
-            Con_Printf("autopump hand %d back t %.3f (real %.3f; due %.3f), %.2f units\n", hand, cl.time, realtime,
-                s.start + s.time * backPart, position(u) * s.travel);
+            Con_Printf("autopump hand %d back t %.3f (real %.3f; due %.3f), %.2f units\n",
+                       hand,
+                       cl.time,
+                       realtime,
+                       s.start + s.time * backPart,
+                       position(u) * s.travel);
         }
     }
-    if(!s.homeSounded && cl.time >= s.start + s.time - homeSoundLead)
+    if (!s.homeSounded && cl.time >= s.start + s.time - homeSoundLead)
     {
         s.homeSounded = true;
-        if(sounded)
+        if (sounded)
         {
             sound(homeSound, where);
         }
     }
-    if(!s.endLogged && u >= 1.f)
+    if (!s.endLogged && u >= 1.f)
     {
         s.endLogged = true;
-        if(own && sounded)
+        if (own && sounded)
         {
             tick(hand, 0.5f);
         }
-        if(own && vr_debug_weaponfx.value)
+        if (own && vr_debug_weaponfx.value)
         {
             Con_Printf("autopump hand %d home t %.3f (real %.3f; due %.3f)\n", hand, cl.time, realtime, s.start + s.time);
         }
@@ -211,10 +215,10 @@ void step(Stroke& s, int hand, bool own, bool sounded, const float (&where)[3])
 
 void otherFired(int ent, int hand)
 {
-    if(ent > 0 && ent <= MAX_SCOREBOARD && (hand == HAND_OFF || hand == HAND_MAIN))
+    if (ent > 0 && ent <= MAX_SCOREBOARD && (hand == HAND_OFF || hand == HAND_MAIN))
     {
         begin(otherStrokes[ent][hand]);
-        if(vr_debug_weaponfx.value)
+        if (vr_debug_weaponfx.value)
         {
             Con_Printf("autopump player %d hand %d start t %.3f\n", ent, hand, otherStrokes[ent][hand].start);
         }
@@ -223,28 +227,37 @@ void otherFired(int ent, int hand)
 
 void fired(int hand)
 {
-    if(hand != HAND_OFF && hand != HAND_MAIN)
+    if (hand != HAND_OFF && hand != HAND_MAIN)
     {
         return;
     }
     Stroke& s = pumpSeat().strokes[hand];
     begin(s);
-    animrec::event("pump", hand, va("auto: back from %.2f s to %.2f s after the shot", s.start - s.shot,
-        s.start - s.shot + s.time)); // (recorded while the animation recorder runs)
-    if(vr_debug_weaponfx.value)
+    animrec::event("pump",
+                   hand,
+                   va("auto: back from %.2f s to %.2f s after the shot",
+                      s.start - s.shot,
+                      s.start - s.shot + s.time)); // (recorded while the animation recorder runs)
+    if (vr_debug_weaponfx.value)
     {
         Con_Printf("autopump hand %d start t %.3f (real %.3f): back at %.3f, home at %.3f, %.2f units, shot at %.3f\n",
-            hand, s.start, realtime, s.start + s.time * backPart, s.start + s.time, s.travel, s.shot);
+                   hand,
+                   s.start,
+                   realtime,
+                   s.start + s.time * backPart,
+                   s.start + s.time,
+                   s.travel,
+                   s.shot);
     }
 }
 
 float travel(int hand)
 {
-    if(hand != HAND_OFF && hand != HAND_MAIN)
+    if (hand != HAND_OFF && hand != HAND_MAIN)
     {
         return 0.f;
     }
-    if(vr_autopump_hold.value >= 0.f)
+    if (vr_autopump_hold.value >= 0.f)
     {
         return position(za::min(vr_autopump_hold.value, 0.9999f)) * strokeTravel();
     }
@@ -254,11 +267,11 @@ float travel(int hand)
 
 float otherTravel(int ent, int hand)
 {
-    if(ent < 1 || ent > MAX_SCOREBOARD || (hand != HAND_OFF && hand != HAND_MAIN))
+    if (ent < 1 || ent > MAX_SCOREBOARD || (hand != HAND_OFF && hand != HAND_MAIN))
     {
         return 0.f;
     }
-    if(vr_autopump_hold.value >= 0.f)
+    if (vr_autopump_hold.value >= 0.f)
     {
         return position(za::min(vr_autopump_hold.value, 0.9999f)) * strokeTravel();
     }
@@ -268,41 +281,42 @@ float otherTravel(int ent, int hand)
 
 bool rearTime(int hand, double shot, double& rear, float& backSpeed)
 {
-    if(hand != HAND_OFF && hand != HAND_MAIN)
+    if (hand != HAND_OFF && hand != HAND_MAIN)
     {
         return false;
     }
     const Stroke& s = pumpSeat().strokes[hand];
-    if(s.start < 0.0 || s.shot < shot - shotWindow || s.shot > shot + shotWindow)
+    if (s.start < 0.0 || s.shot < shot - shotWindow || s.shot > shot + shotWindow)
     {
         return false;
     }
-    rear = s.start + s.time * backPart;
+    rear      = s.start + s.time * backPart;
     backSpeed = s.travel / (s.time * backPart);
     return true;
 }
 
 void frame(const bool (&isShotgun)[2], const float (&where)[2][3])
 {
-    for(int hand = 0; hand < 2; hand++)
+    for (int hand = 0; hand < 2; hand++)
     {
         step(pumpSeat().strokes[hand], hand, true, isShotgun[hand], where[hand]);
     }
     // The other players' (syncfix5): at his copy's gun while it is drawn (still a shotgun: the shot's own model check).
-    for(int ent = 1; ent <= MAX_SCOREBOARD; ent++)
+    for (int ent = 1; ent <= MAX_SCOREBOARD; ent++)
     {
-        for(int hand = 0; hand < 2; hand++)
+        for (int hand = 0; hand < 2; hand++)
         {
             Stroke& s = otherStrokes[ent][hand];
-            if(s.start < 0.0)
+            if (s.start < 0.0)
             {
                 continue;
             }
-            const view::ViewEntity* w = mpavatar::drawnWeapon(ent, hand);
-            const bool shotgun = w && w->ent.model && w->ent.model->type == mod_alias &&
-                                 modelmeta::is(w->ent.model, modelmeta::Id::VShot);
-            const glm::vec3 p = shotgun ? view::modelPoint(*w, glm::vec3{24.f, 0.f, 3.f}) : glm::vec3{0.f}; // (its fore-end's middle)
-            const float at[3] = {p.x, p.y, p.z};
+            const view::ViewEntity* w       = mpavatar::drawnWeapon(ent, hand);
+            const bool              shotgun = w && w->ent.model && w->ent.model->type == mod_alias &&
+                                              modelmeta::is(w->ent.model, modelmeta::Id::VShot);
+            const glm::vec3         p       = shotgun ? view::modelPoint(*w, glm::vec3{24.f, 0.f, 3.f})
+                                                      : glm::vec3{0.f}; // (its fore-end's middle)
+            const float             at[3]   = {p.x, p.y, p.z};
             step(s, hand, false, shotgun, at);
         }
     }
@@ -316,13 +330,13 @@ void prepare()
 
 void clear()
 {
-    for(int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
+    for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
     {
         seat::part<AutoPumpSeat>(seat::at(i), seat::Part::AutoPump) = AutoPumpSeat{};
     }
-    for(auto& player : otherStrokes)
+    for (auto& player : otherStrokes)
     {
-        for(Stroke& s : player)
+        for (Stroke& s : player)
         {
             s = Stroke{};
         }

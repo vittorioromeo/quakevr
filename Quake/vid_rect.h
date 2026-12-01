@@ -27,7 +27,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 typedef struct vrect_s
 {
-	int	x, y, width, height;
+    int x, y, width, height;
 } vrect_t;
 
 #endif /* VID_RECT_H */

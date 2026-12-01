@@ -42,7 +42,7 @@ void frame();
 // A button of `hand` pressed or let go (trigger, grip, primary, secondary or stickClick of HandInput): true if the
 // recorder takes it (armed, its record button: vr_motion_button), so that its key is left alone. A press it took has
 // its release taken too.
-[[nodiscard]] bool button(int hand, bool HandInput::*which, bool pressed);
+[[nodiscard]] bool button(int hand, bool HandInput::* which, bool pressed);
 
 // The record button's instruction, as the HUD shows it ("click the off stick", "hold B, pull the main trigger").
 [[nodiscard]] const char* recordButtonText();
@@ -58,10 +58,10 @@ void hostFrameEnd();
 // `frametime` seconds).
 [[nodiscard]] double hostFrameTime(double time);
 // vr_display_clock (vr_main.cpp VR_HostFrameTime): whether this frame's time may come from the display's clock (not a
-// take's recorded frame, nor a test's exact fixed frame); the display time of a frame the backend predicted `time` for (a
-// test run's jittered frames, the jitter being the wall clock's: the even frames underneath); the frame's time on the
-// wall clock, for the diagnostics (a note's frame times).
-[[nodiscard]] bool displayClocked();
+// take's recorded frame, nor a test's exact fixed frame); the display time of a frame the backend predicted `time` for
+// (a test run's jittered frames, the jitter being the wall clock's: the even frames underneath); the frame's time on
+// the wall clock, for the diagnostics (a note's frame times).
+[[nodiscard]] bool   displayClocked();
 [[nodiscard]] double displayTimeFor(double time);
 [[nodiscard]] double wallFrameTime();
 // Once a process, as soon as vr_fixed_frames is found on (host.c asks at the frame's start and after its commands: a
@@ -70,21 +70,20 @@ void hostFrameEnd();
 // time) (qcleak, ROUND26).
 [[nodiscard]] double fixedClockStarts();
 [[nodiscard]] bool gameClockFixed(); // hostFrameTime ignores the wall clock (vr_fixed_frames, a take's playback not in watch mode)
-[[nodiscard]] int serverFrameOverride(double& frametime);
-[[nodiscard]] bool playing();
+[[nodiscard]] int         serverFrameOverride(double& frametime);
+[[nodiscard]] bool        playing();
 [[nodiscard]] const char* playSource(); // the playing take's "source" (the runtime it was recorded on), or ""
-[[nodiscard]] bool evaluating(); // vr_motion_eval runs (its takes' maps loading or playing)
+[[nodiscard]] bool        evaluating(); // vr_motion_eval runs (its takes' maps loading or playing)
 
 // The QC's builtins (vr_builtins.cpp): an event, a striking point, a value. Kept only while a take is
 // recorded or played.
-void qcEvent(const char* kind, const char* sub, int hand, float value, const float* at, struct edict_s* targ,
-    const char* detail);
+void qcEvent(const char* kind, const char* sub, int hand, float value, const float* at, struct edict_s* targ, const char* detail);
 void qcPoint(int hand, const float* at, const char* name);
 void qcValue(const char* key, const float* value);
 
 // The instant replay (vr_note_replay; vr_notectx.cpp, docs/vr-port/VOICENOTES.md): while voice notes are on (vr_notes),
-// the last vr_note_replay_seconds of host frames are kept as a take's rows (the tracking, the controls, the weapons, the
-// player, the nearest monster, the melee events; no QC sample) and the entities near the player 10 times a second.
+// the last vr_note_replay_seconds of host frames are kept as a take's rows (the tracking, the controls, the weapons,
+// the player, the nearest monster, the melee events; no QC sample) and the entities near the player 10 times a second.
 // saveReplay hands them to the thread pool (the rings start again): a take (label "replay", vr_motion_play plays it) at
 // takePath and the entities' CSV at entsPath; `summary` says how much. False: nothing kept.
 [[nodiscard]] bool saveReplay(const za::String& takePath, const za::String& entsPath, za::String& summary);
@@ -98,6 +97,6 @@ void replayCost(double& rowMicros, double& serverMicros);
 // For the menu (vr_menu.cpp): the chosen label's takes so far, the button, the last saved file.
 [[nodiscard]] const char* labelStatus();
 [[nodiscard]] const char* lastSaved();
-void discardLast();
+void                      discardLast();
 
 } // namespace qvr::motion

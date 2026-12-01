@@ -15,12 +15,12 @@ void init();
 // hands empty, a hand carrying a thing, a reload under way): the caller sends the impulse at once, as before.
 [[nodiscard]] bool press();
 
-// Once a frame, from flatplay::frame (`on`: the mode runs and the fly camera isn't flying): the trip stepped, the swap sent
-// when the hands meet, and seen arriving (the hands' weapons changed).
+// Once a frame, from flatplay::frame (`on`: the mode runs and the fly camera isn't flying): the trip stepped, the swap
+// sent when the hands meet, and seen arriving (the hands' weapons changed).
 void frame(bool on);
 
-// After flatplay's pose, the ironsight's and the reload's (flatplay::poseHands): the hands moved to their meeting point by
-// the trip's share, and back.
+// After flatplay's pose, the ironsight's and the reload's (flatplay::poseHands): the hands moved to their meeting point
+// by the trip's share, and back.
 void apply(hands::State& s);
 
 // Whether a swap is drawn now: the hands' fire buttons do nothing until it is over (flatplay::routeFire).
@@ -30,10 +30,10 @@ void apply(hands::State& s);
 // (vr_flatsight.cpp, vr_twohand.cpp) and takes the other's after it.
 [[nodiscard]] bool gripBlocked();
 
-// Whether the swap eases the hands into their new poses: flatplay puts a hand that took a prop or a weapon straight into
-// its new pose (no rise out of the empty hand's rest), and the swap eases it there. All through a swap of the hands'
-// meeting kind; a weapon held in both hands from the swap on (its attach: before it, the free hand's own pose eases off
-// the grip under the release).
+// Whether the swap eases the hands into their new poses: flatplay puts a hand that took a prop or a weapon straight
+// into its new pose (no rise out of the empty hand's rest), and the swap eases it there. All through a swap of the
+// hands' meeting kind; a weapon held in both hands from the swap on (its attach: before it, the free hand's own pose
+// eases off the grip under the release).
 [[nodiscard]] bool easesIntoPoses();
 
 // The watch through a swap (vr_flatswap_vis_report): each frame from the press, the hands and the weapon as last drawn.

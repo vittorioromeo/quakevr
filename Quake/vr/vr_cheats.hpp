@@ -1,9 +1,9 @@
-// vr_cheats.hpp -- Debug > Cheats and Recording's commands (docs/vr-port/archive/ROUND21.md, "Cheats and Recording"): a scene
-// cleaned for footage, and what is left to clean counted.
+// vr_cheats.hpp -- Debug > Cheats and Recording's commands (docs/vr-port/archive/ROUND21.md, "Cheats and Recording"): a
+// scene cleaned for footage, and what is left to clean counted.
 //
 // vr_scene_clean <gibs | corpses | props | fires | decals | wounds | effects | all>...: the server's part (gibs, heads,
-// limbs, small gibs, the stumps' fountains; dead monsters, their ragdolls, the players' old bodies; the loose props made
-// since the map loaded; the fires) is QC's VR_Scene_Clean (vr_cheats.qc), which removes each as the game does; the
+// limbs, small gibs, the stumps' fountains; dead monsters, their ragdolls, the players' old bodies; the loose props
+// made since the map loaded; the fires) is QC's VR_Scene_Clean (vr_cheats.qc), which removes each as the game does; the
 // client's (the decals and the gore's pools, the wounds painted on the models and on you, the particles, casings,
 // explosion debris and smoke) is cleared here. Allowed where Quake's cheats are (god, noclip): not in deathmatch.
 // vr_scene_count: both counted, nothing removed.

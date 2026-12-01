@@ -33,13 +33,13 @@ namespace qvr::mapcheck
 namespace
 {
 
-constexpr za::U64 none = 0; // no file (a hash is never 0: hashBytes)
+constexpr za::U64 none     = 0; // no file (a hash is never 0: hashBytes)
 constexpr za::U64 fnvStart = 14695981039346656037ull;
 constexpr za::U64 fnvPrime = 1099511628211ull;
 
 [[nodiscard]] za::U64 fnvBytes(za::U64 h, const unsigned char* p, za::U64 n)
 {
-    for(za::U64 i = 0; i < n; i++)
+    for (za::U64 i = 0; i < n; i++)
     {
         h = (h ^ p[i]) * fnvPrime;
     }
@@ -50,7 +50,7 @@ constexpr za::U64 fnvPrime = 1099511628211ull;
 [[nodiscard]] za::U64 le64(const unsigned char* p)
 {
     za::U64 v = 0;
-    for(int k = 7; k >= 0; k--)
+    for (int k = 7; k >= 0; k--)
     {
         v = (v << 8) | p[k];
     }
@@ -59,7 +59,7 @@ constexpr za::U64 fnvPrime = 1099511628211ull;
 
 void putLe64(unsigned char* out, za::U64 v)
 {
-    for(int k = 0; k < 8; k++)
+    for (int k = 0; k < 8; k++)
     {
         out[k] = static_cast<unsigned char>(v >> (8 * k));
     }
@@ -70,11 +70,11 @@ void putLe64(unsigned char* out, za::U64 v)
 [[nodiscard]] za::U64 hashBytes(const unsigned char* p, za::U64 n)
 {
     constexpr za::U64 p1 = 0x9E3779B185EBCA87ull, p2 = 0xC2B2AE3D27D4EB4Full;
-    za::U64 lanes[4] = {fnvStart + p1 + p2, fnvStart + p2, fnvStart, fnvStart - p1};
-    za::U64 i = 0;
-    for(; i + 32 <= n; i += 32)
+    za::U64           lanes[4] = {fnvStart + p1 + p2, fnvStart + p2, fnvStart, fnvStart - p1};
+    za::U64           i        = 0;
+    for (; i + 32 <= n; i += 32)
     {
-        for(int k = 0; k < 4; k++)
+        for (int k = 0; k < 4; k++)
         {
             lanes[k] += le64(p + i + 8 * k) * p2;
             lanes[k] = (lanes[k] << 31) | (lanes[k] >> 33);
@@ -82,14 +82,14 @@ void putLe64(unsigned char* out, za::U64 v)
         }
     }
     unsigned char words[40];
-    for(int k = 0; k < 4; k++)
+    for (int k = 0; k < 4; k++)
     {
         putLe64(words + 8 * k, lanes[k]);
     }
     putLe64(words + 32, n);
     za::U64 h = fnvBytes(fnvStart, words, 32);
-    h = fnvBytes(h, p + i, n - i);
-    h = fnvBytes(h, words + 32, 8);
+    h         = fnvBytes(h, p + i, n - i);
+    h         = fnvBytes(h, words + 32, 8);
     return h == none ? 1 : h;
 }
 
@@ -97,13 +97,13 @@ void putLe64(unsigned char* out, za::U64 v)
 [[nodiscard]] za::U64 mapHash(const char* file)
 {
     unsigned int pathId = 0;
-    byte* buf = COM_LoadMallocFile(file, &pathId);
-    if(!buf)
+    byte*        buf    = COM_LoadMallocFile(file, &pathId);
+    if (!buf)
     {
         return none;
     }
     const za::U64 size = static_cast<za::U64>(com_filesize);
-    if(qvr::vr_mp_test_mapcheck_alter.value != 0.f && size > 0)
+    if (qvr::vr_mp_test_mapcheck_alter.value != 0.f && size > 0)
     {
         buf[size - 1] ^= 0x5a; // (tests: a modified copy)
     }
@@ -117,22 +117,22 @@ void putLe64(unsigned char* out, za::U64 v)
 [[nodiscard]] za::U64 companionHash(const char* path)
 {
     za::String text;
-    if(!files::readText(path, text, files::Mode::Binary))
+    if (!files::readText(path, text, files::Mode::Binary))
     {
         return none;
     }
-    za::String canon;
-    const char* s = text.cStr();
+    za::String  canon;
+    const char* s   = text.cStr();
     const char* end = s + text.size();
-    while(s < end)
+    while (s < end)
     {
         const char* eol = s;
-        while(eol < end && *eol != '\n')
+        while (eol < end && *eol != '\n')
         {
             eol++;
         }
         const char* last = eol;
-        while(last > s && (last[-1] == ' ' || last[-1] == '\t' || last[-1] == '\r'))
+        while (last > s && (last[-1] == ' ' || last[-1] == '\t' || last[-1] == '\r'))
         {
             last--;
         }
@@ -140,11 +140,11 @@ void putLe64(unsigned char* out, za::U64 v)
         canon += "\n";
         s = eol < end ? eol + 1 : end;
     }
-    while(!canon.empty() && canon.cStr()[canon.size() - 1] == '\n')
+    while (!canon.empty() && canon.cStr()[canon.size() - 1] == '\n')
     {
         canon.popBack();
     }
-    if(canon.empty())
+    if (canon.empty())
     {
         return none;
     }
@@ -173,7 +173,7 @@ struct Hex
     char text[20];
     explicit Hex(za::U64 h)
     {
-        if(h == none)
+        if (h == none)
         {
             q_strlcpy(text, "none", sizeof(text));
         }
@@ -187,7 +187,7 @@ struct Hex
 // The server's map's .bsp hash, made at the first ask (a large map's file read once, not at each join).
 struct ServerCache
 {
-    bool valid{false};
+    bool    valid{false};
     za::U64 map{none};
 };
 ServerCache serverCache; // seat-shared: the server's (one server)
@@ -212,19 +212,19 @@ Asked asked; // seat-shared: seat 0's connection asks for every seat
 // signon 3 in it, read before his "begin" puts him in the game.
 void ask_f()
 {
-    if(cmd_source != src_client || !sv.active || !host_client || !sv.name[0])
+    if (cmd_source != src_client || !sv.active || !host_client || !sv.name[0])
     {
         return;
     }
-    if(!serverCache.valid)
+    if (!serverCache.valid)
     {
-        serverCache.map = mapHash(va("maps/%s.bsp", sv.name));
+        serverCache.map   = mapHash(va("maps/%s.bsp", sv.name));
         serverCache.valid = true;
     }
     char path[MAX_OSPATH];
     permanent::companionPath(sv.name, path, sizeof(path));
     const za::U64 companion = companionHash(path); // (read again: the toolgun rewrites it in play)
-    sizebuf_t* msg = &host_client->message;
+    sizebuf_t*    msg       = &host_client->message;
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_MAPCHECK);
     MSG_WriteString(msg, sv.name);
@@ -245,13 +245,14 @@ void ask_f()
 void mapcheck_f()
 {
     const char* map = Cmd_Argc() > 1 ? Cmd_Argv(1) : sv.active ? sv.name : cl.mapname;
-    if(!map || !map[0])
+    if (!map || !map[0])
     {
-        Con_Printf("vr_mapcheck [map]: this game's hashes of a map's .bsp and its permanent entities' file (no map in play)\n");
+        Con_Printf(
+            "vr_mapcheck [map]: this game's hashes of a map's .bsp and its permanent entities' file (no map in play)\n");
         return;
     }
     const Hashes h = hashesOf(map);
-    char path[MAX_OSPATH];
+    char         path[MAX_OSPATH];
     permanent::companionPath(map, path, sizeof(path));
     Con_Printf("vr_mapcheck: %s map %s permanent %s (%s)\n", map, Hex{h.map}.text, Hex{h.companion}.text, path);
 }
@@ -267,35 +268,43 @@ void init()
 void parse()
 {
     const za::String map{MSG_ReadString()};
-    const za::U64 serverMap = readHash();
-    const za::U64 serverCompanion = readHash();
-    asked.answered = true;
-    if(sv.active || cls.demoplayback || map.empty())
+    const za::U64    serverMap       = readHash();
+    const za::U64    serverCompanion = readHash();
+    asked.answered                   = true;
+    if (sv.active || cls.demoplayback || map.empty())
     {
         return; // (hosting: the server's own files; a demo: recorded where they were compared)
     }
     const Hashes own = hashesOf(map.cStr());
-    if(own.map != serverMap)
+    if (own.map != serverMap)
     {
-        Con_Printf("mapcheck: maps/%s.bsp differs from the server's (yours %s, the server's %s)%s\n", map.cStr(),
-            Hex{own.map}.text, Hex{serverMap}.text,
-            vr_mp_mapcheck.value != 0.f ? ": not joining (vr_mp_mapcheck 0 joins anyway)" : ": joining anyway (vr_mp_mapcheck 0)");
-        if(vr_mp_mapcheck.value != 0.f)
+        Con_Printf("mapcheck: maps/%s.bsp differs from the server's (yours %s, the server's %s)%s\n",
+                   map.cStr(),
+                   Hex{own.map}.text,
+                   Hex{serverMap}.text,
+                   vr_mp_mapcheck.value != 0.f ? ": not joining (vr_mp_mapcheck 0 joins anyway)"
+                                               : ": joining anyway (vr_mp_mapcheck 0)");
+        if (vr_mp_mapcheck.value != 0.f)
         {
             SCR_CenterPrint(va("Can't join: your copy of\nmaps/%s.bsp\nis not the server's\n(see the console)", map.cStr()));
             Host_EndGame("the server's map file differs from this game's");
         }
     }
-    if(own.companion != serverCompanion)
+    if (own.companion != serverCompanion)
     {
-        Con_Printf("mapcheck: %s's permanent entities file differs from the server's (yours %s, the server's %s): the "
-                   "server's are played (it spawns them); yours is kept\n",
-            map.cStr(), Hex{own.companion}.text, Hex{serverCompanion}.text);
+        Con_Printf(
+            "mapcheck: %s's permanent entities file differs from the server's (yours %s, the server's %s): the "
+            "server's are played (it spawns them); yours is kept\n",
+            map.cStr(),
+            Hex{own.companion}.text,
+            Hex{serverCompanion}.text);
     }
-    if(own.map == serverMap && own.companion == serverCompanion)
+    if (own.map == serverMap && own.companion == serverCompanion)
     {
-        Con_Printf("mapcheck: %s is the server's (map %s, permanent %s)\n", map.cStr(), Hex{own.map}.text,
-            Hex{own.companion}.text);
+        Con_Printf("mapcheck: %s is the server's (map %s, permanent %s)\n",
+                   map.cStr(),
+                   Hex{own.map}.text,
+                   Hex{own.companion}.text);
     }
 }
 
@@ -306,7 +315,7 @@ void parse()
 extern "C" void VR_MapCheckAsk(void)
 {
     qvr::mapcheck::asked = qvr::mapcheck::Asked{};
-    if(cls.demoplayback || sv.active || CL_SeatIndex() != 0 || !(cl.protocolflags & PRFL_QUAKEVR))
+    if (cls.demoplayback || sv.active || CL_SeatIndex() != 0 || !(cl.protocolflags & PRFL_QUAKEVR))
     {
         return;
     }
@@ -318,7 +327,7 @@ extern "C" void VR_MapCheckAsk(void)
 // CL_SignonReply's last step: an ask the server never answered (a Quake VR before the map check) said once.
 extern "C" void VR_MapCheckSignedOn(void)
 {
-    if(qvr::mapcheck::asked.asked && !qvr::mapcheck::asked.answered)
+    if (qvr::mapcheck::asked.asked && !qvr::mapcheck::asked.answered)
     {
         Con_Printf("mapcheck: the server did not answer the map check (an older Quake VR): its map files not compared\n");
     }

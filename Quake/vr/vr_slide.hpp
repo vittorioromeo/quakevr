@@ -25,32 +25,32 @@
 namespace qvr::slide
 {
 
-inline constexpr int slots = 17;        // the server's client numbers 1..16 (edicts 1..maxclients)
+inline constexpr int   slots    = 17;   // the server's client numbers 1..16 (edicts 1..maxclients)
 inline constexpr float jumpedUp = 60.f; // u/s up off the ground, the jump key held: a jump (it ends a slide)
 
 // A client's slide (the server's, one per client number).
 struct Slide
 {
-    bool on{false};          // sliding (his ground move is the slide's)
-    bool held{false};        // his slide input (the crouch key, the stick's pull), last move
-    bool grounded{false};    // on the ground, last move
-    bool airborne{false};    // left the ground while sliding, not by a jump: the slide goes on when he lands
-    double cooldownUntil{0.0};
-    double endedAt{-1.0};    // the server's time the last slide ended (-1 none): headsetRising
-    double lastTime{-1.0};   // the server's time at the last move (a new map: the clock goes back)
-    int starts{0};
-    int groundSteps{0};      // this slide's moves on the ground and off it (the tests)
-    int airSteps{0};
-    int jumpEnds{0};         // slides a jump ended (the tests: a ramp or a step is no jump)
+    bool        on{false};       // sliding (his ground move is the slide's)
+    bool        held{false};     // his slide input (the crouch key, the stick's pull), last move
+    bool        grounded{false}; // on the ground, last move
+    bool        airborne{false}; // left the ground while sliding, not by a jump: the slide goes on when he lands
+    double      cooldownUntil{0.0};
+    double      endedAt{-1.0};  // the server's time the last slide ended (-1 none): headsetRising
+    double      lastTime{-1.0}; // the server's time at the last move (a new map: the clock goes back)
+    int         starts{0};
+    int         groundSteps{0}; // this slide's moves on the ground and off it (the tests)
+    int         airSteps{0};
+    int         jumpEnds{0}; // slides a jump ended (the tests: a ramp or a step is no jump)
     const char* endWhy{""};  // why the last one ended (the tests, vr_flatmove_status)
-    float lastZ{0.f};        // his height at the last move (a step up's rise)
-    float startSpeed{0.f};
+    float       lastZ{0.f};  // his height at the last move (a step up's rise)
+    float       startSpeed{0.f};
     // The slide's stamina (vr_flat_slide_stamina, in vr_flat_slide_stamina_parts parts vr_flat_slide_stamina_step s
     // apart: the first as it starts; one not yet due when it ends isn't charged).
     double startedAt{0.0};
-    int partsPaid{0};
-    float staminaPaid{0.f};  // this slide's stamina so far (the tests, vr_flatmove_status)
-    int tiredRefusals{0};    // slides not started for want of the first part (the tests)
+    int    partsPaid{0};
+    float  staminaPaid{0.f}; // this slide's stamina so far (the tests, vr_flatmove_status)
+    int    tiredRefusals{0}; // slides not started for want of the first part (the tests)
 };
 
 // Client number `num`'s slide (1..16; anything else: a spare one nobody reads).
@@ -65,10 +65,10 @@ void resetServer();
 // The floor's normal under `ent`, no more than 4 units down (straight up when none is found; `found` says).
 [[nodiscard]] glm::vec3 floorNormal(edict_t* ent, bool& found);
 // The slide's stamina: its parts, a part's cost (0 when the slide is free), the parts now due paid.
-[[nodiscard]] int slideStaminaParts();
+[[nodiscard]] int   slideStaminaParts();
 [[nodiscard]] float slideStaminaPart();
-void paySlideStamina(edict_t* ent, Slide& s, double now);
-void endSlide(Slide& s, double now);
+void                paySlideStamina(edict_t* ent, Slide& s, double now);
+void                endSlide(Slide& s, double now);
 
 // vr_server.cpp, every move of a headset client: its slide input held (the move's protocol::moveSlideBit: vr_slide's
 // gesture held; a flatscreen client's crouch key is hull::flatCrouchHeld's).
@@ -89,9 +89,9 @@ void setHeadsetInput(const edict_t* ent, bool held);
 
 // The slide's turn of the body, flatscreen play's and a headset's one (his ask, 2026-11-21: a headset's legs the flat
 // slide's way): its eased share (no stance turn, the hips and legs to the slide's way), the slide's way (degrees, kept
-// from the last frame it was moving), the chest's turn back to the view (degrees about the trunk, + left), and the hips'
-// yaw eased after where they are asked to face (vr_flat_slide_turn_smooth: the lag, its rate, a critically damped spring;
-// `easing` while a slide's share holds it).
+// from the last frame it was moving), the chest's turn back to the view (degrees about the trunk, + left), and the
+// hips' yaw eased after where they are asked to face (vr_flat_slide_turn_smooth: the lag, its rate, a critically damped
+// spring; `easing` while a slide's share holds it).
 struct LegsTurn
 {
     float lin{0.f};
@@ -100,7 +100,7 @@ struct LegsTurn
     float lag{0.f};
     float lagRate{0.f};
     float yaw0{0.f}; // the eased yaw last frame
-    bool easing{false};
+    bool  easing{false};
 };
 // One step of it (flatplay poseHands; headsetLegs): `slide` the slide's pose wanted, `legs` the hips and legs to its way
 // (vr_flat_slide_legs; a headset's vr_slide_legs), `view` the yaw the chest keeps facing (the flat view's; the tracked
@@ -110,7 +110,7 @@ struct LegsTurn
 [[nodiscard]] float legsTurnStep(LegsTurn& t, bool slide, bool legs, float view, float rest, glm::vec2 vel, double dt);
 // A headset's slide (vr_slide_legs): stepped once a frame from vr_hands.cpp with the tracked body's yaw; the drawn body's
 // hips and legs turned off it by headsetLegsOff (degrees, + left) and its chest back by headsetLegsTwist (the avatar).
-void headsetLegs(float bodyYaw);
+void                headsetLegs(float bodyYaw);
 [[nodiscard]] float headsetLegsOff();
 [[nodiscard]] float headsetLegsTwist();
 // Player `ent` a headset player whose slide ended moments ago (vr_hull.cpp: his eyes, let down by the view drop, coming
@@ -119,10 +119,10 @@ void headsetLegs(float bodyYaw);
 
 // The headset's view drop (vr_slide_camera; vr_hands.cpp placeTracked, once the tracked head is placed): while this
 // machine's player slides, units to let his whole tracked frame down (the head, the eyes, the hands, the body hung from
-// them) so his eyes are the flat slide's (slideEye) -- from where his real eyes were as it started, his head's own moves
-// still one to one on top -- eased in vr_slide_camera_time (critically damped) and back up after it. `eyeOverOrigin`: the
-// tracked eyes' height (between them) over the client's player origin, undropped. 0 with vr_slide_camera 0 (the view at
-// the real head, as before 2026-11-17).
+// them) so his eyes are the flat slide's (slideEye) -- from where his real eyes were as it started, his head's own
+// moves still one to one on top -- eased in vr_slide_camera_time (critically damped) and back up after it.
+// `eyeOverOrigin`: the tracked eyes' height (between them) over the client's player origin, undropped. 0 with
+// vr_slide_camera 0 (the view at the real head, as before 2026-11-17).
 [[nodiscard]] float viewDrop(float eyeOverOrigin);
 // The drop easing (in or out): the comfort vignette counts it as a move.
 [[nodiscard]] bool viewDropMoving();
@@ -138,7 +138,7 @@ void headsetLegs(float bodyYaw);
 struct SlideStep
 {
     glm::vec2 vel{0.f};
-    bool ended{false};
+    bool      ended{false};
 };
 [[nodiscard]] SlideStep slideStep(const glm::vec2& vel, const glm::vec3& normal, const glm::vec2& wish, float dt);
 
@@ -156,7 +156,7 @@ struct Tuning
     float cooldown{0.f};    // vr_flat_slide_cooldown
     float staminaPart{0.f}; // slideStaminaPart() (0: free)
     float staminaStep{0.f}; // vr_flat_slide_stamina_step
-    int staminaParts{1};    // slideStaminaParts()
+    int   staminaParts{1};  // slideStaminaParts()
 };
 [[nodiscard]] Tuning tuning();
 // ... the cvars alone, no stamina (a client that has not had the server's yet: no QuakeC asked).
@@ -170,18 +170,18 @@ void endSlide(Slide& s, double now, float cooldown);
 // walk, vr_pmove.cpp: the server's and his replay's). One function for both: move().
 struct MoveIn
 {
-    bool enabled{false};    // his way of playing slides (flatscreen: vr_flat_slide; a headset: always), not lying down
-    bool held{false};       // his slide input this move
-    int waterLevel{0};
+    bool enabled{false}; // his way of playing slides (flatscreen: vr_flat_slide; a headset: always), not lying down
+    bool held{false};    // his slide input this move
+    int  waterLevel{0};
     bool walking{true};     // MOVETYPE_WALK
     bool onground{false};   // FL_ONGROUND
     bool jumpHeld{false};   // the jump key held, or not let go since his last jump (.button2; no FL_JUMPRELEASED)
     bool floorFound{false}; // the floor right under him, 4 units at most (looked for only when floorNeeded)
     glm::vec3 normal{0.f, 0.f, 1.f};
-    float originZ{0.f};
-    float dt{0.f};          // the move's seconds
-    double now{0.0};        // the slide's clock at the move (the server's time; a replay's own)
-    float staminaLeft{0.f}; // the stamina he has (a slide too tired for its first part does not start)
+    float     originZ{0.f};
+    float     dt{0.f};          // the move's seconds
+    double    now{0.0};         // the slide's clock at the move (the server's time; a replay's own)
+    float     staminaLeft{0.f}; // the stamina he has (a slide too tired for its first part does not start)
 };
 // Whether a move's slide needs the floor under him (MoveIn::floorFound, normal): his input held, or sliding.
 [[nodiscard]] bool floorNeeded(const Slide& s, bool enabled, bool held);
@@ -192,8 +192,8 @@ struct MoveIn
 template <typename Pay>
 void payParts(Slide& s, double now, const Tuning& t, Pay&& pay)
 {
-    while(s.on && t.staminaPart > 0.f && s.partsPaid < t.staminaParts &&
-          now - s.startedAt + 1e-6 >= static_cast<double>(t.staminaStep) * static_cast<double>(s.partsPaid))
+    while (s.on && t.staminaPart > 0.f && s.partsPaid < t.staminaParts &&
+           now - s.startedAt + 1e-6 >= static_cast<double>(t.staminaStep) * static_cast<double>(s.partsPaid))
     {
         s.staminaPaid += t.staminaPart * pay(t.staminaPart);
         s.partsPaid++;
@@ -204,9 +204,9 @@ void payParts(Slide& s, double now, const Tuning& t, Pay&& pay)
 [[nodiscard]] bool stepsUp(const Slide& s);
 
 // The turning stick's slide gesture (vr_slide; vr_input.cpp): pulled within vr_slide_stick_angle degrees of straight
-// down past vr_slide_stick_threshold, from the middle (a turn swept round to it never counts). `st` the stick, `allowed`
-// whether it may start now (vr_slide on, on foot, out of water, in the game). Returns whether it is held (the stick's
-// down then does nothing else: no +movedown, no turn).
+// down past vr_slide_stick_threshold, from the middle (a turn swept round to it never counts). `st` the stick,
+// `allowed` whether it may start now (vr_slide on, on foot, out of water, in the game). Returns whether it is held (the
+// stick's down then does nothing else: no +movedown, no turn).
 [[nodiscard]] bool stickGesture(const glm::vec2& st, bool allowed);
 [[nodiscard]] bool gestureHeld();
 

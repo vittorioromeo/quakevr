@@ -9,11 +9,11 @@
 // (vr_avatar_pitch.cpp: the trunk leant back, the legs out in front), and the flat slide's tests.
 //
 // The lean (vr_flat_lean, vr_flat_lean_*): Q / E hold (or toggle) a lean: the eye moves sideways (no further than a
-// trace at its side lets it, vr_flat_lean_margin off the wall), and down as it swings, the view and the held weapon roll,
-// the body tilts from the hips to the eye (the pose's head and its lean: vr_hands.cpp placeFlat). Everything downstream --
-// the hands, the crosshair's ray, the ironsight, the wall's tilt (vr_flatsight.cpp) -- reads the leant head, so it all
-// moves as one. The server meets shots and missiles with the leant upper body (VR_LeanHitBoxes), never his box against
-// the world.
+// trace at its side lets it, vr_flat_lean_margin off the wall), and down as it swings, the view and the held weapon
+// roll, the body tilts from the hips to the eye (the pose's head and its lean: vr_hands.cpp placeFlat). Everything
+// downstream -- the hands, the crosshair's ray, the ironsight, the wall's tilt (vr_flatsight.cpp) -- reads the leant
+// head, so it all moves as one. The server meets shots and missiles with the leant upper body (VR_LeanHitBoxes), never
+// his box against the world.
 
 #pragma once
 
@@ -35,7 +35,7 @@ void frame(bool on);
 // (degrees, + right). Zero outside the mode and standing straight.
 [[nodiscard]] glm::vec3 leanShift();
 // vr_seat_test: the current seat's lean commands held (+flatleanright 1, +flatleanleft -1, both or none 0).
-[[nodiscard]] int leanCommand();
+[[nodiscard]] int   leanCommand();
 [[nodiscard]] float leanRoll();
 // The lean's signed share now, -1 (full left) .. 1 (full right), the wall's clamp in it (the tests, the status).
 [[nodiscard]] float leanShare();
@@ -45,18 +45,18 @@ void frame(bool on);
 
 // The local player sliding (the local server's word; a client of another server: his crouch held at a slide's speed
 // on the ground), and the slide pose's eased share 0..1 (the view's extra drop: vr_flat_slide_drop).
-[[nodiscard]] bool sliding();
+[[nodiscard]] bool  sliding();
 [[nodiscard]] float slideShare();
-// The slide's pose wanted: sliding, or off a ledge or a ramp's lip mid-slide (the slide goes on when he lands). The body's
-// lean back, the view's drop, the slide's turn: held through the air, not dropped and taken again (2026-11-09: off the
-// lip of e1m1's button ramp, a third of a second in the air, the view rose 3.7 units over the body and fell on landing,
-// the gun and the body with it). sliding() is the slide on the ground (its sound, the tests).
+// The slide's pose wanted: sliding, or off a ledge or a ramp's lip mid-slide (the slide goes on when he lands). The
+// body's lean back, the view's drop, the slide's turn: held through the air, not dropped and taken again (2026-11-09:
+// off the lip of e1m1's button ramp, a third of a second in the air, the view rose 3.7 units over the body and fell on
+// landing, the gun and the body with it). sliding() is the slide on the ground (its sound, the tests).
 [[nodiscard]] bool slidePose();
 
 // How much further down the slide puts his eyes now (units; flatplay::crouchDrop adds it).
 [[nodiscard]] float slideDrop();
-// How far behind the eye the slide's leant-back trunk hangs from (units: vr_flat_slide_neck_back; the avatar takes it by
-// its slide share). 0 outside the mode; `other`: another player's body (his slide, whatever this client's mode).
+// How far behind the eye the slide's leant-back trunk hangs from (units: vr_flat_slide_neck_back; the avatar takes it
+// by its slide share). 0 outside the mode; `other`: another player's body (his slide, whatever this client's mode).
 [[nodiscard]] float slideNeckBack(bool other = false);
 
 } // namespace qvr::flatmove

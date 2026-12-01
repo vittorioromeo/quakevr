@@ -35,7 +35,7 @@ void frame();
 void hostFrameEnd();
 
 // A button of `hand` pressed or let go: true if the recorder takes it (armed, its button: vr_ar_button).
-[[nodiscard]] bool button(int hand, bool HandInput::*which, bool pressed);
+[[nodiscard]] bool button(int hand, bool HandInput::* which, bool pressed);
 
 // A weapon's event while recording (else nothing): `hand` 0 off, 1 main, -1 both or neither. From the engine (a shot,
 // the auto pump, a magazine's rounds going up) and the QC (the builtin animevent: a reload's steps).
@@ -44,13 +44,13 @@ void event(const char* kind, int hand, const char* detail);
 // Flat-screen play: the preview's pose put on the hands (vr_hands.cpp, after flatplay::poseHands), blended with it.
 void applyPreview(hands::State& s);
 
-[[nodiscard]] bool recording();  // counting down or recording
+[[nodiscard]] bool recording(); // counting down or recording
 
 // For the menu (Debug > Animation Recorder).
-void toggleRecording();
-void playLast();
-void smoothLast();
-void stopPreview();
+void                      toggleRecording();
+void                      playLast();
+void                      smoothLast();
+void                      stopPreview();
 [[nodiscard]] const char* statusLine();
 [[nodiscard]] const char* lastLine();
 

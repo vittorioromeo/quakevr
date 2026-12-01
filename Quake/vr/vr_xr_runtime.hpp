@@ -29,11 +29,11 @@ struct Attempt
 
 struct Plan
 {
-    za::Vector<Attempt> attempts; // in order (at least one)
-    bool keepEnvironment = false; // XR_RUNTIME_JSON was set outside the game: left as it is
-    bool fallback = false;        // on to the next when one fails (Auto)
-    za::String summary;           // "Auto: Virtual Desktop (VDXR) - Streamer running"
-    za::String mode;              // "Auto", "System default"... (or "XR_RUNTIME_JSON")
+    za::Vector<Attempt> attempts;                // in order (at least one)
+    bool                keepEnvironment = false; // XR_RUNTIME_JSON was set outside the game: left as it is
+    bool                fallback        = false; // on to the next when one fails (Auto)
+    za::String          summary;                 // "Auto: Virtual Desktop (VDXR) - Streamer running"
+    za::String          mode;                    // "Auto", "System default"... (or "XR_RUNTIME_JSON")
 };
 
 // vr_xr_runtime_explain; and XR_RUNTIME_JSON as the game was started with it (before the backend first sets it).
@@ -88,8 +88,8 @@ void keepGraphicsModules();
 // The attempt is SteamVR's (its manifest steamxr_win64.json).
 [[nodiscard]] bool isSteamVR(const Attempt& attempt);
 
-// vr_xr_debug 1: XR_LOADER_DEBUG=all (unless set outside the game), before VR starts (Linux: before video init too). The
-// loader reads it at its first message, so it counts from the next game start when the loader already spoke.
+// vr_xr_debug 1: XR_LOADER_DEBUG=all (unless set outside the game), before VR starts (Linux: before video init too).
+// The loader reads it at its first message, so it counts from the next game start when the loader already spoke.
 void loaderDebug();
 
 // Linux: the OpenXR loader's (and the runtime's) stdout and stderr while it loads a runtime (xrEnumerate...,
@@ -99,8 +99,8 @@ void loaderDebug();
 // (loaderOutputPath; its first line names `call`), rewritten each call and kept: a crash or a hang inside the call (the
 // game killed) leaves what was caught so far, which the run's incident copies, a bug report and diagnostics mode take
 // (vr_runlogs.cpp, sources). Meanwhile the terminal's own stdout and stderr: VR_TerminalFd.
-void captureLoaderOutput(const char* call);
-void endLoaderOutput(const char* call, bool failed);
+void        captureLoaderOutput(const char* call);
+void        endLoaderOutput(const char* call, bool failed);
 const char* loaderOutputPath();
 
 // xrCreateInstance failed with XR_ERROR_RUNTIME_UNAVAILABLE: what to try, for the attempt's runtime (SteamVR on Linux:

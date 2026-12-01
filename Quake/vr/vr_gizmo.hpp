@@ -21,8 +21,8 @@ namespace qvr::gizmo
 struct Projection
 {
     glm::vec3 org{0.f}, fwd{1.f, 0.f, 0.f}, right{0.f, -1.f, 0.f}, up{0.f, 0.f, 1.f};
-    float tanX{1.f}, tanY{1.f};
-    float x{0.f}, y{0.f}, w{1.f}, h{1.f};
+    float     tanX{1.f}, tanY{1.f};
+    float     x{0.f}, y{0.f}, w{1.f}, h{1.f};
 
     // A world point on the screen (false: behind the eye or too near; `out` far off); its depth along fwd.
     bool project(const glm::vec3& world, glm::vec2& out, float* depth = nullptr) const;
@@ -37,24 +37,24 @@ struct Projection
 
 struct Handle
 {
-    bool shown{false};
-    glm::vec3 centre{0.f}; // world
+    bool      shown{false};
+    glm::vec3 centre{0.f};                                                                           // world
     glm::vec3 axis[3]{glm::vec3{1.f, 0.f, 0.f}, glm::vec3{0.f, 1.f, 0.f}, glm::vec3{0.f, 0.f, 1.f}}; // world, unit
-    float radius{10.f};    // world units for its size in pixels (place)
-    bool move{false};      // its arrows, planes and centre
-    bool rot{false};       // its rings (with arrows too: outside them, parts 20..22)
-    bool scale{false};     // its arms with box ends and its centre (no planes)
+    float     radius{10.f}; // world units for its size in pixels (place)
+    bool      move{false};  // its arrows, planes and centre
+    bool      rot{false};   // its rings (with arrows too: outside them, parts 20..22)
+    bool      scale{false}; // its arms with box ends and its centre (no planes)
 };
 
 // The parts' looks that differ between the studios.
 struct Style
 {
     float viewRing{0.f}; // pixels: a rotate-only handle's ring round the view (part 3); 0 none
-    int ringBase{0};     // a rotate-only handle's rings are parts ringBase + axis
+    int   ringBase{0};   // a rotate-only handle's rings are parts ringBase + axis
 };
 
 inline constexpr float ringOut = 1.6f; // a handle with both: its rings this far out of its arrows
-inline constexpr int ringN = 48;       // the points round a ring
+inline constexpr int   ringN   = 48;   // the points round a ring
 
 [[nodiscard]] float segDist(const glm::vec2& p, const glm::vec2& a, const glm::vec2& b);
 // Its radius for `sizePixels` on the screen at its centre's depth; shown unless the centre is behind the eye.
@@ -67,15 +67,23 @@ void ringPoints(const Handle& h, const Projection& v, const glm::vec3& a, glm::v
 void draw(const Handle& h, const Projection& v, ImDrawList* dl, int hot, const Style& style = {});
 // An axis drag (parts 0..2): the world move along axis `axis` of the screen move start -> m (on the handle as it began).
 [[nodiscard]] glm::vec3 axisMove(const Handle& h, const Projection& v, int axis, const glm::vec2& start, const glm::vec2& m);
-// The same, exact under perspective: the axis line's points nearest the mouse's rays (the linear one where the axis points
-// along the view).
+// The same, exact under perspective: the axis line's points nearest the mouse's rays (the linear one where the axis
+// points along the view).
 [[nodiscard]] glm::vec3 axisMoveExact(const Handle& h, const Projection& v, int axis, const glm::vec2& start, const glm::vec2& m);
 // A ring drag: the angle (radians) swept round the handle's centre on the screen from `last` to `m`, signed as a turn
 // about world axis `axisW` (right-handed); 0 within 2 pixels of the centre.
-[[nodiscard]] float ringSweep(const Handle& h, const Projection& v, const glm::vec3& axisW, const glm::vec2& last, const glm::vec2& m);
+[[nodiscard]] float ringSweep(const Handle&     h,
+                              const Projection& v,
+                              const glm::vec3&  axisW,
+                              const glm::vec2&  last,
+                              const glm::vec2&  m);
 // The same, exact under perspective: the angle between the mouse's rays' points on the ring's plane (the screen's sweep
 // where the plane is seen edge on).
-[[nodiscard]] float ringSweepExact(const Handle& h, const Projection& v, const glm::vec3& axisW, const glm::vec2& last, const glm::vec2& m);
+[[nodiscard]] float ringSweepExact(const Handle&     h,
+                                   const Projection& v,
+                                   const glm::vec3&  axisW,
+                                   const glm::vec2&  last,
+                                   const glm::vec2&  m);
 // The screen point a test's ring drag starts from: the ring's near point farthest from the centre (false: none in front).
 bool ringGrip(const Handle& h, const Projection& v, int axis, glm::vec2& out);
 

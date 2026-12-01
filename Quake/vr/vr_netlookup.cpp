@@ -6,8 +6,8 @@
 //
 // VR_NetLookup(name) answers from what it has and starts what it lacks: getaddrinfo (IPv4) as a jobs::async task, its
 // result taken by a later call on the main thread. A failed name waits before its next try, the wait doubling from
-// firstWait to mostWait; a found one is kept keepFor, then looked up again while its old address is still given out. The
-// caller says whether a lookup may start now (net_dgrm.c: not while remote clients are connected).
+// firstWait to mostWait; a found one is kept keepFor, then looked up again while its old address is still given out.
+// The caller says whether a lookup may start now (net_dgrm.c: not while remote clients are connected).
 //
 // Test knobs (the multiplayer harness, mp_test.py lookup): vr_net_test_lookup_delay <s> each lookup waits that long on
 // its worker first (a slow resolver); vr_net_test_lookup_fail 1 each lookup fails. net_lookups lists the names, their
@@ -39,30 +39,30 @@ namespace qvr::netlookup
 namespace
 {
 
-constexpr int maxNames = 32;       // names kept (the browser's 24 at most, the room service's, a few changed since)
-constexpr int nameLength = 64;     // (a longer name is not looked up)
-constexpr double firstWait = 2.0;  // s after a first failure before the next try
-constexpr double mostWait = 300.0; // s between tries at most
-constexpr double keepFor = 600.0;  // s a found address is given out before it is looked up again
+constexpr int    maxNames   = 32;    // names kept (the browser's 24 at most, the room service's, a few changed since)
+constexpr int    nameLength = 64;    // (a longer name is not looked up)
+constexpr double firstWait  = 2.0;   // s after a first failure before the next try
+constexpr double mostWait   = 300.0; // s between tries at most
+constexpr double keepFor    = 600.0; // s a found address is given out before it is looked up again
 
 struct Found
 {
-    bool ok{false};
+    bool    ok{false};
     za::U32 ipv4{0}; // (network order)
 };
 
 struct Entry
 {
-    char name[nameLength]{};
+    char                name[nameLength]{};
     jobs::Future<Found> lookup; // (valid: under way)
-    bool found{false};
-    za::U32 ipv4{0};
-    double foundAt{0.0};
-    double nextTry{0.0}; // (0: now)
-    double wait{0.0};    // the next failure's wait
-    int tries{0};
-    int failures{0};
-    double usedAt{0.0}; // (the slot taken by a new name: the least recently used)
+    bool                found{false};
+    za::U32             ipv4{0};
+    double              foundAt{0.0};
+    double              nextTry{0.0}; // (0: now)
+    double              wait{0.0};    // the next failure's wait
+    int                 tries{0};
+    int                 failures{0};
+    double              usedAt{0.0}; // (the slot taken by a new name: the least recently used)
 };
 
 // The names (the main thread's: net_dgrm.c's callers).
@@ -75,12 +75,12 @@ Lookups lookups;
 // getaddrinfo on the worker (no engine state touched: the name copied in, the address returned)
 Found resolve(const za::Array<char, nameLength>& name, double delay, bool fail) noexcept
 {
-    if(delay > 0.0)
+    if (delay > 0.0)
     {
         za::ThisThread::sleepFor(za::milliseconds(static_cast<za::I64>(delay * 1000.0)));
     }
     Found out;
-    if(fail)
+    if (fail)
     {
         return out;
     }
@@ -91,22 +91,22 @@ Found resolve(const za::Array<char, nameLength>& name, double delay, bool fail) 
 // A finished lookup's result taken
 void take(Entry& e, double now)
 {
-    if(!e.lookup.valid() || !e.lookup.ready())
+    if (!e.lookup.valid() || !e.lookup.ready())
     {
         return;
     }
     const Found f = e.lookup.get();
-    if(f.ok)
+    if (f.ok)
     {
-        e.found = true;
-        e.ipv4 = f.ipv4;
-        e.foundAt = now;
-        e.wait = 0.0;
+        e.found    = true;
+        e.ipv4     = f.ipv4;
+        e.foundAt  = now;
+        e.wait     = 0.0;
         e.failures = 0;
         return;
     }
     e.failures++;
-    e.wait = e.wait <= 0.0 ? firstWait : za::min(mostWait, e.wait * 2.0);
+    e.wait    = e.wait <= 0.0 ? firstWait : za::min(mostWait, e.wait * 2.0);
     e.nextTry = now + e.wait;
 }
 
@@ -118,29 +118,28 @@ void start(Entry& e, double now)
     e.nextTry = now; // (a failure sets the next)
     // (the test knobs read at each lookup's start: settable mid-run)
     const double testDelay = za::max(0.0, static_cast<double>(vr_net_test_lookup_delay.value));
-    const bool testFail = vr_net_test_lookup_fail.value != 0.f;
-    e.lookup = jobs::async([name, delay = testDelay, fail = testFail]() noexcept
-                           { return resolve(name, delay, fail); });
+    const bool   testFail  = vr_net_test_lookup_fail.value != 0.f;
+    e.lookup = jobs::async([name, delay = testDelay, fail = testFail]() noexcept { return resolve(name, delay, fail); });
 }
 
 // The name's entry; a new name takes an empty slot, else the least recently asked one with no lookup under way
 Entry& slotFor(const char* name, double now)
 {
     Entry* pick = nullptr;
-    for(Entry& e : lookups.entries)
+    for (Entry& e : lookups.entries)
     {
-        if(e.name[0] && !ZA_STRCMP(e.name, name))
+        if (e.name[0] && !ZA_STRCMP(e.name, name))
         {
             return e;
         }
-        if(!pick || (!e.name[0] && pick->name[0]) ||
-           (e.name[0] && pick->name[0] && (pick->lookup.valid() || (!e.lookup.valid() && e.usedAt < pick->usedAt))))
+        if (!pick || (!e.name[0] && pick->name[0]) ||
+            (e.name[0] && pick->name[0] && (pick->lookup.valid() || (!e.lookup.valid() && e.usedAt < pick->usedAt))))
         {
             pick = &e;
         }
     }
     Entry& e = *pick;
-    e = Entry{}; // (every slot's lookup under way, 32 names at once: this waits for one; never in practice)
+    e        = Entry{}; // (every slot's lookup under way, 32 names at once: this waits for one; never in practice)
     q_strlcpy(e.name, name, nameLength);
     e.usedAt = now;
     return e;
@@ -149,18 +148,29 @@ Entry& slotFor(const char* name, double now)
 void lookups_f()
 {
     const double now = Sys_DoubleTime();
-    int n = 0;
-    for(Entry& e : lookups.entries)
+    int          n   = 0;
+    for (Entry& e : lookups.entries)
     {
-        if(!e.name[0])
+        if (!e.name[0])
         {
             continue;
         }
         take(e, now);
         const unsigned char* ip = reinterpret_cast<const unsigned char*>(&e.ipv4);
-        Con_Printf("net_lookup: name=%s state=%s ip=%d.%d.%d.%d tries=%d failures=%d wait=%.1f next=%.1f\n", e.name,
-                   e.lookup.valid() ? "looking" : e.found ? "found" : e.failures ? "failed" : "idle", ip[0], ip[1], ip[2],
-                   ip[3], e.tries, e.failures, e.wait, e.lookup.valid() ? 0.0 : za::max(0.0, e.nextTry - now));
+        Con_Printf("net_lookup: name=%s state=%s ip=%d.%d.%d.%d tries=%d failures=%d wait=%.1f next=%.1f\n",
+                   e.name,
+                   e.lookup.valid() ? "looking"
+                   : e.found        ? "found"
+                   : e.failures     ? "failed"
+                                    : "idle",
+                   ip[0],
+                   ip[1],
+                   ip[2],
+                   ip[3],
+                   e.tries,
+                   e.failures,
+                   e.wait,
+                   e.lookup.valid() ? 0.0 : za::max(0.0, e.nextTry - now));
         n++;
     }
     Con_Printf("net_lookups: %d names\n", n);
@@ -174,20 +184,20 @@ using namespace qvr::netlookup;
 
 extern "C" int VR_NetLookup(const char* name, unsigned int* netorder_ipv4, int mayStart)
 {
-    if(!name || !name[0] || ZA_STRLEN(name) >= static_cast<za::SizeT>(nameLength))
+    if (!name || !name[0] || ZA_STRLEN(name) >= static_cast<za::SizeT>(nameLength))
     {
         return -1;
     }
     const double now = Sys_DoubleTime();
-    Entry& e = slotFor(name, now);
-    e.usedAt = now;
+    Entry&       e   = slotFor(name, now);
+    e.usedAt         = now;
     take(e, now);
     const bool stale = e.found && now - e.foundAt > keepFor;
-    if(!e.lookup.valid() && mayStart && (!e.found || stale) && now >= e.nextTry)
+    if (!e.lookup.valid() && mayStart && (!e.found || stale) && now >= e.nextTry)
     {
         start(e, now);
     }
-    if(e.found)
+    if (e.found)
     {
         *netorder_ipv4 = e.ipv4;
         return 1;
@@ -202,7 +212,7 @@ extern "C" void VR_NetLookupInit(void)
 
 extern "C" void VR_NetLookupShutdown(void)
 {
-    for(Entry& e : lookups.entries)
+    for (Entry& e : lookups.entries)
     {
         e = Entry{}; // (a lookup under way waited for: its Future's)
     }

@@ -1,12 +1,12 @@
 // vr_holstersetup.hpp -- Holster Setup (Options > Holster Calibration > Holster Setup; offered
-// after VR Calibration too; archive/ROUND22.md, "Holster Setup: drag and drop"): the player-facing way to place the holsters and pouches. The game pauses (single player only), every holster's
-// and pouch's zone is drawn as a labelled see-through box over it, and a grip inside one takes hold of it: the hand's moves
-// move it (its zone and its model together, being where its offsets put it: the pair's offsets, vr_hip_offset_* and so
-// on, or the seated ones while seated, with Symmetry on; its own trim, vr_holster_trim_<holster>_*, with Symmetry off; a
-// pouch's own offsets), both hands on it resize it (vr_holster_size_<zone>), as does the holding hand's stick. A panel
-// ahead (touch a button, pull the trigger): Symmetry, Undo, Reset Holster, Reset All, Cancel (everything back as it
-// was on entering) and Done. B/Y undoes, the menu button is Done. Everything is the cvars themselves, live: the sliders
-// show it.
+// after VR Calibration too; archive/ROUND22.md, "Holster Setup: drag and drop"): the player-facing way to place the
+// holsters and pouches. The game pauses (single player only), every holster's and pouch's zone is drawn as a labelled
+// see-through box over it, and a grip inside one takes hold of it: the hand's moves move it (its zone and its model
+// together, being where its offsets put it: the pair's offsets, vr_hip_offset_* and so on, or the seated ones while
+// seated, with Symmetry on; its own trim, vr_holster_trim_<holster>_*, with Symmetry off; a pouch's own offsets), both
+// hands on it resize it (vr_holster_size_<zone>), as does the holding hand's stick. A panel ahead (touch a button, pull
+// the trigger): Symmetry, Undo, Reset Holster, Reset All, Cancel (everything back as it was on entering) and Done. B/Y
+// undoes, the menu button is Done. Everything is the cvars themselves, live: the sliders show it.
 
 #pragma once
 
@@ -43,8 +43,8 @@ void frame();
 // mock hands (vr_mock_hand_to <hand> setupbutton <index>). False: not active, no such button.
 [[nodiscard]] bool buttonPoint(int index, glm::vec3& out);
 
-// The panel's quad with its hints (a corner, then the axes across and up, as panel::menuQuad's): the body's mirror image
-// beside it (vr_bodyclone.cpp; the author, 2026-10-22). False: not active.
+// The panel's quad with its hints (a corner, then the axes across and up, as panel::menuQuad's): the body's mirror
+// image beside it (vr_bodyclone.cpp; the author, 2026-10-22). False: not active.
 [[nodiscard]] bool panelQuad(glm::vec3& corner, glm::vec3& xAxis, glm::vec3& yAxis);
 
 } // namespace qvr::holstersetup

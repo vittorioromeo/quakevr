@@ -1,5 +1,5 @@
-// vr_wounds.hpp -- wounds painted on models (vr_wounds, vr_wounds_burns, vr_wounds_wet; archive/ROUND21.md, "Dynamic wounds,
-// burns and wetness").
+// vr_wounds.hpp -- wounds painted on models (vr_wounds, vr_wounds_burns, vr_wounds_wet; archive/ROUND21.md, "Dynamic
+// wounds, burns and wetness").
 //
 // Every monster, player and corpse drawn with an alias model gets, on its first wound, a mask of its own in its skin's
 // layout (a layer of one texture array: 256 x 256 at most, the skin's shape, the skin's size when it is smaller): red
@@ -22,8 +22,8 @@
 // Your body's fine mask is one a side (its arms and legs share their skin's texels, mirrored), and the blood on your
 // body and hands that isn't yours (spatter from hits near you, gibs striking you: vr_gore_spatter*) is a mask of its
 // own, healing leaving it. What your hands hold (weapons, props) takes that blood too and keeps it, moving with a
-// weapon thrown, taken again, holstered (vr_gore_gear); water washes it all (archive/ROUND21.md, "Blood on you, your weapons
-// and props").
+// weapon thrown, taken again, holstered (vr_gore_gear); water washes it all (archive/ROUND21.md, "Blood on you, your
+// weapons and props").
 
 #pragma once
 
@@ -68,13 +68,13 @@ void clear();
 [[nodiscard]] bool bloody(const entity_s* e);
 // splitsync: the mask `e` is drawn with as the current seat draws it (-1 none): vr_seat_sync_test.
 [[nodiscard]] int shownMask(const entity_s* e);
-// splitfix3: that mask read back (its sides' layers together), each texel the most of its blood and char (0..255), w x h
-// rows from the skin's top: vr_seat_sync_test woundmatch. False: no mask.
+// splitfix3: that mask read back (its sides' layers together), each texel the most of its blood and char (0..255), w x
+// h rows from the skin's top: vr_seat_sync_test woundmatch. False: no mask.
 [[nodiscard]] bool shownBlood(const entity_s* e, za::Vector<unsigned char>& out, int& w, int& h, int& layer);
 // seatlocal: what each seat's own body and hands were really drawn with (the alias draw's VR_AliasWound, in the seat's
-// pass) since the probe was cleared: [0] body, [1] off hand, [2] main hand; -2 not drawn, -1 drawn with no mask, else the
-// mask's layer (vr_seat_local_test).
-void clearOwnDrawn();
+// pass) since the probe was cleared: [0] body, [1] off hand, [2] main hand; -2 not drawn, -1 drawn with no mask, else
+// the mask's layer (vr_seat_local_test).
+void              clearOwnDrawn();
 [[nodiscard]] int ownDrawn(int seat, int part);
 
 // Bloody handprints on things (vr_bloodprints.cpp; vr_handprint_props): the thing a palm at `from` pressing along `dir`
@@ -96,11 +96,14 @@ bool gripPrint(int hand, const glm::vec3& at, float radius, float strength);
 // hit), at least a bloody one while a gib's blood is on a hand.
 [[nodiscard]] int skinLevel(int part, int level, const float* origin);
 
-// The point on a model a blow at `org` going `dir` (unit) struck, as the wounds and dents place it: `tris` its triangles
-// as drawn (three corners each, the world), the front face the line through `org` meets nearest it, else the facing one
-// nearest the line; `at`, the face's outward `normal`, and its first corner's index returned (-1: none).
-[[nodiscard]] int strikeTriangles(za::Span<const glm::vec3> tris, const glm::vec3& org, const glm::vec3& dir, glm::vec3& at,
-    glm::vec3& normal);
+// The point on a model a blow at `org` going `dir` (unit) struck, as the wounds and dents place it: `tris` its
+// triangles as drawn (three corners each, the world), the front face the line through `org` meets nearest it, else the
+// facing one nearest the line; `at`, the face's outward `normal`, and its first corner's index returned (-1: none).
+[[nodiscard]] int strikeTriangles(za::Span<const glm::vec3> tris,
+                                  const glm::vec3&          org,
+                                  const glm::vec3&          dir,
+                                  glm::vec3&                at,
+                                  glm::vec3&                normal);
 
 // vr_dummy_gore_reset: every training dummy's dents, blood streams and painted wounds cleared (Gore > Training Dummy).
 // A point a drop may fall from on `e` (entity `num`, a Quake alias model; as drawn this frame): a downward-facing
@@ -110,8 +113,8 @@ bool dripPoint(const entity_s& e, int num, float below, glm::vec3& at, float& lo
 
 void dummyReset_f();
 
-// The test and report commands (vr_wounds_test, _dump, _info; vr_gore_hands_test, vr_wrist_blood_test, vr_gore_wash_test,
-// vr_gore_hands_info, vr_gore_spatter_test; vr_wounds_diag.cpp), where their usage is.
+// The test and report commands (vr_wounds_test, _dump, _info; vr_gore_hands_test, vr_wrist_blood_test,
+// vr_gore_wash_test, vr_gore_hands_info, vr_gore_spatter_test; vr_wounds_diag.cpp), where their usage is.
 void registerDiagCommands();
 
 } // namespace qvr::wounds

@@ -7,12 +7,12 @@
 // Seated, the first is left out (the height stays).
 //
 // What is measured, jointly (a least-squares fit with outliers dropped, vr_bodycal.cpp's fit()), with the body's own
-// arm model (avatar::shoulderInChest: the shoulders on the chest, their rise and swing): the shoulders' place on the chest
-// (vr_bodycal_shoulders_back, _up, _out), the reach from the shoulder joint to the drawn wrist and its split into the
-// upper arm and the forearm (vr_bodycal_upper_arm, vr_bodycal_forearm, real centimetres: the circles and poses give the
-// reach, the forearm's sweep about the elbow its length and the elbow's place), and how far the shoulders rise and swing
-// (vr_bodycal_shoulder_rise, _swing). The wrists' bends check the hand calibration: how far the drawn hand's wrist is
-// from the real wrist they turn about. The drawn wrist is the empty hand's on the calibrated controller (Hand
+// arm model (avatar::shoulderInChest: the shoulders on the chest, their rise and swing): the shoulders' place on the
+// chest (vr_bodycal_shoulders_back, _up, _out), the reach from the shoulder joint to the drawn wrist and its split into
+// the upper arm and the forearm (vr_bodycal_upper_arm, vr_bodycal_forearm, real centimetres: the circles and poses give
+// the reach, the forearm's sweep about the elbow its length and the elbow's place), and how far the shoulders rise and
+// swing (vr_bodycal_shoulder_rise, _swing). The wrists' bends check the hand calibration: how far the drawn hand's
+// wrist is from the real wrist they turn about. The drawn wrist is the empty hand's on the calibrated controller (Hand
 // Calibration's), whatever the hand holds.
 //
 // The player's tweaks (vr_body_tweak_*, Arms and Pauldrons) go on top of the measurements, in the same units (0: as
@@ -20,8 +20,8 @@
 // made for) sets them to 0. Undo puts back the measurements and the tweaks from before.
 //
 // With body tracking (vr_bodycal_track), the tracked joints recorded with the poses measure the arm bones and the
-// shoulders' width too, blended into ours by vr_bodycal_track_weight where they agree (archive/ROUND22.md, "Body Calibration
-// with body tracking").
+// shoulders' width too, blended into ours by vr_bodycal_track_weight where they agree (archive/ROUND22.md, "Body
+// Calibration with body tracking").
 //
 // Each session's samples are saved (bodycal/<date>.txt in the game folder); vr_bodycal_refit fits one again.
 
@@ -43,8 +43,8 @@ void viewFrame(const hands::State& s);
 // The first pose's ghost (standing tall, arms down) facing the player from where `yaw` looks, this frame: VR
 // Calibration's height step shows it before Body Calibration starts (vr_setup.cpp).
 void drawStandingGhost(float yaw);
-// The ghost's yaw until the current pose's countdown ends (then the head's): VR Calibration's body step goes on from its
-// height step's ghost, where it stood.
+// The ghost's yaw until the current pose's countdown ends (then the head's): VR Calibration's body step goes on from
+// its height step's ghost, where it stood.
 void setGhostYaw(float yaw);
 // The host frame (host_framecount) a ghost was last drawn in: VR Calibration's trace (vr_setup_debug).
 [[nodiscard]] int ghostFrame();
@@ -69,29 +69,29 @@ void stop();
 // Whether the result can be applied (its poses agree).
 [[nodiscard]] bool trusted();
 [[nodiscard]] bool canUndo();
-void undo();
-// Previous Calibrations (bodycal_history.txt next to the config, kept across restarts): the settings each Apply, Undo or
-// Revert replaced, the last four, newest first (0..historyCount()-1): the page's row (its date, the arms, the eyes) and
-// help; revert(i) sets them again (the settings it replaces go into the list, Undo takes it back).
-[[nodiscard]] int historyCount();
+void               undo();
+// Previous Calibrations (bodycal_history.txt next to the config, kept across restarts): the settings each Apply, Undo
+// or Revert replaced, the last four, newest first (0..historyCount()-1): the page's row (its date, the arms, the eyes)
+// and help; revert(i) sets them again (the settings it replaces go into the list, Undo takes it back).
+[[nodiscard]] int         historyCount();
 [[nodiscard]] const char* historyRow(int i);
 [[nodiscard]] const char* historyHelp(int i);
-void revert(int i);
+void                      revert(int i);
 // Whether some poses are taken but not all (a stopped session: Continue).
 [[nodiscard]] bool partial();
 // Result: whether the body shown in front shows the new measurements (else the current settings); switch() flips it.
 [[nodiscard]] bool showingNew();
-void switchShown();
+void               switchShown();
 
 // Changes whenever the page must be built again.
 [[nodiscard]] int version();
 // The page's text lines (0..): the result, the progress, or what was applied; null past the last.
 [[nodiscard]] const char* statusLine(int i);
 // The poses: how many, and each one's row on the page (its name and how well it fitted).
-[[nodiscard]] int stepCount();
+[[nodiscard]] int         stepCount();
 [[nodiscard]] const char* stepRow(int i);
 [[nodiscard]] const char* stepHelp(int i);
-[[nodiscard]] bool stepUsed(int i); // (seated: the first isn't)
+[[nodiscard]] bool        stepUsed(int i); // (seated: the first isn't)
 
 // The arms' settings (vr_cvars.inc): the measurements with the tweaks on top. Uncalibrated, the tweaks go on the default
 // body: the model's arms times Arm Length, its shoulders 4 cm in front of the chest, rising 25 and swinging 20 degrees.
@@ -110,11 +110,11 @@ void switchShown();
 // calibration, vr_mpavatar.cpp; until it comes, defaultArms).
 struct Arms
 {
-    float measuredCm[2]{0.f, 0.f}; // measuredArmCm
-    float tweakCm[2]{0.f, 0.f};    // armTweakCm
-    glm::vec3 shoulderOffset{0.f}; // shoulderOffset()
-    float rise{0.f};               // shoulderRise()
-    float swing{0.f};              // shoulderSwing()
+    float              measuredCm[2]{0.f, 0.f}; // measuredArmCm
+    float              tweakCm[2]{0.f, 0.f};    // armTweakCm
+    glm::vec3          shoulderOffset{0.f};     // shoulderOffset()
+    float              rise{0.f};               // shoulderRise()
+    float              swing{0.f};              // shoulderSwing()
     [[nodiscard]] bool calibrated() const
     {
         return measuredCm[0] > 0.f && measuredCm[1] > 0.f;
@@ -122,14 +122,14 @@ struct Arms
 };
 [[nodiscard]] Arms ownArms();
 [[nodiscard]] Arms defaultArms();
-// The arm as drawn, real metres: the upper arm and the forearm (measured, or the model's times Arm Length and the body's
-// scale; the tweaks on top), as the arm IK has them; and the shoulders' shift from the default body's (shoulderOffset()
-// less the default's: back, up, out). For climbing's reach (vr_climb.cpp).
-[[nodiscard]] float armLengthMetres();
+// The arm as drawn, real metres: the upper arm and the forearm (measured, or the model's times Arm Length and the
+// body's scale; the tweaks on top), as the arm IK has them; and the shoulders' shift from the default body's
+// (shoulderOffset() less the default's: back, up, out). For climbing's reach (vr_climb.cpp).
+[[nodiscard]] float     armLengthMetres();
 [[nodiscard]] glm::vec3 shoulderShift();
 // Whether a tweak isn't 0; resetTweaks sets them all to 0 (as measured, or the default body).
 [[nodiscard]] bool tweaked();
-void resetTweaks();
+void               resetTweaks();
 // Arms and Pauldrons: what is measured, a line at a time (null past the last).
 [[nodiscard]] const char* measuredLine(int i);
 // Round 21's settings (vr_body_upper_arm, _forearm, _shoulders_*, _shoulder_up, _forward: absolute, Apply wrote over

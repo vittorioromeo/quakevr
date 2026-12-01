@@ -5,7 +5,7 @@
 namespace qvr::browser
 {
 
-void init();                         // vr_mp_browse, vr_mp_favourite
+void init();                          // vr_mp_browse, vr_mp_favourite
 void noteConnected(const char* host); // a server joined: first in the recent list (VR_MpNoteConnect)
 
 } // namespace qvr::browser

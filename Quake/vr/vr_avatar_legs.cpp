@@ -66,10 +66,10 @@ namespace detail
 
 [[nodiscard]] float legsDeltaTime()
 {
-    double& lastTime = legsPosedAt;
-    const double now = vr_gametime;
-    const float dt = lastTime >= 0.0 ? static_cast<float>(CLAMP(0.0, now - lastTime, 0.1)) : 0.f;
-    lastTime = now;
+    double&      lastTime = legsPosedAt;
+    const double now      = vr_gametime;
+    const float  dt       = lastTime >= 0.0 ? static_cast<float>(CLAMP(0.0, now - lastTime, 0.1)) : 0.f;
+    lastTime              = now;
     return dt;
 }
 
@@ -115,8 +115,8 @@ Gait gait;
 namespace
 {
 
-// Each foot's touchdowns so far (side 0 the left): the walk's (its swing ending) and the standing steps' (Skeleton::steps,
-// the bloody footprints' steps).
+// Each foot's touchdowns so far (side 0 the left): the walk's (its swing ending) and the standing steps'
+// (Skeleton::steps, the bloody footprints' steps).
 } // namespace
 
 namespace detail
@@ -163,25 +163,25 @@ namespace
 // being where the head's height puts it).
 [[nodiscard]] float waterSurface(const Body& b, float top)
 {
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         return 0.f;
     }
 
-    constexpr float STEP = 0.1f;
-    const glm::vec3& p = b.bones[Pelvis].pos;
-    float surface = 0.f;
-    bool wet = false;
-    for(float h = 0.05f; h < top + 0.3f; h += STEP)
+    constexpr float  STEP    = 0.1f;
+    const glm::vec3& p       = b.bones[Pelvis].pos;
+    float            surface = 0.f;
+    bool             wet     = false;
+    for (float h = 0.05f; h < top + 0.3f; h += STEP)
     {
-        vec3_t v{p.x, p.y, b.floorZ + h * b.m2w};
+        vec3_t    v{p.x, p.y, b.floorZ + h * b.m2w};
         const int c = Mod_PointInLeaf(v, cl.worldmodel)->contents;
-        if(worldtrace::isLiquid(c))
+        if (worldtrace::isLiquid(c))
         {
-            wet = true;
+            wet     = true;
             surface = h + STEP * 0.5f;
         }
-        else if(wet && c != CONTENTS_SOLID)
+        else if (wet && c != CONTENTS_SOLID)
         {
             break;
         }
@@ -196,20 +196,20 @@ namespace detail
 
 void updateWater(const Body& b, const hands::State& s, float dt)
 {
-    const float head = (s.head.z - b.floorZ) / b.m2w;
-    const float surface = waterSurface(b, head);
-    const bool under = surface >= head;
-    const bool ground = onGround();
-    const bool swimming = under || (!ground && surface > 0.85f);
-    const float deep = CLAMP(0.f, (surface - 0.3f) / 0.45f, 1.f);
-    const float wading = ground && !swimming ? deep * deep * (3.f - 2.f * deep) : 0.f;
+    const float head     = (s.head.z - b.floorZ) / b.m2w;
+    const float surface  = waterSurface(b, head);
+    const bool  under    = surface >= head;
+    const bool  ground   = onGround();
+    const bool  swimming = under || (!ground && surface > 0.85f);
+    const float deep     = CLAMP(0.f, (surface - 0.3f) / 0.45f, 1.f);
+    const float wading   = ground && !swimming ? deep * deep * (3.f - 2.f * deep) : 0.f;
 
     // The stick as the server steers it (the head's angles, VR_MoveAngles), swimming up and down
     // too; full at the walking speed. Another player's: the way he moves (his stick is his client's).
     glm::vec3 f, r, u;
     hands::angleVectors(s.headAngles, f, r, u);
     const glm::vec3 wish = posingOther() ? velocity() : f * cl.cmd.forwardmove + r * cl.cmd.sidemove + UP * cl.cmd.upmove;
-    const float len = glm::length(wish);
+    const float len   = glm::length(wish);
     const float stick = za::min(1.f, len / za::max(1.f, cl_forwardspeed.value));
 
     const float ease = 1.f - za::exp(-4.f * dt);
@@ -220,7 +220,7 @@ void updateWater(const Body& b, const hands::State& s, float dt)
 
     // Treading water, about a kick in 1.4 seconds; at full stick, vr_body_swim_kick_rate more a second.
     const float rate = 0.7f + CLAMP(0.f, vr_body_swim_kick_rate.value, 5.f) * water.stick;
-    water.phase = za::fmod(water.phase + rate * dt * glm::two_pi<float>(), glm::two_pi<float>());
+    water.phase      = za::fmod(water.phase + rate * dt * glm::two_pi<float>(), glm::two_pi<float>());
 }
 
 } // namespace detail
@@ -233,18 +233,18 @@ namespace
 // stride behind at an even pace; in the second it swings forward again, lifted.
 [[nodiscard]] glm::vec3 gaitOffset(const Body& b, int side)
 {
-    const float u = za::fmod(gait.phase / glm::two_pi<float>() + (side == 0 ? 0.f : 0.5f), 1.f);
-    float along = 0.5f - 2.f * u;
-    float lift = 0.f;
-    if(u >= 0.5f)
+    const float u     = za::fmod(gait.phase / glm::two_pi<float>() + (side == 0 ? 0.f : 0.5f), 1.f);
+    float       along = 0.5f - 2.f * u;
+    float       lift  = 0.f;
+    if (u >= 0.5f)
     {
         const float s = (u - 0.5f) * 2.f;
-        along = -0.5f + s * s * (3.f - 2.f * s);
-        lift = za::sin(glm::pi<float>() * s);
+        along         = -0.5f + s * s * (3.f - 2.f * s);
+        lift          = za::sin(glm::pi<float>() * s);
     }
     const float apart = (side == 0 ? 1.f : -1.f) * CLAMP(-0.08f, vr_body_step_width.value, 0.25f) * gait.amount;
     return (gait.dir * (along * gait.stride * gait.amount) + b.left * apart +
-               UP * (lift * gait.lift * gait.amount + 0.18f * gait.air)) *
+            UP * (lift * gait.lift * gait.amount + 0.18f * gait.air)) *
            b.m2w;
 }
 
@@ -257,9 +257,9 @@ void updateGait(const Body& b, float dt)
 {
     const glm::vec3 moving = velocity();
     const glm::vec3 vel{moving.x, moving.y, 0.f};
-    const float speed = glm::length(vel) / b.m2w; // metres per second, of the body
-    const bool ground = onGround();
-    const bool walking = ground && speed > 0.3f && vr_body_walk.value;
+    const float     speed   = glm::length(vel) / b.m2w; // metres per second, of the body
+    const bool      ground  = onGround();
+    const bool      walking = ground && speed > 0.3f && vr_body_walk.value;
 
     const float ease = 1.f - za::exp(-8.f * dt);
     gait.amount += ((walking ? 1.f : 0.f) - gait.amount) * ease;
@@ -267,46 +267,46 @@ void updateGait(const Body& b, float dt)
     // tpbody: lying down and moving, the crawl's cycle: vr_flat_crawl_stride metres of ground a stroke of both sides.
     const bool crawling = ground && bodyPitch.lying > 0.5f && speed > 0.05f;
     gait.crawl += ((crawling ? 1.f : 0.f) - gait.crawl) * ease;
-    if(crawling)
+    if (crawling)
     {
         // (crawl2, his words 2026-12-01: "I still want it to be slower -- the stride cvar range should be higher": up to 6.)
         const float stroke = za::clamp(vr_flat_crawl_stride.value, 0.1f, 6.f);
         gait.crawlPhase = za::fmod(gait.crawlPhase + speed / stroke * dt * glm::two_pi<float>(), glm::two_pi<float>());
     }
-    if(walking)
+    if (walking)
     {
-        gait.dir = glm::normalize(vel);
-        const float run = za::min(1.f, speed / RUN_SPEED);
-        gait.run = run;
-        gait.forward = glm::dot(gait.dir, b.fwd);
-        const float sideways = za::abs(glm::dot(gait.dir, b.left));
+        gait.dir              = glm::normalize(vel);
+        const float run       = za::min(1.f, speed / RUN_SPEED);
+        gait.run              = run;
+        gait.forward          = glm::dot(gait.dir, b.fwd);
+        const float sideways  = za::abs(glm::dot(gait.dir, b.left));
         const float backwards = za::max(0.f, -glm::dot(gait.dir, b.fwd));
         // Wading: shorter, higher steps, fewer of them.
         const float wade = water.wade * CLAMP(0.f, vr_body_wade.value, 2.f);
         gait.stride = CLAMP(0.45f, 0.45f + speed * 0.06f, 0.8f) * (1.f - 0.45f * sideways) * (1.f - 0.2f * backwards) *
                       za::max(0.3f, 1.f - 0.2f * wade) * CLAMP(0.3f, vr_body_stride.value, 2.f);
-        gait.lift = 0.07f + 0.07f * run + 0.1f * wade;
+        gait.lift   = 0.07f + 0.07f * run + 0.1f * wade;
 
-        // Steps per second: vr_body_step_rate at a full run, whatever the world's or the body's scale. Below it a share of
-        // that: even (70% at the slowest) or a person's cadence (the footprints' steps) over a person's at a full run,
-        // as far as vr_body_step_run says. Never more than it takes to cover the ground.
+        // Steps per second: vr_body_step_rate at a full run, whatever the world's or the body's scale. Below it a share
+        // of that: even (70% at the slowest) or a person's cadence (the footprints' steps) over a person's at a full
+        // run, as far as vr_body_step_run says. Never more than it takes to cover the ground.
         const float fullRun = RUN_UNITS / b.m2w;
-        const float even = 0.7f + 0.3f * za::min(1.f, speed / fullRun);
-        const float person = (speed / personStep(speed)) / (fullRun / personStep(fullRun));
+        const float even    = 0.7f + 0.3f * za::min(1.f, speed / fullRun);
+        const float person  = (speed / personStep(speed)) / (fullRun / personStep(fullRun));
         const float share = glm::mix(even, za::max(person, SLOWEST_STEPS * even), CLAMP(0.f, vr_body_step_run.value, 1.f));
         const float rate = za::min(speed / gait.stride,
-            CLAMP(0.5f, vr_body_step_rate.value, 10.f) * share * za::max(0.3f, 1.f - 0.3f * wade));
+                                   CLAMP(0.5f, vr_body_step_rate.value, 10.f) * share * za::max(0.3f, 1.f - 0.3f * wade));
         const float before = gait.phase;
-        gait.phase = za::fmod(gait.phase + rate * dt * glm::pi<float>(), glm::two_pi<float>());
+        gait.phase         = za::fmod(gait.phase + rate * dt * glm::pi<float>(), glm::two_pi<float>());
         // A foot's swing ends (its cycle wraps: the left's at the phase's wrap, the right's at half of it): a touchdown.
         // (crawl2: none lying down: the feet are on the floor behind, no steps; the crawl slides instead, vr_playersteps.cpp.)
-        if(gait.amount > 0.5f && bodyPitch.lying < 0.5f)
+        if (gait.amount > 0.5f && bodyPitch.lying < 0.5f)
         {
-            if(gait.phase < before)
+            if (gait.phase < before)
             {
                 footSteps[0]++;
             }
-            if(before < glm::pi<float>() && (gait.phase >= glm::pi<float>() || gait.phase < before))
+            if (before < glm::pi<float>() && (gait.phase >= glm::pi<float>() || gait.phase < before))
             {
                 footSteps[1]++;
             }
@@ -329,35 +329,35 @@ void updateGait(const Body& b, float dt)
 void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
 {
     share *= gait.amount;
-    if(share < 1e-3f || !gaitModeOn(vr_flat_gait_trunk.value, flatBody))
+    if (share < 1e-3f || !gaitModeOn(vr_flat_gait_trunk.value, flatBody))
     {
         return;
     }
     // (a full run: the walk's numbers times vr_flat_gait_run)
-    const float k = share * (1.f + (za::clamp(vr_flat_gait_run.value, 0.f, 3.f) - 1.f) * gait.run);
+    const float k  = share * (1.f + (za::clamp(vr_flat_gait_run.value, 0.f, 3.f) - 1.f) * gait.run);
     const float c1 = za::cos(gait.phase), s1 = za::sin(gait.phase), c2 = za::cos(2.f * gait.phase);
     // The left foot is ahead at the phase's 0 (gaitOffset, along the walk's way: `forward` turns it to the body's), its
     // hip forward: the hips turned right, the chest left (the right shoulder forward, the arms' swing: flatplay armSwing).
-    const float hipYaw = -glm::radians(za::clamp(vr_flat_gait_hip_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
+    const float hipYaw   = -glm::radians(za::clamp(vr_flat_gait_hip_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
     const float chestYaw = glm::radians(za::clamp(vr_flat_gait_chest_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
     // Over the standing foot (the left on the ground for the phase's first half): to its side, about the neck's top.
     const float sway = glm::radians(za::clamp(vr_flat_gait_sway.value, 0.f, 15.f)) * s1 * k;
     // Lowest as a foot lands (both feet down: the phase's 0 and pi), highest as they pass.
     const float bob = -za::clamp(vr_flat_gait_bob.value, 0.f, 0.1f) * c2 * k * b.m2w;
 
-    Bone& p = b.bones[Pelvis];
-    Bone& sp = b.bones[Spine];
-    Bone& c = b.bones[Chest];
+    Bone&           p    = b.bones[Pelvis];
+    Bone&           sp   = b.bones[Spine];
+    Bone&           c    = b.bones[Chest];
     const glm::vec3 axis = safeNormalize(c.pos - p.pos, UP);
-    p.rot = glm::mat3_cast(glm::angleAxis(hipYaw, axis)) * p.rot;
+    p.rot                = glm::mat3_cast(glm::angleAxis(hipYaw, axis)) * p.rot;
     // (the spine half way between the two turns, the chest about the spine's top with all of its own)
-    const glm::mat3 mid = glm::mat3_cast(glm::angleAxis(0.5f * (hipYaw + chestYaw), axis));
+    const glm::mat3 mid            = glm::mat3_cast(glm::angleAxis(0.5f * (hipYaw + chestYaw), axis));
     const glm::vec3 chestFromSpine = c.pos - sp.pos;
-    sp.rot = mid * sp.rot;
-    c.pos = sp.pos + mid * chestFromSpine;
-    c.rot = glm::mat3_cast(glm::angleAxis(chestYaw, axis)) * c.rot;
-    const glm::mat3 swayTurn = glm::mat3_cast(glm::angleAxis(sway, b.fwd));
-    for(Bone* bone : {&p, &sp, &c})
+    sp.rot                         = mid * sp.rot;
+    c.pos                          = sp.pos + mid * chestFromSpine;
+    c.rot                          = glm::mat3_cast(glm::angleAxis(chestYaw, axis)) * c.rot;
+    const glm::mat3 swayTurn       = glm::mat3_cast(glm::angleAxis(sway, b.fwd));
+    for (Bone* bone : {&p, &sp, &c})
     {
         bone->pos = top + swayTurn * (bone->pos - top) + UP * bob;
         bone->rot = swayTurn * bone->rot;
@@ -393,8 +393,8 @@ Stance stance;
 namespace
 {
 
-constexpr float STEP_TIME = 0.3f;     // seconds a step takes
-constexpr float STEP_LIFT = 0.06f;    // metres
+constexpr float STEP_TIME     = 0.3f;  // seconds a step takes
+constexpr float STEP_LIFT     = 0.06f; // metres
 constexpr float STEP_DISTANCE = 0.25f; // metres the body may move from the feet before they step
 
 // Degrees from `from` to `to`, -180 .. 180.
@@ -412,7 +412,7 @@ using geom::yawDelta;
 [[nodiscard]] glm::vec2 homeOf(const Body& b, const glm::vec3& stand, int side)
 {
     const glm::vec3 centre = stand - b.fwd * (vr_body_legs_back.value * b.m2w);
-    const glm::vec3 h = centre + b.left * (bind().pos[side == 0 ? ThighL : ThighR].y * b.m2w);
+    const glm::vec3 h      = centre + b.left * (bind().pos[side == 0 ? ThighL : ThighR].y * b.m2w);
     return {h.x, h.y};
 }
 
@@ -424,47 +424,47 @@ namespace detail
 void updateStance(const Body& b, const glm::vec3& stand, float dt)
 {
     const float bodyYaw = glm::degrees(za::atan2(b.fwd.y, b.fwd.x));
-    if(dt > 0.f)
+    if (dt > 0.f)
     {
         const float change = za::abs(yawDelta(bodyYaw, stance.lastYaw));
-        const float rate = change < 20.f ? change / dt : 0.f;
+        const float rate   = change < 20.f ? change / dt : 0.f;
         stance.yawRate += (rate - stance.yawRate) * (1.f - za::exp(-8.f * dt));
     }
     stance.lastYaw = bodyYaw;
 
     za::Array<glm::vec2, 2> home;
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         home[side] = homeOf(b, stand, side);
     }
 
     // New, or far away (a teleport, a respawn): stand there.
     bool reset = !stance.valid;
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         reset = reset || glm::distance(stance.feet[side].pos, home[side]) > 1.2f * b.m2w;
     }
-    if(reset)
+    if (reset)
     {
-        for(int side = 0; side < 2; side++)
+        for (int side = 0; side < 2; side++)
         {
             stance.feet[side] = Foot{home[side], bodyYaw};
         }
         stance.follow = -1;
         stance.moving = false;
-        stance.valid = true;
+        stance.valid  = true;
         return;
     }
 
     // Walking or in the air: under the body, easing there from where the feet stood (they go with
     // the body, their distance from where they belong shrinking).
-    if(gait.amount > 0.02f || gait.air > 0.02f)
+    if (gait.amount > 0.02f || gait.air > 0.02f)
     {
         const float keep = za::exp(-10.f * dt);
-        for(int side = 0; side < 2; side++)
+        for (int side = 0; side < 2; side++)
         {
             Foot& f = stance.feet[side];
-            if(!stance.moving)
+            if (!stance.moving)
             {
                 f.slack = f.pos - home[side];
             }
@@ -483,32 +483,32 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
     // A planted foot left too far behind a turn pivots round after the body (the rest waits for
     // its step).
     const float turnLimit = CLAMP(10.f, vr_body_turn_step.value, 180.f);
-    const float maxLag = za::min(turnLimit + 25.f, 180.f);
-    for(Foot& f : stance.feet)
+    const float maxLag    = za::min(turnLimit + 25.f, 180.f);
+    for (Foot& f : stance.feet)
     {
         const float lag = yawDelta(bodyYaw, f.yaw);
-        if(f.step < 0.f && za::abs(lag) > maxLag)
+        if (f.step < 0.f && za::abs(lag) > maxLag)
         {
             f.yaw = bodyYaw - za::copysign(maxLag, lag);
         }
     }
 
     // A step under way (one foot at a time) goes to where the foot belongs now.
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         Foot& f = stance.feet[side];
-        if(f.step < 0.f)
+        if (f.step < 0.f)
         {
             continue;
         }
         // Quicker steps while turning quickly (a smooth turn), to keep up.
         const float quicken = CLAMP(1.f, 1.f + stance.yawRate / 200.f, 2.5f);
-        f.step = za::min(1.f, f.step + dt * quicken / STEP_TIME);
-        const float e = f.step * f.step * (3.f - 2.f * f.step);
-        f.pos = glm::mix(f.from, home[side], e);
-        f.yaw = f.fromYaw + yawDelta(bodyYaw, f.fromYaw) * e;
-        f.lift = za::sin(glm::pi<float>() * f.step) * STEP_LIFT;
-        if(f.step >= 1.f)
+        f.step              = za::min(1.f, f.step + dt * quicken / STEP_TIME);
+        const float e       = f.step * f.step * (3.f - 2.f * f.step);
+        f.pos               = glm::mix(f.from, home[side], e);
+        f.yaw               = f.fromYaw + yawDelta(bodyYaw, f.fromYaw) * e;
+        f.lift              = za::sin(glm::pi<float>() * f.step) * STEP_LIFT;
+        if (f.step >= 1.f)
         {
             f.step = -1.f;
             f.lift = 0.f;
@@ -519,38 +519,38 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
     }
 
     za::Array<float, 2> turned, moved;
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         turned[side] = yawDelta(bodyYaw, stance.feet[side].yaw);
-        moved[side] = glm::distance(stance.feet[side].pos, home[side]) / b.m2w;
+        moved[side]  = glm::distance(stance.feet[side].pos, home[side]) / b.m2w;
     }
 
     int stepping = -1;
-    if(stance.follow >= 0)
+    if (stance.follow >= 0)
     {
         // Squaring up after the other foot's step, if there is anything to square.
         const int side = stance.follow;
-        stance.follow = -1;
-        if(za::abs(turned[side]) > 5.f || moved[side] > 0.04f)
+        stance.follow  = -1;
+        if (za::abs(turned[side]) > 5.f || moved[side] > 0.04f)
         {
             stepping = side;
         }
     }
-    else if(za::max(za::abs(turned[0]), za::abs(turned[1])) > turnLimit)
+    else if (za::max(za::abs(turned[0]), za::abs(turned[1])) > turnLimit)
     {
         stepping = turned[0] + turned[1] > 0.f ? 0 : 1; // turned left: the left foot leads
     }
-    else if(za::max(moved[0], moved[1]) > STEP_DISTANCE)
+    else if (za::max(moved[0], moved[1]) > STEP_DISTANCE)
     {
         stepping = moved[0] > moved[1] ? 0 : 1;
     }
 
-    if(stepping >= 0)
+    if (stepping >= 0)
     {
-        Foot& f = stance.feet[stepping];
-        f.from = f.pos;
+        Foot& f   = stance.feet[stepping];
+        f.from    = f.pos;
         f.fromYaw = f.yaw;
-        f.step = 0.f;
+        f.step    = 0.f;
     }
 }
 
@@ -567,23 +567,23 @@ namespace
 [[nodiscard]] glm::vec3 swimFoot(const Body& b, int side, const glm::vec3& hip, float reach)
 {
     const glm::vec3 across{water.dir.x, water.dir.y, 0.f}; // the stick's share, sideways of the body's up
-    const float len = glm::length(across);
-    const float backwards = len > 1e-3f ? za::max(0.f, -glm::dot(across, b.fwd) / len) : 0.f;
+    const float     len       = glm::length(across);
+    const float     backwards = len > 1e-3f ? za::max(0.f, -glm::dot(across, b.fwd) / len) : 0.f;
     // The body's pitch (vr_avatar_pitch.cpp: the swimming tilt): the legs trail along the turned trunk, the stick's
     // own trail less as the trunk already lies forward (at 45 degrees, about 30 more at full stick).
-    const float pitched = CLAMP(0.f, bodyPitch.angle * bodyPitch.legs / 60.f, 1.f);
-    const glm::mat3 pitch = bodyPitchTurn(b, bodyPitch.legs);
+    const float     pitched = CLAMP(0.f, bodyPitch.angle * bodyPitch.legs / 60.f, 1.f);
+    const glm::mat3 pitch   = bodyPitchTurn(b, bodyPitch.legs);
     const glm::vec3 trail = pitch * safeNormalize(-UP * (1.f + 0.5f * za::min(0.f, water.dir.z)) -
                                                       across * (0.9f * (1.f - 0.5f * backwards) * (1.f - 0.5f * pitched)),
-                                        -UP);
+                                                  -UP);
 
-    const glm::vec3 kickDir = pitch * (b.fwd + across * 0.8f);
+    const glm::vec3 kickDir  = pitch * (b.fwd + across * 0.8f);
     const glm::vec3 kickAxis = safeNormalize(kickDir - trail * glm::dot(kickDir, trail), b.fwd);
-    const float amp = glm::radians(6.f + 16.f * water.stick) * CLAMP(0.f, vr_body_swim_kick.value, 2.f);
-    const float phase = water.phase + (side == 0 ? 0.f : glm::pi<float>());
-    const float angle = amp * za::sin(phase);
-    const glm::vec3 dir = trail * za::cos(angle) + kickAxis * za::sin(angle);
-    const float bent = 0.97f - 0.08f * (0.5f + 0.5f * za::cos(phase)) - 0.08f * (1.f - water.stick);
+    const float     amp      = glm::radians(6.f + 16.f * water.stick) * CLAMP(0.f, vr_body_swim_kick.value, 2.f);
+    const float     phase    = water.phase + (side == 0 ? 0.f : glm::pi<float>());
+    const float     angle    = amp * za::sin(phase);
+    const glm::vec3 dir      = trail * za::cos(angle) + kickAxis * za::sin(angle);
+    const float     bent     = 0.97f - 0.08f * (0.5f + 0.5f * za::cos(phase)) - 0.08f * (1.f - water.stick);
     return hip + dir * (reach * bent);
 }
 
@@ -598,53 +598,53 @@ namespace detail
 // they belong, no step, walk or water), for what the thigh carries (ThighMotion).
 void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& still)
 {
-    const Bind& bd = bind();
-    const int thigh = side == 0 ? ThighL : ThighR;
-    const int calf = thigh + 1;
-    const int foot = thigh + 2;
+    const Bind& bd    = bind();
+    const int   thigh = side == 0 ? ThighL : ThighR;
+    const int   calf  = thigh + 1;
+    const int   foot  = thigh + 2;
 
     Bone& t = b.bones[thigh];
-    t = Bone{};
-    t.pos = childPos(b, thigh);
+    t       = Bone{};
+    t.pos   = childPos(b, thigh);
 
     Bone& c = b.bones[calf];
     Bone& f = b.bones[foot];
-    c = Bone{};
-    f = Bone{};
+    c       = Bone{};
+    f       = Bone{};
 
-    if(!shown)
+    if (!shown)
     {
-        for(Bone* bone : {&t, &c, &f})
+        for (Bone* bone : {&t, &c, &f})
         {
-            bone->pos = t.pos;
+            bone->pos  = t.pos;
             bone->size = COLLAPSED;
         }
         still = t.rot;
         return;
     }
 
-    const Foot& ft = stance.feet[side];
+    const Foot&     ft      = stance.feet[side];
     const glm::vec3 footFwd = yawForward(ft.yaw);
     const glm::vec3 footLeft{-footFwd.y, footFwd.x, 0.f};
     const glm::vec3 outward = side == 0 ? footLeft : -footLeft;
-    const float a = boneLength(thigh, calf) * b.legM2w;
-    const float l = boneLength(calf, foot) * b.legM2w;
-    const float footZ = b.footFloorZ + bd.pos[foot].z * b.m2w;
+    const float     a       = boneLength(thigh, calf) * b.legM2w;
+    const float     l       = boneLength(calf, foot) * b.legM2w;
+    const float     footZ   = b.footFloorZ + bd.pos[foot].z * b.m2w;
 
     // Standing still: the knee over the foot, both straight ahead.
     {
         const glm::vec2 home = homeOf(b, stand, side);
-        glm::vec3 bend;
-        const glm::vec3 knee = twoBone(t.pos, {home.x, home.y, footZ}, a, l,
-            b.fwd + (side == 0 ? b.left : -b.left) * 0.1f, b.fwd, bend);
+        glm::vec3       bend;
+        const glm::vec3
+            knee = twoBone(t.pos, {home.x, home.y, footZ}, a, l, b.fwd + (side == 0 ? b.left : -b.left) * 0.1f, b.fwd, bend);
         still = basis(knee - t.pos, bend);
     }
 
     // The knee points between the body's forward and the foot's (swimming, the body's).
-    glm::vec3 target = glm::vec3{ft.pos.x, ft.pos.y, footZ + ft.lift * b.m2w} + gaitOffset(b, side);
-    glm::vec3 kneeDir = safeNormalize(b.fwd + footFwd, b.fwd);
-    const float swim = water.swim;
-    if(swim > 1e-3f)
+    glm::vec3   target  = glm::vec3{ft.pos.x, ft.pos.y, footZ + ft.lift * b.m2w} + gaitOffset(b, side);
+    glm::vec3   kneeDir = safeNormalize(b.fwd + footFwd, b.fwd);
+    const float swim    = water.swim;
+    if (swim > 1e-3f)
     {
         target = glm::mix(target, swimFoot(b, side, t.pos, a + l), swim);
         const glm::vec3 front = bodyPitchTurn(b, bodyPitch.legs) * b.fwd; // (the body's front, tilted: vr_avatar_pitch.cpp)
@@ -653,170 +653,185 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // Lying down (vr_prone; BodyPitch::lying): the legs straight back along the laid trunk, the feet down on the floor
     // (a little apart), the knees towards the floor; no steps.
     const float lying = bodyPitch.lying * (1.f - swim);
-    if(lying > 1e-3f)
+    if (lying > 1e-3f)
     {
         // Straight (vr_prone_leg_reach of the leg from the hip to the foot), back along the floor behind the body's
         // facing, the foot down on the floor however high the hip is (his note 2026-11-08: the legs bent, the feet up).
         const glm::mat3 pitch = bodyPitchTurn(b);
         // (The ankle vr_prone_foot_lift over the floor's: the shin and the foot rest on it, not sunk in.)
-        const float reach = (a + l) * CLAMP(0.85f, vr_prone_leg_reach.value, 1.f);
+        const float reach  = (a + l) * CLAMP(0.85f, vr_prone_leg_reach.value, 1.f);
         const float spread = 0.04f * (a + l);
         // (proneroll: rolled on a side or the back, Body::lieRoll -- the feet apart across the rolled body, so on a side
         // the upper foot rests on the lower one, as high over it as the spread's rise; the knees to the belly's side.)
         const glm::vec3 apart = b.lieRoll * ((side == 0 ? b.left : -b.left) * spread);
-        const float stack = apart.z + za::abs(apart.z);
-        const float dz = CLAMP(0.f, t.pos.z - (footZ + CLAMP(0.f, vr_prone_foot_lift.value, 6.f) + stack), reach);
-        const float acrossLen = glm::length(glm::vec2{apart.x, apart.y});
-        const float along = za::sqrt(za::max(0.f, reach * reach - dz * dz - acrossLen * acrossLen));
-        glm::vec3 lie = t.pos - b.fwd * along + glm::vec3{apart.x, apart.y, 0.f}; // (out across the body: the foot's own yaw lengthened one leg, shortened the other)
-        lie.z = t.pos.z - dz;
+        const float     stack = apart.z + za::abs(apart.z);
+        const float     dz = CLAMP(0.f, t.pos.z - (footZ + CLAMP(0.f, vr_prone_foot_lift.value, 6.f) + stack), reach);
+        const float     acrossLen = glm::length(glm::vec2{apart.x, apart.y});
+        const float     along     = za::sqrt(za::max(0.f, reach * reach - dz * dz - acrossLen * acrossLen));
+        glm::vec3 lie = t.pos - b.fwd * along +
+                        glm::vec3{apart.x,
+                                  apart.y,
+                                  0.f}; // (out across the body: the foot's own yaw lengthened one leg, shortened the other)
+        lie.z             = t.pos.z - dz;
         glm::vec3 lieKnee = safeNormalize(b.lieRoll * (pitch * b.fwd), -UP);
         // tpbody (his words 2026-12-01: "While lying down, legs and arms should crawl while the player is moving"): crawling
         // (crawlShare), each leg in turn drawn up along the floor, its foot towards the hip by vr_flat_crawl_knee of the
         // leg and out to its side by vr_flat_crawl_knee_out, the knee bent out to that side; the other pushed straight. The
         // left leg drawn at the crawl's 0 (the right hand reaching then: vr_flatplay.cpp crawlPose).
-        if(const float crawl = crawlShare(); crawl > 1e-3f)
+        if (const float crawl = crawlShare(); crawl > 1e-3f)
         {
             const float drawn = crawl * (0.5f + 0.5f * za::cos(gait.crawlPhase + (side == 0 ? 0.f : glm::pi<float>())));
             const glm::vec3 side3 = side == 0 ? b.left : -b.left;
-            lie += (b.fwd * za::clamp(vr_flat_crawl_knee.value, 0.f, 0.7f) + side3 * za::clamp(vr_flat_crawl_knee_out.value, 0.f, 0.5f)) *
+            lie += (b.fwd * za::clamp(vr_flat_crawl_knee.value, 0.f, 0.7f) +
+                    side3 * za::clamp(vr_flat_crawl_knee_out.value, 0.f, 0.5f)) *
                    (drawn * reach);
             lieKnee = safeNormalize(glm::mix(lieKnee, side3 + b.fwd * 0.3f, drawn), lieKnee);
-            // crawl2 (his words 2026-12-01: "I would also like the legs to go out to the sides slightly less, I tried tweaking
-            // the knee out variable but it didn't do much"): the drawn leg's spread is its knee's, the bend of a leg whose
-            // foot comes towards its hip (the foot out to its side, Knee Out, bends it less: the knee stays put). So the knee
-            // comes in to vr_flat_crawl_knee_width of how far out it bends, at the same height (the hip is a few units over
-            // the floor: no room to bend it down), the thigh its length further back, the shin on towards the foot.
+            // crawl2 (his words 2026-12-01: "I would also like the legs to go out to the sides slightly less, I tried
+            // tweaking the knee out variable but it didn't do much"): the drawn leg's spread is its knee's, the bend of
+            // a leg whose foot comes towards its hip (the foot out to its side, Knee Out, bends it less: the knee stays
+            // put). So the knee comes in to vr_flat_crawl_knee_width of how far out it bends, at the same height (the
+            // hip is a few units over the floor: no room to bend it down), the thigh its length further back, the shin
+            // on towards the foot.
             const float width = glm::mix(1.f, za::clamp(vr_flat_crawl_knee_width.value, 0.2f, 1.f), crawl);
-            if(width < 0.999f)
+            if (width < 0.999f)
             {
-                glm::vec3 bent;
+                glm::vec3       bent;
                 const glm::vec3 rel = twoBone(t.pos, lie, a, l, lieKnee + outward * 0.1f, lieKnee, bent) - t.pos;
-                const float out = glm::dot(rel, side3);
-                if(out > 0.f)
+                const float     out = glm::dot(rel, side3);
+                if (out > 0.f)
                 {
-                    const float outIn = out * width;
-                    const float back = za::sqrt(za::max(0.f, a * a - outIn * outIn - rel.z * rel.z));
-                    const glm::vec3 knee = t.pos + b.fwd * za::copysign(back, glm::dot(rel, b.fwd)) + side3 * outIn + UP * rel.z;
-                    lie = knee + safeNormalize(lie - knee, -b.fwd) * l;
-                    const glm::vec3 axis = safeNormalize(lie - t.pos, -b.fwd);
+                    const float     outIn = out * width;
+                    const float     back  = za::sqrt(za::max(0.f, a * a - outIn * outIn - rel.z * rel.z));
+                    const glm::vec3 knee  = t.pos + b.fwd * za::copysign(back, glm::dot(rel, b.fwd)) + side3 * outIn +
+                                            UP * rel.z;
+                    lie                   = knee + safeNormalize(lie - knee, -b.fwd) * l;
+                    const glm::vec3 axis  = safeNormalize(lie - t.pos, -b.fwd);
                     lieKnee = safeNormalize((knee - t.pos) - axis * glm::dot(knee - t.pos, axis), lieKnee);
                 }
             }
         }
-        target = glm::mix(target, lie, lying);
+        target  = glm::mix(target, lie, lying);
         kneeDir = safeNormalize(glm::mix(kneeDir, lieKnee, lying), b.fwd);
     }
     // Climbing: to its foothold or hanging (updateClimbing), the knee towards the face and a little out (hanging, a
     // little forward).
-    const float climbW = climbing.weight;
-    const ClimbFoot& cf = climbing.feet[side];
-    // Sliding (flat-screen play, BodyPitch::sliding): the legs out in front along the floor, the feet down on it a little
-    // apart, the knees up a little; no steps.
+    const float      climbW = climbing.weight;
+    const ClimbFoot& cf     = climbing.feet[side];
+    // Sliding (flat-screen play, BodyPitch::sliding): the legs out in front along the floor, the feet down on it a
+    // little apart, the knees up a little; no steps.
     const float sliding = bodyPitch.sliding * (1.f - swim);
-    if(sliding > 1e-3f)
+    if (sliding > 1e-3f)
     {
         // vr_flat_slide_leg_reach of the leg from the hip to the foot on the floor (his note 2026-11-08: straighter).
         // One leg's knee bent up (vr_flat_slide_knee_leg's, its foot drawn in vr_flat_slide_knee_bend of the leg's
         // length: his note 2026-11-10, "a bit too tidy/perfect ... slightly bend one of the knees up").
-        const bool bent = side == (vr_flat_slide_knee_leg.value != 0.f ? 1 : 0);
+        const bool  bent   = side == (vr_flat_slide_knee_leg.value != 0.f ? 1 : 0);
         const float drawIn = bent ? CLAMP(0.f, vr_flat_slide_knee_bend.value, 0.6f) : 0.f;
-        const float reach = (a + l) * (CLAMP(0.85f, vr_flat_slide_leg_reach.value, 1.f) - drawIn);
+        const float reach  = (a + l) * (CLAMP(0.85f, vr_flat_slide_leg_reach.value, 1.f) - drawIn);
         const float spread = 0.06f * (a + l);
-        const float dz = CLAMP(0.f, t.pos.z - footZ, reach);
-        const float along = za::sqrt(za::max(0.f, reach * reach - dz * dz - spread * spread));
-        glm::vec3 out = t.pos + b.fwd * along + (side == 0 ? b.left : -b.left) * spread;
-        out.z = t.pos.z - dz;
-        target = glm::mix(target, out, sliding);
-        kneeDir = safeNormalize(glm::mix(kneeDir, UP + b.fwd * 0.3f, sliding), b.fwd);
+        const float dz     = CLAMP(0.f, t.pos.z - footZ, reach);
+        const float along  = za::sqrt(za::max(0.f, reach * reach - dz * dz - spread * spread));
+        glm::vec3   out    = t.pos + b.fwd * along + (side == 0 ? b.left : -b.left) * spread;
+        out.z              = t.pos.z - dz;
+        target             = glm::mix(target, out, sliding);
+        kneeDir            = safeNormalize(glm::mix(kneeDir, UP + b.fwd * 0.3f, sliding), b.fwd);
     }
-    if(climbW > 1e-3f)
+    if (climbW > 1e-3f)
     {
-        target = glm::mix(target, cf.now, climbW);
-        const glm::vec3 out = climbOutward(side);
-        const glm::vec3 pole = cf.held ? climbing.in + out * 0.35f + UP * 0.15f : climbing.in * 0.6f + b.fwd * 0.4f + out * 0.1f;
-        kneeDir = safeNormalize(glm::mix(kneeDir, safeNormalize(pole, b.fwd), climbW), b.fwd);
+        target               = glm::mix(target, cf.now, climbW);
+        const glm::vec3 out  = climbOutward(side);
+        const glm::vec3 pole = cf.held ? climbing.in + out * 0.35f + UP * 0.15f
+                                       : climbing.in * 0.6f + b.fwd * 0.4f + out * 0.1f;
+        kneeDir              = safeNormalize(glm::mix(kneeDir, safeNormalize(pole, b.fwd), climbW), b.fwd);
     }
     // Body tracking's generated legs (vr_bodytrack_legs), less what climbing and swimming take, and (vr_bodytrack_legs_walk)
     // what the walk, the run and the air take: moving, the gait drives the legs; standing still, the tracked legs show.
     const float gaitOver = vr_bodytrack_legs_walk.value != 0.f ? za::max(gait.amount, gait.air) : 0.f;
-    bodytrack::leg(side, t.pos, a + l, footZ, (posingOther() ? 0.f : 1.f) * (1.f - climbW) * (1.f - swim) * (1.f - lying) * (1.f - sliding) * (1.f - gaitOver), target,
-        kneeDir);
+    bodytrack::leg(side,
+                   t.pos,
+                   a + l,
+                   footZ,
+                   (posingOther() ? 0.f : 1.f) * (1.f - climbW) * (1.f - swim) * (1.f - lying) * (1.f - sliding) *
+                       (1.f - gaitOver),
+                   target,
+                   kneeDir);
     // The front kick's leg (flat-screen play, vr_flatkick.cpp; his own body only): chambered, out at the torso height,
     // back, over all of the above.
     // (flatkick2: the kicking leg's thigh and shin may stretch alike to reach, up to vr_flat_kick_stretch.)
     float kickStretch = 1.f;
     // (sweepkick: crouched, the leg sweep's instead: the leg out on its arc near the floor, the other foot back and out.)
-    const bool sweeping = !posingOther() && flatlegsweep::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
-    bool kicking = sweeping || (!posingOther() && flatkick::leg(side, t.pos, a, l, target, kneeDir, kickStretch));
+    const bool sweeping = !posingOther() &&
+                          flatlegsweep::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
+    bool       kicking = sweeping || (!posingOther() && flatkick::leg(side, t.pos, a, l, target, kneeDir, kickStretch));
     // (walljump: a wall jump's foot out to the wall and pushing off it, flat and headset alike; his own body only)
-    const bool wallKick = !kicking && !posingOther() && walljump::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
-    kicking = kicking || wallKick;
+    const bool wallKick  = !kicking && !posingOther() && walljump::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
+    kicking              = kicking || wallKick;
     const float thighNow = a * kickStretch;
-    const float shinNow = l * kickStretch;
+    const float shinNow  = l * kickStretch;
 
-    glm::vec3 bend;
+    glm::vec3       bend;
     const glm::vec3 knee = twoBone(t.pos, target, thighNow, shinNow, kneeDir + outward * 0.1f, kneeDir, bend);
-    t.rot = basis(knee - t.pos, bend);
+    t.rot                = basis(knee - t.pos, bend);
 
-    c.pos = knee;
+    c.pos                   = knee;
     const glm::vec3 shinDir = safeNormalize(target - knee, -UP);
-    c.rot = basis(shinDir, bend);
+    c.rot                   = basis(shinDir, bend);
 
     // The foot keeps its bind direction, turned to its own yaw; swimming, the toes point along the
     // shin, the top of the foot towards the knee's front.
     const glm::vec3 toe = bd.toe[side] - bd.pos[foot];
-    f.pos = knee + shinDir * shinNow;
-    if(kicking)
+    f.pos               = knee + shinDir * shinNow;
+    if (kicking)
     {
         t.stretch = kickStretch; // (drawn along the bone: the mesh's thigh and shin lengthen with the chain)
         c.stretch = kickStretch;
-        if(sweeping)
+        if (sweeping)
         {
             flatlegsweep::legPosed(side, t.pos, knee, f.pos, a, l);
         }
-        else if(!wallKick)
+        else if (!wallKick)
         {
             flatkick::legPosed(side, t.pos, knee, f.pos, a, l);
         }
     }
     f.rot = basis(footFwd * toe.x + footLeft * toe.y + UP * toe.z, UP);
-    if(swim > 1e-3f)
+    if (swim > 1e-3f)
     {
         const glm::mat3 pointed = basis(shinDir + bend * 0.35f, bend);
-        f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(pointed), swim));
+        f.rot                   = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(pointed), swim));
     }
-    if(sliding > 1e-3f)
+    if (sliding > 1e-3f)
     {
         // Sliding: the toes up and ahead, the soles forward (feet first).
-        // Then both rolled vr_flat_slide_foot_roll degrees to the right about the slide's way (his note 2026-11-10: "roll
-        // the feet a bit to the right"; + about the body's forward tips the toes from up toward his right).
+        // Then both rolled vr_flat_slide_foot_roll degrees to the right about the slide's way (his note 2026-11-10:
+        // "roll the feet a bit to the right"; + about the body's forward tips the toes from up toward his right).
         const glm::mat3 pointed = basis(safeNormalize(shinDir + UP * 0.9f, UP), bend);
-        const glm::mat3 rolled =
-            glm::mat3_cast(glm::angleAxis(glm::radians(CLAMP(-60.f, vr_flat_slide_foot_roll.value, 60.f)), b.fwd)) * pointed;
-        f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(rolled), sliding));
+        const glm::mat3 rolled  = glm::mat3_cast(
+                                      glm::angleAxis(glm::radians(CLAMP(-60.f, vr_flat_slide_foot_roll.value, 60.f)), b.fwd)) *
+                                  pointed;
+        f.rot                   = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(rolled), sliding));
     }
-    if(lying > 1e-3f)
+    if (lying > 1e-3f)
     {
         // Lying down: the toes along the shin, the top of the foot to the floor's side away from the knee's bend.
         const glm::mat3 pointed = basis(shinDir + bend * 0.35f, bend);
-        f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(pointed), lying));
+        f.rot                   = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(pointed), lying));
     }
-    if(climbW > 1e-3f)
+    if (climbW > 1e-3f)
     {
         // On a hold: flat, the toes into the face; hanging: the toes half pointed along the shin.
         const glm::vec3 cFwd = cf.fwd;
         const glm::vec3 cLeft{-cFwd.y, cFwd.x, 0.f};
-        const glm::mat3 held = basis(cFwd * toe.x + cLeft * toe.y + UP * toe.z, UP);
-        const glm::mat3 hanging = basis(safeNormalize(climbing.in + shinDir, climbing.in) + bend * 0.2f, bend);
+        const glm::mat3 held     = basis(cFwd * toe.x + cLeft * toe.y + UP * toe.z, UP);
+        const glm::mat3 hanging  = basis(safeNormalize(climbing.in + shinDir, climbing.in) + bend * 0.2f, bend);
         const glm::mat3 climbRot = glm::mat3_cast(glm::slerp(glm::quat_cast(hanging), glm::quat_cast(held), cf.flat));
-        f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(climbRot), climbW));
+        f.rot                    = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(climbRot), climbW));
     }
     glm::vec3 kickToes;
-    if(const float kickShare = sweeping ? flatlegsweep::footToes(side, shinDir, kickToes)
-                               : wallKick ? walljump::footToes(side, kickToes)
-                               : kicking  ? flatkick::footToes(side, shinDir, kickToes)
-                                          : 0.f;
+    if (const float kickShare = sweeping   ? flatlegsweep::footToes(side, shinDir, kickToes)
+                                : wallKick ? walljump::footToes(side, kickToes)
+                                : kicking  ? flatkick::footToes(side, shinDir, kickToes)
+                                           : 0.f;
         kickShare > 0.f)
     {
         // The kicking foot: the sole to the target, the toes up.
@@ -831,13 +846,13 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
 WalkState walkState()
 {
     WalkState w;
-    w.onFeet = gait.air < 0.5f && water.swim < 0.5f && climbing.weight < 0.5f;
-    w.walking = gait.amount > 0.5f;
+    w.onFeet      = gait.air < 0.5f && water.swim < 0.5f && climbing.weight < 0.5f;
+    w.walking     = gait.amount > 0.5f;
     const float u = za::fmod(gait.phase / glm::two_pi<float>(), 1.f);
-    w.planted[0] = u < 0.5f;
-    w.planted[1] = u >= 0.5f;
-    w.stride = gait.stride;
-    w.dir = gait.dir;
+    w.planted[0]  = u < 0.5f;
+    w.planted[1]  = u >= 0.5f;
+    w.stride      = gait.stride;
+    w.dir         = gait.dir;
     return w;
 }
 

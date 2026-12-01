@@ -52,11 +52,11 @@ void drawPanel();
 // The menu's Doom page (vr_menu.cpp): the state in a line, the WADs found (searched when first asked; row -1 is "the
 // best found"), each row's text and help (its path), and picking one (vr_doom_wad; Doom restarted on it if running).
 [[nodiscard]] const char* menuStatus();
-[[nodiscard]] int wadCount();
-[[nodiscard]] int wadGeneration();     // the searches made so far (vr_doom_wads, Search Again): the page rebuilt after one
-[[nodiscard]] za::String dropInFolder(); // quakevr/doom/wads, where a player drops his WADs (the menu's test)
+[[nodiscard]] int         wadCount();
+[[nodiscard]] int wadGeneration(); // the searches made so far (vr_doom_wads, Search Again): the page rebuilt after one
+[[nodiscard]] za::String  dropInFolder(); // quakevr/doom/wads, where a player drops his WADs (the menu's test)
 [[nodiscard]] const char* wadRow(int i);
 [[nodiscard]] const char* wadHelp(int i);
-void pickWad(int i);
+void                      pickWad(int i);
 
 } // namespace qvr::doom

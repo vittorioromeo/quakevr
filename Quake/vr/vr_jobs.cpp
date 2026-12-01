@@ -6,8 +6,11 @@
 #include "vr_crtheap.h"
 #include "vr_tracy.h"
 #ifdef QVR_TRACY
-#include "Zancle/Concurrency/Atomic.hpp"
-namespace { za::Atomic<unsigned> tracyQueued{0}; }
+    #include "Zancle/Concurrency/Atomic.hpp"
+namespace
+{
+za::Atomic<unsigned> tracyQueued{0};
+}
 #endif
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -36,7 +39,7 @@ struct Counters
 Counters counters; // every pool's, since start-up (vr_jobs_info)
 
 za::Atomic<Pool*> game{nullptr};
-za::Atomic<bool> parallelOn{true};
+za::Atomic<bool>  parallelOn{true};
 
 using MO = za::MemoryOrder;
 
@@ -47,12 +50,12 @@ constexpr int maxBusy = 64;
 struct Busy
 {
     za::Atomic<const char*> what{nullptr};
-    za::Atomic<unsigned> line{0};
-    za::Atomic<za::I64> since{0};
+    za::Atomic<unsigned>    line{0};
+    za::Atomic<za::I64>     since{0};
 };
-Busy busy[maxBusy]; // seat-shared: the job pool's (one process)
-za::Atomic<int> busySlots{0}; // seat-shared: the job pool's (one process)
-thread_local int busySlot = -1; // seat-shared: the job pool's (a worker thread's)
+Busy             busy[maxBusy];       // seat-shared: the job pool's (one process)
+za::Atomic<int>  busySlots{0};        // seat-shared: the job pool's (one process)
+thread_local int busySlot = -1;       // seat-shared: the job pool's (a worker thread's)
 za::Atomic<za::SizeT> queuedTasks{0}; // seat-shared: the job pool's (one process); posted with Pool::post and not started
 za::Atomic<void (*)(const char*)> stallReport{nullptr}; // seat-shared: the job pool's (one process)
 
@@ -62,17 +65,17 @@ class BusyScope
 public:
     BusyScope(const char* what, unsigned line) noexcept
     {
-        if(busySlot < 0)
+        if (busySlot < 0)
         {
             busySlot = busySlots.fetchAddRelaxed(1);
         }
-        if(busySlot >= maxBusy)
+        if (busySlot >= maxBusy)
         {
             return;
         }
-        b = &busy[busySlot];
-        prevWhat = b->what.loadRelaxed();
-        prevLine = b->line.loadRelaxed();
+        b         = &busy[busySlot];
+        prevWhat  = b->what.loadRelaxed();
+        prevLine  = b->line.loadRelaxed();
         prevSince = b->since.loadRelaxed();
         b->since.storeRelaxed(za::Clock::nowNanoseconds());
         b->line.storeRelaxed(line);
@@ -80,29 +83,29 @@ public:
     }
     ~BusyScope()
     {
-        if(b)
+        if (b)
         {
             b->since.storeRelaxed(prevSince);
             b->line.storeRelaxed(prevLine);
             b->what.storeRelease(prevWhat);
         }
     }
-    BusyScope(const BusyScope&) = delete;
+    BusyScope(const BusyScope&)            = delete;
     BusyScope& operator=(const BusyScope&) = delete;
 
 private:
-    Busy* b{nullptr};
+    Busy*       b{nullptr};
     const char* prevWhat{nullptr};
-    unsigned prevLine{0};
-    za::I64 prevSince{0};
+    unsigned    prevLine{0};
+    za::I64     prevSince{0};
 };
 
 } // namespace
 
 struct Pool::Impl
 {
-    int workers{1};
-    za::ParallelForSlots loops;           // parallelFor's gates (Zancle's: a helper that starts late finds its gate shut)
+    int                          workers{1};
+    za::ParallelForSlots         loops; // parallelFor's gates (Zancle's: a helper that starts late finds its gate shut)
     za::Optional<za::ThreadPool> threads; // reset first (~Pool): every task run, the workers joined
 };
 
@@ -111,13 +114,13 @@ struct Pool::Impl
 bool detail::Job::claimAndRun() noexcept
 {
     int expected = 0;
-    if(!phase.compareExchangeStrong<MO::Acquire, MO::Relaxed>(expected, 1))
+    if (!phase.compareExchangeStrong<MO::Acquire, MO::Relaxed>(expected, 1))
     {
         return false;
     }
     QVR_TRACY_SCOPE(scope, "Job execute");
 #ifdef QVR_TRACY
-    if(file)
+    if (file)
     {
         VR_TracyJobText(tracyFrom, file, line); // where it was posted (the viewer groups by it: Find Zone)
     }
@@ -132,12 +135,12 @@ bool detail::Job::claimAndRun() noexcept
 void detail::Job::wait() noexcept
 {
     QVR_TRACY_SCOPE(scope, "Job wait or claim");
-    if(claimAndRun())
+    if (claimAndRun())
     {
         counters.claimedByWaiter.fetchAddRelaxed(1u);
         return;
     }
-    for(int p; (p = phase.loadAcquire()) != 2;)
+    for (int p; (p = phase.loadAcquire()) != 2;)
     {
         QVR_TRACY_SCOPE(scope, "Job blocking wait");
         phase.waitOnceAcquire(p);
@@ -179,7 +182,8 @@ void Pool::post(detail::JobPtr<detail::Job> job)
     VR_TracyPlot("Job queue entries", tracyQueued.fetchAddRelaxed(1) + 1);
 #endif
     queuedTasks.fetchAddRelaxed(1u);
-    impl->threads->post([job = ZA_MOVE(job)] {
+    impl->threads->post([job = ZA_MOVE(job)]
+    {
         VR_TracyThreadName("Quake VR worker");
 #ifdef QVR_TRACY
         VR_TracyPlot("Job queue entries", tracyQueued.fetchSubRelaxed(1) - 1);
@@ -193,9 +197,9 @@ void Pool::post(detail::JobPtr<detail::Job> job)
 
 // ----------------------------------------------------------------------------
 
-// The Task's job, kept by the Task's own reference (never deleted by the pool). A post whose job the waiter ran leaves its
-// pool task queued: it finds the job claimed and does nothing, or, if the Task was posted again meanwhile, runs that
-// post (the later pool task then finds it claimed): one run a post either way.
+// The Task's job, kept by the Task's own reference (never deleted by the pool). A post whose job the waiter ran leaves
+// its pool task queued: it finds the job claimed and does nothing, or, if the Task was posted again meanwhile, runs
+// that post (the later pool task then finds it claimed): one run a post either way.
 struct Task::Job final : detail::Job
 {
     void (*fn)(void*){nullptr};
@@ -230,7 +234,7 @@ void Task::post(Pool& pool, void (*fn)(void*), void* context, const za::SourceLo
 {
     ZA_ASSERT(job->phase.loadAcquire() == 2);
     QVR_JOBS_NOTE(job);
-    job->fn = fn;
+    job->fn      = fn;
     job->context = context;
     job->phase.storeRelease(0);
     pool.post(detail::JobPtr<detail::Job>{job});
@@ -249,7 +253,7 @@ namespace
 // What a call adds to its site's counters (vr_jobs_sites).
 void record(Site* site, za::SizeT items, bool split, za::SizeT caller, za::SizeT helpers, za::I64 since)
 {
-    if(!site)
+    if (!site)
     {
         return;
     }
@@ -260,8 +264,8 @@ void record(Site* site, za::SizeT items, bool split, za::SizeT caller, za::SizeT
     site->chunksCaller.fetchAddRelaxed(caller);
     site->chunksHelpers.fetchAddRelaxed(helpers);
     site->nanoseconds.fetchAddRelaxed(ns);
-    for(za::U64 worst = site->worstNanoseconds.loadRelaxed();
-        ns > worst && !site->worstNanoseconds.compareExchangeWeak<MO::Relaxed, MO::Relaxed>(worst, ns);)
+    for (za::U64 worst = site->worstNanoseconds.loadRelaxed();
+         ns > worst && !site->worstNanoseconds.compareExchangeWeak<MO::Relaxed, MO::Relaxed>(worst, ns);)
     {
     }
 }
@@ -274,25 +278,36 @@ constexpr za::I64 stallNanoseconds = 1'000'000'000; // a split call's caller alo
 void reportStall(const char* name, za::SizeT mine, za::SizeT chunks, za::I64 start, za::SizeT gatesAtStart, bool during) noexcept
 {
     void (*const report)(const char*) = stallReport.loadAcquire();
-    if(!report)
+    if (!report)
     {
         return;
     }
-    char now[1024];
-    char line[1280];
+    char         now[1024];
+    char         line[1280];
     const double s = static_cast<double>(za::Clock::nowNanoseconds() - start) * 1e-9;
-    if(during)
+    if (during)
     {
         describeNow(now, sizeof(now));
-        snprintf(line, sizeof(line),
-            "parallelFor \"%s\": %.1f s with no helper (%zu of %zu chunks run by its caller; %zu of 64 gates in use at its "
-            "start); %s",
-            name, s, mine, chunks, gatesAtStart, now);
+        snprintf(line,
+                 sizeof(line),
+                 "parallelFor \"%s\": %.1f s with no helper (%zu of %zu chunks run by its caller; %zu of 64 gates in use at its "
+                 "start); %s",
+                 name,
+                 s,
+                 mine,
+                 chunks,
+                 gatesAtStart,
+                 now);
     }
     else
     {
-        snprintf(line, sizeof(line), "parallelFor \"%s\": ended after %.1f s, %zu of %zu chunks by helpers", name, s,
-            chunks - mine, chunks);
+        snprintf(line,
+                 sizeof(line),
+                 "parallelFor \"%s\": ended after %.1f s, %zu of %zu chunks by helpers",
+                 name,
+                 s,
+                 chunks - mine,
+                 chunks);
     }
     report(line);
 }
@@ -309,30 +324,30 @@ Site* sites() noexcept
     return siteList;
 }
 
-void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::SizeT, za::SizeT)> body, bool parallel,
-    Site* site) noexcept
+void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::SizeT, za::SizeT)> body, bool parallel, Site* site) noexcept
 {
     QVR_TRACY_SCOPE(scope, "Job parallel dispatch and join");
-    if(site) VR_TracyText(site->name);
-    if(count == 0)
+    if (site)
+        VR_TracyText(site->name);
+    if (count == 0)
     {
         return;
     }
-    const za::I64 since = site ? za::Clock::nowNanoseconds() : 0;
+    const za::I64   since   = site ? za::Clock::nowNanoseconds() : 0;
     const za::SizeT threads = static_cast<za::SizeT>(impl->workers) + 1;
-    if(chunk == 0)
+    if (chunk == 0)
     {
         chunk = za::max<za::SizeT>(count / (threads * 4), 1); // (as za::parallelFor's own default)
     }
     const za::SizeT chunks = (count - 1) / chunk + 1;
 
-    if(!parallel || chunks == 1)
+    if (!parallel || chunks == 1)
     {
         // The same chunks, in order, on this thread.
         counters.serialLoops.fetchAddRelaxed(1u);
         counters.chunksCaller.fetchAddRelaxed(chunks);
         QVR_TRACY_SCOPE(serialScope, "Job serial chunks"); // (the work itself, apart from the dispatch's self time)
-        for(za::SizeT begin = 0; begin < count; begin += chunk)
+        for (za::SizeT begin = 0; begin < count; begin += chunk)
         {
             body(begin, za::min(begin + chunk, count));
         }
@@ -348,41 +363,43 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
     // Only the caller writes `mine` (no atomic per chunk: most calls have chunk 1); a helper only reads the id.
     counters.loops.fetchAddRelaxed(1u);
     const za::ThreadId caller = za::ThisThread::getId();
-    const char* const name = site ? site->name : "parallelFor";
-    const za::I64 start = site ? since : za::Clock::nowNanoseconds();
-    za::SizeT mine = 0;
-    za::Atomic<bool> helped{false}; // (a helper ran a chunk)
-    bool stalled = false;           // (the caller said it ran alone over a second: stallReport)
-    const za::SizeT gatesAtStart = impl->loops.getSlotsInUse();
-    za::parallelFor(
-        *impl->threads, impl->loops, count,
-        [&](za::SizeT begin, za::SizeT end) {
-            VR_TracyThreadName("Quake VR worker");
-            QVR_TRACY_SCOPE(scope, "Job parallel chunk");
-            VR_TracyText(name);
-            if(za::ThisThread::getId() == caller)
+    const char* const  name   = site ? site->name : "parallelFor";
+    const za::I64      start  = site ? since : za::Clock::nowNanoseconds();
+    za::SizeT          mine   = 0;
+    za::Atomic<bool>   helped{false};        // (a helper ran a chunk)
+    bool               stalled      = false; // (the caller said it ran alone over a second: stallReport)
+    const za::SizeT    gatesAtStart = impl->loops.getSlotsInUse();
+    za::parallelFor(*impl->threads,
+                    impl->loops,
+                    count,
+                    [&](za::SizeT begin, za::SizeT end)
+    {
+        VR_TracyThreadName("Quake VR worker");
+        QVR_TRACY_SCOPE(scope, "Job parallel chunk");
+        VR_TracyText(name);
+        if (za::ThisThread::getId() == caller)
+        {
+            body(begin, end);
+            mine++;
+            if (!stalled && !helped.loadRelaxed() && za::Clock::nowNanoseconds() - start > stallNanoseconds)
             {
+                stalled = true;
+                reportStall(name, mine, chunks, start, gatesAtStart, true);
+            }
+        }
+        else
+        {
+            {
+                const BusyScope busyNow{name, 0};
+                helped.storeRelaxed(true);
                 body(begin, end);
-                mine++;
-                if(!stalled && !helped.loadRelaxed() && za::Clock::nowNanoseconds() - start > stallNanoseconds)
-                {
-                    stalled = true;
-                    reportStall(name, mine, chunks, start, gatesAtStart, true);
-                }
             }
-            else
-            {
-                {
-                    const BusyScope busyNow{name, 0};
-                    helped.storeRelaxed(true);
-                    body(begin, end);
-                }
-                VR_CrtHeapThreadTidy(); // (a helper's own heap, at most once a vr_heap_thread_tidy)
-            }
-        },
-        chunk);
+            VR_CrtHeapThreadTidy(); // (a helper's own heap, at most once a vr_heap_thread_tidy)
+        }
+    },
+                    chunk);
     ZA_ASSERT(mine <= chunks);
-    if(stalled)
+    if (stalled)
     {
         reportStall(name, mine, chunks, start, gatesAtStart, false);
     }
@@ -400,7 +417,7 @@ int hardwareThreads() noexcept
 
 void init(int workers)
 {
-    if(game.loadSeqCst())
+    if (game.loadSeqCst())
     {
         return;
     }
@@ -445,60 +462,74 @@ void setParallel(bool on) noexcept
 
 const char* describeNow(char* out, za::SizeT size) noexcept
 {
-    const Pool* p = pool();
+    const Pool*   p   = pool();
     const za::I64 now = za::Clock::nowNanoseconds();
     // The busy workers grouped by what they run (where a job was posted is its file's name and line).
     struct Group
     {
         const char* what;
-        unsigned line;
-        int count;
-        za::I64 longest;
+        unsigned    line;
+        int         count;
+        za::I64     longest;
     };
-    Group groups[maxBusy];
-    int nGroups = 0, nBusy = 0;
+    Group     groups[maxBusy];
+    int       nGroups = 0, nBusy = 0;
     const int slots = za::min(busySlots.loadRelaxed(), maxBusy);
-    for(int i = 0; i < slots; i++)
+    for (int i = 0; i < slots; i++)
     {
         const char* what = busy[i].what.loadAcquire();
-        if(!what)
+        if (!what)
         {
             continue;
         }
         const unsigned line = busy[i].line.loadRelaxed();
-        const za::I64 took = now - busy[i].since.loadRelaxed();
+        const za::I64  took = now - busy[i].since.loadRelaxed();
         nBusy++;
         int g = 0;
-        while(g < nGroups && !(groups[g].what == what && groups[g].line == line))
+        while (g < nGroups && !(groups[g].what == what && groups[g].line == line))
         {
             g++;
         }
-        if(g == nGroups)
+        if (g == nGroups)
         {
             groups[nGroups++] = Group{what, line, 0, 0};
         }
         groups[g].count++;
         groups[g].longest = za::max(groups[g].longest, took);
     }
-    za::SizeT used = static_cast<za::SizeT>(snprintf(out, size, "pool: %zu tasks and %zu helpers queued, %zu of 64 gates, %d of %d workers busy",
-        queuedTasks.loadRelaxed(), p ? p->helpersQueued() : 0, p ? p->gatesInUse() : 0, nBusy, p ? p->workers() : 0));
-    for(int g = 0; g < nGroups && used < size; g++)
+    za::SizeT used = static_cast<za::SizeT>(
+        snprintf(out,
+                 size,
+                 "pool: %zu tasks and %zu helpers queued, %zu of 64 gates, %d of %d workers busy",
+                 queuedTasks.loadRelaxed(),
+                 p ? p->helpersQueued() : 0,
+                 p ? p->gatesInUse() : 0,
+                 nBusy,
+                 p ? p->workers() : 0));
+    for (int g = 0; g < nGroups && used < size; g++)
     {
         const char* what = groups[g].what;
-        for(const char* c = what; *c; c++)
+        for (const char* c = what; *c; c++)
         {
-            if(*c == '/' || *c == '\\')
+            if (*c == '/' || *c == '\\')
             {
                 what = c + 1; // (a file's name without its folders)
             }
         }
         char at[16] = "";
-        if(groups[g].line)
+        if (groups[g].line)
         {
             snprintf(at, sizeof(at), ":%u", groups[g].line);
         }
-        used += static_cast<za::SizeT>(snprintf(out + used, size - used, "%s %s%s x%d (%.1f s)", g ? "," : ":", what, at,
-            groups[g].count, static_cast<double>(groups[g].longest) * 1e-9));
+        used += static_cast<za::SizeT>(
+            snprintf(out + used,
+                     size - used,
+                     "%s %s%s x%d (%.1f s)",
+                     g ? "," : ":",
+                     what,
+                     at,
+                     groups[g].count,
+                     static_cast<double>(groups[g].longest) * 1e-9));
     }
     return out;
 }
@@ -516,34 +547,34 @@ bool parallel() noexcept
 Stats stats() noexcept
 {
     Stats s;
-    s.tasks = counters.tasks.loadRelaxed();
+    s.tasks           = counters.tasks.loadRelaxed();
     s.claimedByWaiter = counters.claimedByWaiter.loadRelaxed();
-    s.loops = counters.loops.loadRelaxed();
-    s.serialLoops = counters.serialLoops.loadRelaxed();
-    s.chunksCaller = counters.chunksCaller.loadRelaxed();
-    s.chunksHelpers = counters.chunksHelpers.loadRelaxed();
+    s.loops           = counters.loops.loadRelaxed();
+    s.serialLoops     = counters.serialLoops.loadRelaxed();
+    s.chunksCaller    = counters.chunksCaller.loadRelaxed();
+    s.chunksHelpers   = counters.chunksHelpers.loadRelaxed();
     return s;
 }
 
 void parallelFor(Site& site, za::SizeT count, za::SizeT chunk, FunctionRef<void(za::SizeT, za::SizeT)> body, bool split) noexcept
 {
-    if(Pool* p = pool())
+    if (Pool* p = pool())
     {
         p->parallelFor(count, chunk, body, split && parallel(), &site);
         return;
     }
     // No pool (before VR_Init, after VR_Shutdown): the caller alone, as Pool's serial path.
-    if(count == 0)
+    if (count == 0)
     {
         return;
     }
     const za::I64 since = za::Clock::nowNanoseconds();
-    if(chunk == 0)
+    if (chunk == 0)
     {
         chunk = count;
     }
     counters.serialLoops.fetchAddRelaxed(1u);
-    for(za::SizeT begin = 0; begin < count; begin += chunk)
+    for (za::SizeT begin = 0; begin < count; begin += chunk)
     {
         body(begin, za::min(begin + chunk, count));
     }

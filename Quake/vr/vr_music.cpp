@@ -30,29 +30,32 @@
 namespace
 {
 constexpr const char* campaignFolders[] = {"id1", "hipnotic", "rogue", "dopa", "mg1", "mg3"};
-constexpr int maxTracks = 256;
-constexpr int campaignTrackBase = 128;
-constexpr int campaignTrackSpan = 16;
-constexpr const char* trackStems[] = {"track", "Track"};
+constexpr int         maxTracks         = 256;
+constexpr int         campaignTrackBase = 128;
+constexpr int         campaignTrackSpan = 16;
+constexpr const char* trackStems[]      = {"track", "Track"};
 
 // The GOG original's install (its tracks may be in <install>/music), found once; empty when it is not installed.
 char gogOriginalRoot[MAX_OSPATH] = {};
-bool gogOriginalKnown = false;
+bool gogOriginalKnown            = false;
 // A missing track is said once per track (a map reload, or every map of an episode, is not a new message).
 bool missingSaid[maxTracks] = {};
 
 bool isCampaignFolder(const char* name)
 {
-    for(const char* f : campaignFolders)
+    for (const char* f : campaignFolders)
     {
-        if(!q_strcasecmp(name, f)) { return true; }
+        if (!q_strcasecmp(name, f))
+        {
+            return true;
+        }
     }
     return false;
 }
 
 const char* lastSeparator(const char* s)
 {
-    const char* slash = ZA_STRRCHR(s, '/');
+    const char* slash     = ZA_STRRCHR(s, '/');
     const char* backslash = ZA_STRRCHR(s, '\\');
     return slash > backslash ? slash : backslash;
 }
@@ -62,9 +65,12 @@ void folderOf(const searchpath_t* sp, char* out, za::SizeT size)
 {
     char dir[MAX_OSPATH];
     q_strlcpy(dir, sp->pack ? sp->pack->filename : sp->filename, sizeof(dir));
-    if(sp->pack)
+    if (sp->pack)
     {
-        if(char* cut = const_cast<char*>(lastSeparator(dir))) { *cut = '\0'; }
+        if (char* cut = const_cast<char*>(lastSeparator(dir)))
+        {
+            *cut = '\0';
+        }
     }
     const char* sep = lastSeparator(dir);
     q_strlcpy(out, sep ? sep + 1 : dir, size);
@@ -73,11 +79,20 @@ void folderOf(const searchpath_t* sp, char* out, za::SizeT size)
 // A loose file's size, or -1.
 long looseFileSize(const char* path)
 {
-    if(Sys_FileType(path) != FS_ENT_FILE) { return -1; }
+    if (Sys_FileType(path) != FS_ENT_FILE)
+    {
+        return -1;
+    }
     FILE* file = fopen(path, "rb");
-    if(!file) { return -1; }
+    if (!file)
+    {
+        return -1;
+    }
     long size = -1;
-    if(!fseek(file, 0, SEEK_END)) { size = ftell(file); }
+    if (!fseek(file, 0, SEEK_END))
+    {
+        size = ftell(file);
+    }
     fclose(file);
     return size;
 }
@@ -91,20 +106,23 @@ void setName(vr_musicfile_t* out, int track, const char* ext)
 // The track in one search path entry (a pak, or a folder's loose files), the first extension that has it.
 bool findInSearchPath(const searchpath_t* sp, int track, const char* const* exts, int numExts, vr_musicfile_t* out)
 {
-    for(int e = 0; e < numExts; ++e)
+    for (int e = 0; e < numExts; ++e)
     {
         char name[MAX_QPATH];
         q_snprintf(name, sizeof(name), "music/track%02d.%s", track, exts[e]);
-        if(sp->pack)
+        if (sp->pack)
         {
-            for(int i = 0; i < sp->pack->numfiles; ++i)
+            for (int i = 0; i < sp->pack->numfiles; ++i)
             {
                 const packfile_t& f = sp->pack->files[i];
-                if(q_strcasecmp(f.name, name) || f.filelen <= 0) { continue; }
+                if (q_strcasecmp(f.name, name) || f.filelen <= 0)
+                {
+                    continue;
+                }
                 q_strlcpy(out->path, sp->pack->filename, sizeof(out->path));
                 out->offset = f.filepos;
                 out->length = f.filelen;
-                out->pak = 1;
+                out->pak    = 1;
                 setName(out, track, exts[e]);
                 return true;
             }
@@ -113,11 +131,14 @@ bool findInSearchPath(const searchpath_t* sp, int track, const char* const* exts
         char path[MAX_OSPATH];
         q_snprintf(path, sizeof(path), "%s/%s", sp->filename, name);
         const long size = looseFileSize(path);
-        if(size <= 0) { continue; }
+        if (size <= 0)
+        {
+            continue;
+        }
         q_strlcpy(out->path, path, sizeof(out->path));
         out->offset = 0;
         out->length = size;
-        out->pak = 0;
+        out->pak    = 0;
         setName(out, track, exts[e]);
         return true;
     }
@@ -129,21 +150,30 @@ bool findInSearchPath(const searchpath_t* sp, int track, const char* const* exts
 bool findInRoot(const char* root, const char* folder, int track, const char* const* exts, int numExts, vr_musicfile_t* out)
 {
     const bool quake = !q_strcasecmp(folder, "id1");
-    for(int e = 0; e < numExts; ++e)
+    for (int e = 0; e < numExts; ++e)
     {
-        for(int layout = 0; layout < (quake ? 2 : 1); ++layout)
+        for (int layout = 0; layout < (quake ? 2 : 1); ++layout)
         {
-            for(const char* stem : trackStems)
+            for (const char* stem : trackStems)
             {
                 char path[MAX_OSPATH];
-                if(layout == 0) { q_snprintf(path, sizeof(path), "%s/%s/music/%s%02d.%s", root, folder, stem, track, exts[e]); }
-                else { q_snprintf(path, sizeof(path), "%s/music/%s%02d.%s", root, stem, track, exts[e]); }
+                if (layout == 0)
+                {
+                    q_snprintf(path, sizeof(path), "%s/%s/music/%s%02d.%s", root, folder, stem, track, exts[e]);
+                }
+                else
+                {
+                    q_snprintf(path, sizeof(path), "%s/music/%s%02d.%s", root, stem, track, exts[e]);
+                }
                 const long size = looseFileSize(path);
-                if(size <= 0) { continue; }
+                if (size <= 0)
+                {
+                    continue;
+                }
                 q_strlcpy(out->path, path, sizeof(out->path));
                 out->offset = 0;
                 out->length = size;
-                out->pak = 0;
+                out->pak    = 0;
                 setName(out, track, exts[e]);
                 q_strlcpy(out->source, root, sizeof(out->source));
                 return true;
@@ -155,11 +185,13 @@ bool findInRoot(const char* root, const char* folder, int track, const char* con
 
 const char* gogOriginal()
 {
-    if(!gogOriginalKnown)
+    if (!gogOriginalKnown)
     {
         gogOriginalKnown = true;
-        if(COM_CheckParm("-nogog") || !Sys_GetGOGQuakeDir(gogOriginalRoot, sizeof(gogOriginalRoot)))
-        { gogOriginalRoot[0] = '\0'; }
+        if (COM_CheckParm("-nogog") || !Sys_GetGOGQuakeDir(gogOriginalRoot, sizeof(gogOriginalRoot)))
+        {
+            gogOriginalRoot[0] = '\0';
+        }
     }
     return gogOriginalRoot;
 }
@@ -168,26 +200,38 @@ const char* gogOriginal()
 // first), the GOG original last of all.
 bool findInFolder(const char* folder, int track, const char* const* exts, int numExts, vr_musicfile_t* out)
 {
-    for(const searchpath_t* sp = com_searchpaths; sp; sp = sp->next)
+    for (const searchpath_t* sp = com_searchpaths; sp; sp = sp->next)
     {
         char name[MAX_OSPATH];
         folderOf(sp, name, sizeof(name));
-        if(q_strcasecmp(name, folder) || !findInSearchPath(sp, track, exts, numExts, out)) { continue; }
+        if (q_strcasecmp(name, folder) || !findInSearchPath(sp, track, exts, numExts, out))
+        {
+            continue;
+        }
         q_strlcpy(out->source, sp->pack ? sp->pack->filename : sp->filename, sizeof(out->source));
         return true;
     }
     int roots = 0;
-    while(VR_OwnedReadRoot(roots)) { ++roots; }
-    for(int r = roots - 1; r >= 0; --r)
+    while (VR_OwnedReadRoot(roots))
     {
-        if(findInRoot(VR_OwnedReadRoot(r), folder, track, exts, numExts, out)) { return true; }
+        ++roots;
+    }
+    for (int r = roots - 1; r >= 0; --r)
+    {
+        if (findInRoot(VR_OwnedReadRoot(r), folder, track, exts, numExts, out))
+        {
+            return true;
+        }
     }
     return gogOriginal()[0] && findInRoot(gogOriginal(), folder, track, exts, numExts, out);
 }
 
 void sayMissing(int code, const char* what)
 {
-    if(missingSaid[code]) { return; }
+    if (missingSaid[code])
+    {
+        return;
+    }
     missingSaid[code] = true;
     Con_Printf("[skipnotify]VR music: no %s in the game folders or the owned installs\n", what);
 }
@@ -199,58 +243,88 @@ void sayMissing(int code, const char* what)
 // campaign's tracks) and Debug > Tools' "Music File".
 extern "C" void VR_MusicWhich_f()
 {
-    const int track = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : cl.cdtrack;
+    const int             track  = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : cl.cdtrack;
     constexpr const char* exts[] = {"ogg", "opus", "mp3", "flac", "wav"};
-    vr_musicfile_t file{};
-    if(!VR_FindMusicTrack(track, exts, int(countof(exts)), &file))
+    vr_musicfile_t        file{};
+    if (!VR_FindMusicTrack(track, exts, int(countof(exts)), &file))
     {
         Con_Printf("VR music which: track %d -> none\n", track);
         return;
     }
-    Con_Printf("VR music which: track %d -> %s%s%s (from %s)\n", track, file.path, file.pak ? " : " : "",
-        file.pak ? file.name : "", file.source[0] ? file.source : "a campaign folder");
+    Con_Printf("VR music which: track %d -> %s%s%s (from %s)\n",
+               track,
+               file.path,
+               file.pak ? " : " : "",
+               file.pak ? file.name : "",
+               file.source[0] ? file.source : "a campaign folder");
 }
 
 extern "C" int VR_MusicCampaignTrack(const char* folder, int track)
 {
-    if(!folder || track < 2 || track >= campaignTrackSpan) { return 0; }
-    for(int i = 0; i < int(countof(campaignFolders)); ++i)
+    if (!folder || track < 2 || track >= campaignTrackSpan)
     {
-        if(!q_strcasecmp(folder, campaignFolders[i])) { return campaignTrackBase + campaignTrackSpan * i + track; }
+        return 0;
+    }
+    for (int i = 0; i < int(countof(campaignFolders)); ++i)
+    {
+        if (!q_strcasecmp(folder, campaignFolders[i]))
+        {
+            return campaignTrackBase + campaignTrackSpan * i + track;
+        }
     }
     return 0;
 }
 
 extern "C" int VR_FindMusicTrack(int track, const char* const* exts, int numExts, vr_musicfile_t* out)
 {
-    if(track < 0 || track >= maxTracks || numExts <= 0) { return 0; }
+    if (track < 0 || track >= maxTracks || numExts <= 0)
+    {
+        return 0;
+    }
     *out = vr_musicfile_t{};
 
     // A mod's or map package's own track wins, as the search path says (the active third-party campaign's too: Dwell
     // numbers its own tracks 69-254, DWELL.md 4, which are its files, not a campaign's own track below).
     vr_musicfile_t top{};
-    char topFolder[MAX_OSPATH] = {};
-    bool haveTop = false;
+    char           topFolder[MAX_OSPATH] = {};
+    bool           haveTop               = false;
     // (a folder the search path skips for this file is skipped here too: Dwell's, Quoth's and AD's folders are mounted
     // in every campaign for their models and sounds only, VR_SkipSearchPath; Dwell's music/track02..05 played over
     // Quake's and Scourge of Armagon's, his note 2026-11-21)
     char wanted[MAX_QPATH];
     q_snprintf(wanted, sizeof(wanted), "music/track%02d.ogg", track);
-    for(const searchpath_t* sp = com_searchpaths; sp && !haveTop; sp = sp->next)
+    for (const searchpath_t* sp = com_searchpaths; sp && !haveTop; sp = sp->next)
     {
-        if(VR_SkipSearchPath(wanted, sp->pack ? sp->pack->filename : sp->filename)) { continue; }
-        if(!findInSearchPath(sp, track, exts, numExts, &top)) { continue; }
+        if (VR_SkipSearchPath(wanted, sp->pack ? sp->pack->filename : sp->filename))
+        {
+            continue;
+        }
+        if (!findInSearchPath(sp, track, exts, numExts, &top))
+        {
+            continue;
+        }
         haveTop = true;
         folderOf(sp, topFolder, sizeof(topFolder));
         q_strlcpy(top.source, sp->pack ? sp->pack->filename : sp->filename, sizeof(top.source));
     }
-    if(haveTop && !isCampaignFolder(topFolder)) { *out = top; return 1; }
-
-    if(track >= campaignTrackBase) // a campaign's own track: that folder's only
+    if (haveTop && !isCampaignFolder(topFolder))
     {
-        const int folder = (track - campaignTrackBase) / campaignTrackSpan, n = (track - campaignTrackBase) % campaignTrackSpan;
-        if(folder >= int(countof(campaignFolders))) { return 0; }
-        if(findInFolder(campaignFolders[folder], n, exts, numExts, out)) { return 1; }
+        *out = top;
+        return 1;
+    }
+
+    if (track >= campaignTrackBase) // a campaign's own track: that folder's only
+    {
+        const int folder = (track - campaignTrackBase) / campaignTrackSpan,
+                  n      = (track - campaignTrackBase) % campaignTrackSpan;
+        if (folder >= int(countof(campaignFolders)))
+        {
+            return 0;
+        }
+        if (findInFolder(campaignFolders[folder], n, exts, numExts, out))
+        {
+            return 1;
+        }
         char what[64];
         q_snprintf(what, sizeof(what), "%s track %d (track %d)", campaignFolders[folder], n, track);
         sayMissing(track, what);
@@ -260,25 +334,37 @@ extern "C" int VR_FindMusicTrack(int track, const char* const* exts, int numExts
     // The active campaign's track, then Quake's. Without the quakevr folder (plain Quake, a mod), every campaign
     // folder on the search path in its order.
     const char* chain[countof(campaignFolders) + 1] = {};
-    int chainSize = 0;
-    const auto addFolder = [&](const char* f)
+    int         chainSize                           = 0;
+    const auto  addFolder                           = [&](const char* f)
     {
-        for(int i = 0; i < chainSize; ++i)
+        for (int i = 0; i < chainSize; ++i)
         {
-            if(!q_strcasecmp(chain[i], f)) { return; }
+            if (!q_strcasecmp(chain[i], f))
+            {
+                return;
+            }
         }
-        if(chainSize < int(countof(chain))) { chain[chainSize++] = f; }
+        if (chainSize < int(countof(chain)))
+        {
+            chain[chainSize++] = f;
+        }
     };
-    if(const char* active = VR_ActiveCampaignFolder()) { addFolder(active); }
+    if (const char* active = VR_ActiveCampaignFolder())
+    {
+        addFolder(active);
+    }
     else
     {
-        for(const searchpath_t* sp = com_searchpaths; sp; sp = sp->next)
+        for (const searchpath_t* sp = com_searchpaths; sp; sp = sp->next)
         {
             char folder[MAX_OSPATH];
             folderOf(sp, folder, sizeof(folder));
-            for(const char* f : campaignFolders)
+            for (const char* f : campaignFolders)
             {
-                if(!q_strcasecmp(folder, f)) { addFolder(f); }
+                if (!q_strcasecmp(folder, f))
+                {
+                    addFolder(f);
+                }
             }
         }
     }
@@ -286,16 +372,23 @@ extern "C" int VR_FindMusicTrack(int track, const char* const* exts, int numExts
 
     // Where the search path has that folder (the user's own data, a rerelease mounted as a base dir), then the owned
     // installs.
-    for(int c = 0; c < chainSize; ++c)
+    for (int c = 0; c < chainSize; ++c)
     {
-        if(findInFolder(chain[c], track, exts, numExts, out)) { return 1; }
+        if (findInFolder(chain[c], track, exts, numExts, out))
+        {
+            return 1;
+        }
     }
 
     // Another campaign's track on the search path rather than silence (what the search path alone chose before).
-    if(haveTop) { *out = top; return 1; }
+    if (haveTop)
+    {
+        *out = top;
+        return 1;
+    }
 
     // (tracks 0 and 1 are no music: a map without any, the CD's data track)
-    if(track >= 2)
+    if (track >= 2)
     {
         char what[32];
         q_snprintf(what, sizeof(what), "track %d", track);

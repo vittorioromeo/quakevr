@@ -37,7 +37,7 @@ struct View
     [[nodiscard]] int i32(const za::SizeT at) const
     {
         int v = 0;
-        if(at + 4 <= size)
+        if (at + 4 <= size)
         {
             ZA_MEMCPY(&v, data + at, 4);
         }
@@ -46,17 +46,20 @@ struct View
     [[nodiscard]] short i16(const za::SizeT at) const
     {
         short v = 0;
-        if(at + 2 <= size)
+        if (at + 2 <= size)
         {
             ZA_MEMCPY(&v, data + at, 2);
         }
         return LittleShort(v);
     }
-    [[nodiscard]] unsigned short u16(const za::SizeT at) const { return static_cast<unsigned short>(i16(at)); }
-    [[nodiscard]] float          f32(const za::SizeT at) const
+    [[nodiscard]] unsigned short u16(const za::SizeT at) const
+    {
+        return static_cast<unsigned short>(i16(at));
+    }
+    [[nodiscard]] float f32(const za::SizeT at) const
     {
         float v = 0.f;
-        if(at + 4 <= size)
+        if (at + 4 <= size)
         {
             ZA_MEMCPY(&v, data + at, 4);
         }

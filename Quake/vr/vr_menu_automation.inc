@@ -1,7 +1,7 @@
 // vr_menu_automation.inc -- Debug > Automation & Self-Tests: the debug tests meant mostly for headless agent runs
 // (scripted scenarios, vr_*_test modes, self-tests, benchmarks, acceptance checks, crash tests), moved off the
-// human-oriented Debug pages (archive/ROUND22.md, "Debug > Automation & Self-Tests"). Included by vr_menu.cpp (inside its
-// namespace) after pageDebugTests, whose symbols the moved rows use.
+// human-oriented Debug pages (archive/ROUND22.md, "Debug > Automation & Self-Tests"). Included by vr_menu.cpp (inside
+// its namespace) after pageDebugTests, whose symbols the moved rows use.
 
 za::Vector<Item> pageDebugAutomation()
 {
@@ -19,8 +19,7 @@ za::Vector<Item> pageDebugAutomation()
             .help("Destructive authored mge2m2 puzzle test. Reload afterward."),
         command("Machine: Equipment Carry Setup", "vr_mg_hub_test 20")
             .help("Destructive: seed independent hand/holster magazines for save/carry checks. Hold both grips and reload afterward."),
-        command("Machine: Progression Report", "vr_mg_hub_test 3")
-            .help("Report runes, return position, final gate and VR equipment."),
+        command("Machine: Progression Report", "vr_mg_hub_test 3").help("Report runes, return position, final gate and VR equipment."),
         command("Machine: Walk Into the Next Exit", "vr_mg_hub_test 30")
             .help("Put you inside this map's exit (the hub: the next episode's gate, or the final gate), the real trigger "
                   "takes you on; jump presses leave the intermission. The campaign route test's step."),
@@ -58,7 +57,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("Destructive: the Nail Piercer given, two grunts in a line ahead and a nail through the first into the "
                   "second (Arcane Dimensions: Nail Piercer Result reports them)."),
         command("Arcane Dimensions: Nail Piercer Result", "vr_ad_test 13"),
-        command("Arcane Dimensions: Burning, Poison, Bleeding", "vr_ad_test 14; wait; wait; vr_ad_test 16; wait; wait; vr_ad_test 18")
+        command("Arcane Dimensions: Burning, Poison, Bleeding",
+                "vr_ad_test 14; wait; wait; vr_ad_test 16; wait; wait; vr_ad_test 18")
             .help("Destructive: AD's three debuffs on you at once (its burning is your fire's: our flames, its time and "
                   "damage); the wrist gadget shows them. Debuffs Report says what they took."),
         command("Arcane Dimensions: Debuffs Report", "vr_ad_test 15; wait; wait; vr_ad_test 17; wait; wait; vr_ad_test 19"),
@@ -101,7 +101,8 @@ za::Vector<Item> pageDebugAutomation()
                   "until you pick one."),
         command("Arena Presets: Format Test", "vr_arena_waves_dir arena_waves_test; vr_arena_waves_fixture; vr_arena_waves_test")
             .help("A preset's text round trip, bad words, names, assign.cfg (arena waves test: N passed, M failed; the tests' own folder)."),
-        command("Arena Wave Editor: Click Through Test", "vr_arena_waves_dir arena_waves_test; vr_waveeditor; vr_waveeditor_test")
+        command("Arena Wave Editor: Click Through Test",
+                "vr_arena_waves_dir arena_waves_test; vr_waveeditor; vr_waveeditor_test")
             .help("Every button, list and popup of the editor clicked by the test's mouse (waveeditor test: N passed, M failed)."),
         command("Armed Humanoids: Infection Test", "vr_toolgun_armed_infected_test")
             .help("Each armed kind with each outcome from the toolgun's page, spawned, killed, rising (toolgun infected test: N passed, M failed)."),
@@ -150,9 +151,9 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_snd_scene_obj: the map as Steam Audio sees it, to the game folder's sound_tests (scene.obj)."),
         header("Parry"),
         command("Dragon Parry (Mock Crowbar)",
-            "vr_mock_hand main 0.15 1.25 -0.4 0 90 0;+grabright;vr_mock_button main grip 1;wait;impulse 167;"
-            "wait;wait;wait;wait;wait;wait;wait;wait;wait;wait;vr_physics_spawn VR_Parry_DragonTest 120;wait;wait;"
-            "-grabright;vr_mock_button main grip 0")
+                "vr_mock_hand main 0.15 1.25 -0.4 0 90 0;+grabright;vr_mock_button main grip 1;wait;impulse 167;"
+                "wait;wait;wait;wait;wait;wait;wait;wait;wait;wait;vr_physics_spawn VR_Parry_DragonTest 120;wait;wait;"
+                "-grabright;vr_mock_button main grip 0")
             .help("The mock hands only (no headset): the Dragon Parry Sequence with the main hand gripping a crowbar level "
                   "across in front (vr_mock_hand main 0.15 1.25 -0.4 0 90 0), then letting go. Developer 1 prints "
                   "\"parry: monster_dragon with hand 1\" and \"interrupted 1\"."),
@@ -504,9 +505,11 @@ za::Vector<Item> pageDebugAutomation()
         command("Hitbox Keep Test", "vr_hull_keeptest")
             .help("Builds the map's brushes and compiled hulls again from scratch and prints whether the server's (kept "
                   "from the last load, or built with this one) are the same (vr_hull_keeptest)."),
-        command("Hitbox Approach", "vr_hull_approach").help("Prints how close your box gets to what is round you, in 8 directions (from your centre to the surface it stops at; Quake's box: 16 units). vr_hull_approach <classname> [n] does it round an entity."),
-        command("Hitbox Bench", "vr_hull_bench").help("Times 20000 random moves (Quake's hull against the brush sweep "
-                                                      "and the compiled hull) and prints where they disagree."),
+        command("Hitbox Approach", "vr_hull_approach")
+            .help("Prints how close your box gets to what is round you, in 8 directions (from your centre to the surface it stops at; Quake's box: 16 units). vr_hull_approach <classname> [n] does it round an entity."),
+        command("Hitbox Bench", "vr_hull_bench")
+            .help("Times 20000 random moves (Quake's hull against the brush sweep "
+                  "and the compiled hull) and prints where they disagree."),
         command("Shots Hit Test", "vr_hull_hittest")
             .help("Prints how many of 1600 grunt-like shots from 300 units round you hit your box at Width Shots Hit "
                   "(vr_hull_hittest [distance] [spread])."),
@@ -554,13 +557,16 @@ za::Vector<Item> pageDebugAutomation()
         command("In The Opening, Short Of The Plane", "map start; wait120; setpos 232 1372 24 0 90 0; wait30; vr_portals_info")
             .help("You in the first gate's opening, 12 units in front of its plane: not carried yet (his box reaches "
                   "-1: nothing stops you, walk on and you go through)."),
-        command("Lean Into A Gate", "map start; wait120; setpos 232 1365 24 0 90 0; wait30; vr_mock_hand head 0 0 -0.5 45 0 0; wait30; vr_portals_info")
+        command("Lean Into A Gate",
+                "map start; wait120; setpos 232 1365 24 0 90 0; wait30; vr_mock_hand head 0 0 -0.5 45 0 0; wait30; vr_portals_info")
             .help("You 19 units from the first gate's plane, the head leaned half a metre through it: no crossing - "
                   "vr_portals_info shows the head past the plane and the torso short of it."),
-        command("Through A Gate", "map start; wait120; setpos 232 1330 24 0 90 0; wait10; noclip 0; wait80; vr_mock_stick off 0 0.5; wait20; +jump; wait30; -jump; vr_mock_stick off 0 0; wait30; vr_portals_info")
+        command("Through A Gate",
+                "map start; wait120; setpos 232 1330 24 0 90 0; wait10; noclip 0; wait80; vr_mock_stick off 0 0.5; wait20; +jump; wait30; -jump; vr_mock_stick off 0 0; wait30; vr_portals_info")
             .help("Mock movement with collision enabled: approach the first gate and jump into its opening. "
                   "The torso reaches y=1384 before crossing (developer 1: VR portal: carried edict 1 through side 0)."),
-        command("Frame Strip Through A Gate", "map start; wait120; setpos 544 1330 24 0 90 0; wait10; noclip 0; wait80; vr_mock_stick off 0 0.5; wait20; +jump; wait36; -jump; vr_screenshot_frames 12; wait20; vr_mock_stick off 0 0")
+        command("Frame Strip Through A Gate",
+                "map start; wait120; setpos 544 1330 24 0 90 0; wait10; noclip 0; wait80; vr_mock_stick off 0 0.5; wait20; +jump; wait36; -jump; vr_screenshot_frames 12; wait20; vr_mock_stick off 0 0")
             .help("The same jump into the middle gate (Normal skill), a screenshot of each of the 12 frames round the "
                   "crossing (vr_screenshot_frames 12: every frame drawn, not only those on a server tick). The room "
                   "beyond must look the same in each: the pentagram's floor over the pit (func_bossgate) was missing "
@@ -568,17 +574,20 @@ za::Vector<Item> pageDebugAutomation()
         command("A Shot Through A Gate", "map start; wait120; setpos 232 1360 24 0 90 0; wait10; vr_physics_fire 10 232 1500 25")
             .help("vr_physics_fire 10: a pellet's trace at a point beyond the first gate: the console says through 1 "
                   "teleporter(s), in at ..., out at ... (shots and thrown props go through as before)."),
-        command("The Whole Feature Off", "vr_teleporters 0; map start; wait120; setpos 232 1390 24 0 90 0; wait60; vr_portals_info; vr_teleporters 1")
+        command("The Whole Feature Off",
+                "vr_teleporters 0; map start; wait120; setpos 232 1390 24 0 90 0; wait60; vr_portals_info; vr_teleporters 1")
             .help("vr_teleporters 0: the see-through teleporter feature off entirely, at once (no map reload) - no gate is built or "
                   "looked through, nothing is carried or traced through one. Placed inside the first gate's trigger, nothing "
                   "carries you, the trigger teleports you the old way (a flash, a jump, 0.7 s locked), and "
                   "vr_portals_info says the feature is off. It is turned back on at the end; Graphics > Teleporters has "
                   "the same switch."),
-        command("Slide A Crate Through", "map vrteleporters; wait60; setpos -256 536 24 0 90 0; wait5; noclip 0; vr_test_spawn 107; vr_test_spawn_dist 40; impulse 241; wait30; vr_physics_fling nearest 250 90")
+        command("Slide A Crate Through",
+                "map vrteleporters; wait60; setpos -256 536 24 0 90 0; wait5; noclip 0; vr_test_spawn 107; vr_test_spawn_dist 40; impulse 241; wait30; vr_physics_fling nearest 250 90")
             .help("In vrteleporters: a small crate slid along the floor into the flush player gate (8 deep, a wall right "
                   "behind it): it goes through and comes out of the north gallery's gate (it stopped against the wall "
                   "behind the sheet before Box3D's level contacts were clipped at the gate)."),
-        command("Quake's Effects Behind A Gate", "map start; wait90; god; notarget; noclip; setpos 1040 1650 -330 0 270 0; wait5; vr_particle_test quake; setpos 1040 1830 -330 0 270 0")
+        command("Quake's Effects Behind A Gate",
+                "map start; wait90; god; notarget; noclip; setpos 1040 1650 -330 0 270 0; wait5; vr_particle_test quake; setpos 1040 1830 -330 0 270 0")
             .help("start's underwater gate: Quake's own explosion particles and sprite (vr_particle_test quake) made "
                   "behind it, then seen from in front: with a see-through gate surface (Graphics > Teleporters > Teleporter "
                   "Stars > Opacity under 1) they must not show over the view through the gate."),
@@ -600,7 +609,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_menu_dump [0-2]: every page's rows, choices and help texts at that Menu Detail (0 Standard, 1 Advanced, 2 Developer) as MD| lines in the console: the copy review."),
         command("Check the Boards' Menu Paths", "vr_menu_path_check")
             .help("vr_menu_path_check: every menu page this map's boards name, with its path; a missing one prints MENU PATH MISSING."),
-        command("Menu Help Fit", "menu_vr helpcheck").help("menu_vr helpcheck [columns]: every VR page's help wrapped as drawn: the pages whose box grew, the help shown in parts, the longest (HELPSUM)."),
+        command("Menu Help Fit", "menu_vr helpcheck")
+            .help("menu_vr helpcheck [columns]: every VR page's help wrapped as drawn: the pages whose box grew, the help shown in parts, the longest (HELPSUM)."),
         header("Feature Tests and Benchmarks"),
         command("SIMD Test", "vr_simd_test")
             .help("vr_simd_test: vr_simd.hpp's native backend (SSE2 here) against the scalar one, bit for bit, on the AO "
@@ -617,7 +627,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_inputlag_test key: a W key press sent through SDL once back in the game, then the "
                   "frames and ms to the bound command, the move sent, the server, the view, full speed, the release and "
                   "the stop (in the console). 'turn' and 'mouse' from the console."),
-        command("AO Bake Benchmark", "vr_ao_bench").help("vr_ao_bench [name part] [sse] [reference]: the loaded models' occlusion baked again on the main thread and timed (the game stops for a few seconds); in the console, \"sse\" and \"reference\" (the slow brute-force bake, half a minute on the firing range) bake them those ways too and check the bytes are the same."),
+        command("AO Bake Benchmark", "vr_ao_bench")
+            .help("vr_ao_bench [name part] [sse] [reference]: the loaded models' occlusion baked again on the main thread and timed (the game stops for a few seconds); in the console, \"sse\" and \"reference\" (the slow brute-force bake, half a minute on the firing range) bake them those ways too and check the bytes are the same."),
         command("Update Notice: Fake 9.9.9", "vr_update_test_version 9.9.9")
             .help("vr_update_test_version 9.9.9: the update notice shows as for a newer release, without asking anyone "
                   "(its page: the feed's, else the releases' latest). Update Notice: Real Version undoes it."),
@@ -635,36 +646,48 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_toolgun_spawn_test every: each available entry of the spawn panel made alone ahead of you, checked "
                   "and removed, one after another (God Mode first); a FAIL line for each the panel offers that makes "
                   "nothing (console), the count at the end."),
-        command("Carry Load Test", "vr_carry_load_test").help("Checks torso collision and carry load curves; reports stick speed, physical and drawn overlap, and two-hand deduplication."),
+        command("Carry Load Test", "vr_carry_load_test")
+            .help("Checks torso collision and carry load curves; reports stick speed, physical and drawn overlap, and two-hand deduplication."),
         command("Boxes' Self-Test", "vr_brush_selftest")
             .help("vr_brush_selftest: boxes, a wedge and a prism written as .map text and read back, and their models' hulls "
                   "tested at points in and out (PASS or FAIL in the console)."),
         header("Small Gibs Tests (developer 1 for each hit)"),
-        command("A Grunt Ahead", "vr_test_spawn 0; vr_test_spawn_dist 96; impulse 241").help("A grunt 96 units ahead, facing you: the tests' target (the nearest monster or corpse)."),
-        command("A Grunt's Corpse Ahead", "vr_test_spawn 0; vr_test_spawn_dead 1; vr_test_spawn_dist 96; impulse 241; vr_test_spawn_dead 0"),
+        command("A Grunt Ahead", "vr_test_spawn 0; vr_test_spawn_dist 96; impulse 241")
+            .help("A grunt 96 units ahead, facing you: the tests' target (the nearest monster or corpse)."),
+        command("A Grunt's Corpse Ahead",
+                "vr_test_spawn 0; vr_test_spawn_dead 1; vr_test_spawn_dist 96; impulse 241; vr_test_spawn_dead 0"),
         row(opt::vr_smallgibs_test_dummy),
-        command("A Grunt's Ragdoll Ahead", "vr_ragdoll 1; vr_test_spawn 0; vr_test_spawn_dead 1; vr_test_spawn_dist 96; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Grunt's Ragdoll Ahead",
+                "vr_ragdoll 1; vr_test_spawn 0; vr_test_spawn_dead 1; vr_test_spawn_dist 96; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdolls) and a grunt killed 96 units ahead: he goes limp as he falls."),
-        command("Ragdolls' Fastest Since Last", "vr_ragdoll_speeds").help("vr_ragdoll_speeds: each ragdoll's fastest since the last time you asked (its middle's, and any part's, in units/s), then forgotten: strike a body, then ask, to see how far the blow launched it."),
-        command("Blast Beside the Nearest Ragdoll", "vr_ragdoll_blast_test").help("vr_ragdoll_blast_test [damage]: a blast's push (no damage) 24 units beside the nearest ragdoll, on your side: it is thrown away from you."),
+        command("Ragdolls' Fastest Since Last", "vr_ragdoll_speeds")
+            .help("vr_ragdoll_speeds: each ragdoll's fastest since the last time you asked (its middle's, and any part's, in units/s), then forgotten: strike a body, then ask, to see how far the blow launched it."),
+        command("Blast Beside the Nearest Ragdoll", "vr_ragdoll_blast_test")
+            .help("vr_ragdoll_blast_test [damage]: a blast's push (no damage) 24 units beside the nearest ragdoll, on your side: it is thrown away from you."),
         command("Stall One Frame (40 ms)", "host_tickstats reset; host_stall 40")
             .help("host_stall <ms>: the next frame sleeps that long (a hitch on demand). With host_fixedtick_spread 1 the server's catch-up after it is spread over the frames after (host_tickstats: frames with 2/3 ticks, the spread count, game time against real time)."),
         command("Ragdoll and Prop Drawn Motion", "vr_drawn_motion_test 90 nearest")
             .help("vr_drawn_motion_test <frames> [<entity> | nearest | held]: over the next 90 frames, how evenly the nearest ragdoll's parts, the nearest loose prop (held: the one in your hand) and your hands move frame to frame (the console: uneven near 0 is smooth; about 2 with stalls: a step shown twice). Throw or hold one first. vr_debug_ragdoll 2: each frame's blend between the steps."),
         command("Monsters' Drawn Motion", "vr_rig2_motion_test 300")
             .help("vr_rig2_motion_test <frames> [<model>]: over the next frames, every visible monster's mesh as drawn (its top, bottom and side vertices, and its drawn origin, in the world) frame to frame: the mean and largest step, the frames it did not move, the jerk (the step's change over the mean). A 10 Hz stair-step shows as a largest step many times the mean with most frames still. <model> (\"vrgrunt\"): its every frame's steps printed."),
-        command("Drop the Nearest Prop on the Nearest Corpse", "vr_corpse_drop").help("vr_corpse_drop [height]: the loose prop nearest you put 32 units over the nearest corpse, to fall on it (Gibs and Corpses > Corpse Collision)."),
+        command("Drop the Nearest Prop on the Nearest Corpse", "vr_corpse_drop")
+            .help("vr_corpse_drop [height]: the loose prop nearest you put 32 units over the nearest corpse, to fall on it (Gibs and Corpses > Corpse Collision)."),
         command("Gib Props: Gib the Nearest", "vr_gibprops_test 1")
             .help("vr_gibprops_test 1: the nearest live monster gibbed; the console (developer 1) says whether its head and gibs are props (grabbable, destroyable). Then the rows below on its head."),
-        command("Gib Props: Kill the Nearest Whole", "vr_gibprops_test 2").help("vr_gibprops_test 2: a corpse to gib with the next row."),
+        command("Gib Props: Kill the Nearest Whole", "vr_gibprops_test 2")
+            .help("vr_gibprops_test 2: a corpse to gib with the next row."),
         command("Gib Props: Gib the Nearest Corpse", "vr_gibprops_test 3"),
-        command("Gib Props: Grab Its Head", "vr_gibprops_test 4").help("vr_gibprops_test 4: whether the head is a rigid body (Box3D), and your main hand takes it."),
+        command("Gib Props: Grab Its Head", "vr_gibprops_test 4")
+            .help("vr_gibprops_test 4: whether the head is a rigid body (Box3D), and your main hand takes it."),
         command("Gib Props: Let Go of It", "vr_gibprops_test 5"),
-        command("Gib Props: Shoot Its Head", "vr_gibprops_test 6").help("vr_gibprops_test 6: shot for 1000: it bursts into small gibs."),
-        command("Shotgun Blasts", "vr_smallgibs_test 1").help("vr_smallgibs_test 1: 200 shotgun blasts at it (vr_smallgibs_test_n), the share that tore small gibs out."),
+        command("Gib Props: Shoot Its Head", "vr_gibprops_test 6")
+            .help("vr_gibprops_test 6: shot for 1000: it bursts into small gibs."),
+        command("Shotgun Blasts", "vr_smallgibs_test 1")
+            .help("vr_smallgibs_test 1: 200 shotgun blasts at it (vr_smallgibs_test_n), the share that tore small gibs out."),
         command("Super Shotgun Blasts", "vr_smallgibs_test 2"),
         command("Nails", "vr_smallgibs_test 3"),
-        command("Axe, Pommel, Sword, Punch", "vr_smallgibs_test 4").help("vr_smallgibs_test 4: blows of 35 (vr_smallgibs_test_dmg) by the axe's blade and pommel, a sword, and punches of 25."),
+        command("Axe, Pommel, Sword, Punch", "vr_smallgibs_test 4")
+            .help("vr_smallgibs_test 4: blows of 35 (vr_smallgibs_test_dmg) by the axe's blade and pommel, a sword, and punches of 25."),
         command("Shove, Bash, Slap: No Blood", "vr_smallgibs_test 23")
             .help("vr_smallgibs_test 23: 10 shoves, weapon bashes, slaps and punches on it: the gore each sent (gore hits, wound events, blood particles) and small gibs. Shoves, bashes and slaps draw none; the punches, to compare, do."),
         command("Quad Damage", "vr_smallgibs_test 5"),
@@ -677,10 +700,14 @@ za::Vector<Item> pageDebugAutomation()
                   "soft: they stay), then 64 (they pop). The console (sgibtest: underfoot)."),
         command("Brain Jiggle Info", "vr_brain_jiggle_info")
             .help("vr_brain_jiggle_info: the brain chunks followed, those wobbling, the knocks that kicked them and the most squash since the last (Small Gibs > Brain Chunk Jiggle)."),
-        command("Most Lying About", "vr_smallgibs_test 8").help("vr_smallgibs_test 8: 15 made with Most Lying About 10: the five oldest go."),
-        command("Held, Then Let Go", "vr_smallgibs_test 9").help("vr_smallgibs_test 9: one in the off hand for 3 s with Last 1 s, then let go: it waits until it lands."),
-        command("Pass Through the Body", "vr_smallgibs_test 10").help("vr_smallgibs_test 10: one from just behind the monster through it at 300 u/s, with the grace and without."),
-        command("Throw Gibs at a Wall", "vr_smallgibs_test 12").help("vr_smallgibs_test 12: a gib and a small gib thrown at 220 u/s into the nearest wall stick (Thrown Gibs Stick 1 for it), a gib at 400 bursts."),
+        command("Most Lying About", "vr_smallgibs_test 8")
+            .help("vr_smallgibs_test 8: 15 made with Most Lying About 10: the five oldest go."),
+        command("Held, Then Let Go", "vr_smallgibs_test 9")
+            .help("vr_smallgibs_test 9: one in the off hand for 3 s with Last 1 s, then let go: it waits until it lands."),
+        command("Pass Through the Body", "vr_smallgibs_test 10")
+            .help("vr_smallgibs_test 10: one from just behind the monster through it at 300 u/s, with the grace and without."),
+        command("Throw Gibs at a Wall", "vr_smallgibs_test 12")
+            .help("vr_smallgibs_test 12: a gib and a small gib thrown at 220 u/s into the nearest wall stick (Thrown Gibs Stick 1 for it), a gib at 400 bursts."),
         command("Thrown Gibs Stick, by Mass", "vr_smallgibs_test_n 10; vr_smallgibs_test 22")
             .help("vr_smallgibs_test 22 (Step Up to the Wall Ahead first, a wall 220 units wide): gibs of 8, 12 and 20 kg, "
                   "a grunt's and an ogre's head and a small gib thrown at it as hand throws of 2 to 6 m/s make them, 10 each; "
@@ -724,8 +751,9 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_prop_impact_test 6 (god and notarget on; 200 units of open floor ahead): a nailgun magazine, a "
                   "super nailgun's and a thunderbolt cell each thrown hard (14 m/s) into a grunt, as light props: about "
                   "1 damage and its flinch. The console (magthrow: lines, then N passed, M failed)."),
-        command("Press Down on a Crate", "vr_test_spawn_hold 0; vr_test_spawn 108; vr_test_spawn_dist 48; impulse 241; "
-                                         "wait40; vr_prop_press_test main 50 20")
+        command("Press Down on a Crate",
+                "vr_test_spawn_hold 0; vr_test_spawn 108; vr_test_spawn_dist 48; impulse 241; "
+                "wait40; vr_prop_press_test main 50 20")
             .help("vr_prop_press_test: a large crate 48 units ahead, then the main hand (empty, a weapon or a prop held) "
                   "lowered onto its top and 20 cm on into it, held, and drawn up (the mock headset's hand; with a real "
                   "one, press on it yourself for the test's 7 seconds). The crate must not sink or fly off; the hand is "
@@ -738,7 +766,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_smallgibs_test 14: 24 grunts (vr_smallgibs_test_crowd) and 12 explosive boxes in rings ahead, a rocket's "
                   "blast among them 1 s on: what is left 3 s on; with Network Messages on (Debug), each frame the broadcast "
                   "was full."),
-        command("List Small Gibs", "vr_smallgibs_test 11").help("vr_smallgibs_test 11: how many lie about, their size, how many are rigid bodies, asleep, stuck, held."),
+        command("List Small Gibs", "vr_smallgibs_test 11")
+            .help("vr_smallgibs_test 11: how many lie about, their size, how many are rigid bodies, asleep, stuck, held."),
         command("Gib a Body Underfoot: a Blow", "vr_smallgibs_test 16")
             .help("vr_smallgibs_test 16: the grunt or corpse nearest put under your feet and gibbed by your blow; 2 s on, the health you and the monsters near lost to its gibs (Fresh Gibs Harmless For; god off)."),
         command("Gib a Body Underfoot: a Shot", "vr_smallgibs_test 17")
@@ -780,10 +809,13 @@ za::Vector<Item> pageDebugAutomation()
         command("Slow Slash at Its Head", "vr_decap_test 4").help("vr_decap_test 4: half the Least Swing Speed: not beheaded."),
         command("Slash at Full Health", "vr_decap_test 7")
             .help("vr_decap_test 7: a light slash at the head at full health: a zombie is beheaded, others aren't."),
-        command("Slash a Corpse's Head", "vr_decap_test 5").help("vr_decap_test 5: the nearest ragdoll or corpse beheaded by a slash."),
+        command("Slash a Corpse's Head", "vr_decap_test 5")
+            .help("vr_decap_test 5: the nearest ragdoll or corpse beheaded by a slash."),
         command("Chainsaw at Its Neck", "vr_decap_test 6").help("vr_decap_test 6: the chainsaw's bar at the neck (health 1)."),
-        command("Chainsaw a Corpse's Neck", "vr_decap_test 10").help("vr_decap_test 10: the nearest corpse's head cut by the chainsaw."),
-        command("Throw an Axe at Its Head", "vr_decap_test 11; vr_test_axe_up 15; vr_test_axe_at 1; vr_test_axe_dist 70; vr_test_axe 0; impulse 209")
+        command("Chainsaw a Corpse's Neck", "vr_decap_test 10")
+            .help("vr_decap_test 10: the nearest corpse's head cut by the chainsaw."),
+        command("Throw an Axe at Its Head",
+                "vr_decap_test 11; vr_test_axe_up 15; vr_test_axe_at 1; vr_test_axe_dist 70; vr_test_axe 0; impulse 209")
             .help("Its health 1, then an axe thrown edge first at its head from 70 units (a grunt's: Axe Height 15)."),
         command("Gib the Headless Corpse", "vr_decap_test 8")
             .help("vr_decap_test 8: the nearest headless corpse gibbed: no head thrown (the heads counted before and after)."),
@@ -793,11 +825,14 @@ za::Vector<Item> pageDebugAutomation()
         command("Super Shotgun at Its Head", "vr_decap_test 13").help("vr_decap_test 13: the same with a super shotgun blast."),
         command("Super Shotgun at Its Head, Overkill", "vr_decap_test 14")
             .help("vr_decap_test 14: a super shotgun blast at its head at health 1 (it would gib): its head pops, no gibs."),
-        command("Lightning at Its Head", "vr_decap_test 15").help("vr_decap_test 15: a lightning bolt at its head at health 1: popped."),
-        command("Shotgun at Its Body", "vr_decap_test 16").help("vr_decap_test 16: a shotgun blast at its body at health 1: killed, not popped."),
+        command("Lightning at Its Head", "vr_decap_test 15")
+            .help("vr_decap_test 15: a lightning bolt at its head at health 1: popped."),
+        command("Shotgun at Its Body", "vr_decap_test 16")
+            .help("vr_decap_test 16: a shotgun blast at its body at health 1: killed, not popped."),
         command("Shotgun at Its Head, Not Killing", "vr_decap_test 17")
             .help("vr_decap_test 17: a shotgun blast at its head at health 500: not popped (a zombie: popped, dead for good)."),
-        command("Lightning at Its Body", "vr_decap_test 18").help("vr_decap_test 18: a lightning bolt at its body at health 1: not popped."),
+        command("Lightning at Its Body", "vr_decap_test 18")
+            .help("vr_decap_test 18: a lightning bolt at its body at health 1: not popped."),
         command("Sweep the Head Zone", "vr_decap_test 19")
             .help("vr_decap_test 19: blows moved level at the nearest live monster's head from 16 sides, at heights 24 units below "
                   "its head's middle to 16 above: how many meet the melee's beheading zone at each (decapsweep: in the console)."),
@@ -805,7 +840,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_decap_test 28: as Sweep the Head Zone, the blows coming down at 45 degrees onto each height of its head's "
                   "axis (diagonal chops): at the neck they behead, at the shoulders and the chest they shouldn't."),
         header("Crushed by Doors (crushtest: ... in the console; map vrcrush)"),
-        command("Go to the Crush Hall", "map vrcrush").help("map vrcrush: the hall the door crush test runs in (its movers parked high on the north wall)."),
+        command("Go to the Crush Hall", "map vrcrush")
+            .help("map vrcrush: the hall the door crush test runs in (its movers parked high on the north wall)."),
         command("Doors Crush Grunts: All Cases", "god; notarget; developer 1; vr_debug_ragdoll 1; vr_crush_test 1")
             .help("vr_crush_test 1 (on map vrcrush): a grunt's corpse under a block coming down on its forearm (that arm cut), on its "
                   "head (beheaded), under a slab on its whole body (gibbed), beside a slab that misses it and on a rising lift (nothing), "
@@ -817,13 +853,16 @@ za::Vector<Item> pageDebugAutomation()
         command("Doors Crush: Lift", "god; notarget; developer 1; vr_debug_ragdoll 1; vr_crush_test 6")
             .help("vr_crush_test 6: the fifth case alone (a corpse carried up on a lift: nothing crushed), to watch."),
         header("Limb Gore Tests (limbtest: ... in the console; developer 1: limbs: ...)"),
-        command("A Grunt Ahead", "vr_test_spawn 0; vr_test_spawn_dist 96; impulse 241").help("A grunt 96 units ahead, for the tests below."),
-        command("A Grunt's Corpse Ahead", "vr_test_spawn 0; vr_test_spawn_dist 96; vr_test_spawn_dead 1; impulse 241; vr_test_spawn_dead 0")
+        command("A Grunt Ahead", "vr_test_spawn 0; vr_test_spawn_dist 96; impulse 241")
+            .help("A grunt 96 units ahead, for the tests below."),
+        command("A Grunt's Corpse Ahead",
+                "vr_test_spawn 0; vr_test_spawn_dist 96; vr_test_spawn_dead 1; impulse 241; vr_test_spawn_dead 0")
             .help("A dead grunt 96 units ahead (a ragdoll), for the corpse tests."),
         command("Spawn Its Limbs", "vr_limb_test 1")
             .help("vr_limb_test 1: every limb of the nearest monster's model hung in a row before you: the limb models made "
                   "from its own (vr_limb_models lists them)."),
-        command("List Its Limb Models", "vr_limb_models").help("vr_limb_models [model]: the grunt's (or that model's) limbs: each one's triangles, cap and size."),
+        command("List Its Limb Models", "vr_limb_models")
+            .help("vr_limb_models [model]: the grunt's (or that model's) limbs: each one's triangles, cap and size."),
         command("Cut a Corpse Apart, Ends First", "vr_limb_test 2")
             .help("vr_limb_test 2: the nearest corpse's limbs cut off one by one, hands and shins first, down to the torso, "
                   "then its head: the parts left after each."),
@@ -831,16 +870,22 @@ za::Vector<Item> pageDebugAutomation()
         command("Slash at a Limb", "vr_limb_test 4")
             .help("vr_limb_test 4: the nearest live monster's health 1, a sword's slash at its forearm: it falls as a ragdoll, "
                   "the forearm flies off."),
-        command("Punch a Limb", "vr_limb_test 5").help("vr_limb_test 5: a fist's killing blow there: popped by chance (vr_decap_pop_roll 0: always)."),
+        command("Punch a Limb", "vr_limb_test 5")
+            .help("vr_limb_test 5: a fist's killing blow there: popped by chance (vr_decap_pop_roll 0: always)."),
         command("Shotgun at a Limb", "vr_limb_test 6").help("vr_limb_test 6: a shotgun blast there that kills."),
         command("Lightning at a Limb", "vr_limb_test 7").help("vr_limb_test 7: a lightning bolt there that kills."),
-        command("Explosion by a Limb", "vr_limb_test 9").help("vr_limb_test 9: an explosion beside it that kills: its limbs near it pop by chance."),
+        command("Explosion by a Limb", "vr_limb_test 9")
+            .help("vr_limb_test 9: an explosion beside it that kills: its limbs near it pop by chance."),
         command("Gib It", "vr_limb_test 10").help("vr_limb_test 10: gibbed: its own limbs thrown (Gibbed Bodies Throw Limbs)."),
-        command("Slash at Full Health", "vr_limb_test 12").help("vr_limb_test 12: a light slash at a limb at full health: a zombie dies of it, others don't."),
-        command("Chance Rates", "vr_limb_test 8").help("vr_limb_test 8: 2000 rolls at chance 0.5 for a head and a limb: the rates with Head Chance and Limb Chance."),
+        command("Slash at Full Health", "vr_limb_test 12")
+            .help("vr_limb_test 12: a light slash at a limb at full health: a zombie dies of it, others don't."),
+        command("Chance Rates", "vr_limb_test 8")
+            .help("vr_limb_test 8: 2000 rolls at chance 0.5 for a head and a limb: the rates with Head Chance and Limb Chance."),
         command("Most Limbs", "vr_limb_test 11").help("vr_limb_test 11: twice Most Limbs Lying About thrown: how many stay."),
-        command("Where Its Limbs Map", "vr_limb_test 13").help("vr_limb_test 13: each limb's surface point and the joint a hit there cuts."),
-        command("The Limbs Lying About", "vr_limb_test 17").help("vr_limb_test 17: each limb thrown: its model, where it is, how fast (none fallen out of the world)."),
+        command("Where Its Limbs Map", "vr_limb_test 13")
+            .help("vr_limb_test 13: each limb's surface point and the joint a hit there cuts."),
+        command("The Limbs Lying About", "vr_limb_test 17")
+            .help("vr_limb_test 17: each limb thrown: its model, where it is, how fast (none fallen out of the world)."),
         command("Cut Ends' Fountains", "vr_limb_test 18")
             .help("vr_limb_test 18: each flying limb's (or head's) own fountain: its age, its spout (how far from the piece's "
                   "middle, and from the stump's joint as it was cut), the piece's speed and weight; the drops so far."),
@@ -870,52 +915,69 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_limb_test 30: shotgun blasts at the nearest corpse's limb until it pops: any weapon's hits wear down "
                   "the piece they strike (its own corpse health), whatever the pop chance (clearest with Limb Chance and "
                   "Head Chance at 0)."),
-        command("Wear a Corpse Limb Off: Super Shotgun", "vr_limb_test 31").help("vr_limb_test 31: the same with super shotgun blasts."),
+        command("Wear a Corpse Limb Off: Super Shotgun", "vr_limb_test 31")
+            .help("vr_limb_test 31: the same with super shotgun blasts."),
         command("Wear a Corpse Limb Off: Lightning", "vr_limb_test 32").help("vr_limb_test 32: the same with lightning bolts."),
         command("Wear a Corpse Limb Off: Nails", "vr_limb_test 33").help("vr_limb_test 33: the same with nails."),
-        command("Wear a Corpse Limb Off: Rifle Laser", "vr_limb_test 34").help("vr_limb_test 34: the same with the enforcer rifle's lasers."),
-        command("Wear a Corpse Limb Off: AD Pellets", "vr_limb_test 35").help("vr_limb_test 35: the same with Arcane Dimensions' projectile pellets."),
-        command("Wear a Corpse Limb Off: Axe", "vr_limb_test 36").help("vr_limb_test 36: the same with axe blows that do not cut (it is cut off when worn through)."),
-        command("Shotgun a Corpse Torso", "vr_limb_test 37").help("vr_limb_test 37: shotgun blasts at the torso take the whole body's health: it gibs, no piece worn."),
-        command("Wear a Corpse Head Off: Shotgun", "vr_limb_test 38").help("vr_limb_test 38: shotgun blasts at the corpse's head until it pops."),
+        command("Wear a Corpse Limb Off: Rifle Laser", "vr_limb_test 34")
+            .help("vr_limb_test 34: the same with the enforcer rifle's lasers."),
+        command("Wear a Corpse Limb Off: AD Pellets", "vr_limb_test 35")
+            .help("vr_limb_test 35: the same with Arcane Dimensions' projectile pellets."),
+        command("Wear a Corpse Limb Off: Axe", "vr_limb_test 36")
+            .help("vr_limb_test 36: the same with axe blows that do not cut (it is cut off when worn through)."),
+        command("Shotgun a Corpse Torso", "vr_limb_test 37")
+            .help("vr_limb_test 37: shotgun blasts at the torso take the whole body's health: it gibs, no piece worn."),
+        command("Wear a Corpse Head Off: Shotgun", "vr_limb_test 38")
+            .help("vr_limb_test 38: shotgun blasts at the corpse's head until it pops."),
         command("Held Prop at a Corpse Limb", "vr_limb_test 26")
             .help("vr_limb_test 26: a blunt hit with a held prop detaches and keeps the corpse's struck limb."),
         command("Axe at a Corpse Limb", "vr_limb_test 27")
             .help("vr_limb_test 27: the axe control for the corpse limb tests cuts and keeps the struck limb."),
-        command("Hand to the Last Limb", "vr_limb_test 14").help("vr_limb_test 14: the mock main hand put on the last limb thrown (then grip: vr_mock_button main grip 1; vr_limb_test 15 says if it is held)."),
+        command("Hand to the Last Limb", "vr_limb_test 14")
+            .help("vr_limb_test 14: the mock main hand put on the last limb thrown (then grip: vr_mock_button main grip 1; vr_limb_test 15 says if it is held)."),
         header("Crowd Gore Tests (goretest: crowd ... in the console; the benchmarks' gore scenarios)"),
         row(opt::vr_gore_test_crowd),
-        command("Spawn a Crowd (16 Grunts)", "vr_physics_spawn monster_army 100 -60;vr_physics_spawn monster_army 100 -20;vr_physics_spawn monster_army 100 20;vr_physics_spawn monster_army 100 60;vr_physics_spawn monster_army 148 -60;vr_physics_spawn monster_army 148 -20;vr_physics_spawn monster_army 148 20;vr_physics_spawn monster_army 148 60;vr_physics_spawn monster_army 196 -60;vr_physics_spawn monster_army 196 -20;vr_physics_spawn monster_army 196 20;vr_physics_spawn monster_army 196 60;vr_physics_spawn monster_army 244 -60;vr_physics_spawn monster_army 244 -20;vr_physics_spawn monster_army 244 20;vr_physics_spawn monster_army 244 60")
+        command("Spawn a Crowd (16 Grunts)",
+                "vr_physics_spawn monster_army 100 -60;vr_physics_spawn monster_army 100 -20;vr_physics_spawn monster_army 100 20;vr_physics_spawn monster_army 100 60;vr_physics_spawn monster_army 148 -60;vr_physics_spawn monster_army 148 -20;vr_physics_spawn monster_army 148 20;vr_physics_spawn monster_army 148 60;vr_physics_spawn monster_army 196 -60;vr_physics_spawn monster_army 196 -20;vr_physics_spawn monster_army 196 20;vr_physics_spawn monster_army 196 60;vr_physics_spawn monster_army 244 -60;vr_physics_spawn monster_army 244 -20;vr_physics_spawn monster_army 244 20;vr_physics_spawn monster_army 244 60")
             .help("vr_physics_spawn: 16 grunts in a 4 by 4 grid ahead of you (notarget keeps them still)."),
-        command("Crowd: Slash a Limb", "vr_limb_test 4").help("vr_limb_test 4 on the crowd (Crowd Radius above 0): each killed by a slash at a limb."),
-        command("Crowd: Cut Corpses Apart", "vr_limb_test 3").help("vr_limb_test 3 on the crowd's corpses: every limb and the head cut off."),
-        command("Crowd: Gib", "vr_limb_test 10").help("vr_limb_test 10 on the crowd: each gibbed (its limbs thrown: Gibbed Bodies Throw Limbs)."),
-        command("Crowd: Head Pops", "vr_decap_test 14").help("vr_decap_test 14 on the crowd: a super shotgun headshot each (head pop by chance: vr_decap_pop_roll 0 pops all)."),
+        command("Crowd: Slash a Limb", "vr_limb_test 4")
+            .help("vr_limb_test 4 on the crowd (Crowd Radius above 0): each killed by a slash at a limb."),
+        command("Crowd: Cut Corpses Apart", "vr_limb_test 3")
+            .help("vr_limb_test 3 on the crowd's corpses: every limb and the head cut off."),
+        command("Crowd: Gib", "vr_limb_test 10")
+            .help("vr_limb_test 10 on the crowd: each gibbed (its limbs thrown: Gibbed Bodies Throw Limbs)."),
+        command("Crowd: Head Pops", "vr_decap_test 14")
+            .help("vr_decap_test 14 on the crowd: a super shotgun headshot each (head pop by chance: vr_decap_pop_roll 0 pops all)."),
         header("Head Pop Chance Tests (poptest: ... in the console)"),
         row(opt::vr_decap_poptest_dist),
         command("Chance Table", "vr_decap_test 40")
             .help("vr_decap_test 40: each weapon's head pop chance at ranges, for all, half and a fifth of the pellets at the head."),
-        command("Shotgun Headshot Kill", "vr_decap_test 41").help("vr_decap_test 41: a shotgun blast (no spread) at its head at health 1, from the Test Range."),
+        command("Shotgun Headshot Kill", "vr_decap_test 41")
+            .help("vr_decap_test 41: a shotgun blast (no spread) at its head at health 1, from the Test Range."),
         command("Super Shotgun Headshot Kill", "vr_decap_test 42").help("vr_decap_test 42: the same with the super shotgun."),
         command("Lightning Headshot Kill", "vr_decap_test 43").help("vr_decap_test 43: the same with a lightning bolt."),
-        command("Super Shotgun Body Kill", "vr_decap_test 44").help("vr_decap_test 44: a super shotgun blast at its body at health 1: never popped."),
+        command("Super Shotgun Body Kill", "vr_decap_test 44")
+            .help("vr_decap_test 44: a super shotgun blast at its body at health 1: never popped."),
         command("Shotgun Rates", "vr_decap_test 45")
             .help("vr_decap_test 45: vr_decap_poptest_n shotgun blasts with its spread at its head from the Test Range, not killing "
                   "it: the mean chance, the rate it would pop, by pellets at the head."),
         command("Super Shotgun Rates", "vr_decap_test 46").help("vr_decap_test 46: the same with the super shotgun."),
         command("Throw a Weapon at Its Head", "vr_decap_test 47")
             .help("vr_decap_test 47: weapon vr_decap_poptest_wid (10: the rocket launcher) thrown at 16 m/s into its head at health 1."),
-        command("Throw an Explosive Box at Its Head", "vr_decap_test 48").help("vr_decap_test 48: the same with an explosive box (that never blows up)."),
+        command("Throw an Explosive Box at Its Head", "vr_decap_test 48")
+            .help("vr_decap_test 48: the same with an explosive box (that never blows up)."),
         command("Blunt Melee Rates", "vr_decap_test 49")
             .help("vr_decap_test 49: each blunt weapon's blow (fist, gun, crowbar, pommel, club, Mjolnir) at its head, soft, medium "
                   "and hard, vr_decap_poptest_n times, not killing it: the chance and the rate it pops."),
-        command("Hard Punch Kill", "vr_decap_test 50").help("vr_decap_test 50: a hard punch at its head at health 1 (popped by chance)."),
+        command("Hard Punch Kill", "vr_decap_test 50")
+            .help("vr_decap_test 50: a hard punch at its head at health 1 (popped by chance)."),
         command("Hard Gun Butt Kill", "vr_decap_test 51").help("vr_decap_test 51: the same with a gun's blow."),
         command("Hard Crowbar Kill", "vr_decap_test 52").help("vr_decap_test 52: the same with the crowbar."),
         command("Hard Pommel Kill", "vr_decap_test 53").help("vr_decap_test 53: the same with a sword's pommel."),
         command("Hard Club Kill", "vr_decap_test 54").help("vr_decap_test 54: the same with a club."),
         command("Hard Mjolnir Kill", "vr_decap_test 55").help("vr_decap_test 55: the same with Mjolnir's head."),
-        command("Nail at Its Head", "vr_decap_test 56").help("vr_decap_test 56: a nail at its head at health 1 (popped only with Quad Damage)."),
+        command("Nail at Its Head", "vr_decap_test 56")
+            .help("vr_decap_test 56: a nail at its head at health 1 (popped only with Quad Damage)."),
         command("Rocket at Its Head", "vr_decap_test 57").help("vr_decap_test 57: the same with a rocket."),
         command("Grenade at Its Head", "vr_decap_test 58").help("vr_decap_test 58: the same with a grenade."),
         command("Give Quad Damage", "impulse 255").help("impulse 255: Quad Damage for 30 s (the tests above: every head kill pops)."),
@@ -944,8 +1006,10 @@ za::Vector<Item> pageDebugAutomation()
                   "(A Grunt Ahead, A Grunt's Corpse Ahead above). Again: a flame more, the same damage."),
         command("Set It on Fire (a Lava Nail)", "vr_burn_test 2"),
         command("Set It on Fire (a Touch)", "vr_burn_test 3"),
-        command("Load Lava Nails", "vr_burn_test 5").help("vr_burn_test 5: the nailgun or super nailgun in the main hand loaded with lava nails (impulse 156 or 157 gives one)."),
-        command("A Nail Through a Torch's Flame", "vr_burn_test 6").help("vr_burn_test 6: a nail shot through the flame of the lit torch nearest you: it becomes a lava nail (Nails Through a Flame)."),
+        command("Load Lava Nails", "vr_burn_test 5")
+            .help("vr_burn_test 5: the nailgun or super nailgun in the main hand loaded with lava nails (impulse 156 or 157 gives one)."),
+        command("A Nail Through a Torch's Flame", "vr_burn_test 6")
+            .help("vr_burn_test 6: a nail shot through the flame of the lit torch nearest you: it becomes a lava nail (Nails Through a Flame)."),
         command("Smash the Nearest Crate", "vr_burn_test 8")
             .help("vr_burn_test 8: the nearest crate broken as by your blow: plain pieces, which burn (Pieces Burn)."),
         command("Burn the Nearest Crate Through", "vr_burn_test 9")
@@ -956,26 +1020,34 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_burn_test 12: a nail of yours shot level through the nearest of the map's flames (a flame, a brazier, a wall torch, a candle): it becomes a lava nail (the console says so)."),
         command("Nearest Monster Into a Map Flame", "developer 1; vr_burn_test 15")
             .help("vr_burn_test 15: the monster or body nearest you set against the nearest of the map's flames (woken): it catches fire within a few tenths of a second (Map Flames Burn Monsters; the console says so)."),
-        command("Count the Pieces", "vr_burn_test 10").help("vr_burn_test 10: the console: the crates' pieces lying about, how many charred, how many burning."),
+        command("Count the Pieces", "vr_burn_test 10")
+            .help("vr_burn_test 10: the console: the crates' pieces lying about, how many charred, how many burning."),
         command("Set Yourself on Fire", "developer 1; vr_burn_test 13")
             .help("vr_burn_test 13: you set on fire as a monster's flame or a lava nail would (a hit at your chest): its flames sit on your body as drawn."),
         command("How Far Your Flames Sit Off You", "developer 1; vr_burn_test 14")
             .help("vr_burn_test 14: the console: how far each of your flames sits off your body (its shapes as drawn; 0: on it)."),
-        command("How It Burns", "vr_burn_test 4").help("vr_burn_test 4: the nearest monster or corpse: where, its health, its flames and the time it burns yet."),
+        command("How It Burns", "vr_burn_test 4")
+            .help("vr_burn_test 4: the nearest monster or corpse: where, its health, its flames and the time it burns yet."),
         header("Incandescent Blades (developer 1: hotblade: ...)"),
         command("Heat the Held Blades", "developer 1; vr_hotblade_test 1")
             .help("vr_hotblade_test 1: the melee weapons in your hands red-hot at once, for all of Stays Hot (Weapons > Incandescent Blades)."),
-        command("Into Their Fade", "developer 1; vr_hotblade_test 4").help("vr_hotblade_test 4: half of Fades Over left: watch them fade out."),
-        command("Half Heated (Held There)", "developer 1; vr_hotblade_test 5").help("vr_hotblade_test 5: their build-up at half, held there (the look of a blade heating)."),
+        command("Into Their Fade", "developer 1; vr_hotblade_test 4")
+            .help("vr_hotblade_test 4: half of Fades Over left: watch them fade out."),
+        command("Half Heated (Held There)", "developer 1; vr_hotblade_test 5")
+            .help("vr_hotblade_test 5: their build-up at half, held there (the look of a blade heating)."),
         command("Quench Them", "developer 1; vr_hotblade_test 2").help("vr_hotblade_test 2: cold at once (no hiss)."),
         command("Strike the Nearest Monster or Corpse", "developer 1; vr_hotblade_test 6")
             .help("vr_hotblade_test 6: a blow of the main hand's weapon (base 20, the heat's extra too) lands on the nearest monster or corpse: a red-hot blade sets it on fire (A Grunt Ahead, A Grunt's Corpse Ahead above)."),
-        command("Report", "developer 1; vr_hotblade_test 3").help("vr_hotblade_test 3: the console: each hand's and holster's weapon's heat, glow and time left."),
+        command("Report", "developer 1; vr_hotblade_test 3")
+            .help("vr_hotblade_test 3: the console: each hand's and holster's weapon's heat, glow and time left."),
         command("Blade into the Nearest Flame", "developer 1; noclip; vr_hotblade_test 7")
             .help("vr_hotblade_test 7 (with noclip): you are moved so that the main hand's blade is in the nearest of the map's flames or wall torches. Keep the hand still."),
-        command("Blade into the Nearest Lava", "developer 1; noclip; god; vr_hotblade_test 8").help("vr_hotblade_test 8: the same into lava near you."),
-        command("Blade into the Nearest Water", "developer 1; noclip; vr_hotblade_test 11").help("vr_hotblade_test 11: the same into slime or water near you (it quenches)."),
-        command("Take the Nearest Wall Torch (Off Hand)", "developer 1; vr_hotblade_test 9").help("vr_hotblade_test 9: the nearest torch on its wall into the off hand (keep its grip held)."),
+        command("Blade into the Nearest Lava", "developer 1; noclip; god; vr_hotblade_test 8")
+            .help("vr_hotblade_test 8: the same into lava near you."),
+        command("Blade into the Nearest Water", "developer 1; noclip; vr_hotblade_test 11")
+            .help("vr_hotblade_test 11: the same into slime or water near you (it quenches)."),
+        command("Take the Nearest Wall Torch (Off Hand)", "developer 1; vr_hotblade_test 9")
+            .help("vr_hotblade_test 9: the nearest torch on its wall into the off hand (keep its grip held)."),
         command("Report What the Client Draws", "vr_hotblade_report")
             .help("vr_hotblade_report: the glowing blades drawn (hands, holsters, lying), the heated part's length and "
                   "its share of the model's vertices that glow, their light, and the embers and trail particles made in the last second."),
@@ -986,7 +1058,8 @@ za::Vector<Item> pageDebugAutomation()
                   "a red-hot one hits harder and sets it on fire."),
         command("Drop It Here", "developer 1; vr_hotblade_test 14")
             .help("vr_hotblade_test 14: the main hand's weapon let go of where the hand is: watch it glow and cool on the ground."),
-        command("Off Hand's Torch to the Blade", "developer 1; vr_hotblade_test 10").help("vr_hotblade_test 10: the off hand's lit torch's flame brought round the main hand's blade (the mock headset's hand)."),
+        command("Off Hand's Torch to the Blade", "developer 1; vr_hotblade_test 10")
+            .help("vr_hotblade_test 10: the off hand's lit torch's flame brought round the main hand's blade (the mock headset's hand)."),
         header("Weapon Clash (developer 1: clash: ...)"),
         command("Run the Weapon Clash Tests", "developer 1; vr_clash_test 1")
             .help("vr_clash_test 1: your two weapons' clash rule on laid-out swings (swords fast and slow, guns, a sword on "
@@ -998,8 +1071,7 @@ za::Vector<Item> pageDebugAutomation()
         header("Wall Torches Shot Off Their Walls (developer 1: walltorch: ...)"),
         command("Shoot the Nearest Wall Torch (a Pellet)", "developer 1; vr_test_walltorch_shot 10")
             .help("vr_test_walltorch_shot 10: the wall torch nearest you shot from your eyes with a shotgun's pellets: it comes off its wall and falls lit (Options > Combat > Wall Torches > Shot Off Its Wall)."),
-        command("Shoot It (a Nail)", "developer 1; vr_test_walltorch_shot 1")
-            .help("vr_test_walltorch_shot 1: the same, with a nail."),
+        command("Shoot It (a Nail)", "developer 1; vr_test_walltorch_shot 1").help("vr_test_walltorch_shot 1: the same, with a nail."),
         command("Shoot It (a Rocket)", "developer 1; vr_test_walltorch_shot 0")
             .help("vr_test_walltorch_shot 0: the same, with a rocket."),
         command("Shoot It (a Grenade)", "developer 1; vr_test_walltorch_shot 2")
@@ -1015,7 +1087,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_test_walltorch_shot 20: the loose prop nearest you sent at the wall torch nearest you, at vr_test_fling_speed m/s: it comes off its wall. Below vr_test_fling_speed, it is not a throw: the torch stays."),
         row(opt::vr_walltorch_debug),
         header("Self-Tests and Benchmarks"),
-        command("Tracy Pool Self-Test", "vr_tracy_test_memory").help("Exercise realloc, cache frees, hunk reset and memory detail changes."),
+        command("Tracy Pool Self-Test", "vr_tracy_test_memory")
+            .help("Exercise realloc, cache frees, hunk reset and memory detail changes."),
         command("Thread Pool Split Bench", "vr_jobs_bench")
             .help("vr_jobs_bench [reps]: a small shared-out loop (2 to 21 items of 0 to 50 microseconds) timed on the "
                   "caller alone and split between threads, the workers asleep between calls: where splitting pays "

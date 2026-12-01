@@ -5,8 +5,8 @@
 //   view-projection one frame ago (the resolve's compute pass, below);
 // - the models' and the moving brush models' own: their shading writes a motion output (the motion target, colour
 //   attachment 1 of the eye's scene framebuffers, RGBA32F: xy the motion, z the fragment's depth, w the eye's stamp)
-//   while VR_TemporalMotionWrites has it on. Alias models' vertex shader keeps each vertex's world position in a slot of
-//   a buffer (two halves, by frame), so the previous frame's position is exactly what was drawn, whatever the vertex
+//   while VR_TemporalMotionWrites has it on. Alias models' vertex shader keeps each vertex's world position in a slot
+//   of a buffer (two halves, by frame), so the previous frame's position is exactly what was drawn, whatever the vertex
 //   path (smoothing, rebuilt swings, dents, the recoil's zero blend); brush models carry their previous matrix. The
 //   hands, weapons and body are ordinary alias models in world space, and so is the eye's view-projection: a hand held
 //   still in front of the eyes keeps its place in both frames, so head motion does not smear it. A motion texel is
@@ -70,13 +70,13 @@
 
 
 #ifndef GL_COMPUTE_SHADER
-#define GL_COMPUTE_SHADER 0x91B9
+    #define GL_COMPUTE_SHADER 0x91B9
 #endif
 #ifndef GL_DEPTH_STENCIL_TEXTURE_MODE
-#define GL_DEPTH_STENCIL_TEXTURE_MODE 0x90EA
+    #define GL_DEPTH_STENCIL_TEXTURE_MODE 0x90EA
 #endif
 #ifndef GL_STENCIL_INDEX
-#define GL_STENCIL_INDEX 0x1901
+    #define GL_STENCIL_INDEX 0x1901
 #endif
 
 namespace qvr::temporal
@@ -352,81 +352,81 @@ struct Slot
     const entity_t* ent{nullptr};
     int seat{0}; // the splitscreen seat whose view drew it (each tile's motion its own, even from an entity shared)
     const qmodel_t* model{nullptr};
-    long frame{-1};
-    int verts{0};
-    int base{-1};     // this frame's slot (vertices), in this frame's half
-    int prevBase{-1}; // the previous frame's, in the other half (-1 none)
-    float mat[12]{};  // a brush model's matrix this frame (transposed 4x3, as its instance)
-    float prev[12]{};
+    long            frame{-1};
+    int             verts{0};
+    int             base{-1};     // this frame's slot (vertices), in this frame's half
+    int             prevBase{-1}; // the previous frame's, in the other half (-1 none)
+    float           mat[12]{};    // a brush model's matrix this frame (transposed 4x3, as its instance)
+    float           prev[12]{};
 };
 
 constexpr int slotTableSize = 4096; // a power of two
-constexpr int vertsPerHalf = 1 << 20;
+constexpr int vertsPerHalf  = 1 << 20;
 // EyeState's index for flat-screen play's window view (vr_flat_taa), after the two eyes; splitscreen: flatView + the
 // seat, each tile its own history (splitdlss)
-constexpr int flatView = 2;
-constexpr int flatViews = MAX_SPLITSEATS;
+constexpr int flatView   = 2;
+constexpr int flatViews  = MAX_SPLITSEATS;
 constexpr int statsViews = flatView + flatViews; // the views' error sums in the stats buffer (4 uints each)
 
 struct EyeState
 {
-    GLuint history[2]{0, 0}; // RGBA16F, ping-pong
-    GLuint depth[2]{0, 0};   // R32F, the distances along the view
-    int histWidth{0}, histHeight{0};   // their size (the eyes': the allocated; a flat view's: its drawn size)
-    int drawnWidth{0}, drawnHeight{0}; // the part drawn last time (another: the history anew)
-    unsigned resolves{0};   // the TAA's or DLSS's resolves of this view, and those with no history (vr_split_upscale_test)
+    GLuint history[2]{0, 0};              // RGBA16F, ping-pong
+    GLuint depth[2]{0, 0};                // R32F, the distances along the view
+    int    histWidth{0}, histHeight{0};   // their size (the eyes': the allocated; a flat view's: its drawn size)
+    int    drawnWidth{0}, drawnHeight{0}; // the part drawn last time (another: the history anew)
+    unsigned resolves{0}; // the TAA's or DLSS's resolves of this view, and those with no history (vr_split_upscale_test)
     unsigned resets{0};
-    int cur{0};
-    bool valid{false};      // history[cur ^ 1] holds the previous frame
-    long frame{-1};         // the frame it was last resolved
-    float viewProj[16]{};   // this frame's, unjittered
-    float proj[16]{};       // ... its projection alone (frame generation's camera)
-    float prevViewProj[16]{};
-    bool havePrev{false};
-    vec3_t origin{}, angles{}, prevOrigin{}, prevAngles{};
-    float nearUnits{0.f}, farUnits{0.f}; // this frame's projection's planes (SpaceWarp's depth)
+    int      cur{0};
+    bool     valid{false};   // history[cur ^ 1] holds the previous frame
+    long     frame{-1};      // the frame it was last resolved
+    float    viewProj[16]{}; // this frame's, unjittered
+    float    proj[16]{};     // ... its projection alone (frame generation's camera)
+    float    prevViewProj[16]{};
+    bool     havePrev{false};
+    vec3_t   origin{}, angles{}, prevOrigin{}, prevAngles{};
+    float    nearUnits{0.f}, farUnits{0.f}; // this frame's projection's planes (SpaceWarp's depth)
 };
 
 struct State
 {
-    bool frameActive{false};   // the eyes (or the flat window's view) collect this frame
-    bool flat{false};          // this frame's view is flat-screen play's window (VR_FlatRenderView), not the eyes
-    bool eyeActive{false};     // between beginEye and endEye, collecting
+    bool frameActive{false}; // the eyes (or the flat window's view) collect this frame
+    bool flat{false};        // this frame's view is flat-screen play's window (VR_FlatRenderView), not the eyes
+    bool eyeActive{false};   // between beginEye and endEye, collecting
     bool resolvedEye{false};
-    int eye{0};
-    int flatEye{flatView};     // the flat view being drawn: flatView + its splitscreen seat
-    unsigned viewsBegun{0};    // this frame's views begun so far (a bit an EyeState): one begun again starts the next frame
-    long frameIndex{0};        // the screen's frames (the eyes', the window's, or all splitscreen tiles' at once)
+    int  eye{0};
+    int  flatEye{flatView}; // the flat view being drawn: flatView + its splitscreen seat
+    unsigned viewsBegun{0}; // this frame's views begun so far (a bit an EyeState): one begun again starts the next frame
+    long     frameIndex{0};   // the screen's frames (the eyes', the window's, or all splitscreen tiles' at once)
     unsigned flatResolves{0}; // the flat window's TAA resolves (flatTaaResolves)
-    int width{0}, height{0};
-    float jitter[2]{};         // this frame's, in pixels
-    float stamp{0.f};
-    GLuint sceneFbo{0}, compositeFbo{0}; // the eye targets' framebuffers, with the motion target attached
-    GLuint attachedScene{0}, attachedComposite{0}, attachedTex{0};
+    int      width{0}, height{0};
+    float    jitter[2]{}; // this frame's, in pixels
+    float    stamp{0.f};
+    GLuint   sceneFbo{0}, compositeFbo{0}; // the eye targets' framebuffers, with the motion target attached
+    GLuint   attachedScene{0}, attachedComposite{0}, attachedTex{0};
     // The eye targets' generation (stereo::eyeTargetsGeneration) the attachment was made for: a remade set (a dynres step,
     // a Render Scale change) may be given back the same framebuffer and texture names, which alone looked unchanged.
     unsigned attachedGeneration{0};
-    GLuint motionTex{0};       // RGBA32F, the eye size (shared by the eyes); RGBA16F for SpaceWarp alone (motionHalf)
+    GLuint   motionTex{0}; // RGBA32F, the eye size (shared by the eyes); RGBA16F for SpaceWarp alone (motionHalf)
     // SpaceWarp alone (no TAA, no debug view): the motion target in half floats. OpenGL ES blends no 32-bit float
     // target without EXT_float_blend, and the engine's opaque draws keep GL_BLEND on (ONE, ZERO); half the bandwidth
     // on the Quest's tiler. Its stamps stay within 1..1000.5 (exact in a half) and its depth test is looser.
-    bool motionHalf{false};
-    GLuint maskTex{0};         // R8
-    GLuint displayTex{0};      // RGBA16F: the debug views
-    int texWidth{0}, texHeight{0};
+    bool     motionHalf{false};
+    GLuint   maskTex{0};    // R8
+    GLuint   displayTex{0}; // RGBA16F: the debug views
+    int      texWidth{0}, texHeight{0};
     EyeState eyes[statsViews]; // the left eye, the right, the flat window's view (flatView; splitscreen: one a seat)
-    GLuint posBuffer{0};       // the alias models' vertices, two halves
-    int posUsed{0};
-    GLuint statsBuffer{0};
-    GLuint zeroUbo{0};
-    GLuint resolveProgram{0}, maskProgram{0}, applyProgram{0};
-    bool failed{false};
-    bool taaWas{false};
-    int debugWas{0};
-    const qmodel_t* worldmodel{nullptr};
+    GLuint   posBuffer{0};     // the alias models' vertices, two halves
+    int      posUsed{0};
+    GLuint   statsBuffer{0};
+    GLuint   zeroUbo{0};
+    GLuint   resolveProgram{0}, maskProgram{0}, applyProgram{0};
+    bool     failed{false};
+    bool     taaWas{false};
+    int      debugWas{0};
+    const qmodel_t*  worldmodel{nullptr};
     za::Vector<Slot> slots;
-    bool writes{false};
-    bool reactive{false};
+    bool             writes{false};
+    bool             reactive{false};
 };
 State state;
 
@@ -437,20 +437,20 @@ struct TemporalBlock // std140: QVR_TEMPORAL_BLOCK (vr_glsl.h)
     float size[4];   // xy 1 / the eye's size
 };
 
-using GetFbAttachmentFn = void(APIENTRY*)(GLenum, GLenum, GLenum, GLint*);
+using GetFbAttachmentFn           = void(APIENTRY*)(GLenum, GLenum, GLenum, GLint*);
 GetFbAttachmentFn getFbAttachment = nullptr; // (vr_temporal_attachcheck's)
-testkit::Tally attachTally;                  // vr_temporal_attachcheck's checks
+testkit::Tally    attachTally;               // vr_temporal_attachcheck's checks
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Helpers
 
-} // namespace (mul4, invert4: vr_temporal.hpp)
+} // namespace
 
 void mul4(const float* a, const float* b, float* out) // out = a * b, column-major (MatrixMultiply's)
 {
-    for(int c = 0; c < 4; c++)
+    for (int c = 0; c < 4; c++)
     {
-        for(int r = 0; r < 4; r++)
+        for (int r = 0; r < 4; r++)
         {
             out[c * 4 + r] = a[0 * 4 + r] * b[c * 4 + 0] + a[1 * 4 + r] * b[c * 4 + 1] + a[2 * 4 + r] * b[c * 4 + 2] +
                              a[3 * 4 + r] * b[c * 4 + 3];
@@ -461,30 +461,46 @@ void mul4(const float* a, const float* b, float* out) // out = a * b, column-maj
 bool invert4(const float* m, float* out)
 {
     float inv[16];
-    inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
-    inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
-    inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
-    inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
-    inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
-    inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
-    inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
-    inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
-    inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
-    inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
-    inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
-    inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
-    inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
-    inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
-    inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
-    inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+    inv[0]  = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] +
+              m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
+    inv[4]  = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] -
+              m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
+    inv[8]  = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] +
+              m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
+    inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] -
+              m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
+    inv[1]  = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] -
+              m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
+    inv[5]  = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] +
+              m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
+    inv[9]  = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] -
+              m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
+    inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] +
+              m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
+    inv[2]  = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] +
+              m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
+    inv[6]  = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] -
+              m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
+    inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] +
+              m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
+    inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] -
+              m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
+    inv[3]  = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] -
+              m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
+    inv[7]  = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] +
+              m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
+    inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] -
+              m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
+    inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] + m[8] * m[1] * m[6] -
+              m[8] * m[2] * m[5];
     const double det = static_cast<double>(m[0]) * inv[0] + static_cast<double>(m[1]) * inv[4] +
                        static_cast<double>(m[2]) * inv[8] + static_cast<double>(m[3]) * inv[12];
-    if(det == 0.0)
+    if (det == 0.0)
     {
         return false;
     }
     const float r = static_cast<float>(1.0 / det);
-    for(int i = 0; i < 16; i++)
+    for (int i = 0; i < 16; i++)
     {
         out[i] = inv[i] * r;
     }
@@ -497,7 +513,7 @@ namespace
 [[nodiscard]] float halton(int index, int base)
 {
     float f = 1.f, r = 0.f;
-    while(index > 0)
+    while (index > 0)
     {
         f /= static_cast<float>(base);
         r += f * static_cast<float>(index % base);
@@ -516,7 +532,7 @@ namespace
 // offscreen view drawn for it (VR_PortalDrawing: no jitter, no motion, no resolve into the view's history).
 [[nodiscard]] bool collecting()
 {
-    if(!state.eyeActive || VR_PortalDrawing())
+    if (!state.eyeActive || VR_PortalDrawing())
     {
         return false;
     }
@@ -528,7 +544,7 @@ namespace
     const GLuint shader = GL_CreateShaderFunc(type);
     VR_GLShaderSource(shader, 1, &source); // (-glescompat: as ES 3.2 GLSL)
     GL_CompileShaderFunc(shader);
-    if(!gfx::compiled(shader, name))
+    if (!gfx::compiled(shader, name))
     {
         GL_DeleteShaderFunc(shader);
         return 0;
@@ -540,14 +556,14 @@ namespace
 {
     const GLuint v = vs ? compile(GL_VERTEX_SHADER, vs, name) : 0;
     const GLuint s = compile(type, source, name);
-    if(!s || (vs && !v))
+    if (!s || (vs && !v))
     {
         // (the stage that compiled not leaked: upscale::buildProgram's way)
-        if(v)
+        if (v)
         {
             GL_DeleteShaderFunc(v);
         }
-        if(s)
+        if (s)
         {
             GL_DeleteShaderFunc(s);
         }
@@ -558,17 +574,17 @@ namespace
 
 [[nodiscard]] bool ensurePrograms()
 {
-    if(state.failed)
+    if (state.failed)
     {
         return false;
     }
-    if(!state.resolveProgram)
+    if (!state.resolveProgram)
     {
         state.resolveProgram = program(nullptr, GL_COMPUTE_SHADER, resolveCs, "vr taa resolve");
-        state.maskProgram = program(nullptr, GL_COMPUTE_SHADER, maskCs, "vr taa mask");
-        state.applyProgram = program(applyVs, GL_FRAGMENT_SHADER, applyFs, "vr taa apply");
-        state.failed = !state.resolveProgram || !state.maskProgram || !state.applyProgram;
-        for(GLuint* p : {&state.resolveProgram, &state.maskProgram, &state.applyProgram})
+        state.maskProgram    = program(nullptr, GL_COMPUTE_SHADER, maskCs, "vr taa mask");
+        state.applyProgram   = program(applyVs, GL_FRAGMENT_SHADER, applyFs, "vr taa apply");
+        state.failed         = !state.resolveProgram || !state.maskProgram || !state.applyProgram;
+        for (GLuint* p : {&state.resolveProgram, &state.maskProgram, &state.applyProgram})
         {
             gfx::ownDeferred(*p, &state.failed);
         }
@@ -594,7 +610,7 @@ GLuint makeTexture(GLenum format, int width, int height, GLint filter, const cha
 
 void deleteTexture(GLuint& tex)
 {
-    if(tex)
+    if (tex)
     {
         GL_DeleteNativeTexture(tex);
         tex = 0;
@@ -603,29 +619,29 @@ void deleteTexture(GLuint& tex)
 
 void releaseHistory(EyeState& e)
 {
-    for(int i = 0; i < 2; i++)
+    for (int i = 0; i < 2; i++)
     {
         deleteTexture(e.history[i]);
         deleteTexture(e.depth[i]);
     }
     e.histWidth = e.histHeight = 0;
-    e.valid = false;
+    e.valid                    = false;
 }
 
 // A view's history at width x height (made again at another size: anew).
 void ensureHistory(EyeState& e, int width, int height)
 {
-    if(e.history[0] && e.histWidth == width && e.histHeight == height)
+    if (e.history[0] && e.histWidth == width && e.histHeight == height)
     {
         return;
     }
     releaseHistory(e);
-    for(int i = 0; i < 2; i++)
+    for (int i = 0; i < 2; i++)
     {
         e.history[i] = makeTexture(GL_RGBA16F, width, height, GL_LINEAR, "taa history");
-        e.depth[i] = makeTexture(GL_R32F, width, height, GL_NEAREST, "taa history depth");
+        e.depth[i]   = makeTexture(GL_R32F, width, height, GL_NEAREST, "taa history depth");
     }
-    e.histWidth = width;
+    e.histWidth  = width;
     e.histHeight = height;
 }
 
@@ -633,7 +649,7 @@ void ensureHistory(EyeState& e, int width, int height)
 // motion target in half floats, no history). The views' histories: ensureHistory.
 void ensureTextures(int width, int height, bool history)
 {
-    if(state.motionTex && state.texWidth == width && state.texHeight == height && (state.maskTex || !history) &&
+    if (state.motionTex && state.texWidth == width && state.texHeight == height && (state.maskTex || !history) &&
         state.motionHalf == !history)
     {
         return;
@@ -642,29 +658,29 @@ void ensureTextures(int width, int height, bool history)
     deleteTexture(state.motionTex);
     deleteTexture(state.maskTex);
     deleteTexture(state.displayTex);
-    for(EyeState& e : state.eyes)
+    for (EyeState& e : state.eyes)
     {
         releaseHistory(e);
     }
     state.motionHalf = !history;
-    state.motionTex = makeTexture(history ? GL_RGBA32F : GL_RGBA16F, width, height, GL_NEAREST, "taa motion");
+    state.motionTex  = makeTexture(history ? GL_RGBA32F : GL_RGBA16F, width, height, GL_NEAREST, "taa motion");
     // (SpaceWarp alone: the motion target, none of TAA's eye-sized history; made with TAA's first frame)
-    if(history)
+    if (history)
     {
-        state.maskTex = makeTexture(VR_GLESImageFormat(GL_R8), width, height, GL_NEAREST, "taa reactive mask");
+        state.maskTex    = makeTexture(VR_GLESImageFormat(GL_R8), width, height, GL_NEAREST, "taa reactive mask");
         state.displayTex = makeTexture(GL_RGBA16F, width, height, GL_NEAREST, "taa debug view");
     }
     {
         const float none[4] = {0.f, 0.f, 0.f, -1.f}; // (no stale stamp can match)
         gfx::clearTexture(state.motionTex, none);
     }
-    state.texWidth = width;
+    state.texWidth  = width;
     state.texHeight = height;
 }
 
 void ensureBuffers()
 {
-    if(!state.posBuffer)
+    if (!state.posBuffer)
     {
         GL_GenBuffersFunc(1, &state.posBuffer);
         GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, state.posBuffer);
@@ -680,7 +696,7 @@ void ensureBuffers()
 
 void bindZeroBlock()
 {
-    if(!state.zeroUbo)
+    if (!state.zeroUbo)
     {
         const TemporalBlock zero{};
         GL_GenBuffersFunc(1, &state.zeroUbo);
@@ -697,23 +713,24 @@ void attach(GLuint tex)
 {
     // (the flat window's targets: windowSamples forgets the attachment when they are made anew; the eyes': their generation)
     const unsigned generation = state.flat ? 0u : stereo::eyeTargetsGeneration();
-    const bool sameSet = state.attachedGeneration == generation;
-    if(sameSet && state.attachedScene == state.sceneFbo && state.attachedComposite == state.compositeFbo &&
+    const bool     sameSet    = state.attachedGeneration == generation;
+    if (sameSet && state.attachedScene == state.sceneFbo && state.attachedComposite == state.compositeFbo &&
         state.attachedTex == tex)
     {
         return;
     }
     const GLuint bound = GL_BoundDrawFramebuffer();
-    const auto set = [](GLuint fbo, GLuint t)
+    const auto   set   = [](GLuint fbo, GLuint t)
     {
-        if(fbo)
+        if (fbo)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
             GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, t, 0);
         }
     };
     // The old framebuffers detached only while they are the same set's: remade, their names may be another set's by now.
-    if(sameSet && state.attachedTex && (state.attachedScene != state.sceneFbo || state.attachedComposite != state.compositeFbo))
+    if (sameSet && state.attachedTex &&
+        (state.attachedScene != state.sceneFbo || state.attachedComposite != state.compositeFbo))
     {
         set(state.attachedScene, 0);
         set(state.attachedComposite, 0);
@@ -721,49 +738,49 @@ void attach(GLuint tex)
     set(state.sceneFbo, tex);
     set(state.compositeFbo, tex);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
-    state.attachedScene = state.sceneFbo;
-    state.attachedComposite = state.compositeFbo;
-    state.attachedTex = tex;
+    state.attachedScene      = state.sceneFbo;
+    state.attachedComposite  = state.compositeFbo;
+    state.attachedTex        = tex;
     state.attachedGeneration = generation;
 }
 
 // The entity's slot this frame (shifting the last frame's into prev); nullptr if the table is full.
 Slot* slotFor(const entity_t* e)
 {
-    if(state.slots.size() != slotTableSize)
+    if (state.slots.size() != slotTableSize)
     {
         state.slots.resize(slotTableSize);
     }
-    const int seat = state.flat ? state.flatEye - flatView : 0;
-    const za::UIntPtrT key = reinterpret_cast<za::UIntPtrT>(e);
-    int i = static_cast<int>((((key >> 4) + static_cast<za::UIntPtrT>(seat)) * 2654435761u) & (slotTableSize - 1));
+    const int          seat = state.flat ? state.flatEye - flatView : 0;
+    const za::UIntPtrT key  = reinterpret_cast<za::UIntPtrT>(e);
+    int   i = static_cast<int>((((key >> 4) + static_cast<za::UIntPtrT>(seat)) * 2654435761u) & (slotTableSize - 1));
     Slot* reuse = nullptr;
-    for(int n = 0; n < slotTableSize; n++, i = (i + 1) & (slotTableSize - 1))
+    for (int n = 0; n < slotTableSize; n++, i = (i + 1) & (slotTableSize - 1))
     {
         Slot& s = state.slots[static_cast<za::SizeT>(i)];
-        if(s.ent == e && s.seat == seat)
+        if (s.ent == e && s.seat == seat)
         {
             return &s;
         }
-        if(!s.ent)
+        if (!s.ent)
         {
             break;
         }
-        if(!reuse && s.frame < state.frameIndex - 1)
+        if (!reuse && s.frame < state.frameIndex - 1)
         {
             reuse = &s;
         }
     }
-    if(!reuse)
+    if (!reuse)
     {
         reuse = &state.slots[static_cast<za::SizeT>(i)];
-        if(reuse->ent)
+        if (reuse->ent)
         {
             return nullptr;
         }
     }
-    *reuse = Slot{};
-    reuse->ent = e;
+    *reuse      = Slot{};
+    reuse->ent  = e;
     reuse->seat = seat;
     return reuse;
 }
@@ -795,7 +812,7 @@ bool flatViewsCollect()
 
 int windowSamples(int samples)
 {
-    if(state.flat) // the window's targets made anew: the motion target attached to the new scene framebuffer next frame
+    if (state.flat) // the window's targets made anew: the motion target attached to the new scene framebuffer next frame
     {
         state.attachedScene = state.attachedComposite = state.attachedTex = 0;
     }
@@ -805,17 +822,17 @@ int windowSamples(int samples)
 const char* msaaOffReason(bool vr)
 {
     constexpr const char* taa = "Off while Temporal Antialiasing (TAA) is on: TAA smooths the edges in its place.";
-    if(vr)
+    if (vr)
     {
         return vr_taa.value != 0.f && vr_stereo_single.value == 0.f ? taa : nullptr; // (wanted(): single-pass keeps MSAA)
     }
-    if(!flatplay::flagGiven())
+    if (!flatplay::flagGiven())
     {
         return nullptr;
     }
     // (DLSS only when it can run (the cheap checks: the targets are made before NGX starts): else Upscaling DLSS acts
     // as FSR and MSAA stays)
-    if(dlss::chosen(false))
+    if (dlss::chosen(false))
     {
         return "Off while Upscaling is DLSS: DLSS smooths the edges in its place.";
     }
@@ -829,7 +846,7 @@ unsigned flatTaaResolves()
 
 FlatViewStats flatViewStats(int seat)
 {
-    if(seat < 0 || seat >= flatViews)
+    if (seat < 0 || seat >= flatViews)
     {
         return {};
     }
@@ -840,100 +857,107 @@ FlatViewStats flatViewStats(int seat)
 namespace
 {
 
-// The frame's views (the eyes, or the flat window's; splitscreen: each seat's tile, `seat`): the targets, the jitter, the
-// models' positions. `flat` the window. `width` x `height` the part of the view drawn, the shared textures made for
+// The frame's views (the eyes, or the flat window's; splitscreen: each seat's tile, `seat`): the targets, the jitter,
+// the models' positions. `flat` the window. `width` x `height` the part of the view drawn, the shared textures made for
 // allocatedWidth x allocatedHeight (the eyes' under dynamic resolution: its ceiling, as their targets; splitscreen's
 // tiles: the window's scene; the same otherwise). A view begun twice: the next frame (the tiles share one: the same
 // jitter, the models' positions kept apart by seat).
-void begin(unsigned sceneFbo, unsigned compositeFbo, int width, int height, int allocatedWidth, int allocatedHeight, int samples,
-    bool flat, int seat = 0)
+void begin(unsigned sceneFbo,
+           unsigned compositeFbo,
+           int      width,
+           int      height,
+           int      allocatedWidth,
+           int      allocatedHeight,
+           int      samples,
+           bool     flat,
+           int      seat = 0)
 {
-    const int first = flat ? flatView + za::clamp(seat, 0, flatViews - 1) : 0;
-    const unsigned bit = 1u << first;
-    const bool newFrame = !state.viewsBegun || (state.viewsBegun & bit) != 0;
-    if(newFrame)
+    const int      first    = flat ? flatView + za::clamp(seat, 0, flatViews - 1) : 0;
+    const unsigned bit      = 1u << first;
+    const bool     newFrame = !state.viewsBegun || (state.viewsBegun & bit) != 0;
+    if (newFrame)
     {
         state.frameIndex++;
         state.viewsBegun = 0;
     }
     state.viewsBegun |= bit;
-    state.flatEye = flat ? first : flatView;
-    state.sceneFbo = sceneFbo;
+    state.flatEye      = flat ? first : flatView;
+    state.sceneFbo     = sceneFbo;
     state.compositeFbo = compositeFbo;
-    state.flat = flat;
+    state.flat         = flat;
     const bool want = (flat ? flatWanted() : wanted()) && samples <= 1 && width > 0 && height > 0 && ensurePrograms();
-    if(!want)
+    if (!want)
     {
-        if(state.frameActive || state.attachedTex)
+        if (state.frameActive || state.attachedTex)
         {
             attach(0);
         }
         state.frameActive = false;
         return;
     }
-    if(cl.worldmodel != state.worldmodel) // a new map: no entity's previous frame, no history
+    if (cl.worldmodel != state.worldmodel) // a new map: no entity's previous frame, no history
     {
         state.worldmodel = cl.worldmodel;
         state.slots.clear();
-        for(EyeState& e : state.eyes)
+        for (EyeState& e : state.eyes)
         {
-            e.valid = false;
+            e.valid    = false;
             e.havePrev = false;
         }
     }
     const bool taa = taaOn();
-    if(taa != state.taaWas || static_cast<int>(vr_temporal_debug.value) != state.debugWas)
+    if (taa != state.taaWas || static_cast<int>(vr_temporal_debug.value) != state.debugWas)
     {
-        for(EyeState& e : state.eyes)
+        for (EyeState& e : state.eyes)
         {
             e.valid = false;
         }
-        state.taaWas = taa;
+        state.taaWas   = taa;
         state.debugWas = static_cast<int>(vr_temporal_debug.value);
     }
     const bool history = taa || vr_temporal_debug.value != 0.f;
     ensureTextures(allocatedWidth, allocatedHeight, history);
     ensureBuffers();
     attach(state.motionTex);
-    for(int v = first; v < (flat ? first + 1 : flatView); v++)
+    for (int v = first; v < (flat ? first + 1 : flatView); v++)
     {
         EyeState& e = state.eyes[v];
-        if(history) // (the eyes' at the allocated size, as their targets; a flat view's at its own: a tile's)
+        if (history) // (the eyes' at the allocated size, as their targets; a flat view's at its own: a tile's)
         {
             ensureHistory(e, flat ? width : allocatedWidth, flat ? height : allocatedHeight);
         }
-        if(width != e.drawnWidth || height != e.drawnHeight)
+        if (width != e.drawnWidth || height != e.drawnHeight)
         {
             // Another size drawn (a dynres step: its textures are not made again, as they were with the eye targets at
             // each step): no history, as then (the previous frame's is another size's).
             e.valid = false;
         }
-        e.drawnWidth = width;
+        e.drawnWidth  = width;
         e.drawnHeight = height;
     }
-    state.width = width;
-    state.height = height;
+    state.width       = width;
+    state.height      = height;
     state.frameActive = true;
 
     // Halton (2, 3), 8 phases, centred: the same offset in both eyes (TEMPORAL.md 6); only with TAA resolving
     // (flat DLSS: 8 x (display/render)^2 phases, NVIDIA's guidance: every render pixel's spread over the output's)
     const int phases = flat && dlss::active() ? dlss::jitterPhases() : 8;
-    const int phase = static_cast<int>(state.frameIndex % phases) + 1;
-    state.jitter[0] = taa ? halton(phase, 2) - 0.5f : 0.f;
-    state.jitter[1] = taa ? halton(phase, 3) - 0.5f : 0.f;
+    const int phase  = static_cast<int>(state.frameIndex % phases) + 1;
+    state.jitter[0]  = taa ? halton(phase, 2) - 0.5f : 0.f;
+    state.jitter[1]  = taa ? halton(phase, 3) - 0.5f : 0.f;
 
     // The models' positions: this frame's half written, the other read; last frame's writes visible (the tiles of one
     // frame: one after another in this frame's half)
     GL_MemoryBarrierFunc(GL_SHADER_STORAGE_BARRIER_BIT);
-    if(newFrame)
+    if (newFrame)
     {
         state.posUsed = 0;
     }
     const GLsizeiptr half = static_cast<GLsizeiptr>(vertsPerHalf) * 16;
-    const int cur = static_cast<int>(state.frameIndex & 1);
+    const int        cur  = static_cast<int>(state.frameIndex & 1);
     GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 13, state.posBuffer, cur * half, half);
     GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 14, state.posBuffer, (cur ^ 1) * half, half);
-    if(newFrame && vr_temporal_debug.value == 3.f)
+    if (newFrame && vr_temporal_debug.value == 3.f)
     {
         const za::U32 zero[statsViews * 4] = {};
         GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, state.statsBuffer);
@@ -951,15 +975,15 @@ void beginFrame(unsigned sceneFbo, unsigned compositeFbo, const stereo::ViewSize
 
 void beginEye(int eye)
 {
-    state.eye = eye;
-    state.eyeActive = state.frameActive;
+    state.eye         = eye;
+    state.eyeActive   = state.frameActive;
     state.resolvedEye = false;
 }
 
 void endEye()
 {
     state.eyeActive = false;
-    state.writes = false;
+    state.writes    = false;
     bindZeroBlock(); // the spectator camera, the window: no motion vectors
 }
 
@@ -970,7 +994,7 @@ void registerCommands()
     constexpr auto remakeWindow = [](cvar_t*)
     {
         const int samples = Q_nextPow2(static_cast<int>(q_max(1.f, vid_fsaa.value)));
-        if(host_initialized && flatplay::flagGiven() && framebufs.scene.fbo &&
+        if (host_initialized && flatplay::flagGiven() && framebufs.scene.fbo &&
             q_min(windowSamples(samples), framebufs.max_samples) != framebufs.scene.samples)
         {
             GL_DeleteFrameBuffers();
@@ -979,90 +1003,103 @@ void registerCommands()
     };
     Cvar_SetCallback(&vr_flat_taa, remakeWindow);
     Cvar_SetCallback(&vr_flat_upscale, remakeWindow);
-    dlss::registerCommands(); // vr_dlss_stats, vr_dlss_test (vr_dlss.cpp)
+    dlss::registerCommands();         // vr_dlss_stats, vr_dlss_test (vr_dlss.cpp)
     splitupscale::registerCommands(); // vr_split_upscale_test (vr_splitupscale_test.cpp)
     Cmd_AddCommand("vr_temporal_error",
-        []
+                   []
+    {
+        if (!state.statsBuffer)
         {
-            if(!state.statsBuffer)
+            Con_Printf("vr_temporal_error: no data (vr_temporal_debug 3 in the headset first)\n");
+            return;
+        }
+        za::U32 stats[statsViews * 4] = {};
+        GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, state.statsBuffer);
+        const bool read = gfx::readBuffer(GL_SHADER_STORAGE_BUFFER, 0, sizeof(stats), stats);
+        GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+        if (!read)
+        {
+            Con_Printf("vr_temporal_error: the statistics could not be read back\n");
+            return;
+        }
+        for (int eye = state.flat ? flatView : 0; eye < (state.flat ? statsViews : 2); eye++)
+        {
+            const za::U32* s = stats + eye * 4;
+            const double   n = s[2] > 0 ? static_cast<double>(s[2]) : 1.0;
+            if (state.flat && eye > flatView && s[2] == 0)
             {
-                Con_Printf("vr_temporal_error: no data (vr_temporal_debug 3 in the headset first)\n");
-                return;
+                continue; // (splitscreen's other seats: only those drawn)
             }
-            za::U32 stats[statsViews * 4] = {};
-            GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, state.statsBuffer);
-            const bool read = gfx::readBuffer(GL_SHADER_STORAGE_BUFFER, 0, sizeof(stats), stats);
-            GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-            if(!read)
-            {
-                Con_Printf("vr_temporal_error: the statistics could not be read back\n");
-                return;
-            }
-            for(int eye = state.flat ? flatView : 0; eye < (state.flat ? statsViews : 2); eye++)
-            {
-                const za::U32* s = stats + eye * 4;
-                const double n = s[2] > 0 ? static_cast<double>(s[2]) : 1.0;
-                if(state.flat && eye > flatView && s[2] == 0)
-                {
-                    continue; // (splitscreen's other seats: only those drawn)
-                }
-                Con_Printf("vr_temporal_error %s: reprojected %.3f, not reprojected %.3f (mean |luma| 0-255), %u pixels, "
-                           "%.1f%% of the eye\n",
-                    eye == 0 ? "L" : eye == 1 ? "R" : eye == flatView ? "flat" : va("flat seat %d", eye - flatView + 1),
-                    s[0] / (4.0 * n), s[1] / (4.0 * n), s[2],
-                    100.0 * s[2] / q_max(1.0, static_cast<double>(state.width) * state.height));
-            }
-        });
+            Con_Printf(
+                "vr_temporal_error %s: reprojected %.3f, not reprojected %.3f (mean |luma| 0-255), %u pixels, "
+                "%.1f%% of the eye\n",
+                eye == 0          ? "L"
+                : eye == 1        ? "R"
+                : eye == flatView ? "flat"
+                                  : va("flat seat %d", eye - flatView + 1),
+                s[0] / (4.0 * n),
+                s[1] / (4.0 * n),
+                s[2],
+                100.0 * s[2] / q_max(1.0, static_cast<double>(state.width) * state.height));
+        }
+    });
     // vr_temporal_attachcheck <label> | end: the motion target is colour attachment 1 of this frame's scene and composite
     // framebuffers, as GL says (not attach()'s cache, which a remade set given back the same names once fooled: a
     // dynres step's or a Render Scale change's remake left the new framebuffers without it). "taa_attach: PASS|FAIL
     // <label>: ..." a check; `end` the verdict "taa_attach: N passed, M failed". Tests: Misc/quakevr/taa_attach_test.sh.
     Cmd_AddCommand("vr_temporal_attachcheck",
-        []
+                   []
+    {
+        const char* label = Cmd_Argc() > 1 ? Cmd_Argv(1) : "now";
+        if (!ZA_STRCMP(label, "end"))
         {
-            const char* label = Cmd_Argc() > 1 ? Cmd_Argv(1) : "now";
-            if(!ZA_STRCMP(label, "end"))
+            attachTally.verdict("taa_attach");
+            attachTally.reset();
+            return;
+        }
+        if (!getFbAttachment)
+        {
+            getFbAttachment = reinterpret_cast<GetFbAttachmentFn>(
+                SDL_GL_GetProcAddress("glGetFramebufferAttachmentParameteriv"));
+        }
+        if (!state.frameActive || !state.motionTex || !state.sceneFbo || !getFbAttachment)
+        {
+            attachTally.check(false, "taa_attach", va("%s: TAA not drawing (vr_taa 1, the eyes drawn, no MSAA)", label));
+            return;
+        }
+        const GLuint bound    = GL_BoundDrawFramebuffer();
+        const auto   attached = [](GLuint fbo) -> GLint
+        {
+            GLint type = GL_NONE; // (one a line: Cmd_AddCommand is a macro, a comma splits its arguments)
+            GLint name = 0;
+            GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+            getFbAttachment(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE, &type);
+            if (type == GL_TEXTURE)
             {
-                attachTally.verdict("taa_attach");
-                attachTally.reset();
-                return;
+                getFbAttachment(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME, &name);
             }
-            if(!getFbAttachment)
-            {
-                getFbAttachment = reinterpret_cast<GetFbAttachmentFn>(
-                    SDL_GL_GetProcAddress("glGetFramebufferAttachmentParameteriv"));
-            }
-            if(!state.frameActive || !state.motionTex || !state.sceneFbo || !getFbAttachment)
-            {
-                attachTally.check(false, "taa_attach", va("%s: TAA not drawing (vr_taa 1, the eyes drawn, no MSAA)", label));
-                return;
-            }
-            const GLuint bound = GL_BoundDrawFramebuffer();
-            const auto attached = [](GLuint fbo) -> GLint
-            {
-                GLint type = GL_NONE; // (one a line: Cmd_AddCommand is a macro, a comma splits its arguments)
-                GLint name = 0;
-                GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
-                getFbAttachment(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE, &type);
-                if(type == GL_TEXTURE)
-                {
-                    getFbAttachment(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME, &name);
-                }
-                return type == GL_TEXTURE ? name : 0;
-            };
-            const GLint scene = attached(state.sceneFbo);
-            const GLint composite = state.compositeFbo ? attached(state.compositeFbo) : -1;
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
-            const GLint want = static_cast<GLint>(state.motionTex);
-            const bool ok = scene == want && (!state.compositeFbo || composite == want);
-            const char* what = va("%s: %dx%d, scene fbo %u has %d, composite fbo %u has %d, the motion target is %d", label,
-                state.width, state.height, state.sceneFbo, scene, state.compositeFbo, composite, want);
-            if(ok)
-            {
-                Con_Printf("taa_attach: PASS %s\n", what);
-            }
-            attachTally.check(ok, "taa_attach", what);
-        });
+            return type == GL_TEXTURE ? name : 0;
+        };
+        const GLint scene     = attached(state.sceneFbo);
+        const GLint composite = state.compositeFbo ? attached(state.compositeFbo) : -1;
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
+        const GLint want = static_cast<GLint>(state.motionTex);
+        const bool  ok   = scene == want && (!state.compositeFbo || composite == want);
+        const char* what = va("%s: %dx%d, scene fbo %u has %d, composite fbo %u has %d, the motion target is %d",
+                              label,
+                              state.width,
+                              state.height,
+                              state.sceneFbo,
+                              scene,
+                              state.compositeFbo,
+                              composite,
+                              want);
+        if (ok)
+        {
+            Con_Printf("taa_attach: PASS %s\n", what);
+        }
+        attachTally.check(ok, "taa_attach", what);
+    });
 }
 
 
@@ -1074,21 +1111,21 @@ void precompilePrograms()
 
 void releaseTargets()
 {
-    if(state.flat)
+    if (state.flat)
     {
         return; // (flatscreen play's window holds them: not VR's)
     }
     deleteTexture(state.motionTex);
     deleteTexture(state.maskTex);
     deleteTexture(state.displayTex);
-    for(EyeState& e : state.eyes)
+    for (EyeState& e : state.eyes)
     {
         releaseHistory(e);
     }
     state.texWidth = state.texHeight = 0;
     state.attachedScene = state.attachedComposite = state.attachedTex = 0;
     state.sceneFbo = state.compositeFbo = 0;
-    state.frameActive = false;
+    state.frameActive                   = false;
 }
 
 } // namespace qvr::temporal
@@ -1100,7 +1137,7 @@ using temporal::state;
 // vectors' block for the shaders (the previous frame's view-projection).
 extern "C" void VR_TemporalProjection(float proj[16], const float view[16])
 {
-    if(!temporal::collecting())
+    if (!temporal::collecting())
     {
         temporal::bindZeroBlock();
         return;
@@ -1111,14 +1148,14 @@ extern "C" void VR_TemporalProjection(float proj[16], const float view[16])
     { // the planes from the depth terms (R_ViewMatrices: GL_FrustumMatrix, VR_OverrideProjection's near)
         const float a = proj[0 * 4 + 2], b = proj[3 * 4 + 2];
         e.nearUnits = gl_clipcontrol_able ? b / (1.f - a) : -b / (a + 1.f);
-        e.farUnits = gl_clipcontrol_able ? -b / a : -b / (a - 1.f);
+        e.farUnits  = gl_clipcontrol_able ? -b / a : -b / (a - 1.f);
     }
     VectorCopy(r_refdef.vieworg, e.origin);
     VectorCopy(r_refdef.viewangles, e.angles);
 
     const float dx = 2.f * state.jitter[0] / static_cast<float>(state.width);
     const float dy = 2.f * state.jitter[1] / static_cast<float>(state.height);
-    for(int c = 0; c < 4; c++) // clip xy += offset * clip w
+    for (int c = 0; c < 4; c++) // clip xy += offset * clip w
     {
         proj[c * 4 + 0] += dx * proj[c * 4 + 3];
         proj[c * 4 + 1] += dy * proj[c * 4 + 3];
@@ -1135,11 +1172,11 @@ extern "C" void VR_TemporalProjection(float proj[16], const float view[16])
     block.jitter[1] = state.jitter[1] / static_cast<float>(state.height);
     block.jitter[2] = state.stamp;
     block.jitter[3] = 1.f;
-    block.size[0] = 1.f / static_cast<float>(state.width);
-    block.size[1] = 1.f / static_cast<float>(state.height);
-    block.size[2] = static_cast<float>(state.width);
-    block.size[3] = static_cast<float>(state.height);
-    GLuint buf;
+    block.size[0]   = 1.f / static_cast<float>(state.width);
+    block.size[1]   = 1.f / static_cast<float>(state.height);
+    block.size[2]   = static_cast<float>(state.width);
+    block.size[3]   = static_cast<float>(state.height);
+    GLuint  buf;
     GLbyte* ofs;
     GL_Upload(GL_UNIFORM_BUFFER, &block, sizeof(block), &buf, &ofs);
     GL_BindBufferRange(GL_UNIFORM_BUFFER, 7, buf, reinterpret_cast<GLintptr>(ofs), sizeof(block));
@@ -1150,21 +1187,22 @@ extern "C" void VR_TemporalAliasMotion(const entity_t* e, int totalverts, int st
 {
     out[0] = out[1] = -1;
     out[2] = out[3] = 0;
-    if(!state.frameActive || !standard || !e || totalverts <= 0)
+    if (!state.frameActive || !standard || !e || totalverts <= 0)
     {
         return;
     }
     temporal::Slot* s = temporal::slotFor(e);
-    if(!s)
+    if (!s)
     {
         return;
     }
-    if(s->frame != state.frameIndex)
+    if (s->frame != state.frameIndex)
     {
-        const bool continues = s->frame == state.frameIndex - 1 && s->model == e->model && s->verts == totalverts && s->base >= 0;
-        s->prevBase = continues ? s->base : -1;
-        s->base = -1;
-        if(state.posUsed + totalverts <= temporal::vertsPerHalf)
+        const bool continues = s->frame == state.frameIndex - 1 && s->model == e->model && s->verts == totalverts &&
+                               s->base >= 0;
+        s->prevBase          = continues ? s->base : -1;
+        s->base              = -1;
+        if (state.posUsed + totalverts <= temporal::vertsPerHalf)
         {
             s->base = state.posUsed;
             state.posUsed += totalverts;
@@ -1181,16 +1219,16 @@ extern "C" void VR_TemporalAliasMotion(const entity_t* e, int totalverts, int st
 extern "C" void VR_TemporalBrushPrev(const entity_t* e, const float world[12], float prev[12])
 {
     ZA_MEMCPY(prev, world, 12 * sizeof(float));
-    if(!state.frameActive || !e || e == &cl_entities[0])
+    if (!state.frameActive || !e || e == &cl_entities[0])
     {
         return;
     }
     temporal::Slot* s = temporal::slotFor(e);
-    if(!s)
+    if (!s)
     {
         return;
     }
-    if(s->frame != state.frameIndex)
+    if (s->frame != state.frameIndex)
     {
         const bool continues = s->frame == state.frameIndex - 1 && s->model == e->model;
         ZA_MEMCPY(s->prev, continues ? s->mat : world, sizeof(s->prev));
@@ -1205,12 +1243,12 @@ extern "C" void VR_TemporalBrushPrev(const entity_t* e, const float world[12], f
 extern "C" void VR_TemporalMotionWrites(int on)
 {
     const bool want = on && state.eyeActive;
-    if(want == state.writes)
+    if (want == state.writes)
     {
         return;
     }
     const GLuint bound = GL_BoundDrawFramebuffer();
-    if(want && (!bound || (bound != state.sceneFbo && bound != state.compositeFbo))) // (the flat window has no composite's)
+    if (want && (!bound || (bound != state.sceneFbo && bound != state.compositeFbo))) // (the flat window has no composite's)
     {
         return;
     }
@@ -1224,12 +1262,12 @@ namespace qvr::temporal
 
 bool beginOwnMotion()
 {
-    if(!state.eyeActive || state.writes)
+    if (!state.eyeActive || state.writes)
     {
         return false;
     }
     const GLuint bound = GL_BoundDrawFramebuffer();
-    if(!bound || (bound != state.sceneFbo && bound != state.compositeFbo))
+    if (!bound || (bound != state.sceneFbo && bound != state.compositeFbo))
     {
         return false;
     }
@@ -1249,11 +1287,11 @@ void endOwnMotion()
 // The draws that follow (VR particles, heat haze) mark their pixels reactive: stencil bit 4.
 extern "C" void VR_TemporalReactive(int on)
 {
-    if(!state.eyeActive)
+    if (!state.eyeActive)
     {
         return;
     }
-    if(on)
+    if (on)
     {
         glEnable(GL_STENCIL_TEST);
         glStencilMask(4);
@@ -1272,7 +1310,7 @@ extern "C" void VR_TemporalReactive(int on)
 // R_RenderView, after the scene: the eye's temporal pass (TAA, or a debug view) into its scene colour.
 extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
 {
-    if(state.resolvedEye || !temporal::collecting())
+    if (state.resolvedEye || !temporal::collecting())
     {
         return;
     }
@@ -1285,21 +1323,21 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
     // rather than a ghost of the old view (TEMPORAL.md 12, question 6: the conservative answer)
     // (the jump alone: SpaceWarp's skipped frame; TAA's history also restarts when it has none)
     bool jump = e.frame != state.frameIndex - 1 || !e.havePrev;
-    if(!jump)
+    if (!jump)
     {
         vec3_t d;
         VectorSubtract(e.origin, e.prevOrigin, d);
         float turn = 0.f;
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             float a = za::abs(e.angles[i] - e.prevAngles[i]);
-            a = a > 180.f ? 360.f - a : a;
-            turn = q_max(turn, a);
+            a       = a > 180.f ? 360.f - a : a;
+            turn    = q_max(turn, a);
         }
         jump = VectorLength(d) > 40.f || turn > 25.f;
     }
     const bool reset = !e.valid || jump;
-    if(state.flat)
+    if (state.flat)
     {
         e.resolves++;
         // (DLSS keeps its own history: only a jump restarts it; the TAA's also when it has none)
@@ -1307,31 +1345,31 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
     }
 
     float inv[16];
-    if(!temporal::invert4(e.viewProj, inv))
+    if (!temporal::invert4(e.viewProj, inv))
     {
         return;
     }
-    if(spacewarp::frameOn()) // (vr_spacewarp.cpp: the eye's motion vectors and depth for the runtime)
+    if (spacewarp::frameOn()) // (vr_spacewarp.cpp: the eye's motion vectors and depth for the runtime)
     {
         spacewarp::EyeInputs in;
-        in.eye = state.eye;
-        in.depthTex = depth;
-        in.motionTex = state.motionTex;
-        in.invViewProj = inv;
+        in.eye          = state.eye;
+        in.depthTex     = depth;
+        in.motionTex    = state.motionTex;
+        in.invViewProj  = inv;
         in.prevViewProj = e.havePrev ? e.prevViewProj : e.viewProj;
-        in.stamp = state.stamp;
-        in.drawnWidth = state.width;
-        in.drawnHeight = state.height;
-        in.nearUnits = e.nearUnits;
-        in.farUnits = e.farUnits;
-        in.reversed = gl_clipcontrol_able;
-        in.jump = jump;
-        in.halfMotion = state.motionHalf;
-        in.origin = e.origin;
-        in.angles = e.angles;
+        in.stamp        = state.stamp;
+        in.drawnWidth   = state.width;
+        in.drawnHeight  = state.height;
+        in.nearUnits    = e.nearUnits;
+        in.farUnits     = e.farUnits;
+        in.reversed     = gl_clipcontrol_able;
+        in.jump         = jump;
+        in.halfMotion   = state.motionHalf;
+        in.origin       = e.origin;
+        in.angles       = e.angles;
         spacewarp::eyePass(in);
     }
-    if(!state.maskTex || (!temporal::taaOn() && vr_temporal_debug.value == 0.f)) // (SpaceWarp alone)
+    if (!state.maskTex || (!temporal::taaOn() && vr_temporal_debug.value == 0.f)) // (SpaceWarp alone)
     {
         e.valid = false;
         e.frame = state.frameIndex;
@@ -1341,10 +1379,11 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
         VectorCopy(e.angles, e.prevAngles);
         return;
     }
-    const int mode = static_cast<int>(za::clamp(vr_temporal_debug.value, 0.f, 3.f));
-    const int prev = e.cur;
-    const int next = e.cur ^ 1;
-    const GLuint groupsX = static_cast<GLuint>((state.width + 15) / 16), groupsY = static_cast<GLuint>((state.height + 15) / 16);
+    const int    mode    = static_cast<int>(za::clamp(vr_temporal_debug.value, 0.f, 3.f));
+    const int    prev    = e.cur;
+    const int    next    = e.cur ^ 1;
+    const GLuint groupsX = static_cast<GLuint>((state.width + 15) / 16),
+                 groupsY = static_cast<GLuint>((state.height + 15) / 16);
 
     { // the reactive mask from the stencil
         QVR_GPU_PROFILE("taa mask");
@@ -1357,15 +1396,33 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
         GL_MemoryBarrierFunc(GL_TEXTURE_FETCH_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
     }
 
-    // Flat DLSS resolves in the TAA's place, the same inputs (vr_dlss.cpp): its result in the scene at the window view's
-    // size; the TAA's history restarts if it takes over again. (A failure: the TAA resolves this frame.)
-    if(state.flat && mode == 0 && dlss::active())
+    // Flat DLSS resolves in the TAA's place, the same inputs (vr_dlss.cpp): its result in the scene at the window
+    // view's size; the TAA's history restarts if it takes over again. (A failure: the TAA resolves this frame.)
+    if (state.flat && mode == 0 && dlss::active())
     {
         QVR_GPU_PROFILE("dlss");
-        const dlss::Inputs in{fbo, color, depth, state.motionTex, state.maskTex, state.width, state.height, state.jitter[0],
-            state.jitter[1], jump, gl_clipcontrol_able != 0, e.proj, e.viewProj, e.havePrev ? e.prevViewProj : e.viewProj,
-            e.origin, e.angles, e.nearUnits, e.farUnits, state.eye - temporal::flatView}; // (jump: DLSS keeps its own history; e.valid is the TAA's; the view: the seat's own feature)
-        if(dlss::evaluate(in))
+        const dlss::Inputs
+            in{fbo,
+               color,
+               depth,
+               state.motionTex,
+               state.maskTex,
+               state.width,
+               state.height,
+               state.jitter[0],
+               state.jitter[1],
+               jump,
+               gl_clipcontrol_able != 0,
+               e.proj,
+               e.viewProj,
+               e.havePrev ? e.prevViewProj : e.viewProj,
+               e.origin,
+               e.angles,
+               e.nearUnits,
+               e.farUnits,
+               state.eye -
+                   temporal::flatView}; // (jump: DLSS keeps its own history; e.valid is the TAA's; the view: the seat's own feature)
+        if (dlss::evaluate(in))
         {
             e.valid = false;
             e.frame = state.frameIndex;
@@ -1393,15 +1450,22 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
         GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 15, state.statsBuffer, 0, temporal::statsViews * 4 * 4);
         GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, inv);
         GL_UniformMatrix4fvFunc(1, 1, GL_FALSE, e.prevViewProj);
-        GL_Uniform4fFunc(2, state.jitter[0] / static_cast<float>(state.width), state.jitter[1] / static_cast<float>(state.height),
-            state.stamp, gl_clipcontrol_able ? 1.f : 0.f);
-        GL_Uniform4fFunc(3, za::clamp(vr_taa_blend.value, 0.01f, 1.f), za::clamp(vr_taa_clip.value, 0.25f, 4.f),
-            za::clamp(vr_taa_reactive.value, 0.f, 1.f), reset ? 1.f : 0.f);
+        GL_Uniform4fFunc(2,
+                         state.jitter[0] / static_cast<float>(state.width),
+                         state.jitter[1] / static_cast<float>(state.height),
+                         state.stamp,
+                         gl_clipcontrol_able ? 1.f : 0.f);
+        GL_Uniform4fFunc(3,
+                         za::clamp(vr_taa_blend.value, 0.01f, 1.f),
+                         za::clamp(vr_taa_clip.value, 0.25f, 4.f),
+                         za::clamp(vr_taa_reactive.value, 0.f, 1.f),
+                         reset ? 1.f : 0.f);
         GL_Uniform1iFunc(4, mode);
         GL_Uniform1iFunc(5, state.eye);
         GL_Uniform2fFunc(6, static_cast<float>(state.width), static_cast<float>(state.height));
         GL_DispatchComputeFunc(groupsX, groupsY, 1);
-        GL_MemoryBarrierFunc(GL_TEXTURE_FETCH_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_SHADER_STORAGE_BARRIER_BIT);
+        GL_MemoryBarrierFunc(
+            GL_TEXTURE_FETCH_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_SHADER_STORAGE_BARRIER_BIT);
     }
 
     { // into the scene
@@ -1416,7 +1480,7 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
 
-    e.cur = next;
+    e.cur   = next;
     e.valid = true;
     e.frame = state.frameIndex;
     ZA_MEMCPY(e.prevViewProj, e.viewProj, sizeof(e.prevViewProj));
@@ -1426,25 +1490,25 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
 }
 
 // SCR_UpdateScreen, no eyes drawn: the window's view, with flat-screen play's TAA (vr_flat_taa) the eyes' way: the same
-// jitter, motion vectors, reactive mask, resolve (before the warp, the flat look's bloom and tone curve) and sharpening,
-// as a third view (flatView) in the window's own scene target, the scene's corner the view (vr_flat_render_scale's). The visor,
-// the crosshair and the 2D are drawn after the resolve, never jittered or kept.
+// jitter, motion vectors, reactive mask, resolve (before the warp, the flat look's bloom and tone curve) and
+// sharpening, as a third view (flatView) in the window's own scene target, the scene's corner the view
+// (vr_flat_render_scale's). The visor, the crosshair and the 2D are drawn after the resolve, never jittered or kept.
 extern "C" void VR_FlatRenderView()
 {
-    dlss::frameBegin(); // (vr_dlss.cpp: nothing of DLSS's in this frame's view yet)
-    if(temporal::flatWanted() || state.flat) // (once more after it is turned off: the motion target detached)
+    dlss::frameBegin();                       // (vr_dlss.cpp: nothing of DLSS's in this frame's view yet)
+    if (temporal::flatWanted() || state.flat) // (once more after it is turned off: the motion target detached)
     {
         int w = 0, h = 0;
         R_SceneDrawnSize(&w, &h); // (its textures the view's size)
         // Splitscreen's tiles (splitdlss): each seat its own view and history; the shared textures the window scene's
         // size (every tile drawn in its corner), not made again tile by tile
         const bool tiles = SCR_SeatsDrawn() > 1;
-        const int aw = tiles && framebufs.scene_width > 0 ? q_max(w, framebufs.scene_width) : w;
-        const int ah = tiles && framebufs.scene_height > 0 ? q_max(h, framebufs.scene_height) : h;
+        const int  aw    = tiles && framebufs.scene_width > 0 ? q_max(w, framebufs.scene_width) : w;
+        const int  ah    = tiles && framebufs.scene_height > 0 ? q_max(h, framebufs.scene_height) : h;
         temporal::begin(framebufs.scene.fbo, 0, w, h, aw, ah, framebufs.scene.samples, true, tiles ? CL_SeatIndex() : 0);
         state.flat = state.frameActive;
     }
-    if(!state.flat)
+    if (!state.flat)
     {
         V_RenderView();
         return;

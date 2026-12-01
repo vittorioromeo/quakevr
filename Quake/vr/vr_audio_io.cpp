@@ -35,7 +35,7 @@ struct DerivedSound
 {
     const char* name;
     const char* source;
-    float rate;
+    float       rate;
 };
 
 constexpr DerivedSound derivedSounds[] = {
@@ -49,9 +49,9 @@ constexpr DerivedSound derivedSounds[] = {
 
 extern "C" const char* VR_SndDerived(const char* name, float* rate)
 {
-    for(const DerivedSound& d : derivedSounds)
+    for (const DerivedSound& d : derivedSounds)
     {
-        if(!ZA_STRCMP(d.name, name))
+        if (!ZA_STRCMP(d.name, name))
         {
             *rate = d.rate;
             return d.source;
@@ -77,11 +77,14 @@ namespace
 // same one): made at the first sound of the rate, kept. A table: 256 phases of 2 x half taps.
 struct BandLimitTables
 {
-    za::Vector<int> fracsteps;
-    za::Vector<int> halves;
+    za::Vector<int>       fracsteps;
+    za::Vector<int>       halves;
     za::Vector<za::SizeT> offsets; // into rows
-    za::Vector<float> rows;
-    auto members() { return mem::list(fracsteps, halves, offsets, rows); }
+    za::Vector<float>     rows;
+    auto                  members()
+    {
+        return mem::list(fracsteps, halves, offsets, rows);
+    }
 };
 mem::Cache<BandLimitTables> bandLimitTables{"spatial audio band-limiting", mem::Never};
 
@@ -91,41 +94,45 @@ constexpr int bandLimitPhases = 256;
 const float* bandLimitTable(int fracstep, int& half)
 {
     BandLimitTables& t = bandLimitTables;
-    for(za::SizeT k = 0; k < t.fracsteps.size(); k++)
+    for (za::SizeT k = 0; k < t.fracsteps.size(); k++)
     {
-        if(t.fracsteps[k] == fracstep)
+        if (t.fracsteps[k] == fracstep)
         {
             half = t.halves[k];
             return t.rows.data() + t.offsets[k];
         }
     }
-    constexpr double pi = 3.14159265358979;
-    constexpr int phases = bandLimitPhases;
-    const double ratio = fracstep / 256.0;                     // the sound's samples an output sample
-    const double cutoff = 0.475 / za::max(1.0, ratio);         // cycles a sample of the sound
-    half = static_cast<int>(za::ceil(15.2 / cutoff));          // samples of the sound each side
-    const int taps = 2 * half;
-    const za::SizeT offset = t.rows.size();
+    constexpr double pi     = 3.14159265358979;
+    constexpr int    phases = bandLimitPhases;
+    const double     ratio  = fracstep / 256.0;                          // the sound's samples an output sample
+    const double     cutoff = 0.475 / za::max(1.0, ratio);               // cycles a sample of the sound
+    half                    = static_cast<int>(za::ceil(15.2 / cutoff)); // samples of the sound each side
+    const int       taps    = 2 * half;
+    const za::SizeT offset  = t.rows.size();
     t.rows.resize(offset + static_cast<za::SizeT>(phases) * taps, 0.f);
-    const int h = half;
-    float* table = t.rows.data() + offset;
+    const int h     = half;
+    float*    table = t.rows.data() + offset;
     // (Each phase on its own: the pool's threads share them.)
-    jobs::parallelFor(audioTaps, static_cast<za::SizeT>(phases), 16, [&](za::SizeT begin, za::SizeT end) {
-        for(za::SizeT pp = begin; pp < end; pp++)
+    jobs::parallelFor(audioTaps,
+                      static_cast<za::SizeT>(phases),
+                      16,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (za::SizeT pp = begin; pp < end; pp++)
         {
-            const int p = static_cast<int>(pp);
-            float* row = table + static_cast<za::SizeT>(p) * taps;
-            double sum = 0.0;
-            for(int j = 0; j < taps; j++)
+            const int p   = static_cast<int>(pp);
+            float*    row = table + static_cast<za::SizeT>(p) * taps;
+            double    sum = 0.0;
+            for (int j = 0; j < taps; j++)
             {
                 const double tt = p / static_cast<double>(phases) + (h - 1 - j); // the output's time minus the sample's
                 const double sinc = tt == 0.0 ? 2.0 * cutoff : za::sin(2.0 * pi * cutoff * tt) / (pi * tt);
-                const double x = tt / h;
+                const double x    = tt / h;
                 const double w = za::abs(x) >= 1.0 ? 0.0 : 0.42 + 0.5 * za::cos(pi * x) + 0.08 * za::cos(2.0 * pi * x);
-                row[j] = static_cast<float>(sinc * w);
+                row[j]         = static_cast<float>(sinc * w);
                 sum += sinc * w;
             }
-            for(int j = 0; j < taps; j++)
+            for (int j = 0; j < taps; j++)
             {
                 row[j] = static_cast<float>(row[j] / sum);
             }
@@ -141,7 +148,10 @@ const float* bandLimitTable(int fracstep, int& half)
 struct BandLimitScratch
 {
     za::Vector<float> src;
-    auto members() { return mem::list(src); }
+    auto              members()
+    {
+        return mem::list(src);
+    }
 };
 mem::Scratch<BandLimitScratch> bandLimitScratch{"spatial audio band-limiting"};
 
@@ -158,56 +168,60 @@ mem::Scratch<BandLimitScratch> bandLimitScratch{"spatial audio band-limiting"};
 // 1/S_FULLBAND_SCALE: a sound clipped at full scale (id's explosions) overshoots it band-limited, and clipped again it
 // was hiss (r_exp3: its share above 5.8 kHz -54 dB, -89 kept whole). The taps' table is made once a rate
 // (bandLimitTable); the samples are shared out among the pool's threads (each output on its own).
-extern "C" void VR_SndBandLimit(const unsigned char* data, int width, int samples, int loopstart, int fracstep,
-    short* out, int outcount)
+extern "C" void VR_SndBandLimit(const unsigned char* data, int width, int samples, int loopstart, int fracstep, short* out, int outcount)
 {
-    if(samples <= 0 || outcount <= 0 || fracstep <= 0)
+    if (samples <= 0 || outcount <= 0 || fracstep <= 0)
     {
         return;
     }
     const double started = Sys_DoubleTime();
-    int half = 0;
-    const float* table = bandLimitTable(fracstep, half);
-    const int taps = 2 * half;
+    int          half    = 0;
+    const float* table   = bandLimitTable(fracstep, half);
+    const int    taps    = 2 * half;
 
     za::Vector<float>& src = bandLimitScratch.src;
     src.clear();
     src.resize(static_cast<za::SizeT>(samples), 0.f);
-    for(int n = 0; n < samples; n++)
+    for (int n = 0; n < samples; n++)
     {
         src[n] = width == 2 ? static_cast<float>(static_cast<short>(data[2 * n] | (data[2 * n + 1] << 8)))
                             : static_cast<float>((static_cast<int>(data[n]) - 128) * 256);
     }
-    const int loopLen = loopstart >= 0 && loopstart < samples ? samples - loopstart : 0;
-    const auto at = [&](long long n, bool inLoop) -> float {
-        if(loopLen > 0 && (n >= samples || (inLoop && n < loopstart)))
+    const int  loopLen = loopstart >= 0 && loopstart < samples ? samples - loopstart : 0;
+    const auto at      = [&](long long n, bool inLoop) -> float
+    {
+        if (loopLen > 0 && (n >= samples || (inLoop && n < loopstart)))
         {
             long long k = (n - loopstart) % loopLen;
-            n = loopstart + (k < 0 ? k + loopLen : k);
+            n           = loopstart + (k < 0 ? k + loopLen : k);
         }
         return n < 0 || n >= samples ? 0.f : src[static_cast<za::SizeT>(n)];
     };
 
-    jobs::parallelFor(audioBandlimit, static_cast<za::SizeT>(outcount), 4096, [&](za::SizeT begin, za::SizeT end) {
-        for(int i = static_cast<int>(begin); i < static_cast<int>(end); i++)
+    jobs::parallelFor(audioBandlimit,
+                      static_cast<za::SizeT>(outcount),
+                      4096,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (int i = static_cast<int>(begin); i < static_cast<int>(end); i++)
         {
-            const long long pos = static_cast<long long>(i) * fracstep; // in 256ths of the sound's samples
-            const long long base = pos >> 8;
-            const float* row = table + static_cast<za::SizeT>(pos & 255) * taps;
-            const long long first = base - half + 1;
-            float y = 0.f;
-            const bool inLoop = loopLen > 0 && base >= loopstart;
-            if(first >= (inLoop ? loopstart : 0) && first + taps <= samples)
+            const long long pos    = static_cast<long long>(i) * fracstep; // in 256ths of the sound's samples
+            const long long base   = pos >> 8;
+            const float*    row    = table + static_cast<za::SizeT>(pos & 255) * taps;
+            const long long first  = base - half + 1;
+            float           y      = 0.f;
+            const bool      inLoop = loopLen > 0 && base >= loopstart;
+            if (first >= (inLoop ? loopstart : 0) && first + taps <= samples)
             {
                 const float* x = src.data() + first;
-                for(int j = 0; j < taps; j++)
+                for (int j = 0; j < taps; j++)
                 {
                     y += row[j] * x[j];
                 }
             }
             else
             {
-                for(int j = 0; j < taps; j++)
+                for (int j = 0; j < taps; j++)
                 {
                     y += row[j] * at(first + j, inLoop);
                 }
@@ -230,32 +244,32 @@ namespace
 // The band-limited copies read between their samples (slow motion, Doppler; vr_snd_fullband): a 32-tap windowed sinc
 // (Blackman, -6 dB at 0.47 of the rate) at 512 fractions of a sample. Linear interpolation, read at a quarter speed,
 // left images of the sound's highs at -21 to -40 dB (8-14 kHz), which Quake's 11 kHz lowpass used to take out.
-constexpr int interpTaps = 32;
-constexpr int interpHalf = interpTaps / 2;
-constexpr int interpPhases = 512;
+constexpr int     interpTaps   = 32;
+constexpr int     interpHalf   = interpTaps / 2;
+constexpr int     interpPhases = 512;
 za::Vector<float> interpTable; // (made at init)
 
 } // namespace
 
 void makeInterpTable()
 {
-    constexpr double pi = 3.14159265358979;
+    constexpr double pi     = 3.14159265358979;
     constexpr double cutoff = 0.47;
     interpTable.resize(static_cast<za::SizeT>(interpPhases + 1) * interpTaps, 0.f);
-    for(int p = 0; p <= interpPhases; p++)
+    for (int p = 0; p <= interpPhases; p++)
     {
         float* row = interpTable.data() + static_cast<za::SizeT>(p) * interpTaps;
         double sum = 0.0;
-        for(int j = 0; j < interpTaps; j++)
+        for (int j = 0; j < interpTaps; j++)
         {
-            const double t = p / static_cast<double>(interpPhases) + (interpHalf - 1 - j);
+            const double t    = p / static_cast<double>(interpPhases) + (interpHalf - 1 - j);
             const double sinc = t == 0.0 ? 2.0 * cutoff : za::sin(2.0 * pi * cutoff * t) / (pi * t);
-            const double x = t / interpHalf;
-            const double w = za::abs(x) >= 1.0 ? 0.0 : 0.42 + 0.5 * za::cos(pi * x) + 0.08 * za::cos(2.0 * pi * x);
-            row[j] = static_cast<float>(sinc * w);
+            const double x    = t / interpHalf;
+            const double w    = za::abs(x) >= 1.0 ? 0.0 : 0.42 + 0.5 * za::cos(pi * x) + 0.08 * za::cos(2.0 * pi * x);
+            row[j]            = static_cast<float>(sinc * w);
             sum += sinc * w;
         }
-        for(int j = 0; j < interpTaps; j++)
+        for (int j = 0; j < interpTaps; j++)
         {
             row[j] = static_cast<float>(row[j] / sum);
         }
@@ -264,26 +278,26 @@ void makeInterpTable()
 
 float fullBandAt(const short* x, int length, int loop, double pos)
 {
-    const int i0 = static_cast<int>(pos);
+    const int    i0   = static_cast<int>(pos);
     const double frac = pos - i0;
-    if(interpTable.empty())
+    if (interpTable.empty())
     {
         const int i1 = i0 + 1 < length ? i0 + 1 : (loop >= 0 ? loop : i0);
         return static_cast<float>(x[i0] + (x[i1] - x[i0]) * frac);
     }
-    const float* row = interpTable.data() + static_cast<za::SizeT>(frac * interpPhases + 0.5) * interpTaps;
-    const int first = i0 - interpHalf + 1;
-    float y = 0.f;
-    if(first >= 0 && first + interpTaps <= length)
+    const float* row   = interpTable.data() + static_cast<za::SizeT>(frac * interpPhases + 0.5) * interpTaps;
+    const int    first = i0 - interpHalf + 1;
+    float        y     = 0.f;
+    if (first >= 0 && first + interpTaps <= length)
     {
         // Eight taps at a time (vr_simd.hpp: SSE2 on x64, NEON on ARM): two sums of four lanes, added at the end (the
         // same taps as one by one, summed in another order: within a few units in the last place).
         static_assert(interpTaps % 8 == 0);
-        using V = simd::Native;
-        const short* s = x + first;
-        V::F4 acc0 = V::zero();
-        V::F4 acc1 = V::zero();
-        for(int j = 0; j < interpTaps; j += 8)
+        using V           = simd::Native;
+        const short* s    = x + first;
+        V::F4        acc0 = V::zero();
+        V::F4        acc1 = V::zero();
+        for (int j = 0; j < interpTaps; j += 8)
         {
             V::F4 lo, hi;
             V::widenS16(s + j, lo, hi);
@@ -294,14 +308,14 @@ float fullBandAt(const short* x, int length, int loop, double pos)
     }
     // Past the end: the loop's start again (or silence); before the start: a loop from 0's end (or silence).
     const int loopLen = loop >= 0 && loop < length ? length - loop : 0;
-    for(int j = 0; j < interpTaps; j++)
+    for (int j = 0; j < interpTaps; j++)
     {
         int n = first + j;
-        if(n >= length)
+        if (n >= length)
         {
             n = loopLen > 0 ? loop + (n - length) % loopLen : -1;
         }
-        else if(n < 0)
+        else if (n < 0)
         {
             n = loop == 0 && loopLen > 0 ? n + length : -1;
         }

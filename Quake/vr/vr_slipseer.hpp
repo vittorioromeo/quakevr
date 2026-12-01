@@ -24,15 +24,15 @@ namespace qvr::slipseer
 // One map as a listing page shows it.
 struct Item
 {
-    za::String page;   // its own page (absolute URL): the map's identity
+    za::String page; // its own page (absolute URL): the map's identity
     za::String title;
     za::String author;
-    za::String date;   // YYYY-MM-DD ("" : none given)
-    za::String thumb;  // the listing's picture (absolute URL)
-    za::String needs;    // what it needs ("Arcane Dimensions", "Quoth", ...; "" : the stock game)
-    za::String category; // the site's category slug ("vanilla", "copper", "multiplayer", ...)
-    za::String tagline;  // its one line
-    int rating{0};       // the users' stars x100 (0: none)
+    za::String date;      // YYYY-MM-DD ("" : none given)
+    za::String thumb;     // the listing's picture (absolute URL)
+    za::String needs;     // what it needs ("Arcane Dimensions", "Quoth", ...; "" : the stock game)
+    za::String category;  // the site's category slug ("vanilla", "copper", "multiplayer", ...)
+    za::String tagline;   // its one line
+    int        rating{0}; // the users' stars x100 (0: none)
 };
 
 // What a map's own page adds.
@@ -45,7 +45,7 @@ struct Details
     za::String download;    // the download link (absolute URL)
     za::String screenshot;  // the first screenshot (absolute URL)
     za::String needs;
-    int rating{0}; // x100
+    int        rating{0}; // x100
 };
 
 // A listing page's maps (appended to `out`), and the next listing page's URL ("" : the last one).
@@ -89,7 +89,7 @@ void wantShot(const za::String& key, const za::String& url);
 // The screenshot of `page`, when it is decoded (false: not yet, or none): its size in pixels, and drawn into a box
 // (x, y, w, h in the canvas' units; the caller keeps its aspect).
 [[nodiscard]] bool screenshotSize(const za::String& page, int& width, int& height);
-void drawScreenshot(float x, float y, float w, float h);
+void               drawScreenshot(float x, float y, float w, float h);
 
 // The session's browser headers for a download of `referer`'s map ("User-Agent: ...", "Referer: ...").
 void downloadHeaders(const char* referer, za::Vector<za::String>& out);

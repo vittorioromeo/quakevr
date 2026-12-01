@@ -21,11 +21,11 @@ namespace qvr::presetcore
 
 bool same(const char* a, const char* b)
 {
-    char* endA = nullptr;
-    char* endB = nullptr;
-    const double x = strtod(a, &endA);
-    const double y = strtod(b, &endB);
-    if(endA != a && *endA == '\0' && endB != b && *endB == '\0')
+    char*        endA = nullptr;
+    char*        endB = nullptr;
+    const double x    = strtod(a, &endA);
+    const double y    = strtod(b, &endB);
+    if (endA != a && *endA == '\0' && endB != b && *endB == '\0')
     {
         return static_cast<float>(x) == static_cast<float>(y);
     }
@@ -45,9 +45,9 @@ const char* Kind::target(const Row& row, int level) const
 
 const Row* Kind::findRow(const char* name) const
 {
-    for(int i = 0; i < t.rowCount; i++)
+    for (int i = 0; i < t.rowCount; i++)
     {
-        if(!ZA_STRCMP(name, t.rows[i].var->name))
+        if (!ZA_STRCMP(name, t.rows[i].var->name))
         {
             return &t.rows[i];
         }
@@ -62,9 +62,9 @@ za::String Kind::minePath() const
 
 void Kind::useTestFile(bool on)
 {
-    testFile = on;
+    testFile   = on;
     mineLoaded = false;
-    if(on)
+    if (on)
     {
         files::remove(minePath().cStr());
     }
@@ -75,38 +75,40 @@ void Kind::useTestFile(bool on)
 void Kind::loadMine()
 {
     const za::String path = minePath();
-    if(mineLoaded && mineFrom == za::StringView{path.cStr()})
+    if (mineLoaded && mineFrom == za::StringView{path.cStr()})
     {
         return;
     }
-    mineLoaded = true;
+    mineLoaded  = true;
     minePresent = false;
-    mineFrom = path;
+    mineFrom    = path;
     mine.clear();
     za::String text;
-    if(!files::readText(path.cStr(), text))
+    if (!files::readText(path.cStr(), text))
     {
         return;
     }
-    files::forLines(za::StringView{text.cStr()}, [this](za::StringView ln) {
+    files::forLines(za::StringView{text.cStr()},
+                    [this](za::StringView ln)
+    {
         za::SizeT i = 0;
-        while(i < ln.size() && static_cast<unsigned char>(ln[i]) <= ' ')
+        while (i < ln.size() && static_cast<unsigned char>(ln[i]) <= ' ')
         {
             i++;
         }
         za::SizeT j = i;
-        while(j < ln.size() && static_cast<unsigned char>(ln[j]) > ' ')
+        while (j < ln.size() && static_cast<unsigned char>(ln[j]) > ' ')
         {
             j++;
         }
         const za::String name{ln.substrByPosLen(i, j - i)};
-        if(name.empty() || ln.substrByPosLen(i, ln.size() - i).startsWith(za::StringView{"//"}) || !findRow(name.cStr()))
+        if (name.empty() || ln.substrByPosLen(i, ln.size() - i).startsWith(za::StringView{"//"}) || !findRow(name.cStr()))
         {
             return;
         }
-        const za::SizeT open = ln.find('"', j);
+        const za::SizeT open  = ln.find('"', j);
         const za::SizeT close = open == za::StringView::nPos ? za::StringView::nPos : ln.find('"', open + 1);
-        if(close == za::StringView::nPos)
+        if (close == za::StringView::nPos)
         {
             return;
         }
@@ -122,7 +124,7 @@ void Kind::writeMine()
     text += " settings (";
     text += t.menuPath;
     text += " > My Settings), kept the first time a preset was applied or by Save as My Settings.\n";
-    for(const MineEntry& e : mine)
+    for (const MineEntry& e : mine)
     {
         text += e.name;
         text += " \"";
@@ -130,8 +132,8 @@ void Kind::writeMine()
         text += "\"\n";
     }
     const za::String path = minePath();
-    const za::String tmp = path + ".tmp";
-    if(!files::writeText(tmp.cStr(), za::StringView{text.cStr()}) || !files::rename(tmp.cStr(), path.cStr()))
+    const za::String tmp  = path + ".tmp";
+    if (!files::writeText(tmp.cStr(), za::StringView{text.cStr()}) || !files::rename(tmp.cStr(), path.cStr()))
     {
         files::remove(tmp.cStr());
         Con_Printf("VR: could not write %s\n", path.cStr());
@@ -143,7 +145,7 @@ void Kind::captureMine()
 {
     loadMine();
     mine.clear();
-    for(int i = 0; i < t.rowCount; i++)
+    for (int i = 0; i < t.rowCount; i++)
     {
         mine.pushBack(MineEntry{za::String{t.rows[i].var->name}, za::String{t.rows[i].var->string}});
     }
@@ -155,12 +157,12 @@ void Kind::apply(int level)
 {
     level = za::clamp(level, 0, t.levelCount - 1);
     loadMine();
-    if(!minePresent)
+    if (!minePresent)
     {
         captureMine(); // your own settings, before the first preset changes them
         Con_DPrintf("%s preset: your settings kept as My Settings (%s)\n", t.what, minePath().cStr());
     }
-    for(int i = 0; i < t.rowCount; i++)
+    for (int i = 0; i < t.rowCount; i++)
     {
         Cvar_SetQuick(t.rows[i].var, target(t.rows[i], level));
     }
@@ -169,7 +171,7 @@ void Kind::apply(int level)
 void Kind::keepMine()
 {
     loadMine();
-    if(!minePresent)
+    if (!minePresent)
     {
         captureMine();
         Con_DPrintf("%s preset: your settings kept as My Settings (%s)\n", t.what, minePath().cStr());
@@ -179,25 +181,25 @@ void Kind::keepMine()
 bool Kind::restoreMine(bool missingToDefault)
 {
     loadMine();
-    if(!minePresent)
+    if (!minePresent)
     {
         return false;
     }
-    for(const MineEntry& e : mine)
+    for (const MineEntry& e : mine)
     {
-        if(const Row* row = findRow(e.name.cStr()))
+        if (const Row* row = findRow(e.name.cStr()))
         {
             Cvar_SetQuick(row->var, e.value.cStr());
         }
     }
-    for(int i = 0; missingToDefault && i < t.rowCount; i++)
+    for (int i = 0; missingToDefault && i < t.rowCount; i++)
     {
         bool kept = false;
-        for(const MineEntry& e : mine)
+        for (const MineEntry& e : mine)
         {
             kept = kept || !q_strcasecmp(e.name.cStr(), t.rows[i].var->name);
         }
-        if(!kept)
+        if (!kept)
         {
             Cvar_SetQuick(t.rows[i].var, t.rows[i].var->default_string);
         }
@@ -219,14 +221,14 @@ bool Kind::hasMine()
 int Kind::differing(int level, bool print) const
 {
     int n = 0;
-    for(int i = 0; i < t.rowCount; i++)
+    for (int i = 0; i < t.rowCount; i++)
     {
-        const Row& row = t.rows[i];
+        const Row&  row  = t.rows[i];
         const char* want = target(row, level);
-        if(!same(row.var->string, want))
+        if (!same(row.var->string, want))
         {
             n++;
-            if(print)
+            if (print)
             {
                 Con_Printf("    %s %s (%s: %s)\n", row.var->name, row.var->string, levelName(level), want);
             }
@@ -238,14 +240,14 @@ int Kind::differing(int level, bool print) const
 int Kind::matchingLevel() const
 {
     // (every menu frame, for each kind: a level is left at its first row that differs, not counted through)
-    for(int level = 0; level < t.levelCount; level++)
+    for (int level = 0; level < t.levelCount; level++)
     {
         bool all = true;
-        for(int i = 0; i < t.rowCount && all; i++)
+        for (int i = 0; i < t.rowCount && all; i++)
         {
             all = same(t.rows[i].var->string, target(t.rows[i], level));
         }
-        if(all)
+        if (all)
         {
             return level;
         }
@@ -256,14 +258,14 @@ int Kind::matchingLevel() const
 bool Kind::matchesMine()
 {
     loadMine();
-    if(!minePresent)
+    if (!minePresent)
     {
         return false;
     }
-    for(const MineEntry& e : mine)
+    for (const MineEntry& e : mine)
     {
         const Row* row = findRow(e.name.cStr());
-        if(row && !same(row->var->string, e.value.cStr()))
+        if (row && !same(row->var->string, e.value.cStr()))
         {
             return false;
         }
@@ -273,9 +275,9 @@ bool Kind::matchesMine()
 
 const char* Kind::stateName()
 {
-    const int level = matchingLevel();
+    const int  level  = matchingLevel();
     const bool isMine = matchesMine();
-    if(level >= 0)
+    if (level >= 0)
     {
         return isMine ? va("%s (My Settings)", levelName(level)) : levelName(level);
     }
@@ -285,17 +287,17 @@ const char* Kind::stateName()
 void Kind::printStatus()
 {
     Con_Printf("%s preset: %s (rows %d, My Settings %s)\n", t.what, stateName(), t.rowCount, hasMine() ? "kept" : "none");
-    int nearest = 0;
+    int nearest     = 0;
     int nearestDiff = 1 << 30;
-    for(int level = 0; level < t.levelCount; level++)
+    for (int level = 0; level < t.levelCount; level++)
     {
-        if(const int diff = differing(level, false); diff < nearestDiff)
+        if (const int diff = differing(level, false); diff < nearestDiff)
         {
             nearestDiff = diff;
-            nearest = level;
+            nearest     = level;
         }
     }
-    if(nearestDiff == 0)
+    if (nearestDiff == 0)
     {
         return;
     }
@@ -336,7 +338,7 @@ void Kind::menuRestoreMine()
 
 void Kind::menuSaveMine()
 {
-    if(hasMine() && realtime - saveArmedTime > 3.0)
+    if (hasMine() && realtime - saveArmedTime > 3.0)
     {
         saveArmedTime = realtime;
         setNote("Press Save as My Settings again to replace the ones kept.");

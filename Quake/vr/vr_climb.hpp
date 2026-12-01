@@ -23,7 +23,7 @@ struct Hang;
 struct HangSums;
 struct Body;
 struct Input;
-}
+} // namespace qvr::pmove
 
 namespace qvr::climb
 {
@@ -56,9 +56,9 @@ bool heldAt(int hand, glm::vec3& at, glm::vec3& out);
 // copies of his body climb from his holds (vr_mpavatar.cpp, MP_PLAN.md B5c).
 bool serverHold(edict_t* ent, int hand, glm::vec3& at, glm::vec3& out);
 
-// Server: whether `ent`'s hand `hand` (0 off, 1 main) is empty (no weapon, carried thing, force grab, flashlight) and its
-// grip there is not for a holster or a pouch (one that would draw or take something): free to hold on to something else
-// (an enemy: vr_foegrab.cpp).
+// Server: whether `ent`'s hand `hand` (0 off, 1 main) is empty (no weapon, carried thing, force grab, flashlight) and
+// its grip there is not for a holster or a pouch (one that would draw or take something): free to hold on to something
+// else (an enemy: vr_foegrab.cpp).
 [[nodiscard]] bool handFree(edict_t* ent, int hand, bool holsters = true); // (holsters false: the grip at one counts not)
 
 // Server: the prop (its edict number) `ent`'s hand `hand` (0 off, 1 main) holds a ledge of (vr_climb.cpp, "Holds on
@@ -112,20 +112,20 @@ void hangMoved(edict_t* ent, const pmove::Hang& h, const pmove::HangSums& s, con
 // no hold (it keeps looking while it stays pressed, vr_climb_air_grab_time; -1: none).
 struct TakeMemory
 {
-    bool pressedLast[2]{false, false};
+    bool  pressedLast[2]{false, false};
     float missAge[2]{-1.f, -1.f};
 };
 // What else decides a take: the server's, once a frame (and with a remote client's state, for his replay).
 struct TakeRules
 {
-    bool enabled{false};             // climbing on, a walking player alive (the hands tracked: each move's own)
-    bool tired{false};               // too little stamina for a new hang (a hand joining the other is let)
-    bool busy[2]{false, false};      // the hand holds something (a weapon, a carried object, a force grab)
-    unsigned holster[2]{0u, 0u};     // the hotspots where a holster wins over a hold (a bit each): standing, hanging
-    float noGrabLeft{0.f};           // seconds before a new hold may be taken (after letting go, or a mantle's end)
-    float airGrabTime{0.f};          // vr_climb_air_grab_time
-    float leniency{0.f}, leniencyAir{0.f}; // the search's radius round the hand (units): on the ground, in the air
-    float minHeight{0.f}, propMinHeight{0.f}; // vr_climb_min_height, vr_climb_prop_min_height
+    bool     enabled{false};        // climbing on, a walking player alive (the hands tracked: each move's own)
+    bool     tired{false};          // too little stamina for a new hang (a hand joining the other is let)
+    bool     busy[2]{false, false}; // the hand holds something (a weapon, a carried object, a force grab)
+    unsigned holster[2]{0u, 0u};    // the hotspots where a holster wins over a hold (a bit each): standing, hanging
+    float    noGrabLeft{0.f};       // seconds before a new hold may be taken (after letting go, or a mantle's end)
+    float    airGrabTime{0.f};      // vr_climb_air_grab_time
+    float    leniency{0.f}, leniencyAir{0.f}; // the search's radius round the hand (units): on the ground, in the air
+    float    minHeight{0.f}, propMinHeight{0.f}; // vr_climb_min_height, vr_climb_prop_min_height
     // The hang's box and the mantle's rules (pmove::Hang's: a hold taken in a move hangs the next moves).
     float minsZ{-24.f}, maxsX{16.f}, maxsY{16.f}, mantleTime{0.f}, mantleHeight{0.f}, mantleSlope{0.f};
 };
@@ -148,15 +148,14 @@ void replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const pmove::Input&
 void calcStats(edict_t* ent, int* statsi);
 
 // Client: the drawn `hand`'s place and turn (its controller's `pos` and angles `rot`, before the fist's offsets, whose
-// turn `handTurn` is: the drawn hand's axes in the controller's) put on its hold while it holds, eased on and off (moved
-// by vr_climb_hand_*, turned to face the hold by vr_climb_hand_turn_blend and vr_climb_hand_pitch/_yaw/_roll).
+// turn `handTurn` is: the drawn hand's axes in the controller's) put on its hold while it holds, eased on and off
+// (moved by vr_climb_hand_*, turned to face the hold by vr_climb_hand_turn_blend and vr_climb_hand_pitch/_yaw/_roll).
 // `lightShift`: where its light is to be sampled from its place (the place without vr_climb_hand_*: the looks' offset
 // doesn't light it differently). Returns how far it is on its hold, 0 (the controller's) .. 1.
-float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm::vec3& pos, glm::vec3& rot,
-    glm::vec3& lightShift);
-// (mantle3) Client: whether `hand` holds a weapon and is drawn on a flat mantle's ledge this frame (vr_flat_mantle_armed,
-// vr_flat_mantle_fp) or easing back from it: the weapon goes with the hand (the view's setupWeapon asks drawnHand for
-// the hand's place first; the hand asks again the same frame and gets the same).
+float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm::vec3& pos, glm::vec3& rot, glm::vec3& lightShift);
+// (mantle3) Client: whether `hand` holds a weapon and is drawn on a flat mantle's ledge this frame
+// (vr_flat_mantle_armed, vr_flat_mantle_fp) or easing back from it: the weapon goes with the hand (the view's
+// setupWeapon asks drawnHand for the hand's place first; the hand asks again the same frame and gets the same).
 [[nodiscard]] bool mantleArmedHand(int hand);
 
 // Client: whether the hold at `hold` (world) is on a climbable rope as this client draws it (climbrope::clientRopeDistance).
@@ -166,15 +165,22 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // way out `out` (towards the climber) -> true: its palm's middle on the rope as drawn this frame (the drawn curve's
 // point nearest the hold, out from it by ropeHandOut (vr_climb.cpp) or, a thick chain, its surface a little in) and the rope's way
 // up there (`up`, if given). False: no rope drawn near it. Yours (drawnHand) and another player's (vr_mpavatar.cpp).
-[[nodiscard]] bool ropePalm(const glm::vec3& hold, const glm::vec3& out, glm::vec3& palm, glm::vec3* up, glm::vec3* axis = nullptr,
-    float* thick = nullptr, glm::vec3* usedOut = nullptr, bool kept = false); // (ropes8a: `axis` the rope's point there,
-    // `thick` its thickness; ropes8b: `usedOut` the way out the palm went: under a monkey traverse's rope, down square to
-    // it; ropejitter: `kept`, a hand already drawn on that rope: found further off it, vr_climb.cpp's ropeHoldKeep)
+[[nodiscard]] bool ropePalm(
+    const glm::vec3& hold,
+    const glm::vec3& out,
+    glm::vec3&       palm,
+    glm::vec3*       up,
+    glm::vec3*       axis    = nullptr,
+    float*           thick   = nullptr,
+    glm::vec3*       usedOut = nullptr,
+    bool             kept    = false); // (ropes8a: `axis` the rope's point there,
+// `thick` its thickness; ropes8b: `usedOut` the way out the palm went: under a monkey traverse's rope, down square to
+// it; ropejitter: `kept`, a hand already drawn on that rope: found further off it, vr_climb.cpp's ropeHoldKeep)
 // Client (ropes8a): the drawn `hand` on a rope or a pole: its axis as drawn at the hand (`at`, its way up `up`), its
 // thickness, how far the hand is drawn on it (`weight`, 0..1). False: not on one. (vr_view_hands.cpp: the grip round it.)
 [[nodiscard]] bool ropeLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness, float& weight);
-// Client (tutorial): the drawn `hand` gripping a thin round rung (vr_climb_rung_grip; vr_climb.cpp findRung): its axis at
-// the hand (`axis`, its way `along`), its thickness, how far the hand is drawn on it (`weight`). False: not on one.
+// Client (tutorial): the drawn `hand` gripping a thin round rung (vr_climb_rung_grip; vr_climb.cpp findRung): its axis
+// at the hand (`axis`, its way `along`), its thickness, how far the hand is drawn on it (`weight`). False: not on one.
 [[nodiscard]] bool rungHeld(int hand, glm::vec3& axis, glm::vec3& along, float& thickness, float& weight);
 // Client (tutorial): either (a rope, a pole or a round rung through the drawn fist), as ropeLine has it: the hand's
 // grip round it (vr_view_hands.cpp ropeGrip, ropeHeld; vr_view.cpp's thumb).
@@ -182,15 +188,15 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // Client (ropewrist): the drawn `hand` gripping a rope or a pole (ropeLine; drawn gripping it, vr_rope_hand_grip): the turn
 // pitching its knuckles up by vr_rope_hand_pitch (vr_climb.cpp ropePitchTurn, its hold's way out as eased). False: none.
 [[nodiscard]] bool ropePitch(int hand, glm::mat3& turn);
-// (ropewrist) Degrees a hand gripping a rope is pitched up: vr_rope_hand_pitch; flat-screen play's (ropeclimb3) `hand`'s
-// following its forearm's rise (vr_climb.cpp ropeArmOut), vr_flat_rope_wrist_slant at most (no hand: that).
+// (ropewrist) Degrees a hand gripping a rope is pitched up: vr_rope_hand_pitch; flat-screen play's (ropeclimb3)
+// `hand`'s following its forearm's rise (vr_climb.cpp ropeArmOut), vr_flat_rope_wrist_slant at most (no hand: that).
 [[nodiscard]] float ropeHandPitch(int hand = -1);
-// (ropeclimb2) Degrees a hand gripping a rope is rolled about its fist's front, the thumb's side out (ropePitch's turn has
-// it): vr_rope_hand_roll, flat-screen play's vr_flat_rope_wrist_roll.
+// (ropeclimb2) Degrees a hand gripping a rope is rolled about its fist's front, the thumb's side out (ropePitch's turn
+// has it): vr_rope_hand_roll, flat-screen play's vr_flat_rope_wrist_roll.
 [[nodiscard]] float ropeHandRoll();
 
-// Client: how far the drawn `hand` is on its hold, as drawnHand last made it (0..1): a flat mantle's free hand leaves the
-// other hand's gun for it (vr_view_hands.cpp).
+// Client: how far the drawn `hand` is on its hold, as drawnHand last made it (0..1): a flat mantle's free hand leaves
+// the other hand's gun for it (vr_view_hands.cpp).
 [[nodiscard]] float drawnShare(int hand);
 // Client (mantleanim): the drawn `hand` posed by a flatscreen mantle's forearms on the ledge (vr_flat_mantle_arms;
 // vr_climb.cpp mantlePlant): how far (0..1; the arm's IK stretch kept to vr_flat_mantle_arm_stretch by it); its planted
@@ -198,10 +204,10 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // and, planted, the ledge's top and the plant's share (mantlePlanted: vr_flatmantle_test's elbow check).
 [[nodiscard]] float mantleArms(int hand);
 [[nodiscard]] float mantleElbow(int hand, glm::vec3& elbow);
-[[nodiscard]] bool mantlePlanted(int hand, glm::vec3& elbow, float& top, float& share);
-// Client (mantleanim): in third person, how far your drawn body leans in over a flat mantle's ledge (vr_flat_mantle_lean;
-// horizontal, eased; its head at `head`): the chest against the face as he rises, going over with him. Once a frame (the
-// avatar's pose; display only).
+[[nodiscard]] bool  mantlePlanted(int hand, glm::vec3& elbow, float& top, float& share);
+// Client (mantleanim): in third person, how far your drawn body leans in over a flat mantle's ledge
+// (vr_flat_mantle_lean; horizontal, eased; its head at `head`): the chest against the face as he rises, going over with
+// him. Once a frame (the avatar's pose; display only).
 [[nodiscard]] glm::vec3 mantleLean(const glm::vec3& head);
 // (mantleholster) That lean as the body was last posed with it (no easing): what carries the gear on the body with it
 // (avatar::Follower: the holsters and pouches).
@@ -213,6 +219,8 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 [[nodiscard]] bool drawnPalm(int hand, glm::vec3& palm);
 // Client: the way the back of the drawn `hand` faces in its hold's turn (world; the rope grip's or a ledge's) -> true;
 // false: not on a hold. (vr_rope_climb_check grip: ropes6.)
-[[nodiscard]] bool drawnBack(int hand, glm::vec3& back, glm::vec3* front = nullptr); // (ropes8b: `front` the fist's front, the knuckles' way)
+[[nodiscard]] bool drawnBack(int        hand,
+                             glm::vec3& back,
+                             glm::vec3* front = nullptr); // (ropes8b: `front` the fist's front, the knuckles' way)
 
 } // namespace qvr::climb

@@ -34,7 +34,7 @@ namespace
 struct Entry
 {
     za::String name;
-    Override parts[NumParts][NumSides];
+    Override   parts[NumParts][NumSides];
 };
 
 constexpr int undoMost = 64;
@@ -44,12 +44,12 @@ constexpr int undoMost = 64;
     return fieldBit(first) | fieldBit(first + 1) | fieldBit(first + 2);
 }
 
-za::Vector<Entry> table;
+za::Vector<Entry>             table;
 za::Vector<za::Vector<Entry>> undoSteps;
-int gen = 1;
-char pathText[MAX_OSPATH]{};
-za::I64 fileTime = 0;   // (files::lastWriteTime's stamp of the file last read or written)
-double lastLook = -1e9; // (realtime)
+int                           gen = 1;
+char                          pathText[MAX_OSPATH]{};
+za::I64                       fileTime = 0;    // (files::lastWriteTime's stamp of the file last read or written)
+double                        lastLook = -1e9; // (realtime)
 
 // The file's head: what each value does (written by save, the shipped file's whole text).
 constexpr const char* fileHead =
@@ -95,9 +95,9 @@ constexpr const char* fileHead =
 
 [[nodiscard]] Entry* find(const char* name)
 {
-    for(Entry& e : table)
+    for (Entry& e : table)
     {
-        if(!ZA_STRCMP(e.name.cStr(), name))
+        if (!ZA_STRCMP(e.name.cStr(), name))
         {
             return &e;
         }
@@ -109,10 +109,11 @@ constexpr const char* fileHead =
 bool partOf(const char* name, int& part, int& side)
 {
     const za::SizeT len = ZA_STRLEN(name);
-    for(int p = 0; p < NumParts; p++)
+    for (int p = 0; p < NumParts; p++)
     {
         const za::SizeT n = ZA_STRLEN(partNames[p]);
-        if(!ZA_STRNCMP(name, partNames[p], n) && (len == n || (limbPart(p) && len == n + 2 && name[n] == '_' && (name[n + 1] == 'l' || name[n + 1] == 'r'))))
+        if (!ZA_STRNCMP(name, partNames[p], n) &&
+            (len == n || (limbPart(p) && len == n + 2 && name[n] == '_' && (name[n + 1] == 'l' || name[n + 1] == 'r'))))
         {
             part = p;
             side = len == n ? SideBoth : name[n + 1] == 'l' ? SideLeft : SideRight;
@@ -130,11 +131,11 @@ void bump()
 
 [[nodiscard]] bool anySet(const Entry& e)
 {
-    for(const auto& part : e.parts)
+    for (const auto& part : e.parts)
     {
-        for(const Override& o : part)
+        for (const Override& o : part)
         {
-            if(o.has)
+            if (o.has)
             {
                 return true;
             }
@@ -147,70 +148,86 @@ void bump()
 [[nodiscard]] za::String fileText()
 {
     za::String out{fileHead};
-    char line[256];
+    char       line[256];
     // (the kinds in their order, then the models)
     za::Vector<const Entry*> order;
-    for(const char* k : kindNames)
+    for (const char* k : kindNames)
     {
         const Entry* e = find(k);
-        if(e && anySet(*e))
+        if (e && anySet(*e))
         {
             order.pushBack(e);
         }
     }
-    for(const Entry& e : table)
+    for (const Entry& e : table)
     {
         bool kind = false;
-        for(const char* k : kindNames)
+        for (const char* k : kindNames)
         {
             kind = kind || !ZA_STRCMP(k, e.name.cStr());
         }
-        if(!kind && anySet(e))
+        if (!kind && anySet(e))
         {
             order.pushBack(&e);
         }
     }
-    for(const Entry* e : order)
+    for (const Entry* e : order)
     {
         q_snprintf(line, sizeof(line), "\nkind \"%s\"\n{\n", e->name.cStr());
         out += line;
-        for(int part = 0; part < NumParts; part++)
+        for (int part = 0; part < NumParts; part++)
         {
-            for(int side = 0; side < NumSides; side++)
+            for (int side = 0; side < NumSides; side++)
             {
                 const Override& o = e->parts[part][side];
-                if(!o.has)
+                if (!o.has)
                 {
                     continue;
                 }
-                q_snprintf(line, sizeof(line), "    %s%s\n    {\n", partNames[part], side == SideLeft ? "_l" : side == SideRight ? "_r" : "");
+                q_snprintf(line,
+                           sizeof(line),
+                           "    %s%s\n    {\n",
+                           partNames[part],
+                           side == SideLeft    ? "_l"
+                           : side == SideRight ? "_r"
+                                               : "");
                 out += line;
                 // (offset and rotate first, as ever; the sleeves' triples after the single values)
-                for(int t = 0; t < 2; t++)
+                for (int t = 0; t < 2; t++)
                 {
                     const int g = tripleFields[t];
-                    if(o.has & tripleBits(g))
+                    if (o.has & tripleBits(g))
                     {
-                        q_snprintf(line, sizeof(line), "        %s \"%g %g %g\"\n", tripleNames[t], static_cast<double>(o.v[g]),
-                            static_cast<double>(o.v[g + 1]), static_cast<double>(o.v[g + 2]));
+                        q_snprintf(line,
+                                   sizeof(line),
+                                   "        %s \"%g %g %g\"\n",
+                                   tripleNames[t],
+                                   static_cast<double>(o.v[g]),
+                                   static_cast<double>(o.v[g + 1]),
+                                   static_cast<double>(o.v[g + 2]));
                         out += line;
                     }
                 }
-                for(int f = Scale; f < NumFields; f++)
+                for (int f = Scale; f < NumFields; f++)
                 {
-                    if((o.has & fieldBit(f)) && tripleFirst(f) < 0)
+                    if ((o.has & fieldBit(f)) && tripleFirst(f) < 0)
                     {
                         q_snprintf(line, sizeof(line), "        %s \"%g\"\n", fieldNames[f], static_cast<double>(o.v[f]));
                         out += line;
                     }
                 }
-                for(int t = 2; t < 5; t++)
+                for (int t = 2; t < 5; t++)
                 {
                     const int g = tripleFields[t];
-                    if(o.has & tripleBits(g))
+                    if (o.has & tripleBits(g))
                     {
-                        q_snprintf(line, sizeof(line), "        %s \"%g %g %g\"\n", tripleNames[t], static_cast<double>(o.v[g]),
-                            static_cast<double>(o.v[g + 1]), static_cast<double>(o.v[g + 2]));
+                        q_snprintf(line,
+                                   sizeof(line),
+                                   "        %s \"%g %g %g\"\n",
+                                   tripleNames[t],
+                                   static_cast<double>(o.v[g]),
+                                   static_cast<double>(o.v[g + 1]),
+                                   static_cast<double>(o.v[g + 2]));
                         out += line;
                     }
                 }
@@ -225,96 +242,102 @@ void bump()
 // `text` read into `into`. Problems said, the rest read.
 void parse(const char* text, za::Vector<Entry>& into)
 {
-    const char* data = text;
-    int problems = 0;
-    while((data = COM_Parse(data)) != nullptr)
+    const char* data     = text;
+    int         problems = 0;
+    while ((data = COM_Parse(data)) != nullptr)
     {
-        if(ZA_STRCMP(com_token, "kind") != 0)
+        if (ZA_STRCMP(com_token, "kind") != 0)
         {
             Con_Printf("\x02%s: \"%s\": expected \"kind <name>\"\n", pathText, com_token);
             problems++;
             break;
         }
         data = COM_Parse(data);
-        if(!data)
+        if (!data)
         {
             break;
         }
         za::String name{com_token};
-        if(!ZA_STRCHR(name.cStr(), '/'))
+        if (!ZA_STRCHR(name.cStr(), '/'))
         {
             bool known = false;
-            for(const char* k : kindNames)
+            for (const char* k : kindNames)
             {
                 known = known || !ZA_STRCMP(k, name.cStr());
             }
-            if(!known)
+            if (!known)
             {
-                Con_Printf("\x02%s: no kind \"%s\" (grunt, enforcer, knight, death_knight, player, ad_knight, or a model's path)\n", pathText, name.cStr());
+                Con_Printf("\x02%s: no kind \"%s\" (grunt, enforcer, knight, death_knight, player, ad_knight, or a model's path)\n",
+                           pathText,
+                           name.cStr());
                 problems++;
             }
         }
         Entry* e = nullptr;
-        for(Entry& x : into)
+        for (Entry& x : into)
         {
             e = !ZA_STRCMP(x.name.cStr(), name.cStr()) ? &x : e;
         }
-        if(!e)
+        if (!e)
         {
             into.pushBack(Entry{});
-            e = &into.back();
+            e       = &into.back();
             e->name = name;
         }
         data = COM_Parse(data);
-        if(!data || ZA_STRCMP(com_token, "{") != 0)
+        if (!data || ZA_STRCMP(com_token, "{") != 0)
         {
             Con_Printf("\x02%s: expected \"{\" after kind %s\n", pathText, name.cStr());
             problems++;
             break;
         }
-        while((data = COM_Parse(data)) != nullptr && ZA_STRCMP(com_token, "}") != 0)
+        while ((data = COM_Parse(data)) != nullptr && ZA_STRCMP(com_token, "}") != 0)
         {
-            int part = 0, side = 0;
+            int        part = 0, side = 0;
             const bool known = partOf(com_token, part, side);
-            if(!known)
+            if (!known)
             {
                 Con_Printf("\x02%s: kind %s: no part \"%s\": ignored\n", pathText, name.cStr(), com_token);
                 problems++;
             }
             data = COM_Parse(data);
-            if(!data || ZA_STRCMP(com_token, "{") != 0)
+            if (!data || ZA_STRCMP(com_token, "{") != 0)
             {
                 Con_Printf("\x02%s: expected \"{\" after a part's name\n", pathText);
                 problems++;
                 return;
             }
-            Override scratch;
+            Override  scratch;
             Override& o = known ? e->parts[part][side] : scratch;
-            while((data = COM_Parse(data)) != nullptr && ZA_STRCMP(com_token, "}") != 0)
+            while ((data = COM_Parse(data)) != nullptr && ZA_STRCMP(com_token, "}") != 0)
             {
                 za::String key{com_token};
                 data = COM_Parse(data);
-                if(!data)
+                if (!data)
                 {
                     break;
                 }
-                float x[3]{0.f, 0.f, 0.f};
-                const int got = sscanf(com_token, "%f %f %f", &x[0], &x[1], &x[2]);
-                int first = -1;
-                for(int t = 0; t < 5; t++)
+                float     x[3]{0.f, 0.f, 0.f};
+                const int got   = sscanf(com_token, "%f %f %f", &x[0], &x[1], &x[2]);
+                int       first = -1;
+                for (int t = 0; t < 5; t++)
                 {
                     first = key == tripleNames[t] ? tripleFields[t] : first;
                 }
                 const bool triple = first >= 0;
-                if(got != (triple ? 3 : 1))
+                if (got != (triple ? 3 : 1))
                 {
-                    Con_Printf("\x02%s: %s: \"%s\" not %s: ignored\n", pathText, key.cStr(), com_token, triple ? "three numbers" : "a number");
+                    Con_Printf("\x02%s: %s: \"%s\" not %s: ignored\n",
+                               pathText,
+                               key.cStr(),
+                               com_token,
+                               triple ? "three numbers" : "a number");
                     problems++;
                     continue;
                 }
-                if(triple)
+                if (triple)
                 {
-                    for(int i = 0; i < 3; i++)
+                    for (int i = 0; i < 3; i++)
                     {
                         o.v[first + i] = x[i];
                     }
@@ -322,15 +345,18 @@ void parse(const char* text, za::Vector<Entry>& into)
                     continue;
                 }
                 int field = -1;
-                for(int f = Scale; f < NumFields; f++)
+                for (int f = Scale; f < NumFields; f++)
                 {
                     field = key == fieldNames[f] && tripleFirst(f) < 0 ? f : field;
                 }
-                if(field < 0)
+                if (field < 0)
                 {
-                    Con_Printf("\x02%s: no key \"%s\" (offset, rotate, scale, standoff, start, end, rows, taper_start, taper_end, "
-                               "leather, folds, fold_depth, hero, sag, scale_x, scale_y, scale_z, start_offset, end_offset, start_radius, "
-                               "end_radius, start_edge, end_edge, twist, bulge, segments, fill): ignored\n", pathText, key.cStr());
+                    Con_Printf(
+                        "\x02%s: no key \"%s\" (offset, rotate, scale, standoff, start, end, rows, taper_start, taper_end, "
+                        "leather, folds, fold_depth, hero, sag, scale_x, scale_y, scale_z, start_offset, end_offset, start_radius, "
+                        "end_radius, start_edge, end_edge, twist, bulge, segments, fill): ignored\n",
+                        pathText,
+                        key.cStr());
                     problems++;
                     continue;
                 }
@@ -339,7 +365,7 @@ void parse(const char* text, za::Vector<Entry>& into)
             }
         }
     }
-    if(problems > 0)
+    if (problems > 0)
     {
         Con_Printf("\x02%s: %d problem%s\n", pathText, problems, problems == 1 ? "" : "s");
     }
@@ -348,7 +374,11 @@ void parse(const char* text, za::Vector<Entry>& into)
 void reload_f()
 {
     const bool found = load();
-    Con_Printf("armour: %s %s, %d part%s set\n", pathText, found ? "read" : "not there (the generator's armour)", countSet(), countSet() == 1 ? "" : "s");
+    Con_Printf("armour: %s %s, %d part%s set\n",
+               pathText,
+               found ? "read" : "not there (the generator's armour)",
+               countSet(),
+               countSet() == 1 ? "" : "s");
 }
 
 void print_f()
@@ -361,21 +391,21 @@ void print_f()
 constexpr const char* adModels[2] = {"progs/vrdguard.mdl", "progs/vrdcrossbow.mdl"};
 int adSharedKnown = -1; // (adShared: -1 not looked yet, read again with the file) // seat-shared: the armour data (one set for the game)
 
-// Part `part`, side `side` laid over `out` from `first`, then `second` (either may be null): the most specific wins value by
-// value (each entry's side, then its both-sides value, mirrored on the right). Whether anything is set.
+// Part `part`, side `side` laid over `out` from `first`, then `second` (either may be null): the most specific wins
+// value by value (each entry's side, then its both-sides value, mirrored on the right). Whether anything is set.
 bool layerOver(Override& out, int part, int side, const Entry* first, const Entry* second)
 {
     const Entry* layers[2] = {first, second};
-    for(const Entry* e : layers)
+    for (const Entry* e : layers)
     {
-        for(int pass = 0; e && pass < (side == SideBoth ? 1 : 2); pass++)
+        for (int pass = 0; e && pass < (side == SideBoth ? 1 : 2); pass++)
         {
-            const Override& o = e->parts[part][pass == 0 ? side : SideBoth];
-            const bool mirror = pass == 1 && side == SideRight;
-            for(int f = 0; f < NumFields; f++)
+            const Override& o      = e->parts[part][pass == 0 ? side : SideBoth];
+            const bool      mirror = pass == 1 && side == SideRight;
+            for (int f = 0; f < NumFields; f++)
             {
                 const za::U64 bit = fieldBit(f);
-                if((o.has & bit) && !(out.has & bit))
+                if ((o.has & bit) && !(out.has & bit))
                 {
                     out.v[f] = mirror && mirrored(f) ? -o.v[f] : o.v[f];
                     out.has |= bit;
@@ -393,7 +423,7 @@ bool layerOver(Override& out, int part, int side, const Entry* first, const Entr
     h = (h ^ static_cast<za::U32>(key)) * 16777619u;
     h = (h ^ static_cast<za::U32>(o.has)) * 16777619u;
     h = (h ^ static_cast<za::U32>(o.has >> 32u)) * 16777619u;
-    for(const float x : o.v)
+    for (const float x : o.v)
     {
         za::U32 u = 0;
         ZA_MEMCPY(&u, &x, 4);
@@ -406,27 +436,27 @@ bool layerOver(Override& out, int part, int side, const Entry* first, const Entr
 
 int kindOf(const char* model)
 {
-    if(!model)
+    if (!model)
     {
         return -1;
     }
-    if(!ZA_STRCMP(model, "progs/vrgrunt.mdl") || !ZA_STRCMP(model, "progs/soldier.mdl"))
+    if (!ZA_STRCMP(model, "progs/vrgrunt.mdl") || !ZA_STRCMP(model, "progs/soldier.mdl"))
     {
         return KindGrunt;
     }
-    if(!ZA_STRCMP(model, "progs/vrenforcer.mdl") || !ZA_STRCMP(model, "progs/enforcer.mdl"))
+    if (!ZA_STRCMP(model, "progs/vrenforcer.mdl") || !ZA_STRCMP(model, "progs/enforcer.mdl"))
     {
         return KindEnforcer;
     }
-    if(!ZA_STRCMP(model, "progs/vrknight.mdl"))
+    if (!ZA_STRCMP(model, "progs/vrknight.mdl"))
     {
         return KindKnight;
     }
-    if(!ZA_STRCMP(model, "progs/vrhknight.mdl"))
+    if (!ZA_STRCMP(model, "progs/vrhknight.mdl"))
     {
         return KindDeathKnight;
     }
-    if((!ZA_STRCMP(model, adModels[0]) || !ZA_STRCMP(model, adModels[1])) && adShared())
+    if ((!ZA_STRCMP(model, adModels[0]) || !ZA_STRCMP(model, adModels[1])) && adShared())
     {
         return KindAdKnight;
     }
@@ -435,36 +465,42 @@ int kindOf(const char* model)
 
 bool adShared()
 {
-    // (peeked, not kept: reading them through rig2::rigFor would count them in its edits' generations; once a read of the
-    // file, the authored rigs being files)
-    if(adSharedKnown < 0)
+    // (peeked, not kept: reading them through rig2::rigFor would count them in its edits' generations; once a read of
+    // the file, the authored rigs being files)
+    if (adSharedKnown < 0)
     {
         rig2::Rig a, b;
-        adSharedKnown = rig2::peek(adModels[0], a) && rig2::peek(adModels[1], b) && a.numBones > 0 && rig2::sameBones(a, b) ? 1 : 0;
+        adSharedKnown = rig2::peek(adModels[0], a) && rig2::peek(adModels[1], b) && a.numBones > 0 && rig2::sameBones(a, b)
+                            ? 1
+                            : 0;
     }
     return adSharedKnown == 1;
 }
 
 void beastPart(int slot, bool sleeve, int& part, int& side)
 {
-    side = slot >= agarmor::PauldronL && slot <= agarmor::ThighR ? ((slot - agarmor::PauldronL) % 2 == 0 ? SideLeft : SideRight) : SideBoth;
-    if(slot >= agarmor::PauldronL && slot <= agarmor::ThighR)
+    side = slot >= agarmor::PauldronL && slot <= agarmor::ThighR
+               ? ((slot - agarmor::PauldronL) % 2 == 0 ? SideLeft : SideRight)
+               : SideBoth;
+    if (slot >= agarmor::PauldronL && slot <= agarmor::ThighR)
     {
         part = PartPauldron + (slot - agarmor::PauldronL) / 2 + (sleeve ? PartPauldronSleeve - PartPauldron : 0);
         return;
     }
-    part = slot == agarmor::Cuirass ? (sleeve ? PartCuirassSleeve : PartCuirass) : slot == agarmor::Helmet ? (sleeve ? PartHelmetSleeve : PartHelmet) :
-        slot == 8 ? (sleeve ? PartPlate8Sleeve : PartPlate8) : (sleeve ? PartPlate9Sleeve : PartPlate9);
+    part = slot == agarmor::Cuirass  ? (sleeve ? PartCuirassSleeve : PartCuirass)
+           : slot == agarmor::Helmet ? (sleeve ? PartHelmetSleeve : PartHelmet)
+           : slot == 8               ? (sleeve ? PartPlate8Sleeve : PartPlate8)
+                                     : (sleeve ? PartPlate9Sleeve : PartPlate9);
 }
 
 bool resolveBeast(const char* model, int slot, bool sleeve, Override& out)
 {
     out = Override{};
-    for(int f = 0; f < NumFields; f++)
+    for (int f = 0; f < NumFields; f++)
     {
         out.v[f] = fieldDefault(f);
     }
-    if(table.empty() || !model || slot < 0 || slot >= agarmor::NumPieces)
+    if (table.empty() || !model || slot < 0 || slot >= agarmor::NumPieces)
     {
         return false;
     }
@@ -475,17 +511,21 @@ bool resolveBeast(const char* model, int slot, bool sleeve, Override& out)
 
 int beastSleeve(int part)
 {
-    return part == PartTail ? PartTailSleeve : part == PartPlate8Back ? PartPlate8BackSleeve : part >= PartPauldron && part <= PartShin ? part + (PartPauldronSleeve - PartPauldron) : part;
+    return part == PartTail         ? PartTailSleeve
+           : part == PartPlate8Back ? PartPlate8BackSleeve
+           : part >= PartPauldron && part <= PartShin
+               ? part + (PartPauldronSleeve - PartPauldron)
+               : part;
 }
 
 bool resolveBeastPart(const char* model, int part, int side, bool sleeve, Override& out)
 {
     out = Override{};
-    for(int f = 0; f < NumFields; f++)
+    for (int f = 0; f < NumFields; f++)
     {
         out.v[f] = fieldDefault(f);
     }
-    if(table.empty() || !model || part < 0 || part >= NumParts)
+    if (table.empty() || !model || part < 0 || part >= NumParts)
     {
         return false;
     }
@@ -495,26 +535,26 @@ bool resolveBeastPart(const char* model, int part, int side, bool sleeve, Overri
 za::U32 beastSignature(const char* model)
 {
     za::U32 h = 0;
-    for(int piece = 0; piece < agarmor::NumPieces; piece++)
+    for (int piece = 0; piece < agarmor::NumPieces; piece++)
     {
-        for(const bool sleeve : {false, true})
+        for (const bool sleeve : {false, true})
         {
             Override o;
-            if(resolveBeast(model, piece, sleeve, o))
+            if (resolveBeast(model, piece, sleeve, o))
             {
                 h = hashOver(h, piece * 2 + (sleeve ? 1 : 0), o);
             }
         }
     }
     // (the parts with their own tweaks: the ogre's shins by side, the scrag's tail and his lower body's back half)
-    for(const int part : {PartShin, PartTail, PartPlate8Back})
+    for (const int part : {PartShin, PartTail, PartPlate8Back})
     {
-        for(int side = SideLeft; side <= SideRight; side++)
+        for (int side = SideLeft; side <= SideRight; side++)
         {
-            for(const bool sleeve : {false, true})
+            for (const bool sleeve : {false, true})
             {
                 Override o;
-                if(resolveBeastPart(model, part, side, sleeve, o))
+                if (resolveBeastPart(model, part, side, sleeve, o))
                 {
                     h = hashOver(h, 64 + part * 8 + side * 2 + (sleeve ? 1 : 0), o);
                 }
@@ -527,17 +567,22 @@ za::U32 beastSignature(const char* model)
 bool resolve(const char* model, int piece, bool sleeve, Override& out)
 {
     out = Override{};
-    for(int f = 0; f < NumFields; f++)
+    for (int f = 0; f < NumFields; f++)
     {
         out.v[f] = fieldDefault(f);
     }
-    if(table.empty() || piece < 0 || piece >= agarmor::NumPieces || (sleeve && piece < agarmor::PauldronL))
+    if (table.empty() || piece < 0 || piece >= agarmor::NumPieces || (sleeve && piece < agarmor::PauldronL))
     {
         return false;
     }
-    const int part = piece == agarmor::Cuirass ? PartCuirass : piece == agarmor::Helmet ? PartHelmet :
-        PartPauldron + (piece - agarmor::PauldronL) / 2 + (sleeve ? PartPauldronSleeve - PartPauldron : 0);
-    const int side = piece < agarmor::PauldronL ? SideBoth : (piece - agarmor::PauldronL) % 2 == 0 ? SideLeft : SideRight;
+    const int part = piece == agarmor::Cuirass ? PartCuirass
+                     : piece == agarmor::Helmet
+                         ? PartHelmet
+                         : PartPauldron + (piece - agarmor::PauldronL) / 2 +
+                               (sleeve ? PartPauldronSleeve - PartPauldron : 0);
+    const int side = piece < agarmor::PauldronL              ? SideBoth
+                     : (piece - agarmor::PauldronL) % 2 == 0 ? SideLeft
+                                                             : SideRight;
     const int kind = kindOf(model);
     return layerOver(out, part, side, model ? find(model) : nullptr, kind >= 0 ? find(kindNames[kind]) : nullptr);
 }
@@ -545,12 +590,12 @@ bool resolve(const char* model, int piece, bool sleeve, Override& out)
 za::U32 signature(const char* model)
 {
     za::U32 h = 0;
-    for(int piece = 0; piece < agarmor::NumPieces; piece++)
+    for (int piece = 0; piece < agarmor::NumPieces; piece++)
     {
-        for(const bool sleeve : {false, true})
+        for (const bool sleeve : {false, true})
         {
             Override o;
-            if(resolve(model, piece, sleeve, o))
+            if (resolve(model, piece, sleeve, o))
             {
                 h = hashOver(h, piece * 2 + (sleeve ? 1 : 0), o);
             }
@@ -566,15 +611,15 @@ int generation()
 
 Override* entry(const char* name, int part, int side, bool make)
 {
-    if(part < 0 || part >= NumParts || side < 0 || side >= NumSides)
+    if (part < 0 || part >= NumParts || side < 0 || side >= NumSides)
     {
         return nullptr;
     }
     Entry* e = find(name);
-    if(!e && make)
+    if (!e && make)
     {
         table.pushBack(Entry{});
-        e = &table.back();
+        e       = &table.back();
         e->name = za::String{name};
     }
     return e ? &e->parts[part][side] : nullptr;
@@ -583,9 +628,9 @@ Override* entry(const char* name, int part, int side, bool make)
 void clear(const char* name, int part, int side)
 {
     Entry* e = find(name);
-    for(int p = 0; e && p < NumParts; p++)
+    for (int p = 0; e && p < NumParts; p++)
     {
-        for(int s = 0; s < NumSides; s++)
+        for (int s = 0; s < NumSides; s++)
         {
             e->parts[p][s] = (part < 0 || part == p) && (side < 0 || side == s) ? Override{} : e->parts[p][s];
         }
@@ -599,7 +644,7 @@ void changed()
 
 void pushUndo()
 {
-    if(static_cast<int>(undoSteps.size()) >= undoMost)
+    if (static_cast<int>(undoSteps.size()) >= undoMost)
     {
         undoSteps.erase(&undoSteps[0]);
     }
@@ -608,7 +653,7 @@ void pushUndo()
 
 bool popUndo()
 {
-    if(undoSteps.empty())
+    if (undoSteps.empty())
     {
         return false;
     }
@@ -627,11 +672,11 @@ const char* filePath()
 {
     // (quakevr/ in the last base folder that has one, as the game's data files: the file the studio writes is the one read)
     const char* name = vr_armour_file.string && vr_armour_file.string[0] ? vr_armour_file.string : "data/armour.txt";
-    for(int i = com_numbasedirs - 1; i >= 0; i--)
+    for (int i = com_numbasedirs - 1; i >= 0; i--)
     {
         char dir[MAX_OSPATH];
         q_snprintf(dir, sizeof(dir), "%s/quakevr", com_basedirs[i]);
-        if(files::isDirectory(dir) || i == 0)
+        if (files::isDirectory(dir) || i == 0)
         {
             q_snprintf(pathText, sizeof(pathText), "%s/%s", dir, name);
             return pathText;
@@ -643,17 +688,17 @@ const char* filePath()
 
 bool load()
 {
-    const char* path = filePath();
-    za::String text;
-    const bool found = files::readText(path, text);
+    const char*       path = filePath();
+    za::String        text;
+    const bool        found = files::readText(path, text);
     za::Vector<Entry> fresh;
-    if(found)
+    if (found)
     {
         parse(text.cStr(), fresh);
     }
-    table = fresh;
+    table         = fresh;
     adSharedKnown = -1;
-    fileTime = files::lastWriteTime(path);
+    fileTime      = files::lastWriteTime(path);
     bump();
     return found;
 }
@@ -661,27 +706,27 @@ bool load()
 bool save()
 {
     const char* path = filePath();
-    char dir[MAX_OSPATH];
+    char        dir[MAX_OSPATH];
     q_strlcpy(dir, path, sizeof(dir));
     char* slash = ZA_STRRCHR(dir, '/');
-    if(slash)
+    if (slash)
     {
         *slash = 0;
         (void)files::createDirectories(dir);
     }
     const bool ok = files::writeText(path, fileText().cStr());
-    fileTime = files::lastWriteTime(path); // (not read again by the watcher: it is what we have)
+    fileTime      = files::lastWriteTime(path); // (not read again by the watcher: it is what we have)
     return ok;
 }
 
 int countSet()
 {
     int n = 0;
-    for(const Entry& e : table)
+    for (const Entry& e : table)
     {
-        for(const auto& part : e.parts)
+        for (const auto& part : e.parts)
         {
-            for(const Override& o : part)
+            for (const Override& o : part)
             {
                 n += o.has ? 1 : 0;
             }
@@ -699,17 +744,20 @@ void init()
 
 void frame()
 {
-    if(!vr_armour_watch.value || (realtime - lastLook < 1.0 && realtime >= lastLook))
+    if (!vr_armour_watch.value || (realtime - lastLook < 1.0 && realtime >= lastLook))
     {
         return;
     }
-    lastLook = realtime;
+    lastLook        = realtime;
     const za::I64 t = files::lastWriteTime(filePath());
-    if(t != fileTime)
+    if (t != fileTime)
     {
         const bool found = load();
-        Con_Printf("armour: %s %s, %d part%s set\n", pathText, found ? "changed: read again" : "gone: the generator's armour", countSet(),
-            countSet() == 1 ? "" : "s");
+        Con_Printf("armour: %s %s, %d part%s set\n",
+                   pathText,
+                   found ? "changed: read again" : "gone: the generator's armour",
+                   countSet(),
+                   countSet() == 1 ? "" : "s");
     }
 }
 

@@ -3,13 +3,13 @@
 
 bool qvr::menu::bodyClonePage()
 {
-    if(key_dest != key_menu || m_state != m_vr || ui().page < 0 || ui().page >= pageCount)
+    if (key_dest != key_menu || m_state != m_vr || ui().page < 0 || ui().page >= pageCount)
     {
         ui().bodyCloneLatch = -1;
         return false;
     }
     const PageRef b = PageRef::at(ui().page);
-    if(vr_menu_body_clone.value >= 2.f || b == pageFlashlightMounts || b == pageWofsHolstered || b == pageVrsRangerHead ||
+    if (vr_menu_body_clone.value >= 2.f || b == pageFlashlightMounts || b == pageWofsHolstered || b == pageVrsRangerHead ||
         b == pageHolsterZones || b == pageSeatedHolsters || b == pageVrsBodyEquipment || b == pageVrsHolsters ||
         (b == pageArmourStudio && static_cast<int>(vr_armourstudio_kind.value) == qvr::armourdata::KindPlayer) ||
         ui().bodyCloneLatch == ui().page)
@@ -17,18 +17,20 @@ bool qvr::menu::bodyClonePage()
         return true;
     }
     const cvar_t* chosen = selectedSetting();
-    ui().bodyCloneLatch = chosen && tweaksBody(chosen->name) ? ui().page : -1;
+    ui().bodyCloneLatch  = chosen && tweaksBody(chosen->name) ? ui().page : -1;
     return ui().bodyCloneLatch == ui().page;
 }
 
 bool qvr::menu::armourStudioPage()
 {
-    return key_dest == key_menu && m_state == m_vr && ui().page >= 0 && ui().page < pageCount && PageRef::at(ui().page) == pageArmourStudio;
+    return key_dest == key_menu && m_state == m_vr && ui().page >= 0 && ui().page < pageCount &&
+           PageRef::at(ui().page) == pageArmourStudio;
 }
 
 bool qvr::menu::voiceChatPage()
 {
-    return key_dest == key_menu && m_state == m_vr && ui().page >= 0 && ui().page < pageCount && PageRef::at(ui().page) == pageVoiceChat;
+    return key_dest == key_menu && m_state == m_vr && ui().page >= 0 && ui().page < pageCount &&
+           PageRef::at(ui().page) == pageVoiceChat;
 }
 
 int qvr::menu::currentPage()
@@ -44,24 +46,24 @@ int qvr::menu::currentInstance()
 void qvr::menu::selectInstance(int instance)
 {
     instance = CLAMP(0, instance, instanceSlots - 1); // (the world's too: worldDraw and the others below)
-    if(instance == currentMenu)
+    if (instance == currentMenu)
     {
         return;
     }
     // Quake's menu state and the menus' mouse go with the instance (MenuInstance::quakeState).
     ui().quakeState = static_cast<int>(m_state);
-    ui().mouseX = m_mousex;
-    ui().mouseY = m_mousey;
-    currentMenu = instance;
-    m_state = static_cast<m_state_e>(ui().quakeState);
-    m_mousex = ui().mouseX;
-    m_mousey = ui().mouseY;
+    ui().mouseX     = m_mousex;
+    ui().mouseY     = m_mousey;
+    currentMenu     = instance;
+    m_state         = static_cast<m_state_e>(ui().quakeState);
+    m_mousex        = ui().mouseX;
+    m_mousey        = ui().mouseY;
     M_RefreshBounds(); // (its menu's layout: the lists' mouse)
 }
 
 bool qvr::menu::instanceOpen(int instance)
 {
-    if(instance <= 0)
+    if (instance <= 0)
     {
         return key_dest == key_menu && mainState() != m_none;
     }
@@ -72,7 +74,7 @@ bool qvr::menu::instanceOpen(int instance)
 int qvr::menu::openInstances()
 {
     int n = 0;
-    for(int i = 0; i < instanceCount; i++)
+    for (int i = 0; i < instanceCount; i++)
     {
         n += instanceOpen(i) ? 1 : 0;
     }
@@ -86,23 +88,23 @@ int qvr::menu::mainState()
 
 bool qvr::menu::openInstance()
 {
-    if(key_dest != key_menu || m_state == m_none)
+    if (key_dest != key_menu || m_state == m_none)
     {
         return false;
     }
     glm::vec3 corner, xAxis, yAxis;
-    if(!panel::menuQuad(hands::current(), 0, corner, xAxis, yAxis))
+    if (!panel::menuQuad(hands::current(), 0, corner, xAxis, yAxis))
     {
         Con_Printf("New Panel: only with the menu in the headset\n");
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return false;
     }
     int slot = -1;
-    for(int i = 1; i < instanceCount && slot < 0; i++)
+    for (int i = 1; i < instanceCount && slot < 0; i++)
     {
         slot = menuInstances[i].open ? -1 : i;
     }
-    if(slot < 0)
+    if (slot < 0)
     {
         Con_Printf("New Panel: %d panels open at most\n", instanceCount);
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
@@ -112,24 +114,24 @@ bool qvr::menu::openInstance()
     // The page shown here (not one for one panel at a time), else the VR Settings; each page's selection and scroll as
     // here, nothing under way.
     const int target = (m_state == m_vr || m_state == m_confirm) && !oneViewerGroup(ui().page) ? ui().page : PageMain;
-    MenuInstance& n = menuInstances[slot];
+    MenuInstance&       n    = menuInstances[slot];
     const MenuInstance& from = ui();
-    n = MenuInstance{};
-    for(int p = 0; p < pageCount; p++)
+    n                        = MenuInstance{};
+    for (int p = 0; p < pageCount; p++)
     {
-        n.cursors[p] = from.cursors[p];
-        n.scrolls[p] = from.scrolls[p];
+        n.cursors[p]     = from.cursors[p];
+        n.scrolls[p]     = from.scrolls[p];
         n.leftAnchors[p] = from.leftAnchors[p];
-        n.visits[p] = from.visits[p];
+        n.visits[p]      = from.visits[p];
     }
     n.visitCount = from.visitCount;
-    n.open = true;
+    n.open       = true;
     n.quakeState = m_vr;
-    n.page = PageMain;
+    n.page       = PageMain;
 
     selectInstance(slot);
     navReset();
-    if(target == PageMain)
+    if (target == PageMain)
     {
         navPush(PageMain);
         showPage(PageMain);
@@ -148,23 +150,23 @@ namespace
 {
 void closeQuietly(int instance)
 {
-    if(instance <= 0 || instance >= menu::instanceCount || !menuInstances[instance].open)
+    if (instance <= 0 || instance >= menu::instanceCount || !menuInstances[instance].open)
     {
         return;
     }
     panel::closeMenuPanel(instance);
-    if(currentMenu == instance)
+    if (currentMenu == instance)
     {
         menu::selectInstance(0);
     }
-    menuInstances[instance].open = false;
+    menuInstances[instance].open       = false;
     menuInstances[instance].quakeState = m_none;
 }
 } // namespace
 
 void qvr::menu::closeInstance(int instance)
 {
-    if(instance > 0 && instance < instanceCount && menuInstances[instance].open)
+    if (instance > 0 && instance < instanceCount && menuInstances[instance].open)
     {
         closeQuietly(instance);
         qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
@@ -174,36 +176,36 @@ void qvr::menu::closeInstance(int instance)
 void qvr::menu::tidyInstances()
 {
     bool extras = false;
-    for(int i = 1; i < instanceCount; i++)
+    for (int i = 1; i < instanceCount; i++)
     {
         extras = extras || menuInstances[i].open;
     }
-    if(!extras)
+    if (!extras)
     {
         return;
     }
-    if(key_dest != key_menu || mainState() == m_none)
+    if (key_dest != key_menu || mainState() == m_none)
     {
         // The menu closed (from whichever panel): the panels are hidden, not closed (instanceOpen), each keeping its
         // page and place; the first is the current one again.
-        if(currentMenu != 0)
+        if (currentMenu != 0)
         {
             const bool none = m_state == m_none;
-            m_state = m_vr;
+            m_state         = m_vr;
             selectInstance(0);
-            if(none)
+            if (none)
             {
                 m_state = m_none;
             }
         }
         return;
     }
-    if(currentMenu != 0 && m_state != m_vr && m_state != m_confirm && m_state != m_maps)
+    if (currentMenu != 0 && m_state != m_vr && m_state != m_confirm && m_state != m_maps)
     {
-        // Out of the VR pages to one of Quake's menus (single: on the first panel; the Levels, from the corner's button,
-        // stay on the panel pressed on); this panel stays on its page.
+        // Out of the VR pages to one of Quake's menus (single: on the first panel; the Levels, from the corner's
+        // button, stay on the panel pressed on); this panel stays on its page.
         const m_state_e state = m_state;
-        m_state = m_vr;
+        m_state               = m_vr;
         selectInstance(0);
         m_state = state;
     }
@@ -229,22 +231,21 @@ namespace
 class WorldScope
 {
 public:
-    WorldScope(int slot, int page, bool held)
-        : was{currentMenu}, keys{key_dest}, mouse1{Key_Seat()->down[K_MOUSE1]}
+    WorldScope(int slot, int page, bool held) : was{currentMenu}, keys{key_dest}, mouse1{Key_Seat()->down[K_MOUSE1]}
     {
-        key_dest = key_menu;
+        key_dest                   = key_menu;
         Key_Seat()->down[K_MOUSE1] = held ? true : false;
-        MenuInstance& w = menuInstances[slot];
-        const bool fresh = !w.open;
-        if(fresh)
+        MenuInstance& w            = menuInstances[slot];
+        const bool    fresh        = !w.open;
+        if (fresh)
         {
-            w = MenuInstance{};
+            w      = MenuInstance{};
             w.open = true; // (its rows re-anchored with the panels' when its page is built again: items())
         }
         w.quakeState = m_vr;
         menu::selectInstance(slot);
         m_state = m_vr;
-        if(fresh || ui().page != page)
+        if (fresh || ui().page != page)
         {
             navReset();
             navPush(page);
@@ -255,16 +256,16 @@ public:
     {
         m_state = m_vr; // (a click that opened a dialog or one of Quake's menus: this panel stays on its page)
         menu::selectInstance(was);
-        key_dest = keys;
+        key_dest                   = keys;
         Key_Seat()->down[K_MOUSE1] = mouse1;
     }
-    WorldScope(const WorldScope&) = delete;
+    WorldScope(const WorldScope&)            = delete;
     WorldScope& operator=(const WorldScope&) = delete;
 
 private:
-    int was;
+    int       was;
     keydest_t keys;
-    qboolean mouse1;
+    qboolean  mouse1;
 };
 
 } // namespace
@@ -272,39 +273,39 @@ private:
 void qvr::menu::worldDraw(int panel, int page, float (&transform)[4], bool held)
 {
     const WorldScope scope{worldSlot(panel), page, held};
-    // The titles centre on this panel's rows (its own, as last drawn: worldCentres): drawn again at once when they moved
-    // (a page just opened), so the first frame is right too.
+    // The titles centre on this panel's rows (its own, as last drawn: worldCentres): drawn again at once when they
+    // moved (a page just opened), so the first frame is right too.
     float& centre = worldCentres[worldSlot(panel) - worldInstance];
-    for(int pass = 0; pass < 2; pass++)
+    for (int pass = 0; pass < 2; pass++)
     {
         worldRows.count = 0;
         worldRows.title = -1;
-        worldCentreX = centre;
-        drawnInstance = worldSlot(panel);
+        worldCentreX    = centre;
+        drawnInstance   = worldSlot(panel);
         M_DrawPanel();
         drawnInstance = -1;
         // (The rows' middle, the title left out: centred on it, it would keep whatever middle it was drawn at first,
         // within the half unit, so a panel drawn again could be a unit wider or narrower: tutfix3's layout sweep.)
         float x0 = 0.f, x1 = 0.f;
-        bool any = false;
-        for(int i = 0; i < worldRows.count; i++)
+        bool  any = false;
+        for (int i = 0; i < worldRows.count; i++)
         {
-            if(i == worldRows.title)
+            if (i == worldRows.title)
             {
                 continue;
             }
-            x0 = any ? za::min(x0, worldRows.box[i][0]) : worldRows.box[i][0];
-            x1 = any ? za::max(x1, worldRows.box[i][2]) : worldRows.box[i][2];
+            x0  = any ? za::min(x0, worldRows.box[i][0]) : worldRows.box[i][0];
+            x1  = any ? za::max(x1, worldRows.box[i][2]) : worldRows.box[i][2];
             any = true;
         }
-        if(!any)
+        if (!any)
         {
             break;
         }
-        const float now = (x0 + x1) * 0.5f; // (the panel's view centres on its rows)
-        const bool moved = za::fabs(now - centre) > 0.5f;
-        centre = now;
-        if(!moved)
+        const float now   = (x0 + x1) * 0.5f; // (the panel's view centres on its rows)
+        const bool  moved = za::fabs(now - centre) > 0.5f;
+        centre            = now;
+        if (!moved)
         {
             break;
         }
@@ -328,7 +329,7 @@ void qvr::menu::worldMouse(int panel, int page, float x, float y, bool held)
 void qvr::menu::worldClick(int panel, int page, bool down)
 {
     const WorldScope scope{worldSlot(panel), page, down};
-    if(down)
+    if (down)
     {
         VR_Menu_Key(K_MOUSE1, 0);
     }
@@ -341,7 +342,7 @@ void qvr::menu::worldClick(int panel, int page, bool down)
 bool qvr::menu::worldNameBox(int panel, float (&box)[4])
 {
     const WorldName& n = worldNames[worldSlot(panel) - worldInstance];
-    for(int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
         box[i] = n.box[i];
     }
@@ -351,8 +352,8 @@ bool qvr::menu::worldNameBox(int panel, float (&box)[4])
 void qvr::menu::worldView(int panel, const float (&box)[4])
 {
     WorldView& v = worldViews[worldSlot(panel) - worldInstance];
-    v.set = true;
-    for(int i = 0; i < 4; i++)
+    v.set        = true;
+    for (int i = 0; i < 4; i++)
     {
         v.box[i] = box[i];
     }
@@ -367,7 +368,7 @@ bool qvr::menu::worldScroll(int panel, int page, int rows)
 int qvr::menu::worldSelection(int panel)
 {
     const MenuInstance& w = menuInstances[worldSlot(panel)];
-    if(!w.open || w.page < 0 || w.page >= pageCount)
+    if (!w.open || w.page < 0 || w.page >= pageCount)
     {
         return -1;
     }
@@ -377,14 +378,23 @@ int qvr::menu::worldSelection(int panel)
 unsigned qvr::menu::worldLook(int panel)
 {
     const MenuInstance& w = menuInstances[worldSlot(panel)];
-    if(!w.open || w.page < 0 || w.page >= pageCount)
+    if (!w.open || w.page < 0 || w.page >= pageCount)
     {
         return 0u;
     }
-    const int parts[] = {w.page, w.cursors[w.page], w.scrolls[w.page], static_cast<int>(w.scrollLag * 4.f), w.dropDown.open ? 1 : 0,
-        w.dropDown.hover, w.dropDown.scroll, w.sliderGrab ? 1 : 0, w.scrollGrab ? 1 : 0, w.button, w.resetArmedPage};
-    unsigned h = 2166136261u;
-    for(const int p : parts)
+    const int parts[] = {w.page,
+                         w.cursors[w.page],
+                         w.scrolls[w.page],
+                         static_cast<int>(w.scrollLag * 4.f),
+                         w.dropDown.open ? 1 : 0,
+                         w.dropDown.hover,
+                         w.dropDown.scroll,
+                         w.sliderGrab ? 1 : 0,
+                         w.scrollGrab ? 1 : 0,
+                         w.button,
+                         w.resetArmedPage};
+    unsigned  h       = 2166136261u;
+    for (const int p : parts)
     {
         h = (h ^ static_cast<unsigned>(p)) * 16777619u;
     }
@@ -393,9 +403,9 @@ unsigned qvr::menu::worldLook(int panel)
 
 int qvr::menu::pageByTitle(za::StringView title)
 {
-    for(int p = 0; p < pageCount; p++)
+    for (int p = 0; p < pageCount; p++)
     {
-        if(za::StringView{pages[p].title}.size() == title.size() &&
+        if (za::StringView{pages[p].title}.size() == title.size() &&
             !q_strncasecmp(pages[p].title, title.data(), static_cast<int>(title.size())))
         {
             return p;
@@ -411,15 +421,15 @@ const char* qvr::menu::pageTitle(int page)
 
 const char* qvr::menu::worldRow(int panel, cvar_t*& setting)
 {
-    setting = nullptr;
+    setting               = nullptr;
     const MenuInstance& w = menuInstances[worldSlot(panel)];
-    if(!w.open || w.page < 0 || w.page >= pageCount)
+    if (!w.open || w.page < 0 || w.page >= pageCount)
     {
         return "";
     }
-    const auto& list = items(w.page);
-    const int cursor = w.cursors[w.page];
-    if(cursor < 0 || cursor >= static_cast<int>(list.size()))
+    const auto& list   = items(w.page);
+    const int   cursor = w.cursors[w.page];
+    if (cursor < 0 || cursor >= static_cast<int>(list.size()))
     {
         return "";
     }
@@ -430,10 +440,10 @@ const char* qvr::menu::worldRow(int panel, cvar_t*& setting)
 bool qvr::menu::worldContent(float top, float bottom, float (&box)[4])
 {
     bool any = false;
-    for(int i = 0; i < worldRows.count; i++)
+    for (int i = 0; i < worldRows.count; i++)
     {
         const float* b = worldRows.box[i];
-        if(top < bottom && (b[3] <= top || b[1] >= bottom))
+        if (top < bottom && (b[3] <= top || b[1] >= bottom))
         {
             continue; // (outside the rows asked about)
         }
@@ -441,14 +451,14 @@ bool qvr::menu::worldContent(float top, float bottom, float (&box)[4])
         box[1] = any ? za::min(box[1], b[1]) : b[1];
         box[2] = any ? za::max(box[2], b[2]) : b[2];
         box[3] = any ? za::max(box[3], b[3]) : b[3];
-        any = true;
+        any    = true;
     }
     return any;
 }
 
 bool qvr::menu::worldPageShown(int page)
 {
-    if(page < 0 || page >= pageCount)
+    if (page < 0 || page >= pageCount)
     {
         return false;
     }
@@ -462,24 +472,25 @@ void qvr::menu::worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vec
 {
     settings.clear();
     values.clear();
-    if(page < 0 || page >= pageCount)
+    if (page < 0 || page >= pageCount)
     {
         return;
     }
-    const auto put = [&](cvar_t* c, za::String v) {
+    const auto put = [&](cvar_t* c, za::String v)
+    {
         settings.pushBack(c);
         values.pushBack(static_cast<za::String&&>(v));
     };
-    for(const Item& item : items(page))
+    for (const Item& item : items(page))
     {
-        if(!item.cvar || item.hidden)
+        if (!item.cvar || item.hidden)
         {
             continue;
         }
-        switch(item.kind)
+        switch (item.kind)
         {
             case Item::Cycle:
-                for(const Choice& c : item.choices)
+                for (const Choice& c : item.choices)
                 {
                     put(item.cvar, za::String{va("%g", c.value)});
                 }
@@ -488,7 +499,7 @@ void qvr::menu::worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vec
                 put(item.cvar, za::String{va("%g", item.min)});
                 put(item.cvar, za::String{va("%g", item.max)});
                 put(item.cvar, za::String{va("%g", item.min + item.step)});
-                if(item.negativeLabel)
+                if (item.negativeLabel)
                 {
                     put(item.cvar, za::String{"-1"});
                 }
@@ -496,16 +507,16 @@ void qvr::menu::worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vec
             case Item::Classic:
             {
                 // (Its choices are Ironwail's own: stepped through as its row steps them, then put back.)
-                if(M_Options_Opens(item.arg))
+                if (M_Options_Opens(item.arg))
                 {
                     break;
                 }
                 const za::String was{item.cvar->string};
-                constexpr int mostSteps = 24;
-                for(int s = 0; s < mostSteps; s++)
+                constexpr int    mostSteps = 24;
+                for (int s = 0; s < mostSteps; s++)
                 {
                     M_Options_Adjust(item.arg, 1);
-                    if(!ZA_STRCMP(item.cvar->string, was.cStr()))
+                    if (!ZA_STRCMP(item.cvar->string, was.cStr()))
                     {
                         break;
                     }
@@ -514,7 +525,8 @@ void qvr::menu::worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vec
                 Cvar_Set(item.cvar->name, was.cStr());
                 break;
             }
-            default: break;
+            default:
+                break;
         }
     }
 }
@@ -522,69 +534,76 @@ void qvr::menu::worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vec
 bool qvr::menu::worldRowSlider(int panel)
 {
     const MenuInstance& w = menuInstances[worldSlot(panel)];
-    if(!w.open || w.page < 0 || w.page >= pageCount)
+    if (!w.open || w.page < 0 || w.page >= pageCount)
     {
         return false;
     }
-    const auto& list = items(w.page);
-    const int cursor = w.cursors[w.page];
+    const auto& list   = items(w.page);
+    const int   cursor = w.cursors[w.page];
     return cursor >= 0 && cursor < static_cast<int>(list.size()) && list[cursor].kind == Item::Slider && list[cursor].cvar;
 }
 
 void qvr::menu::panels_f()
 {
     const char* arg = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    const int n = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) - 1 : -1;
-    if(!q_strcasecmp(arg, "open"))
+    const int   n   = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) - 1 : -1;
+    if (!q_strcasecmp(arg, "open"))
     {
         openInstance();
         return;
     }
-    if(!q_strcasecmp(arg, "close") && n >= 1 && n < instanceCount)
+    if (!q_strcasecmp(arg, "close") && n >= 1 && n < instanceCount)
     {
         closeInstance(n);
         return;
     }
-    if(!q_strcasecmp(arg, "focus") && n >= 0 && n < instanceCount && instanceOpen(n))
+    if (!q_strcasecmp(arg, "focus") && n >= 0 && n < instanceCount && instanceOpen(n))
     {
         selectInstance(n);
         return;
     }
-    if(arg[0])
+    if (arg[0])
     {
-        Con_Printf("vr_menu_panels [open | close <2..%d> | focus <1..%d>]: the menu panels open (MENUPANELS), or another opened, "
-                   "one closed or focused (the first closes with Back to game)\n",
-            instanceCount, instanceCount);
+        Con_Printf(
+            "vr_menu_panels [open | close <2..%d> | focus <1..%d>]: the menu panels open (MENUPANELS), or another opened, "
+            "one closed or focused (the first closes with Back to game)\n",
+            instanceCount,
+            instanceCount);
         return;
     }
     Con_Printf("MENUPANELS open %d focused %d\n", openInstances(), currentMenu + 1);
     const int was = currentMenu;
-    for(int i = 0; i < instanceCount; i++)
+    for (int i = 0; i < instanceCount; i++)
     {
-        if(!instanceOpen(i))
+        if (!instanceOpen(i))
         {
             continue;
         }
         selectInstance(i);
-        const bool vrPage = m_state == m_vr;
-        const auto& list = items(ui().page);
-        const int cursor = ui().cursors[ui().page];
+        const bool  vrPage = m_state == m_vr;
+        const auto& list   = items(ui().page);
+        const int   cursor = ui().cursors[ui().page];
         const char* row = vrPage && cursor >= 0 && cursor < static_cast<int>(list.size()) ? rowLabel(list[cursor]) : "";
-        Con_Printf("MENUPANEL %d menu %d page %d \"%s\" row \"%s\" value %g drawn %d\n", i + 1, static_cast<int>(m_state),
-            vrPage ? ui().page : -1, vrPage ? pages[ui().page].title : "", row, ui().drawnValue,
-            ui().drawnFrame >= 0 ? host_framecount - ui().drawnFrame : -1);
+        Con_Printf("MENUPANEL %d menu %d page %d \"%s\" row \"%s\" value %g drawn %d\n",
+                   i + 1,
+                   static_cast<int>(m_state),
+                   vrPage ? ui().page : -1,
+                   vrPage ? pages[ui().page].title : "",
+                   row,
+                   ui().drawnValue,
+                   ui().drawnFrame >= 0 ? host_framecount - ui().drawnFrame : -1);
     }
     selectInstance(was);
 }
 
 extern "C" int VR_MenuDrawSelect()
 {
-    if(instanceDrawDepth++ > 0 || drawnInstance >= 0)
+    if (instanceDrawDepth++ > 0 || drawnInstance >= 0)
     {
         return -1;
     }
     menu::tidyInstances();
-    if(currentMenu == 0 || !panel::menusInEyes())
+    if (currentMenu == 0 || !panel::menusInEyes())
     {
         return -1; // (on a flat screen, or the runtime's own panel: the focused panel's menu only)
     }
@@ -596,7 +615,7 @@ extern "C" int VR_MenuDrawSelect()
 extern "C" int VR_MenuDrawRestore(int was)
 {
     instanceDrawDepth--;
-    if(was < 0)
+    if (was < 0)
     {
         return 0;
     }
@@ -622,20 +641,20 @@ bool qvr::menu::toolgunCheatOn(int i)
 
 void qvr::menu::toolgunCheatUse(int i)
 {
-    if(i < 0 || i >= toolgunCheatCount())
+    if (i < 0 || i >= toolgunCheatCount())
     {
         return;
     }
     const ToolgunCheat& c = toolgunCheats.list[i];
-    if(c.cvar)
+    if (c.cvar)
     {
         Cvar_SetValueQuick(c.cvar, c.cvar->value != 0.f ? 0.f : 1.f);
     }
-    if(c.command)
+    if (c.command)
     {
         runCommand(c.command);
     }
-    if(c.action)
+    if (c.action)
     {
         c.action();
     }
@@ -644,22 +663,23 @@ void qvr::menu::toolgunCheatUse(int i)
 
 const cvar_t* qvr::menu::selectedSetting()
 {
-    if(m_state != m_vr)
+    if (m_state != m_vr)
     {
         return nullptr;
     }
-    const auto& list = items(ui().page);
-    const int cursor = ui().cursors[ui().page];
+    const auto& list   = items(ui().page);
+    const int   cursor = ui().cursors[ui().page];
     return cursor >= 0 && cursor < static_cast<int>(list.size()) ? list[cursor].cvar : nullptr;
 }
 
 void qvr::menu::jumpToAdvanced()
 {
-    if(menuLevel() < LevelAdvanced)
+    if (menuLevel() < LevelAdvanced)
     {
-        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(LevelAdvanced)); // (the corner's Advanced Settings: the pages it lists)
+        Cvar_SetValueQuick(&vr_menu_level,
+                           static_cast<float>(LevelAdvanced)); // (the corner's Advanced Settings: the pages it lists)
     }
-    if(m_state == m_vr && ui().page == PageAdvanced)
+    if (m_state == m_vr && ui().page == PageAdvanced)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
@@ -687,12 +707,12 @@ void qvr::menu::openMaps()
 // history row.
 qvr::menu::TextField qvr::menu::textField()
 {
-    if(m_state != m_vr)
+    if (m_state != m_vr)
     {
         return TextField::None;
     }
     const int page = ui().page;
-    if(filterActive())
+    if (filterActive())
     {
         return TextField::Filter; // (the filter panel's box, vr_menu_filter.inc)
     }
@@ -709,35 +729,40 @@ bool qvr::menu::filterKeyboardWanted()
 
 za::String qvr::menu::fieldText(TextField field)
 {
-    switch(field)
+    switch (field)
     {
-        case TextField::Search: return search.query;
-        case TextField::Maps: return mapPage.query;
-        case TextField::Filter: return filterPanel.query[ui().page];
-        case TextField::Console: return za::String{key_lines[edit_line] + 1};
-        default: return za::String{};
+        case TextField::Search:
+            return search.query;
+        case TextField::Maps:
+            return mapPage.query;
+        case TextField::Filter:
+            return filterPanel.query[ui().page];
+        case TextField::Console:
+            return za::String{key_lines[edit_line] + 1};
+        default:
+            return za::String{};
     }
 }
 
 void qvr::menu::setFieldText(TextField field, const char* text)
 {
-    switch(field)
+    switch (field)
     {
         case TextField::Search:
             search.query = za::String{text};
-            search.edit = textedit::StringField{}; // (the caret at the end)
+            search.edit  = textedit::StringField{}; // (the caret at the end)
             runSearch();
             break;
         case TextField::Maps:
             mapPage.query = za::String{text};
-            mapPage.edit = textedit::StringField{};
+            mapPage.edit  = textedit::StringField{};
             mapsShown();
             break;
         case TextField::Filter:
-            if(filterPageKind(ui().page))
+            if (filterPageKind(ui().page))
             {
                 za::String t{text};
-                if(static_cast<int>(t.size()) > filterMaxQuery)
+                if (static_cast<int>(t.size()) > filterMaxQuery)
                 {
                     t = za::String{za::StringView{t}.substrByPosLen(0, filterMaxQuery)};
                 }
@@ -747,31 +772,32 @@ void qvr::menu::setFieldText(TextField field, const char* text)
             break;
         case TextField::Console:
             q_strlcpy(key_lines[edit_line] + 1, text, MAXCMDLINE - 1);
-            key_linepos = static_cast<int>(strlen(key_lines[edit_line]));
-            key_lineanchor = -1;
+            key_linepos       = static_cast<int>(strlen(key_lines[edit_line]));
+            key_lineanchor    = -1;
             key_tabpartial[0] = '\0';
-            key_tabhint[0] = '\0';
+            key_tabhint[0]    = '\0';
             break;
-        default: break;
+        default:
+            break;
     }
 }
 
 void qvr::menu::fieldCaret(TextField field, int& caret, int& anchor)
 {
-    const za::String text = fieldText(field);
-    const int len = static_cast<int>(text.size());
-    const textedit::StringField* f = field == TextField::Search ? &search.edit
-                                     : field == TextField::Maps ? &mapPage.edit
-                                     : field == TextField::Filter && ui().page >= 0 && ui().page < pageCount
-                                         ? &filterPanel.edit[ui().page]
-                                         : nullptr;
-    if(field == TextField::Console)
+    const za::String             text = fieldText(field);
+    const int                    len  = static_cast<int>(text.size());
+    const textedit::StringField* f    = field == TextField::Search ? &search.edit
+                                        : field == TextField::Maps ? &mapPage.edit
+                                        : field == TextField::Filter && ui().page >= 0 && ui().page < pageCount
+                                            ? &filterPanel.edit[ui().page]
+                                            : nullptr;
+    if (field == TextField::Console)
     {
-        caret = CLAMP(0, key_linepos - 1, len);
+        caret  = CLAMP(0, key_linepos - 1, len);
         anchor = key_lineanchor >= 1 ? CLAMP(0, key_lineanchor - 1, len) : -1;
         return;
     }
-    caret = f && f->caret >= 0 ? CLAMP(0, f->caret, len) : len;
+    caret  = f && f->caret >= 0 ? CLAMP(0, f->caret, len) : len;
     anchor = f && f->anchor >= 0 ? CLAMP(0, f->anchor, len) : -1;
 }
 
@@ -793,19 +819,19 @@ void qvr::menu::mapsPage_f()
 // Source filter set first when given (0 both, 1 Quaddicted, 2 Slipseer). A test aid (screenshots, the debug menu).
 void qvr::menu::mapsPagePick_f()
 {
-    if(Cmd_Argc() >= 3)
+    if (Cmd_Argc() >= 3)
     {
         mapPage.source = CLAMP(0, Q_atoi(Cmd_Argv(2)), mapsSourceCount - 1);
     }
     mapsShown();
     int r = Cmd_Argc() >= 2 ? Q_atoi(Cmd_Argv(1)) : 0;
-    if(Cmd_Argc() >= 2 && !isdigit(static_cast<unsigned char>(Cmd_Argv(1)[0])))
+    if (Cmd_Argc() >= 2 && !isdigit(static_cast<unsigned char>(Cmd_Argv(1)[0])))
     {
         // A title instead of a row: the first whose title holds it (any case).
         r = -1;
-        for(int i = 0; i < static_cast<int>(mapPage.results.size()) && r < 0; i++)
+        for (int i = 0; i < static_cast<int>(mapPage.results.size()) && r < 0; i++)
         {
-            if(q_strcasestr(mapindex::index().field(mapPage.results[i]->title), Cmd_Argv(1)))
+            if (q_strcasestr(mapindex::index().field(mapPage.results[i]->title), Cmd_Argv(1)))
             {
                 r = i;
             }
@@ -813,8 +839,10 @@ void qvr::menu::mapsPagePick_f()
     }
     mapsPick(r);
     mapsScrollTo(r);
-    Con_Printf("maps_page_pick: row %d of %d%s\n", r, static_cast<int>(mapPage.results.size()),
-        mapPage.picked >= 0 ? "" : " (none: out of the list)");
+    Con_Printf("maps_page_pick: row %d of %d%s\n",
+               r,
+               static_cast<int>(mapPage.results.size()),
+               mapPage.picked >= 0 ? "" : " (none: out of the list)");
 }
 
 // vr_runsetup [hub|newgame|arena]: the screen for that start (the hub's teleporter's; Arena Mode's past its notice;
@@ -822,15 +850,15 @@ void qvr::menu::mapsPagePick_f()
 void qvr::menu::runSetup_f()
 {
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    if(!q_strcasecmp(what, "hub"))
+    if (!q_strcasecmp(what, "hub"))
     {
         openRunSetup(runsetup::Launch::Hub, za::String{}, nullptr, -1, true);
     }
-    else if(!q_strcasecmp(what, "arena"))
+    else if (!q_strcasecmp(what, "arena"))
     {
         openRunSetupArena();
     }
-    else if(!q_strcasecmp(what, "newgame"))
+    else if (!q_strcasecmp(what, "newgame"))
     {
         openRunSetup(runsetup::Launch::NewGame, za::String{}, nullptr, -1, true);
     }
@@ -857,9 +885,9 @@ namespace
 [[nodiscard]] int runSetupRowIndex(const char* label)
 {
     const za::Vector<Item>& list = items(pageIndex(pageRunSetup));
-    for(int i = 0; i < static_cast<int>(list.size()); i++)
+    for (int i = 0; i < static_cast<int>(list.size()); i++)
     {
-        if(list[i].kind == Item::Cycle && list[i].label && !strcmp(list[i].label, label))
+        if (list[i].kind == Item::Cycle && list[i].label && !strcmp(list[i].label, label))
         {
             return i;
         }
@@ -867,29 +895,29 @@ namespace
     return -1;
 }
 
-// Picture `c` of the shown page's row `label` clicked as the mouse (or the laser) would: the row scrolled to the top, the
-// mouse moved onto the picture's middle (iconCentre), the button pressed. True when the mouse's hit test found that
+// Picture `c` of the shown page's row `label` clicked as the mouse (or the laser) would: the row scrolled to the top,
+// the mouse moved onto the picture's middle (iconCentre), the button pressed. True when the mouse's hit test found that
 // picture and the row's cvar is that choice's after the click.
 [[nodiscard]] bool runSetupClickIcon(const char* label, int c)
 {
     const int page = pageIndex(pageRunSetup);
-    const int r = runSetupRowIndex(label);
-    float x = 0.f, y = 0.f;
-    if(r < 0)
+    const int r    = runSetupRowIndex(label);
+    float     x = 0.f, y = 0.f;
+    if (r < 0)
     {
         return false;
     }
     ui().scrolls[page] = r;
-    if(!iconCentre(items(page), r, c, x, y))
+    if (!iconCentre(items(page), r, c, x, y))
     {
         return false;
     }
-    cvar_t* const var = items(page)[r].cvar;
-    const float want = items(page)[r].choices[static_cast<za::SizeT>(c)].value;
+    cvar_t* const var  = items(page)[r].cvar;
+    const float   want = items(page)[r].choices[static_cast<za::SizeT>(c)].value;
     VR_Menu_Mousemove(x, y);
     const bool hit = iconHover.page == page && iconHover.row == r && iconHover.icon == c && ui().cursors[page] == r;
-    m_mousex = x;
-    m_mousey = y;
+    m_mousex       = x;
+    m_mousey       = y;
     VR_Menu_Key(K_MOUSE1, 0); // (the page may be built anew after this: `var` and `want` read before)
     return hit && var->value == want;
 }
@@ -900,13 +928,13 @@ namespace
 // Difficulty; vr_menu_icons 0 draws them as plain rows. Every pick set back.
 void runSetupIconTest(testkit::Tally& t)
 {
-    constexpr const char* name = "runsetup_screen";
-    auto check = [&](bool ok, const char* what) { t.check(ok, name, what); };
-    const int page = pageIndex(pageRunSetup);
-    cvar_t* const kept[] = {&vr_maps_skill, &vr_runpick_startgun, &vr_runpick_startmelee, &vr_runpick_enemycount,
-        &vr_runpick_meleeonly};
+    constexpr const char* name  = "runsetup_screen";
+    auto                  check = [&](bool ok, const char* what) { t.check(ok, name, what); };
+    const int             page  = pageIndex(pageRunSetup);
+    cvar_t* const         kept[] =
+        {&vr_maps_skill, &vr_runpick_startgun, &vr_runpick_startmelee, &vr_runpick_enemycount, &vr_runpick_meleeonly};
     float was[5];
-    for(int k = 0; k < 5; k++)
+    for (int k = 0; k < 5; k++)
     {
         was[k] = kept[k]->value;
     }
@@ -915,74 +943,83 @@ void runSetupIconTest(testkit::Tally& t)
     Cvar_Set("vr_runpick_meleeonly", "0");
     VR_RunSetupLevel("e1m1");
     const char* const rows[] = {"Difficulty", "Starting gun", "Starting melee weapon", "Enemy Count"};
-    for(const char* label : rows)
+    for (const char* label : rows)
     {
-        const int r = runSetupRowIndex(label);
+        const int  r      = runSetupRowIndex(label);
         const bool picker = r >= 0 && iconRowOn(items(page)[r]);
-        check(picker && fullHeight(items(page)[r]) > 32, va("%s: an icon picker (%d high)", label, picker ? fullHeight(items(page)[r]) : 0));
-        if(!picker)
+        check(picker && fullHeight(items(page)[r]) > 32,
+              va("%s: an icon picker (%d high)", label, picker ? fullHeight(items(page)[r]) : 0));
+        if (!picker)
         {
             continue;
         }
-        const int n = static_cast<int>(items(page)[r].choices.size());
-        cvar_t* const var = items(page)[r].cvar;
-        int clicked = 0;
-        for(int c = n - 1; c >= 0; c--) // (from the last: each click a change)
+        const int     n       = static_cast<int>(items(page)[r].choices.size());
+        cvar_t* const var     = items(page)[r].cvar;
+        int           clicked = 0;
+        for (int c = n - 1; c >= 0; c--) // (from the last: each click a change)
         {
             clicked += runSetupClickIcon(label, c) ? 1 : 0;
         }
         check(clicked == n, va("%s: each of its %d pictures picked by a click on it (%d)", label, n, clicked));
         // A click on its label (above the pictures): nothing picked.
         {
-            const int rr = runSetupRowIndex(label);
+            const int rr       = runSetupRowIndex(label);
             ui().scrolls[page] = rr;
             const float before = var->value;
-            m_mousex = 160.f;
-            m_mousey = static_cast<float>(layout().listTop + rowTop(items(page), rr, rr)) + 2.f;
+            m_mousex           = 160.f;
+            m_mousey           = static_cast<float>(layout().listTop + rowTop(items(page), rr, rr)) + 2.f;
             VR_Menu_Mousemove(m_mousex, m_mousey);
             VR_Menu_Key(K_MOUSE1, 0);
             check(ui().cursors[page] == rr && var->value == before && iconHover.icon < 0,
-                va("%s: a click on its label selects the row, picks nothing", label));
+                  va("%s: a click on its label selects the row, picks nothing", label));
         }
         // The keys: right steps through each choice from the first, at the last it wraps to the first; left back.
         int stepped = 0;
         Cvar_SetValueQuick(var, items(page)[runSetupRowIndex(label)].choices[0].value);
-        for(int c = 1; c <= n; c++)
+        for (int c = 1; c <= n; c++)
         {
             ui().cursors[page] = runSetupRowIndex(label);
             VR_Menu_Key(K_RIGHTARROW, 0);
-            stepped += var->value == items(page)[runSetupRowIndex(label)].choices[static_cast<za::SizeT>(c % n)].value ? 1 : 0;
+            stepped += var->value == items(page)[runSetupRowIndex(label)].choices[static_cast<za::SizeT>(c % n)].value
+                           ? 1
+                           : 0;
         }
         ui().cursors[page] = runSetupRowIndex(label);
         VR_Menu_Key(K_LEFTARROW, 0);
         stepped += var->value == items(page)[runSetupRowIndex(label)].choices[static_cast<za::SizeT>(n - 1)].value ? 1 : 0;
         check(stepped == n + 1, va("%s: right and left step through its choices (%d of %d)", label, stepped, n + 1));
     }
-    // Difficulty's four cards spaced as the weapon pickers' (runsetup3: the same card width and vr_menu_icon_gap), at the
-    // default gap and at the knob's top.
+    // Difficulty's four cards spaced as the weapon pickers' (runsetup3: the same card width and vr_menu_icon_gap), at
+    // the default gap and at the knob's top.
     const float gapWas = vr_menu_icon_gap.value;
-    for(const char* g : {"16", "24", "4"})
+    for (const char* g : {"16", "24", "4"})
     {
         Cvar_Set("vr_menu_icon_gap", g);
-        const int d = runSetupRowIndex("Difficulty");
-        const int sg = runSetupRowIndex("Starting gun");
-        const int sm = runSetupRowIndex("Starting melee weapon");
-        const bool rows = d >= 0 && sg >= 0 && sm >= 0;
-        const IconRowLayout ld = rows ? iconRowLayout(items(page)[d]) : IconRowLayout{};
-        const IconRowLayout lg = rows ? iconRowLayout(items(page)[sg]) : IconRowLayout{};
-        const IconRowLayout lm = rows ? iconRowLayout(items(page)[sm]) : IconRowLayout{};
+        const int           d    = runSetupRowIndex("Difficulty");
+        const int           sg   = runSetupRowIndex("Starting gun");
+        const int           sm   = runSetupRowIndex("Starting melee weapon");
+        const bool          rows = d >= 0 && sg >= 0 && sm >= 0;
+        const IconRowLayout ld   = rows ? iconRowLayout(items(page)[d]) : IconRowLayout{};
+        const IconRowLayout lg   = rows ? iconRowLayout(items(page)[sg]) : IconRowLayout{};
+        const IconRowLayout lm   = rows ? iconRowLayout(items(page)[sm]) : IconRowLayout{};
         check(rows && ld.n == 4 && ld.cell == lg.cell && ld.cell == lm.cell && ld.gap == lg.gap && ld.gap == lm.gap,
-            va("gap %s: Difficulty's 4 cards %.1f apart (gap %.1f), the guns' %.1f (%.1f), the melee's %.1f (%.1f)", g,
-                ld.cell, ld.gap, lg.cell, lg.gap, lm.cell, lm.gap));
+              va("gap %s: Difficulty's 4 cards %.1f apart (gap %.1f), the guns' %.1f (%.1f), the melee's %.1f (%.1f)",
+                 g,
+                 ld.cell,
+                 ld.gap,
+                 lg.cell,
+                 lg.gap,
+                 lm.cell,
+                 lm.gap));
     }
     Cvar_SetValueQuick(&vr_menu_icon_gap, gapWas);
     goBack();
     // A start hall: no Difficulty at all.
     VR_RunSetupLevel("start");
     check(runSetupRowIndex("Difficulty") < 0 && runSetupRowIndex("Starting gun") >= 0,
-        "a start hall: no Difficulty row, the mutators' pickers there");
+          "a start hall: no Difficulty row, the mutators' pickers there");
     goBack();
-    for(int k = 0; k < 5; k++)
+    for (int k = 0; k < 5; k++)
     {
         Cvar_SetValueQuick(kept[k], was[k]);
     }
@@ -996,14 +1033,15 @@ void runSetupIconTest(testkit::Tally& t)
 // started, the picks kept), Start with nothing to start makes the picks the run's.
 void qvr::menu::runSetupScreenTest_f()
 {
-    testkit::Tally t;
-    constexpr const char* name = "runsetup_screen";
-    auto check = [&](bool ok, const char* what) { t.check(ok, name, what); };
-    const int page = pageIndex(pageRunSetup);
-    auto hasLabel = [](const za::Vector<Item>& items, const char* label) {
-        for(const Item& it : items)
+    testkit::Tally        t;
+    constexpr const char* name     = "runsetup_screen";
+    auto                  check    = [&](bool ok, const char* what) { t.check(ok, name, what); };
+    const int             page     = pageIndex(pageRunSetup);
+    auto                  hasLabel = [](const za::Vector<Item>& items, const char* label)
+    {
+        for (const Item& it : items)
         {
-            if(it.kind != Item::Header && it.label && !strcmp(it.label, label)) // (a row, not a section's header)
+            if (it.kind != Item::Header && it.label && !strcmp(it.label, label)) // (a row, not a section's header)
             {
                 return true;
             }
@@ -1012,10 +1050,11 @@ void qvr::menu::runSetupScreenTest_f()
     };
     auto shownFor = [&](runsetup::Launch launch) { return ui().page == page && runSetup.launch == launch; };
     // The label of the page's `nth` selectable row (0 the first), or "".
-    auto nthSelectable = [](const za::Vector<Item>& list, int nth) -> const char* {
-        for(const Item& it : list)
+    auto nthSelectable = [](const za::Vector<Item>& list, int nth) -> const char*
+    {
+        for (const Item& it : list)
         {
-            if(selectable(it) && nth-- == 0)
+            if (selectable(it) && nth-- == 0)
             {
                 return it.label ? it.label : "";
             }
@@ -1024,20 +1063,24 @@ void qvr::menu::runSetupScreenTest_f()
     };
     // Start first on every way in (runsetup3: his call 2026-11-15), the cursor on it; with skill halls no Difficulty,
     // without them Difficulty second.
-    auto startFirst = [&](const za::Vector<Item>& list, bool halls, const char* way) {
+    auto startFirst = [&](const za::Vector<Item>& list, bool halls, const char* way)
+    {
         const bool first = !strcmp(nthSelectable(list, 0), "Start") && ui().cursors[page] == 0 && ui().scrolls[page] == 0;
         bool difficulty = false;
-        for(const Item& it : list)
+        for (const Item& it : list)
         {
             difficulty = difficulty || (it.kind == Item::Cycle && it.label && !strcmp(it.label, "Difficulty"));
         }
         const bool second = halls ? !difficulty : !strcmp(nthSelectable(list, 1), "Difficulty");
-        check(first && second, va("%s: Start the first row, the cursor on it; %s (second: \"%s\")", way,
-                                   halls ? "no Difficulty (skill halls)" : "Difficulty second", nthSelectable(list, 1)));
+        check(first && second,
+              va("%s: Start the first row, the cursor on it; %s (second: \"%s\")",
+                 way,
+                 halls ? "no Difficulty (skill halls)" : "Difficulty second",
+                 nthSelectable(list, 1)));
     };
     check(mapinstall::mapHasSkillSelect("start"), "start.bsp has skill halls");
     check(!mapinstall::mapHasSkillSelect("e1m1"), "e1m1 has none");
-    const float ask = vr_runsetup_ask.value;
+    const float ask       = vr_runsetup_ask.value;
     const float meleeOnly = vr_runpick_meleeonly.value;
     Cvar_Set("vr_runsetup_ask", "1");
 
@@ -1045,35 +1088,45 @@ void qvr::menu::runSetupScreenTest_f()
     openRunSetup(runsetup::Launch::Library, za::String{"0000"}, "e1m1", -1, mapinstall::mapHasSkillSelect("e1m1"));
     za::Vector<Item> items = pageRunSetup();
     check(shownFor(runsetup::Launch::Library), "Map Library's Play opens it");
-    const char* const rows[] = {"Difficulty", "Style", "Gore", "Armed Humanoids", "Smarter AI", "Starting gun",
-        "Starting melee weapon", "Melee Only", "Glass Cannon", "Start"};
+    const char* const rows[] =
+        {"Difficulty",
+         "Style",
+         "Gore",
+         "Armed Humanoids",
+         "Smarter AI",
+         "Starting gun",
+         "Starting melee weapon",
+         "Melee Only",
+         "Glass Cannon",
+         "Start"};
     bool allRows = true;
-    for(const char* r : rows)
+    for (const char* r : rows)
     {
-        if(!hasLabel(items, r))
+        if (!hasLabel(items, r))
         {
             Con_Printf("runsetup_screen: no \"%s\" row\n", r);
             allRows = false;
         }
     }
     check(items.size() > 0 && items[0].kind != Item::Header && !hasLabel(items, "Run Setup"),
-        "no title, no recap: the page starts with its first row");
+          "no title, no recap: the page starts with its first row");
     check(allRows, "its rows: Start, Difficulty, the presets, the mutators");
     startFirst(items, false, "the Map Library's Play (e1m1)");
     {
         // Then the presets: Style and Gore the next choices after Difficulty.
         check(!strcmp(nthSelectable(items, 2), "Style") && !strcmp(nthSelectable(items, 3), "Gore"),
-            va("then the presets (\"%s\", \"%s\")", nthSelectable(items, 2), nthSelectable(items, 3)));
+              va("then the presets (\"%s\", \"%s\")", nthSelectable(items, 2), nthSelectable(items, 3)));
     }
     goBack();
     check(ui().page != page && runSetup.launch == runsetup::Launch::Library, "Back leaves it, nothing started");
 
     // A start map with skill halls: no Difficulty, the presets and mutators still asked.
     // (difficulty: the Difficulty row's choices, 0 none.)
-    auto difficulty = [](const za::Vector<Item>& list) {
-        for(const Item& it : list)
+    auto difficulty = [](const za::Vector<Item>& list)
+    {
+        for (const Item& it : list)
         {
-            if(it.kind == Item::Cycle && it.label && !strcmp(it.label, "Difficulty"))
+            if (it.kind == Item::Cycle && it.label && !strcmp(it.label, "Difficulty"))
             {
                 return static_cast<int>(it.choices.size());
             }
@@ -1083,7 +1136,7 @@ void qvr::menu::runSetupScreenTest_f()
     openRunSetup(runsetup::Launch::Library, za::String{"0000"}, "start", -1, mapinstall::mapHasSkillSelect("start"));
     items = pageRunSetup();
     check(difficulty(items) == 0 && hasLabel(items, "Starting gun") && hasLabel(items, "Style"),
-        "skill halls: no Difficulty, the presets and mutators asked");
+          "skill halls: no Difficulty, the presets and mutators asked");
     startFirst(items, true, "the Map Library's Play (start)");
     goBack();
 
@@ -1093,7 +1146,7 @@ void qvr::menu::runSetupScreenTest_f()
     check(shownFor(runsetup::Launch::NewGame) && runSetup.skillHalls, "New Game opens it (start's halls)");
     startFirst(shown(), true, "New Game");
     goBack();
-    if(VR_CampaignUnavailable(0) == 0)
+    if (VR_CampaignUnavailable(0) == 0)
     {
         openRunSetupCampaign(0);
         check(shownFor(runsetup::Launch::Campaign) && runSetup.campaign == 0, "Official Campaigns' row opens it");
@@ -1107,8 +1160,8 @@ void qvr::menu::runSetupScreenTest_f()
         openRunSetupExperimental(ad);
         check(VR_CampaignInstalled(ad) ? shownFor(runsetup::Launch::Campaign) && runSetup.campaign == ad
                                        : runSetup.campaign != ad || ui().page != page,
-            "Arcane Dimensions' Continue opens it (installed) or nothing (not)");
-        if(ui().page == page)
+              "Arcane Dimensions' Continue opens it (installed) or nothing (not)");
+        if (ui().page == page)
         {
             startFirst(shown(), true, "Arcane Dimensions' Continue");
             goBack();
@@ -1117,32 +1170,34 @@ void qvr::menu::runSetupScreenTest_f()
     // Arena Mode (arenacamp): its notice's Continue opens its own screen: exactly Start, Difficulty, Gore,
     // Glass Cannon, Melee Only (no other row: the arena's balance), Start first; Back leaves it; the next way in has
     // the whole page again.
-    if(VR_CampaignUnavailable(0) == 0)
+    if (VR_CampaignUnavailable(0) == 0)
     {
         openRunSetupArena();
         check(shownFor(runsetup::Launch::Arena) && runSetup.arena, "Arena Mode's Continue opens its screen");
         const char* const want[] = {"Start", "Difficulty", "Gore", "Glass Cannon", "Melee Only", "All Elites"};
-        int n = 0;
-        bool same = true;
-        for(const Item& it : pageRunSetup()) // (the page's own rows: not the menu's Reset This Page under them)
+        int               n      = 0;
+        bool              same   = true;
+        for (const Item& it : pageRunSetup()) // (the page's own rows: not the menu's Reset This Page under them)
         {
-            if(selectable(it))
+            if (selectable(it))
             {
                 same = same && n < 6 && it.label && !strcmp(it.label, want[n]);
-                if(!same && n < 7)
+                if (!same && n < 7)
                 {
                     Con_Printf("runsetup_screen: Arena Mode's row %d: \"%s\"\n", n, it.label ? it.label : "");
                 }
                 n++;
             }
         }
-        check(same && n == 6, va("Arena Mode: exactly Start, Difficulty, Gore, Glass Cannon, Melee Only, All Elites (%d rows)", n));
+        check(same && n == 6,
+              va("Arena Mode: exactly Start, Difficulty, Gore, Glass Cannon, Melee Only, All Elites (%d rows)", n));
         startFirst(shown(), false, "Arena Mode");
         goBack();
-        check(ui().page != page && runSetup.launch == runsetup::Launch::Arena, "Arena Mode: Back leaves it, nothing started");
+        check(ui().page != page && runSetup.launch == runsetup::Launch::Arena,
+              "Arena Mode: Back leaves it, nothing started");
         VR_RunSetupLevel("e1m1");
         check(!runSetup.arena && hasLabel(shown(), "Style") && hasLabel(shown(), "Armed Humanoids"),
-            "the next way in (the Levels list): the whole page again");
+              "the next way in (the Levels list): the whole page again");
         goBack();
     }
     // The Levels list after a start hall's launch (New Game's, the campaign's): the page as shown (the menu's built
@@ -1150,7 +1205,7 @@ void qvr::menu::runSetupScreenTest_f()
     VR_RunSetupLevel("e1m1"); // (the flat Levels list's Enter: not the old difficulty menu)
     check(shownFor(runsetup::Launch::Level) && !runSetup.skillHalls && !strcmp(runSetup.map.cStr(), "e1m1") &&
               m_state != m_skill,
-        "the Levels list opens it for that map (Difficulty asked)");
+          "the Levels list opens it for that map (Difficulty asked)");
     check(difficulty(shown()) == 4, "after a start hall's launch: the shown page has Difficulty's four choices");
     check(!hasLabel(shown(), "Bloody Nightmare"), "no Bloody Nightmare anywhere on the page");
     startFirst(shown(), false, "the Levels list (e1m1)");
@@ -1175,7 +1230,7 @@ void qvr::menu::runSetupScreenTest_f()
     check(runSetupStale(), "Melee Only: the page is rebuilt");
     items = pageRunSetup();
     check(!hasLabel(items, "Starting gun") && hasLabel(items, "Starting melee weapon") && !runSetupStale(),
-        "Starting gun held: shown as a line, the melee weapon a row");
+          "Starting gun held: shown as a line, the melee weapon a row");
     Cvar_SetValueQuick(&vr_runpick_meleeonly, meleeOnly);
     goBack();
 
@@ -1186,8 +1241,8 @@ void qvr::menu::runSetupScreenTest_f()
     gameplaypresets::kind().keepMine();
     gorepresets::kind().keepMine();
     const char* const presetPicks[] = {"vr_runpick_style", "vr_runpick_gore", "vr_runpick_armed", "vr_runpick_smartai"};
-    float presetValues[4];
-    for(int i = 0; i < 4; i++)
+    float             presetValues[4];
+    for (int i = 0; i < 4; i++)
     {
         presetValues[i] = Cvar_VariableValue(presetPicks[i]);
         Cvar_Set(presetPicks[i], "0");
@@ -1195,12 +1250,12 @@ void qvr::menu::runSetupScreenTest_f()
     runSetup.launch = runsetup::Launch::None;
     runSetupStart();
     bool same = true;
-    for(int i = 0; i < runsetup::count(); i++)
+    for (int i = 0; i < runsetup::count(); i++)
     {
         same = same && runsetup::activeValue(i) == runsetup::pickValue(i);
     }
     check(same && key_dest == key_game, "Start: the picks made the run's, the menu closed");
-    for(int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
         Cvar_SetValue(presetPicks[i], presetValues[i]);
     }
@@ -1225,7 +1280,8 @@ struct RunLaunchPicks
 // A: Melee Only (the gun held at Nothing), a dagger, 3x enemies. B: the revolver, Glass Cannon, 1x, Anything Goes
 // enemies and pickups. G: Melee Only and Glass Cannon (the firing range's dummy).
 // S: the spear start (shotgun, spear, 1x, no mutators).
-constexpr RunLaunchPicks runLaunchPicks[] = {{0, 1, 1, 0, 2, 0, 0}, {2, 0, 0, 1, 0, 2, 2}, {0, 0, 1, 1, 0, 0, 0}, {0, 3, 0, 0, 0, 0, 0}};
+constexpr RunLaunchPicks runLaunchPicks[] =
+    {{0, 1, 1, 0, 2, 0, 0}, {2, 0, 0, 1, 0, 2, 2}, {0, 0, 1, 1, 0, 0, 0}, {0, 3, 0, 0, 0, 0, 0}};
 
 enum class RunLaunchWay
 {
@@ -1245,12 +1301,12 @@ enum class RunLaunchWay
 struct RunLaunchStep
 {
     RunLaunchWay way;
-    const char* map;  // the map it starts
-    int picks;        // runLaunchPicks' row, -1: none (a load: the saved run's)
-    bool check;       // checked (not the hub's own map)
-    bool loadout;     // a new game: the run's starting weapons
-    bool save;        // saved after its check (the run the Load step brings back)
-    const char* what;
+    const char*  map;     // the map it starts
+    int          picks;   // runLaunchPicks' row, -1: none (a load: the saved run's)
+    bool         check;   // checked (not the hub's own map)
+    bool         loadout; // a new game: the run's starting weapons
+    bool         save;    // saved after its check (the run the Load step brings back)
+    const char*  what;
     // The presets picked before its Start (-1: the pick left as it is): Style (1 Classic, 2 Light, 3 Unleashed), Gore
     // (1 Full, 2 Minimal, 3 Off), Armed Humanoids (0 As Style, 1 Off, 2 On). Each other than the run before it: the
     // map spawns with them on its first start (presetlate: his flat report 2026-11-15, the second start only).
@@ -1284,34 +1340,34 @@ constexpr RunLaunchStep runLaunchSteps[] = {
     {RunLaunchWay::Level, "e1m1", 0, true, true, false, "the Levels list during a test scene", 3, 1, 0},
     {RunLaunchWay::Level, "e1m1", 3, true, true, false, "the Levels list: the spear start", 2, 2, 0},
 };
-constexpr const char* runLaunchScene = "classic_drops";
-constexpr int runLaunchStepCount = static_cast<int>(sizeof(runLaunchSteps) / sizeof(runLaunchSteps[0]));
+constexpr const char* runLaunchScene     = "classic_drops";
+constexpr int         runLaunchStepCount = static_cast<int>(sizeof(runLaunchSteps) / sizeof(runLaunchSteps[0]));
 // The step whose Start is followed, before its `map`, by commands changing two of the Style's settings (the armed
 // humanoids, the guns' reloading: as whatever set the last run's back in his game would): its map spawns with the
 // Start's all the same, those two set back (runsetup::spawnPresetSets). Every other step: none to set back.
-constexpr int runLaunchDriftStep = 9;
-constexpr const char* runLaunchDrift = "vr_agrunt_repl 0\nvr_reload_mode 0\n";
-constexpr int runLaunchGiveUp = 72 * 60; // frames a step may wait for its map (60 s of game time)
-constexpr int runLaunchSettle = 48;      // frames after the player is in: the monsters' start thinks (0.1-0.6 s)
+constexpr int         runLaunchDriftStep = 9;
+constexpr const char* runLaunchDrift     = "vr_agrunt_repl 0\nvr_reload_mode 0\n";
+constexpr int         runLaunchGiveUp    = 72 * 60; // frames a step may wait for its map (60 s of game time)
+constexpr int         runLaunchSettle    = 48; // frames after the player is in: the monsters' start thinks (0.1-0.6 s)
 // Arena Mode's step: past the level-start autosave's moment (2.5 s) and into a wave (vr_arena_goto 2 at runLaunchSettle).
-constexpr int runLaunchArenaSettle = 72 * 5;
-constexpr const char* runLaunchArenaSave = "autosave/vrarena"; // (the name an autosave of it would have)
+constexpr int         runLaunchArenaSettle = 72 * 5;
+constexpr const char* runLaunchArenaSave   = "autosave/vrarena"; // (the name an autosave of it would have)
 constexpr const char* runLaunchPresets[] = {"vr_runpick_style", "vr_runpick_gore", "vr_runpick_armed", "vr_runpick_smartai"};
 
 struct RunLaunchTest
 {
-    int step{-1}; // -1: not running
-    bool launched{false};
-    int spawns{0};  // runsetup::mapSpawns() at the launch
-    int frames{0};  // waited for the map
-    int settled{0}; // frames since its player came in
-    int savedRun[64]{}; // the run saved (the Load step's)
-    int expect[64]{};   // the run set by hand (the ConsoleRun step's)
-    float picks[64]{}; // every pick as before the test
-    float arenaPicks[64]{}; // every pick before Arena Mode's Start (unchanged by it)
-    float autosave[2]{};    // sv_autosave, vr_autosave_level_start before Arena Mode's step (on during it)
-    bool arenaSaveBefore{false}; // an autosave/vrarena.sav there before it (not this test's to remove)
-    float ask{1.f};
+    int            step{-1}; // -1: not running
+    bool           launched{false};
+    int            spawns{0};        // runsetup::mapSpawns() at the launch
+    int            frames{0};        // waited for the map
+    int            settled{0};       // frames since its player came in
+    int            savedRun[64]{};   // the run saved (the Load step's)
+    int            expect[64]{};     // the run set by hand (the ConsoleRun step's)
+    float          picks[64]{};      // every pick as before the test
+    float          arenaPicks[64]{}; // every pick before Arena Mode's Start (unchanged by it)
+    float          autosave[2]{};    // sv_autosave, vr_autosave_level_start before Arena Mode's step (on during it)
+    bool           arenaSaveBefore{false}; // an autosave/vrarena.sav there before it (not this test's to remove)
+    float          ask{1.f};
     testkit::Tally tally;
 };
 RunLaunchTest runLaunch;
@@ -1330,7 +1386,7 @@ void runLaunchSetPicks(const RunLaunchPicks& p)
 void runLaunchEnd()
 {
     RunLaunchTest& t = runLaunch;
-    for(int i = 0; i < runsetup::count() && i < 64; i++)
+    for (int i = 0; i < runsetup::count() && i < 64; i++)
     {
         Cvar_SetValueQuick(runsetup::at(i).pick, t.picks[i]);
     }
@@ -1344,29 +1400,35 @@ void runLaunchEnd()
 // The step's way in, as a press of its Start (the screen opened, then its Start).
 void runLaunchGo(const RunLaunchStep& s)
 {
-    if(s.picks >= 0)
+    if (s.picks >= 0)
     {
         runLaunchSetPicks(runLaunchPicks[s.picks]);
     }
     const int presets[] = {s.style, s.gore, s.armed};
-    for(int p = 0; p < 3; p++)
+    for (int p = 0; p < 3; p++)
     {
-        if(presets[p] >= 0)
+        if (presets[p] >= 0)
         {
             Cvar_SetValue(runLaunchPresets[p], static_cast<float>(presets[p])); // (as the screen's row sets it)
         }
     }
-    switch(s.way)
+    switch (s.way)
     {
-        case RunLaunchWay::Level: VR_RunSetupLevel(s.map); break;
+        case RunLaunchWay::Level:
+            VR_RunSetupLevel(s.map);
+            break;
         case RunLaunchWay::Library:
             openRunSetup(runsetup::Launch::Library, za::String{"0000"}, s.map, -1, mapinstall::mapHasSkillSelect(s.map));
             break;
-        case RunLaunchWay::NewGame: VR_RunSetupNewGame(); break;
-        case RunLaunchWay::Campaign: openRunSetupCampaign(0); break;
+        case RunLaunchWay::NewGame:
+            VR_RunSetupNewGame();
+            break;
+        case RunLaunchWay::Campaign:
+            openRunSetupCampaign(0);
+            break;
         case RunLaunchWay::Arena:
             Cvar_Set("vr_runpick_ironman", "1"); // (his pick: left alone by the arena's Start, which forces Ironman off)
-            for(int i = 0; i < runsetup::count() && i < 64; i++)
+            for (int i = 0; i < runsetup::count() && i < 64; i++)
             {
                 runLaunch.arenaPicks[i] = runsetup::at(i).pick->value;
             }
@@ -1377,14 +1439,24 @@ void runLaunchGo(const RunLaunchStep& s)
             runLaunch.arenaSaveBefore = qvr::files::exists(va("%s/%s.sav", com_gamedir, runLaunchArenaSave));
             openRunSetupArena();
             break;
-        case RunLaunchWay::Hub: openRunSetup(runsetup::Launch::Hub, za::String{}, nullptr, -1, true); break;
-        case RunLaunchWay::Map: Cbuf_AddText(va("map %s\n", s.map)); return;
-        case RunLaunchWay::Load: Cbuf_AddText("load rf_launch_b\n"); return;
-        case RunLaunchWay::Scene: Cbuf_AddText(va("vr_scenario %s\n", runLaunchScene)); return;
-        case RunLaunchWay::FiringRange: playFiringRange(); return;
+        case RunLaunchWay::Hub:
+            openRunSetup(runsetup::Launch::Hub, za::String{}, nullptr, -1, true);
+            break;
+        case RunLaunchWay::Map:
+            Cbuf_AddText(va("map %s\n", s.map));
+            return;
+        case RunLaunchWay::Load:
+            Cbuf_AddText("load rf_launch_b\n");
+            return;
+        case RunLaunchWay::Scene:
+            Cbuf_AddText(va("vr_scenario %s\n", runLaunchScene));
+            return;
+        case RunLaunchWay::FiringRange:
+            playFiringRange();
+            return;
         case RunLaunchWay::ConsoleRun:
             Cmd_ExecuteString("vr_run glasscannon 0", src_command);
-            for(int i = 0; i < runsetup::count() && i < 64; i++)
+            for (int i = 0; i < runsetup::count() && i < 64; i++)
             {
                 runLaunch.expect[i] = runsetup::activeValue(i); // (the run as set by hand, the picks not)
             }
@@ -1392,11 +1464,11 @@ void runLaunchGo(const RunLaunchStep& s)
             return;
     }
     runSetupStart();
-    if(&s == &runLaunchSteps[runLaunchDriftStep])
+    if (&s == &runLaunchSteps[runLaunchDriftStep])
     {
         Cbuf_InsertText(runLaunchDrift); // (ahead of the Start's `map`)
     }
-    if(s.way == RunLaunchWay::Hub)
+    if (s.way == RunLaunchWay::Hub)
     {
         Cbuf_AddText("changelevel start\n"); // (the teleporter, vr_run_hubgo set: it lets him through)
     }
@@ -1408,69 +1480,84 @@ void runLaunchGo(const RunLaunchStep& s)
 // Quake's Continue either. That save removed again (unless one was there before).
 void runLaunchArenaCheck()
 {
-    RunLaunchTest& t = runLaunch;
+    RunLaunchTest&        t    = runLaunch;
     constexpr const char* name = "runlaunch";
-    bool kept = true;
-    for(int i = 0; i < runsetup::count() && i < 64; i++)
+    bool                  kept = true;
+    for (int i = 0; i < runsetup::count() && i < 64; i++)
     {
-        if(runsetup::at(i).pick->value != t.arenaPicks[i])
+        if (runsetup::at(i).pick->value != t.arenaPicks[i])
         {
-            Con_Printf("runlaunch: Arena Mode: %s's pick %g, %g before\n", runsetup::at(i).id, runsetup::at(i).pick->value,
-                t.arenaPicks[i]);
+            Con_Printf("runlaunch: Arena Mode: %s's pick %g, %g before\n",
+                       runsetup::at(i).id,
+                       runsetup::at(i).pick->value,
+                       t.arenaPicks[i]);
             kept = false;
         }
     }
     t.tally.check(kept, name, "Arena Mode: the player's Run Setup picks unchanged by its Start");
     auto active = [](const char* id) { return runsetup::activeValue(runsetup::find(id)); };
-    t.tally.check(active("style") == 3 && active("armed") == 2 && active("smartai") == 2 && active("rangedknights") == 0 &&
-                      active("pickups") == 0 && active("enemyrandom") == 0 && active("glasscannon") == 1 &&
-                      active("ironman") == 0 && vr_run_ironman.value == 0.f,
-        name, va("Arena Mode: Ironman forced off (his pick on, unchanged), Unleashed, armed humanoids and smarter AI on, ranged knights left to the arena, the rest off; "
-                 "Glass Cannon as picked (%s)", runsetup::summary(false)));
-    t.tally.check(vr_agrunt_repl.value != 0.f && vr_ai_enhanced.value != 0.f, name,
-        "Arena Mode: the armed humanoids' and smarter AI's settings on");
+    t.tally.check(active("style") == 3 && active("armed") == 2 && active("smartai") == 2 &&
+                      active("rangedknights") == 0 && active("pickups") == 0 && active("enemyrandom") == 0 &&
+                      active("glasscannon") == 1 && active("ironman") == 0 && vr_run_ironman.value == 0.f,
+                  name,
+                  va("Arena Mode: Ironman forced off (his pick on, unchanged), Unleashed, armed humanoids and smarter AI on, ranged knights left to the arena, the rest off; "
+                     "Glass Cannon as picked (%s)",
+                     runsetup::summary(false)));
+    t.tally.check(vr_agrunt_repl.value != 0.f && vr_ai_enhanced.value != 0.f,
+                  name,
+                  "Arena Mode: the armed humanoids' and smarter AI's settings on");
     char path[MAX_OSPATH];
     q_snprintf(path, sizeof(path), "%s/%s.sav", com_gamedir, runLaunchArenaSave);
-    t.tally.check(!VR_AutosaveAllowed(sv.name) && (t.arenaSaveBefore || !qvr::files::exists(path)), name,
-        "Arena Mode: no autosave made (level start, 5 s in, a wave)");
+    t.tally.check(!VR_AutosaveAllowed(sv.name) && (t.arenaSaveBefore || !qvr::files::exists(path)),
+                  name,
+                  "Arena Mode: no autosave made (level start, 5 s in, a wave)");
     Cmd_ExecuteString("vr_autosave_now", src_command); // (refused, with its line)
     Cvar_SetValueQuick(&vr_arena_goto, 0.f);
     Cvar_SetValue("sv_autosave", t.autosave[0]);
     Cvar_SetValueQuick(&vr_autosave_level_start, t.autosave[1]);
     // No saving of any kind in the arena: save and quicksave write nothing (the line said), the Save menu refused.
     const char* nosaveProbe = "an_arena_nosave";
-    char probePath[MAX_OSPATH];
+    char        probePath[MAX_OSPATH];
     q_snprintf(probePath, sizeof(probePath), "%s/%s.sav", com_gamedir, nosaveProbe);
     Cmd_ExecuteString(va("save %s", nosaveProbe), src_command);
     Cmd_ExecuteString("save quick", src_command);
     Host_WaitForSaveThread();
-    Con_Printf("runlaunch: nosave: arena %d, probe %d, quick %d\n", VR_ArenaNoSave(), qvr::files::exists(probePath) ? 1 : 0,
-        qvr::files::exists(va("%s/quick.sav", com_gamedir)) ? 1 : 0);
+    Con_Printf("runlaunch: nosave: arena %d, probe %d, quick %d\n",
+               VR_ArenaNoSave(),
+               qvr::files::exists(probePath) ? 1 : 0,
+               qvr::files::exists(va("%s/quick.sav", com_gamedir)) ? 1 : 0);
     t.tally.check(VR_ArenaNoSave() && !qvr::files::exists(probePath),
-        name, "Arena Mode: save and quicksave refused (\"No saving in Arena Mode\"), no file written");
+                  name,
+                  "Arena Mode: save and quicksave refused (\"No saving in Arena Mode\"), no file written");
     // An old autosave of the arena (made some other way: never a Continue).
     (void)qvr::files::writeText(probePath, "5\nold arena autosave\n// qvr_package\n// qvr_package_title\n");
     (void)VR_LaunchContinueTestFixture(nosaveProbe, runLaunchArenaSave, "");
     (void)qvr::files::remove(probePath);
     VR_LaunchContinueRefresh();
     const za::Vector<Item> camps = pageCampaigns();
-    const Item* arena = nullptr;
-    for(const Item& it : camps)
+    const Item*            arena = nullptr;
+    for (const Item& it : camps)
     {
         arena = !arena && it.infoArg == arenaModeTitle ? &it : arena;
     }
     // (Under the last campaign's row, pageCampaigns: Dwell and Quoth came after Arcane Dimensions, the last until then.)
-    const bool underLast = arena && arena != camps.data() && (arena - 1)->infoArg == VR_CampaignTitle &&
-                           (arena - 1)->arg == VR_CampaignCount() - 1;
-    const bool noContinue = arena && (arena + 1 == camps.data() + camps.size() || (arena + 1)->look != Item::Sub);
-    const char* quakeSave = VR_LaunchContinueSave(0, "");
+    const bool  underLast  = arena && arena != camps.data() && (arena - 1)->infoArg == VR_CampaignTitle &&
+                             (arena - 1)->arg == VR_CampaignCount() - 1;
+    const bool  noContinue = arena && (arena + 1 == camps.data() + camps.size() || (arena + 1)->look != Item::Sub);
+    const char* quakeSave  = VR_LaunchContinueSave(0, "");
     Con_Printf("runlaunch: arena's save there %d, Arena Mode's row %d, no Continue %d, Quake's Continue %s\n",
-        qvr::files::exists(path) ? 1 : 0, arena ? 1 : 0, noContinue ? 1 : 0, quakeSave ? quakeSave : "none");
+               qvr::files::exists(path) ? 1 : 0,
+               arena ? 1 : 0,
+               noContinue ? 1 : 0,
+               quakeSave ? quakeSave : "none");
     t.tally.check(qvr::files::exists(path) && arena && noContinue && (!quakeSave || strcmp(quakeSave, runLaunchArenaSave)),
-        name, "an autosave of the arena there: no Continue under Arena Mode, nor Quake's");
-    t.tally.check(underLast && arena->look == Item::Lead && arena->tagArg && !strcmp(arena->tagArg(arena->arg), "experimental"),
-        name, "Select Campaign: Arena Mode right under the last campaign, its look, \"experimental\" at its right");
-    if(!t.arenaSaveBefore)
+                  name,
+                  "an autosave of the arena there: no Continue under Arena Mode, nor Quake's");
+    t.tally.check(underLast && arena->look == Item::Lead && arena->tagArg &&
+                      !strcmp(arena->tagArg(arena->arg), "experimental"),
+                  name,
+                  "Select Campaign: Arena Mode right under the last campaign, its look, \"experimental\" at its right");
+    if (!t.arenaSaveBefore)
     {
         (void)VR_LaunchContinueTestFixture(nullptr, runLaunchArenaSave, "");
     }
@@ -1482,78 +1569,97 @@ void runLaunchArenaCheck()
 // the guns' reloading modes).
 void runLaunchPresetCheck(const char* what)
 {
-    RunLaunchTest& t = runLaunch;
-    const int style = runsetup::activeValue(runsetup::find("style"));
-    const int gore = runsetup::activeValue(runsetup::find("gore"));
-    const int armed = runsetup::activeValue(runsetup::find("armed"));
-    const int smartai = runsetup::activeValue(runsetup::find("smartai"));
-    if(style <= 0)
+    RunLaunchTest& t       = runLaunch;
+    const int      style   = runsetup::activeValue(runsetup::find("style"));
+    const int      gore    = runsetup::activeValue(runsetup::find("gore"));
+    const int      armed   = runsetup::activeValue(runsetup::find("armed"));
+    const int      smartai = runsetup::activeValue(runsetup::find("smartai"));
+    if (style <= 0)
     {
         return; // (My Settings: the test's own; nothing to expect)
     }
     const bool armedOn = armed == 2 || (armed == 0 && style == 3);
-    const bool level = armed != 0 || smartai != 0 || gameplaypresets::kind().matchingLevel() == style - 1;
-    const bool cvars = (vr_agrunt_repl.value != 0.f) == armedOn && (vr_reload_mode.value == 0.f) == (style == 1);
-    const bool goreOk = gore <= 0 || gorepresets::matching() == gore;
-    if(!level || !cvars || !goreOk)
+    const bool level   = armed != 0 || smartai != 0 || gameplaypresets::kind().matchingLevel() == style - 1;
+    const bool cvars   = (vr_agrunt_repl.value != 0.f) == armedOn && (vr_reload_mode.value == 0.f) == (style == 1);
+    const bool goreOk  = gore <= 0 || gorepresets::matching() == gore;
+    if (!level || !cvars || !goreOk)
     {
-        Con_Printf("runlaunch: %s: Style %d (preset level %d), Gore %d (preset %d), Armed %d: vr_agrunt_repl %g, "
-                   "vr_reload_mode %g\n",
-            what, style, gameplaypresets::kind().matchingLevel(), gore, gorepresets::matching(), armed,
-            vr_agrunt_repl.value, vr_reload_mode.value);
+        Con_Printf(
+            "runlaunch: %s: Style %d (preset level %d), Gore %d (preset %d), Armed %d: vr_agrunt_repl %g, "
+            "vr_reload_mode %g\n",
+            what,
+            style,
+            gameplaypresets::kind().matchingLevel(),
+            gore,
+            gorepresets::matching(),
+            armed,
+            vr_agrunt_repl.value,
+            vr_reload_mode.value);
     }
-    t.tally.check(level && cvars && goreOk, "runlaunch", va("%s: the presets' settings as the run's Style, Gore and Armed Humanoids", what));
+    t.tally.check(level && cvars && goreOk,
+                  "runlaunch",
+                  va("%s: the presets' settings as the run's Style, Gore and Armed Humanoids", what));
     const bool grunts = !strcmp(sv.name, "e1m1") && runsetup::activeValue(runsetup::find("enemyrandom")) == 0;
     t.tally.check(runsetup::qcTest("VR_Run_PresetLaunchCheck", armedOn ? 1.f : 0.f, style == 1 ? 0.f : 1.f, grunts ? 1.f : 0.f),
-        "runlaunch", va("%s: the map spawned with them: grunts %s, reloading %s (VR_Run_PresetLaunchCheck)", what,
-                         armedOn ? "armed" : "plain", style == 1 ? "off" : "on"));
+                  "runlaunch",
+                  va("%s: the map spawned with them: grunts %s, reloading %s (VR_Run_PresetLaunchCheck)",
+                     what,
+                     armedOn ? "armed" : "plain",
+                     style == 1 ? "off" : "on"));
 }
 
 void runLaunchCheck(const RunLaunchStep& s)
 {
     RunLaunchTest& t = runLaunch;
-    char what[128];
+    char           what[128];
     q_snprintf(what, sizeof(what), "%s (%s)", s.what, sv.name);
     bool spawned = true;
-    bool now = true;
-    for(int i = 0; i < runsetup::count() && i < 64; i++)
+    bool now     = true;
+    for (int i = 0; i < runsetup::count() && i < 64; i++)
     {
         const int want = s.way == RunLaunchWay::Load         ? t.savedRun[i]
                          : s.way == RunLaunchWay::ConsoleRun ? t.expect[i]
                          : s.way == RunLaunchWay::Arena      ? runsetup::arenaValue(i)
                                                              : runsetup::pickValue(i);
-        if(runsetup::spawnedWith(i) != want || runsetup::activeValue(i) != want)
+        if (runsetup::spawnedWith(i) != want || runsetup::activeValue(i) != want)
         {
-            Con_Printf("runlaunch: %s: %s spawned with %d, %d now; the run's: %d\n", what, runsetup::at(i).id,
-                runsetup::spawnedWith(i), runsetup::activeValue(i), want);
+            Con_Printf("runlaunch: %s: %s spawned with %d, %d now; the run's: %d\n",
+                       what,
+                       runsetup::at(i).id,
+                       runsetup::spawnedWith(i),
+                       runsetup::activeValue(i),
+                       want);
         }
         spawned = spawned && runsetup::spawnedWith(i) == want;
-        now = now && runsetup::activeValue(i) == want;
+        now     = now && runsetup::activeValue(i) == want;
     }
     t.tally.check(spawned, "runlaunch", va("%s: the map spawned with the run's choices", what));
     t.tally.check(now, "runlaunch", va("%s: the run's choices", what));
-    auto active = [](const char* id) { return static_cast<float>(runsetup::activeValue(runsetup::find(id))); };
-    const float w = active("startgun") * 10.f + active("startmelee");
-    const float gm = active("glasscannon") + 2.f * active("meleeonly") + (s.loadout ? 4.f : 0.f);
-    const float en = active("enemycount") + 3.f * active("enemyrandom") + 9.f * active("pickups");
-    t.tally.check(runsetup::qcTest("VR_Run_LaunchCheck", w, gm, en), "runlaunch",
-        va("%s: the game as they say (VR_Run_LaunchCheck)", what));
+    auto        active = [](const char* id) { return static_cast<float>(runsetup::activeValue(runsetup::find(id))); };
+    const float w      = active("startgun") * 10.f + active("startmelee");
+    const float gm     = active("glasscannon") + 2.f * active("meleeonly") + (s.loadout ? 4.f : 0.f);
+    const float en     = active("enemycount") + 3.f * active("enemyrandom") + 9.f * active("pickups");
+    t.tally.check(runsetup::qcTest("VR_Run_LaunchCheck", w, gm, en),
+                  "runlaunch",
+                  va("%s: the game as they say (VR_Run_LaunchCheck)", what));
     runLaunchPresetCheck(what);
     const bool drift = &s == &runLaunchSteps[runLaunchDriftStep];
-    t.tally.check(runsetup::spawnPresetSets() == (drift ? 2 : 0), "runlaunch",
-        va("%s: %s (%d set back)", what,
-            drift ? "the two settings changed after its Start set back to the Start's before the map spawned"
-                  : "no preset setting changed between its Start and the map's spawn",
-            runsetup::spawnPresetSets()));
-    if(s.save)
+    t.tally.check(runsetup::spawnPresetSets() == (drift ? 2 : 0),
+                  "runlaunch",
+                  va("%s: %s (%d set back)",
+                     what,
+                     drift ? "the two settings changed after its Start set back to the Start's before the map spawned"
+                           : "no preset setting changed between its Start and the map's spawn",
+                     runsetup::spawnPresetSets()));
+    if (s.save)
     {
-        for(int i = 0; i < runsetup::count() && i < 64; i++)
+        for (int i = 0; i < runsetup::count() && i < 64; i++)
         {
             t.savedRun[i] = runsetup::activeValue(i);
         }
         Cbuf_AddText("save rf_launch_b\n");
     }
-    if(s.way == RunLaunchWay::Arena)
+    if (s.way == RunLaunchWay::Arena)
     {
         runLaunchArenaCheck();
     }
@@ -1563,31 +1669,31 @@ void runLaunchCheck(const RunLaunchStep& s)
 void qvr::menu::runLaunchTestFrame()
 {
     RunLaunchTest& t = runLaunch;
-    if(t.step < 0)
+    if (t.step < 0)
     {
         return;
     }
-    if(t.step >= runLaunchStepCount)
+    if (t.step >= runLaunchStepCount)
     {
         runLaunchEnd();
         return;
     }
     const RunLaunchStep& s = runLaunchSteps[t.step];
-    if(!t.launched)
+    if (!t.launched)
     {
-        if(s.way == RunLaunchWay::Campaign && VR_CampaignUnavailable(0) != 0)
+        if (s.way == RunLaunchWay::Campaign && VR_CampaignUnavailable(0) != 0)
         {
             Con_Printf("runlaunch: %s skipped (id's campaign unavailable)\n", s.what);
             t.step++;
             return;
         }
-        if(s.way == RunLaunchWay::Library && !mapindex::find(za::String{"0000"}))
+        if (s.way == RunLaunchWay::Library && !mapindex::find(za::String{"0000"}))
         {
             // (No map index in a test run: the package's play is refused after the Start. The Start's own part, the
             // run's choices, is the screen's for every way in: checked here.)
             runLaunchGo(s);
             bool now = true;
-            for(int i = 0; i < runsetup::count(); i++)
+            for (int i = 0; i < runsetup::count(); i++)
             {
                 now = now && runsetup::activeValue(i) == runsetup::pickValue(i);
             }
@@ -1597,34 +1703,36 @@ void qvr::menu::runLaunchTestFrame()
             return;
         }
         t.launched = true;
-        t.spawns = runsetup::mapSpawns();
-        t.frames = 0;
-        t.settled = 0;
+        t.spawns   = runsetup::mapSpawns();
+        t.frames   = 0;
+        t.settled  = 0;
         runLaunchGo(s);
         return;
     }
-    if(++t.frames > runLaunchGiveUp)
+    if (++t.frames > runLaunchGiveUp)
     {
-        t.tally.check(false, "runlaunch", va("%s: timed out (sv %s, spawns %d)", s.what, sv.name, runsetup::mapSpawns() - t.spawns));
+        t.tally.check(false,
+                      "runlaunch",
+                      va("%s: timed out (sv %s, spawns %d)", s.what, sv.name, runsetup::mapSpawns() - t.spawns));
         runLaunchEnd();
         return;
     }
-    if(runsetup::mapSpawns() == t.spawns || !sv.active || strcmp(sv.name, s.map) != 0 || cls.signon != SIGNONS ||
+    if (runsetup::mapSpawns() == t.spawns || !sv.active || strcmp(sv.name, s.map) != 0 || cls.signon != SIGNONS ||
         cl.stats[STAT_HEALTH] <= 0)
     {
         return;
     }
     const bool arena = s.way == RunLaunchWay::Arena;
-    if(arena && t.settled == runLaunchSettle)
+    if (arena && t.settled == runLaunchSettle)
     {
         Cvar_Set("vr_arena_goto", "2"); // (into a wave: none autosaved there either)
     }
-    if(++t.settled < (arena ? runLaunchArenaSettle : runLaunchSettle) ||
+    if (++t.settled < (arena ? runLaunchArenaSettle : runLaunchSettle) ||
         (s.way == RunLaunchWay::Scene && !scenario::active())) // (the scene running: its things placed)
     {
         return;
     }
-    if(s.check)
+    if (s.check)
     {
         runLaunchCheck(s);
     }
@@ -1635,8 +1743,8 @@ void qvr::menu::runLaunchTestFrame()
 void qvr::menu::runLaunchTest_f()
 {
     RunLaunchTest& t = runLaunch;
-    t = RunLaunchTest{};
-    for(int i = 0; i < runsetup::count() && i < 64; i++)
+    t                = RunLaunchTest{};
+    for (int i = 0; i < runsetup::count() && i < 64; i++)
     {
         t.picks[i] = runsetup::at(i).pick->value;
     }
@@ -1647,7 +1755,7 @@ void qvr::menu::runLaunchTest_f()
     gorepresets::kind().useTestFile(true);
     gameplaypresets::kind().keepMine();
     gorepresets::kind().keepMine();
-    for(const char* p : runLaunchPresets)
+    for (const char* p : runLaunchPresets)
     {
         Cvar_Set(p, "0");
     }
@@ -1655,34 +1763,34 @@ void qvr::menu::runLaunchTest_f()
     t.step = 0;
 }
 
-// vr_continue_rows_test: Continue on the launch rows (vr_continue.cpp). Without an autosave Quake's row has no Continue;
-// a run (Hard, Classic, Glass Cannon) played and saved into autosave/: Official Campaigns gets "Continue (just now):
-// <the run's summary>" under Quake's row, and a map package's autosave (the fixture: that save as a package's) gives
-// the Map Library's Continue the same; the row pressed with other run choices loads that save, the menu closed, the
-// run's choices back; the fixtures removed, no Continue again. Phases (it queues each next one itself): start, save
-// (waits for the player to be in), check, loaded. Ends with its verdict line.
+// vr_continue_rows_test: Continue on the launch rows (vr_continue.cpp). Without an autosave Quake's row has no
+// Continue; a run (Hard, Classic, Glass Cannon) played and saved into autosave/: Official Campaigns gets "Continue
+// (just now): <the run's summary>" under Quake's row, and a map package's autosave (the fixture: that save as a
+// package's) gives the Map Library's Continue the same; the row pressed with other run choices loads that save, the
+// menu closed, the run's choices back; the fixtures removed, no Continue again. Phases (it queues each next one
+// itself): start, save (waits for the player to be in), check, loaded. Ends with its verdict line.
 namespace
 {
-constexpr const char* continueTestSave = "autosave/co_continue_test";
-constexpr const char* continueTestCopy = "autosave/co_continue_pkg";
-constexpr const char* continueTestSha = "c0471e57c0471e57c0471e57c0471e57c0471e57c0471e57c0471e57c0471e57";
-constexpr int continueTestWaitFrames = 600;
+constexpr const char* continueTestSave       = "autosave/co_continue_test";
+constexpr const char* continueTestCopy       = "autosave/co_continue_pkg";
+constexpr const char* continueTestSha        = "c0471e57c0471e57c0471e57c0471e57c0471e57c0471e57c0471e57c0471e57";
+constexpr int         continueTestWaitFrames = 600;
 struct ContinueTest
 {
     testkit::Tally tally;
-    int waited{0};
-    float autosave{0.f}; // sv_autosave before it
-    char summary[160]{};
-    char label[192]{};
+    int            waited{0};
+    float          autosave{0.f}; // sv_autosave before it
+    char           summary[160]{};
+    char           label[192]{};
 };
 ContinueTest continueTest;
 
 // Quake's Continue row on Official Campaigns as built now (nullptr: none).
 const Item* continueTestRow(const za::Vector<Item>& items)
 {
-    for(const Item& it : items)
+    for (const Item& it : items)
     {
-        if(it.kind == Item::Action && it.infoArg == campaignContinueLabel && it.arg == 0)
+        if (it.kind == Item::Action && it.infoArg == campaignContinueLabel && it.arg == 0)
         {
             return &it;
         }
@@ -1693,21 +1801,21 @@ const Item* continueTestRow(const za::Vector<Item>& items)
 
 void qvr::menu::continueRowsTest_f()
 {
-    constexpr const char* name = "continue_rows";
-    ContinueTest& t = continueTest;
-    auto check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
-    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
-    if(!strcmp(phase, "start"))
+    constexpr const char* name  = "continue_rows";
+    ContinueTest&         t     = continueTest;
+    auto                  check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
+    const char*           phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    if (!strcmp(phase, "start"))
     {
-        t = ContinueTest{};
+        t          = ContinueTest{};
         t.autosave = Cvar_VariableValue("sv_autosave");
         Cvar_SetValue("sv_autosave", 0.f); // (no autosave of its own: the test's save is the only one it makes)
         Host_WaitForSaveThread();
         VR_LaunchContinueTestFixture(nullptr, continueTestSave, "");
         VR_LaunchContinueTestFixture(nullptr, continueTestCopy, "");
         const za::Vector<Item> before = pageCampaigns();
-        const char* other = VR_LaunchContinueSave(0, "");
-        if(other)
+        const char*            other  = VR_LaunchContinueSave(0, "");
+        if (other)
         {
             Con_Printf("continue_rows: the absence check skipped: another Quake autosave is there (%s)\n", other);
         }
@@ -1719,13 +1827,13 @@ void qvr::menu::continueRowsTest_f()
         Cbuf_AddText("vr_run skill 2\nvr_run style 1\nvr_run glasscannon 1\nmap e1m1\nvr_continue_rows_test save\n");
         return;
     }
-    if(!strcmp(phase, "save"))
+    if (!strcmp(phase, "save"))
     {
         const edict_t* player = progs::localPlayer();
-        const bool in = cls.signon == SIGNONS && player && player->v.health > 0;
-        if(!in)
+        const bool     in     = cls.signon == SIGNONS && player && player->v.health > 0;
+        if (!in)
         {
-            if(++t.waited > continueTestWaitFrames)
+            if (++t.waited > continueTestWaitFrames)
             {
                 check(false, "timed out: the player never came in");
                 Cvar_SetValue("sv_autosave", t.autosave);
@@ -1740,30 +1848,34 @@ void qvr::menu::continueRowsTest_f()
         Cbuf_AddText(va("save %s\nvr_continue_rows_test check\n", continueTestSave));
         return;
     }
-    if(!strcmp(phase, "check"))
+    if (!strcmp(phase, "check"))
     {
         Host_WaitForSaveThread();
         check(VR_LaunchContinueTestFixture(continueTestSave, continueTestCopy, continueTestSha) == 1,
-            "the package's fixture written");
+              "the package's fixture written");
         const za::Vector<Item> items = pageCampaigns();
-        const Item* row = continueTestRow(items);
-        char label[192];
+        const Item*            row   = continueTestRow(items);
+        char                   label[192];
         const Item* note = row && row + 1 < items.data() + items.size() && (row + 1)->partOf == 1 ? row + 1 : nullptr;
-        q_snprintf(label, sizeof(label), "%s (%s) / %s", row ? row->infoArg(row->arg) : "",
-            row && row->tagArg ? row->tagArg(row->arg) : "", note ? note->infoArg(note->arg) : "");
+        q_snprintf(label,
+                   sizeof(label),
+                   "%s (%s) / %s",
+                   row ? row->infoArg(row->arg) : "",
+                   row && row->tagArg ? row->tagArg(row->arg) : "",
+                   note ? note->infoArg(note->arg) : "");
         char expected[192];
         q_snprintf(expected, sizeof(expected), "Continue (just now) / %s", t.summary);
-        if(row && strcmp(label, expected))
+        if (row && strcmp(label, expected))
         {
             Con_Printf("continue_rows: the row reads \"%s\", expected \"%s\"\n", label, expected);
         }
         check(row && !strcmp(label, expected), "Quake's row has its Continue (its age), the run's summary under it");
         check(row && row != &items[0] && (row - 1)->infoArg == VR_CampaignTitle && (row - 1)->arg == 0,
-            "its Continue right under Quake's row");
-        // Select Campaign's look (archive/ROUND25.md, "campvis"): the campaign a group's title, its Continue under it, the run
-        // a note line; Quake ready: no tag; a long run cut at a part, never mid-word.
+              "its Continue right under Quake's row");
+        // Select Campaign's look (archive/ROUND25.md, "campvis"): the campaign a group's title, its Continue under it,
+        // the run a note line; Quake ready: no tag; a long run cut at a part, never mid-word.
         check(row && note && (row - 1)->look == Item::Lead && row->look == Item::Sub && note->look == Item::Note,
-            "Quake's title, its Continue and its run line drawn as a group");
+              "Quake's title, its Continue and its run line drawn as a group");
         check(VR_CampaignUnavailable(0) != 0 || !campaignTag(0)[0], "Quake ready: no status tag");
         char fit[64];
         fitAtWord("Normal / Unleashed / Armed humanoids / Glass cannon", 34, fit, sizeof(fit));
@@ -1777,7 +1889,7 @@ void qvr::menu::continueRowsTest_f()
         const char* pkgSave = VR_LaunchContinueSave(0, continueTestSha);
         check(pkgSave && !strcmp(pkgSave, continueTestCopy), "the package's Continue is its own autosave");
         Con_Printf("continue_rows: %s | package: %s\n", label, pkg ? pkg : "none");
-        if(!row)
+        if (!row)
         {
             Cvar_SetValue("sv_autosave", t.autosave);
             t.tally.verdict(name);
@@ -1787,22 +1899,22 @@ void qvr::menu::continueRowsTest_f()
         Cbuf_AddText("vr_run skill 0\nvr_run style 3\nvr_run glasscannon 0\nvr_continue_rows_test press\n");
         return;
     }
-    if(!strcmp(phase, "press"))
+    if (!strcmp(phase, "press"))
     {
         check(strcmp(runsetup::summary(false), t.summary) != 0, "other run choices before the press");
         // The row pressed as the menu does (Official Campaigns open).
         VR_OpenCampaignSelector();
         const za::Vector<Item> items = pageCampaigns();
-        const Item* row = continueTestRow(items);
+        const Item*            row   = continueTestRow(items);
         check(row != nullptr && m_state == m_vr, "the page open, its Continue there");
-        if(row)
+        if (row)
         {
             row->actionArg(row->arg);
         }
         Cbuf_AddText("vr_continue_rows_test loaded\n");
         return;
     }
-    if(!strcmp(phase, "loaded"))
+    if (!strcmp(phase, "loaded"))
     {
         check(key_dest == key_game && m_state == m_none, "the menu closed");
         check(sv.active && !strcmp(sv.name, "e1m1"), "the save loaded (e1m1)");
@@ -1830,7 +1942,7 @@ void qvr::menu::mapsPageStats_f()
 // vr_appearance_random: Player Appearance > Randomize, from the console (tests).
 void qvr::menu::randomAppearance_f()
 {
-    if(Cmd_Argc() > 1)
+    if (Cmd_Argc() > 1)
     {
         menu_detail::randomState = static_cast<uint32_t>(Q_atoi(Cmd_Argv(1))) | 1u;
     }
@@ -1844,38 +1956,38 @@ void qvr::menu::randomAppearance_f()
 // vrfiringrange_2026-10-07_22-23-40).
 void qvr::menu::sliderStep_f()
 {
-    if(Cmd_Argc() < 3)
+    if (Cmd_Argc() < 3)
     {
         Con_Printf("vr_menu_slider_step <cvar> <steps> [fine]\n");
         return;
     }
-    const char* name = Cmd_Argv(1);
-    const int steps = Q_atoi(Cmd_Argv(2));
-    const bool fine = Cmd_Argc() > 3 && !q_strcasecmp(Cmd_Argv(3), "fine");
-    const int was = levelOverride;
-    levelOverride = LevelDeveloper;
-    for(int p = 0; p < pageCount; p++)
+    const char* name  = Cmd_Argv(1);
+    const int   steps = Q_atoi(Cmd_Argv(2));
+    const bool  fine  = Cmd_Argc() > 3 && !q_strcasecmp(Cmd_Argv(3), "fine");
+    const int   was   = levelOverride;
+    levelOverride     = LevelDeveloper;
+    for (int p = 0; p < pageCount; p++)
     {
-        if(p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
+        if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
         {
             continue;
         }
-        for(const Item& found : items(p))
+        for (const Item& found : items(p))
         {
-            if(found.kind != Item::Slider || !found.cvar || q_strcasecmp(found.cvar->name, name))
+            if (found.kind != Item::Slider || !found.cvar || q_strcasecmp(found.cvar->name, name))
             {
                 continue;
             }
             const Item item = found; // (change may build the page again)
-            fineForced = fine;
-            for(int i = 0; i < za::abs(steps); i++)
+            fineForced      = fine;
+            for (int i = 0; i < za::abs(steps); i++)
             {
                 change(item, steps > 0 ? 1 : -1);
                 char text[64];
                 sliderText(item, item.cvar->value, text, sizeof(text));
                 Con_Printf("vr_menu_slider_step: %s \"%s\" shown %s\n", item.cvar->name, item.cvar->string, text);
             }
-            fineForced = false;
+            fineForced    = false;
             levelOverride = was;
             return;
         }
@@ -1891,20 +2003,20 @@ void qvr::menu::sliderStep_f()
 void qvr::menu::presetCycleTest_f()
 {
     constexpr const char* name = "vr_menu_preset_cycle_test";
-    testkit::Tally tally;
+    testkit::Tally        tally;
     // Comfort's and Handedness's settings as they are (every one their choices set: the first choice's list).
     struct Kept
     {
         const char* cvar;
-        float value;
+        float       value;
     };
     Kept kept[16]{};
-    int keptCount = 0;
-    for(const Preset& p : presets)
+    int  keptCount = 0;
+    for (const Preset& p : presets)
     {
-        for(const PresetSetting& s : p.choices[0].settings)
+        for (const PresetSetting& s : p.choices[0].settings)
         {
-            if(s.cvar && keptCount < 16)
+            if (s.cvar && keptCount < 16)
             {
                 kept[keptCount++] = Kept{s.cvar, Cvar_VariableValue(s.cvar)};
             }
@@ -1912,51 +2024,52 @@ void qvr::menu::presetCycleTest_f()
     }
     gorepresets::kind().useTestFile(true);
     gorepresets::kind().keepMine();
-    const auto syncAll = [] {
+    const auto syncAll = []
+    {
         syncPresets();
         gorepresets::sync();
     };
     cvar_t* const rows[] = {&vr_comfort_preset, &vr_handedness, &vr_gore_preset};
-    const int was = levelOverride;
-    levelOverride = LevelDeveloper;
-    for(cvar_t* const var : rows)
+    const int     was    = levelOverride;
+    levelOverride        = LevelDeveloper;
+    for (cvar_t* const var : rows)
     {
         const Item* found = nullptr;
-        for(int p = 0; p < pageCount && !found; p++)
+        for (int p = 0; p < pageCount && !found; p++)
         {
-            if(p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
+            if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
             {
                 continue;
             }
-            for(const Item& i : items(p))
+            for (const Item& i : items(p))
             {
-                if(i.kind == Item::Cycle && i.cvar == var)
+                if (i.kind == Item::Cycle && i.cvar == var)
                 {
                     found = &i;
                     break;
                 }
             }
         }
-        if(!tally.check(found != nullptr, name, va("%s: its row found", var->name)))
+        if (!tally.check(found != nullptr, name, va("%s: its row found", var->name)))
         {
             continue;
         }
         const Item item = *found; // (change may build the page again)
-        const int n = static_cast<int>(item.choices.size());
+        const int  n    = static_cast<int>(item.choices.size());
         Cvar_SetValue(var->name, item.choices[n - 1].value); // (the last choice: Left-handed, Full Freedom, Off)
         syncAll();
-        bool moved = true, neverCustom = true;
+        bool  moved = true, neverCustom = true;
         float stuckAt = -1.f;
-        for(int dir = 1; dir >= -1; dir -= 2)
+        for (int dir = 1; dir >= -1; dir -= 2)
         {
-            for(int step = 0; step < 2 * n; step++)
+            for (int step = 0; step < 2 * n; step++)
             {
                 const float before = var->value;
                 change(item, dir);
                 syncAll();
-                if(var->value == before && moved)
+                if (var->value == before && moved)
                 {
-                    moved = false;
+                    moved   = false;
                     stuckAt = before;
                 }
                 neverCustom = neverCustom && !shownOnlyChoice(var, var->value);
@@ -1966,7 +2079,7 @@ void qvr::menu::presetCycleTest_f()
         tally.check(neverCustom, name, va("%s: a step never lands on Custom", var->name));
     }
     levelOverride = was;
-    for(int i = 0; i < keptCount; i++)
+    for (int i = 0; i < keptCount; i++)
     {
         Cvar_SetValue(kept[i].cvar, kept[i].value);
     }
@@ -1976,75 +2089,81 @@ void qvr::menu::presetCycleTest_f()
     tally.verdict(name);
 }
 
-// vr_menu_flash_test (Debug > Tools; archive/ROUND25.md, "campvis"): a Search result opened ("Arm Drip Rate", on Gore) lands on
-// its row, which flashes (vr_menu_flash_time) and is scrolled to the list's middle (as far as the page lets it); the
-// flash is over once its time has passed; with vr_menu_flash_time 0 nothing flashes. Phases (it queues each next one
-// itself, a frame apart): start, land (until the centring settles), fade (until the flash's time is over), off. Ends
-// with its verdict line.
+// vr_menu_flash_test (Debug > Tools; archive/ROUND25.md, "campvis"): a Search result opened ("Arm Drip Rate", on Gore)
+// lands on its row, which flashes (vr_menu_flash_time) and is scrolled to the list's middle (as far as the page lets
+// it); the flash is over once its time has passed; with vr_menu_flash_time 0 nothing flashes. Phases (it queues each
+// next one itself, a frame apart): start, land (until the centring settles), fade (until the flash's time is over),
+// off. Ends with its verdict line.
 namespace
 {
 struct FlashTest
 {
     testkit::Tally tally;
-    int frames{0};
-    float time{1.5f}; // vr_menu_flash_time before it
+    int            frames{0};
+    float          time{1.5f}; // vr_menu_flash_time before it
 };
-FlashTest flashTest;
-constexpr int flashTestMaxFrames = 72 * 8; // (the give-up: the flash's longest is 5 s)
-constexpr const char* flashTestRow = "Arm Drip Rate"; // (the middle of Gore, a long page: room to centre it)
+FlashTest             flashTest;
+constexpr int         flashTestMaxFrames = 72 * 8;          // (the give-up: the flash's longest is 5 s)
+constexpr const char* flashTestRow       = "Arm Drip Rate"; // (the middle of Gore, a long page: room to centre it)
 } // namespace
 
 void qvr::menu::flashTest_f()
 {
-    constexpr const char* name = "menu_flash";
-    FlashTest& t = flashTest;
-    auto check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
-    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
-    const auto giveUp = [&](const char* what) {
+    constexpr const char* name   = "menu_flash";
+    FlashTest&            t      = flashTest;
+    auto                  check  = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
+    const char*           phase  = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    const auto            giveUp = [&](const char* what)
+    {
         check(false, what);
         Cvar_SetValue("vr_menu_flash_time", t.time);
         t.tally.verdict(name);
     };
-    if(!strcmp(phase, "start"))
+    if (!strcmp(phase, "start"))
     {
-        t = FlashTest{};
+        t      = FlashTest{};
         t.time = vr_menu_flash_time.value;
         Cvar_SetValue("vr_menu_flash_time", 1.5f);
         Cbuf_AddText(va("menu_vr\nvr_menu_search -open %s\nwait\nvr_menu_flash_test land\n", flashTestRow));
         return;
     }
-    if(!strcmp(phase, "land"))
+    if (!strcmp(phase, "land"))
     {
-        if(ui().flashCentre && ++t.frames < flashTestMaxFrames)
+        if (ui().flashCentre && ++t.frames < flashTestMaxFrames)
         {
             Cbuf_AddText("wait\nvr_menu_flash_test land\n");
             return;
         }
-        const auto& list = items(ui().page);
-        const int cursor = ui().cursors[ui().page];
-        const bool onRow = cursor >= 0 && cursor < static_cast<int>(list.size());
+        const auto& list   = items(ui().page);
+        const int   cursor = ui().cursors[ui().page];
+        const bool  onRow  = cursor >= 0 && cursor < static_cast<int>(list.size());
         check(!ui().flashCentre, "the page drawn, its centring settled");
-        check(onRow && list[cursor].label && !strcmp(list[cursor].label, flashTestRow), va("the page open on %s's row", flashTestRow));
+        check(onRow && list[cursor].label && !strcmp(list[cursor].label, flashTestRow),
+              va("the page open on %s's row", flashTestRow));
         check(ui().flashPage == ui().page && ui().flashRow == cursor, "the flash on that row");
         check(flashAlpha() > 0.f, va("it flashes (strength now %.2f)", flashAlpha()));
-        if(onRow)
+        if (onRow)
         {
             const int scroll = ui().scrolls[ui().page];
             const int middle = rowTop(list, scroll, cursor) + rowHeight(list, cursor) / 2;
-            const int space = listSpace(list);
-            Con_Printf("menu_flash: row %d at %d of the list's %d (scroll %d of %d)\n", cursor, middle, space, scroll,
-                maxScroll(list));
+            const int space  = listSpace(list);
+            Con_Printf("menu_flash: row %d at %d of the list's %d (scroll %d of %d)\n",
+                       cursor,
+                       middle,
+                       space,
+                       scroll,
+                       maxScroll(list));
             check(abs(middle - space / 2) <= 10 || scroll == maxScroll(list) || scroll == 0, "the row in the list's middle");
         }
         t.frames = 0;
         Cbuf_AddText("wait\nvr_menu_flash_test fade\n");
         return;
     }
-    if(!strcmp(phase, "fade"))
+    if (!strcmp(phase, "fade"))
     {
-        if(realtime - ui().flashStart < 1.5 + 0.05)
+        if (realtime - ui().flashStart < 1.5 + 0.05)
         {
-            if(++t.frames >= flashTestMaxFrames)
+            if (++t.frames >= flashTestMaxFrames)
             {
                 giveUp("timed out: the flash's time never passed");
                 return;
@@ -2057,7 +2176,7 @@ void qvr::menu::flashTest_f()
         Cbuf_AddText(va("vr_menu_search -open %s\nwait\nvr_menu_flash_test off\n", flashTestRow));
         return;
     }
-    if(!strcmp(phase, "off"))
+    if (!strcmp(phase, "off"))
     {
         check(flashAlpha() == 0.f, "vr_menu_flash_time 0: no flash");
         Cvar_SetValue("vr_menu_flash_time", t.time);
@@ -2065,22 +2184,22 @@ void qvr::menu::flashTest_f()
     }
 }
 
-// vr_menu_search_filter_test (Debug > Tools; archive/ROUND25.md, "searchfilter"): Search's filter row (Show: Both, Cvars,
-// Tunables). The results for a text under each choice (Cvars: no tunable; Tunables: tunables only; Both: the two
+// vr_menu_search_filter_test (Debug > Tools; archive/ROUND25.md, "searchfilter"): Search's filter row (Show: Both,
+// Cvars, Tunables). The results for a text under each choice (Cvars: no tunable; Tunables: tunables only; Both: the two
 // together), then each way of choosing: the mouse's click on Tunables, the laser's trigger on Cvars, the sticks (up
-// from the first result onto the row, across, A; down: the recent list or the results). A release build: no row (its layout has none, the
-// filter refused), every result shown. Phases (each queues the next itself): start, open, mouse, laser. The filter and
-// the text are put back. Ends with its verdict line.
+// from the first result onto the row, across, A; down: the recent list or the results). A release build: no row (its
+// layout has none, the filter refused), every result shown. Phases (each queues the next itself): start, open, mouse,
+// laser. The filter and the text are put back. Ends with its verdict line.
 namespace
 {
 struct SearchFilterTest
 {
     testkit::Tally tally;
-    int filter{SearchBoth}; // before it
-    za::String query;
-    int counts[SearchFilterCount]{};
+    int            filter{SearchBoth}; // before it
+    za::String     query;
+    int            counts[SearchFilterCount]{};
 };
-SearchFilterTest searchFilterTest;
+SearchFilterTest      searchFilterTest;
 constexpr const char* searchFilterTestText = "recoil"; // (both kinds, under searchMaxResults: 12 settings, 6 tunables)
 } // namespace
 
@@ -2099,65 +2218,75 @@ void qvr::menu::filter_f()
 // out every row of the other mode, Grey shows them again. "recoil" typed there keeps Display and Graphics (its matches
 // below it: marked), every row shown matching or holding matches, no header alone; nothing matched: nothing shown (no
 // stray header: menufilter2); cleared: every row back. "teleport rang" typed there: the best suggestion is in a submenu
-// (Teleport Range, which Menu Look no longer holds: menunav4 moved Advanced Settings out of Options); the mouse on it opens its page on its row; back on the root, Enter (nothing matched there) does
-// the same. Phases (each queues the next itself, a frame apart): start, type, typed, back, cleared, collapsed, expanded,
-// root, hidden, greyed, recoil, nomatch, unfiltered, sub, jumped, again, entered. vr_menu_other_mode and vr_menu_folded
-// are put back. Ends with its verdict line.
+// (Teleport Range, which Menu Look no longer holds: menunav4 moved Advanced Settings out of Options); the mouse on it
+// opens its page on its row; back on the root, Enter (nothing matched there) does the same. Phases (each queues the next
+// itself, a frame apart): start, type, typed, back, cleared, collapsed, expanded, root, hidden, greyed, recoil, nomatch,
+// unfiltered, sub, jumped, again, entered. vr_menu_other_mode and vr_menu_folded are put back. Ends with its verdict line.
 namespace
 {
 struct FilterTest
 {
     testkit::Tally tally;
-    float otherMode{0.f};
-    za::String folded;
-    int target{-1};   // the page the submenu's suggestion opens
-    za::String label; // its row
+    float          otherMode{0.f};
+    za::String     folded;
+    int            target{-1}; // the page the submenu's suggestion opens
+    za::String     label;      // its row
     // The slider held while typing (grab..hovered): its setting, its value before and as the press set it, where.
     cvar_t* slider{nullptr};
-    float sliderStart{0.f};
-    float sliderHeld{0.f};
-    float cy{0.f};
+    float   sliderStart{0.f};
+    float   sliderHeld{0.f};
+    float   cy{0.f};
 };
 FilterTest filterTest; // seat-shared: a console test's tally, run from one console
 } // namespace
 
 void qvr::menu::filterTest_f()
 {
-    constexpr const char* name = "menu_filter";
-    FilterTest& t = filterTest;
-    auto check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
-    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
-    const int look = pageIndex(pageMenuLook);
-    const auto spot = [&](int hit) {
-        const FilterLayout f = filterLayout();
-        const float mid = (f.x0 + f.x1) * 0.5f;
-        const float split = (f.modeX + f.x1 - 4.f) * 0.5f;
-        switch(hit)
+    constexpr const char* name  = "menu_filter";
+    FilterTest&           t     = filterTest;
+    auto                  check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
+    const char*           phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    const int             look  = pageIndex(pageMenuLook);
+    const auto            spot  = [&](int hit)
+    {
+        const FilterLayout f     = filterLayout();
+        const float        mid   = (f.x0 + f.x1) * 0.5f;
+        const float        split = (f.modeX + f.x1 - 4.f) * 0.5f;
+        switch (hit)
         {
-            case FilterBox: return va("%.1f %.1f", mid, f.boxY);
-            case FilterExpand: return va("%.1f %.1f", (f.x0 + mid) * 0.5f, f.foldY);
-            case FilterCollapse: return va("%.1f %.1f", (mid + f.x1) * 0.5f, f.foldY);
-            case FilterGrey: return va("%.1f %.1f", (f.modeX + split) * 0.5f, f.modeY);
-            case FilterHide: return va("%.1f %.1f", (split + f.x1 - 4.f) * 0.5f, f.modeY);
+            case FilterBox:
+                return va("%.1f %.1f", mid, f.boxY);
+            case FilterExpand:
+                return va("%.1f %.1f", (f.x0 + mid) * 0.5f, f.foldY);
+            case FilterCollapse:
+                return va("%.1f %.1f", (mid + f.x1) * 0.5f, f.foldY);
+            case FilterGrey:
+                return va("%.1f %.1f", (f.modeX + split) * 0.5f, f.modeY);
+            case FilterHide:
+                return va("%.1f %.1f", (split + f.x1 - 4.f) * 0.5f, f.modeY);
             default:
                 return va("%.1f %.1f", mid, f.listTop + filterSuggestHeight * static_cast<float>(hit - FilterSuggest) + 7.f);
         }
     };
-    const auto press = [&](int hit, const char* next) {
-        if(vrActive() && hit == FilterExpand)
+    const auto press = [&](int hit, const char* next)
+    {
+        if (vrActive() && hit == FilterExpand)
         {
-            Cbuf_AddText(va("vr_mock_laser %s\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
-                            "vr_mock_button main trigger 0\nwait\nwait\nvr_mock_laser off\nwait\nvr_menu_filter_test %s\n",
-                spot(hit), next));
+            Cbuf_AddText(
+                va("vr_mock_laser %s\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
+                   "vr_mock_button main trigger 0\nwait\nwait\nvr_mock_laser off\nwait\nvr_menu_filter_test %s\n",
+                   spot(hit),
+                   next));
             return;
         }
         Cbuf_AddText(va("wait\nvr_mock_mouse %s click\nwait\nvr_menu_filter_test %s\n", spot(hit), next));
     };
-    const auto finish = [&] {
-        filterPanel.query[look] = za::String{};
+    const auto finish = [&]
+    {
+        filterPanel.query[look]     = za::String{};
         filterPanel.query[PageMain] = za::String{};
         filterPanel.version++;
-        if(t.slider)
+        if (t.slider)
         {
             Cvar_SetValueQuick(t.slider, t.sliderStart);
         }
@@ -2165,36 +2294,37 @@ void qvr::menu::filterTest_f()
         Cvar_Set("vr_menu_folded", t.folded.cStr());
         t.tally.verdict(name);
     };
-    const auto suggestionsSorted = [&] {
-        for(za::SizeT i = 1; i < filterPanel.suggestions.size(); i++)
+    const auto suggestionsSorted = [&]
+    {
+        for (za::SizeT i = 1; i < filterPanel.suggestions.size(); i++)
         {
-            if(filterPanel.suggestions[i].score > filterPanel.suggestions[i - 1].score)
+            if (filterPanel.suggestions[i].score > filterPanel.suggestions[i - 1].score)
             {
                 return false;
             }
         }
         return true;
     };
-    if(!strcmp(phase, "start"))
+    if (!strcmp(phase, "start"))
     {
-        t = FilterTest{};
+        t           = FilterTest{};
         t.otherMode = vr_menu_other_mode.value;
-        t.folded = za::String{vr_menu_folded.string};
+        t.folded    = za::String{vr_menu_folded.string};
         Cvar_SetValue("vr_menu_other_mode", 0.f);
         Cvar_Set("vr_menu_folded", "");
-        filterPanel.query[look] = za::String{};
+        filterPanel.query[look]     = za::String{};
         filterPanel.query[PageMain] = za::String{};
         filterPanel.version++;
         Cbuf_AddText("menu_vr\nwait\nvr_menu_filter_test type\n");
         return;
     }
-    if(!strcmp(phase, "type"))
+    if (!strcmp(phase, "type"))
     {
         openInTree(look);
         Cbuf_AddText("wait\nwait\nvr_mock_key text gap\nwait\nvr_menu_filter_test typed\n");
         return;
     }
-    if(!strcmp(phase, "typed"))
+    if (!strcmp(phase, "typed"))
     {
         const FilterLayout f = filterLayout();
         Con_Printf("menu_filter: panel %.0f..%.0f x, %.0f..%.0f y, %d suggestions fit\n", f.x0, f.x1, f.top, f.bottom, f.rows);
@@ -2206,29 +2336,31 @@ void qvr::menu::filterTest_f()
             float canvasLeft, canvasTop, cr, canvasBottom;
             Draw_GetTransformBounds(&dt, &canvasLeft, &canvasTop, &cr, &canvasBottom);
             const float wide = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
-            float bx0, bx1, by0, by1;
+            float       bx0, bx1, by0, by1;
             (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
-            const bool banner = menuui::bannerColumnShown();
-            const bool overlap = banner && bx0 < f.x1 && bx1 > f.x0 && by0 < f.bottom && by1 > f.top;
-            const float end = za::fmin(static_cast<float>(layout().bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
-            check(f.x1 >= wide - 0.5f || banner, va("the panel as wide as there is room for (%.0f of %.0f)", f.x1 - f.x0, wide - f.x0));
+            const bool  banner  = menuui::bannerColumnShown();
+            const bool  overlap = banner && bx0 < f.x1 && bx1 > f.x0 && by0 < f.bottom && by1 > f.top;
+            const float end     = za::fmin(static_cast<float>(layout().bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
+            check(f.x1 >= wide - 0.5f || banner,
+                  va("the panel as wide as there is room for (%.0f of %.0f)", f.x1 - f.x0, wide - f.x0));
             check(f.bottom >= end - 0.5f || banner, va("the panel down to the rows' end (%.0f of %.0f)", f.bottom, end));
             check(!overlap, "the panel clear of the banner");
         }
-        check(filterPanel.query[look] == za::String{"gap"}, va("\"gap\" typed into the box (got \"%s\")", filterPanel.query[look].cStr()));
+        check(filterPanel.query[look] == za::String{"gap"},
+              va("\"gap\" typed into the box (got \"%s\")", filterPanel.query[look].cStr()));
         const za::Vector<Item>& list = items(look);
-        za::Vector<za::String> words;
-        za::Vector<za::String> tokens;
+        za::Vector<za::String>  words;
+        za::Vector<za::String>  tokens;
         splitQuery(za::String{"gap"}, words, tokens);
-        int shown = 0, hidden = 0, wrong = 0, lonelyHeaders = 0;
+        int       shown = 0, hidden = 0, wrong = 0, lonelyHeaders = 0;
         const int n = static_cast<int>(list.size());
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             const Item& item = list[i];
-            if(item.kind == Item::Header)
+            if (item.kind == Item::Header)
             {
                 bool any = false;
-                for(int k = i + 1; k < n && list[k].kind != Item::Header; k++)
+                for (int k = i + 1; k < n && list[k].kind != Item::Header; k++)
                 {
                     any = any || !list[k].hidden;
                 }
@@ -2240,8 +2372,12 @@ void qvr::menu::filterTest_f()
             hidden += item.hidden;
             wrong += item.partOf == 0 && item.hidden == match;
         }
-        Con_Printf("menu_filter: \"gap\" on Menu Look: %d rows shown, %d left out, best \"%s\"\n", shown, hidden,
-            filterPanel.suggestions.empty() ? "" : filterPanel.suggestions[0].row >= 0 ? rowLabel(list[filterPanel.suggestions[0].row]) : "(below)");
+        Con_Printf("menu_filter: \"gap\" on Menu Look: %d rows shown, %d left out, best \"%s\"\n",
+                   shown,
+                   hidden,
+                   filterPanel.suggestions.empty()       ? ""
+                   : filterPanel.suggestions[0].row >= 0 ? rowLabel(list[filterPanel.suggestions[0].row])
+                                                         : "(below)");
         check(shown > 0 && hidden > 0, "some rows shown, some left out");
         check(wrong == 0, va("each row shown matches, each left out does not (%d wrong)", wrong));
         check(lonelyHeaders == 0, "no header shown without a row under it");
@@ -2251,18 +2387,18 @@ void qvr::menu::filterTest_f()
         filterSetQuery(look, za::String{"Fold Animation Time"});
         check(!filterPanel.suggestions.empty() && filterPanel.suggestions[0].row >= 0 &&
                   !strcmp(rowLabel(list[filterPanel.suggestions[0].row]), "Fold Animation Time"),
-            "an exact label: first");
+              "an exact label: first");
         filterSetQuery(look, za::String{"gap"});
         Cbuf_AddText("vr_mock_key backspace\nwait\nvr_menu_filter_test back\n");
         return;
     }
-    if(!strcmp(phase, "back"))
+    if (!strcmp(phase, "back"))
     {
         check(filterPanel.query[look] == za::String{"ga"}, "Backspace: a letter off");
         Cbuf_AddText("vr_mock_key escape\nwait\nvr_menu_filter_test cleared\n");
         return;
     }
-    if(!strcmp(phase, "cleared"))
+    if (!strcmp(phase, "cleared"))
     {
         check(ui().page == look && filterPanel.query[look].empty(), "Escape: the text cleared, the page kept");
         const za::Vector<Item>& list = items(look);
@@ -2270,11 +2406,11 @@ void qvr::menu::filterTest_f()
         press(FilterCollapse, "collapsed");
         return;
     }
-    if(!strcmp(phase, "collapsed"))
+    if (!strcmp(phase, "collapsed"))
     {
-        const za::Vector<Item>& list = items(look);
-        int headers = 0, open = 0;
-        for(const Item& item : list)
+        const za::Vector<Item>& list    = items(look);
+        int                     headers = 0, open = 0;
+        for (const Item& item : list)
         {
             headers += item.kind == Item::Header;
             open += item.kind == Item::Header && !item.folded;
@@ -2283,20 +2419,20 @@ void qvr::menu::filterTest_f()
         press(FilterExpand, "expanded");
         return;
     }
-    if(!strcmp(phase, "expanded"))
+    if (!strcmp(phase, "expanded"))
     {
         const za::Vector<Item>& list = items(look);
         check(!za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.folded; }),
-            vrActive() ? "Expand All (the laser): every section open" : "Expand All: every section open");
+              vrActive() ? "Expand All (the laser): every section open" : "Expand All: every section open");
         Cbuf_AddText("menu_vr\nwait\nwait\nvr_menu_filter_test root\n");
         return;
     }
-    if(!strcmp(phase, "root"))
+    if (!strcmp(phase, "root"))
     {
         check(ui().page == PageMain && filterLayout().shown, "Options' root shown with its filter panel");
-        const za::Vector<Item>& list = items(PageMain);
-        int other = 0;
-        for(const Item& item : list)
+        const za::Vector<Item>& list  = items(PageMain);
+        int                     other = 0;
+        for (const Item& item : list)
         {
             other += item.kind != Item::Header && otherModeItem(item);
         }
@@ -2305,46 +2441,48 @@ void qvr::menu::filterTest_f()
         press(FilterHide, "hidden");
         return;
     }
-    if(!strcmp(phase, "hidden"))
+    if (!strcmp(phase, "hidden"))
     {
-        const za::Vector<Item>& list = items(PageMain);
-        int wrong = 0, shown = 0;
-        for(const Item& item : list)
+        const za::Vector<Item>& list  = items(PageMain);
+        int                     wrong = 0, shown = 0;
+        for (const Item& item : list)
         {
-            if(item.kind != Item::Header)
+            if (item.kind != Item::Header)
             {
                 wrong += item.hidden != otherModeItem(item);
                 shown += !item.hidden;
             }
         }
         check(vr_menu_other_mode.value == 1.f && wrong == 0 && shown > 0,
-            va("Hide: the other mode's rows left out, the rest shown (%d wrong)", wrong));
+              va("Hide: the other mode's rows left out, the rest shown (%d wrong)", wrong));
         const int cursor = ui().cursors[PageMain];
         check(cursor < static_cast<int>(list.size()) && !list[cursor].hidden, "the cursor on a row shown");
         press(FilterGrey, "greyed");
         return;
     }
-    if(!strcmp(phase, "greyed"))
+    if (!strcmp(phase, "greyed"))
     {
         const za::Vector<Item>& list = items(PageMain);
-        check(vr_menu_other_mode.value == 0.f && !za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.hidden; }),
-            "Grey: every row shown again");
+        check(vr_menu_other_mode.value == 0.f &&
+                  !za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.hidden; }),
+              "Grey: every row shown again");
         Cbuf_AddText("vr_mock_key text recoil\nwait\nvr_menu_filter_test recoil\n");
         return;
     }
-    // His item 5 (2026-11-30; menufilter2): a submenu's row kept (and marked) while anything below it matches, no header
-    // without a row; nothing matched: no stray header (the cursor's, "Calibration").
-    const auto lonelyHeaders = [](const za::Vector<Item>& list) {
-        int lonely = 0;
-        const int n = static_cast<int>(list.size());
-        for(int i = 0; i < n; i++)
+    // His item 5 (2026-11-30; menufilter2): a submenu's row kept (and marked) while anything below it matches, no
+    // header without a row; nothing matched: no stray header (the cursor's, "Calibration").
+    const auto lonelyHeaders = [](const za::Vector<Item>& list)
+    {
+        int       lonely = 0;
+        const int n      = static_cast<int>(list.size());
+        for (int i = 0; i < n; i++)
         {
-            if(list[i].kind != Item::Header || list[i].hidden)
+            if (list[i].kind != Item::Header || list[i].hidden)
             {
                 continue;
             }
             bool any = false;
-            for(int k = i + 1; k < n && list[k].kind != Item::Header; k++)
+            for (int k = i + 1; k < n && list[k].kind != Item::Header; k++)
             {
                 any = any || !list[k].hidden;
             }
@@ -2352,59 +2490,66 @@ void qvr::menu::filterTest_f()
         }
         return lonely;
     };
-    if(!strcmp(phase, "recoil"))
+    if (!strcmp(phase, "recoil"))
     {
         filterRefresh();
         const za::Vector<Item>& list = items(PageMain);
-        za::Vector<za::String> words;
-        za::Vector<za::String> tokens;
-        const za::String phrase{"recoil"};
+        za::Vector<za::String>  words;
+        za::Vector<za::String>  tokens;
+        const za::String        phrase{"recoil"};
         splitQuery(phrase, words, tokens);
-        const int display = pageIndex(pageVrsDisplayGraphics);
+        const int                    display = pageIndex(pageVrsDisplayGraphics);
         za::Vector<FilterSuggestion> matches;
         filterIndexMatches(words, tokens, phrase, matches);
-        int kept = 0, wrong = 0, shownRows = 0;
+        int  kept = 0, wrong = 0, shownRows = 0;
         bool displayKept = false;
-        for(const Item& item : list)
+        for (const Item& item : list)
         {
-            if(item.kind == Item::Header)
+            if (item.kind == Item::Header)
             {
                 continue;
             }
             const bool direct = filterRowScore(item, words, tokens, phrase) > filterMatch;
-            const bool link = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
-            const int inside = link ? filterMatchesIn(item.page, matches) : 0;
+            const bool link   = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
+            const int  inside = link ? filterMatchesIn(item.page, matches) : 0;
             shownRows += !item.hidden && selectable(item);
             kept += !item.hidden && item.filterMatches > 0;
             wrong += item.partOf == 0 && (item.hidden == (direct || inside > 0) || item.filterMatches != inside);
-            if(link && item.page == display)
+            if (link && item.page == display)
             {
                 displayKept = !item.hidden && item.filterMatches > 0;
-                Con_Printf("menu_filter: \"recoil\" on Options: %s %s, %d matches\n", item.label,
-                    item.hidden ? "left out" : "shown", item.filterMatches);
+                Con_Printf("menu_filter: \"recoil\" on Options: %s %s, %d matches\n",
+                           item.label,
+                           item.hidden ? "left out" : "shown",
+                           item.filterMatches);
             }
         }
         Con_Printf("menu_filter: \"recoil\" on Options: %d rows shown (%d submenus for their matches), %d here, %d below\n",
-            shownRows, kept, filterPanel.here, filterPanel.below);
-        check(filterPanel.query[PageMain] == phrase, va("\"recoil\" typed on Options (got \"%s\")", filterPanel.query[PageMain].cStr()));
+                   shownRows,
+                   kept,
+                   filterPanel.here,
+                   filterPanel.below);
+        check(filterPanel.query[PageMain] == phrase,
+              va("\"recoil\" typed on Options (got \"%s\")", filterPanel.query[PageMain].cStr()));
         check(displayKept, "Display and Graphics kept, marked with its matches");
         check(wrong == 0, va("each row shown matches or has matches below, each left out neither (%d wrong)", wrong));
         check(lonelyHeaders(list) == 0, "no header shown without a row under it");
-        check(filterPanel.here == shownRows && kept > 0, va("\"here\" counts the submenus kept (%d of %d rows)", filterPanel.here, shownRows));
+        check(filterPanel.here == shownRows && kept > 0,
+              va("\"here\" counts the submenus kept (%d of %d rows)", filterPanel.here, shownRows));
         filterSetQuery(PageMain, za::String{"zqxjzqxj"});
         Cbuf_AddText("wait\nwait\nvr_menu_filter_test nomatch\n");
         return;
     }
-    if(!strcmp(phase, "nomatch"))
+    if (!strcmp(phase, "nomatch"))
     {
         int& cursor = ui().cursors[PageMain];
-        if(filterKeepCursor(items(PageMain), cursor)) // (as the page is drawn: a hidden flat window draws nothing)
+        if (filterKeepCursor(items(PageMain), cursor)) // (as the page is drawn: a hidden flat window draws nothing)
         {
             (void)items(PageMain);
         }
-        const za::Vector<Item>& list = items(PageMain);
-        int shown = 0;
-        for(const Item& item : list)
+        const za::Vector<Item>& list  = items(PageMain);
+        int                     shown = 0;
+        for (const Item& item : list)
         {
             shown += !item.hidden;
         }
@@ -2413,57 +2558,59 @@ void qvr::menu::filterTest_f()
         Cbuf_AddText("wait\nvr_menu_filter_test unfiltered\n");
         return;
     }
-    if(!strcmp(phase, "unfiltered"))
+    if (!strcmp(phase, "unfiltered"))
     {
         const za::Vector<Item>& list = items(PageMain);
         check(!za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.hidden || i.filterMatches != 0; }),
-            "cleared: every row back, no submenu marked");
+              "cleared: every row back, no submenu marked");
         Cbuf_AddText("vr_mock_key text \"teleport rang\"\nwait\nvr_menu_filter_test sub\n");
         return;
     }
-    if(!strcmp(phase, "sub"))
+    if (!strcmp(phase, "sub"))
     {
         filterRefresh();
         const FilterLayout f = filterLayout();
-        check(filterPanel.below > 0, va("\"teleport rang\" on the root: found in submenus (%d here, %d below)", filterPanel.here,
-                                          filterPanel.below));
+        check(filterPanel.below > 0,
+              va("\"teleport rang\" on the root: found in submenus (%d here, %d below)", filterPanel.here, filterPanel.below));
         const bool best = !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0 &&
                           search.index[filterPanel.suggestions[0].entry].label == za::String{"Teleport Range"};
         check(best && f.rows > 0,
-            va("the best suggestion: Teleport Range, in a submenu (\"%s\", %d rows)",
-                !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0
-                    ? search.index[filterPanel.suggestions[0].entry].label.cStr()
-                    : "",
-                f.rows));
-        if(!best || f.rows <= 0)
+              va("the best suggestion: Teleport Range, in a submenu (\"%s\", %d rows)",
+                 !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0
+                     ? search.index[filterPanel.suggestions[0].entry].label.cStr()
+                     : "",
+                 f.rows));
+        if (!best || f.rows <= 0)
         {
             finish();
             return;
         }
         const SearchEntry& e = search.index[filterPanel.suggestions[0].entry];
-        t.target = e.page;
-        t.label = e.label;
+        t.target             = e.page;
+        t.label              = e.label;
         Con_Printf("menu_filter: best \"%s\" at %s\n", e.label.cStr(), e.path.cStr());
         press(FilterSuggest, "jumped");
         return;
     }
-    const auto onTarget = [&] {
-        const int page = ui().page;
-        const za::Vector<Item>& list = items(page);
-        const int cursor = ui().cursors[page];
+    const auto onTarget = [&]
+    {
+        const int               page   = ui().page;
+        const za::Vector<Item>& list   = items(page);
+        const int               cursor = ui().cursors[page];
         return page == t.target && cursor < static_cast<int>(list.size()) && t.label == za::String{rowLabel(list[cursor])};
     };
-    if(!strcmp(phase, "jumped"))
+    if (!strcmp(phase, "jumped"))
     {
         check(onTarget(), "the suggestion clicked: its page opened on its row");
         Cbuf_AddText("menu_vr\nwait\nwait\nvr_menu_filter_test again\n");
         return;
     }
-    if(!strcmp(phase, "again"))
+    if (!strcmp(phase, "again"))
     {
         filterRefresh();
-        check(ui().page == PageMain && filterPanel.query[PageMain] == za::String{"teleport rang"}, "back on the root: its text kept");
-        if(filterPanel.matched != 0)
+        check(ui().page == PageMain && filterPanel.query[PageMain] == za::String{"teleport rang"},
+              "back on the root: its text kept");
+        if (filterPanel.matched != 0)
         {
             Con_Printf("menu_filter: %d rows match here: Enter not tried\n", filterPanel.matched);
             finish();
@@ -2472,69 +2619,81 @@ void qvr::menu::filterTest_f()
         Cbuf_AddText("vr_mock_key enter\nwait\nvr_menu_filter_test entered\n");
         return;
     }
-    if(!strcmp(phase, "entered"))
+    if (!strcmp(phase, "entered"))
     {
         check(onTarget(), "Enter, nothing matched here: the best suggestion opened");
         Cbuf_AddText("menu_vr\nwait\nvr_menu_filter_test grab\n");
         return;
     }
-    // His crash (menufilter, item 11): a slider held with the mouse while the box's typing moves the cursor to a command
-    // row (Unfold Every Section: no setting); the next move dragged that row as a slider.
-    if(!strcmp(phase, "grab"))
+    // His crash (menufilter, item 11): a slider held with the mouse while the box's typing moves the cursor to a
+    // command row (Unfold Every Section: no setting); the next move dragged that row as a slider.
+    if (!strcmp(phase, "grab"))
     {
         openInTree(look);
         filterSetQuery(look, za::String{});
         const za::Vector<Item>& list = items(look);
-        int row = -1;
-        for(int i = 0; i < static_cast<int>(list.size()) && row < 0; i++)
+        int                     row  = -1;
+        for (int i = 0; i < static_cast<int>(list.size()) && row < 0; i++)
         {
             row = list[i].kind == Item::Slider && list[i].cvar && list[i].partOf == 0 ? i : -1;
         }
         check(row >= 0, "a slider on Menu Look");
-        if(row < 0)
+        if (row < 0)
         {
             finish();
             return;
         }
-        t.slider = list[row].cvar;
-        t.sliderStart = t.slider->value;
+        t.slider           = list[row].cvar;
+        t.sliderStart      = t.slider->value;
         ui().cursors[look] = row;
         ui().scrolls[look] = row;
         Cbuf_AddText("wait\nwait\nvr_menu_filter_test grabat\n");
         return;
     }
-    if(!strcmp(phase, "grabat"))
+    if (!strcmp(phase, "grabat"))
     {
         int row = -1;
         check(rowPlace(t.slider, nullptr, row, t.cy), va("%s's row shown", t.slider->name));
-        Cbuf_AddText(va("vr_mock_mouse %.1f %.1f\nwait\nvr_mock_mouse press\nwait\nwait\nvr_menu_filter_test held\n", sliderX(0.5f), t.cy));
+        Cbuf_AddText(va("vr_mock_mouse %.1f %.1f\nwait\nvr_mock_mouse press\nwait\nwait\nvr_menu_filter_test held\n",
+                        sliderX(0.5f),
+                        t.cy));
         return;
     }
-    if(!strcmp(phase, "held"))
+    if (!strcmp(phase, "held"))
     {
         check(ui().sliderGrab, "the slider grabbed by the mouse");
         t.sliderHeld = t.slider->value;
-        Cbuf_AddText(va("vr_mock_key text \"unfold every\"\nwait\nvr_mock_mouse %.1f %.1f\nwait\nvr_mock_mouse %.1f %.1f\nwait\n"
-                        "vr_menu_filter_test moved\n",
-            sliderX(0.1f), t.cy, sliderX(0.9f), t.cy));
+        Cbuf_AddText(
+            va("vr_mock_key text \"unfold every\"\nwait\nvr_mock_mouse %.1f %.1f\nwait\nvr_mock_mouse %.1f %.1f\nwait\n"
+               "vr_menu_filter_test moved\n",
+               sliderX(0.1f),
+               t.cy,
+               sliderX(0.9f),
+               t.cy));
         return;
     }
-    if(!strcmp(phase, "moved"))
+    if (!strcmp(phase, "moved"))
     {
         check(filterPanel.query[look] == za::String{"unfold every"}, "typed while the slider was held");
         check(!ui().sliderGrab, "the typing let the slider go");
         check(t.slider->value == t.sliderHeld, va("the mouse moved on: %s left as the press set it", t.slider->name));
         // Then the row under the mouse filtered away and back, the mouse moved over each time.
-        Cbuf_AddText(va("vr_mock_mouse release\nwait\nvr_mock_key escape\nwait\nvr_mock_mouse %.1f %.1f\nwait\n"
-                        "vr_mock_key text \"unfold every\"\nwait\nvr_mock_mouse %.1f %.1f\nwait\nvr_mock_key escape\nwait\n"
-                        "vr_mock_mouse %.1f %.1f\nwait\nvr_menu_filter_test hovered\n",
-            sliderX(0.5f), t.cy, sliderX(0.4f), t.cy, sliderX(0.5f), t.cy));
+        Cbuf_AddText(
+            va("vr_mock_mouse release\nwait\nvr_mock_key escape\nwait\nvr_mock_mouse %.1f %.1f\nwait\n"
+               "vr_mock_key text \"unfold every\"\nwait\nvr_mock_mouse %.1f %.1f\nwait\nvr_mock_key escape\nwait\n"
+               "vr_mock_mouse %.1f %.1f\nwait\nvr_menu_filter_test hovered\n",
+               sliderX(0.5f),
+               t.cy,
+               sliderX(0.4f),
+               t.cy,
+               sliderX(0.5f),
+               t.cy));
         return;
     }
-    if(!strcmp(phase, "hovered"))
+    if (!strcmp(phase, "hovered"))
     {
-        const za::Vector<Item>& list = items(look);
-        const int cursor = ui().cursors[look];
+        const za::Vector<Item>& list   = items(look);
+        const int               cursor = ui().cursors[look];
         check(ui().page == look && filterPanel.query[look].empty(), "the hovered row filtered away and back: text cleared");
         check(cursor >= 0 && cursor < static_cast<int>(list.size()) && !list[cursor].hidden, "the cursor on a row shown");
         check(t.slider->value == t.sliderHeld, va("hovering set nothing (%s)", t.slider->name));
@@ -2554,33 +2713,33 @@ namespace
 {
 struct IronwailKept
 {
-    cvar_t* var{nullptr};
+    cvar_t*    var{nullptr};
     za::String value;
 };
 struct IronwailTest
 {
     za::Vector<IronwailKept> kept;
-    float level{0.f};
-    float otherMode{0.f};
+    float                    level{0.f};
+    float                    otherMode{0.f};
 };
 IronwailTest ironwailTest; // seat-shared: a console test's state, run from one console
 
 // The page and row of Ironwail's option `id` (-1: on none), every page built at the developer level.
 [[nodiscard]] bool findClassicRow(int id, int& page, int& row)
 {
-    for(int p = 0; p < pageCount; p++)
+    for (int p = 0; p < pageCount; p++)
     {
-        if(p == pageIndex(pageChanged) || p == pageIndex(pageSearch))
+        if (p == pageIndex(pageChanged) || p == pageIndex(pageSearch))
         {
             continue;
         }
         const za::Vector<Item>& list = items(p);
-        for(int i = 0; i < static_cast<int>(list.size()); i++)
+        for (int i = 0; i < static_cast<int>(list.size()); i++)
         {
-            if(list[i].kind == Item::Classic && list[i].arg == id)
+            if (list[i].kind == Item::Classic && list[i].arg == id)
             {
                 page = p;
-                row = i;
+                row  = i;
                 return true;
             }
         }
@@ -2592,15 +2751,16 @@ IronwailTest ironwailTest; // seat-shared: a console test's state, run from one 
 // Every setting of the page's rows kept (once each), to be put back after.
 void keepPageSettings(int page)
 {
-    for(const Item& item : items(page))
+    for (const Item& item : items(page))
     {
-        cvar_t* vars[rowCvarsMax];
+        cvar_t*   vars[rowCvarsMax];
         const int n = rowCvars(item, vars);
-        for(int k = 0; k < n; k++)
+        for (int k = 0; k < n; k++)
         {
-            const bool have = za::anyOf(ironwailTest.kept.begin(), ironwailTest.kept.end(),
-                [&](const IronwailKept& c) { return c.var == vars[k]; });
-            if(!have)
+            const bool have = za::anyOf(ironwailTest.kept.begin(), ironwailTest.kept.end(), [&](const IronwailKept& c) {
+                return c.var == vars[k];
+            });
+            if (!have)
             {
                 ironwailTest.kept.pushBack({vars[k], za::String{vars[k]->string}});
             }
@@ -2610,7 +2770,7 @@ void keepPageSettings(int page)
 
 void restoreIronwailTest()
 {
-    for(const IronwailKept& c : ironwailTest.kept)
+    for (const IronwailKept& c : ironwailTest.kept)
     {
         Cvar_SetQuick(c.var, c.value.cStr());
     }
@@ -2622,90 +2782,99 @@ void restoreIronwailTest()
 
 void qvr::menu::ironwailTest_f()
 {
-    constexpr const char* name = "menu_ironwail";
-    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
-    IronwailTest& t = ironwailTest;
-    if(!strcmp(phase, "restore"))
+    constexpr const char* name  = "menu_ironwail";
+    const char*           phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    IronwailTest&         t     = ironwailTest;
+    if (!strcmp(phase, "restore"))
     {
         restoreIronwailTest();
         return;
     }
-    if(!strcmp(phase, "start") || !strcmp(phase, "show"))
+    if (!strcmp(phase, "start") || !strcmp(phase, "show"))
     {
-        t = IronwailTest{};
-        t.level = vr_menu_level.value;
+        t           = IronwailTest{};
+        t.level     = vr_menu_level.value;
         t.otherMode = vr_menu_other_mode.value;
         Cvar_SetValueQuick(&vr_menu_level, LevelDeveloper);
         Cvar_SetValue("vr_menu_other_mode", 0.f); // (the other mode's rows greyed, not hidden)
-        if(strcmp(phase, "show") != 0)
+        if (strcmp(phase, "show") != 0)
         {
             Cbuf_AddText("menu_vr\nwait\nvr_menu_ironwail_test run\n");
             return;
         }
         // (show: the menu open already, `menu_vr` before it: its page shown now, for the screenshot after it)
         int page = -1, row = -1;
-        if(findClassicRow(M_Options_IdOf("OPT_MOUSESPEED"), page, row))
+        if (findClassicRow(M_Options_IdOf("OPT_MOUSESPEED"), page, row))
         {
             keepPageSettings(page);
             Cvar_SetValueQuick(&sensitivity, Q_atof(sensitivity.default_string) + 2.f);
             openInTree(page);
             ui().cursors[page] = row;
-            Con_Printf("%s: shown %s, Mouse Speed %s (default %s)\n", name, pages[page].title, sensitivity.string,
-                sensitivity.default_string);
+            Con_Printf("%s: shown %s, Mouse Speed %s (default %s)\n",
+                       name,
+                       pages[page].title,
+                       sensitivity.string,
+                       sensitivity.default_string);
         }
         return;
     }
-    if(strcmp(phase, "run") != 0)
+    if (strcmp(phase, "run") != 0)
     {
         Con_Printf("vr_menu_ironwail_test [show|restore]: Ironwail's options as the VR menu's own rows\n");
         return;
     }
     testkit::Tally tally;
-    const auto check = [&](bool ok, const char* what) {
-        if(tally.check(ok, name, what))
+    const auto     check = [&](bool ok, const char* what)
+    {
+        if (tally.check(ok, name, what))
         {
             Con_Printf("%s: PASS %s\n", name, what);
         }
     };
     // (OPT_WATERWARP since menurows: Animations' row is gone, Graphics - Models and Effects' Model Animation is r_lerpmodels)
     const char* const ids[] = {"OPT_MOUSESPEED", "OPT_FOV", "OPT_UIMOUSE", "OPT_VIEWBOB", "OPT_WATERWARP"};
-    for(const char* idName : ids)
+    for (const char* idName : ids)
     {
-        const int id = M_Options_IdOf(idName);
-        int page = -1, row = -1;
+        const int id   = M_Options_IdOf(idName);
+        int       page = -1, row = -1;
         check(id >= 0 && findClassicRow(id, page, row), va("%s: on a page", idName));
-        if(page < 0)
+        if (page < 0)
         {
             continue;
         }
         keepPageSettings(page);
-        const Item item = items(page)[row];
-        cvar_t* vars[rowCvarsMax];
-        const int n = rowCvars(item, vars);
+        const Item       item = items(page)[row];
+        cvar_t*          vars[rowCvarsMax];
+        const int        n = rowCvars(item, vars);
         const za::String label{rowLabel(item)};
         const za::String whatS{va("%s (%s, %s)", label.cStr(), idName, pages[page].title)};
         check(n > 0 && item.cvar == vars[0], va("%s: its cvar %s (%d settings)", whatS.cStr(), n ? vars[0]->name : "-", n));
-        if(n == 0)
+        if (n == 0)
         {
             continue;
         }
         (void)resetRow(item);
         check(!rowChanged(item), va("%s: at its defaults, unmarked", whatS.cStr()));
         M_Options_Adjust(id, 1); // (these five set their cvars at once: no command queued)
-        check(rowChanged(item), va("%s: one step right: marked (%s \"%s\", default \"%s\")", whatS.cStr(), vars[0]->name,
-                                    vars[0]->string, vars[0]->default_string));
+        check(rowChanged(item),
+              va("%s: one step right: marked (%s \"%s\", default \"%s\")",
+                 whatS.cStr(),
+                 vars[0]->name,
+                 vars[0]->string,
+                 vars[0]->default_string));
         const za::Vector<Item> changed = pageChanged();
         // (its row, or another page's row of its cvar listed first: r_lerpmodels is Advanced Settings' Model Animation too)
-        check(za::anyOf(changed.begin(), changed.end(),
-                  [&](const Item& c) { return (c.kind == Item::Classic && c.arg == id) || c.cvar == vars[0]; }),
-            va("%s: on Changed Settings", whatS.cStr()));
+        check(za::anyOf(changed.begin(),
+                        changed.end(),
+                        [&](const Item& c) { return (c.kind == Item::Classic && c.arg == id) || c.cvar == vars[0]; }),
+              va("%s: on Changed Settings", whatS.cStr()));
 
         openInTree(page);
         check(ui().page == page, va("%s: its page shown", whatS.cStr()));
         resetThisPage();
         resetThisPage(); // (pressed twice)
         bool back = true;
-        for(int k = 0; k < n; k++)
+        for (int k = 0; k < n; k++)
         {
             back = back && sameSettingValue(vars[k]->string, vars[k]->default_string);
         }
@@ -2713,13 +2882,14 @@ void qvr::menu::ironwailTest_f()
 
         // Search: by its label and by its cvar's name; its result opens its page on its row.
         buildSearchIndex();
-        const auto searchFinds = [&](const char* text) {
+        const auto searchFinds = [&](const char* text)
+        {
             search.query = za::String{text};
             runSearch();
-            for(const SearchResult& r : search.results)
+            for (const SearchResult& r : search.results)
             {
                 const SearchEntry& e = search.index[r.entry];
-                if(!e.isPage && e.page == page && e.label == label)
+                if (!e.isPage && e.page == page && e.label == label)
                 {
                     return r.entry;
                 }
@@ -2728,41 +2898,43 @@ void qvr::menu::ironwailTest_f()
         };
         const int byLabel = searchFinds(label.cStr());
         check(byLabel >= 0, va("%s: Search finds it by its label", whatS.cStr()));
-        check(searchFinds(vars[0]->name) >= 0, va("%s: Search finds it by its cvar's name %s", whatS.cStr(), vars[0]->name));
-        if(byLabel >= 0)
+        check(searchFinds(vars[0]->name) >= 0,
+              va("%s: Search finds it by its cvar's name %s", whatS.cStr(), vars[0]->name));
+        if (byLabel >= 0)
         {
             openEntry(byLabel);
             const za::Vector<Item>& now = items(ui().page);
-            const int at = ui().cursors[ui().page];
+            const int               at  = ui().cursors[ui().page];
             check(ui().page == page && at >= 0 && at < static_cast<int>(now.size()) && now[at].kind == Item::Classic &&
                       now[at].arg == id,
-                va("%s: its result opens its page on its row", whatS.cStr()));
+                  va("%s: its result opens its page on its row", whatS.cStr()));
         }
 
         // The page's filter panel: its label, then its cvar's name, keeps it and leaves out others.
         openInTree(page);
-        for(const char* text : {label.cStr(), vars[0]->name})
+        for (const char* text : {label.cStr(), vars[0]->name})
         {
             filterSetQuery(page, za::String{text});
             const za::Vector<Item>& shown = items(page);
-            int kept = -1, hidden = 0;
-            for(int i = 0; i < static_cast<int>(shown.size()); i++)
+            int                     kept = -1, hidden = 0;
+            for (int i = 0; i < static_cast<int>(shown.size()); i++)
             {
                 kept = shown[i].kind == Item::Classic && shown[i].arg == id && !shown[i].hidden ? i : kept;
                 hidden += shown[i].hidden;
             }
-            check(kept >= 0 && hidden > 0, va("%s: the filter \"%s\" keeps it (%d rows left out)", whatS.cStr(), text, hidden));
+            check(kept >= 0 && hidden > 0,
+                  va("%s: the filter \"%s\" keeps it (%d rows left out)", whatS.cStr(), text, hidden));
         }
         filterSetQuery(page, za::String{});
     }
 
     // A link to Ironwail's screen: no setting, its help saying what it opens.
     int page = -1, row = -1;
-    if(findClassicRow(M_Options_IdOf("OPT_VIDEO"), page, row))
+    if (findClassicRow(M_Options_IdOf("OPT_VIDEO"), page, row))
     {
         const Item& link = items(page)[row];
         check(!link.cvar && !rowChanged(link) && link.helpText && link.helpText[0],
-            "Resolution and Display Mode (Ironwail's Display screen): no setting, its help says what it opens");
+              "Resolution and Display Mode (Ironwail's Display screen): no setting, its help says what it opens");
     }
     restoreIronwailTest();
     tally.verdict(name);
@@ -2771,68 +2943,77 @@ void qvr::menu::ironwailTest_f()
 
 void qvr::menu::searchFilterTest_f()
 {
-    constexpr const char* name = "menu_search_filter";
-    SearchFilterTest& t = searchFilterTest;
-    auto check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
-    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    constexpr const char* name  = "menu_search_filter";
+    SearchFilterTest&     t     = searchFilterTest;
+    auto                  check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
+    const char*           phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
     // Every result shown under the filter is of its kind.
-    const auto allOf = [&](bool tunable) {
-        return !za::anyOf(search.results.begin(), search.results.end(),
-            [&](const SearchResult& r) { return search.index[r.entry].tunable != tunable; });
+    const auto allOf = [&](bool tunable)
+    {
+        return !za::anyOf(search.results.begin(), search.results.end(), [&](const SearchResult& r) {
+            return search.index[r.entry].tunable != tunable;
+        });
     };
-    const auto finish = [&] {
+    const auto finish = [&]
+    {
         search.filter = t.filter;
-        search.query = t.query;
+        search.query  = t.query;
         runSearch();
         t.tally.verdict(name);
     };
-    const auto spot = [&](int f) {
+    const auto spot = [&](int f)
+    {
         const SearchLayout s = searchPageLayout();
         return va("%.0f %.0f", (s.filterX0[f] + s.filterX1[f]) * 0.5f, s.filterYc);
     };
-    if(!strcmp(phase, "start"))
+    if (!strcmp(phase, "start"))
     {
-        t = SearchFilterTest{};
+        t        = SearchFilterTest{};
         t.filter = search.filter;
-        t.query = search.query;
+        t.query  = search.query;
         Cbuf_AddText("menu_vr\nwait\nvr_menu_search_filter_test open\n");
         return;
     }
-    if(!strcmp(phase, "open"))
+    if (!strcmp(phase, "open"))
     {
         openSearchPage();
         check(key_dest == key_menu && m_state == m_vr && ui().page == pageIndex(pageSearch), "the Search page shown");
-        if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+        if (float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
         {
             // (menulayout4, his item 16: the content column's full width, no empty room left of the recent list.)
             const SearchLayout s = searchPageLayout();
-            check(za::fabs(s.left - (cx0 + 4.f)) < 0.5f && za::fabs(s.right - (cx1 - 4.f)) < 0.5f && pageRight(pageSearch) <= cx1,
-                va("the page the column's full width (x %.1f..%.1f, the column %.1f..%.1f)", s.left, s.right, cx0, cx1));
+            check(za::fabs(s.left - (cx0 + 4.f)) < 0.5f && za::fabs(s.right - (cx1 - 4.f)) < 0.5f &&
+                      pageRight(pageSearch) <= cx1,
+                  va("the page the column's full width (x %.1f..%.1f, the column %.1f..%.1f)", s.left, s.right, cx0, cx1));
         }
         search.query = searchFilterTestText;
-        if constexpr(!searchFilterShown)
+        if constexpr (!searchFilterShown)
         {
             search.filter = SearchTunables; // (ignored: no tunables)
             runSearch();
-            const bool anyTunable = za::anyOf(search.index.begin(), search.index.end(),
-                [](const SearchEntry& e) { return e.tunable; });
+            const bool anyTunable = za::anyOf(search.index.begin(), search.index.end(), [](const SearchEntry& e) {
+                return e.tunable;
+            });
             Con_Printf("menu_search_filter: a release build, %d results for \"%s\"\n",
-                static_cast<int>(search.results.size()), searchFilterTestText);
+                       static_cast<int>(search.results.size()),
+                       searchFilterTestText);
             check(!searchPageLayout().filter, "no filter row (a release build)");
             check(!anyTunable && !search.results.empty(), "no tunables; every result shown whatever the filter");
             finish();
             return;
         }
-        for(int f = 0; f < SearchFilterCount; f++)
+        for (int f = 0; f < SearchFilterCount; f++)
         {
             searchSetFilter(f);
             t.counts[f] = static_cast<int>(search.results.size());
-            Con_Printf("menu_search_filter: \"%s\", show %s: %d results\n", searchFilterTestText, searchFilterLabels[f],
-                t.counts[f]);
-            if(f == SearchCvars || f == SearchTunables)
+            Con_Printf("menu_search_filter: \"%s\", show %s: %d results\n",
+                       searchFilterTestText,
+                       searchFilterLabels[f],
+                       t.counts[f]);
+            if (f == SearchCvars || f == SearchTunables)
             {
-                check(t.counts[f] > 0 && allOf(f == SearchTunables), va("show %s: only its kind, some found",
-                                                                          searchFilterLabels[f]));
+                check(t.counts[f] > 0 && allOf(f == SearchTunables),
+                      va("show %s: only its kind, some found", searchFilterLabels[f]));
             }
         }
         const int both = t.counts[SearchBoth], sum = t.counts[SearchCvars] + t.counts[SearchTunables];
@@ -2842,27 +3023,28 @@ void qvr::menu::searchFilterTest_f()
         Cbuf_AddText(va("wait\nvr_mock_mouse %s click\nwait\nvr_menu_search_filter_test mouse\n", spot(SearchTunables)));
         return;
     }
-    if(!strcmp(phase, "mouse"))
+    if (!strcmp(phase, "mouse"))
     {
         check(search.filter == SearchTunables && allOf(true) &&
                   static_cast<int>(search.results.size()) == t.counts[SearchTunables],
-            "the mouse's click on Tunables: the tunables' results at once");
-        Cbuf_AddText(va("vr_mock_laser %s\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
-                        "vr_mock_button main trigger 0\nwait\nwait\nwait\nvr_menu_search_filter_test laser\n",
-            spot(SearchCvars)));
+              "the mouse's click on Tunables: the tunables' results at once");
+        Cbuf_AddText(
+            va("vr_mock_laser %s\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
+               "vr_mock_button main trigger 0\nwait\nwait\nwait\nvr_menu_search_filter_test laser\n",
+               spot(SearchCvars)));
         return;
     }
-    if(!strcmp(phase, "laser"))
+    if (!strcmp(phase, "laser"))
     {
         check(search.filter == SearchCvars && allOf(false) &&
                   static_cast<int>(search.results.size()) == t.counts[SearchCvars],
-            "the laser's trigger on Cvars: the settings' results");
+              "the laser's trigger on Cvars: the settings' results");
         check(search.hoverFilter == SearchCvars, "the laser over Cvars lights it");
         Cbuf_AddText("vr_mock_laser off\n");
         // The sticks: up from the first result onto the row (its first button), across twice, A; down again.
         search.hoverResult = search.hoverRecent = search.hoverFilter = -1;
         search.focusRecent = search.focusFilter = -1;
-        search.focusResult = 0;
+        search.focusResult                      = 0;
         searchKey(K_UPARROW);
         check(search.focusFilter == SearchBoth && search.focusResult < 0, "up from the first result: the filter row's Both");
         searchKey(K_RIGHTARROW);
@@ -2871,61 +3053,63 @@ void qvr::menu::searchFilterTest_f()
         check(search.filter == SearchTunables && allOf(true), "across to Tunables and A: chosen");
         searchKey(K_DOWNARROW);
         check(search.focusFilter < 0 && (search.focusRecent == 0 || search.focusResult >= 0),
-            "down from the row: the recent list or the results");
+              "down from the row: the recent list or the results");
         finish();
     }
 }
 
-// vr_menu_stop_test (Debug > Tools; archive/ROUND25.md, "campvis"): a menu opened while walking stops the player. On e1m1,
-// +forward walks him; the VR Settings opened over the running game (live preview): within 3 frames no movement button
-// is held and the server's last move is 0, then he comes to rest; the menu closed, he stays at rest (nothing resumes
-// until pressed again). Phases (each queues the next itself, a frame apart): start, in (waits for the player), walk,
-// menu, rest, closed. Ends with its verdict line.
+// vr_menu_stop_test (Debug > Tools; archive/ROUND25.md, "campvis"): a menu opened while walking stops the player. On
+// e1m1, +forward walks him; the VR Settings opened over the running game (live preview): within 3 frames no movement
+// button is held and the server's last move is 0, then he comes to rest; the menu closed, he stays at rest (nothing
+// resumes until pressed again). Phases (each queues the next itself, a frame apart): start, in (waits for the player),
+// walk, menu, rest, closed. Ends with its verdict line.
 namespace
 {
 struct StopTest
 {
     testkit::Tally tally;
-    int frames{0};
+    int            frames{0};
 };
-StopTest stopTest;
-constexpr int stopTestWalkFrames = 36;   // (half a second of walking: well past the run-up)
-constexpr int stopTestInputFrames = 3;   // (the release: at the menu's first move; the server has it a frame later)
-constexpr int stopTestMaxFrames = 600;   // (the give-up)
+StopTest            stopTest;
+constexpr int       stopTestWalkFrames  = 36; // (half a second of walking: well past the run-up)
+constexpr int       stopTestInputFrames = 3; // (the release: at the menu's first move; the server has it a frame later)
+constexpr int       stopTestMaxFrames   = 600; // (the give-up)
 [[nodiscard]] float stopTestSpeed()
 {
     const edict_t* player = progs::localPlayer();
-    return player ? za::sqrt(player->v.velocity[0] * player->v.velocity[0] + player->v.velocity[1] * player->v.velocity[1]) : 0.f;
+    return player ? za::sqrt(player->v.velocity[0] * player->v.velocity[0] + player->v.velocity[1] * player->v.velocity[1])
+                  : 0.f;
 }
 } // namespace
 
 void qvr::menu::stopTest_f()
 {
-    constexpr const char* name = "menu_stop";
-    StopTest& t = stopTest;
-    auto check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
-    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
-    const auto next = [&](const char* p) { Cbuf_AddText(va("wait\nvr_menu_stop_test %s\n", p)); };
-    const auto giveUp = [&](const char* what) {
+    constexpr const char* name   = "menu_stop";
+    StopTest&             t      = stopTest;
+    auto                  check  = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
+    const char*           phase  = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    const auto            next   = [&](const char* p) { Cbuf_AddText(va("wait\nvr_menu_stop_test %s\n", p)); };
+    const auto            giveUp = [&](const char* what)
+    {
         check(false, what);
         Cbuf_AddText("-forward\n");
         t.tally.verdict(name);
     };
-    if(!strcmp(phase, "start"))
+    if (!strcmp(phase, "start"))
     {
         t = StopTest{};
         Cbuf_AddText("map e1m1\nvr_menu_stop_test in\n");
         return;
     }
-    if(++t.frames > stopTestMaxFrames)
+    if (++t.frames > stopTestMaxFrames)
     {
         giveUp(va("timed out in phase %s", phase));
         return;
     }
-    if(!strcmp(phase, "in"))
+    if (!strcmp(phase, "in"))
     {
         const edict_t* player = progs::localPlayer();
-        if(!(cls.signon == SIGNONS && player && player->v.health > 0))
+        if (!(cls.signon == SIGNONS && player && player->v.health > 0))
         {
             next("in");
             return;
@@ -2935,9 +3119,9 @@ void qvr::menu::stopTest_f()
         next("walk");
         return;
     }
-    if(!strcmp(phase, "walk"))
+    if (!strcmp(phase, "walk"))
     {
-        if(t.frames < stopTestWalkFrames)
+        if (t.frames < stopTestWalkFrames)
         {
             next("walk");
             return;
@@ -2950,9 +3134,9 @@ void qvr::menu::stopTest_f()
         next("menu");
         return;
     }
-    if(!strcmp(phase, "menu"))
+    if (!strcmp(phase, "menu"))
     {
-        if(t.frames < stopTestInputFrames)
+        if (t.frames < stopTestInputFrames)
         {
             next("menu");
             return;
@@ -2968,11 +3152,11 @@ void qvr::menu::stopTest_f()
         next("rest");
         return;
     }
-    if(!strcmp(phase, "rest"))
+    if (!strcmp(phase, "rest"))
     {
-        if(stopTestSpeed() > 1.f)
+        if (stopTestSpeed() > 1.f)
         {
-            if(t.frames % 24 == 0)
+            if (t.frames % 24 == 0)
             {
                 Con_Printf("menu_stop: speed %.0f at %d frames (server time %.2f)\n", stopTestSpeed(), t.frames, sv.qcvm.time);
             }
@@ -2987,9 +3171,9 @@ void qvr::menu::stopTest_f()
         next("closed");
         return;
     }
-    if(!strcmp(phase, "closed"))
+    if (!strcmp(phase, "closed"))
     {
-        if(t.frames < stopTestWalkFrames)
+        if (t.frames < stopTestWalkFrames)
         {
             next("closed");
             return;
@@ -3003,38 +3187,39 @@ void qvr::menu::stopTest_f()
 
 void qvr::menu::search_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
-        Con_Printf("vr_menu_search [-filter both|cvars|tunables] [-open] <text>: the VR menus' settings, actions and "
-                   "pages matching it, best first (-filter: the Search page's filter row set so, kept; a development "
-                   "build's; -open: the best opened, as Search's first result picked)\n");
+        Con_Printf(
+            "vr_menu_search [-filter both|cvars|tunables] [-open] <text>: the VR menus' settings, actions and "
+            "pages matching it, best first (-filter: the Search page's filter row set so, kept; a development "
+            "build's; -open: the best opened, as Search's first result picked)\n");
         return;
     }
     buildSearchIndex();
     int arg = 1;
-    if(!strcmp(Cmd_Argv(arg), "-filter") && Cmd_Argc() > arg + 1)
+    if (!strcmp(Cmd_Argv(arg), "-filter") && Cmd_Argc() > arg + 1)
     {
         int f = -1;
-        for(int i = 0; i < SearchFilterCount; i++)
+        for (int i = 0; i < SearchFilterCount; i++)
         {
             f = !q_strcasecmp(Cmd_Argv(arg + 1), searchFilterLabels[i]) ? i : f;
         }
-        if(!searchFilterShown || f < 0)
+        if (!searchFilterShown || f < 0)
         {
-            Con_Printf("vr_menu_search: %s\n", searchFilterShown ? "-filter both, cvars or tunables"
-                                                                  : "no filter (a release build: no tunables)");
+            Con_Printf("vr_menu_search: %s\n",
+                       searchFilterShown ? "-filter both, cvars or tunables" : "no filter (a release build: no tunables)");
             return;
         }
         searchSetFilter(f);
         const SearchLayout s = searchPageLayout();
         Con_Printf("vr_menu_search: filter %s; its buttons at", searchFilterLabels[search.filter]);
-        for(int i = 0; i < SearchFilterCount; i++)
+        for (int i = 0; i < SearchFilterCount; i++)
         {
             Con_Printf(" %s %.0f %.0f", searchFilterLabels[i], (s.filterX0[i] + s.filterX1[i]) * 0.5f, s.filterYc);
         }
         Con_Printf("\n");
         arg += 2;
-        if(Cmd_Argc() <= arg)
+        if (Cmd_Argc() <= arg)
         {
             return;
         }
@@ -3042,9 +3227,9 @@ void qvr::menu::search_f()
     const bool open = !strcmp(Cmd_Argv(arg), "-open");
     arg += open ? 1 : 0;
     za::String text;
-    for(; arg < Cmd_Argc(); arg++)
+    for (; arg < Cmd_Argc(); arg++)
     {
-        if(!text.empty())
+        if (!text.empty())
         {
             text += ' ';
         }
@@ -3052,25 +3237,34 @@ void qvr::menu::search_f()
     }
     search.query = text;
     runSearch();
-    if(open)
+    if (open)
     {
-        if(!search.results.empty())
+        if (!search.results.empty())
         {
             openResult(0);
         }
-        Con_Printf("vr_menu_search -open \"%s\": %s (on %s)\n", search.query.cStr(),
-            search.results.empty() ? "no result" : search.index[search.results[0].entry].label.cStr(), menuShownName());
+        Con_Printf("vr_menu_search -open \"%s\": %s (on %s)\n",
+                   search.query.cStr(),
+                   search.results.empty() ? "no result" : search.index[search.results[0].entry].label.cStr(),
+                   menuShownName());
         return;
     }
-    Con_Printf("vr_menu_search \"%s\"%s: %d results (of %d rows and pages)\n", search.query.cStr(),
-        searchFilterShown ? va(" (show %s)", searchFilterLabels[search.filter]) : "",
-        static_cast<int>(search.results.size()), static_cast<int>(search.index.size()));
-    for(int r = 0; r < static_cast<int>(search.results.size()) && r < 15; r++)
+    Con_Printf("vr_menu_search \"%s\"%s: %d results (of %d rows and pages)\n",
+               search.query.cStr(),
+               searchFilterShown ? va(" (show %s)", searchFilterLabels[search.filter]) : "",
+               static_cast<int>(search.results.size()),
+               static_cast<int>(search.index.size()));
+    for (int r = 0; r < static_cast<int>(search.results.size()) && r < 15; r++)
     {
         const SearchEntry& e = search.index[search.results[r].entry];
-        Con_Printf("%2d %.2f %s%s | %s%s%s\n", r + 1, search.results[r].score, e.label.cStr(), e.isPage ? " (page)" : "",
-            e.path.cStr(), search.results[r].byCvar ? va(": %s", e.lowCvar.cStr()) : "",
-            e.level > menuLevel() ? va(" (%s)", levelName(e.level)) : "");
+        Con_Printf("%2d %.2f %s%s | %s%s%s\n",
+                   r + 1,
+                   search.results[r].score,
+                   e.label.cStr(),
+                   e.isPage ? " (page)" : "",
+                   e.path.cStr(),
+                   search.results[r].byCvar ? va(": %s", e.lowCvar.cStr()) : "",
+                   e.level > menuLevel() ? va(" (%s)", levelName(e.level)) : "");
     }
 }
 
@@ -3080,12 +3274,12 @@ namespace
 // What the page itself draws (contentLeft, contentRightBelow, contentLeftBelow without the content column).
 [[nodiscard]] float pageContentLeft()
 {
-    if(m_state != m_vr)
+    if (m_state != m_vr)
     {
         return static_cast<float>(M_ContentLeft());
     }
     const auto build = PageRef::at(ui().page);
-    if(build == pageSearch || build == pageMaps || build == pageConsole)
+    if (build == pageSearch || build == pageMaps || build == pageConsole)
     {
         return 0.f; // (Search and the Map Library from x 12 at least; the console's page right of the buttons)
     }
@@ -3101,21 +3295,21 @@ namespace
 // bottom, as of what the page draws in it (vr_menuui.cpp, menuui::contentColumn).
 float qvr::menu::contentLeft()
 {
-    float x0, x1, y0, y1;
+    float       x0, x1, y0, y1;
     const float page = pageContentLeft();
     return menuui::contentColumn(x0, x1, y0, y1) ? za::fmin(x0, page) : page;
 }
 
 float qvr::menu::contentRightBelow(float y)
 {
-    float x0, x1, y0, y1;
+    float       x0, x1, y0, y1;
     const float page = pageContentRightBelow(y);
     return menuui::contentColumn(x0, x1, y0, y1) && y < y1 ? za::fmax(x1, page) : page;
 }
 
 float qvr::menu::contentLeftBelow(float y)
 {
-    float x0, x1, y0, y1;
+    float       x0, x1, y0, y1;
     const float page = pageContentLeftBelow(y);
     return menuui::contentColumn(x0, x1, y0, y1) && y < y1 ? za::fmin(x0, page) : page;
 }
@@ -3125,31 +3319,31 @@ namespace
 
 float pageContentRightBelow(float y)
 {
-    if(m_state != m_vr)
+    if (m_state != m_vr)
     {
         return M_ContentRightBelow(y);
     }
-    const auto build = PageRef::at(ui().page);
-    const Layout l = layout();
-    if(build == pageConsole || build == pageSearch || build == pageMaps)
+    const auto   build = PageRef::at(ui().page);
+    const Layout l     = layout();
+    if (build == pageConsole || build == pageSearch || build == pageMaps)
     {
         return y < static_cast<float>(l.bottom) ? pageRight(build) : -1e9f; // (their keyboards and buttons down to the bottom)
     }
-    // The rows down to the help's box (or the bottom), as far right as their scrollbar's box (scrollbarX + 12); the help
-    // centred at its widest (helpColumns), its paging bar right of it (drawHelp).
-    const za::Vector<Item>& list = menuPages.built[ui().page];
-    const bool help = hasHelp(list);
-    float right = -1e9f;
-    if(y < static_cast<float>(help ? l.helpTop - 4 : l.bottom - 8))
+    // The rows down to the help's box (or the bottom), as far right as their scrollbar's box (scrollbarX + 12); the
+    // help centred at its widest (helpColumns), its paging bar right of it (drawHelp).
+    const za::Vector<Item>& list  = menuPages.built[ui().page];
+    const bool              help  = hasHelp(list);
+    float                   right = -1e9f;
+    if (y < static_cast<float>(help ? l.helpTop - 4 : l.bottom - 8))
     {
         right = static_cast<float>(scrollbarSpot() + 12);
     }
     // The filter panel right of the scrollbar (vr_menu_filter.inc).
-    if(const FilterLayout f = filterLayout(); f.shown && y >= f.top && y <= f.bottom)
+    if (const FilterLayout f = filterLayout(); f.shown && y >= f.top && y <= f.bottom)
     {
         right = za::fmax(right, f.x1);
     }
-    if(help && y < static_cast<float>(l.helpTop + 8 * helpBoxLines()))
+    if (help && y < static_cast<float>(l.helpTop + 8 * helpBoxLines()))
     {
         right = za::fmax(right, static_cast<float>((320 + 8 * helpColumns()) / 2 + 5));
     }
@@ -3158,25 +3352,25 @@ float pageContentRightBelow(float y)
 
 float pageContentLeftBelow(float y)
 {
-    if(m_state != m_vr)
+    if (m_state != m_vr)
     {
         return M_ContentLeftBelow(y);
     }
-    const auto build = PageRef::at(ui().page);
-    const Layout l = layout();
-    if(build == pageConsole || build == pageSearch || build == pageMaps)
+    const auto   build = PageRef::at(ui().page);
+    const Layout l     = layout();
+    if (build == pageConsole || build == pageSearch || build == pageMaps)
     {
         return y < static_cast<float>(l.bottom) ? pageContentLeft() : 1e9f; // (down to the bottom)
     }
     // As contentRightBelow: the rows down to the help's box (or the bottom), the help under them.
     const za::Vector<Item>& list = menuPages.built[ui().page];
-    const bool help = hasHelp(list);
-    float left = 1e9f;
-    if(y < static_cast<float>(help ? l.helpTop - 4 : l.bottom - 8))
+    const bool              help = hasHelp(list);
+    float                   left = 1e9f;
+    if (y < static_cast<float>(help ? l.helpTop - 4 : l.bottom - 8))
     {
         left = static_cast<float>(pageRowsLeft());
     }
-    if(help && y < static_cast<float>(l.helpTop + 8 * helpBoxLines()))
+    if (help && y < static_cast<float>(l.helpTop + 8 * helpBoxLines()))
     {
         left = za::fmin(left, static_cast<float>((320 - 8 * helpColumns()) / 2 - 5));
     }
@@ -3187,48 +3381,88 @@ float pageContentLeftBelow(float y)
 
 int qvr::menu::breadcrumbs(Crumb* out, int max)
 {
-    if(isWorldInstance(currentMenu))
+    if (isWorldInstance(currentMenu))
     {
         return 0; // (a map's menu panel: its page's rows alone, no trail over them)
     }
-    int n = 0;
+    int        n   = 0;
     const auto add = [&](const char* label, int page, int state)
     {
-        if(n < max)
+        if (n < max)
         {
             out[n++] = {label, page, state};
         }
     };
     add("Main Menu", -1, m_main);
-    switch(m_state)
+    switch (m_state)
     {
-    case m_main: break;
-    case m_singleplayer: add("Single Player", -1, m_singleplayer); break;
-    case m_load: add("Single Player", -1, m_singleplayer); add("Load", -1, m_load); break;
-    case m_save: add("Single Player", -1, m_singleplayer); add("Save", -1, m_save); break;
-    case m_autosaves: add("Load Autosave", -1, m_autosaves); break; // (the main menu's row: menunav4, his item 7)
-    case m_skill: add("Single Player", -1, m_singleplayer); add("Difficulty", -1, m_skill); break;
-    case m_maps: add("Play Custom Map", -1, m_maps); break;
-    case m_multiplayer: add("Multiplayer", -1, m_multiplayer); break;
-    case m_setup: add("Multiplayer", -1, m_multiplayer); add("Setup", -1, m_setup); break;
-    case m_lanconfig: add("Multiplayer", -1, m_multiplayer); add("Join or Host", -1, m_lanconfig); break;
-    case m_gameoptions: add("Multiplayer", -1, m_multiplayer); add("Game Options", -1, m_gameoptions); break;
-    case m_search:
-    case m_slist: add("Multiplayer", -1, m_multiplayer); add("Servers", -1, m_state); break;
-    case m_splitscreen: add("Multiplayer", -1, m_multiplayer); add("Splitscreen", -1, m_splitscreen); break;
-    case m_keys: add(pages[PageMain].title, PageMain, m_vr); add("Key Setup", -1, m_keys); break;
-    case m_bindsetup: add(pages[PageMain].title, PageMain, m_vr); add("Controller Bindings", -1, m_bindsetup); break;
-    case m_vr:
-        // Up the tree to its root (Options, Advanced Settings, the Map Library: the main menu's children, menunav4).
-        if(ui().page >= 0 && ui().page < pageCount)
-        {
-            for(const int p : treeChain(ui().page, true))
+        case m_main:
+            break;
+        case m_singleplayer:
+            add("Single Player", -1, m_singleplayer);
+            break;
+        case m_load:
+            add("Single Player", -1, m_singleplayer);
+            add("Load", -1, m_load);
+            break;
+        case m_save:
+            add("Single Player", -1, m_singleplayer);
+            add("Save", -1, m_save);
+            break;
+        case m_autosaves:
+            add("Load Autosave", -1, m_autosaves);
+            break; // (the main menu's row: menunav4, his item 7)
+        case m_skill:
+            add("Single Player", -1, m_singleplayer);
+            add("Difficulty", -1, m_skill);
+            break;
+        case m_maps:
+            add("Play Custom Map", -1, m_maps);
+            break;
+        case m_multiplayer:
+            add("Multiplayer", -1, m_multiplayer);
+            break;
+        case m_setup:
+            add("Multiplayer", -1, m_multiplayer);
+            add("Setup", -1, m_setup);
+            break;
+        case m_lanconfig:
+            add("Multiplayer", -1, m_multiplayer);
+            add("Join or Host", -1, m_lanconfig);
+            break;
+        case m_gameoptions:
+            add("Multiplayer", -1, m_multiplayer);
+            add("Game Options", -1, m_gameoptions);
+            break;
+        case m_search:
+        case m_slist:
+            add("Multiplayer", -1, m_multiplayer);
+            add("Servers", -1, m_state);
+            break;
+        case m_splitscreen:
+            add("Multiplayer", -1, m_multiplayer);
+            add("Splitscreen", -1, m_splitscreen);
+            break;
+        case m_keys:
+            add(pages[PageMain].title, PageMain, m_vr);
+            add("Key Setup", -1, m_keys);
+            break;
+        case m_bindsetup:
+            add(pages[PageMain].title, PageMain, m_vr);
+            add("Controller Bindings", -1, m_bindsetup);
+            break;
+        case m_vr:
+            // Up the tree to its root (Options, Advanced Settings, the Map Library: the main menu's children, menunav4).
+            if (ui().page >= 0 && ui().page < pageCount)
             {
-                add(pageShownTitle(p), p, m_vr); // (without its parent's name: menunav4, his item 2)
+                for (const int p : treeChain(ui().page, true))
+                {
+                    add(pageShownTitle(p), p, m_vr); // (without its parent's name: menunav4, his item 2)
+                }
             }
-        }
-        break;
-    default: return 0; // (a dialog over a menu, the credits, Ironwail's own Options screens)
+            break;
+        default:
+            return 0; // (a dialog over a menu, the credits, Ironwail's own Options screens)
     }
     return n;
 }
@@ -3236,14 +3470,14 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
 void qvr::menu::openCrumb(const Crumb& c)
 {
     // (menunav4, his items 1 and 6: every crumb opens its page, Options from its pages too; one sound each time.)
-    if(c.page >= 0 && c.page < pageCount)
+    if (c.page >= 0 && c.page < pageCount)
     {
         openCrumbPage(c.page);
         return;
     }
-    if(c.state != m_state)
+    if (c.state != m_state)
     {
-        if(c.state == m_main)
+        if (c.state == m_main)
         {
             navReset(); // (as the main menu's own way in: the VR pages' Back stack started again)
         }
@@ -3261,7 +3495,7 @@ void qvr::menu::jumpToChecklist()
 {
     const int target = pageIndex(pageChecklist);
     checklist::refresh(true);
-    if(m_state == m_vr && ui().page == target)
+    if (m_state == m_vr && ui().page == target)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
@@ -3271,7 +3505,7 @@ void qvr::menu::jumpToChecklist()
 
 void qvr::menu::jumpToSettings()
 {
-    if(m_state == m_vr && ui().page == PageMain)
+    if (m_state == m_vr && ui().page == PageMain)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
@@ -3282,7 +3516,7 @@ void qvr::menu::jumpToSettings()
 // (The VR pages' Back stack started again: the main menu is the top, its Back the game.)
 void qvr::menu::jumpToMainMenu()
 {
-    if(m_state == m_main && key_dest == key_menu)
+    if (m_state == m_main && key_dest == key_menu)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
@@ -3294,7 +3528,7 @@ void qvr::menu::jumpToMainMenu()
 void qvr::menu::jumpToRagtool()
 {
     const int target = pageIndex(pageRagtool);
-    if(m_state == m_vr && key_dest == key_menu && ui().page == target)
+    if (m_state == m_vr && key_dest == key_menu && ui().page == target)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
@@ -3304,7 +3538,7 @@ void qvr::menu::jumpToRagtool()
 
 void qvr::menu::jumpToArmourStudio()
 {
-    if(!armourStudioPage())
+    if (!armourStudioPage())
     {
         openFromAnywhere(pageIndex(pageArmourStudio));
     }
@@ -3313,11 +3547,11 @@ void qvr::menu::jumpToArmourStudio()
 void qvr::menu::jumpToRelighting()
 {
     const int target = pageIndex(pageGraphicsRelighting);
-    if(menuLevel() < pages[target].level)
+    if (menuLevel() < pages[target].level)
     {
         Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(pages[target].level)); // (as the corner's Advanced Settings)
     }
-    if(m_state == m_vr && ui().page == target)
+    if (m_state == m_vr && ui().page == target)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
@@ -3328,7 +3562,7 @@ void qvr::menu::jumpToRelighting()
 void qvr::menu::jumpToRecording()
 {
     const int target = pageIndex(pageRecording);
-    if(m_state == m_vr && ui().page == target)
+    if (m_state == m_vr && ui().page == target)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
@@ -3338,38 +3572,38 @@ void qvr::menu::jumpToRecording()
 
 void qvr::menu::selectEnd(int dir)
 {
-    if(m_state == m_vr && ui().page == pageIndex(pageSearch))
+    if (m_state == m_vr && ui().page == pageIndex(pageSearch))
     {
         // From the corner's buttons: the filter row's choice (a development build's), else the first result.
         search.focusFilter = searchFilterShown ? search.filter : -1;
         search.focusResult = searchFilterShown || search.results.empty() ? -1 : search.resultScroll;
         return;
     }
-    if(m_state == m_vr && ui().page == pageIndex(pageConsole))
+    if (m_state == m_vr && ui().page == pageIndex(pageConsole))
     {
         return; // (the console's line: typed with the floating keyboard)
     }
-    if(m_state == m_vr && ui().page == pageIndex(pageMaps))
+    if (m_state == m_vr && ui().page == pageIndex(pageMaps))
     {
         mapPage.focusResult = mapPage.results.empty() ? -1 : mapPage.resultScroll; // from the corner's buttons: the list
         mapPage.focusButton = mapPage.results.empty() ? 0 : -1;
         return;
     }
-    if(m_state == m_vr)
+    if (m_state == m_vr)
     {
-        const auto& list = items(ui().page);
+        const auto& list        = items(ui().page);
         ui().cursors[ui().page] = dir > 0 ? firstSelectable(list) : lastSelectable(list);
     }
 }
 
 void qvr::menu::reopen(int target)
 {
-    if(target < PageMain || target >= pageCount)
+    if (target < PageMain || target >= pageCount)
     {
         target = PageMain;
     }
     enterVrMenu();
-    if(navTop() != target)
+    if (navTop() != target)
     {
         navReset(); // (its way back gone: up the tree)
         navPush(target);
@@ -3381,27 +3615,27 @@ bool qvr::menu::escapeLocal()
 {
     // (the filter panel's text too: Escape clears it first, vr_menu_filter.inc)
     return m_state == m_vr && (ui().sliderGrab || ui().scrollGrab || dropDownItem() != nullptr ||
-                                  (filterPageKind(ui().page) && !filterPanel.query[ui().page].empty() && filterActive()));
+                               (filterPageKind(ui().page) && !filterPanel.query[ui().page].empty() && filterActive()));
 }
 
 bool qvr::menu::scroll(int rows)
 {
-    if(m_state != m_vr || ui().sliderGrab || ui().scrollGrab)
+    if (m_state != m_vr || ui().sliderGrab || ui().scrollGrab)
     {
         return false;
     }
-    if(ui().page == pageIndex(pageConsole))
+    if (ui().page == pageIndex(pageConsole))
     {
         consoleScroll(-rows); // (the stick down: newer)
         return true;
     }
-    if(ui().page == pageIndex(pageMaps))
+    if (ui().page == pageIndex(pageMaps))
     {
         mapPage.resultScroll -= rows; // (the stick down: the next packages)
         mapsScrollTo(-1);
         return true;
     }
-    if(dropDownItem())
+    if (dropDownItem())
     {
         // The stick moves the open list's highlight, the list scrolling with it.
         ui().dropDown.hover = CLAMP(0, ui().dropDown.hover + rows, ui().dropDown.count - 1);
@@ -3409,8 +3643,8 @@ bool qvr::menu::scroll(int rows)
         return true;
     }
     const auto& list = items(ui().page);
-    const int most = maxScroll(list);
-    if(most <= 0)
+    const int   most = maxScroll(list);
+    if (most <= 0)
     {
         return false;
     }
@@ -3419,63 +3653,65 @@ bool qvr::menu::scroll(int rows)
     return true;
 }
 
-// vr_menu_quick_test (Debug > Tools; ROUND26.md, "menuquick"; his words 2026-11-30): the main menu's rows (Play Tutorial,
-// Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons (each label its page's title; Console
-// only with VR on), and a long page's scrollbar (8 wide, inside its track, clear below the status box, lit hovered and
-// dragged), a refused page's note under the breadcrumbs and smooth scrolling (menulayout4). Run it flat (-flatscreenmode)
-// and in the headset. Phases (each queues the next): start, main, page, bar, hover, drag, smooth, slide, settled,
-// instant. vr_menu_status and vr_menu_smooth_scroll are put back. Ends with its verdict line.
+// vr_menu_quick_test (Debug > Tools; ROUND26.md, "menuquick"; his words 2026-11-30): the main menu's rows (Play
+// Tutorial, Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons (each label its page's
+// title; Console only with VR on), and a long page's scrollbar (8 wide, inside its track, clear below the status box,
+// lit hovered and dragged), a refused page's note under the breadcrumbs and smooth scrolling (menulayout4). Run it flat
+// (-flatscreenmode) and in the headset. Phases (each queues the next): start, main, page, bar, hover, drag, smooth,
+// slide, settled, instant. vr_menu_status and vr_menu_smooth_scroll are put back. Ends with its verdict line.
 namespace
 {
 struct QuickMenuTest
 {
     testkit::Tally tally;
-    float status{1.f}; // vr_menu_status before it
-    float smooth{1.f}; // vr_menu_smooth_scroll before it (menulayout4)
-    int scroll{0};     // the page's scroll before a wheel notch
+    float          status{1.f}; // vr_menu_status before it
+    float          smooth{1.f}; // vr_menu_smooth_scroll before it (menulayout4)
+    int            scroll{0};   // the page's scroll before a wheel notch
 };
 QuickMenuTest quickMenuTest; // seat-shared: a console test's tally, run from one console
 } // namespace
 
 void qvr::menu::quickMenuTest_f()
 {
-    constexpr const char* name = "menu_quick";
-    QuickMenuTest& t = quickMenuTest;
-    auto check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
-    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
-    const bool vr = vrActive();
+    constexpr const char* name  = "menu_quick";
+    QuickMenuTest&        t     = quickMenuTest;
+    auto                  check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
+    const char*           phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    const bool            vr    = vrActive();
     // `next` queued after that many frames (a wait each).
-    const auto afterFrames = [](int frames, const char* next) {
+    const auto afterFrames = [](int frames, const char* next)
+    {
         char buf[512] = "";
-        for(int i = 0; i < frames; i++)
+        for (int i = 0; i < frames; i++)
         {
             q_strlcat(buf, "wait\n", sizeof(buf));
         }
         q_strlcat(buf, next, sizeof(buf));
         Cbuf_AddText(buf);
     };
-    const auto finish = [&] {
+    const auto finish = [&]
+    {
         Key_Event(K_MOUSE1, false);
         Cvar_SetValueQuick(&vr_menu_status, t.status);
         Con_Printf("%s: %s\n", name, vr ? "in the headset" : "on a flat screen");
         t.tally.verdict(name);
     };
-    if(!strcmp(phase, "start"))
+    if (!strcmp(phase, "start"))
     {
-        t = QuickMenuTest{};
+        t        = QuickMenuTest{};
         t.status = vr_menu_status.value;
         Cvar_SetValueQuick(&vr_menu_status, 1.f); // (the status box drawn: the scrollbar keeps clear of it)
         Cbuf_AddText("menu_main\nwait\nwait\nvr_menu_quick_test main\n");
         return;
     }
-    if(!strcmp(phase, "main"))
+    if (!strcmp(phase, "main"))
     {
         check(key_dest == key_menu && m_state == m_main, "the main menu shown");
         bool calibration = false, tutorial = false, hub = false, advanced = false, old = false;
-        for(int i = 0; i < 64; i++)
+        for (int i = 0; i < 64; i++)
         {
             const char* label = M_Main_ShownRow(i);
-            if(!label)
+            if (!label)
             {
                 continue;
             }
@@ -3493,17 +3729,18 @@ void qvr::menu::quickMenuTest_f()
         check((console != nullptr) == vr, vr ? "the corner's Console in the headset" : "no corner Console on a flat screen");
         // Each corner button is named as the menu row that opens the same: the main menu's for VR Settings, Advanced
         // Options, Play Custom Map (Levels) and Download Maps (the Map Library); Graphics' Relighting row; Search's page.
-        const auto mainRow = [](const char* label) {
-            for(int i = 0; i < 64; i++)
+        const auto mainRow = [](const char* label)
+        {
+            for (int i = 0; i < 64; i++)
             {
-                if(const char* row = M_Main_ShownRow(i); row && label && !strcmp(row, label))
+                if (const char* row = M_Main_ShownRow(i); row && label && !strcmp(row, label))
                 {
                     return true;
                 }
             }
             return false;
         };
-        for(const char* tool : {"settings", "advanced", "levels", "maps"})
+        for (const char* tool : {"settings", "advanced", "levels", "maps"})
         {
             const char* label = menuui::toolShownLabel(tool);
             Con_Printf("%s: corner button %s \"%s\"\n", name, tool, label ? label : "(not shown)");
@@ -3511,71 +3748,85 @@ void qvr::menu::quickMenuTest_f()
         }
         const char* relighting = menuui::toolShownLabel("relighting");
         check(relighting && !strcmp(va("Graphics - %s", relighting), pages[pageIndex(pageGraphicsRelighting)].title),
-            "the corner's Relighting named as Graphics' row (its page's title less \"Graphics - \")");
+              "the corner's Relighting named as Graphics' row (its page's title less \"Graphics - \")");
         const char* search = menuui::toolShownLabel("search");
         check(search && !strcmp(search, pages[pageIndex(pageSearch)].title), "the corner's Search named as its page");
         Cbuf_AddText("menu_vr\nwait\nvr_menu_quick_test page\n");
         return;
     }
-    if(!strcmp(phase, "page"))
+    if (!strcmp(phase, "page"))
     {
         openPage(pageIndex(pageLocomotionSettings)); // (a long page: its rows scroll)
         Cbuf_AddText("vr_mock_mouse 0 0\nwait\nwait\nvr_menu_quick_test bar\n");
         return;
     }
-    const auto& list = items(ui().page);
-    int barY = 0, barHeight = 0;
-    const bool scrolls = scrollbar(list, barY, barHeight);
-    const Layout l = layout();
-    const float trackTop = static_cast<float>(l.listTop), trackBottom = static_cast<float>(l.listTop + 8 * trackRows(list));
-    const menuui::ThumbDrawn thumb = menuui::lastThumb();
-    if(!strcmp(phase, "bar"))
+    const auto&              list = items(ui().page);
+    int                      barY = 0, barHeight = 0;
+    const bool               scrolls     = scrollbar(list, barY, barHeight);
+    const Layout             l           = layout();
+    const float              trackTop    = static_cast<float>(l.listTop),
+                             trackBottom = static_cast<float>(l.listTop + 8 * trackRows(list));
+    const menuui::ThumbDrawn thumb       = menuui::lastThumb();
+    if (!strcmp(phase, "bar"))
     {
-        check(m_state == m_vr && ui().page == pageIndex(pageLocomotionSettings) && scrolls, "Locomotion shown, its rows scroll");
+        check(m_state == m_vr && ui().page == pageIndex(pageLocomotionSettings) && scrolls,
+              "Locomotion shown, its rows scroll");
         const float status = menuui::statusBottom(thumb.x1);
-        Con_Printf("%s: thumb x %.1f-%.1f y %.1f-%.1f, track %.1f-%.1f, status box bottom %.1f, look %d\n", name, thumb.x0,
-            thumb.x1, thumb.top, thumb.bottom, trackTop, trackBottom, status, thumb.state);
+        Con_Printf("%s: thumb x %.1f-%.1f y %.1f-%.1f, track %.1f-%.1f, status box bottom %.1f, look %d\n",
+                   name,
+                   thumb.x0,
+                   thumb.x1,
+                   thumb.top,
+                   thumb.bottom,
+                   trackTop,
+                   trackBottom,
+                   status,
+                   thumb.state);
         check(thumb.drawn && za::fabs(thumb.x1 - thumb.x0 - 8.f) < 0.01f, "the thumb drawn 8 wide");
         check(thumb.top >= trackTop - 0.01f && thumb.bottom <= trackBottom + 0.01f, "the thumb inside its track");
         check(thumb.top > status, "the thumb below the status box");
-        if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+        if (float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
         {
             // (menulayout4, his item 3: at the column's right edge, clear of the rows' values.)
             check(thumb.x1 <= cx1 - 2.f && thumb.x1 >= cx1 - 8.f && thumb.x0 > static_cast<float>(midPos + 188),
-                va("the thumb at the content column's right edge (x %.1f-%.1f, the column to %.1f)", thumb.x0, thumb.x1, cx1));
+                  va("the thumb at the content column's right edge (x %.1f-%.1f, the column to %.1f)", thumb.x0, thumb.x1, cx1));
         }
         check(thumb.state == 0, "the thumb as it is with the mouse away");
-        Cbuf_AddText(va("vr_mock_mouse %d %d\nwait\nwait\nvr_menu_quick_test hover\n", ui().scrollbarX + 4,
-            static_cast<int>(trackTop) + barY + 4));
+        Cbuf_AddText(va("vr_mock_mouse %d %d\nwait\nwait\nvr_menu_quick_test hover\n",
+                        ui().scrollbarX + 4,
+                        static_cast<int>(trackTop) + barY + 4));
         return;
     }
-    if(!strcmp(phase, "hover"))
+    if (!strcmp(phase, "hover"))
     {
         check(thumb.state == 1, "the thumb lit with the mouse over the bar");
         Key_Event(K_MOUSE1, true); // (the bar taken: a drag)
         Cbuf_AddText("wait\nwait\nvr_menu_quick_test drag\n");
         return;
     }
-    if(!strcmp(phase, "drag"))
+    if (!strcmp(phase, "drag"))
     {
         check(ui().scrollGrab && thumb.state == 2, "the thumb lit brightest while the bar is dragged");
         // menulayout4: a page refused here (another panel shows it) said under the breadcrumb trail, the rows under it.
-        const int rowsBefore = layout().listTop;
-        const int keptPage = ui().refusedPage, keptBy = ui().refusedBy;
+        const int    rowsBefore = layout().listTop;
+        const int    keptPage = ui().refusedPage, keptBy = ui().refusedBy;
         const double keptTime = ui().refusedTime;
-        ui().refusedPage = pageIndex(pageSearch);
-        ui().refusedBy = 1;
-        ui().refusedTime = realtime;
-        const Layout noted = layout();
-        const int noteTop = pageTitleTop(noted.top);
-        ui().refusedPage = keptPage;
-        ui().refusedBy = keptBy;
-        ui().refusedTime = keptTime;
-        const float crumbs = menuui::breadcrumbBottom();
+        ui().refusedPage      = pageIndex(pageSearch);
+        ui().refusedBy        = 1;
+        ui().refusedTime      = realtime;
+        const Layout noted    = layout();
+        const int    noteTop  = pageTitleTop(noted.top);
+        ui().refusedPage      = keptPage;
+        ui().refusedBy        = keptBy;
+        ui().refusedTime      = keptTime;
+        const float crumbs    = menuui::breadcrumbBottom();
         check((crumbs <= -1e8f || static_cast<float>(noteTop) >= crumbs) && noted.listTop >= noteTop + 8 &&
                   noted.listTop >= rowsBefore,
-            va("the refused page's note under the trail (y %d, trail to %.1f), the rows under it (from %d, %d before)", noteTop,
-                crumbs, noted.listTop, rowsBefore));
+              va("the refused page's note under the trail (y %d, trail to %.1f), the rows under it (from %d, %d before)",
+                 noteTop,
+                 crumbs,
+                 noted.listTop,
+                 rowsBefore));
         // menulayout4 (his item 12): smooth scrolling, from the page's top.
         Key_Event(K_MOUSE1, false);
         t.smooth = vr_menu_smooth_scroll.value;
@@ -3588,27 +3839,36 @@ void qvr::menu::quickMenuTest_f()
     }
     // Smooth scrolling (scrollLag): at rest at the top; the wheel's notch: the rows drawn behind the scroll, sliding to
     // it within 40 frames (vr_menu_smooth_scroll_speed 24: about 0.25 s); off: at once.
-    if(!strcmp(phase, "smooth"))
+    if (!strcmp(phase, "smooth"))
     {
         check(ui().scrolls[ui().page] == 0 && ui().scrollLag == 0.f, "smooth scrolling: at rest at the page's top");
-        t.scroll = ui().scrolls[ui().page];
+        t.scroll               = ui().scrolls[ui().page];
         const int cursorBefore = ui().cursors[ui().page];
         (void)wheelScroll(list, 1);
-        Con_Printf("%s: a wheel notch: scroll %d -> %d, the cursor %d -> %d\n", name, t.scroll, ui().scrolls[ui().page],
-            cursorBefore, ui().cursors[ui().page]);
+        Con_Printf("%s: a wheel notch: scroll %d -> %d, the cursor %d -> %d\n",
+                   name,
+                   t.scroll,
+                   ui().scrolls[ui().page],
+                   cursorBefore,
+                   ui().cursors[ui().page]);
         Cbuf_AddText("wait\nwait\nvr_menu_quick_test slide\n");
         return;
     }
-    if(!strcmp(phase, "slide"))
+    if (!strcmp(phase, "slide"))
     {
-        Con_Printf("%s: scrolled %d -> %d (of %d, the cursor on %d), the rows %.1f behind\n", name, t.scroll,
-            ui().scrolls[ui().page], maxScroll(list), ui().cursors[ui().page], ui().scrollLag);
+        Con_Printf("%s: scrolled %d -> %d (of %d, the cursor on %d), the rows %.1f behind\n",
+                   name,
+                   t.scroll,
+                   ui().scrolls[ui().page],
+                   maxScroll(list),
+                   ui().cursors[ui().page],
+                   ui().scrollLag);
         check(ui().scrolls[ui().page] > t.scroll && ui().scrollLag > 0.5f,
-            "smooth scrolling: a wheel notch scrolls at once, the rows drawn sliding up behind it");
+              "smooth scrolling: a wheel notch scrolls at once, the rows drawn sliding up behind it");
         afterFrames(40, "vr_menu_quick_test settled\n");
         return;
     }
-    if(!strcmp(phase, "settled"))
+    if (!strcmp(phase, "settled"))
     {
         Con_Printf("%s: settled at %d, the rows %.1f behind\n", name, ui().scrolls[ui().page], ui().scrollLag);
         check(ui().scrollLag == 0.f, "smooth scrolling: the rows where the scroll puts them within 40 frames");
@@ -3618,7 +3878,7 @@ void qvr::menu::quickMenuTest_f()
         Cbuf_AddText("wait\nwait\nvr_menu_quick_test instant\n");
         return;
     }
-    if(!strcmp(phase, "instant"))
+    if (!strcmp(phase, "instant"))
     {
         check(ui().scrolls[ui().page] < t.scroll && ui().scrollLag == 0.f, "smooth scrolling off: the rows jump at once");
         Cvar_SetValueQuick(&vr_menu_smooth_scroll, t.smooth);

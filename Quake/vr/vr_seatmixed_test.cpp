@@ -79,15 +79,15 @@ namespace qvr::seat
 namespace
 {
 
-constexpr const char* testName = "seat_mixed_test";
-constexpr int giveUpFrames = 1440; // a step's give-up (20 s of game time): a FAIL "timed out"
-constexpr int walkFrames = 72;     // seat 2 holds W this long (1 s)
-constexpr int testKey = 'w';
-constexpr int testPad = 0;
-constexpr int viewFrames = 12; // the view step's frames (each draws both views)
-constexpr float nailgunWid = 6.f; // the nail gun's weapon id (.weapon of the hand holding it)
-constexpr int switchFrames = 30;  // the nail gun's raise back in the hand, before it fires
-constexpr int tapFrames = 2;      // a tapped desktop key held this long (let go before the step's checks at frame 3)
+constexpr const char* testName     = "seat_mixed_test";
+constexpr int         giveUpFrames = 1440; // a step's give-up (20 s of game time): a FAIL "timed out"
+constexpr int         walkFrames   = 72;   // seat 2 holds W this long (1 s)
+constexpr int         testKey      = 'w';
+constexpr int         testPad      = 0;
+constexpr int         viewFrames   = 12;  // the view step's frames (each draws both views)
+constexpr float       nailgunWid   = 6.f; // the nail gun's weapon id (.weapon of the hand holding it)
+constexpr int         switchFrames = 30;  // the nail gun's raise back in the hand, before it fires
+constexpr int         tapFrames = 2; // a tapped desktop key held this long (let go before the step's checks at frame 3)
 
 enum class Step
 {
@@ -127,44 +127,44 @@ enum class Sound
     Done,
 };
 constexpr float audioWindow = 0.3f; // seconds of the mix measured per sound
-constexpr float costWindow = 0.5f;  // seconds of the mix under the cost step's load
-constexpr int testChannel = 7;      // the test sound's entity channel (none of the game's)
+constexpr float costWindow  = 0.5f; // seconds of the mix under the cost step's load
+constexpr int   testChannel = 7;    // the test sound's entity channel (none of the game's)
 
 // seat-shared: vr_seat_mixed_test's own state machine
 struct MixedTest
 {
     testkit::Tally tally;
-    Step step = Step::Off;
-    int frames = 0;
-    vec3_t start0{}, start1{};
-    float yaw0 = 0.f, yaw1 = 0.f;
-    int drawn0 = 0, drawn1 = 0; // the seats' drawn frames as the view step began
+    Step           step   = Step::Off;
+    int            frames = 0;
+    vec3_t         start0{}, start1{};
+    float          yaw0 = 0.f, yaw1 = 0.f;
+    int            drawn0 = 0, drawn1 = 0; // the seats' drawn frames as the view step began
     // (phase 3) the play steps' marks
-    int items0 = 0;               // seat 1's items as seat 2's nail gun was laid down
-    float weapon1 = 0.f;          // seat 2's weapon last seen
-    int presses = 0, changes = 0; // its holster menu's clicks sent, the weapons it took
-    float want = 0.f;             // the weapon a click is to bring into its hand (0: none sent yet)
-    float nails1 = 0.f, ammo0 = 0.f; // seat 2's nails, seat 1's shells + nails as the shooting began
-    int clip1 = -1;               // seat 2's magazine as a step began (-1: none read)
-    float health0 = 0.f, health1 = 0.f;
-    double svTime = 0.0;          // the server's time as the menu opened
-    int menuDraws = 0, conDraws = 0; // the menu's draws in a seat's view, the desk console's, as a step began
-    bool walking = false;         // seat 1's +forward held (its game goes on under seat 2's menu)
-    int total = 0;                // the test's frames
+    int          items0  = 0;               // seat 1's items as seat 2's nail gun was laid down
+    float        weapon1 = 0.f;             // seat 2's weapon last seen
+    int          presses = 0, changes = 0;  // its holster menu's clicks sent, the weapons it took
+    float        want   = 0.f;              // the weapon a click is to bring into its hand (0: none sent yet)
+    float        nails1 = 0.f, ammo0 = 0.f; // seat 2's nails, seat 1's shells + nails as the shooting began
+    int          clip1   = -1;              // seat 2's magazine as a step began (-1: none read)
+    float        health0 = 0.f, health1 = 0.f;
+    double       svTime    = 0.0;             // the server's time as the menu opened
+    int          menuDraws = 0, conDraws = 0; // the menu's draws in a seat's view, the desk console's, as a step began
+    bool         walking = false;             // seat 1's +forward held (its game goes on under seat 2's menu)
+    int          total   = 0;                 // the test's frames
     SDL_Scancode tapCode = SDL_SCANCODE_UNKNOWN; // a tapped key to let go at frame tapUpAt (0: none)
-    SDL_Keycode tapSym = SDLK_UNKNOWN;
-    int tapUpAt = 0;
+    SDL_Keycode  tapSym  = SDLK_UNKNOWN;
+    int          tapUpAt = 0;
     // (phase 4) the headset player's play and the sound steps
-    int clip0 = -1;               // seat 1's magazine as it began to fire
-    float shells0 = 0.f;
-    Sound sound = Sound::SharedDesk;
-    int soundEnt = -1;            // the test sound's entity (-1: none playing)
-    bool soundOn = false;         // the sound started and the outputs' stats reset: measuring
+    int   clip0    = -1; // seat 1's magazine as it began to fire
+    float shells0  = 0.f;
+    Sound sound    = Sound::SharedDesk;
+    int   soundEnt = -1;    // the test sound's entity (-1: none playing)
+    bool  soundOn  = false; // the sound started and the outputs' stats reset: measuring
 } mixedTest;
 
 bool check(const bool ok, const char* what)
 {
-    if(mixedTest.tally.check(ok, testName, what))
+    if (mixedTest.tally.check(ok, testName, what))
     {
         Con_Printf("%s: PASS %s\n", testName, what);
     }
@@ -173,17 +173,17 @@ bool check(const bool ok, const char* what)
 
 void go(const Step s)
 {
-    mixedTest.step = s;
+    mixedTest.step   = s;
     mixedTest.frames = 0;
 }
 
 void pushKeyCode(const SDL_Scancode sc, const SDL_Keycode sym, const bool down)
 {
     SDL_Event e{};
-    e.type = down ? SDL_KEYDOWN : SDL_KEYUP;
-    e.key.state = down ? SDL_PRESSED : SDL_RELEASED;
+    e.type                = down ? SDL_KEYDOWN : SDL_KEYUP;
+    e.key.state           = down ? SDL_PRESSED : SDL_RELEASED;
     e.key.keysym.scancode = sc;
-    e.key.keysym.sym = sym;
+    e.key.keysym.sym      = sym;
     SDL_PushEvent(&e);
 }
 
@@ -192,20 +192,20 @@ void pushKey(const bool down)
     pushKeyCode(SDL_SCANCODE_W, SDLK_w, down);
 }
 
-// (phase 3) a desktop key pressed now, let go tapFrames later, as a hand does (a press's down and up in one frame's events
-// put the up after what the down opened: a menu's keyboard capture took it, the key left held in the seat)
+// (phase 3) a desktop key pressed now, let go tapFrames later, as a hand does (a press's down and up in one frame's
+// events put the up after what the down opened: a menu's keyboard capture took it, the key left held in the seat)
 void tapKey(const SDL_Scancode sc, const SDL_Keycode sym)
 {
     pushKeyCode(sc, sym, true);
     mixedTest.tapCode = sc;
-    mixedTest.tapSym = sym;
+    mixedTest.tapSym  = sym;
     mixedTest.tapUpAt = mixedTest.total + tapFrames;
 }
 
 void tapRelease()
 {
     MixedTest& t = mixedTest;
-    if(t.tapUpAt > 0 && t.total >= t.tapUpAt)
+    if (t.tapUpAt > 0 && t.total >= t.tapUpAt)
     {
         pushKeyCode(t.tapCode, t.tapSym, false);
         t.tapUpAt = 0;
@@ -215,9 +215,9 @@ void tapRelease()
 void pushMouseButton(const bool down)
 {
     SDL_Event e{};
-    e.type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
+    e.type          = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
     e.button.button = SDL_BUTTON_LEFT;
-    e.button.state = down ? SDL_PRESSED : SDL_RELEASED;
+    e.button.state  = down ? SDL_PRESSED : SDL_RELEASED;
     SDL_PushEvent(&e);
 }
 
@@ -225,18 +225,18 @@ void finish()
 {
     pushKey(false);
     pushMouseButton(false);
-    if(mixedTest.tapUpAt > 0)
+    if (mixedTest.tapUpAt > 0)
     {
         pushKeyCode(mixedTest.tapCode, mixedTest.tapSym, false);
         mixedTest.tapUpAt = 0;
     }
-    if(mixedTest.walking)
+    if (mixedTest.walking)
     {
         Cbuf_AddText("seat 1 -forward\n");
     }
     IN_MockPad(testPad, false);
     Cbuf_AddText("vr_mock_button main trigger 0\nvr_mock_button main grip 0\nseat 1 -attack\n");
-    if(mixedTest.soundEnt >= 0)
+    if (mixedTest.soundEnt >= 0)
     {
         S_StopSound(mixedTest.soundEnt, testChannel);
         mixedTest.soundEnt = -1;
@@ -263,12 +263,12 @@ void finish()
 [[nodiscard]] int clipOf(edict_t* p)
 {
     const progs::FieldOffsets& pf = progs::fields();
-    if(!p || pf.weaponinst < 0 || pf.wi_clip < 0)
+    if (!p || pf.weaponinst < 0 || pf.wi_clip < 0)
     {
         return -1;
     }
-    const int ref = progs::fieldInt(p, pf.weaponinst);
-    edict_t* inst = ref > 0 ? reinterpret_cast<edict_t*>(reinterpret_cast<byte*>(sv.qcvm.edicts) + ref) : nullptr;
+    const int ref  = progs::fieldInt(p, pf.weaponinst);
+    edict_t*  inst = ref > 0 ? reinterpret_cast<edict_t*>(reinterpret_cast<byte*>(sv.qcvm.edicts) + ref) : nullptr;
     return inst && !inst->free ? static_cast<int>(progs::fieldFloatOr(inst, pf.wi_clip, -1.f)) : -1;
 }
 
@@ -300,16 +300,16 @@ void checkModes()
     {
         const Scope in(at(0));
         check(vrActive() && VR_IsActive() && !flatplay::active() && headsetUp(),
-            "seat 1 plays in the headset (vrActive, no flat play)");
+              "seat 1 plays in the headset (vrActive, no flat play)");
     }
     {
         const Scope in(at(1));
         check(!vrActive() && !VR_IsActive() && flatplay::active() && headsetUp() && VR_HeadsetUp(),
-            "seat 2 plays flat (no vrActive, flat play on) while the headset runs");
+              "seat 2 plays flat (no vrActive, flat play on) while the headset runs");
         // its hands posed from its own view at its own player (flatplay's, not the headset's tracking)
-        const hands::State& h = hands::current();
-        const entity_t& me = cl_entities[cl.viewentity];
-        const float d = glm::distance(h.pos[HAND_MAIN], glm::vec3{me.origin[0], me.origin[1], me.origin[2]});
+        const hands::State& h  = hands::current();
+        const entity_t&     me = cl_entities[cl.viewentity];
+        const float         d  = glm::distance(h.pos[HAND_MAIN], glm::vec3{me.origin[0], me.origin[1], me.origin[2]});
         check(h.valid && d < 64.f, va("seat 2's hands posed at its own player (main hand %.1f units from it)", d));
     }
     check(vrActive() && !currentIsDesk(), "outside a seat scope: seat 1 current, in the headset");
@@ -319,12 +319,13 @@ void checkModes()
 [[nodiscard]] float listenersApart()
 {
     vec3_t org, right;
-    int ent = 0;
-    if(!CL_DeskListener(org, right, &ent))
+    int    ent = 0;
+    if (!CL_DeskListener(org, right, &ent))
     {
         return 0.f;
     }
-    return glm::distance(glm::vec3{org[0], org[1], org[2]}, glm::vec3{listener_origin[0], listener_origin[1], listener_origin[2]});
+    return glm::distance(glm::vec3{org[0], org[1], org[2]},
+                         glm::vec3{listener_origin[0], listener_origin[1], listener_origin[2]});
 }
 
 // The test sound (a looping crackle) started on entity `ent`'s test channel at `org`, heard out to `radius` units; the
@@ -332,7 +333,7 @@ void checkModes()
 void startSound(const int ent, const vec3_t org, const float radius)
 {
     MixedTest& t = mixedTest;
-    if(t.soundEnt >= 0)
+    if (t.soundEnt >= 0)
     {
         S_StopSound(t.soundEnt, testChannel);
     }
@@ -358,50 +359,50 @@ void toMenuOpen()
 void audioFrame()
 {
     MixedTest& t = mixedTest;
-    if(t.frames == 1)
+    if (t.frames == 1)
     {
         Cbuf_AddText("ambient_level 0\n"); // (a quiet world: no ambience, no sound left playing, the static ones too)
         S_StopAllSounds(true);
         Cvar_SetQuick(&vr_coop_flatseat_audio, "");
         deskaudio::setTestSink(false);
-        t.sound = Sound::SharedDesk;
+        t.sound   = Sound::SharedDesk;
         t.soundOn = false;
         return;
     }
-    if(!shm)
+    if (!shm)
     {
         check(false, "sound on (the run's -Sound, SDL_AUDIODRIVER=dummy)");
         toMenuOpen();
         return;
     }
     const float apart = listenersApart();
-    if(!t.soundOn)
+    if (!t.soundOn)
     {
         const deskaudio::Mode want = t.sound == Sound::SharedDesk ? deskaudio::Shared : deskaudio::Own;
-        if(want == deskaudio::Own && deskaudio::mode() != deskaudio::Own)
+        if (want == deskaudio::Own && deskaudio::mode() != deskaudio::Own)
         {
             deskaudio::setTestSink(true);
         }
-        if(deskaudio::mode() != want || snd_deskmode != static_cast<int>(want))
+        if (deskaudio::mode() != want || snd_deskmode != static_cast<int>(want))
         {
             return; // (S_Update takes the mode on its next frame)
         }
-        if(t.sound == Sound::SharedDesk)
+        if (t.sound == Sound::SharedDesk)
         {
             check(true, "his Default (system) output shares the headset's (the one mix has his listener)");
         }
-        else if(t.sound == Sound::OwnDesk)
+        else if (t.sound == Sound::OwnDesk)
         {
             check(true, "another output: his own mix (the test's sink; the dummy driver has one device)");
         }
-        if(!check(apart > 24.f, va("the listeners apart (%.0f units)", apart)))
+        if (!check(apart > 24.f, va("the listeners apart (%.0f units)", apart)))
         {
             toMenuOpen();
             return;
         }
         vec3_t org, right;
-        int ent = 0;
-        if(t.sound == Sound::OwnHead)
+        int    ent = 0;
+        if (t.sound == Sound::OwnHead)
         {
             VectorCopy(listener_origin, org);
         }
@@ -414,33 +415,33 @@ void audioFrame()
     }
     snd_outputstats_t o;
     S_OutputStats(&o, false);
-    if(static_cast<float>(o.painted) < audioWindow * static_cast<float>(shm->speed))
+    if (static_cast<float>(o.painted) < audioWindow * static_cast<float>(shm->speed))
     {
         return;
     }
     const float head = static_cast<float>(o.mainrms), desk = static_cast<float>(o.deskrms);
-    switch(t.sound)
+    switch (t.sound)
     {
-    case Sound::SharedDesk:
-        check(head > -60.f && o.deskpeak == 0 && desk <= -199.f,
-            va("shared: his own sound in the one output (%.1f dB; no output of his own: %.1f dB)", head, desk));
-        t.sound = Sound::OwnDesk;
-        break;
-    case Sound::OwnDesk:
-        check(desk > -60.f && head < desk - 20.f,
-            va("his own output: his own sound in his output (%.1f dB), not the headset's (%.1f dB)", desk, head));
-        t.sound = Sound::OwnHead;
-        break;
-    case Sound::OwnHead:
-        check(head > -60.f && desk < head - 20.f,
-            va("own output: a sound at the head in the headset's (%.1f dB), not his (%.1f dB)", head, desk));
-        t.sound = Sound::Done;
-        break;
-    case Sound::Done:
-        break;
+        case Sound::SharedDesk:
+            check(head > -60.f && o.deskpeak == 0 && desk <= -199.f,
+                  va("shared: his own sound in the one output (%.1f dB; no output of his own: %.1f dB)", head, desk));
+            t.sound = Sound::OwnDesk;
+            break;
+        case Sound::OwnDesk:
+            check(desk > -60.f && head < desk - 20.f,
+                  va("his own output: his own sound in his output (%.1f dB), not the headset's (%.1f dB)", desk, head));
+            t.sound = Sound::OwnHead;
+            break;
+        case Sound::OwnHead:
+            check(head > -60.f && desk < head - 20.f,
+                  va("own output: a sound at the head in the headset's (%.1f dB), not his (%.1f dB)", head, desk));
+            t.sound = Sound::Done;
+            break;
+        case Sound::Done:
+            break;
     }
     t.soundOn = false;
-    if(t.sound == Sound::Done)
+    if (t.sound == Sound::Done)
     {
         S_StopSound(t.soundEnt, testChannel);
         t.soundEnt = -1;
@@ -452,12 +453,12 @@ void audioFrame()
 void audioCostFrame()
 {
     MixedTest& t = mixedTest;
-    if(t.frames == 1)
+    if (t.frames == 1)
     {
         Cbuf_AddText("vr_snd_bench_spawn 32 200\n");
         return;
     }
-    if(t.frames == 3)
+    if (t.frames == 3)
     {
         snd_outputstats_t o;
         S_OutputStats(&o, true);
@@ -465,7 +466,7 @@ void audioCostFrame()
     }
     snd_outputstats_t o;
     S_OutputStats(&o, false);
-    if(t.frames < 3 || static_cast<float>(o.painted) < costWindow * static_cast<float>(shm->speed))
+    if (t.frames < 3 || static_cast<float>(o.painted) < costWindow * static_cast<float>(shm->speed))
     {
         return;
     }
@@ -473,8 +474,11 @@ void audioCostFrame()
     const double paintUs = o.paintsec / seconds * 1e6, deskUs = o.desksec / seconds * 1e6;
     // (the console's lines are cut at its width: the numbers on lines of their own)
     Con_Printf("%s: mix cost (32 looping sounds): %.0f us CPU per s of sound\n", testName, paintUs);
-    Con_Printf("%s: mix cost: his mix %.0f us (%.0f%%), the headset's %.0f us\n", testName, deskUs,
-        100.0 * o.desksec / o.paintsec, paintUs - deskUs);
+    Con_Printf("%s: mix cost: his mix %.0f us (%.0f%%), the headset's %.0f us\n",
+               testName,
+               deskUs,
+               100.0 * o.desksec / o.paintsec,
+               paintUs - deskUs);
     Con_Printf("%s: mix levels: his %.1f dB, the headset's %.1f dB\n", testName, o.deskrms, o.mainrms);
     check(o.desksec > 0.0 && o.desksec < o.paintsec, "his own mix costs less than the whole mix (the numbers above)");
     S_StopAllSounds(true);
@@ -488,471 +492,511 @@ void testFrame()
     MixedTest& t = mixedTest;
     t.total++;
     tapRelease();
-    if(++t.frames > giveUpFrames)
+    if (++t.frames > giveUpFrames)
     {
         check(false, va("timed out (step %d)", static_cast<int>(t.step)));
         finish();
         return;
     }
-    switch(t.step)
+    switch (t.step)
     {
-    case Step::Off:
-        return;
-    case Step::WaitGame:
-        if(!sv.active || !signedOn(0) || t.frames < 36)
-        {
+        case Step::Off:
             return;
-        }
-        if(!check(headsetUp(), "a headset session is up (the mock headset: run without -flatscreenmode)") ||
-            !check(svs.maxclients > 1, va("a local multiplayer game (maxplayers %d)", svs.maxclients)))
-        {
-            finish();
-            return;
-        }
-        check(deskJoined() < 0 && CL_SeatDesk() == 0 && inPlay() == 1,
-            "the opt-in off: no desk seat, the desktop's devices seat 1's");
-        Cvar_SetQuick(&vr_coop_flatseat, "1");
-        go(Step::WaitJoin);
-        return;
-    case Step::WaitJoin:
-    {
-        const clientseat_t* n1 = CL_SeatNetIfMade(1);
-        if(deskJoined() != 1 || !signedOn(1) || !n1 || n1->cstate.viewentity <= 0 || !playerOf(1) || t.frames < 36)
-        {
-            return;
-        }
-        const int slot = serverSlot(1);
-        check(slot > 0 && serverSlot(0) == 0, va("seat 2 joined as the desk seat in a slot of its own (%d)", slot));
-        check(n1->cstate.viewentity == slot + 1, va("seat 2's client views its own player (entity %d)", n1->cstate.viewentity));
-        check(CL_SeatDesk() == 1 && padOf(1) < 0, "the desktop's devices drive seat 2 (no pad of its own)");
-        checkModes();
-        t.drawn0 = V_SeatViewOf(0)->drawnframes;
-        t.drawn1 = V_SeatViewOf(1)->drawnframes;
-        go(Step::View);
-        return;
-    }
-    case Step::View:
-    {
-        // phase 2: the window shows seat 2's own view, drawn every frame after the eyes; seat 1's still drawn (the eyes)
-        if(t.frames < viewFrames)
-        {
-            return;
-        }
-        const seatview_t* v1 = V_SeatViewOf(1);
-        const int drew1 = v1->drawnframes - t.drawn1, drew0 = V_SeatViewOf(0)->drawnframes - t.drawn0;
-        check(window::view() == window::View::Desk, "the window shows the desk seat's view (not the mirror)");
-        check(SCR_ViewsDrawn() == 2 && SCR_SeatsDrawn() == 1, va("two views drawn, no tiles (views %d, tiles %d)", SCR_ViewsDrawn(), SCR_SeatsDrawn()));
-        check(drew1 >= viewFrames - 1 && drew0 >= viewFrames - 1,
-            va("both seats' views drawn every frame (seat 2 %d, seat 1 %d of %d)", drew1, drew0, viewFrames));
-        vrect_t win;
-        SCR_SeatWindow(&win);
-        check(v1->drawnrect.width == win.width && v1->drawnrect.height == win.height,
-            va("seat 2's view fills the window (%dx%d of %dx%d)", v1->drawnrect.width, v1->drawnrect.height, win.width, win.height));
-        {
-            const Scope in(at(1));
-            check(CL_SeatDrawn() != 0, "seat 2 counts as drawn (its world relinked, its effects fed)");
-            check(VR_FlatNearPlane() > 0.f, va("seat 2's view has flat play's near plane (the window's float depth: %.2f)", VR_FlatNearPlane()));
-            const entity_t& me = cl_entities[cl.viewentity];
-            const float d = glm::distance(glm::vec3{v1->drawnorg[0], v1->drawnorg[1], v1->drawnorg[2]},
-                glm::vec3{me.origin[0], me.origin[1], me.origin[2]});
-            check(d < 64.f, va("seat 2's view is from its own player (%.1f units from it)", d));
-            Key_SetBinding(testKey, "+forward"); // (seat 2's own copy of the keyboard's binds)
-            Key_SetBinding(K_MOUSE1, "+attack");
-        }
-        Cbuf_AddText("screenshot\n"); // (the run's -Out: the window as seat 2 sees it)
-        VectorCopy(playerOf(0)->v.origin, t.start0);
-        VectorCopy(playerOf(1)->v.origin, t.start1);
-        pushKey(true);
-        go(Step::Walk);
-        return;
-    }
-    case Step::Walk:
-        if(t.frames == 2)
-        {
-            check(Key_SeatOf(1)->down[testKey] && !Key_SeatOf(0)->down[testKey],
-                "a desktop key is seat 2's (held there, not in seat 1)");
-            check((CL_SeatInputOf(1)->forward.state & 1) && !(CL_SeatInputOf(0)->forward.state & 1),
-                "its bind ran as seat 2 (+forward held by seat 2, not seat 1)");
-        }
-        if(t.frames < walkFrames)
-        {
-            return;
-        }
-        {
-            const float d1 = flatDistance(playerOf(1)->v.origin, t.start1);
-            const float d0 = flatDistance(playerOf(0)->v.origin, t.start0);
-            check(d1 > 16.f, va("seat 2 walked by the desktop's key (%.1f units)", d1));
-            check(d0 < 4.f, va("seat 1 stayed (%.1f units)", d0));
-        }
-        pushKey(false);
-        t.yaw0 = seatYaw(0);
-        t.yaw1 = seatYaw(1);
-        IN_MockMouseMotion(300, 0);
-        check(Key_SeatOf(1)->mouse_dx == 300 && Key_SeatOf(0)->mouse_dx == 0,
-            va("the mouse's motion is seat 2's (seat 2 %d, seat 1 %d)", Key_SeatOf(1)->mouse_dx, Key_SeatOf(0)->mouse_dx));
-        go(Step::Mouse);
-        return;
-    case Step::Mouse:
-        if(t.frames < 3)
-        {
-            return;
-        }
-        {
-            const float d1 = turned(seatYaw(1), t.yaw1);
-            const float d0 = turned(seatYaw(0), t.yaw0);
-            float fov1 = 0.f;
-            {
-                const Scope in(at(1));
-                fov1 = r_refdef.basefov;
-            }
-            check(d1 > 1.f, va("the mouse turned seat 2 (%.1f degrees; its view's base fov %.1f)", d1, fov1));
-            check(d0 < 0.5f, va("the mouse left seat 1 alone (%.2f degrees)", d0));
-            check(!Key_SeatOf(1)->down[testKey], "the desktop key let go in seat 2");
-        }
-        Cbuf_AddText("screenshot\n"); // (later: its visor booted, after its walk and turn)
-        IN_MockPad(testPad, true);
-        check(IN_PadSeat(testPad) == 1, va("a spare controller drives seat 2 (pad 1 drives seat %d)", IN_PadSeat(testPad) + 1));
-        IN_MockPad(testPad, false);
-        {
-            // phase 3: a nail gun laid at seat 2's feet (the map's spawn function: an item as any)
-            edict_t* p1 = playerOf(1);
-            t.items0 = static_cast<int>(playerOf(0)->v.items);
-            const glm::vec3 feet{p1->v.origin[0], p1->v.origin[1], p1->v.origin[2] + p1->v.mins[2] + 1.f};
-            check(box3d::spawnClass("weapon_nailgun", feet, glm::vec3{0.f}) != nullptr, "a nail gun laid at seat 2's feet");
-        }
-        go(Step::Pickup);
-        return;
-    case Step::Pickup:
-    {
-        edict_t* p1 = playerOf(1);
-        if(!(static_cast<int>(p1->v.items) & IT_NAILGUN))
-        {
-            return;
-        }
-        check(true, va("seat 2 took the nail gun, walked over (%d frames; in its hand: weapon %.0f)", t.frames, p1->v.weapon));
-        check(static_cast<int>(playerOf(0)->v.items) == t.items0, "seat 1's items kept");
-        t.weapon1 = p1->v.weapon;
-        go(Step::Switch);
-        return;
-    }
-    case Step::Switch:
-    {
-        // flat play's holsters (vr_flat_holsters, on: the weapon keys do nothing then): its holster menu's R on a holster
-        // (impulse 62 + 3i: that holster and the right hand trade) takes another weapon, then the nail gun back the same way
-        edict_t* p1 = playerOf(1);
-        if(t.want == 0.f)
-        {
-            if(t.frames < 2)
+        case Step::WaitGame:
+            if (!sv.active || !signedOn(0) || t.frames < 36)
             {
                 return;
             }
-            const float avoid = t.changes == 0 ? p1->v.weapon : -1.f;
-            const float seek = t.changes == 0 ? -1.f : nailgunWid;
-            int slot = -1;
-            float wid = 0.f;
-            {
-                const Scope in(at(1));
-                for(int i = 0; i < flatholster::holsterSlots && slot < 0; i++)
-                {
-                    const float w = static_cast<float>(cl.stats[protocol::STAT_QVR_HOLSTERWEAPON0 + i]);
-                    if(w > 0.f && w != avoid && (seek < 0.f || w == seek))
-                    {
-                        slot = i;
-                        wid = w;
-                    }
-                }
-            }
-            if(!check(slot >= 0, va("seat 2's holsters hold %s (its client's holster stats)",
-                                     t.changes == 0 ? "another weapon" : "the nail gun")))
+            if (!check(headsetUp(), "a headset session is up (the mock headset: run without -flatscreenmode)") ||
+                !check(svs.maxclients > 1, va("a local multiplayer game (maxplayers %d)", svs.maxclients)))
             {
                 finish();
                 return;
             }
-            t.want = wid;
-            t.presses++;
-            Cbuf_AddText(va("seat 2 impulse %d\n", 62 + 3 * slot));
+            check(deskJoined() < 0 && CL_SeatDesk() == 0 && inPlay() == 1,
+                  "the opt-in off: no desk seat, the desktop's devices seat 1's");
+            Cvar_SetQuick(&vr_coop_flatseat, "1");
+            go(Step::WaitJoin);
+            return;
+        case Step::WaitJoin:
+        {
+            const clientseat_t* n1 = CL_SeatNetIfMade(1);
+            if (deskJoined() != 1 || !signedOn(1) || !n1 || n1->cstate.viewentity <= 0 || !playerOf(1) || t.frames < 36)
+            {
+                return;
+            }
+            const int slot = serverSlot(1);
+            check(slot > 0 && serverSlot(0) == 0, va("seat 2 joined as the desk seat in a slot of its own (%d)", slot));
+            check(n1->cstate.viewentity == slot + 1,
+                  va("seat 2's client views its own player (entity %d)", n1->cstate.viewentity));
+            check(CL_SeatDesk() == 1 && padOf(1) < 0, "the desktop's devices drive seat 2 (no pad of its own)");
+            checkModes();
+            t.drawn0 = V_SeatViewOf(0)->drawnframes;
+            t.drawn1 = V_SeatViewOf(1)->drawnframes;
+            go(Step::View);
             return;
         }
-        if(p1->v.weapon != t.want)
+        case Step::View:
         {
+            // phase 2: the window shows seat 2's own view, drawn every frame after the eyes; seat 1's still drawn (the eyes)
+            if (t.frames < viewFrames)
+            {
+                return;
+            }
+            const seatview_t* v1    = V_SeatViewOf(1);
+            const int         drew1 = v1->drawnframes - t.drawn1, drew0 = V_SeatViewOf(0)->drawnframes - t.drawn0;
+            check(window::view() == window::View::Desk, "the window shows the desk seat's view (not the mirror)");
+            check(SCR_ViewsDrawn() == 2 && SCR_SeatsDrawn() == 1,
+                  va("two views drawn, no tiles (views %d, tiles %d)", SCR_ViewsDrawn(), SCR_SeatsDrawn()));
+            check(drew1 >= viewFrames - 1 && drew0 >= viewFrames - 1,
+                  va("both seats' views drawn every frame (seat 2 %d, seat 1 %d of %d)", drew1, drew0, viewFrames));
+            vrect_t win;
+            SCR_SeatWindow(&win);
+            check(v1->drawnrect.width == win.width && v1->drawnrect.height == win.height,
+                  va("seat 2's view fills the window (%dx%d of %dx%d)",
+                     v1->drawnrect.width,
+                     v1->drawnrect.height,
+                     win.width,
+                     win.height));
+            {
+                const Scope in(at(1));
+                check(CL_SeatDrawn() != 0, "seat 2 counts as drawn (its world relinked, its effects fed)");
+                check(VR_FlatNearPlane() > 0.f,
+                      va("seat 2's view has flat play's near plane (the window's float depth: %.2f)", VR_FlatNearPlane()));
+                const entity_t& me = cl_entities[cl.viewentity];
+                const float     d  = glm::distance(glm::vec3{v1->drawnorg[0], v1->drawnorg[1], v1->drawnorg[2]},
+                                                   glm::vec3{me.origin[0], me.origin[1], me.origin[2]});
+                check(d < 64.f, va("seat 2's view is from its own player (%.1f units from it)", d));
+                Key_SetBinding(testKey, "+forward"); // (seat 2's own copy of the keyboard's binds)
+                Key_SetBinding(K_MOUSE1, "+attack");
+            }
+            Cbuf_AddText("screenshot\n"); // (the run's -Out: the window as seat 2 sees it)
+            VectorCopy(playerOf(0)->v.origin, t.start0);
+            VectorCopy(playerOf(1)->v.origin, t.start1);
+            pushKey(true);
+            go(Step::Walk);
             return;
         }
-        if(t.changes == 0)
+        case Step::Walk:
+            if (t.frames == 2)
+            {
+                check(Key_SeatOf(1)->down[testKey] && !Key_SeatOf(0)->down[testKey],
+                      "a desktop key is seat 2's (held there, not in seat 1)");
+                check((CL_SeatInputOf(1)->forward.state & 1) && !(CL_SeatInputOf(0)->forward.state & 1),
+                      "its bind ran as seat 2 (+forward held by seat 2, not seat 1)");
+            }
+            if (t.frames < walkFrames)
+            {
+                return;
+            }
+            {
+                const float d1 = flatDistance(playerOf(1)->v.origin, t.start1);
+                const float d0 = flatDistance(playerOf(0)->v.origin, t.start0);
+                check(d1 > 16.f, va("seat 2 walked by the desktop's key (%.1f units)", d1));
+                check(d0 < 4.f, va("seat 1 stayed (%.1f units)", d0));
+            }
+            pushKey(false);
+            t.yaw0 = seatYaw(0);
+            t.yaw1 = seatYaw(1);
+            IN_MockMouseMotion(300, 0);
+            check(Key_SeatOf(1)->mouse_dx == 300 && Key_SeatOf(0)->mouse_dx == 0,
+                  va("the mouse's motion is seat 2's (seat 2 %d, seat 1 %d)", Key_SeatOf(1)->mouse_dx, Key_SeatOf(0)->mouse_dx));
+            go(Step::Mouse);
+            return;
+        case Step::Mouse:
+            if (t.frames < 3)
+            {
+                return;
+            }
+            {
+                const float d1   = turned(seatYaw(1), t.yaw1);
+                const float d0   = turned(seatYaw(0), t.yaw0);
+                float       fov1 = 0.f;
+                {
+                    const Scope in(at(1));
+                    fov1 = r_refdef.basefov;
+                }
+                check(d1 > 1.f, va("the mouse turned seat 2 (%.1f degrees; its view's base fov %.1f)", d1, fov1));
+                check(d0 < 0.5f, va("the mouse left seat 1 alone (%.2f degrees)", d0));
+                check(!Key_SeatOf(1)->down[testKey], "the desktop key let go in seat 2");
+            }
+            Cbuf_AddText("screenshot\n"); // (later: its visor booted, after its walk and turn)
+            IN_MockPad(testPad, true);
+            check(IN_PadSeat(testPad) == 1,
+                  va("a spare controller drives seat 2 (pad 1 drives seat %d)", IN_PadSeat(testPad) + 1));
+            IN_MockPad(testPad, false);
+            {
+                // phase 3: a nail gun laid at seat 2's feet (the map's spawn function: an item as any)
+                edict_t* p1 = playerOf(1);
+                t.items0    = static_cast<int>(playerOf(0)->v.items);
+                const glm::vec3 feet{p1->v.origin[0], p1->v.origin[1], p1->v.origin[2] + p1->v.mins[2] + 1.f};
+                check(box3d::spawnClass("weapon_nailgun", feet, glm::vec3{0.f}) != nullptr,
+                      "a nail gun laid at seat 2's feet");
+            }
+            go(Step::Pickup);
+            return;
+        case Step::Pickup:
         {
-            check(true, va("seat 2's holster menu's R took weapon %.0f into its hand (the nail gun holstered)", t.want));
-            t.changes = 1;
-            t.want = 0.f;
+            edict_t* p1 = playerOf(1);
+            if (!(static_cast<int>(p1->v.items) & IT_NAILGUN))
+            {
+                return;
+            }
+            check(true,
+                  va("seat 2 took the nail gun, walked over (%d frames; in its hand: weapon %.0f)", t.frames, p1->v.weapon));
+            check(static_cast<int>(playerOf(0)->v.items) == t.items0, "seat 1's items kept");
+            t.weapon1 = p1->v.weapon;
             go(Step::Switch);
             return;
         }
-        if(t.frames < switchFrames)
+        case Step::Switch:
         {
-            return; // (its raise: it fires once up)
-        }
-        int items = 0;
-        {
-            const Scope in(at(1));
-            items = cl.items;
-        }
-        check((items & IT_NAILGUN) != 0, va("seat 2's client has the nail gun (items %d)", items));
-        check(true, "seat 2's holster menu brought the nail gun back to its hand");
-        t.nails1 = p1->v.ammo_nails;
-        t.clip1 = clipOf(p1);
-        t.ammo0 = playerOf(0)->v.ammo_shells + playerOf(0)->v.ammo_nails;
-        pushMouseButton(true);
-        go(Step::Fire);
-        return;
-    }
-    case Step::Fire:
-    {
-        edict_t* p1 = playerOf(1);
-        if(t.frames == 2)
-        {
-            check(Key_SeatOf(1)->down[K_MOUSE1] && !Key_SeatOf(0)->down[K_MOUSE1] && (CL_SeatInputOf(1)->attack.state & 1) &&
-                      !(CL_SeatInputOf(0)->attack.state & 1),
-                "the desktop's mouse button is seat 2's (+attack held by seat 2, not seat 1)");
-        }
-        const int c = clipOf(p1);
-        if(p1->v.ammo_nails > t.nails1 - 3.f && (t.clip1 <= 0 || c > t.clip1 - 3))
-        {
+            // flat play's holsters (vr_flat_holsters, on: the weapon keys do nothing then): its holster menu's R on a holster
+            // (impulse 62 + 3i: that holster and the right hand trade) takes another weapon, then the nail gun back the same way
+            edict_t* p1 = playerOf(1);
+            if (t.want == 0.f)
+            {
+                if (t.frames < 2)
+                {
+                    return;
+                }
+                const float avoid = t.changes == 0 ? p1->v.weapon : -1.f;
+                const float seek  = t.changes == 0 ? -1.f : nailgunWid;
+                int         slot  = -1;
+                float       wid   = 0.f;
+                {
+                    const Scope in(at(1));
+                    for (int i = 0; i < flatholster::holsterSlots && slot < 0; i++)
+                    {
+                        const float w = static_cast<float>(cl.stats[protocol::STAT_QVR_HOLSTERWEAPON0 + i]);
+                        if (w > 0.f && w != avoid && (seek < 0.f || w == seek))
+                        {
+                            slot = i;
+                            wid  = w;
+                        }
+                    }
+                }
+                if (!check(slot >= 0,
+                           va("seat 2's holsters hold %s (its client's holster stats)",
+                              t.changes == 0 ? "another weapon" : "the nail gun")))
+                {
+                    finish();
+                    return;
+                }
+                t.want = wid;
+                t.presses++;
+                Cbuf_AddText(va("seat 2 impulse %d\n", 62 + 3 * slot));
+                return;
+            }
+            if (p1->v.weapon != t.want)
+            {
+                return;
+            }
+            if (t.changes == 0)
+            {
+                check(true,
+                      va("seat 2's holster menu's R took weapon %.0f into its hand (the nail gun holstered)", t.want));
+                t.changes = 1;
+                t.want    = 0.f;
+                go(Step::Switch);
+                return;
+            }
+            if (t.frames < switchFrames)
+            {
+                return; // (its raise: it fires once up)
+            }
+            int items = 0;
+            {
+                const Scope in(at(1));
+                items = cl.items;
+            }
+            check((items & IT_NAILGUN) != 0, va("seat 2's client has the nail gun (items %d)", items));
+            check(true, "seat 2's holster menu brought the nail gun back to its hand");
+            t.nails1 = p1->v.ammo_nails;
+            t.clip1  = clipOf(p1);
+            t.ammo0  = playerOf(0)->v.ammo_shells + playerOf(0)->v.ammo_nails;
+            pushMouseButton(true);
+            go(Step::Fire);
             return;
         }
-        pushMouseButton(false);
-        check(true, va("seat 2 fired the nail gun (nails %.0f -> %.0f, magazine %d -> %d)", t.nails1, p1->v.ammo_nails, t.clip1, c));
-        check(playerOf(0)->v.ammo_shells + playerOf(0)->v.ammo_nails == t.ammo0, "seat 1's ammo kept");
-        go(Step::Reload);
-        return;
-    }
-    case Step::Reload:
-    {
-        // R held on the desktop a few frames (flat play's reload key, polled each frame)
-        edict_t* p1 = playerOf(1);
-        if(t.frames == 4)
+        case Step::Fire:
         {
-            t.clip1 = clipOf(p1);
-            pushKeyCode(SDL_SCANCODE_R, SDLK_r, true);
-        }
-        if(t.frames == 8)
-        {
-            check(Key_SeatOf(1)->down['r'] && !Key_SeatOf(0)->down['r'], "the desktop's R held by seat 2, not seat 1");
-            pushKeyCode(SDL_SCANCODE_R, SDLK_r, false);
-        }
-        const int c = clipOf(p1);
-        if(t.frames <= 8 || c <= t.clip1)
-        {
+            edict_t* p1 = playerOf(1);
+            if (t.frames == 2)
+            {
+                check(Key_SeatOf(1)->down[K_MOUSE1] && !Key_SeatOf(0)->down[K_MOUSE1] &&
+                          (CL_SeatInputOf(1)->attack.state & 1) && !(CL_SeatInputOf(0)->attack.state & 1),
+                      "the desktop's mouse button is seat 2's (+attack held by seat 2, not seat 1)");
+            }
+            const int c = clipOf(p1);
+            if (p1->v.ammo_nails > t.nails1 - 3.f && (t.clip1 <= 0 || c > t.clip1 - 3))
+            {
+                return;
+            }
+            pushMouseButton(false);
+            check(true,
+                  va("seat 2 fired the nail gun (nails %.0f -> %.0f, magazine %d -> %d)", t.nails1, p1->v.ammo_nails, t.clip1, c));
+            check(playerOf(0)->v.ammo_shells + playerOf(0)->v.ammo_nails == t.ammo0, "seat 1's ammo kept");
+            go(Step::Reload);
             return;
         }
-        check(true, va("R on the desktop reloaded seat 2's nail gun (magazine %d -> %d, %d frames)", t.clip1, c, t.frames));
-        t.health0 = playerOf(0)->v.health;
-        t.health1 = p1->v.health;
-        Cbuf_AddText(va("vr_hurt 10 %d\n", serverSlot(1)));
-        go(Step::Hurt);
-        return;
-    }
-    case Step::Hurt:
-    {
-        edict_t* p1 = playerOf(1);
-        int shown = 0;
-        float flash = 0.f;
+        case Step::Reload:
         {
-            const Scope in(at(1));
-            shown = cl.stats[STAT_HEALTH];
-            flash = static_cast<float>(cl.cshifts[CSHIFT_DAMAGE].percent);
-        }
-        if(p1->v.health >= t.health1 || static_cast<float>(shown) >= t.health1)
-        {
+            // R held on the desktop a few frames (flat play's reload key, polled each frame)
+            edict_t* p1 = playerOf(1);
+            if (t.frames == 4)
+            {
+                t.clip1 = clipOf(p1);
+                pushKeyCode(SDL_SCANCODE_R, SDLK_r, true);
+            }
+            if (t.frames == 8)
+            {
+                check(Key_SeatOf(1)->down['r'] && !Key_SeatOf(0)->down['r'], "the desktop's R held by seat 2, not seat 1");
+                pushKeyCode(SDL_SCANCODE_R, SDLK_r, false);
+            }
+            const int c = clipOf(p1);
+            if (t.frames <= 8 || c <= t.clip1)
+            {
+                return;
+            }
+            check(true,
+                  va("R on the desktop reloaded seat 2's nail gun (magazine %d -> %d, %d frames)", t.clip1, c, t.frames));
+            t.health0 = playerOf(0)->v.health;
+            t.health1 = p1->v.health;
+            Cbuf_AddText(va("vr_hurt 10 %d\n", serverSlot(1)));
+            go(Step::Hurt);
             return;
         }
-        check(true, va("seat 2 took the damage (health %.0f -> %.0f; its client shows %d)", t.health1, p1->v.health, shown));
-        check(flash > 0.f, va("seat 2's view flashes for it (its damage tint %.0f)", flash));
-        check(playerOf(0)->v.health == t.health0, va("seat 1's health kept (%.0f)", playerOf(0)->v.health));
-        // (phase 4) the headset player's turn: he fires with the mock controller's trigger
-        t.shells0 = playerOf(0)->v.ammo_shells;
-        t.clip0 = clipOf(playerOf(0));
-        t.nails1 = p1->v.ammo_nails;
-        t.clip1 = clipOf(p1);
-        // (as the VR firing tests do: the main hand's grip held, a shotgun given into it (impulse 154, a frame after the
-        // grip: MP_PLAN.md), then the trigger pulled with +attack in its scope)
-        Cbuf_AddText("vr_mock_button main grip 1\n");
-        go(Step::HeadFire);
-        return;
-    }
-    case Step::HeadFire:
-    {
-        edict_t* p0 = playerOf(0);
-        if(t.frames == 3)
+        case Step::Hurt:
         {
-            Cbuf_AddText("seat 1 impulse 154\n");
-        }
-        if(t.frames == 36)
-        {
-            t.shells0 = p0->v.ammo_shells;
-            t.clip0 = clipOf(p0);
-            Cbuf_AddText("seat 1 +attack\nvr_mock_button main trigger 1\n");
-        }
-        if(t.frames <= 36)
-        {
+            edict_t* p1    = playerOf(1);
+            int      shown = 0;
+            float    flash = 0.f;
+            {
+                const Scope in(at(1));
+                shown = cl.stats[STAT_HEALTH];
+                flash = static_cast<float>(cl.cshifts[CSHIFT_DAMAGE].percent);
+            }
+            if (p1->v.health >= t.health1 || static_cast<float>(shown) >= t.health1)
+            {
+                return;
+            }
+            check(true,
+                  va("seat 2 took the damage (health %.0f -> %.0f; its client shows %d)", t.health1, p1->v.health, shown));
+            check(flash > 0.f, va("seat 2's view flashes for it (its damage tint %.0f)", flash));
+            check(playerOf(0)->v.health == t.health0, va("seat 1's health kept (%.0f)", playerOf(0)->v.health));
+            // (phase 4) the headset player's turn: he fires with the mock controller's trigger
+            t.shells0 = playerOf(0)->v.ammo_shells;
+            t.clip0   = clipOf(playerOf(0));
+            t.nails1  = p1->v.ammo_nails;
+            t.clip1   = clipOf(p1);
+            // (as the VR firing tests do: the main hand's grip held, a shotgun given into it (impulse 154, a frame
+            // after the grip: MP_PLAN.md), then the trigger pulled with +attack in its scope)
+            Cbuf_AddText("vr_mock_button main grip 1\n");
+            go(Step::HeadFire);
             return;
         }
-        const int c0 = clipOf(p0);
-        const bool fired = p0->v.ammo_shells < t.shells0 || (t.clip0 >= 0 && c0 >= 0 && c0 < t.clip0);
-        if(!fired && t.frames < 324)
+        case Step::HeadFire:
         {
+            edict_t* p0 = playerOf(0);
+            if (t.frames == 3)
+            {
+                Cbuf_AddText("seat 1 impulse 154\n");
+            }
+            if (t.frames == 36)
+            {
+                t.shells0 = p0->v.ammo_shells;
+                t.clip0   = clipOf(p0);
+                Cbuf_AddText("seat 1 +attack\nvr_mock_button main trigger 1\n");
+            }
+            if (t.frames <= 36)
+            {
+                return;
+            }
+            const int  c0    = clipOf(p0);
+            const bool fired = p0->v.ammo_shells < t.shells0 || (t.clip0 >= 0 && c0 >= 0 && c0 < t.clip0);
+            if (!fired && t.frames < 324)
+            {
+                return;
+            }
+            Cbuf_AddText("vr_mock_button main trigger 0\nseat 1 -attack\nvr_mock_button main grip 0\n");
+            check(fired,
+                  va("seat 1 fired in the headset (shells %.0f -> %.0f, magazine %d -> %d, weapon %.0f)",
+                     t.shells0,
+                     p0->v.ammo_shells,
+                     t.clip0,
+                     c0,
+                     p0->v.weapon));
+            check(playerOf(1)->v.ammo_nails == t.nails1 && clipOf(playerOf(1)) == t.clip1, "seat 2's ammo kept");
+            t.health0 = p0->v.health;
+            t.health1 = playerOf(1)->v.health;
+            Cbuf_AddText("vr_hurt 10 0\n");
+            go(Step::HeadHurt);
             return;
         }
-        Cbuf_AddText("vr_mock_button main trigger 0\nseat 1 -attack\nvr_mock_button main grip 0\n");
-        check(fired, va("seat 1 fired in the headset (shells %.0f -> %.0f, magazine %d -> %d, weapon %.0f)",
-                         t.shells0, p0->v.ammo_shells, t.clip0, c0, p0->v.weapon));
-        check(playerOf(1)->v.ammo_nails == t.nails1 && clipOf(playerOf(1)) == t.clip1, "seat 2's ammo kept");
-        t.health0 = p0->v.health;
-        t.health1 = playerOf(1)->v.health;
-        Cbuf_AddText("vr_hurt 10 0\n");
-        go(Step::HeadHurt);
-        return;
-    }
-    case Step::HeadHurt:
-        if(playerOf(0)->v.health >= t.health0)
-        {
+        case Step::HeadHurt:
+            if (playerOf(0)->v.health >= t.health0)
+            {
+                return;
+            }
+            check(true, va("seat 1 took the damage (health %.0f -> %.0f)", t.health0, playerOf(0)->v.health));
+            check(playerOf(1)->v.health == t.health1, va("seat 2's health kept (%.0f)", playerOf(1)->v.health));
+            go(Step::Audio);
             return;
-        }
-        check(true, va("seat 1 took the damage (health %.0f -> %.0f)", t.health0, playerOf(0)->v.health));
-        check(playerOf(1)->v.health == t.health1, va("seat 2's health kept (%.0f)", playerOf(1)->v.health));
-        go(Step::Audio);
-        return;
-    case Step::Audio:
-        audioFrame();
-        return;
-    case Step::AudioCost:
-        audioCostFrame();
-        return;
-    case Step::MenuOpen:
-        if(t.frames == 3)
-        {
-            check(keyDestOf(1) == key_menu && destOf(1) == key_menu && m_state != m_none,
-                va("Escape on the desktop opened seat 2's own menu (its key_dest %d, menu %d)", static_cast<int>(keyDestOf(1)), static_cast<int>(m_state)));
-            check(keyDestOf(0) == key_game && destOf(0) == key_game && key_dest == key_game,
-                "seat 1's keys still go to its game (its key_dest the game's)");
-            check(VR_MenuSeat() == 0 && !VR_SeatMenusPause(), "seat 1's scope has no menu, the game not held");
-            VectorCopy(playerOf(0)->v.origin, t.start0);
-            t.svTime = sv.qcvm.time;
-            Cbuf_AddText("seat 1 +forward\n");
-            t.walking = true;
-        }
-        if(t.frames < 3 + walkFrames)
-        {
+        case Step::Audio:
+            audioFrame();
             return;
-        }
-        {
-            const float d0 = flatDistance(playerOf(0)->v.origin, t.start0);
-            check(sv.qcvm.time > t.svTime + 0.5, va("the game runs on under seat 2's menu (%.2f s)", sv.qcvm.time - t.svTime));
-            check(d0 > 16.f, va("seat 1 walks on while seat 2's menu is open (%.1f units)", d0));
-            check(menuTileDraws() > t.menuDraws + walkFrames / 2,
-                va("seat 2's menu drawn in its own view (%d frames)", menuTileDraws() - t.menuDraws));
-        }
-        Cbuf_AddText("seat 1 -forward\nscreenshot\n"); // (the window: seat 2's menu over its view)
-        t.walking = false;
-        tapKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
-        go(Step::MenuClose);
-        return;
-    case Step::MenuClose:
-        if(t.frames < 3)
-        {
+        case Step::AudioCost:
+            audioCostFrame();
             return;
-        }
-        check(keyDestOf(1) == key_game && m_state == m_none, "Escape again shut seat 2's menu");
-        t.conDraws = SCR_DeskConsoleDraws();
-        Cbuf_AddText("seat 2 toggleconsole\n");
-        go(Step::Console);
-        return;
-    case Step::Console:
-        if(t.frames == 12)
-        {
-            check(keyDestOf(1) == key_console && keyDestOf(0) == key_game,
-                va("seat 2's console down, seat 1's game (key_dest %d, %d)", static_cast<int>(keyDestOf(1)), static_cast<int>(keyDestOf(0))));
-            check(SCR_DeskConsoleDraws() > t.conDraws, va("seat 2's console drawn in its own view (%d frames)", SCR_DeskConsoleDraws() - t.conDraws));
-            Cbuf_AddText("toggleconsole\n"); // (seat 1's: refused while seat 2's is down, one console)
-            Cbuf_AddText("screenshot\n");
-        }
-        if(t.frames == 14)
-        {
-            check(keyDestOf(0) == key_game && keyDestOf(1) == key_console, "seat 1's toggleconsole waits for seat 2's console (one console)");
+        case Step::MenuOpen:
+            if (t.frames == 3)
+            {
+                check(keyDestOf(1) == key_menu && destOf(1) == key_menu && m_state != m_none,
+                      va("Escape on the desktop opened seat 2's own menu (its key_dest %d, menu %d)",
+                         static_cast<int>(keyDestOf(1)),
+                         static_cast<int>(m_state)));
+                check(keyDestOf(0) == key_game && destOf(0) == key_game && key_dest == key_game,
+                      "seat 1's keys still go to its game (its key_dest the game's)");
+                check(VR_MenuSeat() == 0 && !VR_SeatMenusPause(), "seat 1's scope has no menu, the game not held");
+                VectorCopy(playerOf(0)->v.origin, t.start0);
+                t.svTime = sv.qcvm.time;
+                Cbuf_AddText("seat 1 +forward\n");
+                t.walking = true;
+            }
+            if (t.frames < 3 + walkFrames)
+            {
+                return;
+            }
+            {
+                const float d0 = flatDistance(playerOf(0)->v.origin, t.start0);
+                check(sv.qcvm.time > t.svTime + 0.5,
+                      va("the game runs on under seat 2's menu (%.2f s)", sv.qcvm.time - t.svTime));
+                check(d0 > 16.f, va("seat 1 walks on while seat 2's menu is open (%.1f units)", d0));
+                check(menuTileDraws() > t.menuDraws + walkFrames / 2,
+                      va("seat 2's menu drawn in its own view (%d frames)", menuTileDraws() - t.menuDraws));
+            }
+            Cbuf_AddText("seat 1 -forward\nscreenshot\n"); // (the window: seat 2's menu over its view)
+            t.walking = false;
+            tapKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            go(Step::MenuClose);
+            return;
+        case Step::MenuClose:
+            if (t.frames < 3)
+            {
+                return;
+            }
+            check(keyDestOf(1) == key_game && m_state == m_none, "Escape again shut seat 2's menu");
+            t.conDraws = SCR_DeskConsoleDraws();
             Cbuf_AddText("seat 2 toggleconsole\n");
-        }
-        if(t.frames < 17)
-        {
+            go(Step::Console);
             return;
-        }
-        check(keyDestOf(1) == key_game, "seat 2's console up again");
-        tapKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
-        go(Step::Quit);
-        return;
-    case Step::Quit:
-        // its menu's Quit: "Leave the game, player 2?", Enter on Leave
-        if(t.frames == 3)
-        {
-            check(keyDestOf(1) == key_menu, va("seat 2's menu open again (key_dest %d, menu %d)", static_cast<int>(keyDestOf(1)), static_cast<int>(m_state)));
-            Cbuf_AddText("seat 2 menu_quit\n");
-        }
-        if(t.frames < 6)
-        {
+        case Step::Console:
+            if (t.frames == 12)
+            {
+                check(keyDestOf(1) == key_console && keyDestOf(0) == key_game,
+                      va("seat 2's console down, seat 1's game (key_dest %d, %d)",
+                         static_cast<int>(keyDestOf(1)),
+                         static_cast<int>(keyDestOf(0))));
+                check(SCR_DeskConsoleDraws() > t.conDraws,
+                      va("seat 2's console drawn in its own view (%d frames)", SCR_DeskConsoleDraws() - t.conDraws));
+                Cbuf_AddText("toggleconsole\n"); // (seat 1's: refused while seat 2's is down, one console)
+                Cbuf_AddText("screenshot\n");
+            }
+            if (t.frames == 14)
+            {
+                check(keyDestOf(0) == key_game && keyDestOf(1) == key_console,
+                      "seat 1's toggleconsole waits for seat 2's console (one console)");
+                Cbuf_AddText("seat 2 toggleconsole\n");
+            }
+            if (t.frames < 17)
+            {
+                return;
+            }
+            check(keyDestOf(1) == key_game, "seat 2's console up again");
+            tapKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            go(Step::Quit);
             return;
-        }
-        check(m_state == m_confirm && keyDestOf(1) == key_menu, va("its Quit asks first (menu %d)", static_cast<int>(m_state)));
-        tapKey(SDL_SCANCODE_RETURN, SDLK_RETURN);
-        go(Step::WaitLeave);
-        return;
-    case Step::WaitLeave:
-        if(deskJoined() >= 0 || plays(1) || serverSlot(1) >= 0) // (the server lets its slot go as it reads the disconnect)
-        {
+        case Step::Quit:
+            // its menu's Quit: "Leave the game, player 2?", Enter on Leave
+            if (t.frames == 3)
+            {
+                check(keyDestOf(1) == key_menu,
+                      va("seat 2's menu open again (key_dest %d, menu %d)",
+                         static_cast<int>(keyDestOf(1)),
+                         static_cast<int>(m_state)));
+                Cbuf_AddText("seat 2 menu_quit\n");
+            }
+            if (t.frames < 6)
+            {
+                return;
+            }
+            check(m_state == m_confirm && keyDestOf(1) == key_menu,
+                  va("its Quit asks first (menu %d)", static_cast<int>(m_state)));
+            tapKey(SDL_SCANCODE_RETURN, SDLK_RETURN);
+            go(Step::WaitLeave);
             return;
-        }
-        check(CL_SeatDesk() == 0 && inPlay() == 1, va("seat 2 left by its menu's Leave, its slot freed (desk %d, %d in play)", CL_SeatDesk(), inPlay()));
-        check(vr_coop_flatseat.value == 0.f, "its Leave turned the opt-in off (it does not join again)");
-        check(key_dest == key_game && m_state == m_none, va("seat 1's keys its game's, no menu left open (key_dest %d, menu %d)",
-                                                              static_cast<int>(key_dest), static_cast<int>(m_state)));
-        check(vrActive() && flatplay::active() == false, "seat 1 still in the headset");
-        pushKey(true);
-        go(Step::KeyBack);
-        return;
-    case Step::KeyBack:
-        if(t.frames < 2)
-        {
+        case Step::WaitLeave:
+            if (deskJoined() >= 0 || plays(1) ||
+                serverSlot(1) >= 0) // (the server lets its slot go as it reads the disconnect)
+            {
+                return;
+            }
+            check(CL_SeatDesk() == 0 && inPlay() == 1,
+                  va("seat 2 left by its menu's Leave, its slot freed (desk %d, %d in play)", CL_SeatDesk(), inPlay()));
+            check(vr_coop_flatseat.value == 0.f, "its Leave turned the opt-in off (it does not join again)");
+            check(key_dest == key_game && m_state == m_none,
+                  va("seat 1's keys its game's, no menu left open (key_dest %d, menu %d)",
+                     static_cast<int>(key_dest),
+                     static_cast<int>(m_state)));
+            check(vrActive() && flatplay::active() == false, "seat 1 still in the headset");
+            pushKey(true);
+            go(Step::KeyBack);
             return;
-        }
-        check(Key_SeatOf(0)->down[testKey] && !Key_SeatOf(1)->down[testKey], "the desktop's key is seat 1's again");
-        // (phase 4) the other way out: the opt-in (the Debug menu's toggle) on again, then off
-        pushKey(false);
-        Cvar_SetQuick(&vr_coop_flatseat, "1");
-        go(Step::Rejoin);
-        return;
-    case Step::Rejoin:
-        if(deskJoined() != 1 || !signedOn(1) || !playerOf(1) || t.frames < 36)
-        {
+        case Step::KeyBack:
+            if (t.frames < 2)
+            {
+                return;
+            }
+            check(Key_SeatOf(0)->down[testKey] && !Key_SeatOf(1)->down[testKey], "the desktop's key is seat 1's again");
+            // (phase 4) the other way out: the opt-in (the Debug menu's toggle) on again, then off
+            pushKey(false);
+            Cvar_SetQuick(&vr_coop_flatseat, "1");
+            go(Step::Rejoin);
             return;
-        }
-        check(serverSlot(1) > 0 && CL_SeatDesk() == 1, va("vr_coop_flatseat 1 again: seat 2 back in (slot %d)", serverSlot(1)));
-        Cvar_SetQuick(&vr_coop_flatseat, "0");
-        go(Step::OffLeave);
-        return;
-    case Step::OffLeave:
-        if(deskJoined() >= 0 || plays(1) || serverSlot(1) >= 0)
-        {
+        case Step::Rejoin:
+            if (deskJoined() != 1 || !signedOn(1) || !playerOf(1) || t.frames < 36)
+            {
+                return;
+            }
+            check(serverSlot(1) > 0 && CL_SeatDesk() == 1,
+                  va("vr_coop_flatseat 1 again: seat 2 back in (slot %d)", serverSlot(1)));
+            Cvar_SetQuick(&vr_coop_flatseat, "0");
+            go(Step::OffLeave);
             return;
-        }
-        check(CL_SeatDesk() == 0 && inPlay() == 1 && deskaudio::mode() == deskaudio::None,
-            va("vr_coop_flatseat 0: seat 2 left, its slot freed, his sound with him (desk %d, %d in play)", CL_SeatDesk(), inPlay()));
-        check(vrActive() && !flatplay::active() && key_dest == key_game, "seat 1 still in the headset, its keys its game's");
-        pushKey(true);
-        go(Step::KeyBack2);
-        return;
-    case Step::KeyBack2:
-        if(t.frames < 2)
-        {
+        case Step::OffLeave:
+            if (deskJoined() >= 0 || plays(1) || serverSlot(1) >= 0)
+            {
+                return;
+            }
+            check(CL_SeatDesk() == 0 && inPlay() == 1 && deskaudio::mode() == deskaudio::None,
+                  va("vr_coop_flatseat 0: seat 2 left, its slot freed, his sound with him (desk %d, %d in play)",
+                     CL_SeatDesk(),
+                     inPlay()));
+            check(vrActive() && !flatplay::active() && key_dest == key_game,
+                  "seat 1 still in the headset, its keys its game's");
+            pushKey(true);
+            go(Step::KeyBack2);
             return;
-        }
-        check(Key_SeatOf(0)->down[testKey] && !Key_SeatOf(1)->down[testKey], "the desktop's key is seat 1's again (after the opt-in's leave)");
-        finish();
-        return;
+        case Step::KeyBack2:
+            if (t.frames < 2)
+            {
+                return;
+            }
+            check(Key_SeatOf(0)->down[testKey] && !Key_SeatOf(1)->down[testKey],
+                  "the desktop's key is seat 1's again (after the opt-in's leave)");
+            finish();
+            return;
     }
 }
 
@@ -969,7 +1013,7 @@ void mixedTest_f()
 
 void mixedTestFrame()
 {
-    if(mixedTest.step != Step::Off)
+    if (mixedTest.step != Step::Off)
     {
         testFrame();
     }

@@ -15067,6 +15067,36 @@ vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchan
 - seat_state_allowlist.txt: the 9 moved snd_dma.c variables listed under their iw files (renamed, nothing added).
 ## iwmove9 (B9 platform/build/rest + the plan's last step)
 B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` pairs, hooks `// QVR: ...`, 30 blocks of 4+ lines bracketed (`--check --strict` is silent for B9); `Makefile.w64`'s cosmetic win32 -> win64 comment edit reverted. `iw_diff.py` counts a deleted file as marked. Added `iw_markers` to qvr_checks (`iw_diff.py --check --strict`): REPORTING-ONLY (non-fatal in `main.cpp`'s allEntries) because B8 (host + audio, 66%) is not shipped: flip its `fatal` to true when iwmove8 is in. IRONWAIL_ISOLATION.md / IRONWAIL_DIFF.md totals regenerated (97% marked, +21098/-7272). `seat_state --tighten` dropped 40 stale allowlist entries (not ~53).
+
+## clangfmt (2026-12-01): clang-format + clang-tidy on our first-party code
+His ask (words_1201tools item 4). `.clang-format` / `.clang-tidy` at the root from Zancle's (SFML checkout), changes
+marked `QVR:` in them; scope in `Misc/quakevr/clang_scope.txt` (1,139 files: `Quake/vr/vr_*`, the 24 non-generated
+split headers, `Tools/qvr_checks`); `Misc/quakevr/clang_checks.py format|tidy|scope`, `qvr_checks format|tidy`
+(`format` in `all`: the kit build and the ship check the changed files), `qvr format|tidy [-All] [-Fix]`,
+`qvr_paths.find_llvm`. CODE_STYLE.md "Formatting and clang-tidy" has the how-to.
+- clang-format: Zancle's, minus everything that changes tokens (SortIncludes Never: our include order matters;
+  QualifierAlignment Leave; RemoveSemicolon false; no IntegerLiteralSeparator: C files and grep-able id numbers;
+  BreakStringLiterals false), Standard Latest. The reformat is whitespace/comments only: `format_all.py
+  --check-tokens` 0 of 1,139 files differ (comments and whitespace dropped, using-declaration runs sorted).
+- Gates: 8 whole `.inc` tables (vr_cvars.inc, vr_tunables.inc, vr_tunables_rows.inc, vr_ad_rigs.inc, vr_fields.inc,
+  vr_toolgun_packs.inc, vr_weapons_before79.inc, vr_weaponvalues.inc) + 171 blocks (struct-of-rows tables in
+  vr_ragdoll.cpp, vr_mgroups.cpp, vr_weapons.cpp, menu rows, X-macro lists, OpenXR binding tables, ...), found by
+  a script (scratch/clangfmt_gates.py: hand-aligned lines or one-row-a-line tables clang-format would flatten) and 3
+  by hand where clang-format does not settle (agpose/agthink X-macro lists, vr_playersteps' aligned ternary).
+- The game code (`Quake/game`) is OUT for now: the tools that read it as text (test_numbers' dispatchers, game_frames.py,
+  game_types.py, fgdgen.py, the fnum constants) use whitespace-exact regexes; a trial reformat (tabs kept,
+  `SpaceBeforeParens: Always`) still broke game_frames (QCPP_ENTERF( -> QCPP_ENTERF ( ) and test_numbers. Next step:
+  make those regexes whitespace-tolerant, then turn its `+` line on (clang_scope.txt says how).
+- Checks fixed for the new layout: seat_state reads `seat-shared:` on a wrapped declaration's last line;
+  weaponOffsetsHeldSlot got its own mark (it borrowed the line above's); vr_stats.hpp's quantileSorted (canonical) is
+  allowlisted (its template head on its own line made the check see it).
+- clang-tidy: Zancle's checks found 26,381 findings in the 541 .cpp files; 14 flooding checks dropped (counts in
+  .clang-tidy), the other 2,245 are the baseline `Misc/quakevr/clang_tidy_baseline.txt` (file, check, count: may only
+  shrink). Full run ~10 min at -j 14; not in the build (on demand). Tools/qvr_checks' own .cpp are not in the root
+  compile_commands.json (its own CMake project), so tidy skips them.
+- The reformat commit is LAST and re-runnable: `python Misc/quakevr/format_all.py --redo` (drops the reformat and its
+  .git-blame-ignore-revs commit, merges origin/next, reformats, commits both again). Branches from before it: merge it,
+  then `qvr format -Fix` their changed files.
 - iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
 - Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
   music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.
@@ -15153,3 +15183,21 @@ target location feels a bit off on enemies, I would like to see it and be able t
   after PNGs: scratch/ropeclimb3_shots/after_{rope,pole,chain,strung,strungpole}.png. The pose mode's own runs fail one
   check each on rope and chain (its pitch override), the plain modes are green.
 - Not done: monkey bars (horizontal) pose untouched; menu_paths.txt regenerated.
+
+## sweepdummy: the leg sweep knocks the training dummy down (branch agent/sweepdummy, 2026-12-01)
+
+- His words (words_1201flat3.md item 4): "Leg sweep (crouch+kick) doesn't seem to work on the training dummy."
+- **Cause:** the game's `VR_LegSweep_Down` (Quake/game/vr_legsweep.cpp; shared by the flat crouched sweep and the headset
+  sweep) returned 2 for any training dummy before anything else: a green "swept" for 0.6 s and nothing more (no
+  knockdown, no damage, no flinch or hit sound, nothing on its board). The engine side met it fine (FL_MONSTER, a grunt's
+  box); only the game refused it. That early-out dated from the first sweep (Oct 16), before the dummy could be knocked
+  down at all; shoves have knocked it down since (it gets up into its training pose) unless `vr_dummy_anchored`.
+- **Now:** the dummy goes down like any target of its enemy type (a grunt by default: tier normal) and takes the sweep's
+  damage (its board shows it; with the fall, 11 in the test), then gets up into its pose. Anchored (`vr_dummy_anchored 1`,
+  Advanced Settings > Gore > Dummy Stays Put: for recording takes) it stands, "swept", and takes the sweep's damage
+  (its flinch, its hit sound; it took none before). The flat sweep's report no longer counts the anchored dummy as a
+  "down" (`meet`, vr_flatlegsweep.cpp). The headset sweep's recorder event stays "standing" for an anchored dummy;
+  old takes without `vr_dummy_anchored` play back with it 0 (as for shoves), so their sweeps now knock it down.
+- **Test:** `vr_flat_legsweep_test` gained stage 8 (the dummy): vrtesthall's dummy, him 40 ahead facing it, crouched;
+  free: met, result 1, knocked down, hurt, back up still the dummy; anchored: met, result 2, standing, hurt.
+  26 passed, 0 failed (grunts, knights, ogres, shamblers unchanged). Scenario `flat_legsweep_dummy`.

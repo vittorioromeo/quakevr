@@ -29,16 +29,16 @@ namespace
 
 enum Mode : int
 {
-    NONE = 0,
-    POINT = 1,
-    LINE = 2,
+    NONE        = 0,
+    POINT       = 1,
+    LINE        = 2,
     LINE_SMOOTH = 3
 };
 
 // Where the aim from `start` along `dir` meets the world (walls only, or also entities).
 [[nodiscard]] glm::vec3 aimEnd(const glm::vec3& start, const glm::vec3& dir, bool entities)
 {
-    if(vr_crosshair_depth.value > 0.f)
+    if (vr_crosshair_depth.value > 0.f)
     {
         return start + dir * vr_crosshair_depth.value;
     }
@@ -50,10 +50,10 @@ enum Mode : int
 
 void queueFor(const hands::State& s)
 {
-    const int mode = static_cast<int>(vr_crosshair.value);
-    const float size = CLAMP(0.f, vr_crosshair_size.value, 32.f);
+    const int   mode  = static_cast<int>(vr_crosshair.value);
+    const float size  = CLAMP(0.f, vr_crosshair_size.value, 32.f);
     const float alpha = CLAMP(0.f, vr_crosshair_alpha.value, 1.f);
-    if(mode == NONE || size <= 0.f || alpha <= 0.f || !s.valid)
+    if (mode == NONE || size <= 0.f || alpha <= 0.f || !s.valid)
     {
         return;
     }
@@ -62,10 +62,10 @@ void queueFor(const hands::State& s)
     const glm::vec4 red = hue::color(vr_crosshair_hue, 1.f, 1.f, alpha);
     const glm::vec4 faded{glm::vec3{red}, alpha * 0.01f};
 
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
         const int slot = weapons::heldSlot(h);
-        if(!s.muzzleValid[h] || slot < 0 || slot == weapons::fistSlot() ||
+        if (!s.muzzleValid[h] || slot < 0 || slot == weapons::fistSlot() ||
             weapons::value(slot, weapons::Key::CrosshairMode) == 1.f)
         {
             continue;
@@ -73,10 +73,10 @@ void queueFor(const hands::State& s)
 
         // Where shots go: from the game's muzzle along its aim.
         const glm::vec3 shotFrom = s.muzzle[h];
-        const glm::vec3 dir = hands::forward(weapons::shotAngles(s.rot[h], slot, h == HAND_OFF));
-        const glm::vec3 start = shotFrom;
-        
-        if(mode == POINT)
+        const glm::vec3 dir      = hands::forward(weapons::shotAngles(s.rot[h], slot, h == HAND_OFF));
+        const glm::vec3 start    = shotFrom;
+
+        if (mode == POINT)
         {
             glm::vec3 end = aimEnd(shotFrom, dir, false);
             end.z += vr_crosshairy.value;
@@ -89,7 +89,7 @@ void queueFor(const hands::State& s)
         end.z += vr_crosshairy.value * 10.f;
 
         const float width = size * 0.3f;
-        if(mode == LINE)
+        if (mode == LINE)
         {
             lines::line(start, end, width, red, red);
         }

@@ -13,7 +13,7 @@ namespace qvr
 {
 struct TrackingState;
 struct Pose;
-}
+} // namespace qvr
 
 namespace qvr::timescale
 {

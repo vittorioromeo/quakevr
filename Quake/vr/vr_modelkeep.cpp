@@ -43,7 +43,7 @@
 #include "vr_api_proto.h"
 
 extern "C" void VR_FileCacheEnable(int on); // vr_fscache.cpp
-extern "C" int VR_FileCacheEnabled();
+extern "C" int  VR_FileCacheEnabled();
 
 namespace
 {
@@ -51,18 +51,18 @@ namespace
 // A lookup's result: the file found (none: found false), as COM_FindFile left it.
 struct FileId
 {
-    bool found{false};
-    za::String source; // the pak, or the file's own path
-    za::I64 offset{0}; // where its entry starts in the pak (a file of its own: 0)
-    za::I64 size{-1};
-    za::I64 writeTime{0}; // the pak's or the file's
+    bool               found{false};
+    za::String         source;    // the pak, or the file's own path
+    za::I64            offset{0}; // where its entry starts in the pak (a file of its own: 0)
+    za::I64            size{-1};
+    za::I64            writeTime{0}; // the pak's or the file's
     [[nodiscard]] bool operator==(const FileId&) const = default;
 };
 
 struct Lookup
 {
     za::String name;
-    FileId file;
+    FileId     file;
 };
 
 [[nodiscard]] za::SizeT heldBytes(const Lookup& l)
@@ -74,12 +74,18 @@ struct Lookup
 struct PathHash
 {
     using is_transparent = void;
-    [[nodiscard]] za::U64 operator()(za::StringView s) const { return ankerl::unordered_dense::hash<za::StringView>{}(s); }
+    [[nodiscard]] za::U64 operator()(za::StringView s) const
+    {
+        return ankerl::unordered_dense::hash<za::StringView>{}(s);
+    }
 };
 struct PathEqual
 {
     using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const { return a == b; }
+    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
+    {
+        return a == b;
+    }
 };
 
 struct KeepState
@@ -89,18 +95,21 @@ struct KeepState
     // A pak's write time (read once: open, it is not rewritten).
     ankerl::unordered_dense::map<za::String, za::I64, PathHash, PathEqual> pakTimes;
     za::Vector<Lookup> before; // the palette's and colormap's, before the switch's new folders
-    ankerl::unordered_dense::set<const qmodel_t*> kept; // the switch's (VR_ModelsKeepDecide to VR_ModelsKeepEnd)
+    ankerl::unordered_dense::set<const qmodel_t*>     kept; // the switch's (VR_ModelsKeepDecide to VR_ModelsKeepEnd)
     ankerl::unordered_dense::set<const cache_user_t*> keptCaches;
     za::Vector<qmodel_t*> boxes; // the item boxes kept across maps (VR_MapModelsLoad), in their hunk layer
-    auto members() { return qvr::mem::list(sources, recording, pakTimes, before, kept, keptCaches, boxes); }
+    auto                  members()
+    {
+        return qvr::mem::list(sources, recording, pakTimes, before, kept, keptCaches, boxes);
+    }
 };
 qvr::mem::Cache<KeepState> state{"campaign switch: models' files", qvr::mem::Never};
 
-za::ThreadId owner; // the main thread (the loads' recorder: other threads' lookups are not theirs)
-bool campaign = false; // the switch under way is a campaign's
+za::ThreadId owner;            // the main thread (the loads' recorder: other threads' lookups are not theirs)
+bool         campaign = false; // the switch under way is a campaign's
 // The last switch (vr_model_keep_info)
-int lastKept = 0, lastLoaded = 0, lastChecks = 0;
-double lastMs = 0.0;
+int         lastKept = 0, lastLoaded = 0, lastChecks = 0;
+double      lastMs  = 0.0;
 const char* lastWhy = "no campaign switch yet";
 
 constexpr const char* globalFiles[] = {"gfx/palette.lmp", "gfx/colormap.lmp"};
@@ -113,20 +122,36 @@ constexpr const char* globalFiles[] = {"gfx/palette.lmp", "gfx/colormap.lmp"};
 // and pak, in order) and the files the boxes, the palette and the colormap are found in with those of their load (a
 // load looks for ~420 files a box, mostly replacement images that aren't there: not looked for again); any other, or
 // vr_keep_item_boxes 0, and they are freed and loaded again (or not). A campaign switch (Mod_ResetAll) empties them.
-constexpr const char* itemBoxes[] = {"maps/b_bh10.bsp", "maps/b_bh25.bsp", "maps/b_bh100.bsp", "maps/b_shell0.bsp",
-    "maps/b_shell1.bsp", "maps/b_nail0.bsp", "maps/b_nail1.bsp", "maps/b_rock0.bsp", "maps/b_rock1.bsp",
-    "maps/b_batt0.bsp", "maps/b_batt1.bsp", "maps/b_explob.bsp", "maps/b_exbox2.bsp", "maps/b_lnail0.bsp",
-    "maps/b_lnail1.bsp", "maps/b_mrock0.bsp", "maps/b_mrock1.bsp", "maps/b_plas0.bsp", "maps/b_plas1.bsp"};
+constexpr const char* itemBoxes[] =
+    {"maps/b_bh10.bsp",
+     "maps/b_bh25.bsp",
+     "maps/b_bh100.bsp",
+     "maps/b_shell0.bsp",
+     "maps/b_shell1.bsp",
+     "maps/b_nail0.bsp",
+     "maps/b_nail1.bsp",
+     "maps/b_rock0.bsp",
+     "maps/b_rock1.bsp",
+     "maps/b_batt0.bsp",
+     "maps/b_batt1.bsp",
+     "maps/b_explob.bsp",
+     "maps/b_exbox2.bsp",
+     "maps/b_lnail0.bsp",
+     "maps/b_lnail1.bsp",
+     "maps/b_mrock0.bsp",
+     "maps/b_mrock1.bsp",
+     "maps/b_plas0.bsp",
+     "maps/b_plas1.bsp"};
 za::U64 boxesFiles = 0; // the boxes' load's filesNow()
 // The last load and check (vr_model_keep_info)
-int boxLoads = 0, boxKeeps = 0;
-double boxCheckMs = 0.0, boxLoadMs = 0.0;
+int         boxLoads = 0, boxKeeps = 0;
+double      boxCheckMs = 0.0, boxLoadMs = 0.0;
 const char* boxWhy = "";
 
 [[nodiscard]] za::I64 pakTime(const char* pak)
 {
     const auto it = state.pakTimes.find(za::StringView{pak});
-    if(it != state.pakTimes.end())
+    if (it != state.pakTimes.end())
     {
         return it->second;
     }
@@ -140,21 +165,21 @@ const char* boxWhy = "";
 {
     FileId f;
     f.found = found;
-    if(!found)
+    if (!found)
     {
         return f;
     }
-    if(file_from_pak)
+    if (file_from_pak)
     {
-        f.source = com_filesource;
-        f.offset = com_fileoffset;
-        f.size = com_filesize;
+        f.source    = com_filesource;
+        f.offset    = com_fileoffset;
+        f.size      = com_filesize;
         f.writeTime = pakTime(com_filesource);
     }
     else
     {
-        f.source = za::String{com_filesource} + "/" + name;
-        f.size = static_cast<za::I64>(qvr::files::fileSize(f.source.cStr()));
+        f.source    = za::String{com_filesource} + "/" + name;
+        f.size      = static_cast<za::I64>(qvr::files::fileSize(f.source.cStr()));
         f.writeTime = qvr::files::lastWriteTime(f.source.cStr());
     }
     return f;
@@ -163,9 +188,9 @@ const char* boxWhy = "";
 // The file a lookup of `name` finds now.
 [[nodiscard]] FileId findNow(const char* name)
 {
-    const int noted = com_lookups_noted;
+    const int noted   = com_lookups_noted;
     com_lookups_noted = 0; // (not a load's)
-    const bool found = COM_FileExists(name, nullptr);
+    const bool found  = COM_FileExists(name, nullptr);
     com_lookups_noted = noted;
     return lastFound(name, found);
 }
@@ -174,16 +199,16 @@ const char* boxWhy = "";
 // palette and the colormap is found in.
 [[nodiscard]] za::U64 filesNow()
 {
-    za::U64 h = 14695981039346656037ull; // FNV-1a
+    za::U64    h   = 14695981039346656037ull; // FNV-1a
     const auto mix = [&h](const void* p, za::SizeT n)
     {
-        for(za::SizeT i = 0; i < n; ++i)
+        for (za::SizeT i = 0; i < n; ++i)
         {
             h = (h ^ static_cast<const unsigned char*>(p)[i]) * 1099511628211ull;
         }
     };
     const auto mixString = [&mix](const char* s) { mix(s, ZA_STRLEN(s) + 1); };
-    for(const searchpath_t* s = com_searchpaths; s; s = s->next)
+    for (const searchpath_t* s = com_searchpaths; s; s = s->next)
     {
         mixString(s->pack ? s->pack->filename : s->filename);
         mix(&s->path_id, sizeof(s->path_id));
@@ -198,11 +223,11 @@ const char* boxWhy = "";
         mix(&f.size, sizeof(f.size));
         mix(&f.writeTime, sizeof(f.writeTime));
     };
-    for(const char* name : globalFiles)
+    for (const char* name : globalFiles)
     {
         mixFile(name);
     }
-    for(const char* name : itemBoxes)
+    for (const char* name : itemBoxes)
     {
         mixFile(name);
     }
@@ -211,15 +236,15 @@ const char* boxWhy = "";
 
 void info_f()
 {
-    if(Cmd_Argc() > 1) // a model's recorded lookups
+    if (Cmd_Argc() > 1) // a model's recorded lookups
     {
-        for(const auto& [mod, lookups] : state.sources)
+        for (const auto& [mod, lookups] : state.sources)
         {
-            if(q_strcasecmp(mod->name, Cmd_Argv(1)) != 0)
+            if (q_strcasecmp(mod->name, Cmd_Argv(1)) != 0)
             {
                 continue;
             }
-            for(const Lookup& l : lookups)
+            for (const Lookup& l : lookups)
             {
                 Con_Printf("  %s: %s\n", l.name.cStr(), l.file.found ? l.file.source.cStr() : "(none)");
             }
@@ -227,14 +252,28 @@ void info_f()
         }
         return;
     }
-    Con_Printf("vr_model_keep: the last campaign switch kept %d of %d alias models (%d files looked for again, %.1f ms)%s%s; "
-               "%d models' files recorded (vr_campaign_keep_models %s)\n",
-        lastKept, lastLoaded, lastChecks, lastMs, lastWhy[0] ? ": " : "", lastWhy,
-        static_cast<int>(state.sources.size()), qvr::vr_campaign_keep_models.string);
-    Con_Printf("vr_model_keep: %d item boxes kept across maps (vr_keep_item_boxes %s); %d loads of them (the last %.1f ms), "
-               "%d kept by the last check (%.2f ms)%s%s\n",
-        static_cast<int>(state.boxes.size()), qvr::vr_keep_item_boxes.string, boxLoads, boxLoadMs, boxKeeps, boxCheckMs,
-        boxWhy[0] ? ": " : "", boxWhy);
+    Con_Printf(
+        "vr_model_keep: the last campaign switch kept %d of %d alias models (%d files looked for again, %.1f ms)%s%s; "
+        "%d models' files recorded (vr_campaign_keep_models %s)\n",
+        lastKept,
+        lastLoaded,
+        lastChecks,
+        lastMs,
+        lastWhy[0] ? ": " : "",
+        lastWhy,
+        static_cast<int>(state.sources.size()),
+        qvr::vr_campaign_keep_models.string);
+    Con_Printf(
+        "vr_model_keep: %d item boxes kept across maps (vr_keep_item_boxes %s); %d loads of them (the last %.1f ms), "
+        "%d kept by the last check (%.2f ms)%s%s\n",
+        static_cast<int>(state.boxes.size()),
+        qvr::vr_keep_item_boxes.string,
+        boxLoads,
+        boxLoadMs,
+        boxKeeps,
+        boxCheckMs,
+        boxWhy[0] ? ": " : "",
+        boxWhy);
 }
 
 } // namespace
@@ -251,11 +290,11 @@ void init()
 
 extern "C" void VR_ModelSourcesBegin(qmodel_t* mod, const char* file)
 {
-    if(owner == za::ThreadId{})
+    if (owner == za::ThreadId{})
     {
         owner = za::ThisThread::getId();
     }
-    if(za::ThisThread::getId() != owner)
+    if (za::ThisThread::getId() != owner)
     {
         return;
     }
@@ -268,14 +307,14 @@ extern "C" void VR_ModelSourcesBegin(qmodel_t* mod, const char* file)
 
 extern "C" void VR_ModelSourcesEnd(qmodel_t* mod)
 {
-    if(za::ThisThread::getId() != owner)
+    if (za::ThisThread::getId() != owner)
     {
         return;
     }
     za::Vector<const qmodel_t*>& r = state.recording;
-    for(za::SizeT i = r.size(); i-- > 0;)
+    for (za::SizeT i = r.size(); i-- > 0;)
     {
-        if(r[i] == mod)
+        if (r[i] == mod)
         {
             r.erase(r.begin() + static_cast<za::PtrDiffT>(i));
             break;
@@ -287,14 +326,14 @@ extern "C" void VR_ModelSourcesEnd(qmodel_t* mod)
 extern "C" void VR_ModelSourcesForget(const qmodel_t* mod)
 {
     const auto it = state.sources.find(mod);
-    if(it != state.sources.end())
+    if (it != state.sources.end())
     {
         state.sources.erase(it);
     }
     za::Vector<const qmodel_t*>& r = state.recording; // (a load that never ended: an error's longjmp)
-    for(za::SizeT i = r.size(); i-- > 0;)
+    for (za::SizeT i = r.size(); i-- > 0;)
     {
-        if(r[i] == mod)
+        if (r[i] == mod)
         {
             r.erase(r.begin() + static_cast<za::PtrDiffT>(i));
         }
@@ -304,14 +343,14 @@ extern "C" void VR_ModelSourcesForget(const qmodel_t* mod)
 
 extern "C" void VR_FileLookupNoted(const char* name, int found)
 {
-    if(state.recording.empty() || za::ThisThread::getId() != owner)
+    if (state.recording.empty() || za::ThisThread::getId() != owner)
     {
         return;
     }
     za::Vector<Lookup>& lookups = state.sources[state.recording.back()];
-    for(const Lookup& l : lookups)
+    for (const Lookup& l : lookups)
     {
-        if(l.name == name)
+        if (l.name == name)
         {
             return; // (looked for again: the same answer)
         }
@@ -325,11 +364,11 @@ extern "C" void VR_ModelsKeepBefore(int campaignSwitch)
     state.keptCaches.clear();
     state.before.clear();
     campaign = campaignSwitch != 0;
-    if(!campaign)
+    if (!campaign)
     {
         return;
     }
-    for(const char* name : globalFiles)
+    for (const char* name : globalFiles)
     {
         state.before.pushBack(Lookup{za::String{name}, findNow(name)});
     }
@@ -341,28 +380,28 @@ extern "C" void VR_ModelsKeepDecide()
     lastKept = lastLoaded = lastChecks = 0;
     state.pakTimes.clear(); // (the new folders' paks: their times read again, once)
     int loaded = 0;
-    for(const auto& [mod, lookups] : state.sources)
+    for (const auto& [mod, lookups] : state.sources)
     {
-        if(mod->type == mod_alias && !mod->needload && mod->cache.data)
+        if (mod->type == mod_alias && !mod->needload && mod->cache.data)
         {
             ++loaded;
         }
     }
     lastLoaded = loaded;
-    if(!campaign)
+    if (!campaign)
     {
         lastWhy = "not a campaign switch (the game command: none kept)";
         return;
     }
-    if(qvr::vr_campaign_keep_models.value == 0.f)
+    if (qvr::vr_campaign_keep_models.value == 0.f)
     {
         lastWhy = "vr_campaign_keep_models 0";
         return;
     }
-    for(const Lookup& l : state.before)
+    for (const Lookup& l : state.before)
     {
         ++lastChecks;
-        if(!(findNow(l.name.cStr()) == l.file))
+        if (!(findNow(l.name.cStr()) == l.file))
         {
             lastWhy = "the palette or the colormap is another file: every model made again";
             return;
@@ -370,23 +409,23 @@ extern "C" void VR_ModelsKeepDecide()
     }
     const int listed = VR_FileCacheEnabled();
     VR_FileCacheEnable(1); // (each folder listed once for the lookups below, as in a map's load)
-    for(const auto& [mod, lookups] : state.sources)
+    for (const auto& [mod, lookups] : state.sources)
     {
-        if(mod->type != mod_alias || mod->needload || !mod->cache.data || lookups.empty())
+        if (mod->type != mod_alias || mod->needload || !mod->cache.data || lookups.empty())
         {
             continue;
         }
         bool same = true;
-        for(const Lookup& l : lookups)
+        for (const Lookup& l : lookups)
         {
             ++lastChecks;
-            if(!(findNow(l.name.cStr()) == l.file))
+            if (!(findNow(l.name.cStr()) == l.file))
             {
                 same = false;
                 break;
             }
         }
-        if(same)
+        if (same)
         {
             state.kept.insert(mod);
             state.keptCaches.insert(&mod->cache);
@@ -394,10 +433,13 @@ extern "C" void VR_ModelsKeepDecide()
     }
     VR_FileCacheEnable(listed);
     lastKept = static_cast<int>(state.kept.size());
-    lastMs = (Sys_DoubleTime() - t0) * 1000.0;
-    lastWhy = "";
-    Con_DPrintf("vr_model_keep: %d of %d alias models kept (their files the same; %d looked for again, %.1f ms)\n", lastKept,
-        lastLoaded, lastChecks, lastMs);
+    lastMs   = (Sys_DoubleTime() - t0) * 1000.0;
+    lastWhy  = "";
+    Con_DPrintf("vr_model_keep: %d of %d alias models kept (their files the same; %d looked for again, %.1f ms)\n",
+                lastKept,
+                lastLoaded,
+                lastChecks,
+                lastMs);
 }
 
 extern "C" int VR_ModelKept(const qmodel_t* mod)
@@ -425,20 +467,20 @@ extern "C" int VR_MapModelKept(const qmodel_t* mod)
 
 extern "C" int VR_MapModelsCheck()
 {
-    if(state.boxes.empty())
+    if (state.boxes.empty())
     {
         return 0;
     }
-    const double t0 = Sys_DoubleTime();
-    const bool on = qvr::vr_keep_item_boxes.value != 0.f;
-    bool same = on && filesNow() == boxesFiles;
-    for(za::SizeT i = 0; same && i < state.boxes.size(); ++i)
+    const double t0   = Sys_DoubleTime();
+    const bool   on   = qvr::vr_keep_item_boxes.value != 0.f;
+    bool         same = on && filesNow() == boxesFiles;
+    for (za::SizeT i = 0; same && i < state.boxes.size(); ++i)
     {
         same = !state.boxes[i]->needload && state.boxes[i]->type == mod_brush; // (Mod_ResetAll empties their slots)
     }
     boxCheckMs = (Sys_DoubleTime() - t0) * 1000.0;
-    boxKeeps = same ? static_cast<int>(state.boxes.size()) : 0;
-    if(!same)
+    boxKeeps   = same ? static_cast<int>(state.boxes.size()) : 0;
+    if (!same)
     {
         boxWhy = on ? "a file of theirs is found elsewhere now: loaded again" : "vr_keep_item_boxes 0";
         Con_DPrintf("vr_model_keep: the item boxes freed (%s)\n", boxWhy);
@@ -451,20 +493,20 @@ extern "C" int VR_MapModelsCheck()
 
 extern "C" int VR_MapModelsLoad()
 {
-    if(!state.boxes.empty() || qvr::vr_keep_item_boxes.value == 0.f)
+    if (!state.boxes.empty() || qvr::vr_keep_item_boxes.value == 0.f)
     {
         return 0;
     }
     const double t0 = Sys_DoubleTime();
-    boxesFiles = filesNow();
-    for(const char* name : itemBoxes)
+    boxesFiles      = filesNow();
+    for (const char* name : itemBoxes)
     {
-        if(!COM_FileExists(name, nullptr))
+        if (!COM_FileExists(name, nullptr))
         {
             continue;
         }
         qmodel_t* mod = Mod_ForName(name, false);
-        if(mod && mod->type == mod_brush)
+        if (mod && mod->type == mod_brush)
         {
             state.boxes.pushBack(mod);
         }
