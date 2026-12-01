@@ -13742,6 +13742,17 @@ server, alias submission in every scene, and (new) the spatial audio mix at 4.2-
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
 
+## Frame Generation's frame rate fixed; the DLSS 5 row removed (branch agent/fgperf, 2026-12-01)
+- His words: "Frame generation seems to make the FPS worse" and "remove the in-game DLSS5 stuff, I've tested it with
+  RenoDX + Reshade". 2x ran at ~10 real / ~19 shown frames a second (a ratchet in the present thread's beat held the
+  main thread); now 120 / 240 at a 120 cap, 180 / 360 uncapped on a 360 Hz screen. The FPS limit caps the drawn frames
+  (Reflex sets no limit with FG; the loop's wait does); the swapchain has its own D3D12 queue; the present thread waits
+  on a high-resolution timer; the FPS counter counts generated frames too. Table and causes: TEMPORAL.md 9b.5.
+- New: `vr_dlssfg_bench <frames>` (real/presented FPS, present and sleep times, present thread gaps; run -RealTime).
+- Removed (dlss5opt): the DLSS 5 Neural Rendering row, its status line, Debug > DLSS 5 Injector, vr_dlssnr.cpp/.hpp,
+  vr_flat_dlss_nr(_dir), dlss_nr_test.sh. TEMPORAL.md 9c stays as documentation (players: RenoDX + ReShade, DX12).
+- Tests: dlssfg_test.sh 4/0 (case 4 checks presented >= 1.8x real and real >= 80% of the cap), dlss_test.sh 4/0,
+  reflex_test.sh 3/0, menu paths 6 found 0 missing.
 ## Third-person body: the trunk with the walk, the free arm relaxed and swinging, crawling lying down (branch agent/tpbody, 2026-12-01)
 
 His words (2026-12-01, flat-screen feedback): 3. "While looking at the third person camera view, I noticed that the player's
@@ -13972,6 +13983,23 @@ default."
 - Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
   mouse looks down; a death-specific distance or pitch could follow if he wants one.
 
+## dlssgpl: qvr_dlss.dll without NVIDIA's NGX library (branch agent/dlssgpl, 2026-12-01)
+
+- His "Try 2 if possible": done. `qvr_dlss.dll` no longer links `nvsdk_ngx_d.lib` nor needs the SDK's headers: it
+  reads the driver's NGX core folder from `HKLM\SOFTWARE\NVIDIA Corporation\Global\NGXCore` (`FullPath`, must be inside
+  Windows' folder), loads `_nvngx.dll`, resolves its seven `NVSDK_NGX_D3D12_*` exports and sets the named parameters
+  the SDK's helpers would (`Quake/vr/dlss/qvr_ngx_abi.h`: our MIT declarations). TEMPORAL.md 3.3b has the reasoning.
+- Build: every x64 build now makes the module (ironwail.vcxproj's QvrDlssModule target no longer waits for
+  `C:\OHWorkspace\tools\DLSS`); the SDK is only needed for the test DLLs (`nvngx_dlss.dll`, `nvngx_dlssg.dll` copied
+  next to the exe, never shipped).
+- Packaging: `licenses/nvidia-dlss.txt` stays as a notice (no NVIDIA code in the module; where the runtime comes from;
+  trademarks). `package-quakevr.ps1` refuses a `qvr_dlss.dll` carrying the NGX library's strings (an old build);
+  `Misc/quakevr/dlss_module_check.py` (in package_dlss_test, check 4) reads the module's PE imports.
+- Tests: dlss_test 4/0 (DLAA, Quality 640x360, Ultra Performance), dlssfg_test 4/0 (2x, 119 of 120 generated, real-clock
+  pacing), reflex_test 3/0, package_dlss_test 16/0; after merging splitdlss (ABI 3, a feature per view, carried into
+  the new loader) split_upscale_test 94/0 and the DLSS tests again. Imports: ADVAPI32, KERNEL32, VCRUNTIME140, CRT.
+- Open: no Authenticode check of `_nvngx.dll` (catalog-signed: WinVerifyTrust on the file alone can't); the Installer's
+  C# comments still say the module "is built against" SDK 310.9.16 (now: the runtime it is tested with).
 ## The flat mantle's arms: forearms on the ledge, the body leant in, a slower push up (branch agent/mantleanim, 2026-12-01)
 
 His words (flat session 2026-12-01, item 6, attachment fb1201t_2_mantle.webp): "The mantling animation also causes the

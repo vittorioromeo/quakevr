@@ -470,6 +470,7 @@ unsigned VR_SceneColorFormat (unsigned format);	// GL_CreateFrameBuffers: the sc
 unsigned VR_SceneDepthFormat (unsigned format);	// GL_CreateFrameBuffers: the scene's depth/stencil format (the eyes' float one: vr_depth_float; flatscreen play's too)
 float VR_SceneTargetFactor (void);	// GL_CreateFrameBuffers: the scene targets' size over vid's (the window's: vr_flat_render_scale above 1; vr_stereo.cpp)
 float VR_FlatViewDivisor (void);	// SCR_UpdateScreen: the window's r_refdef.scale, 1 / vr_flat_render_scale (vr_upscale.cpp)
+int VR_FrameGenShownPerReal (void);	// SCR_DrawFPS: frames shown per drawn one (frame generation's multiplier while it generates, else 1)
 void VR_FrameGenHudless (void);	// SCR_UpdateScreen, after the 3D view, before the 2D pass: frame generation's HUD-less copy (vr_dlssfg.cpp)
 int VR_DlssDrawn (void);	// R_SceneDrawnSize: 1 when flat DLSS wrote this frame's view back at its full size (vr_dlss.cpp)
 int VR_FlatUpscaling (int srcw, int srch, int w, int h);	// R_WarpScaleView: 1 when the window's view is resampled by vr_flat_upscale (Bilinear, FSR, NIS)

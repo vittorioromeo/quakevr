@@ -1120,7 +1120,7 @@ static void SCR_DrawFPS (void)
 	// update value every 3/4 second
 	if (elapsed_time > 0.75)
 	{
-		lastfps = frames / elapsed_time;
+		lastfps = frames * VR_FrameGenShownPerReal () / elapsed_time; // QVR: frame generation's frames counted too (vr/vr_dlssfg.cpp)
 		oldtime = realtime;
 		oldframecount = r_framecount;
 	}

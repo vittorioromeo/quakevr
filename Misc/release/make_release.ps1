@@ -1034,8 +1034,8 @@ if ($idFiles.Count) { throw "QuakeVR.zip has id Software's files: $($idFiles -jo
 # NVIDIA's DLSS runtime never ships (Setup downloads it from NVIDIA: Installer/README.md, "NVIDIA DLSS"); our module does.
 $nvidiaFiles = @($entries | Where-Object { $_ -match '(^|/)nvngx[^/]*\.dll$' })
 if ($nvidiaFiles.Count) { throw "QuakeVR.zip has NVIDIA's DLSS files (never shipped; Setup downloads them): $($nvidiaFiles -join ', ')" }
-$dlssModule = if ($entries -contains "qvr_dlss.dll") { "qvr_dlss.dll shipped" } else { "NO qvr_dlss.dll (built without the DLSS SDK)" }
-if ($entries -notcontains "qvr_dlss.dll") { Write-Warning "QuakeVR.zip has no qvr_dlss.dll: DLSS will be unavailable (build with NVIDIA's DLSS SDK: DLSS_SDK_DIR)" }
+$dlssModule = if ($entries -contains "qvr_dlss.dll") { "qvr_dlss.dll shipped" } else { "NO qvr_dlss.dll (not built)" }
+if ($entries -notcontains "qvr_dlss.dll") { Write-Warning "QuakeVR.zip has no qvr_dlss.dll: DLSS will be unavailable (every x64 engine build makes it: rebuild)" }
 $pdbs = @($entries | Where-Object { $_ -like "*.pdb" })
 Say "$($entries.Count) files, exactly the allowlist; no id files; no nvngx_*.dll, $dlssModule; PDBs: $($pdbs -join ', ') (ironwail.pdb ships on purpose: crash reports name functions with it)"
 
