@@ -14706,3 +14706,22 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
   `Cosh`, `Frexp`, `Ldexp`, `Nextafter`, `Rint`, `Trunc`); 206 files remain. `zancle.vcxproj` regenerated.
 - `external/zancle/README.md` and ZANCLE_REPORT.md name `master`; archive/ is history and keeps the old branch names.
 - Checks: Windows Release and Android builds clean, 0 warnings; `vr_jobs_test` 15/0 and an e1m1 smoke.
+## iwmove2: batch B2 (console/input/view) isolated and marked (branch agent/iwmove2, 2026-12-01)
+
+- IRONWAIL_ISOLATION.md's five steps on B2 (console.c/h, keys.c/h, in_sdl.c, input.h, sbar.c/h, view.c/h, cl_input.c,
+  chase.c): every hunk vs base `1eabd0df` marked (35% before, 100% now), `iw_diff.py --check --strict` has no line for
+  them; the batch's diff +3353/-927 became +2275/-929.
+- Moved verbatim to `Quake/vr/iw/` (included at the same place; `scratch`-checked: each block a run of origin/next's
+  lines): console_mod_state, console_layout, console_ui, console_notifylines, console_reflow, console_logbuf,
+  console_notifyview, console_shapes, console_drawbar, console_view, console_logrun; in_sdl_extrapads,
+  in_sdl_mockpads, in_sdl_joinscreen, in_sdl_padpoll, in_sdl_mockkey; sbar_flathud; view_setupview;
+  cl_input_releasebuttons. The seat_state allowlist keys of the moved log state (log_buf, log_len, log_flushed,
+  log_lock, log_run_fd, log_run_ready) now name `Quake/vr/iw/console_logbuf.c`.
+- No code change: the 12 files with their iw blocks expanded equal origin/next once comments and whitespace are
+  stripped. The `// seat-shared:` notes in these files became `// QVR: seat-shared:` (the seat_state check still finds
+  them). Class d: only 3 whitespace hunks were pure churn (reverted); the rest are splitscreen renames, textedit,
+  consolemod and the C++ headers' `extern "C"`, all needed: marked. view.c's `const` on cshift_water/slime/lava stays
+  (the seat_state check wants it).
+- Tests: con_view test 31/0, targeted baseline (settings_page, changelevel_signon, xr_runtime) green, smoke e1m1.
+  vr_seat_test 68/2 ("seat 3 has none of flat play's / the hands' parts made"): the code is identical to origin/next,
+  so not this branch's; ROUND26 last recorded 70/0.
