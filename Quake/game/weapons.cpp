@@ -8827,6 +8827,15 @@ void ImpulseCommands ()
 		game::self ().set (&qfields::impulse, 0.0f);
 		return;
 	}
+	// kickstomp: impulse 114, the kick looking almost straight down: a stomp (vr_melee_bash.cpp VR_FlatStomp; sent by
+	// vr_flatkick.cpp as the foot comes down)
+	if (E(G->self)->impulse == 114.0f && qc::VR_FlatPlay(G->self))
+	{
+		qc::VR_FlatReload_ProcCancelAll(qstr::a_quick_melee_a_shove);
+		qc::VR_FlatStomp();
+		game::self ().set (&qfields::impulse, 0.0f);
+		return;
+	}
 	// sweepkick: impulse 113, the crouched leg sweep starts (vr_flatlegsweep.cpp gameStart: its stamina, its arc swept on the
 	// server's clock; sent by the drawn sweep as its foot reaches the arc)
 	if (E(G->self)->impulse == 113.0f && qc::VR_FlatPlay(G->self))

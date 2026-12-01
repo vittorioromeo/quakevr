@@ -154,6 +154,8 @@ struct Kick
     // kept off the drawn origin (the leg's way holds to the body as it rises and falls, not to the world's height at the press).
     bool jump{false};
     float aimRel{0.f};
+    bool stomp{false};      // kickstomp: looking down past vr_flat_kick_stomp_pitch at the press: the foot down, not out
+                            // (aimRel then the stomp's height off his origin: his floor, or the body stomped)
     // Each leg's pose on the ground (off the hip, on the view's level frame: forward, left, up; the knee's way likewise), what
     // the kicking leg starts from and goes back to in the air instead of the jump's tucked legs.
     glm::vec3 restOff[2]{glm::vec3{0.f}, glm::vec3{0.f}};
@@ -237,18 +239,33 @@ struct Kick
 void aimAtPress(Kick& k)
 {
     k.aimFound = false;
+    k.aimRel = k.stomp ? -24.f : 0.f; // (kickstomp, a client of another server: the standing hull's bottom)
     if(!sv.active)
     {
         return;
     }
     const progs::ServerVm vm;
-    if(const edict_t* p = progs::localPlayer())
+    if(const edict_t* p = progs::localPlayer(); p && k.stomp)
+    {
+        // (kickstomp: the foot comes down on the body stomped, else on his floor.)
+        const Stomp s = stompAim(p, cl.viewangles[YAW]);
+        k.aimFound = s.found;
+        k.aimZ = s.at.z;
+        k.aimRel = s.at.z - p->v.origin[2];
+    }
+    else if(p)
     {
         const Aim a = torsoAim(p, cl.viewangles[YAW], cl.viewangles[PITCH]);
         k.aimFound = true;
         k.aimZ = a.z;
         k.aimRel = a.z - p->v.origin[2]; // (off his origin on the server: the drawn one trails it by a frame's rise in a jump)
     }
+}
+
+// kickstomp: the share of the kick's trunk lean and view move the running kick makes (a stomp's vr_flat_kick_stomp_body).
+[[nodiscard]] float bodyShare()
+{
+    return st().stomp ? za::clamp(vr_flat_kick_stomp_body.value, 0.f, 1.f) : 1.f;
 }
 
 // The kick at or past its full extension (its impact's time).
@@ -1493,6 +1510,7 @@ void init()
     jumpTestInit(); // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
     disarmTestInit(); // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
     tiltTestInit(); // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
+    stompTestInit(); // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
 }
 
 void press(const char* from)
@@ -1542,11 +1560,12 @@ void press(const char* from)
     k.extended = false;
     k.posedSeen = false;
     k.jump = !cl.onground; // (jumpkick: pressed in the air; the whole kick a jumping one)
+    k.stomp = !k.jump && stompWanted(cl.viewangles[PITCH]); // (kickstomp: looking almost straight down)
     aimAtPress(k);
     if(vr_flatplay_debug.value)
     {
         Con_Printf("flatkick (%s): the %s leg, aim %s %.1f%s\n", from, k.side ? "right" : "left", k.aimFound ? "at" : "none", k.aimZ,
-            k.jump ? ", jumping" : "");
+            k.jump ? ", jumping" : k.stomp ? ", a stomp" : "");
     }
 }
 
@@ -1558,6 +1577,7 @@ void frame(bool on)
     jumpTestFrame();
     disarmTestFrame();
     tiltTestFrame();
+    stompTestFrame();
     Kick& k = st();
     if(!on)
     {
@@ -1574,7 +1594,12 @@ void frame(bool on)
     if(!k.sent && t >= w.impact())
     {
         k.sent = true;
-        Cbuf_InsertText("impulse 19\n"); // (the game's VR_FlatKick: weapons.cpp's impulses)
+        // (the game's VR_FlatKick, a stomp's VR_FlatStomp: weapons.cpp's impulses)
+        Cbuf_InsertText(k.stomp ? "impulse 114\n" : "impulse 19\n");
+        if(vr_flatplay_debug.value)
+        {
+            Con_Printf("flatkick: the game told (impulse %d) at %.3f s\n", k.stomp ? 114 : 19, t);
+        }
     }
     if(t >= za::max(w.total(), w.impact() + za::clamp(vr_flat_kick_cam_settle.value, 0.02f, 1.f)))
     {
@@ -1647,9 +1672,24 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
     const float shinAt = rise - glm::radians(za::clamp(vr_flat_kick_chamber_fold.value, 30.f, 170.f));
     const glm::vec3 thighDir = fwd * za::cos(rise) + kickUp * za::sin(rise);
     const glm::vec3 chamber = hip + thighDir * thigh + (fwd * za::cos(shinAt) + kickUp * za::sin(shinAt)) * shin + out;
+    const float most = za::clamp(vr_flat_kick_stretch.value, 1.f, 1.5f);
+    if(k.stomp)
+    {
+        // kickstomp: from the chamber the foot comes down onto the spot vr_flat_kick_stomp_ahead ahead, at the floor or the
+        // body stomped (aimRel off the drawn origin) vr_flat_kick_stomp_foot_up over it; the knee stays forward.
+        const glm::vec3 base = drawnOrigin();
+        const glm::vec3 spot{base.x, base.y, base.z + k.aimRel + za::clamp(vr_flat_kick_stomp_foot_up.value, -8.f, 32.f)};
+        const glm::vec3 down = spot + fwd * za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f) + out;
+        target = glm::mix(target, glm::mix(chamber, down, p.e), p.c);
+        kneeDir = glm::normalize(glm::mix(kneeDir, glm::normalize(glm::mix(thighDir, fwd, p.e)), p.c));
+        stretch = za::clamp(glm::length(target - hip) / (length * straightShare), 1.f, most);
+        k.pathSeen = true;
+        k.hipOff = hip - base;
+        k.extOff = down - base;
+        return true;
+    }
     // Out: the leg reaching vr_flat_kick_reach of its length (over 1: stretched, within vr_flat_kick_stretch) to the
     // torso height it goes for, vr_flat_kick_aim_up over it.
-    const float most = za::clamp(vr_flat_kick_stretch.value, 1.f, 1.5f);
     const float r = length * za::min(za::clamp(vr_flat_kick_reach.value, 0.5f, 1.5f), most * straightShare);
     // (jumpkick: the aim's height off the drawn origin as at the press: the same on the ground, held to the body in a jump.)
     const float wantZ = (k.aimFound ? drawnOrigin().z + k.aimRel : hip.z + length * za::clamp(vr_flat_kick_height.value, -0.5f, 1.f)) +
@@ -1781,6 +1821,11 @@ float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes)
     // The sole to the target: the toes up off the shin (vr_flat_kick_toes_up: 0 along it, 1 straight up).
     const float up = za::clamp(vr_flat_kick_toes_up.value, 0.f, 1.f);
     toes = glm::normalize(shinDir * (1.f - up) + kickUp * up + glm::vec3{0.f, 0.f, 1e-3f});
+    if(k.stomp)
+    {
+        // (kickstomp: the sole down onto what it stomps, the toes ahead.)
+        toes = levelFwdOf(cl.viewangles[YAW]);
+    }
     return za::clamp(0.4f * p.c + 0.6f * p.e, 0.f, 1.f);
 }
 
@@ -1811,6 +1856,18 @@ float shotTime(int i)
     return at[za::clamp(i, 0, shotCount - 1)];
 }
 
+bool stompWanted(float pitch)
+{
+    return za::clamp(vr_flat_kick_stomp_pitch.value, 0.f, 90.f) < 90.f &&
+           geom::yawDelta(pitch, 0.f) >= za::clamp(vr_flat_kick_stomp_pitch.value, 0.f, 90.f);
+}
+
+bool stomping()
+{
+    const Kick& k = st();
+    return k.running && k.stomp;
+}
+
 bool jumping()
 {
     const Kick& k = st();
@@ -1831,7 +1888,7 @@ bool posed(Posed& out)
 float torsoLean()
 {
     // (His words: in the chamber "slightly tilt my torso back", on the extension "tilt my torso back even further".)
-    return -phase().body(za::clamp(vr_flat_kick_lean_chamber.value, -45.f, 45.f), za::clamp(vr_flat_kick_lean.value, -45.f, 45.f));
+    return -bodyShare() * phase().body(za::clamp(vr_flat_kick_lean_chamber.value, -45.f, 45.f), za::clamp(vr_flat_kick_lean.value, -45.f, 45.f));
 }
 
 void view(float yaw, glm::vec3& angles, glm::vec3& shift)
@@ -1842,7 +1899,7 @@ void view(float yaw, glm::vec3& angles, glm::vec3& shift)
         return;
     }
     // A small move with the chamber, the snap with the extension, the jolt on the impact.
-    const float follow = za::clamp(vr_flat_kick_cam_follow.value, 0.f, 2.f);
+    const float follow = za::clamp(vr_flat_kick_cam_follow.value, 0.f, 2.f) * bodyShare(); // (kickstomp: a stomp's share)
     const float rollSide = st().side == 1 ? 1.f : -1.f;
     const float pitch = p.body(za::clamp(vr_flat_kick_cam_chamber_pitch.value, -20.f, 20.f), za::clamp(vr_flat_kick_cam_pitch.value, -20.f, 20.f));
     const float back = p.body(za::clamp(vr_flat_kick_cam_chamber_back.value, -16.f, 16.f), za::clamp(vr_flat_kick_cam_back.value, -16.f, 16.f));
