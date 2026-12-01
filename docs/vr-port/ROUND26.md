@@ -14687,3 +14687,8 @@ front kick. Make this tunable."
   orbit camera) is never met low (the test keeps his eyes on it till the kick).
 - Tests: vr_flat_kick_tilt_test 12/0, vr_flat_kick_test 14/0, vr_flat_kick_aim_test 4/0, vr_flat_kick_jump_test 8/0,
   vr_flat_kick_hit_test 17/0, vr_flat_kick_disarm_test 40/0, tunables_test 13/0. Scene `flatkick_tilt`.
+
+## iwaudit: the Ironwail diff audited, isolation planned (2026-12-01)
+
+- `Misc/quakevr/iw_diff.py` (0.4 s): per Ironwail file lines, hunks, marked hunks, hunk classes a/b/c/d; `--batches`, `--md N`, `--check [--strict]` (off by default). Plan, one marker convention (`// QVR: why`, `// QVR BEGIN: why` / `// QVR END`) and the 9 batches: `IRONWAIL_ISOLATION.md`.
+- Totals vs base `1eabd0df`: 151 of 179 files touched, +28277/-7107, 4235 hunks, 58% marked (70% of lines), 1757 unmarked (123 include-only); the includes rounds split quakedef.h into 25 new headers and rewrote 54 files' include lists. No source edits.
