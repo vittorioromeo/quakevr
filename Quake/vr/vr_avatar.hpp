@@ -370,6 +370,7 @@ struct GaitNow
     float forward{1.f};    // the walk's way along the body's facing: 1 forwards, -1 backwards, 0 sideways
     float crawlPhase{0.f}; // radians, lying down: the crawl's cycle: the left leg drawn up at 0, the right at pi
     float crawl{0.f};      // 0 .. 1: how far it crawls (eased; lying down and moving)
+    float crawling{0.f};   // crawl2: the same whatever vr_flat_crawl draws (VR's too): the crawl's slides (vr_playersteps.cpp)
 };
 [[nodiscard]] GaitNow ownGait();
 // Player `player`'s body's climbing as posed this frame or the last (0 .. 1: the hanging trunk's and the feet's weight),

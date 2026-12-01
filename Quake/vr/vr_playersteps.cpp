@@ -45,6 +45,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "vr_api_host.h"
+#include "vr_hull.hpp"
+#include "Zancle/Math/Fmod.hpp"
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -62,6 +64,12 @@ constexpr float stepAtten = 1.f;    // ATTN_NORM
 constexpr float soleLift = 6.f;     // units: the sound this far over the floor (as the enemies': not in it, for occlusion)
 constexpr double mergeGap = 0.12;   // s: two steps closer than this, from the two sources, are one
 constexpr float roomEase = 0.3f;    // s: the pace a room move is judged by, smoothed (a head's quick move isn't a walk)
+// crawl2: the crawl's slides (our own soft scrapes, as vr_physsound.cpp's soft surfaces').
+constexpr const char* slideSounds[] = {"vr/phys/scrape_soft1.wav", "vr/phys/scrape_soft2.wav", "vr/phys/scrape_soft3.wav",
+                                       "vr/phys/scrape_soft4.wav"};
+constexpr int slideSoundCount = static_cast<int>(sizeof(slideSounds) / sizeof(slideSounds[0]));
+constexpr float halfTurn = 3.14159265f;
+constexpr float fullTurn = 2.f * halfTurn;
 
 // vr_body_step_report's numbers since its last call.
 struct Report
@@ -85,6 +93,9 @@ struct Report
     int errCount{0};
     float lowest[2]{1e9f, 1e9f}; // the ankle's height, each foot
     float plantedMost{0.f};      // ... the most a planted foot stood over its lowest
+    int slides[2]{0, 0};         // crawl2: the crawl's slides heard, each side's push
+    double crawlTurns{0.0};      // ... the crawl's cycle travelled, in half turns (a push each)
+    float slideLate{0.f};        // ... degrees: the most a slide came past its phase
 };
 
 struct State
@@ -102,6 +113,8 @@ struct State
     double soundAt[2]{-1.0, -1.0}; // each foot's last sound, until its contact is seen
     float lastAlong[2]{0.f, 0.f};  // the drawn foot along the walk, from its hip
     bool coming[2]{false, false};  // ... and it is swinging forward
+    int crawlHalf{-1};             // crawl2: the crawl's half (its push) last frame, past vr_footstep_crawl_phase; -1 not crawling
+    float crawlPhase{0.f};         // ... and its cycle
     Report report;
     testkit::Tally tally;
 };
@@ -156,6 +169,45 @@ void playStep(const avatar::Skeleton& k, int side, float volume)
     vec3_t org{at.x, at.y, at.z};
     // (World, not the player: the view entity's sounds aren't placed. Any free channel, as the old one's.)
     S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch());
+}
+
+// crawl2 (his words 2026-12-01: "crawling shouldn't make footstep sounds, but sliding sounds synchronized with the
+// animation. Also check that VR doesn't make footstep sounds while crawling"): lying down and moving, no steps (none are
+// counted lying down: vr_avatar_legs.cpp; the old trigger is silent: oldStepSilent) but a soft slide as each side pushes:
+// the crawl's cycle (avatar::GaitNow, VR's too) draws up the left leg (the right hand reaching) at 0, the right at pi; a
+// slide vr_footstep_crawl_phase degrees into each half, from that leg, at vr_footstep_crawl_vol (times the steps' volume).
+void crawlSlides(const avatar::Skeleton& k)
+{
+    const avatar::GaitNow g = avatar::ownGait();
+    if(g.crawling < 0.5f || inDeepWater())
+    {
+        state.crawlHalf = -1;
+        return;
+    }
+    const float delay = za::clamp(vr_footstep_crawl_phase.value, 0.f, 180.f) * (halfTurn / 180.f);
+    const float shifted = za::fmod(g.crawlPhase - delay + 2.f * fullTurn, fullTurn);
+    const int half = shifted < halfTurn ? 0 : 1;
+    Report& r = state.report;
+    if(state.crawlHalf >= 0)
+    {
+        r.crawlTurns += za::fmod(g.crawlPhase - state.crawlPhase + fullTurn, fullTurn) / halfTurn;
+    }
+    if(state.crawlHalf >= 0 && half != state.crawlHalf)
+    {
+        const float volume = za::clamp(vr_footstep_crawl_vol.value * vr_footstep_player_volume.value, 0.f, 1.f);
+        if(volume > 0.f)
+        {
+            const float t = vrand::xorshift01(state.pick);
+            sfx_t* sfx = S_PrecacheSound(slideSounds[za::min(slideSoundCount - 1, static_cast<int>(t * slideSoundCount))]);
+            const glm::vec3 at = 0.5f * (k.hip[half] + k.ankle[half]);
+            vec3_t org{at.x, at.y, za::min(at.z, k.ankle[half].z + soleLift - k.sole[half])};
+            S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch());
+            r.slides[half]++;
+            r.slideLate = za::max(r.slideLate, (shifted - static_cast<float>(half) * halfTurn) * (180.f / halfTurn));
+        }
+    }
+    state.crawlHalf = half;
+    state.crawlPhase = g.crawlPhase;
 }
 
 // What the report wants of each pose: the time, the ground covered, and when each drawn foot actually comes down (the
@@ -239,6 +291,12 @@ void report_f()
         r.frames > 0 ? r.apartSum / r.frames / m2w : 0.0, r.sounds,
         r.merged, r.standing, volume, r.sounds > 0 ? r.volumeLeast : 0.f, r.volumeMost, r.oldPlayed, r.oldSilent, r.errCount > 0 ? 1000.0 * r.errSum / r.errCount : 0.0, 1000.0 * r.errMost,
         r.errCount);
+    const int slides = r.slides[0] + r.slides[1];
+    if(slides > 0 || r.crawlTurns > 0.0)
+    {
+        Con_Printf("playersteps %s: crawl: slides L %d R %d over %.2f pushes of the cycle, the latest %.1f deg past its phase\n",
+            label, r.slides[0], r.slides[1], r.crawlTurns, r.slideLate);
+    }
     if(Cmd_Argc() > 2)
     {
         const char* expect = Cmd_Argv(2);
@@ -247,6 +305,11 @@ void report_f()
                         : !ZA_STRCMP(expect, "louder") ? heard && volume > 2.0 * state.lastVolume
                         : !ZA_STRCMP(expect, "quiet")  ? r.standing >= 1 && r.sounds == 0 && r.oldPlayed == 0
                         : !ZA_STRCMP(expect, "silent") ? r.sounds == 0 && r.oldPlayed == 0
+                        // crawl2: crawling: no step counted or heard, a slide on every push of the cycle (one either way
+                        // for where the window cut it), each side's, within 15 degrees of its phase
+                        : !ZA_STRCMP(expect, "crawl") ? steps == 0 && r.sounds == 0 && r.oldPlayed == 0 && slides >= 1 &&
+                                                            (r.crawlTurns < 2.0 || (r.slides[0] >= 1 && r.slides[1] >= 1)) &&
+                                                            za::abs(slides - r.crawlTurns) <= 1.0 && r.slideLate < 15.f
                         : !ZA_STRCMP(expect, "spaced") ? r.sounds >= 1 && r.sounds * vr_footstep_player_adjust_gap.value <= r.time + vr_footstep_player_adjust_gap.value && r.oldPlayed == 0
                                                     : r.sounds == 0 && r.oldPlayed > 0;
         state.tally.check(ok, "playersteps_test", label);
@@ -306,6 +369,7 @@ void frame(const avatar::Skeleton& k)
         state.soundAt[side] = now;
         r.sounds++;
     }
+    crawlSlides(k);
     if(state.armed)
     {
         measure(k, walk, now);
@@ -316,6 +380,15 @@ bool oldStepSilent(int ent)
 {
     // Never play dry-land footsteps while underwater (waterlevel >= 2), even if touching the bottom (local, remote, or bot).
     if(qcvm && ent > 0 && ent < qcvm->num_edicts && EDICT_NUM(ent)->v.waterlevel >= 2.f)
+    {
+        if(ent == cl.viewentity && cls.state == ca_connected)
+        {
+            state.report.oldSilent++;
+        }
+        return true;
+    }
+    // crawl2: lying down, never a step (anyone's: the server's own sound, so multiplayer's too); the local crawl slides.
+    if(qcvm && ent > 0 && ent < qcvm->num_edicts && hull::hasLyingBox(EDICT_NUM(ent)))
     {
         if(ent == cl.viewentity && cls.state == ca_connected)
         {
