@@ -1456,6 +1456,7 @@ void makeDetails()
     else if (t->stale)
     {
         wrapInto(details,
+                 // NOLINTNEXTLINE(clang-analyzer-core.NonNullParamChecker): status: set for every stale take
                  "Relabelled since its evaluation: as " + t->status->label + " it was " + t->status->verdict +
                      (t->status->reason.empty() ? "" : " (" + t->status->reason + ")") + ". Re-evaluate it.");
     }

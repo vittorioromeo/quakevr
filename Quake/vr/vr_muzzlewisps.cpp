@@ -345,6 +345,7 @@ int build(HandWisps& h, Strand& s, int barrel, const ribbons::View& view, za::Ve
     int             drawn  = 0;
     const auto      flush  = [&]()
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         if (points.size() >= 2)
         {
             drawn += ribbons::append(out, view, {points.data(), points.size()}, 3);
@@ -357,6 +358,7 @@ int build(HandWisps& h, Strand& s, int barrel, const ribbons::View& view, za::Ve
         const float widen = 1.f + spread * a;
         const float alpha = amount * strength * glm::smoothstep(0.f, kEmerge, age) * za::pow(1.f - a, 1.5f) /
                             (0.4f + 0.6f * widen);
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         points.pushBack(ribbons::Point{pos, halfWidth * widen, glm::vec4{colour, za::min(alpha, most)}});
     };
     points.clear();

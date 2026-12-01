@@ -507,11 +507,13 @@ struct SampleRange
     const za::SizeT firstOfThis = out.size();
     const auto      done        = [&]
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         shape.sampleCount = out.size() - firstOfThis;
         return SampleRange{out.data() + firstOfThis, shape.sampleCount};
     };
     const auto add = [&](const glm::vec3& p, float spacing)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         if (out.size() - firstOfThis >= maxSamples)
         {
             return;
@@ -825,6 +827,7 @@ void findBodies(edict_t* ent, const glm::vec3& com, float reach)
         const glm::vec3 lo = vec(e->v.absmin), hi = vec(e->v.absmax);
         if (glm::distance(com, (lo + hi) * 0.5f) <= reach + glm::distance(lo, hi) * 0.5f + limbs && hitmodel::target(e))
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
             out.pushBack(NUM_FOR_EDICT(e));
         }
     });
@@ -1722,6 +1725,7 @@ bool beforeStep(edict_t* ent, const glm::vec3& com, const glm::vec3& vel, const 
     {
         for (za::SizeT i = 0; i < samples.size(); i++)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
             const glm::vec3 at  = origin + axes * drawn[i];
             const glm::vec3 to  = com + move + turn * (at - com);
             const float     len = glm::length(to - at);

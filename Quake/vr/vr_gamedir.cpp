@@ -155,6 +155,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     const auto integer = [&](za::SizeT pos) -> za::I32
     {
         za::I32 value = 0;
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         if (pos <= bytes.size() && bytes.size() - pos >= 4)
         {
             ZA_MEMCPY(&value, bytes.data() + pos, 4);

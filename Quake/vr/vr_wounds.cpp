@@ -682,6 +682,7 @@ void paintModel(entity_t* e, int n, const float* splats, int side)
 [[nodiscard]] bool readsAsGun(const entity_t* part, const entity_t* gun)
 {
     const int w = skinCols(gun->model);
+    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): callers pass live entities
     return w > 0 && skinCols(part->model) == w && skinRows(part->model) >= skinRows(gun->model);
 }
 
@@ -1512,6 +1513,7 @@ void wound(const Target& t, const Event& ev)
         }
         if (vr_wounds_debug.value)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
             Con_Printf("wounds: kind %d on %s (layer %d): %s at %.1f %.1f %.1f r %.1f\n",
                        kind,
                        t.ent->model->name,

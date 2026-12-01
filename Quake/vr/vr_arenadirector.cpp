@@ -1614,6 +1614,7 @@ void test_f()
                 planOne(w);
                 hashes[w]       = planHash();
                 const Block& th = themeBlock(run.theme);
+                // NOLINTNEXTLINE(clang-analyzer-core.BitwiseShift): themes are 0..count-1 (themeBlock's index)
                 themes |= 1 << run.theme;
                 if (w > 1 && run.theme != 0 && run.theme == run.themeOf[w - 1])
                 {

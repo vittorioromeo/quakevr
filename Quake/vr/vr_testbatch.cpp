@@ -99,6 +99,7 @@ void CvarSnapshot::takeAll()
     // the cases after it in the same game.
     for (const za::Span<cvar_t> table : standInTables())
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): a span over a static table
         for (cvar_t& var : table)
         {
             take(&var);

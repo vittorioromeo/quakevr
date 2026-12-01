@@ -131,6 +131,7 @@ void info_f();
     const unsigned char* bytes = static_cast<const unsigned char*>(p);
     for (za::SizeT i = 0; i < n; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): hashes bytes the caller filled (the analyzer loses them through the cast)
         h = (h ^ bytes[i]) * 1099511628211ull;
     }
     return h;

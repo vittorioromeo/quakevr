@@ -382,6 +382,7 @@ void buildQcLoops()
         for (const int ref : refs)
         {
             Cycle c;
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
             if (models.empty() || !cycleOf(vm, ref, chain, c))
             {
                 continue;

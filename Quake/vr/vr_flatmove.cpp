@@ -594,6 +594,7 @@ void slideTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -838,6 +839,7 @@ void slideHitTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -990,6 +992,7 @@ void roughTestFrame()
     const double    inPhase = now - t.phaseAt;
     const auto      next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -1238,6 +1241,7 @@ void rampTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -1250,6 +1254,7 @@ void rampTestFrame()
     {
         Cbuf_InsertText("-forward\n-flatcrouch\n");
         flatplay::traceBody(false);
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.run++;
         t.n = t.air = 0;
         next(t.run < rampRunCount ? 1 : 99);
@@ -1486,6 +1491,7 @@ void leanTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -1720,6 +1726,7 @@ void leanMouseTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -1853,6 +1860,7 @@ void proneTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -2087,6 +2095,7 @@ void proneDualTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -2316,6 +2325,7 @@ void mantleTestFrame()
     const double now  = qcvm->time;
     const auto   next = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -2896,6 +2906,7 @@ void ladderTestFrame()
     const double now  = qcvm->time;
     const auto   next = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -3275,6 +3286,7 @@ void rungTestFrame()
     const double now  = qcvm->time;
     const auto   next = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -3282,6 +3294,7 @@ void rungTestFrame()
     const auto end = [&]()
     {
         Cbuf_InsertText("-forward\nvr_climb_rung_grip 1\n");
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         t.tally.verdict(rungTestName);
         t = RungTest{};
     };

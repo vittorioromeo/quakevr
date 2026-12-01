@@ -2633,6 +2633,7 @@ void idleTestFrame()
     t.total++;
     const auto next = [&](int stage)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.stage   = stage;
         t.frames  = 0;
         t.redrawn = t.traces = t.queued = t.culled = 0;

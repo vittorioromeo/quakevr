@@ -44,6 +44,7 @@ using retro::Category;
 [[nodiscard]] const char* fileOf(const char* name)
 {
     const char* f = name;
+    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): callers pass a name
     for (const char* p = name; *p; p++)
     {
         if (*p == '/')

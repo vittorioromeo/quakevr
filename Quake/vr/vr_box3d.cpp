@@ -314,6 +314,7 @@ namespace
 // Weapons (thrown, dropped, or a map's weapon pickup) and keys: hard, detailed shapes.
 [[nodiscard]] bool isWeaponLike(edict_t* ent)
 {
+    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): callers pass a live edict
     const char* name = PR_GetString(ent->v.classname);
     return !ZA_STRCMP(name, "thrown_weapon") || !ZA_STRNCMP(name, "weapon_", 7) || !ZA_STRNCMP(name, "item_key", 8);
 }

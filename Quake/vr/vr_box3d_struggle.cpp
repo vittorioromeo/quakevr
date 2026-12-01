@@ -458,6 +458,7 @@ void struggleStatus_f()
             // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the array's bytes
             for (za::SizeT i = 0; i < sizeof(v); i++)
             {
+                // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): hashes bytes the caller filled
                 h = (h ^ bytes[i]) * 1099511628211ull;
             }
         }

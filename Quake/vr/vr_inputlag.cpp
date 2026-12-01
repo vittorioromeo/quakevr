@@ -329,6 +329,7 @@ void measure()
                                      sv_maxspeed.value);
         if (speed > 50.f)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): p: the local player, checked above
             const float moveYaw = ZA_MATH_ATAN2F(p->v.velocity[1], p->v.velocity[0]) * 180.f /
                                   static_cast<float>(za::piDouble);
             mark(StageAlong, za::fabs(geom::yawDelta(moveYaw, cl.viewangles[YAW])) < 5.f);

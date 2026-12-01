@@ -1128,6 +1128,7 @@ __declspec(noinline) bool reportHere(const char* what, DWORD64 startPc, bool dia
     #endif
     ep.ExceptionRecord = &er;
     ep.ContextRecord   = &ctx;
+    // NOLINTNEXTLINE(clang-analyzer-core.StackAddressEscape): the reporter uses it while this thread waits (the crash path; the process ends after)
     return requestReport(&ep, what, startPc, dialog, dialogTitle);
 }
 
@@ -1219,6 +1220,7 @@ extern "C" __declspec(noinline) void VR_FatalError(const char* message)
     char what[1100];
     snprintf(what, sizeof(what), "Sys_Error (not on the main thread): %s", message);
     reportHere(what, QVR_CALLER, true, L"Quake VR: UNLEASHED - Error");
+    // NOLINTNEXTLINE(clang-analyzer-core.StackAddressEscape): the reporter uses it while this thread waits (the crash path; the process ends after)
     TerminateProcess(GetCurrentProcess(), 1);
 }
 

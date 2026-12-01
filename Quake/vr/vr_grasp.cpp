@@ -645,7 +645,8 @@ void solveFinger(const Context& ctx, int finger, bool settle, const FingerStop* 
     {
         float           s[3]{out.stop[0], out.stop[1], out.stop[2]};
         constexpr float weight[3] = {1.2f, 1.f, 0.8f};
-        const auto      value = [&](const float* v) { return weight[0] * v[0] + weight[1] * v[1] + weight[2] * v[2]; };
+        // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): v: one of the three filled arrays
+        const auto value = [&](const float* v) { return weight[0] * v[0] + weight[1] * v[1] + weight[2] * v[2]; };
         for (const float delta : {0.3f, 0.15f})
         {
             for (int pass = 0; pass < 2; pass++)

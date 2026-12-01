@@ -457,6 +457,7 @@ void testFrame()
     const bool   ground  = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frame   = 0;

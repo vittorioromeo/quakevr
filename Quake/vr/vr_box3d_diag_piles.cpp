@@ -446,6 +446,7 @@ void blast_f()
     dfunction_t*          fn = nullptr;
     for (int i = 1; i < qcvm->progs->numfunctions && !fn; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): qcvm is bound here (the test runs on the server's VM)
         if (!ZA_STRCMP(PR_GetString(qcvm->functions[i].s_name), "T_RadiusDamage"))
         {
             fn = &qcvm->functions[i];

@@ -2434,6 +2434,7 @@ void climbCheck_f()
     const int             hands = climb::ropeHands(player);
     const auto            check = [&](bool ok, const char* line)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         if (t.tally.check(ok, climbTestName, line))
         {
             Con_Printf("%s: PASS %s\n", climbTestName, line);

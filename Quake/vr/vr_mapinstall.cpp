@@ -1053,6 +1053,7 @@ bool extractZip(const za::String& zipFile, Job& job, za::String& why)
     // files, and a later pak over an earlier one); otherwise one already there (the same path twice in a zip) is kept.
     const auto place = [&](const za::String& placed, const void* data, za::SizeT size, bool overwrite) -> bool
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         const za::String target = root + "/" + placed;
         if (!overwrite && files::exists(target.cStr()))
         {

@@ -909,6 +909,7 @@ struct Signatures
         }
         if (!made)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.NullPointerArithm): sig: set whenever made is false (the signature's buffer)
             extmaps::signature(data, fmt, width, height, sig, sig + 2 * n);
             made = true;
         }

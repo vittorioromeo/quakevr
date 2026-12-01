@@ -610,6 +610,7 @@ void describe(za::String& out, int& measureLine)
         }
         for (int i = 0; i < za::min(2, f->uses); i++)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.uninitialized.ArraySubscript): order: filled for every use (uses <= maxUses)
             const KeyUse& u = f->use[order[i]];
             put(va("%s %s %.2f%s",
                    i == 0 ? "key:" : "    ",

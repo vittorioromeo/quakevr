@@ -382,6 +382,7 @@ void fire_f()
     dfunction_t*          fn     = nullptr;
     for (int i = 1; i < qcvm->progs->numfunctions && !fn; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): qcvm is bound here (the test runs on the server's VM)
         fn = !ZA_STRCMP(PR_GetString(qcvm->functions[i].s_name), "VR_Test_Fire") ? &qcvm->functions[i] : nullptr;
     }
     if (!fn || player->free)
@@ -610,6 +611,7 @@ void knockdownTest_f()
     }
     for (int i = 1; i < qcvm->progs->numfunctions && !fn; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): qcvm is bound here (the test runs on the server's VM)
         fn = !ZA_STRCMP(PR_GetString(qcvm->functions[i].s_name), "VR_Knockdown_Test") ? &qcvm->functions[i] : nullptr;
     }
     if (!fn || player->free)

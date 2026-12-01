@@ -586,6 +586,7 @@ void settleCorpses()
         {
             continue;
         }
+        // NOLINTNEXTLINE(clang-analyzer-core.NonNullParamChecker): rig: checked non-null above (a corpse with a death rig)
         const int  end         = ragdoll::deathEnd(*rig, frame);
         const bool say         = !world->corpseFrameSaid;
         world->corpseFrameSaid = true;

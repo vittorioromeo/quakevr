@@ -1570,6 +1570,7 @@ void uploadMesh(const MeshBuild& b)
         {
             for (za::SizeT i = 0; i < bytes; i++)
             {
+                // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): hashes bytes the caller filled
                 hash = (hash ^ static_cast<const byte*>(data)[i]) * 16777619u;
             }
         };

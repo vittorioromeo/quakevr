@@ -1574,6 +1574,7 @@ void drawVertices(GLuint buffer, const GLbyte* offset, za::SizeT count, const St
 {
     GL_BindBuffer(GL_ARRAY_BUFFER, buffer);
     GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, pos));
+    // NOLINTNEXTLINE(clang-analyzer-core.NullPointerArithm): a buffer offset (GL's pointer-typed offsets into the bound VBO)
     GL_VertexAttribPointerFunc(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, uv));
     GL_VertexAttribPointerFunc(2, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, color));
     GL_VertexAttribPointerFunc(3, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, soft));

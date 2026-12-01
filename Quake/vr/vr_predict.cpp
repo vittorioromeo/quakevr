@@ -1437,10 +1437,11 @@ void parseState()
     // A headset's slide (B14): its state, the server's numbers once his slide input reached it, its times.
     const int    slideBits = MSG_ReadByte();
     slide::Slide sl;
-    sl.on                     = (slideBits & 1) != 0;
-    sl.held                   = (slideBits & 2) != 0;
-    sl.grounded               = (slideBits & 4) != 0;
-    sl.airborne               = (slideBits & 8) != 0;
+    sl.on       = (slideBits & 1) != 0;
+    sl.held     = (slideBits & 2) != 0;
+    sl.grounded = (slideBits & 4) != 0;
+    sl.airborne = (slideBits & 8) != 0;
+    // NOLINTNEXTLINE(clang-analyzer-core.uninitialized.Assign): analyzer: an out-parameter the code fills (it does not follow it)
     sl.lastZ                  = o[2];
     slide::Tuning slideTuning = slide::cvarTuning(); // (none sent yet: his own settings', no stamina)
     float         staminaLeft = 1e9f;
@@ -2787,6 +2788,7 @@ extern "C" void VR_PredictRelink(int num, float* origin)
     seatPredict().cp.errMax = q_max(seatPredict().cp.errMax, VectorLength(own));
     for (int i = 0; i < 3; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): before: filled by replay() above
         seatPredict().cp.drawn[i] = before[i] + frac * (predicted[i] - before[i]) + seatPredict().cp.error[i];
     }
     VectorCopy(seatPredict().cp.drawn, origin);

@@ -575,6 +575,7 @@ void toText(const Brush& b, za::String& out)
             out += "( ";
             for (int k = 0; k < 3; k++)
             {
+                // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
                 appendNumber(out, q[k]);
                 out += ' ';
             }

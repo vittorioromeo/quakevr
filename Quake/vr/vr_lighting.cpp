@@ -2400,6 +2400,7 @@ extern "C" void VR_RenderShadowMaps(void)
             profile::end();
             const za::SizeT worldCount = indices.size();
             profile::begin("dlight brush casters", false);
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
             collectBrushes(candidates, center, reach, false);
             profile::end();
             profile::begin("dlight alias casters", false);

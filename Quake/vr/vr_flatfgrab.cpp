@@ -568,6 +568,7 @@ void tnStep()
     t.frames++;
     const auto check = [&](bool ok, const char* what)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         if (t.tally.check(ok, "flat_torchnail_test", what))
         {
             Con_Printf("flat_torchnail_test: PASS %s\n", what);
@@ -575,6 +576,7 @@ void tnStep()
     };
     const auto timedOut = [&](const char* what)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         if (t.frames < testGiveUp)
         {
             return false;

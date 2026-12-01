@@ -1979,6 +1979,7 @@ public:
         {
             return (*root_->planes_)[u]; // (the tree's own: straight there, not down the chain of bases)
         }
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): base_ is set whenever baseCount_ > 0
         return u < baseCount_ ? base_->planeAt(i) : (*planes_)[u - baseCount_];
     }
 
