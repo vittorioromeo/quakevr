@@ -27,6 +27,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_temporal.hpp"
 #include "vr_testkit.hpp"
+#include "vr_upscale.hpp" // (vr_dlss_test: the sharpen passes after DLSS)
 #include "vr_api_render.h"
 #include "vr_api_fs.h"
 #include "vr_engine_render.hpp" // (vid_fsaa: vr_dlss_test's MSAA checks)
@@ -77,6 +78,7 @@ struct Test
     int total = 0;
     unsigned evalsAtStart = 0;
     unsigned taaAtStart = 0; // temporal::flatTaaResolves then (none while DLSS resolves in TAA's place)
+    unsigned sharpensAtStart = 0; // upscale::flatResolveStats(0).sharpens then (dlsssharpen)
 };
 
 struct Dlss
@@ -575,6 +577,13 @@ void finishTest()
             vid_fsaa.value, taa, vr_flat_taa.value);
         t.check(framebufs.scene.samples == 1, "dlss_test", "MSAA under DLSS");
         t.check(taa == 0, "dlss_test", "TAA resolved as well as DLSS");
+        // (dlsssharpen) Sharpening above 0: DLSS's output sharpened every frame (RCAS at its size); at 0 never
+        const unsigned sharpens = upscale::flatResolveStats(0).sharpens - d.test.sharpensAtStart;
+        const bool sharpening = vr_flat_upscale_sharpness.value > 0.f;
+        Con_Printf("dlss_test: %u sharpen passes after DLSS (vr_flat_upscale_sharpness %g)\n", sharpens,
+            vr_flat_upscale_sharpness.value);
+        t.check(sharpening ? sharpens + 4 >= static_cast<unsigned>(d.test.total) : sharpens == 0, "dlss_test",
+            sharpening ? "DLSS's output not sharpened" : "sharpened at Sharpening 0");
     }
     t.verdict("dlss_test");
 }
@@ -608,6 +617,7 @@ void registerCommands()
         d.test.left = d.test.total;
         d.test.evalsAtStart = d.evals;
         d.test.taaAtStart = temporal::flatTaaResolves();
+        d.test.sharpensAtStart = upscale::flatResolveStats(0).sharpens;
         Con_Printf("dlss_test: %d frames, vr_flat_upscale %g, mode %d, forced %d\n", d.test.total, vr_flat_upscale.value,
             mode(), force());
     });

@@ -23,11 +23,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef GL_IMAGE_H
 #define GL_IMAGE_H
 
+// QVR BEGIN: includes (includes rounds) and C linkage for the C++ files
 #include "gl_texmgr.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 //image.h -- image reading / writing
 #ifndef __cplusplus // QVR: C++ (the VR module) has no incomplete enums; vr/vr_engine.hpp declares Image_LoadImage itself
@@ -44,8 +46,10 @@ qboolean Image_WritePNG (const char *name, byte *data, int width, int height, in
 qboolean Image_WritePNGPath (const char *pathname, byte *data, int width, int height, int bpp, qboolean upsidedown); // QVR: a full path, any thread
 qboolean Image_WriteJPG (const char *name, byte *data, int width, int height, int bpp, int quality, qboolean upsidedown);
 
+// QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* GL_IMAGE_H */
 

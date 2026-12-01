@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // draw.c -- 2d drawing
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <string.h>
 #include <math.h> /* (sqrt, floor; was mathlib.h's until includes13) */
@@ -49,6 +50,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 const vec3_t	rgb_black = {0.f, 0.f, 0.f};
 const vec3_t	rgb_white = {1.f, 1.f, 1.f};
@@ -147,10 +149,12 @@ static guivertex_t batchverts[4 * MAX_BATCH_QUADS];
 static GLushort batchindices[6 * MAX_BATCH_QUADS];
 
 glcanvas_t glcanvas;
+// QVR BEGIN: the flat screen's VR menu panel and the menus' recolour (VR_MenuFlatViewport, vr_menu_recolor)
 static qboolean glcanvas_menupanel; // QVR: the viewport is the flat screen's VR menu panel (VR_MenuFlatViewport)
 
 static float draw_menurecolor[4];			// QVR: the gui shader's MenuRecolor (Draw_SetMenuRecolor): zero while off
 static qboolean draw_menurecolor_on;		// QVR
+// QVR END
 
 //==============================================================================
 //
@@ -434,7 +438,7 @@ qpic_t	*Draw_TryCachePic (const char *path, unsigned int texflags)
 		gl.th = (float)dat->height/(float)TexMgr_PadConditional(dat->height); //johnfitz
 	}
 
-	VR_HeapFree (dat);
+	VR_HeapFree (dat); // QVR: the counted heap's free (the data came from it: vr_alloccount.h)
 	memcpy (pic->pic.data, &gl, sizeof(glpic_t));
 
 	return &pic->pic;
@@ -505,10 +509,12 @@ void Draw_LoadPics (void)
 		int y;
 		row = i / 16;
 		col = i % 16;
+		// QVR BEGIN: vrfont: each glyph cleaned before its clamped copy (vr_fontstyle.cpp)
 		for (y = 0; y < 8; y++)
 			memcpy (cell + y*8, data + row*(16*8*8) + col*8 + y*(16*8), 8);
 		VR_FontStyle_CleanGlyph (i, cell);
 		Draw_FillClampTexels (cell, 8, 8, 8,
+		// QVR END
 			char_texture_data + row*(16*10*10) + col*10, 16*10);
 	}
 	char_texture = TexMgr_LoadImage (NULL, WADFILENAME":conchars", 16*10, 16*10, SRC_INDEXED, char_texture_data,
@@ -660,6 +666,7 @@ static void Draw_SetTexture (gltexture_t *tex)
 	glcanvas.texture = tex;
 }
 
+// QVR BEGIN: the console font's styled copy (vr_fontstyle.cpp)
 /*
 ================
 Draw_CharsTexture -- QVR: the console font to draw text with: char_texture, or its upscaled, outlined copy
@@ -672,6 +679,7 @@ static gltexture_t *Draw_CharsTexture (void)
 	return styled ? styled : char_texture;
 }
 
+// QVR END
 /*
 ================
 Draw_SetBlending
@@ -685,31 +693,7 @@ static void Draw_SetBlending (unsigned blend)
 	glcanvas.blendmode = blend;
 }
 
-/*
-================
-Draw_SetMenuRecolor -- QVR
-
-While on, what is drawn has the menus' browns turned towards the shader's target hue (vr_menu_recolor:
-VR_MenuRecolor gives the uniform; gl_shaders.h, MenuRecolor). M_Draw turns it on for the menus and off after
-them, and off around the banner (in its own colours). Returns whether it was on.
-================
-*/
-qboolean Draw_SetMenuRecolor (qboolean on)
-{
-	float params[4] = {0.f, 0.f, 0.f, 0.f};
-	qboolean was = draw_menurecolor_on;
-
-	if (on)
-		VR_MenuRecolor (params);
-	draw_menurecolor_on = on;
-	if (memcmp (params, draw_menurecolor, sizeof (params)) != 0)
-	{
-		Draw_Flush ();
-		memcpy (draw_menurecolor, params, sizeof (params));
-	}
-	return was;
-}
-
+#include "vr/iw/gl_draw_menurecolor.c" // QVR: the menus' recolour (vr_menu_recolor) (moved out as it was)
 /*
 ================
 GL_SetCanvasColor
@@ -788,6 +772,7 @@ static void Draw_SetVertex (guivertex_t *v, float x, float y, float s, float t)
 	v->color[3] = (color >> 24) & 0xff;
 }
 
+// QVR BEGIN: the VR menu canvas's glyph size kept while its rows are spaced out
 /*
 ================
 Draw_KeepMenuGlyphSize -- QVR
@@ -854,7 +839,7 @@ static void Draw_TextOutline (float x, float y, float dimx, float dimy, float fc
 	}
 	GL_PopCanvasColor ();
 }
-
+// QVR END
 /*
 ================
 Draw_CharacterQuadEx -- johnfitz -- seperate function to spit out verts
@@ -876,7 +861,7 @@ void Draw_CharacterQuadEx (float x, float y, float dimx, float dimy, char num)
 	fcol = col * 0.0625f + 1.f / (16.f * 10.f);
 	fsize = 8.f / (16.f * 10.f);
 
-	// QVR: the restyled font (vr_fontstyle.cpp): its cell, a letter with an outline or shadow drawn bigger round
+	// QVR BEGIN: the restyled font (vr_fontstyle.cpp): its cell, a letter with an outline or shadow drawn bigger round
 	// the same place (the text's layout unchanged); one with its own outline gets no second one
 	stepx = dimx / 8.f;
 	stepy = dimy / 8.f;
@@ -893,6 +878,7 @@ void Draw_CharacterQuadEx (float x, float y, float dimx, float dimy, char num)
 
 	if (stepx > 0.f)
 		Draw_TextOutline (x, y, dimx, dimy, fcol, frow, fsize, (unsigned char) num, stepx, stepy); // QVR
+	// QVR END
 
 	verts = Draw_AllocQuad ();
 	Draw_SetVertex (verts++, x,      y,      fcol,         frow);
@@ -995,10 +981,12 @@ void Draw_Pic (int x, int y, qpic_t *pic)
 	Draw_KeepMenuGlyphSize (&y0, &h); // QVR
 
 	verts = Draw_AllocQuad ();
+	// QVR BEGIN: the menu canvas's glyph size (Draw_KeepMenuGlyphSize)
 	Draw_SetVertex (verts++, x,            y0,   gl->sl, gl->tl); // QVR: y0, h: the menu canvas's glyph size (Draw_KeepMenuGlyphSize)
 	Draw_SetVertex (verts++, x+pic->width, y0,   gl->sh, gl->tl);
 	Draw_SetVertex (verts++, x+pic->width, y0+h, gl->sh, gl->th);
 	Draw_SetVertex (verts++, x,            y0+h, gl->sl, gl->th);
+	// QVR END
 }
 
 /*
@@ -1035,28 +1023,7 @@ void Draw_SubPic (float x, float y, float w, float h, qpic_t *pic, float s1, flo
 	GL_PopCanvasColor ();
 }
 
-/*
-=============
-Draw_TextureRect -- QVR: a texture of the texture manager drawn whole over a rectangle (the wrist gadget's Doom screen:
-vr_gfx_gl.cpp draw2D::picture)
-=============
-*/
-void Draw_TextureRect (float x, float y, float w, float h, gltexture_t *tex, float alpha)
-{
-	guivertex_t	*verts;
-
-	if (!tex || alpha <= 0.0f)
-		return;
-	Draw_SetTexture (tex);
-	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
-	verts = Draw_AllocQuad ();
-	Draw_SetVertex (verts++, x,   y,   0.f, 0.f);
-	Draw_SetVertex (verts++, x+w, y,   1.f, 0.f);
-	Draw_SetVertex (verts++, x+w, y+h, 1.f, 1.f);
-	Draw_SetVertex (verts++, x,   y+h, 0.f, 1.f);
-	GL_PopCanvasColor ();
-}
-
+#include "vr/iw/gl_draw_texrect.c" // QVR: a texture drawn whole over a rectangle (the wrist gadget's Doom screen) (moved out as it was)
 /*
 =============
 Draw_TransPicTranslate -- johnfitz -- rewritten to use texmgr to do translation
@@ -1168,31 +1135,7 @@ void Draw_FillEx (float x, float y, float w, float h, const float *rgb, float al
 	GL_PopCanvasColor ();
 }
 
-/*
-=============
-Draw_FillQuad -- QVR
-
-Fills any four-cornered shape (xy: 4 corners, x then y, in order round it) with a single color: flatscreen play's hit marks
-=============
-*/
-void Draw_FillQuad (const float *xy, const float *rgb, float alpha)
-{
-	guivertex_t *verts;
-	int i;
-
-	if (alpha <= 0.f)
-		return;
-
-	GL_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha);
-	Draw_SetTexture (whitetexture);
-
-	verts = Draw_AllocQuad ();
-	for (i = 0; i < 4; i++)
-		Draw_SetVertex (verts++, xy[i*2], xy[i*2+1], 0.f, 0.f);
-
-	GL_PopCanvasColor ();
-}
-
+#include "vr/iw/gl_draw_fillquad.c" // QVR: any four-cornered shape filled (flatscreen play's hit markers) (moved out as it was)
 /*
 =============
 Draw_Fill
@@ -1348,6 +1291,7 @@ void Draw_SetClipRect (float x, float y, float width, float height)
 	y  = CLAMP (0.f, y  * 0.5f + 0.5f, 1.f);
 	y2 = CLAMP (0.f, y2 * 0.5f + 0.5f, 1.f);
 	// 0..1 to screen
+	// QVR BEGIN: the headset's canvas, its own size (vr_menu_resolution)
 	int px = glx, py = gly, pw = glwidth, ph = glheight;
 	int fx, fy, fw, fh;
 	if (VR_CanvasPixels (&pw, &ph)) // QVR: the headset's canvas, its own size (vr_menu_resolution)
@@ -1363,6 +1307,7 @@ void Draw_SetClipRect (float x, float y, float width, float height)
 	x2 = floor (px + x2 * pw + 0.5f);
 	y  = floor (py + y  * ph + 0.5f);
 	y2 = floor (py + y2 * ph + 0.5f);
+	// QVR END
 
 	Draw_Flush ();
 	glEnable (GL_SCISSOR_TEST);
@@ -1402,10 +1347,12 @@ static void Draw_Transform2 (float width, float height, float scalex, float scal
 	out->offset[1] = (scrheight - height*scaley) * aligny / scrheight * -2.f + 1.f;
 
 	// shift projection by a fraction of a pixel to avoid interpolation artifacts at certain scales
+	// QVR BEGIN: the headset's canvas has pixels of its own (vr_menu_resolution)
 	int pixw = glwidth, pixh = glheight;
 	VR_CanvasPixels (&pixw, &pixh); // QVR: the headset's canvas has pixels of its own (vr_menu_resolution)
 	out->offset[0] += 0.61803399f / 2.f / pixw;
 	out->offset[1] += 0.61803399f / 2.f / pixh;
+	// QVR END
 }
 
 /*
@@ -1425,6 +1372,7 @@ Draw_GetCanvasTransform
 */
 void Draw_GetCanvasTransform (canvastype type, drawtransform_t *transform)
 {
+	// QVR: was extern vrect_t scr_vrect; (splitscreen: the seat's view, V_SeatView)
 	float s, s2;
 
 	switch (type)
@@ -1433,6 +1381,7 @@ void Draw_GetCanvasTransform (canvastype type, drawtransform_t *transform)
 		Draw_Transform (vid.guiwidth, vid.guiheight, 1.f, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);
 		break;
 	case CANVAS_CONSOLE:
+		// QVR BEGIN: in the headset, inside the menus' central zone
 		{
 			float zx, zy, zw, zh;
 			if (VR_ConsoleZone (&zx, &zy, &zw, &zh)) // QVR: in the headset, inside the menus' central zone
@@ -1442,12 +1391,14 @@ void Draw_GetCanvasTransform (canvastype type, drawtransform_t *transform)
 				break;
 			}
 		}
+		// QVR END
 		s = (float)vid.guiwidth/vid.conwidth; //use console scale
 		s2 = (float)vid.guiheight/vid.conheight;
 		Draw_Transform2 (vid.conwidth, vid.conheight, s, s2, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);
 		transform->offset[1] += (1.f - scr_con_current/glheight) * 2.f;
 		break;
 	case CANVAS_MENU:
+		// QVR BEGIN: the menu in the headset, filling its panel, rows spaced out
 		if (VR_MenuCanvas (&s, &s2)) // QVR: the menu in the headset, filling its panel, rows spaced out
 		{
 			Draw_Transform2 (320, 200, s, s2, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);
@@ -1455,6 +1406,7 @@ void Draw_GetCanvasTransform (canvastype type, drawtransform_t *transform)
 		}
 		// QVR: room for a fifth more each way round the 320x200 menu (the VR pages use it: menuui::menuHeight 240)
 		s = q_min((float)vid.guiwidth / 420.0f, (float)vid.guiheight / 320.0f);
+		// QVR END
 		s = CLAMP (1.0f, scr_menuscale.value, s);
 		Draw_Transform (320, 200, s, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);
 		break;
@@ -1490,7 +1442,7 @@ void Draw_GetCanvasTransform (canvastype type, drawtransform_t *transform)
 		s = CLAMP (1.0f, scr_crosshairscale.value, 10.0f);
 		Draw_Transform (vid.guiwidth/s/2, vid.guiheight/s/2, s, CANVAS_ALIGN_LEFT, CANVAS_ALIGN_BOTTOM, transform);
 		transform->offset[0] += 1.f;
-		transform->offset[1] += 1.f - ((V_SeatView ()->viewrect.y + V_SeatView ()->viewrect.height / 2) * 2 / (float)glheight);
+		transform->offset[1] += 1.f - ((V_SeatView ()->viewrect.y + V_SeatView ()->viewrect.height / 2) * 2 / (float)glheight); // QVR: splitscreen: the seat's view rect (was scr_vrect)
 		break;
 	case CANVAS_BOTTOMLEFT: //used by devstats
 		s = (float)vid.guiwidth/vid.conwidth; //use console scale
@@ -1522,31 +1474,7 @@ void Draw_GetTransformBounds (const drawtransform_t *transform, float *left, flo
 	*top	= ( 1.f - transform->offset[1]) / transform->scale[1];
 }
 
-/*
-================
-Draw_CanvasToPixels -- QVR
-
-A spot of the canvas in effect (x, y in its units) in pixels of what the 2D pass draws into, from its top left: the
-window (the flat screen's VR menu panel's rect inside it included), or the headset's canvas (VR_CanvasPixels). For the
-tests: where the menus' dialogs were drawn (M_DialogBox).
-================
-*/
-void Draw_CanvasToPixels (float x, float y, float *px, float *py)
-{
-	int fx = 0, fy = 0, fw = glwidth, fh = glheight;
-
-	if (VR_CanvasPixels (&fw, &fh))
-		fx = fy = 0;
-	else if (!glcanvas_menupanel || !VR_MenuFlatViewport (&fx, &fy, &fw, &fh))
-	{
-		fx = fy = 0;
-		fw = glwidth;
-		fh = glheight;
-	}
-	*px = fx + (x * glcanvas.transform.scale[0] + glcanvas.transform.offset[0] + 1.f) * 0.5f * fw;
-	*py = fy + (1.f - (y * glcanvas.transform.scale[1] + glcanvas.transform.offset[1])) * 0.5f * fh;
-}
-
+#include "vr/iw/gl_draw_canvaspixels.c" // QVR: a canvas spot in the 2D pass's pixels (the tests: M_DialogBox) (moved out as it was)
 /*
 ================
 GL_SetCanvas -- johnfitz -- support various canvas types
@@ -1554,13 +1482,13 @@ GL_SetCanvas -- johnfitz -- support various canvas types
 */
 void GL_SetCanvas (canvastype newcanvas)
 {
-	int fx, fy, fw, fh;
+	int fx, fy, fw, fh; // QVR: the flat screen's VR menu panel (below)
 	qboolean panel;
 
 	if (newcanvas == glcanvas.type)
 		return;
 
-	// QVR: the flat screen's VR menu layout draws the menu canvas into its panel's rect of the window (the menu laid out
+	// QVR BEGIN: the flat screen's VR menu layout draws the menu canvas into its panel's rect of the window (the menu laid out
 	// as on the whole window, VR_MenuFlatViewport): the viewport changed going in and out of it (what is batched first).
 	panel = newcanvas == CANVAS_MENU && !VR_CanvasPixels (&fw, &fh) && VR_MenuFlatViewport (&fx, &fy, &fw, &fh);
 	if (panel || glcanvas_menupanel)
@@ -1572,6 +1500,7 @@ void GL_SetCanvas (canvastype newcanvas)
 			glViewport (glx, gly, glwidth, glheight);
 		glcanvas_menupanel = panel;
 	}
+	// QVR END
 
 	glcanvas.type = newcanvas;
 	Draw_GetCanvasTransform (glcanvas.type, &glcanvas.transform);
@@ -1589,6 +1518,7 @@ void GL_Set2D (void)
 	glcanvas.texture = NULL;
 	glcanvas.blendmode = GLS_BLEND_ALPHA;
 	glcanvas.colorstacktop = 0;
+	// QVR BEGIN: each 2D pass starts unclipped (Draw_SetClipRect left on by the one before)
 	Draw_SetMenuRecolor (false); // QVR
 	glDisable (GL_SCISSOR_TEST); // QVR: each 2D pass starts unclipped (Draw_SetClipRect left on by the one before)
 	glcanvas_menupanel = false; // QVR: (the viewport set just below)
@@ -1597,6 +1527,7 @@ void GL_Set2D (void)
 		glViewport (0, 0, canvasw, canvash);
 	else
 		glViewport (glx, gly, glwidth, glheight);
+	// QVR END
 	GL_SetCanvas (CANVAS_DEFAULT);
 	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
 }

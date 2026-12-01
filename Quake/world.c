@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // world.c -- world query functions
 
+// QVR BEGIN: includes (the quakedef.h split: this file's own)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <string.h>
 #include "cmd.h" // (vr/iw/*.c, included below)
@@ -45,6 +46,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_phys.h"
 #include "cvar_type.h"
+// QVR END
 
 /*
 
@@ -64,6 +66,7 @@ typedef struct
 	trace_t		trace;
 	int			type;
 	edict_t		*passedict;
+	// QVR BEGIN: MOVE_HITGIBS, or a missile
 	qboolean	hitgibs;		// QVR: MOVE_HITGIBS, or a missile
 	float		hitmodel;		// QVR: MOVE_HITMODEL: its class's tolerance (-1: not precise, the boxes)
 	int			hittype;		// QVR: (its type, with the class)
@@ -77,9 +80,10 @@ typedef struct
 	qboolean	hitpass;		// QVR: MOVE_HITPASS: the pass entity itself is met (a shot's path come out of a teleporter)
 	qboolean	hitowner;		// QVR: ... and its owner: that, or a missile carried through a teleporter (VR_PortalHitsOwner)
 	qboolean	bsponly;		// QVR (questopt5): a sight line (MOVE_NOMONSTERS, not a missile's): only BSP models can stop it
+	// QVR END
 } moveclip_t;
 
-// QVR (questopt5): the server's speed-ups switched off by bit, for the headset's A/B (a test knob, never saved):
+// QVR BEGIN (questopt5): the server's speed-ups switched off by bit, for the headset's A/B (a test knob, never saved):
 // 1 a move meets entities only short of where the world stops it (SV_MoveRun), 2 a sight line walks past every
 // non-BSP entity at once (SV_ClipToLinks), 4 the weapon records' sweep checks the last referrers first (vr_server.cpp);
 // questopt5-3: 8 the climbable ropes' look for new ropes steps the edict index (vr_climbrope.cpp), 16 Monster Health's
@@ -91,6 +95,7 @@ typedef struct
 // walk (vr_agpose.cpp). questopt5-7: 2048 agpose compares vr_agrunt_poses / vr_agrunt_ik_stretch at every lookup (no
 // change counter). The renderer's own: r_perf_off (gl_rmain.c).
 cvar_t sv_perf_off = {"sv_perf_off", "0", CVAR_NONE};
+// QVR END
 
 
 int SV_HullPointContents (hull_t *hull, int num, vec3_t p);
@@ -241,62 +246,20 @@ typedef struct areanode_s
 } areanode_t;
 
 // Note: changing this can affect droptofloor
-// QVR: deeper (was 4: 16 leaves for a whole map), and loose: a node's children overlap by AREA_LOOSE units round its
+// QVR BEGIN: deeper (was 4: 16 leaves for a whole map), and loose: a node's children overlap by AREA_LOOSE units round its
 // split, so an edict less than 2 * AREA_LOOSE across goes on down to a leaf rather than staying at the node whose split
 // it crosses. With hundreds of props in a pile (Box3D's), every trace and touch near the pile walked all of them (the
 // pile's node, and the straddlers of every split above it); now only the few cells round the box. The edicts each finds
 // are the same (the order in which they are found differs).
 #define	AREA_DEPTH	8
+// QVR END
 #define	AREA_NODES	(2<<AREA_DEPTH)
-#define	AREA_LOOSE	32
+#define	AREA_LOOSE	32	// QVR: (above)
 
 static	areanode_t	sv_areanodes[AREA_NODES];
 static	int			sv_numareanodes;
 
-// QVR: each node's linked edicts (both lists) in an array as well, in no order (the last one moved into a removed one's
-// place: edict_t's areanode, areaslot): SV_AreaEdictsUnordered reads their boxes without chasing the links one by one
-// (each link a load waiting on the last). The same edicts as the lists, so the same ones found; in another order.
-// Each slot also keeps the edict's abs box as it was linked (boxes): SV_AreaRadiusCandidates reads those, not the edicts.
-typedef struct
-{
-	edict_t	**ents;
-	float	(*boxes)[6];	// [space] absmin, absmax when linked
-	int		count, space;
-} areaarray_t;
-static	areaarray_t	sv_areaarrays[AREA_NODES];
-
-static void SV_AreaArrayAdd (edict_t *ent, int node)
-{
-	areaarray_t *a = &sv_areaarrays[node];
-	if (a->count == a->space)
-	{
-		a->space = a->space ? a->space * 2 : 64;
-		a->ents = (edict_t **) VR_HeapRealloc (a->ents, a->space * sizeof (edict_t *));
-		a->boxes = (float (*)[6]) VR_HeapRealloc (a->boxes, a->space * sizeof (a->boxes[0]));
-		if (!a->ents || !a->boxes)
-			Sys_Error ("SV_AreaArrayAdd: out of memory");
-	}
-	ent->areanode = node;
-	ent->areaslot = a->count;
-	VectorCopy (ent->v.absmin, a->boxes[a->count]);
-	VectorCopy (ent->v.absmax, a->boxes[a->count] + 3);
-	a->ents[a->count++] = ent;
-}
-
-static void SV_AreaArrayRemove (edict_t *ent)
-{
-	areaarray_t *a;
-	edict_t *last;
-	if (ent->areanode < 0 || ent->areanode >= AREA_NODES)
-		return;
-	a = &sv_areaarrays[ent->areanode];
-	if (ent->areaslot < 0 || ent->areaslot >= a->count || a->ents[ent->areaslot] != ent)
-		return; // (not in it: linked before the world was cleared)
-	last = a->ents[--a->count];
-	a->ents[ent->areaslot] = last;
-	memcpy (a->boxes[ent->areaslot], a->boxes[a->count], sizeof (a->boxes[0]));
-	last->areaslot = ent->areaslot;
-}
+#include "vr/iw/world_areaarray.c" // QVR: the area nodes' edict arrays (SV_AreaArrayAdd/Remove) (moved out as it was)
 
 /*
 ===============
@@ -423,127 +386,11 @@ SV_AreaTriggerEdicts ( edict_t *ent, areanode_t *node, edict_t **list, int *list
 
 	if ( ent->v.absmax[node->axis] > node->dist - AREA_LOOSE ) // QVR: loose (AREA_LOOSE)
 		SV_AreaTriggerEdicts ( ent, node->children[0], list, listcount, listspace );
-	if ( ent->v.absmin[node->axis] < node->dist + AREA_LOOSE )
+	if ( ent->v.absmin[node->axis] < node->dist + AREA_LOOSE ) // QVR: loose (AREA_LOOSE)
 		SV_AreaTriggerEdicts ( ent, node->children[1], list, listcount, listspace );
 }
 
-/*
-====================
-SV_AreaEdicts
-
-QVR: appends to `list` the linked edicts, triggers and solids alike, whose boxes touch mins..maxs (edges included),
-for VR_TouchLinks (vr/vr_physics.cpp): a walk down the area nodes instead of a scan of every edict.
-====================
-*/
-static void SV_AreaEdictsR (areanode_t *node, const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
-{
-	link_t		*l, *start;
-	edict_t		*touch;
-	int			i;
-
-	for (i = 0; i < 2; i++)
-	{
-		start = i ? &node->solid_edicts : &node->trigger_edicts;
-		for (l = start->next ; l != start ; l = l->next)
-		{
-			touch = EDICT_FROM_AREA(l);
-			if (mins[0] > touch->v.absmax[0] || mins[1] > touch->v.absmax[1] || mins[2] > touch->v.absmax[2]
-			|| maxs[0] < touch->v.absmin[0] || maxs[1] < touch->v.absmin[1] || maxs[2] < touch->v.absmin[2])
-				continue;
-			if (*listcount == listspace)
-				return;
-			list[(*listcount)++] = touch;
-		}
-	}
-
-	if (node->axis == -1)
-		return;
-	if (maxs[node->axis] >= node->dist - AREA_LOOSE) // QVR: loose (AREA_LOOSE)
-		SV_AreaEdictsR (node->children[0], mins, maxs, list, listcount, listspace);
-	if (mins[node->axis] <= node->dist + AREA_LOOSE)
-		SV_AreaEdictsR (node->children[1], mins, maxs, list, listcount, listspace);
-}
-
-void SV_AreaEdicts (const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
-{
-	SV_AreaEdictsR (sv_areanodes, mins, maxs, list, listcount, listspace);
-}
-
-/*
-====================
-SV_AreaEdictsUnordered
-
-QVR: SV_AreaEdicts' edicts in no particular order (the nodes' arrays: sv_areaarrays), for VR_TouchLinks, which puts
-them in edict order.
-====================
-*/
-static void SV_AreaEdictsUnorderedR (areanode_t *node, const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
-{
-	const areaarray_t *a = &sv_areaarrays[node - sv_areanodes];
-	edict_t		*touch;
-	int			i;
-
-	for (i = 0; i < a->count; i++)
-	{
-		touch = a->ents[i];
-		if (mins[0] > touch->v.absmax[0] || mins[1] > touch->v.absmax[1] || mins[2] > touch->v.absmax[2]
-		|| maxs[0] < touch->v.absmin[0] || maxs[1] < touch->v.absmin[1] || maxs[2] < touch->v.absmin[2])
-			continue;
-		if (*listcount == listspace)
-			return;
-		list[(*listcount)++] = touch;
-	}
-
-	if (node->axis == -1)
-		return;
-	if (maxs[node->axis] >= node->dist - AREA_LOOSE)
-		SV_AreaEdictsUnorderedR (node->children[0], mins, maxs, list, listcount, listspace);
-	if (mins[node->axis] <= node->dist + AREA_LOOSE)
-		SV_AreaEdictsUnorderedR (node->children[1], mins, maxs, list, listcount, listspace);
-}
-
-void SV_AreaEdictsUnordered (const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
-{
-	SV_AreaEdictsUnorderedR (sv_areanodes, mins, maxs, list, listcount, listspace);
-}
-
-/*
-====================
-SV_AreaRadiusCandidates
-
-QVR: the linked edicts whose boxes as they were linked touch mins..maxs, in no order, for findradius
-(vr/vr_findradius.cpp): the same walk as SV_AreaEdictsUnordered, but the boxes are read from the nodes' arrays, not
-from the edicts (each edict is kilobytes away from the next: a page each). An edict changed since it was linked is
-findradius's to test itself.
-====================
-*/
-static void SV_AreaRadiusCandidatesR (areanode_t *node, const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
-{
-	const areaarray_t *a = &sv_areaarrays[node - sv_areanodes];
-	int			i;
-
-	for (i = 0; i < a->count; i++)
-	{
-		const float *b = a->boxes[i];
-		if (mins[0] > b[3] || mins[1] > b[4] || mins[2] > b[5] || maxs[0] < b[0] || maxs[1] < b[1] || maxs[2] < b[2])
-			continue;
-		if (*listcount == listspace)
-			return;
-		list[(*listcount)++] = a->ents[i];
-	}
-
-	if (node->axis == -1)
-		return;
-	if (maxs[node->axis] >= node->dist - AREA_LOOSE)
-		SV_AreaRadiusCandidatesR (node->children[0], mins, maxs, list, listcount, listspace);
-	if (mins[node->axis] <= node->dist + AREA_LOOSE)
-		SV_AreaRadiusCandidatesR (node->children[1], mins, maxs, list, listcount, listspace);
-}
-
-void SV_AreaRadiusCandidates (const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
-{
-	SV_AreaRadiusCandidatesR (sv_areanodes, mins, maxs, list, listcount, listspace);
-}
+#include "vr/iw/world_areaedicts.c" // QVR: the area queries (SV_AreaEdicts, unordered and radius candidates) (moved out as it was)
 
 /*
 ====================
@@ -563,11 +410,13 @@ void SV_TouchLinks (edict_t *ent)
 	int		i, listcount;
 	int		mark;
 
+	// QVR BEGIN: hands and touchable non-triggers
 	if (VR_TouchLinks (ent)) // QVR: hands and touchable non-triggers
 		return;
 
 	mark = Temp_Mark (); // QVR: the temporary stack, not the hunk (zone.h)
 	list = (edict_t **) Temp_Alloc (qcvm->num_edicts*sizeof(edict_t *));
+	// QVR END
 
 	listcount = 0;
 	SV_AreaTriggerEdicts (ent, sv_areanodes, list, &listcount, qcvm->num_edicts);
@@ -604,7 +453,7 @@ void SV_TouchLinks (edict_t *ent)
 		pr_global_struct->other = old_other;
 	}
 
-// free the edicts array
+// free the edicts array (QVR: was hunk-allocated: the temp arena's now)
 	Temp_FreeToMark (mark);
 }
 
@@ -749,15 +598,16 @@ void SV_LinkEdict (edict_t *ent, qboolean touch_triggers)
 	{
 		if (node->axis == -1)
 			break;
-		// QVR: loose (AREA_LOOSE): a child takes what is on its side of the split or overhangs it by less than
+		// QVR BEGIN: loose (AREA_LOOSE): a child takes what is on its side of the split or overhangs it by less than
 		// AREA_LOOSE (either, the side of its middle)
 		qboolean fits0 = ent->v.absmin[node->axis] > node->dist - AREA_LOOSE;
 		qboolean fits1 = ent->v.absmax[node->axis] < node->dist + AREA_LOOSE;
 		if (fits0 && fits1)
 			node = node->children[ent->v.absmin[node->axis] + ent->v.absmax[node->axis] > 2 * node->dist ? 0 : 1];
 		else if (fits0)
+		// QVR END
 			node = node->children[0];
-		else if (fits1)
+		else if (fits1) // QVR: was absmax < dist (loose, above)
 			node = node->children[1];
 		else
 			break;		// crosses the node
@@ -833,7 +683,7 @@ int SV_PointContents (vec3_t p)
 	cont = SV_HullPointContents (&sv.worldmodel->hulls[0], 0, p);
 	if (cont <= CONTENTS_CURRENT_0 && cont >= CONTENTS_CURRENT_DOWN)
 		cont = CONTENTS_WATER;
-	return VR_LiquidContents (sv.worldmodel, p, cont);
+	return VR_LiquidContents (sv.worldmodel, p, cont); // QVR: was cont (a teleporter brush's water contents are not liquid)
 }
 
 int SV_TruePointContents (vec3_t p)
@@ -871,159 +721,9 @@ LINE TESTING IN HULLS
 ===============================================================================
 */
 
-/*
-==================
-QVR: FTE's hull trace (after vkQuake world.c's Q1BSP_RecursiveHullTrace, default on since vkQuake 13b4b73a)
+#include "vr/iw/world_ftehull.c" // QVR: FTE's hull trace (SV_FteHullCheck: after vkQuake's Q1BSP_RecursiveHullTrace) (moved out as it was)
 
-Quake's trace below splits a move at a point DIST_EPSILON short of each plane it crosses, so the halves overlap or
-leave a gap, and asks the far child's contents at that point with a separate walk down the tree; an impact then backs
-off in tenths of the move while the point is still in solid ("backup past 0"). FTE's recurses at the plane itself,
-tests the far side with the same recursion (one precision for both), and puts the impact DIST_EPSILON off the hit
-plane from the move's own start and end: no gaps between the halves (thin brushes, sharp corners: fewer moves that
-slip through or stick), no second walk. Thread-safe like Quake's (vr_ledges.cpp traces on the job pool): its state is
-the caller's. sv_fte_hulltrace 0: Quake's (to compare).
-==================
-*/
-cvar_t sv_fte_hulltrace = {"sv_fte_hulltrace", "0", CVAR_NONE}; // QVR: 1 = FTE's hull trace, 0 = Quake's (default 0: the tests pass with 1, but it was 3-14% slower in SV_Physics in play: archive/ROUND25.md, "vkbench")
-
-enum { rht_solid, rht_empty, rht_impact };
-
-typedef struct
-{
-	vec3_t			start, end;
-	mclipnode_t		*clipnodes;
-	mplane_t		*planes;
-} rhtctx_t;
-
-static int SV_FteHullTrace (const rhtctx_t *ctx, int num, float p1f, float p2f, const vec3_t p1, const vec3_t p2, trace_t *trace)
-{
-	mclipnode_t	*node;
-	mplane_t	*plane;
-	float		t1, t2, midf;
-	vec3_t		mid;
-	int			side, rht, i;
-
-reenter:
-	if (num < 0)
-	{	// a leaf
-		if (num == CONTENTS_SOLID)
-		{
-			if (trace->allsolid)
-				trace->startsolid = true;
-			return rht_solid;
-		}
-		trace->allsolid = false;
-		if (num == CONTENTS_EMPTY)
-			trace->inopen = true;
-		else
-			trace->inwater = true;
-		return rht_empty;
-	}
-
-	node = ctx->clipnodes + num;
-	plane = ctx->planes + node->planenum;
-	if (plane->type < 3)
-	{
-		t1 = p1[plane->type] - plane->dist;
-		t2 = p2[plane->type] - plane->dist;
-	}
-	else
-	{
-		t1 = DoublePrecisionDotProduct (plane->normal, p1) - plane->dist;
-		t2 = DoublePrecisionDotProduct (plane->normal, p2) - plane->dist;
-	}
-
-	// wholly on one side: on down that side
-	if (t1 >= 0 && t2 >= 0)
-	{
-		num = node->children[0];
-		goto reenter;
-	}
-	if (t1 < 0 && t2 < 0)
-	{
-		num = node->children[1];
-		goto reenter;
-	}
-
-	// the crossing, from the whole move's ends (the same precision at every depth)
-	if (plane->type < 3)
-	{
-		t1 = ctx->start[plane->type] - plane->dist;
-		t2 = ctx->end[plane->type] - plane->dist;
-	}
-	else
-	{
-		t1 = DotProduct (plane->normal, ctx->start) - plane->dist;
-		t2 = DotProduct (plane->normal, ctx->end) - plane->dist;
-	}
-	side = t1 < 0;
-	midf = t1 / (t1 - t2);
-	if (midf < p1f)
-		midf = p1f;
-	if (midf > p2f)
-		midf = p2f;
-	for (i = 0; i < 3; i++)
-		mid[i] = ctx->start[i] + (ctx->end[i] - ctx->start[i]) * midf;
-
-	rht = SV_FteHullTrace (ctx, node->children[side], p1f, midf, p1, mid, trace);
-	if (rht != rht_empty && !trace->allsolid)
-		return rht;
-	rht = SV_FteHullTrace (ctx, node->children[side ^ 1], midf, p2f, mid, p2, trace);
-	if (rht != rht_solid)
-		return rht;
-
-	// the far side is solid: the impact, on the plane facing the start
-	if (side)
-	{
-		trace->plane.dist = -plane->dist;
-		VectorSubtract (vec3_origin, plane->normal, trace->plane.normal);
-	}
-	else
-	{
-		trace->plane.dist = plane->dist;
-		VectorCopy (plane->normal, trace->plane.normal);
-	}
-	t1 = DoublePrecisionDotProduct (trace->plane.normal, ctx->start) - trace->plane.dist;
-	t2 = DoublePrecisionDotProduct (trace->plane.normal, ctx->end) - trace->plane.dist;
-	midf = (t1 - DIST_EPSILON) / (t1 - t2);
-	if (midf < 0.f)
-		midf = 0.f;
-	if (midf > 1.f)
-		midf = 1.f;
-	trace->fraction = midf;
-	for (i = 0; i < 3; i++)
-		trace->endpos[i] = ctx->start[i] + (ctx->end[i] - ctx->start[i]) * midf;
-	return rht_impact;
-}
-
-static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, vec3_t p1, vec3_t p2, trace_t *trace);
-
-// a whole move (fractions 0 to 1) by FTE's trace
-static qboolean SV_FteHullCheck (hull_t *hull, int num, vec3_t p1, vec3_t p2, trace_t *trace)
-{
-	rhtctx_t ctx;
-	if (p1[0] == p2[0] && p1[1] == p2[1] && p1[2] == p2[2])
-	{	// a point crosses no plane
-		int c = SV_HullPointContents (hull, num, p1);
-		if (c == CONTENTS_SOLID)
-			trace->startsolid = true;
-		else
-		{
-			trace->allsolid = false;
-			if (c == CONTENTS_EMPTY)
-				trace->inopen = true;
-			else
-				trace->inwater = true;
-		}
-		return true;
-	}
-	VectorCopy (p1, ctx.start);
-	VectorCopy (p2, ctx.end);
-	ctx.clipnodes = hull->clipnodes;
-	ctx.planes = hull->planes;
-	return SV_FteHullTrace (&ctx, num, 0.f, 1.f, p1, p2, trace) != rht_impact;
-}
-
+// QVR BEGIN: FTE's trace or Quake's (SV_QuakeHullCheck below: this function's old body)
 /*
 ==================
 SV_RecursiveHullCheck
@@ -1045,6 +745,7 @@ SV_QuakeHullCheck (QVR: was SV_RecursiveHullCheck)
 ==================
 */
 static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, vec3_t p1, vec3_t p2, trace_t *trace)
+// QVR END
 {
 	mclipnode_t	*node; //johnfitz -- was dclipnode_t
 	mplane_t	*plane;
@@ -1093,14 +794,14 @@ static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, 
 
 #if 1
 	if (t1 >= 0 && t2 >= 0)
-		return SV_QuakeHullCheck (hull, node->children[0], p1f, p2f, p1, p2, trace);
+		return SV_QuakeHullCheck (hull, node->children[0], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
 	if (t1 < 0 && t2 < 0)
-		return SV_QuakeHullCheck (hull, node->children[1], p1f, p2f, p1, p2, trace);
+		return SV_QuakeHullCheck (hull, node->children[1], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
 #else
 	if ( (t1 >= DIST_EPSILON && t2 >= DIST_EPSILON) || (t2 > t1 && t1 >= 0) )
-		return SV_QuakeHullCheck (hull, node->children[0], p1f, p2f, p1, p2, trace);
+		return SV_QuakeHullCheck (hull, node->children[0], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
 	if ( (t1 <= -DIST_EPSILON && t2 <= -DIST_EPSILON) || (t2 < t1 && t1 <= 0) )
-		return SV_QuakeHullCheck (hull, node->children[1], p1f, p2f, p1, p2, trace);
+		return SV_QuakeHullCheck (hull, node->children[1], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
 #endif
 
 // put the crosspoint DIST_EPSILON pixels on the near side
@@ -1120,7 +821,7 @@ static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, 
 	side = (t1 < 0);
 
 // move up to the node
-	if (!SV_QuakeHullCheck (hull, node->children[side], p1f, midf, p1, mid, trace) )
+	if (!SV_QuakeHullCheck (hull, node->children[side], p1f, midf, p1, mid, trace) ) // QVR: was SV_RecursiveHullCheck
 		return false;
 
 #ifdef PARANOID
@@ -1135,7 +836,7 @@ static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, 
 	if (SV_HullPointContents (hull, node->children[side^1], mid)
 	!= CONTENTS_SOLID)
 // go past the node
-		return SV_QuakeHullCheck (hull, node->children[side^1], midf, p2f, mid, p2, trace);
+		return SV_QuakeHullCheck (hull, node->children[side^1], midf, p2f, mid, p2, trace); // QVR: was SV_RecursiveHullCheck
 
 	if (trace->allsolid)
 		return false;		// never got out of the solid area
@@ -1221,128 +922,7 @@ trace_t SV_ClipMoveToEntity (edict_t *ent, vec3_t start, vec3_t mins, vec3_t max
 	return trace;
 }
 
-/*
-==================
-SV_ClipMoveToEntityQVR
-
-QVR: SV_ClipMoveToEntity, but a BSP model met by the move's narrower box (vr_hull_width; vr/vr_hull.cpp) is
-traced against the brushes rebuilt from its hull 0.
-==================
-*/
-static trace_t SV_ClipMoveToEntityQVR (edict_t *ent, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, const moveclip_t *clip)
-{
-	trace_t		trace;
-
-	if (clip->portalplane && VR_HullClipPortal (ent, start, clip->bspmins, clip->bspmaxs,
-		end, clip->portalplane, clip->portalturned, &trace))
-		return trace;
-	if (clip->bspbox && ent->v.solid == SOLID_BSP)
-	{
-		memset (&trace, 0, sizeof(trace_t));
-		if (VR_HullClipBSP (ent, start, clip->bspmins, clip->bspmaxs, end, &trace))
-		{
-			if (trace.fraction < 1 || trace.startsolid)
-				trace.ent = ent;
-			return trace;
-		}
-	}
-	return SV_ClipMoveToEntity (ent, start, mins, maxs, end);
-}
-
-/*
-==================
-SV_ClipMoveToBoxEntityQVR
-
-QVR: SV_ClipMoveToEntity for an entity's box (not SOLID_BSP), with the players' narrower boxes (vr_hull_ent_width;
-vr/vr_hull.cpp): the moving player's own box when it narrows against this entity, and the entity's when it is a
-player that a body moves into (or its hit box, vr_hull_hit_width, when a shot or missile does).
-==================
-*/
-static trace_t SV_ClipMoveToBoxEntityQVR (edict_t *touch, vec3_t mins, vec3_t maxs, const moveclip_t *clip)
-{
-	trace_t		trace;
-	vec3_t		tmins, tmaxs, hullmins, hullmaxs;
-	const float	*m = mins, *M = maxs;
-	hull_t		*hull;
-	vec3_t		start_l, end_l;
-	qboolean	narrowtouch;
-	qboolean	pair; // a player's and a monster's bodies (vr_body_monster_inset; VR_BodyContactHull)
-
-	pair = clip->bodymove && VR_BodyContactHull (clip->passedict, touch, mins, maxs, hullmins, hullmaxs);
-	if (!pair)
-	{
-		if (clip->entbox)
-		{
-			m = clip->entmins;
-			M = clip->entmaxs;
-		}
-		narrowtouch = clip->bodymove ? VR_HullTouchBox (touch, clip->passedict, tmins, tmaxs)
-			: VR_HullHitBox (touch, tmins, tmaxs, clip->hitmodel >= 0 || clip->hitgibs || clip->type == MOVE_MISSILE); // a shot or missile: the player's hit box (vr_hull_hit_width, vr_hull_hit_head)
-		if (m == mins && !narrowtouch)
-			return SV_ClipMoveToEntity (touch, clip->start, mins, maxs, clip->end);
-
-		// SV_HullForEntity's box, with the narrower boxes
-		VectorSubtract (narrowtouch ? tmins : touch->v.mins, M, hullmins);
-		VectorSubtract (narrowtouch ? tmaxs : touch->v.maxs, m, hullmaxs);
-	}
-	hull = SV_HullForBox (hullmins, hullmaxs);
-
-	memset (&trace, 0, sizeof(trace_t));
-	trace.fraction = 1;
-	trace.allsolid = true;
-	VectorCopy (clip->end, trace.endpos);
-	VectorSubtract (clip->start, touch->v.origin, start_l);
-	VectorSubtract (clip->end, touch->v.origin, end_l);
-	++vr_profcounts.hullchecks;
-	SV_RecursiveHullCheck (hull, hull->firstclipnode, 0, 1, start_l, end_l, &trace);
-	// a player and a monster already in each other: a move that goes no deeper passes (they never stick)
-	if (pair && trace.startsolid && VR_BodyContactLetsOut (clip->passedict, touch, hullmins, hullmaxs, start_l, end_l))
-	{
-		memset (&trace, 0, sizeof(trace_t));
-		trace.fraction = 1;
-		VectorCopy (clip->end, trace.endpos);
-		return trace;
-	}
-	if (trace.fraction != 1)
-		VectorAdd (trace.endpos, touch->v.origin, trace.endpos);
-	if (trace.fraction < 1 || trace.startsolid)
-		trace.ent = touch;
-	return trace;
-}
-
-/*
-==================
-SV_ClipMoveToCorpseQVR
-
-QVR: a body's move against a corpse in its way (VR_CorpseBox): its box `cmins`, `cmaxs` (from its origin), met by the
-move's box (`narrow`: the player's narrower one, as SV_ClipMoveToBoxEntityQVR).
-==================
-*/
-static trace_t SV_ClipMoveToCorpseQVR (edict_t *touch, const vec3_t cmins, const vec3_t cmaxs, qboolean narrow, const moveclip_t *clip)
-{
-	trace_t		trace;
-	vec3_t		hullmins, hullmaxs, start_l, end_l;
-	const float	*m = narrow ? clip->entmins : clip->mins, *M = narrow ? clip->entmaxs : clip->maxs;
-	hull_t		*hull;
-
-	VectorSubtract (cmins, M, hullmins);
-	VectorSubtract (cmaxs, m, hullmaxs);
-	hull = SV_HullForBox (hullmins, hullmaxs);
-
-	memset (&trace, 0, sizeof(trace_t));
-	trace.fraction = 1;
-	trace.allsolid = true;
-	VectorCopy (clip->end, trace.endpos);
-	VectorSubtract (clip->start, touch->v.origin, start_l);
-	VectorSubtract (clip->end, touch->v.origin, end_l);
-	++vr_profcounts.hullchecks;
-	SV_RecursiveHullCheck (hull, hull->firstclipnode, 0, 1, start_l, end_l, &trace);
-	if (trace.fraction != 1)
-		VectorAdd (trace.endpos, touch->v.origin, trace.endpos);
-	if (trace.fraction < 1 || trace.startsolid)
-		trace.ent = touch;
-	return trace;
-}
+#include "vr/iw/world_clipqvr.c" // QVR: the bodies' and corpses' clip boxes and the hit boxes (SV_ClipMoveToEntityQVR...) (moved out as it was)
 
 //===========================================================================
 
@@ -1353,34 +933,36 @@ SV_ClipToLinks
 Mins and maxs enclose the entire area swept by the move
 ====================
 */
-
 void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 {
 	link_t		*l, *next;
 	edict_t		*touch;
 	trace_t		trace;
+	// QVR BEGIN: met as a solid prop's drawn shape (VR_PropClip)
 	qboolean	propshape; // QVR: met as a solid prop's drawn shape (VR_PropClip)
 	int			shot; // QVR: a grenade shots set off (VR_ShotTargetClip)
 	qboolean	corpse, narrow; // QVR: a corpse in a body's way (VR_CorpseBox), met by the narrower box
 	vec3_t		corpsemins, corpsemaxs;
+	// QVR END
 
 // touch linked edicts
 	for (l = node->solid_edicts.next ; l != &node->solid_edicts ; l = next)
 	{
 		next = l->next;
 		touch = EDICT_FROM_AREA(l);
-		// QVR (questopt5): a sight line meets only BSP models (the rules below pass every other entity for it: a shot
+		// QVR BEGIN (questopt5): a sight line meets only BSP models (the rules below pass every other entity for it: a shot
 		// target's cube and a dropped item's shape are for shots and missiles, the corpse and contact rules then the
 		// MOVE_NOMONSTERS line): skipped here before those calls (AD's woken maps: ~80 entities a line)
 		if (clip->bsponly && touch->v.solid != SOLID_BSP)
 			continue;
 		propshape = false; // QVR
 		corpse = false; // QVR
+		// QVR END
 		if (touch->v.solid == SOLID_NOT)
 			continue;
-		if (VR_AD_PelletsPass (clip->passedict, touch)) // AD support: a blast's pellets never stop one another
+		if (VR_AD_PelletsPass (clip->passedict, touch)) // QVR: AD support: a blast's pellets never stop one another (was touch == passedict)
 			continue;
-		// QVR: a grenade shots set off (.vr_shot_radius: VR_ShotTargetClip): a shot or a missile meets a cube round it,
+		// QVR BEGIN: a grenade shots set off (.vr_shot_radius: VR_ShotTargetClip): a shot or a missile meets a cube round it,
 		// its owner's own shots too; any other move meets it by Quake's rules.
 		if (touch != clip->passedict && touch->v.takedamage && touch->v.solid != SOLID_BSP
 			&& clip->boxmins[0] <= touch->v.absmax[0] && clip->boxmins[1] <= touch->v.absmax[1]
@@ -1457,11 +1039,12 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 				PR_GetString (touch->v.classname), PR_GetString (touch->v.model));
 			continue;
 		}
+		// QVR END
 
 		if (clip->type == MOVE_NOMONSTERS && touch->v.solid != SOLID_BSP)
 			continue;
 
-		// QVR: a shot, missile or thrown thing meets another player's body as drawn (vr/vr_playerhit.cpp), not his box
+		// QVR BEGIN: a shot, missile or thrown thing meets another player's body as drawn (vr/vr_playerhit.cpp), not his box
 		// (his drawn head reaches over it: its own bounds, not his box's)
 		if (!corpse && touch->v.solid != SOLID_BSP && ((int)touch->v.flags & FL_CLIENT)
 			&& !(clip->passedict && PROG_TO_EDICT(clip->passedict->v.owner) == touch && !clip->hitowner))
@@ -1483,6 +1066,7 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 				continue;
 			}
 		}
+		// QVR END
 
 		if (clip->boxmins[0] > touch->v.absmax[0]
 		|| clip->boxmins[1] > touch->v.absmax[1]
@@ -1503,13 +1087,15 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 		 	if (PROG_TO_EDICT(touch->v.owner) == clip->passedict &&
 				!VR_OwnPropMeets (clip->passedict, touch)) // QVR: not a solid prop a player threw
 				continue;	// don't clip against own missiles
+			// QVR BEGIN: but a missile come through a teleporter meets it: VR_PortalHitsOwner)
 			if (PROG_TO_EDICT(clip->passedict->v.owner) == touch && !clip->hitowner)
 				continue;	// don't clip against owner (QVR: but a missile come through a teleporter meets it: VR_PortalHitsOwner)
 			if (touch->v.solid == SOLID_BBOX && VR_PoleSolidPasses (touch, clip->passedict))
 				continue;	// QVR (ropes8d): a pole's box every climber on it passes, not only its owner
+			// QVR END
 		}
 
-		// QVR: precise hits (vr/vr_hitmodel.cpp): a monster's box (grown by the
+		// QVR BEGIN: precise hits (vr/vr_hitmodel.cpp): a monster's box (grown by the
 		// tolerance) is only the broad phase; the move meets its model as drawn, or goes on through.
 		// A monster moving (knocked back) into a missile doesn't meet it with its box: the missile's
 		// own move meets its model.
@@ -1548,8 +1134,10 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 			propshape = true;
 		else if (touch->v.solid != SOLID_BSP) // QVR
 			trace = SV_ClipMoveToBoxEntityQVR (touch, clip->mins, clip->maxs, clip);
+		// QVR END
 		else
 			trace = SV_ClipMoveToEntityQVR (touch, clip->start, clip->mins, clip->maxs, clip->end, clip); // QVR
+		// QVR BEGIN: a pole's ledges and a prop toppled onto a player let him by
 		if (touch->v.solid == SOLID_BBOX && trace.fraction < 1 && clip->passedict &&
 			VR_PoleSolidLedge (touch, clip->passedict, &trace))
 			continue;	// QVR (ropes11): a steep pole's boxes' ledges are passed (a body falls on beside it)
@@ -1558,6 +1146,7 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 		if (trace.startsolid && clip->passedict &&
 			VR_PropLetsOut (clip->passedict, touch, clip->start, clip->mins, clip->maxs, clip->end, propshape))
 			continue;
+		// QVR END
 		if (trace.allsolid || trace.startsolid ||
 		trace.fraction < clip->trace.fraction)
 		{
@@ -1580,7 +1169,7 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 
 	if ( clip->boxmaxs[node->axis] > node->dist - AREA_LOOSE ) // QVR: loose (AREA_LOOSE)
 		SV_ClipToLinks ( node->children[0], clip );
-	if ( clip->boxmins[node->axis] < node->dist + AREA_LOOSE )
+	if ( clip->boxmins[node->axis] < node->dist + AREA_LOOSE ) // QVR: loose (AREA_LOOSE)
 		SV_ClipToLinks ( node->children[1], clip );
 }
 
@@ -1622,7 +1211,7 @@ SV_Move
 */
 static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, const float *portalplane, const float *portalturned);
 
-// QVR: counted for the profiler; with vr_profile_detail 2, each timed ("trace").
+// QVR BEGIN: counted for the profiler; with vr_profile_detail 2, each timed ("trace"); the teleporters' moves
 trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict)
 {
 	trace_t trace;
@@ -1699,13 +1288,14 @@ static void SV_ClipToLeanBoxes (moveclip_t *clip)
 }
 
 static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, const float *portalplane, const float *portalturned)
+// QVR END
 {
 	moveclip_t	clip;
 	int			i;
 
 	memset ( &clip, 0, sizeof ( moveclip_t ) );
 
-	// QVR: a flag on the type (a traceline's "nomonsters").
+	// QVR BEGIN: a flag on the type (a traceline's "nomonsters").
 	clip.hitgibs = (type & MOVE_HITGIBS) != 0;
 	clip.hitmodel = VR_HitModelTolerance (type); // QVR: and precise hits (MOVE_HITMODEL and its class)
 	clip.hitpass = (type & MOVE_HITPASS) != 0; // QVR: through a teleporter, at itself (your shot at your own image)
@@ -1715,8 +1305,10 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 	type &= ~(MOVE_HITGIBS | MOVE_HITMODEL | MOVE_HITMODEL_CLASS);
 	if (type == MOVE_MISSILE)
 		clip.hitgibs = true;
+	// QVR END
 
 // clip to world
+	// QVR BEGIN: the player's narrower box
 	clip.portalplane = portalplane;
 	clip.portalturned = portalturned;
 	if (portalplane)
@@ -1729,6 +1321,7 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 	// QVR: a body moving (a box; not a shot, a missile or a precise hit's trace) meets players' narrower boxes
 	clip.bodymove = type != MOVE_MISSILE && !clip.hitgibs && clip.hitmodel < 0 && maxs[0] - mins[0] > 0 && maxs[2] - mins[2] > 0;
 	clip.trace = SV_ClipMoveToEntityQVR ( qcvm->edicts, start, mins, maxs, end, &clip ); // QVR
+	// QVR END
 
 	clip.start = start;
 	clip.end = end;
@@ -1736,7 +1329,7 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 	clip.maxs = maxs;
 	clip.type = type;
 	clip.passedict = passedict;
-	// (a flying missile's line also meets loose items: VR_ItemShotClip)
+	// QVR: a sight line meets only BSP models (questopt5); a flying missile's line also meets loose items: VR_ItemShotClip
 	clip.bsponly = type == MOVE_NOMONSTERS && !(passedict && passedict->v.movetype == MOVETYPE_FLYMISSILE) &&
 		!((int)sv_perf_off.value & 2);
 
@@ -1755,7 +1348,7 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 	}
 
 // create the bounding box of the entire move
-	// QVR (questopt5): only as far as the world stops it: an entity met farther on can't be the nearer hit (each
+	// QVR BEGIN (questopt5): only as far as the world stops it: an entity met farther on can't be the nearer hit (each
 	// entity's own trace only replaces a nearer fraction; one at the start is in the box either way). A sight line
 	// across a room walked every entity linked along its whole length.
 	if (!portalplane && clip.trace.fraction < 1.f && !((int)sv_perf_off.value & 1))
@@ -1783,9 +1376,11 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 			clip.boxmaxs[i] += VR_SHOT_TARGET_REACH;
 		}
 	}
+	// QVR END
 
 // clip to entities
 	SV_ClipToLinks ( sv_areanodes, &clip );
+	// QVR BEGIN: a flat-screen player's leant upper body (vr/vr_flatmove.cpp)
 	if (!clip.bodymove && type != MOVE_NOMONSTERS && !clip.trace.allsolid)
 		SV_ClipToLeanBoxes (&clip); // QVR: a flat-screen player's leant upper body (vr/vr_flatmove.cpp)
 	// QVR (ropes8c): a gun's shot, a melee blow or a missile meets the chains' links (vr/vr_climbrope.cpp; not the
@@ -1797,6 +1392,7 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 		if (VR_ChainShotClip (start, mins, maxs, end, passedict, &chain))
 			clip.trace = chain;
 	}
+	// QVR END
 
 	return clip.trace;
 }

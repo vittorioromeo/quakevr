@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_misc.c
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <string.h>
@@ -49,6 +50,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 //johnfitz -- new cvars
 extern cvar_t r_clearcolor;
@@ -283,6 +285,7 @@ static void R_SetSlimealpha_f (cvar_t *var)
 {
 	if (cls.signon == SIGNONS && cl.worldmodel && !(cl.worldmodel->contentstransparent&SURF_DRAWSLIME) && var->value && var->value < 1)
 		Con_Warning("Map does not appear to be slime-vised\n");
+	// QVR BEGIN: the liquids' alphas from the settings, the map's vis and its keys (was: the cvar's value on any map)
 	R_UpdateLiquidAlpha (); // QVR: as at map load (was: this value on any map, until the next)
 }
 
@@ -331,6 +334,7 @@ R_SetNovis_f -- QVR: every liquid see-through at its setting from now on (or bac
 static void R_SetNovis_f (cvar_t *var)
 {
 	R_UpdateLiquidAlpha ();
+	// QVR END
 }
 
 /*
@@ -379,10 +383,12 @@ void R_Init (void)
 	Cvar_SetCallback (&r_wateralpha, R_SetWateralpha_f);
 	Cvar_RegisterVariable (&r_litwater);
 	Cvar_RegisterVariable (&r_dynamic);
+	// QVR BEGIN: questopt5: the perf switches, the alias mesh pools and their info commands
 	Cvar_RegisterVariable (&r_perf_off); // QVR (questopt5-7)
 	GLMesh_PoolInit (); // QVR (questopt5-12)
 	Cmd_AddCommand ("r_alias_posed_box_info", R_AliasPosedBoxInfo_f); // QVR (questopt5-10)
 	Cmd_AddCommand ("vr_model_light_dir_info", VR_ModelLightDirInfo_f); // QVR (questopt5-10: vr/vr_modellight.cpp)
+	// QVR END
 	Cvar_RegisterVariable (&r_novis);
 	Cvar_SetCallback (&r_novis, R_SetNovis_f); // QVR: the liquids' alphas follow it
 #if defined(USE_SIMD)
@@ -435,6 +441,7 @@ void R_Init (void)
 	Cvar_RegisterVariable (&r_lavaalpha);
 	Cvar_RegisterVariable (&r_telealpha);
 	Cvar_RegisterVariable (&r_slimealpha);
+	// QVR: was Cvar_RegisterVariable (&r_scale); (flatscale: vr_flat_render_scale replaced r_scale)
 	Cvar_SetCallback (&r_lavaalpha, R_SetLavaalpha_f);
 	Cvar_SetCallback (&r_telealpha, R_SetTelealpha_f);
 	Cvar_SetCallback (&r_slimealpha, R_SetSlimealpha_f);
@@ -523,6 +530,7 @@ void R_NewGame (void)
 		playertextures[i] = NULL;
 }
 
+// QVR BEGIN: the players' coloured skins freed before TexMgr_NewGame
 /*
 =============
 R_FreePlayerTextures -- QVR: the players' coloured skins freed before TexMgr_NewGame (it keeps a kept player model's
@@ -541,6 +549,7 @@ void R_FreePlayerTextures (void)
 	}
 }
 
+// QVR END
 /*
 =============
 R_ParseWorldspawn
@@ -581,29 +590,37 @@ static void R_ParseWorldspawn (void)
 			return; // error
 		q_strlcpy(value, com_token, sizeof(value));
 
+		// QVR BEGIN: AD support (its water key); the map's own liquid alphas kept apart from the settings
 		if (!strcmp("wateralpha", key) || !strcmp("water_alpha", key)) // QVR: AD support: Arcane Dimensions' key (its QuakeC set r_wateralpha)
 		{
 			worldspawn_wateralpha = q_max (0.f, atof(value)); // QVR: kept (was: map_wateralpha, over the setting)
 			R_UpdateLiquidAlpha ();
 		}
+		// QVR END
 
 		if (!strcmp("lavaalpha", key))
+		// QVR BEGIN: the map's own liquid alphas kept apart from the settings
 		{
 			worldspawn_lavaalpha = q_max (0.f, atof(value)); // QVR: kept (was: map_lavaalpha, over the setting)
 			R_UpdateLiquidAlpha ();
 		}
+		// QVR END
 
 		if (!strcmp("telealpha", key))
+		// QVR BEGIN: the map's own liquid alphas kept apart from the settings
 		{
 			worldspawn_telealpha = q_max (0.f, atof(value)); // QVR: kept (was: map_telealpha, over the setting)
 			R_UpdateLiquidAlpha ();
 		}
+		// QVR END
 
 		if (!strcmp("slimealpha", key))
+		// QVR BEGIN: the map's own liquid alphas kept apart from the settings
 		{
 			worldspawn_slimealpha = q_max (0.f, atof(value)); // QVR: kept (was: map_slimealpha, over the setting)
 			R_UpdateLiquidAlpha ();
 		}
+		// QVR END
 	}
 }
 
@@ -747,10 +764,11 @@ typedef struct {
 	GLsizeiptr	size;
 } bufferrange_t;
 
-// QVR (questopt5-8): every binding we use (up to 17: the alias batches' 8, 9, 11, 12, 16, 17 were bound again for each
+// QVR BEGIN: questopt5-8: every binding we use (up to 17: the alias batches' 8, 9, 11, 12, 16, 17 were bound again for each
 // batch, each a descriptor change the Quest's driver validates at the next draw). r_perf_off 16: those above 7 sent always.
 #define CACHED_BUFFER_RANGES 32
 #define CACHED_BUFFER_RANGES_OLD 8
+// QVR END
 
 static bufferrange_t ssbo_ranges[CACHED_BUFFER_RANGES];
 
@@ -781,6 +799,7 @@ void GL_BindBufferRange (GLenum target, GLuint index, GLuint buffer, GLintptr of
 	GL_BindBufferRangeFunc (target, index, buffer, offset, size);
 }
 
+// QVR BEGIN: the range bound to a cached SSBO binding, to put it back after
 /*
 ====================
 GL_GetShaderStorageRange
@@ -799,6 +818,7 @@ qboolean GL_GetShaderStorageRange (GLuint index, GLuint *buffer, GLintptr *offse
 	return true;
 }
 
+// QVR END
 /*
 ====================
 GL_BindBuffersRange

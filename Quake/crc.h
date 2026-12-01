@@ -22,16 +22,18 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_CRC_H
 #define _QUAKE_CRC_H
 
+// QVR BEGIN: C++ linkage (the whole header)
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 /* crc.h */
 
 unsigned short CRC_Block (const void *start, int count); //johnfitz -- texture crc
 
 #ifdef __cplusplus
-}
+} // QVR: C++ linkage (the whole header)
 #endif
 #endif	/* _QUAKE_CRC_H */
 

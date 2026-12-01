@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //image.c -- image loading
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include <string.h>
@@ -36,6 +37,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 static byte *Image_LoadPCX (FILE *f, int *width, int *height);
 static byte *Image_LoadLMP (FILE *f, int *width, int *height);
@@ -46,12 +48,14 @@ static byte *Image_LoadLMP (FILE *f, int *width, int *height);
 	#pragma GCC diagnostic ignored "-Wunused-function"
 #endif
 
+// QVR BEGIN: stb_image's allocations on the counted heap (vr_alloccount.h)
 #define STBI_MALLOC VR_HeapMalloc
 #define STBI_REALLOC VR_HeapRealloc
 #define STBI_FREE VR_HeapFree
 #define STBIW_MALLOC VR_HeapMalloc
 #define STBIW_REALLOC VR_HeapRealloc
 #define STBIW_FREE VR_HeapFree
+// QVR END
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_STATIC
 #define STBI_NO_BMP
@@ -81,10 +85,10 @@ static byte *Image_LoadLMP (FILE *f, int *width, int *height);
 #define LODEPNG_NO_COMPILE_ANCILLARY_CHUNKS
 #define LODEPNG_NO_COMPILE_ERROR_TEXT
 #include "lodepng.h"
-#define LODEPNG_NO_COMPILE_ALLOCATORS
+#define LODEPNG_NO_COMPILE_ALLOCATORS // QVR: lodepng's allocations on the counted heap (below)
 #undef LODEPNG_COMPILE_ALLOCATORS
 #include "lodepng.c"
-void* lodepng_malloc(size_t size) { return VR_HeapMalloc(size); }
+void* lodepng_malloc(size_t size) { return VR_HeapMalloc(size); } // QVR: the counted heap (vr_alloccount.h)
 void* lodepng_realloc(void* p, size_t size) { return VR_HeapRealloc(p, size); }
 void lodepng_free(void* p) { VR_HeapFree(p); }
 
@@ -101,7 +105,7 @@ typedef struct stdio_buffer_s {
 
 static stdio_buffer_t *Buf_Alloc(FILE *f)
 {
-	stdio_buffer_t *buf = (stdio_buffer_t *) VR_HeapCalloc(1, sizeof(stdio_buffer_t));
+	stdio_buffer_t *buf = (stdio_buffer_t *) VR_HeapCalloc(1, sizeof(stdio_buffer_t)); // QVR: the counted heap (vr_alloccount.h)
 	if (!buf)
 		Sys_Error ("Buf_Alloc: out of memory");
 	buf->f = f;
@@ -110,7 +114,7 @@ static stdio_buffer_t *Buf_Alloc(FILE *f)
 
 static void Buf_Free(stdio_buffer_t *buf)
 {
-	VR_HeapFree(buf);
+	VR_HeapFree(buf); // QVR: the counted heap (vr_alloccount.h)
 }
 
 static inline int Buf_GetC(stdio_buffer_t *buf)
@@ -134,33 +138,10 @@ Image_LoadImage
 returns a pointer to hunk allocated RGBA data
 ============
 */
-static byte *Image_LoadImageRun (const char *name, int *width, int *height, enum srcformat *fmt);
-
-/*
-============
-Image_DecodeMemory -- QVR: an image file's bytes decoded (stb_image, RGBA; malloc'd, NULL if it can't): the worker
-threads' decoding ahead (vr_imgprefetch.cpp)
-============
-*/
-unsigned char *Image_DecodeMemory (const unsigned char *bytes, int length, int *width, int *height)
-{
-	return stbi_load_from_memory (bytes, length, width, height, NULL, 4);
-}
-
-/*
-============
-Image_InfoMemory -- QVR: an image file's size read from its header without decoding it (0 if it can't): the map
-library's downloaded screenshots are looked at before they are decoded (vr_slipseer.cpp)
-============
-*/
-int Image_InfoMemory (const unsigned char *bytes, int length, int *width, int *height)
-{
-	int comp;
-	return stbi_info_from_memory (bytes, length, width, height, &comp);
-}
-
+#include "vr/iw/image_decodememory.c" // QVR: an image file's bytes decoded on the prefetch threads (vr_imgprefetch.cpp) (moved out as it was)
 byte *Image_LoadImage (const char *name, int *width, int *height, enum srcformat *fmt)
 {
+	// QVR BEGIN: load timing (vr_startup_times) and the decode's profiler zone around Image_LoadImageRun
 	VR_TRACY_SCOPE("Image decode");
 	double t0 = Sys_DoubleTime (); // QVR: load timing (vr_startup_times)
 	byte *data = Image_LoadImageRun (name, width, height, fmt);
@@ -178,9 +159,11 @@ static unsigned char *Image_HunkAlloc (int bytes, const char *what)
 static byte *Image_LoadImageRun (const char *name, int *width, int *height, enum srcformat *fmt)
 {
 	VR_TRACY_SCOPE("Image decode");
+	// QVR END
 	static const char *const stbi_formats[] = {"png", "tga", "jpg", NULL};
 	FILE	*f;
 	int		i;
+	// QVR BEGIN: content companions (pbrmix) and names noted missing (VR_FileLookupNoted)
 	if (!strncmp (name, "pbrmix/", 7)) // QVR: content companion composition, also on texture reload
 		return VR_PBRImage (name, width, height, fmt);
 	// QVR: no file of this name with any extension in the search paths: none of the five lookups below (vr_extmaps_dir's
@@ -194,17 +177,21 @@ static byte *Image_LoadImageRun (const char *name, int *width, int *height, enum
 				VR_FileLookupNoted (va ("%s.%s", name, lookedfor[i]), 0);
 		return NULL;
 	}
+	// QVR END
 
 	for (i = 0; stbi_formats[i]; i++)
 	{
 		const char *ext = stbi_formats[i];
 		q_snprintf (loadfilename, sizeof(loadfilename), "%s.%s", name, ext);
+		// QVR BEGIN: vr_extmaps_dir's files (vr/vr_extmaps.cpp), not prefetched
 		if (VR_ExtMapsIsPath (loadfilename)) // QVR: vr_extmaps_dir's files (vr/vr_extmaps.cpp), not prefetched
 			f = VR_ExtMapsOpen (loadfilename);
 		else
 			COM_FOpenFile (loadfilename, &f, NULL);
+		// QVR END
 		if (f)
 		{
+			// QVR BEGIN: the decoded images kept across loads (vr_imgcache.cpp) and the next session's prefetch list
 			double t0 = Sys_DoubleTime (); // QVR
 			qboolean extmap = VR_ExtMapsIsPath (loadfilename); // QVR
 			int length = com_filesize; // QVR: the decoded images kept across loads (vr_imgcache.cpp), by the file as opened
@@ -221,10 +208,11 @@ static byte *Image_LoadImageRun (const char *name, int *width, int *height, enum
 				data = stbi_load_from_file (f, width, height, NULL, 4);
 			if (data && !extmap)
 				VR_ImagePrefetchNote (loadfilename, Sys_DoubleTime () - t0); // QVR: the next session's list
+			// QVR END
 			if (data)
 			{
 				int numbytes = (*width) * (*height) * 4;
-				byte *hunkdata = (byte *) Hunk_AllocName (numbytes, ext);
+				byte *hunkdata = (byte *) Hunk_AllocName (numbytes, ext); // QVR: was Hunk_AllocNameNoFill (zone.c's NoFill forms, the same, were removed)
 				memcpy (hunkdata, data, numbytes);
 				fseek (f, start, SEEK_SET); // QVR
 				if (!VR_ImageCachePut (loadfilename, f, length, data, *width, *height)) // QVR: kept for the next load
@@ -349,7 +337,7 @@ Image_LoadPCX
 */
 static byte *Image_LoadPCX (FILE *f, int *width, int *height)
 {
-	VR_TRACY_SCOPE("Image decode");
+	VR_TRACY_SCOPE("Image decode"); // QVR: the decode's profiler zone (Tracy)
 	pcxheader_t	pcx;
 	int			x, y, w, h, readbyte, runlength, start;
 	byte		*p, *data;
@@ -379,7 +367,7 @@ static byte *Image_LoadPCX (FILE *f, int *width, int *height)
 	w = pcx.xmax - pcx.xmin + 1;
 	h = pcx.ymax - pcx.ymin + 1;
 
-	data = (byte *) Hunk_Alloc ((w*h+1)*4); //+1 to allow reading padding byte on last line
+	data = (byte *) Hunk_Alloc ((w*h+1)*4); //+1 to allow reading padding byte on last line // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
 
 	//load palette
 	fseek (f, start + com_filesize - 768, SEEK_SET);
@@ -445,7 +433,7 @@ Image_LoadLMP
 */
 static byte *Image_LoadLMP (FILE *f, int *width, int *height)
 {
-	VR_TRACY_SCOPE("Image decode");
+	VR_TRACY_SCOPE("Image decode"); // QVR: the decode's profiler zone (Tracy)
 	lmpheader_t	qpic;
 	size_t		pix;
 	int			mark;
@@ -468,7 +456,7 @@ static byte *Image_LoadLMP (FILE *f, int *width, int *height)
 	}
 
 	mark = Hunk_LowMark ();
-	data = (byte *) Hunk_Alloc (pix);
+	data = (byte *) Hunk_Alloc (pix); // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
 	if (fread (data, 1, pix, f) != pix)
 	{
 		Hunk_FreeToLowMark (mark);
@@ -496,7 +484,7 @@ byte* Image_CopyFlipped (const void *src, int width, int height, int bpp)
 	byte		*flipped;
 
 	rowsize = width * (bpp / 8);
-	flipped = (byte *) VR_HeapMalloc(height * rowsize);
+	flipped = (byte *) VR_HeapMalloc(height * rowsize); // QVR: the counted heap (vr_alloccount.h)
 	if (!flipped)
 		return NULL;
 
@@ -539,7 +527,7 @@ qboolean Image_WriteJPG (const char *name, byte *data, int width, int height, in
 
 	error = stbi_write_jpg (pathname, width, height, bytes_per_pixel, flipped, quality);
 	if (!upsidedown)
-		VR_HeapFree (flipped);
+		VR_HeapFree (flipped); // QVR: the counted heap (vr_alloccount.h)
 
 	return (error != 0);
 }
@@ -548,6 +536,7 @@ qboolean Image_WritePNG (const char *name, byte *data, int width, int height, in
 {
 	// QVR: the rest in Image_WritePNGPath (a full path, any thread)
 	char	pathname[MAX_OSPATH];
+// QVR BEGIN: Image_WritePNG to a full path, on any thread (screenshots written off the game's thread)
 
 	q_snprintf (pathname, sizeof(pathname), "%s/%s", com_gamedir, name);
 	return Image_WritePNGPath (pathname, data, width, height, bpp, upsidedown);
@@ -562,6 +551,7 @@ thread pool: vr/vr_voicenotes.cpp)
 qboolean Image_WritePNGPath (const char *pathname, byte *data, int width, int height, int bpp, qboolean upsidedown)
 {
 	unsigned error;
+// QVR END
 	byte	*flipped;
 	unsigned char	*filters;
 	unsigned char	*png;
@@ -573,11 +563,11 @@ qboolean Image_WritePNGPath (const char *pathname, byte *data, int width, int he
 
 	// QVR: pathname is the caller's
 	flipped = (!upsidedown)? Image_CopyFlipped (data, width, height, bpp) : data;
-	filters = (unsigned char *) VR_HeapMalloc (height);
+	filters = (unsigned char *) VR_HeapMalloc (height); // QVR: the counted heap (vr_alloccount.h)
 	if (!filters || !flipped)
 	{
 		if (!upsidedown)
-		  VR_HeapFree (flipped);
+		  VR_HeapFree (flipped); // QVR: the counted heap (vr_alloccount.h)
 		VR_HeapFree (filters);
 		return false;
 	}
@@ -610,9 +600,9 @@ qboolean Image_WritePNGPath (const char *pathname, byte *data, int width, int he
 
 	lodepng_state_cleanup (&state);
 	lodepng_free (png); /* png was allocated by lodepng */
-	VR_HeapFree (filters);
+	VR_HeapFree (filters); // QVR: the counted heap (vr_alloccount.h)
 	if (!upsidedown) {
-	  VR_HeapFree (flipped);
+	  VR_HeapFree (flipped); // QVR: the counted heap (vr_alloccount.h)
 	}
 
 	return (error == 0);

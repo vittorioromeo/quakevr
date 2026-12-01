@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // cvar.c -- dynamic variable tracking
 
+// QVR BEGIN: includes (the includes rounds); no fixed cvar count (MAX_CVARS)
 #include "q_defs.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,19 +44,24 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // round 21; overflowing it was a Sys_Error at start). The list and the hash map grow as needed; the list is sorted by
 // name lazily (Cvar_EnsureSorted: once after a batch of registrations, not an insertion sort per cvar, which was
 // quadratic with tens of thousands of cvars).
+// QVR END
 static int			cvar_count;
+// QVR BEGIN: no fixed count: the list and the hash map grow (Cvar_Reserve)
 static int			cvar_capacity; // QVR: no fixed count: the list and the hash map grow (Cvar_Reserve)
 static cvar_t		**cvar_list;
 static size_t		cvar_hash_capacity;
 static cvar_t		**cvar_hashmap;
 static qboolean		cvar_sorted = true;
+// QVR END
 static char			cvar_null_string[] = "";
 
+// QVR BEGIN: Cvar_Count (vr_limits)
 int Cvar_Count (void) // QVR: (vr_limits)
 {
 	return cvar_count;
 }
 
+// QVR END
 /*
 ============
 Cvar_AddToHashMap
@@ -83,63 +89,7 @@ static void Cvar_AddToHashMap (cvar_t *var)
 	Sys_Error ("Cvar_AddToHashMap failed");
 }
 
-/*
-============
-Cvar_Reserve -- QVR
-
-Room for one more cvar: the list grows, and the hash map stays at most half full.
-============
-*/
-static void Cvar_Reserve (void)
-{
-	int i;
-
-	if (cvar_count == cvar_capacity)
-	{
-		int newcap = cvar_capacity ? cvar_capacity * 2 : 16384;
-		cvar_t **newlist = (cvar_t **) VR_HeapRealloc (cvar_list, newcap * sizeof (*newlist));
-		if (!newlist)
-			Sys_Error ("Cvar_RegisterVariable: out of memory for %d cvars", newcap);
-		cvar_list = newlist;
-		cvar_capacity = newcap;
-	}
-
-	if ((size_t) (cvar_count + 1) * 2 > cvar_hash_capacity)
-	{
-		size_t newcap = cvar_hash_capacity ? cvar_hash_capacity * 2 : 32768;
-		VR_HeapFree (cvar_hashmap);
-		cvar_hashmap = (cvar_t **) VR_HeapCalloc (newcap, sizeof (*cvar_hashmap));
-		if (!cvar_hashmap)
-			Sys_Error ("Cvar_RegisterVariable: out of memory for the hash map (%d cvars)", cvar_count + 1);
-		cvar_hash_capacity = newcap;
-		for (i = 0; i < cvar_count; i++)
-			Cvar_AddToHashMap (cvar_list[i]);
-	}
-}
-
-static int Cvar_CompareNames (const void *a, const void *b)
-{
-	return strcmp ((*(cvar_t *const *) a)->name, (*(cvar_t *const *) b)->name);
-}
-
-/*
-============
-Cvar_EnsureSorted -- QVR
-
-The list in name order, and each cvar's next the following one.
-============
-*/
-static void Cvar_EnsureSorted (void)
-{
-	int i;
-
-	if (cvar_sorted)
-		return;
-	qsort (cvar_list, cvar_count, sizeof (cvar_list[0]), Cvar_CompareNames);
-	for (i = 0; i < cvar_count; i++)
-		cvar_list[i]->next = i + 1 < cvar_count ? cvar_list[i + 1] : NULL;
-	cvar_sorted = true;
-}
+#include "vr/iw/cvar_reserve.c" // QVR: no fixed cvar count: the list and the hash map grow, sorted lazily (Cvar_Reserve, Cvar_EnsureSorted) (moved out as it was)
 
 //==============================================================================
 //
@@ -382,7 +332,7 @@ void Cvar_Init (void)
 Cvar_FindVar
 ============
 */
-static cvar_t *Cvar_FindVarExact (const char *var_name)
+static cvar_t *Cvar_FindVarExact (const char *var_name) // QVR: the exact lookup; Cvar_FindVar (below) wraps it
 {
 	size_t capacity, pos, end;
 
@@ -410,6 +360,7 @@ static cvar_t *Cvar_FindVarExact (const char *var_name)
 	return NULL;
 }
 
+// QVR BEGIN: a renamed setting's old name (old configs, binds, scripts) is the new one
 cvar_t *Cvar_FindVar (const char *var_name)
 {
 	cvar_t		*var = Cvar_FindVarExact (var_name);
@@ -423,6 +374,7 @@ cvar_t *Cvar_FindVar (const char *var_name)
 	return VR_CvarStandIn (var_name); // QVR: a data table's value by its old cvar name (vr_wofs_/vr_prop_<key>_NN)
 }
 
+// QVR END
 cvar_t *Cvar_FindVarAfter (const char *prev_name, unsigned int with_flags)
 {
 	cvar_t	*var;
@@ -488,10 +440,12 @@ float	Cvar_VariableValue (const char *var_name)
 
 	var = Cvar_FindVar (var_name);
 	if (!var)
+	// QVR BEGIN: a tuning constant (vr_tunables.inc), read by name
 	{
 		const cvar_t *tunable = VR_TunableFind (var_name); // QVR: a tuning constant (vr_tunables.inc), read by name
 		return tunable ? Q_atof (tunable->string) : 0;
 	}
+	// QVR END
 	return Q_atof (var->string);
 }
 
@@ -507,10 +461,12 @@ const char *Cvar_VariableString (const char *var_name)
 
 	var = Cvar_FindVar (var_name);
 	if (!var)
+	// QVR BEGIN: a tuning constant (vr_tunables.inc), read by name
 	{
 		const cvar_t *tunable = VR_TunableFind (var_name); // QVR: a tuning constant (vr_tunables.inc), read by name
 		return tunable ? tunable->string : cvar_null_string;
 	}
+	// QVR END
 	return var->string;
 }
 
@@ -540,13 +496,15 @@ void Cvar_SetQuick (cvar_t *var, const char *value)
 	if (CL_SeatIndex () > 0)
 		VR_SeatLookSetting (var); // QVR: splitmenu: a seat 2-4's player's look set while it is current becomes its own
 	if (!(var->flags & CVAR_REGISTERED))
+	// QVR BEGIN: a tuning constant's stand-in (the Tunables page) sets the constant; a data table's (a...
 	{
 		// QVR: a tuning constant's stand-in (the Tunables page) sets the constant; a data table's (a weapon's value:
 		// Weapon Offsets, Held Object Offsets, the config's vr_wofs_/vr_prop_ lines) its value
 		if (!VR_TunableSetVar (var, value))
 			VR_StandInSet (var, value);
+	// QVR END
 		return;
-	}
+	} // QVR: C++ linkage (the whole header)
 
 	if (!var->string)
 		var->string = Z_Strdup (value);
@@ -713,10 +671,12 @@ void Cvar_RegisterVariable (cvar_t *variable)
 		return;
 	}
 
+// QVR BEGIN: appended; sorted by name when the order is next needed (Cvar_EnsureSorted)
 // link the variable in (QVR: appended; sorted by name when the order is next needed, Cvar_EnsureSorted)
 	Cvar_Reserve ();
 	variable->next = NULL;
 	if (cvar_count > 0)
+// QVR END
 	{
 		cvar_list[cvar_count - 1]->next = variable; // QVR: appended
 		if (cvar_sorted && strcmp (cvar_list[cvar_count - 1]->name, variable->name) > 0)
@@ -726,10 +686,12 @@ void Cvar_RegisterVariable (cvar_t *variable)
 	Cvar_AddToHashMap (variable);
 	variable->flags |= CVAR_REGISTERED;
 
+// QVR BEGIN: any length (was a 512-byte copy, a longer value cut)
 // copy the value off, because future sets will Z_Free it (QVR: any length; was a 512-byte copy, a longer value cut)
 	value = VR_HeapStrdup (variable->string ? variable->string : ""); // QVR: counted
 	if (!value)
 		Sys_Error ("Cvar_RegisterVariable: out of memory");
+// QVR END
 	variable->string = NULL;
 	variable->default_string = NULL;
 
@@ -848,10 +810,12 @@ void Cvar_WriteVariables (FILE *f)
 {
 	int i;
 
+	// QVR BEGIN: in order first
 	Cvar_EnsureSorted (); // QVR: in order first
 	// QVR: a sparse config: the Quake VR settings back to their defaults first, then only those changed from them
 	// (vr_cvars.cpp VR_ConfigSaves; docs/vr-port/CODE_STYLE.md, "Settings and the config")
 	fprintf (f, "vr_config_defaults\n");
+	// QVR END
 	for (i = 0; i < cvar_count; i++)
 	{
 		cvar_t *var = cvar_list[i];

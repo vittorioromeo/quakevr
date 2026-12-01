@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // wad.c
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_version.h"
 #include "q_defs.h"
 #include <string.h>
@@ -29,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "console.h"
 #include "wad.h"
 #include "vr/vr_alloccount.h"
+// QVR END
 
 int				wad_numlumps;
 lumpinfo_t		*wad_lumps;
@@ -83,7 +85,7 @@ void W_LoadWadFile (void) //johnfitz -- filename is now hard-coded for honesty
 	//johnfitz -- modified to use malloc
 	//TODO: use cache_alloc
 	if (wad_base)
-		VR_HeapFree (wad_base);
+		VR_HeapFree (wad_base); // QVR: the counted heap (vr_alloc_sites)
 	wad_base = COM_LoadMallocFile (filename, NULL);
 	if (!wad_base)
 		Sys_Error ("W_LoadWadFile: couldn't load %s\n\n"

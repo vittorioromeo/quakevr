@@ -470,7 +470,7 @@ constexpr int kBilinear = 0, kFsr = 1, kNis = 2, kNearest = 3;
 [[nodiscard]] int modeOf(const cvar_t& cvar)
 {
     const int mode = static_cast<int>(cvar.value);
-    if(mode == 4) // the window's DLSS (vr_dlss.cpp): FSR while it can't run (when it does, nothing is resampled after it)
+    if(mode == 4) // the window's DLSS (vr_dlss.cpp): FSR while it can't run (when it runs: RCAS alone after it)
     {
         return kFsr;
     }
@@ -502,9 +502,21 @@ struct Settings
     return {modeOf(vr_upscale), eyeSharpness(), eyeSharpenAtNative(), false};
 }
 
+// (dlsssharpen) The window's view after DLSS (at its full size) gets RCAS alone at Sharpening's strength: DLSS's own
+// sharpness is deprecated, so ours runs on its output, where FSR's RCAS would (after the warp, before the HUD).
+[[nodiscard]] float windowSharpness()
+{
+    return za::clamp(vr_flat_upscale_sharpness.value, 0.f, 1.f);
+}
+
+[[nodiscard]] bool windowSharpensDlss()
+{
+    return VR_DlssDrawn() && windowSharpness() > 0.f;
+}
+
 [[nodiscard]] Settings windowSettings()
 {
-    return {modeOf(vr_flat_upscale), za::clamp(vr_flat_upscale_sharpness.value, 0.f, 1.f), false, true};
+    return {modeOf(vr_flat_upscale), windowSharpness(), windowSharpensDlss(), true};
 }
 
 // The part (width x height) scaled into imageWidth x imageHeight at (x, y) of `target` without a filter's own pass.
@@ -789,9 +801,13 @@ extern "C" float VR_FlatViewDivisor(void)
 // upscaler (Bilinear, FSR, NIS; Nearest is the warp's own taps): never an eye's or a gate's view.
 extern "C" int VR_FlatUpscaling(int srcw, int srch, int w, int h)
 {
-    if(VR_RenderingEye() || VR_PortalDrawing() || (srcw == w && srch == h))
+    if(VR_RenderingEye() || VR_PortalDrawing())
     {
         return 0;
+    }
+    if(srcw == w && srch == h)
+    {
+        return upscale::windowSharpensDlss() ? 1 : 0; // (dlsssharpen: DLSS's output sharpened at its size)
     }
     return upscale::modeOf(vr_flat_upscale) != upscale::kNearest;
 }
@@ -815,6 +831,6 @@ extern "C" void VR_FlatUpscaleResolve(int srcw, int srch, int allocw, int alloch
     if(seat >= 0 && seat < MAX_SPLITSEATS)
     {
         upscale::FlatResolveStats& r = upscale::flatResolves[seat];
-        r = {r.count + 1, s.mode, srcw, srch, w, h};
+        r = {r.count + 1, s.mode, srcw, srch, w, h, r.sharpens + (s.sharpenAtNative && srcw == w && srch == h ? 1u : 0u)};
     }
 }

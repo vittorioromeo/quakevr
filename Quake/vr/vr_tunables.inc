@@ -2194,7 +2194,7 @@ QVR_TUNABLE(vr_flat_kick_disarm_exact, "1") // kickdisarm2: 1 the kick disarms o
 QVR_TUNABLE(vr_flat_kick_disarm_margin, "2") // kickdisarm2: units: the kicking foot (a ball of vr_flat_kick_foot_radius) disarms only this close to the weapon's own shape (vr_flat_kick_disarm_exact).
 QVR_TUNABLE(vr_flat_kick_disarm_torso, "8") // kickdisarm2: units: the kicking foot's centre meeting the weapon under this far sideways from the enemy's middle (and under vr_flat_kick_disarm_front in front of it) is on its torso: a gun held against its chest is pressed into it, a body hit.
 QVR_TUNABLE(vr_flat_kick_disarm_front, "22") // kickdisarm2: units: ... and under this far in front of its middle (a held gun's barrel sticking out farther is knocked away).
-QVR_TUNABLE(vr_flat_blow_prop_speed, "160") // Units a second: a kick or a flat shove meets a loose prop at this speed times the blow's push (the kick's x1.5).
+QVR_TUNABLE(vr_flat_blow_prop_speed, "267") // Units a second: a kick or a flat shove meets a loose prop at this speed times the blow's push (the kick's x1.5; 267: 160 before vr_flat_shove_push went 1 -> 0.6, the props' push kept).
 QVR_TUNABLE(vr_flat_blow_prop_mass, "40") // Kg behind a kick or a flat shove on a prop: a prop that much heavier takes that much less of the blow's speed (0: all of it).
 QVR_TUNABLE(vr_flat_blow_prop_least, "40") // Units a second: vr_flat_kick_hit_test's least speed for a kicked or shoved prop (a crate, a barrel).
 QVR_TUNABLE(vr_flat_blow_miss_stamina, "0.2") // A kick or a flat shove that meets nothing (no enemy, prop or wall) costs this share of its stamina.
@@ -2401,7 +2401,7 @@ QVR_TUNABLE(vr_flat_arm_swing_run, "24") // and at a full run (degrees, -45..45)
 QVR_TUNABLE(vr_flat_arm_swing_phase, "0") // and its timing: degrees of the gait's cycle after exactly opposite the legs (-180..180)
 QVR_TUNABLE(vr_flat_arm_swing_bend, "0.08") // and the elbow's bend at the front of the swing: the hand this share of its distance nearer the shoulder (0..0.3)
 QVR_TUNABLE(vr_flat_crawl, "1") // tpbody: lying down and moving, the legs crawl (each drawn up in turn) and the relaxed hands with them: 0 never, 1 flat-screen players' bodies, 2 every body (a headset's too)
-QVR_TUNABLE(vr_flat_crawl_stride, "2") // the crawl: metres of ground a full stroke (both sides) covers: its pace (0.1..6; crawl2: he was at the old cap 2)
+QVR_TUNABLE(vr_flat_crawl_stride, "3") // the crawl: metres of ground a full stroke (both sides) covers: its pace (0.1..6; crawl2: he was at the old cap 2)
 QVR_TUNABLE(vr_flat_crawl_reach, "1") // lying down, a relaxed hand crawls while he moves: how far ahead of its shoulder it reaches, a share of the arm (-0.5..1)
 QVR_TUNABLE(vr_flat_crawl_pull, "0.35") // and how far ahead it pulls back to along the floor (-0.5..1; lying still, both hands midway)
 QVR_TUNABLE(vr_flat_crawl_out, "0.15") // and how far out at its own side (-0.5..1, a share of the arm)
@@ -2411,7 +2411,7 @@ QVR_TUNABLE(vr_flat_crawl_pitch, "10") // and its fingers this far below level (
 QVR_TUNABLE(vr_flat_crawl_roll, "-60") // and rolled this far (degrees, -180..180; mirrored for the left hand)
 QVR_TUNABLE(vr_flat_crawl_knee, "0.35") // the crawl: how far a drawn-up leg's foot comes towards its hip, a share of the leg (0..0.7)
 QVR_TUNABLE(vr_flat_crawl_knee_out, "0.2") // and its foot out to its side (0..0.5; the knee bends less, about where it was)
-QVR_TUNABLE(vr_flat_crawl_knee_width, "0.8") // crawl2: the drawn-up knee out to its side, a share of how far its bend takes it (0.2..1; 1 the old wide crawl)
+QVR_TUNABLE(vr_flat_crawl_knee_width, "0.5") // crawl2: the drawn-up knee out to its side, a share of how far its bend takes it (0.2..1; 1 the old wide crawl)
 QVR_TUNABLE(vr_flat_gait_trunk, "1") // tpbody: the trunk moves with the walk (the hips turn, the chest turns back, it sways and bobs): 0 still, 1 flat-screen players' bodies, 2 every body (a headset's too)
 QVR_TUNABLE(vr_flat_gait_hip_yaw, "4") // the walk: degrees the hips turn each step, the leg ahead's hip forward (0..30)
 QVR_TUNABLE(vr_flat_gait_chest_yaw, "3.5") // the walk: degrees the chest turns back the other way, the other shoulder forward (0..30)
@@ -2477,9 +2477,9 @@ QVR_TUNABLE(vr_flat_rope_keys, "0") // flatscreen ropes and poles (ropes9, his n
 QVR_TUNABLE(vr_flat_rope_climb_pitch, "30") // flatscreen ropes (vr_flat_rope_keys 0, ropes9): looking up or down further than this (degrees, 5..85) forward / back climb the rope; nearer level they pump its swing (eased over 5 degrees each side)
 QVR_TUNABLE(vr_flat_rope_retake, "0.3") // flatscreen ropes and poles (ropes11, his note 2026-11-23: grab the same pole again after jumping off it): the rope or pole let go of (a jump, a drop) is not taken again for this long (seconds, 0..2: so the jump itself is not taken back), nor (ropes13, his note 2026-11-23: jumping off was hard) before he has been out of its reach or on the ground once since; after both, met in the air or walked into, it is taken as any other (ropes10 had kept it until he stood on the ground)
 QVR_TUNABLE(vr_flat_rope_slide_speed, "350") // flatscreen ropes and poles (ropes13, his note 2026-11-23): holding crouch on an upright (or slanted) one slides down it this fast (units/s, 20..800; the climb is vr_flat_ladder_speed), the hands sliding with him, its material's scrape playing
-QVR_TUNABLE(vr_flat_rope_hand_yaw, "30") // flatscreen ropes, poles and chains (ropewrist, his note 2026-12-01): vr_rope_hand_yaw's turn round an upright one in flat-screen play (degrees, 0..90; its arms come in wider from the sides: vr_rope_hands_test's wrists 30-35 degrees bent hanging, were 105)
-QVR_TUNABLE(vr_flat_rope_hand_pitch, "20") // flatscreen ropes, poles and chains (ropewrist, his note 2026-12-01: "the hands should also point a bit upwards"): vr_rope_hand_pitch's knuckles up in flat-screen play (degrees, 0..45; drawn again since ropewrist: laying the fist along the rope had undone it; 20 bent the wrists less hanging, 22 against 26 degrees, but shook them, 1.0 a frame against 0.2)
-QVR_TUNABLE(vr_flat_rope_hand_roll, "-15") // flatscreen ropes, poles and chains (ropeclimb2, his note 2026-12-01: "what I really wanted was a roll variable so that the wrist is more relaxed"): vr_rope_hand_roll in flat-screen play (degrees, -60..60)
+QVR_TUNABLE(vr_flat_rope_hand_yaw, "0") // flatscreen ropes, poles and chains (ropewrist, his note 2026-12-01): vr_rope_hand_yaw's turn round an upright one in flat-screen play (degrees, 0..90; its arms come in wider from the sides: vr_rope_hands_test's wrists 30-35 degrees bent hanging, were 105)
+QVR_TUNABLE(vr_flat_rope_hand_pitch, "0") // flatscreen ropes, poles and chains (ropewrist, his note 2026-12-01: "the hands should also point a bit upwards"): vr_rope_hand_pitch's knuckles up in flat-screen play (degrees, 0..45; drawn again since ropewrist: laying the fist along the rope had undone it; 20 bent the wrists less hanging, 22 against 26 degrees, but shook them, 1.0 a frame against 0.2)
+QVR_TUNABLE(vr_flat_rope_hand_roll, "-0") // flatscreen ropes, poles and chains (ropeclimb2, his note 2026-12-01: "what I really wanted was a roll variable so that the wrist is more relaxed"): vr_rope_hand_roll in flat-screen play (degrees, -60..60)
 QVR_TUNABLE(vr_flat_rope_climb_step, "12") // flatscreen ropes and poles (ropeclimb2, his note 2026-12-01: "one hand above and below and alternating them to climb"): climbing up or down an upright one, the moving hand takes it this far past the other (units, 8..32; bigger: slower, wider strokes; 16 drew them 12 apart on average against 8, but its slide began with a wrist a hair off its arm for 2 frames: rope_flat_test slide)
 QVR_TUNABLE(vr_flat_rope_slide_hands_in, "10") // flatscreen ropes and poles (climbfix, his note 2026-11-25: the hand came off the wrist in a quick slide): while sliding the locked hands come this much lower on the rope or pole, nearer the shoulders the crouch lowers (units, 0..24, eased in), and on as far as keeps each wrist on its arm (vr_climb.cpp, the slide lock)
 QVR_TUNABLE(vr_flat_ladder_reach, "16") // flatscreen ledge ladder: how far ahead of his box's front its rungs are looked for (units, 4..48)
@@ -3223,7 +3223,7 @@ QVR_TUNABLE(vr_rope_thumb_shift_z, "0") // ropes14: ... (z: across the palm)
 QVR_TUNABLE(vr_rope_braid, "1") // ropetex: the climbing and toolgun ropes drawn braided (helical strands with relief, gfx::drawTube pattern 3); 0: the plain cable as before
 QVR_TUNABLE(vr_rope_braid_strands, "3") // ropetex: strands laid round a braided rope (2 .. 8)
 QVR_TUNABLE(vr_rope_braid_lay, "3.2") // ropetex: the strands' lay: a full turn round the rope every this many rope thicknesses (smaller: twisted tighter)
-QVR_TUNABLE(vr_rope_braid_relief, "0.8") // ropetex: the strands' relief (0 flat, 1 round strands: the grooves between them as deep as a strand is wide)
+QVR_TUNABLE(vr_rope_braid_relief, "1.2") // ropetex: the strands' relief (0 flat, 1 round strands: the grooves between them as deep as a strand is wide)
 QVR_TUNABLE(vr_rope_braid_parallax, "1") // ropetex: 1 the strands' relief also shifts with the view (parallax: the grooves sink in), desktop GL only (the Quest: the bump alone); 0 off
 QVR_TUNABLE(vr_rope_braid_colour, "0.5") // ropetex: the strands' colour variation (each strand its own shade, fibres, dirt along it): 0 one colour, 1 strong
 

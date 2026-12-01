@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "sys.h"
@@ -34,6 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "q_gl.h"
 #include "vr/vr_glsl.h"
+// QVR END
 #include "gl_shaders.h"
 #include "q_ctype.h"
 #include "vr/vr_api_runtime.h"
@@ -66,10 +68,12 @@ static void GL_InitError (const char *message, ...)
 	while (len && q_isspace (buf[len - 1]))
 		buf[--len] = '\0';
 
+	// QVR BEGIN: -glescompat: an ES shader error listed and counted, not fatal
 	if (VR_GLESShaderError (buf)) // QVR: -glescompat: listed and counted, not fatal (every program checked in one run)
 		return;
 
 	fmt =
+	// QVR END
 		"Your system appears to meet the minimum requirements,\n"
 		"however an error was encountered during OpenGL initialization.\n"
 		"This could be caused by a driver or an engine bug.\n"
@@ -120,39 +124,13 @@ static qboolean AppendString (char **dst, const char *dstend, const char *str, i
 GL_CreateShader
 =============
 */
-static int GL_ShaderStrings (GLenum type, const char *source, const char *extradefs, char *header, size_t headersize, const char **strings)
-{ // QVR: a shader's strings (GL_CreateShader; the program cache's key, GL_ProgramKey)
-	int numstrings = 0;
-	q_snprintf (header, headersize,
-		"#version 430\n"
-		"\n"
-		"#define BINDLESS %d\n"
-		"#define REVERSED_Z %d\n"
-		"#define QVR_SHADER_AB %d\n" // QVR: tests (vr_shader_reload)
-		"#define QVR_MP %s\n", // QVR: qworld, the ES profile's medium precision for colours and light terms (vr_gl_mediump: lite bit 29); nothing elsewhere
-		gl_bindless_able,
-		gl_clipcontrol_able,
-		gl_shader_ab,
-		(gl_world_lite & (1 << 29)) ? "mediump" : ""
-	);
-	strings[numstrings++] = header;
-	if (gl_multiview_compile) // QVR: a multiview twin (single-pass stereo): both eyes from each draw
-		strings[numstrings++] = type == GL_VERTEX_SHADER ?
-			"#extension GL_OVR_multiview2 : require\nlayout(num_views = 2) in;\n#define QVR_MULTIVIEW 1\n#define QVR_VIEW int(gl_ViewID_OVR)\n" :
-			"#extension GL_OVR_multiview2 : require\n#define QVR_MULTIVIEW 1\n#define QVR_VIEW int(gl_ViewID_OVR)\n";
-
-	if (extradefs && *extradefs)
-		strings[numstrings++] = extradefs;
-	strings[numstrings++] = source;
-	return numstrings;
-}
-
+#include "vr/iw/gl_shaders_strings.c" // QVR: a shader's strings, shared by GL_CreateShader and the program cache's key (moved out as it was)
 static GLuint GL_CreateShader (GLenum type, const char *source, const char *extradefs, const char *name)
 {
 	const char *strings[16];
 	const char *typestr = NULL;
 	char header[256];
-	int numstrings;
+	int numstrings; // QVR: was int numstrings = 0; (GL_ShaderStrings counts them)
 	GLint status;
 	GLuint shader;
 
@@ -172,17 +150,19 @@ static GLuint GL_CreateShader (GLenum type, const char *source, const char *extr
 			break;
 	}
 
-	numstrings = GL_ShaderStrings (type, source, extradefs, header, sizeof (header), strings);
+	numstrings = GL_ShaderStrings (type, source, extradefs, header, sizeof (header), strings); // QVR: was the header and the strings put together here (GL_ShaderStrings: shared with the program cache's key)
 
 	VR_GLStep ("compile %s %s shader", name, typestr); // QVR: breadcrumbs (vr/vr_glsafe.cpp)
 	shader = GL_CreateShaderFunc (type);
 	GL_ObjectLabelFunc (GL_SHADER, shader, -1, name);
 	VR_GLShaderSource (shader, numstrings, strings); // QVR: -glescompat: as ES 3.2 GLSL (vr/vr_glsafe.cpp)
 	GL_CompileShaderFunc (shader);
+	// QVR BEGIN: a multiview twin made in the background: not waited for (GL_MultiviewPending)
 	if (gl_multiview_async) // QVR: a twin made in the background: not waited for (GL_MultiviewPending)
 		return shader;
 	if (gl_shaders_deferred && !gl_multiview_compile && !gl_arrays_compile) // QVR: its status read at GL_CreateShaders' end (GL_DeferredCheck)
 		return shader;
+	// QVR END
 	GL_GetShaderivFunc (shader, GL_COMPILE_STATUS, &status);
 
 	if (status != GL_TRUE)
@@ -190,6 +170,7 @@ static GLuint GL_CreateShader (GLenum type, const char *source, const char *extr
 		char infolog[1024];
 		memset(infolog, 0, sizeof(infolog));
 		GL_GetShaderInfoLogFunc (shader, sizeof(infolog), NULL, infolog);
+		// QVR BEGIN: an array twin that fails leaves its pass on the bound path
 		if (gl_arrays_compile) // QVR: an array twin that fails leaves its pass on the bound path
 		{
 			Con_Printf ("array twin of %s: %s shader:\n%s\n", name, typestr, infolog);
@@ -204,6 +185,7 @@ static GLuint GL_CreateShader (GLenum type, const char *source, const char *extr
 			gl_multiview_compile = 2;
 			return shader;
 		}
+		// QVR END
 		GL_InitError ("Error compiling %s %s shader:\n\n%s", name, typestr, infolog);
 	}
 
@@ -224,6 +206,7 @@ static GLuint GL_CreateProgramFromShaders (const GLuint *shaders, int numshaders
 	program = GL_CreateProgramFunc ();
 	GL_ObjectLabelFunc (GL_PROGRAM, program, -1, name);
 
+	// QVR BEGIN: the program cache: its binary kept at GL_DeferredCheck
 	if (gl_shaders_deferred && !gl_multiview_compile && !gl_arrays_compile) // QVR
 	{
 		int i;
@@ -238,6 +221,7 @@ static GLuint GL_CreateProgramFromShaders (const GLuint *shaders, int numshaders
 		deferred->key = gl_progcache_key; // QVR: its binary kept at GL_DeferredCheck
 	}
 
+	// QVR END
 	while (numshaders-- > 0)
 	{
 		GL_AttachShaderFunc (program, *shaders);
@@ -258,6 +242,7 @@ static GLuint GL_CreateProgramFromShaders (const GLuint *shaders, int numshaders
 		char infolog[1024];
 		memset(infolog, 0, sizeof(infolog));
 		GL_GetProgramInfoLogFunc (program, sizeof(infolog), NULL, infolog);
+		// QVR BEGIN: the world's array twins (QVR_WORLD_ARRAYS)
 		if (gl_arrays_compile) // QVR: an array twin
 		{
 			Con_Printf ("array twin of %s: link:\n%s\n", name, infolog);
@@ -270,6 +255,7 @@ static GLuint GL_CreateProgramFromShaders (const GLuint *shaders, int numshaders
 		}
 		else
 		GL_InitError ("Error linking %s program:\n\n%s\n\n(%s)", name, infolog, GL_StorageBlockLimits ()); // QVR: the limits
+		// QVR END
 	}
 	else if (gl_progcache_key && !deferred && !gl_multiview_async) // QVR: the program cache (deferred: GL_DeferredCheck)
 		GL_ProgramToCache (program, gl_progcache_key);
@@ -296,10 +282,11 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 	if (count <= 0 || count > 2)
 		Sys_Error ("GL_CreateProgramFromSources: invalid source count (%d)", count);
 
-	// QVR: a name cut short lost its last defines without a word (a feature compiled in that was meant out; a define cut
+	// QVR BEGIN: a name cut short lost its last defines without a word (a feature compiled in that was meant out; a define cut
 	// before its value, a compile error): stop instead
 	if (q_vsnprintf (eval, sizeof (eval), name, argptr) >= (int) sizeof (eval))
 		Sys_Error ("GL_CreateProgram: the program's name and defines are over %d characters:\n%s", (int) sizeof (eval) - 1, eval);
+	// QVR END
 	macros[0] = 0;
 
 	pipe = strchr (name, '|');
@@ -333,6 +320,7 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 
 	name = eval;
 
+	// QVR BEGIN: the program cache, the shader queue and the multiview twins' sources (was: realcount = 0; the shaders made; return GL_CreateProgramFromShaders)
 	{ // QVR: a graphics program's sources kept for its multiview twin (GL_MultiviewProgram)
 		// QVR: OpenGL ES links no graphics program without a fragment shader (the depth-only ones: the sky stencil, the
 		// world's depth pre-pass): an empty one there (the Quest's Adreno refuses the link; QUEST_OPTIMISATIONS.md, C4b)
@@ -389,368 +377,10 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 			gl_progsources_dropped++;
 		return program;
 	}
+	// QVR END
 }
 
-/*
-====================
-GL_WorldArraysRegister -- QVR
-
-An array twin (`twin`, made from `src` with `macros`) among the programs with sources, as a ported pass's own, so that
-the multiview pass draws its multiview twin (QVR_WORLD_ARRAYS and QVR_MULTIVIEW: GL_MultiviewProgram, made ahead by
-GL_MultiviewPrepare, checked by GL_MultiviewCheck). Without it the pass drew the array twin itself: the driver drew the
-first view into both layers (the right eye's world seen from the left eye under the ES profile; questopt6d). False:
-no room for it (the sources' list full, or its macros too long): the caller keeps the bound path.
-====================
-*/
-static qboolean GL_WorldArraysRegister (const glprogsource_t *src, GLuint twin, const char *macros)
-{
-	glprogsource_t *entry;
-	if (gl_num_progsources >= (int) countof (gl_progsources) || strlen (macros) >= sizeof (entry->macros))
-		return false;
-	entry = &gl_progsources[gl_num_progsources++];
-	memset (entry, 0, sizeof (*entry));
-	entry->program = twin;
-	entry->sources[0] = src->sources[0];
-	entry->sources[1] = src->sources[1];
-	q_strlcpy (entry->macros, macros, sizeof (entry->macros));
-	q_strlcpy (entry->name, src->name, sizeof (entry->name));
-	entry->ported = true;
-	entry->arraytried = true; // (an array twin has none of its own)
-	gl_multiview_unprepared = true;
-	return true;
-}
-
-/*
-====================
-GL_WorldArraysProgram -- QVR
-
-The twin of world program `program` drawing with the world's textures in arrays (QVR_WORLD_ARRAYS: the bound path's
-draw of many calls, vr/vr_worldarrays.cpp), made the first time it is asked for; 0 for a program without one (not a
-world program, the liquids', or a twin that failed to compile: its pass stays on the bound path). `depthonly`: the
-program reads no texture (the depth pre-pass): any call may join its draws.
-====================
-*/
-GLuint GL_WorldArraysProgram (GLuint program, qboolean *depthonly)
-{
-	GLenum types[2] = {GL_VERTEX_SHADER, GL_FRAGMENT_SHADER};
-	char macros[1024 + 64];
-	GLuint shaders[2];
-	glprogsource_t *src = NULL;
-	int i, realcount;
-
-	*depthonly = false;
-	for (i = 0; i < gl_num_progsources && !src; i++)
-		if (gl_progsources[i].program == program)
-			src = &gl_progsources[i];
-	if (!src || !program)
-		return 0;
-	*depthonly = src->sources[1] == NULL;
-	if (src->arraytried)
-		return src->arraytwin;
-	src->arraytried = true;
-	if (strncmp (src->name, "world|", 6) && strncmp (src->name, "world pdo|", 10) && strncmp (src->name, "world depth", 11) &&
-		strncmp (src->name, "world decal retro|", 18) && strncmp (src->name, "world pdo decal retro|", 22))
-		return 0;
-	if (strstr (src->name, "MODE " QS_STRINGIFY (WORLDSHADER_WATER))) // the liquids' (translucent, in their order) stay as they are
-		return 0;
-	q_snprintf (macros, sizeof (macros), "%s#define QVR_WORLD_ARRAYS 1\n", src->macros);
-	gl_arrays_compile = 1;
-	{
-		const qboolean emptyfrag = !src->sources[1] && GL_VertexOnlyEmptyFrag ();
-		const unsigned long long key = GL_TwinProgramKey (src->sources, macros, emptyfrag);
-		if (key && (src->arraytwin = GL_ProgramFromCache (key, src->name)) != 0) // (the program cache)
-		{
-			gl_arrays_compile = 0;
-			if (!GL_WorldArraysRegister (src, src->arraytwin, macros))
-				src->arraytwin = 0;
-			return src->arraytwin;
-		}
-		gl_progcache_key = key; // (its binary kept once linked: GL_CreateProgramFromShaders)
-	}
-	for (i = 0, realcount = 0; i < 2; i++)
-		if (src->sources[i])
-			shaders[realcount++] = GL_CreateShader (types[i], src->sources[i], macros, src->name);
-	if (realcount == 1 && GL_VertexOnlyEmptyFrag ()) // (the depth pre-pass's twin: an empty fragment shader, as above)
-		shaders[realcount++] = GL_CreateShader (GL_FRAGMENT_SHADER, "void main() {}\n", macros, src->name);
-	if (gl_arrays_compile == 1)
-		src->arraytwin = GL_CreateProgramFromShaders (shaders, realcount, src->name);
-	else
-		for (i = 0; i < realcount; i++)
-			GL_DeleteShaderFunc (shaders[i]);
-	gl_progcache_key = 0;
-	if (gl_arrays_compile != 1)
-		src->arraytwin = 0;
-	gl_arrays_compile = 0;
-	if (src->arraytwin && !GL_WorldArraysRegister (src, src->arraytwin, macros))
-		src->arraytwin = 0; // (its program stays among gl_programs: freed with them)
-	return src->arraytwin;
-}
-
-int GL_WorldRigLightsOff (void) // QVR: the world's programs skip the rig's small lights (C4v; vr_rig_lights_world 0)
-{
-	return (gl_world_lite & (1 << 27)) != 0;
-}
-
-/*
-====================
-GL_WorldArraysMergeProgram -- QVR
-
-The compute program putting a draw's calls' indices one after another (world_arrays_merge_compute_shader), made the
-first time it is needed (only the bound path with the world's textures in arrays uses it).
-====================
-*/
-GLuint GL_WorldArraysMergeProgram (void)
-{
-	if (!glprogs.world_arrays_merge && !gl_arrays_merge_tried)
-	{
-		GLuint program;
-		gl_arrays_merge_tried = true;
-		gl_arrays_compile = 1;
-		program = GL_CreateComputeProgram (world_arrays_merge_compute_shader, "world arrays merge");
-		glprogs.world_arrays_merge = gl_arrays_compile == 1 ? program : 0;
-		gl_arrays_compile = 0;
-	}
-	return glprogs.world_arrays_merge;
-}
-
-
-/*
-====================
-GL_MultiviewMake -- QVR
-
-The multiview twin of `src`'s program compiled and linked; `async`: not waited for (GL_MultiviewPending tells when it
-is done, and whether it failed).
-====================
-*/
-static void GL_MultiviewMake (glprogsource_t *src, qboolean async)
-{
-	GLenum types[2] = {GL_VERTEX_SHADER, GL_FRAGMENT_SHADER};
-	GLuint shaders[2];
-	int j, realcount;
-	const qboolean emptyfrag = !src->sources[1] && GL_VertexOnlyEmptyFrag ();
-	unsigned long long key;
-	src->tried = true;
-	gl_multiview_compile = 1;
-	key = GL_TwinProgramKey (src->sources, src->macros, emptyfrag); // (the multiview header in: gl_multiview_compile)
-	src->twinkey = 0;
-	if (key && (src->twin = GL_ProgramFromCache (key, src->name)) != 0) // (the program cache)
-	{
-		src->pending = false;
-		gl_multiview_compile = 0;
-		return;
-	}
-	gl_multiview_async = async;
-	gl_progcache_key = async ? 0 : key; // (a background link's binary is read when it is done: GL_MultiviewPending)
-	src->twinkey = async ? key : 0;
-	for (j = 0, realcount = 0; j < 2; j++)
-		if (src->sources[j])
-			shaders[realcount++] = GL_CreateShader (types[j], src->sources[j], src->macros, src->name);
-	if (realcount == 1 && GL_VertexOnlyEmptyFrag ()) // (a vertex-only program: an empty fragment shader, as above)
-		shaders[realcount++] = GL_CreateShader (GL_FRAGMENT_SHADER, "void main() {}\n", src->macros, src->name);
-	if (gl_multiview_compile == 1)
-		src->twin = GL_CreateProgramFromShaders (shaders, realcount, src->name);
-	else
-		for (j = 0; j < realcount; j++)
-			GL_DeleteShaderFunc (shaders[j]);
-	gl_progcache_key = 0;
-	if (gl_multiview_compile != 1)
-		src->twin = 0;
-	src->pending = async && src->twin;
-	gl_multiview_pending += src->pending;
-	gl_multiview_compile = 0;
-	gl_multiview_async = false;
-}
-
-/*
-====================
-GL_MultiviewProgram -- QVR
-
-The multiview twin of `program` (single-pass stereo); `program` itself when it has none (a pass not ported, or a twin
-that failed to compile or is still compiling: counted in gl_multiview_missing). The twins are made ahead
-(GL_MultiviewPrepare): one made here is a program made since.
-====================
-*/
-static GLuint GL_MultiviewProgram (GLuint program)
-{
-	int i;
-	for (i = 0; i < gl_num_progsources; i++)
-	{
-		glprogsource_t *src = &gl_progsources[i];
-		if (src->program != program)
-			continue;
-		if (!src->ported) // (a pass drawn there that is not ported: its draws would fill both layers from the first view)
-		{
-			gl_multiview_missing++;
-			src->missing++;
-			break;
-		}
-		if (!src->tried)
-			GL_MultiviewMake (src, false);
-		if (src->twin && !src->pending)
-			return src->twin;
-		gl_multiview_missing++;
-		src->missing++;
-		break;
-	}
-	return program; // (a compute program, or one of Quake VR's own)
-}
-
-/*
-====================
-GL_MultiviewPrepare -- QVR
-
-Every ported program's twin begun now (single-pass stereo turned on, or on at start: vr/vr_stereo_single.cpp), so none
-is compiled mid-game the first time its pass draws. `async` (the driver has GL_KHR_parallel_shader_compile): compiled
-by the driver's threads in the background; until GL_MultiviewPending says they are all done, the frames are two-pass.
-Returns how many were begun (0: all were already).
-====================
-*/
-int GL_MultiviewPrepare (int async)
-{
-	int i, made = 0;
-	if (!gl_multiview_unprepared)
-		return 0;
-	gl_multiview_unprepared = false;
-	for (i = 0; i < gl_num_progsources; i++)
-	{
-		glprogsource_t *src = &gl_progsources[i];
-		if (src->ported && !src->tried)
-		{
-			GL_MultiviewMake (src, async != 0);
-			made++;
-		}
-	}
-	return made;
-}
-
-/*
-====================
-GL_MultiviewPending -- QVR
-
-How many twins are still compiling in the background (GL_MultiviewPrepare). Those done are checked: a twin that failed
-is reported and dropped (its pass then draws per eye in no frame: the multiview pass counts it as missing).
-====================
-*/
-int GL_MultiviewPending (void)
-{
-	int i;
-	if (!gl_multiview_pending)
-		return 0;
-	gl_multiview_pending = 0;
-	for (i = 0; i < gl_num_progsources; i++)
-	{
-		glprogsource_t *src = &gl_progsources[i];
-		GLint done = GL_TRUE, status = GL_TRUE;
-		if (!src->pending)
-			continue;
-		GL_GetProgramivFunc (src->twin, GL_COMPLETION_STATUS_KHR, &done);
-		if (!done)
-		{
-			gl_multiview_pending++;
-			continue;
-		}
-		src->pending = false;
-		GL_GetProgramivFunc (src->twin, GL_LINK_STATUS, &status);
-		if (status != GL_TRUE)
-		{
-			char infolog[1024];
-			memset (infolog, 0, sizeof (infolog));
-			GL_GetProgramInfoLogFunc (src->twin, sizeof (infolog), NULL, infolog);
-			Con_Printf ("multiview twin of %s: link:\n%s\n", src->name, infolog);
-			src->twin = 0;
-		}
-		else if (src->twinkey) // QVR: its binary kept, now that it is linked (the program cache)
-			GL_ProgramToCache (src->twin, src->twinkey);
-		src->twinkey = 0;
-	}
-	return gl_multiview_pending;
-}
-
-/*
-====================
-GL_MultiviewStats -- QVR
-
-The twins made so far, and the programs the multiview pass used without one (since the last call).
-====================
-*/
-void GL_MultiviewStats (int *twins, int *missing)
-{
-	int i;
-	*twins = 0;
-	for (i = 0; i < gl_num_progsources; i++)
-	{
-		if (gl_progsources[i].twin)
-			++*twins;
-		if (gl_progsources[i].missing)
-			Con_Printf ("  %s: %s, %d uses\n", gl_progsources[i].name, gl_progsources[i].ported ? "its twin failed" : "not ported",
-				gl_progsources[i].missing);
-		gl_progsources[i].missing = 0;
-	}
-	*missing = gl_multiview_missing;
-	gl_multiview_missing = 0;
-}
-
-/*
-====================
-GL_MultiviewCheck -- QVR
-
-vr_multiview_check (vr/vr_stereo_single.cpp, docs/vr-port/CODE_STYLE.md, "Rendering stays multiview-ready"): every
-graphics program's multiview twin, its pass ported or not, compiled and linked into a program thrown away after
-(nothing kept, the real twins untouched). All are begun first and read after, so the driver's threads can compile them
-side by side. `report` is called for each: its name, ported or not, built or not and the driver's log. Returns how many
-graphics programs were made with no room left to keep their sources (they can have no twin).
-====================
-*/
-int GL_MultiviewCheck (void (*report) (const char *name, int ported, int ok, const char *log, void *ctx), void *ctx)
-{
-	const GLenum types[2] = {GL_VERTEX_SHADER, GL_FRAGMENT_SHADER};
-	GLuint programs[countof (gl_progsources)];
-	GLuint shaders[countof (gl_progsources)][2];
-	int i, j;
-
-	gl_multiview_compile = 1;
-	gl_multiview_async = true; // (GL_CreateShader: no status read there)
-	for (i = 0; i < gl_num_progsources; i++)
-	{
-		const glprogsource_t *src = &gl_progsources[i];
-		programs[i] = GL_CreateProgramFunc ();
-		for (j = 0; j < 2; j++)
-		{
-			shaders[i][j] = src->sources[j] ? GL_CreateShader (types[j], src->sources[j], src->macros, src->name) : 0;
-			if (shaders[i][j])
-				GL_AttachShaderFunc (programs[i], shaders[i][j]);
-		}
-		GL_LinkProgramFunc (programs[i]);
-	}
-	gl_multiview_compile = 0;
-	gl_multiview_async = false;
-
-	for (i = 0; i < gl_num_progsources; i++)
-	{
-		char log[1024];
-		GLint status = GL_FALSE;
-		log[0] = 0;
-		GL_GetProgramivFunc (programs[i], GL_LINK_STATUS, &status);
-		for (j = 0; j < 2 && status != GL_TRUE && !log[0]; j++) // the first failing shader's log, else the link's
-		{
-			GLint compiled = GL_TRUE;
-			if (!shaders[i][j])
-				continue;
-			GL_GetShaderivFunc (shaders[i][j], GL_COMPILE_STATUS, &compiled);
-			if (compiled != GL_TRUE)
-				GL_GetShaderInfoLogFunc (shaders[i][j], sizeof (log), NULL, log);
-		}
-		if (status != GL_TRUE && !log[0])
-			GL_GetProgramInfoLogFunc (programs[i], sizeof (log), NULL, log);
-		report (gl_progsources[i].name, gl_progsources[i].ported, status == GL_TRUE, log, ctx);
-		for (j = 0; j < 2; j++)
-			if (shaders[i][j])
-				GL_DeleteShaderFunc (shaders[i][j]);
-		GL_DeleteProgramFunc (programs[i]);
-	}
-	return gl_progsources_dropped;
-}
-
+#include "vr/iw/gl_shaders_multiview.c" // QVR: the world's array twins and the multiview twins (single-pass stereo) (moved out as it was)
 /*
 ====================
 GL_CreateProgram
@@ -770,7 +400,7 @@ static FUNC_PRINTF(3,4) GLuint GL_CreateProgram (const GLchar *vertSource, const
 	program = GL_CreateProgramFromSources (2, sources, types, name, argptr);
 	va_end (argptr);
 
-	// QVR: a program made in play is a hitch (a lazily made variant: GL_WorldDecalRetroProgram's translucent ones)
+	// QVR BEGIN: a program made in play is a hitch (a lazily made variant: GL_WorldDecalRetroProgram's translucent ones)
 	if (cls.state == ca_connected && cls.signon == SIGNONS)
 	{
 		char macros[256];
@@ -779,6 +409,7 @@ static FUNC_PRINTF(3,4) GLuint GL_CreateProgram (const GLchar *vertSource, const
 		va_end (argptr);
 		Con_DPrintf ("GL program made in play: %s, %.0f ms\n", macros, (Sys_DoubleTime () - start) * 1000.0);
 	}
+	// QVR END
 
 	return program;
 }
@@ -818,6 +449,7 @@ void GL_UseProgram (GLuint program)
 	GL_UseProgramFunc (program);
 }
 
+// QVR BEGIN: questopt5-8: the bound program read back without a glGet
 /*
 ====================
 GL_CurrentProgram -- QVR (questopt5-8)
@@ -830,6 +462,7 @@ GLuint GL_CurrentProgram (void)
 	return gl_current_program;
 }
 
+// QVR END
 /*
 ====================
 GL_ClearCachedProgram
@@ -849,44 +482,10 @@ void GL_ClearCachedProgram (void)
 GL_CreateShaders
 =============
 */
-/*
-=============
-GL_DeferredCheck -- QVR
-
-The deferred programs' statuses (gl_shaders_deferred), in the order they were made: each one's shaders' compile, then
-its link; the first failure reported as GL_CreateShader and GL_CreateProgramFromShaders would have.
-=============
-*/
-static void GL_DeferredCheck (void)
-{
-	int i;
-	for (i = 0; i < gl_num_deferred; i++)
-		GL_DeferredCheckOne (&gl_deferred[i]);
-	gl_num_deferred = 0;
-}
-
-static void GL_CreateShadersAll (void);
-
-static const char *gl_shaders_why = "start-up"; // QVR: why the next GL_CreateShaders runs (VR_GLShadersBegin: the start-up's sets counted)
-
-static void GL_CreateShadersBegin (void)
-{
-	VR_GLShadersBegin (gl_shaders_why); // QVR: a set's begin and end in gl_startup.log (a start stopped mid-compile is no failed start)
-	gl_shaders_why = "start-up";
-	gl_progcache_on = VR_ProgCacheOn () != 0; // QVR: the program cache (vr_program_cache; vr/vr_diskcache.cpp)
-	if (gl_progcache_on)
-		VR_ProgCacheBegin (gl_vendor, gl_renderer, gl_version);
-}
-
-static void GL_CreateShadersEnd (void)
-{
-	if (gl_progcache_on)
-		VR_ProgCacheEnd (); // (the pack written when a program was made)
-	VR_GLShadersEnd (gl_world_lite, gl_num_programs); // QVR
-}
-
+#include "vr/iw/gl_shaders_deferred.c" // QVR: the driver's threads compile a set: its statuses checked once, at its end (moved out as it was)
 void GL_CreateShaders (void)
 {
+	// QVR BEGIN: GL_CreateShaders split in three: begin, the set (GL_CreateShadersAll, also queued), end; the driver's threads
 	GL_CreateShadersBegin ();
 	gl_shaders_deferred = gl_parallel_compile_able; // QVR: the driver's threads (GL_DeferredCheck at the end)
 	GL_CreateShadersAll ();
@@ -895,379 +494,11 @@ void GL_CreateShaders (void)
 	GL_CreateShadersEnd ();
 }
 
-/*
-=============
-GL_ShadersAsyncOn -- QVR
-
-Whether the start-up's set, and the settings' remakes (GL_WorldLiteCheck), are queued (GL_CreateShadersAsync) instead
-of made in one call: under the OpenGL ES profile (the Quest; -glescompat), unless "-shadersasync 0"; "-shadersasync"
-(1) on the PC's own GLSL too; else the environment's QVR_SHADERS_ASYNC (0 or 1) when set.
-=============
-*/
-qboolean GL_ShadersAsyncOn (void)
-{
-	int i = COM_CheckParm ("-shadersasync");
-	const char *env = getenv ("QVR_SHADERS_ASYNC"); // (tests: gles_render_test's PC run as its ES one)
-	if (i)
-		return i + 1 < com_argc && com_argv[i + 1][0] != '-' ? atoi (com_argv[i + 1]) != 0 : true;
-	if (env && *env)
-		return atoi (env) != 0;
-	return VR_GLESForm (VR_GLES_FORM_GLSL) != 0;
-}
-
-/*
-=============
-GL_CreateShadersAsync -- QVR
-
-The set queued (above: GL_ShadersPump makes it, frame by frame); with `vrprograms`, Quake VR's own passes' programs too
-(VR_PrecompileProgramsBegin: the driver's threads compile them meanwhile, polled at each pump).
-=============
-*/
-void GL_CreateShadersAsync (qboolean vrprograms)
-{
-	GL_CreateShadersBegin ();
-	gl_num_queue = gl_queue_submitted = gl_queue_done = gl_queue_compiling = 0;
-	gl_shaders_queueing = true;
-	GL_CreateShadersAll ();
-	gl_shaders_queueing = false;
-	gl_queue_active = true;
-	gl_queue_t0 = gl_queue_last = gl_queue_flushed = Sys_DoubleTime ();
-	gl_queue_maxwork = gl_queue_maxgap = gl_queue_maxsubmit = gl_queue_maxcheck = 0.0;
-	gl_queue_frames = 0;
-	gl_vr_programs_pending = vrprograms && VR_PrecompileProgramsBegin ();
-}
-
-qboolean GL_ShadersPending (void)
-{
-	return gl_queue_active;
-}
-
-/*
-=============
-GL_ShadersProgress -- QVR
-
-The pending set's programs done and in all (Quake VR's own counted as one batch), and the last one done's name.
-=============
-*/
-void GL_ShadersProgress (int *done, int *total, const char **last)
-{
-	int i;
-	*done = gl_queue_done;
-	*total = gl_num_queue;
-	*last = "";
-	for (i = gl_num_queue - 1; i >= 0; i--)
-		if (gl_queue[i].state == 2)
-		{
-			*last = gl_queue[i].d.name;
-			break;
-		}
-}
-
-/*
-=============
-GL_ShadersCompiling -- QVR
-
-How many of the pending set's programs handed to the driver so far were not in the program cache (compiled from their
-sources): a first start's (or a changed set's) long wait, which starts the VR session early for the loading panel
-(vr/vr_shaderload.cpp). 0 while every program so far came from the cache.
-=============
-*/
-int GL_ShadersCompiling (void)
-{
-	int i, n = 0;
-	for (i = 0; i < gl_num_queue; i++)
-		n += gl_queue[i].state >= 1 && !gl_queue[i].cached;
-	return n;
-}
-
-static void GL_ShadersFinish (void)
-{
-	const double ms = (Sys_DoubleTime () - gl_queue_t0) * 1000.0;
-	double t0, endms;
-	int i, j, cached = 0, bytes = 0, slow[4] = {-1, -1, -1, -1};
-	char slowest[400];
-	gl_queue_active = false;
-	for (i = 0; i < gl_num_queue; i++)
-	{
-		const glqueued_t *q = &gl_queue[i];
-		cached += q->cached;
-		bytes += q->cached ? 0 : q->bytes;
-		for (j = 0; j < (int) countof (slow); j++)
-			if (slow[j] < 0 || q->ms > gl_queue[slow[j]].ms)
-			{
-				memmove (&slow[j + 1], &slow[j], sizeof (slow[0]) * (countof (slow) - 1 - j));
-				slow[j] = i;
-				break;
-			}
-	}
-	slowest[0] = 0;
-	for (j = 0; j < (int) countof (slow) && slow[j] >= 0; j++)
-		q_strlcat (slowest, va ("%s%s %.0f ms", j ? ", " : "", gl_queue[slow[j]].d.name, gl_queue[slow[j]].ms), sizeof (slowest));
-	t0 = Sys_DoubleTime ();
-	GL_CreateShadersEnd ();
-	endms = (Sys_DoubleTime () - t0) * 1000.0;
-	VR_StepNote ("GL shaders queued: %d programs (%d from the program cache, %d compiled: %d KB of sources) in %.0f ms over %d frames, %s; "
-		"the longest frame's work %.1f ms (a submit %.1f ms, a check %.1f ms; the end %.1f ms), longest between frames %.1f ms; slowest: %s",
-		gl_num_queue, cached, gl_num_queue - cached, bytes / 1024, ms, gl_queue_frames, gl_parallel_compile_able ? "the driver's threads" : "one at a time",
-		gl_queue_maxwork, gl_queue_maxsubmit, gl_queue_maxcheck, endms, gl_queue_maxgap, slowest);
-	Con_SafePrintf ("GL shaders queued: %d programs (%d cached, %d compiled, %d KB) in %.0f ms over %d frames (%s); longest frame work %.1f ms "
-		"(submit %.1f, check %.1f, end %.1f), gap %.1f ms\n", gl_num_queue, cached, gl_num_queue - cached, bytes / 1024, ms, gl_queue_frames,
-		gl_parallel_compile_able ? "parallel" : "one at a time", gl_queue_maxwork, gl_queue_maxsubmit, gl_queue_maxcheck, endms, gl_queue_maxgap);
-	gl_queue_maxwork = q_max (gl_queue_maxwork, endms); // (this frame's: GL_ShadersPump adds the rest after)
-	Con_DPrintf ("GL shaders queued: slowest %s\n", slowest);
-	VR_ShadersLoaded (gl_num_queue, gl_queue_frames, ms, gl_queue_maxwork, gl_queue_maxgap);
-}
-
-/*
-=============
-GL_ShadersPump -- QVR
-
-Once a frame while the queued set is pending: the programs the driver finished checked (statuses, the program cache),
-more handed to it for up to `budget` seconds (one at least); the set finished when all are done (and Quake VR's own:
-VR_PrecompileProgramsPoll). Returns whether it is still pending.
-=============
-*/
-qboolean GL_ShadersPump (double budget)
-{
-	const double t0 = Sys_DoubleTime ();
-	int i, submitted = 0;
-	if (!gl_queue_active)
-		return false;
-	if (gl_queue_frames++) // (not the first: the rest of the start-up, Host_Init, before it)
-		gl_queue_maxgap = q_max (gl_queue_maxgap, (t0 - gl_queue_last) * 1000.0);
-	for (i = 0; i < gl_queue_submitted && gl_queue_compiling > 0; i++)
-	{
-		glqueued_t *q = &gl_queue[i];
-		GLint done = GL_FALSE;
-		if (q->state != 1)
-			continue;
-		GL_GetProgramivFunc (q->d.program, GL_COMPLETION_STATUS_KHR, &done);
-		if (done)
-		{
-			const double c0 = Sys_DoubleTime ();
-			GL_DeferredCheckOne (&q->d);
-			gl_queue_maxcheck = q_max (gl_queue_maxcheck, (Sys_DoubleTime () - c0) * 1000.0);
-			gl_queue_compiling--;
-			GL_QueuedDone (q);
-		}
-	}
-	while (gl_queue_submitted < gl_num_queue && gl_queue_compiling < 64 && (!submitted || Sys_DoubleTime () - t0 < budget))
-	{
-		const double s0 = Sys_DoubleTime ();
-		GL_QueuedSubmit (&gl_queue[gl_queue_submitted++]);
-		gl_queue_maxsubmit = q_max (gl_queue_maxsubmit, (Sys_DoubleTime () - s0) * 1000.0);
-		submitted++;
-	}
-	if (gl_progcache_on && t0 - gl_queue_flushed > 10.0) // the binaries made so far kept (a start stopped mid-set keeps them)
-	{
-		gl_queue_flushed = t0;
-		VR_ProgCacheFlush ();
-	}
-	if (gl_vr_programs_pending)
-		gl_vr_programs_pending = VR_PrecompileProgramsPoll () != 0;
-	if (gl_queue_done == gl_num_queue && !gl_vr_programs_pending)
-		GL_ShadersFinish ();
-	gl_queue_last = Sys_DoubleTime ();
-	gl_queue_maxwork = q_max (gl_queue_maxwork, (gl_queue_last - t0) * 1000.0);
-	return gl_queue_active;
-}
-
-/*
-=============
-GL_WorldLiteDefines -- QVR
-
-The world programs' extra defines for their lite form under the ES profile (gl_world_lite: VR_GLESWorldLite's bits).
-=============
-*/
-static const char *const gl_world_lite_names[8] = // QVR: VR_GLESWorldLite's bits, in order (vr_api.h)
-{
-	"; QVR_LITE_NOPARALLAX 1", "; QVR_LITE_NOCARVE 1", "; QVR_LITE_NOBUMP 1", "; QVR_LITE_NOAO 1",
-	"; QVR_LITE_NOCAUSTICS 1", "; QVR_LITE_NORETROLIGHT 1", "; QVR_LITE_NORETRO 1", "; QVR_LITE_NODETAIL 1",
-};
-static char gl_world_lite_defines[512]; // the defines of gl_world_lite's bits (GL_WorldLiteDefines)
-
-/*
-=============
-GL_LightsLiteDefines -- QVR
-
-The lights' loops' lite form (C4l; QUEST_OPTIMISATIONS.md 6s: VR_GLESWorldLite's bits 19-23, vr_gl_lights_lite) appended to
-`out`: no map lights' shadows (the world's only: the models' loop skips those lights), no DarkPlaces falloff, the shadow
-filter's kernel as a constant, no portal lights (the world's only), one filter's code for spot and point lights.
-=============
-*/
-static void GL_LightsLiteDefines (char *out, size_t size, qboolean world)
-{
-	if (world && (gl_world_lite & (1 << 19)))
-		q_strlcat (out, "; QVR_LITE_NOMAPSHADOW 1", size);
-	if (gl_world_lite & (1 << 20))
-		q_strlcat (out, "; QVR_LITE_NODLFALLOFF 1", size);
-	if (gl_world_lite & (1 << 21))
-		q_strlcat (out, va ("; QVR_LITE_SHADOWFILT %d", (gl_world_lite >> 22) & 3), size);
-	if (world && (gl_world_lite & (1 << 24)))
-		q_strlcat (out, "; QVR_LITE_NOPORTALLIGHT 1", size);
-	if (gl_world_lite & (1 << 25))
-		q_strlcat (out, "; QVR_LITE_ONEFILTER 1", size);
-	if (gl_world_lite & (1 << 26)) // C4p: plain lights alone (vr_gl_lights_plain); C4q: the models' loop too
-		q_strlcat (out, "; QVR_LITE_PLAINLIGHT 1", size);
-	if (world && (gl_world_lite & (1 << 27))) // C4v: the rig's small lights not on the world (vr_rig_lights_world 0)
-		q_strlcat (out, "; QVR_LITE_RIGNOWORLD 1", size);
-}
-
-static const char *GL_WorldLiteDefines (void)
-{
-	int i;
-	gl_world_lite_defines[0] = 0;
-	for (i = 0; i < (int)countof (gl_world_lite_names); i++)
-		if (gl_world_lite & (1 << i))
-			q_strlcat (gl_world_lite_defines, gl_world_lite_names[i], sizeof (gl_world_lite_defines));
-	GL_LightsLiteDefines (gl_world_lite_defines, sizeof (gl_world_lite_defines), true);
-	return gl_world_lite_defines;
-}
-
-static char gl_alias_lite_defines[320]; // the models' share of them (GL_AliasLiteDefines)
-
-/*
-=============
-GL_AliasLiteDefines -- QVR
-
-The models' programs' lite form (C4j; QUEST_OPTIMISATIONS.md 6q): of the world's switches, the two whose code the models' shader
-has and whose settings turn it off for every model: parallax mapping (bit 1: vr_parallax or vr_normalmaps 0, as
-VR_ParallaxDepth gives every model 0) and retro lighting (bit 32: vr_retrolight 0, its frame data all 0); bit 256:
-vr_gl_alias_lite on. C4x (QUEST_OPTIMISATIONS.md 6zd): bit 8, the dynamic occlusion (vr_ao_dynamic and vr_ao_brush 0: no
-occluder, vr_ao.cpp build), out of the models' programs too (QVR_ALITE_NOAO), as out of the world's: the same picture
-(DynamicAO gives 1 without occluders); its gain on the Quest 3 under the launch-to-launch noise (~0.1 ms).
-=============
-*/
-static const char *GL_AliasLiteDefines (void)
-{
-	gl_alias_lite_defines[0] = 0;
-	if (!(gl_world_lite & 256)) // vr_gl_alias_lite 0
-		return gl_alias_lite_defines;
-	if (gl_world_lite & 1)
-		q_strlcat (gl_alias_lite_defines, gl_world_lite_names[0], sizeof (gl_alias_lite_defines));
-	if (gl_world_lite & 8)
-		q_strlcat (gl_alias_lite_defines, "; QVR_ALITE_NOAO 1", sizeof (gl_alias_lite_defines));
-	if (gl_world_lite & 32)
-		q_strlcat (gl_alias_lite_defines, gl_world_lite_names[5], sizeof (gl_alias_lite_defines));
-	GL_LightsLiteDefines (gl_alias_lite_defines, sizeof (gl_alias_lite_defines), false);
-	return gl_alias_lite_defines;
-}
-
-static const char *const gl_alias_plain_names[10] = // QVR: VR_AliasPlainNeeds' bits, in order (vr_api_render.h); the last two probes only
-{
-	"; QVR_APLAIN_NOSKIN 1", "; QVR_APLAIN_NOGLOW 1", "; QVR_APLAIN_NOWOUNDS 1", "; QVR_APLAIN_NODENTS 1", "; QVR_APLAIN_NOSTUMP 1",
-	"; QVR_APLAIN_NOBUMP 1", "; QVR_APLAIN_NOMORPH 1", "; QVR_APLAIN_NORIM 1", "; QVR_APLAIN_NOAO 1", "; QVR_APLAIN_NODLIGHTS 1",
-};
-static char gl_alias_plain_defines[320]; // GL_AliasPlainDefines
-
-/*
-=============
-GL_AliasPlainDefines -- QVR
-
-The models' plain form (glprogs.alias_plain, C4k; QUEST_OPTIMISATIONS.md 6r): the features it compiles out (gl_world_lite's bits
-from 9 up: VR_GLESWorldLite, vr_gl_alias_plain_mask), but those of `keep` (the gore form's: VR_ALIAS_GORE_NEEDS).
-=============
-*/
-static const char *GL_AliasPlainDefinesV (int keep, int variant)
-{
-	int i, mask = (gl_world_lite >> 9) & ~keep;
-	gl_alias_plain_defines[0] = 0;
-	for (i = 0; i < (int)countof (gl_alias_plain_names); i++)
-		if (mask & (1 << i))
-			q_strlcat (gl_alias_plain_defines, gl_alias_plain_names[i], sizeof (gl_alias_plain_defines));
-	if (gl_world_lite & (1 << 28)) // C4y: lit at their vertices (vr_gl_alias_vlight; vr_glsl_alias.h QVR_ALIAS_VS_VLIGHT)
-		q_strlcat (gl_alias_plain_defines, "; QVR_APLAIN_VLIGHT 1", sizeof (gl_alias_plain_defines));
-	if (variant & ALIASVAR_NOFB) // qtune: no fullbright texture read (gl_shaders.h)
-		q_strlcat (gl_alias_plain_defines, "; QVR_APLAIN_NOFB 1", sizeof (gl_alias_plain_defines));
-	if ((variant & ALIASVAR_FLAT) && !(mask & 512)) // qtune: the dynamic lights' loop compiled out (vr_glsl_alias.h), not only skipped
-		q_strlcat (gl_alias_plain_defines, gl_alias_plain_names[9], sizeof (gl_alias_plain_defines));
-	return gl_alias_plain_defines;
-}
-
-static const char *GL_AliasPlainDefines (int keep)
-{
-	return GL_AliasPlainDefinesV (keep, 0);
-}
-
-/*
-=============
-GL_AliasLeanDefines -- QVR (questspikes3)
-
-The world's models' lean form (glprogs.alias_lean, vr_gl_alias_lean): every plain-form feature compiled out whatever
-vr_gl_alias_plain_mask says, but the glows and the wounds (the coarse masks' one fetch); no sheen; the elite marker
-kept (vr_glsl_alias.h QVR_ALIAS_LEAN). Its own light per pixel (the ambient cube; no bumps, no dynamic occlusion);
-ALIASVAR_LEANVLIGHT (vr_models_lean 2, a probe): worked out at the vertices (QVR_APLAIN_VLIGHT).
-=============
-*/
-static const char *GL_AliasLeanDefines (int variant)
-{
-	const int outs = 1 | 8 | 16 | 32 | 64 | 128 | 256; // skin, dents, stumps, bumps, morphs, rim/reflections, dynamic occlusion
-	int i;
-	gl_alias_plain_defines[0] = 0;
-	for (i = 0; i < (int)countof (gl_alias_plain_names) - 1; i++)
-		if ((outs & (1 << i)) && i != 7) // (the rim's: QVR_ALIAS_LEAN keeps the elite marker in its place)
-			q_strlcat (gl_alias_plain_defines, gl_alias_plain_names[i], sizeof (gl_alias_plain_defines));
-	q_strlcat (gl_alias_plain_defines, "; QVR_ALIAS_LEAN 1", sizeof (gl_alias_plain_defines));
-	if (variant & ALIASVAR_LEANVLIGHT)
-		q_strlcat (gl_alias_plain_defines, "; QVR_APLAIN_VLIGHT 1", sizeof (gl_alias_plain_defines));
-	if (variant & ALIASVAR_NOFB)
-		q_strlcat (gl_alias_plain_defines, "; QVR_APLAIN_NOFB 1", sizeof (gl_alias_plain_defines));
-	if (variant & ALIASVAR_FLAT) // the lights added flat on the CPU: neither the pixels' nor the vertices' loop
-		q_strlcat (gl_alias_plain_defines, gl_alias_plain_names[9], sizeof (gl_alias_plain_defines));
-	return gl_alias_plain_defines;
-}
-
-/*
-=============
-GL_AliasFormVariants -- QVR (qtune)
-
-The plain, gore and skin forms' variants made (ALIASVAR_*): bit 29 of the lite bits no fullbright read
-(vr_gl_alias_nofb), bit 30 no dynamic lights' loop (vr_gl_alias_flat with the models' lights added flat: VR_GLESWorldLite).
-=============
-*/
-int GL_AliasFormVariants (void)
-{
-	return ((gl_world_lite >> 29) & 1 ? ALIASVAR_NOFB : 0) | ((gl_world_lite >> 30) & 1 ? ALIASVAR_FLAT : 0);
-}
-
-/*
-=============
-GL_WorldLiteCheck -- QVR
-
-Once a frame, before anything draws: the shaders made again when the world programs' lite form no longer fits the
-settings (a feature it compiled out turned on, or one turned off: QUEST_OPTIMISATIONS.md 6n). The program cache gives back the
-ones made before. Never on the PC's own GLSL (VR_GLESWorldLite 0 there).
-=============
-*/
-void GL_WorldLiteCheck (void)
-{
-	int lite;
-	qboolean defines;
-	if (!host_initialized || host_framecount == 0 || cbuf_executing || !gl_num_programs) // the start-up's (first frame's) or a config's commands not all run: their settings all in first (a print mid-exec draws: one remake after them, not one a print)
-		return;
-	lite = VR_GLESWorldLite ();
-	defines = VR_GLESDefineChanged (); // QVR: vr_gles_define's probes (C4m)
-	if (lite == gl_world_lite && !defines)
-		return;
-	Con_DPrintf ("world programs' lite form %d -> %d%s: shaders made again\n", gl_world_lite, lite, defines ? ", vr_gles_define changed" : "");
-	gl_shaders_why = defines ? "vr_gles_define changed" : "the settings changed the lite form";
-	GL_DeleteShaders ();
-	if (GL_ShadersAsyncOn ()) // QVR: queued: the loading panel's frames until done (SCR_UpdateScreen draws nothing meanwhile)
-		GL_CreateShadersAsync (false);
-	else
-		GL_CreateShaders ();
-}
-
-// QVR: the unlit world's programs and the cull's split by surface are made (the ES profile's; the PC's with
-// vr_gl_pc_forms 4: the set's lite form has VR_GL_PCFORM_UNLIT_BIT). r_world.c's clear goes by it too.
-qboolean GL_WorldUnlitForms (void)
-{
-	return VR_GLESForm (VR_GLES_FORM_GLSL) || (gl_world_lite & VR_GL_PCFORM_UNLIT_BIT) != 0;
-}
-
+#include "vr/iw/gl_shaders_async.c" // QVR: the shader sets made over the loading panel's frames and their lite forms (QUEST_OPTIMISATIONS.md) (moved out as it was)
 static void GL_CreateShadersAll (void)
 {
 	int palettize, dither, mode, alphatest, warp, oit, form;
+	// QVR END
 
 	gl_world_lite = VR_GLESWorldLiteFirst (); // QVR: the start's first set: the lite form the last session made last (its settings come with the config after it)
 
@@ -1285,6 +516,7 @@ static void GL_CreateShadersAll (void)
 	for (oit = 0; oit < 2; oit++)
 		for (dither = 0; dither < 3; dither++)
 			for (mode = 0; mode < 3; mode++)
+				// QVR BEGIN: the world without the lights' loop, for views no light reaches its surfaces in (C4t)
 				if (GL_ShadersLazyStart (oit, dither, 0))
 					GL_WorldProgram (oit, dither, mode);
 	for (dither = 0; dither < 3; dither++) // QVR: the world without the lights' loop, for views no light reaches its surfaces in (C4t, QUEST_OPTIMISATIONS.md 6z: Adreno pays ~4 ms for the loop compiled in)
@@ -1295,16 +527,19 @@ static void GL_CreateShadersAll (void)
 				: 0;
 	for (dither = 0; dither < 3; dither++) // QVR: the opaque world writing its parallax hits' depth (vr_parallax_depth_write)
 		glprogs.world_pdo[dither] = GL_CreateProgram (world_vertex_shader, world_fragment_shader, "world pdo|OIT 0; DITHER %d; MODE %d; PDO 1; NO_DECAL_RETRO 1", dither, WORLDSHADER_SOLID);
+				// QVR END
 
 	for (dither = 0; dither < 2; dither++)
 	{
 		for (oit = 0; oit < 2; oit++)
 		{
+			// QVR BEGIN: the ES profile's start set: these made when first asked for (GL_ShadersLazyStart)
 			if (GL_ShadersLazyStart (oit, dither, 0))
 			{
 				GL_WaterProgram (oit, dither);
 				GL_ParticlesProgram (oit, dither);
 			}
+			// QVR END
 		}
 		for (mode = 0; mode < 2; mode++)
 			glprogs.skycubemap[mode][dither] = GL_CreateProgram (sky_cubemap_vertex_shader, sky_cubemap_fragment_shader, "sky cubemap|ANIM %d; DITHER %d", mode, dither);
@@ -1320,6 +555,7 @@ static void GL_CreateShadersAll (void)
 	for (oit = 0; oit < 2; oit++)
 		for (mode = 0; mode < 3; mode++)
 			for (alphatest = 0; alphatest < 2; alphatest++)
+				// QVR BEGIN: the opaque models' forms (GL_AliasFormProgram; the ES profile's)
 				for (poseverttype = 0; poseverttype < 3; poseverttype++)
 					if (GL_ShadersLazyStart (oit, 0, mode))
 						GL_AliasProgram (oit, mode, alphatest, poseverttype);
@@ -1341,6 +577,7 @@ static void GL_CreateShadersAll (void)
 	for (poseverttype = 0; poseverttype < 3; poseverttype++) // QVR: wounds painted on models (vr/vr_wounds.cpp)
 		glprogs.woundpaint[poseverttype] = GL_CreateProgram (alias_vertex_shader, wound_paint_fragment_shader, "wound paint|MODE 0; POSEVERTTYPE %d; WOUNDPAINT 1", poseverttype);
 	glprogs.woundpaintbox = GL_CreateProgram (wound_paint_box_vertex_shader, wound_paint_fragment_shader, "wound paint box"); // QVR: a held brush model's (vr/vr_wounds.cpp)
+				// QVR END
 
 	glprogs.debug3d = GL_CreateProgram (debug3d_vertex_shader, debug3d_fragment_shader, "debug3d");
 
@@ -1372,12 +609,14 @@ void GL_DeleteShaders (void)
 		gl_programs[i] = 0;
 	}
 	gl_num_programs = 0;
+	// QVR BEGIN: the multiview, queue and arrays state reset with the programs
 	gl_num_progsources = 0; // QVR: (the twins were among gl_programs)
 	gl_progsources_dropped = 0; // QVR
 	gl_multiview_pending = 0; // QVR
 	gl_arrays_merge_tried = false; // QVR
 	gl_num_queue = gl_queue_submitted = gl_queue_done = gl_queue_compiling = 0; // QVR: a queued set's (its programs among gl_programs)
 	gl_queue_active = false; // QVR
+	// QVR END
 
 	GL_UseProgramFunc (0);
 	gl_current_program = 0;
@@ -1385,64 +624,4 @@ void GL_DeleteShaders (void)
 	memset (&glprogs, 0, sizeof(glprogs));
 }
 
-/*
-=============
-GL_ReloadShaders_f
-
-QVR: tests: "vr_shader_reload [n]" compiles the engine's shaders again (gl_shaders.h, vr_glsl.h, vr_retro.h...), with
-QVR_SHADER_AB n (0 by default): a change under "#if QVR_SHADER_AB" compared with the code before it in one run, on
-the same frame (e.g. paused), for image diffs and timings.
-=============
-*/
-void GL_ReloadShaders_f (void)
-{
-	gl_shader_ab = Cmd_Argc () > 1 ? atoi (Cmd_Argv (1)) : 0;
-	gl_shaders_why = "vr_shader_reload";
-	GL_DeleteShaders ();
-	GL_CreateShaders ();
-	Con_Printf ("shaders compiled again (QVR_SHADER_AB %d)\n", gl_shader_ab);
-}
-
-/*
-=============
-GL_ReloadShadersQueued_f
-
-QVR: "vr_shader_reload_queued" (Debug > Startup): the set made again as a start under OpenGL ES makes it (queued, the
-loading panel until done: QUEST_OPTIMISATIONS.md 6zi), on any profile; its timings in the "GL shaders queued" line.
-=============
-*/
-void GL_ReloadShadersQueued_f (void)
-{
-	if (gl_queue_active)
-		return;
-	gl_shaders_why = "vr_shader_reload_queued";
-	GL_DeleteShaders ();
-	GL_CreateShadersAsync (false);
-}
-
-/*
-=============
-VR_InTileFragmentGLSL -- QVR
-
-The in-tile pass's fragment shader (vr/vr_tonemap.cpp drawInTile): over an eye drawn straight into its swapchain
-image, the post-process's steps after the tone curve (bullet time's look, the comfort vignette, the grade, the dither),
-each pixel read where the scene left it (GL_EXT_shader_framebuffer_fetch: in the tile, on a tiler). The post-process's
-own uniforms and snippets (vr/vr_glsl.h), so both look the same.
-=============
-*/
-const char *VR_InTileFragmentGLSL (void)
-{
-	return
-		"#version 430\n"
-		"#extension GL_EXT_shader_framebuffer_fetch : require\n"
-		NOISE_FUNCTIONS
-		QVR_POSTPROCESS_UNIFORMS
-		"layout(location=0) inout vec4 out_fragcolor; // (the pixel as the scene left it)\n"
-		"\n"
-		"void main()\n"
-		"{\n"
-		"	vec2 pp_size = PostView.xy;\n"
-		QVR_POSTPROCESS_GRADE_DITHER
-		"	out_fragcolor.a = 1.0;\n"
-		"}\n";
-}
+#include "vr/iw/gl_shaders_reload.c" // QVR: tests: vr_shader_reload compiles the engine's shaders again (moved out as it was)

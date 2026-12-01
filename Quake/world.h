@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_WORLD_H
 #define _QUAKE_WORLD_H
 
+// QVR BEGIN: includes and C linkage (the quakedef.h split; C++ includers)
 #include "q_defs.h"
 #include "progs.h"
 #include "gl_model.h"
@@ -30,6 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 typedef struct
 {
@@ -52,6 +54,7 @@ typedef struct trace_t // QVR (includes12): tagged for forward typedefs (vr_api.
 #define	MOVE_NORMAL		0
 #define	MOVE_NOMONSTERS	1
 #define	MOVE_MISSILE	2
+// QVR BEGIN: flags added to a move type (the hit model, gibs, portals)
 #define	MOVE_HITGIBS	256	// QVR, added to a type: also hit gibs and heads (touchable non-solids that take damage), as missiles do
 #define	MOVE_HITMODEL	512	// QVR, added to a type: monsters' models, not their boxes (vr/vr_hitmodel.cpp)
 #define	MOVE_HITMODEL_CLASS_SHIFT	10	// QVR: and its class (the tolerance) in the two bits above: guns, grapple, melee, thrown
@@ -59,6 +62,7 @@ typedef struct trace_t // QVR (includes12): tagged for forward typedefs (vr_api.
 #define	MOVE_PORTALS	4096	// QVR, traceline: on through the teleporters it crosses (vr/vr_portals.cpp, vr_portals_walk)
 #define	MOVE_HITPASS	8192	// QVR, added to a type: the pass entity itself (and its owner) is hit: a path come out of a teleporter (your shot at your own image)
 #define	MOVE_HITMODEL_REACH	96	// QVR: units a model is found out of its box (an ogre's chainsaw: 33; a walking monster drawn behind it: a dog's step, 64)
+// QVR END
 
 
 void SV_ClearWorld (void);
@@ -98,17 +102,19 @@ trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, e
 
 // passedict is explicitly excluded from clipping checks (normally NULL)
 
+// QVR BEGIN: SV_Move cut at a teleporter's plane (vr/vr_portals.cpp)
 trace_t SV_MovePortalHalf (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type,
     edict_t *passedict, const float plane[4]);
-// QVR: and a box turned about the middle of mins..maxs (its bound): turned, 9 floats its axes (columns), 3 its half size.
+// and a box turned about the middle of mins..maxs (its bound): turned, 9 floats its axes (columns), 3 its half size.
 trace_t SV_MovePortalTurned (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type,
 	edict_t *passedict, const float plane[4], const float turned[12]);
+// QVR END
 
 qboolean SV_RecursiveHullCheck (hull_t *hull, int num, float p1f, float p2f, vec3_t p1, vec3_t p2, trace_t *trace);
 void SV_InitBoxHull (void);						// QVR (ropes8d): the box hull, also on a remote client (vr_climbrope.cpp clientSolidTrace)
 hull_t *SV_HullForBox (vec3_t mins, vec3_t maxs);	// ... a box as a hull
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: closes the C linkage above
 }
 #endif
 #endif	/* _QUAKE_WORLD_H */
