@@ -5412,11 +5412,10 @@ constexpr float ropeHoldNear = 12.f;   // units: a hold this near a drawn rope i
 // stays on it while its hold is this near it (a fast swing's jerk, a late message): not drawn off at the server's hold.
 constexpr float ropeHoldKeep = 32.f;
 // (ropeclimb3) Flat-screen play's hand over hand on an upright rope or pole (ropeArmOut, drawnHand): the reach to the next
-// hold arcs off the rope by this much at its middle (units); the forearm's way and rise followed eased by armOutEase (s:
-// the arm is posed after the hand, a frame late); an elbow nearer the rope's line than armOutLeast (units) is no way.
+// hold arcs off the rope by this much at its middle (units); the hand's way out and the forearm's rise followed eased by
+// armOutEase (s: the arm is posed after the hand, a frame late).
 constexpr float flatReachArc = 3.f;
 constexpr float armOutEase = 0.05f;
-constexpr float armOutLeast = 1.f;
 constexpr float ropeHandOut = 0.025f;  // m: a hand on a rope, its palm's middle from the rope towards the climber (the rope hold's offset)
 constexpr float ropeHandSurface = 0.4f; // of its thickness: at least this far (a thick chain's surface, a little in: ropePalm)
 
@@ -5629,42 +5628,32 @@ constexpr float ropeSideRamp = 3.f; // (ropewrist) units: a shoulder this far to
 // axis `axis` (its way up `up`) to a hand's palm, `out` (square to the rope: towards the climber), turned round the rope by
 // vr_rope_hand_yaw towards the side the hand's shoulder `shoulder` is on: the hand sits on that side of it, its knuckles
 // (gripAxes' front, -out) across towards the other side, in line with the forearm coming in from that shoulder. A shoulder
-// nearer the rope's line than ropeSideRamp turns it less (none on the line: no flip as it crosses). (ropeclimb3: VR's;
-// flat-screen play's follows the drawn forearm, ropeArmOut)
-[[nodiscard]] glm::vec3 ropeSideOut(const glm::vec3& out, const glm::vec3& up, const glm::vec3& axis, const glm::vec3& shoulder)
+// nearer the rope's line than ropeSideRamp turns it less (none on the line: no flip as it crosses). (ropeclimb3: `degrees`,
+// the turn: VR's vr_rope_hand_yaw, flat-screen play's vr_flat_rope_wrist_yaw, ropeArmOut)
+[[nodiscard]] glm::vec3 ropeSideOut(const glm::vec3& out, const glm::vec3& up, const glm::vec3& axis, const glm::vec3& shoulder, float degrees)
 {
     const glm::vec3 side = glm::cross(up, out); // (the climber's right, facing the rope)
     const float by = za::clamp(glm::dot(shoulder - axis, side) / ropeSideRamp, -1.f, 1.f);
-    const float yaw = glm::radians(za::clamp(vr_rope_hand_yaw.value, 0.f, 90.f)) * by;
+    const float yaw = glm::radians(za::clamp(degrees, 0.f, 90.f)) * by;
     return qvr::geom::safeNormalize(out * za::cos(yaw) + side * za::sin(yaw), out);
 }
 
 // (ropeclimb3, his flat note 2026-12-01: "the wrist angle is almost 90 degrees ... Please review everything and start over")
-// Flat-screen play's way out from an upright rope's axis `axis` (its way up `up`) to a gripping hand's palm: back along
-// the hand's forearm as last drawn (the elbow's way from the rope, square to it; without a posed body, or the elbow on
-// the rope's line, the shoulder's `shoulder`; else `out`), so the fist's front (gripAxes: the knuckles, -out) points on
-// along the forearm and the palm wraps the rope from the side the arm comes from: the wrist straight round it, whatever
-// the elbows do (vr_rope_elbow_out, the reach). The forearm's rise to the grip (the elbow under it) is the knuckles' pitch
-// (pin.slant, ropePitchTurn), up to vr_flat_rope_wrist_slant: the rope slants through the fist as a real grip's. Turned
-// round the rope by vr_flat_rope_wrist_yaw (> 0 the palm towards `out`, the knuckles further out). Both eased (armOutEase):
-// the arm is posed after the hand, so its own move must not shake the hand a frame later.
+// Flat-screen play's way out from an upright rope's axis to a gripping hand's palm: ropeSideOut's, turned round the rope to
+// the hand's own side by vr_flat_rope_wrist_yaw (80: the palm on that side, the knuckles across, the fist in line with
+// the forearm coming in from the side, the elbows out; his 30 and 0 left the knuckles forward, the wrist bent ~90). The
+// forearm's rise to the grip (the drawn elbow under the wrist, last frame) is the knuckles' pitch (pin.slant,
+// ropePitchTurn), up to vr_flat_rope_wrist_slant: the rope slants through the fist as a real grip's, the wrist straight.
+// Both eased (armOutEase): the arm is posed after the hand, so its own move must not shake the hand a frame later.
+// (Tried first: the way back along the drawn forearm itself; the elbow comes nearer the rope's line than the wrist at
+// the bottom of a stroke and it flipped round the rope.)
 [[nodiscard]] glm::vec3 ropeArmOut(Pin& pin, int hand, float dt, const glm::vec3& out, const glm::vec3& up, const glm::vec3& axis,
     const glm::vec3& shoulder)
 {
-    // (The way round from the shoulder: the elbow's, tried first, flipped round the rope as the elbow came nearer its line
-    // than the wrist, the forearm along it.)
-    const glm::vec3 back = shoulder - axis;
-    glm::vec3 level = back - up * glm::dot(back, up);
-    const float run = glm::length(level);
-    level = run >= armOutLeast ? level / run : out;
+    const glm::vec3 level = ropeSideOut(out, up, axis, shoulder, vr_flat_rope_wrist_yaw.value);
     avatar::Skeleton k;
     const bool posed = avatar::skeleton(k) && k.m2w > 0.f && glm::distance(k.wrist[hand], k.elbow[hand]) > 1e-3f;
     const float rise = posed ? glm::degrees(za::asin(za::clamp(glm::dot(glm::normalize(k.wrist[hand] - k.elbow[hand]), up), -1.f, 1.f))) : 0.f;
-    if(const float yaw = glm::radians(za::clamp(vr_flat_rope_wrist_yaw.value, -45.f, 45.f)); za::abs(yaw) > 1e-4f)
-    {
-        const float toOut = glm::dot(glm::cross(level, out), up) >= 0.f ? 1.f : -1.f;
-        level = glm::angleAxis(yaw * toOut, up) * level;
-    }
     const float slant = za::clamp(rise, 0.f, za::clamp(vr_flat_rope_wrist_slant.value, 0.f, 60.f));
     const bool fresh = pin.weight <= 0.f || glm::length(pin.armOut) < 0.5f || pin.slant < 0.f;
     const float f = fresh ? 1.f : 1.f - za::exp(-dt / armOutEase);
@@ -5673,8 +5662,8 @@ constexpr float ropeSideRamp = 3.f; // (ropewrist) units: a shoulder this far to
     pin.slant = fresh ? slant : pin.slant + (slant - pin.slant) * f;
     if(vr_climb_debug.value >= 3.f)
     {
-        Con_Printf("climb: rope arm %s: the shoulder %.1f out; the palm out %.2f %.2f, the forearm rises %.0f (%s), slant %.0f (%.0f, f %.2f)\n",
-            handName(hand), run, pin.armOut.x, pin.armOut.y, rise, posed ? "posed" : "none", pin.slant, slant, f);
+        Con_Printf("climb: rope arm %s: the palm out %.2f %.2f, the forearm rises %.0f (%s), slant %.0f (%.0f)\n",
+            handName(hand), pin.armOut.x, pin.armOut.y, rise, posed ? "posed" : "none", pin.slant, slant);
     }
     return pin.armOut;
 }
@@ -6348,7 +6337,7 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
                 avatar::restShoulders(s, shoulders);
                 const float reach = glm::length(hold - axis);
                 palmOut = flatplay::active() ? ropeArmOut(pin, hand, dt, palmOut, ropeUp, axis, shoulders[hand])
-                                             : ropeSideOut(palmOut, ropeUp, axis, shoulders[hand]);
+                                             : ropeSideOut(palmOut, ropeUp, axis, shoulders[hand], vr_rope_hand_yaw.value);
                 hold = axis + palmOut * reach;
                 onUprightRope = true;
             }
