@@ -22,6 +22,8 @@ Flat-screen: First person, Mantle Animation in First Person on (Advanced Setting
 Flat-screen: run at a wall, jump, and press jump again just before you reach it or just after you leave it: you bounce off it like a ball off a cushion (about the angle you came in, a little higher, most of your speed kept, steered a little by your move keys and a very little by your view), with the jump's grunt again and a knock that sounds like the wall's material; in third person the foot nearer the wall kicks off it. {tags:flatscreen} {test:walljump}
 VR: the same wall jump in the headset (jump in the air by a wall): it bounces you off the wall, the grunt and the wall's knock play, it costs stamina (out of stamina: no wall jump), and with legs shown the foot nearer the wall kicks off it; Wall Jumps on the Locomotion page turns it off. {tags:vr} {test:walljump}
 Flat-screen: with Quad Damage on, kick a dog and a grunt: the kick hits half again harder than quad alone (a grunt dies to one kick) and throws them half again as far; the stomp also hits half again harder. Debug > Tunables > Front Kick: Game: Quad Damage / Quad Push (1.5 each). {tags:flatscreen,enemies} {test:flatkick_quad}
+VR: Lie down and crawl forward, looking down at your body: the legs draw up in turn, knees out to the sides, as the flat-screen crawl does; still when you stop; your arms keep following the controllers {tags:vr} {test:vr_crawl_legs}
+Flat-screen: climb a rope, a pole and a chain in vrropes looking up: the hands change one over the other at a readable pace (Rope Climb: Speed and Hand Gap in Tunables), the wrists not bent sharply; say whether 64 u/s reads better than 100. {tags:flatscreen} {test:vr_rope_flat_test}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

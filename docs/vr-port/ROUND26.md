@@ -14868,6 +14868,34 @@ so that pushes are 60% strong as what they are now."
 ## vrstartonly (round25)
 - vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
 
+## Flat rope/pole/chain hands, start over: NOT DONE, work in progress (branch agent/ropeclimb3, 2026-12-01)
+
+His flat note 2026-12-01 item 8 (both hands level, wrists ~90 degrees, "start over"). State of the branch, not shipped:
+- Measured (`vr_rope_flat_test climb3`, its log now also splits the wrist's bend: the forearm's and the hand's rise from level
+  and their turn seen from above): on origin/next the hands are 8.4 units apart climbing (11 hanging) but change every
+  0.12 s; the wrists bend 40-100 degrees climbing. The lower hand of a stroke bends most: its forearm stands nearly upright
+  (the shoulders are only ~5 units off the rope's line, the forearm ~7 long), and a fist round an upright rope can't be in
+  line with an upright forearm unless its knuckles pitch up with it.
+- His tunables.cfg had zeroed vr_flat_rope_hand_yaw/pitch/roll (0/0/0; promoted 30/20 before): 30 and 0 leave the
+  knuckles forward while the forearms come in from the sides (vr_rope_elbow_wide 4): that is his 90-degree wrist.
+- Changed (vr_climb.cpp): flat-screen grips go through ropeArmOut: ropeSideOut's turn to the hand's own side (now shared
+  with VR, the turn passed in) by `vr_flat_rope_wrist_yaw` (80), and the knuckles pitched up following the drawn
+  forearm's rise (Pin::slant, last frame's elbow, eased 0.05 s) up to `vr_flat_rope_wrist_slant` (35); roll
+  `vr_flat_rope_wrist_roll` (0); the hands `vr_flat_rope_hand_gap` (14) apart along it, taking it and every stroke; the reach
+  `vr_flat_rope_reach_time` (0.1 s) arcing 3 units off the rope. Retired: vr_flat_rope_hand_yaw, _hand_pitch, _hand_roll,
+  _climb_step (Tunables rows renamed; menu_paths.txt not regenerated yet). climb3 bend mean 45 -> 30-43 (slant 35-60,
+  yaw 80 or a side turn 45 more), max still ~75 (the lower hand).
+- Tried and dropped: the palm's way from the drawn elbow itself (flips round the rope when the elbow comes nearer the
+  rope's line than the wrist: bends to 180).
+- Open: the thumb checks fail on the branch (rope climb3 -45 degrees round, pole -23, pole's hands-round and elbow
+  checks too), also with the old values put back through the new tunables and with ropeArmOut bypassed, so the cause is
+  in the shared changes (reach arc, hold gap, pitch per pin) and not yet found. Next: bisect those (one at a time against
+  `vr_rope_flat_test climb3` / `pole`), then the elbow pole for flat grips (less wide, so the lower hand's forearm comes in
+  level from the side), then the after matrix (`vr_rope_flat_test <rope|pole|chain|strung|strungpole> pose`: new, three
+  shots climbing and three hanging; `scratch/rc3_matrix.sh`).
+- Build note: a tunable added or removed renumbers Quake/vr/tunables/*.hpp, but vr_tunables.cpp (which includes the .inc)
+  was not rebuilt: the exe's table kept the old order and every renumbered tunable read its neighbour's value
+  ("tune: no tuning constant"). Touch vr_tunables.cpp after gen_tunable_areas.py.
 ## iwmove4: batch B4 (model/world drawing) isolated and marked (branch agent/iwmove4, 2026-12-01)
 
 - Batch B4 of `iw_diff.py --batches` (14 files: r_alias, r_world, r_brush, r_sprite, r_part, gl_mesh, gl_model.c/h,
@@ -15043,6 +15071,25 @@ B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` p
 - Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
   music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.
 
+## crawlvrlegs: VR crawling legs use the flat crawl (branch agent/crawlvrlegs, 2026-12-01)
+His words (words_1201flat3 item 7): "Ensure that while crawling in VR the legs also use the same animation as the flatscreen, I
+think they are static right now, but please verify. The arms in VR should still be fully driven by motion controls."
+- Verified static: `vr_flat_crawl` (Crawl Lying Down) was 1, "flat-screen players' bodies" only; a headset body lying down and
+  moving kept its legs straight (each knee 0.7..0.8 units out of its hip over a whole stroke, r 1.00).
+- Fix: `vr_flat_crawl` defaults to 2 (every body). The same solveLeg crawl (vr_avatar_legs.cpp, crawlShare: stride, Knee, Knee
+  Out, Knee Width) now draws a headset body's legs; nothing VR-specific. The hands' crawl is flatplay's crawlPose, which never
+  runs in a headset game, so VR arms stay on the controllers. Flat bodies: unchanged (mode 1 and 2 are the same for them;
+  vr_flattpbody_test prints identical numbers either way).
+- Pace: the crawl's cycle follows ground speed (Crawl Stride metres a stroke), and the headset crawl is slower than flat's
+  (one stroke in about 6 s vs 3 in 3 s flat), so VR legs cycle more slowly, matching the ground they cover.
+- Test: `vr_flattpbody_test vr` (verdict `vrcrawllegs`, Debug menu "Headset Crawl Legs Test"): the mock's head lowered to lie
+  down, still, crawling forward for a full stroke (sampled until the crawl phase travels 2 pi), stopped. Checks: legs still
+  lying, each knee out 0.5..6.5 / 0.5..6.8 units (flat: 0.4..5.3 / 0.4..7.0), in turn (r -0.95), the drawn wrists' distance
+  from their controllers varies 0.02 units, legs still again stopped. 5/0; with `vr_flat_crawl 1` the leg checks fail (static).
+  The knees' sideways bend is the measure: with Crawl Knee Width 0.5 the feet barely change distance from the hips.
+- Scenario `vr_crawl_legs`.
+- Pre-existing, not touched: vr_flattpbody_test (flat) is 21/10 on origin/next too (the standing/walking free elbow bent
+  ~105 deg, arm swing 0, and the "feet from hips" crawl metrics at Knee Width 0.5); same numbers with the old default.
 ## quadkick: Quad Damage scales the kick harder (branch agent/quadkick, 2026-12-01)
 
 His words (words_1201flat3 item 5): "make the kick damage scale a bit harder with quad damage on? And also the physics push
@@ -15089,3 +15136,20 @@ target location feels a bit off on enemies, I would like to see it and be able t
   body, the game hit none; near grunt (36 u) foretold and hit, same aim height, same body count, the spot on its box at
   the aim height; the marker queued while on (68 lines), none off; the stomp's spot; nothing ahead. 11/0. Scene
   `flatkick_spot`. menu_paths.txt regenerated (quadkick's, kickstomp's, walljump's rows and this one's).
+## Flat rope hands, ropeclimb3b: the thumb "regression" was stale builds; pace and wrist (branch agent/ropeclimb3, 2026-12-01)
+- The thumb/pole failures ropeclimb3 chased were stale objects, not its code: the old ninja/ccache builds did not rebuild
+  the includers of renumbered tunables headers, vr_cvars.inc or vr_view_internal.hpp (mantle3's SeatView change hid
+  the main hand's rig: "0 hands"). After `ninja -t clean` and a full build: climb3 10/0, pole 10/0, chain 6/0 at the
+  branch's defaults. (origin/next itself, built stale, had also failed them.)
+- Pace: `vr_flat_rope_climb_speed` (new, 100; the flat rope climb had used vr_flat_ladder_speed), hand gap 14 -> 16:
+  the hands change every 0.16 s (was 0.12-0.14). 64 reads calmer (0.25 s) but a chain climbed that slowly no longer
+  clinks (vr_physsound_chain_speed 60): left at 100 for him to choose.
+- Wrist: vr_flat_rope_wrist_slant 35 -> 50. climb3 bend mean 24 -> 21-23, worst frame 44 -> 42 (the higher hand, its
+  forearm 60-73 degrees up, the hand only ~35: a fist round an upright rope can't follow it further). Sweeps (climb3):
+  slant 60 max 43, wrist_yaw 60 max 62, yaw 90 max 44, roll 15 max 48 (thumb fails), vr_rope_elbow_wide 2 max 39 (shared
+  with VR, not changed). The <= 25 target needs the hands lower relative to the shoulders (flatRopeFrame's `highest`
+  bound lets the body rise until the higher hand is at the shoulder) or a different grip channel: not done.
+- Pose shots (`vr_rope_flat_test <mode> pose`) now look down at the hands from outside (orbit -55 / 205, 52 away);
+  after PNGs: scratch/ropeclimb3_shots/after_{rope,pole,chain,strung,strungpole}.png. The pose mode's own runs fail one
+  check each on rope and chain (its pitch override), the plain modes are green.
+- Not done: monkey bars (horizontal) pose untouched; menu_paths.txt regenerated.

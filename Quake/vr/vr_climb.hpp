@@ -182,10 +182,11 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // Client (ropewrist): the drawn `hand` gripping a rope or a pole (ropeLine; drawn gripping it, vr_rope_hand_grip): the turn
 // pitching its knuckles up by vr_rope_hand_pitch (vr_climb.cpp ropePitchTurn, its hold's way out as eased). False: none.
 [[nodiscard]] bool ropePitch(int hand, glm::mat3& turn);
-// (ropewrist) Degrees a hand gripping a rope is pitched up: vr_rope_hand_pitch, flat-screen play's vr_flat_rope_hand_pitch.
-[[nodiscard]] float ropeHandPitch();
+// (ropewrist) Degrees a hand gripping a rope is pitched up: vr_rope_hand_pitch; flat-screen play's (ropeclimb3) `hand`'s
+// following its forearm's rise (vr_climb.cpp ropeArmOut), vr_flat_rope_wrist_slant at most (no hand: that).
+[[nodiscard]] float ropeHandPitch(int hand = -1);
 // (ropeclimb2) Degrees a hand gripping a rope is rolled about its fist's front, the thumb's side out (ropePitch's turn has
-// it): vr_rope_hand_roll, flat-screen play's vr_flat_rope_hand_roll.
+// it): vr_rope_hand_roll, flat-screen play's vr_flat_rope_wrist_roll.
 [[nodiscard]] float ropeHandRoll();
 
 // Client: how far the drawn `hand` is on its hold, as drawnHand last made it (0..1): a flat mantle's free hand leaves the

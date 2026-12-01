@@ -4674,8 +4674,6 @@ vr_flat_kick_stamina|2|Tunables|Front Kick: Game: Stamina|Advanced Settings > De
 vr_flat_kick_push|2|Tunables|Front Kick: Game: Push|Advanced Settings > Debug > Tunables > Front Kick: Game: Push
 vr_flat_kick_knockdown|2|Tunables|Front Kick: Game: Knockdown Chance|Advanced Settings > Debug > Tunables > Front Kick: Game: Knockdown Chance
 vr_flat_kick_damage|2|Tunables|Front Kick: Game: Damage|Advanced Settings > Debug > Tunables > Front Kick: Game: Damage
-vr_flat_kick_quad_damage|2|Tunables|Front Kick: Game: Quad Damage|Advanced Settings > Debug > Tunables > Front Kick: Game: Quad Damage
-vr_flat_kick_quad_push|2|Tunables|Front Kick: Game: Quad Push|Advanced Settings > Debug > Tunables > Front Kick: Game: Quad Push
 vr_flat_kick_sweep_reach|2|Tunables|Front Kick: Game: Reach|Advanced Settings > Debug > Tunables > Front Kick: Game: Reach
 vr_flat_kick_sweep_width|2|Tunables|Front Kick: Game: Width|Advanced Settings > Debug > Tunables > Front Kick: Game: Width
 vr_flat_kick_aim_cone|2|Tunables|Front Kick: Aim: Cone|Advanced Settings > Debug > Tunables > Front Kick: Aim: Cone
@@ -4958,10 +4956,12 @@ vr_flat_rope_keys|2|Tunables|Rope Keys By Look|Advanced Settings > Debug > Tunab
 vr_flat_rope_climb_pitch|2|Tunables|Rope Climb Pitch|Advanced Settings > Debug > Tunables > Rope Climb Pitch
 vr_flat_rope_retake|2|Tunables|Rope Retake Time|Advanced Settings > Debug > Tunables > Rope Retake Time
 vr_flat_rope_slide_speed|2|Tunables|Rope Slide Speed|Advanced Settings > Debug > Tunables > Rope Slide Speed
-vr_flat_rope_hand_yaw|2|Tunables|Rope Grip: Turn by Side|Advanced Settings > Debug > Tunables > Rope Grip: Turn by Side
-vr_flat_rope_hand_pitch|2|Tunables|Rope Grip: Knuckles Up|Advanced Settings > Debug > Tunables > Rope Grip: Knuckles Up
-vr_flat_rope_hand_roll|2|Tunables|Rope Grip: Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Roll
-vr_flat_rope_climb_step|2|Tunables|Rope Climb Hand Step|Advanced Settings > Debug > Tunables > Rope Climb Hand Step
+vr_flat_rope_hand_gap|2|Tunables|Rope Climb: Hand Gap|Advanced Settings > Debug > Tunables > Rope Climb: Hand Gap
+vr_flat_rope_climb_speed|2|Tunables|Rope Climb: Speed|Advanced Settings > Debug > Tunables > Rope Climb: Speed
+vr_flat_rope_reach_time|2|Tunables|Rope Climb: Reach Time|Advanced Settings > Debug > Tunables > Rope Climb: Reach Time
+vr_flat_rope_wrist_slant|2|Tunables|Rope Grip: Wrist Slant|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Slant
+vr_flat_rope_wrist_yaw|2|Tunables|Rope Grip: Turn to Side|Advanced Settings > Debug > Tunables > Rope Grip: Turn to Side
+vr_flat_rope_wrist_roll|2|Tunables|Rope Grip: Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Roll
 vr_flat_rope_slide_hands_in|2|Tunables|Rope Slide: Hands In|Advanced Settings > Debug > Tunables > Rope Slide: Hands In
 vr_flat_ladder_reach|2|Tunables|Ladder Reach|Advanced Settings > Debug > Tunables > Ladder Reach
 vr_flat_swing_wind_strikes|2|Tunables|Swing Windup Strikes|Advanced Settings > Debug > Tunables > Swing Windup Strikes
@@ -6283,7 +6283,6 @@ vr_xr_debug|2|Debug - Profiling and Memory|OpenXR Loader Log|Advanced Settings >
 |2|Debug - Reports|Visor: Long Centre Message|Advanced Settings > Debug > Reports > Visor: Long Centre Message
 |2|Debug - Reports|Visor: Fog Up|Advanced Settings > Debug > Reports > Visor: Fog Up
 vr_flatplay_debug|2|Debug - Reports|Flatscreen Play Print|Advanced Settings > Debug > Reports > Flatscreen Play Print
-vr_flat_kick_debug|2|Debug - Reports|Show Front Kick Spot|Advanced Settings > Debug > Reports > Show Front Kick Spot
 |2|Debug - Reports|Flatscreen Reload Report|Advanced Settings > Debug > Reports > Flatscreen Reload Report
 |2|Debug - Reports|Flatscreen Attach Report|Advanced Settings > Debug > Reports > Flatscreen Attach Report
 |2|Debug - Reports|Flatscreen Procedural Reload Report|Advanced Settings > Debug > Reports > Flatscreen Procedural Reload Report
@@ -6318,7 +6317,6 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
 |2|Debug - Reports|Front Kick Camera Tilt Test|Advanced Settings > Debug > Reports > Front Kick Camera Tilt Test
 |2|Debug - Reports|Front Kick Stomp Test|Advanced Settings > Debug > Reports > Front Kick Stomp Test
-|2|Debug - Reports|Front Kick Spot Test|Advanced Settings > Debug > Reports > Front Kick Spot Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test
 |2|Debug - Reports|Leg Sweep Report|Advanced Settings > Debug > Reports > Leg Sweep Report
