@@ -14484,5 +14484,26 @@ and never drawn from are now dropped (single-pass eyes no longer dispatch stale 
 - Tests: game_idiom_hash.sh's 5 scenes identical to qcidiom14's; saveload_test 30/0. Details and the remaining top
   build costs: BUILD_SPEED.md, "unityfix".
 
+## crawl2: a slower, narrower crawl that slides instead of stepping (branch agent/crawl2, 2026-12-01)
+
+His words (flat session 12-01, item 2): slower ("the stride cvar range should be higher"), the legs less out to the sides
+("I tried tweaking the knee out variable but it didn't do much"), no footsteps crawling but slides synced with it, in VR too.
+
+- **Pace:** vr_flat_crawl_stride (Crawl Stroke Length) now 0.1..6 m (was capped at 2, where he was); default 3.
+- **Width:** the spread is the drawn knee's: a foot drawn towards its hip bends the leg, and the knee goes out (the hip is
+  ~3.4 units over the floor: no room to bend it down). Knee Out moves the foot out, which bends the leg less, so the knee
+  stays about put. New vr_flat_crawl_knee_width (Crawl Knee Width, 0.2..1, default 0.8; 1 the old crawl): the knee comes in
+  to that share at the same height, the thigh its length further back, the shin on towards the foot (vr_avatar_legs.cpp
+  solveLeg). Measured: knees out 10.1 units (width 1) -> 8.8 (0.8; 87%: the solver's small outward pole bias), feet 5.3 -> 3.9.
+- **Sound:** lying down no touchdown is counted (updateGait, updateStance) and the old trigger is silent for any lying client
+  (oldStepSilent: hull::hasLyingBox, the server's sound, so multiplayer too). A soft slide (our vr/phys/scrape_soft1-4) plays
+  on each push of the crawl's cycle (0 and pi: a leg drawn up, the other side's hand reaching) vr_footstep_crawl_phase (30 deg)
+  into it, from that leg, at vr_footstep_crawl_vol (0.3) x vr_footstep_player_volume (vr_playersteps.cpp crawlSlides; the
+  cycle advances in VR too: GaitNow::crawling). Local only: other players hear no crawl, as before no steps.
+- **Tests:** vr_flattpbody_test 31/0 (new: a second crawl at width 1, the knees' share checked; knees/feet out printed).
+  Misc/quakevr/crawl_sounds_test.sh (vr_body_step_report <label> crawl): flat 3 s: 0 touchdowns, 0 sounds, old 0 played;
+  slides L 4 R 3 over 6.09 pushes, at most 5.2 deg late; VR (mock head at 0.28 m) 6 s: 0/0/0, slides L 1 R 1 over 1.96
+  pushes, 0.8 deg late. 2/0. prone_test.py 26/6 (the known flat 6), flat_feet_test 14/0.
+- **Review:** qvr-kit/review/1201flat/crawl2_knee_width.png (top-down, width 1 vs 0.8, the same frame).
 ## f10bind (2026-12-01)
 F10 = vr_flat_tp_toggle was already in quakevr/default.cfg and Quake/default_cfg.h (so fresh configs and Reset to defaults, which exec default.cfg, bind it; no other default claims F10). Saved configs from before still had the old default F10 quit: vr_checkbindings (vr_input.cpp migrateF10) now swaps exactly that for vr_flat_tp_toggle; a player own F10 bind is kept. Test: Misc/quakevr/f10bind_test.sh (3/0).

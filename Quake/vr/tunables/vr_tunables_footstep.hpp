@@ -18,6 +18,8 @@ inline constexpr Tunable vr_footstep_player_curve{"vr_footstep_player_curve", "1
 inline constexpr Tunable vr_footstep_player_adjust_vol{"vr_footstep_player_adjust_vol", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_footstep_player_adjust_gap{"vr_footstep_player_adjust_gap", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_footstep_player_room_speed{"vr_footstep_player_room_speed", "60", tunableValue("60")};
+inline constexpr Tunable vr_footstep_crawl_vol{"vr_footstep_crawl_vol", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_footstep_crawl_phase{"vr_footstep_crawl_phase", "30", tunableValue("30")};
 inline constexpr Tunable vr_footstep_volume{"vr_footstep_volume", "1", tunableValue("1")};
 inline constexpr Tunable vr_footstep_walk_speed{"vr_footstep_walk_speed", "30", tunableValue("30")};
 inline constexpr Tunable vr_footstep_run_speed{"vr_footstep_run_speed", "150", tunableValue("150")};
@@ -34,7 +36,7 @@ inline constexpr Tunable vr_footstep_range{"vr_footstep_range", "1000", tunableV
 inline constexpr Tunable vr_footstep_rate{"vr_footstep_rate", "14", tunableValue("14")};
 inline constexpr Tunable vr_footstep_log{"vr_footstep_log", "0", tunableValue("0")};
 #else
-extern Tunable tunables[2949]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2952]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_footstep_player_volume = tunables[1063];
 inline constexpr Tunable& vr_footstep_player_walk_vol = tunables[1064];
 inline constexpr Tunable& vr_footstep_player_run_vol = tunables[1065];
@@ -44,21 +46,23 @@ inline constexpr Tunable& vr_footstep_player_curve = tunables[1068];
 inline constexpr Tunable& vr_footstep_player_adjust_vol = tunables[1069];
 inline constexpr Tunable& vr_footstep_player_adjust_gap = tunables[1070];
 inline constexpr Tunable& vr_footstep_player_room_speed = tunables[1071];
-inline constexpr Tunable& vr_footstep_volume = tunables[1072];
-inline constexpr Tunable& vr_footstep_walk_speed = tunables[1073];
-inline constexpr Tunable& vr_footstep_run_speed = tunables[1074];
-inline constexpr Tunable& vr_footstep_walk_vol = tunables[1075];
-inline constexpr Tunable& vr_footstep_run_vol = tunables[1076];
-inline constexpr Tunable& vr_footstep_walk_atten = tunables[1077];
-inline constexpr Tunable& vr_footstep_run_atten = tunables[1078];
-inline constexpr Tunable& vr_footstep_min_speed = tunables[1079];
-inline constexpr Tunable& vr_footstep_heavy_volume = tunables[1080];
-inline constexpr Tunable& vr_footstep_heavy_speed = tunables[1081];
-inline constexpr Tunable& vr_footstep_heavy_carry = tunables[1082];
-inline constexpr Tunable& vr_footstep_nearest = tunables[1083];
-inline constexpr Tunable& vr_footstep_range = tunables[1084];
-inline constexpr Tunable& vr_footstep_rate = tunables[1085];
-inline constexpr Tunable& vr_footstep_log = tunables[1086];
+inline constexpr Tunable& vr_footstep_crawl_vol = tunables[1072];
+inline constexpr Tunable& vr_footstep_crawl_phase = tunables[1073];
+inline constexpr Tunable& vr_footstep_volume = tunables[1074];
+inline constexpr Tunable& vr_footstep_walk_speed = tunables[1075];
+inline constexpr Tunable& vr_footstep_run_speed = tunables[1076];
+inline constexpr Tunable& vr_footstep_walk_vol = tunables[1077];
+inline constexpr Tunable& vr_footstep_run_vol = tunables[1078];
+inline constexpr Tunable& vr_footstep_walk_atten = tunables[1079];
+inline constexpr Tunable& vr_footstep_run_atten = tunables[1080];
+inline constexpr Tunable& vr_footstep_min_speed = tunables[1081];
+inline constexpr Tunable& vr_footstep_heavy_volume = tunables[1082];
+inline constexpr Tunable& vr_footstep_heavy_speed = tunables[1083];
+inline constexpr Tunable& vr_footstep_heavy_carry = tunables[1084];
+inline constexpr Tunable& vr_footstep_nearest = tunables[1085];
+inline constexpr Tunable& vr_footstep_range = tunables[1086];
+inline constexpr Tunable& vr_footstep_rate = tunables[1087];
+inline constexpr Tunable& vr_footstep_log = tunables[1088];
 #endif
 
 } // namespace qvr
