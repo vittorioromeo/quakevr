@@ -1254,6 +1254,12 @@ struct ArmEase
     double swivelTime[2]{-1.0, -1.0};  // when it was set (-1: never)
     float out[2]{0.f, 0.f};            // the elbow's swing out of the torso
     double outTime[2]{-1.0, -1.0};
+    // (mantle3) A flat mantle's arm: the elbow as drawn last (from its shoulder: its swivel about the
+    // shoulder-to-wrist line eased from there), how long since the mantle let it go (catching up with the solved one), and
+    // when it was set (-1: not on a mantle).
+    glm::vec3 mantleElbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    float mantleOff[2]{0.f, 0.f};
+    double mantleTime[2]{-1.0, -1.0};
     float twist[2]{0.f, 0.f};          // the forearm's twist (kept continuous past a half turn)
     float embed[2]{0.f, 0.f};          // 0..1: the hand on a blade in a body, its arm's stretch eased in (vr_embed_arm_stretch)
     double embedTime[2]{-1.0, -1.0};   // when it was last eased
@@ -1697,6 +1703,69 @@ void solveArm(Body& b, int side, const HandPose& handPose)
             const glm::quat q = glm::angleAxis(lastOut[side], axis);
             elbow = centre + q * (elbow - centre);
             bend = q * bend;
+        }
+    }
+
+    // (mantle3, his flat note 2026-12-01: "the elbows also move/rotate too much during the animation, it looks jittery")
+    // A flat mantle's arm (its hand on the ledge or easing on or off it, or the body leant in over it): the poles above
+    // change fast as the hand turns flat and the forearm goes down (the wrist's ease, the planted elbow's pull), and the
+    // solved elbow swung up to 90 degrees about the shoulder-to-wrist line in a frame, back and forth. Drawn, its swivel
+    // about that line follows the solved one eased (vr_flat_mantle_elbow_ease) and at most vr_flat_mantle_elbow_rate a
+    // second (planted on the ledge, quicker: the elbow goes to its place there), the arm's lengths and its hand unchanged.
+    // Begun as solved; once the mantle lets it go it catches up with the solved one the same way, then lets go itself.
+    if(easeWrists && !posingOther())
+    {
+        constexpr float catchUpMost = 0.6f;                         // seconds: let go after this whatever the gap
+        constexpr float caughtUp = glm::radians(1.5f);              // within this of the solved one: let go
+        const int hand = side == 0 ? HAND_OFF : HAND_MAIN;
+        const float ease = za::clamp(vr_flat_mantle_elbow_ease.value, 0.f, 0.3f);
+        const bool on = ease > 0.f && localFlat() && (climb::mantleArms(hand) > 0.f || climb::mantleLeanShare() > 0.f);
+        double& at = armEase.mantleTime[side];
+        glm::vec3& drawnElbow = armEase.mantleElbow[side];
+        float& off = armEase.mantleOff[side];
+        if(on || at >= 0.0)
+        {
+            const auto wrapPi = [](float x) {
+                return x - glm::two_pi<float>() * za::round(x / glm::two_pi<float>());
+            };
+            const glm::vec3 axis = safeNormalize(wrist - u.pos);
+            const glm::vec3 ref = safeNormalize(worldOut - axis * glm::dot(worldOut, axis), cUp);
+            const glm::vec3 centre = u.pos + axis * glm::dot(elbow - u.pos, axis);
+            const glm::vec3 v = elbow - centre;
+            const bool bent = glm::length(v) > 0.005f * b.m2w; // (half a centimetre: a straight arm's swivel is no turn: kept)
+            const auto swivelOf = [&](const glm::vec3& w) { return za::atan2(glm::dot(glm::cross(ref, w), axis), glm::dot(ref, w)); };
+            const float solved = swivelOf(v);
+            const double now = vr_gametime;
+            const float dt = at >= 0.0 ? static_cast<float>(CLAMP(0.0, now - at, 0.1)) : 0.f;
+            // (Where the elbow was drawn last frame, from the shoulder, put on this frame's circle of elbows: the nearest
+            // to it, not the same angle about a line that may have swung -- the hand going past the shoulder turns it a
+            // quarter turn in a frame, and the same angle about it was a 15-unit jump.)
+            const glm::vec3 last = u.pos + drawnElbow - centre;
+            const glm::vec3 lastAcross = last - axis * glm::dot(last, axis);
+            float drawnSwivel = at >= 0.0 && glm::length(lastAcross) > 0.005f * b.m2w ? swivelOf(lastAcross) : solved;
+            if(bent && dt > 0.f)
+            {
+                glm::vec3 onLedge{0.f};
+                const float pinned = climb::mantleElbow(hand, onLedge); // (planted: as solved, its place on the ledge)
+                const float most = glm::radians(za::clamp(vr_flat_mantle_elbow_rate.value, 60.f, 1440.f)) * dt * (1.f + 7.f * pinned);
+                const float step = wrapPi(solved - drawnSwivel) * (1.f - za::exp(-dt / za::max(1e-4f, ease * (1.f - pinned))));
+                drawnSwivel = wrapPi(drawnSwivel + za::clamp(step, -most, most));
+            }
+            off = on ? 0.f : off + dt;
+            const float turn = wrapPi(drawnSwivel - solved);
+            at = !on && (za::abs(turn) < caughtUp || off > catchUpMost) ? -1.0 : now;
+            if(vr_debug_arm.value == 4.f)
+            {
+                Con_Printf("mantlearm %d: on %d, solved %.1f, drawn %.1f, bent %d, dt %.4f\n", side, on ? 1 : 0, glm::degrees(solved),
+                    glm::degrees(drawnSwivel), bent ? 1 : 0, dt);
+            }
+            if(at >= 0.0 && bent && za::abs(turn) > 1e-5f)
+            {
+                const glm::quat q = glm::angleAxis(turn, axis);
+                elbow = centre + q * v;
+                bend = q * bend;
+            }
+            drawnElbow = elbow - u.pos;
         }
     }
 
