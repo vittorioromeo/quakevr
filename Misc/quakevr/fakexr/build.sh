@@ -6,7 +6,7 @@
 #   scratch/fakexr/steam/steamxr_win64.json       -> fakexr_steam.dll
 #   scratch/fakexr/meta/oculus_openxr_64.json     -> fakexr_meta.dll
 #   scratch/fakexr/other/other_openxr.json        -> fakexr_other.dll
-# Windows (Git's bash): MSBuild with fakexr.vcxproj. Linux: the C++ compiler (CXX, else c++), with the OpenXR headers
+# Windows (Git's bash): CMake + Ninja with fakexr/CMakeLists.txt (clang-cl). Linux: the C++ compiler (CXX, else c++), with the OpenXR headers
 # (pkg-config openxr) and libGL: Misc/quakevr/xr_session_test.sh's runs load it through XR_RUNTIME_JSON.
 TREE="${1:?usage: build.sh <worktree>}"
 OUT="$TREE/scratch/fakexr"
@@ -14,14 +14,11 @@ mkdir -p "$OUT/obj" "$OUT/vd" "$OUT/steam" "$OUT/meta" "$OUT/other"
 case "$(uname -s)" in
     MINGW* | MSYS* | CYGWIN*)
         WOUT=$(cygpath -w "$OUT")
-        # Visual Studio 2026's MSBuild when installed (the kit's build.sh does the same), else 2022's; MSBUILD overrides.
-        MSB="${MSBUILD:-/f/VS2026/MSBuild/Current/Bin/MSBuild.exe}"
-        TOOLSET=""   # VS 2026 has no v143 (the project's, for 2022): clang-cl, as the game's own projects
-        [ -x "$MSB" ] && [[ "$MSB" == *VS2026* ]] && TOOLSET="-p:PlatformToolset=ClangCL"
-        [ -x "$MSB" ] || MSB="/c/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe"
-        "$MSB" $TOOLSET \
-            "$(cygpath -w "$TREE/Misc/quakevr/fakexr/fakexr.vcxproj")" -p:Configuration=Release -p:Platform=x64 \
-            "-p:OutDir=$WOUT\\" "-p:IntDir=$WOUT\\obj\\" -v:q -nologo > "$OUT/build.log" 2>&1 || { tail -20 "$OUT/build.log"; echo "FAKEXR BUILD FAILED"; exit 1; }
+        # CMake + Ninja with the game's clang-cl toolchain (fakexr/CMakeLists.txt; Misc/quakevr/qvr_paths.py finds CMake)
+        CMAKE="$(python "$TREE/Misc/quakevr/qvr_paths.py" cmake)" || { echo "FAKEXR BUILD FAILED (no CMake)"; exit 1; }
+        { [ -f "$OUT/obj/build.ninja" ] || "$CMAKE" -S "$TREE/Misc/quakevr/fakexr" -B "$OUT/obj" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_TOOLCHAIN_FILE=$TREE/Windows/cmake/clangcl-toolchain.cmake" "-DQVR_FAKEXR_OUT=$OUT"; } > "$OUT/build.log" 2>&1 \
+            && "$CMAKE" --build "$OUT/obj" >> "$OUT/build.log" 2>&1 || { tail -20 "$OUT/build.log"; echo "FAKEXR BUILD FAILED"; exit 1; }
         grep -E "warning|error" "$OUT/build.log" | head -10
         ext=dll
         libpath() { cygpath -w "$1" | sed 's/\\/\\\\/g'; }

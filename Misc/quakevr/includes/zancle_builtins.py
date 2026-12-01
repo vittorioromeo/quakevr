@@ -171,7 +171,7 @@ def load_probes(log):
         for line in f:
             w = WARN_RX.match(line)
             if w:
-                path = os.path.normcase(os.path.abspath(os.path.join(ROOT + "/Windows/VisualStudio", w.group(1).strip())))
+                path = os.path.normcase(os.path.abspath(os.path.join(ROOT + "/build/win-release", w.group(1).strip())))
                 res[(path, int(w.group(2)))].add((int(w.group(3)), w.group(4), w.group(5)))
     return res
 

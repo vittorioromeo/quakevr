@@ -24,7 +24,7 @@
 
 .PARAMETER Engine
     ironwail.exe for the engine profiles. Default: the build of the checkout that <Quake>\quakevr belongs to
-    (Windows\VisualStudio\Build-ironwail\bin\x64\Release\ironwail.exe), else this checkout's.
+    (build\win-release\ironwail.exe: the CMake preset release), else this checkout's.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File Misc\trenchbroom\install.ps1
@@ -97,7 +97,7 @@ foreach ($t in "qbsp", "vis", "light") {
 }
 
 # --- The engine --------------------------------------------------------------------------------------------------
-$engineRel = "Windows\VisualStudio\Build-ironwail\bin\x64\Release\ironwail.exe"
+$engineRel = "build\win-release\ironwail.exe"   # (the release preset: Misc/quakevr/qvr_paths.py)
 if (-not $Engine) {
     $item = Get-Item $gameDir -ErrorAction SilentlyContinue
     if ($item -and $item.LinkType -and $item.Target) {

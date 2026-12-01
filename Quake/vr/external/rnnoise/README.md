@@ -17,6 +17,6 @@ Jean-Marc Valin's recurrent-network noise suppressor (Xiph.Org, Mozilla, Amazon)
 Used by `Quake/vr/vr_voicechat.cpp` (voice chat, docs/vr-port/MP_PLAN.md, B10v): 48 kHz mono, 10 ms frames, before the
 Opus encoder. Its function names are its own (`rnn_*`, `rnnoise_*`; its FFT and LPC are prefixed copies of Opus's), so
 it links beside Opus. Built as its own static library, always optimised (NDEBUG), Debug builds too, warnings off:
-`Windows/VisualStudio/rnnoise.vcxproj` (in the solution, referenced by `quakevr.props`), `Quake/vr/vr.cmake`
+`Quake/vr/vr.cmake`
 (`qvr_rnnoise`, the Quest's Android build too), `Quake/vr/vr.mk` (the Makefiles). The release package ships `COPYING`
 as `licenses/rnnoise.txt` (`Windows/package-quakevr.ps1`).

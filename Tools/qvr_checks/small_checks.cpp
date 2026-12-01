@@ -79,7 +79,7 @@ int checkGameGview(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_gview.py", Args{"--check"}, out);
 }
 
-// game_unity: the game unity groups at the build's default size (QvrGameUnity=8) average 4 files or more
+// game_unity: the game unity groups at the build's default size (QVR_GAME_UNITY=8) average 4 files or more
 // (Misc/quakevr/game_unity.py --check; unityfix: a name every file defines had left 701 groups of one file each, which
 // only showed as a slow build). Skipped without Python.
 int checkGameUnity(const Ctx& ctx, const Args& args, Out& out)

@@ -24,7 +24,7 @@
 //
 // A/B: the C runtime's heap at run time with -nomimalloc on the command line or QVR_MIMALLOC=0 in the environment
 // (read at the first allocation, before main), every call then forwarded to ucrtbase; or a build without it
-// (MSBuild's QVR_MIMALLOC=false, CMake's QVR_MIMALLOC=OFF: this file then only reports that).
+// (CMake's QVR_MIMALLOC=OFF: this file then only reports that).
 
 #include "vr_crtheap.h"
 

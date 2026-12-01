@@ -22,7 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __NET_LOOP_H
 #define __NET_LOOP_H
 
-#include "q_defs.h"
+#include "q_defs.h" // QVR: (includes rounds) the header self-contained
 #include "net_defs.h"
 
 // net_loop.h

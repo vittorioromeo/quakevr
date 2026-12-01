@@ -19,6 +19,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,6 +41,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "filelist.h"
 #include "SDL_assert.h"
 #include "vr/vr_api_proto.h"
+// QVR END
 
 static void CL_FinishTimeDemo (void);
 
@@ -57,10 +59,12 @@ read from the demo file.
 */
 
 // from ProQuake: space to fill out the demo header for record at any time
+// QVR BEGIN: splitscreen: the demo is one, shared
 // seat-shared: one demo recorded or played (seat 0's: the demo's phase)
 static byte		*demo_head;
 // seat-shared: one demo recorded or played (seat 0's: the demo's phase)
 static int		*demo_head_sizes;
+// QVR END
 
 // Demo rewinding
 typedef struct
@@ -100,7 +104,7 @@ static struct
 		cshift_t	cshift;
 		char		lightstyles[MAX_LIGHTSTYLES][MAX_STYLESTRING];
 	}				prev;
-}					demo_rewind; // seat-shared: one demo recorded or played (seat 0's: the demo's phase)
+}					demo_rewind; // seat-shared: one demo recorded or played (seat 0's: the demo's phase) (QVR: splitscreen)
 
 /*
 ==============
@@ -109,11 +113,13 @@ CL_ClearSignons
 */
 void CL_ClearSignons (void)
 {
+	// QVR BEGIN: splitscreen: the demo is seat 0's (a seat 1-3's signons leave its head alone)
 	if (CL_SeatIndex () == 0) // QVR: splitscreen: the demo is seat 0's (a seat 1-3's signons leave its head alone)
 	{
 		VEC_CLEAR (demo_head);
 		VEC_CLEAR (demo_head_sizes);
 	}
+	// QVR END
 	cls.signon = 0;
 }
 
@@ -203,7 +209,7 @@ CL_UpdateDemoSpeed
 */
 static void CL_UpdateDemoSpeed (void)
 {
-	int adjust;
+	int adjust; // QVR: was also extern qboolean keydown[256]; (the seat's keys: Key_Seat)
 
 	if (key_dest != key_game)
 	{
@@ -211,7 +217,7 @@ static void CL_UpdateDemoSpeed (void)
 		return;
 	}
 
-	adjust = (Key_Seat ()->down[K_RIGHTARROW] - Key_Seat ()->down[K_LEFTARROW] +
+	adjust = (Key_Seat ()->down[K_RIGHTARROW] - Key_Seat ()->down[K_LEFTARROW] + // QVR: the seat's keys (was keydown)
 			  Key_Seat ()->down[K_DPAD_RIGHT] - Key_Seat ()->down[K_DPAD_LEFT]);
 
 	if (adjust)
@@ -225,7 +231,7 @@ static void CL_UpdateDemoSpeed (void)
 		cls.demospeed = cls.basedemospeed * !cls.demopaused;
 	}
 
-	if (Key_Seat ()->down[K_SHIFT] || Key_Seat ()->down[K_CTRL])
+	if (Key_Seat ()->down[K_SHIFT] || Key_Seat ()->down[K_CTRL]) // QVR: the seat's keys (was keydown)
 		cls.demospeed *= 0.25f;
 
 	if (cls.demospeed > 0.f)
@@ -289,7 +295,7 @@ static qboolean CL_NextDemoFrame (void)
 			// Take a snapshot of the tracked data at the beginning of this frame
 			for (i = 0; i < MAX_LIGHTSTYLES; i++)
 				q_strlcpy (demo_rewind.prev.lightstyles[i], cl_lightstyle[i].map, MAX_STYLESTRING);
-			memcpy (&demo_rewind.prev.cshift, &V_SeatView ()->contents, sizeof (V_SeatView ()->contents));
+			memcpy (&demo_rewind.prev.cshift, &V_SeatView ()->contents, sizeof (V_SeatView ()->contents)); // QVR: the seat's view (was cshift_empty)
 		}
 		return true;
 	}
@@ -338,7 +344,7 @@ void CL_FinishDemoFrame (void)
 		SDL_assert (lastframe->datasize == 0);
 
 		// Save the previous cshift value if it changed this frame
-		if (memcmp (&demo_rewind.prev.cshift, &V_SeatView ()->contents, sizeof (cshift_t)) != 0)
+		if (memcmp (&demo_rewind.prev.cshift, &V_SeatView ()->contents, sizeof (cshift_t)) != 0) // QVR: the seat's view (was cshift_empty)
 		{
 			VEC_PUSH (demo_rewind.frame_events, DFE_CSHIFT);
 			Vec_Append ((void**)&demo_rewind.frame_events, 1, &demo_rewind.prev.cshift, sizeof (cshift_t));
@@ -401,7 +407,7 @@ void CL_FinishDemoFrame (void)
 
 				case DFE_CSHIFT:
 					{
-						memcpy (&V_SeatView ()->contents, data, sizeof (V_SeatView ()->contents));
+						memcpy (&V_SeatView ()->contents, data, sizeof (V_SeatView ()->contents)); // QVR: the seat's view (was cshift_empty)
 						begin += sizeof (V_SeatView ()->contents);
 					}
 					break;

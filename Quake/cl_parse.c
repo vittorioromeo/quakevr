@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // cl_parse.c  -- parse a message received from the server
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <string.h>
@@ -57,8 +58,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_client.h"
+// QVR END
 
-const char *svc_strings[] = // seat-shared: the messages' names
+const char *svc_strings[] = // seat-shared: the messages' names (QVR: splitscreen's seat_state check)
 {
 	"svc_bad",
 	"svc_nop",
@@ -197,10 +199,12 @@ void CL_ParseStartSoundPacket(void)
 	else
 		attenuation = DEFAULT_SOUND_PACKET_ATTENUATION;
 
+	// QVR BEGIN: its playback rate (protocol.h)
 	if (field_mask & SND_PITCH) // QVR: its playback rate (protocol.h)
 		pitch = (unsigned short) MSG_ReadShort () / 4000.f;
 	else
 		pitch = 1.f;
+	// QVR END
 
 	//johnfitz -- PROTOCOL_FITZQUAKE
 	if (field_mask & SND_LARGEENTITY)
@@ -261,7 +265,7 @@ When the client is taking a long time to load stuff, send keepalive messages
 so the server doesn't disconnect.
 ==================
 */
-static byte	net_olddata[NET_MAXMESSAGE]; // seat-shared: scratch, within one call
+static byte	net_olddata[NET_MAXMESSAGE]; // seat-shared: scratch, within one call (QVR: splitscreen's seat_state check)
 void CL_KeepaliveMessage (void)
 {
 	float	time;
@@ -308,11 +312,12 @@ void CL_KeepaliveMessage (void)
 		return;
 	lastmsg = time;
 
-	// QVR: not while a reliable message is in flight (it keeps the connection alive itself): a send then restarted the
+	// QVR BEGIN: not while a reliable message is in flight (it keeps the connection alive itself): a send then restarted the
 	// reliable window past the unacked chunks (net_dgrm.c sendChunkBase), and the resend's offsets wrapped (a crash of a
 	// lagged client loading a big map: mp_predictclimb, MP_PLAN B12)
 	if (!NET_CanSendMessage (cls.netcon))
 		return;
+	// QVR END
 
 // write out a nop
 	Con_Printf ("--> client to server keepalive\n");
@@ -331,6 +336,7 @@ static void CL_ParseServerInfoRun (void);
 
 // QVR: a map's load, a scope of its own for the profiler (its hitch log).
 void CL_ParseServerInfo (void)
+// QVR BEGIN: profile (the rest in CL_ParseServerInfoRun)
 {
 	VR_ProfileBegin ("map load"); // QVR: profile (the rest in CL_ParseServerInfoRun)
 	CL_ParseServerInfoRun ();
@@ -338,6 +344,7 @@ void CL_ParseServerInfo (void)
 }
 
 static void CL_ParseServerInfoRun (void)
+// QVR END
 {
 	const char	*str;
 	int		i;
@@ -488,10 +495,12 @@ static void CL_ParseServerInfoRun (void)
 // local state
 	cl_entities[0].model = cl.worldmodel = cl.model_precache[1];
 
+	// QVR BEGIN: startup timing; splitscreen: the shared renderer's map is seat 0's to set up
 	VR_StepBegin ("client: R_NewMap"); // QVR
 	if (!CL_SeatHeadless ()) // QVR: splitscreen: the shared renderer's map is seat 0's to set up (phase 7: each seat's view)
 		R_NewMap ();
 	VR_TimeMark ("client: R_NewMap"); // QVR
+	// QVR END
 
 	//johnfitz -- clear out string; we don't consider identical
 	//messages to be duplicates if the map has changed in between
@@ -519,7 +528,6 @@ If an entities model or origin changes from frame to frame, it must be
 relinked.  Other attributes can change without relinking.
 ==================
 */
-
 void CL_ParseUpdate (int bits)
 {
 	int		i;
@@ -827,10 +835,10 @@ void CL_ParseClientdata (void)
 			cl.mvelocity[0][i] = 0;
 	}
 
-	//johnfitz -- update V_SeatView ()->punchangles
+	//johnfitz -- update V_SeatView ()->punchangles // QVR: was v_punchangles (the seat's view)
 	if (V_SeatView ()->punchangles[0][0] != cl.punchangle[0] || V_SeatView ()->punchangles[0][1] != cl.punchangle[1] || V_SeatView ()->punchangles[0][2] != cl.punchangle[2])
 	{
-		VectorCopy (V_SeatView ()->punchangles[0], V_SeatView ()->punchangles[1]);
+		VectorCopy (V_SeatView ()->punchangles[0], V_SeatView ()->punchangles[1]); // QVR: the seat's view
 		VectorCopy (cl.punchangle, V_SeatView ()->punchangles[0]);
 		cl.punchtime = cl.time;
 	}
@@ -956,12 +964,14 @@ void CL_ParseClientdata (void)
 
 	//johnfitz -- lerping
 	//ericw -- this was done before the upper 8 bits of cl.stats[STAT_WEAPON] were filled in, breaking on large maps like zendar.bsp
+	// QVR BEGIN: a damaged message (MP_PLAN B19)
 	if (cl.stats[STAT_WEAPON] < 0 || cl.stats[STAT_WEAPON] >= MAX_MODELS) // QVR: a damaged message (MP_PLAN B19)
 	{
 		int bad = cl.stats[STAT_WEAPON];
 		cl.stats[STAT_WEAPON] = 0;
 		Host_Error ("CL_ParseClientdata: bad weapon model %d", bad);
 	}
+	// QVR END
 	if (cl.viewent.model != cl.model_precache[cl.stats[STAT_WEAPON]])
 	{
 		cl.viewent.lerpflags |= LERP_RESETANIM; //don't lerp animation across model changes
@@ -1222,11 +1232,12 @@ void CL_ParseServerMessage (void)
 		case svc_time:
 			cl.mtime[1] = cl.mtime[0];
 			cl.mtime[0] = MSG_ReadFloat ();
-			// QVR: a damaged message's time (NaN, negative, past ~115 days) ends the game, not the program: it made
+			// QVR BEGIN: a damaged message's time (NaN, negative, past ~115 days) ends the game, not the program: it made
 			// the texture animations' and light styles' frame negative (R_TextureAnimation's Sys_Error, an
 			// out-of-bounds light style read; mp_fuzz)
 			if (!(cl.mtime[0] >= 0.0 && cl.mtime[0] < 1.0e7))
 				Host_Error ("CL_ParseServerMessage: bad svc_time %g", cl.mtime[0]);
+			// QVR END
 			cl.fixangle = false;
 			break;
 
@@ -1244,11 +1255,13 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_disconnect:
+			// QVR BEGIN: splitscreen: a seat 1-3 is out of the game (it joins the next local one)
 			if (CL_SeatIndex () > 0) // QVR: splitscreen: a seat 1-3 is out of the game (it joins the next local one)
 			{
 				CL_SeatDisconnect ();
 				return;
 			}
+			// QVR END
 			Host_EndGame ("Server disconnected\n");
 
 		case svc_print:
@@ -1289,12 +1302,14 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_setview:
+			// QVR BEGIN: (MP_PLAN B26) the view entity checked (was taken as sent)
 			// QVR (MP_PLAN B26): checked, was taken as sent: a corrupt or hostile number put the view entity outside
 			// cl_entities, read by the next frame's view and hands (an access violation, mp_fuzz)
 			i = MSG_ReadShort ();
 			if (i < 0 || i >= cl_max_edicts)
 				Host_Error ("svc_setview: %i is an invalid entity", i);
 			cl.viewentity = i;
+			// QVR END
 			break;
 
 		case svc_lightstyle:
@@ -1353,6 +1368,7 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_temp_entity:
+		// QVR BEGIN: splitscreen: a later seat's same event: its effects taken back
 		{
 			seatfxmark_t fxmark; // QVR: splitscreen: a later seat's same event: its effects taken back (CL_SeatFxEnd)
 			CL_SeatFxBegin (&fxmark, msg_readcount);
@@ -1360,6 +1376,7 @@ void CL_ParseServerMessage (void)
 			CL_SeatFxEnd (&fxmark);
 			break;
 		}
+		// QVR END
 
 		case svc_setpause:
 			cl.paused = MSG_ReadByte ();
@@ -1410,12 +1427,14 @@ void CL_ParseServerMessage (void)
 				Host_Error ("svc_updatestat: %i is invalid", i); // QVR (MP_PLAN B18): was Sys_Error
 			cl.stats[i] = MSG_ReadLong ();
 			cl.statsf[i] = cl.stats[i];
+			// QVR BEGIN: view.c indexes the models by it (MP_PLAN B19)
 			if (i == STAT_WEAPON && (cl.stats[i] < 0 || cl.stats[i] >= MAX_MODELS)) // QVR: view.c indexes the models by it (MP_PLAN B19)
 			{
 				int bad = cl.stats[i];
 				cl.stats[i] = 0;
 				Host_Error ("svc_updatestat: bad weapon model %d", bad);
 			}
+			// QVR END
 			break;
 
 		case svc_spawnstaticsound:

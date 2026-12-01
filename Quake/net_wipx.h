@@ -22,10 +22,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __NET_WINIPX_H
 #define __NET_WINIPX_H
 
+// QVR BEGIN: includes (the includes rounds: the header self-contained)
 #include "q_defs.h"
 #include "net_defs.h"
-
 #include "net_sys.h"
+// QVR END
 
 sys_socket_t  WIPX_Init (void);
 void WIPX_Shutdown (void);

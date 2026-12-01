@@ -5,26 +5,26 @@ tools from https://github.com/wolfpld/tracy/releases/tag/v0.14.1. The viewer/too
 
 ## Build and connect
 
-In Visual Studio 2022, open `Windows/VisualStudio/ironwail.sln`, select **Release-Tracy | x64** in the
-configuration toolbar, and build the solution. This configuration derives its optimization, runtime library,
-ThinLTO and PDB settings from Release and enables Tracy automatically. All three projects (ironwail, zancle
-and qvr_doom) have matching, isolated Release-Tracy outputs. The engine build also compiles QC.
-
-From the repository root, the helper selects the same configuration:
+The Tracy builds are CMake presets (CMakePresets.json; docs/vr-port/BUILD_SPEED.md, "Building with CMake on
+Windows"): **release-tracy** (ThinLTO, as release-lto, with Tracy's client) and **release-tracyfull** (no ThinLTO; zone
+call stacks at depth 8, sampling and context switches). In Visual Studio (File > Open > Folder on the repository root)
+pick the preset in the configuration toolbar; from a plain PowerShell, `qvr build release-tracy` (qvr.ps1). From the
+repository root, the helper builds release-tracy with the options below:
 
 ```powershell
 ./Misc/quakevr/build_tracy.ps1
 ```
 
-The equivalent direct MSBuild command is:
+The equivalent direct CMake commands are:
 
 ```powershell
-MSBuild Windows/VisualStudio/ironwail.sln -p:Configuration=Release-Tracy -p:Platform=x64 -m
+cmake --preset release-tracy
+cmake --build --preset release-tracy
 ```
 
-No extra `QvrTracy` property is required. It uses separate
-`Windows/VisualStudio/Build-ironwail/bin/x64/Release-Tracy/ironwail.exe` and `Release-Tracy` intermediate folders.
-Normal Release/Debug outputs are preserved. Those configurations compile Tracy out by default: no client, listener,
+No extra option is required: the preset sets `QVR_TRACY=ON`. Each preset has its own folder
+(`build/win-release-tracy/ironwail.exe`, `build/win-release-tracyfull/ironwail.exe`; Misc/quakevr/qvr_paths.py knows
+them), so the normal release/debug outputs are preserved. Those configurations compile Tracy out by default: no client, listener,
 queries, Box3D instrumentation or wrapper state. Normal builds keep the existing in-game profiler. Disabled C argument hooks are non-evaluating macros,
 so QC string lookups, resource expressions and conversions disappear even without optimization; resource walks
 and capture metadata are also guarded by the profiling build/connection. An -O0 side-effect fixture passed.
@@ -142,7 +142,7 @@ Overhead, 2026-10-17 (Release-Tracy, `combat_48` 900 frames at 90 Hz paced, 2048
 
 Steps for a VR capture:
 
-1. Build **Release-Tracy** (`./Misc/quakevr/build_tracy.ps1`) and start its `ironwail.exe` as usual (one Tracy game at a time).
+1. Build **release-tracy** (`./Misc/quakevr/build_tracy.ps1`) and start its `ironwail.exe` as usual (one Tracy game at a time).
 2. Start the capture before the game, or attach: `tracy-capture.exe -a 127.0.0.1 -o quakevr.tracy` (or the viewer's Connect).
 3. In the console (or Debug > Profiling and Memory): `vr_profile 0; vr_tracy_preset full`. Load the map after it, so the capture context records the levels and the load is covered.
 4. Play (a 60 s fight is plenty). Quit or stop the capture; `vr_tracy_preset off` restores the defaults.
@@ -261,8 +261,9 @@ compile-tested only; unattended tests never launched an elevated tracing session
 optional zone callstacks, statistical samples and OS context switches are different datasets. The default build
 has the first dataset, with zero statistical samples and zero scheduler context-switch events.
 
-Equivalent MSBuild properties are `QvrTracyCallstackDepth=8` and `QvrTracySystemTracing=true`, alongside
-the `Release-Tracy` configuration. The legacy `Configuration=Release` plus `QvrTracy=true` build remains supported. All variants use the separate Release-Tracy output; normal outputs remain separate. Debug > Reports
+The equivalent CMake options are `QVR_TRACY_CALLSTACK=8` and `QVR_TRACY_SYSTEM_TRACING=ON` (e.g.
+`cmake --preset release-tracy -DQVR_TRACY_CALLSTACK=8`); the preset release-tracyfull has both. Every variant stays in
+its preset's own folder; normal outputs remain separate. Debug > Reports
 contains Tracy status/detail/self-test controls in profiling builds and a build-information row in normal builds.
 
 ### Headless memory/nesting validation
