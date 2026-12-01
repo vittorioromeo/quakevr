@@ -3564,6 +3564,8 @@ void VR_FlatShove (float xHand, float xBoth)
 		// little by the view's pitch (kickaim: vr_flat_kick_tilt_*).
 		const qvr::flatkick::Aim aim = qvr::flatkick::torsoAim (G->self.ed (), self->v_viewangle.y, self->v_viewangle.x);
 		v0.z = aim.z;
+		// kickaim2: the sweep moved toward the kicking leg (vr_flat_kick_sweep_side): it lands where the drawn foot does.
+		v0 = v0 + glm::vec3 (fwd.y, -fwd.x, 0.0f) * qvr::flatkick::sweepSide ();
 		kickReport.aimZ = aim.z;
 		kickReport.torsoZ = aim.z;
 		kickReport.target = aim.target;

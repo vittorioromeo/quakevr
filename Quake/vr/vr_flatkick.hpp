@@ -106,6 +106,15 @@ struct Aim
 };
 [[nodiscard]] Aim torsoAim(const edict_s* player, float yaw, float pitch);
 
+// kickaim2 (his words 2026-12-01, words_1201flat3 item 6: "The target location feels a bit off on enemies"; kickspot's
+// findings applied, his "Yes"): the units ahead of `player`'s origin (level, at `yaw`) the game's kick sweep reaches,
+// its pad included (VR_FlatShove's kick, vr_flatkick_spot.cpp's numbers). vr_flat_kick_aim_range 0 aims only this far
+// (plus vr_flat_kick_aim_margin).
+[[nodiscard]] float sweepFar(const edict_s* player, float yaw);
+// kickaim2: units the sweep's middle is moved to his right (toward the kicking leg: vr_flat_kick_sweep_side, its sign
+// by vr_flat_kick_leg), so the blow lands where the drawn foot does.
+[[nodiscard]] float sweepSide();
+
 // kickaim: the camera's share of the kick's way: vr_flat_kick_tilt_share of the camera's pitch (off level; degrees, down +)
 // and of its yaw off the kick's front `frontYaw`, each capped (vr_flat_kick_tilt_down, _up, _yaw). The flat kick's front is
 // the view's own yaw (kick2h), so its yaw tilt is 0 there: the cap holds for a kick whose front is the body's.
