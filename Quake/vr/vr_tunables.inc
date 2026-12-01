@@ -2218,6 +2218,13 @@ QVR_TUNABLE(vr_flat_kick_jump_foot_roll, "-50") // Jumping kick: degrees the kic
 QVR_TUNABLE(vr_flat_kick_jump_stamina, "1.2") // Jumping kick: its stamina, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_push, "1.2") // Jumping kick: its push, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_damage, "1.2") // Jumping kick: its damage, times the ground kick's.
+QVR_TUNABLE(vr_flat_kick_stomp_pitch, "60") // Stomp (kickstomp): the camera's pitch (degrees down) from which the kick key stomps instead of kicking (on the ground; 90: never).
+QVR_TUNABLE(vr_flat_kick_stomp_ahead, "14") // Stomp: units ahead of the player's middle where the foot comes down.
+QVR_TUNABLE(vr_flat_kick_stomp_radius, "20") // Stomp: units around that spot a knocked-down enemy or a corpse must lie within to be stomped.
+QVR_TUNABLE(vr_flat_kick_stomp_damage, "1") // Stomp: its damage, times a punch's (Melee: Fist Damage times the melee multiplier and quad's).
+QVR_TUNABLE(vr_flat_kick_stomp_stamina, "0.5") // Stomp: its stamina, times the front kick's (a miss pays Blows: Miss Stamina of it).
+QVR_TUNABLE(vr_flat_kick_stomp_foot_up, "3") // Stomp: units the drawn foot comes down over the floor or the body stomped.
+QVR_TUNABLE(vr_flat_kick_stomp_body, "0.3") // Stomp: the share of the kick's trunk lean and view move (back, down, roll) a stomp makes.
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)

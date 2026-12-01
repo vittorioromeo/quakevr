@@ -62,7 +62,7 @@ enum class Kind
 {
     Before,   // the downed grunt, share 0 (the kick as it was)
     Tilted,   // the downed grunt, as tuned
-    Steep,    // the camera 80 down, nothing ahead
+    Steep,    // the camera steeply down (80, or just under the stomp threshold: steepPitch), nothing ahead
     Jump,     // a jumping kick at the downed grunt
     ShotSide, // shots: the downed grunt, from his side
     ShotEyes  // ... in his eyes
@@ -128,6 +128,12 @@ constexpr Kind kinds[] = {Kind::Before, Kind::Tilted, Kind::Steep, Kind::Jump, K
 [[nodiscard]] bool wantsGrunt(Kind k)
 {
     return k != Kind::Steep;
+}
+
+// The steep kick's camera pitch: 80 down, or just under the stomp's threshold (kickstomp: past it the kick key stomps).
+[[nodiscard]] float steepPitch()
+{
+    return za::min(80.f, vr_flat_kick_stomp_pitch.value - 2.f);
 }
 
 void check(bool ok, const char* what)
@@ -272,9 +278,9 @@ void finish()
     check(b.hits == 0, "without the tilt (share 0) the kick looking down misses the downed grunt");
     check(a.hits > 0, "with the tilt the kick looking down hits the downed grunt");
     check(a.tilt > 0.f && a.tilt <= vr_flat_kick_tilt_down.value + capSlack, "the kick at the downed grunt tilted down, within the cap");
-    check(za::abs(s.tilt - za::min(vr_flat_kick_tilt_share.value * 80.f, vr_flat_kick_tilt_down.value)) < 0.1f,
-        "the camera 80 deg down: the game's tilt is capped");
-    check(s.legSeen && s.legPitch > 0.f && s.legPitch <= legSteepest, "the camera 80 deg down: the drawn leg points down, not steeply");
+    check(za::abs(s.tilt - za::min(vr_flat_kick_tilt_share.value * steepPitch(), vr_flat_kick_tilt_down.value)) < 0.1f,
+        "the camera steeply down: the game's tilt is capped");
+    check(s.legSeen && s.legPitch > 0.f && s.legPitch <= legSteepest, "the camera steeply down: the drawn leg points down, not steeply");
     check(a.legSeen && za::abs(a.legYaw) < 10.f, "the tilted kick's leg still goes straight ahead");
     check(j.jump && j.tilt > 0.f, "the jumping kick looking down is tilted down too");
     Con_Printf("flat_kick_tilt_test: jumping kick at the downed grunt: hits %d\n", j.hits);
@@ -334,7 +340,7 @@ void finish()
             {
                 if(t.frames > 2 && p && nearGrunt(p) == 0)
                 {
-                    t.pitch = 80.f;
+                    t.pitch = steepPitch();
                     t.yaw = cl.viewangles[YAW];
                     t.stage = Stage::Settle;
                     t.frames = 0;
