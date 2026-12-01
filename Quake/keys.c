@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_stdinc.h"
 #include "q_items.h"
 #include "sys.h"
@@ -45,6 +46,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_phys.h"
 #include "vr/vr_api_client.h"
+// QVR END
 
 /* key up events are sent even if in console mode */
 
@@ -62,6 +64,7 @@ int		history_line = 0;
 
 keydest_t	key_dest;
 
+// QVR BEGIN: splitscreen: the seat's key destination; was keybindings[], consolekeys[], menubound[], keydown[] (per seat: seatkeys_t)
 // QVR: splitscreen phase 9 (keys.h): where the current seat's keys go
 keydest_t Key_SeatDest (void)
 {
@@ -79,6 +82,7 @@ qboolean	consolekeys[MAX_KEYS];	// if true, can't be rebound while in console --
 qboolean	menubound[MAX_KEYS];	// if true, can't be rebound while in menu -- seat-shared: a table set once (Key_Init)
 // QVR: splitscreen: keydown[] and keybindings[] are a seat's (seatkeys_t, keys.h; Key_Seat)
 int		key_lastpress = -1; // QVR: the last key pressed (Key_EventWithKeycode)
+// QVR END
 
 typedef struct
 {
@@ -245,6 +249,7 @@ static const char *const nintendo_names[K_GAMEPAD_COUNT] =
 ==============================================================================
 */
 
+// QVR BEGIN: textedit: the console line edited by the one text-field editor; was PasteToConsole, Key_IsWordSeparator, Key_FindWordBoundary
 // QVR (textedit): the line is edited by the one text-field editor every text entry uses (vr/vr_textedit.h): Shift
 // selects, Ctrl moves and deletes by word, typing replaces the selection, Ctrl+A/C/X/V/Z/Y. The console's own keys
 // (Enter, Tab completion, the history on Up and Down, Ctrl+Home/End and Page Up/Down scrolling, Insert's overtype,
@@ -284,6 +289,7 @@ void Key_LineEditDone (const textedit_t *te, int result)
 		Con_TabComplete (TABCOMPLETE_AUTOHINT);
 	}
 }
+// QVR END
 
 /*
 ====================
@@ -292,19 +298,23 @@ Key_Console -- johnfitz -- heavy revision
 Interactive line editing and console scrollback
 ====================
 */
+// QVR: was extern char *con_text, key_tabpartial[MAXCMDLINE]; (moved up: textedit)
 extern	int con_current, con_linewidth, con_vislines;
 
 static	char key_currentline[MAXCMDLINE] = "";	// QVR: seat-shared: the console is seat 1's (the line typed while the history is walked)
 
 void Key_Console (int key)
 {
+	// QVR: was static char current[MAXCMDLINE] (file scope: key_currentline)
 	int	history_line_last;
 	size_t		len;
 	char *workline = key_lines[edit_line];
+	// QVR BEGIN: textedit: the editor and the modifiers
 	const qboolean ctrl = Key_CtrlDown ();
 	const qboolean shift = Key_Seat ()->down[K_SHIFT];
 	textedit_t te;
 	int result;
+	// QVR END
 
 	switch (key)
 	{
@@ -312,7 +322,7 @@ void Key_Console (int key)
 	case K_KP_ENTER:
 	case K_ABUTTON:
 		key_tabpartial[0] = 0;
-		key_lineanchor = -1;
+		key_lineanchor = -1; // QVR: textedit: the selection dropped
 		Cbuf_AddText (workline + 1);	// skip the prompt
 		Cbuf_AddText ("\n");
 		Con_Printf ("%s\n", workline);
@@ -332,12 +342,13 @@ void Key_Console (int key)
 		return;
 
 	case K_TAB:
-		key_lineanchor = -1;
+		key_lineanchor = -1; // QVR: textedit: the selection dropped
 		Con_TabComplete (TABCOMPLETE_USER);
 		return;
 
+	// QVR: was the Backspace and Delete cases (textedit: TextEdit_Key)
 	case K_HOME:
-		if (ctrl && !shift)
+		if (ctrl && !shift) // QVR: textedit: Ctrl alone (Shift selects)
 		{
 			//skip initial empty lines
 			int i, x;
@@ -355,41 +366,44 @@ void Key_Console (int key)
 					break;
 			}
 			con_backscroll = CLAMP(0, con_current-i%con_totallines-2, con_totallines-(glheight>>3)-1);
-			Con_ForceMouseMove ();
+			Con_ForceMouseMove (); // QVR: textedit: the caret moves are the editor's
 			return;
 		}
-		break;
+		break; // QVR: textedit: the editor moves the caret
 
 	case K_END:
-		if (ctrl && !shift)
+		if (ctrl && !shift) // QVR: textedit: Ctrl alone (Shift selects)
 		{
 			con_backscroll = 0;
+			// QVR BEGIN: textedit: the editor moves the caret
 			Con_ForceMouseMove ();
 			return;
 		}
 		break;
+			// QVR END
 
 	case K_PGUP:
 	case K_MWHEELUP:
-		Con_Scroll (ctrl ? ((con_vislines>>3) - 4) : 2);
+		Con_Scroll (ctrl ? ((con_vislines>>3) - 4) : 2); // QVR: textedit: Key_CtrlDown
 		return;
 
 	case K_PGDN:
 	case K_MWHEELDOWN:
-		Con_Scroll (ctrl ? -((con_vislines>>3) - 4) : -2);
+		Con_Scroll (ctrl ? -((con_vislines>>3) - 4) : -2); // QVR: textedit: Key_CtrlDown
 		return;
 
+	// QVR: was case K_LEFTARROW: (textedit: the arrows below)
 	case K_DPAD_LEFT:
-		key = K_LEFTARROW;
+		key = K_LEFTARROW; // QVR: textedit: the editor moves the caret (was the word jump)
 		break;
 
 	case K_RIGHTARROW:
 	case K_DPAD_RIGHT:
-		key = K_RIGHTARROW;
+		key = K_RIGHTARROW; // QVR: textedit: the editor moves the caret
 		len = strlen(workline);
-		if ((int)len == key_linepos && !shift && !ctrl && key_lineanchor < 0)
+		if ((int)len == key_linepos && !shift && !ctrl && key_lineanchor < 0) // QVR: textedit: the history's letter only with no selection or modifier
 		{
-			// at the line's end: the last line's letter in that column
+			// at the line's end: the last line's letter in that column // QVR: textedit
 			len = strlen(key_lines[(edit_line + (CMDLINES - 1)) & (CMDLINES - 1)]);
 			if ((int)len <= key_linepos)
 				return; // no character to get
@@ -397,16 +411,16 @@ void Key_Console (int key)
 			*workline = key_lines[(edit_line + (CMDLINES - 1)) & (CMDLINES - 1)][key_linepos];
 			workline[1] = 0;
 			key_linepos++;
-			Con_TabComplete (TABCOMPLETE_AUTOHINT);
+			Con_TabComplete (TABCOMPLETE_AUTOHINT); // QVR: textedit: the editor moves the caret otherwise
 			return;
 		}
-		break;
+		break; // QVR: textedit: was the word jump
 
 	case K_UPARROW:
 	case K_DPAD_UP:
-		key_lineanchor = -1;
+		key_lineanchor = -1; // QVR: textedit: the selection dropped
 		if (history_line == edit_line)
-			Q_strcpy(key_currentline, workline);
+			Q_strcpy(key_currentline, workline); // QVR: no function-local static: key_currentline
 
 		history_line_last = history_line;
 		do
@@ -429,7 +443,7 @@ void Key_Console (int key)
 
 	case K_DOWNARROW:
 	case K_DPAD_DOWN:
-		key_lineanchor = -1;
+		key_lineanchor = -1; // QVR: textedit: the selection dropped
 		if (history_line == edit_line)
 			return;
 
@@ -442,7 +456,7 @@ void Key_Console (int key)
 
 		if (history_line == edit_line)
 		{
-			len = strlen(key_currentline);
+			len = strlen(key_currentline); // QVR: no function-local static: key_currentline
 			memcpy(workline, key_currentline, len+1);
 		}
 		else
@@ -455,12 +469,12 @@ void Key_Console (int key)
 		return;
 
 	case K_INS:
-		if (!shift && !ctrl)
+		if (!shift && !ctrl) // QVR: textedit: Insert's overtype unmodified; was Shift+Ins paste
 		{
-			key_insert ^= 1;
+			key_insert ^= 1; // QVR: textedit: was Ctrl+Ins copy and paste (the editor's Ctrl+C/V)
 			return;
 		}
-		if (ctrl && !shift && key_lineanchor < 0)
+		if (ctrl && !shift && key_lineanchor < 0) // QVR: textedit: Ctrl+C copies the console text with no line selection
 		{
 			Con_CopySelectionToClipboard (); // (no selection on the line: the console text's)
 			return;
@@ -469,6 +483,7 @@ void Key_Console (int key)
 
 	case 'a':
 	case 'A':
+		// QVR BEGIN: textedit: Ctrl+A selects the line, again the console text
 		if (ctrl)
 		{
 			// Ctrl+A: the line selected; again (or an empty line): the console's whole text
@@ -477,13 +492,14 @@ void Key_Console (int key)
 				break;
 			key_lineanchor = -1;
 			Con_SelectAll ();
+		// QVR END
 			return;
 		}
 		break;
 
 	case 'c':
 	case 'C':
-		if (ctrl && key_lineanchor < 0)
+		if (ctrl && key_lineanchor < 0) // QVR: textedit: Ctrl+C with no line selection
 		{
 			/* Ctrl+C: the console text's selection copied, else the line dropped -- S.A */
 			if (Con_CopySelectionToClipboard ())
@@ -499,19 +515,22 @@ void Key_Console (int key)
 		break;
 	}
 
+	// QVR BEGIN: textedit: the other keys go to the editor
 	te = Key_LineEdit ();
 	result = TextEdit_Key (&te, key, shift, ctrl);
 	Key_LineEditDone (&te, result);
 	if (result != TEXTEDIT_IGNORED && (key == K_HOME || key == K_END))
 		Con_ForceMouseMove ();
+	// QVR END
 }
 
 void Char_Console (int key)
 {
-	textedit_t te = Key_LineEdit ();
+	textedit_t te = Key_LineEdit (); // QVR: textedit: typing is the editor's
 	Key_LineEditDone (&te, TextEdit_Char (&te, key));
 }
 
+// QVR BEGIN: textedit: the console key in a menu (key_eatchar, Key_IsConsoleToggle)
 //============================================================================
 
 // QVR (textedit): the console key pressed in a menu: the character the system sends after it dropped (Char_Event)
@@ -527,9 +546,11 @@ qboolean Key_IsConsoleToggle (int key)
 	kb = Key_Seat ()->bindings[key];
 	return kb && !q_strcasecmp (kb, "toggleconsole");
 }
+// QVR END
 
 qboolean	chat_team = false;
 static char	chat_buffer[MAXCMDLINE];
+// QVR BEGIN: textedit: chat's caret and selection; was chat_bufferlen
 static int	chat_caret = 0;		// QVR: seat-shared: chat is seat 1's (QVR textedit: its caret and selection, vr/vr_textedit.h)
 static int	chat_anchor = -1;	// QVR: seat-shared: (as chat_caret)
 
@@ -547,6 +568,7 @@ static void Key_ChatEditDone (const textedit_t *te)
 	chat_caret = te->caret;
 	chat_anchor = TextEdit_Selection (te, NULL, NULL) ? te->anchor : -1;
 }
+// QVR END
 
 const char *Key_GetChatBuffer (void)
 {
@@ -555,25 +577,28 @@ const char *Key_GetChatBuffer (void)
 
 int Key_GetChatMsgLen (void)
 {
+	// QVR BEGIN: textedit: the chat line's length and its editor field
 	return (int) strlen (chat_buffer);
 }
 
 textedit_t Key_GetChatEdit (void)
 {
 	return Key_ChatEdit ();
+	// QVR END
 }
 
 void Key_EndChat (void)
 {
 	key_dest = key_game;
+	// QVR: was chat_bufferlen = 0; (textedit)
 	chat_buffer[0] = 0;
-	chat_caret = 0;
+	chat_caret = 0; // QVR: textedit
 	chat_anchor = -1;
 }
 
 void Key_Message (int key)
 {
-	textedit_t te;
+	textedit_t te; // QVR: textedit
 
 	switch (key)
 	{
@@ -592,16 +617,19 @@ void Key_Message (int key)
 	case K_ESCAPE:
 		Key_EndChat ();
 		return;
+	// QVR: was the Backspace case (textedit: TextEdit_Key)
 	}
 
+	// QVR BEGIN: textedit: chat's keys go to the editor
 	te = Key_ChatEdit ();
 	TextEdit_Key (&te, key, Key_Seat ()->down[K_SHIFT], Key_CtrlDown ());
 	Key_ChatEditDone (&te);
+	// QVR END
 }
 
 void Char_Message (int key)
 {
-	textedit_t te = Key_ChatEdit ();
+	textedit_t te = Key_ChatEdit (); // QVR: textedit: typing is the editor's (was chat_bufferlen)
 	TextEdit_Char (&te, key);
 	Key_ChatEditDone (&te);
 }
@@ -613,7 +641,7 @@ void Char_Message (int key)
 ===================
 Key_StringToKeynum
 
-Returns a key number to be used to index Key_Seat ()->bindings[] by looking at
+Returns a key number to be used to index Key_Seat ()->bindings[] by looking at // QVR: splitscreen: the seat's bindings
 the given string.  Single ascii characters return themselves, while
 the K_* names are matched up.
 ===================
@@ -709,18 +737,18 @@ void Key_SetBinding (int keynum, const char *binding)
 	if (keynum == -1)
 		return;
 
-	key_bindgeneration++;
+	key_bindgeneration++; // QVR: the bound keys' change count (vr_msgtokens.cpp)
 
 // free old bindings
-	if (Key_Seat ()->bindings[keynum])
+	if (Key_Seat ()->bindings[keynum]) // QVR: splitscreen: the seat's bindings
 	{
-		Z_Free (Key_Seat ()->bindings[keynum]);
+		Z_Free (Key_Seat ()->bindings[keynum]); // QVR: splitscreen: the seat's bindings
 		Key_Seat ()->bindings[keynum] = NULL;
 	}
 
 // allocate memory for new binding
 	if (binding)
-		Key_Seat ()->bindings[keynum] = Z_Strdup(binding);
+		Key_Seat ()->bindings[keynum] = Z_Strdup(binding); // QVR: splitscreen: the seat's bindings
 }
 
 /*
@@ -768,7 +796,7 @@ int Key_GetKeysForCommand (const char *command, int *keys, int maxkeys, keydevic
 
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (Key_Seat ()->bindings[i] && !strcmp (Key_Seat ()->bindings[i], command))
+		if (Key_Seat ()->bindings[i] && !strcmp (Key_Seat ()->bindings[i], command)) // QVR: splitscreen: the seat's bindings
 		{
 			if ((Key_GetDeviceMaskForKeynum (i) & devmask) == 0)
 				continue;
@@ -788,7 +816,7 @@ Key_IsKeyGamepadAltModifier
 */
 qboolean Key_IsKeyGamepadAltModifier (int keynum)
 {
-	return Cmd_IsGamepadAltModifier( Key_Seat ()->bindings[keynum] );
+	return Cmd_IsGamepadAltModifier( Key_Seat ()->bindings[keynum] ); // QVR: splitscreen: the seat's bindings
 }
 
 /*
@@ -800,7 +828,7 @@ qboolean Key_GetGamepadAltModifierState (void)
 {
 	int keynum;
 	for (keynum = 0; keynum < MAX_KEYS; keynum++)
-		if (Key_Seat ()->down[keynum] && Key_IsKeyGamepadAltModifier (keynum))
+		if (Key_Seat ()->down[keynum] && Key_IsKeyGamepadAltModifier (keynum)) // QVR: splitscreen: the seat's keys
 			return true;
 	return false;
 }
@@ -836,7 +864,7 @@ void Key_Unbindall_f (void)
 
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (Key_Seat ()->bindings[i])
+		if (Key_Seat ()->bindings[i]) // QVR: splitscreen: the seat's bindings
 			Key_SetBinding (i, NULL);
 	}
 }
@@ -853,9 +881,9 @@ void Key_Bindlist_f (void)
 	count = 0;
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (Key_Seat ()->bindings[i] && *Key_Seat ()->bindings[i])
+		if (Key_Seat ()->bindings[i] && *Key_Seat ()->bindings[i]) // QVR: splitscreen: the seat's bindings
 		{
-			Con_SafePrintf ("   %s \"%s\"\n", Key_KeynumToString(i), Key_Seat ()->bindings[i]);
+			Con_SafePrintf ("   %s \"%s\"\n", Key_KeynumToString(i), Key_Seat ()->bindings[i]); // QVR: splitscreen: the seat's bindings
 			count++;
 		}
 	}
@@ -888,7 +916,7 @@ void Key_Bind_f (void)
 
 	if (c == 2)
 	{
-		if (Key_Seat ()->bindings[b])
+		if (Key_Seat ()->bindings[b]) // QVR: splitscreen: the seat's bindings
 			Con_Printf ("\"%s\" = \"%s\"\n", Cmd_Argv(1), Key_Seat ()->bindings[b] );
 		else
 			Con_Printf ("\"%s\" is not bound\n", Cmd_Argv(1) );
@@ -924,7 +952,7 @@ void Key_WriteBindings (FILE *f)
 		fprintf (f, "unbindall\n");
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (bindings[i] && *bindings[i])
+		if (bindings[i] && *bindings[i]) // QVR: splitscreen: the bindings passed in (a seat's)
 			fprintf (f, "bind \"%s\" \"%s\"\n", Key_KeynumToString(i), bindings[i]);
 	}
 	Key_SeatWriteBindings (f); // QVR: split20: seats 2-4's own controller bindings, once their players changed them
@@ -1153,48 +1181,54 @@ keycode parameter should have the key's actual keycode using the current keyboar
 not necessarily the US-keyboard-based scancode. Pass 0 if not applicable.
 ===================
 */
-static void Key_EventSeat (int key, qboolean down, int keycode);
+static void Key_EventSeat (int key, qboolean down, int keycode); // QVR: splitopts: the seat's key event
 
 void Key_EventWithKeycode (int key, qboolean down, int keycode)
+// QVR BEGIN: splitopts: a menu this key opened is its seat's
 {
 	Key_EventSeat (key, down, keycode);
 	VR_MenuSeatNote (); // QVR: splitopts: a menu this key opened is its seat's
 }
 
 static void Key_EventSeat (int key, qboolean down, int keycode)
+// QVR END
 {
 	char	*kb;
 	char	cmd[1024];
 	qboolean wasdown;
+	// QVR BEGIN: splitscreen: the seat's key destination
 	// QVR: splitscreen phase 9: the current seat's own destination (Key_SeatDest: the menu for the seat that opened it,
 	// else the game; the console seat 1's), and the console forced up only for seat 1
 	const qboolean seatmenu = CL_SeatIndex () != 0 && VR_SeatMenusOn ();
 	const keydest_t dest = Key_SeatDest ();
 	const qboolean forcedup = con_forcedup && !seatmenu;
+	// QVR END
 
 	if (key < 0 || key >= MAX_KEYS)
 		return;
 
 // handle fullscreen toggle
-	if (down && (key == K_ENTER || key == K_KP_ENTER) && Key_Seat ()->down[K_ALT])
+	if (down && (key == K_ENTER || key == K_KP_ENTER) && Key_Seat ()->down[K_ALT]) // QVR: splitscreen: the seat's keys
 	{
 		VID_Toggle();
 		return;
 	}
 
 // evil hack for the gamepad alt modifier button, which turns K_x_BTN into K_x_BTN_ALT
-	if (key >= K_LTHUMB && key < K_LTHUMB_ALT && !Key_IsKeyGamepadAltModifier (key))
+	if (key >= K_LTHUMB && key < K_LTHUMB_ALT && !Key_IsKeyGamepadAltModifier (key)) // QVR: splitscreen: the seat's alt modifier
 	{
+		// QVR BEGIN: splitscreen: the seat's alt modifier; an _ALT key let go with its button
 		int altkey = key + (K_LTHUMB_ALT - K_LTHUMB);
 		// QVR: a button let go as its _ALT key went down lets go of that key (the alt button let go first: no _ALT key
 		// left held, its next press no "autorepeat"); flatscreen play's actions on _ALT keys count as bound (padflat)
 		if (!down && Key_Seat ()->down[altkey]) // (split21: the seat's keys and alt button)
 			key = altkey;
 		else if (down && Key_Seat ()->altmodifier)
+		// QVR END
 		{
-			// make sure key is not the altmodifier itself (which we won't turn into *_ALT)
+			// make sure key is not the altmodifier itself (which we won't turn into *_ALT) // QVR: splitscreen: the seat's alt modifier
 			// allow fallback to binding with non-alt key
-			if (Key_Seat ()->bindings[altkey] != NULL || VR_FlatKeyOwned (altkey) || (Key_Seat ()->bindings[key] == NULL && !VR_FlatKeyOwned (key)))
+			if (Key_Seat ()->bindings[altkey] != NULL || VR_FlatKeyOwned (altkey) || (Key_Seat ()->bindings[key] == NULL && !VR_FlatKeyOwned (key))) // QVR: splitscreen: the seat's bindings; flatscreen play's _ALT actions count as bound
 				key = altkey;
 		}
 	}
@@ -1202,9 +1236,9 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 // handle autorepeats and stray key up events
 	if (down)
 	{
-		if (Key_Seat ()->down[key])
+		if (Key_Seat ()->down[key]) // QVR: splitscreen: the seat's keys
 		{
-			if (dest == key_game && !forcedup)
+			if (dest == key_game && !forcedup) // QVR: splitscreen: the seat's destination
 				return; // ignore autorepeats in game mode
 		}
 		else if (key >= 200 && !Key_Seat ()->bindings[key] && dest == key_game && !cls.demoplayback && !VR_FlatKeyOwned (key)) // QVR: a flat key's button is not unbound (padflat)
@@ -1216,15 +1250,17 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 				Con_Printf ("%s is unbound, use Options menu to set.\n", Key_KeynumToFriendlyString (key));
 		}
 	}
-	else if (!Key_Seat ()->down[key])
+	else if (!Key_Seat ()->down[key]) // QVR: splitscreen: the seat's keys
 		return; // ignore stray key up events
 
+	// QVR BEGIN: splitscreen: the seat's keys; the last key pressed
 	wasdown = Key_Seat ()->down[key];
 	Key_Seat ()->down[key] = down;
 	if (down && dest == key_menu && !seatmenu && key < K_MOUSE_BEGIN) // QVR: the keyboard in a menu hides the gamepad's cursor (padflat; seat 1's full menu)
 		VR_MenuPadHide ();
 	if (down)
 		key_lastpress = key; // QVR: the last key pressed (menu.c: what opened the main menu, its VR Hub line)
+	// QVR END
 
 	if (key_inputgrab.active && (dest == key_menu || (!seatmenu && key_dest != key_menu))) // QVR: (the menu's grab: its seat's keys)
 	{
@@ -1237,6 +1273,7 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 		return;
 	}
 
+	// QVR BEGIN: textedit: the console key opens the console from a menu text field
 	// QVR (textedit): the console's key (whatever runs toggleconsole) opens the console from a menu even while a menu
 	// text field takes typing (Search, the filter box, the Map Library, the name fields): its character, which the
 	// system sends after the key, is never typed into the field
@@ -1252,11 +1289,12 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 		}
 		return;
 	}
+	// QVR END
 
 // generate char events if we want text input without popping up an on-screen keyboard
 // when a physical one isn't present, e.g. when using a searchable menu on the Steam Deck.
 // Note: shift modifier is currently not supported for emulated char events.
-	if (down && !Key_Seat ()->down[K_SHIFT] && IN_EmulatedCharEvents ())
+	if (down && !Key_Seat ()->down[K_SHIFT] && IN_EmulatedCharEvents ()) // QVR: splitscreen: the seat's keys
 		Char_Event (keycode);
 
 // handle escape specialy, so the user can never unbind it
@@ -1265,16 +1303,18 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 		if (!down)
 			return;
 
-		if (Key_Seat ()->down[K_SHIFT])
+		if (Key_Seat ()->down[K_SHIFT]) // QVR: splitscreen: the seat's keys
 		{
 			Con_ToggleConsole_f();
 			return;
 		}
 
+		// QVR BEGIN: the flatscreen toolgun panel's Escape; splitscreen: the seat's destination
 		if (dest == key_game && VR_FlatToolgunEscape ()) // QVR: closes flatscreen play's toolgun panel, no menu
 			return;
 
 		switch (dest)
+		// QVR END
 		{
 		case key_message:
 			Key_Message (key);
@@ -1287,20 +1327,21 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 			M_ToggleMenu_f ();
 			break;
 		default:
-			Sys_Error ("Bad dest");
+			Sys_Error ("Bad dest"); // QVR: splitscreen: the seat's destination
 		}
 
 		return;
 	}
 
 // if Print Screen isn't bound, take a screenshot
-	if (key == K_PRINTSCREEN && !Key_Seat ()->bindings[key])
+	if (key == K_PRINTSCREEN && !Key_Seat ()->bindings[key]) // QVR: splitscreen: the seat's bindings
 	{
 		if (down && !wasdown)
 			Cbuf_AddText ("screenshot\n");
 		return;
 	}
 
+// QVR BEGIN: the ragdoll tool's and the other tools' keys in the game
 // QVR: the ragdoll tool's keys in the game (vr_ragtool.cpp)
 	if (dest == key_game && VR_RagtoolKey (key, down))
 		return;
@@ -1308,9 +1349,10 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 // QVR: the Survival Arena's perk cards: their number keys while they are shown (vr_arenacards.cpp)
 	if (dest == key_game && VR_ArenaCardsKey (key, down))
 		return;
+// QVR END
 
 // demo controls
-	if (cls.demoplayback && dest == key_game)
+	if (cls.demoplayback && dest == key_game) // QVR: splitscreen: the seat's destination
 	{
 		switch (key)
 		{
@@ -1369,7 +1411,7 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 // downs can be matched with ups
 	if (!down)
 	{
-		kb = Key_Seat ()->bindings[key];
+		kb = Key_Seat ()->bindings[key]; // QVR: splitscreen: the seat's bindings
 		if (kb && kb[0] == '+')
 		{
 			q_snprintf (cmd, sizeof (cmd), "-%s %i\n", kb+1, key);
@@ -1379,22 +1421,24 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 	}
 
 // during demo playback, most keys bring up the main menu
-	if (cls.demoplayback && down && consolekeys[key] && dest == key_game && key != K_TAB)
+	if (cls.demoplayback && down && consolekeys[key] && dest == key_game && key != K_TAB) // QVR: splitscreen: the seat's destination
 	{
 		M_ToggleMenu_f ();
 		return;
 	}
 
 // if not a consolekey, send to the interpreter no matter what mode is
-	if ((dest == key_menu && menubound[key] && !M_WaitingForKeyBinding ()) ||
+	if ((dest == key_menu && menubound[key] && !M_WaitingForKeyBinding ()) || // QVR: splitscreen: the seat's destination
 	    (dest == key_console && !consolekeys[key]) ||
 	    (dest == key_game && (!forcedup || !consolekeys[key])))
 	{
+		// QVR BEGIN: the world UI and flatscreen play's own keys; splitscreen: the seat's bindings
 		if (dest == key_game && VR_WorldUiKey (key, down)) // QVR: a map's menu panel at the view's middle takes the wheel (vr_worldui.cpp)
 			return;
 		if (dest == key_game && VR_FlatKeyOwned (key)) // QVR: flatscreen play reads this key itself (VR_FlatKeyOwned)
 			return;
 		kb = Key_Seat ()->bindings[key];
+		// QVR END
 		if (kb)
 		{
 			if (kb[0] == '+')
@@ -1414,7 +1458,7 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 	if (!down)
 		return;		// other systems only care about key down events
 
-	switch (dest)
+	switch (dest) // QVR: splitscreen: the seat's destination
 	{
 	case key_message:
 		Key_Message (key);
@@ -1428,7 +1472,7 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 		Key_Console (key);
 		break;
 	default:
-		Sys_Error ("Bad dest");
+		Sys_Error ("Bad dest"); // QVR: splitscreen: the seat's destination
 	}
 }
 
@@ -1445,17 +1489,19 @@ void Char_Event (int key)
 		return;
 
 #if defined(PLATFORM_OSX) || defined(PLATFORM_MAC)
-	if (Key_Seat ()->down[K_COMMAND])
+	if (Key_Seat ()->down[K_COMMAND]) // QVR: splitscreen: the seat's keys
 		return;
 #endif
-	if (Key_Seat ()->down[K_CTRL])
+	if (Key_Seat ()->down[K_CTRL]) // QVR: splitscreen: the seat's keys
 		return;
 
+	// QVR BEGIN: textedit: the console key's character eaten
 	if (key_eatchar) // QVR (textedit): the console key's character (Key_Event)
 	{
 		key_eatchar = false;
 		return;
 	}
+	// QVR END
 
 	if (key_inputgrab.active)
 	{
@@ -1504,10 +1550,12 @@ textmode_t Key_TextEntry (void)
 	case key_menu:
 		return M_TextEntry();
 	case key_game:
+		// QVR BEGIN: a flat-screen tool's ImGui takes the keyboard
 		// QVR: a flat-screen tool's ImGui (the Rig Studio) takes the keyboard: SDL's text input on, or its fields get
 		// the keys but never the typed characters (SDL_TEXTINPUT)
 		if (VR_ImGuiTextMode () >= 0)
 			return (textmode_t) VR_ImGuiTextMode ();
+		// QVR END
 		// Don't return true even during con_forcedup, because that happens while starting a
 		// game and we don't to trigger text input (and the onscreen keyboard on some devices)
 		// during this.
@@ -1526,12 +1574,13 @@ Key_ClearStates
 */
 void Key_ClearStates (void)
 {
-	int	i, s, prev;
+	int	i, s, prev; // QVR: splitscreen: every seat's keys
 
 	// QVR: every seat's keys let go (the window's focus, the input grab: all players' at once), each as its own seat so
 	// its +command binds release its own buttons. One seat in play: seat 0's, as before; the others hold nothing.
 	for (s = 0; s < CL_SeatCount (); s++)
 	{
+		// QVR BEGIN: splitscreen: every seat's keys let go
 		prev = CL_SeatSet (s);
 		for (i = 0; i < MAX_KEYS; i++)
 		{
@@ -1539,6 +1588,7 @@ void Key_ClearStates (void)
 				Key_Event (i, false);
 		}
 		CL_SeatSet (prev);
+		// QVR END
 	}
 }
 
