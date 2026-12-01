@@ -133,6 +133,14 @@ out=$(tb_run_sh "${N[@]}" -QuitOn "^flatmantle: [0-9]+ passed" -Timeout 120 -Fil
 echo "$out" | grep -a "^flatmantle.*FAIL"
 expect_verdict "$out" "flatmantle" "mantle: after a jump, looking up 35, onto ledges 48..96 high; not 128 or 160, nor looking up only 20"
 check $([ "$(echo "$out" | grep -ac "^flatmantle: PASS lip [0-9]*: hands on the ledge off 1 main 1")" = 4 ] && echo 1 || echo 0) "mantle: both hands empty, both on the ledge at each of the 4 mantles"
+# (mantleholster, his flat note 2026-12-01: the holsters and pouches slid back off the body as the mantle played) In
+# third person, the body drawn and leant in over the ledge: the hips' holsters and both pouches stay on the drawn pelvis
+# (within 3 units of their standing place in its frame; 18.7 before the fix) at each of the 4 mantles.
+out=$(tb_run_sh "${F[@]}" -QuitOn "^flatmantle: [0-9]+ passed" -Timeout 150 -Filter "^flatmantle" \
+    -Script "map vrmantle; wait60; god; notarget; vr_flat_tp 1; wait10; vr_flatmantle_test; wait3000; toggleconsole; quit" 2>&1)
+echo "$out" | grep -a "^flatmantle.*FAIL"
+expect_verdict "$out" "flatmantle" "mantle in third person: as in first person, the gear on the body"
+check $([ "$(echo "$out" | grep -ac "^flatmantle: PASS lip [0-9]*: gear on the hips")" = 4 ] && echo 1 || echo 0) "mantle in third person: the holsters and pouches on the drawn hips at each of the 4 mantles"
 for lo in "154; wait5; impulse 170|off 1 main 1|a gun in the main hand: both (mantleanim: the armed hand too, vr_flat_mantle_armed)" "152; wait5; impulse 172|off 1 main 1|dual wielding: both (the armed hands too)"; do
     out=$(tb_run_sh "${N[@]}" -QuitOn "^flatmantle: [0-9]+ passed" -Timeout 120 -Filter "^flatmantle" \
         -Script "map vrmantle; wait60; god; notarget; impulse ${lo%%|*}; wait20; vr_flatmantle_test 1; wait3000; toggleconsole; quit" 2>&1)

@@ -6629,6 +6629,11 @@ glm::vec3 qvr::climb::mantleLean(const glm::vec3& head)
     return all.lean;
 }
 
+glm::vec3 qvr::climb::mantleLeanPosed()
+{
+    return seat::part<Pins>(seat::current(), seat::Part::ClimbPins).lean;
+}
+
 float qvr::climb::mantleLeanShare()
 {
     const Pins& all = seat::part<Pins>(seat::current(), seat::Part::ClimbPins);

@@ -2149,7 +2149,25 @@ glm::vec3 shoulderInChest(int side, const glm::vec3& wrist, const ShoulderModel&
     return pivot + turn * toShoulder;
 }
 
-Follower::Follower(const hands::State& s) : now(torso(s)), ref(torso(standing(s), false))
+// (mantleholster, his flat note 2026-12-01: while the mantle played the holsters and pouches "move backwards significantly
+// and detach from the body") Your body as drawn over a flat mantle's ledge: leant in as pose() leans it (its head and box,
+// climb::mantleLean as last posed), so the gear the Follower carries goes in with the trunk; the reference stays upright.
+namespace
+{
+[[nodiscard]] hands::State drawnLean(const hands::State& s)
+{
+    hands::State out = s;
+    if(!posingOther() && localFlat())
+    {
+        const glm::vec3 lean = climb::mantleLeanPosed();
+        out.head += lean;
+        out.playerOrigin += lean;
+    }
+    return out;
+}
+} // namespace
+
+Follower::Follower(const hands::State& s) : now(torso(drawnLean(s))), ref(torso(standing(s), false))
 {
 }
 
@@ -2635,6 +2653,7 @@ GaitNow ownGait()
     g.forward = gait.forward;
     g.crawlPhase = gait.crawlPhase;
     g.crawl = crawlShare(); // (vr_flat_crawl 0: the hands keep still too)
+    g.crawling = gait.crawl * bodyPitch.lying;
     return g;
 }
 

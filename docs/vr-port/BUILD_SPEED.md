@@ -1799,3 +1799,74 @@ optimized?"
   gu_ad_traps 3.9, gu_ad_client_ghook 3.7 s). Headers: ucrt/stdio.h 8.6 s (x406), windows.h 7.0 s (x35, 198 ms),
   stdlib.h 5.9 s (x385), game_rt.h 5.2 s (x95), vr_box3d_internal.hpp 5.0 s (x27, 184 ms), q_windows.h 4.7 s (x22),
   vr_menu_internal.hpp 3.8 s (x8, 471 ms). Notes only: nothing else changed here.
+
+## Building with CMake on Windows (branch agent/cmakeninja, 2026-12-01)
+
+The whole Windows x64 game builds with CMake + Ninja + Visual Studio's own clang-cl, MSBuild not involved: the same
+compiler and settings as the Visual Studio projects, the same unity groups, the same files.
+
+```
+cmake --preset release            # configure: build/win-release (debug: build/win-debug; release-lto: ThinLTO)
+cmake --build --preset release    # ironwail.exe, qvr_dlss.dll, qvr_doom.dll and the run-time DLLs there
+```
+
+No developer prompt is needed: `Windows/cmake/clangcl-toolchain.cmake` finds clang-cl, lld-link, llvm-rc and llvm-lib
+in Visual Studio's `VC/Tools/Llvm/x64/bin` (VSINSTALLDIR, else vswhere; QVR_LLVM_DIR overrides) and Ninja beside
+Visual Studio's CMake; clang-cl finds the C++ library and the Windows SDK itself. Any CMake 3.21+ works (VS2026's is
+`Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe`, 4.3). In Visual Studio: File > Open > Folder on the
+repository root; it reads CMakePresets.json (release, debug, release-lto), builds with the same Ninja, and debugs
+ironwail.exe with its .pdb (/Z7 objects, lld-link's /DEBUG, ironwail.natvis linked in). Give the debug target the
+game's arguments in its launch settings (Debug and Launch Settings for ironwail.exe: `args`, `currentDir`).
+
+What the CMake build does as the projects do (CMakeLists.txt, Quake/vr/vr.cmake, the QVR_WINCLANG parts):
+- Release: `/O2 /Oi /Gy /GF /GS- /Ob3 /Gw`, /MD, /Z7, `/DEBUG /OPT:REF /OPT:ICF`; the engine's files /W3 /WX, C17,
+  ironwail.vcxproj's defines; quakedef.h's PCH for the engine's C files (not miniz, strlcat, strlcpy) and vr_pch.hpp's
+  for the VR files; the menu files /Ob1 /clang:-O1; ImGui /clang:-O1 /Ob1 with no warnings; Box3D, Zancle, mimalloc,
+  Recast, Opus, RNNoise, stb_vorbis as their projects. `QVR_LTO=ON` (preset release-lto): ThinLTO with its cache.
+- The game code: Misc/quakevr/game_unity.py's groups, 8 files a group (QVR_GAME_UNITY, 0 for one file a compile), the
+  tests' groups unoptimised (QVR_GAME_TESTS_O0), C++23, no FMA contraction, line tables only. The groups are written at
+  configure and again before a build that changed a game file (Quake/vr/qvr_game_unity.cmake); a change in the set of
+  groups stops that build once ("QVR-GAMEUNITY: ... build again") and the next configures anew. Checked: the 91 groups
+  are the MSBuild build's, member for member.
+- qvr_buildver.h: the very header quakevr.props writes (QVR_BUILD_VERSION, QVR_BUILD_INFO with " no-LTO",
+  QVR_BUILD_LTO; QVR_STABLE_DATE=1 in the environment: "dev" for the date, as build.sh's /p:QvrStableDate=1).
+- qvr_dlss.dll (always optimised, /MD; Misc/quakevr/dlss_module_check.py after each link: OK, 6 imports) and qvr_doom.dll
+  (C, /MT, warnings off, qvr_doom_force.h; mus2mid.c left out as in its project).
+- The run-time DLLs (codecs, SDL2, curl, zlib, Steam Audio, OpenXR's loader) copied beside the exe when it links.
+
+The sync check: Misc/quakevr/build_sync_check.py compares what each build compiles, per binary (ironwail.exe with its
+static libraries, qvr_dlss.dll, qvr_doom.dll), the projects' items (less those excluded from x64 Release and the
+Tracy-only ones) against the list a configure writes (build/win-*/qvr_sources.txt). Every Windows configure runs it
+and stops on a difference (QVR_SYNC_CHECK=OFF to go on); `--selftest` checks the checker (5 cases).
+
+### Timings (2026-12-01, same tree and machine, back to back, other workers building meanwhile: rough)
+
+| | MSBuild (ironwail.sln Release, plain: no ccache, PCH on) | CMake + Ninja (preset release) |
+|---|---|---|
+| clean build | 94.6 s | 38.4 s (+ configure 7.4 s) |
+| no-op build | 17.0 s first, then 6.9 s, 3.9 s | 0.6-0.8 s |
+| one game file touched (ai.cpp: its group) | 12.8 s | 5.9 s |
+| one VR file touched (vr_weapons.cpp) | 5.6 s | 3.2 s |
+| sccache as CMAKE_<LANG>_COMPILER_LAUNCHER (QVR_PCH=OFF) | - | clean 104 s with an empty cache, 21.3 s from a warm one |
+
+Both compile the same 1,040-odd objects; the difference is MSBuild's own work (project evaluation, the file tracker,
+the targets around the compile, the libraries' projects) and its batching: Ninja keeps every core busy from the first
+file to the last. The debug preset builds too (25 s clean); its exe was not run (a debug C runtime can pop up a dialog).
+With a compiler launcher no target-level PCH is used (sccache cannot cache /Yu): configure with -DQVR_PCH=OFF.
+
+### Not ported (yet)
+
+- make_release.ps1 (unchanged): it would need `cmake --preset release-lto -DQVR_RELEASE=ON -DQVR_NO_TESTS=ON` (the
+  /p:QvrReleaseVersion equivalents; the VERSION check is the script's), the exe and .pdb from build/win-release-lto, the
+  header check on build/win-release-lto/qvr_gen/qvr_buildver.h, warnings counted as clang's "warning:" in the Ninja log,
+  qvr_checks built by MSBuild or ported to CMake, and package-quakevr.ps1 reading the exe folder it is given.
+- The Tracy configurations (Release-Tracy, Release-TracyFull: TracyClient.cpp, its defines, dbghelp), qvr_checks
+  (Tools/qvr_checks: its own vcxproj, run by build.sh), and the kit (build.sh, run.ps1's exe path).
+
+### Retire the .vcxproj?
+
+Yes, after one round of the two side by side: Ninja is 2-2.5x faster on every measured case, the no-op build is
+instant, the file lists are wildcards again (no gen_vcxproj_items.py, no QvrItemsCheck, no 3,300-line props), and
+Visual Studio opens the folder with the same debugger. Before the projects go: the kit's build.sh and run.ps1 on
+build/win-release, make_release.ps1 and the Tracy builds on CMake (above), and his F5 habits checked in Open Folder for a
+few days. Until then the sync check keeps the two from drifting.
