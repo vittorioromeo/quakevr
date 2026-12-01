@@ -14897,3 +14897,39 @@ so that pushes are 60% strong as what they are now."
 Misc/quakevr/compile_db.py now inserts -imsvc entries (MSVC STL + atlmfc, Windows SDK ucrt/um/shared/winrt, found from the clang-cl path inside VS) into every entry, so a clangd that cannot locate VS (MSYS2 22.1.8) resolves <initializer_list>, <sys/types.h>. Before: MSYS2 clangd --check errors 3/1/0/5/0 (InitializerList.hpp, vr_hands.cpp, combat.cpp, sv_phys.c, vr_hands.hpp); after 0/0/0/0/0 on both MSYS2 and VS clangd. Rerun Misc/quakevr/compile_db.py to refresh the root database. No .clangd needed.
 ## braidrelief (2026-12-01)
 vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchanged, colour untouched. Shots: scratch/braid_0.8.png, braid_1.2.png (vr_rope_test in vrropes, not a close up).
+
+## walljump (round26)
+- Wall jumps, flat and headset (his words 2026-12-01, words_1201flat3 item 1). vr_walljump.hpp/.cpp; the move in
+  pmove's wallJumpStep (vr_pmove.cpp: single player, a remote client's moves on the server and his replay run the same
+  code). In the air (not swimming, crawling, hanging, mantling, on a grappling rope; ladders and climbable ropes hang, so
+  their moves never get here) each move looks for a wall (a plane steeper than 0.7) within vr_walljump_reach of his box
+  along his way, the stick's and back at the wall last met. A new press of jump in the air and a wall met within
+  vr_walljump_window of each other, either way, jump him off it; at most vr_walljump_max an airtime, vr_walljump_cooldown
+  apart, never twice off a wall facing within vr_walljump_same_wall of the last one's, and only with vr_walljump_stamina
+  left (the melee's pool; QuakeC pays it through progs::staminaEffort). The ground's jump is untouched (the wall jump only
+  reads its own press edge, Body::wallJump.jumpWas, and clears FL_JUMPRELEASED like it).
+- The way out (walljump::bankShot): his way along the floor as he met the wall (kept from the first contact: once he is
+  against it, the into-wall part is gone) bounced off it (the part into the wall turned out times vr_walljump_restitution,
+  the part along it kept), mixed with the stick's way (vr_walljump_wish) and the camera yaw (vr_walljump_look), at least
+  vr_walljump_min_out of it off the wall; speed vr_walljump_keep of his speed in, within vr_walljump_min_speed ..
+  vr_walljump_max_speed; up max(his rise, vr_walljump_up). Defaults: restitution 0.8, keep 0.9, wish 0.35, look 0.1,
+  up 240 (a jump is 270), window 0.2 s, reach 10, cooldown 0.3 s, 3 an airtime, same wall 30 deg, stamina 15.
+- The server's side (EdictBody::wallJumped, vr_predict.cpp): stamina, the jump's grunt again (vr_walljump_grunt), the
+  foot's knock (physsound::wallKick: the texture under the contact along the wall's facing, wood / metal / stone: a
+  medium wood or metal knock or a heavy soft thud, with the climbing grab's tap of that material; vr_walljump_volume), and
+  QVR_SVC_WALLKICK (62) to his client: the drawn leg nearer the wall (by the view's yaw) goes out to it and pushes off
+  (walljump::leg in vr_avatar_legs.cpp solveLeg, after the front kick and the leg sweep; the sole flat on the wall,
+  vr_walljump_leg_*): flat first and third person, a headset's body with legs.
+- Multiplayer: vr_walljump is a server rule (QVR_RULE); the predict record gains a byte (on, the key held) plus his
+  stamina when on and the memory (9 floats and a byte) unless idle; his replay uses his build's tunables (a dev build's
+  live tune on one side only mispredicts a wall jump, corrected as usual).
+- Settings: Wall Jumps (vr_walljump, on) on the Locomotion page; Tunables > Movement > Wall Jumps (21 rows);
+  vr_walljump_debug 1 prints each. Test: vr_walljump_test (Debug > Tests, "Wall Jump Test"; vrtesthall): runs at a wall
+  at 45 and 80 degrees and jumps near it, then just after leaving it, too late, switched off, out of stamina: 31/0. The
+  45 deg run: in 320 u/s at 45.0 deg off the wall, out 288 u/s at 42.9 deg off it (the bounce alone atan(0.8 tan 45) =
+  38.7, the look along his run adds the rest), up 240, stamina 100 -> 85, the grunt and two knock sounds (stone); the 80
+  deg run: out 288 u/s at 78.7 deg; just after leaving (in 224 u/s at 26.6 deg): out 220 u/s (the least speed) at 26.9
+  deg. Each matches the test's own angle-based expectation to 0.1 u/s. Scenario: walljump.
+- flatslide_test.sh here: 23-24 passed, 6-7 failed (flatslidepose gun drift, flatlean's head shot, slide back with no
+  verdict), the count varying between two runs; on the ground the wall jump step only resets its own memory, so not
+  this branch's (not compared against origin/next).
