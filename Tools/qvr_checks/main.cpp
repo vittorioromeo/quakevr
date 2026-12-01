@@ -30,7 +30,7 @@ using CheckFn = int (*)(const Ctx&, const Args&, Out&);
 struct Check
 {
     const char* name;
-    CheckFn fn;
+    CheckFn     fn;
     const char* help;
 };
 
@@ -64,9 +64,9 @@ constexpr Check checks[] = {
 struct AllEntry
 {
     const char* name;
-    int tail;           // 0: the whole output, always printed
+    int         tail;   // 0: the whole output, always printed
     const char* failed; // the line after a failure
-    bool fatal;
+    bool        fatal;
 };
 
 constexpr AllEntry allEntries[] = {
@@ -95,9 +95,9 @@ constexpr AllEntry allEntries[] = {
 
 const Check* findCheck(za::StringView name)
 {
-    for(const auto& c : checks)
+    for (const auto& c : checks)
     {
-        if(name == c.name)
+        if (name == c.name)
         {
             return &c;
         }
@@ -105,15 +105,14 @@ const Check* findCheck(za::StringView name)
     return nullptr;
 }
 
-// A check run, an exception from it (a std::regex error, a std::filesystem one, an allocation failure, ...) reported as its failure
-// instead of ending the tool with no output (exit 3: build.sh's "BUILD FAILED" with an empty log).
+// A check run, an exception from it (a std::regex error, a std::filesystem one, an allocation failure, ...) reported as
+// its failure instead of ending the tool with no output (exit 3: build.sh's "BUILD FAILED" with an empty log).
 int runCheck(const Check& c, const Ctx& ctx, const Args& args, Out& out)
 {
     try
     {
         return c.fn(ctx, args, out);
-    }
-    catch(const std::exception& e)
+    } catch (const std::exception& e)
     {
         out.line("{}: the check crashed: {}", c.name, e.what());
         return 2;
@@ -128,13 +127,13 @@ void print(za::StringView s)
 za::String lastLines(za::StringView s, int n)
 {
     // (as `echo "$(cmd)" | tail -n`: the trailing newlines dropped, then the last n lines)
-    while(!s.empty() && s.back() == '\n')
+    while (!s.empty() && s.back() == '\n')
     {
         s.removeSuffix(1);
     }
     const auto lines = splitLines(s);
     za::String o;
-    for(za::SizeT k = lines.size() > static_cast<za::SizeT>(n) ? lines.size() - n : 0; k < lines.size(); ++k)
+    for (za::SizeT k = lines.size() > static_cast<za::SizeT>(n) ? lines.size() - n : 0; k < lines.size(); ++k)
     {
         o += lines[k];
         o += '\n';
@@ -145,21 +144,22 @@ za::String lastLines(za::StringView s, int n)
 int runAll(const Ctx& ctx, const Args& args)
 {
     za::String qchash;
-    bool times = false;
-    for(za::SizeT i = 0; i < args.size(); ++i)
+    bool       times = false;
+    for (za::SizeT i = 0; i < args.size(); ++i)
     {
-        if(args[i] == "--qchash" && i + 1 < args.size())
+        if (args[i] == "--qchash" && i + 1 < args.size())
         {
             qchash = args[++i];
         }
-        else if(args[i] == "--times")
+        else if (args[i] == "--times")
         {
             times = true;
         }
     }
-    const fs::path stamp = ctx.tree / "scratch" / ".qc_precedence_pass";
-    const auto trimmed = [](za::StringView s) {
-        while(!s.empty() && isSpace(s.back()))
+    const fs::path stamp   = ctx.tree / "scratch" / ".qc_precedence_pass";
+    const auto     trimmed = [](za::StringView s)
+    {
+        while (!s.empty() && isSpace(s.back()))
         {
             s.removeSuffix(1);
         }
@@ -171,72 +171,73 @@ int runAll(const Ctx& ctx, const Args& args)
     constexpr za::SizeT count = za::getArraySize(allEntries);
     struct Result
     {
-        Out out;
-        int rc = 0;
+        Out    out;
+        int    rc      = 0;
         double seconds = 0;
-        bool ran = false;
+        bool   ran     = false;
     };
-    Result results[count];
+    Result                 results[count];
     za::Vector<za::Thread> threads;
-    for(za::SizeT i = 0; i < count; ++i)
+    for (za::SizeT i = 0; i < count; ++i)
     {
-        if(skipPrecedence && za::StringView(allEntries[i].name) == "qc_precedence")
+        if (skipPrecedence && za::StringView(allEntries[i].name) == "qc_precedence")
         {
             continue;
         }
-        threads.emplaceBack([&, i] {
+        threads.emplaceBack([&, i]
+        {
             const za::I64 t0 = za::Clock::nowNanoseconds();
-            const Check* c = findCheck(allEntries[i].name);
-            Args a;
-            if(za::StringView(c->name) == "fgd" || za::StringView(c->name) == "cvars_qc")
+            const Check*  c  = findCheck(allEntries[i].name);
+            Args          a;
+            if (za::StringView(c->name) == "fgd" || za::StringView(c->name) == "cvars_qc")
             {
                 a.emplaceBack("--check");
             }
-            results[i].rc = runCheck(*c, ctx, a, results[i].out);
-            results[i].ran = true;
+            results[i].rc      = runCheck(*c, ctx, a, results[i].out);
+            results[i].ran     = true;
             results[i].seconds = za::nanosecondsToSeconds(za::Clock::nowNanoseconds() - t0);
         });
     }
-    for(auto& t : threads)
+    for (auto& t : threads)
     {
         t.join();
     }
-    int rc = 0;
+    int        rc = 0;
     za::String timing;
-    for(za::SizeT i = 0; i < count; ++i)
+    for (za::SizeT i = 0; i < count; ++i)
     {
         const auto& e = allEntries[i];
         const auto& r = results[i];
-        if(!r.ran)
+        if (!r.ran)
         {
             continue;
         }
         appendFmt(timing, " {} {:.2f}", e.name, r.seconds);
-        if(e.tail == 0)
+        if (e.tail == 0)
         {
             print(r.out.text);
         }
-        if(r.rc != 0)
+        if (r.rc != 0)
         {
-            if(e.tail != 0)
+            if (e.tail != 0)
             {
                 print(lastLines(r.out.text, e.tail));
             }
             print(e.failed);
             print("\n");
-            if(e.fatal)
+            if (e.fatal)
             {
                 rc = 1;
             }
         }
-        else if(za::StringView(e.name) == "qc_precedence" && !qchash.empty())
+        else if (za::StringView(e.name) == "qc_precedence" && !qchash.empty())
         {
             std::error_code ec;
             fs::create_directories(stamp.parent_path(), ec);
             writeRaw(stamp, qchash + "\n");
         }
     }
-    if(times)
+    if (times)
     {
         fprintf(stderr, "qvr_checks: seconds:%s\n", timing.cStr());
     }
@@ -246,9 +247,10 @@ int runAll(const Ctx& ctx, const Args& args)
 
 int usage()
 {
-    za::String s = "usage: qvr_checks [--tree DIR] <check> [arguments]\n"
-                   "  all [--qchash HASH] [--times]   every check at once (the kit's build.sh)\n";
-    for(const auto& c : checks)
+    za::String
+        s = "usage: qvr_checks [--tree DIR] <check> [arguments]\n"
+            "  all [--qchash HASH] [--times]   every check at once (the kit's build.sh)\n";
+    for (const auto& c : checks)
     {
         appendFmt(s, "  {:<14} {}\n", c.name, c.help);
     }
@@ -269,19 +271,19 @@ int main(int argc, char** argv)
     Ctx ctx;
     ctx.tree = fs::current_path();
     za::String cmd;
-    Args args;
-    for(int i = 1; i < argc; ++i)
+    Args       args;
+    for (int i = 1; i < argc; ++i)
     {
         const za::StringView a = argv[i];
-        if(a == "--tree" && i + 1 < argc)
+        if (a == "--tree" && i + 1 < argc)
         {
             ctx.tree = argv[++i];
         }
-        else if(a == "--fteqcc" && i + 1 < argc)
+        else if (a == "--fteqcc" && i + 1 < argc)
         {
             ++i; // (no QuakeC compiler any more: the kit's build.sh still passes it; ignored)
         }
-        else if(cmd.empty() && !a.startsWith('-'))
+        else if (cmd.empty() && !a.startsWith('-'))
         {
             cmd = a;
         }
@@ -292,20 +294,20 @@ int main(int argc, char** argv)
     }
     std::error_code ec;
     ctx.tree = fs::absolute(ctx.tree, ec).lexically_normal();
-    if(cmd.empty() || cmd == "help")
+    if (cmd.empty() || cmd == "help")
     {
         return usage();
     }
-    if(cmd == "all")
+    if (cmd == "all")
     {
         return runAll(ctx, args);
     }
     const Check* c = findCheck(cmd);
-    if(!c)
+    if (!c)
     {
         return usage();
     }
-    Out out;
+    Out       out;
     const int rc = runCheck(*c, ctx, args, out);
     print(out.text);
     fflush(stdout);

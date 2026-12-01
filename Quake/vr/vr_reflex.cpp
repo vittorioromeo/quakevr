@@ -5,9 +5,9 @@
 #include "vr_dlssfg.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
-#include "q_windows.h"
-#include "external/nvapi/nvapi_reflex.h"
-#define QVR_REFLEX 1
+    #include "q_windows.h"
+    #include "external/nvapi/nvapi_reflex.h"
+    #define QVR_REFLEX 1
 #endif
 
 #include "q_defs.h"
@@ -30,49 +30,49 @@ namespace qvr::reflex
 namespace
 {
 
-constexpr const char* kNoNvapi = "nvapi64.dll not found (it comes with the NVIDIA driver).";
+constexpr const char* kNoNvapi     = "nvapi64.dll not found (it comes with the NVIDIA driver).";
 constexpr const char* kNvapiFailed = "NVAPI failed to start (update the NVIDIA driver).";
 
 struct Latency
 {
-    int frames = 0;           // reports with every time set
-    double simToPresent = 0;  // ms, averaged
-    double simToGpuEnd = 0;   // ms (PC latency without an LDAT: the simulation's start to the GPU's end)
-    double gpuRender = 0;     // ms, the GPU's active time
+    int    frames       = 0; // reports with every time set
+    double simToPresent = 0; // ms, averaged
+    double simToGpuEnd  = 0; // ms (PC latency without an LDAT: the simulation's start to the GPU's end)
+    double gpuRender    = 0; // ms, the GPU's active time
 };
 
 struct Test
 {
-    int left = 0;   // frames to go (0: no test)
-    int total = 0;
+    int      left       = 0; // frames to go (0: no test)
+    int      total      = 0;
     unsigned firstFrame = 0;
 };
 
 struct Reflex
 {
 #ifdef QVR_REFLEX
-    HMODULE dll = nullptr;
-    nvapi::SetSleepModeFn setSleepMode = nullptr;
-    nvapi::GetSleepStatusFn getSleepStatus = nullptr;
-    nvapi::SleepFn sleep = nullptr;
-    nvapi::SetLatencyMarkerFn setMarker = nullptr;
-    nvapi::GetLatencyFn getLatency = nullptr;
+    HMODULE                   dll            = nullptr;
+    nvapi::SetSleepModeFn     setSleepMode   = nullptr;
+    nvapi::GetSleepStatusFn   getSleepStatus = nullptr;
+    nvapi::SleepFn            sleep          = nullptr;
+    nvapi::SetLatencyMarkerFn setMarker      = nullptr;
+    nvapi::GetLatencyFn       getLatency     = nullptr;
 #endif
-    bool loaded = false;
-    const char* loadWhy = nullptr;
-    char refused[128] = {};      // the driver refused the sleep mode
-    int appliedMode = 0;         // the sleep mode set: 0 off, 1 on, 2 on + boost
-    unsigned appliedInterval = 0;
-    double interval = 0.0;       // the frame cap's interval (Host_GetFrameInterval; 0: none)
-    unsigned frameId = 0;
-    bool frameOpen = false;      // this frame slept and marks
-    unsigned markersOk = 0;
-    unsigned markersFailed = 0;
-    unsigned sleeps = 0;
-    double sleepSeconds = 0.0;   // the sleeps' total wall time (vr_dlssfg_bench)
-    double statsTime = -1.0;
-    char status[160] = {};
-    Test test;
+    bool        loaded          = false;
+    const char* loadWhy         = nullptr;
+    char        refused[128]    = {}; // the driver refused the sleep mode
+    int         appliedMode     = 0;  // the sleep mode set: 0 off, 1 on, 2 on + boost
+    unsigned    appliedInterval = 0;
+    double      interval        = 0.0; // the frame cap's interval (Host_GetFrameInterval; 0: none)
+    unsigned    frameId         = 0;
+    bool        frameOpen       = false; // this frame slept and marks
+    unsigned    markersOk       = 0;
+    unsigned    markersFailed   = 0;
+    unsigned    sleeps          = 0;
+    double      sleepSeconds    = 0.0; // the sleeps' total wall time (vr_dlssfg_bench)
+    double      statsTime       = -1.0;
+    char        status[160]     = {};
+    Test        test;
 };
 Reflex rx; // seat-shared: the one window's present and the driver's sleep mode
 
@@ -84,25 +84,25 @@ Reflex rx; // seat-shared: the one window's present and the driver's sleep mode
 #ifdef QVR_REFLEX
 void load()
 {
-    if(rx.loaded || rx.loadWhy)
+    if (rx.loaded || rx.loadWhy)
     {
         return;
     }
     rx.dll = LoadLibraryA("nvapi64.dll");
-    const auto query =
-        rx.dll ? reinterpret_cast<nvapi::QueryInterfaceFn>(GetProcAddress(rx.dll, "nvapi_QueryInterface")) : nullptr;
-    if(!query)
+    const auto query = rx.dll ? reinterpret_cast<nvapi::QueryInterfaceFn>(GetProcAddress(rx.dll, "nvapi_QueryInterface"))
+                              : nullptr;
+    if (!query)
     {
         rx.loadWhy = kNoNvapi;
         return;
     }
     const auto initialize = reinterpret_cast<nvapi::InitializeFn>(query(nvapi::kInitialize));
-    rx.setSleepMode = reinterpret_cast<nvapi::SetSleepModeFn>(query(nvapi::kD3DSetSleepMode));
-    rx.getSleepStatus = reinterpret_cast<nvapi::GetSleepStatusFn>(query(nvapi::kD3DGetSleepStatus));
-    rx.sleep = reinterpret_cast<nvapi::SleepFn>(query(nvapi::kD3DSleep));
-    rx.setMarker = reinterpret_cast<nvapi::SetLatencyMarkerFn>(query(nvapi::kD3DSetLatencyMarker));
-    rx.getLatency = reinterpret_cast<nvapi::GetLatencyFn>(query(nvapi::kD3DGetLatency));
-    if(!initialize || initialize() != nvapi::kOk || !rx.setSleepMode || !rx.sleep || !rx.setMarker || !rx.getLatency)
+    rx.setSleepMode       = reinterpret_cast<nvapi::SetSleepModeFn>(query(nvapi::kD3DSetSleepMode));
+    rx.getSleepStatus     = reinterpret_cast<nvapi::GetSleepStatusFn>(query(nvapi::kD3DGetSleepStatus));
+    rx.sleep              = reinterpret_cast<nvapi::SleepFn>(query(nvapi::kD3DSleep));
+    rx.setMarker          = reinterpret_cast<nvapi::SetLatencyMarkerFn>(query(nvapi::kD3DSetLatencyMarker));
+    rx.getLatency         = reinterpret_cast<nvapi::GetLatencyFn>(query(nvapi::kD3DGetLatency));
+    if (!initialize || initialize() != nvapi::kOk || !rx.setSleepMode || !rx.sleep || !rx.setMarker || !rx.getLatency)
     {
         rx.loadWhy = kNvapiFailed;
         return;
@@ -114,15 +114,15 @@ void load()
 // Why not (before the bridge starts: the cheap checks; after, its failure too).
 [[nodiscard]] const char* reason()
 {
-    if(force() == 3)
+    if (force() == 3)
     {
         return kNoNvapi;
     }
-    if(force() == 4)
+    if (force() == 4)
     {
         return kNvapiFailed;
     }
-    if(const char* why = d3dbridge::probe())
+    if (const char* why = d3dbridge::probe())
     {
         return why;
     }
@@ -131,11 +131,11 @@ void load()
 #else
     rx.loadWhy = "Windows only.";
 #endif
-    if(rx.loadWhy)
+    if (rx.loadWhy)
     {
         return rx.loadWhy;
     }
-    if(const char* why = d3dbridge::failure())
+    if (const char* why = d3dbridge::failure())
     {
         return why;
     }
@@ -163,41 +163,42 @@ void applySleepMode()
     // driver's limit counts the present thread's presents, generated ones included, and held them unevenly: the cap x
     // the multiplier gave 25 real frames a second at 120, the cap / the multiplier 180 at 120 and 99 at 200; fgperf
     // 2026-12-01, TEMPORAL.md 9b.5.)
-    const unsigned interval =
-        rx.interval > 0.0 && dlssfg::multiplier() == 1 ? static_cast<unsigned>(1e6 * rx.interval) : 0u;
-    if(mode == rx.appliedMode && (mode == 0 || interval == rx.appliedInterval))
+    const unsigned interval = rx.interval > 0.0 && dlssfg::multiplier() == 1 ? static_cast<unsigned>(1e6 * rx.interval) : 0u;
+    if (mode == rx.appliedMode && (mode == 0 || interval == rx.appliedInterval))
     {
         return;
     }
     nvapi::SleepModeParams p = {};
-    p.version = nvapi::version<nvapi::SleepModeParams>(1);
-    p.lowLatencyMode = mode >= 1 ? 1 : 0;
-    p.lowLatencyBoost = mode >= 2 ? 1 : 0;
-    p.minimumIntervalUs = mode >= 1 ? interval : 0u;
-    p.useMarkersToOptimize = 0;
-    const nvapi::Status s = rx.setSleepMode(d3dbridge::device(), &p);
-    if(s != nvapi::kOk && mode != 0)
+    p.version                = nvapi::version<nvapi::SleepModeParams>(1);
+    p.lowLatencyMode         = mode >= 1 ? 1 : 0;
+    p.lowLatencyBoost        = mode >= 2 ? 1 : 0;
+    p.minimumIntervalUs      = mode >= 1 ? interval : 0u;
+    p.useMarkersToOptimize   = 0;
+    const nvapi::Status s    = rx.setSleepMode(d3dbridge::device(), &p);
+    if (s != nvapi::kOk && mode != 0)
     {
-        q_snprintf(rx.refused, sizeof(rx.refused), "The driver refused Reflex (NvAPI_D3D_SetSleepMode: %d).",
-            static_cast<int>(s));
+        q_snprintf(rx.refused,
+                   sizeof(rx.refused),
+                   "The driver refused Reflex (NvAPI_D3D_SetSleepMode: %d).",
+                   static_cast<int>(s));
         Con_Printf("reflex: %s\n", rx.refused);
     }
-    rx.appliedMode = mode;
+    rx.appliedMode     = mode;
     rx.appliedInterval = interval;
     Con_DPrintf("reflex: sleep mode %s%s, limit %u us\n", mode ? "on" : "off", mode == 2 ? " + boost" : "", interval);
 }
 
 void mark(int marker)
 {
-    if(!rx.frameOpen)
+    if (!rx.frameOpen)
     {
         return;
     }
     nvapi::MarkerParams p = {};
-    p.version = nvapi::version<nvapi::MarkerParams>(1);
-    p.frameID = rx.frameId;
-    p.markerType = marker;
-    if(rx.setMarker(d3dbridge::device(), &p) == nvapi::kOk)
+    p.version             = nvapi::version<nvapi::MarkerParams>(1);
+    p.frameID             = rx.frameId;
+    p.markerType          = marker;
+    if (rx.setMarker(d3dbridge::device(), &p) == nvapi::kOk)
     {
         rx.markersOk++;
     }
@@ -210,22 +211,22 @@ void mark(int marker)
 [[nodiscard]] Latency latency(unsigned sinceFrame)
 {
     Latency out;
-    if(!d3dbridge::device())
+    if (!d3dbridge::device())
     {
         return out;
     }
     // (15 KB: a file-scope struct would do as well; it is filled at most a few times a second)
     nvapi::LatencyResultParams* p = static_cast<nvapi::LatencyResultParams*>(calloc(1, sizeof(nvapi::LatencyResultParams)));
-    if(!p)
+    if (!p)
     {
         return out;
     }
     p->version = nvapi::version<nvapi::LatencyResultParams>(1);
-    if(rx.getLatency(d3dbridge::device(), p) == nvapi::kOk)
+    if (rx.getLatency(d3dbridge::device(), p) == nvapi::kOk)
     {
-        for(const nvapi::LatencyResultParams::FrameReport& r : p->frameReport)
+        for (const nvapi::LatencyResultParams::FrameReport& r : p->frameReport)
         {
-            if(r.frameID < sinceFrame || r.frameID == 0 || r.simStartTime == 0 || r.presentEndTime < r.simStartTime ||
+            if (r.frameID < sinceFrame || r.frameID == 0 || r.simStartTime == 0 || r.presentEndTime < r.simStartTime ||
                 r.gpuRenderEndTime < r.simStartTime)
             {
                 continue;
@@ -237,7 +238,7 @@ void mark(int marker)
         }
     }
     free(p);
-    if(out.frames)
+    if (out.frames)
     {
         out.simToPresent /= 1000.0 * out.frames;
         out.simToGpuEnd /= 1000.0 * out.frames;
@@ -248,16 +249,18 @@ void mark(int marker)
 
 [[nodiscard]] bool sleepModeReadsBack()
 {
-    if(!rx.getSleepStatus)
+    if (!rx.getSleepStatus)
     {
         return false;
     }
     nvapi::SleepStatusParams p = {};
-    p.version = nvapi::version<nvapi::SleepStatusParams>(1);
+    p.version                  = nvapi::version<nvapi::SleepStatusParams>(1);
     return rx.getSleepStatus(d3dbridge::device(), &p) == nvapi::kOk && p.lowLatencyMode;
 }
 #else
-void mark(int) {}
+void mark(int)
+{
+}
 [[nodiscard]] Latency latency(unsigned)
 {
     return {};
@@ -274,16 +277,18 @@ void mark(int) {}
 void finishTest()
 {
     testkit::Tally t;
-    if(force() > 0)
+    if (force() > 0)
     {
         const char* why = reason();
-        Con_Printf("reflex_test: forced %d: %s, bridge %s\n", force(), why ? why : "(no reason)",
-            d3dbridge::running() ? "running" : "not started");
+        Con_Printf("reflex_test: forced %d: %s, bridge %s\n",
+                   force(),
+                   why ? why : "(no reason)",
+                   d3dbridge::running() ? "running" : "not started");
         t.check(!active() && why && !d3dbridge::running(), "reflex_test", "on, or no reason, or the bridge started");
         // each forced reason in turn: off, its own reason (the menu row's help)
-        const float was = vr_nvidia_force_unavailable.value;
+        const float       was        = vr_nvidia_force_unavailable.value;
         const char* const expected[] = {"Not an NVIDIA", "GL_EXT_memory_object_win32", "nvapi64.dll", "NVAPI failed"};
-        for(int k = 1; k <= 4; k++)
+        for (int k = 1; k <= 4; k++)
         {
             Cvar_SetValueQuick(&vr_nvidia_force_unavailable, static_cast<float>(k));
             const char* r = reason();
@@ -294,39 +299,47 @@ void finishTest()
     }
     else
     {
-        const Latency l = latency(rx.test.firstFrame);
-        const bool on = active() && sleepModeReadsBack();
-        Con_Printf("reflex: %d frames reported, sim-to-present %.2f ms, sim-to-gpu-end %.2f ms, gpu render %.2f ms, "
-                   "markers %u ok %u failed, sleeps %u, presents %u, mode %d\n",
-            l.frames, l.simToPresent, l.simToGpuEnd, l.gpuRender, rx.markersOk, rx.markersFailed, rx.sleeps,
-            d3dbridge::presents(), rx.appliedMode);
-        if(!on)
+        const Latency l  = latency(rx.test.firstFrame);
+        const bool    on = active() && sleepModeReadsBack();
+        Con_Printf(
+            "reflex: %d frames reported, sim-to-present %.2f ms, sim-to-gpu-end %.2f ms, gpu render %.2f ms, "
+            "markers %u ok %u failed, sleeps %u, presents %u, mode %d\n",
+            l.frames,
+            l.simToPresent,
+            l.simToGpuEnd,
+            l.gpuRender,
+            rx.markersOk,
+            rx.markersFailed,
+            rx.sleeps,
+            d3dbridge::presents(),
+            rx.appliedMode);
+        if (!on)
         {
             const char* why = reason();
             Con_Printf("reflex_test: not on (%s)\n", why ? why : "sleep mode not read back");
         }
         t.check(on, "reflex_test", "the sleep mode not on");
         t.check(rx.markersOk > 0 && rx.markersFailed == 0, "reflex_test", "markers failed or none");
-        t.check(l.frames > 0 && l.simToPresent > 0.0 && l.simToPresent < 1000.0, "reflex_test",
-            "no plausible latency reports");
-        t.check(d3dbridge::checked() && d3dbridge::differing() == 0, "reflex_test",
-            "the presented image isn't GL's (or not checked)");
+        t.check(l.frames > 0 && l.simToPresent > 0.0 && l.simToPresent < 1000.0, "reflex_test", "no plausible latency reports");
+        t.check(d3dbridge::checked() && d3dbridge::differing() == 0,
+                "reflex_test",
+                "the presented image isn't GL's (or not checked)");
     }
     t.verdict("reflex_test");
 }
 
 void testFrame()
 {
-    if(rx.test.left <= 0)
+    if (rx.test.left <= 0)
     {
         return;
     }
     rx.test.left--;
-    if(rx.test.left == 2)
+    if (rx.test.left == 2)
     {
         d3dbridge::requestCheck(); // (the next present compares)
     }
-    if(rx.test.left == 0)
+    if (rx.test.left == 0)
     {
         finishTest();
     }
@@ -347,24 +360,32 @@ bool active()
 const char* statusLine()
 {
     const char* why = reason();
-    if(why)
+    if (why)
     {
         q_snprintf(rx.status, sizeof(rx.status), "Reflex: unavailable: %s", why);
         return rx.status;
     }
-    if(!active())
+    if (!active())
     {
         return "Reflex: off";
     }
     const double now = Sys_DoubleTime();
-    if(now - rx.statsTime > 0.25 || rx.statsTime < 0.0)
+    if (now - rx.statsTime > 0.25 || rx.statsTime < 0.0)
     {
-        rx.statsTime = now;
-        const Latency l = latency(0);
-        const int fgx = dlssfg::multiplier();
-        q_snprintf(rx.status, sizeof(rx.status), "Reflex: %s, latency %.1f ms (to present %.1f), GPU %.1f ms%s",
-            rx.appliedMode == 2 ? "on + boost" : "on", l.simToGpuEnd, l.simToPresent, l.gpuRender,
-            fgx > 1 ? (fgx == 2 ? ", Frame Generation 2x" : fgx == 3 ? ", Frame Generation 3x" : ", Frame Generation 4x") : "");
+        rx.statsTime      = now;
+        const Latency l   = latency(0);
+        const int     fgx = dlssfg::multiplier();
+        q_snprintf(rx.status,
+                   sizeof(rx.status),
+                   "Reflex: %s, latency %.1f ms (to present %.1f), GPU %.1f ms%s",
+                   rx.appliedMode == 2 ? "on + boost" : "on",
+                   l.simToGpuEnd,
+                   l.simToPresent,
+                   l.gpuRender,
+                   fgx > 1 ? (fgx == 2   ? ", Frame Generation 2x"
+                              : fgx == 3 ? ", Frame Generation 3x"
+                                         : ", Frame Generation 4x")
+                           : "");
     }
     return rx.status;
 }
@@ -383,13 +404,15 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_reflex_stats", [] { Con_Printf("%s\n", statusLine()); });
     // vr_reflex_test <frames>: runs that many frames as they are, then prints the verdict line (see finishTest)
-    Cmd_AddCommand("vr_reflex_test", [] {
-        rx.test.total = Cmd_Argc() > 1 ? q_max(8, atoi(Cmd_Argv(1))) : 120;
-        rx.test.left = rx.test.total;
+    Cmd_AddCommand("vr_reflex_test",
+                   []
+    {
+        rx.test.total      = Cmd_Argc() > 1 ? q_max(8, atoi(Cmd_Argv(1))) : 120;
+        rx.test.left       = rx.test.total;
         rx.test.firstFrame = rx.frameId + 1;
-        rx.markersOk = 0;
-        rx.markersFailed = 0;
-        rx.sleeps = 0;
+        rx.markersOk       = 0;
+        rx.markersFailed   = 0;
+        rx.sleeps          = 0;
         Con_Printf("reflex_test: %d frames, vr_flat_reflex %g, forced %d\n", rx.test.total, vr_flat_reflex.value, force());
     });
     d3dbridge::registerCommands();
@@ -415,18 +438,18 @@ extern "C" void VR_ReflexFrameBegin(void)
     reflex::testFrame();
     reflex::rx.frameOpen = false;
 #ifdef QVR_REFLEX
-    if(!d3dbridge::running() || reflex::reason())
+    if (!d3dbridge::running() || reflex::reason())
     {
         return;
     }
     reflex::applySleepMode();
-    if(!reflex::active())
+    if (!reflex::active())
     {
         return;
     }
     reflex::rx.frameId++;
     const double sleepStart = Sys_DoubleTime();
-    if(reflex::rx.sleep(d3dbridge::device()) == nvapi::kOk)
+    if (reflex::rx.sleep(d3dbridge::device()) == nvapi::kOk)
     {
         reflex::rx.sleeps++;
     }
@@ -449,9 +472,9 @@ namespace
 {
 [[nodiscard]] int reflexPresent(int interval)
 {
-    if(!d3dbridge::running())
+    if (!d3dbridge::running())
     {
-        if(!reflex::wanted() || reflex::reason() || !d3dbridge::start())
+        if (!reflex::wanted() || reflex::reason() || !d3dbridge::start())
         {
             return 0;
         }
@@ -472,8 +495,8 @@ namespace
 
 extern "C" int VR_ReflexPresent(int interval)
 {
-    const double start = Sys_DoubleTime();
-    const int presented = reflexPresent(interval);
+    const double start     = Sys_DoubleTime();
+    const int    presented = reflexPresent(interval);
     dlssfg::benchPresent(Sys_DoubleTime() - start);
     return presented;
 }

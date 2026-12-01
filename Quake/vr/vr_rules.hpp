@@ -9,11 +9,11 @@ namespace qvr::rules
 // The rulesets (QC vr_packutil.qc VR_RULES_*: the same numbers).
 enum Id : int
 {
-    ID = 0,     // Quake's
-    MG = 1,     // Machine Games' (Dimension of the Past, of the Machine, Dawn of the Machine)
-    AD = 2,     // Arcane Dimensions'
+    ID     = 0, // Quake's
+    MG     = 1, // Machine Games' (Dimension of the Past, of the Machine, Dawn of the Machine)
+    AD     = 2, // Arcane Dimensions'
     COPPER = 3, // Copper's (and Dwell's maps')
-    DWELL = 4,  // Dwell's own entities (dw_<classname>, DWELL.md P2a): content, never a map's ruleset; they spawn in
+    DWELL  = 4, // Dwell's own entities (dw_<classname>, DWELL.md P2a): content, never a map's ruleset; they spawn in
                 // any map while Dwell's data is installed, and its clashes win under Copper's rules
     Count
 };
@@ -29,7 +29,7 @@ void beforeLoad();
 [[nodiscard]] bool byCampaign();
 
 // The signals of ruleset `r` in the map's entity text (its own classnames, its worldspawn keys), and the first ones.
-[[nodiscard]] int signals(Id r);
+[[nodiscard]] int         signals(Id r);
 [[nodiscard]] const char* firstSignals(Id r);
 
 // The map's entities spawned so far under an imported ruleset (AD's) with its own function, and its shared classnames

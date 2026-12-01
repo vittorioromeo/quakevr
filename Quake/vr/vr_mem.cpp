@@ -28,8 +28,8 @@ constinit Reset* resetHead = nullptr;
 // vr_resets' watch on resetAll (main thread): each reset printed as it runs, and kept until vr_resets takes them.
 struct ResetWatch
 {
-    bool trace{false};
-    bool record{false};
+    bool                  trace{false};
+    bool                  record{false};
     za::Vector<ResetCall> calls;
 };
 ResetWatch resetWatch;
@@ -37,11 +37,11 @@ ResetWatch resetWatch;
 // Whether `a`'s place in the list is before `b`'s.
 [[nodiscard]] bool before(const Reset& a, const Reset& b)
 {
-    if(a.event() != b.event())
+    if (a.event() != b.event())
     {
         return a.event() < b.event();
     }
-    if(a.phase() != b.phase())
+    if (a.phase() != b.phase())
     {
         return a.phase() < b.phase();
     }
@@ -50,17 +50,20 @@ ResetWatch resetWatch;
 
 } // namespace
 
-Registration::Registration(const char* system, Kind kind, unsigned events) noexcept
-    : system_(system), kind_(kind), events_(events), next_(head)
+Registration::Registration(const char* system, Kind kind, unsigned events) noexcept :
+    system_(system),
+    kind_(kind),
+    events_(events),
+    next_(head)
 {
     head = this;
 }
 
 Registration::~Registration()
 {
-    for(Registration** r = &head; *r; r = &(*r)->next_)
+    for (Registration** r = &head; *r; r = &(*r)->next_)
     {
-        if(*r == this)
+        if (*r == this)
         {
             *r = next_;
             break;
@@ -75,9 +78,9 @@ Registration* Registration::first()
 
 void on(Event event)
 {
-    for(Registration* r = Registration::first(); r; r = r->next())
+    for (Registration* r = Registration::first(); r; r = r->next())
     {
-        if(r->events() & event)
+        if (r->events() & event)
         {
             r->release();
         }
@@ -87,9 +90,9 @@ void on(Event event)
 Totals totals()
 {
     Totals t;
-    for(Registration* r = Registration::first(); r; r = r->next())
+    for (Registration* r = Registration::first(); r; r = r->next())
     {
-        if(r->kind() == Kind::Scratch)
+        if (r->kind() == Kind::Scratch)
         {
             t.scratchBytes += r->bytes();
             t.scratchSets++;
@@ -108,78 +111,91 @@ void printLargest(int count)
     struct Row
     {
         Registration* set;
-        za::SizeT bytes;
+        za::SizeT     bytes;
     };
     Row rows[64];
     int n = 0;
-    for(Registration* r = Registration::first(); r; r = r->next()) // every set (about 100): keep the 64 largest
+    for (Registration* r = Registration::first(); r; r = r->next()) // every set (about 100): keep the 64 largest
     {
         const Row row{r, r->bytes()};
-        if(n < 64)
+        if (n < 64)
         {
             rows[n++] = row;
             continue;
         }
         int smallest = 0;
-        for(int i = 1; i < n; i++)
+        for (int i = 1; i < n; i++)
         {
             smallest = rows[i].bytes < rows[smallest].bytes ? i : smallest;
         }
-        if(row.bytes > rows[smallest].bytes)
+        if (row.bytes > rows[smallest].bytes)
         {
             rows[smallest] = row;
         }
     }
     za::quickSort(rows, rows + n, [](const Row& a, const Row& b) { return a.bytes > b.bytes; });
-    for(int i = 0; i < n && i < count && rows[i].bytes > 0; i++)
+    for (int i = 0; i < n && i < count && rows[i].bytes > 0; i++)
     {
-        Con_Printf("    %-12s %-7s %7.1f KiB\n", rows[i].set->system(), rows[i].set->kind() == Kind::Scratch ? "scratch" : "cache",
-            static_cast<double>(rows[i].bytes) / 1024.0);
+        Con_Printf("    %-12s %-7s %7.1f KiB\n",
+                   rows[i].set->system(),
+                   rows[i].set->kind() == Kind::Scratch ? "scratch" : "cache",
+                   static_cast<double>(rows[i].bytes) / 1024.0);
     }
 }
 
 const char* name(ResetEvent event)
 {
-    switch(event)
+    switch (event)
     {
-        case ResetEvent::ServerWorld: return "server";
-        case ResetEvent::ClientState: return "client";
-        case ResetEvent::Test: return "test";
-        case ResetEvent::Count: break;
+        case ResetEvent::ServerWorld:
+            return "server";
+        case ResetEvent::ClientState:
+            return "client";
+        case ResetEvent::Test:
+            return "test";
+        case ResetEvent::Count:
+            break;
     }
     return "?";
 }
 
 const char* name(ResetPhase phase)
 {
-    switch(phase)
+    switch (phase)
     {
-        case ResetPhase::World: return "world";
-        case ResetPhase::State: return "state";
-        case ResetPhase::Settings: return "settings";
+        case ResetPhase::World:
+            return "world";
+        case ResetPhase::State:
+            return "state";
+        case ResetPhase::Settings:
+            return "settings";
     }
     return "?";
 }
 
-Reset::Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)()) noexcept
-    : system_(system), event_(event), phase_(phase), forget_(forget), next_(nullptr)
+Reset::Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)()) noexcept :
+    system_(system),
+    event_(event),
+    phase_(phase),
+    forget_(forget),
+    next_(nullptr)
 {
     // After every reset whose place is not after this one's (one with the same event, phase and name: vr_resets test
     // fails on it, its place being the initialisers' order).
     Reset** at = &resetHead;
-    while(*at && !before(*this, **at))
+    while (*at && !before(*this, **at))
     {
         at = &(*at)->next_;
     }
     next_ = *at;
-    *at = this;
+    *at   = this;
 }
 
 Reset::~Reset()
 {
-    for(Reset** r = &resetHead; *r; r = &(*r)->next_)
+    for (Reset** r = &resetHead; *r; r = &(*r)->next_)
     {
-        if(*r == this)
+        if (*r == this)
         {
             *r = next_;
             break;
@@ -195,25 +211,25 @@ const Reset* Reset::first()
 void resetAll(ResetEvent event)
 {
     ResetWatch& w = resetWatch;
-    if(w.trace)
+    if (w.trace)
     {
         Con_Printf("reset %s begin\n", name(event));
     }
-    if(w.record)
+    if (w.record)
     {
         w.calls.pushBack(ResetCall{event, nullptr});
     }
-    for(const Reset* r = Reset::first(); r; r = r->next())
+    for (const Reset* r = Reset::first(); r; r = r->next())
     {
-        if(r->event() != event)
+        if (r->event() != event)
         {
             continue;
         }
-        if(w.trace)
+        if (w.trace)
         {
             Con_Printf("reset %s %s (%s)\n", name(event), r->system(), name(r->phase()));
         }
-        if(w.record)
+        if (w.record)
         {
             w.calls.pushBack(ResetCall{event, r});
         }
@@ -224,7 +240,7 @@ void resetAll(ResetEvent event)
 int resetCount(ResetEvent event)
 {
     int n = 0;
-    for(const Reset* r = Reset::first(); r; r = r->next())
+    for (const Reset* r = Reset::first(); r; r = r->next())
     {
         n += r->event() == event ? 1 : 0;
     }

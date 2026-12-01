@@ -1,10 +1,9 @@
 // vr_cvars.inc -- every Quake VR cvar: QVR_CVAR(name, default, flags).
 // A setting of the game's balance or of the player's choices says its kind in multiplayer in its flags (vr_cvars.hpp):
-// QVR_RULE (the host's value governs every player), QVR_PREF (each player's own, judged by the server: vr_clientprefs.cpp's
-// list) or QVR_OWN (the player's own, never sent). Every archived setting on a rule page of the menu needs one
-// (vr_serverrules.cpp warns at the first multiplayer game about one without).
-// Names carried over from the QSS-based Quake VR engine; defaults are the values the Quake VR
-// releases shipped in id1/config.cfg.
+// QVR_RULE (the host's value governs every player), QVR_PREF (each player's own, judged by the server:
+// vr_clientprefs.cpp's list) or QVR_OWN (the player's own, never sent). Every archived setting on a rule page of the
+// menu needs one (vr_serverrules.cpp warns at the first multiplayer game about one without). Names carried over from
+// the QSS-based Quake VR engine; defaults are the values the Quake VR releases shipped in id1/config.cfg.
 
 // Gameplay rule changes (opt-in, enabled by quakevr/quakevr.cfg)
 // A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").

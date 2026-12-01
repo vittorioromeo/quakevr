@@ -4,19 +4,23 @@
 // Checklist (vr_checklist.hpp; the corner's "Checklist" button, Debug > Checklist): what to test in the headset or give
 // feedback on, from quakevr/checklist.txt, each item ticked by picking it; its long texts on the lines under it.
 int checklistGeneration = -1; // the list's generation the page was built for
-int checklistHidden = -1;     // and Hide Ticked's
+int checklistHidden     = -1; // and Hide Ticked's
 
 [[nodiscard]] const char* checklistSummary()
 {
-    char(&text)[48] = readouts.checklistSummary;
-    if(!checklist::loaded())
+    char (&text)[48] = readouts.checklistSummary;
+    if (!checklist::loaded())
     {
         return "No quakevr/checklist.txt";
     }
-    if(checklist::failedCount() > 0)
+    if (checklist::failedCount() > 0)
     {
-        q_snprintf(text, sizeof(text), "%d open of %d, %d failed", checklist::openCount(), checklist::itemCount(),
-            checklist::failedCount());
+        q_snprintf(text,
+                   sizeof(text),
+                   "%d open of %d, %d failed",
+                   checklist::openCount(),
+                   checklist::itemCount(),
+                   checklist::failedCount());
     }
     else
     {
@@ -28,8 +32,8 @@ int checklistHidden = -1;     // and Hide Ticked's
 // The test running (vr_scenario.hpp): its id, or none.
 [[nodiscard]] const char* checklistTesting()
 {
-    char(&text)[48] = readouts.checklistTesting;
-    if(!*scenario::current())
+    char (&text)[48] = readouts.checklistTesting;
+    if (!*scenario::current())
     {
         return "No test running";
     }
@@ -44,30 +48,31 @@ int checklistHidden = -1;     // and Hide Ticked's
 
 [[nodiscard]] const char* checklistEmpty()
 {
-    return checklist::itemCount() == 0      ? "Nothing on the list."
-           : checklist::filterActive() && checklist::filteredCount() == 0 ? "Nothing with those tags."
-                                                                         : "All ticked.";
+    return checklist::itemCount() == 0 ? "Nothing on the list."
+           : checklist::filterActive() && checklist::filteredCount() == 0
+               ? "Nothing with those tags."
+               : "All ticked.";
 }
 
 // The tag filter (ROUND26.md, "cltags"): a fold row ("Tags: ..."), and while unfolded a row a tag, picked to show only
 // the items with any of the tags picked (none picked: every item), with the tag's counts; Clear Tags. The filter is
 // kept with the folds (checklist::setTagPicked); the panel's fold only this session.
-bool checklistTagsOpen = false; // seat-shared: the menu page's own (one menu); the tag rows shown
-int checklistTagsBuilt = -1;    // seat-shared: the menu page's own; checklistTagsOpen as the page was built
+bool checklistTagsOpen  = false; // seat-shared: the menu page's own (one menu); the tag rows shown
+int  checklistTagsBuilt = -1;    // seat-shared: the menu page's own; checklistTagsOpen as the page was built
 
 [[nodiscard]] const char* checklistTagsRow(int)
 {
-    char(&text)[48] = readouts.checklistTag;
+    char (&text)[48] = readouts.checklistTag;
     const char* fold = checklistTagsOpen ? "[-]" : "[+]";
-    if(!checklist::filterActive())
+    if (!checklist::filterActive())
     {
         q_snprintf(text, sizeof(text), "%s Tags: all (%s)", fold, checklistTagsOpen ? "hide" : "pick tags");
         return text;
     }
     za::String picked;
-    for(int g = 0; g < checklist::tagCount(); g++)
+    for (int g = 0; g < checklist::tagCount(); g++)
     {
-        if(checklist::tagPicked(g))
+        if (checklist::tagPicked(g))
         {
             picked += picked.empty() ? "" : ",";
             picked += checklist::tagName(g);
@@ -76,9 +81,14 @@ int checklistTagsBuilt = -1;    // seat-shared: the menu page's own; checklistTa
     char count[16];
     q_snprintf(count, sizeof(count), " (%d)", checklist::filteredCount());
     const int room = 40 - 10 - static_cast<int>(strlen(count)); // ("[+] Tags: " and the count)
-    const int len = static_cast<int>(picked.size());
-    q_snprintf(text, sizeof(text), len > room ? "%s Tags: %.*s..%s" : "%s Tags: %.*s%s", fold, len > room ? room - 2 : len,
-        picked.cStr(), count);
+    const int len  = static_cast<int>(picked.size());
+    q_snprintf(text,
+               sizeof(text),
+               len > room ? "%s Tags: %.*s..%s" : "%s Tags: %.*s%s",
+               fold,
+               len > room ? room - 2 : len,
+               picked.cStr(),
+               count);
     return text;
 }
 
@@ -95,9 +105,14 @@ void checklistTagsToggle(int)
 
 [[nodiscard]] const char* checklistTagRow(int g)
 {
-    char(&text)[48] = readouts.checklistTag;
-    q_snprintf(text, sizeof(text), "%s %-12s %d open of %d", checklist::tagPicked(g) ? "[x]" : "[ ]", checklist::tagName(g),
-        checklist::tagOpen(g), checklist::tagTotal(g));
+    char (&text)[48] = readouts.checklistTag;
+    q_snprintf(text,
+               sizeof(text),
+               "%s %-12s %d open of %d",
+               checklist::tagPicked(g) ? "[x]" : "[ ]",
+               checklist::tagName(g),
+               checklist::tagOpen(g),
+               checklist::tagTotal(g));
     return text;
 }
 
@@ -153,14 +168,17 @@ void checklistClearTags()
 
 [[nodiscard]] const char* checklistHelp(int arg)
 {
-    const int item = arg >> 8;
-    const int m = checklist::mark(item);
+    const int   item = arg >> 8;
+    const int   m    = checklist::mark(item);
     za::String& text = readouts.checklistItemHelp;
-    text = m == checklist::Passed ? "Passed. " : m == checklist::Failed ? "Failed: kept on the list until it is replaced. " : "";
-    text += "Pick Pass, Fail or Test under it (left and right, or point at one); Pass or Fail again puts it back to "
-            "untested. ";
+    text             = m == checklist::Passed   ? "Passed. "
+                       : m == checklist::Failed ? "Failed: kept on the list until it is replaced. "
+                                                : "";
+    text +=
+        "Pick Pass, Fail or Test under it (left and right, or point at one); Pass or Fail again puts it back to "
+        "untested. ";
     const char* id = checklist::scenario(item);
-    if(*id)
+    if (*id)
     {
         text += "Test sets up its scene (";
         text += id;
@@ -200,12 +218,12 @@ void checklistButtonPress(int arg, int b)
     const int item = arg >> 8;
     checklist::hovered(item); // (a voice note's context: the item picked)
     Con_DPrintf("checklist: item %d, %s pressed\n", item, checklistButtonLabel(arg, b));
-    if(b < 2)
+    if (b < 2)
     {
         checklist::press(item, b == 0 ? checklist::Passed : checklist::Failed);
         return;
     }
-    if(scenario::start(checklist::scenario(item), checklist::text(item)))
+    if (scenario::start(checklist::scenario(item), checklist::text(item)))
     {
         menuui::backToGame(1); // (the main hand's buzz; the menu reopens here)
     }
@@ -213,7 +231,7 @@ void checklistButtonPress(int arg, int b)
 
 void checklistResetTest()
 {
-    if(scenario::reset())
+    if (scenario::reset())
     {
         menuui::backToGame(1);
     }
@@ -229,15 +247,15 @@ void checklistReload()
     checklist::refresh(true);
 }
 
-// A section's fold row, under its header (archive/ROUND23.md, "Checklist: folding sections"): its count, picked to fold or unfold
-// it (the folds kept in quakevr/checklist_sections.txt).
+// A section's fold row, under its header (archive/ROUND23.md, "Checklist: folding sections"): its count, picked to fold
+// or unfold it (the folds kept in quakevr/checklist_sections.txt).
 [[nodiscard]] const char* checklistSectionRow(int s)
 {
-    char(&text)[48] = readouts.checklistSection;
-    const int open = checklist::sectionOpen(s);
-    const int total = checklist::sectionTotal(s);
+    char (&text)[48]  = readouts.checklistSection;
+    const int  open   = checklist::sectionOpen(s);
+    const int  total  = checklist::sectionTotal(s);
     const bool folded = checklist::collapsed(s);
-    if(open == 0)
+    if (open == 0)
     {
         q_snprintf(text, sizeof(text), "%s All %d passed (%s)", folded ? "[+]" : "[-]", total, folded ? "show" : "hide");
     }
@@ -251,7 +269,8 @@ void checklistReload()
 [[nodiscard]] const char* checklistSectionHelp(int s)
 {
     za::String& text = readouts.checklistSectionHelp;
-    text = checklist::collapsed(s) ? "Folded: pick it to show this section's items again. " : "Pick it to fold this section: only its header and count shown. ";
+    text             = checklist::collapsed(s) ? "Folded: pick it to show this section's items again. "
+                                               : "Pick it to fold this section: only its header and count shown. ";
     text += "Kept across Reload List and restarts; a section with nothing open starts folded.";
     return text.cStr();
 }
@@ -291,21 +310,22 @@ void checklistExpandAll()
 [[nodiscard]] const char* checklistUndoHelp(int)
 {
     za::String& text = readouts.checklistUndoHelp;
-    char count[48];
+    char        count[48];
     q_snprintf(count, sizeof(count), "%d to undo. ", checklist::undoCount());
-    text = checklist::undoCount() == 0 ? "Nothing to undo: each tick and untick made since the game started can be "
-                                         "taken back here, the last first."
-                                       : count;
+    text               = checklist::undoCount() == 0
+                             ? "Nothing to undo: each tick and untick made since the game started can be "
+                               "taken back here, the last first."
+                             : count;
     const int restores = checklist::undoRestores();
-    text += checklist::undoCount() == 0               ? ""
+    text += checklist::undoCount() == 0     ? ""
             : restores == checklist::Passed ? "Next makes it passed again: "
             : restores == checklist::Failed ? "Next makes it failed again: "
                                             : "Next makes it untested again: ";
-    if(checklist::undoCount() > 0)
+    if (checklist::undoCount() > 0)
     {
         text += checklist::undoText();
     }
-    if(!pageTexts.checklistUndone.empty())
+    if (!pageTexts.checklistUndone.empty())
     {
         text += checklist::undoCount() > 0 ? " (Last undone: " : " Last undone: ";
         text += pageTexts.checklistUndone;
@@ -317,7 +337,7 @@ void checklistExpandAll()
 void checklistUndo()
 {
     const za::String what = checklist::undoText();
-    if(checklist::undo() == -1)
+    if (checklist::undo() == -1)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
@@ -330,26 +350,26 @@ void checklistUndo()
 {
     checklist::refresh();
     checklistGeneration = checklist::generation();
-    checklistHidden = vr_checklist_hide_ticked.value != 0.f ? 1 : 0;
+    checklistHidden     = vr_checklist_hide_ticked.value != 0.f ? 1 : 0;
 
     // The headers' names, one for each run of items under a section, where the items point (all copied before any is
     // pointed at): the name, cut to fit, and its open and total counts ("Survival Arena  12/42").
-    const int n = checklist::itemCount();
+    const int               n     = checklist::itemCount();
     za::Vector<za::String>& names = pageTexts.checklistSections;
     names.clear();
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
-        if(i == 0 || checklist::sectionOf(i) != checklist::sectionOf(i - 1))
+        if (i == 0 || checklist::sectionOf(i) != checklist::sectionOf(i - 1))
         {
-            const int s = checklist::sectionOf(i);
-            const char* name = checklist::sectionName(s);
-            char label[41] = "";
-            if(*name)
+            const int   s         = checklist::sectionOf(i);
+            const char* name      = checklist::sectionName(s);
+            char        label[41] = "";
+            if (*name)
             {
                 char count[24];
                 q_snprintf(count, sizeof(count), "  %d/%d", checklist::sectionOpen(s), checklist::sectionTotal(s));
                 const int room = 40 - static_cast<int>(strlen(count));
-                const int len = static_cast<int>(strlen(name));
+                const int len  = static_cast<int>(strlen(name));
                 q_snprintf(label, sizeof(label), len > room ? "%.*s..%s" : "%.*s%s", len > room ? room - 2 : len, name, count);
             }
             names.emplaceBack(label);
@@ -370,27 +390,27 @@ void checklistUndo()
             .help("Ends the test scene: the settings it changed put back (also done by the next test, another map, a "
                   "load, or quitting). You stay where you are."),
     };
-    Item undo = action("Undo Last Tick", checklistUndo);
+    Item undo    = action("Undo Last Tick", checklistUndo);
     undo.helpArg = checklistUndoHelp;
-    undo.dimArg = checklistUndoDim;
+    undo.dimArg  = checklistUndoDim;
     items.insert(items.begin() + 2, undo); // (under Hide Ticked)
-    if(checklist::sectionCount() > 1)
+    if (checklist::sectionCount() > 1)
     {
         items.pushBack(action("Collapse All", checklistCollapseAll)
-                .help("Folds every section: only the headers and their counts shown, each unfolded by picking the row "
-                      "under it."));
+                           .help("Folds every section: only the headers and their counts shown, each unfolded by picking the row "
+                                 "under it."));
         items.pushBack(action("Expand All", checklistExpandAll).help("Unfolds every section."));
     }
     checklistTagsBuilt = checklistTagsOpen ? 1 : 0;
-    if(checklist::tagCount() > 0)
+    if (checklist::tagCount() > 0)
     {
         items.pushBack(row(checklistTagsRow, checklistTagsHelp, checklistTagsToggle, 0, -1));
-        if(checklistTagsOpen)
+        if (checklistTagsOpen)
         {
-            for(int g = 0; g < checklist::tagCount(); g++)
+            for (int g = 0; g < checklist::tagCount(); g++)
             {
-                Item t = row(checklistTagRow, checklistTagHelp, checklistTagPick, g, -1);
-                t.dimArg = checklistTagDim;
+                Item t    = row(checklistTagRow, checklistTagHelp, checklistTagPick, g, -1);
+                t.dimArg  = checklistTagDim;
                 t.markArg = checklistTagMark;
                 items.pushBack(t);
             }
@@ -401,40 +421,41 @@ void checklistUndo()
     }
     const bool filtering = checklist::filterActive();
     // Each section: its header (its name and counts) and its fold row, always; its items unless folded.
-    int run = -1;
-    bool folded = false;
-    int shown = 0;  // the items shown under this header
+    int         run     = -1;
+    bool        folded  = false;
+    int         shown   = 0;  // the items shown under this header
     const char* lastSub = ""; // the sub-heading last drawn in this section
-    int listed = 0; // and the rows, in all
-    for(int i = 0; i < n && i < (1 << 20); i++)
+    int         listed  = 0;  // and the rows, in all
+    for (int i = 0; i < n && i < (1 << 20); i++)
     {
-        if(i == 0 || checklist::sectionOf(i) != checklist::sectionOf(i - 1))
+        if (i == 0 || checklist::sectionOf(i) != checklist::sectionOf(i - 1))
         {
             run++;
             const int s = checklist::sectionOf(i);
-            folded = !names[run].empty() && checklist::collapsed(s);
-            if(!names[run].empty() && !(filtering && checklist::sectionTotal(s) == 0)) // (a section none of whose items the filter shows: left out)
+            folded      = !names[run].empty() && checklist::collapsed(s);
+            if (!names[run].empty() &&
+                !(filtering && checklist::sectionTotal(s) == 0)) // (a section none of whose items the filter shows: left out)
             {
                 items.pushBack(header(names[run].cStr()));
-                Item f = row(checklistSectionRow, checklistSectionHelp, checklistSectionPick, s, -1);
-                f.dimArg = checklistSectionDim;
+                Item f    = row(checklistSectionRow, checklistSectionHelp, checklistSectionPick, s, -1);
+                f.dimArg  = checklistSectionDim;
                 f.markArg = checklistSectionMark;
                 items.pushBack(f);
-                shown = 0; // (no gap between the fold row and the first item)
+                shown   = 0; // (no gap between the fold row and the first item)
                 lastSub = "";
                 listed++;
             }
         }
-        if(folded || (checklistHidden && checklist::ticked(i)) || !checklist::passesFilter(i))
+        if (folded || (checklistHidden && checklist::ticked(i)) || !checklist::passesFilter(i))
         {
             continue;
         }
-        if(shown > 0)
+        if (shown > 0)
         {
             items.pushBack(info(checklistBlank)); // vertical padding: long entries no longer run into a wall of text
         }
         const char* sub = checklist::subheading(i);
-        if(*sub && strcmp(sub, lastSub) != 0)
+        if (*sub && strcmp(sub, lastSub) != 0)
         {
             items.pushBack(header(sub)); // its category ("## Name"), once above the first of its items shown
             lastSub = sub;
@@ -442,30 +463,30 @@ void checklistUndo()
         shown++;
         listed++;
         const int lines = q_min(checklist::lineCount(i), 255);
-        for(int l = 0; l < lines; l++)
+        for (int l = 0; l < lines; l++)
         {
-            Item r = row(checklistLine, checklistHelp, nullptr, (i << 8) | l, -1);
-            r.dimArg = checklistDim;
+            Item r    = row(checklistLine, checklistHelp, nullptr, (i << 8) | l, -1);
+            r.dimArg  = checklistDim;
             r.markArg = checklistMark;
-            r.partOf = l;
-            if(l == 0)
+            r.partOf  = l;
+            if (l == 0)
             {
-                r.buttons = 3;
+                r.buttons     = 3;
                 r.buttonPress = checklistButtonPress;
-                r.buttonDim = checklistButtonDim;
+                r.buttonDim   = checklistButtonDim;
             }
             items.pushBack(r);
         }
         // Its buttons, under it (part of it: selected with it).
-        Item b = row(checklistButtonsText, checklistHelp, nullptr, (i << 8) | lines, -1);
-        b.partOf = lines;
-        b.buttons = 3;
+        Item b        = row(checklistButtonsText, checklistHelp, nullptr, (i << 8) | lines, -1);
+        b.partOf      = lines;
+        b.buttons     = 3;
         b.buttonLabel = checklistButtonLabel;
-        b.buttonDim = checklistButtonDim;
-        b.buttonTint = checklistButtonTint;
+        b.buttonDim   = checklistButtonDim;
+        b.buttonTint  = checklistButtonTint;
         items.pushBack(b);
     }
-    if(listed == 0)
+    if (listed == 0)
     {
         items.pushBack(info(checklistEmpty));
     }

@@ -5,25 +5,30 @@
 // A page is its number, never its builder's address: the release link folds functions with the same code into one
 // (/OPT:ICF), so builders with the same body share an address. Search's, Console's and the Map Library's builders are
 // the same line of text (their pages are drawn by vr_menu_search.inc, vr_menu_console.inc and vr_menu_maps.inc), and
-// when pages were found by comparing builders, the corner's Console and Map Library buttons opened Search (archive/ROUND22.md,
-// "Menu pages known by number, not by builder"). So pages[] holds builders only to call them (PageBuild: no ==), and a
-// builder named in the code becomes its page's number at compile time (PageRef's consteval constructor), where two
-// functions are always two.
+// when pages were found by comparing builders, the corner's Console and Map Library buttons opened Search
+// (archive/ROUND22.md, "Menu pages known by number, not by builder"). So pages[] holds builders only to call them
+// (PageBuild: no ==), and a builder named in the code becomes its page's number at compile time (PageRef's consteval
+// constructor), where two functions are always two.
 
 // A page's builder in pages[]: called (pages[p].build()), never compared (no ==; compare pages by number: PageRef).
 struct PageBuild
 {
     PageFn fn;
-    constexpr PageBuild(PageFn f) : fn(f) {}
-    za::Vector<Item> operator()() const { return fn(); }
+    constexpr PageBuild(PageFn f) : fn(f)
+    {
+    }
+    za::Vector<Item> operator()() const
+    {
+        return fn();
+    }
     bool operator==(const PageBuild&) const = delete;
-    bool operator==(PageFn) const = delete;
+    bool operator==(PageFn) const           = delete;
 };
 
 struct Page
 {
     const char* title; // over the page; also its name in vr_menu_positions (renamed: its record is ignored)
-    PageBuild build;
+    PageBuild   build;
     PageBuild home; // the page listing it in the tree (Back after menu_vr <n>; links elsewhere go back where they came from)
     int level{LevelAdvanced};
 };
@@ -60,7 +65,7 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageStealth();
 [[nodiscard]] za::Vector<Item> pageStealthTests();
 [[nodiscard]] za::Vector<Item> pageRagdollTests();
-[[nodiscard]] za::Vector<Item> pageRagtool(); // (vr_menu_ragtool.inc)
+[[nodiscard]] za::Vector<Item> pageRagtool();      // (vr_menu_ragtool.inc)
 [[nodiscard]] za::Vector<Item> pageAnimRecorder(); // (vr_menu_debug.inc; vr_animrec.cpp)
 [[nodiscard]] za::Vector<Item> pageRagdolls();
 [[nodiscard]] za::Vector<Item> pageSpawnWeapons();
@@ -71,10 +76,10 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageConsole();
 [[nodiscard]] za::Vector<Item> pageMaps();
 [[nodiscard]] za::Vector<Item> pageRunSetup();
-[[nodiscard]] bool runSetupStale(); // (vr_menu_runsetup.inc: a row held or let go since it was built)
-void openRunSetupCampaign(int index); // Official Campaigns' row: the Run Setup screen, then the campaign
+[[nodiscard]] bool             runSetupStale(); // (vr_menu_runsetup.inc: a row held or let go since it was built)
+void openRunSetupCampaign(int index);           // Official Campaigns' row: the Run Setup screen, then the campaign
 void openRunSetupExperimental(int index); // AD's, Dwell's row after its experimental notice: the same screen, then its launch
-void openRunSetupArena();  // Arena Mode's row after its experimental notice: the arena's own screen, then the arena
+void openRunSetupArena(); // Arena Mode's row after its experimental notice: the arena's own screen, then the arena
 // (Settings with their home on another page link to it: one home per setting.)
 [[nodiscard]] za::Vector<Item> pageMain();
 [[nodiscard]] za::Vector<Item> pageVrsHud();
@@ -188,92 +193,92 @@ void openRunSetupArena();  // Arena Mode's row after its experimental notice: th
 // tree is in the pages' links: Options > Advanced Settings > its groups > their pages; archive/ROUND21.md, "Menus
 // reorganized"). Links find their page by its builder (pageIndex).
 inline constexpr Page pages[] = {
-    {"Options", pageMain, nullptr, LevelStandard},                                         // 0
-    {"Advanced Settings", pageAdvanced, nullptr},                         // 1 (a root: the main menu's child, menunav4)
-    {"Play", pagePlay, pageAdvanced},                                       // 2
-    {"World", pageGameplay, pageAdvanced},                                  // 3 (Gameplay before)
-    {"Parry and Bash", pageParryBash, pageCombat},                          // 4 (Parry, Bash and Headbutt before)
-    {"Melee", pageMeleeSettings, pageCombat},                               // 5
-    {"Motion Recorder", pageMotionRecorder, pageAdvanced, LevelDeveloper},                  // 6
-    {"Review Takes", pageReviewTakes, pageAdvanced, LevelDeveloper},                        // 7
-    {"Take", pageReviewTake, pageReviewTakes, LevelDeveloper},                              // 8
-    {"Gore", pageGore, pageAdvanced},                                       // 9
-    {"Throwing and Physics", pageThrowing, pageCarryingHub, LevelDeveloper},                // 10
-    {"Carrying", pageCarrying, pageCarryingHub},                            // 11 (Carrying and Gibs before)
-    {"Force Grab", pageForceGrab, pageCarryingHub},                         // 12
-    {"Grappling Hook", pageGrapple, pageMovement},                          // 13
-    {"Body", pageBody, pageAdvanced},                                       // 14
-    {"Body - Arms and Pauldrons", pageBodyArms, pageBody, LevelDeveloper},                  // 15
-    {"Body Calibration", pageBodyCalibration, pageBody, LevelStandard},                    // 16
-    {"Flashlight", pageFlashlight, pageAdvanced},                           // 17
-    {"Player Calibration", pagePlayerCalibration, pageBody},                // 18
-    {"Locomotion", pageLocomotionSettings, pageMovement},                   // 19
-    {"Swimming", pageSwimSettings, pageMovement},                           // 20
-    {"Immersion", pageImmersionSettings, pageWeaponsHub},                   // 21
-    {"Hand/Gun Calibration", pageHandGunCalibration, pageWeaponsHub},       // 22
-    {"Weapon Offsets", pageWeaponOffsets, pageWeaponsHub, LevelDeveloper},                  // 23
-    {"Aiming", pageAimingSettings, pageWeaponsHub},                         // 24
-    {"Hotspots", pageHotspotSettings, pageWeaponsHub},                      // 25
-    {"Wrist Gadget", pageGadget, pageHudHub},                               // 26
-    {"Screens", pageScreens, pageHudHub},                                   // 27
-    {"Colours", pageColours, pageHudHub},                                   // 28
-    {"Status Bar", pageHudConfiguration, pageHudHub},                       // 29
-    {"Crosshair", pageCrosshairSettings, pageHudHub},                       // 30
-    {"Menu", pageMenuSettings, pageHudHub},                                 // 31
-    {"Graphics", pageGraphics, pageAdvanced},                               // 32
-    {"Graphics - Lights", pageGraphicsLights, pageGraphics},                // 33
-    {"Graphics - Shadows", pageGraphicsShadows, pageGraphics},              // 34
-    {"Graphics - Surfaces", pageGraphicsSurfaces, pageGraphics},            // 35
-    {"Graphics - Liquids", pageGraphicsLiquids, pageGraphics},              // 36
-    {"Graphics - Post-processing", pageGraphicsPost, pageGraphics},         // 37
-    {"Graphics - Models and Effects", pageGraphicsModels, pageGraphics},    // 38
-    {"Particles", pageParticleSettings, pageGraphics},                      // 39
-    {"Transparency", pageTransparencyOptions, pageGraphics},                // 40
-    {"Held Object Offsets", pageHeldObjectOffsets, pageCarryingHub, LevelDeveloper},        // 41
-    {"Weapon Weights", pageWeaponWeights, pageWeaponsHub, LevelDeveloper},                  // 42
-    {"Held Object Weights", pageHeldObjectWeights, pageCarryingHub, LevelDeveloper},        // 43
+    {"Options", pageMain, nullptr, LevelStandard}, // 0
+    {"Advanced Settings", pageAdvanced, nullptr},  // 1 (a root: the main menu's child, menunav4)
+    {"Play", pagePlay, pageAdvanced},              // 2
+    {"World", pageGameplay, pageAdvanced},         // 3 (Gameplay before)
+    {"Parry and Bash", pageParryBash, pageCombat}, // 4 (Parry, Bash and Headbutt before)
+    {"Melee", pageMeleeSettings, pageCombat},      // 5
+    {"Motion Recorder", pageMotionRecorder, pageAdvanced, LevelDeveloper},           // 6
+    {"Review Takes", pageReviewTakes, pageAdvanced, LevelDeveloper},                 // 7
+    {"Take", pageReviewTake, pageReviewTakes, LevelDeveloper},                       // 8
+    {"Gore", pageGore, pageAdvanced},                                                // 9
+    {"Throwing and Physics", pageThrowing, pageCarryingHub, LevelDeveloper},         // 10
+    {"Carrying", pageCarrying, pageCarryingHub},                                     // 11 (Carrying and Gibs before)
+    {"Force Grab", pageForceGrab, pageCarryingHub},                                  // 12
+    {"Grappling Hook", pageGrapple, pageMovement},                                   // 13
+    {"Body", pageBody, pageAdvanced},                                                // 14
+    {"Body - Arms and Pauldrons", pageBodyArms, pageBody, LevelDeveloper},           // 15
+    {"Body Calibration", pageBodyCalibration, pageBody, LevelStandard},              // 16
+    {"Flashlight", pageFlashlight, pageAdvanced},                                    // 17
+    {"Player Calibration", pagePlayerCalibration, pageBody},                         // 18
+    {"Locomotion", pageLocomotionSettings, pageMovement},                            // 19
+    {"Swimming", pageSwimSettings, pageMovement},                                    // 20
+    {"Immersion", pageImmersionSettings, pageWeaponsHub},                            // 21
+    {"Hand/Gun Calibration", pageHandGunCalibration, pageWeaponsHub},                // 22
+    {"Weapon Offsets", pageWeaponOffsets, pageWeaponsHub, LevelDeveloper},           // 23
+    {"Aiming", pageAimingSettings, pageWeaponsHub},                                  // 24
+    {"Hotspots", pageHotspotSettings, pageWeaponsHub},                               // 25
+    {"Wrist Gadget", pageGadget, pageHudHub},                                        // 26
+    {"Screens", pageScreens, pageHudHub},                                            // 27
+    {"Colours", pageColours, pageHudHub},                                            // 28
+    {"Status Bar", pageHudConfiguration, pageHudHub},                                // 29
+    {"Crosshair", pageCrosshairSettings, pageHudHub},                                // 30
+    {"Menu", pageMenuSettings, pageHudHub},                                          // 31
+    {"Graphics", pageGraphics, pageAdvanced},                                        // 32
+    {"Graphics - Lights", pageGraphicsLights, pageGraphics},                         // 33
+    {"Graphics - Shadows", pageGraphicsShadows, pageGraphics},                       // 34
+    {"Graphics - Surfaces", pageGraphicsSurfaces, pageGraphics},                     // 35
+    {"Graphics - Liquids", pageGraphicsLiquids, pageGraphics},                       // 36
+    {"Graphics - Post-processing", pageGraphicsPost, pageGraphics},                  // 37
+    {"Graphics - Models and Effects", pageGraphicsModels, pageGraphics},             // 38
+    {"Particles", pageParticleSettings, pageGraphics},                               // 39
+    {"Transparency", pageTransparencyOptions, pageGraphics},                         // 40
+    {"Held Object Offsets", pageHeldObjectOffsets, pageCarryingHub, LevelDeveloper}, // 41
+    {"Weapon Weights", pageWeaponWeights, pageWeaponsHub, LevelDeveloper},           // 42
+    {"Held Object Weights", pageHeldObjectWeights, pageCarryingHub, LevelDeveloper}, // 43
     // Added with the menus reorganized (archive/ROUND21.md).
-    {"Combat", pageCombat, pageAdvanced},                                   // 44
-    {"Movement", pageMovement, pageAdvanced},                               // 45
-    {"Carrying and Throwing", pageCarryingHub, pageAdvanced},               // 46
-    {"Weapons", pageWeaponsHub, pageAdvanced},                              // 47
-    {"HUD and Menus", pageHudHub, pageAdvanced},                            // 48
-    {"Body and Display", pageBodyDisplay, pageAdvanced, LevelStandard},                        // 49
-    {"Headset", pageHeadset, pageAdvanced, LevelStandard},                                     // 50
-    {"Damage and Knockback", pageDamage, pageCombat},                       // 51
-    {"Stamina", pageStamina, pageCombat},                                   // 52
-    {"Batting and Catching", pageBatting, pageCombat},                      // 53
-    {"Climbing", pageClimbing, pageMovement},                               // 54
-    {"Wall Torches", pageWallTorches, pageCarryingHub},                     // 55
-    {"Rocks and Bricks", pageRocksBricks, pageCarryingHub},                 // 56
-    {"Gibs and Corpses", pageGibs, pageCarryingHub},                        // 57
-    {"Flashlight - Low Grip", pageFlashlightLowGrip, pageFlashlight, LevelDeveloper},       // 58
+    {"Combat", pageCombat, pageAdvanced},                                                       // 44
+    {"Movement", pageMovement, pageAdvanced},                                                   // 45
+    {"Carrying and Throwing", pageCarryingHub, pageAdvanced},                                   // 46
+    {"Weapons", pageWeaponsHub, pageAdvanced},                                                  // 47
+    {"HUD and Menus", pageHudHub, pageAdvanced},                                                // 48
+    {"Body and Display", pageBodyDisplay, pageAdvanced, LevelStandard},                         // 49
+    {"Headset", pageHeadset, pageAdvanced, LevelStandard},                                      // 50
+    {"Damage and Knockback", pageDamage, pageCombat},                                           // 51
+    {"Stamina", pageStamina, pageCombat},                                                       // 52
+    {"Batting and Catching", pageBatting, pageCombat},                                          // 53
+    {"Climbing", pageClimbing, pageMovement},                                                   // 54
+    {"Wall Torches", pageWallTorches, pageCarryingHub},                                         // 55
+    {"Rocks and Bricks", pageRocksBricks, pageCarryingHub},                                     // 56
+    {"Gibs and Corpses", pageGibs, pageCarryingHub},                                            // 57
+    {"Flashlight - Low Grip", pageFlashlightLowGrip, pageFlashlight, LevelDeveloper},           // 58
     {"Flashlight - Overhead Grip", pageFlashlightOverheadGrip, pageFlashlight, LevelDeveloper}, // 59
-    {"Flashlight - On a Gun or Head", pageFlashlightMounts, pageFlashlight, LevelDeveloper}, // 60
-    {"Fingers and Collisions", pageFingersCollisions, pageWeaponsHub, LevelDeveloper},      // 61
-    {"Weight and Damage", pageWeightDamage, pageWeaponsHub},                // 62
-    {"Hip Holsters", pageHipHolsters, pageWeaponsHub},                      // 63
-    {"Debug", pageDebug, pageAdvanced, LevelDeveloper},                                     // 64
-    {"Recording", pageRecording, pageGraphics},                             // 65 (the desktop window's view)
+    {"Flashlight - On a Gun or Head", pageFlashlightMounts, pageFlashlight, LevelDeveloper},    // 60
+    {"Fingers and Collisions", pageFingersCollisions, pageWeaponsHub, LevelDeveloper},          // 61
+    {"Weight and Damage", pageWeightDamage, pageWeaponsHub},                                    // 62
+    {"Hip Holsters", pageHipHolsters, pageWeaponsHub},                                          // 63
+    {"Debug", pageDebug, pageAdvanced, LevelDeveloper},                                         // 64
+    {"Recording", pageRecording, pageGraphics}, // 65 (the desktop window's view)
     // The Debug page's parts (archive/ROUND21.md, "Debug menu; quad sound; grenade catch default; no empty-hand deflection").
-    {"Debug - Views", pageDebugViews, pageDebug, LevelDeveloper},                           // 66
-    {"Debug - Logging", pageDebugLogging, pageDebug, LevelDeveloper},                       // 67
-    {"Debug - Profiling and Memory", pageDebugProfiling, pageDebug, LevelDeveloper},        // 68
-    {"Debug - Reports", pageDebugReports, pageDebug, LevelDeveloper},                       // 69
-    {"Debug - Tools", pageDebugTools, pageDebug, LevelDeveloper},                           // 70
-    {"Debug - Tests", pageDebugTests, pageDebug, LevelDeveloper},                           // 71
-    {"Checklist", pageChecklist, pageDebug, LevelDeveloper},                                // 72 (also the corner's button)
-    {"Player Hitbox", pageHitbox, pageMovement, LevelDeveloper},                            // 73
-    {"Monster Hitbox", pageMonsterHitbox, pageMovement, LevelDeveloper},                    // 74
-    {"Lightning Gun in Water", pageLightningWater, pageWeaponsHub},         // 75
-    {"Enemy Weapons", pageEnemyWeapons, pageCombat},                        // 76
-    {"Sound", pageSound, pageAdvanced},                                         // 77
-    {"Crates", pageCrates, pageCarryingHub},                                // 78
-    {"Weapon Damage", pageWeaponDamage, pageCombat},                        // 79
-    {"Weapon Effects", pageWeaponEffects, pageWeaponsHub},                  // 80
-    {"Enemy Shoves", pageEnemyShoves, pageCombat},                          // 81
-    {"Chainsaw Engine", pageChainsawEngine, pageEnemyWeapons, LevelDeveloper},              // 82
-    {"Bullet Time", pageBulletTime, pageCombat},                            // 83 (vr_menu_recording.inc)
+    {"Debug - Views", pageDebugViews, pageDebug, LevelDeveloper},                    // 66
+    {"Debug - Logging", pageDebugLogging, pageDebug, LevelDeveloper},                // 67
+    {"Debug - Profiling and Memory", pageDebugProfiling, pageDebug, LevelDeveloper}, // 68
+    {"Debug - Reports", pageDebugReports, pageDebug, LevelDeveloper},                // 69
+    {"Debug - Tools", pageDebugTools, pageDebug, LevelDeveloper},                    // 70
+    {"Debug - Tests", pageDebugTests, pageDebug, LevelDeveloper},                    // 71
+    {"Checklist", pageChecklist, pageDebug, LevelDeveloper},                         // 72 (also the corner's button)
+    {"Player Hitbox", pageHitbox, pageMovement, LevelDeveloper},                     // 73
+    {"Monster Hitbox", pageMonsterHitbox, pageMovement, LevelDeveloper},             // 74
+    {"Lightning Gun in Water", pageLightningWater, pageWeaponsHub},                  // 75
+    {"Enemy Weapons", pageEnemyWeapons, pageCombat},                                 // 76
+    {"Sound", pageSound, pageAdvanced},                                              // 77
+    {"Crates", pageCrates, pageCarryingHub},                                         // 78
+    {"Weapon Damage", pageWeaponDamage, pageCombat},                                 // 79
+    {"Weapon Effects", pageWeaponEffects, pageWeaponsHub},                           // 80
+    {"Enemy Shoves", pageEnemyShoves, pageCombat},                                   // 81
+    {"Chainsaw Engine", pageChainsawEngine, pageEnemyWeapons, LevelDeveloper},       // 82
+    {"Bullet Time", pageBulletTime, pageCombat},                                     // 83 (vr_menu_recording.inc)
     // Weapon Offsets' parts (archive/ROUND21.md, "Weapon Offsets split; the virtual stock's turn"): its main page links them.
     // clang-format off
     {"Weapon Offsets - Hand and Grip", pageWofsHand, pageWeaponOffsets, LevelDeveloper},           // 84
@@ -441,7 +446,7 @@ inline constexpr Page pages[] = {
     {"Monster Groups - Struggle Weaker When Hurt", pageMonsterParam<31>, pageMonsterGroups},
     {"Monster Groups - Blade: Skewer", pageMonsterParam<32>, pageMonsterGroups},
     {"Monster Health", pageMonsterHealth, pageCombat}, // (vr_menu_mgroups.inc)
-    {"Ragdoll Tool", pageRagtool, pageDebug}, // (vr_menu_ragtool.inc; vr_ragtool.cpp)
+    {"Ragdoll Tool", pageRagtool, pageDebug},          // (vr_menu_ragtool.inc; vr_ragtool.cpp)
     {"Ragdoll Tool - Motors", pageRagtoolParams<0>, pageRagtool},
     {"Ragdoll Tool - Joint Groups", pageRagtoolParams<1>, pageRagtool},
     {"Ragdoll Tool - Stagger and Balance", pageRagtoolParams<2>, pageRagtool},
@@ -452,7 +457,8 @@ inline constexpr Page pages[] = {
     {"Ragdoll Tool - Parry and Hit Stagger", pageRagtoolParams<7>, pageRagtool},
     {"Ragdoll Tool - Flail, Liquids and Hand", pageRagtoolParams<8>, pageRagtool},
     {"Saves and Autosaves", pageSaves, pageMain, LevelStandard}, // (vr_menu_settings.inc; vr_continue.cpp)
-    // (The author, 2026-10-22: the holsters' rows on their own page; Carry and Auto-Collect under Playing, then one Item Pickup Mode switch.)
+    // (The author, 2026-10-22: the holsters' rows on their own page; Carry and Auto-Collect under Playing, then one
+    // Item Pickup Mode switch.)
     // clang-format off
     {"Holster Calibration", pageVrsHolsters, pageMain, LevelStandard}, // (2026-10-23: on VR Settings itself)
     {"Options - Item Collection", pageVrsItemCollection, pageMain, LevelStandard},
@@ -512,9 +518,9 @@ inline constexpr int pageCount = static_cast<int>(sizeof(pages) / sizeof(pages[0
 // The number of the page `build` builds, while compiling only (at run time two builders may share an address: above).
 consteval int pageNumberOf(PageFn build)
 {
-    for(int p = 0; p < pageCount; p++)
+    for (int p = 0; p < pageCount; p++)
     {
-        if(pages[p].build.fn == build)
+        if (pages[p].build.fn == build)
         {
             return p;
         }
@@ -525,11 +531,11 @@ consteval int pageNumberOf(PageFn build)
 // Each page's builder in pages[] once (a link finds the first), and every page's home a page.
 consteval bool pageBuildersUnique()
 {
-    for(int p = 0; p < pageCount; p++)
+    for (int p = 0; p < pageCount; p++)
     {
-        for(int q = 0; q < p; q++)
+        for (int q = 0; q < p; q++)
         {
-            if(pages[p].build.fn == pages[q].build.fn)
+            if (pages[p].build.fn == pages[q].build.fn)
             {
                 return false;
             }
@@ -549,7 +555,7 @@ struct PageHomes
 consteval PageHomes pageHomesOf()
 {
     PageHomes h{};
-    for(int p = 0; p < pageCount; p++)
+    for (int p = 0; p < pageCount; p++)
     {
         h.of[p] = pages[p].home.fn ? pageNumberOf(pages[p].home.fn) : p;
     }
@@ -559,9 +565,9 @@ consteval PageHomes pageHomesOf()
 consteval bool pageHomesFound()
 {
     const PageHomes h = pageHomesOf();
-    for(int p = 0; p < pageCount; p++)
+    for (int p = 0; p < pageCount; p++)
     {
-        if(h.of[p] < 0)
+        if (h.of[p] < 0)
         {
             return false;
         }
@@ -573,14 +579,14 @@ static_assert(pageHomesFound(), "a page's home is not in pages[]");
 inline constexpr PageHomes pageHomes = pageHomesOf();
 
 // Mode tags (menumerge; his words 2026-11-30, item 4: "VR-specific and flatscreen-specific settings/widgets should be
-// systematically tagged accordingly"; docs/vr-port/MENUS.md "Mode tags"): the pages one mode alone uses. Every other page
-// takes its home's mode, up the tree to the roots (Options, Advanced Settings: both). A row's mode is its own tag, else its
-// cvar's (rowMode's lists, vr_menu.cpp), else its page's (stampMode, as the page is built). Flatscreen play (the game's
-// gameplay on the desktop screen, FLATPLAY.md) has held weapons, holsters, melee and the body: those pages are both modes;
-// only the headset's own (calibration, comfort, turning, its display) are VR-only.
+// systematically tagged accordingly"; docs/vr-port/MENUS.md "Mode tags"): the pages one mode alone uses. Every other
+// page takes its home's mode, up the tree to the roots (Options, Advanced Settings: both). A row's mode is its own tag,
+// else its cvar's (rowMode's lists, vr_menu.cpp), else its page's (stampMode, as the page is built). Flatscreen play
+// (the game's gameplay on the desktop screen, FLATPLAY.md) has held weapons, holsters, melee and the body: those pages
+// are both modes; only the headset's own (calibration, comfort, turning, its display) are VR-only.
 struct PageModeTag
 {
-    PageFn page;
+    PageFn     page;
     Item::Mode mode;
 };
 inline constexpr PageModeTag pageModeTags[] = {
@@ -594,11 +600,11 @@ inline constexpr PageModeTag pageModeTags[] = {
     {pageHandGunCalibration, Item::VrOnly}, // the guns on the controllers
     {pageBodyCalibration, Item::VrOnly},
     {pagePlayerCalibration, Item::VrOnly},
-    {pageRecording, Item::VrOnly},          // the desktop window's view of the headset's
-    {pageVisorSettings, Item::FlatOnly},    // flatscreen play's visor HUD
-    {pageFlatThirdPerson, Item::FlatOnly},  // flatscreen play's third-person camera
-    {pageControlsDesktop, Item::FlatOnly},  // keyboard, mouse and gamepad (Ironwail's)
-    {pageDoom, Item::VrOnly},               // Doom on the wrist gadget or its floating panel (optfix)
+    {pageRecording, Item::VrOnly},         // the desktop window's view of the headset's
+    {pageVisorSettings, Item::FlatOnly},   // flatscreen play's visor HUD
+    {pageFlatThirdPerson, Item::FlatOnly}, // flatscreen play's third-person camera
+    {pageControlsDesktop, Item::FlatOnly}, // keyboard, mouse and gamepad (Ironwail's)
+    {pageDoom, Item::VrOnly},              // Doom on the wrist gadget or its floating panel (optfix)
 };
 
 struct PageModes
@@ -611,18 +617,18 @@ consteval PageModes pageModesOf()
     // The tagged pages' modes first (each tag's page number found once: the compiler's step limit), then every page
     // its nearest tagged page's up its homes, else both.
     PageModes tagged{};
-    for(const PageModeTag& tag : pageModeTags)
+    for (const PageModeTag& tag : pageModeTags)
     {
-        if(const int p = pageNumberOf(tag.page); p >= 0)
+        if (const int p = pageNumberOf(tag.page); p >= 0)
         {
             tagged.of[p] = tag.mode;
         }
     }
     PageModes m{};
-    for(int p = 0; p < pageCount; p++)
+    for (int p = 0; p < pageCount; p++)
     {
         int q = p;
-        for(int depth = 0; depth < 64 && tagged.of[q] == Item::AnyMode && pageHomes.of[q] != q; depth++)
+        for (int depth = 0; depth < 64 && tagged.of[q] == Item::AnyMode && pageHomes.of[q] != q; depth++)
         {
             q = pageHomes.of[q];
         }
@@ -637,15 +643,15 @@ inline constexpr PageModes pageModes = pageModesOf();
 consteval bool pageModeTagsValid()
 {
     constexpr int n = static_cast<int>(sizeof(pageModeTags) / sizeof(pageModeTags[0]));
-    for(int t = 0; t < n; t++)
+    for (int t = 0; t < n; t++)
     {
-        if(pageNumberOf(pageModeTags[t].page) < 0 || pageModeTags[t].mode == Item::AnyMode)
+        if (pageNumberOf(pageModeTags[t].page) < 0 || pageModeTags[t].mode == Item::AnyMode)
         {
             return false;
         }
-        for(int u = 0; u < t; u++)
+        for (int u = 0; u < t; u++)
         {
-            if(pageModeTags[u].page == pageModeTags[t].page)
+            if (pageModeTags[u].page == pageModeTags[t].page)
             {
                 return false;
             }
@@ -660,7 +666,7 @@ void linkedPageIsNotInPagesTable();
 
 consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
 {
-    if(index < 0)
+    if (index < 0)
     {
         linkedPageIsNotInPagesTable();
     }
@@ -671,11 +677,16 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
 // (applyFilter), whatever Hide or Grey says.
 [[nodiscard]] inline bool worldPanelPage(int page)
 {
-    constexpr PageRef worldPages[] = {pageTutorialTurning, pageTutorialMoving, pageTutorialSwimming,
-        pageTutorialWeapons, pageTutorialFlashlight, pageStartBody, pageStartWeapons};
-    for(const PageRef p : worldPages)
+    constexpr PageRef worldPages[] = {pageTutorialTurning,
+                                      pageTutorialMoving,
+                                      pageTutorialSwimming,
+                                      pageTutorialWeapons,
+                                      pageTutorialFlashlight,
+                                      pageStartBody,
+                                      pageStartWeapons};
+    for (const PageRef p : worldPages)
     {
-        if(page == pageIndex(p))
+        if (page == pageIndex(p))
         {
             return true;
         }

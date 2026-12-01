@@ -26,7 +26,7 @@ void init(); // vr_magholster_info, vr_magholster_return
 
 // A button of `hand` pressed or let go, before the game gets its key: true when the magnetic holsters take it (the
 // press and its release).
-[[nodiscard]] bool button(int hand, bool HandInput::*which, bool now);
+[[nodiscard]] bool button(int hand, bool HandInput::* which, bool now);
 
 // What the local player asked since the last call, taken: 1 the off hand's bind press, 2 the main hand's, 4 every
 // bound weapon home at once (vr_magholster_return).

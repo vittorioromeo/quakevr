@@ -1,11 +1,11 @@
 #pragma once
 // vr_drawnpose.hpp -- where an entity's body is drawn now: the one query the game asks for a bone of a body drawn on a
-// rig (archive/ROUND23.md, "Drawn pose: worn backpacks and disarm volumes"). The game used to read the animation frame (the .mdl's
-// vertex pose, hitmodel's) or the entity's origin and angles, while the body is drawn otherwise: a live grunt on the
-// authored rig with the Rig Studio's takes (bending to take a weapon), its arms' IK and its hit reactions; a ragdoll (an
-// active one too) by its parts. Its users: the worn backpack (agarmor::packWhere), the held weapons of an armed humanoid
-// (hitreact::drawnWeapon: the disarm volumes and a ragdoll's weapon, QC VR_AG_RagProp), an armed humanoid's body as drawn
-// (armedMesh: the precise hits, vr_hitmodel.cpp).
+// rig (archive/ROUND23.md, "Drawn pose: worn backpacks and disarm volumes"). The game used to read the animation frame
+// (the .mdl's vertex pose, hitmodel's) or the entity's origin and angles, while the body is drawn otherwise: a live
+// grunt on the authored rig with the Rig Studio's takes (bending to take a weapon), its arms' IK and its hit reactions;
+// a ragdoll (an active one too) by its parts. Its users: the worn backpack (agarmor::packWhere), the held weapons of an
+// armed humanoid (hitreact::drawnWeapon: the disarm volumes and a ragdoll's weapon, QC VR_AG_RagProp), an armed
+// humanoid's body as drawn (armedMesh: the precise hits, vr_hitmodel.cpp).
 
 #include <glm/vec3.hpp>
 #include "Zancle/Base/IntTypes.hpp"
@@ -21,9 +21,9 @@ namespace qvr::drawnpose
 // Where the bone came from.
 enum class Source : int
 {
-    None = 0,    // not drawn lately (a dedicated server, out of view, no rig): the caller's own (the frame's)
+    None    = 0, // not drawn lately (a dedicated server, out of view, no rig): the caller's own (the frame's)
     Ragdoll = 1, // its ragdoll's part as drawn (ragdoll::drawnPart: between the physics steps, moved with the hands)
-    Live = 2,    // the authored rig's bones as drawn lately (rig2::drawnBone), placed as the client draws the entity
+    Live    = 2, // the authored rig's bones as drawn lately (rig2::drawnBone), placed as the client draws the entity
 };
 
 // Entity `ent`'s rig bone `bone` as drawn now: a rest point p (its model's rest space, units) is drawn in the world at
@@ -41,8 +41,8 @@ enum class Source : int
 [[nodiscard]] bool armedMesh(edict_s* ent, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build = nullptr);
 // The same by its entity number (the client's own code, outside the server's VM: the blood streams).
 [[nodiscard]] bool armedMesh(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build = nullptr);
-// The same with its normals, not copied (hitmodel: a frame's traces ask for the same body hundreds of times, archive/PERF_1102.md):
-// `pos` and `nor` (`count` of each) are good until the next armedMesh or armedMeshView call.
+// The same with its normals, not copied (hitmodel: a frame's traces ask for the same body hundreds of times,
+// archive/PERF_1102.md): `pos` and `nor` (`count` of each) are good until the next armedMesh or armedMeshView call.
 [[nodiscard]] bool armedMeshView(edict_s* ent, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
 
 // A new making's number for what is kept by armedMesh's `build` (the ragdolls' skinned vertices, ragdoll::skinnedView,

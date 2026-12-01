@@ -6,7 +6,8 @@
 #pragma once
 
 // Only the cvar type: modules that need nothing else of the engine stay free of its headers.
-extern "C" {
+extern "C"
+{
 #include "cvar_type.h"
 #include "q_defs.h"
 #include "cvar.h"
@@ -17,9 +18,9 @@ extern "C" {
 namespace qvr
 {
 
-// Tuning constants (the settings' tiers, archive/ROUND23.md "Settings tiers"): vr_tunables.inc's QVR_TUNABLE(name, default),
-// numbers tuned once that no player sets: no menu row of their own, not in the config. Read as a cvar is (name.value,
-// name.string), the same code in every build:
+// Tuning constants (the settings' tiers, archive/ROUND23.md "Settings tiers"): vr_tunables.inc's QVR_TUNABLE(name,
+// default), numbers tuned once that no player sets: no menu row of their own, not in the config. Read as a cvar is
+// (name.value, name.string), the same code in every build:
 // - A development build (every build but a release: the agents', the author's) tunes them live (vr_tunables.cpp,
 //   "Live tuning"): each name is a reference into tunables[] (by its TunableId), set by `tune <name> <value>`, the
 //   Debug > Tunables page or tunables.cfg (the changed ones, written at quit, read after the config); a read is one
@@ -48,7 +49,7 @@ void tunableTakeConfigLine(const char* name, const char* value); // one: kept as
 // Live tuning (a development build; vr_tunables.cpp).
 struct TunableChoice
 {
-    float value;
+    float       value;
     const char* label;
 };
 
@@ -62,29 +63,29 @@ struct TunableRow
         Cycle,
         Text // a text or a vector: set in the console only
     };
-    Kind kind;
-    int id; // TunableId (-1: a Group)
-    const char* label;
-    float min, max, step;
-    const char* format;
-    float hardMin, hardMax; // left and right go on past the bar's ends as far as these
-    const char* help;
+    Kind                 kind;
+    int                  id; // TunableId (-1: a Group)
+    const char*          label;
+    float                min, max, step;
+    const char*          format;
+    float                hardMin, hardMax; // left and right go on past the bar's ends as far as these
+    const char*          help;
     const TunableChoice* choices;
-    int choiceCount;
+    int                  choiceCount;
 };
 
-[[nodiscard]] int tunableIndex(const char* name);         // its TunableId, -1 if none
-[[nodiscard]] const char* tunableDefault(int id);         // its default (vr_tunables.inc)
-[[nodiscard]] bool tunableChanged(int id);                // set off its default
-[[nodiscard]] int tunablesChanged();                      // how many are
-[[nodiscard]] const TunableRow& tunableRow(int id);       // its row
-[[nodiscard]] const char* tunableGroup(int id);           // the page it came from ("Other": none)
-[[nodiscard]] const TunableRow* tunableRows(int* count);  // the whole table, groups and rows in order
-[[nodiscard]] cvar_t* tunableStandIn(int id);             // the Tunables page's rows show and set these
-void tunableSet(int id, const char* value);               // (its default: no longer changed)
-void tunableReset(int id);
-void tunablesResetAll();
-[[nodiscard]] cvar_t& tunablesShowChangedCvar(); // vr_tunables_show_changed: only the ones off their defaults
+[[nodiscard]] int               tunableIndex(const char* name);        // its TunableId, -1 if none
+[[nodiscard]] const char*       tunableDefault(int id);                // its default (vr_tunables.inc)
+[[nodiscard]] bool              tunableChanged(int id);                // set off its default
+[[nodiscard]] int               tunablesChanged();                     // how many are
+[[nodiscard]] const TunableRow& tunableRow(int id);                    // its row
+[[nodiscard]] const char*       tunableGroup(int id);                  // the page it came from ("Other": none)
+[[nodiscard]] const TunableRow* tunableRows(int* count);               // the whole table, groups and rows in order
+[[nodiscard]] cvar_t*           tunableStandIn(int id);                // the Tunables page's rows show and set these
+void                            tunableSet(int id, const char* value); // (its default: no longer changed)
+void                            tunableReset(int id);
+void                            tunablesResetAll();
+[[nodiscard]] cvar_t&           tunablesShowChangedCvar(); // vr_tunables_show_changed: only the ones off their defaults
 #endif
 
 } // namespace qvr

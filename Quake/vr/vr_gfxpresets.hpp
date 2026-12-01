@@ -33,9 +33,9 @@ namespace qvr::gfxpresets
 // The machinery's state for the graphics table (Classic Quake, tests).
 [[nodiscard]] presetcore::Kind& kind();
 
-inline constexpr int levelCount = 5; // Off, Low, Medium, High, Ultra
-inline constexpr int levelHigh = 3;  // the shipped defaults
-inline constexpr int levelMine = 5;  // vr_graphics_preset's My Settings
+inline constexpr int levelCount      = 5; // Off, Low, Medium, High, Ultra
+inline constexpr int levelHigh       = 3; // the shipped defaults
+inline constexpr int levelMine       = 5; // vr_graphics_preset's My Settings
 inline constexpr int levelStandalone = 6; // vr_graphics_preset's Standalone
 
 void init();

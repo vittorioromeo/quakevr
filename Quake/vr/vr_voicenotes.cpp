@@ -67,47 +67,47 @@ namespace qvr::voicenotes
 namespace
 {
 
-constexpr int wantedRate = 16000;      // Whisper's own rate
-constexpr double maxSeconds = 180.0;   // a note longer than this is cut there
-constexpr float mouthReach = 0.30f;    // metres from the mouth that count as "at the mouth"
-constexpr double minSeconds = 0.8;     // a shorter note is taken for an accidental press, and dropped
+constexpr int    wantedRate = 16000; // Whisper's own rate
+constexpr double maxSeconds = 180.0; // a note longer than this is cut there
+constexpr float  mouthReach = 0.30f; // metres from the mouth that count as "at the mouth"
+constexpr double minSeconds = 0.8;   // a shorter note is taken for an accidental press, and dropped
 
-SDL_AudioDeviceID device = 0;
-int rate = wantedRate;
-bool audioInit = false;
-bool recording = false;
-bool byButton = false;
-double startTime = 0.0;
+SDL_AudioDeviceID   device    = 0;
+int                 rate      = wantedRate;
+bool                audioInit = false;
+bool                recording = false;
+bool                byButton  = false;
+double              startTime = 0.0;
 za::Vector<za::I16> samples;
-za::String baseName;                 // notes/<map>_<date>_<time>, without the extension
+za::String          baseName; // notes/<map>_<date>_<time>, without the extension
 
-SDL_AudioDeviceID meter = 0;          // the level meter's own capture device (wantMicLevel)
-int meterRate = wantedRate;
-double meterUntil = 0.0;              // realtime it closes at, unless wanted again
-double meterRetryAt = 0.0;            // no microphone: realtime to try again at
-double meterLastSamples = 0.0;
-float meterLevel = 0.f;
+SDL_AudioDeviceID meter            = 0; // the level meter's own capture device (wantMicLevel)
+int               meterRate        = wantedRate;
+double            meterUntil       = 0.0; // realtime it closes at, unless wanted again
+double            meterRetryAt     = 0.0; // no microphone: realtime to try again at
+double            meterLastSamples = 0.0;
+float             meterLevel       = 0.f;
 // Opening and closing a capture device takes the audio driver 15-25 ms (WASAPI): done on a worker, never the frame's
 // thread (archive/PERF_1_1.md: a hitch each time smoke came near the mouth after the meter had closed).
 struct MeterOpened
 {
-    SDL_AudioDeviceID id = 0;
-    int rate = wantedRate;
+    SDL_AudioDeviceID id   = 0;
+    int               rate = wantedRate;
 };
 jobs::Future<MeterOpened> meterOpening; // (valid while the meter's device is being opened)
-jobs::Future<bool> meterClosing;        // (the last close, on a worker)
-constexpr double meterLinger = 10.0;  // seconds open after the last want (no opening and closing as a gun comes and goes)
-constexpr double meterRetry = 30.0;   // seconds between tries with no microphone
-constexpr double meterStale = 0.25;   // seconds with no samples: the level is 0 (the device went away)
-constexpr float meterSmooth = 0.06f;  // seconds, the level's smoothing
+jobs::Future<bool>        meterClosing; // (the last close, on a worker)
+constexpr double meterLinger = 10.0; // seconds open after the last want (no opening and closing as a gun comes and goes)
+constexpr double meterRetry  = 30.0;  // seconds between tries with no microphone
+constexpr double meterStale  = 0.25;  // seconds with no samples: the level is 0 (the device went away)
+constexpr float  meterSmooth = 0.06f; // seconds, the level's smoothing
 
 [[nodiscard]] bool ensureAudio(bool quiet = false)
 {
-    if(!audioInit)
+    if (!audioInit)
     {
-        if(SDL_InitSubSystem(SDL_INIT_AUDIO) < 0)
+        if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0)
         {
-            if(!quiet)
+            if (!quiet)
             {
                 Con_Printf("VR notes: no audio (%s)\n", SDL_GetError());
             }
@@ -122,20 +122,20 @@ constexpr float meterSmooth = 0.06f;  // seconds, the level's smoothing
 [[nodiscard]] const char* deviceName(bool quiet = false)
 {
     const char* wanted = vr_note_device.string;
-    if(!wanted || !wanted[0])
+    if (!wanted || !wanted[0])
     {
         return nullptr;
     }
     const int count = SDL_GetNumAudioDevices(1);
-    for(int i = 0; i < count; i++)
+    for (int i = 0; i < count; i++)
     {
         const char* name = SDL_GetAudioDeviceName(i, 1);
-        if(name && q_strcasestr(name, wanted))
+        if (name && q_strcasestr(name, wanted))
         {
             return name;
         }
     }
-    if(!quiet)
+    if (!quiet)
     {
         Con_Printf("VR notes: no microphone named like \"%s\"; using the default (vr_note_devices lists them)\n", wanted);
     }
@@ -144,7 +144,7 @@ constexpr float meterSmooth = 0.06f;  // seconds, the level's smoothing
 
 void writeLE(FILE* f, za::U32 v, int bytes)
 {
-    for(int i = 0; i < bytes; i++)
+    for (int i = 0; i < bytes; i++)
     {
         fputc(static_cast<int>((v >> (8 * i)) & 0xff), f);
     }
@@ -154,7 +154,7 @@ void writeLE(FILE* f, za::U32 v, int bytes)
 [[nodiscard]] bool writeWav(const za::String& path, const za::Vector<za::I16>& samples, int rate)
 {
     FILE* f = fopen(path.cStr(), "wb");
-    if(!f)
+    if (!f)
     {
         return false;
     }
@@ -185,9 +185,9 @@ void writeLE(FILE* f, za::U32 v, int bytes)
 
 struct PendingFile
 {
-    za::String path;    // the file's (full) path
-    za::String name;    // the screenshot's name in the game folder (VR_ScreenshotPending), or empty
-    za::String saved;   // printed when it is written (empty: nothing)
+    za::String         path;  // the file's (full) path
+    za::String         name;  // the screenshot's name in the game folder (VR_ScreenshotPending), or empty
+    za::String         saved; // printed when it is written (empty: nothing)
     jobs::Future<bool> done;
 };
 za::Vector<PendingFile> pendingFiles;
@@ -195,19 +195,19 @@ za::Vector<PendingFile> pendingFiles;
 // The files written since: their messages (or their failures). wait: every one, written or not yet.
 void pollFiles(bool wait)
 {
-    for(auto it = pendingFiles.begin(); it != pendingFiles.end();)
+    for (auto it = pendingFiles.begin(); it != pendingFiles.end();)
     {
-        if(!wait && !it->done.ready())
+        if (!wait && !it->done.ready())
         {
             ++it;
             continue;
         }
         const bool ok = it->done.get();
-        if(!ok)
+        if (!ok)
         {
             Con_Printf("Couldn't write %s\n", it->path.cStr());
         }
-        else if(!it->saved.empty())
+        else if (!it->saved.empty())
         {
             Con_Printf("%s", it->saved.cStr());
         }
@@ -219,7 +219,8 @@ void pollFiles(bool wait)
 [[nodiscard]] za::String partPath(const za::String& path)
 {
     const za::SizeT slash = path.findLastOf("/\\");
-    return slash == za::StringView::nPos ? "~" + path : path.substrByPosLen(0, slash + 1) + "~" + path.substrByPosLen(slash + 1);
+    return slash == za::StringView::nPos ? "~" + path
+                                         : path.substrByPosLen(0, slash + 1) + "~" + path.substrByPosLen(slash + 1);
 }
 
 // write(temporary path) on the pool, then the file renamed to path.
@@ -228,20 +229,19 @@ void saveFile(const za::String& path, const za::String& name, const za::String& 
 {
     pollFiles(false);
     PendingFile f;
-    f.path = path;
-    f.name = name;
+    f.path  = path;
+    f.name  = name;
     f.saved = saved;
-    f.done = jobs::async(
-        [path, write = ZA_FORWARD(write)]() mutable
+    f.done  = jobs::async([path, write = ZA_FORWARD(write)]() mutable
+    {
+        const za::String part = partPath(path);
+        if (!write(part))
         {
-            const za::String part = partPath(path);
-            if(!write(part))
-            {
-                remove(part.cStr()); // (<stdio.h>'s)
-                return false;
-            }
-            return rename(part.cStr(), path.cStr()) == 0; // (<stdio.h>'s)
-        });
+            remove(part.cStr()); // (<stdio.h>'s)
+            return false;
+        }
+        return rename(part.cStr(), path.cStr()) == 0; // (<stdio.h>'s)
+    });
     pendingFiles.pushBack(ZA_MOVE(f));
 }
 
@@ -253,7 +253,7 @@ void saveFile(const za::String& path, const za::String& name, const za::String& 
 [[nodiscard]] bool writeText(const za::String& path, const za::String& text)
 {
     FILE* f = fopen(path.cStr(), "wb");
-    if(!f)
+    if (!f)
     {
         return false;
     }
@@ -273,9 +273,9 @@ void saveFile(const za::String& path, const za::String& name, const za::String& 
 // (_log.txt) and the frame times (_frames.csv). Gathered here, written on the pool.
 void saveContext(const za::String& base, const za::String& when)
 {
-    const entity_t& player = cl_entities[cl.viewentity];
-    const hands::State& s = hands::current();
-    za::String text;
+    const entity_t&     player = cl_entities[cl.viewentity];
+    const hands::State& s      = hands::current();
+    za::String          text;
     text += va("time: %s\n", when.cStr());
     text += va("map: %s (%s)\n", cl.mapname, cl.levelname);
     text += va("game time: %.1f s\n", cl.time);
@@ -283,18 +283,23 @@ void saveContext(const za::String& base, const za::String& when)
     text += va("view: pitch %.0f yaw %.0f\n", s.headAngles.x, s.headAngles.y);
     text += va("health: %d  armour: %d  ammo: %d\n", cl.stats[STAT_HEALTH], cl.stats[STAT_ARMOR], cl.stats[STAT_AMMO]);
     text += va("main weapon: %d, %s\n", cl.stats[protocol::STAT_QVR_WEAPON], modelName(cl.stats[STAT_WEAPON]));
-    text += va("off weapon: %d, %s\n", cl.stats[protocol::STAT_QVR_WEAPON2],
-        modelName(cl.stats[protocol::STAT_QVR_WEAPONMODEL2]));
-    text += va("skill: %.0f  graphics preset: %s  vr: %s\n", Cvar_VariableValue("skill"), gfxpresets::stateName(),
-        vrActive() ? "on" : "off");
+    text += va("off weapon: %d, %s\n",
+               cl.stats[protocol::STAT_QVR_WEAPON2],
+               modelName(cl.stats[protocol::STAT_QVR_WEAPONMODEL2]));
+    text += va("skill: %.0f  graphics preset: %s  vr: %s\n",
+               Cvar_VariableValue("skill"),
+               gfxpresets::stateName(),
+               vrActive() ? "on" : "off");
     notectx::describe(text);
 
     const za::String name = fileOf(base);
-    za::String summary;
-    if(motion::saveReplay(base + "_replay.csv", base + "_entities.csv", summary))
+    za::String       summary;
+    if (motion::saveReplay(base + "_replay.csv", base + "_entities.csv", summary))
     {
-        text += va("replay: %s_replay.csv (%s; vr_motion_play plays it), entities: %s_entities.csv\n", name.cStr(),
-            summary.cStr(), name.cStr());
+        text += va("replay: %s_replay.csv (%s; vr_motion_play plays it), entities: %s_entities.csv\n",
+                   name.cStr(),
+                   summary.cStr(),
+                   name.cStr());
     }
     else
     {
@@ -305,14 +310,16 @@ void saveContext(const za::String& base, const za::String& when)
     text += va("frame times: %s_frames.csv (%s)\n", name.cStr(), notectx::frameSummary(logs).cStr());
 
     saveFile(base + ".txt", {}, {}, [text](const za::String& part) { return writeText(part, text); });
-    saveFile(base + "_log.txt", {}, {},
-        [console = notectx::Logs{logs.noteAt, ZA_MOVE(logs.console), {}}](const za::String& part) {
-            return notectx::writeConsole(part, console);
-        });
-    saveFile(base + "_frames.csv", {}, {},
-        [frames = notectx::Logs{logs.noteAt, {}, ZA_MOVE(logs.frames)}](const za::String& part) {
-            return notectx::writeFrames(part, frames);
-        });
+    saveFile(base + "_log.txt",
+             {},
+             {},
+             [console = notectx::Logs{logs.noteAt, ZA_MOVE(logs.console), {}}](const za::String& part)
+    { return notectx::writeConsole(part, console); });
+    saveFile(base + "_frames.csv",
+             {},
+             {},
+             [frames = notectx::Logs{logs.noteAt, {}, ZA_MOVE(logs.frames)}](const za::String& part)
+    { return notectx::writeFrames(part, frames); });
 }
 
 // A note dropped (too short): its context and sidecars too, once written.
@@ -320,7 +327,7 @@ void dropContext(const za::String& base)
 {
     pollFiles(true);
     motion::finishReplays();
-    for(const char* suffix : {".txt", "_replay.csv", "_entities.csv", "_log.txt", "_frames.csv"})
+    for (const char* suffix : {".txt", "_replay.csv", "_entities.csv", "_log.txt", "_frames.csv"})
     {
         remove((base + suffix).cStr()); // (<stdio.h>'s)
     }
@@ -330,7 +337,7 @@ void dropContext(const za::String& base)
 void newBase(za::String& when)
 {
     const time_t now = time(nullptr);
-    char stamp[64];
+    char         stamp[64];
     strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", localtime(&now));
     const za::String dir = za::String{com_gamedir} + "/notes";
     Sys_mkdir(dir.cStr());
@@ -344,20 +351,20 @@ void settleMeterJobs();
 
 void start(bool fromButton)
 {
-    if(recording || !ensureAudio())
+    if (recording || !ensureAudio())
     {
         return;
     }
     settleMeterJobs(); // (the meter's device opening or closing on a worker: done first)
 
     SDL_AudioSpec want{}, have{};
-    want.freq = wantedRate;
-    want.format = AUDIO_S16SYS;
-    want.channels = 1;
-    want.samples = 1024;
+    want.freq        = wantedRate;
+    want.format      = AUDIO_S16SYS;
+    want.channels    = 1;
+    want.samples     = 1024;
     const char* name = deviceName();
-    device = SDL_OpenAudioDevice(name, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
-    if(!device)
+    device           = SDL_OpenAudioDevice(name, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+    if (!device)
     {
         Con_Printf("VR notes: can't open the microphone (%s)\n", SDL_GetError());
         return;
@@ -372,7 +379,7 @@ void start(bool fromButton)
     takes::voiceNote(baseName.cStr()); // (a take running: its time kept in the take, vr_takes.cpp)
 
     recording = true;
-    byButton = fromButton;
+    byButton  = fromButton;
     startTime = realtime;
     Cbuf_InsertText("screenshot\n"); // (next: a test script's commands wait behind it; its PNG saved on the pool)
     haptics::pulse(HAND_OFF, 0.08f, 0.6f, 120.f);
@@ -381,12 +388,12 @@ void start(bool fromButton)
 
 void take()
 {
-    if(!device)
+    if (!device)
     {
         return;
     }
     za::I16 buffer[4096];
-    for(Uint32 got; (got = SDL_DequeueAudio(device, buffer, sizeof(buffer))) > 0;)
+    for (Uint32 got; (got = SDL_DequeueAudio(device, buffer, sizeof(buffer))) > 0;)
     {
         samples.emplaceBackRange(buffer, got / sizeof(za::I16));
     }
@@ -394,17 +401,17 @@ void take()
 
 void stop()
 {
-    if(!recording)
+    if (!recording)
     {
         return;
     }
     take();
     SDL_CloseAudioDevice(device);
-    device = 0;
+    device    = 0;
     recording = false;
 
     const double seconds = static_cast<double>(samples.size()) / rate;
-    if(seconds < minSeconds)
+    if (seconds < minSeconds)
     {
         dropContext(baseName);
         Con_Printf("VR notes: too short, dropped\n");
@@ -412,8 +419,10 @@ void stop()
         return;
     }
     // Saved on the pool (a 3-minute note is 5.8 MB): its message when written (pollFiles).
-    saveFile(baseName + ".wav", {}, va("VR notes: saved %s.wav (%.1f s)\n", baseName.cStr(), seconds),
-        [take = ZA_MOVE(samples), rate = rate](const za::String& part) { return writeWav(part, take, rate); });
+    saveFile(baseName + ".wav",
+             {},
+             va("VR notes: saved %s.wav (%.1f s)\n", baseName.cStr(), seconds),
+             [take = ZA_MOVE(samples), rate = rate](const za::String& part) { return writeWav(part, take, rate); });
     samples = {};
     haptics::pulse(HAND_OFF, 0.05f, 0.5f, 120.f);
 }
@@ -428,18 +437,18 @@ void stop()
 // The meter's device, opened by wantMicLevel's worker, taken in once it is open.
 void takeOpenedMeter()
 {
-    if(!meterOpening.ready())
+    if (!meterOpening.ready())
     {
         return;
     }
     const MeterOpened opened = meterOpening.get();
-    if(opened.id)
+    if (opened.id)
     {
-        meter = opened.id;
-        meterRate = opened.rate;
+        meter            = opened.id;
+        meterRate        = opened.rate;
         meterLastSamples = realtime;
     }
-    if(vr_debug_gunfx.value != 0.f)
+    if (vr_debug_gunfx.value != 0.f)
     {
         Con_Printf("gunfx mic meter %s (rate %d)\n", opened.id ? "open" : "not opened", opened.rate);
     }
@@ -455,25 +464,24 @@ void settleMeterJobs()
 
 void closeMeter(bool wait = false)
 {
-    if(wait)
+    if (wait)
     {
         settleMeterJobs();
     }
-    if(meter)
+    if (meter)
     {
         const SDL_AudioDeviceID id = meter;
-        if(wait)
+        if (wait)
         {
             SDL_CloseAudioDevice(id);
         }
         else
         {
-            meterClosing = jobs::async(
-                [id]()
-                {
-                    SDL_CloseAudioDevice(id);
-                    return true;
-                });
+            meterClosing = jobs::async([id]()
+            {
+                SDL_CloseAudioDevice(id);
+                return true;
+            });
         }
         meter = 0;
     }
@@ -484,34 +492,34 @@ void closeMeter(bool wait = false)
 void meterFrame()
 {
     takeOpenedMeter();
-    if(meter && realtime > meterUntil)
+    if (meter && realtime > meterUntil)
     {
         closeMeter();
     }
-    if(!meter)
+    if (!meter)
     {
         return;
     }
     za::I16 buffer[2048];
-    double sum = 0.0;
-    int count = 0;
-    for(Uint32 got; (got = SDL_DequeueAudio(meter, buffer, sizeof(buffer))) > 0;)
+    double  sum   = 0.0;
+    int     count = 0;
+    for (Uint32 got; (got = SDL_DequeueAudio(meter, buffer, sizeof(buffer))) > 0;)
     {
         const int n = static_cast<int>(got / sizeof(za::I16));
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             sum += static_cast<double>(buffer[i]) * static_cast<double>(buffer[i]);
         }
         count += n;
     }
-    if(count > 0)
+    if (count > 0)
     {
-        const float rms = static_cast<float>(ZA_MATH_SQRT(sum / count) / 32768.0);
+        const float rms     = static_cast<float>(ZA_MATH_SQRT(sum / count) / 32768.0);
         const float seconds = static_cast<float>(count) / static_cast<float>(meterRate);
         meterLevel += (rms - meterLevel) * (1.f - za::exp(-seconds / meterSmooth));
         meterLastSamples = realtime;
     }
-    else if(realtime - meterLastSamples > meterStale)
+    else if (realtime - meterLastSamples > meterStale)
     {
         meterLevel = 0.f;
     }
@@ -520,19 +528,19 @@ void meterFrame()
 // vr_debug_mic_level: the level, floating low in the view (above the notes' REC).
 void meterDebug()
 {
-    if(vr_debug_mic_level.value == 0.f)
+    if (vr_debug_mic_level.value == 0.f)
     {
         return;
     }
     wantMicLevel();
     const hands::State& s = hands::current();
-    if(s.valid)
+    if (s.valid)
     {
         char text[48];
         q_snprintf(text, sizeof(text), "MIC %.3f / %.3f", micLevel(), vr_smoke_blow_threshold.value);
-        const float m2u = units::metresToUnits();
+        const float     m2u = units::metresToUnits();
         const glm::vec3 fwd = hands::forward(glm::vec3{0.f, s.headAngles.y, 0.f});
-        const glm::vec3 at = s.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.2f * m2u};
+        const glm::vec3 at  = s.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.2f * m2u};
         text3d::queue(text, at, glm::vec3{0.f, s.headAngles.y, 0.f}, text3d::Align::Centre, 0.07f);
     }
 }
@@ -544,7 +552,7 @@ void noteDown_f()
 
 void noteUp_f()
 {
-    if(!byButton)
+    if (!byButton)
     {
         stop();
     }
@@ -552,13 +560,13 @@ void noteUp_f()
 
 void devices_f()
 {
-    if(!ensureAudio())
+    if (!ensureAudio())
     {
         return;
     }
     const int count = SDL_GetNumAudioDevices(1);
     Con_Printf("%d microphone%s:\n", count, count == 1 ? "" : "s");
-    for(int i = 0; i < count; i++)
+    for (int i = 0; i < count; i++)
     {
         Con_Printf("  %s\n", SDL_GetAudioDeviceName(i, 1));
     }
@@ -568,7 +576,7 @@ void devices_f()
 // vr_note_context: a note's context and sidecars saved now, without a sound (tests; the Debug menu): notes/<name>.txt ...
 void context_f()
 {
-    if(recording)
+    if (recording)
     {
         Con_Printf("vr_note_context: a note is being recorded\n");
         return;
@@ -605,13 +613,13 @@ void frame()
     pollFiles(false);
     meterDebug();
     meterFrame();
-    if(!recording)
+    if (!recording)
     {
         return;
     }
     take();
     const double seconds = realtime - startTime;
-    if(seconds > maxSeconds)
+    if (seconds > maxSeconds)
     {
         stop();
         return;
@@ -619,29 +627,29 @@ void frame()
 
     // "REC 0:12", small and low in the view (the hand is at the mouth, right before the eyes).
     const hands::State& s = hands::current();
-    if(s.valid)
+    if (s.valid)
     {
         char text[32];
         q_snprintf(text, sizeof(text), "REC %d:%02d", static_cast<int>(seconds) / 60, static_cast<int>(seconds) % 60);
-        const float m2u = units::metresToUnits();
+        const float     m2u = units::metresToUnits();
         const glm::vec3 fwd = hands::forward(glm::vec3{0.f, s.headAngles.y, 0.f});
-        const glm::vec3 at = s.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.28f * m2u};
+        const glm::vec3 at  = s.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.28f * m2u};
         text3d::queue(text, at, glm::vec3{0.f, s.headAngles.y, 0.f}, text3d::Align::Centre, 0.07f);
     }
 }
 
 bool offhandButton(bool pressed)
 {
-    if(!vr_notes.value || key_dest != key_game)
+    if (!vr_notes.value || key_dest != key_game)
     {
         return false;
     }
-    if(pressed && !recording && offhandAtMouth())
+    if (pressed && !recording && offhandAtMouth())
     {
         start(true);
         return recording;
     }
-    if(!pressed && recording && byButton)
+    if (!pressed && recording && byButton)
     {
         stop();
         return true;
@@ -651,44 +659,42 @@ bool offhandButton(bool pressed)
 
 void wantMicLevel()
 {
-    if(vr_test_mic_level.value >= 0.f)
+    if (vr_test_mic_level.value >= 0.f)
     {
         return; // (a fake level: no microphone)
     }
     meterUntil = realtime + meterLinger;
     takeOpenedMeter();
     // (one device opened or closed at a time: SDL's device table is not guarded between threads)
-    if(meter || meterOpening.valid() || (meterClosing.valid() && !meterClosing.ready()) || realtime < meterRetryAt ||
+    if (meter || meterOpening.valid() || (meterClosing.valid() && !meterClosing.ready()) || realtime < meterRetryAt ||
         voicechat::deviceBusy())
     {
         return;
     }
     meterRetryAt = realtime + meterRetry;
-    if(!ensureAudio(true))
+    if (!ensureAudio(true))
     {
         return;
     }
     const char* named = deviceName(true);
-    meterOpening = jobs::async(
-        [name = za::String{named ? named : ""}]()
+    meterOpening      = jobs::async([name = za::String{named ? named : ""}]()
+    {
+        // (WASAPI's device objects are COM's: this worker joins the multithreaded apartment, once, and stays in it)
+        qvr::plat::comInitThread();
+        SDL_AudioSpec want{}, have{};
+        want.freq     = wantedRate;
+        want.format   = AUDIO_S16SYS;
+        want.channels = 1;
+        want.samples  = 256; // (16 ms: the level follows the breath)
+        MeterOpened opened;
+        opened.id = SDL_OpenAudioDevice(name.empty() ? nullptr : name.cStr(), 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+        if (opened.id)
         {
-            // (WASAPI's device objects are COM's: this worker joins the multithreaded apartment, once, and stays in it)
-            qvr::plat::comInitThread();
-            SDL_AudioSpec want{}, have{};
-            want.freq = wantedRate;
-            want.format = AUDIO_S16SYS;
-            want.channels = 1;
-            want.samples = 256; // (16 ms: the level follows the breath)
-            MeterOpened opened;
-            opened.id = SDL_OpenAudioDevice(name.empty() ? nullptr : name.cStr(), 1, &want, &have,
-                SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
-            if(opened.id)
-            {
-                opened.rate = have.freq;
-                SDL_PauseAudioDevice(opened.id, 0);
-            }
-            return opened;
-        });
+            opened.rate = have.freq;
+            SDL_PauseAudioDevice(opened.id, 0);
+        }
+        return opened;
+    });
 }
 
 const char* microphone(bool quiet)
@@ -709,7 +715,7 @@ float micLevel()
 bool mouth(glm::vec3& at, glm::vec3& facing)
 {
     const hands::State& s = hands::current();
-    if(!s.valid)
+    if (!s.valid)
     {
         return false;
     }
@@ -736,17 +742,19 @@ void finishWrites()
 extern "C" int VR_ScreenshotWrite(const char* name, unsigned char* rgb, int width, int height)
 {
     using namespace qvr::voicenotes;
-    if(!qvr::jobs::pool())
+    if (!qvr::jobs::pool())
     {
         return 0; // (written as before, on this thread)
     }
-    saveFile(za::String{com_gamedir} + "/" + name, name, {},
-        [rgb, width, height](const za::String& part)
-        {
-            const bool ok = Image_WritePNGPath(part.cStr(), rgb, width, height, 24, false);
-            VR_HeapFree(rgb);
-            return ok != 0;
-        });
+    saveFile(za::String{com_gamedir} + "/" + name,
+             name,
+             {},
+             [rgb, width, height](const za::String& part)
+    {
+        const bool ok = Image_WritePNGPath(part.cStr(), rgb, width, height, 24, false);
+        VR_HeapFree(rgb);
+        return ok != 0;
+    });
     return 1;
 }
 
@@ -754,9 +762,9 @@ extern "C" int VR_ScreenshotPending(const char* name)
 {
     using namespace qvr::voicenotes;
     pollFiles(false);
-    for(const PendingFile& f : pendingFiles)
+    for (const PendingFile& f : pendingFiles)
     {
-        if(f.name == name)
+        if (f.name == name)
         {
             return 1;
         }

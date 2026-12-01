@@ -1,20 +1,21 @@
-// vr_ladders.hpp -- climbable ladders the toolgun makes (docs/vr-port/TOOLGUN.md, "Ladders"; his ask 2026-12-01: "A way to
-// spawn climbable ladders from the toolgun would be nice. The ladder in vrtutorial is a good example."). A ladder is two
-// rails and rungs between them, of wood or metal, its length, width, rung spacing, rail and rung thickness the spawn
-// panel's (Spawn > Props > Ropes > Settings > Ladder), placed against the wall aimed at (its foot on the floor under the
-// aim) or standing where the ghost stands.
+// vr_ladders.hpp -- climbable ladders the toolgun makes (docs/vr-port/TOOLGUN.md, "Ladders"; his ask 2026-12-01: "A way
+// to spawn climbable ladders from the toolgun would be nice. The ladder in vrtutorial is a good example."). A ladder is
+// two rails and rungs between them, of wood or metal, its length, width, rung spacing, rail and rung thickness the
+// spawn panel's (Spawn > Props > Ropes > Settings > Ladder), placed against the wall aimed at (its foot on the floor
+// under the aim) or standing where the ghost stands.
 //
 // It is climbed as vrtutorial's ladder is (whose rungs are brushes): its rails and rungs are runtime brushes
 // (vr_brushes.cpp: the map's own kind of geometry), so a headset's hands take its rungs as ledges and the flat ladder
 // (vr_climb.cpp flatLadder) climbs it, on the same code as every rung ladder. The brushes are what is seen (laddertex):
-// drawn as the world, lit by their baked light, with id1's dark wood or grimy metal (texture() below), the world's relief
-// and parallax, the texture laid along each rail, rung and bracket. While the physgun moves it (and if its texture could
-// not be loaded), the brushes are hidden (alpha 1/254: still sent, so a client's own moves meet them) and it is drawn as
-// the climbing poles are (gfx::drawTube) where its entity is: `vr_ladder`, SOLID_NOT, its box the ladder's (the toolgun
-// aims at it, its permanent label over it). Its settings are fields a save keeps (rope_length its length, rope_slack its width, rope_segments its rung
-// spacing, rope_thickness its rails', rope_mass its rungs', rope_style 1 metal, rope_pinned 1 on a wall: its brackets);
-// its brushes are made from it the frame after (and again once it has stood still after the physgun moved it), each in
-// group `groupBase` + its entity's number (a save's brush lines keep it). Listen server only, as the runtime brushes.
+// drawn as the world, lit by their baked light, with id1's dark wood or grimy metal (texture() below), the world's
+// relief and parallax, the texture laid along each rail, rung and bracket. While the physgun moves it (and if its
+// texture could not be loaded), the brushes are hidden (alpha 1/254: still sent, so a client's own moves meet them) and
+// it is drawn as the climbing poles are (gfx::drawTube) where its entity is: `vr_ladder`, SOLID_NOT, its box the
+// ladder's (the toolgun aims at it, its permanent label over it). Its settings are fields a save keeps (rope_length its
+// length, rope_slack its width, rope_segments its rung spacing, rope_thickness its rails', rope_mass its rungs',
+// rope_style 1 metal, rope_pinned 1 on a wall: its brackets); its brushes are made from it the frame after (and again
+// once it has stood still after the physgun moved it), each in group `groupBase` + its entity's number (a save's brush
+// lines keep it). Listen server only, as the runtime brushes.
 #pragma once
 
 #include <glm/vec3.hpp>
@@ -28,17 +29,17 @@ namespace qvr::ladders
 {
 
 constexpr const char* className = "vr_ladder";
-constexpr int groupBase = 1 << 20; // a ladder's brushes' group: this + its entity's number
+constexpr int         groupBase = 1 << 20; // a ladder's brushes' group: this + its entity's number
 
 struct Params
 {
-    float length{128.f};  // units: the rails' height
-    float width{24.f};    // units between the rails (the rungs' length)
-    float spacing{20.f};  // units from rung to rung (the first 0.8 of it over the foot, as vrtutorial's)
-    float rail{3.f};      // units across a rail
-    float rung{3.f};      // units across a rung
-    bool metal{false};    // else wood
-    bool wall{false};     // against a wall (brackets drawn to it)
+    float length{128.f}; // units: the rails' height
+    float width{24.f};   // units between the rails (the rungs' length)
+    float spacing{20.f}; // units from rung to rung (the first 0.8 of it over the foot, as vrtutorial's)
+    float rail{3.f};     // units across a rail
+    float rung{3.f};     // units across a rung
+    bool  metal{false};  // else wood
+    bool  wall{false};   // against a wall (brackets drawn to it)
 };
 
 [[nodiscard]] bool isClass(const char* classname);
@@ -49,14 +50,14 @@ struct Params
 [[nodiscard]] int rungCount(const Params& p);
 [[nodiscard]] int brushesWanted(const Params& p); // its rails, rungs and (on a wall) its four brackets
 // Where a ladder goes for an aim meeting a surface at `point`, its normal `normal`: a wall (not a floor or a ceiling):
-// its back on the wall, facing out of it, its foot on the floor under the point (`wall` true); else standing at the point
-// facing `facingYaw`. The server's VM current.
+// its back on the wall, facing out of it, its foot on the floor under the point (`wall` true); else standing at the
+// point facing `facingYaw`. The server's VM current.
 void placeAt(const glm::vec3& point, const glm::vec3& normal, float facingYaw, glm::vec3& foot, float& yaw, bool& wall);
 // Made (its entity now, its brushes the next frame); null without Quake VR's progs. The server's VM current.
 edict_t* make(const glm::vec3& foot, float yaw, const Params& p);
 // The keys a permanent entry keeps of it (besides classname, origin and angles), and one made from such keys (`get`: a
 // key's value, null if absent). The server's VM current.
-void keysOf(edict_t* e, za::FunctionRef<void(const char* key, const char* value)> f);
+void     keysOf(edict_t* e, za::FunctionRef<void(const char* key, const char* value)> f);
 edict_t* makeFromKeys(za::FunctionRef<const char*(const char* key)> get);
 // The ladder whose rail or rung brush entity `num` is (0: none).
 [[nodiscard]] int ofBrushEntity(int num);

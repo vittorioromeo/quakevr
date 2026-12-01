@@ -32,12 +32,17 @@ namespace qvr::brushbake
 struct Options
 {
     const char* classname{"func_qvr_brushbake"};
-    bool entitiesIn{false};
+    bool        entitiesIn{false};
     const char* sourceEntities{nullptr}; // the loaded map's effective entities (including external .ent overrides)
-    int fakeLight{-1};
+    int         fakeLight{-1};
 };
-bool augment(const unsigned char* data, za::SizeT size, za::Vector<unsigned char>& out, za::String& entities, za::String& notes,
-    za::String& error, const Options& options = Options{});
+bool augment(const unsigned char*       data,
+             za::SizeT                  size,
+             za::Vector<unsigned char>& out,
+             za::String&                entities,
+             za::String&                notes,
+             za::String&                error,
+             const Options&             options = Options{});
 
 // Brush `b`'s light as light.exe baked it in the client's world (see above): its faces' maps and texels in its
 // rectangle; false if the world has none for it (or it has another number of faces than `faces`).

@@ -70,7 +70,7 @@ namespace
 
 struct Preset
 {
-    float value;
+    float       value;
     const char* name;
 };
 
@@ -79,8 +79,8 @@ struct Option
     const char* key;   // vr_setup_option <key>
     const char* label; // in the message
     const char* cvar;
-    Preset presets[4];
-    int count;
+    Preset      presets[4];
+    int         count;
     // The headset's only (the controllers' turning, sticks and grip, the wrist gadget, the worn flashlight's side, the
     // standing or seated body, the world's scale): nothing on the flat screen reads it. In flatscreen play its button
     // changes nothing and its screen says "VR only", greyed (option_f, drawOptionScreens; his ask 2026-11-25).
@@ -121,7 +121,7 @@ int greyedScreensDrawn = 0; // seat-shared: a diagnostic count (vr_setup_option 
 // The option's cvar as the settings are now (Classic Quake's is a state of three presets, not a saved setting).
 void syncOption(const Option& o)
 {
-    if(!ZA_STRCMP(o.key, "classic"))
+    if (!ZA_STRCMP(o.key, "classic"))
     {
         gameplaypresets::syncClassic();
     }
@@ -129,9 +129,9 @@ void syncOption(const Option& o)
 
 [[nodiscard]] const Option* findOption(const char* key)
 {
-    for(const Option& o : options)
+    for (const Option& o : options)
     {
-        if(!q_strcasecmp(o.key, key))
+        if (!q_strcasecmp(o.key, key))
         {
             return &o;
         }
@@ -142,9 +142,9 @@ void syncOption(const Option& o)
 // The preset the setting is on (-1: none of them, a value set elsewhere).
 [[nodiscard]] int currentPreset(const Option& o, const cvar_t& var)
 {
-    for(int i = 0; i < o.count; i++)
+    for (int i = 0; i < o.count; i++)
     {
-        if(za::fabs(var.value - o.presets[i].value) < 0.001f)
+        if (za::fabs(var.value - o.presets[i].value) < 0.001f)
         {
             return i;
         }
@@ -154,58 +154,65 @@ void syncOption(const Option& o)
 
 void option_f()
 {
-    if(Cmd_Argc() < 2 || !q_strcasecmp(Cmd_Argv(1), "list"))
+    if (Cmd_Argc() < 2 || !q_strcasecmp(Cmd_Argv(1), "list"))
     {
-        Con_Printf("vr_setup_option <key> [preset]: steps a setting to its next preset (or to preset 0..n-1), prints it and "
-                   "saves the config (the calibration room's buttons)\n");
-        for(const Option& o : options)
+        Con_Printf(
+            "vr_setup_option <key> [preset]: steps a setting to its next preset (or to preset 0..n-1), prints it and "
+            "saves the config (the calibration room's buttons)\n");
+        for (const Option& o : options)
         {
             syncOption(o);
             const cvar_t* var = Cvar_FindVar(o.cvar);
-            const int at = var ? currentPreset(o, *var) : -1;
-            Con_Printf("  %-10s %s (%s %s): %s%s\n", o.key, o.label, o.cvar, var ? var->string : "?",
-                at >= 0 ? o.presets[at].name : "custom", o.vrOnly ? " [VR only]" : "");
+            const int     at  = var ? currentPreset(o, *var) : -1;
+            Con_Printf("  %-10s %s (%s %s): %s%s\n",
+                       o.key,
+                       o.label,
+                       o.cvar,
+                       var ? var->string : "?",
+                       at >= 0 ? o.presets[at].name : "custom",
+                       o.vrOnly ? " [VR only]" : "");
         }
-        Con_Printf("vr_setup_option: flatscreen play %d, VR-only screens greyed last frame %d\n", flatplay::active() ? 1 : 0,
-            greyedScreensDrawn);
+        Con_Printf("vr_setup_option: flatscreen play %d, VR-only screens greyed last frame %d\n",
+                   flatplay::active() ? 1 : 0,
+                   greyedScreensDrawn);
         return;
     }
-    const Option* o = findOption(Cmd_Argv(1));
-    cvar_t* var = o ? Cvar_FindVar(o->cvar) : nullptr;
-    if(!o || !var)
+    const Option* o   = findOption(Cmd_Argv(1));
+    cvar_t*       var = o ? Cvar_FindVar(o->cvar) : nullptr;
+    if (!o || !var)
     {
         Con_Printf("vr_setup_option: no setting \"%s\" (vr_setup_option list)\n", Cmd_Argv(1));
         return;
     }
-    if(o->vrOnly && flatplay::active())
+    if (o->vrOnly && flatplay::active())
     {
         Con_Printf("%s: VR only, no effect on the flat screen (unchanged: %s)\n", o->label, var->string);
         return;
     }
     syncOption(*o);
-    const int at = currentPreset(*o, *var);
+    const int at   = currentPreset(*o, *var);
     const int next = Cmd_Argc() > 2 ? CLAMP(0, Q_atoi(Cmd_Argv(2)), o->count - 1) : (at + 1) % o->count;
     Cvar_SetValueQuick(var, o->presets[next].value);
     Con_Printf("%s: %s\n", o->label, o->presets[next].name);
     saveConfigNow();
 }
 
-// The edicts whose targetname starts "vr_" (the setting, campaign and Continue buttons drawOptionScreens labels), listed
-// again every half second or when the map or the edict count changes: every frame's walk of every edict's targetname
-// cost 0.1-0.2 ms a frame in Arcane Dimensions' big maps (4000 edicts, thousands of targetnames). A button given such a
-// name later shows its screen within half a second.
+// The edicts whose targetname starts "vr_" (the setting, campaign and Continue buttons drawOptionScreens labels),
+// listed again every half second or when the map or the edict count changes: every frame's walk of every edict's
+// targetname cost 0.1-0.2 ms a frame in Arcane Dimensions' big maps (4000 edicts, thousands of targetnames). A button
+// given such a name later shows its screen within half a second.
 struct OptionScreenList
 {
     const qmodel_t* world{nullptr};
-    int numEdicts{-1};
-    double nextScan{0.0};
+    int             numEdicts{-1};
+    double          nextScan{0.0};
     za::Vector<int> nums;
 };
 OptionScreenList optionScreens;
 
 [[nodiscard]] bool vrTargetName(const edict_t* e)
 {
-    if(e->free || !e->v.targetname)
+    if (e->free || !e->v.targetname)
     {
         return false;
     }
@@ -216,17 +223,17 @@ OptionScreenList optionScreens;
 void listOptionScreens()
 {
     OptionScreenList& l = optionScreens;
-    if(l.world == sv.worldmodel && l.numEdicts == qcvm->num_edicts && realtime < l.nextScan)
+    if (l.world == sv.worldmodel && l.numEdicts == qcvm->num_edicts && realtime < l.nextScan)
     {
         return;
     }
-    l.world = sv.worldmodel;
+    l.world     = sv.worldmodel;
     l.numEdicts = qcvm->num_edicts;
-    l.nextScan = realtime + 0.5;
+    l.nextScan  = realtime + 0.5;
     l.nums.clear();
-    for(int i = 1; i < qcvm->num_edicts; i++)
+    for (int i = 1; i < qcvm->num_edicts; i++)
     {
-        if(vrTargetName(EDICT_NUM(i)))
+        if (vrTargetName(EDICT_NUM(i)))
         {
             l.nums.pushBack(i);
         }
@@ -237,50 +244,51 @@ void listOptionScreens()
 void drawOptionScreens()
 {
     greyedScreensDrawn = 0;
-    if(!sv.active || !sv.worldmodel || cls.state != ca_connected || (!vrActive() && !flatplay::active()))
+    if (!sv.active || !sv.worldmodel || cls.state != ca_connected || (!vrActive() && !flatplay::active()))
     {
         return;
     }
-    const bool flat = flatplay::active();
-    int greyedScreens = 0;
-    qcvm_t* const old = qcvm;
-    if(old != &sv.qcvm)
+    const bool    flat          = flatplay::active();
+    int           greyedScreens = 0;
+    qcvm_t* const old           = qcvm;
+    if (old != &sv.qcvm)
     {
-        if(old)
+        if (old)
         {
             PR_SwitchQCVM(nullptr);
         }
         PR_SwitchQCVM(&sv.qcvm);
     }
-    constexpr const char* prefix = "vr_setup_option ";
-    const za::SizeT prefixLength = ZA_STRLEN(prefix);
+    constexpr const char* prefix       = "vr_setup_option ";
+    const za::SizeT       prefixLength = ZA_STRLEN(prefix);
     // The button's label board's top over its top (QC buttons.qc), when it has one: a screen goes above it, 2 clear of
     // it (its half height: 0.3's characters, vr_text3d.cpp's screens), or at least `least` over the button's top.
-    const int labelTopField = qvr::progs::fields().vr_button_label_top;
-    const auto overTop = [&](edict_t* e, float least) {
-        const eval_t* const v = labelTopField >= 0 ? GetEdictFieldValue(e, labelTopField) : nullptr;
-        constexpr float screenHalf = 2.4f * 0.5f + 2.4f * 0.375f + 2.4f * 0.3f;
+    const int  labelTopField = qvr::progs::fields().vr_button_label_top;
+    const auto overTop       = [&](edict_t* e, float least)
+    {
+        const eval_t* const v          = labelTopField >= 0 ? GetEdictFieldValue(e, labelTopField) : nullptr;
+        constexpr float     screenHalf = 2.4f * 0.5f + 2.4f * 0.375f + 2.4f * 0.3f;
         return v ? za::max(least, v->_float + 2.f + screenHalf) : least;
     };
     // A button's box where it rests (the author, 2026-10-09: the screens rode the press into the wall): its box now,
     // less how far it has moved from its rest place (QC's pos1, where func_button starts: its origin then).
-    const int pos1Field = qvr::progs::fields().pos1;
-    const auto restBox = [&](edict_t* e, glm::vec3& lo, glm::vec3& hi) {
-        glm::vec3 moved{0.f};
+    const int  pos1Field = qvr::progs::fields().pos1;
+    const auto restBox   = [&](edict_t* e, glm::vec3& lo, glm::vec3& hi)
+    {
+        glm::vec3           moved{0.f};
         const eval_t* const p = pos1Field >= 0 ? GetEdictFieldValue(e, pos1Field) : nullptr;
-        if(p && !ZA_STRCMP(PR_GetString(e->v.classname), "func_button"))
+        if (p && !ZA_STRCMP(PR_GetString(e->v.classname), "func_button"))
         {
-            moved = geom::vec(e->v.origin) -
-                    geom::vec(p->vector);
+            moved = geom::vec(e->v.origin) - geom::vec(p->vector);
         }
         lo = geom::vec(e->v.absmin) - moved;
         hi = geom::vec(e->v.absmax) - moved;
     };
     listOptionScreens();
-    for(const int i : optionScreens.nums)
+    for (const int i : optionScreens.nums)
     {
         edict_t* e = i < qcvm->num_edicts ? EDICT_NUM(i) : nullptr;
-        if(!e || !vrTargetName(e)) // (freed, or named otherwise, since the list was made)
+        if (!e || !vrTargetName(e)) // (freed, or named otherwise, since the list was made)
         {
             continue;
         }
@@ -288,24 +296,29 @@ void drawOptionScreens()
         // A hub's campaign buttons ("vr_activestartpaknameidx <n>; ..."): "SELECTED" over the one chosen (the portal
         // takes you to its start)
         constexpr const char* campaignPrefix = "vr_activestartpaknameidx ";
-        const za::SizeT campaignLength = ZA_STRLEN(campaignPrefix);
-        if(!q_strncasecmp(target, campaignPrefix, campaignLength))
+        const za::SizeT       campaignLength = ZA_STRLEN(campaignPrefix);
+        if (!q_strncasecmp(target, campaignPrefix, campaignLength))
         {
-            if(Q_atoi(target + campaignLength) == static_cast<int>(qvr::vr_activestartpaknameidx.value))
+            if (Q_atoi(target + campaignLength) == static_cast<int>(qvr::vr_activestartpaknameidx.value))
             {
                 glm::vec3 lo, hi;
                 restBox(e, lo, hi);
                 const glm::vec3 dir{e->v.movedir[0], e->v.movedir[1], e->v.movedir[2]};
                 // (in front of the button: a lectern's cap may overhang it)
-                const glm::vec3 at3 = 0.5f * (lo + hi) + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + overTop(e, 14.f)} - dir * 8.f;
-                text3d::queue("SELECTED", at3, glm::vec3{0.f, glm::degrees(za::atan2(dir.y, dir.x)), 0.f},
-                    text3d::Align::Centre, 0.3f, true);
+                const glm::vec3 at3 = 0.5f * (lo + hi) + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + overTop(e, 14.f)} -
+                                      dir * 8.f;
+                text3d::queue("SELECTED",
+                              at3,
+                              glm::vec3{0.f, glm::degrees(za::atan2(dir.y, dir.x)), 0.f},
+                              text3d::Align::Centre,
+                              0.3f,
+                              true);
             }
             continue;
         }
         // The hub's Continue button ("vr_continue"; QC keeps it only when there is a save to continue): its save, the
         // map, the campaign and when, on a screen above its label (vr_continue.cpp).
-        if(!q_strncasecmp(target, "vr_continue", 11) && VR_ContinueAvailable())
+        if (!q_strncasecmp(target, "vr_continue", 11) && VR_ContinueAvailable())
         {
             char title[96], detail[96];
             VR_ContinueDescribe(title, sizeof(title), detail, sizeof(detail));
@@ -314,45 +327,49 @@ void drawOptionScreens()
             const glm::vec3 dir{e->v.movedir[0], e->v.movedir[1], e->v.movedir[2]};
             // (above the lectern's cap: the button is 18 below its top)
             const glm::vec3 at3 = 0.5f * (lo + hi) + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + overTop(e, 24.f)} + dir * 2.f;
-            text3d::queue(va("%s\n%s", title, detail), at3, glm::vec3{0.f, glm::degrees(za::atan2(dir.y, dir.x)), 0.f},
-                text3d::Align::Centre, 0.3f, true);
+            text3d::queue(va("%s\n%s", title, detail),
+                          at3,
+                          glm::vec3{0.f, glm::degrees(za::atan2(dir.y, dir.x)), 0.f},
+                          text3d::Align::Centre,
+                          0.3f,
+                          true);
             continue;
         }
-        if(q_strncasecmp(target, prefix, prefixLength))
+        if (q_strncasecmp(target, prefix, prefixLength))
         {
             continue;
         }
         char key[32];
         q_strlcpy(key, target + prefixLength, sizeof(key));
         key[ZA_STRCSPN(key, " ;\n")] = 0;
-        const Option* o = findOption(key);
-        const cvar_t* var = o ? Cvar_FindVar(o->cvar) : nullptr;
-        if(!var)
+        const Option* o              = findOption(key);
+        const cvar_t* var            = o ? Cvar_FindVar(o->cvar) : nullptr;
+        if (!var)
         {
             continue;
         }
         syncOption(*o);
         const int at = currentPreset(*o, *var);
         // (A headset-only setting in flatscreen play: greyed, its button does nothing: option_f.)
-        const bool greyed = flat && o->vrOnly;
-        const char* text = greyed ? "VR only" : at >= 0 ? o->presets[at].name : va("custom: %s", var->string);
+        const bool  greyed = flat && o->vrOnly;
+        const char* text   = greyed ? "VR only" : at >= 0 ? o->presets[at].name : va("custom: %s", var->string);
         // Above the button at rest, just off the panel it is set in (it is pushed along movedir, into the panel): still
         // while it is pressed.
         glm::vec3 lo, hi;
         restBox(e, lo, hi);
-        const glm::vec3 dir{e->v.movedir[0], e->v.movedir[1], e->v.movedir[2]};
-        const glm::vec3 centre = 0.5f * (lo + hi);
-        const glm::vec3 at3 = centre + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + overTop(e, 9.f)} + dir * 2.f;
-        const float yaw = glm::degrees(za::atan2(dir.y, dir.x));
+        const glm::vec3     dir{e->v.movedir[0], e->v.movedir[1], e->v.movedir[2]};
+        const glm::vec3     centre = 0.5f * (lo + hi);
+        const glm::vec3     at3    = centre + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + overTop(e, 9.f)} + dir * 2.f;
+        const float         yaw    = glm::degrees(za::atan2(dir.y, dir.x));
         constexpr glm::vec3 grey{0.4f, 0.4f, 0.4f};
         text3d::queue(text, at3, glm::vec3{0.f, yaw, 0.f}, text3d::Align::Centre, 0.3f, true, greyed ? &grey : nullptr);
         greyedScreens += greyed ? 1 : 0;
     }
     greyedScreensDrawn = greyedScreens;
-    if(old != &sv.qcvm)
+    if (old != &sv.qcvm)
     {
         PR_SwitchQCVM(nullptr);
-        if(old)
+        if (old)
         {
             PR_SwitchQCVM(old);
         }
@@ -374,34 +391,34 @@ enum class Step
     Done,       // the summary
 };
 
-constexpr double welcomeSeconds = 7.0;
-constexpr double introSeconds = 8.0;
-constexpr double readSeconds = 3.0;       // a step's instructions before its countdown
-constexpr double stillSeconds = 1.0;      // the head held this still...
-constexpr float stillMetres = 0.015f;     // ...within this
-constexpr double gotItSeconds = 1.2;
-constexpr double doneSeconds = 12.0;
-constexpr const char* roomMap = "vrcalibration";
+constexpr double      welcomeSeconds = 7.0;
+constexpr double      introSeconds   = 8.0;
+constexpr double      readSeconds    = 3.0;    // a step's instructions before its countdown
+constexpr double      stillSeconds   = 1.0;    // the head held this still...
+constexpr float       stillMetres    = 0.015f; // ...within this
+constexpr double      gotItSeconds   = 1.2;
+constexpr double      doneSeconds    = 12.0;
+constexpr const char* roomMap        = "vrcalibration";
 
 struct Flow
 {
-    Step step{Step::Idle};
-    double start{0.0}; // the step's, realtime
-    bool pending{false}; // vr_setup: starts when the room has loaded
-    int roomWorld{-1};   // the room's load the setup last started on by itself (flowFrame: any way into the room)
-    int world{0};
-    bool got{false};    // the step's measurement taken ("got it" shown)
+    Step   step{Step::Idle};
+    double start{0.0};     // the step's, realtime
+    bool   pending{false}; // vr_setup: starts when the room has loaded
+    int    roomWorld{-1};  // the room's load the setup last started on by itself (flowFrame: any way into the room)
+    int    world{0};
+    bool   got{false}; // the step's measurement taken ("got it" shown)
     double gotAt{0.0};
     still::Countdown countdown;
-    bool counted{false};
-    glm::vec3 anchor{0.f}; // the head's place since it last moved (tracking metres)
-    double anchorAt{0.0};
-    const char* body{""}; // the summary's line: how the body step ended
-    float ghostYaw{0.f};  // where the head looked as the step began: the height step's ghost stands there
+    bool             counted{false};
+    glm::vec3        anchor{0.f}; // the head's place since it last moved (tracking metres)
+    double           anchorAt{0.0};
+    const char*      body{""};      // the summary's line: how the body step ended
+    float            ghostYaw{0.f}; // where the head looked as the step began: the height step's ghost stands there
     // vr_setup_debug: the ghost (stickman) from its first frame shown in this run to the summary
     bool ghostSeen{false};
-    int ghostShown{0};
-    int ghostHidden{0}; // frames it wasn't drawn in (but those with the menu open)
+    int  ghostShown{0};
+    int  ghostHidden{0}; // frames it wasn't drawn in (but those with the menu open)
     Step traced{Step::Idle};
 };
 Flow flow;
@@ -411,14 +428,17 @@ struct SetupScratch
 {
     za::String text;
     za::String wrapped; // drawViewText's, its long lines broken
-    auto members() { return qvr::mem::list(text, wrapped); }
+    auto       members()
+    {
+        return qvr::mem::list(text, wrapped);
+    }
 };
 mem::Scratch<SetupScratch> scratch{"setup"};
 
 // `s` in the console font's gold letters.
 void appendGold(za::String& out, const char* s)
 {
-    for(const char* c = s; *c; c++)
+    for (const char* c = s; *c; c++)
     {
         out += static_cast<char>(*c | 0x80);
     }
@@ -431,16 +451,24 @@ void appendGold(za::String& out, const char* s)
 
 [[nodiscard]] const char* stepName(Step step)
 {
-    switch(step)
+    switch (step)
     {
-        case Step::Idle: return "idle";
-        case Step::Welcome: return "welcome";
-        case Step::Intro: return "intro";
-        case Step::Height: return "height";
-        case Step::Body: return "body";
-        case Step::BodyReview: return "body review";
-        case Step::Paused: return "paused";
-        case Step::Done: return "done";
+        case Step::Idle:
+            return "idle";
+        case Step::Welcome:
+            return "welcome";
+        case Step::Intro:
+            return "intro";
+        case Step::Height:
+            return "height";
+        case Step::Body:
+            return "body";
+        case Step::BodyReview:
+            return "body review";
+        case Step::Paused:
+            return "paused";
+        case Step::Done:
+            return "done";
     }
     return "?";
 }
@@ -454,14 +482,14 @@ void appendGold(za::String& out, const char* s)
 
 void enter(Step step)
 {
-    flow.step = step;
-    flow.start = realtime;
-    flow.got = false;
-    flow.counted = false;
-    flow.anchorAt = realtime;
-    flow.anchor = tracking().head.position;
+    flow.step             = step;
+    flow.start            = realtime;
+    flow.got              = false;
+    flow.counted          = false;
+    flow.anchorAt         = realtime;
+    flow.anchor           = tracking().head.position;
     const hands::State& s = hands::current();
-    flow.ghostYaw = s.valid ? s.headAngles.y : 0.f;
+    flow.ghostYaw         = s.valid ? s.headAngles.y : 0.f;
 }
 
 // The calibration room is loaded (a local game in it).
@@ -472,12 +500,12 @@ void enter(Step step)
 
 void stop(const char* why)
 {
-    if(flow.step == Step::Idle)
+    if (flow.step == Step::Idle)
     {
         return;
     }
     flow.step = Step::Idle;
-    if(why)
+    if (why)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
         Con_Printf("VR Calibration stopped (%s): the main menu's VR Calibration runs it again\n", why);
@@ -489,26 +517,27 @@ void stop(const char* why)
 // (`vr_setup here`) it stops.
 void menuOpened()
 {
-    if(!inRoom())
+    if (!inRoom())
     {
         stop("the menu");
         return;
     }
     flow.step = Step::Paused;
     menu::reopen(menu::bodyCalibrationPage());
-    Con_Printf("VR Calibration: paused on Body Calibration's page (Position: standing or seated); it starts over when the "
-               "menu closes\n");
+    Con_Printf(
+        "VR Calibration: paused on Body Calibration's page (Position: standing or seated); it starts over when the "
+        "menu closes\n");
 }
 
 // `welcome`: a start (the room loaded, vr_setup here): the welcome first; a restart (the menu closed): the steps.
 void begin(bool welcome)
 {
     flow.world = worldGeneration();
-    flow.body = "Body: skipped";
-    if(welcome)
+    flow.body  = "Body: skipped";
+    if (welcome)
     {
-        flow.ghostSeen = false;
-        flow.ghostShown = 0;
+        flow.ghostSeen   = false;
+        flow.ghostShown  = 0;
         flow.ghostHidden = 0;
     }
     enter(welcome ? Step::Welcome : Step::Intro);
@@ -527,12 +556,13 @@ void startHolsterSetup()
 // ends when it opens (flowFrame's Done step).
 void askHolsterSetup()
 {
-    if(!sv.active || svs.maxclients != 1 || cls.demoplayback)
+    if (!sv.active || svs.maxclients != 1 || cls.demoplayback)
     {
         return;
     }
-    za::String text = va("VR Calibration done.\nHeight: eyes at %.2f m.\n", static_cast<double>(vr_height_calibration.value));
-    if(inRoom())
+    za::String text = va("VR Calibration done.\nHeight: eyes at %.2f m.\n",
+                         static_cast<double>(vr_height_calibration.value));
+    if (inRoom())
     {
         text += exitToTutorial() ? "The glowing doorway behind you\nleads to the tutorial.\n"
                                  : "The glowing doorway behind you\nleads to the VR Hub.\n";
@@ -549,10 +579,14 @@ void finish()
     Con_Printf(!inRoom()          ? "VR Calibration: done.\n"
                : exitToTutorial() ? "VR Calibration: done. The glowing doorway behind you leads to the tutorial.\n"
                                   : "VR Calibration: done. The glowing doorway behind you leads to the VR Hub.\n");
-    if(vr_setup_debug.value != 0.f)
+    if (vr_setup_debug.value != 0.f)
     {
-        Con_Printf("vr_setup_debug: the stickman %s: shown %d frames, hidden %d since it first showed (menu frames not "
-                   "counted)\n", flow.ghostSeen ? "shown" : "never shown", flow.ghostShown, flow.ghostHidden);
+        Con_Printf(
+            "vr_setup_debug: the stickman %s: shown %d frames, hidden %d since it first showed (menu frames not "
+            "counted)\n",
+            flow.ghostSeen ? "shown" : "never shown",
+            flow.ghostShown,
+            flow.ghostHidden);
     }
     saveConfigNow();
     askHolsterSetup();
@@ -564,7 +598,7 @@ void startBody();
 // separate height step asked for the same pose twice. Seated: Body Calibration has no such pose, so the height step.
 void afterIntro()
 {
-    if(seated())
+    if (seated())
     {
         enter(Step::Height);
         return;
@@ -579,11 +613,11 @@ void startBody()
     const float ghostYaw = flow.ghostYaw; // the height step's ghost's: the body step's stands there too
     enter(Step::Body);
     // Tests: a take of raw tracking played alongside, from the calibration's first frame (TESTING.md, "Body calibration").
-    if(vr_setup_test_take.string[0])
+    if (vr_setup_test_take.string[0])
     {
         Cmd_ExecuteString(va("vr_motion_play \"%s\" watch noplace", vr_setup_test_take.string), src_command);
     }
-    if(!bodycal::restart(-1))
+    if (!bodycal::restart(-1))
     {
         Con_Printf("VR Calibration: Body Calibration couldn't start: skipped\n");
         finish();
@@ -594,17 +628,18 @@ void startBody()
 
 void afterBody()
 {
-    if(bodycal::phase() == bodycal::Phase::Result && bodycal::trusted())
+    if (bodycal::phase() == bodycal::Phase::Result && bodycal::trusted())
     {
         bodycal::apply(); // prints and saves
         flow.body = "Body: measured";
         finish();
         return;
     }
-    if(bodycal::phase() == bodycal::Phase::Result)
+    if (bodycal::phase() == bodycal::Phase::Result)
     {
-        Con_Printf("VR Calibration: the body's poses didn't agree: its page shows why (redo a pose, Apply or Cancel); "
-                   "close the menu to go on\n");
+        Con_Printf(
+            "VR Calibration: the body's poses didn't agree: its page shows why (redo a pose, Apply or Cancel); "
+            "close the menu to go on\n");
         flow.body = "Body: see its page";
         menu::reopen(menu::bodyCalibrationPage());
         enter(Step::BodyReview);
@@ -612,7 +647,7 @@ void afterBody()
     }
     za::String path;
     Con_Printf("VR Calibration: the body wasn't measured: run it again later from %s\n",
-        menu::pathTo("Body Calibration", path) ? path.cStr() : "the Body Calibration page");
+               menu::pathTo("Body Calibration", path) ? path.cStr() : "the Body Calibration page");
     flow.body = "Body: not measured";
     finish();
 }
@@ -632,130 +667,132 @@ void heightFrame(double now, za::String& text)
     text += "\n\n";
     // The headset off (vr_xr_user_presence): no height read from a headset on a desk; the count starts again once it
     // is back on (from PR #75, by Kasper Olesen).
-    if(const Backend* b = backend(); b && !b->userPresent() && !flow.got)
+    if (const Backend* b = backend(); b && !b->userPresent() && !flow.got)
     {
         text += "Put on your headset to calibrate.";
         flow.start = flow.anchorAt = now;
-        flow.counted = false;
+        flow.counted               = false;
         return;
     }
-    if(flow.got)
+    if (flow.got)
     {
         text += "got it";
-        if(now - flow.gotAt >= gotItSeconds)
+        if (now - flow.gotAt >= gotItSeconds)
         {
             startBody();
         }
         return;
     }
-    if(now - flow.start < readSeconds)
+    if (now - flow.start < readSeconds)
     {
         text += "get ready";
         return;
     }
-    if(!flow.counted)
+    if (!flow.counted)
     {
         flow.counted = true;
         flow.countdown.start(now);
     }
-    if(!flow.countdown.update(now))
+    if (!flow.countdown.update(now))
     {
         text += va("%d", flow.countdown.remaining(now));
         return;
     }
     const glm::vec3 head = t.head.position;
-    if(!t.head.valid || glm::distance(head, flow.anchor) > stillMetres)
+    if (!t.head.valid || glm::distance(head, flow.anchor) > stillMetres)
     {
-        flow.anchor = head;
+        flow.anchor   = head;
         flow.anchorAt = now;
     }
     const float eyes = head.y;
-    if(eyes < 0.5f || eyes > 2.5f)
+    if (eyes < 0.5f || eyes > 2.5f)
     {
         text += va("is the headset on? (eyes at %.2f m)", eyes);
         flow.anchorAt = now;
         return;
     }
     text += "hold still";
-    if(now - flow.anchorAt < stillSeconds)
+    if (now - flow.anchorAt < stillSeconds)
     {
         return;
     }
     // Seated, the seated height (vr_seated.hpp: the game stands you up by the standing height less it); the standing
     // height (the body's size) stays.
     Cvar_SetValueQuick(seated() ? &vr_seated_height : &vr_height_calibration, eyes);
-    Con_Printf("VR Calibration: height set: your eyes at %.2f m%s\n", eyes,
-        seated() ? va(" seated (standing: %.2f m, Height in VR Settings)", vr_height_calibration.value) : "");
-    if(!seated() && eyes < 1.3f)
+    Con_Printf("VR Calibration: height set: your eyes at %.2f m%s\n",
+               eyes,
+               seated() ? va(" seated (standing: %.2f m, Height in VR Settings)", vr_height_calibration.value) : "");
+    if (!seated() && eyes < 1.3f)
     {
-        Con_Printf("VR Calibration: that's low for standing. Playing seated? Open the menu: Position (on the page it opens) to "
-                   "Seated, then close it to start over\n");
+        Con_Printf(
+            "VR Calibration: that's low for standing. Playing seated? Open the menu: Position (on the page it opens) to "
+            "Seated, then close it to start over\n");
     }
-    flow.got = true;
+    flow.got   = true;
     flow.gotAt = now;
     qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
 }
 
 void flowFrame()
 {
-    if(flow.pending && sv.active && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
+    if (flow.pending && sv.active && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
         !q_strcasecmp(sv.name, roomMap))
     {
-        flow.pending = false;
+        flow.pending   = false;
         flow.roomWorld = worldGeneration();
         begin(true);
     }
     // The room entered any other way (the hub's VR Calibration button is "map vrcalibration", a changelevel, the
     // console): the room is for calibrating only, so the setup starts there too, once per load of it.
-    if(flow.step == Step::Idle && inRoom() && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
+    if (flow.step == Step::Idle && inRoom() && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
         vrActive() && flow.roomWorld != worldGeneration())
     {
         flow.roomWorld = worldGeneration();
         begin(true);
     }
-    if(flow.step == Step::Idle)
+    if (flow.step == Step::Idle)
     {
         return;
     }
-    if(flow.world != worldGeneration() || cls.state != ca_connected || cls.signon != SIGNONS || cl.intermission ||
+    if (flow.world != worldGeneration() || cls.state != ca_connected || cls.signon != SIGNONS || cl.intermission ||
         !vrActive())
     {
         stop(nullptr);
         return;
     }
-    if(cl.stats[STAT_HEALTH] <= 0)
+    if (cl.stats[STAT_HEALTH] <= 0)
     {
         stop("you died");
         return;
     }
     const double now = realtime;
-    if(flow.step == Step::Paused)
+    if (flow.step == Step::Paused)
     {
-        if(key_dest == key_menu)
+        if (key_dest == key_menu)
         {
             return;
         }
         begin(false); // and its first frame now (the stickman with it: no frame without it)
     }
-    if(flow.step == Step::BodyReview)
+    if (flow.step == Step::BodyReview)
     {
-        if(key_dest != key_menu && bodycal::phase() != bodycal::Phase::Capturing)
+        if (key_dest != key_menu && bodycal::phase() != bodycal::Phase::Capturing)
         {
             finish();
         }
         return;
     }
-    if(flow.step == Step::Body)
+    if (flow.step == Step::Body)
     {
-        if(bodycal::phase() == bodycal::Phase::Capturing)
+        if (bodycal::phase() == bodycal::Phase::Capturing)
         {
             return; // its own text and ghost
         }
-        if(vr_setup_test_take.string[0])
+        if (vr_setup_test_take.string[0])
         {
             Cmd_ExecuteString("vr_motion_play stop", src_command); // the test's take ends with the poses
         }
-        if(key_dest == key_menu)
+        if (key_dest == key_menu)
         {
             menuOpened();
             return;
@@ -763,7 +800,7 @@ void flowFrame()
         afterBody();
         return;
     }
-    if(key_dest == key_menu && flow.step != Step::Done)
+    if (key_dest == key_menu && flow.step != Step::Done)
     {
         menuOpened();
         return;
@@ -771,29 +808,30 @@ void flowFrame()
 
     za::String& text = scratch.text;
     text.clear();
-    if(flow.step == Step::Welcome && now - flow.start >= welcomeSeconds)
+    if (flow.step == Step::Welcome && now - flow.start >= welcomeSeconds)
     {
         enter(Step::Intro);
     }
-    if(flow.step == Step::Welcome)
+    if (flow.step == Step::Welcome)
     {
         // The author, 2026-10-10: the calibration started too abruptly. In the middle of the view, a few seconds.
         appendGold(text, "WELCOME TO QUAKE VR: UNLEASHED!");
-        text += "\n\nWe will shortly begin the calibration.\nYou will be asked to pose and make\ncertain movements to "
-                "calibrate your body.";
+        text +=
+            "\n\nWe will shortly begin the calibration.\nYou will be asked to pose and make\ncertain movements to "
+            "calibrate your body.";
         drawText(text, 0.f);
         return;
     }
     appendGold(text, "VR CALIBRATION");
     text += "\n";
-    switch(flow.step)
+    switch (flow.step)
     {
         case Step::Intro:
         {
             // Body Calibration's first pose from here on, facing you (the author, 2026-10-10: the stickman, once shown,
             // stays until the end; the menu's restart comes back here): seated, none.
             const hands::State& hs = hands::current();
-            if(!seated() && hs.valid)
+            if (!seated() && hs.valid)
             {
                 bodycal::drawStandingGhost(hs.headAngles.y);
             }
@@ -802,7 +840,7 @@ void flowFrame()
             text += seated() ? "Seated: sit where you will play.\n" : "Stand in the middle of your play space.\n";
             text += inRoom() ? "Playing seated? Open the menu: set\nPosition to Seated, then close it.\n\n" : "\n";
             text += va("starting in %d", za::max(left, 1));
-            if(now - flow.start >= introSeconds)
+            if (now - flow.start >= introSeconds)
             {
                 afterIntro();
             }
@@ -811,7 +849,7 @@ void flowFrame()
         case Step::Height:
             // Body Calibration's first pose, standing tall, shown from the height step on (the author, 2026-10-10: the
             // ghost appeared only with Body Calibration); seated, no standing figure.
-            if(!seated())
+            if (!seated())
             {
                 bodycal::drawStandingGhost(flow.ghostYaw);
             }
@@ -822,21 +860,22 @@ void flowFrame()
             appendGold(text, "DONE");
             // The height as the body step left it (its first pose measures it again).
             text += va("\nHeight: eyes at %.2f m\n%s\n\n", vr_height_calibration.value, flow.body);
-            if(inRoom())
+            if (inRoom())
             {
                 // Where its doorway leads: the tutorial at a first start (QC changelevel_touch), else the hub.
                 text += exitToTutorial() ? "The glowing doorway behind you\nleads to the tutorial."
                                          : "The glowing doorway behind you\nleads to the VR Hub.";
             }
-            if(now - flow.start >= doneSeconds || key_dest == key_menu)
+            if (now - flow.start >= doneSeconds || key_dest == key_menu)
             {
                 flow.step = Step::Idle;
             }
             break;
         }
-        default: break;
+        default:
+            break;
     }
-    if(flow.step != Step::Idle && flow.step != Step::Body)
+    if (flow.step != Step::Idle && flow.step != Step::Body)
     {
         text += flow.step == Step::Done ? "" : va("\n\n%s: %s", input::menuButtonName(), inRoom() ? "pause" : "stop");
         drawText(text);
@@ -847,46 +886,49 @@ void flowFrame()
 // there); 2: every frame (shown or hidden, the step). After flowFrame: bodycal::frame (vr_main.cpp) drew its ghost first.
 void traceFrame()
 {
-    if(flow.step == Step::Idle || flow.step == Step::Done)
+    if (flow.step == Step::Idle || flow.step == Step::Done)
     {
         flow.traced = flow.step;
         return;
     }
     const bool shown = bodycal::ghostFrame() == host_framecount;
-    const bool menu = key_dest == key_menu;
-    flow.ghostSeen = flow.ghostSeen || shown;
-    if(flow.ghostSeen && !menu)
+    const bool menu  = key_dest == key_menu;
+    flow.ghostSeen   = flow.ghostSeen || shown;
+    if (flow.ghostSeen && !menu)
     {
         (shown ? flow.ghostShown : flow.ghostHidden)++;
     }
-    if(vr_setup_debug.value == 0.f)
+    if (vr_setup_debug.value == 0.f)
     {
         flow.traced = flow.step;
         return;
     }
-    if(flow.traced != flow.step)
+    if (flow.traced != flow.step)
     {
         Con_Printf("vr_setup_debug: %.2f %s (stickman %s)\n", realtime, stepName(flow.step), shown ? "shown" : "hidden");
         flow.traced = flow.step;
     }
-    if(vr_setup_debug.value >= 2.f || (flow.ghostSeen && !shown && !menu))
+    if (vr_setup_debug.value >= 2.f || (flow.ghostSeen && !shown && !menu))
     {
-        Con_Printf("vr_setup_debug: frame %d %s stickman %s%s\n", host_framecount, stepName(flow.step),
-            shown ? "shown" : "HIDDEN", menu ? " (menu)" : "");
+        Con_Printf("vr_setup_debug: frame %d %s stickman %s%s\n",
+                   host_framecount,
+                   stepName(flow.step),
+                   shown ? "shown" : "HIDDEN",
+                   menu ? " (menu)" : "");
     }
 }
 
 // vr_setup: the calibration room, a new game in it, the setup starting there; vr_setup here: the setup in this map now.
 void setup_f()
 {
-    if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "here"))
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "here"))
     {
-        if(cls.state != ca_connected || !sv.active)
+        if (cls.state != ca_connected || !sv.active)
         {
             Con_Printf("vr_setup here: in a game\n");
             return;
         }
-        if(bodycal::phase() == bodycal::Phase::Capturing)
+        if (bodycal::phase() == bodycal::Phase::Capturing)
         {
             return;
         }
@@ -901,19 +943,33 @@ void setup_f()
 
 void skip_f()
 {
-    switch(flow.step)
+    switch (flow.step)
     {
-        case Step::Welcome: enter(Step::Intro); break;
-        case Step::Intro: afterIntro(); break;
-        case Step::Height: startBody(); break;
+        case Step::Welcome:
+            enter(Step::Intro);
+            break;
+        case Step::Intro:
+            afterIntro();
+            break;
+        case Step::Height:
+            startBody();
+            break;
         case Step::Body:
             bodycal::stop(); // its result, if any, is left to its page
             finish();
             break;
-        case Step::BodyReview: finish(); break;
-        case Step::Paused: begin(false); break;
-        case Step::Done: flow.step = Step::Idle; break;
-        default: Con_Printf("vr_setup_skip: the setup isn't running\n"); break;
+        case Step::BodyReview:
+            finish();
+            break;
+        case Step::Paused:
+            begin(false);
+            break;
+        case Step::Done:
+            flow.step = Step::Idle;
+            break;
+        default:
+            Con_Printf("vr_setup_skip: the setup isn't running\n");
+            break;
     }
 }
 
@@ -930,9 +986,9 @@ namespace
 // The view's text: its characters' size (text3d units of 8 a character: 0.42 units, about 0.85 degrees each at 0.9 m
 // ahead with World Scale 1.2) and its longest line (about 37 degrees across; a longer one is broken at its last space
 // before that). The author, 2026-10-10: "increase the size ... by roughly 15-20%" (0.045 before: 18% larger now).
-constexpr float viewTextScale = 0.053f;
+constexpr float     viewTextScale   = 0.053f;
 constexpr za::SizeT viewTextColumns = 44;
-constexpr za::SizeT noSpace = ~za::SizeT{0}; // (wrapLines: no space in the line yet)
+constexpr za::SizeT noSpace         = ~za::SizeT{0}; // (wrapLines: no space in the line yet)
 
 // `text` into `out`, each line longer than `columns` broken at its last space (a plain or a gold one) at or before
 // it (a word longer than that: where it reaches it).
@@ -941,28 +997,28 @@ void wrapLines(za::StringView text, za::SizeT columns, za::String& out)
     out.clear();
     za::SizeT lineStart = 0; // in out
     za::SizeT lastSpace = noSpace;
-    for(const char c : text)
+    for (const char c : text)
     {
-        if(c == '\n')
+        if (c == '\n')
         {
             out += c;
             lineStart = out.size();
             lastSpace = noSpace;
             continue;
         }
-        if(out.size() - lineStart >= columns)
+        if (out.size() - lineStart >= columns)
         {
-            if((c & 0x7f) == ' ') // (a space just past the line: the break, in its place)
+            if ((c & 0x7f) == ' ') // (a space just past the line: the break, in its place)
             {
                 out += '\n';
                 lineStart = out.size();
                 lastSpace = noSpace;
                 continue;
             }
-            if(lastSpace != noSpace && lastSpace > lineStart)
+            if (lastSpace != noSpace && lastSpace > lineStart)
             {
                 out[lastSpace] = '\n';
-                lineStart = lastSpace + 1;
+                lineStart      = lastSpace + 1;
             }
             else
             {
@@ -971,7 +1027,7 @@ void wrapLines(za::StringView text, za::SizeT columns, za::String& out)
             }
             lastSpace = noSpace;
         }
-        if((c & 0x7f) == ' ')
+        if ((c & 0x7f) == ' ')
         {
             lastSpace = out.size();
         }
@@ -987,8 +1043,8 @@ namespace
 // it jumped to each turn of the head at once).
 struct ViewTextFollow
 {
-    bool valid{false};
-    float yaw{0.f};   // degrees
+    bool   valid{false};
+    float  yaw{0.f};  // degrees
     double time{0.0}; // realtime of the last call
 };
 ViewTextFollow viewTextFollow;
@@ -996,14 +1052,14 @@ ViewTextFollow viewTextFollow;
 
 float viewTextYaw(const hands::State& s)
 {
-    ViewTextFollow& f = viewTextFollow;
-    const double dtFull = realtime - f.time;
-    f.time = realtime;
-    const float tau = za::max(vr_view_text_smooth.value, 0.f);
-    if(!f.valid || dtFull > 0.5 || dtFull < 0.0 || tau <= 0.f)
+    ViewTextFollow& f      = viewTextFollow;
+    const double    dtFull = realtime - f.time;
+    f.time                 = realtime;
+    const float tau        = za::max(vr_view_text_smooth.value, 0.f);
+    if (!f.valid || dtFull > 0.5 || dtFull < 0.0 || tau <= 0.f)
     {
         f.valid = true; // (none shown for a while: the next starts where you look)
-        f.yaw = s.headAngles.y;
+        f.yaw   = s.headAngles.y;
         return f.yaw;
     }
     const float k = 1.f - za::exp(-static_cast<float>(dtFull) / tau);
@@ -1015,15 +1071,15 @@ float viewTextYaw(const hands::State& s)
 void drawViewText(za::StringView text, float drop)
 {
     const hands::State& s = hands::current();
-    if(!s.valid)
+    if (!s.valid)
     {
         return;
     }
-    const float m2u = units::metresToUnits();
-    const float yaw = viewTextYaw(s);
-    const glm::vec3 fwd = hands::forward(glm::vec3{0.f, yaw, 0.f});
-    const glm::vec3 at = s.head + fwd * (0.9f * m2u) - glm::vec3{0.f, 0.f, drop * m2u};
-    za::String& wrapped = scratch.wrapped;
+    const float     m2u     = units::metresToUnits();
+    const float     yaw     = viewTextYaw(s);
+    const glm::vec3 fwd     = hands::forward(glm::vec3{0.f, yaw, 0.f});
+    const glm::vec3 at      = s.head + fwd * (0.9f * m2u) - glm::vec3{0.f, 0.f, drop * m2u};
+    za::String&     wrapped = scratch.wrapped;
     wrapLines(text, viewTextColumns, wrapped);
     text3d::queueOverlay(wrapped, at, glm::vec3{0.f, yaw, 0.f}, viewTextScale);
 }
@@ -1034,8 +1090,11 @@ namespace
 void viewTextStatus_f()
 {
     const hands::State& s = hands::current();
-    Con_Printf("view text: follow yaw %.2f head yaw %.2f smooth %.2f s (%s)\n", viewTextFollow.yaw, s.headAngles.y,
-        vr_view_text_smooth.value, viewTextFollow.valid && realtime - viewTextFollow.time < 0.5 ? "following" : "idle");
+    Con_Printf("view text: follow yaw %.2f head yaw %.2f smooth %.2f s (%s)\n",
+               viewTextFollow.yaw,
+               s.headAngles.y,
+               vr_view_text_smooth.value,
+               viewTextFollow.valid && realtime - viewTextFollow.time < 0.5 ? "following" : "idle");
 }
 } // namespace
 
@@ -1062,8 +1121,8 @@ void frame()
     // A first start (vr_setup_pending, vr_cvars.cpp) begun without the headset: VR Calibration once it tracks, with no
     // game running or in the vrstart hub (where VR starts), as the main menu's VR Calibration row; only once. (Started
     // with VR on, vr_startgame goes to the calibration room at once: vr_main.cpp.)
-    if(vr_setup_pending.value != 0.f && vrActive() && tracking().head.valid && (!sv.active || !ZA_STRCMP(sv.name, VR_HubMap())) &&
-        !running() && !flow.pending)
+    if (vr_setup_pending.value != 0.f && vrActive() && tracking().head.valid &&
+        (!sv.active || !ZA_STRCMP(sv.name, VR_HubMap())) && !running() && !flow.pending)
     {
         Cvar_SetValueQuick(&vr_setup_pending, 0.f);
         Con_Printf("VR: a first start: VR Calibration (the main menu's first row runs it again)\n");

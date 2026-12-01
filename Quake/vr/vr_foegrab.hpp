@@ -65,7 +65,7 @@ bool shoveTopple(edict_t* m, const glm::vec3& dir, float strength, bool ledge = 
 
 // The leg sweep's (vr_legsweep.cpp). A humanoid: its monster group's Leg Sweep (vr_mgroups.hpp; the training dummy as
 // one). Its mass (kg: QC VR_Grapple_MonsterMass, as the grapple and the throw weigh it).
-[[nodiscard]] bool humanoid(edict_t* m);
+[[nodiscard]] bool  humanoid(edict_t* m);
 [[nodiscard]] float monsterMass(edict_t* player, edict_t* m);
 // `player` swept `m`'s legs along level `sweep`: knocked down (QC VR_LegSweep_Down: a knockdown as the throw's, `damage`
 // dealt), its ragdoll turned over about its feet against the sweep at `topple` rad/s (its top's speed), its feet swept
@@ -83,17 +83,16 @@ void calcStats(edict_t* ent, int* statsi);
 // Server: whether a hand of `player` holds `m` now (vr_bodycontact.cpp: vr_foegrab_step_in).
 [[nodiscard]] bool holds(const edict_t* player, const edict_t* m);
 
-// Server: the stretch (units: the tracked palm from its spot) of `player`'s `hand` (0 off, 1 main) holding standing `m` by
-// its worn backpack (QC vr_wornpack.qc's tug: a fist on a living wearer's pack takes the pack);
-// -1 none.
+// Server: the stretch (units: the tracked palm from its spot) of `player`'s `hand` (0 off, 1 main) holding standing `m`
+// by its worn backpack (QC vr_wornpack.qc's tug: a fist on a living wearer's pack takes the pack); -1 none.
 [[nodiscard]] float packStretch(edict_t* player, int hand, edict_t* m);
 // Server: how far (cm) that hold's palm (where the hand is drawn) is off the pack's box now (-1 no such hold).
 [[nodiscard]] float packPalmGap(edict_t* player, int hand, edict_t* m);
 // Server: `player` lifts living `m` by its worn backpack (QC VR_WP_Lift: pulled past
-// vr_worn_backpack_lift_force): standing (his hands' pack holds), it is knocked down as a lift knocks it and each of those
-// hands holds its ragdoll by the pack (the chest part carrying it, at the lift's strength); a ragdoll already held by the
-// pack by his hands, those holds go on. Either way it is lifted: it flails and breaks free after vr_foegrab_lift_time (as
-// a two-hand lift). How many hands hold it (0: not lifted).
+// vr_worn_backpack_lift_force): standing (his hands' pack holds), it is knocked down as a lift knocks it and each of
+// those hands holds its ragdoll by the pack (the chest part carrying it, at the lift's strength); a ragdoll already
+// held by the pack by his hands, those holds go on. Either way it is lifted: it flails and breaks free after
+// vr_foegrab_lift_time (as a two-hand lift). How many hands hold it (0: not lifted).
 int packLift(edict_t* player, edict_t* m);
 // Server: the enemy (edict number) `player`'s `hand` (0 off, 1 main) holds now, 0 none (the drag slowdown:
 // vr_carry2h.cpp dragScale).
@@ -101,12 +100,12 @@ int packLift(edict_t* player, edict_t* m);
 // Client: whether `hand` holds an enemy now.
 [[nodiscard]] bool holding(int hand);
 
-// A voice note's context (vr_notectx.cpp): what the first player's `hand` (HAND_OFF, HAND_MAIN) holds of an enemy now, a
-// line ("monster_army #34 by the head, hold 0.80 ..."; the two-hand moves' state after it), "" nothing. The server's.
+// A voice note's context (vr_notectx.cpp): what the first player's `hand` (HAND_OFF, HAND_MAIN) holds of an enemy now,
+// a line ("monster_army #34 by the head, hold 0.80 ..."; the two-hand moves' state after it), "" nothing. The server's.
 [[nodiscard]] za::String noteHand(int hand);
 
-// Client: the drawn `hand`'s place (its controller's `pos`, turned `rot`) moved so that its palm is on the spot it holds,
-// eased on and off. Returns how far it is on it, 0 (the controller's) .. 1.
+// Client: the drawn `hand`'s place (its controller's `pos`, turned `rot`) moved so that its palm is on the spot it
+// holds, eased on and off. Returns how far it is on it, 0 (the controller's) .. 1.
 float drawnHand(const hands::State& s, int hand, glm::vec3& pos, const glm::vec3& rot);
 
 // Client (a listen server's): the neck snap's diagnostic (vr_foegrab_necksnap_debug; Neck Snap > Show Diagnostic) over

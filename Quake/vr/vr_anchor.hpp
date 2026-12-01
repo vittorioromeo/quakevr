@@ -1,17 +1,17 @@
 // vr_anchor.hpp -- anchors: points on alias models that follow their frame animation.
 //
-// The weapon settings attach the muzzle, the weapon button and the ammo text (and, in old configs, the hands) to anchors
-// on the weapon model (vr_weapons.inc's *_av keys); vr_view.cpp's magazine mounts, vr_shells.cpp's ejection ports and
-// vr_weaponfx.cpp's monster guns have theirs. An anchor is text, "x y z": a point on the model's surface, in its own
-// coordinates as its file's frame 0 has them (scale and origin applied: the coordinates vr_anchor_info prints and
-// Blender shows). It is bound, once per model and text, to the model's nearest triangle of the rest pose: barycentric
-// weights over its three vertices (snapped to a corner the point is on; among triangles as near, those with the point on
-// a corner, the first). Each frame the same weights over the posed vertices (as drawn, blended towards the zero pose)
-// give where it is: it follows the animation (kick, pump, the super shotgun opening) and does not depend on the vertex
-// numbering, so the models can be edited freely (an edit that moves the surface by a little moves the anchor with it;
-// one that takes the surface away binds it to what is nearest now). Text that is not three numbers (the vertex indices
-// of the settings before vr_wofs_version 41, which the migration replaced) binds to the model's first vertex, with a
-// warning printed once per model and text.
+// The weapon settings attach the muzzle, the weapon button and the ammo text (and, in old configs, the hands) to
+// anchors on the weapon model (vr_weapons.inc's *_av keys); vr_view.cpp's magazine mounts, vr_shells.cpp's ejection
+// ports and vr_weaponfx.cpp's monster guns have theirs. An anchor is text, "x y z": a point on the model's surface, in
+// its own coordinates as its file's frame 0 has them (scale and origin applied: the coordinates vr_anchor_info prints
+// and Blender shows). It is bound, once per model and text, to the model's nearest triangle of the rest pose:
+// barycentric weights over its three vertices (snapped to a corner the point is on; among triangles as near, those with
+// the point on a corner, the first). Each frame the same weights over the posed vertices (as drawn, blended towards the
+// zero pose) give where it is: it follows the animation (kick, pump, the super shotgun opening) and does not depend on
+// the vertex numbering, so the models can be edited freely (an edit that moves the surface by a little moves the anchor
+// with it; one that takes the surface away binds it to what is nearest now). Text that is not three numbers (the vertex
+// indices of the settings before vr_wofs_version 41, which the migration replaced) binds to the model's first vertex,
+// with a warning printed once per model and text.
 
 #pragma once
 
@@ -30,8 +30,8 @@ namespace qvr::anchor
 // `blend` (a == b: one pose).
 struct DrawnPoses
 {
-    int a{0};
-    int b{0};
+    int   a{0};
+    int   b{0};
     float blend{1.f};
 };
 [[nodiscard]] DrawnPoses drawnPoses(const entity_t& e, const aliashdr_t* hdr);

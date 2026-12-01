@@ -47,11 +47,11 @@ namespace qvr::ragdoll::detail
 struct Published
 {
     const Rig* rig{nullptr};
-    int bodies{0}; // the bones from this on are hidden
-    za::U32 cut{0}; // the bones cut off (its head: archive/ROUND21.md, "Decapitation"), drawn at the neck
-    bool bleeds{true}; // its limbs flung fast leave blood trails (publish's `bleeds`: not an unwounded live one's)
+    int        bodies{0}; // the bones from this on are hidden
+    za::U32    cut{0};    // the bones cut off (its head: archive/ROUND21.md, "Decapitation"), drawn at the neck
+    bool  bleeds{true};   // its limbs flung fast leave blood trails (publish's `bleeds`: not an unwounded live one's)
     float scale{1.f};
-    bool drawn{false}; // the client has drawn it (its first frame: compared with the animated mesh, vr_debug_ragdoll)
+    bool  drawn{false}; // the client has drawn it (its first frame: compared with the animated mesh, vr_debug_ragdoll)
     qmodel_t* skinned{nullptr}; // its skinned model as last found (skinnedOf: checked before each use, found again if stale)
     za::Array<glm::quat, maxBones> rot{};
     za::Array<glm::vec3, maxBones> pos{};
@@ -59,20 +59,20 @@ struct Published
     // the server times of the messages after each (prevTime == time: no step before, the latest drawn).
     za::Array<glm::quat, maxBones> prevRot{};
     za::Array<glm::vec3, maxBones> prevPos{};
-    double time{0.0}, prevTime{0.0};
-    bool still{false}; // republished (box3d: asleep): the step before is the same pose (copied once)
+    double                         time{0.0}, prevTime{0.0};
+    bool   still{false};  // republished (box3d: asleep): the step before is the same pose (copied once)
     double poseTime{0.0}; // the server's: its last publish's time (serverPose: a republish keeps it)
-    bool net{false};      // a remote server's (publishNet): drawn at netDraw.clock, not cl.time
+    bool   net{false};    // a remote server's (publishNet): drawn at netDraw.clock, not cl.time
     // The local player's hands on its limbs at each step (bit 0 the off hand, 1 the main; their places as the client
     // had them then: vr_ragdoll_held_local).
-    int heldBy{0}, prevHeldBy{0};
+    int       heldBy{0}, prevHeldBy{0};
     glm::vec3 hand[2]{}, prevHand[2]{};
     // As drawn this frame (swapModels; drawnFrame: host_framecount).
     za::Array<glm::quat, maxBones> drawRot{};
     za::Array<glm::vec3, maxBones> drawPos{};
-    int drawnFrame{-1};
-    float drawBlend{1.f};      // between the steps (0 the one before .. 1 the latest)
-    glm::vec3 drawLead{0.f};   // moved with the holding hands (units)
+    int                            drawnFrame{-1};
+    float                          drawBlend{1.f}; // between the steps (0 the one before .. 1 the latest)
+    glm::vec3                      drawLead{0.f};  // moved with the holding hands (units)
     // A tug's held arm drawn longer (drawnPose: box3d::RagdollHold::stretch), per local hand (QC's: 0 the off hand): the
     // factor used, the drawn held point's distance from the hold's target with it and without it (units; QC test 19).
     float tugK[2]{1.f, 1.f};
@@ -80,41 +80,44 @@ struct Published
     // questopt5-10: the skinning matrices last drawn (Swapped::skin) and their serial: a new one (poseSerials) whenever
     // they differ from the frame before's (the renderer keeps a posed box while it holds: r_alias.c R_AliasPosedBox)
     za::Array<float, maxBones * 12> lastSkin{};
-    int lastBones{-1};
-    za::U32 poseSerial{0};
+    int                             lastBones{-1};
+    za::U32                         poseSerial{0};
 };
 
 struct Swapped
 {
-    int num{0};
-    qmodel_t* original{nullptr};
-    qmodel_t* skinned{nullptr};
-    glm::vec3 ref{0.f};
-    int bones{0};
+    int                             num{0};
+    qmodel_t*                       original{nullptr};
+    qmodel_t*                       skinned{nullptr};
+    glm::vec3                       ref{0.f};
+    int                             bones{0};
     za::Array<float, maxBones * 12> skin{};
     // The entity's animation lerp, kept while the skinned model (one pose) is drawn: R_SetupAliasFrame would otherwise
     // lerp from the corpse's pose index (past the skinned model's bones: its limbs grew from nothing).
     short previousPose{0}, currentPose{0};
     float lerpStart{0.f}, lerpTime{0.f};
-    byte lerpFlags{0};
+    byte  lerpFlags{0};
     // vr_debug_ragdoll_look: 1 its skinned model at the entity's own matrix (its bones' rest), 2 its .mdl in pose 0, 3
     // hidden (0: drawn as a ragdoll); its frame and alpha put back.
-    int look{0};
-    int frame{0};
-    byte alpha{0};
+    int     look{0};
+    int     frame{0};
+    byte    alpha{0};
     za::U32 serial{0}; // its skin's (Published::poseSerial; bonePoses)
 };
 
 struct DrawState
 {
-    za::Vector<Published> byNum;  // by edict number (rig null: none)
+    za::Vector<Published> byNum; // by edict number (rig null: none)
     // this frame's (swapModels .. restoreModels), each seat's (split12: its client world's entities, swapped and put
     // back in its own frame: one list had seat 2's swap or restore act on seat 1's entities, its ragdolls drawn standing)
     za::Vector<Swapped> swapped[MAX_SPLITSEATS];
-    auto members() { return mem::list(byNum, swapped[0], swapped[1], swapped[2], swapped[3]); }
+    auto                members()
+    {
+        return mem::list(byNum, swapped[0], swapped[1], swapped[2], swapped[3]);
+    }
 };
 
-inline mem::Cache<DrawState> draw{"ragdolls drawn", mem::MapChange};
+inline mem::Cache<DrawState>              draw{"ragdolls drawn", mem::MapChange};
 [[nodiscard]] inline za::Vector<Swapped>& swappedHere() // the current seat's (DrawState::swapped)
 {
     return draw.swapped[CL_SeatIndex()];

@@ -1,11 +1,11 @@
-// vr_gearlights.hpp -- the light of the player's own gear, and the wrist gadget's side button that turns it down (archive/ROUND21.md,
-// "The gadget's side button: gear lights"). The button on the gadget's lower edge (the inner one), pressed by the other
-// hand's fingertip (vr_gadget_button; or the bindable vr_gear_lights_toggle), clicks and toggles vr_gear_lights: off, the
-// lights the gadget's and the guns' ammo screens cast (which the stealth AI's light on the player counts: vr_stealth.cpp)
-// and their glows fall to vr_gear_lights_dim, their faces (text, the hologram) to vr_gear_lights_screen_dim, for
-// sneaking about in the dark. The flashlight keeps its own switch. The button's hit volume can be moved and sized
-// (vr_gadget_button_x/y/z, vr_gadget_button_size) and shown (vr_debug_gadget_button); a press after one is ignored for
-// vr_gadget_button_cooldown.
+// vr_gearlights.hpp -- the light of the player's own gear, and the wrist gadget's side button that turns it down
+// (archive/ROUND21.md, "The gadget's side button: gear lights"). The button on the gadget's lower edge (the inner one),
+// pressed by the other hand's fingertip (vr_gadget_button; or the bindable vr_gear_lights_toggle), clicks and toggles
+// vr_gear_lights: off, the lights the gadget's and the guns' ammo screens cast (which the stealth AI's light on the
+// player counts: vr_stealth.cpp) and their glows fall to vr_gear_lights_dim, their faces (text, the hologram) to
+// vr_gear_lights_screen_dim, for sneaking about in the dark. The flashlight keeps its own switch. The button's hit
+// volume can be moved and sized (vr_gadget_button_x/y/z, vr_gadget_button_size) and shown (vr_debug_gadget_button); a
+// press after one is ignored for vr_gadget_button_cooldown.
 
 #pragma once
 

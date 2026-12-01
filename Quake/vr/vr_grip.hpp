@@ -39,34 +39,34 @@ namespace qvr::grip
 enum class Mode : int
 {
     WhereTaken = 0,
-    Fixed = 1,
-    Palm = 2,
-    Handle = 3,
+    Fixed      = 1,
+    Palm       = 2,
+    Handle     = 3,
 };
 
 struct Place
 {
-    glm::vec3 pos{0.f};  // the model's origin in the hand's frame
-    glm::mat3 rot{1.f};  // its axes there
+    glm::vec3 pos{0.f}; // the model's origin in the hand's frame
+    glm::mat3 rot{1.f}; // its axes there
 };
 
-// Where the empty hand holds things, in its frame: the middle of the palm's side and the way the palm faces (towards what
-// it holds), and the grip channel (grasp::gripChannel: where a handle lies in the half-closed fingers; `channelDir` from
-// the little finger's side to the index's). Measured from the jointed hand as it is drawn (vr_view.cpp, every frame);
-// without it (a dedicated server, another player) the default hand's.
+// Where the empty hand holds things, in its frame: the middle of the palm's side and the way the palm faces (towards
+// what it holds), and the grip channel (grasp::gripChannel: where a handle lies in the half-closed fingers;
+// `channelDir` from the little finger's side to the index's). Measured from the jointed hand as it is drawn
+// (vr_view.cpp, every frame); without it (a dedicated server, another player) the default hand's.
 struct HandFrame
 {
-    bool measured{false};
+    bool      measured{false};
     glm::vec3 palm{0.f};
     glm::vec3 palmNormal{0.f, 0.f, 1.f};
     glm::vec3 channelPoint{0.f};
     glm::vec3 channelDir{0.f, 0.f, 1.f};
-    float channelRadius{0.f};
+    float     channelRadius{0.f};
 };
 
-// Client side, every frame: `hand`'s (0 off, 1 main) frame, measured (or not: `f.measured` false). Hosting, it goes into
-// its own player's slot too (setPlayerFrame, clientprefs::ownSlot). ownFrame: the last one set.
-void setHandFrame(int hand, const HandFrame& f);
+// Client side, every frame: `hand`'s (0 off, 1 main) frame, measured (or not: `f.measured` false). Hosting, it goes
+// into its own player's slot too (setPlayerFrame, clientprefs::ownSlot). ownFrame: the last one set.
+void                    setHandFrame(int hand, const HandFrame& f);
 [[nodiscard]] HandFrame ownFrame(int hand);
 // The local player's measured frame of `hand`, or the default hand's (mirrored for the off hand when `left`).
 [[nodiscard]] HandFrame handFrame(int hand, bool left, bool local);
@@ -76,20 +76,24 @@ void setHandFrame(int hand, const HandFrame& f);
 // Server: client slot `slot`'s measured frame of `hand` (vr_clientprefs.cpp's "vr_rigframe"; `f.measured` false: none).
 void setPlayerFrame(int slot, int hand, const HandFrame& f);
 
-// The prop, as the grip sees it: its drawn box (its axes, relative to its origin), its drawn vertices (may be empty: then
-// the box's corners), whether it is a brush model (its angles' pitch), and its model's settings slot.
+// The prop, as the grip sees it: its drawn box (its axes, relative to its origin), its drawn vertices (may be empty:
+// then the box's corners), whether it is a brush model (its angles' pitch), and its model's settings slot.
 struct Prop
 {
-    glm::vec3 lo{0.f}, hi{0.f};
+    glm::vec3             lo{0.f}, hi{0.f};
     za::Vector<glm::vec3> vertices;
-    bool brush{false};
-    int slot{-1};
+    bool                  brush{false};
+    int                   slot{-1};
 };
 
-// The place of `prop` in the hand for its settings now (`left`: the left hand's, mirrored), taken at `taken` (the place it
-// had as the hand took it). `pivot`: where the offset turns it about (hand frame); `mode`: the settings' mode.
-[[nodiscard]] Place place(const Prop& prop, const HandFrame& frame, bool left, const Place& taken, Mode* mode = nullptr,
-    glm::vec3* pivot = nullptr);
+// The place of `prop` in the hand for its settings now (`left`: the left hand's, mirrored), taken at `taken` (the place
+// it had as the hand took it). `pivot`: where the offset turns it about (hand frame); `mode`: the settings' mode.
+[[nodiscard]] Place place(const Prop&      prop,
+                          const HandFrame& frame,
+                          bool             left,
+                          const Place&     taken,
+                          Mode*            mode  = nullptr,
+                          glm::vec3*       pivot = nullptr);
 
 // The In the Palm place alone (no offset): `taken` moved and turned the least so that it rests in `frame`'s palm, its
 // middle (`centre`, its axes) on the palm's normal through the palm's middle. For anything held in the palm (the hand
@@ -97,17 +101,23 @@ struct Prop
 [[nodiscard]] Place palmPlace(const Prop& prop, const glm::vec3& centre, const HandFrame& frame, const Place& taken);
 
 // Server side (QC's carrygrip, carryplace; vr_builtins.cpp).
-// As `player`'s `hand` (0 off, 1 main; `left`: the left one) at `handAngles` takes `e`: its place in the hand, taken from
-// where it is now (its angles, and `offset`: its origin in the hand, forward, right, up, as .carry_offset). Kept, its
-// turn set (its angles now) and its origin's place in the hand returned (forward, right, up). `fit` false: no grip fit
-// (vr_gripfit.hpp), the hand already on its drawn surface (a gib pulled off a blade as the hand held it there).
-[[nodiscard]] glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const float* handAngles, const glm::vec3& offset,
-    bool fit = true);
+// As `player`'s `hand` (0 off, 1 main; `left`: the left one) at `handAngles` takes `e`: its place in the hand, taken
+// from where it is now (its angles, and `offset`: its origin in the hand, forward, right, up, as .carry_offset). Kept,
+// its turn set (its angles now) and its origin's place in the hand returned (forward, right, up). `fit` false: no grip
+// fit (vr_gripfit.hpp), the hand already on its drawn surface (a gib pulled off a blade as the hand held it there).
+[[nodiscard]] glm::vec3 serverTake(
+    edict_t*         e,
+    edict_t*         player,
+    int              hand,
+    bool             left,
+    const float*     handAngles,
+    const glm::vec3& offset,
+    bool             fit = true);
 // Each frame it is held in one hand: its place in the hand (forward, right, up), placed again if its settings changed;
 // its turn with the hand set (its angles). `offset`: .carry_offset as QC has it (kept if the grip has no place for it).
 [[nodiscard]] glm::vec3 serverFrame(edict_t* e, const float* handAngles, const glm::vec3& offset);
-// Held from where it is now (QC's carryangles at a regrip: the other hand let go of it, held in both): what it was taken
-// at becomes where it is (its offset taken off), so that its settings still move it.
+// Held from where it is now (QC's carryangles at a regrip: the other hand let go of it, held in both): what it was
+// taken at becomes where it is (its offset taken off), so that its settings still move it.
 void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset);
 // A hand grenade just taken from the pouch (QC's carrypouch, after carrygrip): taken at a fixed place in the hand (its
 // origin and axes the hand's, however the hand was turned), then turned on top of its grip by
@@ -119,8 +129,8 @@ void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset);
 [[nodiscard]] glm::vec3 serverFromPouch(edict_t* e, const float* handAngles, const glm::vec3& offset, bool front = false);
 // The hand (0 off, 1 main) entity `num` was taken by (serverTake), -1 if none is kept for it.
 [[nodiscard]] int serverHand(int num);
-void forget(int num);
-void resetServer();
+void              forget(int num);
+void              resetServer();
 
 // Client side, a listen server: the place in the hand the server has for entity `num` (placed again first if the
 // settings changed). False: none (not held, or a remote server).

@@ -1,9 +1,9 @@
-// vr_nav.hpp -- navmesh pathfinding for walking monsters (docs/vr-port/NAVMESH.md): Recast builds a navmesh of the server's
-// map at its load for each monster size class (the widths the monsters move with, vr_hull's moveSize, at Quake's heights)
-// from vr_hull's convex brushes (clip brushes included), tiled on the game's pool and kept on disk (cache/navmesh); Detour
-// finds a chasing monster's path to its foe, and the QC's chase (VR_AI_MoveToGoal) steps toward the path's next corner
-// with Quake's own walkmove (navsteer). Doors, lifts and trains are left out of the mesh and block the floor they stand
-// on while they do. vr_nav 0: Quake's chase as before.
+// vr_nav.hpp -- navmesh pathfinding for walking monsters (docs/vr-port/NAVMESH.md): Recast builds a navmesh of the
+// server's map at its load for each monster size class (the widths the monsters move with, vr_hull's moveSize, at
+// Quake's heights) from vr_hull's convex brushes (clip brushes included), tiled on the game's pool and kept on disk
+// (cache/navmesh); Detour finds a chasing monster's path to its foe, and the QC's chase (VR_AI_MoveToGoal) steps toward
+// the path's next corner with Quake's own walkmove (navsteer). Doors, lifts and trains are left out of the mesh and
+// block the floor they stand on while they do. vr_nav 0: Quake's chase as before.
 
 #pragma once
 
@@ -33,8 +33,8 @@ void finishBuilds();
 // goal in a straight line on the mesh).
 [[nodiscard]] float steer(edict_t* ent, edict_t* goal);
 // Builtin navlink(monster): what its last steer asks besides the yaw: 0 walk (walkmove), 1 walk off the ledge (a drop
-// link: where walkmove stops at the edge, the QC lets it step off and fall), 2 stand (waiting for a lift, riding one, or
-// in the air off a ledge).
+// link: where walkmove stops at the edge, the QC lets it step off and fall), 2 stand (waiting for a lift, riding one,
+// or in the air off a ledge).
 [[nodiscard]] int action(const edict_t* ent);
 
 // Whether a monster's path means to ride this lift from where it is now: its ride link under way or waited for, the
@@ -47,9 +47,9 @@ void finishBuilds();
 // if not, -1 if there is no navmesh for it (yet), vr_nav is off or it isn't a walker. (QC VR_NAV_MeleeOff.)
 [[nodiscard]] float reach(edict_t* ent, edict_t* goal);
 
-// A follower's path corner (vr_navfollow.cpp): where (Quake's space, on the floor) and the link it begins. A teleporter's
-// or a lift's start is followed by a corner of the same kind where the walk goes on: the trigger's middle (walked into),
-// the lift's middle on its top (stood on till it carries him).
+// A follower's path corner (vr_navfollow.cpp): where (Quake's space, on the floor) and the link it begins. A
+// teleporter's or a lift's start is followed by a corner of the same kind where the walk goes on: the trigger's middle
+// (walked into), the lift's middle on its top (stood on till it carries him).
 enum class LinkKind : unsigned char
 {
     none = 0,
@@ -60,16 +60,15 @@ enum class LinkKind : unsigned char
 struct PathCorner
 {
     glm::vec3 at{0.f};
-    LinkKind link = LinkKind::none;
+    LinkKind  link = LinkKind::none;
 };
 
-// A follower's path (a player's, vr_nav_follow; later a bot's): the straight corners of the navmesh path for `self`'s size
-// (vr_hull's moveSize: a player's 32 x 56) from `from` to `to` (feet), at most `max` (the first where it stands). Doors
-// and lifts don't block it (a player opens a door by walking at it); drops, lifts (vr_nav_lifts) and teleporters are the
-// monsters' links. -> the count; -1 no navmesh for that size yet (its build started), vr_nav 0 or no map; 0 its feet or
-// the goal off the mesh. `partial`: the path stops short of the goal (no way there on the mesh).
-[[nodiscard]] int followPath(const edict_t* self, const glm::vec3& from, const glm::vec3& to, PathCorner* out, int max,
-                             bool& partial);
+// A follower's path (a player's, vr_nav_follow; later a bot's): the straight corners of the navmesh path for `self`'s
+// size (vr_hull's moveSize: a player's 32 x 56) from `from` to `to` (feet), at most `max` (the first where it stands).
+// Doors and lifts don't block it (a player opens a door by walking at it); drops, lifts (vr_nav_lifts) and teleporters
+// are the monsters' links. -> the count; -1 no navmesh for that size yet (its build started), vr_nav 0 or no map; 0 its
+// feet or the goal off the mesh. `partial`: the path stops short of the goal (no way there on the mesh).
+[[nodiscard]] int followPath(const edict_t* self, const glm::vec3& from, const glm::vec3& to, PathCorner* out, int max, bool& partial);
 
 // Each server frame (VR_PhysicsFrameEnd, the server's VM current): the movers' and the props' tick (props as obstacles:
 // their rests looked at, their tiles' rebuilds started and joined), whether or not anything chases.

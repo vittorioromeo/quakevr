@@ -28,18 +28,18 @@ struct Pose
 {
     glm::vec3 position{};
     glm::quat orientation{1.f, 0.f, 0.f, 0.f};
-    bool valid{false};
+    bool      valid{false};
 
     // Velocities reported by the runtime (IMU-fused, far better than differencing positions):
     // metres per second and radians per second, in tracking space.
     glm::vec3 linearVelocity{};
     glm::vec3 angularVelocity{};
-    bool velocityValid{false};
+    bool      velocityValid{false};
 
     // Of the hand's grip (the palm) when the pose was moved off it (vr_controller_legacy_pose):
     // what a held object moves with. A wrist flick swings the controller's tip much faster.
     glm::vec3 gripVelocity{};
-    bool gripVelocityValid{false};
+    bool      gripVelocityValid{false};
 };
 
 // (placeRuntimePanel, runtimePanelWidth: vr_backend_place.hpp, the backends' own)
@@ -47,20 +47,20 @@ struct Pose
 // One controller's physical controls. What they do is up to the key bindings (vr_input.cpp).
 struct HandInput
 {
-    bool trigger{false};
-    bool grip{false};
-    bool primary{false};   // A / X
-    bool secondary{false}; // B / Y
-    bool stickClick{false};
-    bool menu{false};
-    glm::vec2 stick{};  // x right, y forward
+    bool      trigger{false};
+    bool      grip{false};
+    bool      primary{false};   // A / X
+    bool      secondary{false}; // B / Y
+    bool      stickClick{false};
+    bool      menu{false};
+    glm::vec2 stick{}; // x right, y forward
 
     // For the fingers (0 open .. 1 pressed): the index finger follows the trigger, the other
     // three the grip, the thumb whether it rests on a button, stick or thumb rest.
     float triggerValue{0.f};
     float gripValue{0.f};
-    bool thumbTouch{false};
-    bool triggerTouch{false}; // the index finger on the trigger (Touch, Index controllers; round 21)
+    bool  thumbTouch{false};
+    bool  triggerTouch{false}; // the index finger on the trigger (Touch, Index controllers; round 21)
 };
 
 // Controller input, [0] off hand, [1] main hand.
@@ -80,12 +80,13 @@ struct TrackingState
 {
     Pose head;
     Pose hands[HAND_COUNT]; // grip poses (or, vr_controller_legacy_pose, the raw ones), [0] off hand, [1] main hand
-    // The runtime's grip pose (the controller's handle; OpenXR's grip/pose) in the frame of hands[]: the identity unless
-    // vr_controller_legacy_pose moved hands[] off it (GripInRaw). The Show Controller preview is drawn there.
-    GripInRaw gripInHand[HAND_COUNT];
+    // The runtime's grip pose (the controller's handle; OpenXR's grip/pose) in the frame of hands[]: the identity
+    // unless vr_controller_legacy_pose moved hands[] off it (GripInRaw). The Show Controller preview is drawn there.
+    GripInRaw  gripInHand[HAND_COUNT];
     InputState input;
-    double time{-1.0};      // seconds on the runtime's clock that the poses are for (< 0: unknown)
-    double displayTime{-1.0}; // that time, from a backend whose clock is a display's own, apart from the game's (a real runtime's: vr_display_clock; < 0: none)
+    double     time{-1.0};    // seconds on the runtime's clock that the poses are for (< 0: unknown)
+    double displayTime{-1.0}; // that time, from a backend whose clock is a display's own, apart from the game's (a real
+                              // runtime's: vr_display_clock; < 0: none)
 };
 
 // Field of view of an eye, as tangent-space angles in radians (left and down negative).
@@ -100,7 +101,7 @@ struct Fov
 struct EyeView
 {
     Pose pose;
-    Fov fov;
+    Fov  fov;
 };
 
 struct FrameState
@@ -108,7 +109,7 @@ struct FrameState
     bool shouldRender{false}; // the runtime wants this frame's eyes rendered
     // The runtime's own menu has the focus (vr_xr_unfocused): the eyes are not rendered, endFrame(true) shows the last
     // rendered frame again.
-    bool hold{false};
+    bool    hold{false};
     EyeView eyes[2]; // [0] left, [1] right
     // The eyes' gaze (vr_foveated_gaze: XR_EXT_eye_gaze_interaction; the mock's vr_mock_gaze), in the eyes' space:
     // -Z its direction. Invalid without eye tracking, or while it is lost (a blink).
@@ -121,7 +122,7 @@ struct FrameState
 struct HiddenArea
 {
     za::Vector<glm::vec2> vertices;
-    za::Vector<za::U32> indices; // three per triangle
+    za::Vector<za::U32>   indices; // three per triangle
 };
 
 // Eye sizes: the runtime's recommended and largest, and the eye images' (the recommended; they
@@ -138,8 +139,8 @@ struct EyeSizes
 // largest size): resampled into the image when it differs (vr_stereo.cpp).
 [[nodiscard]] int scaledEyeSize(int image, int max);
 
-// vr_fov_reduce (questvis): the factor each edge's tangent of the rendered view is scaled by (1: the headset's own), and
-// the eyes' drawn size with it (scaledEyeSize). The backends apply it to the views they locate.
+// vr_fov_reduce (questvis): the factor each edge's tangent of the rendered view is scaled by (1: the headset's own),
+// and the eyes' drawn size with it (scaledEyeSize). The backends apply it to the views they locate.
 [[nodiscard]] float fovReduceFactor();
 // Each edge's angle (radians) with its tangent times fovReduceFactor().
 [[nodiscard]] float reducedFovAngle(float angle);
@@ -170,15 +171,15 @@ public:
 
     // Creates the runtime session. Called with the engine's GL context current.
     [[nodiscard]] virtual bool start() = 0;
-    virtual void stop() = 0;
+    virtual void               stop()  = 0;
 
     // Once per host frame: pumps runtime events, waits for the next frame and updates
     // tracking. Returns false if the session ended (sessionEnd says why).
     [[nodiscard]] virtual bool beginFrame(TrackingState& tracking, FrameState& frame) = 0;
 
-    // Why beginFrame returned false. Exit: the runtime asked the game to exit (OpenXR's EXITING: the player quit it from
-    // SteamVR's dashboard, Virtual Desktop's or Meta's menu): the game quits (vr_xr_exit_quits 1). Lost: the runtime or
-    // the headset went away (LOSS_PENDING, the instance's loss): the game plays on, flat.
+    // Why beginFrame returned false. Exit: the runtime asked the game to exit (OpenXR's EXITING: the player quit it
+    // from SteamVR's dashboard, Virtual Desktop's or Meta's menu): the game quits (vr_xr_exit_quits 1). Lost: the
+    // runtime or the headset went away (LOSS_PENDING, the instance's loss): the game plays on, flat.
     enum class SessionEnd
     {
         Lost,
@@ -224,8 +225,8 @@ public:
 
     // The part of the eye's image (from its lower left corner, GL's) the layer shows this frame, scaled to the view by
     // the compositor (vr_eye_subimage: eyes drawn smaller than the image, no resample of ours); 0 x 0: the whole image.
-    // x, y: the part's lower left corner in the image (GL's: vr_eye_rect_place, the part centred on the foveation's bins).
-    // False if the backend can't show a part (the eye then fills its image).
+    // x, y: the part's lower left corner in the image (GL's: vr_eye_rect_place, the part centred on the foveation's
+    // bins). False if the backend can't show a part (the eye then fills its image).
     virtual bool setEyeImageRect(int /* eye */, int /* width */, int /* height */, int /* x */ = 0, int /* y */ = 0)
     {
         return false;
@@ -233,7 +234,7 @@ public:
 
     // GL texture to render an eye into, between acquire and release.
     [[nodiscard]] virtual unsigned acquireEyeImage(int eye) = 0;
-    virtual void releaseEyeImage(int eye) = 0;
+    virtual void                   releaseEyeImage(int eye) = 0;
     // Changes whenever the eye images are new (new swapchains: a GL name acquireEyeImage gave before may now be another
     // image): framebuffers kept per image (form 2) are made again.
     [[nodiscard]] virtual unsigned eyeImagesSerial() const
@@ -264,15 +265,15 @@ public:
     {
         unsigned motion{0}; // RGBA16F: xyz this frame's NDC minus the last frame's
         unsigned depth{0};  // the eye's depth: OpenGL's form, near plane nearZ, the far one infinite (vr_spacewarp.cpp)
-        int width{0};
-        int height{0};
+        int      width{0};
+        int      height{0};
     };
     struct SpaceWarpFrame
     {
-        Pose appSpaceDelta;  // the play space's own motion in the world since the last frame (Inv(prev) * current)
+        Pose  appSpaceDelta; // the play space's own motion in the world since the last frame (Inv(prev) * current)
         float nearZ{0.f};    // metres at depth 0 and 1 (farZ infinite: Meta's sample's)
         float farZ{0.f};
-        bool skip{false};    // a jump (teleport, snap turn, a new map): nothing made up from this frame
+        bool  skip{false}; // a jump (teleport, snap turn, a new map): nothing made up from this frame
     };
     [[nodiscard]] virtual bool spaceWarpOffered(int& /* width */, int& /* height */) const
     {
@@ -289,8 +290,8 @@ public:
     {
     }
 
-    // Finishes the frame begun by beginFrame; `rendered` if the eye images were rendered (or, FrameState::hold, the last
-    // rendered ones are to be shown again).
+    // Finishes the frame begun by beginFrame; `rendered` if the eye images were rendered (or, FrameState::hold, the
+    // last rendered ones are to be shown again).
     virtual void endFrame(bool rendered) = 0;
 
     // A flat panel the runtime shows in front of the player while the world is not rendered
@@ -376,8 +377,8 @@ void setMockEyeCameras(bool on, const glm::vec3* at = nullptr, const float* pitc
 namespace qvr::haptics
 {
 
-// The canonical buzz on a controller (vr_main.cpp): `hand` HAND_OFF or HAND_MAIN for `seconds` at `amplitude` (0..1) and
-// `hz`. Nothing with no headset (no backend), with vr_disablehaptics or for another hand number.
+// The canonical buzz on a controller (vr_main.cpp): `hand` HAND_OFF or HAND_MAIN for `seconds` at `amplitude` (0..1)
+// and `hz`. Nothing with no headset (no backend), with vr_disablehaptics or for another hand number.
 void pulse(int hand, float seconds, float amplitude, float hz = 160.f);
 
 // The named buzzes (QC's: vr_haptics.qc). `meet`: both hands, as they meet on a held thing (held::meetFrame) or a hand

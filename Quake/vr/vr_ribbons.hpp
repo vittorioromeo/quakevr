@@ -22,7 +22,7 @@ namespace qvr::ribbons
 struct Point
 {
     glm::vec3 pos{0.f};
-    float halfWidth{0.f};
+    float     halfWidth{0.f};
     glm::vec4 color{1.f};
 };
 
@@ -30,9 +30,9 @@ struct Point
 struct View
 {
     glm::vec3 eye{0.f};
-    float pixelsPerUnit{0.f}; // on screen, one unit across at one unit from the eye
-    float minPixels{1.5f};    // the narrowest a ribbon is drawn, in pixels
-    float nearFade{6.f};      // units from the eye a ribbon fades out within (from a third of it)
+    float     pixelsPerUnit{0.f}; // on screen, one unit across at one unit from the eye
+    float     minPixels{1.5f};    // the narrowest a ribbon is drawn, in pixels
+    float     nearFade{6.f};      // units from the eye a ribbon fades out within (from a third of it)
 };
 
 // The scene view being drawn (gfx::sceneCamera, the projection and viewport).

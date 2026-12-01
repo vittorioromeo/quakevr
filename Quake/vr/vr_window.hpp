@@ -26,11 +26,11 @@ enum class View
 // vr_window_view's values (the Recording page's Window View; 0..2 as before the both and right eye views).
 enum class ViewSetting
 {
-    LeftRaw = 0,
-    LeftSmoothed = 1,
-    Spectator = 2,
-    BothRaw = 3,
-    RightRaw = 4,
+    LeftRaw       = 0,
+    LeftSmoothed  = 1,
+    Spectator     = 2,
+    BothRaw       = 3,
+    RightRaw      = 4,
     RightSmoothed = 5,
 };
 
@@ -56,8 +56,8 @@ struct Camera
 {
     glm::vec3 origin{0.f};
     glm::vec3 angles{0.f};
-    float tanX = 1.f;
-    float tanY = 1.f;
+    float     tanX = 1.f;
+    float     tanY = 1.f;
 };
 [[nodiscard]] const Camera& spectator(float aspect);
 [[nodiscard]] const Camera& spectatorCamera(); // as spectator() last made it

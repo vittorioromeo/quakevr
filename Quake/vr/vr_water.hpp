@@ -3,21 +3,21 @@
 // The surfaces (vr_glsl.h, LIQUID_FUNCTIONS; both of Ironwail's liquid programs, lit and unlit water): waves as a
 // sum of sines in the world (in the normal, the texture's warp and the refraction), and with vr_water_geo_waves long
 // swells that move the geometry too (the world's level liquid faces cut into a grid as a map loads, their vertices
-// raised in the vertex shaders, held still at the walls: vr_water.cpp's mesh, drawn by r_world.c), a fresnel term (see-through looking down, the room
-// reflected at grazing angles: vr_envmap.cpp's water cube, vr_water_reflections, or a dim colour), glints from a light above and from dynamic lights, what is under translucent water bent
-// by the waves (read from the opaque scene while translucent things draw into the OIT buffers; only what is behind
-// the surface, by the scene's distances: no halo round what is in front of the water), lava
-// glowing to bloom, teleports shimmering. Shoreline foam (vr_water_foam; LiquidFoam): where a level liquid meets a
-// wall, a step or something standing in it, by the distance to the pool's rim (the mesh's, made with the foam on
-// too) and to the scene behind the surface (the scene's distances, made for opaque liquids too, multisampled too);
-// water foams white, slime gathers a dark scum, lava glows hot at the rock. The mesh's lava tops are the heat haze's
-// (vr_haze.cpp). Caustics: the world shader dapples the light on whatever is in a water or
-// slime leaf (a coarse 3D texture of the map's liquids, made as a map loads). Under water, in the eyes: the engine's
-// fog in the liquid's colour, Quake's colour shift in it too, and in the eye's post-processing a slow wobble and a
-// little blur of the scene (r_waterwarp's screen warp is off then; the HUD, menus, lasers and the wrist's log are
-// drawn over the eye's image after it, unwobbled). Everything is in the world or per view direction, the same in
-// both eyes but for the view vector. vr_water_* (vr_cvars.inc); 0 is Quake's look. The C hooks are VR_WaterView,
-// VR_WaterFog, VR_WaterSceneDepth, VR_PostProcessWater and the mesh's VR_WaterMarkVis,
+// raised in the vertex shaders, held still at the walls: vr_water.cpp's mesh, drawn by r_world.c), a fresnel term
+// (see-through looking down, the room reflected at grazing angles: vr_envmap.cpp's water cube, vr_water_reflections, or
+// a dim colour), glints from a light above and from dynamic lights, what is under translucent water bent by the waves
+// (read from the opaque scene while translucent things draw into the OIT buffers; only what is behind the surface, by
+// the scene's distances: no halo round what is in front of the water), lava glowing to bloom, teleports shimmering.
+// Shoreline foam (vr_water_foam; LiquidFoam): where a level liquid meets a wall, a step or something standing in it, by
+// the distance to the pool's rim (the mesh's, made with the foam on too) and to the scene behind the surface (the
+// scene's distances, made for opaque liquids too, multisampled too); water foams white, slime gathers a dark scum, lava
+// glows hot at the rock. The mesh's lava tops are the heat haze's (vr_haze.cpp). Caustics: the world shader dapples the
+// light on whatever is in a water or slime leaf (a coarse 3D texture of the map's liquids, made as a map loads). Under
+// water, in the eyes: the engine's fog in the liquid's colour, Quake's colour shift in it too, and in the eye's
+// post-processing a slow wobble and a little blur of the scene (r_waterwarp's screen warp is off then; the HUD, menus,
+// lasers and the wrist's log are drawn over the eye's image after it, unwobbled). Everything is in the world or per
+// view direction, the same in both eyes but for the view vector. vr_water_* (vr_cvars.inc); 0 is Quake's look. The C
+// hooks are VR_WaterView, VR_WaterFog, VR_WaterSceneDepth, VR_PostProcessWater and the mesh's VR_WaterMarkVis,
 // VR_WaterMeshActive, VR_WaterMeshRanges and VR_WaterMeshBind (vr_api_render.h).
 
 #pragma once
@@ -49,8 +49,8 @@ void releaseTargets();
 // edges on the pool's rim (where the lava meets rock), at height z.
 struct LavaTop
 {
-    int face = 0; // the geometric waves' mesh's
-    float z = 0.f;
+    int                   face = 0; // the geometric waves' mesh's
+    float                 z    = 0.f;
     za::Vector<glm::vec3> poly;
     za::Vector<glm::vec2> rim; // pairs of ends
 };
@@ -67,13 +67,13 @@ struct LavaTop
 // the frame data (Foam, FoamColor, FoamBreath), the shore's particles (vr_particles.cpp) from here.
 struct FoamLook
 {
-    bool on = false;
-    float opacity = 0.f, frequency = 1.f, strength = 1.f;
-    float breathe = 0.f, breatheSpeed = 1.f, breatheIrregularity = 0.f;
+    bool      on      = false;
+    float     opacity = 0.f, frequency = 1.f, strength = 1.f;
+    float     breathe = 0.f, breatheSpeed = 1.f, breatheIrregularity = 0.f;
     glm::vec3 color{1.f};
-    float particles = 0.f, particleLife = 1.f, particleOpacity = 0.f, particleSize = 1.f;
-    float particleShore = 0.f; // where the particles are born: units out from the shore's line
-    float edge = 0.f;          // the wavy edge (LiquidFoam): how far the liquid's edge is drawn back, units (0 off)
+    float     particles = 0.f, particleLife = 1.f, particleOpacity = 0.f, particleSize = 1.f;
+    float     particleShore = 0.f; // where the particles are born: units out from the shore's line
+    float     edge          = 0.f; // the wavy edge (LiquidFoam): how far the liquid's edge is drawn back, units (0 off)
 };
 [[nodiscard]] FoamLook foamLook(int liquid);
 [[nodiscard]] int foamContents(int liquid); // a liquid's contents: 1 CONTENTS_LAVA, 2 CONTENTS_SLIME, else (water) CONTENTS_WATER
@@ -85,9 +85,9 @@ struct FoamLook
 struct ShoreSegment
 {
     glm::vec2 a{0.f}, b{0.f}, in{0.f};
-    float z = 0.f;
-    int face = 0;
-    int liquid = 0;
+    float     z      = 0.f;
+    int       face   = 0;
+    int       liquid = 0;
 };
 [[nodiscard]] const za::Vector<ShoreSegment>& shoreSegments(unsigned& generation);
 // Whether a shore segment's face was in a view's PVS lately (the last few views: VR_WaterMarkVis).
@@ -110,8 +110,8 @@ void addBloodAt(const glm::vec3& surface, float amount);
 // Whether blood let at `at` is in a liquid (one point test), with vr_water_blood on: it slows to a cloud there (the
 // particles' and the streams' blood).
 [[nodiscard]] bool bloodInLiquid(const glm::vec3& at);
-// vr_water_blood_test [distance] [amount]: a cloud on the liquid below a point that far ahead (96); vr_water_blood_info:
-// the clouds now.
+// vr_water_blood_test [distance] [amount]: a cloud on the liquid below a point that far ahead (96);
+// vr_water_blood_info: the clouds now.
 void bloodTest_f();
 void viewTest_f(); // vr_water_view_test: the underwater view on with the view in a liquid (a flat screen's too: tutfix3)
 void bloodInfo_f();

@@ -33,30 +33,36 @@ bool messageShown{false};
 constexpr float blurPerUnit = 0.004f;
 // The message: this far ahead of the eyes along the gaze, its characters this many units (8 * scale).
 constexpr float messageDistance = 0.6f; // metres
-constexpr float messageScale = 0.06f;
+constexpr float messageScale    = 0.06f;
 
 void status_f()
 {
     const hull::LocalHold h = hull::localHold();
-    Con_Printf("lowceil: hold %d hidden %d dark %.2f blur %.4f message %d eye %.1f ceiling %.1f top %.0f\n", h.kind,
-        h.hidden ? 1 : 0, static_cast<double>(share), static_cast<double>(blur()), messageShown ? 1 : 0,
-        static_cast<double>(h.eye), static_cast<double>(h.ceiling), static_cast<double>(h.top));
+    Con_Printf("lowceil: hold %d hidden %d dark %.2f blur %.4f message %d eye %.1f ceiling %.1f top %.0f\n",
+               h.kind,
+               h.hidden ? 1 : 0,
+               static_cast<double>(share),
+               static_cast<double>(blur()),
+               messageShown ? 1 : 0,
+               static_cast<double>(h.eye),
+               static_cast<double>(h.ceiling),
+               static_cast<double>(h.top));
 }
 
 } // namespace
 
 void frame(const hands::State& s)
 {
-    const hull::LocalHold h = hull::localHold();
-    const float want = (h.kind != 0 && h.hidden) ? 1.f : 0.f;
-    const float seconds = za::clamp(vr_lowceil_fade.value, 0.f, 2.f);
-    const float dt = static_cast<float>(za::clamp(host_frametime, 0.0, 0.1));
-    const float step = seconds > 0.f ? dt / seconds : 1.f;
-    share = want > share ? za::min(want, share + step) : za::max(want, share - step);
+    const hull::LocalHold h       = hull::localHold();
+    const float           want    = (h.kind != 0 && h.hidden) ? 1.f : 0.f;
+    const float           seconds = za::clamp(vr_lowceil_fade.value, 0.f, 2.f);
+    const float           dt      = static_cast<float>(za::clamp(host_frametime, 0.0, 0.1));
+    const float           step    = seconds > 0.f ? dt / seconds : 1.f;
+    share                         = want > share ? za::min(want, share + step) : za::max(want, share - step);
     comfortfade::hold(share * za::clamp(vr_lowceil_dark.value, 0.f, 1.f));
 
     messageShown = false;
-    if(h.kind == 0 || vr_lowceil_message.value == 0.f || key_dest != key_game || s.head == glm::vec3{0.f})
+    if (h.kind == 0 || vr_lowceil_message.value == 0.f || key_dest != key_game || s.head == glm::vec3{0.f})
     {
         return;
     }
@@ -74,7 +80,7 @@ float blur()
 
 void clear()
 {
-    share = 0.f;
+    share        = 0.f;
     messageShown = false;
     comfortfade::hold(0.f);
 }

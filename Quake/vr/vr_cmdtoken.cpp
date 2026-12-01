@@ -16,7 +16,10 @@ namespace
 struct CmdTokenReadouts
 {
     za::String token;
-    auto members() { return qvr::mem::list(token); }
+    auto       members()
+    {
+        return qvr::mem::list(token);
+    }
 };
 qvr::mem::Scratch<CmdTokenReadouts> readouts{"cmd token"};
 
@@ -28,39 +31,39 @@ bool singleChar(int c)
 // The rest of `data` after the token read into `t` (empty: none), or nullptr at the end of the text.
 const char* parse(const char* data, za::String& t)
 {
-    if(!data)
+    if (!data)
     {
         return nullptr;
     }
 
     int c;
-    for(;;)
+    for (;;)
     {
         // whitespace
-        while((c = *data) <= ' ')
+        while ((c = *data) <= ' ')
         {
-            if(c == 0)
+            if (c == 0)
             {
                 return nullptr; // end of the text
             }
             data++;
         }
-        if(c == '/' && data[1] == '/') // a // comment
+        if (c == '/' && data[1] == '/') // a // comment
         {
-            while(*data && *data != '\n')
+            while (*data && *data != '\n')
             {
                 data++;
             }
             continue;
         }
-        if(c == '/' && data[1] == '*') // a /*..*/ comment
+        if (c == '/' && data[1] == '*') // a /*..*/ comment
         {
             data += 2;
-            while(*data && !(*data == '*' && data[1] == '/'))
+            while (*data && !(*data == '*' && data[1] == '/'))
             {
                 data++;
             }
-            if(*data)
+            if (*data)
             {
                 data += 2;
             }
@@ -69,16 +72,16 @@ const char* parse(const char* data, za::String& t)
         break;
     }
 
-    if(c == '\"') // a quoted string
+    if (c == '\"') // a quoted string
     {
         data++;
-        for(;;)
+        for (;;)
         {
-            if((c = *data) != 0)
+            if ((c = *data) != 0)
             {
                 ++data;
             }
-            if(c == '\"' || !c)
+            if (c == '\"' || !c)
             {
                 return data;
             }
@@ -86,7 +89,7 @@ const char* parse(const char* data, za::String& t)
         }
     }
 
-    if(singleChar(c))
+    if (singleChar(c))
     {
         t += static_cast<char>(c);
         return data + 1;
@@ -98,11 +101,11 @@ const char* parse(const char* data, za::String& t)
         t += static_cast<char>(c);
         data++;
         c = *data;
-        if(c != ':' && singleChar(c))
+        if (c != ':' && singleChar(c))
         {
             break;
         }
-    } while(c > 32);
+    } while (c > 32);
     return data;
 }
 
@@ -114,7 +117,7 @@ extern "C" const char* VR_ParseToken(const char* data, const char** token)
 {
     za::String& t = readouts.token;
     t.clear();
-    data = parse(data, t);
+    data   = parse(data, t);
     *token = t.cStr();
     return data;
 }

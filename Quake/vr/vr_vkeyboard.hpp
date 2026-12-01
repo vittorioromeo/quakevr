@@ -60,7 +60,7 @@ void frame();
 void registerCommands(); // vr_keyboard_test, vr_keyboard_reset, vr_keyboard_info
 
 // A key pressed as a hand would (vr_textedit_test): its label ("Shift", "Bksp", "<-", "->", "Clear") or its letter.
-bool pressNamed(const char* name);
+bool               pressNamed(const char* name);
 [[nodiscard]] bool shiftLatched();
 
 } // namespace qvr::vkeyboard

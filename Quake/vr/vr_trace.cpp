@@ -43,7 +43,7 @@ trace_t hullTrace(hull_t* hull, const glm::vec3& origin, const glm::vec3& start,
     VectorCopy(b, tr.endpos);
     ++vr_profcounts.hullchecks;
     SV_RecursiveHullCheck(hull, hull->firstclipnode, 0.f, 1.f, a, b, &tr);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         tr.endpos[i] += origin[i];
     }
@@ -65,9 +65,9 @@ trace_t hullTrace(qmodel_t* model, const glm::vec3& origin, const glm::vec3& sta
 struct BrushEntities
 {
     za::Vector<int> list;
-    unsigned int updates = 0;
-    double mtime = -1.0;
-    int count = -1;
+    unsigned int    updates    = 0;
+    double          mtime      = -1.0;
+    int             count      = -1;
     const qmodel_t* worldModel = nullptr;
 };
 BrushEntities brushList;
@@ -75,17 +75,18 @@ BrushEntities brushList;
 const za::Vector<int>& brushEntityList()
 {
     BrushEntities& b = brushList;
-    if(b.updates != cl_entityupdates || b.mtime != cl.mtime[0] || b.count != cl.num_entities || b.worldModel != cl.worldmodel)
+    if (b.updates != cl_entityupdates || b.mtime != cl.mtime[0] || b.count != cl.num_entities ||
+        b.worldModel != cl.worldmodel)
     {
-        b.updates = cl_entityupdates;
-        b.mtime = cl.mtime[0];
-        b.count = cl.num_entities;
+        b.updates    = cl_entityupdates;
+        b.mtime      = cl.mtime[0];
+        b.count      = cl.num_entities;
         b.worldModel = cl.worldmodel;
         b.list.clear();
-        for(int i = 1; i < cl.num_entities; i++)
+        for (int i = 1; i < cl.num_entities; i++)
         {
             const entity_t& e = cl_entities[i];
-            if(e.model && e.model->type == mod_brush && e.model != cl.worldmodel && e.msgtime == cl.mtime[0])
+            if (e.model && e.model->type == mod_brush && e.model != cl.worldmodel && e.msgtime == cl.mtime[0])
             {
                 b.list.pushBack(i);
             }
@@ -98,13 +99,13 @@ const za::Vector<int>& brushEntityList()
 // wins; a start inside anything is a start inside.
 void merge(trace_t& whole, const trace_t& part)
 {
-    if(part.allsolid || part.startsolid || part.fraction < whole.fraction)
+    if (part.allsolid || part.startsolid || part.fraction < whole.fraction)
     {
         const bool wasStartSolid = whole.startsolid;
-        whole = part;
-        whole.startsolid = whole.startsolid || wasStartSolid;
+        whole                    = part;
+        whole.startsolid         = whole.startsolid || wasStartSolid;
     }
-    else if(part.startsolid)
+    else if (part.startsolid)
     {
         whole.startsolid = true;
     }
@@ -115,8 +116,8 @@ void merge(trace_t& whole, const trace_t& part)
 hull_t* sizedHull(qmodel_t* model, const glm::vec3& origin, const glm::vec3& mins, const glm::vec3& maxs, glm::vec3& offset)
 {
     const float size = maxs.x - mins.x;
-    hull_t* hull = &model->hulls[size < 3.f ? 0 : size <= 32.f ? 1 : 2];
-    offset = geom::vec(hull->clip_mins) - mins + origin;
+    hull_t*     hull = &model->hulls[size < 3.f ? 0 : size <= 32.f ? 1 : 2];
+    offset           = geom::vec(hull->clip_mins) - mins + origin;
     return hull;
 }
 
@@ -124,35 +125,35 @@ hull_t* sizedHull(qmodel_t* model, const glm::vec3& origin, const glm::vec3& min
 trace_t clientMove(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass)
 {
     glm::vec3 offset{0.f};
-    trace_t tr = hullTrace(sizedHull(cl.worldmodel, glm::vec3{0.f}, mins, maxs, offset), offset, start, end);
-    if(tr.allsolid)
+    trace_t   tr = hullTrace(sizedHull(cl.worldmodel, glm::vec3{0.f}, mins, maxs, offset), offset, start, end);
+    if (tr.allsolid)
     {
         return tr;
     }
     // The lifts, doors and platforms the client has this frame (worldtrace::world's, with the box's hull).
     const glm::vec3 lo = glm::min(start, end) + mins;
     const glm::vec3 hi = glm::max(start, end) + maxs;
-    for(const int i : brushEntityList())
+    for (const int i : brushEntityList())
     {
         entity_t& e = cl_entities[i];
-        if(i == pass || !e.model || e.model->type != mod_brush || e.model == cl.worldmodel || e.msgtime != cl.mtime[0])
+        if (i == pass || !e.model || e.model->type != mod_brush || e.model == cl.worldmodel || e.msgtime != cl.mtime[0])
         {
             continue;
         }
         const glm::vec3 origin = geom::vec(e.origin);
-        if(glm::any(glm::lessThan(origin + geom::vec(e.model->maxs), lo)) ||
+        if (glm::any(glm::lessThan(origin + geom::vec(e.model->maxs), lo)) ||
             glm::any(glm::greaterThan(origin + geom::vec(e.model->mins), hi)) || !qvr::modelmeta::isSubmodel(e.model))
         {
             continue;
         }
-        if(const client::EntityVr* net = client::entityVr(i);
+        if (const client::EntityVr* net = client::entityVr(i);
             (e.scale != 0 && e.scale != ENTSCALE_DEFAULT) ||
             (net && (net->noRotate || net->scale != glm::vec3{0.f} || net->offset != glm::vec3{0.f})))
         {
             continue;
         }
         trace_t t = hullTrace(sizedHull(e.model, origin, mins, maxs, offset), offset, start, end);
-        t.ent = nullptr;
+        t.ent     = nullptr;
         merge(tr, t);
     }
     // (Not monsters or players, whatever `type`: the client has no solidity of its entities, and the hands' sweeps pass
@@ -169,12 +170,11 @@ const za::Vector<int>& brushModelEntities()
     return brushEntityList();
 }
 
-za::Optional<trace_t> move(
-    const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass)
+za::Optional<trace_t> move(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass)
 {
-    if(const progs::OwnSource own = progs::ownSource(); own != progs::OwnSource::Edict)
+    if (const progs::OwnSource own = progs::ownSource(); own != progs::OwnSource::Edict)
     {
-        if(own == progs::OwnSource::None || cls.demoplayback)
+        if (own == progs::OwnSource::None || cls.demoplayback)
         {
             return za::nullOpt; // (hosting with nobody in slot 0 yet, no map, or a demo: as before)
         }
@@ -185,12 +185,12 @@ za::Optional<trace_t> move(
     PR_PushQCVM(&sv.qcvm, &oldvm);
     edict_t* passEdict = pass > 0 && pass < qcvm->num_edicts ? EDICT_NUM(pass) : progs::localPlayer();
 
-    vec3_t a{start.x, start.y, start.z};
-    vec3_t b{end.x, end.y, end.z};
-    vec3_t lo{mins.x, mins.y, mins.z};
-    vec3_t hi{maxs.x, maxs.y, maxs.z};
+    vec3_t  a{start.x, start.y, start.z};
+    vec3_t  b{end.x, end.y, end.z};
+    vec3_t  lo{mins.x, mins.y, mins.z};
+    vec3_t  hi{maxs.x, maxs.y, maxs.z};
     trace_t tr;
-    if(!(type & MOVE_PORTALS) || !VR_PortalReachMove(progs::localPlayer(), a, lo, hi, b, type & ~MOVE_PORTALS, &tr))
+    if (!(type & MOVE_PORTALS) || !VR_PortalReachMove(progs::localPlayer(), a, lo, hi, b, type & ~MOVE_PORTALS, &tr))
     {
         tr = SV_Move(a, lo, hi, b, type & ~MOVE_PORTALS, passEdict);
     }
@@ -201,22 +201,22 @@ za::Optional<trace_t> move(
 
 trace_t world(const glm::vec3& start, const glm::vec3& end, bool brushEntities, bool ownFiles, int skipA, int skipB, int* hitEntity)
 {
-    if(hitEntity)
+    if (hitEntity)
     {
         *hitEntity = 0;
     }
     trace_t tr;
     ZA_MEMSET(&tr, 0, sizeof(tr));
-    tr.fraction = 1.f;
+    tr.fraction  = 1.f;
     tr.endpos[0] = end.x;
     tr.endpos[1] = end.y;
     tr.endpos[2] = end.z;
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         return tr;
     }
     tr = hullTrace(cl.worldmodel, glm::vec3{0.f}, start, end);
-    if(!brushEntities || tr.startsolid)
+    if (!brushEntities || tr.startsolid)
     {
         return tr;
     }
@@ -225,11 +225,11 @@ trace_t world(const glm::vec3& start, const glm::vec3& end, bool brushEntities, 
 
 trace_t worldOnly(const glm::vec3& start, const glm::vec3& end)
 {
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         trace_t tr;
         ZA_MEMSET(&tr, 0, sizeof(tr));
-        tr.fraction = 1.f;
+        tr.fraction  = 1.f;
         tr.endpos[0] = end.x;
         tr.endpos[1] = end.y;
         tr.endpos[2] = end.z;
@@ -240,21 +240,22 @@ trace_t worldOnly(const glm::vec3& start, const glm::vec3& end)
 
 trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& end, bool ownFiles, int skipA, int skipB, int* hitEntity)
 {
-    if(hitEntity)
+    if (hitEntity)
     {
         *hitEntity = 0;
     }
-    if(!cl.worldmodel || tr.startsolid)
+    if (!cl.worldmodel || tr.startsolid)
     {
         return tr;
     }
     // Lifts, doors and platforms the client has this frame, where the line's box meets theirs.
     const glm::vec3 lo = glm::min(start, end);
     const glm::vec3 hi = glm::max(start, end);
-    for(const int i : brushEntityList())
+    for (const int i : brushEntityList())
     {
         entity_t& e = cl_entities[i];
-        if(i == skipA || i == skipB || !e.model || e.model->type != mod_brush || e.model == cl.worldmodel || e.msgtime != cl.mtime[0])
+        if (i == skipA || i == skipB || !e.model || e.model->type != mod_brush || e.model == cl.worldmodel ||
+            e.msgtime != cl.mtime[0])
         {
             continue;
         }
@@ -262,7 +263,7 @@ trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& e
         const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
         const glm::vec3 mins = origin + geom::vec(e.model->mins);
         const glm::vec3 maxs = origin + geom::vec(e.model->maxs);
-        if(glm::any(glm::lessThan(maxs, lo)) || glm::any(glm::greaterThan(mins, hi)) ||
+        if (glm::any(glm::lessThan(maxs, lo)) || glm::any(glm::greaterThan(mins, hi)) ||
             (!ownFiles && !qvr::modelmeta::isSubmodel(e.model)))
         {
             continue;
@@ -271,17 +272,17 @@ trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& e
         // scaled or moved off its origin (the props' Size): its hull is the model's own, unscaled and unturned, so it
         // stood where nothing is drawn (a box of shells, drawn 4.8 units across: a 24-unit cube from its middle up and aside), and a
         // prop held over boxes on the floor was pushed up and about by them (wallFrame). Those are pushed in Box3D.
-        if(const client::EntityVr* net = client::entityVr(i);
+        if (const client::EntityVr* net = client::entityVr(i);
             (e.scale != 0 && e.scale != ENTSCALE_DEFAULT) ||
             (net && (net->noRotate || net->scale != glm::vec3{0.f} || net->offset != glm::vec3{0.f})))
         {
             continue;
         }
         const trace_t t = hullTrace(e.model, origin, start, end);
-        if(t.fraction < tr.fraction && !t.startsolid)
+        if (t.fraction < tr.fraction && !t.startsolid)
         {
             tr = t;
-            if(hitEntity)
+            if (hitEntity)
             {
                 *hitEntity = i;
             }
@@ -292,11 +293,11 @@ trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& e
 
 bool playerBoxFits(const glm::vec3& start, const glm::vec3& end)
 {
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         return false;
     }
-    if(const int narrow = hull::playerBoxFits(cl.worldmodel, start, end); narrow >= 0)
+    if (const int narrow = hull::playerBoxFits(cl.worldmodel, start, end); narrow >= 0)
     {
         return narrow != 0; // the player's narrower box (vr_hull_width)
     }

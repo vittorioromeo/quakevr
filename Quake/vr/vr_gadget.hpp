@@ -27,10 +27,10 @@ namespace qvr::gadget
 
 struct Pose
 {
-    bool valid{false};
+    bool      valid{false};
     glm::vec3 origin{0.f};
-    glm::mat3 axes{1.f}; // the screen's right, up and out
-    float scale{1.f};    // world units per model unit
+    glm::mat3 axes{1.f};  // the screen's right, up and out
+    float     scale{1.f}; // world units per model unit
 };
 
 // Whether the HUD is the gadget's (vr_hud_mode 1, in the headset, in game).
@@ -40,7 +40,7 @@ struct Pose
 // (AD support: its artifacts with their times, keys, debuffs and the carried weapons' upgrades) while its data is
 // loaded, and the scoreboard (vr_gadget_scores.inc) in a multiplayer game. togglePage: to the next that can be shown,
 // the HUD after the last; false (the HUD kept) with no other. page: the one shown (0 the HUD, 1 AD's, 2 the scoreboard).
-bool togglePage();
+bool              togglePage();
 [[nodiscard]] int page();
 // vr_gadget_scores: the scoreboard page's rows as it draws them ("wristscore: " lines; tests, the Debug menu).
 void scoresReport();
@@ -49,7 +49,7 @@ void scoresReport();
 void setPose(const Pose& pose);
 // Another player's gadget screen's lights (syncfix2: his copy's gadget, drawn at `origin` turned `angles` (entity_t's)
 // sized `scale`), as yours light: player `player`'s own two keys, for this frame.
-void otherGlow(int player, const glm::vec3& origin, const glm::vec3& angles, float scale);
+void                      otherGlow(int player, const glm::vec3& origin, const glm::vec3& angles, float scale);
 [[nodiscard]] const Pose& pose();
 
 // The screen's corners (in model space: the lower-left one, and its extent along x and y), where
@@ -70,17 +70,17 @@ void renderScreen();
 // Panel boards (worldtext::isPanel: the Survival Arena's banners): a map's board laid out by this screen's code, in its
 // palette, font and pictures. One image for all of them, as they all say the same: drawn at the end of the 2D pass when
 // its text or look changes (text3d::renderScreens), in the world by vr_text3d's boards through Shade::Screen.
-void renderPanelBoard(const char* text);
-void releasePanelBoard(); // (no board wants it: its image freed)
-[[nodiscard]] unsigned panelBoardTexture(); // 0: none yet
+void                   renderPanelBoard(const char* text);
+void                   releasePanelBoard();   // (no board wants it: its image freed)
+[[nodiscard]] unsigned panelBoardTexture();   // 0: none yet
 [[nodiscard]] glm::vec3 panelBoardPhosphor(); // the screen's colour at full strength, for the board's glow and the static
-// The tests' look at the image (QC panelboard_read), a part of it in the panel's pixels. `what` 0: how much of it is inked
-// (0..1); 1: its checksum (24 bits); 2: 1 while there is an image at all (any text, no part); 3: its ink's red over its
-// green (0..1). -1 when the image doesn't hold `text` (yet: it is drawn in a frame or two).
-// The arena's messages on the wrist (arenaMessage), `what` 4..8 (x, y, w, h unused): 4 how much of the hologram image's
-// block for the arena message `text` (as sent; "": the last one) is inked (0..1; -1 not the last one, or not in the image yet); 5 the frames
-// it has been shown so far, facing the viewer (-1 not the last one); 6 the arena messages taken by the wrist; 7 those shown
-// in view instead (worldtext::arenaInViewCount); 8 the buzzes they gave.
+// The tests' look at the image (QC panelboard_read), a part of it in the panel's pixels. `what` 0: how much of it is
+// inked (0..1); 1: its checksum (24 bits); 2: 1 while there is an image at all (any text, no part); 3: its ink's red
+// over its green (0..1). -1 when the image doesn't hold `text` (yet: it is drawn in a frame or two). The arena's
+// messages on the wrist (arenaMessage), `what` 4..8 (x, y, w, h unused): 4 how much of the hologram image's block for
+// the arena message `text` (as sent; "": the last one) is inked (0..1; -1 not the last one, or not in the image yet); 5
+// the frames it has been shown so far, facing the viewer (-1 not the last one); 6 the arena messages taken by the
+// wrist; 7 those shown in view instead (worldtext::arenaInViewCount); 8 the buzzes they gave.
 [[nodiscard]] float panelBoardRead(const char* text, float x, float y, float w, float h, int what);
 
 // How much a CRT screen glitches at `time` (0..1, the CRT look's): now and then a short burst.
@@ -104,36 +104,36 @@ void tapFeedback(bool activation);
 // near-white text comes out near-white, not mid-grey. Off: the console's again.
 void useBrightFont(bool on);
 
-// The flat-screen visor's panels (vr_visor.cpp; vr_gadget_visor.inc): the HUD in the screen's own palette, font, numbers
-// and icons (and its made-up readings, vr_gadget_test_state) in eight small images, drawn at the end of the 2D pass
-// (renderVisor) on a black face (Shade::Screen's inkAlpha leaves it clear: the mount behind is the face) and shown by
-// vr_visor.cpp inside mounts on the screen's edges (and the centre print's popup under the log's). Kept here so that a
-// headset's visor could take the same images later.
+// The flat-screen visor's panels (vr_visor.cpp; vr_gadget_visor.inc): the HUD in the screen's own palette, font,
+// numbers and icons (and its made-up readings, vr_gadget_test_state) in eight small images, drawn at the end of the 2D
+// pass (renderVisor) on a black face (Shade::Screen's inkAlpha leaves it clear: the mount behind is the face) and shown
+// by vr_visor.cpp inside mounts on the screen's edges (and the centre print's popup under the log's). Kept here so that
+// a headset's visor could take the same images later.
 enum VisorPanel : int
 {
-    VisorVitals,     // health and armour (top left)
-    VisorStatus,     // bullet time's and stamina's bars, the ammo carried in a grid (top right)
-    VisorLeftAmmo,   // the left hand's weapon's ammo (bottom left; HAND_OFF is the left hand)
-    VisorRightAmmo,  // the right hand's (bottom right)
-    VisorLog,        // the console's notify lines (low in the middle)
-    VisorSideLeft,   // keys, sigils, AD's custom keys (the left edge's middle)
-    VisorSideRight,  // powerups with their seconds, AD's artifacts and debuffs (the right edge's middle)
-    VisorCenter,     // the game's centre print (a popup under the log's mount; sized to its text: vr_flat_visor_centerprint)
+    VisorVitals,    // health and armour (top left)
+    VisorStatus,    // bullet time's and stamina's bars, the ammo carried in a grid (top right)
+    VisorLeftAmmo,  // the left hand's weapon's ammo (bottom left; HAND_OFF is the left hand)
+    VisorRightAmmo, // the right hand's (bottom right)
+    VisorLog,       // the console's notify lines (low in the middle)
+    VisorSideLeft,  // keys, sigils, AD's custom keys (the left edge's middle)
+    VisorSideRight, // powerups with their seconds, AD's artifacts and debuffs (the right edge's middle)
+    VisorCenter, // the game's centre print (a popup under the log's mount; sized to its text: vr_flat_visor_centerprint)
     VisorPanelCount
 };
 struct VisorInput
 {
     float boot[VisorPanelCount]{1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f}; // each panel's power-on sweep (0 .. 1: done)
-    float alarm{0.f};                                                     // the health panel's low-health pulse now (0 .. 1)
-    bool log{false};                                                      // the notify lines in the low panel (vr_flat_visor_log)
+    float alarm{0.f};       // the health panel's low-health pulse now (0 .. 1)
+    bool  log{false};       // the notify lines in the low panel (vr_flat_visor_log)
     const char* center{""}; // the centre print the popup shows ("" none: not drawn; Quake's lines, wrapped to fit)
 };
 struct VisorImage
 {
-    unsigned texture{0};
-    glm::vec2 size{0.f}; // its virtual screen, pixels
-    bool shown{false};   // drawn (its contents: an empty hand's panel, an empty side mount's, are drawn empty)
-    unsigned version{0}; // how many times its texture was drawn (the visor's layer drawn again when it changes)
+    unsigned  texture{0};
+    glm::vec2 size{0.f};    // its virtual screen, pixels
+    bool      shown{false}; // drawn (its contents: an empty hand's panel, an empty side mount's, are drawn empty)
+    unsigned  version{0};   // how many times its texture was drawn (the visor's layer drawn again when it changes)
 };
 // The mounts' colours, the screens' own: the face, its frame line, the warning red, the values.
 struct VisorColors
@@ -157,15 +157,15 @@ enum class MenuIcon : int
 };
 struct HolsterMenuSlot
 {
-    glm::vec4 rect{0.f};
+    glm::vec4   rect{0.f};
     const char* title{""}; // "LEFT SHOULDER"
     const char* name{""};  // the weapon's name ("" empty)
     const char* model{""}; // its model's file (its thumbnail; "" none)
-    bool hovered{false};
-    // Its ammunition, a smaller line under the name (wheelui, his words 2026-11-28: "4/8" and the ammo type's icon): the
-    // rounds in its magazine (tube, cylinder) and how many it holds (clipSize 0: none, no "a/b"), its ammo type's HUD
-    // picture (-1 none: sb_shells .. sb_cells, the mission packs' own when the game has them) and the reserve of that
-    // ammo (-1 not shown).
+    bool        hovered{false};
+    // Its ammunition, a smaller line under the name (wheelui, his words 2026-11-28: "4/8" and the ammo type's icon):
+    // the rounds in its magazine (tube, cylinder) and how many it holds (clipSize 0: none, no "a/b"), its ammo type's
+    // HUD picture (-1 none: sb_shells .. sb_cells, the mission packs' own when the game has them) and the reserve of
+    // that ammo (-1 not shown).
     int clip{0};
     int clipSize{0};
     int ammoType{0}; // QC's AID_* (0 none)
@@ -173,8 +173,8 @@ struct HolsterMenuSlot
     // Its attachment (attach::Kind: the bayonet, a dagger as one; 0 none): drawn on its thumbnail and as a blade glyph
     // after its name.
     int attach{0};
-    // A half slot (the weapon wheel's grenade entry split in two, wheelgrenade): its thumbnail on its left, the name and the
-    // ammunition's line beside it, no title.
+    // A half slot (the weapon wheel's grenade entry split in two, wheelgrenade): its thumbnail on its left, the name
+    // and the ammunition's line beside it, no title.
     bool compact{false};
     // While a weapon is dragged (vr_flatholster.cpp): the slot it came from (its thumbnail faded), a place it may go
     // (lit), or one it may not (greyed).
@@ -191,39 +191,39 @@ struct HolsterMenuSlot
 // UNLOAD) has its icon above its label, and is lit (hovered and enabled) with a second ring, as a lit slot.
 struct HolsterMenuButton
 {
-    glm::vec4 rect{0.f};
-    MenuIcon icon{MenuIcon::None};
+    glm::vec4   rect{0.f};
+    MenuIcon    icon{MenuIcon::None};
     const char* label{""};
-    bool hovered{false};
-    bool enabled{true};
+    bool        hovered{false};
+    bool        enabled{true};
 };
 struct HolsterMenuView
 {
-    glm::vec2 size{0.f};
-    const HolsterMenuSlot* slots{nullptr};
-    int slotCount{0};
+    glm::vec2                size{0.f};
+    const HolsterMenuSlot*   slots{nullptr};
+    int                      slotCount{0};
     const HolsterMenuButton* buttons{nullptr};
-    int buttonCount{0};
-    const glm::vec4* lines{nullptr}; // the figure's strokes (x0, y0, x1, y1)
-    int lineCount{0};
-    // The player's own body (wheelui: in place of the stick figure, flatholster's): a picture drawn at `bodyRect` (x, y,
-    // w, h) before the strokes (nullptr: none, the strokes alone).
+    int                      buttonCount{0};
+    const glm::vec4*         lines{nullptr}; // the figure's strokes (x0, y0, x1, y1)
+    int                      lineCount{0};
+    // The player's own body (wheelui: in place of the stick figure, flatholster's): a picture drawn at `bodyRect` (x,
+    // y, w, h) before the strokes (nullptr: none, the strokes alone).
     const gfx::Picture* body{nullptr};
-    glm::vec4 bodyRect{0.f};
-    const char* header{""}; // ("" none: wheelui took the titles off, his words 2026-11-28)
-    const char* footer{""};
-    const char* dragModel{""}; // the weapon being dragged (its thumbnail at dragAt, under the cursor; "" none)
-    const char* dragName{""};
-    glm::vec2 dragAt{0.f};
+    glm::vec4           bodyRect{0.f};
+    const char*         header{""}; // ("" none: wheelui took the titles off, his words 2026-11-28)
+    const char*         footer{""};
+    const char*         dragModel{""}; // the weapon being dragged (its thumbnail at dragAt, under the cursor; "" none)
+    const char*         dragName{""};
+    glm::vec2           dragAt{0.f};
     // A small title over a group (flatmenu3: "BACK POUCH" over the pouch's grenades): its middle at `captionAt` ("" none).
     const char* caption{""};
-    glm::vec2 captionAt{0.f};
+    glm::vec2   captionAt{0.f};
 };
 [[nodiscard]] VisorImage renderHolsterMenu(const HolsterMenuView& view);
 
-// Flatscreen play's level bar under the holster menu (flatmenu3, his words 2026-11-28: "the horizontal bar at the bottom
-// of the screen with the level name, kill/secret counter, etc while the menu is open ... stylize that bar to fit the
-// visual theme of the menus"): the level's name on top, a row of items (a small label, its value) under it, in the
+// Flatscreen play's level bar under the holster menu (flatmenu3, his words 2026-11-28: "the horizontal bar at the
+// bottom of the screen with the level name, kill/secret counter, etc while the menu is open ... stylize that bar to fit
+// the visual theme of the menus"): the level's name on top, a row of items (a small label, its value) under it, in the
 // holster menu's palette and font, its own target. `size`: the image's virtual pixels (its width the menu's).
 //
 //   THE SLIPGATE COMPLEX (e1m1)
@@ -232,14 +232,14 @@ struct LevelBarItem
 {
     const char* label{""};
     const char* value{""};
-    bool lit{false}; // (drawn brighter: the player's own frags in a deathmatch's list)
+    bool        lit{false}; // (drawn brighter: the player's own frags in a deathmatch's list)
 };
 struct LevelBarView
 {
-    glm::vec2 size{0.f};
-    const char* title{""};
+    glm::vec2           size{0.f};
+    const char*         title{""};
     const LevelBarItem* items{nullptr};
-    int itemCount{0};
+    int                 itemCount{0};
 };
 [[nodiscard]] VisorImage renderLevelBar(const LevelBarView& view);
 
@@ -260,47 +260,47 @@ struct BindPanelRow
     const char* action{""};
     const char* keys[2]{"", ""};
     const void* glyphs[2]{nullptr, nullptr}; // a key's glyph (nullptr: its cap, `keys`)
-    bool minor{false};                       // smaller letters (a secondary binding)
+    bool        minor{false};                // smaller letters (a secondary binding)
     const char* header{""};                  // a group's title over this row ("" none)
 };
 struct BindPanelCallout
 {
-    int picture{0};             // which of the view's pictures its button is on
-    float u{0.f}, v{0.f};       // the button on that picture (0..1)
+    int         picture{0};     // which of the view's pictures its button is on
+    float       u{0.f}, v{0.f}; // the button on that picture (0..1)
     const void* glyph{nullptr}; // the button's glyph (a qpic_t; nullptr none)
     const char* text{""};       // what it does
 };
 struct BindPanelView
 {
-    const BindPanelRow* rows{nullptr};
-    int rowCount{0};
-    int columns{2};
-    const char* title{""};                     // over the pictures ("" none)
-    const void* pictures[2]{nullptr, nullptr}; // qpic_t (a VR pair, the left hand first; or a gamepad)
-    float aspects[2]{1.f, 1.f};                // their height / width
-    int pictureCount{0};
+    const BindPanelRow*     rows{nullptr};
+    int                     rowCount{0};
+    int                     columns{2};
+    const char*             title{""};                     // over the pictures ("" none)
+    const void*             pictures[2]{nullptr, nullptr}; // qpic_t (a VR pair, the left hand first; or a gamepad)
+    float                   aspects[2]{1.f, 1.f};          // their height / width
+    int                     pictureCount{0};
     const BindPanelCallout* callouts{nullptr};
-    int calloutCount{0};
+    int                     calloutCount{0};
 };
-[[nodiscard]] glm::vec2 bindPanelSize(const BindPanelView& view);
+[[nodiscard]] glm::vec2  bindPanelSize(const BindPanelView& view);
 [[nodiscard]] VisorImage renderBindPanel(const BindPanelView& view);
 
 void renderVisor(const VisorInput& in);
 // Only the centre print's popup's contents, for `text` ("" none) at its power-on sweep `boot` (VisorInput's): the
 // headset's centre panel (visor::renderHeadsetCenter) mounts that image as the visor does, on a texture of its own
 // (visorImage(VisorCenter); the visor itself runs only in flatscreen play).
-void renderCenterPanel(const char* text, float boot);
-[[nodiscard]] VisorImage visorImage(int panel);
-[[nodiscard]] glm::vec4 visorPhosphor(); // the screens' colour at full strength (Shade::Screen's static)
+void                      renderCenterPanel(const char* text, float boot);
+[[nodiscard]] VisorImage  visorImage(int panel);
+[[nodiscard]] glm::vec4   visorPhosphor(); // the screens' colour at full strength (Shade::Screen's static)
 [[nodiscard]] VisorColors visorColors();
-[[nodiscard]] int visorLogLines();       // the notify lines the low panel shows
+[[nodiscard]] int         visorLogLines(); // the notify lines the low panel shows
 // The side panels' layout as last drawn (vr_flat_visor_report, visor_test): the left's readings (keys, sigils held, AD's
 // custom keys), the right's rows (powerups, AD's artifacts and debuffs), how many shown (the rest "+N"), their size.
 struct VisorSides
 {
-    int left{0};
-    int right{0};
-    int rightShown{0};
+    int   left{0};
+    int   right{0};
+    int   rightShown{0};
     float rightScale{1.f};
 };
 [[nodiscard]] VisorSides visorSides();
@@ -318,7 +318,7 @@ struct Glow
     glm::vec3 right{1.f, 0.f, 0.f};
     glm::vec3 up{0.f, 1.f, 0.f};
     glm::vec2 halfSize{0.f};
-    float spread{0.f};
+    float     spread{0.f};
     glm::vec4 color{0.f};
 };
 
@@ -332,12 +332,12 @@ struct Glow
 struct Log
 {
     za::Vector<za::StringView> lines; // the gadget's own text, valid until the next log()
-    za::Vector<float> alpha;
+    za::Vector<float>          alpha;
     glm::vec3 base{0.f}; // the screen's centre: the log's bottom edge is `lift` above it (the view's up)
-    float lift{0.f};
-    glm::vec3 normal{0.f}; // out of the screen
-    float charSize{0.f}; // units
-    glm::vec3 color{1.f}; // the screen's text colour
+    float     lift{0.f};
+    glm::vec3 normal{0.f};   // out of the screen
+    float     charSize{0.f}; // units
+    glm::vec3 color{1.f};    // the screen's text colour
     glm::vec3 backColor{0.f};
 };
 
@@ -357,9 +357,9 @@ struct Log
 // translucent pass (text3d::drawTranslucent), laid out once a frame.
 void drawHologram();
 
-// A tip (vr_tips.cpp, vr_tips 2): `text` as one of the hologram's messages, waiting until the gadget is seen (a chime from
-// it and a buzz of its hand meanwhile, as vr_messages_hologram_only's notifications), then shown `seconds`. False when
-// there is no hologram (the HUD not the gadget, vr_messages_hologram off): shown another way then.
+// A tip (vr_tips.cpp, vr_tips 2): `text` as one of the hologram's messages, waiting until the gadget is seen (a chime
+// from it and a buzz of its hand meanwhile, as vr_messages_hologram_only's notifications), then shown `seconds`. False
+// when there is no hologram (the HUD not the gadget, vr_messages_hologram off): shown another way then.
 bool tip(za::StringView text, float seconds);
 
 // A notice about something you just did (bullet time pressed with its meter empty, vr_bullettime.cpp): `text` as one of

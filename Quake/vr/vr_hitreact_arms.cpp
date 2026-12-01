@@ -42,7 +42,7 @@ namespace hitreact_detail
 {
 
 ArmPoses armPoses;
-ArmSeen armSeen[maxArmPoses]; // seat-shared: a report's record by arm pose slot, like armPoses
+ArmSeen  armSeen[maxArmPoses]; // seat-shared: a report's record by arm pose slot, like armPoses
 
 } // namespace hitreact_detail
 
@@ -54,46 +54,46 @@ namespace hitreact_detail
     ArmPose* free = nullptr;
     // (vr_agrunt_armpose_slots: the test's cap on the slots used, 0 all)
     const int cap = static_cast<int>(vr_agrunt_armpose_slots.value);
-    const int n = cap > 0 && cap < maxArmPoses ? cap : maxArmPoses;
-    for(int i = 0; i < n; i++)
+    const int n   = cap > 0 && cap < maxArmPoses ? cap : maxArmPoses;
+    for (int i = 0; i < n; i++)
     {
         ArmPose& s = armPoses.slots[i];
-        if(s.ent == ent)
+        if (s.ent == ent)
         {
             return &s;
         }
-        if(!free && (s.ent == 0 || s.cur.t < cl.mtime[0] - armPoseStale || s.cur.t > cl.mtime[0] + 1.0))
+        if (!free && (s.ent == 0 || s.cur.t < cl.mtime[0] - armPoseStale || s.cur.t > cl.mtime[0] + 1.0))
         {
             free = &s;
         }
     }
     // Every slot taken (a map with more armed humanoids than slots, all posed every few frames: ad_crucial's ~100, none
     // ever stale): one drawn now (sent in this message's packet: the entities come before the broadcast datagram) takes
-    // the slot of one not drawn, the longest posed ago; never one drawn now. (Before, the first 64 in the server's order
-    // kept the slots and the rest were drawn with their arms as the frames have them, their weapons placed without
-    // them: his notes of 2026-11-23, an enforcer's arms stuck in one pose after a load.)
+    // the slot of one not drawn, the longest posed ago; never one drawn now. (Before, the first 64 in the server's
+    // order kept the slots and the rest were drawn with their arms as the frames have them, their weapons placed
+    // without them: his notes of 2026-11-23, an enforcer's arms stuck in one pose after a load.)
     const auto drawn = [](int n) { return n > 0 && n < cl.num_entities && cl_entities[n].msgtime == cl.mtime[0]; };
-    if(make && !free && drawn(ent))
+    if (make && !free && drawn(ent))
     {
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             ArmPose& s = armPoses.slots[i];
-            if(!drawn(s.ent) && (!free || s.cur.t < free->cur.t))
+            if (!drawn(s.ent) && (!free || s.cur.t < free->cur.t))
             {
                 free = &s;
             }
         }
         armPoses.evicted += free ? 1 : 0;
     }
-    if(make && !free && drawn(ent))
+    if (make && !free && drawn(ent))
     {
         armPoses.dropped++; // (a drawn one unposed: vr_agrunt_armpose_check fails on it)
     }
-    if(!make || !free)
+    if (!make || !free)
     {
         return nullptr;
     }
-    *free = ArmPose{};
+    *free     = ArmPose{};
     free->ent = ent;
     return free;
 }
@@ -116,18 +116,18 @@ namespace hitreact_detail
 // pose it leaves, as it will be drawn).
 void drawnPoses(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, float& blend)
 {
-    const int frame = (e->frame >= 0 && e->frame < hdr->numframes) ? e->frame : 0;
-    int posenum = hdr->frames[frame].firstpose;
-    if(hdr->frames[frame].numposes > 1)
+    const int frame   = (e->frame >= 0 && e->frame < hdr->numframes) ? e->frame : 0;
+    int       posenum = hdr->frames[frame].firstpose;
+    if (hdr->frames[frame].numposes > 1)
     {
         posenum += static_cast<int>(cl.time / hdr->frames[frame].interval) % hdr->frames[frame].numposes;
     }
     const bool valid = e->currentpose >= 0 && e->currentpose < hdr->numposes && e->previouspose >= 0 &&
                        e->previouspose < hdr->numposes;
-    if(!valid || e->currentpose != posenum || !r_lerpmodels.value)
+    if (!valid || e->currentpose != posenum || !r_lerpmodels.value)
     {
         pose1 = pose2 = valid ? e->currentpose : posenum;
-        blend = 0.f;
+        blend         = 0.f;
         return;
     }
     pose1 = e->previouspose;
@@ -139,15 +139,15 @@ void drawnPoses(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2
 [[nodiscard]] glm::vec3 weaponAngles(const glm::vec3& fw, const glm::vec3& up)
 {
     vec3_t a, f, r, u;
-    a[YAW] = za::atan2(fw.y, fw.x) * (180.f / 3.14159265f);
+    a[YAW]   = za::atan2(fw.y, fw.x) * (180.f / 3.14159265f);
     a[PITCH] = -za::atan2(fw.z, za::sqrt(fw.x * fw.x + fw.y * fw.y)) * (180.f / 3.14159265f);
-    a[ROLL] = 0.f;
+    a[ROLL]  = 0.f;
     AngleVectors(a, f, r, u);
     const glm::vec3 u0{u[0], u[1], u[2]};
-    const float roll = za::atan2(glm::dot(glm::cross(u0, up), fw), glm::dot(u0, up)) * (180.f / 3.14159265f);
-    a[ROLL] = roll;
+    const float     roll = za::atan2(glm::dot(glm::cross(u0, up), fw), glm::dot(u0, up)) * (180.f / 3.14159265f);
+    a[ROLL]              = roll;
     AngleVectors(a, f, r, u);
-    if(glm::dot(geom::vec(u), up) < 0.999f)
+    if (glm::dot(geom::vec(u), up) < 0.999f)
     {
         a[ROLL] = -roll;
     }
@@ -164,14 +164,14 @@ void drawnPoses(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2
 // The turn `corr` laid on every bone on rig's `chest` (the chest too; its loose pieces not), on the left (rest -> now).
 void layOnChest(const ragdoll::Rig& rig, int chest, const rigpose::Rigid& corr, rigpose::Rigid* bones)
 {
-    for(int b = 0; b < rig.numBones; b++)
+    for (int b = 0; b < rig.numBones; b++)
     {
         bool onChest = b == chest;
-        for(int p = rig.bones[b].parent, n = 0; p >= 0 && n < ragdoll::maxBones && !onChest; p = rig.bones[p].parent, n++)
+        for (int p = rig.bones[b].parent, n = 0; p >= 0 && n < ragdoll::maxBones && !onChest; p = rig.bones[p].parent, n++)
         {
             onChest = p == chest;
         }
-        if(onChest && rig.bones[b].joint != ragdoll::Joint::Loose)
+        if (onChest && rig.bones[b].joint != ragdoll::Joint::Loose)
         {
             bones[b] = composeRigid(corr, bones[b]);
         }
@@ -182,61 +182,65 @@ void layOnChest(const ragdoll::Rig& rig, int chest, const rigpose::Rigid& corr, 
 bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend, ArmPose& s)
 {
     const ArmedRig* a = armedRigOf(e->model);
-    if(!a || hdr->numverts != a->numVerts || s.cur.t < cl.mtime[0] - armPoseStale)
+    if (!a || hdr->numverts != a->numVerts || s.cur.t < cl.mtime[0] - armPoseStale)
     {
         return false;
     }
     // Between the last two messages, as the entities' origins are (CL_RelinkEntities' lerp).
     ArmPoseMsg m = s.cur;
-    if(s.prev.t > 0.0 && s.cur.t > s.prev.t && s.prev.prop == s.cur.prop && (s.prev.flags == s.cur.flags))
+    if (s.prev.t > 0.0 && s.cur.t > s.prev.t && s.prev.prop == s.cur.prop && (s.prev.flags == s.cur.flags))
     {
-        const float f = za::clamp(static_cast<float>((cl.time - s.prev.t) / (s.cur.t - s.prev.t)), 0.f, 1.f);
+        const float       f = za::clamp(static_cast<float>((cl.time - s.prev.t) / (s.cur.t - s.prev.t)), 0.f, 1.f);
         const ArmPoseMsg& p = s.prev;
-        m.wr = p.wr + (m.wr - p.wr) * f;
-        m.v = p.v + (m.v - p.v) * f;
-        m.fwB = nlerp(p.fwB, m.fwB, f);
-        m.upB = nlerp(p.upB, m.upB, f);
-        m.fwG = nlerp(p.fwG, m.fwG, f);
-        m.upG = nlerp(p.upG, m.upG, f);
-        m.wo = p.wo + (m.wo - p.wo) * f;
-        m.wl = p.wl + (m.wl - p.wl) * f;
-        m.vl = p.vl + (m.vl - p.vl) * f;
-        if(p.propL == m.propL)
+        m.wr                = p.wr + (m.wr - p.wr) * f;
+        m.v                 = p.v + (m.v - p.v) * f;
+        m.fwB               = nlerp(p.fwB, m.fwB, f);
+        m.upB               = nlerp(p.upB, m.upB, f);
+        m.fwG               = nlerp(p.fwG, m.fwG, f);
+        m.upG               = nlerp(p.upG, m.upG, f);
+        m.wo                = p.wo + (m.wo - p.wo) * f;
+        m.wl                = p.wl + (m.wl - p.wl) * f;
+        m.vl                = p.vl + (m.vl - p.vl) * f;
+        if (p.propL == m.propL)
         {
             m.fwL = nlerp(p.fwL, m.fwL, f);
             m.upL = nlerp(p.upL, m.upL, f);
         }
-        m.torso = p.torso + (m.torso - p.torso) * f;
-        m.elbowR = p.elbowR + (m.elbowR - p.elbowR) * f;
-        m.elbowL = p.elbowL + (m.elbowL - p.elbowL) * f;
-        m.take = p.take + (m.take - p.take) * f;
-        m.gripPos = p.gripPos + (m.gripPos - p.gripPos) * f; // (zero in a message with none)
+        m.torso    = p.torso + (m.torso - p.torso) * f;
+        m.elbowR   = p.elbowR + (m.elbowR - p.elbowR) * f;
+        m.elbowL   = p.elbowL + (m.elbowL - p.elbowL) * f;
+        m.take     = p.take + (m.take - p.take) * f;
+        m.gripPos  = p.gripPos + (m.gripPos - p.gripPos) * f; // (zero in a message with none)
         m.gripTurn = p.gripTurn + (m.gripTurn - p.gripTurn) * f;
-        m.freePos = p.freePos + (m.freePos - p.freePos) * f;
+        m.freePos  = p.freePos + (m.freePos - p.freePos) * f;
         m.freeTurn = p.freeTurn + (m.freeTurn - p.freeTurn) * f;
         m.offKeyed = m.offKeyed || p.offKeyed;
-        m.stretch = p.stretch + (m.stretch - p.stretch) * f;
+        m.stretch  = p.stretch + (m.stretch - p.stretch) * f;
     }
     const float scale = za::max(ENTSCALE_DECODE(e->scale), 0.01f);
-    glm::vec3 hr{0.f};
-    for(const int v : a->rightHand)
+    glm::vec3   hr{0.f};
+    for (const int v : a->rightHand)
     {
         hr += mdldequant::modelVertex(hdr, pose1, pose2, blend, v) / static_cast<float>(za::getArraySize(a->rightHand));
     }
     // Its drawn rifle's line: the carry's turn.
-    const glm::vec3 rear = (mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunRear[0]) + mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunRear[1])) * 0.5f;
-    const glm::vec3 muzzle =
-        (mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunMuzzle[0]) + mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunMuzzle[1])) * 0.5f;
-    glm::vec3 gx = muzzle - rear;
-    gx = glm::length(gx) > 1e-4f ? glm::normalize(gx) : glm::vec3{1.f, 0.f, 0.f};
-    glm::vec3 gz = mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunTop) - mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunBottom);
+    const glm::vec3 rear   = (mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunRear[0]) +
+                              mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunRear[1])) *
+                             0.5f;
+    const glm::vec3 muzzle = (mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunMuzzle[0]) +
+                              mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunMuzzle[1])) *
+                             0.5f;
+    glm::vec3       gx     = muzzle - rear;
+    gx                     = glm::length(gx) > 1e-4f ? glm::normalize(gx) : glm::vec3{1.f, 0.f, 0.f};
+    glm::vec3 gz           = mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunTop) -
+                             mdldequant::modelVertex(hdr, pose1, pose2, blend, a->gunBottom);
     gz -= gx * glm::dot(gz, gx);
-    gz = glm::length(gz) > 1e-4f ? glm::normalize(gz) : glm::vec3{0.f, 0.f, 1.f};
-    const glm::vec3 gy = glm::cross(gz, gx);
+    gz                  = glm::length(gz) > 1e-4f ? glm::normalize(gz) : glm::vec3{0.f, 0.f, 1.f};
+    const glm::vec3 gy  = glm::cross(gz, gx);
     const glm::vec3 fwG = gx * m.fwG.x + gy * m.fwG.y + gz * m.fwG.z;
     const glm::vec3 upG = gx * m.upG.x + gy * m.upG.y + gz * m.upG.z;
-    glm::vec3 fw = nlerp(m.fwB, fwG, m.wo);
-    glm::vec3 up = nlerp(m.upB, upG, m.wo);
+    glm::vec3       fw  = nlerp(m.fwB, fwG, m.wo);
+    glm::vec3       up  = nlerp(m.upB, upG, m.wo);
     up -= fw * glm::dot(up, fw);
     up = glm::length(up) > 1e-4f ? glm::normalize(up) : glm::vec3{0.f, 0.f, 1.f};
     // The animation's hand eased (a frame drawn unlerped, the shot's, moved it 7 units at once): the weapon and both
@@ -244,40 +248,40 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
     const float dt = static_cast<float>(cl.time - s.handTime);
     s.hand = (s.handTime <= 0.0 || dt < 0.f || dt > 0.2f) ? hr : s.hand + (hr - s.hand) * (1.f - za::exp(-dt / handEase));
     s.handTime = cl.time;
-    hr = s.hand;
+    hr         = s.hand;
     // vr_agarms: placed from its chest's anchor as drawn (the server placed them from it as it had it).
-    const bool anchored = (m.flags & apAnchor) && a->anchor >= 0;
+    const bool      anchored = (m.flags & apAnchor) && a->anchor >= 0;
     const glm::vec3 anchorAt = anchored ? mdldequant::modelVertex(hdr, pose1, pose2, blend, a->anchor) : glm::vec3{0.f};
-    if(anchored)
+    if (anchored)
     {
         hr = anchorAt;
     }
-    s.right = hr * m.wr + m.v / scale;
-    s.fw = fw;
-    s.up = up;
-    s.prop = m.prop;
-    s.flags = m.flags;
-    s.propL = (m.flags & apLeftWeapon) ? m.propL : 0;
-    s.fwL = m.fwL;
-    s.upL = m.upL;
-    s.left = m.vl / scale;
-    s.torso = m.torso;
-    s.elbowR = m.elbowR;
-    s.elbowL = m.elbowL;
-    s.waist = m.waist / scale;
+    s.right    = hr * m.wr + m.v / scale;
+    s.fw       = fw;
+    s.up       = up;
+    s.prop     = m.prop;
+    s.flags    = m.flags;
+    s.propL    = (m.flags & apLeftWeapon) ? m.propL : 0;
+    s.fwL      = m.fwL;
+    s.upL      = m.upL;
+    s.left     = m.vl / scale;
+    s.torso    = m.torso;
+    s.elbowR   = m.elbowR;
+    s.elbowL   = m.elbowL;
+    s.waist    = m.waist / scale;
     s.anchorAt = anchorAt;
-    s.wr = anchored ? m.wr : 0.f;
-    s.wl = anchored ? m.wl : 0.f;
-    s.take = (m.flags & apFixed) ? m.take : 0.f;
+    s.wr       = anchored ? m.wr : 0.f;
+    s.wl       = anchored ? m.wl : 0.f;
+    s.take     = (m.flags & apFixed) ? m.take : 0.f;
     s.takeSide = m.takeSide;
     s.offKeyed = m.offKeyed;
-    s.gripPos = m.gripPos;
+    s.gripPos  = m.gripPos;
     s.gripTurn = m.gripTurn;
-    s.freePos = m.freePos / scale;
+    s.freePos  = m.freePos / scale;
     s.freeTurn = m.freeTurn;
-    s.stretch = m.stretch;
-    s.keyGun = m.keyGun;
-    if(anchored)
+    s.stretch  = m.stretch;
+    s.keyGun   = m.keyGun;
+    if (anchored)
     {
         s.left += anchorAt * m.wl;
     }
@@ -292,19 +296,19 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
     return (s && s->frame == host_framecount) ? s : nullptr;
 }
 
-// A strike's body (QC vr_armedgrunt_pose.qc VR_AGP_TorsoNow; archive/ROUND22.md, "Armed monsters: the body in their strikes"):
-// its chest turned about its waist (its joint with the pelvis) by s.torso (yaw about z, pitch about y, roll about x: as
-// QC turned the hands' targets and the weapons), its pelvis by vr_agrunt_strike_hips of the yaw (the legs left planted),
-// its head turned back by vr_agrunt_strike_head (its eyes kept on its target), every other bone on the chest (the arms)
-// carried. Out: every bone's turn on `posed` (none: unturned). False: no turn now.
+// A strike's body (QC vr_armedgrunt_pose.qc VR_AGP_TorsoNow; archive/ROUND22.md, "Armed monsters: the body in their
+// strikes"): its chest turned about its waist (its joint with the pelvis) by s.torso (yaw about z, pitch about y, roll
+// about x: as QC turned the hands' targets and the weapons), its pelvis by vr_agrunt_strike_hips of the yaw (the legs
+// left planted), its head turned back by vr_agrunt_strike_head (its eyes kept on its target), every other bone on the
+// chest (the arms) carried. Out: every bone's turn on `posed` (none: unturned). False: no turn now.
 bool bodyTurn(const ragdoll::Rig& rig, const rigpose::Rigid* posed, const ArmPose& s, rigpose::Rigid* out)
 {
-    for(int b = 0; b < rig.numBones; b++)
+    for (int b = 0; b < rig.numBones; b++)
     {
         out[b] = rigpose::Rigid{};
     }
     const glm::vec3 t = s.torso * (3.14159265f / 180.f);
-    if(glm::dot(t, t) < 1e-8f)
+    if (glm::dot(t, t) < 1e-8f)
     {
         return false;
     }
@@ -312,49 +316,51 @@ bool bodyTurn(const ragdoll::Rig& rig, const rigpose::Rigid* posed, const ArmPos
     // (the derived rigs' chest on the pelvis; the authored rig's on its spine on the pelvis: the turn at the
     // waist, the spine's joint, carrying the chest)
     int waist = chest;
-    while(rig.authored && waist >= 0 && rig.bones[waist].parent >= 0 && rig.bones[rig.bones[waist].parent].parent >= 0)
+    while (rig.authored && waist >= 0 && rig.bones[waist].parent >= 0 && rig.bones[rig.bones[waist].parent].parent >= 0)
     {
         waist = rig.bones[waist].parent;
     }
     const int pelvis = waist >= 0 ? rig.bones[waist].parent : -1;
-    if(pelvis < 0 || rig.bones[pelvis].parent >= 0)
+    if (pelvis < 0 || rig.bones[pelvis].parent >= 0)
     {
         return false;
     }
     const glm::vec3 X{1.f, 0.f, 0.f}, Y{0.f, 1.f, 0.f}, Z{0.f, 0.f, 1.f};
-    const auto about = [](const glm::quat& r, const glm::vec3& j) {
+    const auto      about = [](const glm::quat& r, const glm::vec3& j)
+    {
         rigpose::Rigid k;
         k.rot = r;
         k.pos = j - r * j;
         return k;
     };
-    const glm::quat q = glm::angleAxis(t.x, Z) * glm::angleAxis(t.y, Y) * glm::angleAxis(t.z, X);
+    const glm::quat q  = glm::angleAxis(t.x, Z) * glm::angleAxis(t.y, Y) * glm::angleAxis(t.z, X);
     const glm::quat qp = glm::angleAxis(za::clamp(vr_agrunt_strike_hips.value, 0.f, 1.f) * t.x, Z);
-    out[pelvis] = about(qp, rigpose::apply(posed[pelvis], rig.bones[pelvis].pivot));
-    out[waist] = composeRigid(out[pelvis], about(glm::inverse(qp) * q, rigpose::apply(posed[waist], rig.bones[waist].pivot)));
-    out[chest] = out[waist];
-    const int head = rig.head >= 0 ? rig.head : boneNamed(rig, "head");
-    const float hs = za::clamp(vr_agrunt_strike_head.value, 0.f, 1.f);
-    for(int b = 0; b < rig.numBones; b++)
+    out[pelvis]        = about(qp, rigpose::apply(posed[pelvis], rig.bones[pelvis].pivot));
+    out[waist]       = composeRigid(out[pelvis],
+                                    about(glm::inverse(qp) * q, rigpose::apply(posed[waist], rig.bones[waist].pivot)));
+    out[chest]       = out[waist];
+    const int   head = rig.head >= 0 ? rig.head : boneNamed(rig, "head");
+    const float hs   = za::clamp(vr_agrunt_strike_head.value, 0.f, 1.f);
+    for (int b = 0; b < rig.numBones; b++)
     {
-        if(b == chest || b == pelvis || b == waist || rig.bones[b].joint == ragdoll::Joint::Loose)
+        if (b == chest || b == pelvis || b == waist || rig.bones[b].joint == ragdoll::Joint::Loose)
         {
             continue;
         }
         bool onChest = false;
-        for(int p = rig.bones[b].parent, n = 0; p >= 0 && n < ragdoll::maxBones; p = rig.bones[p].parent, n++)
+        for (int p = rig.bones[b].parent, n = 0; p >= 0 && n < ragdoll::maxBones; p = rig.bones[p].parent, n++)
         {
             onChest = onChest || p == chest;
         }
-        if(!onChest)
+        if (!onChest)
         {
             continue; // (the legs: planted)
         }
         out[b] = out[chest];
-        if(b == head && hs > 0.f)
+        if (b == head && hs > 0.f)
         {
             const glm::quat back = glm::angleAxis(-hs * t.x, Z) * glm::angleAxis(-hs * t.y, Y);
-            out[b] = composeRigid(out[chest], about(back, rigpose::apply(posed[b], rig.bones[b].pivot)));
+            out[b]               = composeRigid(out[chest], about(back, rigpose::apply(posed[b], rig.bones[b].pivot)));
         }
     }
     return true;
@@ -372,8 +378,9 @@ bool bodyTurn(const ragdoll::Rig& rig, const rigpose::Rigid* posed, const ArmPos
 [[nodiscard]] glm::quat frameRot(const glm::vec3& fw, const glm::vec3& upHint)
 {
     const glm::vec3 x = glm::length(fw) > 1e-5f ? glm::normalize(fw) : glm::vec3{1.f, 0.f, 0.f};
-    glm::vec3 z = upHint - x * glm::dot(upHint, x);
-    z = glm::length(z) > 1e-4f ? glm::normalize(z) : glm::normalize(glm::cross(x, glm::vec3{0.f, 1.f, 0.f}) + glm::vec3{0.f, 0.f, 1e-3f});
+    glm::vec3       z = upHint - x * glm::dot(upHint, x);
+    z = glm::length(z) > 1e-4f ? glm::normalize(z)
+                               : glm::normalize(glm::cross(x, glm::vec3{0.f, 1.f, 0.f}) + glm::vec3{0.f, 0.f, 1e-3f});
     const glm::vec3 y = glm::cross(z, x);
     return glm::normalize(glm::quat_cast(glm::mat3{x, y, z}));
 }
@@ -394,37 +401,43 @@ namespace hitreact_detail
 // The skin's spec of an armed rig's model (vr_agarms): its arms' bones, its chest, its rest gun's turn (the hands' grips).
 bool specOf(const ArmedRig& a, const ragdoll::Rig& rig, const aliashdr_t* hdr, agarms::Spec& s)
 {
-    if(hdr->numverts != a.numVerts || rig.numVerts != hdr->numverts)
+    if (hdr->numverts != a.numVerts || rig.numVerts != hdr->numverts)
     {
         return false;
     }
-    s.kind = static_cast<int>(&a - armedRigs);
-    s.upper[0] = boneNamed(rig, a.upperR);
-    s.fore[0] = boneNamed(rig, a.foreR);
-    s.upper[1] = boneNamed(rig, a.upperL);
-    s.fore[1] = boneNamed(rig, a.foreL);
-    s.chest = boneNamed(rig, "chest");
-    s.chest = s.chest >= 0 ? s.chest : chestOf(rig);
-    const glm::vec3 rear = (mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunRear[0]) + mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunRear[1])) * 0.5f;
-    const glm::vec3 muzzle = (mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunMuzzle[0]) + mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunMuzzle[1])) * 0.5f;
-    s.gunRot = frameRot(muzzle - rear, mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunTop) - mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunBottom));
-    for(int side = 0; side < 2; side++)
+    s.kind                 = static_cast<int>(&a - armedRigs);
+    s.upper[0]             = boneNamed(rig, a.upperR);
+    s.fore[0]              = boneNamed(rig, a.foreR);
+    s.upper[1]             = boneNamed(rig, a.upperL);
+    s.fore[1]              = boneNamed(rig, a.foreL);
+    s.chest                = boneNamed(rig, "chest");
+    s.chest                = s.chest >= 0 ? s.chest : chestOf(rig);
+    const glm::vec3 rear   = (mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunRear[0]) +
+                              mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunRear[1])) *
+                             0.5f;
+    const glm::vec3 muzzle = (mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunMuzzle[0]) +
+                              mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunMuzzle[1])) *
+                             0.5f;
+    s.gunRot               = frameRot(muzzle - rear,
+                                      mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunTop) -
+                                          mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunBottom));
+    for (int side = 0; side < 2; side++)
     {
         // (a hand's frame carried from another row's model: vr_agarms_handframes' numbers; an identity left there means
         // none measured yet: its own rest gun's)
-        const float* q = a.handTurn[side];
-        const bool carried = a.handFrom[side] >= 0 && !(q[0] == 1.f && q[1] == 0.f && q[2] == 0.f && q[3] == 0.f);
-        s.gripRot[side] = carried ? glm::normalize(glm::quat{q[0], q[1], q[2], q[3]}) : s.gunRot;
-        const float* r = a.armsRef[side];
-        s.refS[side] = glm::vec3{r[0], r[1], r[2]};
-        s.refLu[side] = r[3];
-        s.refLf[side] = r[4];
+        const float* q       = a.handTurn[side];
+        const bool   carried = a.handFrom[side] >= 0 && !(q[0] == 1.f && q[1] == 0.f && q[2] == 0.f && q[3] == 0.f);
+        s.gripRot[side]      = carried ? glm::normalize(glm::quat{q[0], q[1], q[2], q[3]}) : s.gunRot;
+        const float* r       = a.armsRef[side];
+        s.refS[side]         = glm::vec3{r[0], r[1], r[2]};
+        s.refLu[side]        = r[3];
+        s.refLf[side]        = r[4];
     }
-    s.isGun = isGunOf;
-    s.row = &a;
+    s.isGun      = isGunOf;
+    s.row        = &a;
     s.torsoSides = a.torsoSides;
     s.twistShare = a.twistShare;
-    s.wristMore = a.wristMore;
+    s.wristMore  = a.wristMore;
     return true;
 }
 
@@ -435,7 +448,7 @@ namespace
 [[nodiscard]] glm::quat rigidTurn(const glm::vec3* a, const glm::vec3* b, int n, float& rms)
 {
     glm::vec3 ca{0.f}, cb{0.f};
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
         ca += a[i];
         cb += b[i];
@@ -443,17 +456,17 @@ namespace
     ca /= static_cast<float>(za::max(n, 1));
     cb /= static_cast<float>(za::max(n, 1));
     glm::mat3 m{0.f};
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
         m += glm::outerProduct(b[i] - cb, a[i] - ca);
     }
-    for(int k = 0; k < 60 && glm::abs(glm::determinant(m)) > 1e-9f; k++)
+    for (int k = 0; k < 60 && glm::abs(glm::determinant(m)) > 1e-9f; k++)
     {
         m = 0.5f * (m + glm::inverse(glm::transpose(m)));
     }
-    const glm::quat r = glm::normalize(glm::quat_cast(m));
-    float sum = 0.f;
-    for(int i = 0; i < n; i++)
+    const glm::quat r   = glm::normalize(glm::quat_cast(m));
+    float           sum = 0.f;
+    for (int i = 0; i < n; i++)
     {
         const glm::vec3 d = r * (a[i] - ca) + cb - b[i];
         sum += glm::dot(d, d);
@@ -465,67 +478,78 @@ namespace
 
 // vr_agarms_handframes (adrigs): each row's hand frames carried from another row's model (ArmedRig::handFrom), measured
 // with both models in the map: that model's rest gun's turn (its Spec::gunRot) carried by the rigid fit of this hand's
-// vertices (its rig's hand bone's, the same vertices on both: one body) from that model's rest to this one's; prints the
-// handTurn numbers to paste into armedRigs and the fit's rms.
+// vertices (its rig's hand bone's, the same vertices on both: one body) from that model's rest to this one's; prints
+// the handTurn numbers to paste into armedRigs and the fit's rms.
 void handFrames_f()
 {
-    const auto modelOfRow = [](int row) -> qmodel_t* {
-        for(int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
+    const auto modelOfRow = [](int row) -> qmodel_t*
+    {
+        for (int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
         {
-            if(armedRigOf(cl.model_precache[i]) == &armedRigs[row])
+            if (armedRigOf(cl.model_precache[i]) == &armedRigs[row])
             {
                 return cl.model_precache[i];
             }
         }
         return nullptr;
     };
-    for(const ArmedRig& a : armedRigs)
+    for (const ArmedRig& a : armedRigs)
     {
         const int row = static_cast<int>(&a - armedRigs);
-        for(int side = 0; side < 2; side++)
+        for (int side = 0; side < 2; side++)
         {
-            if(a.handFrom[side] < 0)
+            if (a.handFrom[side] < 0)
             {
                 continue;
             }
-            qmodel_t* to = modelOfRow(row);
-            qmodel_t* from = modelOfRow(a.handFrom[side]);
-            const ragdoll::Rig* rigTo = to ? ragdoll::rigFor(to) : nullptr;
+            qmodel_t*           to      = modelOfRow(row);
+            qmodel_t*           from    = modelOfRow(a.handFrom[side]);
+            const ragdoll::Rig* rigTo   = to ? ragdoll::rigFor(to) : nullptr;
             const ragdoll::Rig* rigFrom = from ? ragdoll::rigFor(from) : nullptr;
             const auto* hTo = to ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(to))) : nullptr;
             const auto* hFrom = from ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(from))) : nullptr;
             agarms::Spec sFrom;
-            if(!rigTo || !rigFrom || !hTo || !hFrom || !specOf(armedRigs[a.handFrom[side]], *rigFrom, hFrom, sFrom))
+            if (!rigTo || !rigFrom || !hTo || !hFrom || !specOf(armedRigs[a.handFrom[side]], *rigFrom, hFrom, sFrom))
             {
-                Con_Printf("agarms handframes: row %d %s hand: its model or row %d's not in this map\n", row,
-                    side ? "left" : "right", a.handFrom[side]);
+                Con_Printf("agarms handframes: row %d %s hand: its model or row %d's not in this map\n",
+                           row,
+                           side ? "left" : "right",
+                           a.handFrom[side]);
                 continue;
             }
             mdldequant::prepare(to);
             mdldequant::prepare(from);
-            const int hand = boneNamed(*rigTo, side ? "hand_l" : "hand_r");
+            const int     hand   = boneNamed(*rigTo, side ? "hand_l" : "hand_r");
             constexpr int maxPts = 256;
-            glm::vec3 pa[maxPts], pb[maxPts];
-            int n = 0;
-            for(int v = 0; v < rigTo->numVerts && v < hFrom->numverts && n < maxPts; v++)
+            glm::vec3     pa[maxPts], pb[maxPts];
+            int           n = 0;
+            for (int v = 0; v < rigTo->numVerts && v < hFrom->numverts && n < maxPts; v++)
             {
-                if(hand >= 0 && rigTo->vertBone[static_cast<za::SizeT>(v)] == hand)
+                if (hand >= 0 && rigTo->vertBone[static_cast<za::SizeT>(v)] == hand)
                 {
                     pa[n] = mdldequant::modelVertex(hFrom, 0, 0, 0.f, v);
                     pb[n] = mdldequant::modelVertex(hTo, 0, 0, 0.f, v);
                     n++;
                 }
             }
-            if(n < 4)
+            if (n < 4)
             {
                 Con_Printf("agarms handframes: row %d %s hand: %d vertices on its hand bone\n", row, side ? "left" : "right", n);
                 continue;
             }
-            float rms = 0.f;
-            const glm::quat r = rigidTurn(pa, pb, n, rms);
-            const glm::quat q = glm::normalize(r * sFrom.gripRot[side]);
+            float           rms = 0.f;
+            const glm::quat r   = rigidTurn(pa, pb, n, rms);
+            const glm::quat q   = glm::normalize(r * sFrom.gripRot[side]);
             Con_Printf("agarms handframes: row %d %s hand from row %d (%d vertices, rms %.2f): {%.4ff, %.4ff, %.4ff, %.4ff}\n",
-                row, side ? "left" : "right", a.handFrom[side], n, rms, q.w, q.x, q.y, q.z);
+                       row,
+                       side ? "left" : "right",
+                       a.handFrom[side],
+                       n,
+                       rms,
+                       q.w,
+                       q.x,
+                       q.y,
+                       q.z);
         }
     }
 }

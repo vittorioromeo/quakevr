@@ -17,7 +17,7 @@ namespace qvr::spacewarp
 // VR_RenderView, once a frame before the eyes: whether this frame's eyes make SpaceWarp's images (vr_xr_spacewarp with
 // a runtime that has it, or vr_spacewarp_test; never while a menu or the console is up: the UI over the eyes has no
 // motion of its own). Read by temporal::wanted (the motion target collected) and the eyes' path (the post-process's).
-void beginFrame();
+void               beginFrame();
 [[nodiscard]] bool frameOn();
 
 // One eye after its scene (VR_TemporalResolve): the scene's depth texture and the motion target (texels with this
@@ -26,20 +26,20 @@ void beginFrame();
 // the view jumped since the last frame.
 struct EyeInputs
 {
-    int eye{0};
-    unsigned depthTex{0};
-    unsigned motionTex{0};
+    int          eye{0};
+    unsigned     depthTex{0};
+    unsigned     motionTex{0};
     const float* invViewProj{nullptr};
     const float* prevViewProj{nullptr};
-    float stamp{0.f};
-    int drawnWidth{0};
-    int drawnHeight{0};
-    float nearUnits{0.f};
-    float farUnits{0.f};
-    bool reversed{false};
-    bool jump{false};
-    bool halfMotion{false}; // the motion target in half floats (its depth matched more loosely)
-    const float* origin{nullptr}; // the eye's place and angles in the world (r_refdef's)
+    float        stamp{0.f};
+    int          drawnWidth{0};
+    int          drawnHeight{0};
+    float        nearUnits{0.f};
+    float        farUnits{0.f};
+    bool         reversed{false};
+    bool         jump{false};
+    bool         halfMotion{false}; // the motion target in half floats (its depth matched more loosely)
+    const float* origin{nullptr};   // the eye's place and angles in the world (r_refdef's)
     const float* angles{nullptr};
 };
 void eyePass(const EyeInputs& in);

@@ -4,10 +4,10 @@
 // placed at the foot of walls, where a floor meets them: along each wall face's bottom edge, more in corners. What the
 // textures there are made of decides what lies there (materialOf: a name-pattern table that holds for id's textures and
 // for QRP's, which keep id's names): rocks on natural floors (grass, dirt, ground, rock) and at the foot of rock and
-// stone walls; bricks at the foot of brick walls. Each spot is checked (a flat floor of the world's own, open air above,
-// no liquid, room round the piece, clear of doors, lifts, teleporters, triggers, items, monsters and starts) and the
-// pieces vary in model, size, turn and skin (the skin nearest the colour of the texture it lies by). Deterministic: a
-// seed from the map's name (and vr_debris_seed), the same layout at every load.
+// stone walls; bricks at the foot of brick walls. Each spot is checked (a flat floor of the world's own, open air
+// above, no liquid, room round the piece, clear of doors, lifts, teleporters, triggers, items, monsters and starts) and
+// the pieces vary in model, size, turn and skin (the skin nearest the colour of the texture it lies by). Deterministic:
+// a seed from the map's name (and vr_debris_seed), the same layout at every load.
 //
 // Limits: vr_debris_max a map, vr_debris_area_max an area, vr_debris_spacing between spots, and never more than leaves
 // vr_debris_edicts_left entities free. In multiplayer at most vr_debris_mp_max (-1: as single player; server entities:
@@ -56,9 +56,15 @@ struct PlanKey
 {
     za::U64 h = 1469598103934665603ull;
     za::U64 parts[4]{}; // (vr_debug_crates, vr_debug_debris: the key after the settings, the map, the entities, all)
-    void add(const void* data, za::SizeT bytes);
-    void add(float v) { add(&v, sizeof(v)); }
-    void add(int v) { add(&v, sizeof(v)); }
+    void    add(const void* data, za::SizeT bytes);
+    void    add(float v)
+    {
+        add(&v, sizeof(v));
+    }
+    void add(int v)
+    {
+        add(&v, sizeof(v));
+    }
     void add(const char* s);
 };
 [[nodiscard]] const char* materialName(Material m);
@@ -66,14 +72,14 @@ struct PlanKey
 // What entities a piece (or a crate: vr_crates.cpp) keeps away from: their boxes, grown by a margin.
 struct Obstacle
 {
-    glm::vec3 lo, hi;
+    glm::vec3   lo, hi;
     const char* why; // its classname (valid while the map lasts)
 };
 
 // The map's entities and static things (wall torches, flames) as boxes to keep clear of, each grown by its kind's margin
 // (doors, lifts and whatever moves 48 units and as far as they go; teleporters, changelevels, starts 64; other triggers
 // 24; items, weapons, monsters, explosive boxes, torches 40; anything else with a model or a solid 24) and `extra`.
-void gatherObstacles(za::Vector<Obstacle>& out, float extra = 0.f);
+void                  gatherObstacles(za::Vector<Obstacle>& out, float extra = 0.f);
 [[nodiscard]] PlanKey planKey(const za::Vector<Obstacle>& obstacles);
 
 // A number the map's worldspawn sets for Quake VR (`key`: "_vr_debris", "_vr_crates", "_vr_tips_repeat"), `absent` if
@@ -103,8 +109,8 @@ int plan();
 int put(edict_t* e, int i);
 
 // A piece placed by the map (QC vr_debris_piece; its model set, precached, one of the rocks' or bricks'; its skin and
-// "angle" set): sized as the pieces lying about, level, turned by its yaw, resting on the floor at its origin (its lowest
-// corner there), its box, on the ground. Its kind: 1 a rock, 2 a brick; 0 if its model is neither.
+// "angle" set): sized as the pieces lying about, level, turned by its yaw, resting on the floor at its origin (its
+// lowest corner there), its box, on the ground. Its kind: 1 a rock, 2 a brick; 0 if its model is neither.
 int putPlaced(edict_t* e);
 
 } // namespace qvr::debris

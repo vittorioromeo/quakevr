@@ -15,17 +15,17 @@ namespace qvr::plat
 {
 
 // ---- Libraries (LoadLibraryA / dlopen) ----
-[[nodiscard]] void* libOpen(const char* path);        // nullptr if it can't be loaded (lastError())
+[[nodiscard]] void* libOpen(const char* path);       // nullptr if it can't be loaded (lastError())
 [[nodiscard]] void* libFindLoaded(const char* name); // only one already in the process (never loads it), else nullptr
 [[nodiscard]] void* libSymbol(void* lib, const char* name);
-void libClose(void* lib);
+void                libClose(void* lib);
 [[nodiscard]] unsigned long lastError(); // GetLastError (0 elsewhere)
 
 // ---- Process and thread ----
-[[nodiscard]] double processCpuSeconds(); // the process's CPU time, all its threads (user + kernel); 0 if not known
-[[nodiscard]] double processAgeSeconds(); // since the process was created (the wall clock); < 0 if not known
-[[nodiscard]] za::U64 threadCycles();     // the calling thread's CPU cycles so far; 0 if not known
-void comInitThread();                     // COM on this worker thread (multithreaded; WASAPI's devices), else nothing
+[[nodiscard]] double  processCpuSeconds(); // the process's CPU time, all its threads (user + kernel); 0 if not known
+[[nodiscard]] double  processAgeSeconds(); // since the process was created (the wall clock); < 0 if not known
+[[nodiscard]] za::U64 threadCycles();      // the calling thread's CPU cycles so far; 0 if not known
+void                  comInitThread();     // COM on this worker thread (multithreaded; WASAPI's devices), else nothing
 // Sleeps about `seconds` on a high-resolution waitable timer (Windows 10 1803 and later; made on the first call):
 // false without one (and elsewhere). 0 seconds: whether there is one. (vr_sleep.cpp's frame cap)
 [[nodiscard]] bool hiResSleep(double seconds);
@@ -35,29 +35,29 @@ struct Spawn
 {
     // The program and its arguments (UTF-8; each quoted for it as CommandLineToArgvW reads it back). exe nullptr: this
     // game's own executable. args: nullptr-terminated, or nullptr for none.
-    const char* exe{nullptr};
+    const char*        exe{nullptr};
     const char* const* args{nullptr};
     // Instead of exe and args: a whole command line as typed (Windows: its first word the program; elsewhere run by the
     // shell, in the background). Only with `detached`.
-    const char* commandLine{nullptr};
-    const char* cwd{nullptr};       // its working folder (nullptr or "": ours; elsewhere ignored)
-    const char* log{nullptr};       // its stdout and stderr into this file, created anew (nullptr: none)
+    const char*        commandLine{nullptr};
+    const char*        cwd{nullptr}; // its working folder (nullptr or "": ours; elsewhere ignored)
+    const char*        log{nullptr}; // its stdout and stderr into this file, created anew (nullptr: none)
     const char* const* env{nullptr}; // "NAME=value" added to our environment for it, nullptr-terminated (nullptr: none)
-    bool belowNormal{false};        // below normal priority
-    bool noWindow{false};           // without a console window (Windows)
-    bool noActivate{false};         // shown without taking the focus (Windows)
-    bool detached{false};           // its own console-less process, not kept: spawn returns a non-null token, no handle
-    bool endWithUs{false};          // ended with this process, a crash too (Windows: a job object; spawnCloseJob)
+    bool               belowNormal{false}; // below normal priority
+    bool               noWindow{false};    // without a console window (Windows)
+    bool               noActivate{false};  // shown without taking the focus (Windows)
+    bool detached{false};  // its own console-less process, not kept: spawn returns a non-null token, no handle
+    bool endWithUs{false}; // ended with this process, a crash too (Windows: a job object; spawnCloseJob)
 };
-// The started process (for spawnRunning / spawnStop / spawnId), else nullptr with `error` filled ("can't start it (error
-// 2)", "can't write its log ...").
+// The started process (for spawnRunning / spawnStop / spawnId), else nullptr with `error` filled ("can't start it
+// (error 2)", "can't write its log ...").
 [[nodiscard]] void* spawn(const Spawn& s, char* error, za::SizeT errorSize);
 // Still running: true. Else false, `exitCode` its exit code (-1 if not known) and the process released.
 [[nodiscard]] bool spawnRunning(void* process, int& exitCode);
-void spawnKill(void* process);                 // told to end now (not waited for; spawnStop next)
-void spawnStop(void* process);                 // ended (killed, waited for up to 5 s on Windows) and released
-[[nodiscard]] int spawnId(void* process);      // its process id
-void spawnCloseJob();                          // the endWithUs job object closed (the game is quitting)
+void               spawnKill(void* process); // told to end now (not waited for; spawnStop next)
+void               spawnStop(void* process); // ended (killed, waited for up to 5 s on Windows) and released
+[[nodiscard]] int  spawnId(void* process);   // its process id
+void               spawnCloseJob();          // the endWithUs job object closed (the game is quitting)
 // The executable `name` on PATH ("light.exe"): false if there is none.
 [[nodiscard]] bool findOnPath(const char* name, char* out, za::SizeT size);
 
@@ -71,23 +71,23 @@ struct FileIdentity
 {
     za::U64 volume{0};
     za::U64 index{0};
-    bool directory{false};
+    bool    directory{false};
 };
 // The identity of `path` (UTF-8; links and junctions followed): false if it can't be opened (not there).
 [[nodiscard]] bool fileIdentity(const char* path, FileIdentity& out);
 
 // A folder's change notifications (writes, names, sizes; not its subfolders): nullptr where there are none.
 [[nodiscard]] void* dirWatchOpen(const char* folder);
-[[nodiscard]] bool dirWatchChanged(void* watch); // a change since the last call (the next one asked for)
-void dirWatchClose(void* watch);
+[[nodiscard]] bool  dirWatchChanged(void* watch); // a change since the last call (the next one asked for)
+void                dirWatchClose(void* watch);
 
 // ---- Crashes caught ----
 struct Fault
 {
     unsigned code{0}; // 0 none; else the exception's code
-    void* address{nullptr};
-    za::U64 access{0}; // 0 read, 1 write, 8 execute
-    za::U64 target{0}; // the address read or written
+    void*    address{nullptr};
+    za::U64  access{0}; // 0 read, 1 write, 8 execute
+    za::U64  target{0}; // the address read or written
 };
 // fn(ctx) under a structured exception handler (Windows, MSVC/clang-cl; elsewhere just called): false, with `fault`
 // filled, if it crashed (an access violation, an in-page error, an illegal or privileged instruction, an integer
@@ -98,15 +98,15 @@ void describeFault(const Fault& fault, char* out, za::SizeT size);
 
 // `size` bytes readable and writable just before an unreadable page: the bytes' end (nullptr where there is none).
 [[nodiscard]] unsigned char* guardPageAlloc(za::SizeT size);
-void guardPageFree(unsigned char* end, za::SizeT size);
+void                         guardPageFree(unsigned char* end, za::SizeT size);
 
 // ---- Desktop ----
 struct ForegroundWindow
 {
-    char program[96]{};
-    char title[160]{};
+    char          program[96]{};
+    char          title[160]{};
     unsigned long pid{0};
-    bool ours{false}; // the game's own window
+    bool          ours{false}; // the game's own window
 };
 [[nodiscard]] bool foregroundWindow(ForegroundWindow& out); // false: none, or not known here
 
@@ -125,7 +125,7 @@ bool shellOpen(const char* path);
 // ---- The GL context (wgl: HGLRC, HDC as void*; nullptr elsewhere) ----
 [[nodiscard]] void* glCurrentContext();
 [[nodiscard]] void* glCurrentDC();
-bool glMakeCurrent(void* dc, void* context);
+bool                glMakeCurrent(void* dc, void* context);
 
 // ---- The registry (Windows; false elsewhere) ----
 enum class RegistryRoot

@@ -9,8 +9,8 @@ namespace qvr
 // player's off hand, hands::moveHand).
 enum Hand : int
 {
-    HAND_OFF = 0,
-    HAND_MAIN = 1,
+    HAND_OFF   = 0,
+    HAND_MAIN  = 1,
     HAND_COUNT = 2
 };
 

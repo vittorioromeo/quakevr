@@ -1,7 +1,7 @@
 // vr_admelee.hpp -- AD support: Arcane Dimensions' melee monsters' weapons as Quake VR's melee weapons (QC
-// vr_ad_melee.qc: the death fury's two swords, the death knight's, the zombie knight's and the death guard's swords, the
-// hunter ogres' hammer and mace; WID_SWORD with a kind in its weapon flags), each a model of its own made as it loads
-// from the player's own copy of AD's weapon model (its gib: progs/w_dknightsword.mdl...; nothing of AD's written
+// vr_ad_melee.qc: the death fury's two swords, the death knight's, the zombie knight's and the death guard's swords,
+// the hunter ogres' hammer and mace; WID_SWORD with a kind in its weapon flags), each a model of its own made as it
+// loads from the player's own copy of AD's weapon model (its gib: progs/w_dknightsword.mdl...; nothing of AD's written
 // anywhere), as the AD soldiers' guns are (vr_adguns.hpp).
 //
 // "<AD weapon model>#melee" (progs/w_dknightsword.mdl#melee): AD's weapon laid as Quake VR's knight's sword is
@@ -29,8 +29,8 @@ inline constexpr const char* suffix = "#melee";
 // "<the death sergeant's flail>#flailhead" (progs/w_blueflail.mdl#flailhead): its spiked head alone, its ball's middle at
 // the origin and +x towards the ring its chain holds, at the held weapons' drawn size (drawn at scale 1: vr_flail.cpp).
 inline constexpr const char* flailHeadSuffix = "#flailhead";
-inline constexpr const char* flailModel = "progs/w_blueflail.mdl#melee";
-inline constexpr const char* flailHeadModel = "progs/w_blueflail.mdl#flailhead";
+inline constexpr const char* flailModel      = "progs/w_blueflail.mdl#melee";
+inline constexpr const char* flailHeadModel  = "progs/w_blueflail.mdl#flailhead";
 inline constexpr float flailRingReach = 3.5f; // units: the head's ball's middle (its origin) to the ring its chain holds (+x)
 
 // Mod_LoadModel (VR_DerivedModelFile): the .mdl file of a weapon model named so (allocated with VR_HeapMalloc), or null.
@@ -58,8 +58,8 @@ void info_f();
 // vr_admelee_spine shows it on the hand's weapon). False if it is not a sword of these, or not made.
 [[nodiscard]] bool spineAt(const char* model, float f, glm::vec3& out, glm::vec3& line); // line: the straight line's point there
 
-// The far end's middle (the slot's MuzzleAnchor: a blade's tip, the flail's handle's end where its chain hangs), and the
-// hand's place, in the model's frame, of the made model named `model` (".../...#melee"). False if none is made.
+// The far end's middle (the slot's MuzzleAnchor: a blade's tip, the flail's handle's end where its chain hangs), and
+// the hand's place, in the model's frame, of the made model named `model` (".../...#melee"). False if none is made.
 [[nodiscard]] bool tipOf(const char* model, glm::vec3& tip, glm::vec3& hand);
 
 } // namespace qvr::admelee

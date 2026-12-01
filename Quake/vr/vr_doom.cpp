@@ -82,46 +82,46 @@ struct Api
 #ifdef _WIN32
     void* library{nullptr}; // (plat::libOpen's)
 #endif
-    qvr_doom_version_fn version{nullptr};
-    qvr_doom_init_fn init{nullptr};
-    qvr_doom_tick_fn tick{nullptr};
-    qvr_doom_key_fn key{nullptr};
-    qvr_doom_frame_fn frame{nullptr};
+    qvr_doom_version_fn    version{nullptr};
+    qvr_doom_init_fn       init{nullptr};
+    qvr_doom_tick_fn       tick{nullptr};
+    qvr_doom_key_fn        key{nullptr};
+    qvr_doom_frame_fn      frame{nullptr};
     qvr_doom_get_status_fn status{nullptr};
-    qvr_doom_set_fn set{nullptr};
-    qvr_doom_type_fn type{nullptr};
-    qvr_doom_menu_tap_fn menuTap{nullptr};
-    qvr_doom_error_fn error{nullptr};
-    qvr_doom_shutdown_fn shutdown{nullptr};
+    qvr_doom_set_fn        set{nullptr};
+    qvr_doom_type_fn       type{nullptr};
+    qvr_doom_menu_tap_fn   menuTap{nullptr};
+    qvr_doom_error_fn      error{nullptr};
+    qvr_doom_shutdown_fn   shutdown{nullptr};
 };
 Api api;
 
 bool loadLibrary()
 {
 #ifdef _WIN32
-    if(api.library)
+    if (api.library)
     {
         return true;
     }
     api.library = qvr::plat::libOpen("qvr_doom.dll");
-    if(!api.library)
+    if (!api.library)
     {
         Con_Printf("Doom: qvr_doom.dll not found beside the game (error %lu)\n", qvr::plat::lastError());
         return false;
     }
     const auto get = [](const char* name) { return qvr::plat::libSymbol(api.library, name); };
-    api.version = reinterpret_cast<qvr_doom_version_fn>(get("qvr_doom_version"));
-    api.init = reinterpret_cast<qvr_doom_init_fn>(get("qvr_doom_init"));
-    api.tick = reinterpret_cast<qvr_doom_tick_fn>(get("qvr_doom_tick"));
-    api.key = reinterpret_cast<qvr_doom_key_fn>(get("qvr_doom_key"));
-    api.frame = reinterpret_cast<qvr_doom_frame_fn>(get("qvr_doom_frame"));
-    api.status = reinterpret_cast<qvr_doom_get_status_fn>(get("qvr_doom_get_status"));
-    api.set = reinterpret_cast<qvr_doom_set_fn>(get("qvr_doom_set"));
-    api.type = reinterpret_cast<qvr_doom_type_fn>(get("qvr_doom_type"));
-    api.menuTap = reinterpret_cast<qvr_doom_menu_tap_fn>(get("qvr_doom_menu_tap"));
-    api.error = reinterpret_cast<qvr_doom_error_fn>(get("qvr_doom_error"));
-    api.shutdown = reinterpret_cast<qvr_doom_shutdown_fn>(get("qvr_doom_shutdown"));
-    if(!api.version || api.version() != QVR_DOOM_API_VERSION || !api.init || !api.tick || !api.key || !api.frame ||
+    api.version    = reinterpret_cast<qvr_doom_version_fn>(get("qvr_doom_version"));
+    api.init       = reinterpret_cast<qvr_doom_init_fn>(get("qvr_doom_init"));
+    api.tick       = reinterpret_cast<qvr_doom_tick_fn>(get("qvr_doom_tick"));
+    api.key        = reinterpret_cast<qvr_doom_key_fn>(get("qvr_doom_key"));
+    api.frame      = reinterpret_cast<qvr_doom_frame_fn>(get("qvr_doom_frame"));
+    api.status     = reinterpret_cast<qvr_doom_get_status_fn>(get("qvr_doom_get_status"));
+    api.set        = reinterpret_cast<qvr_doom_set_fn>(get("qvr_doom_set"));
+    api.type       = reinterpret_cast<qvr_doom_type_fn>(get("qvr_doom_type"));
+    api.menuTap    = reinterpret_cast<qvr_doom_menu_tap_fn>(get("qvr_doom_menu_tap"));
+    api.error      = reinterpret_cast<qvr_doom_error_fn>(get("qvr_doom_error"));
+    api.shutdown   = reinterpret_cast<qvr_doom_shutdown_fn>(get("qvr_doom_shutdown"));
+    if (!api.version || api.version() != QVR_DOOM_API_VERSION || !api.init || !api.tick || !api.key || !api.frame ||
         !api.status || !api.set || !api.type || !api.menuTap || !api.error || !api.shutdown)
     {
         Con_Printf("Doom: qvr_doom.dll is another version than this game's\n");
@@ -150,11 +150,11 @@ void unloadLibrary()
 // first's (made).
 za::String doomFolder()
 {
-    for(int i = com_numbasedirs - 1; i >= 0; i--)
+    for (int i = com_numbasedirs - 1; i >= 0; i--)
     {
         char path[MAX_OSPATH];
         q_snprintf(path, sizeof(path), "%s/quakevr/doom", com_basedirs[i]);
-        if(files::isDirectory(path))
+        if (files::isDirectory(path))
         {
             return za::String{path};
         }
@@ -169,46 +169,67 @@ za::String doomFolder()
 
 struct Md5
 {
-    za::U32 h[4]{0x67452301u, 0xefcdab89u, 0x98badcfeu, 0x10325476u};
+    za::U32       h[4]{0x67452301u, 0xefcdab89u, 0x98badcfeu, 0x10325476u};
     unsigned char block[64]{};
-    za::U64 length{0};
-    int used{0};
+    za::U64       length{0};
+    int           used{0};
 
-    static za::U32 rotl(za::U32 x, int c) { return (x << c) | (x >> (32 - c)); }
+    static za::U32 rotl(za::U32 x, int c)
+    {
+        return (x << c) | (x >> (32 - c));
+    }
 
     void compress(const unsigned char* p)
     {
-        static constexpr za::U32 k[64] = {0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a,
-            0xa8304613, 0xfd469501, 0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e,
-            0x49b40821, 0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
-            0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a, 0xfffa3942,
-            0x8771f681, 0x6d9d6122, 0xfde5380c, 0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70, 0x289b7ec6, 0xeaa127fa,
-            0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665, 0xf4292244, 0x432aff97, 0xab9423a7,
-            0xfc93a039, 0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1, 0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1,
-            0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391};
-        static constexpr int r[64] = {7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14,
-            20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6,
-            10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21};
-        za::U32 w[16];
-        for(int i = 0; i < 16; i++)
+        static constexpr za::U32 k[64] =
+            {0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+             0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+             0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+             0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+             0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c, 0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+             0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+             0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+             0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1, 0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391};
+        static constexpr int r[64] = {7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+                                      5, 9,  14, 20, 5, 9,  14, 20, 5, 9,  14, 20, 5, 9,  14, 20,
+                                      4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+                                      6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21};
+        za::U32              w[16];
+        for (int i = 0; i < 16; i++)
         {
             w[i] = static_cast<za::U32>(p[i * 4]) | static_cast<za::U32>(p[i * 4 + 1]) << 8 |
                    static_cast<za::U32>(p[i * 4 + 2]) << 16 | static_cast<za::U32>(p[i * 4 + 3]) << 24;
         }
         za::U32 a = h[0], b = h[1], c = h[2], d = h[3];
-        for(int i = 0; i < 64; i++)
+        for (int i = 0; i < 64; i++)
         {
             za::U32 f;
-            int g;
-            if(i < 16) { f = (b & c) | (~b & d); g = i; }
-            else if(i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
-            else if(i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; }
-            else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+            int     g;
+            if (i < 16)
+            {
+                f = (b & c) | (~b & d);
+                g = i;
+            }
+            else if (i < 32)
+            {
+                f = (d & b) | (~d & c);
+                g = (5 * i + 1) % 16;
+            }
+            else if (i < 48)
+            {
+                f = b ^ c ^ d;
+                g = (3 * i + 5) % 16;
+            }
+            else
+            {
+                f = c ^ (b | ~d);
+                g = (7 * i) % 16;
+            }
             const za::U32 t = d;
-            d = c;
-            c = b;
-            b = b + rotl(a + f + k[i] + w[g], r[i]);
-            a = t;
+            d               = c;
+            c               = b;
+            b               = b + rotl(a + f + k[i] + w[g], r[i]);
+            a               = t;
         }
         h[0] += a;
         h[1] += b;
@@ -219,14 +240,14 @@ struct Md5
     void add(const unsigned char* p, za::SizeT n)
     {
         length += n;
-        while(n > 0)
+        while (n > 0)
         {
             const za::SizeT take = za::min(n, static_cast<za::SizeT>(64 - used));
             ZA_MEMCPY(block + used, p, take);
             used += static_cast<int>(take);
             p += take;
             n -= take;
-            if(used == 64)
+            if (used == 64)
             {
                 compress(block);
                 used = 0;
@@ -236,20 +257,20 @@ struct Md5
 
     void hex(char (&out)[33])
     {
-        const za::U64 bits = length * 8;
+        const za::U64       bits = length * 8;
         const unsigned char one = 0x80, zero = 0;
         add(&one, 1);
-        while(used != 56)
+        while (used != 56)
         {
             add(&zero, 1);
         }
         unsigned char tail[8];
-        for(int i = 0; i < 8; i++)
+        for (int i = 0; i < 8; i++)
         {
             tail[i] = static_cast<unsigned char>(bits >> (8 * i));
         }
         add(tail, 8);
-        for(int i = 0; i < 16; i++)
+        for (int i = 0; i < 16; i++)
         {
             q_snprintf(out + i * 2, 3, "%02x", (h[i / 4] >> (8 * (i % 4))) & 0xff);
         }
@@ -260,16 +281,16 @@ struct Md5
 
 enum Game : int
 {
-    GameDoom,        // DOOM.WAD, DOOM1.WAD (the shareware episode), Freedoom Phase 1
-    GameDoom2,       // DOOM2.WAD, Freedoom Phase 2
-    GameFinal,       // TNT.WAD, PLUTONIA.WAD
+    GameDoom,  // DOOM.WAD, DOOM1.WAD (the shareware episode), Freedoom Phase 1
+    GameDoom2, // DOOM2.WAD, Freedoom Phase 2
+    GameFinal, // TNT.WAD, PLUTONIA.WAD
 };
 
 struct Known
 {
     const char* md5;
     const char* name;
-    Game game;
+    Game        game;
 };
 constexpr Known knownWads[] = {
     {"f0cefca49926d00903cf57551d901abe", "DOOM Shareware 1.9", GameDoom},
@@ -285,26 +306,26 @@ constexpr Known knownWads[] = {
 };
 
 // The IWADs' file names Doom knows (the stores' folders are searched for these only).
-constexpr const char* iwadNames[] = {"doom.wad", "doom1.wad", "doom2.wad", "doomu.wad", "tnt.wad", "plutonia.wad",
-    "freedoom1.wad", "freedoom2.wad"};
+constexpr const char* iwadNames[] =
+    {"doom.wad", "doom1.wad", "doom2.wad", "doomu.wad", "tnt.wad", "plutonia.wad", "freedoom1.wad", "freedoom2.wad"};
 
 struct Wad
 {
     za::String path;
     za::String name;   // "The Ultimate DOOM 1.9", "Freedoom: Phase 1"
     za::String source; // "bundled", "drop-in folder", "Steam", "GOG", "vr_doom_wad_dir"
-    Game game{GameDoom};
-    bool official{false}; // id's (known by its MD5, or an IWAD with id's file name)
-    bool known{false};    // its MD5 is a known release's
-    bool freedoom{false};
-    bool failed{false};   // Doom stopped with an error on it this session (an automatic pick skips it)
+    Game       game{GameDoom};
+    bool       official{false}; // id's (known by its MD5, or an IWAD with id's file name)
+    bool       known{false};    // its MD5 is a known release's
+    bool       freedoom{false};
+    bool       failed{false}; // Doom stopped with an error on it this session (an automatic pick skips it)
 };
 
 struct Catalog
 {
     za::Vector<Wad> wads;
-    bool scanned{false};
-    int generation{0}; // searches made (the menu's Doom page rebuilt after one: wadGeneration)
+    bool            scanned{false};
+    int             generation{0}; // searches made (the menu's Doom page rebuilt after one: wadGeneration)
 };
 Catalog catalog;
 
@@ -316,9 +337,9 @@ Catalog catalog;
 
 [[nodiscard]] bool knownName(const char* name)
 {
-    for(const char* k : iwadNames)
+    for (const char* k : iwadNames)
     {
-        if(!q_strcasecmp(name, k))
+        if (!q_strcasecmp(name, k))
         {
             return true;
         }
@@ -330,26 +351,26 @@ Catalog catalog;
 [[nodiscard]] bool readIwad(const char* path, bool& map01)
 {
     FILE* f = fopen(path, "rb");
-    if(!f)
+    if (!f)
     {
         return false;
     }
     unsigned char header[12];
-    bool ok = fread(header, 1, 12, f) == 12 && !ZA_MEMCMP(header, "IWAD", 4);
-    map01 = false;
-    if(ok)
+    bool          ok = fread(header, 1, 12, f) == 12 && !ZA_MEMCMP(header, "IWAD", 4);
+    map01            = false;
+    if (ok)
     {
-        const int count = header[4] | header[5] << 8 | header[6] << 16 | header[7] << 24;
-        const long dir = header[8] | header[9] << 8 | header[10] << 16 | static_cast<long>(header[11]) << 24;
-        ok = count > 0 && count < 100000 && fseek(f, dir, SEEK_SET) == 0;
-        for(int i = 0; ok && i < count; i++)
+        const int  count = header[4] | header[5] << 8 | header[6] << 16 | header[7] << 24;
+        const long dir   = header[8] | header[9] << 8 | header[10] << 16 | static_cast<long>(header[11]) << 24;
+        ok               = count > 0 && count < 100000 && fseek(f, dir, SEEK_SET) == 0;
+        for (int i = 0; ok && i < count; i++)
         {
             unsigned char entry[16];
-            if(fread(entry, 1, 16, f) != 16)
+            if (fread(entry, 1, 16, f) != 16)
             {
                 break;
             }
-            if(!ZA_MEMCMP(entry + 8, "MAP01", 5))
+            if (!ZA_MEMCMP(entry + 8, "MAP01", 5))
             {
                 map01 = true;
                 break;
@@ -362,18 +383,18 @@ Catalog catalog;
 
 void md5File(const char* path, char (&out)[33])
 {
-    out[0] = 0;
+    out[0]  = 0;
     FILE* f = fopen(path, "rb");
-    if(!f)
+    if (!f)
     {
         return;
     }
-    Md5 m;
+    Md5           m;
     unsigned char buffer[1 << 16];
-    for(;;)
+    for (;;)
     {
         const za::SizeT n = fread(buffer, 1, sizeof(buffer), f);
-        if(n == 0)
+        if (n == 0)
         {
             break;
         }
@@ -385,52 +406,51 @@ void md5File(const char* path, char (&out)[33])
 
 void addWad(const char* path, const char* fileName, const char* source, bool anyName)
 {
-    if(!endsWithWad(fileName) || (!anyName && !knownName(fileName)))
+    if (!endsWithWad(fileName) || (!anyName && !knownName(fileName)))
     {
         return;
     }
     const za::String full = files::generic(files::absolute(path));
-    for(const Wad& w : catalog.wads)
+    for (const Wad& w : catalog.wads)
     {
-        if(!q_strcasecmp(w.path.cStr(), full.cStr()))
+        if (!q_strcasecmp(w.path.cStr(), full.cStr()))
         {
             return;
         }
     }
     bool map01 = false;
-    if(!readIwad(full.cStr(), map01))
+    if (!readIwad(full.cStr(), map01))
     {
         return; // (a PWAD, or not a WAD)
     }
     Wad w;
-    w.path = full;
+    w.path   = full;
     w.source = source;
-    w.game = map01 ? GameDoom2 : GameDoom;
-    if(!q_strcasecmp(fileName, "freedoom1.wad") || !q_strcasecmp(fileName, "freedoom2.wad"))
+    w.game   = map01 ? GameDoom2 : GameDoom;
+    if (!q_strcasecmp(fileName, "freedoom1.wad") || !q_strcasecmp(fileName, "freedoom2.wad"))
     {
         w.freedoom = true;
-        w.name = map01 ? "Freedoom: Phase 2" : "Freedoom: Phase 1";
+        w.name     = map01 ? "Freedoom: Phase 2" : "Freedoom: Phase 1";
     }
     else
     {
         char md5[33];
         md5File(full.cStr(), md5);
-        for(const Known& k : knownWads)
+        for (const Known& k : knownWads)
         {
-            if(!ZA_STRCMP(md5, k.md5))
+            if (!ZA_STRCMP(md5, k.md5))
             {
                 w.known = w.official = true;
-                w.name = k.name;
-                w.game = k.game;
+                w.name               = k.name;
+                w.game               = k.game;
             }
         }
-        if(!w.known)
+        if (!w.known)
         {
             // An IWAD of another version (the 2024 re-release's, a German edition, a mod's own): by its file name.
             w.official = knownName(fileName);
             char name[160];
-            q_snprintf(name, sizeof(name), "%s (%s, an unlisted version)", fileName,
-                map01 ? "DOOM II's levels" : "DOOM's levels");
+            q_snprintf(name, sizeof(name), "%s (%s, an unlisted version)", fileName, map01 ? "DOOM II's levels" : "DOOM's levels");
             w.name = name;
         }
     }
@@ -440,16 +460,18 @@ void addWad(const char* path, const char* fileName, const char* source, bool any
 // The WADs in `dir` (and its subfolders, `depth` deep).
 void scanFolder(const char* dir, const char* source, bool anyName, int depth)
 {
-    if(!files::isDirectory(dir))
+    if (!files::isDirectory(dir))
     {
         return;
     }
-    files::forEachEntry(dir, [&](const char* name, bool isDirectory) {
+    files::forEachEntry(dir,
+                        [&](const char* name, bool isDirectory)
+    {
         char path[MAX_OSPATH];
         q_snprintf(path, sizeof(path), "%s/%s", dir, name);
-        if(isDirectory)
+        if (isDirectory)
         {
-            if(depth > 0 && name[0] != '.')
+            if (depth > 0 && name[0] != '.')
             {
                 scanFolder(path, source, anyName, depth - 1);
             }
@@ -467,19 +489,18 @@ void scanFolder(const char* dir, const char* source, bool anyName, int depth)
 void scanGog()
 {
     const char* const games = "SOFTWARE\\WOW6432Node\\GOG.com\\Games";
-    for(unsigned i = 0;; i++)
+    for (unsigned i = 0;; i++)
     {
         char id[128];
-        if(!qvr::plat::registrySubkey(qvr::plat::RegistryRoot::LocalMachine, games, i, id, sizeof(id)))
+        if (!qvr::plat::registrySubkey(qvr::plat::RegistryRoot::LocalMachine, games, i, id, sizeof(id)))
         {
             break;
         }
         char key[256], name[256] = "", path[MAX_OSPATH] = "";
         q_snprintf(key, sizeof(key), "%s\\%s", games, id);
-        const bool hasName =
-            qvr::plat::registryString(qvr::plat::RegistryRoot::LocalMachine, key, "gameName", name, sizeof(name));
+        const bool hasName = qvr::plat::registryString(qvr::plat::RegistryRoot::LocalMachine, key, "gameName", name, sizeof(name));
         const bool hasPath = qvr::plat::registryString(qvr::plat::RegistryRoot::LocalMachine, key, "path", path, sizeof(path));
-        if(hasName && hasPath && q_strcasestr(name, "doom"))
+        if (hasName && hasPath && q_strcasestr(name, "doom"))
         {
             scanFolder(path, "GOG", false, 3);
         }
@@ -494,7 +515,7 @@ void scanSteam()
 {
 #ifdef _WIN32
     char steam[MAX_OSPATH] = "";
-    if(!qvr::plat::registryString(qvr::plat::RegistryRoot::CurrentUser, "Software\\Valve\\Steam", "SteamPath", steam, sizeof(steam)))
+    if (!qvr::plat::registryString(qvr::plat::RegistryRoot::CurrentUser, "Software\\Valve\\Steam", "SteamPath", steam, sizeof(steam)))
     {
         return;
     }
@@ -503,22 +524,22 @@ void scanSteam()
     char vdf[MAX_OSPATH];
     q_snprintf(vdf, sizeof(vdf), "%s/steamapps/libraryfolders.vdf", steam);
     za::String text;
-    if(files::readText(vdf, text))
+    if (files::readText(vdf, text))
     {
         const char* p = text.cStr();
-        while((p = ZA_STRSTR(p, "\"path\"")) != nullptr)
+        while ((p = ZA_STRSTR(p, "\"path\"")) != nullptr)
         {
             p += 6;
             const char* open = ZA_STRCHR(p, '"');
-            if(!open)
+            if (!open)
             {
                 break;
             }
-            za::String path;
+            za::String  path;
             const char* c = open + 1;
-            for(; *c && *c != '"'; c++)
+            for (; *c && *c != '"'; c++)
             {
-                if(c[0] == '\\' && c[1] == '\\')
+                if (c[0] == '\\' && c[1] == '\\')
                 {
                     c++;
                 }
@@ -529,9 +550,9 @@ void scanSteam()
         }
     }
     constexpr const char* folders[] = {"Ultimate Doom", "Doom 2", "Final Doom"};
-    for(const za::String& library : libraries)
+    for (const za::String& library : libraries)
     {
-        for(const char* folder : folders)
+        for (const char* folder : folders)
         {
             char path[MAX_OSPATH];
             q_snprintf(path, sizeof(path), "%s/steamapps/common/%s", library.cStr(), folder);
@@ -546,12 +567,12 @@ void scanSteam()
 [[nodiscard]] int rank(const Wad& w)
 {
     const bool shareware = q_strcasestr(w.name.cStr(), "Shareware") != nullptr;
-    const int game = static_cast<int>(w.game);
-    if(w.known)
+    const int  game      = static_cast<int>(w.game);
+    if (w.known)
     {
         return (shareware ? 10 : 0) + game;
     }
-    if(w.official)
+    if (w.official)
     {
         return 20 + game;
     }
@@ -562,11 +583,11 @@ void scan()
 {
     catalog.wads.clear();
     const za::String folder = doomFolder();
-    char path[MAX_OSPATH];
+    char             path[MAX_OSPATH];
     q_snprintf(path, sizeof(path), "%s/wads", folder.cStr());
     (void)files::createDirectories(path);
     scanFolder(path, "drop-in folder", true, 1);
-    if(vr_doom_wad_dir.string && vr_doom_wad_dir.string[0])
+    if (vr_doom_wad_dir.string && vr_doom_wad_dir.string[0])
     {
         scanFolder(vr_doom_wad_dir.string, "vr_doom_wad_dir", true, 1);
     }
@@ -576,12 +597,12 @@ void scan()
 #endif
     scanFolder(folder.cStr(), "bundled", false, 0);
     // (Sorted by rank, stable: insertion.)
-    for(za::SizeT i = 1; i < catalog.wads.size(); i++)
+    for (za::SizeT i = 1; i < catalog.wads.size(); i++)
     {
-        for(za::SizeT j = i; j > 0 && rank(catalog.wads[j]) < rank(catalog.wads[j - 1]); j--)
+        for (za::SizeT j = i; j > 0 && rank(catalog.wads[j]) < rank(catalog.wads[j - 1]); j--)
         {
-            Wad t = catalog.wads[j];
-            catalog.wads[j] = catalog.wads[j - 1];
+            Wad t               = catalog.wads[j];
+            catalog.wads[j]     = catalog.wads[j - 1];
             catalog.wads[j - 1] = t;
         }
     }
@@ -591,7 +612,7 @@ void scan()
 
 void ensureScanned()
 {
-    if(!catalog.scanned)
+    if (!catalog.scanned)
     {
         scan();
     }
@@ -603,20 +624,20 @@ void ensureScanned()
 {
     ensureScanned();
     const char* want = vr_doom_wad.string;
-    if(want && want[0])
+    if (want && want[0])
     {
-        for(za::SizeT i = 0; i < catalog.wads.size(); i++)
+        for (za::SizeT i = 0; i < catalog.wads.size(); i++)
         {
             const Wad& w = catalog.wads[i];
-            if(!q_strcasecmp(w.path.cStr(), want) || !q_strcasecmp(files::fileName(w.path).data(), want))
+            if (!q_strcasecmp(w.path.cStr(), want) || !q_strcasecmp(files::fileName(w.path).data(), want))
             {
                 return static_cast<int>(i);
             }
         }
     }
-    for(za::SizeT i = 0; i < catalog.wads.size(); i++)
+    for (za::SizeT i = 0; i < catalog.wads.size(); i++)
     {
-        if(!catalog.wads[i].failed)
+        if (!catalog.wads[i].failed)
         {
             return static_cast<int>(i);
         }
@@ -626,85 +647,87 @@ void ensureScanned()
 
 // ---- The session -------------------------------------------------------------------------------------------------
 
-constexpr int doomEntity = -0x5C20; // its sounds' (the gadget's own keys are -0x5C1x)
-constexpr int screenHeight = 200;   // the overlay's virtual screen: 200 high, as wide as the screen's aspect
+constexpr int doomEntity   = -0x5C20; // its sounds' (the gadget's own keys are -0x5C1x)
+constexpr int screenHeight = 200;     // the overlay's virtual screen: 200 high, as wide as the screen's aspect
 
 struct Session
 {
-    bool running{false};      // Doom started (the DLL loaded)
-    bool open{false};         // shown (the gadget's screen, the panel)
-    bool focused{false};
-    int wad{-1};              // catalog index running
-    double startedAt{0.0};    // realtime
-    double lastTick{-1.0};    // realtime of the last frame counted
-    float lookTime{0.f}, awayTime{0.f};
+    bool            running{false}; // Doom started (the DLL loaded)
+    bool            open{false};    // shown (the gadget's screen, the panel)
+    bool            focused{false};
+    int             wad{-1};        // catalog index running
+    double          startedAt{0.0}; // realtime
+    double          lastTick{-1.0}; // realtime of the last frame counted
+    float           lookTime{0.f}, awayTime{0.f};
     qvr_doom_status status{};
-    unsigned frameShown{~0u};
-    float tickMs{0.f}, tickMsMax{0.f}; // the DLL's tick (smoothed), and the most lately
-    float renderMs{0.f};
+    unsigned        frameShown{~0u};
+    float           tickMs{0.f}, tickMsMax{0.f}; // the DLL's tick (smoothed), and the most lately
+    float           renderMs{0.f};
     // Keys: what is held in Doom now, and what this frame wants held (the controller's, the touch's, pulses).
-    bool held[256]{};
-    bool want[256]{};
+    bool   held[256]{};
+    bool   want[256]{};
     double pulseUntil[256]{};
     // The controller (the gadget hand's), as last seen while it had the focus.
     HandInput pad{};
-    bool padValid{false};
-    bool padDoom{false};  // the gadget hand's stick and buttons are Doom's (they change hands only when let go)
-    double repeatAt[4]{}; // the stick's menu arrows' next repeat
-    bool stickDir[4]{};   // up, down, left, right held
+    bool      padValid{false};
+    bool      padDoom{false}; // the gadget hand's stick and buttons are Doom's (they change hands only when let go)
+    double    repeatAt[4]{};  // the stick's menu arrows' next repeat
+    bool      stickDir[4]{};  // up, down, left, right held
     // Touch.
     touch::Ui ui;
-    bool fireLock{false};
-    double lastTouch{-10.0};
+    bool      fireLock{false};
+    double    lastTouch{-10.0};
     // The screen.
     float aspect{3.f / 1.86f}; // the screen's (width / height)
     // The floating panel: its place in the play space (from the player's origin and lean, turned by turnYaw then).
-    bool panelPlaced{false};
+    bool      panelPlaced{false};
     glm::vec3 panelOffset{0.f};
-    float panelYaw{0.f};
-    float panelTurn{0.f};
+    float     panelYaw{0.f};
+    float     panelTurn{0.f};
 };
 Session session;
 
-gfx::Picture picture;   // Doom's 320 x 200 frame (nearest filtering)
-gfx::RenderTarget screen;     // the overlay drawn over it, the screen's texture (3x)
+gfx::Picture      picture; // Doom's 320 x 200 frame (nearest filtering)
+gfx::RenderTarget screen;  // the overlay drawn over it, the screen's texture (3x)
 
 // ---- Sounds: Doom's effects as sounds of the engine at the gadget -------------------------------------------------
 
 struct SoundCache
 {
-    za::Vector<za::String> names;               // "doom/<lump>.wav" names made
-    za::Vector<za::Vector<unsigned char>> wavs; // and their WAV files
-    int generation{0};                          // a new Doom start's sounds are new sounds (another WAD's)
-    int channelSep[16]{};
-    int channelVolume[16]{};
+    za::Vector<za::String>                names;         // "doom/<lump>.wav" names made
+    za::Vector<za::Vector<unsigned char>> wavs;          // and their WAV files
+    int                                   generation{0}; // a new Doom start's sounds are new sounds (another WAD's)
+    int                                   channelSep[16]{};
+    int                                   channelVolume[16]{};
 };
 SoundCache sounds;
 
 // The DMX lump as a WAV file (8-bit unsigned mono, its rate).
 bool makeWav(const unsigned char* dmx, int length, za::Vector<unsigned char>& out)
 {
-    if(length < 8 + 32 || dmx[0] != 3 || dmx[1] != 0)
+    if (length < 8 + 32 || dmx[0] != 3 || dmx[1] != 0)
     {
         return false;
     }
-    const int rate = dmx[2] | dmx[3] << 8;
-    int count = dmx[4] | dmx[5] << 8 | dmx[6] << 16 | dmx[7] << 24;
-    if(count > length - 8 || count <= 32)
+    const int rate  = dmx[2] | dmx[3] << 8;
+    int       count = dmx[4] | dmx[5] << 8 | dmx[6] << 16 | dmx[7] << 24;
+    if (count > length - 8 || count <= 32)
     {
         return false;
     }
     count -= 32; // (16 bytes of padding each end)
     const unsigned char* samples = dmx + 8 + 16;
     out.resize(static_cast<za::SizeT>(44 + count));
-    unsigned char* p = out.data();
-    const auto u32 = [&](za::U32 v) {
-        for(int i = 0; i < 4; i++)
+    unsigned char* p   = out.data();
+    const auto     u32 = [&](za::U32 v)
+    {
+        for (int i = 0; i < 4; i++)
         {
             *p++ = static_cast<unsigned char>(v >> (8 * i));
         }
     };
-    const auto u16 = [&](za::U32 v) {
+    const auto u16 = [&](za::U32 v)
+    {
         *p++ = static_cast<unsigned char>(v);
         *p++ = static_cast<unsigned char>(v >> 8);
     };
@@ -729,33 +752,33 @@ bool makeWav(const unsigned char* dmx, int length, za::Vector<unsigned char>& ou
 bool soundOrigin(int channel, glm::vec3& out)
 {
     touch::Surface z;
-    bool have = false;
-    if(vr_doom_panel.value != 0.f && session.panelPlaced)
+    bool           have = false;
+    if (vr_doom_panel.value != 0.f && session.panelPlaced)
     {
         have = touch::lastSurface(z);
     }
-    if(!have)
+    if (!have)
     {
         bullettime::Screen s;
-        if(bullettime::screen(s))
+        if (bullettime::screen(s))
         {
             z.centre = s.centre;
-            z.right = s.right;
-            have = true;
+            z.right  = s.right;
+            have     = true;
         }
     }
-    if(!have)
+    if (!have)
     {
         const hands::State& h = hands::current();
-        if(!h.valid)
+        if (!h.valid)
         {
             return false;
         }
         z.centre = h.pos[hands::gadgetHand()];
-        z.right = glm::vec3{0.f};
+        z.right  = glm::vec3{0.f};
     }
     const float sep = (static_cast<float>(sounds.channelSep[channel & 15]) - 128.f) / 128.f;
-    out = z.centre + z.right * (sep * 0.06f * units::metresToUnits());
+    out             = z.centre + z.right * (sep * 0.06f * units::metresToUnits());
     return true;
 }
 
@@ -766,7 +789,7 @@ bool soundOrigin(int channel, glm::vec3& out)
 
 void hostPrint(void*, const char* line)
 {
-    if(vr_debug_doom.value || !session.running)
+    if (vr_debug_doom.value || !session.running)
     {
         Con_Printf("doom: %s\n", line);
     }
@@ -778,38 +801,38 @@ void hostPrint(void*, const char* line)
 
 void hostSoundStart(void*, int channel, const char* lump, const void* dmx, int length, int volume, int separation)
 {
-    if(!shm || channel < 0 || channel >= 16)
+    if (!shm || channel < 0 || channel >= 16)
     {
         return;
     }
     char lumpName[9] = {};
     ZA_MEMCPY(lumpName, lump, 8);
-    for(char& c : lumpName)
+    for (char& c : lumpName)
     {
         c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
     }
     char name[MAX_QPATH];
     q_snprintf(name, sizeof(name), "doom/%d/%s.wav", sounds.generation, lumpName);
     bool have = false;
-    for(const za::String& n : sounds.names)
+    for (const za::String& n : sounds.names)
     {
         have = have || n == za::StringView{name};
     }
-    if(!have)
+    if (!have)
     {
         za::Vector<unsigned char> wav;
-        if(!makeWav(static_cast<const unsigned char*>(dmx), length, wav))
+        if (!makeWav(static_cast<const unsigned char*>(dmx), length, wav))
         {
             return;
         }
         sounds.names.pushBack(za::String{name});
         sounds.wavs.pushBack(wav);
     }
-    sfx_t* sfx = S_PrecacheSound(name);
-    sounds.channelSep[channel] = separation;
+    sfx_t* sfx                    = S_PrecacheSound(name);
+    sounds.channelSep[channel]    = separation;
     sounds.channelVolume[channel] = volume;
     glm::vec3 at;
-    if(!sfx || !soundOrigin(channel, at))
+    if (!sfx || !soundOrigin(channel, at))
     {
         return;
     }
@@ -820,10 +843,10 @@ void hostSoundStart(void*, int channel, const char* lump, const void* dmx, int l
 channel_t* findChannel(int channel)
 {
     S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-    for(int i = 0; i < total_channels && i < MAX_CHANNELS; i++)
+    for (int i = 0; i < total_channels && i < MAX_CHANNELS; i++)
     {
         channel_t& ch = snd_channels[i];
-        if(ch.sfx && ch.entnum == doomEntity && ch.entchannel == channel + 1)
+        if (ch.sfx && ch.entnum == doomEntity && ch.entchannel == channel + 1)
         {
             return &ch;
         }
@@ -844,13 +867,13 @@ int hostSoundPlaying(void*, int channel)
 
 void hostSoundUpdate(void*, int channel, int volume, int separation)
 {
-    if(channel < 0 || channel >= 16)
+    if (channel < 0 || channel >= 16)
     {
         return;
     }
-    sounds.channelSep[channel] = separation;
+    sounds.channelSep[channel]    = separation;
     sounds.channelVolume[channel] = volume;
-    if(channel_t* ch = findChannel(channel))
+    if (channel_t* ch = findChannel(channel))
     {
         ch->master_vol = static_cast<int>(soundVolume(volume) * 255.f);
     }
@@ -859,11 +882,11 @@ void hostSoundUpdate(void*, int channel, int volume, int separation)
 // Doom's sounds follow the screen (the arm moves).
 void moveSounds()
 {
-    for(int c = 0; c < 16; c++)
+    for (int c = 0; c < 16; c++)
     {
         channel_t* ch = findChannel(c);
-        glm::vec3 at;
-        if(ch && soundOrigin(c, at))
+        glm::vec3  at;
+        if (ch && soundOrigin(c, at))
         {
             ch->origin[0] = at.x;
             ch->origin[1] = at.y;
@@ -874,7 +897,7 @@ void moveSounds()
 
 void stopSounds()
 {
-    for(int c = 0; c < 16; c++)
+    for (int c = 0; c < 16; c++)
     {
         S_StopSound(doomEntity, c + 1);
     }
@@ -884,17 +907,17 @@ void stopSounds()
 
 void releaseKeys()
 {
-    for(int k = 0; k < 256; k++)
+    for (int k = 0; k < 256; k++)
     {
-        if(session.held[k] && api.key)
+        if (session.held[k] && api.key)
         {
             api.key(0, k);
         }
-        session.held[k] = false;
-        session.want[k] = false;
+        session.held[k]       = false;
+        session.want[k]       = false;
         session.pulseUntil[k] = 0.0;
     }
-    for(bool& d : session.stickDir)
+    for (bool& d : session.stickDir)
     {
         d = false;
     }
@@ -902,7 +925,7 @@ void releaseKeys()
 
 void applyOptions()
 {
-    if(!session.running)
+    if (!session.running)
     {
         return;
     }
@@ -912,7 +935,7 @@ void applyOptions()
 
 void stop(const char* why)
 {
-    if(!session.running)
+    if (!session.running)
     {
         return;
     }
@@ -920,10 +943,10 @@ void stop(const char* why)
     stopSounds();
     api.shutdown();
     unloadLibrary();
-    session.running = false;
-    session.focused = false;
+    session.running    = false;
+    session.focused    = false;
     session.frameShown = ~0u;
-    if(why)
+    if (why)
     {
         Con_Printf("Doom: %s\n", why);
     }
@@ -931,53 +954,56 @@ void stop(const char* why)
 
 bool start(int index)
 {
-    if(index < 0 || index >= static_cast<int>(catalog.wads.size()))
+    if (index < 0 || index >= static_cast<int>(catalog.wads.size()))
     {
         Con_Printf("Doom: no WAD (quakevr/doom/freedoom1.wad is missing; vr_doom_wads lists what was found)\n");
         return false;
     }
-    if(!loadLibrary())
+    if (!loadLibrary())
     {
         return false;
     }
-    const Wad& w = catalog.wads[index];
+    const Wad& w    = catalog.wads[index];
     za::String data = doomFolder();
     data += "/";
     qvr_doom_host host{};
-    host.version = QVR_DOOM_API_VERSION;
-    host.print = hostPrint;
-    host.sound_start = hostSoundStart;
-    host.sound_stop = hostSoundStop;
+    host.version       = QVR_DOOM_API_VERSION;
+    host.print         = hostPrint;
+    host.sound_start   = hostSoundStart;
+    host.sound_stop    = hostSoundStop;
     host.sound_playing = hostSoundPlaying;
-    host.sound_update = hostSoundUpdate;
+    host.sound_update  = hostSoundUpdate;
     sounds.generation++;
     za::Vector<const char*> args;
-    if(vr_doom_args.string && vr_doom_args.string[0])
+    if (vr_doom_args.string && vr_doom_args.string[0])
     {
         Cmd_TokenizeString(vr_doom_args.string);
-        for(int i = 0; i < Cmd_Argc(); i++)
+        for (int i = 0; i < Cmd_Argc(); i++)
         {
             args.pushBack(Cmd_Argv(i));
         }
     }
-    session.running = true; // (its startup text printed as it comes)
-    const double t0 = Sys_DoubleTime();
-    const int result = api.init(&host, w.path.cStr(), data.cStr(), static_cast<int>(args.size()), args.data());
-    if(result != 0)
+    session.running     = true; // (its startup text printed as it comes)
+    const double t0     = Sys_DoubleTime();
+    const int    result = api.init(&host, w.path.cStr(), data.cStr(), static_cast<int>(args.size()), args.data());
+    if (result != 0)
     {
         Con_Printf("Doom: could not start %s: %s\n", w.name.cStr(), api.error());
         catalog.wads[index].failed = true;
-        session.running = true;
+        session.running            = true;
         stop(nullptr);
         return false;
     }
-    session.wad = index;
-    session.startedAt = realtime;
-    session.lastTick = -1.0;
+    session.wad        = index;
+    session.startedAt  = realtime;
+    session.lastTick   = -1.0;
     session.frameShown = ~0u;
     applyOptions();
-    Con_Printf("Doom: %s (%s, %s) started in %.0f ms\n", w.name.cStr(), w.source.cStr(), w.path.cStr(),
-        (Sys_DoubleTime() - t0) * 1000.0);
+    Con_Printf("Doom: %s (%s, %s) started in %.0f ms\n",
+               w.name.cStr(),
+               w.source.cStr(),
+               w.path.cStr(),
+               (Sys_DoubleTime() - t0) * 1000.0);
     return true;
 }
 
@@ -985,9 +1011,9 @@ bool start(int index)
 void stopped(int result)
 {
     const bool early = realtime - session.startedAt < 20.0;
-    const int wad = session.wad;
+    const int  wad   = session.wad;
     za::String why;
-    if(result == QVR_DOOM_ERROR)
+    if (result == QVR_DOOM_ERROR)
     {
         why = "stopped with an error: ";
         why += api.error();
@@ -997,17 +1023,17 @@ void stopped(int result)
         why = "quit";
     }
     stop(why.cStr());
-    if(result == QVR_DOOM_ERROR && wad >= 0)
+    if (result == QVR_DOOM_ERROR && wad >= 0)
     {
         catalog.wads[wad].failed = true;
-        const bool automatic = !vr_doom_wad.string || !vr_doom_wad.string[0];
-        if(early && automatic && session.open)
+        const bool automatic     = !vr_doom_wad.string || !vr_doom_wad.string[0];
+        if (early && automatic && session.open)
         {
             const int next = chosenWad();
-            if(next >= 0 && next != wad)
+            if (next >= 0 && next != wad)
             {
                 Con_Printf("Doom: trying %s instead\n", catalog.wads[next].name.cStr());
-                if(start(next))
+                if (start(next))
                 {
                     return;
                 }
@@ -1019,37 +1045,37 @@ void stopped(int result)
 
 void setOpen(bool open)
 {
-    if(open == session.open)
+    if (open == session.open)
     {
         return;
     }
-    if(open)
+    if (open)
     {
         // (An automatic pick that fails to start is marked failed: the next one is tried.)
         const bool automatic = !vr_doom_wad.string || !vr_doom_wad.string[0];
-        while(!session.running)
+        while (!session.running)
         {
             const int wad = chosenWad();
-            if(start(wad))
+            if (start(wad))
             {
                 break;
             }
-            if(!automatic || wad < 0 || chosenWad() == wad)
+            if (!automatic || wad < 0 || chosenWad() == wad)
             {
                 return;
             }
             Con_Printf("Doom: trying %s instead\n", catalog.wads[chosenWad()].name.cStr());
         }
-        session.open = true;
+        session.open     = true;
         session.lastTick = -1.0;
-        if(vr_hud_mode.value != 1.f && vr_doom_panel.value == 0.f)
+        if (vr_hud_mode.value != 1.f && vr_doom_panel.value == 0.f)
         {
             Con_Printf("Doom: the HUD is not the wrist gadget (vr_hud_mode 1): shown on the floating panel\n");
             Cvar_SetValueQuick(&vr_doom_panel, 1.f);
         }
         return;
     }
-    session.open = false;
+    session.open    = false;
     session.focused = false;
     releaseKeys();
     stopSounds();
@@ -1066,19 +1092,19 @@ void setOpen(bool open)
 // The screen Doom is on now (the panel, or the gadget's), and whether the viewer looks at it, raised and facing.
 [[nodiscard]] bool screenNow(touch::Surface& out)
 {
-    if(vr_doom_panel.value != 0.f && session.panelPlaced)
+    if (vr_doom_panel.value != 0.f && session.panelPlaced)
     {
         return touch::lastSurface(out);
     }
     bullettime::Screen s;
-    if(!bullettime::screen(s))
+    if (!bullettime::screen(s))
     {
         return false;
     }
-    out.centre = s.centre;
-    out.right = s.right;
-    out.up = s.up;
-    out.normal = s.normal;
+    out.centre   = s.centre;
+    out.right    = s.right;
+    out.up       = s.up;
+    out.normal   = s.normal;
     out.halfSize = s.halfSize;
     return true;
 }
@@ -1086,54 +1112,54 @@ void setOpen(bool open)
 [[nodiscard]] bool lookedAt(const hands::State& s)
 {
     touch::Surface z;
-    if(!s.valid || !screenNow(z))
+    if (!s.valid || !screenNow(z))
     {
         return false;
     }
     glm::vec3 fwd, right, up;
     hands::angleVectors(s.headAngles, fwd, right, up);
     const glm::vec3 toScreen = z.centre - s.head;
-    const float d = glm::length(toScreen);
-    if(d < 1.f)
+    const float     d        = glm::length(toScreen);
+    if (d < 1.f)
     {
         return false;
     }
-    const glm::vec3 dir = toScreen / d;
-    const float facing = -glm::dot(z.normal, dir); // the screen's face towards the eye
+    const glm::vec3 dir    = toScreen / d;
+    const float     facing = -glm::dot(z.normal, dir); // the screen's face towards the eye
     return facing > 0.5f && glm::dot(fwd, dir) > za::cos(glm::radians(za::clamp(vr_doom_focus_angle.value, 5.f, 60.f)));
 }
 
 void updateFocus(float dt)
 {
-    const hands::State& s = hands::current();
-    const bool controls = vr_doom_controls.value >= 1.f;
-    if(!session.open || !quakeRunning() || !controls)
+    const hands::State& s        = hands::current();
+    const bool          controls = vr_doom_controls.value >= 1.f;
+    if (!session.open || !quakeRunning() || !controls)
     {
-        session.focused = false;
+        session.focused  = false;
         session.lookTime = session.awayTime = 0.f;
         return;
     }
-    const bool look = lookedAt(s);
-    const touch::Contact& c = touch::contact();
-    const bool touching = c.valid && (c.down || c.hover);
-    session.lookTime = look ? session.lookTime + dt : 0.f;
-    session.awayTime = look || touching ? 0.f : session.awayTime + dt;
-    if(!session.focused)
+    const bool            look     = lookedAt(s);
+    const touch::Contact& c        = touch::contact();
+    const bool            touching = c.valid && (c.down || c.hover);
+    session.lookTime               = look ? session.lookTime + dt : 0.f;
+    session.awayTime               = look || touching ? 0.f : session.awayTime + dt;
+    if (!session.focused)
     {
         const float lookFor = vr_doom_focus_look.value;
-        if((c.valid && c.pressed) || (lookFor > 0.f && session.lookTime >= lookFor))
+        if ((c.valid && c.pressed) || (lookFor > 0.f && session.lookTime >= lookFor))
         {
             session.focused = true;
-            if(vr_debug_doom.value)
+            if (vr_debug_doom.value)
             {
                 Con_Printf("Doom: focus (%s)\n", c.pressed ? "a touch" : "looked at");
             }
         }
     }
-    else if(session.awayTime >= za::max(0.05f, vr_doom_focus_grace.value))
+    else if (session.awayTime >= za::max(0.05f, vr_doom_focus_grace.value))
     {
         session.focused = false;
-        if(vr_debug_doom.value)
+        if (vr_debug_doom.value)
         {
             Con_Printf("Doom: focus back to Quake (the screen out of view)\n");
         }
@@ -1144,7 +1170,7 @@ void updateFocus(float dt)
 
 void hold(int key)
 {
-    if(key > 0 && key < 256)
+    if (key > 0 && key < 256)
     {
         session.want[key] = true;
     }
@@ -1153,7 +1179,7 @@ void hold(int key)
 // A key held for a moment (two tics: a tap that Doom's game sees, as its menus see a press).
 void pulse(int key)
 {
-    if(key > 0 && key < 256)
+    if (key > 0 && key < 256)
     {
         session.pulseUntil[key] = realtime + 0.065;
     }
@@ -1164,20 +1190,20 @@ void stickArrows(glm::vec2 v, bool menu)
 {
     const int keys[4] = {QVR_DOOM_KEY_UPARROW, QVR_DOOM_KEY_DOWNARROW, QVR_DOOM_KEY_LEFTARROW, QVR_DOOM_KEY_RIGHTARROW};
     const float amount[4] = {v.y, -v.y, -v.x, v.x};
-    for(int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
-        const bool was = session.stickDir[i];
-        const bool now = amount[i] > (was ? 0.35f : 0.5f);
+        const bool was      = session.stickDir[i];
+        const bool now      = amount[i] > (was ? 0.35f : 0.5f);
         session.stickDir[i] = now;
-        if(!now)
+        if (!now)
         {
             continue;
         }
-        if(!menu)
+        if (!menu)
         {
             hold(keys[i]);
         }
-        else if(!was || realtime >= session.repeatAt[i])
+        else if (!was || realtime >= session.repeatAt[i])
         {
             pulse(keys[i]);
             session.repeatAt[i] = realtime + (was ? 0.14 : 0.4);
@@ -1187,39 +1213,39 @@ void stickArrows(glm::vec2 v, bool menu)
 
 void controllerKeys()
 {
-    if(!session.padDoom || !session.padValid || vr_doom_controls.value < 1.f)
+    if (!session.padDoom || !session.padValid || vr_doom_controls.value < 1.f)
     {
-        for(bool& d : session.stickDir)
+        for (bool& d : session.stickDir)
         {
             d = false;
         }
         return;
     }
-    const HandInput& p = session.pad;
-    const qvr_doom_status& st = session.status;
-    const bool menu = st.menu_active != 0;
+    const HandInput&       p    = session.pad;
+    const qvr_doom_status& st   = session.status;
+    const bool             menu = st.menu_active != 0;
     stickArrows(p.stick, menu);
-    if(p.trigger)
+    if (p.trigger)
     {
         hold(menu ? QVR_DOOM_KEY_ENTER : QVR_DOOM_KEY_FIRE);
-        if(st.message_input)
+        if (st.message_input)
         {
             hold('y');
         }
     }
-    if(p.grip)
+    if (p.grip)
     {
         hold(menu ? QVR_DOOM_KEY_BACKSPACE : QVR_DOOM_KEY_USE);
     }
-    if(p.primary)
+    if (p.primary)
     {
         hold(menu ? 'n' : QVR_DOOM_KEY_NEXTWEAPON);
     }
-    if(p.secondary)
+    if (p.secondary)
     {
         hold(QVR_DOOM_KEY_ESCAPE);
     }
-    if(p.stickClick)
+    if (p.stickClick)
     {
         hold(QVR_DOOM_KEY_TAB);
     }
@@ -1230,7 +1256,7 @@ void controllerKeys()
 touch::Rect imageBox()
 {
     const float w = session.aspect * screenHeight;
-    if(vr_doom_aspect.value != 0.f)
+    if (vr_doom_aspect.value != 0.f)
     {
         const float iw = za::min(w, screenHeight * 4.f / 3.f);
         return {(w - iw) * 0.5f, 0.f, iw, static_cast<float>(screenHeight)};
@@ -1243,110 +1269,110 @@ touch::Rect imageBox()
 void touchKeys()
 {
     const touch::Contact& c = touch::contact();
-    const float w = session.aspect * screenHeight;
-    const int mode = static_cast<int>(vr_doom_controls.value); // 0 touch only, 1 both, 2 the controller only
-    float alpha = 0.f;
-    if(mode != 2)
+    const float           w = session.aspect * screenHeight;
+    const int mode          = static_cast<int>(vr_doom_controls.value); // 0 touch only, 1 both, 2 the controller only
+    float     alpha         = 0.f;
+    if (mode != 2)
     {
-        const bool close = c.valid && (c.hover || c.down || (c.height < za::max(4.f, vr_touch_hover.value * 2.f) && c.height > -4.f));
-        if(c.down || close)
+        const bool close = c.valid &&
+                           (c.hover || c.down || (c.height < za::max(4.f, vr_touch_hover.value * 2.f) && c.height > -4.f));
+        if (c.down || close)
         {
             session.lastTouch = realtime;
         }
-        const int overlay = static_cast<int>(vr_doom_overlay.value); // 0 automatic, 1 always, 2 never
-        const bool recent = realtime - session.lastTouch < 2.0;
+        const int  overlay = static_cast<int>(vr_doom_overlay.value); // 0 automatic, 1 always, 2 never
+        const bool recent  = realtime - session.lastTouch < 2.0;
         alpha = overlay == 2 ? 0.f : overlay == 1 || mode == 0 ? (recent ? 1.f : 0.55f) : recent ? 1.f : 0.f;
     }
     session.ui.begin(c, {w, static_cast<float>(screenHeight)}, alpha);
-    if(mode == 2)
+    if (mode == 2)
     {
         return; // (touches only give the focus)
     }
-    touch::Ui& ui = session.ui;
-    const qvr_doom_status& st = session.status;
-    const touch::Rect box = imageBox();
+    touch::Ui&             ui  = session.ui;
+    const qvr_doom_status& st  = session.status;
+    const touch::Rect      box = imageBox();
 
     // The top bar: Doom's menu, the map, the weapons, always run, the fire lock, close.
     const float top = 34.f;
-    const float bw = w / 7.f;
-    int id = 1;
-    const auto bar = [&](int i, const char* label, touch::Look look) {
-        return ui.button(id++, {bw * i + 1.f, 0.f, bw - 2.f, top}, label, look);
-    };
-    if(bar(0, "MENU", touch::Look::Normal).pressed)
+    const float bw  = w / 7.f;
+    int         id  = 1;
+    const auto  bar = [&](int i, const char* label, touch::Look look)
+    { return ui.button(id++, {bw * i + 1.f, 0.f, bw - 2.f, top}, label, look); };
+    if (bar(0, "MENU", touch::Look::Normal).pressed)
     {
         pulse(QVR_DOOM_KEY_ESCAPE);
     }
-    if(bar(1, "MAP", st.automap ? touch::Look::On : touch::Look::Normal).pressed)
+    if (bar(1, "MAP", st.automap ? touch::Look::On : touch::Look::Normal).pressed)
     {
         pulse(QVR_DOOM_KEY_TAB);
     }
-    if(bar(2, "W-", touch::Look::Normal).pressed)
+    if (bar(2, "W-", touch::Look::Normal).pressed)
     {
         pulse(QVR_DOOM_KEY_PREVWEAPON);
     }
-    if(bar(3, "W+", touch::Look::Normal).pressed)
+    if (bar(3, "W+", touch::Look::Normal).pressed)
     {
         pulse(QVR_DOOM_KEY_NEXTWEAPON);
     }
-    if(bar(4, "RUN", vr_doom_always_run.value != 0.f ? touch::Look::On : touch::Look::Normal).pressed)
+    if (bar(4, "RUN", vr_doom_always_run.value != 0.f ? touch::Look::On : touch::Look::Normal).pressed)
     {
         Cvar_SetValueQuick(&vr_doom_always_run, vr_doom_always_run.value != 0.f ? 0.f : 1.f);
         applyOptions();
     }
-    if(bar(5, "LOCK", session.fireLock ? touch::Look::On : touch::Look::Normal).pressed)
+    if (bar(5, "LOCK", session.fireLock ? touch::Look::On : touch::Look::Normal).pressed)
     {
         session.fireLock = !session.fireLock;
     }
-    if(bar(6, "X", touch::Look::Normal).clicked)
+    if (bar(6, "X", touch::Look::Normal).clicked)
     {
         setOpen(false);
         return;
     }
 
     const float lower = top + 4.f;
-    const float side = za::max(70.f, w * 0.22f);
-    if(st.menu_active && st.message_input)
+    const float side  = za::max(70.f, w * 0.22f);
+    if (st.menu_active && st.message_input)
     {
         // A question: yes or no.
-        if(ui.button(id++, {w * 0.5f - 120.f, 120.f, 110.f, 70.f}, "YES", touch::Look::Accent).pressed)
+        if (ui.button(id++, {w * 0.5f - 120.f, 120.f, 110.f, 70.f}, "YES", touch::Look::Accent).pressed)
         {
             pulse('y');
         }
-        if(ui.button(id++, {w * 0.5f + 10.f, 120.f, 110.f, 70.f}, "NO", touch::Look::Normal).pressed)
+        if (ui.button(id++, {w * 0.5f + 10.f, 120.f, 110.f, 70.f}, "NO", touch::Look::Normal).pressed)
         {
             pulse('n');
         }
         return;
     }
-    if(st.menu_active)
+    if (st.menu_active)
     {
         // Doom's menu: up, down, select, back at the sides; a tap on an item selects it.
         const float h = (screenHeight - lower) * 0.5f - 2.f;
-        if(ui.button(id++, {0.f, lower, side, h}, "UP", touch::Look::Normal).pressed)
+        if (ui.button(id++, {0.f, lower, side, h}, "UP", touch::Look::Normal).pressed)
         {
             pulse(QVR_DOOM_KEY_UPARROW);
         }
-        if(ui.button(id++, {0.f, lower + h + 4.f, side, h}, "DOWN", touch::Look::Normal).pressed)
+        if (ui.button(id++, {0.f, lower + h + 4.f, side, h}, "DOWN", touch::Look::Normal).pressed)
         {
             pulse(QVR_DOOM_KEY_DOWNARROW);
         }
-        if(ui.button(id++, {w - side, lower, side, h}, "OK", touch::Look::Accent).pressed)
+        if (ui.button(id++, {w - side, lower, side, h}, "OK", touch::Look::Accent).pressed)
         {
             pulse(QVR_DOOM_KEY_ENTER);
         }
-        if(ui.button(id++, {w - side, lower + h + 4.f, side, h}, "BACK", touch::Look::Normal).pressed)
+        if (ui.button(id++, {w - side, lower + h + 4.f, side, h}, "BACK", touch::Look::Normal).pressed)
         {
             pulse(st.save_name ? QVR_DOOM_KEY_ESCAPE : QVR_DOOM_KEY_BACKSPACE);
         }
         touch::Button tap;
-        if(ui.loose(tap) && tap.pressed)
+        if (ui.loose(tap) && tap.pressed)
         {
-            const int x = static_cast<int>((c.downPos.x - box.x) * QVR_DOOM_WIDTH / box.w);
-            const int y = static_cast<int>((c.downPos.y - box.y) * QVR_DOOM_HEIGHT / box.h);
+            const int x   = static_cast<int>((c.downPos.x - box.x) * QVR_DOOM_WIDTH / box.w);
+            const int y   = static_cast<int>((c.downPos.y - box.y) * QVR_DOOM_HEIGHT / box.h);
             const int key = api.menuTap(x, y);
             pulse(key);
-            if(vr_debug_doom.value)
+            if (vr_debug_doom.value)
             {
                 Con_Printf("Doom: menu tap at %d %d: key %d\n", x, y, key);
             }
@@ -1357,36 +1383,51 @@ void touchKeys()
     // Playing: a drag stick on the left (move and turn; a hard press fires), fire and use on the right; a tap on the
     // middle uses, a drag across it turns.
     const touch::Stick move = ui.stick(id++, {0.f, lower, side * 1.6f, screenHeight - lower}, 40.f, "MOVE");
-    if(move.held)
+    if (move.held)
     {
-        if(move.value.y < -0.3f) { hold(QVR_DOOM_KEY_UPARROW); }
-        if(move.value.y > 0.3f) { hold(QVR_DOOM_KEY_DOWNARROW); }
-        if(move.value.x < -0.35f) { hold(QVR_DOOM_KEY_LEFTARROW); }
-        if(move.value.x > 0.35f) { hold(QVR_DOOM_KEY_RIGHTARROW); }
-        if(move.hard && vr_doom_hard_fire.value != 0.f) { hold(QVR_DOOM_KEY_FIRE); }
+        if (move.value.y < -0.3f)
+        {
+            hold(QVR_DOOM_KEY_UPARROW);
+        }
+        if (move.value.y > 0.3f)
+        {
+            hold(QVR_DOOM_KEY_DOWNARROW);
+        }
+        if (move.value.x < -0.35f)
+        {
+            hold(QVR_DOOM_KEY_LEFTARROW);
+        }
+        if (move.value.x > 0.35f)
+        {
+            hold(QVR_DOOM_KEY_RIGHTARROW);
+        }
+        if (move.hard && vr_doom_hard_fire.value != 0.f)
+        {
+            hold(QVR_DOOM_KEY_FIRE);
+        }
     }
     const float fh = (screenHeight - lower) * 0.5f - 2.f;
-    if(ui.button(id++, {w - side, lower, side, fh}, "USE", touch::Look::Normal).held)
+    if (ui.button(id++, {w - side, lower, side, fh}, "USE", touch::Look::Normal).held)
     {
         hold(QVR_DOOM_KEY_USE);
     }
-    if(ui.button(id++, {w - side, lower + fh + 4.f, side, fh}, "FIRE", touch::Look::Accent).held || session.fireLock)
+    if (ui.button(id++, {w - side, lower + fh + 4.f, side, fh}, "FIRE", touch::Look::Accent).held || session.fireLock)
     {
         hold(QVR_DOOM_KEY_FIRE);
     }
     touch::Button middle;
-    if(ui.loose(middle))
+    if (ui.loose(middle))
     {
         const float dx = c.pos.x - c.downPos.x;
-        if(middle.held && za::fabs(dx) > 8.f)
+        if (middle.held && za::fabs(dx) > 8.f)
         {
             hold(dx < 0.f ? QVR_DOOM_KEY_LEFTARROW : QVR_DOOM_KEY_RIGHTARROW);
         }
-        if(middle.released && realtime - c.downAt < 0.35 && glm::length(c.pos - c.downPos) < 8.f)
+        if (middle.released && realtime - c.downAt < 0.35 && glm::length(c.pos - c.downPos) < 8.f)
         {
             pulse(QVR_DOOM_KEY_USE);
         }
-        if(middle.held && c.hard && vr_doom_hard_fire.value != 0.f)
+        if (middle.held && c.hard && vr_doom_hard_fire.value != 0.f)
         {
             hold(QVR_DOOM_KEY_FIRE);
         }
@@ -1396,14 +1437,14 @@ void touchKeys()
 // The keys wanted this frame sent as changes.
 void sendKeys()
 {
-    for(int k = 1; k < 256; k++)
+    for (int k = 1; k < 256; k++)
     {
         const bool now = session.want[k] || realtime < session.pulseUntil[k];
-        if(now != session.held[k])
+        if (now != session.held[k])
         {
             api.key(now ? 1 : 0, k);
             session.held[k] = now;
-            if(vr_debug_doom.value >= 2.f)
+            if (vr_debug_doom.value >= 2.f)
             {
                 Con_Printf("Doom: key %d %s\n", k, now ? "down" : "up");
             }
@@ -1417,18 +1458,18 @@ void sendKeys()
 void placePanel()
 {
     const hands::State& s = hands::current();
-    if(!s.valid)
+    if (!s.valid)
     {
         return;
     }
     glm::vec3 fwd, right, up;
     hands::angleVectors(glm::vec3{0.f, s.headAngles.y, 0.f}, fwd, right, up);
-    const float m = units::metresToUnits();
-    const glm::vec3 at = s.head + fwd * (za::clamp(vr_doom_panel_distance.value, 0.2f, 3.f) * m) -
-                         glm::vec3{0.f, 0.f, 0.12f * m};
+    const float     m   = units::metresToUnits();
+    const glm::vec3 at  = s.head + fwd * (za::clamp(vr_doom_panel_distance.value, 0.2f, 3.f) * m) -
+                          glm::vec3{0.f, 0.f, 0.12f * m};
     session.panelOffset = at - (s.playerOrigin + s.lean);
-    session.panelYaw = s.headAngles.y;
-    session.panelTurn = s.turnYaw;
+    session.panelYaw    = s.headAngles.y;
+    session.panelTurn   = s.turnYaw;
     session.panelPlaced = true;
 }
 
@@ -1436,22 +1477,22 @@ void placePanel()
 bool panelSurface(touch::Surface& out)
 {
     const hands::State& s = hands::current();
-    if(!session.panelPlaced || !s.valid)
+    if (!session.panelPlaced || !s.valid)
     {
         return false;
     }
-    const float turn = glm::radians(s.turnYaw - session.panelTurn);
-    const float c = za::cos(turn), sn = za::sin(turn);
+    const float     turn = glm::radians(s.turnYaw - session.panelTurn);
+    const float     c = za::cos(turn), sn = za::sin(turn);
     const glm::vec3 o = session.panelOffset;
     const glm::vec3 offset{o.x * c - o.y * sn, o.x * sn + o.y * c, o.z};
-    glm::vec3 fwd, right, up;
+    glm::vec3       fwd, right, up;
     hands::angleVectors(glm::vec3{0.f, session.panelYaw + (s.turnYaw - session.panelTurn), 0.f}, fwd, right, up);
     const float width = za::clamp(vr_doom_panel_size.value, 0.1f, 3.f) * units::metresToUnits();
-    out.centre = s.playerOrigin + s.lean + offset;
-    out.right = right;
-    out.up = glm::vec3{0.f, 0.f, 1.f};
-    out.normal = -fwd;
-    out.halfSize = {width * 0.5f, width * 0.5f / session.aspect};
+    out.centre        = s.playerOrigin + s.lean + offset;
+    out.right         = right;
+    out.up            = glm::vec3{0.f, 0.f, 1.f};
+    out.normal        = -fwd;
+    out.halfSize      = {width * 0.5f, width * 0.5f / session.aspect};
     return true;
 }
 
@@ -1462,24 +1503,26 @@ bool panelSurface(touch::Surface& out)
     struct Named
     {
         const char* name;
-        int key;
+        int         key;
     };
-    static constexpr Named names[] = {{"up", QVR_DOOM_KEY_UPARROW}, {"down", QVR_DOOM_KEY_DOWNARROW},
-        // clang-format off
+    static constexpr Named names[] =
+        {{"up", QVR_DOOM_KEY_UPARROW},
+         {"down", QVR_DOOM_KEY_DOWNARROW},
+         // clang-format off
         {"left", QVR_DOOM_KEY_LEFTARROW}, {"right", QVR_DOOM_KEY_RIGHTARROW}, {"fire", QVR_DOOM_KEY_FIRE},
         {"use", QVR_DOOM_KEY_USE}, {"escape", QVR_DOOM_KEY_ESCAPE}, {"enter", QVR_DOOM_KEY_ENTER},
         {"tab", QVR_DOOM_KEY_TAB}, {"strafeleft", QVR_DOOM_KEY_STRAFE_L}, {"straferight", QVR_DOOM_KEY_STRAFE_R},
         {"nextweapon", QVR_DOOM_KEY_NEXTWEAPON}, {"prevweapon", QVR_DOOM_KEY_PREVWEAPON},
         {"backspace", QVR_DOOM_KEY_BACKSPACE}};
-        // clang-format on
-    for(const Named& n : names)
+    // clang-format on
+    for (const Named& n : names)
     {
-        if(!q_strcasecmp(name, n.name))
+        if (!q_strcasecmp(name, n.name))
         {
             return n.key;
         }
     }
-    if(name[0] && !name[1])
+    if (name[0] && !name[1])
     {
         return static_cast<unsigned char>(name[0]);
     }
@@ -1494,15 +1537,16 @@ void doom_f()
 
 void key_f()
 {
-    if(Cmd_Argc() < 2 || !session.running)
+    if (Cmd_Argc() < 2 || !session.running)
     {
-        Con_Printf("vr_doom_key <up|down|left|right|fire|use|escape|enter|tab|nextweapon|...|letter|number> [<1 held|0 "
-                   "let go|tap>]: needs Doom started (vr_doom 1)\n");
+        Con_Printf(
+            "vr_doom_key <up|down|left|right|fire|use|escape|enter|tab|nextweapon|...|letter|number> [<1 held|0 "
+            "let go|tap>]: needs Doom started (vr_doom 1)\n");
         return;
     }
-    const int key = keyNamed(Cmd_Argv(1));
+    const int   key = keyNamed(Cmd_Argv(1));
     const char* how = Cmd_Argc() > 2 ? Cmd_Argv(2) : "tap";
-    if(!ZA_STRCMP(how, "tap"))
+    if (!ZA_STRCMP(how, "tap"))
     {
         pulse(key);
         return;
@@ -1515,7 +1559,7 @@ void key_f()
 
 void type_f()
 {
-    if(Cmd_Argc() < 2 || !session.running)
+    if (Cmd_Argc() < 2 || !session.running)
     {
         Con_Printf("vr_doom_type <text>: typed into Doom (cheats: iddqd, idkfa, idclev11)\n");
         return;
@@ -1528,54 +1572,88 @@ void wads_f()
     scan();
     const int chosen = chosenWad();
     Con_Printf("Doom's WADs (drop DOOM.WAD, DOOM2.WAD... into quakevr/doom/wads; vr_doom_wad picks one):\n");
-    for(za::SizeT i = 0; i < catalog.wads.size(); i++)
+    for (za::SizeT i = 0; i < catalog.wads.size(); i++)
     {
         const Wad& w = catalog.wads[i];
-        Con_Printf("%c %d: %s [%s%s] %s\n", static_cast<int>(i) == chosen ? '>' : ' ', static_cast<int>(i), w.name.cStr(),
-            w.source.cStr(), w.failed ? ", failed" : "", w.path.cStr());
+        Con_Printf("%c %d: %s [%s%s] %s\n",
+                   static_cast<int>(i) == chosen ? '>' : ' ',
+                   static_cast<int>(i),
+                   w.name.cStr(),
+                   w.source.cStr(),
+                   w.failed ? ", failed" : "",
+                   w.path.cStr());
     }
 }
 
 void info_f()
 {
     const qvr_doom_status& st = session.status;
-    Con_Printf("Doom: %s, %s, %s; %s\n", session.running ? "running" : "not started", session.open ? "open" : "closed",
-        session.focused ? "focused" : "not focused",
-        session.wad >= 0 && session.wad < static_cast<int>(catalog.wads.size()) ? catalog.wads[session.wad].name.cStr() : "no WAD");
-    if(session.running)
+    Con_Printf("Doom: %s, %s, %s; %s\n",
+               session.running ? "running" : "not started",
+               session.open ? "open" : "closed",
+               session.focused ? "focused" : "not focused",
+               session.wad >= 0 && session.wad < static_cast<int>(catalog.wads.size())
+                   ? catalog.wads[session.wad].name.cStr()
+                   : "no WAD");
+    if (session.running)
     {
         Con_Printf("  state %d (menu %d, automap %d), E%dM%d, health %d armor %d weapon %d ammo %d/%d/%d/%d\n",
-            st.game_state, st.menu_active, st.automap, st.episode, st.map, st.health, st.armor, st.ready_weapon,
-            st.ammo[0], st.ammo[1], st.ammo[2], st.ammo[3]);
-        Con_Printf("  at %d %d facing %d, kills %d items %d secrets %d; %d tics, %d frames, %d sounds\n", st.x, st.y,
-            st.angle, st.kills, st.items, st.secrets, st.tics, st.frames, st.sounds);
+                   st.game_state,
+                   st.menu_active,
+                   st.automap,
+                   st.episode,
+                   st.map,
+                   st.health,
+                   st.armor,
+                   st.ready_weapon,
+                   st.ammo[0],
+                   st.ammo[1],
+                   st.ammo[2],
+                   st.ammo[3]);
+        Con_Printf("  at %d %d facing %d, kills %d items %d secrets %d; %d tics, %d frames, %d sounds\n",
+                   st.x,
+                   st.y,
+                   st.angle,
+                   st.kills,
+                   st.items,
+                   st.secrets,
+                   st.tics,
+                   st.frames,
+                   st.sounds);
         Con_Printf("  tick %.3f ms (most %.3f), screen %.3f ms\n", session.tickMs, session.tickMsMax, session.renderMs);
         int playing = 0;
-        for(int c = 0; c < 16; c++)
+        for (int c = 0; c < 16; c++)
         {
             playing += findChannel(c) ? 1 : 0;
         }
         const glm::vec3 o = hands::current().playerOrigin;
-        Con_Printf("  Quake's time %.2f s (%s), the player at %.0f %.0f; Doom's sounds playing now %d\n", cl.time,
-            quakeRunning() ? "running" : "paused", o.x, o.y, playing);
+        Con_Printf("  Quake's time %.2f s (%s), the player at %.0f %.0f; Doom's sounds playing now %d\n",
+                   cl.time,
+                   quakeRunning() ? "running" : "paused",
+                   o.x,
+                   o.y,
+                   playing);
     }
-    touch::Surface z;
+    touch::Surface      z;
     const hands::State& hs = hands::current();
-    if(hs.valid && screenNow(z))
+    if (hs.valid && screenNow(z))
     {
         glm::vec3 fwd, right, up;
         hands::angleVectors(hs.headAngles, fwd, right, up);
         const glm::vec3 dir = glm::normalize(z.centre - hs.head);
         Con_Printf("  screen %.1f x %.1f cm, %.0f cm from the eye, facing it %.2f, %.0f degrees off the view's middle: %s\n",
-            z.halfSize.x * 200.f / units::metresToUnits(), z.halfSize.y * 200.f / units::metresToUnits(),
-            glm::length(z.centre - hs.head) * 100.f / units::metresToUnits(), -glm::dot(z.normal, dir),
-            glm::degrees(za::acos(za::clamp(glm::dot(fwd, dir), -1.f, 1.f))), lookedAt(hs) ? "looked at" : "not looked at");
+                   z.halfSize.x * 200.f / units::metresToUnits(),
+                   z.halfSize.y * 200.f / units::metresToUnits(),
+                   glm::length(z.centre - hs.head) * 100.f / units::metresToUnits(),
+                   -glm::dot(z.normal, dir),
+                   glm::degrees(za::acos(za::clamp(glm::dot(fwd, dir), -1.f, 1.f))),
+                   lookedAt(hs) ? "looked at" : "not looked at");
     }
 }
 
 void focus_f()
 {
-    session.focused = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) != 0 && session.open : !session.focused && session.open;
+    session.focused  = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) != 0 && session.open : !session.focused && session.open;
     session.lookTime = session.awayTime = 0.f;
 }
 
@@ -1584,12 +1662,12 @@ void restart_f()
     const bool wasOpen = session.open;
     stop("restarting");
     session.open = false;
-    for(Wad& w : catalog.wads)
+    for (Wad& w : catalog.wads)
     {
         w.failed = false;
     }
     catalog.scanned = false;
-    if(wasOpen || (Cmd_Argc() > 1 && atoi(Cmd_Argv(1))))
+    if (wasOpen || (Cmd_Argc() > 1 && atoi(Cmd_Argv(1))))
     {
         setOpen(true);
     }
@@ -1633,24 +1711,24 @@ void shutdown()
 
 void frame()
 {
-    if(!session.running)
+    if (!session.running)
     {
         session.open = false;
         return;
     }
     const double now = realtime;
-    const float dt = session.lastTick < 0.0 ? 0.f : static_cast<float>(za::clamp(now - session.lastTick, 0.0, 0.25));
+    const float  dt  = session.lastTick < 0.0 ? 0.f : static_cast<float>(za::clamp(now - session.lastTick, 0.0, 0.25));
     session.lastTick = now;
-    if(!session.open)
+    if (!session.open)
     {
         return; // (closed: Doom waits)
     }
     // The screen's shape (the gadget's; the panel the same), and the panel placed when first wanted.
-    if(vr_doom_panel.value != 0.f && !session.panelPlaced)
+    if (vr_doom_panel.value != 0.f && !session.panelPlaced)
     {
         placePanel();
     }
-    else if(vr_doom_panel.value == 0.f)
+    else if (vr_doom_panel.value == 0.f)
     {
         session.panelPlaced = false;
     }
@@ -1662,7 +1740,7 @@ void frame()
     }
     touch::Request req;
     req.pixels = {session.aspect * screenHeight, static_cast<float>(screenHeight)};
-    if(vr_doom_panel.value != 0.f && panelSurface(req.panel))
+    if (vr_doom_panel.value != 0.f && panelSurface(req.panel))
     {
         req.gadget = false;
     }
@@ -1670,7 +1748,7 @@ void frame()
 
     updateFocus(dt);
     const bool runs = quakeRunning() && (vr_doom_pause_unfocused.value == 0.f || session.focused);
-    if(runs)
+    if (runs)
     {
         touchKeys();
         controllerKeys();
@@ -1680,14 +1758,14 @@ void frame()
         session.ui.begin(touch::contact(), {session.aspect * screenHeight, static_cast<float>(screenHeight)}, 0.f);
     }
     sendKeys();
-    if(runs)
+    if (runs)
     {
-        const double t0 = Sys_DoubleTime();
-        const int result = api.tick(static_cast<unsigned>(dt * 1000.f + 0.5f));
-        const float ms = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
+        const double t0     = Sys_DoubleTime();
+        const int    result = api.tick(static_cast<unsigned>(dt * 1000.f + 0.5f));
+        const float  ms     = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
         session.tickMs += (ms - session.tickMs) * 0.05f;
         session.tickMsMax = za::max(session.tickMsMax * 0.995f, ms);
-        if(result != QVR_DOOM_RUNNING)
+        if (result != QVR_DOOM_RUNNING)
         {
             stopped(result);
             return;
@@ -1724,26 +1802,26 @@ const gfx::RenderTarget& screenTarget()
 
 void renderScreen()
 {
-    if(!session.running || !session.open)
+    if (!session.running || !session.open)
     {
         return;
     }
     // Only while it can be seen: the gadget shown, or the panel.
-    if(!(gadget::active() && vr_doom_panel.value == 0.f) && !(vr_doom_panel.value != 0.f && session.panelPlaced))
+    if (!(gadget::active() && vr_doom_panel.value == 0.f) && !(vr_doom_panel.value != 0.f && session.panelPlaced))
     {
         return;
     }
-    const double t0 = Sys_DoubleTime();
-    unsigned frameNow = 0;
-    const unsigned char* rgba = api.frame(&frameNow);
+    const double         t0       = Sys_DoubleTime();
+    unsigned             frameNow = 0;
+    const unsigned char* rgba     = api.frame(&frameNow);
     gfx::ensurePicture(picture, QVR_DOOM_WIDTH, QVR_DOOM_HEIGHT, "doom screen");
-    if(frameNow != session.frameShown)
+    if (frameNow != session.frameShown)
     {
         gfx::updatePicture(picture, rgba);
         session.frameShown = frameNow;
     }
     const int w = static_cast<int>(session.aspect * screenHeight + 0.5f);
-    if(!screen.ensure(w * 3, screenHeight * 3, gfx::RenderTargetFormat{.fboName = "vr canvas"}, "doom screen"))
+    if (!screen.ensure(w * 3, screenHeight * 3, gfx::RenderTargetFormat{.fboName = "vr canvas"}, "doom screen"))
     {
         Con_Warning("VR: Doom's screen's framebuffer is incomplete\n");
         return;
@@ -1760,38 +1838,49 @@ void renderScreen()
 void drawPanel()
 {
     touch::Surface z;
-    if(!session.running || !session.open || vr_doom_panel.value == 0.f || !screen.tex || !panelSurface(z))
+    if (!session.running || !session.open || vr_doom_panel.value == 0.f || !screen.tex || !panelSurface(z))
     {
         return;
     }
-    const glm::vec3 x = z.right * (z.halfSize.x * 2.f), y = z.up * (z.halfSize.y * 2.f);
-    const glm::vec3 o = z.centre - x * 0.5f - y * 0.5f;
-    const glm::vec4 white{1.f};
-    const gfx::Vertex c[4] = {{o, {0.f, 0.f}, white}, {o + x, {1.f, 0.f}, white}, {o + x + y, {1.f, 1.f}, white},
-        {o + y, {0.f, 1.f}, white}};
+    const glm::vec3   x = z.right * (z.halfSize.x * 2.f), y = z.up * (z.halfSize.y * 2.f);
+    const glm::vec3   o = z.centre - x * 0.5f - y * 0.5f;
+    const glm::vec4   white{1.f};
+    const gfx::Vertex c[4] =
+        {{o, {0.f, 0.f}, white}, {o + x, {1.f, 0.f}, white}, {o + x + y, {1.f, 1.f}, white}, {o + y, {0.f, 1.f}, white}};
     const gfx::Vertex quad[6] = {c[0], c[1], c[2], c[0], c[2], c[3]};
-    const float k = za::clamp(vr_gadget_crt.value * vr_doom_crt.value, 0.f, 2.f) * 0.5f;
-    gfx::draw(quad, gfx::sceneViewProjection(),
-        {.shade = gfx::Shade::Screen, .blend = gfx::Blend::Opaque, .depthTest = true, .depthWrite = true,
-            .params = {static_cast<float>(realtime - 1000.0 * static_cast<int>(realtime / 1000.0)), k, 0.f, 0.f},
-            .screen = {session.aspect * screenHeight, static_cast<float>(screenHeight), 1.f}, .trueColor = true},
-        screen.tex);
+    const float       k       = za::clamp(vr_gadget_crt.value * vr_doom_crt.value, 0.f, 2.f) * 0.5f;
+    gfx::draw(quad,
+              gfx::sceneViewProjection(),
+              {.shade      = gfx::Shade::Screen,
+               .blend      = gfx::Blend::Opaque,
+               .depthTest  = true,
+               .depthWrite = true,
+               .params     = {static_cast<float>(realtime - 1000.0 * static_cast<int>(realtime / 1000.0)), k, 0.f, 0.f},
+               .screen     = {session.aspect * screenHeight, static_cast<float>(screenHeight), 1.f},
+               .trueColor  = true},
+              screen.tex);
 }
 
 namespace
 {
 // The menu's lines (valid until the next call for the same row).
 constexpr int menuRows = 24;
-char menuRowText[menuRows + 1][200];
-char menuStatusText[256];
+char          menuRowText[menuRows + 1][200];
+char          menuStatusText[256];
 } // namespace
 
 const char* menuStatus()
 {
-    const int chosen = session.running ? session.wad : chosenWad();
-    const char* name = chosen >= 0 && chosen < static_cast<int>(catalog.wads.size()) ? catalog.wads[chosen].name.cStr() : "no WAD found";
-    q_snprintf(menuStatusText, sizeof(menuStatusText), "%s: %s%s", session.running ? (session.open ? "Playing" : "Waiting (closed)") : "Will play",
-        name, session.running && session.focused ? ", has the controls" : "");
+    const int   chosen = session.running ? session.wad : chosenWad();
+    const char* name   = chosen >= 0 && chosen < static_cast<int>(catalog.wads.size())
+                             ? catalog.wads[chosen].name.cStr()
+                             : "no WAD found";
+    q_snprintf(menuStatusText,
+               sizeof(menuStatusText),
+               "%s: %s%s",
+               session.running ? (session.open ? "Playing" : "Waiting (closed)") : "Will play",
+               name,
+               session.running && session.focused ? ", has the controls" : "");
     return menuStatusText;
 }
 
@@ -1813,30 +1902,38 @@ int wadCount()
 
 const char* wadRow(int i)
 {
-    char* out = menuRowText[za::clamp(i + 1, 0, menuRows)];
+    char*      out       = menuRowText[za::clamp(i + 1, 0, menuRows)];
     const bool automatic = !vr_doom_wad.string || !vr_doom_wad.string[0];
-    if(i < 0)
+    if (i < 0)
     {
         const int best = chosenWad();
-        q_snprintf(out, sizeof(menuRowText[0]), "%s Automatic (%s)",
-            automatic ? "*" : " ", best >= 0 && automatic ? catalog.wads[best].name.cStr() : "-");
+        q_snprintf(out,
+                   sizeof(menuRowText[0]),
+                   "%s Automatic (%s)",
+                   automatic ? "*" : " ",
+                   best >= 0 && automatic ? catalog.wads[best].name.cStr() : "-");
         return out;
     }
-    if(i >= static_cast<int>(catalog.wads.size()))
+    if (i >= static_cast<int>(catalog.wads.size()))
     {
         out[0] = 0;
         return out;
     }
-    const Wad& w = catalog.wads[i];
+    const Wad& w      = catalog.wads[i];
     const bool picked = !automatic && chosenWad() == i;
-    q_snprintf(out, sizeof(menuRowText[0]), "%s %s (%s%s)", picked ? "*" : " ", w.name.cStr(), w.source.cStr(),
-        w.failed ? ", failed to start" : "");
+    q_snprintf(out,
+               sizeof(menuRowText[0]),
+               "%s %s (%s%s)",
+               picked ? "*" : " ",
+               w.name.cStr(),
+               w.source.cStr(),
+               w.failed ? ", failed to start" : "");
     return out;
 }
 
 const char* wadHelp(int i)
 {
-    if(i < 0)
+    if (i < 0)
     {
         return "Plays the best WAD found: an official DOOM, DOOM II or Final DOOM of yours (Steam, GOG, or dropped "
                "into quakevr/doom/wads), else Freedoom: Phase 1.";
@@ -1847,16 +1944,16 @@ const char* wadHelp(int i)
 void pickWad(int i)
 {
     const bool wasRunning = session.running;
-    const bool wasOpen = session.open;
+    const bool wasOpen    = session.open;
     Cvar_Set("vr_doom_wad", i >= 0 && i < static_cast<int>(catalog.wads.size()) ? catalog.wads[i].path.cStr() : "");
-    if(i >= 0 && i < static_cast<int>(catalog.wads.size()))
+    if (i >= 0 && i < static_cast<int>(catalog.wads.size()))
     {
         catalog.wads[i].failed = false;
     }
-    if(wasRunning && chosenWad() != session.wad)
+    if (wasRunning && chosenWad() != session.wad)
     {
         stop("another WAD picked");
-        if(wasOpen)
+        if (wasOpen)
         {
             setOpen(true);
         }
@@ -1865,26 +1962,28 @@ void pickWad(int i)
 
 bool takesOffHand(const InputState& in)
 {
-    const int g = hands::gadgetHand();
+    const int        g = hands::gadgetHand();
     const HandInput& p = in.hands[g];
-    session.pad = p;
-    session.padValid = true;
+    session.pad        = p;
+    session.padValid   = true;
     // The stick and buttons go to Doom with the focus, and back to Quake without it, but only once they are let go (the
     // stick centred, no button held): walking in Quake as you raise the wrist goes on until you let go, and so does
     // walking in Doom as you lower it. Without Doom running (closed, Quake paused) they are Quake's at once.
-    const bool doomWants = session.running && session.open && session.focused && vr_doom_controls.value >= 1.f && quakeRunning();
+    const bool doomWants = session.running && session.open && session.focused && vr_doom_controls.value >= 1.f &&
+                           quakeRunning();
     const bool idle = !p.trigger && !p.grip && !p.primary && !p.secondary && !p.stickClick && glm::length(p.stick) < 0.3f;
-    if(!session.running || !session.open || !quakeRunning())
+    if (!session.running || !session.open || !quakeRunning())
     {
         session.padDoom = false;
     }
-    else if(doomWants != session.padDoom && idle)
+    else if (doomWants != session.padDoom && idle)
     {
         session.padDoom = doomWants;
-        if(vr_debug_doom.value)
+        if (vr_debug_doom.value)
         {
-            Con_Printf("Doom: the %s hand's stick and buttons are %s's\n", g == HAND_OFF ? "off" : "main",
-                doomWants ? "Doom" : "Quake");
+            Con_Printf("Doom: the %s hand's stick and buttons are %s's\n",
+                       g == HAND_OFF ? "off" : "main",
+                       doomWants ? "Doom" : "Quake");
         }
     }
     return session.padDoom;
@@ -1896,20 +1995,20 @@ bool takesOffHand(const InputState& in)
 extern "C" byte* VR_SndMemory(const char* name, int* size)
 {
     using namespace qvr::doom;
-    if(byte* ring = VR_VoicechatSound(name, size)) // (voice chat's speakers' rings: vr_voicechat.cpp)
+    if (byte* ring = VR_VoicechatSound(name, size)) // (voice chat's speakers' rings: vr_voicechat.cpp)
     {
         return ring;
     }
-    if(ZA_STRNCMP(name, "doom/", 5) != 0)
+    if (ZA_STRNCMP(name, "doom/", 5) != 0)
     {
         return nullptr;
     }
-    for(za::SizeT i = 0; i < sounds.names.size(); i++)
+    for (za::SizeT i = 0; i < sounds.names.size(); i++)
     {
-        if(sounds.names[i] == za::StringView{name})
+        if (sounds.names[i] == za::StringView{name})
         {
-            const za::Vector<unsigned char>& wav = sounds.wavs[i];
-            byte* copy = static_cast<byte*>(VR_HeapMalloc(wav.size()));
+            const za::Vector<unsigned char>& wav  = sounds.wavs[i];
+            byte*                            copy = static_cast<byte*>(VR_HeapMalloc(wav.size()));
             ZA_MEMCPY(copy, wav.data(), wav.size());
             *size = static_cast<int>(wav.size());
             return copy;

@@ -26,21 +26,21 @@ struct entity_s;
 namespace qvr::humlook
 {
 
-inline constexpr int maxKinds = 8;       // armed monster rows (QC VR_AM_*: grunt, enforcer, knight, death knight)
-inline constexpr int maxCategories = 16; // weapon categories (QC VR_HUM_CAT_*; 0 none)
-inline constexpr int partPack = 4096;    // a look's part bit: its worn backpack (else its body)
+inline constexpr int maxKinds      = 8;    // armed monster rows (QC VR_AM_*: grunt, enforcer, knight, death knight)
+inline constexpr int maxCategories = 16;   // weapon categories (QC VR_HUM_CAT_*; 0 none)
+inline constexpr int partPack      = 4096; // a look's part bit: its worn backpack (else its body)
 // A look's elite bit (QC vr_attrs.qc VR_HUM_LOOK_ELITE; ROUND26.md, "elite"): its clothes dyed by the table's "elite"
 // row (category catElite) instead of its weapon's, pulsing (vr_elite_pulse); its pack keeps its weapon's colour (the
 // elite's pack row where the weapon has none). Sent with the look (QVR_SVC_HUMLOOK's short): an older client ignores it.
 inline constexpr int eliteBit = 8192;
 // A look's dead bit (the engine's alone, never QC's field: stateOf adds it to an elite's look, or its worn pack's, once
 // its body is dead, health <= 0 or deadflag set: killed, gibbed, a ragdoll or a corpse). The client then fades the
-// elite's marker and dye pulse out over vr_elite_death_fade (eliteFade); the dye and the gold trim stay. An older client
-// ignores it (it reads the look through its other bits).
-inline constexpr int deadBit = 16384;
+// elite's marker and dye pulse out over vr_elite_death_fade (eliteFade); the dye and the gold trim stay. An older
+// client ignores it (it reads the look through its other bits).
+inline constexpr int deadBit  = 16384;
 inline constexpr int catElite = 15;
-inline constexpr int numKeys = 5;        // the masks' keys: the four kinds' bodies, then a worn pack
-inline constexpr int keyPack = 4;
+inline constexpr int numKeys  = 5; // the masks' keys: the four kinds' bodies, then a worn pack
+inline constexpr int keyPack  = 4;
 
 // A texel's class: painted (ClassNone: its palette row decides), or a row's (none, clothes, pack).
 inline constexpr unsigned char ClassNone = 0, ClassClothes = 1, ClassPack = 2, ClassNever = 3;
@@ -48,7 +48,7 @@ inline constexpr unsigned char ClassNone = 0, ClassClothes = 1, ClassPack = 2, C
 // A row of the table (a type, category and part).
 struct Spec
 {
-    bool set{false};
+    bool  set{false};
     float rgb[3]{1.f, 1.f, 1.f}; // the colour dyed
     float strength{0.f};         // how much (0..1)
     float light{1.f};            // the lightness's factor
@@ -58,19 +58,19 @@ struct Spec
 // A skin's mask: its model's skin and key (a kind's body or a pack), its 8-bit texels, our painted texels.
 struct Skin
 {
-    za::String model;
-    int skin{0};
-    int key{0};
-    int w{0}, h{0};
-    za::Vector<unsigned char> texels; // the skin's palette indices (read from the model's file)
-    za::Vector<unsigned char> paint;  // per texel: ClassNone (its row decides) or the class painted
+    za::String                model;
+    int                       skin{0};
+    int                       key{0};
+    int                       w{0}, h{0};
+    za::Vector<unsigned char> texels;    // the skin's palette indices (read from the model's file)
+    za::Vector<unsigned char> paint;     // per texel: ClassNone (its row decides) or the class painted
     za::Vector<unsigned char> nearFlesh; // per texel: 1 amid flesh (a dyed row's texel left as it is: an arm's highlight)
-    bool ownRows{false};              // its own rows' classes instead of its key's
-    unsigned char rows[16]{};
-    bool read{false}; // its file read (texels empty: none to be had)
-    int first{-1};    // its words' first in the buffer (-1: not there)
-    bool dirty{true}; // to be written again
-    za::Vector<int> cursor; // the Texture Studio's brush: the texels it would change now (shown, never saved)
+    bool            ownRows{false};      // its own rows' classes instead of its key's
+    unsigned char   rows[16]{};
+    bool            read{false}; // its file read (texels empty: none to be had)
+    int             first{-1};   // its words' first in the buffer (-1: not there)
+    bool            dirty{true}; // to be written again
+    za::Vector<int> cursor;      // the Texture Studio's brush: the texels it would change now (shown, never saved)
 };
 
 // VR_ServerFrameEnd: each entity's look sent to the clients where it changed.
@@ -114,22 +114,22 @@ void testFrame();
 // The mask of `model`'s skin for that key (made and read at first use; nullptr: no 8-bit skin). Set `dirty` after a change.
 [[nodiscard]] Skin* skinFor(const qmodel_t* model, int skinnum, int key);
 // A look's mask key (-1 none), and the client's look of an entity.
-[[nodiscard]] int keyOf(int look);
-[[nodiscard]] int lookOf(int num);
+[[nodiscard]] int               keyOf(int look);
+[[nodiscard]] int               lookOf(int num);
 [[nodiscard]] za::Vector<Skin>& allSkins();
-void reload();
-[[nodiscard]] bool saveTable();
-[[nodiscard]] bool saveMasks();
+void                            reload();
+[[nodiscard]] bool              saveTable();
+[[nodiscard]] bool              saveMasks();
 
 // The Texture Studio (vr_humstudio.cpp).
-void studioInit();                                 // its commands
-void studioFrame();                                // the client frame: its sliders against the table, its strokes
-[[nodiscard]] bool studioOverlay();                // the masks shown on the recoloured (vr_humstudio_overlay)
-[[nodiscard]] bool studioCursorOn();               // a brush cursor shown on a skin now (its instances drawn with their mask)
-void studioDraw2D();                               // the 2D pass: the edited skin's flat view while painting
-[[nodiscard]] const char* studioStatus();          // its page's status line
-[[nodiscard]] const char* studioRowText(int row);  // a palette row's line on its page (its class on the skin edited)
-void studioRowPick(int row);                       // ... cycled: none, clothes, pack
+void                      studioInit();     // its commands
+void                      studioFrame();    // the client frame: its sliders against the table, its strokes
+[[nodiscard]] bool        studioOverlay();  // the masks shown on the recoloured (vr_humstudio_overlay)
+[[nodiscard]] bool        studioCursorOn(); // a brush cursor shown on a skin now (its instances drawn with their mask)
+void                      studioDraw2D();   // the 2D pass: the edited skin's flat view while painting
+[[nodiscard]] const char* studioStatus();   // its page's status line
+[[nodiscard]] const char* studioRowText(int row); // a palette row's line on its page (its class on the skin edited)
+void                      studioRowPick(int row); // ... cycled: none, clothes, pack
 // Its strokes' buttons: VR (a hand's trigger paints, its grip erases, B/Y undoes; true: eaten) and flat (+attack).
 [[nodiscard]] bool studioButton(int hand, int button, bool down);
 [[nodiscard]] bool studioAttack(bool down);

@@ -31,8 +31,8 @@ namespace qvr::hitreact
 // QVR_SVC_HITREACT (vr_client.cpp's dispatch).
 void parseEvent();
 
-// QVR_SVC_ARMPOSE (vr_client.cpp's dispatch): an armed grunt's hands and weapon this server frame. relinkArms (the end of
-// CL_RelinkEntities): its weapon drawn where its drawn body holds it, the hands' targets for armsWanted's IK.
+// QVR_SVC_ARMPOSE (vr_client.cpp's dispatch): an armed grunt's hands and weapon this server frame. relinkArms (the end
+// of CL_RelinkEntities): its weapon drawn where its drawn body holds it, the hands' targets for armsWanted's IK.
 void parseArmPose();
 void relinkArms();
 
@@ -47,12 +47,12 @@ bool boneKicks(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid*
 // Armed humanoids' arms on their weapons (vr_agrunt_ik; QC vr_armedgrunt.qc, archive/ROUND22.md "Armed humanoids' arms: posed
 // and skinned"): an armed humanoid's model drawn alive, its arms posed by its weapons and skinned (vr_agarms.cpp).
 [[nodiscard]] bool armsWanted(const entity_t* e);
-// ... for client entity `e` drawn with `model` (its own .mdl: while a frame draws it on the authored rig, e->model is the
-// skinned copy, rig2::sourceModel gives its .mdl back; armsWanted on it then says no).
+// ... for client entity `e` drawn with `model` (its own .mdl: while a frame draws it on the authored rig, e->model is
+// the skinned copy, rig2::sourceModel gives its .mdl back; armsWanted on it then says no).
 [[nodiscard]] bool armsWantedAs(const entity_t* e, const qmodel_t* model);
 
-// Whether `e` has bone turns now (kicks, a strike's body, its legs' and upper body's turns), and them (boneKicks' form):
-// kickInstance's (vr_animsmooth.cpp).
+// Whether `e` has bone turns now (kicks, a strike's body, its legs' and upper body's turns), and them (boneKicks'
+// form): kickInstance's (vr_animsmooth.cpp).
 [[nodiscard]] bool bonesWanted(const entity_t* e);
 bool boneTurns(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out);
 
@@ -67,14 +67,14 @@ void tiltModel(const entity_t* e, float matrix[16]);
 // VR_AliasPreTransform for the models not reacting (a lookup; vr_ao.cpp). Set and cleared on the main thread around them.
 void pauseCost(bool paused);
 
-// ... where it was drawn (world: its origin, its forward and up), alive (its posed arms' hands) or on a ragdoll (its drawn
-// hand: ragdollProps). The one "where is this monster's weapon now" (QC weapondrawnpose(p, 0, 30 / 31 / 32): the disarm
-// volumes, VR_AG_WeaponLine; a ragdoll's weapon placed there, VR_AG_RagProp). False: not drawn lately.
+// ... where it was drawn (world: its origin, its forward and up), alive (its posed arms' hands) or on a ragdoll (its
+// drawn hand: ragdollProps). The one "where is this monster's weapon now" (QC weapondrawnpose(p, 0, 30 / 31 / 32): the
+// disarm volumes, VR_AG_WeaponLine; a ragdoll's weapon placed there, VR_AG_RagProp). False: not drawn lately.
 bool drawnWeapon(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up);
 
-// Armed humanoid `ent`'s arm on `side` (0 right, 1 left) as its arms were solved lately (world): its shoulder, its elbow and
-// its hand's grip point. QC weapondrawnpose(g, side, 57 / 58 / 59): the dazzle test's shielding forearm. False: not drawn
-// lately.
+// Armed humanoid `ent`'s arm on `side` (0 right, 1 left) as its arms were solved lately (world): its shoulder, its
+// elbow and its hand's grip point. QC weapondrawnpose(g, side, 57 / 58 / 59): the dazzle test's shielding forearm.
+// False: not drawn lately.
 bool drawnArm(int ent, int side, glm::vec3& shoulder, glm::vec3& elbow, glm::vec3& hand);
 // ... and that hand's grip frame's turn as solved (its model's space: the Dazzle Studio's test of the hands' turns).
 bool drawnHandTurn(int ent, int side, glm::quat& rot);
@@ -88,8 +88,8 @@ bool drawnHead(int ent, glm::vec3& head);
 bool shieldHeadClear(int ent, float& drawn, float& uncorrected);
 // ... its wrist on `side` as drawn (world; the shielding forearm's end, the head clearance's pivot). False: as above.
 bool drawnWrist(int ent, int side, glm::vec3& out);
-// ... its hand's grip point on `side` as drawn less the head clearance's turn and slide (world: the shield's pose itself, the
-// sweep's forearm and hand). False: as above.
+// ... its hand's grip point on `side` as drawn less the head clearance's turn and slide (world: the shield's pose
+// itself, the sweep's forearm and hand). False: as above.
 bool clearedGrip(int ent, int side, glm::vec3& out);
 
 // An armed humanoid's held weapon (entity `prop`) as the arms drew it lately (this listen server's own view, within

@@ -22,13 +22,13 @@ enum class Api : za::U8
 // GLXFBConfig, EGLDisplay, EGLConfig, EGLContext, EGLSurface; drawable a GLXDrawable, an XID).
 struct Binding
 {
-    Api api{Api::None};
+    Api   api{Api::None};
     void* context{nullptr}; // GLXContext or EGLContext
     // GLX
-    void* display{nullptr};
+    void*         display{nullptr};
     unsigned long drawable{0};
-    void* fbConfig{nullptr};
-    za::U32 visualId{0};
+    void*         fbConfig{nullptr};
+    za::U32       visualId{0};
     // EGL
     void* eglDisplay{nullptr};
     void* eglConfig{nullptr};

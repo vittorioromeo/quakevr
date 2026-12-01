@@ -24,7 +24,15 @@ void releaseTargets();
 // same place (from the viewport's corner) in a texture of the scene targets' allocated size, kept for this view's slot
 // (the eyes', the spectator camera's), for a pass that bends what is behind it: the heat haze, bullet time's trails
 // (vr_bttrails.cpp). 0: none; `copySize` its texture's size. The scene's framebuffer bound again after (R_SetupGL).
-[[nodiscard]] unsigned copyScene(unsigned sceneFbo, unsigned color, int samples, const int viewport[4], int x0, int y0,
-    int x1, int y1, float copySize[2]);
+[[nodiscard]] unsigned copyScene(
+    unsigned  sceneFbo,
+    unsigned  color,
+    int       samples,
+    const int viewport[4],
+    int       x0,
+    int       y0,
+    int       x1,
+    int       y1,
+    float     copySize[2]);
 
 } // namespace qvr::haze

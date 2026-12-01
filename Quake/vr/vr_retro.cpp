@@ -65,7 +65,7 @@ struct ParamInfo
 {
     const char* suffix; // the cvar's (vr_retro_<key><suffix>); the files' name is it without the '_' ("on" for "")
     const char* def;
-    bool toggle;        // 0 or 1 (a multiplier in an override is then an AND)
+    bool        toggle; // 0 or 1 (a multiplier in an override is then an AND)
 };
 
 // The settings of every category, in Param's order.
@@ -91,7 +91,7 @@ constexpr ParamInfo paramInfo[paramCount] = {
 // Quake's palette with a half dither, never fading back to plain mipmapping.
 struct LookDefault
 {
-    Param param;
+    Param       param;
     const char* def;
 };
 
@@ -106,17 +106,18 @@ constexpr LookDefault shippedLook[] = {
 // A category's shipped default for a setting.
 [[nodiscard]] const char* categoryDefault(Category c, Param p)
 {
-    if(c == Category::Liquids)
+    if (c == Category::Liquids)
     {
         return paramInfo[static_cast<int>(p)].def;
     }
-    if(p == Param::Block && (c == Category::Arms || c == Category::Torso || c == Category::Legs || c == Category::Particles))
+    if (p == Param::Block &&
+        (c == Category::Arms || c == Category::Torso || c == Category::Legs || c == Category::Particles))
     {
         return "0.25";
     }
-    for(const LookDefault& d : shippedLook)
+    for (const LookDefault& d : shippedLook)
     {
-        if(d.param == p)
+        if (d.param == p)
         {
             return d.def;
         }
@@ -156,16 +157,16 @@ constexpr CategoryInfo categoryInfo[categoryCount] = {
 };
 
 za::String names[categoryCount * paramCount];
-cvar_t cvars[categoryCount * paramCount];
+cvar_t     cvars[categoryCount * paramCount];
 
 constexpr Category bodySplit[] = {Category::Hands, Category::Arms, Category::Torso, Category::Legs, Category::Gear};
 
 // The block the shaders read (vr_retro.h's RetroUBO, std140).
 struct Block
 {
-    float info[4];                          // x on, y the palette's table is there
-    za::U32 palette[256];                   // RGB8 packed (d_8to24table)
-    float sets[QVR_RETRO_MAX_SETS * 3][4]; // set s at s * 3: P0, P1, P2
+    float   info[4];                         // x on, y the palette's table is there
+    za::U32 palette[256];                    // RGB8 packed (d_8to24table)
+    float   sets[QVR_RETRO_MAX_SETS * 3][4]; // set s at s * 3: P0, P1, P2
 };
 static_assert(sizeof(Block) == 16 + 1024 + QVR_RETRO_MAX_SETS * 48, "RetroUBO's layout");
 static_assert(QVR_RETRO_MAX_SETS * 3 == 192, "RetroSets[192] in vr_retro.h");
@@ -192,7 +193,7 @@ Block block;
 struct Override
 {
     OverrideMode mode[paramCount]{};
-    float value[paramCount]{};
+    float        value[paramCount]{};
 };
 
 // By key ("model:<name>", "texture:<name>", lower case). The user's entry for a key replaces the shipped one whole.
@@ -200,14 +201,14 @@ struct Override
 // good until then.
 using OverrideMap = ankerl::unordered_dense::map<za::String, Override>;
 OverrideMap shipped, user;
-unsigned generation = 1;
-za::String loadedGamedir; // the game folder the files were read from ("": not yet)
+unsigned    generation = 1;
+za::String  loadedGamedir; // the game folder the files were read from ("": not yet)
 
 // A world texture's name as the overrides know it: an animation's frames ("+0button", "+1button") and alternate frames
 // ("+abutton") all the texture's ("button").
 [[nodiscard]] za::String textureKeyName(const char* name)
 {
-    if(name[0] == '+' && name[1] != '\0')
+    if (name[0] == '+' && name[1] != '\0')
     {
         name += 2;
     }
@@ -221,11 +222,11 @@ za::String loadedGamedir; // the game folder the files were read from ("": not y
 
 [[nodiscard]] const Override* effective(const za::String& key)
 {
-    if(auto it = user.find(key); it != user.end())
+    if (auto it = user.find(key); it != user.end())
     {
         return &it->second;
     }
-    if(auto it = shipped.find(key); it != shipped.end())
+    if (auto it = shipped.find(key); it != shipped.end())
     {
         return &it->second;
     }
@@ -239,11 +240,11 @@ za::String loadedGamedir; // the game folder the files were read from ("": not y
 
 [[nodiscard]] int paramByName(za::StringView name)
 {
-    for(int p = 0; p < paramCount; p++)
+    for (int p = 0; p < paramCount; p++)
     {
-        const char* s = paramInfo[p].suffix;
+        const char*          s = paramInfo[p].suffix;
         const za::StringView n{s[0] == '_' ? s + 1 : "on"};
-        if(n == name)
+        if (n == name)
         {
             return p;
         }
@@ -262,46 +263,48 @@ za::String loadedGamedir; // the game folder the files were read from ("": not y
 void readFile(const char* path, OverrideMap& into)
 {
     za::String text;
-    if(!files::readText(path, text))
+    if (!files::readText(path, text))
     {
         return;
     }
     int lineNo = 0;
-    files::forLines(text, [&](za::StringView line) {
+    files::forLines(text,
+                    [&](za::StringView line)
+    {
         lineNo++;
-        if(const za::SizeT hash = line.find('#'); hash != za::StringView::nPos)
+        if (const za::SizeT hash = line.find('#'); hash != za::StringView::nPos)
         {
             line = line.substrByPosLen(0, hash);
         }
-        if(const za::SizeT slashes = line.find("//"); slashes != za::StringView::nPos)
+        if (const za::SizeT slashes = line.find("//"); slashes != za::StringView::nPos)
         {
             line = line.substrByPosLen(0, slashes);
         }
         files::Words words{line};
-        za::String kind, name;
-        if(!words.next(kind))
+        za::String   kind, name;
+        if (!words.next(kind))
         {
             return;
         }
-        if((kind != "model" && kind != "texture") || !words.next(name))
+        if ((kind != "model" && kind != "texture") || !words.next(name))
         {
             Con_Printf("%s:%d: expected \"model <name>\" or \"texture <name>\"\n", path, lineNo);
             return;
         }
-        Override o;
+        Override   o;
         za::String setting, op;
-        while(words.next(setting) && words.next(op))
+        while (words.next(setting) && words.next(op))
         {
             const int p = paramByName(setting);
-            if(p < 0 || op.empty())
+            if (p < 0 || op.empty())
             {
                 Con_Printf("%s:%d: no setting \"%s\"\n", path, lineNo, setting.cStr());
                 continue;
             }
-            const char first = op[0];
+            const char  first  = op[0];
             const char* number = first == '=' || first == '*' ? op.cStr() + 1 : op.cStr();
-            o.mode[p] = first == '*' ? OverrideMode::Multiply : OverrideMode::Replace;
-            o.value[p] = static_cast<float>(atof(number));
+            o.mode[p]          = first == '*' ? OverrideMode::Multiply : OverrideMode::Replace;
+            o.value[p]         = static_cast<float>(atof(number));
         }
         into[keyOf(kind == "texture", kind == "texture" ? za::StringView{textureKeyName(name.cStr())} : za::StringView{name})] = o;
     });
@@ -319,7 +322,7 @@ void loadFiles()
 
 void ensureLoaded()
 {
-    if(loadedGamedir != com_gamedir)
+    if (loadedGamedir != com_gamedir)
     {
         loadFiles();
     }
@@ -327,28 +330,31 @@ void ensureLoaded()
 
 void saveUser()
 {
-    za::String text = "# retro_overrides.txt -- your retro textures overrides (Graphics > Retro Textures > Pick), written by\n"
-                      "# the game. Each line: model <name> | texture <name>, then <setting> =<value> (replaces the kind's\n"
-                      "# setting) or *<value> (multiplies it). Your line for a model or texture replaces the shipped one\n"
-                      "# (retro_overrides_default.txt) whole. Settings: on snap block units average soft fade palette dither\n"
-                      "# dither_scale bump detail.\n";
-    for(const auto* entry : qza::sortedByKey(user))
+    za::String text =
+        "# retro_overrides.txt -- your retro textures overrides (Graphics > Retro Textures > Pick), written by\n"
+        "# the game. Each line: model <name> | texture <name>, then <setting> =<value> (replaces the kind's\n"
+        "# setting) or *<value> (multiplies it). Your line for a model or texture replaces the shipped one\n"
+        "# (retro_overrides_default.txt) whole. Settings: on snap block units average soft fade palette dither\n"
+        "# dither_scale bump detail.\n";
+    for (const auto* entry : qza::sortedByKey(user))
     {
-        const za::String& key = entry->first;
-        const za::SizeT colon = key.find(':');
+        const za::String& key   = entry->first;
+        const za::SizeT   colon = key.find(':');
         text += za::String{za::StringView{key}.substrByPosLen(0, colon)} + " " +
                 za::String{za::StringView{key}.substrByPosLen(colon + 1, key.size() - colon - 1)};
-        for(int p = 0; p < paramCount; p++)
+        for (int p = 0; p < paramCount; p++)
         {
-            if(entry->second.mode[p] != OverrideMode::Inherit)
+            if (entry->second.mode[p] != OverrideMode::Inherit)
             {
-                text += va(" %s %c%g", paramName(p), entry->second.mode[p] == OverrideMode::Multiply ? '*' : '=',
-                    entry->second.value[p]);
+                text += va(" %s %c%g",
+                           paramName(p),
+                           entry->second.mode[p] == OverrideMode::Multiply ? '*' : '=',
+                           entry->second.value[p]);
             }
         }
         text += "\n";
     }
-    if(!files::writeText(filePath(false).cStr(), text))
+    if (!files::writeText(filePath(false).cStr(), text))
     {
         Con_Printf("retro textures: couldn't write %s\n", filePath(false).cStr());
     }
@@ -357,9 +363,9 @@ void saveUser()
 // Overrides looked up by a model's or texture's pointer (again when its name or the overrides changed).
 struct CachedOverride
 {
-    za::String name;
+    za::String      name;
     const Override* o{nullptr};
-    unsigned generation{0};
+    unsigned        generation{0};
 };
 ankerl::unordered_dense::map<const void*, CachedOverride> overrideCache;
 ankerl::unordered_dense::map<const void*, CachedOverride> sourceOverrideCache; // (by a copy, its file's: modelOverride)
@@ -368,11 +374,11 @@ ankerl::unordered_dense::map<const void*, CachedOverride> sourceOverrideCache; /
 {
     ensureLoaded();
     CachedOverride& c = (source ? sourceOverrideCache : overrideCache)[ptr];
-    if(c.generation != generation || c.name != name)
+    if (c.generation != generation || c.name != name)
     {
-        c.name = name;
+        c.name       = name;
         c.generation = generation;
-        c.o = effective(keyOf(texture, texture ? za::StringView{textureKeyName(name)} : za::StringView{name}));
+        c.o          = effective(keyOf(texture, texture ? za::StringView{textureKeyName(name)} : za::StringView{name}));
     }
     return c.o;
 }
@@ -381,18 +387,18 @@ ankerl::unordered_dense::map<const void*, CachedOverride> sourceOverrideCache; /
 [[nodiscard]] float resolve(Category c, const Override* m, const Override* t, Param p)
 {
     const int i = static_cast<int>(p);
-    float v = value(c, p);
-    for(const Override* o : {m, t})
+    float     v = value(c, p);
+    for (const Override* o : {m, t})
     {
-        if(!o)
+        if (!o)
         {
             continue;
         }
-        if(o->mode[i] == OverrideMode::Replace)
+        if (o->mode[i] == OverrideMode::Replace)
         {
             v = o->value[i];
         }
-        else if(o->mode[i] == OverrideMode::Multiply)
+        else if (o->mode[i] == OverrideMode::Multiply)
         {
             v *= o->value[i];
         }
@@ -402,12 +408,12 @@ ankerl::unordered_dense::map<const void*, CachedOverride> sourceOverrideCache; /
 
 void fillSet(int set, Category c, const Override* m, const Override* t)
 {
-    const auto r = [&](Param p) { return resolve(c, m, t, p); };
-    float* p0 = block.sets[set * 3];
-    float* p1 = block.sets[set * 3 + 1];
-    float* p2 = block.sets[set * 3 + 2];
-    p0[0] = za::clamp(r(Param::Block), 0.0625f, 64.f);
-    p0[1] = za::clamp(r(Param::Soft), 0.f, 8.f);
+    const auto r  = [&](Param p) { return resolve(c, m, t, p); };
+    float*     p0 = block.sets[set * 3];
+    float*     p1 = block.sets[set * 3 + 1];
+    float*     p2 = block.sets[set * 3 + 2];
+    p0[0]         = za::clamp(r(Param::Block), 0.0625f, 64.f);
+    p0[1]         = za::clamp(r(Param::Soft), 0.f, 8.f);
     p0[2] = r(Param::Fade) < 0.f ? -1.f : za::clamp(r(Param::Fade), 0.05f, 16.f); // below 0: never smooth (Never)
     p0[3] = r(Param::Snap) != 0.f ? 1.f : 0.f;
     p1[0] = za::clamp(r(Param::Palette), 0.f, 1.f);
@@ -424,23 +430,23 @@ void fillSet(int set, Category c, const Override* m, const Override* t)
 // made as draws need them, kept until the overrides change.
 struct Combo
 {
-    Category c;
+    Category        c;
     const Override* m;
     const Override* t;
 };
 za::Vector<Combo> combos;
-unsigned combosGeneration = 0;
-bool combosFull = false; // said once a map
+unsigned          combosGeneration = 0;
+bool              combosFull       = false; // said once a map
 
 constexpr int firstComboSet = categoryCount + 1;
 
 // The block's last upload (bindForDraw binds it again).
-GLuint uploadedBuffer = 0;
+GLuint   uploadedBuffer = 0;
 GLintptr uploadedOffset = 0;
 
 void upload()
 {
-    GLuint buf;
+    GLuint  buf;
     GLbyte* ofs;
     GL_Upload(GL_UNIFORM_BUFFER, &block, sizeof(block), &buf, &ofs);
     uploadedBuffer = buf;
@@ -450,38 +456,38 @@ void upload()
 
 void sayFull()
 {
-    if(!combosFull)
+    if (!combosFull)
     {
         combosFull = true;
         Con_Printf("retro textures: more than %d overrides in sight; the rest drawn with their kind's settings\n",
-            QVR_RETRO_MAX_SETS - firstComboSet);
+                   QVR_RETRO_MAX_SETS - firstComboSet);
     }
 }
 
 // The set for category c with those overrides (0: none, off).
 [[nodiscard]] int setFor(Category c, const Override* m, const Override* t)
 {
-    if(!on() || resolve(c, m, t, Param::On) == 0.f)
+    if (!on() || resolve(c, m, t, Param::On) == 0.f)
     {
         return 0;
     }
-    if(!m && !t)
+    if (!m && !t)
     {
         return setOf(c);
     }
-    if(combosGeneration != generation)
+    if (combosGeneration != generation)
     {
         combos.clear();
         combosGeneration = generation;
     }
-    for(za::SizeT i = 0; i < combos.size(); i++)
+    for (za::SizeT i = 0; i < combos.size(); i++)
     {
-        if(combos[i].c == c && combos[i].m == m && combos[i].t == t)
+        if (combos[i].c == c && combos[i].m == m && combos[i].t == t)
         {
             return firstComboSet + static_cast<int>(i);
         }
     }
-    if(firstComboSet + static_cast<int>(combos.size()) >= QVR_RETRO_MAX_SETS)
+    if (firstComboSet + static_cast<int>(combos.size()) >= QVR_RETRO_MAX_SETS)
     {
         sayFull();
         return setOf(c);
@@ -498,36 +504,36 @@ void sayFull()
 // own (in the same order). A set whose On is off is marked so (fillSet): that part is drawn as it was.
 [[nodiscard]] int setRun(Category first, int n, const Override* m)
 {
-    if(!m)
+    if (!m)
     {
         return setOf(first);
     }
-    if(combosGeneration != generation)
+    if (combosGeneration != generation)
     {
         combos.clear();
         combosGeneration = generation;
     }
     const int f = static_cast<int>(first);
-    for(za::SizeT i = 0; i + static_cast<za::SizeT>(n) <= combos.size(); i++)
+    for (za::SizeT i = 0; i + static_cast<za::SizeT>(n) <= combos.size(); i++)
     {
         bool match = true;
-        for(int k = 0; k < n && match; k++)
+        for (int k = 0; k < n && match; k++)
         {
             const Combo& co = combos[i + static_cast<za::SizeT>(k)];
-            match = co.c == static_cast<Category>(f + k) && co.m == m && co.t == nullptr;
+            match           = co.c == static_cast<Category>(f + k) && co.m == m && co.t == nullptr;
         }
-        if(match)
+        if (match)
         {
             return firstComboSet + static_cast<int>(i);
         }
     }
-    if(firstComboSet + static_cast<int>(combos.size()) + n > QVR_RETRO_MAX_SETS)
+    if (firstComboSet + static_cast<int>(combos.size()) + n > QVR_RETRO_MAX_SETS)
     {
         sayFull();
         return setOf(first);
     }
     const int set = firstComboSet + static_cast<int>(combos.size());
-    for(int k = 0; k < n; k++)
+    for (int k = 0; k < n; k++)
     {
         combos.pushBack({static_cast<Category>(f + k), m, nullptr});
         fillSet(set + k, static_cast<Category>(f + k), m, nullptr);
@@ -542,20 +548,20 @@ void sayFull()
 // not your body or hands your Gear; a gib scaled down (the small gibs: vr_smallgibs.qc) a small gib.
 [[nodiscard]] Category categoryOf(const entity_t* e)
 {
-    if(e == &cl_entities[0])
+    if (e == &cl_entities[0])
     {
         return Category::World;
     }
     const Category c = modelmeta::category(e->model);
-    if(e->model->type == mod_alias && view::find(e) != nullptr)
+    if (e->model->type == mod_alias && view::find(e) != nullptr)
     {
-        if(c == Category::Weapons || c == Category::Held)
+        if (c == Category::Weapons || c == Category::Held)
         {
             return Category::Held;
         }
         return c == Category::Torso || c == Category::Hands ? c : Category::Gear;
     }
-    if(c == Category::Gibs && VR_EntityScale(e) < 0.8f)
+    if (c == Category::Gibs && VR_EntityScale(e) < 0.8f)
     {
         return Category::SmallGibs;
     }
@@ -565,15 +571,15 @@ void sayFull()
 // The world's surfaces and brush submodels' ("*N", the map's own) take overrides by texture only; other models by name.
 [[nodiscard]] const Override* modelOverride(const entity_t* e)
 {
-    if(e == &cl_entities[0] || !e->model || modelmeta::has(e->model, modelmeta::Trait::Submodel))
+    if (e == &cl_entities[0] || !e->model || modelmeta::has(e->model, modelmeta::Trait::Submodel))
     {
         return nullptr;
     }
     // A model made from another's file (modelmeta::sourceName: a ragdoll's skinned copy "#rag", the authored rig's
     // "#rig2", AD's VR guns "#vr"...): its own override if it has one, else its file's (a ragdoll drawn as its monster).
     const Override* own = overrideFor(e->model, false, e->model->name);
-    char base[MAX_QPATH];
-    if(own || !modelmeta::sourceName(e->model->name, base, sizeof(base)))
+    char            base[MAX_QPATH];
+    if (own || !modelmeta::sourceName(e->model->name, base, sizeof(base)))
     {
         return own;
     }
@@ -595,7 +601,7 @@ bool bodyParts(const qmodel_t* model, float out[4])
 [[nodiscard]] int bodySet(const Override* m)
 {
     bool any = false;
-    for(int k = 0; k < bodyPartCount; k++)
+    for (int k = 0; k < bodyPartCount; k++)
     {
         any = any || resolve(static_cast<Category>(static_cast<int>(Category::Hands) + k), m, nullptr, Param::On) != 0.f;
     }
@@ -605,13 +611,13 @@ bool bodyParts(const qmodel_t* model, float out[4])
 // The set an entity's textures are drawn with (0: none; your body: the first of its parts' sets).
 [[nodiscard]] int entitySet(const entity_t* e)
 {
-    if(!e || !e->model || !on())
+    if (!e || !e->model || !on())
     {
         return 0;
     }
     const Category category = categoryOf(e);
-    float unused[4];
-    if(category == Category::Torso && bodyParts(e->model, unused))
+    float          unused[4];
+    if (category == Category::Torso && bodyParts(e->model, unused))
     {
         return bodySet(modelOverride(e));
     }
@@ -624,18 +630,18 @@ bool bodyParts(const qmodel_t* model, float out[4])
 void skinSize(const qmodel_t* model, const aliashdr_t* hdr, int skinnum, float& w, float& h)
 {
     w = h = 0.f;
-    if(!hdr)
+    if (!hdr)
     {
         return;
     }
-    if(modelmeta::quakeSkin(model, hdr))
+    if (modelmeta::quakeSkin(model, hdr))
     {
         w = static_cast<float>(hdr->skinwidth);
         h = static_cast<float>(hdr->skinheight);
         return;
     }
     const int skin = skinnum >= 0 && skinnum < hdr->numskins ? skinnum : 0;
-    if(const gltexture_t* g = hdr->gltextures[skin][0])
+    if (const gltexture_t* g = hdr->gltextures[skin][0])
     {
         w = za::max(1.f, static_cast<float>(g->width) * 0.25f);
         h = za::max(1.f, static_cast<float>(g->height) * 0.25f);
@@ -648,110 +654,112 @@ void skinSize(const qmodel_t* model, const aliashdr_t* hdr, int skinnum, float& 
 [[nodiscard]] float planeDistance(const msurface_t* s, const glm::vec3& start, const glm::vec3& dir)
 {
     const glm::vec3 n{s->plane->normal[0], s->plane->normal[1], s->plane->normal[2]};
-    const float along = glm::dot(n, dir);
+    const float     along = glm::dot(n, dir);
     return za::fabs(along) > 1e-6f ? (s->plane->dist - glm::dot(n, start)) / along : 0.f;
 }
 
 struct Hit
 {
-    bool any{false};
-    float distance{1e30f};
-    glm::vec3 point{0.f};
+    bool       any{false};
+    float      distance{1e30f};
+    glm::vec3  point{0.f};
     za::String model;   // "" for the world, or the model's name ("*N": a brush submodel's)
     za::String texture; // a brush surface's texture (key name), "" for an alias model
-    Category modelCategory{Category::World};
-    Category textureCategory{Category::World}; // the world's, or the brush entity's
-    glm::vec3 boxMin{0.f}, boxMax{0.f};
-    bool box{false};
+    Category   modelCategory{Category::World};
+    Category   textureCategory{Category::World}; // the world's, or the brush entity's
+    glm::vec3  boxMin{0.f}, boxMax{0.f};
+    bool       box{false};
 };
 
 // own: your view entities (hands, body, held weapons) too; a head's look leaves them out (the holsters, the body round it).
 [[nodiscard]] Hit traceScene(const glm::vec3& start, const glm::vec3& dir, bool own)
 {
     constexpr float reach = 8192.f;
-    Hit hit;
-    if(cl.worldmodel && cl.worldmodel->nodes)
+    Hit             hit;
+    if (cl.worldmodel && cl.worldmodel->nodes)
     {
         const qmodel_t* w = cl.worldmodel;
-        if(const msurface_t* s = physsound::surfaceOnSegment(w, start, start + dir * reach))
+        if (const msurface_t* s = physsound::surfaceOnSegment(w, start, start + dir * reach))
         {
-            hit.any = true;
-            hit.distance = planeDistance(s, start, dir);
+            hit.any             = true;
+            hit.distance        = planeDistance(s, start, dir);
             const char* texture = w->textures[s->texinfo->texnum]->name;
-            hit.texture = textureKeyName(texture);
-            hit.modelCategory = Category::World;
-            hit.textureCategory = texture[0] == '*' && ZA_STRNCMP(texture, "*teleport", 9) != 0 ? Category::Liquids : Category::World;
+            hit.texture         = textureKeyName(texture);
+            hit.modelCategory   = Category::World;
+            hit.textureCategory = texture[0] == '*' && ZA_STRNCMP(texture, "*teleport", 9) != 0
+                                      ? Category::Liquids
+                                      : Category::World;
         }
     }
-    for(int i = 0; i < cl_numvisedicts; i++)
+    for (int i = 0; i < cl_numvisedicts; i++)
     {
         const entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e == &cl_entities[0])
+        if (!e || !e->model || e == &cl_entities[0])
         {
             continue;
         }
         const glm::vec3 origin{e->origin[0], e->origin[1], e->origin[2]};
-        if(e->model->type == mod_brush)
+        if (e->model->type == mod_brush)
         {
-            const qmodel_t* m = e->model;
-            const glm::vec3 local = start - origin; // (turned brush entities: as if not turned)
-            const msurface_t* s = physsound::surfaceOnSegment(m, local, local + dir * reach);
-            const float d = s ? planeDistance(s, local, dir) : 0.f;
-            if(s && d > 0.f && d < hit.distance)
+            const qmodel_t*   m     = e->model;
+            const glm::vec3   local = start - origin; // (turned brush entities: as if not turned)
+            const msurface_t* s     = physsound::surfaceOnSegment(m, local, local + dir * reach);
+            const float       d     = s ? planeDistance(s, local, dir) : 0.f;
+            if (s && d > 0.f && d < hit.distance)
             {
-                hit = {};
-                hit.any = true;
-                hit.distance = d;
-                hit.model = m->name;
-                hit.texture = textureKeyName(m->textures[s->texinfo->texnum]->name);
+                hit               = {};
+                hit.any           = true;
+                hit.distance      = d;
+                hit.model         = m->name;
+                hit.texture       = textureKeyName(m->textures[s->texinfo->texnum]->name);
                 hit.modelCategory = categoryOf(e);
                 hit.textureCategory = modelmeta::has(m, modelmeta::Trait::Submodel) ? Category::Brush : hit.modelCategory;
             }
             continue;
         }
-        if(e->model->type != mod_alias || (!own && view::find(e) != nullptr))
+        if (e->model->type != mod_alias || (!own && view::find(e) != nullptr))
         {
             continue;
         }
         // its bounds over its frames: turned about the vertical only, the tighter ones for that (R_CullModelForEntity's)
-        const float scale = VR_EntityScale(e);
-        const bool yawOnly = e->angles[0] == 0.f && e->angles[2] == 0.f;
-        const float* mins = yawOnly ? e->model->ymins : e->model->rmins;
-        const float* maxs = yawOnly ? e->model->ymaxs : e->model->rmaxs;
-        const glm::vec3 lo = origin + geom::vec(mins) * scale;
-        const glm::vec3 hi = origin + geom::vec(maxs) * scale;
-        float enter = -1e30f, leave = 1e30f;
-        for(int a = 0; a < 3; a++)
+        const float     scale   = VR_EntityScale(e);
+        const bool      yawOnly = e->angles[0] == 0.f && e->angles[2] == 0.f;
+        const float*    mins    = yawOnly ? e->model->ymins : e->model->rmins;
+        const float*    maxs    = yawOnly ? e->model->ymaxs : e->model->rmaxs;
+        const glm::vec3 lo      = origin + geom::vec(mins) * scale;
+        const glm::vec3 hi      = origin + geom::vec(maxs) * scale;
+        float           enter = -1e30f, leave = 1e30f;
+        for (int a = 0; a < 3; a++)
         {
-            if(za::fabs(dir[a]) < 1e-6f)
+            if (za::fabs(dir[a]) < 1e-6f)
             {
-                if(start[a] < lo[a] || start[a] > hi[a])
+                if (start[a] < lo[a] || start[a] > hi[a])
                 {
                     enter = 1e30f;
                 }
                 continue;
             }
             float t0 = (lo[a] - start[a]) / dir[a], t1 = (hi[a] - start[a]) / dir[a];
-            if(t0 > t1)
+            if (t0 > t1)
             {
                 const float tmp = t0;
-                t0 = t1;
-                t1 = tmp;
+                t0              = t1;
+                t1              = tmp;
             }
             enter = za::max(enter, t0);
             leave = za::min(leave, t1);
         }
         // Not what the ray starts in (the hand's own weapon, your body round the head).
-        if(enter > 0.f && enter <= leave && enter < hit.distance)
+        if (enter > 0.f && enter <= leave && enter < hit.distance)
         {
-            hit = {};
-            hit.any = true;
-            hit.distance = enter;
-            hit.model = e->model->name;
+            hit               = {};
+            hit.any           = true;
+            hit.distance      = enter;
+            hit.model         = e->model->name;
             hit.modelCategory = hit.textureCategory = categoryOf(e);
-            hit.box = true;
-            hit.boxMin = lo;
-            hit.boxMax = hi;
+            hit.box                                 = true;
+            hit.boxMin                              = lo;
+            hit.boxMax                              = hi;
         }
     }
     hit.point = start + dir * (hit.any ? hit.distance : 0.f);
@@ -762,15 +770,15 @@ struct Hit
 [[nodiscard]] bool pickRay(bool fromHand, glm::vec3& start, glm::vec3& dir)
 {
     const hands::State& s = hands::current();
-    if(!s.valid)
+    if (!s.valid)
     {
         return false;
     }
     const glm::vec3 angles = fromHand ? s.rot[1] : s.headAngles;
-    vec3_t a{angles.x, angles.y, angles.z}, fwd, right, up;
+    vec3_t          a{angles.x, angles.y, angles.z}, fwd, right, up;
     AngleVectors(a, fwd, right, up);
     start = fromHand ? s.pos[1] : s.head;
-    dir = glm::normalize(geom::vec(fwd));
+    dir   = glm::normalize(geom::vec(fwd));
     return true;
 }
 
@@ -778,19 +786,19 @@ struct Hit
 
 struct Target
 {
-    bool valid{false};
+    bool       valid{false};
     za::String model, texture; // what it can be keyed by ("" none)
-    Category modelCategory{Category::World}, textureCategory{Category::World};
+    Category   modelCategory{Category::World}, textureCategory{Category::World};
 };
 Target target;
 
 za::String editNames[paramCount * 2];
-cvar_t editValues[paramCount];
-cvar_t editModes[paramCount];
-cvar_t editKind{"vr_retro_edit_kind", "0", CVAR_NONE}; // 0 the model, 1 the texture
-bool editorLoading = false;
-bool userDirty = false;
-double userDirtyAt = 0.0;
+cvar_t     editValues[paramCount];
+cvar_t     editModes[paramCount];
+cvar_t     editKind{"vr_retro_edit_kind", "0", CVAR_NONE}; // 0 the model, 1 the texture
+bool       editorLoading = false;
+bool       userDirty     = false;
+double     userDirtyAt   = 0.0;
 
 [[nodiscard]] bool editingTexture()
 {
@@ -810,18 +818,19 @@ double userDirtyAt = 0.0;
 // The editor's cvars set from the target's override (its own values; inherited ones show the kind's).
 void loadEditor()
 {
-    if(!target.valid)
+    if (!target.valid)
     {
         return;
     }
     ensureLoaded();
     const Override* o = effective(targetKey());
-    editorLoading = true;
-    for(int p = 0; p < paramCount; p++)
+    editorLoading     = true;
+    for (int p = 0; p < paramCount; p++)
     {
         const OverrideMode mode = o ? o->mode[p] : OverrideMode::Inherit;
         Cvar_SetValueQuick(&editModes[p], static_cast<float>(static_cast<int>(mode)));
-        Cvar_SetValueQuick(&editValues[p], mode == OverrideMode::Inherit ? value(targetCategory(), static_cast<Param>(p)) : o->value[p]);
+        Cvar_SetValueQuick(&editValues[p],
+                           mode == OverrideMode::Inherit ? value(targetCategory(), static_cast<Param>(p)) : o->value[p]);
     }
     editorLoading = false;
 }
@@ -829,21 +838,21 @@ void loadEditor()
 void changed()
 {
     generation++;
-    userDirty = true;
+    userDirty   = true;
     userDirtyAt = realtime;
 }
 
 // An editor cvar changed: the target's override in the user's file is the editor's now.
 void onEditChanged(cvar_t*)
 {
-    if(editorLoading || !target.valid)
+    if (editorLoading || !target.valid)
     {
         return;
     }
     Override o;
-    for(int p = 0; p < paramCount; p++)
+    for (int p = 0; p < paramCount; p++)
     {
-        o.mode[p] = static_cast<OverrideMode>(za::clamp(static_cast<int>(editModes[p].value), 0, 2));
+        o.mode[p]  = static_cast<OverrideMode>(za::clamp(static_cast<int>(editModes[p].value), 0, 2));
         o.value[p] = editValues[p].value;
     }
     ensureLoaded();
@@ -858,21 +867,21 @@ void onEditKindChanged(cvar_t*)
 
 void lockTarget(const Hit& h)
 {
-    target = {};
+    target       = {};
     target.valid = h.any;
-    if(!h.any)
+    if (!h.any)
     {
         return;
     }
-    if(h.model.size() > 0 && h.model[0] != '*')
+    if (h.model.size() > 0 && h.model[0] != '*')
     {
         target.model = h.model;
     }
-    target.texture = h.texture;
-    target.modelCategory = h.modelCategory;
+    target.texture         = h.texture;
+    target.modelCategory   = h.modelCategory;
     target.textureCategory = h.textureCategory;
-    target.valid = target.model.size() > 0 || target.texture.size() > 0;
-    editorLoading = true;
+    target.valid           = target.model.size() > 0 || target.texture.size() > 0;
+    editorLoading          = true;
     Cvar_SetValueQuick(&editKind, target.model.empty() ? 1.f : 0.f);
     editorLoading = false;
     loadEditor();
@@ -882,19 +891,19 @@ void lockTarget(const Hit& h)
 // when the time is up.
 struct Pick
 {
-    bool armed{false};
-    bool fromHand{true};
+    bool   armed{false};
+    bool   fromHand{true};
     double at{0.0};
 };
 Pick pick;
 
 void closeMenu()
 {
-    if(key_dest == key_menu)
+    if (key_dest == key_menu)
     {
         IN_Activate();
         key_dest = key_game;
-        m_state = m_none;
+        m_state  = m_none;
     }
 }
 
@@ -902,18 +911,25 @@ void outline(const Hit& h, const glm::vec3& start)
 {
     const glm::vec4 yellow{1.f, 0.85f, 0.2f, 0.9f};
     lines::line(start, h.point, 0.15f, glm::vec4{1.f, 0.85f, 0.2f, 0.3f}, yellow);
-    if(h.box)
+    if (h.box)
     {
         const glm::vec3 a = h.boxMin, b = h.boxMax;
-        const glm::vec3 c[8] = {{a.x, a.y, a.z}, {b.x, a.y, a.z}, {b.x, b.y, a.z}, {a.x, b.y, a.z},
-                                {a.x, a.y, b.z}, {b.x, a.y, b.z}, {b.x, b.y, b.z}, {a.x, b.y, b.z}};
-        constexpr int edges[12][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
-        for(const auto& e : edges)
+        const glm::vec3 c[8] = {{a.x, a.y, a.z},
+                                {b.x, a.y, a.z},
+                                {b.x, b.y, a.z},
+                                {a.x, b.y, a.z},
+                                {a.x, a.y, b.z},
+                                {b.x, a.y, b.z},
+                                {b.x, b.y, b.z},
+                                {a.x, b.y, b.z}};
+        constexpr int   edges[12][2] =
+            {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+        for (const auto& e : edges)
         {
             lines::line(c[e[0]], c[e[1]], 0.3f, yellow, yellow);
         }
     }
-    else if(h.any)
+    else if (h.any)
     {
         lines::point(h.point, 2.f, yellow);
     }
@@ -922,11 +938,11 @@ void outline(const Hit& h, const glm::vec3& start)
 // What was hit, for the pick's lines: into `out` (`size` bytes; cut short when longer).
 void writeHitLabel(const Hit& h, char* out, za::SizeT size)
 {
-    if(!h.any)
+    if (!h.any)
     {
         q_strlcpy(out, "nothing", size);
     }
-    else if(h.box || (h.model.size() > 0 && h.model[0] != '*'))
+    else if (h.box || (h.model.size() > 0 && h.model[0] != '*'))
     {
         q_snprintf(out, size, "%s (%s)", h.model.cStr(), categoryInfo[static_cast<int>(h.modelCategory)].label);
     }
@@ -950,18 +966,18 @@ void finishPick(const Hit& h)
 // page, at once or after that many seconds (the menu closed meanwhile, the target outlined), and the page opened.
 void pick_f()
 {
-    const bool fromHand = Cmd_Argc() < 2 || q_strcasecmp(Cmd_Argv(1), "head") != 0;
-    const float seconds = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 0.f;
-    pick.fromHand = fromHand;
-    if(seconds > 0.f)
+    const bool  fromHand = Cmd_Argc() < 2 || q_strcasecmp(Cmd_Argv(1), "head") != 0;
+    const float seconds  = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 0.f;
+    pick.fromHand        = fromHand;
+    if (seconds > 0.f)
     {
         pick.armed = true;
-        pick.at = realtime + seconds;
+        pick.at    = realtime + seconds;
         closeMenu();
         return;
     }
     glm::vec3 start, dir;
-    if(!pickRay(fromHand, start, dir))
+    if (!pickRay(fromHand, start, dir))
     {
         Con_Printf("vr_retro_pick: no %s pose\n", fromHand ? "hand" : "head");
         return;
@@ -974,19 +990,21 @@ void pick_f()
 void override_f()
 {
     ensureLoaded();
-    if(Cmd_Argc() < 2 || q_strcasecmp(Cmd_Argv(1), "list") == 0)
+    if (Cmd_Argc() < 2 || q_strcasecmp(Cmd_Argv(1), "list") == 0)
     {
-        for(const OverrideMap* map : {&shipped, &user})
+        for (const OverrideMap* map : {&shipped, &user})
         {
-            for(const auto* entry : qza::sortedByKey(*map))
+            for (const auto* entry : qza::sortedByKey(*map))
             {
                 Con_Printf("%s %s", map == &user ? "yours  " : "shipped", entry->first.cStr());
-                for(int p = 0; p < paramCount; p++)
+                for (int p = 0; p < paramCount; p++)
                 {
-                    if(entry->second.mode[p] != OverrideMode::Inherit)
+                    if (entry->second.mode[p] != OverrideMode::Inherit)
                     {
-                        Con_Printf(" %s %c%g", paramName(p), entry->second.mode[p] == OverrideMode::Multiply ? '*' : '=',
-                            entry->second.value[p]);
+                        Con_Printf(" %s %c%g",
+                                   paramName(p),
+                                   entry->second.mode[p] == OverrideMode::Multiply ? '*' : '=',
+                                   entry->second.value[p]);
                     }
                 }
                 Con_Printf("\n");
@@ -994,30 +1012,31 @@ void override_f()
         }
         return;
     }
-    if(Cmd_Argc() < 3)
+    if (Cmd_Argc() < 3)
     {
         Con_Printf("vr_retro_override <model|texture> <name> [<setting> <=value|*value> ...] | list\n");
         return;
     }
-    const bool texture = q_strcasecmp(Cmd_Argv(1), "texture") == 0;
-    const za::String key = keyOf(texture, texture ? za::StringView{textureKeyName(Cmd_Argv(2))} : za::StringView{Cmd_Argv(2)});
-    if(Cmd_Argc() < 4)
+    const bool       texture = q_strcasecmp(Cmd_Argv(1), "texture") == 0;
+    const za::String key = keyOf(texture,
+                                 texture ? za::StringView{textureKeyName(Cmd_Argv(2))} : za::StringView{Cmd_Argv(2)});
+    if (Cmd_Argc() < 4)
     {
         user.erase(key);
     }
     else
     {
         Override o;
-        for(int a = 3; a + 1 < Cmd_Argc(); a += 2)
+        for (int a = 3; a + 1 < Cmd_Argc(); a += 2)
         {
-            const int p = paramByName(Cmd_Argv(a));
+            const int   p = paramByName(Cmd_Argv(a));
             const char* v = Cmd_Argv(a + 1);
-            if(p < 0)
+            if (p < 0)
             {
                 Con_Printf("vr_retro_override: no setting \"%s\"\n", Cmd_Argv(a));
                 continue;
             }
-            o.mode[p] = v[0] == '*' ? OverrideMode::Multiply : OverrideMode::Replace;
+            o.mode[p]  = v[0] == '*' ? OverrideMode::Multiply : OverrideMode::Replace;
             o.value[p] = static_cast<float>(atof(v[0] == '*' || v[0] == '=' ? v + 1 : v));
         }
         user[key] = o;
@@ -1028,9 +1047,9 @@ void override_f()
 
 [[nodiscard]] bool inBodySplit(int c)
 {
-    for(Category b : bodySplit)
+    for (Category b : bodySplit)
     {
-        if(static_cast<int>(b) == c)
+        if (static_cast<int>(b) == c)
         {
             return true;
         }
@@ -1043,25 +1062,25 @@ void override_f()
 void reset_f()
 {
     const char* which = Cmd_Argc() > 1 ? Cmd_Argv(1) : "all";
-    bool any = false;
-    for(int c = 0; c < categoryCount; c++)
+    bool        any   = false;
+    for (int c = 0; c < categoryCount; c++)
     {
-        if(ZA_STRCMP(which, "all") != 0 && q_strcasecmp(which, categoryInfo[c].key) != 0 &&
+        if (ZA_STRCMP(which, "all") != 0 && q_strcasecmp(which, categoryInfo[c].key) != 0 &&
             !(q_strcasecmp(which, "body") == 0 && inBodySplit(c)))
         {
             continue;
         }
         any = true;
-        for(int p = 0; p < paramCount; p++)
+        for (int p = 0; p < paramCount; p++)
         {
             cvar_t& var = cvars[c * paramCount + p];
             Cvar_SetQuick(&var, var.default_string);
         }
     }
-    if(!any)
+    if (!any)
     {
         Con_Printf("vr_retro_reset: no category \"%s\" (all, body, or one of:", which);
-        for(const CategoryInfo& ci : categoryInfo)
+        for (const CategoryInfo& ci : categoryInfo)
         {
             Con_Printf(" %s", ci.key);
         }
@@ -1073,32 +1092,42 @@ void reset_f()
 // see), and the world's.
 void list_f()
 {
-    Con_Printf("retro textures %s; world: %s, set %d\n", on() ? "on" : "off", cl.worldmodel ? cl.worldmodel->name : "-",
-        entitySet(&cl_entities[0]));
-    for(int i = 0; i < cl_numvisedicts; i++)
+    Con_Printf("retro textures %s; world: %s, set %d\n",
+               on() ? "on" : "off",
+               cl.worldmodel ? cl.worldmodel->name : "-",
+               entitySet(&cl_entities[0]));
+    for (int i = 0; i < cl_numvisedicts; i++)
     {
         const entity_t* e = cl_visedicts[i];
-        if(!e || !e->model)
+        if (!e || !e->model)
         {
             continue;
         }
         float w = 0.f, h = 0.f;
-        int tw = 0, th = 0;
-        if(e->model->type == mod_alias)
+        int   tw = 0, th = 0;
+        if (e->model->type == mod_alias)
         {
             const aliashdr_t* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e->model));
             skinSize(e->model, hdr, e->skinnum, w, h);
             const int skin = e->skinnum >= 0 && e->skinnum < hdr->numskins ? e->skinnum : 0;
-            if(const gltexture_t* g = hdr->gltextures[skin][0])
+            if (const gltexture_t* g = hdr->gltextures[skin][0])
             {
                 tw = g->width;
                 th = g->height;
             }
         }
         const Category c = categoryOf(e);
-        Con_Printf("%3d %-28s %-20s set %d%s  skin %gx%g  texture %dx%d  scale %.2f\n", i, e->model->name,
-            isBody(e) ? "Your Body (by part)" : categoryInfo[static_cast<int>(c)].label, entitySet(e), modelOverride(e) ? " (override)" : "", w, h, tw, th,
-            VR_EntityScale(e));
+        Con_Printf("%3d %-28s %-20s set %d%s  skin %gx%g  texture %dx%d  scale %.2f\n",
+                   i,
+                   e->model->name,
+                   isBody(e) ? "Your Body (by part)" : categoryInfo[static_cast<int>(c)].label,
+                   entitySet(e),
+                   modelOverride(e) ? " (override)" : "",
+                   w,
+                   h,
+                   tw,
+                   th,
+                   VR_EntityScale(e));
     }
 }
 
@@ -1106,35 +1135,36 @@ void reload_f()
 {
     loadFiles();
     loadEditor();
-    Con_Printf("retro textures: %d shipped and %d of your overrides\n", static_cast<int>(shipped.size()),
-        static_cast<int>(user.size()));
+    Con_Printf("retro textures: %d shipped and %d of your overrides\n",
+               static_cast<int>(shipped.size()),
+               static_cast<int>(user.size()));
 }
 
 // ---- All Categories (Graphics > Retro Textures > All Categories): one set of values (vr_retro_all_<setting>, On's
 // vr_retro_all_on), which of them to apply (vr_retro_all_apply_<setting>) and to which categories
 // (vr_retro_all_to_<key>). Applying copies the checked settings to the checked categories' cvars; overrides untouched.
 za::String allNames[paramCount * 2 + categoryCount];
-cvar_t allValues[paramCount];
-cvar_t allApplies[paramCount];
-cvar_t allTargets[categoryCount];
-cvar_t allLive{"vr_retro_all_live", "0", CVAR_NONE}; // not archived: a config read at start-up never writes through
-cvar_t allFrom{"vr_retro_all_from", "0", CVAR_ARCHIVE};
-bool allCopying = false;       // copyFrom writing the values: not live
+cvar_t     allValues[paramCount];
+cvar_t     allApplies[paramCount];
+cvar_t     allTargets[categoryCount];
+cvar_t     allLive{"vr_retro_all_live", "0", CVAR_NONE}; // not archived: a config read at start-up never writes through
+cvar_t     allFrom{"vr_retro_all_from", "0", CVAR_ARCHIVE};
+bool       allCopying = false; // copyFrom writing the values: not live
 za::String allSummaryText;
 
 // The checked settings (only setting `only`, if not -1) to the checked categories; how many cvars were written.
 int applyAll(int only)
 {
     int written = 0;
-    for(int c = 0; c < categoryCount; c++)
+    for (int c = 0; c < categoryCount; c++)
     {
-        if(allTargets[c].value == 0.f)
+        if (allTargets[c].value == 0.f)
         {
             continue;
         }
-        for(int p = 0; p < paramCount; p++)
+        for (int p = 0; p < paramCount; p++)
         {
-            if((only >= 0 && p != only) || allApplies[p].value == 0.f)
+            if ((only >= 0 && p != only) || allApplies[p].value == 0.f)
             {
                 continue;
             }
@@ -1148,7 +1178,7 @@ int applyAll(int only)
 void copyFrom(int c)
 {
     allCopying = true;
-    for(int p = 0; p < paramCount; p++)
+    for (int p = 0; p < paramCount; p++)
     {
         Cvar_SetQuick(&allValues[p], cvars[c * paramCount + p].string);
     }
@@ -1157,7 +1187,7 @@ void copyFrom(int c)
 
 void onAllValueChanged(cvar_t* var)
 {
-    if(allCopying || allLive.value == 0.f)
+    if (allCopying || allLive.value == 0.f)
     {
         return;
     }
@@ -1167,7 +1197,7 @@ void onAllValueChanged(cvar_t* var)
 [[nodiscard]] int checkedCount(const cvar_t* vars, int n)
 {
     int count = 0;
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
         count += vars[i].value != 0.f ? 1 : 0;
     }
@@ -1178,25 +1208,27 @@ void onAllValueChanged(cvar_t* var)
 void allApply_f()
 {
     const int written = applyAll(-1);
-    Con_Printf("vr_retro_all_apply: %d settings to %d categories (%d values)\n", checkedCount(allApplies, paramCount),
-        checkedCount(allTargets, categoryCount), written);
+    Con_Printf("vr_retro_all_apply: %d settings to %d categories (%d values)\n",
+               checkedCount(allApplies, paramCount),
+               checkedCount(allTargets, categoryCount),
+               written);
 }
 
 // vr_retro_all_copy [category]: that category's values (none: vr_retro_all_from's) into All Categories' values.
 void allCopy_f()
 {
     int c = za::clamp(static_cast<int>(allFrom.value), 0, categoryCount - 1);
-    if(Cmd_Argc() > 1)
+    if (Cmd_Argc() > 1)
     {
         c = -1;
-        for(int i = 0; i < categoryCount; i++)
+        for (int i = 0; i < categoryCount; i++)
         {
-            if(q_strcasecmp(Cmd_Argv(1), categoryInfo[i].key) == 0)
+            if (q_strcasecmp(Cmd_Argv(1), categoryInfo[i].key) == 0)
             {
                 c = i;
             }
         }
-        if(c < 0)
+        if (c < 0)
         {
             Con_Printf("vr_retro_all_copy: no category \"%s\"\n", Cmd_Argv(1));
             return;
@@ -1208,7 +1240,7 @@ void allCopy_f()
 
 void setAll(cvar_t* vars, int n, bool v)
 {
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
         Cvar_SetValueQuick(&vars[i], v ? 1.f : 0.f);
     }
@@ -1216,26 +1248,26 @@ void setAll(cvar_t* vars, int n, bool v)
 
 void registerAll()
 {
-    for(int p = 0; p < paramCount; p++)
+    for (int p = 0; p < paramCount; p++)
     {
-        allNames[p * 2] = za::String("vr_retro_all_") + paramName(p);
-        allNames[p * 2 + 1] = za::String("vr_retro_all_apply_") + paramName(p);
-        allValues[p].name = allNames[p * 2].cStr();
-        allValues[p].string = categoryDefault(Category::World, static_cast<Param>(p)); // the shipped look (config 95)
-        allValues[p].flags = CVAR_ARCHIVE;
-        allApplies[p].name = allNames[p * 2 + 1].cStr();
+        allNames[p * 2]      = za::String("vr_retro_all_") + paramName(p);
+        allNames[p * 2 + 1]  = za::String("vr_retro_all_apply_") + paramName(p);
+        allValues[p].name    = allNames[p * 2].cStr();
+        allValues[p].string  = categoryDefault(Category::World, static_cast<Param>(p)); // the shipped look (config 95)
+        allValues[p].flags   = CVAR_ARCHIVE;
+        allApplies[p].name   = allNames[p * 2 + 1].cStr();
         allApplies[p].string = p == static_cast<int>(Param::On) ? "0" : "1"; // the categories' switches: yours
-        allApplies[p].flags = CVAR_ARCHIVE;
+        allApplies[p].flags  = CVAR_ARCHIVE;
         Cvar_RegisterVariable(&allValues[p]);
         Cvar_RegisterVariable(&allApplies[p]);
         Cvar_SetCallback(&allValues[p], onAllValueChanged);
     }
-    for(int c = 0; c < categoryCount; c++)
+    for (int c = 0; c < categoryCount; c++)
     {
         allNames[paramCount * 2 + c] = za::String("vr_retro_all_to_") + categoryInfo[c].key;
-        allTargets[c].name = allNames[paramCount * 2 + c].cStr();
-        allTargets[c].string = "1";
-        allTargets[c].flags = CVAR_ARCHIVE;
+        allTargets[c].name           = allNames[paramCount * 2 + c].cStr();
+        allTargets[c].string         = "1";
+        allTargets[c].flags          = CVAR_ARCHIVE;
         Cvar_RegisterVariable(&allTargets[c]);
     }
     Cvar_RegisterVariable(&allLive);
@@ -1293,21 +1325,26 @@ void allCheckCategories(bool on)
 
 const char* allSummary()
 {
-    allSummaryText = za::String{va("%d settings checked, %d categories checked%s", checkedCount(allApplies, paramCount),
-        checkedCount(allTargets, categoryCount), allLive.value != 0.f ? " (live)" : "")};
+    allSummaryText = za::String{va("%d settings checked, %d categories checked%s",
+                                   checkedCount(allApplies, paramCount),
+                                   checkedCount(allTargets, categoryCount),
+                                   allLive.value != 0.f ? " (live)" : "")};
     return allSummaryText.cStr();
 }
 
 bool supports(Category c, Param p)
 {
     const bool loose = c == Category::Decals || c == Category::Particles || c == Category::Sprites; // no bump maps
-    switch(p)
+    switch (p)
     {
-        case Param::Units: return c != Category::Decals && c != Category::Particles;
-        case Param::Bump: return !loose;
+        case Param::Units:
+            return c != Category::Decals && c != Category::Particles;
+        case Param::Bump:
+            return !loose;
         case Param::Detail:
             return c == Category::World || c == Category::Brush || c == Category::Items || c == Category::Props;
-        default: return true;
+        default:
+            return true;
     }
 }
 
@@ -1318,7 +1355,7 @@ int categorySet(Category c)
 
 bool particleCentreNear(int set)
 {
-    if(set <= 0 || set >= QVR_RETRO_MAX_SETS)
+    if (set <= 0 || set >= QVR_RETRO_MAX_SETS)
     {
         return false;
     }
@@ -1330,7 +1367,8 @@ bool particleCentreNear(int set)
 
 float particleTrimBlock(int set)
 {
-    if(set <= 0 || set >= QVR_RETRO_MAX_SETS) return -1.f;
+    if (set <= 0 || set >= QVR_RETRO_MAX_SETS)
+        return -1.f;
     const float* p0 = block.sets[set * 3];
     const float* p2 = block.sets[set * 3 + 2];
     return p2[0] <= 0.f && p2[1] > 0.f ? za::max(p0[0], 0.01f) : -1.f;
@@ -1338,10 +1376,13 @@ float particleTrimBlock(int set)
 
 void bindForDraw(int lutUnit)
 {
-    if(uploadedBuffer != 0)
+    if (uploadedBuffer != 0)
     {
-        GL_BindBufferRange(GL_UNIFORM_BUFFER, QVR_RETRO_UBO_BINDING, uploadedBuffer, uploadedOffset,
-            static_cast<GLsizeiptr>(sizeof(block)));
+        GL_BindBufferRange(GL_UNIFORM_BUFFER,
+                           QVR_RETRO_UBO_BINDING,
+                           uploadedBuffer,
+                           uploadedOffset,
+                           static_cast<GLsizeiptr>(sizeof(block)));
     }
     VR_RetroBind(lutUnit);
 }
@@ -1393,20 +1434,24 @@ bool targetHasBoth()
 
 const char* targetText()
 {
-    if(!target.valid)
+    if (!target.valid)
     {
         return "Nothing picked yet: Pick (Point, 3 s) on the Retro Textures page, or vr_retro_pick.";
     }
     const bool shippedOne = shipped.find(targetKey()) != shipped.end();
-    const bool yours = user.find(targetKey()) != user.end();
-    return va("%s %s (%s)%s", editingTexture() ? "Texture" : "Model",
-        editingTexture() ? target.texture.cStr() : target.model.cStr(), categoryLabel(targetCategory()),
-        yours ? ": your override" : shippedOne ? ": the shipped override" : ": no override yet");
+    const bool yours      = user.find(targetKey()) != user.end();
+    return va("%s %s (%s)%s",
+              editingTexture() ? "Texture" : "Model",
+              editingTexture() ? target.texture.cStr() : target.model.cStr(),
+              categoryLabel(targetCategory()),
+              yours        ? ": your override"
+              : shippedOne ? ": the shipped override"
+                           : ": no override yet");
 }
 
 void useShipped()
 {
-    if(target.valid)
+    if (target.valid)
     {
         ensureLoaded();
         user.erase(targetKey());
@@ -1417,7 +1462,7 @@ void useShipped()
 
 void clearOverride()
 {
-    if(target.valid)
+    if (target.valid)
     {
         ensureLoaded();
         user[targetKey()] = Override{};
@@ -1435,61 +1480,64 @@ void saveNow()
 
 void frame()
 {
-    if(userDirty && realtime - userDirtyAt > 1.0) // edits written a second after the last
+    if (userDirty && realtime - userDirtyAt > 1.0) // edits written a second after the last
     {
         saveNow();
     }
-    if(!pick.armed)
+    if (!pick.armed)
     {
         return;
     }
     glm::vec3 start, dir;
-    if(!pickRay(pick.fromHand, start, dir))
+    if (!pickRay(pick.fromHand, start, dir))
     {
         return;
     }
     const Hit h = traceScene(start, dir, pick.fromHand);
-    if(realtime >= pick.at)
+    if (realtime >= pick.at)
     {
         finishPick(h);
         return;
     }
     outline(h, start);
     const hands::State& s = hands::current();
-    vec3_t a{0.f, s.headAngles.y, 0.f}, fwd, right, up;
+    vec3_t              a{0.f, s.headAngles.y, 0.f}, fwd, right, up;
     AngleVectors(a, fwd, right, up);
     const glm::vec3 at = s.head + geom::vec(fwd) * 28.f - glm::vec3{0.f, 0.f, 8.f};
-    char text[320];
-    const int head = q_snprintf(text, sizeof(text), "Retro override: %s in %d\n", pick.fromHand ? "point" : "look",
-        static_cast<int>(pick.at - realtime) + 1);
+    char            text[320];
+    const int       head = q_snprintf(text,
+                                      sizeof(text),
+                                      "Retro override: %s in %d\n",
+                                      pick.fromHand ? "point" : "look",
+                                      static_cast<int>(pick.at - realtime) + 1);
     writeHitLabel(h, text + head, sizeof(text) - static_cast<za::SizeT>(head));
     text3d::queueOverlay(text, at, glm::vec3{0.f, s.headAngles.y, 0.f}, 0.04f);
 }
 
 void registerCvars()
 {
-    for(int c = 0; c < categoryCount; c++)
+    for (int c = 0; c < categoryCount; c++)
     {
-        for(int p = 0; p < paramCount; p++)
+        for (int p = 0; p < paramCount; p++)
         {
-            const int i = c * paramCount + p;
-            names[i] = za::String("vr_retro_") + categoryInfo[c].key + paramInfo[p].suffix;
-            cvars[i].name = names[i].cStr();
+            const int i     = c * paramCount + p;
+            names[i]        = za::String("vr_retro_") + categoryInfo[c].key + paramInfo[p].suffix;
+            cvars[i].name   = names[i].cStr();
             cvars[i].string = categoryDefault(static_cast<Category>(c), static_cast<Param>(p));
-            cvars[i].flags = CVAR_ARCHIVE;
+            cvars[i].flags  = CVAR_ARCHIVE;
             Cvar_RegisterVariable(&cvars[i]);
         }
     }
-    for(int p = 0; p < paramCount; p++)
+    for (int p = 0; p < paramCount; p++)
     {
-        editNames[p * 2] = za::String("vr_retro_edit_") + paramName(p);
+        editNames[p * 2]     = za::String("vr_retro_edit_") + paramName(p);
         editNames[p * 2 + 1] = editNames[p * 2] + "_mode";
-        editValues[p].name = editNames[p * 2].cStr();
+        editValues[p].name   = editNames[p * 2].cStr();
         editValues[p].string = paramInfo[p].def;
-        editValues[p].flags = CVAR_NONE;
-        editModes[p].name = editNames[p * 2 + 1].cStr();
-        editModes[p].string = "0";
-        editModes[p].flags = CVAR_NONE;
+        editValues[p].flags  = CVAR_NONE;
+        editModes[p].name    = editNames[p * 2 + 1].cStr();
+        editModes[p].string  = "0";
+        editModes[p].flags   = CVAR_NONE;
         Cvar_RegisterVariable(&editValues[p]);
         Cvar_RegisterVariable(&editModes[p]);
         Cvar_SetCallback(&editValues[p], onEditChanged);
@@ -1518,13 +1566,13 @@ extern "C" void VR_RetroUpload(void)
     block.info[1] = gl_palette_lut != 0 ? 1.f : 0.f;
     block.info[2] = block.info[3] = 0.f;
     ZA_MEMCPY(block.palette, d_8to24table, sizeof(block.palette));
-    for(int c = 0; c < categoryCount; c++)
+    for (int c = 0; c < categoryCount; c++)
     {
         fillSet(setOf(static_cast<Category>(c)), static_cast<Category>(c), nullptr, nullptr);
     }
-    if(combosGeneration == generation)
+    if (combosGeneration == generation)
     {
-        for(za::SizeT i = 0; i < combos.size(); i++)
+        for (za::SizeT i = 0; i < combos.size(); i++)
         {
             fillSet(firstComboSet + static_cast<int>(i), combos[i].c, combos[i].m, combos[i].t);
         }
@@ -1536,7 +1584,7 @@ extern "C" void VR_RetroUpload(void)
 // GLPalette_UpdateLookupTable) on the unit its shader reads it from.
 extern "C" void VR_RetroBind(int unit)
 {
-    if(on())
+    if (on())
     {
         GL_BindNative(static_cast<GLenum>(GL_TEXTURE0 + unit), GL_TEXTURE_3D, gl_palette_lut);
     }
@@ -1549,13 +1597,13 @@ extern "C" void VR_RetroCall(entity_t* e, const texture_t* t, float out[4])
     out[0] = t ? static_cast<float>(t->width) : 0.f;
     out[1] = t ? static_cast<float>(t->height) : 0.f;
     out[2] = out[3] = 0.f;
-    if(!t || !e || !e->model || !on())
+    if (!t || !e || !e->model || !on())
     {
         return;
     }
-    const bool liquid = t->name[0] == '*' && ZA_STRNCMP(t->name, "*teleport", 9) != 0;
-    const Override* to = overrideFor(t, true, t->name);
-    if(liquid || to)
+    const bool      liquid = t->name[0] == '*' && ZA_STRNCMP(t->name, "*teleport", 9) != 0;
+    const Override* to     = overrideFor(t, true, t->name);
+    if (liquid || to)
     {
         out[2] = static_cast<float>(1 + setFor(liquid ? Category::Liquids : categoryOf(e), modelOverride(e), to));
     }
@@ -1573,14 +1621,14 @@ extern "C" void VR_RetroInstance(entity_t* e, float out[4])
 extern "C" void VR_RetroSprite(const entity_t* e, const mspriteframe_t* frame, int showtris, float out[4])
 {
     out[0] = out[1] = out[2] = out[3] = 0.f;
-    if(showtris || !frame || frame->smax <= 0.f || frame->tmax <= 0.f)
+    if (showtris || !frame || frame->smax <= 0.f || frame->tmax <= 0.f)
     {
         return;
     }
     out[0] = static_cast<float>(entitySet(e));
     out[1] = static_cast<float>(frame->width) / frame->smax;
     out[2] = static_cast<float>(frame->height) / frame->tmax;
-    if(out[0] > 0.f)
+    if (out[0] > 0.f)
     {
         bindForDraw(QVR_RETRO_LUT_UNIT_SPRITE);
     }
@@ -1590,7 +1638,7 @@ extern "C" void VR_RetroSprite(const entity_t* e, const mspriteframe_t* frame, i
 extern "C" float VR_RetroParticles(void)
 {
     const int set = categorySet(Category::Particles);
-    if(set > 0)
+    if (set > 0)
     {
         bindForDraw(QVR_RETRO_LUT_UNIT_SPRITE);
     }
@@ -1603,15 +1651,15 @@ extern "C" void VR_RetroAlias(const entity_t* e, const void* aliashdr, int stand
 {
     out[0] = out[1] = out[2] = out[3] = 0.f;
     part[0] = part[1] = part[2] = part[3] = 0.f;
-    if(!standard)
+    if (!standard)
     {
         return;
     }
     out[0] = static_cast<float>(entitySet(e));
-    if(out[0] > 0.f)
+    if (out[0] > 0.f)
     {
         skinSize(e->model, static_cast<const aliashdr_t*>(aliashdr), e->skinnum, out[1], out[2]);
-        if(isBody(e))
+        if (isBody(e))
         {
             bodyParts(e->model, part);
         }

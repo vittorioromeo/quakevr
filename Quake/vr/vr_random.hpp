@@ -10,7 +10,8 @@ namespace qvr::vrand
 {
 
 // lo + (hi - lo) * a uniform [0, 1] draw from a za::FastNonCryptoRng. Unlike rng.getF(lo, hi) it allows lo > hi.
-template <typename Rng> [[nodiscard]] inline float range(Rng& rng, const float lo, const float hi)
+template <typename Rng>
+[[nodiscard]] inline float range(Rng& rng, const float lo, const float hi)
 {
     return lo + (hi - lo) * rng.getF(0.f, 1.f);
 }

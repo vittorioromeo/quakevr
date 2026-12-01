@@ -18,10 +18,10 @@ struct EntityVr;
 namespace qvr::collectfx
 {
 
-// The "hotspots" of the "into the gun" variant (QC vr_defs.qc): QVR_CFX_INTO_GUN, into the gun in the other hand (to the
-// player alone); QVR_CFX_INTO_PROP, into the gun lying about that the message's entity is (to everyone who can see it:
-// server::sendCollectSeen, from a hand or a loose round by contact alike).
-inline constexpr int intoGunHotspot = 240;
+// The "hotspots" of the "into the gun" variant (QC vr_defs.qc): QVR_CFX_INTO_GUN, into the gun in the other hand (to
+// the player alone); QVR_CFX_INTO_PROP, into the gun lying about that the message's entity is (to everyone who can see
+// it: server::sendCollectSeen, from a hand or a loose round by contact alike).
+inline constexpr int intoGunHotspot  = 240;
 inline constexpr int intoPropHotspot = 241;
 // QVR_CFX_INTO_HAND: into the hand that took it (vr_carry_autocollect: a box taken at once as it is gripped), as into a
 // holster, the hand its target.
@@ -29,7 +29,7 @@ inline constexpr int intoHandHotspot = 242;
 // QVR_CFX_INTO_CHAMBER + i (i 0..5): into chamber i of the heavy revolver in the other hand (QC vr_revolver.qc
 // VR_Revolver_LoadRound), as QVR_CFX_INTO_GUN but into that chamber's hole, not along the cylinder's axis.
 inline constexpr int intoChamberHotspot = 243;
-inline constexpr int revolverChambers = 6;
+inline constexpr int revolverChambers   = 6;
 
 // QVR_SVC_COLLECT: [byte hand][byte hotspot][short entity][short modelindex][float3 origin][float3 angles].
 void parse();
@@ -48,13 +48,13 @@ void clear();
 
 [[nodiscard]] int liveCount();
 
-// A shell is still being drawn sliding into chamber `chamber` of the heavy revolver in `hand` (vr_reload_insert_time, game
-// time): the chamber's own shell shows only when it ends (vr_view.cpp setupRevolverParts).
+// A shell is still being drawn sliding into chamber `chamber` of the heavy revolver in `hand` (vr_reload_insert_time,
+// game time): the chamber's own shell shows only when it ends (vr_view.cpp setupRevolverParts).
 [[nodiscard]] bool chamberFilling(int hand, int chamber);
 
 // The copies drawn this frame (copy `i` of maxCopies, null if none): the box ones cast shadows as the boxes do
 // (vr_lighting.cpp collectBrushes; the alias ones are in cl_visedicts).
-inline constexpr int maxCopies = 8;
+inline constexpr int    maxCopies = 8;
 [[nodiscard]] entity_t* liveCopy(int i);
 
 } // namespace qvr::collectfx

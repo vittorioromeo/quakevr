@@ -127,10 +127,9 @@
     };
 }
 
-// Combat > Burning (QC vr_burning.qc): what a lit torch, a thrown one or a lava nail sets on fire; crates; nails through
-// a torch's flame.
-// Combat > Arcane Dimensions (AD support, ARCANE_DIMENSIONS.md decisions 2 and 22): AD's projectile pellets and whose
-// projectile rules play (QC vr_ad_bridge.qc AD_Pellets).
+// Combat > Burning (QC vr_burning.qc): what a lit torch, a thrown one or a lava nail sets on fire; crates; nails
+// through a torch's flame. Combat > Arcane Dimensions (AD support, ARCANE_DIMENSIONS.md decisions 2 and 22): AD's
+// projectile pellets and whose projectile rules play (QC vr_ad_bridge.qc AD_Pellets).
 [[nodiscard]] za::Vector<Item> pageArcaneDimensions()
 {
     return {
@@ -148,7 +147,8 @@
         row(opt::vr_climb_ladders),
         row(opt::vr_ad_everywhere),
         command("Map Logic / Inventory Override", "")
-            .unavailableBecause("AD map logic, key progression and scripted inventory remain AD-map-only. A global override is not supported: it would break triggers, exits and item placement. VR interactions, hit fixes and physics always remain active."),
+            .unavailableBecause(
+                "AD map logic, key progression and scripted inventory remain AD-map-only. A global override is not supported: it would break triggers, exits and item placement. VR interactions, hit fixes and physics always remain active."),
         open("Soldiers' Guns", pageIndex(pageAdGuns))
             .help("Arcane Dimensions' armed soldiers' own guns, dropped as they die: their damage, ammo and speed."),
         command("AD Status", "vr_ad_info"),
@@ -262,13 +262,14 @@
     };
 }
 
-// Gibs and Corpses > Corpse Damage and Health (archive/ROUND21.md, "Ragdolls on; corpse health and damage by kind"): how much
-// damage it takes to gib a corpse or a ragdoll: each kind of hit's share of its damage (VR_Corpse_DamageKind, QC), each
-// monster's corpse health (times Corpse Health, vr_corpse_health_mult).
+// Gibs and Corpses > Corpse Damage and Health (archive/ROUND21.md, "Ragdolls on; corpse health and damage by kind"):
+// how much damage it takes to gib a corpse or a ragdoll: each kind of hit's share of its damage (VR_Corpse_DamageKind,
+// QC), each monster's corpse health (times Corpse Health, vr_corpse_health_mult).
 [[nodiscard]] za::Vector<Item> pageCorpseDamage()
 {
     return {
-        open("Corpse Health, Never Gib: Gibs and Corpses", pageIndex(pageGibs)).help("Corpse Health and Never Gib Corpses are on Gibs and Corpses."),
+        open("Corpse Health, Never Gib: Gibs and Corpses", pageIndex(pageGibs))
+            .help("Corpse Health and Never Gib Corpses are on Gibs and Corpses."),
     };
 }
 
@@ -320,66 +321,84 @@
         open("Gremlin", pageIndex(pageRagdollGremlin)),
         open("Centroid", pageIndex(pageRagdollCentroid)).help("A centroid's ragdoll (Scourge of Armagon's scorpion)."),
         open("Zombie", pageIndex(pageRagdollZombie)).help("A zombie's ragdoll: only when its head is cut off (Gore > Decapitation)."),
-        open("Mummy", pageIndex(pageRagdollMummy)).help("A mummy's ragdoll (Dissolution of Eternity): only when its head is cut off (Gore > Decapitation)."),
+        open("Mummy", pageIndex(pageRagdollMummy))
+            .help("A mummy's ragdoll (Dissolution of Eternity): only when its head is cut off (Gore > Decapitation)."),
         header("Taking Them"),
         row(opt::vr_ragdoll_grab_reach),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Grunt: the grunt's own physics (vr_ragdoll_army_*), each one Global (the one for
-// all monsters) or its own.
+// Gibs and Corpses > Ragdoll Settings > Grunt: the grunt's own physics (vr_ragdoll_army_*), each one Global (the one
+// for all monsters) or its own.
 [[nodiscard]] za::Vector<Item> pageRagdollGrunt()
 {
     return {
         classSlider("Go Limp At", vr_ragdoll_army_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_army_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_army_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Mass", vr_ragdoll_army_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_army_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_army_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_army_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_army_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_army_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_army_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_army_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_army_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_army_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_army_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_army_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_army_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_army_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_army_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_army_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_army_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_army_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_army_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_army_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_army_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_army_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_army_start -1; vr_ragdoll_army_mass -1; vr_ragdoll_army_friction -1; "
-                              "vr_ragdoll_army_joint_friction -1; vr_ragdoll_army_joint_stiffness -1; vr_ragdoll_army_limits -1; "
-                              "vr_ragdoll_army_damping -1; vr_ragdoll_army_blast -1; vr_ragdoll_army_inherit -1")
+        command("All Global",
+                "vr_ragdoll_army_start -1; vr_ragdoll_army_mass -1; vr_ragdoll_army_friction -1; "
+                "vr_ragdoll_army_joint_friction -1; vr_ragdoll_army_joint_stiffness -1; vr_ragdoll_army_limits -1; "
+                "vr_ragdoll_army_damping -1; vr_ragdoll_army_blast -1; vr_ragdoll_army_inherit -1")
             .help("The grunt's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Knight: the knight's own physics (vr_ragdoll_knight_*), each one Global (the one for
-// all monsters) or its own.
+// Gibs and Corpses > Ragdoll Settings > Knight: the knight's own physics (vr_ragdoll_knight_*), each one Global (the
+// one for all monsters) or its own.
 [[nodiscard]] za::Vector<Item> pageRagdollKnight()
 {
     return {
-        classSlider("Go Limp At", vr_ragdoll_knight_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_knight_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_knight_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Go Limp At", vr_ragdoll_knight_start, 0.f, 1.f, 0.1f, "%.1f")
+            .help("vr_ragdoll_knight_start; Global: Go Limp At."),
+        classSlider("Mass", vr_ragdoll_knight_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_knight_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_knight_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_knight_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_knight_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_knight_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_knight_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_knight_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_knight_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_knight_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_knight_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_knight_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_knight_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_knight_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_knight_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_knight_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_knight_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_knight_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_knight_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_knight_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_knight_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_knight_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_knight_start -1; vr_ragdoll_knight_mass -1; vr_ragdoll_knight_friction -1; "
-                              "vr_ragdoll_knight_joint_friction -1; vr_ragdoll_knight_joint_stiffness -1; vr_ragdoll_knight_limits -1; "
-                              "vr_ragdoll_knight_damping -1; vr_ragdoll_knight_blast -1; vr_ragdoll_knight_inherit -1")
+        command("All Global",
+                "vr_ragdoll_knight_start -1; vr_ragdoll_knight_mass -1; vr_ragdoll_knight_friction -1; "
+                "vr_ragdoll_knight_joint_friction -1; vr_ragdoll_knight_joint_stiffness -1; vr_ragdoll_knight_limits -1; "
+                "vr_ragdoll_knight_damping -1; vr_ragdoll_knight_blast -1; vr_ragdoll_knight_inherit -1")
             .help("The knight's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
@@ -390,170 +409,222 @@
 {
     return {
         classSlider("Go Limp At", vr_ragdoll_ogre_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_ogre_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_ogre_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Mass", vr_ragdoll_ogre_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_ogre_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_ogre_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_ogre_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_ogre_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_ogre_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_ogre_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_ogre_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_ogre_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_ogre_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_ogre_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_ogre_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_ogre_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_ogre_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_ogre_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_ogre_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_ogre_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_ogre_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_ogre_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_ogre_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_ogre_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_ogre_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_ogre_start -1; vr_ragdoll_ogre_mass -1; vr_ragdoll_ogre_friction -1; "
-                              "vr_ragdoll_ogre_joint_friction -1; vr_ragdoll_ogre_joint_stiffness -1; vr_ragdoll_ogre_limits -1; "
-                              "vr_ragdoll_ogre_damping -1; vr_ragdoll_ogre_blast -1; vr_ragdoll_ogre_inherit -1")
+        command("All Global",
+                "vr_ragdoll_ogre_start -1; vr_ragdoll_ogre_mass -1; vr_ragdoll_ogre_friction -1; "
+                "vr_ragdoll_ogre_joint_friction -1; vr_ragdoll_ogre_joint_stiffness -1; vr_ragdoll_ogre_limits -1; "
+                "vr_ragdoll_ogre_damping -1; vr_ragdoll_ogre_blast -1; vr_ragdoll_ogre_inherit -1")
             .help("The ogre's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Enforcer: the enforcer's own physics (vr_ragdoll_enforcer_*), each one Global (the one for
-// all monsters) or its own.
+// Gibs and Corpses > Ragdoll Settings > Enforcer: the enforcer's own physics (vr_ragdoll_enforcer_*), each one Global
+// (the one for all monsters) or its own.
 [[nodiscard]] za::Vector<Item> pageRagdollEnforcer()
 {
     return {
-        classSlider("Go Limp At", vr_ragdoll_enforcer_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_enforcer_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_enforcer_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Go Limp At", vr_ragdoll_enforcer_start, 0.f, 1.f, 0.1f, "%.1f")
+            .help("vr_ragdoll_enforcer_start; Global: Go Limp At."),
+        classSlider("Mass", vr_ragdoll_enforcer_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_enforcer_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_enforcer_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_enforcer_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_enforcer_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_enforcer_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_enforcer_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_enforcer_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_enforcer_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_enforcer_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_enforcer_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_enforcer_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_enforcer_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_enforcer_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_enforcer_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_enforcer_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_enforcer_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_enforcer_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_enforcer_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_enforcer_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_enforcer_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_enforcer_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_enforcer_start -1; vr_ragdoll_enforcer_mass -1; vr_ragdoll_enforcer_friction -1; "
-                              "vr_ragdoll_enforcer_joint_friction -1; vr_ragdoll_enforcer_joint_stiffness -1; vr_ragdoll_enforcer_limits -1; "
-                              "vr_ragdoll_enforcer_damping -1; vr_ragdoll_enforcer_blast -1; vr_ragdoll_enforcer_inherit -1")
+        command("All Global",
+                "vr_ragdoll_enforcer_start -1; vr_ragdoll_enforcer_mass -1; vr_ragdoll_enforcer_friction -1; "
+                "vr_ragdoll_enforcer_joint_friction -1; vr_ragdoll_enforcer_joint_stiffness -1; vr_ragdoll_enforcer_limits -1; "
+                "vr_ragdoll_enforcer_damping -1; vr_ragdoll_enforcer_blast -1; vr_ragdoll_enforcer_inherit -1")
             .help("The enforcer's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Death Knight: the death knight's own physics (vr_ragdoll_hknight_*), each one Global (the one for
-// all monsters) or its own.
+// Gibs and Corpses > Ragdoll Settings > Death Knight: the death knight's own physics (vr_ragdoll_hknight_*), each one
+// Global (the one for all monsters) or its own.
 [[nodiscard]] za::Vector<Item> pageRagdollDeathKnight()
 {
     return {
-        classSlider("Go Limp At", vr_ragdoll_hknight_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_hknight_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_hknight_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Go Limp At", vr_ragdoll_hknight_start, 0.f, 1.f, 0.1f, "%.1f")
+            .help("vr_ragdoll_hknight_start; Global: Go Limp At."),
+        classSlider("Mass", vr_ragdoll_hknight_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_hknight_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_hknight_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_hknight_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_hknight_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_hknight_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_hknight_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_hknight_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_hknight_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_hknight_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_hknight_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_hknight_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_hknight_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_hknight_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_hknight_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_hknight_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_hknight_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_hknight_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_hknight_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_hknight_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_hknight_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_hknight_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_hknight_start -1; vr_ragdoll_hknight_mass -1; vr_ragdoll_hknight_friction -1; "
-                              "vr_ragdoll_hknight_joint_friction -1; vr_ragdoll_hknight_joint_stiffness -1; vr_ragdoll_hknight_limits -1; "
-                              "vr_ragdoll_hknight_damping -1; vr_ragdoll_hknight_blast -1; vr_ragdoll_hknight_inherit -1")
+        command("All Global",
+                "vr_ragdoll_hknight_start -1; vr_ragdoll_hknight_mass -1; vr_ragdoll_hknight_friction -1; "
+                "vr_ragdoll_hknight_joint_friction -1; vr_ragdoll_hknight_joint_stiffness -1; vr_ragdoll_hknight_limits -1; "
+                "vr_ragdoll_hknight_damping -1; vr_ragdoll_hknight_blast -1; vr_ragdoll_hknight_inherit -1")
             .help("The death knight's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Rottweiler: the rottweiler's own physics (vr_ragdoll_dog_*), each one Global (the one for
-// all monsters) or its own.
+// Gibs and Corpses > Ragdoll Settings > Rottweiler: the rottweiler's own physics (vr_ragdoll_dog_*), each one Global
+// (the one for all monsters) or its own.
 [[nodiscard]] za::Vector<Item> pageRagdollRottweiler()
 {
     return {
         classSlider("Go Limp At", vr_ragdoll_dog_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_dog_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_dog_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Mass", vr_ragdoll_dog_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_dog_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_dog_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_dog_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_dog_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_dog_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_dog_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_dog_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_dog_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_dog_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_dog_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_dog_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_dog_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_dog_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_dog_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_dog_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_dog_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_dog_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_dog_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_dog_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_dog_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_dog_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_dog_start -1; vr_ragdoll_dog_mass -1; vr_ragdoll_dog_friction -1; "
-                              "vr_ragdoll_dog_joint_friction -1; vr_ragdoll_dog_joint_stiffness -1; vr_ragdoll_dog_limits -1; "
-                              "vr_ragdoll_dog_damping -1; vr_ragdoll_dog_blast -1; vr_ragdoll_dog_inherit -1")
+        command("All Global",
+                "vr_ragdoll_dog_start -1; vr_ragdoll_dog_mass -1; vr_ragdoll_dog_friction -1; "
+                "vr_ragdoll_dog_joint_friction -1; vr_ragdoll_dog_joint_stiffness -1; vr_ragdoll_dog_limits -1; "
+                "vr_ragdoll_dog_damping -1; vr_ragdoll_dog_blast -1; vr_ragdoll_dog_inherit -1")
             .help("The rottweiler's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Scrag: the scrag's own physics (vr_ragdoll_wizard_*), each one Global (the one for
-// all monsters) or its own.
+// Gibs and Corpses > Ragdoll Settings > Scrag: the scrag's own physics (vr_ragdoll_wizard_*), each one Global (the one
+// for all monsters) or its own.
 [[nodiscard]] za::Vector<Item> pageRagdollScrag()
 {
     return {
-        classSlider("Go Limp At", vr_ragdoll_wizard_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_wizard_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_wizard_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Go Limp At", vr_ragdoll_wizard_start, 0.f, 1.f, 0.1f, "%.1f")
+            .help("vr_ragdoll_wizard_start; Global: Go Limp At."),
+        classSlider("Mass", vr_ragdoll_wizard_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_wizard_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_wizard_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_wizard_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_wizard_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_wizard_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_wizard_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_wizard_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_wizard_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_wizard_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_wizard_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_wizard_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_wizard_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_wizard_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_wizard_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_wizard_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_wizard_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_wizard_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_wizard_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_wizard_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_wizard_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_wizard_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_wizard_start -1; vr_ragdoll_wizard_mass -1; vr_ragdoll_wizard_friction -1; "
-                              "vr_ragdoll_wizard_joint_friction -1; vr_ragdoll_wizard_joint_stiffness -1; vr_ragdoll_wizard_limits -1; "
-                              "vr_ragdoll_wizard_damping -1; vr_ragdoll_wizard_blast -1; vr_ragdoll_wizard_inherit -1")
+        command("All Global",
+                "vr_ragdoll_wizard_start -1; vr_ragdoll_wizard_mass -1; vr_ragdoll_wizard_friction -1; "
+                "vr_ragdoll_wizard_joint_friction -1; vr_ragdoll_wizard_joint_stiffness -1; vr_ragdoll_wizard_limits -1; "
+                "vr_ragdoll_wizard_damping -1; vr_ragdoll_wizard_blast -1; vr_ragdoll_wizard_inherit -1")
             .help("The scrag's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Zombie: the zombie's own physics (vr_ragdoll_zombie_*), each one Global (the one for
-// all monsters) or its own. Its ragdoll is only made when it is beheaded (QC vr_decap.qc).
+// Gibs and Corpses > Ragdoll Settings > Zombie: the zombie's own physics (vr_ragdoll_zombie_*), each one Global (the
+// one for all monsters) or its own. Its ragdoll is only made when it is beheaded (QC vr_decap.qc).
 [[nodiscard]] za::Vector<Item> pageRagdollZombie()
 {
     return {
-        classSlider("Go Limp At", vr_ragdoll_zombie_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_zombie_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_zombie_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Go Limp At", vr_ragdoll_zombie_start, 0.f, 1.f, 0.1f, "%.1f")
+            .help("vr_ragdoll_zombie_start; Global: Go Limp At."),
+        classSlider("Mass", vr_ragdoll_zombie_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_zombie_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_zombie_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_zombie_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_zombie_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_zombie_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_zombie_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_zombie_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_zombie_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_zombie_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_zombie_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_zombie_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_zombie_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_zombie_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_zombie_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_zombie_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_zombie_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_zombie_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_zombie_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_zombie_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_zombie_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_zombie_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_zombie_start -1; vr_ragdoll_zombie_mass -1; vr_ragdoll_zombie_friction -1; "
-                              "vr_ragdoll_zombie_joint_friction -1; vr_ragdoll_zombie_joint_stiffness -1; vr_ragdoll_zombie_limits -1; "
-                              "vr_ragdoll_zombie_damping -1; vr_ragdoll_zombie_blast -1; vr_ragdoll_zombie_inherit -1")
+        command("All Global",
+                "vr_ragdoll_zombie_start -1; vr_ragdoll_zombie_mass -1; vr_ragdoll_zombie_friction -1; "
+                "vr_ragdoll_zombie_joint_friction -1; vr_ragdoll_zombie_joint_stiffness -1; vr_ragdoll_zombie_limits -1; "
+                "vr_ragdoll_zombie_damping -1; vr_ragdoll_zombie_blast -1; vr_ragdoll_zombie_inherit -1")
             .help("The zombie's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
@@ -563,57 +634,72 @@
 [[nodiscard]] za::Vector<Item> pageRagdollMummy()
 {
     return {
-        classSlider("Go Limp At", vr_ragdoll_mummy_start, 0.f, 1.f, 0.1f, "%.1f")
-            .help("vr_ragdoll_mummy_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_mummy_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Go Limp At", vr_ragdoll_mummy_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_mummy_start; Global: Go Limp At."),
+        classSlider("Mass", vr_ragdoll_mummy_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_mummy_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_mummy_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_mummy_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_mummy_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_mummy_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_mummy_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_mummy_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_mummy_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_mummy_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_mummy_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_mummy_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_mummy_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_mummy_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_mummy_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_mummy_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_mummy_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_mummy_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_mummy_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_mummy_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_mummy_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_mummy_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_mummy_start -1; vr_ragdoll_mummy_mass -1; vr_ragdoll_mummy_friction -1; "
-                              "vr_ragdoll_mummy_joint_friction -1; vr_ragdoll_mummy_joint_stiffness -1; vr_ragdoll_mummy_limits -1; "
-                              "vr_ragdoll_mummy_damping -1; vr_ragdoll_mummy_blast -1; vr_ragdoll_mummy_inherit -1")
+        command("All Global",
+                "vr_ragdoll_mummy_start -1; vr_ragdoll_mummy_mass -1; vr_ragdoll_mummy_friction -1; "
+                "vr_ragdoll_mummy_joint_friction -1; vr_ragdoll_mummy_joint_stiffness -1; vr_ragdoll_mummy_limits -1; "
+                "vr_ragdoll_mummy_damping -1; vr_ragdoll_mummy_blast -1; vr_ragdoll_mummy_inherit -1")
             .help("The mummy's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Gremlin: the gremlin's own physics (vr_ragdoll_gremlin_*), each one Global (the one
-// for all monsters) or its own.
+// Gibs and Corpses > Ragdoll Settings > Gremlin: the gremlin's own physics (vr_ragdoll_gremlin_*), each one Global (the
+// one for all monsters) or its own.
 [[nodiscard]] za::Vector<Item> pageRagdollGremlin()
 {
     return {
         classSlider("Go Limp At", vr_ragdoll_gremlin_start, 0.f, 1.f, 0.1f, "%.1f")
             .help("vr_ragdoll_gremlin_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_gremlin_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Mass", vr_ragdoll_gremlin_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_gremlin_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_gremlin_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_gremlin_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_gremlin_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_gremlin_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_gremlin_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_gremlin_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_gremlin_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_gremlin_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_gremlin_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_gremlin_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_gremlin_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_gremlin_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_gremlin_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_gremlin_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_gremlin_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_gremlin_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_gremlin_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_gremlin_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_gremlin_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_gremlin_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_gremlin_start -1; vr_ragdoll_gremlin_mass -1; vr_ragdoll_gremlin_friction -1; "
-                              "vr_ragdoll_gremlin_joint_friction -1; vr_ragdoll_gremlin_joint_stiffness -1; vr_ragdoll_gremlin_limits -1; "
-                              "vr_ragdoll_gremlin_damping -1; vr_ragdoll_gremlin_blast -1; vr_ragdoll_gremlin_inherit -1")
+        command("All Global",
+                "vr_ragdoll_gremlin_start -1; vr_ragdoll_gremlin_mass -1; vr_ragdoll_gremlin_friction -1; "
+                "vr_ragdoll_gremlin_joint_friction -1; vr_ragdoll_gremlin_joint_stiffness -1; vr_ragdoll_gremlin_limits -1; "
+                "vr_ragdoll_gremlin_damping -1; vr_ragdoll_gremlin_blast -1; vr_ragdoll_gremlin_inherit -1")
             .help("The gremlin's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
@@ -623,87 +709,110 @@
 [[nodiscard]] za::Vector<Item> pageRagdollVore()
 {
     return {
-        classSlider("Go Limp At", vr_ragdoll_vore_start, 0.f, 1.f, 0.1f, "%.1f")
-            .help("vr_ragdoll_vore_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_vore_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Go Limp At", vr_ragdoll_vore_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_vore_start; Global: Go Limp At."),
+        classSlider("Mass", vr_ragdoll_vore_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_vore_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_vore_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_vore_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_vore_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_vore_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_vore_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_vore_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_vore_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_vore_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_vore_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_vore_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_vore_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_vore_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_vore_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_vore_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_vore_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_vore_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_vore_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_vore_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_vore_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_vore_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_vore_start -1; vr_ragdoll_vore_mass -1; vr_ragdoll_vore_friction -1; "
-                              "vr_ragdoll_vore_joint_friction -1; vr_ragdoll_vore_joint_stiffness -1; vr_ragdoll_vore_limits -1; "
-                              "vr_ragdoll_vore_damping -1; vr_ragdoll_vore_blast -1; vr_ragdoll_vore_inherit -1")
+        command("All Global",
+                "vr_ragdoll_vore_start -1; vr_ragdoll_vore_mass -1; vr_ragdoll_vore_friction -1; "
+                "vr_ragdoll_vore_joint_friction -1; vr_ragdoll_vore_joint_stiffness -1; vr_ragdoll_vore_limits -1; "
+                "vr_ragdoll_vore_damping -1; vr_ragdoll_vore_blast -1; vr_ragdoll_vore_inherit -1")
             .help("The vore's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Centroid: the centroid's own physics (vr_ragdoll_centroid_*), each one Global (the one
-// for all monsters) or its own.
+// Gibs and Corpses > Ragdoll Settings > Centroid: the centroid's own physics (vr_ragdoll_centroid_*), each one Global
+// (the one for all monsters) or its own.
 [[nodiscard]] za::Vector<Item> pageRagdollCentroid()
 {
     return {
         classSlider("Go Limp At", vr_ragdoll_centroid_start, 0.f, 1.f, 0.1f, "%.1f")
             .help("vr_ragdoll_centroid_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_centroid_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Mass", vr_ragdoll_centroid_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_centroid_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_centroid_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_centroid_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_centroid_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_centroid_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_centroid_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_centroid_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_centroid_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_centroid_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_centroid_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_centroid_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_centroid_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_centroid_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_centroid_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_centroid_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_centroid_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_centroid_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_centroid_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_centroid_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_centroid_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_centroid_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_centroid_start -1; vr_ragdoll_centroid_mass -1; vr_ragdoll_centroid_friction -1; "
-                              "vr_ragdoll_centroid_joint_friction -1; vr_ragdoll_centroid_joint_stiffness -1; vr_ragdoll_centroid_limits -1; "
-                              "vr_ragdoll_centroid_damping -1; vr_ragdoll_centroid_blast -1; vr_ragdoll_centroid_inherit -1")
+        command("All Global",
+                "vr_ragdoll_centroid_start -1; vr_ragdoll_centroid_mass -1; vr_ragdoll_centroid_friction -1; "
+                "vr_ragdoll_centroid_joint_friction -1; vr_ragdoll_centroid_joint_stiffness -1; vr_ragdoll_centroid_limits -1; "
+                "vr_ragdoll_centroid_damping -1; vr_ragdoll_centroid_blast -1; vr_ragdoll_centroid_inherit -1")
             .help("The centroid's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings > Shambler: the shambler's own physics (vr_ragdoll_shambler_*), each one Global (the one
-// for all monsters) or its own.
+// Gibs and Corpses > Ragdoll Settings > Shambler: the shambler's own physics (vr_ragdoll_shambler_*), each one Global
+// (the one for all monsters) or its own.
 [[nodiscard]] za::Vector<Item> pageRagdollShambler()
 {
     return {
         classSlider("Go Limp At", vr_ragdoll_shambler_start, 0.f, 1.f, 0.1f, "%.1f")
             .help("vr_ragdoll_shambler_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_shambler_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Mass", vr_ragdoll_shambler_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_shambler_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_shambler_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_shambler_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_shambler_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_shambler_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_shambler_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_shambler_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_shambler_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_shambler_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_shambler_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_shambler_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_shambler_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_shambler_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_shambler_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_shambler_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_shambler_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_shambler_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_shambler_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_shambler_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_shambler_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_shambler_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_shambler_start -1; vr_ragdoll_shambler_mass -1; vr_ragdoll_shambler_friction -1; "
-                              "vr_ragdoll_shambler_joint_friction -1; vr_ragdoll_shambler_joint_stiffness -1; vr_ragdoll_shambler_limits -1; "
-                              "vr_ragdoll_shambler_damping -1; vr_ragdoll_shambler_blast -1; vr_ragdoll_shambler_inherit -1")
+        command("All Global",
+                "vr_ragdoll_shambler_start -1; vr_ragdoll_shambler_mass -1; vr_ragdoll_shambler_friction -1; "
+                "vr_ragdoll_shambler_joint_friction -1; vr_ragdoll_shambler_joint_stiffness -1; vr_ragdoll_shambler_limits -1; "
+                "vr_ragdoll_shambler_damping -1; vr_ragdoll_shambler_blast -1; vr_ragdoll_shambler_inherit -1")
             .help("The shambler's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }
@@ -713,27 +822,34 @@
 [[nodiscard]] za::Vector<Item> pageRagdollFiend()
 {
     return {
-        classSlider("Go Limp At", vr_ragdoll_demon_start, 0.f, 1.f, 0.1f, "%.1f")
-            .help("vr_ragdoll_demon_start; Global: Go Limp At."),
-        classSlider("Mass", vr_ragdoll_demon_mass, 20.f, 200.f, 5.f, "%.0f kg").extend(0.f, 1000.f)
+        classSlider("Go Limp At", vr_ragdoll_demon_start, 0.f, 1.f, 0.1f, "%.1f").help("vr_ragdoll_demon_start; Global: Go Limp At."),
+        classSlider("Mass", vr_ragdoll_demon_mass, 20.f, 200.f, 5.f, "%.0f kg")
+            .extend(0.f, 1000.f)
             .help("vr_ragdoll_demon_mass; Global: Mass."),
-        classSlider("Friction", vr_ragdoll_demon_friction, 0.1f, 2.f, 0.1f, "%.1f").extend(0.f, 10.f)
+        classSlider("Friction", vr_ragdoll_demon_friction, 0.1f, 2.f, 0.1f, "%.1f")
+            .extend(0.f, 10.f)
             .help("vr_ragdoll_demon_friction; Global: Friction."),
-        classSlider("Joint Friction", vr_ragdoll_demon_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m").extend(0.f, 100.f)
+        classSlider("Joint Friction", vr_ragdoll_demon_joint_friction, 0.f, 10.f, 0.5f, "%.1f N m")
+            .extend(0.f, 100.f)
             .help("vr_ragdoll_demon_joint_friction; Global: Joint Friction."),
-        classSlider("Joint Stiffness", vr_ragdoll_demon_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz").extend(0.f, 30.f)
+        classSlider("Joint Stiffness", vr_ragdoll_demon_joint_stiffness, 0.f, 5.f, 0.25f, "%.2f Hz")
+            .extend(0.f, 30.f)
             .help("vr_ragdoll_demon_joint_stiffness; Global: Joint Stiffness."),
-        classSlider("Joint Limits", vr_ragdoll_demon_limits, 0.25f, 1.5f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        classSlider("Joint Limits", vr_ragdoll_demon_limits, 0.25f, 1.5f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("vr_ragdoll_demon_limits; Global: Joint Limits."),
-        classSlider("Limb Damping", vr_ragdoll_demon_damping, 0.f, 3.f, 0.1f, "%.1f").extend(0.f, 20.f)
+        classSlider("Limb Damping", vr_ragdoll_demon_damping, 0.f, 3.f, 0.1f, "%.1f")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_demon_damping; Global: Limb Damping."),
-        classSlider("Blast Throw", vr_ragdoll_demon_blast, 0.f, 5.f, 0.25f, "%.2fx").extend(0.f, 20.f)
+        classSlider("Blast Throw", vr_ragdoll_demon_blast, 0.f, 5.f, 0.25f, "%.2fx")
+            .extend(0.f, 20.f)
             .help("vr_ragdoll_demon_blast; Global: Blast Throw."),
         classSlider("Death Motion Kept", vr_ragdoll_demon_inherit, 0.f, 2.f, 0.1f, "%.1fx")
             .help("vr_ragdoll_demon_inherit; Global: Death Motion Kept."),
-        command("All Global", "vr_ragdoll_demon_start -1; vr_ragdoll_demon_mass -1; vr_ragdoll_demon_friction -1; "
-                              "vr_ragdoll_demon_joint_friction -1; vr_ragdoll_demon_joint_stiffness -1; vr_ragdoll_demon_limits -1; "
-                              "vr_ragdoll_demon_damping -1; vr_ragdoll_demon_blast -1; vr_ragdoll_demon_inherit -1")
+        command("All Global",
+                "vr_ragdoll_demon_start -1; vr_ragdoll_demon_mass -1; vr_ragdoll_demon_friction -1; "
+                "vr_ragdoll_demon_joint_friction -1; vr_ragdoll_demon_joint_stiffness -1; vr_ragdoll_demon_limits -1; "
+                "vr_ragdoll_demon_damping -1; vr_ragdoll_demon_blast -1; vr_ragdoll_demon_inherit -1")
             .help("The fiend's ragdoll as all monsters' (Ragdoll Settings)."),
     };
 }

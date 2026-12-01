@@ -22,9 +22,9 @@
 #include "q_gltypes.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
+    #include <SDL2/SDL.h>
 #else
-#include "SDL.h"
+    #include "SDL.h"
 #endif
 
 
@@ -40,26 +40,26 @@ struct DeferredProgram
     GLuint program{0};
     GLuint vs{0}; // (deleted at the link: kept by the program while attached, its status still there to read)
     GLuint fs{0};
-    char name[64]{};
+    char   name[64]{};
 };
 
 // An owner's program variable and failure flag (ownDeferred): set at endDeferredChecks if its program failed.
 struct DeferredOwner
 {
     GLuint* program{nullptr};
-    bool* failed{nullptr};
+    bool*   failed{nullptr};
 };
 
-bool deferring = false;
+bool                        deferring = false;
 za::Vector<DeferredProgram> deferredPrograms;
-za::Vector<DeferredOwner> deferredOwners;
+za::Vector<DeferredOwner>   deferredOwners;
 
 // Shader `shader`'s compile status, warning with its info log on a failure.
 [[nodiscard]] bool compileStatus(const GLuint shader, const char* name)
 {
     GLint ok = 0;
     GL_GetShaderivFunc(shader, GL_COMPILE_STATUS, &ok);
-    if(!ok)
+    if (!ok)
     {
         char log[2048];
         log[0] = 0;
@@ -75,7 +75,7 @@ za::Vector<DeferredOwner> deferredOwners;
 {
     GLint ok = 0;
     GL_GetProgramivFunc(p, GL_LINK_STATUS, &ok);
-    if(!ok)
+    if (!ok)
     {
         char log[2048];
         log[0] = 0;
@@ -96,33 +96,34 @@ constexpr const char* nothingCs = "#version 430\nlayout(local_size_x = 1) in;\nv
 void relinkToNothing(const DeferredProgram& d)
 {
     GLint type = 0;
-    if(d.fs)
+    if (d.fs)
     {
         GL_GetShaderivFunc(d.fs, GL_SHADER_TYPE, &type);
     }
     const bool compute = type == GL_COMPUTE_SHADER;
-    for(const GLuint s : {d.vs, d.fs})
+    for (const GLuint s : {d.vs, d.fs})
     {
-        if(s)
+        if (s)
         {
             GL_DetachShaderFunc(d.program, s); // (flagged deleted at the link: gone now)
         }
     }
-    const auto attach = [&](GLenum type, const char* source) {
+    const auto attach = [&](GLenum type, const char* source)
+    {
         const GLuint s = GL_CreateShaderFunc(type);
         VR_GLShaderSource(s, 1, &source);
         GL_CompileShaderFunc(s);
         GL_AttachShaderFunc(d.program, s);
         GL_DeleteShaderFunc(s);
     };
-    if(compute)
+    if (compute)
     {
         attach(GL_COMPUTE_SHADER, nothingCs);
     }
     else
     {
         attach(GL_VERTEX_SHADER, nothingVs);
-        if(d.fs)
+        if (d.fs)
         {
             attach(GL_FRAGMENT_SHADER, nothingFs);
         }
@@ -136,18 +137,18 @@ void relinkToNothing(const DeferredProgram& d)
 namespace
 {
 using GetBufferSubDataFn = void(APIENTRY*)(GLenum, GLintptr, GLsizeiptr, void*);
-using ClearTexImageFn = void(APIENTRY*)(GLuint, GLint, GLenum, GLenum, const void*);
+using ClearTexImageFn    = void(APIENTRY*)(GLuint, GLint, GLenum, GLenum, const void*);
 struct DesktopOnly // (looked up on first use; desktop GL's, not in ES)
 {
-    bool looked{false};
+    bool               looked{false};
     GetBufferSubDataFn getBufferSubData{nullptr};
-    ClearTexImageFn clearTexImage{nullptr};
+    ClearTexImageFn    clearTexImage{nullptr};
 };
 DesktopOnly desktopOnly;
 
 void lookUpDesktopOnly()
 {
-    if(!desktopOnly.looked)
+    if (!desktopOnly.looked)
     {
         desktopOnly.looked = true;
         desktopOnly.getBufferSubData = reinterpret_cast<GetBufferSubDataFn>(SDL_GL_GetProcAddress("glGetBufferSubData"));
@@ -158,12 +159,12 @@ void lookUpDesktopOnly()
 // readBuffer's ES form for a buffer mapped already (the persistent, coherent upload rings: GL_Upload's, kept under ES):
 // mapped again it can't be (GL_INVALID_OPERATION), so its range is copied into a buffer of its own and that one read.
 using GetBufferParameterivFn = void(APIENTRY*)(GLenum, GLenum, GLint*);
-using CopyBufferSubDataFn = void(APIENTRY*)(GLenum, GLenum, GLintptr, GLintptr, GLsizeiptr);
+using CopyBufferSubDataFn    = void(APIENTRY*)(GLenum, GLenum, GLintptr, GLintptr, GLsizeiptr);
 struct EsBufferCalls // (ES 3.0's core, looked up on first use: not in the engine's table)
 {
-    bool looked{false};
+    bool                   looked{false};
     GetBufferParameterivFn getBufferParameteriv{nullptr};
-    CopyBufferSubDataFn copyBufferSubData{nullptr};
+    CopyBufferSubDataFn    copyBufferSubData{nullptr};
 };
 EsBufferCalls esBuffer;
 
@@ -176,9 +177,9 @@ bool readMappedCopy(GLenum target, GLintptr offset, GLsizeiptr size, void* out)
     GL_BindBufferFunc(GL_COPY_WRITE_BUFFER, copy);
     GL_BufferDataFunc(GL_COPY_WRITE_BUFFER, size, nullptr, GL_STREAM_READ);
     esBuffer.copyBufferSubData(target, GL_COPY_WRITE_BUFFER, offset, 0, size);
-    const void* p = GL_MapBufferRangeFunc(GL_COPY_WRITE_BUFFER, 0, size, GL_MAP_READ_BIT);
-    bool read = false;
-    if(p)
+    const void* p    = GL_MapBufferRangeFunc(GL_COPY_WRITE_BUFFER, 0, size, GL_MAP_READ_BIT);
+    bool        read = false;
+    if (p)
     {
         ZA_MEMCPY(out, p, static_cast<za::SizeT>(size));
         read = GL_UnmapBufferFunc(GL_COPY_WRITE_BUFFER) == GL_TRUE;
@@ -197,26 +198,26 @@ void drawNoColour()
 
 bool readBuffer(GLenum target, GLintptr offset, GLsizeiptr size, void* out)
 {
-    if(VR_GLESCompat())
+    if (VR_GLESCompat())
     {
-        if(!esBuffer.looked)
+        if (!esBuffer.looked)
         {
-            esBuffer.looked = true;
-            esBuffer.getBufferParameteriv =
-                reinterpret_cast<GetBufferParameterivFn>(SDL_GL_GetProcAddress("glGetBufferParameteriv"));
+            esBuffer.looked               = true;
+            esBuffer.getBufferParameteriv = reinterpret_cast<GetBufferParameterivFn>(
+                SDL_GL_GetProcAddress("glGetBufferParameteriv"));
             esBuffer.copyBufferSubData = reinterpret_cast<CopyBufferSubDataFn>(SDL_GL_GetProcAddress("glCopyBufferSubData"));
         }
         GLint mapped = GL_FALSE;
-        if(esBuffer.getBufferParameteriv)
+        if (esBuffer.getBufferParameteriv)
         {
             esBuffer.getBufferParameteriv(target, GL_BUFFER_MAPPED, &mapped);
         }
-        if(mapped && esBuffer.copyBufferSubData)
+        if (mapped && esBuffer.copyBufferSubData)
         {
             return readMappedCopy(target, offset, size, out);
         }
         const void* p = GL_MapBufferRangeFunc(target, offset, size, GL_MAP_READ_BIT);
-        if(!p)
+        if (!p)
         {
             return false;
         }
@@ -224,7 +225,7 @@ bool readBuffer(GLenum target, GLintptr offset, GLsizeiptr size, void* out)
         return GL_UnmapBufferFunc(target) == GL_TRUE;
     }
     lookUpDesktopOnly();
-    if(!desktopOnly.getBufferSubData)
+    if (!desktopOnly.getBufferSubData)
     {
         return false;
     }
@@ -234,7 +235,7 @@ bool readBuffer(GLenum target, GLintptr offset, GLsizeiptr size, void* out)
 
 void clearTexture(GLuint tex, const float rgba[4])
 {
-    if(VR_GLESCompat())
+    if (VR_GLESCompat())
     {
         GLint previous = 0;
         glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &previous);
@@ -253,7 +254,7 @@ void clearTexture(GLuint tex, const float rgba[4])
         glDisable(GL_SCISSOR_TEST);
         GL_ClearBufferfvFunc(GL_COLOR, 0, rgba);
         glColorMask(colourMask[0], colourMask[1], colourMask[2], colourMask[3]);
-        if(scissor)
+        if (scissor)
         {
             glEnable(GL_SCISSOR_TEST);
         }
@@ -262,7 +263,7 @@ void clearTexture(GLuint tex, const float rgba[4])
         return;
     }
     lookUpDesktopOnly();
-    if(desktopOnly.clearTexImage)
+    if (desktopOnly.clearTexImage)
     {
         desktopOnly.clearTexImage(tex, 0, GL_RGBA, GL_FLOAT, rgba);
     }
@@ -271,68 +272,75 @@ void clearTexture(GLuint tex, const float rgba[4])
 namespace
 {
 #ifndef GL_TEXTURE_RED_TYPE
-#define GL_TEXTURE_RED_TYPE 0x8C10
+    #define GL_TEXTURE_RED_TYPE 0x8C10
 #endif
 #ifndef GL_TEXTURE_DEPTH_TYPE
-#define GL_TEXTURE_DEPTH_TYPE 0x8C16
+    #define GL_TEXTURE_DEPTH_TYPE 0x8C16
 #endif
 
 // readTexImage's ES form's depth copy: a triangle over the target, each texel's depth bits as an unsigned integer.
-constexpr const char* depthBitsVs = "#version 430\n"
-                                    "void main()\n"
-                                    "{\n"
-                                    "    gl_Position = vec4(float((gl_VertexID & 1) * 4 - 1), float((gl_VertexID & 2) * 2 - 1), 0.0, 1.0);\n"
-                                    "}\n";
-constexpr const char* depthBitsFs = "#version 430\n"
-                                    "layout(location = 0) uniform int Level;\n"
-                                    "layout(binding = 0) uniform sampler2D Depth;\n"
-                                    "layout(location = 0) out uvec4 Bits;\n"
-                                    "void main()\n"
-                                    "{\n"
-                                    "    Bits = uvec4(floatBitsToUint(texelFetch(Depth, ivec2(gl_FragCoord.xy), Level).r), 0u, 0u, 0u);\n"
-                                    "}\n";
+constexpr const char* depthBitsVs =
+    "#version 430\n"
+    "void main()\n"
+    "{\n"
+    "    gl_Position = vec4(float((gl_VertexID & 1) * 4 - 1), float((gl_VertexID & 2) * 2 - 1), 0.0, 1.0);\n"
+    "}\n";
+constexpr const char* depthBitsFs =
+    "#version 430\n"
+    "layout(location = 0) uniform int Level;\n"
+    "layout(binding = 0) uniform sampler2D Depth;\n"
+    "layout(location = 0) out uvec4 Bits;\n"
+    "void main()\n"
+    "{\n"
+    "    Bits = uvec4(floatBitsToUint(texelFetch(Depth, ivec2(gl_FragCoord.xy), Level).r), 0u, 0u, 0u);\n"
+    "}\n";
 constexpr int depthStripRows = 256; // rows read back at a time (RGBA_INTEGER: 16 bytes a texel)
 
 struct EsReadback // (made on first use; the context's for the session)
 {
     GLuint depthProgram{0};
     GLuint sampler{0}; // nearest, no comparison: the depth texture's own compare mode set aside
-    bool failed{false};
+    bool   failed{false};
 };
 EsReadback esReadback;
 
 [[nodiscard]] GLenum bindingOf(GLenum target)
 {
-    switch(target)
+    switch (target)
     {
-        case GL_TEXTURE_2D: return GL_TEXTURE_BINDING_2D;
-        case GL_TEXTURE_3D: return GL_TEXTURE_BINDING_3D;
-        case GL_TEXTURE_2D_ARRAY: return GL_TEXTURE_BINDING_2D_ARRAY;
-        default: return GL_TEXTURE_BINDING_CUBE_MAP; // (a face)
+        case GL_TEXTURE_2D:
+            return GL_TEXTURE_BINDING_2D;
+        case GL_TEXTURE_3D:
+            return GL_TEXTURE_BINDING_3D;
+        case GL_TEXTURE_2D_ARRAY:
+            return GL_TEXTURE_BINDING_2D_ARRAY;
+        default:
+            return GL_TEXTURE_BINDING_CUBE_MAP; // (a face)
     }
 }
 
 [[nodiscard]] bool makeDepthBitsProgram()
 {
-    if(esReadback.depthProgram || esReadback.failed)
+    if (esReadback.depthProgram || esReadback.failed)
     {
         return esReadback.depthProgram != 0;
     }
-    const auto stage = [](GLenum type, const char* source, const char* name) -> GLuint {
+    const auto stage = [](GLenum type, const char* source, const char* name) -> GLuint
+    {
         const GLuint s = GL_CreateShaderFunc(type);
         VR_GLShaderSource(s, 1, &source);
         GL_CompileShaderFunc(s);
-        if(!compileStatus(s, name))
+        if (!compileStatus(s, name))
         {
             GL_DeleteShaderFunc(s);
             return 0;
         }
         return s;
     };
-    const GLuint vs = stage(GL_VERTEX_SHADER, depthBitsVs, "readback depth bits vs");
-    const GLuint fs = stage(GL_FRAGMENT_SHADER, depthBitsFs, "readback depth bits fs");
+    const GLuint vs         = stage(GL_VERTEX_SHADER, depthBitsVs, "readback depth bits vs");
+    const GLuint fs         = stage(GL_FRAGMENT_SHADER, depthBitsFs, "readback depth bits fs");
     esReadback.depthProgram = vs && fs ? linkProgram(vs, fs, "readback depth bits") : 0;
-    if(!esReadback.depthProgram)
+    if (!esReadback.depthProgram)
     {
         GL_DeleteShaderFunc(vs);
         GL_DeleteShaderFunc(fs);
@@ -350,7 +358,7 @@ EsReadback esReadback;
 // (as RGBA_INTEGER, the form ES guarantees) into `out` (w * h floats, rows `stride` bytes apart).
 [[nodiscard]] bool readDepthBits(GLuint tex, GLint level, int w, int h, unsigned char* out, za::SizeT stride)
 {
-    if(!makeDepthBitsProgram())
+    if (!makeDepthBitsProgram())
     {
         return false;
     }
@@ -359,7 +367,7 @@ EsReadback esReadback;
     GLboolean colourMask[4] = {};
     glGetBooleanv(GL_COLOR_WRITEMASK, colourMask);
     const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
-    GLuint bits = 0;
+    GLuint          bits    = 0;
     glGenTextures(1, &bits);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bits);
     GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, GL_R32UI, w, h);
@@ -371,7 +379,7 @@ EsReadback esReadback;
     GL_DrawBuffersFunc(1, &colour);
     glReadBuffer(GL_COLOR_ATTACHMENT0);
     const bool complete = boundFramebufferComplete();
-    if(complete)
+    if (complete)
     {
         glViewport(0, 0, w, h);
         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
@@ -390,14 +398,14 @@ EsReadback esReadback;
         GLint packAlignment = 4;
         glGetIntegerv(GL_PACK_ALIGNMENT, &packAlignment);
         glPixelStorei(GL_PACK_ALIGNMENT, 4);
-        for(int y = 0; y < h; y += depthStripRows)
+        for (int y = 0; y < h; y += depthStripRows)
         {
             const int rows = za::min(depthStripRows, h - y);
             glReadPixels(0, y, w, rows, GL_RGBA_INTEGER, GL_UNSIGNED_INT, strip.data());
-            for(int r = 0; r < rows; r++)
+            for (int r = 0; r < rows; r++)
             {
                 unsigned char* row = out + static_cast<za::SizeT>(y + r) * stride;
-                for(int x = 0; x < w; x++)
+                for (int x = 0; x < w; x++)
                 {
                     ZA_MEMCPY(row + static_cast<za::SizeT>(x) * 4, &strip[(static_cast<za::SizeT>(r) * w + x) * 4], 4);
                 }
@@ -406,7 +414,7 @@ EsReadback esReadback;
         glPixelStorei(GL_PACK_ALIGNMENT, packAlignment);
         glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
         glColorMask(colourMask[0], colourMask[1], colourMask[2], colourMask[3]);
-        if(scissor)
+        if (scissor)
         {
             glEnable(GL_SCISSOR_TEST);
         }
@@ -418,19 +426,31 @@ EsReadback esReadback;
 
 [[nodiscard]] int channelsOf(GLenum format)
 {
-    switch(format)
+    switch (format)
     {
-        case GL_RGBA: return 4;
-        case GL_RGB: return 3;
+        case GL_RGBA:
+            return 4;
+        case GL_RGB:
+            return 3;
         case GL_RED:
-        case GL_DEPTH_COMPONENT: return 1;
-        default: return 0;
+        case GL_DEPTH_COMPONENT:
+            return 1;
+        default:
+            return 0;
     }
 }
 
 // The ES form of readTexImage (the framebuffer bindings kept; `out` already zeroed).
-[[nodiscard]] bool readTexImageEs(GLenum target, GLint level, GLenum format, GLenum type, unsigned char* out, int w,
-    int h, int layers, za::SizeT stride)
+[[nodiscard]] bool readTexImageEs(
+    GLenum         target,
+    GLint          level,
+    GLenum         format,
+    GLenum         type,
+    unsigned char* out,
+    int            w,
+    int            h,
+    int            layers,
+    za::SizeT      stride)
 {
     GLint name = 0;
     glGetIntegerv(bindingOf(target), &name);
@@ -438,18 +458,18 @@ EsReadback esReadback;
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_DEPTH_TYPE, &depthType);
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_RED_TYPE, &redType);
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_COMPRESSED, &compressed);
-    if(depthType != GL_NONE)
+    if (depthType != GL_NONE)
     {
         return format == GL_DEPTH_COMPONENT && type == GL_FLOAT && target == GL_TEXTURE_2D &&
                readDepthBits(static_cast<GLuint>(name), level, w, h, out, stride);
     }
     const bool floats = redType == GL_FLOAT;
-    if(compressed || format == GL_DEPTH_COMPONENT || (!floats && redType != GL_UNSIGNED_NORMALIZED))
+    if (compressed || format == GL_DEPTH_COMPONENT || (!floats && redType != GL_UNSIGNED_NORMALIZED))
     {
         return false; // (integer and compressed textures: no ES read)
     }
-    const int channels = channelsOf(format);
-    const za::SizeT texelBytes = floats ? 16 : 4; // what glReadPixels gives: RGBA floats or bytes
+    const int                 channels   = channelsOf(format);
+    const za::SizeT           texelBytes = floats ? 16 : 4; // what glReadPixels gives: RGBA floats or bytes
     za::Vector<unsigned char> rgba;
     rgba.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h) * texelBytes);
     GLint packAlignment = 4;
@@ -459,9 +479,9 @@ EsReadback esReadback;
     GL_GenFramebuffersFunc(1, &fbo);
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
     bool ok = true;
-    for(int z = 0; z < layers && ok; z++)
+    for (int z = 0; z < layers && ok; z++)
     {
-        if(target == GL_TEXTURE_3D || target == GL_TEXTURE_2D_ARRAY)
+        if (target == GL_TEXTURE_3D || target == GL_TEXTURE_2D_ARRAY)
         {
             GL_FramebufferTextureLayerFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, static_cast<GLuint>(name), level, z);
         }
@@ -471,24 +491,24 @@ EsReadback esReadback;
         }
         glReadBuffer(GL_COLOR_ATTACHMENT0);
         ok = GL_CheckFramebufferStatusFunc(GL_READ_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-        if(!ok)
+        if (!ok)
         {
             break;
         }
         glReadPixels(0, 0, w, h, GL_RGBA, floats ? GL_FLOAT : GL_UNSIGNED_BYTE, rgba.data());
-        for(int y = 0; y < h; y++)
+        for (int y = 0; y < h; y++)
         {
             unsigned char* row = out + (static_cast<za::SizeT>(z) * h + y) * stride;
-            for(int x = 0; x < w; x++)
+            for (int x = 0; x < w; x++)
             {
                 const unsigned char* src = &rgba[(static_cast<za::SizeT>(y) * w + x) * texelBytes];
-                for(int c = 0; c < channels; c++)
+                for (int c = 0; c < channels; c++)
                 {
                     const za::SizeT at = static_cast<za::SizeT>(x) * channels + c;
-                    if(type == GL_FLOAT)
+                    if (type == GL_FLOAT)
                     {
                         float v = 0.f;
-                        if(floats)
+                        if (floats)
                         {
                             ZA_MEMCPY(&v, src + c * 4, 4);
                         }
@@ -498,7 +518,7 @@ EsReadback esReadback;
                         }
                         ZA_MEMCPY(row + at * 4, &v, 4);
                     }
-                    else if(floats)
+                    else if (floats)
                     {
                         float v = 0.f;
                         ZA_MEMCPY(&v, src + c * 4, 4);
@@ -523,21 +543,21 @@ bool readTexImage(GLenum target, GLint level, GLenum format, GLenum type, void* 
     GLint w = 0, h = 0, d = 1;
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_WIDTH, &w);
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_HEIGHT, &h);
-    if(target == GL_TEXTURE_3D || target == GL_TEXTURE_2D_ARRAY)
+    if (target == GL_TEXTURE_3D || target == GL_TEXTURE_2D_ARRAY)
     {
         glGetTexLevelParameteriv(target, level, GL_TEXTURE_DEPTH, &d);
     }
-    const int channels = channelsOf(format);
-    const za::SizeT typeBytes = type == GL_FLOAT ? 4 : type == GL_UNSIGNED_BYTE ? 1 : 0;
-    GLint packAlignment = 4;
+    const int       channels      = channelsOf(format);
+    const za::SizeT typeBytes     = type == GL_FLOAT ? 4 : type == GL_UNSIGNED_BYTE ? 1 : 0;
+    GLint           packAlignment = 4;
     glGetIntegerv(GL_PACK_ALIGNMENT, &packAlignment);
-    const za::SizeT align = static_cast<za::SizeT>(za::max(packAlignment, 1));
+    const za::SizeT align  = static_cast<za::SizeT>(za::max(packAlignment, 1));
     const za::SizeT stride = (static_cast<za::SizeT>(w) * channels * typeBytes + align - 1) / align * align;
-    const za::SizeT bytes = stride * static_cast<za::SizeT>(h) * static_cast<za::SizeT>(d);
+    const za::SizeT bytes  = stride * static_cast<za::SizeT>(h) * static_cast<za::SizeT>(d);
 #ifdef __ANDROID__
     esForm = true; // (OpenGL ES has no glGetTexImage: the ES form, whatever was asked)
 #endif
-    if(!esForm)
+    if (!esForm)
     {
 #ifndef __ANDROID__
         glGetTexImage(target, level, format, type, out);
@@ -545,7 +565,7 @@ bool readTexImage(GLenum target, GLint level, GLenum format, GLenum type, void* 
         return true;
     }
     ZA_MEMSET(out, 0, bytes);
-    if(!channels || !typeBytes || w <= 0 || h <= 0)
+    if (!channels || !typeBytes || w <= 0 || h <= 0)
     {
         return false;
     }
@@ -567,14 +587,14 @@ int readTexImageSame(GLenum target, GLint level, GLenum format, GLenum type, con
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_RED_TYPE, &redType);
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_DEPTH_TYPE, &depthType);
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_COMPRESSED, &compressed);
-    if(compressed || (depthType == GL_NONE && redType != GL_FLOAT && redType != GL_UNSIGNED_NORMALIZED))
+    if (compressed || (depthType == GL_NONE && redType != GL_FLOAT && redType != GL_UNSIGNED_NORMALIZED))
     {
         return -1;
     }
     GLint w = 0, h = 0, d = 1;
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_WIDTH, &w);
     glGetTexLevelParameteriv(target, level, GL_TEXTURE_HEIGHT, &h);
-    if(target == GL_TEXTURE_3D || target == GL_TEXTURE_2D_ARRAY)
+    if (target == GL_TEXTURE_3D || target == GL_TEXTURE_2D_ARRAY)
     {
         glGetTexLevelParameteriv(target, level, GL_TEXTURE_DEPTH, &d);
     }
@@ -587,7 +607,7 @@ int readTexImageSame(GLenum target, GLint level, GLenum format, GLenum type, con
     (void)readTexImage(target, level, format, type, desktop.data(), false);
     const bool read = readTexImage(target, level, format, type, es.data(), true);
     const bool same = read && ZA_MEMCMP(desktop.data(), es.data(), bytes) == 0;
-    if(!same)
+    if (!same)
     {
         Con_Warning("readback %s (%dx%dx%d level %d): %s\n", what, w, h, d, level, read ? "differs" : "not read");
     }
@@ -608,7 +628,7 @@ void beginDeferredChecks()
 
 void ownDeferred(GLuint& program, bool* failed)
 {
-    if(deferring && program)
+    if (deferring && program)
     {
         deferredOwners.pushBack(DeferredOwner{&program, failed});
     }
@@ -617,11 +637,11 @@ void ownDeferred(GLuint& program, bool* failed)
 bool deferredComplete()
 {
     constexpr GLenum completionStatus = 0x91B1; // GL_COMPLETION_STATUS_KHR (ARB's the same)
-    for(const DeferredProgram& d : deferredPrograms)
+    for (const DeferredProgram& d : deferredPrograms)
     {
         GLint done = GL_FALSE;
         GL_GetProgramivFunc(d.program, completionStatus, &done);
-        if(!done)
+        if (!done)
         {
             return false;
         }
@@ -632,30 +652,30 @@ bool deferredComplete()
 void endDeferredChecks()
 {
     deferring = false;
-    for(const DeferredProgram& d : deferredPrograms)
+    for (const DeferredProgram& d : deferredPrograms)
     {
         // (each status read waits for that one only: the rest went on compiling meanwhile)
         bool ok = !d.vs || compileStatus(d.vs, d.name);
-        ok = (!d.fs || compileStatus(d.fs, d.name)) && ok;
-        ok = ok && linkStatus(d.program, d.name);
-        if(!ok)
+        ok      = (!d.fs || compileStatus(d.fs, d.name)) && ok;
+        ok      = ok && linkStatus(d.program, d.name);
+        if (!ok)
         {
             // As a one-at-a-time make would have: the owner's program 0 and its failure flag set (its fallback
             // path or a skipped pass), the program deleted.
             bool owned = false;
-            for(const DeferredOwner& o : deferredOwners)
+            for (const DeferredOwner& o : deferredOwners)
             {
-                if(*o.program == d.program)
+                if (*o.program == d.program)
                 {
                     *o.program = 0;
-                    if(o.failed)
+                    if (o.failed)
                     {
                         *o.failed = true;
                     }
                     owned = true;
                 }
             }
-            if(owned)
+            if (owned)
             {
                 GL_DeleteProgramFunc(d.program);
                 continue;
@@ -673,37 +693,37 @@ void endDeferredChecks()
 GLuint linkProgram(const GLuint vs, const GLuint fs, const char* name)
 {
     const GLuint p = GL_CreateProgramFunc();
-    if(vs)
+    if (vs)
     {
         GL_AttachShaderFunc(p, vs);
     }
-    if(fs)
+    if (fs)
     {
         GL_AttachShaderFunc(p, fs);
     }
     VR_GLStep("link %s", name);
     GL_LinkProgramFunc(p);
-    if(vs)
+    if (vs)
     {
         GL_DeleteShaderFunc(vs);
     }
-    if(fs)
+    if (fs)
     {
         GL_DeleteShaderFunc(fs);
     }
-    if(deferring)
+    if (deferring)
     {
         DeferredProgram d;
         d.program = p;
-        d.vs = vs;
-        d.fs = fs;
+        d.vs      = vs;
+        d.fs      = fs;
         q_strlcpy(d.name, name, sizeof(d.name));
         deferredPrograms.pushBack(d);
         return p; // (labelled at endDeferredChecks: the driver's label waits for the link)
     }
     GLint ok = 0;
     GL_GetProgramivFunc(p, GL_LINK_STATUS, &ok);
-    if(!ok)
+    if (!ok)
     {
         char log[2048];
         log[0] = 0;
@@ -724,11 +744,11 @@ bool boundFramebufferComplete()
 
 void RenderTarget::destroy()
 {
-    if(fbo)
+    if (fbo)
     {
         GL_DeleteFramebuffersFunc(1, &fbo);
     }
-    if(tex)
+    if (tex)
     {
         GL_DeleteNativeTexture(tex); // (and out of the engine's bound-texture cache: its name comes back at once)
     }
@@ -743,7 +763,7 @@ namespace
 struct TargetMade
 {
     const char* name;
-    int count;
+    int         count;
 };
 za::Vector<TargetMade> targetsMadeNamed; // by name, in the order first made (the main thread's)
 
@@ -751,21 +771,20 @@ void noteMade(const char* name, int w, int h, int wasW, int wasH)
 {
     targetsMade++;
     TargetMade* named = nullptr;
-    for(TargetMade& n : targetsMadeNamed)
+    for (TargetMade& n : targetsMadeNamed)
     {
-        if(ZA_STRCMP(n.name, name) == 0)
+        if (ZA_STRCMP(n.name, name) == 0)
         {
             named = &n;
         }
     }
-    if(!named)
+    if (!named)
     {
         targetsMadeNamed.pushBack({name, 0});
         named = &targetsMadeNamed.back();
     }
     named->count++;
-    Con_DPrintf("VR: render target \"%s\" made at %dx%d (was %dx%d), %d times so far\n", name, w, h, wasW, wasH,
-        named->count);
+    Con_DPrintf("VR: render target \"%s\" made at %dx%d (was %dx%d), %d times so far\n", name, w, h, wasW, wasH, named->count);
 }
 
 } // namespace
@@ -773,7 +792,7 @@ void noteMade(const char* name, int w, int h, int wasW, int wasH)
 za::String targetsMadeByName()
 {
     za::String out;
-    for(const TargetMade& n : targetsMadeNamed)
+    for (const TargetMade& n : targetsMadeNamed)
     {
         out += (out.empty() ? "" : " ") + za::String{n.name} + ":" + za::toString(n.count);
     }
@@ -783,11 +802,11 @@ za::String targetsMadeByName()
 bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& format, const char* name)
 {
     int wanted = 1;
-    while(format.mipmaps && za::max(w, h) >> wanted)
+    while (format.mipmaps && za::max(w, h) >> wanted)
     {
         wanted++;
     }
-    if(tex && width == w && height == h && levels == wanted)
+    if (tex && width == w && height == h && levels == wanted)
     {
         return true;
     }
@@ -798,16 +817,16 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
     GL_TexStorage2DFunc(GL_TEXTURE_2D, wanted, format.internalFormat, w, h);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, wanted > 1 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    if(format.clampToEdge)
+    if (format.clampToEdge)
     {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     }
-    if(format.maxLevel0)
+    if (format.maxLevel0)
     {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
     }
-    if(format.shadowCompare)
+    if (format.shadowCompare)
     {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_GEQUAL);
@@ -817,22 +836,22 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
 
     GL_GenFramebuffersFunc(1, &fbo);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
-    if(format.fboName)
+    if (format.fboName)
     {
         GL_ObjectLabelFunc(GL_FRAMEBUFFER, fbo, -1, format.fboName);
     }
     GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, format.depth ? GL_DEPTH_ATTACHMENT : GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
-    if(format.depth)
+    if (format.depth)
     {
         gfx::drawNoColour();
         glReadBuffer(GL_NONE);
     }
-    if(!boundFramebufferComplete())
+    if (!boundFramebufferComplete())
     {
         destroy();
         return false;
     }
-    width = w;
+    width  = w;
     height = h;
     levels = wanted;
     return true;

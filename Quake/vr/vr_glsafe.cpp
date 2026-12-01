@@ -14,9 +14,9 @@
 //     crashed (the crash handler's "== crashed"), or died within 20 s of its shaders without a report (a driver killing
 //     the process; never on Android, where a process gone without a report was stopped by the system or the player);
 //     a start stopped during a shader compile, after >= 10 s of them or after living on is not counted
-//     (judgeLastStart; said in the log): this start is in safe mode, and says so. Kept on later starts while a start in it ends well (a release
-//     build; a dev build tries the full renderer again next time) until "vr_glsafe_retry" (Debug > Startup). Never in
-//     automated test runs (QVR_NO_ERROR_DIALOG, QVR_TEST_HIDDEN); "-noglsafe" turns it off.
+//     (judgeLastStart; said in the log): this start is in safe mode, and says so. Kept on later starts while a start in
+//     it ends well (a release build; a dev build tries the full renderer again next time) until "vr_glsafe_retry"
+//     (Debug > Startup). Never in automated test runs (QVR_NO_ERROR_DIALOG, QVR_TEST_HIDDEN); "-noglsafe" turns it off.
 //   - vendor workarounds (vr_gl_workarounds 1, default): on AMD/ATI, bindless textures off without safe mode
 //     (amdDefaults: what crashed 1.0.0 there); on Intel, vertex-only programs (intelDefaults: an empty fragment shader
 //     added, the HD 630's "world depth" link).
@@ -77,46 +77,46 @@ extern "C" void Sys_mkdir(const char* path);
 namespace
 {
 
-constexpr int stepCount = 24;
-constexpr int stepLength = 200;
-constexpr const char* endLine = "== ended: ";          // the line a start that ended well writes last
-constexpr const char* retryLine = "== next start: the full renderer"; // vr_glsafe_retry
-constexpr int framesAfterMap = 30;
+constexpr int         stepCount      = 24;
+constexpr int         stepLength     = 200;
+constexpr const char* endLine        = "== ended: "; // the line a start that ended well writes last
+constexpr const char* retryLine      = "== next start: the full renderer"; // vr_glsafe_retry
+constexpr int         framesAfterMap = 30;
 
 struct Step
 {
     double ms; // since the first step
-    char text[stepLength];
+    char   text[stepLength];
 };
 
 struct State
 {
-    Step steps[stepCount]{};
-    long total = 0; // steps recorded (steps[total % stepCount] is the next)
-    double t0 = -1.0;
-    FILE* log = nullptr; // gl_startup.log while the game starts
-    char logPath[1024]{};
-    bool started = false; // VR_GLStartupBegin ran
-    bool ended = false;
-    int safe = 0;         // 1: safe mode this run
-    bool safeAuto = false;
-    bool keepAuto = false; // the last start was in automatic safe mode and ended well
-    unsigned vendorOff = 0; // the vendor workarounds' features (and -glescompat's)
-    bool esCompat = false;  // -glescompat: the features OpenGL ES 3.2 lacks off (QUEST_OPTIMISATIONS.md, C2)
-    unsigned esKeep = 0;    // -glesdebug keep:<name>: the VR_GLES_FORM_* whose PC form stays (a measurement of each one's cost)
-    bool esNoExt = false;   // -glesnoext: as an ES driver without the optional extensions we have a fallback for
-    int esShaderErrors = 0; // -glescompat: programs that failed as ES 3.2 GLSL (VR_GLESShaderError)
-    za::String esDefineUsed; // vr_gles_define as the ES shaders last took it (VR_GLESDefineChanged)
-    unsigned logged = 0;    // features whose "off" line was printed
-    char why[256]{};        // why safe mode is on
-    bool mapSpawned = false;
-    int framesSinceMap = 0;
-    int frames = 0;
-    int shaderSets = 0;        // GL_CreateShaders runs this session (VR_GLShadersBegin)
-    double shaderSetMs = 0.0;  // the running one's start (nowMs)
-    double aliveMs = 0.0;      // the last "== alive" line (VR_GLFrame)
-    bool liteFirstTaken = false; // VR_GLESWorldLiteFirst gave the first set's form
-    bool keptBuffersLogged = false;
+    Step     steps[stepCount]{};
+    long     total = 0; // steps recorded (steps[total % stepCount] is the next)
+    double   t0    = -1.0;
+    FILE*    log   = nullptr; // gl_startup.log while the game starts
+    char     logPath[1024]{};
+    bool     started   = false; // VR_GLStartupBegin ran
+    bool     ended     = false;
+    int      safe      = 0; // 1: safe mode this run
+    bool     safeAuto  = false;
+    bool     keepAuto  = false; // the last start was in automatic safe mode and ended well
+    unsigned vendorOff = 0;     // the vendor workarounds' features (and -glescompat's)
+    bool     esCompat  = false; // -glescompat: the features OpenGL ES 3.2 lacks off (QUEST_OPTIMISATIONS.md, C2)
+    unsigned esKeep = 0; // -glesdebug keep:<name>: the VR_GLES_FORM_* whose PC form stays (a measurement of each one's cost)
+    bool       esNoExt = false;    // -glesnoext: as an ES driver without the optional extensions we have a fallback for
+    int        esShaderErrors = 0; // -glescompat: programs that failed as ES 3.2 GLSL (VR_GLESShaderError)
+    za::String esDefineUsed;       // vr_gles_define as the ES shaders last took it (VR_GLESDefineChanged)
+    unsigned   logged = 0;         // features whose "off" line was printed
+    char       why[256]{};         // why safe mode is on
+    bool       mapSpawned        = false;
+    int        framesSinceMap    = 0;
+    int        frames            = 0;
+    int        shaderSets        = 0;     // GL_CreateShaders runs this session (VR_GLShadersBegin)
+    double     shaderSetMs       = 0.0;   // the running one's start (nowMs)
+    double     aliveMs           = 0.0;   // the last "== alive" line (VR_GLFrame)
+    bool       liteFirstTaken    = false; // VR_GLESWorldLiteFirst gave the first set's form
+    bool       keptBuffersLogged = false;
 };
 State glsafe;
 
@@ -127,12 +127,12 @@ constexpr double aliveEveryMs = 5000.0; // "== alive at" in gl_startup.log while
 // Quest's long first compiles were stopped by hand, and the next start's safe mode recompiled everything at 1/4 of the
 // frame rate: his adb session of 2026-11-17).
 constexpr double slowShadersMs = 10000.0; // a start whose shader sets took this long: stopped by hand, not counted
-constexpr double quickDeathMs = 20000.0;  // counted only when it died within this of its shaders' end
+constexpr double quickDeathMs  = 20000.0; // counted only when it died within this of its shaders' end
 
 double nowMs()
 {
     const double t = Sys_DoubleTime() * 1000.0;
-    if(glsafe.t0 < 0.0)
+    if (glsafe.t0 < 0.0)
     {
         glsafe.t0 = t;
     }
@@ -141,7 +141,7 @@ double nowMs()
 
 void writeLog(const char* line)
 {
-    if(glsafe.log)
+    if (glsafe.log)
     {
         fputs(line, glsafe.log); // (unbuffered: in the file now)
     }
@@ -155,67 +155,67 @@ bool testRun()
 // The last start's log: "" none; its end line ("" when it has none: a crash); whether vr_glsafe_retry asked.
 struct LastStart
 {
-    bool exists = false;
-    bool ended = false;
-    bool retry = false;
-    bool autoSafe = false;  // it ran in automatic safe mode
-    bool crashed = false;   // "== crashed" (the crash handler)
-    bool inShaders = false; // its last step inside a shader set (begun, not done; or a compile, link or binary step)
-    bool inSet = false;     // a set begun, not done
-    double shaderMs = 0.0;  // its shader sets' time (a running one's up to its last step)
+    bool   exists    = false;
+    bool   ended     = false;
+    bool   retry     = false;
+    bool   autoSafe  = false; // it ran in automatic safe mode
+    bool   crashed   = false; // "== crashed" (the crash handler)
+    bool   inShaders = false; // its last step inside a shader set (begun, not done; or a compile, link or binary step)
+    bool   inSet     = false; // a set begun, not done
+    double shaderMs  = 0.0;   // its shader sets' time (a running one's up to its last step)
     double shadersDoneMs = 0.0; // its last set's end
     double shaderBeganMs = 0.0; // the running set's start
-    double lastMs = 0.0;    // its last step's or "alive" line's time
-    char lastStep[stepLength]{};
+    double lastMs        = 0.0; // its last step's or "alive" line's time
+    char   lastStep[stepLength]{};
 };
 
-constexpr const char* setBegun = "shaders: set ";  // "shaders: set N begun (why)" / "shaders: set N done in X ms ..."
-constexpr const char* aliveLine = "== alive at ";
+constexpr const char* setBegun    = "shaders: set "; // "shaders: set N begun (why)" / "shaders: set N done in X ms ..."
+constexpr const char* aliveLine   = "== alive at ";
 constexpr const char* crashedLine = "== crashed";
 
 // One line of gl_startup.log into r (the file's text a line at a time; the decision test's lines too).
 void parseLastStartLine(LastStart& r, const char* line)
 {
     r.exists = true;
-    if(strings::startsWith(line, endLine))
+    if (strings::startsWith(line, endLine))
     {
         r.ended = true;
         return;
     }
-    if(strings::startsWith(line, retryLine))
+    if (strings::startsWith(line, retryLine))
     {
         r.retry = true;
         return;
     }
-    if(strings::startsWith(line, crashedLine))
+    if (strings::startsWith(line, crashedLine))
     {
         r.crashed = true;
         return;
     }
-    if(strings::startsWith(line, aliveLine))
+    if (strings::startsWith(line, aliveLine))
     {
         r.lastMs = za::max(r.lastMs, atof(line + ZA_STRLEN(aliveLine)));
         return;
     }
-    if(!line[0] || strings::startsWith(line, "=="))
+    if (!line[0] || strings::startsWith(line, "=="))
     {
         return;
     }
     // a step: "%9.1f ms  <text>"
-    char* end = nullptr;
-    const double ms = strtod(line, &end);
-    const char* text = end && strings::startsWith(end, " ms  ") ? end + 5 : line;
-    r.lastMs = za::max(r.lastMs, ms);
-    if(ZA_STRSTR(text, "safe mode: on (automatic"))
+    char*        end  = nullptr;
+    const double ms   = strtod(line, &end);
+    const char*  text = end && strings::startsWith(end, " ms  ") ? end + 5 : line;
+    r.lastMs          = za::max(r.lastMs, ms);
+    if (ZA_STRSTR(text, "safe mode: on (automatic"))
     {
         r.autoSafe = true;
     }
-    if(strings::startsWith(text, setBegun) && ZA_STRSTR(text, " begun"))
+    if (strings::startsWith(text, setBegun) && ZA_STRSTR(text, " begun"))
     {
-        r.inSet = true;
+        r.inSet         = true;
         r.shaderBeganMs = ms;
     }
-    else if(r.inSet && strings::startsWith(text, setBegun) && ZA_STRSTR(text, " done"))
+    else if (r.inSet && strings::startsWith(text, setBegun) && ZA_STRSTR(text, " done"))
     {
         r.inSet = false;
         r.shaderMs += ms - r.shaderBeganMs;
@@ -223,15 +223,16 @@ void parseLastStartLine(LastStart& r, const char* line)
     }
     // inside a set, or a compile, link or binary step last (VR_PrecompilePrograms' after the set, a log from before
     // the sets' lines)
-    const bool compileStep = strings::startsWith(text, "compile ") || strings::startsWith(text, "link ") || strings::startsWith(text, "program ");
-    r.inShaders = r.inSet || compileStep;
+    const bool compileStep = strings::startsWith(text, "compile ") || strings::startsWith(text, "link ") ||
+                             strings::startsWith(text, "program ");
+    r.inShaders            = r.inSet || compileStep;
     q_strlcpy(r.lastStep, text, sizeof(r.lastStep));
 }
 
 void parseLastStartText(LastStart& r, const char* text)
 {
     char line[512];
-    while(*text)
+    while (*text)
     {
         const za::SizeT n = ZA_STRCSPN(text, "\r\n");
         q_strlcpy(line, text, za::min(n + 1, sizeof(line)));
@@ -244,13 +245,13 @@ void parseLastStartText(LastStart& r, const char* text)
 LastStart readLastStart(const char* path)
 {
     LastStart r;
-    FILE* f = fopen(path, "rb");
-    if(!f)
+    FILE*     f = fopen(path, "rb");
+    if (!f)
     {
         return r;
     }
     char line[512];
-    while(fgets(line, sizeof(line), f))
+    while (fgets(line, sizeof(line), f))
     {
         line[ZA_STRCSPN(line, "\r\n")] = 0;
         parseLastStartLine(r, line);
@@ -267,60 +268,88 @@ LastStart readLastStart(const char* path)
 bool judgeLastStart(const LastStart& last, char* why, za::SizeT whySize, bool reportOnly)
 {
     why[0] = 0;
-    if(!last.exists || last.ended)
+    if (!last.exists || last.ended)
     {
         return false;
     }
-    if(last.crashed)
+    if (last.crashed)
     {
-        q_snprintf(why, whySize, "on (automatic: the last start crashed before its first map, in \"%s\")",
-            last.lastStep[0] ? last.lastStep : "?");
+        q_snprintf(why,
+                   whySize,
+                   "on (automatic: the last start crashed before its first map, in \"%s\")",
+                   last.lastStep[0] ? last.lastStep : "?");
         return true;
     }
-    if(reportOnly)
+    if (reportOnly)
     {
-        q_snprintf(why, whySize, "off (the last start ended %.0f s in, before its first map, without a crash report: stopped "
-                                 "by the system or the player, not counted)", last.lastMs / 1000.0);
+        q_snprintf(why,
+                   whySize,
+                   "off (the last start ended %.0f s in, before its first map, without a crash report: stopped "
+                   "by the system or the player, not counted)",
+                   last.lastMs / 1000.0);
         return false;
     }
     const double shaderMs = last.shaderMs + (last.inSet ? last.lastMs - last.shaderBeganMs : 0.0);
-    if(last.inShaders)
+    if (last.inShaders)
     {
-        q_snprintf(why, whySize, "off (the last start was stopped during a shader compile, %.0f s in, in \"%s\": not counted)",
-            last.lastMs / 1000.0, last.lastStep[0] ? last.lastStep : "?");
+        q_snprintf(why,
+                   whySize,
+                   "off (the last start was stopped during a shader compile, %.0f s in, in \"%s\": not counted)",
+                   last.lastMs / 1000.0,
+                   last.lastStep[0] ? last.lastStep : "?");
         return false;
     }
-    if(shaderMs >= slowShadersMs)
+    if (shaderMs >= slowShadersMs)
     {
-        q_snprintf(why, whySize, "off (the last start was stopped before its first map after %.0f s of shader compiles: a slow "
-                                 "start, not counted)", shaderMs / 1000.0);
+        q_snprintf(why,
+                   whySize,
+                   "off (the last start was stopped before its first map after %.0f s of shader compiles: a slow "
+                   "start, not counted)",
+                   shaderMs / 1000.0);
         return false;
     }
-    if(last.lastMs - last.shadersDoneMs >= quickDeathMs)
+    if (last.lastMs - last.shadersDoneMs >= quickDeathMs)
     {
-        q_snprintf(why, whySize, "off (the last start lived %.0f s past its shaders and was stopped before its first map, "
-                                 "without a crash: not counted)", (last.lastMs - last.shadersDoneMs) / 1000.0);
+        q_snprintf(why,
+                   whySize,
+                   "off (the last start lived %.0f s past its shaders and was stopped before its first map, "
+                   "without a crash: not counted)",
+                   (last.lastMs - last.shadersDoneMs) / 1000.0);
         return false;
     }
-    q_snprintf(why, whySize, "on (automatic: the last start ended %.0f s in, before its first map, without a crash report, "
-                             "after \"%s\")", last.lastMs / 1000.0, last.lastStep[0] ? last.lastStep : "?");
+    q_snprintf(why,
+               whySize,
+               "on (automatic: the last start ended %.0f s in, before its first map, without a crash report, "
+               "after \"%s\")",
+               last.lastMs / 1000.0,
+               last.lastStep[0] ? last.lastStep : "?");
     return true;
 }
 
 const char* featureName(int feature)
 {
-    switch(feature)
+    switch (feature)
     {
-        case VR_GLSAFE_BUFFER_STORAGE: return "persistent mapped buffers (GL_ARB_buffer_storage)";
-        case VR_GLSAFE_BINDLESS: return "bindless textures (GL_ARB_bindless_texture)";
-        case VR_GLSAFE_MULTI_BIND: return "multi-bind (GL_ARB_multi_bind)";
-        case VR_GLSAFE_CLIP_CONTROL: return "clip control (reversed Z, float depth)";
-        case VR_GLSAFE_VIEWPORT_LAYER: return "layered shadow casters (gl_ViewportIndex in vertex shaders)";
-        case VR_GLSAFE_DEBUG_OUTPUT: return "GL debug output";
-        case VR_GLSAFE_MSAA: return "MSAA";
-        case VR_GLSAFE_SHADOW_ATLAS: return "the 8192 shadow atlas (4096)";
-        case VR_GLSAFE_VERTEX_ONLY: return "vertex-only depth programs (an empty fragment shader instead)";
-        default: return "?";
+        case VR_GLSAFE_BUFFER_STORAGE:
+            return "persistent mapped buffers (GL_ARB_buffer_storage)";
+        case VR_GLSAFE_BINDLESS:
+            return "bindless textures (GL_ARB_bindless_texture)";
+        case VR_GLSAFE_MULTI_BIND:
+            return "multi-bind (GL_ARB_multi_bind)";
+        case VR_GLSAFE_CLIP_CONTROL:
+            return "clip control (reversed Z, float depth)";
+        case VR_GLSAFE_VIEWPORT_LAYER:
+            return "layered shadow casters (gl_ViewportIndex in vertex shaders)";
+        case VR_GLSAFE_DEBUG_OUTPUT:
+            return "GL debug output";
+        case VR_GLSAFE_MSAA:
+            return "MSAA";
+        case VR_GLSAFE_SHADOW_ATLAS:
+            return "the 8192 shadow atlas (4096)";
+        case VR_GLSAFE_VERTEX_ONLY:
+            return "vertex-only depth programs (an empty fragment shader instead)";
+        default:
+            return "?";
     }
 }
 
@@ -331,29 +360,29 @@ const char* featureName(int feature)
 // without the GPU. The layered shadow casters (gl_ViewportIndex from a vertex shader) compiled there: kept.
 constexpr unsigned amdDefaults = VR_GLSAFE_BINDLESS;
 
-// The features off on Intel without safe mode. Vertex-only programs: an HD Graphics 630 (Windows, drivers 27.20.100.9664
-// and 31.0.101.2114) failed the world's depth pre-pass ("world depth", the world vertex shader without a fragment
-// shader) with "Out of resource error" while the same vertex shader linked with each fragment shader, and the sky
-// stencil (vertex-only, no outputs) linked: an empty fragment shader leaves none of its outputs live (gl_shaders.c,
-// GL_VertexOnlyEmptyFrag).
+// The features off on Intel without safe mode. Vertex-only programs: an HD Graphics 630 (Windows,
+// drivers 27.20.100.9664 and 31.0.101.2114) failed the world's depth pre-pass ("world depth", the world vertex shader
+// without a fragment shader) with "Out of resource error" while the same vertex shader linked with each fragment
+// shader, and the sky stencil (vertex-only, no outputs) linked: an empty fragment shader leaves none of its outputs
+// live (gl_shaders.c, GL_VertexOnlyEmptyFrag).
 constexpr unsigned intelDefaults = VR_GLSAFE_VERTEX_ONLY;
 
-// -glescompat (QUEST_OPTIMISATIONS.md, C2): the PC renderer limited to what OpenGL ES 3.2 on the Quest's Adreno has, to run and
-// measure the Quest's paths on the PC before an Android build exists. Off: the optional features ES has no form of
-// (bindless textures, multi-bind, gl_ViewportIndex from a vertex shader) and clip control (EXT_clip_control: not known
-// on the Quest's driver; checked on the device in C4), and NVIDIA's shading-rate image (vr_foveated.cpp). Kept:
+// -glescompat (QUEST_OPTIMISATIONS.md, C2): the PC renderer limited to what OpenGL ES 3.2 on the Quest's Adreno has, to
+// run and measure the Quest's paths on the PC before an Android build exists. Off: the optional features ES has no form
+// of (bindless textures, multi-bind, gl_ViewportIndex from a vertex shader) and clip control (EXT_clip_control: not
+// known on the Quest's driver; checked on the device in C4), and NVIDIA's shading-rate image (vr_foveated.cpp). Kept:
 // persistent mapped buffers (EXT_buffer_storage), MSAA, debug output (core in ES 3.2). vr_gles_report lists the rest.
-constexpr unsigned esCompatOff =
-    VR_GLSAFE_BINDLESS | VR_GLSAFE_MULTI_BIND | VR_GLSAFE_CLIP_CONTROL | VR_GLSAFE_VIEWPORT_LAYER | VR_GLSAFE_VERTEX_ONLY;
+constexpr unsigned esCompatOff = VR_GLSAFE_BINDLESS | VR_GLSAFE_MULTI_BIND | VR_GLSAFE_CLIP_CONTROL |
+                                 VR_GLSAFE_VIEWPORT_LAYER | VR_GLSAFE_VERTEX_ONLY;
 
 // -glesdebug keep:<name>,... (QVR_GLES_DEBUG): under -glescompat, these switches keep their PC form, one run each, to
-// measure what each ES form costs (QUEST_OPTIMISATIONS.md section 6b). The safe-mode features (the PC feature kept on) and
-// -glescompat's own forms (VR_GLESForm).
+// measure what each ES form costs (QUEST_OPTIMISATIONS.md section 6b). The safe-mode features (the PC feature kept on)
+// and -glescompat's own forms (VR_GLESForm).
 struct EsKeepName
 {
     const char* name;
-    unsigned feature; // VR_GLSAFE_*: back on
-    unsigned form;    // VR_GLES_FORM_*: the PC form kept
+    unsigned    feature; // VR_GLSAFE_*: back on
+    unsigned    form;    // VR_GLES_FORM_*: the PC form kept
 };
 constexpr EsKeepName esKeepNames[] = {
     {"bindless", VR_GLSAFE_BINDLESS, 0},
@@ -370,7 +399,7 @@ constexpr EsKeepName esKeepNames[] = {
 struct EsDebugName
 {
     const char* name;
-    unsigned bit;
+    unsigned    bit;
 };
 constexpr EsDebugName esDebugNames[] = {
     {"noclipcontrol", VR_GLES_DEBUG_NOCLIPCONTROL},
@@ -386,42 +415,42 @@ constexpr char esKeepPrefix[] = "keep:";
 // (applyEsKeep, under -glescompat). Unknown words are said once, with the names there are.
 struct EsDebug
 {
-    bool read = false;
-    unsigned bits = 0;
+    bool     read         = false;
+    unsigned bits         = 0;
     unsigned keepFeatures = 0; // VR_GLSAFE_*: back on
-    unsigned keepForms = 0;    // VR_GLES_FORM_*: the PC form kept
-    char kept[256]{};          // the keep:<name> entries taken, for the log
+    unsigned keepForms    = 0; // VR_GLES_FORM_*: the PC form kept
+    char     kept[256]{};      // the keep:<name> entries taken, for the log
 };
 EsDebug esDebug;
 
 void readEsDebug()
 {
-    if(esDebug.read)
+    if (esDebug.read)
     {
         return;
     }
-    esDebug.read = true;
-    const int arg = COM_CheckParm("-glesdebug");
+    esDebug.read     = true;
+    const int   arg  = COM_CheckParm("-glesdebug");
     const char* list = arg && arg + 1 < com_argc ? com_argv[arg + 1] : getenv("QVR_GLES_DEBUG");
-    if(!list || !list[0])
+    if (!list || !list[0])
     {
         return;
     }
-    for(const char* w = list; *w; w += ZA_STRCSPN(w, ",") + (w[ZA_STRCSPN(w, ",")] ? 1 : 0))
+    for (const char* w = list; *w; w += ZA_STRCSPN(w, ",") + (w[ZA_STRCSPN(w, ",")] ? 1 : 0))
     {
         const za::SizeT len = ZA_STRCSPN(w, ",");
-        if(len == 0)
+        if (len == 0)
         {
             continue;
         }
         const za::String word{w, len};
-        bool known = false;
-        if(strings::startsWith(word.cStr(), esKeepPrefix))
+        bool             known = false;
+        if (strings::startsWith(word.cStr(), esKeepPrefix))
         {
             const char* name = word.cStr() + sizeof(esKeepPrefix) - 1;
-            for(const EsKeepName& k : esKeepNames)
+            for (const EsKeepName& k : esKeepNames)
             {
-                if(!q_strcasecmp(name, k.name))
+                if (!q_strcasecmp(name, k.name))
                 {
                     esDebug.keepFeatures |= k.feature;
                     esDebug.keepForms |= k.form;
@@ -431,18 +460,19 @@ void readEsDebug()
                 }
             }
         }
-        for(const EsDebugName& d : esDebugNames)
+        for (const EsDebugName& d : esDebugNames)
         {
-            if(!q_strcasecmp(word.cStr(), d.name))
+            if (!q_strcasecmp(word.cStr(), d.name))
             {
                 esDebug.bits |= d.bit;
                 known = true;
             }
         }
-        if(!known)
+        if (!known)
         {
-            Con_Printf("-glesdebug: \"%s\" unknown (noclipcontrol, shaderset, srgbencode, structcopy, centroid, verbose, "
-                       "keep:bindless|multibind|layer|clip|glsl|foveation|views)\n",
+            Con_Printf(
+                "-glesdebug: \"%s\" unknown (noclipcontrol, shaderset, srgbencode, structcopy, centroid, verbose, "
+                "keep:bindless|multibind|layer|clip|glsl|foveation|views)\n",
                 word.cStr());
         }
     }
@@ -453,7 +483,7 @@ void readEsDebug()
 void applyEsKeep()
 {
     readEsDebug();
-    if(!esDebug.keepFeatures && !esDebug.keepForms)
+    if (!esDebug.keepFeatures && !esDebug.keepForms)
     {
         return;
     }
@@ -468,14 +498,14 @@ void applyEsKeep()
 extern "C" void VR_GLStep(const char* fmt, ...)
 {
     Step& s = glsafe.steps[glsafe.total % stepCount];
-    s.ms = nowMs();
+    s.ms    = nowMs();
     va_list args;
     va_start(args, fmt);
     q_vsnprintf(s.text, sizeof(s.text), fmt, args);
     va_end(args);
     glsafe.total++;
     qvr::startlog::glStep(s.text); // the start-up trace's heartbeat: the last GL step (vr_startlog.cpp)
-    if(glsafe.log)
+    if (glsafe.log)
     {
         char line[stepLength + 32];
         q_snprintf(line, sizeof(line), "%9.1f ms  %s\n", s.ms, s.text);
@@ -486,15 +516,15 @@ extern "C" void VR_GLStep(const char* fmt, ...)
 
 extern "C" int VR_GLRecentSteps(char* out, int outSize, int count)
 {
-    int len = 0;
-    out[0] = 0;
-    const long first = glsafe.total > count ? glsafe.total - count : 0;
+    int len           = 0;
+    out[0]            = 0;
+    const long first  = glsafe.total > count ? glsafe.total - count : 0;
     const long oldest = glsafe.total > stepCount ? glsafe.total - stepCount : 0;
-    for(long i = first > oldest ? first : oldest; i < glsafe.total && len < outSize - 1; i++)
+    for (long i = first > oldest ? first : oldest; i < glsafe.total && len < outSize - 1; i++)
     {
         const Step& s = glsafe.steps[i % stepCount];
-        const int n = q_snprintf(out + len, outSize - len, "  %9.1f ms  %.*s\n", s.ms, stepLength, s.text);
-        if(n < 0)
+        const int   n = q_snprintf(out + len, outSize - len, "  %9.1f ms  %.*s\n", s.ms, stepLength, s.text);
+        if (n < 0)
         {
             break;
         }
@@ -507,7 +537,7 @@ extern "C" int VR_GLRecentSteps(char* out, int outSize, int count)
 // from the config by then).
 extern "C" void VR_GLStartupBegin(void)
 {
-    if(glsafe.started)
+    if (glsafe.started)
     {
         return;
     }
@@ -522,45 +552,47 @@ extern "C" void VR_GLStartupBegin(void)
     const LastStart last = readLastStart(glsafe.logPath);
 
     const bool autoAllowed = !COM_CheckParm("-noglsafe") && !testRun();
-    char judged[sizeof(glsafe.why)];
+    char       judged[sizeof(glsafe.why)];
     const bool counted = judgeLastStart(last, judged, sizeof(judged), VR_Android() != 0);
-    if(COM_CheckParm("-glsafe"))
+    if (COM_CheckParm("-glsafe"))
     {
         glsafe.safe = 1;
         q_strlcpy(glsafe.why, "on (-glsafe)", sizeof(glsafe.why));
     }
-    else if(vr_glsafe.value != 0.f)
+    else if (vr_glsafe.value != 0.f)
     {
         glsafe.safe = 1;
         q_strlcpy(glsafe.why, "on (vr_glsafe 1)", sizeof(glsafe.why));
     }
-    else if(autoAllowed && counted)
+    else if (autoAllowed && counted)
     {
-        glsafe.safe = 1;
+        glsafe.safe     = 1;
         glsafe.safeAuto = true;
         q_strlcpy(glsafe.why, judged, sizeof(glsafe.why));
     }
-    else if(autoAllowed && !last.ended && last.autoSafe && !last.retry && !VR_VersionIsDev())
+    else if (autoAllowed && !last.ended && last.autoSafe && !last.retry && !VR_VersionIsDev())
     {
         // The last start ran in automatic safe mode and was stopped before its end (Task Manager, Steam's Stop, the OS
         // closing it): not counted against the full renderer (judgeLastStart), but no evidence the full renderer works
         // either: safe mode kept, as after a safe start that ended (below).
-        glsafe.safe = 1;
+        glsafe.safe     = 1;
         glsafe.safeAuto = true;
-        q_strlcpy(glsafe.why, "on (automatic, kept: the last start, in safe mode, was stopped before it ended; "
-                              "vr_glsafe_retry tries the full renderer again)",
-            sizeof(glsafe.why));
+        q_strlcpy(glsafe.why,
+                  "on (automatic, kept: the last start, in safe mode, was stopped before it ended; "
+                  "vr_glsafe_retry tries the full renderer again)",
+                  sizeof(glsafe.why));
     }
-    else if(autoAllowed && judged[0])
+    else if (autoAllowed && judged[0])
     {
         q_strlcpy(glsafe.why, judged, sizeof(glsafe.why)); // "off (...: not counted)"
     }
-    else if(autoAllowed && last.ended && last.autoSafe && !last.retry && !VR_VersionIsDev())
+    else if (autoAllowed && last.ended && last.autoSafe && !last.retry && !VR_VersionIsDev())
     {
-        glsafe.safe = 1;
+        glsafe.safe     = 1;
         glsafe.safeAuto = true;
-        q_strlcpy(glsafe.why, "on (automatic, kept: a start crashed in full mode; vr_glsafe_retry tries it again)",
-            sizeof(glsafe.why));
+        q_strlcpy(glsafe.why,
+                  "on (automatic, kept: a start crashed in full mode; vr_glsafe_retry tries it again)",
+                  sizeof(glsafe.why));
     }
     else
     {
@@ -568,20 +600,25 @@ extern "C" void VR_GLStartupBegin(void)
     }
 
     glsafe.log = fopen(glsafe.logPath, "wb");
-    if(glsafe.log)
+    if (glsafe.log)
     {
         setvbuf(glsafe.log, nullptr, _IONBF, 0);
     }
     char head[512];
-    q_snprintf(head, sizeof(head), "== Quake VR %s GL start-up log (the steps, each written before it runs)\n", VR_BuildVersion());
+    q_snprintf(head,
+               sizeof(head),
+               "== Quake VR %s GL start-up log (the steps, each written before it runs)\n",
+               VR_BuildVersion());
     writeLog(head);
     VR_GLStep("safe mode: %s", glsafe.why);
-    if(glsafe.safe)
+    if (glsafe.safe)
     {
-        Con_Printf("\x02GL safe mode %s: optional GL features off (gl_startup.log; Debug > Startup; vr_glsafe_retry, "
-                   "or delete gl_startup.log, tries the full renderer again)\n", glsafe.why + 3);
+        Con_Printf(
+            "\x02GL safe mode %s: optional GL features off (gl_startup.log; Debug > Startup; vr_glsafe_retry, "
+            "or delete gl_startup.log, tries the full renderer again)\n",
+            glsafe.why + 3);
     }
-    else if(ZA_STRCMP(glsafe.why, "off") != 0)
+    else if (ZA_STRCMP(glsafe.why, "off") != 0)
     {
         Con_Printf("GL safe mode %s\n", glsafe.why); // (a stopped start that was not counted: said)
     }
@@ -592,43 +629,47 @@ extern "C" void VR_GLStartupVendor(const char* vendor, const char* renderer, con
 {
     // Tests: "-glfakevendor <vendor>" (e.g. "ATI Technologies Inc."): the workarounds of a GPU we lack.
     const int fake = COM_CheckParm("-glfakevendor");
-    if(fake && fake < com_argc - 1)
+    if (fake && fake < com_argc - 1)
     {
         vendor = com_argv[fake + 1];
         VR_GLStep("vendor taken as '%s' (-glfakevendor)", vendor);
     }
-    VR_GLStep("GL_VENDOR %s; GL_RENDERER %s; GL_VERSION %s", vendor ? vendor : "?", renderer ? renderer : "?",
-        version ? version : "?");
-    const bool amd = (vendor && (ZA_STRSTR(vendor, "ATI") || ZA_STRSTR(vendor, "AMD"))) ||
-                     (renderer && (ZA_STRSTR(renderer, "Radeon") || ZA_STRSTR(renderer, "AMD")));
+    VR_GLStep("GL_VENDOR %s; GL_RENDERER %s; GL_VERSION %s",
+              vendor ? vendor : "?",
+              renderer ? renderer : "?",
+              version ? version : "?");
+    const bool amd   = (vendor && (ZA_STRSTR(vendor, "ATI") || ZA_STRSTR(vendor, "AMD"))) ||
+                       (renderer && (ZA_STRSTR(renderer, "Radeon") || ZA_STRSTR(renderer, "AMD")));
     const bool intel = (vendor && (ZA_STRSTR(vendor, "Intel") || ZA_STRSTR(vendor, "INTEL"))) ||
                        (renderer && ZA_STRSTR(renderer, "Intel"));
     glsafe.vendorOff = vr_gl_workarounds.value == 0.f ? 0u : amd ? amdDefaults : intel ? intelDefaults : 0u;
-    if(glsafe.vendorOff)
+    if (glsafe.vendorOff)
     {
-        VR_GLStep("vendor workarounds (%s; vr_gl_workarounds 1): %s off", amd ? "AMD" : "Intel",
-            featureName(amd ? VR_GLSAFE_BINDLESS : VR_GLSAFE_VERTEX_ONLY));
+        VR_GLStep("vendor workarounds (%s; vr_gl_workarounds 1): %s off",
+                  amd ? "AMD" : "Intel",
+                  featureName(amd ? VR_GLSAFE_BINDLESS : VR_GLSAFE_VERTEX_ONLY));
     }
 #ifdef __ANDROID__
     constexpr bool esContext = true; // (Android: always an OpenGL ES 3.2 context, gl_vidsdl.c)
 #else
     constexpr bool esContext = false;
 #endif
-    if(esContext || COM_CheckParm("-glescompat") || getenv("QVR_GLES_COMPAT")) // (the variable: bench.sh runs, which take no arguments)
+    if (esContext || COM_CheckParm("-glescompat") ||
+        getenv("QVR_GLES_COMPAT")) // (the variable: bench.sh runs, which take no arguments)
     {
         glsafe.esCompat = true;
         glsafe.vendorOff |= esCompatOff;
         // -glesclipcontrol (QVR_GLES_CLIP_CONTROL=1): as an ES driver with EXT_clip_control (the Quest's: [?], C4),
         // which the shadows, reflections and portals need (without it they are off).
         // Android: kept unless -glesdebug noclipcontrol (the driver's EXT_clip_control, gl_vidsdl.c; the Quest 3 has it: C4c).
-        if(COM_CheckParm("-glesclipcontrol") || getenv("QVR_GLES_CLIP_CONTROL") ||
-           (esContext && !VR_GLESDebug(VR_GLES_DEBUG_NOCLIPCONTROL)))
+        if (COM_CheckParm("-glesclipcontrol") || getenv("QVR_GLES_CLIP_CONTROL") ||
+            (esContext && !VR_GLESDebug(VR_GLES_DEBUG_NOCLIPCONTROL)))
         {
             glsafe.vendorOff &= ~static_cast<unsigned>(VR_GLSAFE_CLIP_CONTROL);
         }
         // -glesnoext (QVR_GLES_NOEXT=1): as an ES driver without the optional extensions that have a fallback
         // (NV_shader_noperspective_interpolation: the w-multiplied form, VR_GLShaderSource), to test the fallbacks.
-        if(COM_CheckParm("-glesnoext") || getenv("QVR_GLES_NOEXT"))
+        if (COM_CheckParm("-glesnoext") || getenv("QVR_GLES_NOEXT"))
         {
             glsafe.esNoExt = true;
             VR_GLStep("GLES compat: optional extensions treated as absent (-glesnoext)");
@@ -637,7 +678,7 @@ extern "C" void VR_GLStartupVendor(const char* vendor, const char* renderer, con
         applyEsKeep();
         VR_GLStep("GLES compat (-glescompat): the features OpenGL ES 3.2 lacks off");
         Con_Printf("GLES compat (-glescompat): the features OpenGL ES 3.2 lacks off (vr_gles_report)%s\n",
-            glsafe.vendorOff & VR_GLSAFE_CLIP_CONTROL ? "" : "; clip control kept (-glesclipcontrol: EXT_clip_control)");
+                   glsafe.vendorOff & VR_GLSAFE_CLIP_CONTROL ? "" : "; clip control kept (-glesclipcontrol: EXT_clip_control)");
     }
 }
 
@@ -670,73 +711,73 @@ extern "C" int VR_GLESDefineChanged(void)
 // The lite form's bits the settings give, ES or not (VR_GLESWorldLite: the PC's share of them, vr_gl_pc_forms).
 static int worldLiteBits(void)
 {
-    if(vr_gl_world_lite.value <= 0.f)
+    if (vr_gl_world_lite.value <= 0.f)
     {
         return 0;
     }
     int lite = 0;
-    if(vr_parallax.value == 0.f || vr_normalmaps.value == 0.f)
+    if (vr_parallax.value == 0.f || vr_normalmaps.value == 0.f)
     {
         lite |= 1;
     }
-    if(vr_decal_carve.value == 0.f)
+    if (vr_decal_carve.value == 0.f)
     {
         lite |= 2;
     }
-    if(vr_gl_mediump.value != 0.f)
+    if (vr_gl_mediump.value != 0.f)
     {
         lite |= 1 << 29; // qworld: colours and light terms at medium precision (gl_shaders.c QVR_MP; the PC's mask never keeps it)
     }
-    if(vr_gl_alias_lite.value != 0.f)
+    if (vr_gl_alias_lite.value != 0.f)
     {
         lite |= 256; // C4j: the models' programs take bits 1 and 32 (gl_shaders.c GL_AliasLiteDefines)
     }
-    if(vr_gl_alias_plain.value != 0.f)
+    if (vr_gl_alias_plain.value != 0.f)
     {
         // C4k: the models' plain form, its features from bit 9 (gl_shaders.c GL_AliasPlainDefines; vr_render.cpp
         // VR_AliasPlainNeeds)
         lite |= (static_cast<int>(vr_gl_alias_plain_mask.value) & 1023) << 9;
         // (C5f's bit 29, your body's own flat-lit form, gone in C5h: the usual form skips the loop, r_alias.c)
         // qtune: the plain, gore and skin forms' variants (gl_shaders.c GL_AliasFormVariants): bit 29 without the
-        // fullbright read (a batch whose skins have none), bit 30 without the dynamic lights' loop (a batch whose lights
-        // are all added flat on the CPU: your body and, with vr_gl_alias_flat, the gore; Quake's lights only)
-        if(vr_gl_alias_nofb.value != 0.f)
+        // fullbright read (a batch whose skins have none), bit 30 without the dynamic lights' loop (a batch whose
+        // lights are all added flat on the CPU: your body and, with vr_gl_alias_flat, the gore; Quake's lights only)
+        if (vr_gl_alias_nofb.value != 0.f)
         {
             lite |= 1 << 29;
         }
-        if(vr_gl_alias_flat.value != 0.f && (vr_gl_quake_dlights.value != 0.f || vr_gl_alias_body.value >= 2.f))
+        if (vr_gl_alias_flat.value != 0.f && (vr_gl_quake_dlights.value != 0.f || vr_gl_alias_body.value >= 2.f))
         {
             lite |= 1 << 30;
         }
     }
-    if(vr_gl_world_lite.value < 2.f)
+    if (vr_gl_world_lite.value < 2.f)
     {
         return lite;
     }
-    // C4i (QUEST_OPTIMISATIONS.md 6p): the other switches off in the Quest preset or his settings, each a uniform the shader
-    // tests (gl_shaders.h QVR_WORLD_FS_LITE): 4 normal maps, 8 the dynamic ambient occlusion, 16 caustics, 32 retro
-    // lighting, 64 retro textures, 128 detail textures.
+    // C4i (QUEST_OPTIMISATIONS.md 6p): the other switches off in the Quest preset or his settings, each a uniform the
+    // shader tests (gl_shaders.h QVR_WORLD_FS_LITE): 4 normal maps, 8 the dynamic ambient occlusion, 16 caustics, 32
+    // retro lighting, 64 retro textures, 128 detail textures.
     const struct
     {
         bool off;
-        int bit;
+        int  bit;
     } more[] = {
         {vr_normalmaps.value == 0.f, 4},
         {vr_ao_dynamic.value <= 0.f && vr_ao_brush.value <= 0.f, 8},
         {vr_water_caustics.value == 0.f, 16},
         {vr_retrolight.value == 0.f, 32},
-        // (64, retro textures, never: with RetroBegin compiled out Adreno's compiler (Quest 3, driver 0837) can read every
-        // world texture at its smallest mip level, the walls flat in their average colours (C4j, QUEST_OPTIMISATIONS.md 6q). It
-        // depends on the rest of the shader: C4m's eyeshots had them textured with the lights' lite form on, flat with it
-        // off (6t), so it is no safe cut (-0.8 ms in a fight, -0.4 at the start). vr_gles_define
-        // QVR_LITE_NORETRO, QVR_ALITE_NORETRO (the models') still try it.)
+        // (64, retro textures, never: with RetroBegin compiled out Adreno's compiler (Quest 3, driver 0837) can read
+        // every world texture at its smallest mip level, the walls flat in their average colours (C4j,
+        // QUEST_OPTIMISATIONS.md 6q). It depends on the rest of the shader: C4m's eyeshots had them textured with the
+        // lights' lite form on, flat with it off (6t), so it is no safe cut (-0.8 ms in a fight, -0.4 at the start).
+        // vr_gles_define QVR_LITE_NORETRO, QVR_ALITE_NORETRO (the models') still try it.)
         {vr_detail.value == 0.f, 128},
     };
-    for(const auto& m : more)
+    for (const auto& m : more)
     {
         lite |= m.off ? m.bit : 0;
     }
-    if(vr_gl_lights_plain.value != 0.f && vr_shadow_dlights.value <= 0.f && vr_shadow_maplights.value <= 0.f &&
+    if (vr_gl_lights_plain.value != 0.f && vr_shadow_dlights.value <= 0.f && vr_shadow_maplights.value <= 0.f &&
         (vr_portals.value <= 0.f || vr_teleporters.value <= 0.f))
     {
         // C4p (QUEST_OPTIMISATIONS.md 6w): every light plain (no shadows, portal lights, DarkPlaces falloff): the world's lights'
@@ -745,12 +786,12 @@ static int worldLiteBits(void)
         // C4q (6x): DarkPlaces' falloff in the plain loops (vr_dlight_falloff 1, the Quest preset's: the bit was never set
         // there before), and the models' loop the same (vr_glsl_alias.h ModelDynamicLights; QVR_PROBE_NOAPLAIN undoes it).
         lite |= 1 << 26;
-        if(vr_rig_lights_world.value == 0.f)
+        if (vr_rig_lights_world.value == 0.f)
         {
             lite |= 1 << 27; // C4v: the rig's small lights skipped by the world's plain loop (QVR_LITE_RIGNOWORLD)
         }
     }
-    if(vr_gl_lights_lite.value != 0.f)
+    if (vr_gl_lights_lite.value != 0.f)
     {
         // C4l (QUEST_OPTIMISATIONS.md 6s; off by default since C4m, 6t: measured in one launch it cost 0.6 ms of a fight, its
         // parts' gains below were launch-to-launch variance): the dynamic lights' code the settings leave unused, out of
@@ -759,30 +800,30 @@ static int worldLiteBits(void)
         // (vr_dlight_falloff 0; the models' loop too), 1 << 21 the shadow filter's kernel as a constant (vr_shadow_filter
         // in bits 22-23), with retro lighting off (its hard shadows pick their own), 1 << 24 the portal lights' path
         // (vr_portals 0), 1 << 25 one shadow filter's code for spot and point lights: gl_shaders.c GL_LightsLiteDefines.
-        if(vr_shadow_maplights.value <= 0.f)
+        if (vr_shadow_maplights.value <= 0.f)
         {
             lite |= 1 << 19;
         }
-        if(vr_dlight_falloff.value == 0.f)
+        if (vr_dlight_falloff.value == 0.f)
         {
             lite |= 1 << 20;
         }
-        if(vr_portals.value <= 0.f || vr_teleporters.value <= 0.f)
+        if (vr_portals.value <= 0.f || vr_teleporters.value <= 0.f)
         {
             lite |= 1 << 24; // the portal lights' path (vr_portals.cpp lightGates makes none): 0 in C4m's one launch
         }
         lite |= 1 << 25; // a spot's and a point light's shadow map read by one filter's code (the same picture): -0.3 ms (C4m)
-        if(lite & 32)
+        if (lite & 32)
         {
             const int filter = static_cast<int>(vr_shadow_filter.value);
             lite |= (1 << 21) | ((filter < 0 ? 0 : filter > 3 ? 3 : filter) << 22);
         }
     }
-    if(vr_gl_alias_vlight.value != 0.f && (lite & (1 << 26)) != 0 && (lite & 8) != 0)
+    if (vr_gl_alias_vlight.value != 0.f && (lite & (1 << 26)) != 0 && (lite & 8) != 0)
     {
-        // C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (gl_shaders.c GL_AliasPlainDefines:
-        // QVR_APLAIN_VLIGHT): only with every light plain and no dynamic occlusion, which they leave out (retro lighting keeps
-        // its levels, not its blocks)
+        // C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (gl_shaders.c
+        // GL_AliasPlainDefines: QVR_APLAIN_VLIGHT): only with every light plain and no dynamic occlusion, which they
+        // leave out (retro lighting keeps its levels, not its blocks)
         lite |= 1 << 28;
     }
     return lite;
@@ -793,7 +834,7 @@ static int worldLiteBits(void)
 // and its split by surface; the lite world's dead features compiled out. Under the ES profile: every one (as before).
 extern "C" int VR_GLLiteForms(int part)
 {
-    if(VR_GLESForm(VR_GLES_FORM_GLSL))
+    if (VR_GLESForm(VR_GLES_FORM_GLSL))
     {
         return 1;
     }
@@ -802,20 +843,21 @@ extern "C" int VR_GLLiteForms(int part)
 
 extern "C" int VR_GLESWorldLite(void)
 {
-    if(VR_GLESForm(VR_GLES_FORM_GLSL))
+    if (VR_GLESForm(VR_GLES_FORM_GLSL))
     {
         return worldLiteBits();
     }
     int keep = 0; // the PC: only the parts vr_gl_pc_forms takes (the lights' lite form and the vertex-lit probe never)
-    if(VR_GLLiteForms(VR_GL_PCFORM_MODELS))
+    if (VR_GLLiteForms(VR_GL_PCFORM_MODELS))
     {
-        keep |= 256 | (1023 << 9); // the models' lite and plain forms (gl_shaders.c GL_AliasLiteDefines, GL_AliasPlainDefines)
+        keep |= 256 |
+                (1023 << 9); // the models' lite and plain forms (gl_shaders.c GL_AliasLiteDefines, GL_AliasPlainDefines)
     }
-    if(VR_GLLiteForms(VR_GL_PCFORM_PLAINLIGHTS))
+    if (VR_GLLiteForms(VR_GL_PCFORM_PLAINLIGHTS))
     {
         keep |= (1 << 26) | (1 << 27);
     }
-    if(VR_GLLiteForms(VR_GL_PCFORM_LITEWORLD))
+    if (VR_GLLiteForms(VR_GL_PCFORM_LITEWORLD))
     {
         keep |= 1 | 2 | 4 | 8 | 16 | 32 | 128;
     }
@@ -825,7 +867,7 @@ extern "C" int VR_GLESWorldLite(void)
 
 namespace
 {
-using DrawElementsIndirectFn = void(APIENTRY*)(GLenum, GLenum, const void*);
+using DrawElementsIndirectFn                  = void(APIENTRY*)(GLenum, GLenum, const void*);
 DrawElementsIndirectFn esDrawElementsIndirect = nullptr; // (the driver's, under -glescompat)
 
 // glMultiDrawElementsIndirect as ES has it (EXT_multi_draw_indirect is not in ES 3.2, the Quest's: [?]): one
@@ -834,7 +876,7 @@ DrawElementsIndirectFn esDrawElementsIndirect = nullptr; // (the driver's, under
 void APIENTRY esMultiDrawElementsIndirect(GLenum mode, GLenum type, const void* indirect, GLsizei count, GLsizei stride)
 {
     const za::UIntPtrT step = stride ? static_cast<za::UIntPtrT>(stride) : 5u * sizeof(GLuint);
-    for(GLsizei i = 0; i < count; i++)
+    for (GLsizei i = 0; i < count; i++)
     {
         esDrawElementsIndirect(mode, type, reinterpret_cast<const void*>(reinterpret_cast<za::UIntPtrT>(indirect) + i * step));
     }
@@ -844,11 +886,11 @@ void APIENTRY esMultiDrawElementsIndirect(GLenum mode, GLenum type, const void* 
 // GL_Init, the functions loaded: under -glescompat the GL calls ES lacks replaced by their ES forms.
 extern "C" void VR_GLESInstallForms(void)
 {
-    if(!glsafe.esCompat)
+    if (!glsafe.esCompat)
     {
         return;
     }
-    esDrawElementsIndirect = GL_DrawElementsIndirectFunc;
+    esDrawElementsIndirect             = GL_DrawElementsIndirectFunc;
     (GL_MultiDrawElementsIndirectFunc) = esMultiDrawElementsIndirect; // (the parentheses: not the counting macro)
 }
 
@@ -863,14 +905,16 @@ namespace
 // noperspective values (the light tile coordinate in the world's and the models' shaders, the retro affine texture
 // coordinate) go out times gl_Position.w and perspective-interpolated, and come in times gl_FragCoord.w (the
 // interpolated 1/w): the screen-linear interpolation, exact up to rounding.
-constexpr const char* esHeader = "#version 320 es\n"
-                                 "#ifdef GL_EXT_clip_cull_distance\n#extension GL_EXT_clip_cull_distance : enable\n#endif\n"
-                                 "#ifdef GL_NV_shader_noperspective_interpolation\n"
-                                 "#extension GL_NV_shader_noperspective_interpolation : enable\n"
-                                 "#else\n#define QVR_NOPERSP_W 1\n#endif\n";
-constexpr const char* esHeaderNoExt = "#version 320 es\n"
-                                      "#ifdef GL_EXT_clip_cull_distance\n#extension GL_EXT_clip_cull_distance : enable\n#endif\n"
-                                      "#define QVR_NOPERSP_W 1\n";
+constexpr const char* esHeader =
+    "#version 320 es\n"
+    "#ifdef GL_EXT_clip_cull_distance\n#extension GL_EXT_clip_cull_distance : enable\n#endif\n"
+    "#ifdef GL_NV_shader_noperspective_interpolation\n"
+    "#extension GL_NV_shader_noperspective_interpolation : enable\n"
+    "#else\n#define QVR_NOPERSP_W 1\n#endif\n";
+constexpr const char* esHeaderNoExt =
+    "#version 320 es\n"
+    "#ifdef GL_EXT_clip_cull_distance\n#extension GL_EXT_clip_cull_distance : enable\n#endif\n"
+    "#define QVR_NOPERSP_W 1\n";
 
 constexpr const char* esPrecisions =
     "precision highp float; precision highp int;\n"
@@ -889,7 +933,7 @@ constexpr const char* esPrecisions =
 // The offset of the line after the one at i (a directive's "\" continuations followed).
 [[nodiscard]] za::SizeT nextLine(const char* s, za::SizeT i)
 {
-    while(s[i] && s[i] != '\n')
+    while (s[i] && s[i] != '\n')
     {
         i += s[i] == '\\' && s[i + 1] == '\n' ? 2 : 1;
     }
@@ -901,34 +945,34 @@ constexpr const char* esPrecisions =
 // hides them).
 [[nodiscard]] za::SizeT codeStart(const char* s)
 {
-    za::SizeT i = 0;
+    za::SizeT i       = 0;
     za::SizeT outerIf = 0;
-    int depth = 0;
-    while(s[i])
+    int       depth   = 0;
+    while (s[i])
     {
         za::SizeT j = i;
-        while(s[j] == ' ' || s[j] == '\t' || s[j] == '\r')
+        while (s[j] == ' ' || s[j] == '\t' || s[j] == '\r')
         {
             j++;
         }
-        if(s[j] == '#')
+        if (s[j] == '#')
         {
             j++;
-            while(s[j] == ' ' || s[j] == '\t')
+            while (s[j] == ' ' || s[j] == '\t')
             {
                 j++;
             }
-            if(strings::startsWith(s + j, "if"))
+            if (strings::startsWith(s + j, "if"))
             {
                 outerIf = depth == 0 ? i : outerIf;
                 depth++;
             }
-            else if(strings::startsWith(s + j, "endif") && depth > 0)
+            else if (strings::startsWith(s + j, "endif") && depth > 0)
             {
                 depth--;
             }
         }
-        else if(s[j] && s[j] != '\n' && !(s[j] == '/' && s[j + 1] == '/'))
+        else if (s[j] && s[j] != '\n' && !(s[j] == '/' && s[j + 1] == '/'))
         {
             return depth > 0 ? outerIf : i;
         }
@@ -949,7 +993,7 @@ constexpr const char* esPrecisions =
 
 [[nodiscard]] za::SizeT skipBlanks(const char* s, za::SizeT i)
 {
-    while(s[i] == ' ' || s[i] == '\t')
+    while (s[i] == ' ' || s[i] == '\t')
     {
         i++;
     }
@@ -958,7 +1002,7 @@ constexpr const char* esPrecisions =
 
 [[nodiscard]] za::SizeT identEnd(const char* s, za::SizeT i)
 {
-    while(isIdent(s[i]))
+    while (isIdent(s[i]))
     {
         i++;
     }
@@ -967,10 +1011,10 @@ constexpr const char* esPrecisions =
 
 struct GlslStruct
 {
-    const char* name = nullptr;
-    za::SizeT nameLen = 0;
-    const char* body = nullptr; // between its braces
-    za::SizeT bodyLen = 0;
+    const char* name    = nullptr;
+    za::SizeT   nameLen = 0;
+    const char* body    = nullptr; // between its braces
+    za::SizeT   bodyLen = 0;
 };
 constexpr int maxGlslStructs = 32;
 
@@ -978,18 +1022,18 @@ constexpr int maxGlslStructs = 32;
 [[nodiscard]] int findStructs(const char* s, GlslStruct* out)
 {
     int n = 0;
-    for(za::SizeT i = 0; s[i] && n < maxGlslStructs; i = nextLine(s, i))
+    for (za::SizeT i = 0; s[i] && n < maxGlslStructs; i = nextLine(s, i))
     {
         za::SizeT j = skipBlanks(s, i);
-        if(!strings::startsWith(s + j, "struct") || isIdent(s[j + 6]))
+        if (!strings::startsWith(s + j, "struct") || isIdent(s[j + 6]))
         {
             continue;
         }
-        j = skipBlanks(s, j + 6);
+        j                       = skipBlanks(s, j + 6);
         const za::SizeT nameEnd = identEnd(s, j);
-        const char* open = ZA_STRCHR(s + nameEnd, '{');
-        const char* close = open ? ZA_STRCHR(open, '}') : nullptr;
-        if(nameEnd == j || !close || ZA_STRCSPN(s + nameEnd, ";{") != static_cast<za::SizeT>(open - (s + nameEnd)))
+        const char*     open    = ZA_STRCHR(s + nameEnd, '{');
+        const char*     close   = open ? ZA_STRCHR(open, '}') : nullptr;
+        if (nameEnd == j || !close || ZA_STRCSPN(s + nameEnd, ";{") != static_cast<za::SizeT>(open - (s + nameEnd)))
         {
             continue;
         }
@@ -1002,21 +1046,21 @@ constexpr int maxGlslStructs = 32;
 void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String& v, const za::String& src)
 {
     const za::String body{st.body, static_cast<za::SizeT>(st.bodyLen)};
-    const char* b = body.cStr();
-    for(za::SizeT i = 0; b[i]; i = nextLine(b, i))
+    const char*      b = body.cStr();
+    for (za::SizeT i = 0; b[i]; i = nextLine(b, i))
     {
         const za::SizeT lineEnd = i + ZA_STRCSPN(b + i, "\n");
-        za::SizeT end = i;
-        while(end < lineEnd && !(b[end] == '/' && b[end + 1] == '/'))
+        za::SizeT       end     = i;
+        while (end < lineEnd && !(b[end] == '/' && b[end + 1] == '/'))
         {
             end++;
         }
         za::SizeT j = skipBlanks(b, i);
-        if(j >= end)
+        if (j >= end)
         {
             continue;
         }
-        if(b[j] == '#')
+        if (b[j] == '#')
         {
             out += "\n";
             out += za::String{b + j, static_cast<za::SizeT>(end - j)};
@@ -1024,25 +1068,25 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
             continue;
         }
         j = skipBlanks(b, identEnd(b, j)); // (the type)
-        while(j < end && isIdent(b[j]))
+        while (j < end && isIdent(b[j]))
         {
-            const za::SizeT nameEnd = identEnd(b, j);
+            const za::SizeT  nameEnd = identEnd(b, j);
             const za::String name{b + j, static_cast<za::SizeT>(nameEnd - j)};
-            za::SizeT k = skipBlanks(b, nameEnd);
-            if(b[k] == '[')
+            za::SizeT        k = skipBlanks(b, nameEnd);
+            if (b[k] == '[')
             {
-                const za::SizeT sizeEnd = k + ZA_STRCSPN(b + k, "]");
+                const za::SizeT  sizeEnd = k + ZA_STRCSPN(b + k, "]");
                 const za::String size{b + k + 1, static_cast<za::SizeT>(sizeEnd - k - 1)};
                 // A literal size: element by element, unrolled (C4e: a loop's index into the local struct's array made
                 // Adreno keep the whole struct in scratch memory, every pixel of the world's light loop paying for
                 // it: 270 ms a frame on the Quest 3); else a loop
-                const char* sz = size.cStr();
-                const int literal = sz[ZA_STRSPN(sz, "0123456789")] == '\0' ? atoi(sz) : 0;
-                for(int e = 0; e < (literal > 0 && literal <= 16 ? literal : 0); e++)
+                const char* sz      = size.cStr();
+                const int   literal = sz[ZA_STRSPN(sz, "0123456789")] == '\0' ? atoi(sz) : 0;
+                for (int e = 0; e < (literal > 0 && literal <= 16 ? literal : 0); e++)
                 {
                     out += va(" %s.%s[%d] = %s.%s[%d];", v.cStr(), name.cStr(), e, src.cStr(), name.cStr(), e);
                 }
-                if(literal <= 0 || literal > 16)
+                if (literal <= 0 || literal > 16)
                 {
                     out += " for (int qvr_k = 0; qvr_k < ";
                     out += size;
@@ -1079,35 +1123,35 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
 [[nodiscard]] za::String expandStructCopies(const char* s)
 {
     GlslStruct structs[maxGlslStructs];
-    const int count = findStructs(s, structs);
+    const int  count = findStructs(s, structs);
     za::String out;
-    za::SizeT copied = 0; // s up to here is in out
-    for(za::SizeT i = 0; count > 0 && s[i]; i = nextLine(s, i))
+    za::SizeT  copied = 0; // s up to here is in out
+    for (za::SizeT i = 0; count > 0 && s[i]; i = nextLine(s, i))
     {
-        const za::SizeT t = skipBlanks(s, i);
-        const za::SizeT typeEnd = identEnd(s, t);
-        const GlslStruct* st = nullptr;
-        for(int k = 0; k < count && typeEnd > t; k++)
+        const za::SizeT   t       = skipBlanks(s, i);
+        const za::SizeT   typeEnd = identEnd(s, t);
+        const GlslStruct* st      = nullptr;
+        for (int k = 0; k < count && typeEnd > t; k++)
         {
-            if(structs[k].nameLen == typeEnd - t && ZA_MEMCMP(structs[k].name, s + t, typeEnd - t) == 0)
+            if (structs[k].nameLen == typeEnd - t && ZA_MEMCMP(structs[k].name, s + t, typeEnd - t) == 0)
             {
                 st = &structs[k];
             }
         }
-        if(!st)
+        if (!st)
         {
             continue;
         }
-        const za::SizeT v = skipBlanks(s, typeEnd);
+        const za::SizeT v    = skipBlanks(s, typeEnd);
         const za::SizeT vEnd = identEnd(s, v);
-        za::SizeT at = skipBlanks(s, vEnd);
-        if(vEnd == v || s[at] != '=')
+        za::SizeT       at   = skipBlanks(s, vEnd);
+        if (vEnd == v || s[at] != '=')
         {
             continue;
         }
         const za::SizeT from = skipBlanks(s, at + 1);
-        at = identEnd(s, from);
-        if(at == from || s[at] != '[')
+        at                   = identEnd(s, from);
+        if (at == from || s[at] != '[')
         {
             continue;
         }
@@ -1116,9 +1160,9 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
         {
             depth += s[at] == '[' ? 1 : s[at] == ']' ? -1 : 0;
             at++;
-        } while(s[at] && s[at] != '\n' && depth > 0);
+        } while (s[at] && s[at] != '\n' && depth > 0);
         const za::SizeT semi = skipBlanks(s, at);
-        if(depth != 0 || s[semi] != ';')
+        if (depth != 0 || s[semi] != ';')
         {
             continue;
         }
@@ -1140,16 +1184,16 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
 // and centre sampling are the same; with it, a lightmap can bleed a little at a polygon's edge.
 [[nodiscard]] za::String dropCentroid(const char* s)
 {
-    constexpr const char word[] = "centroid";
-    constexpr za::SizeT wordLen = sizeof(word) - 1;
-    za::String out;
-    za::SizeT copied = 0;
-    for(const char* p = ZA_STRSTR(s, word); p; p = ZA_STRSTR(p + wordLen, word))
+    constexpr const char word[]  = "centroid";
+    constexpr za::SizeT  wordLen = sizeof(word) - 1;
+    za::String           out;
+    za::SizeT            copied = 0;
+    for (const char* p = ZA_STRSTR(s, word); p; p = ZA_STRSTR(p + wordLen, word))
     {
-        const za::SizeT at = static_cast<za::SizeT>(p - s);
-        const bool startsWord = at == 0 || !(isalnum(static_cast<unsigned char>(s[at - 1])) || s[at - 1] == '_');
-        const char after = s[at + wordLen];
-        if(!startsWord || !(after == ' ' || after == '\t'))
+        const za::SizeT at         = static_cast<za::SizeT>(p - s);
+        const bool      startsWord = at == 0 || !(isalnum(static_cast<unsigned char>(s[at - 1])) || s[at - 1] == '_');
+        const char      after      = s[at + wordLen];
+        if (!startsWord || !(after == ' ' || after == '\t'))
         {
             continue;
         }
@@ -1163,27 +1207,31 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
 [[nodiscard]] za::String esShaderText(int count, const char* const* strings)
 {
     za::String whole;
-    for(int k = 0; k < count; k++)
+    for (int k = 0; k < count; k++)
     {
         whole += strings[k];
     }
-    if(!VR_GLESDebug(VR_GLES_DEBUG_CENTROID)) // (-glesdebug centroid: kept, as the PC's: a driver update's check)
+    if (!VR_GLESDebug(VR_GLES_DEBUG_CENTROID)) // (-glesdebug centroid: kept, as the PC's: a driver update's check)
     {
         whole = dropCentroid(whole.cStr());
     }
-    const za::String joined = VR_GLESDebug(VR_GLES_DEBUG_STRUCTCOPY) ? whole : expandStructCopies(whole.cStr()); // (-glesdebug structcopy: the copies left whole, as the PC's)
-    const char* s = joined.cStr();
-    const za::SizeT body = strings::startsWith(s, "#version") ? nextLine(s, 0) : 0;
-    const za::SizeT code = body + codeStart(s + body);
-    za::String es{glsafe.esNoExt ? esHeaderNoExt : esHeader};
+    const za::String joined = VR_GLESDebug(VR_GLES_DEBUG_STRUCTCOPY)
+                                  ? whole
+                                  : expandStructCopies(
+                                        whole.cStr()); // (-glesdebug structcopy: the copies left whole, as the PC's)
+    const char*      s      = joined.cStr();
+    const za::SizeT  body   = strings::startsWith(s, "#version") ? nextLine(s, 0) : 0;
+    const za::SizeT  code   = body + codeStart(s + body);
+    za::String       es{glsafe.esNoExt ? esHeaderNoExt : esHeader};
     // vr_gles_define A,B,...: "#define A 1" (and B ...) in every ES shader's header: the shaders' QVR_PROBE_* switches
-    // (gl_shaders.h; QUEST_OPTIMISATIONS.md 6j: the world and model programs split on a device; C4m: set in a session, the
-    // shaders are made again when it changes: GL_WorldLiteCheck; at launch: +vr_gles_define A,B)
-    const auto addDefines = [&es](const char* list) {
-        for(const char* d = list; *d; d += ZA_STRCSPN(d, ",") + (d[ZA_STRCSPN(d, ",")] ? 1 : 0))
+    // (gl_shaders.h; QUEST_OPTIMISATIONS.md 6j: the world and model programs split on a device; C4m: set in a session,
+    // the shaders are made again when it changes: GL_WorldLiteCheck; at launch: +vr_gles_define A,B)
+    const auto addDefines = [&es](const char* list)
+    {
+        for (const char* d = list; *d; d += ZA_STRCSPN(d, ",") + (d[ZA_STRCSPN(d, ",")] ? 1 : 0))
         {
             const za::SizeT len = ZA_STRCSPN(d, ",");
-            if(len > 0)
+            if (len > 0)
             {
                 es += "#define ";
                 es += za::String{d, static_cast<za::SizeT>(len)};
@@ -1202,9 +1250,9 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
 
 extern "C" unsigned long long VR_GLShaderHash(unsigned long long h, int count, const char* const* strings)
 {
-    if(!VR_GLESForm(VR_GLES_FORM_GLSL))
+    if (!VR_GLESForm(VR_GLES_FORM_GLSL))
     {
-        for(int k = 0; k < count; k++)
+        for (int k = 0; k < count; k++)
         {
             h = VR_ProgCacheKey(h, strings[k]);
         }
@@ -1215,56 +1263,63 @@ extern "C" unsigned long long VR_GLShaderHash(unsigned long long h, int count, c
 
 extern "C" void VR_GLShaderSource(unsigned int shader, int count, const char* const* strings)
 {
-    if(!VR_GLESForm(VR_GLES_FORM_GLSL))
+    if (!VR_GLESForm(VR_GLES_FORM_GLSL))
     {
         GL_ShaderSourceFunc(shader, count, strings, nullptr);
         return;
     }
-    const za::String es = esShaderText(count, strings);
-    const char* text = es.cStr();
+    const za::String es   = esShaderText(count, strings);
+    const char*      text = es.cStr();
     GL_ShaderSourceFunc(shader, 1, &text, nullptr);
-    if(VR_GLESDebug(VR_GLES_DEBUG_VERBOSE)) // (a check run: each error with its source line; the compile waited for)
+    if (VR_GLESDebug(VR_GLES_DEBUG_VERBOSE)) // (a check run: each error with its source line; the compile waited for)
     {
         GL_CompileShaderFunc(shader);
         GLint ok = 0;
         GL_GetShaderivFunc(shader, GL_COMPILE_STATUS, &ok);
-        if(ok)
+        if (ok)
         {
             return;
         }
         char log[4096];
         log[0] = 0;
         GL_GetShaderInfoLogFunc(shader, sizeof(log), nullptr, log);
-        for(const char* l = log; *l; l += ZA_STRCSPN(l, "\n") + (l[ZA_STRCSPN(l, "\n")] ? 1 : 0))
+        for (const char* l = log; *l; l += ZA_STRCSPN(l, "\n") + (l[ZA_STRCSPN(l, "\n")] ? 1 : 0))
         {
             int line = 0;
-            if((sscanf(l, "0(%d)", &line) != 1 && sscanf(l, "ERROR: 0:%d:", &line) != 1) || line < 1) // (NVIDIA's, Adreno's)
+            if ((sscanf(l, "0(%d)", &line) != 1 && sscanf(l, "ERROR: 0:%d:", &line) != 1) || line < 1) // (NVIDIA's, Adreno's)
             {
                 continue;
             }
             za::SizeT at = 0;
-            for(int k = 1; k < line && text[at]; k++)
+            for (int k = 1; k < line && text[at]; k++)
             {
                 at += ZA_STRCSPN(text + at, "\n") + (text[at + ZA_STRCSPN(text + at, "\n")] ? 1 : 0);
             }
-            Con_Printf("GLES src: %.*s | %.*s\n", static_cast<int>(ZA_STRCSPN(l, "\n")), l,
-                static_cast<int>(ZA_STRCSPN(text + at, "\n")), text + at);
+            Con_Printf("GLES src: %.*s | %.*s\n",
+                       static_cast<int>(ZA_STRCSPN(l, "\n")),
+                       l,
+                       static_cast<int>(ZA_STRCSPN(text + at, "\n")),
+                       text + at);
         }
     }
 }
 
 extern "C" unsigned VR_GLESImageFormat(unsigned format)
 {
-    if(!VR_GLESForm(VR_GLES_FORM_GLSL)) // (the GLSL declares the image formats by GL_ES: the two go together)
+    if (!VR_GLESForm(VR_GLES_FORM_GLSL)) // (the GLSL declares the image formats by GL_ES: the two go together)
     {
         return format;
     }
-    switch(format)
+    switch (format)
     {
-        case GL_RG32UI: return GL_RGBA32UI;
-        case GL_R8UI: return GL_R32UI;
-        case GL_R8: return GL_RGBA8;
-        default: return format;
+        case GL_RG32UI:
+            return GL_RGBA32UI;
+        case GL_R8UI:
+            return GL_R32UI;
+        case GL_R8:
+            return GL_RGBA8;
+        default:
+            return format;
     }
 }
 
@@ -1273,7 +1328,7 @@ extern "C" void VR_GLPolygonMode(unsigned mode)
 #ifdef __ANDROID__
     (void)mode; // (no glPolygonMode in OpenGL ES: the wireframe views draw filled)
 #else
-    if(!glsafe.esCompat)
+    if (!glsafe.esCompat)
     {
         glPolygonMode(GL_FRONT_AND_BACK, mode);
     }
@@ -1282,12 +1337,12 @@ extern "C" void VR_GLPolygonMode(unsigned mode)
 
 extern "C" int VR_GLESShaderError(const char* message)
 {
-    if(!glsafe.esCompat)
+    if (!glsafe.esCompat)
     {
         return 0;
     }
     glsafe.esShaderErrors++;
-    if(message)
+    if (message)
     {
         Con_Printf("GLES compat: shader error %d:\n%s\n", glsafe.esShaderErrors, message);
     }
@@ -1307,19 +1362,21 @@ bool safeKeeps(int feature)
 
 extern "C" int VR_GLSafeOff(int feature)
 {
-    if(glsafe.safe && safeKeeps(feature) && !glsafe.keptBuffersLogged)
+    if (glsafe.safe && safeKeeps(feature) && !glsafe.keptBuffersLogged)
     {
         glsafe.keptBuffersLogged = true;
         VR_GLStep("safe mode: %s kept (OpenGL ES: every upload would wait on the GPU)", featureName(feature));
-        Con_SafePrintf("GL safe mode: %s kept (OpenGL ES: without them every upload waits on the GPU)\n", featureName(feature));
+        Con_SafePrintf("GL safe mode: %s kept (OpenGL ES: without them every upload waits on the GPU)\n",
+                       featureName(feature));
     }
     const bool off = (glsafe.safe && !safeKeeps(feature)) || (glsafe.vendorOff & static_cast<unsigned>(feature));
-    if(off && !(glsafe.logged & static_cast<unsigned>(feature)))
+    if (off && !(glsafe.logged & static_cast<unsigned>(feature)))
     {
         glsafe.logged |= static_cast<unsigned>(feature);
-        const char* why = glsafe.safe && !safeKeeps(feature)                                  ? "safe mode"
-                          : glsafe.esCompat && (esCompatOff & static_cast<unsigned>(feature)) ? "GLES compat"
-                                                                                              : "vendor workaround";
+        const char* why = glsafe.safe && !safeKeeps(feature) ? "safe mode"
+                          : glsafe.esCompat && (esCompatOff & static_cast<unsigned>(feature))
+                              ? "GLES compat"
+                              : "vendor workaround";
         VR_GLStep("%s: %s off", why, featureName(feature));
         Con_SafePrintf("GL %s: %s off\n", why, featureName(feature));
     }
@@ -1340,7 +1397,7 @@ namespace
 {
 void endStartup(const char* how)
 {
-    if(glsafe.ended || !glsafe.log)
+    if (glsafe.ended || !glsafe.log)
     {
         glsafe.ended = true;
         return;
@@ -1350,7 +1407,7 @@ void endStartup(const char* how)
     q_snprintf(line, sizeof(line), "%s%s; safe mode: %s\n", endLine, how, glsafe.why);
     writeLog(line);
     fclose(glsafe.log);
-    glsafe.log = nullptr;
+    glsafe.log   = nullptr;
     glsafe.ended = true;
 }
 } // namespace
@@ -1359,40 +1416,44 @@ void endStartup(const char* how)
 // between reports (vr_gl_sync_count, vr_gl_sync_report): the Quest's frames serialised CPU and GPU (2026-11-17).
 namespace
 {
-constexpr const char* syncNames[VR_GLSYNC_KINDS] = {
-    "finish", "fence wait", "query result", "pixel read", "texture read", "synced map", "link status"};
+constexpr const char* syncNames[VR_GLSYNC_KINDS] =
+    {"finish", "fence wait", "query result", "pixel read", "texture read", "synced map", "link status"};
 struct GlSyncs
 {
     unsigned long long counts[VR_GLSYNC_KINDS]{};
-    int frames = 0;
-    double since = 0.0;
-    bool asked = false;    // a vr_gl_sync_report started a count
+    int                frames = 0;
+    double             since  = 0.0;
+    bool               asked  = false; // a vr_gl_sync_report started a count
     bool counting = false; // the queries' availability checked (VR_GLQueryWaits): asked, or vr_gl_sync_count on
 } glSyncs;
 
 void syncReport(const char* who)
 {
     unsigned long long all = 0;
-    for(unsigned long long c : glSyncs.counts)
+    for (unsigned long long c : glSyncs.counts)
     {
         all += c;
     }
     const double frames = static_cast<double>(za::max(1, glSyncs.frames));
-    char parts[256];
+    char         parts[256];
     parts[0] = '\0';
-    for(int k = 0; k < VR_GLSYNC_KINDS; k++)
+    for (int k = 0; k < VR_GLSYNC_KINDS; k++)
     {
-        if(glSyncs.counts[k])
+        if (glSyncs.counts[k])
         {
             q_strlcat(parts, va(" %s %.2f", syncNames[k], static_cast<double>(glSyncs.counts[k]) / frames), sizeof(parts));
         }
     }
-    Con_Printf("%s: %d frames, %.2f GL syncs a frame%s%s\n", who, glSyncs.frames, static_cast<double>(all) / frames,
-        parts[0] ? ":" : "", parts);
+    Con_Printf("%s: %d frames, %.2f GL syncs a frame%s%s\n",
+               who,
+               glSyncs.frames,
+               static_cast<double>(all) / frames,
+               parts[0] ? ":" : "",
+               parts);
     const bool asked = glSyncs.asked;
-    glSyncs = GlSyncs{};
-    glSyncs.since = Sys_DoubleTime();
-    glSyncs.asked = asked;
+    glSyncs          = GlSyncs{};
+    glSyncs.since    = Sys_DoubleTime();
+    glSyncs.asked    = asked;
     glSyncs.counting = true;
 }
 
@@ -1412,7 +1473,7 @@ extern "C" void VR_GLSyncNote(int kind)
 // checked only while counting (vr_gl_sync_count, or after a vr_gl_sync_report): one more query call a read.
 extern "C" int VR_GLQueryWaits(GLuint id)
 {
-    if(!glSyncs.counting)
+    if (!glSyncs.counting)
     {
         return 0;
     }
@@ -1426,38 +1487,38 @@ extern "C" void VR_GLFrame(void)
 {
     const bool wasCounting = glSyncs.counting;
     glSyncs.counting = glSyncs.asked || qvr::vr_gl_sync_count.value > 0.f; // (no longer sticky once the cvar is 0)
-    if(glSyncs.counting && !wasCounting)
+    if (glSyncs.counting && !wasCounting)
     {
-        // vr_gl_sync_count set just now: its first report counts from here (not the frames since the game started, without
-        // the query waits counted then)
+        // vr_gl_sync_count set just now: its first report counts from here (not the frames since the game started,
+        // without the query waits counted then)
         const bool asked = glSyncs.asked;
-        glSyncs = GlSyncs{};
-        glSyncs.since = Sys_DoubleTime();
-        glSyncs.asked = asked;
+        glSyncs          = GlSyncs{};
+        glSyncs.since    = Sys_DoubleTime();
+        glSyncs.asked    = asked;
         glSyncs.counting = true;
     }
     glSyncs.frames++;
-    if(qvr::vr_gl_sync_count.value > 0.f && Sys_DoubleTime() - glSyncs.since >= qvr::vr_gl_sync_count.value)
+    if (qvr::vr_gl_sync_count.value > 0.f && Sys_DoubleTime() - glSyncs.since >= qvr::vr_gl_sync_count.value)
     {
         syncReport("vr_gl_sync_count");
     }
-    if(glsafe.ended)
+    if (glsafe.ended)
     {
         return;
     }
     glsafe.frames++;
-    if(glsafe.frames <= 3)
+    if (glsafe.frames <= 3)
     {
         VR_GLStep("frame %d: swap", glsafe.frames);
     }
-    if(const double ms = nowMs(); glsafe.log && ms - glsafe.aliveMs >= aliveEveryMs)
+    if (const double ms = nowMs(); glsafe.log && ms - glsafe.aliveMs >= aliveEveryMs)
     {
         glsafe.aliveMs = ms; // (how long a start stopped before its first map lived: judgeLastStart)
         char line[64];
         q_snprintf(line, sizeof(line), "%s%.1f ms\n", aliveLine, ms);
         writeLog(line);
     }
-    if(glsafe.mapSpawned && ++glsafe.framesSinceMap >= framesAfterMap)
+    if (glsafe.mapSpawned && ++glsafe.framesSinceMap >= framesAfterMap)
     {
         endStartup("the first map drawn");
     }
@@ -1465,7 +1526,7 @@ extern "C" void VR_GLFrame(void)
 
 extern "C" void VR_GLMapSpawned(const char* map)
 {
-    if(!glsafe.ended && !glsafe.mapSpawned)
+    if (!glsafe.ended && !glsafe.mapSpawned)
     {
         glsafe.mapSpawned = true;
         VR_GLStep("map %s spawned", map ? map : "?");
@@ -1480,7 +1541,7 @@ extern "C" void VR_GLStartupShutdown(int error)
 
 extern "C" void VR_GLStartupCrashed(void)
 {
-    if(glsafe.log && !glsafe.ended)
+    if (glsafe.log && !glsafe.ended)
     {
         writeLog("== crashed\n");
     }
@@ -1502,22 +1563,22 @@ za::String shaderSetPath()
 extern "C" int VR_GLESWorldLiteFirst(void)
 {
     const int now = VR_GLESWorldLite();
-    if(glsafe.liteFirstTaken || !VR_GLESForm(VR_GLES_FORM_GLSL) || (testRun() && !VR_GLESDebug(VR_GLES_DEBUG_SHADERSET)))
+    if (glsafe.liteFirstTaken || !VR_GLESForm(VR_GLES_FORM_GLSL) || (testRun() && !VR_GLESDebug(VR_GLES_DEBUG_SHADERSET)))
     {
         glsafe.liteFirstTaken = true;
         return now;
     }
     glsafe.liteFirstTaken = true;
-    int kept = now;
-    if(FILE* f = fopen(shaderSetPath().cStr(), "rb"))
+    int kept              = now;
+    if (FILE* f = fopen(shaderSetPath().cStr(), "rb"))
     {
-        if(fscanf(f, "lite %d", &kept) != 1)
+        if (fscanf(f, "lite %d", &kept) != 1)
         {
             kept = now;
         }
         fclose(f);
     }
-    if(kept != now)
+    if (kept != now)
     {
         VR_GLStep("shaders: the first set as the last session's (lite form %d; the settings so far %d)", kept, now);
         Con_DPrintf("GL shaders: the first set made with the last session's lite form %d (the defaults' %d)\n", kept, now);
@@ -1534,10 +1595,10 @@ extern "C" void VR_GLShadersBegin(const char* why)
 
 extern "C" void VR_GLShadersEnd(int lite, int programs)
 {
-    const double ms = nowMs() - glsafe.shaderSetMs;
-    int hits = 0, misses = 0;
-    char cache[96] = "the program cache off";
-    if(VR_ProgCacheOn())
+    const double ms   = nowMs() - glsafe.shaderSetMs;
+    int          hits = 0, misses = 0;
+    char         cache[96] = "the program cache off";
+    if (VR_ProgCacheOn())
     {
         VR_ProgCacheCounts(&hits, &misses);
         q_snprintf(cache, sizeof(cache), "%d from the program cache, %d compiled", hits, misses);
@@ -1547,8 +1608,12 @@ extern "C" void VR_GLShadersEnd(int lite, int programs)
     // (the console's under the ES profile, whose sets and lite forms are the Quest's to watch; the PC's developer only,
     // as before the Quest work)
     const char* const shadersLine = va("GL shaders: set %d this run, %d programs in %.0f ms (%s; lite form %d)\n",
-        glsafe.shaderSets, programs, ms, cache, lite);
-    if(VR_GLESForm(VR_GLES_FORM_GLSL))
+                                       glsafe.shaderSets,
+                                       programs,
+                                       ms,
+                                       cache,
+                                       lite);
+    if (VR_GLESForm(VR_GLES_FORM_GLSL))
     {
         Con_SafePrintf("%s", shadersLine);
     }
@@ -1556,9 +1621,9 @@ extern "C" void VR_GLShadersEnd(int lite, int programs)
     {
         Con_DPrintf("%s", shadersLine);
     }
-    if(VR_GLESForm(VR_GLES_FORM_GLSL) && (!testRun() || VR_GLESDebug(VR_GLES_DEBUG_SHADERSET)))
+    if (VR_GLESForm(VR_GLES_FORM_GLSL) && (!testRun() || VR_GLESDebug(VR_GLES_DEBUG_SHADERSET)))
     {
-        if(FILE* f = fopen(shaderSetPath().cStr(), "wb"))
+        if (FILE* f = fopen(shaderSetPath().cStr(), "wb"))
         {
             fprintf(f, "lite %d\n", lite);
             fclose(f);
@@ -1571,10 +1636,10 @@ namespace
 void retry_f()
 {
     FILE* f = fopen(glsafe.logPath, "ab");
-    if(!f || !glsafe.logPath[0])
+    if (!f || !glsafe.logPath[0])
     {
         Con_Printf("vr_glsafe_retry: %s cannot be written\n", glsafe.logPath);
-        if(f)
+        if (f)
         {
             fclose(f);
         }
@@ -1588,12 +1653,15 @@ void retry_f()
 void status_f()
 {
     Con_Printf("GL safe mode: %s\n", VR_GLSafeDescribe());
-    for(int bit = 1; bit <= VR_GLSAFE_VERTEX_ONLY; bit <<= 1)
+    for (int bit = 1; bit <= VR_GLSAFE_VERTEX_ONLY; bit <<= 1)
     {
         const bool bySafe = glsafe.safe && !safeKeeps(bit);
-        const bool off = bySafe || (glsafe.vendorOff & static_cast<unsigned>(bit));
-        Con_Printf("  %-60s %s\n", featureName(bit), off ? (bySafe ? "off (safe mode)" : "off (vendor workaround)")
-                                                          : glsafe.safe ? "kept (safe mode under OpenGL ES)" : "allowed");
+        const bool off    = bySafe || (glsafe.vendorOff & static_cast<unsigned>(bit));
+        Con_Printf("  %-60s %s\n",
+                   featureName(bit),
+                   off           ? (bySafe ? "off (safe mode)" : "off (vendor workaround)")
+                   : glsafe.safe ? "kept (safe mode under OpenGL ES)"
+                                 : "allowed");
     }
     Con_Printf("Start-up log: %s\n", glsafe.logPath);
     char recent[stepCount * (stepLength + 24)];
@@ -1601,8 +1669,8 @@ void status_f()
     Con_Printf("Last GL steps:\n%s", recent);
 }
 
-// The desktop-GL uses from the audit (QUEST_OPTIMISATIONS.md, "Renderer audit"; the script Misc/quakevr/gles_audit.py makes
-// it): each one's place and its OpenGL ES form; esDone: the ones -glescompat takes the ES form of (C2).
+// The desktop-GL uses from the audit (QUEST_OPTIMISATIONS.md, "Renderer audit"; the script Misc/quakevr/gles_audit.py
+// makes it): each one's place and its OpenGL ES form; esDone: the ones -glescompat takes the ES form of (C2).
 struct EsPending
 {
     const char* what;
@@ -1642,11 +1710,16 @@ namespace
 {
 void glesReport_f()
 {
-    Con_Printf("GLES compat: %s%s\n", glsafe.esCompat ? "on (-glescompat)" : "off (start with -glescompat)",
-        glsafe.esNoExt ? "; optional extensions treated as absent (-glesnoext): noperspective w-multiplied" : "");
+    Con_Printf("GLES compat: %s%s\n",
+               glsafe.esCompat ? "on (-glescompat)" : "off (start with -glescompat)",
+               glsafe.esNoExt ? "; optional extensions treated as absent (-glesnoext): noperspective w-multiplied" : "");
     Con_Printf("  bindless %d, multi-bind %d, clip control %d, layered casters %d, buffer storage %d, NV foveation %s\n",
-        gl_bindless_able ? 1 : 0, gl_multi_bind_able ? 1 : 0, gl_clipcontrol_able ? 1 : 0, gl_viewport_layer_able,
-        gl_buffer_storage_able ? 1 : 0, VR_GLESForm(VR_GLES_FORM_FOVEATION) ? "off" : "when the GPU has it");
+               gl_bindless_able ? 1 : 0,
+               gl_multi_bind_able ? 1 : 0,
+               gl_clipcontrol_able ? 1 : 0,
+               gl_viewport_layer_able,
+               gl_buffer_storage_able ? 1 : 0,
+               VR_GLESForm(VR_GLES_FORM_FOVEATION) ? "off" : "when the GPU has it");
     // the interface limits (C4g: the world's ~30 vertex outputs against Adreno's)
     GLint vout = 0, fin = 0, vvec = 0, vcomp = 0;
     glGetIntegerv(GL_MAX_VERTEX_OUTPUT_COMPONENTS, &vout);
@@ -1654,21 +1727,27 @@ void glesReport_f()
     glGetIntegerv(GL_MAX_VARYING_VECTORS, &vvec);
     glGetIntegerv(GL_MAX_VARYING_COMPONENTS, &vcomp);
     Con_Printf("  limits: vertex output components %d, fragment input components %d, varying vectors %d (components %d)\n",
-        vout, fin, vvec, vcomp);
+               vout,
+               fin,
+               vvec,
+               vcomp);
     Con_Printf("ES forms taken under -glescompat:\n");
-    for(const EsPending& p : esDone)
+    for (const EsPending& p : esDone)
     {
         Con_Printf("  %s (%s): %s\n", p.what, p.where, p.es);
     }
     Con_Printf("Not gated yet, with their ES form:\n");
-    for(const EsPending& p : esPending)
+    for (const EsPending& p : esPending)
     {
         Con_Printf("  %s (%s): %s\n", p.what, p.where, p.es);
     }
     Con_Printf("vr_gles_report: the opaque world drew last with \"%s\"; vr_retro %g, vr_retrolight %g\n",
-        R_WorldSolidProgramName(), vr_retro.value, vr_retrolight.value); // (qworld)
-    Con_Printf("vr_gles_report: %d pending, %d shader errors\n", static_cast<int>(sizeof(esPending) / sizeof(esPending[0])),
-        glsafe.esShaderErrors);
+               R_WorldSolidProgramName(),
+               vr_retro.value,
+               vr_retrolight.value); // (qworld)
+    Con_Printf("vr_gles_report: %d pending, %d shader errors\n",
+               static_cast<int>(sizeof(esPending) / sizeof(esPending[0])),
+               glsafe.esShaderErrors);
 }
 
 // vr_gles_readback_test (a test: Debug > Tests): every texture read back by glGetTexImage and by its OpenGL ES form
@@ -1683,8 +1762,11 @@ void readbackTest_f()
     qvr::envmap::readbackTest(passed, failed);
     const int envmap = passed + failed - textures;
     qvr::lighting::readbackTest(passed, failed);
-    Con_Printf("Read back: %d textures (%d skipped), %d envmap levels, %d atlases\n", textures, skipped, envmap,
-        passed + failed - textures - envmap);
+    Con_Printf("Read back: %d textures (%d skipped), %d envmap levels, %d atlases\n",
+               textures,
+               skipped,
+               envmap,
+               passed + failed - textures - envmap);
     testkit::verdict("vr_gles_readback_test", passed, failed);
 }
 
@@ -1696,8 +1778,8 @@ void judgeTest_f()
     {
         const char* name;
         const char* log;
-        bool counted;
-        bool android = false; // judged as on Android (only a crash report counts)
+        bool        counted;
+        bool        android = false; // judged as on Android (only a crash report counts)
     };
     const Case cases[] = {
         // clang-format off
@@ -1719,15 +1801,16 @@ void judgeTest_f()
         // clang-format on
     };
     testkit::Tally t;
-    for(const Case& c : cases)
+    for (const Case& c : cases)
     {
         LastStart r;
         parseLastStartText(r, c.log);
-        char why[256];
+        char       why[256];
         const bool counted = judgeLastStart(r, why, sizeof(why), c.android);
         Con_Printf("  %-32s %s\n", c.name, why[0] ? why : "(nothing to say)");
-        t.check(counted == c.counted, "vr_glsafe_judge_test", va("%s: %s, not %s", c.name, counted ? "counted" : "not counted",
-                                                                  c.counted ? "counted" : "not counted"));
+        t.check(counted == c.counted,
+                "vr_glsafe_judge_test",
+                va("%s: %s, not %s", c.name, counted ? "counted" : "not counted", c.counted ? "counted" : "not counted"));
     }
     t.verdict("vr_glsafe_judge_test");
 }

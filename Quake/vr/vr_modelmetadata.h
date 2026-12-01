@@ -21,11 +21,12 @@ enum vr_model_trait
     VR_MODEL_TRAIT_Count
 };
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
-enum vr_model_id VR_ModelIdentity(const struct qmodel_s* model);
-int VR_ModelHasTrait(const struct qmodel_s* model, enum vr_model_trait trait);
-void VR_ModelMetadataChanged(const struct qmodel_s* model);
+    enum vr_model_id VR_ModelIdentity(const struct qmodel_s* model);
+    int              VR_ModelHasTrait(const struct qmodel_s* model, enum vr_model_trait trait);
+    void             VR_ModelMetadataChanged(const struct qmodel_s* model);
 #ifdef __cplusplus
 }
 #endif

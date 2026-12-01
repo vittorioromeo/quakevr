@@ -50,42 +50,45 @@ namespace qvr::brushes::detail
 
 using Winding = za::SmallVector<glm::dvec3, 16>;
 
-inline constexpr double onEpsilon = 1e-6;   // a point this near a plane is on it
+inline constexpr double onEpsilon   = 1e-6; // a point this near a plane is on it
 inline constexpr double weldEpsilon = 1e-4; // corners this near a 1/256 grid point are put on it
 inline constexpr double worldExtent = 32768.0;
-inline constexpr float distEpsilon = 0.03125f; // Quake's back-off from a plane hit (DIST_EPSILON)
+inline constexpr float  distEpsilon = 0.03125f; // Quake's back-off from a plane hit (DIST_EPSILON)
 
 // vr_brushes_model.cpp.
-[[nodiscard]] Winding baseWinding(const glm::dvec3& n, double d);
-bool polygons(const Brush& b, za::Vector<Winding>& out);
+[[nodiscard]] Winding    baseWinding(const glm::dvec3& n, double d);
+bool                     polygons(const Brush& b, za::Vector<Winding>& out);
 [[nodiscard]] texture_t* worldTexture(const char* name);
-void bevels(const za::Vector<Winding>& polys, const glm::dvec3& origin, const glm::dvec3& lo, const glm::dvec3& hi,
-            za::Vector<glm::dvec4>& planes);
+void                     bevels(const za::Vector<Winding>& polys,
+                                const glm::dvec3&          origin,
+                                const glm::dvec3&          lo,
+                                const glm::dvec3&          hi,
+                                za::Vector<glm::dvec4>&    planes);
 
 struct Built
 {
-    za::Vector<mplane_t> planes;
+    za::Vector<mplane_t>    planes;
     za::Vector<mclipnode_t> clipnodes[3];
-    za::Vector<mnode_t> nodes;
-    mleaf_t leafs[2]{}; // solid, empty
-    za::Vector<mvertex_t> vertexes;
-    za::Vector<medge_t> edges;
-    za::Vector<int> surfedges;
-    za::Vector<mtexinfo_t> texinfo;
-    za::Vector<msurface_t> surfaces;
-    za::Vector<int> surfaceFace; // each surface's face in the brush
-    za::Vector<texture_t*> textures;
-    za::Vector<int> used;
-    za::Vector<glm::vec4> clipPlanes; // the faces (hull 0's planes, outward) and the bevels a box swept at it needs
+    za::Vector<mnode_t>     nodes;
+    mleaf_t                 leafs[2]{}; // solid, empty
+    za::Vector<mvertex_t>   vertexes;
+    za::Vector<medge_t>     edges;
+    za::Vector<int>         surfedges;
+    za::Vector<mtexinfo_t>  texinfo;
+    za::Vector<msurface_t>  surfaces;
+    za::Vector<int>         surfaceFace; // each surface's face in the brush
+    za::Vector<texture_t*>  textures;
+    za::Vector<int>         used;
+    za::Vector<glm::vec4>   clipPlanes;   // the faces (hull 0's planes, outward) and the bevels a box swept at it needs
     za::Vector<glm::dvec4> hullPlanes[3]; // each hull's planes (outward, model space: its chain's; the bake's submodels)
-    glm::vec3 origin{0.f};      // the entity's (model space = world - origin)
+    glm::vec3 origin{0.f};                // the entity's (model space = world - origin)
     glm::vec3 mins{0.f}, maxs{0.f};
-    int texofs[TEXTYPE_COUNT + 1]{};
+    int       texofs[TEXTYPE_COUNT + 1]{};
 };
 
-void build(const Brush* b, Built& out);
-void apply(qmodel_t* mod, Built* b, int sortId);
-bool parseVec(int first, glm::dvec3& v);
+void               build(const Brush* b, Built& out);
+void               apply(qmodel_t* mod, Built* b, int sortId);
+bool               parseVec(int first, glm::dvec3& v);
 [[nodiscard]] bool serverReady();
 
 } // namespace qvr::brushes::detail

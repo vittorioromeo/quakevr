@@ -36,7 +36,7 @@ constexpr const char* allowlistPath = "Misc/quakevr/canonical_allowlist.txt";
 struct Pattern
 {
     za::String re;
-    bool lineStart = false;
+    bool       lineStart = false;
     za::String first;
 };
 
@@ -45,26 +45,26 @@ struct Pattern
 struct Needle
 {
     za::Vector<za::String> lits;
-    bool wordStartOnly = false;
-    bool wordEndOnly = false;
-    char then = 0;
+    bool                   wordStartOnly = false;
+    bool                   wordEndOnly   = false;
+    char                   then          = 0;
 };
 
 struct Family
 {
-    za::String id;
-    za::String lang;
+    za::String          id;
+    za::String          lang;
     za::Vector<Pattern> patterns;
-    Needle needle;
-    za::String use;
+    Needle              needle;
+    za::String          use;
 };
 
 za::String alt(const za::Vector<za::String>& names)
 {
     za::String s;
-    for(const auto& n : names)
+    for (const auto& n : names)
     {
-        if(!s.empty())
+        if (!s.empty())
         {
             s += '|';
         }
@@ -82,37 +82,58 @@ za::Vector<Pattern> cppDef(const za::Vector<za::String>& names, const za::String
         {R"([ \t]*(?:\[\[\w+\]\][ \t]*)*(?:(?:static|inline|constexpr|const|extern|friend)\s+)*)"
          R"((?!return\b|else\b|case\b|new\b|delete\b|throw\b|co_return\b|goto\b)\w[\w:<>]*[ \t*&]+(?:)" +
              a + R"()\s*\()" + params,
-         true, ""},
+         true,
+         ""},
         {R"(\bauto\s+(?:)" + a + R"()\s*=\s*\[[^\]\n]*\]\s*\()" + params, false, "a"},
     };
 }
 
 za::Vector<Family> families()
 {
-    const za::Vector<za::String> geomMath = {"safeNormalize", "wrap180", "wrapYaw", "wrapDegrees", "wrapAngle",
-                                             "smooth01", "smoothstep", "smoothStep", "approachExp", "yawDelta",
-                                             "yawOf", "closestOnSegment", "segmentDistance", "closestOnTriangle",
-                                             "nearestOnTri", "quakeFromTracking", "angleBetween"};
+    const za::Vector<za::String> geomMath =
+        {"safeNormalize",
+         "wrap180",
+         "wrapYaw",
+         "wrapDegrees",
+         "wrapAngle",
+         "smooth01",
+         "smoothstep",
+         "smoothStep",
+         "approachExp",
+         "yawDelta",
+         "yawOf",
+         "closestOnSegment",
+         "segmentDistance",
+         "closestOnTriangle",
+         "nearestOnTri",
+         "quakeFromTracking",
+         "angleBetween"};
     const za::Vector<za::String> rnd = {"rnd", "rnd01", "random01", "randomFloat", "frand", "randf", "rand01"};
-    const za::Vector<za::String> strs = {"startsWith", "endsWith", "lower", "toLower", "trim", "appendf",
-                                         "nearestNormal", "quantile", "percentile", "quantileSorted"};
-    const za::Vector<za::String> mathCopy = {"Cross", "Wrap180", "Wrap", "AngleNorm", "SegDist", "SegmentDist",
-                                             "Lerp", "Nlerp", "Clamp", "Smooth", "Ease", "clamp"};
+    const za::Vector<za::String> strs =
+        {"startsWith", "endsWith", "lower", "toLower", "trim", "appendf", "nearestNormal", "quantile", "percentile", "quantileSorted"};
+    const za::Vector<za::String> mathCopy =
+        {"Cross", "Wrap180", "Wrap", "AngleNorm", "SegDist", "SegmentDist", "Lerp", "Nlerp", "Clamp", "Smooth", "Ease", "clamp"};
     return {
         // clang-format off
         {"geom-vec", "cpp", cppDef({"vec", "toGlm", "toVec"}, R"(\s*const\s+(?:float\s*\*|vec3_t))"),
          {{"vec", "toGlm", "toVec"}, true, true}, "geom::vec / geom::store (vr_geom.hpp)"},
         {"geom-math", "cpp", cppDef(geomMath), {geomMath, true, true}, "geom:: (vr_geom.hpp)"},
         {"rnd-wrapper", "cpp", cppDef(rnd), {rnd, true, true},
-        // clang-format on
+         // clang-format on
          "vrand::range / vrand::xorshift* / vrand::lcg* (vr_random.hpp)"},
-        {"strings-copy", "cpp", cppDef(strs), {strs, true, true},
+        {"strings-copy",
+         "cpp",
+         cppDef(strs),
+         {strs, true, true},
          "strings:: (vr_strings.hpp), mdlbuild::nearestNormal, vrstats::quantileSorted"},
-        {"haptic-direct", "cpp", {{R"((?:->|\.)\s*haptic\s*\()", false, "-."}}, {{"haptic"}},
+        {"haptic-direct",
+         "cpp",
+         {{R"((?:->|\.)\s*haptic\s*\()", false, "-."}},
+         {{"haptic"}},
          "haptics::pulse(hand, seconds, amplitude, hz) (vr_backend.hpp)"},
-        {"qcvm-push", "cpp", {{R"(\bPR_PushQCVM\s*\()", false, "P"}}, {{"PR_PushQCVM"}},
-         "progs::ServerVm vm; (vr_progs.hpp)"},
-        {"player-edict", "cpp",
+        {"qcvm-push", "cpp", {{R"(\bPR_PushQCVM\s*\()", false, "P"}}, {{"PR_PushQCVM"}}, "progs::ServerVm vm; (vr_progs.hpp)"},
+        {"player-edict",
+         "cpp",
          // clang-format off
          {{R"(\bEDICT_NUM\s*\(\s*1\s*\))", false, "E"}, {R"(\bsvs\.clients\s*\[\s*0\s*\]\s*\.edict\b)", false, "s"}},
          {{"EDICT_NUM", "svs.clients"}}, "progs::localPlayer() / progs::playerEdict() (vr_progs.hpp)"},
@@ -121,38 +142,55 @@ za::Vector<Family> families()
          "the cvar_t directly: vr_x.value"},
         // The QC reads a cvar or tunable by handle (QC/vr_cvars.qc; qvr_checks cvars_qc makes every used cvarh_<name>),
         // not by cvar("<name>"): a name lookup each call, and a misspelt or retired name nothing checks (QC/ad aside).
-        {"qc-cvar-by-name", "qc", {{R"(\bcvar\s*\()", false, "c"}}, {{"cvar"}, true, false, '('},
+        {"qc-cvar-by-name",
+         "qc",
+         {{R"(\bcvar\s*\()", false, "c"}},
+         {{"cvar"}, true, false, '('},
          "cvar_hget(cvarh_<name>) (QC/vr_cvars.qc; run build/qvr_checks/qvr_checks.exe cvars_qc)"},
-        {"field-by-name", "cpp", {{R"(\bED_FindFieldOffset\s*\(\s*")", false, "E"}}, {{"ED_FindFieldOffset"}},
+        {"field-by-name",
+         "cpp",
+         {{R"(\bED_FindFieldOffset\s*\(\s*")", false, "E"}},
+         {{"ED_FindFieldOffset"}},
          "progs::fields().x (add the field to vr_fields.inc)"},
-        {"qc-find-player", "qc", {{R"(\bfind\s*\(\s*world\s*,\s*classname\s*,\s*"player"\s*\))", false, "f"}},
-         {{"\"player\""}}, "VR_Player() / VR_NextPlayer(p) (QC/vr_util.qc)"},
-        {"qc-math-copy", "qc",
+        {"qc-find-player",
+         "qc",
+         {{R"(\bfind\s*\(\s*world\s*,\s*classname\s*,\s*"player"\s*\))", false, "f"}},
+         {{"\"player\""}},
+         "VR_Player() / VR_NextPlayer(p) (QC/vr_util.qc)"},
+        {"qc-math-copy",
+         "qc",
          {{R"([ \t]*\w+\s*\([^)]*\)\s*(?:\w+_(?:Cross|Wrap180|Wrap|AngleNorm|SegDist|SegmentDist|)"
            R"(Lerp|Nlerp|Clamp|Smooth|Ease)|clamp)\s*=)",
-           true, ""}},
+           true,
+           ""}},
          {mathCopy, false, false, '='},
          "VR_Cross, VR_Wrap180, clamp, VR_Lerp, VR_Smooth, VR_SegmentDistance(Eps) (QC/vr_util.qc)"},
-        {"qc-test-check", "qc",
+        {"qc-test-check",
+         "qc",
          {{R"([ \t]*void\s*\(\s*(?:float\s+\w+\s*,\s*string\s+\w+|string\s+\w+\s*,\s*float\s+\w+))"
            R"(\s*\)\s*\w+_Check\s*=)",
-           true, ""}},
-         {{"_Check"}, false, false, '='}, "VR_Test_Begin/Check/Verdict (QC/vr_testutil.qc) or the VR_AGT_* harness"},
+           true,
+           ""}},
+         {{"_Check"}, false, false, '='},
+         "VR_Test_Begin/Check/Verdict (QC/vr_testutil.qc) or the VR_AGT_* harness"},
         // The tests' one harness (docs/vr-port/TESTING.md, "Writing a test"; design review 7): no new hand-made
         // tallies, verdict lines or library copies.
         // clang-format off
         {"qc-test-tally", "qc", {{R"([ \t]*float\s+\w*_(?:pass|passed|fail|failed|fails)\s*;)", true, ""}},
          {{"_pass", "_fail"}}, "VR_Test_Begin(Flags)/Check/Verdict's tally (QC/vr_testutil.qc)"},
         {"qc-test-verdict", "qc", {{R"("[^"\n]*%g passed,? %g failed)", false, "\""}}, {{"%g passed"}},
-        // clang-format on
+         // clang-format on
          "VR_Test_Verdict (QC/vr_testutil.qc)"},
-        {"cpp-test-verdict", "cpp", {{R"("[^"\n]*passed,? %(?:d|i|u|zu) failed)", false, "\""}}, {{"passed"}},
+        {"cpp-test-verdict",
+         "cpp",
+         {{R"("[^"\n]*passed,? %(?:d|i|u|zu) failed)", false, "\""}},
+         {{"passed"}},
          "testkit::Tally / testkit::verdict (vr_testkit.hpp)"},
         // clang-format off
         {"py-test-copy", "py", {{R"(def verdict\()", true, ""}, {R"("C:/OHWorkspace/qvr-kit")", false, "\""}},
          {{"def verdict(", "qvr-kit"}}, "qvrtest.Tally / qvrtest.KIT (Misc/quakevr/qvrtest.py)"},
         {"sh-test-copy", "sh", {{R"([ \t]*check\s*\(\s*\)\s*\{)", true, ""}}, {{"check"}},
-        // clang-format on
+         // clang-format on
          "source qvrtest.sh: check / verdict (Misc/quakevr/qvrtest.sh)"},
         // The impact table (design review 4; ROUND23, "One impact-effect table"): a hit's blood, sparks or splinters
         // and what the thing is made of come from one row, not a new hand-built ladder.
@@ -161,14 +199,18 @@ za::Vector<Family> families()
          {{"particle2"}}, "VR_ImpactFx / SpawnBlood / VR_HitBlood (QC/vr_crates.qc; the rows: Quake/vr/vr_impacts.cpp)"},
         {"qc-material-ladder", "qc", {{R"(\b(?:VR_Hit_Metal|VR_Crate_Wooden|VR_Hit_Armoured)\s*\()", false, "V"}},
          {{"VR_Hit_Metal", "VR_Crate_Wooden", "VR_Hit_Armoured"}},
-        // clang-format on
+         // clang-format on
          "VR_MaterialOf (QC/vr_crates.qc) and the impact table's row"},
-        {"qc-test-spawn", "qc", {{R"([ \t]*func_enemy_dispenser_use\s*\(\s*\)\s*;)", true, ""}},
-         {{"func_enemy_dispenser_use"}}, "VR_Test_Spawn (QC/vr_testutil.qc): the tests' one spawner, impulse 241's"},
+        {"qc-test-spawn",
+         "qc",
+         {{R"([ \t]*func_enemy_dispenser_use\s*\(\s*\)\s*;)", true, ""}},
+         {{"func_enemy_dispenser_use"}},
+         "VR_Test_Spawn (QC/vr_testutil.qc): the tests' one spawner, impulse 241's"},
         // One "is this hand free to grab?" (ROUND23, "One busy-hand check"): a grab's start asks VR_Hand_Free with its
         // exceptions (VR_HANDFREE_*), not its own mix of the force grab's lock, the slot's busy kinds or the
         // flashlight's.
-        {"qc-busy-hand", "qc",
+        {"qc-busy-hand",
+         "qc",
          {{R"(\bVR_Forcegrab_IsHandBusy\s*\()", false, "V"},
           {R"(\bVR_Hand_Kind\s*\([^()]*\)\s*[!=]=\s*VR_HOLD_(?:NONE|FLASHLIGHT)\b)", false, "V"},
           {R"(\bVR_Hand_IsBusyKind\s*\()", false, "V"},
@@ -178,12 +220,16 @@ za::Vector<Family> families()
         // QC/C++ mirrors from one source (design review 10): a QC constant's value is not copied into the engine as a
         // literal next to its QC name (a table row "VR_X", {1.f, 2.f, 3.f} or "VR_X", 0.5f), it is a #define both
         // include.
-        {"cpp-qc-constant", "cpp",
+        {"cpp-qc-constant",
+         "cpp",
          {{R"re("(?:VR|QVR)_[A-Z][A-Z0-9_]*"\s*,\s*(?:glm::vec3\s*)?[{(]?\s*-?\.?[0-9])re", false, "\""}},
-         {{"\"VR_", "\"QVR_"}}, "a #define in a Quake/vr/*_shared.h that the QC #includes too (vr_agpose_shared.h VR_AGPS_*)"},
+         {{"\"VR_", "\"QVR_"}},
+         "a #define in a Quake/vr/*_shared.h that the QC #includes too (vr_agpose_shared.h VR_AGPS_*)"},
         // Rendering stays multiview-ready (CODE_STYLE.md, "Rendering stays multiview-ready"; STEREO.md): a GL program
         // made outside gl_shaders.c's GL_CreateProgram has no multiview twin, and vr_multiview_check cannot see it.
-        {"gl-program-no-twin", "cpp", {{R"(\b(?:glProgram|linkProgram|buildProgram|fsrProgram)\s*\()", false, "glbf"}},
+        {"gl-program-no-twin",
+         "cpp",
+         {{R"(\b(?:glProgram|linkProgram|buildProgram|fsrProgram)\s*\()", false, "glbf"}},
          {{"Program"}, false, false, '('},
          "a program in gl_shaders.c (GL_CreateProgram: its twin is made and checked by vr_multiview_check); a compute "
          "or per-eye-for-good program: its allowlist line, with why"},
@@ -192,22 +238,22 @@ za::Vector<Family> families()
 
 bool needleHit(const Needle& nd, za::StringView text)
 {
-    for(const auto& lit : nd.lits)
+    for (const auto& lit : nd.lits)
     {
-        for(za::SizeT i = 0; (i = text.find(lit, i)) != npos; ++i)
+        for (za::SizeT i = 0; (i = text.find(lit, i)) != npos; ++i)
         {
-            if(nd.wordStartOnly && !wordStart(text, i))
+            if (nd.wordStartOnly && !wordStart(text, i))
             {
                 continue;
             }
-            if(nd.wordEndOnly && !wordEnd(text, i + lit.size()))
+            if (nd.wordEndOnly && !wordEnd(text, i + lit.size()))
             {
                 continue;
             }
-            if(nd.then)
+            if (nd.then)
             {
                 const za::SizeT p = skipSpace(text, i + lit.size());
-                if(p >= text.size() || text[p] != nd.then)
+                if (p >= text.size() || text[p] != nd.then)
                 {
                     continue;
                 }
@@ -221,28 +267,28 @@ bool needleHit(const Needle& nd, za::StringView text)
 // Comments become spaces (newlines kept, so line numbers hold); string and char literals stay.
 za::String stripComments(za::StringView t)
 {
-    za::String o{t};
-    za::SizeT i = 0;
+    za::String      o{t};
+    za::SizeT       i = 0;
     const za::SizeT n = t.size();
-    while(i < n)
+    while (i < n)
     {
         const char c = t[i];
-        if(c == '"' || c == '\'')
+        if (c == '"' || c == '\'')
         {
-            za::SizeT j = i + 1;
-            bool closed = false;
-            while(j < n && t[j] != '\n')
+            za::SizeT j      = i + 1;
+            bool      closed = false;
+            while (j < n && t[j] != '\n')
             {
-                if(t[j] == '\\')
+                if (t[j] == '\\')
                 {
-                    if(j + 1 >= n)
+                    if (j + 1 >= n)
                     {
                         break;
                     }
                     j += 2;
                     continue;
                 }
-                if(t[j] == c)
+                if (t[j] == c)
                 {
                     closed = true;
                     break;
@@ -251,24 +297,24 @@ za::String stripComments(za::StringView t)
             }
             i = closed ? j + 1 : i + 1;
         }
-        else if(c == '/' && i + 1 < n && t[i + 1] == '/')
+        else if (c == '/' && i + 1 < n && t[i + 1] == '/')
         {
-            while(i < n && t[i] != '\n')
+            while (i < n && t[i] != '\n')
             {
                 o[i++] = ' ';
             }
         }
-        else if(c == '/' && i + 1 < n && t[i + 1] == '*')
+        else if (c == '/' && i + 1 < n && t[i + 1] == '*')
         {
             const za::SizeT e = t.find("*/", i + 2);
-            if(e == npos)
+            if (e == npos)
             {
                 ++i;
                 continue;
             }
-            for(za::SizeT k = i; k < e + 2; ++k)
+            for (za::SizeT k = i; k < e + 2; ++k)
             {
-                if(o[k] != '\n')
+                if (o[k] != '\n')
                 {
                     o[k] = ' ';
                 }
@@ -288,18 +334,19 @@ za::String stripComments(za::StringView t)
 za::Vector<za::SizeT> matches(const za::Vector<std::regex>& res, const za::Vector<Pattern>& pats, za::StringView text)
 {
     za::Vector<za::SizeT> hits;
-    for(za::SizeT p = 0; p < pats.size(); ++p)
+    for (za::SizeT p = 0; p < pats.size(); ++p)
     {
-        const auto& pat = pats[p];
-        za::SizeT next = 0; // finditer: the next match starts at or after the last one's end
-        auto tryAt = [&](za::SizeT i) {
+        const auto& pat   = pats[p];
+        za::SizeT   next  = 0; // finditer: the next match starts at or after the last one's end
+        auto        tryAt = [&](za::SizeT i)
+        {
             std::cmatch m;
-            auto flags = std::regex_constants::match_continuous;
-            if(i > 0)
+            auto        flags = std::regex_constants::match_continuous;
+            if (i > 0)
             {
                 flags |= std::regex_constants::match_prev_avail;
             }
-            if(std::regex_search(text.data() + i, text.data() + text.size(), m, res[p], flags))
+            if (std::regex_search(text.data() + i, text.data() + text.size(), m, res[p], flags))
             {
                 hits.pushBack(i);
                 next = i + za::max<za::SizeT>(1, static_cast<za::SizeT>(m.length(0)));
@@ -307,16 +354,16 @@ za::Vector<za::SizeT> matches(const za::Vector<std::regex>& res, const za::Vecto
             }
             return false;
         };
-        if(pat.lineStart)
+        if (pat.lineStart)
         {
-            for(za::SizeT i = 0; i < text.size();)
+            for (za::SizeT i = 0; i < text.size();)
             {
-                if(i >= next)
+                if (i >= next)
                 {
                     tryAt(i);
                 }
                 const za::SizeT nl = text.find('\n', i);
-                if(nl == npos)
+                if (nl == npos)
                 {
                     break;
                 }
@@ -325,17 +372,17 @@ za::Vector<za::SizeT> matches(const za::Vector<std::regex>& res, const za::Vecto
         }
         else
         {
-            for(za::SizeT i = 0; i < text.size();)
+            for (za::SizeT i = 0; i < text.size();)
             {
-                if(!pat.first.empty())
+                if (!pat.first.empty())
                 {
                     i = text.findFirstOf(pat.first, i);
-                    if(i == npos)
+                    if (i == npos)
                     {
                         break;
                     }
                 }
-                if(i >= next)
+                if (i >= next)
                 {
                     tryAt(i);
                 }
@@ -345,9 +392,9 @@ za::Vector<za::SizeT> matches(const za::Vector<std::regex>& res, const za::Vecto
     }
     za::quickSort(hits.begin(), hits.end(), [](za::SizeT a, za::SizeT b) { return a < b; });
     za::Vector<za::SizeT> unique;
-    for(const za::SizeT h : hits)
+    for (const za::SizeT h : hits)
     {
-        if(unique.empty() || unique.back() != h)
+        if (unique.empty() || unique.back() != h)
         {
             unique.pushBack(h);
         }
@@ -357,7 +404,7 @@ za::Vector<za::SizeT> matches(const za::Vector<std::regex>& res, const za::Vecto
 
 struct Site
 {
-    int line;
+    int        line;
     za::String text;
 };
 
@@ -367,7 +414,7 @@ using Found = Map<za::String, Sites>;            // family -> its sites
 za::Vector<za::String> globPosix(const Ctx& ctx, const char* dir, const za::Vector<za::StringView>& exts, bool recursive)
 {
     za::Vector<za::String> out;
-    for(const auto& p : listFiles(ctx.tree / dir, exts, recursive))
+    for (const auto& p : listFiles(ctx.tree / dir, exts, recursive))
     {
         out.pushBack(relPosix(p, ctx.tree));
     }
@@ -379,30 +426,31 @@ Found scan(const Ctx& ctx, const za::Vector<Family>& fams)
     Map<za::String, za::Vector<za::String>> files;
     {
         za::Vector<za::String> cpp;
-        for(auto& p : globPosix(ctx, "Quake/vr", {".cpp", ".hpp", ".h", ".inc", ".c"}, true))
+        for (auto& p : globPosix(ctx, "Quake/vr", {".cpp", ".hpp", ".h", ".inc", ".c"}, true))
         {
             // Quake/vr/iw: blocks of Ironwail's C files, compiled inside them (its README.md): C, without the module's
             // C++ helpers, so checked as Ironwail's files are (not at all).
-            if(p.find("/external/") == npos && p.find("Quake/vr/iw/") == npos)
+            if (p.find("/external/") == npos && p.find("Quake/vr/iw/") == npos)
             {
                 cpp.pushBack(ZA_MOVE(p));
             }
         }
         sortStrings(cpp);
         za::Vector<za::String> qc;
-        for(auto& p : globPosix(ctx, "QC", {".qc"}, false))
+        for (auto& p : globPosix(ctx, "QC", {".qc"}, false))
         {
-            if(p != "QC/vr_cvars_gen.qc") // (generated: qvr_checks cvars_qc)
+            if (p != "QC/vr_cvars_gen.qc") // (generated: qvr_checks cvars_qc)
             {
                 qc.pushBack(ZA_MOVE(p));
             }
         }
         sortStrings(qc);
-        auto misc = [&](const char* ext) {
+        auto misc = [&](const char* ext)
+        {
             za::Vector<za::String> v;
-            for(auto& p : globPosix(ctx, "Misc/quakevr", {ext}, true))
+            for (auto& p : globPosix(ctx, "Misc/quakevr", {ext}, true))
             {
-                if(!endsWith(p, "/qvrtest.py") && !endsWith(p, "/qvrtest.sh"))
+                if (!endsWith(p, "/qvrtest.py") && !endsWith(p, "/qvrtest.sh"))
                 {
                     v.pushBack(ZA_MOVE(p));
                 }
@@ -411,15 +459,15 @@ Found scan(const Ctx& ctx, const za::Vector<Family>& fams)
             return v;
         };
         files["cpp"] = ZA_MOVE(cpp);
-        files["qc"] = ZA_MOVE(qc);
-        files["py"] = misc(".py");
-        files["sh"] = misc(".sh");
+        files["qc"]  = ZA_MOVE(qc);
+        files["py"]  = misc(".py");
+        files["sh"]  = misc(".sh");
     }
     // Every file's text and comment-stripped text, once (read in parallel by the families).
     Map<za::String, za::Pair<za::String, za::String>> texts;
-    for(const auto& [lang, list] : files)
+    for (const auto& [lang, list] : files)
     {
-        for(const auto& p : list)
+        for (const auto& p : list)
         {
             (void)texts[p];
         }
@@ -427,63 +475,65 @@ Found scan(const Ctx& ctx, const za::Vector<Family>& fams)
     {
         // (the map is complete: its values stay where they are while the threads fill them)
         za::Vector<za::Pair<const za::String*, za::Pair<za::String, za::String>*>> jobs;
-        for(auto& [p, t] : texts)
+        for (auto& [p, t] : texts)
         {
             jobs.pushBack({&p, &t});
         }
-        const unsigned nThreads = za::max(1u, za::min(16u, za::Thread::hardwareConcurrency()));
+        const unsigned         nThreads = za::max(1u, za::min(16u, za::Thread::hardwareConcurrency()));
         za::Vector<za::Thread> pool;
-        for(unsigned w = 0; w < nThreads; ++w)
+        for (unsigned w = 0; w < nThreads; ++w)
         {
-            pool.emplaceBack([&, w] {
-                for(za::SizeT k = w; k < jobs.size(); k += nThreads)
+            pool.emplaceBack([&, w]
+            {
+                for (za::SizeT k = w; k < jobs.size(); k += nThreads)
                 {
-                    jobs[k].second->first = readText(ctx.tree / toPath(*jobs[k].first));
+                    jobs[k].second->first  = readText(ctx.tree / toPath(*jobs[k].first));
                     jobs[k].second->second = stripComments(jobs[k].second->first);
                 }
             });
         }
-        for(auto& t : pool)
+        for (auto& t : pool)
         {
             t.join();
         }
     }
-    Found found;
+    Found             found;
     za::Vector<Sites> perFamily;
     perFamily.resize(fams.size());
     za::Vector<za::Thread> pool;
-    for(za::SizeT f = 0; f < fams.size(); ++f)
+    for (za::SizeT f = 0; f < fams.size(); ++f)
     {
-        pool.emplaceBack([&, f] {
-            const auto& fam = fams[f];
+        pool.emplaceBack([&, f]
+        {
+            const auto&            fam = fams[f];
             za::Vector<std::regex> res;
-            for(const auto& p : fam.patterns)
+            for (const auto& p : fam.patterns)
             {
                 res.emplaceBack(p.re.data(), p.re.size(), std::regex::ECMAScript | std::regex::optimize);
             }
-            for(const auto& path : files.at(fam.lang))
+            for (const auto& path : files.at(fam.lang))
             {
                 const auto& [raw, text] = texts.at(path);
-                if(!needleHit(fam.needle, raw))
+                if (!needleHit(fam.needle, raw))
                 {
                     continue;
                 }
-                for(const za::SizeT pos : matches(res, fam.patterns, text))
+                for (const za::SizeT pos : matches(res, fam.patterns, text))
                 {
-                    const za::SizeT before = pos == 0 ? npos : text.rfind('\n', pos - 1);
-                    const za::SizeT ls = before == npos ? 0 : before + 1;
-                    const za::SizeT le = text.find('\n', pos);
-                    const auto lineText = text.substrByPosLen(ls, le == npos ? npos : le - ls);
+                    const za::SizeT before   = pos == 0 ? npos : text.rfind('\n', pos - 1);
+                    const za::SizeT ls       = before == npos ? 0 : before + 1;
+                    const za::SizeT le       = text.find('\n', pos);
+                    const auto      lineText = text.substrByPosLen(ls, le == npos ? npos : le - ls);
                     perFamily[f][path].pushBack({lineAt(text, pos), za::String{trim(lineText)}});
                 }
             }
         });
     }
-    for(auto& t : pool)
+    for (auto& t : pool)
     {
         t.join();
     }
-    for(za::SizeT f = 0; f < fams.size(); ++f)
+    for (za::SizeT f = 0; f < fams.size(); ++f)
     {
         found[fams[f].id] = ZA_MOVE(perFamily[f]);
     }
@@ -503,43 +553,44 @@ za::String allowKey(za::StringView fam, za::StringView path)
 
 int checkCanonical(const Ctx& ctx, const Args& args, Out& out)
 {
-    const auto fams = families();
-    const Found found = scan(ctx, fams);
-    Map<za::String, int> allowed; // allowKey -> count
+    const auto             fams  = families();
+    const Found            found = scan(ctx, fams);
+    Map<za::String, int>   allowed; // allowKey -> count
     za::Vector<za::String> lines;
-    bool have = false;
-    const za::String allow = readText(ctx.tree / allowlistPath, &have);
-    if(have)
+    bool                   have  = false;
+    const za::String       allow = readText(ctx.tree / allowlistPath, &have);
+    if (have)
     {
-        for(auto raw : splitLines(allow))
+        for (auto raw : splitLines(allow))
         {
             lines.emplaceBack(raw);
-            const auto cut = raw.find('#');
+            const auto cut  = raw.find('#');
             const auto body = splitWords(cut == npos ? raw : raw.substrByPosLen(0, cut));
-            if(body.size() == 3 && allDigits(body[2]))
+            if (body.size() == 3 && allDigits(body[2]))
             {
                 allowed[allowKey(body[0], body[1])] = static_cast<int>(toInt(body[2]));
             }
         }
     }
-    const auto count = [&](const za::String& fam, const za::String& path) -> za::SizeT {
+    const auto count = [&](const za::String& fam, const za::String& path) -> za::SizeT
+    {
         const auto f = found.find(fam);
-        if(f == found.end())
+        if (f == found.end())
         {
             return 0;
         }
         const auto p = f->second.find(path);
         return p == f->second.end() ? 0 : p->second.size();
     };
-    if(args.size() >= 2 && args[0] == "--list")
+    if (args.size() >= 2 && args[0] == "--list")
     {
         const auto f = found.find(args[1]);
-        if(f == found.end())
+        if (f == found.end())
         {
             za::String names;
-            for(const auto& fam : fams)
+            for (const auto& fam : fams)
             {
-                if(!names.empty())
+                if (!names.empty())
                 {
                     names += ", ";
                 }
@@ -548,39 +599,39 @@ int checkCanonical(const Ctx& ctx, const Args& args, Out& out)
             out.line("check_canonical: no family {} ({})", args[1], names);
             return 1;
         }
-        for(const auto* e : qza::sortedByKey(f->second))
+        for (const auto* e : qza::sortedByKey(f->second))
         {
-            for(const auto& h : e->second)
+            for (const auto& h : e->second)
             {
                 out.line("{}:{}: {}", e->first, h.line, h.text.substrByPosLen(0, 140));
             }
         }
         return 0;
     }
-    if(!args.empty() && args[0] == "--tighten")
+    if (!args.empty() && args[0] == "--tighten")
     {
         za::String o;
-        int changed = 0;
-        for(auto raw : lines)
+        int        changed = 0;
+        for (auto raw : lines)
         {
-            const auto cut = raw.find('#');
+            const auto cut  = raw.find('#');
             const auto body = splitWords(cut == npos ? za::StringView(raw) : raw.substrByPosLen(0, cut));
-            if(body.size() == 3 && allDigits(body[2]))
+            if (body.size() == 3 && allDigits(body[2]))
             {
                 const za::String fam{body[0]};
                 const za::String path{body[1]};
-                const int n = static_cast<int>(toInt(body[2]));
-                const int now = static_cast<int>(count(fam, path));
-                if(now < n)
+                const int        n   = static_cast<int>(toInt(body[2]));
+                const int        now = static_cast<int>(count(fam, path));
+                if (now < n)
                 {
                     ++changed;
-                    if(now == 0)
+                    if (now == 0)
                     {
                         continue;
                     }
                     const za::String from = fmt("{} {} {}", fam, path, n);
-                    const auto at = raw.find(from);
-                    if(at != npos)
+                    const auto       at   = raw.find(from);
+                    if (at != npos)
                     {
                         raw.replace(at, from.size(), fmt("{} {} {}", fam, path, now));
                     }
@@ -594,50 +645,51 @@ int checkCanonical(const Ctx& ctx, const Args& args, Out& out)
         return 0;
     }
     za::Vector<za::String> problems;
-    za::SizeT total = 0;
-    for(const auto& fam : fams)
+    za::SizeT              total = 0;
+    for (const auto& fam : fams)
     {
-        for(const auto* e : qza::sortedByKey(found.at(fam.id)))
+        for (const auto* e : qza::sortedByKey(found.at(fam.id)))
         {
             const auto& [path, hits] = *e;
             total += hits.size();
             const auto a = allowed.find(allowKey(fam.id, path));
-            const int n = a == allowed.end() ? 0 : a->second;
-            if(static_cast<int>(hits.size()) > n)
+            const int  n = a == allowed.end() ? 0 : a->second;
+            if (static_cast<int>(hits.size()) > n)
             {
                 za::String where;
-                for(const auto& h : hits)
+                for (const auto& h : hits)
                 {
-                    if(!where.empty())
+                    if (!where.empty())
                     {
                         where += ", ";
                     }
                     where += za::toString(h.line);
                 }
-                problems.pushBack(fmt("{}: {} {} site(s), {} allowed (lines {}): use {}", path, hits.size(), fam.id, n,
-                                      where, fam.use));
+                problems.pushBack(
+                    fmt("{}: {} {} site(s), {} allowed (lines {}): use {}", path, hits.size(), fam.id, n, where, fam.use));
             }
         }
     }
     int stale = 0;
-    for(const auto& [key, n] : allowed)
+    for (const auto& [key, n] : allowed)
     {
         const za::SizeT space = key.find(' ');
-        if(static_cast<int>(count(za::String{key.substrByPosLen(0, space)}, za::String{key.substrByPosLen(space + 1)})) <
-           n)
+        if (static_cast<int>(count(za::String{key.substrByPosLen(0, space)}, za::String{key.substrByPosLen(space + 1)})) < n)
         {
             ++stale;
         }
     }
-    if(!problems.empty())
+    if (!problems.empty())
     {
-        for(const auto& p : problems)
+        for (const auto& p : problems)
         {
             out.line("check_canonical: {}", p);
         }
-        out.line("check_canonical: {} new copy/copies of a canonical helper (docs/vr-port/CODE_STYLE.md, "
-                 "'Canonical helpers'; a meant one: a line in {} with its reason)",
-                 problems.size(), allowlistPath);
+        out.line(
+            "check_canonical: {} new copy/copies of a canonical helper (docs/vr-port/CODE_STYLE.md, "
+            "'Canonical helpers'; a meant one: a line in {} with its reason)",
+            problems.size(),
+            allowlistPath);
         return 1;
     }
     const za::String note = stale ? fmt("; {} allowlist line(s) above today's count: run --tighten", stale) : za::String();

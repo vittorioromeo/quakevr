@@ -64,8 +64,9 @@ struct Tip
 }
 
 constexpr Tip tips[] = {
-    {"walltorch", "Wall torches can be taken:\ngrip one and pull it\noff its wall. Hit enemies\nwith it or throw it to\nset them on fire.",
-        wallTorch},
+    {"walltorch",
+     "Wall torches can be taken:\ngrip one and pull it\noff its wall. Hit enemies\nwith it or throw it to\nset them on fire.",
+     wallTorch},
 };
 constexpr int tipCount = static_cast<int>(sizeof(tips) / sizeof(tips[0]));
 
@@ -79,15 +80,18 @@ za::Vector<MapTip> mapTips;
 struct TipsScratch
 {
     za::String seenKey; // a map tip's key in tips_seen.txt (seenKeyOf)
-    auto members() { return mem::list(seenKey); }
+    auto       members()
+    {
+        return mem::list(seenKey);
+    }
 };
 mem::Scratch<TipsScratch> scratch{"tips"};
 
 // The tip waiting to show: what it is about has been near and seen since `since`.
 struct Candidate
 {
-    int tip{-1};
-    int ent{0};
+    int    tip{-1};
+    int    ent{0};
     double since{0.0};
 };
 Candidate candidate;
@@ -95,19 +99,19 @@ Candidate candidate;
 // The tip showing as a floating panel.
 struct Showing
 {
-    int tip{-1};
-    int ent{0};
-    double start{0.0};
-    double until{0.0};
-    glm::vec3 panel{0.f}; // its place, following what it is about smoothly
+    int       tip{-1};
+    int       ent{0};
+    double    start{0.0};
+    double    until{0.0};
+    glm::vec3 panel{0.f};      // its place, following what it is about smoothly
     glm::vec3 lastTarget{0.f}; // retained while its entity disappears and the panel fades
-    bool placed{false};
-    double lastFrame{0.0};
+    bool      placed{false};
+    double    lastFrame{0.0};
 };
 Showing showing;
-int pendingTest = -1; // vr_tips_test's tip, shown once back in the game (the menu or the console closed)
-int firedTip = -1;    // the map tip last let out of its wait (fired, or its thing taken in a hand): considered first
-bool centerHeld = false; // new tips held back by a centre print (frame(); for its dev messages)
+int     pendingTest = -1; // vr_tips_test's tip, shown once back in the game (the menu or the console closed)
+int     firedTip   = -1; // the map tip last let out of its wait (fired, or its thing taken in a hand): considered first
+bool    centerHeld = false; // new tips held back by a centre print (frame(); for its dev messages)
 
 // The tips, in the order they are considered: the built-in ones, then the map's. `t` indexes both.
 [[nodiscard]] int tipTotal()
@@ -124,8 +128,8 @@ bool centerHeld = false; // new tips held back by a centre print (frame(); for i
 // binds change (the panel draws it every frame; the text queued for it points into this).
 struct ShownText
 {
-    int tip{-1};
-    unsigned signature{0};
+    int        tip{-1};
+    unsigned   signature{0};
     za::String from;
     za::String text;
 };
@@ -133,19 +137,19 @@ ShownText shownText;
 
 [[nodiscard]] const char* tipText(int t)
 {
-    const MapTip* mt = mapTipOf(t);
-    const char* raw = mt ? mt->text.cStr() : tips[t].text;
-    if(!msgtokens::has(raw))
+    const MapTip* mt  = mapTipOf(t);
+    const char*   raw = mt ? mt->text.cStr() : tips[t].text;
+    if (!msgtokens::has(raw))
     {
         return raw;
     }
     const unsigned sig = msgtokens::signature();
-    if(shownText.tip != t || shownText.signature != sig || shownText.from != za::String{raw})
+    if (shownText.tip != t || shownText.signature != sig || shownText.from != za::String{raw})
     {
-        shownText.tip = t;
+        shownText.tip       = t;
         shownText.signature = sig;
-        shownText.from = raw;
-        shownText.text = msgtokens::expand(raw);
+        shownText.from      = raw;
+        shownText.text      = msgtokens::expand(raw);
     }
     return shownText.text.cStr();
 }
@@ -161,19 +165,19 @@ ShownText shownText;
 [[nodiscard]] const char* seenKeyOf(int t)
 {
     const MapTip* mt = mapTipOf(t);
-    if(!mt)
+    if (!mt)
     {
         return tips[t].name;
     }
     za::String& key = scratch.seenKey;
-    key = za::String{cl.mapname[0] ? cl.mapname : "map"};
-    if(!mt->name.empty())
+    key             = za::String{cl.mapname[0] ? cl.mapname : "map"};
+    if (!mt->name.empty())
     {
         key += ':';
         // A key is a word (tips_seen.txt is read split at spaces and line ends; it was vr_tips_seen, in the config in
         // quotes): a name's spaces, quotes and semicolons become '_' (else its key never matches, and the tip shows
         // again and again).
-        for(const char c : za::StringView{mt->name.cStr()})
+        for (const char c : za::StringView{mt->name.cStr()})
         {
             key += static_cast<unsigned char>(c) <= ' ' || c == '"' || c == ';' ? '_' : c;
         }
@@ -189,8 +193,8 @@ ShownText shownText;
 // file the first time they are asked for in a game folder; written whole through a temporary file as one is added.
 struct SeenList
 {
-    za::String dir; // the game folder they were read from (another one: read again)
-    bool loaded{false};
+    za::String             dir; // the game folder they were read from (another one: read again)
+    bool                   loaded{false};
     za::Vector<za::String> keys;
 };
 SeenList seenList;
@@ -214,12 +218,12 @@ SeenList seenList;
 // False: it was there already.
 bool addKey(za::StringView key)
 {
-    if(key.empty())
+    if (key.empty())
     {
         return false;
     }
     const za::String* it = za::lowerBound(seenList.keys.begin(), seenList.keys.end(), key, keyLess);
-    if(it != seenList.keys.end() && za::StringView{it->cStr()} == key)
+    if (it != seenList.keys.end() && za::StringView{it->cStr()} == key)
     {
         return false;
     }
@@ -231,14 +235,14 @@ bool addKey(za::StringView key)
 [[nodiscard]] int addKeys(za::StringView list)
 {
     int added = 0;
-    for(za::SizeT i = 0; i < list.size();)
+    for (za::SizeT i = 0; i < list.size();)
     {
-        while(i < list.size() && static_cast<unsigned char>(list[i]) <= ' ')
+        while (i < list.size() && static_cast<unsigned char>(list[i]) <= ' ')
         {
             i++;
         }
         za::SizeT j = i;
-        while(j < list.size() && static_cast<unsigned char>(list[j]) > ' ')
+        while (j < list.size() && static_cast<unsigned char>(list[j]) > ' ')
         {
             j++;
         }
@@ -252,14 +256,14 @@ bool addKey(za::StringView key)
 void saveSeen()
 {
     za::String text;
-    for(const za::String& key : seenList.keys)
+    for (const za::String& key : seenList.keys)
     {
         text += key;
         text += '\n';
     }
     const za::String path = seenPath();
-    const za::String tmp = path + ".tmp";
-    if(!files::writeBytes(tmp.cStr(), text.data(), text.size()) || !files::rename(tmp.cStr(), path.cStr()))
+    const za::String tmp  = path + ".tmp";
+    if (!files::writeBytes(tmp.cStr(), text.data(), text.size()) || !files::rename(tmp.cStr(), path.cStr()))
     {
         files::remove(tmp.cStr());
         Con_Printf("VR: could not write %s\n", path.cStr());
@@ -270,13 +274,13 @@ void saveSeen()
 // retired: an older config's tips show once more).
 void loadSeen()
 {
-    if(!seenList.loaded || seenList.dir != za::StringView{com_gamedir})
+    if (!seenList.loaded || seenList.dir != za::StringView{com_gamedir})
     {
         seenList.keys.clear();
-        seenList.dir = za::String{com_gamedir};
+        seenList.dir    = za::String{com_gamedir};
         seenList.loaded = true;
         za::String text;
-        if(files::readText(seenPath().cStr(), text))
+        if (files::readText(seenPath().cStr(), text))
         {
             (void)addKeys(za::StringView{text.cStr()});
         }
@@ -292,7 +296,7 @@ void loadSeen()
 void markSeen(const char* key)
 {
     loadSeen();
-    if(addKey(za::StringView{key}))
+    if (addKey(za::StringView{key}))
     {
         saveSeen();
     }
@@ -303,14 +307,12 @@ void markSeen(const char* key)
 [[nodiscard]] glm::vec3 targetPoint(const entity_t& e)
 {
     const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
-    if(!e.model)
+    if (!e.model)
     {
         return origin;
     }
-    const glm::vec3 c = (geom::vec(e.model->mins) +
-                            geom::vec(e.model->maxs)) *
-                        0.5f;
-    glm::vec3 f, r, u;
+    const glm::vec3 c = (geom::vec(e.model->mins) + geom::vec(e.model->maxs)) * 0.5f;
+    glm::vec3       f, r, u;
     hands::angleVectors(geom::vec(e.angles), f, r, u);
     return origin + f * c.x - r * c.y + u * c.z; // (a model's y is its left)
 }
@@ -329,7 +331,7 @@ void markSeen(const char* key)
 // Whether entity `i` is there this frame (in the last message).
 [[nodiscard]] const entity_t* liveEntity(int i)
 {
-    if(i <= 0 || i >= cl.num_entities || i == cl.viewentity)
+    if (i <= 0 || i >= cl.num_entities || i == cl.viewentity)
     {
         return nullptr;
     }
@@ -348,14 +350,14 @@ void markSeen(const char* key)
 [[nodiscard]] bool clearTo(const glm::vec3& eye, const glm::vec3& at)
 {
     const glm::vec3 toEye = eye - at;
-    const float d = glm::length(toEye);
-    if(d < 1.f)
+    const float     d     = glm::length(toEye);
+    if (d < 1.f)
     {
         return true;
     }
     const glm::vec3 endpoint = at + toEye / d * za::min(8.f, d);
-    vec3_t start{eye.x, eye.y, eye.z}, end{endpoint.x, endpoint.y, endpoint.z};
-    trace_t trace;
+    vec3_t          start{eye.x, eye.y, eye.z}, end{endpoint.x, endpoint.y, endpoint.z};
+    trace_t         trace;
     ZA_MEMSET(&trace, 0, sizeof trace);
     trace.fraction = 1.f;
     SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, start, end, &trace);
@@ -365,7 +367,7 @@ void markSeen(const char* key)
 // Whether the eyes see `at`: its middle, or the top of what it is on (a torch's flame over a ledge).
 [[nodiscard]] bool inSight(const glm::vec3& eye, const glm::vec3& at, const entity_t* e)
 {
-    if(clearTo(eye, at))
+    if (clearTo(eye, at))
     {
         return true;
     }
@@ -382,24 +384,24 @@ void markSeen(const char* key)
 
 [[nodiscard]] float placing(const glm::vec3& at, const entity_t* e, float distance, int flags, bool anyDistance)
 {
-    const hands::State& s = hands::current();
-    const glm::vec3 to = at - s.head;
-    const float d = glm::length(to);
-    if(d < 1e-3f || (!anyDistance && d > rangeOf(distance)))
+    const hands::State& s  = hands::current();
+    const glm::vec3     to = at - s.head;
+    const float         d  = glm::length(to);
+    if (d < 1e-3f || (!anyDistance && d > rangeOf(distance)))
     {
         return -1.f;
     }
-    const bool anyAngle = (flags & AnyAngle) != 0;
+    const bool  anyAngle = (flags & AnyAngle) != 0;
     const float maxAngle = vr_tips_view_angle.value;
-    if(!anyAngle && maxAngle > 0.f && maxAngle < 180.f)
+    if (!anyAngle && maxAngle > 0.f && maxAngle < 180.f)
     {
         const float cosine = glm::dot(to / d, hands::forward(s.headAngles));
-        if(cosine < glm::cos(glm::radians(maxAngle)))
+        if (cosine < glm::cos(glm::radians(maxAngle)))
         {
             return -1.f;
         }
     }
-    if(!anyAngle && vr_tips_line_of_sight.value != 0.f && !inSight(s.head, at, e))
+    if (!anyAngle && vr_tips_line_of_sight.value != 0.f && !inSight(s.head, at, e))
     {
         return -1.f;
     }
@@ -410,33 +412,33 @@ void markSeen(const char* key)
 struct Subject
 {
     const entity_t* e{nullptr}; // what it is on (null: a point in the map, or its entity is gone)
-    int ent{0};                 // its index (0: none)
-    glm::vec3 point{0.f};       // where the panel points
+    int             ent{0};     // its index (0: none)
+    glm::vec3       point{0.f}; // where the panel points
 };
 
 // The subject `tip` is best shown on now (false: none). `anyDistance`: nearness is not required (vr_tips_test).
 [[nodiscard]] bool bestFor(int tip, bool anyDistance, Subject& out)
 {
-    if(MapTip* mt = mapTipOf(tip))
+    if (MapTip* mt = mapTipOf(tip))
     {
-        if((mt->flags & Waiting) != 0)
+        if ((mt->flags & Waiting) != 0)
         {
             return false; // a TRIGGERED tip not yet used
         }
-        if(mt->ent == goneEntity)
+        if (mt->ent == goneEntity)
         {
             return false; // its entity is gone for good (the server said so)
         }
-        if(mt->ent >= 0)
+        if (mt->ent >= 0)
         {
             const entity_t* e = liveEntity(mt->ent);
-            if(!e)
+            if (!e)
             {
                 return false; // its entity is not in this frame's message
             }
             const glm::vec3 at = targetPoint(*e);
-            const float d = placing(at, e, mt->distance, mt->flags, anyDistance);
-            if(d < 0.f)
+            const float     d  = placing(at, e, mt->distance, mt->flags, anyDistance);
+            if (d < 0.f)
             {
                 return false;
             }
@@ -444,7 +446,7 @@ struct Subject
             return true;
         }
         const float d = placing(mt->pos, nullptr, mt->distance, mt->flags, anyDistance);
-        if(d < 0.f)
+        if (d < 0.f)
         {
             return false;
         }
@@ -453,24 +455,24 @@ struct Subject
     }
 
     // A built-in tip: the nearest of what it is about.
-    int best = 0;
-    float bestDistance = 1e9f;
+    int       best         = 0;
+    float     bestDistance = 1e9f;
     glm::vec3 bestPoint{0.f};
-    for(int i = 1; i < cl.num_entities; i++)
+    for (int i = 1; i < cl.num_entities; i++)
     {
-        if(const entity_t* e = entityFor(tips[tip], i))
+        if (const entity_t* e = entityFor(tips[tip], i))
         {
             const glm::vec3 at = targetPoint(*e);
-            const float d = placing(at, e, 0.f, 0, anyDistance);
-            if(d >= 0.f && d < bestDistance)
+            const float     d  = placing(at, e, 0.f, 0, anyDistance);
+            if (d >= 0.f && d < bestDistance)
             {
-                best = i;
+                best         = i;
                 bestDistance = d;
-                bestPoint = at;
+                bestPoint    = at;
             }
         }
     }
-    if(best == 0)
+    if (best == 0)
     {
         return false;
     }
@@ -486,7 +488,7 @@ constexpr float repeatRearm = 1.25f;
 [[nodiscard]] bool outOfRange(const MapTip& mt)
 {
     const entity_t* e = mt.ent >= 0 ? liveEntity(mt.ent) : nullptr;
-    if(mt.ent >= 0 && !e)
+    if (mt.ent >= 0 && !e)
     {
         return true;
     }
@@ -509,97 +511,97 @@ constexpr float repeatRearm = 1.25f;
 // one), else as the floating panel.
 void show(int t, const Subject& s, bool count)
 {
-    MapTip* mt = mapTipOf(t);
+    MapTip*     mt   = mapTipOf(t);
     const char* text = tipText(t);
     const float time = za::max(vr_tips_time.value, 1.f);
-    if(count && mt && (mt->flags & Repeat) != 0)
+    if (count && mt && (mt->flags & Repeat) != 0)
     {
         mt->shownNear = true; // not remembered: it shows again once he has gone away and come back
     }
-    else if(count)
+    else if (count)
     {
         markSeen(seenKeyOf(t));
     }
     const bool hologram = mt ? (mt->flags & Hologram) != 0 : vr_tips.value >= 2.f;
-    if(hologram && gadget::tip(text, time))
+    if (hologram && gadget::tip(text, time))
     {
         Con_DPrintf("tips: \"%s\" in the gadget's hologram\n", tipName(t));
         showing.tip = -1;
         return;
     }
-    Con_DPrintf("tips: \"%s\" %s\n", tipName(t),
-        s.ent ? va("by entity %d", s.ent) : va("at %.0f %.0f %.0f", s.point.x, s.point.y, s.point.z));
-    if(t == firedTip)
+    Con_DPrintf("tips: \"%s\" %s\n",
+                tipName(t),
+                s.ent ? va("by entity %d", s.ent) : va("at %.0f %.0f %.0f", s.point.x, s.point.y, s.point.z));
+    if (t == firedTip)
     {
         firedTip = -1;
     }
-    showing.tip = t;
-    showing.ent = s.ent;
-    showing.start = realtime;
-    showing.until = realtime + time;
-    showing.placed = false;
+    showing.tip        = t;
+    showing.ent        = s.ent;
+    showing.start      = realtime;
+    showing.until      = realtime + time;
+    showing.placed     = false;
     showing.lastTarget = s.point;
-    showing.lastFrame = realtime;
+    showing.lastFrame  = realtime;
 }
 
 // The floating panel this frame: by what it is about, a little below and to the right of it as seen, facing the eyes,
 // with a line to it; fading in and out.
 void drawShowing()
 {
-    const MapTip* mt = mapTipOf(showing.tip);
-    const entity_t* e = showing.ent ? liveEntity(showing.ent) : nullptr;
-    if(!e && showing.ent && showing.until > realtime + 0.4)
+    const MapTip*   mt = mapTipOf(showing.tip);
+    const entity_t* e  = showing.ent ? liveEntity(showing.ent) : nullptr;
+    if (!e && showing.ent && showing.until > realtime + 0.4)
     {
         showing.until = realtime + 0.4; // taken (or gone): it fades now
         Con_DPrintf("tips: \"%s\": its entity gone, it fades\n", tipName(showing.tip));
     }
-    if(realtime >= showing.until)
+    if (realtime >= showing.until)
     {
         showing.tip = -1;
         return;
     }
-    const hands::State& s = hands::current();
+    const hands::State& s  = hands::current();
     const glm::vec3 target = e ? targetPoint(*e)
                                : (mt && !showing.ent ? mt->pos : showing.lastTarget); // (a point in the map stays put)
-    showing.lastTarget = target;
+    showing.lastTarget     = target;
 
     glm::vec3 fwd, right, up;
     hands::angleVectors(s.headAngles, fwd, right, up);
-    const float m2u = units::metresToUnits();
-    const glm::vec3 to = target - s.head;
-    const float d = za::max(glm::length(to), 1.f);
-    const float panelDistance = CLAMP(0.5f * m2u, d * 0.75f, 1.2f * m2u);
-    const glm::vec3 side = glm::normalize(glm::cross(to / d, glm::vec3{0.f, 0.f, 1.f})); // the eyes' right, level
-    const glm::vec3 dir = glm::normalize(to / d + side * 0.32f - glm::vec3{0.f, 0.f, 0.2f});
+    const float     m2u           = units::metresToUnits();
+    const glm::vec3 to            = target - s.head;
+    const float     d             = za::max(glm::length(to), 1.f);
+    const float     panelDistance = CLAMP(0.5f * m2u, d * 0.75f, 1.2f * m2u);
+    const glm::vec3 side   = glm::normalize(glm::cross(to / d, glm::vec3{0.f, 0.f, 1.f})); // the eyes' right, level
+    const glm::vec3 dir    = glm::normalize(to / d + side * 0.32f - glm::vec3{0.f, 0.f, 0.2f});
     const glm::vec3 wanted = s.head + dir * panelDistance;
-    const float dt = static_cast<float>(za::min(realtime - showing.lastFrame, 0.1));
-    showing.lastFrame = realtime;
-    showing.panel = showing.placed ? glm::mix(showing.panel, wanted, 1.f - glm::exp(-8.f * dt)) : wanted;
-    showing.placed = true;
+    const float     dt     = static_cast<float>(za::min(realtime - showing.lastFrame, 0.1));
+    showing.lastFrame      = realtime;
+    showing.panel          = showing.placed ? glm::mix(showing.panel, wanted, 1.f - glm::exp(-8.f * dt)) : wanted;
+    showing.placed         = true;
 
-    const float fadeIn = CLAMP(0.f, static_cast<float>(realtime - showing.start) / 0.3f, 1.f);
+    const float fadeIn  = CLAMP(0.f, static_cast<float>(realtime - showing.start) / 0.3f, 1.f);
     const float fadeOut = CLAMP(0.f, static_cast<float>(showing.until - realtime) / 0.6f, 1.f);
-    const float alpha = fadeIn * fadeOut;
+    const float alpha   = fadeIn * fadeOut;
 
     const float charSize = glm::distance(s.head, showing.panel) * 0.026f * CLAMP(0.25f, tipSize(mt), 4.f);
     // Its plane: turned towards the eyes, level (vr_tips_facing 0), or square to the view, as the head is turned
     // (1: flat in front of you, however you tilt your head).
     glm::vec3 panelRight, panelUp;
-    if(vr_tips_facing.value != 0.f)
+    if (vr_tips_facing.value != 0.f)
     {
         glm::vec3 f;
         hands::angleVectors(s.headAngles, f, panelRight, panelUp);
     }
     else
     {
-        const glm::vec3 look = glm::normalize(showing.panel - s.head);
+        const glm::vec3 look  = glm::normalize(showing.panel - s.head);
         const glm::vec3 level = glm::cross(look, glm::vec3{0.f, 0.f, 1.f});
-        panelRight = glm::length(level) > 1e-4f ? glm::normalize(level) : right;
-        panelUp = glm::cross(panelRight, look);
+        panelRight            = glm::length(level) > 1e-4f ? glm::normalize(level) : right;
+        panelUp               = glm::cross(panelRight, look);
     }
     // A CRT screen as the map boards', with a cable of the same screen to what it is about.
-    text3d::queueOverlayScreen(tipText(showing.tip), showing.panel, panelRight, panelUp, charSize, alpha, s.head,
-        &target, 0.0022f);
+    text3d::queueOverlayScreen(tipText(showing.tip), showing.panel, panelRight, panelUp, charSize, alpha, s.head, &target, 0.0022f);
 }
 
 // ----------------------------------------------------------------------------
@@ -607,7 +609,7 @@ void drawShowing()
 
 [[nodiscard]] MapTip& serverTip(int handle)
 {
-    if(handle < 0 || handle >= static_cast<int>(serverTips.size()))
+    if (handle < 0 || handle >= static_cast<int>(serverTips.size()))
     {
         PR_RunError("invalid tip handle %d", handle);
     }
@@ -635,7 +637,7 @@ void writeTip(sizebuf_t* msg, int handle, const MapTip& mt, unsigned int protoco
     beginMessage(msg, QVR_SVC_TIP_TEXT, handle);
     MSG_WriteString(msg, mt.text.cStr());
     beginMessage(msg, QVR_SVC_TIP_POS, handle);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteCoord(msg, mt.pos[i], protocolflags);
     }
@@ -654,7 +656,7 @@ void writeTip(sizebuf_t* msg, int handle, const MapTip& mt, unsigned int protoco
 // The whole list: for a spawning client (the server's), or a demo recorded in the middle of a map (the client's mirror).
 void writeAll(sizebuf_t* msg, const za::Vector<MapTip>& list, unsigned int protocolflags)
 {
-    for(int handle = 0; handle < static_cast<int>(list.size()); handle++)
+    for (int handle = 0; handle < static_cast<int>(list.size()); handle++)
     {
         beginMessage(msg, QVR_SVC_TIP_MAKE, handle);
         writeTip(msg, handle, list[static_cast<za::SizeT>(handle)], protocolflags);
@@ -663,12 +665,12 @@ void writeAll(sizebuf_t* msg, const za::Vector<MapTip>& list, unsigned int proto
 
 [[nodiscard]] MapTip& clientTip(int handle)
 {
-    if(handle < 0 || handle >= maxMapTips)
+    if (handle < 0 || handle >= maxMapTips)
     {
         Host_Error("svc_quakevr: bad tip handle %d", handle);
     }
 
-    if(handle >= static_cast<int>(mapTips.size()))
+    if (handle >= static_cast<int>(mapTips.size()))
     {
         mapTips.resize(static_cast<za::SizeT>(handle) + 1);
     }
@@ -701,45 +703,46 @@ void serverMapStarted(bool fromSave)
     // The worldspawn's "_vr_tips_reset_on_start" 1 (vrtutorial): a play of the map from its start shows every tip of
     // it again (each once in that play); a saved game of it keeps the tips its play has shown. Read here, as QC never
     // sees a key that starts with '_'.
-    if(fromSave || !sv.name[0] || debris::worldspawnValue("_vr_tips_reset_on_start", 0.f) <= 0.f)
+    if (fromSave || !sv.name[0] || debris::worldspawnValue("_vr_tips_reset_on_start", 0.f) <= 0.f)
     {
         return;
     }
     loadSeen();
-    const za::String prefix = za::String{sv.name}; // (the key's map is cl.mapname, the same name: seenKeyOf)
-    const za::SizeT before = seenList.keys.size();
+    const za::String       prefix = za::String{sv.name}; // (the key's map is cl.mapname, the same name: seenKeyOf)
+    const za::SizeT        before = seenList.keys.size();
     za::Vector<za::String> kept;
-    for(const za::String& key : seenList.keys)
+    for (const za::String& key : seenList.keys)
     {
         const za::StringView k{key.cStr()};
-        const bool ofMap = k.size() > prefix.size() && k.substrByPosLen(0, prefix.size()) == za::StringView{prefix.cStr()}
-                           && (k[prefix.size()] == ':' || k[prefix.size()] == '#');
-        if(!ofMap)
+        const bool ofMap = k.size() > prefix.size() && k.substrByPosLen(0, prefix.size()) == za::StringView{prefix.cStr()} &&
+                           (k[prefix.size()] == ':' || k[prefix.size()] == '#');
+        if (!ofMap)
         {
             kept.emplaceBack(key);
         }
     }
-    if(kept.size() == before)
+    if (kept.size() == before)
     {
         return;
     }
     seenList.keys = ZA_MOVE(kept);
     saveSeen();
-    Con_DPrintf("VR: %s's tips will show again (%d forgotten: _vr_tips_reset_on_start)\n", sv.name,
-        static_cast<int>(before - seenList.keys.size()));
+    Con_DPrintf("VR: %s's tips will show again (%d forgotten: _vr_tips_reset_on_start)\n",
+                sv.name,
+                static_cast<int>(before - seenList.keys.size()));
 }
 
 int serverMake()
 {
-    if(serverTips.size() >= static_cast<za::SizeT>(maxMapTips))
+    if (serverTips.size() >= static_cast<za::SizeT>(maxMapTips))
     {
         PR_RunError("too many map tips (max %d)", maxMapTips);
     }
 
     serverTips.emplaceBack();
-    const int handle = static_cast<int>(serverTips.size() - 1);
+    const int handle        = static_cast<int>(serverTips.size() - 1);
     serverTips.back().flags = mapFlags();
-    if(sizebuf_t* msg = broadcast())
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_TIP_MAKE, handle);
         beginMessage(msg, QVR_SVC_TIP_FLAGS, handle);
@@ -751,8 +754,8 @@ int serverMake()
 void serverSetName(int handle, const char* name)
 {
     MapTip& mt = serverTip(handle);
-    mt.name = name;
-    if(sizebuf_t* msg = broadcast())
+    mt.name    = name;
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_TIP_NAME, handle);
         MSG_WriteString(msg, mt.name.cStr());
@@ -762,8 +765,8 @@ void serverSetName(int handle, const char* name)
 void serverSetText(int handle, const char* text)
 {
     MapTip& mt = serverTip(handle);
-    mt.text = text;
-    if(sizebuf_t* msg = broadcast())
+    mt.text    = text;
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_TIP_TEXT, handle);
         MSG_WriteString(msg, mt.text.cStr());
@@ -773,11 +776,11 @@ void serverSetText(int handle, const char* text)
 void serverSetPos(int handle, const glm::vec3& pos)
 {
     MapTip& mt = serverTip(handle);
-    mt.pos = pos;
-    if(sizebuf_t* msg = broadcast())
+    mt.pos     = pos;
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_TIP_POS, handle);
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             MSG_WriteCoord(msg, mt.pos[i], sv.protocolflags);
         }
@@ -786,10 +789,10 @@ void serverSetPos(int handle, const glm::vec3& pos)
 
 void serverSetEntity(int handle, int ent, const char* classname)
 {
-    MapTip& mt = serverTip(handle);
-    mt.ent = ent;
+    MapTip& mt     = serverTip(handle);
+    mt.ent         = ent;
     mt.followClass = ent >= 0 && classname ? classname : "";
-    if(sizebuf_t* msg = broadcast())
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_TIP_ENT, handle);
         MSG_WriteShort(msg, mt.ent);
@@ -798,9 +801,9 @@ void serverSetEntity(int handle, int ent, const char* classname)
 
 void serverSetDistance(int handle, float distance)
 {
-    MapTip& mt = serverTip(handle);
+    MapTip& mt  = serverTip(handle);
     mt.distance = distance;
-    if(sizebuf_t* msg = broadcast())
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_TIP_DISTANCE, handle);
         MSG_WriteFloat(msg, mt.distance);
@@ -810,8 +813,8 @@ void serverSetDistance(int handle, float distance)
 void serverSetSize(int handle, float size)
 {
     MapTip& mt = serverTip(handle);
-    mt.size = size;
-    if(sizebuf_t* msg = broadcast())
+    mt.size    = size;
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_TIP_SIZE, handle);
         MSG_WriteFloat(msg, mt.size);
@@ -821,8 +824,8 @@ void serverSetSize(int handle, float size)
 void serverSetDelay(int handle, float delay)
 {
     MapTip& mt = serverTip(handle);
-    mt.delay = delay;
-    if(sizebuf_t* msg = broadcast())
+    mt.delay   = delay;
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_TIP_DELAY, handle);
         MSG_WriteFloat(msg, mt.delay);
@@ -832,8 +835,8 @@ void serverSetDelay(int handle, float delay)
 void serverSetFlags(int handle, int flags)
 {
     MapTip& mt = serverTip(handle);
-    mt.flags = flags | mapFlags();
-    if(sizebuf_t* msg = broadcast())
+    mt.flags   = flags | mapFlags();
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_TIP_FLAGS, handle);
         MSG_WriteByte(msg, mt.flags);
@@ -842,17 +845,17 @@ void serverSetFlags(int handle, int flags)
 
 void serverFrame()
 {
-    for(int handle = 0; handle < static_cast<int>(serverTips.size()); handle++)
+    for (int handle = 0; handle < static_cast<int>(serverTips.size()); handle++)
     {
         const MapTip& mt = serverTips[static_cast<za::SizeT>(handle)];
-        if(mt.ent < 0)
+        if (mt.ent < 0)
         {
             continue;
         }
         // Freed, or another entity in its slot (a loaded game; a slot freed in the map's first seconds is taken at
         // once): the tip would follow whatever takes it next.
         const edict_t* ed = mt.ent < qcvm->num_edicts ? EDICT_NUM(mt.ent) : nullptr;
-        if(ed && !ed->free && mt.followClass == PR_GetString(ed->v.classname))
+        if (ed && !ed->free && mt.followClass == PR_GetString(ed->v.classname))
         {
             continue;
         }
@@ -873,10 +876,10 @@ void clientWriteAll(sizebuf_t* msg)
 void clientReset()
 {
     mapTips.clear();
-    showing.tip = -1;
+    showing.tip   = -1;
     candidate.tip = -1;
-    pendingTest = -1;
-    firedTip = -1;
+    pendingTest   = -1;
+    firedTip      = -1;
 }
 
 namespace
@@ -885,19 +888,19 @@ namespace
 mem::Reset clientStateReset{"tips", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
-// Map tip `handle` let out of its wait (a TRIGGERED tip fired, a GRABBED one's thing taken in a hand: QC, vr_tips.qc): it
-// is about what just happened, so it comes first, and the tip showing (another) fades now to make way for it. Not when it
-// has been shown already (once-only): nothing would take its place.
+// Map tip `handle` let out of its wait (a TRIGGERED tip fired, a GRABBED one's thing taken in a hand: QC, vr_tips.qc):
+// it is about what just happened, so it comes first, and the tip showing (another) fades now to make way for it. Not
+// when it has been shown already (once-only): nothing would take its place.
 void fired(int handle)
 {
-    const int t = tipCount + handle;
+    const int     t  = tipCount + handle;
     const MapTip& mt = mapTips[static_cast<za::SizeT>(handle)];
-    if((mt.flags & Repeat) == 0 && seen(seenKeyOf(t)))
+    if ((mt.flags & Repeat) == 0 && seen(seenKeyOf(t)))
     {
         return;
     }
     firedTip = t;
-    if(showing.tip >= 0 && showing.tip != t && showing.until > realtime + 0.4)
+    if (showing.tip >= 0 && showing.tip != t && showing.until > realtime + 0.4)
     {
         Con_DPrintf("tips: \"%s\" makes way for \"%s\"\n", tipName(showing.tip), tipName(t));
         showing.until = realtime + 0.4;
@@ -907,61 +910,76 @@ void fired(int handle)
 void clientParse(int subcmd)
 {
     const int handle = MSG_ReadShort();
-    MapTip& mt = clientTip(handle);
+    MapTip&   mt     = clientTip(handle);
 
-    switch(subcmd)
+    switch (subcmd)
     {
-        case QVR_SVC_TIP_MAKE: mt = MapTip{}; break;
-        case QVR_SVC_TIP_NAME: mt.name = MSG_ReadString(); break;
-        case QVR_SVC_TIP_TEXT: mt.text = MSG_ReadString(); break;
+        case QVR_SVC_TIP_MAKE:
+            mt = MapTip{};
+            break;
+        case QVR_SVC_TIP_NAME:
+            mt.name = MSG_ReadString();
+            break;
+        case QVR_SVC_TIP_TEXT:
+            mt.text = MSG_ReadString();
+            break;
         case QVR_SVC_TIP_POS:
-            for(int i = 0; i < 3; i++)
+            for (int i = 0; i < 3; i++)
             {
                 mt.pos[i] = MSG_ReadCoord(cl.protocolflags);
             }
             break;
-        case QVR_SVC_TIP_ENT: mt.ent = MSG_ReadShort(); break;
-        case QVR_SVC_TIP_DISTANCE: mt.distance = MSG_ReadFloat(); break;
-        case QVR_SVC_TIP_SIZE: mt.size = MSG_ReadFloat(); break;
-        case QVR_SVC_TIP_DELAY: mt.delay = MSG_ReadFloat(); break;
+        case QVR_SVC_TIP_ENT:
+            mt.ent = MSG_ReadShort();
+            break;
+        case QVR_SVC_TIP_DISTANCE:
+            mt.distance = MSG_ReadFloat();
+            break;
+        case QVR_SVC_TIP_SIZE:
+            mt.size = MSG_ReadFloat();
+            break;
+        case QVR_SVC_TIP_DELAY:
+            mt.delay = MSG_ReadFloat();
+            break;
         case QVR_SVC_TIP_FLAGS:
         {
             const bool wasWaiting = (mt.flags & Waiting) != 0;
-            mt.flags = MSG_ReadByte();
-            if(wasWaiting && (mt.flags & Waiting) == 0)
+            mt.flags              = MSG_ReadByte();
+            if (wasWaiting && (mt.flags & Waiting) == 0)
             {
                 fired(handle);
             }
             break;
         }
-        default: Host_Error("svc_quakevr: bad tip command %d", subcmd);
+        default:
+            Host_Error("svc_quakevr: bad tip command %d", subcmd);
     }
 }
 
 void frame()
 {
-    if(vr_tips.value == 0.f || !connected() || recordingClean()) // (recording mode: no tips)
+    if (vr_tips.value == 0.f || !connected() || recordingClean()) // (recording mode: no tips)
     {
-        showing.tip = -1;
+        showing.tip   = -1;
         candidate.tip = -1;
         return;
     }
-    if(!inGame())
+    if (!inGame())
     {
-        candidate.tip = -1;
+        candidate.tip     = -1;
         showing.lastFrame = realtime;
         return;
     }
-    if(pendingTest >= 0)
+    if (pendingTest >= 0)
     {
         const int t = pendingTest;
         pendingTest = -1;
         Subject subject;
-        if(t >= tipTotal())
+        if (t >= tipTotal())
         {
             return; // its map changed
         }
-        if(bestFor(t, true, subject))
+        if (bestFor(t, true, subject))
         {
             show(t, subject, false);
         }
@@ -970,7 +988,7 @@ void frame()
             Con_Printf("vr_tips_test: nothing for \"%s\" in view\n", tipName(t));
         }
     }
-    if(showing.tip >= 0)
+    if (showing.tip >= 0)
     {
         drawShowing();
         return;
@@ -978,57 +996,57 @@ void frame()
     // A centre print up (the tutorial's welcome, a trigger's message): no new tip until it is gone, its delay counted
     // from then (the two never on show at once; the author, 2026-10-10). A view message (target_vr_message's, in the
     // middle of the view: vr_worldtext.cpp) likewise.
-    if(SCR_CenterPrintShowing() || worldtext::viewMessageShowing())
+    if (SCR_CenterPrintShowing() || worldtext::viewMessageShowing())
     {
-        if(!centerHeld)
+        if (!centerHeld)
         {
             Con_DPrintf("tips: held while a centre print is up (at %.1f)\n", cl.time);
         }
-        centerHeld = true;
+        centerHeld    = true;
         candidate.tip = -1;
         return;
     }
-    if(centerHeld)
+    if (centerHeld)
     {
         Con_DPrintf("tips: the centre print gone (at %.1f)\n", cl.time);
         centerHeld = false;
     }
-    // The first tip not shown yet whose subject is near and seen (a tip just fired before the others: fired()); it shows
-    // once it has been so for its delay.
-    if(firedTip >= tipTotal())
+    // The first tip not shown yet whose subject is near and seen (a tip just fired before the others: fired()); it
+    // shows once it has been so for its delay.
+    if (firedTip >= tipTotal())
     {
         firedTip = -1; // (its map changed)
     }
-    for(int k = -1; k < tipTotal(); k++)
+    for (int k = -1; k < tipTotal(); k++)
     {
         const int t = k < 0 ? firedTip : k;
-        if(t < 0 || (k >= 0 && t == firedTip))
+        if (t < 0 || (k >= 0 && t == firedTip))
         {
             continue;
         }
         MapTip* mt = mapTipOf(t);
-        if(mt && (mt->flags & Repeat) != 0)
+        if (mt && (mt->flags & Repeat) != 0)
         {
-            if(mt->shownNear)
+            if (mt->shownNear)
             {
                 mt->shownNear = !outOfRange(*mt);
                 continue;
             }
         }
-        else if(seen(seenKeyOf(t)))
+        else if (seen(seenKeyOf(t)))
         {
             continue;
         }
         Subject subject;
-        if(!bestFor(t, false, subject))
+        if (!bestFor(t, false, subject))
         {
             continue;
         }
-        if(candidate.tip != t || candidate.ent != subject.ent)
+        if (candidate.tip != t || candidate.ent != subject.ent)
         {
             candidate = {t, subject.ent, realtime};
         }
-        if(realtime - candidate.since >= static_cast<double>(tipDelay(mt)))
+        if (realtime - candidate.since >= static_cast<double>(tipDelay(mt)))
         {
             candidate.tip = -1;
             show(t, subject, true);
@@ -1043,7 +1061,7 @@ void reset_f()
     loadSeen();
     seenList.keys.clear();
     saveSeen();
-    showing.tip = -1;
+    showing.tip   = -1;
     candidate.tip = -1;
     Con_Printf("VR: every tip will show again\n");
 }
@@ -1051,22 +1069,22 @@ void reset_f()
 // The tips named on the command line: a built-in one, or a map tip's tipname.
 [[nodiscard]] int findTip(const char* name)
 {
-    for(int i = 0; i < tipCount; i++)
+    for (int i = 0; i < tipCount; i++)
     {
-        if(!q_strcasecmp(tips[i].name, name))
+        if (!q_strcasecmp(tips[i].name, name))
         {
             return i;
         }
     }
-    for(int i = 0; i < tipTotal(); i++)
+    for (int i = 0; i < tipTotal(); i++)
     {
         const MapTip* mt = mapTipOf(i);
-        if(mt && !mt->name.empty() && !q_strcasecmp(mt->name.cStr(), name))
+        if (mt && !mt->name.empty() && !q_strcasecmp(mt->name.cStr(), name))
         {
             return i;
         }
     }
-    if(name[0] == '#' && name[1] >= '0' && name[1] <= '9') // an unnamed map tip, by its place in the map's list
+    if (name[0] == '#' && name[1] >= '0' && name[1] <= '9') // an unnamed map tip, by its place in the map's list
     {
         const int i = tipCount + Q_atoi(name + 1);
         return i < tipTotal() ? i : -1;
@@ -1078,34 +1096,39 @@ void reset_f()
 void listTips()
 {
     Con_Printf("vr_tips_test: the tips here (vr_tips_test <name> shows one now):\n");
-    for(int i = 0; i < tipCount; i++)
+    for (int i = 0; i < tipCount; i++)
     {
         Con_Printf("  %s: built-in%s\n", tips[i].name, seen(seenKeyOf(i)) ? ", seen" : "");
     }
-    for(int i = tipCount; i < tipTotal(); i++)
+    for (int i = tipCount; i < tipTotal(); i++)
     {
-        const MapTip& mt = *mapTipOf(i);
-        const char* about = mt.ent == goneEntity ? "its entity is gone"
-                            : mt.ent >= 0        ? va("follows entity %d", mt.ent)
-                                                 : va("at %.0f %.0f %.0f", mt.pos.x, mt.pos.y, mt.pos.z);
-        const char* shown = (mt.flags & Repeat) != 0 ? ", repeats" : seen(seenKeyOf(i)) ? ", seen" : "";
+        const MapTip& mt    = *mapTipOf(i);
+        const char*   about = mt.ent == goneEntity ? "its entity is gone"
+                              : mt.ent >= 0        ? va("follows entity %d", mt.ent)
+                                                   : va("at %.0f %.0f %.0f", mt.pos.x, mt.pos.y, mt.pos.z);
+        const char*   shown = (mt.flags & Repeat) != 0 ? ", repeats" : seen(seenKeyOf(i)) ? ", seen" : "";
         const char* delay = mt.delay >= 0.f ? va(", delay %g s", static_cast<double>(mt.delay)) : ""; // (its tip_delay)
-        Con_Printf("  %s: %s, range %.0f%s%s%s%s%s\n", mt.name.empty() ? va("#%d", i - tipCount) : mt.name.cStr(),
-            about, rangeOf(mt.distance), delay, (mt.flags & Hologram) != 0 ? ", hologram" : "",
-            (mt.flags & AnyAngle) != 0 ? ", any angle" : "", shown,
-            (mt.flags & Waiting) != 0 ? ", waiting for its trigger" : "");
+        Con_Printf("  %s: %s, range %.0f%s%s%s%s%s\n",
+                   mt.name.empty() ? va("#%d", i - tipCount) : mt.name.cStr(),
+                   about,
+                   rangeOf(mt.distance),
+                   delay,
+                   (mt.flags & Hologram) != 0 ? ", hologram" : "",
+                   (mt.flags & AnyAngle) != 0 ? ", any angle" : "",
+                   shown,
+                   (mt.flags & Waiting) != 0 ? ", waiting for its trigger" : "");
     }
 }
 
 void test_f()
 {
     int t = 0;
-    if(Cmd_Argc() > 1)
+    if (Cmd_Argc() > 1)
     {
         t = findTip(Cmd_Argv(1));
-        if(t < 0)
+        if (t < 0)
         {
-            if(q_strcasecmp(Cmd_Argv(1), "list") != 0)
+            if (q_strcasecmp(Cmd_Argv(1), "list") != 0)
             {
                 Con_Printf("vr_tips_test: no tip \"%s\"\n", Cmd_Argv(1));
             }
@@ -1113,7 +1136,7 @@ void test_f()
             return;
         }
     }
-    if(!connected())
+    if (!connected())
     {
         Con_Printf("vr_tips_test: in a game\n");
         return;
@@ -1122,22 +1145,22 @@ void test_f()
     const hands::State& head = hands::current();
     struct Near
     {
-        int ent;
-        float d;
+        int       ent;
+        float     d;
         glm::vec3 point;
     };
     za::Vector<Near> nearby;
-    if(MapTip* mt = mapTipOf(t))
+    if (MapTip* mt = mapTipOf(t))
     {
-        if(mt->ent == goneEntity)
+        if (mt->ent == goneEntity)
         {
             Con_Printf("vr_tips_test: %s followed an entity that is gone\n", tipName(t));
             return;
         }
-        if(mt->ent >= 0)
+        if (mt->ent >= 0)
         {
             const entity_t* e = liveEntity(mt->ent);
-            if(!e)
+            if (!e)
             {
                 Con_Printf("vr_tips_test: %s follows entity %d, which is not there\n", tipName(t), mt->ent);
                 return;
@@ -1151,9 +1174,9 @@ void test_f()
     }
     else
     {
-        for(int i = 1; i < cl.num_entities; i++)
+        for (int i = 1; i < cl.num_entities; i++)
         {
-            if(const entity_t* e = entityFor(tips[t], i))
+            if (const entity_t* e = entityFor(tips[t], i))
             {
                 nearby.pushBack({i, glm::distance(targetPoint(*e), head.head), targetPoint(*e)});
             }
@@ -1161,16 +1184,19 @@ void test_f()
     }
     za::stableSort(nearby.begin(), nearby.end(), [](const Near& a, const Near& b) { return a.d < b.d; });
     const float limit = rangeOf(mapTipOf(t) ? mapTipOf(t)->distance : 0.f);
-    for(za::SizeT i = 0; i < nearby.size() && i < 3; i++)
+    for (za::SizeT i = 0; i < nearby.size() && i < 3; i++)
     {
-        const entity_t* e = nearby[i].ent ? liveEntity(nearby[i].ent) : nullptr;
+        const entity_t* e  = nearby[i].ent ? liveEntity(nearby[i].ent) : nullptr;
         const glm::vec3 to = glm::normalize(nearby[i].point - head.head);
-        const float angle = glm::degrees(glm::acos(CLAMP(-1.f, glm::dot(to, hands::forward(head.headAngles)), 1.f)));
-        Con_Printf("vr_tips_test: %s %s: %.0f units (%s), %.0f degrees from the view (%s), %s\n", tipName(t),
-            nearby[i].ent ? va("entity %d", nearby[i].ent) : "point", nearby[i].d,
-            nearby[i].d <= limit ? "near enough" : "too far", angle,
-            vr_tips_view_angle.value <= 0.f || angle <= vr_tips_view_angle.value ? "in view" : "out of view",
-            inSight(head.head, nearby[i].point, e) ? "in sight" : "hidden");
+        const float angle  = glm::degrees(glm::acos(CLAMP(-1.f, glm::dot(to, hands::forward(head.headAngles)), 1.f)));
+        Con_Printf("vr_tips_test: %s %s: %.0f units (%s), %.0f degrees from the view (%s), %s\n",
+                   tipName(t),
+                   nearby[i].ent ? va("entity %d", nearby[i].ent) : "point",
+                   nearby[i].d,
+                   nearby[i].d <= limit ? "near enough" : "too far",
+                   angle,
+                   vr_tips_view_angle.value <= 0.f || angle <= vr_tips_view_angle.value ? "in view" : "out of view",
+                   inSight(head.head, nearby[i].point, e) ? "in sight" : "hidden");
     }
     pendingTest = t; // (as the menu or the console closes)
     showing.tip = -1;
@@ -1178,9 +1204,9 @@ void test_f()
 
 za::String shownTextOf(const char* name)
 {
-    for(int t = tipCount; t < tipTotal(); t++)
+    for (int t = tipCount; t < tipTotal(); t++)
     {
-        if(!q_strcasecmp(tipName(t), name))
+        if (!q_strcasecmp(tipName(t), name))
         {
             return za::String{tipText(t)};
         }

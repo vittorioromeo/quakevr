@@ -1,8 +1,8 @@
 // vr_rigstudio.hpp -- the Rig Studio (docs/vr-port/RIGSTUDIO.md; `vr_rigstudio`, Debug > Tools): a flat-screen editor,
 // in the game, for the rigged humanoids' skeletons, skin weights, poses and animations, with Dear ImGui (vr_imgui.hpp).
 // It loads a room (vr_rigstudio_map), stands a frozen armed humanoid (or any monster with a rig) in it and edits its
-// model's data (vr_rigdata.hpp): the rest pose's bones and limits, the vertices' weights, named poses, override tracks on
-// its own animations and new keyed sequences, saved to quakevr/rigs and quakevr/anims and drawn by the game at once
+// model's data (vr_rigdata.hpp): the rest pose's bones and limits, the vertices' weights, named poses, override tracks
+// on its own animations and new keyed sequences, saved to quakevr/rigs and quakevr/anims and drawn by the game at once
 // (vr_rigseq.hpp). Its camera is Blender's (the middle mouse orbits, Shift pans, the wheel zooms, F frames, the numpad
 // snaps). Closed, none of it runs: ImGui is made only when it first opens.
 
@@ -33,8 +33,8 @@ void beforeLoad();
 // subject (the Pose Studio's answer stands).
 [[nodiscard]] bool qcHold(int ent, int kind, int klass, glm::vec3& out);
 // QC's weapondrawnpose(e, -1, 19) (VR_AGK_Hold): for entity `ent`, x the speed of a strike played by count (1), y the
-// strike timeline's time into the held act (s, at 1x), z 1 while that timeline drives it (the studio's subject held in a
-// strike or the Cast; 0 for anything else: QC's own play by count, as before).
+// strike timeline's time into the held act (s, at 1x), z 1 while that timeline drives it (the studio's subject held in
+// a strike or the Cast; 0 for anything else: QC's own play by count, as before).
 [[nodiscard]] glm::vec3 strikeQuery(int ent);
 
 // R_SetupAliasFrame's end (VR_AnimSmoothPinned): the subject drawn at the timeline's frames. False: not the subject.
@@ -42,7 +42,7 @@ bool pinned(const entity_t* e, const void* aliashdr, short* pose1, short* pose2,
 
 // relinkSkinned (vr_hitreact.cpp): the subject's arms as solved (its IK targets, grips and weapons, shown).
 [[nodiscard]] bool wantsNotes();
-void note(const posestudio::Note& n);
+void               note(const posestudio::Note& n);
 // relinkArms (vr_hitreact.cpp), for the subject drawn on the authored rig (Range of Motion: its model swapped
 // to "<model>#rig2"): where its weapon `prop` in hand `side` (0 right, 1 left) goes (model space, `out`): on that rig's
 // hand (the right on its `weapon` bone, the left on `weapon_l` or `hand_l`), the hand's rest grip frame
@@ -57,7 +57,7 @@ void drawnMatrix(const entity_t* e, const float* matrix);
 // vr_animsmooth.cpp's bone rows (kickInstance): the subject's bones as drawn (`posed` rest -> the frame, `kick` laid on
 // after: nullptr none), kept for the overlays while Pose Keys draws the game's own pose (rigqol: his 11-30 words).
 [[nodiscard]] bool wantsDrawn(const entity_t* e);
-void drawn(const entity_t* e, int numBones, const rigpose::Rigid* posed, const rigpose::Rigid* kick);
+void               drawn(const entity_t* e, int numBones, const rigpose::Rigid* posed, const rigpose::Rigid* kick);
 
 // VR_FlatAdsFov: the studio's ortho view's fov (else `basefov`).
 [[nodiscard]] float fov(float basefov);

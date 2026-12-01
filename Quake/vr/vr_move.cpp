@@ -41,7 +41,7 @@ struct Reader
     [[nodiscard]] float real()
     {
         const float f = MSG_ReadFloat();
-        finite = finite && ZA_ISFINITE(f);
+        finite        = finite && ZA_ISFINITE(f);
         return f;
     }
 
@@ -58,7 +58,7 @@ struct Reader
 // (writeDrawnHand: eighths of a unit from `origin`, a short each; angles in 16 bits; whatever the protocol's flags)
 void writeEighths(sizebuf_t* buf, const glm::vec3& v, const glm::vec3& origin)
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteShort(buf, za::clamp(static_cast<int>(za::round((v[i] - origin[i]) * 8.f)), -32767, 32767));
     }
@@ -67,7 +67,7 @@ void writeEighths(sizebuf_t* buf, const glm::vec3& v, const glm::vec3& origin)
 [[nodiscard]] glm::vec3 readEighths(const glm::vec3& origin)
 {
     glm::vec3 v;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         v[i] = origin[i] + static_cast<float>(MSG_ReadShort()) / 8.f;
     }
@@ -76,7 +76,7 @@ void writeEighths(sizebuf_t* buf, const glm::vec3& v, const glm::vec3& origin)
 
 void writeAngles16(sizebuf_t* buf, const glm::vec3& a)
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteShort(buf, static_cast<int>(za::round(a[i] * 65536.f / 360.f)) & 65535);
     }
@@ -85,7 +85,7 @@ void writeAngles16(sizebuf_t* buf, const glm::vec3& a)
 [[nodiscard]] glm::vec3 readAngles16()
 {
     glm::vec3 a;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         a[i] = static_cast<float>(MSG_ReadShort()) * (360.f / 65536.f);
     }
@@ -107,13 +107,13 @@ float quantizedCurl(float c)
 void writeDrawnHand(sizebuf_t* buf, const VrDrawnHand& h, const glm::vec3& origin)
 {
     MSG_WriteByte(buf, h.flags);
-    if(h.flags & VrDrawnHand::solveBit)
+    if (h.flags & VrDrawnHand::solveBit)
     {
         writeEighths(buf, h.handOrigin, origin);
         writeAngles16(buf, h.handAngles);
         MSG_WriteShort(buf, h.weaponModel);
         MSG_WriteByte(buf, h.weaponFrame);
-        if(h.flags & VrDrawnHand::weaponBit)
+        if (h.flags & VrDrawnHand::weaponBit)
         {
             // (bots3: its weapon where the server placed it, view::placeHeld: drawn there by every client)
             writeEighths(buf, h.weaponOrigin, origin);
@@ -121,25 +121,25 @@ void writeDrawnHand(sizebuf_t* buf, const VrDrawnHand& h, const glm::vec3& origi
         }
         return;
     }
-    if(h.flags & VrDrawnHand::handBit)
+    if (h.flags & VrDrawnHand::handBit)
     {
         writeEighths(buf, h.handOrigin, origin);
         writeAngles16(buf, h.handAngles);
-        for(const auto& finger : h.curl)
+        for (const auto& finger : h.curl)
         {
-            for(const float c : finger)
+            for (const float c : finger)
             {
                 MSG_WriteChar(buf, curlByte(c));
             }
         }
         // The thumb's turn: x, y, z of the quaternion with w >= 0 (w from them), in 127ths.
         const glm::quat q = h.thumb.w < 0.f ? -h.thumb : h.thumb;
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             MSG_WriteChar(buf, za::clamp(static_cast<int>(za::round(q[i] * 127.f)), -127, 127));
         }
     }
-    if(h.flags & VrDrawnHand::weaponBit)
+    if (h.flags & VrDrawnHand::weaponBit)
     {
         MSG_WriteShort(buf, h.weaponModel);
         MSG_WriteByte(buf, h.weaponFrame);
@@ -154,7 +154,7 @@ void writeGunLook(sizebuf_t* buf, const VrGunLook& l)
     // (the player's mode bits with or without a gun: his holstered guns are drawn by them)
     const za::U8 bits = (l.bits & VrGunLook::gunBit) ? l.bits : (l.bits & ~VrGunLook::revolverBit);
     MSG_WriteByte(buf, bits);
-    if(!(bits & VrGunLook::gunBit))
+    if (!(bits & VrGunLook::gunBit))
     {
         return;
     }
@@ -162,7 +162,7 @@ void writeGunLook(sizebuf_t* buf, const VrGunLook& l)
     MSG_WriteByte(buf, l.clip);
     MSG_WriteByte(buf, l.clipSize);
     MSG_WriteByte(buf, l.attach);
-    if(bits & VrGunLook::revolverBit)
+    if (bits & VrGunLook::revolverBit)
     {
         const int rv = l.revolver & 0xFFFFFF; // (18 bits used: vr_protocol.hpp, STAT_QVR_REVOLVER)
         MSG_WriteByte(buf, rv & 255);
@@ -176,22 +176,22 @@ VrGunLook readGunLook()
 {
     VrGunLook l;
     l.bits = static_cast<za::U8>(MSG_ReadByte());
-    if(!(l.bits & VrGunLook::gunBit))
+    if (!(l.bits & VrGunLook::gunBit))
     {
         l.bits &= static_cast<za::U8>(~VrGunLook::revolverBit);
         return l;
     }
-    l.flags = static_cast<za::U16>(MSG_ReadShort());
-    l.clip = static_cast<za::U8>(MSG_ReadByte());
+    l.flags    = static_cast<za::U16>(MSG_ReadShort());
+    l.clip     = static_cast<za::U8>(MSG_ReadByte());
     l.clipSize = static_cast<za::U8>(MSG_ReadByte());
-    l.attach = static_cast<za::U8>(MSG_ReadByte());
-    if(l.bits & VrGunLook::revolverBit)
+    l.attach   = static_cast<za::U8>(MSG_ReadByte());
+    if (l.bits & VrGunLook::revolverBit)
     {
         const int b0 = MSG_ReadByte();
         const int b1 = MSG_ReadByte();
         const int b2 = MSG_ReadByte();
-        l.revolver = b0 | (b1 << 8) | (b2 << 16);
-        l.cylinder = static_cast<float>(MSG_ReadByte()) * (360.f / 256.f);
+        l.revolver   = b0 | (b1 << 8) | (b2 << 16);
+        l.cylinder   = static_cast<float>(MSG_ReadByte()) * (360.f / 256.f);
     }
     return l;
 }
@@ -200,17 +200,17 @@ void writeDrawnLamp(sizebuf_t* buf, const VrDrawnLamp& l, const glm::vec3& origi
 {
     const za::U8 flags = (l.flags & VrDrawnLamp::placedBit) ? l.flags : 0;
     MSG_WriteByte(buf, flags);
-    if(!flags)
+    if (!flags)
     {
         return;
     }
     writeEighths(buf, l.origin, origin);
     const glm::quat q = l.rot.w < 0.f ? -l.rot : l.rot;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteShort(buf, za::clamp(static_cast<int>(za::round(q[i] * 32767.f)), -32767, 32767));
     }
-    if(flags & VrDrawnLamp::litBit)
+    if (flags & VrDrawnLamp::litBit)
     {
         MSG_WriteShort(buf, za::clamp(static_cast<int>(za::round(l.range)), 0, 32767));
     }
@@ -229,7 +229,7 @@ struct GearFrame
 
 [[nodiscard]] GearFrame gearFrame(int piece, int wrist, const glm::vec3& origin, float bodyYaw, const VrDrawnHand* hands)
 {
-    if(piece >= VrDrawnGear::gadget && piece < VrDrawnGear::pouch)
+    if (piece >= VrDrawnGear::gadget && piece < VrDrawnGear::pouch)
     {
         const VrDrawnHand& h = hands[wrist ? 1 : 0];
         return GearFrame{h.handOrigin, h.handAngles};
@@ -240,7 +240,7 @@ struct GearFrame
 [[nodiscard]] glm::vec3 gearLocal(const glm::vec3& x, const GearFrame& f)
 {
     const glm::vec3 d = x - f.from;
-    const float c = za::cos(glm::radians(f.turn[1])), s = za::sin(glm::radians(f.turn[1]));
+    const float     c = za::cos(glm::radians(f.turn[1])), s = za::sin(glm::radians(f.turn[1]));
     return glm::vec3{d.x * c + d.y * s, d.y * c - d.x * s, d.z};
 }
 
@@ -256,9 +256,9 @@ void writeDrawnGear(sizebuf_t* buf, const VrDrawnGear& g, const glm::vec3& origi
     MSG_WriteShort(buf, g.shown);
     MSG_WriteShort(buf, g.mirrored);
     MSG_WriteByte(buf, g.wrist);
-    for(int i = 0; i < VrDrawnGear::count; i++)
+    for (int i = 0; i < VrDrawnGear::count; i++)
     {
-        if(g.shown & (1 << i))
+        if (g.shown & (1 << i))
         {
             const GearFrame f = gearFrame(i, g.wrist, origin, bodyYaw, hands);
             MSG_WriteShort(buf, g.model[i]);
@@ -269,7 +269,7 @@ void writeDrawnGear(sizebuf_t* buf, const VrDrawnGear& g, const glm::vec3& origi
             writeAngles16(buf, g.angles[i] - f.turn);
         }
     }
-    if(g.shown & (1 << VrDrawnGear::ammoPouch))
+    if (g.shown & (1 << VrDrawnGear::ammoPouch))
     {
         MSG_WriteByte(buf, g.pouchKind);
         MSG_WriteByte(buf, g.pouchCount);
@@ -281,28 +281,28 @@ void writeDrawnGear(sizebuf_t* buf, const VrDrawnGear& g, const glm::vec3& origi
 VrDrawnGear readDrawnGear(const glm::vec3& origin, float bodyYaw, const VrDrawnHand* hands)
 {
     VrDrawnGear g;
-    g.shown = static_cast<za::U16>(MSG_ReadShort());
+    g.shown    = static_cast<za::U16>(MSG_ReadShort());
     g.mirrored = static_cast<za::U16>(MSG_ReadShort());
-    g.wrist = static_cast<za::U8>(MSG_ReadByte() ? 1 : 0);
-    for(int i = 0; i < VrDrawnGear::count; i++)
+    g.wrist    = static_cast<za::U8>(MSG_ReadByte() ? 1 : 0);
+    for (int i = 0; i < VrDrawnGear::count; i++)
     {
-        if(g.shown & (1 << i))
+        if (g.shown & (1 << i))
         {
             const GearFrame f = gearFrame(i, g.wrist, origin, bodyYaw, hands);
-            g.model[i] = static_cast<za::U16>(MSG_ReadShort());
-            g.frame[i] = static_cast<za::U8>(MSG_ReadByte());
-            g.skin[i] = static_cast<za::U8>(MSG_ReadByte());
-            g.scale[i] = static_cast<za::U8>(MSG_ReadByte());
-            g.origin[i] = gearWorld(readEighths(glm::vec3{0.f}), f);
+            g.model[i]        = static_cast<za::U16>(MSG_ReadShort());
+            g.frame[i]        = static_cast<za::U8>(MSG_ReadByte());
+            g.skin[i]         = static_cast<za::U8>(MSG_ReadByte());
+            g.scale[i]        = static_cast<za::U8>(MSG_ReadByte());
+            g.origin[i]       = gearWorld(readEighths(glm::vec3{0.f}), f);
             const glm::vec3 a = readAngles16() + f.turn; // (in -180..180, as a whole turn read back is)
-            g.angles[i] = a - 360.f * glm::floor((a + 180.f) / 360.f);
+            g.angles[i]       = a - 360.f * glm::floor((a + 180.f) / 360.f);
         }
     }
-    if(g.shown & (1 << VrDrawnGear::ammoPouch))
+    if (g.shown & (1 << VrDrawnGear::ammoPouch))
     {
-        g.pouchKind = static_cast<za::U8>(MSG_ReadByte());
-        g.pouchCount = static_cast<za::U8>(MSG_ReadByte());
-        g.pouchKind2 = static_cast<za::U8>(MSG_ReadByte());
+        g.pouchKind   = static_cast<za::U8>(MSG_ReadByte());
+        g.pouchCount  = static_cast<za::U8>(MSG_ReadByte());
+        g.pouchKind2  = static_cast<za::U8>(MSG_ReadByte());
         g.pouchCount2 = static_cast<za::U8>(MSG_ReadByte());
     }
     return g;
@@ -312,20 +312,20 @@ VrDrawnLamp readDrawnLamp(const glm::vec3& origin)
 {
     VrDrawnLamp l;
     l.flags = static_cast<za::U8>(MSG_ReadByte());
-    if(!(l.flags & VrDrawnLamp::placedBit))
+    if (!(l.flags & VrDrawnLamp::placedBit))
     {
         l.flags = 0;
         return l;
     }
     l.origin = readEighths(origin);
     glm::vec3 v;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         v[i] = static_cast<float>(MSG_ReadShort()) / 32767.f;
     }
     const float w2 = 1.f - glm::dot(v, v);
-    l.rot = glm::normalize(glm::quat{w2 > 0.f ? za::sqrt(w2) : 0.f, v.x, v.y, v.z});
-    if(l.flags & VrDrawnLamp::litBit)
+    l.rot          = glm::normalize(glm::quat{w2 > 0.f ? za::sqrt(w2) : 0.f, v.x, v.y, v.z});
+    if (l.flags & VrDrawnLamp::litBit)
     {
         l.range = static_cast<float>(MSG_ReadShort());
     }
@@ -336,43 +336,43 @@ VrDrawnHand readDrawnHand(const glm::vec3& origin)
 {
     VrDrawnHand h;
     h.flags = static_cast<za::U8>(MSG_ReadByte());
-    if(h.flags & VrDrawnHand::solveBit)
+    if (h.flags & VrDrawnHand::solveBit)
     {
-        h.handOrigin = readEighths(origin);
-        h.handAngles = readAngles16();
+        h.handOrigin  = readEighths(origin);
+        h.handAngles  = readAngles16();
         h.weaponModel = static_cast<za::U16>(MSG_ReadShort());
         h.weaponFrame = static_cast<za::U8>(MSG_ReadByte());
-        if(h.flags & VrDrawnHand::weaponBit)
+        if (h.flags & VrDrawnHand::weaponBit)
         {
             h.weaponOrigin = readEighths(origin);
             h.weaponAngles = readAngles16();
         }
         return h;
     }
-    if(h.flags & VrDrawnHand::handBit)
+    if (h.flags & VrDrawnHand::handBit)
     {
         h.handOrigin = readEighths(origin);
         h.handAngles = readAngles16();
-        for(auto& finger : h.curl)
+        for (auto& finger : h.curl)
         {
-            for(float& c : finger)
+            for (float& c : finger)
             {
                 c = static_cast<float>(MSG_ReadChar()) / 16.f;
             }
         }
         glm::vec3 v;
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             v[i] = static_cast<float>(MSG_ReadChar()) / 127.f;
         }
         const float w2 = 1.f - glm::dot(v, v);
-        h.thumb = glm::normalize(glm::quat{w2 > 0.f ? za::sqrt(w2) : 0.f, v.x, v.y, v.z});
+        h.thumb        = glm::normalize(glm::quat{w2 > 0.f ? za::sqrt(w2) : 0.f, v.x, v.y, v.z});
     }
-    if(h.flags & VrDrawnHand::weaponBit)
+    if (h.flags & VrDrawnHand::weaponBit)
     {
-        h.weaponModel = static_cast<za::U16>(MSG_ReadShort());
-        h.weaponFrame = static_cast<za::U8>(MSG_ReadByte());
-        h.weaponSkin = static_cast<za::U8>(MSG_ReadByte());
+        h.weaponModel  = static_cast<za::U16>(MSG_ReadShort());
+        h.weaponFrame  = static_cast<za::U8>(MSG_ReadByte());
+        h.weaponSkin   = static_cast<za::U8>(MSG_ReadByte());
         h.weaponOrigin = readEighths(origin);
         h.weaponAngles = readAngles16();
     }
@@ -382,7 +382,7 @@ VrDrawnHand readDrawnHand(const glm::vec3& origin)
 void writeBodyPose(sizebuf_t* buf, const VrBodyPose& p)
 {
     MSG_WriteByte(buf, p.valid ? 1 : 0);
-    if(p.valid)
+    if (p.valid)
     {
         MSG_WriteShort(buf, static_cast<int>(za::round(p.yaw * 65536.f / 360.f)) & 65535);
         MSG_WriteShort(buf, za::clamp(static_cast<int>(za::round(p.headHeight * 1000.f)), -32767, 32767));
@@ -395,12 +395,12 @@ VrBodyPose readBodyPose()
 {
     VrBodyPose p;
     p.valid = MSG_ReadByte() == 1;
-    if(p.valid)
+    if (p.valid)
     {
-        p.yaw = static_cast<float>(MSG_ReadShort()) * (360.f / 65536.f);
-        p.headHeight = static_cast<float>(MSG_ReadShort()) / 1000.f;
+        p.yaw            = static_cast<float>(MSG_ReadShort()) * (360.f / 65536.f);
+        p.headHeight     = static_cast<float>(MSG_ReadShort()) / 1000.f;
         p.standingHeight = static_cast<float>(MSG_ReadShort()) / 1000.f;
-        p.leanHold = static_cast<float>(MSG_ReadByte()) / 255.f;
+        p.leanHold       = static_cast<float>(MSG_ReadByte()) / 255.f;
     }
     return p;
 }
@@ -408,22 +408,22 @@ VrBodyPose readBodyPose()
 void writeDrawnHolsters(sizebuf_t* buf, const VrDrawnHolsters& h, const glm::vec3& origin, bool points)
 {
     MSG_WriteByte(buf, h.valid ? 1 : 0);
-    if(!h.valid)
+    if (!h.valid)
     {
         return;
     }
-    if(points)
+    if (points)
     {
-        for(const glm::vec3& p : h.at)
+        for (const glm::vec3& p : h.at)
         {
             writeEighths(buf, p, origin);
         }
     }
     MSG_WriteByte(buf, h.weapons);
     MSG_WriteByte(buf, h.mirrored);
-    for(int i = 0; i < VrDrawnHolsters::count; i++)
+    for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
-        if(h.weapons & (1 << i))
+        if (h.weapons & (1 << i))
         {
             MSG_WriteShort(buf, h.model[i]);
             MSG_WriteByte(buf, h.frame[i]);
@@ -438,26 +438,26 @@ VrDrawnHolsters readDrawnHolsters(const glm::vec3& origin, bool points)
 {
     VrDrawnHolsters h;
     h.valid = MSG_ReadByte() == 1;
-    if(!h.valid)
+    if (!h.valid)
     {
         return h;
     }
-    if(points)
+    if (points)
     {
-        for(glm::vec3& p : h.at)
+        for (glm::vec3& p : h.at)
         {
             p = readEighths(origin);
         }
     }
-    h.weapons = static_cast<za::U8>(MSG_ReadByte());
+    h.weapons  = static_cast<za::U8>(MSG_ReadByte());
     h.mirrored = static_cast<za::U8>(MSG_ReadByte());
-    for(int i = 0; i < VrDrawnHolsters::count; i++)
+    for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
-        if(h.weapons & (1 << i))
+        if (h.weapons & (1 << i))
         {
-            h.model[i] = static_cast<za::U16>(MSG_ReadShort());
-            h.frame[i] = static_cast<za::U8>(MSG_ReadByte());
-            h.skin[i] = static_cast<za::U8>(MSG_ReadByte());
+            h.model[i]  = static_cast<za::U16>(MSG_ReadShort());
+            h.frame[i]  = static_cast<za::U8>(MSG_ReadByte());
+            h.skin[i]   = static_cast<za::U8>(MSG_ReadByte());
             h.origin[i] = readEighths(origin);
             h.angles[i] = readAngles16();
         }
@@ -470,7 +470,7 @@ void writeVrMove(sizebuf_t* buf, const VrMove& move)
     writeVec3(buf, move.headAngles);
     MSG_WriteFloat(buf, move.vrYaw);
 
-    for(const VrHandMove& hand : move.hands)
+    for (const VrHandMove& hand : move.hands)
     {
         writeVec3(buf, hand.pos);
         writeVec3(buf, hand.rot);
@@ -509,19 +509,19 @@ void writeVrMove(sizebuf_t* buf, const VrMove& move)
     writeVec3(buf, move.loadPortFace[1]);
     writeVec3(buf, move.launchOfs[0]);
     writeVec3(buf, move.launchOfs[1]);
-    for(const auto& box : move.magBox)
+    for (const auto& box : move.magBox)
     {
-        for(const glm::vec3& v : box)
+        for (const glm::vec3& v : box)
         {
             writeVec3(buf, v);
         }
     }
-    for(const glm::vec3& v : move.ammoPouch)
+    for (const glm::vec3& v : move.ammoPouch)
     {
         writeVec3(buf, v);
     }
     MSG_WriteByte(buf, move.lampLit ? 1 : 0);
-    if(move.lampLit)
+    if (move.lampLit)
     {
         writeVec3(buf, move.lampLens);
         writeVec3(buf, move.lampDir);
@@ -530,16 +530,16 @@ void writeVrMove(sizebuf_t* buf, const VrMove& move)
     }
     MSG_WriteFloat(buf, move.poseClock);
     MSG_WriteFloat(buf, move.light);
-    for(const VrDrawnHand& h : move.drawn)
+    for (const VrDrawnHand& h : move.drawn)
     {
         writeDrawnHand(buf, h, move.origin);
     }
     writeBodyPose(buf, move.body);
     writeDrawnHolsters(buf, move.holsters, move.origin, true);
     writeDrawnLamp(buf, move.lamp, move.origin);
-    // splitview (his item 6, 2026-11-28): his worn gear (the ammo pouch, the gadget, the sheaths) as drawn, as the remote
-    // moves carry it (vr_netmove.cpp): the local game's players (the host, splitscreen's seats) sent none, so no other
-    // player drew their pouches
+    // splitview (his item 6, 2026-11-28): his worn gear (the ammo pouch, the gadget, the sheaths) as drawn, as the
+    // remote moves carry it (vr_netmove.cpp): the local game's players (the host, splitscreen's seats) sent none, so no
+    // other player drew their pouches
     writeDrawnGear(buf, move.gear, move.origin, move.body.valid ? move.body.yaw : 0.f, move.drawn);
 }
 
@@ -549,78 +549,78 @@ za::Optional<VrMove> readVrMove()
     VrMove move;
 
     move.headAngles = in.vec3();
-    move.vrYaw = in.real();
+    move.vrYaw      = in.real();
 
-    for(VrHandMove& hand : move.hands)
+    for (VrHandMove& hand : move.hands)
     {
-        hand.pos = in.vec3();
-        hand.rot = in.vec3();
-        hand.vel = in.vec3();
-        hand.throwVel = in.vec3();
-        hand.velMag = in.real();
-        hand.angVel = in.vec3();
+        hand.pos        = in.vec3();
+        hand.rot        = in.vec3();
+        hand.vel        = in.vec3();
+        hand.throwVel   = in.vec3();
+        hand.velMag     = in.real();
+        hand.angVel     = in.vec3();
         hand.throwFlick = in.vec3();
-        hand.throwPos = in.vec3();
-        hand.throwAge = in.real();
-        hand.tracked = in.vec3();
-        hand.ownVel = in.vec3();
+        hand.throwPos   = in.vec3();
+        hand.throwAge   = in.real();
+        hand.tracked    = in.vec3();
+        hand.ownVel     = in.vec3();
     }
 
-    move.headVel = in.vec3();
-    move.muzzlePos[0] = in.vec3();
-    move.muzzlePos[1] = in.vec3();
-    move.vrBits0 = static_cast<za::U16>(MSG_ReadShort());
-    move.teleportTarget = in.vec3();
-    move.hotspots[0] = static_cast<za::U8>(MSG_ReadByte());
-    move.hotspots[1] = static_cast<za::U8>(MSG_ReadByte());
-    move.roomscaleMove = in.vec3();
-    move.buttons = static_cast<za::U8>(MSG_ReadByte());
-    move.sawCord = static_cast<za::U8>(MSG_ReadByte());
-    move.handDrop = static_cast<za::U8>(MSG_ReadByte());
-    move.handSynth = static_cast<za::U16>(MSG_ReadShort()); // (a short since flatmelee6: 256 the two-fisted blow)
-    move.origin = in.vec3();
-    move.headPos = in.vec3();
-    move.shotRot[0] = in.vec3();
-    move.shotRot[1] = in.vec3();
-    move.loadPort[0] = in.vec3();
-    move.loadPort[1] = in.vec3();
+    move.headVel         = in.vec3();
+    move.muzzlePos[0]    = in.vec3();
+    move.muzzlePos[1]    = in.vec3();
+    move.vrBits0         = static_cast<za::U16>(MSG_ReadShort());
+    move.teleportTarget  = in.vec3();
+    move.hotspots[0]     = static_cast<za::U8>(MSG_ReadByte());
+    move.hotspots[1]     = static_cast<za::U8>(MSG_ReadByte());
+    move.roomscaleMove   = in.vec3();
+    move.buttons         = static_cast<za::U8>(MSG_ReadByte());
+    move.sawCord         = static_cast<za::U8>(MSG_ReadByte());
+    move.handDrop        = static_cast<za::U8>(MSG_ReadByte());
+    move.handSynth       = static_cast<za::U16>(MSG_ReadShort()); // (a short since flatmelee6: 256 the two-fisted blow)
+    move.origin          = in.vec3();
+    move.headPos         = in.vec3();
+    move.shotRot[0]      = in.vec3();
+    move.shotRot[1]      = in.vec3();
+    move.loadPort[0]     = in.vec3();
+    move.loadPort[1]     = in.vec3();
     move.loadPortAxis[0] = in.vec3();
     move.loadPortAxis[1] = in.vec3();
     move.loadPortFace[0] = in.vec3();
     move.loadPortFace[1] = in.vec3();
-    move.launchOfs[0] = in.vec3();
-    move.launchOfs[1] = in.vec3();
-    for(auto& box : move.magBox)
+    move.launchOfs[0]    = in.vec3();
+    move.launchOfs[1]    = in.vec3();
+    for (auto& box : move.magBox)
     {
-        for(glm::vec3& v : box)
+        for (glm::vec3& v : box)
         {
             v = in.vec3();
         }
     }
-    for(glm::vec3& v : move.ammoPouch)
+    for (glm::vec3& v : move.ammoPouch)
     {
         v = in.vec3();
     }
     move.lampLit = MSG_ReadByte() == 1;
-    if(move.lampLit)
+    if (move.lampLit)
     {
-        move.lampLens = in.vec3();
-        move.lampDir = in.vec3();
+        move.lampLens  = in.vec3();
+        move.lampDir   = in.vec3();
         move.lampRange = in.real();
-        move.lampCos = in.real();
+        move.lampCos   = in.real();
     }
     move.poseClock = in.real();
-    move.light = in.real();
-    for(VrDrawnHand& h : move.drawn)
+    move.light     = in.real();
+    for (VrDrawnHand& h : move.drawn)
     {
         h = readDrawnHand(in.finite ? move.origin : glm::vec3{0.f});
     }
-    move.body = readBodyPose();
+    move.body     = readBodyPose();
     move.holsters = readDrawnHolsters(in.finite ? move.origin : glm::vec3{0.f}, true);
-    move.lamp = readDrawnLamp(in.finite ? move.origin : glm::vec3{0.f});
+    move.lamp     = readDrawnLamp(in.finite ? move.origin : glm::vec3{0.f});
     move.gear = readDrawnGear(in.finite ? move.origin : glm::vec3{0.f}, move.body.valid ? move.body.yaw : 0.f, move.drawn); // (splitview)
 
-    if(!in.finite)
+    if (!in.finite)
     {
         return za::nullOpt;
     }

@@ -29,16 +29,22 @@ extern bool on;
 // vr_perf_mark <label>: a mark in the frame's events (a script's A/B parts, a tester's moment).
 void init();
 
-// vr_profile.cpp: a named scope's event kind (its time summed into the frame's: "quakec", "box3d step", decal bakes...),
-// or -1; a tagged scope begun (true: the outermost of its kind open, to be timed) and ended (its time, ns).
-[[nodiscard]] int tagOf(const char* name);
+// vr_profile.cpp: a named scope's event kind (its time summed into the frame's: "quakec", "box3d step", decal
+// bakes...), or -1; a tagged scope begun (true: the outermost of its kind open, to be timed) and ended (its time, ns).
+[[nodiscard]] int  tagOf(const char* name);
 [[nodiscard]] bool scopeBegin(int kind);
-void scopeEnd(int kind, za::I64 ns);
+void               scopeEnd(int kind, za::I64 ns);
 
-// vr_profile.cpp: a frame ended (its serial, its start in seconds, its times in ms, each phase's CPU time in ns, its draw
-// calls); its GPU times follow with gpu() if `gpuPending`.
-void frame(za::U64 serial, double startS, double periodMs, double hostMs, double busyMs,
-    const za::I64 (&phaseNs)[profile::PhaseCount], int drawcalls, bool gpuPending);
+// vr_profile.cpp: a frame ended (its serial, its start in seconds, its times in ms, each phase's CPU time in ns, its
+// draw calls); its GPU times follow with gpu() if `gpuPending`.
+void frame(za::U64 serial,
+           double  startS,
+           double  periodMs,
+           double  hostMs,
+           double  busyMs,
+           const za::I64 (&phaseNs)[profile::PhaseCount],
+           int  drawcalls,
+           bool gpuPending);
 // vr_profile.cpp: a frame's GPU phases read back (ms; nullptr: dropped, not ready in time) and its span (first to last
 // timestamp, ms).
 void gpu(za::U64 serial, const double* phaseMs, double spanMs);

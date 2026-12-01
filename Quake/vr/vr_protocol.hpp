@@ -17,19 +17,20 @@ namespace qvr::protocol
 {
 
 // Entity update bits (above U_EXTEND2, so only present when bits >= 1 << 24).
-inline constexpr int U_QVR_SCALE = 1 << 24;        // 3 floats
-inline constexpr int U_QVR_SCALEORIGIN = 1 << 25;  // 3 coords
-inline constexpr int U_QVR_OFFSET = 1 << 26;       // 3 coords
-inline constexpr int U_QVR_NOROTATE = 1 << 27;     // no data: a rigid body, whose EF_ROTATE model keeps its angles
-inline constexpr int U_QVR_WEAPONUID = 1 << 28;    // long, byte: a weapon prop's weapon id (QC vr_weaponinst.qc: its record's), its clip (0-255);
-                                                   // id 0: not a weapon prop, the byte its loot beam's (vr_server.cpp lootByte)
-inline constexpr int U_QVR_SPIN = 1 << 29;         // no data: drawn spinning as an EF_ROTATE pickup (a weapon pickup drawn as its prop)
-inline constexpr int U_QVR_NOMAG = 1 << 30;        // no data: a weapon prop with no magazine in (QC QVR_WPNFLAG_NOMAG: immersive reloading)
+inline constexpr int U_QVR_SCALE       = 1 << 24; // 3 floats
+inline constexpr int U_QVR_SCALEORIGIN = 1 << 25; // 3 coords
+inline constexpr int U_QVR_OFFSET      = 1 << 26; // 3 coords
+inline constexpr int U_QVR_NOROTATE    = 1 << 27; // no data: a rigid body, whose EF_ROTATE model keeps its angles
+inline constexpr int U_QVR_WEAPONUID   = 1 << 28; // long, byte: a weapon prop's weapon id (QC vr_weaponinst.qc: its
+                                                  // record's), its clip (0-255); id 0: not a weapon prop, the byte its
+                                                  // loot beam's (vr_server.cpp lootByte)
+inline constexpr int U_QVR_SPIN = 1 << 29; // no data: drawn spinning as an EF_ROTATE pickup (a weapon pickup drawn as its prop)
+inline constexpr int U_QVR_NOMAG = 1 << 30; // no data: a weapon prop with no magazine in (QC QVR_WPNFLAG_NOMAG: immersive reloading)
 // The bits above are full (1 << 31 is the sign: sv_main.c's "bits >= 1 << 24" test); this one is the protocol's spare
 // U_UNUSED21, set only by the VR server (VR_EntityUpdateBits) and read only by the VR client (VR_ParseEntityUpdate).
-inline constexpr int U_QVR_SSGOPEN = 1 << 21;      // byte: a super shotgun prop broken open (QC QVR_WPNFLAG_SSG_OPEN), its chambers loaded (0-2)
-// The protocol's spare U_UNUSED22, likewise: no data. A stepping monster moved every server frame (in the air: a leap, a
-// shove, a fall; VR_StepMovesEveryFrame): its move drawn over the time between messages (LERP_MOVEFRAME), not to its
+inline constexpr int U_QVR_SSGOPEN = 1 << 21; // byte: a super shotgun prop broken open (QC QVR_WPNFLAG_SSG_OPEN), its chambers loaded (0-2)
+// The protocol's spare U_UNUSED22, likewise: no data. A stepping monster moved every server frame (in the air: a leap,
+// a shove, a fall; VR_StepMovesEveryFrame): its move drawn over the time between messages (LERP_MOVEFRAME), not to its
 // next think; U_LERPFINISH keeps its think's time, for its frames' lerp.
 inline constexpr int U_QVR_MOVEFRAME = 1 << 22;
 
@@ -43,80 +44,152 @@ inline constexpr int svc_quakevr = 39;
 
 enum SvcQuakeVr : int
 {
-    QVR_SVC_PARTICLE2 = 1,      // [coord3 org][char3 dir*16][byte preset][short count]
-    QVR_SVC_PRECACHE_MODEL = 2, // [short index][string name]
-    QVR_SVC_WORLDTEXT_MAKE = 3, // [short handle]
-    QVR_SVC_WORLDTEXT_TEXT = 4, // [short handle][string]
-    QVR_SVC_WORLDTEXT_POS = 5,  // [short handle][coord3]
-    QVR_SVC_WORLDTEXT_ANGLES = 6, // [short handle][float3]
-    QVR_SVC_WORLDTEXT_HALIGN = 7, // [short handle][byte 0 left, 1 centre, 2 right]
-    QVR_SVC_WORLDTEXT_SCALE = 8,  // [short handle][float]
-    QVR_SVC_PRECACHE_SOUND = 9,   // [short index][string name]
-    QVR_SVC_HAPTIC = 10,          // [byte hand][float delay][float duration][float frequency][float amplitude]
-    QVR_SVC_HANDIMPACT = 11,      // [byte hand][float strength][float3 direction]: the drawn hand is knocked (a parry)
-    QVR_SVC_FLOATTEXT = 12,       // [coord3 org][byte3 colour][byte scale * 32][string]: a text rising from a point and fading
-    QVR_SVC_EJECT = 13,           // [byte hand][byte kind][byte count][byte flags][byte delay * 100]: spent casings out of a weapon (vr_shells.cpp)
-    QVR_SVC_WOUND = 14,           // [short entity][coord3 org][char3 dir*127][byte kind][byte amount][byte extra]: a wound on a model (vr_wounds.cpp)
-    QVR_SVC_WOUNDCLEAR = 15,      // [short entity]: an entity sent wounds was removed: its slot's next entity starts clean (reliable)
-    QVR_SVC_CATCHBLEND = 16,      // [byte hand][short entity][float3 origin][float3 angles]: a force grab's weapon caught by the hand, from there (vr_drawblend.cpp)
-    QVR_SVC_ROPE = 17,            // [short entity][byte beam id][byte count][coord3 first][short3 x (count - 1): eighths of a unit from the one before]: a grappling hook's rope's corners (none: straight), for the beam of that entity and id; sent when they change (vr_ropesim.cpp, vr_rope.cpp); count ropeEnded: that beam's rope ended (its hook's rope is another beam's now)
-    QVR_SVC_SHOCK = 18,           // [byte kind][coord3 org][short radius][byte duration * 50]: the lightning gun in water (vr_shock.cpp): 0 the receiving player shocked (to that client only), 1 arcs on a liquid's surface, 2 a burst of arcs in it
-    QVR_SVC_FIRED = 19,           // [short entity][byte hand, 255 a monster's gun]: a weapon fired (vr_weaponfx.cpp: its drawn kick, its muzzle flash)
-    QVR_SVC_TRACER = 20,          // [short entity][byte hand, 255 a monster's][coord3 from][coord3 to]: a hitscan pellet's line, for a bullet tracer (vr_weaponfx.cpp)
-    QVR_SVC_WEAPONGONE = 21,      // [long weapon id]: that weapon is gone (its record freed: nothing has it any more): its blood forgotten (vr_wounds.cpp; reliable)
-    QVR_SVC_TIP_MAKE = 22,        // [short handle]: a map tip (func_vr_tip) begins (vr_tips.cpp; QC/vr_tips.qc)
-    QVR_SVC_TIP_NAME = 23,        // [short handle][string]: its name (its key in tips_seen.txt, with the map's)
-    QVR_SVC_TIP_TEXT = 24,        // [short handle][string]: its text (\n new lines)
-    QVR_SVC_TIP_POS = 25,         // [short handle][coord3]: its point in the map
-    QVR_SVC_TIP_ENT = 26,         // [short handle][short entity index, -1 a fixed point, -2 gone]: what it follows
-    QVR_SVC_TIP_DISTANCE = 27,    // [short handle][float]: how near (units) it must be to show (0: vr_tips_distance)
-    QVR_SVC_TIP_SIZE = 28,        // [short handle][float]: its screen's text size (0: vr_tips_size)
-    QVR_SVC_TIP_DELAY = 29,       // [short handle][float]: seconds near and seen before it shows (< 0: vr_tips_delay)
-    QVR_SVC_TIP_FLAGS = 30,       // [short handle][byte]: its flags (qvr::tips::Flags)
-    QVR_SVC_RULES = 31,           // [byte flags][byte count]([string cvar][string value]) x count: server rules' values (vr_serverrules.cpp; reliable, with the spawn state (flags 1: the rest at their defaults) and on a change)
-    QVR_SVC_COLLECT = 32,         // [byte hand][byte hotspot][short entity][short modelindex][float3 origin][float3 angles]: a thing that hand put away at that holster or pouch, drawn going in (vr_collectfx.cpp; to that player only; into a gun lying about, to everyone who can see it)
-    QVR_SVC_VIEWMESSAGE = 33,     // [short seconds * 10][string]: a message floating in the middle of the view that long (QC viewmessage: target_vr_message; vr_worldtext.cpp); to that player only, reliable
-    QVR_SVC_HITREACT = 34,        // [short entity][coord3 at][char3 dir*127][byte part + 1 (0 unknown)][byte damage][byte share of its health * 255]: a living monster struck, its hit reaction drawn (QC hitreact; vr_hitreact.cpp)
-    QVR_SVC_GORESOUND = 35,       // [byte kind][short entity][coord3 at][byte strength * 255]: a gore sound (QC goresound; vr_goresound.cpp)
-    QVR_SVC_ARMPOSE = 36,         // [short grunt][short weapon][byte flags][byte wr * 255][coord3 v][short3 fw, up: body's, rifle line's * 32000][byte wo * 255][byte wl * 255][coord3 vl]...[flags 4|16 both: the off-hand block, byte b, short3 x3 each for b & 4 and b & 8, byte stretch for b & 16; b & 32 On the Gun, b & 64 the dazzle shield up (vr_hitreact.cpp parseArmPose)]: an armed grunt's hands and held weapon this server frame (QC VR_AG_SendPose; vr_hitreact.cpp), unreliable
-    QVR_SVC_ARMOR = 38,           // [short entity, -1 all cleared][byte type 0 none, 1 green, 2 yellow, 3 red][short pieces left, bits][short at 2/3 of their pool or under][short at 1/3 or under]: an armed humanoid's armour (QC .vr_ar_type, .vr_ar_mask, .vr_ar_wear; vr_agarmor.cpp serverFrame on a change, serverWriteAll with the spawn state), reliable
-    QVR_SVC_XRAY = 39,            // [short entity, -1 all cleared][byte 1 marked, 0 not]: one of a Survival Arena wave's last foes, seen through walls (QC .vr_xray; vr_arenaxray.cpp serverFrame on a change, serverWriteAll with the spawn state), reliable
-    QVR_SVC_BLADEWOUND = 40,      // [short blade][short body][coord3 at][char3 dir*127][byte strength * 100, 0 stopped]: the blood stream of the wound a blade is in runs on (a word every so often, unreliable) or stops (reliable): bloodstream::onBladeWound
-    QVR_SVC_ARENAMESSAGE = 41,    // QVR_SVC_VIEWMESSAGE's, from the Survival Arena (QC viewmessage's kind 1): on the wrist gadget's hologram with vr_arena_wrist (vr_worldtext.cpp), else as a view message
-    QVR_SVC_AVATAR = 42,          // [short player entity][byte flags: 1 flat][short3 head - origin, eighths][angle16 x3 head][off hand, main hand: vr_move.cpp writeDrawnHand, from the origin his client drew them at][long weapon][long weapon2]: another player's head, and his hands and weapons as his client drew them (vr_server.cpp writeAvatars, to the clients that see him, an unchanged one every vr_net_avatar_keyframe frames; vr_mpavatar.cpp draws them), unreliable, multiplayer only
-    QVR_SVC_AVATARCAL = 43,       // [byte client slot][byte 1 has one, 0 none][has one: short x mpavatar::numCalFields]: a player's avatar calibration (height, arm length, handedness, gloves, body, his holsters' places: holstersync; vr_mpavatar.cpp calFields), reliable: to every client when it changes (from his "vr_avatarcal" client command), all of them to a spawning one; multiplayer only
-    QVR_SVC_PACKAGE = 44,         // [string sha256, "" none]: the Map Library package the server's map is played from (mapinstall::active()), before its svc_serverinfo, to each remote client (vr_mpdownload.cpp: a client mounts or installs it, then joins again); read whatever protocol the last server had, reliable
-    QVR_SVC_MOVEACK = 45,         // [long seq]: the newest of this client's QVR_CLC_MOVES the server read (vr_netmove.cpp: the base of its next deltas), in each datagram
-    QVR_SVC_SNAPSHOT = 46,        // [varint seq][varint seq - base, 0 none][varint body bytes][body]: a remote client's player state, entities and the others' avatars this frame, delta-coded against the snapshot it acknowledged in QVR_CLC_MOVES (vr_netsnap.hpp: the body's records), in place of svc_clientdata, the entities' updates and QVR_SVC_AVATAR; unreliable, multiplayer only
-    QVR_SVC_PREDICT = 47,         // [byte flags][long seq][origin, velocity, ground normal: 9 floats][ground age][rules: 10 floats]: a remote client's state after the newest of his moves the server ran, and the rules it ran them by (vr_predict.cpp: his prediction replays the later ones from it); a snapshot record, multiplayer only
-    QVR_SVC_VOICE = 48,           // [byte speaker's client slot][byte count] x ([short seq][byte flags: 1 a talk spurt's first, 2 its end marker][byte len][len bytes: an Opus frame, 20 ms]): another player's voice (vr_voicerelay.cpp, vr_voicechat.cpp; unreliable, under his voice budget, B10v; a count of 0: a speaker he muted talks, his frames not sent him)
-    QVR_SVC_HELDPLACE = 49,       // [byte hands: 1 off, 2 main] then each [short entity][short3 its place in the hand * 64: forward, left, up][short3 its forward * 32767][short3 its left * 32767]: what a remote client's hands hold, where the server places it in them (vr_held.cpp; a snapshot record, multiplayer only, B27)
-    QVR_SVC_NAVFOLLOW = 50,       // [byte state: 0 off, 1 following, 2 navmesh building, 3 no path][byte flags: 1 partial][short followed player's entity][byte count] x ([byte link: 0 none, 1 drop, 2 lift, 3 teleporter][coord3 corner]): a player's vr_nav_follow path, sent him when it changes (vr_navfollow.cpp), reliable
-    QVR_SVC_RAGPOSE = 51,         // [short entity][byte bodies | 128 the authored rig][long cut bones][byte flags: 1 bleeds][float scale][float pose time][long3 the root part's place * 8][6 bytes its turn: smallest three] then each other part [short3 from the root * 8][6 bytes its turn]: a ragdoll's parts as the server last stepped them (vr_netragdoll.cpp; a snapshot record, ragKey + entity, multiplayer only, ragsync)
-    QVR_SVC_EJECTOTHER = 52,      // [short player entity] then QVR_SVC_EJECT's: another player's spent casings out of his copy's weapon (vr_shells.cpp; to the others who see him, syncfix2)
-    QVR_SVC_BOTPATH = 53,         // [byte bot's client slot][byte next corner][byte count, 0 none] x ([byte link][coord3 corner]): a bot's navmesh path (vr_bot_navmesh), sent when it changes to the clients drawing it (their vr_nav_debug on: the "vr_nav_botpaths 1" client command; vr_navfollow.cpp), reliable
-    QVR_SVC_HUMLOOK = 54,         // [short entity, -1 all cleared][short look: its row * 16 + its weapon category, + 4096 its worn pack; 0 none]: an armed humanoid's recolour by the weapon it spawned with (QC .vr_hum_look; vr_humlook.cpp serverFrame on a change, serverWriteAll with the spawn state), reliable
-    QVR_SVC_CLIMBROPE = 55,       // [short entity][byte flags: 1 a chain, 2 gone][byte thickness * 16][byte count] then the first point [coord3] and each next [short3 from the one before * 8]: a climbable rope's points (vr_climbrope.cpp; where it moved, every 0.5 s at rest: unreliable; gone: reliable)
-    QVR_SVC_LANCECHARGE = 56,     // [short player entity][byte hand][byte 1 charging, 0 let go short, 2 fired][byte charge seconds * 50]: Dwell's Crystal Lance's charge (QC dw_items.qc DW_LanceChargeSend, MSG_ALL; vr_lancecharge.cpp draws it at his Lance's crystal tip)
-    QVR_SVC_WEAPONATTACH = 58,    // [long weapon id, -1 all forgotten][byte attachment kind, 0 none]: that weapon's attachment (QC vr_attach.qc .wi_attach on its record; vr_attach.cpp serverFrame on a change, serverWriteAll with the spawn state), reliable
-    QVR_SVC_CAMPAIGN = 57,        // [string campaign folder, "" none]: the campaign the server's map is played in (VR_ActiveCampaign's folder: "id1", "rogue", "ad"...), before QVR_SVC_PACKAGE and its svc_serverinfo, to each remote client (vr_mpdownload.cpp: a client makes it its active one, in place or leaving and joining again, or is refused when it lacks its data; its own campaign back after it left); read whatever protocol the last server had, reliable
-    QVR_SVC_MELEEARC = 59,        // [byte count] x ([short weapon entity][byte what | 128 fast][coord3 a], what 0: [coord3 b]): Show Melee Arcs' armed humanoids' swings this server frame (QC meleeshowfoe's what 0 the grip a, the tip b; 1 the butt a; 6 its blow landed at a), to the remote clients drawing them (their vr_enemy_melee_arc_show on: the "vr_meleearcs_want 1" client command; vr_meleeshow.cpp serverWrite), unreliable, mparcs
-    QVR_SVC_PLAYERPOS = 60,       // [byte count] x ([byte client slot][coord3 origin][byte hue / 2, 255 none]): the other players' places, for the player markers of those out of sight (vr_coopmarkers.cpp VR_WritePlayerPositions: never in deathmatch, vr_coop_markers_sendhz a second), unreliable
-    QVR_SVC_MAPCHECK = 61,        // [string map][long x2 its .bsp's hash, low half first][long x2 its permanent entities' companion file's, 0 none]: the server's map files, answering a joining client's "vr_mapcheck_ask" (sent only when asked: an older client never gets it; vr_mapcheck.cpp compares them with its own, mapcheck), reliable
-    QVR_SVC_WALLKICK = 62,        // [char2 the wall's facing * 127]: the receiving player jumped off a wall (vr_walljump.cpp: his drawn foot nearer it kicks off it), to that player only, reliable
-    QVR_SVC_RIGSEQ = 37,     // [short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
+    QVR_SVC_PARTICLE2        = 1,  // [coord3 org][char3 dir*16][byte preset][short count]
+    QVR_SVC_PRECACHE_MODEL   = 2,  // [short index][string name]
+    QVR_SVC_WORLDTEXT_MAKE   = 3,  // [short handle]
+    QVR_SVC_WORLDTEXT_TEXT   = 4,  // [short handle][string]
+    QVR_SVC_WORLDTEXT_POS    = 5,  // [short handle][coord3]
+    QVR_SVC_WORLDTEXT_ANGLES = 6,  // [short handle][float3]
+    QVR_SVC_WORLDTEXT_HALIGN = 7,  // [short handle][byte 0 left, 1 centre, 2 right]
+    QVR_SVC_WORLDTEXT_SCALE  = 8,  // [short handle][float]
+    QVR_SVC_PRECACHE_SOUND   = 9,  // [short index][string name]
+    QVR_SVC_HAPTIC           = 10, // [byte hand][float delay][float duration][float frequency][float amplitude]
+    QVR_SVC_HANDIMPACT       = 11, // [byte hand][float strength][float3 direction]: the drawn hand is knocked (a parry)
+    QVR_SVC_FLOATTEXT = 12, // [coord3 org][byte3 colour][byte scale * 32][string]: a text rising from a point and fading
+    QVR_SVC_EJECT = 13, // [byte hand][byte kind][byte count][byte flags][byte delay * 100]: spent casings out of a weapon (vr_shells.cpp)
+    QVR_SVC_WOUND = 14, // [short entity][coord3 org][char3 dir*127][byte kind][byte amount][byte extra]: a wound on a model (vr_wounds.cpp)
+    QVR_SVC_WOUNDCLEAR = 15, // [short entity]: an entity sent wounds was removed: its slot's next entity starts clean (reliable)
+    QVR_SVC_CATCHBLEND = 16, // [byte hand][short entity][float3 origin][float3 angles]: a force grab's weapon caught by
+                             // the hand, from there (vr_drawblend.cpp)
+    QVR_SVC_ROPE = 17, // [short entity][byte beam id][byte count][coord3 first][short3 x (count - 1): eighths of a unit
+                       // from the one before]: a grappling hook's rope's corners (none: straight), for the beam of that
+                       // entity and id; sent when they change (vr_ropesim.cpp, vr_rope.cpp); count ropeEnded: that
+                       // beam's rope ended (its hook's rope is another beam's now)
+    QVR_SVC_SHOCK = 18, // [byte kind][coord3 org][short radius][byte duration * 50]: the lightning gun in water (vr_shock.cpp):
+                        // 0 the receiving player shocked (to that client only), 1 arcs on a liquid's surface, 2 a burst of arcs in it
+    QVR_SVC_FIRED = 19, // [short entity][byte hand, 255 a monster's gun]: a weapon fired (vr_weaponfx.cpp: its drawn kick, its muzzle flash)
+    QVR_SVC_TRACER = 20, // [short entity][byte hand, 255 a monster's][coord3 from][coord3 to]: a hitscan pellet's line, for a bullet tracer (vr_weaponfx.cpp)
+    QVR_SVC_WEAPONGONE = 21,   // [long weapon id]: that weapon is gone (its record freed: nothing has it any more): its
+                               // blood forgotten (vr_wounds.cpp; reliable)
+    QVR_SVC_TIP_MAKE     = 22, // [short handle]: a map tip (func_vr_tip) begins (vr_tips.cpp; QC/vr_tips.qc)
+    QVR_SVC_TIP_NAME     = 23, // [short handle][string]: its name (its key in tips_seen.txt, with the map's)
+    QVR_SVC_TIP_TEXT     = 24, // [short handle][string]: its text (\n new lines)
+    QVR_SVC_TIP_POS      = 25, // [short handle][coord3]: its point in the map
+    QVR_SVC_TIP_ENT      = 26, // [short handle][short entity index, -1 a fixed point, -2 gone]: what it follows
+    QVR_SVC_TIP_DISTANCE = 27, // [short handle][float]: how near (units) it must be to show (0: vr_tips_distance)
+    QVR_SVC_TIP_SIZE     = 28, // [short handle][float]: its screen's text size (0: vr_tips_size)
+    QVR_SVC_TIP_DELAY    = 29, // [short handle][float]: seconds near and seen before it shows (< 0: vr_tips_delay)
+    QVR_SVC_TIP_FLAGS    = 30, // [short handle][byte]: its flags (qvr::tips::Flags)
+    QVR_SVC_RULES = 31, // [byte flags][byte count]([string cvar][string value]) x count: server rules' values (vr_serverrules.cpp;
+                        // reliable, with the spawn state (flags 1: the rest at their defaults) and on a change)
+    QVR_SVC_COLLECT = 32, // [byte hand][byte hotspot][short entity][short modelindex][float3 origin][float3 angles]: a
+                          // thing that hand put away at that holster or pouch, drawn going in (vr_collectfx.cpp; to
+                          // that player only; into a gun lying about, to everyone who can see it)
+    QVR_SVC_VIEWMESSAGE = 33, // [short seconds * 10][string]: a message floating in the middle of the view that long
+                              // (QC viewmessage: target_vr_message; vr_worldtext.cpp); to that player only, reliable
+    QVR_SVC_HITREACT = 34, // [short entity][coord3 at][char3 dir*127][byte part + 1 (0 unknown)][byte damage][byte share
+                           // of its health * 255]: a living monster struck, its hit reaction drawn (QC hitreact; vr_hitreact.cpp)
+    QVR_SVC_GORESOUND = 35, // [byte kind][short entity][coord3 at][byte strength * 255]: a gore sound (QC goresound; vr_goresound.cpp)
+    QVR_SVC_ARMPOSE = 36, // [short grunt][short weapon][byte flags][byte wr * 255][coord3 v][short3 fw, up: body's,
+                          // rifle line's * 32000][byte wo * 255][byte wl * 255][coord3 vl]...[flags 4|16 both: the
+                          // off-hand block, byte b, short3 x3 each for b & 4 and b & 8, byte stretch for b & 16; b & 32
+                          // On the Gun, b & 64 the dazzle shield up (vr_hitreact.cpp parseArmPose)]: an armed grunt's
+                          // hands and held weapon this server frame (QC VR_AG_SendPose; vr_hitreact.cpp), unreliable
+    QVR_SVC_ARMOR = 38, // [short entity, -1 all cleared][byte type 0 none, 1 green, 2 yellow, 3 red][short pieces left,
+                        // bits][short at 2/3 of their pool or under][short at 1/3 or under]: an armed humanoid's armour
+                        // (QC .vr_ar_type, .vr_ar_mask, .vr_ar_wear; vr_agarmor.cpp serverFrame on a change,
+                        // serverWriteAll with the spawn state), reliable
+    QVR_SVC_XRAY = 39, // [short entity, -1 all cleared][byte 1 marked, 0 not]: one of a Survival Arena wave's last foes,
+                       // seen through walls (QC .vr_xray; vr_arenaxray.cpp serverFrame on a change, serverWriteAll with the spawn state), reliable
+    QVR_SVC_BLADEWOUND = 40, // [short blade][short body][coord3 at][char3 dir*127][byte strength * 100, 0 stopped]: the
+                             // blood stream of the wound a blade is in runs on (a word every so often, unreliable) or
+                             // stops (reliable): bloodstream::onBladeWound
+    QVR_SVC_ARENAMESSAGE = 41, // QVR_SVC_VIEWMESSAGE's, from the Survival Arena (QC viewmessage's kind 1): on the wrist
+                               // gadget's hologram with vr_arena_wrist (vr_worldtext.cpp), else as a view message
+    QVR_SVC_AVATAR = 42, // [short player entity][byte flags: 1 flat][short3 head - origin, eighths][angle16 x3 head][off
+                         // hand, main hand: vr_move.cpp writeDrawnHand, from the origin his client drew them at][long
+                         // weapon][long weapon2]: another player's head, and his hands and weapons as his client drew
+                         // them (vr_server.cpp writeAvatars, to the clients that see him, an unchanged one every vr_net_avatar_keyframe
+                         // frames; vr_mpavatar.cpp draws them), unreliable, multiplayer only
+    QVR_SVC_AVATARCAL = 43, // [byte client slot][byte 1 has one, 0 none][has one: short x mpavatar::numCalFields]: a player's
+                            // avatar calibration (height, arm length, handedness, gloves, body, his holsters' places:
+                            // holstersync; vr_mpavatar.cpp calFields), reliable: to every client when it changes (from
+                            // his "vr_avatarcal" client command), all of them to a spawning one; multiplayer only
+    QVR_SVC_PACKAGE = 44, // [string sha256, "" none]: the Map Library package the server's map is played from (mapinstall::active()),
+                          // before its svc_serverinfo, to each remote client (vr_mpdownload.cpp: a client mounts or installs
+                          // it, then joins again); read whatever protocol the last server had, reliable
+    QVR_SVC_MOVEACK = 45,  // [long seq]: the newest of this client's QVR_CLC_MOVES the server read (vr_netmove.cpp: the
+                           // base of its next deltas), in each datagram
+    QVR_SVC_SNAPSHOT = 46, // [varint seq][varint seq - base, 0 none][varint body bytes][body]: a remote client's player
+                           // state, entities and the others' avatars this frame, delta-coded against the snapshot it
+                           // acknowledged in QVR_CLC_MOVES (vr_netsnap.hpp: the body's records), in place of
+                           // svc_clientdata, the entities' updates and QVR_SVC_AVATAR; unreliable, multiplayer only
+    QVR_SVC_PREDICT = 47, // [byte flags][long seq][origin, velocity, ground normal: 9 floats][ground age][rules: 10 floats]:
+                          // a remote client's state after the newest of his moves the server ran, and the rules it ran
+                          // them by (vr_predict.cpp: his prediction replays the later ones from it); a snapshot record, multiplayer only
+    QVR_SVC_VOICE = 48, // [byte speaker's client slot][byte count] x ([short seq][byte flags: 1 a talk spurt's first, 2
+                        // its end marker][byte len][len bytes: an Opus frame, 20 ms]): another player's voice
+                        // (vr_voicerelay.cpp, vr_voicechat.cpp; unreliable, under his voice budget, B10v; a count of 0:
+                        // a speaker he muted talks, his frames not sent him)
+    QVR_SVC_HELDPLACE = 49, // [byte hands: 1 off, 2 main] then each [short entity][short3 its place in the hand * 64:
+                            // forward, left, up][short3 its forward * 32767][short3 its left * 32767]: what a remote client's
+                            // hands hold, where the server places it in them (vr_held.cpp; a snapshot record, multiplayer only, B27)
+    QVR_SVC_NAVFOLLOW = 50, // [byte state: 0 off, 1 following, 2 navmesh building, 3 no path][byte flags: 1 partial][short
+                            // followed player's entity][byte count] x ([byte link: 0 none, 1 drop, 2 lift, 3 teleporter][coord3
+                            // corner]): a player's vr_nav_follow path, sent him when it changes (vr_navfollow.cpp), reliable
+    QVR_SVC_RAGPOSE = 51, // [short entity][byte bodies | 128 the authored rig][long cut bones][byte flags: 1 bleeds][float
+                          // scale][float pose time][long3 the root part's place * 8][6 bytes its turn: smallest three]
+                          // then each other part [short3 from the root * 8][6 bytes its turn]: a ragdoll's parts as the
+                          // server last stepped them (vr_netragdoll.cpp; a snapshot record, ragKey + entity, multiplayer only, ragsync)
+    QVR_SVC_EJECTOTHER = 52, // [short player entity] then QVR_SVC_EJECT's: another player's spent casings out of his
+                             // copy's weapon (vr_shells.cpp; to the others who see him, syncfix2)
+    QVR_SVC_BOTPATH = 53, // [byte bot's client slot][byte next corner][byte count, 0 none] x ([byte link][coord3 corner]):
+                          // a bot's navmesh path (vr_bot_navmesh), sent when it changes to the clients drawing it (their
+                          // vr_nav_debug on: the "vr_nav_botpaths 1" client command; vr_navfollow.cpp), reliable
+    QVR_SVC_HUMLOOK = 54, // [short entity, -1 all cleared][short look: its row * 16 + its weapon category, + 4096 its
+                          // worn pack; 0 none]: an armed humanoid's recolour by the weapon it spawned with (QC .vr_hum_look;
+                          // vr_humlook.cpp serverFrame on a change, serverWriteAll with the spawn state), reliable
+    QVR_SVC_CLIMBROPE = 55, // [short entity][byte flags: 1 a chain, 2 gone][byte thickness * 16][byte count] then the
+                            // first point [coord3] and each next [short3 from the one before * 8]: a climbable rope's
+                            // points (vr_climbrope.cpp; where it moved, every 0.5 s at rest: unreliable; gone: reliable)
+    QVR_SVC_LANCECHARGE = 56,  // [short player entity][byte hand][byte 1 charging, 0 let go short, 2 fired][byte charge
+                               // seconds * 50]: Dwell's Crystal Lance's charge (QC dw_items.qc DW_LanceChargeSend,
+                               // MSG_ALL; vr_lancecharge.cpp draws it at his Lance's crystal tip)
+    QVR_SVC_WEAPONATTACH = 58, // [long weapon id, -1 all forgotten][byte attachment kind, 0 none]: that weapon's
+                               // attachment (QC vr_attach.qc .wi_attach on its record; vr_attach.cpp serverFrame on a
+                               // change, serverWriteAll with the spawn state), reliable
+    QVR_SVC_CAMPAIGN = 57,     // [string campaign folder, "" none]: the campaign the server's map is played in
+                               // (VR_ActiveCampaign's folder: "id1", "rogue", "ad"...), before QVR_SVC_PACKAGE and its
+                               // svc_serverinfo, to each remote client (vr_mpdownload.cpp: a client makes it its active
+    // one, in place or leaving and joining again, or is refused when it lacks its data; its own
+    // campaign back after it left); read whatever protocol the last server had, reliable
+    QVR_SVC_MELEEARC = 59, // [byte count] x ([short weapon entity][byte what | 128 fast][coord3 a], what 0: [coord3
+                           // b]): Show Melee Arcs' armed humanoids' swings this server frame (QC meleeshowfoe's what 0
+                           // the grip a, the tip b; 1 the butt a; 6 its blow landed at a), to the remote clients
+                           // drawing them (their vr_enemy_melee_arc_show on: the "vr_meleearcs_want 1" client command;
+                           // vr_meleeshow.cpp serverWrite), unreliable, mparcs
+    QVR_SVC_PLAYERPOS = 60, // [byte count] x ([byte client slot][coord3 origin][byte hue / 2, 255 none]): the other players'
+                            // places, for the player markers of those out of sight (vr_coopmarkers.cpp VR_WritePlayerPositions:
+                            // never in deathmatch, vr_coop_markers_sendhz a second), unreliable
+    QVR_SVC_MAPCHECK = 61, // [string map][long x2 its .bsp's hash, low half first][long x2 its permanent entities' companion
+                           // file's, 0 none]: the server's map files, answering a joining client's "vr_mapcheck_ask" (sent
+                           // only when asked: an older client never gets it; vr_mapcheck.cpp compares them with its own, mapcheck), reliable
+    QVR_SVC_WALLKICK = 62, // [char2 the wall's facing * 127]: the receiving player jumped off a wall (vr_walljump.cpp:
+                           // his drawn foot nearer it kicks off it), to that player only, reliable
+    QVR_SVC_RIGSEQ = 37,   // [short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
+                           // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)
-inline constexpr int ropeEnded = 255; // QVR_SVC_ROPE's count: the beam's rope ended (no corners follow)
+inline constexpr int ropeEnded = 255;      // QVR_SVC_ROPE's count: the beam's rope ended (no corners follow)
 
 // Client -> server: clc_move VR block button bits.
-inline constexpr int QVR_BUTTON_OFFHANDATTACK = 1 << 0; // -> .button3
-inline constexpr int QVR_BUTTON_HANDSTRACKED = 1 << 1;  // hands come from real tracking
-inline constexpr int QVR_BUTTON_OFFHANDBUSY = 1 << 2;   // the hand holds the flashlight (client-side): no force grab
-inline constexpr int QVR_BUTTON_MAINHANDBUSY = 1 << 3;  // (-> QC QVR_VRBITS0_*HAND_BUSY)
-inline constexpr int QVR_BUTTON_OFFHANDSECONDARY = 1 << 4;  // the hand's upper face button (Y; B on the main hand) is held,
+inline constexpr int QVR_BUTTON_OFFHANDATTACK = 1 << 0;    // -> .button3
+inline constexpr int QVR_BUTTON_HANDSTRACKED  = 1 << 1;    // hands come from real tracking
+inline constexpr int QVR_BUTTON_OFFHANDBUSY   = 1 << 2;    // the hand holds the flashlight (client-side): no force grab
+inline constexpr int QVR_BUTTON_MAINHANDBUSY  = 1 << 3;    // (-> QC QVR_VRBITS0_*HAND_BUSY)
+inline constexpr int QVR_BUTTON_OFFHANDSECONDARY = 1 << 4; // the hand's upper face button (Y; B on the main hand) is held,
 inline constexpr int QVR_BUTTON_MAINHANDSECONDARY = 1 << 5; // in the game (-> QC QVR_VRBITS0_*HAND_SECONDARY: the grapple's reel)
-inline constexpr int QVR_BUTTON_OFFHANDPRIMARY = 1 << 6;  // the hand's lower face button (X; A on the main hand) is held,
+inline constexpr int QVR_BUTTON_OFFHANDPRIMARY = 1 << 6; // the hand's lower face button (X; A on the main hand) is held,
 inline constexpr int QVR_BUTTON_MAINHANDPRIMARY = 1 << 7; // in the game (-> QC QVR_VRBITS0_*HAND_PRIMARY: the grapple's unreel)
 // The VR block's vrBits0 (QC QVR_VRBITS0_* in bits 0-13): bit 15 says this client plays flatscreen (-flatscreenmode:
 // vr_flatplay.cpp); the server takes it out (QC's bit 15 is its own) and sets the player's .vr_flatscreen.
@@ -145,17 +218,17 @@ enum Stat : int
     STAT_QVR_WEAPONFRAME2,
     STAT_QVR_WEAPONFLAGS,
     STAT_QVR_WEAPONFLAGS2,
-    STAT_QVR_AMMO2,                   // .currentammo2
+    STAT_QVR_AMMO2, // .currentammo2
     STAT_QVR_AMMOCOUNTER,
     STAT_QVR_AMMOCOUNTER2,
     STAT_QVR_WEAPONCLIP,
     STAT_QVR_WEAPONCLIP2,
     STAT_QVR_WEAPONCLIPSIZE,
     STAT_QVR_WEAPONCLIPSIZE2,
-    STAT_QVR_HOLSTERWEAPON0,          // 6 each: weapon id, model index, flags, clip
+    STAT_QVR_HOLSTERWEAPON0, // 6 each: weapon id, model index, flags, clip
     STAT_QVR_HOLSTERWEAPONMODEL0 = STAT_QVR_HOLSTERWEAPON0 + 6,
     STAT_QVR_HOLSTERWEAPONFLAGS0 = STAT_QVR_HOLSTERWEAPONMODEL0 + 6,
-    STAT_QVR_HOLSTERWEAPONCLIP0 = STAT_QVR_HOLSTERWEAPONFLAGS0 + 6,
+    STAT_QVR_HOLSTERWEAPONCLIP0  = STAT_QVR_HOLSTERWEAPONFLAGS0 + 6,
 
     STAT_QVR_FGMAIN = STAT_QVR_HOLSTERWEAPONCLIP0 + 6, // force grab: entity * 4 + state (1 aimed, 2 locked, 3 pulled)
     STAT_QVR_FGOFF,
@@ -166,19 +239,20 @@ enum Stat : int
     STAT_QVR_CLIMBOFFX, // each hand's hold, in eighths of a unit: the drawn hand is put on it
     STAT_QVR_CLIMBMAINX = STAT_QVR_CLIMBOFFX + 3,
     STAT_QVR_MELEE = STAT_QVR_CLIMBMAINX + 3, // parry stamina and the counter's window (QC .vr_melee_hud; vr_meleehud.cpp)
-    STAT_QVR_WEAPONUID,  // the main hand's weapon's id (QC vr_weaponinst.qc: its record's; 0 none): its blood (vr_wounds.cpp)
-    STAT_QVR_WEAPONUID2, // the off hand's
+    STAT_QVR_WEAPONUID, // the main hand's weapon's id (QC vr_weaponinst.qc: its record's; 0 none): its blood (vr_wounds.cpp)
+    STAT_QVR_WEAPONUID2,        // the off hand's
     STAT_QVR_HOLSTERWEAPONUID0, // 6: each holster's weapon's id (0 none): its blood goes with it, drawn holstered too
-    STAT_QVR_AMMOTYPE = STAT_QVR_HOLSTERWEAPONUID0 + 6, // the main hand's ammo type (.currentammo: QC's AID_*; the off hand's: STAT_QVR_AMMO2): the wrist gadget's MAIN tile
+    STAT_QVR_AMMOTYPE = STAT_QVR_HOLSTERWEAPONUID0 + 6, // the main hand's ammo type (.currentammo: QC's AID_*; the off
+                                                        // hand's: STAT_QVR_AMMO2): the wrist gadget's MAIN tile
     // The server's reloading mode as it applies (vr_reload_mode; 0 without Weapon Mode Immersive): the client draws the
     // ammo pouch, the guns' magazines and the clip on the ammo screens by it, not by its own setting (multiplayer).
     STAT_QVR_RELOADMODE,
-    STAT_QVR_POUCHKIND,  // what the ammo pouch gives and shows (QC .vr_pouch_kind: 1 shells, 2 nailgun magazines, 3 super nailgun's, 4 cells)
+    STAT_QVR_POUCHKIND, // what the ammo pouch gives and shows (QC .vr_pouch_kind: 1 shells, 2 nailgun magazines, 3 super nailgun's, 4 cells)
     STAT_QVR_POUCHCOUNT, // and how many of its ammo are left (.vr_pouch_count): its contents as drawn, its counter
-    // The stealth AI's gem on the wrist gadget (QC .stl_hud, vr_stealth.qc): how visible you are (0..100) plus 1000 times
-    // how loud your last noise was (0..100); -1 with the stealth AI off.
+    // The stealth AI's gem on the wrist gadget (QC .stl_hud, vr_stealth.qc): how visible you are (0..100) plus 1000
+    // times how loud your last noise was (0..100); -1 with the stealth AI off.
     STAT_QVR_STEALTH,
-    STAT_QVR_FOEGRAB,     // the hands holding an enemy (vr_foegrab.cpp): bit 0 the off hand, 1 the main
+    STAT_QVR_FOEGRAB, // the hands holding an enemy (vr_foegrab.cpp): bit 0 the off hand, 1 the main
     STAT_QVR_FOEGRABOFFX, // each holding hand's palm's place on the enemy, in eighths of a unit: the drawn hand is put there
     STAT_QVR_FOEGRABMAINX = STAT_QVR_FOEGRABOFFX + 3,
     // AD support: Arcane Dimensions' row on the wrist gadget (QC vr_ad_items.qc AD_HudUpdate): what is held (bits 0-5
@@ -193,20 +267,20 @@ enum Stat : int
     // + 256 green + blue), its density (0-255) plus 256 for a cinematic camera's fade (vr_ad.cpp VR_AD_TintBlend).
     STAT_QVR_ADTINT,
     STAT_QVR_ADTINTDEN,
-    // AD support: the wrist gadget's Arcane Dimensions page (QC vr_ad_items.qc AD_HudUpdate; vr_gadget.cpp adPage): each
-    // artifact's seconds left (8 bits each, 255 no end: the Lava Shield, Air Tank, Blast Belt; the Jump Boots, Sharp
-    // Shooter, Nail Piercer), the debuffs (the poison and the bleeding still to come, the burning's seconds left: 8
-    // bits each), the carried weapons' upgrades (3 bits a weapon, 1 the Shadow Axe, 2 the Widowmaker, 4 the Plasma Gun:
-    // the main hand, the off hand, then the holsters).
+    // AD support: the wrist gadget's Arcane Dimensions page (QC vr_ad_items.qc AD_HudUpdate; vr_gadget.cpp adPage):
+    // each artifact's seconds left (8 bits each, 255 no end: the Lava Shield, Air Tank, Blast Belt; the Jump Boots,
+    // Sharp Shooter, Nail Piercer), the debuffs (the poison and the bleeding still to come, the burning's seconds left:
+    // 8 bits each), the carried weapons' upgrades (3 bits a weapon, 1 the Shadow Axe, 2 the Widowmaker, 4 the Plasma
+    // Gun: the main hand, the off hand, then the holsters).
     STAT_QVR_ADART1,
     STAT_QVR_ADART2,
     STAT_QVR_ADDEBUFF,
     STAT_QVR_ADUPGRADES,
-    // AD support: the sky fog AD set (QC vr_ad_bridge.qc VR_AD_SkyFog, AD's r_skyfog): its density (0-1) + 1; 0 the map's
-    // own (gl_fog.c: VR_AD_SkyFog).
+    // AD support: the sky fog AD set (QC vr_ad_bridge.qc VR_AD_SkyFog, AD's r_skyfog): its density (0-1) + 1; 0 the
+    // map's own (gl_fog.c: VR_AD_SkyFog).
     STAT_QVR_ADSKYFOG,
-    // Incandescent blades (QC vr_hotblade.qc VR_HotBlade_Hud; vr_meleehud.cpp): how the hands' weapons glow (0-255 each:
-    // the off hand's bits 0-7, the main hand's 8-15) and the holsters' (0-15 each: holster i bits 4i..4i+3).
+    // Incandescent blades (QC vr_hotblade.qc VR_HotBlade_Hud; vr_meleehud.cpp): how the hands' weapons glow (0-255
+    // each: the off hand's bits 0-7, the main hand's 8-15) and the holsters' (0-15 each: holster i bits 4i..4i+3).
     STAT_QVR_HOTBLADE,
     STAT_QVR_HOTBLADEHOLSTER,
     // Magnetic holsters (QC vr_magholster.qc; vr_magholster.cpp): 6, each holster's bound weapon's id (0: none bound).
@@ -223,31 +297,31 @@ enum Stat : int
     STAT_QVR_REVOLVERCYL,
     STAT_QVR_REVOLVERCYL2,
     STAT_QVR_HOLSTERCLIPSIZE0, // 6: each holster's weapon's own magazine size (QC VR_ClipSizeOf): its ammo screen's warning colour
-    // The blade each hand holds in a body (vr_axestick.cpp, VR_HOLD_EMBED): its edict * 2 + 1 if by its handle; 0 none. The
-    // hand is drawn on it (vr_view_hands.cpp embedDrawnHand).
+    // The blade each hand holds in a body (vr_axestick.cpp, VR_HOLD_EMBED): its edict * 2 + 1 if by its handle; 0 none.
+    // The hand is drawn on it (vr_view_hands.cpp embedDrawnHand).
     STAT_QVR_EMBEDOFF = STAT_QVR_HOLSTERCLIPSIZE0 + 6,
     STAT_QVR_EMBEDMAIN,
     // The hands whose gun's magazine is sliding out (QC .vr_mag_out, vr_reload.qc VR_Reload_MagOutStart; vr_view.cpp
     // magSlideStep): bit 0 the off hand, 1 the main. Cleared in the update that has the magazine loose.
     STAT_QVR_MAGOUT,
-    // Flat-screen play's reload (QC vr_flatreload.qc .vr_flatrl; vr_flatreload.cpp): the hands whose gun is on its trip to the
-    // hip holster and back, bit 0 the off hand, 1 the main. Set for the whole trip; cleared at its end or when it is
-    // cancelled (the weapon changed). Bits 2 (off) and 3 (main): that hand's reload is in place, no trip drawn (a gun stuck
-    // by its bayonet: the hand stays on it).
+    // Flat-screen play's reload (QC vr_flatreload.qc .vr_flatrl; vr_flatreload.cpp): the hands whose gun is on its trip
+    // to the hip holster and back, bit 0 the off hand, 1 the main. Set for the whole trip; cleared at its end or when
+    // it is cancelled (the weapon changed). Bits 2 (off) and 3 (main): that hand's reload is in place, no trip drawn (a
+    // gun stuck by its bayonet: the hand stays on it).
     STAT_QVR_FLATRELOAD,
-    STAT_QVR_AMMOLAVA,   // Rogue's lava nails, multi-rockets and plasma carried (QC .ammo_lava_nails, .ammo_multi_rockets, .ammo_plasma): the
-    STAT_QVR_AMMOMULTI,  // flat-screen visor's ammo grid (vr_gadget_visor.inc); 0 outside the mission pack
+    STAT_QVR_AMMOLAVA, // Rogue's lava nails, multi-rockets and plasma carried (QC .ammo_lava_nails, .ammo_multi_rockets, .ammo_plasma): the
+    STAT_QVR_AMMOMULTI, // flat-screen visor's ammo grid (vr_gadget_visor.inc); 0 outside the mission pack
     STAT_QVR_AMMOPLASMA,
-    // Flat-screen play's quick grenade (QC vr_flatgrenade.qc .vr_flatgren; vr_flatgrenade.cpp): its phase (1 the hand to the
-    // pouch, 2 held, 3 armed, 4 wound up, 5 thrown: the follow-through; 0 none) + 8 when it is the main hand's.
+    // Flat-screen play's quick grenade (QC vr_flatgrenade.qc .vr_flatgren; vr_flatgrenade.cpp): its phase (1 the hand
+    // to the pouch, 2 held, 3 armed, 4 wound up, 5 thrown: the follow-through; 0 none) + 8 when it is the main hand's.
     STAT_QVR_FLATGREN,
     // Flat-screen play's holster menu (QC vr_flatreload.qc .vr_flatrl_full; vr_flatholster.cpp): the hands whose UNLOAD is
     // greyed, their gun's rounds having no room in the reserve (that ammo full up), bit 0 the off hand, 1 the main; bits 2
     // and 3: that hand's weapon too big for a holster (QC WeaponIdToHolsterable: the menu's drag greys the holsters); bits 4
     // and 5: that hand's UNLOAD would move rounds now (the menu's and the weapon wheel's UNLOAD lit; either mode).
     STAT_QVR_FLATUNLOADFULL,
-    // Dwell support: Dwell's powerups on the player (QC dwell/dw_items.qc DW_PowerupFrame, .vr_dw_hud): the seconds left
-    // of Haste (bits 0-7), Berserk (8-15) and the Wetsuit (16-23), 0 not held; the wrist gadget's row and the flat
+    // Dwell support: Dwell's powerups on the player (QC dwell/dw_items.qc DW_PowerupFrame, .vr_dw_hud): the seconds
+    // left of Haste (bits 0-7), Berserk (8-15) and the Wetsuit (16-23), 0 not held; the wrist gadget's row and the flat
     // visor's (vr_gadget.cpp infoRows).
     STAT_QVR_DWPOWER,
     // The weapon props the hands drive (QC .vr_pfire_hud, vr_propfire.qc: a gun stuck in a body by its bayonet, the
@@ -255,13 +329,12 @@ enum Stat : int
     // (0 none). The hand itself is empty (STAT_QVR_WEAPON the fist); its HUD readouts follow the prop (flathud::hudWeapon),
     // whose clip is in STAT_QVR_WEAPONCLIP / 2 meanwhile (his flat note 2026-11-27: the ammo count went away).
     STAT_QVR_PROPHUD,
-    // ammomags: a gun whose ammo follows the rounds loaded (two kinds; immersive reloading): the pouch's left half shows its
-    // other kind (QC .vr_pouch_kind2: STAT_QVR_POUCHKIND's kind with its 8; 0 none, the whole pouch one kind) and how many
-    // of that ammo are left (.vr_pouch_count2); the right half STAT_QVR_POUCHKIND's.
+    // ammomags: a gun whose ammo follows the rounds loaded (two kinds; immersive reloading): the pouch's left half
+    // shows its other kind (QC .vr_pouch_kind2: STAT_QVR_POUCHKIND's kind with its 8; 0 none, the whole pouch one kind)
+    // and how many of that ammo are left (.vr_pouch_count2); the right half STAT_QVR_POUCHKIND's.
     STAT_QVR_POUCHKIND2,
     STAT_QVR_POUCHCOUNT2,
     STAT_QVR_END
-
 };
 
 inline constexpr int numHolsters = 6;

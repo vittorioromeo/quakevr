@@ -76,66 +76,74 @@ enum class Kind : int
     Flare,        // sparks (redder), smoke
     Energy        // the thunderbolt, the laser cannon, the enforcers' rifle, AD's plasma guns: electric arcs, no smoke
 };
-constexpr const char* kindNames[] = {"none", "shotgun", "supershotgun", "revolver", "nail", "launcher", "rocket", "flare",
-    "energy"};
+constexpr const char* kindNames[] = {"none", "shotgun", "supershotgun", "revolver", "nail", "launcher", "rocket", "flare", "energy"};
 
 struct Look
 {
-    int sparks;         // a barrel's
-    float sparkSpeed;   // units a second
-    float sparkSpread;  // the cone's width (sideways speed / forward)
-    float sparkSize;
+    int       sparks;      // a barrel's
+    float     sparkSpeed;  // units a second
+    float     sparkSpread; // the cone's width (sideways speed / forward)
+    float     sparkSize;
     glm::vec3 sparkColour;
-    int smoke;          // the muzzle's cone's puffs
-    float smokeSize;
-    float smokeSpeed;
-    float smokeLife;
-    float smokeAlpha;
-    int arcs;           // ElectricSparks
-    bool port;          // a shotgun's port's puff
-    bool backblast;
-    float interval;     // seconds between its shots in sustained fire (its barrel's heat: a shot is that much fire)
-    int barrels;
+    int       smoke; // the muzzle's cone's puffs
+    float     smokeSize;
+    float     smokeSpeed;
+    float     smokeLife;
+    float     smokeAlpha;
+    int       arcs; // ElectricSparks
+    bool      port; // a shotgun's port's puff
+    bool      backblast;
+    float     interval; // seconds between its shots in sustained fire (its barrel's heat: a shot is that much fire)
+    int       barrels;
 };
 
 constexpr Look looks[] = {
     // sparks: n speed spread size colour; smoke: n size speed life alpha; arcs port back interval barrels
-    {0, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0, 0.f, 0.f, 0.f, 0.f, 0, false, false, 0.f, 1},                       // None
-    {10, 380.f, 0.2f, 1.9f, {1.f, 0.74f, 0.38f}, 14, 1.3f, 260.f, 0.55f, 0.55f, 0, true, false, 0.5f, 1},      // Shotgun
-    {8, 380.f, 0.2f, 1.9f, {1.f, 0.74f, 0.38f}, 16, 1.5f, 280.f, 0.6f, 0.6f, 0, true, false, 0.7f, 2},        // SuperShotgun
-    {8, 400.f, 0.17f, 1.8f, {1.f, 0.8f, 0.45f}, 10, 1.1f, 240.f, 0.5f, 0.5f, 0, false, false, 0.5f, 1},       // Revolver
-    {4, 300.f, 0.18f, 1.5f, {1.f, 0.8f, 0.5f}, 5, 0.75f, 160.f, 0.35f, 0.4f, 0, false, false, 0.1f, 1},       // Nail
-    {6, 220.f, 0.28f, 1.6f, {1.f, 0.65f, 0.3f}, 14, 2.1f, 220.f, 0.8f, 0.5f, 0, false, false, 0.6f, 1},       // Launcher
-    {7, 260.f, 0.26f, 1.6f, {1.f, 0.65f, 0.3f}, 14, 2.2f, 250.f, 0.8f, 0.5f, 0, false, true, 0.8f, 1},        // Rocket
-    {10, 320.f, 0.2f, 1.8f, {1.f, 0.45f, 0.25f}, 10, 1.2f, 210.f, 0.55f, 0.5f, 0, false, false, 0.5f, 1},     // Flare
-    {0, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0, 0.f, 0.f, 0.f, 0.f, 5, false, false, 0.1f, 1},                       // Energy
+    {0, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0, 0.f, 0.f, 0.f, 0.f, 0, false, false, 0.f, 1},                  // None
+    {10, 380.f, 0.2f, 1.9f, {1.f, 0.74f, 0.38f}, 14, 1.3f, 260.f, 0.55f, 0.55f, 0, true, false, 0.5f, 1}, // Shotgun
+    {8, 380.f, 0.2f, 1.9f, {1.f, 0.74f, 0.38f}, 16, 1.5f, 280.f, 0.6f, 0.6f, 0, true, false, 0.7f, 2},  // SuperShotgun
+    {8, 400.f, 0.17f, 1.8f, {1.f, 0.8f, 0.45f}, 10, 1.1f, 240.f, 0.5f, 0.5f, 0, false, false, 0.5f, 1}, // Revolver
+    {4, 300.f, 0.18f, 1.5f, {1.f, 0.8f, 0.5f}, 5, 0.75f, 160.f, 0.35f, 0.4f, 0, false, false, 0.1f, 1}, // Nail
+    {6, 220.f, 0.28f, 1.6f, {1.f, 0.65f, 0.3f}, 14, 2.1f, 220.f, 0.8f, 0.5f, 0, false, false, 0.6f, 1}, // Launcher
+    {7, 260.f, 0.26f, 1.6f, {1.f, 0.65f, 0.3f}, 14, 2.2f, 250.f, 0.8f, 0.5f, 0, false, true, 0.8f, 1},  // Rocket
+    {10, 320.f, 0.2f, 1.8f, {1.f, 0.45f, 0.25f}, 10, 1.2f, 210.f, 0.55f, 0.5f, 0, false, false, 0.5f, 1}, // Flare
+    {0, 0.f, 0.f, 0.f, {0.f, 0.f, 0.f}, 0, 0.f, 0.f, 0.f, 0.f, 5, false, false, 0.1f, 1},                 // Energy
 };
 static_assert(za::getArraySize(looks) == za::getArraySize(kindNames));
 
 [[nodiscard]] Kind kindOf(int wid)
 {
-    switch(wid)
+    switch (wid)
     {
         case WID_SHOTGUN:
         case WID_GRUNTGUN:
-        case WID_ADDEFENDER: return Kind::Shotgun;
-        case WID_SUPER_SHOTGUN: return Kind::SuperShotgun;
-        case WID_REVOLVER: return Kind::Revolver;
+        case WID_ADDEFENDER:
+            return Kind::Shotgun;
+        case WID_SUPER_SHOTGUN:
+            return Kind::SuperShotgun;
+        case WID_REVOLVER:
+            return Kind::Revolver;
         case WID_NAILPISTOL:
         case WID_NAILGUN:
-        case WID_SUPER_NAILGUN: return Kind::Nail;
+        case WID_SUPER_NAILGUN:
+            return Kind::Nail;
         case WID_GRENADE_LAUNCHER:
         case WID_PROXIMITY_GUN:
-        case WID_ADGRENADE: return Kind::Launcher;
+        case WID_ADGRENADE:
+            return Kind::Launcher;
         case WID_ROCKET_LAUNCHER:
-        case WID_ADROCKET: return Kind::Rocket;
-        case WID_FLAREGUN: return Kind::Flare;
+        case WID_ADROCKET:
+            return Kind::Rocket;
+        case WID_FLAREGUN:
+            return Kind::Flare;
         case WID_LIGHTNING:
         case WID_LASER_CANNON:
         case WID_ENFRIFLE:
         case WID_ADPLASMA:
-        case WID_ADCENTURION: return Kind::Energy;
-        default: return Kind::None; // the flamethrowers, the crossbow, melee, the grapple, the toolgun, Mjolnir
+        case WID_ADCENTURION:
+            return Kind::Energy;
+        default:
+            return Kind::None; // the flamethrowers, the crossbow, melee, the grapple, the toolgun, Mjolnir
     }
 }
 
@@ -143,16 +151,16 @@ static_assert(za::getArraySize(looks) == za::getArraySize(kindNames));
 struct ModelId
 {
     const char* name;
-    int wid;
+    int         wid;
 };
 constexpr ModelId modelIds[] = {
     {"progs/v_shot.mdl", WID_SHOTGUN},
     {"progs/v_shot2.mdl", WID_SUPER_SHOTGUN},
     {"progs/v_shot3.mdl", WID_SUPER_SHOTGUN}, // AD's Widowmaker ("progs/v_shot3.mdl#vr")
     {"progs/v_widowmaker.mdl", WID_SUPER_SHOTGUN},
-    {"progs/dw_shot3.mdl", WID_SUPER_SHOTGUN}, // Dwell's Rotary Shotgun ("progs/dw_shot3.mdl#vr")
-    {"progs/dw_rail.mdl", WID_LIGHTNING},      // Dwell's Crystal Lance
-    {"progs/dw_lance.mdl", WID_LIGHTNING},     // the Crystal Lance as a lance (vr_dw_lance_pole)
+    {"progs/dw_shot3.mdl", WID_SUPER_SHOTGUN},  // Dwell's Rotary Shotgun ("progs/dw_shot3.mdl#vr")
+    {"progs/dw_rail.mdl", WID_LIGHTNING},       // Dwell's Crystal Lance
+    {"progs/dw_lance.mdl", WID_LIGHTNING},      // the Crystal Lance as a lance (vr_dw_lance_pole)
     {"progs/dw_rotary.mdl", WID_SUPER_SHOTGUN}, // the Rotary Shotgun as a gauntlet (vr_dw_rotary_gauntlet)
     {"progs/v_nail.mdl", WID_NAILGUN},
     {"progs/v_lava.mdl", WID_NAILGUN},
@@ -178,26 +186,26 @@ constexpr ModelId modelIds[] = {
 // Each shooter's last shot (the fire rate's budget): your hands, then the monsters' (the oldest given up).
 struct Shooter
 {
-    int key{-1};
+    int    key{-1};
     double last{-1.0};
 };
 constexpr int maxShooters = 18;
-Shooter shooters[maxShooters];
+Shooter       shooters[maxShooters];
 
 // Your hands: a shot due at the next frame, the barrel's heat.
 struct HandState
 {
-    bool due{false};
-    int slot{-1};
-    float heat{0.f};        // the barrel's heat, 0 cold .. 1 full (heatShot, heatCool)
-    float peak{0.f};        // (its heat at its last shot: vr_debug_gunfx's "cold" line)
-    double lastShot{-1.0};  // cl.time of its last shot (cooling waits a shot's interval after it)
-    float wisps{0.f}; // the wisps owed (fractions carried)
-    float vent{0.f};     // the nail pistol's vents still smoking, seconds (each shot adds)
-    float exhaust{0.f};  // a rocket launcher's exhaust still smoking, seconds
-    float ventOwed{0.f}; // (their puffs owed, fractions carried)
-    double lastFrame{-1.0};
-    int wid{-1};            // the gun's weapon id, its muzzle last placed (a gun leaving the hand smoking: LooseGun)
+    bool      due{false};
+    int       slot{-1};
+    float     heat{0.f};      // the barrel's heat, 0 cold .. 1 full (heatShot, heatCool)
+    float     peak{0.f};      // (its heat at its last shot: vr_debug_gunfx's "cold" line)
+    double    lastShot{-1.0}; // cl.time of its last shot (cooling waits a shot's interval after it)
+    float     wisps{0.f};     // the wisps owed (fractions carried)
+    float     vent{0.f};      // the nail pistol's vents still smoking, seconds (each shot adds)
+    float     exhaust{0.f};   // a rocket launcher's exhaust still smoking, seconds
+    float     ventOwed{0.f};  // (their puffs owed, fractions carried)
+    double    lastFrame{-1.0};
+    int       wid{-1}; // the gun's weapon id, its muzzle last placed (a gun leaving the hand smoking: LooseGun)
     glm::vec3 muzzle{0.f};
 };
 // split19: each seat's (seat::Part::GunFx): your hands' shots due and barrels' heat.
@@ -213,9 +221,9 @@ struct GunFxSeat
 // The other players' barrels (syncfix5): heated by their shots (QVR_SVC_FIRED), cooling as yours (otherBarrelHeat).
 struct OtherHeat
 {
-    int slot{-1};
-    Kind kind{Kind::None};
-    float heat{0.f};
+    int    slot{-1};
+    Kind   kind{Kind::None};
+    float  heat{0.f};
     double lastShot{-1.0};
     double lastCool{-1.0}; // cl.time it was cooled to
 };
@@ -223,8 +231,8 @@ OtherHeat otherHeats[MAX_SCOREBOARD + 1][2]; // seat-shared: other players' copi
 
 za::FastNonCryptoRng rng{0x9E3779B97F4A7C15ull}; // (visual only)
 
-// A shot's muzzle sparks and frontal smoke as the player set them: Weapon Effects > Gunfire Particles' multipliers times
-// the weapon's own (Weapon Offsets > Effects). All 1: as tuned.
+// A shot's muzzle sparks and frontal smoke as the player set them: Weapon Effects > Gunfire Particles' multipliers
+// times the weapon's own (Weapon Offsets > Effects). All 1: as tuned.
 struct Tune
 {
     float sparkAmount{1.f}, sparkSize{1.f}, sparkSpeed{1.f};
@@ -234,20 +242,20 @@ struct Tune
 // The weapon settings' slot of weapon `wid` (a monster's gun `model`'s first; its id's own model's else), -1 if none.
 [[nodiscard]] int slotOf(int wid, const qmodel_t* model)
 {
-    if(model)
+    if (model)
     {
-        if(const int s = weapons::slotForModel(model); s >= 0)
+        if (const int s = weapons::slotForModel(model); s >= 0)
         {
             return s;
         }
     }
-    for(const ModelId& id : modelIds)
+    for (const ModelId& id : modelIds)
     {
-        if(id.wid != wid)
+        if (id.wid != wid)
         {
             continue;
         }
-        if(const int s = weapons::slotForName(id.name); s >= 0)
+        if (const int s = weapons::slotForName(id.name); s >= 0)
         {
             return s;
         }
@@ -263,14 +271,14 @@ struct Tune
 [[nodiscard]] Tune tuneFor(int slot)
 {
     Tune t;
-    t.sparkAmount = za::clamp(vr_gunfx_spark_amount.value, 0.f, 4.f) * slotValue(slot, Key::GunfxSparks);
-    t.sparkSize = za::clamp(vr_gunfx_spark_size.value, 0.25f, 4.f) * slotValue(slot, Key::GunfxSparkSize);
-    t.sparkSpeed = za::clamp(vr_gunfx_spark_speed.value, 0.25f, 4.f);
-    t.smokeAmount = za::clamp(vr_gunfx_smoke_amount.value, 0.f, 4.f) * slotValue(slot, Key::GunfxSmoke);
-    t.smokeSize = za::clamp(vr_gunfx_smoke_size.value, 0.25f, 4.f) * slotValue(slot, Key::GunfxSmokeSize);
-    t.smokeSpeed = za::clamp(vr_gunfx_smoke_speed.value, 0.25f, 4.f);
+    t.sparkAmount    = za::clamp(vr_gunfx_spark_amount.value, 0.f, 4.f) * slotValue(slot, Key::GunfxSparks);
+    t.sparkSize      = za::clamp(vr_gunfx_spark_size.value, 0.25f, 4.f) * slotValue(slot, Key::GunfxSparkSize);
+    t.sparkSpeed     = za::clamp(vr_gunfx_spark_speed.value, 0.25f, 4.f);
+    t.smokeAmount    = za::clamp(vr_gunfx_smoke_amount.value, 0.f, 4.f) * slotValue(slot, Key::GunfxSmoke);
+    t.smokeSize      = za::clamp(vr_gunfx_smoke_size.value, 0.25f, 4.f) * slotValue(slot, Key::GunfxSmokeSize);
+    t.smokeSpeed     = za::clamp(vr_gunfx_smoke_speed.value, 0.25f, 4.f);
     t.smokeDirection = za::clamp(vr_gunfx_smoke_direction.value, 0.f, 1.f);
-    t.smokeAlpha = za::clamp(vr_gunfx_smoke_alpha.value, 0.f, 3.f);
+    t.smokeAlpha     = za::clamp(vr_gunfx_smoke_alpha.value, 0.f, 3.f);
     return t;
 }
 
@@ -284,27 +292,27 @@ struct Tune
 [[nodiscard]] float rateScale(int key)
 {
     Shooter* s = &shooters[0];
-    for(Shooter& o : shooters)
+    for (Shooter& o : shooters)
     {
-        if(o.key == key)
+        if (o.key == key)
         {
             s = &o;
             break;
         }
-        if(o.last < s->last)
+        if (o.last < s->last)
         {
             s = &o;
         }
     }
     const double since = s->key == key && s->last >= 0.0 ? cl.time - s->last : 1.0;
-    s->key = key;
-    s->last = cl.time;
+    s->key             = key;
+    s->last            = cl.time;
     return za::clamp(static_cast<float>(since) / 0.3f, 0.35f, 1.f);
 }
 
 [[nodiscard]] int scaled(int n, float budget)
 {
-    if(n <= 0 || budget <= 0.f)
+    if (n <= 0 || budget <= 0.f)
     {
         return 0;
     }
@@ -319,18 +327,18 @@ struct Tune
 
 struct Counts
 {
-    int sparks{0}, smoke{0}, glow{0}, arcs{0}, port{0}, back{0}, dust{0}, vent{0}, exhaust{0};
-    float light{-1.f}; // the place's light at the muzzle (placeLight), -1 if not looked up
+    int   sparks{0}, smoke{0}, glow{0}, arcs{0}, port{0}, back{0}, dust{0}, vent{0}, exhaust{0};
+    float light{-1.f};                    // the place's light at the muzzle (placeLight), -1 if not looked up
     float sparkSize{1.f}, smokeSize{1.f}; // (the Tune's: vr_debug_gunfx prints them)
 };
 
 lightcache_t placeCache; // (placeLight's)
 
-// The place's light at `at` (what a model there has, ambient::lightPoint: 1 at Quake's full light), once a shot: the smoke's
-// grey follows it (drawn emissive, as the flash lit it: never black in the dark, never glowing in a lit room).
+// The place's light at `at` (what a model there has, ambient::lightPoint: 1 at Quake's full light), once a shot: the
+// smoke's grey follows it (drawn emissive, as the flash lit it: never black in the dark, never glowing in a lit room).
 [[nodiscard]] float placeLight(const glm::vec3& at)
 {
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         return 1.f;
     }
@@ -342,23 +350,29 @@ int put(const particles::GunParticle& g)
     return particles::gunParticle(g) ? 1 : 0;
 }
 
-void sparksAt(const glm::vec3& at, const Muzzle& m, const glm::vec3& right, const glm::vec3& up, const Look& look, int n,
-    const Tune& tune, Counts& c)
+void sparksAt(const glm::vec3& at,
+              const Muzzle&    m,
+              const glm::vec3& right,
+              const glm::vec3& up,
+              const Look&      look,
+              int              n,
+              const Tune&      tune,
+              Counts&          c)
 {
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
         particles::GunParticle g;
-        g.kind = particles::GunParticle::Spark;
+        g.kind              = particles::GunParticle::Spark;
         const glm::vec3 dir = inCone(m.fwd, right, up, look.sparkSpread);
         // (out of the flash's core already: a few units ahead, so neither the flash nor the cone's first puffs hide them)
         g.org = at + dir * vrand::range(rng, 1.5f, 4.f);
         g.vel = dir * (look.sparkSpeed * tune.sparkSpeed * vrand::range(rng, 0.5f, 1.15f)) + m.drift;
         g.color = glm::vec4{glm::mix(look.sparkColour, glm::vec3{1.f, 0.95f, 0.78f}, vrand::range(rng, 0.2f, 0.8f)), 1.f};
-        g.scale = look.sparkSize * tune.sparkSize * vrand::range(rng, 0.85f, 1.25f);
-        g.life = vrand::range(rng, 0.12f, 0.28f);
-        g.drag = 2.4f;
+        g.scale   = look.sparkSize * tune.sparkSize * vrand::range(rng, 0.85f, 1.25f);
+        g.life    = vrand::range(rng, 0.12f, 0.28f);
+        g.drag    = 2.4f;
         g.gravity = 0.5f;
-        g.streak = 0.035f;
+        g.streak  = 0.035f;
         c.sparks += put(g);
     }
 }
@@ -387,40 +401,52 @@ constexpr ConeMotion blast{170.f, 0.03f, 0.012f, 3.f};    // a rocket's backblas
 // drag), `life`, `alpha`, its `motion`, `colour` (grey by default), the shooter's motion in it. The puffs are spread
 // along the cone: the first slow, wide and dense at the muzzle (they rise a little: the smoke left hanging there), the
 // last fast, narrow and thinner at its tip; each grows as it slows and the swirl carries it about, so the cone billows
-// forward, opens out turbulently and fades over its life. `direction` (vr_gunfx_smoke_direction): 1 that cone, 0 every way
-// out of `at`, in between each puff's way that far from a random one towards the cone's.
-void smokeCone(const glm::vec3& at, const glm::vec3& dir, const glm::vec3& right, const glm::vec3& up, const glm::vec3& drift,
-    int n, float size, float speed, float life, float alpha, float spread, const ConeMotion& motion, int& count,
-    const glm::vec3& tint = glm::vec3{1.f}, float direction = 1.f)
+// forward, opens out turbulently and fades over its life. `direction` (vr_gunfx_smoke_direction): 1 that cone, 0 every
+// way out of `at`, in between each puff's way that far from a random one towards the cone's.
+void smokeCone(const glm::vec3&  at,
+               const glm::vec3&  dir,
+               const glm::vec3&  right,
+               const glm::vec3&  up,
+               const glm::vec3&  drift,
+               int               n,
+               float             size,
+               float             speed,
+               float             life,
+               float             alpha,
+               float             spread,
+               const ConeMotion& motion,
+               int&              count,
+               const glm::vec3&  tint      = glm::vec3{1.f},
+               float             direction = 1.f)
 {
     const float turb = motion.turb * za::clamp(vr_gunfx_turbulence.value, 0.f, 3.f);
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
-        const float t = n > 1 ? static_cast<float>(i) / static_cast<float>(n - 1) : 0.5f; // muzzle .. tip
+        const float            t = n > 1 ? static_cast<float>(i) / static_cast<float>(n - 1) : 0.5f; // muzzle .. tip
         particles::GunParticle g;
-        g.kind = particles::GunParticle::Smoke;
+        g.kind      = particles::GunParticle::Smoke;
         glm::vec3 d = inCone(dir, right, up, spread * (1.3f - 0.7f * t));
-        if(direction < 1.f)
+        if (direction < 1.f)
         {
-            const float z = vrand::range(rng, -1.f, 1.f);
-            const float a = vrand::range(rng, 0.f, 6.2831853f);
-            const float r = za::sqrt(za::max(1.f - z * z, 0.f));
+            const float     z = vrand::range(rng, -1.f, 1.f);
+            const float     a = vrand::range(rng, 0.f, 6.2831853f);
+            const float     r = za::sqrt(za::max(1.f - z * z, 0.f));
             const glm::vec3 any{r * za::cos(a), r * za::sin(a), z};
             const glm::vec3 w = glm::mix(any, d, za::max(direction, 0.f));
-            d = glm::dot(w, w) > 1e-4f ? glm::normalize(w) : any;
+            d                 = glm::dot(w, w) > 1e-4f ? glm::normalize(w) : any;
         }
-        g.org = at + d * (vrand::range(rng, 0.f, 2.f) + motion.lead * t);
-        g.vel = d * (speed * (0.12f + 0.95f * t) * vrand::range(rng, 0.85f, 1.15f)) + drift * 0.8f;
+        g.org            = at + d * (vrand::range(rng, 0.f, 2.f) + motion.lead * t);
+        g.vel            = d * (speed * (0.12f + 0.95f * t) * vrand::range(rng, 0.85f, 1.15f)) + drift * 0.8f;
         const float grey = smokeGrey();
-        g.color = glm::vec4{glm::vec3{grey, grey, grey * 0.97f} * tint,
-            za::min(alpha * (1.f - 0.35f * t) * vrand::range(rng, 0.8f, 1.f), 1.f)};
-        g.scale = size * vrand::range(rng, 1.6f, 2.6f);
-        g.grow = size * vrand::range(rng, 35.f, 50.f) * (0.7f + 0.6f * t);
-        g.life = life * vrand::range(rng, 0.75f, 1.1f);
-        g.drag = 6.f;
-        g.gravity = -(t < 0.25f ? za::max(motion.rise, 0.04f) : motion.rise);
-        g.turb = turb * vrand::range(rng, 0.7f, 1.3f);
-        g.fadeIn = motion.fadeIn * vrand::range(rng, 0.7f, 1.3f);
+        g.color          = glm::vec4{glm::vec3{grey, grey, grey * 0.97f} * tint,
+                                     za::min(alpha * (1.f - 0.35f * t) * vrand::range(rng, 0.8f, 1.f), 1.f)};
+        g.scale          = size * vrand::range(rng, 1.6f, 2.6f);
+        g.grow           = size * vrand::range(rng, 35.f, 50.f) * (0.7f + 0.6f * t);
+        g.life           = life * vrand::range(rng, 0.75f, 1.1f);
+        g.drag           = 6.f;
+        g.gravity        = -(t < 0.25f ? za::max(motion.rise, 0.04f) : motion.rise);
+        g.turb           = turb * vrand::range(rng, 0.7f, 1.3f);
+        g.fadeIn         = motion.fadeIn * vrand::range(rng, 0.7f, 1.3f);
         count += put(g);
     }
 }
@@ -437,7 +463,7 @@ struct GunFrame
 }
 [[nodiscard]] bool gunFrame(const Muzzle& m, GunFrame& f)
 {
-    if(m.view)
+    if (m.view)
     {
         f.o = view::modelPoint(*m.view, glm::vec3{0.f});
         f.x = view::modelPoint(*m.view, glm::vec3{1.f, 0.f, 0.f}) - f.o;
@@ -445,11 +471,11 @@ struct GunFrame
         f.z = view::modelPoint(*m.view, glm::vec3{0.f, 0.f, 1.f}) - f.o;
         return true;
     }
-    if(!m.gun || !m.gun->model || m.gun->model->type != mod_alias)
+    if (!m.gun || !m.gun->model || m.gun->model->type != mod_alias)
     {
         return false;
     }
-    if(const view::ViewEntity* ve = view::find(m.gun))
+    if (const view::ViewEntity* ve = view::find(m.gun))
     {
         Muzzle v;
         v.view = ve;
@@ -457,14 +483,14 @@ struct GunFrame
     }
     // (entityMatrix maps the model's bytes: a model point is (p - scale_origin) / scale of them)
     const aliashdr_t* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(m.gun->model));
-    float a[16];
+    float             a[16];
     render::entityMatrix(*m.gun, false, m.gun->scale ? m.gun->scale : ENTSCALE_DEFAULT, glm::vec3{0.f}, a);
     const glm::vec3 s = geom::vec(hdr->scale), so = geom::vec(hdr->scale_origin);
-    const auto col = [&](int k) { return glm::vec3{a[k * 4], a[k * 4 + 1], a[k * 4 + 2]}; };
-    f.x = col(0) / s.x;
-    f.y = col(1) / s.y;
-    f.z = col(2) / s.z;
-    f.o = col(3) - f.x * so.x - f.y * so.y - f.z * so.z;
+    const auto      col = [&](int k) { return glm::vec3{a[k * 4], a[k * 4 + 1], a[k * 4 + 2]}; };
+    f.x                 = col(0) / s.x;
+    f.y                 = col(1) / s.y;
+    f.z                 = col(2) / s.z;
+    f.o                 = col(3) - f.x * so.x - f.y * so.y - f.z * so.z;
     return true;
 }
 [[nodiscard]] glm::vec3 at(const GunFrame& f, const glm::vec3& p)
@@ -481,32 +507,33 @@ constexpr float ventZ[] = {3.08f, 3.83f, 4.59f};
 // a pale grey (not dark: the heat leaving the gun), thin, swirling a little; `strength` its opacity's share.
 int ventSmoke(const GunFrame& f, const glm::vec3& drift, int n, float strength)
 {
-    if(n <= 0 || !particles::enabled())
+    if (n <= 0 || !particles::enabled())
     {
         return 0;
     }
-    const float turb = 40.f * za::clamp(vr_gunfx_turbulence.value, 0.f, 3.f);
-    const float light = za::min(smokeLight, 1.3f);
-    const glm::vec3 outY = glm::normalize(f.y + glm::vec3{1e-6f});
-    int made = 0;
-    for(int i = 0; i < n; i++)
+    const float     turb  = 40.f * za::clamp(vr_gunfx_turbulence.value, 0.f, 3.f);
+    const float     light = za::min(smokeLight, 1.3f);
+    const glm::vec3 outY  = glm::normalize(f.y + glm::vec3{1e-6f});
+    int             made  = 0;
+    for (int i = 0; i < n; i++)
     {
-        const float side = (rng.getI(0, 1) == 0) ? -1.f : 1.f;
-        const float z = ventZ[rng.getI(0, 2)] + vrand::range(rng, -0.12f, 0.12f);
-        const float x = vrand::range(rng, ventX0 + 0.25f, ventX1 - 0.25f);
+        const float            side = (rng.getI(0, 1) == 0) ? -1.f : 1.f;
+        const float            z    = ventZ[rng.getI(0, 2)] + vrand::range(rng, -0.12f, 0.12f);
+        const float            x    = vrand::range(rng, ventX0 + 0.25f, ventX1 - 0.25f);
         particles::GunParticle g;
         g.kind = particles::GunParticle::Smoke;
-        g.org = at(f, glm::vec3{x, side * (ventSide + 0.05f), z});
-        g.vel = outY * (side * vrand::range(rng, 4.f, 10.f)) + glm::vec3{0.f, 0.f, vrand::range(rng, 9.f, 16.f)} + drift * 0.8f;
+        g.org  = at(f, glm::vec3{x, side * (ventSide + 0.05f), z});
+        g.vel  = outY * (side * vrand::range(rng, 4.f, 10.f)) + glm::vec3{0.f, 0.f, vrand::range(rng, 9.f, 16.f)} +
+                 drift * 0.8f;
         const float grey = za::min(0.95f, vrand::range(rng, 0.95f, 1.05f) * (0.55f + 0.3f * light));
-        g.color = glm::vec4{grey, grey, grey * 0.98f, strength * vrand::range(rng, 0.22f, 0.32f)};
-        g.scale = vrand::range(rng, 0.45f, 0.75f);
-        g.grow = vrand::range(rng, 5.f, 9.f);
-        g.life = vrand::range(rng, 0.6f, 1.f);
-        g.drag = 2.f;
-        g.gravity = -0.05f;
-        g.turb = turb;
-        g.fadeIn = 0.06f;
+        g.color          = glm::vec4{grey, grey, grey * 0.98f, strength * vrand::range(rng, 0.22f, 0.32f)};
+        g.scale          = vrand::range(rng, 0.45f, 0.75f);
+        g.grow           = vrand::range(rng, 5.f, 9.f);
+        g.life           = vrand::range(rng, 0.6f, 1.f);
+        g.drag           = 2.f;
+        g.gravity        = -0.05f;
+        g.turb           = turb;
+        g.fadeIn         = 0.06f;
         made += put(g);
     }
     return made;
@@ -518,42 +545,42 @@ int ventSmoke(const GunFrame& f, const glm::vec3& drift, int n, float strength)
 struct ModelExhaust
 {
     const char* name;
-    glm::vec3 at, dir;
+    glm::vec3   at, dir;
 };
 constexpr ModelExhaust exhausts[] = {
     {"progs/v_rock2.mdl", {-6.3f, -0.04f, 4.78f}, {-1.f, 0.f, 0.f}}, // (the tube's back ring, middle 4.78 high)
 };
 void exhaustOf(const Muzzle& m, glm::vec3& where, glm::vec3& dir, bool& onGun)
 {
-    const float length = m.gunLength > 0.f ? m.gunLength : 30.f;
-    where = m.at - m.fwd * length;
-    dir = -m.fwd;
-    onGun = false;
+    const float length    = m.gunLength > 0.f ? m.gunLength : 30.f;
+    where                 = m.at - m.fwd * length;
+    dir                   = -m.fwd;
+    onGun                 = false;
     const qmodel_t* model = gunModel(m);
-    GunFrame f;
-    if(!model || !gunFrame(m, f))
+    GunFrame        f;
+    if (!model || !gunFrame(m, f))
     {
         return;
     }
     glm::vec3 p, d;
-    if(const int v = adguns::variantOf(model->name); v >= 0 && adguns::fireFeel(v).backBlast)
+    if (const int v = adguns::variantOf(model->name); v >= 0 && adguns::fireFeel(v).backBlast)
     {
         p = adguns::fireFeel(v).exhaust;
         d = adguns::fireFeel(v).exhaustDir;
     }
     else
     {
-        const char* hash = ZA_STRCHR(model->name, '#');
-        const za::SizeT len = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
-        const ModelExhaust* e = nullptr;
-        for(const ModelExhaust& x : exhausts)
+        const char*         hash = ZA_STRCHR(model->name, '#');
+        const za::SizeT     len  = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
+        const ModelExhaust* e    = nullptr;
+        for (const ModelExhaust& x : exhausts)
         {
-            if(ZA_STRLEN(x.name) == len && ZA_STRNCMP(x.name, model->name, len) == 0)
+            if (ZA_STRLEN(x.name) == len && ZA_STRNCMP(x.name, model->name, len) == 0)
             {
                 e = &x;
             }
         }
-        if(!e)
+        if (!e)
         {
             return;
         }
@@ -561,12 +588,12 @@ void exhaustOf(const Muzzle& m, glm::vec3& where, glm::vec3& dir, bool& onGun)
         d = e->dir;
     }
     const glm::vec3 w = at(f, p + d) - at(f, p);
-    if(glm::dot(w, w) < 1e-8f)
+    if (glm::dot(w, w) < 1e-8f)
     {
         return;
     }
     where = at(f, p);
-    dir = glm::normalize(w);
+    dir   = glm::normalize(w);
     onGun = true;
 }
 
@@ -574,27 +601,28 @@ void exhaustOf(const Muzzle& m, glm::vec3& where, glm::vec3& dir, bool& onGun)
 // for a moment, following the gun; a monster's at the shot, fading in one after another).
 int exhaustSmoke(const glm::vec3& where, const glm::vec3& dir, const glm::vec3& drift, int n, float strength, bool staggered)
 {
-    if(n <= 0 || !particles::enabled())
+    if (n <= 0 || !particles::enabled())
     {
         return 0;
     }
     const float turb = 70.f * za::clamp(vr_gunfx_turbulence.value, 0.f, 3.f);
-    int made = 0;
-    for(int i = 0; i < n; i++)
+    int         made = 0;
+    for (int i = 0; i < n; i++)
     {
         particles::GunParticle g;
         g.kind = particles::GunParticle::Smoke;
-        g.org = where + dir * vrand::range(rng, 0.5f, 2.f) + glm::vec3{vrand::range(rng, -0.6f, 0.6f), vrand::range(rng, -0.6f, 0.6f), 0.f};
+        g.org  = where + dir * vrand::range(rng, 0.5f, 2.f) +
+                 glm::vec3{vrand::range(rng, -0.6f, 0.6f), vrand::range(rng, -0.6f, 0.6f), 0.f};
         g.vel = dir * vrand::range(rng, 10.f, 25.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 10.f, 18.f)} + drift * 0.8f;
         const float grey = smokeGrey() * 1.1f;
-        g.color = glm::vec4{grey, grey, grey * 0.97f, strength * vrand::range(rng, 0.35f, 0.45f)};
-        g.scale = vrand::range(rng, 1.f, 1.6f);
-        g.grow = vrand::range(rng, 8.f, 13.f);
-        g.life = vrand::range(rng, 0.8f, 1.2f);
-        g.drag = 2.f;
-        g.gravity = -0.06f;
-        g.turb = turb;
-        g.fadeIn = staggered ? vrand::range(rng, 0.05f, 0.5f) : 0.05f;
+        g.color          = glm::vec4{grey, grey, grey * 0.97f, strength * vrand::range(rng, 0.35f, 0.45f)};
+        g.scale          = vrand::range(rng, 1.f, 1.6f);
+        g.grow           = vrand::range(rng, 8.f, 13.f);
+        g.life           = vrand::range(rng, 0.8f, 1.2f);
+        g.drag           = 2.f;
+        g.gravity        = -0.06f;
+        g.turb           = turb;
+        g.fadeIn         = staggered ? vrand::range(rng, 0.05f, 0.5f) : 0.05f;
         made += put(g);
     }
     return made;
@@ -605,8 +633,8 @@ int exhaustSmoke(const glm::vec3& where, const glm::vec3& dir, const glm::vec3& 
 struct ModelVents
 {
     const char* name;
-    glm::vec3 at[2];
-    glm::vec3 dir;
+    glm::vec3   at[2];
+    glm::vec3   dir;
 };
 constexpr ModelVents rocketVents[] = {
     {"progs/v_rock2.mdl", {{33.2f, -4.05f, 7.05f}, {33.2f, 3.95f, 7.05f}}, {-1.f, 0.f, 0.f}},
@@ -614,15 +642,15 @@ constexpr ModelVents rocketVents[] = {
 [[nodiscard]] const ModelVents* ventsOf(const Muzzle& m, GunFrame& f)
 {
     const qmodel_t* model = gunModel(m);
-    if(!model || !gunFrame(m, f))
+    if (!model || !gunFrame(m, f))
     {
         return nullptr;
     }
-    const char* hash = ZA_STRCHR(model->name, '#');
-    const za::SizeT len = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
-    for(const ModelVents& v : rocketVents)
+    const char*     hash = ZA_STRCHR(model->name, '#');
+    const za::SizeT len  = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
+    for (const ModelVents& v : rocketVents)
     {
-        if(ZA_STRLEN(v.name) == len && ZA_STRNCMP(v.name, model->name, len) == 0)
+        if (ZA_STRLEN(v.name) == len && ZA_STRNCMP(v.name, model->name, len) == 0)
         {
             return &v;
         }
@@ -633,32 +661,32 @@ constexpr ModelVents rocketVents[] = {
 // Light smoke out of a rocket launcher's vents (`n` puffs, either vent): back out of them, at you, and up, curling.
 int rocketVentSmoke(const GunFrame& f, const ModelVents& v, const glm::vec3& drift, int n, float strength)
 {
-    if(n <= 0 || !particles::enabled())
+    if (n <= 0 || !particles::enabled())
     {
         return 0;
     }
-    const float turb = 40.f * za::clamp(vr_gunfx_turbulence.value, 0.f, 3.f);
+    const float     turb = 40.f * za::clamp(vr_gunfx_turbulence.value, 0.f, 3.f);
     const glm::vec3 back = glm::normalize(at(f, v.dir) - at(f, glm::vec3{0.f}) + glm::vec3{1e-6f});
     const glm::vec3 side = glm::normalize(f.y + glm::vec3{1e-6f});
-    int made = 0;
-    for(int i = 0; i < n; i++)
+    int             made = 0;
+    for (int i = 0; i < n; i++)
     {
-        const int k = rng.getI(0, 1);
-        const float out = k == 0 ? -1.f : 1.f;
+        const int              k   = rng.getI(0, 1);
+        const float            out = k == 0 ? -1.f : 1.f;
         particles::GunParticle g;
         g.kind = particles::GunParticle::Smoke;
-        g.org = at(f, v.at[k] + glm::vec3{-0.1f, vrand::range(rng, -0.5f, 0.5f), vrand::range(rng, -0.3f, 0.3f)});
-        g.vel = back * vrand::range(rng, 5.f, 11.f) + side * (out * vrand::range(rng, 1.f, 4.f)) +
-                glm::vec3{0.f, 0.f, vrand::range(rng, 8.f, 14.f)} + drift * 0.8f;
+        g.org  = at(f, v.at[k] + glm::vec3{-0.1f, vrand::range(rng, -0.5f, 0.5f), vrand::range(rng, -0.3f, 0.3f)});
+        g.vel  = back * vrand::range(rng, 5.f, 11.f) + side * (out * vrand::range(rng, 1.f, 4.f)) +
+                 glm::vec3{0.f, 0.f, vrand::range(rng, 8.f, 14.f)} + drift * 0.8f;
         const float grey = za::min(0.9f, smokeGrey() * 1.15f);
-        g.color = glm::vec4{grey, grey, grey * 0.98f, strength * vrand::range(rng, 0.24f, 0.34f)};
-        g.scale = vrand::range(rng, 0.5f, 0.8f);
-        g.grow = vrand::range(rng, 6.f, 9.f);
-        g.life = vrand::range(rng, 0.6f, 1.f);
-        g.drag = 2.f;
-        g.gravity = -0.05f;
-        g.turb = turb;
-        g.fadeIn = 0.05f;
+        g.color          = glm::vec4{grey, grey, grey * 0.98f, strength * vrand::range(rng, 0.24f, 0.34f)};
+        g.scale          = vrand::range(rng, 0.5f, 0.8f);
+        g.grow           = vrand::range(rng, 6.f, 9.f);
+        g.life           = vrand::range(rng, 0.6f, 1.f);
+        g.drag           = 2.f;
+        g.gravity        = -0.05f;
+        g.turb           = turb;
+        g.fadeIn         = 0.05f;
         made += put(g);
     }
     return made;
@@ -668,63 +696,72 @@ int rocketVentSmoke(const GunFrame& f, const ModelVents& v, const glm::vec3& dri
 void flashGlow(const Muzzle& m, const Look& look, Counts& c)
 {
     particles::GunParticle g;
-    g.kind = particles::GunParticle::Glow;
-    g.org = m.at + m.fwd * (2.f * look.smokeSize);
-    g.vel = m.fwd * 30.f + m.drift;
+    g.kind  = particles::GunParticle::Glow;
+    g.org   = m.at + m.fwd * (2.f * look.smokeSize);
+    g.vel   = m.fwd * 30.f + m.drift;
     g.color = glm::vec4{1.f, 0.62f, 0.28f, 0.45f};
     g.scale = 6.f * look.smokeSize;
-    g.grow = 30.f * look.smokeSize;
-    g.life = 0.07f;
-    g.drag = 6.f;
+    g.grow  = 30.f * look.smokeSize;
+    g.life  = 0.07f;
+    g.drag  = 6.f;
     c.glow += put(g);
 }
 
-// The backblast: a swirling cone out of the exhaust, the exhaust smoking (a monster's: here; your hand's: handFrame), and
-// dust off the floor under it, if near.
+// The backblast: a swirling cone out of the exhaust, the exhaust smoking (a monster's: here; your hand's: handFrame),
+// and dust off the floor under it, if near.
 void backblast(const Muzzle& m, const glm::vec3& right, const glm::vec3& up, float budget, bool own, Counts& c)
 {
     glm::vec3 rear, out;
-    bool onGun = false;
+    bool      onGun = false;
     exhaustOf(m, rear, out, onGun);
-    if(vr_debug_gunfx.value)
+    if (vr_debug_gunfx.value)
     {
-        Con_Printf("gunfx exhaust at %.1f %.1f %.1f dir %.2f %.2f %.2f (%s), muzzle %.1f %.1f %.1f\n", rear.x, rear.y, rear.z, out.x,
-            out.y, out.z, onGun ? "the gun's" : "behind the muzzle", m.at.x, m.at.y, m.at.z);
+        Con_Printf("gunfx exhaust at %.1f %.1f %.1f dir %.2f %.2f %.2f (%s), muzzle %.1f %.1f %.1f\n",
+                   rear.x,
+                   rear.y,
+                   rear.z,
+                   out.x,
+                   out.y,
+                   out.z,
+                   onGun ? "the gun's" : "behind the muzzle",
+                   m.at.x,
+                   m.at.y,
+                   m.at.z);
     }
     smokeCone(rear, out, right, up, m.drift, scaled(16, budget), 1.5f, 240.f, 0.85f, 0.6f, 0.3f, blast, c.back);
     GunFrame gf;
-    if(const ModelVents* v = ventsOf(m, gf))
+    if (const ModelVents* v = ventsOf(m, gf))
     {
         c.vent += rocketVentSmoke(gf, *v, m.drift, scaled(7, budget), 1.f); // (the vents facing you; your hand's go on: afterSmoke)
     }
-    if(!own)
+    if (!own)
     {
         c.exhaust += exhaustSmoke(rear, out, m.drift, scaled(6, budget), 1.f, true);
     }
     const glm::vec3 below = rear - glm::vec3{0.f, 0.f, 80.f};
-    const float f = worldtrace::line(rear, below);
-    if(f >= 1.f)
+    const float     f     = worldtrace::line(rear, below);
+    if (f >= 1.f)
     {
         return;
     }
     const glm::vec3 floor = rear + (below - rear) * f + glm::vec3{0.f, 0.f, 2.f};
-    const glm::vec3 back = glm::normalize(glm::vec3{-m.fwd.x, -m.fwd.y, 0.f} + glm::vec3{1e-4f, 0.f, 0.f});
-    const int n = scaled(6, budget * (1.f - f * 0.6f));
-    for(int i = 0; i < n; i++)
+    const glm::vec3 back  = glm::normalize(glm::vec3{-m.fwd.x, -m.fwd.y, 0.f} + glm::vec3{1e-4f, 0.f, 0.f});
+    const int       n     = scaled(6, budget * (1.f - f * 0.6f));
+    for (int i = 0; i < n; i++)
     {
         particles::GunParticle g;
-        g.kind = particles::GunParticle::Smoke;
-        const float a = vrand::range(rng, 0.f, 6.2831853f);
+        g.kind              = particles::GunParticle::Smoke;
+        const float     a   = vrand::range(rng, 0.f, 6.2831853f);
         const glm::vec3 out = glm::vec3{za::cos(a), za::sin(a), 0.f} * 0.6f + back;
-        g.org = floor + out * vrand::range(rng, 2.f, 8.f);
-        g.vel = out * vrand::range(rng, 40.f, 90.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 8.f, 20.f)};
-        const float k = vrand::range(rng, 0.3f, 0.38f);
-        g.color = glm::vec4{k, k * 0.9f, k * 0.76f, 0.26f * vrand::range(rng, 0.7f, 1.f)};
-        g.scale = vrand::range(rng, 3.f, 5.f);
-        g.grow = vrand::range(rng, 15.f, 25.f);
-        g.life = vrand::range(rng, 0.8f, 1.3f);
-        g.drag = 3.f;
-        g.gravity = -0.01f;
+        g.org               = floor + out * vrand::range(rng, 2.f, 8.f);
+        g.vel               = out * vrand::range(rng, 40.f, 90.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 8.f, 20.f)};
+        const float k       = vrand::range(rng, 0.3f, 0.38f);
+        g.color             = glm::vec4{k, k * 0.9f, k * 0.76f, 0.26f * vrand::range(rng, 0.7f, 1.f)};
+        g.scale             = vrand::range(rng, 3.f, 5.f);
+        g.grow              = vrand::range(rng, 15.f, 25.f);
+        g.life              = vrand::range(rng, 0.8f, 1.3f);
+        g.drag              = 3.f;
+        g.gravity           = -0.01f;
         c.dust += put(g);
     }
 }
@@ -737,13 +774,27 @@ void backblast(const Muzzle& m, const glm::vec3& right, const glm::vec3& up, flo
 // The shot itself (shot() and the test): returns what it made.
 void report(int wid, Kind kind, int shooter, float budget, const Counts& c)
 {
-    if(vr_debug_gunfx.value)
+    if (vr_debug_gunfx.value)
     {
         Con_Printf("gunfx shot who %s %d wid %d kind %s budget %.2f sparks %d smoke %d glow %d arcs %d port %d back %d dust %d\n",
-            shooter < 2 ? "player" : "enemy", shooter, wid, kindNames[static_cast<int>(kind)], budget, c.sparks, c.smoke, c.glow,
-            c.arcs, c.port, c.back, c.dust);
-        Con_Printf("gunfx light %.2f vent %d exhaust %d size %.2f %.2f\n", c.light, c.vent, c.exhaust, c.sparkSize,
-            c.smokeSize); // (own line: long ones wrap)
+                   shooter < 2 ? "player" : "enemy",
+                   shooter,
+                   wid,
+                   kindNames[static_cast<int>(kind)],
+                   budget,
+                   c.sparks,
+                   c.smoke,
+                   c.glow,
+                   c.arcs,
+                   c.port,
+                   c.back,
+                   c.dust);
+        Con_Printf("gunfx light %.2f vent %d exhaust %d size %.2f %.2f\n",
+                   c.light,
+                   c.vent,
+                   c.exhaust,
+                   c.sparkSize,
+                   c.smokeSize); // (own line: long ones wrap)
     }
 }
 
@@ -756,18 +807,18 @@ struct FiringBarrels
 {
     const char* name;
     const char* ring[4][2];
-    int barrelOfFrame[8]; // frames 1..8
+    int         barrelOfFrame[8]; // frames 1..8
 };
 constexpr FiringBarrels firingBarrels[] = {
     {"progs/v_nail.mdl",
-        {{"20.2100 -1.4772 5.5708", "20.2100 -5.8467 2.1119"}, {"20.2100 6.0067 2.1119", "20.2100 1.5442 5.5708"}},
-        {0, 1, 0, 1, 0, 1, 0, 1}},
+     {{"20.2100 -1.4772 5.5708", "20.2100 -5.8467 2.1119"}, {"20.2100 6.0067 2.1119", "20.2100 1.5442 5.5708"}},
+     {0, 1, 0, 1, 0, 1, 0, 1}},
     {"progs/v_nail2.mdl",
-        // clang-format off
+     // clang-format off
         {{"40.0791 -4.6469 -3.5170", "40.0791 -4.6469 1.6650"}, {"40.0791 2.4535 3.6241", "40.0791 -2.6182 3.6241"},
             {"40.0791 4.5418 -3.5170", "40.0791 4.5418 1.6650"}, {"40.0791 1.0215 -3.2011", "40.0791 -1.2459 -7.8143"}},
         {0, 1, 2, 3, 0, 1, 2, 3}},
-        // clang-format on
+    // clang-format on
 };
 
 // The barrel gun `m` fires out of on its drawn frame (firingBarrels): its bore end in `at`, its number returned; -1
@@ -775,20 +826,20 @@ constexpr FiringBarrels firingBarrels[] = {
 int firingBarrel(const Muzzle& m, glm::vec3& at)
 {
     const view::ViewEntity* ve = m.view ? m.view : m.gun ? view::find(m.gun) : nullptr;
-    if(!ve || !ve->ent.model || ve->ent.model->type != mod_alias || ve->ent.frame < 1 || ve->ent.frame > 8)
+    if (!ve || !ve->ent.model || ve->ent.model->type != mod_alias || ve->ent.frame < 1 || ve->ent.frame > 8)
     {
         return -1;
     }
-    const char* name = gunvariants::resolve(ve->ent.model->name); // (a lava nailgun: its nailgun's barrels)
-    const char* hash = ZA_STRCHR(name, '#');
-    const za::SizeT len = hash ? static_cast<za::SizeT>(hash - name) : ZA_STRLEN(name);
-    for(const FiringBarrels& g : firingBarrels)
+    const char*     name = gunvariants::resolve(ve->ent.model->name); // (a lava nailgun: its nailgun's barrels)
+    const char*     hash = ZA_STRCHR(name, '#');
+    const za::SizeT len  = hash ? static_cast<za::SizeT>(hash - name) : ZA_STRLEN(name);
+    for (const FiringBarrels& g : firingBarrels)
     {
-        if(ZA_STRLEN(g.name) == len && ZA_STRNCMP(g.name, name, len) == 0)
+        if (ZA_STRLEN(g.name) == len && ZA_STRNCMP(g.name, name, len) == 0)
         {
             const int b = g.barrelOfFrame[ve->ent.frame - 1];
-            at = 0.5f * (view::anchorPosition(*ve, g.ring[b][0], glm::vec3{0.f}) +
-                            view::anchorPosition(*ve, g.ring[b][1], glm::vec3{0.f}));
+            at          = 0.5f * (view::anchorPosition(*ve, g.ring[b][0], glm::vec3{0.f}) +
+                                  view::anchorPosition(*ve, g.ring[b][1], glm::vec3{0.f}));
             return b;
         }
     }
@@ -799,75 +850,104 @@ Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool po
 {
     Counts c;
     // A nailgun's sparks, smoke and flash out of the barrel that fires (firingBarrels); the rest from its muzzle.
-    Muzzle m = gunMuzzle;
+    Muzzle          m         = gunMuzzle;
     const glm::vec3 setMuzzle = m.at;
-    const int barrel = firingBarrel(m, m.at);
-    if(vr_debug_gunfx.value && barrel >= 0)
+    const int       barrel    = firingBarrel(m, m.at);
+    if (vr_debug_gunfx.value && barrel >= 0)
     {
         // (its side: + the gun's right as drawn, from the muzzle as set; up: + above it)
         const glm::vec3 gunRight = glm::normalize(glm::cross(m.fwd, m.up) + glm::vec3{1e-6f});
-        const glm::vec3 d = m.at - setMuzzle;
-        Con_Printf("gunfx barrel who %d wid %d frame %d barrel %d side %.2f up %.2f fwd %.2f\n", shooter, wid,
-            m.view ? m.view->ent.frame : -1, barrel, glm::dot(d, gunRight), glm::dot(d, m.up), glm::dot(d, m.fwd));
+        const glm::vec3 d        = m.at - setMuzzle;
+        Con_Printf("gunfx barrel who %d wid %d frame %d barrel %d side %.2f up %.2f fwd %.2f\n",
+                   shooter,
+                   wid,
+                   m.view ? m.view->ent.frame : -1,
+                   barrel,
+                   glm::dot(d, gunRight),
+                   glm::dot(d, m.up),
+                   glm::dot(d, m.fwd));
     }
-    const Kind kind = kindOf(wid);
-    const Tune tune = tuneFor(slot >= 0 ? slot : slotOf(wid, nullptr));
-    const Look& look = looks[static_cast<int>(kind)];
+    const Kind  kind   = kindOf(wid);
+    const Tune  tune   = tuneFor(slot >= 0 ? slot : slotOf(wid, nullptr));
+    const Look& look   = looks[static_cast<int>(kind)];
     const float budget = rateScale(shooter) * za::clamp(vr_gunfx_intensity.value, 0.f, 3.f);
-    c.sparkSize = tune.sparkSize;
-    c.smokeSize = tune.smokeSize;
-    if(kind == Kind::None || budget <= 0.f || !particles::enabled())
+    c.sparkSize        = tune.sparkSize;
+    c.smokeSize        = tune.smokeSize;
+    if (kind == Kind::None || budget <= 0.f || !particles::enabled())
     {
         report(wid, kind, shooter, budget, c);
         return c;
     }
     glm::vec3 right = glm::cross(m.fwd, m.up);
-    if(glm::dot(right, right) < 1e-6f)
+    if (glm::dot(right, right) < 1e-6f)
     {
         right = glm::vec3{0.f, 1.f, 0.f};
     }
-    right = glm::normalize(right);
+    right              = glm::normalize(right);
     const glm::vec3 up = glm::normalize(glm::cross(right, m.fwd));
-    c.light = placeLight(m.at);
-    smokeLight = c.light;
-    if(on(vr_gunfx_sparks) && !adBurst)
+    c.light            = placeLight(m.at);
+    smokeLight         = c.light;
+    if (on(vr_gunfx_sparks) && !adBurst)
     {
-        for(int b = 0; b < look.barrels; b++)
+        for (int b = 0; b < look.barrels; b++)
         {
             const float side = look.barrels > 1 ? (b == 0 ? -1.4f : 1.4f) : 0.f;
             // (a few at least, however fast it fires: the super nailgun's too)
             const int n = look.sparks > 0 ? za::max(za::min(3, look.sparks), scaled(look.sparks, budget)) : 0;
             sparksAt(m.at + right * side, m, right, up, look, times(n, tune.sparkAmount), tune, c);
         }
-        if(look.arcs > 0)
+        if (look.arcs > 0)
         {
             // (the energy guns' arcs: their sparks, the Spark Amount and Size settings and the weapon's own)
             const int n = times(scaled(look.arcs, budget), tune.sparkAmount);
             c.arcs += particles::gunArcs(m.at, m.fwd, n, tune.sparkSize) ? n : 0;
         }
     }
-    if(on(vr_gunfx_smoke) && look.smoke > 0)
+    if (on(vr_gunfx_smoke) && look.smoke > 0)
     {
-        smokeCone(m.at, m.fwd, right, up, m.drift, times(scaled(look.smoke, budget), tune.smokeAmount),
-            look.smokeSize * tune.smokeSize, look.smokeSpeed * tune.smokeSpeed, look.smokeLife, look.smokeAlpha * tune.smokeAlpha,
-            0.2f, frontal, c.smoke, glm::vec3{1.f}, tune.smokeDirection);
+        smokeCone(m.at,
+                  m.fwd,
+                  right,
+                  up,
+                  m.drift,
+                  times(scaled(look.smoke, budget), tune.smokeAmount),
+                  look.smokeSize * tune.smokeSize,
+                  look.smokeSpeed * tune.smokeSpeed,
+                  look.smokeLife,
+                  look.smokeAlpha * tune.smokeAlpha,
+                  0.2f,
+                  frontal,
+                  c.smoke,
+                  glm::vec3{1.f},
+                  tune.smokeDirection);
         flashGlow(m, look, c);
         // The nail pistol's side vents: its heat out of them (your hand's go on a moment: handFrame).
         GunFrame f;
-        if(wid == WID_NAILPISTOL && vr_nailpistol_smoke.value > 0.f && gunFrame(m, f))
+        if (wid == WID_NAILPISTOL && vr_nailpistol_smoke.value > 0.f && gunFrame(m, f))
         {
             c.vent = ventSmoke(f, m.drift, scaled(6, budget * za::min(vr_nailpistol_smoke.value, 3.f)), 1.f);
         }
     }
-    if(on(vr_gunfx_port) && look.port && !ports)
+    if (on(vr_gunfx_port) && look.port && !ports)
     {
         // A gun that throws no casings (the grunts'): its port's puff now, out of its right side behind the muzzle.
         const float length = m.gunLength > 0.f ? m.gunLength * 0.6f : 16.f;
-        smokeCone(m.at - m.fwd * length + right * 1.f, glm::normalize(right + up * 0.5f), m.fwd, up, m.drift,
-            scaled(4, budget), 0.6f, 70.f, 0.45f, 0.45f, 0.35f, rising, c.port);
+        smokeCone(m.at - m.fwd * length + right * 1.f,
+                  glm::normalize(right + up * 0.5f),
+                  m.fwd,
+                  up,
+                  m.drift,
+                  scaled(4, budget),
+                  0.6f,
+                  70.f,
+                  0.45f,
+                  0.45f,
+                  0.35f,
+                  rising,
+                  c.port);
     }
     // (an AD rocket launcher too: its own burst has flames and sparks out of its exhaust, not this smoke)
-    if(on(vr_gunfx_backblast) && look.backblast)
+    if (on(vr_gunfx_backblast) && look.backblast)
     {
         backblast(m, right, up, budget, shooter < 2, c);
     }
@@ -879,21 +959,22 @@ Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool po
 // sustained fire (the gun's interval over it, at most kHeatShotMax: a slow gun takes a few shots), times the weapon's
 // Barrel Heat (0: never); after a shot's interval and a half without one it cools linearly, full to cold over Cool-Down
 // Time times the weapon's Barrel Cool-Down. Over kHeatGlowFrom it glows, over kHeatWispsFrom it smokes.
-constexpr float kHeatShotMax = 0.35f;
-constexpr float kHeatGlowFrom = 0.15f;
+constexpr float kHeatShotMax   = 0.35f;
+constexpr float kHeatGlowFrom  = 0.15f;
 constexpr float kHeatWispsFrom = 0.3f;
 
 [[nodiscard]] float heatShot(Kind kind, int slot)
 {
     const float interval = looks[static_cast<int>(kind)].interval;
-    return za::min(interval / za::clamp(vr_gunfx_heat_time.value, 0.1f, 10.f), kHeatShotMax) * slotValue(slot, Key::GunfxHeat);
+    return za::min(interval / za::clamp(vr_gunfx_heat_time.value, 0.1f, 10.f), kHeatShotMax) *
+           slotValue(slot, Key::GunfxHeat);
 }
 
 // `heat` after a frame of `dt` seconds ending `sinceShot` seconds after the gun's last shot.
 [[nodiscard]] float heatCool(float heat, Kind kind, int slot, float sinceShot, float dt)
 {
     const float cooling = za::clamp(sinceShot - 1.5f * looks[static_cast<int>(kind)].interval, 0.f, dt);
-    if(heat <= 0.f || cooling <= 0.f)
+    if (heat <= 0.f || cooling <= 0.f)
     {
         return heat;
     }
@@ -904,9 +985,13 @@ constexpr float kHeatWispsFrom = 0.3f;
 // Another player's barrel cooled to now (syncfix5): the frames since it was last, as one (the cooling is linear).
 void coolOther(OtherHeat& o)
 {
-    if(o.lastCool >= 0.0 && cl.time > o.lastCool && o.heat > 0.f)
+    if (o.lastCool >= 0.0 && cl.time > o.lastCool && o.heat > 0.f)
     {
-        o.heat = heatCool(o.heat, o.kind, o.slot, static_cast<float>(cl.time - o.lastShot), static_cast<float>(cl.time - o.lastCool));
+        o.heat = heatCool(o.heat,
+                          o.kind,
+                          o.slot,
+                          static_cast<float>(cl.time - o.lastShot),
+                          static_cast<float>(cl.time - o.lastCool));
     }
     o.lastCool = cl.time;
 }
@@ -914,7 +999,8 @@ void coolOther(OtherHeat& o)
 // The glow's strength at `heat` (0 none; Glow Strength at full heat).
 [[nodiscard]] float heatGlow(float heat)
 {
-    return za::clamp(vr_gunfx_heat_glow.value, 0.f, 3.f) * za::clamp((heat - kHeatGlowFrom) / (1.f - kHeatGlowFrom), 0.f, 1.f);
+    return za::clamp(vr_gunfx_heat_glow.value, 0.f, 3.f) *
+           za::clamp((heat - kHeatGlowFrom) / (1.f - kHeatGlowFrom), 0.f, 1.f);
 }
 
 // The barrel's heat (`dt` seconds since the last frame): it cools; a hot barrel smokes in thin wisps (not an energy
@@ -923,36 +1009,37 @@ void coolOther(OtherHeat& o)
 void heatEffects(HandState& h, const Muzzle& m, Kind kind, int slot, int hand, int wid, float dt)
 {
     const bool wasHot = h.heat > 0.f;
-    h.heat = heatCool(h.heat, kind, slot, static_cast<float>(cl.time - h.lastShot), dt);
-    if(wasHot && h.heat <= 0.f && vr_debug_gunfx.value)
+    h.heat            = heatCool(h.heat, kind, slot, static_cast<float>(cl.time - h.lastShot), dt);
+    if (wasHot && h.heat <= 0.f && vr_debug_gunfx.value)
     {
         Con_Printf("gunfx heat cold hand %d wid %d after %.3f s peak %.3f\n", hand, wid, cl.time - h.lastShot, h.peak);
     }
-    if(h.heat <= 0.f || !on(vr_gunfx_heat))
+    if (h.heat <= 0.f || !on(vr_gunfx_heat))
     {
         h.wisps = 0.f;
         return;
     }
     const float over = h.heat - kHeatWispsFrom;
-    if(over <= 0.f || looks[static_cast<int>(kind)].smoke <= 0)
+    if (over <= 0.f || looks[static_cast<int>(kind)].smoke <= 0)
     {
         h.wisps = 0.f;
         return;
     }
     h.wisps += over * 36.f * dt * za::clamp(vr_gunfx_intensity.value, 0.f, 3.f);
-    for(; h.wisps >= 1.f; h.wisps -= 1.f)
+    for (; h.wisps >= 1.f; h.wisps -= 1.f)
     {
         particles::GunParticle g;
         g.kind = particles::GunParticle::Smoke;
-        g.org = m.at + glm::vec3{vrand::range(rng, -0.4f, 0.4f), vrand::range(rng, -0.4f, 0.4f), vrand::range(rng, 0.f, 0.6f)};
+        g.org = m.at +
+                glm::vec3{vrand::range(rng, -0.4f, 0.4f), vrand::range(rng, -0.4f, 0.4f), vrand::range(rng, 0.f, 0.6f)};
         g.vel = m.fwd * vrand::range(rng, 1.f, 3.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 8.f, 14.f)};
         const float grey = vrand::range(rng, 0.42f, 0.52f);
-        g.color = glm::vec4{grey, grey, grey, 0.12f * za::min(over * 2.f + 0.4f, 1.f)};
-        g.scale = vrand::range(rng, 0.8f, 1.2f);
-        g.grow = vrand::range(rng, 4.f, 6.f);
-        g.life = vrand::range(rng, 0.9f, 1.4f);
-        g.drag = 1.5f;
-        g.gravity = -0.06f;
+        g.color          = glm::vec4{grey, grey, grey, 0.12f * za::min(over * 2.f + 0.4f, 1.f)};
+        g.scale          = vrand::range(rng, 0.8f, 1.2f);
+        g.grow           = vrand::range(rng, 4.f, 6.f);
+        g.life           = vrand::range(rng, 0.9f, 1.4f);
+        g.drag           = 1.5f;
+        g.gravity        = -0.06f;
         (void)particles::gunParticle(g);
     }
 }
@@ -961,45 +1048,45 @@ void heatEffects(HandState& h, const Muzzle& m, Kind kind, int slot, int hand, i
 // pistol's vents (fading over h.vent: a quick string leaves them smoking longer), a rocket launcher's exhaust.
 void afterSmoke(HandState& h, const Muzzle& m, int wid, float dt)
 {
-    h.vent = za::max(0.f, h.vent - dt);
+    h.vent    = za::max(0.f, h.vent - dt);
     h.exhaust = za::max(0.f, h.exhaust - dt);
-    if((h.vent <= 0.f && h.exhaust <= 0.f) || !on(vr_gunfx_smoke) || !particles::enabled())
+    if ((h.vent <= 0.f && h.exhaust <= 0.f) || !on(vr_gunfx_smoke) || !particles::enabled())
     {
         h.ventOwed = 0.f;
         return;
     }
     const float intensity = za::clamp(vr_gunfx_intensity.value, 0.f, 3.f);
-    if(h.vent > 0.f && wid == WID_NAILPISTOL)
+    if (h.vent > 0.f && wid == WID_NAILPISTOL)
     {
         h.ventOwed += 22.f * dt * za::min(h.vent * 2.f, 1.f) * intensity * za::clamp(vr_nailpistol_smoke.value, 0.f, 3.f);
         GunFrame f;
-        if(h.ventOwed >= 1.f && gunFrame(m, f))
+        if (h.ventOwed >= 1.f && gunFrame(m, f))
         {
             const int n = static_cast<int>(h.ventOwed);
             h.ventOwed -= static_cast<float>(n);
             const int made = ventSmoke(f, m.drift, n, za::min(h.vent * 2.5f, 1.f));
-            if(vr_debug_gunfx.value >= 2.f)
+            if (vr_debug_gunfx.value >= 2.f)
             {
                 Con_Printf("gunfx after vent %d\n", made);
             }
         }
     }
-    else if(h.exhaust > 0.f && on(vr_gunfx_backblast) && kindOf(wid) == Kind::Rocket)
+    else if (h.exhaust > 0.f && on(vr_gunfx_backblast) && kindOf(wid) == Kind::Rocket)
     {
         h.ventOwed += 18.f * dt * za::min(h.exhaust * 1.5f, 1.f) * intensity;
-        if(h.ventOwed >= 1.f)
+        if (h.ventOwed >= 1.f)
         {
             const int n = static_cast<int>(h.ventOwed);
             h.ventOwed -= static_cast<float>(n);
             glm::vec3 where, dir;
-            bool onGun = false;
+            bool      onGun = false;
             exhaustOf(m, where, dir, onGun);
             const int made = exhaustSmoke(where, dir, m.drift, n, za::min(h.exhaust * 1.5f, 1.f), false);
             // The vents facing you smoke on too (one puff in two, lighter).
-            GunFrame f;
+            GunFrame          f;
             const ModelVents* v = ventsOf(m, f);
-            const int vents = v ? rocketVentSmoke(f, *v, m.drift, (n + 1) / 2, za::min(h.exhaust * 1.2f, 0.8f)) : 0;
-            if(vr_debug_gunfx.value >= 2.f)
+            const int vents     = v ? rocketVentSmoke(f, *v, m.drift, (n + 1) / 2, za::min(h.exhaust * 1.2f, 0.8f)) : 0;
+            if (vr_debug_gunfx.value >= 2.f)
             {
                 Con_Printf("gunfx after exhaust %d vents %d at %.1f %.1f %.1f\n", made, vents, where.x, where.y, where.z);
             }
@@ -1014,19 +1101,20 @@ void afterSmoke(HandState& h, const Muzzle& m, int wid, float dt)
 // thunderbolt's, the enforcers' rifle's) a fainter blue-grey, the hot emitter's ozone (times its grey).
 struct WispLook
 {
-    float charge, alpha;
-    int barrels;
+    float     charge, alpha;
+    int       barrels;
     glm::vec3 tint{1.f};
 };
 [[nodiscard]] WispLook wispLook(int wid, int slot)
 {
-    if(slot < 0)
+    if (slot < 0)
     {
         return {0.f, 0.f, 0};
     }
-    WispLook w{za::max(weapons::value(slot, Key::GunfxWispCharge), 0.f), za::max(weapons::value(slot, Key::GunfxWispAlpha), 0.f),
-        za::clamp(static_cast<int>(weapons::value(slot, Key::GunfxWispBarrels)), 1, muzzlewisps::maxBarrels)};
-    if(kindOf(wid) == Kind::Energy)
+    WispLook w{za::max(weapons::value(slot, Key::GunfxWispCharge), 0.f),
+               za::max(weapons::value(slot, Key::GunfxWispAlpha), 0.f),
+               za::clamp(static_cast<int>(weapons::value(slot, Key::GunfxWispBarrels)), 1, muzzlewisps::maxBarrels)};
+    if (kindOf(wid) == Kind::Energy)
     {
         w.tint = glm::vec3{0.82f, 0.9f, 1.f};
     }
@@ -1038,7 +1126,7 @@ struct WispLook
 struct ModelBarrels
 {
     const char* name;
-    glm::vec3 at[muzzlewisps::maxBarrels];
+    glm::vec3   at[muzzlewisps::maxBarrels];
 };
 constexpr ModelBarrels barrelEnds[] = {
     {"progs/v_shot2.mdl", {{28.5f, -1.53f, 6.39f}, {28.5f, 1.47f, 6.39f}}},
@@ -1048,33 +1136,33 @@ constexpr ModelBarrels barrelEnds[] = {
 // A gun's barrels this frame (weapon `wid` of weapon settings `slot`, drawn at `m`), for their wisps.
 [[nodiscard]] muzzlewisps::Gun wispGun(const Muzzle& m, int wid, int slot)
 {
-    const WispLook look = wispLook(wid, slot);
+    const WispLook   look = wispLook(wid, slot);
     muzzlewisps::Gun g;
-    g.fwd = m.fwd;
-    g.charge = look.charge;
-    g.alpha = look.alpha * slotValue(slot, Key::GunfxWisps); // (its Weapon Offsets > Effects, Muzzle Wisp Opacity)
-    g.charge = g.alpha > 0.f ? look.charge : 0.f; // (0: none at all)
+    g.fwd     = m.fwd;
+    g.charge  = look.charge;
+    g.alpha   = look.alpha * slotValue(slot, Key::GunfxWisps); // (its Weapon Offsets > Effects, Muzzle Wisp Opacity)
+    g.charge  = g.alpha > 0.f ? look.charge : 0.f;             // (0: none at all)
     g.barrels = look.barrels;
-    g.tint = look.tint;
+    g.tint    = look.tint;
     g.at[0] = g.at[1] = m.at;
-    if(look.barrels > 1)
+    if (look.barrels > 1)
     {
-        GunFrame f;
-        const qmodel_t* model = gunModel(m);
-        const ModelBarrels* e = nullptr;
-        if(model && gunFrame(m, f))
+        GunFrame            f;
+        const qmodel_t*     model = gunModel(m);
+        const ModelBarrels* e     = nullptr;
+        if (model && gunFrame(m, f))
         {
-            const char* hash = ZA_STRCHR(model->name, '#');
-            const za::SizeT len = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
-            for(const ModelBarrels& x : barrelEnds)
+            const char*     hash = ZA_STRCHR(model->name, '#');
+            const za::SizeT len  = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
+            for (const ModelBarrels& x : barrelEnds)
             {
-                if(ZA_STRLEN(x.name) == len && ZA_STRNCMP(x.name, model->name, len) == 0)
+                if (ZA_STRLEN(x.name) == len && ZA_STRNCMP(x.name, model->name, len) == 0)
                 {
                     e = &x;
                 }
             }
         }
-        if(e)
+        if (e)
         {
             // (The super shotgun broken open: its bores' ends turned down with its barrels, as drawn.)
             g.at[0] = at(f, view::ssgTurned(e->at[0], m.ssgOpen));
@@ -1083,8 +1171,8 @@ constexpr ModelBarrels barrelEnds[] = {
         else
         {
             const glm::vec3 right = glm::normalize(glm::cross(m.fwd, m.up) + glm::vec3{1e-6f});
-            g.at[0] = m.at - right * 1.4f;
-            g.at[1] = m.at + right * 1.4f;
+            g.at[0]               = m.at - right * 1.4f;
+            g.at[1]               = m.at + right * 1.4f;
         }
     }
     return g;
@@ -1093,17 +1181,18 @@ constexpr ModelBarrels barrelEnds[] = {
 // Gun `w` (drawn with weapon settings `slot`): its muzzle as drawn, the way it points and its up. False: not placed.
 [[nodiscard]] bool muzzleOf(const view::ViewEntity& w, int slot, Muzzle& m)
 {
-    m.at = view::anchorPosition(w, weapons::anchor(slot, Key::MuzzleAnchor),
-        weapons::vec(slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ));
-    const glm::vec3 o = view::modelPoint(w, glm::vec3{0.f});
+    m.at = view::anchorPosition(w,
+                                weapons::anchor(slot, Key::MuzzleAnchor),
+                                weapons::vec(slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ));
+    const glm::vec3 o  = view::modelPoint(w, glm::vec3{0.f});
     const glm::vec3 ax = view::modelPoint(w, glm::vec3{1.f, 0.f, 0.f}) - o;
     const glm::vec3 az = view::modelPoint(w, glm::vec3{0.f, 0.f, 1.f}) - o;
-    if(glm::length(ax) < 1e-5f || glm::length(az) < 1e-5f)
+    if (glm::length(ax) < 1e-5f || glm::length(az) < 1e-5f)
     {
         return false;
     }
-    m.fwd = glm::normalize(ax);
-    m.up = glm::normalize(az);
+    m.fwd  = glm::normalize(ax);
+    m.up   = glm::normalize(az);
     m.view = &w;
     return true;
 }
@@ -1114,29 +1203,34 @@ constexpr ModelBarrels barrelEnds[] = {
 void openBarrels(Muzzle& m, float deg, int hand)
 {
     GunFrame f;
-    if(deg <= 0.f || !gunFrame(m, f))
+    if (deg <= 0.f || !gunFrame(m, f))
     {
         return;
     }
     const glm::mat3 basis{f.x, f.y, f.z};
-    if(za::abs(glm::determinant(basis)) < 1e-9f)
+    if (za::abs(glm::determinant(basis)) < 1e-9f)
     {
         return;
     }
-    const glm::mat3 inv = glm::inverse(basis);
+    const glm::mat3 inv    = glm::inverse(basis);
     const glm::vec3 closed = m.at;
-    m.at = at(f, view::ssgTurned(inv * (m.at - f.o), deg));
-    m.fwd = glm::normalize(basis * view::ssgTurned(inv * m.fwd, deg, false));
-    m.up = glm::normalize(basis * view::ssgTurned(inv * m.up, deg, false));
-    m.ssgOpen = deg;
-    if(vr_debug_gunfx.value >= 2) // (each frame)
+    m.at                   = at(f, view::ssgTurned(inv * (m.at - f.o), deg));
+    m.fwd                  = glm::normalize(basis * view::ssgTurned(inv * m.fwd, deg, false));
+    m.up                   = glm::normalize(basis * view::ssgTurned(inv * m.up, deg, false));
+    m.ssgOpen              = deg;
+    if (vr_debug_gunfx.value >= 2) // (each frame)
     {
         // (Against the barrels' own part as drawn open: a bore's end, both ways; and how far the muzzle moved.)
         const glm::vec3 bore = barrelEnds[0].at[0];
-        glm::vec3 drawn;
-        const float off = view::ssgBarrelsDrawn(hand, bore, drawn) ? glm::distance(drawn, at(f, view::ssgTurned(bore, deg))) : -1.f;
+        glm::vec3       drawn;
+        const float     off = view::ssgBarrelsDrawn(hand, bore, drawn)
+                                  ? glm::distance(drawn, at(f, view::ssgTurned(bore, deg)))
+                                  : -1.f;
         Con_Printf("gunfx ssg open hand %d %.1f deg: muzzle moved %.2f with the barrels, a bore's end %.3f off the drawn barrels'\n",
-            hand, deg, glm::distance(closed, m.at), off);
+                   hand,
+                   deg,
+                   glm::distance(closed, m.at),
+                   off);
     }
 }
 
@@ -1145,33 +1239,33 @@ void openBarrels(Muzzle& m, float deg, int hand)
 // kLooseSearch seconds; then followed (by entity number, or holster) while it is there.
 struct LooseGun
 {
-    int slot{-1}; // its weapon settings (-1: none followed)
-    int wid{-1};
-    double since{-1.0};    // cl.time it left the hand
-    glm::vec3 last{0.f};   // its muzzle then, then as found last
-    int ent{0};            // the prop's client entity (0: none)
-    int holster{-1};       // ... or its holster (view::holsterGun's index)
-    view::ViewEntity prop; // (the prop as drawn: muzzleOf's)
+    int              slot{-1}; // its weapon settings (-1: none followed)
+    int              wid{-1};
+    double           since{-1.0}; // cl.time it left the hand
+    glm::vec3        last{0.f};   // its muzzle then, then as found last
+    int              ent{0};      // the prop's client entity (0: none)
+    int              holster{-1}; // ... or its holster (view::holsterGun's index)
+    view::ViewEntity prop;        // (the prop as drawn: muzzleOf's)
 };
-LooseGun looseGuns[muzzlewisps::maxLoose];
-constexpr double kLooseSearch = 0.5;  // seconds a loose gun is looked for
-constexpr float kLooseReach = 160.f;  // units from its muzzle's last place it may be found (a throw's first frames)
+LooseGun         looseGuns[muzzlewisps::maxLoose];
+constexpr double kLooseSearch = 0.5;   // seconds a loose gun is looked for
+constexpr float  kLooseReach  = 160.f; // units from its muzzle's last place it may be found (a throw's first frames)
 
 // The prop `num` drawn as weapon settings `slot`'s gun, in `out`; false if it is not.
 [[nodiscard]] bool propOf(int num, int slot, view::ViewEntity& out)
 {
-    if(num <= 0 || num >= cl.num_entities || num == cl.viewentity)
+    if (num <= 0 || num >= cl.num_entities || num == cl.viewentity)
     {
         return false;
     }
     const entity_t& e = cl_entities[num];
-    if(!e.model || e.model->type != mod_alias || weapons::slotForModel(e.model) != slot)
+    if (!e.model || e.model->type != mod_alias || weapons::slotForModel(e.model) != slot)
     {
         return false;
     }
-    out = view::ViewEntity{};
-    out.ent = e;
-    out.visible = true;
+    out           = view::ViewEntity{};
+    out.ent       = e;
+    out.visible   = true;
     out.netEntity = num; // (its networked scale and offset: view::propGun's)
     return true;
 }
@@ -1185,51 +1279,54 @@ constexpr float kLooseReach = 160.f;  // units from its muzzle's last place it m
 // Loose gun `l` as it is now (found first if not yet), or null.
 [[nodiscard]] const view::ViewEntity* findLoose(LooseGun& l)
 {
-    if(l.ent > 0)
+    if (l.ent > 0)
     {
         return propOf(l.ent, l.slot, l.prop) ? &l.prop : nullptr;
     }
-    if(l.holster >= 0)
+    if (l.holster >= 0)
     {
         return holsteredOf(l.holster, l.slot);
     }
-    if(cl.time - l.since > kLooseSearch)
+    if (cl.time - l.since > kLooseSearch)
     {
         return nullptr;
     }
-    float best = kLooseReach * kLooseReach;
+    float            best = kLooseReach * kLooseReach;
     view::ViewEntity ve;
-    for(int i = 1; i < cl.num_entities; i++)
+    for (int i = 1; i < cl.num_entities; i++)
     {
-        if(!propOf(i, l.slot, ve))
+        if (!propOf(i, l.slot, ve))
         {
             continue;
         }
         const glm::vec3 o{ve.ent.origin[0], ve.ent.origin[1], ve.ent.origin[2]};
-        if(const float d = glm::dot(o - l.last, o - l.last); d < best)
+        if (const float d = glm::dot(o - l.last, o - l.last); d < best)
         {
-            best = d;
-            l.ent = i;
+            best   = d;
+            l.ent  = i;
             l.prop = ve;
         }
     }
-    for(int i = 0; i < body::HolsterCount; i++)
+    for (int i = 0; i < body::HolsterCount; i++)
     {
-        if(const view::ViewEntity* h = holsteredOf(i, l.slot))
+        if (const view::ViewEntity* h = holsteredOf(i, l.slot))
         {
             const glm::vec3 o{h->ent.origin[0], h->ent.origin[1], h->ent.origin[2]};
-            if(const float d = glm::dot(o - l.last, o - l.last); d < best)
+            if (const float d = glm::dot(o - l.last, o - l.last); d < best)
             {
-                best = d;
-                l.ent = 0;
+                best      = d;
+                l.ent     = 0;
                 l.holster = i;
             }
         }
     }
-    if(vr_debug_gunfx.value != 0.f && (l.ent > 0 || l.holster >= 0))
+    if (vr_debug_gunfx.value != 0.f && (l.ent > 0 || l.holster >= 0))
     {
-        Con_Printf("gunfx wisps found %s %d after %.2f s %.1f units off\n", l.ent > 0 ? "prop" : "holster",
-            l.ent > 0 ? l.ent : l.holster, cl.time - l.since, za::sqrt(best));
+        Con_Printf("gunfx wisps found %s %d after %.2f s %.1f units off\n",
+                   l.ent > 0 ? "prop" : "holster",
+                   l.ent > 0 ? l.ent : l.holster,
+                   cl.time - l.since,
+                   za::sqrt(best));
     }
     return l.ent > 0 ? &l.prop : l.holster >= 0 ? holsteredOf(l.holster, l.slot) : nullptr;
 }
@@ -1237,30 +1334,36 @@ constexpr float kLooseReach = 160.f;  // units from its muzzle's last place it m
 // Once a frame: the loose guns' wisps where the guns are now.
 void looseFrames()
 {
-    for(int i = 0; i < muzzlewisps::maxLoose; i++)
+    for (int i = 0; i < muzzlewisps::maxLoose; i++)
     {
         LooseGun& l = looseGuns[i];
-        if(l.slot < 0)
+        if (l.slot < 0)
         {
             continue;
         }
-        if(!muzzlewisps::looseSmoking(i))
+        if (!muzzlewisps::looseSmoking(i))
         {
             l = LooseGun{}; // (spent: what it let go fades on)
             continue;
         }
         const view::ViewEntity* ve = findLoose(l);
-        Muzzle m;
-        if(!ve || !muzzleOf(*ve, l.slot, m))
+        Muzzle                  m;
+        if (!ve || !muzzleOf(*ve, l.slot, m))
         {
             continue; // (not found yet, or not drawn now: picked up, gone; its smoke stops, what it let go fades)
         }
         l.last = m.at;
         muzzlewisps::looseFrame(i, wispGun(m, l.wid, l.slot));
-        if(vr_debug_gunfx.value >= 2.f)
+        if (vr_debug_gunfx.value >= 2.f)
         {
-            Con_Printf("gunfx wisps loose %d at %.1f %.1f %.1f on %.1f %.1f %.1f\n", i, m.at.x, m.at.y, m.at.z,
-                ve->ent.origin[0], ve->ent.origin[1], ve->ent.origin[2]); // (the muzzle, the gun's origin)
+            Con_Printf("gunfx wisps loose %d at %.1f %.1f %.1f on %.1f %.1f %.1f\n",
+                       i,
+                       m.at.x,
+                       m.at.y,
+                       m.at.z,
+                       ve->ent.origin[0],
+                       ve->ent.origin[1],
+                       ve->ent.origin[2]); // (the muzzle, the gun's origin)
         }
     }
 }
@@ -1268,25 +1371,30 @@ void looseFrames()
 // vr_gunfx_test <wid> [count]: that weapon's shot effects `count` times (1), 48 units ahead of the view, pointing away.
 void test_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
         Con_Printf("vr_gunfx_test <weapon id> [count]: its shots' particles 48 units ahead\n");
         return;
     }
-    const int wid = atoi(Cmd_Argv(1));
+    const int wid   = atoi(Cmd_Argv(1));
     const int count = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), 1, 64) : 1;
-    vec3_t f, r, u;
+    vec3_t    f, r, u;
     AngleVectors(r_refdef.viewangles, f, r, u); // (the view drawn: the head's)
     Muzzle m;
     m.fwd = glm::vec3{f[0], f[1], f[2]};
-    m.up = glm::vec3{u[0], u[1], u[2]};
-    m.at = glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]} + m.fwd * 48.f - m.up * 8.f;
-    for(int i = 0; i < count; i++)
+    m.up  = glm::vec3{u[0], u[1], u[2]};
+    m.at  = glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]} + m.fwd * 48.f - m.up * 8.f;
+    for (int i = 0; i < count; i++)
     {
         (void)emit(wid, m, 2 + 4096, false, false, -1);
     }
-    Con_Printf("vr_gunfx_test: weapon %d (%s) x%d at %.1f %.1f %.1f\n", wid, kindNames[static_cast<int>(kindOf(wid))], count,
-        m.at.x, m.at.y, m.at.z);
+    Con_Printf("vr_gunfx_test: weapon %d (%s) x%d at %.1f %.1f %.1f\n",
+               wid,
+               kindNames[static_cast<int>(kindOf(wid))],
+               count,
+               m.at.x,
+               m.at.y,
+               m.at.z);
 }
 
 } // namespace
@@ -1300,19 +1408,19 @@ int firingBarrelOf(const view::ViewEntity& w, glm::vec3& at)
 
 int weaponIdOf(const qmodel_t* model)
 {
-    if(!model)
+    if (!model)
     {
         return -1;
     }
-    if(const int v = adguns::variantOf(model->name); v >= 0)
+    if (const int v = adguns::variantOf(model->name); v >= 0)
     {
         return v == adguns::EliminatorLegacy ? WID_ADCENTURION : WID_ADROCKET + v;
     }
-    const char* hash = ZA_STRCHR(model->name, '#');
-    const za::SizeT len = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
-    for(const ModelId& id : modelIds)
+    const char*     hash = ZA_STRCHR(model->name, '#');
+    const za::SizeT len  = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
+    for (const ModelId& id : modelIds)
     {
-        if(ZA_STRLEN(id.name) == len && ZA_STRNCMP(id.name, model->name, len) == 0)
+        if (ZA_STRLEN(id.name) == len && ZA_STRNCMP(id.name, model->name, len) == 0)
         {
             return id.wid;
         }
@@ -1322,7 +1430,7 @@ int weaponIdOf(const qmodel_t* model)
 
 void shot(int wid, const Muzzle& m, int shooter, bool adBurst, bool ports, int slot)
 {
-    if(!on(vr_gunfx))
+    if (!on(vr_gunfx))
     {
         return;
     }
@@ -1337,7 +1445,7 @@ bool drawnMuzzle(const view::ViewEntity& w, int slot, Muzzle& m)
 
 void playerFired(int hand)
 {
-    if(hand >= 0 && hand < 2)
+    if (hand >= 0 && hand < 2)
     {
         fxHands().hands[hand].due = true;
     }
@@ -1346,20 +1454,20 @@ void playerFired(int hand)
 BarrelHeat otherBarrelHeat(int ent, int hand, int slot)
 {
     BarrelHeat b;
-    if(ent <= 0 || ent > MAX_SCOREBOARD || hand < 0 || hand >= 2 || slot < 0 || !on(vr_gunfx) || !on(vr_gunfx_heat) ||
+    if (ent <= 0 || ent > MAX_SCOREBOARD || hand < 0 || hand >= 2 || slot < 0 || !on(vr_gunfx) || !on(vr_gunfx_heat) ||
         !on(vr_gunfx_enemies))
     {
         return b;
     }
     OtherHeat& o = otherHeats[ent][hand];
     coolOther(o);
-    if(o.slot != slot || o.heat <= 0.f)
+    if (o.slot != slot || o.heat <= 0.f)
     {
         return b;
     }
-    b.heat = o.heat;
+    b.heat  = o.heat;
     b.share = za::clamp((b.heat - kHeatGlowFrom) / (1.f - kHeatGlowFrom), 0.f, 1.f);
-    b.glow = heatGlow(b.heat);
+    b.glow  = heatGlow(b.heat);
     b.color = glm::mix(glm::vec3{0.8f, 0.12f, 0.03f}, glm::vec3{1.f, 0.42f, 0.1f}, b.share); // (as yours: barrelHeat)
     return b;
 }
@@ -1367,18 +1475,18 @@ BarrelHeat otherBarrelHeat(int ent, int hand, int slot)
 BarrelHeat barrelHeat(int hand, int slot)
 {
     BarrelHeat b;
-    if(hand < 0 || hand >= 2 || slot < 0 || fxHands().hands[hand].slot != slot || !on(vr_gunfx) || !on(vr_gunfx_heat))
+    if (hand < 0 || hand >= 2 || slot < 0 || fxHands().hands[hand].slot != slot || !on(vr_gunfx) || !on(vr_gunfx_heat))
     {
         return b;
     }
-    b.heat = fxHands().hands[hand].heat;
+    b.heat  = fxHands().hands[hand].heat;
     b.share = za::clamp((b.heat - kHeatGlowFrom) / (1.f - kHeatGlowFrom), 0.f, 1.f);
-    b.glow = heatGlow(b.heat);
+    b.glow  = heatGlow(b.heat);
     b.color = glm::mix(glm::vec3{0.8f, 0.12f, 0.03f}, glm::vec3{1.f, 0.42f, 0.1f}, b.share); // dull red to orange
-    // Dwell's Crystal Lance (dwellweap): no metal barrel, its crystal head charged by the shot: a violet glow fading out
-    // (its slot's Barrel Heat and Glow Length, weapons.txt slot 55).
+    // Dwell's Crystal Lance (dwellweap): no metal barrel, its crystal head charged by the shot: a violet glow fading
+    // out (its slot's Barrel Heat and Glow Length, weapons.txt slot 55).
     const qmodel_t* m = weapons::heldModel(hand);
-    if(m && (ZA_STRSTR(m->name, "dw_lance") || ZA_STRSTR(m->name, "dw_rail")))
+    if (m && (ZA_STRSTR(m->name, "dw_lance") || ZA_STRSTR(m->name, "dw_rail")))
     {
         b.color = glm::mix(glm::vec3{0.55f, 0.25f, 1.f}, glm::vec3{0.85f, 0.6f, 1.f}, b.share);
     }
@@ -1387,87 +1495,87 @@ BarrelHeat barrelHeat(int hand, int slot)
 
 void handFrame(int hand, const view::ViewEntity& w, int slot)
 {
-    HandState& h = fxHands().hands[hand];
+    HandState&  h  = fxHands().hands[hand];
     const float dt = h.lastFrame >= 0.0 ? za::clamp(static_cast<float>(cl.time - h.lastFrame), 0.f, 0.1f) : 0.f;
-    h.lastFrame = cl.time;
-    if(slot != h.slot)
+    h.lastFrame    = cl.time;
+    if (slot != h.slot)
     {
         // The gun left the hand (thrown, dropped, holstered, another drawn) still smoking: its wisps go with it.
-        if(h.slot >= 0 && h.wid >= 0)
+        if (h.slot >= 0 && h.wid >= 0)
         {
-            if(const int k = muzzlewisps::release(hand); k >= 0)
+            if (const int k = muzzlewisps::release(hand); k >= 0)
             {
                 LooseGun& l = looseGuns[k];
-                l = LooseGun{};
-                l.slot = h.slot;
-                l.wid = h.wid;
-                l.since = cl.time;
-                l.last = h.muzzle;
+                l           = LooseGun{};
+                l.slot      = h.slot;
+                l.wid       = h.wid;
+                l.since     = cl.time;
+                l.last      = h.muzzle;
             }
         }
-        h.wid = -1;
-        h.heat = 0.f; // (another weapon, or none)
-        h.wisps = 0.f;
-        h.vent = 0.f;
+        h.wid     = -1;
+        h.heat    = 0.f; // (another weapon, or none)
+        h.wisps   = 0.f;
+        h.vent    = 0.f;
         h.exhaust = 0.f;
-        h.slot = slot;
+        h.slot    = slot;
     }
     const bool due = h.due;
-    h.due = false;
-    if(slot < 0 || !w.visible || !w.ent.model ||
+    h.due          = false;
+    if (slot < 0 || !w.visible || !w.ent.model ||
         (!due && h.heat <= 0.f && h.vent <= 0.f && h.exhaust <= 0.f && !muzzlewisps::smoking(hand)))
     {
         return;
     }
-    const int wid = weaponIdOf(w.ent.model);
+    const int  wid  = weaponIdOf(w.ent.model);
     const Kind kind = kindOf(wid);
-    if(kind == Kind::None)
+    if (kind == Kind::None)
     {
         h.heat = 0.f;
-        if(due)
+        if (due)
         {
             shot(wid, Muzzle{}, hand, false, true); // (nothing made: vr_debug_gunfx says so)
         }
         return;
     }
     Muzzle m;
-    if(!muzzleOf(w, slot, m))
+    if (!muzzleOf(w, slot, m))
     {
         return;
     }
-    m.drift = glm::vec3{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
+    m.drift     = glm::vec3{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
     m.gunLength = 1.1f * units::metresToUnits();
-    if(wid == WID_SUPER_SHOTGUN)
+    if (wid == WID_SUPER_SHOTGUN)
     {
         openBarrels(m, view::ssgOpenAngle(hand), hand);
     }
-    h.wid = wid;
+    h.wid    = wid;
     h.muzzle = m.at;
-    if(due && on(vr_gunfx))
+    if (due && on(vr_gunfx))
     {
         // An AD gun's own burst (vr_weaponfx.cpp adGunBurst) made its sparks and backblast already.
-        const int variant = adguns::variantOf(w.ent.model->name);
+        const int  variant = adguns::variantOf(w.ent.model->name);
         const bool adBurst = variant >= 0 && adguns::fireFeel(variant).burst != adguns::FireFeel::None;
         // The shotgun, the super shotgun and the Widowmaker throw their casings out of their ports (vr_shells.cpp).
         const bool ports = wid == WID_SHOTGUN || wid == WID_SUPER_SHOTGUN;
         shot(wid, m, hand, adBurst, ports, slot);
-        h.heat = za::min(h.heat + heatShot(kind, slot), 1.f);
-        h.peak = h.heat;
+        h.heat     = za::min(h.heat + heatShot(kind, slot), 1.f);
+        h.peak     = h.heat;
         h.lastShot = cl.time;
-        if(vr_debug_gunfx.value)
+        if (vr_debug_gunfx.value)
         {
             Con_Printf("gunfx heat hand %d wid %d heat %.3f glow %.3f\n", hand, wid, h.heat, heatGlow(h.heat));
         }
-        if(wid == WID_NAILPISTOL)
+        if (wid == WID_NAILPISTOL)
         {
             h.vent = za::min(h.vent + 0.45f, 1.5f); // (a string of shots: its vents smoke on longer)
         }
-        if(kind == Kind::Rocket)
+        if (kind == Kind::Rocket)
         {
             h.exhaust = 0.9f;
         }
     }
-    if(on(vr_gunfx))
+    if (on(vr_gunfx))
     {
         const muzzlewisps::Gun gun = wispGun(m, wid, slot);
         heatEffects(h, m, kind, slot, hand, wid, dt);
@@ -1478,7 +1586,7 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
 
 void looseFrame()
 {
-    if(on(vr_gunfx))
+    if (on(vr_gunfx))
     {
         looseFrames();
     }
@@ -1486,7 +1594,7 @@ void looseFrame()
 
 void enemyFired(int ent, const qmodel_t* model, int wid, const Muzzle& m)
 {
-    if(!on(vr_gunfx_enemies))
+    if (!on(vr_gunfx_enemies))
     {
         return;
     }
@@ -1496,48 +1604,48 @@ void enemyFired(int ent, const qmodel_t* model, int wid, const Muzzle& m)
 
 void otherFired(int ent, const view::ViewEntity& w, int slot, int hand)
 {
-    if(!on(vr_gunfx_enemies) || !w.visible || !w.ent.model)
+    if (!on(vr_gunfx_enemies) || !w.visible || !w.ent.model)
     {
         return;
     }
     const int wid = weaponIdOf(w.ent.model);
-    Muzzle m;
-    if(kindOf(wid) == Kind::None || !muzzleOf(w, slot, m))
+    Muzzle    m;
+    if (kindOf(wid) == Kind::None || !muzzleOf(w, slot, m))
     {
         return;
     }
-    if(ent > 0 && ent <= MAX_SCOREBOARD && hand >= 0 && hand < 2)
+    if (ent > 0 && ent <= MAX_SCOREBOARD && hand >= 0 && hand < 2)
     {
         OtherHeat& o = otherHeats[ent][hand];
         coolOther(o);
-        if(o.slot != slot)
+        if (o.slot != slot)
         {
-            o = OtherHeat{};
+            o      = OtherHeat{};
             o.slot = slot;
         }
-        o.kind = kindOf(wid);
-        o.heat = za::min(o.heat + heatShot(o.kind, slot), 1.f);
+        o.kind     = kindOf(wid);
+        o.heat     = za::min(o.heat + heatShot(o.kind, slot), 1.f);
         o.lastShot = o.lastCool = cl.time;
     }
-    m.gunLength = 1.1f * units::metresToUnits();
+    m.gunLength      = 1.1f * units::metresToUnits();
     const bool ports = wid == WID_SHOTGUN || wid == WID_SUPER_SHOTGUN; // (their casings' own puffs: vr_shells.cpp)
     shot(wid, m, 2 + ent, false, ports, slot);
 }
 
 void portSmoke(const glm::vec3& at, const glm::vec3& dir, bool hot)
 {
-    if(!on(vr_gunfx) || !on(vr_gunfx_port) || !particles::enabled())
+    if (!on(vr_gunfx) || !on(vr_gunfx_port) || !particles::enabled())
     {
         return;
     }
     const float budget = za::clamp(vr_gunfx_intensity.value, 0.f, 3.f) * (hot ? 1.6f : 1.f);
-    glm::vec3 right = glm::cross(dir, glm::vec3{0.f, 0.f, 1.f});
-    right = glm::dot(right, right) < 1e-6f ? glm::vec3{0.f, 1.f, 0.f} : glm::normalize(right);
+    glm::vec3   right  = glm::cross(dir, glm::vec3{0.f, 0.f, 1.f});
+    right              = glm::dot(right, right) < 1e-6f ? glm::vec3{0.f, 1.f, 0.f} : glm::normalize(right);
     const glm::vec3 up = glm::normalize(glm::cross(right, dir));
-    int n = 0;
-    smokeLight = placeLight(at);
+    int             n  = 0;
+    smokeLight         = placeLight(at);
     smokeCone(at, dir, right, up, glm::vec3{0.f}, scaled(5, budget), 0.6f, 70.f, 0.45f, 0.45f, 0.35f, rising, n);
-    if(vr_debug_gunfx.value)
+    if (vr_debug_gunfx.value)
     {
         Con_Printf("gunfx port at %.1f %.1f %.1f smoke %d%s\n", at.x, at.y, at.z, n, hot ? " (hot)" : "");
     }
@@ -1546,8 +1654,8 @@ void portSmoke(const glm::vec3& at, const glm::vec3& dir, bool hot)
 void boltSmoke(float& amount, float& size)
 {
     const Tune t = tuneFor(slotOf(WID_LIGHTNING, nullptr));
-    amount = t.smokeAmount;
-    size = t.smokeSize;
+    amount       = t.smokeAmount;
+    size         = t.smokeSize;
 }
 
 float shellTrail()
@@ -1557,22 +1665,22 @@ float shellTrail()
 
 void clear()
 {
-    for(Shooter& s : shooters)
+    for (Shooter& s : shooters)
     {
         s = Shooter{};
     }
-    for(int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
+    for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
     {
         seat::part<GunFxSeat>(seat::at(i), seat::Part::GunFx) = GunFxSeat{};
     }
-    for(auto& player : otherHeats)
+    for (auto& player : otherHeats)
     {
-        for(OtherHeat& o : player)
+        for (OtherHeat& o : player)
         {
             o = OtherHeat{};
         }
     }
-    for(LooseGun& l : looseGuns)
+    for (LooseGun& l : looseGuns)
     {
         l = LooseGun{};
     }

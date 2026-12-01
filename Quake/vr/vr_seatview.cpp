@@ -59,10 +59,10 @@ namespace
 // The lines' read-back (vr_seat_view_test): the first shared edge's middle pixel after the lines were drawn
 struct LineProbe
 {
-    byte px[3] = {};
-    int frame = -1;  // host_framecount when read
-    int edges = 0;   // the edges drawn that frame
-    glm::vec3 want{0.f}; // the line's colour drawn (0..255)
+    byte      px[3] = {};
+    int       frame = -1; // host_framecount when read
+    int       edges = 0;  // the edges drawn that frame
+    glm::vec3 want{0.f};  // the line's colour drawn (0..255)
 };
 // seat-shared: the window's lines, drawn once a frame over every tile
 LineProbe lineProbe;
@@ -71,19 +71,28 @@ LineProbe lineProbe;
 // vertical or not; `core` the bright line's width in pixels. Canvas units are the window's gui units.
 void drawLine(const int x, const int y, const int along, const bool vertical, const float core, const gadget::VisorColors& c)
 {
-    const float sx = static_cast<float>(vid.guiwidth) / static_cast<float>(za::max(glwidth, 1));
-    const float sy = static_cast<float>(vid.guiheight) / static_cast<float>(za::max(glheight, 1));
-    const auto band = [&](const float half, const glm::vec3& rgb, const float alpha) {
+    const float sx   = static_cast<float>(vid.guiwidth) / static_cast<float>(za::max(glwidth, 1));
+    const float sy   = static_cast<float>(vid.guiheight) / static_cast<float>(za::max(glheight, 1));
+    const auto  band = [&](const float half, const glm::vec3& rgb, const float alpha)
+    {
         const float colour[3] = {rgb.r, rgb.g, rgb.b};
-        if(vertical)
+        if (vertical)
         {
-            Draw_FillEx((static_cast<float>(x) - half) * sx, static_cast<float>(y) * sy, 2.f * half * sx,
-                static_cast<float>(along) * sy, colour, alpha);
+            Draw_FillEx((static_cast<float>(x) - half) * sx,
+                        static_cast<float>(y) * sy,
+                        2.f * half * sx,
+                        static_cast<float>(along) * sy,
+                        colour,
+                        alpha);
         }
         else
         {
-            Draw_FillEx(static_cast<float>(x) * sx, (static_cast<float>(y) - half) * sy, static_cast<float>(along) * sx,
-                2.f * half * sy, colour, alpha);
+            Draw_FillEx(static_cast<float>(x) * sx,
+                        (static_cast<float>(y) - half) * sy,
+                        static_cast<float>(along) * sx,
+                        2.f * half * sy,
+                        colour,
+                        alpha);
         }
     };
     // the glow (the line's colour fading out), the panel's dark face, the bright line
@@ -104,37 +113,37 @@ using namespace qvr;
 // edges inside the window: each shared edge once).
 extern "C" void VR_SeatSeparators(void)
 {
-    if(scr_splitlines.value <= 0.f || SCR_SeatsDrawn() <= 1)
+    if (scr_splitlines.value <= 0.f || SCR_SeatsDrawn() <= 1)
     {
         return;
     }
     vrect_t win;
     SCR_SeatWindow(&win);
-    const gadget::VisorColors c = gadget::visorColors();
-    const float core = za::max(2.f, static_cast<float>(win.height) / 360.f); // (3 pixels at 1080 lines)
+    const gadget::VisorColors c    = gadget::visorColors();
+    const float               core = za::max(2.f, static_cast<float>(win.height) / 360.f); // (3 pixels at 1080 lines)
     GL_SetCanvas(CANVAS_DEFAULT);
     int edges = 0, probeX = -1, probeY = -1;
-    for(int s = 0; s < seat::maxSeats; s++)
+    for (int s = 0; s < seat::maxSeats; s++)
     {
-        if(!seat::plays(s))
+        if (!seat::plays(s))
         {
             continue;
         }
         vrect_t t;
         SCR_SeatRect(s, &t);
-        if(t.x + t.width < win.width)
+        if (t.x + t.width < win.width)
         {
             seat::drawLine(t.x + t.width, t.y, t.height, true, core, c);
-            if(edges++ == 0)
+            if (edges++ == 0)
             {
                 probeX = t.x + t.width;
                 probeY = t.y + t.height / 2;
             }
         }
-        if(t.y + t.height < win.height)
+        if (t.y + t.height < win.height)
         {
             seat::drawLine(t.x, t.y + t.height, t.width, false, core, c);
-            if(edges++ == 0)
+            if (edges++ == 0)
             {
                 probeX = t.x + t.width / 2;
                 probeY = t.y + t.height;
@@ -142,7 +151,7 @@ extern "C" void VR_SeatSeparators(void)
         }
     }
     // (a 4-cell grid of 3 seats: the empty cell's edges are the seats' own, drawn above)
-    if(scr_seatmarkers.value >= 2 && probeX >= 0) // (vr_seat_view_test: the line read back where it was drawn)
+    if (scr_seatmarkers.value >= 2 && probeX >= 0) // (vr_seat_view_test: the line read back where it was drawn)
     {
         Draw_Flush();
         glPixelStorei(GL_PACK_ALIGNMENT, 1);
@@ -150,7 +159,7 @@ extern "C" void VR_SeatSeparators(void)
         glPixelStorei(GL_PACK_ALIGNMENT, 4);
         seat::lineProbe.frame = host_framecount;
         seat::lineProbe.edges = edges;
-        seat::lineProbe.want = c.line * 255.f;
+        seat::lineProbe.want  = c.line * 255.f;
     }
 }
 
@@ -178,41 +187,41 @@ constexpr const char* gateSpot = "-256 600 24 0 90 0";
 // seats share: a seat 2 view through the gate drawn or read in the wrong place shows seat 1's, not a stale copy of its own)
 constexpr const char* awaySpot[2] = {"-1560 560 24 0 180 0", "0 590 24 0 90 0"};
 
-constexpr int stepFrames = 1440;    // a step's give-up (20 s of game time): FAIL "timed out"
-constexpr int settleMost = 720;     // Settle's wait for the calibrations and pouches (then checked as they are)
-constexpr int drawsWanted = 24;     // each seat drawn this many times after a move before its picture is read
-constexpr float alikeMin = 0.9f;    // two pictures of one view (the probe grids' correlation)
-constexpr float offMost = 6.f;      // ... their blocks' mean luminance difference at most (the smear: 0.976, ~20 apart)
-constexpr float acrossMin = 0.6f;   // seat 2's rows' detail at least this share of seat 1's (the smear: 0.976, ~20 apart)
-constexpr float eyeTolerance = 0.5f; // units: the two copies' eye heights
-constexpr int lineTolerance = 24;   // the line's pixel from its colour (0..255)
+constexpr int   stepFrames  = 1440; // a step's give-up (20 s of game time): FAIL "timed out"
+constexpr int   settleMost  = 720;  // Settle's wait for the calibrations and pouches (then checked as they are)
+constexpr int   drawsWanted = 24;   // each seat drawn this many times after a move before its picture is read
+constexpr float alikeMin    = 0.9f; // two pictures of one view (the probe grids' correlation)
+constexpr float offMost     = 6.f;  // ... their blocks' mean luminance difference at most (the smear: 0.976, ~20 apart)
+constexpr float acrossMin = 0.6f; // seat 2's rows' detail at least this share of seat 1's (the smear: 0.976, ~20 apart)
+constexpr float eyeTolerance  = 0.5f; // units: the two copies' eye heights
+constexpr int   lineTolerance = 24;   // the line's pixel from its colour (0..255)
 
 // The layouts read (item 12): 2 seats side by side and stacked, 3 one wide on top, 4 the grid.
 struct LayoutCase
 {
-    int seats;
-    int layout;
+    int         seats;
+    int         layout;
     const char* name;
 };
 constexpr LayoutCase layouts[] = {{2, 1, "side by side"}, {2, 2, "stacked"}, {3, 3, "one wide on top"}, {4, 4, "grid"}};
-constexpr int layoutCount = static_cast<int>(sizeof(layouts) / sizeof(layouts[0]));
+constexpr int        layoutCount = static_cast<int>(sizeof(layouts) / sizeof(layouts[0]));
 
 // seat-shared: vr_seat_view_test's own state machine
 struct ViewTest
 {
     testkit::Tally tally;
-    Step step = Step::Off;
-    int frames = 0;
-    int drawnAt[maxSeats] = {};
-    int phase = 0;  // within a step (Lines: the layout read; Portal*: moved, settled, shot)
-    int layoutAt = 0;
-    float notifyTime = 3.f;
-    byte picture[SEAT_PROBEGRID * SEAT_PROBEGRID] = {}; // seat 1's before the gate
+    Step           step              = Step::Off;
+    int            frames            = 0;
+    int            drawnAt[maxSeats] = {};
+    int            phase             = 0; // within a step (Lines: the layout read; Portal*: moved, settled, shot)
+    int            layoutAt          = 0;
+    float          notifyTime        = 3.f;
+    byte           picture[SEAT_PROBEGRID * SEAT_PROBEGRID] = {}; // seat 1's before the gate
 } viewTest;
 
 bool check(const bool ok, const char* what)
 {
-    if(viewTest.tally.check(ok, "seat_view_test", what))
+    if (viewTest.tally.check(ok, "seat_view_test", what))
     {
         Con_Printf("seat_view_test: PASS %s\n", what);
     }
@@ -221,10 +230,10 @@ bool check(const bool ok, const char* what)
 
 void go(const Step s)
 {
-    viewTest.step = s;
+    viewTest.step   = s;
     viewTest.frames = 0;
-    viewTest.phase = 0;
-    for(int i = 0; i < maxSeats; i++)
+    viewTest.phase  = 0;
+    for (int i = 0; i < maxSeats; i++)
     {
         viewTest.drawnAt[i] = V_SeatViewOf(i)->drawnframes;
     }
@@ -233,9 +242,9 @@ void go(const Step s)
 // Every seat in play drawn `n` times since the step (or its phase) began.
 [[nodiscard]] bool drawn(const int n)
 {
-    for(int s = 0; s < maxSeats; s++)
+    for (int s = 0; s < maxSeats; s++)
     {
-        if(plays(s) && V_SeatViewOf(s)->drawnframes - viewTest.drawnAt[s] < n)
+        if (plays(s) && V_SeatViewOf(s)->drawnframes - viewTest.drawnAt[s] < n)
         {
             return false;
         }
@@ -245,7 +254,7 @@ void go(const Step s)
 
 void restart()
 {
-    for(int i = 0; i < maxSeats; i++)
+    for (int i = 0; i < maxSeats; i++)
     {
         viewTest.drawnAt[i] = V_SeatViewOf(i)->drawnframes;
     }
@@ -273,11 +282,11 @@ void restart()
 // The inner blocks' mean luminance difference (0..255).
 [[nodiscard]] float meanDifference(const byte* a, const byte* b)
 {
-    constexpr int g = SEAT_PROBEGRID;
-    int sum = 0, n = 0;
-    for(int y = 1; y < g - 1; y++)
+    constexpr int g   = SEAT_PROBEGRID;
+    int           sum = 0, n = 0;
+    for (int y = 1; y < g - 1; y++)
     {
-        for(int x = 1; x < g - 1; x++)
+        for (int x = 1; x < g - 1; x++)
         {
             sum += za::abs(static_cast<int>(a[y * g + x]) - static_cast<int>(b[y * g + x]));
             n++;
@@ -289,11 +298,11 @@ void restart()
 // The detail along the inner rows: the mean luminance step from a block to the next in its row.
 [[nodiscard]] float acrossRows(const byte* a)
 {
-    constexpr int g = SEAT_PROBEGRID;
-    int sum = 0, n = 0;
-    for(int y = 1; y < g - 1; y++)
+    constexpr int g   = SEAT_PROBEGRID;
+    int           sum = 0, n = 0;
+    for (int y = 1; y < g - 1; y++)
     {
-        for(int x = 1; x < g - 2; x++)
+        for (int x = 1; x < g - 2; x++)
         {
             sum += za::abs(static_cast<int>(a[y * g + x + 1]) - static_cast<int>(a[y * g + x]));
             n++;
@@ -304,12 +313,12 @@ void restart()
 
 [[nodiscard]] float correlation(const byte* a, const byte* b)
 {
-    constexpr int g = SEAT_PROBEGRID;
-    double ma = 0.0, mb = 0.0;
-    int n = 0;
-    for(int y = 1; y < g - 1; y++)
+    constexpr int g  = SEAT_PROBEGRID;
+    double        ma = 0.0, mb = 0.0;
+    int           n = 0;
+    for (int y = 1; y < g - 1; y++)
     {
-        for(int x = 1; x < g - 1; x++)
+        for (int x = 1; x < g - 1; x++)
         {
             ma += a[y * g + x];
             mb += b[y * g + x];
@@ -319,9 +328,9 @@ void restart()
     ma /= n;
     mb /= n;
     double sab = 0.0, saa = 0.0, sbb = 0.0;
-    for(int y = 1; y < g - 1; y++)
+    for (int y = 1; y < g - 1; y++)
     {
-        for(int x = 1; x < g - 1; x++)
+        for (int x = 1; x < g - 1; x++)
         {
             const double da = a[y * g + x] - ma, db = b[y * g + x] - mb;
             sab += da * db;
@@ -334,9 +343,9 @@ void restart()
 
 void finish()
 {
-    for(int s = maxSeats - 1; s >= 1; s--)
+    for (int s = maxSeats - 1; s >= 1; s--)
     {
-        if(plays(s))
+        if (plays(s))
         {
             leaveSeat(s);
         }
@@ -353,58 +362,70 @@ void checkOthers()
     {
         // (the server's side: what each seat's moves said it wears)
         PR_SwitchQCVM(&sv.qcvm);
-        for(int i = 0; i < 2 && i < svs.maxclients; i++)
+        for (int i = 0; i < 2 && i < svs.maxclients; i++)
         {
             const client_t& c = svs.clients[i];
-            const VrMove* m = c.active && c.spawned && c.edict ? server::clientMove(c.edict) : nullptr;
-            Con_Printf("seat_view_test: the server's move of player %d: %s, its gear %04x\n", i + 1, m ? "got" : "none",
-                m ? m->gear.shown : 0);
+            const VrMove*   m = c.active && c.spawned && c.edict ? server::clientMove(c.edict) : nullptr;
+            Con_Printf("seat_view_test: the server's move of player %d: %s, its gear %04x\n",
+                       i + 1,
+                       m ? "got" : "none",
+                       m ? m->gear.shown : 0);
         }
         PR_SwitchQCVM(nullptr);
     }
     float eye[2] = {};
-    for(int s = 0; s < 2; s++)
+    for (int s = 0; s < 2; s++)
     {
-        const int other = playerOf(1 - s);
-        const Scope in(at(s));
+        const int                    other = playerOf(1 - s);
+        const Scope                  in(at(s));
         const mpavatar::Calibration* c = mpavatar::calibrationOf(other);
         check(c != nullptr, va("seat %d's client has seat %d's calibration (player %d)", s + 1, 2 - s, other));
-        if(c)
+        if (c)
         {
-            check(mpavatar::ownCalibrationIs(*c), va("seat %d's calibration of seat %d is his own settings' (one game's settings)",
-                s + 1, 2 - s));
+            check(mpavatar::ownCalibrationIs(*c),
+                  va("seat %d's calibration of seat %d is his own settings' (one game's settings)", s + 1, 2 - s));
         }
-        eye[s] = mpavatar::copyEyeUnits(other);
-        const int pouch = mpavatar::gearSeen(other, VrDrawnGear::ammoPouch);
+        eye[s]            = mpavatar::copyEyeUnits(other);
+        const int   pouch = mpavatar::gearSeen(other, VrDrawnGear::ammoPouch);
         VrDrawnGear own;
         view::netGear(own);
         Con_Printf("seat_view_test: seat %d: its own pouch %s, seat %d's received %d drawn %d, his copy's eye %.2f units\n",
-            s + 1, (own.shown & (1 << VrDrawnGear::ammoPouch)) ? "shown" : "hidden", 2 - s, pouch & 1, (pouch >> 1) & 1,
-            static_cast<double>(eye[s]));
+                   s + 1,
+                   (own.shown & (1 << VrDrawnGear::ammoPouch)) ? "shown" : "hidden",
+                   2 - s,
+                   pouch & 1,
+                   (pouch >> 1) & 1,
+                   static_cast<double>(eye[s]));
         check((own.shown & (1 << VrDrawnGear::ammoPouch)) != 0, va("seat %d wears its own ammo pouch (sent up)", s + 1));
-        check(pouch == 3, va("seat %d's client draws seat %d's ammo pouch (received %d, drawn %d)", s + 1, 2 - s, pouch & 1,
-            (pouch >> 1) & 1));
+        check(pouch == 3,
+              va("seat %d's client draws seat %d's ammo pouch (received %d, drawn %d)",
+                 s + 1,
+                 2 - s,
+                 pouch & 1,
+                 (pouch >> 1) & 1));
     }
     check(eye[0] > 0.f && eye[1] > 0.f && za::abs(eye[0] - eye[1]) <= eyeTolerance,
-        va("each seat draws the other at one eye height (seat 2 seen by seat 1 %.2f, seat 1 seen by seat 2 %.2f units)",
-            static_cast<double>(eye[0]), static_cast<double>(eye[1])));
+          va("each seat draws the other at one eye height (seat 2 seen by seat 1 %.2f, seat 1 seen by seat 2 %.2f units)",
+             static_cast<double>(eye[0]),
+             static_cast<double>(eye[1])));
 }
 
 void testFrame()
 {
     ViewTest& t = viewTest;
     t.frames++;
-    if(t.frames > stepFrames && t.step != Step::WaitLeft)
+    if (t.frames > stepFrames && t.step != Step::WaitLeft)
     {
         check(false, va("timed out (step %d, phase %d)", static_cast<int>(t.step), t.phase));
         finish();
         return;
     }
-    switch(t.step)
+    switch (t.step)
     {
-        case Step::Off: return;
+        case Step::Off:
+            return;
         case Step::WaitGame:
-            if(!(sv.active && svs.maxclients >= 4 && signedOn(0) && !cls.demoplayback))
+            if (!(sv.active && svs.maxclients >= 4 && signedOn(0) && !cls.demoplayback))
             {
                 return;
             }
@@ -417,7 +438,7 @@ void testFrame()
             go(Step::WaitJoined);
             return;
         case Step::WaitJoined:
-            if(!signedOn(1))
+            if (!signedOn(1))
             {
                 return;
             }
@@ -426,14 +447,14 @@ void testFrame()
         case Step::Settle:
         {
             bool ready = drawn(drawsWanted) && booted(0) && booted(1);
-            for(int s = 0; s < 2 && ready; s++)
+            for (int s = 0; s < 2 && ready; s++)
             {
-                const int other = playerOf(1 - s);
+                const int   other = playerOf(1 - s);
                 const Scope in(at(s));
                 ready = mpavatar::calibrationOf(other) && mpavatar::gearSeen(other, VrDrawnGear::ammoPouch) == 3 &&
                         mpavatar::copyEyeUnits(other) > 0.f;
             }
-            if(!ready && t.frames < settleMost)
+            if (!ready && t.frames < settleMost)
             {
                 return;
             }
@@ -445,7 +466,7 @@ void testFrame()
         case Step::PortalB:
         {
             const bool a = t.step == Step::PortalA;
-            if(t.phase == 0)
+            if (t.phase == 0)
             {
                 // (the one who stands away first: never both in one place)
                 Cbuf_AddText(va("seat %d setpos %s\n", a ? 2 : 1, awaySpot[a ? 0 : 1]));
@@ -454,9 +475,9 @@ void testFrame()
                 restart();
                 return;
             }
-            if(t.phase == 1)
+            if (t.phase == 1)
             {
-                if(!drawn(drawsWanted))
+                if (!drawn(drawsWanted))
                 {
                     return;
                 }
@@ -465,46 +486,53 @@ void testFrame()
                     // (a gate in this seat's view there: the views through gates its camera would draw)
                     const Scope in(at(a ? 0 : 1));
                     portals::update(r_refdef.vieworg, r_refdef.viewangles, 0);
-                    check(portals::viewCount(0) > 0, va("seat %d before the gate sees it (%d views through gates)", a ? 1 : 2,
-                        portals::viewCount(0)));
+                    check(portals::viewCount(0) > 0,
+                          va("seat %d before the gate sees it (%d views through gates)", a ? 1 : 2, portals::viewCount(0)));
                 }
-                if(!a)
+                if (!a)
                 {
                     const Scope in(at(0));
                     portals::update(r_refdef.vieworg, r_refdef.viewangles, 0);
-                    check(portals::viewCount(0) > 0, va("seat 1 meanwhile before another gate (%d views through gates)",
-                        portals::viewCount(0)));
+                    check(portals::viewCount(0) > 0,
+                          va("seat 1 meanwhile before another gate (%d views through gates)", portals::viewCount(0)));
                 }
-                if(a)
+                if (a)
                 {
-                    for(int i = 0; i < SEAT_PROBEGRID * SEAT_PROBEGRID; i++)
+                    for (int i = 0; i < SEAT_PROBEGRID * SEAT_PROBEGRID; i++)
                     {
                         t.picture[i] = v->probegrid[i];
                     }
-                    Con_Printf("seat_view_test: seat 1 before the gate at %.0f %.0f %.0f\n", static_cast<double>(v->drawnorg[0]),
-                        static_cast<double>(v->drawnorg[1]), static_cast<double>(v->drawnorg[2]));
+                    Con_Printf("seat_view_test: seat 1 before the gate at %.0f %.0f %.0f\n",
+                               static_cast<double>(v->drawnorg[0]),
+                               static_cast<double>(v->drawnorg[1]),
+                               static_cast<double>(v->drawnorg[2]));
                 }
                 else
                 {
-                    const float alike = correlation(t.picture, v->probegrid);
-                    const float off = meanDifference(t.picture, v->probegrid);
+                    const float alike   = correlation(t.picture, v->probegrid);
+                    const float off     = meanDifference(t.picture, v->probegrid);
                     const float across1 = acrossRows(t.picture), across2 = acrossRows(v->probegrid);
                     check(alike >= alikeMin && off <= offMost,
-                        va("seat 2 before the gate sees seat 1's picture there (the view through it drawn in its tile: "
-                           "%.3f alike, %.1f apart, at %.0f %.0f %.0f)",
-                            static_cast<double>(alike), static_cast<double>(off), static_cast<double>(v->drawnorg[0]),
-                            static_cast<double>(v->drawnorg[1]), static_cast<double>(v->drawnorg[2])));
+                          va("seat 2 before the gate sees seat 1's picture there (the view through it drawn in its tile: "
+                             "%.3f alike, %.1f apart, at %.0f %.0f %.0f)",
+                             static_cast<double>(alike),
+                             static_cast<double>(off),
+                             static_cast<double>(v->drawnorg[0]),
+                             static_cast<double>(v->drawnorg[1]),
+                             static_cast<double>(v->drawnorg[2])));
                     // (the bug's smear: each row of the gate one colour, its picture's rows alike still)
-                    check(across2 >= acrossMin * across1, va("seat 2's view through the gate not smeared (the rows' detail "
-                                                             "%.1f, seat 1's %.1f)",
-                                                              static_cast<double>(across2), static_cast<double>(across1)));
+                    check(across2 >= acrossMin * across1,
+                          va("seat 2's view through the gate not smeared (the rows' detail "
+                             "%.1f, seat 1's %.1f)",
+                             static_cast<double>(across2),
+                             static_cast<double>(across1)));
                 }
                 Cbuf_AddText("screenshot\n");
                 t.phase = 2;
                 restart();
                 return;
             }
-            if(drawn(2))
+            if (drawn(2))
             {
                 go(a ? Step::PortalB : Step::Lines);
             }
@@ -513,11 +541,11 @@ void testFrame()
         case Step::Lines:
         {
             const LayoutCase& lc = layouts[t.layoutAt];
-            if(t.phase == 0)
+            if (t.phase == 0)
             {
-                for(int s = 1; s < lc.seats; s++)
+                for (int s = 1; s < lc.seats; s++)
                 {
-                    if(!plays(s))
+                    if (!plays(s))
                     {
                         IN_MockPad(s - 1, true);
                         joinPad(s - 1);
@@ -527,11 +555,11 @@ void testFrame()
                 t.phase = 1;
                 return;
             }
-            if(t.phase == 1)
+            if (t.phase == 1)
             {
-                for(int s = 0; s < lc.seats; s++)
+                for (int s = 0; s < lc.seats; s++)
                 {
-                    if(!signedOn(s) || !booted(s))
+                    if (!signedOn(s) || !booted(s))
                     {
                         return;
                     }
@@ -540,33 +568,41 @@ void testFrame()
                 restart();
                 return;
             }
-            if(t.phase == 2)
+            if (t.phase == 2)
             {
-                if(!drawn(drawsWanted) || lineProbe.frame < host_framecount - 1)
+                if (!drawn(drawsWanted) || lineProbe.frame < host_framecount - 1)
                 {
                     return;
                 }
-                const LineProbe& p = lineProbe;
-                const bool near = za::abs(p.px[0] - static_cast<int>(p.want.r + 0.5f)) <= lineTolerance &&
-                                  za::abs(p.px[1] - static_cast<int>(p.want.g + 0.5f)) <= lineTolerance &&
-                                  za::abs(p.px[2] - static_cast<int>(p.want.b + 0.5f)) <= lineTolerance;
-                const int edgesWanted = lc.layout == 4 ? 4 : lc.seats == 3 ? 2 : 1; // (the grid: two halves of each middle line)
+                const LineProbe& p           = lineProbe;
+                const bool       near        = za::abs(p.px[0] - static_cast<int>(p.want.r + 0.5f)) <= lineTolerance &&
+                                               za::abs(p.px[1] - static_cast<int>(p.want.g + 0.5f)) <= lineTolerance &&
+                                               za::abs(p.px[2] - static_cast<int>(p.want.b + 0.5f)) <= lineTolerance;
+                const int        edgesWanted = lc.layout == 4  ? 4
+                                               : lc.seats == 3 ? 2
+                                                               : 1; // (the grid: two halves of each middle line)
                 check(SCR_SplitLayout() == lc.layout && SCR_SeatsDrawn() == lc.seats,
-                    va("%d seats %s (layout %d)", lc.seats, lc.name, SCR_SplitLayout()));
+                      va("%d seats %s (layout %d)", lc.seats, lc.name, SCR_SplitLayout()));
                 check(p.edges == edgesWanted, va("%s: %d shared edges lined (%d wanted)", lc.name, p.edges, edgesWanted));
-                check(near, va("%s: the line drawn in the visor's line colour (%d %d %d, wanted %.0f %.0f %.0f)", lc.name, p.px[0],
-                                p.px[1], p.px[2], static_cast<double>(p.want.r), static_cast<double>(p.want.g),
-                                static_cast<double>(p.want.b)));
+                check(near,
+                      va("%s: the line drawn in the visor's line colour (%d %d %d, wanted %.0f %.0f %.0f)",
+                         lc.name,
+                         p.px[0],
+                         p.px[1],
+                         p.px[2],
+                         static_cast<double>(p.want.r),
+                         static_cast<double>(p.want.g),
+                         static_cast<double>(p.want.b)));
                 Cbuf_AddText("screenshot\n");
                 t.phase = 3;
                 restart();
                 return;
             }
-            if(!drawn(2))
+            if (!drawn(2))
             {
                 return;
             }
-            if(++t.layoutAt < layoutCount)
+            if (++t.layoutAt < layoutCount)
             {
                 t.phase = 0;
                 return;
@@ -575,7 +611,7 @@ void testFrame()
             return;
         }
         case Step::WaitLeft:
-            if(inPlay() > 1 && t.frames < stepFrames)
+            if (inPlay() > 1 && t.frames < stepFrames)
             {
                 return;
             }
@@ -604,7 +640,7 @@ void registerViewCommands()
 
 void viewTestFrame()
 {
-    if(viewTest.step != Step::Off)
+    if (viewTest.step != Step::Off)
     {
         testFrame();
     }

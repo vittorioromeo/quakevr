@@ -66,92 +66,94 @@ namespace
 // The prop's shapes on `body`: its hull or its box.
 void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, const glm::vec3& hi, b3BodyId body, bool held)
 {
-    if(!held && isChunk(model))
+    if (!held && isChunk(model))
     {
         addChunkShape(ent, num, body);
         return;
     }
     b3ShapeDef def = shapeDef(num, held ? catHeld : catProp, held ? catProp | catCorpse : propMask);
-    if(!held && isSolidProp(ent))
+    if (!held && isSolidProp(ent))
     {
         def.filter.categoryBits |= catSolid; // pushed and tipped by the hands' bodies
         def.filter.maskBits |= catHand | catReachWeapon;
     }
-    else if(!held)
+    else if (!held)
     {
         def.filter.maskBits |= catReach; // pushed and held up by the empty hands and the held weapons (syncReach)
     }
-    def.density = densityOf(ent, model);
+    def.density                  = densityOf(ent, model);
     def.baseMaterial.restitution = isSoft(ent, model) ? 0.f : CLAMP(0.f, vr_throw_restitution.value, 1.f);
-    def.enableContactEvents = !held;
-    def.enableHitEvents = !held;
-    def.enablePreSolveEvents = true;
-    if(isGrenade(model))
+    def.enableContactEvents      = !held;
+    def.enableHitEvents          = !held;
+    def.enablePreSolveEvents     = true;
+    if (isGrenade(model))
     {
         def.baseMaterial.restitution = grenadeRestitution;
-        def.enableCustomFiltering = !held; // (shouldCollide: not with its thrower)
+        def.enableCustomFiltering    = !held; // (shouldCollide: not with its thrower)
     }
-    else if(!held && (isSmallGib(ent) || monsterDropAge(ent) >= 0.f))
+    else if (!held && (isSmallGib(ent) || monsterDropAge(ent) >= 0.f))
     {
         def.enableCustomFiltering = true; // (shouldCollide: not the body it was made inside, until clear: noteBornInside)
     }
-    b3HullData* hull = propHull(ent, model, lo, hi);
+    b3HullData*     hull = propHull(ent, model, lo, hi);
     const glm::vec3 half = (hi - lo) * 0.5f / world->m2u;
     // A Mass set for its model: the density that gives it (Held Object Offsets).
-    if(const float mass = massSetting(ent, model); mass > 0.f)
+    if (const float mass = massSetting(ent, model); mass > 0.f)
     {
         const float volume = hull ? hull->volume : 8.f * half.x * half.y * half.z;
-        def.density = mass / za::max(volume, 1e-6f);
+        def.density        = mass / za::max(volume, 1e-6f);
     }
     else
     {
         def.density *= props::massScale(model); // its estimate's Mass x (Held Object Weights)
     }
-    // A gun's extra pieces, solid with it, the gun weighing as before: its seated magazine, its attachment (a bayonet: it
-    // strikes and sticks by its point, vr_axestick.cpp, and lies on it).
+    // A gun's extra pieces, solid with it, the gun weighing as before: its seated magazine, its attachment (a bayonet:
+    // it strikes and sticks by its point, vr_axestick.cpp, and lies on it).
     za::Array<const b3HullData*, 2> extras{nullptr, nullptr};
-    float extrasVolume = 0.f;
-    if(!held && hull && model->type == mod_alias)
+    float                           extrasVolume = 0.f;
+    if (!held && hull && model->type == mod_alias)
     {
-        if(const qmodel_t* magModel = seatedMagazine(ent, model))
+        if (const qmodel_t* magModel = seatedMagazine(ent, model))
         {
             za::Vector<glm::vec3>& magVertices = scratch.magVerts;
-            if(held::drawnMagazineVertices(ent, magModel, magVertices))
+            if (held::drawnMagazineVertices(ent, magModel, magVertices))
             {
                 extras[0] = magazineHull(magModel, -6, magVertices);
             }
         }
         extras[1] = attachmentHull(ent, model);
-        for(const b3HullData* extra : extras)
+        for (const b3HullData* extra : extras)
         {
             extrasVolume += extra ? extra->volume : 0.f;
         }
     }
-    const auto addExtras = [&](const b3ShapeDef& with) {
-        for(const b3HullData* extra : extras)
+    const auto addExtras = [&](const b3ShapeDef& with)
+    {
+        for (const b3HullData* extra : extras)
         {
-            if(extra)
+            if (extra)
             {
                 b3CreateHullShape(body, &with, extra);
             }
         }
     };
     // A gun: its convex pieces, as dense as its one hull would weigh (its mass as before, its shape as drawn).
-    if(hull && isGun(ent) && model->type == mod_alias)
+    if (hull && isGun(ent) && model->type == mod_alias)
     {
-        const PropHullKey key{model, static_cast<int>(ent->v.frame), {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
-        const za::Vector<b3HullData*>* pieces =
-            &gunPieces(key, [&](za::Vector<glm::vec3>& out) { return held::drawnVertices(ent, out); });
-        if(!pieces->empty())
+        const PropHullKey              key{model, static_cast<int>(ent->v.frame), {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
+        const za::Vector<b3HullData*>* pieces = &gunPieces(key, [&](za::Vector<glm::vec3>& out) {
+            return held::drawnVertices(ent, out);
+        });
+        if (!pieces->empty())
         {
             float volume = extrasVolume;
-            for(const b3HullData* piece : *pieces)
+            for (const b3HullData* piece : *pieces)
             {
                 volume += piece->volume;
             }
             b3ShapeDef pieceDef = def;
-            pieceDef.density = def.density * hull->volume / za::max(volume, 1e-9f);
-            for(const b3HullData* piece : *pieces)
+            pieceDef.density    = def.density * hull->volume / za::max(volume, 1e-9f);
+            for (const b3HullData* piece : *pieces)
             {
                 b3CreateHullShape(body, &pieceDef, piece);
             }
@@ -159,11 +161,11 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
             return;
         }
     }
-    if(hull)
+    if (hull)
     {
         // (One hull: its extra pieces too, as the pieces'.)
         b3ShapeDef hullDef = def;
-        hullDef.density = def.density * hull->volume / za::max(hull->volume + extrasVolume, 1e-9f);
+        hullDef.density    = def.density * hull->volume / za::max(hull->volume + extrasVolume, 1e-9f);
         b3CreateHullShape(body, &hullDef, hull);
         addExtras(hullDef);
         return;
@@ -172,39 +174,40 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
     b3CreateHullShape(body, &def, &box.base);
 }
 
-// The gibs on a dropped or thrown blade (QC vr_skewer.qc): a sphere each, solid with it, its mass in the body's (so its centre of mass
-// moves with them). One body rather than a joint per gib: they never move on the blade, and it is remade when one goes on or off.
+// The gibs on a dropped or thrown blade (QC vr_skewer.qc): a sphere each, solid with it, its mass in the body's (so its
+// centre of mass moves with them). One body rather than a joint per gib: they never move on the blade, and it is remade
+// when one goes on or off.
 void addSkeweredShapes(edict_t* ent, int num, b3BodyId body)
 {
     const auto& f = fields();
-    if(f.vr_skewer_w < 0 || f.vr_skewer_at < 0 || f.vr_skewer_mass < 0 || fieldFloatOr(ent, f.vr_skewer_gen, 0.f) <= 0.f)
+    if (f.vr_skewer_w < 0 || f.vr_skewer_at < 0 || f.vr_skewer_mass < 0 || fieldFloatOr(ent, f.vr_skewer_gen, 0.f) <= 0.f)
     {
         return;
     }
     const int self = EDICT_TO_PROG(ent);
-    for(int i = svs.maxclients + 1; i < qcvm->num_edicts; ++i)
+    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; ++i)
     {
         edict_t* g = EDICT_NUM(i);
-        if(g->free || fieldInt(g, f.vr_skewer_w) != self)
+        if (g->free || fieldInt(g, f.vr_skewer_w) != self)
         {
             continue;
         }
-        if(b3Body_GetShapeCount(body) >= maxBodyShapes) // (the shapes' lists hold that many: the gibs past it have none)
+        if (b3Body_GetShapeCount(body) >= maxBodyShapes) // (the shapes' lists hold that many: the gibs past it have none)
         {
             Con_DPrintf("box3d: a skewered gib on the thrown blade past its body's %d shapes: none for it\n", maxBodyShapes);
             break;
         }
         // (As QC's VR_Skewer_Radius; forward, right, up to the model's forward, left, up.)
-        const glm::vec3 size = vec(g->v.maxs) - vec(g->v.mins);
-        const float radius = za::max(2.f, (size.x + size.y + size.z) / 6.f) / world->m2u;
-        const glm::vec3 at = fieldVec(g, f.vr_skewer_at);
-        b3ShapeDef def = shapeDef(num, catProp, propMask | catReach);
+        const glm::vec3 size   = vec(g->v.maxs) - vec(g->v.mins);
+        const float     radius = za::max(2.f, (size.x + size.y + size.z) / 6.f) / world->m2u;
+        const glm::vec3 at     = fieldVec(g, f.vr_skewer_at);
+        b3ShapeDef      def    = shapeDef(num, catProp, propMask | catReach);
         def.density = za::max(fieldFloat(g, f.vr_skewer_mass), 1e-4f) / za::max(4.18879f * radius * radius * radius, 1e-9f);
-        def.baseMaterial.restitution = 0.f;
+        def.baseMaterial.restitution       = 0.f;
         def.baseMaterial.rollingResistance = 0.2f;
-        def.enableContactEvents = false;
-        def.enableHitEvents = false;
-        def.enablePreSolveEvents = true;
+        def.enableContactEvents            = false;
+        def.enableHitEvents                = false;
+        def.enablePreSolveEvents           = true;
         const b3Sphere sphere{world->toM(glm::vec3{at.x, -at.y, at.z}), radius};
         b3CreateSphereShape(body, &def, &sphere);
         Con_DPrintf("box3d: a skewered gib on the thrown blade: its body now %.2f kg\n", b3Body_GetMass(body));
@@ -220,17 +223,17 @@ void addSkeweredShapes(edict_t* ent, int num, b3BodyId body)
 [[nodiscard]] Kind kindOf(edict_t* ent, int num, const za::Vector<za::U8>& carried)
 {
     const int movetype = static_cast<int>(ent->v.movetype);
-    qmodel_t* model = modelOf(ent);
-    if(!model)
+    qmodel_t* model    = modelOf(ent);
+    if (!model)
     {
         return Kind::None;
     }
-    if(num < static_cast<int>(carried.size()) && carried[num])
+    if (num < static_cast<int>(carried.size()) && carried[num])
     {
         return Kind::Held;
     }
-    const int solid = static_cast<int>(ent->v.solid);
-    const bool tossed = movetype == MOVETYPE_TOSS || movetype == MOVETYPE_BOUNCE;
+    const int  solid     = static_cast<int>(ent->v.solid);
+    const bool tossed    = movetype == MOVETYPE_TOSS || movetype == MOVETYPE_BOUNCE;
     const bool pinnedAny = !toolRecords.pinned.empty();
     // A pickup hanging in the air or on a rack, not a rigid body until a hand knocks it loose: the map's pickups
     // (triggers), and those that become objects once taken (armour, weapons, keys: touchable, still).
@@ -241,31 +244,31 @@ void addSkeweredShapes(edict_t* ent, int num, b3BodyId body)
     // entities, the monsters, the decorations never need it; sv_perf_off 32768 reads it for every one, as before).
     const bool rigid = (tossed || pinnedAny || pickup || (static_cast<int>(sv_perf_off.value) & 32768)) && isRigid(ent);
     // Pinned by the toolgun (frozen, or in the physgun's beam): a kinematic body where its entity is, as a pickup hanging.
-    if(rigid && pinnedAny && toolPinned(num))
+    if (rigid && pinnedAny && toolPinned(num))
     {
         return model->type == mod_alias || model->type == mod_brush ? Kind::Fixture : Kind::None;
     }
-    if(rigid && tossed)
+    if (rigid && tossed)
     {
         return model->type == mod_alias || model->type == mod_brush ? Kind::Prop : Kind::None;
     }
-    if(!rigid && pickup)
+    if (!rigid && pickup)
     {
         return Kind::Fixture;
     }
-    if(wantsRagdoll(ent, num) || (corpseMode() != 0 && isCorpse(ent, num)))
+    if (wantsRagdoll(ent, num) || (corpseMode() != 0 && isCorpse(ent, num)))
     {
         return Kind::Corpse;
     }
-    if(num <= svs.maxclients)
+    if (num <= svs.maxclients)
     {
         return vr_box3d_player_push.value && solid != SOLID_NOT && ent->v.health > 0.f ? Kind::Player : Kind::None;
     }
-    if(solid == SOLID_BSP && model->type == mod_brush)
+    if (solid == SOLID_BSP && model->type == mod_brush)
     {
         return Kind::Mover;
     }
-    if(solid == SOLID_BBOX || solid == SOLID_SLIDEBOX)
+    if (solid == SOLID_BBOX || solid == SOLID_SLIDEBOX)
     {
         const glm::vec3 size = vec(ent->v.maxs) - vec(ent->v.mins);
         return size.x >= 2.f && size.y >= 2.f && size.z >= 2.f ? Kind::Actor : Kind::None; // (missiles have none)
@@ -275,7 +278,8 @@ void addSkeweredShapes(edict_t* ent, int num, b3BodyId body)
 [[nodiscard]] za::Array<float, 9> scaleFields(edict_t* ent)
 {
     const FieldOffsets& f = fields();
-    const glm::vec3 a = fieldVec(ent, f.model_scale), b = fieldVec(ent, f.model_scale_origin), c = fieldVec(ent, f.model_offset);
+    const glm::vec3     a = fieldVec(ent, f.model_scale), b = fieldVec(ent, f.model_scale_origin),
+                        c = fieldVec(ent, f.model_offset);
     return {a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z};
 }
 
@@ -288,16 +292,17 @@ namespace
 
 // What a prop's drawn box and Mass are made from besides its entity (localBox, massSetting): the weapon and prop
 // settings (their changes counted), the scales and offsets every weapon's drawing follows, Quake VR's protocol, and the
-// ragdolls' masses a monster's head weighs a share of (Mass -1: headPropMass; their sum). Its count goes up whenever any
-// of them changes (updateShapeGeneration, once a frame).
+// ragdolls' masses a monster's head weighs a share of (Mass -1: headPropMass; their sum). Its count goes up whenever
+// any of them changes (updateShapeGeneration, once a frame).
 struct ShapeInputs
 {
     unsigned weapons{0}, props{0};
-    bool quakevr{false};
-    float scales[8]{};
-    bool operator==(const ShapeInputs& o) const
+    bool     quakevr{false};
+    float    scales[8]{};
+    bool     operator==(const ShapeInputs& o) const
     {
-        return weapons == o.weapons && props == o.props && quakevr == o.quakevr && !ZA_MEMCMP(scales, o.scales, sizeof(scales));
+        return weapons == o.weapons && props == o.props && quakevr == o.quakevr &&
+               !ZA_MEMCMP(scales, o.scales, sizeof(scales));
     }
 };
 ShapeInputs shapeInputs;
@@ -305,7 +310,7 @@ ShapeInputs shapeInputs;
 [[nodiscard]] float headMassSum()
 {
     float sum = 0.f;
-    for(const RagdollClass& c : ragdollClasses)
+    for (const RagdollClass& c : ragdollClasses)
     {
         sum += c.head ? qvr::box3d::headPropMass(c.head) : 0.f;
     }
@@ -314,12 +319,18 @@ ShapeInputs shapeInputs;
 
 void updateShapeGeneration()
 {
-    const ShapeInputs now{weapons::settingsGeneration(), props::settingsGeneration(),
-        (cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR)),
-        {vr_world_scale.value, vr_gunmodelscale.value, vr_gunmodely.value, vr_leg_holster_model_scale.value,
-            vr_leg_holster_model_x_offset.value, vr_leg_holster_model_y_offset.value, vr_leg_holster_model_z_offset.value,
-            headMassSum()}};
-    if(!(now == shapeInputs))
+    const ShapeInputs now{weapons::settingsGeneration(),
+                          props::settingsGeneration(),
+                          (cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR)),
+                          {vr_world_scale.value,
+                           vr_gunmodelscale.value,
+                           vr_gunmodely.value,
+                           vr_leg_holster_model_scale.value,
+                           vr_leg_holster_model_x_offset.value,
+                           vr_leg_holster_model_y_offset.value,
+                           vr_leg_holster_model_z_offset.value,
+                           headMassSum()}};
+    if (!(now == shapeInputs))
     {
         shapeInputs = now;
         shapeGeneration++;
@@ -331,20 +342,20 @@ void updateShapeGeneration()
 void freeRetiredHulls()
 {
     za::Vector<World::RetiredHull>& retired = world->retiredHulls;
-    const za::SizeT before = retired.size();
-    for(za::SizeT i = 0; i < retired.size();)
+    const za::SizeT                 before  = retired.size();
+    for (za::SizeT i = 0; i < retired.size();)
     {
-        const World::RetiredHull& r = retired[i];
-        bool used = false;
-        for(const Slot& s : world->slots)
+        const World::RetiredHull& r    = retired[i];
+        bool                      used = false;
+        for (const Slot& s : world->slots)
         {
-            if(s.kind == Kind::Mover && s.model == r.model && s.modelRev == r.rev && B3_IS_NON_NULL(s.body))
+            if (s.kind == Kind::Mover && s.model == r.model && s.modelRev == r.rev && B3_IS_NON_NULL(s.body))
             {
                 used = true;
                 break;
             }
         }
-        if(used)
+        if (used)
         {
             i++;
             continue;
@@ -353,10 +364,11 @@ void freeRetiredHulls()
         retired[i] = retired.back();
         retired.popBack();
     }
-    if(vr_debug_box3d.value && retired.size() != before)
+    if (vr_debug_box3d.value && retired.size() != before)
     {
-        Con_Printf("box3d: %d retired hulls freed, %d kept\n", static_cast<int>(before - retired.size()),
-            static_cast<int>(retired.size()));
+        Con_Printf("box3d: %d retired hulls freed, %d kept\n",
+                   static_cast<int>(before - retired.size()),
+                   static_cast<int>(retired.size()));
     }
 }
 
@@ -368,106 +380,112 @@ constexpr za::SizeT propHullsMax = 1024;
 
 void trimPropHulls()
 {
-    if(world->propHulls.size() <= propHullsMax)
+    if (world->propHulls.size() <= propHullsMax)
     {
         return;
     }
     za::Vector<PropHullKey>& gone = scratch.propHullsGone;
     gone.clear();
-    for(auto& [key, hull] : world->propHulls)
+    for (auto& [key, hull] : world->propHulls)
     {
-        if(key.frame != -1)
+        if (key.frame != -1)
         {
             gone.pushBack(key);
-            if(hull)
+            if (hull)
             {
                 b3DestroyHull(hull);
             }
         }
     }
-    for(const PropHullKey& key : gone)
+    for (const PropHullKey& key : gone)
     {
         world->propHulls.erase(key);
     }
     hullBuilds.trimmed += static_cast<int>(gone.size());
-    if(vr_debug_box3d.value)
+    if (vr_debug_box3d.value)
     {
-        Con_Printf("box3d: %d prop hulls let go, %d kept\n", static_cast<int>(gone.size()),
-            static_cast<int>(world->propHulls.size()));
+        Con_Printf("box3d: %d prop hulls let go, %d kept\n",
+                   static_cast<int>(gone.size()),
+                   static_cast<int>(world->propHulls.size()));
     }
 }
 
 // Whether the body made for `s` no longer fits the entity (its model, frame, scale or box changed).
 [[nodiscard]] bool stale(edict_t* ent, Slot& s)
 {
-    switch(s.kind)
+    switch (s.kind)
     {
-    case Kind::Prop:
-    case Kind::Held:
-    case Kind::Fixture:
-    {
-        qmodel_t* model = modelOf(ent);
-        if(s.model != model || s.frame != static_cast<int>(ent->v.frame) || s.scale != scaleFields(ent))
+        case Kind::Prop:
+        case Kind::Held:
+        case Kind::Fixture:
         {
-            return true;
-        }
-        if(s.kind == Kind::Prop && s.mag != seatedMagazine(ent, model))
-        {
-            return true; // (its magazine taken out or put in: vr_reload_mag_collide)
-        }
-        if(s.kind == Kind::Prop && s.attach != fittedAttachment(ent, model))
-        {
-            return true; // (its bayonet put on or taken off)
-        }
-        if(s.skewerGen != fieldFloatOr(ent, fields().vr_skewer_gen, 0.f))
-        {
-            return true; // (a gib on it gone or come: addSkeweredShapes)
-        }
-        // The drawn box and the Mass: made from the settings (a weapon's box: weapons::modelTransform, the world
-        // scale, the gun model scale, each weapon's own), which can change while it lies there, and the entity's box
-        // and solidity (a model drawn as its box).
-        const glm::vec3 mins = vec(ent->v.mins), maxs = vec(ent->v.maxs);
-        const bool solid = isSolidProp(ent);
-        if(s.checkedGeneration == shapeGeneration && s.checkedMins == mins && s.checkedMaxs == maxs && s.checkedSolid == solid)
-        {
+            qmodel_t* model = modelOf(ent);
+            if (s.model != model || s.frame != static_cast<int>(ent->v.frame) || s.scale != scaleFields(ent))
+            {
+                return true;
+            }
+            if (s.kind == Kind::Prop && s.mag != seatedMagazine(ent, model))
+            {
+                return true; // (its magazine taken out or put in: vr_reload_mag_collide)
+            }
+            if (s.kind == Kind::Prop && s.attach != fittedAttachment(ent, model))
+            {
+                return true; // (its bayonet put on or taken off)
+            }
+            if (s.skewerGen != fieldFloatOr(ent, fields().vr_skewer_gen, 0.f))
+            {
+                return true; // (a gib on it gone or come: addSkeweredShapes)
+            }
+            // The drawn box and the Mass: made from the settings (a weapon's box: weapons::modelTransform, the world
+            // scale, the gun model scale, each weapon's own), which can change while it lies there, and the entity's
+            // box and solidity (a model drawn as its box).
+            const glm::vec3 mins = vec(ent->v.mins), maxs = vec(ent->v.maxs);
+            const bool      solid = isSolidProp(ent);
+            if (s.checkedGeneration == shapeGeneration && s.checkedMins == mins && s.checkedMaxs == maxs &&
+                s.checkedSolid == solid)
+            {
+                return false;
+            }
+            if (s.massSetting != massSetting(ent, model) || s.massScale != props::massScale(model))
+            {
+                return true;
+            }
+            glm::vec3 lo, hi;
+            localBox(ent, model, lo, hi);
+            if (glm::any(glm::greaterThan(glm::abs(lo - s.mins), glm::vec3{0.01f})) ||
+                glm::any(glm::greaterThan(glm::abs(hi - s.maxs), glm::vec3{0.01f})))
+            {
+                return true;
+            }
+            s.checkedGeneration = shapeGeneration;
+            s.checkedMins       = mins;
+            s.checkedMaxs       = maxs;
+            s.checkedSolid      = solid;
             return false;
         }
-        if(s.massSetting != massSetting(ent, model) || s.massScale != props::massScale(model))
+        case Kind::Mover:
+            return s.model != modelOf(ent) || s.modelRev != brushes::revision(s.model);
+        case Kind::Actor:
+            return s.model != modelOf(ent) || s.mins != vec(ent->v.mins) || s.maxs != vec(ent->v.maxs);
+        case Kind::Player:
+            return s.radius != playerRadius() || s.mins != vec(ent->v.mins) || s.maxs != vec(ent->v.maxs);
+        case Kind::Corpse:
         {
-            return true;
+            const int num = NUM_FOR_EDICT(ent);
+            if (s.ragdoll >= 0 || (wantsRagdoll(ent, num) && !roomRefused(num)))
+            {
+                // A ragdoll stays one while it is wanted (its frames, its box are its own); a corpse becomes one.
+                return s.ragdoll < 0 || s.model != modelOf(ent) || !wantsRagdoll(ent, num);
+            }
+            glm::vec3 lo, hi;
+            corpseBox(ent, lo, hi);
+            return s.model != modelOf(ent) || s.corpseMode != corpseMode() || s.corpseMask != corpseMask() ||
+                   s.mins != lo || s.maxs != hi || (s.corpseFitted && s.frame != static_cast<int>(ent->v.frame)) ||
+                   s.massSetting != vr_corpse_collide_mass.value ||
+                   s.corpseFriction != vr_corpse_collide_friction.value || s.corpseDynamic != corpsePushable(ent);
         }
-        glm::vec3 lo, hi;
-        localBox(ent, model, lo, hi);
-        if(glm::any(glm::greaterThan(glm::abs(lo - s.mins), glm::vec3{0.01f})) ||
-            glm::any(glm::greaterThan(glm::abs(hi - s.maxs), glm::vec3{0.01f})))
-        {
-            return true;
-        }
-        s.checkedGeneration = shapeGeneration;
-        s.checkedMins = mins;
-        s.checkedMaxs = maxs;
-        s.checkedSolid = solid;
-        return false;
-    }
-    case Kind::Mover: return s.model != modelOf(ent) || s.modelRev != brushes::revision(s.model);
-    case Kind::Actor: return s.model != modelOf(ent) || s.mins != vec(ent->v.mins) || s.maxs != vec(ent->v.maxs);
-    case Kind::Player: return s.radius != playerRadius() || s.mins != vec(ent->v.mins) || s.maxs != vec(ent->v.maxs);
-    case Kind::Corpse:
-    {
-        const int num = NUM_FOR_EDICT(ent);
-        if(s.ragdoll >= 0 || (wantsRagdoll(ent, num) && !roomRefused(num)))
-        {
-            // A ragdoll stays one while it is wanted (its frames, its box are its own); a corpse becomes one.
-            return s.ragdoll < 0 || s.model != modelOf(ent) || !wantsRagdoll(ent, num);
-        }
-        glm::vec3 lo, hi;
-        corpseBox(ent, lo, hi);
-        return s.model != modelOf(ent) || s.corpseMode != corpseMode() || s.corpseMask != corpseMask() || s.mins != lo ||
-               s.maxs != hi || (s.corpseFitted && s.frame != static_cast<int>(ent->v.frame)) ||
-               s.massSetting != vr_corpse_collide_mass.value || s.corpseFriction != vr_corpse_collide_friction.value ||
-               s.corpseDynamic != corpsePushable(ent);
-    }
-    default: return false;
+        default:
+            return false;
     }
 }
 
@@ -483,16 +501,16 @@ void trimPropHulls()
 // with their angles.
 [[nodiscard]] b3Quat rotationOf(edict_t* ent, const Slot& s)
 {
-    if(s.kind == Kind::Player || (s.kind == Kind::Actor && !s.hull) || (s.kind == Kind::Corpse && !s.corpseFitted))
+    if (s.kind == Kind::Player || (s.kind == Kind::Actor && !s.hull) || (s.kind == Kind::Corpse && !s.corpseFitted))
     {
         return b3Quat_identity;
     }
-    if(s.kind == Kind::Actor || s.kind == Kind::Corpse)
+    if (s.kind == Kind::Actor || s.kind == Kind::Corpse)
     {
         const float yaw[3] = {0.f, ent->v.angles[1], 0.f};
         return toB3(turnOf(yaw, s.brush));
     }
-    if(s.kind == Kind::Fixture && s.spins)
+    if (s.kind == Kind::Fixture && s.spins)
     {
         const float angles[3] = {ent->v.angles[0], spinYaw(), ent->v.angles[2]};
         return toB3(turnOf(angles, s.brush));
@@ -508,16 +526,16 @@ namespace
 [[nodiscard]] float floorDepth(edict_t* ent, b3BodyId body)
 {
     const b3WorldTransform xf = b3Body_GetTransform(body);
-    b3ShapeId shapes[maxBodyShapes];
-    const int n = b3Body_GetShapes(body, shapes, maxBodyShapes);
+    b3ShapeId              shapes[maxBodyShapes];
+    const int              n       = b3Body_GetShapes(body, shapes, maxBodyShapes);
     za::Vector<glm::vec3>& corners = scratch.corners;
     corners.clear();
     float lo = 1e9f, hi = -1e9f;
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
-        const b3HullData* hull = b3Shape_GetType(shapes[i]) == b3_hullShape ? b3Shape_GetHull(shapes[i]) : nullptr;
-        const b3Vec3* points = hull ? b3GetHullPoints(hull) : nullptr;
-        for(int k = 0; points && k < hull->vertexCount; k++)
+        const b3HullData* hull   = b3Shape_GetType(shapes[i]) == b3_hullShape ? b3Shape_GetHull(shapes[i]) : nullptr;
+        const b3Vec3*     points = hull ? b3GetHullPoints(hull) : nullptr;
+        for (int k = 0; points && k < hull->vertexCount; k++)
         {
             const glm::vec3 p = world->toU(b3Add(b3RotateVector(xf.q, points[k]), xf.p));
             corners.pushBack(p);
@@ -526,21 +544,21 @@ namespace
         }
     }
     const float middle = (lo + hi) * 0.5f;
-    float depth = 0.f;
-    for(const glm::vec3& c : corners)
+    float       depth  = 0.f;
+    for (const glm::vec3& c : corners)
     {
-        if(c.z > middle)
+        if (c.z > middle)
         {
             continue;
         }
         vec3_t at{c.x, c.y, c.z};
-        if(!SV_Move(at, vec3_origin, vec3_origin, at, MOVE_NOMONSTERS, ent).startsolid)
+        if (!SV_Move(at, vec3_origin, vec3_origin, at, MOVE_NOMONSTERS, ent).startsolid)
         {
             continue;
         }
-        vec3_t from{c.x, c.y, middle};
+        vec3_t        from{c.x, c.y, middle};
         const trace_t tr = SV_Move(from, vec3_origin, vec3_origin, at, MOVE_NOMONSTERS, ent);
-        if(!tr.startsolid && tr.fraction < 1.f && tr.plane.normal[2] > 0.7f)
+        if (!tr.startsolid && tr.fraction < 1.f && tr.plane.normal[2] > 0.7f)
         {
             depth = za::max(depth, tr.endpos[2] - c.z);
         }
@@ -555,19 +573,22 @@ namespace
 float liftOutOfFloor(edict_t* ent, Slot& s, const char* when)
 {
     const float depth = floorDepth(ent, s.body);
-    if(depth < 0.05f)
+    if (depth < 0.05f)
     {
         return 0.f;
     }
-    const float lift = za::min(depth + 0.05f, 64.f);
-    b3WorldTransform xf = b3Body_GetTransform(s.body);
+    const float      lift = za::min(depth + 0.05f, 64.f);
+    b3WorldTransform xf   = b3Body_GetTransform(s.body);
     xf.p.z += lift / world->m2u;
     b3Body_SetTransform(s.body, xf.p, xf.q);
     ent->v.origin[2] += lift;
     s.origin.z += lift;
     SV_LinkEdict(ent, false);
-    Con_DPrintf("box3d: %d %s %s %.2f units into the floor: lifted\n", NUM_FOR_EDICT(ent), PR_GetString(ent->v.classname), when,
-        depth);
+    Con_DPrintf("box3d: %d %s %s %.2f units into the floor: lifted\n",
+                NUM_FOR_EDICT(ent),
+                PR_GetString(ent->v.classname),
+                when,
+                depth);
     return lift;
 }
 
@@ -578,170 +599,175 @@ void solidBox(edict_t* ent, const Slot& s);
 void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
 {
     qmodel_t* model = modelOf(ent);
-    s.size = props::drawnSize(model);
-    s.kind = kind;
+    s.size          = props::drawnSize(model);
+    s.kind          = kind;
     markSlotActive(num);
-    s.flight = false;
-    s.flightAge = 0.f;
-    s.model = model;
-    s.modelRev = brushes::revision(model); // (a runtime brush's model is made again in place: vr_brushes.cpp)
-    s.hull = kind == Kind::Actor && model && model->type == mod_alias ? actorHull(ent, model) : nullptr;
-    s.frame = static_cast<int>(ent->v.frame);
-    s.scale = scaleFields(ent);
-    s.brush = model && model->type == mod_brush;
-    s.mag = kind == Kind::Prop ? seatedMagazine(ent, model) : nullptr;
-    s.attach = kind == Kind::Prop ? fittedAttachment(ent, model) : 0;
-    s.spins = kind == Kind::Fixture && model &&
-              ((model->flags & EF_ROTATE) || fieldFloatOr(ent, fields().vr_pickup_spin, 0.f) != 0.f); // (a weapon pickup drawn as its prop)
+    s.flight      = false;
+    s.flightAge   = 0.f;
+    s.model       = model;
+    s.modelRev    = brushes::revision(model); // (a runtime brush's model is made again in place: vr_brushes.cpp)
+    s.hull        = kind == Kind::Actor && model && model->type == mod_alias ? actorHull(ent, model) : nullptr;
+    s.frame       = static_cast<int>(ent->v.frame);
+    s.scale       = scaleFields(ent);
+    s.brush       = model && model->type == mod_brush;
+    s.mag         = kind == Kind::Prop ? seatedMagazine(ent, model) : nullptr;
+    s.attach      = kind == Kind::Prop ? fittedAttachment(ent, model) : 0;
+    s.spins       = kind == Kind::Fixture && model &&
+                    ((model->flags & EF_ROTATE) ||
+                     fieldFloatOr(ent, fields().vr_pickup_spin, 0.f) != 0.f); // (a weapon pickup drawn as its prop)
     s.massSetting = massSetting(ent, model);
-    s.skewerGen = fieldFloatOr(ent, fields().vr_skewer_gen, 0.f);
-    s.massScale = props::massScale(model);
-    s.soft = model && isSoft(ent, model);
-    s.chunk = isChunk(model);
-    s.gib = kind == Kind::Prop && isGibProp(ent, model);
-    s.sound = physsound::materialOf(ent, model);
-    s.origin = vec(ent->v.origin);
-    s.angles = vec(ent->v.angles);
-    s.born = qcvm->time;
-    if(kind == Kind::Prop)
+    s.skewerGen   = fieldFloatOr(ent, fields().vr_skewer_gen, 0.f);
+    s.massScale   = props::massScale(model);
+    s.soft        = model && isSoft(ent, model);
+    s.chunk       = isChunk(model);
+    s.gib         = kind == Kind::Prop && isGibProp(ent, model);
+    s.sound       = physsound::materialOf(ent, model);
+    s.origin      = vec(ent->v.origin);
+    s.angles      = vec(ent->v.angles);
+    s.born        = qcvm->time;
+    if (kind == Kind::Prop)
     {
         world->made.pushBack(num); // (noteThrows)
     }
-    if(kind == Kind::Corpse)
+    if (kind == Kind::Corpse)
     {
-        s.corpseMode = corpseMode();
-        s.corpseMask = corpseMask();
-        s.corpseFitted = s.corpseMode >= 3;
-        s.corpseDynamic = corpsePushable(ent);
-        s.massSetting = vr_corpse_collide_mass.value;
+        s.corpseMode     = corpseMode();
+        s.corpseMask     = corpseMask();
+        s.corpseFitted   = s.corpseMode >= 3;
+        s.corpseDynamic  = corpsePushable(ent);
+        s.massSetting    = vr_corpse_collide_mass.value;
         s.corpseFriction = vr_corpse_collide_friction.value;
     }
 
     b3BodyDef def = b3DefaultBodyDef();
-    def.userData = userOf(num);
-    def.position = world->toM(s.origin);
-    def.rotation = rotationOf(ent, s);
-    def.type = kind == Kind::Prop || (kind == Kind::Corpse && s.corpseDynamic) ? b3_dynamicBody : b3_kinematicBody;
-    if(kind == Kind::Corpse && s.corpseDynamic)
+    def.userData  = userOf(num);
+    def.position  = world->toM(s.origin);
+    def.rotation  = rotationOf(ent, s);
+    def.type      = kind == Kind::Prop || (kind == Kind::Corpse && s.corpseDynamic) ? b3_dynamicBody : b3_kinematicBody;
+    if (kind == Kind::Corpse && s.corpseDynamic)
     {
         // Lying as it lies (asleep until something meets it), upright: it slides and turns about its yaw (a box: not
         // even that, square to Quake's box), slowed as a heavy thing dragged.
         // (The yaw-only turn is a motion lock joint to the world's anchor, below: Box3D's motion locks became a joint
         // upstream, #236; a box's no turn at all is the body's fixed rotation.)
-        def.isAwake = false;
-        def.fixedRotation = !s.corpseFitted;
-        def.linearDamping = 0.5f;
+        def.isAwake        = false;
+        def.fixedRotation  = !s.corpseFitted;
+        def.linearDamping  = 0.5f;
         def.angularDamping = 2.f;
     }
 
-    if(kind == Kind::Prop)
+    if (kind == Kind::Prop)
     {
         const bool resting = hasFlag(ent, FL_ONGROUND) && glm::length(vec(ent->v.velocity)) <= 1.f;
-        def.isAwake = !resting || resized;
-        s.gravityScale = gravityScaleOf(ent);
-        def.gravityScale = s.gravityScale;
+        def.isAwake        = !resting || resized;
+        s.gravityScale     = gravityScaleOf(ent);
+        def.gravityScale   = s.gravityScale;
         def.angularDamping = za::max(vr_throw_spin_drag.value, 0.f);
-        if(fields().vr_prop_mass >= 0 && fieldFloat(ent, fields().vr_prop_mass) > 0.f)
+        if (fields().vr_prop_mass >= 0 && fieldFloat(ent, fields().vr_prop_mass) > 0.f)
         {
             def.sleepThreshold = smallPropSleepThreshold; // a small gib: asleep sooner (they come by the dozen)
         }
-        if(vr_box3d_gib_sleep.value > 0.f && isGibProp(ent, model)) // questspikes3: gore and debris sooner still (Standalone)
+        if (vr_box3d_gib_sleep.value > 0.f &&
+            isGibProp(ent, model)) // questspikes3: gore and debris sooner still (Standalone)
         {
             def.sleepThreshold = za::max(def.sleepThreshold, vr_box3d_gib_sleep.value);
         }
     }
-    s.body = b3CreateBody(world->id, &def);
+    s.body   = b3CreateBody(world->id, &def);
     s.madeAt = static_cast<float>(qcvm->time);
-    if(kind == Kind::Corpse && s.corpseDynamic && s.corpseFitted && B3_IS_NON_NULL(world->anchor))
+    if (kind == Kind::Corpse && s.corpseDynamic && s.corpseFitted && B3_IS_NON_NULL(world->anchor))
     {
         // Upright: its z axis kept on the world's (the body is made turned about z alone: rotationOf). The joint goes
         // with the body (b3DestroyBody destroys its joints).
         b3MotionLockJointDef lock = b3DefaultMotionLockJointDef();
-        lock.base.bodyIdA = world->anchor;
-        lock.base.bodyIdB = s.body;
-        lock.base.localFrameA = b3Transform{def.position, b3Quat_identity};
-        lock.base.localFrameB = b3Transform{b3Vec3_zero, b3Conjugate(def.rotation)};
-        lock.lockAngularXY = true;
+        lock.base.bodyIdA         = world->anchor;
+        lock.base.bodyIdB         = s.body;
+        lock.base.localFrameA     = b3Transform{def.position, b3Quat_identity};
+        lock.base.localFrameB     = b3Transform{b3Vec3_zero, b3Conjugate(def.rotation)};
+        lock.lockAngularXY        = true;
         b3CreateMotionLockJoint(world->id, &lock);
     }
 
-    switch(kind)
+    switch (kind)
     {
-    case Kind::Prop:
-    case Kind::Held:
-    {
-        glm::vec3 lo, hi;
-        localBox(ent, model, lo, hi);
-        s.mins = lo;
-        s.maxs = hi;
-        addPropShapes(ent, num, model, lo, hi, s.body, kind == Kind::Held);
-        if(kind == Kind::Prop)
+        case Kind::Prop:
+        case Kind::Held:
         {
-            addSkeweredShapes(ent, num, s.body);
-        }
-        break;
-    }
-    case Kind::Mover:
-    {
-        const b3ShapeDef def2 = shapeDef(num, catMover, catProp | catCorpse);
-        for(b3HullData* hull : moverHulls(model))
-        {
-            b3CreateHullShape(s.body, &def2, hull);
-        }
-        break;
-    }
-    case Kind::Actor:
-    {
-        s.mins = vec(ent->v.mins);
-        s.maxs = vec(ent->v.maxs);
-        const b3ShapeDef def2 = shapeDef(num, catActor, catProp);
-        if(s.hull)
-        {
-            b3CreateHullShape(s.body, &def2, s.hull);
+            glm::vec3 lo, hi;
+            localBox(ent, model, lo, hi);
+            s.mins = lo;
+            s.maxs = hi;
+            addPropShapes(ent, num, model, lo, hi, s.body, kind == Kind::Held);
+            if (kind == Kind::Prop)
+            {
+                addSkeweredShapes(ent, num, s.body);
+            }
             break;
         }
-        const glm::vec3 half = (s.maxs - s.mins) * 0.5f / world->m2u;
-        const b3BoxHull box = b3MakeOffsetBoxHull(half.x, half.y, half.z, world->toM((s.mins + s.maxs) * 0.5f));
-        b3CreateHullShape(s.body, &def2, &box.base);
-        break;
-    }
-    case Kind::Corpse: addCorpseShapes(ent, num, model, s); break;
-    case Kind::Fixture:
-    {
-        glm::vec3 lo, hi;
-        localBox(ent, model, lo, hi);
-        s.mins = lo;
-        s.maxs = hi;
-        const b3ShapeDef def2 = shapeDef(num, catFixture, catProp);
-        if(b3HullData* hull = propHull(ent, model, lo, hi))
+        case Kind::Mover:
         {
-            b3CreateHullShape(s.body, &def2, hull);
+            const b3ShapeDef def2 = shapeDef(num, catMover, catProp | catCorpse);
+            for (b3HullData* hull : moverHulls(model))
+            {
+                b3CreateHullShape(s.body, &def2, hull);
+            }
             break;
         }
-        const glm::vec3 half = (hi - lo) * 0.5f / world->m2u;
-        const b3BoxHull box = b3MakeOffsetBoxHull(half.x, half.y, half.z, world->toM((lo + hi) * 0.5f));
-        b3CreateHullShape(s.body, &def2, &box.base);
-        break;
-    }
-    case Kind::Player:
-    {
-        s.mins = vec(ent->v.mins);
-        s.maxs = vec(ent->v.maxs);
-        s.radius = playerRadius();
-        const float r = s.radius;
-        const float bottom = s.mins.z / world->m2u + r, top = za::max(s.maxs.z / world->m2u - r, bottom + 0.01f);
-        const b3Capsule capsule{b3Vec3{0.f, 0.f, bottom}, b3Vec3{0.f, 0.f, top}, r};
-        b3ShapeDef def2 = shapeDef(num, catPlayer, catProp);
-        def2.enablePreSolveEvents = true; // (preSolve: not what it stands on, standOn)
-        b3CreateCapsuleShape(s.body, &def2, &capsule);
-        break;
-    }
-    default: break;
+        case Kind::Actor:
+        {
+            s.mins                = vec(ent->v.mins);
+            s.maxs                = vec(ent->v.maxs);
+            const b3ShapeDef def2 = shapeDef(num, catActor, catProp);
+            if (s.hull)
+            {
+                b3CreateHullShape(s.body, &def2, s.hull);
+                break;
+            }
+            const glm::vec3 half = (s.maxs - s.mins) * 0.5f / world->m2u;
+            const b3BoxHull box  = b3MakeOffsetBoxHull(half.x, half.y, half.z, world->toM((s.mins + s.maxs) * 0.5f));
+            b3CreateHullShape(s.body, &def2, &box.base);
+            break;
+        }
+        case Kind::Corpse:
+            addCorpseShapes(ent, num, model, s);
+            break;
+        case Kind::Fixture:
+        {
+            glm::vec3 lo, hi;
+            localBox(ent, model, lo, hi);
+            s.mins                = lo;
+            s.maxs                = hi;
+            const b3ShapeDef def2 = shapeDef(num, catFixture, catProp);
+            if (b3HullData* hull = propHull(ent, model, lo, hi))
+            {
+                b3CreateHullShape(s.body, &def2, hull);
+                break;
+            }
+            const glm::vec3 half = (hi - lo) * 0.5f / world->m2u;
+            const b3BoxHull box  = b3MakeOffsetBoxHull(half.x, half.y, half.z, world->toM((lo + hi) * 0.5f));
+            b3CreateHullShape(s.body, &def2, &box.base);
+            break;
+        }
+        case Kind::Player:
+        {
+            s.mins             = vec(ent->v.mins);
+            s.maxs             = vec(ent->v.maxs);
+            s.radius           = playerRadius();
+            const float r      = s.radius;
+            const float bottom = s.mins.z / world->m2u + r, top = za::max(s.maxs.z / world->m2u - r, bottom + 0.01f);
+            const b3Capsule capsule{b3Vec3{0.f, 0.f, bottom}, b3Vec3{0.f, 0.f, top}, r};
+            b3ShapeDef      def2      = shapeDef(num, catPlayer, catProp);
+            def2.enablePreSolveEvents = true; // (preSolve: not what it stands on, standOn)
+            b3CreateCapsuleShape(s.body, &def2, &capsule);
+            break;
+        }
+        default:
+            break;
     }
 
-    if(kind == Kind::Prop)
+    if (kind == Kind::Prop)
     {
-        if(resized && static_cast<int>(ent->v.solid) == SOLID_BBOX)
+        if (resized && static_cast<int>(ent->v.solid) == SOLID_BBOX)
         {
             solidBox(ent, s); // (its Quake box at its new size now, not when it next moves)
             SV_LinkEdict(ent, false);
@@ -750,28 +776,33 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
 
         // Asleep in water deeper than it floats (a map's item under water, a saved game's): it rises (as the old
         // solver's asleep bodies are "lifted").
-        if(def.isAwake == false && sv_gravity.value > 0.f)
+        if (def.isAwake == false && sv_gravity.value > 0.f)
         {
-            const b3AABB box = b3Body_ComputeAABB(s.body);
-            const float part = submerged(world->toU(b3Body_GetWorldCenter(s.body)), box.lowerBound.z * world->m2u, box.upperBound.z * world->m2u);
-            if(waterDensity(ent) * part > 1.02f)
+            const b3AABB box  = b3Body_ComputeAABB(s.body);
+            const float  part = submerged(world->toU(b3Body_GetWorldCenter(s.body)),
+                                          box.lowerBound.z * world->m2u,
+                                          box.upperBound.z * world->m2u);
+            if (waterDensity(ent) * part > 1.02f)
             {
                 b3Body_SetAwake(s.body, true);
             }
         }
-        s.asleep = !b3Body_IsAwake(s.body);
+        s.asleep   = !b3Body_IsAwake(s.body);
         s.velocity = vec(ent->v.velocity);
-        s.spin = fieldVec(ent, fields().vr_spin);
-        if(!s.asleep)
+        s.spin     = fieldVec(ent, fields().vr_spin);
+        if (!s.asleep)
         {
             b3Body_SetLinearVelocity(s.body, world->toM(s.velocity));
             b3Body_SetAngularVelocity(s.body, b3v(s.spin));
         }
     }
-    if(vr_debug_box3d.value)
+    if (vr_debug_box3d.value)
     {
-        Con_Printf("box3d: %d %s: a %s body%s\n", num, PR_GetString(ent->v.classname), kindName(kind),
-            kind == Kind::Prop ? (s.asleep ? ", asleep" : ", awake") : "");
+        Con_Printf("box3d: %d %s: a %s body%s\n",
+                   num,
+                   PR_GetString(ent->v.classname),
+                   kindName(kind),
+                   kind == Kind::Prop ? (s.asleep ? ", asleep" : ", awake") : "");
     }
 }
 
@@ -782,14 +813,14 @@ void follow(edict_t* ent, Slot& s, float dt)
     // (A carried prop: held back with its hand, pressed into a prop with nowhere to go: notePress.)
     const glm::vec3 origin = vec(ent->v.origin) + (s.kind == Kind::Held ? heldPress(NUM_FOR_EDICT(ent)) : glm::vec3{0.f});
     const glm::vec3 angles = vec(ent->v.angles);
-    const bool moved = origin != s.origin || angles != s.angles || s.spins;
-    if(!moved && !b3Body_IsAwake(s.body))
+    const bool      moved  = origin != s.origin || angles != s.angles || s.spins;
+    if (!moved && !b3Body_IsAwake(s.body))
     {
         return;
     }
-    const b3Quat rot = rotationOf(ent, s);
-    const float distance = glm::distance(origin, s.origin);
-    if(distance > 64.f)
+    const b3Quat rot      = rotationOf(ent, s);
+    const float  distance = glm::distance(origin, s.origin);
+    if (distance > 64.f)
     {
         b3Body_SetTransform(s.body, world->toM(origin), rot);
         b3Body_SetLinearVelocity(s.body, b3Vec3_zero);
@@ -802,13 +833,14 @@ void follow(edict_t* ent, Slot& s, float dt)
         // than kicked ahead at a run's speed (Quake's 320 units a second is 8 m/s). Props don't stop players (they
         // are not solid in Quake's movement): walking into a stack pushes through it, not into a wall of boxes.
         // A monster's likewise (vr_box3d_monster_push_speed): its steps are a frame's jumps of 8-30 units (a dog's run,
-        // a grunt's walk), a body tens of metres a second fast for that step: walking into a crate it kicked it at that,
-        // and the crate broke and flung into it (NOTES.md e1m1_2026-10-01_02-45-57, 02-50-44).
+        // a grunt's walk), a body tens of metres a second fast for that step: walking into a crate it kicked it at
+        // that, and the crate broke and flung into it (NOTES.md e1m1_2026-10-01_02-45-57, 02-50-44).
         const float pushSpeed = s.kind == Kind::Player ? za::max(vr_box3d_player_push_speed.value, 0.1f)
-                              : s.kind == Kind::Actor && vr_box3d_monster_push_speed.value > 0.f ? vr_box3d_monster_push_speed.value
-                                                                                                  : 0.f;
-        const float most = pushSpeed * world->m2u * dt;
-        if(pushSpeed > 0.f && distance > most)
+                                : s.kind == Kind::Actor && vr_box3d_monster_push_speed.value > 0.f
+                                    ? vr_box3d_monster_push_speed.value
+                                    : 0.f;
+        const float most      = pushSpeed * world->m2u * dt;
+        if (pushSpeed > 0.f && distance > most)
         {
             const glm::vec3 from = origin - (origin - s.origin) * (most / distance);
             b3Body_SetTransform(s.body, world->toM(from), rot);
@@ -825,21 +857,21 @@ void feedProp(edict_t* ent, Slot& s)
 {
     const glm::vec3 origin = vec(ent->v.origin), angles = vec(ent->v.angles);
     const glm::vec3 velocity = vec(ent->v.velocity), spin = fieldVec(ent, fields().vr_spin);
-    bool wake = false;
-    if(origin != s.origin || angles != s.angles)
+    bool            wake = false;
+    if (origin != s.origin || angles != s.angles)
     {
         b3Body_SetTransform(s.body, world->toM(origin), toB3(turnOf(ent->v.angles, s.brush)));
         wake = true;
-        if(vr_debug_box3d.value)
+        if (vr_debug_box3d.value)
         {
             Con_Printf("box3d: %d moved by QC to %.1f %.1f %.1f\n", NUM_FOR_EDICT(ent), origin.x, origin.y, origin.z);
         }
     }
-    if(velocity != s.velocity || spin != s.spin)
+    if (velocity != s.velocity || spin != s.spin)
     {
-        glm::vec3 v = velocity;
+        glm::vec3   v     = velocity;
         const float speed = glm::length(v);
-        if(speed > sv_maxvelocity.value && speed > 0.f)
+        if (speed > sv_maxvelocity.value && speed > 0.f)
         {
             v *= sv_maxvelocity.value / speed;
         }
@@ -847,30 +879,30 @@ void feedProp(edict_t* ent, Slot& s)
         b3Body_SetLinearVelocity(s.body, world->toM(v));
         b3Body_SetAngularVelocity(s.body, b3v(spin));
         wake = true;
-        if(vr_debug_box3d.value)
+        if (vr_debug_box3d.value)
         {
             Con_Printf("box3d: %d pushed by QC: %.0f u/s, spin %.1f\n", NUM_FOR_EDICT(ent), glm::length(v), glm::length(spin));
         }
     }
-    if(s.asleep && !hasFlag(ent, FL_ONGROUND))
+    if (s.asleep && !hasFlag(ent, FL_ONGROUND))
     {
         wake = true; // QC took it off the ground
     }
-    if(wake)
+    if (wake)
     {
         b3Body_SetAwake(s.body, true);
         s.asleep = false;
     }
     const float g = gravityScaleOf(ent);
-    if(g != s.gravityScale)
+    if (g != s.gravityScale)
     {
         b3Body_SetGravityScale(s.body, g);
         s.gravityScale = g;
     }
-    s.origin = origin;
-    s.angles = angles;
+    s.origin   = origin;
+    s.angles   = angles;
     s.velocity = velocity;
-    s.spin = spin;
+    s.spin     = spin;
 }
 
 namespace
@@ -883,43 +915,45 @@ namespace
 // built as its body is made.
 void prebuildPropHulls(const za::Vector<za::U8>& carried)
 {
-    if(!jobs::pool() || !jobs::parallel())
+    if (!jobs::pool() || !jobs::parallel())
     {
         return;
     }
     // (only an edict with a model can have one: the edict index's, as syncEntities)
     const bool walk = VR_EdictIndex_NextModel(0) < 0;
-    for(int num = walk ? svs.maxclients + 1 : VR_EdictIndex_NextModel(svs.maxclients); num > 0 && num < qcvm->num_edicts;
-        num = walk ? num + 1 : VR_EdictIndex_NextModel(num))
+    for (int num = walk ? svs.maxclients + 1 : VR_EdictIndex_NextModel(svs.maxclients); num > 0 && num < qcvm->num_edicts;
+         num = walk ? num + 1 : VR_EdictIndex_NextModel(num))
     {
         edict_t* ent = EDICT_NUM(num);
-        if(ent->free || (num < static_cast<int>(world->slots.size()) && world->slots[num].kind != Kind::None) ||
-           (num < static_cast<int>(carried.size()) && carried[num]))
+        if (ent->free || (num < static_cast<int>(world->slots.size()) && world->slots[num].kind != Kind::None) ||
+            (num < static_cast<int>(carried.size()) && carried[num]))
         {
             continue;
         }
-        qmodel_t* model = modelOf(ent);
+        qmodel_t* model    = modelOf(ent);
         const int movetype = static_cast<int>(ent->v.movetype);
-        if(!model || (model->type != mod_alias && model->type != mod_brush) || isChunk(model) || !isRigid(ent) ||
-           (movetype != MOVETYPE_TOSS && movetype != MOVETYPE_BOUNCE) || (!toolRecords.pinned.empty() && toolPinned(num)))
+        if (!model || (model->type != mod_alias && model->type != mod_brush) || isChunk(model) || !isRigid(ent) ||
+            (movetype != MOVETYPE_TOSS && movetype != MOVETYPE_BOUNCE) || (!toolRecords.pinned.empty() && toolPinned(num)))
         {
             continue;
         }
         glm::vec3 lo, hi;
         localBox(ent, model, lo, hi);
         const PropHullKey key{model, static_cast<int>(ent->v.frame), {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
-        if(world->propHulls.contains(key) || world->pendingHulls.contains(key))
+        if (world->propHulls.contains(key) || world->pendingHulls.contains(key))
         {
             continue;
         }
         za::Vector<b3Vec3> points;
-        if(!propHullPoints(ent, points))
+        if (!propHullPoints(ent, points))
         {
             continue;
         }
-        const int budget = isWeaponLike(ent) ? 32 : 16;
-        const float m2u = world->m2u;
-        world->pendingHulls.emplace(key, jobs::async([points = ZA_MOVE(points), budget, m2u]() mutable {
+        const int   budget = isWeaponLike(ent) ? 32 : 16;
+        const float m2u    = world->m2u;
+        world->pendingHulls.emplace(key,
+                                    jobs::async([points = ZA_MOVE(points), budget, m2u]() mutable
+        {
             QVR_TRACY_SCOPE(tracyScope, "prop hull ahead");
             return propHullOf(points, budget, m2u);
         }));
@@ -931,10 +965,10 @@ void prebuildPropHulls(const za::Vector<za::U8>& carried)
 // The hulls built ahead whose bodies weren't made after all (another kind this frame): kept for their key.
 void keepPendingHulls()
 {
-    for(auto& [key, job] : world->pendingHulls)
+    for (auto& [key, job] : world->pendingHulls)
     {
         b3HullData* hull = job.get();
-        if(!world->propHulls.emplace(key, hull).second && hull)
+        if (!world->propHulls.emplace(key, hull).second && hull)
         {
             b3DestroyHull(hull);
         }
@@ -950,20 +984,20 @@ constexpr double poleStillToStatic = 1.0;     // s: a moving pole's kinematic bo
 void makePoleBody(World::PoleBody& p, const climbrope::PoleLine& l, bool moving)
 {
     b3BodyDef def = b3DefaultBodyDef();
-    def.userData = userOf(0);
-    def.position = world->toM(l.a);
-    def.rotation = b3Quat_identity;
-    def.type = moving ? b3_kinematicBody : b3_staticBody; // (static: a fast prop's continuous collision meets it)
-    p.body = b3CreateBody(world->id, &def);
+    def.userData  = userOf(0);
+    def.position  = world->toM(l.a);
+    def.rotation  = b3Quat_identity;
+    def.type      = moving ? b3_kinematicBody : b3_staticBody; // (static: a fast prop's continuous collision meets it)
+    p.body        = b3CreateBody(world->id, &def);
     const b3ShapeDef shape = shapeDef(0, catWorld, catProp | catCorpse); // (as the world's: the props and corpses only)
-    b3Capsule capsule{};
+    b3Capsule        capsule{};
     capsule.center1 = b3Vec3_zero;
     capsule.center2 = world->toM(l.b - l.a);
-    capsule.radius = za::max(l.radius, 0.25f) / world->m2u;
-    p.shape = b3CreateCapsuleShape(p.body, &shape, &capsule);
-    p.a = l.a;
-    p.b = l.b;
-    p.radius = l.radius;
+    capsule.radius  = za::max(l.radius, 0.25f) / world->m2u;
+    p.shape         = b3CreateCapsuleShape(p.body, &shape, &capsule);
+    p.a             = l.a;
+    p.b             = l.b;
+    p.radius        = l.radius;
 }
 } // namespace
 
@@ -974,60 +1008,67 @@ void makePoleBody(World::PoleBody& p, const climbrope::PoleLine& l, bool moving)
 void syncPoles(float dt)
 {
     climbrope::poleLines(poleLinesNow);
-    for(World::PoleBody& p : world->poles)
+    for (World::PoleBody& p : world->poles)
     {
         p.seen = false;
     }
-    for(const climbrope::PoleLine& l : poleLinesNow)
+    for (const climbrope::PoleLine& l : poleLinesNow)
     {
         World::PoleBody* found = nullptr;
-        for(World::PoleBody& p : world->poles)
+        for (World::PoleBody& p : world->poles)
         {
             found = p.ent == l.ent ? &p : found;
         }
-        if(!found)
+        if (!found)
         {
             world->poles.pushBack(World::PoleBody{});
-            found = &world->poles.back();
+            found      = &world->poles.back();
             found->ent = l.ent;
             makePoleBody(*found, l, false);
-            if(vr_debug_box3d.value)
+            if (vr_debug_box3d.value)
             {
-                Con_Printf("box3d: pole %d's body: %.1f %.1f %.1f to %.1f %.1f %.1f, radius %.1f\n", l.ent, l.a.x, l.a.y, l.a.z, l.b.x,
-                    l.b.y, l.b.z, l.radius);
+                Con_Printf("box3d: pole %d's body: %.1f %.1f %.1f to %.1f %.1f %.1f, radius %.1f\n",
+                           l.ent,
+                           l.a.x,
+                           l.a.y,
+                           l.a.z,
+                           l.b.x,
+                           l.b.y,
+                           l.b.z,
+                           l.radius);
             }
         }
-        World::PoleBody& p = *found;
-        p.seen = true;
-        const bool same = glm::distance(l.b - l.a, p.b - p.a) < 0.05f && za::abs(l.radius - p.radius) < 0.01f;
-        const bool moved = glm::distance(l.a, p.a) >= 0.01f;
+        World::PoleBody& p   = *found;
+        p.seen               = true;
+        const bool same      = glm::distance(l.b - l.a, p.b - p.a) < 0.05f && za::abs(l.radius - p.radius) < 0.01f;
+        const bool moved     = glm::distance(l.a, p.a) >= 0.01f;
         const bool kinematic = b3Body_GetType(p.body) == b3_kinematicBody;
-        if(!same || (moved && !kinematic))
+        if (!same || (moved && !kinematic))
         {
             b3DestroyBody(p.body);
             makePoleBody(p, l, moved || kinematic);
             p.stillSince = qcvm->time;
             continue;
         }
-        if(kinematic)
+        if (kinematic)
         {
             b3Body_SetTargetTransform(p.body, b3WorldTransform{world->toM(l.a), b3Quat_identity}, dt, true);
             p.a = l.a;
             p.b = l.b;
-            if(moved)
+            if (moved)
             {
                 p.stillSince = qcvm->time;
             }
-            else if(qcvm->time - p.stillSince >= poleStillToStatic)
+            else if (qcvm->time - p.stillSince >= poleStillToStatic)
             {
                 b3DestroyBody(p.body);
                 makePoleBody(p, l, false);
             }
         }
     }
-    for(za::SizeT i = 0; i < world->poles.size();)
+    for (za::SizeT i = 0; i < world->poles.size();)
     {
-        if(world->poles[i].seen)
+        if (world->poles[i].seen)
         {
             i++;
             continue;
@@ -1044,7 +1085,7 @@ void syncPoles(float dt)
 [[nodiscard]] int nextSynced(int num)
 {
     const int model = VR_EdictIndex_NextModel(num);
-    if(model < 0)
+    if (model < 0)
     {
         return num + 1;
     }
@@ -1055,7 +1096,7 @@ void syncPoles(float dt)
 // The slots grown as the walk of every edict up to `num` grows them (slotOf's 64 at a time from the first it lacks).
 void growSlotsTo(int num)
 {
-    while(static_cast<int>(world->slots.size()) <= num)
+    while (static_cast<int>(world->slots.size()) <= num)
     {
         (void)slotOf(static_cast<int>(world->slots.size()));
     }
@@ -1064,25 +1105,25 @@ void growSlotsTo(int num)
 // The entities, every server frame in edict order: each one's body made, moved, fed or destroyed.
 void syncEntities(float dt)
 {
-    const FieldOffsets& f = fields();
+    const FieldOffsets& f       = fields();
     za::Vector<za::U8>& carried = scratch.carried;
     carried.clear();
     carried.resize(static_cast<za::SizeT>(qcvm->num_edicts), 0);
-    for(int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)
+    for (int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)
     {
         edict_t* player = EDICT_NUM(i);
-        if(player->free)
+        if (player->free)
         {
             continue;
         }
-        for(const int ofs : {f.mainhand_held, f.offhand_held})
+        for (const int ofs : {f.mainhand_held, f.offhand_held})
         {
             const int held = ofs >= 0 ? fieldInt(player, ofs) : 0;
-            if(held > 0)
+            if (held > 0)
             {
                 const int n = NUM_FOR_EDICT(PROG_TO_EDICT(held));
-                if(n > svs.maxclients && n < qcvm->num_edicts &&
-                   !(n < static_cast<int>(world->slots.size()) && world->slots[n].ragdoll >= 0)) // (a limb held: grabs)
+                if (n > svs.maxclients && n < qcvm->num_edicts &&
+                    !(n < static_cast<int>(world->slots.size()) && world->slots[n].ragdoll >= 0)) // (a limb held: grabs)
                 {
                     carried[n] = 1;
                 }
@@ -1091,7 +1132,7 @@ void syncEntities(float dt)
     }
 
     updateShapeGeneration();
-    if(!world->retiredHulls.empty())
+    if (!world->retiredHulls.empty())
     {
         freeRetiredHulls();
     }
@@ -1099,21 +1140,21 @@ void syncEntities(float dt)
     watchCorpses();
     settleCorpses();
     joinHeldGuns(nullptr, false); // (the guns cut on the pool since: added once done)
-    if(const int loadout = heldLoadout(); !world->gunsPrepared || loadout != world->gunsLoadout)
+    if (const int loadout = heldLoadout(); !world->gunsPrepared || loadout != world->gunsLoadout)
     {
         // (The player's hands and holsters are filled as it enters the map, after this first frame: made again then.)
         world->gunsPrepared = true;
-        world->gunsLoadout = loadout;
+        world->gunsLoadout  = loadout;
         prepareHeldGuns();
     }
-    if(vr_ragdoll.value >= 1.f && !world->ragdollsWarmed)
+    if (vr_ragdoll.value >= 1.f && !world->ragdollsWarmed)
     {
         // The rigs made now (tens of milliseconds each, as the map starts), not as the first grunt dies.
         world->ragdollsWarmed = true;
         za::Vector<qmodel_t*> rigged;
-        for(int i = 1; i < MAX_MODELS && sv.models[i]; i++)
+        for (int i = 1; i < MAX_MODELS && sv.models[i]; i++)
         {
-            if(ragdoll::eligible(sv.models[i]))
+            if (ragdoll::eligible(sv.models[i]))
             {
                 rigged.pushBack(sv.models[i]);
             }
@@ -1121,8 +1162,9 @@ void syncEntities(float dt)
         const double w0 = Sys_DoubleTime();
         ragdoll::warmRigs(rigged.data(), static_cast<int>(rigged.size()));
         VR_TimeAdd("ragdoll: the map's rigs (warmRigs)", Sys_DoubleTime() - w0); // load timing (vr_startup_times)
-        Con_DPrintf("ragdoll: the map's rigs (%d models) ready in %.1f ms\n", static_cast<int>(rigged.size()),
-            (Sys_DoubleTime() - w0) * 1000.0);
+        Con_DPrintf("ragdoll: the map's rigs (%d models) ready in %.1f ms\n",
+                    static_cast<int>(rigged.size()),
+                    (Sys_DoubleTime() - w0) * 1000.0);
     }
     // The corpses refused a ragdoll once (a full pool) are forgotten once they are something else.
     za::vectorEraseIf(world->roomRefused, [](int n) {
@@ -1134,25 +1176,28 @@ void syncEntities(float dt)
     }
     // New ragdolls this frame (vr_ragdoll_per_frame): the queue's oldest first, then this frame's deaths in edict order;
     // the rest queued (no body meanwhile: their death frames play), the oldest the next frame's first. Knockdowns at once.
-    za::vectorEraseIf(world->ragdollQueue, [](int n) {
+    za::vectorEraseIf(world->ragdollQueue,
+                      [](int n)
+    {
         return n >= qcvm->num_edicts || EDICT_NUM(n)->free || slotOf(n).ragdoll >= 0 || roomRefused(n) ||
                !wantsRagdoll(EDICT_NUM(n), n);
     });
-    const int ragdollsMost = static_cast<int>(vr_ragdoll_per_frame.value);
-    const int queuedTurn = za::min(ragdollsMost, static_cast<int>(world->ragdollQueue.size()));
-    int newMade = 0;
-    const auto ragdollTurn = [&](edict_t* ent, int num) {
-        if(ragdollsMost < 1 || knockedDown(ent))
+    const int  ragdollsMost = static_cast<int>(vr_ragdoll_per_frame.value);
+    const int  queuedTurn   = za::min(ragdollsMost, static_cast<int>(world->ragdollQueue.size()));
+    int        newMade      = 0;
+    const auto ragdollTurn  = [&](edict_t* ent, int num)
+    {
+        if (ragdollsMost < 1 || knockedDown(ent))
         {
             return true;
         }
-        const auto q = world->ragdollQueue.begin();
+        const auto q  = world->ragdollQueue.begin();
         const auto at = za::find(q, world->ragdollQueue.end(), num);
-        if(at != world->ragdollQueue.end())
+        if (at != world->ragdollQueue.end())
         {
             return static_cast<int>(at - q) < queuedTurn;
         }
-        if(newMade < ragdollsMost - queuedTurn)
+        if (newMade < ragdollsMost - queuedTurn)
         {
             ++newMade;
             return true;
@@ -1162,24 +1207,24 @@ void syncEntities(float dt)
     };
     // questspikes2: a burst's new prop bodies (a crowd's gibs, a blast's debris: up to 8 ms of the Quest's frame) made
     // while the frame's new bodies (props and ragdolls) have taken less than vr_box3d_new_props_ms (the first always);
-    // the rest the next frames, in edict order. Not in a test's fixed frames (vr_fixed_frames 1): the budget is wall-clock
-    // time, so which bodies waited would vary from run to run (combat_48's monsters apart from the first tick, qcleak
-    // ROUND26); all at once there, as before.
+    // the rest the next frames, in edict order. Not in a test's fixed frames (vr_fixed_frames 1): the budget is
+    // wall-clock time, so which bodies waited would vary from run to run (combat_48's monsters apart from the first
+    // tick, qcleak ROUND26); all at once there, as before.
     const double newPropsMs = qvr::motion::gameClockFixed() ? 0.0 : za::max(vr_box3d_new_props_ms.value, 0.f);
-    double newSpentMs = 0.0;
-    int newProps = 0;
-    world->syncingEntities = true;
+    double       newSpentMs = 0.0;
+    int          newProps   = 0;
+    world->syncingEntities  = true;
     // questopt5-19: the next edict's fields this visit reads asked for ahead (the edicts are pages apart: each visit's
     // reads missed the caches one after another; a hint only, the order and the results as before). sv_perf_off 32768: none.
     const bool prefetch = !(static_cast<int>(sv_perf_off.value) & 32768);
-    const int rigidOfs = fields().vr_rigid;
-    for(int num = nextSynced(0); num < qcvm->num_edicts; num = nextSynced(num))
+    const int  rigidOfs = fields().vr_rigid;
+    for (int num = nextSynced(0); num < qcvm->num_edicts; num = nextSynced(num))
     {
         edict_t* ent = EDICT_NUM(num);
-        if(prefetch)
+        if (prefetch)
         {
             const int ahead = nextSynced(num);
-            if(ahead < qcvm->num_edicts)
+            if (ahead < qcvm->num_edicts)
             {
                 const byte* a = reinterpret_cast<const byte*>(EDICT_NUM(ahead));
                 __builtin_prefetch(a);
@@ -1187,19 +1232,19 @@ void syncEntities(float dt)
                 __builtin_prefetch(a + offsetof(edict_t, v.mins));
                 __builtin_prefetch(a + offsetof(edict_t, v.flags));
                 __builtin_prefetch(a + offsetof(edict_t, v.health));
-                if(rigidOfs >= 0)
+                if (rigidOfs >= 0)
                 {
                     __builtin_prefetch(a + offsetof(edict_t, v) + static_cast<za::SizeT>(rigidOfs) * 4);
                 }
             }
         }
         growSlotsTo(num);
-        Slot& s = slotOf(num);
+        Slot&      s    = slotOf(num);
         const Kind want = ent->free ? Kind::None : kindOf(ent, num, carried);
-        if(want != s.kind || (want != Kind::None && stale(ent, s)))
+        if (want != s.kind || (want != Kind::None && stale(ent, s)))
         {
             const bool newProp = want == Kind::Prop && s.kind == Kind::None;
-            if(newProp && newPropsMs > 0.0 && newProps > 0 && newSpentMs >= newPropsMs)
+            if (newProp && newPropsMs > 0.0 && newProps > 0 && newSpentMs >= newPropsMs)
             {
                 world->newPropsHeld++;
                 continue; // (vr_box3d_new_props_ms: its body made a later frame; Quake moves it meanwhile)
@@ -1211,71 +1256,76 @@ void syncEntities(float dt)
                 QVR_PROFILE("box3d destroy body"); // (questspikes2: a burst's shares of the sync, for the hitch log)
                 destroyBody(s);
             }
-            if(want == Kind::Corpse && wantsRagdoll(ent, num))
+            if (want == Kind::Corpse && wantsRagdoll(ent, num))
             {
-                if(!ragdollTurn(ent, num))
+                if (!ragdollTurn(ent, num))
                 {
                     continue; // (queued: no body till its turn)
                 }
                 QVR_PROFILE("box3d new ragdoll");
                 const bool made = createRagdoll(ent, num, s);
                 newSpentMs += (Sys_DoubleTime() - made0) * 1000.0;
-                if(made)
+                if (made)
                 {
                     writeRagdoll(ent, s); // (drawn as one at once)
                     continue;
                 }
             }
-            if(want == Kind::Prop)
+            if (want == Kind::Prop)
             {
                 QVR_PROFILE("box3d new prop");
                 createBody(ent, num, s, want, resized);
                 newSpentMs += (Sys_DoubleTime() - made0) * 1000.0;
             }
-            else if(want == Kind::Actor)
+            else if (want == Kind::Actor)
             {
                 QVR_PROFILE("box3d new actor");
                 createBody(ent, num, s, want, resized);
             }
-            else if(want == Kind::Corpse)
+            else if (want == Kind::Corpse)
             {
                 QVR_PROFILE("box3d new corpse");
                 createBody(ent, num, s, want, resized);
             }
-            else if(want != Kind::None)
+            else if (want != Kind::None)
             {
                 QVR_PROFILE("box3d new body");
                 createBody(ent, num, s, want, resized);
             }
             continue;
         }
-        switch(s.kind)
+        switch (s.kind)
         {
-        case Kind::Prop: feedProp(ent, s); break;
-        case Kind::Held:
-        case Kind::Mover:
-        case Kind::Actor:
-        case Kind::Player:
-        case Kind::Fixture: follow(ent, s, dt); break;
-        case Kind::Corpse:
-            if(s.ragdoll >= 0)
-            {
-                traceWallGlue(ent, world->ragdolls[static_cast<za::SizeT>(s.ragdoll)], dt);
-                feedRagdoll(ent, s);
-                driveShove(world->ragdolls[static_cast<za::SizeT>(s.ragdoll)], dt);
-                shockRagdoll(ent, s, dt);
-                driveActive(s, dt);
-            }
-            else if(s.corpseDynamic)
-            {
-                feedCorpse(ent, s);
-            }
-            else
-            {
+            case Kind::Prop:
+                feedProp(ent, s);
+                break;
+            case Kind::Held:
+            case Kind::Mover:
+            case Kind::Actor:
+            case Kind::Player:
+            case Kind::Fixture:
                 follow(ent, s, dt);
-            }
-            break;
-        default: break;
+                break;
+            case Kind::Corpse:
+                if (s.ragdoll >= 0)
+                {
+                    traceWallGlue(ent, world->ragdolls[static_cast<za::SizeT>(s.ragdoll)], dt);
+                    feedRagdoll(ent, s);
+                    driveShove(world->ragdolls[static_cast<za::SizeT>(s.ragdoll)], dt);
+                    shockRagdoll(ent, s, dt);
+                    driveActive(s, dt);
+                }
+                else if (s.corpseDynamic)
+                {
+                    feedCorpse(ent, s);
+                }
+                else
+                {
+                    follow(ent, s, dt);
+                }
+                break;
+            default:
+                break;
         }
     }
     world->syncingEntities = false;
@@ -1287,26 +1337,26 @@ void syncEntities(float dt)
     }
     // The corpses that found the ragdoll pool full: QC makes room for each, now that the loop is done (a refusal is not
     // asked again); their ragdolls are made next frame (stale: a corpse that wants one).
-    for(za::SizeT i = 0; i < world->roomWanted.size(); i++)
+    for (za::SizeT i = 0; i < world->roomWanted.size(); i++)
     {
         const int num = world->roomWanted[i];
-        if(num >= qcvm->num_edicts || EDICT_NUM(num)->free || roomRefused(num))
+        if (num >= qcvm->num_edicts || EDICT_NUM(num)->free || roomRefused(num))
         {
             continue;
         }
-        if(ragdollCount() < static_cast<int>(za::max(1.f, vr_ragdoll_max.value)))
+        if (ragdollCount() < static_cast<int>(za::max(1.f, vr_ragdoll_max.value)))
         {
             continue; // (room made for an earlier one, or a ragdoll gone meanwhile)
         }
-        if(!makeRagdollRoom(EDICT_NUM(num)))
+        if (!makeRagdollRoom(EDICT_NUM(num)))
         {
             world->roomRefused.pushBack(num);
         }
     }
     world->roomWanted.clear();
-    for(za::SizeT num = static_cast<za::SizeT>(qcvm->num_edicts); num < world->slots.size(); num++)
+    for (za::SizeT num = static_cast<za::SizeT>(qcvm->num_edicts); num < world->slots.size(); num++)
     {
-        if(world->slots[num].kind != Kind::None)
+        if (world->slots[num].kind != Kind::None)
         {
             destroyBody(world->slots[num]);
         }
@@ -1321,13 +1371,13 @@ namespace
 void solidBox(edict_t* ent, const Slot& s)
 {
     const glm::mat3 axes = held::axesFromAngles(ent->v.angles, s.brush);
-    glm::vec3 lo{1e9f}, hi{-1e9f};
-    for(int i = 0; i < 8; i++)
+    glm::vec3       lo{1e9f}, hi{-1e9f};
+    for (int i = 0; i < 8; i++)
     {
         const glm::vec3 corner{(i & 1) ? s.maxs.x : s.mins.x, (i & 2) ? s.maxs.y : s.mins.y, (i & 4) ? s.maxs.z : s.mins.z};
         const glm::vec3 p = axes * corner;
-        lo = glm::min(lo, p);
-        hi = glm::max(hi, p);
+        lo                = glm::min(lo, p);
+        hi                = glm::max(hi, p);
     }
     store(lo, ent->v.mins);
     store(hi, ent->v.maxs);
@@ -1340,7 +1390,7 @@ void writeProp(edict_t* ent, Slot& s)
     const FieldOffsets& f = fields();
     // Fallen out of the world (made inside a wall, where the mesh has no inside to push it out of, and keepInWorld
     // could not put it back): it stops there, asleep, instead of falling for ever.
-    if(b3Body_IsAwake(s.body) && b3Body_GetPosition(s.body).z * world->m2u < world->map->mins[2] - 1024.f)
+    if (b3Body_IsAwake(s.body) && b3Body_GetPosition(s.body).z * world->m2u < world->map->mins[2] - 1024.f)
     {
         b3Body_SetLinearVelocity(s.body, b3Vec3_zero);
         b3Body_SetAngularVelocity(s.body, b3Vec3_zero);
@@ -1349,22 +1399,22 @@ void writeProp(edict_t* ent, Slot& s)
     }
     bool asleep = !b3Body_IsAwake(s.body);
     // Just come to rest: not in a floor (a safety net; Box3D's contacts keep a landing body out of it).
-    if(asleep && !s.asleep && liftOutOfFloor(ent, s, "come to rest") > 0.f)
+    if (asleep && !s.asleep && liftOutOfFloor(ent, s, "come to rest") > 0.f)
     {
         asleep = !b3Body_IsAwake(s.body);
     }
-    const b3WorldTransform xf = b3Body_GetTransform(s.body);
-    const glm::vec3 origin = world->toU(xf.p);
-    glm::vec3 velocity{0.f}, spin{0.f};
-    if(!asleep)
+    const b3WorldTransform xf     = b3Body_GetTransform(s.body);
+    const glm::vec3        origin = world->toU(xf.p);
+    glm::vec3              velocity{0.f}, spin{0.f};
+    if (!asleep)
     {
         velocity = world->toU(b3Body_GetLinearVelocity(s.body));
-        spin = glmv(b3Body_GetAngularVelocity(s.body));
+        spin     = glmv(b3Body_GetAngularVelocity(s.body));
     }
     const glm::vec3 was = vec(ent->v.origin);
     store(origin, ent->v.origin);
     held::anglesFromAxes(glm::mat3_cast(fromB3(xf.q)), ent->v.angles, s.brush);
-    if(static_cast<int>(ent->v.solid) == SOLID_BBOX)
+    if (static_cast<int>(ent->v.solid) == SOLID_BBOX)
     {
         solidBox(ent, s); // (a solid prop, an explosive box: Quake's box round it as it turned)
     }
@@ -1373,30 +1423,43 @@ void writeProp(edict_t* ent, Slot& s)
     VectorCopy(vec3_origin, ent->v.avelocity);
     setFieldVec(ent, f.vr_spin, spin);
     setFlag(ent, FL_ONGROUND, asleep);
-    if(asleep)
+    if (asleep)
     {
         ent->v.groundentity = EDICT_TO_PROG(supportOf(s));
-        if(vr_debug_box3d.value)
+        if (vr_debug_box3d.value)
         {
             edict_t* ground = PROG_TO_EDICT(ent->v.groundentity);
-            Con_Printf("box3d: %d %s asleep at %.1f %.1f %.1f on %s\n", NUM_FOR_EDICT(ent), PR_GetString(ent->v.classname), origin.x,
-                origin.y, origin.z, ground == qcvm->edicts ? "the world" : PR_GetString(ground->v.classname));
+            Con_Printf("box3d: %d %s asleep at %.1f %.1f %.1f on %s\n",
+                       NUM_FOR_EDICT(ent),
+                       PR_GetString(ent->v.classname),
+                       origin.x,
+                       origin.y,
+                       origin.z,
+                       ground == qcvm->edicts ? "the world" : PR_GetString(ground->v.classname));
         }
     }
-    s.origin = origin;
-    s.angles = vec(ent->v.angles);
+    s.origin   = origin;
+    s.angles   = vec(ent->v.angles);
     s.velocity = velocity;
-    s.spin = spin;
-    s.asleep = asleep;
+    s.spin     = spin;
+    s.asleep   = asleep;
     SV_LinkEdict(ent, !s.chunk); // (its triggers; an explosion's chunk has none to touch, nor splashes: silent, as before)
-    if(!ent->free && origin != was && !s.chunk)
+    if (!ent->free && origin != was && !s.chunk)
     {
         SV_CheckWaterTransition(ent);
     }
-    if(vr_debug_box3d.value >= 2 && !asleep)
+    if (vr_debug_box3d.value >= 2 && !asleep)
     {
-        Con_Printf("box3d: %d at %.1f %.1f %.1f, %.0f u/s (%.1f %.1f %.1f), spin %.1f rad/s\n", NUM_FOR_EDICT(ent), origin.x, origin.y,
-            origin.z, glm::length(velocity), velocity.x, velocity.y, velocity.z, glm::length(spin));
+        Con_Printf("box3d: %d at %.1f %.1f %.1f, %.0f u/s (%.1f %.1f %.1f), spin %.1f rad/s\n",
+                   NUM_FOR_EDICT(ent),
+                   origin.x,
+                   origin.y,
+                   origin.z,
+                   glm::length(velocity),
+                   velocity.x,
+                   velocity.y,
+                   velocity.z,
+                   glm::length(spin));
     }
 }
 } // namespace box3d::detail

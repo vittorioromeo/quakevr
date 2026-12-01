@@ -14,19 +14,19 @@ namespace
 // the script.
 int runPython(const Ctx& ctx, const char* rel, const Args& args, Out& out)
 {
-    const fs::path script = ctx.tree / rel;
+    const fs::path  script = ctx.tree / rel;
     std::error_code ec;
-    fs::path python = which("python");
-    if(python.empty())
+    fs::path        python = which("python");
+    if (python.empty())
     {
         python = which("py");
     }
-    if(!fs::is_regular_file(script, ec) || python.empty())
+    if (!fs::is_regular_file(script, ec) || python.empty())
     {
         return 0;
     }
     za::Vector<za::String> cmd = {pathStr(python), pathStr(script)};
-    for(const auto& a : args)
+    for (const auto& a : args)
     {
         cmd.pushBack(a);
     }
@@ -44,8 +44,8 @@ int fgdgen(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/trenchbroom/fgdgen.py", args, out);
 }
 
-// game_frames: Quake/game/game_frames.cpp (the dequant's frame table) is what Misc/quakevr/game_frames.py writes from the
-// game code now (vmimage: a frame function added without rerunning it). Skipped without Python.
+// game_frames: Quake/game/game_frames.cpp (the dequant's frame table) is what Misc/quakevr/game_frames.py writes from
+// the game code now (vmimage: a frame function added without rerunning it). Skipped without Python.
 int checkGameFrames(const Ctx& ctx, const Args& args, Out& out)
 {
     (void)args;
@@ -115,8 +115,8 @@ int checkGlApi(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/includes/gen_q_glapi.py", Args{"--check"}, out);
 }
 
-// iw_markers: every hunk of our changes to the original Ironwail files carries a QVR marker (IRONWAIL_ISOLATION.md; B1-B9
-// are 100% marked). Misc/quakevr/iw_diff.py --check --strict lists the unmarked ones. Skipped without Python.
+// iw_markers: every hunk of our changes to the original Ironwail files carries a QVR marker (IRONWAIL_ISOLATION.md;
+// B1-B9 are 100% marked). Misc/quakevr/iw_diff.py --check --strict lists the unmarked ones. Skipped without Python.
 int checkIwMarkers(const Ctx& ctx, const Args& args, Out& out)
 {
     (void)args;
@@ -137,8 +137,8 @@ int checkFormat(const Ctx& ctx, const Args& args, Out& out)
 }
 
 // tidy: clang-tidy (.clang-tidy, compile_commands.json) over the changed first-party files in scope, no finding past
-// Misc/quakevr/clang_tidy_baseline.txt (Misc/quakevr/clang_checks.py tidy; --all for every file). Not in `all`: a minute
-// or more for a few files. Skipped without Python.
+// Misc/quakevr/clang_tidy_baseline.txt (Misc/quakevr/clang_checks.py tidy; --all for every file). Not in `all`: a
+// minute or more for a few files. Skipped without Python.
 int checkTidy(const Ctx& ctx, const Args& args, Out& out)
 {
     Args a{"tidy"};
@@ -158,12 +158,12 @@ za::String stripCommentsLoose(za::StringView s)
     za::String a;
     a.reserve(s.size());
     za::SizeT i = 0;
-    while(i < s.size())
+    while (i < s.size())
     {
-        if(s[i] == '/' && i + 1 < s.size() && s[i + 1] == '*')
+        if (s[i] == '/' && i + 1 < s.size() && s[i + 1] == '*')
         {
             const za::SizeT e = s.find("*/", i + 2);
-            if(e != npos)
+            if (e != npos)
             {
                 a += ' ';
                 i = e + 2;
@@ -175,11 +175,11 @@ za::String stripCommentsLoose(za::StringView s)
     za::String b;
     b.reserve(a.size());
     i = 0;
-    while(i < a.size())
+    while (i < a.size())
     {
-        if(a[i] == '/' && i + 1 < a.size() && a[i + 1] == '/')
+        if (a[i] == '/' && i + 1 < a.size() && a[i + 1] == '/')
         {
-            while(i < a.size() && a[i] != '\n')
+            while (i < a.size() && a[i] != '\n')
             {
                 ++i;
             }
@@ -206,15 +206,15 @@ za::StringView group(const std::cmatch& m, int g)
 int checkToolgunWeapons(const Ctx& ctx, const Args&, Out& out)
 {
     const Set<long long> exempt = {0, 24};
-    Set<long long> rows;
-    const std::regex plainRe(R"re("weapon"\s*,\s*(\d+)\.f)re");
-    const std::regex adRe(R"re(QVR_AD_GUN\([^,]*,[^,]*,\s*(\d+)\s*,)re");
-    for(const char* f : {"Quake/vr/vr_toolgun.cpp", "Quake/vr/vr_toolgun_packs.inc", "Quake/vr/vr_ad_spawnguns.inc"})
+    Set<long long>       rows;
+    const std::regex     plainRe(R"re("weapon"\s*,\s*(\d+)\.f)re");
+    const std::regex     adRe(R"re(QVR_AD_GUN\([^,]*,[^,]*,\s*(\d+)\s*,)re");
+    for (const char* f : {"Quake/vr/vr_toolgun.cpp", "Quake/vr/vr_toolgun_packs.inc", "Quake/vr/vr_ad_spawnguns.inc"})
     {
         const za::String text = readText(ctx.tree / f);
-        for(const std::regex* re : {&plainRe, &adRe})
+        for (const std::regex* re : {&plainRe, &adRe})
         {
-            for(std::cregex_iterator it(text.begin(), text.end(), *re), end; it != end; ++it)
+            for (std::cregex_iterator it(text.begin(), text.end(), *re), end; it != end; ++it)
             {
                 rows.insert(toInt(group(*it, 1)));
             }
@@ -222,22 +222,22 @@ int checkToolgunWeapons(const Ctx& ctx, const Args&, Out& out)
     }
     const za::String ids = readText(ctx.tree / "Quake/vr/vr_weapon_ids.h");
     const std::regex idRe(R"re(#define\s+(WID_\w+)\s+(\d+))re");
-    int checked = 0, missing = 0;
-    for(std::cregex_iterator it(ids.begin(), ids.end(), idRe), end; it != end; ++it)
+    int              checked = 0, missing = 0;
+    for (std::cregex_iterator it(ids.begin(), ids.end(), idRe), end; it != end; ++it)
     {
         const long long n = toInt(group(*it, 2));
-        if(exempt.contains(n))
+        if (exempt.contains(n))
         {
             continue;
         }
         ++checked;
-        if(!rows.contains(n))
+        if (!rows.contains(n))
         {
             out.line("check_toolgun_weapons: {} ({}) has no row in the toolgun's Weapons section", group(*it, 1), n);
             ++missing;
         }
     }
-    if(missing)
+    if (missing)
     {
         return 1;
     }
@@ -246,27 +246,27 @@ int checkToolgunWeapons(const Ctx& ctx, const Args&, Out& out)
 }
 
 // client_prefs: the per-player preferences sent to the server (Quake/vr/vr_clientprefs.cpp's prefNames) against the
-// settings that say QVR_PREF in Quake/vr/vr_cvars.inc: each QVR_PREF setting is in the list, and each setting of the list
-// with a vr_cvars.inc row says QVR_PREF (a tuning constant in the list has no row). The engine warns about the same at
-// start-up (vr_clientprefs.cpp resolve); this makes it a build failure instead of a console line nobody reads.
+// settings that say QVR_PREF in Quake/vr/vr_cvars.inc: each QVR_PREF setting is in the list, and each setting of the
+// list with a vr_cvars.inc row says QVR_PREF (a tuning constant in the list has no row). The engine warns about the
+// same at start-up (vr_clientprefs.cpp resolve); this makes it a build failure instead of a console line nobody reads.
 int checkClientPrefs(const Ctx& ctx, const Args&, Out& out)
 {
-    const za::String prefsText = readText(ctx.tree / "Quake/vr/vr_clientprefs.cpp");
+    const za::String     prefsText = readText(ctx.tree / "Quake/vr/vr_clientprefs.cpp");
     const za::StringView prefs(prefsText);
-    const za::SizeT at = prefs.find("prefNames[] = {");
-    const za::SizeT close = at == npos ? npos : prefs.find('}', at);
-    if(close == npos)
+    const za::SizeT      at    = prefs.find("prefNames[] = {");
+    const za::SizeT      close = at == npos ? npos : prefs.find('}', at);
+    if (close == npos)
     {
         out.line("check_client_prefs: no prefNames list in Quake/vr/vr_clientprefs.cpp");
         return 1;
     }
-    Set<za::String> sent;
-    const za::String body = stripCommentsLoose(prefs.substrByPosLen(at, close - at));
+    Set<za::String>      sent;
+    const za::String     body = stripCommentsLoose(prefs.substrByPosLen(at, close - at));
     const za::StringView bodyView(body);
-    for(za::SizeT q = bodyView.find('"'); q != npos; q = bodyView.find('"', q))
+    for (za::SizeT q = bodyView.find('"'); q != npos; q = bodyView.find('"', q))
     {
         const za::SizeT e = bodyView.find('"', q + 1);
-        if(e == npos)
+        if (e == npos)
         {
             break;
         }
@@ -274,41 +274,43 @@ int checkClientPrefs(const Ctx& ctx, const Args&, Out& out)
         q = e + 1;
     }
     const za::String cvars = readText(ctx.tree / "Quake/vr/vr_cvars.inc");
-    int rows = 0, bad = 0;
-    for(const za::StringView line : splitLines(cvars))
+    int              rows = 0, bad = 0;
+    for (const za::StringView line : splitLines(cvars))
     {
         // QVR_CVAR(name, "default", flags) // comment
-        if(!startsWith(line, "QVR_CVAR("))
+        if (!startsWith(line, "QVR_CVAR("))
         {
             continue;
         }
         const za::SizeT comma = line.find(',');
-        const za::SizeT q1 = line.find('"');
-        const za::SizeT q2 = q1 == npos ? npos : line.find('"', q1 + 1);
-        const za::SizeT end = q2 == npos ? npos : line.find(')', q2);
-        if(comma == npos || end == npos)
+        const za::SizeT q1    = line.find('"');
+        const za::SizeT q2    = q1 == npos ? npos : line.find('"', q1 + 1);
+        const za::SizeT end   = q2 == npos ? npos : line.find(')', q2);
+        if (comma == npos || end == npos)
         {
             continue;
         }
         const za::String name{trim(line.substrByPosLen(9, comma - 9))};
-        const bool pref = line.substrByPosLen(q2, end - q2).find("QVR_PREF") != npos;
+        const bool       pref = line.substrByPosLen(q2, end - q2).find("QVR_PREF") != npos;
         rows += pref ? 1 : 0;
-        if(pref && !sent.contains(name))
+        if (pref && !sent.contains(name))
         {
-            out.line("check_client_prefs: {} says QVR_PREF in vr_cvars.inc but is not in vr_clientprefs.cpp's prefNames "
-                     "(add it there if the server reads it; else it is QVR_OWN)",
+            out.line(
+                "check_client_prefs: {} says QVR_PREF in vr_cvars.inc but is not in vr_clientprefs.cpp's prefNames "
+                "(add it there if the server reads it; else it is QVR_OWN)",
                 name);
             ++bad;
         }
-        else if(!pref && sent.contains(name))
+        else if (!pref && sent.contains(name))
         {
-            out.line("check_client_prefs: {} is in vr_clientprefs.cpp's prefNames but its vr_cvars.inc row does not say "
-                     "QVR_PREF",
+            out.line(
+                "check_client_prefs: {} is in vr_clientprefs.cpp's prefNames but its vr_cvars.inc row does not say "
+                "QVR_PREF",
                 name);
             ++bad;
         }
     }
-    if(bad)
+    if (bad)
     {
         return 1;
     }
@@ -333,10 +335,10 @@ bool wordChar(char c)
 // `word` in `cmd` as a whole word (not inside vr_setpos or +forwardx); `at` set past it.
 bool hasWord(za::StringView cmd, za::StringView word, za::SizeT& at)
 {
-    for(za::SizeT f = cmd.find(word); f != npos; f = cmd.find(word, f + 1))
+    for (za::SizeT f = cmd.find(word); f != npos; f = cmd.find(word, f + 1))
     {
         const za::SizeT e = f + word.size();
-        if((f == 0 || !wordChar(cmd[f - 1])) && (e == cmd.size() || !wordChar(cmd[e])))
+        if ((f == 0 || !wordChar(cmd[f - 1])) && (e == cmd.size() || !wordChar(cmd[e])))
         {
             at = e;
             return true;
@@ -349,7 +351,7 @@ bool hasWord(za::StringView cmd, za::StringView word, za::SizeT& at)
 bool isSetpos(za::StringView cmd)
 {
     za::SizeT at = 0;
-    if(!hasWord(cmd, "setpos", at) || at >= cmd.size() || (cmd[at] != ' ' && cmd[at] != '\t'))
+    if (!hasWord(cmd, "setpos", at) || at >= cmd.size() || (cmd[at] != ' ' && cmd[at] != '\t'))
     {
         return false;
     }
@@ -362,12 +364,12 @@ bool isSetpos(za::StringView cmd)
 bool isNoclip(za::StringView cmd)
 {
     const za::StringView edge = " \t\"'$(){}";
-    za::SizeT b = 0, e = cmd.size();
-    while(b < e && edge.find(cmd[b]) != npos)
+    za::SizeT            b = 0, e = cmd.size();
+    while (b < e && edge.find(cmd[b]) != npos)
     {
         ++b;
     }
-    while(e > b && edge.find(cmd[e - 1]) != npos)
+    while (e > b && edge.find(cmd[e - 1]) != npos)
     {
         --e;
     }
@@ -378,10 +380,10 @@ bool isNoclip(za::StringView cmd)
 bool isWalk(za::StringView cmd)
 {
     za::SizeT at = 0;
-    for(const za::StringView k : {za::StringView{"+forward"}, za::StringView{"+back"}, za::StringView{"+moveleft"},
-            za::StringView{"+moveright"}})
+    for (const za::StringView k :
+         {za::StringView{"+forward"}, za::StringView{"+back"}, za::StringView{"+moveleft"}, za::StringView{"+moveright"}})
     {
-        if(hasWord(cmd, k, at))
+        if (hasWord(cmd, k, at))
         {
             return true;
         }
@@ -394,52 +396,54 @@ bool isWalk(za::StringView cmd)
 int checkSetposWalk(const Ctx& ctx, const Args&, Out& out)
 {
     int files = 0, bad = 0;
-    for(const fs::path& p : listFiles(ctx.tree / "Misc/quakevr", {".sh", ".py"}, false))
+    for (const fs::path& p : listFiles(ctx.tree / "Misc/quakevr", {".sh", ".py"}, false))
     {
         ++files;
-        const za::String text = readText(p);
+        const za::String                 text  = readText(p);
         const za::Vector<za::StringView> lines = splitLines(text);
-        for(za::SizeT i = 0; i < lines.size(); ++i)
+        for (za::SizeT i = 0; i < lines.size(); ++i)
         {
             const za::SizeT first = i;
-            za::String joined{lines[i]};
-            while(i + 1 < lines.size() && endsWith(trim(lines[i]), "\\"))
+            za::String      joined{lines[i]};
+            while (i + 1 < lines.size() && endsWith(trim(lines[i]), "\\"))
             {
                 joined += ' ';
                 joined += lines[++i];
             }
             const za::StringView line(joined);
-            if(line.find("setpos") == npos || line.find("setpos-noclip-walk") != npos)
+            if (line.find("setpos") == npos || line.find("setpos-noclip-walk") != npos)
             {
                 continue;
             }
             bool inNoclip = false;
-            for(za::SizeT at = 0; at <= line.size();)
+            for (za::SizeT at = 0; at <= line.size();)
             {
-                const za::SizeT semi = line.find(';', at);
-                const za::SizeT end = semi == npos ? line.size() : semi;
-                const za::StringView cmd = line.substrByPosLen(at, end - at);
-                at = end + 1;
-                if(isSetpos(cmd))
+                const za::SizeT      semi = line.find(';', at);
+                const za::SizeT      end  = semi == npos ? line.size() : semi;
+                const za::StringView cmd  = line.substrByPosLen(at, end - at);
+                at                        = end + 1;
+                if (isSetpos(cmd))
                 {
                     inNoclip = true;
                 }
-                else if(isNoclip(cmd))
+                else if (isNoclip(cmd))
                 {
                     inNoclip = false;
                 }
-                else if(inNoclip && isWalk(cmd))
+                else if (inNoclip && isWalk(cmd))
                 {
-                    out.line("check_setpos_walk: {}:{}: walks after a setpos with noclip still on (setpos turns noclip on: "
-                             "add `noclip 0` after it, or say setpos-noclip-walk on the line)",
-                        relPosix(p, ctx.tree), first + 1);
+                    out.line(
+                        "check_setpos_walk: {}:{}: walks after a setpos with noclip still on (setpos turns noclip on: "
+                        "add `noclip 0` after it, or say setpos-noclip-walk on the line)",
+                        relPosix(p, ctx.tree),
+                        first + 1);
                     ++bad;
                     break;
                 }
             }
         }
     }
-    if(bad)
+    if (bad)
     {
         return 1;
     }
@@ -454,35 +458,36 @@ int checkSetposWalk(const Ctx& ctx, const Args&, Out& out)
 int checkGameFnum(const Ctx& ctx, const Args&, Out& out)
 {
     const za::String table = readText(ctx.tree / "Quake/game/game_table.cpp");
-    const za::SizeT start = table.find("qcpp_functions[");
-    if(start == npos)
+    const za::SizeT  start = table.find("qcpp_functions[");
+    if (start == npos)
     {
         out.line("check_game_fnum: Quake/game/game_table.cpp has no qcpp_functions table");
         return 1;
     }
     za::Vector<za::StringView> names;
     {
-        const za::Vector<za::StringView> lines = splitLines(za::StringView(table).substrByPosLen(start, table.size() - start));
-        for(za::SizeT i = 1; i < lines.size() && lines[i] != "};"; ++i)
+        const za::Vector<za::StringView> lines = splitLines(
+            za::StringView(table).substrByPosLen(start, table.size() - start));
+        for (za::SizeT i = 1; i < lines.size() && lines[i] != "};"; ++i)
         {
             const za::StringView l = lines[i];
-            const za::SizeT q = l.find('"');
-            const za::SizeT e = q == npos ? npos : l.find('"', q + 1);
+            const za::SizeT      q = l.find('"');
+            const za::SizeT      e = q == npos ? npos : l.find('"', q + 1);
             names.pushBack(e == npos ? za::StringView() : l.substrByPosLen(q + 1, e - q - 1));
         }
     }
     const std::regex constRe(R"re(constexpr int (\w+) = (\d+);)re");
-    int files = 0, constants = 0, bad = 0;
-    for(const fs::path& p : listFiles(ctx.tree / "Quake/game", {".cpp"}, true))
+    int              files = 0, constants = 0, bad = 0;
+    for (const fs::path& p : listFiles(ctx.tree / "Quake/game", {".cpp"}, true))
     {
         const za::String text = readText(p);
-        const za::SizeT k = text.find("namespace fnum\n{");
-        if(k == npos)
+        const za::SizeT  k    = text.find("namespace fnum\n{");
+        if (k == npos)
         {
             continue;
         }
         const za::SizeT end = text.find("} // namespace fnum", k);
-        if(end == npos)
+        if (end == npos)
         {
             out.line("check_game_fnum: {}: namespace fnum without its `}} // namespace fnum` line", relPosix(p, ctx.tree));
             ++bad;
@@ -491,20 +496,24 @@ int checkGameFnum(const Ctx& ctx, const Args&, Out& out)
         ++files;
         const char* const b = text.data() + k;
         const char* const e = text.data() + end;
-        for(std::cregex_iterator it(b, e, constRe), last; it != last; ++it)
+        for (std::cregex_iterator it(b, e, constRe), last; it != last; ++it)
         {
             ++constants;
-            const long long n = toInt(group(*it, 2));
+            const long long      n    = toInt(group(*it, 2));
             const za::StringView name = group(*it, 1);
-            if(n <= 0 || n >= (long long)names.size() || names[(za::SizeT)n] != name)
+            if (n <= 0 || n >= (long long)names.size() || names[(za::SizeT)n] != name)
             {
-                out.line("check_game_fnum: {}: fnum::{} = {} but game_table.cpp's line {} is \"{}\"", relPosix(p, ctx.tree),
-                    name, n, n, n > 0 && n < (long long)names.size() ? names[(za::SizeT)n] : za::StringView("(none)"));
+                out.line("check_game_fnum: {}: fnum::{} = {} but game_table.cpp's line {} is \"{}\"",
+                         relPosix(p, ctx.tree),
+                         name,
+                         n,
+                         n,
+                         n > 0 && n < (long long)names.size() ? names[(za::SizeT)n] : za::StringView("(none)"));
                 ++bad;
             }
         }
     }
-    if(bad)
+    if (bad)
     {
         return 1;
     }

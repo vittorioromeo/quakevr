@@ -14,11 +14,11 @@
 //
 // What it does not cover: the DLLs (SDL2, libcurl, zlib, the OpenXR loader, Steam Audio) and the C runtime's own
 // functions keep ucrtbase's heap. A block one of them allocates and the engine frees (_getcwd(NULL), _fullpath(NULL),
-// ...) is not mimalloc's: free, realloc, _msize and the rest send any block mimalloc does not own (mi_is_in_heap_region,
-// a page-map lookup) to the C runtime's own function, and count it (VR_CrtHeapForeignCalls, `vr_heap`). The other way,
-// a mimalloc block freed by a DLL, would corrupt its heap: the engine gives none of them a block to free (audited: SDL
-// memory is freed with SDL_free, curl's with its own calls, Steam Audio has no allocator callbacks set; archive/ROUND21.md,
-// "mimalloc").
+// ...) is not mimalloc's: free, realloc, _msize and the rest send any block mimalloc does not own
+// (mi_is_in_heap_region, a page-map lookup) to the C runtime's own function, and count it (VR_CrtHeapForeignCalls,
+// `vr_heap`). The other way, a mimalloc block freed by a DLL, would corrupt its heap: the engine gives none of them a
+// block to free (audited: SDL memory is freed with SDL_free, curl's with its own calls, Steam Audio has no allocator
+// callbacks set; archive/ROUND21.md, "mimalloc").
 //
 // No C runtime header here: they declare these functions dllimport, which their definitions here could not be.
 //
@@ -30,19 +30,19 @@
 
 #if defined(QVR_MIMALLOC) && defined(_WIN32)
 
-#if !(defined(_M_X64) || defined(_M_ARM64))
-#error "vr_crtheap.c: the import pointers are 64-bit Windows' (x86's are __imp__malloc): build without QVR_MIMALLOC"
-#endif
+    #if !(defined(_M_X64) || defined(_M_ARM64))
+        #error "vr_crtheap.c: the import pointers are 64-bit Windows' (x86's are __imp__malloc): build without QVR_MIMALLOC"
+    #endif
 
-#include "mimalloc.h"
+    #include "mimalloc.h"
 
 // kernel32, declared here (no <windows.h>: it would bring the C runtime's headers in).
-typedef void* QvrHmodule;
+typedef void*                              QvrHmodule;
 __declspec(dllimport) QvrHmodule __stdcall GetModuleHandleW(const wchar_t* name);
-__declspec(dllimport) void* __stdcall GetProcAddress(QvrHmodule module, const char* name);
+__declspec(dllimport) void* __stdcall      GetProcAddress(QvrHmodule module, const char* name);
 __declspec(dllimport) unsigned long __stdcall GetEnvironmentVariableW(const wchar_t* name, wchar_t* buffer, unsigned long size);
 __declspec(dllimport) wchar_t* __stdcall GetCommandLineW(void);
-__declspec(noreturn) void __fastfail(unsigned int code);
+__declspec(noreturn) void                __fastfail(unsigned int code);
 
 // ---- The C runtime's own functions: for blocks mimalloc does not own, and for everything when it is off ----------
 
@@ -69,16 +69,21 @@ typedef struct
 
 // 0: not yet decided (the first call decides), 1: mimalloc, 2: the C runtime's heap. Written once (each racing first
 // call writes the same values), before any thread but the main one exists.
-enum { modeUnset = 0, modeMimalloc = 1, modeCrt = 2 };
-static int qvrHeapMode;
-static QvrCrtFns qvrCrt;
-static const char* qvrHeapOffReason = "";
+enum
+{
+    modeUnset    = 0,
+    modeMimalloc = 1,
+    modeCrt      = 2
+};
+static int                qvrHeapMode;
+static QvrCrtFns          qvrCrt;
+static const char*        qvrHeapOffReason = "";
 static unsigned long long qvrForeignCalls;
 
 static void* qvrCrtFn(QvrHmodule crt, const char* name)
 {
     void* fn = GetProcAddress(crt, name);
-    if(!fn)
+    if (!fn)
     {
         __fastfail(7); // FAST_FAIL_FATAL_APP_EXIT: the C runtime lacks a heap function (cannot report it: no heap)
     }
@@ -89,18 +94,18 @@ static void* qvrCrtFn(QvrHmodule crt, const char* name)
 static int qvrCommandLineHas(const wchar_t* word)
 {
     const wchar_t* line = GetCommandLineW();
-    for(const wchar_t* at = line; at && *at; at++)
+    for (const wchar_t* at = line; at && *at; at++)
     {
-        if(at != line && at[-1] != L' ' && at[-1] != L'\t' && at[-1] != L'"')
+        if (at != line && at[-1] != L' ' && at[-1] != L'\t' && at[-1] != L'"')
         {
             continue;
         }
         int i = 0;
-        while(word[i] && at[i] == word[i])
+        while (word[i] && at[i] == word[i])
         {
             i++;
         }
-        if(!word[i] && (at[i] == 0 || at[i] == L' ' || at[i] == L'\t' || at[i] == L'"'))
+        if (!word[i] && (at[i] == 0 || at[i] == L' ' || at[i] == L'\t' || at[i] == L'"'))
         {
             return 1;
         }
@@ -110,49 +115,49 @@ static int qvrCommandLineHas(const wchar_t* word)
 
 static __declspec(noinline) int qvrHeapInit(void)
 {
-#if defined(_DEBUG)
+    #if defined(_DEBUG)
     QvrHmodule crt = GetModuleHandleW(L"ucrtbased.dll");
-#else
+    #else
     QvrHmodule crt = GetModuleHandleW(L"ucrtbase.dll");
-#endif
-    if(!crt)
+    #endif
+    if (!crt)
     {
         __fastfail(7);
     }
     QvrCrtFns f;
-    f.malloc = (void* (*)(size_t))qvrCrtFn(crt, "malloc");
-    f.calloc = (void* (*)(size_t, size_t))qvrCrtFn(crt, "calloc");
-    f.realloc = (void* (*)(void*, size_t))qvrCrtFn(crt, "realloc");
-    f.free = (void (*)(void*))qvrCrtFn(crt, "free");
-    f.msize = (size_t (*)(void*))qvrCrtFn(crt, "_msize");
-    f.expand = (void* (*)(void*, size_t))qvrCrtFn(crt, "_expand");
-    f.recalloc = (void* (*)(void*, size_t, size_t))qvrCrtFn(crt, "_recalloc");
-    f.alignedMalloc = (void* (*)(size_t, size_t))qvrCrtFn(crt, "_aligned_malloc");
-    f.alignedOffsetMalloc = (void* (*)(size_t, size_t, size_t))qvrCrtFn(crt, "_aligned_offset_malloc");
-    f.alignedRealloc = (void* (*)(void*, size_t, size_t))qvrCrtFn(crt, "_aligned_realloc");
+    f.malloc               = (void* (*)(size_t))qvrCrtFn(crt, "malloc");
+    f.calloc               = (void* (*)(size_t, size_t))qvrCrtFn(crt, "calloc");
+    f.realloc              = (void* (*)(void*, size_t))qvrCrtFn(crt, "realloc");
+    f.free                 = (void (*)(void*))qvrCrtFn(crt, "free");
+    f.msize                = (size_t (*)(void*))qvrCrtFn(crt, "_msize");
+    f.expand               = (void* (*)(void*, size_t))qvrCrtFn(crt, "_expand");
+    f.recalloc             = (void* (*)(void*, size_t, size_t))qvrCrtFn(crt, "_recalloc");
+    f.alignedMalloc        = (void* (*)(size_t, size_t))qvrCrtFn(crt, "_aligned_malloc");
+    f.alignedOffsetMalloc  = (void* (*)(size_t, size_t, size_t))qvrCrtFn(crt, "_aligned_offset_malloc");
+    f.alignedRealloc       = (void* (*)(void*, size_t, size_t))qvrCrtFn(crt, "_aligned_realloc");
     f.alignedOffsetRealloc = (void* (*)(void*, size_t, size_t, size_t))qvrCrtFn(crt, "_aligned_offset_realloc");
-    f.alignedRecalloc = (void* (*)(void*, size_t, size_t, size_t))qvrCrtFn(crt, "_aligned_recalloc");
+    f.alignedRecalloc      = (void* (*)(void*, size_t, size_t, size_t))qvrCrtFn(crt, "_aligned_recalloc");
     f.alignedOffsetRecalloc = (void* (*)(void*, size_t, size_t, size_t, size_t))qvrCrtFn(crt, "_aligned_offset_recalloc");
     f.alignedMsize = (size_t (*)(void*, size_t, size_t))qvrCrtFn(crt, "_aligned_msize");
-    f.alignedFree = (void (*)(void*))qvrCrtFn(crt, "_aligned_free");
-    f.strdup = (char* (*)(const char*))qvrCrtFn(crt, "_strdup");
-    f.wcsdup = (wchar_t* (*)(const wchar_t*))qvrCrtFn(crt, "_wcsdup");
-    qvrCrt = f;
+    f.alignedFree  = (void (*)(void*))qvrCrtFn(crt, "_aligned_free");
+    f.strdup       = (char* (*)(const char*))qvrCrtFn(crt, "_strdup");
+    f.wcsdup       = (wchar_t * (*)(const wchar_t*)) qvrCrtFn(crt, "_wcsdup");
+    qvrCrt         = f;
 
-    int mode = modeMimalloc;
-    wchar_t value[8];
+    int                 mode = modeMimalloc;
+    wchar_t             value[8];
     const unsigned long length = GetEnvironmentVariableW(L"QVR_MIMALLOC", value, 8);
-    if(length == 1 && value[0] == L'0')
+    if (length == 1 && value[0] == L'0')
     {
-        mode = modeCrt;
+        mode             = modeCrt;
         qvrHeapOffReason = "QVR_MIMALLOC=0";
     }
-    if(qvrCommandLineHas(L"-nomimalloc"))
+    if (qvrCommandLineHas(L"-nomimalloc"))
     {
-        mode = modeCrt;
+        mode             = modeCrt;
         qvrHeapOffReason = "-nomimalloc";
     }
-    if(mode == modeMimalloc)
+    if (mode == modeMimalloc)
     {
         VR_CrtHeapHooks(); // its messages and errors counted (vr_crtheap_info.c)
         // Freed memory goes back to the system at once (mimalloc's default: after a second, and only when some
@@ -179,11 +184,11 @@ static inline int qvrUseMi(void)
 // A block mimalloc does not own (the C runtime's, or everything with mimalloc off): counted, for the C runtime.
 static inline int qvrForeign(const void* p)
 {
-    if(qvrMode() != modeMimalloc) // (the C runtime's functions resolved) off from the first call: every block its
+    if (qvrMode() != modeMimalloc) // (the C runtime's functions resolved) off from the first call: every block its
     {
         return 1;
     }
-    if(mi_is_in_heap_region(p))
+    if (mi_is_in_heap_region(p))
     {
         return 0;
     }
@@ -203,7 +208,7 @@ void VR_CrtHeapSetTrace(VR_CrtHeapTraceFn fn)
 static inline void* qvrTraced(void* p, size_t size)
 {
     const VR_CrtHeapTraceFn fn = __atomic_load_n(&qvrTrace, __ATOMIC_RELAXED);
-    if(__builtin_expect(fn != 0, 0) && p)
+    if (__builtin_expect(fn != 0, 0) && p)
     {
         fn(p, size);
     }
@@ -213,7 +218,7 @@ static inline void* qvrTraced(void* p, size_t size)
 static inline void qvrTraceFree(void* p)
 {
     const VR_CrtHeapTraceFn fn = __atomic_load_n(&qvrTrace, __ATOMIC_RELAXED);
-    if(__builtin_expect(fn != 0, 0))
+    if (__builtin_expect(fn != 0, 0))
     {
         fn(p, 0);
     }
@@ -233,12 +238,12 @@ void* __cdecl calloc(size_t count, size_t size)
 
 void __cdecl free(void* p)
 {
-    if(!p)
+    if (!p)
     {
         return;
     }
     qvrTraceFree(p);
-    if(qvrForeign(p))
+    if (qvrForeign(p))
     {
         qvrCrt.free(p);
         return;
@@ -249,16 +254,16 @@ void __cdecl free(void* p)
 // realloc(p, 0) frees p and returns null (the C runtime's behaviour; mimalloc's would keep a minimal block).
 void* __cdecl realloc(void* p, size_t size)
 {
-    if(!p)
+    if (!p)
     {
         return malloc(size);
     }
-    if(qvrForeign(p))
+    if (qvrForeign(p))
     {
         return qvrCrt.realloc(p, size);
     }
     qvrTraceFree(p);
-    if(size == 0)
+    if (size == 0)
     {
         mi_free(p);
         return 0;
@@ -278,15 +283,15 @@ void* __cdecl _expand(void* p, size_t size)
 
 void* __cdecl _recalloc(void* p, size_t count, size_t size)
 {
-    if(!p)
+    if (!p)
     {
         return calloc(count, size);
     }
-    if(qvrForeign(p))
+    if (qvrForeign(p))
     {
         return qvrCrt.recalloc(p, count, size);
     }
-    if(count == 0 || size == 0)
+    if (count == 0 || size == 0)
     {
         mi_free(p);
         return 0;
@@ -306,11 +311,11 @@ void* __cdecl _aligned_offset_malloc(size_t size, size_t alignment, size_t offse
 
 void __cdecl _aligned_free(void* p)
 {
-    if(!p)
+    if (!p)
     {
         return;
     }
-    if(qvrForeign(p))
+    if (qvrForeign(p))
     {
         qvrCrt.alignedFree(p);
         return;
@@ -321,16 +326,16 @@ void __cdecl _aligned_free(void* p)
 
 void* __cdecl _aligned_realloc(void* p, size_t size, size_t alignment)
 {
-    if(!p)
+    if (!p)
     {
         return _aligned_malloc(size, alignment);
     }
-    if(qvrForeign(p))
+    if (qvrForeign(p))
     {
         return qvrCrt.alignedRealloc(p, size, alignment);
     }
     qvrTraceFree(p);
-    if(size == 0)
+    if (size == 0)
     {
         mi_free(p);
         return 0;
@@ -340,15 +345,15 @@ void* __cdecl _aligned_realloc(void* p, size_t size, size_t alignment)
 
 void* __cdecl _aligned_offset_realloc(void* p, size_t size, size_t alignment, size_t offset)
 {
-    if(!p)
+    if (!p)
     {
         return _aligned_offset_malloc(size, alignment, offset);
     }
-    if(qvrForeign(p))
+    if (qvrForeign(p))
     {
         return qvrCrt.alignedOffsetRealloc(p, size, alignment, offset);
     }
-    if(size == 0)
+    if (size == 0)
     {
         mi_free(p);
         return 0;
@@ -358,15 +363,15 @@ void* __cdecl _aligned_offset_realloc(void* p, size_t size, size_t alignment, si
 
 void* __cdecl _aligned_recalloc(void* p, size_t count, size_t size, size_t alignment)
 {
-    if(!p)
+    if (!p)
     {
         return qvrUseMi() ? mi_calloc_aligned(count, size, alignment) : qvrCrt.alignedRecalloc(0, count, size, alignment);
     }
-    if(qvrForeign(p))
+    if (qvrForeign(p))
     {
         return qvrCrt.alignedRecalloc(p, count, size, alignment);
     }
-    if(count == 0 || size == 0)
+    if (count == 0 || size == 0)
     {
         mi_free(p);
         return 0;
@@ -376,16 +381,16 @@ void* __cdecl _aligned_recalloc(void* p, size_t count, size_t size, size_t align
 
 void* __cdecl _aligned_offset_recalloc(void* p, size_t count, size_t size, size_t alignment, size_t offset)
 {
-    if(!p)
+    if (!p)
     {
         return qvrUseMi() ? mi_calloc_aligned_at(count, size, alignment, offset)
                           : qvrCrt.alignedOffsetRecalloc(0, count, size, alignment, offset);
     }
-    if(qvrForeign(p))
+    if (qvrForeign(p))
     {
         return qvrCrt.alignedOffsetRecalloc(p, count, size, alignment, offset);
     }
-    if(count == 0 || size == 0)
+    if (count == 0 || size == 0)
     {
         mi_free(p);
         return 0;
@@ -418,8 +423,8 @@ wchar_t* __cdecl wcsdup(const wchar_t* s)
     return _wcsdup(s);
 }
 
-// The import pointers the dllimport calls go through (see the top). `used`: kept whatever the optimiser sees.
-#define QVR_IMPORT(name) __attribute__((used)) void* const __imp_##name = (void*)&name;
+    // The import pointers the dllimport calls go through (see the top). `used`: kept whatever the optimiser sees.
+    #define QVR_IMPORT(name) __attribute__((used)) void* const __imp_##name = (void*)&name;
 QVR_IMPORT(malloc)
 QVR_IMPORT(calloc)
 QVR_IMPORT(realloc)
@@ -439,7 +444,7 @@ QVR_IMPORT(_strdup)
 QVR_IMPORT(strdup)
 QVR_IMPORT(_wcsdup)
 QVR_IMPORT(wcsdup)
-#undef QVR_IMPORT
+    #undef QVR_IMPORT
 
 // ---- What the console reports (vr_crtheap.h; the statistics: vr_crtheap_info.c) -----------------------------------
 
@@ -466,7 +471,7 @@ unsigned long long VR_CrtHeapForeignCalls(void)
 
 #elif defined(QVR_MIMALLOC) // elsewhere: mimalloc's own override (MI_MALLOC_OVERRIDE, vr.cmake) defines malloc and the rest
 
-#include "mimalloc.h"
+    #include "mimalloc.h"
 
 int VR_CrtHeapIsMimalloc(void)
 {

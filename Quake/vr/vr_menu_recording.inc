@@ -35,7 +35,8 @@
                   "Keep, Maybe or Reject after it (Reject moves it to rejected/: nothing is deleted). TRAILER.md, \"Takes and "
                   "clips\"."),
         info(qvr::takes::statusLine),
-        command("Start or Stop a Take", "vr_take").help("vr_take (F7): OBS's recording started, or stopped and the rating prompt shown."),
+        command("Start or Stop a Take", "vr_take")
+            .help("vr_take (F7): OBS's recording started, or stopped and the rating prompt shown."),
         command("Clip That", "vr_clip")
             .help("vr_clip (F8): OBS's replay buffer saved: its last seconds (OBS: Settings > Output > Replay Buffer, Maximum "
                   "Replay Time), named as a take, rated clip."),
@@ -66,8 +67,9 @@
             .help("vr_takes_gadget: while a take session is open the wrist gadget's screen shows TAKE, CLIP, IN, OUT, KEEP, "
                   "MAYBE, REJECT (touch them), instead of the HUD. HIDE: the HUD again until the next take ends. The gadget "
                   "is in the spectator camera's view: HIDE it for a clean shot."),
-        cycle("Mark Chord", "vr_takes_chord",
-            {{0.f, "Off"}, {1.f, "Left Grip + X (In) / Y (Out)"}, {2.f, "Right Grip + A (In) / B (Out)"}})
+        cycle("Mark Chord",
+              "vr_takes_chord",
+              {{0.f, "Off"}, {1.f, "Left Grip + X (In) / Y (Out)"}, {2.f, "Right Grip + A (In) / B (Out)"}})
             .help("vr_takes_chord: during a take, an in or out mark by controller: hold the grip, then press the lower (In) or "
                   "upper (Out) button of that hand. Those presses don't reach the game. Only while a take runs."),
         toggle("Recording Light and Prompt", "vr_takes_light")
@@ -78,7 +80,8 @@
             .help("vr_takes_light_flat: flat-screen play only: the recording light and rating prompt as a small top-right corner "
                   "line. Off by default: OBS records the window, so it would show in the footage. Needs the setting above on."),
         slider("Light Size", "vr_takes_light_size", 0.5f, 3.f, 0.1f, "%.1fx"),
-        slider("Light Position: Right", "vr_takes_light_right", -0.6f, 0.6f, 0.01f, "%.2f").help("vr_takes_light_right: headset only."),
+        slider("Light Position: Right", "vr_takes_light_right", -0.6f, 0.6f, 0.01f, "%.2f")
+            .help("vr_takes_light_right: headset only."),
         slider("Light Position: Up", "vr_takes_light_up", -0.5f, 0.5f, 0.01f, "%.2f").help("vr_takes_light_up: headset only."),
         slider("Light Distance", "vr_takes_light_dist", 0.3f, 4.f, 0.1f, "%.1f m").help("vr_takes_light_dist: headset only."),
         slider("Rating Prompt Time", "vr_takes_prompt_time", 0.f, 60.f, 1.f, "%.0f s"),
@@ -157,7 +160,8 @@
         cycle("Gesture", "vr_bullettime_tap_gesture", {{0.f, "Single Tap"}, {1.f, "Double Tap"}})
             .help("Single Tap: one hard tap starts or stops it. Double Tap: two taps in quick succession (each may be "
                   "lighter: Double Tap Force), lifting off the screen between them; a single tap does nothing."),
-        slider("Quiet After Blows", "vr_bullettime_tap_blow_quiet", 0.f, 1.5f, 0.05f, "%.2f s").extend(0.f, 3.f)
+        slider("Quiet After Blows", "vr_bullettime_tap_blow_quiet", 0.f, 1.5f, 0.05f, "%.2f s")
+            .extend(0.f, 3.f)
             .help("Taps don't count for this long after a melee blow of yours lands, or you shove or bash (a double "
                   "tap's first is dropped too): no slow motion by accident in a melee's thick. 0: off."),
         row(opt::vr_bullettime_tap_calm_speed),

@@ -72,7 +72,8 @@
             .help("A grunt shot by another fights it; the other dead, it stands Idle again and doesn't see you in the dark."),
         command("Lava's Edge", "god; notarget; vr_stealth_test 108")
             .help("The nearest lava or slime (e1m7's): a grunt Alert at a point across it stops at the edge."),
-        command("Through Teleporters", "map vrteleporters; wait60; god; setpos -1100 1408 24 0 180 0; wait5; noclip 0; vr_stealth_test 110")
+        command("Through Teleporters",
+                "map vrteleporters; wait60; god; setpos -1100 1408 24 0 180 0; wait5; noclip 0; vr_stealth_test 110")
             .help("vrteleporters (it loads it), you in room U: a grunt in room T sees you through T's north gate, walks "
                   "through to where you stood and back; a knock in U heard through the gate, the same walk; a dog sees "
                   "you through it and comes through; Quake's AI: only the grunt sees you through (about 2 minutes)."),

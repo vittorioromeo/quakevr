@@ -74,11 +74,11 @@ namespace
 {
 
 constexpr const char* className = "func_vr_worldui";
-constexpr int maxPanels = 32;
+constexpr int         maxPanels = 32;
 // The page's whole canvas (the menus' panel: its 320 x vr_menu_height rows filling its height), each panel's drawn into
 // it in turn, its clip copied out to the panel's own image. canvasHeight pixels high, the window's shape (the 2D pass
 // lays out on the window's virtual screen, as the headset's canvas does: vr_panel.cpp canvasPixels).
-constexpr int canvasHeight = 1024;
+constexpr int canvasHeight   = 1024;
 constexpr int canvasMaxWidth = 4096;
 
 [[nodiscard]] int canvasWidth()
@@ -90,28 +90,28 @@ constexpr float facingDot = 0.2f; // the pointer meets the face at least this sq
 
 struct Panel
 {
-    glm::vec3 origin{0.f};
-    glm::vec3 right{0.f}, up{0.f}, normal{0.f}; // the face's axes (unit; right as seen from the front) and its front
+    glm::vec3  origin{0.f};
+    glm::vec3  right{0.f}, up{0.f}, normal{0.f}; // the face's axes (unit; right as seen from the front) and its front
     za::String pageName;
-    int page{-1};
-    glm::vec4 clip{0.f, 0.f, 320.f, 200.f}; // menu coordinates: x0 y0 x1 y1 (y down); the map's (unless `fit`)
-    bool fit{true};                          // clip "fit" (the default): the page's rows as drawn, all of them
-    glm::vec4 view{0.f, 0.f, 320.f, 200.f};  // the part shown: the clip, its rows centred across it (or the fit)
-    float width{64.f};
-    float frame{2.f}; // its bezel's measure (a board's character size)
-    float halfW{0.f}, halfH{0.f};
+    int        page{-1};
+    glm::vec4  clip{0.f, 0.f, 320.f, 200.f}; // menu coordinates: x0 y0 x1 y1 (y down); the map's (unless `fit`)
+    bool       fit{true};                    // clip "fit" (the default): the page's rows as drawn, all of them
+    glm::vec4  view{0.f, 0.f, 320.f, 200.f}; // the part shown: the clip, its rows centred across it (or the fit)
+    float      width{64.f};
+    float      frame{2.f}; // its bezel's measure (a board's character size)
+    float      halfW{0.f}, halfH{0.f};
     gfx::RenderTarget face; // the clip's image (the board's face)
-    glm::ivec2 facePixels{0};
-    bool drawn{false};
-    bool added{false}; // vr_worldui_add's (kept over the map's reading)
-    // Drawn again only when something it shows changed (look: the settings, its menu's selection and scroll, the pointers
-    // on it), or every vr_worldui_refresh seconds (anything else).
+    glm::ivec2        facePixels{0};
+    bool              drawn{false};
+    bool              added{false}; // vr_worldui_add's (kept over the map's reading)
+    // Drawn again only when something it shows changed (look: the settings, its menu's selection and scroll, the
+    // pointers on it), or every vr_worldui_refresh seconds (anything else).
     unsigned look{0};
-    double drawnAt{-1e9};
-    int redraws{0};
+    double   drawnAt{-1e9};
+    int      redraws{0};
     // (idlecost) Found hidden behind a wall (seenFrom) with this look from this eye: not traced again until either
     // changes (the eye by more than hiddenMoved).
-    unsigned hiddenLook{0};
+    unsigned  hiddenLook{0};
     glm::vec3 hiddenEye{1e9f};
     // A clipped panel's scroll (menu units down its page) and its range: its page's rows above and below the clip.
     float scroll{0.f}, scrollLeast{0.f}, scrollMost{0.f};
@@ -127,10 +127,10 @@ enum class Source
 
 struct Hit
 {
-    bool valid{false};
-    int panel{-1};
-    Source source{Source::None};
-    int hand{-1};
+    bool      valid{false};
+    int       panel{-1};
+    Source    source{Source::None};
+    int       hand{-1};
     glm::vec3 point{0.f};
     glm::vec2 face{0.f}; // where on the face: 0..1 across, 0..1 down
     glm::vec2 menu{0.f}; // the menu's coordinates there
@@ -138,63 +138,64 @@ struct Hit
 
 struct MockPointer
 {
-    bool on{false};
-    int panel{0};
+    bool      on{false};
+    int       panel{0};
     glm::vec2 face{0.5f};
 };
 
 // The world UI test (vr_worldui_test): its steps, a frame at a time.
 struct Test
 {
-    int step{-1}; // -1: not running
-    int frames{0};
-    int scanRow{0};
-    float scanV{0.f};
-    cvar_t* setting{nullptr};
-    za::String was;
-    bool changed{false};
-    const cvar_t* tried{nullptr};
-    bool suppressChecked{false};
-    glm::vec3 viewTarget{0.f};
-    float wasPoint{1.f}; // vr_flat_wuipoint before the test
-    float wasDropdown{0.f}; // vr_menu_dropdown before the test
-    int settled{0};      // frames the pose has held
-    float dragU{0.6f};   // the slider's drag: where across the face the view is turned to
-    float lastValue{0.f};
-    int valueSteps{0};   // the slider's changes while dragged
-    int modePanel{-1};   // vrtutorial's Turning panel
-    bool seenTurning{false}, seenMouse{false};
+    int            step{-1}; // -1: not running
+    int            frames{0};
+    int            scanRow{0};
+    float          scanV{0.f};
+    cvar_t*        setting{nullptr};
+    za::String     was;
+    bool           changed{false};
+    const cvar_t*  tried{nullptr};
+    bool           suppressChecked{false};
+    glm::vec3      viewTarget{0.f};
+    float          wasPoint{1.f};    // vr_flat_wuipoint before the test
+    float          wasDropdown{0.f}; // vr_menu_dropdown before the test
+    int            settled{0};       // frames the pose has held
+    float          dragU{0.6f};      // the slider's drag: where across the face the view is turned to
+    float          lastValue{0.f};
+    int            valueSteps{0}; // the slider's changes while dragged
+    int            modePanel{-1}; // vrtutorial's Turning panel
+    bool           seenTurning{false}, seenMouse{false};
     testkit::Tally tally;
 };
 
 // A pointer: each hand's laser (headset; the two on two panels at once), the main one the view's middle (flat screen).
 struct Pointer
 {
-    Hit hit;
-    bool held{false}; // the click is held (its panel's: heldPanel)
-    int heldPanel{-1};
+    Hit    hit;
+    bool   held{false}; // the click is held (its panel's: heldPanel)
+    int    heldPanel{-1};
     Source heldSource{Source::None};
-    // The ticks (his brief: "haptic ticks as the laser crosses rows/slider steps (as the menu does)"): the selection and
-    // the held slider's value last seen on its panel.
-    int tickPanel{-1};
-    int tickSelection{-1};
+    // The ticks (his brief: "haptic ticks as the laser crosses rows/slider steps (as the menu does)"): the selection
+    // and the held slider's value last seen on its panel.
+    int           tickPanel{-1};
+    int           tickSelection{-1};
     const cvar_t* tickSetting{nullptr};
-    float tickValue{0.f};
-    int ticks{0};
-    double stickNext{0.0}; // (a stick held on a tall panel: the next row's time)
+    float         tickValue{0.f};
+    int           ticks{0};
+    double        stickNext{0.0}; // (a stick held on a tall panel: the next row's time)
 };
 
 struct State
 {
     za::Vector<Panel> panels;
-    const qmodel_t* readFor{nullptr}; // the world its panels were read from
-    const char* readEnts{nullptr};    // (and that world's entity text: a new map's model may take the old one's slot, so the pointer alone goes stale)
-    char readName[MAX_QPATH]{};       // (and its file name, for the same reason: dopa's start showed vrstart's four panels)
+    const qmodel_t*   readFor{nullptr}; // the world its panels were read from
+    const char*       readEnts{
+        nullptr}; // (and that world's entity text: a new map's model may take the old one's slot, so the pointer alone goes stale)
+    char readName[MAX_QPATH]{}; // (and its file name, for the same reason: dopa's start showed vrstart's four panels)
     gfx::RenderTarget canvas;
-    Pointer ptrs[2]; // by hand (HAND_OFF, HAND_MAIN); the flat screen's view and the mock's: HAND_MAIN's
-    MockPointer mock[2];
-    Test test;
-    int clicks{0};
+    Pointer           ptrs[2]; // by hand (HAND_OFF, HAND_MAIN); the flat screen's view and the mock's: HAND_MAIN's
+    MockPointer       mock[2];
+    Test              test;
+    int               clicks{0};
 };
 State st; // seat-shared: the map's panels and seat 1's pointers (the keyboard and mouse's, the headset's)
 
@@ -207,7 +208,7 @@ State st; // seat-shared: the map's panels and seat 1's pointers (the keyboard a
 [[nodiscard]] glm::vec3 parseVec(const char* s)
 {
     glm::vec3 v{0.f};
-    if(sscanf(s, "%f %f %f", &v.x, &v.y, &v.z) != 3)
+    if (sscanf(s, "%f %f %f", &v.x, &v.y, &v.z) != 3)
     {
         return glm::vec3{0.f};
     }
@@ -217,9 +218,9 @@ State st; // seat-shared: the map's panels and seat 1's pointers (the keyboard a
 void place(Panel& p, float yaw)
 {
     const float a = glm::radians(yaw);
-    p.normal = glm::vec3{za::cos(a), za::sin(a), 0.f};
-    p.up = glm::vec3{0.f, 0.f, 1.f};
-    p.right = glm::normalize(glm::cross(-p.normal, p.up)); // (as the one facing it sees it)
+    p.normal      = glm::vec3{za::cos(a), za::sin(a), 0.f};
+    p.up          = glm::vec3{0.f, 0.f, 1.f};
+    p.right       = glm::normalize(glm::cross(-p.normal, p.up)); // (as the one facing it sees it)
 }
 
 // Its size from the clip's shape (menu units are not square: the rows are spaced out) once its image is known, else
@@ -227,15 +228,16 @@ void place(Panel& p, float yaw)
 void size(Panel& p)
 {
     const float cw = za::max(p.view.z - p.view.x, 1.f), ch = za::max(p.view.w - p.view.y, 1.f);
-    const float aspect = p.facePixels.x > 0 ? static_cast<float>(p.facePixels.y) / static_cast<float>(p.facePixels.x) : ch / cw;
-    p.halfW = p.width * 0.5f;
-    p.halfH = p.width * aspect * 0.5f;
+    const float aspect = p.facePixels.x > 0 ? static_cast<float>(p.facePixels.y) / static_cast<float>(p.facePixels.x)
+                                            : ch / cw;
+    p.halfW            = p.width * 0.5f;
+    p.halfH            = p.width * aspect * 0.5f;
 }
 
 void resolve(Panel& p)
 {
     p.page = menu::pageByTitle(p.pageName);
-    if(p.page < 0)
+    if (p.page < 0)
     {
         Con_Warning("%s: no menu page \"%s\"\n", className, p.pageName.cStr());
     }
@@ -255,10 +257,10 @@ void resolve(Panel& p)
 void viewOf(Panel& p)
 {
     constexpr float margin = 8.f;
-    float box[4]{};
-    if(p.fit)
+    float           box[4]{};
+    if (p.fit)
     {
-        if(menu::worldContent(0.f, 0.f, box))
+        if (menu::worldContent(0.f, 0.f, box))
         {
             p.view = {box[0] - margin, box[1] - margin, box[2] + margin, box[3] + margin};
         }
@@ -266,16 +268,16 @@ void viewOf(Panel& p)
     }
     // (Scrolled: the clip moved down its page, within its rows above and below it; brief worldui3: "scrolling a panel
     // taller than its clip".)
-    if(menu::worldContent(0.f, 0.f, box))
+    if (menu::worldContent(0.f, 0.f, box))
     {
         p.scrollLeast = za::min(0.f, box[1] - margin * 0.5f - p.clip.y);
-        p.scrollMost = za::max(0.f, box[3] + margin * 0.5f - p.clip.w);
+        p.scrollMost  = za::max(0.f, box[3] + margin * 0.5f - p.clip.w);
     }
     p.scroll = za::clamp(p.scroll, p.scrollLeast, p.scrollMost);
-    p.view = p.clip;
+    p.view   = p.clip;
     p.view.y += p.scroll;
     p.view.w += p.scroll;
-    if(menu::worldContent(p.view.y, p.view.w, box))
+    if (menu::worldContent(p.view.y, p.view.w, box))
     {
         const float shift = (box[0] + box[2]) * 0.5f - (p.clip.x + p.clip.z) * 0.5f;
         p.view.x += shift;
@@ -288,80 +290,80 @@ void readMap()
 {
     const char* ents = cl.worldmodel ? cl.worldmodel->entities : nullptr;
     const char* name = cl.worldmodel ? cl.worldmodel->name : "";
-    if(st.readFor == cl.worldmodel && st.readEnts == ents && !q_strcasecmp(st.readName, name))
+    if (st.readFor == cl.worldmodel && st.readEnts == ents && !q_strcasecmp(st.readName, name))
     {
         return;
     }
-    st.readFor = cl.worldmodel;
+    st.readFor  = cl.worldmodel;
     st.readEnts = ents;
     q_strlcpy(st.readName, name, sizeof(st.readName));
     st.panels.clear();
-    st.ptrs[HAND_OFF] = {};
+    st.ptrs[HAND_OFF]  = {};
     st.ptrs[HAND_MAIN] = {};
-    const char* data = cl.worldmodel ? cl.worldmodel->entities : nullptr;
-    while(data)
+    const char* data   = cl.worldmodel ? cl.worldmodel->entities : nullptr;
+    while (data)
     {
         data = COM_Parse(data);
-        if(!data || com_token[0] != '{')
+        if (!data || com_token[0] != '{')
         {
             break;
         }
         Panel p;
-        bool ours = false;
-        float yaw = 0.f;
-        while(data)
+        bool  ours = false;
+        float yaw  = 0.f;
+        while (data)
         {
             data = COM_Parse(data);
-            if(!data || com_token[0] == '}')
+            if (!data || com_token[0] == '}')
             {
                 break;
             }
             char key[64];
             q_strlcpy(key, com_token, sizeof(key));
             data = COM_Parse(data);
-            if(!data)
+            if (!data)
             {
                 break;
             }
-            if(!q_strcasecmp(key, "classname"))
+            if (!q_strcasecmp(key, "classname"))
             {
                 ours = !q_strcasecmp(com_token, className);
             }
-            else if(!q_strcasecmp(key, "origin"))
+            else if (!q_strcasecmp(key, "origin"))
             {
                 p.origin = parseVec(com_token);
             }
-            else if(!q_strcasecmp(key, "angle"))
+            else if (!q_strcasecmp(key, "angle"))
             {
                 yaw = static_cast<float>(atof(com_token));
             }
-            else if(!q_strcasecmp(key, "angles"))
+            else if (!q_strcasecmp(key, "angles"))
             {
                 yaw = parseVec(com_token).y;
             }
-            else if(!q_strcasecmp(key, "page"))
+            else if (!q_strcasecmp(key, "page"))
             {
                 p.pageName = za::String{com_token};
             }
-            else if(!q_strcasecmp(key, "clip"))
+            else if (!q_strcasecmp(key, "clip"))
             {
                 glm::vec4 c;
-                if(sscanf(com_token, "%f %f %f %f", &c.x, &c.y, &c.z, &c.w) == 4 && c.z > c.x && c.w > c.y)
+                if (sscanf(com_token, "%f %f %f %f", &c.x, &c.y, &c.z, &c.w) == 4 && c.z > c.x && c.w > c.y)
                 {
                     p.clip = p.view = c;
-                    p.fit = false;
+                    p.fit           = false;
                 }
             }
-            else if(!q_strcasecmp(key, "width"))
+            else if (!q_strcasecmp(key, "width"))
             {
                 p.width = za::clamp(static_cast<float>(atof(com_token)), 4.f, 1024.f);
             }
-            else if(!q_strcasecmp(key, "frame"))
+            else if (!q_strcasecmp(key, "frame"))
             {
                 p.frame = za::clamp(static_cast<float>(atof(com_token)), 0.f, 16.f);
             }
         }
-        if(ours && static_cast<int>(st.panels.size()) < maxPanels)
+        if (ours && static_cast<int>(st.panels.size()) < maxPanels)
         {
             place(p, yaw);
             resolve(p);
@@ -380,40 +382,40 @@ void readMap()
 [[nodiscard]] bool intersect(int i, const glm::vec3& o, const glm::vec3& d, float reach, Hit& out, bool clampToFace = false)
 {
     const Panel& p = st.panels[i];
-    if(!shown(p) || !p.drawn)
+    if (!shown(p) || !p.drawn)
     {
         return false;
     }
     const float denom = glm::dot(d, p.normal);
-    if(!clampToFace && denom > -facingDot)
+    if (!clampToFace && denom > -facingDot)
     {
         return false;
     }
-    if(za::fabs(denom) < 1e-4f)
+    if (za::fabs(denom) < 1e-4f)
     {
         return false;
     }
     const float t = glm::dot(p.origin - o, p.normal) / denom;
-    if(!clampToFace && (t <= 0.f || t > reach))
+    if (!clampToFace && (t <= 0.f || t > reach))
     {
         return false;
     }
     const glm::vec3 at = o + d * t;
-    float a = glm::dot(at - p.origin, p.right), b = glm::dot(at - p.origin, p.up);
-    if(clampToFace)
+    float           a = glm::dot(at - p.origin, p.right), b = glm::dot(at - p.origin, p.up);
+    if (clampToFace)
     {
         a = za::clamp(a, -p.halfW, p.halfW);
         b = za::clamp(b, -p.halfH, p.halfH);
     }
-    else if(za::fabs(a) > p.halfW || za::fabs(b) > p.halfH)
+    else if (za::fabs(a) > p.halfW || za::fabs(b) > p.halfH)
     {
         return false;
     }
     out.valid = true;
     out.panel = i;
     out.point = p.origin + p.right * a + p.up * b;
-    out.face = {a / (2.f * p.halfW) + 0.5f, 0.5f - b / (2.f * p.halfH)};
-    out.menu = {p.view.x + out.face.x * (p.view.z - p.view.x), p.view.y + out.face.y * (p.view.w - p.view.y)};
+    out.face  = {a / (2.f * p.halfW) + 0.5f, 0.5f - b / (2.f * p.halfH)};
+    out.menu  = {p.view.x + out.face.x * (p.view.z - p.view.x), p.view.y + out.face.y * (p.view.w - p.view.y)};
     return true;
 }
 
@@ -425,13 +427,13 @@ struct IdleStats
     int redrawn0{0}, traces0{0}, queued0{0}; // panel 0's (the test's)
 };
 IdleStats idleStats; // seat-shared: the client's, this frame
-IdleStats idleLast;  // seat-shared: the last whole frame's (frame's queue, render's redraws and traces: vr_worldui_idle_test)
+IdleStats idleLast; // seat-shared: the last whole frame's (frame's queue, render's redraws and traces: vr_worldui_idle_test)
 
 // Whether the world is clear from `a` to `b` (hull 0: the walls; brief worldui3: "walls hide a panel (no pointing or
 // drawing through walls)").
 [[nodiscard]] bool clearLine(const glm::vec3& a, const glm::vec3& b)
 {
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         return false;
     }
@@ -447,16 +449,16 @@ IdleStats idleLast;  // seat-shared: the last whole frame's (frame's queue, rend
 // Whether panel `p` can be seen from `eye`: its middle or a corner (a hair in front of its face) in clear sight.
 [[nodiscard]] bool seenFrom(const Panel& p, const glm::vec3& eye)
 {
-    if(glm::dot(eye - p.origin, p.normal) <= 0.f)
+    if (glm::dot(eye - p.origin, p.normal) <= 0.f)
     {
         return false; // (behind it)
     }
     const glm::vec3 front = p.origin + p.normal * 2.f;
     const glm::vec2 spots[5]{{0.f, 0.f}, {-0.9f, -0.9f}, {0.9f, -0.9f}, {0.9f, 0.9f}, {-0.9f, 0.9f}};
-    for(const glm::vec2& s : spots)
+    for (const glm::vec2& s : spots)
     {
         idleStats.traces++;
-        if(clearLine(eye, front + p.right * (s.x * p.halfW) + p.up * (s.y * p.halfH)))
+        if (clearLine(eye, front + p.right * (s.x * p.halfW) + p.up * (s.y * p.halfH)))
         {
             return true;
         }
@@ -464,21 +466,21 @@ IdleStats idleLast;  // seat-shared: the last whole frame's (frame's queue, rend
     return false;
 }
 
-constexpr float viewCone = 75.f;   // degrees off the view's way a panel may be and count as in view (a headset's half field
-                                   // of view is 45-55: the rest the head's turn by the next frame)
+constexpr float viewCone = 75.f;   // degrees off the view's way a panel may be and count as in view (a headset's half
+                                   // field of view is 45-55: the rest the head's turn by the next frame)
 constexpr float hiddenMoved = 2.f; // units the eye moves before a panel hidden by a wall is traced again
 
 // Whether panel `p` is in the view's cone from `eye` (looking along `fwd`), its size allowed for (vr_worldui_cull 0: always).
 [[nodiscard]] bool inView(const Panel& p, const glm::vec3& eye, const glm::vec3& fwd)
 {
-    if(vr_worldui_cull.value == 0.f)
+    if (vr_worldui_cull.value == 0.f)
     {
         return true;
     }
-    const glm::vec3 to = p.origin - eye;
-    const float distance = glm::length(to);
-    const float radius = glm::length(glm::vec2{p.halfW, p.halfH}) + p.frame;
-    if(distance <= radius)
+    const glm::vec3 to       = p.origin - eye;
+    const float     distance = glm::length(to);
+    const float     radius   = glm::length(glm::vec2{p.halfW, p.halfH}) + p.frame;
+    if (distance <= radius)
     {
         return true;
     }
@@ -489,24 +491,25 @@ constexpr float hiddenMoved = 2.f; // units the eye moves before a panel hidden 
 // The nearest panel the ray meets, with nothing in the way.
 [[nodiscard]] Hit nearest(const glm::vec3& o, const glm::vec3& d, Source source, int hand)
 {
-    Hit best;
-    float bestDistance = 0.f;
-    const float reach = za::max(vr_worldui_reach.value, 1.f);
-    for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+    Hit         best;
+    float       bestDistance = 0.f;
+    const float reach        = za::max(vr_worldui_reach.value, 1.f);
+    for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
     {
         Hit h;
-        if(intersect(i, o, d, reach, h) && (idleStats.traces++, idleStats.traces0 += i == 0, clearLine(o, h.point + st.panels[i].normal)))
+        if (intersect(i, o, d, reach, h) &&
+            (idleStats.traces++, idleStats.traces0 += i == 0, clearLine(o, h.point + st.panels[i].normal)))
         {
             const float distance = glm::distance(o, h.point);
-            if(!best.valid || distance < bestDistance)
+            if (!best.valid || distance < bestDistance)
             {
-                best = h;
+                best         = h;
                 bestDistance = distance;
             }
         }
     }
     best.source = source;
-    best.hand = hand;
+    best.hand   = hand;
     return best;
 }
 
@@ -518,39 +521,39 @@ void viewRay(glm::vec3& o, glm::vec3& d)
     d = glm::vec3{f[0], f[1], f[2]};
 }
 
-// This frame's pointer of hand `hand`: its mock's, else its laser (headset), else (the main one) the view's middle (flat
-// screen).
+// This frame's pointer of hand `hand`: its mock's, else its laser (headset), else (the main one) the view's middle
+// (flat screen).
 [[nodiscard]] Hit point(const hands::State& s, int hand)
 {
     const MockPointer& mock = st.mock[hand];
-    if(mock.on)
+    if (mock.on)
     {
         Hit h;
-        if(mock.panel >= 0 && mock.panel < static_cast<int>(st.panels.size()))
+        if (mock.panel >= 0 && mock.panel < static_cast<int>(st.panels.size()))
         {
-            const Panel& p = st.panels[mock.panel];
+            const Panel&    p    = st.panels[mock.panel];
             const glm::vec3 spot = p.origin + p.right * ((mock.face.x - 0.5f) * 2.f * p.halfW) +
                                    p.up * ((0.5f - mock.face.y) * 2.f * p.halfH);
             const glm::vec3 from = spot + p.normal * 32.f;
-            if(intersect(mock.panel, from, -p.normal, 64.f, h) && !clearLine(from, h.point + p.normal))
+            if (intersect(mock.panel, from, -p.normal, 64.f, h) && !clearLine(from, h.point + p.normal))
             {
                 h = {};
             }
         }
         h.source = Source::Mock;
-        h.hand = hand;
+        h.hand   = hand;
         return h;
     }
-    if(st.mock[HAND_MAIN].on || st.mock[HAND_OFF].on)
+    if (st.mock[HAND_MAIN].on || st.mock[HAND_OFF].on)
     {
         return {}; // (a test's mock on the other hand: this one points at nothing)
     }
-    if(vrActive())
+    if (vrActive())
     {
         glm::vec3 o, d;
         return menuui::laserRay(s, hand, o, d) ? nearest(o, d, Source::Hand, hand) : Hit{};
     }
-    if(hand != HAND_MAIN)
+    if (hand != HAND_MAIN)
     {
         return {};
     }
@@ -563,38 +566,38 @@ void viewRay(glm::vec3& o, glm::vec3& d)
 [[nodiscard]] Hit heldPoint(const hands::State& s, int hand)
 {
     const Pointer& ptr = st.ptrs[hand];
-    Hit h;
-    glm::vec3 o, d;
-    if(ptr.heldSource == Source::Mock)
+    Hit            h;
+    glm::vec3      o, d;
+    if (ptr.heldSource == Source::Mock)
     {
         return point(s, hand);
     }
-    if(ptr.heldSource == Source::Hand ? !menuui::laserRay(s, hand, o, d) : (viewRay(o, d), false))
+    if (ptr.heldSource == Source::Hand ? !menuui::laserRay(s, hand, o, d) : (viewRay(o, d), false))
     {
         return h;
     }
     (void)intersect(ptr.heldPanel, o, d, 0.f, h, true);
     h.source = ptr.heldSource;
-    h.hand = hand;
+    h.hand   = hand;
     return h;
 }
 
 void press(Pointer& ptr, bool down)
 {
-    if(down)
+    if (down)
     {
-        ptr.held = true;
-        ptr.heldPanel = ptr.hit.panel;
+        ptr.held       = true;
+        ptr.heldPanel  = ptr.hit.panel;
         ptr.heldSource = ptr.hit.source;
         st.clicks++;
         menu::worldClick(ptr.heldPanel, st.panels[ptr.heldPanel].page, true);
         return;
     }
-    if(ptr.held && ptr.heldPanel < static_cast<int>(st.panels.size()))
+    if (ptr.held && ptr.heldPanel < static_cast<int>(st.panels.size()))
     {
         menu::worldClick(ptr.heldPanel, st.panels[ptr.heldPanel].page, false);
     }
-    ptr.held = false;
+    ptr.held      = false;
     ptr.heldPanel = -1;
 }
 
@@ -602,7 +605,7 @@ void press(Pointer& ptr, bool down)
 void tick(Pointer& ptr, int hand)
 {
     ptr.ticks++;
-    if(vrActive())
+    if (vrActive())
     {
         haptics::pulse(hand, 0.01f, 0.12f, 200.f); // (the menu's: vr_menuui.cpp pointTo)
     }
@@ -611,50 +614,50 @@ void tick(Pointer& ptr, int hand)
 // The ticks as the pointer crosses rows (its menu's selection moved, a drop-down's highlight) or a held slider steps.
 void ticks(Pointer& ptr, int hand)
 {
-    if(!ptr.hit.valid)
+    if (!ptr.hit.valid)
     {
-        ptr.tickPanel = -1;
+        ptr.tickPanel   = -1;
         ptr.tickSetting = nullptr;
         return;
     }
-    const int panel = ptr.hit.panel;
+    const int panel     = ptr.hit.panel;
     const int selection = menu::worldSelection(panel);
-    if(panel == ptr.tickPanel && selection != ptr.tickSelection && selection >= 0)
+    if (panel == ptr.tickPanel && selection != ptr.tickSelection && selection >= 0)
     {
         tick(ptr, hand);
     }
-    ptr.tickPanel = panel;
+    ptr.tickPanel     = panel;
     ptr.tickSelection = selection;
-    cvar_t* setting = nullptr;
+    cvar_t* setting   = nullptr;
     (void)menu::worldRow(panel, setting);
-    if(!ptr.held || !menu::worldRowSlider(panel))
+    if (!ptr.held || !menu::worldRowSlider(panel))
     {
         setting = nullptr;
     }
-    if(setting && setting == ptr.tickSetting && setting->value != ptr.tickValue)
+    if (setting && setting == ptr.tickSetting && setting->value != ptr.tickValue)
     {
         tick(ptr, hand);
     }
     ptr.tickSetting = setting;
-    ptr.tickValue = setting ? setting->value : 0.f;
+    ptr.tickValue   = setting ? setting->value : 0.f;
 }
 
 // Scrolls the page of the panel `ptr` points at by `rows`: a clipped panel's clip down its page, else (or at its end)
 // its menu's own list. False: it can't.
 bool scrollPanel(const Pointer& ptr, int rows)
 {
-    if(!ptr.hit.valid || rows == 0)
+    if (!ptr.hit.valid || rows == 0)
     {
         return false;
     }
     Panel& p = st.panels[ptr.hit.panel];
-    if(!p.fit)
+    if (!p.fit)
     {
         const float want = za::clamp(p.scroll + static_cast<float>(rows) * 8.f, p.scrollLeast, p.scrollMost);
-        if(want != p.scroll)
+        if (want != p.scroll)
         {
             p.scroll = want;
-            p.look = 0u; // (drawn again)
+            p.look   = 0u; // (drawn again)
             return true;
         }
     }
@@ -664,7 +667,7 @@ bool scrollPanel(const Pointer& ptr, int rows)
 // Whether that panel can scroll at all (a clip shorter than its page, or its menu's list longer than the menu).
 [[nodiscard]] bool scrolls(const Pointer& ptr)
 {
-    if(!ptr.hit.valid)
+    if (!ptr.hit.valid)
     {
         return false;
     }
@@ -679,18 +682,19 @@ bool scrollPanel(const Pointer& ptr, int rows)
 // his side; both eased in and out together over vr_flat_wuipoint_time.
 struct FlatPoint
 {
-    float share{0.f};       // the pose's share, before its ease
-    double last{-1.0};      // cl.time of its last step
-    glm::vec3 cursor{0.f};  // the cursor's point (kept while the pose eases out)
-    glm::vec3 indexDir[2]{{1.f, 0.f, 0.f}, {1.f, 0.f, 0.f}}; // the drawn index finger's way in its hand's frame (fwd, left, up)
+    float     share{0.f};  // the pose's share, before its ease
+    double    last{-1.0};  // cl.time of its last step
+    glm::vec3 cursor{0.f}; // the cursor's point (kept while the pose eases out)
+    glm::vec3 indexDir[2]{{1.f, 0.f, 0.f},
+                          {1.f, 0.f, 0.f}}; // the drawn index finger's way in its hand's frame (fwd, left, up)
     glm::vec3 indexBase[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // its knuckle there (units off the hand's place)
-    bool measured[2]{false, false};
-    float off{-1.f};        // degrees the drawn index finger is off the way from its knuckle to the cursor (-1: not known)
-    float restDrop{0.f};    // the resting hand's place below its shoulder (units)
-    double clickAt{-1e9};   // cl.time of the last press of attack on a panel (the poke's start)
-    double clickEnd{-1e9};  // cl.time of its release (1e9 while attack is held: the hand stays out)
-    float clickPush{0.f};   // the poke's reach towards the cursor this frame (units)
-    float clickMost{0.f};   // its most since the test last cleared it
+    bool      measured[2]{false, false};
+    float     off{-1.f}; // degrees the drawn index finger is off the way from its knuckle to the cursor (-1: not known)
+    float     restDrop{0.f};  // the resting hand's place below its shoulder (units)
+    double    clickAt{-1e9};  // cl.time of the last press of attack on a panel (the poke's start)
+    double    clickEnd{-1e9}; // cl.time of its release (1e9 while attack is held: the hand stays out)
+    float     clickPush{0.f}; // the poke's reach towards the cursor this frame (units)
+    float     clickMost{0.f}; // its most since the test last cleared it
 };
 FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mouse), as st's pointer
 
@@ -705,7 +709,7 @@ FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mous
 [[nodiscard]] glm::mat3 frameAlong(const glm::vec3& a, const glm::vec3& b, const glm::vec3& fallback)
 {
     glm::vec3 side = b - a * glm::dot(a, b);
-    if(glm::length(side) < 1e-3f)
+    if (glm::length(side) < 1e-3f)
     {
         side = fallback - a * glm::dot(a, fallback);
     }
@@ -720,7 +724,7 @@ FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mous
 
 [[nodiscard]] bool flatPointWanted()
 {
-    if(vrActive() || !flatplay::active() || vr_flat_wuipoint.value == 0.f || !pm().hit.valid ||
+    if (vrActive() || !flatplay::active() || vr_flat_wuipoint.value == 0.f || !pm().hit.valid ||
         (pm().hit.source != Source::View && pm().hit.source != Source::Mock))
     {
         return false;
@@ -729,24 +733,25 @@ FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mous
     return handFree(HAND_MAIN);
 }
 
-// The pointing hand's index finger as last drawn, in its hand's frame (the model's own: measured, not assumed), and how far
-// off the way to the cursor it is.
+// The pointing hand's index finger as last drawn, in its hand's frame (the model's own: measured, not assumed), and how
+// far off the way to the cursor it is.
 void measureIndex(int h)
 {
     glm::vec3 p[4], palm, pos, rot;
-    if(!view::drawnFingerPoints(h, handrig::Index, p, palm) || !view::drawnHandPose(h, pos, rot) || glm::distance(p[0], p[3]) < 0.5f)
+    if (!view::drawnFingerPoints(h, handrig::Index, p, palm) || !view::drawnHandPose(h, pos, rot) ||
+        glm::distance(p[0], p[3]) < 0.5f)
     {
         return;
     }
     const glm::mat3 toLocal = glm::transpose(axesOf(rot));
-    const glm::vec3 dir = toLocal * glm::normalize(p[3] - p[0]);
-    const glm::vec3 base = toLocal * (p[0] - pos);
-    const float k = fp.measured[h] ? 0.25f : 1.f;
-    fp.indexDir[h] = glm::normalize(fp.indexDir[h] + (dir - fp.indexDir[h]) * k);
+    const glm::vec3 dir     = toLocal * glm::normalize(p[3] - p[0]);
+    const glm::vec3 base    = toLocal * (p[0] - pos);
+    const float     k       = fp.measured[h] ? 0.25f : 1.f;
+    fp.indexDir[h]          = glm::normalize(fp.indexDir[h] + (dir - fp.indexDir[h]) * k);
     fp.indexBase[h] += (base - fp.indexBase[h]) * k;
-    fp.measured[h] = true;
+    fp.measured[h]       = true;
     const glm::vec3 want = fp.cursor - p[0];
-    if(glm::length(want) > 1e-3f)
+    if (glm::length(want) > 1e-3f)
     {
         fp.off = glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(p[3] - p[0]), glm::normalize(want)), -1.f, 1.f)));
     }
@@ -770,43 +775,43 @@ bool pointing()
 
 void frame(const hands::State& s)
 {
-    idleLast = idleStats; // (vr_worldui_idle_test: the last whole frame's)
+    idleLast  = idleStats; // (vr_worldui_idle_test: the last whole frame's)
     idleStats = IdleStats{};
-    if(!usable())
+    if (!usable())
     {
-        for(Pointer& ptr : st.ptrs)
+        for (Pointer& ptr : st.ptrs)
         {
-            ptr.hit = {};
+            ptr.hit  = {};
             ptr.held = false;
         }
         return;
     }
     readMap();
     const bool inGame = key_dest == key_game;
-    for(const int hand : {HAND_MAIN, HAND_OFF})
+    for (const int hand : {HAND_MAIN, HAND_OFF})
     {
         Pointer& ptr = st.ptrs[hand];
-        ptr.hit = inGame ? (ptr.held ? heldPoint(s, hand) : point(s, hand)) : Hit{};
+        ptr.hit      = inGame ? (ptr.held ? heldPoint(s, hand) : point(s, hand)) : Hit{};
     }
     // Two hands on one panel (its menu has one mouse): the one holding a click keeps it, else the main hand.
-    Pointer& off = st.ptrs[HAND_OFF];
+    Pointer&       off  = st.ptrs[HAND_OFF];
     const Pointer& main = st.ptrs[HAND_MAIN];
-    if(off.hit.valid && main.hit.valid && off.hit.panel == main.hit.panel && !(off.held && !main.held))
+    if (off.hit.valid && main.hit.valid && off.hit.panel == main.hit.panel && !(off.held && !main.held))
     {
         off.hit = {};
     }
-    else if(off.hit.valid && main.hit.valid && off.hit.panel == main.hit.panel)
+    else if (off.hit.valid && main.hit.valid && off.hit.panel == main.hit.panel)
     {
         st.ptrs[HAND_MAIN].hit = {};
     }
-    for(const int hand : {HAND_MAIN, HAND_OFF})
+    for (const int hand : {HAND_MAIN, HAND_OFF})
     {
         Pointer& ptr = st.ptrs[hand];
-        if(ptr.held && !ptr.hit.valid)
+        if (ptr.held && !ptr.hit.valid)
         {
             press(ptr, false);
         }
-        if(ptr.hit.valid)
+        if (ptr.hit.valid)
         {
             menu::worldMouse(ptr.hit.panel, st.panels[ptr.hit.panel].page, ptr.hit.menu.x, ptr.hit.menu.y, ptr.held);
         }
@@ -815,11 +820,12 @@ void frame(const hands::State& s)
 
     glm::vec3 eye, fwd;
     viewRay(eye, fwd);
-    for(const Panel& p : st.panels)
+    for (const Panel& p : st.panels)
     {
-        if(shown(p) && p.drawn && p.face.tex && glm::distance(eye, p.origin) < za::max(vr_worldui_draw_distance.value, 64.f) * 2.f)
+        if (shown(p) && p.drawn && p.face.tex &&
+            glm::distance(eye, p.origin) < za::max(vr_worldui_draw_distance.value, 64.f) * 2.f)
         {
-            if(!inView(p, eye, fwd))
+            if (!inView(p, eye, fwd))
             {
                 idleStats.culled++; // (idlecost: behind him, not queued)
                 continue;
@@ -827,8 +833,13 @@ void frame(const hands::State& s)
             idleStats.queued++;
             idleStats.queued0 += &p == st.panels.data() ? 1 : 0;
             // (A hair off the wall: its bezel's box goes behind the face.)
-            text3d::queueImageBoard(p.face.tex, p.facePixels, p.origin + p.normal * (p.frame * 0.6f + 0.5f), p.right,
-                p.up, {p.halfW, p.halfH}, p.frame);
+            text3d::queueImageBoard(p.face.tex,
+                                    p.facePixels,
+                                    p.origin + p.normal * (p.frame * 0.6f + 0.5f),
+                                    p.right,
+                                    p.up,
+                                    {p.halfW, p.halfH},
+                                    p.frame);
         }
     }
     testFrame();
@@ -840,7 +851,7 @@ void frame(const hands::State& s)
 
 void render()
 {
-    if(!usable() || key_dest != key_game || st.panels.empty())
+    if (!usable() || key_dest != key_game || st.panels.empty())
     {
         return;
     }
@@ -848,62 +859,63 @@ void render()
     glm::vec3 eye, fwd;
     viewRay(eye, fwd);
     const int canvasWide = canvasWidth();
-    for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+    for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
     {
         Panel& p = st.panels[i];
-        if(!shown(p) || (p.drawn && glm::distance(eye, p.origin) > za::max(vr_worldui_draw_distance.value, 64.f)))
+        if (!shown(p) || (p.drawn && glm::distance(eye, p.origin) > za::max(vr_worldui_draw_distance.value, 64.f)))
         {
             continue;
         }
-        if(p.drawn && !inView(p, eye, fwd))
+        if (p.drawn && !inView(p, eye, fwd))
         {
             continue; // (idlecost: out of view: drawn afresh when it comes into it, a head's turn ahead: viewCone)
         }
         // Drawn again only when what it shows changed (brief worldui3: "redraw a panel only when something changed (its
         // page's values, hover, press)"), or now and then (vr_worldui_refresh: anything else its page shows), and not
         // through a wall (the first drawing aside: its size).
-        bool held = false;
+        bool     held = false;
         unsigned look = (cvar_changes * 2654435761u) ^ menu::worldLook(i) ^ (static_cast<unsigned>(canvasWide) << 20) ^
                         (vrActive() ? 0x5bd1e995u : 0u);
-        for(const Pointer& ptr : st.ptrs)
+        for (const Pointer& ptr : st.ptrs)
         {
             held = held || (ptr.held && ptr.heldPanel == i);
-            if(ptr.hit.valid && ptr.hit.panel == i)
+            if (ptr.hit.valid && ptr.hit.panel == i)
             {
                 const int at = static_cast<int>(ptr.hit.face.x * 512.f) * 4096 + static_cast<int>(ptr.hit.face.y * 512.f);
                 look = (look ^ static_cast<unsigned>(at + 1) ^ (ptr.held ? 0x80000000u : 0u)) * 16777619u;
             }
         }
         const float refresh = vr_worldui_refresh.value;
-        const bool stale = refresh > 0.f && realtime - p.drawnAt >= static_cast<double>(refresh);
-        if(p.drawn && look == p.look && !stale)
+        const bool  stale   = refresh > 0.f && realtime - p.drawnAt >= static_cast<double>(refresh);
+        if (p.drawn && look == p.look && !stale)
         {
             continue;
         }
         // (idlecost) A panel found hidden by a wall is not traced again every frame while nothing changed: only once
         // its look or the eye (hiddenMoved) has.
-        const bool hiddenStill = vr_worldui_cull.value != 0.f && look == p.hiddenLook && glm::distance(eye, p.hiddenEye) < hiddenMoved;
-        const int tracesWere = idleStats.traces;
-        const bool hidden = p.drawn && (hiddenStill || !seenFrom(p, eye));
+        const bool hiddenStill = vr_worldui_cull.value != 0.f && look == p.hiddenLook &&
+                                 glm::distance(eye, p.hiddenEye) < hiddenMoved;
+        const int  tracesWere  = idleStats.traces;
+        const bool hidden      = p.drawn && (hiddenStill || !seenFrom(p, eye));
         idleStats.traces0 += i == 0 ? idleStats.traces - tracesWere : 0;
-        if(hidden)
+        if (hidden)
         {
-            if(!hiddenStill)
+            if (!hiddenStill)
             {
                 p.hiddenLook = look;
-                p.hiddenEye = eye;
+                p.hiddenEye  = eye;
             }
             continue;
         }
         p.hiddenEye = glm::vec3{1e9f};
-        p.look = look;
-        p.drawnAt = realtime;
+        p.look      = look;
+        p.drawnAt   = realtime;
         p.redraws++;
         idleStats.redrawn++;
         idleStats.redrawn0 += i == 0 ? 1 : 0;
         float t[4]{}; // the menu's canvas transform as drawn: scale x, y, offset x, y (to the canvas's -1..1)
         panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] { menu::worldDraw(i, p.page, t, held); });
-        if(!st.canvas.tex || t[0] == 0.f || t[1] == 0.f)
+        if (!st.canvas.tex || t[0] == 0.f || t[1] == 0.f)
         {
             continue;
         }
@@ -916,30 +928,37 @@ void render()
         const float u0 = (p.view.x * t[0] + t[2] + 1.f) * 0.5f, u1 = (p.view.z * t[0] + t[2] + 1.f) * 0.5f;
         const float vTop = (p.view.y * t[1] + t[3] + 1.f) * 0.5f, vBottom = (p.view.w * t[1] + t[3] + 1.f) * 0.5f;
         const glm::ivec2 pixels{za::clamp(static_cast<int>((u1 - u0) * canvasWide + 0.5f), 8, canvasWide),
-            za::clamp(static_cast<int>(za::fabs(vTop - vBottom) * canvasHeight + 0.5f), 8, canvasHeight)};
-        if(!p.face.ensure(pixels.x, pixels.y, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "world menu panel"))
+                                za::clamp(static_cast<int>(za::fabs(vTop - vBottom) * canvasHeight + 0.5f), 8, canvasHeight)};
+        if (!p.face.ensure(pixels.x, pixels.y, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "world menu panel"))
         {
             continue;
         }
         p.facePixels = pixels;
         size(p);
         gfx::begin2D(p.face, pixels.x, pixels.y);
-        const glm::vec4 white{1.f};
-        const gfx::Vertex c[4] = {{{-1.f, -1.f, 0.f}, {u0, vBottom}, white}, {{1.f, -1.f, 0.f}, {u1, vBottom}, white},
-            {{1.f, 1.f, 0.f}, {u1, vTop}, white}, {{-1.f, 1.f, 0.f}, {u0, vTop}, white}};
+        const glm::vec4   white{1.f};
+        const gfx::Vertex c[4]    = {{{-1.f, -1.f, 0.f}, {u0, vBottom}, white},
+                                     {{1.f, -1.f, 0.f}, {u1, vBottom}, white},
+                                     {{1.f, 1.f, 0.f}, {u1, vTop}, white},
+                                     {{-1.f, 1.f, 0.f}, {u0, vTop}, white}};
         const gfx::Vertex quad[6] = {c[0], c[1], c[2], c[0], c[2], c[3]};
-        gfx::draw(quad, glm::mat4{1.f}, {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Opaque, .depthTest = false, .depthWrite = false},
-            st.canvas.tex);
-        for(const Pointer& ptr : st.ptrs)
+        gfx::draw(quad,
+                  glm::mat4{1.f},
+                  {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Opaque, .depthTest = false, .depthWrite = false},
+                  st.canvas.tex);
+        for (const Pointer& ptr : st.ptrs)
         {
-            if(!ptr.hit.valid || ptr.hit.panel != i)
+            if (!ptr.hit.valid || ptr.hit.panel != i)
             {
                 continue;
             }
             // The arrow where the pointer is (his mockup: the flat screen's cursor; in a headset under the laser's spot).
             const float W = static_cast<float>(pixels.x), H = static_cast<float>(pixels.y);
-            flatholster::drawCursorArrow({ptr.hit.face.x * W, ptr.hit.face.y * H}, za::max(W / za::max(p.view.z - p.view.x, 1.f) * 12.f, 8.f),
-                [W, H](float x, float y) { return glm::vec3{x / W * 2.f - 1.f, 1.f - y / H * 2.f, 0.f}; }, 1.f);
+            flatholster::drawCursorArrow({ptr.hit.face.x * W, ptr.hit.face.y * H},
+                                         za::max(W / za::max(p.view.z - p.view.x, 1.f) * 12.f, 8.f),
+                                         [W, H](float x, float y)
+            { return glm::vec3{x / W * 2.f - 1.f, 1.f - y / H * 2.f, 0.f}; },
+                                         1.f);
         }
         gfx::end2D();
         p.drawn = true;
@@ -948,11 +967,11 @@ void render()
 
 void drawInEye(const hands::State& s)
 {
-    for(const int hand : {HAND_MAIN, HAND_OFF})
+    for (const int hand : {HAND_MAIN, HAND_OFF})
     {
         const Pointer& ptr = st.ptrs[hand];
-        glm::vec3 o, d;
-        if(ptr.hit.valid && ptr.hit.source == Source::Hand && menuui::laserRay(s, hand, o, d))
+        glm::vec3      o, d;
+        if (ptr.hit.valid && ptr.hit.source == Source::Hand && menuui::laserRay(s, hand, o, d))
         {
             menuui::drawLaser(o, ptr.hit.point, true, ptr.held, 1.f);
         }
@@ -961,21 +980,21 @@ void drawInEye(const hands::State& s)
 
 bool button(int hand, posing::Button b, bool down)
 {
-    if(b != posing::Button::Trigger || (hand != HAND_MAIN && hand != HAND_OFF))
+    if (b != posing::Button::Trigger || (hand != HAND_MAIN && hand != HAND_OFF))
     {
         return false;
     }
     Pointer& ptr = st.ptrs[hand];
-    if(!down)
+    if (!down)
     {
-        if(ptr.held && ptr.heldSource != Source::View)
+        if (ptr.held && ptr.heldSource != Source::View)
         {
             press(ptr, false);
             return true;
         }
         return false;
     }
-    if(!ptr.held && ptr.hit.valid && (ptr.hit.source == Source::Hand || ptr.hit.source == Source::Mock))
+    if (!ptr.held && ptr.hit.valid && (ptr.hit.source == Source::Hand || ptr.hit.source == Source::Mock))
     {
         press(ptr, true);
         return true;
@@ -986,9 +1005,9 @@ bool button(int hand, posing::Button b, bool down)
 bool attack(bool down)
 {
     Pointer& ptr = pm();
-    if(!down)
+    if (!down)
     {
-        if(ptr.held && (ptr.heldSource == Source::View || ptr.heldSource == Source::Mock))
+        if (ptr.held && (ptr.heldSource == Source::View || ptr.heldSource == Source::Mock))
         {
             fp.clickEnd = cl.time;
             press(ptr, false);
@@ -996,10 +1015,11 @@ bool attack(bool down)
         }
         return false;
     }
-    if(!ptr.held && ptr.hit.valid && (ptr.hit.source == Source::View || ptr.hit.source == Source::Mock) && key_dest == key_game)
+    if (!ptr.held && ptr.hit.valid && (ptr.hit.source == Source::View || ptr.hit.source == Source::Mock) &&
+        key_dest == key_game)
     {
         press(ptr, true);
-        fp.clickAt = cl.time; // (the pointing hand's poke: flatPose)
+        fp.clickAt  = cl.time; // (the pointing hand's poke: flatPose)
         fp.clickEnd = 1e9;
         return true;
     }
@@ -1009,12 +1029,12 @@ bool attack(bool down)
 bool wheel(int key, bool down)
 {
     const Pointer& ptr = pm();
-    if((key != K_MWHEELUP && key != K_MWHEELDOWN) || key_dest != key_game || !ptr.hit.valid ||
+    if ((key != K_MWHEELUP && key != K_MWHEELDOWN) || key_dest != key_game || !ptr.hit.valid ||
         (ptr.hit.source != Source::View && ptr.hit.source != Source::Mock))
     {
         return false;
     }
-    if(down)
+    if (down)
     {
         (void)scrollPanel(ptr, key == K_MWHEELDOWN ? 1 : -1);
     }
@@ -1023,25 +1043,25 @@ bool wheel(int key, bool down)
 
 bool stick(int hand, float y)
 {
-    if(hand != HAND_MAIN && hand != HAND_OFF)
+    if (hand != HAND_MAIN && hand != HAND_OFF)
     {
         return false;
     }
-    Pointer& ptr = st.ptrs[hand];
+    Pointer&        ptr      = st.ptrs[hand];
     constexpr float deadzone = 0.3f;
-    if(!ptr.hit.valid || ptr.hit.source != Source::Hand || !scrolls(ptr))
+    if (!ptr.hit.valid || ptr.hit.source != Source::Hand || !scrolls(ptr))
     {
         return false;
     }
-    if(za::fabs(y) < deadzone)
+    if (za::fabs(y) < deadzone)
     {
         ptr.stickNext = 0.0;
         return false;
     }
     // A row at once, then one every 0.15 s while it is held (stick up: up the page).
-    if(realtime >= ptr.stickNext)
+    if (realtime >= ptr.stickNext)
     {
-        if(scrollPanel(ptr, y > 0.f ? -1 : 1))
+        if (scrollPanel(ptr, y > 0.f ? -1 : 1))
         {
             tick(ptr, hand);
         }
@@ -1058,76 +1078,78 @@ float flatPointShare(int hand)
 void flatPose(hands::State& s, const glm::vec3& aim)
 {
     const double dt = fp.last >= 0.0 ? za::clamp(cl.time - fp.last, 0.0, 0.1) : 0.0;
-    fp.last = cl.time;
+    fp.last         = cl.time;
     const bool want = flatPointWanted();
-    if(want)
+    if (want)
     {
         fp.cursor = pm().hit.point;
     }
     const float time = za::clamp(vr_flat_wuipoint_time.value, 0.02f, 2.f);
-    fp.share = za::clamp(fp.share + (want ? 1.f : -1.f) * static_cast<float>(dt) / time, 0.f, 1.f);
-    fp.off = -1.f;
-    const float k = geom::smooth01(fp.share);
-    if(k <= 0.f || vrActive() || !flatplay::active())
+    fp.share         = za::clamp(fp.share + (want ? 1.f : -1.f) * static_cast<float>(dt) / time, 0.f, 1.f);
+    fp.off           = -1.f;
+    const float k    = geom::smooth01(fp.share);
+    if (k <= 0.f || vrActive() || !flatplay::active())
     {
         return;
     }
     // The frame the flat hands are placed in (the view's yaw and roll, its pitch held to vr_flat_pose_pitch).
     const float posePitch = za::clamp(vr_flat_pose_pitch.value, 0.f, 90.f);
-    glm::vec3 fwd, right, up;
+    glm::vec3   fwd, right, up;
     hands::angleVectors(glm::vec3{za::clamp(aim.x, -posePitch, posePitch), aim.y, aim.z}, fwd, right, up);
-    const float span = flatplay::armReach();
+    const float     span  = flatplay::armReach();
     const glm::vec3 nudge = flatplay::eyeNudge(aim);
     const glm::vec3 worldUp{0.f, 0.f, 1.f};
 
-    // The other hand at his side (only when it is empty too: otherwise it keeps what it holds and its normal pose): placed
-    // off its shoulder, turned from level (its fingers down, turned and rolled in).
+    // The other hand at his side (only when it is empty too: otherwise it keeps what it holds and its normal pose):
+    // placed off its shoulder, turned from level (its fingers down, turned and rolled in).
     fp.restDrop = 0.f;
-    if(handFree(HAND_OFF))
+    if (handFree(HAND_OFF))
     {
-        const int h = HAND_OFF;
-        const float side = -1.f;
+        const int       h        = HAND_OFF;
+        const float     side     = -1.f;
         const glm::vec3 shoulder = flatplay::shoulderOf(s, h) + nudge;
-        const glm::vec3 pos = shoulder + (fwd * flatplay::poseNum(vr_flat_wuipoint_rest_fwd) +
-                                             right * (side * flatplay::poseNum(vr_flat_wuipoint_rest_out)) -
-                                             up * flatplay::poseNum(vr_flat_wuipoint_rest_down)) *
-                                             span;
+        const glm::vec3 pos      = shoulder + (fwd * flatplay::poseNum(vr_flat_wuipoint_rest_fwd) +
+                                               right * (side * flatplay::poseNum(vr_flat_wuipoint_rest_out)) -
+                                               up * flatplay::poseNum(vr_flat_wuipoint_rest_down)) *
+                                                  span;
         const glm::vec3 rot{za::clamp(vr_flat_wuipoint_rest_pitch.value, -90.f, 90.f),
-            aim.y + side * za::clamp(vr_flat_wuipoint_rest_yaw.value, -90.f, 90.f), side * za::clamp(vr_flat_wuipoint_rest_roll.value, -180.f, 180.f)};
+                            aim.y + side * za::clamp(vr_flat_wuipoint_rest_yaw.value, -90.f, 90.f),
+                            side * za::clamp(vr_flat_wuipoint_rest_roll.value, -180.f, 180.f)};
         flatfgrab::blendHand(s, h, pos, axesOf(rot), k);
         fp.restDrop = glm::dot(shoulder - s.pos[h], worldUp);
     }
 
     // The main hand: off its shoulder, turned so its index finger (as its model has it: measureIndex) lies on the line
     // from its knuckle to the cursor, the palm down, rolled in by vr_flat_wuipoint_roll.
-    const int h = HAND_MAIN;
-    const float side = h == HAND_OFF ? -1.f : 1.f;
-    const glm::vec3 pos = flatplay::shoulderOf(s, h) + nudge +
-                          (fwd * flatplay::poseNum(vr_flat_wuipoint_fwd) + right * (side * flatplay::poseNum(vr_flat_wuipoint_out)) -
-                              up * flatplay::poseNum(vr_flat_wuipoint_down)) *
-                              span;
-    const grip::HandFrame hf = grip::handFrame(h, h == HAND_OFF, true);
-    const glm::vec3 palmLocal =
-        glm::length(hf.palmNormal) > 1e-3f ? glm::normalize(hf.palmNormal) : glm::vec3{0.f, h == HAND_OFF ? -1.f : 1.f, 0.f};
-    glm::vec3 indexLocal = fp.indexDir[h];
-    if(!fp.measured[h])
+    const int             h    = HAND_MAIN;
+    const float           side = h == HAND_OFF ? -1.f : 1.f;
+    const glm::vec3       pos  = flatplay::shoulderOf(s, h) + nudge +
+                                 (fwd * flatplay::poseNum(vr_flat_wuipoint_fwd) +
+                                  right * (side * flatplay::poseNum(vr_flat_wuipoint_out)) -
+                                  up * flatplay::poseNum(vr_flat_wuipoint_down)) *
+                                     span;
+    const grip::HandFrame hf   = grip::handFrame(h, h == HAND_OFF, true);
+    const glm::vec3 palmLocal  = glm::length(hf.palmNormal) > 1e-3f ? glm::normalize(hf.palmNormal)
+                                                                    : glm::vec3{0.f, h == HAND_OFF ? -1.f : 1.f, 0.f};
+    glm::vec3       indexLocal = fp.indexDir[h];
+    if (!fp.measured[h])
     {
         indexLocal = glm::normalize(glm::vec3{1.f, 0.f, 0.f} - palmLocal * palmLocal.x);
     }
     const glm::mat3 local = frameAlong(indexLocal, palmLocal, glm::vec3{0.f, 0.f, 1.f});
-    const float yaw = glm::radians(-side * za::clamp(vr_flat_wuipoint_yaw.value, -45.f, 45.f));
-    const float pitch = glm::radians(-za::clamp(vr_flat_wuipoint_pitch.value, -45.f, 45.f));
-    const float roll = glm::radians(side * za::clamp(vr_flat_wuipoint_roll.value, -180.f, 180.f));
-    glm::mat3 axes = axesOf(aim);
-    glm::vec3 from = pos;
-    for(int pass = 0; pass < 2; pass++) // (the knuckle is off the hand's place: aimed again from where it lands)
+    const float     yaw   = glm::radians(-side * za::clamp(vr_flat_wuipoint_yaw.value, -45.f, 45.f));
+    const float     pitch = glm::radians(-za::clamp(vr_flat_wuipoint_pitch.value, -45.f, 45.f));
+    const float     roll  = glm::radians(side * za::clamp(vr_flat_wuipoint_roll.value, -180.f, 180.f));
+    glm::mat3       axes  = axesOf(aim);
+    glm::vec3       from  = pos;
+    for (int pass = 0; pass < 2; pass++) // (the knuckle is off the hand's place: aimed again from where it lands)
     {
-        glm::vec3 dir = fp.cursor - from;
-        dir = glm::length(dir) > 1e-3f ? glm::normalize(dir) : fwd;
-        dir = glm::angleAxis(yaw, worldUp) * dir;
-        glm::vec3 across = glm::cross(dir, worldUp);
-        across = glm::length(across) > 1e-3f ? glm::normalize(across) : right;
-        dir = glm::normalize(glm::angleAxis(pitch, across) * dir);
+        glm::vec3 dir            = fp.cursor - from;
+        dir                      = glm::length(dir) > 1e-3f ? glm::normalize(dir) : fwd;
+        dir                      = glm::angleAxis(yaw, worldUp) * dir;
+        glm::vec3 across         = glm::cross(dir, worldUp);
+        across                   = glm::length(across) > 1e-3f ? glm::normalize(across) : right;
+        dir                      = glm::normalize(glm::angleAxis(pitch, across) * dir);
         const glm::vec3 palmDown = -worldUp - dir * glm::dot(dir, -worldUp);
         const glm::vec3 palm = glm::angleAxis(roll, dir) * (glm::length(palmDown) > 1e-3f ? glm::normalize(palmDown) : -up);
         axes = frameAlong(dir, palm, -up) * glm::transpose(local);
@@ -1139,32 +1161,36 @@ void flatPose(hands::State& s, const glm::vec3& aim)
     const float clickTime = za::clamp(vr_flat_wuipoint_click_time.value, 0.04f, 2.f);
     // Eased (smootherstep) out over the first 40% of the time, held at full reach while attack is down and for
     // vr_flat_wuipoint_click_hold after (at least as long as the way out took), eased back over the other 60%.
-    const double inEnd = fp.clickAt + 0.4 * clickTime;
-    const double holdEnd = za::max(inEnd, fp.clickEnd) + static_cast<double>(za::clamp(vr_flat_wuipoint_click_hold.value, 0.f, 2.f));
-    const auto ease = [](float x) {
+    const double inEnd   = fp.clickAt + 0.4 * clickTime;
+    const double holdEnd = za::max(inEnd, fp.clickEnd) +
+                           static_cast<double>(za::clamp(vr_flat_wuipoint_click_hold.value, 0.f, 2.f));
+    const auto   ease    = [](float x)
+    {
         x = za::clamp(x, 0.f, 1.f);
         return x * x * x * (x * (x * 6.f - 15.f) + 10.f);
     };
     float poke = 0.f;
-    if(cl.time >= fp.clickAt)
+    if (cl.time >= fp.clickAt)
     {
-        poke = cl.time < inEnd ? ease(static_cast<float>((cl.time - fp.clickAt) / (0.4 * clickTime)))
-                               : (cl.time <= holdEnd ? 1.f : 1.f - ease(static_cast<float>((cl.time - holdEnd) / (0.6 * clickTime))));
+        poke = cl.time < inEnd
+                   ? ease(static_cast<float>((cl.time - fp.clickAt) / (0.4 * clickTime)))
+                   : (cl.time <= holdEnd ? 1.f : 1.f - ease(static_cast<float>((cl.time - holdEnd) / (0.6 * clickTime))));
     }
     glm::vec3 toCursor = fp.cursor - pos;
-    toCursor = glm::length(toCursor) > 1e-3f ? glm::normalize(toCursor) : fwd;
-    fp.clickPush = poke * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f) * k;
-    fp.clickMost = za::max(fp.clickMost, fp.clickPush);
+    toCursor           = glm::length(toCursor) > 1e-3f ? glm::normalize(toCursor) : fwd;
+    fp.clickPush       = poke * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f) * k;
+    fp.clickMost       = za::max(fp.clickMost, fp.clickPush);
     // The click's target pose, tweakable: a move (view forward, right, up) and a turn (pitch, yaw, roll) at full poke.
-    const glm::vec3 shift = fwd * flatplay::poseNum(vr_flat_wuipoint_click_fwd) + right * flatplay::poseNum(vr_flat_wuipoint_click_right) +
+    const glm::vec3 shift = fwd * flatplay::poseNum(vr_flat_wuipoint_click_fwd) +
+                            right * flatplay::poseNum(vr_flat_wuipoint_click_right) +
                             up * flatplay::poseNum(vr_flat_wuipoint_click_up);
-    const float kp = poke * k;
-    const glm::mat3 turn = glm::mat3_cast(
+    const float     kp    = poke * k;
+    const glm::mat3 turn  = glm::mat3_cast(
         glm::angleAxis(glm::radians(-za::clamp(vr_flat_wuipoint_click_yaw.value, -90.f, 90.f)) * kp, worldUp) *
         glm::angleAxis(glm::radians(-za::clamp(vr_flat_wuipoint_click_pitch.value, -90.f, 90.f)) * kp, right) *
         glm::angleAxis(glm::radians(za::clamp(vr_flat_wuipoint_click_roll.value, -180.f, 180.f)) * kp, fwd));
     flatfgrab::blendHand(s, h, pos + toCursor * fp.clickPush + shift * kp, turn * axes, k);
-    if(k >= 0.999f)
+    if (k >= 0.999f)
     {
         measureIndex(h);
     }
@@ -1193,21 +1219,47 @@ namespace
 void dump_f()
 {
     readMap();
-    Con_Printf("WORLDUI panels %d pointing %d panel %d source %d held %d clicks %d\n", static_cast<int>(st.panels.size()),
-        pm().hit.valid ? 1 : 0, pm().hit.panel, static_cast<int>(pm().hit.source), pm().held ? 1 : 0, st.clicks);
-    for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+    Con_Printf("WORLDUI panels %d pointing %d panel %d source %d held %d clicks %d\n",
+               static_cast<int>(st.panels.size()),
+               pm().hit.valid ? 1 : 0,
+               pm().hit.panel,
+               static_cast<int>(pm().hit.source),
+               pm().held ? 1 : 0,
+               st.clicks);
+    for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
     {
         const Panel& p = st.panels[i];
         Con_Printf("WORLDUI %d page \"%s\" (%d) at %.0f %.0f %.0f facing %.2f %.2f clip %g %g %g %g size %.1f x %.1f image %d x %d drawn %d\n",
-            i, p.pageName.cStr(), p.page, p.origin.x, p.origin.y, p.origin.z, p.normal.x, p.normal.y, p.view.x, p.view.y,
-            p.view.z, p.view.w, p.halfW * 2.f, p.halfH * 2.f, p.facePixels.x, p.facePixels.y, p.drawn ? 1 : 0);
+                   i,
+                   p.pageName.cStr(),
+                   p.page,
+                   p.origin.x,
+                   p.origin.y,
+                   p.origin.z,
+                   p.normal.x,
+                   p.normal.y,
+                   p.view.x,
+                   p.view.y,
+                   p.view.z,
+                   p.view.w,
+                   p.halfW * 2.f,
+                   p.halfH * 2.f,
+                   p.facePixels.x,
+                   p.facePixels.y,
+                   p.drawn ? 1 : 0);
     }
-    if(pm().hit.valid)
+    if (pm().hit.valid)
     {
-        cvar_t* setting = nullptr;
-        const char* row = menu::worldRow(pm().hit.panel, setting);
-        Con_Printf("WORLDUI cursor menu %.1f %.1f face %.2f %.2f row \"%s\" %s %s\n", pm().hit.menu.x, pm().hit.menu.y,
-            pm().hit.face.x, pm().hit.face.y, row, setting ? setting->name : "-", setting ? setting->string : "");
+        cvar_t*     setting = nullptr;
+        const char* row     = menu::worldRow(pm().hit.panel, setting);
+        Con_Printf("WORLDUI cursor menu %.1f %.1f face %.2f %.2f row \"%s\" %s %s\n",
+                   pm().hit.menu.x,
+                   pm().hit.menu.y,
+                   pm().hit.face.x,
+                   pm().hit.face.y,
+                   row,
+                   setting ? setting->name : "-",
+                   setting ? setting->string : "");
     }
 }
 
@@ -1215,51 +1267,55 @@ void dump_f()
 // each), whatever the view or the hands (tests; the attack button and either trigger click there).
 void point_f()
 {
-    if(Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "off"))
+    if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "off"))
     {
         st.mock[HAND_MAIN].on = false;
         return;
     }
-    if(Cmd_Argc() < 4)
+    if (Cmd_Argc() < 4)
     {
         Con_Printf("vr_worldui_point <panel> <across 0..1> <down 0..1> | off\n");
         return;
     }
-    st.mock[HAND_MAIN] = {true, atoi(Cmd_Argv(1)), {static_cast<float>(atof(Cmd_Argv(2))), static_cast<float>(atof(Cmd_Argv(3)))}};
+    st.mock[HAND_MAIN] = {true,
+                          atoi(Cmd_Argv(1)),
+                          {static_cast<float>(atof(Cmd_Argv(2))), static_cast<float>(atof(Cmd_Argv(3)))}};
 }
 
-// vr_worldui_add [page] [width] [x0 y0 x1 y1]: a menu panel (Locomotion by default; the clip as the entity's) in front of you, 48 units off,
-// facing you, for this map (a debug aid: Debug > Tools).
+// vr_worldui_add [page] [width] [x0 y0 x1 y1]: a menu panel (Locomotion by default; the clip as the entity's) in front
+// of you, 48 units off, facing you, for this map (a debug aid: Debug > Tools).
 void add_f()
 {
     readMap();
-    if(!usable() || static_cast<int>(st.panels.size()) >= maxPanels)
+    if (!usable() || static_cast<int>(st.panels.size()) >= maxPanels)
     {
         Con_Printf("vr_worldui_add: not in a map, or %d panels already\n", maxPanels);
         return;
     }
     Panel p;
     p.pageName = za::String{Cmd_Argc() >= 2 ? Cmd_Argv(1) : "Locomotion"};
-    p.width = Cmd_Argc() >= 3 ? za::clamp(static_cast<float>(atof(Cmd_Argv(2))), 4.f, 1024.f) : 64.f;
-    if(Cmd_Argc() >= 7)
+    p.width    = Cmd_Argc() >= 3 ? za::clamp(static_cast<float>(atof(Cmd_Argv(2))), 4.f, 1024.f) : 64.f;
+    if (Cmd_Argc() >= 7)
     {
         const glm::vec4 c{atof(Cmd_Argv(3)), atof(Cmd_Argv(4)), atof(Cmd_Argv(5)), atof(Cmd_Argv(6))};
-        if(c.z > c.x && c.w > c.y)
+        if (c.z > c.x && c.w > c.y)
         {
             p.clip = p.view = c;
-            p.fit = false;
+            p.fit           = false;
         }
     }
     p.added = true;
     glm::vec3 o, d;
     viewRay(o, d);
-    d.z = 0.f;
-    d = glm::length(d) > 1e-3f ? glm::normalize(d) : glm::vec3{1.f, 0.f, 0.f};
+    d.z      = 0.f;
+    d        = glm::length(d) > 1e-3f ? glm::normalize(d) : glm::vec3{1.f, 0.f, 0.f};
     p.origin = o + d * 48.f;
     place(p, glm::degrees(za::atan2(-d.y, -d.x)));
     resolve(p);
     st.panels.pushBack(static_cast<Panel&&>(p));
-    Con_Printf("vr_worldui_add: panel %d, page \"%s\"\n", static_cast<int>(st.panels.size()) - 1, st.panels.back().pageName.cStr());
+    Con_Printf("vr_worldui_add: panel %d, page \"%s\"\n",
+               static_cast<int>(st.panels.size()) - 1,
+               st.panels.back().pageName.cStr());
 }
 
 // The world UI tests' panel 0: vrtutorial's settings room had a clipped Locomotion panel on its south wall, the map's
@@ -1270,21 +1326,21 @@ void add_f()
 void testPanel()
 {
     readMap();
-    if(!usable() || !q_strcasestr(cl.worldmodel->name, "vrtutorial") || static_cast<int>(st.panels.size()) >= maxPanels)
+    if (!usable() || !q_strcasestr(cl.worldmodel->name, "vrtutorial") || static_cast<int>(st.panels.size()) >= maxPanels)
     {
         return;
     }
-    if(!st.panels.empty() && !q_strcasecmp(st.panels[0].pageName.cStr(), "Locomotion"))
+    if (!st.panels.empty() && !q_strcasecmp(st.panels[0].pageName.cStr(), "Locomotion"))
     {
         return;
     }
     Panel p;
     p.pageName = za::String{"Locomotion"};
     p.clip = p.view = glm::vec4{-40.f, -44.f, 350.f, 46.f};
-    p.fit = false;
-    p.width = 96.f;
-    p.added = true;
-    p.origin = glm::vec3{1776.f, 385.f, 60.f};
+    p.fit           = false;
+    p.width         = 96.f;
+    p.added         = true;
+    p.origin        = glm::vec3{1776.f, 385.f, 60.f};
     place(p, 90.f);
     resolve(p);
     st.panels.insert(st.panels.begin(), static_cast<Panel&&>(p));
@@ -1297,8 +1353,8 @@ void testPanel()
 void test_f()
 {
     testPanel();
-    st.test = Test{};
-    st.test.step = 0;
+    st.test             = Test{};
+    st.test.step        = 0;
     st.test.wasDropdown = vr_menu_dropdown.value;
     Cvar_SetValueQuick(&vr_menu_dropdown, 0.f); // (a click steps a choice: vr_worldui_panels_test tries the drop-downs)
     st.mock[HAND_MAIN].on = false;
@@ -1316,22 +1372,22 @@ float acrossAt(int panel, float menuX)
 
 void aimView(float across, float down)
 {
-    if(st.panels.empty())
+    if (st.panels.empty())
     {
         return;
     }
     const Panel& p = st.panels[0];
     const glm::vec3 spot = p.origin + p.right * ((across - 0.5f) * 2.f * p.halfW) + p.up * ((0.5f - down) * 2.f * p.halfH);
-    const glm::vec3 d = spot - glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 d    = spot - glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     cl.viewangles[PITCH] = -glm::degrees(za::atan2(d.z, glm::length(glm::vec2{d.x, d.y})));
-    cl.viewangles[YAW] = glm::degrees(za::atan2(d.y, d.x));
+    cl.viewangles[YAW]   = glm::degrees(za::atan2(d.y, d.x));
 }
 
 void testEnd()
 {
-    Test& t = st.test;
+    Test& t               = st.test;
     st.mock[HAND_MAIN].on = false;
-    if(t.setting)
+    if (t.setting)
     {
         Cvar_Set(t.setting->name, t.was.cStr());
     }
@@ -1343,38 +1399,41 @@ void testEnd()
 void testFrame()
 {
     Test& t = st.test;
-    if(t.step < 0)
+    if (t.step < 0)
     {
         return;
     }
     constexpr const char* name = "worldui_test";
-    if(++t.frames > testGiveUp)
+    if (++t.frames > testGiveUp)
     {
         t.tally.check(false, name, va("step %d: timed out", t.step));
         testEnd();
         return;
     }
-    const auto next = [] {
+    const auto next = []
+    {
         st.test.step++;
-        st.test.frames = 0;
+        st.test.frames  = 0;
         st.test.settled = 0;
     };
     seatinput_t* const in = CL_SeatInput();
-    switch(t.step)
+    switch (t.step)
     {
         case 0:
         {
             const bool any = !st.panels.empty();
-            t.tally.check(any && st.panels[0].page >= 0, name,
-                va("the map's panel read: %d panel(s), the first's page \"%s\" found", static_cast<int>(st.panels.size()),
-                    any ? st.panels[0].pageName.cStr() : ""));
-            if(!any || st.panels[0].page < 0)
+            t.tally.check(any && st.panels[0].page >= 0,
+                          name,
+                          va("the map's panel read: %d panel(s), the first's page \"%s\" found",
+                             static_cast<int>(st.panels.size()),
+                             any ? st.panels[0].pageName.cStr() : ""));
+            if (!any || st.panels[0].page < 0)
             {
                 testEnd();
                 return;
             }
             // Nothing pointed at (the mock off; the test begins away from it): +attack is the game's.
-            if(!pm().hit.valid)
+            if (!pm().hit.valid)
             {
                 const bool taken = worldui::attack(true);
                 t.tally.check(!taken, name, "pointing at no panel: the attack button is the game's");
@@ -1383,10 +1442,15 @@ void testFrame()
             return;
         }
         case 1:
-            if(st.panels[0].drawn && st.panels[0].face.tex)
+            if (st.panels[0].drawn && st.panels[0].face.tex)
             {
-                t.tally.check(true, name, va("drawn: its image %d x %d, %.0f x %.0f units", st.panels[0].facePixels.x,
-                                              st.panels[0].facePixels.y, st.panels[0].halfW * 2.f, st.panels[0].halfH * 2.f));
+                t.tally.check(true,
+                              name,
+                              va("drawn: its image %d x %d, %.0f x %.0f units",
+                                 st.panels[0].facePixels.x,
+                                 st.panels[0].facePixels.y,
+                                 st.panels[0].halfW * 2.f,
+                                 st.panels[0].halfH * 2.f));
                 t.scanV = 0.04f;
                 st.mock[HAND_MAIN] = {true, 0, {0.67f, t.scanV}}; // (over the rows' widgets: a click there changes a setting)
                 next();
@@ -1395,20 +1459,20 @@ void testFrame()
         case 2:
         {
             // Down the face a step a frame (the mouse moved there this frame) to a row with a setting.
-            cvar_t* setting = nullptr;
-            const char* row = pm().hit.valid ? menu::worldRow(pm().hit.panel, setting) : "";
-            if(pm().hit.valid && setting && row[0] && setting != t.tried)
+            cvar_t*     setting = nullptr;
+            const char* row     = pm().hit.valid ? menu::worldRow(pm().hit.panel, setting) : "";
+            if (pm().hit.valid && setting && row[0] && setting != t.tried)
             {
                 t.setting = setting;
-                t.tried = setting;
-                t.was = za::String{setting->string};
+                t.tried   = setting;
+                t.was     = za::String{setting->string};
                 Con_Printf("worldui_test: row \"%s\" (%s %s) at %.2f down\n", row, setting->name, setting->string, t.scanV);
                 Cmd_ExecuteString("+attack", src_command);
                 next();
                 return;
             }
             t.scanV += 0.04f;
-            if(t.scanV > 0.97f)
+            if (t.scanV > 0.97f)
             {
                 t.tally.check(false, name, "a row with a setting under the pointer somewhere down the face");
                 testEnd();
@@ -1421,10 +1485,11 @@ void testFrame()
         {
             t.changed = ZA_STRCMP(t.setting->string, t.was.cStr()) != 0;
             Con_Printf("worldui_test: +attack: %s %s -> %s\n", t.setting->name, t.was.cStr(), t.setting->string);
-            if(t.changed || !t.suppressChecked)
+            if (t.changed || !t.suppressChecked)
             {
-                t.tally.check(pm().held && (in->attack.state & 1) == 0, name,
-                    "+attack on it: the attack not pressed in the game (the menu's click held instead)");
+                t.tally.check(pm().held && (in->attack.state & 1) == 0,
+                              name,
+                              "+attack on it: the attack not pressed in the game (the menu's click held instead)");
                 t.suppressChecked = true;
             }
             Cmd_ExecuteString("-attack", src_command);
@@ -1432,50 +1497,53 @@ void testFrame()
             return;
         }
         case 4:
-            if(!t.changed)
+            if (!t.changed)
             {
                 // (A row a click leaves as it was: a drop-down's, a label: the next one down.)
                 t.tally.check(!pm().held, name, "-attack: the click let go");
                 Cvar_Set(t.setting->name, t.was.cStr());
                 t.setting = nullptr;
                 t.scanV += 0.04f;
-                if(t.scanV > 0.97f)
+                if (t.scanV > 0.97f)
                 {
                     t.tally.check(false, name, "a row a click changes, somewhere down the face");
                     testEnd();
                     return;
                 }
                 st.mock[HAND_MAIN].face.y = t.scanV;
-                t.step = 2;
-                t.frames = 0;
+                t.step                    = 2;
+                t.frames                  = 0;
                 return;
             }
             t.tally.check(true, name, va("the click changed %s: %s -> %s", t.setting->name, t.was.cStr(), t.setting->string));
             t.tally.check(!pm().held && (in->attack.state & 1) == 0, name, "-attack: the click let go");
             Cvar_Set(t.setting->name, t.was.cStr());
             st.mock[HAND_MAIN].on = false;
-            if(vrActive())
+            if (vrActive())
             {
-                t.step = 11; // (the flat screen's view and pointing hand skipped)
+                t.step   = 11; // (the flat screen's view and pointing hand skipped)
                 t.frames = 0;
                 return;
             }
             {
                 // In front of it, 64 units off, looking at its middle (the eye 22 over the origin).
-                const Panel& p = st.panels[0];
-                const glm::vec3 at = p.origin + p.normal * 64.f;
-                const float yaw = glm::degrees(za::atan2(-p.normal.y, -p.normal.x));
-                t.viewTarget = at;
+                const Panel&    p   = st.panels[0];
+                const glm::vec3 at  = p.origin + p.normal * 64.f;
+                const float     yaw = glm::degrees(za::atan2(-p.normal.y, -p.normal.x));
+                t.viewTarget        = at;
                 Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", at.x, at.y, at.z - 22.f, yaw));
             }
             next();
             return;
         case 5:
-            if(pm().hit.valid && pm().hit.source == Source::View && pm().hit.panel == 0)
+            if (pm().hit.valid && pm().hit.source == Source::View && pm().hit.panel == 0)
             {
-                t.tally.check(true, name, va("the view's middle from in front: on it at %.2f %.2f of its face", pm().hit.face.x,
-                                              pm().hit.face.y));
-                if(!flatplay::active())
+                t.tally.check(true,
+                              name,
+                              va("the view's middle from in front: on it at %.2f %.2f of its face",
+                                 pm().hit.face.x,
+                                 pm().hit.face.y));
+                if (!flatplay::active())
                 {
                     testEnd();
                     return;
@@ -1486,13 +1554,16 @@ void testFrame()
             }
             return;
         case 6:
-            // The pointing hand (flat play, both hands empty): eased in, its fingers settled (a second at the full pose),
-            // the drawn index finger on the line to the cursor, the other hand down at his side.
-            if(fp.share >= 1.f && fp.off >= 0.f && ++t.settled >= 72)
+            // The pointing hand (flat play, both hands empty): eased in, its fingers settled (a second at the full
+            // pose), the drawn index finger on the line to the cursor, the other hand down at his side.
+            if (fp.share >= 1.f && fp.off >= 0.f && ++t.settled >= 72)
             {
-                t.tally.check(fp.off < 8.f, name, va("flat, hands empty: the drawn index finger points at the cursor (%.1f deg off)", fp.off));
-                t.tally.check(fp.restDrop > 0.4f * flatplay::armReach(), name,
-                    va("the other hand rests at his side (%.1f units below its shoulder)", fp.restDrop));
+                t.tally.check(fp.off < 8.f,
+                              name,
+                              va("flat, hands empty: the drawn index finger points at the cursor (%.1f deg off)", fp.off));
+                t.tally.check(fp.restDrop > 0.4f * flatplay::armReach(),
+                              name,
+                              va("the other hand rests at his side (%.1f units below its shoulder)", fp.restDrop));
                 Cbuf_AddText("screenshot\n"); // (his review: pointing, then as before)
                 t.scanV = 0.5f;
                 next();
@@ -1500,33 +1571,35 @@ void testFrame()
             return;
         case 7:
         {
-            // A slider row under the view's middle (the face scanned down from its middle, a step every other frame: the
-            // view turned there, the mouse moved there).
+            // A slider row under the view's middle (the face scanned down from its middle, a step every other frame:
+            // the view turned there, the mouse moved there).
             aimView(acrossAt(0, 212.f), t.scanV); // (a slider's track: the menu's midPos 204 to 288)
-            if((t.frames & 1) == 0)
+            if ((t.frames & 1) == 0)
             {
                 return;
             }
             cvar_t* setting = nullptr;
             (void)menu::worldRow(0, setting);
             // (The view's middle there already: on the slider's track, where a press grabs it, as in the menu.)
-            if(pm().hit.valid && pm().hit.source == Source::View && za::fabs(pm().hit.face.x - acrossAt(0, 212.f)) < 0.02f && setting &&
-                menu::worldRowSlider(0))
+            if (pm().hit.valid && pm().hit.source == Source::View &&
+                za::fabs(pm().hit.face.x - acrossAt(0, 212.f)) < 0.02f && setting && menu::worldRowSlider(0))
             {
-                t.setting = setting;
-                t.was = za::String{setting->string};
-                t.lastValue = setting->value;
+                t.setting    = setting;
+                t.was        = za::String{setting->string};
+                t.lastValue  = setting->value;
                 t.valueSteps = 0;
                 fp.clickMost = 0.f;
-                Con_Printf("worldui_test: slider %s %s at %.2f down: the attack key held (K_MOUSE1 down)\n", setting->name,
-                    setting->string, t.scanV);
-                Key_Event(K_MOUSE1, true); // (the real key: its binding's +attack)
+                Con_Printf("worldui_test: slider %s %s at %.2f down: the attack key held (K_MOUSE1 down)\n",
+                           setting->name,
+                           setting->string,
+                           t.scanV);
+                Key_Event(K_MOUSE1, true);    // (the real key: its binding's +attack)
                 t.dragU = acrossAt(0, 284.f); // (along the track, to its start)
                 next();
                 return;
             }
             t.scanV = t.scanV >= 0.96f ? 0.04f : t.scanV + 0.04f;
-            if(t.frames > 120)
+            if (t.frames > 120)
             {
                 t.tally.check(false, name, "a slider row under the view's middle somewhere on the face");
                 testEnd();
@@ -1536,42 +1609,57 @@ void testFrame()
         case 8:
             // Held: the view swept along the slider (as the mouse turns it), the slider following.
             aimView(t.dragU, t.scanV);
-            if(!pm().held)
+            if (!pm().held)
             {
                 return; // (the key's +attack not run yet)
             }
-            if(t.settled++ == 0)
+            if (t.settled++ == 0)
             {
-                t.tally.check((in->attack.state & 1) == 0, name, "the attack key held on the slider: the game's attack not pressed");
+                t.tally.check((in->attack.state & 1) == 0,
+                              name,
+                              "the attack key held on the slider: the game's attack not pressed");
             }
-            if(t.setting->value != t.lastValue)
+            if (t.setting->value != t.lastValue)
             {
                 t.valueSteps++;
                 t.lastValue = t.setting->value;
             }
-            if(t.settled % 10 == 1)
+            if (t.settled % 10 == 1)
             {
-                Con_Printf("worldui_test: drag at %.3f: hit %d menu %.1f %.1f, %s %s\n", t.dragU, pm().hit.valid ? 1 : 0, pm().hit.menu.x,
-                    pm().hit.menu.y, t.setting->name, t.setting->string);
+                Con_Printf("worldui_test: drag at %.3f: hit %d menu %.1f %.1f, %s %s\n",
+                           t.dragU,
+                           pm().hit.valid ? 1 : 0,
+                           pm().hit.menu.x,
+                           pm().hit.menu.y,
+                           t.setting->name,
+                           t.setting->string);
             }
             t.dragU -= 0.005f;
-            if(t.dragU <= acrossAt(0, 196.f))
+            if (t.dragU <= acrossAt(0, 196.f))
             {
                 Key_Event(K_MOUSE1, false);
                 next();
             }
             return;
         case 9:
-            if(pm().held)
+            if (pm().held)
             {
                 return;
             }
-            Con_Printf("worldui_test: dragged %s %s -> %s, %d steps\n", t.setting->name, t.was.cStr(), t.setting->string, t.valueSteps);
-            t.tally.check(t.valueSteps >= 3, name,
-                va("the attack key held, the view swept along the slider: it followed (%d changes, %s -> %s)", t.valueSteps,
-                    t.was.cStr(), t.setting->string));
-            t.tally.check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f), name,
-                va("the press poked the pointing hand towards the cursor (%.1f units at its most)", fp.clickMost));
+            Con_Printf("worldui_test: dragged %s %s -> %s, %d steps\n",
+                       t.setting->name,
+                       t.was.cStr(),
+                       t.setting->string,
+                       t.valueSteps);
+            t.tally.check(t.valueSteps >= 3,
+                          name,
+                          va("the attack key held, the view swept along the slider: it followed (%d changes, %s -> %s)",
+                             t.valueSteps,
+                             t.was.cStr(),
+                             t.setting->string));
+            t.tally.check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f),
+                          name,
+                          va("the press poked the pointing hand towards the cursor (%.1f units at its most)", fp.clickMost));
             Cvar_Set(t.setting->name, t.was.cStr());
             t.setting = nullptr;
             aimView(0.5f, 0.5f);
@@ -1579,7 +1667,7 @@ void testFrame()
             next();
             return;
         case 10:
-            if(fp.share <= 0.f && ++t.settled >= 36)
+            if (fp.share <= 0.f && ++t.settled >= 36)
             {
                 t.tally.check(true, name, "vr_flat_wuipoint 0: the hands back to their own pose");
                 Cbuf_AddText(va("screenshot\ntune vr_flat_wuipoint %g\n", t.wasPoint));
@@ -1595,33 +1683,41 @@ void testFrame()
             next();
             return;
         case 14:
-            if(!held::handEmpty(HAND_OFF) && held::handEmpty(HAND_MAIN) && fp.share >= 1.f && fp.off >= 0.f && ++t.settled >= 72)
+            if (!held::handEmpty(HAND_OFF) && held::handEmpty(HAND_MAIN) && fp.share >= 1.f && fp.off >= 0.f &&
+                ++t.settled >= 72)
             {
-                t.tally.check(fp.off < 8.f, name,
-                    va("flat, the off hand holds a gib, the main hand empty: the drawn index finger points at the cursor (%.1f deg off)",
-                        fp.off));
+                t.tally.check(fp.off < 8.f,
+                              name,
+                              va("flat, the off hand holds a gib, the main hand empty: the drawn index finger points at the cursor (%.1f deg off)",
+                                 fp.off));
                 t.tally.check(fp.restDrop == 0.f, name, "the off hand keeps its gib (not dropped to his side)");
                 Cbuf_AddText("screenshot\n"); // (his review)
                 Key_Event(K_MOUSE1, true);    // the attack key: the poke
                 next();
             }
-            else if(t.frames > 150)
+            else if (t.frames > 150)
             {
-                t.tally.check(false, name, va("the pointing hand with a gib in the off hand (off hand empty %d, share %.2f, off %.1f)",
-                                             held::handEmpty(HAND_OFF) ? 1 : 0, fp.share, fp.off));
+                t.tally.check(false,
+                              name,
+                              va("the pointing hand with a gib in the off hand (off hand empty %d, share %.2f, off %.1f)",
+                                 held::handEmpty(HAND_OFF) ? 1 : 0,
+                                 fp.share,
+                                 fp.off));
                 t.step = 10;
                 next();
             }
             return;
         case 15:
-            if(t.frames == 30)
+            if (t.frames == 30)
             {
                 Key_Event(K_MOUSE1, false);
             }
-            if(t.frames >= 40)
+            if (t.frames >= 40)
             {
-                t.tally.check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f), name,
-                    va("the click poked the pointing hand with a gib in the off hand (%.1f units at its most)", fp.clickMost));
+                t.tally.check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f),
+                              name,
+                              va("the click poked the pointing hand with a gib in the off hand (%.1f units at its most)",
+                                 fp.clickMost));
                 t.tally.check(!held::handEmpty(HAND_OFF), name, "the off hand's gib is still held after the click");
                 Cbuf_AddText(va("tune vr_flat_wuipoint %g\n", t.wasPoint));
                 t.step = 10;
@@ -1630,35 +1726,43 @@ void testFrame()
             return;
         case 11:
         {
-            // vrtutorial's two settings panels (his words 2026-12-01, words_1201e): their pages found and drawn, their rows
-            // fitted and centred, and the Turning one's rows this mode's alone (a headset's Turning, a flat screen's Mouse
-            // Speed), the mock pointer down its face.
+            // vrtutorial's two settings panels (his words 2026-12-01, words_1201e): their pages found and drawn, their
+            // rows fitted and centred, and the Turning one's rows this mode's alone (a headset's Turning, a flat
+            // screen's Mouse Speed), the mock pointer down its face.
             t.modePanel = -1;
-            int pair = 0;
-            for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+            int pair    = 0;
+            for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
             {
-                const Panel& p = st.panels[i];
-                const char* title = menu::pageTitle(p.page);
-                if(p.page >= 0 && p.drawn && p.fit && (!ZA_STRCMP(title, "Turning and Looking") || !ZA_STRCMP(title, "Moving")))
+                const Panel& p     = st.panels[i];
+                const char*  title = menu::pageTitle(p.page);
+                if (p.page >= 0 && p.drawn && p.fit &&
+                    (!ZA_STRCMP(title, "Turning and Looking") || !ZA_STRCMP(title, "Moving")))
                 {
                     pair++;
-                    Con_Printf("worldui_test: panel %d \"%s\": shows %g %g %g %g (%.0f x %.0f units)\n", i, menu::pageTitle(p.page),
-                        p.view.x, p.view.y, p.view.z, p.view.w, p.halfW * 2.f, p.halfH * 2.f);
-                    if(!ZA_STRCMP(title, "Turning and Looking"))
+                    Con_Printf("worldui_test: panel %d \"%s\": shows %g %g %g %g (%.0f x %.0f units)\n",
+                               i,
+                               menu::pageTitle(p.page),
+                               p.view.x,
+                               p.view.y,
+                               p.view.z,
+                               p.view.w,
+                               p.halfW * 2.f,
+                               p.halfH * 2.f);
+                    if (!ZA_STRCMP(title, "Turning and Looking"))
                     {
                         t.modePanel = i;
                     }
                 }
             }
             t.tally.check(pair == 2 && t.modePanel >= 0, name, va("the settings room's two panels read and drawn (%d)", pair));
-            if(t.modePanel < 0)
+            if (t.modePanel < 0)
             {
                 testEnd();
                 return;
             }
-            t.scanV = 0.02f;
+            t.scanV       = 0.02f;
             t.seenTurning = t.seenMouse = false;
-            st.mock[HAND_MAIN] = {true, t.modePanel, {0.5f, t.scanV}};
+            st.mock[HAND_MAIN]          = {true, t.modePanel, {0.5f, t.scanV}};
             next();
             return;
         }
@@ -1667,21 +1771,26 @@ void testFrame()
             cvar_t* setting = nullptr;
             const char* row = pm().hit.valid && pm().hit.panel == t.modePanel ? menu::worldRow(t.modePanel, setting) : "";
             t.seenTurning = t.seenTurning || (setting && !ZA_STRCMP(setting->name, "vr_snap_turn"));
-            t.seenMouse = t.seenMouse || ZA_STRSTR(row, "Mouse") != nullptr;
+            t.seenMouse   = t.seenMouse || ZA_STRSTR(row, "Mouse") != nullptr;
             t.scanV += 0.04f;
-            if(t.scanV < 0.99f)
+            if (t.scanV < 0.99f)
             {
                 st.mock[HAND_MAIN].face.y = t.scanV;
                 return;
             }
             const bool vr = vrActive();
-            t.tally.check(vr ? t.seenTurning && !t.seenMouse : t.seenMouse && !t.seenTurning, name,
-                va("the Turning panel shows this mode's rows alone (%s): Turning %s, Mouse Speed %s", vr ? "headset" : "flat screen",
-                    t.seenTurning ? "shown" : "not shown", t.seenMouse ? "shown" : "not shown"));
+            t.tally.check(vr ? t.seenTurning && !t.seenMouse : t.seenMouse && !t.seenTurning,
+                          name,
+                          va("the Turning panel shows this mode's rows alone (%s): Turning %s, Mouse Speed %s",
+                             vr ? "headset" : "flat screen",
+                             t.seenTurning ? "shown" : "not shown",
+                             t.seenMouse ? "shown" : "not shown"));
             testEnd();
             return;
         }
-        default: testEnd(); return;
+        default:
+            testEnd();
+            return;
     }
 }
 
@@ -1694,37 +1803,37 @@ void testFrame()
 // Ends "worldui_panels_test: N passed, M failed" (a step waits at most 300 frames: FAIL "timed out").
 struct PanelsTest
 {
-    int step{-1};
-    int frames{0};
-    int hidden{-1};
-    int savedPage{-1};
-    float wasRefresh{1.f};
-    float wasDropdown{0.f};
-    int before{0}, othersBefore{0};
-    float v{0.f}, x{0.f};
-    int ticksBefore{0};
-    int selection{-1};
-    cvar_t* setting{nullptr};
+    int           step{-1};
+    int           frames{0};
+    int           hidden{-1};
+    int           savedPage{-1};
+    float         wasRefresh{1.f};
+    float         wasDropdown{0.f};
+    int           before{0}, othersBefore{0};
+    float         v{0.f}, x{0.f};
+    int           ticksBefore{0};
+    int           selection{-1};
+    cvar_t*       setting{nullptr};
     const cvar_t* tried{nullptr};
-    za::String was;
-    cvar_t* setting2{nullptr};
-    za::String was2;
-    int turning{-1}, moving{-1};
-    glm::vec3 target{0.f};
+    za::String    was;
+    cvar_t*       setting2{nullptr};
+    za::String    was2;
+    int           turning{-1}, moving{-1};
+    glm::vec3     target{0.f};
     // (tutpanels) the pool's, the firing range's and the darkness lesson's panels: which is being read, its panel, what
     // its rows showed
-    int tutAt{0};
-    int tutPanel{-1};
-    bool tutSawWant{false};
-    int tutRows{0};
-    int tutWrong{0};
-    za::String tutWrongName;
+    int            tutAt{0};
+    int            tutPanel{-1};
+    bool           tutSawWant{false};
+    int            tutRows{0};
+    int            tutWrong{0};
+    za::String     tutWrongName;
     testkit::Tally tally;
 };
 PanelsTest pt; // seat-shared, as st
 
-// vrtutorial's bespoke panels besides the settings room's (tutpanels, his VR notes 2026-11-30): each page's title, a row a
-// headset must show on it and one a flat screen must.
+// vrtutorial's bespoke panels besides the settings room's (tutpanels, his VR notes 2026-11-30): each page's title, a
+// row a headset must show on it and one a flat screen must.
 struct TutPanelCheck
 {
     const char* title;
@@ -1739,19 +1848,31 @@ constexpr TutPanelCheck tutPanelChecks[]{
 };
 constexpr int tutPanelCount = static_cast<int>(sizeof(tutPanelChecks) / sizeof(tutPanelChecks[0]));
 // Their one mode's rows (vrOnly / flatOnly, byMode's halves): never shown in the other mode.
-constexpr const char* tutVrRows[]{"vr_swim", "vr_swim_stick_speed", "vr_water_jump", "vr_holster_mode", "vr_reload_mode",
-    "vr_2h_mode", "vr_weapon_grip_mode", "vr_magholster", "vr_crosshair", "vr_flashlight_side"};
-constexpr const char* tutFlatRows[]{"vr_flat_reload", "vr_flat_autoreload", "vr_flat_aim_mode", "vr_menu_flat_crosshair",
-    "vr_flat_key_flashlight", "vr_flat_xhair_static"};
-// Rows on none of them, in either mode (his words 2026-12-01, words_1201t 10: the air supply "a balance setting not meant
-// to be changed by the user", the underwater warp "niche/deprecated").
+constexpr const char* tutVrRows[]{"vr_swim",
+                                  "vr_swim_stick_speed",
+                                  "vr_water_jump",
+                                  "vr_holster_mode",
+                                  "vr_reload_mode",
+                                  "vr_2h_mode",
+                                  "vr_weapon_grip_mode",
+                                  "vr_magholster",
+                                  "vr_crosshair",
+                                  "vr_flashlight_side"};
+constexpr const char* tutFlatRows[]{"vr_flat_reload",
+                                    "vr_flat_autoreload",
+                                    "vr_flat_aim_mode",
+                                    "vr_menu_flat_crosshair",
+                                    "vr_flat_key_flashlight",
+                                    "vr_flat_xhair_static"};
+// Rows on none of them, in either mode (his words 2026-12-01, words_1201t 10: the air supply "a balance setting not
+// meant to be changed by the user", the underwater warp "niche/deprecated").
 constexpr const char* tutNoRows[]{"vr_air_supply", "r_waterwarp"};
 
 [[nodiscard]] bool namedIn(const char* name, const char* const* names, int count)
 {
-    for(int i = 0; i < count; i++)
+    for (int i = 0; i < count; i++)
     {
-        if(!ZA_STRCMP(name, names[i]))
+        if (!ZA_STRCMP(name, names[i]))
         {
             return true;
         }
@@ -1762,7 +1883,7 @@ constexpr const char* tutNoRows[]{"vr_air_supply", "r_waterwarp"};
 int totalRedraws()
 {
     int n = 0;
-    for(const Panel& p : st.panels)
+    for (const Panel& p : st.panels)
     {
         n += p.redraws;
     }
@@ -1773,16 +1894,16 @@ void aimViewAt(int panel, float across, float down)
 {
     const Panel& p = st.panels[panel];
     const glm::vec3 spot = p.origin + p.right * ((across - 0.5f) * 2.f * p.halfW) + p.up * ((0.5f - down) * 2.f * p.halfH);
-    const glm::vec3 d = spot - glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 d    = spot - glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     cl.viewangles[PITCH] = -glm::degrees(za::atan2(d.z, glm::length(glm::vec2{d.x, d.y})));
-    cl.viewangles[YAW] = glm::degrees(za::atan2(d.y, d.x));
+    cl.viewangles[YAW]   = glm::degrees(za::atan2(d.y, d.x));
 }
 
 void panelsTest_f()
 {
     testPanel();
-    pt = PanelsTest{};
-    pt.step = 0;
+    pt                    = PanelsTest{};
+    pt.step               = 0;
     st.mock[HAND_MAIN].on = st.mock[HAND_OFF].on = false;
     Con_Printf("worldui_panels_test: started\n");
 }
@@ -1790,19 +1911,19 @@ void panelsTest_f()
 void panelsTestEnd()
 {
     st.mock[HAND_MAIN].on = st.mock[HAND_OFF].on = false;
-    if(pt.setting)
+    if (pt.setting)
     {
         Cvar_Set(pt.setting->name, pt.was.cStr());
     }
-    if(pt.setting2)
+    if (pt.setting2)
     {
         Cvar_Set(pt.setting2->name, pt.was2.cStr());
     }
-    if(pt.step >= 1)
+    if (pt.step >= 1)
     {
         Cvar_SetValueQuick(&vr_worldui_refresh, pt.wasRefresh);
     }
-    if(pt.step >= 10 && pt.step <= 12)
+    if (pt.step >= 10 && pt.step <= 12)
     {
         Cvar_SetValueQuick(&vr_menu_dropdown, pt.wasDropdown);
     }
@@ -1813,56 +1934,65 @@ void panelsTestEnd()
 void panelsTestFrame()
 {
     PanelsTest& t = pt;
-    if(t.step < 0)
+    if (t.step < 0)
     {
         return;
     }
     constexpr const char* name = "worldui_panels_test";
-    if(++t.frames > 300)
+    if (++t.frames > 300)
     {
         t.tally.check(false, name, va("step %d: timed out", t.step));
         panelsTestEnd();
         return;
     }
-    const auto next = [] {
+    const auto next = []
+    {
         pt.step++;
         pt.frames = 0;
     };
-    MockPointer& mock = st.mock[HAND_MAIN];
-    const auto faceDown = [](int panel, float menuRows) {
+    MockPointer& mock     = st.mock[HAND_MAIN];
+    const auto   faceDown = [](int panel, float menuRows)
+    {
         const Panel& p = st.panels[panel];
         return menuRows * 8.f / za::max(p.view.w - p.view.y, 1.f);
     };
-    switch(t.step)
+    switch (t.step)
     {
         case 0:
         {
             const bool ok = !st.panels.empty() && st.panels[0].page >= 0 && st.panels[0].drawn;
-            if(!ok)
+            if (!ok)
             {
                 return; // (drawn on its first frame)
             }
-            for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+            for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
             {
                 const char* title = menu::pageTitle(st.panels[i].page);
-                t.turning = !ZA_STRCMP(title, "Turning and Looking") ? i : t.turning;
-                t.moving = !ZA_STRCMP(title, "Moving") ? i : t.moving;
+                t.turning         = !ZA_STRCMP(title, "Turning and Looking") ? i : t.turning;
+                t.moving          = !ZA_STRCMP(title, "Moving") ? i : t.moving;
             }
-            t.tally.check(true, name, va("vrtutorial's panels read: %d, Turning %d, Moving %d", static_cast<int>(st.panels.size()),
-                                          t.turning, t.moving));
+            t.tally.check(true,
+                          name,
+                          va("vrtutorial's panels read: %d, Turning %d, Moving %d",
+                             static_cast<int>(st.panels.size()),
+                             t.turning,
+                             t.moving));
             t.wasRefresh = vr_worldui_refresh.value;
             Cvar_SetValueQuick(&vr_worldui_refresh, 0.f); // (drawn again on a change alone)
             const Panel& p = st.panels[0];
-            t.target = p.origin + p.normal * 64.f;
-            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
-                glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            t.target       = p.origin + p.normal * 64.f;
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n",
+                               t.target.x,
+                               t.target.y,
+                               t.target.z - 22.f,
+                               glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             next();
             return;
         }
         case 1:
         {
             const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-            if(t.frames < 4 || glm::distance(eye, t.target) > 30.f)
+            if (t.frames < 4 || glm::distance(eye, t.target) > 30.f)
             {
                 return;
             }
@@ -1870,23 +2000,23 @@ void panelsTestFrame()
             Panel h;
             {
                 const Panel& p = st.panels[0];
-                h.origin = p.origin - p.normal * 16.f;
-                h.right = p.right;
-                h.up = p.up;
-                h.normal = p.normal;
-                h.pageName = p.pageName;
-                h.page = p.page;
-                h.clip = p.clip;
-                h.view = p.view;
-                h.fit = p.fit;
-                h.width = p.width;
-                h.halfW = p.halfW;
-                h.halfH = p.halfH;
-                h.facePixels = p.facePixels;
+                h.origin       = p.origin - p.normal * 16.f;
+                h.right        = p.right;
+                h.up           = p.up;
+                h.normal       = p.normal;
+                h.pageName     = p.pageName;
+                h.page         = p.page;
+                h.clip         = p.clip;
+                h.view         = p.view;
+                h.fit          = p.fit;
+                h.width        = p.width;
+                h.halfW        = p.halfW;
+                h.halfH        = p.halfH;
+                h.facePixels   = p.facePixels;
             }
-            h.drawn = true; // (as if drawn before: only seen now decides)
-            h.added = true;
-            t.savedPage = st.panels[0].page;
+            h.drawn           = true; // (as if drawn before: only seen now decides)
+            h.added           = true;
+            t.savedPage       = st.panels[0].page;
             st.panels[0].page = -1;
             st.panels.pushBack(static_cast<Panel&&>(h));
             t.hidden = static_cast<int>(st.panels.size()) - 1;
@@ -1896,155 +2026,170 @@ void panelsTestFrame()
         }
         case 2:
             aimViewAt(t.hidden, 0.5f, 0.5f);
-            if(t.frames < 4)
+            if (t.frames < 4)
             {
                 return;
             }
             t.tally.check(!pm().hit.valid, name, "a panel behind a wall: the view's middle on it doesn't point at it");
-            t.tally.check(st.panels[t.hidden].redraws == 0, name,
-                va("a panel behind a wall: not drawn (%d times)", st.panels[t.hidden].redraws));
+            t.tally.check(st.panels[t.hidden].redraws == 0,
+                          name,
+                          va("a panel behind a wall: not drawn (%d times)", st.panels[t.hidden].redraws));
             mock = {true, t.hidden, {0.5f, 0.5f}};
             next();
             return;
         case 3:
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
             t.tally.check(!pm().hit.valid, name, "a laser (the mock's) through the wall onto it: not pointing");
-            mock.on = vrActive(); // (a headset: the mock's laser; flat: the view's middle)
+            mock.on                    = vrActive(); // (a headset: the mock's laser; flat: the view's middle)
             st.panels[t.hidden].origin = st.panels[0].origin + st.panels[0].normal * 1.f;
             next();
             return;
         case 4:
             aimViewAt(t.hidden, 0.5f, 0.5f);
-            if(t.frames < 4)
+            if (t.frames < 4)
             {
                 return;
             }
-            t.tally.check(pm().hit.valid && pm().hit.panel == t.hidden, name,
-                vrActive() ? "the same panel in front of the wall: the mock's laser points at it" : "the same panel in front of the wall: pointed at");
+            t.tally.check(pm().hit.valid && pm().hit.panel == t.hidden,
+                          name,
+                          vrActive() ? "the same panel in front of the wall: the mock's laser points at it"
+                                     : "the same panel in front of the wall: pointed at");
             mock.on = false;
-            t.tally.check(st.panels[t.hidden].redraws >= 1, name,
-                va("the same panel in front of the wall: drawn (%d times)", st.panels[t.hidden].redraws));
-            for(Pointer& ptr : st.ptrs)
+            t.tally.check(st.panels[t.hidden].redraws >= 1,
+                          name,
+                          va("the same panel in front of the wall: drawn (%d times)", st.panels[t.hidden].redraws));
+            for (Pointer& ptr : st.ptrs)
             {
                 ptr.hit = {};
             }
             st.panels.popBack();
-            st.panels[0].page = t.savedPage;
-            st.panels[0].look = 0u;
+            st.panels[0].page    = t.savedPage;
+            st.panels[0].look    = 0u;
             cl.viewangles[PITCH] = -80.f; // (at the ceiling: no panel pointed at)
             next();
             return;
         case 5:
             cl.viewangles[PITCH] = -80.f;
-            if(t.frames == 4)
+            if (t.frames == 4)
             {
                 t.before = totalRedraws();
             }
-            if(t.frames < 40)
+            if (t.frames < 40)
             {
                 return;
             }
-            t.tally.check(totalRedraws() == t.before, name,
-                va("nothing changed for 36 frames: no panel drawn again (%d drawings)", totalRedraws() - t.before));
+            t.tally.check(totalRedraws() == t.before,
+                          name,
+                          va("nothing changed for 36 frames: no panel drawn again (%d drawings)", totalRedraws() - t.before));
             Cvar_SetValueQuick(&vr_worldui_reach, vr_worldui_reach.value + 1.f);
             next();
             return;
         case 6:
             cl.viewangles[PITCH] = -80.f;
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
-            t.tally.check(totalRedraws() > t.before, name,
-                va("a setting changed: the panels drawn again (%d drawings)", totalRedraws() - t.before));
+            t.tally.check(totalRedraws() > t.before,
+                          name,
+                          va("a setting changed: the panels drawn again (%d drawings)", totalRedraws() - t.before));
             Cvar_SetValueQuick(&vr_worldui_reach, vr_worldui_reach.value - 1.f);
             mock = {true, 0, {0.3f, 0.5f}};
             next();
             return;
         case 7:
-            if(t.frames == 3)
+            if (t.frames == 3)
             {
-                t.before = st.panels[0].redraws;
+                t.before       = st.panels[0].redraws;
                 t.othersBefore = totalRedraws() - t.before;
             }
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
-            if(t.frames < 13)
+            if (t.frames < 13)
             {
                 mock.face.x += 0.04f;
                 return;
             }
-            t.tally.check(st.panels[0].redraws - t.before >= 8 && totalRedraws() - st.panels[0].redraws == t.othersBefore, name,
-                va("the pointer moving on a panel: it drawn again %d times in 10 frames, the others %d", st.panels[0].redraws - t.before,
-                    totalRedraws() - st.panels[0].redraws - t.othersBefore));
+            t.tally.check(st.panels[0].redraws - t.before >= 8 && totalRedraws() - st.panels[0].redraws == t.othersBefore,
+                          name,
+                          va("the pointer moving on a panel: it drawn again %d times in 10 frames, the others %d",
+                             st.panels[0].redraws - t.before,
+                             totalRedraws() - st.panels[0].redraws - t.othersBefore));
             mock.face = {0.5f, 0.5f};
             next();
             return;
         case 8:
         {
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
-            Panel& p = st.panels[0];
-            const float was = p.scroll;
-            const bool took = worldui::wheel(K_MWHEELDOWN, true);
+            Panel&      p    = st.panels[0];
+            const float was  = p.scroll;
+            const bool  took = worldui::wheel(K_MWHEELDOWN, true);
             Con_Printf("worldui_panels_test: panel 0 scrolls %g .. %g, at %g -> %g\n", p.scrollLeast, p.scrollMost, was, p.scroll);
-            t.tally.check(took && p.scrollMost > 0.f && p.scroll == za::min(was + 8.f, p.scrollMost), name,
-                va("the wheel on the clipped Locomotion panel (its page longer than its clip): scrolled a row (%g -> %g of %g)", was, p.scroll,
-                    p.scrollMost));
+            t.tally.check(took && p.scrollMost > 0.f && p.scroll == za::min(was + 8.f, p.scrollMost),
+                          name,
+                          va("the wheel on the clipped Locomotion panel (its page longer than its clip): scrolled a row (%g -> %g of %g)",
+                             was,
+                             p.scroll,
+                             p.scrollMost));
             next();
             return;
         }
         case 9:
         {
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
             Panel& p = st.panels[0];
-            t.tally.check(za::fabs(p.view.y - (p.clip.y + p.scroll)) < 0.01f, name,
-                va("it shows its page lower down (%g, its clip from %g)", p.view.y, p.clip.y));
-            for(int i = 0; i < 3; i++)
+            t.tally.check(za::fabs(p.view.y - (p.clip.y + p.scroll)) < 0.01f,
+                          name,
+                          va("it shows its page lower down (%g, its clip from %g)", p.view.y, p.clip.y));
+            for (int i = 0; i < 3; i++)
             {
                 (void)worldui::wheel(K_MWHEELUP, true);
             }
             t.tally.check(p.scroll <= 0.f, name, va("and back up (%g)", p.scroll));
-            p.scroll = 0.f;
+            p.scroll      = 0.f;
             t.wasDropdown = vr_menu_dropdown.value;
             Cvar_SetValueQuick(&vr_menu_dropdown, 2.f); // (every choice row a drop-down)
-            t.v = 0.04f;
+            t.v  = 0.04f;
             mock = {true, 0, {0.67f, t.v}};
             next();
             return;
         }
         case 10:
             // A choice row (a click opens its drop-down) down panel 0's face.
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
-            if(menu::worldSelection(0) >= 1000)
+            if (menu::worldSelection(0) >= 1000)
             {
                 t.selection = menu::worldSelection(0);
-                t.tally.check(true, name, va("a click on a choice row (%s): its drop-down open on the panel", t.setting ? t.setting->name : "-"));
+                t.tally.check(true,
+                              name,
+                              va("a click on a choice row (%s): its drop-down open on the panel",
+                                 t.setting ? t.setting->name : "-"));
                 mock.face.y += faceDown(0, 2.f);
                 next();
                 return;
             }
-            if(t.setting)
+            if (t.setting)
             {
                 Cvar_Set(t.setting->name, t.was.cStr()); // (a switch the click flipped: put back, on down)
                 t.setting = nullptr;
                 t.v += 0.04f;
                 mock.face.y = t.v;
-                t.frames = 0;
-                if(t.v > 0.97f)
+                t.frames    = 0;
+                if (t.v > 0.97f)
                 {
                     t.tally.check(false, name, "a choice row with a drop-down on panel 0");
                     panelsTestEnd();
@@ -2054,11 +2199,11 @@ void panelsTestFrame()
             {
                 cvar_t* setting = nullptr;
                 (void)menu::worldRow(0, setting);
-                if(setting && setting != t.tried)
+                if (setting && setting != t.tried)
                 {
                     t.setting = setting;
-                    t.tried = setting;
-                    t.was = za::String{setting->string};
+                    t.tried   = setting;
+                    t.was     = za::String{setting->string};
                     (void)worldui::attack(true);
                     (void)worldui::attack(false);
                     t.frames = 0;
@@ -2067,69 +2212,78 @@ void panelsTestFrame()
             }
             t.v += 0.04f;
             mock.face.y = t.v;
-            t.frames = 0;
-            if(t.v > 0.97f)
+            t.frames    = 0;
+            if (t.v > 0.97f)
             {
                 t.tally.check(false, name, "a choice row with a drop-down on panel 0");
                 panelsTestEnd();
             }
             return;
         case 11:
-            if(!vrActive())
+            if (!vrActive())
             {
                 aimViewAt(0, 0.5f, 0.5f); // (his review: the drop-down on the panel, flat; the mock still points)
             }
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
             Cbuf_AddText("screenshot\n");
             {
                 const int now = menu::worldSelection(0);
-                t.tally.check(now >= 1000 && now != t.selection, name,
-                    va("the pointer moved down it: another choice highlighted (%d -> %d)", t.selection - 1000, now - 1000));
+                t.tally.check(now >= 1000 && now != t.selection,
+                              name,
+                              va("the pointer moved down it: another choice highlighted (%d -> %d)",
+                                 t.selection - 1000,
+                                 now - 1000));
             }
             (void)worldui::attack(true);
             (void)worldui::attack(false);
             next();
             return;
         case 12:
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
-            t.tally.check(menu::worldSelection(0) < 1000 && ZA_STRCMP(t.setting->string, t.was.cStr()) != 0, name,
-                va("a click on it picked it, the list closed: %s %s -> %s", t.setting->name, t.was.cStr(), t.setting->string));
+            t.tally.check(menu::worldSelection(0) < 1000 && ZA_STRCMP(t.setting->string, t.was.cStr()) != 0,
+                          name,
+                          va("a click on it picked it, the list closed: %s %s -> %s",
+                             t.setting->name,
+                             t.was.cStr(),
+                             t.setting->string));
             Cvar_Set(t.setting->name, t.was.cStr());
             t.setting = nullptr;
             Cvar_SetValueQuick(&vr_menu_dropdown, t.wasDropdown);
-            t.v = 0.04f;
-            mock = {true, 0, {0.67f, t.v}};
+            t.v           = 0.04f;
+            mock          = {true, 0, {0.67f, t.v}};
             t.ticksBefore = pm().ticks;
             next();
             return;
         case 13:
             // Down the face: a tick at each row crossed.
-            if(t.frames < 2)
+            if (t.frames < 2)
             {
                 return;
             }
             t.v += 0.04f;
             mock.face.y = t.v;
-            if(t.v < 0.97f)
+            if (t.v < 0.97f)
             {
                 return;
             }
-            t.tally.check(pm().ticks - t.ticksBefore >= 3, name, va("the pointer down the panel: %d ticks (rows crossed)", pm().ticks - t.ticksBefore));
-            t.v = 0.04f;
-            t.x = acrossAt(0, 212.f);
+            t.tally.check(pm().ticks - t.ticksBefore >= 3,
+                          name,
+                          va("the pointer down the panel: %d ticks (rows crossed)", pm().ticks - t.ticksBefore));
+            t.v       = 0.04f;
+            t.x       = acrossAt(0, 212.f);
             mock.face = {t.x, t.v};
             next();
             return;
         case 14:
         {
             // A slider's track down the face: the press held, the pointer along it, a tick at each step.
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
@@ -2138,13 +2292,13 @@ void panelsTestFrame()
             // (the pointer on a row: the selection is the row under it. Off the rows, over the page's name at the top
             // (bigger since wuihead), the selection is still the last row crossed (step 13's), and a press there grabs
             // nothing: the drag then set nothing, "0 ticks")
-            float rowBox[4]{};
+            float      rowBox[4]{};
             const bool onRow = pm().hit.valid && pm().hit.panel == 0 &&
                                menu::worldContent(pm().hit.menu.y - 0.5f, pm().hit.menu.y + 0.5f, rowBox);
-            if(setting && onRow && menu::worldRowSlider(0))
+            if (setting && onRow && menu::worldRowSlider(0))
             {
-                t.setting = setting;
-                t.was = za::String{setting->string};
+                t.setting     = setting;
+                t.was         = za::String{setting->string};
                 t.ticksBefore = pm().ticks;
                 (void)worldui::attack(true);
                 t.x = acrossAt(0, 284.f);
@@ -2153,8 +2307,8 @@ void panelsTestFrame()
             }
             t.v += 0.04f;
             mock.face.y = t.v;
-            t.frames = 0;
-            if(t.v > 0.97f)
+            t.frames    = 0;
+            if (t.v > 0.97f)
             {
                 t.tally.check(false, name, "a slider on panel 0");
                 panelsTestEnd();
@@ -2164,60 +2318,72 @@ void panelsTestFrame()
         case 15:
             mock.face.x = t.x;
             t.x -= 0.005f;
-            if(t.x > acrossAt(0, 196.f))
+            if (t.x > acrossAt(0, 196.f))
             {
                 return;
             }
             (void)worldui::attack(false);
-            t.tally.check(pm().ticks - t.ticksBefore >= 3, name,
-                va("a held slider dragged (%s %s -> %s): %d ticks", t.setting->name, t.was.cStr(), t.setting->string, pm().ticks - t.ticksBefore));
+            t.tally.check(pm().ticks - t.ticksBefore >= 3,
+                          name,
+                          va("a held slider dragged (%s %s -> %s): %d ticks",
+                             t.setting->name,
+                             t.was.cStr(),
+                             t.setting->string,
+                             pm().ticks - t.ticksBefore));
             Cvar_Set(t.setting->name, t.was.cStr());
             t.setting = nullptr;
-            if(t.turning < 0 || t.moving < 0)
+            if (t.turning < 0 || t.moving < 0)
             {
                 t.tally.check(false, name, "the Turning and Moving panels for two hands");
                 panelsTestEnd();
                 return;
             }
-            mock = {true, t.turning, {0.5f, 0.5f}};
+            mock              = {true, t.turning, {0.5f, 0.5f}};
             st.mock[HAND_OFF] = {true, t.moving, {0.5f, 0.5f}};
             next();
             return;
         case 16:
         {
-            if(t.frames < 3)
+            if (t.frames < 3)
             {
                 return;
             }
             const Pointer& a = st.ptrs[HAND_MAIN];
             const Pointer& b = st.ptrs[HAND_OFF];
-            t.tally.check(a.hit.valid && b.hit.valid && a.hit.panel == t.turning && b.hit.panel == t.moving, name,
-                va("two hands on two panels: the main hand's on %d, the off hand's on %d", a.hit.valid ? a.hit.panel : -1, b.hit.valid ? b.hit.panel : -1));
+            t.tally.check(a.hit.valid && b.hit.valid && a.hit.panel == t.turning && b.hit.panel == t.moving,
+                          name,
+                          va("two hands on two panels: the main hand's on %d, the off hand's on %d",
+                             a.hit.valid ? a.hit.panel : -1,
+                             b.hit.valid ? b.hit.panel : -1));
             (void)menu::worldRow(t.turning, t.setting);
             (void)menu::worldRow(t.moving, t.setting2);
-            t.was = za::String{t.setting ? t.setting->string : ""};
-            t.was2 = za::String{t.setting2 ? t.setting2->string : ""};
-            const int clicks = st.clicks;
+            t.was               = za::String{t.setting ? t.setting->string : ""};
+            t.was2              = za::String{t.setting2 ? t.setting2->string : ""};
+            const int  clicks   = st.clicks;
             const bool mainTook = worldui::button(HAND_MAIN, posing::Button::Trigger, true);
-            const bool offTook = worldui::button(HAND_OFF, posing::Button::Trigger, true);
-            t.tally.check(mainTook && offTook && a.held && b.held && st.clicks == clicks + 2, name,
-                "both triggers: each panel's click, both held at once");
+            const bool offTook  = worldui::button(HAND_OFF, posing::Button::Trigger, true);
+            t.tally.check(mainTook && offTook && a.held && b.held && st.clicks == clicks + 2,
+                          name,
+                          "both triggers: each panel's click, both held at once");
             (void)worldui::button(HAND_MAIN, posing::Button::Trigger, false);
             (void)worldui::button(HAND_OFF, posing::Button::Trigger, false);
             t.tally.check(!a.held && !b.held, name, "both let go");
             st.mock[HAND_MAIN].on = st.mock[HAND_OFF].on = false;
-            if(vrActive())
+            if (vrActive())
             {
-                t.step = 18; // (the other panels)
+                t.step   = 18; // (the other panels)
                 t.frames = 0;
                 return;
             }
             {
                 // (His review, flat: the settings wall from in front, no tip over its panels.)
                 const Panel& p = st.panels[t.turning];
-                t.target = (p.origin + st.panels[t.moving].origin) * 0.5f + p.normal * 96.f;
-                Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
-                    glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+                t.target       = (p.origin + st.panels[t.moving].origin) * 0.5f + p.normal * 96.f;
+                Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n",
+                                   t.target.x,
+                                   t.target.y,
+                                   t.target.z - 22.f,
+                                   glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             }
             next();
             return;
@@ -2226,7 +2392,7 @@ void panelsTestFrame()
         {
             const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
             cl.viewangles[PITCH] = 0.f;
-            if(t.frames < 72 || glm::distance(eye, t.target) > 30.f)
+            if (t.frames < 72 || glm::distance(eye, t.target) > 30.f)
             {
                 return; // (a second there: a tip's fade in)
             }
@@ -2238,15 +2404,16 @@ void panelsTestFrame()
         {
             // vrtutorial's other panels (tutpanels: the pool's, the firing range's, the darkness lesson's): each found.
             int found = 0;
-            for(const TutPanelCheck& c : tutPanelChecks)
+            for (const TutPanelCheck& c : tutPanelChecks)
             {
-                for(const Panel& p : st.panels)
+                for (const Panel& p : st.panels)
                 {
                     found += p.page >= 0 && !ZA_STRCMP(menu::pageTitle(p.page), c.title) ? 1 : 0;
                 }
             }
-            t.tally.check(found == tutPanelCount, name, va("the pool's, the range's and the darkness lesson's panels read (%d of %d)",
-                                                         found, tutPanelCount));
+            t.tally.check(found == tutPanelCount,
+                          name,
+                          va("the pool's, the range's and the darkness lesson's panels read (%d of %d)", found, tutPanelCount));
             t.tutAt = 0;
             next();
             return;
@@ -2254,41 +2421,48 @@ void panelsTestFrame()
         case 19:
         {
             // In front of the next one (64 units), as the settings wall's.
-            if(t.tutAt >= tutPanelCount)
+            if (t.tutAt >= tutPanelCount)
             {
                 panelsTestEnd();
                 return;
             }
             t.tutPanel = -1;
-            for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+            for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
             {
                 const Panel& p = st.panels[i];
                 t.tutPanel = p.page >= 0 && !ZA_STRCMP(menu::pageTitle(p.page), tutPanelChecks[t.tutAt].title) ? i : t.tutPanel;
             }
-            if(t.tutPanel < 0)
+            if (t.tutPanel < 0)
             {
                 t.tally.check(false, name, va("the %s panel", tutPanelChecks[t.tutAt].title));
                 t.tutAt++;
                 t.frames = 0;
                 return;
             }
-            const Panel& p = st.panels[t.tutPanel];
-            const TutPanelCheck& c = tutPanelChecks[t.tutAt];
-            const char* want = vrActive() ? c.vrWant : c.flatWant;
-            t.tally.check(shown(p) == (want != nullptr), name,
-                va("the %s panel %s (%s)", c.title, shown(p) ? "shown" : "not shown", vrActive() ? "a headset" : "a flat screen"));
-            if(!want || !shown(p))
+            const Panel&         p    = st.panels[t.tutPanel];
+            const TutPanelCheck& c    = tutPanelChecks[t.tutAt];
+            const char*          want = vrActive() ? c.vrWant : c.flatWant;
+            t.tally.check(shown(p) == (want != nullptr),
+                          name,
+                          va("the %s panel %s (%s)",
+                             c.title,
+                             shown(p) ? "shown" : "not shown",
+                             vrActive() ? "a headset" : "a flat screen"));
+            if (!want || !shown(p))
             {
                 t.tutAt++;
                 t.frames = 0;
                 return;
             }
             t.target = p.origin + p.normal * 64.f;
-            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
-                glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
-            t.tutSawWant = false;
-            t.tutRows = 0;
-            t.tutWrong = 0;
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n",
+                               t.target.x,
+                               t.target.y,
+                               t.target.z - 22.f,
+                               glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            t.tutSawWant   = false;
+            t.tutRows      = 0;
+            t.tutWrong     = 0;
             t.tutWrongName = za::String{};
             next();
             return;
@@ -2296,18 +2470,22 @@ void panelsTestFrame()
         case 20:
         {
             const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-            if(!vrActive())
+            if (!vrActive())
             {
                 aimViewAt(t.tutPanel, 0.5f, 0.5f);
             }
-            if(t.frames < 6 || glm::distance(eye, t.target) > 30.f)
+            if (t.frames < 6 || glm::distance(eye, t.target) > 30.f)
             {
                 return;
             }
             const Panel& p = st.panels[t.tutPanel];
-            t.tally.check(p.drawn && p.fit, name, va("the %s panel drawn, fitted to its rows (%.0f x %.0f units)",
-                                                    tutPanelChecks[t.tutAt].title, p.halfW * 2.f, p.halfH * 2.f));
-            t.v = 0.02f;
+            t.tally.check(p.drawn && p.fit,
+                          name,
+                          va("the %s panel drawn, fitted to its rows (%.0f x %.0f units)",
+                             tutPanelChecks[t.tutAt].title,
+                             p.halfW * 2.f,
+                             p.halfH * 2.f));
+            t.v  = 0.02f;
             mock = {true, t.tutPanel, {0.5f, t.v}};
             next();
             return;
@@ -2315,28 +2493,34 @@ void panelsTestFrame()
         case 21:
         {
             // The mock down its face: each row's setting, this mode's alone.
-            if(!vrActive())
+            if (!vrActive())
             {
                 aimViewAt(t.tutPanel, 0.5f, 0.5f);
             }
-            if(t.frames < 2)
+            if (t.frames < 2)
             {
                 return;
             }
-            const TutPanelCheck& c = tutPanelChecks[t.tutAt];
-            cvar_t* setting = nullptr;
-            if(pm().hit.valid && pm().hit.panel == t.tutPanel)
+            const TutPanelCheck& c       = tutPanelChecks[t.tutAt];
+            cvar_t*              setting = nullptr;
+            if (pm().hit.valid && pm().hit.panel == t.tutPanel)
             {
                 (void)menu::worldRow(t.tutPanel, setting);
             }
-            if(setting)
+            if (setting)
             {
                 t.tutRows++;
-                t.tutSawWant = t.tutSawWant || !ZA_STRCMP(setting->name, vrActive() ? c.vrWant : c.flatWant);
-                const bool wrong = (vrActive() ? namedIn(setting->name, tutFlatRows, static_cast<int>(sizeof(tutFlatRows) / sizeof(tutFlatRows[0])))
-                                               : namedIn(setting->name, tutVrRows, static_cast<int>(sizeof(tutVrRows) / sizeof(tutVrRows[0])))) ||
-                                   namedIn(setting->name, tutNoRows, static_cast<int>(sizeof(tutNoRows) / sizeof(tutNoRows[0])));
-                if(wrong)
+                t.tutSawWant     = t.tutSawWant || !ZA_STRCMP(setting->name, vrActive() ? c.vrWant : c.flatWant);
+                const bool wrong = (vrActive() ? namedIn(setting->name,
+                                                         tutFlatRows,
+                                                         static_cast<int>(sizeof(tutFlatRows) / sizeof(tutFlatRows[0])))
+                                               : namedIn(setting->name,
+                                                         tutVrRows,
+                                                         static_cast<int>(sizeof(tutVrRows) / sizeof(tutVrRows[0])))) ||
+                                   namedIn(setting->name,
+                                           tutNoRows,
+                                           static_cast<int>(sizeof(tutNoRows) / sizeof(tutNoRows[0])));
+                if (wrong)
                 {
                     t.tutWrong++;
                     t.tutWrongName = za::String{setting->name};
@@ -2344,38 +2528,45 @@ void panelsTestFrame()
             }
             t.v += 0.04f;
             mock.face.y = t.v;
-            t.frames = 0;
-            if(t.v < 0.99f)
+            t.frames    = 0;
+            if (t.v < 0.99f)
             {
                 return;
             }
-            t.tally.check(t.tutSawWant && t.tutWrong == 0, name,
-                va("the %s panel's rows: %s's %s shown, %d of the other mode's (%s) over %d samples", c.title,
-                    vrActive() ? "a headset" : "a flat screen", vrActive() ? c.vrWant : c.flatWant, t.tutWrong,
-                    t.tutWrong ? t.tutWrongName.cStr() : "none", t.tutRows));
+            t.tally.check(t.tutSawWant && t.tutWrong == 0,
+                          name,
+                          va("the %s panel's rows: %s's %s shown, %d of the other mode's (%s) over %d samples",
+                             c.title,
+                             vrActive() ? "a headset" : "a flat screen",
+                             vrActive() ? c.vrWant : c.flatWant,
+                             t.tutWrong,
+                             t.tutWrong ? t.tutWrongName.cStr() : "none",
+                             t.tutRows));
             mock.on = false;
             next();
             return;
         }
         case 22:
             // (His review: the panel from in front, flat and in the mock headset.)
-            if(!vrActive())
+            if (!vrActive())
             {
                 aimViewAt(t.tutPanel, 0.5f, 0.5f);
             }
-            if(t.frames == 3)
+            if (t.frames == 3)
             {
                 Cbuf_AddText("screenshot\n");
             }
-            if(t.frames < 6)
+            if (t.frames < 6)
             {
                 return;
             }
             t.tutAt++;
-            t.step = 19;
+            t.step   = 19;
             t.frames = 0;
             return;
-        default: panelsTestEnd(); return;
+        default:
+            panelsTestEnd();
+            return;
     }
 }
 
@@ -2384,13 +2575,13 @@ void panelsTestFrame()
 // within a few frames: the name's letters' size and x, its y, the rows' top under it. Ends "worldui_head_test: N passed, M failed".
 struct HeadTest
 {
-    int step{-1};
-    int frames{0};
-    int panel{-1};
-    int before{0};
-    float was[4]{};
-    float wasRefresh{0.f};
-    glm::vec3 target{0.f};
+    int            step{-1};
+    int            frames{0};
+    int            panel{-1};
+    int            before{0};
+    float          was[4]{};
+    float          wasRefresh{0.f};
+    glm::vec3      target{0.f};
     testkit::Tally tally;
 };
 HeadTest ht; // seat-shared
@@ -2400,33 +2591,33 @@ HeadTest ht; // seat-shared
 // undisturbed do not cause any load on the CPU/GPU"; vrtutorial, a headset's or flat play): panel 0 (testPanel) drawn
 // afresh every frame (vr_worldui_refresh 0.01: as busy as a panel gets), then moved, the view kept: in front of the eye
 // (counted: redrawn and queued every frame), behind it (counted: no redraw, no trace, not queued), behind it with
-// vr_worldui_cull 0 (the cost before: redrawn and traced every frame), past twice the draw distance ahead (nothing), and
-// in front again (drawn afresh the first frame). idleFrames frames a phase; the "worldui_idle: cost" lines are the
+// vr_worldui_cull 0 (the cost before: redrawn and traced every frame), past twice the draw distance ahead (nothing),
+// and in front again (drawn afresh the first frame). idleFrames frames a phase; the "worldui_idle: cost" lines are the
 // report's table. Ends "vr_worldui_idle_test: N passed, M failed" (a safety give-up after 60 s of frames).
 struct IdleTest
 {
-    int stage{0}; // 0 off
-    int frames{0};
-    int total{0};
+    int            stage{0}; // 0 off
+    int            frames{0};
+    int            total{0};
     testkit::Tally tally;
-    float wasRefresh{1.f}, wasCull{1.f};
-    int redrawn{0}, traces{0}, queued{0}, culled{0};
-    int redrawn0{0}, traces0{0}, queued0{0};
+    float          wasRefresh{1.f}, wasCull{1.f};
+    int            redrawn{0}, traces{0}, queued{0}, culled{0};
+    int            redrawn0{0}, traces0{0}, queued0{0};
 };
-IdleTest idleTest; // seat-shared: a test's state
+IdleTest              idleTest; // seat-shared: a test's state
 constexpr const char* idleTestName = "vr_worldui_idle_test";
-constexpr int idleFrames = 72;
-constexpr int idleGiveUp = 72 * 60;
+constexpr int         idleFrames   = 72;
+constexpr int         idleGiveUp   = 72 * 60;
 
 // Panel 0 put `distance` along the view's way from the eye (negative: behind it), facing the eye.
 void idlePut(float distance)
 {
     glm::vec3 eye, fwd;
     viewRay(eye, fwd);
-    fwd.z = 0.f;
-    fwd = glm::length(fwd) > 1e-3f ? glm::normalize(fwd) : glm::vec3{1.f, 0.f, 0.f};
-    Panel& p = st.panels[0];
-    p.origin = eye + fwd * distance;
+    fwd.z                  = 0.f;
+    fwd                    = glm::length(fwd) > 1e-3f ? glm::normalize(fwd) : glm::vec3{1.f, 0.f, 0.f};
+    Panel& p               = st.panels[0];
+    p.origin               = eye + fwd * distance;
     const glm::vec3 facing = glm::normalize(eye - p.origin);
     place(p, glm::degrees(za::atan2(facing.y, facing.x)));
 }
@@ -2434,20 +2625,22 @@ void idlePut(float distance)
 void idleTestFrame()
 {
     IdleTest& t = idleTest;
-    if(!t.stage)
+    if (!t.stage)
     {
         return;
     }
     t.frames++;
     t.total++;
-    const auto next = [&](int stage) {
-        t.stage = stage;
-        t.frames = 0;
+    const auto next = [&](int stage)
+    {
+        t.stage   = stage;
+        t.frames  = 0;
         t.redrawn = t.traces = t.queued = t.culled = 0;
         t.redrawn0 = t.traces0 = t.queued0 = 0;
     };
-    const auto count = [&](const char* phase) {
-        if(t.frames > 1) // (the first frame's work was the phase before's)
+    const auto count = [&](const char* phase)
+    {
+        if (t.frames > 1) // (the first frame's work was the phase before's)
         {
             t.redrawn += idleLast.redrawn;
             t.traces += idleLast.traces;
@@ -2457,116 +2650,131 @@ void idleTestFrame()
             t.traces0 += idleLast.traces0;
             t.queued0 += idleLast.queued0;
         }
-        if(t.frames <= idleFrames)
+        if (t.frames <= idleFrames)
         {
             return false;
         }
         const float n = static_cast<float>(idleFrames);
-        Con_Printf("worldui_idle: cost %s: a frame, panel 0: %.2f redrawn, %.2f traces, %.2f queued (every panel: %.2f, %.2f, %.2f; "
-                   "%.2f culled)\n",
-            phase, t.redrawn0 / n, t.traces0 / n, t.queued0 / n, t.redrawn / n, t.traces / n, t.queued / n, t.culled / n);
+        Con_Printf(
+            "worldui_idle: cost %s: a frame, panel 0: %.2f redrawn, %.2f traces, %.2f queued (every panel: %.2f, %.2f, %.2f; "
+            "%.2f culled)\n",
+            phase,
+            t.redrawn0 / n,
+            t.traces0 / n,
+            t.queued0 / n,
+            t.redrawn / n,
+            t.traces / n,
+            t.queued / n,
+            t.culled / n);
         return true;
     };
-    if(st.panels.empty() || (t.total > idleGiveUp && t.stage < 99))
+    if (st.panels.empty() || (t.total > idleGiveUp && t.stage < 99))
     {
         t.tally.check(false, idleTestName, st.panels.empty() ? "no panel" : "timed out");
         next(99);
     }
-    switch(t.stage)
+    switch (t.stage)
     {
-    case 1: // drawn once
-        if(st.panels[0].drawn)
-        {
-            Cvar_SetValueQuick(&vr_worldui_refresh, 0.01f);
-            Cvar_SetValueQuick(&vr_worldui_cull, 1.f);
-            idlePut(64.f);
-            next(2);
-        }
-        break;
-    case 2:
-        if(count("in front of him"))
-        {
-            t.tally.check(t.redrawn0 >= idleFrames / 2 && t.queued0 == idleFrames, idleTestName, "in front: redrawn and queued");
-            idlePut(-64.f);
-            next(3);
-        }
-        break;
-    case 3:
-        if(count("behind him (vr_worldui_cull 1)"))
-        {
-            t.tally.check(t.redrawn0 == 0 && t.traces0 == 0 && t.queued0 == 0, idleTestName, "behind him: no redraw, no trace, not queued");
-            Cvar_SetValueQuick(&vr_worldui_cull, 0.f);
-            next(4);
-        }
-        break;
-    case 4:
-        if(count("behind him (vr_worldui_cull 0: before)"))
-        {
-            t.tally.check(t.redrawn0 >= idleFrames / 2, idleTestName, "cull off: redrawn behind him (as before)");
-            Cvar_SetValueQuick(&vr_worldui_cull, 1.f);
-            idlePut(za::max(vr_worldui_draw_distance.value, 64.f) * 3.f);
-            next(5);
-        }
-        break;
-    case 5:
-        if(count("far ahead (3x the draw distance)"))
-        {
-            t.tally.check(t.redrawn0 == 0 && t.traces0 == 0 && t.queued0 == 0, idleTestName, "far: no redraw, no trace, not queued");
-            idlePut(-64.f);
-            next(6);
-        }
-        break;
-    case 6: // unseen a while, then in front again: drawn afresh the first frame
-        if(t.frames == 4)
-        {
-            idlePut(64.f);
-        }
-        else if(t.frames == 5) // (the frame it was put there: its render)
-        {
-            t.tally.check(idleLast.redrawn0 >= 1, idleTestName, "back in front: drawn afresh the first frame");
-            Con_Printf("worldui_idle: back in front: %s\n", idleLast.redrawn0 >= 1 ? "drawn afresh" : "NOT drawn");
-        }
-        else if(t.frames == 6) // (and queued for the scene from the next)
-        {
-            t.tally.check(idleLast.queued0 == 1, idleTestName, "back in front: queued");
-            next(99);
-        }
-        break;
-    default:
-        Cvar_SetValueQuick(&vr_worldui_refresh, t.wasRefresh);
-        Cvar_SetValueQuick(&vr_worldui_cull, t.wasCull);
-        t.tally.verdict(idleTestName);
-        t.stage = 0;
-        break;
+        case 1: // drawn once
+            if (st.panels[0].drawn)
+            {
+                Cvar_SetValueQuick(&vr_worldui_refresh, 0.01f);
+                Cvar_SetValueQuick(&vr_worldui_cull, 1.f);
+                idlePut(64.f);
+                next(2);
+            }
+            break;
+        case 2:
+            if (count("in front of him"))
+            {
+                t.tally.check(t.redrawn0 >= idleFrames / 2 && t.queued0 == idleFrames,
+                              idleTestName,
+                              "in front: redrawn and queued");
+                idlePut(-64.f);
+                next(3);
+            }
+            break;
+        case 3:
+            if (count("behind him (vr_worldui_cull 1)"))
+            {
+                t.tally.check(t.redrawn0 == 0 && t.traces0 == 0 && t.queued0 == 0,
+                              idleTestName,
+                              "behind him: no redraw, no trace, not queued");
+                Cvar_SetValueQuick(&vr_worldui_cull, 0.f);
+                next(4);
+            }
+            break;
+        case 4:
+            if (count("behind him (vr_worldui_cull 0: before)"))
+            {
+                t.tally.check(t.redrawn0 >= idleFrames / 2, idleTestName, "cull off: redrawn behind him (as before)");
+                Cvar_SetValueQuick(&vr_worldui_cull, 1.f);
+                idlePut(za::max(vr_worldui_draw_distance.value, 64.f) * 3.f);
+                next(5);
+            }
+            break;
+        case 5:
+            if (count("far ahead (3x the draw distance)"))
+            {
+                t.tally.check(t.redrawn0 == 0 && t.traces0 == 0 && t.queued0 == 0,
+                              idleTestName,
+                              "far: no redraw, no trace, not queued");
+                idlePut(-64.f);
+                next(6);
+            }
+            break;
+        case 6: // unseen a while, then in front again: drawn afresh the first frame
+            if (t.frames == 4)
+            {
+                idlePut(64.f);
+            }
+            else if (t.frames == 5) // (the frame it was put there: its render)
+            {
+                t.tally.check(idleLast.redrawn0 >= 1, idleTestName, "back in front: drawn afresh the first frame");
+                Con_Printf("worldui_idle: back in front: %s\n", idleLast.redrawn0 >= 1 ? "drawn afresh" : "NOT drawn");
+            }
+            else if (t.frames == 6) // (and queued for the scene from the next)
+            {
+                t.tally.check(idleLast.queued0 == 1, idleTestName, "back in front: queued");
+                next(99);
+            }
+            break;
+        default:
+            Cvar_SetValueQuick(&vr_worldui_refresh, t.wasRefresh);
+            Cvar_SetValueQuick(&vr_worldui_cull, t.wasCull);
+            t.tally.verdict(idleTestName);
+            t.stage = 0;
+            break;
     }
 }
 
 void idleTest_f()
 {
     testPanel();
-    if(st.panels.empty())
+    if (st.panels.empty())
     {
         Con_Printf("%s: FAIL usage: vr_worldui_idle_test in vrtutorial\n", idleTestName);
         testkit::verdict(idleTestName, 0, 1);
         return;
     }
-    idleTest = IdleTest{};
+    idleTest            = IdleTest{};
     idleTest.wasRefresh = vr_worldui_refresh.value;
-    idleTest.wasCull = vr_worldui_cull.value;
-    idleTest.stage = 1;
+    idleTest.wasCull    = vr_worldui_cull.value;
+    idleTest.stage      = 1;
 }
 
 void headTest_f()
 {
     testPanel();
-    ht = HeadTest{};
+    ht      = HeadTest{};
     ht.step = 0;
     Con_Printf("worldui_head_test: started\n");
 }
 
 void headTestEnd()
 {
-    Cbuf_AddText("tune_reset vr_flat_wuitext_head\ntune_reset vr_flat_wuitext_head_above\ntune_reset vr_flat_wuitext_head_below\n");
+    Cbuf_AddText(
+        "tune_reset vr_flat_wuitext_head\ntune_reset vr_flat_wuitext_head_above\ntune_reset vr_flat_wuitext_head_below\n");
     Cvar_SetValueQuick(&vr_worldui_refresh, ht.wasRefresh);
     ht.step = -1;
     ht.tally.verdict("worldui_head_test");
@@ -2575,12 +2783,12 @@ void headTestEnd()
 void headTestFrame()
 {
     HeadTest& t = ht;
-    if(t.step < 0)
+    if (t.step < 0)
     {
         return;
     }
     constexpr const char* name = "worldui_head_test";
-    if(++t.frames > 300)
+    if (++t.frames > 300)
     {
         t.tally.check(false, name, va("step %d: timed out", t.step));
         headTestEnd();
@@ -2592,20 +2800,24 @@ void headTestFrame()
         const char* value;
     };
     // (Each tunable at two values; the second step of a pair is checked against the first.)
-    static constexpr Change changes[]{{"vr_flat_wuitext_head", "1"}, {"vr_flat_wuitext_head", "2.5"}, {"vr_flat_wuitext_head_above", "0"},
-        {"vr_flat_wuitext_head_above", "14"}, {"vr_flat_wuitext_head_below", "0"}, {"vr_flat_wuitext_head_below", "14"}};
-    constexpr int count = static_cast<int>(sizeof(changes) / sizeof(changes[0]));
-    if(t.step == 0)
+    static constexpr Change changes[]{{"vr_flat_wuitext_head", "1"},
+                                      {"vr_flat_wuitext_head", "2.5"},
+                                      {"vr_flat_wuitext_head_above", "0"},
+                                      {"vr_flat_wuitext_head_above", "14"},
+                                      {"vr_flat_wuitext_head_below", "0"},
+                                      {"vr_flat_wuitext_head_below", "14"}};
+    constexpr int           count = static_cast<int>(sizeof(changes) / sizeof(changes[0]));
+    if (t.step == 0)
     {
-        if(st.panels.empty() || st.panels[0].page < 0 || !st.panels[0].drawn)
+        if (st.panels.empty() || st.panels[0].page < 0 || !st.panels[0].drawn)
         {
             return;
         }
-        for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+        for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
         {
             t.panel = !ZA_STRCMP(menu::pageTitle(st.panels[i].page), "Turning and Looking") ? i : t.panel;
         }
-        if(t.panel < 0)
+        if (t.panel < 0)
         {
             t.tally.check(false, name, "the Turning and Looking panel");
             headTestEnd();
@@ -2614,55 +2826,70 @@ void headTestFrame()
         t.wasRefresh = vr_worldui_refresh.value;
         Cvar_SetValueQuick(&vr_worldui_refresh, 0.f); // (drawn again on a change alone)
         const Panel& p = st.panels[t.panel];
-        t.target = p.origin + p.normal * 64.f;
-        Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
-        t.step = 1;
+        t.target       = p.origin + p.normal * 64.f;
+        Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n",
+                           t.target.x,
+                           t.target.y,
+                           t.target.z - 22.f,
+                           glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+        t.step   = 1;
         t.frames = 0;
         return;
     }
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    if(t.step == 1)
+    if (t.step == 1)
     {
-        if(t.frames < 6 || glm::distance(eye, t.target) > 30.f)
+        if (t.frames < 6 || glm::distance(eye, t.target) > 30.f)
         {
             return;
         }
-        t.step = 2;
+        t.step   = 2;
         t.frames = 0;
         t.before = -1;
         return;
     }
     const int c = t.step - 2;
-    if(c >= count)
+    if (c >= count)
     {
         headTestEnd();
         return;
     }
     cl.viewangles[PITCH] = 0.f;
-    const Panel& p = st.panels[t.panel];
-    if(t.before < 0)
+    const Panel& p       = st.panels[t.panel];
+    if (t.before < 0)
     {
         t.before = p.redraws;
         Cbuf_AddText(va("tune %s %s\n", changes[c].cvar, changes[c].value));
         return;
     }
     float box[4]{};
-    if(p.redraws <= t.before || t.frames < 2 || !menu::worldNameBox(t.panel, box))
+    if (p.redraws <= t.before || t.frames < 2 || !menu::worldNameBox(t.panel, box))
     {
         return; // (the tune runs next frame; the panel is drawn again after it)
     }
-    if(c % 2 == 1)
+    if (c % 2 == 1)
     {
         const float delta = c < 2 ? box[2] - t.was[2] : c < 4 ? box[1] - t.was[1] : box[3] - t.was[3];
-        t.tally.check(delta > 0.5f, name,
-            va("%s %s: drawn again within %d frames; the name's size %g -> %g, y %g -> %g, rows' top %g -> %g", changes[c].cvar, changes[c].value,
-                t.frames, t.was[2], box[2], t.was[1], box[1], t.was[3], box[3]));
-        if(c < 2)
+        t.tally.check(delta > 0.5f,
+                      name,
+                      va("%s %s: drawn again within %d frames; the name's size %g -> %g, y %g -> %g, rows' top %g -> %g",
+                         changes[c].cvar,
+                         changes[c].value,
+                         t.frames,
+                         t.was[2],
+                         box[2],
+                         t.was[1],
+                         box[1],
+                         t.was[3],
+                         box[3]));
+        if (c < 2)
         {
-            t.tally.check(za::fabs(box[0] - t.was[0]) > 0.5f, name, va("the bigger name's left edge moved (%g -> %g): still centred", t.was[0], box[0]));
+            t.tally.check(za::fabs(box[0] - t.was[0]) > 0.5f,
+                          name,
+                          va("the bigger name's left edge moved (%g -> %g): still centred", t.was[0], box[0]));
         }
     }
-    for(int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
         t.was[i] = box[i];
     }
@@ -2678,40 +2905,40 @@ void headTestFrame()
 // on its last row with a setting changes it (put back at once). Ends "worldui_map_test: N passed, M failed".
 struct MapTest
 {
-    int step{-1};
-    int frames{0};
-    int panel{0};
-    float scanV{0.f};
-    int rows{0};
-    int wrong{0};
-    za::String lastRow;
-    za::String wrongNames;
-    float clickV{-1.f};
-    float rowStart{0.f};
-    cvar_t* setting{nullptr};
-    za::String was;
-    glm::vec3 target{0.f};
-    float wasDropdown{0.f};
+    int                    step{-1};
+    int                    frames{0};
+    int                    panel{0};
+    float                  scanV{0.f};
+    int                    rows{0};
+    int                    wrong{0};
+    za::String             lastRow;
+    za::String             wrongNames;
+    float                  clickV{-1.f};
+    float                  rowStart{0.f};
+    cvar_t*                setting{nullptr};
+    za::String             was;
+    glm::vec3              target{0.f};
+    float                  wasDropdown{0.f};
     za::Vector<za::String> want;
-    bool noButtons{false};
+    bool                   noButtons{false};
     // (tutfix3) The layout sweep: every value of every row set in turn (menu::worldPageValues), the panel's part shown
     // and its image's size the same through them all; the settings put back after.
-    za::Vector<cvar_t*> sweepSettings;
+    za::Vector<cvar_t*>    sweepSettings;
     za::Vector<za::String> sweepValues;
     za::Vector<za::String> sweepWas;
-    int sweepAt{0};
-    int sweepRedraws{0};
-    int sweepMoved{0};
-    glm::vec4 sweepView{0.f};
-    glm::ivec2 sweepPixels{0};
-    za::String sweepFirstMoved;
-    testkit::Tally tally;
+    int                    sweepAt{0};
+    int                    sweepRedraws{0};
+    int                    sweepMoved{0};
+    glm::vec4              sweepView{0.f};
+    glm::ivec2             sweepPixels{0};
+    za::String             sweepFirstMoved;
+    testkit::Tally         tally;
 };
 MapTest mt; // seat-shared
 
 void sweepRestore()
 {
-    for(int i = static_cast<int>(mt.sweepSettings.size()) - 1; i >= 0; i--)
+    for (int i = static_cast<int>(mt.sweepSettings.size()) - 1; i >= 0; i--)
     {
         Cvar_Set(mt.sweepSettings[i]->name, mt.sweepWas[i].cStr());
     }
@@ -2724,9 +2951,9 @@ void mapTest_f()
 {
     readMap();
     mt = MapTest{};
-    for(int i = 1; i < Cmd_Argc(); i++)
+    for (int i = 1; i < Cmd_Argc(); i++)
     {
-        if(!ZA_STRCMP(Cmd_Argv(i), "nobuttons"))
+        if (!ZA_STRCMP(Cmd_Argv(i), "nobuttons"))
         {
             mt.noButtons = true;
         }
@@ -2753,28 +2980,41 @@ void mapTestEnd()
 // A setting the other mode's rows hold (the pavilion's and vrtutorial's pages): hidden on a world panel in this mode.
 [[nodiscard]] bool otherModeSetting(const cvar_t& c, bool vr)
 {
-    static constexpr const char* headsetOnly[]{"vr_snap_turn", "vr_turn_speed", "vr_stick_swap", "vr_bodycal_seated", "vr_world_scale",
-        "vr_comfort_preset", "vr_movement_mode", "vr_teleport_enabled", "vr_hud_mode", "vr_crosshair", "vr_weapon_grip_mode",
-        "vr_gadget_arm", "vr_flashlight_side", "vr_reload_mode", "vr_2h_mode"};
+    static constexpr const char*
+                                 headsetOnly[]{"vr_snap_turn",
+                                               "vr_turn_speed",
+                                               "vr_stick_swap",
+                                               "vr_bodycal_seated",
+                                               "vr_world_scale",
+                                               "vr_comfort_preset",
+                                               "vr_movement_mode",
+                                               "vr_teleport_enabled",
+                                               "vr_hud_mode",
+                                               "vr_crosshair",
+                                               "vr_weapon_grip_mode",
+                                               "vr_gadget_arm",
+                                               "vr_flashlight_side",
+                                               "vr_reload_mode",
+                                               "vr_2h_mode"};
     static constexpr const char* desktopOnly[]{"vr_menu_flat_crosshair", "sensitivity", "fov", "m_pitch"};
-    if(vr)
+    if (vr)
     {
-        if(!ZA_STRNCMP(c.name, "vr_flat_", 8))
+        if (!ZA_STRNCMP(c.name, "vr_flat_", 8))
         {
             return true;
         }
-        for(const char* n : desktopOnly)
+        for (const char* n : desktopOnly)
         {
-            if(!ZA_STRCMP(c.name, n))
+            if (!ZA_STRCMP(c.name, n))
             {
                 return true;
             }
         }
         return false;
     }
-    for(const char* n : headsetOnly)
+    for (const char* n : headsetOnly)
     {
-        if(!ZA_STRCMP(c.name, n))
+        if (!ZA_STRCMP(c.name, n))
         {
             return true;
         }
@@ -2785,51 +3025,56 @@ void mapTestEnd()
 void mapTestFrame()
 {
     MapTest& t = mt;
-    if(t.step < 0)
+    if (t.step < 0)
     {
         return;
     }
     constexpr const char* name = "worldui_map_test";
-    if(++t.frames > 300)
+    if (++t.frames > 300)
     {
         t.tally.check(false, name, va("panel %d, step %d: timed out", t.panel, t.step));
-        if(t.setting)
+        if (t.setting)
         {
             Cvar_Set(t.setting->name, t.was.cStr());
         }
         mapTestEnd();
         return;
     }
-    const auto next = [](int step) {
-        mt.step = step;
+    const auto next = [](int step)
+    {
+        mt.step   = step;
         mt.frames = 0;
     };
-    const int count = static_cast<int>(st.panels.size());
-    const bool vr = vrActive();
-    switch(t.step)
+    const int  count = static_cast<int>(st.panels.size());
+    const bool vr    = vrActive();
+    switch (t.step)
     {
         case 0:
         {
             t.tally.check(count > 0, name, va("the map's panels read: %d", count));
-            for(int i = 0; i < count; i++)
+            for (int i = 0; i < count; i++)
             {
-                t.tally.check(st.panels[i].page >= 0, name, va("panel %d: its page \"%s\" found", i, st.panels[i].pageName.cStr()));
+                t.tally.check(st.panels[i].page >= 0,
+                              name,
+                              va("panel %d: its page \"%s\" found", i, st.panels[i].pageName.cStr()));
             }
-            for(const za::String& w : t.want)
+            for (const za::String& w : t.want)
             {
                 bool found = false;
-                for(int i = 0; i < count; i++)
+                for (int i = 0; i < count; i++)
                 {
                     found = found || (st.panels[i].page >= 0 && !ZA_STRCMP(menu::pageTitle(st.panels[i].page), w.cStr()));
                 }
                 t.tally.check(found, name, va("a panel shows \"%s\"", w.cStr()));
             }
-            if(t.noButtons)
+            if (t.noButtons)
             {
                 const char* ents = cl.worldmodel ? cl.worldmodel->entities : nullptr;
-                t.tally.check(ents && !ZA_STRSTR(ents, "vr_setup_option"), name, "no setting buttons (vr_setup_option) left in the map");
+                t.tally.check(ents && !ZA_STRSTR(ents, "vr_setup_option"),
+                              name,
+                              "no setting buttons (vr_setup_option) left in the map");
             }
-            if(count == 0)
+            if (count == 0)
             {
                 mapTestEnd();
                 return;
@@ -2842,48 +3087,59 @@ void mapTestFrame()
         {
             // In front of it, 64 units off, facing it (the eye 22 over the origin).
             const Panel& p = st.panels[t.panel];
-            if(!shown(p))
+            if (!shown(p))
             {
                 // (A page with none of this mode's rows: no panel at all, tutfix3. Not drawn, not pointed at.)
-                t.tally.check(p.page >= 0, name, va("panel %d \"%s\": none of this mode's rows, not shown", t.panel, p.pageName.cStr()));
+                t.tally.check(p.page >= 0,
+                              name,
+                              va("panel %d \"%s\": none of this mode's rows, not shown", t.panel, p.pageName.cStr()));
                 next(6);
                 t.frames = 2;
                 return;
             }
             t.target = p.origin + p.normal * 64.f;
-            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n",
+                               t.target.x,
+                               t.target.y,
+                               t.target.z - 22.f,
+                               glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             st.mock[HAND_MAIN].on = false;
             next(2);
             return;
         }
         case 2:
         {
-            const Panel& p = st.panels[t.panel];
+            const Panel&    p = st.panels[t.panel];
             const glm::vec2 eye{r_refdef.vieworg[0], r_refdef.vieworg[1]};
-            if(t.frames < 6 || glm::distance(eye, glm::vec2{t.target.x, t.target.y}) > 30.f || !p.drawn || !p.face.tex)
+            if (t.frames < 6 || glm::distance(eye, glm::vec2{t.target.x, t.target.y}) > 30.f || !p.drawn || !p.face.tex)
             {
                 return;
             }
-            t.tally.check(true, name, va("panel %d \"%s\": drawn from in front (%.0f x %.0f units)", t.panel, menu::pageTitle(p.page),
-                                          p.halfW * 2.f, p.halfH * 2.f));
+            t.tally.check(true,
+                          name,
+                          va("panel %d \"%s\": drawn from in front (%.0f x %.0f units)",
+                             t.panel,
+                             menu::pageTitle(p.page),
+                             p.halfW * 2.f,
+                             p.halfH * 2.f));
             t.scanV = 0.02f;
             t.rows = t.wrong = 0;
-            t.lastRow = za::String{};
-            t.wrongNames = za::String{};
-            t.clickV = -1.f;
-            t.setting = nullptr;
+            t.lastRow        = za::String{};
+            t.wrongNames     = za::String{};
+            t.clickV         = -1.f;
+            t.setting        = nullptr;
             // (The layout sweep first, the pointer off its rows.)
             menu::worldPageValues(p.page, t.sweepSettings, t.sweepValues);
             t.sweepWas.clear();
-            for(cvar_t* c : t.sweepSettings)
+            for (cvar_t* c : t.sweepSettings)
             {
                 t.sweepWas.pushBack(za::String{c->string});
             }
-            t.sweepAt = 0;
-            t.sweepMoved = 0;
+            t.sweepAt         = 0;
+            t.sweepMoved      = 0;
             t.sweepFirstMoved = za::String{};
-            t.sweepView = p.view;
-            t.sweepPixels = p.facePixels;
+            t.sweepView       = p.view;
+            t.sweepPixels     = p.facePixels;
             next(10);
             return;
         }
@@ -2891,19 +3147,28 @@ void mapTestFrame()
         {
             // The next value set (none left: the verdict, the settings put back, on to the rows' scan).
             const Panel& p = st.panels[t.panel];
-            if(t.sweepAt >= static_cast<int>(t.sweepSettings.size()))
+            if (t.sweepAt >= static_cast<int>(t.sweepSettings.size()))
             {
-                t.tally.check(t.sweepMoved == 0, name,
-                    va("panel %d \"%s\": the same layout through its rows' %d values (%.0f..%.0f x %.0f..%.0f, %dx%d px)%s%s", t.panel,
-                        menu::pageTitle(p.page), static_cast<int>(t.sweepSettings.size()), t.sweepView.x, t.sweepView.z, t.sweepView.y,
-                        t.sweepView.w, t.sweepPixels.x, t.sweepPixels.y, t.sweepMoved ? ": changed with " : "",
-                        t.sweepFirstMoved.cStr()));
+                t.tally.check(t.sweepMoved == 0,
+                              name,
+                              va("panel %d \"%s\": the same layout through its rows' %d values (%.0f..%.0f x %.0f..%.0f, %dx%d px)%s%s",
+                                 t.panel,
+                                 menu::pageTitle(p.page),
+                                 static_cast<int>(t.sweepSettings.size()),
+                                 t.sweepView.x,
+                                 t.sweepView.z,
+                                 t.sweepView.y,
+                                 t.sweepView.w,
+                                 t.sweepPixels.x,
+                                 t.sweepPixels.y,
+                                 t.sweepMoved ? ": changed with " : "",
+                                 t.sweepFirstMoved.cStr()));
                 sweepRestore();
                 st.mock[HAND_MAIN] = {true, t.panel, {0.67f, t.scanV}};
                 next(3);
                 return;
             }
-            if(!ZA_STRCMP(t.sweepSettings[t.sweepAt]->string, t.sweepValues[t.sweepAt].cStr()))
+            if (!ZA_STRCMP(t.sweepSettings[t.sweepAt]->string, t.sweepValues[t.sweepAt].cStr()))
             {
                 t.sweepAt++; // (already so: shown as it is)
                 t.frames = 0;
@@ -2918,17 +3183,25 @@ void mapTestFrame()
         {
             // Drawn again with it (a setting changed: its look), its part shown compared.
             const Panel& p = st.panels[t.panel];
-            if(t.frames < 2 || p.redraws == t.sweepRedraws)
+            if (t.frames < 2 || p.redraws == t.sweepRedraws)
             {
                 return;
             }
             const glm::vec4 d = glm::abs(p.view - t.sweepView);
-            if(d.x > 0.5f || d.y > 0.5f || d.z > 0.5f || d.w > 0.5f || p.facePixels != t.sweepPixels)
+            if (d.x > 0.5f || d.y > 0.5f || d.z > 0.5f || d.w > 0.5f || p.facePixels != t.sweepPixels)
             {
-                if(!t.sweepMoved++)
+                if (!t.sweepMoved++)
                 {
-                    t.sweepFirstMoved = za::String{va("%s %s (%.0f..%.0f x %.0f..%.0f, %dx%d px)", t.sweepSettings[t.sweepAt]->name,
-                        t.sweepValues[t.sweepAt].cStr(), p.view.x, p.view.z, p.view.y, p.view.w, p.facePixels.x, p.facePixels.y)};
+                    t.sweepFirstMoved = za::String{
+                        va("%s %s (%.0f..%.0f x %.0f..%.0f, %dx%d px)",
+                           t.sweepSettings[t.sweepAt]->name,
+                           t.sweepValues[t.sweepAt].cStr(),
+                           p.view.x,
+                           p.view.z,
+                           p.view.y,
+                           p.view.w,
+                           p.facePixels.x,
+                           p.facePixels.y)};
                 }
             }
             t.sweepAt++;
@@ -2938,25 +3211,25 @@ void mapTestFrame()
         case 3:
         {
             // Down the face, a step a frame: the rows under the pointer (the mouse moved there last frame).
-            cvar_t* setting = nullptr;
-            const char* row = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
+            cvar_t*     setting = nullptr;
+            const char* row     = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
             // (The click goes a step inside its row's top: below the last row, the margin keeps it selected but a
             // click there hits nothing.)
             const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr());
-            if(newRow)
+            if (newRow)
             {
                 t.rowStart = t.scanV;
             }
-            if(setting && !otherModeSetting(*setting, vr) && t.scanV - t.rowStart < 0.035f)
+            if (setting && !otherModeSetting(*setting, vr) && t.scanV - t.rowStart < 0.035f)
             {
                 t.setting = setting;
-                t.clickV = t.scanV;
+                t.clickV  = t.scanV;
             }
-            if(newRow)
+            if (newRow)
             {
                 t.rows++;
                 t.lastRow = za::String{row};
-                if(setting && otherModeSetting(*setting, vr))
+                if (setting && otherModeSetting(*setting, vr))
                 {
                     t.wrong++;
                     t.wrongNames += za::String{setting->name};
@@ -2964,29 +3237,35 @@ void mapTestFrame()
                 }
             }
             t.scanV += 0.03f;
-            if(t.scanV < 0.99f)
+            if (t.scanV < 0.99f)
             {
                 st.mock[HAND_MAIN].face.y = t.scanV;
                 return;
             }
             const Panel& p = st.panels[t.panel];
-            t.tally.check(t.rows >= 2 && t.wrong == 0, name,
-                va("panel %d \"%s\": %d rows down its face, this mode's (%s) alone%s%s", t.panel, menu::pageTitle(p.page), t.rows,
-                    vr ? "headset" : "flat screen", t.wrong ? ": the other mode's " : "", t.wrongNames.cStr()));
-            if(!t.setting)
+            t.tally.check(t.rows >= 2 && t.wrong == 0,
+                          name,
+                          va("panel %d \"%s\": %d rows down its face, this mode's (%s) alone%s%s",
+                             t.panel,
+                             menu::pageTitle(p.page),
+                             t.rows,
+                             vr ? "headset" : "flat screen",
+                             t.wrong ? ": the other mode's " : "",
+                             t.wrongNames.cStr()));
+            if (!t.setting)
             {
                 t.tally.check(false, name, va("panel %d: a row with a setting", t.panel));
                 next(6);
                 return;
             }
-            t.was = za::String{t.setting->string};
+            t.was                     = za::String{t.setting->string};
             st.mock[HAND_MAIN].face.y = t.clickV;
             st.mock[HAND_MAIN].face.x = 0.67f;
             next(4);
             return;
         }
         case 4:
-            if(t.frames < 2)
+            if (t.frames < 2)
             {
                 return; // (the mouse there)
             }
@@ -2996,38 +3275,46 @@ void mapTestFrame()
         case 5:
         {
             const bool changed = ZA_STRCMP(t.setting->string, t.was.cStr()) != 0;
-            if(!changed && t.frames < 10)
+            if (!changed && t.frames < 10)
             {
                 return;
             }
             Cmd_ExecuteString("-attack", src_command);
-            if(!changed && st.mock[HAND_MAIN].face.x < 0.8f)
+            if (!changed && st.mock[HAND_MAIN].face.x < 0.8f)
             {
                 // (A bar set where it is clicked may already be there: once more, further along it.)
                 st.mock[HAND_MAIN].face.x = 0.88f;
                 next(4);
                 return;
             }
-            t.tally.check(changed, name, va("panel %d: a click changed %s (%s -> %s)", t.panel, t.setting->name, t.was.cStr(), t.setting->string));
+            t.tally.check(changed,
+                          name,
+                          va("panel %d: a click changed %s (%s -> %s)",
+                             t.panel,
+                             t.setting->name,
+                             t.was.cStr(),
+                             t.setting->string));
             Cvar_Set(t.setting->name, t.was.cStr());
             t.setting = nullptr;
             next(6);
             return;
         }
         case 6:
-            if(t.frames < 2)
+            if (t.frames < 2)
             {
                 return; // (the click let go)
             }
             t.panel++;
-            if(t.panel >= count)
+            if (t.panel >= count)
             {
                 mapTestEnd();
                 return;
             }
             next(1);
             return;
-        default: mapTestEnd(); return;
+        default:
+            mapTestEnd();
+            return;
     }
 }
 

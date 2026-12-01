@@ -68,18 +68,18 @@
 #include <time.h>
 
 #ifdef _WIN32
-#include "q_windows.h"
+    #include "q_windows.h"
 #else
-#include <errno.h>
-#include <fcntl.h>
-#include <poll.h>
-#include <sys/ioctl.h>
-#include <sys/socket.h>
-#include <sys/un.h>
-#include <unistd.h>
-#ifndef MSG_NOSIGNAL
-#define MSG_NOSIGNAL 0 // (macOS: SO_NOSIGPIPE below instead)
-#endif
+    #include <errno.h>
+    #include <fcntl.h>
+    #include <poll.h>
+    #include <sys/ioctl.h>
+    #include <sys/socket.h>
+    #include <sys/un.h>
+    #include <unistd.h>
+    #ifndef MSG_NOSIGNAL
+        #define MSG_NOSIGNAL 0 // (macOS: SO_NOSIGPIPE below instead)
+    #endif
 #endif
 
 namespace qvr::discord
@@ -87,24 +87,27 @@ namespace qvr::discord
 namespace
 {
 
-constexpr double minGapSeconds = 15.0; // between two activities handed over (Discord allows 5 a 20 s: kept well under)
-constexpr int ioTimeoutMs = 1000;      // a read or write waits this long at most
-constexpr int readyTimeoutMs = 3000;   // the handshake's READY
-constexpr int quitBudgetMs = 500;      // quitting: every wait of the thread's ends by then (a hung Discord never holds the quit)
-constexpr za::U32 maxPayload = 64 * 1024;
+constexpr double minGapSeconds  = 15.0; // between two activities handed over (Discord allows 5 a 20 s: kept well under)
+constexpr int    ioTimeoutMs    = 1000; // a read or write waits this long at most
+constexpr int    readyTimeoutMs = 3000; // the handshake's READY
+constexpr int quitBudgetMs = 500; // quitting: every wait of the thread's ends by then (a hung Discord never holds the quit)
+constexpr za::U32     maxPayload      = 64 * 1024;
 constexpr const char* defaultPipeBase = "discord-ipc-";
-constexpr const char* testName = "vr_discord_test";
+constexpr const char* testName        = "vr_discord_test";
 
 enum Op : za::U32
 {
     opHandshake = 0,
-    opFrame = 1,
-    opClose = 2,
-    opPing = 3,
-    opPong = 4,
+    opFrame     = 1,
+    opClose     = 2,
+    opPing      = 3,
+    opPong      = 4,
 };
 
-[[nodiscard]] za::I64 nowMs() { return za::Clock::nowNanoseconds() / 1000000; }
+[[nodiscard]] za::I64 nowMs()
+{
+    return za::Clock::nowNanoseconds() / 1000000;
+}
 
 // Quitting (finish): the time every wait of the thread ends by (0: not quitting), and on Windows an event set with it
 // that cuts a wait already under way short (manual reset: stays set until the next start).
@@ -116,10 +119,10 @@ HANDLE quitEvent = nullptr;
 // What is left of a wait that ends at `end`, at most what is left before the quit's deadline (0: none left).
 [[nodiscard]] za::I64 waitLeft(za::I64 end)
 {
-    const za::I64 now = nowMs();
-    za::I64 left = end - now;
+    const za::I64 now  = nowMs();
+    za::I64       left = end - now;
     const za::I64 quit = quitDeadline.loadSeqCst();
-    if(quit != 0)
+    if (quit != 0)
     {
         left = za::min(left, quit - now);
     }
@@ -139,19 +142,19 @@ HANDLE quitEvent = nullptr;
 // breaks made spaces); Quake's coloured (high) characters made plain, so the payload is ASCII.
 void appendJsonText(za::String& out, const char* s)
 {
-    for(; *s; ++s)
+    for (; *s; ++s)
     {
         const char c = static_cast<char>(*s & 0x7f);
-        if(c == '"' || c == '\\')
+        if (c == '"' || c == '\\')
         {
             out += '\\';
             out += c;
         }
-        else if(c == '\n' || c == '\r' || c == '\t')
+        else if (c == '\n' || c == '\r' || c == '\t')
         {
             out += ' ';
         }
-        else if(c >= 0x20 && c != 0x7f)
+        else if (c >= 0x20 && c != 0x7f)
         {
             out += c;
         }
@@ -174,11 +177,14 @@ struct Pipe
     HANDLE h{INVALID_HANDLE_VALUE};
     HANDLE ev{nullptr}; // the overlapped I/O's event (made once)
 
-    [[nodiscard]] bool isOpen() const { return h != INVALID_HANDLE_VALUE; }
+    [[nodiscard]] bool isOpen() const
+    {
+        return h != INVALID_HANDLE_VALUE;
+    }
 
     bool open(const char* name)
     {
-        if(!ev)
+        if (!ev)
         {
             ev = CreateEventW(nullptr, TRUE, FALSE, nullptr);
         }
@@ -190,7 +196,7 @@ struct Pipe
 
     void close()
     {
-        if(isOpen())
+        if (isOpen())
         {
             CloseHandle(h);
             h = INVALID_HANDLE_VALUE;
@@ -203,33 +209,33 @@ struct Pipe
         OVERLAPPED o{};
         o.hEvent = ev;
         ResetEvent(ev);
-        DWORD done = 0;
-        const BOOL ok = write ? WriteFile(h, data, size, nullptr, &o) : ReadFile(h, data, size, nullptr, &o);
-        if(!ok && GetLastError() != ERROR_IO_PENDING && GetLastError() != ERROR_MORE_DATA)
+        DWORD      done = 0;
+        const BOOL ok   = write ? WriteFile(h, data, size, nullptr, &o) : ReadFile(h, data, size, nullptr, &o);
+        if (!ok && GetLastError() != ERROR_IO_PENDING && GetLastError() != ERROR_MORE_DATA)
         {
             return -1;
         }
         // (the quit's event too: past it, the rest of the wait is capped by the quit's deadline)
-        const za::I64 end = nowMs() + ms;
-        HANDLE waits[2] = {ev, quitEvent};
-        DWORD count = quitEvent ? 2 : 1;
-        DWORD r = WAIT_TIMEOUT;
-        for(;;)
+        const za::I64 end      = nowMs() + ms;
+        HANDLE        waits[2] = {ev, quitEvent};
+        DWORD         count    = quitEvent ? 2 : 1;
+        DWORD         r        = WAIT_TIMEOUT;
+        for (;;)
         {
             r = WaitForMultipleObjects(count, waits, FALSE, static_cast<DWORD>(waitLeft(end)));
-            if(r != WAIT_OBJECT_0 + 1)
+            if (r != WAIT_OBJECT_0 + 1)
             {
                 break;
             }
             count = 1;
         }
-        if(r != WAIT_OBJECT_0)
+        if (r != WAIT_OBJECT_0)
         {
             CancelIoEx(h, &o);
             GetOverlappedResult(h, &o, &done, TRUE);
             return -1;
         }
-        if(!GetOverlappedResult(h, &o, &done, FALSE) && GetLastError() != ERROR_MORE_DATA)
+        if (!GetOverlappedResult(h, &o, &done, FALSE) && GetLastError() != ERROR_MORE_DATA)
         {
             return -1;
         }
@@ -245,39 +251,42 @@ struct Pipe
 #else
     int fd{-1};
 
-    [[nodiscard]] bool isOpen() const { return fd >= 0; }
+    [[nodiscard]] bool isOpen() const
+    {
+        return fd >= 0;
+    }
 
     bool open(const char* path)
     {
         fd = socket(AF_UNIX, SOCK_STREAM, 0);
-        if(fd < 0)
+        if (fd < 0)
         {
             return false;
         }
         sockaddr_un addr{};
         addr.sun_family = AF_UNIX;
-        if(ZA_STRLEN(path) >= sizeof(addr.sun_path))
+        if (ZA_STRLEN(path) >= sizeof(addr.sun_path))
         {
             close();
             return false;
         }
         ZA_STRCPY(addr.sun_path, path);
-        if(connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0)
+        if (connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0)
         {
             close();
             return false;
         }
-#ifdef SO_NOSIGPIPE
+    #ifdef SO_NOSIGPIPE
         int one = 1;
         setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
-#endif
+    #endif
         fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
         return true;
     }
 
     void close()
     {
-        if(fd >= 0)
+        if (fd >= 0)
         {
             ::close(fd);
             fd = -1;
@@ -287,32 +296,32 @@ struct Pipe
     long transfer(void* data, za::SizeT size, bool write, int ms)
     {
         const za::I64 end = nowMs() + ms;
-        for(;;)
+        for (;;)
         {
             const ssize_t n = write ? send(fd, data, size, MSG_NOSIGNAL) : recv(fd, data, size, 0);
-            if(n > 0)
+            if (n > 0)
             {
                 return static_cast<long>(n);
             }
-            if(n == 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
+            if (n == 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
             {
                 return -1;
             }
             // (in slices: a quit's deadline cuts the wait short)
-            for(;;)
+            for (;;)
             {
                 const za::I64 left = waitLeft(end);
-                if(left <= 0)
+                if (left <= 0)
                 {
                     return -1;
                 }
-                pollfd p{fd, static_cast<short>(write ? POLLOUT : POLLIN), 0};
+                pollfd    p{fd, static_cast<short>(write ? POLLOUT : POLLIN), 0};
                 const int r = poll(&p, 1, static_cast<int>(za::min(left, za::I64{50})));
-                if(r < 0 && errno != EINTR)
+                if (r < 0 && errno != EINTR)
                 {
                     return -1;
                 }
-                if(r > 0)
+                if (r > 0)
                 {
                     break;
                 }
@@ -323,7 +332,7 @@ struct Pipe
     [[nodiscard]] long available()
     {
         pollfd p{fd, POLLIN, 0};
-        if(poll(&p, 1, 0) < 0 || (p.revents & (POLLERR | POLLHUP | POLLNVAL)))
+        if (poll(&p, 1, 0) < 0 || (p.revents & (POLLERR | POLLHUP | POLLNVAL)))
         {
             return -1;
         }
@@ -335,10 +344,10 @@ struct Pipe
     bool all(void* data, za::SizeT size, bool write, int ms)
     {
         auto* p = static_cast<char*>(data);
-        while(size > 0)
+        while (size > 0)
         {
             const long n = transfer(p, static_cast<za::U32>(size), write, ms);
-            if(n <= 0)
+            if (n <= 0)
             {
                 return false;
             }
@@ -362,7 +371,7 @@ struct Pipe
     bool readFrame(za::U32& op, za::String& json, int ms)
     {
         za::U32 header[2]{};
-        if(!all(header, 8, false, ms) || header[1] > maxPayload)
+        if (!all(header, 8, false, ms) || header[1] > maxPayload)
         {
             return false;
         }
@@ -376,27 +385,27 @@ struct Pipe
 
 struct Wanted
 {
-    bool on{false};
+    bool       on{false};
     za::String appId;
     za::String pipeBase;
-    za::String activity; // the activity object's JSON; empty: cleared
-    int serial{0};       // bumped by each handover
+    za::String activity;  // the activity object's JSON; empty: cleared
+    int        serial{0}; // bumped by each handover
 };
 
 struct Status
 {
-    bool connected{false};
-    int attempts{0}; // connections tried
-    int connects{0}; // made (READY)
-    int sent{0};     // SET_ACTIVITY frames sent (clears too)
-    za::String error; // the last failure or Discord's last error message
-    za::String pipe;  // the pipe connected to
+    bool       connected{false};
+    int        attempts{0}; // connections tried
+    int        connects{0}; // made (READY)
+    int        sent{0};     // SET_ACTIVITY frames sent (clears too)
+    za::String error;       // the last failure or Discord's last error message
+    za::String pipe;        // the pipe connected to
 };
 
-za::AtomicMutex mutex;
-Wanted wanted;
-Status status;
-za::Thread worker;
+za::AtomicMutex  mutex;
+Wanted           wanted;
+Status           status;
+za::Thread       worker;
 za::Atomic<bool> running{false};
 za::Atomic<bool> wakeFlag{false};
 #ifdef _WIN32
@@ -407,7 +416,7 @@ void wake()
 {
     wakeFlag.storeSeqCst(true);
 #ifdef _WIN32
-    if(wakeEvent)
+    if (wakeEvent)
     {
         SetEvent(wakeEvent);
     }
@@ -420,7 +429,7 @@ void sleepMs(int ms)
 #ifdef _WIN32
     WaitForSingleObject(wakeEvent, static_cast<DWORD>(ms));
 #else
-    for(int left = ms; left > 0 && !wakeFlag.loadSeqCst(); left -= 50)
+    for (int left = ms; left > 0 && !wakeFlag.loadSeqCst(); left -= 50)
     {
         za::ThisThread::sleepFor(za::milliseconds(za::min(left, 50)));
     }
@@ -440,7 +449,7 @@ void setError(const char* text)
     char key[64];
     snprintf(key, sizeof(key), "\"%s\":\"", field);
     const char* at = ZA_STRSTR(json.cStr(), key);
-    if(!at)
+    if (!at)
     {
         return za::String{};
     }
@@ -454,25 +463,25 @@ void setError(const char* text)
 {
     za::Vector<za::String> names;
 #ifdef _WIN32
-    for(int i = 0; i < 10; ++i)
+    for (int i = 0; i < 10; ++i)
     {
         names.pushBack(base + za::toString(i));
     }
 #else
     static constexpr const char* vars[] = {"XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"};
     static constexpr const char* subs[] = {"", "/app/com.discordapp.Discord", "/snap.discord"};
-    const char* dir = nullptr;
-    for(const char* var : vars)
+    const char*                  dir    = nullptr;
+    for (const char* var : vars)
     {
-        if(!dir || !*dir)
+        if (!dir || !*dir)
         {
             dir = getenv(var);
         }
     }
     const za::String root = dir && *dir ? za::String{dir} : za::String{"/tmp"};
-    for(const char* sub : subs)
+    for (const char* sub : subs)
     {
-        for(int i = 0; i < 10; ++i)
+        for (int i = 0; i < 10; ++i)
         {
             names.pushBack(root + sub + "/" + base + za::toString(i));
         }
@@ -484,44 +493,44 @@ void setError(const char* text)
 struct Connection
 {
     Pipe pipe;
-    int nonce{0};
+    int  nonce{0};
 
     // Discord's frames waiting, read: a PING answered, a CLOSE or a broken pipe false, an error's message kept.
     bool readFrames()
     {
-        for(;;)
+        for (;;)
         {
             const long avail = pipe.available();
-            if(avail < 0)
+            if (avail < 0)
             {
                 setError("Discord closed the connection");
                 return false;
             }
-            if(avail < 8)
+            if (avail < 8)
             {
                 return true;
             }
-            za::U32 op = 0;
+            za::U32    op = 0;
             za::String json;
-            if(!pipe.readFrame(op, json, ioTimeoutMs))
+            if (!pipe.readFrame(op, json, ioTimeoutMs))
             {
                 setError("a read from Discord failed");
                 return false;
             }
-            if(op == opPing)
+            if (op == opPing)
             {
-                if(!pipe.sendFrame(opPong, json))
+                if (!pipe.sendFrame(opPong, json))
                 {
                     return false;
                 }
             }
-            else if(op == opClose)
+            else if (op == opClose)
             {
                 const za::String message = jsonField(json, "message");
                 setError(message.empty() ? "Discord closed the connection" : message.cStr());
                 return false;
             }
-            else if(op == opFrame && ZA_STRSTR(json.cStr(), "\"evt\":\"ERROR\""))
+            else if (op == opFrame && ZA_STRSTR(json.cStr(), "\"evt\":\"ERROR\""))
             {
                 setError(jsonField(json, "message").cStr());
             }
@@ -531,9 +540,9 @@ struct Connection
 
     bool open(const za::String& base, const za::String& appId)
     {
-        for(const za::String& name : pipeNames(base))
+        for (const za::String& name : pipeNames(base))
         {
-            if(!pipe.open(name.cStr()))
+            if (!pipe.open(name.cStr()))
             {
                 pipe.close();
                 continue;
@@ -541,10 +550,10 @@ struct Connection
             za::String hello = "{\"v\":1,\"client_id\":";
             appendJson(hello, appId.cStr());
             hello += '}';
-            za::U32 op = 0;
+            za::U32    op = 0;
             za::String json;
-            if(pipe.sendFrame(opHandshake, hello) && pipe.readFrame(op, json, readyTimeoutMs) && op == opFrame
-                && ZA_STRSTR(json.cStr(), "\"evt\":\"READY\""))
+            if (pipe.sendFrame(opHandshake, hello) && pipe.readFrame(op, json, readyTimeoutMs) && op == opFrame &&
+                ZA_STRSTR(json.cStr(), "\"evt\":\"READY\""))
             {
                 za::LockGuard lock{mutex};
                 status.connected = true;
@@ -566,7 +575,7 @@ struct Connection
     {
         za::String frame = "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":";
         frame += za::toString(static_cast<za::U64>(processId()));
-        if(!activity.empty())
+        if (!activity.empty())
         {
             frame += ",\"activity\":";
             frame += activity;
@@ -574,7 +583,7 @@ struct Connection
         frame += "},\"nonce\":\"";
         frame += za::toString(++nonce);
         frame += "\"}";
-        if(!pipe.sendFrame(opFrame, frame))
+        if (!pipe.sendFrame(opFrame, frame))
         {
             setError("a write to Discord failed");
             return false;
@@ -595,32 +604,32 @@ struct Connection
 void run()
 {
     Connection c;
-    int sentSerial = -1;
-    za::I64 nextTry = 0;
-    int backoffMs = 2000;
-    while(running.loadSeqCst())
+    int        sentSerial = -1;
+    za::I64    nextTry    = 0;
+    int        backoffMs  = 2000;
+    while (running.loadSeqCst())
     {
         Wanted w;
         {
             za::LockGuard lock{mutex};
             w = wanted;
         }
-        if(!w.on || w.appId.empty())
+        if (!w.on || w.appId.empty())
         {
-            if(c.pipe.isOpen())
+            if (c.pipe.isOpen())
             {
                 c.sendActivity(za::String{}); // (cleared, then closed)
                 c.close();
             }
             sentSerial = -1;
-            nextTry = 0;
-            backoffMs = 2000;
+            nextTry    = 0;
+            backoffMs  = 2000;
             sleepMs(500);
             continue;
         }
-        if(!c.pipe.isOpen())
+        if (!c.pipe.isOpen())
         {
-            if(nowMs() < nextTry)
+            if (nowMs() < nextTry)
             {
                 sleepMs(static_cast<int>(za::min(nextTry - nowMs(), za::I64{500})));
                 continue;
@@ -629,24 +638,24 @@ void run()
                 za::LockGuard lock{mutex};
                 status.attempts++;
             }
-            if(!c.open(w.pipeBase, w.appId))
+            if (!c.open(w.pipeBase, w.appId))
             {
                 c.close();
-                nextTry = nowMs() + backoffMs;
+                nextTry   = nowMs() + backoffMs;
                 backoffMs = za::min(backoffMs * 2, 60000);
                 continue;
             }
-            backoffMs = 2000;
+            backoffMs  = 2000;
             sentSerial = -1;
         }
         bool ok = true;
-        if(sentSerial != w.serial)
+        if (sentSerial != w.serial)
         {
-            ok = c.sendActivity(w.activity);
+            ok         = c.sendActivity(w.activity);
             sentSerial = w.serial;
         }
         ok = ok && c.readFrames();
-        if(!ok)
+        if (!ok)
         {
             c.close();
             nextTry = nowMs() + backoffMs;
@@ -654,7 +663,7 @@ void run()
         }
         sleepMs(250);
     }
-    if(c.pipe.isOpen())
+    if (c.pipe.isOpen())
     {
         c.sendActivity(za::String{}); // quit: cleared
         c.close();
@@ -663,17 +672,17 @@ void run()
 
 void startThread()
 {
-    if(running.exchangeSeqCst(true))
+    if (running.exchangeSeqCst(true))
     {
         return;
     }
     quitDeadline.storeSeqCst(0);
 #ifdef _WIN32
-    if(!wakeEvent)
+    if (!wakeEvent)
     {
         wakeEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr); // (auto-reset)
     }
-    if(!quitEvent)
+    if (!quitEvent)
     {
         quitEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr); // (manual reset)
     }
@@ -699,41 +708,41 @@ struct Key
 {
     bool on{false};
     Mode mode{Mode::Menus};
-    int wave{0};
+    int  wave{0};
     bool vr{false};
-    int campaign{0};
+    int  campaign{0};
     char map[64]{};
 
     [[nodiscard]] bool operator==(const Key& o) const
     {
-        return on == o.on && mode == o.mode && wave == o.wave && vr == o.vr && campaign == o.campaign
-            && !ZA_STRCMP(map, o.map);
+        return on == o.on && mode == o.mode && wave == o.wave && vr == o.vr && campaign == o.campaign &&
+               !ZA_STRCMP(map, o.map);
     }
 };
 
 // The test's stand-ins (vr_discord_test): on with its application id and its own pipe, whatever the cvars say.
 struct TestForce
 {
-    bool on{false};
+    bool       on{false};
     za::String pipeBase;
 };
 
-Key current;           // the key last read in a map (kept while one loads)
-Key handed;            // the key last handed over
-bool handedAny{false}; // anything handed over yet
-double handedAt{-1e9}; // realtime of the last handover
-long long mapStart{0}; // unix time when this map began (the activity's elapsed time)
-char mapStartFor[64]{};
-TestForce testForce;
+Key                   current;          // the key last read in a map (kept while one loads)
+Key                   handed;           // the key last handed over
+bool                  handedAny{false}; // anything handed over yet
+double                handedAt{-1e9};   // realtime of the last handover
+long long             mapStart{0};      // unix time when this map began (the activity's elapsed time)
+char                  mapStartFor[64]{};
+TestForce             testForce;
 constexpr const char* testAppId = "123456789012345678";
 
 [[nodiscard]] bool enabledNow()
 {
-    if(testForce.on)
+    if (testForce.on)
     {
         return true;
     }
-    if(!vr_discord.value || !vr_discord_appid.string[0])
+    if (!vr_discord.value || !vr_discord_appid.string[0])
     {
         return false;
     }
@@ -742,37 +751,37 @@ constexpr const char* testAppId = "123456789012345678";
 
 [[nodiscard]] Key readKey()
 {
-    Key k = current;
-    k.on = enabledNow();
-    k.vr = vrActive();
+    Key k      = current;
+    k.on       = enabledNow();
+    k.vr       = vrActive();
     k.campaign = VR_ActiveCampaign();
-    if(cls.state != ca_connected)
+    if (cls.state != ca_connected)
     {
-        k.mode = Mode::Menus;
-        k.wave = 0;
+        k.mode   = Mode::Menus;
+        k.wave   = 0;
         k.map[0] = 0;
         return k;
     }
-    if(cls.signon != SIGNONS || !cl.mapname[0])
+    if (cls.signon != SIGNONS || !cl.mapname[0])
     {
         return k; // (a map loading: the last one's kept)
     }
     q_strlcpy(k.map, cl.mapname, sizeof(k.map));
     k.wave = 0;
-    if(cls.demoplayback)
+    if (cls.demoplayback)
     {
         k.mode = Mode::Demo;
     }
-    else if(arenawaves::isArenaMap(cl.mapname))
+    else if (arenawaves::isArenaMap(cl.mapname))
     {
-        k.mode = Mode::Arena;
+        k.mode                   = Mode::Arena;
         const progs::Bindings& b = progs::bindings();
-        if(sv.active && b.arenaWave)
+        if (sv.active && b.arenaWave)
         {
             k.wave = static_cast<int>(*b.arenaWave);
         }
     }
-    else if(cl.gametype == GAME_DEATHMATCH)
+    else if (cl.gametype == GAME_DEATHMATCH)
     {
         k.mode = Mode::Deathmatch;
     }
@@ -786,47 +795,56 @@ constexpr const char* testAppId = "123456789012345678";
 // The activity's JSON object for a key (empty: cleared).
 [[nodiscard]] za::String activityFor(const Key& k)
 {
-    if(!k.on)
+    if (!k.on)
     {
         return za::String{};
     }
     za::String title = strings::trim(k.mode == Mode::Menus ? "In the menus" : cl.levelname);
-    if(title.empty())
+    if (title.empty())
     {
         title = k.map;
     }
     constexpr const char* dot = " \\u00b7 "; // (a middle dot between the state's parts)
-    za::String a = "{\"details\":";
+    za::String            a   = "{\"details\":";
     appendJson(a, title.cStr());
     a += ",\"state\":\"";
-    if(k.mode != Mode::Menus)
+    if (k.mode != Mode::Menus)
     {
         const char* campaign = VR_CampaignTitle(VR_CampaignForMap(k.map));
         appendJsonText(a, campaign && *campaign ? campaign : "Quake");
         a += dot;
-        switch(k.mode)
+        switch (k.mode)
         {
-            case Mode::Demo: a += "Watching a demo"; break;
-            case Mode::Single: a += "Single player"; break;
-            case Mode::Coop: a += "Co-op"; break;
-            case Mode::Deathmatch: a += "Deathmatch"; break;
+            case Mode::Demo:
+                a += "Watching a demo";
+                break;
+            case Mode::Single:
+                a += "Single player";
+                break;
+            case Mode::Coop:
+                a += "Co-op";
+                break;
+            case Mode::Deathmatch:
+                a += "Deathmatch";
+                break;
             case Mode::Arena:
                 a += "Survival Arena";
-                if(k.wave > 0)
+                if (k.wave > 0)
                 {
                     strings::appendf(a, " wave %d", k.wave);
                 }
                 break;
-            case Mode::Menus: break;
+            case Mode::Menus:
+                break;
         }
         a += dot;
     }
     a += k.vr ? "VR\"" : "Flat screen\"";
-    if(k.mode != Mode::Menus && mapStart > 0)
+    if (k.mode != Mode::Menus && mapStart > 0)
     {
         strings::appendf(a, ",\"timestamps\":{\"start\":%lld}", mapStart);
     }
-    if(vr_discord_image.string[0])
+    if (vr_discord_image.string[0])
     {
         a += ",\"assets\":{\"large_image\":";
         appendJson(a, vr_discord_image.string);
@@ -844,37 +862,37 @@ void handOver(const Key& k)
     za::String activity = activityFor(k);
     {
         za::LockGuard lock{mutex};
-        wanted.on = k.on;
-        wanted.appId = testForce.on ? za::String{testAppId} : za::String{vr_discord_appid.string};
+        wanted.on       = k.on;
+        wanted.appId    = testForce.on ? za::String{testAppId} : za::String{vr_discord_appid.string};
         wanted.pipeBase = testForce.on ? testForce.pipeBase : za::String{defaultPipeBase};
         wanted.activity = ZA_MOVE(activity);
         wanted.serial++;
     }
-    handed = k;
+    handed    = k;
     handedAny = true;
-    handedAt = realtime;
+    handedAt  = realtime;
     wake();
 }
 
 void presenceFrame()
 {
     const Key k = readKey();
-    current = k;
-    if(k.mode != Mode::Menus && ZA_STRCMP(mapStartFor, k.map) != 0)
+    current     = k;
+    if (k.mode != Mode::Menus && ZA_STRCMP(mapStartFor, k.map) != 0)
     {
         q_strlcpy(mapStartFor, k.map, sizeof(mapStartFor));
         mapStart = static_cast<long long>(time(nullptr));
     }
-    if(!k.on && !handedAny)
+    if (!k.on && !handedAny)
     {
         return; // never on: no thread
     }
-    if(handedAny && k == handed)
+    if (handedAny && k == handed)
     {
         return;
     }
     // Turned off: at once (cleared). Otherwise no sooner than minGapSeconds after the last.
-    if(k.on && handedAny && handed.on && realtime - handedAt < minGapSeconds)
+    if (k.on && handedAny && handed.on && realtime - handedAt < minGapSeconds)
     {
         return;
     }
@@ -887,33 +905,39 @@ void presenceFrame()
 #ifdef _WIN32
 struct FakeFrame
 {
-    za::U32 op{0};
+    za::U32    op{0};
     za::String json;
-    double at{0.0}; // realtime when read
+    double     at{0.0}; // realtime when read
 };
 
 struct FakeDiscord
 {
-    HANDLE h{INVALID_HANDLE_VALUE};
-    HANDLE ev{nullptr};
-    OVERLAPPED connectOv{};
-    bool connected{false};
-    bool silent{false}; // a hung Discord: it takes the connection and reads, never answers
-    za::Vector<char> in;
+    HANDLE                h{INVALID_HANDLE_VALUE};
+    HANDLE                ev{nullptr};
+    OVERLAPPED            connectOv{};
+    bool                  connected{false};
+    bool                  silent{false}; // a hung Discord: it takes the connection and reads, never answers
+    za::Vector<char>      in;
     za::Vector<FakeFrame> frames;
-    int clients{0}; // connections accepted
+    int                   clients{0}; // connections accepted
 
     bool listen(const char* name)
     {
         char path[256];
         snprintf(path, sizeof(path), "\\\\.\\pipe\\%s", name);
-        h = CreateNamedPipeA(path, PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED, PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
-                             1, 65536, 65536, 0, nullptr);
-        if(h == INVALID_HANDLE_VALUE)
+        h = CreateNamedPipeA(path,
+                             PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED,
+                             PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
+                             1,
+                             65536,
+                             65536,
+                             0,
+                             nullptr);
+        if (h == INVALID_HANDLE_VALUE)
         {
             return false;
         }
-        if(!ev)
+        if (!ev)
         {
             ev = CreateEventW(nullptr, TRUE, FALSE, nullptr);
         }
@@ -922,24 +946,24 @@ struct FakeDiscord
 
     bool accept()
     {
-        connectOv = OVERLAPPED{};
+        connectOv        = OVERLAPPED{};
         connectOv.hEvent = ev;
         ResetEvent(ev);
         connected = false;
         in.clear();
-        if(ConnectNamedPipe(h, &connectOv))
+        if (ConnectNamedPipe(h, &connectOv))
         {
             connected = true;
         }
-        else if(GetLastError() == ERROR_PIPE_CONNECTED)
+        else if (GetLastError() == ERROR_PIPE_CONNECTED)
         {
             connected = true;
         }
-        else if(GetLastError() != ERROR_IO_PENDING)
+        else if (GetLastError() != ERROR_IO_PENDING)
         {
             return false;
         }
-        if(connected)
+        if (connected)
         {
             clients++;
         }
@@ -948,7 +972,7 @@ struct FakeDiscord
 
     void close()
     {
-        if(h != INVALID_HANDLE_VALUE)
+        if (h != INVALID_HANDLE_VALUE)
         {
             CancelIoEx(h, nullptr);
             CloseHandle(h);
@@ -959,7 +983,7 @@ struct FakeDiscord
 
     void reply(za::U32 op, const char* json)
     {
-        const za::U32 header[2] = {op, static_cast<za::U32>(ZA_STRLEN(json))};
+        const za::U32    header[2] = {op, static_cast<za::U32>(ZA_STRLEN(json))};
         za::Vector<char> buf;
         buf.resize(8 + header[1]);
         ZA_MEMCPY(buf.data(), header, 8);
@@ -968,7 +992,7 @@ struct FakeDiscord
         o.hEvent = ev;
         ResetEvent(ev);
         DWORD done = 0;
-        if(WriteFile(h, buf.data(), static_cast<DWORD>(buf.size()), nullptr, &o) || GetLastError() == ERROR_IO_PENDING)
+        if (WriteFile(h, buf.data(), static_cast<DWORD>(buf.size()), nullptr, &o) || GetLastError() == ERROR_IO_PENDING)
         {
             GetOverlappedResult(h, &o, &done, TRUE); // (a few bytes into an empty pipe: at once)
         }
@@ -977,14 +1001,14 @@ struct FakeDiscord
     // Each frame: the client's connection accepted, its bytes read, its frames recorded and answered.
     void poll()
     {
-        if(h == INVALID_HANDLE_VALUE)
+        if (h == INVALID_HANDLE_VALUE)
         {
             return;
         }
-        if(!connected)
+        if (!connected)
         {
             DWORD dummy = 0;
-            if(!HasOverlappedIoCompleted(&connectOv) || !GetOverlappedResult(h, &connectOv, &dummy, FALSE))
+            if (!HasOverlappedIoCompleted(&connectOv) || !GetOverlappedResult(h, &connectOv, &dummy, FALSE))
             {
                 return;
             }
@@ -992,13 +1016,13 @@ struct FakeDiscord
             clients++;
         }
         DWORD avail = 0;
-        if(!PeekNamedPipe(h, nullptr, 0, nullptr, &avail, nullptr))
+        if (!PeekNamedPipe(h, nullptr, 0, nullptr, &avail, nullptr))
         {
             DisconnectNamedPipe(h); // the client went: wait for the next
             accept();
             return;
         }
-        if(avail > 0)
+        if (avail > 0)
         {
             const za::SizeT old = in.size();
             in.resize(old + avail);
@@ -1006,38 +1030,41 @@ struct FakeDiscord
             o.hEvent = ev;
             ResetEvent(ev);
             DWORD got = 0;
-            if(ReadFile(h, in.data() + old, avail, nullptr, &o) || GetLastError() == ERROR_IO_PENDING)
+            if (ReadFile(h, in.data() + old, avail, nullptr, &o) || GetLastError() == ERROR_IO_PENDING)
             {
                 GetOverlappedResult(h, &o, &got, TRUE); // (the bytes are there: at once)
             }
             in.resize(old + got);
         }
-        while(in.size() >= 8)
+        while (in.size() >= 8)
         {
             za::U32 header[2];
             ZA_MEMCPY(header, in.data(), 8);
-            if(in.size() < 8 + header[1])
+            if (in.size() < 8 + header[1])
             {
                 break;
             }
             FakeFrame f;
-            f.op = header[0];
+            f.op   = header[0];
             f.json = za::String{in.data() + 8, static_cast<za::SizeT>(header[1])};
-            f.at = realtime;
+            f.at   = realtime;
             in.erase(in.begin(), in.begin() + 8 + header[1]);
-            if(silent)
+            if (silent)
             {
                 // (no answer)
             }
-            else if(f.op == opHandshake)
+            else if (f.op == opHandshake)
             {
                 reply(opFrame, "{\"cmd\":\"DISPATCH\",\"evt\":\"READY\",\"data\":{\"v\":1}}");
             }
-            else if(f.op == opFrame)
+            else if (f.op == opFrame)
             {
                 const za::String nonce = jsonField(f.json, "nonce");
-                char ack[128];
-                snprintf(ack, sizeof(ack), "{\"cmd\":\"SET_ACTIVITY\",\"evt\":null,\"nonce\":\"%s\",\"data\":{}}", nonce.cStr());
+                char             ack[128];
+                snprintf(ack,
+                         sizeof(ack),
+                         "{\"cmd\":\"SET_ACTIVITY\",\"evt\":null,\"nonce\":\"%s\",\"data\":{}}",
+                         nonce.cStr());
                 reply(opFrame, ack);
             }
             frames.pushBack(ZA_MOVE(f));
@@ -1048,9 +1075,9 @@ struct FakeDiscord
     [[nodiscard]] za::Vector<const FakeFrame*> activities() const
     {
         za::Vector<const FakeFrame*> out;
-        for(const FakeFrame& f : frames)
+        for (const FakeFrame& f : frames)
         {
-            if(f.op == opFrame && ZA_STRSTR(f.json.cStr(), "\"cmd\":\"SET_ACTIVITY\""))
+            if (f.op == opFrame && ZA_STRSTR(f.json.cStr(), "\"cmd\":\"SET_ACTIVITY\""))
             {
                 out.pushBack(&f);
             }
@@ -1078,15 +1105,15 @@ enum class Step
 
 struct Test
 {
-    Step step{Step::Off};
-    int frames{0};      // frames in this step
-    int mark{0};        // the activities seen when the step began
-    bool entered{false};
-    double lastAt{0.0};  // Hung: the last frame's realtime
-    double maxGap{0.0};  // Hung: the longest frame since the handshake came
-    double hungAt{0.0};  // Hung: when the unanswered handshake came
+    Step           step{Step::Off};
+    int            frames{0}; // frames in this step
+    int            mark{0};   // the activities seen when the step began
+    bool           entered{false};
+    double         lastAt{0.0}; // Hung: the last frame's realtime
+    double         maxGap{0.0}; // Hung: the longest frame since the handshake came
+    double         hungAt{0.0}; // Hung: when the unanswered handshake came
     testkit::Tally t;
-    za::String pipeBase;
+    za::String     pipeBase;
 #ifdef _WIN32
     FakeDiscord fake;
 #endif
@@ -1096,7 +1123,7 @@ Test test;
 
 void check(bool ok, const char* what)
 {
-    if(ok)
+    if (ok)
     {
         Con_Printf("%s: PASS %s\n", testName, what);
     }
@@ -1115,12 +1142,15 @@ void finishTest()
 
 void next(Step s)
 {
-    test.step = s;
-    test.frames = 0;
+    test.step    = s;
+    test.frames  = 0;
     test.entered = false;
 }
 
-[[nodiscard]] bool inMap(const char* map) { return cls.state == ca_connected && cls.signon == SIGNONS && !ZA_STRCMP(cl.mapname, map); }
+[[nodiscard]] bool inMap(const char* map)
+{
+    return cls.state == ca_connected && cls.signon == SIGNONS && !ZA_STRCMP(cl.mapname, map);
+}
 
 #ifdef _WIN32
 // The newest activity's frame, when more than `than` were recorded.
@@ -1130,9 +1160,15 @@ void next(Step s)
     return static_cast<int>(a.size()) > than ? a.back() : nullptr;
 }
 
-[[nodiscard]] bool has(const FakeFrame* f, const char* text) { return f && ZA_STRSTR(f->json.cStr(), text) != nullptr; }
+[[nodiscard]] bool has(const FakeFrame* f, const char* text)
+{
+    return f && ZA_STRSTR(f->json.cStr(), text) != nullptr;
+}
 
-[[nodiscard]] int activityCount() { return static_cast<int>(test.fake.activities().size()); }
+[[nodiscard]] int activityCount()
+{
+    return static_cast<int>(test.fake.activities().size());
+}
 
 [[nodiscard]] Status statusCopy()
 {
@@ -1147,32 +1183,33 @@ void testFrame()
     test.fake.poll();
     test.frames++;
     const bool enter = !test.entered;
-    test.entered = true;
-    if(enter)
+    test.entered     = true;
+    if (enter)
     {
         test.mark = activityCount();
     }
     // A safety net: every step's condition comes in far fewer frames (the back-off is real time: 2 to 4 s).
-    if(test.frames > 30000)
+    if (test.frames > 30000)
     {
         check(false, "timed out");
         finishTest();
         return;
     }
-    switch(test.step)
+    switch (test.step)
     {
-        case Step::Off: break;
+        case Step::Off:
+            break;
         case Step::NoPipe:
-            if(enter)
+            if (enter)
             {
                 Cbuf_AddText("disconnect; maxplayers 1; coop 0; deathmatch 0; map e1m1\n");
             }
-            else if(inMap("e1m1") && statusCopy().attempts >= 1 && ++test.mark > 150) // (150 frames played after)
+            else if (inMap("e1m1") && statusCopy().attempts >= 1 && ++test.mark > 150) // (150 frames played after)
             {
                 const Status s = statusCopy();
                 check(!s.connected && s.connects == 0, "no Discord: no connection, the game plays on");
                 check(test.fake.frames.empty(), "no Discord: nothing received");
-                if(!test.fake.listen((test.pipeBase + "0").cStr()))
+                if (!test.fake.listen((test.pipeBase + "0").cStr()))
                 {
                     check(false, "the fake Discord's pipe made");
                     finishTest();
@@ -1182,46 +1219,48 @@ void testFrame()
             }
             break;
         case Step::FirstConnect:
-            if(const FakeFrame* f = newestAfter(0))
+            if (const FakeFrame* f = newestAfter(0))
             {
                 const FakeFrame& hello = test.fake.frames[0];
-                check(hello.op == opHandshake && ZA_STRSTR(hello.json.cStr(), "\"v\":1")
-                          && ZA_STRSTR(hello.json.cStr(), "\"client_id\":\"123456789012345678\""),
+                check(hello.op == opHandshake && ZA_STRSTR(hello.json.cStr(), "\"v\":1") &&
+                          ZA_STRSTR(hello.json.cStr(), "\"client_id\":\"123456789012345678\""),
                       "the handshake: version 1, the application id");
                 check(has(f, "\"details\":\"the Slipgate Complex\""), "single player: the map's title");
                 check(has(f, "Quake \\u00b7 Single player \\u00b7 VR\""), "single player: campaign, mode, VR");
-                check(has(f, "\"timestamps\":{\"start\":") && has(f, "\"pid\":"), "single player: the map's start time, the pid");
+                check(has(f, "\"timestamps\":{\"start\":") && has(f, "\"pid\":"),
+                      "single player: the map's start time, the pid");
                 Con_Printf("%s: activity %s\n", testName, f->json.cStr());
                 next(Step::Unchanged);
             }
             break;
         case Step::Unchanged:
             // The gap and a second more of game time with nothing changed.
-            if(test.frames > static_cast<int>((minGapSeconds + 1.0) * 72.0))
+            if (test.frames > static_cast<int>((minGapSeconds + 1.0) * 72.0))
             {
                 check(activityCount() == test.mark, "nothing changed: nothing sent");
                 next(Step::Flat);
             }
             break;
         case Step::Flat:
-            if(enter)
+            if (enter)
             {
                 Cbuf_AddText("vr_enabled 0\n");
             }
-            else if(const FakeFrame* f = newestAfter(test.mark))
+            else if (const FakeFrame* f = newestAfter(test.mark))
             {
                 const za::Vector<const FakeFrame*> a = test.fake.activities();
                 check(has(f, "Single player \\u00b7 Flat screen\""), "flat screen: said");
-                check(a.size() >= 2 && f->at - a[a.size() - 2]->at >= minGapSeconds - 0.5, "flat screen: no sooner than the gap");
+                check(a.size() >= 2 && f->at - a[a.size() - 2]->at >= minGapSeconds - 0.5,
+                      "flat screen: no sooner than the gap");
                 next(Step::Coop);
             }
             break;
         case Step::Coop:
-            if(enter)
+            if (enter)
             {
                 Cbuf_AddText("disconnect; maxplayers 4; coop 1; map e1m2\n");
             }
-            else if(const FakeFrame* f = newestAfter(test.mark); f && has(f, "Co-op"))
+            else if (const FakeFrame* f = newestAfter(test.mark); f && has(f, "Co-op"))
             {
                 check(has(f, "\"details\":\"Castle of the Damned\"") && has(f, "Quake \\u00b7 Co-op \\u00b7 Flat screen\""),
                       "co-op: the map, the mode");
@@ -1229,11 +1268,11 @@ void testFrame()
             }
             break;
         case Step::Arena:
-            if(enter)
+            if (enter)
             {
                 Cbuf_AddText("disconnect; maxplayers 1; coop 0; map vrarena\n");
             }
-            else if(const FakeFrame* f = newestAfter(test.mark); f && has(f, "Survival Arena wave "))
+            else if (const FakeFrame* f = newestAfter(test.mark); f && has(f, "Survival Arena wave "))
             {
                 check(true, "arena: its wave");
                 Con_Printf("%s: activity %s\n", testName, f->json.cStr());
@@ -1241,20 +1280,20 @@ void testFrame()
             }
             break;
         case Step::Restart:
-            if(enter)
+            if (enter)
             {
                 test.fake.close(); // Discord quit
             }
-            else if(test.fake.h == INVALID_HANDLE_VALUE)
+            else if (test.fake.h == INVALID_HANDLE_VALUE)
             {
-                if(!statusCopy().connected)
+                if (!statusCopy().connected)
                 {
                     test.fake.frames.clear();
                     test.mark = 0;
                     test.fake.listen((test.pipeBase + "0").cStr()); // Discord back
                 }
             }
-            else if(const FakeFrame* f = newestAfter(0))
+            else if (const FakeFrame* f = newestAfter(0))
             {
                 check(test.fake.frames[0].op == opHandshake, "Discord restarted: a new handshake");
                 check(has(f, "Survival Arena"), "Discord restarted: the activity sent again");
@@ -1262,24 +1301,24 @@ void testFrame()
             }
             break;
         case Step::Hung:
-            if(enter)
+            if (enter)
             {
                 test.fake.close(); // Discord gone, then back hung: the connection taken, nothing ever answered
                 test.fake.silent = true;
-                test.hungAt = 0.0;
-                test.maxGap = 0.0;
+                test.hungAt      = 0.0;
+                test.maxGap      = 0.0;
             }
-            else if(test.fake.h == INVALID_HANDLE_VALUE)
+            else if (test.fake.h == INVALID_HANDLE_VALUE)
             {
-                if(!statusCopy().connected)
+                if (!statusCopy().connected)
                 {
                     test.fake.frames.clear();
                     test.fake.listen((test.pipeBase + "0").cStr());
                 }
             }
-            else if(test.hungAt == 0.0)
+            else if (test.hungAt == 0.0)
             {
-                if(!test.fake.frames.empty() && test.fake.frames[0].op == opHandshake)
+                if (!test.fake.frames.empty() && test.fake.frames[0].op == opHandshake)
                 {
                     test.hungAt = realtime; // the thread now waits for a READY that never comes (readyTimeoutMs)
                     test.lastAt = realtime;
@@ -1289,14 +1328,16 @@ void testFrame()
             {
                 test.maxGap = za::max(test.maxGap, realtime - test.lastAt);
                 test.lastAt = realtime;
-                if(realtime - test.hungAt > 1.0) // (mid-wait: the READY's wait is 3 s)
+                if (realtime - test.hungAt > 1.0) // (mid-wait: the READY's wait is 3 s)
                 {
                     check(test.maxGap < 0.25, "a hung Discord: the game's frames go on (the longest under 0.25 s)");
                     const za::I64 t0 = nowMs();
                     finish(); // the quit's path
                     const za::I64 took = nowMs() - t0;
-                    Con_Printf("%s: the quit with a hung Discord took %lld ms (longest frame %.3f s)\n", testName,
-                               static_cast<long long>(took), test.maxGap);
+                    Con_Printf("%s: the quit with a hung Discord took %lld ms (longest frame %.3f s)\n",
+                               testName,
+                               static_cast<long long>(took),
+                               test.maxGap);
                     check(took < 600, "a hung Discord: the quit waits under 0.6 s");
                     test.fake.close();
                     test.fake.silent = false;
@@ -1309,7 +1350,7 @@ void testFrame()
             }
             break;
         case Step::Resume:
-            if(const FakeFrame* f = newestAfter(0))
+            if (const FakeFrame* f = newestAfter(0))
             {
                 check(test.fake.frames[0].op == opHandshake && has(f, "Survival Arena"),
                       "after the quit's path: the thread started again, the activity sent again");
@@ -1317,11 +1358,11 @@ void testFrame()
             }
             break;
         case Step::Disable:
-            if(enter)
+            if (enter)
             {
                 testForce.on = false; // (vr_discord 0's path: the cvar is 0 in test runs)
             }
-            else if(const FakeFrame* f = newestAfter(test.mark); f && !statusCopy().connected)
+            else if (const FakeFrame* f = newestAfter(test.mark); f && !statusCopy().connected)
             {
                 check(!has(f, "\"activity\""), "off: the activity cleared, the pipe closed");
                 Cbuf_AddText("vr_enabled 1\n");
@@ -1335,14 +1376,14 @@ void testFrame()
 void test_f()
 {
 #ifdef _WIN32
-    if(test.step != Step::Off)
+    if (test.step != Step::Off)
     {
         Con_Printf("%s: already running\n", testName);
         return;
     }
-    test = Test{};
-    test.pipeBase = "qvr-discord-test-" + za::toString(static_cast<za::U64>(processId())) + "-";
-    testForce.on = true;
+    test               = Test{};
+    test.pipeBase      = "qvr-discord-test-" + za::toString(static_cast<za::U64>(processId())) + "-";
+    testForce.on       = true;
     testForce.pipeBase = test.pipeBase;
     next(Step::NoPipe);
 #else
@@ -1354,20 +1395,26 @@ void test_f()
 void status_f()
 {
     za::String activity;
-    Status s;
-    int serial = 0;
+    Status     s;
+    int        serial = 0;
     {
         za::LockGuard lock{mutex};
-        s = status;
+        s        = status;
         activity = wanted.activity;
-        serial = wanted.serial;
+        serial   = wanted.serial;
     }
-    Con_Printf("Discord Rich Presence: %s%s\n", vr_discord.value ? "on" : "off (vr_discord 0)",
+    Con_Printf("Discord Rich Presence: %s%s\n",
+               vr_discord.value ? "on" : "off (vr_discord 0)",
                vr_discord.value && !vr_discord_appid.string[0] ? ", but no vr_discord_appid" : "");
     Con_Printf("  thread %s; %s%s; tries %d, connections %d, activities sent %d (handed over %d)\n",
-               running.loadSeqCst() ? "running" : "not started", s.connected ? "connected to " : "not connected",
-               s.connected ? s.pipe.cStr() : "", s.attempts, s.connects, s.sent, serial);
-    if(!s.error.empty())
+               running.loadSeqCst() ? "running" : "not started",
+               s.connected ? "connected to " : "not connected",
+               s.connected ? s.pipe.cStr() : "",
+               s.attempts,
+               s.connects,
+               s.sent,
+               serial);
+    if (!s.error.empty())
     {
         Con_Printf("  last error: %s\n", s.error.cStr());
     }
@@ -1387,11 +1434,11 @@ void frame()
 #ifdef __ANDROID__
     return; // (no Discord app on a headset: no thread, nothing tried)
 #endif
-    if(cls.state == ca_dedicated)
+    if (cls.state == ca_dedicated)
     {
         return;
     }
-    if(test.step != Step::Off)
+    if (test.step != Step::Off)
     {
         testFrame();
     }
@@ -1400,22 +1447,22 @@ void frame()
 
 void finish()
 {
-    if(!running.loadSeqCst())
+    if (!running.loadSeqCst())
     {
         return;
     }
-    // Every wait of the thread ends within quitBudgetMs (a Discord that hung mid-handshake or stopped reading included);
-    // it clears the activity if it can in that time (Discord clears it itself when the pipe closes).
+    // Every wait of the thread ends within quitBudgetMs (a Discord that hung mid-handshake or stopped reading
+    // included); it clears the activity if it can in that time (Discord clears it itself when the pipe closes).
     quitDeadline.storeSeqCst(nowMs() + quitBudgetMs);
 #ifdef _WIN32
-    if(quitEvent)
+    if (quitEvent)
     {
         SetEvent(quitEvent);
     }
 #endif
     running.storeSeqCst(false);
     wake();
-    if(worker.joinable())
+    if (worker.joinable())
     {
         worker.join();
     }

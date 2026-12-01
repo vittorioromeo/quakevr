@@ -24,92 +24,93 @@ See the GNU General Public License for more details.
 #include "q_limits.h"
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-typedef struct filelist_item_s
-{
-	char			name[MAX_QPATH];
-	struct filelist_item_s	*next;
-} filelist_item_t;
+    typedef struct filelist_item_s
+    {
+        char                    name[MAX_QPATH];
+        struct filelist_item_s* next;
+    } filelist_item_t;
 
-typedef enum
-{
-	MAPTYPE_CUSTOM_MOD_START,
-	MAPTYPE_CUSTOM_MOD_LEVEL,
-	MAPTYPE_CUSTOM_MOD_END,
-	MAPTYPE_CUSTOM_MOD_DM,
+    typedef enum
+    {
+        MAPTYPE_CUSTOM_MOD_START,
+        MAPTYPE_CUSTOM_MOD_LEVEL,
+        MAPTYPE_CUSTOM_MOD_END,
+        MAPTYPE_CUSTOM_MOD_DM,
 
-	MAPTYPE_MOD_START,
-	MAPTYPE_MOD_LEVEL,
-	MAPTYPE_MOD_END,
-	MAPTYPE_MOD_DM,
+        MAPTYPE_MOD_START,
+        MAPTYPE_MOD_LEVEL,
+        MAPTYPE_MOD_END,
+        MAPTYPE_MOD_DM,
 
-	MAPTYPE_CUSTOM_ID_START,
-	MAPTYPE_CUSTOM_ID_LEVEL,
-	MAPTYPE_CUSTOM_ID_END,
-	MAPTYPE_CUSTOM_ID_DM,
+        MAPTYPE_CUSTOM_ID_START,
+        MAPTYPE_CUSTOM_ID_LEVEL,
+        MAPTYPE_CUSTOM_ID_END,
+        MAPTYPE_CUSTOM_ID_DM,
 
-	MAPTYPE_ID_START,
-	MAPTYPE_ID_EP1_LEVEL,
-	MAPTYPE_ID_EP2_LEVEL,
-	MAPTYPE_ID_EP3_LEVEL,
-	MAPTYPE_ID_EP4_LEVEL,
-	MAPTYPE_ID_END,
-	MAPTYPE_ID_DM,
-	MAPTYPE_ID_LEVEL,
+        MAPTYPE_ID_START,
+        MAPTYPE_ID_EP1_LEVEL,
+        MAPTYPE_ID_EP2_LEVEL,
+        MAPTYPE_ID_EP3_LEVEL,
+        MAPTYPE_ID_EP4_LEVEL,
+        MAPTYPE_ID_END,
+        MAPTYPE_ID_DM,
+        MAPTYPE_ID_LEVEL,
 
-	MAPTYPE_BMODEL,
+        MAPTYPE_BMODEL,
 
-	MAPTYPE_COUNT,
-} maptype_t;
+        MAPTYPE_COUNT,
+    } maptype_t;
 
-maptype_t			ExtraMaps_GetType (const filelist_item_t *item);
-qboolean			ExtraMaps_IsStart (maptype_t type);
-const char			*ExtraMaps_GetMessage (const filelist_item_t *item);
+    maptype_t   ExtraMaps_GetType(const filelist_item_t* item);
+    qboolean    ExtraMaps_IsStart(maptype_t type);
+    const char* ExtraMaps_GetMessage(const filelist_item_t* item);
 
-typedef enum
-{
-	MODSTATUS_DOWNLOADABLE,
-	MODSTATUS_INSTALLING,
-	MODSTATUS_INSTALLED,
-} modstatus_t;
+    typedef enum
+    {
+        MODSTATUS_DOWNLOADABLE,
+        MODSTATUS_INSTALLING,
+        MODSTATUS_INSTALLED,
+    } modstatus_t;
 
-modstatus_t			Modlist_GetStatus (const filelist_item_t *item);
-float				Modlist_GetDownloadProgress (const filelist_item_t *item);
-double				Modlist_GetDownloadSize (const filelist_item_t *item);
-const char			*Modlist_GetFullName (const filelist_item_t *item);
-const char			*Modlist_GetDescription (const filelist_item_t *item);
-const char			*Modlist_GetAuthor (const filelist_item_t *item);
-const char			*Modlist_GetDate (const filelist_item_t *item);
-qboolean			Modlist_StartInstalling (const filelist_item_t *item);
-qboolean			Modlist_IsInstalling (void);
+    modstatus_t Modlist_GetStatus(const filelist_item_t* item);
+    float       Modlist_GetDownloadProgress(const filelist_item_t* item);
+    double      Modlist_GetDownloadSize(const filelist_item_t* item);
+    const char* Modlist_GetFullName(const filelist_item_t* item);
+    const char* Modlist_GetDescription(const filelist_item_t* item);
+    const char* Modlist_GetAuthor(const filelist_item_t* item);
+    const char* Modlist_GetDate(const filelist_item_t* item);
+    qboolean    Modlist_StartInstalling(const filelist_item_t* item);
+    qboolean    Modlist_IsInstalling(void);
 
-extern filelist_item_t **extralevels_sorted;
-extern int				extralevels_generation; // QVR: changes when extralevels_sorted's items are freed or rebuilt
-extern filelist_item_t	*modlist;
-extern filelist_item_t	*extralevels;
-extern filelist_item_t	*demolist;
-extern filelist_item_t	*savelist;
-extern filelist_item_t	*skylist;
+    extern filelist_item_t** extralevels_sorted;
+    extern int              extralevels_generation; // QVR: changes when extralevels_sorted's items are freed or rebuilt
+    extern filelist_item_t* modlist;
+    extern filelist_item_t* extralevels;
+    extern filelist_item_t* demolist;
+    extern filelist_item_t* savelist;
+    extern filelist_item_t* skylist;
 
-void ExtraMaps_Init (void);
-void Modlist_Init (void);
-void DemoList_Init (void);
-void SaveList_Init (void);
-void SkyList_Init (void);
+    void ExtraMaps_Init(void);
+    void Modlist_Init(void);
+    void DemoList_Init(void);
+    void SaveList_Init(void);
+    void SkyList_Init(void);
 
-void ExtraMaps_Clear (void);
-void ExtraMaps_ShutDown (void);
+    void ExtraMaps_Clear(void);
+    void ExtraMaps_ShutDown(void);
 
-void DemoList_Rebuild (void);
-void SaveList_Rebuild (void);
-void SkyList_Rebuild (void);
+    void DemoList_Rebuild(void);
+    void SaveList_Rebuild(void);
+    void SkyList_Rebuild(void);
 
-void Modlist_ShutDown (void);
+    void Modlist_ShutDown(void);
 
 
-void M_CheckMods (void);
+    void M_CheckMods(void);
 
 #ifdef __cplusplus
 }

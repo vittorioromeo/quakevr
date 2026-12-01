@@ -64,8 +64,8 @@ struct Reach
 {
     glm::vec3 position{0.f}, from{0.f}, to{0.f};
     glm::mat3 turn{1.f};
-    float yaw = 0.f;
-    int gate = 0;
+    float     yaw  = 0.f;
+    int       gate = 0;
 };
 // A physical hand or muzzle beyond the aperture, while the torso stays here.
 Reach reach(const glm::vec3& root, const glm::vec3& point);
@@ -85,16 +85,15 @@ glm::vec3 pullImageSeen(const glm::vec3& from, const glm::vec3& point);
 void pullSearchOrigins(const glm::vec3& from, za::Vector<glm::vec3>& out, float range = -1.f);
 
 // One-hop AI sight from a monster/muzzle to a player point. A positive gate pins the route.
-int aiImage(edict_s* observer, edict_s* target, const glm::vec3& from, const glm::vec3& point,
-    int gate, glm::vec3& image);
+int aiImage(edict_s* observer, edict_s* target, const glm::vec3& from, const glm::vec3& point, int gate, glm::vec3& image);
 glm::vec3 aiMap(int gate, const glm::vec3& value, bool direction);
 // The stealth AI's gates (QC vr_stealth.qc; aiImage's numbering). aiGateCount: the sides (0: walking through off, or
 // vr_portals_ai 0). aiGateFlags: 1 its trigger active, 2 paired (its exit a real aperture), 4 a monster walks through
 // it (vr_portals_monsters). aiGateFace: the side whose own face it is (an exit: its pair's), 0 none. aiGateVec: its
 // face's middle (0), its normal (1, towards its room), p on its plane held to its aperture (2), p carried through (3).
 int aiGateCount();
-// Whether a trigger_teleport takes what touches it now (Quake's teleport_touch: one with a targetname is shut till it is
-// fired, unless it ignores its targetname). The navmesh's teleporter links (vr_nav.cpp) close while it is shut.
+// Whether a trigger_teleport takes what touches it now (Quake's teleport_touch: one with a targetname is shut till it
+// is fired, unless it ignores its targetname). The navmesh's teleporter links (vr_nav.cpp) close while it is shut.
 bool teleporterOpen(const edict_s* trigger);
 // Whether a monster walks through that trigger's gate (vr_portals_monsters: every gate, paired or not) rather than
 // being teleported on touching it: it must then fit the gate's aperture and step
@@ -104,9 +103,9 @@ bool teleporterWalked(int trigger);
 bool teleporterPaired(int trigger);
 // Monsters walked through a gate (carried) and monsters left to Quake's teleport, since the game started (the navmesh's
 // teleporter walk-in metric, vr_nav_teletest, tells them apart).
-void monsterCrossings(int& walked, int& teleported);
-int aiGateFlags(int gate);
-int aiGateFace(int gate);
+void      monsterCrossings(int& walked, int& teleported);
+int       aiGateFlags(int gate);
+int       aiGateFace(int gate);
 glm::vec3 aiGateVec(int gate, int what, const glm::vec3& p);
 
 // Views within views (vr_portals_recursion): a camera's depth is how many gates it looks through (0: the eye's own,
@@ -121,9 +120,9 @@ void update(const float* origin = nullptr, const float* angles = nullptr, int de
 
 // Candidate views ranked for the camera of a depth; limit is 1..8: vr_portals_maxviews (default 4) for the eye's,
 // vr_portals_recursion_views within a view through a gate, 1 deeper.
-int viewLimit(int depth = 0);
-int viewCount(int depth = 0);
-int layer(int depth); // the array layer the view of this depth (1..) about to be drawn goes to
+int  viewLimit(int depth = 0);
+int  viewCount(int depth = 0);
+int  layer(int depth); // the array layer the view of this depth (1..) about to be drawn goes to
 void selectView(int view, int depth = 0);
 // r_refdef moved through the gate the view of `depth` looks through (as VR_PortalView does as it is drawn): its
 // camera, whose views are ranked and drawn before it.
@@ -147,27 +146,27 @@ void endView(unsigned texture, int depth);
 
 // Whether the view being drawn is one through a gate, and how many gates deep (0: none).
 [[nodiscard]] bool viewing();
-[[nodiscard]] int viewDepth();
+[[nodiscard]] int  viewDepth();
 
 // vr_portals_shot (Debug > Teleporters): read the next view through a gate back from its own targets and report what it
 // shows - its whole image and the gate's box on the eye's screen, in colour and in depth (depth over 0 in the box:
 // something was drawn there). For measuring the view itself rather than which gate is looked through.
-void requestShot();
+void               requestShot();
 [[nodiscard]] bool shotWanted();
-void takeShot(unsigned sceneFbo, int width, int height);
+void               takeShot(unsigned sceneFbo, int width, int height);
 
 // vr_portals_info: the gates built for this map and where the local player's body is against them (Debug > Teleporters).
 void registerCommands();
 
 // Torch candidate views: source and visible gate destinations, using their own PVS and folded distance.
-void prepareLightViews(const glm::vec3& eye);
+void                prepareLightViews(const glm::vec3& eye);
 [[nodiscard]] float lightDistance(const glm::vec3& pos, int leaf);
 
 struct LightGate
 {
     glm::vec3 from, to, normal, mins, maxs;
     glm::mat3 turn;
-    float dist;
+    float     dist;
 };
 // One traversal only, through active apertures reached from the light's front side.
 int lightGates(const glm::vec3& light, float radius, LightGate* out, int capacity);

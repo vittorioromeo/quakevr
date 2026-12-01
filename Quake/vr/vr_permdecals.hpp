@@ -31,10 +31,10 @@ struct Stamp
     glm::vec3 centre;
     glm::vec3 u, v;   // half its length and width, along the surface
     glm::vec3 normal; // the surface's it was laid on
-    float depth;      // how far from its plane a face takes it
-    float dark;       // its colour's share (1 - how much it darkened)
-    int cell;         // its cell in the decals' atlas (vr_decals.cpp)
-    int model;
+    float     depth;  // how far from its plane a face takes it
+    float     dark;   // its colour's share (1 - how much it darkened)
+    int       cell;   // its cell in the decals' atlas (vr_decals.cpp)
+    int       model;
 };
 
 // The layer on (with vr_decals: off hides what was baked) and the map laid out for it. Off (no map, or not laid out):
@@ -71,7 +71,7 @@ void info_f();
 // (VR_SaveDecalLines; valid until the next call); a save's read before its load (VR_ReadSaveInfo), baked again once its
 // map has loaded (restore, once a frame: 1 if it baked them).
 [[nodiscard]] const char* saveLines(const za::Vector<Stamp>& live);
-void readSaveLines(const char* text);
-int restore();
+void                      readSaveLines(const char* text);
+int                       restore();
 
 } // namespace qvr::permdecals

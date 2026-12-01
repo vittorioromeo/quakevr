@@ -17,8 +17,8 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
-// vr_retrolight.cpp -- retro lighting (Graphics > Retro Lighting; docs/vr-port/archive/ROUND21.md, "Retro lighting"): the
-// settings into the frame data's RetroLight[6] (the shaders' side: vr_retrolight.h).
+// vr_retrolight.cpp -- retro lighting (Graphics > Retro Lighting; docs/vr-port/archive/ROUND21.md, "Retro lighting"):
+// the settings into the frame data's RetroLight[6] (the shaders' side: vr_retrolight.h).
 #include "cvar_type.h"
 #include "cvars/vr_cvars_retrolight.hpp"
 #include "gl_model.h"
@@ -46,12 +46,12 @@ float clampv(const cvar_t& c, float lo, float hi)
 float block(const cvar_t& c, const float finest = 1.f)
 {
     const float v = c.value;
-    if(v < finest * 0.5f)
+    if (v < finest * 0.5f)
     {
         return 0.f;
     }
     float b = finest;
-    while(b < 16.f && b * 1.5f <= v)
+    while (b < 16.f && b * 1.5f <= v)
     {
         b *= 2.f;
     }
@@ -78,31 +78,31 @@ extern "C" void VR_RetroLightFrameData(float out[24])
 {
     using namespace qvr;
     ZA_MEMSET(out, 0, sizeof(float) * 24);
-    if(!retrolight::on())
+    if (!retrolight::on())
     {
         return;
     }
-    const bool world = vr_retrolight_world.value != 0.f, models = vr_retrolight_models.value != 0.f;
+    const bool  world = vr_retrolight_world.value != 0.f, models = vr_retrolight_models.value != 0.f;
     const float edge = retrolight::clampv(vr_retrolight_edge_soft, 0.f, 4.f);
-    if(world)
+    if (world)
     {
-        out[0] = retrolight::clampv(vr_retrolight_world_steps, 0.f, 256.f);
-        out[1] = retrolight::clampv(vr_retrolight_world_soft, 0.f, 1.f);
-        out[2] = retrolight::clampv(vr_retrolight_world_dither, 0.f, 1.f);
-        out[3] = retrolight::ditherCell(vr_retrolight_world_dither_size);
-        out[4] = vr_retrolight_world_lightmap.value != 0.f ? 1.f : 0.f;
-        out[5] = za::max(retrolight::block(vr_retrolight_world_luxel), 1.f);
-        out[7] = retrolight::block(vr_retrolight_world_dyn_block);
-        out[8] = retrolight::clampv(vr_retrolight_world_dyn_steps, 0.f, 256.f);
+        out[0]  = retrolight::clampv(vr_retrolight_world_steps, 0.f, 256.f);
+        out[1]  = retrolight::clampv(vr_retrolight_world_soft, 0.f, 1.f);
+        out[2]  = retrolight::clampv(vr_retrolight_world_dither, 0.f, 1.f);
+        out[3]  = retrolight::ditherCell(vr_retrolight_world_dither_size);
+        out[4]  = vr_retrolight_world_lightmap.value != 0.f ? 1.f : 0.f;
+        out[5]  = za::max(retrolight::block(vr_retrolight_world_luxel), 1.f);
+        out[7]  = retrolight::block(vr_retrolight_world_dyn_block);
+        out[8]  = retrolight::clampv(vr_retrolight_world_dyn_steps, 0.f, 256.f);
         out[11] = 1.f;
     }
-    out[6] = edge;
-    out[9] = vr_retrolight_spacing.value != 0.f ? 0.5f : 1.f;
+    out[6]  = edge;
+    out[9]  = vr_retrolight_spacing.value != 0.f ? 0.5f : 1.f;
     out[12] = static_cast<float>(za::clamp(static_cast<int>(vr_retrolight_shadow_filter.value), 0, 2));
     out[13] = retrolight::clampv(vr_retrolight_shadow_steps, 0.f, 64.f);
     out[14] = retrolight::block(vr_retrolight_shadow_block, 0.25f); // down to a quarter of a texel
     out[15] = retrolight::clampv(vr_retrolight_shadow_soft, 0.f, 1.f);
-    if(models)
+    if (models)
     {
         out[16] = retrolight::clampv(vr_retrolight_model_steps, 0.f, 256.f);
         out[17] = retrolight::clampv(vr_retrolight_model_soft, 0.f, 1.f);
@@ -121,17 +121,17 @@ extern "C" void VR_RetroLightFrameData(float out[24])
 extern "C" float VR_RetroLightSkinScale(const qmodel_t* model, const void* aliashdr, int skinnum)
 {
     const aliashdr_t* hdr = static_cast<const aliashdr_t*>(aliashdr);
-    if(!hdr)
+    if (!hdr)
     {
         return 0.f;
     }
-    if(!qvr::modelmeta::quakeSkin(model, hdr))
+    if (!qvr::modelmeta::quakeSkin(model, hdr))
     {
         return 0.25f;
     }
-    const int skin = skinnum >= 0 && skinnum < hdr->numskins ? skinnum : 0;
-    const gltexture_t* g = hdr->gltextures[skin][0];
-    if(!g || g->width <= 0)
+    const int          skin = skinnum >= 0 && skinnum < hdr->numskins ? skinnum : 0;
+    const gltexture_t* g    = hdr->gltextures[skin][0];
+    if (!g || g->width <= 0)
     {
         return 0.f;
     }

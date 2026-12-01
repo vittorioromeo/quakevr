@@ -45,14 +45,13 @@
 #include "vr_geom.hpp"
 
 
-
 namespace qvr::window
 {
 namespace
 {
 
 View currentView = View::Raw;
-int currentEye = 0; // the eye shown (eye()): 0, 1, -1 both
+int  currentEye  = 0; // the eye shown (eye()): 0, 1, -1 both
 
 // OpenXR tracking space (+x right, +y up, -z forward) to Quake axes (+x forward, +y left, +z up).
 using geom::quakeFromTracking;
@@ -60,8 +59,9 @@ using geom::quakeFromTracking;
 // A tracking-space orientation as a turn of Quake axes (columns: forward, left, up), in tracking space.
 [[nodiscard]] glm::quat quakeTurn(const glm::quat& q)
 {
-    const glm::mat3 m{quakeFromTracking(q * glm::vec3{0.f, 0.f, -1.f}), quakeFromTracking(q * glm::vec3{-1.f, 0.f, 0.f}),
-        quakeFromTracking(q * glm::vec3{0.f, 1.f, 0.f})};
+    const glm::mat3 m{quakeFromTracking(q * glm::vec3{0.f, 0.f, -1.f}),
+                      quakeFromTracking(q * glm::vec3{-1.f, 0.f, 0.f}),
+                      quakeFromTracking(q * glm::vec3{0.f, 1.f, 0.f})};
     return glm::normalize(glm::quat_cast(m));
 }
 
@@ -75,7 +75,7 @@ using geom::quakeFromTracking;
 [[nodiscard]] glm::quat leveled(const glm::quat& q)
 {
     const float level = za::clamp(vr_window_level.value, 0.f, 1.f);
-    if(level <= 0.f)
+    if (level <= 0.f)
     {
         return q;
     }
@@ -87,8 +87,8 @@ using geom::quakeFromTracking;
 // The steadied head.
 struct Filter
 {
-    bool valid = false;
-    double time = 0.0;
+    bool      valid = false;
+    double    time  = 0.0;
     glm::quat head{1.f, 0.f, 0.f, 0.f}; // this frame's (Quake axes in tracking space)
     glm::vec3 position{0.f};            // tracking space, metres
     glm::quat q1{1.f, 0.f, 0.f, 0.f}, q2{1.f, 0.f, 0.f, 0.f};
@@ -96,7 +96,7 @@ struct Filter
     glm::mat3 worldTurn{1.f}; // tracking space's Quake axes to the world's (the eyes' turn: a yaw)
     glm::vec3 worldHead{0.f};
     glm::vec3 headAngles{0.f}; // the eye's world angles
-    int eye = 0;               // the eye it follows (the smoothed mirror's; the spectator camera's the left)
+    int       eye = 0;         // the eye it follows (the smoothed mirror's; the spectator camera's the left)
 };
 Filter filter;
 Camera camera;
@@ -127,42 +127,43 @@ Camera camera;
 
 [[nodiscard]] bool insideTriangle(const glm::vec2& p, const glm::vec2& a, const glm::vec2& b, const glm::vec2& c)
 {
-    const auto side = [](const glm::vec2& p0, const glm::vec2& p1, const glm::vec2& p2) {
-        return (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
-    };
+    const auto side = [](const glm::vec2& p0, const glm::vec2& p1, const glm::vec2& p2)
+    { return (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x); };
     const float d1 = side(p, a, b), d2 = side(p, b, c), d3 = side(p, c, a);
-    const bool neg = d1 < 0.f || d2 < 0.f || d3 < 0.f;
-    const bool pos = d1 > 0.f || d2 > 0.f || d3 > 0.f;
+    const bool  neg = d1 < 0.f || d2 < 0.f || d3 < 0.f;
+    const bool  pos = d1 > 0.f || d2 > 0.f || d3 > 0.f;
     return !(neg && pos);
 }
 
 [[nodiscard]] bool fits(const glm::mat3& map, const Fov& fov, const HiddenArea* hidden)
 {
-    const float l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
+    const float     l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
     constexpr float edge = 0.001f;
     // Its corners and the middles of its sides: a turn maps the crop's sides to straight lines, so within the image's
     // rectangle its corners suffice; the middles too for the hidden area, the lenses' rounded corners.
-    constexpr glm::vec2 points[] = {{-1.f, -1.f}, {1.f, -1.f}, {1.f, 1.f}, {-1.f, 1.f}, {0.f, -1.f}, {1.f, 0.f},
-        {0.f, 1.f}, {-1.f, 0.f}};
-    for(const glm::vec2& n : points)
+    constexpr glm::vec2 points[] =
+        {{-1.f, -1.f}, {1.f, -1.f}, {1.f, 1.f}, {-1.f, 1.f}, {0.f, -1.f}, {1.f, 0.f}, {0.f, 1.f}, {-1.f, 0.f}};
+    for (const glm::vec2& n : points)
     {
         const glm::vec3 h = map * glm::vec3{n, 1.f};
-        if(h.z <= 1e-4f)
+        if (h.z <= 1e-4f)
         {
             return false;
         }
         const glm::vec2 uv{h.x / h.z, h.y / h.z};
-        if(uv.x < edge || uv.x > 1.f - edge || uv.y < edge || uv.y > 1.f - edge)
+        if (uv.x < edge || uv.x > 1.f - edge || uv.y < edge || uv.y > 1.f - edge)
         {
             return false;
         }
-        if(hidden)
+        if (hidden)
         {
             const glm::vec2 t{l + uv.x * (r - l), d + uv.y * (u - d)};
-            for(za::SizeT i = 0; i + 2 < hidden->indices.size(); i += 3)
+            for (za::SizeT i = 0; i + 2 < hidden->indices.size(); i += 3)
             {
-                if(insideTriangle(t, hidden->vertices[hidden->indices[i]], hidden->vertices[hidden->indices[i + 1]],
-                       hidden->vertices[hidden->indices[i + 2]]))
+                if (insideTriangle(t,
+                                   hidden->vertices[hidden->indices[i]],
+                                   hidden->vertices[hidden->indices[i + 1]],
+                                   hidden->vertices[hidden->indices[i + 2]]))
                 {
                     return false;
                 }
@@ -193,57 +194,75 @@ void update(const FrameState& frame, const hands::State& s)
 {
     // (VR_NoWindow: the Quest's immersive app has no window to show it; its mirror cost the Quest 3 ~2.6 ms of GPU a
     // frame, its UI over the mirrored eye more: QUEST_OPTIMISATIONS.md 6o)
-    if(VR_NoWindow())
+    if (VR_NoWindow())
     {
         currentView = View::Off;
     }
-    else if(CL_SeatDesk() > 0)
+    else if (CL_SeatDesk() > 0)
     {
         // mixedseats: the window is the desk seat's: its own flat view, drawn after the eyes (SCR_DrawDeskSeat), in
         // place of the mirror or the spectator camera (vr_mirror and vr_window_view are the headset player's recording
         // choices: they come back when the desk seat leaves)
         currentView = View::Desk;
-        currentEye = 0;
+        currentEye  = 0;
     }
-    else if(vr_mirror.value <= 0.f)
+    else if (vr_mirror.value <= 0.f)
     {
         currentView = View::Off;
     }
     else
     {
-        switch(static_cast<ViewSetting>(static_cast<int>(vr_window_view.value)))
+        switch (static_cast<ViewSetting>(static_cast<int>(vr_window_view.value)))
         {
-        case ViewSetting::LeftSmoothed: currentView = View::Smoothed; currentEye = 0; break;
-        case ViewSetting::RightSmoothed: currentView = View::Smoothed; currentEye = 1; break;
-        case ViewSetting::Spectator: currentView = View::Spectator; currentEye = 0; break;
-        case ViewSetting::BothRaw: currentView = View::Raw; currentEye = -1; break;
-        case ViewSetting::RightRaw: currentView = View::Raw; currentEye = 1; break;
-        default: currentView = View::Raw; currentEye = 0; break; // LeftRaw (and any other value)
+            case ViewSetting::LeftSmoothed:
+                currentView = View::Smoothed;
+                currentEye  = 0;
+                break;
+            case ViewSetting::RightSmoothed:
+                currentView = View::Smoothed;
+                currentEye  = 1;
+                break;
+            case ViewSetting::Spectator:
+                currentView = View::Spectator;
+                currentEye  = 0;
+                break;
+            case ViewSetting::BothRaw:
+                currentView = View::Raw;
+                currentEye  = -1;
+                break;
+            case ViewSetting::RightRaw:
+                currentView = View::Raw;
+                currentEye  = 1;
+                break;
+            default:
+                currentView = View::Raw;
+                currentEye  = 0;
+                break; // LeftRaw (and any other value)
         }
     }
 
     // The steadied head follows the shown eye (its own orientation: canted lenses turn the eyes apart).
-    const int e = currentView == View::Smoothed ? currentEye : 0;
-    const glm::quat head = quakeTurn(frame.eyes[e].pose.orientation);
+    const int       e        = currentView == View::Smoothed ? currentEye : 0;
+    const glm::quat head     = quakeTurn(frame.eyes[e].pose.orientation);
     const glm::vec3 position = 0.5f * (frame.eyes[0].pose.position + frame.eyes[1].pose.position);
-    filter.headAngles = s.eyeAngles[e];
-    filter.worldTurn = hands::basisOf(s.eyeAngles[e]) * glm::transpose(glm::mat3_cast(head));
-    filter.worldHead = 0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]);
-    if((currentView != View::Smoothed && currentView != View::Spectator) || filter.eye != e)
+    filter.headAngles        = s.eyeAngles[e];
+    filter.worldTurn         = hands::basisOf(s.eyeAngles[e]) * glm::transpose(glm::mat3_cast(head));
+    filter.worldHead         = 0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]);
+    if ((currentView != View::Smoothed && currentView != View::Spectator) || filter.eye != e)
     {
         filter.valid = false; // (afresh on another eye)
-        filter.eye = e;
+        filter.eye   = e;
     }
-    if(currentView != View::Smoothed && currentView != View::Spectator)
+    if (currentView != View::Smoothed && currentView != View::Spectator)
     {
         return;
     }
 
     // Afresh after a pause (a load, another view), or a jump of the tracking no head makes in a frame (a recentre).
-    const double dt = realtime - filter.time;
-    const bool jumped = filter.valid && (za::abs(glm::dot(head, filter.head)) < za::cos(glm::radians(15.f)) ||
-                                            glm::distance(position, filter.position) > 0.3f);
-    if(!filter.valid || dt <= 0.0 || dt > 0.25 || jumped)
+    const double dt     = realtime - filter.time;
+    const bool   jumped = filter.valid && (za::abs(glm::dot(head, filter.head)) < za::cos(glm::radians(15.f)) ||
+                                           glm::distance(position, filter.position) > 0.3f);
+    if (!filter.valid || dt <= 0.0 || dt > 0.25 || jumped)
     {
         filter.valid = true;
         filter.q1 = filter.q2 = head;
@@ -252,14 +271,14 @@ void update(const FrameState& frame, const hands::State& s)
     else
     {
         const float a = factor(static_cast<float>(dt), 0.5f * za::clamp(vr_window_smooth.value, 0.f, 0.5f));
-        filter.q1 = glm::slerp(filter.q1, head, a);
-        filter.q2 = glm::slerp(filter.q2, filter.q1, a);
+        filter.q1     = glm::slerp(filter.q1, head, a);
+        filter.q2     = glm::slerp(filter.q2, filter.q1, a);
         const float b = factor(static_cast<float>(dt), 0.5f * za::clamp(vr_spectator_pos_smooth.value, 0.f, 0.3f));
         filter.p1 += (position - filter.p1) * b;
         filter.p2 += (filter.p1 - filter.p2) * b;
     }
-    filter.time = realtime;
-    filter.head = head;
+    filter.time     = realtime;
+    filter.head     = head;
     filter.position = position;
 }
 
@@ -268,11 +287,11 @@ namespace
 // mirrorMap's widest crop and what it was made for (the main thread's drawing).
 struct WidestCrop
 {
-    Fov fov;
-    float aspect = 0.f;
+    Fov               fov;
+    float             aspect = 0.f;
     const HiddenArea* hidden = nullptr;
-    za::SizeT count = 0;
-    float tx = 0.f, ty = 0.f;
+    za::SizeT         count  = 0;
+    float             tx = 0.f, ty = 0.f;
 };
 WidestCrop widest;
 } // namespace
@@ -283,12 +302,12 @@ glm::mat3 mirrorMap(const Fov& fov, float aspect, const HiddenArea* hidden)
     // within what the lenses show (made again only when the eye's field of view, the hidden area or the window's shape
     // change); narrowed by the zoom.
     const za::SizeT count = hidden ? hidden->indices.size() : 0;
-    if(widest.aspect != aspect || widest.hidden != hidden || widest.count != count || widest.fov.left != fov.left ||
+    if (widest.aspect != aspect || widest.hidden != hidden || widest.count != count || widest.fov.left != fov.left ||
         widest.fov.right != fov.right || widest.fov.up != fov.up || widest.fov.down != fov.down)
     {
         float tx = za::min(za::tan(fov.right), -za::tan(fov.left));
         float ty = za::min(za::tan(fov.up), -za::tan(fov.down));
-        if(tx / ty > aspect)
+        if (tx / ty > aspect)
         {
             tx = ty * aspect;
         }
@@ -296,12 +315,12 @@ glm::mat3 mirrorMap(const Fov& fov, float aspect, const HiddenArea* hidden)
         {
             ty = tx / aspect;
         }
-        if(!fits(mapFor(glm::mat3{1.f}, fov, tx, ty), fov, hidden))
+        if (!fits(mapFor(glm::mat3{1.f}, fov, tx, ty), fov, hidden))
         {
             float lo = 0.2f, hi = 1.f;
-            for(int i = 0; i < 16; i++)
+            for (int i = 0; i < 16; i++)
             {
-                const float mid = 0.5f * (lo + hi);
+                const float mid                                                                = 0.5f * (lo + hi);
                 (fits(mapFor(glm::mat3{1.f}, fov, tx * mid, ty * mid), fov, hidden) ? lo : hi) = mid;
             }
             tx *= lo;
@@ -310,25 +329,26 @@ glm::mat3 mirrorMap(const Fov& fov, float aspect, const HiddenArea* hidden)
         widest = {fov, aspect, hidden, count, tx, ty};
     }
     const float zoom = za::clamp(vr_window_zoom.value, 1.f, 2.f);
-    const float tx = widest.tx / zoom;
-    const float ty = widest.ty / zoom;
+    const float tx   = widest.tx / zoom;
+    const float ty   = widest.ty / zoom;
 
     const glm::quat target = leveled(filter.q2);
-    const glm::mat3 eyeT = glm::transpose(glm::mat3_cast(filter.head));
-    const auto mapAt = [&](float t) { return mapFor(eyeT * glm::mat3_cast(glm::slerp(filter.head, target, t)), fov, tx, ty); };
+    const glm::mat3 eyeT   = glm::transpose(glm::mat3_cast(filter.head));
+    const auto      mapAt  = [&](float t)
+    { return mapFor(eyeT * glm::mat3_cast(glm::slerp(filter.head, target, t)), fov, tx, ty); };
 
-    float kept = 1.f;
-    glm::mat3 map = mapAt(1.f);
-    if(!fits(map, fov, hidden))
+    float     kept = 1.f;
+    glm::mat3 map  = mapAt(1.f);
+    if (!fits(map, fov, hidden))
     {
         float lo = 0.f, hi = 1.f;
-        for(int i = 0; i < 12; i++)
+        for (int i = 0; i < 12; i++)
         {
-            const float mid = 0.5f * (lo + hi);
+            const float mid                           = 0.5f * (lo + hi);
             (fits(mapAt(mid), fov, hidden) ? lo : hi) = mid;
         }
-        kept = lo;
-        map = mapAt(kept);
+        kept      = lo;
+        map       = mapAt(kept);
         filter.q1 = glm::slerp(filter.head, filter.q1, kept);
         filter.q2 = glm::slerp(filter.head, filter.q2, kept);
     }
@@ -343,10 +363,11 @@ const Camera& spectatorCamera()
 const Camera& spectator(float aspect)
 {
     const glm::mat3 turn = filter.worldTurn * glm::mat3_cast(leveled(filter.q2));
-    camera.angles = anglesOf(turn);
-    camera.origin = filter.worldHead + filter.worldTurn * quakeFromTracking(filter.p2 - filter.position) * units::metresToUnits();
-    camera.tanX = za::tan(glm::radians(0.5f * za::clamp(vr_spectator_fov.value, 40.f, 160.f)));
-    camera.tanY = camera.tanX / za::max(aspect, 0.1f);
+    camera.angles        = anglesOf(turn);
+    camera.origin        = filter.worldHead +
+                           filter.worldTurn * quakeFromTracking(filter.p2 - filter.position) * units::metresToUnits();
+    camera.tanX          = za::tan(glm::radians(0.5f * za::clamp(vr_spectator_fov.value, 40.f, 160.f)));
+    camera.tanY          = camera.tanX / za::max(aspect, 0.1f);
     return camera;
 }
 

@@ -35,20 +35,20 @@ constexpr int rectWidth = QVR_BRUSH_SLOT_LMW, rectHeight = QVR_BRUSH_SLOT_LMH;
 // dot(p, s.xyz) + s.w: the luxels lie on that grid, as Quake's).
 struct Face
 {
-    glm::dvec3 normal{0.0, 0.0, 1.0};
-    double dist{0.0};
+    glm::dvec3             normal{0.0, 0.0, 1.0};
+    double                 dist{0.0};
     za::Vector<glm::dvec3> poly;
-    glm::dvec4 s{1.0, 0.0, 0.0, 0.0}, t{0.0, -1.0, 0.0, 0.0};
+    glm::dvec4             s{1.0, 0.0, 0.0, 0.0}, t{0.0, -1.0, 0.0, 0.0};
 };
 
-// A face's lightmap in its brush's rectangle: w x h luxels a style, the styles side by side, `step` texture units apart,
-// luxel (0, 0) at s0, t0.
+// A face's lightmap in its brush's rectangle: w x h luxels a style, the styles side by side, `step` texture units
+// apart, luxel (0, 0) at s0, t0.
 struct Map
 {
-    int x{0}, y{0}, w{1}, h{1};
+    int    x{0}, y{0}, w{1}, h{1};
     double step{16.0}, s0{0.0}, t0{0.0};
     za::U8 styles[4]{0, 255, 255, 255};
-    int numStyles{1};
+    int    numStyles{1};
 };
 
 // A rectangle's texels: the lightmap's (rectWidth x rectHeight, RGBA) and the light directions' (the lux's).
@@ -76,10 +76,10 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
 void cancel(int id);
 void clear(); // (a new world)
 // The queued work for up to `ms` milliseconds; each bake done handed to `done`.
-void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done);
+void              run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done);
 [[nodiscard]] int pending();
-// The map's lights as the bake has them (vr_brush_lights): how many, the sun, the minimum; with a point, the nearest few;
-// `styled`: every one of a lightstyle.
+// The map's lights as the bake has them (vr_brush_lights): how many, the sun, the minimum; with a point, the nearest
+// few; `styled`: every one of a lightstyle.
 void listLights(const glm::vec3* nearPoint, bool styled);
 
 } // namespace qvr::brushlight

@@ -1,6 +1,6 @@
-// vr_playersteps.hpp -- the player's own footsteps on the drawn feet (archive/ROUND23.md, "The player's walk"): the sound of a step
-// plays as a drawn foot touches down, from that foot, and QC's old trigger (player_run, by distance) stays silent then.
-// See vr_playersteps.cpp.
+// vr_playersteps.hpp -- the player's own footsteps on the drawn feet (archive/ROUND23.md, "The player's walk"): the
+// sound of a step plays as a drawn foot touches down, from that foot, and QC's old trigger (player_run, by distance)
+// stays silent then. See vr_playersteps.cpp.
 
 #pragma once
 

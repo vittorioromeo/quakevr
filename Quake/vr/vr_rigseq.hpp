@@ -28,18 +28,34 @@ namespace qvr::rigseq
 
 // The client's layer (kickInstance): cheap first (no files, no studio, nothing playing: false at once).
 [[nodiscard]] bool wants(const entity_t* e);
-// `e`'s bones with the layer (rest -> now, model space) over the frame drawn (`posed`: the frames' fits at pose1, pose2,
-// blend); `arms`: its arm bones drive an armed humanoid's arms. False: nothing for `e` now.
-bool bones(const entity_t* e, const ragdoll::Rig& rig, const aliashdr_t* hdr, int pose1, int pose2, float blend,
-    const rigpose::Rigid* posed, rigpose::Rigid* F, bool* arms);
+// `e`'s bones with the layer (rest -> now, model space) over the frame drawn (`posed`: the frames' fits at pose1,
+// pose2, blend); `arms`: its arm bones drive an armed humanoid's arms. False: nothing for `e` now.
+bool bones(const entity_t*       e,
+           const ragdoll::Rig&   rig,
+           const aliashdr_t*     hdr,
+           int                   pose1,
+           int                   pose2,
+           float                 blend,
+           const rigpose::Rigid* posed,
+           rigpose::Rigid*       F,
+           bool*                 arms);
 // kickInstance: `kick` (the bones' turns over `posed`, boneTurns') with the layer laid under it: drawn = kick (F
 // posed^-1) posed. False: nothing for `e` (`kick` untouched).
-bool layer(const entity_t* e, const ragdoll::Rig& rig, const aliashdr_t* hdr, int pose1, int pose2, float blend,
-    const rigpose::Rigid* posed, rigpose::Rigid* kick);
+bool layer(const entity_t*       e,
+           const ragdoll::Rig&   rig,
+           const aliashdr_t*     hdr,
+           int                   pose1,
+           int                   pose2,
+           float                 blend,
+           const rigpose::Rigid* posed,
+           rigpose::Rigid*       kick);
 // relinkSkinned, before the solve (the layer's arms on): an armed humanoid's hands put where its forearm bones are drawn
 // (`posed`, every layer on, and `kick` its hit reactions or null), its elbows' poles so (t.fk).
-void adjustTargets(const ragdoll::Rig& rig, const agarms::Spec& spec, const rigpose::Rigid* posed, const rigpose::Rigid* kick,
-    agarms::Targets& t);
+void adjustTargets(const ragdoll::Rig&   rig,
+                   const agarms::Spec&   spec,
+                   const rigpose::Rigid* posed,
+                   const rigpose::Rigid* kick,
+                   agarms::Targets&      t);
 
 // Whether bone b's keys hand an armed humanoid's arm to them (upper arm, forearm; on the authored rig the clavicle and
 // hand too).

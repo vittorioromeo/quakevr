@@ -25,8 +25,8 @@ void init();
 // The eyes were rendered this frame: the 2D pass goes to the canvas.
 void setStereoThisFrame(bool stereo);
 
-// The headset's eye image being rendered: its pixels per unit of tangent up the view (its projection's [1][1] times half
-// its height). The canvas is sized for it (vr_menu_resolution).
+// The headset's eye image being rendered: its pixels per unit of tangent up the view (its projection's [1][1] times
+// half its height). The canvas is sized for it (vr_menu_resolution).
 void noteEyeImage(float pixelsPerTan);
 
 // Draws the (previous frame's) 2D canvas in the eye being rendered: the menu's panel while one is open; in game, the
@@ -55,9 +55,9 @@ void placeMenu(const hands::State& s, const glm::vec3& centre, const glm::vec3& 
 void unplaceMenu();
 [[nodiscard]] bool menuPlaced();
 
-// The centre panel (vr_center_panel): a message as the flat visor's centre popup (visor::renderHeadsetCenter) in front of the head,
-// at Quake's fade `alpha`, for the game's centre print (VR_CenterPrintInView) and a QC view message (vr_worldtext.cpp);
-// call it each frame it shows. centerStatus: vr_center_panel_info (tests).
+// The centre panel (vr_center_panel): a message as the flat visor's centre popup (visor::renderHeadsetCenter) in front
+// of the head, at Quake's fade `alpha`, for the game's centre print (VR_CenterPrintInView) and a QC view message
+// (vr_worldtext.cpp); call it each frame it shows. centerStatus: vr_center_panel_info (tests).
 void centerShow(const char* text, float alpha);
 void centerStatus();
 

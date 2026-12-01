@@ -22,8 +22,8 @@
 // Phase 6: the seats in play (a bit each; seats 1-3 joined by a pad), each with its own loopback connection and server
 // slot; the host frame runs each playing seat's client frame with it current (host.c). Seats 1-3 run headless until
 // phase 7 (CL_SeatHeadless: no view, no sound, none of the shared effects).
-// Phase 7: in flatscreen play each seat drawn in its tile; its body (avatar::seatSwitched), climbing pins and plates its
-// own; the shared effects fed once per event by the drawn seats (CL_SeatEffectFirst).
+// Phase 7: in flatscreen play each seat drawn in its tile; its body (avatar::seatSwitched), climbing pins and plates
+// its own; the shared effects fed once per event by the drawn seats (CL_SeatEffectFirst).
 #pragma once
 
 // includes-5: only the seat's own types (the structs Seat embeds), not client.h / keys.h / render.h and their headers.
@@ -33,9 +33,9 @@
 
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
-typedef struct cvar_s cvar_t;               // cvar.h
-typedef struct entity_s entity_t;           // render.h
-typedef struct clientseat_s clientseat_t;   // client.h
+typedef struct cvar_s       cvar_t;       // cvar.h
+typedef struct entity_s     entity_t;     // render.h
+typedef struct clientseat_s clientseat_t; // client.h
 
 namespace qvr::seat
 {
@@ -58,8 +58,8 @@ enum class Part
     NetHud,    // vr_nethud.cpp: the connection's numbers shown
     Crosshair, // vr_crosshair.cpp: the flat crosshair's queued frame
     // Phase 4a: flat play's own.
-    FlatPlay,    // vr_flatplay.cpp: the hands' pose, punches, shove, guard, two-handed stance, the drawn hands' feel, the
-                 // mode's keys and the crouch and prone eases, the slide's turn, the toolgun's keys
+    FlatPlay, // vr_flatplay.cpp: the hands' pose, punches, shove, guard, two-handed stance, the drawn hands' feel, the
+              // mode's keys and the crouch and prone eases, the slide's turn, the toolgun's keys
     FlatHolster, // vr_flatholster.cpp: the holster menu
     FlatSight,   // vr_flatsight.cpp: the ironsight, the grips, the weapon at walls; the crosshair's memo
     FlatTp,      // vr_flattp.cpp: the third-person camera
@@ -69,87 +69,87 @@ enum class Part
     FlatSwap,    // vr_flatswap.cpp: the hands' swap
     FlatKick,    // vr_flatkick.cpp: the front kick
     // Phase 4b: the hands (flat play's and the headset's).
-    Hands,        // vr_hands.cpp: the rig (hands::current()'s state), the play space's turn, the body's walk and lean
-    Held,         // vr_held.cpp: what each hand holds, the eases, the hold in both hands, the meets, the skewered gibs
-    TwoHand,      // vr_twohand.cpp: the two-handed holds, grips, help and carry records, free grips
-    ViewHands,    // vr_view_hands.cpp: the drawn hands on an embedded blade, a skewered gib, a long gun's hotspot
-    ViewWeapon,   // vr_view_weapon.cpp: the drawn weapons' reverse grips
-    Throw,        // vr_throw.cpp: the hands' motion histories, the physgun's point, the grips' clicks
-    Grip,         // vr_grip.cpp: the hands' frames as the client measured them
-    GripFit,      // vr_gripfit.cpp: the hands' rig frames
-    HandSource,   // vr_handsource.cpp: each hand's source this frame (tracked, flat, ...)
-    HeldPose,     // vr_heldpose.cpp: what went up to the server last, each hand's
-    Toolgun,      // vr_toolgun.cpp: the toolgun's state
+    Hands,         // vr_hands.cpp: the rig (hands::current()'s state), the play space's turn, the body's walk and lean
+    Held,          // vr_held.cpp: what each hand holds, the eases, the hold in both hands, the meets, the skewered gibs
+    TwoHand,       // vr_twohand.cpp: the two-handed holds, grips, help and carry records, free grips
+    ViewHands,     // vr_view_hands.cpp: the drawn hands on an embedded blade, a skewered gib, a long gun's hotspot
+    ViewWeapon,    // vr_view_weapon.cpp: the drawn weapons' reverse grips
+    Throw,         // vr_throw.cpp: the hands' motion histories, the physgun's point, the grips' clicks
+    Grip,          // vr_grip.cpp: the hands' frames as the client measured them
+    GripFit,       // vr_gripfit.cpp: the hands' rig frames
+    HandSource,    // vr_handsource.cpp: each hand's source this frame (tracked, flat, ...)
+    HeldPose,      // vr_heldpose.cpp: what went up to the server last, each hand's
+    Toolgun,       // vr_toolgun.cpp: the toolgun's state
     ToolgunGhosts, // vr_toolgun.cpp: the toolgun's ghosts (held, looked at)
-    ToolgunBrush, // vr_toolgun_brush.cpp: the Brush tool's state
-    ToolgunPanel, // vr_toolgun_panel.cpp: the toolgun's panel
+    ToolgunBrush,  // vr_toolgun_brush.cpp: the Brush tool's state
+    ToolgunPanel,  // vr_toolgun_panel.cpp: the toolgun's panel
     ClientButtons, // vr_client.cpp: the hands' buttons as the move reads them
     ClientThrown,  // vr_client.cpp: the grabs and the throws' estimates the move sends
-    ClientEntities,// vr_client.cpp: the client world's VR data by entity, the late brush models
-    ClientUnposed, // vr_client.cpp: the weapon posing mode's held move
-    ClientPrefs,   // vr_clientprefs.cpp: the preferences sent to the server
-    NetMove,       // vr_netmove.cpp: the client's moves sent and acknowledged
-    NetRagdoll,    // vr_netragdoll.cpp: the client's ragdolls from the server
-    NetSnapPoses,  // vr_netsnap.cpp: the client's tallies of the entries read (vr_net_bytes)
-    NetSnap,       // vr_netsnap.cpp: the client's snapshots read (the base, the acks)
-    NetSnapBytes,  // vr_netsnap.cpp: the client's bytes read by command
-    NetSnapInterp, // vr_netsnap.cpp: the client's interpolation between snapshots
-    Predict,       // vr_predict.cpp: the client's prediction (its moves replayed, the error's decay)
-    PredictTotals, // vr_predict.cpp: the prediction's correction totals
-    VoiceListen,   // vr_voicechat.cpp: what the client told the server it hears
+    ClientEntities, // vr_client.cpp: the client world's VR data by entity, the late brush models
+    ClientUnposed,  // vr_client.cpp: the weapon posing mode's held move
+    ClientPrefs,    // vr_clientprefs.cpp: the preferences sent to the server
+    NetMove,        // vr_netmove.cpp: the client's moves sent and acknowledged
+    NetRagdoll,     // vr_netragdoll.cpp: the client's ragdolls from the server
+    NetSnapPoses,   // vr_netsnap.cpp: the client's tallies of the entries read (vr_net_bytes)
+    NetSnap,        // vr_netsnap.cpp: the client's snapshots read (the base, the acks)
+    NetSnapBytes,   // vr_netsnap.cpp: the client's bytes read by command
+    NetSnapInterp,  // vr_netsnap.cpp: the client's interpolation between snapshots
+    Predict,        // vr_predict.cpp: the client's prediction (its moves replayed, the error's decay)
+    PredictTotals,  // vr_predict.cpp: the prediction's correction totals
+    VoiceListen,    // vr_voicechat.cpp: what the client told the server it hears
     // Phase 7: what each seat draws of its own.
-    AvatarSelf,    // vr_avatar.cpp: your body while another seat is current (its pose, eases, gait: avatar::seatSwitched)
-    AvatarOthers,  // vr_avatar.cpp: the other players' and dolls' bodies as this seat's client poses them
-    ViewPlates,    // vr_view_body.cpp: your armour plates' morphs
-    ClimbPins,     // vr_climb.cpp: each hand's drawn place eased onto its hold
-    MpAvatars,     // vr_mpavatar.cpp: the other players' avatars as this seat's client read them, and what it drew of them
+    AvatarSelf, // vr_avatar.cpp: your body while another seat is current (its pose, eases, gait: avatar::seatSwitched)
+    AvatarOthers, // vr_avatar.cpp: the other players' and dolls' bodies as this seat's client poses them
+    ViewPlates,   // vr_view_body.cpp: your armour plates' morphs
+    ClimbPins,    // vr_climb.cpp: each hand's drawn place eased onto its hold
+    MpAvatars, // vr_mpavatar.cpp: the other players' avatars as this seat's client read them, and what it drew of them
     // Phase 9: menus per seat.
-    SeatMenu,      // (phase 9's seat menu: none since splitopts, the game's menus are every seat's; kept for the order)
+    SeatMenu, // (phase 9's seat menu: none since splitopts, the game's menus are every seat's; kept for the order)
     // split13: the first-person view's drawn state.
-    View,          // vr_view_internal.hpp SeatView: the view entities, the rigged hands, the eases, the ammo screens' guards
+    View, // vr_view_internal.hpp SeatView: the view entities, the rigged hands, the eases, the ammo screens' guards
     // split15: next's new per-player state (2026-11-24 merge).
-    FlatSwim,      // vr_flatswim.cpp: flat play's swimming strokes, their sounds and bubbles
-    LanceCharge,   // vr_lancecharge.cpp: the Lance's charges as this seat's client read them, their sparks and hums
-    WeaponWheel,   // vr_weaponwheel.cpp: the weapon wheel (open, its hand, cursor, choices, fade)
-    ClimbRope,     // vr_climbrope.cpp: the client's rope hold's let-go pass
+    FlatSwim,    // vr_flatswim.cpp: flat play's swimming strokes, their sounds and bubbles
+    LanceCharge, // vr_lancecharge.cpp: the Lance's charges as this seat's client read them, their sparks and hums
+    WeaponWheel, // vr_weaponwheel.cpp: the weapon wheel (open, its hand, cursor, choices, fade)
+    ClimbRope,   // vr_climbrope.cpp: the client's rope hold's let-go pass
     // split17: next's new per-player state (2026-11-27 merge).
-    AttachKnown,   // vr_attach.cpp: which weapon has which attachment, as this seat's client was told
-    AttachDrawn,   // vr_view.cpp: the hands' attachments as this seat drew them last (view::drawnAttachment)
+    AttachKnown, // vr_attach.cpp: which weapon has which attachment, as this seat's client was told
+    AttachDrawn, // vr_view.cpp: the hands' attachments as this seat drew them last (view::drawnAttachment)
     // split18: fixes from his splitscreen test.
-    Flashlight,    // vr_flashlight.cpp: the seat's torch (state, visible beam, cord), switched by its own key
-    NailSlide,     // vr_nailslide.cpp: the slides of the nail pistols in the seat's own hands
-    DrawBlend,     // vr_drawblend.cpp: the seat's hands' and holsters' draws eased, the guns its hands caught
+    Flashlight, // vr_flashlight.cpp: the seat's torch (state, visible beam, cord), switched by its own key
+    NailSlide,  // vr_nailslide.cpp: the slides of the nail pistols in the seat's own hands
+    DrawBlend,  // vr_drawblend.cpp: the seat's hands' and holsters' draws eased, the guns its hands caught
     // split19: the rest of the hands' and their weapons' drawn state.
-    HandPose,      // vr_handpose.cpp: the hands' memories, walls and strikes, the frames' clock
-    GunFx,         // vr_gunfx.cpp: the hands' shots due and barrels' heat
-    WeaponFx,      // vr_weaponfx.cpp: the hands' kicks, streams and flashes
-    Weight,        // vr_weight.cpp: the hands' weights' springs, wrenches and held masses
-    WeightEase,    // vr_weight.cpp: the weights' eased share
-    AutoPump,      // vr_autopump.cpp: the auto pump's strokes of the seat's shotguns
-    AdCrossbow,    // vr_adcrossbow.cpp: the crossbows' strings and bolts in the seat's hands
-    AdSpins,       // vr_adweapons.cpp: the Widowmaker's barrels' spins in the seat's hands, as drawn
-    AdMotor,       // vr_adweapons.cpp: the Widowmaker's motor sound
-    GunSfx,        // vr_gunsfx.cpp: the seat's guns' haptics and sounds
-    BeastArmour,   // vr_beastarmour.cpp: the armour pieces (and the junctions' leather) the seat's relink added
+    HandPose,    // vr_handpose.cpp: the hands' memories, walls and strikes, the frames' clock
+    GunFx,       // vr_gunfx.cpp: the hands' shots due and barrels' heat
+    WeaponFx,    // vr_weaponfx.cpp: the hands' kicks, streams and flashes
+    Weight,      // vr_weight.cpp: the hands' weights' springs, wrenches and held masses
+    WeightEase,  // vr_weight.cpp: the weights' eased share
+    AutoPump,    // vr_autopump.cpp: the auto pump's strokes of the seat's shotguns
+    AdCrossbow,  // vr_adcrossbow.cpp: the crossbows' strings and bolts in the seat's hands
+    AdSpins,     // vr_adweapons.cpp: the Widowmaker's barrels' spins in the seat's hands, as drawn
+    AdMotor,     // vr_adweapons.cpp: the Widowmaker's motor sound
+    GunSfx,      // vr_gunsfx.cpp: the seat's guns' haptics and sounds
+    BeastArmour, // vr_beastarmour.cpp: the armour pieces (and the junctions' leather) the seat's relink added
     // split20 (next merged with its bindings screens):
-    HeldCommands,  // vr_client.cpp: the seat's reliable commands held while its cls.message was full
-    FlatAttach,    // vr_flatattach.cpp: the flat Attach key's trip
-    HolsterBody,   // vr_flatholster.cpp: the holster menu's picture of the seat's body
-    BindPanel,     // vr_bindpanel.cpp: the bindings reminder's rows and image (the seat's own binds)
-    BindSetup,     // vr_bindsetup.cpp: the Controller Bindings screen (the seat's own pad's binds)
-    FlatProcReload, // vr_flatprocreload.cpp: the flat procedural reload's trip, the gun's tilt, the items' memories, the
-                    // drawn gun and the key-pose lock (split21: all of it)
+    HeldCommands,   // vr_client.cpp: the seat's reliable commands held while its cls.message was full
+    FlatAttach,     // vr_flatattach.cpp: the flat Attach key's trip
+    HolsterBody,    // vr_flatholster.cpp: the holster menu's picture of the seat's body
+    BindPanel,      // vr_bindpanel.cpp: the bindings reminder's rows and image (the seat's own binds)
+    BindSetup,      // vr_bindsetup.cpp: the Controller Bindings screen (the seat's own pad's binds)
+    FlatProcReload, // vr_flatprocreload.cpp: the flat procedural reload's trip, the gun's tilt, the items' memories,
+                    // the drawn gun and the key-pose lock (split21: all of it)
     // split21 (next merged with the features of 11-27/28):
-    AttachSeen,    // vr_view.cpp: the attachments the seat drew last frame (vr_attach_report: "yours" are its own hands')
+    AttachSeen, // vr_view.cpp: the attachments the seat drew last frame (vr_attach_report: "yours" are its own hands')
     // armfloat2:
-    GruntArmour,   // vr_agarmor.cpp: the plates (and joints' leather) the seat's relink added
+    GruntArmour, // vr_agarmor.cpp: the plates (and joints' leather) the seat's relink added
     // seatlocal: what the server sent the seat's own player (SPLITSCREEN.md section 40).
-    HandImpact,    // vr_view.cpp: the knocks on the seat's own hands (a parried blow, QVR_SVC_HANDIMPACT)
-    Haptics,       // vr_input.cpp: the buzzes due on the seat's own controllers (QVR_SVC_HAPTIC, the hands' touches)
+    HandImpact, // vr_view.cpp: the knocks on the seat's own hands (a parried blow, QVR_SVC_HANDIMPACT)
+    Haptics,    // vr_input.cpp: the buzzes due on the seat's own controllers (QVR_SVC_HAPTIC, the hands' touches)
     // splitfix3:
-    SelfCollide,   // vr_selfcollide.cpp: the hands' collision with the seat's own body (contacts, eased pushes), parked
+    SelfCollide, // vr_selfcollide.cpp: the hands' collision with the seat's own body (contacts, eased pushes), parked
     // sweepkick:
-    FlatLegSweep,  // vr_flatlegsweep.cpp: the crouched leg sweep (the kick key, crouched)
+    FlatLegSweep, // vr_flatlegsweep.cpp: the crouched leg sweep (the kick key, crouched)
     Count
 };
 
@@ -173,15 +173,15 @@ struct PartOf final : PartBase
 
 struct Seat
 {
-    int index = 0;
-    seatinput_t input{}; // the +command buttons and the impulse (cl_input.c; C: CL_SeatInput)
-    seatkeys_t keys{};   // the keys held, the bindings, the mouse's motion (keys.c, in_sdl.c; C: Key_Seat)
-    seatview_t view = freshView(); // the view's state and window area (view.c, gl_screen.c; C: V_SeatView)
-    seathud_t hud{};     // the centre print, the scores shown (gl_screen.c, sbar.c; C: SCR_SeatHud)
+    int         index = 0;
+    seatinput_t input{};            // the +command buttons and the impulse (cl_input.c; C: CL_SeatInput)
+    seatkeys_t  keys{};             // the keys held, the bindings, the mouse's motion (keys.c, in_sdl.c; C: Key_Seat)
+    seatview_t  view = freshView(); // the view's state and window area (view.c, gl_screen.c; C: V_SeatView)
+    seathud_t   hud{};              // the centre print, the scores shown (gl_screen.c, sbar.c; C: SCR_SeatHud)
     // split12: r_refdef as this seat left it (its view's pass): makeCurrent swaps it in, so r_refdef is the current seat's
     // (a seat's input read the last drawn seat's: seat 1's sighted mouse turned at seat 2's unsighted fov, twice as fast)
     refdef_t refdef{};
-    bool refdefSet = false;
+    bool     refdefSet = false;
     // mixedseats phase 3: key_dest as this seat left it while a desk seat is set (makeCurrent swaps it in: the desk
     // player's menu or console is his alone, the headset player's game goes on under it, and the reverse)
     keydest_t keyDest = key_game;
@@ -193,21 +193,21 @@ template <typename T>
 [[nodiscard]] T& part(Seat& s, const Part p)
 {
     za::UniquePtr<PartBase>& slot = s.parts[static_cast<int>(p)];
-    if(!slot)
+    if (!slot)
     {
         slot = za::makeUnique<PartOf<T>>();
     }
     return static_cast<PartOf<T>&>(*slot).value;
 }
 
-Seat& current();   // the seat the running code is for (seat 0 outside a seat loop)
-Seat& at(int i);   // seat i, 0..maxSeats-1 (clamped)
-clientseat_t& netOf(Seat& s); // the seat's client (cls, cl, the entity tables): seat 0's the game's, the others made ready
-                              // on first use (client.h; phase 5)
-int inPlay();      // seats in play (seat 0 always; the others join and leave: vr_seatplay.cpp)
+Seat&         current();      // the seat the running code is for (seat 0 outside a seat loop)
+Seat&         at(int i);      // seat i, 0..maxSeats-1 (clamped)
+clientseat_t& netOf(Seat& s); // the seat's client (cls, cl, the entity tables): seat 0's the game's, the others made
+                              // ready on first use (client.h; phase 5)
+int  inPlay();                // seats in play (seat 0 always; the others join and leave: vr_seatplay.cpp)
 void setInPlay(int n); // the first n seats in play, seat i driven by pad i-1 (vr_seat_test's, which sets it back)
 [[nodiscard]] bool plays(int i); // seat i in play
-[[nodiscard]] int padOf(int i);  // the pad that joined seat i (1-3; -1: none). Seat 0: the keyboard and mouse, and the
+[[nodiscard]] int  padOf(int i); // the pad that joined seat i (1-3; -1: none). Seat 0: the keyboard and mouse, and the
                                  // first pad no seat has (in_sdl.c's IN_PadSeat)
 void setPlays(int i, bool on, int pad); // seat i (1-3) in or out of play, joined by that pad (vr_seatplay.cpp)
 
@@ -215,27 +215,27 @@ void setPlays(int i, bool on, int pad); // seat i (1-3) in or out of play, joine
 // desktop window's flat-screen player, driven by the keyboard, the mouse and the pads no other seat has, playing as
 // flatscreen play does (vrActive() is false and flatplay::active() true while it is current), while seat 0 plays in the
 // headset with the VR controllers alone. vr_coop_flatseat joins and leaves it (vr_seatplay.cpp).
-void setDesk(int i);              // seat i (in play) is the desk seat (setPlays taking it out ends that)
-[[nodiscard]] int deskJoined();   // the desk seat (-1: none), the headset up or not
-[[nodiscard]] int deskSeat();     // the seat the desktop's devices drive: the desk seat with a headset up, else 0 (C:
-                                  // CL_SeatDesk; in_sdl.c's keyboard, mouse and spare pads)
+void              setDesk(int i);   // seat i (in play) is the desk seat (setPlays taking it out ends that)
+[[nodiscard]] int deskJoined();     // the desk seat (-1: none), the headset up or not
+[[nodiscard]] int deskSeat();       // the seat the desktop's devices drive: the desk seat with a headset up, else 0 (C:
+                                    // CL_SeatDesk; in_sdl.c's keyboard, mouse and spare pads)
 [[nodiscard]] bool currentIsDesk(); // the current seat is the desk seat (vrActive: it plays flat)
 // (phase 3) while a desk seat is set, key_dest is each seat's own (Seat::keyDest, swapped by makeCurrent; C:
 // VR_SeatOwnKeyDest); keyDestOf: seat i's (the live key_dest for the current seat's)
-[[nodiscard]] bool ownKeyDest();
+[[nodiscard]] bool      ownKeyDest();
 [[nodiscard]] keydest_t keyDestOf(int i);
 void endOwnKeyDest(); // (setPlays, setDesk) the desk seat out: key_dest seat 0's again, the desk's menu shut
-void deskFrame();                 // (vr_seatplay.cpp) once a host frame: the desk seat joins or leaves by vr_coop_flatseat
-[[nodiscard]] int serverSlot(int s); // (vr_seatplay.cpp) the server slot seat s's loopback has (-1: none)
-void registerMixedCommands();     // (vr_seatmixed_test.cpp) vr_seat_mixed_test
-void mixedTestFrame();            // its per-frame step (CL_SeatFrame's)
+void deskFrame();     // (vr_seatplay.cpp) once a host frame: the desk seat joins or leaves by vr_coop_flatseat
+[[nodiscard]] int serverSlot(int s);       // (vr_seatplay.cpp) the server slot seat s's loopback has (-1: none)
+void              registerMixedCommands(); // (vr_seatmixed_test.cpp) vr_seat_mixed_test
+void              mixedTestFrame();        // its per-frame step (CL_SeatFrame's)
 
 // split11: a controller seat's binds for flat play on the buttons no flat key has (the triggers, A): each button's
 // command, given where seat 1's copied bindings leave the button unbound or as default.cfg has it (`stock`); the
 // Controller Bindings screen names the commands by their labels.
 struct PadAction
 {
-    int key;
+    int         key;
     const char* command;
     const char* stock; // default.cfg's binding it replaces (null: only an unbound button)
     const char* label;
@@ -248,14 +248,14 @@ struct PadAction
 // the join screen's); `alt`: the alt layer's (Back held) buttons that do something instead. Rows written (<= max).
 struct PadRow
 {
-    int key;            // the button (alt: its alt key)
-    const char* action; // "-": nothing (valid until the binds change)
-    char name[16];      // the button's name ("X", "Up" for the d-pad's; alt: the button held with Back)
+    int         key;      // the button (alt: its alt key)
+    const char* action;   // "-": nothing (valid until the binds change)
+    char        name[16]; // the button's name ("X", "Up" for the d-pad's; alt: the button held with Back)
 };
-int padRows(PadRow* out, int max, bool fresh, bool alt);
+int                         padRows(PadRow* out, int max, bool fresh, bool alt);
 [[nodiscard]] clientseat_t* netIfMade(int i); // seat i's client if it was ever made (nullptr: never used)
-// A shared effect's emitter run once a frame (phase 7 part 3; CL_SeatEffectFirst's SEATFX_VR): the first drawn seat to run
-// it this frame does, the others skip it (key: the emitter's, e.g. an entity's number). One seat: always.
+// A shared effect's emitter run once a frame (phase 7 part 3; CL_SeatEffectFirst's SEATFX_VR): the first drawn seat to
+// run it this frame does, the others skip it (key: the emitter's, e.g. an entity's number). One seat: always.
 enum class SharedFx
 {
     BloodStreams,
@@ -263,7 +263,7 @@ enum class SharedFx
     Shells, // phase 8: the casings run (vr_shells.cpp; each seat ejects its own)
 };
 // Phase 8: the seat whose player is entity `ent` while seats are drawn in tiles (-1: none, or one seat).
-[[nodiscard]] int seatOfPlayer(int ent);
+[[nodiscard]] int         seatOfPlayer(int ent);
 [[nodiscard]] inline bool sharedFxFirst(const SharedFx fx, const int key = 0)
 {
     return CL_SeatEffectFirst(SEATFX_VR, -(static_cast<int>(fx) + 1) * 65536 - key, nullptr) != 0;
@@ -275,7 +275,7 @@ class Scope
 public:
     explicit Scope(Seat& s);
     ~Scope();
-    Scope(const Scope&) = delete;
+    Scope(const Scope&)            = delete;
     Scope& operator=(const Scope&) = delete;
 
 private:
@@ -290,8 +290,8 @@ void registerPlayCommands();
 void playTestPrint(const char* text); // split12: vr_seat_play_test's console tap (vr_testbatch.cpp VR_TestConsolePrint)
 // Phase 10's join screen: pad k's player into the next free seat (2-4), the local game running or not (a seat in play
 // joins the next local game by itself): the seat, or -1 (printed: none free, the pad plays already). A seat leaving.
-int joinPad(int pad);
-void leaveSeat(int s);
+int               joinPad(int pad);
+void              leaveSeat(int s);
 [[nodiscard]] int seatOfPad(int pad); // the seat 1-3 pad k joined (-1: none)
 
 // Phase 10 (vr_splitjoin.cpp): the join screen's commands (menu_splitscreen, vr_split_join_test), its test's step.
@@ -315,36 +315,36 @@ void closeMenu(int i); // seat i's menu shut (a seat joining or leaving)
 // split20 (vr_seat.cpp): each seat's own controller bindings, saved per seat (seat_bind, seat_unbindall in the config,
 // written by Key_WriteBindings through Key_SeatWriteBindings). bindsEdited: the current seat's player changed its
 // bindings (its Controller Bindings screen): a seat 2-4's are then saved and laid over its next join's copy.
-void registerBindCommands();
-void bindsEdited();
+void               registerBindCommands();
+void               bindsEdited();
 [[nodiscard]] bool bindsSaved(int s);
 // split20 (vr_seatmenu.cpp): vr_seat_bind_test, its per-frame step (menuTestFrame's).
 void bindTestFrame();
-void split21TestFrame(); // split21 (vr_seatmenu.cpp): vr_seat_split21_test's per-frame step
+void split21TestFrame();   // split21 (vr_seatmenu.cpp): vr_seat_split21_test's per-frame step
 void padLabelsTestFrame(); // split21 labels (vr_seatmenu.cpp): vr_seat_padlabels_test's per-frame step
-void lookTestFrame(); // splitmenu (vr_seatmenu.cpp): vr_seat_look_test's per-frame step
+void lookTestFrame();      // splitmenu (vr_seatmenu.cpp): vr_seat_look_test's per-frame step
 
 // splitmenu (vr_seatlook.cpp; SPLITSCREEN.md section 38): each seat's own look -- its name, colours and every Player
 // Appearance setting -- kept per seat 2-4 and in the cvars while that seat is current (seat 1's are the cvars, as ever:
 // his config unchanged). A seat follows seat 1's value of a setting until its player changes it (then its own, saved as
 // `seat_look <2-4> <cvar> <value>` lines after the seat's bindings). Its client sends them as any player's (name and
 // colour at sign-on and by the commands; the avatar calibration; the preferences), read in its scope.
-void lookSwitched(int to);                            // makeCurrent: seat `to`'s own values in the cvars
-void lookOwn(cvar_t* var);                            // the current seat 2-4 takes `var` as its own (before a change)
-[[nodiscard]] bool lookOwns(int s, const cvar_t* var); // seat s (1-3) has its own value of `var`
+void                      lookSwitched(int to); // makeCurrent: seat `to`'s own values in the cvars
+void                      lookOwn(cvar_t* var); // the current seat 2-4 takes `var` as its own (before a change)
+[[nodiscard]] bool        lookOwns(int s, const cvar_t* var);   // seat s (1-3) has its own value of `var`
 [[nodiscard]] const char* lookString(int s, const cvar_t* var); // seat s's value of `var` (seat 0's where it has none)
-void lookReset(int s);                                // seat s follows seat 1's look again (seat_look_reset)
-[[nodiscard]] bool lookVar(const cvar_t* var);        // `var` is one of the look's (name, colours, Player Appearance)
-void registerLookCommands();
+void                      lookReset(int s);                     // seat s follows seat 1's look again (seat_look_reset)
+[[nodiscard]] bool        lookVar(const cvar_t* var); // `var` is one of the look's (name, colours, Player Appearance)
+void                      registerLookCommands();
 // splitopts (vr_seatmenu.cpp, vr_seatopts_test.cpp): the menu's draws in a seat 2-4's tile; vr_seat_opts_test
 [[nodiscard]] int menuTileDraws();
-void registerOptsCommands();
-void optsTestFrame();
+void              registerOptsCommands();
+void              optsTestFrame();
 // splitmenu2 (vr_seatmenu.cpp): a spot of a seat 2-4's menu (menu x, y) in the window's pixels (top down) as its tile
 // last drew it (false: not drawn yet); vr_seat_menupad_test (vr_seatmenupad_test.cpp); each seat's default hue
 [[nodiscard]] bool menuToWindow(float cx, float cy, float& wx, float& wy);
-void registerMenuPadCommands();
-void menuPadTestFrame();
+void               registerMenuPadCommands();
+void               menuPadTestFrame();
 void lookDefaultHue(int s); // (vr_seatlook.cpp) a seat joining with no hue of its own: seat 1's, s quarters round
 // splitsync (vr_seatsync.cpp): vr_seat_sync_test (the other players' wounds, armour and rope climb in every seat)
 void registerSyncCommands();

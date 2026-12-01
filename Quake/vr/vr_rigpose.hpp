@@ -1,11 +1,11 @@
-// vr_rigpose.hpp -- a ragdoll rig's bones posed by the model's own frames (vr_ragdoll.hpp's Rig::poseRot / posePos), and
-// between frames along a spline: r_lerpmodels 3's limbs (vr_animsmooth.cpp). Small helpers shared by the renderer's
+// vr_rigpose.hpp -- a ragdoll rig's bones posed by the model's own frames (vr_ragdoll.hpp's Rig::poseRot / posePos),
+// and between frames along a spline: r_lerpmodels 3's limbs (vr_animsmooth.cpp). Small helpers shared by the renderer's
 // smoothing and the ragdolls (the animated bones an active ragdoll follows); the rig itself is vr_ragdoll.cpp's.
 //
-// The spline: a cubic segment from key 1 to key 2 of four keys (0 the one before, 3 the one expected after), each a frame
-// shown for a span of time (`span`: 0..1, 1..2, 2..3, seconds), its tangents the keys' non-uniform Catmull-Rom ones
-// (the speed carried through each key, whatever the spans), scaled by 1 - tension (1: easing to rest at each key). At
-// t 0 it is key 1 exactly, at t 1 key 2 exactly: its weights are (0, 1, 0, 0) and (0, 0, 1, 0).
+// The spline: a cubic segment from key 1 to key 2 of four keys (0 the one before, 3 the one expected after), each a
+// frame shown for a span of time (`span`: 0..1, 1..2, 2..3, seconds), its tangents the keys' non-uniform Catmull-Rom
+// ones (the speed carried through each key, whatever the spans), scaled by 1 - tension (1: easing to rest at each key).
+// At t 0 it is key 1 exactly, at t 1 key 2 exactly: its weights are (0, 1, 0, 0) and (0, 0, 1, 0).
 
 #pragma once
 
@@ -55,18 +55,27 @@ struct Spline
 [[nodiscard]] glm::quat rotation(const glm::quat q[4], const Spline& s);
 
 // The rig's bones along the spline through poses `poses` (four): each bone's rotation by rotation(), its joint with its
-// parent carried by the parent as posed here, plus the gap the fits leave there (the keys' along the spline: at a key, the
-// key's own transform); a root, a loose bone or one whose parent is in `alone` (bits): its pivot along the spline. `out`:
-// numBones of them.
+// parent carried by the parent as posed here, plus the gap the fits leave there (the keys' along the spline: at a key,
+// the key's own transform); a root, a loose bone or one whose parent is in `alone` (bits): its pivot along the spline.
+// `out`: numBones of them.
 void along(const ragdoll::Rig& rig, const int poses[4], const Spline& s, za::U32 alone, Rigid* out);
 // ... with the bones' keys from `keys` ([pose * numBones + bone]; nullptr: key()'s).
 // `want` (bits; every overload): only these bones made (`out`'s others untouched); it must hold each wanted bone's
 // parents up to the root (wantWithParents): a bone's place is its parent's as made here.
-void along(const ragdoll::Rig& rig, const Rigid* keys, const int poses[4], const Spline& s, za::U32 alone, Rigid* out,
-    za::U32 want = ~0u);
+void along(const ragdoll::Rig& rig,
+           const Rigid*        keys,
+           const int           poses[4],
+           const Spline&       s,
+           za::U32             alone,
+           Rigid*              out,
+           za::U32             want = ~0u);
 // ... with the keys by slot: `keys[i][bone]` bone's key in the i-th of the four poses (a caller's own, made already).
-void alongSlots(const ragdoll::Rig& rig, const Rigid (*keys)[ragdoll::maxBones], const Spline& s, za::U32 alone, Rigid* out,
-    za::U32 want = ~0u);
+void alongSlots(const ragdoll::Rig& rig,
+                const Rigid (*keys)[ragdoll::maxBones],
+                const Spline& s,
+                za::U32       alone,
+                Rigid*        out,
+                za::U32       want = ~0u);
 // `want` with every parent of its bones, up to their roots (qcbuiltins: a few vertices' bones made alone).
 [[nodiscard]] za::U32 wantWithParents(const ragdoll::Rig& rig, za::U32 want);
 

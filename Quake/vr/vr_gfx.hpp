@@ -65,23 +65,25 @@ enum class Blend
 
 struct State
 {
-    Shade shade{Shade::Color};
-    Blend blend{Blend::Alpha};
-    bool depthTest{true};
-    bool depthWrite{false};
-    glm::vec4 params{0.f}; // the shade's own settings (Shade::Screen's)
+    Shade     shade{Shade::Color};
+    Blend     blend{Blend::Alpha};
+    bool      depthTest{true};
+    bool      depthWrite{false};
+    glm::vec4 params{0.f};                // the shade's own settings (Shade::Screen's)
     glm::vec3 screen{240.f, 150.f, 0.5f}; // Shade::Screen's pixels across, down, and scanlines a pixel
-    bool trueColor{false}; // Shade::Screen: the texture's own colours instead of its brightness in the vertex colour (the wrist gadget's)
+    bool      trueColor{
+        false}; // Shade::Screen: the texture's own colours instead of its brightness in the vertex colour (the wrist gadget's)
     // Shade::Screen as rounded glass (the ammo screens: vr_screenstyle.hpp): corner radius and inner bevel's width (in the
     // virtual screen's pixels; outside the corners nothing is drawn), vignette, glass sheen. 0: the plain square screen.
     glm::vec4 frame{0.f};
     glm::vec4 glass{0.f}; // and the glass's own colour under the face (rgb) and the digits' softness (a, 0..1)
     float taper{1.f}; // and its shape: a trapezoid, its top's width this fraction of its bottom's (1: the rectangle)
-    // Shade::Screen translucent (the flat-screen visor's panels, vr_visor.cpp): > 0 the face at the vertex alpha, what is lit
-    // on it towards opaque by its brightness, all of it times this (a fade); premultiplied (Blend::Premultiplied). 0: the
-    // vertex alpha throughout.
+    // Shade::Screen translucent (the flat-screen visor's panels, vr_visor.cpp): > 0 the face at the vertex alpha, what
+    // is lit on it towards opaque by its brightness, all of it times this (a fade); premultiplied
+    // (Blend::Premultiplied). 0: the vertex alpha throughout.
     float inkAlpha{0.f};
-    float lodBias{0.f}; // Shade::Screen: texture levels sharper than it would read (the world menu panels' text: vr_flat_wuitext_sharp)
+    float lodBias{
+        0.f}; // Shade::Screen: texture levels sharper than it would read (the world menu panels' text: vr_flat_wuitext_sharp)
     // Soft (premultiplied blends): the opaque scene's distances along the view (vr_water.hpp's opaqueSceneDistances,
     // half the target's size); each vertex's colour times how far in front of the scene it is over its Vertex::soft
     // (0 to 1, smoothly). 0: not soft.
@@ -94,13 +96,13 @@ struct State
     // others: the first drawn). The stencil's top bit (vr_gfx_gl.cpp onceStencilBit), left clear; then the same
     // vertices again, unmarking. Triangle lists through draw() only.
     bool once{false};
-    // Flatscreen play's model FOV (flatplay::modelFov): what is drawn on or leaves the player's own models, so it stays on
-    // them. Nothing outside the mode, or with it off.
+    // Flatscreen play's model FOV (flatplay::modelFov): what is drawn on or leaves the player's own models, so it stays
+    // on them. Nothing outside the mode, or with it off.
     bool flatModelFov{false};
-    // Its own motion (temporal AA's and SpaceWarp's motion vectors): the world transform from where its vertices are now to
-    // where they were drawn a frame ago (a hand-held screen's). Without it a depth-writing draw takes the camera's motion,
-    // as if fixed in the world: SpaceWarp's made-up frames left the wrist gadget's screen behind its moving hand. Only
-    // opaque, depth-writing draws (a translucent one's depth is not the scene's: ignored there).
+    // Its own motion (temporal AA's and SpaceWarp's motion vectors): the world transform from where its vertices are
+    // now to where they were drawn a frame ago (a hand-held screen's). Without it a depth-writing draw takes the
+    // camera's motion, as if fixed in the world: SpaceWarp's made-up frames left the wrist gadget's screen behind its
+    // moving hand. Only opaque, depth-writing draws (a translucent one's depth is not the scene's: ignored there).
     const glm::mat4* prevFromNow{nullptr};
 };
 
@@ -112,10 +114,10 @@ void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& s
 // uploaded when they change, then drawn from it in both eyes and every frame until they change again.
 struct StaticTriangles
 {
-    unsigned buffer{0};
+    unsigned  buffer{0};
     za::SizeT capacity{0}; // bytes
     za::SizeT count{0};    // vertices
-    long long uploads{0};    // so far (vr_decal_count)
+    long long uploads{0};  // so far (vr_decal_count)
     long long uploadedBytes{0};
 };
 void upload(StaticTriangles& triangles, za::Span<const Vertex> vertices);
@@ -128,7 +130,7 @@ void draw(const StaticTriangles& triangles, const glm::mat4& mvp, const State& s
 // contents change (orphaned: frames still reading the old contents keep them).
 struct StorageBuffer
 {
-    unsigned buffer{0};
+    unsigned  buffer{0};
     za::SizeT capacity{0}; // bytes
     za::SizeT size{0};     // bytes uploaded
 };
@@ -149,32 +151,32 @@ void bindTexture(unsigned unit, Texture texture);
 struct ParticleInstance
 {
     glm::vec3 org;
-    float half;
+    float     half;
     glm::vec4 color; // premultiplied
     glm::vec3 vel;
-    float streak;
-    float cos, sin;
-    float soft; // as Vertex::soft
-    float pull;
+    float     streak;
+    float     cos, sin;
+    float     soft; // as Vertex::soft
+    float     pull;
     glm::vec4 uv;
-    float flat; // 1: lying on the horizontal plane
-    float cell; // atlas cell for conservative support bounds; -1: full support
-    float kind; // its atlas cell always (vr_debug_particle_waste's count by texture)
-    float pad;
+    float     flat; // 1: lying on the horizontal plane
+    float     cell; // atlas cell for conservative support bounds; -1: full support
+    float     kind; // its atlas cell always (vr_debug_particle_waste's count by texture)
+    float     pad;
 };
 static_assert(sizeof(ParticleInstance) == 96);
 
 // Particles uploaded for this frame (uploadParticles), valid until the frame ends.
 struct ParticleBatch
 {
-    unsigned buffer{0};
+    unsigned  buffer{0};
     za::SizeT offset{0};
     za::SizeT count{0};
-    bool trim{false}; // at least one sprite has useful transparent margins
+    bool      trim{false}; // at least one sprite has useful transparent margins
     unsigned serial{0}; // the frame it was uploaded in (gl_frameres_serial): drawn in another, vr_debug_glstate says so
 };
 // Base-level nonzero RGBA bounds, including a 16-texel atlas guard; in atlas UVs.
-void particleSupportBounds(za::Span<const glm::vec4> bounds, int width, int height);
+void                        particleSupportBounds(za::Span<const glm::vec4> bounds, int width, int height);
 [[nodiscard]] ParticleBatch uploadParticles(za::Span<const ParticleInstance> particles, bool trim);
 // Which of them a draw is for: all, or those small or large in the view (ParticleSplit).
 enum class ParticlePass : int
@@ -188,36 +190,52 @@ struct ParticleSplit
 {
     float pixelScale{0.f};
     float largePixels{0.f};
-    float viewWidth{0.f}, viewHeight{0.f}; // the scene's viewport in its pixels (as pixelScale's): the size cap's, the waste count's big ones
+    float viewWidth{0.f},
+        viewHeight{0.f}; // the scene's viewport in its pixels (as pixelScale's): the size cap's, the waste count's big ones
 };
 // vr_debug_particle_waste: the counts since the last call (then cleared), particleWasteSlots x 3 (shaded, visible,
 // more than faint), a slot per atlas cell and size (cell * 2, + 1 if big). False if nothing was counted yet.
-constexpr int particleWasteSlots = 64;
+constexpr int      particleWasteSlots = 64;
 [[nodiscard]] bool readParticleWaste(za::Span<za::U32> counts);
 // Draws them in the scene view (sceneViewProjection, sceneCamera); `pull`: moved towards the eye by their pull.
 // `reverse` (vr_particle_saturate): composited in reverse order into a target of their own, the pixels already opaque
 // skipped by the ones under them, then blended over the scene (the same image, less fill), when the scene's target
 // allows it.
-void drawParticles(const ParticleBatch& batch, bool pull, const State& state, Texture texture,
-    ParticlePass pass = ParticlePass::All, const ParticleSplit& split = {}, bool reverse = false);
+void drawParticles(const ParticleBatch& batch,
+                   bool                 pull,
+                   const State&         state,
+                   Texture              texture,
+                   ParticlePass         pass    = ParticlePass::All,
+                   const ParticleSplit& split   = {},
+                   bool                 reverse = false);
 // The large ones (split) drawn at half the scene's size into a target of their own, hidden behind the scene's
 // `distances` (width x height, water::opaqueSceneDistances; `soft`: fading against them too), then blended into the
 // scene in one pass. A quarter of their fragments, a little softer. `retro`: their effective retro set (0 off). `viewport`: the
 // scene's (R_SceneViewport); `restore` binds the scene's framebuffer again. False if it could not (drawn nothing).
-[[nodiscard]] int halfTargetsMade(); // its targets made so far (vr_frame_log)
+[[nodiscard]] int halfTargetsMade();  // its targets made so far (vr_frame_log)
 [[nodiscard]] int underTargetsMade(); // vr_particle_saturate's framebuffers made (attached and checked) so far
-// VR stopped (stereo::releaseTargets): the particles' scene-sized targets (half size, reverse order) freed, made again at
-// their next use.
-void releaseSceneTargets();
-[[nodiscard]] bool drawParticlesHalf(const ParticleBatch& batch, bool pull, Texture texture, const ParticleSplit& split,
-    Texture distances, int width, int height, const int viewport[4], bool soft, int retro, void (*restore)());
+// VR stopped (stereo::releaseTargets): the particles' scene-sized targets (half size, reverse order) freed, made again
+// at their next use.
+void               releaseSceneTargets();
+[[nodiscard]] bool drawParticlesHalf(
+    const ParticleBatch& batch,
+    bool                 pull,
+    Texture              texture,
+    const ParticleSplit& split,
+    Texture              distances,
+    int                  width,
+    int                  height,
+    const int            viewport[4],
+    bool                 soft,
+    int                  retro,
+    void (*restore)());
 
 // A lit tube made on the GPU from one record a ring (the flashlight's chain, the chainsaw's cord: vr_coil.cpp): `sides`
-// vertices round each ring, consecutive rings joined; opaque, depth-tested and written, in the scene view. Each vertex is lit as the
-// cord's CPU shading was: the ring's ambient light shaded by the normal against `key` (0.6 .. 1.4), its lamps' light by
-// its angle to where it comes from, and a sheen towards the eye (each eye's own); times `albedo`. A ring's ambient.w
-// mixes its albedo towards `rust` (and takes its sheen away), its lamp.w darkens it (grime): the flashlight's chain's
-// links (vr_coil.cpp); 0 for a plain tube.
+// vertices round each ring, consecutive rings joined; opaque, depth-tested and written, in the scene view. Each vertex
+// is lit as the cord's CPU shading was: the ring's ambient light shaded by the normal against `key` (0.6 .. 1.4), its
+// lamps' light by its angle to where it comes from, and a sheen towards the eye (each eye's own); times `albedo`. A
+// ring's ambient.w mixes its albedo towards `rust` (and takes its sheen away), its lamp.w darkens it (grime): the
+// flashlight's chain's links (vr_coil.cpp); 0 for a plain tube.
 struct TubeRing
 {
     glm::vec4 mid;     // xyz the ring's middle, w the tube's radius
@@ -231,10 +249,10 @@ struct TubeRing
 static_assert(sizeof(TubeRing) == 96);
 struct TubeBatch
 {
-    unsigned buffer{0};
+    unsigned  buffer{0};
     za::SizeT offset{0};
-    za::SizeT count{0}; // rings
-    unsigned serial{0}; // (as ParticleBatch's)
+    za::SizeT count{0};  // rings
+    unsigned  serial{0}; // (as ParticleBatch's)
 };
 // Into the frame's upload buffer, valid until the frame ends (drawn from it in both eyes).
 [[nodiscard]] TubeBatch uploadTube(za::Span<const TubeRing> rings);
@@ -247,15 +265,21 @@ struct TubeBatch
 // (round however few its sides) with the strands' relief (bump, the grooves darker; parallax on desktop GL only).
 struct TubeBraid
 {
-    int strands{3};      // laid round it (2 .. 8)
-    float lay{3.2f};     // a full turn of the strands every this many tube thicknesses
-    float relief{0.8f};  // 0 flat, 1 round strands (grooves as deep as half a strand's width)
-    float colour{0.5f};  // each strand's own shade, fibres, dirt (0 none, 1 strong)
-    bool parallax{true}; // the grooves shift with the view (GLES: the bump alone)
+    int   strands{3};     // laid round it (2 .. 8)
+    float lay{3.2f};      // a full turn of the strands every this many tube thicknesses
+    float relief{0.8f};   // 0 flat, 1 round strands (grooves as deep as half a strand's width)
+    float colour{0.5f};   // each strand's own shade, fibres, dirt (0 none, 1 strong)
+    bool  parallax{true}; // the grooves shift with the view (GLES: the bump alone)
 };
-void drawTube(const TubeBatch& batch, int sides, const glm::vec3& albedo, const glm::vec3& key,
-    const glm::vec3& rust = glm::vec3{0.f}, bool flat = false, float alpha = 1.f, int pattern = 0,
-    const TubeBraid* braid = nullptr);
+void drawTube(const TubeBatch& batch,
+              int              sides,
+              const glm::vec3& albedo,
+              const glm::vec3& key,
+              const glm::vec3& rust    = glm::vec3{0.f},
+              bool             flat    = false,
+              float            alpha   = 1.f,
+              int              pattern = 0,
+              const TubeBraid* braid   = nullptr);
 // In a map's load (VR_NewMap): the tube's program made and drawn once, not at a cord's first frame in play.
 void prepareTube();
 
@@ -282,24 +306,24 @@ struct CurveSample
 static_assert(sizeof(BentVertex) == 32 && sizeof(CurveSample) == 48);
 struct BentBatch
 {
-    unsigned buffer{0};
+    unsigned  buffer{0};
     za::SizeT offset{0};
-    za::SizeT count{0}; // vec4s
-    unsigned serial{0}; // (as ParticleBatch's)
+    za::SizeT count{0};  // vec4s
+    unsigned  serial{0}; // (as ParticleBatch's)
 };
 [[nodiscard]] BentBatch uploadBent(za::Span<const glm::vec4> data);
 struct BentDraw
 {
-    int meshFirst{0};    // the mesh's first vec4 in the batch
-    int meshVertices{0}; // its vertices (triangles: three each)
-    int curveFirst{0};   // the curve's first vec4
-    int samples{0};      // its samples (at least 2)
-    int copies{0};
-    float period{30.f}; // model units from one copy to the next
-    float scale{1.f};
-    Texture skin{0};
-    Texture fullbright{0}; // 0: none
-    glm::vec3 light{1.f};  // the light on its lit texels (1: Quake's full light)
+    int       meshFirst{0};    // the mesh's first vec4 in the batch
+    int       meshVertices{0}; // its vertices (triangles: three each)
+    int       curveFirst{0};   // the curve's first vec4
+    int       samples{0};      // its samples (at least 2)
+    int       copies{0};
+    float     period{30.f}; // model units from one copy to the next
+    float     scale{1.f};
+    Texture   skin{0};
+    Texture   fullbright{0}; // 0: none
+    glm::vec3 light{1.f};    // the light on its lit texels (1: Quake's full light)
 };
 void drawBent(const BentBatch& batch, const BentDraw& draw);
 
@@ -312,7 +336,7 @@ void sceneCamera(glm::vec3& origin, glm::vec3& right, glm::vec3& up);
 // The console font: its texture (or its restyled copy: vr_fontstyle.cpp, Menu > Fonts), and a character's texture
 // rectangle (u0, v0, u1, v1). `grow` (if given): how much bigger than the glyph, each side, that rectangle is drawn,
 // over the glyph's size (a restyled letter's outline and shadow; else 0).
-[[nodiscard]] Texture fontTexture();
+[[nodiscard]] Texture   fontTexture();
 [[nodiscard]] glm::vec4 fontGlyph(unsigned char c, float* grow = nullptr);
 
 // The offscreen colour targets drawn into here (canvases, screens, boards) are gfx::RenderTarget (vr_glutil.hpp: made
@@ -334,10 +358,10 @@ void onGameDirChanged();
 // replaced at will (Doom's screen on the wrist gadget: vr_doom.cpp).
 struct Picture
 {
-    void* texture{nullptr}; // gltexture_t
-    unsigned char* pixels{nullptr}; // its source (the texture manager reloads it from there)
-    int width{0};
-    int height{0};
+    void*          texture{nullptr}; // gltexture_t
+    unsigned char* pixels{nullptr};  // its source (the texture manager reloads it from there)
+    int            width{0};
+    int            height{0};
 };
 // Made when first needed (once: the size never changes); `name` a literal.
 void ensurePicture(Picture& picture, int width, int height, const char* name);
@@ -347,19 +371,19 @@ void updatePicture(Picture& picture, const void* rgba);
 // 2D drawing between begin2D() and end2D(), in virtual screen coordinates (y down).
 namespace draw2D
 {
-void color(const glm::vec4& rgba);                         // tints what follows
+void color(const glm::vec4& rgba); // tints what follows
 void fill(float x, float y, float w, float h, const glm::vec3& rgb);
-void pic(float x, float y, const char* wadName, float scale = 1.f); // a gfx.wad picture
-void text(float x, float y, float size, const char* text);  // the console font
+void pic(float x, float y, const char* wadName, float scale = 1.f);       // a gfx.wad picture
+void text(float x, float y, float size, const char* text);                // the console font
 void picture(const Picture& picture, float x, float y, float w, float h); // whole, stretched over the rectangle
 
 // A dry run's signature (a canvas drawn again only when what it would draw changed: the flat-screen visor's panels):
 // between beginSignature and endSignature the calls above draw nothing and fold what they would draw (and `sign`'s
 // bytes: a caller's own drawing, such as Draw_SubPic's) into a hash.
-void beginSignature();
+void                             beginSignature();
 [[nodiscard]] unsigned long long endSignature();
-[[nodiscard]] bool signing();
-void sign(const void* bytes, za::SizeT size);
+[[nodiscard]] bool               signing();
+void                             sign(const void* bytes, za::SizeT size);
 } // namespace draw2D
 
 // The engine's 2D pass (menus, console, HUD) redirected into `canvas` (made for the size), cleared to transparent
@@ -379,9 +403,12 @@ void copy(const RenderTarget& target, Texture image);
 // RGBA8 colour textures: the mock backend's eye images (no data), or images such as the particle
 // atlas (`rgba`, rows top first; linear filtering, clamped). `mipmaps`: with a full mipmap chain
 // built from `rgba`, filtered trilinearly and anisotropically (the decals' atlas).
-[[nodiscard]] Texture createTexture(int width, int height, const void* rgba = nullptr, bool mipmaps = false,
-    const char* label = nullptr); // label: its GL label (vr_vram_report)
-void destroyTexture(Texture texture);
+[[nodiscard]] Texture createTexture(int         width,
+                                    int         height,
+                                    const void* rgba    = nullptr,
+                                    bool        mipmaps = false,
+                                    const char* label   = nullptr); // label: its GL label (vr_vram_report)
+void                  destroyTexture(Texture texture);
 
 // OpenGL only, for the module's own GL passes (vr_bloom.cpp, vr_lighting.cpp): a program from GLSL
 // sources (no `fragment`: depth only), labelled `name`; 0, with a warning, if it does not build.
@@ -395,13 +422,43 @@ void precompilePrograms();
 } // namespace qvr::gfx
 
 // The modules' own (each as its first use would make them; gfx::precompilePrograms calls them).
-namespace qvr::bloom { void precompilePrograms(); }
-namespace qvr::bttrails { void precompilePrograms(); }
-namespace qvr::dynres { void precompilePrograms(); }
-namespace qvr::foveated { void precompilePrograms(); }
-namespace qvr::haze { void precompilePrograms(); }
-namespace qvr::lighting { void precompilePrograms(); }
-namespace qvr::stereo { void precompilePrograms(); }
-namespace qvr::temporal { void precompilePrograms(); }
-namespace qvr::upscale { void precompilePrograms(); }
-namespace qvr::water { void precompilePrograms(); }
+namespace qvr::bloom
+{
+void precompilePrograms();
+}
+namespace qvr::bttrails
+{
+void precompilePrograms();
+}
+namespace qvr::dynres
+{
+void precompilePrograms();
+}
+namespace qvr::foveated
+{
+void precompilePrograms();
+}
+namespace qvr::haze
+{
+void precompilePrograms();
+}
+namespace qvr::lighting
+{
+void precompilePrograms();
+}
+namespace qvr::stereo
+{
+void precompilePrograms();
+}
+namespace qvr::temporal
+{
+void precompilePrograms();
+}
+namespace qvr::upscale
+{
+void precompilePrograms();
+}
+namespace qvr::water
+{
+void precompilePrograms();
+}

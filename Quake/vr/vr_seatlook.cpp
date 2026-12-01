@@ -54,26 +54,26 @@ constexpr int maxLookVars = 512; // (the settings a seat has made its own: the f
 struct LookVar
 {
     cvar_t* var = nullptr;
-    bool own[maxSeats]{};       // seat s has its own value (seat 0: never; its are the cvar's)
-    char* str[maxSeats]{};      // seat s's own string while it is not current; while it is, seat 0's (the exchange)
-    float val[maxSeats]{};      // ... and its value
+    bool    own[maxSeats]{}; // seat s has its own value (seat 0: never; its are the cvar's)
+    char*   str[maxSeats]{}; // seat s's own string while it is not current; while it is, seat 0's (the exchange)
+    float   val[maxSeats]{}; // ... and its value
 };
 
 struct LookState
 {
     LookVar vars[maxLookVars];
-    int count = 0;
-    int in = 0; // the seat whose own values are in the cvars now (0: seat 1's alone)
-    bool marked = false;     // the player's own menu pages' rows flagged (menu::markSeatPrefPages, once)
-    bool exchanging = false; // a swap's callbacks running (VR_SeatPrefsExchanging)
+    int     count      = 0;
+    int     in         = 0;     // the seat whose own values are in the cvars now (0: seat 1's alone)
+    bool    marked     = false; // the player's own menu pages' rows flagged (menu::markSeatPrefPages, once)
+    bool    exchanging = false; // a swap's callbacks running (VR_SeatPrefsExchanging)
 };
 LookState look; // seat-shared: every seat's own look, by seat (the cvars hold the current seat's)
 
 [[nodiscard]] LookVar* find(const cvar_t* var)
 {
-    for(int i = 0; i < look.count; i++)
+    for (int i = 0; i < look.count; i++)
     {
-        if(look.vars[i].var == var)
+        if (look.vars[i].var == var)
         {
             return &look.vars[i];
         }
@@ -84,9 +84,9 @@ LookState look; // seat-shared: every seat's own look, by seat (the cvars hold t
 [[nodiscard]] LookVar* findOrAdd(cvar_t* var)
 {
     LookVar* v = find(var);
-    if(!v && look.count < maxLookVars)
+    if (!v && look.count < maxLookVars)
     {
-        v = &look.vars[look.count++];
+        v      = &look.vars[look.count++];
         v->var = var;
     }
     return v;
@@ -94,7 +94,7 @@ LookState look; // seat-shared: every seat's own look, by seat (the cvars hold t
 
 void ensureMarked()
 {
-    if(!look.marked)
+    if (!look.marked)
     {
         look.marked = true;
         menu::markSeatPrefPages();
@@ -105,24 +105,24 @@ void ensureMarked()
 // differ, so what they made follows (splitopts)
 void exchange(const int s)
 {
-    for(int i = 0; i < look.count; i++)
+    for (int i = 0; i < look.count; i++)
     {
         LookVar& v = look.vars[i];
-        if(v.own[s])
+        if (v.own[s])
         {
             const char* str = v.var->string;
-            v.var->string = v.str[s];
-            v.str[s] = const_cast<char*>(str);
+            v.var->string   = v.str[s];
+            v.str[s]        = const_cast<char*>(str);
             const float val = v.var->value;
-            v.var->value = v.val[s];
-            v.val[s] = val;
+            v.var->value    = v.val[s];
+            v.val[s]        = val;
         }
     }
     look.exchanging = true;
-    for(int i = 0; i < look.count; i++)
+    for (int i = 0; i < look.count; i++)
     {
         LookVar& v = look.vars[i];
-        if(v.own[s] && v.var->callback && ZA_STRCMP(v.var->string, v.str[s]) != 0)
+        if (v.own[s] && v.var->callback && ZA_STRCMP(v.var->string, v.str[s]) != 0)
         {
             v.var->callback(v.var);
         }
@@ -140,13 +140,13 @@ void exchange(const int s)
 void setOwn(const int s, cvar_t* var, const char* value)
 {
     LookVar* v = findOrAdd(var);
-    if(!v)
+    if (!v)
     {
         return;
     }
-    if(s == look.in)
+    if (s == look.in)
     {
-        if(!v->own[s])
+        if (!v->own[s])
         {
             v->own[s] = true; // (the cvar's value, seat 0's, goes aside as the exchange keeps it)
             v->str[s] = Z_Strdup(var->string);
@@ -155,7 +155,7 @@ void setOwn(const int s, cvar_t* var, const char* value)
         Cvar_SetQuick(var, value);
         return;
     }
-    if(v->own[s])
+    if (v->own[s])
     {
         Z_Free(v->str[s]);
     }
@@ -167,15 +167,17 @@ void setOwn(const int s, cvar_t* var, const char* value)
 // seat_look <2-4> <cvar> [value]: that seat's own value of one of the look's settings (printed without a value)
 void seatLook_f()
 {
-    const int s = seatArg(1);
-    cvar_t* var = Cmd_Argc() > 2 ? Cvar_FindVar(Cmd_Argv(2)) : nullptr;
-    if(s < 0 || !var || !lookVar(var))
+    const int s   = seatArg(1);
+    cvar_t*   var = Cmd_Argc() > 2 ? Cvar_FindVar(Cmd_Argv(2)) : nullptr;
+    if (s < 0 || !var || !lookVar(var))
     {
-        Con_Printf("seat_look <2-%d> <cvar> [value] : that seat's own name (_cl_name), colours (_cl_color) or other "
-                   "per-player preference (vr_seat_prefs lists them)\n", maxSeats);
+        Con_Printf(
+            "seat_look <2-%d> <cvar> [value] : that seat's own name (_cl_name), colours (_cl_color) or other "
+            "per-player preference (vr_seat_prefs lists them)\n",
+            maxSeats);
         return;
     }
-    if(Cmd_Argc() < 4)
+    if (Cmd_Argc() < 4)
     {
         Con_Printf("seat %d: \"%s\" is \"%s\"%s\n", s + 1, var->name, lookString(s, var), lookOwns(s, var) ? "" : " (seat 1's)");
         return;
@@ -187,7 +189,7 @@ void seatLook_f()
 void seatLookReset_f()
 {
     const int s = seatArg(1);
-    if(s < 0)
+    if (s < 0)
     {
         Con_Printf("seat_look_reset <2-%d> : that seat's own look forgotten (seat 1's again)\n", maxSeats);
         return;
@@ -199,16 +201,16 @@ void seatLookReset_f()
 
 void lookSwitched(const int to)
 {
-    if(look.in == to)
+    if (look.in == to)
     {
         return;
     }
-    if(look.in > 0)
+    if (look.in > 0)
     {
         exchange(look.in); // (seat 1's back in the cvars)
     }
     look.in = to > 0 && to < maxSeats ? to : 0;
-    if(look.in > 0)
+    if (look.in > 0)
     {
         exchange(look.in);
     }
@@ -223,11 +225,11 @@ bool lookVar(const cvar_t* var)
 void lookOwn(cvar_t* var)
 {
     const int s = current().index;
-    if(s <= 0 || s >= maxSeats || lookOwns(s, var))
+    if (s <= 0 || s >= maxSeats || lookOwns(s, var))
     {
         return;
     }
-    if(var == &cl_name)
+    if (var == &cl_name)
     {
         // (its name until now: seat 1's with its number, CL_SeatName)
         char name[64];
@@ -247,7 +249,7 @@ bool lookOwns(const int s, const cvar_t* var)
 const char* lookString(const int s, const cvar_t* var)
 {
     const LookVar* v = find(var);
-    if(s > 0 && s < maxSeats && v && v->own[s])
+    if (s > 0 && s < maxSeats && v && v->own[s])
     {
         return s == look.in ? var->string : v->str[s];
     }
@@ -257,16 +259,16 @@ const char* lookString(const int s, const cvar_t* var)
 
 void lookReset(const int s)
 {
-    if(s <= 0 || s >= maxSeats)
+    if (s <= 0 || s >= maxSeats)
     {
         return;
     }
     const int was = look.in;
     lookSwitched(0);
-    for(int i = 0; i < look.count; i++)
+    for (int i = 0; i < look.count; i++)
     {
         LookVar& v = look.vars[i];
-        if(v.own[s])
+        if (v.own[s])
         {
             Z_Free(v.str[s]);
             v.str[s] = nullptr;
@@ -282,12 +284,12 @@ void lookDefaultHue(const int s)
     // the markers have different colours, that can then be customized by the players themselves"): a seat without a hue
     // of its own takes seat 1's turned s quarters of the wheel (seat 2 a quarter on, 3 half, 4 three quarters), as its
     // own: kept and saved (seat_look) until its player changes it.
-    if(s <= 0 || s >= maxSeats || lookOwns(s, &vr_player_hue))
+    if (s <= 0 || s >= maxSeats || lookOwns(s, &vr_player_hue))
     {
         return;
     }
     const float h1 = Q_atof(lookString(0, &vr_player_hue));
-    const int h = (static_cast<int>(h1 + 0.5f) + s * 90) % 360;
+    const int   h  = (static_cast<int>(h1 + 0.5f) + s * 90) % 360;
     setOwn(s, &vr_player_hue, va("%d", h < 0 ? h + 360 : h));
 }
 
@@ -298,9 +300,9 @@ void seatPrefs_f()
 {
     ensureMarked();
     int n = 0;
-    for(cvar_t* v = Cvar_FindVarAfter("", 0); v; v = v->next)
+    for (cvar_t* v = Cvar_FindVarAfter("", 0); v; v = v->next)
     {
-        if(lookVar(v))
+        if (lookVar(v))
         {
             Con_Printf("%s%s", n % 4 ? " " : (n ? "\n" : ""), v->name);
             n++;
@@ -323,11 +325,11 @@ void registerLookCommands()
 extern "C" void VR_SeatLookWrite(FILE* f)
 {
     using namespace qvr::seat;
-    for(int s = 1; s < maxSeats; s++)
+    for (int s = 1; s < maxSeats; s++)
     {
-        for(int i = 0; i < look.count; i++)
+        for (int i = 0; i < look.count; i++)
         {
-            if(look.vars[i].own[s])
+            if (look.vars[i].own[s])
             {
                 fprintf(f, "seat_look %d %s \"%s\"\n", s + 1, look.vars[i].var->name, lookString(s, look.vars[i].var));
             }
@@ -341,7 +343,7 @@ extern "C" void VR_SeatLookSetting(cvar_t* var)
 {
     using namespace qvr::seat;
     const int s = current().index;
-    if(s > 0 && s < maxSeats && !lookOwns(s, var) && lookVar(var))
+    if (s > 0 && s < maxSeats && !lookOwns(s, var) && lookVar(var))
     {
         lookOwn(var);
     }

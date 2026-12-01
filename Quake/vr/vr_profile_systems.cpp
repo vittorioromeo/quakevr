@@ -71,7 +71,7 @@ enum Group
     Input,
     Server,
     Client,
-    Render,  // the CPU's side of drawing: issuing the GL commands
+    Render, // the CPU's side of drawing: issuing the GL commands
     Misc,
     GroupCount
 };
@@ -81,7 +81,7 @@ constexpr const char* groupShort[GroupCount] = {"idle", "in", "sv", "cl", "draw"
 struct Def
 {
     const char* name; // at most 16 characters (the panel's column)
-    Group group;
+    Group       group;
     const char* scopes; // the scopes' names that are this system, '|' between them
 };
 
@@ -141,16 +141,16 @@ constexpr int SysCount = static_cast<int>(sizeof(defs) / sizeof(defs[0]));
 
 [[nodiscard]] constexpr int sysIndex(const char* name)
 {
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
         const char* a = defs[i].name;
         const char* b = name;
-        while(*a && *a == *b)
+        while (*a && *a == *b)
         {
             ++a;
             ++b;
         }
-        if(*a == *b)
+        if (*a == *b)
         {
             return i;
         }
@@ -159,7 +159,7 @@ constexpr int SysCount = static_cast<int>(sizeof(defs) / sizeof(defs[0]));
 }
 constexpr int FrameCap = sysIndex("frame cap");
 constexpr int Profiler = sysIndex("profiler");
-constexpr int Other = sysIndex("other");
+constexpr int Other    = sysIndex("other");
 static_assert(FrameCap >= 0 && Profiler >= 0 && Other >= 0);
 
 // The views: each scope's time is also one view's (the eyes' scopes, the window's; the rest is shared: the simulation,
@@ -192,23 +192,47 @@ enum Count
     HeapRequestKiB,
     CountCount
 };
-constexpr const char* countNames[CountCount] = {"traces", "hull traces", "draw calls", "alias models", "box3d bodies",
-    "box3d awake", "box3d contacts", "edicts", "allocations", "C++ deletes", "C heap requests", "C heap frees", "heap requested KiB"};
-constexpr const char* countColumns[CountCount] = {"traces", "hull_traces", "draw_calls", "alias_models", "box3d_bodies",
-    "box3d_awake", "box3d_contacts", "edicts", "allocations", "cpp_deletes", "c_heap_requests", "c_heap_frees", "heap_requested_kib"};
+constexpr const char* countNames[CountCount] =
+    {"traces",
+     "hull traces",
+     "draw calls",
+     "alias models",
+     "box3d bodies",
+     "box3d awake",
+     "box3d contacts",
+     "edicts",
+     "allocations",
+     "C++ deletes",
+     "C heap requests",
+     "C heap frees",
+     "heap requested KiB"};
+constexpr const char* countColumns[CountCount] =
+    {"traces",
+     "hull_traces",
+     "draw_calls",
+     "alias_models",
+     "box3d_bodies",
+     "box3d_awake",
+     "box3d_contacts",
+     "edicts",
+     "allocations",
+     "cpp_deletes",
+     "c_heap_requests",
+     "c_heap_frees",
+     "heap_requested_kib"};
 
 [[nodiscard]] bool inList(const char* list, const char* name)
 {
     const za::SizeT n = ZA_STRLEN(name);
-    for(const char* p = list; *p;)
+    for (const char* p = list; *p;)
     {
-        const char* bar = ZA_STRCHR(p, '|');
+        const char*     bar = ZA_STRCHR(p, '|');
         const za::SizeT len = bar ? static_cast<za::SizeT>(bar - p) : ZA_STRLEN(p);
-        if(len == n && ZA_STRNCMP(p, name, n) == 0)
+        if (len == n && ZA_STRNCMP(p, name, n) == 0)
         {
             return true;
         }
-        if(!bar)
+        if (!bar)
         {
             break;
         }
@@ -219,24 +243,24 @@ constexpr const char* countColumns[CountCount] = {"traces", "hull_traces", "draw
 
 // ---- This frame ----
 
-za::I64 frameCpu[SysCount]{};
+za::I64           frameCpu[SysCount]{};
 alloccount::Stats heapBefore{};
-za::U64 allocationsBefore = 0; // the main thread's allocation count at the last frame collected's end
-int allocationsFrame = -1;           // and that frame's host_framecount
-za::I64 frameViewCpu[ViewCount]{};
-double frameGpu[SysCount]{};
-double frameViewGpu[ViewCount]{};
+za::U64           allocationsBefore = 0;  // the main thread's allocation count at the last frame collected's end
+int               allocationsFrame  = -1; // and that frame's host_framecount
+za::I64           frameViewCpu[ViewCount]{};
+double            frameGpu[SysCount]{};
+double            frameViewGpu[ViewCount]{};
 
 // ---- Sums ----
 
 struct Sum
 {
     double seconds{0.0};
-    int frames{0};
-    int gpuFrames{0};
-    int longFrames{0}; // over the long-frame limit: left out
-    int slowFrames{0}; // over 1.25 budgets: a refresh missed
-    int hitches{0};    // over vr_profile_hitch budgets (long ones too)
+    int    frames{0};
+    int    gpuFrames{0};
+    int    longFrames{0}; // over the long-frame limit: left out
+    int    slowFrames{0}; // over 1.25 budgets: a refresh missed
+    int    hitches{0};    // over vr_profile_hitch budgets (long ones too)
     double budgetMs{0.0};
     double periodSum{0.0}, periodMax{0.0};
     double busySum{0.0}, busyMax{0.0}; // the period less the waiting
@@ -248,7 +272,7 @@ struct Sum
     double gpuSum[SysCount]{}, gpuMax[SysCount]{};
     double gpuGroupSum[GroupCount]{}, gpuGroupMax[GroupCount]{};
     double gpuViewSum[ViewCount]{}, gpuViewMax[ViewCount]{};
-    bool gpuSeen[SysCount]{};
+    bool   gpuSeen[SysCount]{};
     double countSum[CountCount]{}, countMax[CountCount]{};
 };
 
@@ -267,31 +291,32 @@ void merge(Sum& into, const Sum& s)
     into.slowFrames += s.slowFrames;
     into.hitches += s.hitches;
     into.gpuQueries += s.gpuQueries;
-    into.budgetMs = s.budgetMs > 0.0 ? s.budgetMs : into.budgetMs;
-    const auto both = [](double& sum, double& max, double s2, double m2) {
+    into.budgetMs   = s.budgetMs > 0.0 ? s.budgetMs : into.budgetMs;
+    const auto both = [](double& sum, double& max, double s2, double m2)
+    {
         sum += s2;
         max = za::max(max, m2);
     };
     both(into.periodSum, into.periodMax, s.periodSum, s.periodMax);
     both(into.busySum, into.busyMax, s.busySum, s.busyMax);
     both(into.gpuTotalSum, into.gpuTotalMax, s.gpuTotalSum, s.gpuTotalMax);
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
         both(into.cpuSum[i], into.cpuMax[i], s.cpuSum[i], s.cpuMax[i]);
         both(into.gpuSum[i], into.gpuMax[i], s.gpuSum[i], s.gpuMax[i]);
         into.gpuSeen[i] = into.gpuSeen[i] || s.gpuSeen[i];
     }
-    for(int g = 0; g < GroupCount; g++)
+    for (int g = 0; g < GroupCount; g++)
     {
         both(into.groupSum[g], into.groupMax[g], s.groupSum[g], s.groupMax[g]);
         both(into.gpuGroupSum[g], into.gpuGroupMax[g], s.gpuGroupSum[g], s.gpuGroupMax[g]);
     }
-    for(int v = 0; v < ViewCount; v++)
+    for (int v = 0; v < ViewCount; v++)
     {
         both(into.viewSum[v], into.viewMax[v], s.viewSum[v], s.viewMax[v]);
         both(into.gpuViewSum[v], into.gpuViewMax[v], s.gpuViewSum[v], s.gpuViewMax[v]);
     }
-    for(int c = 0; c < CountCount; c++)
+    for (int c = 0; c < CountCount; c++)
     {
         both(into.countSum[c], into.countMax[c], s.countSum[c], s.countMax[c]);
     }
@@ -299,38 +324,38 @@ void merge(Sum& into, const Sum& s)
 
 struct Second
 {
-    Sum sum;
+    Sum        sum;
     za::String map;
 };
 
 constexpr int ringSize = 120; // seconds kept for vr_profile_report
-Second ring[ringSize];
-int ringCount = 0; // filled so far
-int ringNext = 0;
+Second        ring[ringSize];
+int           ringCount = 0; // filled so far
+int           ringNext  = 0;
 
-Sum second;       // the current second's
-Sum half;         // the current half second's (the panel)
-Sum lastHalf;     // the one before
-za::I64 secondStart = 0;
-za::I64 halfStart = 0;
-za::I64 captureStart = 0; // the CSV capture's first second's start
-za::String mapNow = "none";
+Sum        second;   // the current second's
+Sum        half;     // the current half second's (the panel)
+Sum        lastHalf; // the one before
+za::I64    secondStart  = 0;
+za::I64    halfStart    = 0;
+za::I64    captureStart = 0; // the CSV capture's first second's start
+za::String mapNow       = "none";
 
 // ---- Files ----
 
 // Kept open while in use (a row flushed at a time): opening and closing a file each second cost up to 2 ms, a hitch of
 // its own.
-za::String csvPath;   // this capture's (empty: none)
-FILE* csvFile = nullptr;
+za::String csvPath; // this capture's (empty: none)
+FILE*      csvFile = nullptr;
 za::String hitchPath; // this session's hitch log (made at the first hitch)
-FILE* hitchFile = nullptr;
-int hitchLines = 0;    // console lines this second (at most a few a second: the file has every one)
-int hitchQuiet = 0;    // those not printed
+FILE*      hitchFile  = nullptr;
+int        hitchLines = 0; // console lines this second (at most a few a second: the file has every one)
+int        hitchQuiet = 0; // those not printed
 
-za::String panelText;
+za::String                     panelText;
 za::Vector<text3d::OverlayBar> panelBars;
-float panelYaw = 0.f; // vr_profile_overlay 2: the panel's direction, easing after the head's
-bool panelPlaced = false;
+float                          panelYaw = 0.f; // vr_profile_overlay 2: the panel's direction, easing after the head's
+bool                           panelPlaced = false;
 
 [[nodiscard]] za::String stamp(const char* fmt)
 {
@@ -341,19 +366,19 @@ bool panelPlaced = false;
 [[nodiscard]] za::String column(const char* name)
 {
     za::String c;
-    for(const char* p = name; *p; ++p)
+    for (const char* p = name; *p; ++p)
     {
         const bool alnum = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9');
-        if(alnum)
+        if (alnum)
         {
             c += *p;
         }
-        else if(!c.empty() && c.back() != '_')
+        else if (!c.empty() && c.back() != '_')
         {
             c += '_';
         }
     }
-    while(!c.empty() && c.back() == '_')
+    while (!c.empty() && c.back() == '_')
     {
         c.popBack();
     }
@@ -365,11 +390,11 @@ bool panelPlaced = false;
 [[nodiscard]] double budgetMs()
 {
     const double display = displayPeriodMs();
-    if(display > 0.0)
+    if (display > 0.0)
     {
         return display;
     }
-    if(!vrActive() && host_maxfps.value > 0.f)
+    if (!vrActive() && host_maxfps.value > 0.f)
     {
         return 1000.0 / host_maxfps.value;
     }
@@ -380,33 +405,35 @@ bool panelPlaced = false;
 
 void csvHeader(FILE* f)
 {
-    fprintf(f, "# Quake VR profile by system (vr_profile_csv), %s: a row a second; ms a frame, averaged over its "
-                    "frames (max: its worst frame); each system's own time, so they add up to period_ms; gpu_*: the GPU's "
-                    "time; counts a frame\n",
-        stamp("%Y-%m-%d %H:%M:%S").cStr());
-    fprintf(f, "time_s,clock,map,frames,fps,period_ms,period_max_ms,budget_ms,slow_frames,long_frames,hitches,busy_ms,"
-                    "busy_max_ms,gpu_ms,gpu_max_ms");
-    for(const char* g : groupNames)
+    fprintf(f,
+            "# Quake VR profile by system (vr_profile_csv), %s: a row a second; ms a frame, averaged over its "
+            "frames (max: its worst frame); each system's own time, so they add up to period_ms; gpu_*: the GPU's "
+            "time; counts a frame\n",
+            stamp("%Y-%m-%d %H:%M:%S").cStr());
+    fprintf(f,
+            "time_s,clock,map,frames,fps,period_ms,period_max_ms,budget_ms,slow_frames,long_frames,hitches,busy_ms,"
+            "busy_max_ms,gpu_ms,gpu_max_ms");
+    for (const char* g : groupNames)
     {
         fprintf(f, ",group_%s_ms", column(g).cStr());
     }
-    for(const Def& d : defs)
+    for (const Def& d : defs)
     {
         fprintf(f, ",%s_ms", column(d.name).cStr());
     }
-    for(const Def& d : defs)
+    for (const Def& d : defs)
     {
         fprintf(f, ",%s_max_ms", column(d.name).cStr());
     }
-    for(const Def& d : defs)
+    for (const Def& d : defs)
     {
         fprintf(f, ",gpu_%s_ms", column(d.name).cStr());
     }
-    for(const char* v : viewNames)
+    for (const char* v : viewNames)
     {
         fprintf(f, ",view_%s_ms,view_%s_gpu_ms", column(v).cStr(), column(v).cStr());
     }
-    for(const char* c : countColumns)
+    for (const char* c : countColumns)
     {
         fprintf(f, ",%s,%s_max", c, c);
     }
@@ -415,11 +442,11 @@ void csvHeader(FILE* f)
 
 void csvRow(const Second& s, double time)
 {
-    if(csvPath.empty())
+    if (csvPath.empty())
     {
         csvPath = files::profileFile("systems_", ::time(nullptr));
         csvFile = fopen(csvPath.cStr(), "w");
-        if(!csvFile)
+        if (!csvFile)
         {
             Con_Warning("vr_profile_csv: can't write %s\n", csvPath.cStr());
             return;
@@ -428,38 +455,52 @@ void csvRow(const Second& s, double time)
         Con_Printf("vr_profile_csv: writing %s\n", csvPath.cStr());
     }
     FILE* f = csvFile;
-    if(!f)
+    if (!f)
     {
         return;
     }
-    const Sum& m = s.sum;
-    const double frames = za::max(m.frames, 1);
+    const Sum&   m         = s.sum;
+    const double frames    = za::max(m.frames, 1);
     const double gpuFrames = za::max(m.gpuFrames, 1);
-    const double period = m.periodSum / frames;
-    fprintf(f, "%.2f,%s,%s,%d,%.1f,%.3f,%.2f,%.3f,%d,%d,%d,%.3f,%.2f,%.3f,%.2f", time, stamp("%H:%M:%S").cStr(),
-        s.map.cStr(), m.frames, period > 0.0 ? 1000.0 / period : 0.0, period, m.periodMax, m.budgetMs, m.slowFrames,
-        m.longFrames, m.hitches, m.busySum / frames, m.busyMax, m.gpuTotalSum / gpuFrames, m.gpuTotalMax);
-    for(int g = 0; g < GroupCount; g++)
+    const double period    = m.periodSum / frames;
+    fprintf(f,
+            "%.2f,%s,%s,%d,%.1f,%.3f,%.2f,%.3f,%d,%d,%d,%.3f,%.2f,%.3f,%.2f",
+            time,
+            stamp("%H:%M:%S").cStr(),
+            s.map.cStr(),
+            m.frames,
+            period > 0.0 ? 1000.0 / period : 0.0,
+            period,
+            m.periodMax,
+            m.budgetMs,
+            m.slowFrames,
+            m.longFrames,
+            m.hitches,
+            m.busySum / frames,
+            m.busyMax,
+            m.gpuTotalSum / gpuFrames,
+            m.gpuTotalMax);
+    for (int g = 0; g < GroupCount; g++)
     {
         fprintf(f, ",%.3f", m.groupSum[g] / frames);
     }
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
         fprintf(f, ",%.3f", m.cpuSum[i] / frames);
     }
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
         fprintf(f, ",%.3f", m.cpuMax[i]);
     }
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
         fprintf(f, ",%.3f", m.gpuSum[i] / gpuFrames);
     }
-    for(int v = 0; v < ViewCount; v++)
+    for (int v = 0; v < ViewCount; v++)
     {
         fprintf(f, ",%.3f,%.3f", m.viewSum[v] / frames, m.gpuViewSum[v] / gpuFrames);
     }
-    for(int c = 0; c < CountCount; c++)
+    for (int c = 0; c < CountCount; c++)
     {
         fprintf(f, ",%.1f,%.0f", m.countSum[c] / frames, m.countMax[c]);
     }
@@ -469,12 +510,12 @@ void csvRow(const Second& s, double time)
 
 void closeCsv()
 {
-    if(csvFile)
+    if (csvFile)
     {
         fclose(csvFile);
         csvFile = nullptr;
     }
-    if(!csvPath.empty())
+    if (!csvPath.empty())
     {
         Con_Printf("vr_profile_csv: closed %s\n", csvPath.cStr());
         csvPath.clear();
@@ -488,29 +529,28 @@ void hitch(double periodMs, double hostMs, double budget, const int counts[Count
     struct Part
     {
         double ms;
-        int system;
+        int    system;
     };
     za::Vector<Part> parts;
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
         const double ms = static_cast<double>(frameCpu[i]) / 1e6;
-        if(ms >= 0.05)
+        if (ms >= 0.05)
         {
             parts.pushBack({ms, i});
         }
     }
     za::quickSort(parts.begin(), parts.end(), [](const Part& a, const Part& b) { return a.ms > b.ms; });
 
-    if(hitchLines < 5)
+    if (hitchLines < 5)
     {
         za::String line;
-        for(za::SizeT k = 0; k < parts.size() && k < 5; k++)
+        for (za::SizeT k = 0; k < parts.size() && k < 5; k++)
         {
             qvr::strings::appendf(line, "%s%s %.1f", k ? ", " : "", defs[parts[k].system].name, parts[k].ms);
         }
-        Con_Printf("vr_profile: hitch %.1f ms (%.1f budgets), %s: %s\n", periodMs, periodMs / budget, mapNow.cStr(),
-            line.cStr());
-        if(!scopes.empty())
+        Con_Printf("vr_profile: hitch %.1f ms (%.1f budgets), %s: %s\n", periodMs, periodMs / budget, mapNow.cStr(), line.cStr());
+        if (!scopes.empty())
         {
             Con_Printf("  scopes: %s\n", scopes.cStr());
         }
@@ -522,40 +562,41 @@ void hitch(double periodMs, double hostMs, double budget, const int counts[Count
     }
 
     const bool created = hitchPath.empty();
-    if(created)
+    if (created)
     {
         hitchPath = files::profileFile("hitches_", ::time(nullptr));
     }
-    if(!hitchFile)
+    if (!hitchFile)
     {
         hitchFile = fopen(hitchPath.cStr(), "a"); // (again after a stop: the session's one file)
     }
     FILE* f = hitchFile;
-    if(!f)
+    if (!f)
     {
         return;
     }
-    if(created)
+    if (created)
     {
-        fprintf(f, "# Quake VR hitches (vr_profile_hitch): frames over %.2f budgets, each with its systems' own time "
-                        "(ms), which add up to period_ms\nclock,map,period_ms,budget_ms,host_ms",
-            vr_profile_hitch.value);
-        for(const Def& d : defs)
+        fprintf(f,
+                "# Quake VR hitches (vr_profile_hitch): frames over %.2f budgets, each with its systems' own time "
+                "(ms), which add up to period_ms\nclock,map,period_ms,budget_ms,host_ms",
+                vr_profile_hitch.value);
+        for (const Def& d : defs)
         {
             fprintf(f, ",%s_ms", column(d.name).cStr());
         }
-        for(const char* c : countColumns)
+        for (const char* c : countColumns)
         {
             fprintf(f, ",%s", c);
         }
         fprintf(f, ",scopes\n");
     }
     fprintf(f, "%s,%s,%.2f,%.2f,%.2f", stamp("%H:%M:%S").cStr(), mapNow.cStr(), periodMs, budget, hostMs);
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
         fprintf(f, ",%.3f", static_cast<double>(frameCpu[i]) / 1e6);
     }
-    for(int c = 0; c < CountCount; c++)
+    for (int c = 0; c < CountCount; c++)
     {
         fprintf(f, ",%d", counts[c]);
     }
@@ -569,11 +610,11 @@ void hitch(double periodMs, double hostMs, double budget, const int counts[Count
 [[nodiscard]] Sum lastSeconds(double seconds, za::String& map)
 {
     Sum s;
-    Sum current = second; // this second so far
+    Sum current     = second; // this second so far
     current.seconds = za::max(0.0, nowSeconds() - static_cast<double>(secondStart) / 1e9);
     merge(s, current);
     map = mapNow;
-    for(int k = 0; k < ringCount && s.seconds < seconds - 0.25; k++)
+    for (int k = 0; k < ringCount && s.seconds < seconds - 0.25; k++)
     {
         const Second& r = ring[(ringNext - 1 - k + ringSize) % ringSize];
         merge(s, r.sum);
@@ -583,24 +624,24 @@ void hitch(double periodMs, double hostMs, double budget, const int counts[Count
 
 struct Row
 {
-    int index;
+    int    index;
     double avg;
 };
 
 // The systems of a group (or all, group -1), costliest first, down to `least` ms (or their max to 10 times that).
 [[nodiscard]] za::Vector<Row> rows(const Sum& s, int group, bool gpuSide, double least)
 {
-    const double frames = za::max(gpuSide ? s.gpuFrames : s.frames, 1);
+    const double    frames = za::max(gpuSide ? s.gpuFrames : s.frames, 1);
     za::Vector<Row> out;
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
-        if(group >= 0 && defs[i].group != group)
+        if (group >= 0 && defs[i].group != group)
         {
             continue;
         }
         const double avg = (gpuSide ? s.gpuSum[i] : s.cpuSum[i]) / frames;
         const double max = gpuSide ? s.gpuMax[i] : s.cpuMax[i];
-        if(avg >= least || max >= 10.0 * least)
+        if (avg >= least || max >= 10.0 * least)
         {
             out.pushBack({i, avg});
         }
@@ -611,55 +652,76 @@ struct Row
 
 void report_f()
 {
-    if(!active)
+    if (!active)
     {
         Con_Printf("vr_profile_report: not collecting (vr_profile 1, vr_profile_overlay 1 or vr_profile_csv 1)\n");
         return;
     }
     const double seconds = Cmd_Argc() > 1 ? za::max(0.5, atof(Cmd_Argv(1))) : 5.0;
-    za::String map;
-    const Sum s = lastSeconds(seconds, map);
-    if(s.frames == 0)
+    za::String   map;
+    const Sum    s = lastSeconds(seconds, map);
+    if (s.frames == 0)
     {
         Con_Printf("vr_profile_report: no frames yet\n");
         return;
     }
-    const double frames = s.frames;
+    const double frames    = s.frames;
     const double gpuFrames = za::max(s.gpuFrames, 1);
-    const double period = s.periodSum / frames;
-    Con_Printf("vr_profile_report: %s, the last %.1f s: %d frames, %.2f ms apart (%.1f fps; worst %.2f), budget %.2f ms; "
-               "%d missed a refresh, %d hitches, %d long (over 250 ms, left out)\n",
-        map.cStr(), s.seconds, s.frames, period, period > 0.0 ? 1000.0 / period : 0.0, s.periodMax, s.budgetMs,
-        s.slowFrames, s.hitches, s.longFrames);
+    const double period    = s.periodSum / frames;
+    Con_Printf(
+        "vr_profile_report: %s, the last %.1f s: %d frames, %.2f ms apart (%.1f fps; worst %.2f), budget %.2f ms; "
+        "%d missed a refresh, %d hitches, %d long (over 250 ms, left out)\n",
+        map.cStr(),
+        s.seconds,
+        s.frames,
+        period,
+        period > 0.0 ? 1000.0 / period : 0.0,
+        s.periodMax,
+        s.budgetMs,
+        s.slowFrames,
+        s.hitches,
+        s.longFrames);
     Con_Printf("%-22s %7s %7s %6s %7s %7s\n", "ms a frame", "cpu", "max", "share", "gpu", "max");
-    Con_Printf("%-22s %7.3f %7.2f %5.1f%% %7.3f %7.2f\n", "frame", period, s.periodMax, 100.0, s.gpuTotalSum / gpuFrames,
-        s.gpuTotalMax);
+    Con_Printf("%-22s %7.3f %7.2f %5.1f%% %7.3f %7.2f\n", "frame", period, s.periodMax, 100.0, s.gpuTotalSum / gpuFrames, s.gpuTotalMax);
     double total = 0.0;
-    for(int g = 0; g < GroupCount; g++)
+    for (int g = 0; g < GroupCount; g++)
     {
         const double avg = s.groupSum[g] / frames;
         total += avg;
-        Con_Printf("%-22s %7.3f %7.2f %5.1f%% %7.3f %7.2f\n", groupNames[g], avg, s.groupMax[g],
-            period > 0.0 ? 100.0 * avg / period : 0.0, s.gpuGroupSum[g] / gpuFrames, s.gpuGroupMax[g]);
-        for(const Row& r : rows(s, g, false, 0.005))
+        Con_Printf("%-22s %7.3f %7.2f %5.1f%% %7.3f %7.2f\n",
+                   groupNames[g],
+                   avg,
+                   s.groupMax[g],
+                   period > 0.0 ? 100.0 * avg / period : 0.0,
+                   s.gpuGroupSum[g] / gpuFrames,
+                   s.gpuGroupMax[g]);
+        for (const Row& r : rows(s, g, false, 0.005))
         {
             char name[40];
             q_snprintf(name, sizeof(name), "  %s", defs[r.index].name);
-            if(s.gpuSeen[r.index])
+            if (s.gpuSeen[r.index])
             {
-                Con_Printf("%-22s %7.3f %7.2f %5.1f%% %7.3f %7.2f\n", name, r.avg, s.cpuMax[r.index],
-                    period > 0.0 ? 100.0 * r.avg / period : 0.0, s.gpuSum[r.index] / gpuFrames, s.gpuMax[r.index]);
+                Con_Printf("%-22s %7.3f %7.2f %5.1f%% %7.3f %7.2f\n",
+                           name,
+                           r.avg,
+                           s.cpuMax[r.index],
+                           period > 0.0 ? 100.0 * r.avg / period : 0.0,
+                           s.gpuSum[r.index] / gpuFrames,
+                           s.gpuMax[r.index]);
             }
             else
             {
-                Con_Printf("%-22s %7.3f %7.2f %5.1f%%\n", name, r.avg, s.cpuMax[r.index],
-                    period > 0.0 ? 100.0 * r.avg / period : 0.0);
+                Con_Printf("%-22s %7.3f %7.2f %5.1f%%\n",
+                           name,
+                           r.avg,
+                           s.cpuMax[r.index],
+                           period > 0.0 ? 100.0 * r.avg / period : 0.0);
             }
         }
         // GPU-only rows (a system with GPU time and next to no CPU time).
-        for(const Row& r : rows(s, g, true, 0.005))
+        for (const Row& r : rows(s, g, true, 0.005))
         {
-            if(s.cpuSum[r.index] / frames < 0.005 && s.cpuMax[r.index] < 0.05)
+            if (s.cpuSum[r.index] / frames < 0.005 && s.cpuMax[r.index] < 0.05)
             {
                 char name[40];
                 q_snprintf(name, sizeof(name), "  %s", defs[r.index].name);
@@ -667,29 +729,35 @@ void report_f()
             }
         }
     }
-    Con_Printf("the parts add up to %.3f ms (the frame: %.3f); CPU busy (less waiting) %.3f, worst %.2f\n", total, period,
-        s.busySum / frames, s.busyMax);
+    Con_Printf("the parts add up to %.3f ms (the frame: %.3f); CPU busy (less waiting) %.3f, worst %.2f\n",
+               total,
+               period,
+               s.busySum / frames,
+               s.busyMax);
     Con_Printf("views (the rest is shared):");
-    for(int v = EyeL; v < ViewCount; v++)
+    for (int v = EyeL; v < ViewCount; v++)
     {
         Con_Printf("  %s %.3f (gpu %.3f)", viewNames[v], s.viewSum[v] / frames, s.gpuViewSum[v] / gpuFrames);
     }
     Con_Printf("\ncounts a frame (avg/max):");
-    for(int c = 0; c < CountCount; c++)
+    for (int c = 0; c < CountCount; c++)
     {
         Con_Printf(" %s %.0f/%.0f%s", countNames[c], s.countSum[c] / frames, s.countMax[c], c + 1 < CountCount ? "," : "\n");
     }
-    if(vr_profile_gpu.value == 0.f)
+    if (vr_profile_gpu.value == 0.f)
     {
         Con_Printf("(no GPU times: vr_profile_gpu 0)\n");
     }
     else
     {
-        Con_Printf("GPU: %d frames timed, one in %d (vr_profile_gpu), %.0f timer queries each "
-                   "(vr_profile_gpu 0: none, the CPU's times alone)\n",
-            s.gpuFrames, static_cast<int>(vr_profile_gpu.value), s.gpuQueries / gpuFrames);
+        Con_Printf(
+            "GPU: %d frames timed, one in %d (vr_profile_gpu), %.0f timer queries each "
+            "(vr_profile_gpu 0: none, the CPU's times alone)\n",
+            s.gpuFrames,
+            static_cast<int>(vr_profile_gpu.value),
+            s.gpuQueries / gpuFrames);
     }
-    if(vr_profile_detail.value < 2.f)
+    if (vr_profile_detail.value < 2.f)
     {
         Con_Printf("(traces and builtins are timed as their callers' time: vr_profile_detail 2 times them apart)\n");
     }
@@ -697,18 +765,17 @@ void report_f()
 
 // ---- The panel ----
 
-constexpr float barCells = 12.f; // the bar's track: the frame budget
-constexpr int barColumn = 29;    // after "%-16.16s %5.2f %5.2f "
+constexpr float barCells  = 12.f; // the bar's track: the frame budget
+constexpr int   barColumn = 29;   // after "%-16.16s %5.2f %5.2f "
 
 // A table row with its bar: a system's average (the bar), its worst frame.
-void panelRow(za::Vector<za::String>& lines, const char* name, double avg, double max, double budget, glm::vec4 color,
-    bool waiting)
+void panelRow(za::Vector<za::String>& lines, const char* name, double avg, double max, double budget, glm::vec4 color, bool waiting)
 {
     za::String l;
     qvr::strings::appendf(l, "%-16.16s %5.2f %5.2f ", name, avg, max);
     l.resize(l.size() + static_cast<za::SizeT>(barCells) + 1, ' ');
     const float cells = static_cast<float>(avg / budget) * barCells;
-    if(avg > budget && !waiting)
+    if (avg > budget && !waiting)
     {
         color = glm::vec4{1.f, 0.3f, 0.25f, 0.9f}; // work over the whole budget by itself
     }
@@ -723,24 +790,28 @@ void buildPanel()
     merge(s, half);
     panelText.clear();
     panelBars.clear();
-    if(s.frames == 0)
+    if (s.frames == 0)
     {
         return;
     }
-    const double frames = s.frames;
-    const double gpuFrames = za::max(s.gpuFrames, 1);
-    const double period = s.periodSum / frames;
-    const double budget = s.budgetMs > 0.0 ? s.budgetMs : 1000.0 / 90.0;
+    const double           frames    = s.frames;
+    const double           gpuFrames = za::max(s.gpuFrames, 1);
+    const double           period    = s.periodSum / frames;
+    const double           budget    = s.budgetMs > 0.0 ? s.budgetMs : 1000.0 / 90.0;
     za::Vector<za::String> lines;
-    za::String l;
-    qvr::strings::appendf(l, "PROFILE %-12.12s %5.1f fps %6.2f ms, worst %6.2f", mapNow.cStr(), period > 0.0 ? 1000.0 / period : 0.0,
-        period, s.periodMax);
+    za::String             l;
+    qvr::strings::appendf(l,
+                          "PROFILE %-12.12s %5.1f fps %6.2f ms, worst %6.2f",
+                          mapNow.cStr(),
+                          period > 0.0 ? 1000.0 / period : 0.0,
+                          period,
+                          s.periodMax);
     lines.pushBack(l);
     l.clear();
     qvr::strings::appendf(l, "budget %5.2f   CPU busy %5.2f   GPU %5.2f", budget, s.busySum / frames, s.gpuTotalSum / gpuFrames);
     lines.pushBack(l);
     l.clear();
-    for(int g = 0; g < GroupCount; g++)
+    for (int g = 0; g < GroupCount; g++)
     {
         qvr::strings::appendf(l, "%s%s %.2f", g ? "  " : "", groupShort[g], s.groupSum[g] / frames);
     }
@@ -749,9 +820,9 @@ void buildPanel()
     constexpr glm::vec4 cpuColor{0.45f, 0.8f, 1.f, 0.85f}, waitColor{0.55f, 0.55f, 0.6f, 0.7f},
         gpuColor{1.f, 0.72f, 0.3f, 0.85f};
     int shown = 0;
-    for(const Row& r : rows(s, -1, false, 0.01))
+    for (const Row& r : rows(s, -1, false, 0.01))
     {
-        if(++shown > 13)
+        if (++shown > 13)
         {
             break;
         }
@@ -760,23 +831,30 @@ void buildPanel()
     }
     lines.emplaceBack("GPU               avg   max");
     shown = 0;
-    for(const Row& r : rows(s, -1, true, 0.01))
+    for (const Row& r : rows(s, -1, true, 0.01))
     {
-        if(++shown > 7)
+        if (++shown > 7)
         {
             break;
         }
         panelRow(lines, defs[r.index].name, r.avg, s.gpuMax[r.index], budget, gpuColor, false);
     }
     l.clear();
-    qvr::strings::appendf(l, "traces %.0f  draw calls %.0f  models %.0f", s.countSum[Traces] / frames, s.countSum[DrawCalls] / frames,
-        s.countSum[AliasDrawn] / frames);
+    qvr::strings::appendf(l,
+                          "traces %.0f  draw calls %.0f  models %.0f",
+                          s.countSum[Traces] / frames,
+                          s.countSum[DrawCalls] / frames,
+                          s.countSum[AliasDrawn] / frames);
     lines.pushBack(l);
     l.clear();
-    qvr::strings::appendf(l, "box3d %.0f (%.0f awake, %.0f contacts)  edicts %.0f", s.countSum[Box3dBodies] / frames,
-        s.countSum[Box3dAwake] / frames, s.countSum[Box3dContacts] / frames, s.countSum[Edicts] / frames);
+    qvr::strings::appendf(l,
+                          "box3d %.0f (%.0f awake, %.0f contacts)  edicts %.0f",
+                          s.countSum[Box3dBodies] / frames,
+                          s.countSum[Box3dAwake] / frames,
+                          s.countSum[Box3dContacts] / frames,
+                          s.countSum[Edicts] / frames);
     lines.pushBack(l);
-    if(s.hitches || s.slowFrames)
+    if (s.hitches || s.slowFrames)
     {
         l.clear();
         qvr::strings::appendf(l, "hitches %d  missed refreshes %d", s.hitches, s.slowFrames);
@@ -785,11 +863,11 @@ void buildPanel()
 
     // The lines are drawn centred: padded to one width, they line up.
     za::SizeT width = 0;
-    for(const za::String& line : lines)
+    for (const za::String& line : lines)
     {
         width = za::max(width, line.size());
     }
-    for(const za::String& line : lines)
+    for (const za::String& line : lines)
     {
         panelText += line;
         panelText.resize(panelText.size() + (width - line.size()), ' ');
@@ -802,8 +880,8 @@ void buildPanel()
 void csvToggle_f()
 {
     Cvar_SetValueQuick(&vr_profile_csv, vr_profile_csv.value != 0.f ? 0.f : 1.f);
-    Con_Printf("vr_profile_csv %s\n", vr_profile_csv.value != 0.f ? "on: a row a second into quakevr/profile/systems_*.csv"
-                                                                  : "off");
+    Con_Printf("vr_profile_csv %s\n",
+               vr_profile_csv.value != 0.f ? "on: a row a second into quakevr/profile/systems_*.csv" : "off");
 }
 
 } // namespace
@@ -811,24 +889,24 @@ void csvToggle_f()
 void classify(const char* name, int parentSystem, int parentView, int& system, int& view)
 {
     system = parentSystem;
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
-        if(defs[i].scopes[0] && inList(defs[i].scopes, name))
+        if (defs[i].scopes[0] && inList(defs[i].scopes, name))
         {
             system = i;
             break;
         }
     }
     view = parentView;
-    if(ZA_STRCMP(name, "eye L") == 0)
+    if (ZA_STRCMP(name, "eye L") == 0)
     {
         view = EyeL;
     }
-    else if(ZA_STRCMP(name, "eye R") == 0)
+    else if (ZA_STRCMP(name, "eye R") == 0)
     {
         view = EyeR;
     }
-    else if(inList("mirror|spectator|window view", name))
+    else if (inList("mirror|spectator|window view", name))
     {
         view = Window;
     }
@@ -857,7 +935,7 @@ void gpu(int system, int view, double ms)
 }
 
 // vr_frame_log: the frames logged (to host_framecount), the GPU's lagging a few frames behind.
-int frameLogUntil = -1;
+int           frameLogUntil  = -1;
 constexpr int frameLogGpuLag = 4;
 
 FILE* frameLogFile = nullptr; // each vr_frame_log's lines also in profile/framelog_<date>_<time>.txt (read after a VR session)
@@ -870,13 +948,13 @@ bool frameLogOn()
 void frameLogLine(const char* text)
 {
     Con_Printf("%s", text);
-    if(!frameLogFile)
+    if (!frameLogFile)
     {
         const za::String path = files::profileFile("framelog_", ::time(nullptr));
-        frameLogFile = fopen(path.cStr(), "a");
+        frameLogFile          = fopen(path.cStr(), "a");
         Con_Printf("vr_frame_log: %s\n", path.cStr());
     }
-    if(frameLogFile)
+    if (frameLogFile)
     {
         fputs(text, frameLogFile);
         fflush(frameLogFile);
@@ -886,7 +964,7 @@ void frameLogLine(const char* text)
 void frameLog_f()
 {
     frameLogUntil = host_framecount + (Cmd_Argc() > 1 ? za::max(1, atoi(Cmd_Argv(1))) : 30);
-    if(frameLogFile)
+    if (frameLogFile)
     {
         fclose(frameLogFile); // (a new file for each)
         frameLogFile = nullptr;
@@ -896,18 +974,18 @@ void frameLog_f()
 // A GPU frame's line (vr_frame_log): its total and its four largest systems.
 void frameLogGpu(double total)
 {
-    if(host_framecount > frameLogUntil + frameLogGpuLag)
+    if (host_framecount > frameLogUntil + frameLogGpuLag)
     {
         return;
     }
     int top[4] = {-1, -1, -1, -1};
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
-        for(int k = 0; k < 4; k++)
+        for (int k = 0; k < 4; k++)
         {
-            if(top[k] < 0 || frameGpu[i] > frameGpu[top[k]])
+            if (top[k] < 0 || frameGpu[i] > frameGpu[top[k]])
             {
-                for(int j = 3; j > k; j--)
+                for (int j = 3; j > k; j--)
                 {
                     top[j] = top[j - 1];
                 }
@@ -917,16 +995,16 @@ void frameLogGpu(double total)
         }
     }
     za::String line;
-    for(const int i : top)
+    for (const int i : top)
     {
-        if(i >= 0 && frameGpu[i] >= 0.01)
+        if (i >= 0 && frameGpu[i] >= 0.01)
         {
             qvr::strings::appendf(line, ", %s %.2f", defs[i].name, frameGpu[i]);
         }
     }
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
-        if(!ZA_STRCMP(defs[i].name, "particles"))
+        if (!ZA_STRCMP(defs[i].name, "particles"))
         {
             qvr::strings::appendf(line, " (particles %.2f)", frameGpu[i]); // (always: the system these lines were made for)
         }
@@ -938,30 +1016,30 @@ void gpuFrameDone(int queries)
 {
     double total = 0.0;
     double groups[GroupCount]{};
-    for(int i = 0; i < SysCount; i++)
+    for (int i = 0; i < SysCount; i++)
     {
         total += frameGpu[i];
         groups[defs[i].group] += frameGpu[i];
     }
     frameLogGpu(total);
-    for(Sum* s : {&second, &half})
+    for (Sum* s : {&second, &half})
     {
         ++s->gpuFrames;
         s->gpuQueries += queries;
         addMax(s->gpuTotalSum, s->gpuTotalMax, total);
-        for(int i = 0; i < SysCount; i++)
+        for (int i = 0; i < SysCount; i++)
         {
-            if(frameGpu[i] != 0.0)
+            if (frameGpu[i] != 0.0)
             {
                 addMax(s->gpuSum[i], s->gpuMax[i], frameGpu[i]);
                 s->gpuSeen[i] = true;
             }
         }
-        for(int g = 0; g < GroupCount; g++)
+        for (int g = 0; g < GroupCount; g++)
         {
             addMax(s->gpuGroupSum[g], s->gpuGroupMax[g], groups[g]);
         }
-        for(int v = 0; v < ViewCount; v++)
+        for (int v = 0; v < ViewCount; v++)
         {
             addMax(s->gpuViewSum[v], s->gpuViewMax[v], frameViewGpu[v]);
         }
@@ -981,8 +1059,13 @@ double hitchMs()
     return vr_profile_hitch.value > 0.f ? vr_profile_hitch.value * budgetMs() : 0.0;
 }
 
-void frameEnd(za::I64 now, za::I64 periodNs, za::I64 hostNs, const Counts& counts, double longMs,
-    const char* map, const za::String& scopes)
+void frameEnd(za::I64           now,
+              za::I64           periodNs,
+              za::I64           hostNs,
+              const Counts&     counts,
+              double            longMs,
+              const char*       map,
+              const za::String& scopes)
 {
     mapNow = map;
     // The frame's own time (the root scope's), and the idle time after it.
@@ -992,52 +1075,54 @@ void frameEnd(za::I64 now, za::I64 periodNs, za::I64 hostNs, const Counts& count
     int n[CountCount]{counts.traces, counts.hullChecks, counts.drawCalls, counts.aliasDrawn, 0, 0, 0, 0, 0};
     box3d::profileCounts(n[Box3dBodies], n[Box3dAwake], n[Box3dContacts]);
     n[Edicts] = sv.active ? dev_stats.edicts : 0;
-    // The main thread's C++ allocations since the last frame's end (vr_alloccount.cpp); none counted for the first frame
-    // collected (its delta would span the frames before).
+    // The main thread's C++ allocations since the last frame's end (vr_alloccount.cpp); none counted for the first
+    // frame collected (its delta would span the frames before).
     const za::U64 allocationsNow = alloccount::thisThread();
     n[Allocations] = allocationsFrame == host_framecount - 1 ? static_cast<int>(allocationsNow - allocationsBefore) : 0;
     const auto heapNow = alloccount::statsThisThread();
-    if(allocationsFrame == host_framecount - 1)
+    if (allocationsFrame == host_framecount - 1)
     {
-        const auto delta = [&](alloccount::Kind k) {
+        const auto delta = [&](alloccount::Kind k)
+        {
             const int i = static_cast<int>(k);
             return heapNow.calls[i] - heapBefore.calls[i];
         };
         n[CppDeletes] = static_cast<int>(delta(alloccount::Kind::Delete));
-        n[HeapAllocs] = static_cast<int>(delta(alloccount::Kind::Malloc) + delta(alloccount::Kind::Calloc) + delta(alloccount::Kind::Realloc));
-        n[HeapFrees] = static_cast<int>(delta(alloccount::Kind::Free));
+        n[HeapAllocs] = static_cast<int>(
+            delta(alloccount::Kind::Malloc) + delta(alloccount::Kind::Calloc) + delta(alloccount::Kind::Realloc));
+        n[HeapFrees]      = static_cast<int>(delta(alloccount::Kind::Free));
         n[HeapRequestKiB] = static_cast<int>((heapNow.requestedBytes - heapBefore.requestedBytes) / 1024);
     }
-    heapBefore = heapNow;
+    heapBefore        = heapNow;
     allocationsBefore = allocationsNow;
-    allocationsFrame = host_framecount;
+    allocationsFrame  = host_framecount;
 
     const double period = static_cast<double>(periodNs) / 1e6;
     const double budget = budgetMs();
     // The frame rate cap's sleep (host_maxfps's, after _Host_Frame: the flat screen's and the mock's; the headset's frames
     // are paced by the runtime, in the frame) is left out: Windows' timer oversleeping it is not the game's doing.
-    const double host = static_cast<double>(hostNs) / 1e6;
-    const bool isHitch = vr_profile_hitch.value > 0.f && host > vr_profile_hitch.value * budget;
-    if(frameLogOn())
+    const double host    = static_cast<double>(hostNs) / 1e6;
+    const bool   isHitch = vr_profile_hitch.value > 0.f && host > vr_profile_hitch.value * budget;
+    if (frameLogOn())
     {
         frameLogLine(va("framelog: %d cpu %.2f ms: %s\n", host_framecount, host, scopes.empty() ? "-" : scopes.cStr()));
     }
-    if(isHitch)
+    if (isHitch)
     {
         hitch(period, host, budget, n, scopes);
     }
 
     const bool keep = period <= longMs;
-    double groups[GroupCount]{};
-    for(int i = 0; i < SysCount; i++)
+    double     groups[GroupCount]{};
+    for (int i = 0; i < SysCount; i++)
     {
         groups[defs[i].group] += static_cast<double>(frameCpu[i]) / 1e6;
     }
-    for(Sum* s : {&second, &half})
+    for (Sum* s : {&second, &half})
     {
         s->budgetMs = budget;
         s->hitches += isHitch ? 1 : 0;
-        if(!keep)
+        if (!keep)
         {
             ++s->longFrames;
             continue;
@@ -1046,19 +1131,19 @@ void frameEnd(za::I64 now, za::I64 periodNs, za::I64 hostNs, const Counts& count
         s->slowFrames += period > 1.25 * budget ? 1 : 0;
         addMax(s->periodSum, s->periodMax, period);
         addMax(s->busySum, s->busyMax, period - groups[Waiting]);
-        for(int i = 0; i < SysCount; i++)
+        for (int i = 0; i < SysCount; i++)
         {
             addMax(s->cpuSum[i], s->cpuMax[i], static_cast<double>(frameCpu[i]) / 1e6);
         }
-        for(int g = 0; g < GroupCount; g++)
+        for (int g = 0; g < GroupCount; g++)
         {
             addMax(s->groupSum[g], s->groupMax[g], groups[g]);
         }
-        for(int v = 0; v < ViewCount; v++)
+        for (int v = 0; v < ViewCount; v++)
         {
             addMax(s->viewSum[v], s->viewMax[v], static_cast<double>(frameViewCpu[v]) / 1e6);
         }
-        for(int c = 0; c < CountCount; c++)
+        for (int c = 0; c < CountCount; c++)
         {
             addMax(s->countSum[c], s->countMax[c], n[c]);
         }
@@ -1067,15 +1152,15 @@ void frameEnd(za::I64 now, za::I64 periodNs, za::I64 hostNs, const Counts& count
     za::fill(frameViewCpu, za::I64{0});
 
     // A second's end: into the ring (and a row of the CSV).
-    if(now - secondStart >= 1'000'000'000)
+    if (now - secondStart >= 1'000'000'000)
     {
         second.seconds = static_cast<double>(now - secondStart) / 1e9;
-        Second& r = ring[ringNext];
-        r.sum = second;
-        r.map = mapNow;
-        if(vr_profile_csv.value != 0.f)
+        Second& r      = ring[ringNext];
+        r.sum          = second;
+        r.map          = mapNow;
+        if (vr_profile_csv.value != 0.f)
         {
-            if(csvPath.empty())
+            if (csvPath.empty())
             {
                 captureStart = secondStart; // a new capture: its time from this second's start
             }
@@ -1085,26 +1170,26 @@ void frameEnd(za::I64 now, za::I64 periodNs, za::I64 hostNs, const Counts& count
         {
             closeCsv();
         }
-        ringNext = (ringNext + 1) % ringSize;
-        ringCount = za::min(ringCount + 1, ringSize);
-        second = Sum{};
+        ringNext    = (ringNext + 1) % ringSize;
+        ringCount   = za::min(ringCount + 1, ringSize);
+        second      = Sum{};
         secondStart = now;
-        if(hitchQuiet)
+        if (hitchQuiet)
         {
             Con_Printf("vr_profile: %d more hitches (in %s)\n", hitchQuiet, hitchPath.cStr());
         }
         hitchLines = hitchQuiet = 0;
     }
     // Half a second's end: the panel's text.
-    if(now - halfStart >= 500'000'000)
+    if (now - halfStart >= 500'000'000)
     {
         half.seconds = static_cast<double>(now - halfStart) / 1e9;
-        if(vr_profile_overlay.value != 0.f || vr_profile.value >= 2.f)
+        if (vr_profile_overlay.value != 0.f || vr_profile.value >= 2.f)
         {
             buildPanel();
         }
-        lastHalf = half;
-        half = Sum{};
+        lastHalf  = half;
+        half      = Sum{};
         halfStart = now;
     }
 }
@@ -1126,7 +1211,7 @@ void start(za::I64 now)
 void stop()
 {
     closeCsv();
-    if(hitchFile)
+    if (hitchFile)
     {
         fclose(hitchFile);
         hitchFile = nullptr;
@@ -1146,49 +1231,48 @@ void overlay()
 {
     const int mode = vr_profile_overlay.value != 0.f ? static_cast<int>(vr_profile_overlay.value)
                                                      : (vr_profile.value >= 2.f ? 1 : 0);
-    if(!active || mode == 0 || panelText.empty() || obs::hides(obs::Hide::Debug)) // (OBS recording: vr_obsrec_debug)
+    if (!active || mode == 0 || panelText.empty() || obs::hides(obs::Hide::Debug)) // (OBS recording: vr_obsrec_debug)
     {
         panelPlaced = false;
         return;
     }
     const hands::State& s = hands::current();
-    if(!s.valid)
+    if (!s.valid)
     {
         return;
     }
-    const float m2u = units::metresToUnits();
-    const auto lineCount = static_cast<float>(za::count(panelText.begin(), panelText.end(), '\n'));
-    if(mode == 1)
+    const float m2u       = units::metresToUnits();
+    const auto  lineCount = static_cast<float>(za::count(panelText.begin(), panelText.end(), '\n'));
+    if (mode == 1)
     {
         // Over the wrist gadget's hand, facing the head: 4.5 mm characters (at 45 cm, about the gadget's).
         const float charSize = 0.0045f * m2u;
-        const glm::vec3 at = s.pos[hands::gadgetHand()] +
-                             glm::vec3{0.f, 0.f, 0.06f * m2u + 0.5f * lineCount * charSize};
-        const glm::vec3 d = at - s.head;
-        const float yaw = za::atan2(d.y, d.x) * 180.f / static_cast<float>(za::piDouble);
-        const float pitch = -za::atan2(d.z, za::hypot(d.x, d.y)) * 180.f / static_cast<float>(za::piDouble);
+        const glm::vec3 at = s.pos[hands::gadgetHand()] + glm::vec3{0.f, 0.f, 0.06f * m2u + 0.5f * lineCount * charSize};
+        const glm::vec3 d     = at - s.head;
+        const float     yaw   = za::atan2(d.y, d.x) * 180.f / static_cast<float>(za::piDouble);
+        const float     pitch = -za::atan2(d.z, za::hypot(d.x, d.y)) * 180.f / static_cast<float>(za::piDouble);
         text3d::queueOverlay(panelText, at, glm::vec3{pitch, yaw, 0.f}, charSize / 8.f, panelBars, 0.8f);
         return;
     }
     // In front: 0.9 m ahead and a little below the eyes, turning after the head once it looks 30 degrees away.
     const float headYaw = s.headAngles.y;
-    if(!panelPlaced)
+    if (!panelPlaced)
     {
-        panelYaw = headYaw;
+        panelYaw    = headYaw;
         panelPlaced = true;
     }
     float off = za::remainder(headYaw - panelYaw, 360.f);
-    if(za::fabs(off) > 30.f)
+    if (za::fabs(off) > 30.f)
     {
         const float step = za::min(za::fabs(off) - 30.f, za::max(1.f, 120.f * static_cast<float>(host_frametime)));
         panelYaw += off > 0.f ? step : -step;
     }
-    const float yawRad = panelYaw * static_cast<float>(za::piDouble) / 180.f;
+    const float     yawRad = panelYaw * static_cast<float>(za::piDouble) / 180.f;
     const glm::vec3 dir{za::cos(yawRad), za::sin(yawRad), 0.f};
-    const glm::vec3 at = s.head + dir * (0.9f * m2u) - glm::vec3{0.f, 0.f, 0.12f * m2u};
-    const glm::vec3 d = at - s.head;
-    const float pitch = -za::atan2(d.z, za::hypot(d.x, d.y)) * 180.f / static_cast<float>(za::piDouble);
-    const float charSize = 0.0095f * m2u; // 9.5 mm at 0.9 m: about the menu's text
+    const glm::vec3 at       = s.head + dir * (0.9f * m2u) - glm::vec3{0.f, 0.f, 0.12f * m2u};
+    const glm::vec3 d        = at - s.head;
+    const float     pitch    = -za::atan2(d.z, za::hypot(d.x, d.y)) * 180.f / static_cast<float>(za::piDouble);
+    const float     charSize = 0.0095f * m2u; // 9.5 mm at 0.9 m: about the menu's text
     text3d::queueOverlay(panelText, at, glm::vec3{pitch, panelYaw, 0.f}, charSize / 8.f, panelBars, 0.8f);
 }
 

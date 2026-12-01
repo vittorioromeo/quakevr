@@ -42,11 +42,11 @@ enum class Model : unsigned char
 
 [[nodiscard]] const char* modelId(Model m);   // "quest3", the menu_bindsetup argument
 [[nodiscard]] const char* modelName(Model m); // "Meta Quest 3"
-[[nodiscard]] bool modelFromId(const char* id, Model& out);
+[[nodiscard]] bool        modelFromId(const char* id, Model& out);
 
 // Detection: the headset's controllers from an interaction profile ("/interaction_profiles/oculus/touch_controller" or
-// "" if none yet) and the headset's name (OpenXR's systemName); a gamepad from SDL's controller type (SDL_GameControllerType;
-// -1: no gamepad).
+// "" if none yet) and the headset's name (OpenXR's systemName); a gamepad from SDL's controller type
+// (SDL_GameControllerType; -1: no gamepad).
 [[nodiscard]] Model modelForProfile(const char* profile, const char* systemName);
 [[nodiscard]] Model modelForPad(int sdlType);
 // The controller in use now: the headset's while VR runs, else the gamepad's, else Keyboard.
@@ -59,32 +59,32 @@ enum class Model : unsigned char
 
 [[nodiscard]] int cursorKey(); // the current seat's screen: the selected button's key (-1: none; vr_seat_bind_test)
 
-// split21 labels: what gamepad button `key` does for the current seat, named as this screen names it with a gamepad shown
-// (flat play's flat key on it if one has it, the seat's own buttons included, else its bind; `bind` non-null: that bind
-// in place of the seat's, a joining seat's): the action's name, "" nothing. seat::padRows (the join screen's layout, the
-// seat menu's Controls page).
+// split21 labels: what gamepad button `key` does for the current seat, named as this screen names it with a gamepad
+// shown (flat play's flat key on it if one has it, the seat's own buttons included, else its bind; `bind` non-null:
+// that bind in place of the seat's, a joining seat's): the action's name, "" nothing. seat::padRows (the join screen's
+// layout, the seat menu's Controls page).
 [[nodiscard]] const char* padButtonAction(int key, const char* bind = nullptr);
 void bindButton(int key, const char* command); // the current seat's screen's pick of `command` for `key` (a flat key's
                                                // name: its button moved; vr_seat_padlabels_test)
 
-// The reminder panels' data (vr_bindpanel.cpp; ROUND26 "bindpanel2"): a controller's small pictures (a VR pair, the left
-// hand first, or a gamepad) and each of its buttons as this screen labels it, from the same tables and binds, so the
-// panels show what the screen edits. Keyboard: none (0).
+// The reminder panels' data (vr_bindpanel.cpp; ROUND26 "bindpanel2"): a controller's small pictures (a VR pair, the
+// left hand first, or a gamepad) and each of its buttons as this screen labels it, from the same tables and binds, so
+// the panels show what the screen edits. Keyboard: none (0).
 struct PanelButton
 {
-    int picture{0};             // 0 the left hand or the pad, 1 the right hand
-    float u{0.f}, v{0.f};       // its anchor on that picture (0..1)
+    int         picture{0};     // 0 the left hand or the pad, 1 the right hand
+    float       u{0.f}, v{0.f}; // its anchor on that picture (0..1)
     const char* name{""};       // "Trigger", "A"
     const char* glyphName{""};  // its glyph's file (gfx/vr/glyphs/<glyphName>)
     const void* glyph{nullptr}; // that glyph loaded (a qpic_t, for Draw_SubPic; nullptr: none)
     const char* action{""};     // its binding's name ("Attack"; "" unbound)
-    bool fixed{false};          // the menu button (never rebound)
+    bool        fixed{false};   // the menu button (never rebound)
 };
 struct PanelPictures
 {
     const void* pic[2]{nullptr, nullptr}; // qpic_t (nullptr: not found)
-    float aspect[2]{1.f, 1.f};            // height / width
-    int count{0};
+    float       aspect[2]{1.f, 1.f};      // height / width
+    int         count{0};
 };
 // Its buttons into `out` (up to max): how many.
 [[nodiscard]] int panelButtons(Model m, PanelPictures& pictures, PanelButton* out, int max);

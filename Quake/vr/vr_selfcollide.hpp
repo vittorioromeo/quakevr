@@ -46,11 +46,11 @@ namespace qvr::selfcollide
 // What the view drew this frame (vr_view.cpp), for the next frame's proxies.
 struct Drawn
 {
-    const za::Vector<glm::vec4>* hand[2]{nullptr, nullptr}; // each drawn hand's spheres (world: centre, radius)
-    const entity_s* weapon[2]{nullptr, nullptr};               // the weapon drawn in the hand (its model's shape)
-    bool mirrored[2]{false, false};
-    const entity_s* magazine[2]{nullptr, nullptr};             // its seated magazine, solid with it (vr_reload_mag_collide)
-    bool magMirrored[2]{false, false};
+    const za::Vector<glm::vec4>* hand[2]{nullptr, nullptr};   // each drawn hand's spheres (world: centre, radius)
+    const entity_s*              weapon[2]{nullptr, nullptr}; // the weapon drawn in the hand (its model's shape)
+    bool                         mirrored[2]{false, false};
+    const entity_s* magazine[2]{nullptr, nullptr}; // its seated magazine, solid with it (vr_reload_mag_collide)
+    bool            magMirrored[2]{false, false};
 };
 
 // The view (VR_SetupViewEntities), after vr_model_collide's beginView: each hand moved by its push (`s.pos`). Once per
@@ -76,18 +76,18 @@ void endView(hands::State& s, const Drawn& drawn);
 // What of the body a flame touches (vr_walltorch.cpp: a held torch's flame against you, vr_burn_self, vr_burn_drop).
 enum FlameTouchPart : unsigned
 {
-    TouchHoldHand = 1,  // the hand holding the torch
-    TouchOtherHand = 2, // the other hand
-    TouchHoldArm = 4,   // the holding hand's arm (upper arm, forearm)
-    TouchOtherArm = 8,  // the other arm
-    TouchBody = 16,     // the torso, the legs
-    TouchHead = 32      // the neck and head
+    TouchHoldHand  = 1,  // the hand holding the torch
+    TouchOtherHand = 2,  // the other hand
+    TouchHoldArm   = 4,  // the holding hand's arm (upper arm, forearm)
+    TouchOtherArm  = 8,  // the other arm
+    TouchBody      = 16, // the torso, the legs
+    TouchHead      = 32  // the neck and head
 };
 struct FlameTouch
 {
-    unsigned parts{0};   // FlameTouchPart bits
-    unsigned deepest{0}; // the bit of the deepest contact but the holding hand's (0: only that one)
-    glm::vec3 at{0.f};  // the deepest contact but the holding hand's (that one if alone): on the body's surface
+    unsigned  parts{0};   // FlameTouchPart bits
+    unsigned  deepest{0}; // the bit of the deepest contact but the holding hand's (0: only that one)
+    glm::vec3 at{0.f};    // the deepest contact but the holding hand's (that one if alone): on the body's surface
     glm::vec3 out{0.f, 0.f, 1.f}; // the way out of the body there (towards the flame)
 };
 

@@ -46,7 +46,7 @@ class Use
 public:
     explicit Use(Surface s);
     ~Use();
-    Use(const Use&) = delete;
+    Use(const Use&)            = delete;
     Use& operator=(const Use&) = delete;
 
 private:
@@ -65,8 +65,8 @@ private:
 void init();
 
 // Bumped each time surface `s`'s style changes (one of its settings): whatever caches text drawn or laid out in that
-// surface's font (a strip made by restyleStrip: the menu's; the boards', tips', ammo screens', hologram's images) keys on
-// it as well as on its text, and is made again on the next frame.
+// surface's font (a strip made by restyleStrip: the menu's; the boards', tips', ammo screens', hologram's images) keys
+// on it as well as on its text, and is made again on the next frame.
 [[nodiscard]] int generation(Surface s);
 
 // Anything restyled (not Classic without outline or shadow). Off: every picture is drawn as Quake's.
@@ -78,16 +78,15 @@ void init();
 // wider and taller, at the same place as before.
 struct Strip
 {
-    za::Vector<za::U8> pic;     // Draw_PicBytes () bytes
-    za::Vector<za::U32> rgba;  // its texels (reloads of the texture read them)
-    za::Vector<int> column;    // per letter given; -1: not given (left out)
-    int width{0}, height{0};   // in source pixels
-    int margin{0};
+    za::Vector<za::U8>  pic;                 // Draw_PicBytes () bytes
+    za::Vector<za::U32> rgba;                // its texels (reloads of the texture read them)
+    za::Vector<int>     column;              // per letter given; -1: not given (left out)
+    int                 width{0}, height{0}; // in source pixels
+    int                 margin{0};
 };
 
 // Restyle the letters of an 8-bit strip (`width` x `height`, 255 transparent, the game's palette): letter i spans
 // columns x[i] .. x[i] + w[i] (x[i] < 0: left out). Each is upscaled on its own and gets the outline and shadow.
-void restyleStrip(const za::U8* data, int width, int height, const int* x, const int* w, int count, const char* name,
-    Strip& out);
+void restyleStrip(const za::U8* data, int width, int height, const int* x, const int* w, int count, const char* name, Strip& out);
 
 } // namespace qvr::fontstyle

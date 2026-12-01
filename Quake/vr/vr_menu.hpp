@@ -17,18 +17,18 @@ namespace qvr::menu
 
 // The VR menus that can be open at once, each with its own page, Back stack, selection and what is under way
 // (vr_menu.cpp MenuInstance; MULTI_MENU.md). The first is the menu as ever (Quake's menus and the VR pages); the others
-// (New Panel, the corner's button) show VR pages only, each on a panel of its own in the headset. The menu code works on
-// the current one: the menu's entry points (draw, keys, mouse) act on it, and selectInstance switches (before drawing or
-// feeding another), swapping Quake's menu state (m_state) and the menus' mouse with it: the current one is the focused
-// panel (the last pointed at), which the keys and the sticks drive.
+// (New Panel, the corner's button) show VR pages only, each on a panel of its own in the headset. The menu code works
+// on the current one: the menu's entry points (draw, keys, mouse) act on it, and selectInstance switches (before
+// drawing or feeding another), swapping Quake's menu state (m_state) and the menus' mouse with it: the current one is
+// the focused panel (the last pointed at), which the keys and the sticks drive.
 inline constexpr int instanceCount = 3;
 // More instances after those, the world's menu panels' (vr_worldui.cpp: a VR page on a quad in the map, used in the
-// game), one a panel (worldSlot: its own page, cursor, scroll and grab; a map with more panels than worldInstances shares
-// them round): never a headset panel, never open (instanceOpen, openInstances and the panels' loops leave them out).
-// The arrays indexed by the current instance hold instanceSlots.
-inline constexpr int worldInstance = instanceCount; // the first of them
-inline constexpr int worldInstances = 8;
-inline constexpr int instanceSlots = instanceCount + worldInstances;
+// game), one a panel (worldSlot: its own page, cursor, scroll and grab; a map with more panels than worldInstances
+// shares them round): never a headset panel, never open (instanceOpen, openInstances and the panels' loops leave them
+// out). The arrays indexed by the current instance hold instanceSlots.
+inline constexpr int         worldInstance  = instanceCount; // the first of them
+inline constexpr int         worldInstances = 8;
+inline constexpr int         instanceSlots  = instanceCount + worldInstances;
 [[nodiscard]] constexpr bool isWorldInstance(int instance)
 {
     return instance >= worldInstance && instance < instanceSlots;
@@ -76,10 +76,10 @@ bool worldScroll(int panel, int page, int rows);
 [[nodiscard]] const char* worldRow(int panel, cvar_t*& setting);
 // Whether that row is a slider (a held click drags it), for tests.
 [[nodiscard]] bool worldRowSlider(int panel);
-[[nodiscard]] int currentInstance();
-void selectInstance(int instance);
+[[nodiscard]] int  currentInstance();
+void               selectInstance(int instance);
 [[nodiscard]] bool instanceOpen(int instance); // (the first: while the menu is open)
-[[nodiscard]] int openInstances();             // the panels open (0: the menu closed)
+[[nodiscard]] int  openInstances();            // the panels open (0: the menu closed)
 // Quake's menu shown on the first panel (m_state's value there; m_none: the menu closed).
 [[nodiscard]] int mainState();
 // Another panel opened (New Panel), on the page the current one shows (the VR Settings when that is not a VR page or a
@@ -105,23 +105,23 @@ bool pathTo(za::StringView spec, za::String& out);
 // (the maps' text boards: vr_worldtext.cpp). A spec not found is shown as "[menu? <spec>]", warned about in the console
 // (MENU PATH MISSING) and counted in `missing`.
 [[nodiscard]] za::String expandPaths(za::StringView text, int width, int* missing);
-// vr_menu_path_check [file or text]: every {menu:...} in the loaded map's entities, a file or the text given; "menu paths: N
-// found, M missing".
+// vr_menu_path_check [file or text]: every {menu:...} in the loaded map's entities, a file or the text given; "menu
+// paths: N found, M missing".
 void pathCheck_f();
-// Every setting's row on the pages under the VR Settings and the Advanced Settings, whatever Menu Detail shows (Search's
-// index, built afresh): its cvar, the pages above it ("Advanced Settings > Combat") and its label, nearest the roots
-// first (a setting on two pages: twice). vr_propose_defaults (vr_propose_defaults.cpp).
+// Every setting's row on the pages under the VR Settings and the Advanced Settings, whatever Menu Detail shows
+// (Search's index, built afresh): its cvar, the pages above it ("Advanced Settings > Combat") and its label, nearest
+// the roots first (a setting on two pages: twice). vr_propose_defaults (vr_propose_defaults.cpp).
 void forEachSettingPath(za::FunctionRef<void(const struct cvar_s& var, const char* page, const char* label)> f);
-// Every slider's and cycle's row on those pages (Search's index, built afresh): its cvar and the values it can set, lo..hi
-// (a slider's extent and negative step included; a cycle's choices). A setting on two pages: twice. The server rules'
-// check of a remote server's values (vr_serverrules.cpp).
+// Every slider's and cycle's row on those pages (Search's index, built afresh): its cvar and the values it can set,
+// lo..hi (a slider's extent and negative step included; a cycle's choices). A setting on two pages: twice. The server
+// rules' check of a remote server's values (vr_serverrules.cpp).
 void forEachSettingRange(za::FunctionRef<void(const struct cvar_s& var, float lo, float hi)> f);
 // vr_menu_dump [level] [full]: the pages' texts as MD| console lines (the copy review); full: each row's every field
 // too (cvar, range, step, format, extent, level; the settings schema's before/after check).
 void dump_f();
-// vr_menu_dump_paths: Search's index (every page and row under the menu roots, whatever Menu Detail shows) as MP| console
-// lines: "MP|<cvar, @page, or empty>|<level>|<page title>|<row label>|<path>". Misc/quakevr/menu_paths.py turns them
-// into Misc/quakevr/menu_paths.txt, which the board maps' scripts read ({menu:...} from a cvar's name).
+// vr_menu_dump_paths: Search's index (every page and row under the menu roots, whatever Menu Detail shows) as MP|
+// console lines: "MP|<cvar, @page, or empty>|<level>|<page title>|<row label>|<path>". Misc/quakevr/menu_paths.py turns
+// them into Misc/quakevr/menu_paths.txt, which the board maps' scripts read ({menu:...} from a cvar's name).
 void dumpPaths_f();
 // vr_menu_dump_settings <cvar>...: each setting's metadata for Setup's settings page as MS| console lines
 // ("MS|<cvar>|<key>|<JSON value>": exists, archive, default, kind, label, path, help, range, choices; kind "none": no
@@ -143,10 +143,10 @@ void press_f();
 // splitmenu2 (vr_seat_menupad_test): the current page's row of `var` (or labelled `label`) as shown: its index and its
 // middle (menu y; in the menus' window: SCR_MenuWindowBegin); false: not shown. The selected row; a slider's track at
 // `frac` of the way (menu x).
-[[nodiscard]] bool rowPlace(const struct cvar_s* var, const char* label, int& row, float& cy);
-[[nodiscard]] int cursorRow();
+[[nodiscard]] bool  rowPlace(const struct cvar_s* var, const char* label, int& row, float& cy);
+[[nodiscard]] int   cursorRow();
 [[nodiscard]] float sliderX(float frac);
-[[nodiscard]] int retroOverridePage(); // Graphics > Retro Textures > Override (vr_retro.cpp's picks)
+[[nodiscard]] int   retroOverridePage(); // Graphics > Retro Textures > Override (vr_retro.cpp's picks)
 
 // menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Settings); menu_vr list: the
 // pages; menu_vr pos: the menu shown, and on a VR page its selected row and scroll (tests).
@@ -161,14 +161,14 @@ void handCalMatch_f();
 // The toolgun panel's cheats (vr_menu_toolgun.inc; vr_toolgun_panel.cpp's More): Debug > Cheats and Recording's rows
 // worth having at hand, by their labels: how many, each one's short name, whether it is on (a switch's, god mode's...),
 // and one used (its command, its action, or its switch flipped), as the row's click would.
-[[nodiscard]] int toolgunCheatCount();
+[[nodiscard]] int         toolgunCheatCount();
 [[nodiscard]] const char* toolgunCheatName(int i);
-[[nodiscard]] bool toolgunCheatOn(int i);
-void toolgunCheatUse(int i);
-void reopen(int page);
+[[nodiscard]] bool        toolgunCheatOn(int i);
+void                      toolgunCheatUse(int i);
+void                      reopen(int page);
 
-// "Advanced Settings" (the corner's button, the main menu's row): the Advanced Settings from any menu, their selection and
-// scroll as they were left; Back from them goes to the VR Settings (to the main menu when opened from its row).
+// "Advanced Settings" (the corner's button, the main menu's row): the Advanced Settings from any menu, their selection
+// and scroll as they were left; Back from them goes to the VR Settings (to the main menu when opened from its row).
 void jumpToAdvanced();
 
 // "Checklist" (the corner's button): the Checklist page (vr_checklist.hpp) from any menu, the list read again; Back
@@ -188,7 +188,8 @@ void jumpToRelighting();
 // The ragdoll tool's page (Debug > Ragdoll Tool; Tab in the tool: vr_ragtool.cpp), the menu opened on it if closed.
 void jumpToRagtool();
 
-// The presets' callbacks (Locomotion's Comfort, Body and Display's Handedness) and VR Settings' own rows (Turning Mode, Move Towards, the hands), once the cvars are registered.
+// The presets' callbacks (Locomotion's Comfort, Body and Display's Handedness) and VR Settings' own rows (Turning Mode,
+// Move Towards, the hands), once the cvars are registered.
 void init();
 
 // The leftmost x (menu pixels) the menu shown draws text at: a VR page's longest label (right-aligned to the values'
@@ -196,8 +197,8 @@ void init();
 // The corner's buttons stand left of it (vr_menuui.cpp).
 [[nodiscard]] float contentLeft();
 
-// The rightmost x (menu pixels) the menu shown draws at from menu y `y` down (-1e9: nothing there): a VR page's rows and
-// their scrollbar, its help box at its widest, Search's, the Map Library's and the console's keyboards; Quake's and
+// The rightmost x (menu pixels) the menu shown draws at from menu y `y` down (-1e9: nothing there): a VR page's rows
+// and their scrollbar, its help box at its widest, Search's, the Map Library's and the console's keyboards; Quake's and
 // Ironwail's menus as menu.c's M_ContentRightBelow says (the main menu's rows as drawn, the others M_ContentExtent's).
 // The corner's version label and update notice keep right of it (vr_menubrand.cpp).
 [[nodiscard]] float contentRightBelow(float y);
@@ -205,17 +206,17 @@ void init();
 [[nodiscard]] float contentLeftBelow(float y);
 
 // The breadcrumb trail (menulayout3, his item 18): where the menu shown is in the menus' tree, from the main menu; a
-// crumb a VR page (`page`, its title) or another menu (`state`: the main menu, Single Player, Multiplayer...). The count
-// (0: none for this menu: a dialog, the credits); openCrumb goes there (a VR page as from its place in the tree, Back
-// going up it; another menu as its own Back would open it).
+// crumb a VR page (`page`, its title) or another menu (`state`: the main menu, Single Player, Multiplayer...). The
+// count (0: none for this menu: a dialog, the credits); openCrumb goes there (a VR page as from its place in the tree,
+// Back going up it; another menu as its own Back would open it).
 struct Crumb
 {
     const char* label;
-    int page;  // a VR page's number, or -1
-    int state; // else the menu's m_state
+    int         page;  // a VR page's number, or -1
+    int         state; // else the menu's m_state
 };
 [[nodiscard]] int breadcrumbs(Crumb* out, int max);
-void openCrumb(const Crumb& c);
+void              openCrumb(const Crumb& c);
 
 // "Recording" (the corner's button, bottom left): Graphics > Recording (the desktop window's view, the spectator camera,
 // OBS) from any menu, at any Menu Detail (VR Settings links to it at Standard too); Back returns where it was pressed.
@@ -226,7 +227,7 @@ void jumpToRecording();
 
 // Search (the corner's button): the Search page, from any menu (vr_menu_search.inc).
 void openSearch();
-void search_f(); // vr_menu_search <text>
+void search_f();           // vr_menu_search <text>
 void randomAppearance_f(); // vr_appearance_random: a random skin tone, gloves and nails (Player Appearance > Randomize)
 // Splitscreen (splitopts): the player's own pages' settings (Player Appearance, Ranger Head, Colours, Visor) flagged
 // CVAR_SEATPREF, each splitscreen player's own (vr_seatlook.cpp). Not the voice, the ghost hands or the menu's aids.
@@ -237,9 +238,9 @@ void sliderStep_f(); // vr_menu_slider_step <cvar> <steps> [fine]: steps a slide
 // (vr_menu_console.inc).
 void openConsole();
 
-// The VR pages' text fields the floating keyboard types into (vr_vkeyboard.cpp): the current page's (None: not a VR page,
-// or a page without one), a field's text, and its text set (the keyboard's history row: the results again). Console: the
-// console's own line (key_lines[edit_line], shared with the drop-down console).
+// The VR pages' text fields the floating keyboard types into (vr_vkeyboard.cpp): the current page's (None: not a VR
+// page, or a page without one), a field's text, and its text set (the keyboard's history row: the results again).
+// Console: the console's own line (key_lines[edit_line], shared with the drop-down console).
 enum class TextField
 {
     None,
@@ -248,9 +249,9 @@ enum class TextField
     Maps,
     Filter, // a settings page's filter panel's box (vr_menu_filter.inc), the page's own text
 };
-[[nodiscard]] TextField textField();
+[[nodiscard]] TextField  textField();
 [[nodiscard]] za::String fieldText(TextField field);
-void setFieldText(TextField field, const char* text);
+void                     setFieldText(TextField field, const char* text);
 // The field's caret and its selection's other end (-1: none), as positions in fieldText's text (textedit).
 void fieldCaret(TextField field, int& caret, int& anchor);
 // A letter typed on the floating keyboard where no field takes it: the Search page, the letter typed into its box.
@@ -265,18 +266,19 @@ void mapsPageStats_f();
 void runSetup_f();           // vr_runsetup [hub|newgame]: the Run Setup screen (vr_menu_runsetup.inc)
 void runSetupScreenTest_f(); // vr_runsetup_screen_test: the Run Setup screen's ways in (Debug > Tests)
 void iconsGameDirChanged();  // VR_OnGameDirChanged: the icon pickers' thumbnails toned again (vr_menu_icons.inc)
-void runLaunchTest_f();      // vr_runlaunch_test: every way a run starts, the map spawned with its choices (Debug > Tests)
-void runLaunchTestFrame();   // ... its steps, a frame at a time (VR_HostFrameEnd)
-void continueRowsTest_f();   // vr_continue_rows_test: Continue on Select Campaign's and the Map Library's rows
-void flashTest_f();          // vr_menu_flash_test: a Search result's row flashed and centred
-void presetCycleTest_f();    // vr_menu_preset_cycle_test: the preset rows (Comfort, Handedness, Gore) step both ways, never stuck on Custom
-void filterTest_f();         // vr_menu_filter_test: the settings pages' filter panel (vr_menu_filter.inc)
-void ironwailTest_f();       // vr_menu_ironwail_test: Ironwail's options as our rows (changed mark, Reset This Page, Search)
-void filter_f();             // vr_menu_filter [text]: the page shown filtered (none: cleared), FILTER| line
-void searchFilterTest_f();   // vr_menu_search_filter_test: Search's filter row (Both, Cvars, Tunables)
-void quickMenuTest_f();      // vr_menu_quick_test: the main menu's rows, the corner's names, the scrollbar (menuquick)
-void stopTest_f();           // vr_menu_stop_test: a menu opened while walking stops the player
-void mapsPagePick_f(); // maps_page_pick <row> [source]: a row of the Map Library picked (test aid) // maps_page_stats: what the page's list costs, and its layout (Debug > Tools)
+void runLaunchTest_f(); // vr_runlaunch_test: every way a run starts, the map spawned with its choices (Debug > Tests)
+void runLaunchTestFrame(); // ... its steps, a frame at a time (VR_HostFrameEnd)
+void continueRowsTest_f(); // vr_continue_rows_test: Continue on Select Campaign's and the Map Library's rows
+void flashTest_f();        // vr_menu_flash_test: a Search result's row flashed and centred
+void presetCycleTest_f(); // vr_menu_preset_cycle_test: the preset rows (Comfort, Handedness, Gore) step both ways, never stuck on Custom
+void filterTest_f();   // vr_menu_filter_test: the settings pages' filter panel (vr_menu_filter.inc)
+void ironwailTest_f(); // vr_menu_ironwail_test: Ironwail's options as our rows (changed mark, Reset This Page, Search)
+void filter_f();       // vr_menu_filter [text]: the page shown filtered (none: cleared), FILTER| line
+void searchFilterTest_f(); // vr_menu_search_filter_test: Search's filter row (Both, Cvars, Tunables)
+void quickMenuTest_f();    // vr_menu_quick_test: the main menu's rows, the corner's names, the scrollbar (menuquick)
+void stopTest_f();         // vr_menu_stop_test: a menu opened while walking stops the player
+void mapsPagePick_f(); // maps_page_pick <row> [source]: a row of the Map Library picked (test aid) // maps_page_stats:
+                       // what the page's list costs, and its layout (Debug > Tools)
 
 // The sticks' selection back on the page shown from the corner's buttons: onto its first setting
 // (dir 1, going down) or its last (dir -1, going up).
@@ -298,14 +300,14 @@ bool scroll(int rows);
 // Weapon Offsets > Flashlight: while it is shown (Show the Torch's Place on), the hand whose weapon the page edits (still
 // holding it): the flashlight draws the torch's place on it (vr_flashlight.cpp drawMountPreview); false otherwise.
 [[nodiscard]] bool flashlightMountPreview(int& hand);
-// Weapon Offsets > Attachments: the attachment kind drawn on the edited weapon in `hand` while the page is open (whether
-// or not it has one: its mount is being placed); 0 (none) otherwise.
+// Weapon Offsets > Attachments: the attachment kind drawn on the edited weapon in `hand` while the page is open
+// (whether or not it has one: its mount is being placed); 0 (none) otherwise.
 [[nodiscard]] int attachPreview(int hand);
 
-// The body's mirror image (vr_bodyclone.cpp): a VR page that tweaks something worn on the body is shown (Flashlight - On a
-// Gun or Head, Weapon Offsets - Holstered), or a row of such a setting has been chosen on the page shown (the holsters',
-// the pouches', the flashlight's place on the body and its head zones, the wrist gadget's mount, the virtual stock's, the
-// pauldrons'): kept while that page stays. vr_menu_body_clone 2: any VR page.
+// The body's mirror image (vr_bodyclone.cpp): a VR page that tweaks something worn on the body is shown (Flashlight -
+// On a Gun or Head, Weapon Offsets - Holstered), or a row of such a setting has been chosen on the page shown (the
+// holsters', the pouches', the flashlight's place on the body and its head zones, the wrist gadget's mount, the virtual
+// stock's, the pauldrons'): kept while that page stays. vr_menu_body_clone 2: any VR page.
 [[nodiscard]] bool bodyClonePage();
 // The VR menu open on Debug > Tools > Armour Studio (vr_armourstudio.cpp: the player's kind worn while it is shown).
 [[nodiscard]] bool armourStudioPage();

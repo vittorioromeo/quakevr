@@ -10,7 +10,7 @@ namespace qvr::bodytrack::xr
 
 // createInstance, for each offered extension: the name to enable (a string literal) if it is one of body tracking's,
 // else nullptr. A new instance first: reset().
-void reset();
+void                      reset();
 [[nodiscard]] const char* wanted(const char* offered);
 
 // The tracker (full body, high fidelity), if the system supports it.

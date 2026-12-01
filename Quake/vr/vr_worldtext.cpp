@@ -54,7 +54,7 @@ constexpr za::SizeT maxFloatTexts = 256;
 za::Vector<WorldText> serverTexts;
 za::Vector<WorldText> clientTextList;
 za::Vector<FloatText> clientFloatTextList;
-unsigned clientListGeneration{1}; // clientGeneration
+unsigned              clientListGeneration{1}; // clientGeneration
 unsigned clientTokenSignature{0}; // msgtokens::signature() the boards' tokens were last resolved at (clientTexts)
 
 // The view message (clientParseViewMessage): its text (the first line gold when a blank line follows, as VR
@@ -62,16 +62,16 @@ unsigned clientTokenSignature{0}; // msgtokens::signature() the boards' tokens w
 struct ViewMessage
 {
     za::String text;
-    double start{0.0};
-    double end{0.0};
-    bool arena{false}; // the Survival Arena's (QVR_SVC_ARENAMESSAGE)
+    double     start{0.0};
+    double     end{0.0};
+    bool       arena{false}; // the Survival Arena's (QVR_SVC_ARENAMESSAGE)
 };
 ViewMessage viewMessage;
-int arenaInView = 0; // the arena's messages shown in the middle of the view (arenaInViewCount)
+int         arenaInView = 0; // the arena's messages shown in the middle of the view (arenaInViewCount)
 
 [[nodiscard]] WorldText& serverText(int handle)
 {
-    if(handle < 0 || handle >= static_cast<int>(serverTexts.size()))
+    if (handle < 0 || handle >= static_cast<int>(serverTexts.size()))
     {
         PR_RunError("invalid world text handle %d", handle);
     }
@@ -102,7 +102,7 @@ void writeText(sizebuf_t* msg, int handle, const WorldText& wt)
 void writePos(sizebuf_t* msg, int handle, const WorldText& wt, unsigned int protocolflags)
 {
     beginMessage(msg, QVR_SVC_WORLDTEXT_POS, handle);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteCoord(msg, wt.pos[i], protocolflags);
     }
@@ -111,7 +111,7 @@ void writePos(sizebuf_t* msg, int handle, const WorldText& wt, unsigned int prot
 void writeAngles(sizebuf_t* msg, int handle, const WorldText& wt)
 {
     beginMessage(msg, QVR_SVC_WORLDTEXT_ANGLES, handle);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteFloat(msg, wt.angles[i]);
     }
@@ -131,7 +131,7 @@ void writeScale(sizebuf_t* msg, int handle, const WorldText& wt)
 
 void writeAll(sizebuf_t* msg, const za::Vector<WorldText>& texts, unsigned int protocolflags)
 {
-    for(int handle = 0; handle < static_cast<int>(texts.size()); handle++)
+    for (int handle = 0; handle < static_cast<int>(texts.size()); handle++)
     {
         const WorldText& wt = texts[handle];
         beginMessage(msg, QVR_SVC_WORLDTEXT_MAKE, handle);
@@ -145,12 +145,12 @@ void writeAll(sizebuf_t* msg, const za::Vector<WorldText>& texts, unsigned int p
 
 [[nodiscard]] WorldText& clientText(int handle)
 {
-    if(handle < 0 || handle >= maxWorldTexts)
+    if (handle < 0 || handle >= maxWorldTexts)
     {
         Host_Error("svc_quakevr: bad world text handle %d", handle);
     }
 
-    if(handle >= static_cast<int>(clientTextList.size()))
+    if (handle >= static_cast<int>(clientTextList.size()))
     {
         clientTextList.resize(handle + 1);
     }
@@ -173,14 +173,14 @@ mem::Reset serverWorldReset{"worldtext", mem::ResetEvent::ServerWorld, mem::Rese
 
 int serverMake()
 {
-    if(serverTexts.size() >= maxWorldTexts)
+    if (serverTexts.size() >= maxWorldTexts)
     {
         PR_RunError("too many world texts (max %d)", maxWorldTexts);
     }
 
     serverTexts.emplaceBack();
     const int handle = static_cast<int>(serverTexts.size() - 1);
-    if(sizebuf_t* msg = broadcast())
+    if (sizebuf_t* msg = broadcast())
     {
         beginMessage(msg, QVR_SVC_WORLDTEXT_MAKE, handle);
     }
@@ -193,7 +193,7 @@ void serverSetText(int handle, const char* text)
     // The calibration room's doorway board names where it leads ({calibration exit}: the tutorial at a first start,
     // else the hub; vr_setup.hpp), as the room loads.
     constexpr const char* exitToken = "{calibration exit}";
-    if(const char* at = ZA_STRSTR(text, exitToken))
+    if (const char* at = ZA_STRSTR(text, exitToken))
     {
         za::String expanded;
         expanded.append(text, static_cast<za::SizeT>(at - text));
@@ -205,7 +205,7 @@ void serverSetText(int handle, const char* text)
     // A board may name a VR Settings page ({menu:Locomotion}): its path from the main menu, as the menus are now (the
     // calibration room's boards, vr_setup.hpp).
     wt.text = ZA_STRSTR(text, "{menu:") ? menu::expandPaths(text, 34, nullptr) : za::String{text};
-    if(sizebuf_t* msg = broadcast())
+    if (sizebuf_t* msg = broadcast())
     {
         writeText(msg, handle, wt);
     }
@@ -214,8 +214,8 @@ void serverSetText(int handle, const char* text)
 void serverSetPos(int handle, const glm::vec3& pos)
 {
     WorldText& wt = serverText(handle);
-    wt.pos = pos;
-    if(sizebuf_t* msg = broadcast())
+    wt.pos        = pos;
+    if (sizebuf_t* msg = broadcast())
     {
         writePos(msg, handle, wt, sv.protocolflags);
     }
@@ -224,8 +224,8 @@ void serverSetPos(int handle, const glm::vec3& pos)
 void serverSetAngles(int handle, const glm::vec3& angles)
 {
     WorldText& wt = serverText(handle);
-    wt.angles = angles;
-    if(sizebuf_t* msg = broadcast())
+    wt.angles     = angles;
+    if (sizebuf_t* msg = broadcast())
     {
         writeAngles(msg, handle, wt);
     }
@@ -234,8 +234,8 @@ void serverSetAngles(int handle, const glm::vec3& angles)
 void serverSetHAlign(int handle, HAlign hAlign)
 {
     WorldText& wt = serverText(handle);
-    wt.hAlign = hAlign;
-    if(sizebuf_t* msg = broadcast())
+    wt.hAlign     = hAlign;
+    if (sizebuf_t* msg = broadcast())
     {
         writeHAlign(msg, handle, wt);
     }
@@ -244,8 +244,8 @@ void serverSetHAlign(int handle, HAlign hAlign)
 void serverSetScale(int handle, float scale)
 {
     WorldText& wt = serverText(handle);
-    wt.scale = scale;
-    if(sizebuf_t* msg = broadcast())
+    wt.scale      = scale;
+    if (sizebuf_t* msg = broadcast())
     {
         writeScale(msg, handle, wt);
     }
@@ -259,20 +259,20 @@ void serverWriteAll(sizebuf_t* msg)
 // Unreliable, like particles: a number lost now and then does not matter.
 void serverFloatText(const glm::vec3& pos, const char* text, const glm::vec3& color, float scale)
 {
-    sizebuf_t* msg = &sv.datagram;
-    const int size = 2 + 3 * 4 + 4 + static_cast<int>(ZA_STRLEN(text)) + 1;
-    if(sv.state != ss_active || msg->cursize + size > msg->maxsize)
+    sizebuf_t* msg  = &sv.datagram;
+    const int  size = 2 + 3 * 4 + 4 + static_cast<int>(ZA_STRLEN(text)) + 1;
+    if (sv.state != ss_active || msg->cursize + size > msg->maxsize)
     {
         return;
     }
 
     MSG_WriteByte(msg, svc_quakevr);
     MSG_WriteByte(msg, QVR_SVC_FLOATTEXT);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteCoord(msg, pos[i], sv.protocolflags);
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteByte(msg, CLAMP(0, static_cast<int>(color[i] * 255.f + 0.5f), 255));
     }
@@ -290,7 +290,7 @@ void clientReset()
 {
     clientTextList.clear();
     clientFloatTextList.clear();
-    viewMessage = ViewMessage{};
+    viewMessage          = ViewMessage{};
     clientListGeneration = clientListGeneration == ~0u ? 1u : clientListGeneration + 1u;
 }
 
@@ -308,19 +308,19 @@ unsigned clientGeneration()
 void clientParseFloatText()
 {
     FloatText ft;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         ft.pos[i] = MSG_ReadCoord(cl.protocolflags);
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         ft.color[i] = static_cast<float>(MSG_ReadByte()) / 255.f;
     }
     ft.scale = static_cast<float>(MSG_ReadByte()) / 32.f;
-    ft.text = MSG_ReadString();
+    ft.text  = MSG_ReadString();
     ft.start = cl.time;
 
-    if(clientFloatTextList.size() < maxFloatTexts)
+    if (clientFloatTextList.size() < maxFloatTexts)
     {
         clientFloatTextList.pushBack(ZA_MOVE(ft));
     }
@@ -328,27 +328,32 @@ void clientParseFloatText()
 
 void clientParseViewMessage(bool arena)
 {
-    const float seconds = static_cast<float>(MSG_ReadShort()) / 10.f;
-    const za::String shown = msgtokens::expand(MSG_ReadString()); // (the mode's wording, the player's keys)
-    const char* text = shown.cStr();
+    const float      seconds = static_cast<float>(MSG_ReadShort()) / 10.f;
+    const za::String shown   = msgtokens::expand(MSG_ReadString()); // (the mode's wording, the player's keys)
+    const char*      text    = shown.cStr();
     // The arena's, in the headset: the wrist gadget's hologram (vr_arena_wrist), unless it has none (another HUD, the
     // hologram off, recording mode): then in view as before.
     const bool wrist = arena && vrActive() && vr_arena_wrist.value != 0.f && gadget::arenaMessage(text, seconds);
-    Con_DPrintf("%s message: %.1f s at %.2f (%s)\n", arena ? "arena" : "view", seconds, cl.time,
-        wrist ? "on the wrist" : vrActive() ? "in view" : "centre print");
-    if(wrist)
+    Con_DPrintf("%s message: %.1f s at %.2f (%s)\n",
+                arena ? "arena" : "view",
+                seconds,
+                cl.time,
+                wrist        ? "on the wrist"
+                : vrActive() ? "in view"
+                             : "centre print");
+    if (wrist)
     {
-        if(viewMessage.arena)
+        if (viewMessage.arena)
         {
             viewMessage = ViewMessage{}; // (an arena line still up in view, the option just turned on: gone)
         }
         return;
     }
-    if(arena)
+    if (arena)
     {
         arenaInView++;
     }
-    if(!vrActive())
+    if (!vrActive())
     {
         // A flat screen: the centre print, held that long.
         SCR_CenterPrintFor(text, seconds);
@@ -358,12 +363,12 @@ void clientParseViewMessage(bool arena)
     viewMessage.arena = arena;
     viewMessage.text.clear();
     const char* blank = ZA_STRSTR(text, "\n\n");
-    for(const char* c = text; *c; c++)
+    for (const char* c = text; *c; c++)
     {
         viewMessage.text += static_cast<char>(blank && c < blank ? (*c | 0x80) : *c);
     }
     viewMessage.start = cl.time;
-    viewMessage.end = cl.time + seconds;
+    viewMessage.end   = cl.time + seconds;
 }
 
 int arenaInViewCount()
@@ -374,22 +379,22 @@ int arenaInViewCount()
 bool viewMessageShowing()
 {
     // (Not from before a jump back in time: a demo restarted.)
-    return !viewMessage.text.empty() && cl.time < viewMessage.end && cl.time >= viewMessage.start - 1.0 &&
-           !cl.intermission;
+    return !viewMessage.text.empty() && cl.time < viewMessage.end && cl.time >= viewMessage.start - 1.0 && !cl.intermission;
 }
 
 void viewMessageFrame()
 {
-    if(!viewMessageShowing() || key_dest != key_game || cl.paused || arenacards::shown() || waveeditor::shown()) // (not over the perk cards)
+    if (!viewMessageShowing() || key_dest != key_game || cl.paused || arenacards::shown() ||
+        waveeditor::shown()) // (not over the perk cards)
     {
         return;
     }
-    if(vr_center_panel.value != 0.f)
+    if (vr_center_panel.value != 0.f)
     {
         // The flat screen's centre print style (vr_center_panel): the same panel as the game's centre prints, Quake's fade at
         // the end of its time (con_notifyfade). (The blank-line marking's high bits off: that coloured the first paragraph.)
         za::String plain;
-        for(const char c : viewMessage.text)
+        for (const char c : viewMessage.text)
         {
             plain += static_cast<char>(c & 0x7f);
         }
@@ -405,7 +410,7 @@ const za::Vector<FloatText>& clientFloatTexts(double now)
 {
     // Done, or from before a jump back in time (a demo restarted).
     za::vectorEraseIf(clientFloatTextList,
-        [now](const FloatText& ft) { return now > ft.start + floatTextLife || now < ft.start - 1.0; });
+                      [now](const FloatText& ft) { return now > ft.start + floatTextLife || now < ft.start - 1.0; });
     return clientFloatTextList;
 }
 
@@ -413,24 +418,26 @@ void clientParse(int subcmd)
 {
     WorldText& wt = clientText(MSG_ReadShort());
 
-    switch(subcmd)
+    switch (subcmd)
     {
-        case QVR_SVC_WORLDTEXT_MAKE: wt = WorldText{}; break;
+        case QVR_SVC_WORLDTEXT_MAKE:
+            wt = WorldText{};
+            break;
         case QVR_SVC_WORLDTEXT_TEXT:
         {
             const char* text = MSG_ReadString();
-            wt.raw = msgtokens::has(text) ? za::String{text} : za::String{};
-            wt.text = wt.raw.empty() ? za::String{text} : msgtokens::expand(text);
+            wt.raw           = msgtokens::has(text) ? za::String{text} : za::String{};
+            wt.text          = wt.raw.empty() ? za::String{text} : msgtokens::expand(text);
             break;
         }
         case QVR_SVC_WORLDTEXT_POS:
-            for(int i = 0; i < 3; i++)
+            for (int i = 0; i < 3; i++)
             {
                 wt.pos[i] = MSG_ReadCoord(cl.protocolflags);
             }
             break;
         case QVR_SVC_WORLDTEXT_ANGLES:
-            for(int i = 0; i < 3; i++)
+            for (int i = 0; i < 3; i++)
             {
                 wt.angles[i] = MSG_ReadFloat();
             }
@@ -438,8 +445,11 @@ void clientParse(int subcmd)
         case QVR_SVC_WORLDTEXT_HALIGN:
             wt.hAlign = static_cast<HAlign>(MSG_ReadByte());
             break;
-        case QVR_SVC_WORLDTEXT_SCALE: wt.scale = MSG_ReadFloat(); break;
-        default: Host_Error("svc_quakevr: bad world text command %d", subcmd);
+        case QVR_SVC_WORLDTEXT_SCALE:
+            wt.scale = MSG_ReadFloat();
+            break;
+        default:
+            Host_Error("svc_quakevr: bad world text command %d", subcmd);
     }
 }
 
@@ -447,12 +457,12 @@ const za::Vector<WorldText>& clientTexts()
 {
     // A board naming a key or with a flat wording, resolved again when the binds or the mode change.
     const unsigned sig = msgtokens::signature();
-    if(sig != clientTokenSignature)
+    if (sig != clientTokenSignature)
     {
         clientTokenSignature = sig;
-        for(WorldText& wt : clientTextList)
+        for (WorldText& wt : clientTextList)
         {
-            if(!wt.raw.empty())
+            if (!wt.raw.empty())
             {
                 wt.text = msgtokens::expand(wt.raw.cStr());
             }
@@ -473,14 +483,14 @@ bool isPanel(const char* text)
 
 glm::vec2 halfSize(const WorldText& t)
 {
-    if(isPanel(t.text.cStr()))
+    if (isPanel(t.text.cStr()))
     {
         return glm::vec2{static_cast<float>(panelWidth), static_cast<float>(panelHeight)} * (t.scale * 0.5f);
     }
     int longest = 0, line = 0, lines = 1;
-    for(const char* c = t.text.cStr(); *c; c++)
+    for (const char* c = t.text.cStr(); *c; c++)
     {
-        if(*c == '\n')
+        if (*c == '\n')
         {
             lines++;
             line = 0;

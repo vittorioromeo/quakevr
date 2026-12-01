@@ -24,19 +24,20 @@
         command("Reset Flat Menu Panel", "vr_menu_zoom reset flat")
             .help("The flat screen's VR menu panel back to its shipped size, in the window's middle."),
         // (Ironwail's niche desktop extras, from Options > HUD, Haptics and Sound: optfix)
-        classic("OPT_PIXELASPECT").flatOnly()
-            .help("Square pixels, or 5:6 tall ones as Quake's 320x200 screens had (menus and HUD only)."),
+        classic("OPT_PIXELASPECT").flatOnly().help("Square pixels, or 5:6 tall ones as Quake's 320x200 screens had (menus and HUD only)."),
         classic("OPT_SHOWSPEED").flatOnly().help("Your speed, under the crosshair."),
         row(opt::vr_menu_fine_step),
         row(opt::vr_menu_section_gap),
         open("Menu Look", pageIndex(pageMenuLook)).help("Headers, folding sections, footers, highlights and gaps."),
         open("Laser Hue: Colours", pageIndex(pageColours)).help("Every hue is on HUD and Menus > Colours."),
         row(opt::vr_menu_recolor_strength),
-        hueSlider("Red Hue", vr_menu_recolor_hue).help("With Blood Red Menus: the hue they turn to. 0 red, the banner's (as shipped); 345 crimson, 20 a fiery red-orange. Player's: the Player Effects Hue."),
+        hueSlider("Red Hue", vr_menu_recolor_hue)
+            .help("With Blood Red Menus: the hue they turn to. 0 red, the banner's (as shipped); 345 crimson, 20 a fiery red-orange. Player's: the Player Effects Hue."),
         row(opt::vr_menu_recolor_saturation),
         row(opt::vr_menu_spacing),
         row(opt::vr_menu_height),
-        classic("OPT_MENUBGSTYLE", "Menu Background").flatOnly() // (menurows: from Options > HUD, Haptics and Sound, item 17)
+        classic("OPT_MENUBGSTYLE", "Menu Background")
+            .flatOnly() // (menurows: from Options > HUD, Haptics and Sound, item 17)
             .help("What is behind a menu on the desktop screen: the game dimmed, blurred, or nothing."),
         row(opt::scr_menubgalpha),
         classic("OPT_CONFIRMQUIT").bothModes().help("Ask before quitting."), // (menurows: item 17)
@@ -47,11 +48,12 @@
         row(opt::vr_menu_dropdown),
         header("Fonts"), // (vr_fontstyle.cpp: each change remade at once)
     };
-    for(const Item& i : fontRows(static_cast<int>(qvr::fontstyle::Surface::Menu)))
+    for (const Item& i : fontRows(static_cast<int>(qvr::fontstyle::Surface::Menu)))
     {
         items.pushBack(i);
     }
-    items.pushBack(command("Show a Sample Message", "vr_fontstyle_sample")
+    items.pushBack(
+        command("Show a Sample Message", "vr_fontstyle_sample")
             .help("A centre message and a console line in white and gold, to see the font over the game as you tweak it."));
     return items;
 }
@@ -104,11 +106,16 @@
         slider("Outline Red", c.outlineRgb[0], 0.f, 1.f, 0.05f, "%.2f"),
         slider("Outline Green", c.outlineRgb[1], 0.f, 1.f, 0.05f, "%.2f"),
         slider("Outline Blue", c.outlineRgb[2], 0.f, 1.f, 0.05f, "%.2f"),
-        slider("Shadow Opacity", c.shadowOpacity, 0.f, 1.f, 0.05f, "%.2f").help("A drop shadow under the letters (and their outline). 0: none."),
-        slider("Shadow Size", c.shadowGrow, 0.f, 2.f, 0.25f, "%.2f px").help("The shadow's shape grown by this many of the font's pixels. 0: the letter's own."),
-        slider("Shadow Spread", c.shadowSpread, 0.f, 2.f, 0.25f, "%.2f px").help("How soft the shadow is: its blur, in the font's pixels. 0: a hard copy."),
-        slider("Shadow Offset X", c.shadowX, -2.f, 2.f, 0.25f, "%.2f px").help("How far right the shadow falls (negative: left), in the font's pixels."),
-        slider("Shadow Offset Y", c.shadowY, -2.f, 2.f, 0.25f, "%.2f px").help("How far down the shadow falls (negative: up), in the font's pixels."),
+        slider("Shadow Opacity", c.shadowOpacity, 0.f, 1.f, 0.05f, "%.2f")
+            .help("A drop shadow under the letters (and their outline). 0: none."),
+        slider("Shadow Size", c.shadowGrow, 0.f, 2.f, 0.25f, "%.2f px")
+            .help("The shadow's shape grown by this many of the font's pixels. 0: the letter's own."),
+        slider("Shadow Spread", c.shadowSpread, 0.f, 2.f, 0.25f, "%.2f px")
+            .help("How soft the shadow is: its blur, in the font's pixels. 0: a hard copy."),
+        slider("Shadow Offset X", c.shadowX, -2.f, 2.f, 0.25f, "%.2f px")
+            .help("How far right the shadow falls (negative: left), in the font's pixels."),
+        slider("Shadow Offset Y", c.shadowY, -2.f, 2.f, 0.25f, "%.2f px")
+            .help("How far down the shadow falls (negative: up), in the font's pixels."),
         slider("Shadow Red", c.shadowRgb[0], 0.f, 1.f, 0.05f, "%.2f"),
         slider("Shadow Green", c.shadowRgb[1], 0.f, 1.f, 0.05f, "%.2f"),
         slider("Shadow Blue", c.shadowRgb[2], 0.f, 1.f, 0.05f, "%.2f"),
@@ -141,7 +148,7 @@
 // Explosion chunks in multiplayer (vr_explosion_debris_mp_max), its leftmost step -1: as many as in single player.
 [[nodiscard]] Item explosionDebrisMultiplayerSlider()
 {
-    Item i = row(opt::vr_explosion_debris_mp_max);
+    Item i          = row(opt::vr_explosion_debris_mp_max);
     i.negativeLabel = "Single Player's";
     return i;
 }
@@ -165,7 +172,8 @@
         row(opt::vr_explosion_debris_trail),
         row(opt::vr_explosion_debris_lights),
         row(opt::vr_explosion_debris_light_radius),
-        command("Preview an Explosion", "vr_explosion_debris_test").help("Spawns an explosion effect ahead without blast damage. Requires a loaded map."),
+        command("Preview an Explosion", "vr_explosion_debris_test")
+            .help("Spawns an explosion effect ahead without blast damage. Requires a loaded map."),
     };
 }
 
@@ -343,7 +351,8 @@
                    .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
                          "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
                          "Disabled: no reloading. Only with the Immersive weapon mode."),
-            row(opt::vr_flat_reload), "Reloading"),
+               row(opt::vr_flat_reload),
+               "Reloading"),
         row(opt::vr_flat_autoreload).flatOnly(),
         cycle("Two-Handed Aim", vr_2h_mode, {{2.f, "Virtual Stock"}, {1.f, "Basic"}, {0.f, "Off"}})
             .vrOnly()
@@ -353,9 +362,9 @@
         row(opt::vr_magholster).vrOnly(),
         row(opt::vr_flat_aim_mode).flatOnly(),
         byMode(row(opt::vr_crosshair),
-            cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
-                .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
-                      "in the middle of the screen. Off: none.")),
+               cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
+                   .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
+                         "in the middle of the screen. Off: none.")),
         row(opt::vr_flat_xhair_static).flatOnly(),
     };
 }
@@ -489,8 +498,7 @@
         row(opt::vr_flat_shove_anim_reach),
         row(opt::vr_flat_hud),
         row(opt::vr_flat_visor),
-        open("Visor HUD Look", pageIndex(pageVisorSettings))
-            .help("The visor HUD's panels, mounts, glass, depth and effects."),
+        open("Visor HUD Look", pageIndex(pageVisorSettings)).help("The visor HUD's panels, mounts, glass, depth and effects."),
         row(opt::vr_flat_crouch_fire),
         row(opt::vr_flat_crouch_swim),
         row(opt::vr_flat_pitch_up),
@@ -574,14 +582,17 @@
         row(opt::vr_climb_air_grab_time),
         row(opt::vr_climb_touch),
         row(opt::vr_climb_over_top),
-        row(opt::vr_climb_slide).extend().help("When your body can't follow your hands along a ledge (past your arm's reach, against a wall), the hand slides along it and stays on your controller. Off: it stays where it took hold, and drifts away from your controller."),
+        row(opt::vr_climb_slide)
+            .extend()
+            .help("When your body can't follow your hands along a ledge (past your arm's reach, against a wall), the hand slides along it and stays on your controller. Off: it stays where it took hold, and drifts away from your controller."),
         row(opt::vr_physsound_grab),
         row(opt::vr_physsound_chain),
         row(opt::vr_climb_mantle_height),
         row(opt::vr_climb_mantle_trigger),
         row(opt::vr_climb_mantle_slope),
         row(opt::vr_climb_mantle_grunt),
-        cycle("Mantle Grunt Sound", "vr_climb_mantle_grunt_sound", gruntChoices()).help("Which grunt the mantle makes. Hard landing (the default): the strained \"oof\" of landing from a height, so it doesn't sound like a jump. The deeper ones are Quake's played slower. Hear it with Hear Mantle Grunt."),
+        cycle("Mantle Grunt Sound", "vr_climb_mantle_grunt_sound", gruntChoices())
+            .help("Which grunt the mantle makes. Hard landing (the default): the strained \"oof\" of landing from a height, so it doesn't sound like a jump. The deeper ones are Quake's played slower. Hear it with Hear Mantle Grunt."),
         command("Hear Mantle Grunt", "vr_climb_mantle_grunt_test").help("Plays the mantle's grunt as set, at full volume."),
         header("Climbing Props"),
         row(opt::vr_climb_props),
@@ -590,7 +601,8 @@
         header("Climbing Stamina"),
         open("Climbing Stamina: Stamina", pageIndex(pageStamina)).help("What hanging from a hold costs is on Combat > Stamina."),
         row(opt::vr_climb_stamina_slip),
-        open("Tired Arms (Stamina)", pageIndex(pageStamina)).help("Low on stamina, your arms shake while you hang (looks only) and your hands get heavy: on the Stamina page."),
+        open("Tired Arms (Stamina)", pageIndex(pageStamina))
+            .help("Low on stamina, your arms shake while you hang (looks only) and your hands get heavy: on the Stamina page."),
         header("Hand on a Hold (Looks Only)"),
         row(opt::vr_climb_hand_out),
         row(opt::vr_climb_hand_up),
@@ -607,14 +619,35 @@
 // the return of the arms for the next one.
 void resetSwimming()
 {
-    static constexpr const char* names[] = {"vr_swim", "vr_swim_shallow_speed", "vr_swim_wade_speed",
-        "vr_swim_stick_speed", "vr_swim_stroke", "vr_swim_stroke_min", "vr_swim_palm", "vr_swim_stroke_assist",
-        "vr_swim_max_speed", "vr_swim_look", "vr_swim_recovery", "vr_swim_glide", "vr_swim_power_threshold",
-        "vr_swim_power_knee", "vr_swim_power_whole", "vr_swim_intent_memory", "vr_swim_reverse_damp", "vr_swim_reverse_speed",
-        "vr_swim_flat_exp", "vr_swim_speed_exp", "vr_swim_palm_dir", "vr_swim_against_palm", "vr_swim_stroke_pitch", "vr_air_supply", "vr_water_jump"};
-    for(const char* name : names)
+    static constexpr const char* names[] =
+        {"vr_swim",
+         "vr_swim_shallow_speed",
+         "vr_swim_wade_speed",
+         "vr_swim_stick_speed",
+         "vr_swim_stroke",
+         "vr_swim_stroke_min",
+         "vr_swim_palm",
+         "vr_swim_stroke_assist",
+         "vr_swim_max_speed",
+         "vr_swim_look",
+         "vr_swim_recovery",
+         "vr_swim_glide",
+         "vr_swim_power_threshold",
+         "vr_swim_power_knee",
+         "vr_swim_power_whole",
+         "vr_swim_intent_memory",
+         "vr_swim_reverse_damp",
+         "vr_swim_reverse_speed",
+         "vr_swim_flat_exp",
+         "vr_swim_speed_exp",
+         "vr_swim_palm_dir",
+         "vr_swim_against_palm",
+         "vr_swim_stroke_pitch",
+         "vr_air_supply",
+         "vr_water_jump"};
+    for (const char* name : names)
     {
-        if(cvar_t* var = Cvar_FindVar(name))
+        if (cvar_t* var = Cvar_FindVar(name))
         {
             Cvar_SetQuick(var, var->default_string);
         }
@@ -656,56 +689,68 @@ void resetSwimming()
     };
 }
 
-// Hand Calibration (Hand/Gun Calibration's first section; hands::calibration): the page shows the off hand's own sliders
-// (vr_handcal_off_mirror 0) or not; items() builds it again when that changes.
+// Hand Calibration (Hand/Gun Calibration's first section; hands::calibration): the page shows the off hand's own
+// sliders (vr_handcal_off_mirror 0) or not; items() builds it again when that changes.
 int handCalPageOwn = -1;
 
 // Match Controller Preview: each hand calibrated (moved only) so that the middle of the empty hand's fist is on the
 // Show Controller preview's point; the off hand too when it has its own values.
 void matchControllerPreview()
 {
-    const hands::State& s = hands::current();
-    const float cm = 0.01f * units::metresToUnits();
-    const bool own = vr_handcal_off_mirror.value == 0.f;
-    int matched = 0;
-    for(const int hand : {HAND_MAIN, HAND_OFF})
+    const hands::State& s       = hands::current();
+    const float         cm      = 0.01f * units::metresToUnits();
+    const bool          own     = vr_handcal_off_mirror.value == 0.f;
+    int                 matched = 0;
+    for (const int hand : {HAND_MAIN, HAND_OFF})
     {
-        if(hand == HAND_OFF && !own)
+        if (hand == HAND_OFF && !own)
         {
             continue;
         }
         glm::vec3 d;
-        if(!s.valid || !vrActive() || !view::previewGripMove(s, hand, d))
+        if (!s.valid || !vrActive() || !view::previewGripMove(s, hand, d))
         {
             Con_Printf("Match Controller Preview: the %s hand isn't drawn jointed (Jointed Hand on, in the game)\n",
-                hand == HAND_MAIN ? "main" : "off");
+                       hand == HAND_MAIN ? "main" : "off");
             continue;
         }
         glm::vec3 f, r, u;
         hands::angleVectors(s.gripRot[hand], f, r, u);
         const glm::vec3 local = glm::vec3{glm::dot(d, f), -glm::dot(d, r), glm::dot(d, u)} / cm;
-        cvar_t& x = hand == HAND_MAIN ? vr_handcal_x : vr_handcal_off_x;
-        cvar_t& y = hand == HAND_MAIN ? vr_handcal_y : vr_handcal_off_y;
-        cvar_t& z = hand == HAND_MAIN ? vr_handcal_z : vr_handcal_off_z;
-        const auto set = [](cvar_t& var, float v) {
-            Cvar_SetQuick(&var, va("%.2f", za::round((var.value + v) * 100.f) / 100.f + 0.f));
-        };
+        cvar_t&         x     = hand == HAND_MAIN ? vr_handcal_x : vr_handcal_off_x;
+        cvar_t&         y     = hand == HAND_MAIN ? vr_handcal_y : vr_handcal_off_y;
+        cvar_t&         z     = hand == HAND_MAIN ? vr_handcal_z : vr_handcal_off_z;
+        const auto      set   = [](cvar_t& var, float v)
+        { Cvar_SetQuick(&var, va("%.2f", za::round((var.value + v) * 100.f) / 100.f + 0.f)); };
         set(x, local.x);
         set(y, local.y);
         set(z, local.z);
         Con_Printf("Match Controller Preview: %s hand moved %+.2f %+.2f %+.2f cm (now %s %s %s)\n",
-            hand == HAND_MAIN ? "main" : "off", local.x, local.y, local.z, x.string, y.string, z.string);
+                   hand == HAND_MAIN ? "main" : "off",
+                   local.x,
+                   local.y,
+                   local.z,
+                   x.string,
+                   y.string,
+                   z.string);
         matched++;
     }
     S_LocalSound(matched ? "misc/menu2.wav" : "misc/menu3.wav");
 }
 
-// The calibration's moves and rolls back to their defaults (the shipped calibration, which the shipped weapon offsets were
-// set over; not the pitch and yaw: they are the aim).
+// The calibration's moves and rolls back to their defaults (the shipped calibration, which the shipped weapon offsets
+// were set over; not the pitch and yaw: they are the aim).
 void resetHandMoves()
 {
-    for(cvar_t* var : {&vr_handcal_x, &vr_handcal_y, &vr_handcal_z, &vr_handcal_roll, &vr_handcal_off_x, &vr_handcal_off_y,
-            &vr_handcal_off_z, &vr_handcal_off_roll})
+    for (cvar_t* var :
+         {&vr_handcal_x,
+          &vr_handcal_y,
+          &vr_handcal_z,
+          &vr_handcal_roll,
+          &vr_handcal_off_x,
+          &vr_handcal_off_y,
+          &vr_handcal_off_z,
+          &vr_handcal_off_roll})
     {
         Cvar_SetQuick(var, var->default_string);
     }
@@ -714,10 +759,12 @@ void resetHandMoves()
 // The hand calibration first.
 [[nodiscard]] za::Vector<Item> pageHandGunCalibration()
 {
-    const char* moveHelp = "Moves the whole hand, and what it holds (its aim, muzzle and melee with it), along the controller's "
-                           "own axes: X along the handle, Y left, Z up (Show Controller's red, green, blue). Centimetres.";
-    const char* rollHelp = "Turns the whole hand, and what it holds, about where it points, through the controller's grip "
-                           "(the handle's middle): the right side down. Doesn't change where it aims.";
+    const char* moveHelp =
+        "Moves the whole hand, and what it holds (its aim, muzzle and melee with it), along the controller's "
+        "own axes: X along the handle, Y left, Z up (Show Controller's red, green, blue). Centimetres.";
+    const char* rollHelp =
+        "Turns the whole hand, and what it holds, about where it points, through the controller's grip "
+        "(the handle's middle): the right side down. Doesn't change where it aims.";
     za::Vector<Item> list{
         open("Fingers and Collisions", pageIndex(pageFingersCollisions))
             .help("The jointed hand's fingers fitting what it holds, and hands and weapons stopping at walls, weapons and models."),
@@ -738,34 +785,30 @@ void resetHandMoves()
         row(opt::vr_handcal_off_mirror),
     };
     handCalPageOwn = vr_handcal_off_mirror.value == 0.f ? 1 : 0;
-    if(handCalPageOwn)
+    if (handCalPageOwn)
     {
-        list.pushBackMultiple(
-            row(opt::vr_handcal_off_x).help(moveHelp),
-            row(opt::vr_handcal_off_y).help(moveHelp),
-            row(opt::vr_handcal_off_z).help(moveHelp),
-            row(opt::vr_offhandyaw),
-            row(opt::vr_handcal_off_roll).help(rollHelp)
-        );
+        list.pushBackMultiple(row(opt::vr_handcal_off_x).help(moveHelp),
+                              row(opt::vr_handcal_off_y).help(moveHelp),
+                              row(opt::vr_handcal_off_z).help(moveHelp),
+                              row(opt::vr_offhandyaw),
+                              row(opt::vr_handcal_off_roll).help(rollHelp));
     }
-    list.pushBackMultiple(
-        action("Match Controller Preview", matchControllerPreview)
-            .help("Moves each hand (X, Y, Z only) so that the middle of its empty fist is on the preview's point (the "
-                  "middle of the handle, where OpenXR puts the fist). Then turn it (Pitch, Yaw, Roll) to fit, and move "
-                  "it again. The off hand only with its own values; needs the jointed hand."),
-        action("Reset Moves and Rolls", resetHandMoves)
-            .help("Both hands' X, Y, Z and Roll back to their defaults (the calibration the weapon offsets were set with). "
-                  "Pitch and Yaw stay."),
-        header("Guns"),
-        row(opt::vr_gunmodelscale),
-        row(opt::vr_gunmodely),
-        row(opt::vr_gun_z_offset),
-        row(opt::vr_finger_grip_bias),
-        row(opt::vr_finger_auto_close_thumb),
-        row(opt::vr_weapon_button_cone),
-        row(opt::vr_weapon_button_depth),
-        row(opt::vr_ammo_switch_empty_hand)
-    );
+    list.pushBackMultiple(action("Match Controller Preview", matchControllerPreview)
+                              .help("Moves each hand (X, Y, Z only) so that the middle of its empty fist is on the preview's point (the "
+                                    "middle of the handle, where OpenXR puts the fist). Then turn it (Pitch, Yaw, Roll) to fit, and move "
+                                    "it again. The off hand only with its own values; needs the jointed hand."),
+                          action("Reset Moves and Rolls", resetHandMoves)
+                              .help("Both hands' X, Y, Z and Roll back to their defaults (the calibration the weapon offsets were set with). "
+                                    "Pitch and Yaw stay."),
+                          header("Guns"),
+                          row(opt::vr_gunmodelscale),
+                          row(opt::vr_gunmodely),
+                          row(opt::vr_gun_z_offset),
+                          row(opt::vr_finger_grip_bias),
+                          row(opt::vr_finger_auto_close_thumb),
+                          row(opt::vr_weapon_button_cone),
+                          row(opt::vr_weapon_button_depth),
+                          row(opt::vr_ammo_switch_empty_hand));
     return list;
 }
 
@@ -785,7 +828,8 @@ void resetHandMoves()
 [[nodiscard]] za::Vector<Item> pagePlayerCalibration()
 {
     return {
-        open("World Scale and Floor Offset: Body and Display", pageIndex(pageBodyDisplay)).help("World Scale and Floor Offset are on Body and Display."),
+        open("World Scale and Floor Offset: Body and Display", pageIndex(pageBodyDisplay))
+            .help("World Scale and Floor Offset are on Body and Display."),
     };
 }
 
@@ -861,28 +905,28 @@ void resetHandMoves()
         row(opt::vr_proj_inherit_spray_across),
         row(opt::vr_proj_inherit_spray_hand),
         header("Weight"),
-        info([]() -> const char* {
-            return "What you hold follows on a spring.";
-        }).help("Heavy things lag, overshoot a little and settle, by their mass, balance and length (Weapon Weights, Held "
-                "Object Weights): long ones turn slowly, and they droop a little at arm's length. Two hands hold them much "
-                "steadier. The drawn hand stays on it, and the aim and melee follow it. Each weapon and prop multiplies the "
-                "Spring settings below with its own."),
+        info([]() -> const char* { return "What you hold follows on a spring."; })
+            .help("Heavy things lag, overshoot a little and settle, by their mass, balance and length (Weapon Weights, Held "
+                  "Object Weights): long ones turn slowly, and they droop a little at arm's length. Two hands hold them much "
+                  "steadier. The drawn hand stays on it, and the aim and melee follow it. Each weapon and prop multiplies the "
+                  "Spring settings below with its own."),
         open("Weapon Weights (Held Weapon)", pageIndex(pageWeaponWeights)),
         open("Held Object Weights (Held Prop)", pageIndex(pageHeldObjectWeights)),
-        open("Weight and Damage", pageIndex(pageWeightDamage)).help("How the weight of what you strike with or throw changes its damage."),
+        open("Weight and Damage", pageIndex(pageWeightDamage))
+            .help("How the weight of what you strike with or throw changes its damage."),
         infoLine(weightReadout, 1),
         infoLine(weightReadout, 0),
         header("Tired Arms"),
         row(opt::vr_weight_stamina),
-        open("Tired Arms Shake (Stamina)", pageIndex(pageStamina)).help("Low on stamina, your arms shake too (looks only): on the Stamina page."),
+        open("Tired Arms Shake (Stamina)", pageIndex(pageStamina))
+            .help("Low on stamina, your arms shake too (looks only): on the Stamina page."),
     };
 }
 
 // Split from Aiming: the weight of what you strike with or throw, and its damage.
 [[nodiscard]] za::Vector<Item> pageWeightDamage()
 {
-    return {
-    };
+    return {};
 }
 
 // (The weapons' ammo screens and map boards are on the Screens page, force grab on Force Grab, weapon drops on
@@ -909,7 +953,8 @@ void resetHandMoves()
         row(opt::vr_weaponwheel_size),
         row(opt::vr_weaponwheel_distance),
         header("Thrown and Dropped Weapons"),
-        open("Throw Damage: Weapon Damage", pageIndex(pageWeaponDamage)).help("The damage of thrown weapons is on Combat > Weapon Damage (All Throws)."),
+        open("Throw Damage: Weapon Damage", pageIndex(pageWeaponDamage))
+            .help("The damage of thrown weapons is on Combat > Weapon Damage (All Throws)."),
         row(opt::vr_weapondrop_particles),
         header("Magnetic Holsters"),
         row(opt::vr_magholster),
@@ -1234,8 +1279,8 @@ void resetHandMoves()
     };
 }
 
-// Weapons > Reloading > Widowmaker (AD support: the super shotgun with AD's upgrade; QC vr_ad_bridge.qc AD_FireWidowmaker):
-// an auto shotgun, its tube loaded by the handful at the shell port on its receiver's inner side.
+// Weapons > Reloading > Widowmaker (AD support: the super shotgun with AD's upgrade; QC vr_ad_bridge.qc
+// AD_FireWidowmaker): an auto shotgun, its tube loaded by the handful at the shell port on its receiver's inner side.
 [[nodiscard]] za::Vector<Item> pageReloadWidowmaker()
 {
     return {
@@ -1321,12 +1366,16 @@ void resetHandMoves()
 // Weapons > Reloading > Per-Weapon Reload Overrides: each gun's own reloading mode (vr_reload_mode_<gun>), or the global one.
 [[nodiscard]] za::Vector<Item> pageReloadOverrides()
 {
-    const auto mode = [](const char* label, const char* cvar) {
-        return cycle(label, cvar, {{-1.f, "Use Global"}, {3.f, "Immersive"}, {2.f, "Simple"}, {1.f, "Simple (all holsters)"}, {0.f, "Disabled"}})
-            .help("This gun's reloading mode. Use Global: Reloading's mode. Immersive: loaded by hand (the shotgun a "
-                  "shell at a time, the nailguns and the thunderbolt a magazine, the launchers a round at the muzzle), "
-                  "from the ammo pouch. Simple: reloaded at a hip holster. Simple (all holsters): at any holster. "
-                  "Disabled: it fires from your ammo, no magazine. Needs Weapon Mode Immersive.");
+    const auto mode = [](const char* label, const char* cvar)
+    {
+        return cycle(label,
+                     cvar,
+                     {{-1.f, "Use Global"}, {3.f, "Immersive"}, {2.f, "Simple"}, {1.f, "Simple (all holsters)"}, {0.f, "Disabled"}})
+            .help(
+                "This gun's reloading mode. Use Global: Reloading's mode. Immersive: loaded by hand (the shotgun a "
+                "shell at a time, the nailguns and the thunderbolt a magazine, the launchers a round at the muzzle), "
+                "from the ammo pouch. Simple: reloaded at a hip holster. Simple (all holsters): at any holster. "
+                "Disabled: it fires from your ammo, no magazine. Needs Weapon Mode Immersive.");
     };
     za::Vector<Item> list{
         header("Per-Weapon Reload Overrides"),
@@ -1344,7 +1393,7 @@ void resetHandMoves()
     };
     // (Hipnotic's proximity gun only where Hipnotic is installed.)
     const cvar_t* hipnotic = Cvar_FindVar("vr_hipnotic_status");
-    if(hipnotic && hipnotic->value == 1.f) // (1: installed and valid)
+    if (hipnotic && hipnotic->value == 1.f) // (1: installed and valid)
     {
         list.pushBack(mode("Proximity Gun (Hipnotic)", "vr_reload_mode_prox"));
     }
@@ -1356,7 +1405,9 @@ void resetHandMoves()
 [[nodiscard]] za::Vector<Item> pageReloading()
 {
     return {
-        cycle("Reloading", "vr_reload_mode", {{0.f, "Off"}, {1.f, "Holsters (All)"}, {2.f, "Holsters (Hips)"}, {3.f, "Immersive"}})
+        cycle("Reloading",
+              "vr_reload_mode",
+              {{0.f, "Off"}, {1.f, "Holsters (All)"}, {2.f, "Holsters (Hips)"}, {3.f, "Immersive"}})
             .help("Off: the guns fire from your ammo, no magazines. Holsters: a gun held at a holster (any, or the hips') "
                   "reloads. Immersive: guns are loaded by hand from the ammo pouch on the front of your belt (it gives "
                   "what the gun in your other hand takes): the shotgun a shell at a time into the port under it; the "
@@ -1369,22 +1420,30 @@ void resetHandMoves()
             .help("A reloading mode of its own for each gun (or Use Global): the shotgun loaded by hand while the nailguns reload at the hips, say."),
         header("Weapons"),
         open("Shotgun", pageIndex(pageReloadShotgun)).help("Its shells (pairs, their pose) and its loading port."),
-        open("Super Shotgun", pageIndex(pageReloadSuperShotgun)).help("Broken open: each way to open and close it, their thresholds; its breech."),
-        open("Nailgun", pageIndex(pageReloadNailgun)).help("Its well, its magazine's top, its receiver, the hand holding the magazine, pulling it out."),
-        open("Super Nailgun", pageIndex(pageReloadSuperNailgun)).help("Its well, its magazine's top, its receiver, the hand holding the magazine, pulling it out."),
-        open("Thunderbolt", pageIndex(pageReloadThunderbolt)).help("Its well, its cell's top, its receiver, the hand holding the cell, pulling it out."),
-        open("Nail Pistol", pageIndex(pageReloadNailPistol)).help("Its well (the grip's bottom), its magazine's top, the hand holding the magazine, pulling it out."),
-        open("Heavy Revolver", pageIndex(pageReloadRevolver)).help("Its cylinder swung out (the flick: its force and wrist flick; B/Y) and home, its shells out (a push of the hand back along the bore, the ejector), spun, its load point."),
-        open("Launchers", pageIndex(pageReloadLaunchers)).help("The grenade, proximity and rocket launchers loaded at the muzzle: on or off, the round's angle, each muzzle's load point."),
-        open("Widowmaker (Arcane Dimensions)", pageIndex(pageReloadWidowmaker)).help("Its tube, the handful of shells the pouch gives for it, its fire rate, its shell port's load point."),
-        open("Plasma Gun (Arcane Dimensions)", pageIndex(pageReloadPlasmaGun)).help("Its cell's well on its inner side: the load point and the receiver (the cell itself: the Thunderbolt's page)."),
+        open("Super Shotgun", pageIndex(pageReloadSuperShotgun))
+            .help("Broken open: each way to open and close it, their thresholds; its breech."),
+        open("Nailgun", pageIndex(pageReloadNailgun))
+            .help("Its well, its magazine's top, its receiver, the hand holding the magazine, pulling it out."),
+        open("Super Nailgun", pageIndex(pageReloadSuperNailgun))
+            .help("Its well, its magazine's top, its receiver, the hand holding the magazine, pulling it out."),
+        open("Thunderbolt", pageIndex(pageReloadThunderbolt))
+            .help("Its well, its cell's top, its receiver, the hand holding the cell, pulling it out."),
+        open("Nail Pistol", pageIndex(pageReloadNailPistol))
+            .help("Its well (the grip's bottom), its magazine's top, the hand holding the magazine, pulling it out."),
+        open("Heavy Revolver", pageIndex(pageReloadRevolver))
+            .help("Its cylinder swung out (the flick: its force and wrist flick; B/Y) and home, its shells out (a push of the hand back along the bore, the ejector), spun, its load point."),
+        open("Launchers", pageIndex(pageReloadLaunchers))
+            .help("The grenade, proximity and rocket launchers loaded at the muzzle: on or off, the round's angle, each muzzle's load point."),
+        open("Widowmaker (Arcane Dimensions)", pageIndex(pageReloadWidowmaker))
+            .help("Its tube, the handful of shells the pouch gives for it, its fire rate, its shell port's load point."),
+        open("Plasma Gun (Arcane Dimensions)", pageIndex(pageReloadPlasmaGun))
+            .help("Its cell's well on its inner side: the load point and the receiver (the cell itself: the Thunderbolt's page)."),
         header("Cell Cords"),
         row(opt::vr_cellcord_laser),
         row(opt::vr_cellcord_hammer),
         row(opt::vr_cellcord_superaxe),
         row(opt::vr_cellcord_lance),
-        open("Cord Points", pageIndex(pageReloadCellCords))
-            .help("Where each cord leaves its weapon (off its lowest point), to tune."),
+        open("Cord Points", pageIndex(pageReloadCellCords)).help("Where each cord leaves its weapon (off its lowest point), to tune."),
         header("All Guns"),
         row(opt::vr_reload_reinsert_clearance),
         row(opt::vr_reload_reinsert_time),
@@ -1507,7 +1566,8 @@ void resetHandMoves()
         row(opt::gl_texture_anisotropy),
         row(opt::vr_alpha_coverage),
         row(opt::vr_relit_maps),
-        open("Relighting", pageIndex(pageGraphicsRelighting)).help("Relight the map you are in, with brighter or dimmer lamps, glowing panels, lava, bounced light and ambient occlusion, and see it at once."),
+        open("Relighting", pageIndex(pageGraphicsRelighting))
+            .help("Relight the map you are in, with brighter or dimmer lamps, glowing panels, lava, bounced light and ambient occlusion, and see it at once."),
         row(opt::vr_gamma),
         row(opt::vr_contrast),
         header("More Graphics"),
@@ -1518,7 +1578,8 @@ void resetHandMoves()
         open("Teleporters", pageIndex(pageGraphicsTeleporters)),
         open("Post-processing", pageIndex(pageGraphicsPost)),
         open("Models and Effects", pageIndex(pageGraphicsModels)),
-        open("Loot Beams", pageIndex(pageGraphicsLootBeams)).help("A soft pillar of light over weapons, magazines and (if you want) other things to pick up lying about, so they stand out among corpses and gibs."),
+        open("Loot Beams", pageIndex(pageGraphicsLootBeams))
+            .help("A soft pillar of light over weapons, magazines and (if you want) other things to pick up lying about, so they stand out among corpses and gibs."),
         open("Retro Textures", pageIndex(pageGraphicsRetro)),
         open("Retro Lighting", pageIndex(pageGraphicsRetroLight)),
         open("Particles", pageIndex(pageParticleSettings)),
@@ -1541,32 +1602,19 @@ void resetHandMoves()
 [[nodiscard]] za::Vector<Item> pageGraphicsLights()
 {
     return {
-        row(opt::vr_light_contrast),
-        row(opt::vr_ambient_light),
-        row(opt::vr_colored_lights),
-        row(opt::vr_dlight_falloff),
-        row(opt::vr_dlight_uncapped),
-        row(opt::vr_dlight_models),
-        row(opt::vr_dlight_angle),
-        header("Light Sources"),
-        row(opt::vr_flash_scale),
-        row(opt::vr_explosion_light_scale),
-        row(opt::vr_projectile_lights),
-        row(opt::vr_lavanail_lights),
-        row(opt::vr_lavagun_light),
-        row(opt::vr_lavagun_light_radius),
-        row(opt::vr_lavagun_light_flicker),
-        row(opt::vr_lavagun_light_idle),
-        row(opt::vr_beam_lights),
-        row(opt::vr_flame_lights),
-        row(opt::vr_flame_light_scale),
-        row(opt::vr_beam_arcs),
-        row(opt::vr_beam_arcs_spread),
-        row(opt::vr_beam_arcs_width),
-        row(opt::vr_torch_lights),
-        row(opt::vr_torch_light_scale),
-        row(opt::vr_torch_light_shadows),
-        row(opt::vr_weapon_screen_light),
+        row(opt::vr_light_contrast),        row(opt::vr_ambient_light),
+        row(opt::vr_colored_lights),        row(opt::vr_dlight_falloff),
+        row(opt::vr_dlight_uncapped),       row(opt::vr_dlight_models),
+        row(opt::vr_dlight_angle),          header("Light Sources"),
+        row(opt::vr_flash_scale),           row(opt::vr_explosion_light_scale),
+        row(opt::vr_projectile_lights),     row(opt::vr_lavanail_lights),
+        row(opt::vr_lavagun_light),         row(opt::vr_lavagun_light_radius),
+        row(opt::vr_lavagun_light_flicker), row(opt::vr_lavagun_light_idle),
+        row(opt::vr_beam_lights),           row(opt::vr_flame_lights),
+        row(opt::vr_flame_light_scale),     row(opt::vr_beam_arcs),
+        row(opt::vr_beam_arcs_spread),      row(opt::vr_beam_arcs_width),
+        row(opt::vr_torch_lights),          row(opt::vr_torch_light_scale),
+        row(opt::vr_torch_light_shadows),   row(opt::vr_weapon_screen_light),
     };
 }
 
@@ -1647,7 +1695,8 @@ void resetHandMoves()
     za::Vector<Item> items{
         row(opt::vr_retro),
     };
-    const auto kind = [&items](Category c, int page) { items.pushBack(open(retro::categoryLabel(c), page).help(retro::categoryHelp(c))); };
+    const auto kind = [&items](Category c, int page)
+    { items.pushBack(open(retro::categoryLabel(c), page).help(retro::categoryHelp(c))); };
     kind(Category::World, pageIndex(pageRetroCategory<Category::World>));
     kind(Category::Brush, pageIndex(pageRetroCategory<Category::Brush>));
     kind(Category::Items, pageIndex(pageRetroCategory<Category::Items>));
@@ -1667,24 +1716,27 @@ void resetHandMoves()
     kind(Category::Sprites, pageIndex(pageRetroCategory<Category::Sprites>));
     kind(Category::Other, pageIndex(pageRetroCategory<Category::Other>));
     items.pushBack(header("All Kinds"));
-    items.pushBack(open("All Categories", pageIndex(pageRetroAll))
-        .help("One set of values for every kind at once (or the ones you check), only the settings you check: a consistent "
-              "look to try. Copy From takes a kind's values to start from; Live writes each change as you make it."));
-    items.pushBack(command("Reset All to Defaults", "vr_retro_reset all").help("vr_retro_reset all: every kind's settings back to their defaults."));
+    items.pushBack(
+        open("All Categories", pageIndex(pageRetroAll))
+            .help("One set of values for every kind at once (or the ones you check), only the settings you check: a consistent "
+                  "look to try. Copy From takes a kind's values to start from; Live writes each change as you make it."));
+    items.pushBack(command("Reset All to Defaults", "vr_retro_reset all")
+                       .help("vr_retro_reset all: every kind's settings back to their defaults."));
     items.pushBack(header("One Thing: Overrides"));
-    items.pushBack(command("Pick: Point, 3 Seconds", "vr_retro_pick hand 3")
-        .help("Closes the menu; point your main hand at a model or a wall: what it meets is outlined, and after 3 seconds "
-              "its override page opens. A model (a crate, a monster, a gun) or a world texture gets settings of its own "
-              "on top of its kind's: stronger on a high-resolution prop, off on one. vr_retro_pick [hand|head] [seconds]."));
+    items.pushBack(
+        command("Pick: Point, 3 Seconds", "vr_retro_pick hand 3")
+            .help("Closes the menu; point your main hand at a model or a wall: what it meets is outlined, and after 3 seconds "
+                  "its override page opens. A model (a crate, a monster, a gun) or a world texture gets settings of its own "
+                  "on top of its kind's: stronger on a high-resolution prop, off on one. vr_retro_pick [hand|head] [seconds]."));
     items.pushBack(command("Pick: Look, 3 Seconds", "vr_retro_pick head 3")
-        .help("As Pick: Point, with what you look at (the middle of your view)."));
-    items.pushBack(open("Edit the Last Picked", pageIndex(pageRetroOverride))
-        .help("The override page of what you picked last."));
+                       .help("As Pick: Point, with what you look at (the middle of your view)."));
+    items.pushBack(
+        open("Edit the Last Picked", pageIndex(pageRetroOverride)).help("The override page of what you picked last."));
     items.pushBack(command("List Overrides", "vr_retro_override list")
-        .help("vr_retro_override list: the shipped overrides (quakevr/retro_overrides_default.txt) and yours "
-              "(quakevr/retro_overrides.txt), to the console."));
+                       .help("vr_retro_override list: the shipped overrides (quakevr/retro_overrides_default.txt) and yours "
+                             "(quakevr/retro_overrides.txt), to the console."));
     items.pushBack(command("Reload the Override Files", "vr_retro_overrides_reload")
-        .help("Reads both files again (after editing them by hand)."));
+                       .help("Reads both files again (after editing them by hand)."));
     return items;
 }
 
@@ -1709,11 +1761,11 @@ void resetHandMoves()
     using retro::Param;
     struct Row
     {
-        Param p;
+        Param       p;
         const char* label;
-        float min, max, step;
+        float       min, max, step;
         const char* format;
-        bool toggle;
+        bool        toggle;
     };
     const Row rows[] = {
         {Param::On, "On", 0.f, 1.f, 1.f, "", true},
@@ -1730,21 +1782,22 @@ void resetHandMoves()
         {Param::Detail, "Detail Textures", 0.f, 1.f, 0.05f, "%.2f", false},
     };
     za::Vector<Item> items{info(retroTargetText)};
-    if(retro::targetHasBoth())
+    if (retro::targetHasBoth())
     {
-        items.pushBack(cycle("Override For", retro::editKindCvar(), {{0.f, "The Model"}, {1.f, "The Texture"}})
-            .help("A brush model (an ammo box, an explosive box) can be overridden as a whole (by its model's name) or "
-                  "by the texture you pointed at (everywhere that texture is: the world, other boxes)."));
+        items.pushBack(
+            cycle("Override For", retro::editKindCvar(), {{0.f, "The Model"}, {1.f, "The Texture"}})
+                .help("A brush model (an ammo box, an explosive box) can be overridden as a whole (by its model's name) or "
+                      "by the texture you pointed at (everywhere that texture is: the world, other boxes)."));
     }
-    if(retro::hasTarget())
+    if (retro::hasTarget())
     {
-        for(const Row& r : rows)
+        for (const Row& r : rows)
         {
             items.pushBack(header(r.label));
             items.pushBack(cycle("Mode", retro::editMode(r.p), {{0.f, "Inherit"}, {1.f, "Set"}, {2.f, "Times"}})
-                .help("Inherit: the kind's setting. Set: the value below instead. Times: the kind's setting times the value "
-                      "below (a toggle: both on)."));
-            if(r.toggle)
+                               .help("Inherit: the kind's setting. Set: the value below instead. Times: the kind's setting times the value "
+                                     "below (a toggle: both on)."));
+            if (r.toggle)
             {
                 items.pushBack(toggle("Value", retro::editValue(r.p)));
             }
@@ -1755,11 +1808,14 @@ void resetHandMoves()
             }
         }
         items.pushBack(header("This Override"));
-        items.pushBack(action("Use the Shipped One", retro::useShipped)
-            .help("Removes your override for it: the shipped one (quakevr/retro_overrides_default.txt), if any, applies again."));
+        items.pushBack(
+            action("Use the Shipped One", retro::useShipped)
+                .help("Removes your override for it: the shipped one (quakevr/retro_overrides_default.txt), if any, applies again."));
         items.pushBack(action("No Override", retro::clearOverride)
-            .help("Your override for it inherits every setting (hides a shipped one)."));
-        items.pushBack(action("Save Now", retro::saveNow).help("Writes quakevr/retro_overrides.txt now (it is written a second after each change anyway)."));
+                           .help("Your override for it inherits every setting (hides a shipped one)."));
+        items.pushBack(
+            action("Save Now", retro::saveNow)
+                .help("Writes quakevr/retro_overrides.txt now (it is written a second after each change anyway)."));
     }
     items.pushBack(command("Pick Again: Point, 3 Seconds", "vr_retro_pick hand 3"));
     items.pushBack(command("Pick Again: Look, 3 Seconds", "vr_retro_pick head 3"));
@@ -1775,65 +1831,67 @@ void retroSettingItems(za::Vector<Item>& items, const Var& var, const Has& has)
     const struct
     {
         Param p; // a row shown where has(p) (Param::On for headers: always)
-        Item item;
+        Item  item;
     } rows[] = {
         {Param::On, header("Blocks")},
         {Param::Snap,
-            toggle("Snap to Blocks", var(Param::Snap))
-                .help("The texture is read on a grid of blocks, each one colour. Off: as it was (only the palette and dither below).")},
+         toggle("Snap to Blocks", var(Param::Snap))
+             .help("The texture is read on a grid of blocks, each one colour. Off: as it was (only the palette and dither below).")},
         {Param::Block,
-            slider("Block Size", var(Param::Block), 0.25f, 8.f, 0.25f, "%.2f").extend(0.0625f, 64.f)
-                .help("How big a block is: in the texture's own Quake texels (1: Quake's own pixels: on the world a unit at the "
-                      "usual scale, on a Quake model its skin's; on our own models their textures' pixels; 2: twice as chunky; 0.5: "
-                      "finer than Quake), or in world units (Block Size In).")},
+         slider("Block Size", var(Param::Block), 0.25f, 8.f, 0.25f, "%.2f")
+             .extend(0.0625f, 64.f)
+             .help("How big a block is: in the texture's own Quake texels (1: Quake's own pixels: on the world a unit at the "
+                   "usual scale, on a Quake model its skin's; on our own models their textures' pixels; 2: twice as chunky; 0.5: "
+                   "finer than Quake), or in world units (Block Size In).")},
         {Param::Units,
-            cycle("Block Size In", var(Param::Units), {{0.f, "Texture's Texels"}, {1.f, "World Units"}})
-                .help("Texture's Texels: the blocks follow each texture's own pixels, as Quake drew it (a texture scaled up in the "
-                      "map gets bigger blocks). World Units: the same size everywhere, whatever the texture's scale.")},
+         cycle("Block Size In", var(Param::Units), {{0.f, "Texture's Texels"}, {1.f, "World Units"}})
+             .help("Texture's Texels: the blocks follow each texture's own pixels, as Quake drew it (a texture scaled up in the "
+                   "map gets bigger blocks). World Units: the same size everywhere, whatever the texture's scale.")},
         {Param::Average,
-            cycle("Block Colour", var(Param::Average), {{1.f, "Average"}, {0.f, "Centre Texel"}})
-                .help("Average: each block is the average of the high-resolution texels under it (steady, Quake-like). Centre "
-                      "Texel: the one texel at its centre (sharper, noisier).")},
+         cycle("Block Colour", var(Param::Average), {{1.f, "Average"}, {0.f, "Centre Texel"}})
+             .help("Average: each block is the average of the high-resolution texels under it (steady, Quake-like). Centre "
+                   "Texel: the one texel at its centre (sharper, noisier).")},
         {Param::Soft,
-            slider("Edge Softness", var(Param::Soft), 0.f, 3.f, 0.25f, "%.2f px").extend()
-                .help("The blocks' edges are blended over this many pixels: 1 is crisp yet steady as your head moves; 0 hard "
-                      "(crawls and shimmers in the headset); more is softer.")},
+         slider("Edge Softness", var(Param::Soft), 0.f, 3.f, 0.25f, "%.2f px")
+             .extend()
+             .help("The blocks' edges are blended over this many pixels: 1 is crisp yet steady as your head moves; 0 hard "
+                   "(crawls and shimmers in the headset); more is softer.")},
         {Param::Fade,
-            neverSlider(slider("Smooth Beyond", var(Param::Fade), -0.25f, 4.f, 0.25f, "%.2f").extend(0.05f, 16.f))
-                .help("Far off, where blocks get smaller than a pixel, the texture is drawn as usual (mipmapped) again: how "
-                      "many blocks to a pixel it takes (it fades from half that). Lower: smooth sooner. Never (leftmost): "
-                      "no smoothing at any distance, the blocks all the way (they shimmer far off).")},
+         neverSlider(slider("Smooth Beyond", var(Param::Fade), -0.25f, 4.f, 0.25f, "%.2f").extend(0.05f, 16.f))
+             .help("Far off, where blocks get smaller than a pixel, the texture is drawn as usual (mipmapped) again: how "
+                   "many blocks to a pixel it takes (it fades from half that). Lower: smooth sooner. Never (leftmost): "
+                   "no smoothing at any distance, the blocks all the way (they shimmer far off).")},
+        {Param::Palette, header("Palette")},
         {Param::Palette,
-            header("Palette")},
-        {Param::Palette,
-            slider("Quake Palette", var(Param::Palette), 0.f, 1.f, 0.05f, "%.2f")
-                .help("How far the colours are pulled to Quake's own 256 (0 off, 1 only Quake's colours).")},
+         slider("Quake Palette", var(Param::Palette), 0.f, 1.f, 0.05f, "%.2f")
+             .help("How far the colours are pulled to Quake's own 256 (0 off, 1 only Quake's colours).")},
         {Param::Dither,
-            slider("Dither", var(Param::Dither), 0.f, 2.f, 0.05f, "%.2f").extend()
-                .help("An ordered dither before the palette, fixed to the blocks (steady, not on the screen): smoother "
-                      "gradients in Quake's colours (needs Quake Palette).")},
+         slider("Dither", var(Param::Dither), 0.f, 2.f, 0.05f, "%.2f")
+             .extend()
+             .help("An ordered dither before the palette, fixed to the blocks (steady, not on the screen): smoother "
+                   "gradients in Quake's colours (needs Quake Palette).")},
         {Param::DitherScale,
-            slider("Dither Size", var(Param::DitherScale), 1.f, 8.f, 1.f, "%.0f blocks").extend()
-                .help("The dither pattern's cell, in blocks.")},
+         slider("Dither Size", var(Param::DitherScale), 1.f, 8.f, 1.f, "%.0f blocks")
+             .extend()
+             .help("The dither pattern's cell, in blocks.")},
+        {Param::Bump, header("Bumps")},
         {Param::Bump,
-            header("Bumps")},
-        {Param::Bump,
-            slider("Bumps: Smooth to Blocky", var(Param::Bump), 0.f, 1.f, 0.05f, "%.2f")
-                .help("The bump and specular maps: 0 smooth (the high-resolution ones), 1 snapped to the same blocks as the "
-                      "colour, between: a blend.")},
+         slider("Bumps: Smooth to Blocky", var(Param::Bump), 0.f, 1.f, 0.05f, "%.2f")
+             .help("The bump and specular maps: 0 smooth (the high-resolution ones), 1 snapped to the same blocks as the "
+                   "colour, between: a blend.")},
     };
-    for(const auto& r : rows)
+    for (const auto& r : rows)
     {
-        if(has(r.p))
+        if (has(r.p))
         {
             items.pushBack(r.item);
         }
     }
-    if(has(Param::Detail))
+    if (has(Param::Detail))
     {
         items.pushBack(slider("Detail Textures", var(Param::Detail), 0.f, 1.f, 0.05f, "%.2f")
-            .help("How much of the detail textures' fine grain (Graphics > Surfaces) stays on these: 0 none (flat blocks, as "
-                  "Quake), 1 all of it. Brush models only (the boxes among Item Pickups and Props)."));
+                           .help("How much of the detail textures' fine grain (Graphics > Surfaces) stays on these: 0 none (flat blocks, as "
+                                 "Quake), 1 all of it. Brush models only (the boxes among Item Pickups and Props)."));
     }
 }
 
@@ -1841,12 +1899,13 @@ void retroSettingItems(za::Vector<Item>& items, const Var& var, const Has& has)
 [[nodiscard]] za::Vector<Item> retroCategoryItems(retro::Category c, void (*reset)())
 {
     using retro::Param;
-    const auto var = [c](Param p) -> cvar_t& { return retro::cvarOf(c, p); };
+    const auto       var = [c](Param p) -> cvar_t& { return retro::cvarOf(c, p); };
     za::Vector<Item> items{
         toggle(retro::categoryLabel(c), var(Param::On)).help("Retro textures on these (with Graphics > Retro Textures on)."),
     };
     retroSettingItems(items, var, [c](Param p) { return retro::supports(c, p); });
-    items.pushBack(action("Reset to Defaults", reset).help("This kind's settings back to their defaults (vr_retro_reset <kind>)."));
+    items.pushBack(
+        action("Reset to Defaults", reset).help("This kind's settings back to their defaults (vr_retro_reset <kind>)."));
     return items;
 }
 
@@ -1871,14 +1930,14 @@ void retroAllUncheckCategories()
     retro::allCheckCategories(false);
 }
 
-// Graphics > Retro Textures > All Categories (vr_retro.hpp's "All Categories"): one set of values, the settings of it to
-// apply and the kinds to apply them to. Per-object overrides are untouched.
+// Graphics > Retro Textures > All Categories (vr_retro.hpp's "All Categories"): one set of values, the settings of it
+// to apply and the kinds to apply them to. Per-object overrides are untouched.
 [[nodiscard]] za::Vector<Item> pageRetroAll()
 {
     using retro::Category;
     using retro::Param;
     za::Vector<Choice> kinds;
-    for(int c = 0; c < retro::categoryCount; c++)
+    for (int c = 0; c < retro::categoryCount; c++)
     {
         kinds.pushBack({static_cast<float>(c), retro::categoryLabel(static_cast<Category>(c))});
     }
@@ -1900,7 +1959,7 @@ void retroAllUncheckCategories()
     retroSettingItems(items, [](Param p) -> cvar_t& { return retro::allValue(p); }, [](Param) { return true; });
     struct Row
     {
-        Param p;
+        Param       p;
         const char* label;
     };
     const Row rows[] = {
@@ -1918,17 +1977,18 @@ void retroAllUncheckCategories()
         {Param::Detail, "Detail Textures"},
     };
     items.pushBack(header("Apply These Settings"));
-    for(const Row& r : rows)
+    for (const Row& r : rows)
     {
-        items.pushBack(toggle(r.label, retro::allApply(r.p)).help("Checked: Apply (and Live) write this setting; unchecked: the kinds keep theirs."));
+        items.pushBack(toggle(r.label, retro::allApply(r.p))
+                           .help("Checked: Apply (and Live) write this setting; unchecked: the kinds keep theirs."));
     }
     items.pushBack(action("Check All Settings", retroAllCheckSettings));
     items.pushBack(action("Uncheck All Settings", retroAllUncheckSettings));
     items.pushBack(header("To These Categories"));
-    for(int c = 0; c < retro::categoryCount; c++)
+    for (int c = 0; c < retro::categoryCount; c++)
     {
         items.pushBack(toggle(retro::categoryLabel(static_cast<Category>(c)), retro::allTarget(static_cast<Category>(c)))
-            .help(retro::categoryHelp(static_cast<Category>(c))));
+                           .help(retro::categoryHelp(static_cast<Category>(c))));
     }
     items.pushBack(action("Check All Categories", retroAllCheckCategories));
     items.pushBack(action("Uncheck All Categories", retroAllUncheckCategories));
@@ -1984,28 +2044,42 @@ void retroAllUncheckCategories()
 // Tunables > Graphics > Liquids > Shoreline Foam (vr_tunables.inc).
 struct FoamRows
 {
-    cvar_t &on, &opacity, &particles;
+    cvar_t &    on, &opacity, &particles;
     const char* label[4]; // the header, then each row's
 };
 
 void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
 {
     items.pushBack(header(r.label[0]));
-    items.pushBack(toggle(r.label[1], r.on).help("This liquid's shoreline foam on or off (Shoreline Foam, on the Liquids page, is every liquid's)."));
+    items.pushBack(
+        toggle(r.label[1], r.on)
+            .help("This liquid's shoreline foam on or off (Shoreline Foam, on the Liquids page, is every liquid's)."));
     items.pushBack(slider(r.label[2], r.opacity, 0.f, 1.5f, 0.05f, "%.2fx").extend().help("How opaque the foam is."));
-    items.pushBack(slider(r.label[3], r.particles, 0.f, 4.f, 0.1f, "%.1fx").extend().help("Small puffs of foam along the shore where the foam meets the rock, so the edge is not one straight line: how many (1: about 15 a second for each 100 units of shore near you; at most about 600 alive; 0 off)."));
+    items.pushBack(
+        slider(r.label[3], r.particles, 0.f, 4.f, 0.1f, "%.1fx")
+            .extend()
+            .help("Small puffs of foam along the shore where the foam meets the rock, so the edge is not one straight line: how many (1: about 15 a second for each 100 units of shore near you; at most about 600 alive; 0 off)."));
 }
 
 [[nodiscard]] za::Vector<Item> pageGraphicsFoam()
 {
     za::Vector<Item> items;
     items.pushBack(row(opt::vr_water_foam));
-    addFoamRows(items, {vr_water_foam_on, vr_water_foam_opacity, vr_water_foam_particles,
-                           {"Water", "Water Foam", "Water Opacity", "Water Particles"}});
-    addFoamRows(items, {vr_lava_foam_on, vr_lava_foam_opacity, vr_lava_foam_particles,
-                           {"Lava", "Lava Foam", "Lava Opacity", "Lava Particles"}});
-    addFoamRows(items, {vr_slime_foam_on, vr_slime_foam_opacity, vr_slime_foam_particles,
-                           {"Slime", "Slime Foam", "Slime Opacity", "Slime Particles"}});
+    addFoamRows(items,
+                {vr_water_foam_on,
+                 vr_water_foam_opacity,
+                 vr_water_foam_particles,
+                 {"Water", "Water Foam", "Water Opacity", "Water Particles"}});
+    addFoamRows(items,
+                {vr_lava_foam_on,
+                 vr_lava_foam_opacity,
+                 vr_lava_foam_particles,
+                 {"Lava", "Lava Foam", "Lava Opacity", "Lava Particles"}});
+    addFoamRows(items,
+                {vr_slime_foam_on,
+                 vr_slime_foam_opacity,
+                 vr_slime_foam_particles,
+                 {"Slime", "Slime Foam", "Slime Opacity", "Slime Particles"}});
     return items;
 }
 
@@ -2020,10 +2094,15 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_water_lava_glow),
         row(opt::vr_water_geo_waves),
         row(opt::vr_water_geo_amplitude),
-        slider("Shoreline Foam", "vr_water_foam", 0.f, 2.f, 0.1f, "%.1f").extend().help("Foam where water meets walls, steps and things standing in it; a scum on slime, a molten crust on lava (0 off). Each liquid's look: Shoreline Foam settings."),
-        open("Shoreline Foam Settings", pageIndex(pageGraphicsFoam)).help("Each liquid's shoreline foam (water, lava, slime) on or off, its opacity and the foam particles along the shore."),
+        slider("Shoreline Foam", "vr_water_foam", 0.f, 2.f, 0.1f, "%.1f")
+            .extend()
+            .help("Foam where water meets walls, steps and things standing in it; a scum on slime, a molten crust on lava (0 off). Each liquid's look: Shoreline Foam settings."),
+        open("Shoreline Foam Settings", pageIndex(pageGraphicsFoam))
+            .help("Each liquid's shoreline foam (water, lava, slime) on or off, its opacity and the foam particles along the shore."),
         row(opt::vr_heat_haze),
-        row(opt::vr_heat_haze_half).extend().help("What the heat haze bends: a copy of the view at half size (cheaper where the haze covers much of the view, standing in fire or over lava; a little softer inside the haze: the presets below High) or at full size (sharp: the default, High and Ultra)."),
+        row(opt::vr_heat_haze_half)
+            .extend()
+            .help("What the heat haze bends: a copy of the view at half size (cheaper where the haze covers much of the view, standing in fire or over lava; a little softer inside the haze: the presets below High) or at full size (sharp: the default, High and Ultra)."),
         header("Under Water"),
         row(opt::vr_water_caustics),
         row(opt::vr_water_underwater),
@@ -2070,8 +2149,9 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_flat_grade_saturation),
         row(opt::vr_flat_vignette),
         row(opt::vr_flat_vignette_size),
-        row(opt::vr_flat_taa).unavailableBecause(
-            flatDlssOn() ? "Off while Upscaling is DLSS: DLSS does the antialiasing in TAA's place." : nullptr),
+        row(opt::vr_flat_taa)
+            .unavailableBecause(
+                flatDlssOn() ? "Off while Upscaling is DLSS: DLSS does the antialiasing in TAA's place." : nullptr),
     };
 }
 
@@ -2126,11 +2206,10 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         classic("OPT_ALPHAMODE").bothModes().help("How see-through surfaces are sorted and blended: faster, or exact."),
         classic("OPT_PARTICLES").bothModes().help("Particles drawn round (smooth) or square (classic)."),
         classic("OPT_WATERWARP").bothModes().help("The view warps under water."),
-        classic("OPT_FLASHALPHA").bothModes()
-            .help("How strongly pickups, damage and powerups tint the screen (0: never)."),
-        classic("OPT_SOFTEMU_MDL").bothModes()
-            .help("8-bit Mode only: models' vertices snapped and wobbling like the software renderer's."),
-        classic("OPT_FSAA_MODE").bothModes()
+        classic("OPT_FLASHALPHA").bothModes().help("How strongly pickups, damage and powerups tint the screen (0: never)."),
+        classic("OPT_SOFTEMU_MDL").bothModes().help("8-bit Mode only: models' vertices snapped and wobbling like the software renderer's."),
+        classic("OPT_FSAA_MODE")
+            .bothModes()
             .help("How Antialiasing smooths edges: plain multisampling, or also the edges of see-through textures.")
             .unavailableBecause(msaaRowsOff()),
     };
@@ -2139,7 +2218,8 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
 [[nodiscard]] za::Vector<Item> pageHudConfiguration()
 {
     return {
-        open("HUD and Status Bar Hand: VR Settings, Body and Display", pageIndex(pageVrsHudHapticsSound)).help("The HUD's kind is on VR Settings; the status bar's hand on Body and Display."),
+        open("HUD and Status Bar Hand: VR Settings, Body and Display", pageIndex(pageVrsHudHapticsSound))
+            .help("The HUD's kind is on VR Settings; the status bar's hand on Body and Display."),
         row(opt::vr_hud_scale),
         row(opt::vr_sbar_offset_x),
         row(opt::vr_sbar_offset_y),
@@ -2182,48 +2262,105 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_holster_zone_hand_point),
         row(opt::vr_holster_zone_handle_radius),
     };
-    const auto kind = [&items](const char* title, cvar_t& reach, cvar_t& x, cvar_t& y, cvar_t& z, cvar_t& depth,
-                          cvar_t& width, cvar_t& height, cvar_t& item, cvar_t& drag) {
+    const auto kind =
+        [&items](const char* title,
+                 cvar_t&     reach,
+                 cvar_t&     x,
+                 cvar_t&     y,
+                 cvar_t&     z,
+                 cvar_t&     depth,
+                 cvar_t&     width,
+                 cvar_t&     height,
+                 cvar_t&     item,
+                 cvar_t&     drag)
+    {
         items.pushBack(header(title));
-        items.pushBack(toggle("Drag", drag)
+        items.pushBack(
+            toggle("Drag", drag)
                 .help("On: grip inside one of these zones (orange; cyan while held) and move the hand to move it there, "
                       "both of the pair (its Move sliders below follow). Grip it with the other hand too and spread or "
                       "close the hands to resize it. The grip draws no gun there while this is on. Off again on the "
                       "next start."));
-        items.pushBack(slider("Reach", reach, 0.f, 30.f, 0.1f, "%.1f").extend(0.f, 100.f)
+        items.pushBack(
+            slider("Reach", reach, 0.f, 30.f, 0.1f, "%.1f")
+                .extend(0.f, 100.f)
                 .help("Its size (units; its Threshold elsewhere): the box's half depth, width and height are this times "
                       "the three below, stretched to take in both the holster as drawn and its reach point."));
-        items.pushBack(slider("Depth", depth, 0.1f, 3.f, 0.05f, "%.2fx").extend(0.02f, 10.f)
-                .help("Out of the body's surface there (the hips': sideways), turned as the holster is."));
-        items.pushBack(slider("Width", width, 0.1f, 3.f, 0.05f, "%.2fx").extend(0.02f, 10.f)
-                .help("Along the body's surface there (the hips': front to back)."));
+        items.pushBack(slider("Depth", depth, 0.1f, 3.f, 0.05f, "%.2fx")
+                           .extend(0.02f, 10.f)
+                           .help("Out of the body's surface there (the hips': sideways), turned as the holster is."));
+        items.pushBack(slider("Width", width, 0.1f, 3.f, 0.05f, "%.2fx")
+                           .extend(0.02f, 10.f)
+                           .help("Along the body's surface there (the hips': front to back)."));
         items.pushBack(slider("Height", height, 0.1f, 3.f, 0.05f, "%.2fx").extend(0.02f, 10.f).help("Up and down."));
-        items.pushBack(slider("Move Forward", x, -15.f, 15.f, 0.25f, "%.2f").extend(-50.f, 50.f)
+        items.pushBack(
+            slider("Move Forward", x, -15.f, 15.f, 0.25f, "%.2f")
+                .extend(-50.f, 50.f)
                 .help("Units forward (negative: back), from midway between the holster as drawn and its reach point (the "
                       "box takes in both)."));
-        items.pushBack(slider("Move Outwards", y, -15.f, 15.f, 0.25f, "%.2f").extend(-50.f, 50.f)
+        items.pushBack(
+            slider("Move Outwards", y, -15.f, 15.f, 0.25f, "%.2f")
+                .extend(-50.f, 50.f)
                 .help("Units outwards, away from the body's middle (negative: towards it), mirrored for the left ones; the "
                       "pouches: to the right."));
-        items.pushBack(slider("Move Up", z, -15.f, 15.f, 0.25f, "%.2f").extend(-50.f, 50.f).help("Units up (negative: down)."));
-        items.pushBack(slider("Item Size", item, 1.f, 3.f, 0.05f, "%.2fx").extend(0.25f, 5.f)
+        items.pushBack(
+            slider("Move Up", z, -15.f, 15.f, 0.25f, "%.2f").extend(-50.f, 50.f).help("Units up (negative: down)."));
+        items.pushBack(
+            slider("Item Size", item, 1.f, 3.f, 0.05f, "%.2fx")
+                .extend(0.25f, 5.f)
                 .help("Carrying an ammo box, a health box or a backpack to put away: the box this much larger about its "
                       "middle (a gun, a key or a grenade: as set above). 1: no larger."));
     };
-    kind("Hip Holsters", vr_hip_holster_thresh, vr_holster_zone_hip_x, vr_holster_zone_hip_y, vr_holster_zone_hip_z,
-        vr_holster_zone_hip_depth, vr_holster_zone_hip_width, vr_holster_zone_hip_height, vr_holster_zone_item_hip,
-        vr_holster_zone_hip_drag);
-    kind("Chest Holsters", vr_upper_holster_thresh, vr_holster_zone_upper_x, vr_holster_zone_upper_y,
-        vr_holster_zone_upper_z, vr_holster_zone_upper_depth, vr_holster_zone_upper_width, vr_holster_zone_upper_height,
-        vr_holster_zone_item_upper, vr_holster_zone_upper_drag);
-    kind("Shoulder Holsters", vr_shoulder_holster_thresh, vr_holster_zone_shoulder_x, vr_holster_zone_shoulder_y,
-        vr_holster_zone_shoulder_z, vr_holster_zone_shoulder_depth, vr_holster_zone_shoulder_width,
-        vr_holster_zone_shoulder_height, vr_holster_zone_item_shoulder, vr_holster_zone_shoulder_drag);
-    kind("Ammo Pouch", vr_ammo_pouch_thresh, vr_holster_zone_ammo_x, vr_holster_zone_ammo_y, vr_holster_zone_ammo_z,
-        vr_holster_zone_ammo_depth, vr_holster_zone_ammo_width, vr_holster_zone_ammo_height, vr_holster_zone_item_ammo,
-        vr_holster_zone_ammo_drag);
-    kind("Grenade Pouch", vr_grenade_pouch_thresh, vr_holster_zone_grenade_x, vr_holster_zone_grenade_y,
-        vr_holster_zone_grenade_z, vr_holster_zone_grenade_depth, vr_holster_zone_grenade_width,
-        vr_holster_zone_grenade_height, vr_holster_zone_item_grenade, vr_holster_zone_grenade_drag);
+    kind("Hip Holsters",
+         vr_hip_holster_thresh,
+         vr_holster_zone_hip_x,
+         vr_holster_zone_hip_y,
+         vr_holster_zone_hip_z,
+         vr_holster_zone_hip_depth,
+         vr_holster_zone_hip_width,
+         vr_holster_zone_hip_height,
+         vr_holster_zone_item_hip,
+         vr_holster_zone_hip_drag);
+    kind("Chest Holsters",
+         vr_upper_holster_thresh,
+         vr_holster_zone_upper_x,
+         vr_holster_zone_upper_y,
+         vr_holster_zone_upper_z,
+         vr_holster_zone_upper_depth,
+         vr_holster_zone_upper_width,
+         vr_holster_zone_upper_height,
+         vr_holster_zone_item_upper,
+         vr_holster_zone_upper_drag);
+    kind("Shoulder Holsters",
+         vr_shoulder_holster_thresh,
+         vr_holster_zone_shoulder_x,
+         vr_holster_zone_shoulder_y,
+         vr_holster_zone_shoulder_z,
+         vr_holster_zone_shoulder_depth,
+         vr_holster_zone_shoulder_width,
+         vr_holster_zone_shoulder_height,
+         vr_holster_zone_item_shoulder,
+         vr_holster_zone_shoulder_drag);
+    kind("Ammo Pouch",
+         vr_ammo_pouch_thresh,
+         vr_holster_zone_ammo_x,
+         vr_holster_zone_ammo_y,
+         vr_holster_zone_ammo_z,
+         vr_holster_zone_ammo_depth,
+         vr_holster_zone_ammo_width,
+         vr_holster_zone_ammo_height,
+         vr_holster_zone_item_ammo,
+         vr_holster_zone_ammo_drag);
+    kind("Grenade Pouch",
+         vr_grenade_pouch_thresh,
+         vr_holster_zone_grenade_x,
+         vr_holster_zone_grenade_y,
+         vr_holster_zone_grenade_z,
+         vr_holster_zone_grenade_depth,
+         vr_holster_zone_grenade_width,
+         vr_holster_zone_grenade_height,
+         vr_holster_zone_item_grenade,
+         vr_holster_zone_grenade_drag);
     return items;
 }
 
@@ -2237,7 +2374,8 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_hip_offset_z),
         row(opt::vr_hip_holster_thresh),
         header("Holster Slots"),
-        open("Holster Models: Body and Display", pageIndex(pageBodyDisplay)).help("Showing the holsters' models is on Body and Display."),
+        open("Holster Models: Body and Display", pageIndex(pageBodyDisplay))
+            .help("Showing the holsters' models is on Body and Display."),
         row(opt::vr_leg_holster_model_scale),
         row(opt::vr_leg_holster_model_x_offset),
         row(opt::vr_leg_holster_model_y_offset),
@@ -2270,31 +2408,35 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
 // rebuilds it (items()).
 int relightToolState = -1;
 
-// Graphics > Relighting (vr_relight.cpp; docs/RELIGHTING.md, "Relighting in the game"): ericw-tools' light on the map you
-// are in, in the background, with these settings; then the map reloaded where you are. Or many maps (Many Maps): an
+// Graphics > Relighting (vr_relight.cpp; docs/RELIGHTING.md, "Relighting in the game"): ericw-tools' light on the map
+// you are in, in the background, with these settings; then the map reloaded where you are. Or many maps (Many Maps): an
 // episode, a game, the Map Library's, every one, a few side by side, the bar showing how far. With no light.exe found,
 // Tool offers the download of ericw-tools (vr_relight_tool.cpp).
 [[nodiscard]] za::Vector<Item> pageGraphicsRelighting()
 {
-    relightToolState = relight::toolPageState();
-    [[maybe_unused]] const bool found = (relightToolState & 1) != 0;
-    const bool downloading = (relightToolState & 2) != 0;
-    const bool seeThrough = (relightToolState & 8) != 0; // VisPatch's data found (See-Through Liquids usable)
+    relightToolState                        = relight::toolPageState();
+    [[maybe_unused]] const bool found       = (relightToolState & 1) != 0;
+    const bool                  downloading = (relightToolState & 2) != 0;
+    const bool       seeThrough = (relightToolState & 8) != 0; // VisPatch's data found (See-Through Liquids usable)
     za::Vector<Item> list{
         info(relight::statusLine),
         progressBar(relight::progress, relight::progressText),
         info(relight::detailLine),
         info(relight::mapLine),
-        command("Relight This Map", "vr_relight").help("Relights the map you are in with the settings below (a few seconds to a minute, in the background; you can keep playing), then reloads it where you are. The result is kept: the map plays with it from now on."),
-        command("Cancel", "vr_relight_cancel").help("Stops the relighting running now: the maps it finished keep their new light, the ones it was lighting keep the light they had (nothing half-made is left)."),
-        command("Remove This Map's Relight", "vr_relight_revert").help("The map you are in plays with its other light from its next start: relight_maps.py's relit map, if made, else its own."),
+        command("Relight This Map", "vr_relight")
+            .help("Relights the map you are in with the settings below (a few seconds to a minute, in the background; you can keep playing), then reloads it where you are. The result is kept: the map plays with it from now on."),
+        command("Cancel", "vr_relight_cancel")
+            .help("Stops the relighting running now: the maps it finished keep their new light, the ones it was lighting keep the light they had (nothing half-made is left)."),
+        command("Remove This Map's Relight", "vr_relight_revert")
+            .help("The map you are in plays with its other light from its next start: relight_maps.py's relit map, if made, else its own."),
         row(opt::vr_relight_use),
         row(opt::vr_relight_reload),
         header("Many Maps"),
         row(opt::vr_relight_batch_set),
         row(opt::vr_relight_batch_episode),
         row(opt::vr_relight_batch_game),
-        command("Relight These Maps", "vr_relight_batch").help("Relights the maps chosen above one after another in the background, while you play (an episode takes a few minutes, every map an hour or more with Bounced Light). The bar above shows how far, and the time left; Cancel stops it. Maps relit with these same settings already are skipped."),
+        command("Relight These Maps", "vr_relight_batch")
+            .help("Relights the maps chosen above one after another in the background, while you play (an episode takes a few minutes, every map an hour or more with Bounced Light). The bar above shows how far, and the time left; Cancel stops it. Maps relit with these same settings already are skipped."),
         row(opt::vr_relight_batch_force),
         row(opt::vr_relight_parallel),
         row(opt::vr_relight_batch_reload),
@@ -2313,28 +2455,33 @@ int relightToolState = -1;
         row(opt::vr_light_cap),
         row(opt::vr_light_cap_soft),
         row(opt::vr_relight_quality),
-        seeThrough ? row(opt::vr_relight_seethrough)
-                   : toggle("See-Through Liquids", "vr_relight_seethrough").unavailableBecause("Needs VisPatch's data files, not part of Quake VR: id1.vis, hipnotic.vis and rogue.vis (in id1_vis.tgz, hipnotic_vis.tgz and rogue_vis.tgz, sourceforge.net/projects/vispatch, \"vispatch data\" 1.0) in quakevr/tools/vispatch. Without them id's liquids stay opaque (except in maps relight_maps.py made see-through)."),
+        seeThrough
+            ? row(opt::vr_relight_seethrough)
+            : toggle("See-Through Liquids", "vr_relight_seethrough")
+                  .unavailableBecause(
+                      "Needs VisPatch's data files, not part of Quake VR: id1.vis, hipnotic.vis and rogue.vis (in id1_vis.tgz, hipnotic_vis.tgz and rogue_vis.tgz, sourceforge.net/projects/vispatch, \"vispatch data\" 1.0) in quakevr/tools/vispatch. Without them id's liquids stay opaque (except in maps relight_maps.py made see-through)."),
         command("Defaults", "vr_relight_defaults").help("Every setting on this page back to the relight script's look."),
         header("Tool"),
         info(relight::toolLine),
     };
-    if(downloading)
+    if (downloading)
     {
         list.pushBack(progressBar(relight::tool::progress, relight::tool::progressText));
         list.pushBack(info(relight::tool::statusLine));
-        list.pushBack(command("Cancel Download", "vr_relight_get_tool cancel").help("Stops the download: nothing of it is kept."));
+        list.pushBack(
+            command("Cancel Download", "vr_relight_get_tool cancel").help("Stops the download: nothing of it is kept."));
     }
     else
     {
-        if(relight::tool::statusLine()[0])
+        if (relight::tool::statusLine()[0])
         {
             list.pushBack(info(relight::tool::statusLine)); // (the last download's result: a job's end rebuilds the page)
         }
 #ifdef _WIN32 // (the release's light.exe: elsewhere, build ericw-tools and set vr_relight_tool)
-        if(!found)
+        if (!found)
         {
-            list.pushBack(command("Download ericw-tools (13.3 MB)", "vr_relight_get_tool")
+            list.pushBack(
+                command("Download ericw-tools (13.3 MB)", "vr_relight_get_tool")
                     .help("Relighting needs ericw-tools' light, which this copy of Quake VR does not have. Downloads Quake VR's ericw-tools "
                           "2.0.0-alpha11-qvr1 (a fork: the same light, faster with bounced light) from Quake VR's GitHub release (13.3 MB, checked against its known SHA-256) into "
                           "quakevr/tools/ericw-tools: light.exe, its libraries and their licences (GPL-3, Apache-2.0)."));
@@ -2342,9 +2489,18 @@ int relightToolState = -1;
 #endif
     }
     list.pushBack(command("Status in the Console", "vr_relight_status").developer());
-    list.pushBack(command("Tool Lookup in the Console", "vr_relight_get_tool status").developer().help("vr_relight_get_tool status: the light.exe found, where the download goes, the pinned file (version, size, sha256) and the last download's result."));
-    list.pushBack(command("See-Through Data in the Console", "vr_relight_vispatch").developer().help("vr_relight_vispatch: where VisPatch's data files (See-Through Liquids) were looked for and found, and which liquids of the map in play were loaded see-through. vr_relight_vispatch check <file.bsp> tells it for any map; vr_relight_vispatch_dir points the lookup at a test folder."));
-    list.pushBack(command("Write the Texture Lights", "vr_relight_lights").developer().help("Writes the lights this map's textures get with these settings to relight_lights.txt and lists them in the console (to compare with relight_maps.py --list-glows)."));
+    list.pushBack(
+        command("Tool Lookup in the Console", "vr_relight_get_tool status")
+            .developer()
+            .help("vr_relight_get_tool status: the light.exe found, where the download goes, the pinned file (version, size, sha256) and the last download's result."));
+    list.pushBack(
+        command("See-Through Data in the Console", "vr_relight_vispatch")
+            .developer()
+            .help("vr_relight_vispatch: where VisPatch's data files (See-Through Liquids) were looked for and found, and which liquids of the map in play were loaded see-through. vr_relight_vispatch check <file.bsp> tells it for any map; vr_relight_vispatch_dir points the lookup at a test folder."));
+    list.pushBack(
+        command("Write the Texture Lights", "vr_relight_lights")
+            .developer()
+            .help("Writes the lights this map's textures get with these settings to relight_lights.txt and lists them in the console (to compare with relight_maps.py --list-glows)."));
     return list;
 }
 
@@ -2355,8 +2511,14 @@ int relightToolState = -1;
     const za::Vector<Choice> blocks{{0.f, "Off"}, {1.f, "1"}, {2.f, "2"}, {4.f, "4"}, {8.f, "8"}, {16.f, "16"}};
     // The shadows' may go finer than a texel (vr_retrolight.cpp's block(), 1/4 the finest): smaller pixels, still on
     // the texture's grid.
-    const za::Vector<Choice> shadowBlocks{{0.f, "Off"}, {0.25f, "1/4 texel"}, {0.5f, "1/2 texel"}, {1.f, "1"},
-                                          {2.f, "2"}, {4.f, "4"}, {8.f, "8"}, {16.f, "16"}};
+    const za::Vector<Choice> shadowBlocks{{0.f, "Off"},
+                                          {0.25f, "1/4 texel"},
+                                          {0.5f, "1/2 texel"},
+                                          {1.f, "1"},
+                                          {2.f, "2"},
+                                          {4.f, "4"},
+                                          {8.f, "8"},
+                                          {16.f, "16"}};
     const za::Vector<Choice> cells{{1.f, "1"}, {2.f, "2"}, {4.f, "4"}};
     return {
         row(opt::vr_retrolight),
@@ -2396,28 +2558,28 @@ int relightToolState = -1;
                   "the texels themselves are a few pixels wide (near surfaces)."),
         header("Looks"),
         command("Look: Software Quake",
-            "vr_retrolight 1; vr_retrolight_world_steps 64; vr_retrolight_world_soft 0; vr_retrolight_world_dither 0; "
-            "vr_retrolight_world_lightmap 1; vr_retrolight_world_luxel 1; vr_retrolight_world_dyn_steps 64; "
-            "vr_retrolight_world_dyn_block 1; vr_retrolight_model_steps 64; vr_retrolight_model_dyn_steps 64; "
-            "vr_retrolight_shadow_filter 1; vr_retrolight_shadow_steps 0; vr_retrolight_shadow_block 0")
+                "vr_retrolight 1; vr_retrolight_world_steps 64; vr_retrolight_world_soft 0; vr_retrolight_world_dither 0; "
+                "vr_retrolight_world_lightmap 1; vr_retrolight_world_luxel 1; vr_retrolight_world_dyn_steps 64; "
+                "vr_retrolight_world_dyn_block 1; vr_retrolight_model_steps 64; vr_retrolight_model_dyn_steps 64; "
+                "vr_retrolight_shadow_filter 1; vr_retrolight_shadow_steps 0; vr_retrolight_shadow_block 0")
             .help("As Quake's software renderer: each texel lit on its own, 64 light levels."),
         command("Look: Blocky Lightmaps",
-            "vr_retrolight 1; vr_retrolight_world_steps 0; vr_retrolight_world_lightmap 1; vr_retrolight_world_luxel 16; "
-            "vr_retrolight_world_dyn_steps 0; vr_retrolight_world_dyn_block 16; vr_retrolight_model_steps 0; "
-            "vr_retrolight_model_dyn_steps 0; vr_retrolight_shadow_filter 2; vr_retrolight_shadow_steps 0; vr_retrolight_shadow_block 0")
+                "vr_retrolight 1; vr_retrolight_world_steps 0; vr_retrolight_world_lightmap 1; vr_retrolight_world_luxel 16; "
+                "vr_retrolight_world_dyn_steps 0; vr_retrolight_world_dyn_block 16; vr_retrolight_model_steps 0; "
+                "vr_retrolight_model_dyn_steps 0; vr_retrolight_shadow_filter 2; vr_retrolight_shadow_steps 0; vr_retrolight_shadow_block 0")
             .help("GLQuake with nearest filtering: the light in luxel squares, the dynamic lights too; blocky shadows."),
         command("Look: Banded and Dithered",
-            "vr_retrolight 1; vr_retrolight_world_steps 8; vr_retrolight_world_dither 1; vr_retrolight_world_dither_size 1; "
-            "vr_retrolight_world_lightmap 0; vr_retrolight_world_dyn_steps 6; vr_retrolight_world_dyn_block 2; "
-            "vr_retrolight_model_steps 8; vr_retrolight_model_dither 1; vr_retrolight_shadow_steps 2; vr_retrolight_shadow_block 2")
+                "vr_retrolight 1; vr_retrolight_world_steps 8; vr_retrolight_world_dither 1; vr_retrolight_world_dither_size 1; "
+                "vr_retrolight_world_lightmap 0; vr_retrolight_world_dyn_steps 6; vr_retrolight_world_dyn_block 2; "
+                "vr_retrolight_model_steps 8; vr_retrolight_model_dither 1; vr_retrolight_shadow_steps 2; vr_retrolight_shadow_block 2")
             .help("Few light levels, dithered between, on smooth lightmaps: a print-like look."),
         command("Reset to Defaults",
-            "reset vr_retrolight_spacing; reset vr_retrolight_edge_soft; reset vr_retrolight_world; reset vr_retrolight_world_steps; reset vr_retrolight_world_soft; "
-            "reset vr_retrolight_world_dither; reset vr_retrolight_world_dither_size; reset vr_retrolight_world_lightmap; "
-            "reset vr_retrolight_world_luxel; reset vr_retrolight_world_dyn_steps; reset vr_retrolight_world_dyn_block; "
-            "reset vr_retrolight_models; reset vr_retrolight_model_steps; reset vr_retrolight_model_soft; reset vr_retrolight_model_dither; "
-            "reset vr_retrolight_model_dither_size; reset vr_retrolight_model_dyn_steps; reset vr_retrolight_model_dyn_block; "
-            "reset vr_retrolight_shadow_filter; reset vr_retrolight_shadow_steps; reset vr_retrolight_shadow_block; reset vr_retrolight_shadow_soft")
+                "reset vr_retrolight_spacing; reset vr_retrolight_edge_soft; reset vr_retrolight_world; reset vr_retrolight_world_steps; reset vr_retrolight_world_soft; "
+                "reset vr_retrolight_world_dither; reset vr_retrolight_world_dither_size; reset vr_retrolight_world_lightmap; "
+                "reset vr_retrolight_world_luxel; reset vr_retrolight_world_dyn_steps; reset vr_retrolight_world_dyn_block; "
+                "reset vr_retrolight_models; reset vr_retrolight_model_steps; reset vr_retrolight_model_soft; reset vr_retrolight_model_dither; "
+                "reset vr_retrolight_model_dither_size; reset vr_retrolight_model_dyn_steps; reset vr_retrolight_model_dyn_block; "
+                "reset vr_retrolight_shadow_filter; reset vr_retrolight_shadow_steps; reset vr_retrolight_shadow_block; reset vr_retrolight_shadow_soft")
             .help("Every setting on this page back to its default (the switch stays as it is)."),
     };
 }

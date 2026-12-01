@@ -29,16 +29,16 @@ struct ViewSize
 };
 [[nodiscard]] ViewSize viewSize();
 
-// QvrViewUV's map (vr_viewuv_glsl.h) of a texture allocatedWidth x allocatedHeight of which the bottom left drawnWidth x
-// drawnHeight is read: drawn / allocated (exactly 1 when whole), half a texel, in its uv.
+// QvrViewUV's map (vr_viewuv_glsl.h) of a texture allocatedWidth x allocatedHeight of which the bottom left drawnWidth
+// x drawnHeight is read: drawn / allocated (exactly 1 when whole), half a texel, in its uv.
 [[nodiscard]] glm::vec4 viewUvMap(int drawnWidth, int drawnHeight, int allocatedWidth, int allocatedHeight);
 
 [[nodiscard]] bool isRenderingEye();
 // The eye being drawn straight into its swapchain image (the Quest's fixed foveation: no post-process,
-// the tone curve in the scene's shaders): 0 no, 1 with the composite's depth texture, 2 with a depth renderbuffer of its
-// own (no depth texture to read: the soft and half-size particles and the liquids' distances go without).
-[[nodiscard]] int directEye();
-[[nodiscard]] int eye(); // 0 left, 1 right; valid while rendering an eye
+// the tone curve in the scene's shaders): 0 no, 1 with the composite's depth texture, 2 with a depth renderbuffer of
+// its own (no depth texture to read: the soft and half-size particles and the liquids' distances go without).
+[[nodiscard]] int  directEye();
+[[nodiscard]] int  eye();        // 0 left, 1 right; valid while rendering an eye
 [[nodiscard]] bool isFirstEye(); // the first eye rendered this frame; valid while rendering an eye
 // Rendering the desktop window's spectator camera (vr_window.cpp): a third view after the eyes, as an eye (0: its
 // per-eye tables are the left eye's) with the camera's own place, angles and projection, the eyes' entities, no hidden
@@ -53,13 +53,13 @@ struct ViewSize
 // menuui::spectatorPreviewWanted), 0 when there is none current; `aspect` its height over its width.
 [[nodiscard]] unsigned spectatorPreview(float& aspect);
 
-// Single-pass stereo (vr_stereo_single.cpp): the eye whose projection and hidden area apply now; the lenses' hidden area
-// of eye `eye` drawn into the bound framebuffer; the eyes' scene colour and depth/stencil formats; the eyes' targets
-// (their OIT textures, attached with each eye's layer) and a count bumped each time they are made again.
-void setCurrentEye(int eye);
-void drawHiddenAreaOf(int eye);
-void eyeSceneFormats(unsigned& color, unsigned& depth);
+// Single-pass stereo (vr_stereo_single.cpp): the eye whose projection and hidden area apply now; the lenses' hidden
+// area of eye `eye` drawn into the bound framebuffer; the eyes' scene colour and depth/stencil formats; the eyes'
+// targets (their OIT textures, attached with each eye's layer) and a count bumped each time they are made again.
+void                                 setCurrentEye(int eye);
+void                                 drawHiddenAreaOf(int eye);
+void                                 eyeSceneFormats(unsigned& color, unsigned& depth);
 [[nodiscard]] const ::glframebufs_s& eyeFramebufs();
-[[nodiscard]] unsigned eyeTargetsGeneration();
+[[nodiscard]] unsigned               eyeTargetsGeneration();
 
 } // namespace qvr::stereo

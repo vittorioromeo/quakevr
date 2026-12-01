@@ -24,10 +24,13 @@
             .help("impulse 9: every weapon (the mission packs' too), full ammunition (the mission packs' where their game is "
                   "installed), the silver and gold keys."),
         command("Full Health and Armour", "impulse 194").help("impulse 194: 100 health (or more, kept) and the red armour (200)."),
-        command("Die Now", "impulse 195").help("impulse 195: you die at once (armour, god mode and the Pentagram set aside; not gibbed): to try what death does, the gear hidden (Hide Gear When Dead). Respawn or load a save."),
-        command("Die Now, Blown Back", "impulse 196").help("impulse 196: you die at once as by a blow from ahead: your ragdoll body (Death View) thrown back by it."),
+        command("Die Now", "impulse 195")
+            .help("impulse 195: you die at once (armour, god mode and the Pentagram set aside; not gibbed): to try what death does, the gear hidden (Hide Gear When Dead). Respawn or load a save."),
+        command("Die Now, Blown Back", "impulse 196")
+            .help("impulse 196: you die at once as by a blow from ahead: your ragdoll body (Death View) thrown back by it."),
         command("Die Now, Gibbed", "impulse 197").help("impulse 197: you die at once, gibbed (no ragdoll body: Death View or not)."),
-        command("Death View Status", "vr_death_view_status").help("vr_death_view_status: your ragdoll body (its entity, whether it is a ragdoll, where its eyes are), whether the Immersive view is in its head and how far the view is from them, and whether the others are kept from seeing you."),
+        command("Death View Status", "vr_death_view_status")
+            .help("vr_death_view_status: your ragdoll body (its entity, whether it is a ragdoll, where its eyes are), whether the Immersive view is in its head and how far the view is from them, and whether the others are kept from seeing you."),
         row(opt::vr_cheat_ammo),
         header("Powerups"),
         command("Quad Damage", "impulse 190").help("impulse 190: Quad Damage for an hour, or, while you have it, off at once."),
@@ -38,7 +41,8 @@
         command("Empathy Shields (Armagon)", "impulse 201")
             .help("impulse 201: Scourge of Armagon's empathy shields for 30 s (single player)."),
         header("Monsters"),
-        command("Kill All Monsters", "impulse 205").help("impulse 205: every living monster killed (counted as kills). Single player."),
+        command("Kill All Monsters", "impulse 205")
+            .help("impulse 205: every living monster killed (counted as kills). Single player."),
         row(opt::vr_freeze_monsters),
         cycle("Skill", "skill", {{0.f, "Easy"}, {1.f, "Normal"}, {2.f, "Hard"}, {3.f, "Nightmare"}})
             .help("skill: from the next map, or Restart the Map below."),

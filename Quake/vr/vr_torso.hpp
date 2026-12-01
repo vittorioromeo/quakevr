@@ -17,7 +17,7 @@ namespace qvr::torso
 // (a glance round does not swing them), then eased there at vr_gear_anchor_speed; kept in the play space as estimate().
 [[nodiscard]] float gearYaw(float headYaw, float turnYaw);
 // For vr_gear_anchor_test: the most gearYaw has turned since gearMark() (degrees), and its yaw in the play space.
-void gearMark();
+void                gearMark();
 [[nodiscard]] float gearSwing();
 [[nodiscard]] float gearYawInSpace();
 
