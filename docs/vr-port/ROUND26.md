@@ -15478,6 +15478,30 @@ His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves co
 - chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
 - thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
 
+
+## Flat mantle sequencing and first-person view, mantle4 (branch agent/mantle4, 2026-12-01)
+His flat notes 2026-12-01 items 2 and 3: elbows/wrists bent unnaturally; in first person the camera stayed behind the
+leant body (the back of the head and torso seen).
+- Catch, rise, let go: a jump's flat mantle waits `vr_flat_mantle_catch` (0.15 s, on top of `vr_flat_mantle_duration`;
+  all of it for a top 12+ units over the shoulders, scaled down to none at shoulder height: vr_climb.cpp flatMantleCatch)
+  where the hands caught the lip, then rises eased in (`vr_flat_mantle_rise_ease` 0.35 of the rest: pmove::Mantle
+  hold/easeIn, networked in vr_predict.cpp). The hands let go once the shoulders are `vr_flat_mantle_release_rise` (1)
+  upper arms over the top (the torso at the ledge), easing back over `vr_flat_mantle_release_time` (0.2 s; was 0.12).
+  The ladder top's mantle eases in but has no catch wait. Tunables page rows: Mantle Catch Wait, Rise Ease In, Let Go
+  Height, Let Go Time.
+- Arm shape: the causes were the body's lean (mantleLean) moving the shoulders up to 23 units past the hands' own place
+  (drawnHand now moves the own place with the lean), the shoulders leant to 2 units off the lip while still under it
+  (now 11 under the top, in to 2 as they reach vr_flat_mantle_elbow_rise), and the palm laid flat on the top with the arm
+  hanging under it (an empty hand now grips the lip along the arm and turns flat as the shoulder rises from one upper arm
+  under the top to it: mantlePlant's flat).
+- First person: the view goes in with the lean (climb::mantleViewShift from VR_FlatViewLean, which now steps the lean
+  before the body is posed; short of a wall by 6 units); flatplay::bodyRide/viewMove leave that shift out (the body
+  rode the view and leant again: twice). A lean under 0.01 counts as none (a NaN trace along a vanishing one hung runs).
+- Test: vr_flatmantle_test (no number) gains per-frame joint checks (elbow fold >= 40 deg, wrist bend <= 100: the
+  palm flat under an upright forearm is 90) and, first person, the view at the drawn eyes (within 4.5 of standing:
+  3.5 left is the standing ride, 3.9 behind the eye then, 0.4 mantling). Before: elbows 11..21, wrists 125..147, the
+  view 19.5 off; after: elbows 42..52, wrists <= 95, the view 3.5. Avatar Skeleton gains handAxis.
+- Open: the armed hand (fist level along the ledge) keeps its old turn; its wrist not measured separately.
 ## flatanimsync (2026-12-01): kick, stomp, sweep seen by the other players
 
 His words: "Kick, leg sweep, and stomp do not seem to be synchronized in splitscreen, they are not seen from the other

@@ -285,6 +285,8 @@ struct Skeleton
     glm::vec3 shoulder[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 elbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 wrist[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    // (mantle4) the hand bone's way as posed (along it, the wrist to the knuckles): the wrist's bend against the forearm
+    glm::vec3 handAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     bool      legs{false};
     glm::vec3 hip[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 knee[2]{glm::vec3{0.f}, glm::vec3{0.f}};

@@ -4995,7 +4995,9 @@ glm::vec3 bodyRide(const hands::State& s)
         return glm::vec3{0.f};
     }
     const glm::vec3 aim{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
-    const glm::vec3 cam = flycam::eyeOrg(); // (his own eye, not the fly camera's)
+    // (his own eye, not the fly camera's; mantle4: less a flat mantle's lean the view went in with, the body leaning by
+    // itself in avatar::pose -- ridden too, it leant in twice)
+    const glm::vec3 cam = flycam::eyeOrg() - climb::mantleViewShifted();
     return (cam - (s.head + camShiftWorld(aim))) * rideShare() + fwdBob(flycam::eyeAngles());
 }
 
@@ -5008,8 +5010,8 @@ bool viewMove(const hands::State& s, glm::vec3& move, glm::vec3& turn)
     }
     const glm::vec3 aim{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
     const glm::vec3 camAngles = flycam::eyeAngles();
-    move                      = flycam::eyeOrg() - (s.head + camShiftWorld(camAngles));
-    turn                      = camAngles - aim;
+    move = flycam::eyeOrg() - climb::mantleViewShifted() - (s.head + camShiftWorld(camAngles)); // (mantle4: bodyRide's)
+    turn = camAngles - aim;
     for (int i = 0; i < 3; i++)
     {
         turn[i] = za::remainder(turn[i], 360.f); // (-180..180: a yaw over the wrap is a small turn)
