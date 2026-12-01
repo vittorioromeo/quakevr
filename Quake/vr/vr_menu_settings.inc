@@ -760,6 +760,7 @@ int aaRowsState()
         byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness).unavailableBecause(
             dlssOn ? "FSR and NIS only: DLSS enlarges the view itself while Upscaling is DLSS." : nullptr)),
         row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlss::unavailableReason()), // (TEMPORAL.md 9a.7)
+        row(opt::vr_flat_dlss_fg).flatOnly().unavailableBecause(dlssfg::unavailableReason()), // (TEMPORAL.md 9b)
         row(opt::vr_foveated).unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
         row(opt::vr_foveated_gaze).advanced(),
         info(foveated::gazeStatus).advanced().vrOnly(), // (the headset's foveation centre)
@@ -1002,7 +1003,9 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
             .flatOnly()
             .help("The window's resolution, fullscreen or windowed, refresh rate, vertical sync and FPS limit (Ironwail's Display screen)."),
         classic("OPT_FOV").flatOnly().help("How wide the desktop screen's view is, in degrees across."),
-        row(opt::vr_flat_reflex).flatOnly().unavailableBecause(reflex::unavailableReason()), // (TEMPORAL.md 9a)
+        row(opt::vr_flat_reflex).flatOnly().unavailableBecause(dlssfg::wanted()
+                ? "On while DLSS Frame Generation runs (it needs Reflex): Off here only once Frame Generation is."
+                : reflex::unavailableReason()), // (TEMPORAL.md 9a, 9b)
         // (optfix: Gun Distortion is gone: it moved Quake's gun model, never drawn with Quake VR's hands)
         classic("OPT_VIEWBOB").flatOnly().help("The view bobs as you walk and rolls as you strafe."),
         classic("OPT_RECOIL").flatOnly().help("Firing kicks the view up: off, at once (Quake's) or smoothed."),

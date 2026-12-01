@@ -2831,10 +2831,12 @@ QVR_CVAR(vr_flat_upscale, "1", CVAR_ARCHIVE)           // ... the upscale (vr_up
 QVR_CVAR(vr_flat_upscale_sharpness, "0.5", CVAR_ARCHIVE) // ... its sharpening (FSR, NIS), 0 none .. 1 most
 // NVIDIA Reflex in flat-screen play (vr_reflex.cpp, vr_d3dbridge.cpp; TEMPORAL.md 9a): 0 off, 1 on, 2 on + boost (the GPU's clocks kept up). On: the window presents through a D3D11 flip swapchain (to the session's end), NVAPI's sleep mode limits the frames (host_maxfps's interval) and its markers measure the latency (vr_reflex_stats). Not in VR.
 QVR_CVAR(vr_flat_reflex, "0", CVAR_ARCHIVE)
-QVR_CVAR(vr_nvidia_force_unavailable, "0", 0)           // tests: NVIDIA Reflex / DLSS unavailable for a forced reason on any machine: 1 not an NVIDIA card, 2 no WGL_NV_DX_interop2, 3 no nvapi64.dll, 4 NVAPI failing (Reflex), 5 no nvngx_dlss.dll, 6 no DLSS module (DLSS) (0 off)
+QVR_CVAR(vr_nvidia_force_unavailable, "0", 0)           // tests: NVIDIA Reflex / DLSS unavailable for a forced reason on any machine: 1 not an NVIDIA card, 2 no GL_EXT_memory_object_win32 / semaphore_win32, 3 no nvapi64.dll, 4 NVAPI failing (Reflex), 5 no nvngx_dlss.dll, 6 no DLSS module (DLSS), 7 no nvngx_dlssg.dll, 8 a card without frame generation (Frame Generation) (0 off)
 // NVIDIA DLSS in flat-screen play (vr_flat_upscale 4; vr_dlss.cpp, TEMPORAL.md 9a.7): the render size a side while it upscales (it overrides vr_flat_render_scale): 0 DLAA (1, antialiasing only), 1 Quality (0.667), 2 Balanced (0.58), 3 Performance (0.5), 4 Ultra Performance (0.333)
 QVR_CVAR(vr_flat_dlss_mode, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_dlss_jitter_sign, "1", 0)               // ... debug: the sign of the jitter handed to DLSS (1 the projection's offset as is, -1 negated)
+// NVIDIA DLSS Frame Generation in flat-screen play (vr_dlssfg.cpp, TEMPORAL.md 9b): frames generated between the real ones while Upscaling is DLSS (it needs NVIDIA Reflex, forced on, and an RTX 40-series card or newer): 0 off, 1 2x, 2 3x, 3 4x (3x and 4x where the card can: RTX 50; else 2x). Paused while a menu or the console shows.
+QVR_CVAR(vr_flat_dlss_fg, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_model_fov, "0", CVAR_ARCHIVE)         // flat-screen model FOV: the player's own models and what leaves them drawn at this field of view, in the same terms as fov (0: off, as the world's; flatplay::modelFov). Looks only. A tuning constant until 2026-11-30 (a tunables.cfg line for it still sets this)
 // Temporal anti-aliasing in the eyes (vr_temporal.cpp, docs/vr-port/TEMPORAL.md): motion vectors, jitter, a per-eye history
 QVR_CVAR(vr_taa, "0", CVAR_ARCHIVE)                    // 1: temporal anti-aliasing (replaces MSAA in the eyes)

@@ -38,8 +38,36 @@ struct Inputs
     float jitterX, jitterY; // render pixels
     bool reset;
     bool reversedZ;
+    // the camera (frame generation's): GL's column-major projection and view-projections, unjittered
+    const float* proj;
+    const float* viewProj;
+    const float* prevViewProj;
+    const float* origin;
+    const float* angles;
+    float nearUnits, farUnits;
 };
 [[nodiscard]] bool evaluate(const Inputs& in);
+
+// This frame's DLSS inputs as frame generation takes them (vr_dlssfg.cpp; nullptr: DLSS didn't draw this frame): the
+// shared depth and motion (ID3D12Resource*), the render size, the jitter, the camera.
+struct FrameInputs
+{
+    void* depth = nullptr;
+    void* motion = nullptr;
+    int renderWidth = 0, renderHeight = 0;
+    float jitterX = 0.f, jitterY = 0.f;
+    bool reset = false;
+    bool reversedZ = false;
+    float proj[16] = {};
+    float viewProj[16] = {};
+    float prevViewProj[16] = {};
+    float origin[3] = {};
+    float angles[3] = {};
+    float nearUnits = 0.f, farUnits = 0.f;
+};
+[[nodiscard]] const FrameInputs* frameInputs();
+// The DLSS module's table (const QvrDlssApi*) once NGX runs (nullptr: DLSS unavailable).
+[[nodiscard]] const void* moduleApi();
 
 // VR_FlatRenderView's start: nothing drawn by DLSS yet this frame.
 void frameBegin();

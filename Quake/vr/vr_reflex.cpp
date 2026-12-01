@@ -2,6 +2,7 @@
 
 #include "vr_reflex.hpp"
 #include "vr_d3dbridge.hpp"
+#include "vr_dlssfg.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
 #include "q_windows.h"
@@ -140,9 +141,11 @@ void load()
     return rx.refused[0] ? rx.refused : nullptr;
 }
 
+// (-flatscreenmode, no headset: never the VR game's window; frame generation forces it on)
 [[nodiscard]] bool wanted()
 {
-    return vr_flat_reflex.value >= 1.f && flatplay::active(); // (-flatscreenmode, no headset: never the VR game's window)
+    return (vr_flat_reflex.value >= 1.f || vr_flat_dlss_fg.value >= 1.f) && flatplay::active() &&
+           (vr_flat_reflex.value >= 1.f || dlssfg::wanted());
 }
 
 [[nodiscard]] int wantedMode()
@@ -155,7 +158,8 @@ void load()
 void applySleepMode()
 {
     const int mode = wantedMode();
-    const unsigned interval = rx.interval > 0.0 ? static_cast<unsigned>(1e6 * rx.interval) : 0u;
+    // (with frame generation the cap is the presents': the real frames at a multiplier's fraction of it)
+    const unsigned interval = rx.interval > 0.0 ? static_cast<unsigned>(1e6 * rx.interval * dlssfg::multiplier()) : 0u;
     if(mode == rx.appliedMode && (mode == 0 || interval == rx.appliedInterval))
     {
         return;
@@ -273,7 +277,7 @@ void finishTest()
         t.check(!active() && why && !d3dbridge::running(), "reflex_test", "on, or no reason, or the bridge started");
         // each forced reason in turn: off, its own reason (the menu row's help)
         const float was = vr_nvidia_force_unavailable.value;
-        const char* const expected[] = {"Not an NVIDIA", "WGL_NV_DX_interop2", "nvapi64.dll", "NVAPI failed"};
+        const char* const expected[] = {"Not an NVIDIA", "GL_EXT_memory_object_win32", "nvapi64.dll", "NVAPI failed"};
         for(int k = 1; k <= 4; k++)
         {
             Cvar_SetValueQuick(&vr_nvidia_force_unavailable, static_cast<float>(k));
@@ -352,8 +356,10 @@ const char* statusLine()
     {
         rx.statsTime = now;
         const Latency l = latency(0);
-        q_snprintf(rx.status, sizeof(rx.status), "Reflex: %s, latency %.1f ms (to present %.1f), GPU %.1f ms",
-            rx.appliedMode == 2 ? "on + boost" : "on", l.simToGpuEnd, l.simToPresent, l.gpuRender);
+        const int fgx = dlssfg::multiplier();
+        q_snprintf(rx.status, sizeof(rx.status), "Reflex: %s, latency %.1f ms (to present %.1f), GPU %.1f ms%s",
+            rx.appliedMode == 2 ? "on + boost" : "on", l.simToGpuEnd, l.simToPresent, l.gpuRender,
+            fgx > 1 ? (fgx == 2 ? ", Frame Generation 2x" : fgx == 3 ? ", Frame Generation 3x" : ", Frame Generation 4x") : "");
     }
     return rx.status;
 }
@@ -372,6 +378,7 @@ void registerCommands()
         Con_Printf("reflex_test: %d frames, vr_flat_reflex %g, forced %d\n", rx.test.total, vr_flat_reflex.value, force());
     });
     d3dbridge::registerCommands();
+    dlssfg::registerCommands();
 }
 
 } // namespace qvr::reflex
@@ -434,7 +441,8 @@ extern "C" int VR_ReflexPresent(int interval)
     reflex::mark(nvapi::kRenderSubmitEnd);
     reflex::mark(nvapi::kPresentStart);
 #endif
-    const bool ok = d3dbridge::present(interval);
+    // (frame generation: the generated frames and the real one to the present thread; else the frame as it is)
+    const bool ok = dlssfg::present(interval) || d3dbridge::present(interval);
 #ifdef QVR_REFLEX
     reflex::mark(nvapi::kPresentEnd);
 #endif

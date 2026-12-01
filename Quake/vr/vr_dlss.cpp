@@ -5,7 +5,7 @@
 
 #if defined(_WIN32) && !defined(__ANDROID__)
 #include "q_windows.h"
-#include <d3d11.h>
+#include <d3d12.h>
 #include "dlss/qvr_dlss_abi.h"
 #define QVR_DLSS 1
 #endif
@@ -80,8 +80,8 @@ struct Dlss
 #ifdef QVR_DLSS
     HMODULE module = nullptr;
     const QvrDlssApi* api = nullptr;
-    ID3D11Texture2D* outUav = nullptr; // DLSS writes here (an unordered-access view); copied into `out`
 #endif
+    FrameInputs frame;         // this frame's, for frame generation (valid while `drawn`)
     bool locateTried = false;
     bool startTried = false;
     const char* startWhy = nullptr; // a constant reason
@@ -248,34 +248,17 @@ void fail(const char* what)
 // The shared inputs at the render size, the output at the view's (made again on a change)
 [[nodiscard]] bool ensureTargets(int rw, int rh, int ow, int oh, int colorFormat)
 {
-    if(d.color.w == rw && d.color.h == rh && d.out.w == ow && d.out.h == oh && d.colorFormat == colorFormat && d.outUav)
+    if(d.color.w == rw && d.color.h == rh && d.out.w == ow && d.out.h == oh && d.colorFormat == colorFormat && d.out.d3d)
     {
         return true;
     }
     d.colorFormat = colorFormat;
-    bool ok = d3dbridge::makeShared(d.color, rw, rh, DXGI_FORMAT_R16G16B16A16_FLOAT) &&
-              d3dbridge::makeShared(d.depth, rw, rh, DXGI_FORMAT_R32_FLOAT) &&
-              d3dbridge::makeShared(d.motion, rw, rh, DXGI_FORMAT_R16G16_FLOAT) &&
-              d3dbridge::makeShared(d.mask, rw, rh, DXGI_FORMAT_R8_UNORM) &&
-              d3dbridge::makeShared(d.out, ow, oh, DXGI_FORMAT_R16G16B16A16_FLOAT);
-    if(d.outUav)
-    {
-        d.outUav->Release();
-        d.outUav = nullptr;
-    }
-    if(ok)
-    {
-        D3D11_TEXTURE2D_DESC desc = {};
-        desc.Width = static_cast<UINT>(ow);
-        desc.Height = static_cast<UINT>(oh);
-        desc.MipLevels = 1;
-        desc.ArraySize = 1;
-        desc.Format = DXGI_FORMAT_R16G16B16A16_FLOAT;
-        desc.SampleDesc.Count = 1;
-        desc.Usage = D3D11_USAGE_DEFAULT;
-        desc.BindFlags = D3D11_BIND_UNORDERED_ACCESS | D3D11_BIND_SHADER_RESOURCE;
-        ok = SUCCEEDED(static_cast<ID3D11Device*>(d3dbridge::device())->CreateTexture2D(&desc, nullptr, &d.outUav));
-    }
+    // (the depth is written by GL's compute pass, the output by DLSS: both unordered-access)
+    const bool ok = d3dbridge::makeShared(d.color, rw, rh, DXGI_FORMAT_R16G16B16A16_FLOAT) &&
+                    d3dbridge::makeShared(d.depth, rw, rh, DXGI_FORMAT_R32_FLOAT, true) &&
+                    d3dbridge::makeShared(d.motion, rw, rh, DXGI_FORMAT_R16G16_FLOAT) &&
+                    d3dbridge::makeShared(d.mask, rw, rh, DXGI_FORMAT_R8_UNORM) &&
+                    d3dbridge::makeShared(d.out, ow, oh, DXGI_FORMAT_R16G16B16A16_FLOAT, true);
     if(!ok)
     {
         fail("Couldn't make DLSS's shared textures.");
@@ -346,6 +329,20 @@ void frameBegin()
     testFrame();
 }
 
+const FrameInputs* frameInputs()
+{
+    return d.drawn ? &d.frame : nullptr;
+}
+
+const void* moduleApi()
+{
+#ifdef QVR_DLSS
+    return !reason() ? d.api : nullptr;
+#else
+    return nullptr;
+#endif
+}
+
 bool evaluate(const Inputs& in)
 {
 #ifdef QVR_DLSS
@@ -367,8 +364,7 @@ bool evaluate(const Inputs& in)
     const bool hdr = colorFormat == GL_RGBA16F || colorFormat == GL_RGBA32F || colorFormat == GL_R11F_G11F_B10F;
 
     // the inputs into the shared textures (GL's turn)
-    void* inputs[] = {d.color.handle, d.depth.handle, d.motion.handle, d.mask.handle};
-    if(!d3dbridge::lockForGL(inputs, 4))
+    if(!d3dbridge::lockForGL())
     {
         fail("Couldn't lock DLSS's inputs for GL.");
         return false;
@@ -386,17 +382,22 @@ bool evaluate(const Inputs& in)
     GL_MemoryBarrierFunc(GL_ALL_BARRIER_BITS);
     GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
-    d3dbridge::unlockForD3D(inputs, 4);
+    d3dbridge::unlockForD3D();
 
     // DLSS (D3D's turn)
-    auto* ctx = static_cast<ID3D11DeviceContext*>(d3dbridge::context());
+    void* list = d3dbridge::commands();
+    if(!list)
+    {
+        fail("Couldn't record DLSS's Direct3D 12 commands.");
+        return false;
+    }
     QvrDlssEval e = {};
-    e.context = ctx;
+    e.commandList = list;
     e.color = d.color.d3d;
     e.depth = d.depth.d3d;
     e.motion = d.motion.d3d;
     e.mask = in.maskTex ? d.mask.d3d : nullptr;
-    e.output = d.outUav;
+    e.output = d.out.d3d;
     e.renderWidth = rw;
     e.renderHeight = rh;
     e.outputWidth = ow;
@@ -411,16 +412,15 @@ bool evaluate(const Inputs& in)
     e.hdr = hdr ? 1 : 0;
     e.depthInverted = in.reversedZ ? 1 : 0;
     char why[192] = {};
-    if(d.api->evaluate(&e, why, sizeof(why)) != 0)
+    const bool evaluated = d.api->evaluate(&e, why, sizeof(why)) == 0;
+    if(!d3dbridge::submit() || !evaluated)
     {
-        fail(why);
+        fail(evaluated ? "Couldn't submit DLSS's Direct3D 12 commands." : why);
         return false;
     }
-    ctx->CopyResource(static_cast<ID3D11Texture2D*>(d.out.d3d), d.outUav);
 
     // the result into the scene, at the view's size (GL's turn)
-    void* output[] = {d.out.handle};
-    if(!d3dbridge::lockForGL(output, 1))
+    if(!d3dbridge::lockForGL())
     {
         fail("Couldn't lock DLSS's output for GL.");
         return false;
@@ -462,7 +462,7 @@ bool evaluate(const Inputs& in)
         glEnable(GL_SCISSOR_TEST);
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
-    d3dbridge::unlockForD3D(output, 1);
+    d3dbridge::unlockForD3D();
     if(err != GL_NO_ERROR)
     {
         char what[64];
@@ -477,6 +477,23 @@ bool evaluate(const Inputs& in)
     d.lastRenderH = rh;
     d.lastOutW = ow;
     d.lastOutH = oh;
+    // (frame generation's inputs, later this frame: vr_dlssfg.cpp)
+    FrameInputs& f = d.frame;
+    f.depth = d.depth.d3d;
+    f.motion = d.motion.d3d;
+    f.renderWidth = rw;
+    f.renderHeight = rh;
+    f.jitterX = in.jitterX;
+    f.jitterY = in.jitterY;
+    f.reset = in.reset;
+    f.reversedZ = in.reversedZ;
+    ZA_MEMCPY(f.proj, in.proj, sizeof(f.proj));
+    ZA_MEMCPY(f.viewProj, in.viewProj, sizeof(f.viewProj));
+    ZA_MEMCPY(f.prevViewProj, in.prevViewProj, sizeof(f.prevViewProj));
+    VectorCopy(in.origin, f.origin);
+    VectorCopy(in.angles, f.angles);
+    f.nearUnits = in.nearUnits;
+    f.farUnits = in.farUnits;
     return true;
 #else
     (void)in;
@@ -501,7 +518,7 @@ void finishTest()
         // each forced reason in turn (the DLSS Mode row's help)
         const float was = vr_nvidia_force_unavailable.value;
         const int forced[] = {1, 2, 5, 6};
-        const char* const expected[] = {"Not an NVIDIA", "WGL_NV_DX_interop2", "nvngx_dlss.dll", "qvr_dlss.dll"};
+        const char* const expected[] = {"Not an NVIDIA", "GL_EXT_memory_object_win32", "nvngx_dlss.dll", "qvr_dlss.dll"};
         for(int k = 0; k < 4; k++)
         {
             Cvar_SetValueQuick(&vr_nvidia_force_unavailable, static_cast<float>(forced[k]));

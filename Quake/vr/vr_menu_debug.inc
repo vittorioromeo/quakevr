@@ -526,6 +526,7 @@ za::Vector<Item> pageDebugProfiling()
     return {
         header("Profiling"),
         info(reflex::statusLine), // (flat-screen NVIDIA Reflex: on/off and its measured latency; vr_reflex.cpp)
+        info(dlssfg::statusLine), // (flat-screen DLSS Frame Generation: its frames and the presents' spacing; vr_dlssfg.cpp)
         command("Reflex Latency in the Console", "vr_reflex_stats")
             .help("vr_reflex_stats: NVIDIA Reflex's state and, while on, the latency NVAPI measured over the last 64 frames: "
                   "from the frame's start to the GPU's end (the PC latency), to the present, and the GPU's render time."),

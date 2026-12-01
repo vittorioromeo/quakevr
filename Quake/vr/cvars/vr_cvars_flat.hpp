@@ -28,6 +28,7 @@ extern cvar_t vr_flat_upscale_sharpness;
 extern cvar_t vr_flat_reflex;
 extern cvar_t vr_flat_dlss_mode;
 extern cvar_t vr_flat_dlss_jitter_sign;
+extern cvar_t vr_flat_dlss_fg;
 extern cvar_t vr_flat_model_fov;
 extern cvar_t vr_flat_crouch_trace;
 extern cvar_t vr_flat_pitch_up;
