@@ -36,8 +36,8 @@ constexpr game::StrImm test_spawn_a_crate_on_it_2 {55184}; // "test spawn: a cra
 constexpr game::StrImm test_spawn_climb_crate_at_v {55183}; // "test spawn: climb crate at %v, angles %v, box %v .. %v\n"
 constexpr game::StrImm test_spawn_crate_at_v_box {55175}; // "test spawn: crate at %v, box %v .. %v, health %.0f\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -66,15 +66,15 @@ Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 	}
 	bi::setmodel (Ent (e), Str (ternary));
 	// e.angles = '0 1 0' * yaw;
-	Ent (e).set (&qfields::angles, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+	Ent (e).set (&qfields::angles, glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
 	// crateplace(e);
 	bi::crateplace (Ent (e));
 	// VR_Crate_Setup(e, kind);
-	qc::VR_Crate_Setup(Ent (e), kind);
+	qc::VR_Crate_Setup (Ent (e), kind);
 	// dprint(sprintf("test spawn: crate at %v, box %v .. %v, health %.0f\n", e.origin, e.mins, e.maxs, e.health));
-	bi::dprint (bi::sprintf (qstr::test_spawn_crate_at_v_box, E(e)->origin, E(e)->mins, E(e)->maxs, E(e)->health));
+	bi::dprint (bi::sprintf (qstr::test_spawn_crate_at_v_box, E (e)->origin, E (e)->mins, E (e)->maxs, E (e)->health));
 	// if(stacked)
 	if (stacked != 0.0f)
 	{
@@ -83,22 +83,22 @@ Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 		// setmodel(top, "progs/vr_crate1.mdl");
 		bi::setmodel (Ent (top), qstr::progs_vr_crate1_mdl);
 		// top.angles = '0 1 0' * (yaw + 20);
-		v0 = glm::vec3(0.0f, 1.0f, 0.0f) * (yaw + 20.0f);
+		v0 = glm::vec3 (0.0f, 1.0f, 0.0f) * (yaw + 20.0f);
 		Ent (top).set (&qfields::angles, v0);
 		// setorigin(top, at + '3 0 0');
-		bi::setorigin (Ent (top), at + glm::vec3(3.0f, 0.0f, 0.0f));
+		bi::setorigin (Ent (top), at + glm::vec3 (3.0f, 0.0f, 0.0f));
 		// crateplace(top);
 		bi::crateplace (Ent (top));
 		// setorigin(top, [top.origin_x, top.origin_y, e.origin_z + e.maxs_z - top.mins_z + 0.05]);
-		t2 = E(e)->origin.z + E(e)->maxs.z;
-		v0.x = E(top)->origin.x;
-		v0.y = E(top)->origin.y;
-		v0.z = (t2 - E(top)->mins.z) + 0.0500000007f;
+		t2 = E (e)->origin.z + E (e)->maxs.z;
+		v0.x = E (top)->origin.x;
+		v0.y = E (top)->origin.y;
+		v0.z = (t2 - E (top)->mins.z) + 0.0500000007f;
 		bi::setorigin (Ent (top), v0);
 		// VR_Crate_Setup(top, 1);
-		qc::VR_Crate_Setup(Ent (top), 1.0f);
+		qc::VR_Crate_Setup (Ent (top), 1.0f);
 		// dprint(sprintf("test spawn: a crate on it at %v\n", top.origin));
-		bi::dprint (bi::sprintf (qstr::test_spawn_a_crate_on_it, E(top)->origin));
+		bi::dprint (bi::sprintf (qstr::test_spawn_a_crate_on_it, E (top)->origin));
 	}
 	// return e;
 	return Ent (e);
@@ -125,7 +125,7 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 	}
 	bi::setmodel (Ent (e), Str (ternary));
 	// e.angles = '0 1 0' * yaw;
-	Ent (e).set (&qfields::angles, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+	Ent (e).set (&qfields::angles, glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
 	// crateplace(e);
@@ -134,9 +134,9 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 	if (what == 3.0f)
 	{
 		// e.angles_z = 90;
-		QSETF(e, fld::angles_z, 142846, 90.0f);
+		QSETF (e, fld::angles_z, 142846, 90.0f);
 		// setorigin(e, e.origin - '0 0 3.5'); // (lying: 20 under its middle, not 24; it drops the half unit)
-		bi::setorigin (Ent (e), E(e)->origin - glm::vec3(0.0f, 0.0f, 3.5f));
+		bi::setorigin (Ent (e), E (e)->origin - glm::vec3 (0.0f, 0.0f, 3.5f));
 	}
 	// VR_Crate_Setup(e, what == 5 ? 1 : 2);
 	if (what == 5.0f)
@@ -147,9 +147,9 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 	{
 		ternary_77506 = 2.0f;
 	}
-	qc::VR_Crate_Setup(Ent (e), ternary_77506);
+	qc::VR_Crate_Setup (Ent (e), ternary_77506);
 	// dprint(sprintf("test spawn: climb crate at %v, angles %v, box %v .. %v\n", e.origin, e.angles, e.mins, e.maxs));
-	bi::dprint (bi::sprintf (qstr::test_spawn_climb_crate_at_v, E(e)->origin, E(e)->angles, E(e)->mins, E(e)->maxs));
+	bi::dprint (bi::sprintf (qstr::test_spawn_climb_crate_at_v, E (e)->origin, E (e)->angles, E (e)->mins, E (e)->maxs));
 	// if(what == 2 || what == 4)
 	if ((what == 2.0f) || (what == 4.0f))
 	{
@@ -166,16 +166,16 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		}
 		bi::setmodel (Ent (top), Str (ternary_77508));
 		// top.angles = e.angles;
-		Ent (top).set (&qfields::angles, E(e)->angles);
+		Ent (top).set (&qfields::angles, E (e)->angles);
 		// setorigin(top, at);
 		bi::setorigin (Ent (top), at);
 		// crateplace(top);
 		bi::crateplace (Ent (top));
 		// setorigin(top, [e.origin_x, e.origin_y, e.origin_z + e.maxs_z - top.mins_z + 0.05]);
-		t2 = E(e)->origin.z + E(e)->maxs.z;
-		v0.x = E(e)->origin.x;
-		v0.y = E(e)->origin.y;
-		v0.z = (t2 - E(top)->mins.z) + 0.0500000007f;
+		t2 = E (e)->origin.z + E (e)->maxs.z;
+		v0.x = E (e)->origin.x;
+		v0.y = E (e)->origin.y;
+		v0.z = (t2 - E (top)->mins.z) + 0.0500000007f;
 		bi::setorigin (Ent (top), v0);
 		// VR_Crate_Setup(top, what == 2 ? 2 : 1);
 		if (what == 2.0f)
@@ -186,9 +186,9 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		{
 			ternary_77509 = 1.0f;
 		}
-		qc::VR_Crate_Setup(Ent (top), ternary_77509);
+		qc::VR_Crate_Setup (Ent (top), ternary_77509);
 		// dprint(sprintf("test spawn: a crate on it at %v, box %v .. %v\n", top.origin, top.mins, top.maxs));
-		bi::dprint (bi::sprintf (qstr::test_spawn_a_crate_on_it_2, E(top)->origin, E(top)->mins, E(top)->maxs));
+		bi::dprint (bi::sprintf (qstr::test_spawn_a_crate_on_it_2, E (top)->origin, E (top)->mins, E (top)->maxs));
 	}
 	// return e;
 	return Ent (e);
@@ -200,13 +200,13 @@ namespace qct
 {
 void VR_Crate_TestSpawn ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Crate_TestSpawn (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_Crate_TestSpawn (QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3)).ofs ();
 }
 void VR_Crate_ClimbTestSpawn ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Crate_ClimbTestSpawn (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_Crate_ClimbTestSpawn (QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2)).ofs ();
 }
 } // namespace qct
 

@@ -13,7 +13,7 @@
 // release build defines QVR_NO_TESTS and leaves them out (CMake's -DQVR_NO_TESTS=ON: the preset
 // release-dist), as QuakeC's -DQVR_NO_TESTS did. Game code that calls into a test wraps the call in #ifdef QVR_TESTS.
 #ifndef QVR_NO_TESTS
-#define QVR_TESTS
+	#define QVR_TESTS
 #endif
 
 #include <glm/vec3.hpp>
@@ -23,19 +23,20 @@
 #include "progs.h"
 #include "server.h"
 
-extern "C" {
-void VR_EdictIndex_Address (int ofs, int watched); // (vr_api.h, which C++ includes with glm)
-void VR_EdictIndex_Stored (int ofs);
-void VR_EdictIndex_Thinks (edict_t *ed); // QCPP_STATE's .nextthink (SV_Physics's awake edicts)
+extern "C"
+{
+	void VR_EdictIndex_Address (int ofs, int watched); // (vr_api.h, which C++ includes with glm)
+	void VR_EdictIndex_Stored (int ofs);
+	void VR_EdictIndex_Thinks (edict_t* ed); // QCPP_STATE's .nextthink (SV_Physics's awake edicts)
 
-// vr_qcexec.c (in pr_exec.c): the interpreter's own entry, exit and builtin call
-void QCCpp_EnterFn (qcvm_t *vm, int fnum);
-void QCCpp_LeaveFn (qcvm_t *vm);
-void QCCpp_BuiltinFn (dfunction_t *f);
+	// vr_qcexec.c (in pr_exec.c): the interpreter's own entry, exit and builtin call
+	void QCCpp_EnterFn (qcvm_t* vm, int fnum);
+	void QCCpp_LeaveFn (qcvm_t* vm);
+	void QCCpp_BuiltinFn (dfunction_t* f);
 }
 
 // vr_qccpp.cpp
-void QCCpp_CallDynamic (qcvm_t *vm, int fnum);
+void QCCpp_CallDynamic (qcvm_t* vm, int fnum);
 [[noreturn]] void QCCpp_Runaway (int s);
 [[noreturn]] void QCCpp_WorldError (int s);
 [[noreturn]] void QCCpp_StackOverflow ();
@@ -50,16 +51,16 @@ extern builtin_t qcpp_builtins[QCPP_MAXFUNCS]; // each builtin's engine function
 using QCppFn = void (*) ();
 struct QCppFunction // a progs function (dfunction_t), by its number
 {
-	const char *name; // the progs function's name (saves, spawn functions, think/touch pointers resolve by it)
-	QCppFn fn;		  // its C++; nullptr: a builtin, or a release's test function (QVR_TEST_FN: its name blanked)
-	int first = 1;	  // dfunction_t's first_statement: 1 for the C++, a builtin's -number, 0 a builtin bound by name (#0)
+	const char* name; // the progs function's name (saves, spawn functions, think/touch pointers resolve by it)
+	QCppFn fn; // its C++; nullptr: a builtin, or a release's test function (QVR_TEST_FN: its name blanked)
+	int first = 1; // dfunction_t's first_statement: 1 for the C++, a builtin's -number, 0 a builtin bound by name (#0)
 	// the VM frame of a function entered by QCCpp_EnterFn (its locals saved, its parameters copied there); 0 otherwise
 	int parm_start = 0, locals = 0, numparms = 0;
 	unsigned char parm_size[8] = {};
 };
 struct QCppDef // a global's or field's definition (ddef_t)
 {
-	const char *name;
+	const char* name;
 	unsigned ofs, type; // offset (in ints) in qglobals or qfields; ev_* type, DEF_SAVEGLOBAL for a global saves keep
 };
 using QCppField = QCppDef;
@@ -76,18 +77,18 @@ struct QCppInitI // an entity, function number, field offset or raw bits
 struct QCppInitS // a string (its string_t is the built string table's)
 {
 	unsigned ofs;
-	const char *s;
+	const char* s;
 };
 struct QCppDefs // game_defs.cpp
 {
 	unsigned numglobals; // sizeof (qglobals) in ints
-	const QCppDef *globaldefs;
+	const QCppDef* globaldefs;
 	int numglobaldefs;
-	const QCppInitF *floats;
+	const QCppInitF* floats;
 	int numfloats;
-	const QCppInitI *ints;
+	const QCppInitI* ints;
 	int numints;
-	const QCppInitS *strings;
+	const QCppInitS* strings;
 	int numstrings;
 };
 #include "game_frames.h"
@@ -104,8 +105,8 @@ struct QCppProgs // game_table.cpp
 	int numfunctions;
 	unsigned entityfields; // sizeof (qfields) in ints
 	int numfields;
-	const QCppFunction *functions;
-	const QCppField *fields;
+	const QCppFunction* functions;
+	const QCppField* fields;
 };
 
 // the runaway limit: loop iterations per outermost or nested run (QCPP_LOOP, FnFrame::loop: qcpp_iters). Each
@@ -123,36 +124,36 @@ static inline constexpr int qcpp_i (int v)
 
 // operands: a global's float, its bits, a vector at it
 #define F(o) (qg[o])
-#define I(o) (((int *)qg)[o])
+#define I(o) (((int*)qg)[o])
 #define V(o) (qg + (o))
 
 // a function's entry (PR_EnterFunction: the stack frame, the locals saved, the parameters copied)
-#define QCPP_ENTER(fn)                \
-	qcvm_t *const vm = qcvm;          \
-	float *const qg = vm->globals;    \
-	(void)qg;                         \
+#define QCPP_ENTER(fn)             \
+	qcvm_t* const vm = qcvm;       \
+	float* const qg = vm->globals; \
+	(void)qg;                      \
 	QCCpp_EnterFn (vm, fn)
 
 // (nothing is credited at a call: no statement counts)
 #define QCPP_CREDIT() ((void)0)
 
-#define QCPP_CALL(s, n, f)        \
-	do                            \
-	{                             \
-		QCPP_CREDIT ();           \
-		vm->xstatement = (s);     \
-		vm->argc = (n);           \
-		f ();                     \
+#define QCPP_CALL(s, n, f)    \
+	do                        \
+	{                         \
+		QCPP_CREDIT ();       \
+		vm->xstatement = (s); \
+		vm->argc = (n);       \
+		f ();                 \
 	} while (0)
-#define QCPP_BUILTIN(s, n, fn)                                              \
-	do                                                                      \
-	{                                                                       \
-		vm->xstatement = (s);                                               \
-		vm->argc = (n);                                                     \
-		if (qcpp_builtins[(fn)]) /* (straight: qcpp_builtin) */             \
-			qcpp_builtins[(fn)] ();                                         \
-		else                                                                \
-			QCCpp_BuiltinFn (vm->functions + (fn));                         \
+#define QCPP_BUILTIN(s, n, fn)                                  \
+	do                                                          \
+	{                                                           \
+		vm->xstatement = (s);                                   \
+		vm->argc = (n);                                         \
+		if (qcpp_builtins[(fn)]) /* (straight: qcpp_builtin) */ \
+			qcpp_builtins[(fn)]();                              \
+		else                                                    \
+			QCCpp_BuiltinFn (vm->functions + (fn));             \
 	} while (0)
 #define QCPP_CALLD(s, n, fv)          \
 	do                                \
@@ -163,15 +164,15 @@ static inline constexpr int qcpp_i (int v)
 		QCCpp_CallDynamic (vm, (fv)); \
 	} while (0)
 // OP_RETURN / OP_DONE: the value to OFS_RETURN (in this order: OP_DONE's a=0 overlaps it), then the exit
-#define QCPP_RETURN(a, s)                          \
-	do                                             \
-	{                                              \
-		QCPP_CREDIT ();                            \
-		vm->xstatement = (s);                      \
-		qg[OFS_RETURN] = qg[(a)];                  \
-		qg[OFS_RETURN + 1] = qg[(a) + 1];          \
-		qg[OFS_RETURN + 2] = qg[(a) + 2];          \
-		QCCpp_LeaveFn (vm);                        \
+#define QCPP_RETURN(a, s)                 \
+	do                                    \
+	{                                     \
+		QCPP_CREDIT ();                   \
+		vm->xstatement = (s);             \
+		qg[OFS_RETURN] = qg[(a)];         \
+		qg[OFS_RETURN + 1] = qg[(a) + 1]; \
+		qg[OFS_RETURN + 2] = qg[(a) + 2]; \
+		QCCpp_LeaveFn (vm);               \
 	} while (0)
 
 // vectors (element by element, as the VM: an operand may be the result)
@@ -185,50 +186,50 @@ static inline constexpr int qcpp_i (int v)
 #define QCPP_MULVF(c, a, b) \
 	(qg[(c)] = qg[(b)] * qg[(a)], qg[(c) + 1] = qg[(b)] * qg[(a) + 1], qg[(c) + 2] = qg[(b)] * qg[(a) + 2])
 #define QCPP_VSTORE(b, a) (qg[(b)] = qg[(a)], qg[(b) + 1] = qg[(a) + 1], qg[(b) + 2] = qg[(a) + 2])
-#define QCPP_VEQ(a, b) ((qg[(a)] == qg[(b)]) && (qg[(a) + 1] == qg[(b) + 1]) && (qg[(a) + 2] == qg[(b) + 2]))
-#define QCPP_VNE(a, b) ((qg[(a)] != qg[(b)]) || (qg[(a) + 1] != qg[(b) + 1]) || (qg[(a) + 2] != qg[(b) + 2]))
-#define QCPP_VNOT(a) (!qg[(a)] && !qg[(a) + 1] && !qg[(a) + 2])
+#define QCPP_VEQ(a, b)    ((qg[(a)] == qg[(b)]) && (qg[(a) + 1] == qg[(b) + 1]) && (qg[(a) + 2] == qg[(b) + 2]))
+#define QCPP_VNE(a, b)    ((qg[(a)] != qg[(b)]) || (qg[(a) + 1] != qg[(b) + 1]) || (qg[(a) + 2] != qg[(b) + 2]))
+#define QCPP_VNOT(a)      (!qg[(a)] && !qg[(a) + 1] && !qg[(a) + 2])
 
 // strings (OP_NE_S keeps strcmp's value, as the VM does)
 #define QCPP_SEQ(a, b) (!ZA_STRCMP (PR_GetString (qcpp_i (a)), PR_GetString (qcpp_i (b))))
 #define QCPP_SNE(a, b) ((float)ZA_STRCMP (PR_GetString (qcpp_i (a)), PR_GetString (qcpp_i (b))))
-#define QCPP_SNOT(a) (!qcpp_i (a) || !*PR_GetString (qcpp_i (a)))
-#define QCPP_ENOT(a) (PROG_TO_EDICT (qcpp_i (a)) == vm->edicts)
+#define QCPP_SNOT(a)   (!qcpp_i (a) || !*PR_GetString (qcpp_i (a)))
+#define QCPP_ENOT(a)   (PROG_TO_EDICT (qcpp_i (a)) == vm->edicts)
 
 // edict fields: e an entity (byte offset), f a field (int offset)
-#define QCPP_FLD(e, f) ((int *)&PROG_TO_EDICT (qcpp_i (e))->v + (f))
+#define QCPP_FLD(e, f)  ((int*)&PROG_TO_EDICT (qcpp_i (e))->v + (f))
 #define QCPP_LOAD(e, f) (*QCPP_FLD (e, f))
-#define QCPP_LOADV(c, e, f)                        \
-	do                                             \
-	{                                              \
-		const float *const p_ = (const float *)QCPP_FLD (e, f); \
-		qg[(c)] = p_[0];                           \
-		qg[(c) + 1] = p_[1];                       \
-		qg[(c) + 2] = p_[2];                       \
+#define QCPP_LOADV(c, e, f)                                    \
+	do                                                         \
+	{                                                          \
+		const float* const p_ = (const float*)QCPP_FLD (e, f); \
+		qg[(c)] = p_[0];                                       \
+		qg[(c) + 1] = p_[1];                                   \
+		qg[(c) + 2] = p_[2];                                   \
 	} while (0)
 
-static inline int QCPP_ADDRESS_impl (qcvm_t *vm, int e, int f, int s)
+static inline int QCPP_ADDRESS_impl (qcvm_t* vm, int e, int f, int s)
 {
-	edict_t *const ed = PROG_TO_EDICT (e);
+	edict_t* const ed = PROG_TO_EDICT (e);
 	if (ed == vm->edicts && sv.state == ss_active)
 		QCCpp_WorldError (s);
-	const int r = (int)((byte *)((int *)&ed->v + f) - (byte *)vm->edicts);
+	const int r = (int)((byte*)((int*)&ed->v + f) - (byte*)vm->edicts);
 	if (vm->fieldwatch && (unsigned)f < (unsigned)vm->fieldwatch_n && vm->fieldwatch[f])
 		VR_EdictIndex_Address (r, vm->fieldwatch[f]);
 	return r;
 }
 #define QCPP_ADDRESS(e, f, s) QCPP_ADDRESS_impl (vm, qcpp_i (e), (f), (s))
 
-static inline void QCPP_STOREP_impl (qcvm_t *vm, int p, int v)
+static inline void QCPP_STOREP_impl (qcvm_t* vm, int p, int v)
 {
-	*(int *)((byte *)vm->edicts + p) = v;
+	*(int*)((byte*)vm->edicts + p) = v;
 	if (vm->watchpending)
 		VR_EdictIndex_Stored (p);
 }
 #define QCPP_STOREP(p, v) QCPP_STOREP_impl (vm, (p), qcpp_i (v))
-static inline void QCPP_STOREPV_impl (qcvm_t *vm, const float *qg, int p, int a)
+static inline void QCPP_STOREPV_impl (qcvm_t* vm, const float* qg, int p, int a)
 {
-	float *const d = (float *)((byte *)vm->edicts + p);
+	float* const d = (float*)((byte*)vm->edicts + p);
 	d[0] = qg[a];
 	d[1] = qg[a + 1];
 	d[2] = qg[a + 2];
@@ -242,7 +243,7 @@ static inline void QCPP_STOREPV_impl (qcvm_t *vm, const float *qg, int p, int a)
 // are C++ parameters, an untyped one's are copied from OFS_PARM* by its declarations): the VM's stack frame (depth,
 // xfunction: PR_RunError's trace, the nested-call depth checks) inline. Profiling is the C++'s own: Tracy zones in
 // the game functions that cost (QVR_TRACY_SCOPE), the engine's entry into each (VR_QCCpp_Run), vr_profile's "quakec".
-static inline void qcpp_enter (qcvm_t *vm, int fn)
+static inline void qcpp_enter (qcvm_t* vm, int fn)
 {
 	const int d = vm->depth;
 	vm->stack[d].s = vm->xstatement;
@@ -252,38 +253,39 @@ static inline void qcpp_enter (qcvm_t *vm, int fn)
 		QCCpp_StackOverflow ();
 	vm->xfunction = vm->functions + fn;
 }
-static inline void qcpp_leave (qcvm_t *vm)
+static inline void qcpp_leave (qcvm_t* vm)
 {
 	const int d = vm->depth - 1;
 	vm->depth = d;
 	vm->xfunction = vm->stack[d].f;
 }
-#define QCPP_ENTERF(fn)                          \
-	qcvm_t *const vm = qcvm;                     \
-	float *const qg = vm->globals;               \
-	QG_VIEW *const G = (QG_VIEW *)qg;            \
-	(void)qg;                                    \
-	(void)G;                                     \
+#define QCPP_ENTERF(fn)              \
+	qcvm_t* const vm = qcvm;         \
+	float* const qg = vm->globals;   \
+	QG_VIEW* const G = (QG_VIEW*)qg; \
+	(void)qg;                        \
+	(void)G;                         \
 	qcpp_enter (vm, fn)
 #define QCPP_LEAVE() qcpp_leave (vm)
 // the translation's locals (vm, qg, G) without the frame: a function rewritten on game_ent.h (its frame a
 // game::FnFrame, GAME_CPP_IDIOMS.md step 2) whose body still uses the macros that read them
-#define QCPP_VM()                       \
-	qcvm_t *const vm = qcvm;            \
-	float *const qg = vm->globals;      \
-	QG_VIEW *const G = (QG_VIEW *)qg;   \
-	(void)vm;                           \
-	(void)qg;                           \
+#define QCPP_VM()                    \
+	qcvm_t* const vm = qcvm;         \
+	float* const qg = vm->globals;   \
+	QG_VIEW* const G = (QG_VIEW*)qg; \
+	(void)vm;                        \
+	(void)qg;                        \
 	(void)G
 // a loop iteration: its count and the runaway check (QCPP_LIMIT)
-#define QCPP_LOOP()                                    \
-	do                                                 \
-	{                                                  \
-		if (++vm->qcpp_iters > QCPP_LIMIT)             \
-			QCCpp_Runaway (0);                         \
+#define QCPP_LOOP()                        \
+	do                                     \
+	{                                      \
+		if (++vm->qcpp_iters > QCPP_LIMIT) \
+			QCCpp_Runaway (0);             \
 	} while (0)
 // a typed function's return: the value (evaluated first: a call in it runs in this frame), then the exit
-template <typename T> static inline T qcpp_ret (qcvm_t *vm, const T &v)
+template <typename T>
+static inline T qcpp_ret (qcvm_t* vm, const T& v)
 {
 	qcpp_leave (vm);
 	return v;
@@ -295,52 +297,52 @@ struct qglobals;
 // G's type: the file's view of the globals (gview/<file>.h #defines it to its struct: only the globals the file names,
 // at qglobals' offsets; Misc/quakevr/game_gview.py), qglobals (incomplete here) in a file that names none
 #ifndef QG_VIEW
-#define QG_VIEW qglobals
+	#define QG_VIEW qglobals
 #endif
 struct qfields;
-#define E(e) ((qfields *)&PROG_TO_EDICT (qcpp_i (e))->v)
+#define E(e) ((qfields*)&PROG_TO_EDICT (qcpp_i (e))->v)
 // a field store with its ADDRESS (the world check, the edict index's watch and store hooks, as OP_ADDRESS then
 // OP_STOREP_*): e the entity, f the field's offset, s the ADDRESS's statement
-static inline void qcpp_setf (qcvm_t *vm, int e, int f, int s, float v)
+static inline void qcpp_setf (qcvm_t* vm, int e, int f, int s, float v)
 {
 	const int p = QCPP_ADDRESS_impl (vm, e, f, s);
-	*(float *)((byte *)vm->edicts + p) = v;
+	*(float*)((byte*)vm->edicts + p) = v;
 	if (vm->watchpending)
 		VR_EdictIndex_Stored (p);
 }
-static inline void qcpp_seti (qcvm_t *vm, int e, int f, int s, int v)
+static inline void qcpp_seti (qcvm_t* vm, int e, int f, int s, int v)
 {
 	const int p = QCPP_ADDRESS_impl (vm, e, f, s);
-	*(int *)((byte *)vm->edicts + p) = v;
+	*(int*)((byte*)vm->edicts + p) = v;
 	if (vm->watchpending)
 		VR_EdictIndex_Stored (p);
 }
-static inline void qcpp_setv (qcvm_t *vm, int e, int f, int s, const glm::vec3 &v)
+static inline void qcpp_setv (qcvm_t* vm, int e, int f, int s, const glm::vec3& v)
 {
 	const int p = QCPP_ADDRESS_impl (vm, e, f, s);
-	float *const d = (float *)((byte *)vm->edicts + p);
+	float* const d = (float*)((byte*)vm->edicts + p);
 	d[0] = v.x;
 	d[1] = v.y;
 	d[2] = v.z;
 	if (vm->watchpending)
 		VR_EdictIndex_Stored (p);
 }
-#define QSETF(e, f, s, v) qcpp_setf (vm, qcpp_i (e), (f), (s), (v))
-#define QSETI(e, f, s, v) qcpp_seti (vm, qcpp_i (e), (f), (s), qcpp_i (v))
+#define QSETF(e, f, s, v)  qcpp_setf (vm, qcpp_i (e), (f), (s), (v))
+#define QSETI(e, f, s, v)  qcpp_seti (vm, qcpp_i (e), (f), (s), qcpp_i (v))
 #define QSETV3(e, f, s, v) qcpp_setv (vm, qcpp_i (e), (f), (s), (v))
 // a return of a global's three slots to OFS_RETURN (OP_DONE's a=0 overlaps OFS_RETURN: in this order, as the VM);
 // QCPP_RETURNG with the exit, QCPP_DONEG without (OP_DONE's copy where a reader of OFS_RETURN needs it)
-static inline void qcpp_retg (float *qg, int a)
+static inline void qcpp_retg (float* qg, int a)
 {
 	qg[OFS_RETURN] = qg[a];
 	qg[OFS_RETURN + 1] = qg[a + 1];
 	qg[OFS_RETURN + 2] = qg[a + 2];
 }
-#define QCPP_RETURNG(a)            \
-	do                             \
-	{                              \
-		qcpp_retg (qg, (a));       \
-		QCPP_LEAVE ();             \
+#define QCPP_RETURNG(a)      \
+	do                       \
+	{                        \
+		qcpp_retg (qg, (a)); \
+		QCPP_LEAVE ();       \
 	} while (0)
 #define QCPP_DONEG() qcpp_retg (qg, 0)
 
@@ -348,36 +350,39 @@ static inline void qcpp_retg (float *qg, int a)
 // made before the call: no argument reads a parameter, nothing between the VM's stores and the call changed what they
 // read), the profile credit, xstatement and argc as QCPP_CALL, then the return value from OFS_RETURN (which keeps it,
 // as the VM's does). A C++ bool can't be an argument (a comparison passes as the float the VM stores: float(a < b)).
-static inline void qcpp_parm (float *qg, int o, float v)
+static inline void qcpp_parm (float* qg, int o, float v)
 {
 	qg[o] = v;
 }
-static inline void qcpp_parm (float *qg, int o, int v)
+static inline void qcpp_parm (float* qg, int o, int v)
 {
-	((int *)qg)[o] = v;
+	((int*)qg)[o] = v;
 }
-static inline void qcpp_parm (float *qg, int o, const glm::vec3 &v)
+static inline void qcpp_parm (float* qg, int o, const glm::vec3& v)
 {
 	qg[o] = v.x;
 	qg[o + 1] = v.y;
 	qg[o + 2] = v.z;
 }
-void qcpp_parm (float *qg, int o, bool v) = delete;
-void qcpp_parm (float *qg, int o, double v) = delete;
-template <typename... A> static inline void qcpp_parms (qcvm_t *vm, const A &...a)
+void qcpp_parm (float* qg, int o, bool v) = delete;
+void qcpp_parm (float* qg, int o, double v) = delete;
+template <typename... A>
+static inline void qcpp_parms (qcvm_t* vm, const A&... a)
 {
 	int o = OFS_PARM0;
 	((qcpp_parm (vm->globals, o, a), o += 3), ...);
 	vm->argc = (int)sizeof...(A);
 }
-template <typename... A> static inline void qcpp_call (qcvm_t *vm, QCppFn fn, const A &...a)
+template <typename... A>
+static inline void qcpp_call (qcvm_t* vm, QCppFn fn, const A&... a)
 {
 	qcpp_parms (vm, a...);
 	fn ();
 }
 // a builtin: its engine function straight (qcpp_builtins), or the interpreter's call (QCCpp_BuiltinFn: an
 // extension's check)
-template <typename... A> static inline void qcpp_builtin (qcvm_t *vm, int fnum, const A &...a)
+template <typename... A>
+static inline void qcpp_builtin (qcvm_t* vm, int fnum, const A&... a)
 {
 	qcpp_parms (vm, a...);
 	const builtin_t f = qcpp_builtins[fnum];
@@ -386,43 +391,45 @@ template <typename... A> static inline void qcpp_builtin (qcvm_t *vm, int fnum, 
 	else
 		QCCpp_BuiltinFn (vm->functions + fnum);
 }
-template <typename... A> static inline void qcpp_calld (qcvm_t *vm, int fv, const A &...a)
+template <typename... A>
+static inline void qcpp_calld (qcvm_t* vm, int fv, const A&... a)
 {
 	qcpp_parms (vm, a...);
 	QCCpp_CallDynamic (vm, fv);
 }
-static inline glm::vec3 qcpp_retv (const float *qg)
+static inline glm::vec3 qcpp_retv (const float* qg)
 {
 	return glm::vec3 (qg[OFS_RETURN], qg[OFS_RETURN + 1], qg[OFS_RETURN + 2]);
 }
-#define QCALL(fn, ...) qcpp_call (vm, &fn __VA_OPT__ (, ) __VA_ARGS__)
+#define QCALL(fn, ...)  qcpp_call (vm, &fn __VA_OPT__ (, ) __VA_ARGS__)
 #define QCALLF(fn, ...) (QCALL (fn __VA_OPT__ (, ) __VA_ARGS__), qg[OFS_RETURN])
-#define QCALLI(fn, ...) (QCALL (fn __VA_OPT__ (, ) __VA_ARGS__), ((int *)qg)[OFS_RETURN])
+#define QCALLI(fn, ...) (QCALL (fn __VA_OPT__ (, ) __VA_ARGS__), ((int*)qg)[OFS_RETURN])
 #define QCALLV(fn, ...) (QCALL (fn __VA_OPT__ (, ) __VA_ARGS__), qcpp_retv (qg))
 #ifdef QVR_BI_PROBE
 // game_bi.py's probe: each QBUILTIN names its argument types in a deprecation warning (the compiler's types at the
 // call, for the conversion to bi::)
-template <int N, typename... A> [[deprecated]] inline void qcpp_bi_probe (const A &...)
+template <int N, typename... A>
+[[deprecated]] inline void qcpp_bi_probe (const A&...)
 {
 }
-#define QBUILTIN(fn, ...) (qcpp_bi_probe<(fn)> (__VA_ARGS__), qcpp_builtin (vm, (fn)__VA_OPT__ (, ) __VA_ARGS__))
+	#define QBUILTIN(fn, ...) (qcpp_bi_probe<(fn)> (__VA_ARGS__), qcpp_builtin (vm, (fn)__VA_OPT__ (, ) __VA_ARGS__))
 #else
-#define QBUILTIN(fn, ...) qcpp_builtin (vm, (fn)__VA_OPT__ (, ) __VA_ARGS__)
+	#define QBUILTIN(fn, ...) qcpp_builtin (vm, (fn)__VA_OPT__ (, ) __VA_ARGS__)
 #endif
 #define QBUILTINF(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), qg[OFS_RETURN])
-#define QBUILTINI(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), ((int *)qg)[OFS_RETURN])
+#define QBUILTINI(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), ((int*)qg)[OFS_RETURN])
 #define QBUILTINV(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), qcpp_retv (qg))
-#define QCALLD(fv, ...) qcpp_calld (vm, qcpp_i (fv)__VA_OPT__ (, ) __VA_ARGS__)
-#define QCALLDF(fv, ...) (QCALLD (fv __VA_OPT__ (, ) __VA_ARGS__), qg[OFS_RETURN])
-#define QCALLDI(fv, ...) (QCALLD (fv __VA_OPT__ (, ) __VA_ARGS__), ((int *)qg)[OFS_RETURN])
-#define QCALLDV(fv, ...) (QCALLD (fv __VA_OPT__ (, ) __VA_ARGS__), qcpp_retv (qg))
+#define QCALLD(fv, ...)    qcpp_calld (vm, qcpp_i (fv) __VA_OPT__ (, ) __VA_ARGS__)
+#define QCALLDF(fv, ...)   (QCALLD (fv __VA_OPT__ (, ) __VA_ARGS__), qg[OFS_RETURN])
+#define QCALLDI(fv, ...)   (QCALLD (fv __VA_OPT__ (, ) __VA_ARGS__), ((int*)qg)[OFS_RETURN])
+#define QCALLDV(fv, ...)   (QCALLD (fv __VA_OPT__ (, ) __VA_ARGS__), qcpp_retv (qg))
 // (a typed QuakeC function is called as itself: `qc::VR_AG_StepDir (yaw)`, its value returned in C++; the generator
 // writes each argument in its parameter's type, bit casts included)
 
 // The builtins as C++ functions (qcc_cpp.c's cg_bis: by name and the progs' builtin number): the engine's PF_* exactly
 // (pr_cmds.c, vr_builtins.cpp: the same double steps), on values instead of OFS_PARM*/OFS_RETURN.
 float VR_QC_CvarHGet (float h); // (vr_builtins.cpp: PF_cvar_hget's value)
-extern const float *const *vr_qc_cvar_fast; // (vr_builtins.cpp: each handle's value, null for a per-player preference)
+extern const float* const* vr_qc_cvar_fast; // (vr_builtins.cpp: each handle's value, null for a per-player preference)
 extern int vr_qc_cvar_count;
 namespace qbi
 {
@@ -430,7 +437,7 @@ static inline float random ()
 {
 	return PR_RandomNumber ();
 }
-static inline glm::vec3 normalize (const glm::vec3 &v)
+static inline glm::vec3 normalize (const glm::vec3& v)
 {
 	double t = (double)v.x * v.x + (double)v.y * v.y + (double)v.z * v.z;
 	t = ZA_MATH_SQRT (t);
@@ -439,7 +446,7 @@ static inline glm::vec3 normalize (const glm::vec3 &v)
 	t = 1 / t;
 	return glm::vec3 ((float)(v.x * t), (float)(v.y * t), (float)(v.z * t));
 }
-static inline float vlen (const glm::vec3 &v)
+static inline float vlen (const glm::vec3& v)
 {
 	return (float)ZA_MATH_SQRT ((double)v.x * v.x + (double)v.y * v.y + (double)v.z * v.z);
 }
@@ -471,12 +478,14 @@ static inline float sqrt (float f)
 {
 	return (float)ZA_MATH_SQRT ((double)f);
 }
-template <typename... A> static inline float min_ (float r, A... a)
+template <typename... A>
+static inline float min_ (float r, A... a)
 {
 	((r = r > a ? a : r), ...);
 	return r;
 }
-template <typename... A> static inline float max_ (float r, A... a)
+template <typename... A>
+static inline float max_ (float r, A... a)
 {
 	((r = r < a ? a : r), ...);
 	return r;
@@ -486,7 +495,7 @@ static inline float cvar_hget (float h)
 	// a plain cvar's value read straight (vr_qc_cvar_fast); a per-player preference or a bad handle: VR_QC_CvarHGet
 	const int i = (int)h;
 	if ((unsigned)i < (unsigned)vr_qc_cvar_count)
-		if (const float *v = vr_qc_cvar_fast[i])
+		if (const float* v = vr_qc_cvar_fast[i])
 			return *v;
 	return VR_QC_CvarHGet (h);
 }
@@ -523,40 +532,40 @@ static inline float QF (int i)
 
 // vectors as values (glm::vec3: element by element as the VM; OP_MUL_V's (a0*b0 + a1*b1) + a2*b2)
 #define QV(o) glm::vec3 (qg[(o)], qg[(o) + 1], qg[(o) + 2])
-#define QSETV(o, v)                     \
-	do                                  \
-	{                                   \
-		const glm::vec3 v_ = (v);       \
-		qg[(o)] = v_.x;                 \
-		qg[(o) + 1] = v_.y;             \
-		qg[(o) + 2] = v_.z;             \
+#define QSETV(o, v)               \
+	do                            \
+	{                             \
+		const glm::vec3 v_ = (v); \
+		qg[(o)] = v_.x;           \
+		qg[(o) + 1] = v_.y;       \
+		qg[(o) + 2] = v_.z;       \
 	} while (0)
-static inline float qdot (const glm::vec3 &a, const glm::vec3 &b)
+static inline float qdot (const glm::vec3& a, const glm::vec3& b)
 {
 	return a.x * b.x + a.y * b.y + a.z * b.z;
 }
-static inline bool qveq (const glm::vec3 &a, const glm::vec3 &b)
+static inline bool qveq (const glm::vec3& a, const glm::vec3& b)
 {
 	return a.x == b.x && a.y == b.y && a.z == b.z;
 }
-static inline bool qvne (const glm::vec3 &a, const glm::vec3 &b)
+static inline bool qvne (const glm::vec3& a, const glm::vec3& b)
 {
 	return a.x != b.x || a.y != b.y || a.z != b.z;
 }
-static inline bool qvnot (const glm::vec3 &a)
+static inline bool qvnot (const glm::vec3& a)
 {
 	return !a.x && !a.y && !a.z;
 }
-#define QCPP_LOADF(e, f) (*(const float *)QCPP_FLD (e, f))
-static inline glm::vec3 QCPP_LOADV3_impl (const int *p)
+#define QCPP_LOADF(e, f) (*(const float*)QCPP_FLD (e, f))
+static inline glm::vec3 QCPP_LOADV3_impl (const int* p)
 {
-	const float *const f = (const float *)p;
+	const float* const f = (const float*)p;
 	return glm::vec3 (f[0], f[1], f[2]);
 }
 #define QCPP_LOADV3(e, f) QCPP_LOADV3_impl (QCPP_FLD (e, f))
-static inline void QCPP_STOREPV3_impl (qcvm_t *vm, int p, const glm::vec3 &v)
+static inline void QCPP_STOREPV3_impl (qcvm_t* vm, int p, const glm::vec3& v)
 {
-	float *const d = (float *)((byte *)vm->edicts + p);
+	float* const d = (float*)((byte*)vm->edicts + p);
 	d[0] = v.x;
 	d[1] = v.y;
 	d[2] = v.z;
@@ -567,11 +576,11 @@ static inline void QCPP_STOREPV3_impl (qcvm_t *vm, int p, const glm::vec3 &v)
 
 // OP_STATE: self's next think in 0.1 s, its frame and think
 #define QCPP_STATE(fr_, th_)                                         \
-	do                                                                   \
-	{                                                                    \
-		edict_t *const ed_ = PROG_TO_EDICT (pr_global_struct->self);     \
-		ed_->v.nextthink = pr_global_struct->time + 0.1;                 \
-		ed_->v.frame = (fr_);                                          \
-		ed_->v.think = qcpp_i (th_);                                   \
-		VR_EdictIndex_Thinks (ed_);                                      \
+	do                                                               \
+	{                                                                \
+		edict_t* const ed_ = PROG_TO_EDICT (pr_global_struct->self); \
+		ed_->v.nextthink = pr_global_struct->time + 0.1;             \
+		ed_->v.frame = (fr_);                                        \
+		ed_->v.think = qcpp_i (th_);                                 \
+		VR_EdictIndex_Thinks (ed_);                                  \
 	} while (0)

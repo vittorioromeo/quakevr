@@ -36,8 +36,8 @@ namespace qstr
 constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
 constexpr game::StrImm player {53483}; // "player"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -50,12 +50,12 @@ void teleport_glitter (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::teleport_glitter);
 	// spawn_tdeath(self.origin, self);
-	qc::spawn_tdeath(self->origin, self);
+	qc::spawn_tdeath (self->origin, self);
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG)
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
 	{
 		// spawn_tfog(self.origin);
-		qc::spawn_tfog(self->origin);
+		qc::spawn_tfog (self->origin);
 	}
 	// };
 }
@@ -67,14 +67,14 @@ void monster_add_to_counter (Ent self)
 	const FnFrame frame (fnum::monster_add_to_counter);
 	float t0, t1;
 	// if(MG_WorldCampaign() && self.classname == "monster_zombie" && (self.spawnflags & 1)) return;
-	t0 = qc::MG_WorldCampaign();
+	t0 = qc::MG_WorldCampaign ();
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = QCPP_SEQ(self->classname, qstr::monster_zombie);
+		t1 = QCPP_SEQ (self->classname, qstr::monster_zombie);
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t1 = (float)((int)self->spawnflags & (int)1.0f);
 	}
@@ -83,8 +83,8 @@ void monster_add_to_counter (Ent self)
 		return;
 	}
 	// if(!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)){
-	t0 = !qc::VR_OtherFlags();
-	if (QI(t0))
+	t0 = !qc::VR_OtherFlags ();
+	if (QI (t0))
 	{
 		t1 = (float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_);
 	}
@@ -127,9 +127,9 @@ void monster_check_remove_corpse ()
 	float t0, t1;
 	int player;
 	// if(VR_OtherFlags() || !(self.spawnflags & SPAWNFLAG_REMOVE_CORPSE)) { return; }
-	t0 = qc::VR_OtherFlags();
+	t0 = qc::VR_OtherFlags ();
 	t1 = t0 != 0.0f;
-	if (!QI(t1))
+	if (!QI (t1))
 	{
 		t1 = !(float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 	}
@@ -143,10 +143,11 @@ void monster_check_remove_corpse ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!player) break;
+		if (!player)
+			break;
 		// if(canSee(player, self)) {
-		t0 = qc::canSee(Ent (player), G->self) != 0.0f;
-		if (QI(t0))
+		t0 = qc::canSee (Ent (player), G->self) != 0.0f;
+		if (QI (t0))
 		{
 			// self.think = monster_check_remove_corpse;
 			self.set (&qfields::think, G->monster_check_remove_corpse);
@@ -160,7 +161,7 @@ void monster_check_remove_corpse ()
 	}
 	// }
 	// monster_SPAWNFLAG_REMOVE_CORPSE();
-	qc::monster_SPAWNFLAG_REMOVE_CORPSE(self);
+	qc::monster_SPAWNFLAG_REMOVE_CORPSE (self);
 	// }
 }
 } // namespace qc
@@ -170,26 +171,26 @@ namespace qct
 {
 void teleport_glitter ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::teleport_glitter (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_add_to_counter ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_add_to_counter (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_SPAWNFLAG_REMOVE_CORPSE ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_SPAWNFLAG_REMOVE_CORPSE (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_check_remove_corpse ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_check_remove_corpse ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

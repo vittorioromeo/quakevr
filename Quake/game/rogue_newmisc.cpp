@@ -47,8 +47,8 @@ constexpr game::StrImm rogue {62305}; // "Rogue"
 constexpr game::StrImm rubble {62283}; // "rubble"
 constexpr game::StrImm rubble_generator_has_no_target {62443}; // "rubble_generator has no target!"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -68,8 +68,10 @@ void light_lantern (Ent self)
 	const FnFrame frame (fnum::light_lantern);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lantern.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_lantern_mdl, qstr::empty, qstr::empty, qstr::empty), qstr::rogue);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::progs_lantern_mdl, qstr::empty, qstr::empty, qstr::empty),
+	                               qstr::rogue);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -81,7 +83,7 @@ void light_lantern (Ent self)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// VR_FlameProp_Setup(0, FALSE); // QVR: made by the toolgun: a prop, its flame behind glass (vr_walltorch.qc)
-		qc::VR_FlameProp_Setup(self, 0.0f, G->cVR_OffHand);
+		qc::VR_FlameProp_Setup (self, 0.0f, G->cVR_OffHand);
 		// return;
 		return;
 	}
@@ -102,8 +104,10 @@ void light_candle (Ent self)
 	const FnFrame frame (fnum::light_candle);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/candle.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_candle_mdl, qstr::empty, qstr::empty, qstr::empty), qstr::rogue);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::progs_candle_mdl, qstr::empty, qstr::empty, qstr::empty),
+	                               qstr::rogue);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -115,12 +119,12 @@ void light_candle (Ent self)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// VR_FlameProp_Setup(3, FALSE); // QVR: made by the toolgun: a prop (vr_walltorch.qc)
-		qc::VR_FlameProp_Setup(self, 3.0f, G->cVR_OffHand);
+		qc::VR_FlameProp_Setup (self, 3.0f, G->cVR_OffHand);
 		// return;
 		return;
 	}
 	// VR_FireSpot(3); // QVR: its flame turns nails into lava nails (vr_burning.qc VR_Burn_NailCheck)
-	qc::VR_FireSpot(self, 3.0f);
+	qc::VR_FireSpot (self, 3.0f);
 	// makestatic (self);
 	bi::makestatic (self);
 	// };
@@ -131,22 +135,22 @@ void rubble_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rubble_touch);
-	float t1 = F(86367); // (read before written on a path: the VM's slot)
+	float t1 = F (86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname == "player" || other.flags & FL_MONSTER)
-	t0 = QI(QCPP_SEQ(E(G->other)->classname, qstr::player));
+	t0 = QI (QCPP_SEQ (E (G->other)->classname, qstr::player));
 	if (!t0)
 	{
-		t1 = (float)((int)E(G->other)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (G->other)->flags & (int)G->FL_MONSTER_);
 	}
-	if (QF(t0) || t1)
+	if (QF (t0) || t1)
 	{
 		// if(vlen(self.velocity) > 0)
-		t0 = QI(qbi::vlen(E(G->self)->velocity) > 0.0f);
+		t0 = QI (qbi::vlen (E (G->self)->velocity) > 0.0f);
 		if (t0)
 		{
 			// T_Damage(other, self, self, 10);
-			qc::T_Damage(G->other, G->self, G->self, 10.0f);
+			qc::T_Damage (G->other, G->self, G->self, 10.0f);
 		}
 		// };
 	}
@@ -163,15 +167,15 @@ void rubble_throw (Ent self)
 	// rubble = find(world, targetname, self.target);
 	rubble = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// throw = normalize(rubble.origin - self.origin);
-	throw_ = qbi::normalize(E(rubble)->origin - self->origin);
+	throw_ = qbi::normalize (E (rubble)->origin - self->origin);
 	// throw_x = throw_x + (random() * 0.2) - 0.1;
-	t3 = qbi::random() * 0.200000003f;
+	t3 = qbi::random () * 0.200000003f;
 	throw_.x = (throw_.x + t3) - 0.100000001f;
 	// throw_y = throw_y + (random() * 0.2) - 0.1;
-	t3 = qbi::random() * 0.200000003f;
+	t3 = qbi::random () * 0.200000003f;
 	throw_.y = (throw_.y + t3) - 0.100000001f;
 	// throw_z = throw_z + (random() * 0.2) - 0.1;
-	t3 = qbi::random() * 0.200000003f;
+	t3 = qbi::random () * 0.200000003f;
 	throw_.z = (throw_.z + t3) - 0.100000001f;
 	// rubble = spawn();
 	rubble = bi::spawn ().ofs ();
@@ -186,9 +190,9 @@ void rubble_throw (Ent self)
 	// rubble.velocity = throw * 300;
 	Ent (rubble).set (&qfields::velocity, throw_ * 300.0f);
 	// setmodel(rubble, VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	bi::setmodel (Ent (rubble), Str (QI (qc::VR_ModelOr(qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
+	bi::setmodel (Ent (rubble), Str (QI (qc::VR_ModelOr (qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
 	// setsize(rubble, '-16 -16 -16', '16 16 16');
-	bi::setsize (Ent (rubble), glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
+	bi::setsize (Ent (rubble), glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
 	// setorigin(rubble, self.origin);
 	bi::setorigin (Ent (rubble), self->origin);
 	// rubble.touch = rubble_touch;
@@ -254,15 +258,15 @@ void rubble_generator (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::rubble_generator);
 	// precache_model(VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
 	// if(!self.target)
-	if (QCPP_SNOT(self->target))
+	if (QCPP_SNOT (self->target))
 	{
 		// objerror ("rubble_generator has no target!");
 		bi::objerror (qstr::rubble_generator_has_no_target);
 	}
 	// if(!self.delay)
-	if (!QI(self->delay))
+	if (!QI (self->delay))
 	{
 		// self.delay = 5;
 		self.set (&qfields::delay, 5.0f);
@@ -275,7 +279,7 @@ void rubble_generator (Ent self)
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// rogue_rubble_use();
-		qc::rogue_rubble_use(self);
+		qc::rogue_rubble_use (self);
 	}
 	// };
 }
@@ -287,7 +291,7 @@ void trigEx_die ()
 	const FnFrame frame (fnum::trigEx_die);
 	const Ent self = game::self ();
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self.touch = SUB_Null;
 	self.set (&qfields::touch, G->SUB_Null);
 	// self.nextthink = time + 0.1;
@@ -309,12 +313,12 @@ void trigger_explosion (Ent self)
 	const FnFrame frame (fnum::trigger_explosion);
 	float t0;
 	// if(MG_WorldCampaign()) {
-	t0 = qc::MG_WorldCampaign() != 0.0f;
-	if (QI(t0))
+	t0 = qc::MG_WorldCampaign () != 0.0f;
+	if (QI (t0))
 	{
 		// if(VR_SF_SpawnInhibited()) return;
-		t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
+		if (QI (t0))
 		{
 			return;
 		}
@@ -324,9 +328,9 @@ void trigger_explosion (Ent self)
 		return;
 	}
 	// InitTrigger ();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// if(!self.health)
-	if (!QI(self->health))
+	if (!QI (self->health))
 	{
 		// self.health = 20;
 		self.set (&qfields::health, 20.0f);
@@ -350,50 +354,50 @@ namespace qct
 {
 void light_lantern ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::light_lantern (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void light_candle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::light_candle (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void rubble_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::rubble_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void rubble_throw ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::rubble_throw (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void rogue_rubble_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::rogue_rubble_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void rubble_generator ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::rubble_generator (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigEx_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigEx_die ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_explosion ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_explosion (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

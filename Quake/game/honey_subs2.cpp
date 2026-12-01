@@ -80,8 +80,8 @@ constexpr game::StrImm no_speed_is_defined {54046}; // "No speed is defined!"
 constexpr game::StrImm no_time_is_defined {62968}; // "No time is defined!"
 constexpr game::StrImm rb {62972}; // "]"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -101,8 +101,8 @@ float mod (float v, float m)
 		bi::objerror (qstr::illegal_op_mod_x_0);
 	}
 	// if(fabs(v) < m) return v;
-	t0 = qbi::fabs(v) < m;
-	if (QI(t0))
+	t0 = qbi::fabs (v) < m;
+	if (QI (t0))
 	{
 		return v;
 	}
@@ -112,7 +112,7 @@ float mod (float v, float m)
 		return 0.0f;
 	}
 	// r = floor(v / m) * m;
-	r = qbi::floor(v / m) * m;
+	r = qbi::floor (v / m) * m;
 	// return v - r;
 	return v - r;
 }
@@ -122,11 +122,11 @@ glm::vec3 modvec (glm::vec3 v, float m)
 {
 	const FnFrame frame (fnum::modvec);
 	// v_x = mod(v_x, m);
-	v.x = qc::mod(v.x, m);
+	v.x = qc::mod (v.x, m);
 	// v_y = mod(v_y, m);
-	v.y = qc::mod(v.y, m);
+	v.y = qc::mod (v.y, m);
 	// v_z = mod(v_z, m);
-	v.z = qc::mod(v.z, m);
+	v.z = qc::mod (v.z, m);
 	// return v;
 	return v;
 }
@@ -145,11 +145,11 @@ glm::vec3 tween_v (glm::vec3 from, glm::vec3 to, float fraction)
 	const FnFrame frame (fnum::tween_v);
 	glm::vec3 res;
 	// res_x = tween_f(from_x, to_x, fraction);
-	res.x = qc::tween_f(from.x, to.x, fraction);
+	res.x = qc::tween_f (from.x, to.x, fraction);
 	// res_y = tween_f(from_y, to_y, fraction);
-	res.y = qc::tween_f(from.y, to.y, fraction);
+	res.y = qc::tween_f (from.y, to.y, fraction);
 	// res_z = tween_f(from_z, to_z, fraction);
-	res.z = qc::tween_f(from.z, to.z, fraction);
+	res.z = qc::tween_f (from.z, to.z, fraction);
 	// return res;
 	return res;
 }
@@ -174,11 +174,11 @@ glm::vec3 tween_v_sq (glm::vec3 from, glm::vec3 to, float fraction)
 	const FnFrame frame (fnum::tween_v_sq);
 	glm::vec3 res;
 	// res_x = tween_f_sq(from_x, to_x, fraction);
-	res.x = qc::tween_f_sq(from.x, to.x, fraction);
+	res.x = qc::tween_f_sq (from.x, to.x, fraction);
 	// res_y = tween_f_sq(from_y, to_y, fraction);
-	res.y = qc::tween_f_sq(from.y, to.y, fraction);
+	res.y = qc::tween_f_sq (from.y, to.y, fraction);
 	// res_z = tween_f_sq(from_z, to_z, fraction);
-	res.z = qc::tween_f_sq(from.z, to.z, fraction);
+	res.z = qc::tween_f_sq (from.z, to.z, fraction);
 	// return res;
 	return res;
 }
@@ -190,14 +190,14 @@ void stuffcmd_digit (Ent client, float f)
 	const FnFrame frame (fnum::stuffcmd_digit);
 	float d;
 	// d = floor(f);
-	d = qbi::floor(f);
+	d = qbi::floor (f);
 	// d = mod(d, 10);
-	d = qc::mod(d, 10.0f);
+	d = qc::mod (d, 10.0f);
 	// if(d == 0)
 	if (d == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, qstr::n0);
+		qc::stuffcmd (client, qstr::n0);
 		// }
 		return;
 	}
@@ -205,7 +205,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 1.0f)
 	{
 		// stuffcmd(client, "1");
-		qc::stuffcmd(client, qstr::n1);
+		qc::stuffcmd (client, qstr::n1);
 		// }
 		return;
 	}
@@ -213,7 +213,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 2.0f)
 	{
 		// stuffcmd(client, "2");
-		qc::stuffcmd(client, qstr::n2);
+		qc::stuffcmd (client, qstr::n2);
 		// }
 		return;
 	}
@@ -221,7 +221,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 3.0f)
 	{
 		// stuffcmd(client, "3");
-		qc::stuffcmd(client, qstr::n3);
+		qc::stuffcmd (client, qstr::n3);
 		// }
 		return;
 	}
@@ -229,7 +229,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 4.0f)
 	{
 		// stuffcmd(client, "4");
-		qc::stuffcmd(client, qstr::n4);
+		qc::stuffcmd (client, qstr::n4);
 		// }
 		return;
 	}
@@ -237,7 +237,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 5.0f)
 	{
 		// stuffcmd(client, "5");
-		qc::stuffcmd(client, qstr::n5);
+		qc::stuffcmd (client, qstr::n5);
 		// }
 		return;
 	}
@@ -245,7 +245,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 6.0f)
 	{
 		// stuffcmd(client, "6");
-		qc::stuffcmd(client, qstr::n6);
+		qc::stuffcmd (client, qstr::n6);
 		// }
 		return;
 	}
@@ -253,7 +253,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 7.0f)
 	{
 		// stuffcmd(client, "7");
-		qc::stuffcmd(client, qstr::n7);
+		qc::stuffcmd (client, qstr::n7);
 		// }
 		return;
 	}
@@ -261,7 +261,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 8.0f)
 	{
 		// stuffcmd(client, "8");
-		qc::stuffcmd(client, qstr::n8);
+		qc::stuffcmd (client, qstr::n8);
 		// }
 		return;
 	}
@@ -269,7 +269,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 9.0f)
 	{
 		// stuffcmd(client, "9");
-		qc::stuffcmd(client, qstr::n9);
+		qc::stuffcmd (client, qstr::n9);
 	}
 	// }
 }
@@ -284,7 +284,7 @@ void stuffcmd_int (Ent client, float f, float numdigits)
 	if (f == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, qstr::n0);
+		qc::stuffcmd (client, qstr::n0);
 		// return;
 		return;
 	}
@@ -292,9 +292,9 @@ void stuffcmd_int (Ent client, float f, float numdigits)
 	if (f < 0.0f)
 	{
 		// stuffcmd(client, "-");
-		qc::stuffcmd(client, qstr::dash);
+		qc::stuffcmd (client, qstr::dash);
 		// f = fabs(f);
-		f = qbi::fabs(f);
+		f = qbi::fabs (f);
 	}
 	// if(numdigits <= 0){
 	if (numdigits <= 0.0f)
@@ -307,7 +307,8 @@ void stuffcmd_int (Ent client, float f, float numdigits)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(t0 >= 1.0f)) break;
+			if (!(t0 >= 1.0f))
+				break;
 			// tmp = tmp / 10;
 			t0 = t0 / 10.0f;
 			// numdigits = numdigits * 10;
@@ -319,12 +320,13 @@ void stuffcmd_int (Ent client, float f, float numdigits)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(numdigits > 1.0f)) break;
+		if (!(numdigits > 1.0f))
+			break;
 		// numdigits = numdigits / 10;
 		numdigits = numdigits / 10.0f;
 		// tmp = f / numdigits;
 		// stuffcmd_digit(client, tmp);
-		qc::stuffcmd_digit(client, f / numdigits);
+		qc::stuffcmd_digit (client, f / numdigits);
 	}
 	// }
 	// }
@@ -342,7 +344,7 @@ void stuffcmd_float (Ent client, float f)
 	if (f == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, qstr::n0);
+		qc::stuffcmd (client, qstr::n0);
 		// return;
 		return;
 	}
@@ -352,26 +354,26 @@ void stuffcmd_float (Ent client, float f)
 		// isNegative = TRUE;
 		isNegative = G->TRUE_;
 		// f = fabs(f);
-		f = qbi::fabs(f);
+		f = qbi::fabs (f);
 	}
 	// intpart = floor(f);
-	intpart = qbi::floor(f);
+	intpart = qbi::floor (f);
 	// if(isNegative)
 	if (isNegative != 0.0f)
 	{
 		// stuffcmd(client, "-");
-		qc::stuffcmd(client, qstr::dash);
+		qc::stuffcmd (client, qstr::dash);
 	}
 	// stuffcmd_int(client, intpart, 0);
-	qc::stuffcmd_int(client, intpart, 0.0f);
+	qc::stuffcmd_int (client, intpart, 0.0f);
 	// stuffcmd(client, ".");
-	qc::stuffcmd(client, qstr::dot);
+	qc::stuffcmd (client, qstr::dot);
 	// decpart = mod(f, 1);
-	decpart = qc::mod(f, 1.0f);
+	decpart = qc::mod (f, 1.0f);
 	// decpart = decpart * 10000;
 	decpart = decpart * 10000.0f;
 	// stuffcmd_int(client, decpart, 10000);
-	qc::stuffcmd_int(client, decpart, 10000.0f);
+	qc::stuffcmd_int (client, decpart, 10000.0f);
 	// }
 }
 
@@ -382,9 +384,9 @@ void dprint_digit (float f)
 	const FnFrame frame (fnum::dprint_digit);
 	float d;
 	// d = floor(f);
-	d = qbi::floor(f);
+	d = qbi::floor (f);
 	// d = mod(d, 10);
-	d = qc::mod(d, 10.0f);
+	d = qc::mod (d, 10.0f);
 	// if(d == 0)
 	if (d == 0.0f)
 	{
@@ -486,7 +488,7 @@ void dprint_int (float f, float numdigits)
 		// dprint("-");
 		bi::dprint (qstr::dash);
 		// f = fabs(f);
-		f = qbi::fabs(f);
+		f = qbi::fabs (f);
 	}
 	// if(numdigits <= 0){
 	if (numdigits <= 0.0f)
@@ -499,7 +501,8 @@ void dprint_int (float f, float numdigits)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(t0 >= 1.0f)) break;
+			if (!(t0 >= 1.0f))
+				break;
 			// tmp = tmp / 10;
 			t0 = t0 / 10.0f;
 			// numdigits = numdigits * 10;
@@ -511,12 +514,13 @@ void dprint_int (float f, float numdigits)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(numdigits > 1.0f)) break;
+		if (!(numdigits > 1.0f))
+			break;
 		// numdigits = numdigits / 10;
 		numdigits = numdigits / 10.0f;
 		// tmp = f / numdigits;
 		// dprint_digit(tmp);
-		qc::dprint_digit(f / numdigits);
+		qc::dprint_digit (f / numdigits);
 	}
 	// }
 	// }
@@ -544,10 +548,10 @@ void dprint_float (float f)
 		// isNegative = TRUE;
 		isNegative = G->TRUE_;
 		// f = fabs(f);
-		f = qbi::fabs(f);
+		f = qbi::fabs (f);
 	}
 	// intpart = floor(f);
-	intpart = qbi::floor(f);
+	intpart = qbi::floor (f);
 	// if(isNegative)
 	if (isNegative != 0.0f)
 	{
@@ -555,15 +559,15 @@ void dprint_float (float f)
 		bi::dprint (qstr::dash);
 	}
 	// dprint_int(intpart, 0);
-	qc::dprint_int(intpart, 0.0f);
+	qc::dprint_int (intpart, 0.0f);
 	// dprint(".");
 	bi::dprint (qstr::dot);
 	// decpart = mod(f, 1);
-	decpart = qc::mod(f, 1.0f);
+	decpart = qc::mod (f, 1.0f);
 	// decpart = decpart * 10000;
 	decpart = decpart * 10000.0f;
 	// dprint_int(decpart, 10000);
-	qc::dprint_int(decpart, 10000.0f);
+	qc::dprint_int (decpart, 10000.0f);
 	// }
 }
 
@@ -575,7 +579,7 @@ void dprint_str_f_str (Str s1, float f, Str s2)
 	// dprint(s1);
 	bi::dprint (s1);
 	// dprint_float(f);
-	qc::dprint_float(f);
+	qc::dprint_float (f);
 	// dprint(s2);
 	bi::dprint (s2);
 	// }
@@ -590,15 +594,15 @@ void dprint_str_v_str (Str s1, glm::vec3 v, Str s2)
 	// dprint("[");
 	game::dprint (s1, qstr::lb);
 	// dprint_float(v_x);
-	qc::dprint_float(v.x);
+	qc::dprint_float (v.x);
 	// dprint(", ");
 	bi::dprint (qstr::comma_space);
 	// dprint_float(v_y);
-	qc::dprint_float(v.y);
+	qc::dprint_float (v.y);
 	// dprint(", ");
 	bi::dprint (qstr::comma_space);
 	// dprint_float(v_z);
-	qc::dprint_float(v.z);
+	qc::dprint_float (v.z);
 	// dprint("]");
 	// dprint(s2);
 	game::dprint (qstr::rb, s2);
@@ -613,7 +617,7 @@ void SUB_CalcMoveRotate (Ent self, glm::vec3 tdest, float tspeed, glm::vec3 tang
 	float len, traveltime;
 	glm::vec3 vdestdelta, adestdelta, v0;
 	// if(!tspeed)
-	if (!QI(tspeed))
+	if (!QI (tspeed))
 	{
 		// objerror("No speed is defined!");
 		bi::objerror (qstr::no_speed_is_defined);
@@ -627,14 +631,14 @@ void SUB_CalcMoveRotate (Ent self, glm::vec3 tdest, float tspeed, glm::vec3 tang
 	// self.think = SUB_CalcMoveRotateDone;
 	self.set (&qfields::think, G->SUB_CalcMoveRotateDone);
 	// if(tdest == self.origin)
-	if (qveq(tdest, self->origin))
+	if (qveq (tdest, self->origin))
 	{
 		// self.velocity = '0 0 0';
-		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.angles = tangle;
 		self.set (&qfields::angles, tangle);
 		// self.avelocity = '0 0 0';
-		self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
@@ -675,14 +679,14 @@ void SUB_CalcMoveRotate (Ent self, glm::vec3 tdest, float tspeed, glm::vec3 tang
 	// vdestdelta = tdest - self.origin;
 	vdestdelta = tdest - self->origin;
 	// len = vlen(vdestdelta);
-	len = qbi::vlen(vdestdelta);
+	len = qbi::vlen (vdestdelta);
 	// traveltime = len / tspeed;
 	traveltime = len / tspeed;
 	// if(traveltime < 0.1)
 	if (traveltime < 0.100000001f)
 	{
 		// self.velocity = '0 0 0';
-		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
@@ -708,7 +712,7 @@ void SUB_CalcMoveRotateTime (Ent self, glm::vec3 tdest, float ttime, glm::vec3 t
 	float len;
 	glm::vec3 vdestdelta, adestdelta, v0;
 	// if(!ttime)
-	if (!QI(ttime))
+	if (!QI (ttime))
 	{
 		// objerror("No time is defined!");
 		bi::objerror (qstr::no_time_is_defined);
@@ -722,14 +726,14 @@ void SUB_CalcMoveRotateTime (Ent self, glm::vec3 tdest, float ttime, glm::vec3 t
 	// self.think = SUB_CalcMoveRotateDone;
 	self.set (&qfields::think, G->SUB_CalcMoveRotateDone);
 	// if(tdest == self.origin)
-	if (qveq(tdest, self->origin))
+	if (qveq (tdest, self->origin))
 	{
 		// self.velocity = '0 0 0';
-		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.angles = tangle;
 		self.set (&qfields::angles, tangle);
 		// self.avelocity = '0 0 0';
-		self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
@@ -770,7 +774,7 @@ void SUB_CalcMoveRotateTime (Ent self, glm::vec3 tdest, float ttime, glm::vec3 t
 	// vdestdelta = tdest - self.origin;
 	vdestdelta = tdest - self->origin;
 	// len = vlen(vdestdelta);
-	len = qbi::vlen(vdestdelta);
+	len = qbi::vlen (vdestdelta);
 	// travelspeed = len / ttime;
 	travelspeed = len / ttime;
 	// self.nextthink = time + ttime;
@@ -790,20 +794,20 @@ void SUB_CalcMoveRotateDone ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMoveRotateDone);
 	// setorigin(self, self.finaldest);
-	bi::setorigin (G->self, E(G->self)->finaldest);
+	bi::setorigin (G->self, E (G->self)->finaldest);
 	// self.velocity = '0 0 0';
-	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.angles = self.finalangle;
-	game::self ().set (&qfields::angles, E(G->self)->finalangle);
+	game::self ().set (&qfields::angles, E (G->self)->finalangle);
 	// self.avelocity = '0 0 0';
-	game::self ().set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
 	game::self ().set (&qfields::nextthink, -1.0f);
 	// if(self.think1)
-	if (E(G->self)->think1)
+	if (E (G->self)->think1)
 	{
 		// self.think1();
-		QCALLD(E(G->self)->think1);
+		QCALLD (E (G->self)->think1);
 	}
 	// }
 }
@@ -815,12 +819,12 @@ void SUB_CalcMoveSpline (Ent self, glm::vec3 tdest, glm::vec3 tangle, float ttim
 	const FnFrame frame (fnum::SUB_CalcMoveSpline);
 	glm::vec3 a;
 	// if(!cpOffset) cpOffset = 128;
-	if (!QI(cpOffset))
+	if (!QI (cpOffset))
 	{
 		cpOffset = 128.0f;
 	}
 	// if(!ttime)
-	if (!QI(ttime))
+	if (!QI (ttime))
 	{
 		// objerror("No time is defined!");
 		bi::objerror (qstr::no_time_is_defined);
@@ -860,7 +864,7 @@ void SUB_CalcMoveSpline (Ent self, glm::vec3 tdest, glm::vec3 tangle, float ttim
 	// self.think = SUB_CalcMoveSplineTick;
 	self.set (&qfields::think, G->SUB_CalcMoveSplineTick);
 	// SUB_CalcMoveSplineTick();
-	qc::SUB_CalcMoveSplineTick(self);
+	qc::SUB_CalcMoveSplineTick (self);
 	// }
 }
 
@@ -871,12 +875,12 @@ void SUB_CalcMoveSpline_norotate (Ent self, glm::vec3 tdest, glm::vec3 tangle, f
 	const FnFrame frame (fnum::SUB_CalcMoveSpline_norotate);
 	glm::vec3 a;
 	// if(!cpOffset) cpOffset = 128;
-	if (!QI(cpOffset))
+	if (!QI (cpOffset))
 	{
 		cpOffset = 128.0f;
 	}
 	// if(!ttime)
-	if (!QI(ttime))
+	if (!QI (ttime))
 	{
 		// objerror("No time is defined!");
 		bi::objerror (qstr::no_time_is_defined);
@@ -914,7 +918,7 @@ void SUB_CalcMoveSpline_norotate (Ent self, glm::vec3 tdest, glm::vec3 tangle, f
 	// self.think = SUB_CalcMoveSplineTick_norotate;
 	self.set (&qfields::think, G->SUB_CalcMoveSplineTick_norotate);
 	// SUB_CalcMoveSplineTick_norotate();
-	qc::SUB_CalcMoveSplineTick_norotate(self);
+	qc::SUB_CalcMoveSplineTick_norotate (self);
 	// }
 }
 
@@ -930,11 +934,11 @@ void SUB_CalcMoveSplineTick (Ent self)
 	if (self->currentTick < self->numTicks)
 	{
 		// nextOrigin = InterpolatePoint();
-		nextOrigin = qc::InterpolatePoint(self);
+		nextOrigin = qc::InterpolatePoint (self);
 		// nextAngle = InterpolateAngle();
-		nextAngle = qc::InterpolateAngle(self);
+		nextAngle = qc::InterpolateAngle (self);
 		// SUB_CalcMoveRotateTime(nextOrigin, 0.1, nextAngle, SUB_CalcMoveSplineTick);
-		qc::SUB_CalcMoveRotateTime(self, nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineTick);
+		qc::SUB_CalcMoveRotateTime (self, nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineTick);
 		// }
 		return;
 	}
@@ -943,7 +947,7 @@ void SUB_CalcMoveSplineTick (Ent self)
 	// nextAngle = self.s_finalangle;
 	nextAngle = self->s_finalangle;
 	// SUB_CalcMoveRotateTime(nextOrigin, 0.1, nextAngle, SUB_CalcMoveSplineDone);
-	qc::SUB_CalcMoveRotateTime(self, nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineDone);
+	qc::SUB_CalcMoveRotateTime (self, nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineDone);
 	// }
 }
 
@@ -959,16 +963,16 @@ void SUB_CalcMoveSplineTick_norotate (Ent self)
 	if (self->currentTick < self->numTicks)
 	{
 		// nextOrigin = InterpolatePoint();
-		nextOrigin = qc::InterpolatePoint(self);
+		nextOrigin = qc::InterpolatePoint (self);
 		// SUB_CalcMove_time(nextOrigin, 0.1, SUB_CalcMoveSplineTick_norotate);
-		qc::SUB_CalcMove_time(self, nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineTick_norotate);
+		qc::SUB_CalcMove_time (self, nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineTick_norotate);
 		// }
 		return;
 	}
 	// nextOrigin = self.s_p3;
 	nextOrigin = self->s_p3;
 	// SUB_CalcMove_time(nextOrigin, 0.1, SUB_CalcMoveSplineDone_norotate);
-	qc::SUB_CalcMove_time(self, nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineDone_norotate);
+	qc::SUB_CalcMove_time (self, nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineDone_norotate);
 	// }
 }
 
@@ -979,24 +983,24 @@ void SUB_CalcMoveSplineDone ()
 	const FnFrame frame (fnum::SUB_CalcMoveSplineDone);
 	int doIt;
 	// setorigin(self, self.s_p3);
-	bi::setorigin (G->self, E(G->self)->s_p3);
+	bi::setorigin (G->self, E (G->self)->s_p3);
 	// self.velocity = '0 0 0';
-	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.angles = self.s_finalangle;
-	game::self ().set (&qfields::angles, E(G->self)->s_finalangle);
+	game::self ().set (&qfields::angles, E (G->self)->s_finalangle);
 	// self.avelocity = '0 0 0';
-	game::self ().set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
 	game::self ().set (&qfields::nextthink, -1.0f);
 	// if(self.think2){
-	if (E(G->self)->think2)
+	if (E (G->self)->think2)
 	{
 		// doIt = self.think2;
-		doIt = E(G->self)->think2.num ();
+		doIt = E (G->self)->think2.num ();
 		// self.think2 = SUB_Null;
 		game::self ().set (&qfields::think2, G->SUB_Null);
 		// doIt();
-		QCALLD(doIt);
+		QCALLD (doIt);
 	}
 	// }
 }
@@ -1008,22 +1012,22 @@ void SUB_CalcMoveSplineDone_norotate ()
 	const FnFrame frame (fnum::SUB_CalcMoveSplineDone_norotate);
 	int doIt;
 	// setorigin(self, self.s_p3);
-	bi::setorigin (G->self, E(G->self)->s_p3);
+	bi::setorigin (G->self, E (G->self)->s_p3);
 	// self.velocity = '0 0 0';
-	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.oldorigin = self.s_finalangle;
-	game::self ().set (&qfields::oldorigin, E(G->self)->s_finalangle);
+	game::self ().set (&qfields::oldorigin, E (G->self)->s_finalangle);
 	// self.nextthink = -1;
 	game::self ().set (&qfields::nextthink, -1.0f);
 	// if(self.think2){
-	if (E(G->self)->think2)
+	if (E (G->self)->think2)
 	{
 		// doIt = self.think2;
-		doIt = E(G->self)->think2.num ();
+		doIt = E (G->self)->think2.num ();
 		// self.think2 = SUB_Null;
 		game::self ().set (&qfields::think2, G->SUB_Null);
 		// doIt();
-		QCALLD(doIt);
+		QCALLD (doIt);
 	}
 	// }
 }
@@ -1074,18 +1078,18 @@ glm::vec3 InterpolatePoint (Ent self)
 	t = 1.0f - (self->currentTick / self->numTicks);
 	// ret = self.s_p0 * B1(t);
 	v0 = self->s_p0;
-	ret = v0 * qc::B1_(t);
+	ret = v0 * qc::B1_ (t);
 	// ret = ret + self.s_p1 * B2(t);
 	v0 = self->s_p1;
-	v0 = v0 * qc::B2_(t);
+	v0 = v0 * qc::B2_ (t);
 	ret = ret + v0;
 	// ret = ret + self.s_p2 * B3(t);
 	v0 = self->s_p2;
-	v0 = v0 * qc::B3_(t);
+	v0 = v0 * qc::B3_ (t);
 	ret = ret + v0;
 	// ret = ret + self.s_p3 * B4(t);
 	v0 = self->s_p3;
-	v0 = v0 * qc::B4_(t);
+	v0 = v0 * qc::B4_ (t);
 	ret = ret + v0;
 	// return ret;
 	return ret;
@@ -1113,7 +1117,7 @@ glm::vec3 InterpolateAngle (Ent self)
 	// vector DE; DE = (B + (BC * t)) - (A + (AB * t));
 	DE_ = (B_ + (BC_ * t)) - (A_ + (AB_ * t));
 	// DE = normalize(DE);
-	DE_ = qbi::normalize(DE_);
+	DE_ = qbi::normalize (DE_);
 	// DE = vectoangles(DE);
 	DE_ = bi::vectoangles (DE_);
 	// DE = DE + self.angle_ofs;
@@ -1131,19 +1135,19 @@ void SUB_DoLater_think ()
 	// oself = self;
 	oself = G->self.ofs ();
 	// self = self.enemy;
-	G->self = E(G->self)->enemy;
+	G->self = E (G->self)->enemy;
 	// oactivator = activator;
 	oactivator = G->activator.ofs ();
 	// activator = oself.movetarget;
-	G->activator = E(oself)->movetarget;
+	G->activator = E (oself)->movetarget;
 	// oself.think1(); //this looks confusing because it looks like we're calling a method on the tmp entity,
-	QCALLD(E(oself)->think1);
+	QCALLD (E (oself)->think1);
 	// self = oself;
 	G->self = Ent (oself);
 	// activator = oactivator;
 	G->activator = Ent (oactivator);
 	// SUB_Remove();
-	qc::SUB_Remove(game::self ());
+	qc::SUB_Remove (game::self ());
 	// }
 }
 
@@ -1157,7 +1161,7 @@ void SUB_DoLater (game::Fn func, float later)
 	if (later <= 0.0f)
 	{
 		// func();
-		QCALLD(func);
+		QCALLD (func);
 		// return;
 		return;
 	}
@@ -1185,9 +1189,9 @@ void SUB_DoLaterSelf_think ()
 	// oactivator = activator;
 	oactivator = G->activator.ofs ();
 	// activator = self.movetarget;
-	G->activator = E(G->self)->movetarget;
+	G->activator = E (G->self)->movetarget;
 	// self.think1();
-	QCALLD(E(G->self)->think1);
+	QCALLD (E (G->self)->think1);
 	// activator = oactivator;
 	G->activator = Ent (oactivator);
 	// }
@@ -1202,7 +1206,7 @@ void SUB_DoLaterSelf (game::Fn func, float later)
 	if (later <= 0.0f)
 	{
 		// func();
-		QCALLD(func);
+		QCALLD (func);
 		// return;
 		return;
 	}
@@ -1223,7 +1227,7 @@ float sin_tbl (float v)
 	const FnFrame frame (fnum::sin_tbl);
 	float r;
 	// v = mod(v, 20);
-	v = qc::mod(v, 20.0f);
+	v = qc::mod (v, 20.0f);
 	// if(v <=    1) r =  0;
 	if (v <= 1.0f)
 	{
@@ -1376,13 +1380,13 @@ float sin_interpolate (float v)
 	const FnFrame frame (fnum::sin_interpolate);
 	float y1, y2, frac;
 	// y1 = sin_tbl(v);
-	y1 = qc::sin_tbl(v);
+	y1 = qc::sin_tbl (v);
 	// y2 = sin_tbl(v+1);
-	y2 = qc::sin_tbl(v + 1.0f);
+	y2 = qc::sin_tbl (v + 1.0f);
 	// frac = mod(v, 1);
-	frac = qc::mod(v, 1.0f);
+	frac = qc::mod (v, 1.0f);
 	// return tween_f (y1, y2, frac);
-	return qc::tween_f(y1, y2, frac);
+	return qc::tween_f (y1, y2, frac);
 }
 } // namespace qc
 
@@ -1391,203 +1395,214 @@ namespace qct
 {
 void mod ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::mod (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::mod (F (OFS_PARM0), F (OFS_PARM1));
 }
 void modvec ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::modvec (QV(OFS_PARM0), F(OFS_PARM1));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::modvec (QV (OFS_PARM0), F (OFS_PARM1));
+	QSETV (OFS_RETURN, r);
 }
 void tween_f ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::tween_f (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::tween_f (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
 }
 void tween_v ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::tween_v (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::tween_v (QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2));
+	QSETV (OFS_RETURN, r);
 }
 void tween_f_sq ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::tween_f_sq (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::tween_f_sq (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
 }
 void tween_v_sq ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::tween_v_sq (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::tween_v_sq (QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2));
+	QSETV (OFS_RETURN, r);
 }
 void stuffcmd_digit ()
 {
-	float *const qg = qcvm->globals;
-	qc::stuffcmd_digit (Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::stuffcmd_digit (Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void stuffcmd_int ()
 {
-	float *const qg = qcvm->globals;
-	qc::stuffcmd_int (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::stuffcmd_int (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void stuffcmd_float ()
 {
-	float *const qg = qcvm->globals;
-	qc::stuffcmd_float (Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::stuffcmd_float (Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void dprint_digit ()
 {
-	float *const qg = qcvm->globals;
-	qc::dprint_digit (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::dprint_digit (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void dprint_int ()
 {
-	float *const qg = qcvm->globals;
-	qc::dprint_int (F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::dprint_int (F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void dprint_float ()
 {
-	float *const qg = qcvm->globals;
-	qc::dprint_float (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::dprint_float (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void dprint_str_f_str ()
 {
-	float *const qg = qcvm->globals;
-	qc::dprint_str_f_str (Str (I(OFS_PARM0)), F(OFS_PARM1), Str (I(OFS_PARM2)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::dprint_str_f_str (Str (I (OFS_PARM0)), F (OFS_PARM1), Str (I (OFS_PARM2)));
+	QCPP_DONEG ();
 }
 void dprint_str_v_str ()
 {
-	float *const qg = qcvm->globals;
-	qc::dprint_str_v_str (Str (I(OFS_PARM0)), QV(OFS_PARM1), Str (I(OFS_PARM2)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::dprint_str_v_str (Str (I (OFS_PARM0)), QV (OFS_PARM1), Str (I (OFS_PARM2)));
+	QCPP_DONEG ();
 }
 void SUB_CalcMoveRotate ()
 {
-	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveRotate (game::self (), QV(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), game::Fn (I(OFS_PARM3)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SUB_CalcMoveRotate (game::self (), QV (OFS_PARM0), F (OFS_PARM1), QV (OFS_PARM2), game::Fn (I (OFS_PARM3)));
+	QCPP_DONEG ();
 }
 void SUB_CalcMoveRotateTime ()
 {
-	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveRotateTime (game::self (), QV(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), game::Fn (I(OFS_PARM3)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SUB_CalcMoveRotateTime (game::self (), QV (OFS_PARM0), F (OFS_PARM1), QV (OFS_PARM2), game::Fn (I (OFS_PARM3)));
+	QCPP_DONEG ();
 }
 void SUB_CalcMoveRotateDone ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SUB_CalcMoveRotateDone ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void SUB_CalcMoveSpline ()
 {
-	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveSpline (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), QV(OFS_PARM4), game::Fn (I(OFS_PARM5)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SUB_CalcMoveSpline (game::self (),
+	                        QV (OFS_PARM0),
+	                        QV (OFS_PARM1),
+	                        F (OFS_PARM2),
+	                        F (OFS_PARM3),
+	                        QV (OFS_PARM4),
+	                        game::Fn (I (OFS_PARM5)));
+	QCPP_DONEG ();
 }
 void SUB_CalcMoveSpline_norotate ()
 {
-	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveSpline_norotate (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), game::Fn (I(OFS_PARM4)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SUB_CalcMoveSpline_norotate (game::self (),
+	                                 QV (OFS_PARM0),
+	                                 QV (OFS_PARM1),
+	                                 F (OFS_PARM2),
+	                                 F (OFS_PARM3),
+	                                 game::Fn (I (OFS_PARM4)));
+	QCPP_DONEG ();
 }
 void SUB_CalcMoveSplineTick ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SUB_CalcMoveSplineTick (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void SUB_CalcMoveSplineTick_norotate ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SUB_CalcMoveSplineTick_norotate (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void SUB_CalcMoveSplineDone ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SUB_CalcMoveSplineDone ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void SUB_CalcMoveSplineDone_norotate ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SUB_CalcMoveSplineDone_norotate ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void B1_ ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::B1_ (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::B1_ (F (OFS_PARM0));
 }
 void B2_ ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::B2_ (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::B2_ (F (OFS_PARM0));
 }
 void B3_ ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::B3_ (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::B3_ (F (OFS_PARM0));
 }
 void B4_ ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::B4_ (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::B4_ (F (OFS_PARM0));
 }
 void InterpolatePoint ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	const glm::vec3 r = qc::InterpolatePoint (game::self ());
-	QSETV(OFS_RETURN, r);
+	QSETV (OFS_RETURN, r);
 }
 void InterpolateAngle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	const glm::vec3 r = qc::InterpolateAngle (game::self ());
-	QSETV(OFS_RETURN, r);
+	QSETV (OFS_RETURN, r);
 }
 void SUB_DoLater_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SUB_DoLater_think ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void SUB_DoLater ()
 {
-	float *const qg = qcvm->globals;
-	qc::SUB_DoLater (game::Fn (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SUB_DoLater (game::Fn (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void SUB_DoLaterSelf_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SUB_DoLaterSelf_think ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void SUB_DoLaterSelf ()
 {
-	float *const qg = qcvm->globals;
-	qc::SUB_DoLaterSelf (game::Fn (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SUB_DoLaterSelf (game::Fn (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void sin_tbl ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::sin_tbl (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::sin_tbl (F (OFS_PARM0));
 }
 void sin_interpolate ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::sin_interpolate (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::sin_interpolate (F (OFS_PARM0));
 }
 } // namespace qct

@@ -80,8 +80,8 @@ constexpr game::StrImm secret5 {55749}; // "secret5"
 constexpr game::StrImm secret6 {55750}; // "secret6"
 constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -95,77 +95,77 @@ float MG3_UpgradeFlag ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_UpgradeFlag);
 	// if(mapname == "map1") return 1;
-	if (QCPP_SEQ(G->mapname, qstr::map1))
+	if (QCPP_SEQ (G->mapname, qstr::map1))
 	{
 		return 1.0f;
 	}
 	// if(mapname == "map2") return 2;
-	if (QCPP_SEQ(G->mapname, qstr::map2))
+	if (QCPP_SEQ (G->mapname, qstr::map2))
 	{
 		return 2.0f;
 	}
 	// if(mapname == "map2b") return 8192;
-	if (QCPP_SEQ(G->mapname, qstr::map2b))
+	if (QCPP_SEQ (G->mapname, qstr::map2b))
 	{
 		return 8192.0f;
 	}
 	// if(mapname == "map3") return 4;
-	if (QCPP_SEQ(G->mapname, qstr::map3))
+	if (QCPP_SEQ (G->mapname, qstr::map3))
 	{
 		return 4.0f;
 	}
 	// if(mapname == "map4") return 8;
-	if (QCPP_SEQ(G->mapname, qstr::map4))
+	if (QCPP_SEQ (G->mapname, qstr::map4))
 	{
 		return 8.0f;
 	}
 	// if(mapname == "map5") return 16;
-	if (QCPP_SEQ(G->mapname, qstr::map5))
+	if (QCPP_SEQ (G->mapname, qstr::map5))
 	{
 		return 16.0f;
 	}
 	// if(mapname == "map6") return 32;
-	if (QCPP_SEQ(G->mapname, qstr::map6))
+	if (QCPP_SEQ (G->mapname, qstr::map6))
 	{
 		return 32.0f;
 	}
 	// if(mapname == "map7") return 64;
-	if (QCPP_SEQ(G->mapname, qstr::map7))
+	if (QCPP_SEQ (G->mapname, qstr::map7))
 	{
 		return 64.0f;
 	}
 	// if(mapname == "map8") return 128;
-	if (QCPP_SEQ(G->mapname, qstr::map8))
+	if (QCPP_SEQ (G->mapname, qstr::map8))
 	{
 		return 128.0f;
 	}
 	// if(mapname == "secret1") return 256;
-	if (QCPP_SEQ(G->mapname, qstr::secret1))
+	if (QCPP_SEQ (G->mapname, qstr::secret1))
 	{
 		return 256.0f;
 	}
 	// if(mapname == "secret2") return 512;
-	if (QCPP_SEQ(G->mapname, qstr::secret2))
+	if (QCPP_SEQ (G->mapname, qstr::secret2))
 	{
 		return 512.0f;
 	}
 	// if(mapname == "secret3") return 1024;
-	if (QCPP_SEQ(G->mapname, qstr::secret3))
+	if (QCPP_SEQ (G->mapname, qstr::secret3))
 	{
 		return 1024.0f;
 	}
 	// if(mapname == "secret4") return 2048;
-	if (QCPP_SEQ(G->mapname, qstr::secret4))
+	if (QCPP_SEQ (G->mapname, qstr::secret4))
 	{
 		return 2048.0f;
 	}
 	// if(mapname == "secret5") return 4096;
-	if (QCPP_SEQ(G->mapname, qstr::secret5))
+	if (QCPP_SEQ (G->mapname, qstr::secret5))
 	{
 		return 4096.0f;
 	}
 	// if(mapname == "secret6") return 16384;
-	if (QCPP_SEQ(G->mapname, qstr::secret6))
+	if (QCPP_SEQ (G->mapname, qstr::secret6))
 	{
 		return 16384.0f;
 	}
@@ -186,17 +186,17 @@ float MG3_ApplyUpgrade (float kind, Ent client)
 	if (kind == G->cVR_OffHand)
 	{
 		// client.max_health = VR_MaxHealth(client);
-		client.set (&qfields::max_health, qc::VR_MaxHealth(client));
+		client.set (&qfields::max_health, qc::VR_MaxHealth (client));
 		// entity oo = other; other = client; T_Heal(client, client.max_health, FALSE); other = oo;
 		oo = G->other.ofs ();
 		G->other = client;
-		qc::T_Heal(client, E(client)->max_health, G->cVR_OffHand);
+		qc::T_Heal (client, E (client)->max_health, G->cVR_OffHand);
 		G->other = Ent (oo);
 		// return client.max_health;
-		return E(client)->max_health;
+		return E (client)->max_health;
 	}
 	// float cap = VR_MaxAmmo(client, kind);
-	cap = qc::VR_MaxAmmo(client, kind);
+	cap = qc::VR_MaxAmmo (client, kind);
 	// if(kind == AID_SHELLS) client.ammo_shells = cap;
 	if (kind == G->TRUE_)
 	{
@@ -232,74 +232,77 @@ void MG3_UpgradeTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_UpgradeTouch);
-	float t1 = F(80529); // (read before written on a path: the VM's slot)
+	float t1 = F (80529); // (read before written on a path: the VM's slot)
 	float mask, newmax;
 	int os, oo, t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
-	t0 = QI(QCPP_SNE(E(G->other)->classname, qstr::player));
+	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
 	if (!t0)
 	{
-		t1 = E(G->other)->health <= 0.0f;
+		t1 = E (G->other)->health <= 0.0f;
 	}
-	t0 = QI(QF(t0) || t1);
+	t0 = QI (QF (t0) || t1);
 	if (!t0)
 	{
-		t1 = QCPP_SEQ(E(G->self)->model, G->string_null);
+		t1 = QCPP_SEQ (E (G->self)->model, G->string_null);
 	}
-	if (QF(t0) || t1)
+	if (QF (t0) || t1)
 	{
 		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire; one already had is used up too)
 	G->item_taken = G->TRUE_;
 	// float mask = MG3_UpgradeMask(self.MG3_upgrade_kind);
-	mask = qc::MG3_UpgradeMask(E(G->self)->MG3_upgrade_kind);
+	mask = qc::MG3_UpgradeMask (E (G->self)->MG3_upgrade_kind);
 	// if(mask & self.upgrade_flag) {
-	if ((float)((int)mask & (int)E(G->self)->upgrade_flag) != 0.0f)
+	if ((float)((int)mask & (int)E (G->self)->upgrade_flag) != 0.0f)
 	{
 		// if(other.ishuman) MG3_sprint_args(other, "$mg3_qc_upgrade_fail", self.netname);
-		if (E(G->other)->ishuman != 0.0f)
+		if (E (G->other)->ishuman != 0.0f)
 		{
-			bi::MG3_sprint_args (G->other, qstr::mg3_qc_upgrade_fail.id (), E(G->self)->netname.bits ());
+			bi::MG3_sprint_args (G->other, qstr::mg3_qc_upgrade_fail.id (), E (G->self)->netname.bits ());
 		}
 		// } else {
 		// MG3_SetUpgradeMask(self.MG3_upgrade_kind, mask | self.upgrade_flag);
 	}
 	else
 	{
-		qc::MG3_SetUpgradeMask(E(G->self)->MG3_upgrade_kind, (float)((int)mask | (int)E(G->self)->upgrade_flag));
+		qc::MG3_SetUpgradeMask (E (G->self)->MG3_upgrade_kind, (float)((int)mask | (int)E (G->self)->upgrade_flag));
 		// float newmax = MG3_ApplyUpgrade(self.MG3_upgrade_kind, other);
-		newmax = qc::MG3_ApplyUpgrade(E(G->self)->MG3_upgrade_kind, G->other);
+		newmax = qc::MG3_ApplyUpgrade (E (G->self)->MG3_upgrade_kind, G->other);
 		// if(!MG3_Campaign()) { if(other.ishuman) sprint(other, sprintf("Ammo backpack: filled to %s\n", ftos(newmax))); }
-		t0 = QI(qc::MG3_Campaign());
+		t0 = QI (qc::MG3_Campaign ());
 		if (!t0)
 		{
-			if (E(G->other)->ishuman != 0.0f)
+			if (E (G->other)->ishuman != 0.0f)
 			{
 				bi::sprintf (qstr::ammo_backpack_filled_to_s_nl, bi::ftos (newmax).bits ());
-				qc::sprint(G->other, Str (QI(F(OFS_RETURN))));
+				qc::sprint (G->other, Str (QI (F (OFS_RETURN))));
 			}
 			// else if(other.ishuman) MG3_sprint_args(other, "$mg3_qc_upgrade_success", self.netname, ftos(newmax));
 		}
-		else if (E(G->other)->ishuman != 0.0f)
+		else if (E (G->other)->ishuman != 0.0f)
 		{
-			bi::MG3_sprint_args (G->other, qstr::mg3_qc_upgrade_success.id (), E(G->self)->netname.bits (), bi::ftos (newmax).bits ());
+			bi::MG3_sprint_args (G->other,
+			                     qstr::mg3_qc_upgrade_success.id (),
+			                     E (G->self)->netname.bits (),
+			                     bi::ftos (newmax).bits ());
 		}
 		// VRItemPickupHaptic(other);
 	}
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic (G->other);
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
 	oo = G->other.ofs ();
 	// bound_other_ammo();
-	qc::bound_other_ammo();
+	qc::bound_other_ammo ();
 	// self = other; W_SetCurrentAmmo(); self = os; other = oo;
 	G->self = G->other;
-	qc::W_SetCurrentAmmo(game::self ());
+	qc::W_SetCurrentAmmo (game::self ());
 	G->self = Ent (os);
 	G->other = Ent (oo);
 	// self.model = string_null;
@@ -317,23 +320,23 @@ void MG3_UpgradeStart (Ent self)
 	float t0;
 	// if(!VR_Player()) { self.nextthink = time + 0.1; return; }
 	t0 = bi::find (G->world, fld::classname, qstr::player).bits ();
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		return;
 	}
 	// if(MG3_UpgradeMask(self.MG3_upgrade_kind) & self.upgrade_flag) self.alpha = 0.6;
-	F(OFS_RETURN) = qc::MG3_UpgradeMask(self->MG3_upgrade_kind);
-	if ((float)((int)F(OFS_RETURN) & (int)self->upgrade_flag) != 0.0f)
+	F (OFS_RETURN) = qc::MG3_UpgradeMask (self->MG3_upgrade_kind);
+	if ((float)((int)F (OFS_RETURN) & (int)self->upgrade_flag) != 0.0f)
 	{
 		self.set (&qfields::alpha, 0.600000024f);
 	}
 	// self.handtouch = MG3_UpgradeTouch;
 	self.set (&qfields::handtouch, G->MG3_UpgradeTouch);
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -344,12 +347,12 @@ void MG3_UpgradeSpawn (Ent self, float kind, Str mdl, Str owned, Str snd, Str na
 	const FnFrame frame (fnum::MG3_UpgradeSpawn);
 	float t0, t1;
 	// if(!MG3_Campaign())
-	t0 = qc::MG3_Campaign();
-	if (!QI(t0))
+	t0 = qc::MG3_Campaign ();
+	if (!QI (t0))
 	{
 		// if(!vr_spawn_live || owned == "" || !VR_Has(owned)) { remove(self); return; }
-		t1 = QCPP_SEQ(owned, qstr::empty);
-		if (((!G->vr_spawn_live) || t1) || !qc::VR_Has(owned))
+		t1 = QCPP_SEQ (owned, qstr::empty);
+		if (((!G->vr_spawn_live) || t1) || !qc::VR_Has (owned))
 		{
 			bi::remove (self);
 			return;
@@ -362,14 +365,15 @@ void MG3_UpgradeSpawn (Ent self, float kind, Str mdl, Str owned, Str snd, Str na
 	// precache_sound(snd);
 	bi::precache_sound (snd);
 	// if(!self.upgrade_flag) self.upgrade_flag = MG3_UpgradeFlag();
-	if (!QI(self->upgrade_flag))
+	if (!QI (self->upgrade_flag))
 	{
-		self.set (&qfields::upgrade_flag, qc::MG3_UpgradeFlag());
+		self.set (&qfields::upgrade_flag, qc::MG3_UpgradeFlag ());
 		// else dprint(sprintf("%s using overridden upgrade flag %g at %v\n", self.classname, self.upgrade_flag, self.origin));
 	}
 	else
 	{
-		bi::dprint (bi::sprintf (qstr::s_using_overridden_upgrade_flag_g, self->classname.bits (), self->upgrade_flag, self->origin));
+		bi::dprint (
+		    bi::sprintf (qstr::s_using_overridden_upgrade_flag_g, self->classname.bits (), self->upgrade_flag, self->origin));
 		// self.MG3_upgrade_kind = kind;
 	}
 	self.set (&qfields::MG3_upgrade_kind, kind);
@@ -382,13 +386,13 @@ void MG3_UpgradeSpawn (Ent self, float kind, Str mdl, Str owned, Str snd, Str na
 	// if(kind == MG3_UPGRADE_HEALTH) { self.origin_z += 8; setsize(self, '-16 -16 -8', '16 16 48'); }
 	if (kind == G->cVR_OffHand)
 	{
-		QSETF(self, fld::origin_z, 155473, self->origin.z + 8.0f);
-		bi::setsize (self, glm::vec3(-16.0f, -16.0f, -8.0f), glm::vec3(16.0f, 16.0f, 48.0f));
+		QSETF (self, fld::origin_z, 155473, self->origin.z + 8.0f);
+		bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -8.0f), glm::vec3 (16.0f, 16.0f, 48.0f));
 		// else setsize(self, '-16 -16 0', '16 16 56');
 	}
 	else
 	{
-		bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+		bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 		// self.think = MG3_UpgradeStart;
 	}
 	self.set (&qfields::think, G->MG3_UpgradeStart);
@@ -406,7 +410,12 @@ void item_upgrade_health (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_health);
 	// void() item_upgrade_health = { MG3_UpgradeSpawn(MG3_UPGRADE_HEALTH, "progs/item_h_player.mdl", "", "player/tornoff2.wav", "$mg3_qc_upgrade_health"); };
-	qc::MG3_UpgradeSpawn (self, G->cVR_OffHand, qstr::progs_item_h_player_mdl, qstr::empty, qstr::player_tornoff2_wav, qstr::mg3_qc_upgrade_health);
+	qc::MG3_UpgradeSpawn (self,
+	                      G->cVR_OffHand,
+	                      qstr::progs_item_h_player_mdl,
+	                      qstr::empty,
+	                      qstr::player_tornoff2_wav,
+	                      qstr::mg3_qc_upgrade_health);
 }
 
 /*QUAKED item_upgrade_shells (0 .5 .8) (0 0 0) (32 32 32)
@@ -418,7 +427,12 @@ void item_upgrade_shells (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_shells);
 	// void() item_upgrade_shells = { MG3_UpgradeSpawn(AID_SHELLS, "progs/backpackshells.mdl", "owned/mg3/progs/backpackshells.mdl", "weapons/lock4.wav", "$mg3_qc_upgr
-	qc::MG3_UpgradeSpawn (self, G->TRUE_, qstr::progs_backpackshells_mdl, qstr::owned_mg3_progs_backpackshells_mdl, qstr::weapons_lock4_wav, qstr::mg3_qc_upgrade_shell);
+	qc::MG3_UpgradeSpawn (self,
+	                      G->TRUE_,
+	                      qstr::progs_backpackshells_mdl,
+	                      qstr::owned_mg3_progs_backpackshells_mdl,
+	                      qstr::weapons_lock4_wav,
+	                      qstr::mg3_qc_upgrade_shell);
 }
 
 /*QUAKED item_upgrade_nails (0 .5 .8) (0 0 0) (32 32 32)
@@ -430,7 +444,12 @@ void item_upgrade_nails (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_nails);
 	// void() item_upgrade_nails = { MG3_UpgradeSpawn(AID_NAILS, "progs/backpacknails.mdl", "owned/mg3/progs/backpacknails.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
-	qc::MG3_UpgradeSpawn (self, G->VR_ATT_DAGGER_, qstr::progs_backpacknails_mdl, qstr::owned_mg3_progs_backpacknails_mdl, qstr::weapons_lock4_wav, qstr::mg3_qc_upgrade_nail);
+	qc::MG3_UpgradeSpawn (self,
+	                      G->VR_ATT_DAGGER_,
+	                      qstr::progs_backpacknails_mdl,
+	                      qstr::owned_mg3_progs_backpacknails_mdl,
+	                      qstr::weapons_lock4_wav,
+	                      qstr::mg3_qc_upgrade_nail);
 }
 
 /*QUAKED item_upgrade_rockets (0 .5 .8) (0 0 0) (32 32 32)
@@ -442,7 +461,12 @@ void item_upgrade_rockets (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_rockets);
 	// void() item_upgrade_rockets = { MG3_UpgradeSpawn(AID_ROCKETS, "progs/backpacker.mdl", "owned/mg3/progs/backpacker.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_ro
-	qc::MG3_UpgradeSpawn (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::progs_backpacker_mdl, qstr::owned_mg3_progs_backpacker_mdl, qstr::weapons_lock4_wav, qstr::mg3_qc_upgrade_rocket);
+	qc::MG3_UpgradeSpawn (self,
+	                      G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+	                      qstr::progs_backpacker_mdl,
+	                      qstr::owned_mg3_progs_backpacker_mdl,
+	                      qstr::weapons_lock4_wav,
+	                      qstr::mg3_qc_upgrade_rocket);
 }
 
 /*QUAKED item_upgrade_cells (0 .5 .8) (0 0 0) (32 32 32)
@@ -454,7 +478,12 @@ void item_upgrade_cells (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_cells);
 	// void() item_upgrade_cells = { MG3_UpgradeSpawn(AID_CELLS, "progs/backpackcells.mdl", "owned/mg3/progs/backpackcells.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
-	qc::MG3_UpgradeSpawn (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::progs_backpackcells_mdl, qstr::owned_mg3_progs_backpackcells_mdl, qstr::weapons_lock4_wav, qstr::mg3_qc_upgrade_cell);
+	qc::MG3_UpgradeSpawn (self,
+	                      G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+	                      qstr::progs_backpackcells_mdl,
+	                      qstr::owned_mg3_progs_backpackcells_mdl,
+	                      qstr::weapons_lock4_wav,
+	                      qstr::mg3_qc_upgrade_cell);
 }
 } // namespace qc
 
@@ -463,60 +492,65 @@ namespace qct
 {
 void MG3_UpgradeFlag ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_UpgradeFlag ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_UpgradeFlag ();
 }
 void MG3_ApplyUpgrade ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_ApplyUpgrade (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_ApplyUpgrade (F (OFS_PARM0), Ent (I (OFS_PARM1)));
 }
 void MG3_UpgradeTouch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG3_UpgradeTouch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG3_UpgradeStart ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG3_UpgradeStart (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG3_UpgradeSpawn ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG3_UpgradeSpawn (game::self (), F(OFS_PARM0), Str (I(OFS_PARM1)), Str (I(OFS_PARM2)), Str (I(OFS_PARM3)), Str (I(OFS_PARM4)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG3_UpgradeSpawn (game::self (),
+	                      F (OFS_PARM0),
+	                      Str (I (OFS_PARM1)),
+	                      Str (I (OFS_PARM2)),
+	                      Str (I (OFS_PARM3)),
+	                      Str (I (OFS_PARM4)));
+	QCPP_DONEG ();
 }
 void item_upgrade_health ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_upgrade_health (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_upgrade_shells ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_upgrade_shells (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_upgrade_nails ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_upgrade_nails (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_upgrade_rockets ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_upgrade_rockets (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_upgrade_cells ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_upgrade_cells (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

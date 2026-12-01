@@ -70,7 +70,7 @@ float ragdollpace (Ent e, float stagger, float rise)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ragdollpace);
-	return bi::ragdollstagger (e, glm::vec3(0.0f, 0.0f, 0.0f), stagger, rise, 0.0f, 0.0f, 4.0f);
+	return bi::ragdollstagger (e, glm::vec3 (0.0f, 0.0f, 0.0f), stagger, rise, 0.0f, 0.0f, 4.0f);
 }
 } // namespace qc
 
@@ -79,27 +79,45 @@ namespace qct
 {
 void ragdolltug ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ragdolltug (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ragdolltug (Ent (I (OFS_PARM0)),
+	                                 Ent (I (OFS_PARM1)),
+	                                 F (OFS_PARM2),
+	                                 F (OFS_PARM3),
+	                                 QV (OFS_PARM4),
+	                                 F (OFS_PARM5),
+	                                 F (OFS_PARM6));
 }
 void ragdollgrabreach ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ragdollgrabreach (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), QV(OFS_PARM6));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ragdollgrabreach (Ent (I (OFS_PARM0)),
+	                                       Ent (I (OFS_PARM1)),
+	                                       F (OFS_PARM2),
+	                                       QV (OFS_PARM3),
+	                                       F (OFS_PARM4),
+	                                       F (OFS_PARM5),
+	                                       QV (OFS_PARM6));
 }
 void ragdollthrow ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ragdollthrow (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), QV(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ragdollthrow (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), QV (OFS_PARM2));
 }
 void ragdollaim ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ragdollaim (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4), QV(OFS_PARM5), QV(OFS_PARM6));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ragdollaim (Ent (I (OFS_PARM0)),
+	                                 QV (OFS_PARM1),
+	                                 F (OFS_PARM2),
+	                                 QV (OFS_PARM3),
+	                                 F (OFS_PARM4),
+	                                 QV (OFS_PARM5),
+	                                 QV (OFS_PARM6));
 }
 void ragdollpace ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ragdollpace (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ragdollpace (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 } // namespace qct

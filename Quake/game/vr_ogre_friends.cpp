@@ -27,8 +27,8 @@ constexpr int VR_Ogre_FriendInWay = 20065;
 constexpr int VR_Ogre_FriendHold = 20066;
 constexpr int VR_Ogre_FriendStepOver = 20067;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -47,9 +47,9 @@ Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 	// entity probe = spawn();
 	probe = bi::spawn ().ofs ();
 	// OgreGrenadeAim(probe);
-	qc::OgreGrenadeAim(self, Ent (probe));
+	qc::OgreGrenadeAim (self, Ent (probe));
 	// vector vel = probe.velocity;
-	vel = E(probe)->velocity;
+	vel = E (probe)->velocity;
 	// remove(probe);
 	bi::remove (Ent (probe));
 	// for(i = 0; i < (deg > 0 ? 3 : 1); i++)
@@ -65,7 +65,8 @@ Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 		{
 			ternary = 1.0f;
 		}
-		if (!(i < ternary)) break;
+		if (!(i < ternary))
+			break;
 		// VR_AG_ArcBurst(self.origin, i == 0 ? vel : VR_AG_Rotate(vel, '0 0 1', i == 1 ? deg : -deg), FALSE);
 		if (i == 0.0f)
 		{
@@ -81,11 +82,11 @@ Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 			{
 				ternary_77509 = 0.0f - deg;
 			}
-			ternary_77506 = qc::VR_AG_Rotate(vel, glm::vec3(0.0f, 0.0f, 1.0f), ternary_77509);
+			ternary_77506 = qc::VR_AG_Rotate (vel, glm::vec3 (0.0f, 0.0f, 1.0f), ternary_77509);
 		}
-		qc::VR_AG_ArcBurst(self, self->origin, ternary_77506, G->cVR_OffHand);
+		qc::VR_AG_ArcBurst (self, self->origin, ternary_77506, G->cVR_OffHand);
 		// if(VR_AI_IsFriend(vr_ag_arc_hit))
-		t0 = qc::VR_AI_IsFriend(self, G->vr_ag_arc_hit) != 0.0f;
+		t0 = qc::VR_AI_IsFriend (self, G->vr_ag_arc_hit) != 0.0f;
 		if (t0)
 		{
 			// return vr_ag_arc_hit;
@@ -103,33 +104,33 @@ Ent VR_Ogre_FriendInWay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendInWay);
-	float t1 = F(87042); // (read before written on a path: the VM's slot)
+	float t1 = F (87042); // (read before written on a path: the VM's slot)
 	float deg, d, ternary;
 	int t0;
 	glm::vec3 v0;
 	// if(!self.enemy || self.vr_ai_gate > 0)
-	t0 = QI(QCPP_ENOT(self->enemy));
+	t0 = QI (QCPP_ENOT (self->enemy));
 	if (!t0)
 	{
 		t1 = self->vr_ai_gate > 0.0f;
 	}
-	if (QF(t0) || t1)
+	if (QF (t0) || t1)
 	{
 		// return world;
 		return G->world;
 	}
 	// float deg = cvar_hget(cvarh_vr_ogre_friendly_spread);
-	deg = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_spread);
+	deg = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_spread);
 	// if(!self.vr_mg3_mon)
-	if (!QI(self->vr_mg3_mon))
+	if (!QI (self->vr_mg3_mon))
 	{
 		// return VR_Ogre_FriendOnLob(deg);
-		return qc::VR_Ogre_FriendOnLob(self, deg);
+		return qc::VR_Ogre_FriendOnLob (self, deg);
 	}
 	// float d = vlen(self.enemy.origin - self.origin);
-	d = qbi::vlen(E(self->enemy)->origin - self->origin);
+	d = qbi::vlen (E (self->enemy)->origin - self->origin);
 	// return VR_AG_FriendInLine(self.origin + '0 0 16', max(deg, d > 1 ? (64 * self.vr_mg3_volley / d) * (180 / 3.14159) : 0));
-	v0 = self->origin + glm::vec3(0.0f, 0.0f, 16.0f);
+	v0 = self->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 	if (d > 1.0f)
 	{
 		ternary = ((64.0f * self->vr_mg3_volley) / d) * 57.295826f;
@@ -138,7 +139,7 @@ Ent VR_Ogre_FriendInWay (Ent self)
 	{
 		ternary = 0.0f;
 	}
-	return qc::VR_AG_FriendInLine(self, v0, qbi::max_(deg, ternary));
+	return qc::VR_AG_FriendInLine (self, v0, qbi::max_ (deg, ternary));
 }
 
 // vr_ogre_friends.qc:53
@@ -148,7 +149,7 @@ float VR_Ogre_FriendHold (Ent self)
 	const FnFrame frame (fnum::VR_Ogre_FriendHold);
 	float care, giveup, t0, t1;
 	// float care = cvar_hget(cvarh_vr_ogre_friendly_care);
-	care = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_care);
+	care = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_care);
 	// if(care <= 0)
 	if (care <= 0.0f)
 	{
@@ -158,12 +159,12 @@ float VR_Ogre_FriendHold (Ent self)
 		return 0.0f;
 	}
 	// float giveup = cvar_hget(cvarh_vr_ogre_friendly_giveup);
-	giveup = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_giveup);
+	giveup = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_giveup);
 	// if(!VR_AI_FriendCare(VR_Ogre_FriendInWay(), care, giveup, cvar_hget(cvarh_vr_ogre_friendly_step), max(2, giveup)))
-	t0 = qc::VR_Ogre_FriendInWay(self).bits ();
-	t1 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_step);
-	t0 = qc::VR_AI_FriendCare(self, Ent (QI(t0)), care, giveup, t1, qbi::max_(2.0f, giveup));
-	if (!QI(t0))
+	t0 = qc::VR_Ogre_FriendInWay (self).bits ();
+	t1 = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_step);
+	t0 = qc::VR_AI_FriendCare (self, Ent (QI (t0)), care, giveup, t1, qbi::max_ (2.0f, giveup));
+	if (!QI (t0))
 	{
 		// vr_ogre_ff_shots = vr_ogre_ff_shots + 1;
 		G->vr_ogre_ff_shots = G->vr_ogre_ff_shots + 1.0f;
@@ -189,11 +190,11 @@ void VR_Ogre_FriendStepOver (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendStepOver);
-	float t1 = F(87042); // (read before written on a path: the VM's slot)
+	float t1 = F (87042); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.vr_ag_ff_until > 0 && time >= self.vr_ag_ff_until && self.attack_state == AS_SLIDING)
 	t0 = self->vr_ag_ff_until > 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t1 = G->time >= self->vr_ag_ff_until;
 	}
@@ -213,23 +214,23 @@ namespace qct
 {
 void VR_Ogre_FriendOnLob ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Ogre_FriendOnLob (game::self (), F(OFS_PARM0)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_Ogre_FriendOnLob (game::self (), F (OFS_PARM0)).ofs ();
 }
 void VR_Ogre_FriendInWay ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Ogre_FriendInWay (game::self ()).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_Ogre_FriendInWay (game::self ()).ofs ();
 }
 void VR_Ogre_FriendHold ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Ogre_FriendHold (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Ogre_FriendHold (game::self ());
 }
 void VR_Ogre_FriendStepOver ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_Ogre_FriendStepOver (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

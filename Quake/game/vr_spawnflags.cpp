@@ -28,8 +28,8 @@ constexpr int VR_SF_SpawnInhibited = 598;
 constexpr int VR_SF_Has = 599;
 constexpr int VR_OtherFlags = 600;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -43,14 +43,14 @@ float VR_SF_Ruleset (Ent e)
 	const FnFrame frame (fnum::VR_SF_Ruleset);
 	bool t0;
 	// if(AD_Run(e))
-	t0 = qc::AD_Run(e) != 0.0f;
+	t0 = qc::AD_Run (e) != 0.0f;
 	if (t0)
 	{
 		// return VR_RULES_AD;
 		return G->VR_ATT_DAGGER_;
 	}
 	// return VR_Ruleset();
-	return qc::VR_Ruleset();
+	return qc::VR_Ruleset ();
 }
 
 // vr_spawnflags.qc:46
@@ -151,32 +151,32 @@ float VR_SF_SpawnInhibited (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_SpawnInhibited);
-	float t1 = F(77501); // (read before written on a path: the VM's slot)
+	float t1 = F (77501); // (read before written on a path: the VM's slot)
 	float r;
 	bool t0;
 	// if(MG3_RuneRemoved()) return TRUE; // (MG3's campaign only)
-	t0 = qc::MG3_RuneRemoved(self) != 0.0f;
+	t0 = qc::MG3_RuneRemoved (self) != 0.0f;
 	if (t0)
 	{
 		return G->TRUE_;
 	}
 	// float r = VR_Ruleset();
-	r = qc::VR_Ruleset();
+	r = qc::VR_Ruleset ();
 	// if((!coop && (self.spawnflags & VR_SF_Bit(r, VR_SF_COOP_ONLY))) || (coop && (self.spawnflags & VR_SF_Bit(r, VR_SF_NOT_COOP))))
 	t0 = !G->coop;
 	if (t0)
 	{
 		t1 = self->spawnflags;
-		t1 = (float)((int)t1 & (int)qc::VR_SF_Bit(r, G->AID_PLASMA_));
+		t1 = (float)((int)t1 & (int)qc::VR_SF_Bit (r, G->AID_PLASMA_));
 	}
 	t0 = t0 && t1;
 	if (!t0)
 	{
 		t1 = G->coop != 0.0f;
-		if (QI(t1))
+		if (QI (t1))
 		{
 			t1 = self->spawnflags;
-			t1 = (float)((int)t1 & (int)qc::VR_SF_Bit(r, G->FL_CLIENT_));
+			t1 = (float)((int)t1 & (int)qc::VR_SF_Bit (r, G->FL_CLIENT_));
 		}
 		t1 = G->coop && t1;
 	}
@@ -196,15 +196,15 @@ float VR_SF_Has (Ent e, float m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Has);
-	float t1 = F(77998); // (read before written on a path: the VM's slot)
+	float t1 = F (77998); // (read before written on a path: the VM's slot)
 	float b, t0;
 	// float b = VR_SF_Bit(VR_SF_Ruleset(e), m);
-	b = qc::VR_SF_Bit(qc::VR_SF_Ruleset(e), m);
+	b = qc::VR_SF_Bit (qc::VR_SF_Ruleset (e), m);
 	// return b != 0 && (e.spawnflags & b) != 0;
 	t0 = b != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = (float)((int)E(e)->spawnflags & (int)b) != 0.0f;
+		t1 = (float)((int)E (e)->spawnflags & (int)b) != 0.0f;
 	}
 	return t0 && t1;
 }
@@ -215,8 +215,8 @@ float VR_OtherFlags ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_OtherFlags);
 	// return VR_Ruleset() != VR_RULES_ID;
-	F(OFS_RETURN) = qc::VR_Ruleset();
-	return F(OFS_RETURN) != G->cVR_OffHand;
+	F (OFS_RETURN) = qc::VR_Ruleset ();
+	return F (OFS_RETURN) != G->cVR_OffHand;
 }
 } // namespace qc
 
@@ -225,27 +225,27 @@ namespace qct
 {
 void VR_SF_Ruleset ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SF_Ruleset (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_SF_Ruleset (Ent (I (OFS_PARM0)));
 }
 void VR_SF_Bit ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SF_Bit (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_SF_Bit (F (OFS_PARM0), F (OFS_PARM1));
 }
 void VR_SF_SpawnInhibited ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SF_SpawnInhibited (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_SF_SpawnInhibited (game::self ());
 }
 void VR_SF_Has ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SF_Has (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_SF_Has (Ent (I (OFS_PARM0)), F (OFS_PARM1));
 }
 void VR_OtherFlags ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_OtherFlags ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_OtherFlags ();
 }
 } // namespace qct

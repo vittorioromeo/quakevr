@@ -48,11 +48,11 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	// vr_crush_calls++;
 	G->vr_crush_calls = G->vr_crush_calls + 1.0f;
 	// if(m.vr_gib || !(m.flags & FL_MONSTER) || !isragdoll(m))
-	t0 = E(m)->vr_gib;
+	t0 = E (m)->vr_gib;
 	t1 = t0 != 0.0f;
-	if (!QI(t1))
+	if (!QI (t1))
 	{
-		t1 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
 	}
 	if ((t0 || t1) || !bi::isragdoll (m))
 	{
@@ -62,7 +62,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	// vector vel = xDir * VR_CRUSH_SPEED;
 	vel = xDir * G->VR_MELEE_TIPJUMP_;
 	// float live = m.health > 0;
-	live = E(m)->health > 0.0f;
+	live = E (m)->health > 0.0f;
 	// if(xJoint < 0)
 	if (xJoint < 0.0f)
 	{
@@ -70,38 +70,41 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		if (live != 0.0f)
 		{
 			// dprint(sprintf("crush: %s crushed whole by %s (alive): gibbed\n", m.classname, mover.classname));
-			bi::dprint (bi::sprintf (qstr::crush_s_crushed_whole_by_s, E(m)->classname.bits (), E(mover)->classname.bits ()));
+			bi::dprint (
+			    bi::sprintf (qstr::crush_s_crushed_whole_by_s, E (m)->classname.bits (), E (mover)->classname.bits ()));
 			// vr_crush_gibs++;
 			G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
 			// T_Damage(m, mover, mover, max(0, m.health) + VR_CRUSH_GIB_DAMAGE);
-			qc::T_Damage(m, mover, mover, qbi::max_(0.0f, E(m)->health) + G->VR_SHOVE_FRICTION_);
+			qc::T_Damage (m, mover, mover, qbi::max_ (0.0f, E (m)->health) + G->VR_SHOVE_FRICTION_);
 			// return;
 			return;
 		}
 		// if(!cvar_hget(cvarh_vr_corpse_gib) || VR_Corpse_NoGib(1) || !VR_Corpse_Parts(m))
-		if ((!qbi::cvar_hget(G->cvarh_vr_corpse_gib) || qc::VR_Corpse_NoGib(1.0f)) || !qc::VR_Corpse_Parts(m))
+		if ((!qbi::cvar_hget (G->cvarh_vr_corpse_gib) || qc::VR_Corpse_NoGib (1.0f)) || !qc::VR_Corpse_Parts (m))
 		{
 			// dprint(sprintf("crush: %s crushed whole by %s, but corpses don't gib here\n", m.classname, mover.classname));
-			bi::dprint (bi::sprintf (qstr::crush_s_crushed_whole_by_s_2, E(m)->classname.bits (), E(mover)->classname.bits ()));
+			bi::dprint (
+			    bi::sprintf (qstr::crush_s_crushed_whole_by_s_2, E (m)->classname.bits (), E (mover)->classname.bits ()));
 			// return;
 			return;
 		}
 		// dprint(sprintf("crush: %s crushed whole by %s: gibbed\n", m.classname, mover.classname));
-		bi::dprint (bi::sprintf (qstr::crush_s_crushed_whole_by_s_3, E(m)->classname.bits (), E(mover)->classname.bits ()));
+		bi::dprint (
+		    bi::sprintf (qstr::crush_s_crushed_whole_by_s_3, E (m)->classname.bits (), E (mover)->classname.bits ()));
 		// vr_crush_gibs++;
 		G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
 		// VR_Corpse_Gib(m, mover, mover, VR_CRUSH_GIB_DAMAGE);
-		qc::VR_Corpse_Gib(m, mover, mover, G->VR_SHOVE_FRICTION_);
+		qc::VR_Corpse_Gib (m, mover, mover, G->VR_SHOVE_FRICTION_);
 		// return;
 		return;
 	}
 	// if(xJoint == ragdolllimbs(m, 3))
 	t0 = xJoint == bi::ragdolllimbs (m, 3.0f);
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// if(!VR_Decap_Allowed(m))
-		t0 = qc::VR_Decap_Allowed(m);
-		if (!QI(t0))
+		t0 = qc::VR_Decap_Allowed (m);
+		if (!QI (t0))
 		{
 			// return;
 			return;
@@ -110,13 +113,13 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		if (live != 0.0f)
 		{
 			// if(VR_Decap_Arm(m, mover, xAt, vel, QVR_DECAP_CRUSH))
-			t0 = qc::VR_Decap_Arm(m, mover, xAt, vel, G->IID_HORN_OF_CONJURING_) != 0.0f;
-			if (QI(t0))
+			t0 = qc::VR_Decap_Arm (m, mover, xAt, vel, G->IID_HORN_OF_CONJURING_) != 0.0f;
+			if (QI (t0))
 			{
 				// T_Damage(m, mover, mover, m.health + 20);
-				qc::T_Damage(m, mover, mover, E(m)->health + 20.0f);
+				qc::T_Damage (m, mover, mover, E (m)->health + 20.0f);
 				// vr_crush_heads = vr_crush_heads + (m.vr_headless ? 1 : 0);
-				if (E(m)->vr_headless != 0.0f)
+				if (E (m)->vr_headless != 0.0f)
 				{
 					ternary = 1.0f;
 				}
@@ -130,8 +133,8 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 			return;
 		}
 		// if(VR_Decap_Cut(m, mover, vel, QVR_DECAP_CRUSH))
-		t0 = qc::VR_Decap_Cut(m, mover, vel, G->IID_HORN_OF_CONJURING_) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_Decap_Cut (m, mover, vel, G->IID_HORN_OF_CONJURING_) != 0.0f;
+		if (QI (t0))
 		{
 			// vr_crush_heads++;
 			G->vr_crush_heads = G->vr_crush_heads + 1.0f;
@@ -140,8 +143,8 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// if(!VR_Limb_Allowed(m))
-	t0 = qc::VR_Limb_Allowed(m);
-	if (!QI(t0))
+	t0 = qc::VR_Limb_Allowed (m);
+	if (!QI (t0))
 	{
 		// return;
 		return;
@@ -152,22 +155,22 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	if (live != 0.0f)
 	{
 		// if(VR_Limb_Arm(m, mover, xAt, vel, QVR_DECAP_CRUSH, xJoint))
-		t0 = qc::VR_Limb_Arm(m, mover, xAt, vel, G->IID_HORN_OF_CONJURING_, xJoint) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_Limb_Arm (m, mover, xAt, vel, G->IID_HORN_OF_CONJURING_, xJoint) != 0.0f;
+		if (QI (t0))
 		{
 			// T_Damage(m, mover, mover, m.health + 20);
-			qc::T_Damage(m, mover, mover, E(m)->health + 20.0f);
+			qc::T_Damage (m, mover, mover, E (m)->health + 20.0f);
 		}
 		// else
 		// VR_Limb_Cut(m, mover, vel, QVR_DECAP_CRUSH, xJoint, FALSE);
 	}
 	else
 	{
-		qc::VR_Limb_Cut(m, mover, vel, G->IID_HORN_OF_CONJURING_, xJoint, G->cVR_OffHand);
+		qc::VR_Limb_Cut (m, mover, vel, G->IID_HORN_OF_CONJURING_, xJoint, G->cVR_OffHand);
 		// if(ragdolllimbs(m, 2) != before)
 	}
 	t0 = bi::ragdolllimbs (m, 2.0f) != before;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// vr_crush_cuts++;
 		G->vr_crush_cuts = G->vr_crush_cuts + 1.0f;
@@ -181,8 +184,8 @@ namespace qct
 {
 void VR_Crush_Ragdoll ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Crush_Ragdoll (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Crush_Ragdoll (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), QV (OFS_PARM3), QV (OFS_PARM4));
+	QCPP_DONEG ();
 }
 } // namespace qct

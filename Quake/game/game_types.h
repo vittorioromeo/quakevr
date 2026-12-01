@@ -26,21 +26,44 @@ class Str
 {
 public:
 	constexpr Str () = default;
-	constexpr explicit Str (int id) : id_ (id) {}
+	constexpr explicit Str (int id) : id_ (id)
+	{
+	}
 	// a converted string immediate (QSTR (ofs, "text")): the string_t in the global at ofs
-	static Str imm (int ofs) { return Str (((const int *)qcvm->globals)[ofs]); }
+	static Str imm (int ofs)
+	{
+		return Str (((const int*)qcvm->globals)[ofs]);
+	}
 	// a static string the code makes (PR_SetEngineString: the pointer is kept, never copied)
-	static Str engine (const char *s) { return Str (PR_SetEngineString (s)); }
+	static Str engine (const char* s)
+	{
+		return Str (PR_SetEngineString (s));
+	}
 
-	constexpr int id () const { return id_; }
+	constexpr int id () const
+	{
+		return id_;
+	}
 	// the string_t as a float's bits (a builtin parameter or a float slot the VM copied it through)
-	float bits () const { return QF (id_); }
-	const char *c_str () const { return PR_GetString (id_); }
+	float bits () const
+	{
+		return QF (id_);
+	}
+	const char* c_str () const
+	{
+		return PR_GetString (id_);
+	}
 	// QuakeC's `!s` / `s == NULLSTR` (QCPP_SNOT)
-	bool empty () const { return !id_ || !*PR_GetString (id_); }
+	bool empty () const
+	{
+		return !id_ || !*PR_GetString (id_);
+	}
 	// (no file compared two string_t ints with == when the members were typed: the translation compares through
 	// QCPP_SEQ, so this changed nothing)
-	friend bool operator== (Str a, Str b) { return !ZA_STRCMP (a.c_str (), b.c_str ()); }
+	friend bool operator== (Str a, Str b)
+	{
+		return !ZA_STRCMP (a.c_str (), b.c_str ());
+	}
 
 private:
 	int id_; // (no initialiser: a trivial default constructor; `T x{}` is 0)
@@ -52,14 +75,37 @@ private:
 class StrImm
 {
 public:
-	constexpr explicit StrImm (int ofs) : ofs_ (ofs) {}
-	constexpr int ofs () const { return ofs_; }
-	Str str () const { return Str::imm (ofs_); }
-	operator Str () const { return str (); }
-	int id () const { return str ().id (); }
-	float bits () const { return str ().bits (); }
-	const char *c_str () const { return str ().c_str (); }
-	bool empty () const { return str ().empty (); }
+	constexpr explicit StrImm (int ofs) : ofs_ (ofs)
+	{
+	}
+	constexpr int ofs () const
+	{
+		return ofs_;
+	}
+	Str str () const
+	{
+		return Str::imm (ofs_);
+	}
+	operator Str () const
+	{
+		return str ();
+	}
+	int id () const
+	{
+		return str ().id ();
+	}
+	float bits () const
+	{
+		return str ().bits ();
+	}
+	const char* c_str () const
+	{
+		return str ().c_str ();
+	}
+	bool empty () const
+	{
+		return str ().empty ();
+	}
 
 private:
 	int ofs_;
@@ -71,11 +117,25 @@ class Fn
 {
 public:
 	constexpr Fn () = default;
-	constexpr explicit Fn (int num) : num_ (num) {}
-	constexpr int num () const { return num_; }
-	float bits () const { return QF (num_); }
-	constexpr explicit operator bool () const { return num_ != 0; }
-	friend constexpr bool operator== (Fn a, Fn b) { return a.num_ == b.num_; }
+	constexpr explicit Fn (int num) : num_ (num)
+	{
+	}
+	constexpr int num () const
+	{
+		return num_;
+	}
+	float bits () const
+	{
+		return QF (num_);
+	}
+	constexpr explicit operator bool () const
+	{
+		return num_ != 0;
+	}
+	friend constexpr bool operator== (Fn a, Fn b)
+	{
+		return a.num_ == b.num_;
+	}
 
 private:
 	int num_; // (no initialiser: a trivial default constructor; `T x{}` is 0)
@@ -89,41 +149,74 @@ class Ent
 {
 public:
 	constexpr Ent () = default;
-	constexpr explicit Ent (int ofs) : ofs_ (ofs) {}
+	constexpr explicit Ent (int ofs) : ofs_ (ofs)
+	{
+	}
 
-	constexpr int ofs () const { return ofs_; }
+	constexpr int ofs () const
+	{
+		return ofs_;
+	}
 	// the entity as a float's bits (a builtin parameter or a float slot the VM copied it through)
-	float bits () const { return QF (ofs_); }
-	edict_t *ed () const { return PROG_TO_EDICT (ofs_); }
-	const qfields *operator->() const { return E (ofs_); }
+	float bits () const
+	{
+		return QF (ofs_);
+	}
+	edict_t* ed () const
+	{
+		return PROG_TO_EDICT (ofs_);
+	}
+	const qfields* operator->() const
+	{
+		return E (ofs_);
+	}
 	// QuakeC's `if (e)` / `!e` (QCPP_ENOT: world is the edict at offset 0)
-	constexpr bool isWorld () const { return ofs_ == 0; }
-	constexpr explicit operator bool () const { return ofs_ != 0; }
-	friend constexpr bool operator== (Ent a, Ent b) { return a.ofs_ == b.ofs_; }
+	constexpr bool isWorld () const
+	{
+		return ofs_ == 0;
+	}
+	constexpr explicit operator bool () const
+	{
+		return ofs_ != 0;
+	}
+	friend constexpr bool operator== (Ent a, Ent b)
+	{
+		return a.ofs_ == b.ofs_;
+	}
 
-	Str str (int qfields::*m) const;
-	Ent ent (int qfields::*m) const;
-	Fn fn (int qfields::*m) const;
-	Str str (Str qfields::*m) const;
-	Ent ent (Ent qfields::*m) const;
-	Fn fn (Fn qfields::*m) const;
+	Str str (int qfields::* m) const;
+	Ent ent (int qfields::* m) const;
+	Fn fn (int qfields::* m) const;
+	Str str (Str qfields::* m) const;
+	Ent ent (Ent qfields::* m) const;
+	Fn fn (Fn qfields::* m) const;
 
-	void set (float qfields::*m, float v) const;
-	void set (glm::vec3 qfields::*m, const glm::vec3 &v) const;
-	void set (int qfields::*m, int v) const;
-	void set (int qfields::*m, Str v) const { set (m, v.id ()); }
-	void set (int qfields::*m, Ent v) const { set (m, v.ofs_); }
-	void set (int qfields::*m, Fn v) const { set (m, v.num ()); }
-	void set (Str qfields::*m, Str v) const;
-	void set (Ent qfields::*m, Ent v) const;
-	void set (Fn qfields::*m, Fn v) const;
+	void set (float qfields::* m, float v) const;
+	void set (glm::vec3 qfields::* m, const glm::vec3& v) const;
+	void set (int qfields::* m, int v) const;
+	void set (int qfields::* m, Str v) const
+	{
+		set (m, v.id ());
+	}
+	void set (int qfields::* m, Ent v) const
+	{
+		set (m, v.ofs_);
+	}
+	void set (int qfields::* m, Fn v) const
+	{
+		set (m, v.num ());
+	}
+	void set (Str qfields::* m, Str v) const;
+	void set (Ent qfields::* m, Ent v) const;
+	void set (Fn qfields::* m, Fn v) const;
 
 	// QuakeC's frame function prefix `[frame, think]` (QCPP_STATE on self): nextthink, frame, think (game_ent.h)
 	void state (float frame, Fn think) const;
 
 private:
 	// a member's field offset in ints (what QSETF's fld:: constants were)
-	template <typename T> int index (T qfields::*m) const;
+	template <typename T>
+	int index (T qfields::* m) const;
 
 	int ofs_; // (no initialiser: a trivial default constructor; `T x{}` is 0)
 };
@@ -146,17 +239,17 @@ inline int qcpp_i (StrImm s)
 {
 	return s.id ();
 }
-inline void qcpp_parm (float *qg, int o, Str v)
+inline void qcpp_parm (float* qg, int o, Str v)
 {
-	((int *)qg)[o] = v.id ();
+	((int*)qg)[o] = v.id ();
 }
-inline void qcpp_parm (float *qg, int o, Ent v)
+inline void qcpp_parm (float* qg, int o, Ent v)
 {
-	((int *)qg)[o] = v.ofs ();
+	((int*)qg)[o] = v.ofs ();
 }
-inline void qcpp_parm (float *qg, int o, Fn v)
+inline void qcpp_parm (float* qg, int o, Fn v)
 {
-	((int *)qg)[o] = v.num ();
+	((int*)qg)[o] = v.num ();
 }
 
 static_assert (sizeof (Str) == sizeof (int) && alignof (Str) == alignof (int), "a Str is the VM's int");

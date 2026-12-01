@@ -34,8 +34,8 @@ float CU_Rules ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Rules);
 	// return VR_Ruleset() == VR_RULES_COPPER;
-	F(OFS_RETURN) = qc::VR_Ruleset();
-	return F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	F (OFS_RETURN) = qc::VR_Ruleset ();
+	return F (OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 }
 } // namespace qc
 
@@ -44,7 +44,7 @@ namespace qct
 {
 void CU_Rules ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::CU_Rules ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::CU_Rules ();
 }
 } // namespace qct

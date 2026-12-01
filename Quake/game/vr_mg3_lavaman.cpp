@@ -50,8 +50,8 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
 constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -70,7 +70,7 @@ float MG3_LavaMan_Available ()
 	{
 		bi::fileexists (qstr::progs_lavaball_mdl);
 	}
-	return t0 && F(OFS_RETURN);
+	return t0 && F (OFS_RETURN);
 }
 
 // vr_mg3_lavaman.qc:34
@@ -92,13 +92,13 @@ void lavaman_force_death ()
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);
-	qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// lavaman_death1();
-	qc::lavaman_death1(self);
+	qc::lavaman_death1 (self);
 	// };
 }
 
@@ -107,29 +107,30 @@ float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_LavaManDamage);
-	float t5 = F(86383); // (read before written on a path: the VM's slot)
+	float t5 = F (86383); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(attacker.classname == "monster_boss")
-	if (QCPP_SEQ(E(attacker)->classname, qstr::monster_boss))
+	if (QCPP_SEQ (E (attacker)->classname, qstr::monster_boss))
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// if(inflictor.classname == "hiplaser")
-	if (QCPP_SEQ(E(inflictor)->classname, qstr::hiplaser))
+	if (QCPP_SEQ (E (inflictor)->classname, qstr::hiplaser))
 	{
 		// return damage;
 		return damage;
 	}
 	// if(attacker.classname == "player" && hit_kind == QVR_HITKIND_SHOT && hit_hand >= 0 &&
-	t0 = QI(QCPP_SEQ(E(attacker)->classname, qstr::player) && (G->hit_kind == G->AID_LAVA_NAILS_));
-	t0 = QI(QF(t0) && (G->hit_hand >= 0.0f));
+	t0 = QI (QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == G->AID_LAVA_NAILS_));
+	t0 = QI (QF (t0) && (G->hit_hand >= 0.0f));
 	if (t0)
 	{
 		// VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING)
-		t5 = ((E(attacker)->weapon * (G->hit_hand != G->cVR_OffHand)) + (E(attacker)->weapon2 * (G->hit_hand == G->cVR_OffHand))) == 11.0f;
+		t5 = ((E (attacker)->weapon * (G->hit_hand != G->cVR_OffHand)) +
+		      (E (attacker)->weapon2 * (G->hit_hand == G->cVR_OffHand))) == 11.0f;
 	}
-	if (QF(t0) && t5)
+	if (QF (t0) && t5)
 	{
 		// return damage;
 		return damage;
@@ -145,8 +146,8 @@ void MG3_LavaMan_Spawn (Ent self)
 	const FnFrame frame (fnum::MG3_LavaMan_Spawn);
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -159,8 +160,8 @@ void MG3_LavaMan_Spawn (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_LavaMan_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_LavaMan_Available(), qstr::dawn_of_the_machine);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_LavaMan_Available (), qstr::dawn_of_the_machine);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -187,9 +188,9 @@ void MG3_LavaMan_Spawn (Ent self)
 	// self.mg3_lavaman = TRUE;
 	self.set (&qfields::mg3_lavaman, G->TRUE_);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter(self);
+	qc::monster_add_to_counter (self);
 	// if(self.targetname != "")
-	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		// self.use = lavaman_awake;
 		self.set (&qfields::use, G->lavaman_awake);
@@ -197,7 +198,7 @@ void MG3_LavaMan_Spawn (Ent self)
 		return;
 	}
 	// lavaman_awake();
-	qc::lavaman_awake(self);
+	qc::lavaman_awake (self);
 	// };
 }
 
@@ -212,7 +213,7 @@ void monster_lava_man_mg3 (Ent self)
 	// self.mg3_lavaman = TRUE;
 	self.set (&qfields::mg3_lavaman, G->TRUE_);
 	// MG3_LavaMan_Spawn();
-	qc::MG3_LavaMan_Spawn(self);
+	qc::MG3_LavaMan_Spawn (self);
 	// };
 }
 } // namespace qc
@@ -222,30 +223,30 @@ namespace qct
 {
 void MG3_LavaMan_Available ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_LavaMan_Available ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_LavaMan_Available ();
 }
 void lavaman_force_death ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::lavaman_force_death ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG3_LavaManDamage ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_LavaManDamage (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_LavaManDamage (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3));
 }
 void MG3_LavaMan_Spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG3_LavaMan_Spawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_lava_man_mg3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_lava_man_mg3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

@@ -41,8 +41,8 @@ constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
 constexpr game::StrImm particlefield {62250}; // "particlefield"
 constexpr game::StrImm togglewall {62257}; // "togglewall"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -57,15 +57,15 @@ void particlefield_XZ (Ent self)
 	float t0, t9;
 	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
-	pos = glm::vec3(0.0f, 0.0f, 0.0f);
+	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if((self.spawnflags & USE_COUNT) &&
 	t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
 	t9 = t0 != 0.0f;
-	if (QI(t9))
+	if (QI (t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		F(OFS_RETURN) = qc::counter_GetCount(G->other);
-		t9 = F(OFS_RETURN) != self->cnt;
+		F (OFS_RETURN) = qc::counter_GetCount (G->other);
+		t9 = F (OFS_RETURN) != self->cnt;
 	}
 	if (t0 && t9)
 	{
@@ -75,14 +75,14 @@ void particlefield_XZ (Ent self)
 	// self.ltime = time + 0.25;
 	self.set (&qfields::ltime, G->time + 0.25f);
 	// if(self.noise != NULLSTR)
-	if (QI(QCPP_SNE(self->noise, I(616))))
+	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// return;
 		return;
@@ -99,16 +99,18 @@ void particlefield_XZ (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(pos.z <= end.z)) break;
+		if (!(pos.z <= end.z))
+			break;
 		// pos_x = start_x;
 		pos.x = start.x;
 		// while(pos_x <= end_x)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(pos.x <= end.x)) break;
+			if (!(pos.x <= end.x))
+				break;
 			// particle (pos, '0 0 0', self.color, self.count);
-			bi::particle (pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
+			bi::particle (pos, glm::vec3 (0.0f, 0.0f, 0.0f), self->color, self->count);
 			// pos_x = pos_x + 16;
 			pos.x = pos.x + 16.0f;
 		}
@@ -128,15 +130,15 @@ void particlefield_YZ (Ent self)
 	float t0, t9;
 	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
-	pos = glm::vec3(0.0f, 0.0f, 0.0f);
+	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if((self.spawnflags & USE_COUNT) &&
 	t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
 	t9 = t0 != 0.0f;
-	if (QI(t9))
+	if (QI (t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		F(OFS_RETURN) = qc::counter_GetCount(G->other);
-		t9 = F(OFS_RETURN) != self->cnt;
+		F (OFS_RETURN) = qc::counter_GetCount (G->other);
+		t9 = F (OFS_RETURN) != self->cnt;
 	}
 	if (t0 && t9)
 	{
@@ -146,14 +148,14 @@ void particlefield_YZ (Ent self)
 	// self.ltime = time + 0.25;
 	self.set (&qfields::ltime, G->time + 0.25f);
 	// if(self.noise != NULLSTR)
-	if (QI(QCPP_SNE(self->noise, I(616))))
+	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// return;
 		return;
@@ -170,16 +172,18 @@ void particlefield_YZ (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(pos.z < end.z)) break;
+		if (!(pos.z < end.z))
+			break;
 		// pos_y = start_y;
 		pos.y = start.y;
 		// while(pos_y < end_y)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(pos.y < end.y)) break;
+			if (!(pos.y < end.y))
+				break;
 			// particle (pos, '0 0 0', self.color, self.count);
-			bi::particle (pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
+			bi::particle (pos, glm::vec3 (0.0f, 0.0f, 0.0f), self->color, self->count);
 			// pos_y = pos_y + 16;
 			pos.y = pos.y + 16.0f;
 		}
@@ -199,15 +203,15 @@ void particlefield_XY (Ent self)
 	float t0, t9;
 	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
-	pos = glm::vec3(0.0f, 0.0f, 0.0f);
+	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if((self.spawnflags & USE_COUNT) &&
 	t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
 	t9 = t0 != 0.0f;
-	if (QI(t9))
+	if (QI (t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		F(OFS_RETURN) = qc::counter_GetCount(G->other);
-		t9 = F(OFS_RETURN) != self->cnt;
+		F (OFS_RETURN) = qc::counter_GetCount (G->other);
+		t9 = F (OFS_RETURN) != self->cnt;
 	}
 	if (t0 && t9)
 	{
@@ -217,14 +221,14 @@ void particlefield_XY (Ent self)
 	// self.ltime = time + 0.25;
 	self.set (&qfields::ltime, G->time + 0.25f);
 	// if(self.noise != NULLSTR)
-	if (QI(QCPP_SNE(self->noise, I(616))))
+	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// return;
 		return;
@@ -241,16 +245,18 @@ void particlefield_XY (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(pos.x < end.x)) break;
+		if (!(pos.x < end.x))
+			break;
 		// pos_y = start_y;
 		pos.y = start.y;
 		// while(pos_y < end_y)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(pos.y < end.y)) break;
+			if (!(pos.y < end.y))
+				break;
 			// particle (pos, '0 0 0', self.color, self.count);
-			bi::particle (pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
+			bi::particle (pos, glm::vec3 (0.0f, 0.0f, 0.0f), self->color, self->count);
 			// pos_y = pos_y + 16;
 			pos.y = pos.y + 16.0f;
 		}
@@ -268,19 +274,19 @@ void particlefield_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_touch);
 	// if(!self.dmg)
-	if (!QI(E(G->self)->dmg))
+	if (!QI (E (G->self)->dmg))
 	{
 		// return;
 		return;
 	}
 	// if(time > self.ltime)
-	if (G->time > E(G->self)->ltime)
+	if (G->time > E (G->self)->ltime)
 	{
 		// return;
 		return;
 	}
 	// if(time < self.attack_finished)
-	if (G->time < E(G->self)->attack_finished)
+	if (G->time < E (G->self)->attack_finished)
 	{
 		// return;
 		return;
@@ -288,7 +294,7 @@ void particlefield_touch ()
 	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
 	// T_Damage(other, self, self, self.dmg);
-	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
+	qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
 	// };
 }
 
@@ -313,7 +319,7 @@ void func_particlefield (Ent self)
 	const FnFrame frame (fnum::func_particlefield);
 	float t0;
 	// if(!self.color)
-	if (!QI(self->color))
+	if (!QI (self->color))
 	{
 		// self.color = 192;
 		self.set (&qfields::color, 192.0f);
@@ -339,11 +345,11 @@ void func_particlefield (Ent self)
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// self.dest = self.maxs - self.mins - '16 16 16';
-	self.set (&qfields::dest, (self->maxs - self->mins) - glm::vec3(16.0f, 16.0f, 16.0f));
+	self.set (&qfields::dest, (self->maxs - self->mins) - glm::vec3 (16.0f, 16.0f, 16.0f));
 	// self.dest1 = self.mins + '8 8 8' - self.origin;
-	self.set (&qfields::dest1, (self->mins + glm::vec3(8.0f, 8.0f, 8.0f)) - self->origin);
+	self.set (&qfields::dest1, (self->mins + glm::vec3 (8.0f, 8.0f, 8.0f)) - self->origin);
 	// self.dest2 = self.maxs + '7.9 7.9 7.9' - self.origin;
-	self.set (&qfields::dest2, (self->maxs + glm::vec3(7.9000001f, 7.9000001f, 7.9000001f)) - self->origin);
+	self.set (&qfields::dest2, (self->maxs + glm::vec3 (7.9000001f, 7.9000001f, 7.9000001f)) - self->origin);
 	// setsize(self, self.mins, self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
 	// self.touch = particlefield_touch;
@@ -358,7 +364,7 @@ void func_particlefield (Ent self)
 			self.set (&qfields::use, G->particlefield_XY);
 			// self.dest1_z = (self.dest1_z + self.dest2_z) / 2;
 			t0 = (self->dest1.z + self->dest2.z) / 2.0f;
-			QSETF(self, fld::dest1_z, 375060, t0);
+			QSETF (self, fld::dest1_z, 375060, t0);
 			// else
 			// self.use = particlefield_XZ;
 		}
@@ -367,7 +373,7 @@ void func_particlefield (Ent self)
 			self.set (&qfields::use, G->particlefield_XZ);
 			// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 			t0 = (self->dest1.y + self->dest2.y) / 2.0f;
-			QSETF(self, fld::dest1_y, 375069, t0);
+			QSETF (self, fld::dest1_y, 375069, t0);
 			// else
 			// if(self.dest_y > self.dest_x)
 		}
@@ -378,7 +384,7 @@ void func_particlefield (Ent self)
 		self.set (&qfields::use, G->particlefield_YZ);
 		// self.dest1_x = (self.dest1_x + self.dest2_x) / 2;
 		t0 = (self->dest1.x + self->dest2.x) / 2.0f;
-		QSETF(self, fld::dest1, 375082, t0);
+		QSETF (self, fld::dest1, 375082, t0);
 		// else
 		// self.use = particlefield_XZ;
 	}
@@ -387,10 +393,10 @@ void func_particlefield (Ent self)
 		self.set (&qfields::use, G->particlefield_XZ);
 		// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 		t0 = (self->dest1.y + self->dest2.y) / 2.0f;
-		QSETF(self, fld::dest1_y, 375091, t0);
+		QSETF (self, fld::dest1_y, 375091, t0);
 		// if(self.noise != NULLSTR)
 	}
-	if (QI(QCPP_SNE(self->noise, I(616))))
+	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
 		// precache_sound(self.noise);
 		bi::precache_sound (self->noise);
@@ -406,13 +412,13 @@ void blocker_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::blocker_touch);
 	// if(!self.dmg)
-	if (!QI(E(G->self)->dmg))
+	if (!QI (E (G->self)->dmg))
 	{
 		// return;
 		return;
 	}
 	// if(time < self.attack_finished)
-	if (G->time < E(G->self)->attack_finished)
+	if (G->time < E (G->self)->attack_finished)
 	{
 		// return;
 		return;
@@ -420,7 +426,7 @@ void blocker_touch ()
 	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
 	// T_Damage(other, self, self, self.dmg);
-	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
+	qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
 	// };
 }
 
@@ -430,23 +436,23 @@ void blocker_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::blocker_use);
 	// if(!self.state)
-	if (!QI(self->state))
+	if (!QI (self->state))
 	{
 		// self.state = 1;
 		self.set (&qfields::state, 1.0f);
 		// setorigin(self, self.origin - '8000 8000 8000');
-		bi::setorigin (self, self->origin - glm::vec3(8000.0f, 8000.0f, 8000.0f));
+		bi::setorigin (self, self->origin - glm::vec3 (8000.0f, 8000.0f, 8000.0f));
 		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// setorigin(self, self.origin + '8000 8000 8000');
-	bi::setorigin (self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
+	bi::setorigin (self, self->origin + glm::vec3 (8000.0f, 8000.0f, 8000.0f));
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -483,13 +489,13 @@ void func_togglewall (Ent self)
 	// self.vr_monster_avoid = self.dmg > 0; // QVR: monsters keep off a hurting one (the engine's SV_movestep; defs.qc)
 	self.set (&qfields::vr_monster_avoid, self->dmg > 0.0f);
 	// if(!self.noise)
-	if (QCPP_SNOT(self->noise))
+	if (QCPP_SNOT (self->noise))
 	{
 		// self.noise = ("misc/null.wav");
 		self.set (&qfields::noise, qstr::misc_null_wav);
 	}
 	// if(!self.noise1)
-	if (QCPP_SNOT(self->noise1))
+	if (QCPP_SNOT (self->noise1))
 	{
 		// self.noise1 = ("misc/null.wav");
 		self.set (&qfields::noise1, qstr::misc_null_wav);
@@ -508,14 +514,14 @@ void func_togglewall (Ent self)
 		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
 		// setorigin(self, self.origin + '8000 8000 8000');
-		bi::setorigin (self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
+		bi::setorigin (self, self->origin + glm::vec3 (8000.0f, 8000.0f, 8000.0f));
 		// };
 		return;
 	}
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// };
 }
 } // namespace qc
@@ -525,50 +531,50 @@ namespace qct
 {
 void particlefield_XZ ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::particlefield_XZ (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void particlefield_YZ ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::particlefield_YZ (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void particlefield_XY ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::particlefield_XY (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void particlefield_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::particlefield_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_particlefield ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_particlefield (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void blocker_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::blocker_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void blocker_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::blocker_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_togglewall ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_togglewall (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

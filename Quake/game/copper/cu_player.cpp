@@ -193,8 +193,8 @@ constexpr game::StrImm teledeath {56628}; // "teledeath"
 constexpr game::StrImm teledeath2 {56630}; // "teledeath2"
 constexpr game::StrImm trigger_void {75903}; // "trigger_void"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -210,7 +210,7 @@ void cu_player_stand1 (Ent self)
 	// void() cu_player_stand1 =[ $axstnd1, cu_player_stand1 ]
 	self.state (17.0f, G->cu_player_stand1);
 	// cu_W_SetIdleWeaponFrame();
-	qc::cu_W_SetIdleWeaponFrame(self);
+	qc::cu_W_SetIdleWeaponFrame (self);
 	// if (self.velocity_x || self.velocity_y)
 	t0 = self->velocity.x;
 	if (t0 || self->velocity.y)
@@ -218,7 +218,7 @@ void cu_player_stand1 (Ent self)
 		// self.cu_walkframe=0;
 		self.set (&qfields::cu_walkframe, 0.0f);
 		// cu_player_run();
-		qc::cu_player_run(self);
+		qc::cu_player_run (self);
 		// return;
 		return;
 	}
@@ -256,15 +256,15 @@ void cu_player_run (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_run);
-	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// void() cu_player_run =[ $rockrun1, cu_player_run ]
 	game::self ().state (6.0f, G->cu_player_run);
 	// cu_W_SetIdleWeaponFrame();
-	qc::cu_W_SetIdleWeaponFrame(self);
+	qc::cu_W_SetIdleWeaponFrame (self);
 	// if (!self.velocity_x && !self.velocity_y)
 	t0 = !self->velocity.x;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t1 = !self->velocity.y;
 	}
@@ -273,7 +273,7 @@ void cu_player_run (Ent self)
 		// self.cu_walkframe=0;
 		self.set (&qfields::cu_walkframe, 0.0f);
 		// cu_player_stand1();
-		qc::cu_player_stand1(self);
+		qc::cu_player_stand1 (self);
 		// return;
 		return;
 	}
@@ -378,8 +378,8 @@ void cu_player_axecyc (Ent self)
 	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if (cu_mod(cu_max(0,self.frame - $axatt1), 6) == 0) // conveniently all the same length
-	t0 = qc::cu_mod(qc::cu_max(0.0f, self->frame - 119.0f), 6.0f) == 0.0f;
-	if (QI(t0))
+	t0 = qc::cu_mod (qc::cu_max (0.0f, self->frame - 119.0f), 6.0f) == 0.0f;
+	if (QI (t0))
 	{
 		// self.frame = $axrun1;
 		self.set (&qfields::frame, 0.0f);
@@ -414,8 +414,8 @@ void cu_player_axe3 ()
 	const FnFrame frame (fnum::cu_player_axe3);
 	// void() cu_player_axe3 = [$axatt3, cu_player_axe4 ] {self.weaponframe += 1; cu_W_FireAxe();}
 	game::self ().state (121.0f, G->cu_player_axe4);
-	game::self ().set (&qfields::weaponframe, E(G->self)->weaponframe + 1.0f);
-	qc::cu_W_FireAxe();
+	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
+	qc::cu_W_FireAxe ();
 }
 
 // copper/cu_player.qc:144
@@ -475,8 +475,8 @@ void cu_player_axeb3 ()
 	const FnFrame frame (fnum::cu_player_axeb3);
 	// void() cu_player_axeb3 = [$axattb3, cu_player_axeb4 ] {self.weaponframe += 1; cu_W_FireAxe();}
 	game::self ().state (127.0f, G->cu_player_axeb4);
-	game::self ().set (&qfields::weaponframe, E(G->self)->weaponframe + 1.0f);
-	qc::cu_W_FireAxe();
+	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
+	qc::cu_W_FireAxe ();
 }
 
 // copper/cu_player.qc:151
@@ -536,8 +536,8 @@ void cu_player_axec3 ()
 	const FnFrame frame (fnum::cu_player_axec3);
 	// void() cu_player_axec3 = [$axattc3, cu_player_axec4 ] {self.weaponframe += 1; cu_W_FireAxe();}
 	game::self ().state (133.0f, G->cu_player_axec4);
-	game::self ().set (&qfields::weaponframe, E(G->self)->weaponframe + 1.0f);
-	qc::cu_W_FireAxe();
+	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
+	qc::cu_W_FireAxe ();
 }
 
 // copper/cu_player.qc:158
@@ -597,8 +597,8 @@ void cu_player_axed3 ()
 	const FnFrame frame (fnum::cu_player_axed3);
 	// void() cu_player_axed3 = [$axattd3, cu_player_axed4 ] {self.weaponframe += 1; cu_W_FireAxe();}
 	game::self ().state (139.0f, G->cu_player_axed4);
-	game::self ().set (&qfields::weaponframe, E(G->self)->weaponframe + 1.0f);
-	qc::cu_W_FireAxe();
+	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
+	qc::cu_W_FireAxe ();
 }
 
 // copper/cu_player.qc:165
@@ -660,7 +660,7 @@ void cu_player_axee3 (Ent self)
 	// self.weaponframe += 1;
 	self.set (&qfields::weaponframe, self->weaponframe + 1.0f);
 	// cu_W_AxeWhiffSound();
-	qc::cu_W_AxeWhiffSound(self);
+	qc::cu_W_AxeWhiffSound (self);
 	// }
 }
 
@@ -681,8 +681,8 @@ void cu_player_axee5 ()
 	const FnFrame frame (fnum::cu_player_axee5);
 	// void() cu_player_axee5 = [$axattb4, cu_player_axee6] {self.weaponframe += 1; cu_W_FireAxe();}
 	game::self ().state (128.0f, G->cu_player_axee6);
-	game::self ().set (&qfields::weaponframe, E(G->self)->weaponframe + 1.0f);
-	qc::cu_W_FireAxe();
+	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
+	qc::cu_W_FireAxe ();
 }
 
 // copper/cu_player.qc:177
@@ -722,7 +722,7 @@ void cu_player_axe (Ent self)
 	const FnFrame frame (fnum::cu_player_axe);
 	float cu_r;
 	// cu_r = random();
-	cu_r = qbi::random();
+	cu_r = qbi::random ();
 	// if (cu_r < 0.25)
 	if (cu_r < 0.25f)
 	{
@@ -758,10 +758,10 @@ void cu_player_nail (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_nail);
 	// if (!self.button0)
-	if (!QI(self->button0))
+	if (!QI (self->button0))
 	{
 		// cu_player_run();
-		qc::cu_player_run(self);
+		qc::cu_player_run (self);
 		// return;
 		return;
 	}
@@ -794,25 +794,25 @@ void cu_player_light1 ()
 	// void() cu_player_light1   =[$light1, cu_player_light2  ]
 	game::self ().state (105.0f, G->cu_player_light2);
 	// if (!self.button0 || (self.cu_customflags & (cu_CFL_PLUNGE|cu_CFL_LIMBO)))
-	if (!E(G->self)->button0 || (float)((int)E(G->self)->cu_customflags & (int)2112.0f))
+	if (!E (G->self)->button0 || (float)((int)E (G->self)->cu_customflags & (int)2112.0f))
 	{
 		// cu_player_run();
-		qc::cu_player_run(game::self ());
+		qc::cu_player_run (game::self ());
 		// return;
 		return;
 	}
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// self.weaponframe = self.weaponframe + 1;
-	game::self ().set (&qfields::weaponframe, E(G->self)->weaponframe + 1.0f);
+	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
 	// if (self.weaponframe == 5)
-	if (E(G->self)->weaponframe == 5.0f)
+	if (E (G->self)->weaponframe == 5.0f)
 	{
 		// self.weaponframe = 1;
 		game::self ().set (&qfields::weaponframe, 1.0f);
 	}
 	// cu_W_FireLightning();
-	qc::cu_W_FireLightning();
+	qc::cu_W_FireLightning ();
 	// self.cu_attack_finished = time + 0.2;
 	game::self ().set (&qfields::cu_attack_finished, G->time + 0.200000003f);
 	// }
@@ -826,25 +826,25 @@ void cu_player_light2 ()
 	// void() cu_player_light2   =[$light2, cu_player_light1  ]
 	game::self ().state (106.0f, G->cu_player_light1);
 	// if (!self.button0 || (self.cu_customflags & (cu_CFL_PLUNGE|cu_CFL_LIMBO)))
-	if (!E(G->self)->button0 || (float)((int)E(G->self)->cu_customflags & (int)2112.0f))
+	if (!E (G->self)->button0 || (float)((int)E (G->self)->cu_customflags & (int)2112.0f))
 	{
 		// cu_player_run();
-		qc::cu_player_run(game::self ());
+		qc::cu_player_run (game::self ());
 		// return;
 		return;
 	}
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// self.weaponframe = self.weaponframe + 1;
-	game::self ().set (&qfields::weaponframe, E(G->self)->weaponframe + 1.0f);
+	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
 	// if (self.weaponframe == 5)
-	if (E(G->self)->weaponframe == 5.0f)
+	if (E (G->self)->weaponframe == 5.0f)
 	{
 		// self.weaponframe = 1;
 		game::self ().set (&qfields::weaponframe, 1.0f);
 	}
 	// cu_W_FireLightning();
-	qc::cu_W_FireLightning();
+	qc::cu_W_FireLightning ();
 	// self.cu_attack_finished = time + 0.2;
 	game::self ().set (&qfields::cu_attack_finished, G->time + 0.200000003f);
 	// }
@@ -917,7 +917,7 @@ void cu_PainSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PainSound);
-	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_rs, t0;
 	// if (self.health < 0)
 	if (self->health < 0.0f)
@@ -926,39 +926,39 @@ void cu_PainSound (Ent self)
 		return;
 	}
 	// if (cu_damage_attacker.classname == "teledeath")
-	if (QCPP_SEQ(E(G->cu_damage_attacker)->classname, qstr::teledeath))
+	if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::teledeath))
 	{
 		// sound (self, cu_CHAN_VOICE, "player/teledth1.wav", 1, cu_ATTN_NONE);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_teledth1_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_teledth1_wav, 1.0f, G->cVR_OffHand);
 		// return;
 		return;
 	}
 	// if (self.watertype == cu_CONTENT_WATER && self.waterlevel >= 3 && !cu_has_biosuit(self))
 	t0 = self->watertype == G->CONTENT_WATER_;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t1 = self->waterlevel >= 3.0f;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = !qc::cu_has_biosuit(self);
+		t1 = !qc::cu_has_biosuit (self);
 	}
 	if (t0 && t1)
 	{
 		// cu_DeathBubbles(1);
-		qc::cu_DeathBubbles(self, 1.0f);
+		qc::cu_DeathBubbles (self, 1.0f);
 		// if (random() > 0.5)
-		t0 = qbi::random() > 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () > 0.5f;
+		if (QI (t0))
 		{
 			// sound (self, cu_CHAN_VOICE, "player/drown1.wav", 1, cu_ATTN_NORM);
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_drown1_wav, 1.0f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_drown1_wav, 1.0f, G->TRUE_);
 			// return;
 			return;
 		}
 		// sound (self, cu_CHAN_VOICE, "player/drown2.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_drown2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_drown2_wav, 1.0f, G->TRUE_);
 		// return;
 		return;
 	}
@@ -966,24 +966,24 @@ void cu_PainSound (Ent self)
 	t0 = self->watertype == G->CONTENT_SLIME_ || self->watertype == G->CONTENT_LAVA_;
 	t1 = G->cu_damage_attacker == G->world;
 	t0 = t0 && t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// cu_damage_attacker.classname == "fireball")
-		t1 = QCPP_SEQ(E(G->cu_damage_attacker)->classname, qstr::fireball);
+		t1 = QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::fireball);
 	}
 	if (t0 || t1)
 	{
 		// if (random() > 0.5)
-		t0 = qbi::random() > 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () > 0.5f;
+		if (QI (t0))
 		{
 			// sound (self, cu_CHAN_VOICE, "player/lburn1.wav", 1, cu_ATTN_NORM);
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_lburn1_wav, 1.0f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_lburn1_wav, 1.0f, G->TRUE_);
 			// return;
 			return;
 		}
 		// sound (self, cu_CHAN_VOICE, "player/lburn2.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_lburn2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_lburn2_wav, 1.0f, G->TRUE_);
 		// return;
 		return;
 	}
@@ -991,7 +991,7 @@ void cu_PainSound (Ent self)
 	if (self->cu_pain_finished > G->time)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
-		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// return;
 		return;
 	}
@@ -1001,52 +1001,52 @@ void cu_PainSound (Ent self)
 	if ((float)((int)self->cu_customflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
-		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// sound (self, cu_CHAN_VOICE, "player/axhit1.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_axhit1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_axhit1_wav, 1.0f, G->TRUE_);
 		// return;
 		return;
 	}
 	// cu_rs = rint((random() * 5) + 1);
-	t0 = qbi::random() * 5.0f;
-	cu_rs = qbi::rint(t0 + 1.0f);
+	t0 = qbi::random () * 5.0f;
+	cu_rs = qbi::rint (t0 + 1.0f);
 	// self.noise = cu_string_null;
 	self.set (&qfields::noise, G->cu_string_null);
 	// if (cu_rs == 1)
-	switch (qcpp_case(cu_rs))
+	switch (qcpp_case (cu_rs))
 	{
-	case 1:
-		// self.noise = "player/pain1.wav";
-		self.set (&qfields::noise, qstr::player_pain1_wav);
-		// else if (cu_rs == 2)
-		break;
-	case 2:
-		// self.noise = "player/pain2.wav";
-		self.set (&qfields::noise, qstr::player_pain2_wav);
-		// else if (cu_rs == 3)
-		break;
-	case 3:
-		// self.noise = "player/pain3.wav";
-		self.set (&qfields::noise, qstr::player_pain3_wav);
-		// else if (cu_rs == 4)
-		break;
-	case 4:
-		// self.noise = "player/pain4.wav";
-		self.set (&qfields::noise, qstr::player_pain4_wav);
-		// else if (cu_rs == 5)
-		break;
-	case 5:
-		// self.noise = "player/pain5.wav";
-		self.set (&qfields::noise, qstr::player_pain5_wav);
-		// else
-		// self.noise = "player/pain6.wav";
-		break;
-	default:
-		self.set (&qfields::noise, qstr::player_pain6_wav);
-		// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-		break;
+		case 1:
+			// self.noise = "player/pain1.wav";
+			self.set (&qfields::noise, qstr::player_pain1_wav);
+			// else if (cu_rs == 2)
+			break;
+		case 2:
+			// self.noise = "player/pain2.wav";
+			self.set (&qfields::noise, qstr::player_pain2_wav);
+			// else if (cu_rs == 3)
+			break;
+		case 3:
+			// self.noise = "player/pain3.wav";
+			self.set (&qfields::noise, qstr::player_pain3_wav);
+			// else if (cu_rs == 4)
+			break;
+		case 4:
+			// self.noise = "player/pain4.wav";
+			self.set (&qfields::noise, qstr::player_pain4_wav);
+			// else if (cu_rs == 5)
+			break;
+		case 5:
+			// self.noise = "player/pain5.wav";
+			self.set (&qfields::noise, qstr::player_pain5_wav);
+			// else
+			// self.noise = "player/pain6.wav";
+			break;
+		default:
+			self.set (&qfields::noise, qstr::player_pain6_wav);
+			// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
+			break;
 	}
-	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// return;
 }
 
@@ -1057,7 +1057,7 @@ void cu_player_pain1 (Ent self)
 	const FnFrame frame (fnum::cu_player_pain1);
 	// void() cu_player_pain1 = [ $pain1, cu_player_pain2 ] {cu_PainSound();self.weaponframe=0;}
 	self.state (35.0f, G->cu_player_pain2);
-	qc::cu_PainSound(self);
+	qc::cu_PainSound (self);
 	self.set (&qfields::weaponframe, 0.0f);
 }
 
@@ -1113,7 +1113,7 @@ void cu_player_axpain1 (Ent self)
 	const FnFrame frame (fnum::cu_player_axpain1);
 	// void() cu_player_axpain1 = [ $axpain1, cu_player_axpain2 ] {cu_PainSound();self.weaponframe=0;}
 	self.state (29.0f, G->cu_player_axpain2);
-	qc::cu_PainSound(self);
+	qc::cu_PainSound (self);
 	self.set (&qfields::weaponframe, 0.0f);
 }
 
@@ -1175,8 +1175,8 @@ void cu_player_pain (Ent self, Ent, float)
 		return;
 	}
 	// if (cu_has_invis(self))
-	t0 = qc::cu_has_invis(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::cu_has_invis (self) != 0.0f;
+	if (QI (t0))
 	{
 		// return;  // eyes don't have pain frames
 		return;
@@ -1185,12 +1185,12 @@ void cu_player_pain (Ent self, Ent, float)
 	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// cu_player_axpain1 ();
-		qc::cu_player_axpain1(self);
+		qc::cu_player_axpain1 (self);
 		// }
 		return;
 	}
 	// cu_player_pain1 ();
-	qc::cu_player_pain1(self);
+	qc::cu_player_pain1 (self);
 	// }
 }
 
@@ -1201,7 +1201,7 @@ void cu_DeathBubblesSpawn (Ent self)
 	const FnFrame frame (fnum::cu_DeathBubblesSpawn);
 	[[maybe_unused]] int cu_bubble;
 	// if (self.owner.waterlevel < 3)
-	if (E(self->owner)->waterlevel < 3.0f)
+	if (E (self->owner)->waterlevel < 3.0f)
 	{
 		// remove(self); // remove bubble spawner
 		bi::remove (self);
@@ -1209,7 +1209,7 @@ void cu_DeathBubblesSpawn (Ent self)
 		return;
 	}
 	// cu_bubble = cu_bubble_spawn(self.owner.origin + '0 0 24');
-	cu_bubble = qc::cu_bubble_spawn(E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 24.0f)).ofs ();
+	cu_bubble = qc::cu_bubble_spawn (E (self->owner)->origin + glm::vec3 (0.0f, 0.0f, 24.0f)).ofs ();
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = cu_DeathBubblesSpawn;
@@ -1259,22 +1259,22 @@ void cu_DeathSound (Ent self)
 	const FnFrame frame (fnum::cu_DeathSound);
 	float cu_rs, t0;
 	// if (self.waterlevel >= 3 && !cu_has_biosuit(self))
-	if (self->waterlevel >= 3.0f && !qc::cu_has_biosuit(self))
+	if (self->waterlevel >= 3.0f && !qc::cu_has_biosuit (self))
 	{
 		// if (self.watertype == cu_CONTENT_WATER || self.watertype == cu_CONTENT_SLIME)
 		if (self->watertype == G->CONTENT_WATER_ || self->watertype == G->CONTENT_SLIME_)
 		{
 			// cu_DeathBubbles(20);
-			qc::cu_DeathBubbles(self, 20.0f);
+			qc::cu_DeathBubbles (self, 20.0f);
 			// sound (self, cu_CHAN_VOICE, "player/h2odeath.wav", 1, cu_ATTN_NONE);
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_h2odeath_wav, 1.0f, G->cVR_OffHand);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_h2odeath_wav, 1.0f, G->cVR_OffHand);
 			// return;
 			return;
 		}
 		// cu_rs = rint ((random() * 4) + 1);
 	}
-	t0 = qbi::random() * 4.0f;
-	cu_rs = qbi::rint(t0 + 1.0f);
+	t0 = qbi::random () * 4.0f;
+	cu_rs = qbi::rint (t0 + 1.0f);
 	// if (cu_rs == 1)
 	if (cu_rs == 1.0f)
 	{
@@ -1306,7 +1306,7 @@ void cu_DeathSound (Ent self)
 		self.set (&qfields::noise, qstr::player_death5_wav);
 	}
 	// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NONE);
-	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->cVR_OffHand);
+	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->cVR_OffHand);
 	// return;
 }
 
@@ -1327,56 +1327,56 @@ void cu_GibPlayer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GibPlayer);
-	int t1 = I(87872); // (read before written on a path: the VM's slot)
+	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// cu_PlayerDead();
-	qc::cu_PlayerDead(self);
+	qc::cu_PlayerDead (self);
 	// if (cu_damage_attacker.classname == "trigger_void" || cu_damage_attacker.classname == "func_void" )
-	t0 = QI(QCPP_SEQ(E(G->cu_damage_attacker)->classname, qstr::trigger_void));
+	t0 = QI (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::trigger_void));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(G->cu_damage_attacker)->classname, qstr::func_void));
+		t1 = QI (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::func_void));
 	}
-	if (QF(t0) || QF(t1))
+	if (QF (t0) || QF (t1))
 	{
 		// sound (self, cu_CHAN_VOICE, cu_damage_attacker.noise2, 1, cu_ATTN_NONE);
-		qc::sound(self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->cu_damage_attacker)->noise2.bits ())), 1.0f, G->cVR_OffHand);
+		qc::sound (self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->cu_damage_attacker)->noise2.bits ())), 1.0f, G->cVR_OffHand);
 		// cu_TintScreenColor(self, 255, '32 0 0');
-		qc::cu_TintScreenColor(self, 255.0f, glm::vec3(32.0f, 0.0f, 0.0f));
+		qc::cu_TintScreenColor (self, 255.0f, glm::vec3 (32.0f, 0.0f, 0.0f));
 		// return;
 		return;
 	}
 	// if (cu_damage_attacker.classname == "teledeath")
-	if (QCPP_SEQ(E(G->cu_damage_attacker)->classname, qstr::teledeath))
+	if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::teledeath))
 	{
 		// sound (self, cu_CHAN_VOICE, "player/teledth1.wav", 1, cu_ATTN_NONE);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_teledth1_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_teledth1_wav, 1.0f, G->cVR_OffHand);
 		// else if (cu_damage_attacker.classname == "teledeath2")
 	}
-	else if (QCPP_SEQ(E(G->cu_damage_attacker)->classname, qstr::teledeath2))
+	else if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::teledeath2))
 	{
 		// sound (self, cu_CHAN_VOICE, "player/teledth1.wav", 1, cu_ATTN_NONE);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_teledth1_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_teledth1_wav, 1.0f, G->cVR_OffHand);
 		// else
 		// if (random() < 0.5)
 	}
 	else
 	{
-		t0 = QI(qbi::random() < 0.5f);
+		t0 = QI (qbi::random () < 0.5f);
 		if (t0)
 		{
 			// sound (self, cu_CHAN_VOICE, "player/gib.wav", 1, cu_ATTN_NONE);
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_gib_wav, 1.0f, G->cVR_OffHand);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_gib_wav, 1.0f, G->cVR_OffHand);
 			// else
 			// sound (self, cu_CHAN_VOICE, "player/udeath.wav", 1, cu_ATTN_NONE);
 		}
 		else
 		{
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->cVR_OffHand);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->cVR_OffHand);
 			// cu_GibSpray ("progs/h_player.mdl", self.health);
 		}
 	}
-	qc::cu_GibSpray(self, qstr::progs_h_player_mdl, self->health);
+	qc::cu_GibSpray (self, qstr::progs_h_player_mdl, self->health);
 	// }
 }
 
@@ -1400,29 +1400,29 @@ void cu_PlayerDie (Ent self)
 	// self.modelindex = cu_modelindex_player; // don't use eyes
 	self.set (&qfields::modelindex, G->cu_modelindex_player);
 	// self.items = cu_not(self.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
-	self.set (&qfields::items, qc::cu_not(self->items, 7864320.0f));
+	self.set (&qfields::items, qc::cu_not (self->items, 7864320.0f));
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// cu_clientsAlive -= 1;
 	G->cu_clientsAlive = G->cu_clientsAlive - 1.0f;
 	// cu_set_respawn_delay(); // coop 1 respawn lockout
-	qc::cu_set_respawn_delay(self);
+	qc::cu_set_respawn_delay (self);
 	// if ((deathmatch || coop) && mapname != "start")
-	if ((G->deathmatch || G->coop) && QCPP_SNE(G->mapname, qstr::start))
+	if ((G->deathmatch || G->coop) && QCPP_SNE (G->mapname, qstr::start))
 	{
 		// cu_DropBackpack();
-		qc::cu_DropBackpack(self);
+		qc::cu_DropBackpack (self);
 	}
 	// if (coop) // save the keys
 	if (G->coop != 0.0f)
 	{
 		// cu_TransferKeys();
-		qc::cu_TransferKeys(self);
+		qc::cu_TransferKeys (self);
 	}
 	// self.weaponmodel = cu_string_null;
 	self.set (&qfields::weaponmodel, G->cu_string_null);
 	// self.view_ofs = '0 0 0';
-	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.flags = self.flags - (self.flags & cu_FL_ONGROUND);
@@ -1435,41 +1435,41 @@ void cu_PlayerDie (Ent self)
 	{
 		// self.velocity_z = self.velocity_z + random()*300;
 		t0 = self->velocity.z;
-		t1 = qbi::random() * 300.0f;
+		t1 = qbi::random () * 300.0f;
 		t0 = t0 + t1;
-		QSETF(self, fld::velocity_z, 798681, t0);
+		QSETF (self, fld::velocity_z, 798681, t0);
 	}
 	// cu_player_spawn_void_monitor();
-	qc::cu_player_spawn_void_monitor(self);
+	qc::cu_player_spawn_void_monitor (self);
 	// if (self.health < -40)
 	if (self->health < -40.0f)
 	{
 		// cu_GibPlayer ();
-		qc::cu_GibPlayer(self);
+		qc::cu_GibPlayer (self);
 		// return;
 		return;
 	}
 	// cu_DeathSound();
-	qc::cu_DeathSound(self);
+	qc::cu_DeathSound (self);
 	// self.angles_x = 0;
-	QSETF(self, fld::angles_x, 798690, 0.0f);
+	QSETF (self, fld::angles_x, 798690, 0.0f);
 	// self.angles_z = 0;
-	QSETF(self, fld::angles_z, 798692, 0.0f);
+	QSETF (self, fld::angles_z, 798692, 0.0f);
 	// if (self.weapon == cu_IT_AXE )
 	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// cu_player_die_ax1 ();
-		qc::cu_player_die_ax1();
+		qc::cu_player_die_ax1 ();
 		// return;
 		return;
 	}
 	// cu_i = 1 + floor(random()*6);
-	cu_i = 1.0f + qbi::floor(qbi::random() * 6.0f);
+	cu_i = 1.0f + qbi::floor (qbi::random () * 6.0f);
 	// if (cu_i == 1)
 	if (cu_i == 1.0f)
 	{
 		// cu_player_diea1();
-		qc::cu_player_diea1();
+		qc::cu_player_diea1 ();
 		// }
 		return;
 	}
@@ -1477,7 +1477,7 @@ void cu_PlayerDie (Ent self)
 	if (cu_i == 2.0f)
 	{
 		// cu_player_dieb1();
-		qc::cu_player_dieb1();
+		qc::cu_player_dieb1 ();
 		// }
 		return;
 	}
@@ -1485,7 +1485,7 @@ void cu_PlayerDie (Ent self)
 	if (cu_i == 3.0f)
 	{
 		// cu_player_diec1();
-		qc::cu_player_diec1();
+		qc::cu_player_diec1 ();
 		// }
 		return;
 	}
@@ -1493,12 +1493,12 @@ void cu_PlayerDie (Ent self)
 	if (cu_i == 4.0f)
 	{
 		// cu_player_died1();
-		qc::cu_player_died1();
+		qc::cu_player_died1 ();
 		// }
 		return;
 	}
 	// cu_player_diee1();
-	qc::cu_player_diee1();
+	qc::cu_player_diee1 ();
 	// }
 }
 
@@ -1508,7 +1508,7 @@ void cu_set_suicide_frame (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_set_suicide_frame);
 	// if (self.model != "progs/player.mdl")
-	if (QI(QCPP_SNE(self->model, qstr::progs_player_mdl)))
+	if (QI (QCPP_SNE (self->model, qstr::progs_player_mdl)))
 	{
 		// return; // already gibbed
 		return;
@@ -2096,806 +2096,806 @@ namespace qct
 {
 void cu_player_stand1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_stand1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_run ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_run (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_shot1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_shot1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_shot2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_shot2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_shot3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_shot3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_shot4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_shot4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_shot5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_shot5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_shot6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_shot6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axecyc ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axecyc (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axe1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axe1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axe2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axe2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axe3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axe3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axe4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axe4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axe5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axe5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axe6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axe6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axeb1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axeb1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axeb2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axeb2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axeb3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axeb3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axeb4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axeb4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axeb5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axeb5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axeb6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axeb6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axec1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axec1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axec2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axec2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axec3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axec3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axec4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axec4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axec5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axec5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axec6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axec6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axed1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axed1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axed2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axed2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axed3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axed3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axed4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axed4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axed5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axed5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axed6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axed6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axee1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axee1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axee2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axee2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axee3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axee3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axee4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axee4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axee5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axee5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axee6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axee6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axee7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axee7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axee8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axee8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axe ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axe (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_nail ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_nail (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_light1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_light1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_light2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_light2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_rocket1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_rocket1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_rocket2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_rocket2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_rocket3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_rocket3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_rocket4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_rocket4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_rocket5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_rocket5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_rocket6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_rocket6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_PainSound ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_PainSound (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_pain1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_pain1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_pain2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_pain2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_pain3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_pain3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_pain4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_pain4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_pain5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_pain5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_pain6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_pain6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axpain1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axpain1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axpain2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axpain2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axpain3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axpain3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axpain4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axpain4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axpain5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axpain5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_axpain6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_axpain6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_player_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_player_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void cu_DeathBubblesSpawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_DeathBubblesSpawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_DeathBubbles ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_DeathBubbles (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_DeathBubbles (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void cu_DeathSound ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_DeathSound (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_PlayerDead ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_PlayerDead (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_GibPlayer ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_GibPlayer (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_PlayerDie ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_PlayerDie (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_set_suicide_frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_set_suicide_frame (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diea11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diea11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_dieb1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_dieb1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_dieb2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_dieb2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_dieb3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_dieb3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_dieb4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_dieb4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_dieb5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_dieb5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_dieb6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_dieb6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_dieb7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_dieb7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_dieb8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_dieb8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_dieb9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_dieb9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diec15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diec15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_died1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_died1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_died2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_died2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_died3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_died3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_died4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_died4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_died5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_died5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_died6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_died6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_died7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_died7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_died8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_died8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_died9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_died9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diee1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diee1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diee2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diee2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diee3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diee3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diee4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diee4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diee5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diee5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diee6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diee6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diee7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diee7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diee8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diee8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_diee9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_diee9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_die_ax1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_die_ax1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_die_ax2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_die_ax2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_die_ax3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_die_ax3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_die_ax4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_die_ax4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_die_ax5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_die_ax5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_die_ax6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_die_ax6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_die_ax7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_die_ax7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_die_ax8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_die_ax8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_player_die_ax9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_player_die_ax9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

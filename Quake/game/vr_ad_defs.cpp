@@ -40,7 +40,7 @@ float VR_Pack_AD ()
 	const FnFrame frame (fnum::VR_Pack_AD);
 	float t0;
 	// return cvar_hget(cvarh_vr_ad_status) == 1;
-	t0 = qbi::cvar_hget(G->cvarh_vr_ad_status) == 1.0f;
+	t0 = qbi::cvar_hget (G->cvarh_vr_ad_status) == 1.0f;
 	return t0;
 }
 
@@ -50,8 +50,8 @@ float AD_Rules ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Rules);
 	// float() AD_Rules = { return VR_Ruleset() == VR_RULES_AD; };
-	F(OFS_RETURN) = qc::VR_Ruleset();
-	return F(OFS_RETURN) == G->VR_ATT_DAGGER_;
+	F (OFS_RETURN) = qc::VR_Ruleset ();
+	return F (OFS_RETURN) == G->VR_ATT_DAGGER_;
 }
 
 // vr_ad_defs.qc:18
@@ -62,11 +62,11 @@ float VR_AD_FeatureScope (float scope)
 	float t0;
 	bool t1;
 	// return cvar_hget(cvarh_vr_ad_mounted) && (scope == 2 || (scope == 1 && AD_Rules()));
-	t0 = qbi::cvar_hget(G->cvarh_vr_ad_mounted);
+	t0 = qbi::cvar_hget (G->cvarh_vr_ad_mounted);
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		t1 = scope == 2.0f || (scope == 1.0f && qc::AD_Rules());
+		t1 = scope == 2.0f || (scope == 1.0f && qc::AD_Rules ());
 	}
 	return t0 && t1;
 }
@@ -78,9 +78,9 @@ float AD_UpgradeScope ()
 	const FnFrame frame (fnum::AD_UpgradeScope);
 	float s, ternary;
 	// float s = cvar_hget(cvarh_vr_ad_upgrades);
-	s = qbi::cvar_hget(G->cvarh_vr_ad_upgrades);
+	s = qbi::cvar_hget (G->cvarh_vr_ad_upgrades);
 	// return (s == 1 && cvar_hget(cvarh_vr_ad_everywhere)) ? 2 : s;
-	if (s == 1.0f && qbi::cvar_hget(G->cvarh_vr_ad_everywhere))
+	if (s == 1.0f && qbi::cvar_hget (G->cvarh_vr_ad_everywhere))
 	{
 		ternary = 2.0f;
 		return ternary;
@@ -95,22 +95,22 @@ namespace qct
 {
 void VR_Pack_AD ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Pack_AD ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Pack_AD ();
 }
 void AD_Rules ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_Rules ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::AD_Rules ();
 }
 void VR_AD_FeatureScope ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_FeatureScope (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_AD_FeatureScope (F (OFS_PARM0));
 }
 void AD_UpgradeScope ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_UpgradeScope ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::AD_UpgradeScope ();
 }
 } // namespace qct

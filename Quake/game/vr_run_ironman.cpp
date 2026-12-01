@@ -42,14 +42,14 @@ float VR_RunIronman_Respawn ()
 	const FnFrame frame (fnum::VR_RunIronman_Respawn);
 	bool t0;
 	// if(!cvar_hget(cvarh_vr_run_ironman) || coop || deathmatch)
-	t0 = !qbi::cvar_hget(G->cvarh_vr_run_ironman);
+	t0 = !qbi::cvar_hget (G->cvarh_vr_run_ironman);
 	if ((t0 || G->coop) || G->deathmatch)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(!vr_restart_queued) // (once: PlayerDeathThink asks every frame the button is held)
-	if (!QI(G->vr_restart_queued))
+	if (!QI (G->vr_restart_queued))
 	{
 		// vr_restart_queued = TRUE;
 		G->vr_restart_queued = G->TRUE_;
@@ -68,7 +68,7 @@ namespace qct
 {
 void VR_RunIronman_Respawn ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunIronman_Respawn ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RunIronman_Respawn ();
 }
 } // namespace qct

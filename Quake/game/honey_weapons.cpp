@@ -25,8 +25,8 @@ namespace fnum
 constexpr int splashy = 8487;
 constexpr int poopy = 8488;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -40,7 +40,7 @@ void splashy (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::splashy);
 	// spawn_tfog(self.origin);
-	qc::spawn_tfog(self->origin);
+	qc::spawn_tfog (self->origin);
 	// self.think = splashy;
 	self.set (&qfields::think, G->splashy);
 	// self.nextthink = time + 1;
@@ -60,9 +60,10 @@ void poopy (Str lol)
 	for (;;)
 	{
 		frame.loop ();
-		if (!rnde) break;
+		if (!rnde)
+			break;
 		// if(rnde.health > 0){
-		if (E(rnde)->health > 0.0f)
+		if (E (rnde)->health > 0.0f)
 		{
 			// eprint(rnde);
 			bi::eprint (Ent (rnde));
@@ -84,14 +85,14 @@ namespace qct
 {
 void splashy ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::splashy (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void poopy ()
 {
-	float *const qg = qcvm->globals;
-	qc::poopy (Str (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::poopy (Str (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 } // namespace qct

@@ -40,7 +40,7 @@ enum class Step
 	CrateMade, // 20: the crate placed before it, thrown next frame
 	Thrown,    // 20: the crate on its way
 	Down,      // torn off: until it is up
-	Up,        // up: until it has moved
+	Up,     // up: until it has moved
 };
 
 // the case running (not saved: a test's own)
@@ -50,12 +50,12 @@ struct CrucTest
 	Step step = Step::Idle;
 	float started = 0.0f, since = 0.0f;
 	int zombie = 0, crate = 0, player = 0;
-	glm::vec3 upAt{0.0f};
+	glm::vec3 upAt {0.0f};
 	bool fell = false;
 };
 CrucTest ct;
 
-void check (bool ok, const char *what)
+void check (bool ok, const char* what)
 {
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
@@ -65,19 +65,19 @@ void finish ()
 	const Ent crate (ct.crate);
 	if (crate && !crate.ed ()->free && !ZA_STRCMP (crate.str (&qfields::classname).c_str (), "vr_crate"))
 		game::bi::remove (crate);
-	ct = CrucTest{};
+	ct = CrucTest {};
 	qc::VR_Test_Verdict ();
 }
 
 // The crucified zombie on its wall nearest `near` (start's), or world.
-Ent nearestOnWall (const glm::vec3 &near, int &count)
+Ent nearestOnWall (const glm::vec3& near, int& count)
 {
-	Ent best{};
+	Ent best {};
 	float bestD = 1e9f;
 	count = 0;
 	for (int i = 1; i < qcvm->num_edicts; ++i)
 	{
-		edict_t *ed = EDICT_NUM (i);
+		edict_t* ed = EDICT_NUM (i);
 		if (ed->free)
 			continue;
 		const Ent e (EDICT_TO_PROG (ed));
@@ -115,22 +115,28 @@ void tornChecks (Ent z)
 	ct.fell = game::truthy (z->vr_knockdown) || z->inpain == 2.0f;
 	check (ct.fell, "it falls (a ragdoll knockdown, or its fall-down animation)");
 	check (z.ent (&qfields::enemy) == Ent (ct.player), "it goes after who tore it off (you: shot, or your throw)");
-	Con_Printf ("cructest: zombie %d torn off: knockdown %g, inpain %g, at %.0f %.0f %.0f\n", NUM_FOR_EDICT (z.ed ()),
-				z->vr_knockdown, z->inpain, z->origin.x, z->origin.y, z->origin.z);
+	Con_Printf ("cructest: zombie %d torn off: knockdown %g, inpain %g, at %.0f %.0f %.0f\n",
+	            NUM_FOR_EDICT (z.ed ()),
+	            z->vr_knockdown,
+	            z->inpain,
+	            z->origin.x,
+	            z->origin.y,
+	            z->origin.z);
 	ct.step = Step::Down;
 	ct.since = game::glob<QG_VIEW> ().time;
 }
 
 void begin (float which)
 {
-	QG_VIEW &g = game::glob<QG_VIEW> ();
+	QG_VIEW& g = game::glob<QG_VIEW> ();
 	qc::VR_Test_BeginFlags (Str::engine ("cructest"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
-	ct = CrucTest{};
+	ct = CrucTest {};
 	ct.which = which;
 	ct.started = g.time;
 	ct.player = firstPlayer ().ofs ();
 	int count = 0;
-	const Ent z = nearestOnWall (which == 19.0f ? glm::vec3 (120.0f, 1808.0f, -264.0f) : glm::vec3 (-96.0f, 1608.0f, -264.0f), count);
+	const Ent z = nearestOnWall (which == 19.0f ? glm::vec3 (120.0f, 1808.0f, -264.0f) : glm::vec3 (-96.0f, 1608.0f, -264.0f),
+	                             count);
 	Con_Printf ("cructest: case %g: %d crucified zombies on their walls\n", which, count);
 	check (count > 0 && z, "start's crucified zombies are on their walls, tearable (vr_crucified_tear)");
 	if (!z)
@@ -146,7 +152,7 @@ void begin (float which)
 		const float health0 = z->health;
 		qc::T_Damage (z, Ent (ct.player), Ent (ct.player), need - 1.0f);
 		check (qc::VR_Cruc_OnWall (z.ofs ()) && z->health == health0 - (need - 1.0f),
-			   "a hit under vr_crucified_tear_damage leaves it on its wall, counted");
+		       "a hit under vr_crucified_tear_damage leaves it on its wall, counted");
 		check (z->frame >= 192.0f && z->frame <= 197.0f, "still writhing in its crucified frames");
 		qc::T_Damage (z, Ent (ct.player), Ent (ct.player), 9.0f); // (a nail)
 		tornChecks (z);
@@ -173,7 +179,7 @@ namespace qc
 {
 void VR_CrucTest_Start (float which)
 {
-	ct = CrucTest{};
+	ct = CrucTest {};
 	ct.which = which;
 	ct.started = game::glob<QG_VIEW> ().time;
 	ct.step = Step::Waiting;
@@ -183,14 +189,14 @@ void VR_CrucTest_Frame ()
 {
 	if (ct.step == Step::Idle)
 		return;
-	QG_VIEW &g = game::glob<QG_VIEW> ();
+	QG_VIEW& g = game::glob<QG_VIEW> ();
 	if (ct.step == Step::Waiting)
 	{
 		if (svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned)
 			begin (ct.which);
 		else if (g.time > ct.started + giveUp)
 		{
-			ct = CrucTest{};
+			ct = CrucTest {};
 			Con_Printf ("cructest: 0 passed, 1 failed (timed out: no player in the game)\n");
 		}
 		return;
@@ -210,52 +216,59 @@ void VR_CrucTest_Frame ()
 	}
 	switch (ct.step)
 	{
-	case Step::CrateMade:
-	{
-		const Ent crate (ct.crate);
-		if (g.time < ct.since + 0.05f)
-			return;
-		const glm::vec3 to = qbi::normalize (z->origin - crate->origin);
-		crate.set (&qfields::flags, (float)((int)crate->flags & ~512)); // (FL_ONGROUND off)
-		crate.set (&qfields::velocity, to * throwSpeed);
-		crate.set (&qfields::owner, Ent (ct.player)); // (thrown by you: VR_Throw_Thrower, whom it goes after)
-		ct.step = Step::Thrown;
-		ct.since = g.time;
-		return;
-	}
-	case Step::Thrown:
-		if (qc::VR_Cruc_OnWall (z.ofs ()))
+		case Step::CrateMade:
 		{
-			if (g.time > ct.since + 3.0f)
-			{
-				check (false, "the thrown crate tore it off its wall");
-				finish ();
-			}
+			const Ent crate (ct.crate);
+			if (g.time < ct.since + 0.05f)
+				return;
+			const glm::vec3 to = qbi::normalize (z->origin - crate->origin);
+			crate.set (&qfields::flags, (float)((int)crate->flags & ~512)); // (FL_ONGROUND off)
+			crate.set (&qfields::velocity, to * throwSpeed);
+			crate.set (&qfields::owner, Ent (ct.player)); // (thrown by you: VR_Throw_Thrower, whom it goes after)
+			ct.step = Step::Thrown;
+			ct.since = g.time;
 			return;
 		}
-		check (true, "the thrown crate tore it off its wall");
-		tornChecks (z);
-		return;
-	case Step::Down:
-		if (game::truthy (z->vr_knockdown) || z->inpain == 2.0f)
+		case Step::Thrown:
+			if (qc::VR_Cruc_OnWall (z.ofs ()))
+			{
+				if (g.time > ct.since + 3.0f)
+				{
+					check (false, "the thrown crate tore it off its wall");
+					finish ();
+				}
+				return;
+			}
+			check (true, "the thrown crate tore it off its wall");
+			tornChecks (z);
 			return;
-		Con_Printf ("cructest: up after %.2f s at %.0f %.0f %.0f\n", g.time - ct.since, z->origin.x, z->origin.y, z->origin.z);
-		check (z->movetype == 4.0f && z->solid == 3.0f, "up: walking (MOVETYPE_STEP, SOLID_SLIDEBOX)");
-		check (clearOfLevel (z), "up out of its wall, clear of the level");
-		check (z->frame < 192.0f, "out of its crucified frames");
-		ct.upAt = z->origin;
-		ct.step = Step::Up;
-		ct.since = g.time;
-		return;
-	case Step::Up:
-		if (g.time < ct.since + chaseTime)
+		case Step::Down:
+			if (game::truthy (z->vr_knockdown) || z->inpain == 2.0f)
+				return;
+			Con_Printf ("cructest: up after %.2f s at %.0f %.0f %.0f\n",
+			            g.time - ct.since,
+			            z->origin.x,
+			            z->origin.y,
+			            z->origin.z);
+			check (z->movetype == 4.0f && z->solid == 3.0f, "up: walking (MOVETYPE_STEP, SOLID_SLIDEBOX)");
+			check (clearOfLevel (z), "up out of its wall, clear of the level");
+			check (z->frame < 192.0f, "out of its crucified frames");
+			ct.upAt = z->origin;
+			ct.step = Step::Up;
+			ct.since = g.time;
 			return;
-		Con_Printf ("cructest: moved %.0f units in %.1f s, enemy %d\n", qbi::vlen (z->origin - ct.upAt), chaseTime,
-					NUM_FOR_EDICT (z.ent (&qfields::enemy).ed ()));
-		check (qbi::vlen (z->origin - ct.upAt) > 8.0f, "an active zombie: it moves");
-		finish ();
-		return;
-	default: return;
+		case Step::Up:
+			if (g.time < ct.since + chaseTime)
+				return;
+			Con_Printf ("cructest: moved %.0f units in %.1f s, enemy %d\n",
+			            qbi::vlen (z->origin - ct.upAt),
+			            chaseTime,
+			            NUM_FOR_EDICT (z.ent (&qfields::enemy).ed ()));
+			check (qbi::vlen (z->origin - ct.upAt) > 8.0f, "an active zombie: it moves");
+			finish ();
+			return;
+		default:
+			return;
 	}
 }
 } // namespace qc

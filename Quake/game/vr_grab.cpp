@@ -56,19 +56,19 @@ float VR_Grab_Query (float xHand, float xUpTo)
 	// vr_grab_dist = 0;
 	G->vr_grab_dist = 0.0f;
 	// if(xUpTo >= VR_GRAB_TORCH && VR_WallTorch_GrabCandidate(xHand))
-	if (xUpTo >= G->IID_HORN_OF_CONJURING_ && qc::VR_WallTorch_GrabCandidate(game::self (), xHand))
+	if (xUpTo >= G->IID_HORN_OF_CONJURING_ && qc::VR_WallTorch_GrabCandidate (game::self (), xHand))
 	{
 		// return VR_GRAB_TORCH;
 		return G->IID_HORN_OF_CONJURING_;
 	}
 	// if(xUpTo >= VR_GRAB_GRENADE_POUCH && VR_HandGrenade_GrabCandidate(xHand))
-	if (xUpTo >= G->VR_GRAB_GRENADE_POUCH_ && qc::VR_HandGrenade_GrabCandidate(game::self (), xHand))
+	if (xUpTo >= G->VR_GRAB_GRENADE_POUCH_ && qc::VR_HandGrenade_GrabCandidate (game::self (), xHand))
 	{
 		// return VR_GRAB_GRENADE_POUCH;
 		return G->VR_GRAB_GRENADE_POUCH_;
 	}
 	// if(xUpTo >= VR_GRAB_AMMO_POUCH && VR_Reload_GrabCandidate(xHand))
-	if (xUpTo >= G->VR_GRAB_AMMO_POUCH_ && qc::VR_Reload_GrabCandidate(xHand))
+	if (xUpTo >= G->VR_GRAB_AMMO_POUCH_ && qc::VR_Reload_GrabCandidate (xHand))
 	{
 		// return VR_GRAB_AMMO_POUCH;
 		return G->VR_GRAB_AMMO_POUCH_;
@@ -119,9 +119,9 @@ float VR_Grab_Answers (float xHand, float xKind)
 	float kind, t1;
 	int ternary, ternary_77503, ternary_77504;
 	// float kind = VR_Grab_Query(xHand, xKind);
-	kind = qc::VR_Grab_Query(xHand, xKind);
+	kind = qc::VR_Grab_Query (xHand, xKind);
 	// if(kind != VR_GRAB_NONE && cvar_hget(cvarh_vr_debug_grab))
-	if (kind != G->cVR_OffHand && qbi::cvar_hget(G->cvarh_vr_debug_grab))
+	if (kind != G->cVR_OffHand && qbi::cvar_hget (G->cvarh_vr_debug_grab))
 	{
 		// bprint(sprintf("grabquery: %s hand, %s (%s, %.1f u)%s\n", xHand == cVR_MainHand ? "main" : "off", VR_Grab_Name(kind),
 		if (xHand == G->TRUE_)
@@ -133,14 +133,14 @@ float VR_Grab_Answers (float xHand, float xKind)
 			ternary = qstr::off.id ();
 		}
 		// vr_grab_ent == world ? "made" : vr_grab_ent.classname, vr_grab_dist,
-		t1 = qc::VR_Grab_Name(kind).bits ();
+		t1 = qc::VR_Grab_Name (kind).bits ();
 		if (G->vr_grab_ent == G->world)
 		{
 			ternary_77503 = qstr::made.id ();
 		}
 		else
 		{
-			ternary_77503 = E(G->vr_grab_ent)->classname.id ();
+			ternary_77503 = E (G->vr_grab_ent)->classname.id ();
 			// kind == xKind ? "" : sprintf(", not the %s's", VR_Grab_Name(xKind))));
 		}
 		if (kind == xKind)
@@ -149,8 +149,8 @@ float VR_Grab_Answers (float xHand, float xKind)
 		}
 		else
 		{
-			I(OFS_RETURN) = qc::VR_Grab_Name(xKind).id ();
-			ternary_77504 = bi::sprintf (qstr::not_the_s_s, F(OFS_RETURN)).id ();
+			I (OFS_RETURN) = qc::VR_Grab_Name (xKind).id ();
+			ternary_77504 = bi::sprintf (qstr::not_the_s_s, F (OFS_RETURN)).id ();
 		}
 		bi::bprint (bi::sprintf (qstr::grabquery_s_hand_s_s_1f, ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));
 	}
@@ -164,17 +164,17 @@ namespace qct
 {
 void VR_Grab_Query ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Grab_Query (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Grab_Query (F (OFS_PARM0), F (OFS_PARM1));
 }
 void VR_Grab_Name ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Grab_Name (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_Grab_Name (F (OFS_PARM0)).id ();
 }
 void VR_Grab_Answers ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Grab_Answers (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Grab_Answers (F (OFS_PARM0), F (OFS_PARM1));
 }
 } // namespace qct

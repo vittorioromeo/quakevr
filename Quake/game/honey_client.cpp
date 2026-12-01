@@ -49,8 +49,8 @@ namespace qct
 {
 void Honey_UpdateSecrets ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::Honey_UpdateSecrets ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

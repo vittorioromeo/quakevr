@@ -36,20 +36,20 @@ namespace bi = game::bi;
 using game::Ent;
 using game::Str;
 
-constexpr float giveUp = 8.0f;          // s of game time a case may take
-constexpr float stabSpeed = 6.0f;       // m/s: the mock hand's stab (embedghost's)
-constexpr float handMain = 1.0f;        // QC cVR_MainHand
-constexpr float mainBit = 2.0f;         // VR_Embed_Bit(cVR_MainHand)
-constexpr float attBayonet = 1.0f;      // QC VR_ATT_BAYONET
-constexpr int foregripCarried = 2;      // QC QVR_WPNFLAG_FOREGRIP_CARRIED
+constexpr float giveUp = 8.0f; // s of game time a case may take
+constexpr float stabSpeed = 6.0f; // m/s: the mock hand's stab (embedghost's)
+constexpr float handMain = 1.0f; // QC cVR_MainHand
+constexpr float mainBit = 2.0f; // VR_Embed_Bit(cVR_MainHand)
+constexpr float attBayonet = 1.0f; // QC VR_ATT_BAYONET
+constexpr int foregripCarried = 2; // QC QVR_WPNFLAG_FOREGRIP_CARRIED
 constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
-constexpr float gruntHealth = 1000.0f;  // the grunt's health: stabbed and shot, never killed
-constexpr int landFrames = 144;         // frames the dropped gun may take to lie still
-constexpr int takeFrames = 72;          // frames the hand may take to take it
-constexpr int fireFrames = 36;          // frames the trigger is held (0.5 s)
-constexpr int letGoFrames = 72;         // frames the hand may take to let go
-constexpr float stabReach = 10.0f;      // units past the chest the blade's tip is driven (VR_EH_Blow's)
-constexpr float stabRun = 36.0f;        // units the hand runs up (VR_EH_Blow's)
+constexpr float gruntHealth = 1000.0f; // the grunt's health: stabbed and shot, never killed
+constexpr int landFrames = 144; // frames the dropped gun may take to lie still
+constexpr int takeFrames = 72; // frames the hand may take to take it
+constexpr int fireFrames = 36; // frames the trigger is held (0.5 s)
+constexpr int letGoFrames = 72; // frames the hand may take to let go
+constexpr float stabReach = 10.0f; // units past the chest the blade's tip is driven (VR_EH_Blow's)
+constexpr float stabRun = 36.0f; // units the hand runs up (VR_EH_Blow's)
 
 // the cases: the gun (test 97's VR_AER_Wid index: 0 shotgun, 2 nailgun) and where the hand holds it (-1 its grip, else the
 // fraction along its drawn length vr_mock_hand_to weaponpalm takes it by: its two ends)
@@ -65,13 +65,13 @@ enum class Step
 {
 	Idle,
 	Waiting, // asked: until your client is in the game (its verdict lines are broadcast)
-	Drop,    // off-grip cases: the gun given, then let fall to the floor
-	Land,    // until it lies still
-	Reach,   // the hand onto one of its ends, the grip closed
-	Take,    // until the hand has it
-	Stab,    // the mock hand's stab (VR_EH_Blow's states)
-	Fire,    // the trigger held
-	LetGo,   // the grip let go: until the hand is off it
+	Drop, // off-grip cases: the gun given, then let fall to the floor
+	Land, // until it lies still
+	Reach, // the hand onto one of its ends, the grip closed
+	Take, // until the hand has it
+	Stab, // the mock hand's stab (VR_EH_Blow's states)
+	Fire, // the trigger held
+	LetGo, // the grip let go: until the hand is off it
 };
 
 // the case running (not saved: a test's own)
@@ -80,11 +80,12 @@ struct PropBayonetTest
 	Step step = Step::Idle;
 	float started = 0.0f, caseStart = 0.0f;
 	int player = 0, index = 0, rec = 0, lying = 0, held = 0, frames = 0;
-	float wid = 0.0f, shots0 = 0.0f, flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f, efire0 = 0.0f;
+	float wid = 0.0f, shots0 = 0.0f, flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f,
+	      efire0 = 0.0f;
 };
 PropBayonetTest pb;
 
-void check (bool ok, const char *what)
+void check (bool ok, const char* what)
 {
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
@@ -94,12 +95,12 @@ bool offGrip ()
 	return cases[pb.index].at >= 0.0f;
 }
 
-const char *caseName ()
+const char* caseName ()
 {
 	return offGrip () ? "held off its grip" : "held by its grip";
 }
 
-const char *gunName ()
+const char* gunName ()
 {
 	return qc::WeaponIdToWeaponName (pb.wid).c_str ();
 }
@@ -128,7 +129,7 @@ void finish ()
 	Cbuf_AddText ("-grabmain\nvr_mock_button main trigger 0\nvr_test_handcontact 1 0\nvr_mock_hand_to_absolute 0\n");
 	removeGrunt ();
 	G->vr_eh_givecmd = Str ();
-	pb = PropBayonetTest{};
+	pb = PropBayonetTest {};
 	qc::VR_Test_Verdict ();
 }
 
@@ -211,8 +212,11 @@ void landFrame ()
 	if (!still && pb.frames < landFrames)
 		return;
 	if (!still)
-		Con_Printf ("propbayonet: %s let go of: %s, speed %.1f, %.1f units over the feet\n", gunName (), g ? "lying" : "not found",
-					g ? qbi::vlen (E (g)->velocity) : 0.0f, g ? E (g)->origin.z - p->absmin.z : 0.0f);
+		Con_Printf ("propbayonet: %s let go of: %s, speed %.1f, %.1f units over the feet\n",
+		            gunName (),
+		            g ? "lying" : "not found",
+		            g ? qbi::vlen (E (g)->velocity) : 0.0f,
+		            g ? E (g)->origin.z - p->absmin.z : 0.0f);
 	check (still, "off its grip: the gun let go of lies on the floor");
 	if (!still)
 	{
@@ -253,9 +257,13 @@ void takeFrame ()
 	if (!taken && pb.frames < takeFrames)
 		return;
 	const int flags = (int)p->weaponflags;
-	Con_Printf ("propbayonet: %s taken by its end %.2f: weapon %g, flags %d (carried %d), the hand %.1f units from it\n", gunName (),
-				cases[pb.index].at, p->weapon, flags, flags & foregripCarried,
-				pb.lying && !Ent (pb.lying).ed ()->free ? qbi::vlen (p->handpos - E (pb.lying)->origin) : -1.0f);
+	Con_Printf ("propbayonet: %s taken by its end %.2f: weapon %g, flags %d (carried %d), the hand %.1f units from it\n",
+	            gunName (),
+	            cases[pb.index].at,
+	            p->weapon,
+	            flags,
+	            flags & foregripCarried,
+	            pb.lying && !Ent (pb.lying).ed ()->free ? qbi::vlen (p->handpos - E (pb.lying)->origin) : -1.0f);
 	check (taken && (flags & foregripCarried) != 0, "off its grip: taken by its end, carried there (not by its grip)");
 	Cbuf_AddText ("vr_test_handcontact 1 0\n");
 	if (!taken || !(flags & foregripCarried))
@@ -284,16 +292,23 @@ void stabFrame ()
 		const game::Ent b = qc::VR_Blow (game::self (), handMain);
 		const glm::vec3 hand = p->handpos;
 		const Ent b0 (b);
-		Con_Printf ("propbayonet: %s %s: the blow's line grip %.1f, tip %.1f units from the hand\n", gunName (), caseName (),
-					qbi::vlen (b0->mh_grip - hand), qbi::vlen (b0->mh_far - hand));
+		Con_Printf ("propbayonet: %s %s: the blow's line grip %.1f, tip %.1f units from the hand\n",
+		            gunName (),
+		            caseName (),
+		            qbi::vlen (b0->mh_grip - hand),
+		            qbi::vlen (b0->mh_far - hand));
 		if (offGrip ())
 		{
 			const glm::vec3 chest = qc::VR_EH_Target (G->vr_et_m);
 			G->vr_eh_end = chest - (b0->mh_far - hand) + G->vr_eh_fw * stabReach;
 			G->vr_eh_start = G->vr_eh_end - G->vr_eh_fw * stabRun;
 			char cmd[128];
-			q_snprintf (cmd, sizeof (cmd), "vr_mock_hand_glide 0\nvr_mock_hand_to main %g %g %g\n", G->vr_eh_start.x, G->vr_eh_start.y,
-						G->vr_eh_start.z);
+			q_snprintf (cmd,
+			            sizeof (cmd),
+			            "vr_mock_hand_glide 0\nvr_mock_hand_to main %g %g %g\n",
+			            G->vr_eh_start.x,
+			            G->vr_eh_start.y,
+			            G->vr_eh_start.z);
 			Cbuf_AddText (cmd);
 		}
 	}
@@ -301,8 +316,14 @@ void stabFrame ()
 		return;
 	const game::Ent w = qc::VR_EH_Blade (game::self ());
 	const float hurt = G->vr_et_m != G->world ? gruntHealth - G->vr_et_m->health : 0.0f;
-	Con_Printf ("propbayonet: %s %s stabbed: %s, the grunt hurt %g\n", gunName (), caseName (), w ? "stuck, held" : "not stuck", hurt);
-	check (w.ofs () != 0, offGrip () ? "off its grip: the bayonet stabbed in sticks, the hand holds it" : "by its grip: the bayonet stabbed in sticks");
+	Con_Printf ("propbayonet: %s %s stabbed: %s, the grunt hurt %g\n",
+	            gunName (),
+	            caseName (),
+	            w ? "stuck, held" : "not stuck",
+	            hurt);
+	check (w.ofs () != 0,
+	       offGrip () ? "off its grip: the bayonet stabbed in sticks, the hand holds it"
+	                  : "by its grip: the bayonet stabbed in sticks");
 	check (hurt > 0.0f, offGrip () ? "off its grip: the stab hurts the grunt" : "by its grip: the stab hurts the grunt");
 	if (!w)
 	{
@@ -314,7 +335,8 @@ void stabFrame ()
 	const bool marked = ((int)stuck->vr_hold_offgrip & (int)mainBit) != 0;
 	const game::Ent fires = qc::VR_PropFire_Held (p, handMain);
 	if (offGrip ())
-		check (marked && fires.ofs () == 0, "off its grip: the stuck gun marked held off its grip, not one the trigger fires");
+		check (marked && fires.ofs () == 0,
+		       "off its grip: the stuck gun marked held off its grip, not one the trigger fires");
 	else
 		check (!marked && fires == w, "by its grip: the stuck gun one the trigger fires");
 	if (G->vr_et_m != G->world && G->vr_et_m->health > 0.0f)
@@ -394,7 +416,7 @@ namespace qc
 {
 void VR_PropBayonetTest_Start ()
 {
-	pb = PropBayonetTest{};
+	pb = PropBayonetTest {};
 	pb.started = game::glob<QG_VIEW> ().time;
 	pb.step = Step::Waiting;
 }
@@ -415,7 +437,7 @@ void VR_PropBayonetTest_Frame ()
 		}
 		else if (G->time > pb.started + giveUp)
 		{
-			pb = PropBayonetTest{};
+			pb = PropBayonetTest {};
 			Con_Printf ("propbayonet: 0 passed, 1 failed (timed out: no player in the game)\n");
 		}
 		return;

@@ -41,13 +41,13 @@ unsigned hashFloat (unsigned h, float f)
 // every field of an entity, bit for bit (qfields: the progs' fields, entvars_t's first)
 unsigned hashFields (unsigned h, Ent e)
 {
-	const int *const f = (const int *)e.operator->();
+	const int* const f = (const int*)e.operator->();
 	for (unsigned i = 0; i < sizeof (qfields) / sizeof (int); ++i)
 		h = (h ^ (unsigned)f[i]) * 16777619u;
 	return h;
 }
 
-void check (bool ok, const char *what)
+void check (bool ok, const char* what)
 {
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
@@ -58,7 +58,7 @@ namespace qc
 {
 void HipClock_Test ()
 {
-	QG_VIEW &g = game::glob<QG_VIEW> ();
+	QG_VIEW& g = game::glob<QG_VIEW> ();
 	const float time0 = g.time;
 	const Ent self0 = game::self (), other0 = game::other ();
 	qc::VR_Test_Begin (Str::engine ("hipclock_test"));
@@ -84,7 +84,7 @@ void HipClock_Test ()
 	check (clock->count == 60.0f && clock->cnt == startAt * 5.0f, "a turn a minute, started at cnt x count / 12");
 	const glm::vec3 dir = clock->movedir; // (yaw 90: SetMovedir's forward (0 1 0), turned to the hand's axis)
 	check (qbi::fabs (dir.x + 1.0f) < 1e-5f && qbi::fabs (dir.y) < 1e-5f && qbi::fabs (dir.z) < 1e-5f,
-		   "its axis is -x for a clock facing +y");
+	       "its axis is -x for a clock facing +y");
 
 	// its thinks
 	int fires = 0, passes = 0, badAngles = 0, badThinks = 0;
@@ -100,8 +100,8 @@ void HipClock_Test ()
 		game::call (clock.fn (&qfields::think));
 		const float ang = handAngle (t, clock->cnt, clock->count);
 		const glm::vec3 want = ang * dir;
-		if (QI (clock->ltime) != QI (ang) || QI (clock->angles.x) != QI (want.x) || QI (clock->angles.y) != QI (want.y) ||
-			QI (clock->angles.z) != QI (want.z))
+		if (QI (clock->ltime) != QI (ang) || QI (clock->angles.x) != QI (want.x) ||
+		    QI (clock->angles.y) != QI (want.y) || QI (clock->angles.z) != QI (want.z))
 			++badAngles;
 		if (clock->nextthink != t + 1.0f || clock.fn (&qfields::think) != Fn (g.clock_think))
 			++badThinks;
@@ -109,7 +109,7 @@ void HipClock_Test ()
 		fires += lamp->spawnflags != lit;
 		last = ang;
 		hash = hashFloat (hashFloat (hashFloat (hashFloat (hash, clock->ltime), clock->angles.x), clock->angles.y),
-						  clock->angles.z);
+		                  clock->angles.z);
 	}
 	check (badAngles == 0, "every hand angle is the time's");
 	check (badThinks == 0, "each think sets the next a second on, as clock_think");
@@ -121,8 +121,13 @@ void HipClock_Test ()
 	g.time = time0;
 	g.self = self0;
 	g.other = other0;
-	Con_Printf ("hipclock_test: %d thinks, %d passes of 12, %d fires, %d bad angles, hash %08x, fields %08x\n", numThinks,
-				passes, fires, badAngles, hash, fieldHash);
+	Con_Printf ("hipclock_test: %d thinks, %d passes of 12, %d fires, %d bad angles, hash %08x, fields %08x\n",
+	            numThinks,
+	            passes,
+	            fires,
+	            badAngles,
+	            hash,
+	            fieldHash);
 	qc::VR_Test_Verdict ();
 }
 } // namespace qc

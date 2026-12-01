@@ -41,13 +41,13 @@ float VR_RunStartGun_Choice ()
 	const FnFrame frame (fnum::VR_RunStartGun_Choice);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_run_meleeonly)) return RUN_SG_NOTHING;
-	t0 = qbi::cvar_hget(G->cvarh_vr_run_meleeonly) != 0.0f;
+	t0 = qbi::cvar_hget (G->cvarh_vr_run_meleeonly) != 0.0f;
 	if (t0)
 	{
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// return cvar_hget(cvarh_vr_run_startgun);
-	return qbi::cvar_hget(G->cvarh_vr_run_startgun);
+	return qbi::cvar_hget (G->cvarh_vr_run_startgun);
 }
 
 // vr_run_startgun.qc:31
@@ -56,9 +56,9 @@ float VR_RunStartMelee_Choice ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunStartMelee_Choice);
 	// return cvar_hget(cvarh_vr_run_startmelee);
-	F(OFS_PARM0) = G->cvarh_vr_run_startmelee;
-	QCPP_BUILTIN(203246, 1, 241); // cvar_hget
-	return F(OFS_RETURN);
+	F (OFS_PARM0) = G->cvarh_vr_run_startmelee;
+	QCPP_BUILTIN (203246, 1, 241); // cvar_hget
+	return F (OFS_RETURN);
 }
 
 // vr_run_startgun.qc:36
@@ -69,9 +69,9 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 	float g_, m, items, t0;
 	bool t1;
 	// float g = VR_RunStartGun_Choice();
-	g_ = qc::VR_RunStartGun_Choice();
+	g_ = qc::VR_RunStartGun_Choice ();
 	// float m = VR_RunStartMelee_Choice();
-	m = qc::VR_RunStartMelee_Choice();
+	m = qc::VR_RunStartMelee_Choice ();
 	// if(g == RUN_SG_SHOTGUN && m == RUN_SM_AXE) return;
 	if ((g_ == G->cVR_OffHand) && (m == G->cVR_OffHand))
 	{
@@ -107,9 +107,9 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		// parm17 = parm17 | HIP_IT_NAILPISTOL;
 		G->parm17 = (float)((int)G->parm17 | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_);
 		// parm5 = max(parm5, 50);
-		G->parm5 = qbi::max_(G->parm5, 50.0f);
+		G->parm5 = qbi::max_ (G->parm5, 50.0f);
 		// parm36 = VR_NailPistol_MagSize();
-		G->parm36 = qc::VR_NailPistol_MagSize();
+		G->parm36 = qc::VR_NailPistol_MagSize ();
 		// else if(g == RUN_SG_REVOLVER)
 	}
 	else if (g_ == G->VR_ATT_DAGGER_)
@@ -119,19 +119,19 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		// parm17 = parm17 | HIP_IT_REVOLVER;
 		G->parm17 = (float)((int)G->parm17 | (int)G->IT_LASER_CANNON_);
 		// if(VR_Reload_ManualFor(parm14) && !VR_FlatReload_NewGameCycles())
-		t0 = qc::VR_Reload_ManualFor(G->parm14);
+		t0 = qc::VR_Reload_ManualFor (G->parm14);
 		t1 = t0 != 0.0f;
 		if (t1)
 		{
-			t1 = !qc::VR_FlatReload_NewGameCycles(self);
+			t1 = !qc::VR_FlatReload_NewGameCycles (self);
 		}
 		if (t0 && t1)
 		{
 			// parm36 = min(WeaponIdToBaseClipSize(parm14), parm4);
-			F(OFS_PARM0) = qc::WeaponIdToBaseClipSize(G->parm14);
-			F(OFS_PARM1) = G->parm4;
-			QCPP_BUILTIN(203297, 2, 57); // min
-			G->parm36 = F(OFS_RETURN);
+			F (OFS_PARM0) = qc::WeaponIdToBaseClipSize (G->parm14);
+			F (OFS_PARM1) = G->parm4;
+			QCPP_BUILTIN (203297, 2, 57); // min
+			G->parm36 = F (OFS_RETURN);
 			// parm4 = parm4 - parm36;
 			G->parm4 = G->parm4 - G->parm36;
 		}
@@ -156,7 +156,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		// parm13 = WID_SWORD;
 		G->parm13 = 13.0f;
 		// parm27 = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER);
-		G->parm27 = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
+		G->parm27 = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
 		// parm17 = parm17 | HIP_IT_SWORD;
 		G->parm17 = (float)((int)G->parm17 | (int)G->FL_MONSTER_);
 		// };
@@ -168,7 +168,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		// parm13 = WID_SWORD;
 		G->parm13 = 13.0f;
 		// parm27 = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR);
-		G->parm27 = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
+		G->parm27 = qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
 		// parm17 = parm17 | HIP_IT_SWORD;
 		G->parm17 = (float)((int)G->parm17 | (int)G->FL_MONSTER_);
 		// };
@@ -185,18 +185,18 @@ namespace qct
 {
 void VR_RunStartGun_Choice ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunStartGun_Choice ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RunStartGun_Choice ();
 }
 void VR_RunStartMelee_Choice ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunStartMelee_Choice ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RunStartMelee_Choice ();
 }
 void VR_RunStartWeapon_NewParms ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_RunStartWeapon_NewParms (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

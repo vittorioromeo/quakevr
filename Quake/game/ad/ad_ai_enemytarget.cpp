@@ -34,8 +34,8 @@ constexpr int ad_SUB_removeEnemyTarget = 10099;
 constexpr int ad_SUB_updateEnemyTarget = 10100;
 constexpr int ad_SUB_setupEnemyTarget = 10101;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -53,18 +53,18 @@ float ad_SUB_takedEnemyTarget (Ent self)
 		return -1.0f;
 	}
 	// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) {
-	if (E(self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
+	if (E (self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// if (self.enemy.state == ad_STATE_ON) return (self.enemy.enemy.takedamage);
-		if (E(self->enemy)->state == G->TRUE_)
+		if (E (self->enemy)->state == G->TRUE_)
 		{
-			return E(E(self->enemy)->enemy)->takedamage;
+			return E (E (self->enemy)->enemy)->takedamage;
 		}
 		// else return (self.enemy.takedamage);
-		return E(self->enemy)->takedamage;
+		return E (self->enemy)->takedamage;
 	}
 	// else return (self.enemy.takedamage);
-	return E(self->enemy)->takedamage;
+	return E (self->enemy)->takedamage;
 }
 
 // ad/ad_ai_enemytarget.qc:37
@@ -78,18 +78,18 @@ float ad_SUB_flagsEnemyTarget (Ent self, float ad_bitflag)
 		return -1.0f;
 	}
 	// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) {
-	if (E(self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
+	if (E (self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// if (self.enemy.state == ad_STATE_ON) return (self.enemy.enemy.flags & ad_bitflag);
-		if (E(self->enemy)->state == G->TRUE_)
+		if (E (self->enemy)->state == G->TRUE_)
 		{
-			return (float)((int)E(E(self->enemy)->enemy)->flags & (int)ad_bitflag);
+			return (float)((int)E (E (self->enemy)->enemy)->flags & (int)ad_bitflag);
 		}
 		// else return (self.enemy.flags & ad_bitflag);
-		return (float)((int)E(self->enemy)->flags & (int)ad_bitflag);
+		return (float)((int)E (self->enemy)->flags & (int)ad_bitflag);
 	}
 	// else return (self.enemy.flags & ad_bitflag);
-	return (float)((int)E(self->enemy)->flags & (int)ad_bitflag);
+	return (float)((int)E (self->enemy)->flags & (int)ad_bitflag);
 }
 
 // ad/ad_ai_enemytarget.qc:50
@@ -103,18 +103,18 @@ glm::vec3 ad_SUB_angEnemyTarget (Ent self)
 		return G->VEC_ORIGIN_;
 	}
 	// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) {
-	if (E(self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
+	if (E (self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// if (self.enemy.state == ad_STATE_ON) return self.enemy.enemy.angles;
-		if (E(self->enemy)->state == G->TRUE_)
+		if (E (self->enemy)->state == G->TRUE_)
 		{
-			return E(E(self->enemy)->enemy)->angles;
+			return E (E (self->enemy)->enemy)->angles;
 		}
 		// else return self.enemy.angles;
-		return E(self->enemy)->angles;
+		return E (self->enemy)->angles;
 	}
 	// else return self.enemy.angles;
-	return E(self->enemy)->angles;
+	return E (self->enemy)->angles;
 }
 
 // ad/ad_ai_enemytarget.qc:63
@@ -128,18 +128,18 @@ float ad_SUB_healthEnemyTarget (Ent self)
 		return -1.0f;
 	}
 	// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) {
-	if (E(self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
+	if (E (self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// if (self.enemy.state == ad_STATE_ON) return self.enemy.enemy.health;
-		if (E(self->enemy)->state == G->TRUE_)
+		if (E (self->enemy)->state == G->TRUE_)
 		{
-			return E(E(self->enemy)->enemy)->health;
+			return E (E (self->enemy)->enemy)->health;
 		}
 		// else return self.enemy.health;
-		return E(self->enemy)->health;
+		return E (self->enemy)->health;
 	}
 	// else return self.enemy.health;
-	return E(self->enemy)->health;
+	return E (self->enemy)->health;
 }
 
 // ad/ad_ai_enemytarget.qc:76
@@ -153,18 +153,18 @@ glm::vec3 ad_SUB_orgEnemyTarget (Ent self)
 		return G->VEC_ORIGIN_;
 	}
 	// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) {
-	if (E(self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
+	if (E (self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// if (self.enemy.state == ad_STATE_ON) return self.enemy.enemy.origin;
-		if (E(self->enemy)->state == G->TRUE_)
+		if (E (self->enemy)->state == G->TRUE_)
 		{
-			return E(E(self->enemy)->enemy)->origin;
+			return E (E (self->enemy)->enemy)->origin;
 		}
 		// else return self.enemy.origin;
-		return E(self->enemy)->origin;
+		return E (self->enemy)->origin;
 	}
 	// else return self.enemy.origin;
-	return E(self->enemy)->origin;
+	return E (self->enemy)->origin;
 }
 
 // ad/ad_ai_enemytarget.qc:89
@@ -178,12 +178,12 @@ Ent ad_SUB_entEnemyTarget (Ent self)
 		return G->world;
 	}
 	// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) {
-	if (E(self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
+	if (E (self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// if (self.enemy.state == ad_STATE_ON) return self.enemy.enemy;
-		if (E(self->enemy)->state == G->TRUE_)
+		if (E (self->enemy)->state == G->TRUE_)
 		{
-			return E(self->enemy)->enemy;
+			return E (self->enemy)->enemy;
 		}
 		// else return self.enemy;
 		return self->enemy;
@@ -198,14 +198,14 @@ void ad_SUB_switchEnemyTarget (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_switchEnemyTarget);
 	// if (self.ad_enemytarget.ad_classtype != ad_CT_ENEMYTARGET) return;
-	if (E(self->ad_enemytarget)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_)
+	if (E (self->ad_enemytarget)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		return;
 	}
 	// self.ad_enemytarget.state = ad_STATE_OFF;
 	self->ad_enemytarget.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// self.enemy = self.ad_enemytarget.enemy;
-	self.set (&qfields::enemy, E(self->ad_enemytarget)->enemy);
+	self.set (&qfields::enemy, E (self->ad_enemytarget)->enemy);
 	// self.ad_enemytargetlock = time + 2;
 	self.set (&qfields::ad_enemytargetlock, G->time + 2.0f);
 	// };
@@ -217,16 +217,16 @@ void ad_SUB_removeEnemyTarget (Ent ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_removeEnemyTarget);
 	// if (ad_targ.ad_enemytarget.ad_classtype != ad_CT_ENEMYTARGET) return;
-	if (E(E(ad_targ)->ad_enemytarget)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_)
+	if (E (E (ad_targ)->ad_enemytarget)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		return;
 	}
 	// ad_targ.ad_enemytarget.state = ad_STATE_OFF;
-	E(ad_targ)->ad_enemytarget.set (&qfields::state, G->VR_ATT_DAGGER_);
+	E (ad_targ)->ad_enemytarget.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// ad_targ.ad_enemytarget.think = ad_SUB_Remove;
-	E(ad_targ)->ad_enemytarget.set (&qfields::think, G->ad_SUB_Remove);
+	E (ad_targ)->ad_enemytarget.set (&qfields::think, G->ad_SUB_Remove);
 	// ad_targ.ad_enemytarget.nextthink = time + 0.1;
-	E(ad_targ)->ad_enemytarget.set (&qfields::nextthink, G->time + 0.100000001f);
+	E (ad_targ)->ad_enemytarget.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
 
@@ -235,10 +235,10 @@ void ad_SUB_updateEnemyTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_updateEnemyTarget);
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.owner.health < 1) {
-	if (E(self->owner)->health < 1.0f)
+	if (E (self->owner)->health < 1.0f)
 	{
 		// self.state = ad_STATE_OFF;
 		self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -250,7 +250,7 @@ void ad_SUB_updateEnemyTarget (Ent self)
 		return;
 	}
 	// else if (self.enemy.health < 1) {
-	if (E(self->enemy)->health < 1.0f)
+	if (E (self->enemy)->health < 1.0f)
 	{
 		// self.state = ad_STATE_OFF;
 		self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -261,59 +261,59 @@ void ad_SUB_updateEnemyTarget (Ent self)
 	if (self->state == G->TRUE_)
 	{
 		// if (self.waitmin < time && self.wait > 0) {
-		t0 = QI(self->waitmin < G->time);
+		t0 = QI (self->waitmin < G->time);
 		if (t0)
 		{
-			t1 = QI(self->wait > 0.0f);
+			t1 = QI (self->wait > 0.0f);
 		}
-		if (QF(t0) && QF(t1))
+		if (QF (t0) && QF (t1))
 		{
 			// self.waitmin = time + self.wait + random()*self.wait;
-			t0 = QI(G->time + self->wait);
-			F(OFS_RETURN) = qbi::random();
-			t0 = QI(QF(t0) + (F(OFS_RETURN) * self->wait));
-			self.set (&qfields::waitmin, QF(t0));
+			t0 = QI (G->time + self->wait);
+			F (OFS_RETURN) = qbi::random ();
+			t0 = QI (QF (t0) + (F (OFS_RETURN) * self->wait));
+			self.set (&qfields::waitmin, QF (t0));
 			// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
-			F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget(self).bits ();
-			F(OFS_PARM1) = G->cVR_OffHand;
-			QCPP_CALL(467262, 2, qct::ad_range_distance);
-			self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+			F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (self).bits ();
+			F (OFS_PARM1) = G->cVR_OffHand;
+			QCPP_CALL (467262, 2, qct::ad_range_distance);
+			self.set (&qfields::ad_enemydist, F (OFS_RETURN));
 			// if (self.ad_enemydist < ad_MONAI_ABOVEMELEE) self.view_ofs_z = self.height;
 			if (self->ad_enemydist < G->TOOCLOSE_CHARMER_DISTANCE_)
 			{
-				t1 = QCPP_ADDRESS(self, fld::view_ofs_z, 467269);
-				QCPP_STOREP(t1, QI(self->height));
+				t1 = QCPP_ADDRESS (self, fld::view_ofs_z, 467269);
+				QCPP_STOREP (t1, QI (self->height));
 				// else self.view_ofs_z = (self.height*0.25) + ((self.height*0.75) * random());
 			}
 			else
 			{
-				t0 = QI(self->height * 0.25f);
-				t1 = QI(self->height * 0.75f);
-				t1 = QI(QF(t1) * qbi::random());
-				t0 = QI(QF(t0) + QF(t1));
-				t1 = QCPP_ADDRESS(self, fld::view_ofs_z, 467279);
-				QCPP_STOREP(t1, t0);
+				t0 = QI (self->height * 0.25f);
+				t1 = QI (self->height * 0.75f);
+				t1 = QI (QF (t1) * qbi::random ());
+				t0 = QI (QF (t0) + QF (t1));
+				t1 = QCPP_ADDRESS (self, fld::view_ofs_z, 467279);
+				QCPP_STOREP (t1, t0);
 				// self.lip = pointcontents(self.enemy.origin + self.view_ofs);
 			}
 		}
-		self.set (&qfields::lip, bi::pointcontents (E(self->enemy)->origin + self->view_ofs));
+		self.set (&qfields::lip, bi::pointcontents (E (self->enemy)->origin + self->view_ofs));
 		// if (self.lip == ad_CONTENT_SOLID || self.lip == ad_CONTENT_SKY) {
-		t0 = QI(self->lip == G->CONTENT_SOLID_);
+		t0 = QI (self->lip == G->CONTENT_SOLID_);
 		if (!t0)
 		{
-			t1 = QI(self->lip == G->CONTENT_SKY_);
+			t1 = QI (self->lip == G->CONTENT_SKY_);
 		}
-		if (QF(t0) || QF(t1))
+		if (QF (t0) || QF (t1))
 		{
 			// traceline(self.enemy.origin, self.enemy.origin + self.view_ofs, ad_TRUE, self);
-			bi::traceline (E(self->enemy)->origin, E(self->enemy)->origin + self->view_ofs, G->TRUE_, self);
+			bi::traceline (E (self->enemy)->origin, E (self->enemy)->origin + self->view_ofs, G->TRUE_, self);
 			// setorigin(self,trace_endpos);
 			bi::setorigin (self, G->trace_endpos);
 			// else setorigin(self, self.enemy.origin + self.view_ofs);
 		}
 		else
 		{
-			bi::setorigin (self, E(self->enemy)->origin + self->view_ofs);
+			bi::setorigin (self, E (self->enemy)->origin + self->view_ofs);
 			// self.think = ad_SUB_updateEnemyTarget;
 		}
 		self.set (&qfields::think, G->ad_SUB_updateEnemyTarget);
@@ -331,7 +331,7 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 	float t0;
 	int t1;
 	// if (ad_targ.movetype == ad_MOVETYPE_FLY) return ad_FALSE;
-	if (E(ad_targ)->movetype == G->AID_LAVA_NAILS_)
+	if (E (ad_targ)->movetype == G->AID_LAVA_NAILS_)
 	{
 		return 0.0f;
 	}
@@ -346,7 +346,7 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 		// self.ad_enemytarget.state = ad_STATE_OFF;
 		self->ad_enemytarget.set (&qfields::state, G->VR_ATT_DAGGER_);
 		// self.enemy = self.ad_enemytarget.enemy;
-		self.set (&qfields::enemy, E(self->ad_enemytarget)->enemy);
+		self.set (&qfields::enemy, E (self->ad_enemytarget)->enemy);
 		// return ad_FALSE;
 		return 0.0f;
 	}
@@ -358,22 +358,22 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 		// self.ad_enemytarget.owner = self;
 		self->ad_enemytarget.set (&qfields::owner, self);
 		// self.ad_enemytarget.ad_classtype = ad_CT_ENEMYTARGET;
-		t1 = QCPP_ADDRESS(self->ad_enemytarget, fld::ad_classtype, 467349);
-		QCPP_STOREP(t1, QI(G->VR_GRENSHOT_KNOCK_MIN_));
+		t1 = QCPP_ADDRESS (self->ad_enemytarget, fld::ad_classtype, 467349);
+		QCPP_STOREP (t1, QI (G->VR_GRENSHOT_KNOCK_MIN_));
 		// if (ad_developer > 0 && !ad_query_configflag(ad_SVR_DEVHELPER)) {
 		t0 = G->ad_developer > 0.0f;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = QI(!qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
+			t1 = QI (!qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
 		}
-		if (t0 && QF(t1))
+		if (t0 && QF (t1))
 		{
 			// self.ad_enemytarget.mdl = ad_MODEL_BROKEN;
 			self->ad_enemytarget.set (&qfields::mdl, game::Str (G->ad_MODEL_BROKEN));
 			// self.ad_enemytarget.skin = ad_SPNMARK_PURPLE;
 			self->ad_enemytarget.set (&qfields::skin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// setmodel(self.ad_enemytarget, self.ad_enemytarget.mdl);
-			bi::setmodel (self->ad_enemytarget, E(self->ad_enemytarget)->mdl);
+			bi::setmodel (self->ad_enemytarget, E (self->ad_enemytarget)->mdl);
 		}
 		// setsize (self.ad_enemytarget, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_enemytarget, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
@@ -387,7 +387,7 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 		self->ad_enemytarget.set (&qfields::takedamage, G->TRUE_);
 	}
 	// if (ad_targ.flags & ad_FL_MONSTER) self.ad_enemytarget.wait = 0;
-	if ((float)((int)E(ad_targ)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (ad_targ)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		self->ad_enemytarget.set (&qfields::wait, 0.0f);
 		// else if (self.ad_bossflag) self.ad_enemytarget.wait = 0;
@@ -405,8 +405,8 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 	self->ad_enemytarget.set (&qfields::state, G->TRUE_);
 	// self.ad_enemytarget.height = self.ad_enemytarget.view_ofs_z = ad_zoffset;
 	t0 = self->ad_enemytarget.bits ();
-	QSETF(self->ad_enemytarget, fld::view_ofs_z, 467407, ad_zoffset);
-	Ent (QI(t0)).set (&qfields::height, ad_zoffset);
+	QSETF (self->ad_enemytarget, fld::view_ofs_z, 467407, ad_zoffset);
+	Ent (QI (t0)).set (&qfields::height, ad_zoffset);
 	// self.ad_enemytarget.enemy = ad_targ;
 	self->ad_enemytarget.set (&qfields::enemy, ad_targ);
 	// self.ad_enemytarget.think = ad_SUB_updateEnemyTarget;
@@ -423,57 +423,57 @@ namespace qct
 {
 void ad_SUB_takedEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_SUB_takedEnemyTarget (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_SUB_takedEnemyTarget (game::self ());
 }
 void ad_SUB_flagsEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_SUB_flagsEnemyTarget (game::self (), F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_SUB_flagsEnemyTarget (game::self (), F (OFS_PARM0));
 }
 void ad_SUB_angEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	const glm::vec3 r = qc::ad_SUB_angEnemyTarget (game::self ());
-	QSETV(OFS_RETURN, r);
+	QSETV (OFS_RETURN, r);
 }
 void ad_SUB_healthEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_SUB_healthEnemyTarget (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_SUB_healthEnemyTarget (game::self ());
 }
 void ad_SUB_orgEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	const glm::vec3 r = qc::ad_SUB_orgEnemyTarget (game::self ());
-	QSETV(OFS_RETURN, r);
+	QSETV (OFS_RETURN, r);
 }
 void ad_SUB_entEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget (game::self ()).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::ad_SUB_entEnemyTarget (game::self ()).ofs ();
 }
 void ad_SUB_switchEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_SUB_switchEnemyTarget (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_SUB_removeEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_SUB_removeEnemyTarget (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_SUB_removeEnemyTarget (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void ad_SUB_updateEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_SUB_updateEnemyTarget (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_SUB_setupEnemyTarget ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_SUB_setupEnemyTarget (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_SUB_setupEnemyTarget (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 } // namespace qct

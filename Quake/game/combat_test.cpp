@@ -42,8 +42,8 @@ constexpr game::StrImm test_kill_s_at_v_struck {53842}; // "test kill: %s at %v 
 constexpr game::StrImm vr_test_hurt {53311}; // "vr_test_hurt"
 constexpr game::StrImm vr_test_kill {53312}; // "vr_test_kill"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -78,7 +78,7 @@ void VR_TestKill_Frame ()
 	int pl, best, e;
 	glm::vec3 dir, right, at, v0;
 	// float want = cvar_hget(cvarh_vr_test_kill);
-	want = qbi::cvar_hget(G->cvarh_vr_test_kill);
+	want = qbi::cvar_hget (G->cvarh_vr_test_kill);
 	// if(want < 1)
 	if (want < 1.0f)
 	{
@@ -99,36 +99,37 @@ void VR_TestKill_Frame ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
-		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
 		t7 = t0 != 0.0f;
-		if (QI(t7))
+		if (QI (t7))
 		{
-			t7 = E(e)->health > 0.0f;
+			t7 = E (e)->health > 0.0f;
 		}
 		t0 = t0 && t7;
-		t7 = E(e)->takedamage;
+		t7 = E (e)->takedamage;
 		t0 = t0 && t7;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t7 = !qc::VR_IsDummy(Ent (e));
+			t7 = !qc::VR_IsDummy (Ent (e));
 		}
 		t0 = t0 && t7;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t7 = !qc::VR_TestSkips(Ent (e));
+			t7 = !qc::VR_TestSkips (Ent (e));
 		}
 		t0 = t0 && t7;
-		if (QI(t0))
+		if (QI (t0))
 		{
 			// vlen(e.origin - pl.origin) < bestD)
-			t7 = qbi::vlen(E(e)->origin - E(pl)->origin) < bestD;
+			t7 = qbi::vlen (E (e)->origin - E (pl)->origin) < bestD;
 		}
 		if (t0 && t7)
 		{
 			// bestD = vlen(e.origin - pl.origin);
-			bestD = qbi::vlen(E(e)->origin - E(pl)->origin);
+			bestD = qbi::vlen (E (e)->origin - E (pl)->origin);
 			// best = e;
 			best = e;
 		}
@@ -147,60 +148,60 @@ void VR_TestKill_Frame ()
 	// float part = want - 1;
 	part = want - 1.0f;
 	// vector dir = best.origin - pl.origin;
-	dir = E(best)->origin - E(pl)->origin;
+	dir = E (best)->origin - E (pl)->origin;
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// dir = normalize(dir);
-	dir = qbi::normalize(dir);
+	dir = qbi::normalize (dir);
 	// vector right = '0 0 0';
-	right = glm::vec3(0.0f, 0.0f, 0.0f);
+	right = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// right_x = dir_y;
 	right.x = dir.y;
 	// right_y = 0 - dir_x;
 	right.y = 0.0f - dir.x;
 	// float lo = best.absmin_z;
-	lo = E(best)->absmin.z;
+	lo = E (best)->absmin.z;
 	// float hi = best.absmax_z;
-	hi = E(best)->absmax.z;
+	hi = E (best)->absmax.z;
 	// vector at = (best.absmin + best.absmax) * 0.5 - dir * ((best.maxs_x - best.mins_x) * 0.35);
-	v0 = (E(best)->absmin + E(best)->absmax) * 0.5f;
-	at = v0 - (dir * ((E(best)->maxs.x - E(best)->mins.x) * 0.349999994f));
+	v0 = (E (best)->absmin + E (best)->absmax) * 0.5f;
+	at = v0 - (dir * ((E (best)->maxs.x - E (best)->mins.x) * 0.349999994f));
 	// at_z = lo + (hi - lo) * 0.6;
 	at.z = lo + ((hi - lo) * 0.600000024f);
 	// if(part == 1)
-	switch (qcpp_case(part))
+	switch (qcpp_case (part))
 	{
-	case 1:
-		// at_z = hi - (hi - lo) * 0.08;
-		at.z = hi - ((hi - lo) * 0.0799999982f);
-		// else if(part == 2)
-		break;
-	case 2:
-		// at_z = lo + (hi - lo) * 0.62;
-		at.z = lo + ((hi - lo) * 0.620000005f);
-		// at = at + right * ((best.maxs_y - best.mins_y) * 0.4);
-		at = at + (right * ((E(best)->maxs.y - E(best)->mins.y) * 0.400000006f));
-		// else if(part == 3)
-		break;
-	case 3:
-		// at_z = lo + (hi - lo) * 0.22;
-		at.z = lo + ((hi - lo) * 0.219999999f);
-		break;
+		case 1:
+			// at_z = hi - (hi - lo) * 0.08;
+			at.z = hi - ((hi - lo) * 0.0799999982f);
+			// else if(part == 2)
+			break;
+		case 2:
+			// at_z = lo + (hi - lo) * 0.62;
+			at.z = lo + ((hi - lo) * 0.620000005f);
+			// at = at + right * ((best.maxs_y - best.mins_y) * 0.4);
+			at = at + (right * ((E (best)->maxs.y - E (best)->mins.y) * 0.400000006f));
+			// else if(part == 3)
+			break;
+		case 3:
+			// at_z = lo + (hi - lo) * 0.22;
+			at.z = lo + ((hi - lo) * 0.219999999f);
+			break;
 	}
 	// VR_Hit_End();
-	qc::VR_Hit_End();
+	qc::VR_Hit_End ();
 	// hit_targ = world;
 	G->hit_targ = G->world;
 	// if(part < 4)
 	if (part < 4.0f)
 	{
 		// VR_Hit_Begin(QVR_HITKIND_SHOT, -1, at, dir);
-		qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, -1.0f, at, dir);
+		qc::VR_Hit_Begin (G->AID_LAVA_NAILS_, -1.0f, at, dir);
 		// VR_Hit_SetZone(best, part, at);
-		qc::VR_Hit_SetZone(Ent (best), part, at);
+		qc::VR_Hit_SetZone (Ent (best), part, at);
 	}
 	// dprint(sprintf("test kill: %s at %v struck %g at %v\n", best.classname, best.origin, part, at));
-	bi::dprint (bi::sprintf (qstr::test_kill_s_at_v_struck, E(best)->classname.bits (), E(best)->origin, part, at));
+	bi::dprint (bi::sprintf (qstr::test_kill_s_at_v_struck, E (best)->classname.bits (), E (best)->origin, part, at));
 	// best.health = 1;
 	Ent (best).set (&qfields::health, 1.0f);
 	// best.vr_ar_type = 0;
@@ -208,9 +209,9 @@ void VR_TestKill_Frame ()
 	// best.vr_ar_mask = 0;
 	Ent (best).set (&qfields::vr_ar_mask, 0.0f);
 	// T_Damage(best, pl, pl, 20);
-	qc::T_Damage(Ent (best), Ent (pl), Ent (pl), 20.0f);
+	qc::T_Damage (Ent (best), Ent (pl), Ent (pl), 20.0f);
 	// VR_Hit_End();
-	qc::VR_Hit_End();
+	qc::VR_Hit_End ();
 	// hit_targ = world;
 	G->hit_targ = G->world;
 	// };
@@ -225,7 +226,7 @@ void VR_TestHurt_Frame ()
 	int pl, best, e;
 	glm::vec3 away;
 	// float dmg = cvar_hget(cvarh_vr_test_hurt);
-	dmg = qbi::cvar_hget(G->cvarh_vr_test_hurt);
+	dmg = qbi::cvar_hget (G->cvarh_vr_test_hurt);
 	// if(dmg == 0)
 	if (dmg == 0.0f)
 	{
@@ -246,36 +247,37 @@ void VR_TestHurt_Frame ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
-		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
 		t2 = t0 != 0.0f;
-		if (QI(t2))
+		if (QI (t2))
 		{
-			t2 = E(e)->health > 0.0f;
+			t2 = E (e)->health > 0.0f;
 		}
 		t0 = t0 && t2;
-		t2 = E(e)->takedamage;
+		t2 = E (e)->takedamage;
 		t0 = t0 && t2;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t2 = !qc::VR_IsDummy(Ent (e));
+			t2 = !qc::VR_IsDummy (Ent (e));
 		}
 		t0 = t0 && t2;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t2 = !qc::VR_TestSkips(Ent (e));
+			t2 = !qc::VR_TestSkips (Ent (e));
 		}
 		t0 = t0 && t2;
-		if (QI(t0))
+		if (QI (t0))
 		{
 			// vlen(e.origin - pl.origin) < bestD)
-			t2 = qbi::vlen(E(e)->origin - E(pl)->origin) < bestD;
+			t2 = qbi::vlen (E (e)->origin - E (pl)->origin) < bestD;
 		}
 		if (t0 && t2)
 		{
 			// bestD = vlen(e.origin - pl.origin);
-			bestD = qbi::vlen(E(e)->origin - E(pl)->origin);
+			bestD = qbi::vlen (E (e)->origin - E (pl)->origin);
 			// best = e;
 			best = e;
 		}
@@ -292,21 +294,26 @@ void VR_TestHurt_Frame ()
 		return;
 	}
 	// float before = best.health;
-	before = E(best)->health;
+	before = E (best)->health;
 	// if(dmg > 0)
 	if (dmg > 0.0f)
 	{
 		// VR_Hit_End();
-		qc::VR_Hit_End();
+		qc::VR_Hit_End ();
 		// T_Damage(best, pl, pl, dmg);
-		qc::T_Damage(Ent (best), Ent (pl), Ent (pl), dmg);
+		qc::T_Damage (Ent (best), Ent (pl), Ent (pl), dmg);
 	}
 	// vector away = best.origin - pl.origin;
-	away = E(best)->origin - E(pl)->origin;
+	away = E (best)->origin - E (pl)->origin;
 	// away_z = 0;
 	away.z = 0.0f;
 	// vlen(away)));
-	bi::dprint (bi::sprintf (qstr::test_hurt_s_g_damage_health, E(best)->classname.bits (), dmg, before, E(best)->health, qbi::vlen(away)));
+	bi::dprint (bi::sprintf (qstr::test_hurt_s_g_damage_health,
+	                         E (best)->classname.bits (),
+	                         dmg,
+	                         before,
+	                         E (best)->health,
+	                         qbi::vlen (away)));
 	// };
 }
 } // namespace qc
@@ -316,26 +323,26 @@ namespace qct
 {
 void VR_TestOnly ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_TestOnly (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_TestOnly (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_TestSkips ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_TestSkips (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_TestSkips (Ent (I (OFS_PARM0)));
 }
 void VR_TestKill_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_TestKill_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_TestHurt_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_TestHurt_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

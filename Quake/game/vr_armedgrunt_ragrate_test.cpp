@@ -10,7 +10,7 @@
 
 #ifdef QVR_TESTS
 
-#include <stdio.h>
+	#include <stdio.h>
 
 namespace
 {
@@ -32,23 +32,23 @@ constexpr int kMsgs = 8;
 
 struct RagRate
 {
-	int cases;			  // the case running (0: a shotgun, 1: a nailgun)
-	float t0;			  // when this step began
-	float fired0;		  // vr_ag_rf_fired at the knockdown
-	float seen;			  // vr_ag_rf_fired as last seen
-	int n;				  // shots recorded
+	int cases; // the case running (0: a shotgun, 1: a nailgun)
+	float t0; // when this step began
+	float fired0; // vr_ag_rf_fired at the knockdown
+	float seen; // vr_ag_rf_fired as last seen
+	int n; // shots recorded
 	float times[kMaxShots];
-	float keep[5];		  // the cvars as they were: ragfire, keep_impact, time_min, time_max, rate
+	float keep[5]; // the cvars as they were: ragfire, keep_impact, time_min, time_max, rate
 	char msgs[kMsgs][200];
 	int msg;
 };
 RagRate rr;
 
-const char *const kCvars[4] = {"vr_agrunt_ragfire", "vr_agrunt_fall_keep_impact", "vr_knockdown_time_min", "vr_knockdown_time_max"};
+const char* const kCvars[4] = {"vr_agrunt_ragfire", "vr_agrunt_fall_keep_impact", "vr_knockdown_time_min", "vr_knockdown_time_max"};
 
-void SetCvar (qcvm_t *vm, const char *name, float v)
+void SetCvar (qcvm_t* vm, const char* name, float v)
 {
-	char *val = rr.msgs[rr.msg++ % kMsgs]; // (PR_SetEngineString keeps the pointer: a ring of buffers)
+	char* val = rr.msgs[rr.msg++ % kMsgs]; // (PR_SetEngineString keeps the pointer: a ring of buffers)
 	snprintf (val, sizeof rr.msgs[0], "%g", v);
 	bi::cvar_set (Str (PR_SetEngineString (name)), Str (PR_SetEngineString (val)));
 }
@@ -59,13 +59,13 @@ namespace qc
 
 void VR_AGRR_Frame ()
 {
-	qcvm_t *const vm = qcvm;
-	float *const qg = vm->globals;
-	QG_VIEW *const G = (QG_VIEW *)qg;
+	qcvm_t* const vm = qcvm;
+	float* const qg = vm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
 	const game::Ent p = G->vr_agt_player;
 	game::Ent g_ = G->vr_agt_grunt;
 	const float wids[kCases] = {4.0f, 6.0f}; // WID_SHOTGUN, WID_NAILGUN
-	const char *const names[kCases] = {"shotgun", "nailgun"};
+	const char* const names[kCases] = {"shotgun", "nailgun"};
 
 	QSETF (p, fld::flags, 1, (float)((int)E (p)->flags | 128)); // (FL_GODMODE)
 	if (G->vr_agt_step == 0.0f)
@@ -132,7 +132,7 @@ void VR_AGRR_Frame ()
 	const float fr = qc::VR_AGAI_FireRate (g_);
 	G->self = oldself;
 	const float lo = 1.0f / (fr * rate) - 0.03f; // (the standing pause's least: 1 s)
-	const float hi = 2.0f / (fr * rate) + 1.0f;	  // (its most 2 s; a blocked or off-cone look adds 0.2-0.25 s a time)
+	const float hi = 2.0f / (fr * rate) + 1.0f; // (its most 2 s; a blocked or off-cone look adds 0.2-0.25 s a time)
 	bool ok = rr.n >= need;
 	int pauses = 0, frames = 0;
 	float minPause = 99.0f, maxPause = 0.0f, minFrame = 99.0f, maxFrame = 0.0f;
@@ -160,13 +160,37 @@ void VR_AGRR_Frame ()
 		ok = false;
 	char what[sizeof rr.msgs[0]];
 	if (nails)
-		snprintf (what, sizeof what, "%s ragfire (x%.2f of a standing %.2fx rate): first %.2f s, frames %d x %.3f-%.3f s (0.1/rate %.3f), pauses %d x %.2f-%.2f s (standing 1-2 s / rate: %.2f-%.2f)%s",
-				  names[rr.cases], rate, fr, rr.n ? rr.times[0] : -1.0f, frames, frames ? minFrame : 0.0f, maxFrame, 0.1f / rate, pauses,
-				  pauses ? minPause : 0.0f, maxPause, lo + 0.03f, hi - 1.0f, rr.n < need ? ": too few shots" : "");
+		snprintf (what,
+		          sizeof what,
+		          "%s ragfire (x%.2f of a standing %.2fx rate): first %.2f s, frames %d x %.3f-%.3f s (0.1/rate %.3f), pauses %d x %.2f-%.2f s (standing 1-2 s / rate: %.2f-%.2f)%s",
+		          names[rr.cases],
+		          rate,
+		          fr,
+		          rr.n ? rr.times[0] : -1.0f,
+		          frames,
+		          frames ? minFrame : 0.0f,
+		          maxFrame,
+		          0.1f / rate,
+		          pauses,
+		          pauses ? minPause : 0.0f,
+		          maxPause,
+		          lo + 0.03f,
+		          hi - 1.0f,
+		          rr.n < need ? ": too few shots" : "");
 	else
-		snprintf (what, sizeof what, "%s ragfire (x%.2f of a standing %.2fx rate): first %.2f s, %d gaps %.2f-%.2f s (standing 1-2 s / rate: %.2f-%.2f)%s",
-				  names[rr.cases], rate, fr, rr.n ? rr.times[0] : -1.0f, pauses, pauses ? minPause : 0.0f, maxPause, lo + 0.03f, hi - 1.0f,
-				  rr.n < need ? ": too few shots" : "");
+		snprintf (what,
+		          sizeof what,
+		          "%s ragfire (x%.2f of a standing %.2fx rate): first %.2f s, %d gaps %.2f-%.2f s (standing 1-2 s / rate: %.2f-%.2f)%s",
+		          names[rr.cases],
+		          rate,
+		          fr,
+		          rr.n ? rr.times[0] : -1.0f,
+		          pauses,
+		          pauses ? minPause : 0.0f,
+		          maxPause,
+		          lo + 0.03f,
+		          hi - 1.0f,
+		          rr.n < need ? ": too few shots" : "");
 	snprintf (rr.msgs[rr.msg % kMsgs], sizeof rr.msgs[0], "%s", what);
 	qc::VR_AGT_Check (Str (PR_SetEngineString (rr.msgs[rr.msg++ % kMsgs])), ok ? 1.0f : 0.0f);
 	qc::VR_AGT_Remove (g_);

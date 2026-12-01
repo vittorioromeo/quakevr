@@ -185,117 +185,117 @@ float VR_Probe_ClassKind (Str c)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Probe_ClassKind);
 	// if(c == "monster_army") { return 0; }
-	if (QCPP_SEQ(c, qstr::monster_army))
+	if (QCPP_SEQ (c, qstr::monster_army))
 	{
 		return 0.0f;
 	}
 	// if(c == "monster_enforcer") { return 1; }
-	if (QCPP_SEQ(c, qstr::monster_enforcer))
+	if (QCPP_SEQ (c, qstr::monster_enforcer))
 	{
 		return 1.0f;
 	}
 	// if(c == "monster_knight") { return 2; }
-	if (QCPP_SEQ(c, qstr::monster_knight))
+	if (QCPP_SEQ (c, qstr::monster_knight))
 	{
 		return 2.0f;
 	}
 	// if(c == "monster_hell_knight") { return 3; }
-	if (QCPP_SEQ(c, qstr::monster_hell_knight))
+	if (QCPP_SEQ (c, qstr::monster_hell_knight))
 	{
 		return 3.0f;
 	}
 	// if(c == "monster_ogre") { return 4; }
-	if (QCPP_SEQ(c, qstr::monster_ogre))
+	if (QCPP_SEQ (c, qstr::monster_ogre))
 	{
 		return 4.0f;
 	}
 	// if(c == "monster_demon1") { return 5; }
-	if (QCPP_SEQ(c, qstr::monster_demon1))
+	if (QCPP_SEQ (c, qstr::monster_demon1))
 	{
 		return 5.0f;
 	}
 	// if(c == "monster_shambler") { return 6; }
-	if (QCPP_SEQ(c, qstr::monster_shambler))
+	if (QCPP_SEQ (c, qstr::monster_shambler))
 	{
 		return 6.0f;
 	}
 	// if(c == "monster_zombie") { return 7; }
-	if (QCPP_SEQ(c, qstr::monster_zombie))
+	if (QCPP_SEQ (c, qstr::monster_zombie))
 	{
 		return 7.0f;
 	}
 	// if(c == "monster_shalrath") { return 8; }
-	if (QCPP_SEQ(c, qstr::monster_shalrath))
+	if (QCPP_SEQ (c, qstr::monster_shalrath))
 	{
 		return 8.0f;
 	}
 	// if(c == "monster_wizard") { return 9; }
-	if (QCPP_SEQ(c, qstr::monster_wizard))
+	if (QCPP_SEQ (c, qstr::monster_wizard))
 	{
 		return 9.0f;
 	}
 	// if(c == "monster_dog") { return 10; }
-	if (QCPP_SEQ(c, qstr::monster_dog))
+	if (QCPP_SEQ (c, qstr::monster_dog))
 	{
 		return 10.0f;
 	}
 	// if(c == "monster_tarbaby") { return 11; }
-	if (QCPP_SEQ(c, qstr::monster_tarbaby))
+	if (QCPP_SEQ (c, qstr::monster_tarbaby))
 	{
 		return 11.0f;
 	}
 	// if(c == "monster_fish") { return 12; }
-	if (QCPP_SEQ(c, qstr::monster_fish))
+	if (QCPP_SEQ (c, qstr::monster_fish))
 	{
 		return 12.0f;
 	}
 	// if(c == "monster_gremlin") { return 13; }
-	if (QCPP_SEQ(c, qstr::monster_gremlin))
+	if (QCPP_SEQ (c, qstr::monster_gremlin))
 	{
 		return 13.0f;
 	}
 	// if(c == "monster_scourge") { return 14; }
-	if (QCPP_SEQ(c, qstr::monster_scourge))
+	if (QCPP_SEQ (c, qstr::monster_scourge))
 	{
 		return 14.0f;
 	}
 	// if(c == "monster_mummy") { return 15; }
-	if (QCPP_SEQ(c, qstr::monster_mummy))
+	if (QCPP_SEQ (c, qstr::monster_mummy))
 	{
 		return 15.0f;
 	}
 	// if(c == "monster_wrath") { return 16; }
-	if (QCPP_SEQ(c, qstr::monster_wrath))
+	if (QCPP_SEQ (c, qstr::monster_wrath))
 	{
 		return 16.0f;
 	}
 	// if(c == "monster_super_wrath") { return 17; }
-	if (QCPP_SEQ(c, qstr::monster_super_wrath))
+	if (QCPP_SEQ (c, qstr::monster_super_wrath))
 	{
 		return 17.0f;
 	}
 	// if(c == "monster_eel") { return 18; }
-	if (QCPP_SEQ(c, qstr::monster_eel))
+	if (QCPP_SEQ (c, qstr::monster_eel))
 	{
 		return 18.0f;
 	}
 	// if(c == "monster_sword") { return 19; }
-	if (QCPP_SEQ(c, qstr::monster_sword))
+	if (QCPP_SEQ (c, qstr::monster_sword))
 	{
 		return 19.0f;
 	}
 	// if(c == "monster_morph") { return 20; }
-	if (QCPP_SEQ(c, qstr::monster_morph))
+	if (QCPP_SEQ (c, qstr::monster_morph))
 	{
 		return 20.0f;
 	}
 	// if(c == "monster_dragon") { return 21; }
-	if (QCPP_SEQ(c, qstr::monster_dragon))
+	if (QCPP_SEQ (c, qstr::monster_dragon))
 	{
 		return 21.0f;
 	}
 	// if(c == "monster_ogre_marksman") { return 22; }
-	if (QCPP_SEQ(c, qstr::monster_ogre_marksman))
+	if (QCPP_SEQ (c, qstr::monster_ogre_marksman))
 	{
 		return 22.0f;
 	}
@@ -340,8 +340,8 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 		// vr_dummy_tried = vr_dummy_tried | bit;
 		G->vr_dummy_tried = (float)((int)G->vr_dummy_tried | (int)bit);
 		// if(VR_Dummy_Make(kind))
-		t0 = qc::VR_Dummy_Make(kind) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_Dummy_Make (kind) != 0.0f;
+		if (QI (t0))
 		{
 			// vr_dummy_available = vr_dummy_available | bit;
 			G->vr_dummy_available = (float)((int)G->vr_dummy_available | (int)bit);
@@ -354,25 +354,25 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	// float choice = 15;
 	choice = 15.0f;
 	// if(kind == 20) { choice = 18; }
-	switch (qcpp_case(kind))
+	switch (qcpp_case (kind))
 	{
-	case 20:
-		choice = 18.0f;
-		// else if(kind == 21) { choice = 19; }
-		break;
-	case 21:
-		choice = 19.0f;
-		// else if(kind == 22) { choice = 20; }
-		break;
-	case 22:
-		choice = 20.0f;
-		break;
+		case 20:
+			choice = 18.0f;
+			// else if(kind == 21) { choice = 19; }
+			break;
+		case 21:
+			choice = 19.0f;
+			// else if(kind == 22) { choice = 20; }
+			break;
+		case 22:
+			choice = 20.0f;
+			break;
 	}
 	// string mdl = VR_EnemyDispenser_Model(choice);
-	mdl = qc::VR_EnemyDispenser_Model(choice).id ();
+	mdl = qc::VR_EnemyDispenser_Model (choice).id ();
 	// if(mdl != NULLSTR && !fileexists(mdl))
-	t0 = QCPP_SNE(mdl, I(616));
-	if (QI(t0))
+	t0 = QCPP_SNE (mdl, I (616));
+	if (QI (t0))
 	{
 		t1 = !bi::fileexists (Str (mdl));
 	}
@@ -394,7 +394,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	// deathmatch = 0;
 	G->deathmatch = 0.0f;
 	// VR_EnemyDispenser_Spawn(choice);
-	qc::VR_EnemyDispenser_Spawn(choice);
+	qc::VR_EnemyDispenser_Spawn (choice);
 	// deathmatch = dm;
 	G->deathmatch = dm;
 	// total_monsters = total;
@@ -412,8 +412,8 @@ void VR_Probe_Kinds (float pass)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Probe_Kinds);
 	float kind, dummies, test, t0;
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
-	int t2 = I(86476); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
+	int t2 = I (86476); // (read before written on a path: the VM's slot)
 	int e, last;
 	// if(pass == 1)
 	if (pass == 1.0f)
@@ -437,12 +437,13 @@ void VR_Probe_Kinds (float pass)
 		for (;;)
 		{
 			frame.loop ();
-			if (!e) break;
+			if (!e)
+				break;
 			// if(e.flags & FL_MONSTER)
-			if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)
+			if ((float)((int)E (e)->flags & (int)G->FL_MONSTER_) != 0.0f)
 			{
 				// kind = VR_Probe_ClassKind(e.classname);
-				kind = qc::VR_Probe_ClassKind(E(e)->classname);
+				kind = qc::VR_Probe_ClassKind (E (e)->classname);
 				// if(kind >= 0)
 				if (kind >= 0.0f)
 				{
@@ -463,7 +464,8 @@ void VR_Probe_Kinds (float pass)
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// last = e;
 		last = e;
 		// }
@@ -474,33 +476,34 @@ void VR_Probe_Kinds (float pass)
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// if(pass == 2 && (e.classname == "func_enemy_dispenser" || e.classname == "func_vr_spawner"))
 		t0 = pass == 2.0f;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = QI(QCPP_SEQ(E(e)->classname, qstr::func_enemy_dispenser));
+			t1 = QI (QCPP_SEQ (E (e)->classname, qstr::func_enemy_dispenser));
 			if (!t1)
 			{
-				t2 = QI(QCPP_SEQ(E(e)->classname, qstr::func_vr_spawner));
+				t2 = QI (QCPP_SEQ (E (e)->classname, qstr::func_vr_spawner));
 			}
-			t1 = QI(QF(t1) || QF(t2));
+			t1 = QI (QF (t1) || QF (t2));
 		}
-		if (t0 && QF(t1))
+		if (t0 && QF (t1))
 		{
 			// VR_Probe_Make(VR_Probe_DispenserKind(e.weapon), e.origin);
-			F(OFS_RETURN) = qc::VR_Probe_DispenserKind(E(e)->weapon);
-			qc::VR_Probe_Make(F(OFS_RETURN), E(e)->origin);
+			F (OFS_RETURN) = qc::VR_Probe_DispenserKind (E (e)->weapon);
+			qc::VR_Probe_Make (F (OFS_RETURN), E (e)->origin);
 			// else if(pass == 2 && VR_IsDummy(e))
 		}
 		else
 		{
 			t0 = pass == 2.0f;
-			if (QI(t0))
+			if (QI (t0))
 			{
-				F(OFS_RETURN) = qc::VR_IsDummy(Ent (e));
+				F (OFS_RETURN) = qc::VR_IsDummy (Ent (e));
 			}
-			if (t0 && F(OFS_RETURN))
+			if (t0 && F (OFS_RETURN))
 			{
 				// dummies = TRUE;
 				dummies = G->TRUE_;
@@ -509,20 +512,20 @@ void VR_Probe_Kinds (float pass)
 			else
 			{
 				t0 = pass == 1.0f;
-				if (QI(t0))
+				if (QI (t0))
 				{
-					t1 = QI(!(float)((int)E(e)->flags & (int)G->FL_MONSTER_));
+					t1 = QI (!(float)((int)E (e)->flags & (int)G->FL_MONSTER_));
 				}
-				t0 = t0 && QF(t1);
-				if (QI(t0))
+				t0 = t0 && QF (t1);
+				if (QI (t0))
 				{
-					t1 = QI(QCPP_SEQ(bi::substring (E(e)->classname, 0.0f, 8.0f).id (), qstr::monster));
+					t1 = QI (QCPP_SEQ (bi::substring (E (e)->classname, 0.0f, 8.0f).id (), qstr::monster));
 				}
-				if (t0 && QF(t1))
+				if (t0 && QF (t1))
 				{
 					// VR_Probe_Make(VR_Probe_ClassKind(e.classname), e.origin); // (waiting for a trigger)
-					F(OFS_RETURN) = qc::VR_Probe_ClassKind(E(e)->classname);
-					qc::VR_Probe_Make(F(OFS_RETURN), E(e)->origin);
+					F (OFS_RETURN) = qc::VR_Probe_ClassKind (E (e)->classname);
+					qc::VR_Probe_Make (F (OFS_RETURN), E (e)->origin);
 				}
 				// if(e == last)
 			}
@@ -549,15 +552,16 @@ void VR_Probe_Kinds (float pass)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(kind < G->VR_DUMMY_TYPES_)) break;
+			if (!(kind < G->VR_DUMMY_TYPES_))
+				break;
 			// VR_Probe_Make(kind, '0 0 0');
-			qc::VR_Probe_Make(kind, glm::vec3(0.0f, 0.0f, 0.0f));
+			qc::VR_Probe_Make (kind, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// }
 			kind = kind + 1.0f;
 		}
 	}
 	// float test = cvar_hget(cvarh_vr_probe_test_spawn);
-	test = qbi::cvar_hget(G->cvarh_vr_probe_test_spawn);
+	test = qbi::cvar_hget (G->cvarh_vr_probe_test_spawn);
 	// if(test >= 2)
 	if (test >= 2.0f)
 	{
@@ -566,9 +570,10 @@ void VR_Probe_Kinds (float pass)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(kind < G->SVC_TEMPENTITY_)) goto s443755;
+			if (!(kind < G->SVC_TEMPENTITY_))
+				goto s443755;
 			// VR_Probe_Make(kind, '0 0 0');
-			qc::VR_Probe_Make(kind, glm::vec3(0.0f, 0.0f, 0.0f));
+			qc::VR_Probe_Make (kind, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// }
 			kind = kind + 1.0f;
 		}
@@ -577,11 +582,13 @@ void VR_Probe_Kinds (float pass)
 	if (test >= 1.0f)
 	{
 		// VR_Probe_Make(VR_Probe_DispenserKind(cvar_hget(cvarh_vr_test_spawn)), '0 0 0');
-		qc::VR_Probe_Make(qc::VR_Probe_DispenserKind(qbi::cvar_hget(G->cvarh_vr_test_spawn)), glm::vec3(0.0f, 0.0f, 0.0f));
+		qc::VR_Probe_Make (qc::VR_Probe_DispenserKind (qbi::cvar_hget (G->cvarh_vr_test_spawn)),
+		                   glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// vr_probe_counted, total_monsters));
 s443755:
-	bi::dprint (bi::sprintf (qstr::probes_kinds_ready_g_bits_monsters, G->vr_probe_ready, G->vr_probe_counted, G->total_monsters));
+	bi::dprint (
+	    bi::sprintf (qstr::probes_kinds_ready_g_bits_monsters, G->vr_probe_ready, G->vr_probe_counted, G->total_monsters));
 	// };
 }
 } // namespace qc
@@ -591,24 +598,24 @@ namespace qct
 {
 void VR_Probe_DispenserKind ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Probe_DispenserKind (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Probe_DispenserKind (F (OFS_PARM0));
 }
 void VR_Probe_ClassKind ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Probe_ClassKind (Str (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Probe_ClassKind (Str (I (OFS_PARM0)));
 }
 void VR_Probe_Make ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Probe_Make (F(OFS_PARM0), QV(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Probe_Make (F (OFS_PARM0), QV (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void VR_Probe_Kinds ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Probe_Kinds (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Probe_Kinds (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 } // namespace qct

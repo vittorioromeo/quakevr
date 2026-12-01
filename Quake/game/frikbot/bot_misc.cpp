@@ -111,8 +111,8 @@ constexpr game::StrImm yeah_nl {64114}; // ": yeah\n"
 constexpr game::StrImm yeah_right {64110}; // ": yeah right "
 constexpr game::StrImm yehaww_nl {64069}; // ": yehaww!\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -306,15 +306,17 @@ Str PickARandomName (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(y != 0.0f)) break;
+		if (!(y != 0.0f))
+			break;
 		// test = ceil(random() * 16);
-		test = qbi::ceil(qbi::random() * 16.0f);
+		test = qbi::ceil (qbi::random () * 16.0f);
 		// h = BotName(test);
-		h = qc::BotName(self, test).id ();
+		h = qc::BotName (self, test).id ();
 		// t = find(world, netname, h);
 		t = bi::find (G->world, fld::netname, Str (h)).ofs ();
 		// if(t == world)
-		if (!(t == G->world.ofs ())) continue;
+		if (!(t == G->world.ofs ()))
+			continue;
 		// y = FALSE;
 		y = G->cVR_OffHand;
 	}
@@ -330,7 +332,7 @@ void bot_start_topic (Ent self, float tpic)
 	const FnFrame frame (fnum::bot_start_topic);
 	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random() < 0.200000003f;
+	t0 = qbi::random () < 0.200000003f;
 	if (t0)
 	{
 		// b_topic = tpic;
@@ -358,7 +360,7 @@ void bot_chat (Ent self)
 		return;
 	}
 	// r = ceil (random() * 6);
-	r = qbi::ceil(qbi::random() * 6.0f);
+	r = qbi::ceil (qbi::random () * 6.0f);
 	// if(self.b_chattime > time)
 	if (self->b_chattime > G->time)
 	{
@@ -377,485 +379,485 @@ void bot_chat (Ent self)
 	if (self->b_chattime != 0.0f)
 	{
 		// if(b_topic == 1)
-		switch (qcpp_case(G->b_topic))
+		switch (qcpp_case (G->b_topic))
 		{
-		case 1:
-			// if(b_originator == self)
-			if (G->b_originator == self)
-			{
-				// if(r == 1)
-				switch (qcpp_case (r))
-				{
-				case 1:
-					// BotSay(": lo all\n");
-					qc::BotSay(self, qstr::lo_all_nl);
-					// bot_start_topic(8);
-					qc::bot_start_topic(self, 8.0f);
-					// else if(r == 2)
-					break;
-				case 2:
-					// BotSay(": hey everyone\n");
-					qc::BotSay(self, qstr::hey_everyone_nl);
-					// bot_start_topic(8);
-					qc::bot_start_topic(self, 8.0f);
-					// else if(r == 3)
-					break;
-				case 3:
-					// BotSay(": prepare to be fragged!\n");
-					qc::BotSay(self, qstr::prepare_to_be_fragged_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 4)
-					break;
-				case 4:
-					// BotSay(": boy this is laggy\n");
-					qc::BotSay(self, qstr::boy_this_is_laggy_nl);
-					// bot_start_topic(11);
-					qc::bot_start_topic(self, 11.0f);
-					// else if(r == 5)
-					break;
-				case 5:
-					// BotSay(": #mm getting some lag here\n");
-					qc::BotSay(self, qstr::mm_getting_some_lag_here_nl);
-					// bot_start_topic(11);
-					qc::bot_start_topic(self, 11.0f);
-					// else
-					// BotSay(": hi everyone\n");
-					break;
-				default:
-					qc::BotSay(self, qstr::hi_everyone_nl);
-					// bot_start_topic(8);
-					qc::bot_start_topic(self, 8.0f);
-					// else if(b_topic == 2)
-					break;
-				}
-			}
-			break;
-		case 2:
-			// if(b_originator == self)
-			if (G->b_originator == self)
-			{
-				// if(r == 1)
-				switch (qcpp_case (r))
-				{
-				case 1:
-					// BotSay(": take that\n");
-					qc::BotSay(self, qstr::take_that_nl);
-					// else if(r == 2)
-					break;
-				case 2:
-					// BotSay(": yehaww!\n");
-					qc::BotSay(self, qstr::yehaww_nl);
-					// else if(r == 3)
-					break;
-				case 3:
-					// BotSay(": wh00p\n");
-					qc::BotSay(self, qstr::wh00p_nl);
-					// else if(r == 4)
-					break;
-				case 4:
-					// BotSay(": j00_sawk();\n");
-					qc::BotSay(self, qstr::j00_sawk_nl);
-					// else if(r == 5)
-					break;
-				case 5:
-					// BotSay(": i rule\n");
-					qc::BotSay(self, qstr::i_rule_nl);
-					// else
-					// BotSay(": eat that\n");
-					break;
-				default:
-					qc::BotSay(self, qstr::eat_that_nl);
-					// bot_start_topic(0);
-					break;
-				}
-				qc::bot_start_topic(self, 0.0f);
-			}
-			// else if(b_topic == 3)
-			break;
-		case 3:
-			// if(b_originator == self)
-			if (G->b_originator == self)
-			{
-				// if(r < 3)
-				if (r < 3.0f)
-				{
-					// BotSayTeam(": friendly eyes\n");
-					qc::BotSayTeam(self, qstr::friendly_eyes_nl);
-					// else
-					// BotSayTeam(": team eyes\n");
-				}
-				else
-				{
-					qc::BotSayTeam(self, qstr::team_eyes_nl);
-					// bot_start_topic(0);
-				}
-				qc::bot_start_topic(self, 0.0f);
-			}
-			// else if(b_topic == 4)
-			break;
-		case 4:
-			// if(b_originator == self)
-			if (G->b_originator == self)
-			{
-				// if(r < 3)
-				if (r < 3.0f)
-				{
-					// BotSayTeam(": on your back\n");
-					qc::BotSayTeam(self, qstr::on_your_back_nl);
-					// else
-					// BotSayTeam(": I'm with you\n");
-				}
-				else
-				{
-					qc::BotSayTeam(self, qstr::i_m_with_you_nl);
-					// bot_start_topic(0);
-				}
-				qc::bot_start_topic(self, 0.0f);
-			}
-			// else if(b_topic == 5)
-			break;
-		case 5:
-			// if(b_originator == self)
-			if (G->b_originator == self)
-			{
-				// if(r < 3)
-				if (r < 3.0f)
-				{
-					// BotSayTeam(": I need help\n");
-					qc::BotSayTeam(self, qstr::i_need_help_nl);
-					// else
-					// BotSayTeam(": need backup\n");
-				}
-				else
-				{
-					qc::BotSayTeam(self, qstr::need_backup_nl);
-					// bot_start_topic(0);
-				}
-				qc::bot_start_topic(self, 0.0f);
-			}
-			// else if(b_topic == 6)
-			break;
-		case 6:
-			// if(b_originator == self)
-			if (G->b_originator == self)
-			{
-				// if(r == 1)
-				switch (qcpp_case (r))
-				{
-				case 1:
-					// BotSay(": sun got in my eyes\n");
-					qc::BotSay(self, qstr::sun_got_in_my_eyes_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 2)
-					break;
-				case 2:
-					// BotSay(": mouse needs cleaning\n");
-					qc::BotSay(self, qstr::mouse_needs_cleaning_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 3)
-					break;
-				case 3:
-					// BotSay(": i meant to do that\n");
-					qc::BotSay(self, qstr::i_meant_to_do_that_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 4)
-					break;
-				case 4:
-					// BotSay(": lag\n");
-					qc::BotSay(self, qstr::lag_nl);
-					// bot_start_topic(11);
-					qc::bot_start_topic(self, 11.0f);
-					// else if(r == 5)
-					break;
-				case 5:
-					// BotSay(": killer lag\n");
-					qc::BotSay(self, qstr::killer_lag_nl);
-					// bot_start_topic(11);
-					qc::bot_start_topic(self, 11.0f);
-					// else
-					// BotSay(": 100% lag\n");
-					break;
-				default:
-					qc::BotSay(self, qstr::n100_lag_nl);
-					// bot_start_topic(11);
-					qc::bot_start_topic(self, 11.0f);
-					// else if(b_topic == 7)
-					break;
-				}
-			}
-			break;
-		case 7:
-			// if(r == 1)
-			switch (qcpp_case (r))
-			{
 			case 1:
-				// BotSay(": gg\n");
-				qc::BotSay(self, qstr::gg_nl);
-				// else if(r == 2)
+            // if(b_originator == self)
+				if (G->b_originator == self)
+				{
+                // if(r == 1)
+					switch (qcpp_case (r))
+					{
+						case 1:
+                    // BotSay(": lo all\n");
+							qc::BotSay (self, qstr::lo_all_nl);
+                    // bot_start_topic(8);
+							qc::bot_start_topic (self, 8.0f);
+                    // else if(r == 2)
+							break;
+						case 2:
+                    // BotSay(": hey everyone\n");
+							qc::BotSay (self, qstr::hey_everyone_nl);
+                    // bot_start_topic(8);
+							qc::bot_start_topic (self, 8.0f);
+                    // else if(r == 3)
+							break;
+						case 3:
+                    // BotSay(": prepare to be fragged!\n");
+							qc::BotSay (self, qstr::prepare_to_be_fragged_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 4)
+							break;
+						case 4:
+                    // BotSay(": boy this is laggy\n");
+							qc::BotSay (self, qstr::boy_this_is_laggy_nl);
+                    // bot_start_topic(11);
+							qc::bot_start_topic (self, 11.0f);
+                    // else if(r == 5)
+							break;
+						case 5:
+                    // BotSay(": #mm getting some lag here\n");
+							qc::BotSay (self, qstr::mm_getting_some_lag_here_nl);
+                    // bot_start_topic(11);
+							qc::bot_start_topic (self, 11.0f);
+                    // else
+                    // BotSay(": hi everyone\n");
+							break;
+						default:
+							qc::BotSay (self, qstr::hi_everyone_nl);
+                    // bot_start_topic(8);
+							qc::bot_start_topic (self, 8.0f);
+                    // else if(b_topic == 2)
+							break;
+					}
+				}
 				break;
 			case 2:
-				// BotSay(": gg all\n");
-				qc::BotSay(self, qstr::gg_all_nl);
-				// else if(r == 3)
+            // if(b_originator == self)
+				if (G->b_originator == self)
+				{
+                // if(r == 1)
+					switch (qcpp_case (r))
+					{
+						case 1:
+                    // BotSay(": take that\n");
+							qc::BotSay (self, qstr::take_that_nl);
+                    // else if(r == 2)
+							break;
+						case 2:
+                    // BotSay(": yehaww!\n");
+							qc::BotSay (self, qstr::yehaww_nl);
+                    // else if(r == 3)
+							break;
+						case 3:
+                    // BotSay(": wh00p\n");
+							qc::BotSay (self, qstr::wh00p_nl);
+                    // else if(r == 4)
+							break;
+						case 4:
+                    // BotSay(": j00_sawk();\n");
+							qc::BotSay (self, qstr::j00_sawk_nl);
+                    // else if(r == 5)
+							break;
+						case 5:
+                    // BotSay(": i rule\n");
+							qc::BotSay (self, qstr::i_rule_nl);
+                    // else
+                    // BotSay(": eat that\n");
+							break;
+						default:
+							qc::BotSay (self, qstr::eat_that_nl);
+                    // bot_start_topic(0);
+							break;
+					}
+					qc::bot_start_topic (self, 0.0f);
+				}
+            // else if(b_topic == 3)
 				break;
 			case 3:
-				// BotSay(": that was fun\n");
-				qc::BotSay(self, qstr::that_was_fun_nl);
-				// else if(r == 4)
+            // if(b_originator == self)
+				if (G->b_originator == self)
+				{
+                // if(r < 3)
+					if (r < 3.0f)
+					{
+                    // BotSayTeam(": friendly eyes\n");
+						qc::BotSayTeam (self, qstr::friendly_eyes_nl);
+                    // else
+                    // BotSayTeam(": team eyes\n");
+					}
+					else
+					{
+						qc::BotSayTeam (self, qstr::team_eyes_nl);
+                    // bot_start_topic(0);
+					}
+					qc::bot_start_topic (self, 0.0f);
+				}
+            // else if(b_topic == 4)
 				break;
 			case 4:
-				// BotSay(": good game\n");
-				qc::BotSay(self, qstr::good_game_nl);
-				// else if(r == 5)
+            // if(b_originator == self)
+				if (G->b_originator == self)
+				{
+                // if(r < 3)
+					if (r < 3.0f)
+					{
+                    // BotSayTeam(": on your back\n");
+						qc::BotSayTeam (self, qstr::on_your_back_nl);
+                    // else
+                    // BotSayTeam(": I'm with you\n");
+					}
+					else
+					{
+						qc::BotSayTeam (self, qstr::i_m_with_you_nl);
+                    // bot_start_topic(0);
+					}
+					qc::bot_start_topic (self, 0.0f);
+				}
+            // else if(b_topic == 5)
 				break;
 			case 5:
-				// BotSay(": pah\n");
-				qc::BotSay(self, qstr::pah_nl);
-				// else
-				// BotSay(": hrm\n");
+            // if(b_originator == self)
+				if (G->b_originator == self)
+				{
+                // if(r < 3)
+					if (r < 3.0f)
+					{
+                    // BotSayTeam(": I need help\n");
+						qc::BotSayTeam (self, qstr::i_need_help_nl);
+                    // else
+                    // BotSayTeam(": need backup\n");
+					}
+					else
+					{
+						qc::BotSayTeam (self, qstr::need_backup_nl);
+                    // bot_start_topic(0);
+					}
+					qc::bot_start_topic (self, 0.0f);
+				}
+            // else if(b_topic == 6)
 				break;
-			default:
-				qc::BotSay(self, qstr::hrm_nl);
-				// bot_start_topic(0);
+			case 6:
+            // if(b_originator == self)
+				if (G->b_originator == self)
+				{
+                // if(r == 1)
+					switch (qcpp_case (r))
+					{
+						case 1:
+                    // BotSay(": sun got in my eyes\n");
+							qc::BotSay (self, qstr::sun_got_in_my_eyes_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 2)
+							break;
+						case 2:
+                    // BotSay(": mouse needs cleaning\n");
+							qc::BotSay (self, qstr::mouse_needs_cleaning_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 3)
+							break;
+						case 3:
+                    // BotSay(": i meant to do that\n");
+							qc::BotSay (self, qstr::i_meant_to_do_that_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 4)
+							break;
+						case 4:
+                    // BotSay(": lag\n");
+							qc::BotSay (self, qstr::lag_nl);
+                    // bot_start_topic(11);
+							qc::bot_start_topic (self, 11.0f);
+                    // else if(r == 5)
+							break;
+						case 5:
+                    // BotSay(": killer lag\n");
+							qc::BotSay (self, qstr::killer_lag_nl);
+                    // bot_start_topic(11);
+							qc::bot_start_topic (self, 11.0f);
+                    // else
+                    // BotSay(": 100% lag\n");
+							break;
+						default:
+							qc::BotSay (self, qstr::n100_lag_nl);
+                    // bot_start_topic(11);
+							qc::bot_start_topic (self, 11.0f);
+                    // else if(b_topic == 7)
+							break;
+					}
+				}
 				break;
-			}
-			qc::bot_start_topic(self, 0.0f);
-			// else if(b_topic == 8)
-			break;
-		case 8:
-			// if(b_originator != self)
-			if (G->b_originator != self)
-			{
-				// if(r == 1)
+			case 7:
+            // if(r == 1)
 				switch (qcpp_case (r))
 				{
-				case 1:
-					// BotSay(": heya\n");
-					qc::BotSay(self, qstr::heya_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 2)
-					break;
-				case 2:
-					// BotSay(": welcome\n");
-					qc::BotSay(self, qstr::welcome_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 3)
-					break;
-				case 3:
-					// BotSayInit();
-					qc::BotSayInit(self);
-					// BotSay2(": hi ");
-					qc::BotSay2(qstr::hi);
-					// BotSay2(b_originator.netname);
-					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
-					// BotSay2("\n");
-					qc::BotSay2(qstr::nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 4)
-					break;
-				case 4:
-					// BotSayInit();
-					qc::BotSayInit(self);
-					// BotSay2(": hey ");
-					qc::BotSay2(qstr::hey);
-					// BotSay2(b_originator.netname);
-					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
-					// BotSay2("\n");
-					qc::BotSay2(qstr::nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 5)
-					break;
-				case 5:
-					// BotSay(": howdy\n");
-					qc::BotSay(self, qstr::howdy_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else
-					// BotSay(": lo\n");
-					break;
-				default:
-					qc::BotSay(self, qstr::lo_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(b_topic == 9)
-					break;
+					case 1:
+                // BotSay(": gg\n");
+						qc::BotSay (self, qstr::gg_nl);
+                // else if(r == 2)
+						break;
+					case 2:
+                // BotSay(": gg all\n");
+						qc::BotSay (self, qstr::gg_all_nl);
+                // else if(r == 3)
+						break;
+					case 3:
+                // BotSay(": that was fun\n");
+						qc::BotSay (self, qstr::that_was_fun_nl);
+                // else if(r == 4)
+						break;
+					case 4:
+                // BotSay(": good game\n");
+						qc::BotSay (self, qstr::good_game_nl);
+                // else if(r == 5)
+						break;
+					case 5:
+                // BotSay(": pah\n");
+						qc::BotSay (self, qstr::pah_nl);
+                // else
+                // BotSay(": hrm\n");
+						break;
+					default:
+						qc::BotSay (self, qstr::hrm_nl);
+                // bot_start_topic(0);
+						break;
 				}
-			}
-			break;
-		case 9:
-			// if(b_originator != self)
-			if (G->b_originator != self)
-			{
-				// if(r == 1)
-				switch (qcpp_case (r))
+				qc::bot_start_topic (self, 0.0f);
+            // else if(b_topic == 8)
+				break;
+			case 8:
+            // if(b_originator != self)
+				if (G->b_originator != self)
 				{
-				case 1:
-					// BotSay(": hah\n");
-					qc::BotSay(self, qstr::hah_nl);
-					// else if(r == 2)
-					break;
-				case 2:
-					// BotSay(": heheh\n");
-					qc::BotSay(self, qstr::heheh_nl);
-					// else if(r == 3)
-					break;
-				case 3:
-					// BotSayInit();
-					qc::BotSayInit(self);
-					// BotSay2(": good work ");
-					qc::BotSay2(qstr::good_work);
-					// BotSay2(b_originator.netname);
-					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
-					// BotSay2("\n");
-					qc::BotSay2(qstr::nl);
-					// else if(r == 4)
-					break;
-				case 4:
-					// BotSayInit();
-					qc::BotSayInit(self);
-					// BotSay2(": nice1 ");
-					qc::BotSay2(qstr::nice1);
-					// BotSay2(b_originator.netname);
-					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
-					// BotSay2("\n");
-					qc::BotSay2(qstr::nl);
-					// else if(r == 5)
-					break;
-				case 5:
-					// BotSay(": lol\n");
-					qc::BotSay(self, qstr::lol_nl);
-					// else
-					// BotSay(": :)\n");
-					break;
-				default:
-					qc::BotSay(self, qstr::nl_2);
-					// b_topic = 6;
-					break;
+                // if(r == 1)
+					switch (qcpp_case (r))
+					{
+						case 1:
+                    // BotSay(": heya\n");
+							qc::BotSay (self, qstr::heya_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 2)
+							break;
+						case 2:
+                    // BotSay(": welcome\n");
+							qc::BotSay (self, qstr::welcome_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 3)
+							break;
+						case 3:
+                    // BotSayInit();
+							qc::BotSayInit (self);
+                    // BotSay2(": hi ");
+							qc::BotSay2 (qstr::hi);
+                    // BotSay2(b_originator.netname);
+							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
+                    // BotSay2("\n");
+							qc::BotSay2 (qstr::nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 4)
+							break;
+						case 4:
+                    // BotSayInit();
+							qc::BotSayInit (self);
+                    // BotSay2(": hey ");
+							qc::BotSay2 (qstr::hey);
+                    // BotSay2(b_originator.netname);
+							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
+                    // BotSay2("\n");
+							qc::BotSay2 (qstr::nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 5)
+							break;
+						case 5:
+                    // BotSay(": howdy\n");
+							qc::BotSay (self, qstr::howdy_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else
+                    // BotSay(": lo\n");
+							break;
+						default:
+							qc::BotSay (self, qstr::lo_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(b_topic == 9)
+							break;
+					}
 				}
-				G->b_topic = 6.0f;
-			}
-			// else if(b_topic == 10)
-			break;
-		case 10:
-			// if(b_originator != self)
-			if (G->b_originator != self)
-			{
-				// if(r == 1)
-				switch (qcpp_case (r))
+				break;
+			case 9:
+            // if(b_originator != self)
+				if (G->b_originator != self)
 				{
-				case 1:
-					// BotSay(": have a nice dip?\n");
-					qc::BotSay(self, qstr::have_a_nice_dip_nl);
-					// else if(r == 2)
-					break;
-				case 2:
-					// BotSay(": bah I hate levels with lava\n");
-					qc::BotSay(self, qstr::bah_i_hate_levels_with_lava);
-					// else if(r == 3)
-					break;
-				case 3:
-					// BotSayInit();
-					qc::BotSayInit(self);
-					// BotSay2(": good job ");
-					qc::BotSay2(qstr::good_job);
-					// BotSay2(b_originator.netname);
-					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
-					// BotSay2("\n");
-					qc::BotSay2(qstr::nl);
-					// else if(r == 4)
-					break;
-				case 4:
-					// BotSayInit();
-					qc::BotSayInit(self);
-					// BotSay2(": nice backflip ");
-					qc::BotSay2(qstr::nice_backflip);
-					// BotSay2(b_originator.netname);
-					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
-					// BotSay2("\n");
-					qc::BotSay2(qstr::nl);
-					// else if(r == 5)
-					break;
-				case 5:
-					// BotSay(": watch your step\n");
-					qc::BotSay(self, qstr::watch_your_step_nl);
-					// else
-					// BotSay(": hehe\n");
-					break;
-				default:
-					qc::BotSay(self, qstr::hehe_nl);
-					// b_topic = 6;
-					break;
+                // if(r == 1)
+					switch (qcpp_case (r))
+					{
+						case 1:
+                    // BotSay(": hah\n");
+							qc::BotSay (self, qstr::hah_nl);
+                    // else if(r == 2)
+							break;
+						case 2:
+                    // BotSay(": heheh\n");
+							qc::BotSay (self, qstr::heheh_nl);
+                    // else if(r == 3)
+							break;
+						case 3:
+                    // BotSayInit();
+							qc::BotSayInit (self);
+                    // BotSay2(": good work ");
+							qc::BotSay2 (qstr::good_work);
+                    // BotSay2(b_originator.netname);
+							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
+                    // BotSay2("\n");
+							qc::BotSay2 (qstr::nl);
+                    // else if(r == 4)
+							break;
+						case 4:
+                    // BotSayInit();
+							qc::BotSayInit (self);
+                    // BotSay2(": nice1 ");
+							qc::BotSay2 (qstr::nice1);
+                    // BotSay2(b_originator.netname);
+							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
+                    // BotSay2("\n");
+							qc::BotSay2 (qstr::nl);
+                    // else if(r == 5)
+							break;
+						case 5:
+                    // BotSay(": lol\n");
+							qc::BotSay (self, qstr::lol_nl);
+                    // else
+                    // BotSay(": :)\n");
+							break;
+						default:
+							qc::BotSay (self, qstr::nl_2);
+                    // b_topic = 6;
+							break;
+					}
+					G->b_topic = 6.0f;
 				}
-				G->b_topic = 6.0f;
-			}
-			// else if(b_topic == 11)
-			break;
-		case 11:
-			// if(b_originator != self)
-			if (G->b_originator != self)
-			{
-				// if(r == 1)
-				switch (qcpp_case (r))
+            // else if(b_topic == 10)
+				break;
+			case 10:
+            // if(b_originator != self)
+				if (G->b_originator != self)
 				{
-				case 1:
-					// BotSayInit();
-					qc::BotSayInit(self);
-					// BotSay2(": yeah right ");
-					qc::BotSay2(qstr::yeah_right);
-					// BotSay2(b_originator.netname);
-					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
-					// BotSay2("\n");
-					qc::BotSay2(qstr::nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 2)
-					break;
-				case 2:
-					// BotSay(": ping\n");
-					qc::BotSay(self, qstr::ping_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 3)
-					break;
-				case 3:
-					// BotSay(": shuddup, you're an lpb\n");
-					qc::BotSay(self, qstr::shuddup_you_re_an_lpb_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 4)
-					break;
-				case 4:
-					// BotSay(": lag my eye\n");
-					qc::BotSay(self, qstr::lag_my_eye_nl);
-					// bot_start_topic(0);
-					qc::bot_start_topic(self, 0.0f);
-					// else if(r == 5)
-					break;
-				case 5:
-					// BotSay(": yeah\n");
-					qc::BotSay(self, qstr::yeah_nl);
-					// bot_start_topic(11);
-					qc::bot_start_topic(self, 11.0f);
-					// else
-					// BotSay(": totally\n");
-					break;
-				default:
-					qc::BotSay(self, qstr::totally_nl);
-					// bot_start_topic(11);
-					qc::bot_start_topic(self, 11.0f);
-					// self.b_chattime = 0;
-					break;
+                // if(r == 1)
+					switch (qcpp_case (r))
+					{
+						case 1:
+                    // BotSay(": have a nice dip?\n");
+							qc::BotSay (self, qstr::have_a_nice_dip_nl);
+                    // else if(r == 2)
+							break;
+						case 2:
+                    // BotSay(": bah I hate levels with lava\n");
+							qc::BotSay (self, qstr::bah_i_hate_levels_with_lava);
+                    // else if(r == 3)
+							break;
+						case 3:
+                    // BotSayInit();
+							qc::BotSayInit (self);
+                    // BotSay2(": good job ");
+							qc::BotSay2 (qstr::good_job);
+                    // BotSay2(b_originator.netname);
+							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
+                    // BotSay2("\n");
+							qc::BotSay2 (qstr::nl);
+                    // else if(r == 4)
+							break;
+						case 4:
+                    // BotSayInit();
+							qc::BotSayInit (self);
+                    // BotSay2(": nice backflip ");
+							qc::BotSay2 (qstr::nice_backflip);
+                    // BotSay2(b_originator.netname);
+							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
+                    // BotSay2("\n");
+							qc::BotSay2 (qstr::nl);
+                    // else if(r == 5)
+							break;
+						case 5:
+                    // BotSay(": watch your step\n");
+							qc::BotSay (self, qstr::watch_your_step_nl);
+                    // else
+                    // BotSay(": hehe\n");
+							break;
+						default:
+							qc::BotSay (self, qstr::hehe_nl);
+                    // b_topic = 6;
+							break;
+					}
+					G->b_topic = 6.0f;
 				}
-			}
-			break;
+            // else if(b_topic == 11)
+				break;
+			case 11:
+            // if(b_originator != self)
+				if (G->b_originator != self)
+				{
+                // if(r == 1)
+					switch (qcpp_case (r))
+					{
+						case 1:
+                    // BotSayInit();
+							qc::BotSayInit (self);
+                    // BotSay2(": yeah right ");
+							qc::BotSay2 (qstr::yeah_right);
+                    // BotSay2(b_originator.netname);
+							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
+                    // BotSay2("\n");
+							qc::BotSay2 (qstr::nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 2)
+							break;
+						case 2:
+                    // BotSay(": ping\n");
+							qc::BotSay (self, qstr::ping_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 3)
+							break;
+						case 3:
+                    // BotSay(": shuddup, you're an lpb\n");
+							qc::BotSay (self, qstr::shuddup_you_re_an_lpb_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 4)
+							break;
+						case 4:
+                    // BotSay(": lag my eye\n");
+							qc::BotSay (self, qstr::lag_my_eye_nl);
+                    // bot_start_topic(0);
+							qc::bot_start_topic (self, 0.0f);
+                    // else if(r == 5)
+							break;
+						case 5:
+                    // BotSay(": yeah\n");
+							qc::BotSay (self, qstr::yeah_nl);
+                    // bot_start_topic(11);
+							qc::bot_start_topic (self, 11.0f);
+                    // else
+                    // BotSay(": totally\n");
+							break;
+						default:
+							qc::BotSay (self, qstr::totally_nl);
+                    // bot_start_topic(11);
+							qc::bot_start_topic (self, 11.0f);
+                    // self.b_chattime = 0;
+							break;
+					}
+				}
+				break;
 		}
 		self.set (&qfields::b_chattime, 0.0f);
 		// };
@@ -865,8 +867,8 @@ void bot_chat (Ent self)
 	if (G->b_topic != 0.0f)
 	{
 		// if(random() < 0.5)
-		t0 = qbi::random() < 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () < 0.5f;
+		if (QI (t0))
 		{
 			// if(self == b_originator)
 			if (self == G->b_originator)
@@ -904,12 +906,13 @@ void KickABot ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ty != G->world.ofs ())) break;
+		if (!(ty != G->world.ofs ()))
+			break;
 		// if(!(ty.ishuman))
-		if (!QI(E(ty)->ishuman))
+		if (!QI (E (ty)->ishuman))
 		{
 			// BotDisconnect(ty);
-			qc::BotDisconnect(Ent (ty));
+			qc::BotDisconnect (Ent (ty));
 			// ty.ishuman = TRUE;
 			Ent (ty).set (&qfields::ishuman, G->TRUE_);
 			// ty = world;
@@ -929,7 +932,7 @@ glm::vec3 realorigin (Ent ent)
 {
 	const FnFrame frame (fnum::realorigin);
 	// return (ent.absmin + ent.absmax) * 0.5;
-	return (E(ent)->absmin + E(ent)->absmax) * 0.5f;
+	return (E (ent)->absmin + E (ent)->absmax) * 0.5f;
 }
 
 // frikbot/bot_misc.qc:582
@@ -940,11 +943,11 @@ float fisible (Ent self, Ent targ)
 	float thruwater, pc1, pc2;
 	glm::vec3 org, spot1;
 	// vector org = realorigin(targ);
-	org = qc::realorigin(targ);
+	org = qc::realorigin (targ);
 	// vector spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// if(targ.solid == SOLID_BSP)
-	if (E(targ)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (E (targ)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// traceline(spot1, org, TRUE, self);
 		bi::traceline (spot1, org, G->TRUE_, self);
@@ -968,7 +971,7 @@ float fisible (Ent self, Ent targ)
 	// float pc2 = pointcontents(spot1);
 	pc2 = bi::pointcontents (spot1);
 	// if(targ.classname == "player")
-	if (QCPP_SEQ(E(targ)->classname, qstr::player))
+	if (QCPP_SEQ (E (targ)->classname, qstr::player))
 	{
 		// thruwater = FALSE;
 		thruwater = G->cVR_OffHand;
@@ -988,9 +991,10 @@ float fisible (Ent self, Ent targ)
 	if (pc1 < -1.0f)
 	{
 		// if(pc2 != pc1)
-		if (!(pc2 != pc1)) goto s434759;
+		if (!(pc2 != pc1))
+			goto s434759;
 		// traceline (spot1, org + targ.mins, TRUE, self);
-		bi::traceline (spot1, org + E(targ)->mins, G->TRUE_, self);
+		bi::traceline (spot1, org + E (targ)->mins, G->TRUE_, self);
 		// if(trace_inopen)
 		if (G->trace_inopen != 0.0f)
 		{
@@ -998,7 +1002,7 @@ float fisible (Ent self, Ent targ)
 			if (G->trace_inwater != 0.0f)
 			{
 				// if(!thruwater)
-				if (!QI(thruwater))
+				if (!QI (thruwater))
 				{
 					// return FALSE;
 					return 0.0f;
@@ -1024,7 +1028,7 @@ float fisible (Ent self, Ent targ)
 	if (pc2 != pc1)
 	{
 		// traceline (spot1, org + targ.maxs, TRUE, self);
-		bi::traceline (spot1, org + E(targ)->maxs, G->TRUE_, self);
+		bi::traceline (spot1, org + E (targ)->maxs, G->TRUE_, self);
 		// if(trace_inopen)
 		if (G->trace_inopen != 0.0f)
 		{
@@ -1032,7 +1036,7 @@ float fisible (Ent self, Ent targ)
 			if (G->trace_inwater != 0.0f)
 			{
 				// if(!thruwater)
-				if (!QI(thruwater))
+				if (!QI (thruwater))
 				{
 					// return FALSE;
 					return 0.0f;
@@ -1070,7 +1074,7 @@ s434759:
 		return G->TRUE_;
 	}
 	// traceline (spot1, org + targ.maxs, TRUE, self);
-	bi::traceline (spot1, org + E(targ)->maxs, G->TRUE_, self);
+	bi::traceline (spot1, org + E (targ)->maxs, G->TRUE_, self);
 	// if(trace_ent == targ)
 	if (G->trace_ent == targ)
 	{
@@ -1084,7 +1088,7 @@ s434759:
 		return G->TRUE_;
 	}
 	// traceline (spot1, org + targ.mins, TRUE, self);
-	bi::traceline (spot1, org + E(targ)->mins, G->TRUE_, self);
+	bi::traceline (spot1, org + E (targ)->mins, G->TRUE_, self);
 	// if(trace_ent == targ)
 	if (G->trace_ent == targ)
 	{
@@ -1109,9 +1113,9 @@ float wisible (Ent self, Ent targ1, Ent targ2)
 	int ignore;
 	glm::vec3 spot1, spot2;
 	// spot1 = targ1.origin;
-	spot1 = E(targ1)->origin;
+	spot1 = E (targ1)->origin;
 	// spot2 = realorigin(targ2);
-	spot2 = qc::realorigin(targ2);
+	spot2 = qc::realorigin (targ2);
 	// ignore = self;
 	ignore = self.ofs ();
 	// traceline (spot1, spot2, TRUE, ignore);
@@ -1120,13 +1124,13 @@ float wisible (Ent self, Ent targ1, Ent targ2)
 		frame.loop ();
 		bi::traceline (spot1, spot2, G->TRUE_, Ent (ignore));
 		// spot1 = realorigin(trace_ent);
-		spot1 = qc::realorigin(G->trace_ent);
+		spot1 = qc::realorigin (G->trace_ent);
 		// ignore = trace_ent;
 		ignore = G->trace_ent.ofs ();
 		// } while ((trace_ent != world) && (trace_fraction != 1));
 	} while ((G->trace_ent != G->world) && (G->trace_fraction != 1.0f));
 	// if(trace_endpos == spot2)
-	if (qveq(G->trace_endpos, spot2))
+	if (qveq (G->trace_endpos, spot2))
 	{
 		// return TRUE;
 		return G->TRUE_;
@@ -1141,7 +1145,7 @@ float sisible (Ent self, Ent targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sisible);
 	// traceline(self.origin, targ.origin, TRUE, self);
-	bi::traceline (self->origin, E(targ)->origin, G->TRUE_, self);
+	bi::traceline (self->origin, E (targ)->origin, G->TRUE_, self);
 	// if(trace_ent == targ)
 	if (G->trace_ent == targ)
 	{
@@ -1197,26 +1201,26 @@ float fov (Ent self, Ent targ)
 	glm::vec3 yawn;
 	bool t2;
 	// yawn = realorigin(targ);
-	yawn = qc::realorigin(targ);
+	yawn = qc::realorigin (targ);
 	// yawn = (yawn + targ.view_ofs) - (self.origin + self.view_ofs);
-	yawn = (yawn + E(targ)->view_ofs) - (self->origin + self->view_ofs);
+	yawn = (yawn + E (targ)->view_ofs) - (self->origin + self->view_ofs);
 	// yawn = normalize(yawn);
-	yawn = qbi::normalize(yawn);
+	yawn = qbi::normalize (yawn);
 	// yawn = vectoangles(yawn);
 	yawn = bi::vectoangles (yawn);
 	// g = angcomp(self.v_angle_x, yawn_x);
-	g_ = qc::angcomp(self->v_angle.x, yawn.x);
+	g_ = qc::angcomp (self->v_angle.x, yawn.x);
 	// if(fabs(g) > 45)
-	t2 = qbi::fabs(g_) > 45.0f;
+	t2 = qbi::fabs (g_) > 45.0f;
 	if (t2)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// g = angcomp(self.v_angle_y, yawn_y);
-	g_ = qc::angcomp(self->v_angle.y, yawn.y);
+	g_ = qc::angcomp (self->v_angle.y, yawn.y);
 	// if(fabs(g) > 60)
-	t2 = qbi::fabs(g_) > 60.0f;
+	t2 = qbi::fabs (g_) > 60.0f;
 	if (t2)
 	{
 		// return FALSE;
@@ -1232,61 +1236,61 @@ namespace qct
 {
 void BotName ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::BotName (game::self (), F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::BotName (game::self (), F (OFS_PARM0)).id ();
 }
 void PickARandomName ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::PickARandomName (game::self ()).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::PickARandomName (game::self ()).id ();
 }
 void bot_start_topic ()
 {
-	float *const qg = qcvm->globals;
-	qc::bot_start_topic (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::bot_start_topic (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void bot_chat ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::bot_chat (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void KickABot ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::KickABot ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void realorigin ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::realorigin (Ent (I(OFS_PARM0)));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::realorigin (Ent (I (OFS_PARM0)));
+	QSETV (OFS_RETURN, r);
 }
 void fisible ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::fisible (game::self (), Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::fisible (game::self (), Ent (I (OFS_PARM0)));
 }
 void wisible ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::wisible (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::wisible (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
 }
 void sisible ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::sisible (game::self (), Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::sisible (game::self (), Ent (I (OFS_PARM0)));
 }
 void angcomp ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::angcomp (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::angcomp (F (OFS_PARM0), F (OFS_PARM1));
 }
 void fov ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::fov (game::self (), Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::fov (game::self (), Ent (I (OFS_PARM0)));
 }
 } // namespace qct

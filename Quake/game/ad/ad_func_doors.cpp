@@ -119,8 +119,8 @@ constexpr game::StrImm you_need_the_silver_keycard {56691}; // "You need the sil
 constexpr game::StrImm you_need_the_silver_runekey {56692}; // "You need the silver runekey"
 constexpr game::StrImm you_used_the {68393}; // "You used the "
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -134,32 +134,32 @@ float ad_EntitiesTouching (Ent ad_e1, Ent ad_e2)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_EntitiesTouching);
 	// if (ad_e1.mins_x > ad_e2.maxs_x) return ad_FALSE;
-	if (E(ad_e1)->mins.x > E(ad_e2)->maxs.x)
+	if (E (ad_e1)->mins.x > E (ad_e2)->maxs.x)
 	{
 		return 0.0f;
 	}
 	// if (ad_e1.mins_y > ad_e2.maxs_y) return ad_FALSE;
-	if (E(ad_e1)->mins.y > E(ad_e2)->maxs.y)
+	if (E (ad_e1)->mins.y > E (ad_e2)->maxs.y)
 	{
 		return 0.0f;
 	}
 	// if (ad_e1.mins_z > ad_e2.maxs_z) return ad_FALSE;
-	if (E(ad_e1)->mins.z > E(ad_e2)->maxs.z)
+	if (E (ad_e1)->mins.z > E (ad_e2)->maxs.z)
 	{
 		return 0.0f;
 	}
 	// if (ad_e1.maxs_x < ad_e2.mins_x) return ad_FALSE;
-	if (E(ad_e1)->maxs.x < E(ad_e2)->mins.x)
+	if (E (ad_e1)->maxs.x < E (ad_e2)->mins.x)
 	{
 		return 0.0f;
 	}
 	// if (ad_e1.maxs_y < ad_e2.mins_y) return ad_FALSE;
-	if (E(ad_e1)->maxs.y < E(ad_e2)->mins.y)
+	if (E (ad_e1)->maxs.y < E (ad_e2)->mins.y)
 	{
 		return 0.0f;
 	}
 	// if (ad_e1.maxs_z < ad_e2.mins_z) return ad_FALSE;
-	if (E(ad_e1)->maxs.z < E(ad_e2)->mins.z)
+	if (E (ad_e1)->maxs.z < E (ad_e2)->mins.z)
 	{
 		return 0.0f;
 	}
@@ -173,32 +173,32 @@ void ad_func_door_trigger_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_trigger_touch);
 	// if (self.owner.ad_estate == ad_ESTATE_BLOCK) return;
-	if (E(E(G->self)->owner)->ad_estate == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (E (E (G->self)->owner)->ad_estate == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		return;
 	}
 	// if (self.owner.spawnflags & ad_ENT_STARTOFF) return;
-	if ((float)((int)E(E(G->self)->owner)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (E (G->self)->owner)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		return;
 	}
 	// if (other.health < 1) return;
-	if (E(G->other)->health < 1.0f)
+	if (E (G->other)->health < 1.0f)
 	{
 		return;
 	}
 	// if (other.ad_classtype == ad_CT_FUNCBREAK) return;
-	if (E(G->other)->ad_classtype == G->ad_CT_FUNCBREAK)
+	if (E (G->other)->ad_classtype == G->ad_CT_FUNCBREAK)
 	{
 		return;
 	}
 	// if (other.flags & ad_FL_ITEM) return;
-	if ((float)((int)E(G->other)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
 	{
 		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < E (G->self)->ad_attack_finished)
 	{
 		return;
 	}
@@ -207,9 +207,9 @@ void ad_func_door_trigger_touch ()
 	// ad_activator = other;
 	G->ad_activator = G->other;
 	// self = self.owner;
-	G->self = E(G->self)->owner;
+	G->self = E (G->self)->owner;
 	// self.ad_estate_use(); // func_door_use
-	QCALLD(E(G->self)->ad_estate_use);
+	QCALLD (E (G->self)->ad_estate_use);
 	// };
 }
 
@@ -251,7 +251,7 @@ void ad_func_door_angletarget (Ent self)
 	const FnFrame frame (fnum::ad_func_door_angletarget);
 	glm::vec3 v0;
 	// ad_TargetMovedir(self, ad_TRUE);
-	qc::ad_TargetMovedir(self, self, G->TRUE_);
+	qc::ad_TargetMovedir (self, self, G->TRUE_);
 	// self.dest2 = self.oldorigin;
 	self.set (&qfields::dest2, self->oldorigin);
 	// if (self.height) {
@@ -260,7 +260,7 @@ void ad_func_door_angletarget (Ent self)
 		// self.dest2 = self.dest2 - (self.size*0.5);
 		self.set (&qfields::dest2, self->dest2 - (self->size * 0.5f));
 		// self.movedir = normalize(self.dest1 - self.dest2);
-		self.set (&qfields::movedir, qbi::normalize(self->dest1 - self->dest2));
+		self.set (&qfields::movedir, qbi::normalize (self->dest1 - self->dest2));
 		// self.pos2 = self.pos1 + (self.movedir * self.height);
 		v0 = self->pos1 + (self->movedir * self->height);
 		self.set (&qfields::pos2, v0);
@@ -280,10 +280,10 @@ void ad_func_door_final_setup ()
 	const FnFrame frame (fnum::ad_func_door_final_setup);
 	const Ent self = game::self ();
 	// if (self.ad_angletarget != "") {
-	if (QI(QCPP_SNE(self->ad_angletarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
 	{
 		// ad_func_door_angletarget();
-		qc::ad_func_door_angletarget(self);
+		qc::ad_func_door_angletarget (self);
 		// if (self.ad_midstart > 0) {
 		if (self->ad_midstart > 0.0f)
 		{
@@ -296,7 +296,7 @@ void ad_func_door_final_setup ()
 	}
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
-		QCALLD(self->ad_estate_off);
+		QCALLD (self->ad_estate_off);
 	}
 	// };
 }
@@ -312,16 +312,16 @@ void ad_func_door_link ()
 	// self.think = ad_func_door_final_setup;
 	game::self ().set (&qfields::think, G->ad_func_door_final_setup);
 	// self.nextthink = self.ltime + 0.1;
-	t7 = QCPP_ADDRESS(G->self, fld::nextthink, 520463);
-	QCPP_STOREP(t7, QI(E(G->self)->ltime + 0.100000001f));
+	t7 = QCPP_ADDRESS (G->self, fld::nextthink, 520463);
+	QCPP_STOREP (t7, QI (E (G->self)->ltime + 0.100000001f));
 	// if (self.enemy) return;
-	if (E(G->self)->enemy)
+	if (E (G->self)->enemy)
 	{
 		return;
 	}
 	// ad_cmins = self.mins; ad_cmaxs = self.maxs;
-	ad_cmins = E(G->self)->mins;
-	ad_cmaxs = E(G->self)->maxs;
+	ad_cmins = E (G->self)->mins;
+	ad_cmaxs = E (G->self)->maxs;
 	// ad_loopcondition = ad_TRUE;
 	ad_loopcondition = G->TRUE_;
 	// ad_master = self;
@@ -332,29 +332,30 @@ void ad_func_door_link ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_loopcondition != 0.0f)) break;
+		if (!(ad_loopcondition != 0.0f))
+			break;
 		// self.owner = ad_master;
 		game::self ().set (&qfields::owner, Ent (ad_master));
 		// if (self.health) ad_master.health = self.health;
-		if (E(G->self)->health != 0.0f)
+		if (E (G->self)->health != 0.0f)
 		{
-			t7 = QCPP_ADDRESS(ad_master, fld::health, 520481);
-			QCPP_STOREP(t7, QI(E(G->self)->health));
+			t7 = QCPP_ADDRESS (ad_master, fld::health, 520481);
+			QCPP_STOREP (t7, QI (E (G->self)->health));
 		}
 		// if (self.targetname != "") ad_master.targetname = self.targetname;
-		if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 		{
-			t7 = QCPP_ADDRESS(ad_master, fld::targetname, 520487);
-			QCPP_STOREP(t7, E(G->self)->targetname);
+			t7 = QCPP_ADDRESS (ad_master, fld::targetname, 520487);
+			QCPP_STOREP (t7, E (G->self)->targetname);
 		}
 		// if (self.message != "") ad_master.message = self.message;
-		if (QI(QCPP_SNE(E(G->self)->message, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->message, qstr::empty)))
 		{
-			t7 = QCPP_ADDRESS(ad_master, fld::message, 520493);
-			QCPP_STOREP(t7, E(G->self)->message);
+			t7 = QCPP_ADDRESS (ad_master, fld::message, 520493);
+			QCPP_STOREP (t7, E (G->self)->message);
 		}
 		// ad_linkdoor = find (ad_linkdoor, classname, self.classname);
-		ad_linkdoor = bi::find (Ent (ad_linkdoor), fld::classname, E(G->self)->classname).ofs ();
+		ad_linkdoor = bi::find (Ent (ad_linkdoor), fld::classname, E (G->self)->classname).ofs ();
 		// if (!ad_linkdoor) {
 		if (!ad_linkdoor)
 		{
@@ -363,44 +364,48 @@ void ad_func_door_link ()
 			// ad_loopcondition = ad_FALSE;
 			ad_loopcondition = G->cVR_OffHand;
 			// self = self.owner;
-			G->self = E(G->self)->owner;
+			G->self = E (G->self)->owner;
 			// if (self.health == 0 && self.items == 0) {
-			t0 = QI(E(G->self)->health == 0.0f);
+			t0 = QI (E (G->self)->health == 0.0f);
 			if (t0)
 			{
-				t7 = QI(E(G->self)->items == 0.0f);
+				t7 = QI (E (G->self)->items == 0.0f);
 			}
-			if (!(QF(t0) && QF(t7))) continue;
+			if (!(QF (t0) && QF (t7)))
+				continue;
 			// if (self.targetname == "")
-			if (QCPP_SEQ(E(G->self)->targetname, qstr::empty))
+			if (QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 			{
 				// self.spawnflags = self.spawnflags | ad_DOOR_SPAWN_TRIGGER;
-				t7 = QCPP_ADDRESS(G->self, fld::spawnflags, 520517);
-				QCPP_STOREP(t7, QI((float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_)));
+				t7 = QCPP_ADDRESS (G->self, fld::spawnflags, 520517);
+				QCPP_STOREP (t7, QI ((float)((int)E (G->self)->spawnflags | (int)G->VR_ATT_DAGGER_)));
 			}
 			// if (self.spawnflags & ad_DOOR_SPAWN_TRIGGER)
-			if (!((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)) continue;
+			if (!((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f))
+				continue;
 			// self.owner.ad_trigger_field = ad_func_door_spawn_field(ad_cmins, ad_cmaxs);
-			t0 = E(G->self)->owner.ofs ();
-			I(OFS_RETURN) = qc::ad_func_door_spawn_field(game::self (), ad_cmins, ad_cmaxs).ofs ();
-			t7 = QCPP_ADDRESS(t0, fld::ad_trigger_field, 520527);
-			QCPP_STOREP(t7, I(OFS_RETURN));
+			t0 = E (G->self)->owner.ofs ();
+			I (OFS_RETURN) = qc::ad_func_door_spawn_field (game::self (), ad_cmins, ad_cmaxs).ofs ();
+			t7 = QCPP_ADDRESS (t0, fld::ad_trigger_field, 520527);
+			QCPP_STOREP (t7, I (OFS_RETURN));
 			// else {
 			continue;
 		}
 		// if (ad_EntitiesTouching(self,ad_linkdoor)) {
-		t0 = QI(qc::ad_EntitiesTouching(G->self, Ent (ad_linkdoor)) != 0.0f);
-		if (!t0) continue;
+		t0 = QI (qc::ad_EntitiesTouching (G->self, Ent (ad_linkdoor)) != 0.0f);
+		if (!t0)
+			continue;
 		// if (ad_linkdoor.enemy) {
-		if (E(ad_linkdoor)->enemy)
+		if (E (ad_linkdoor)->enemy)
 		{
 			// if ( !(ad_linkdoor.spawnflags & ad_DOOR_DONT_LINK)) {
-			if (QI((float)((int)E(ad_linkdoor)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))) continue;
+			if (QI ((float)((int)E (ad_linkdoor)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
+				continue;
 			// dprint("\b[CROSSLINK]\b really bad situation, must fix!\n");
 			// dprint("-----------------------------------------------\n");
 			game::dprint (qstr::really_bad_situation_must_fix_nl, qstr::nl);
 			// eprint(ad_linkdoor.enemy);
-			bi::eprint (E(ad_linkdoor)->enemy);
+			bi::eprint (E (ad_linkdoor)->enemy);
 			// dprint("-----------------------------------------------\n\n");
 			bi::dprint (qstr::nl_nl);
 			// else {
@@ -411,33 +416,34 @@ void ad_func_door_link ()
 		// self = ad_linkdoor;
 		G->self = Ent (ad_linkdoor);
 		// if (ad_linkdoor.mins_x < ad_cmins_x) ad_cmins_x = ad_linkdoor.mins_x;
-		if (E(ad_linkdoor)->mins.x < ad_cmins.x)
+		if (E (ad_linkdoor)->mins.x < ad_cmins.x)
 		{
-			ad_cmins.x = E(ad_linkdoor)->mins.x;
+			ad_cmins.x = E (ad_linkdoor)->mins.x;
 		}
 		// if (ad_linkdoor.mins_y < ad_cmins_y) ad_cmins_y = ad_linkdoor.mins_y;
-		if (E(ad_linkdoor)->mins.y < ad_cmins.y)
+		if (E (ad_linkdoor)->mins.y < ad_cmins.y)
 		{
-			ad_cmins.y = E(ad_linkdoor)->mins.y;
+			ad_cmins.y = E (ad_linkdoor)->mins.y;
 		}
 		// if (ad_linkdoor.mins_z < ad_cmins_z) ad_cmins_z = ad_linkdoor.mins_z;
-		if (E(ad_linkdoor)->mins.z < ad_cmins.z)
+		if (E (ad_linkdoor)->mins.z < ad_cmins.z)
 		{
-			ad_cmins.z = E(ad_linkdoor)->mins.z;
+			ad_cmins.z = E (ad_linkdoor)->mins.z;
 		}
 		// if (ad_linkdoor.maxs_x > ad_cmaxs_x) ad_cmaxs_x = ad_linkdoor.maxs_x;
-		if (E(ad_linkdoor)->maxs.x > ad_cmaxs.x)
+		if (E (ad_linkdoor)->maxs.x > ad_cmaxs.x)
 		{
-			ad_cmaxs.x = E(ad_linkdoor)->maxs.x;
+			ad_cmaxs.x = E (ad_linkdoor)->maxs.x;
 		}
 		// if (ad_linkdoor.maxs_y > ad_cmaxs_y) ad_cmaxs_y = ad_linkdoor.maxs_y;
-		if (E(ad_linkdoor)->maxs.y > ad_cmaxs.y)
+		if (E (ad_linkdoor)->maxs.y > ad_cmaxs.y)
 		{
-			ad_cmaxs.y = E(ad_linkdoor)->maxs.y;
+			ad_cmaxs.y = E (ad_linkdoor)->maxs.y;
 		}
 		// if (ad_linkdoor.maxs_z > ad_cmaxs_z) ad_cmaxs_z = ad_linkdoor.maxs_z;
-		if (!(E(ad_linkdoor)->maxs.z > ad_cmaxs.z)) continue;
-		ad_cmaxs.z = E(ad_linkdoor)->maxs.z;
+		if (!(E (ad_linkdoor)->maxs.z > ad_cmaxs.z))
+			continue;
+		ad_cmaxs.z = E (ad_linkdoor)->maxs.z;
 	}
 	// }
 	// };
@@ -459,7 +465,7 @@ void ad_func_door_hit_bottom (Ent self)
 		return;
 	}
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// self.frame = 1 - self.frame; //switch textures
@@ -488,9 +494,9 @@ void ad_func_door_go_down (Ent self)
 	// self.state = ad_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 	// ad_SUB_CalcMove (self.pos1, self.yaw_speed, ad_func_door_hit_bottom);
-	qc::ad_SUB_CalcMove(self, self->pos1, self->yaw_speed, G->ad_func_door_hit_bottom);
+	qc::ad_SUB_CalcMove (self, self->pos1, self->yaw_speed, G->ad_func_door_hit_bottom);
 	// };
 }
 
@@ -506,7 +512,7 @@ void ad_func_door_hit_top (Ent self)
 		return;
 	}
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
 	// self.state = ad_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// if (self.spawnflags & ad_DOOR_TOGGLE) return;
@@ -549,18 +555,18 @@ void ad_func_door_go_up ()
 		return;
 	}
 	// if (self.ad_angletarget != "") ad_func_door_angletarget();
-	if (QI(QCPP_SNE(self->ad_angletarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
 	{
-		qc::ad_func_door_angletarget(self);
+		qc::ad_func_door_angletarget (self);
 	}
 	// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 	// self.state = ad_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_door_hit_top);
-	qc::ad_SUB_CalcMove(self, self->pos2, self->speed, G->ad_func_door_hit_top);
+	qc::ad_SUB_CalcMove (self, self->pos2, self->speed, G->ad_func_door_hit_top);
 	// ad_SUB_UseTargets();
-	qc::ad_SUB_UseTargets();
+	qc::ad_SUB_UseTargets ();
 	// self.frame = 1 - self.frame; //switch textures
 	self.set (&qfields::frame, 1.0f - self->frame);
 	// };
@@ -571,16 +577,16 @@ void ad_func_door_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_fire);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	int ad_oself, ad_starte;
 	// if (self.ad_estate == ad_ESTATE_BLOCK) return;
-	if (E(G->self)->ad_estate == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (E (G->self)->ad_estate == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		return;
 	}
 	// if (self.owner != self) dprint ("\b[door_fire]\b self.owner != self\n");
-	if (E(G->self)->owner != G->self)
+	if (E (G->self)->owner != G->self)
 	{
 		bi::dprint (qstr::self_owner_self_nl);
 	}
@@ -588,18 +594,18 @@ void ad_func_door_fire ()
 	ad_starte = G->self.ofs ();
 	ad_oself = G->self.ofs ();
 	// if (self.ad_midstart > 0) {
-	if (E(G->self)->ad_midstart > 0.0f)
+	if (E (G->self)->ad_midstart > 0.0f)
 	{
 		// if (self.state != ad_STATE_DOWN) ad_func_door_go_down ();
 		do
 		{
 			frame.loop ();
-			if (E(G->self)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (E (G->self)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
-				qc::ad_func_door_go_down(game::self ());
+				qc::ad_func_door_go_down (game::self ());
 			}
 			// self = self.enemy;
-			G->self = E(G->self)->enemy;
+			G->self = E (G->self)->enemy;
 			// if (self == world) self = ad_starte;
 			if (G->self == G->world)
 			{
@@ -613,25 +619,26 @@ void ad_func_door_fire ()
 		return;
 	}
 	// if (other.ad_classtype == ad_CT_TRIGDOORSTATE) {
-	if (E(G->other)->ad_classtype == G->ad_CT_TRIGDOORSTATE)
+	if (E (G->other)->ad_classtype == G->ad_CT_TRIGDOORSTATE)
 	{
 		// if (other.state == 0) {
-		if (E(G->other)->state == 0.0f)
+		if (E (G->other)->state == 0.0f)
 		{
 			// if (self.state == ad_STATE_DOWN || self.state == ad_STATE_BOTTOM) return;
-			t0 = E(G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-			if (!QI(t0))
+			t0 = E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			if (!QI (t0))
 			{
-				t1 = E(G->self)->state == G->TRUE_;
+				t1 = E (G->self)->state == G->TRUE_;
 			}
-			if (!(t0 || t1)) goto s520738;
+			if (!(t0 || t1))
+				goto s520738;
 			return;
 		}
 		// if (self.state == ad_STATE_UP || self.state == ad_STATE_TOP) return;
-		t0 = E(G->self)->state == G->VR_ATT_DAGGER_;
-		if (!QI(t0))
+		t0 = E (G->self)->state == G->VR_ATT_DAGGER_;
+		if (!QI (t0))
 		{
-			t1 = E(G->self)->state == G->cVR_OffHand;
+			t1 = E (G->self)->state == G->cVR_OffHand;
 		}
 		if (t0 || t1)
 		{
@@ -640,20 +647,20 @@ void ad_func_door_fire ()
 		// if (self.items) sound (self, ad_CHAN_VOICE, self.noise4, self.volume, ad_ATTN_NORM);
 	}
 s520738:
-	if (E(G->self)->items != 0.0f)
+	if (E (G->self)->items != 0.0f)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise4.bits ())), E(G->self)->volume, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise4.bits ())), E (G->self)->volume, G->TRUE_);
 	}
 	// self.message = ad_string_null;  // no more message
 	game::self ().set (&qfields::message, G->ad_string_null);
 	// if (self.spawnflags & ad_DOOR_TOGGLE) {
-	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// if (self.state == ad_STATE_UP || self.state == ad_STATE_TOP) {
-		t0 = E(G->self)->state == G->VR_ATT_DAGGER_;
-		if (!QI(t0))
+		t0 = E (G->self)->state == G->VR_ATT_DAGGER_;
+		if (!QI (t0))
 		{
-			t1 = E(G->self)->state == G->cVR_OffHand;
+			t1 = E (G->self)->state == G->cVR_OffHand;
 		}
 		if (t0 || t1)
 		{
@@ -663,9 +670,9 @@ s520738:
 			do
 			{
 				frame.loop ();
-				qc::ad_func_door_go_down(game::self ());
+				qc::ad_func_door_go_down (game::self ());
 				// self = self.enemy;
-				G->self = E(G->self)->enemy;
+				G->self = E (G->self)->enemy;
 				// if (self == world) self = ad_starte;
 				if (G->self == G->world)
 				{
@@ -685,9 +692,9 @@ s520738:
 	do
 	{
 		frame.loop ();
-		qc::ad_func_door_go_up();
+		qc::ad_func_door_go_up ();
 		// self = self.enemy;
-		G->self = E(G->self)->enemy;
+		G->self = E (G->self)->enemy;
 		// if (self == world) self = ad_starte;
 		if (G->self == G->world)
 		{
@@ -706,28 +713,28 @@ void ad_func_door_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_on();
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
-		QCALLD(E(G->self)->ad_estate_on);
+		QCALLD (E (G->self)->ad_estate_on);
 		// };
 		return;
 	}
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
 		return;
 	}
 	// self.message = ad_string_null;
 	game::self ().set (&qfields::message, G->ad_string_null);
 	// self.owner.message = ad_string_null;
-	Ent (E(G->self)->owner).set (&qfields::message, G->ad_string_null);
+	Ent (E (G->self)->owner).set (&qfields::message, G->ad_string_null);
 	// self.enemy.message = ad_string_null;
-	Ent (E(G->self)->enemy).set (&qfields::message, G->ad_string_null);
+	Ent (E (G->self)->enemy).set (&qfields::message, G->ad_string_null);
 	// ad_oself = self;
 	// self = self.owner;
-	const SelfScope selfScope (E(G->self)->owner);
+	const SelfScope selfScope (E (G->self)->owner);
 	// ad_func_door_fire ();
-	qc::ad_func_door_fire();
+	qc::ad_func_door_fire ();
 	// self = ad_oself;
 	// };
 }
@@ -738,19 +745,19 @@ void ad_func_door_killed ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_killed);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
 		return;
 	}
 	// ad_oself = self;
 	// self = self.owner;
-	const SelfScope selfScope (E(G->self)->owner);
+	const SelfScope selfScope (E (G->self)->owner);
 	// self.health = self.max_health;
-	game::self ().set (&qfields::health, E(G->self)->max_health);
+	game::self ().set (&qfields::health, E (G->self)->max_health);
 	// self.takedamage = ad_DAMAGE_NO; // wil be reset upon return
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// ad_func_door_use ();
-	qc::ad_func_door_use();
+	qc::ad_func_door_use ();
 	// self = ad_oself;
 	// };
 }
@@ -762,230 +769,230 @@ void ad_func_door_touch ()
 	const FnFrame frame (fnum::ad_func_door_touch);
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
 		return;
 	}
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
-	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
 	{
 		return;
 	}
 	// if (self.owner.ad_attack_finished > time) return;
-	if (E(E(G->self)->owner)->ad_attack_finished > G->time)
+	if (E (E (G->self)->owner)->ad_attack_finished > G->time)
 	{
 		return;
 	}
 	// self.owner.ad_attack_finished = time + 2;
-	Ent (E(G->self)->owner).set (&qfields::ad_attack_finished, G->time + 2.0f);
+	Ent (E (G->self)->owner).set (&qfields::ad_attack_finished, G->time + 2.0f);
 	// if (self.items == 0) {
-	if (E(G->self)->items == 0.0f)
+	if (E (G->self)->items == 0.0f)
 	{
 		// if (self.owner.message != "") {
-		if (!QI(QCPP_SNE(E(E(G->self)->owner)->message, qstr::empty)))
+		if (!QI (QCPP_SNE (E (E (G->self)->owner)->message, qstr::empty)))
 		{
 			return;
 		}
 		// ad_centerprint (other, self.owner.message);
-		qc::ad_centerprint(G->other, game::Str (QI(E(E(G->self)->owner)->message.bits ())));
+		qc::ad_centerprint (G->other, game::Str (QI (E (E (G->self)->owner)->message.bits ())));
 		// sound (other, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound(G->other, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
+		qc::sound (G->other, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, G->TRUE_);
 		// };
 		return;
 	}
 	// if (self.ad_moditems > 0) {
-	if (E(G->self)->ad_moditems > 0.0f)
+	if (E (G->self)->ad_moditems > 0.0f)
 	{
 		// if ( (self.ad_moditems & other.ad_moditems) != self.ad_moditems ) {
-		t0 = (float)((int)E(G->self)->ad_moditems & (int)E(G->other)->ad_moditems);
-		if (t0 != E(G->self)->ad_moditems)
+		t0 = (float)((int)E (G->self)->ad_moditems & (int)E (G->other)->ad_moditems);
+		if (t0 != E (G->self)->ad_moditems)
 		{
 			// ad_centerprint (other, self.ad_message2);
-			qc::ad_centerprint(G->other, game::Str (QI(E(G->self)->ad_message2.bits ())));
+			qc::ad_centerprint (G->other, game::Str (QI (E (G->self)->ad_message2.bits ())));
 			// if (self.ad_locksounds > 0)
-			if (E(G->self)->ad_locksounds > 0.0f)
+			if (E (G->self)->ad_locksounds > 0.0f)
 			{
 				// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
+				qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, G->TRUE_);
 				// return;
 				return;
 			}
 			// else sound (self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise3.bits ())), E(G->self)->volume, G->TRUE_);
+			qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise3.bits ())), E (G->self)->volume, G->TRUE_);
 			// return;
 			return;
 		}
 		// if (self.ad_persistentkey == ad_TRUE)
-		if (E(G->self)->ad_persistentkey == G->TRUE_)
+		if (E (G->self)->ad_persistentkey == G->TRUE_)
 		{
 			// sprint(other, "You keep the key after use!\n");
-			qc::sprint(G->other, qstr::you_keep_the_key_after_use);
+			qc::sprint (G->other, qstr::you_keep_the_key_after_use);
 			// else {
 			// other.ad_moditems = other.ad_moditems - self.ad_moditems;
 		}
 		else
 		{
-			t0 = E(G->other)->ad_moditems - E(G->self)->ad_moditems;
+			t0 = E (G->other)->ad_moditems - E (G->self)->ad_moditems;
 			G->other.set (&qfields::ad_moditems, t0);
 			// sprint(other, "You used the ");
-			qc::sprint(G->other, qstr::you_used_the);
+			qc::sprint (G->other, qstr::you_used_the);
 			// if (self.ad_moditems & ad_IT_CKEY1 && other.ad_ckeyname1 != "") sprint(other, other.ad_ckeyname1);
-			t0 = (float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+			t0 = (float)((int)E (G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 			t1 = t0 != 0.0f;
-			if (QI(t1))
+			if (QI (t1))
 			{
-				t1 = QCPP_SNE(E(G->other)->ad_ckeyname1, qstr::empty);
+				t1 = QCPP_SNE (E (G->other)->ad_ckeyname1, qstr::empty);
 			}
 			if (t0 && t1)
 			{
-				qc::sprint(G->other, game::Str (QI(E(G->other)->ad_ckeyname1.bits ())));
+				qc::sprint (G->other, game::Str (QI (E (G->other)->ad_ckeyname1.bits ())));
 				// else if (self.ad_moditems & ad_IT_CKEY2 && other.ad_ckeyname2 != "") sprint(other, other.ad_ckeyname2);
 			}
 			else
 			{
-				t0 = (float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_HANDSTRACKED_);
+				t0 = (float)((int)E (G->self)->ad_moditems & (int)G->QVR_VRBITS0_HANDSTRACKED_);
 				t1 = t0 != 0.0f;
-				if (QI(t1))
+				if (QI (t1))
 				{
-					t1 = QCPP_SNE(E(G->other)->ad_ckeyname2, qstr::empty);
+					t1 = QCPP_SNE (E (G->other)->ad_ckeyname2, qstr::empty);
 				}
 				if (t0 && t1)
 				{
-					qc::sprint(G->other, game::Str (QI(E(G->other)->ad_ckeyname2.bits ())));
+					qc::sprint (G->other, game::Str (QI (E (G->other)->ad_ckeyname2.bits ())));
 					// else if (self.ad_moditems & ad_IT_CKEY3 && other.ad_ckeyname3 != "") sprint(other, other.ad_ckeyname3);
 				}
 				else
 				{
-					t0 = (float)((int)E(G->self)->ad_moditems & (int)G->FL_FORCEGRABBABLE_);
+					t0 = (float)((int)E (G->self)->ad_moditems & (int)G->FL_FORCEGRABBABLE_);
 					t1 = t0 != 0.0f;
-					if (QI(t1))
+					if (QI (t1))
 					{
-						t1 = QCPP_SNE(E(G->other)->ad_ckeyname3, qstr::empty);
+						t1 = QCPP_SNE (E (G->other)->ad_ckeyname3, qstr::empty);
 					}
 					if (t0 && t1)
 					{
-						qc::sprint(G->other, game::Str (QI(E(G->other)->ad_ckeyname3.bits ())));
+						qc::sprint (G->other, game::Str (QI (E (G->other)->ad_ckeyname3.bits ())));
 						// else if (self.ad_moditems & ad_IT_CKEY4 && other.ad_ckeyname4 != "") sprint(other, other.ad_ckeyname4);
 					}
 					else
 					{
-						t0 = (float)((int)E(G->self)->ad_moditems & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_);
+						t0 = (float)((int)E (G->self)->ad_moditems & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_);
 						t1 = t0 != 0.0f;
-						if (QI(t1))
+						if (QI (t1))
 						{
-							t1 = QCPP_SNE(E(G->other)->ad_ckeyname4, qstr::empty);
+							t1 = QCPP_SNE (E (G->other)->ad_ckeyname4, qstr::empty);
 						}
 						if (t0 && t1)
 						{
-							qc::sprint(G->other, game::Str (QI(E(G->other)->ad_ckeyname4.bits ())));
+							qc::sprint (G->other, game::Str (QI (E (G->other)->ad_ckeyname4.bits ())));
 						}
 						// sprint(other, "\n");
 					}
 				}
 			}
-			qc::sprint(G->other, qstr::nl_2);
+			qc::sprint (G->other, qstr::nl_2);
 			// else {
 			// if ( (self.items & other.items) != self.items ) {
 		}
 	}
 	else
 	{
-		t0 = (float)((int)E(G->self)->items & (int)E(G->other)->items);
-		if (t0 != E(G->self)->items)
+		t0 = (float)((int)E (G->self)->items & (int)E (G->other)->items);
+		if (t0 != E (G->self)->items)
 		{
 			// if (self.owner.items == ad_IT_KEY1) {
-			if (E(E(G->self)->owner)->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
+			if (E (E (G->self)->owner)->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
 			{
 				// if (self.ad_message2 != "") ad_centerprint (other, self.ad_message2);
-				if (QI(QCPP_SNE(E(G->self)->ad_message2, qstr::empty)))
+				if (QI (QCPP_SNE (E (G->self)->ad_message2, qstr::empty)))
 				{
-					qc::ad_centerprint(G->other, game::Str (QI(E(G->self)->ad_message2.bits ())));
+					qc::ad_centerprint (G->other, game::Str (QI (E (G->self)->ad_message2.bits ())));
 					// else if (self.worldtype == 1) ad_centerprint (other, "You need the silver runekey");
 				}
-				else if (E(G->self)->worldtype == 1.0f)
+				else if (E (G->self)->worldtype == 1.0f)
 				{
-					qc::ad_centerprint(G->other, qstr::you_need_the_silver_runekey);
+					qc::ad_centerprint (G->other, qstr::you_need_the_silver_runekey);
 					// else if (self.worldtype == 2) ad_centerprint (other, "You need the silver keycard");
 				}
-				else if (E(G->self)->worldtype == 2.0f)
+				else if (E (G->self)->worldtype == 2.0f)
 				{
-					qc::ad_centerprint(G->other, qstr::you_need_the_silver_keycard);
+					qc::ad_centerprint (G->other, qstr::you_need_the_silver_keycard);
 					// else ad_centerprint (other, "You need the silver key");
 				}
 				else
 				{
-					qc::ad_centerprint(G->other, qstr::you_need_the_silver_key);
+					qc::ad_centerprint (G->other, qstr::you_need_the_silver_key);
 					// else {
 					// if (self.ad_message2 != "") ad_centerprint (other, self.ad_message2);
 				}
 			}
-			else if (QI(QCPP_SNE(E(G->self)->ad_message2, qstr::empty)))
+			else if (QI (QCPP_SNE (E (G->self)->ad_message2, qstr::empty)))
 			{
-				qc::ad_centerprint(G->other, game::Str (QI(E(G->self)->ad_message2.bits ())));
+				qc::ad_centerprint (G->other, game::Str (QI (E (G->self)->ad_message2.bits ())));
 				// else if (self.worldtype == 1) ad_centerprint (other, "You need the gold runekey");
 			}
-			else if (E(G->self)->worldtype == 1.0f)
+			else if (E (G->self)->worldtype == 1.0f)
 			{
-				qc::ad_centerprint(G->other, qstr::you_need_the_gold_runekey);
+				qc::ad_centerprint (G->other, qstr::you_need_the_gold_runekey);
 				// else if (self.worldtype == 2) ad_centerprint (other, "You need the gold keycard");
 			}
-			else if (E(G->self)->worldtype == 2.0f)
+			else if (E (G->self)->worldtype == 2.0f)
 			{
-				qc::ad_centerprint(G->other, qstr::you_need_the_gold_keycard);
+				qc::ad_centerprint (G->other, qstr::you_need_the_gold_keycard);
 				// else ad_centerprint (other, "You need the gold key");
 			}
 			else
 			{
-				qc::ad_centerprint(G->other, qstr::you_need_the_gold_key);
+				qc::ad_centerprint (G->other, qstr::you_need_the_gold_key);
 				// if (self.ad_locksounds > 0)
 			}
-			if (E(G->self)->ad_locksounds > 0.0f)
+			if (E (G->self)->ad_locksounds > 0.0f)
 			{
 				// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
+				qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, G->TRUE_);
 				// return;
 				return;
 			}
 			// else sound (self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise3.bits ())), E(G->self)->volume, G->TRUE_);
+			qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise3.bits ())), E (G->self)->volume, G->TRUE_);
 			// return;
 			return;
 		}
 		// if (self.ad_persistentkey == ad_TRUE)
-		if (E(G->self)->ad_persistentkey == G->TRUE_)
+		if (E (G->self)->ad_persistentkey == G->TRUE_)
 		{
 			// sprint(other, "You keep the key after use!\n");
-			qc::sprint(G->other, qstr::you_keep_the_key_after_use);
+			qc::sprint (G->other, qstr::you_keep_the_key_after_use);
 			// else {
 			// sprint(other, "You used the ");
 		}
 		else
 		{
-			qc::sprint(G->other, qstr::you_used_the);
+			qc::sprint (G->other, qstr::you_used_the);
 			// if (other.items & ad_IT_KEY1) sprint(other, "Silver key\n");
-			if ((float)((int)E(G->other)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
+			if ((float)((int)E (G->other)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
 			{
-				qc::sprint(G->other, qstr::silver_key_nl);
+				qc::sprint (G->other, qstr::silver_key_nl);
 				// else sprint(other, "Gold key\n");
 			}
 			else
 			{
-				qc::sprint(G->other, qstr::gold_key_nl);
+				qc::sprint (G->other, qstr::gold_key_nl);
 				// other.items = other.items - self.items;
 			}
-			t0 = E(G->other)->items - E(G->self)->items;
+			t0 = E (G->other)->items - E (G->self)->items;
 			G->other.set (&qfields::items, t0);
 			// self.touch = ad_SUB_Null;
 		}
 	}
 	game::self ().set (&qfields::touch, G->ad_SUB_Null);
 	// if (self.enemy) self.enemy.touch = ad_SUB_Null;
-	if (E(G->self)->enemy)
+	if (E (G->self)->enemy)
 	{
-		Ent (E(G->self)->enemy).set (&qfields::touch, G->ad_SUB_Null);
+		Ent (E (G->self)->enemy).set (&qfields::touch, G->ad_SUB_Null);
 	}
 	// ad_func_door_use ();
-	qc::ad_func_door_use();
+	qc::ad_func_door_use ();
 	// };
 }
 
@@ -1012,10 +1019,10 @@ void ad_func_door_on (Ent self)
 	// setmodel (self, self.mdl);
 	bi::setmodel (self, self->mdl);
 	// self.velocity = '0 0 0';
-	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.frame = self.ad_frame_override; // Reset to default
-	t1 = QF(QCPP_ADDRESS(self, fld::frame, 521084));
-	QCPP_STOREP(QI(t1), QI(self->ad_frame_override));
+	t1 = QF (QCPP_ADDRESS (self, fld::frame, 521084));
+	QCPP_STOREP (QI (t1), QI (self->ad_frame_override));
 	// if (self.items == 0 && self.wait != -1) {
 	if (self->items == 0.0f && self->wait != -1.0f)
 	{
@@ -1056,13 +1063,13 @@ void ad_func_door_off (Ent self)
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// self.velocity = '0 0 0';
-	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, G->ad_SUB_Null);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), self->volume, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), self->volume, G->TRUE_);
 	// if (self.items == 0 && self.wait != -1) {
 	if (self->items == 0.0f && self->wait != -1.0f)
 	{
@@ -1091,38 +1098,38 @@ void ad_func_door_reset ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_reset);
 	// if (self.spawnflags & ad_ENT_STARTOFF) return;
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		return;
 	}
 	// if (self.items > 0 ) {
-	if (E(G->self)->items > 0.0f)
+	if (E (G->self)->items > 0.0f)
 	{
 		// self.touch = ad_func_door_touch;
 		game::self ().set (&qfields::touch, G->ad_func_door_touch);
 		// if (self.enemy) self.enemy.touch = ad_func_door_touch;
-		if (E(G->self)->enemy)
+		if (E (G->self)->enemy)
 		{
-			Ent (E(G->self)->enemy).set (&qfields::touch, G->ad_func_door_touch);
+			Ent (E (G->self)->enemy).set (&qfields::touch, G->ad_func_door_touch);
 		}
 		// setorigin(self, self.pos1);
 	}
-	bi::setorigin (G->self, E(G->self)->pos1);
+	bi::setorigin (G->self, E (G->self)->pos1);
 	// self.state = ad_STATE_BOTTOM;
 	game::self ().set (&qfields::state, G->TRUE_);
 	// self.ad_attack_finished = 0;
 	game::self ().set (&qfields::ad_attack_finished, 0.0f);
 	// self.frame = self.ad_frame_override; // Reset Alt textures
-	game::self ().set (&qfields::frame, E(G->self)->ad_frame_override);
+	game::self ().set (&qfields::frame, E (G->self)->ad_frame_override);
 	// if (self.ad_midstart) self.ad_midstart = ad_FALSE;
-	if (E(G->self)->ad_midstart != 0.0f)
+	if (E (G->self)->ad_midstart != 0.0f)
 	{
 		game::self ().set (&qfields::ad_midstart, 0.0f);
 	}
 	// self.ad_estate = ad_ESTATE_OFF;
 	game::self ().set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// self.ad_estate_on();
-	QCALLD(E(G->self)->ad_estate_on);
+	QCALLD (E (G->self)->ad_estate_on);
 	// self.think = ad_SUB_Null;
 	game::self ().set (&qfields::think, G->ad_SUB_Null);
 	// };
@@ -1134,26 +1141,26 @@ void ad_func_door_blocked ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_blocked);
 	// VR_AD_ShaftBlocked(other);
-	qc::VR_AD_ShaftBlocked(G->other);
+	qc::VR_AD_ShaftBlocked (G->other);
 	// if (self.ad_midstart) self.ad_midstart = ad_FALSE;
-	if (E(G->self)->ad_midstart != 0.0f)
+	if (E (G->self)->ad_midstart != 0.0f)
 	{
 		game::self ().set (&qfields::ad_midstart, 0.0f);
 	}
 	// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
-	qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
+	qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, G->TRUE_);
 	// if (self.wait != -1) {
-	if (E(G->self)->wait != -1.0f)
+	if (E (G->self)->wait != -1.0f)
 	{
 		// if (self.state == ad_STATE_DOWN) ad_func_door_go_up ();
-		if (E(G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
-			qc::ad_func_door_go_up();
+			qc::ad_func_door_go_up ();
 			// };
 			return;
 		}
 		// else ad_func_door_go_down ();
-		qc::ad_func_door_go_down(game::self ());
+		qc::ad_func_door_go_down (game::self ());
 	}
 	// };
 }
@@ -1168,73 +1175,73 @@ void ad_func_door ()
 	int t1;
 	glm::vec3 v0, v1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_check_bmodel_keys (self) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
-	if (QCPP_SEQ(self->noise1, qstr::empty))
+	if (QCPP_SEQ (self->noise1, qstr::empty))
 	{
 		self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// if (self.noise2 == "") self.noise2 = ad_SOUND_EMPTY;
-	if (QCPP_SEQ(self->noise2, qstr::empty))
+	if (QCPP_SEQ (self->noise2, qstr::empty))
 	{
 		self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// if (self.sounds == 1) {
-	switch (qcpp_case(self->sounds))
+	switch (qcpp_case (self->sounds))
 	{
-	case 1:
-		// self.noise1 = "doors/drclos4.wav";
-		self.set (&qfields::noise1, qstr::doors_drclos4_wav);
-		// self.noise2 = "doors/doormv1.wav";
-		self.set (&qfields::noise2, qstr::doors_doormv1_wav);
-		// else if (self.sounds == 2) {
-		break;
-	case 2:
-		// self.noise1 = "doors/hydro2.wav";
-		self.set (&qfields::noise1, qstr::doors_hydro2_wav);
-		// self.noise2 = "doors/hydro1.wav";
-		self.set (&qfields::noise2, qstr::doors_hydro1_wav);
-		// else if (self.sounds == 3) {
-		break;
-	case 3:
-		// self.noise1 = "doors/stndr2.wav";
-		self.set (&qfields::noise1, qstr::doors_stndr2_wav);
-		// self.noise2 = "doors/stndr1.wav";
-		self.set (&qfields::noise2, qstr::doors_stndr1_wav);
-		// else if (self.sounds == 4) {
-		break;
-	case 4:
-		// self.noise1 = "doors/ddoor2.wav";
-		self.set (&qfields::noise1, qstr::doors_ddoor2_wav);
-		// self.noise2 = "doors/ddoor1.wav";
-		self.set (&qfields::noise2, qstr::doors_ddoor1_wav);
-		// else if (self.sounds == 11) {
-		break;
-	case 11:
-		// self.noise1 = "plats/plat2.wav";
-		self.set (&qfields::noise1, qstr::plats_plat2_wav);
-		// self.noise2 = "plats/plat1.wav";
-		self.set (&qfields::noise2, qstr::plats_plat1_wav);
-		// else if (self.sounds == 12) {
-		break;
-	case 12:
-		// self.noise1 = "plats/medplat2.wav";
-		self.set (&qfields::noise1, qstr::plats_medplat2_wav);
-		// self.noise2 = "plats/medplat1.wav";
-		self.set (&qfields::noise2, qstr::plats_medplat1_wav);
-		break;
+		case 1:
+			// self.noise1 = "doors/drclos4.wav";
+			self.set (&qfields::noise1, qstr::doors_drclos4_wav);
+			// self.noise2 = "doors/doormv1.wav";
+			self.set (&qfields::noise2, qstr::doors_doormv1_wav);
+			// else if (self.sounds == 2) {
+			break;
+		case 2:
+			// self.noise1 = "doors/hydro2.wav";
+			self.set (&qfields::noise1, qstr::doors_hydro2_wav);
+			// self.noise2 = "doors/hydro1.wav";
+			self.set (&qfields::noise2, qstr::doors_hydro1_wav);
+			// else if (self.sounds == 3) {
+			break;
+		case 3:
+			// self.noise1 = "doors/stndr2.wav";
+			self.set (&qfields::noise1, qstr::doors_stndr2_wav);
+			// self.noise2 = "doors/stndr1.wav";
+			self.set (&qfields::noise2, qstr::doors_stndr1_wav);
+			// else if (self.sounds == 4) {
+			break;
+		case 4:
+			// self.noise1 = "doors/ddoor2.wav";
+			self.set (&qfields::noise1, qstr::doors_ddoor2_wav);
+			// self.noise2 = "doors/ddoor1.wav";
+			self.set (&qfields::noise2, qstr::doors_ddoor1_wav);
+			// else if (self.sounds == 11) {
+			break;
+		case 11:
+			// self.noise1 = "plats/plat2.wav";
+			self.set (&qfields::noise1, qstr::plats_plat2_wav);
+			// self.noise2 = "plats/plat1.wav";
+			self.set (&qfields::noise2, qstr::plats_plat1_wav);
+			// else if (self.sounds == 12) {
+			break;
+		case 12:
+			// self.noise1 = "plats/medplat2.wav";
+			self.set (&qfields::noise1, qstr::plats_medplat2_wav);
+			// self.noise2 = "plats/medplat1.wav";
+			self.set (&qfields::noise2, qstr::plats_medplat1_wav);
+			break;
 	}
 	// if (!self.worldtype) self.worldtype = world.worldtype;
-	if (!QI(self->worldtype))
+	if (!QI (self->worldtype))
 	{
-		self.set (&qfields::worldtype, E(G->world)->worldtype);
+		self.set (&qfields::worldtype, E (G->world)->worldtype);
 	}
 	// if (self.noise3 == "") {
-	if (QCPP_SEQ(self->noise3, qstr::empty))
+	if (QCPP_SEQ (self->noise3, qstr::empty))
 	{
 		// if (self.worldtype == 1) self.noise3 = "doors/runetry.wav";
 		if (self->worldtype == 1.0f)
@@ -1253,7 +1260,7 @@ void ad_func_door ()
 			// if (self.noise4 == "") {
 		}
 	}
-	if (QCPP_SEQ(self->noise4, qstr::empty))
+	if (QCPP_SEQ (self->noise4, qstr::empty))
 	{
 		// if (self.worldtype == 1) self.noise4 = "doors/runeuse.wav";
 		if (self->worldtype == 1.0f)
@@ -1272,52 +1279,52 @@ void ad_func_door ()
 			// if (self.noise == "") self.noise = ad_SOUND_TALK;
 		}
 	}
-	if (QCPP_SEQ(self->noise, qstr::empty))
+	if (QCPP_SEQ (self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
 	}
 	// if (self.ad_locksounds == 1) self.noise = "doors/rattle1.wav";
-	switch (qcpp_case(self->ad_locksounds))
+	switch (qcpp_case (self->ad_locksounds))
 	{
-	case 1:
-		self.set (&qfields::noise, qstr::doors_rattle1_wav);
-		// else if (self.ad_locksounds == 2) self.noise = "doors/rattle2.wav";
-		break;
-	case 2:
-		self.set (&qfields::noise, qstr::doors_rattle2_wav);
-		// else if (self.ad_locksounds == 3) self.noise = "doors/rattle6.wav";
-		break;
-	case 3:
-		self.set (&qfields::noise, qstr::doors_rattle6_wav);
-		// else if (self.ad_locksounds == 13) self.noise = "misc/trigger1.wav";
-		break;
-	case 13:
-		self.set (&qfields::noise, qstr::misc_trigger1_wav);
-		// else if (self.ad_locksounds == 14) self.noise = ad_SOUND_EMPTY;
-		break;
-	case 14:
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
-		// else if (self.ad_locksounds == 16) self.noise = "misc/secret3.wav";
-		break;
-	case 16:
-		self.set (&qfields::noise, qstr::misc_secret3_wav);
-		// else if (self.ad_locksounds == 21) self.noise = "doors/rattle_tech1.wav";
-		break;
-	case 21:
-		self.set (&qfields::noise, qstr::doors_rattle_tech1_wav);
-		// else if (self.ad_locksounds == 22) self.noise = "doors/rattle_tech2.wav";
-		break;
-	case 22:
-		self.set (&qfields::noise, qstr::doors_rattle_tech2_wav);
-		// else if (self.ad_locksounds == 23) self.noise = "doors/rattle_tech3.wav";
-		break;
-	case 23:
-		self.set (&qfields::noise, qstr::doors_rattle_tech3_wav);
-		// else if (self.ad_locksounds == 24) self.noise = "doors/rattle_tech4.wav";
-		break;
-	case 24:
-		self.set (&qfields::noise, qstr::doors_rattle_tech4_wav);
-		break;
+		case 1:
+			self.set (&qfields::noise, qstr::doors_rattle1_wav);
+			// else if (self.ad_locksounds == 2) self.noise = "doors/rattle2.wav";
+			break;
+		case 2:
+			self.set (&qfields::noise, qstr::doors_rattle2_wav);
+			// else if (self.ad_locksounds == 3) self.noise = "doors/rattle6.wav";
+			break;
+		case 3:
+			self.set (&qfields::noise, qstr::doors_rattle6_wav);
+			// else if (self.ad_locksounds == 13) self.noise = "misc/trigger1.wav";
+			break;
+		case 13:
+			self.set (&qfields::noise, qstr::misc_trigger1_wav);
+			// else if (self.ad_locksounds == 14) self.noise = ad_SOUND_EMPTY;
+			break;
+		case 14:
+			self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+			// else if (self.ad_locksounds == 16) self.noise = "misc/secret3.wav";
+			break;
+		case 16:
+			self.set (&qfields::noise, qstr::misc_secret3_wav);
+			// else if (self.ad_locksounds == 21) self.noise = "doors/rattle_tech1.wav";
+			break;
+		case 21:
+			self.set (&qfields::noise, qstr::doors_rattle_tech1_wav);
+			// else if (self.ad_locksounds == 22) self.noise = "doors/rattle_tech2.wav";
+			break;
+		case 22:
+			self.set (&qfields::noise, qstr::doors_rattle_tech2_wav);
+			// else if (self.ad_locksounds == 23) self.noise = "doors/rattle_tech3.wav";
+			break;
+		case 23:
+			self.set (&qfields::noise, qstr::doors_rattle_tech3_wav);
+			// else if (self.ad_locksounds == 24) self.noise = "doors/rattle_tech4.wav";
+			break;
+		case 24:
+			self.set (&qfields::noise, qstr::doors_rattle_tech4_wav);
+			break;
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
@@ -1330,7 +1337,7 @@ void ad_func_door ()
 	// precache_sound (self.noise4);
 	bi::precache_sound (self->noise4);
 	// ad_trigger_bmodel_volume(1);
-	qc::ad_trigger_bmodel_volume(self, 1.0f);
+	qc::ad_trigger_bmodel_volume (self, 1.0f);
 	// self.ad_classtype = ad_CT_FUNCDOOR;
 	self.set (&qfields::ad_classtype, G->ad_CT_FUNCDOOR);
 	// self.ad_classgroup = ad_CG_FUNCMOVER;
@@ -1340,7 +1347,7 @@ void ad_func_door ()
 	// self.mdl = self.model;
 	self.set (&qfields::mdl, self->model);
 	// ad_SetMovedir ();
-	qc::ad_SetMovedir(self);
+	qc::ad_SetMovedir (self);
 	// if (self.speed <=0) self.speed = 100;
 	if (self->speed <= 0.0f)
 	{
@@ -1352,17 +1359,17 @@ void ad_func_door ()
 		self.set (&qfields::yaw_speed, self->speed);
 	}
 	// if (!self.wait) self.wait = 3;
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		self.set (&qfields::wait, 3.0f);
 	}
 	// if (!self.lip) self.lip = 8;
-	if (!QI(self->lip))
+	if (!QI (self->lip))
 	{
 		self.set (&qfields::lip, 8.0f);
 	}
 	// if (!self.dmg) self.dmg = 2;
-	if (!QI(self->dmg))
+	if (!QI (self->dmg))
 	{
 		self.set (&qfields::dmg, 2.0f);
 	}
@@ -1371,13 +1378,13 @@ void ad_func_door ()
 	// self.ad_attack_finished = 0;
 	self.set (&qfields::ad_attack_finished, 0.0f);
 	// if (!self.ad_frame_override) self.ad_frame_override = 0;
-	if (!QI(self->ad_frame_override))
+	if (!QI (self->ad_frame_override))
 	{
 		self.set (&qfields::ad_frame_override, 0.0f);
 	}
 	// self.frame = self.ad_frame_override;
-	t1 = QCPP_ADDRESS(G->self, fld::frame, 521432);
-	QCPP_STOREP(t1, QI(self->ad_frame_override));
+	t1 = QCPP_ADDRESS (G->self, fld::frame, 521432);
+	QCPP_STOREP (t1, QI (self->ad_frame_override));
 	// self.items = self.ad_moditems = 0;
 	self.set (&qfields::ad_moditems, 0.0f);
 	self.set (&qfields::items, 0.0f);
@@ -1397,37 +1404,37 @@ void ad_func_door ()
 		// self.items = ad_IT_KEY1 | ad_IT_KEY2;
 		self.set (&qfields::items, 393216.0f);
 		// if (self.ad_message2 == "") self.ad_message2 = "You need the custom key";
-		if (QCPP_SEQ(self->ad_message2, qstr::empty))
+		if (QCPP_SEQ (self->ad_message2, qstr::empty))
 		{
 			self.set (&qfields::ad_message2, qstr::you_need_the_custom_key);
 		}
 		// if (self.ad_customkey == 1) self.ad_moditems = ad_IT_CKEY1;
-		switch (qcpp_case(self->ad_customkey))
+		switch (qcpp_case (self->ad_customkey))
 		{
-		case 1:
-			self.set (&qfields::ad_moditems, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
-			// else if (self.ad_customkey == 2) self.ad_moditems = ad_IT_CKEY2;
-			break;
-		case 2:
-			self.set (&qfields::ad_moditems, G->QVR_VRBITS0_HANDSTRACKED_);
-			// else if (self.ad_customkey == 3) self.ad_moditems = ad_IT_CKEY3;
-			break;
-		case 3:
-			self.set (&qfields::ad_moditems, G->FL_FORCEGRABBABLE_);
-			// else if (self.ad_customkey == 4) self.ad_moditems = ad_IT_CKEY4;
-			break;
-		case 4:
-			self.set (&qfields::ad_moditems, G->SPAWNFLAG_SF_SILENT_WAKEUP_);
-			// else {
-			// dprint("\b[FUNC_DOOR]\b Custom key value not supported\n");
-			break;
-		default:
-			bi::dprint (qstr::custom_key_value_not_supported_nl);
-			// self.ad_moditems = self.items = 0;
-			self.set (&qfields::items, 0.0f);
-			self.set (&qfields::ad_moditems, 0.0f);
-			// if (self.items > 0) {
-			break;
+			case 1:
+				self.set (&qfields::ad_moditems, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+				// else if (self.ad_customkey == 2) self.ad_moditems = ad_IT_CKEY2;
+				break;
+			case 2:
+				self.set (&qfields::ad_moditems, G->QVR_VRBITS0_HANDSTRACKED_);
+				// else if (self.ad_customkey == 3) self.ad_moditems = ad_IT_CKEY3;
+				break;
+			case 3:
+				self.set (&qfields::ad_moditems, G->FL_FORCEGRABBABLE_);
+				// else if (self.ad_customkey == 4) self.ad_moditems = ad_IT_CKEY4;
+				break;
+			case 4:
+				self.set (&qfields::ad_moditems, G->SPAWNFLAG_SF_SILENT_WAKEUP_);
+				// else {
+				// dprint("\b[FUNC_DOOR]\b Custom key value not supported\n");
+				break;
+			default:
+				bi::dprint (qstr::custom_key_value_not_supported_nl);
+				// self.ad_moditems = self.items = 0;
+				self.set (&qfields::items, 0.0f);
+				self.set (&qfields::ad_moditems, 0.0f);
+				// if (self.items > 0) {
+				break;
 		}
 	}
 	if (self->items > 0.0f)
@@ -1450,57 +1457,57 @@ void ad_func_door ()
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.oldorigin = ad_bmodel_origin(self);
-	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin (G->self));
 	// if (ad_check_nightmare() == ad_TRUE) { ad_entity_hide(self); return; }
-	F(OFS_RETURN) = qc::ad_check_nightmare(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_check_nightmare (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide (G->self);
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) { ad_entity_hide(self); return; }
-	F(OFS_RETURN) = qc::ad_check_coop(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_check_coop (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide (G->self);
 		return;
 	}
 	// if (self.items > 0 || self.message != "") self.touch = ad_func_door_touch;
 	t0 = self->items > 0.0f;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = QI(QCPP_SNE(self->message, qstr::empty));
+		t1 = QI (QCPP_SNE (self->message, qstr::empty));
 	}
-	if (t0 || QF(t1))
+	if (t0 || QF (t1))
 	{
 		self.set (&qfields::touch, G->ad_func_door_touch);
 	}
 	// self.blocked = ad_func_door_blocked;
 	self.set (&qfields::blocked, G->ad_func_door_blocked);
 	// if (ad_CheckZeroVector(self.ad_bbmins)) self.ad_bbmins = '-60 -60 -8';
-	t0 = qc::ad_CheckZeroVector(self->ad_bbmins) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_CheckZeroVector (self->ad_bbmins) != 0.0f;
+	if (QI (t0))
 	{
-		self.set (&qfields::ad_bbmins, glm::vec3(-60.0f, -60.0f, -8.0f));
+		self.set (&qfields::ad_bbmins, glm::vec3 (-60.0f, -60.0f, -8.0f));
 	}
 	// if (ad_CheckZeroVector(self.ad_bbmaxs)) self.ad_bbmaxs = '60 60 8';
-	t0 = qc::ad_CheckZeroVector(self->ad_bbmaxs) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_CheckZeroVector (self->ad_bbmaxs) != 0.0f;
+	if (QI (t0))
 	{
-		self.set (&qfields::ad_bbmaxs, glm::vec3(60.0f, 60.0f, 8.0f));
+		self.set (&qfields::ad_bbmaxs, glm::vec3 (60.0f, 60.0f, 8.0f));
 	}
 	// if (self.ad_angletarget != "" && self.spawnflags & ad_DOOR_START_OPEN) {
-	t0 = QCPP_SNE(self->ad_angletarget, qstr::empty);
-	if (QI(t0))
+	t0 = QCPP_SNE (self->ad_angletarget, qstr::empty);
+	if (QI (t0))
 	{
-		t1 = QI((float)((int)self->spawnflags & (int)G->TRUE_));
+		t1 = QI ((float)((int)self->spawnflags & (int)G->TRUE_));
 	}
-	if (t0 && QF(t1))
+	if (t0 && QF (t1))
 	{
 		// dprint("\b[FUNC_DOOR]\b angletarget + start open not supported!\n");
 		bi::dprint (qstr::angletarget_start_open_not_supported_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->oldorigin, G->cVR_OffHand);
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -1518,7 +1525,7 @@ void ad_func_door ()
 	{
 		v0 = self->pos1;
 		v1 = self->movedir;
-		v0 = v0 + (v1 * (qbi::fabs(qdot(self->movedir, self->size)) - self->lip));
+		v0 = v0 + (v1 * (qbi::fabs (qdot (self->movedir, self->size)) - self->lip));
 		self.set (&qfields::pos2, v0);
 		// if (self.spawnflags & ad_DOOR_START_OPEN) {
 	}
@@ -1535,8 +1542,8 @@ void ad_func_door ()
 	if (self->health != 0.0f)
 	{
 		// self.max_health = self.health;
-		t1 = QCPP_ADDRESS(G->self, fld::max_health, 521610);
-		QCPP_STOREP(t1, QI(self->health));
+		t1 = QCPP_ADDRESS (G->self, fld::max_health, 521610);
+		QCPP_STOREP (t1, QI (self->health));
 		// self.takedamage = ad_DAMAGE_YES;
 		self.set (&qfields::takedamage, G->TRUE_);
 		// self.ad_th_die = ad_func_door_killed;
@@ -1546,19 +1553,19 @@ void ad_func_door ()
 	if (self->ad_midstart > 0.0f)
 	{
 		// if (self.targetname == "") {
-		if (QCPP_SEQ(self->targetname, qstr::empty))
+		if (QCPP_SEQ (self->targetname, qstr::empty))
 		{
 			// dprint("\b[FUNC_DOOR]\b targetname required for midstart!\n");
 			bi::dprint (qstr::targetname_required_for_midstart_nl);
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
+			qc::ad_spawn_marker (self->oldorigin, G->cVR_OffHand);
 			// remove(self);
 			bi::remove (G->self);
 			// return;
 			return;
 		}
 		// if (self.ad_angletarget == "") {
-		if (QCPP_SEQ(self->ad_angletarget, qstr::empty))
+		if (QCPP_SEQ (self->ad_angletarget, qstr::empty))
 		{
 			// setorigin (self, self.pos2);
 			bi::setorigin (G->self, self->pos2);
@@ -1579,12 +1586,12 @@ void ad_func_door ()
 	// self.ad_estate_reset = ad_func_door_reset;
 	self.set (&qfields::ad_estate_reset, G->ad_func_door_reset);
 	// if (self.targetname != "" && self.ad_estate > 0) {
-	t0 = QCPP_SNE(self->targetname, qstr::empty);
-	if (QI(t0))
+	t0 = QCPP_SNE (self->targetname, qstr::empty);
+	if (QI (t0))
 	{
-		t1 = QI(self->ad_estate > 0.0f);
+		t1 = QI (self->ad_estate > 0.0f);
 	}
-	if (t0 && QF(t1))
+	if (t0 && QF (t1))
 	{
 		// if (self.ad_estate == ad_ESTATE_OFF)
 		if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -1615,7 +1622,7 @@ void ad_func_door ()
 		self.set (&qfields::enemy, G->self);
 		self.set (&qfields::owner, G->self);
 		// if (self.ad_angletarget != "") {
-		if (QI(QCPP_SNE(self->ad_angletarget, qstr::empty)))
+		if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
 		{
 			// self.think = ad_func_door_final_setup;
 			self.set (&qfields::think, G->ad_func_door_final_setup);
@@ -1624,7 +1631,7 @@ void ad_func_door ()
 			// else ad_func_door_final_setup();
 			return;
 		}
-		qc::ad_func_door_final_setup();
+		qc::ad_func_door_final_setup ();
 		// };
 		return;
 	}
@@ -1652,7 +1659,7 @@ void ad_trigger_doorstate_use ()
 		return;
 	}
 	// ad_trigger_strs(self.target, self);
-	qc::ad_trigger_strs(self->target, G->self);
+	qc::ad_trigger_strs (self->target, G->self);
 	// if (self.wait < 0) self.ad_attack_finished = ad_LARGE_TIMER;
 	if (self->wait < 0.0f)
 	{
@@ -1695,12 +1702,13 @@ void ad_trigger_doorstate_setup (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!self->enemy) break;
+		if (!self->enemy)
+			break;
 		// if (self.enemy.ad_classtype == ad_CT_FUNCDOOR) {
-		if (E(self->enemy)->ad_classtype == G->ad_CT_FUNCDOOR)
+		if (E (self->enemy)->ad_classtype == G->ad_CT_FUNCDOOR)
 		{
 			// if (self.enemy.spawnflags & ad_DOOR_TOGGLE) self.lefty = ad_TRUE;
-			if ((float)((int)E(self->enemy)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+			if ((float)((int)E (self->enemy)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 			{
 				self.set (&qfields::lefty, G->TRUE_);
 				// else {
@@ -1710,7 +1718,7 @@ void ad_trigger_doorstate_setup (Ent self)
 			{
 				// dprint(self.enemy.targetname);
 				// dprint(" missing toggle spawnflag!\n");
-				game::dprint (qstr::dot_dot_dot_dot_dot_dot, E(self->enemy)->targetname, qstr::missing_toggle_spawnflag_nl);
+				game::dprint (qstr::dot_dot_dot_dot_dot_dot, E (self->enemy)->targetname, qstr::missing_toggle_spawnflag_nl);
 				// else {
 				// dprint("\b[TRIG_DOORSTATE]\b Target ("); dprint(self.target);
 			}
@@ -1719,7 +1727,7 @@ void ad_trigger_doorstate_setup (Ent self)
 		{
 			// dprint(") ("); dprint(self.enemy.classname);
 			// dprint(") Wrong!\n");
-			game::dprint (qstr::target, self->target, qstr::rp_space_lp, E(self->enemy)->classname, qstr::wrong_nl);
+			game::dprint (qstr::target, self->target, qstr::rp_space_lp, E (self->enemy)->classname, qstr::wrong_nl);
 			// self.lefty = ad_FALSE;
 			self.set (&qfields::lefty, 0.0f);
 			// self.enemy = find(self.enemy, targetname, self.target);
@@ -1731,14 +1739,14 @@ void ad_trigger_doorstate_setup (Ent self)
 	if (self->lefty == G->cVR_OffHand)
 	{
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->oldorigin, G->cVR_OffHand);
 		// remove(self);
 		bi::remove (self);
 		// return;
 		return;
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1759,17 +1767,17 @@ void ad_trigger_doorstate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_doorstate);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGDOORSTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGDOORSTATE);
 	// if (self.state < 0 || self.state > 1) self.state = 0;
-	t0 = QI(self->state < 0.0f);
+	t0 = QI (self->state < 0.0f);
 	if (!t0)
 	{
 		t1 = self->state > 1.0f;
 	}
-	if (QF(t0) || t1)
+	if (QF (t0) || t1)
 	{
 		self.set (&qfields::state, 0.0f);
 	}
@@ -1782,26 +1790,26 @@ void ad_trigger_doorstate (Ent self)
 	// self.ad_nodebuginfo = ad_TRUE;
 	self.set (&qfields::ad_nodebuginfo, G->TRUE_);
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, qstr::empty))
 	{
 		// dprint("\b[TRIG_DOORSTATE]\b Missing target!\n");
 		bi::dprint (qstr::missing_target_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 		// remove(self);
 		bi::remove (self);
 		// return;
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_check_nightmare (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_check_coop (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1818,144 +1826,144 @@ namespace qct
 {
 void ad_EntitiesTouching ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_EntitiesTouching (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_EntitiesTouching (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
 }
 void ad_func_door_trigger_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_trigger_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_spawn_field ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_func_door_spawn_field (game::self (), QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::ad_func_door_spawn_field (game::self (), QV (OFS_PARM0), QV (OFS_PARM1)).ofs ();
 }
 void ad_func_door_angletarget ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_angletarget (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_final_setup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_final_setup ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_link ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_link ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_hit_bottom ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_hit_bottom (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_go_down ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_go_down (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_hit_top ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_hit_top (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_go_up ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_go_up ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_fire ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_killed ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_killed ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_on ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_on (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_off ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_off (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_disable ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_disable (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_reset ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_reset ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door_blocked ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door_blocked ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_func_door ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_door ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_doorstate_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_doorstate_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_doorstate_delay ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_doorstate_delay (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_doorstate_setup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_doorstate_setup (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_doorstate ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_doorstate (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

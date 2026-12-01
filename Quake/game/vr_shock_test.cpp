@@ -36,7 +36,8 @@ constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm shockhittest_no_monster_near_nl {58688}; // "shockhittest: no monster near\n"
 constexpr game::StrImm shockhittest_plain_kill_of_s_alive {58689}; // "shockhittest: plain kill of %s: alive_before=%g health=%g..."
-constexpr game::StrImm shockhittest_shock_left_g_lasting_sent {58692}; // "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_..."
+constexpr game::StrImm shockhittest_shock_left_g_lasting_sent {
+    58692}; // "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_..."
 constexpr game::StrImm shockhittest_target_s_at_v_alive {58691}; // "shockhittest: target=%s at=%v alive_before=%g health=%g c..."
 constexpr game::StrImm vr_shock_hit_test {53084}; // "vr_shock_hit_test"
 constexpr game::StrImm whole_from_the_last_bolt_g {58690}; // " (whole from the last bolt %g, %g s ago) carried=%g\n"
@@ -58,9 +59,9 @@ void VR_Shock_TestFrame ()
 	int p, best, e, oself;
 	glm::vec3 from, to, v0;
 	// float damage = cvar_hget(cvarh_vr_shock_hit_test);
-	damage = qbi::cvar_hget(G->cvarh_vr_shock_hit_test);
+	damage = qbi::cvar_hget (G->cvarh_vr_shock_hit_test);
 	// if(!damage)
-	if (!QI(damage))
+	if (!QI (damage))
 	{
 		// return;
 		return;
@@ -84,16 +85,17 @@ void VR_Shock_TestFrame ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// float d = vlen((e.absmin + e.absmax) * 0.5 - p.origin);
-		v0 = (E(e)->absmin + E(e)->absmax) * 0.5f;
-		d = qbi::vlen(v0 - E(p)->origin);
+		v0 = (E (e)->absmin + E (e)->absmax) * 0.5f;
+		d = qbi::vlen (v0 - E (p)->origin);
 		// if(e.takedamage && !e.vr_gib && d < bestD)
-		t0 = E(e)->takedamage;
+		t0 = E (e)->takedamage;
 		t1 = t0 != 0.0f;
-		if (QI(t1))
+		if (QI (t1))
 		{
-			t1 = !E(e)->vr_gib;
+			t1 = !E (e)->vr_gib;
 		}
 		t0 = t0 && t1;
 		if (t0 && (d < bestD))
@@ -121,21 +123,29 @@ void VR_Shock_TestFrame ()
 	// float wounds = vr_wound_sent;
 	wounds = G->vr_wound_sent;
 	// float alive = best.health > 0;
-	alive = E(best)->health > 0.0f;
+	alive = E (best)->health > 0.0f;
 	// if(damage == -2)
 	if (damage == -2.0f)
 	{
 		// float carried = vr_shock_carried;
 		carried = G->vr_shock_carried;
 		// float before = max(0, best.vr_shock_until - time);
-		before = qbi::max_(0.0f, E(best)->vr_shock_until - G->time);
+		before = qbi::max_ (0.0f, E (best)->vr_shock_until - G->time);
 		// T_Damage(best, p, p, max(1, best.health + 1));
-		qc::T_Damage(Ent (best), Ent (p), Ent (p), qbi::max_(1.0f, E(best)->health + 1.0f));
+		qc::T_Damage (Ent (best), Ent (p), Ent (p), qbi::max_ (1.0f, E (best)->health + 1.0f));
 		// best.health, before, max(0, best.vr_shock_until - time)));
-		bi::bprint (bi::sprintf (qstr::shockhittest_plain_kill_of_s_alive, E(best)->classname.bits (), alive, E(best)->health, before, qbi::max_(0.0f, E(best)->vr_shock_until - G->time)));
+		bi::bprint (bi::sprintf (qstr::shockhittest_plain_kill_of_s_alive,
+		                         E (best)->classname.bits (),
+		                         alive,
+		                         E (best)->health,
+		                         before,
+		                         qbi::max_ (0.0f, E (best)->vr_shock_until - G->time)));
 		// bprint(sprintf(" (whole from the last bolt %g, %g s ago) carried=%g\n", cvar_hget(cvarh_vr_shock_death_time),
 		// time - best.vr_shock_bolt, vr_shock_carried - carried));
-		bi::bprint (bi::sprintf (qstr::whole_from_the_last_bolt_g, qbi::cvar_hget(G->cvarh_vr_shock_death_time), G->time - E(best)->vr_shock_bolt, G->vr_shock_carried - carried));
+		bi::bprint (bi::sprintf (qstr::whole_from_the_last_bolt_g,
+		                         qbi::cvar_hget (G->cvarh_vr_shock_death_time),
+		                         G->time - E (best)->vr_shock_bolt,
+		                         G->vr_shock_carried - carried));
 		// return;
 		return;
 	}
@@ -145,7 +155,7 @@ void VR_Shock_TestFrame ()
 		// damage = alive ? best.health + 1 : 1; // (-1: just enough to kill it, not to gib it)
 		if (alive != 0.0f)
 		{
-			ternary = E(best)->health + 1.0f;
+			ternary = E (best)->health + 1.0f;
 		}
 		else
 		{
@@ -158,11 +168,11 @@ void VR_Shock_TestFrame ()
 	// self = p;
 	G->self = game::Ent (p);
 	// vector from = p.origin + p.view_ofs;
-	from = E(p)->origin + E(p)->view_ofs;
+	from = E (p)->origin + E (p)->view_ofs;
 	// vector to = (best.absmin + best.absmax) * 0.5;
-	to = (E(best)->absmin + E(best)->absmax) * 0.5f;
+	to = (E (best)->absmin + E (best)->absmax) * 0.5f;
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', normalize(to - from));
-	qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), qbi::normalize(to - from));
+	qc::VR_Hit_Begin (G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), qbi::normalize (to - from));
 	// vr_decap_weapon = QVR_DECAP_LIGHTNING;
 	G->vr_decap_weapon = G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	// trace_endpos = to; // (struck at its middle, whatever lies between: the gun's own hit, VR_LightningHit)
@@ -170,17 +180,27 @@ void VR_Shock_TestFrame ()
 	// trace_ent = best;
 	G->trace_ent = game::Ent (best);
 	// VR_LightningHit(best, p, damage, to - from);
-	qc::VR_LightningHit(Ent (best), Ent (p), damage, to - from);
+	qc::VR_LightningHit (Ent (best), Ent (p), damage, to - from);
 	// vr_decap_weapon = 0;
 	G->vr_decap_weapon = 0.0f;
 	// VR_Hit_End();
-	qc::VR_Hit_End();
+	qc::VR_Hit_End ();
 	// self = oself;
 	G->self = game::Ent (oself);
 	// alive, best.health, best.vr_corpse));
-	bi::bprint (bi::sprintf (qstr::shockhittest_target_s_at_v_alive, E(best)->classname.bits (), E(best)->origin, alive, E(best)->health, E(best)->vr_corpse));
+	bi::bprint (bi::sprintf (qstr::shockhittest_target_s_at_v_alive,
+	                         E (best)->classname.bits (),
+	                         E (best)->origin,
+	                         alive,
+	                         E (best)->health,
+	                         E (best)->vr_corpse));
 	// max(0, best.vr_shock_until - time), vr_shock_sent - sent, vr_shock_burnt - burnt, vr_wound_sent - wounds, time));
-	bi::bprint (bi::sprintf (qstr::shockhittest_shock_left_g_lasting_sent, qbi::max_(0.0f, E(best)->vr_shock_until - G->time), G->vr_shock_sent - sent, G->vr_shock_burnt - burnt, G->vr_wound_sent - wounds, G->time));
+	bi::bprint (bi::sprintf (qstr::shockhittest_shock_left_g_lasting_sent,
+	                         qbi::max_ (0.0f, E (best)->vr_shock_until - G->time),
+	                         G->vr_shock_sent - sent,
+	                         G->vr_shock_burnt - burnt,
+	                         G->vr_wound_sent - wounds,
+	                         G->time));
 	// };
 }
 } // namespace qc
@@ -190,9 +210,9 @@ namespace qct
 {
 void VR_Shock_TestFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_Shock_TestFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

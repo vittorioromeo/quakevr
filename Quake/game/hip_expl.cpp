@@ -43,8 +43,8 @@ constexpr game::StrImm exploder {62098}; // "exploder"
 constexpr game::StrImm misc_longexpl_wav {61175}; // "misc/longexpl.wav"
 constexpr game::StrImm misc_shortexp_wav {61174}; // "misc/shortexp.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -62,37 +62,37 @@ void exploder_fire ()
 	// activator = other;
 	G->activator = G->other;
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self = temp;
 	G->self = Ent (t0);
 	// other = self;
 	G->other = G->self;
 	// if(self.dmg<120)
-	if (E(G->self)->dmg < 120.0f)
+	if (E (G->self)->dmg < 120.0f)
 	{
 		// sound(self , CHAN_AUTO, "misc/shortexp.wav", self.volume, self.speed);
-		qc::sound(G->self, G->cVR_OffHand, qstr::misc_shortexp_wav, E(G->self)->volume, E(G->self)->speed);
+		qc::sound (G->self, G->cVR_OffHand, qstr::misc_shortexp_wav, E (G->self)->volume, E (G->self)->speed);
 		// else
 		// sound(self , CHAN_AUTO, "misc/longexpl.wav", self.volume, self.speed);
 	}
 	else
 	{
-		qc::sound(G->self, G->cVR_OffHand, qstr::misc_longexpl_wav, E(G->self)->volume, E(G->self)->speed);
+		qc::sound (G->self, G->cVR_OffHand, qstr::misc_longexpl_wav, E (G->self)->volume, E (G->self)->speed);
 		// T_RadiusDamage(self, self.owner, self.dmg, other);
 	}
-	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->other);
+	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg, G->other);
 	// if(self.spawnflags & USE_PARTICLES)
-	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
 	}
 	// BecomeExplosion();
-	qc::BecomeExplosion(game::self ());
+	qc::BecomeExplosion (game::self ());
 	// };
 }
 
@@ -102,10 +102,10 @@ void exploder_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::exploder_use);
 	// if(self.delay)
-	if (E(G->self)->delay != 0.0f)
+	if (E (G->self)->delay != 0.0f)
 	{
 		// self.nextthink = time + self.delay;
-		game::self ().set (&qfields::nextthink, G->time + E(G->self)->delay);
+		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// self.delay = 0;
 		game::self ().set (&qfields::delay, 0.0f);
 		// self.think = exploder_fire;
@@ -114,7 +114,7 @@ void exploder_use ()
 		return;
 	}
 	// exploder_fire();
-	qc::exploder_fire();
+	qc::exploder_fire ();
 	// };
 }
 
@@ -174,27 +174,27 @@ void multi_exploder_fire ()
 	float t1;
 	int t0, expl;
 	// self.nextthink = time + self.wait;
-	game::self ().set (&qfields::nextthink, G->time + E(G->self)->wait);
+	game::self ().set (&qfields::nextthink, G->time + E (G->self)->wait);
 	// if(self.state == 0)
-	if (E(G->self)->state == 0.0f)
+	if (E (G->self)->state == 0.0f)
 	{
 		// self.state = 1;
 		game::self ().set (&qfields::state, 1.0f);
 		// self.duration = time + self.duration;
-		game::self ().set (&qfields::duration, G->time + E(G->self)->duration);
+		game::self ().set (&qfields::duration, G->time + E (G->self)->duration);
 		// temp = self;
 		t0 = G->self.ofs ();
 		// activator = other;
 		G->activator = G->other;
 		// SUB_UseTargets();
-		qc::SUB_UseTargets();
+		qc::SUB_UseTargets ();
 		// self = temp;
 		G->self = Ent (t0);
 		// other = self;
 		G->other = G->self;
 	}
 	// if(time > self.duration)
-	if (G->time > E(G->self)->duration)
+	if (G->time > E (G->self)->duration)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -204,44 +204,44 @@ void multi_exploder_fire ()
 	// expl = spawn();
 	expl = bi::spawn ().ofs ();
 	// expl.owner = self.owner;
-	Ent (expl).set (&qfields::owner, E(G->self)->owner);
+	Ent (expl).set (&qfields::owner, E (G->self)->owner);
 	// expl.dmg = self.dmg;
-	Ent (expl).set (&qfields::dmg, E(G->self)->dmg);
+	Ent (expl).set (&qfields::dmg, E (G->self)->dmg);
 	// expl.origin_x = self.absmin_x + (random() * (self.absmax_x - self.absmin_x));
-	t1 = E(G->self)->absmin.x;
-	F(OFS_RETURN) = qbi::random();
-	t1 = t1 + (F(OFS_RETURN) * (E(G->self)->absmax.x - E(G->self)->absmin.x));
-	QSETF(expl, fld::origin_x, 366950, t1);
+	t1 = E (G->self)->absmin.x;
+	F (OFS_RETURN) = qbi::random ();
+	t1 = t1 + (F (OFS_RETURN) * (E (G->self)->absmax.x - E (G->self)->absmin.x));
+	QSETF (expl, fld::origin_x, 366950, t1);
 	// expl.origin_y = self.absmin_y + (random() * (self.absmax_y - self.absmin_y));
-	t1 = E(G->self)->absmin.y;
-	F(OFS_RETURN) = qbi::random();
-	t1 = t1 + (F(OFS_RETURN) * (E(G->self)->absmax.y - E(G->self)->absmin.y));
-	QSETF(expl, fld::origin_y, 366959, t1);
+	t1 = E (G->self)->absmin.y;
+	F (OFS_RETURN) = qbi::random ();
+	t1 = t1 + (F (OFS_RETURN) * (E (G->self)->absmax.y - E (G->self)->absmin.y));
+	QSETF (expl, fld::origin_y, 366959, t1);
 	// expl.origin_z = self.absmin_z + (random() * (self.absmax_z - self.absmin_z));
-	t1 = E(G->self)->absmin.z;
-	F(OFS_RETURN) = qbi::random();
-	t1 = t1 + (F(OFS_RETURN) * (E(G->self)->absmax.z - E(G->self)->absmin.z));
-	QSETF(expl, fld::origin_z, 366968, t1);
+	t1 = E (G->self)->absmin.z;
+	F (OFS_RETURN) = qbi::random ();
+	t1 = t1 + (F (OFS_RETURN) * (E (G->self)->absmax.z - E (G->self)->absmin.z));
+	QSETF (expl, fld::origin_z, 366968, t1);
 	// sound(expl , CHAN_VOICE, "misc/shortexp.wav", self.volume, self.speed);
-	qc::sound(Ent (expl), G->VR_ATT_DAGGER_, qstr::misc_shortexp_wav, E(G->self)->volume, E(G->self)->speed);
+	qc::sound (Ent (expl), G->VR_ATT_DAGGER_, qstr::misc_shortexp_wav, E (G->self)->volume, E (G->self)->speed);
 	// T_RadiusDamage(expl, self.owner, self.dmg, other);
-	qc::T_RadiusDamage(Ent (expl), Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->other);
+	qc::T_RadiusDamage (Ent (expl), Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg, G->other);
 	// if(self.spawnflags & USE_PARTICLES)
-	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, expl.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E(expl)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E (expl)->origin);
 	}
 	// temp = self;
 	t0 = G->self.ofs ();
 	// self = expl;
 	G->self = Ent (expl);
 	// BecomeExplosion();
-	qc::BecomeExplosion(game::self ());
+	qc::BecomeExplosion (game::self ());
 	// self = temp;
 	G->self = Ent (t0);
 	// };
@@ -258,7 +258,7 @@ void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float p
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// self.origin = loc;
-	QSETV3(G->self, fld::origin_x, 367002, loc);
+	QSETV3 (G->self, fld::origin_x, 367002, loc);
 	// self.dmg = damage;
 	game::self ().set (&qfields::dmg, damage);
 	// self.duration = dur;
@@ -268,15 +268,15 @@ void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float p
 	// self.owner = world;
 	game::self ().set (&qfields::owner, G->world);
 	// self.absmin = self.origin - (rad * '1 1 1');
-	game::self ().set (&qfields::absmin, E(G->self)->origin - (rad * glm::vec3(1.0f, 1.0f, 1.0f)));
+	game::self ().set (&qfields::absmin, E (G->self)->origin - (rad * glm::vec3 (1.0f, 1.0f, 1.0f)));
 	// self.absmax = self.origin + (rad * '1 1 1');
-	game::self ().set (&qfields::absmax, E(G->self)->origin + (rad * glm::vec3(1.0f, 1.0f, 1.0f)));
+	game::self ().set (&qfields::absmax, E (G->self)->origin + (rad * glm::vec3 (1.0f, 1.0f, 1.0f)));
 	// self.think = multi_exploder_fire;
 	game::self ().set (&qfields::think, G->multi_exploder_fire);
 	// self.volume = vol;
 	game::self ().set (&qfields::volume, vol);
 	// multi_exploder_fire();
-	qc::multi_exploder_fire();
+	qc::multi_exploder_fire ();
 	// self = temp;
 	G->self = Ent (t0);
 	// };
@@ -288,10 +288,10 @@ void multi_exploder_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::multi_exploder_use);
 	// if(self.delay)
-	if (E(G->self)->delay != 0.0f)
+	if (E (G->self)->delay != 0.0f)
 	{
 		// self.nextthink = time + self.delay;
-		game::self ().set (&qfields::nextthink, G->time + E(G->self)->delay);
+		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// self.delay = 0;
 		game::self ().set (&qfields::delay, 0.0f);
 		// self.think = multi_exploder_fire;
@@ -302,7 +302,7 @@ void multi_exploder_use ()
 	// self.think = multi_exploder_fire;
 	game::self ().set (&qfields::think, G->multi_exploder_fire);
 	// multi_exploder_fire();
-	qc::multi_exploder_fire();
+	qc::multi_exploder_fire ();
 	// };
 }
 
@@ -387,44 +387,44 @@ namespace qct
 {
 void exploder_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::exploder_fire ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void exploder_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::exploder_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_exploder ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_exploder (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void multi_exploder_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::multi_exploder_fire ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void multi_explosion ()
 {
-	float *const qg = qcvm->globals;
-	qc::multi_explosion (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::multi_explosion (QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4), F (OFS_PARM5));
+	QCPP_DONEG ();
 }
 void multi_exploder_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::multi_exploder_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_multi_exploder ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_multi_exploder (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
