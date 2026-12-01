@@ -1783,6 +1783,7 @@ extern "C" int VR_RenderView()
     const glm::vec3 wobble = water::viewWobble(); // (the last frame's liquid: the eye's own is known in its view)
     const char* const notDirect = directWanted <= 0                       ? ""
                                   : !VR_GLESForm(VR_GLES_FORM_GLSL)       ? "not OpenGL ES"
+                                  : vr_eye_direct.value == 0.f            ? "vr_eye_direct 0"
                                   : singlePass                            ? "single-pass stereo"
                                   : spacewarp::frameOn()                  ? "SpaceWarp (its motion target needs the scene's targets)"
                                   : splitTargets                          ? "split eye targets"

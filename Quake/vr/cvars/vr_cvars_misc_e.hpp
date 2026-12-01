@@ -8,6 +8,7 @@
 namespace qvr
 {
 
+extern cvar_t vr_eye_direct;
 extern cvar_t vr_enabled;
 extern cvar_t vr_enable_joystick_turn;
 extern cvar_t vr_explobox_physics;
