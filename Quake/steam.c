@@ -20,6 +20,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // steam.c -- steam config parsing
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -30,11 +31,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "SDL_messagebox.h"
 #include "SDL_stdinc.h"
 #include "SDL_version.h"
+// QVR END: includes
 #include "q_ctype.h"
 #include "steam.h"
 #include "json.h"
 
-#include "q_sdl.h" // (SDL_Quit is in SDL.h itself)
+#include "q_sdl.h" // (SDL_Quit is in SDL.h itself) // QVR: includes (SDL_Quit is in SDL.h itself)
 
 #ifdef _WIN32
 	#define STEAMAPI __cdecl
@@ -407,9 +409,9 @@ qboolean Steam_FindGame (steamgame_t *game, int appid)
 	ret = true;
 
 done_manifest:
-	VR_HeapFree (manifest);
+	VR_HeapFree (manifest); // QVR: counted
 done_cfg:
-	VR_HeapFree (steamcfg);
+	VR_HeapFree (steamcfg); // QVR: counted
 
 	return ret;
 }
@@ -668,7 +670,7 @@ qboolean Steam_SaveScreenshot (const void *rgb, int width, int height)
 		if (flipped)
 		{
 			qboolean result = SteamAPI_ISteamScreenshots_WriteScreenshot_Func (steamapi.screenshots, flipped, width*height*3, width, height) != 0;
-			VR_HeapFree (flipped);
+			VR_HeapFree (flipped); // QVR: counted
 			return result;
 		}
 	}
@@ -705,7 +707,7 @@ qboolean EGS_FindGame (char *path, size_t pathsize, const char *nspace, const ch
 	if (launcherdata)
 	{
 		json_t *json = JSON_Parse (launcherdata);
-		VR_HeapFree ((void *) launcherdata);
+		VR_HeapFree ((void *) launcherdata); // QVR: counted
 		if (json)
 		{
 			const jsonentry_t *list = JSON_Find (json->root, "InstallationList", JSON_ARRAY);
@@ -758,7 +760,7 @@ qboolean EGS_FindGame (char *path, size_t pathsize, const char *nspace, const ch
 		if (!manifest)
 			continue;
 		json = JSON_Parse (manifest);
-		VR_HeapFree (manifest);
+		VR_HeapFree (manifest); // QVR: counted
 		if (!json)
 			continue;
 

@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_version.h"
 #include "q_stdinc.h"
 #include <time.h>
@@ -39,9 +40,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "SDL_events.h"
 #include "SDL_scancode.h"
 #include "SDL_timer.h"
+// QVR END: includes
 #include "steam.h"
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
+// QVR END: includes
 
 #ifndef MICROSOFT_WINDOWS_WINBASE_H_DEFINE_INTERLOCKED_CPLUSPLUS_OVERLOADS
 #define MICROSOFT_WINDOWS_WINBASE_H_DEFINE_INTERLOCKED_CPLUSPLUS_OVERLOADS 0
@@ -53,7 +57,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #undef _WIN32_WINNT
 #endif
 #define _WIN32_WINNT 0x0600
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_windows.h"
+// QVR END: includes
 #include <mmsystem.h>
 #include <winreg.h>
 #include <versionhelpers.h>
@@ -184,7 +190,7 @@ qfileofs_t Sys_ftell (FILE *file)
 int Sys_remove (const char *path)
 {
 	wchar_t	wpath[MAX_PATH];
-	int		result;
+	int		result; // QVR: Sys_remove's result
 	UTF8ToWideString (path, wpath, countof (wpath));
 	result = _wremove (wpath);
 	VR_FileCacheForgetFile (path); // QVR: the loading's listing of its directory, once it is gone (vr_fscache.cpp)
@@ -195,6 +201,7 @@ int Sys_rename (const char *oldname, const char *newname)
 {
 	wchar_t	oldnamew[MAX_PATH];
 	wchar_t	newnamew[MAX_PATH];
+	// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
 	int		result;
 	UTF8ToWideString (oldname, oldnamew, countof (oldnamew));
 	UTF8ToWideString (newname, newnamew, countof (newnamew));
@@ -209,6 +216,7 @@ int Sys_ReplaceFile (const char *oldname, const char *newname)
 	wchar_t	oldnamew[MAX_PATH];
 	wchar_t	newnamew[MAX_PATH];
 	int		result;
+	// QVR END
 	UTF8ToWideString (oldname, oldnamew, countof (oldnamew));
 	UTF8ToWideString (newname, newnamew, countof (newnamew));
 	result = MoveFileExW (oldnamew, newnamew, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : -1;
@@ -317,11 +325,13 @@ qboolean Sys_FileExists (const char *path)
 	return attr != INVALID_FILE_ATTRIBUTES && !(attr & (FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_DEVICE));
 }
 
+// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
 qboolean Sys_MatchFileCase (char *path) // QVR (sys.h): Windows' file names match in any case
 {
 	return Sys_FileType (path) != FS_ENT_NONE;
 }
 
+// QVR END
 qboolean Sys_GetFileTime (const char *path, time_t *out)
 {
 	wchar_t		wpath[MAX_PATH];
@@ -520,7 +530,7 @@ const char *Sys_GetEGSLauncherData (void)
 	}
 
 	size = (int) filesize;
-	buf = (char *) VR_HeapMalloc (size + 1);
+	buf = (char *) VR_HeapMalloc (size + 1); // QVR: counted
 	if (!buf)
 	{
 		fclose (file);
@@ -529,7 +539,7 @@ const char *Sys_GetEGSLauncherData (void)
 
 	if (fread (buf, size, 1, file) != 1)
 	{
-		VR_HeapFree (buf);
+		VR_HeapFree (buf); // QVR: counted
 		fclose (file);
 		return NULL;
 	}
@@ -546,27 +556,27 @@ const char *Sys_GetEGSLauncherData (void)
 		size8 = WideCharToMultiByte (CP_UTF8, 0, (WCHAR *)(buf + 2), size / 2 - 1, NULL, 0, NULL, NULL);
 		if (!size8)
 		{
-			VR_HeapFree (buf);
+			VR_HeapFree (buf); // QVR: counted
 			return NULL;
 		}
 
-		buf8 = (char *) VR_HeapMalloc (size8 + 1);
+		buf8 = (char *) VR_HeapMalloc (size8 + 1); // QVR: counted
 		if (!buf8)
 		{
-			VR_HeapFree (buf);
+			VR_HeapFree (buf); // QVR: counted
 			return NULL;
 		}
 
 		size8 = WideCharToMultiByte (CP_UTF8, 0, (WCHAR *)(buf + 2), size / 2 - 1, buf8, size8, NULL, NULL);
 		if (!size8)
 		{
-			VR_HeapFree (buf8);
+			VR_HeapFree (buf8); // QVR: counted
 			VR_HeapFree (buf);
 			return NULL;
 		}
 		buf8[size8] = '\0';
 
-		VR_HeapFree (buf);
+		VR_HeapFree (buf); // QVR: counted
 		buf = buf8;
 	}
 
@@ -771,7 +781,7 @@ findfile_t *Sys_FindFirst (const char *dir, const char *ext)
 	if (handle == INVALID_HANDLE_VALUE)
 		return NULL;
 
-	ret = (winfindfile_t *) VR_HeapCalloc (1, sizeof (winfindfile_t));
+	ret = (winfindfile_t *) VR_HeapCalloc (1, sizeof (winfindfile_t)); // QVR: counted
 	if (!ret)
 		Sys_Error ("Sys_FindFirst: out of memory");
 	ret->handle = handle;
@@ -799,7 +809,7 @@ void Sys_FindClose (findfile_t *find)
 	{
 		winfindfile_t *wfind = (winfindfile_t *) find;
 		FindClose (wfind->handle);
-		VR_HeapFree (wfind);
+		VR_HeapFree (wfind); // QVR: counted
 	}
 }
 
@@ -1048,6 +1058,7 @@ void Sys_Init (void)
 		host_parms->numcpus = 1;
 	Sys_Printf("Detected %d CPUs.\n", host_parms->numcpus);
 
+	// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
 	// QVR: a hidden test run's dedicated server (QVR_TEST_HIDDEN: the multiplayer harness) opens no console window on
 	// the desktop: its output goes to the -condebug log alone, its commands come from -cmdinbox (vr/vr_mptest.cpp).
 	if (isDedicated && getenv ("QVR_TEST_HIDDEN"))
@@ -1056,6 +1067,7 @@ void Sys_Init (void)
 		houtput = GetStdHandle (STD_OUTPUT_HANDLE);
 	}
 	else if (isDedicated)
+	// QVR END
 	{
 		if (!AllocConsole ())
 		{
@@ -1079,12 +1091,14 @@ void Sys_mkdir (const char *path)
 	UTF8ToWideString (path, wpath, countof (wpath));
 	result = CreateDirectoryW (wpath, NULL);
 	if (result)
+	// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
 	{
 		// QVR: the loading's listed directories (vr_fscache.cpp), when one was made: not for one that was there (every
 		// file written asks for its folders; it forgot them all, six times in a vrtesthall load, 2026-10-30)
 		VR_FileCacheForget ();
+	// QVR END
 		return;
-	}
+	} // QVR: Sys_mkdir's brace
 
 	err = GetLastError ();
 	if (err != ERROR_ALREADY_EXISTS)
@@ -1099,12 +1113,14 @@ qboolean Sys_IsDebuggerPresent (void)
 	return IsDebuggerPresent ();
 }
 
+// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
 // QVR: a frame debugger injected in the process (RenderDoc, Nsight Graphics): vr_gl_markers 2's
 qboolean Sys_GraphicsDebuggerPresent (void)
 {
 	return GetModuleHandleA ("renderdoc.dll") != NULL || GetModuleHandleA ("Nvda.Graphics.Interception.dll") != NULL;
 }
 
+// QVR END
 void Sys_ReportError (const char *error, ...)
 {
 	va_list		argptr;
@@ -1117,12 +1133,14 @@ void Sys_ReportError (const char *error, ...)
 	q_vsnprintf (text, sizeof(text), error, argptr);
 	va_end (argptr);
 
+	// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
 	// QVR: the crash report, with the stack from Sys_Error's caller (quakevr/crash; the dialog names it). Off the main
 	// thread (a job, the save thread): reported and ended there, without the engine's shutdown (the main thread's).
 	if (!VR_OnMainThread ())
 		VR_FatalError (text);
 	VR_ErrorReport (text);
 
+	// QVR END
 	PR_SwitchQCVM(NULL);
 
 	if (!MultiByteToWideChar (CP_UTF8, 0, text, -1, wtext, countof (wtext)))
@@ -1184,7 +1202,7 @@ void Sys_Printf (const char *fmt, ...)
 
 	VR_DiagnosticsOwnOutput (1); // QVR: not in diagnostics' debug_output.log (vr/vr_diagnostics.cpp)
 	OutputDebugStringW (wtext);
-	VR_DiagnosticsOwnOutput (0);
+	VR_DiagnosticsOwnOutput (0); // QVR: see above
 }
 
 void Sys_Quit (void)
@@ -1277,6 +1295,7 @@ void Sys_Sleep (unsigned long msecs)
 	SDL_Delay (msecs);
 }
 
+// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
 // QVR: how long the keyboard hook went unserviced: its callback runs only while the main thread pumps messages, and
 // meanwhile every key press on the desktop waits for it (up to the system's LowLevelHooksTimeout). Sys_KeyFilterStats.
 static double key_hook_lastpump, key_hook_maxgap; // QVR
@@ -1289,14 +1308,17 @@ void Sys_KeyFilterStats (qboolean *active, double *maxgap, qboolean reset) // QV
 		key_hook_maxgap = 0.0;
 }
 
+// QVR END
 void Sys_SendKeyEvents (void)
 {
+	// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
 	if (key_hook) // QVR: Sys_KeyFilterStats
 	{
 		double now = Sys_DoubleTime ();
 		key_hook_maxgap = q_max (key_hook_maxgap, now - key_hook_lastpump);
 		key_hook_lastpump = now;
 	}
+	// QVR END
 	IN_Commands();		//ericw -- allow joysticks to add keys so they can be used to confirm SCR_ModalMessage
 	IN_SendKeyEvents();
 }
