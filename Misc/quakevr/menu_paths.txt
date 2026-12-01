@@ -121,7 +121,7 @@ vr_bash|0|Options - Gameplay|Bash|Options > Gameplay > Bash
 vr_parry_stamina|0|Options - Gameplay|Parry Stamina|Options > Gameplay > Parry Stamina
 vr_stamina_speed|0|Options - Gameplay|Slower When Tired|Options > Gameplay > Slower When Tired
 vr_melee_bloodlust|0|Options - Gameplay|Melee Bloodlust|Options > Gameplay > Melee Bloodlust
-vr_highlights_multikill|0|Options - Gameplay|Multi-Kill Window|Options > Gameplay > Multi-Kill Window
+vr_bullettime_enabled|0|Options - Gameplay|Bullet Time|Options > Gameplay > Bullet Time
 vr_gore|0|Options - Gameplay|Gore|Options > Gameplay > Gore
 vr_fresh_map_seeds|0|Options - Gameplay|New Each Time|Options > Gameplay > New Each Time
 |0|Options - Gameplay|Reset This Page|Options > Gameplay > Reset This Page
@@ -765,7 +765,6 @@ vr_touch_hard|1|Doom|Hard Press Depth|Options > HUD, Haptics and Sound > Doom on
 vr_touch_haptic|1|Doom|Touch Haptics|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Touch Haptics
 |0|Doom|Reset This Page|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Reset This Page
 @page|1|Recording||Advanced Settings > Body and Display > Recording (Window View)
-vr_ragtool_log|1|Recording|Log|Advanced Settings > Body and Display > Recording (Window View) > Log
 vr_window_view|1|Recording|Window View|Advanced Settings > Body and Display > Recording (Window View) > Window View
 vr_window_hud_mirror|1|Recording|Flat HUD on the Mirror|Advanced Settings > Body and Display > Recording (Window View) > Flat HUD on the Mirror
 vr_window_hud_spectator|1|Recording|Flat HUD on the Spectator Camera|Advanced Settings > Body and Display > Recording (Window View) > Flat HUD on the Spectator Camera
@@ -773,11 +772,12 @@ vr_mirror_hide_hud_text|1|Recording|Hide Head Text on the Mirror|Advanced Settin
 vr_spectator_hide_hud_text|1|Recording|Hide Head Text on the Spectator Camera|Advanced Settings > Body and Display > Recording (Window View) > Hide Head Text on the Spectator Camera
 vr_recording_clean|1|Recording|Recording Mode (No Tips or Messages)|Advanced Settings > Body and Display > Recording (Window View) > Recording Mode (No Tips or Messages)
 vr_mirror_hz|1|Recording|Window Frame Rate|Advanced Settings > Body and Display > Recording (Window View) > Window Frame Rate
+vr_obs|1|Recording|OBS Recording Control|Advanced Settings > Body and Display > Recording (Window View) > OBS Recording Control
 |1|Recording|Start or Stop Recording|Advanced Settings > Body and Display > Recording (Window View) > Start or Stop Recording
 |1|Recording|Connect to OBS Now|Advanced Settings > Body and Display > Recording (Window View) > Connect to OBS Now
-vr_obs|1|Recording|OBS Recording Control|Advanced Settings > Body and Display > Recording (Window View) > OBS Recording Control
 vr_obsrec_ghost_hands|1|Recording|No Ghost Hands While Recording|Advanced Settings > Body and Display > Recording (Window View) > No Ghost Hands While Recording
 vr_obsrec_debug|1|Recording|No Debug Markers While Recording|Advanced Settings > Body and Display > Recording (Window View) > No Debug Markers While Recording
+vr_obsrec_messages|1|Recording|Recording Mode While Recording|Advanced Settings > Body and Display > Recording (Window View) > Recording Mode While Recording
 vr_takes|1|Recording|Takes|Advanced Settings > Body and Display > Recording (Window View) > Takes
 |1|Recording|Start or Stop a Take|Advanced Settings > Body and Display > Recording (Window View) > Start or Stop a Take
 |1|Recording|Clip That|Advanced Settings > Body and Display > Recording (Window View) > Clip That
@@ -803,7 +803,6 @@ vr_takes_light_dist|1|Recording|Light Distance|Advanced Settings > Body and Disp
 vr_takes_prompt_time|1|Recording|Rating Prompt Time|Advanced Settings > Body and Display > Recording (Window View) > Rating Prompt Time
 vr_takes_clip_seconds|1|Recording|Clip Length if Unknown|Advanced Settings > Body and Display > Recording (Window View) > Clip Length if Unknown
 vr_takes_connect_wait|1|Recording|Wait for OBS|Advanced Settings > Body and Display > Recording (Window View) > Wait for OBS
-vr_obsrec_as_if|1|Recording|Clean Recording: Act As If OBS Records|Advanced Settings > Body and Display > Recording (Window View) > Clean Recording: Act As If OBS Records
 vr_window_smooth|1|Recording|Smoothing|Advanced Settings > Body and Display > Recording (Window View) > Smoothing
 vr_window_level|1|Recording|Level Horizon|Advanced Settings > Body and Display > Recording (Window View) > Level Horizon
 vr_window_zoom|1|Recording|Zoom|Advanced Settings > Body and Display > Recording (Window View) > Zoom
@@ -825,13 +824,14 @@ vr_timescale_hand_spin|1|Recording|Hand Turn Limit|Advanced Settings > Body and 
 vr_timescale_turn_realtime|1|Recording|Turn in Real Time|Advanced Settings > Body and Display > Recording (Window View) > Turn in Real Time
 vr_timescale_move_realtime|1|Recording|Move in Real Time|Advanced Settings > Body and Display > Recording (Window View) > Move in Real Time
 vr_sandevistan|1|Recording|Sandevistan: You at Full Speed|Advanced Settings > Body and Display > Recording (Window View) > Sandevistan: You at Full Speed
+vr_highlights|1|Recording|Log Highlights|Advanced Settings > Body and Display > Recording (Window View) > Log Highlights
 |1|Recording|Sync Mark Now|Advanced Settings > Body and Display > Recording (Window View) > Sync Mark Now
 |1|Recording|Mark This Moment|Advanced Settings > Body and Display > Recording (Window View) > Mark This Moment
-vr_highlights|1|Recording|Log Highlights|Advanced Settings > Body and Display > Recording (Window View) > Log Highlights
 vr_highlights_flash|1|Recording|Sync Flash|Advanced Settings > Body and Display > Recording (Window View) > Sync Flash
 vr_highlights_beep|1|Recording|Sync Beep|Advanced Settings > Body and Display > Recording (Window View) > Sync Beep
 vr_highlights_fps|1|Recording|Markers' Frame Rate|Advanced Settings > Body and Display > Recording (Window View) > Markers' Frame Rate
 vr_highlights_min_score|1|Recording|Least Score for a Marker|Advanced Settings > Body and Display > Recording (Window View) > Least Score for a Marker
+vr_highlights_multikill|1|Recording|Multi-Kill Window|Advanced Settings > Body and Display > Recording (Window View) > Multi-Kill Window
 |1|Recording|Reset This Page|Advanced Settings > Body and Display > Recording (Window View) > Reset This Page
 @page|1|Screens||Advanced Settings > Tips > Wrist Gadget Messages
 vr_gadget_show_level|1|Screens|Level and Stats|Advanced Settings > Tips > Wrist Gadget Messages > Level and Stats
@@ -1362,13 +1362,12 @@ vr_foegrab_necksnap_loose|1|Holding Enemies|Broken Neck Flops|Advanced Settings 
 @page|1|Monster Groups||Advanced Settings > Combat > Monster Groups
 |1|Monster Groups|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > List Every Monster's Group
 @page|1|Bullet Time||Advanced Settings > Combat > Bullet Time
-vr_highlights_multikill|1|Bullet Time|Multi-Kill Window|Advanced Settings > Combat > Bullet Time > Multi-Kill Window
 vr_bullettime_enabled|1|Bullet Time|Bullet Time|Advanced Settings > Combat > Bullet Time > Bullet Time
-|1|Bullet Time|Start or Stop It Now|Advanced Settings > Combat > Bullet Time > Start or Stop It Now
 vr_bullettime_trigger|1|Bullet Time|Trigger|Advanced Settings > Combat > Bullet Time > Trigger
+|1|Bullet Time|Start or Stop It Now|Advanced Settings > Combat > Bullet Time > Start or Stop It Now
 vr_bullettime_scale|1|Bullet Time|Time Scale|Advanced Settings > Combat > Bullet Time > Time Scale
-vr_bullettime_meter_mode|1|Bullet Time|Meter Refill|Advanced Settings > Combat > Bullet Time > Meter Refill
 vr_bullettime_duration|1|Bullet Time|Duration|Advanced Settings > Combat > Bullet Time > Duration
+vr_bullettime_meter_mode|1|Bullet Time|Meter Refill|Advanced Settings > Combat > Bullet Time > Meter Refill
 vr_bullettime_earn_damage|1|Bullet Time|Damage to Fill|Advanced Settings > Combat > Bullet Time > Damage to Fill
 vr_bullettime_earn_skill0|1|Bullet Time|Easy: Damage Needed|Advanced Settings > Combat > Bullet Time > Easy: Damage Needed
 vr_bullettime_earn_skill1|1|Bullet Time|Normal: Damage Needed|Advanced Settings > Combat > Bullet Time > Normal: Damage Needed
@@ -1380,21 +1379,22 @@ vr_bullettime_cooldown|1|Bullet Time|Cooldown|Advanced Settings > Combat > Bulle
 vr_bullettime_sandevistan|1|Bullet Time|Sandevistan: You at Full Speed|Advanced Settings > Combat > Bullet Time > Sandevistan: You at Full Speed
 vr_sandevistan_missiles|1|Bullet Time|Your Missiles at Full Speed Too|Advanced Settings > Combat > Bullet Time > Your Missiles at Full Speed Too
 vr_bullettime_fx|1|Bullet Time|Look's Strength|Advanced Settings > Combat > Bullet Time > Look's Strength
+vr_bullettime_tap|1|Bullet Time|Tap the Screen|Advanced Settings > Combat > Bullet Time > Tap the Screen
 vr_bullettime_tap_gesture|1|Bullet Time|Gesture|Advanced Settings > Combat > Bullet Time > Gesture
 vr_bullettime_tap_blow_quiet|1|Bullet Time|Quiet After Blows|Advanced Settings > Combat > Bullet Time > Quiet After Blows
-vr_bullettime_tap|1|Bullet Time|Tap the Screen|Advanced Settings > Combat > Bullet Time > Tap the Screen
 vr_bullettime_tap_calm_speed|1|Bullet Time|Calm Hands Speed|Advanced Settings > Combat > Bullet Time > Calm Hands Speed
 vr_bullettime_tap_both_held|1|Bullet Time|Not While Both Hands Hold|Advanced Settings > Combat > Bullet Time > Not While Both Hands Hold
 vr_bullettime_tap_butt|1|Bullet Time|The Gun's Butt Taps Too|Advanced Settings > Combat > Bullet Time > The Gun's Butt Taps Too
 vr_bullettime_tap_holding|1|Bullet Time|Tap While Holding|Advanced Settings > Combat > Bullet Time > Tap While Holding
 vr_bullettime_trigger_cooldown|1|Bullet Time|Ignore Repeats For|Advanced Settings > Combat > Bullet Time > Ignore Repeats For
+vr_bullettime_tap_sound|1|Bullet Time|Tap Click Volume|Advanced Settings > Combat > Bullet Time > Tap Click Volume
 |1|Bullet Time|Try: First Tap|Advanced Settings > Combat > Bullet Time > Try: First Tap
 |1|Bullet Time|Try: Activation Tap|Advanced Settings > Combat > Bullet Time > Try: Activation Tap
-vr_bullettime_tap_sound|1|Bullet Time|Tap Click Volume|Advanced Settings > Combat > Bullet Time > Tap Click Volume
 vr_bullettime_trails|1|Bullet Time|Distortion Trails|Advanced Settings > Combat > Bullet Time > Distortion Trails
 vr_bullettime_trails_hitscan|1|Bullet Time|Behind Your Bullets|Advanced Settings > Combat > Bullet Time > Behind Your Bullets
 vr_bullettime_trails_nails|1|Bullet Time|Behind Nails|Advanced Settings > Combat > Bullet Time > Behind Nails
 vr_bullettime_trails_explosives|1|Bullet Time|Behind Rockets and Grenades|Advanced Settings > Combat > Bullet Time > Behind Rockets and Grenades
+vr_bullettime_trails_enemy|1|Bullet Time|Behind Monsters' Shots|Advanced Settings > Combat > Bullet Time > Behind Monsters' Shots
 |1|Bullet Time|Reset This Page|Advanced Settings > Combat > Bullet Time > Reset This Page
 @page|1|Burning||Advanced Settings > Combat > Burning
 vr_burn_corpses|1|Burning|Corpses Burn|Advanced Settings > Combat > Burning > Corpses Burn
@@ -1495,6 +1495,7 @@ vr_slide_body|1|Locomotion|Slide Body Pose|Advanced Settings > Movement > Locomo
 vr_slide_legs|1|Locomotion|Slide Legs Follow Slide|Advanced Settings > Movement > Locomotion > Slide Legs Follow Slide
 vr_slide_camera|1|Locomotion|Slide View|Advanced Settings > Movement > Locomotion > Slide View
 vr_slide_camera_time|1|Locomotion|Slide View Time|Advanced Settings > Movement > Locomotion > Slide View Time
+vr_walljump|1|Locomotion|Wall Jumps|Advanced Settings > Movement > Locomotion > Wall Jumps
 |1|Locomotion|Flat Keys (Options > Controls)|Advanced Settings > Movement > Locomotion > Flat Keys (Options > Controls)
 |1|Locomotion|Reset Flat Keys|Advanced Settings > Movement > Locomotion > Reset Flat Keys
 freelook|1|Locomotion|Mouse Look|Advanced Settings > Movement > Locomotion > Mouse Look
@@ -4710,6 +4711,13 @@ vr_flat_kick_jump_foot_roll|2|Tunables|Front Kick: Jumping Foot Roll (Heel In)|A
 vr_flat_kick_jump_stamina|2|Tunables|Front Kick: Jumping Stamina|Advanced Settings > Debug > Tunables > Front Kick: Jumping Stamina
 vr_flat_kick_jump_push|2|Tunables|Front Kick: Jumping Push|Advanced Settings > Debug > Tunables > Front Kick: Jumping Push
 vr_flat_kick_jump_damage|2|Tunables|Front Kick: Jumping Damage|Advanced Settings > Debug > Tunables > Front Kick: Jumping Damage
+vr_flat_kick_stomp_pitch|2|Tunables|Front Kick: Stomp: Look Down From|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Look Down From
+vr_flat_kick_stomp_ahead|2|Tunables|Front Kick: Stomp: Ahead|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Ahead
+vr_flat_kick_stomp_radius|2|Tunables|Front Kick: Stomp: Reach|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Reach
+vr_flat_kick_stomp_damage|2|Tunables|Front Kick: Stomp: Damage|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Damage
+vr_flat_kick_stomp_stamina|2|Tunables|Front Kick: Stomp: Stamina|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Stamina
+vr_flat_kick_stomp_foot_up|2|Tunables|Front Kick: Stomp: Foot Height|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Height
+vr_flat_kick_stomp_body|2|Tunables|Front Kick: Stomp: Body Share|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Body Share
 vr_flat_swap_in|2|Tunables|Swap: Meet Time|Advanced Settings > Debug > Tunables > Swap: Meet Time
 vr_flat_swap_out|2|Tunables|Swap: Back Time|Advanced Settings > Debug > Tunables > Swap: Back Time
 vr_flat_swap_gap|2|Tunables|Swap: Hands Apart|Advanced Settings > Debug > Tunables > Swap: Hands Apart
@@ -4948,10 +4956,12 @@ vr_flat_rope_keys|2|Tunables|Rope Keys By Look|Advanced Settings > Debug > Tunab
 vr_flat_rope_climb_pitch|2|Tunables|Rope Climb Pitch|Advanced Settings > Debug > Tunables > Rope Climb Pitch
 vr_flat_rope_retake|2|Tunables|Rope Retake Time|Advanced Settings > Debug > Tunables > Rope Retake Time
 vr_flat_rope_slide_speed|2|Tunables|Rope Slide Speed|Advanced Settings > Debug > Tunables > Rope Slide Speed
-vr_flat_rope_hand_yaw|2|Tunables|Rope Grip: Turn by Side|Advanced Settings > Debug > Tunables > Rope Grip: Turn by Side
-vr_flat_rope_hand_pitch|2|Tunables|Rope Grip: Knuckles Up|Advanced Settings > Debug > Tunables > Rope Grip: Knuckles Up
-vr_flat_rope_hand_roll|2|Tunables|Rope Grip: Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Roll
-vr_flat_rope_climb_step|2|Tunables|Rope Climb Hand Step|Advanced Settings > Debug > Tunables > Rope Climb Hand Step
+vr_flat_rope_hand_gap|2|Tunables|Rope Climb: Hand Gap|Advanced Settings > Debug > Tunables > Rope Climb: Hand Gap
+vr_flat_rope_climb_speed|2|Tunables|Rope Climb: Speed|Advanced Settings > Debug > Tunables > Rope Climb: Speed
+vr_flat_rope_reach_time|2|Tunables|Rope Climb: Reach Time|Advanced Settings > Debug > Tunables > Rope Climb: Reach Time
+vr_flat_rope_wrist_slant|2|Tunables|Rope Grip: Wrist Slant|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Slant
+vr_flat_rope_wrist_yaw|2|Tunables|Rope Grip: Turn to Side|Advanced Settings > Debug > Tunables > Rope Grip: Turn to Side
+vr_flat_rope_wrist_roll|2|Tunables|Rope Grip: Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Roll
 vr_flat_rope_slide_hands_in|2|Tunables|Rope Slide: Hands In|Advanced Settings > Debug > Tunables > Rope Slide: Hands In
 vr_flat_ladder_reach|2|Tunables|Ladder Reach|Advanced Settings > Debug > Tunables > Ladder Reach
 vr_flat_swing_wind_strikes|2|Tunables|Swing Windup Strikes|Advanced Settings > Debug > Tunables > Swing Windup Strikes
@@ -5759,6 +5769,27 @@ vr_armrun_swings|2|Tunables|Pumps to Start|Advanced Settings > Debug > Tunables 
 vr_armrun_grace|2|Tunables|Grace Time|Advanced Settings > Debug > Tunables > Grace Time
 vr_stealth_ambush_hear|2|Tunables|Ambushers Hear Your Shots Within|Advanced Settings > Debug > Tunables > Ambushers Hear Your Shots Within
 vr_stealth_share_fight|2|Tunables|Join an Ally Seen Fighting|Advanced Settings > Debug > Tunables > Join an Ally Seen Fighting
+vr_walljump_window|2|Tunables|Wall Jump Window|Advanced Settings > Debug > Tunables > Wall Jump Window
+vr_walljump_reach|2|Tunables|Wall Jump Reach|Advanced Settings > Debug > Tunables > Wall Jump Reach
+vr_walljump_cooldown|2|Tunables|Wall Jump Cooldown|Advanced Settings > Debug > Tunables > Wall Jump Cooldown
+vr_walljump_max|2|Tunables|Wall Jumps Per Jump|Advanced Settings > Debug > Tunables > Wall Jumps Per Jump
+vr_walljump_same_wall|2|Tunables|Same Wall Angle|Advanced Settings > Debug > Tunables > Same Wall Angle
+vr_walljump_restitution|2|Tunables|Bounce|Advanced Settings > Debug > Tunables > Bounce
+vr_walljump_keep|2|Tunables|Speed Kept|Advanced Settings > Debug > Tunables > Speed Kept
+vr_walljump_min_speed|2|Tunables|Least Speed Out|Advanced Settings > Debug > Tunables > Least Speed Out
+vr_walljump_max_speed|2|Tunables|Most Speed Out|Advanced Settings > Debug > Tunables > Most Speed Out
+vr_walljump_bank|2|Tunables|Bounce Weight|Advanced Settings > Debug > Tunables > Bounce Weight
+vr_walljump_wish|2|Tunables|Move Weight|Advanced Settings > Debug > Tunables > Move Weight
+vr_walljump_look|2|Tunables|View Weight|Advanced Settings > Debug > Tunables > View Weight
+vr_walljump_min_out|2|Tunables|Least Out From Wall|Advanced Settings > Debug > Tunables > Least Out From Wall
+vr_walljump_up|2|Tunables|Lift|Advanced Settings > Debug > Tunables > Lift
+vr_walljump_stamina|2|Tunables|Stamina Cost|Advanced Settings > Debug > Tunables > Stamina Cost
+vr_walljump_grunt|2|Tunables|Grunt Volume|Advanced Settings > Debug > Tunables > Grunt Volume
+vr_walljump_volume|2|Tunables|Kick Sound Volume|Advanced Settings > Debug > Tunables > Kick Sound Volume
+vr_walljump_leg_time|2|Tunables|Leg Kick Time|Advanced Settings > Debug > Tunables > Leg Kick Time
+vr_walljump_leg_out|2|Tunables|Leg Out Share|Advanced Settings > Debug > Tunables > Leg Out Share
+vr_walljump_leg_height|2|Tunables|Foot Height On Wall|Advanced Settings > Debug > Tunables > Foot Height On Wall
+vr_walljump_leg_reach|2|Tunables|Leg Reach|Advanced Settings > Debug > Tunables > Leg Reach
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6251,7 +6282,7 @@ vr_xr_debug|2|Debug - Profiling and Memory|OpenXR Loader Log|Advanced Settings >
 |2|Debug - Reports|Visor: Centre Message|Advanced Settings > Debug > Reports > Visor: Centre Message
 |2|Debug - Reports|Visor: Long Centre Message|Advanced Settings > Debug > Reports > Visor: Long Centre Message
 |2|Debug - Reports|Visor: Fog Up|Advanced Settings > Debug > Reports > Visor: Fog Up
-vr_flat_reload_pose|2|Debug - Reports|Flatscreen: Hold Gun At Hip|Advanced Settings > Debug > Reports > Flatscreen: Hold Gun At Hip
+vr_flatplay_debug|2|Debug - Reports|Flatscreen Play Print|Advanced Settings > Debug > Reports > Flatscreen Play Print
 |2|Debug - Reports|Flatscreen Reload Report|Advanced Settings > Debug > Reports > Flatscreen Reload Report
 |2|Debug - Reports|Flatscreen Attach Report|Advanced Settings > Debug > Reports > Flatscreen Attach Report
 |2|Debug - Reports|Flatscreen Procedural Reload Report|Advanced Settings > Debug > Reports > Flatscreen Procedural Reload Report
@@ -6259,8 +6290,8 @@ vr_flat_reload_pose|2|Debug - Reports|Flatscreen: Hold Gun At Hip|Advanced Setti
 |2|Debug - Reports|Flatscreen Swim Probe|Advanced Settings > Debug > Reports > Flatscreen Swim Probe
 |2|Debug - Reports|Flatscreen Force Grab Report|Advanced Settings > Debug > Reports > Flatscreen Force Grab Report
 |2|Debug - Reports|Flatscreen Force Grab: Press E|Advanced Settings > Debug > Reports > Flatscreen Force Grab: Press E
+vr_flat_reload_debug|2|Debug - Reports|Flatscreen Reload Print|Advanced Settings > Debug > Reports > Flatscreen Reload Print
 vr_flat_attach_debug|2|Debug - Reports|Flatscreen Attach Print|Advanced Settings > Debug > Reports > Flatscreen Attach Print
-vr_flat_flycam_fast|2|Debug - Reports|Fly Camera Shift Speed|Advanced Settings > Debug > Reports > Fly Camera Shift Speed
 vr_flat_proc_reload_debug|2|Debug - Reports|Flatscreen Procedural Reload Print|Advanced Settings > Debug > Reports > Flatscreen Procedural Reload Print
 vr_flat_prl_test_miss|2|Debug - Reports|Procedural Reload: Miss the Port|Advanced Settings > Debug > Reports > Procedural Reload: Miss the Port
 vr_flat_prl_hold|2|Debug - Reports|Procedural Reload: Hold Real Reload at Key|Advanced Settings > Debug > Reports > Procedural Reload: Hold Real Reload at Key
@@ -6268,7 +6299,7 @@ vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced S
 |2|Debug - Reports|Procedural Reload: Pose Print|Advanced Settings > Debug > Reports > Procedural Reload: Pose Print
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced Settings > Debug > Reports > Procedural Reload: Studio vs Game Strip
 |2|Debug - Reports|Reload Studio|Advanced Settings > Debug > Reports > Reload Studio
-vr_flat_reload_debug|2|Debug - Reports|Flatscreen Reload Print|Advanced Settings > Debug > Reports > Flatscreen Reload Print
+vr_imgui_idcheck|2|Debug - Reports|ImGui ID Check|Advanced Settings > Debug > Reports > ImGui ID Check
 vr_flat_prl_lock|2|Debug - Reports|Procedural Reload: Lock Pose|Advanced Settings > Debug > Reports > Procedural Reload: Lock Pose
 |2|Debug - Reports|Procedural Reload: Next Key|Advanced Settings > Debug > Reports > Procedural Reload: Next Key
 |2|Debug - Reports|Procedural Reload: Previous Key|Advanced Settings > Debug > Reports > Procedural Reload: Previous Key
@@ -6281,9 +6312,11 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Aim Test|Advanced Settings > Debug > Reports > Front Kick Aim Test
 |2|Debug - Reports|Front Kick Hit Test|Advanced Settings > Debug > Reports > Front Kick Hit Test
 |2|Debug - Reports|Front Kick Jump Test|Advanced Settings > Debug > Reports > Front Kick Jump Test
+|2|Debug - Reports|Wall Jump Test|Advanced Settings > Debug > Reports > Wall Jump Test
 |2|Debug - Reports|Front Kick Disarm Test|Advanced Settings > Debug > Reports > Front Kick Disarm Test
 |2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
 |2|Debug - Reports|Front Kick Camera Tilt Test|Advanced Settings > Debug > Reports > Front Kick Camera Tilt Test
+|2|Debug - Reports|Front Kick Stomp Test|Advanced Settings > Debug > Reports > Front Kick Stomp Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test
 |2|Debug - Reports|Leg Sweep Report|Advanced Settings > Debug > Reports > Leg Sweep Report
@@ -6292,10 +6325,10 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Weapon Wheel Test|Advanced Settings > Debug > Reports > Weapon Wheel Test
 |2|Debug - Reports|Flat Weapon Wheel Test|Advanced Settings > Debug > Reports > Flat Weapon Wheel Test
 |2|Debug - Reports|Flatscreen Grenade Report|Advanced Settings > Debug > Reports > Flatscreen Grenade Report
-vr_imgui_idcheck|2|Debug - Reports|ImGui ID Check|Advanced Settings > Debug > Reports > ImGui ID Check
-|2|Debug - Reports|Flatscreen Swap Report|Advanced Settings > Debug > Reports > Flatscreen Swap Report
 vr_flat_grenade_debug|2|Debug - Reports|Flatscreen Grenade Print|Advanced Settings > Debug > Reports > Flatscreen Grenade Print
+|2|Debug - Reports|Flatscreen Swap Report|Advanced Settings > Debug > Reports > Flatscreen Swap Report
 vr_flat_swap_debug|2|Debug - Reports|Flatscreen Swap Print|Advanced Settings > Debug > Reports > Flatscreen Swap Print
+vr_flat_reload_pose|2|Debug - Reports|Flatscreen: Hold Gun At Hip|Advanced Settings > Debug > Reports > Flatscreen: Hold Gun At Hip
 vr_handsource_debug|2|Debug - Reports|Print Hand Motion Source|Advanced Settings > Debug > Reports > Print Hand Motion Source
 vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings > Debug > Reports > Force Hands Synthesized
 |2|Debug - Reports|Flatscreen Flick Test|Advanced Settings > Debug > Reports > Flatscreen Flick Test
@@ -6398,7 +6431,7 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Model Lighting|Advanced Settings > Debug > Reports > Model Lighting
 |2|Debug - Reports|Ambient Occlusion|Advanced Settings > Debug > Reports > Ambient Occlusion
 |2|Debug - Reports|AO Bakes on Disk|Advanced Settings > Debug > Reports > AO Bakes on Disk
-vr_flatplay_debug|2|Debug - Reports|Flatscreen Play Print|Advanced Settings > Debug > Reports > Flatscreen Play Print
+vr_ao_cache|2|Debug - Reports|Keep AO Bakes on Disk|Advanced Settings > Debug > Reports > Keep AO Bakes on Disk
 |2|Debug - Reports|Lying Roll|Advanced Settings > Debug > Reports > Lying Roll
 |2|Debug - Reports|Lying Roll: Watch|Advanced Settings > Debug > Reports > Lying Roll: Watch
 |2|Debug - Reports|Hand Rig|Advanced Settings > Debug > Reports > Hand Rig
@@ -6489,8 +6522,8 @@ vr_net_voice_bytes|2|Debug - Reports|Network: Voice Budget|Advanced Settings > D
 |2|Debug - Reports|Microphones|Advanced Settings > Debug > Reports > Microphones
 |2|Debug - Reports|Check Voice Sound Quality|Advanced Settings > Debug > Reports > Check Voice Sound Quality
 |2|Debug - Reports|Check Microphone Picker and Test|Advanced Settings > Debug > Reports > Check Microphone Picker and Test
-vr_debug_impacts|2|Debug - Reports|Print Impact Effects|Advanced Settings > Debug > Reports > Print Impact Effects
 vr_debug_mic_level|2|Debug - Reports|Show Microphone Level|Advanced Settings > Debug > Reports > Show Microphone Level
+vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > Debug > Reports > Fake Microphone Level
 |2|Debug - Reports|Check Blowing on Smoke|Advanced Settings > Debug > Reports > Check Blowing on Smoke
 |2|Debug - Reports|Save Note Context|Advanced Settings > Debug > Reports > Save Note Context
 |2|Debug - Reports|Note Replay Cost|Advanced Settings > Debug > Reports > Note Replay Cost
@@ -6516,14 +6549,14 @@ vr_worldui_cull|2|Debug - Reports|World Panels Culled Out of View|Advanced Setti
 |2|Debug - Reports|Open Another Menu Panel|Advanced Settings > Debug > Reports > Open Another Menu Panel
 |2|Debug - Reports|Menu Rows by Mode|Advanced Settings > Debug > Reports > Menu Rows by Mode
 |2|Debug - Reports|Menu Rows|Advanced Settings > Debug > Reports > Menu Rows
-vr_ao_cache|2|Debug - Reports|Keep AO Bakes on Disk|Advanced Settings > Debug > Reports > Keep AO Bakes on Disk
+vr_menu_link_dryrun|2|Debug - Reports|Menu Links: Print, Do Not Open|Advanced Settings > Debug > Reports > Menu Links: Print, Do Not Open
 |2|Debug - Reports|Check for Updates Now|Advanced Settings > Debug > Reports > Check for Updates Now
 |2|Debug - Reports|Update Check: Status|Advanced Settings > Debug > Reports > Update Check: Status
 |2|Debug - Reports|OBS: Status|Advanced Settings > Debug > Reports > OBS: Status
-vr_menu_link_dryrun|2|Debug - Reports|Menu Links: Print, Do Not Open|Advanced Settings > Debug > Reports > Menu Links: Print, Do Not Open
+vr_obs_process_check|2|Debug - Reports|OBS: Process Check|Advanced Settings > Debug > Reports > OBS: Process Check
 |2|Debug - Reports|Discord: Status|Advanced Settings > Debug > Reports > Discord: Status
 |2|Debug - Reports|Discord: Self-Test|Advanced Settings > Debug > Reports > Discord: Self-Test
-vr_obsrec_messages|2|Debug - Reports|Recording Mode While Recording|Advanced Settings > Debug > Reports > Recording Mode While Recording
+vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advanced Settings > Debug > Reports > Clean Recording: Act As If OBS Records
 |2|Debug - Reports|Main Menu Lettering|Advanced Settings > Debug > Reports > Main Menu Lettering
 |2|Debug - Reports|Reset This Page|Advanced Settings > Debug > Reports > Reset This Page
 @page|2|Debug - Tools||Advanced Settings > Debug > Tools
@@ -6581,22 +6614,22 @@ vr_obsrec_messages|2|Debug - Reports|Recording Mode While Recording|Advanced Set
 |2|Debug - Tools|Heavy Handling Test|Advanced Settings > Debug > Tools > Heavy Handling Test
 |2|Debug - Tools|Heavy Wobble Test|Advanced Settings > Debug > Tools > Heavy Wobble Test
 vr_ghost_hands|2|Debug - Tools|Ghost Hands (test aid)|Advanced Settings > Debug > Tools > Ghost Hands (test aid)
-vr_obs_process_check|2|Debug - Tools|OBS: Process Check|Advanced Settings > Debug > Tools > OBS: Process Check
+vr_ghost_hands_test_offset|2|Debug - Tools|Ghost Hands Test Offset|Advanced Settings > Debug > Tools > Ghost Hands Test Offset
 |2|Debug - Tools|Map Index Stats|Advanced Settings > Debug > Tools > Map Index Stats
 |2|Debug - Tools|List Maps (newest first)|Advanced Settings > Debug > Tools > List Maps (newest first)
 |2|Debug - Tools|List Large Maps|Advanced Settings > Debug > Tools > List Large Maps
 |2|Debug - Tools|Fetch the Map Index|Advanced Settings > Debug > Tools > Fetch the Map Index
-vr_maps_slipseer_delay|2|Debug - Tools|Slipseer Page Spacing|Advanced Settings > Debug > Tools > Slipseer Page Spacing
 vr_maps_allow_progs|2|Debug - Tools|Include Packages with progs.dat|Advanced Settings > Debug > Tools > Include Packages with progs.dat
-vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > Debug > Tools > Allow Local Map Hosts
+vr_maps_cache_mb|2|Debug - Tools|Download Cache Size|Advanced Settings > Debug > Tools > Download Cache Size
 vr_maps_max_download_mb|2|Debug - Tools|Largest Download|Advanced Settings > Debug > Tools > Largest Download
+vr_maps_debug_free_mb|2|Debug - Tools|Pretend Free Disk Space|Advanced Settings > Debug > Tools > Pretend Free Disk Space
 |2|Debug - Tools|Download Cache Usage|Advanced Settings > Debug > Tools > Download Cache Usage
 |2|Debug - Tools|Map Browser Costs|Advanced Settings > Debug > Tools > Map Browser Costs
 |2|Debug - Tools|Clear Search's Recent List|Advanced Settings > Debug > Tools > Clear Search's Recent List
 |2|Debug - Tools|Slipseer Status|Advanced Settings > Debug > Tools > Slipseer Status
-vr_ghost_hands_test_offset|2|Debug - Tools|Ghost Hands Test Offset|Advanced Settings > Debug > Tools > Ghost Hands Test Offset
 vr_maps_slipseer|2|Debug - Tools|Slipseer Maps|Advanced Settings > Debug > Tools > Slipseer Maps
-vr_maps_cache_mb|2|Debug - Tools|Download Cache Size|Advanced Settings > Debug > Tools > Download Cache Size
+vr_maps_slipseer_delay|2|Debug - Tools|Slipseer Page Spacing|Advanced Settings > Debug > Tools > Slipseer Page Spacing
+vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > Debug > Tools > Allow Local Map Hosts
 |2|Debug - Tools|Pick the First Map|Advanced Settings > Debug > Tools > Pick the First Map
 |2|Debug - Tools|Search Flash Test|Advanced Settings > Debug > Tools > Search Flash Test
 |2|Debug - Tools|Preset Row Cycle Test|Advanced Settings > Debug > Tools > Preset Row Cycle Test
@@ -6632,7 +6665,7 @@ vr_maps_cache_mb|2|Debug - Tools|Download Cache Size|Advanced Settings > Debug >
 |2|Debug - Tools|Blood Streams on Monster Ahead|Advanced Settings > Debug > Tools > Blood Streams on Monster Ahead
 |2|Debug - Tools|Knock Teeth Out|Advanced Settings > Debug > Tools > Knock Teeth Out
 |2|Debug - Tools|Decal Stress: Splatters|Advanced Settings > Debug > Tools > Decal Stress: Splatters
-vr_maps_debug_free_mb|2|Debug - Tools|Pretend Free Disk Space|Advanced Settings > Debug > Tools > Pretend Free Disk Space
+vr_permdecal_show|2|Debug - Tools|Show Permanent Decal Pages|Advanced Settings > Debug > Tools > Show Permanent Decal Pages
 |2|Debug - Tools|Decal Stress: Pools|Advanced Settings > Debug > Tools > Decal Stress: Pools
 |2|Debug - Tools|Decal Stress: Wall|Advanced Settings > Debug > Tools > Decal Stress: Wall
 |2|Debug - Tools|Decal Stress: Runs|Advanced Settings > Debug > Tools > Decal Stress: Runs
@@ -6673,7 +6706,7 @@ vr_maps_debug_free_mb|2|Debug - Tools|Pretend Free Disk Space|Advanced Settings 
 |2|Debug - Tools|Test Message|Advanced Settings > Debug > Tools > Test Message
 |2|Debug - Tools|Test Console Line|Advanced Settings > Debug > Tools > Test Console Line
 |2|Debug - Tools|Notify Lines Info|Advanced Settings > Debug > Tools > Notify Lines Info
-vr_permdecal_show|2|Debug - Tools|Show Permanent Decal Pages|Advanced Settings > Debug > Tools > Show Permanent Decal Pages
+vr_gadget_test_state|2|Debug - Tools|Gadget Screen Readings|Advanced Settings > Debug > Tools > Gadget Screen Readings
 |2|Debug - Tools|Eject a Casing|Advanced Settings > Debug > Tools > Eject a Casing
 |2|Debug - Tools|Lightning Shock|Advanced Settings > Debug > Tools > Lightning Shock
 |2|Debug - Tools|Lightning Strikes You|Advanced Settings > Debug > Tools > Lightning Strikes You
@@ -6696,14 +6729,14 @@ vr_permdecal_show|2|Debug - Tools|Show Permanent Decal Pages|Advanced Settings >
 |2|Debug - Tools|Mjolnir's Lightning|Advanced Settings > Debug > Tools > Mjolnir's Lightning
 |2|Debug - Tools|Run the Calibration Here|Advanced Settings > Debug > Tools > Run the Calibration Here
 |2|Debug - Tools|Skip the Calibration Step|Advanced Settings > Debug > Tools > Skip the Calibration Step
-vr_gadget_test_state|2|Debug - Tools|Gadget Screen Readings|Advanced Settings > Debug > Tools > Gadget Screen Readings
-|2|Debug - Tools|A Toolgun in Your Hand|Advanced Settings > Debug > Tools > A Toolgun in Your Hand
 vr_setup_debug|2|Debug - Tools|Calibration Trace|Advanced Settings > Debug > Tools > Calibration Trace
+|2|Debug - Tools|A Toolgun in Your Hand|Advanced Settings > Debug > Tools > A Toolgun in Your Hand
+vr_debug_spawn_toolgun|2|Debug - Tools|Spawn With a Toolgun|Advanced Settings > Debug > Tools > Spawn With a Toolgun
 |2|Debug - Tools|Toolgun Spawn Catalog|Advanced Settings > Debug > Tools > Toolgun Spawn Catalog
 |2|Debug - Tools|Armed Humanoid Lists|Advanced Settings > Debug > Tools > Armed Humanoid Lists
-vr_debug_spawn_toolgun|2|Debug - Tools|Spawn With a Toolgun|Advanced Settings > Debug > Tools > Spawn With a Toolgun
-|2|Debug - Tools|Trace the Chosen Spawn|Advanced Settings > Debug > Tools > Trace the Chosen Spawn
 vr_toolgun_armed_tiles|2|Debug - Tools|Armed Tiles on the Spawn Grid|Advanced Settings > Debug > Tools > Armed Tiles on the Spawn Grid
+|2|Debug - Tools|Trace the Chosen Spawn|Advanced Settings > Debug > Tools > Trace the Chosen Spawn
+vr_toolgun_permanent_load|2|Debug - Tools|Load Permanent Entities|Advanced Settings > Debug > Tools > Load Permanent Entities
 |2|Debug - Tools|List Permanent Entities|Advanced Settings > Debug > Tools > List Permanent Entities
 |2|Debug - Tools|Test Permanent Entities|Advanced Settings > Debug > Tools > Test Permanent Entities
 |2|Debug - Tools|Test Permanent Entities at Load|Advanced Settings > Debug > Tools > Test Permanent Entities at Load
@@ -6720,31 +6753,31 @@ vr_toolgun_armed_tiles|2|Debug - Tools|Armed Tiles on the Spawn Grid|Advanced Se
 |2|Debug - Tools|Undo the Last Brush Edit|Advanced Settings > Debug > Tools > Undo the Last Brush Edit
 |2|Debug - Tools|Save This Map's Brushes|Advanced Settings > Debug > Tools > Save This Map's Brushes
 |2|Debug - Tools|Load This Map's Brushes|Advanced Settings > Debug > Tools > Load This Map's Brushes
-vr_toolgun_permanent_load|2|Debug - Tools|Load Permanent Entities|Advanced Settings > Debug > Tools > Load Permanent Entities
 vr_brush_autoload|2|Debug - Tools|Load Brushes with the Map|Advanced Settings > Debug > Tools > Load Brushes with the Map
+vr_brush_bake|2|Debug - Tools|Bake the Brushes' Light|Advanced Settings > Debug > Tools > Bake the Brushes' Light
 |2|Debug - Tools|Bake Every Brush Again|Advanced Settings > Debug > Tools > Bake Every Brush Again
 |2|Debug - Tools|Bake a Map Copy with Its Brushes|Advanced Settings > Debug > Tools > Bake a Map Copy with Its Brushes
 |2|Debug - Tools|The Lights the Bake Sees|Advanced Settings > Debug > Tools > The Lights the Bake Sees
 |2|Debug - Tools|List the Boxes|Advanced Settings > Debug > Tools > List the Boxes
 |2|Debug - Tools|Remove Every Box|Advanced Settings > Debug > Tools > Remove Every Box
 |2|Debug - Tools|Brush Tool Status|Advanced Settings > Debug > Tools > Brush Tool Status
-vr_brush_bake|2|Debug - Tools|Bake the Brushes' Light|Advanced Settings > Debug > Tools > Bake the Brushes' Light
+vr_brush_shade|2|Debug - Tools|Shade the Boxes' Faces|Advanced Settings > Debug > Tools > Shade the Boxes' Faces
 |2|Debug - Tools|Reset This Page|Advanced Settings > Debug > Tools > Reset This Page
 @page|2|Debug - Tests||Advanced Settings > Debug > Tests
 |2|Debug - Tests|Loot Beams: Lay Out Loot|Advanced Settings > Debug > Tests > Loot Beams: Lay Out Loot
 |2|Debug - Tests|Loot Beams: Empty Every Other Weapon|Advanced Settings > Debug > Tests > Loot Beams: Empty Every Other Weapon
 |2|Debug - Tests|Loot Beams: Report|Advanced Settings > Debug > Tests > Loot Beams: Report
-vr_mg3_aggro_groups|2|Debug - Tests|Aggro Groups|Advanced Settings > Debug > Tests > Aggro Groups
 vr_lootbeam_debug|2|Debug - Tests|Loot Beams: Debug Lines|Advanced Settings > Debug > Tests > Loot Beams: Debug Lines
 vr_debug_stick|2|Debug - Tests|Stick: Show Speed|Advanced Settings > Debug > Tests > Stick: Show Speed
+vr_display_clock|2|Debug - Tests|Game Time From the Display Clock|Advanced Settings > Debug > Tests > Game Time From the Display Clock
 |2|Debug - Tests|Stick: Curve Table|Advanced Settings > Debug > Tests > Stick: Curve Table
 |2|Debug - Tests|Stick: Run Steadiness|Advanced Settings > Debug > Tests > Stick: Run Steadiness
 |2|Debug - Tests|Stick: Arm-Swing Sprint|Advanced Settings > Debug > Tests > Stick: Arm-Swing Sprint
 |2|Debug - Tests|Noclip: Flies Where You Look|Advanced Settings > Debug > Tests > Noclip: Flies Where You Look
 |2|Debug - Tests|Teleport: Smooth + Teleport|Advanced Settings > Debug > Tests > Teleport: Smooth + Teleport
 |2|Debug - Tests|Doom: Info|Advanced Settings > Debug > Tests > Doom: Info
-vr_display_clock|2|Debug - Tests|Game Time From the Display Clock|Advanced Settings > Debug > Tests > Game Time From the Display Clock
 vr_debug_touch|2|Debug - Tests|Doom: Show Touches|Advanced Settings > Debug > Tests > Doom: Show Touches
+vr_debug_doom|2|Debug - Tests|Doom: Debug|Advanced Settings > Debug > Tests > Doom: Debug
 |2|Debug - Tests|Doom: Restart|Advanced Settings > Debug > Tests > Doom: Restart
 |2|Debug - Tests|Arcane Dimensions: Play (Developer)|Advanced Settings > Debug > Tests > Arcane Dimensions: Play (Developer)
 |2|Debug - Tests|Quoth: Play (Developer)|Advanced Settings > Debug > Tests > Quoth: Play (Developer)
@@ -6769,7 +6802,7 @@ vr_debug_touch|2|Debug - Tests|Doom: Show Touches|Advanced Settings > Debug > Te
 |2|Debug - Tests|Arcane Dimensions and Dwell: Write Made Weapon Models|Advanced Settings > Debug > Tests > Arcane Dimensions and Dwell: Write Made Weapon Models
 |2|Debug - Tests|Arcane Dimensions: Widowmaker Tube Test|Advanced Settings > Debug > Tests > Arcane Dimensions: Widowmaker Tube Test
 |2|Debug - Tests|Arcane Dimensions: Widowmaker Barrels Info|Advanced Settings > Debug > Tests > Arcane Dimensions: Widowmaker Barrels Info
-vr_debug_doom|2|Debug - Tests|Doom: Debug|Advanced Settings > Debug > Tests > Doom: Debug
+vr_ad_widowmaker_spin_at|2|Debug - Tests|Arcane Dimensions: Widowmaker Barrels Held At|Advanced Settings > Debug > Tests > Arcane Dimensions: Widowmaker Barrels Held At
 |2|Debug - Tests|Arcane Dimensions: Shadow Axe Rules Test|Advanced Settings > Debug > Tests > Arcane Dimensions: Shadow Axe Rules Test
 |2|Debug - Tests|Arcane Dimensions: Health Vials Test|Advanced Settings > Debug > Tests > Arcane Dimensions: Health Vials Test
 |2|Debug - Tests|Arcane Dimensions: Artifacts Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions: Artifacts Ahead
@@ -6780,8 +6813,8 @@ vr_debug_doom|2|Debug - Tests|Doom: Debug|Advanced Settings > Debug > Tests > Do
 |2|Debug - Tests|Whole-Map Monsters: Wake All|Advanced Settings > Debug > Tests > Whole-Map Monsters: Wake All
 |2|Debug - Tests|Whole-Map Monsters: Kill All|Advanced Settings > Debug > Tests > Whole-Map Monsters: Kill All
 |2|Debug - Tests|Hit Probe: Nearest Monster|Advanced Settings > Debug > Tests > Hit Probe: Nearest Monster
-vr_ad_widowmaker_spin_at|2|Debug - Tests|Arcane Dimensions: Widowmaker Barrels Held At|Advanced Settings > Debug > Tests > Arcane Dimensions: Widowmaker Barrels Held At
 vr_test_pile_count|2|Debug - Tests|Pile Size|Advanced Settings > Debug > Tests > Pile Size
+vr_test_pile_crates|2|Debug - Tests|Crates in the Wall|Advanced Settings > Debug > Tests > Crates in the Wall
 |2|Debug - Tests|Pile of Rocks|Advanced Settings > Debug > Tests > Pile of Rocks
 |2|Debug - Tests|Pile of Bricks|Advanced Settings > Debug > Tests > Pile of Bricks
 |2|Debug - Tests|Wall of Crates|Advanced Settings > Debug > Tests > Wall of Crates
@@ -6801,12 +6834,12 @@ vr_test_pile_count|2|Debug - Tests|Pile Size|Advanced Settings > Debug > Tests >
 |2|Debug - Tests|A 22 kHz Sound Behind You|Advanced Settings > Debug > Tests > A 22 kHz Sound Behind You
 |2|Debug - Tests|A 22 kHz Sound Ahead|Advanced Settings > Debug > Tests > A 22 kHz Sound Ahead
 vr_test_spawn|2|Debug - Tests|Thing|Advanced Settings > Debug > Tests > Thing
-vr_test_pile_crates|2|Debug - Tests|Crates in the Wall|Advanced Settings > Debug > Tests > Crates in the Wall
 vr_test_spawn_dist|2|Debug - Tests|Distance|Advanced Settings > Debug > Tests > Distance
 vr_test_spawn_facing|2|Debug - Tests|Facing|Advanced Settings > Debug > Tests > Facing
 vr_test_spawn_hold|2|Debug - Tests|Into the Main Hand|Advanced Settings > Debug > Tests > Into the Main Hand
 vr_test_spawn_dead|2|Debug - Tests|As a Corpse|Advanced Settings > Debug > Tests > As a Corpse
 vr_test_spawn_yaw|2|Debug - Tests|Box Turned|Advanced Settings > Debug > Tests > Box Turned
+vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests > Box Tilted
 |2|Debug - Tests|Put It There|Advanced Settings > Debug > Tests > Put It There
 |2|Debug - Tests|Armour on Armed Grunts|Advanced Settings > Debug > Tests > Armour on Armed Grunts
 |2|Debug - Tests|Armour on Beasts|Advanced Settings > Debug > Tests > Armour on Beasts
@@ -6939,7 +6972,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Check the Parry Pose|Advanced Settings > Debug > Tests > Check the Parry Pose
 |2|Debug - Tests|Dragon Parry Sequence|Advanced Settings > Debug > Tests > Dragon Parry Sequence
 |2|Debug - Tests|A Melee Blow Now|Advanced Settings > Debug > Tests > A Melee Blow Now
-vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests > Box Tilted
+vr_kdtrig_debug|2|Debug - Tests|Show Ragdoll Triggers|Advanced Settings > Debug > Tests > Show Ragdoll Triggers
 |2|Debug - Tests|Shotgun the Nearest|Advanced Settings > Debug > Tests > Shotgun the Nearest
 |2|Debug - Tests|Super Shotgun the Nearest|Advanced Settings > Debug > Tests > Super Shotgun the Nearest
 |2|Debug - Tests|Punch the Nearest|Advanced Settings > Debug > Tests > Punch the Nearest
@@ -6948,16 +6981,16 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests 
 |2|Debug - Tests|Knock Down the Nearest|Advanced Settings > Debug > Tests > Knock Down the Nearest
 |2|Debug - Tests|Shoulder Charge the Nearest|Advanced Settings > Debug > Tests > Shoulder Charge the Nearest
 |2|Debug - Tests|Fling the Nearest Body|Advanced Settings > Debug > Tests > Fling the Nearest Body
-vr_kdtrig_debug|2|Debug - Tests|Show Ragdoll Triggers|Advanced Settings > Debug > Tests > Show Ragdoll Triggers
+vr_kdtrig_test_speed|2|Debug - Tests|Test Throw Speed|Advanced Settings > Debug > Tests > Test Throw Speed
 |2|Debug - Tests|Throw Trials|Advanced Settings > Debug > Tests > Throw Trials
 |2|Debug - Tests|Spawn a Test Monster Ahead|Advanced Settings > Debug > Tests > Spawn a Test Monster Ahead
 vr_struggle_debug|2|Debug - Tests|Show Struggle|Advanced Settings > Debug > Tests > Show Struggle
 |2|Debug - Tests|Struggle Status|Advanced Settings > Debug > Tests > Struggle Status
-vr_kdtrig_test_speed|2|Debug - Tests|Test Throw Speed|Advanced Settings > Debug > Tests > Test Throw Speed
+vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings > Debug > Tests > Every Downed One Struggles
 |2|Debug - Tests|Nearest Body Contact|Advanced Settings > Debug > Tests > Nearest Body Contact
 |2|Debug - Tests|Closest Melee Approach|Advanced Settings > Debug > Tests > Closest Melee Approach
 |2|Debug - Tests|Clear Melee Approach Log|Advanced Settings > Debug > Tests > Clear Melee Approach Log
-vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings > Debug > Tests > Every Downed One Struggles
+vr_enemy_melee_arc_debug|2|Debug - Tests|Log Melee Arc|Advanced Settings > Debug > Tests > Log Melee Arc
 vr_enemy_melee_arc_show|2|Debug - Tests|Show Melee Arcs|Advanced Settings > Debug > Tests > Show Melee Arcs
 |2|Debug - Tests|Melee Arcs Drawn|Advanced Settings > Debug > Tests > Melee Arcs Drawn
 |2|Debug - Tests|Test: Shot Origins (Muzzles)|Advanced Settings > Debug > Tests > Test: Shot Origins (Muzzles)
@@ -6973,15 +7006,15 @@ vr_enemy_melee_arc_show|2|Debug - Tests|Show Melee Arcs|Advanced Settings > Debu
 |2|Debug - Tests|Melee Arc: Nearest Faces You|Advanced Settings > Debug > Tests > Melee Arc: Nearest Faces You
 |2|Debug - Tests|Melee Arc: Nearest Faces Away|Advanced Settings > Debug > Tests > Melee Arc: Nearest Faces Away
 |2|Debug - Tests|Melee Arc: You Step Aside|Advanced Settings > Debug > Tests > Melee Arc: You Step Aside
-vr_enemy_melee_arc_debug|2|Debug - Tests|Log Melee Arc|Advanced Settings > Debug > Tests > Log Melee Arc
+vr_enemy_aim_debug|2|Debug - Tests|Log Aim Cone|Advanced Settings > Debug > Tests > Log Aim Cone
 vr_enemy_aim_show|2|Debug - Tests|Show Aim Cones|Advanced Settings > Debug > Tests > Show Aim Cones
 |2|Debug - Tests|Aim Cone: You 60 Deg Off|Advanced Settings > Debug > Tests > Aim Cone: You 60 Deg Off
 |2|Debug - Tests|Who Is Held?|Advanced Settings > Debug > Tests > Who Is Held?
 |2|Debug - Tests|A Grunt Within Reach|Advanced Settings > Debug > Tests > A Grunt Within Reach
 |2|Debug - Tests|Walk the Nearest Away|Advanced Settings > Debug > Tests > Walk the Nearest Away
-vr_enemy_aim_debug|2|Debug - Tests|Log Aim Cone|Advanced Settings > Debug > Tests > Log Aim Cone
-|2|Debug - Tests|Leg Sweep Table|Advanced Settings > Debug > Tests > Leg Sweep Table
 vr_legsweep_debug|2|Debug - Tests|Log Leg Sweeps|Advanced Settings > Debug > Tests > Log Leg Sweeps
+|2|Debug - Tests|Leg Sweep Table|Advanced Settings > Debug > Tests > Leg Sweep Table
+vr_foegrab_debug|2|Debug - Tests|Log Holds|Advanced Settings > Debug > Tests > Log Holds
 vr_foegrab_necksnap_debug|2|Debug - Tests|Neck Snap Diagnostic|Advanced Settings > Debug > Tests > Neck Snap Diagnostic
 vr_foegrab_lift_debug|2|Debug - Tests|Lift Diagnostic|Advanced Settings > Debug > Tests > Lift Diagnostic
 vr_foegrab_leggrab_debug|2|Debug - Tests|Leg Grab Diagnostic|Advanced Settings > Debug > Tests > Leg Grab Diagnostic
@@ -7027,7 +7060,7 @@ vr_foegrab_throw_debug|2|Debug - Tests|Judo Throw Diagnostic|Advanced Settings >
 |2|Debug - Tests|Report the Chainsaws|Advanced Settings > Debug > Tests > Report the Chainsaws
 |2|Debug - Tests|Chainsaw Fit|Advanced Settings > Debug > Tests > Chainsaw Fit
 |2|Debug - Tests|List Your Weapons|Advanced Settings > Debug > Tests > List Your Weapons
-vr_foegrab_debug|2|Debug - Tests|Log Holds|Advanced Settings > Debug > Tests > Log Holds
+vr_test_weaponinst_slot|2|Debug - Tests|Holster|Advanced Settings > Debug > Tests > Holster
 |2|Debug - Tests|Holster the Main Hand's|Advanced Settings > Debug > Tests > Holster the Main Hand's
 |2|Debug - Tests|Draw into the Main Hand|Advanced Settings > Debug > Tests > Draw into the Main Hand
 |2|Debug - Tests|Drop the Main Hand's|Advanced Settings > Debug > Tests > Drop the Main Hand's
@@ -7055,25 +7088,25 @@ vr_foegrab_debug|2|Debug - Tests|Log Holds|Advanced Settings > Debug > Tests > L
 |2|Debug - Tests|Report the Loose Rounds|Advanced Settings > Debug > Tests > Report the Loose Rounds
 |2|Debug - Tests|Put the Off Hand's Gun Down|Advanced Settings > Debug > Tests > Put the Off Hand's Gun Down
 |2|Debug - Tests|Report the Lying Guns|Advanced Settings > Debug > Tests > Report the Lying Guns
-vr_test_weaponinst_slot|2|Debug - Tests|Holster|Advanced Settings > Debug > Tests > Holster
+vr_reload_debug|2|Debug - Tests|Reload Prints|Advanced Settings > Debug > Tests > Reload Prints
 vr_reload_show_ports|2|Debug - Tests|Show Load Points|Advanced Settings > Debug > Tests > Show Load Points
 |2|Debug - Tests|Pouch Magazines Report|Advanced Settings > Debug > Tests > Pouch Magazines Report
 vr_show_grenade_pouch|2|Debug - Tests|Show the Pouches' Reach|Advanced Settings > Debug > Tests > Show the Pouches' Reach
 |2|Debug - Tests|Pouch Layout Check|Advanced Settings > Debug > Tests > Pouch Layout Check
-vr_reload_debug|2|Debug - Tests|Reload Prints|Advanced Settings > Debug > Tests > Reload Prints
+vr_ammo_pouch_wobble_test|2|Debug - Tests|Shake the Ammo Pouch|Advanced Settings > Debug > Tests > Shake the Ammo Pouch
 |2|Debug - Tests|The Tutorial|Advanced Settings > Debug > Tests > The Tutorial
 |2|Debug - Tests|First Start Again|Advanced Settings > Debug > Tests > First Start Again
-vr_ammo_pouch_wobble_test|2|Debug - Tests|Shake the Ammo Pouch|Advanced Settings > Debug > Tests > Shake the Ammo Pouch
+vr_tutorial_goto|2|Debug - Tests|Go to a Lesson|Advanced Settings > Debug > Tests > Go to a Lesson
 |2|Debug - Tests|Lesson 13: Shooters And Pit|Advanced Settings > Debug > Tests > Lesson 13: Shooters And Pit
 |2|Debug - Tests|The Trailer Scene|Advanced Settings > Debug > Tests > The Trailer Scene
 |2|Debug - Tests|Reset Trailer Scene|Advanced Settings > Debug > Tests > Reset Trailer Scene
-vr_tutorial_goto|2|Debug - Tests|Go to a Lesson|Advanced Settings > Debug > Tests > Go to a Lesson
+vr_trailer_log|2|Debug - Tests|Trailer Scene Log|Advanced Settings > Debug > Tests > Trailer Scene Log
 |2|Debug - Tests|Climbing Test Map|Advanced Settings > Debug > Tests > Climbing Test Map
 |2|Debug - Tests|To the Jump Wall|Advanced Settings > Debug > Tests > To the Jump Wall
 |2|Debug - Tests|A Large Crate Ahead|Advanced Settings > Debug > Tests > A Large Crate Ahead
 |2|Debug - Tests|Two Large Crates Stacked Ahead|Advanced Settings > Debug > Tests > Two Large Crates Stacked Ahead
 |2|Debug - Tests|A Large Crate on Its Side Ahead|Advanced Settings > Debug > Tests > A Large Crate on Its Side Ahead
-vr_trailer_log|2|Debug - Tests|Trailer Scene Log|Advanced Settings > Debug > Tests > Trailer Scene Log
+vr_climb_prop_mass|2|Debug - Tests|Props Hold Like the Level From|Advanced Settings > Debug > Tests > Props Hold Like the Level From
 |2|Debug - Tests|Every Weapon Pickup Ahead|Advanced Settings > Debug > Tests > Every Weapon Pickup Ahead
 |2|Debug - Tests|Next Pair Before You|Advanced Settings > Debug > Tests > Next Pair Before You
 |2|Debug - Tests|Every Enemy Weapon Dropped Ahead|Advanced Settings > Debug > Tests > Every Enemy Weapon Dropped Ahead
@@ -7098,7 +7131,7 @@ vr_trailer_log|2|Debug - Tests|Trailer Scene Log|Advanced Settings > Debug > Tes
 |2|Debug - Tests|Nail Speed and Size Test|Advanced Settings > Debug > Tests > Nail Speed and Size Test
 |2|Debug - Tests|Nails at a Dropped Backpack|Advanced Settings > Debug > Tests > Nails at a Dropped Backpack
 |2|Debug - Tests|Nail Wounds Test|Advanced Settings > Debug > Tests > Nail Wounds Test
-vr_climb_prop_mass|2|Debug - Tests|Props Hold Like the Level From|Advanced Settings > Debug > Tests > Props Hold Like the Level From
+vr_nailslide_debug|2|Debug - Tests|Slide: Print|Advanced Settings > Debug > Tests > Slide: Print
 |2|Debug - Tests|Haste on Every Gun Test|Advanced Settings > Debug > Tests > Haste on Every Gun Test
 |2|Debug - Tests|Nail Pistol Lava Nails Test|Advanced Settings > Debug > Tests > Nail Pistol Lava Nails Test
 |2|Debug - Tests|Nail Pistol Aim Test|Advanced Settings > Debug > Tests > Nail Pistol Aim Test
@@ -7134,37 +7167,37 @@ vr_climb_prop_mass|2|Debug - Tests|Props Hold Like the Level From|Advanced Setti
 |2|Debug - Tests|Impact Where You Look: Bullet|Advanced Settings > Debug > Tests > Impact Where You Look: Bullet
 |2|Debug - Tests|Impact Sounds: Six Pellets Spread|Advanced Settings > Debug > Tests > Impact Sounds: Six Pellets Spread
 |2|Debug - Tests|Impact Where You Look: Bolt Haze|Advanced Settings > Debug > Tests > Impact Where You Look: Bolt Haze
-vr_nailslide_debug|2|Debug - Tests|Slide: Print|Advanced Settings > Debug > Tests > Slide: Print
+vr_debug_impacts|2|Debug - Tests|Print Impact Effects|Advanced Settings > Debug > Tests > Print Impact Effects
 |2|Debug - Tests|Every Hit Ladder on Every Material|Advanced Settings > Debug > Tests > Every Hit Ladder on Every Material
-vr_test_mic_level|2|Debug - Tests|Fake Microphone Level|Advanced Settings > Debug > Tests > Fake Microphone Level
+vr_debug_gunfx|2|Debug - Tests|Print Gunfire Particles|Advanced Settings > Debug > Tests > Print Gunfire Particles
 |2|Debug - Tests|Per-Weapon Recoil Test|Advanced Settings > Debug > Tests > Per-Weapon Recoil Test
 |2|Debug - Tests|Print Two-Handed Recoil|Advanced Settings > Debug > Tests > Print Two-Handed Recoil
 |2|Debug - Tests|Gunfire Sound and Punch Test|Advanced Settings > Debug > Tests > Gunfire Sound and Punch Test
-vr_debug_gunfx|2|Debug - Tests|Print Gunfire Particles|Advanced Settings > Debug > Tests > Print Gunfire Particles
 vr_debug_gunsfx|2|Debug - Tests|Print Gunfire Layers and Punches|Advanced Settings > Debug > Tests > Print Gunfire Layers and Punches
 vr_debug_weaponfx|2|Debug - Tests|Print Weapon Effects|Advanced Settings > Debug > Tests > Print Weapon Effects
-vr_debug_draw_blend|2|Debug - Tests|Print the Weapon Blends|Advanced Settings > Debug > Tests > Print the Weapon Blends
-vr_blender_link|2|Debug - Tests|Hear Blender's Show in Game|Advanced Settings > Debug > Tests > Hear Blender's Show in Game
+vr_autopump_hold|2|Debug - Tests|Hold the Auto Pump|Advanced Settings > Debug > Tests > Hold the Auto Pump
+vr_debug_weapon_frame|2|Debug - Tests|Hold the Weapon Frame|Advanced Settings > Debug > Tests > Hold the Weapon Frame
+vr_model_watch|2|Debug - Tests|Read Models Again When Saved|Advanced Settings > Debug > Tests > Read Models Again When Saved
 |2|Debug - Tests|Model Watch Status|Advanced Settings > Debug > Tests > Model Watch Status
 |2|Debug - Tests|Edit in Blender|Advanced Settings > Debug > Tests > Edit in Blender
 |2|Debug - Tests|Edit Looked-At Model in Blender|Advanced Settings > Debug > Tests > Edit Looked-At Model in Blender
 |2|Debug - Tests|Edit Skin in Paint Program|Advanced Settings > Debug > Tests > Edit Skin in Paint Program
 |2|Debug - Tests|Edit Looked-At Model's Skin|Advanced Settings > Debug > Tests > Edit Looked-At Model's Skin
-vr_debug_weapon_frame|2|Debug - Tests|Hold the Weapon Frame|Advanced Settings > Debug > Tests > Hold the Weapon Frame
+vr_blender_link|2|Debug - Tests|Hear Blender's Show in Game|Advanced Settings > Debug > Tests > Hear Blender's Show in Game
 |2|Debug - Tests|Hide the Model from Blender|Advanced Settings > Debug > Tests > Hide the Model from Blender
-vr_autopump_hold|2|Debug - Tests|Hold the Auto Pump|Advanced Settings > Debug > Tests > Hold the Auto Pump
+vr_debug_draw_blend|2|Debug - Tests|Print the Weapon Blends|Advanced Settings > Debug > Tests > Print the Weapon Blends
 |2|Debug - Tests|Kick Cancel Test|Advanced Settings > Debug > Tests > Kick Cancel Test
-vr_model_watch|2|Debug - Tests|Read Models Again When Saved|Advanced Settings > Debug > Tests > Read Models Again When Saved
 vr_test_fling_speed|2|Debug - Tests|Fling Speed|Advanced Settings > Debug > Tests > Fling Speed
 vr_test_fling_at|2|Debug - Tests|Fling At|Advanced Settings > Debug > Tests > Fling At
+vr_test_fling_away|2|Debug - Tests|Fling Away From It|Advanced Settings > Debug > Tests > Fling Away From It
 |2|Debug - Tests|Two-Handed Throw|Advanced Settings > Debug > Tests > Two-Handed Throw
 |2|Debug - Tests|Gib in the Off Hand|Advanced Settings > Debug > Tests > Gib in the Off Hand
-vr_test_fling_away|2|Debug - Tests|Fling Away From It|Advanced Settings > Debug > Tests > Fling Away From It
 vr_test_held_pick|2|Debug - Tests|Which Gib|Advanced Settings > Debug > Tests > Which Gib
 vr_test_held_hand|2|Debug - Tests|Into the Main Hand|Advanced Settings > Debug > Tests > Into the Main Hand
-|2|Debug - Tests|Fling the Nearest Prop|Advanced Settings > Debug > Tests > Fling the Nearest Prop
 vr_test_held_destroy|2|Debug - Tests|Real Gib|Advanced Settings > Debug > Tests > Real Gib
+|2|Debug - Tests|Fling the Nearest Prop|Advanced Settings > Debug > Tests > Fling the Nearest Prop
 vr_test_throw_up_speed|2|Debug - Tests|Throw Up Speed|Advanced Settings > Debug > Tests > Throw Up Speed
+vr_test_throw_up_body|2|Debug - Tests|Throw Up From Your Body|Advanced Settings > Debug > Tests > Throw Up From Your Body
 |2|Debug - Tests|Throw the Nearest Prop Up|Advanced Settings > Debug > Tests > Throw the Nearest Prop Up
 |2|Debug - Tests|Embedded Blades Check|Advanced Settings > Debug > Tests > Embedded Blades Check
 |2|Debug - Tests|Wound Stream Check|Advanced Settings > Debug > Tests > Wound Stream Check
@@ -7183,7 +7216,6 @@ vr_test_throw_up_speed|2|Debug - Tests|Throw Up Speed|Advanced Settings > Debug 
 |2|Debug - Tests|Reverse Grip (Blade Down) Check|Advanced Settings > Debug > Tests > Reverse Grip (Blade Down) Check
 |2|Debug - Tests|Embedded Blades: the Edges Check|Advanced Settings > Debug > Tests > Embedded Blades: the Edges Check
 |2|Debug - Tests|Sword in a Wall and a Corpse|Advanced Settings > Debug > Tests > Sword in a Wall and a Corpse
-vr_test_throw_up_body|2|Debug - Tests|Throw Up From Your Body|Advanced Settings > Debug > Tests > Throw Up From Your Body
 vr_test_axe|2|Debug - Tests|Axe Throw|Advanced Settings > Debug > Tests > Axe Throw
 vr_test_axe_speed|2|Debug - Tests|Axe Speed|Advanced Settings > Debug > Tests > Axe Speed
 vr_test_axe_what|2|Debug - Tests|Throw Instead|Advanced Settings > Debug > Tests > Throw Instead
@@ -7191,28 +7223,29 @@ vr_test_axe_weapon|2|Debug - Tests|Weapon Instead|Advanced Settings > Debug > Te
 vr_test_axe_damage|2|Debug - Tests|Axe Hurts|Advanced Settings > Debug > Tests > Axe Hurts
 vr_test_axe_at|2|Debug - Tests|Axe At|Advanced Settings > Debug > Tests > Axe At
 vr_test_axe_dist|2|Debug - Tests|Axe Range|Advanced Settings > Debug > Tests > Axe Range
+vr_test_axe_up|2|Debug - Tests|Axe Height|Advanced Settings > Debug > Tests > Axe Height
 |2|Debug - Tests|Throw an Axe|Advanced Settings > Debug > Tests > Throw an Axe
 |2|Debug - Tests|Hand on the Stuck Axe|Advanced Settings > Debug > Tests > Hand on the Stuck Axe
 |2|Debug - Tests|Report the Axes|Advanced Settings > Debug > Tests > Report the Axes
 |2|Debug - Tests|Push the Props Axes Are In|Advanced Settings > Debug > Tests > Push the Props Axes Are In
 |2|Debug - Tests|Break the Props Axes Are In|Advanced Settings > Debug > Tests > Break the Props Axes Are In
 |2|Debug - Tests|Slide the Nearest Prop|Advanced Settings > Debug > Tests > Slide the Nearest Prop
-vr_test_axe_up|2|Debug - Tests|Axe Height|Advanced Settings > Debug > Tests > Axe Height
 vr_test_projectile|2|Debug - Tests|Projectile|Advanced Settings > Debug > Tests > Projectile
+vr_test_projectile_side|2|Debug - Tests|From the Left|Advanced Settings > Debug > Tests > From the Left
 |2|Debug - Tests|Fire at Me|Advanced Settings > Debug > Tests > Fire at Me
 |2|Debug - Tests|Make an Ogre Throw|Advanced Settings > Debug > Tests > Make an Ogre Throw
-vr_test_projectile_side|2|Debug - Tests|From the Left|Advanced Settings > Debug > Tests > From the Left
-|2|Debug - Tests|Shoot the Nearest Grenade|Advanced Settings > Debug > Tests > Shoot the Nearest Grenade
 vr_test_grenade_shot|2|Debug - Tests|Grenade Shot|Advanced Settings > Debug > Tests > Grenade Shot
+|2|Debug - Tests|Shoot the Nearest Grenade|Advanced Settings > Debug > Tests > Shoot the Nearest Grenade
 vr_test_grenade_dist|2|Debug - Tests|Dud Distance|Advanced Settings > Debug > Tests > Dud Distance
 vr_test_grenade_height|2|Debug - Tests|Dud Height|Advanced Settings > Debug > Tests > Dud Height
+vr_test_grenade_yours|2|Debug - Tests|Dud Is Yours|Advanced Settings > Debug > Tests > Dud Is Yours
 |2|Debug - Tests|Drop a Dud Ahead|Advanced Settings > Debug > Tests > Drop a Dud Ahead
 |2|Debug - Tests|Hit Me From the Left|Advanced Settings > Debug > Tests > Hit Me From the Left
 |2|Debug - Tests|Hit Me From the Right|Advanced Settings > Debug > Tests > Hit Me From the Right
 |2|Debug - Tests|Hit Me From Ahead|Advanced Settings > Debug > Tests > Hit Me From Ahead
 |2|Debug - Tests|Rocket From Ahead|Advanced Settings > Debug > Tests > Rocket From Ahead
 |2|Debug - Tests|Fall|Advanced Settings > Debug > Tests > Fall
-vr_test_grenade_yours|2|Debug - Tests|Dud Is Yours|Advanced Settings > Debug > Tests > Dud Is Yours
+vr_debug_pain|2|Debug - Tests|Print Hits|Advanced Settings > Debug > Tests > Print Hits
 |2|Debug - Tests|Report the Hooks|Advanced Settings > Debug > Tests > Report the Hooks
 |2|Debug - Tests|Print the Ropes|Advanced Settings > Debug > Tests > Print the Ropes
 |2|Debug - Tests|Print the Climbable Ropes|Advanced Settings > Debug > Tests > Print the Climbable Ropes
@@ -7230,27 +7263,27 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Half Stamina|Advanced Settings > Debug > Tests > Half Stamina
 |2|Debug - Tests|Quarter Stamina|Advanced Settings > Debug > Tests > Quarter Stamina
 |2|Debug - Tests|Restore Stamina|Advanced Settings > Debug > Tests > Restore Stamina
-vr_debug_pain|2|Debug - Tests|Print Hits|Advanced Settings > Debug > Tests > Print Hits
 vr_debug_stamina_hold|2|Debug - Tests|Hold Stamina|Advanced Settings > Debug > Tests > Hold Stamina
 vr_loading_notice|2|Debug - Tests|Loading Notice|Advanced Settings > Debug > Tests > Loading Notice
+vr_loading_hold|2|Debug - Tests|Loading Notice Hold|Advanced Settings > Debug > Tests > Loading Notice Hold
 |2|Debug - Tests|Preview Loading Notice|Advanced Settings > Debug > Tests > Preview Loading Notice
 |2|Debug - Tests|Restart Map (Shows It)|Advanced Settings > Debug > Tests > Restart Map (Shows It)
-vr_loading_hold|2|Debug - Tests|Loading Notice Hold|Advanced Settings > Debug > Tests > Loading Notice Hold
-|2|Debug - Tests|Stuck Info|Advanced Settings > Debug > Tests > Stuck Info
 vr_unstick|2|Debug - Tests|Unstick|Advanced Settings > Debug > Tests > Unstick
+|2|Debug - Tests|Stuck Info|Advanced Settings > Debug > Tests > Stuck Info
 vr_unstick_monsters|2|Debug - Tests|Unstick Monsters|Advanced Settings > Debug > Tests > Unstick Monsters
+vr_unstick_monsters_time|2|Debug - Tests|Unstick Monsters After|Advanced Settings > Debug > Tests > Unstick Monsters After
 |2|Debug - Tests|Sink the Nearest Monster|Advanced Settings > Debug > Tests > Sink the Nearest Monster
 |2|Debug - Tests|Trace Ahead|Advanced Settings > Debug > Tests > Trace Ahead
-vr_unstick_monsters_time|2|Debug - Tests|Unstick Monsters After|Advanced Settings > Debug > Tests > Unstick Monsters After
 vr_debug_walkmove|2|Debug - Tests|Print Walk Moves|Advanced Settings > Debug > Tests > Print Walk Moves
 vr_debug_sound_log|2|Debug - Tests|Log Sounds|Advanced Settings > Debug > Tests > Log Sounds
-|2|Debug - Tests|Hitbox Stats|Advanced Settings > Debug > Tests > Hitbox Stats
 vr_debug_headvel|2|Debug - Tests|Headbutt Lunge|Advanced Settings > Debug > Tests > Headbutt Lunge
+|2|Debug - Tests|Hitbox Stats|Advanced Settings > Debug > Tests > Hitbox Stats
 vr_hull_keep|2|Debug - Tests|Keep Hitboxes for Reloads|Advanced Settings > Debug > Tests > Keep Hitboxes for Reloads
-vr_nav_cache|2|Debug - Tests|Navmeshes on Disk|Advanced Settings > Debug > Tests > Navmeshes on Disk
 vr_hull_cache|2|Debug - Tests|Hitboxes on Disk|Advanced Settings > Debug > Tests > Hitboxes on Disk
+vr_nav_cache|2|Debug - Tests|Navmeshes on Disk|Advanced Settings > Debug > Tests > Navmeshes on Disk
 vr_hull_async|2|Debug - Tests|New Monster Sizes in Play|Advanced Settings > Debug > Tests > New Monster Sizes in Play
 vr_hull_defer|2|Debug - Tests|Monster Hitbox Builds|Advanced Settings > Debug > Tests > Monster Hitbox Builds
+vr_load_panel_shot|2|Debug - Tests|Save the Loading Panel|Advanced Settings > Debug > Tests > Save the Loading Panel
 |2|Debug - Tests|The Gates In This Map|Advanced Settings > Debug > Tests > The Gates In This Map
 |2|Debug - Tests|Teleporter Test Map|Advanced Settings > Debug > Tests > Teleporter Test Map
 |2|Debug - Tests|To the Flush Gates|Advanced Settings > Debug > Tests > To the Flush Gates
@@ -7258,10 +7291,10 @@ vr_hull_defer|2|Debug - Tests|Monster Hitbox Builds|Advanced Settings > Debug > 
 |2|Debug - Tests|To the Turning Gates|Advanced Settings > Debug > Tests > To the Turning Gates
 |2|Debug - Tests|Into the Loop|Advanced Settings > Debug > Tests > Into the Loop
 |2|Debug - Tests|To the Heights and Water|Advanced Settings > Debug > Tests > To the Heights and Water
-vr_load_panel_shot|2|Debug - Tests|Save the Loading Panel|Advanced Settings > Debug > Tests > Save the Loading Panel
+vr_portals_debug_split|2|Debug - Tests|Print Gate Cuts|Advanced Settings > Debug > Tests > Print Gate Cuts
 |2|Debug - Tests|Into the Loop, Lightning Gun|Advanced Settings > Debug > Tests > Into the Loop, Lightning Gun
 |2|Debug - Tests|Stuck in a Teleporter's Wall?|Advanced Settings > Debug > Tests > Stuck in a Teleporter's Wall?
-vr_portals_debug_split|2|Debug - Tests|Print Gate Cuts|Advanced Settings > Debug > Tests > Print Gate Cuts
+vr_portals_unstick|2|Debug - Tests|Get Out of a Teleporter's Wall|Advanced Settings > Debug > Tests > Get Out of a Teleporter's Wall
 |2|Debug - Tests|Walk Into Every Teleporter (Test)|Advanced Settings > Debug > Tests > Walk Into Every Teleporter (Test)
 |2|Debug - Tests|Check Teleporter Exits (Test)|Advanced Settings > Debug > Tests > Check Teleporter Exits (Test)
 |2|Debug - Tests|Intermission Stats Shown|Advanced Settings > Debug > Tests > Intermission Stats Shown
@@ -11118,8 +11151,8 @@ vr_toolgun_physgun_ragdoll_force|2|Ragdoll Tool - Flail, Liquids and Hand|Virtua
 |2|Dawn of the Machine Tests|Route Carry Report|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine Tests > Route Carry Report
 |2|Dawn of the Machine Tests|Seed Hands and Holsters|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine Tests > Seed Hands and Holsters
 |2|Dawn of the Machine Tests|Give the Four Runes|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine Tests > Give the Four Runes
-vr_brush_shade|2|Dawn of the Machine Tests|Shade the Boxes' Faces|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine Tests > Shade the Boxes' Faces
 vr_mg3_ghost_alpha|2|Dawn of the Machine Tests|Ghosts' Opacity|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine Tests > Ghosts' Opacity
+vr_mg3_aggro_groups|2|Dawn of the Machine Tests|Aggro Groups|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine Tests > Aggro Groups
 |2|Dawn of the Machine Tests|Reset This Page|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine Tests > Reset This Page
 @page|2|Dawn of the Machine: Shub||Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine: Shub
 |2|Dawn of the Machine: Shub|Shub Ahead (Free)|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine: Shub > Shub Ahead (Free)

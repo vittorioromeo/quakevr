@@ -14868,6 +14868,34 @@ so that pushes are 60% strong as what they are now."
 ## vrstartonly (round25)
 - vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
 
+## Flat rope/pole/chain hands, start over: NOT DONE, work in progress (branch agent/ropeclimb3, 2026-12-01)
+
+His flat note 2026-12-01 item 8 (both hands level, wrists ~90 degrees, "start over"). State of the branch, not shipped:
+- Measured (`vr_rope_flat_test climb3`, its log now also splits the wrist's bend: the forearm's and the hand's rise from level
+  and their turn seen from above): on origin/next the hands are 8.4 units apart climbing (11 hanging) but change every
+  0.12 s; the wrists bend 40-100 degrees climbing. The lower hand of a stroke bends most: its forearm stands nearly upright
+  (the shoulders are only ~5 units off the rope's line, the forearm ~7 long), and a fist round an upright rope can't be in
+  line with an upright forearm unless its knuckles pitch up with it.
+- His tunables.cfg had zeroed vr_flat_rope_hand_yaw/pitch/roll (0/0/0; promoted 30/20 before): 30 and 0 leave the
+  knuckles forward while the forearms come in from the sides (vr_rope_elbow_wide 4): that is his 90-degree wrist.
+- Changed (vr_climb.cpp): flat-screen grips go through ropeArmOut: ropeSideOut's turn to the hand's own side (now shared
+  with VR, the turn passed in) by `vr_flat_rope_wrist_yaw` (80), and the knuckles pitched up following the drawn
+  forearm's rise (Pin::slant, last frame's elbow, eased 0.05 s) up to `vr_flat_rope_wrist_slant` (35); roll
+  `vr_flat_rope_wrist_roll` (0); the hands `vr_flat_rope_hand_gap` (14) apart along it, taking it and every stroke; the reach
+  `vr_flat_rope_reach_time` (0.1 s) arcing 3 units off the rope. Retired: vr_flat_rope_hand_yaw, _hand_pitch, _hand_roll,
+  _climb_step (Tunables rows renamed; menu_paths.txt not regenerated yet). climb3 bend mean 45 -> 30-43 (slant 35-60,
+  yaw 80 or a side turn 45 more), max still ~75 (the lower hand).
+- Tried and dropped: the palm's way from the drawn elbow itself (flips round the rope when the elbow comes nearer the
+  rope's line than the wrist: bends to 180).
+- Open: the thumb checks fail on the branch (rope climb3 -45 degrees round, pole -23, pole's hands-round and elbow
+  checks too), also with the old values put back through the new tunables and with ropeArmOut bypassed, so the cause is
+  in the shared changes (reach arc, hold gap, pitch per pin) and not yet found. Next: bisect those (one at a time against
+  `vr_rope_flat_test climb3` / `pole`), then the elbow pole for flat grips (less wide, so the lower hand's forearm comes in
+  level from the side), then the after matrix (`vr_rope_flat_test <rope|pole|chain|strung|strungpole> pose`: new, three
+  shots climbing and three hanging; `scratch/rc3_matrix.sh`).
+- Build note: a tunable added or removed renumbers Quake/vr/tunables/*.hpp, but vr_tunables.cpp (which includes the .inc)
+  was not rebuilt: the exe's table kept the old order and every renumbered tunable read its neighbour's value
+  ("tune: no tuning constant"). Touch vr_tunables.cpp after gen_tunable_areas.py.
 ## iwmove4: batch B4 (model/world drawing) isolated and marked (branch agent/iwmove4, 2026-12-01)
 
 - Batch B4 of `iw_diff.py --batches` (14 files: r_alias, r_world, r_brush, r_sprite, r_part, gl_mesh, gl_model.c/h,
@@ -15088,3 +15116,21 @@ amount. Damage should be 1.5x higher (after quad is applied), and push 1.5x high
 ## tunablesdep (menuvis tree)
 
 Root cause of "renumbered tunables / edited headers or unity members do not rebuild": the ccache build (CMake default for clang-cl: a .d file via -clang:-MD -clang:-MF) got no .d on a cache hit, so Ninja recorded 0 header deps for every cached object (927 of 1043). CMakeLists.txt (QVR_CCACHE) now uses /showIncludes (deps=msvc), which ccache replays on a hit: ninja -t deps lists headers for all but 2 objects; editing a unity member (gu_ad_breakable) or tunables/vr_tunables_misc_2.hpp rebuilds its dependents (vr_tunables.cpp: its static_asserts then catch a stale table). First build after this change recompiles everything (new cache keys).
+
+## Flat rope hands, ropeclimb3b: the thumb "regression" was stale builds; pace and wrist (branch agent/ropeclimb3, 2026-12-01)
+- The thumb/pole failures ropeclimb3 chased were stale objects, not its code: the old ninja/ccache builds did not rebuild
+  the includers of renumbered tunables headers, vr_cvars.inc or vr_view_internal.hpp (mantle3's SeatView change hid
+  the main hand's rig: "0 hands"). After `ninja -t clean` and a full build: climb3 10/0, pole 10/0, chain 6/0 at the
+  branch's defaults. (origin/next itself, built stale, had also failed them.)
+- Pace: `vr_flat_rope_climb_speed` (new, 100; the flat rope climb had used vr_flat_ladder_speed), hand gap 14 -> 16:
+  the hands change every 0.16 s (was 0.12-0.14). 64 reads calmer (0.25 s) but a chain climbed that slowly no longer
+  clinks (vr_physsound_chain_speed 60): left at 100 for him to choose.
+- Wrist: vr_flat_rope_wrist_slant 35 -> 50. climb3 bend mean 24 -> 21-23, worst frame 44 -> 42 (the higher hand, its
+  forearm 60-73 degrees up, the hand only ~35: a fist round an upright rope can't follow it further). Sweeps (climb3):
+  slant 60 max 43, wrist_yaw 60 max 62, yaw 90 max 44, roll 15 max 48 (thumb fails), vr_rope_elbow_wide 2 max 39 (shared
+  with VR, not changed). The <= 25 target needs the hands lower relative to the shoulders (flatRopeFrame's `highest`
+  bound lets the body rise until the higher hand is at the shoulder) or a different grip channel: not done.
+- Pose shots (`vr_rope_flat_test <mode> pose`) now look down at the hands from outside (orbit -55 / 205, 52 away);
+  after PNGs: scratch/ropeclimb3_shots/after_{rope,pole,chain,strung,strungpole}.png. The pose mode's own runs fail one
+  check each on rope and chain (its pitch override), the plain modes are green.
+- Not done: monkey bars (horizontal) pose untouched; menu_paths.txt regenerated.
