@@ -15330,3 +15330,37 @@ ArrayBound row left).
   tidyfix2_nolint.py (NOLINTNEXTLINE/BEGIN from file|line|reason, refusing a comment over 120 columns).
 - Tests: tidy --all clean, Release 0 warnings, flatslide_test.sh 30/0, weaponwheel_test.sh flat 21/0, smoke e1m1,
   Android build_native.
+
+## stomp2: the stomp raises the knee, holds, stamps down; every part and the foot's angle/target tunable (branch agent/stomp2, 2026-12-01)
+
+- **His words** (words_1201flat4 item 2): a two-phase stomp like the kick: knee raised, held "for a split second", then
+  stomped down forcefully; every part tunable; "anything that allows me to calculate and tweak the foot angle and also
+  the target position for the foot".
+- **What:** a stomp now plays raise (the thigh `vr_flat_kick_stomp_knee` 70 deg up, the shin `_stomp_fold` 160 off it,
+  `_stomp_raise_fwd` 0 u; `_stomp_raise_time` 0.18 s eased out by `_stomp_raise_ease` 2), hold (`_stomp_hold_time`
+  0.12), stomp (`_stomp_time` 0.08, eased in by `_stomp_accel` 2.5: fastest at the contact), settle (`_stomp_settle`
+  0.12, the foot driven `_stomp_overshoot` 1.5 u past the target along the ground's normal and back), recover
+  (`_stomp_recover_time` 0.2: straight from the target back to standing, no lift back to the knee). The game's stomp
+  (impulse 114) is sent on the contact frame (raise + hold + stomp = 0.38 s), not at the press. Speed: Front Kick Anim
+  Speed and low stamina's slow-down apply as to the kick.
+- **Foot:** the old stomp foot was `basis(level forward, knee bend)`: the toes level (the bind's ankle-to-toe slope
+  lost, so the toes rode up) and rolled by the knee's bend. Now footTurn builds the standing foot's own flat pose (the
+  bind's toe off the ankle, up = the ground's normal traced under the stomp's spot at the press) and turns it by
+  `_stomp_top_pitch/yaw/roll` (25/0/0) at the raise's top, eased by the stomp's share to `_stomp_land_pitch/yaw/roll`
+  (0/0/0) at the contact (toes down +, toes out +, outer edge up +; mirrored per leg). Target: Ahead (14) +
+  `_stomp_foot_fwd` (0), `_stomp_foot_side` (0) out to the leg's side, Foot Height (3) over the floor or the body.
+- **Debug:** `vr_flat_kick_debug 1`: during a stomp the foot's target (cyan cross, the ground's normal up from it) and
+  the foot's axes at the ankle (red toes, green left, cyan sole normal); each contact prints `flatkick stomp foot:` with
+  the target (ahead/out/over his floor), the ankle's distance to it, the sole's tilt off the ground's normal and its
+  measured pitch/roll/yaw, and the set top/contact angles. `vr_flat_kick_stomp_test shots`: six side-view shots
+  (half up, top, half down, contact, settled, half back).
+- **Code:** vr_flatkick.cpp (Times.top, times(speed, stomp), phase()'s stomp branch with the overshoot `o`, leg()'s
+  stomp top/target, flatFoot/stompFootRot/footTurn, footPosed, stompStage/stompTimes/stompFoot), vr_flatkick.hpp,
+  vr_avatar_legs.cpp (footTurn gets the toe; footPosed after the foot's pose), vr_flatkick_spot.cpp (the axes),
+  vr_flatkick_stomp.cpp (the checks). vr_melee_bash.cpp untouched. 19 new tunables (Front Kick: Stomp rows).
+- **Tests:** vr_flat_kick_stomp_test 18/0 (was 12; new: parts in order, hold 9 frames for 8.6 with the foot still
+  (0.12 u), raise/stomp/settle/recover frames within 1.5-2.5 of their times, sent on the contact frame (206 = 206), the
+  game's stomp counted the next frame (207), sole 0.0 deg off the normal at contact, the ankle 0.6 u off its target);
+  flat_kick_test 17/0, flat_kick_jump_test 8/0, flat_kick_tilt_test 12/0, flat_kick_spot_test 13/0. Strip:
+  qvr-kit/review/stomp2/stomp_strip.png.
+- **Open:** the sole is flat on the traced floor's normal; on a body it lies level (the body's surface isn't traced).

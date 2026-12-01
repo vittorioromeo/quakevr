@@ -10,6 +10,11 @@
 // Stamina (less than a kick's). 2) A standing grunt just ahead (its box within the stomp's reach), looking down: a stomp
 // that meets nothing (its health kept, the miss share paid). 3) A grunt killed (vr_test_hurt), its corpse lying still: the
 // stomp lands on it. 4) Looking down a little under the threshold, nothing ahead: a front kick (the game's kick, no stomp).
+// stomp2: the downed grunt's stomp sampled each frame: its parts in order (raise, hold, stomp, settle, recover), each
+// its tunable's time, the raised foot still through the hold, the game's stomp sent on the foot's contact frame (its
+// damage counted then, not at the press), the sole within soleTilt of the ground's normal at the contact.
+// `vr_flat_kick_stomp_test shots`: six screenshots of that stomp from his side (shotTime: half up, the top, half down,
+// the contact, settled, half back).
 // Each wait is a condition (the grunt there, down or dead and still, the kick running, the game's blow counted, the kick
 // over); a wait past giveUp frames is a FAIL "timed out". Ends "flat_kick_stomp_test: N passed, M failed".
 
