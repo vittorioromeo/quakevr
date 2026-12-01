@@ -2469,6 +2469,8 @@ QVR_TUNABLE(vr_flat_mantle_arm_stretch, "1.04") // mantleanim: the most the arms
 QVR_TUNABLE(vr_flat_mantle_lean, "24") // mantleanim: in third person the drawn body leans in over the ledge by up to this (units, 0..32): the shoulders near its lip as it rises (the box's middle is 16 off its face), going over with the body (display only)
 QVR_TUNABLE(vr_flat_mantle_pitch, "30") // mantleanim: and its trunk forward by this (degrees, 0..60) about the neck, the chest over the top, the hips back off the face
 QVR_TUNABLE(vr_flat_mantle_release, "1.04") // mantleanim: the planted hands push off once the shoulder is this share of the arm's full length from the wrist (0.7..1.2; 1.04: straightened to vr_flat_mantle_arm_stretch)
+QVR_TUNABLE(vr_flat_mantle_elbow_ease, "0.08") // mantle3: on a flat mantle (the hand on the ledge or easing off it) each elbow's swivel about its shoulder-to-wrist line follows the solved one eased by this time constant (seconds; 0 off: as solved)
+QVR_TUNABLE(vr_flat_mantle_elbow_rate, "360") // mantle3: and turns at most this fast (degrees a second): no flip in a frame
 QVR_TUNABLE(vr_flat_ladder_speed, "100") // flatscreen ledge ladder (vr_flat_ladder): how fast he climbs up or down it (units/s, 20..400)
 QVR_TUNABLE(vr_flat_ladder_look_down, "35") // flatscreen ledge ladder: looking down further than this (degrees, 0..90), forward climbs down
 QVR_TUNABLE(vr_flat_ladder_push, "120") // flatscreen ledge ladder: jump pushes off it at this speed away from it (units/s, 0..600; and half that up)

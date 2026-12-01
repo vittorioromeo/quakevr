@@ -14,6 +14,7 @@
 #include "vr_climb.hpp"
 #include "vr_flattp.hpp"
 #include "vr_protocol.hpp"
+#include "cvars/vr_cvars_climb.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "tunables/vr_tunables_flat.hpp"
@@ -50,6 +51,7 @@
 #include "vr_flatspeedfov.hpp"
 #include "vr_flycam.hpp"
 #include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"
 #include "vr_hull.hpp"
 #include "vr_playerhit.hpp"
@@ -234,6 +236,18 @@ struct MantleTest
     bool gearBaseSet{false};
     float gearOff[4]{0.f, 0.f, 0.f, 0.f};
     int gearFrames{0};
+    // (mantle3, his flat note 2026-12-01: the held weapons "keep their position static which makes them float while the
+    // mantling animation is playing") Each armed hand's weapon as drawn against its drawn wrist: their distance standing
+    // before the jump, and the most it changed while the hand was on the ledge.
+    float weaponBase[2]{-1.f, -1.f};
+    float weaponOff[2]{0.f, 0.f};
+    int weaponFrames{0};
+    // (mantle3: "the elbows also move/rotate too much during the animation, it looks jittery") Each arm's elbow from its
+    // shoulder the last two frames its hand was on the ledge, and the most its frame-to-frame step changed in one frame
+    // (units: a jerk, a flip or a shake; a smooth swing changes it a little a frame).
+    glm::vec3 elbowRel[2][2]{};
+    int swivelSeen[2]{0, 0};
+    float swivelJerk[2]{0.f, 0.f};
 };
 
 // vr_flatladder_test (maps/vrtutorial.bsp): its lesson 3 ladder walked into and climbed to the top, climbed down from
@@ -1971,6 +1985,30 @@ constexpr float mantleStandY = -18.f;    // his place in front of a block: its l
     return true;
 }
 
+// (mantle3) The weapon drawn in `hand` against the drawn arm's wrist (the last posed skeleton's): their distance; -1: no
+// weapon drawn there, or no body.
+[[nodiscard]] float weaponToWrist(int hand)
+{
+    avatar::Skeleton sk;
+    glm::vec3 origin{0.f};
+    if(!avatar::skeleton(sk) || !view::drawnWeaponOrigin(hand, origin))
+    {
+        return -1.f;
+    }
+    return glm::distance(origin, sk.wrist[hand]);
+}
+
+// (mantle3) The drawn elbow's swivel about its shoulder-to-wrist line, degrees from the world's down turned square to it.
+[[nodiscard]] float elbowSwivel(const avatar::Skeleton& sk, int hand)
+{
+    const glm::vec3 axis = qvr::geom::safeNormalize(sk.wrist[hand] - sk.shoulder[hand], glm::vec3{1.f, 0.f, 0.f});
+    const glm::vec3 down{0.f, 0.f, -1.f};
+    const glm::vec3 ref = qvr::geom::safeNormalize(down - axis * glm::dot(down, axis), glm::vec3{0.f, 1.f, 0.f});
+    glm::vec3 v = sk.elbow[hand] - sk.shoulder[hand];
+    v -= axis * glm::dot(v, axis);
+    return glm::degrees(za::atan2(glm::dot(glm::cross(ref, v), axis), glm::dot(ref, v)));
+}
+
 void mantleTestFrame()
 {
     MantleTest& t = client.mantleTest;
@@ -2067,6 +2105,14 @@ void mantleTestFrame()
                 off = 0.f;
             }
             t.gearFrames = 0;
+            t.weaponFrames = 0;
+            for(int h = 0; h < 2; h++)
+            {
+                t.weaponBase[h] = weaponToWrist(h);
+                t.weaponOff[h] = 0.f;
+                t.swivelSeen[h] = 0;
+                t.swivelJerk[h] = 0.f;
+            }
             Cbuf_InsertText("+jump\n");
             next(3);
         }
@@ -2120,6 +2166,38 @@ void mantleTestFrame()
                 }
                 t.maxStretch[h] = za::max(t.maxStretch[h], avatar::armStretched(h));
                 t.maxGap[h] = za::max(t.maxGap[h], avatar::armWristGap(h));
+                // (mantle3) An armed hand's weapon against its wrist; the elbow's swivel step against the last frame's.
+                if(const float d = weaponToWrist(h); t.weaponBase[h] >= 0.f && d >= 0.f)
+                {
+                    t.weaponFrames++;
+                    t.weaponOff[h] = za::max(t.weaponOff[h], za::abs(d - t.weaponBase[h]));
+                }
+                {
+                    const glm::vec3 rel = sk.elbow[h] - sk.shoulder[h];
+                    if(t.swivelSeen[h] >= 2)
+                    {
+                        // (its swivel step: last frame's elbow put on this frame's circle of elbows about the shoulder-to-
+                        // wrist line, the angle from there to this one -- the hand's own move swinging that line is none)
+                        const glm::vec3 axis = qvr::geom::safeNormalize(sk.wrist[h] - sk.shoulder[h], glm::vec3{1.f, 0.f, 0.f});
+                        const glm::vec3 nowAcross = rel - axis * glm::dot(rel, axis);
+                        const glm::vec3 lastAcross = t.elbowRel[h][0] - axis * glm::dot(t.elbowRel[h][0], axis);
+                        const float bent = za::min(glm::length(nowAcross), glm::length(lastAcross));
+                        const float jerk = bent > 0.3f ? glm::degrees(glm::acos(za::clamp(glm::dot(glm::normalize(nowAcross),
+                                                                          glm::normalize(lastAcross)), -1.f, 1.f)))
+                                                       : 0.f;
+                        t.swivelJerk[h] = za::max(t.swivelJerk[h], jerk);
+                        if(vr_climb_debug.value >= 2.f)
+                        {
+                            Con_Printf("flatmantle: swivel %s %.1f jerk %.2f (on it %.2f, stretch x%.3f, gap %.2f) wrist %.1f %.1f %.1f elbow %.1f %.1f %.1f\n",
+                                h ? "main" : "off", elbowSwivel(sk, h), jerk, climb::mantleArms(h), avatar::armStretched(h),
+                                avatar::armWristGap(h), sk.wrist[h].x - sk.shoulder[h].x, sk.wrist[h].y - sk.shoulder[h].y,
+                                sk.wrist[h].z - sk.shoulder[h].z, rel.x, rel.y, rel.z);
+                        }
+                    }
+                    t.elbowRel[h][1] = t.elbowRel[h][0];
+                    t.elbowRel[h][0] = rel;
+                    t.swivelSeen[h]++;
+                }
                 glm::vec3 elbow{0.f};
                 float top = 0.f, share = 0.f;
                 if(climb::mantlePlanted(h, elbow, top, share) && share >= 0.5f)
@@ -2166,9 +2244,10 @@ void mantleTestFrame()
                     // still leant in -- open: ROUND26 mantleanim)
                     const float gapOk = t.empty == 3 ? 0.5f : 2.5f;
                     testCheck(t.tally, tag, t.maxStretch[0] <= cap && t.maxStretch[1] <= cap && t.maxGap[0] < gapOk && t.maxGap[1] < gapOk, line);
-                    // (Planted on the top only where the body leans in over the ledge, third person: in first person the
-                    // shoulders stay 16 off its face and the hands push up on their palms, the elbows off it.)
-                    if(flattp::on())
+                    // (Planted on the top only where the body leans in over the ledge, third person or, mantle3, first
+                    // person with vr_flat_mantle_fp: without it the shoulders stay 16 off its face and the hands push up on
+                    // their palms, the elbows off it.)
+                    if(flattp::on() || vr_flat_mantle_fp.value != 0.f)
                     {
                     bool elbowsOk = t.planted[0] || t.planted[1];
                     for(int h = 0; h < 2; h++)
@@ -2193,6 +2272,23 @@ void mantleTestFrame()
                         t.gearOff[0] <= gearLimit && t.gearOff[1] <= gearLimit && t.gearOff[2] <= gearLimit &&
                             t.gearOff[3] <= gearLimit,
                         line);
+                }
+                // (mantle3) Each armed hand's weapon in it all along (its distance to the wrist as standing, within
+                // weaponLimit: before the fix the weapon stayed where it was held, 20+ units off the hand on the ledge);
+                // each arm's elbow swivel smooth: no step a frame over swivelLimit degrees (before: flips of 90 to 190).
+                if(t.weaponFrames > 0)
+                {
+                    constexpr float weaponLimit = 1.5f;
+                    q_snprintf(line, sizeof(line), "lip %.0f: weapons in the hands on the ledge: off %.2f main %.2f off the wrist (most change)",
+                        k.lip, t.weaponBase[0] >= 0.f ? t.weaponOff[0] : -1.f, t.weaponBase[1] >= 0.f ? t.weaponOff[1] : -1.f);
+                    testCheck(t.tally, tag, t.weaponOff[0] <= weaponLimit && t.weaponOff[1] <= weaponLimit, line);
+                }
+                if(t.armFrames > 0 && (t.swivelSeen[0] > 2 || t.swivelSeen[1] > 2))
+                {
+                    constexpr float swivelLimit = 45.f;
+                    q_snprintf(line, sizeof(line), "lip %.0f: elbows smooth: swivel step off %.1f main %.1f deg/frame (most)", k.lip,
+                        t.swivelJerk[0], t.swivelJerk[1]);
+                    testCheck(t.tally, tag, t.swivelJerk[0] <= swivelLimit && t.swivelJerk[1] <= swivelLimit, line);
                 }
                 // The FOV kick (the speed FOV on): wider while it mantled, at least half the extra (its ease in).
                 const float extra = za::clamp(vr_flat_mantle_fov_bonus.value, 0.f, 0.5f);
