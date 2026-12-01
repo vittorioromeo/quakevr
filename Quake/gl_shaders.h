@@ -72,6 +72,7 @@ static const char gui_fragment_shader[] =
 "\n"
 "layout(location=0) out vec4 out_fragcolor;\n"
 "\n"
+// QVR BEGIN: Oklab conversions for VR's colour grading
 "vec3 LinearToOklab(vec3 c)\n"
 "{\n"
 "	vec3 lms = mat3(0.4122214708, 0.2119034982, 0.0883024619,\n"
@@ -131,6 +132,7 @@ static const char gui_fragment_shader[] =
 "	return pow(clamp(rgb, vec3(0.0), vec3(1.0)), vec3(1.0/2.2));\n"
 "}\n"
 "\n"
+// QVR END
 "void main()\n"
 "{\n"
 "	out_fragcolor = texture(Tex, in_uv) * in_color;\n"
@@ -161,11 +163,13 @@ QVR_BLOOD_UNIFORMS // QVR: damage and low-health peripheral feedback
 "\n"
 "void main()\n"
 "{\n"
+// QVR BEGIN: blood on the screen (QvrBloodAlpha; was out_fragcolor = Color)
 "	float blood = QvrBloodAlpha();\n"
 "	if (blood == 0.0) { out_fragcolor = Color; return; }\n"
 "	float alpha = 1.0 - (1.0 - blood) * (1.0 - Color.a);\n"
 "	vec3 rgb = vec3(0.42, 0.008, 0.015) * blood * (1.0 - Color.a) + Color.rgb * Color.a;\n"
 "	out_fragcolor = vec4(rgb / max(alpha, 0.00001), alpha);\n"
+// QVR END
 "}\n";
 
 ////////////////////////////////////////////////////////////////
@@ -212,7 +216,7 @@ QVR_BLOOD_UNIFORMS // QVR
 "#endif // WARP\n"
 "\n"
 "	out_fragcolor = texture(Tex, uv * uv_scale);\n"
-"	out_fragcolor.rgb = mix(out_fragcolor.rgb, vec3(0.42, 0.008, 0.015), QvrBloodAlpha());\n"
+"	out_fragcolor.rgb = mix(out_fragcolor.rgb, vec3(0.42, 0.008, 0.015), QvrBloodAlpha());\n" // QVR: blood on the screen (QvrBloodAlpha)
 "	out_fragcolor.rgb = mix(out_fragcolor.rgb, BlendColor.rgb, BlendColor.a);\n"
 "}\n";
 
@@ -243,7 +247,7 @@ QVR_BLOOD_UNIFORMS // QVR
 "	coord &= 15;\n"\
 "	coord.y ^= coord.x;\n"\
 "	uint v = uint(coord.y | (coord.x << 8));	// 0  0  0  0 | x3 x2 x1 x0 |  0  0  0  0 | y3 y2 y1 y0\n"\
-"	v = (v ^ (v << 2)) & 0x3333u;				// 0  0 x3 x2 |  0  0 x1 x0 |  0  0 y3 y2 |  0  0 y1 y0\n"\
+"	v = (v ^ (v << 2)) & 0x3333u;				// 0  0 x3 x2 |  0  0 x1 x0 |  0  0 y3 y2 |  0  0 y1 y0\n" /* QVR: GLSL ES: no implicit int to uint conversion */ \
 "	v = (v ^ (v << 1)) & 0x5555u;				// 0 x3  0 x2 |  0 x1  0 x0 |  0 y3  0 y2 |  0 y1  0 y0\n"\
 "	v |= v >> 7;								// 0 x3  0 x2 |  0 x1  0 x0 | x3 y3 x2 y2 | x1 y1 x0 y0\n"\
 "	v = bitfieldReverse(v) >> 24;				// 0  0  0  0 |  0  0  0  0 | y0 x0 y1 x1 | y2 x2 y3 x3\n"\
@@ -301,6 +305,7 @@ SOFTWARE.*/\
 "}\n"\
 "\n"\
 "#define DITHER_NOISE(uv) tri(bayer01(ivec2(uv)))\n"\
+/* QVR BEGIN: functions, not macros without parameters: the Quest's Adreno compiler refuses those (QUEST_OPTIMISATIONS.md, C */ \
 "// QVR: functions, not macros without parameters: the Quest's Adreno compiler refuses those (QUEST_OPTIMISATIONS.md, C4b)\n"\
 "float SCREEN_SPACE_NOISE() { return DITHER_NOISE(floor(gl_FragCoord.xy)+0.5); }\n"\
 "float SUPPRESS_BANDING() { return bayer(ivec2(gl_FragCoord.xy)); }\n"\
@@ -316,6 +321,7 @@ SOFTWARE.*/\
 "	float n = whitenoise01(p) + whitenoise01(p + vec2(57.0, 113.0)) - 1.0;\n"\
 "	return vec3(n * (1.0 / 255.0) * clamp(max(c.r, max(c.g, c.b)) * 255.0, 0.0, 1.0));\n"\
 "}\n"\
+/* QVR END */ \
 
 ////////////////////////////////////////////////////////////////
 
@@ -346,13 +352,15 @@ QVR_POSTPROCESS_UNIFORMS // QVR: the eyes' bloom (vr_bloom.cpp), under-water vie
 "	float contrast = Params.y;\n"
 "	float scale = Params.z;\n"
 "	float dither = Params.w;\n"
-"#if PALETTIZE\n"
+"#if PALETTIZE\n" // QVR: the Quake VR underwater taps below only without PALETTIZE
 "	out_fragcolor = texelFetch(GammaTexture, ivec2(gl_FragCoord), 0);\n"
+// QVR BEGIN: under water the four taps below are the colour (alpha: 1 below)
 "#else\n"
 "	if (!(WaterParams.y + WaterParams.z > 0.0)) // QVR: under water the four taps below are the colour (alpha: 1 below)\n"
 "		out_fragcolor = texelFetch(GammaTexture, ivec2(gl_FragCoord), 0);\n"
 "#endif\n"
 QVR_POSTPROCESS_WATER_BLOOM // QVR: under water, the view wobbled and blurred; the bloom added
+// QVR END
 "#if PALETTIZE == 1\n"
 "	vec2 noiseuv = floor(gl_FragCoord.xy * scale) + 0.5;\n"
 "	out_fragcolor.rgb = sqrt(out_fragcolor.rgb);\n"
@@ -365,12 +373,14 @@ QVR_POSTPROCESS_WATER_BLOOM // QVR: under water, the view wobbled and blurred; t
 "	out_fragcolor.rgb = vec3(UnpackRGB8(remap)) * (1./255.);\n"
 "#else\n"
 "	out_fragcolor.rgb *= contrast;\n"
+// QVR BEGIN: the eye's float scene rolled off instead of clipped (vr_tonemap)
 "	if (Tone.x > 0.0) // QVR: the eye's float scene rolled off instead of clipped (vr_tonemap)\n"
 "		out_fragcolor.rgb = QvrTonemap(out_fragcolor.rgb * Tone.x, Tone.yz);\n"
 "	if (gamma != 1.0) // QVR: the eyes' (vr_gamma) is 1: no pow for every pixel\n"
 "		out_fragcolor.rgb = pow(out_fragcolor.rgb, vec3(gamma));\n"
 "	out_fragcolor.a = 1.0;\n"
 QVR_POSTPROCESS_GRADE_DITHER // QVR: graded (vr_grade) and dithered into the 8-bit image
+// QVR END
 "#endif // PALETTIZE\n"
 "}\n";
 
@@ -388,20 +398,22 @@ QVR_STEREO_VIEWS /* QVR: single-pass stereo: each view's ViewProj and EyePos (mu
 "	mat4	ViewProjMono;\n"\
 "#else\n"\
 "	mat4	ViewProj;\n"\
-"#endif\n"\
+"#endif\n" /* QVR: closes the Quake VR #if above */ \
 "	vec4	Fog;\n"\
 "	vec4	SkyFog;\n"\
 "	vec3	WindDir;\n"\
 "	float	WindPhase;\n"\
 "	float	ScreenDither;\n"\
 "	float	TextureDither;\n"\
+/* QVR BEGIN: vr/vr_lighting.cpp */ \
 "	float	ShadowBias; // QVR: vr/vr_lighting.cpp\n"\
 "	float	DlightAngle; // QVR\n"\
 "#ifdef QVR_MULTIVIEW\n"\
 "	vec3	EyePosMono;\n"\
 "#else\n"\
+/* QVR END */ \
 "	vec3	EyePos;\n"\
-"#endif\n"\
+"#endif\n" /* QVR: closes the Quake VR #if above */ \
 "	float	Time;\n"\
 "	float	ZLogScale;\n"\
 "	float	ZLogBias;\n"\
@@ -432,10 +444,12 @@ QVR_SCENE_TONE_GLSL /* QVR: the scene's colours clamped, or rolled off straight 
 "	float	radius;\n"\
 "	vec3	color;\n"\
 "	float	minlight;\n"\
+/* QVR BEGIN: vr/vr_lighting.cpp */ \
 "	vec4	shadow; // QVR: vr/vr_lighting.cpp\n"\
 "	vec4	shadow2; // QVR\n"\
 "	vec4	spot; // QVR: a spot light's cone (zero: a point light)\n"\
 "	vec4 gateplane, gatelo, gatehi, gateinverse[3], gateshadow; // QVR: portal light\n"\
+/* QVR END */ \
 "};\n"\
 "\n"\
 "layout(std430, binding=0) restrict readonly buffer LightBuffer\n"\
@@ -458,6 +472,7 @@ QVR_SCENE_TONE_GLSL /* QVR: the scene's colours clamped, or rolled off straight 
 ////////////////////////////////////////////////////////////////
 
 #define LIGHT_CLUSTER_IMAGE(mode) \
+/* QVR BEGIN: ES 3.1 has no rg32ui images: the clusters' texture is rgba32ui there (VR_GLESImageFormat) */ \
 "#ifdef GL_ES\n" /* QVR: ES 3.1 has no rg32ui images: the clusters' texture is rgba32ui there (VR_GLESImageFormat) */ \
 "#define QVR_CLUSTER_FORMAT rgba32ui\n"\
 "#else\n"\
@@ -470,6 +485,7 @@ QVR_SCENE_TONE_GLSL /* QVR: the scene's colours clamped, or rolled off straight 
 "#else\n"\
 "#define QVR_LOAD_CLUSTER(c) imageLoad(LightClusters, c)\n"\
 "#endif\n"\
+/* QVR END */ \
 
 ////////////////////////////////////////////////////////////////
 
@@ -510,10 +526,12 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	int		baseinstance;\n"\
 "	int		layer; // QVR: its textures' layer in their arrays (QVR_WORLD_ARRAYS: vr/vr_worldarrays.cpp)\n"\
 "#endif // BINDLESS\n"\
+/* QVR BEGIN: parallax mapping's rays stay in s .x to .z, t .y to .w, repeating (none where .z <= .x) */ \
 "	vec4	uvclamp; // QVR: parallax mapping's rays stay in s .x to .z, t .y to .w, repeating (none where .z <= .x)\n"\
 "	vec4	detail; // QVR: the texture's detail (vr/vr_detail.cpp): s and t scales (s < 0: axes swapped), strength (0 none), layer\n"\
 "	vec4	extmat; // QVR: x/w generated normal/height multipliers; y/z external sheen/hardness\n"\
 "	vec4	retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z its set (0: the instance's)\n"\
+/* QVR END */ \
 "};\n"\
 "const uint\n"\
 "	CF_USE_POLYGON_OFFSET = 1u,\n"\
@@ -540,6 +558,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "{\n"\
 "	vec4	mat[3];\n"\
 "	float	alpha;\n"\
+/* QVR BEGIN: the force grab glow (vr/vr_fgfx.cpp) */ \
 "	float	glow; // QVR: the force grab glow (vr/vr_fgfx.cpp)\n"\
 "	float	parallax; // QVR: parallax mapping's depth in units (0 off)\n"\
 "	float	aoself; // QVR: its own dynamic occlusion group (vr/vr_ao.cpp; 0 none)\n"\
@@ -548,6 +567,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	vec4	retro; // QVR: retro textures (vr_retro.h): x its set (0 none)\n"\
 "	vec4	portalclip; // QVR: split brush prop\n"\
 "	vec4	prevmat[3]; // QVR: its matrix one frame ago (temporal AA's motion vectors: vr/vr_temporal.cpp)\n"\
+/* QVR END */ \
 "};\n"\
 "\n"\
 "layout(std430, binding=2) restrict readonly buffer InstanceBuffer\n"\
@@ -561,12 +581,14 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	return mat3(world[0], world[1], world[2]) * p + world[3];\n"\
 "}\n"\
 "\n"\
+/* QVR BEGIN: temporal AA: where an instance was a frame ago (TransformPrev) */ \
 "vec3 TransformPrev(vec3 p, Instance instance) // QVR\n"\
 "{\n"\
 "	mat4x3 world = transpose(mat3x4(instance.prevmat[0], instance.prevmat[1], instance.prevmat[2]));\n"\
 "	return mat3(world[0], world[1], world[2]) * p + world[3];\n"\
 "}\n"\
 "\n"\
+/* QVR END */ \
 
 ////////////////////////////////////////////////////////////////
 
@@ -587,10 +609,12 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	layout(location=0) uniform int DrawID;\n"\
 "	#define DRAW_ID			DrawID\n"\
 "#endif\n"\
+/* QVR BEGIN: vr_gles_define's probe (vr/vr_glsafe.cpp): every call as the first */ \
 "#ifdef QVR_PROBE_DRAWID0\n" /* QVR: vr_gles_define's probe (vr/vr_glsafe.cpp): every call as the first */ \
 "	#undef DRAW_ID\n"\
 "	#define DRAW_ID			0\n"\
 "#endif\n"\
+/* QVR END */ \
 "\n"\
 
 ////////////////////////////////////////////////////////////////
@@ -619,7 +643,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	void main()\n"\
 "	{\n"\
 "		main_body();\n"\
-"		OUT_COLOR = clamp(OUT_COLOR, vec4(0.0), vec4(vec3(OIT_MAX), 1.0));\n"\
+"		OUT_COLOR = clamp(OUT_COLOR, vec4(0.0), vec4(vec3(OIT_MAX), 1.0));\n" /* QVR: OIT keeps colours above 1 (OIT_MAX: the eyes' float scene) */ \
 "		vec4 color = vec4(GammaToLinear(OUT_COLOR.rgb), OUT_COLOR.a);\n"\
 "		float z = 1./gl_FragCoord.w;\n"\
 "#if " QS_STRINGIFY (LINEAR_SPACE_OIT) "\n"\
@@ -651,6 +675,7 @@ LIGHT_BUFFER
 WORLD_CALLDATA_BUFFER
 WORLD_INSTANCEDATA_BUFFER
 WORLD_VERTEX_BUFFER
+// QVR BEGIN: gl_zfix's push back (vr_glsl.h)
 LIQUID_SWELL // QVR
 QVR_ZFIX_FUNCTION // QVR: gl_zfix's push back (vr_glsl.h)
 "layout(location=5) in vec3 in_surfacecentre; // QVR: BSP teleporter visual scaling pivot\n"
@@ -663,6 +688,7 @@ QVR_TEMPORAL_VS_OUTPUT
 "#ifndef QVR_PROBE_NOINVARIANT // QVR: vr_gles_define's probe (vr/vr_glsafe.cpp)\n"
 "invariant gl_Position; // QVR: the opaque world's depth pre-pass (glprogs.world_depth) gives the very same depths\n"
 "#endif\n"
+// QVR END
 "layout(location=0) flat out uint out_flags;\n"
 "layout(location=1) flat out float out_alpha;\n"
 "layout(location=2) out vec3 out_pos;\n"
@@ -675,13 +701,13 @@ QVR_TEMPORAL_VS_OUTPUT
 "layout(location=4) out vec2 out_lmuv;\n"
 "#else\n"
 "layout(location=4) centroid out vec2 out_lmuv;\n"
-"#endif\n"
+"#endif\n" // QVR: closes the Quake VR #if above
 "layout(location=5) out float out_depth;\n"
 "#ifdef QVR_NOPERSP_W // QVR: ES without NV_shader_noperspective_interpolation: w-multiplied (vr/vr_glsafe.cpp esHeader)\n"
 "layout(location=6) out vec2 out_coord;\n"
 "#else\n"
 "layout(location=6) noperspective out vec2 out_coord;\n"
-"#endif\n"
+"#endif\n" // QVR: closes the Quake VR #if above
 "layout(location=7) flat out vec4 out_styles;\n"
 "layout(location=8) flat out float out_lmofs;\n"
 "#ifdef QVR_WORLD_ARRAYS\n" // QVR
@@ -697,13 +723,16 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	Call call = call_data[DRAW_ID];\n"
 "	int instance_id = GET_INSTANCE_ID(call);\n"
 "	Instance instance = instance_data[instance_id];\n"
+// QVR BEGIN: teleporters' look: the surface drawn towards its centre (TeleportLook)
 "	vec3 position = in_pos;\n"
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_WATER) "\n"
 "	if (LiquidKind(call.flags) == 3u) position = in_surfacecentre + (in_pos - in_surfacecentre) * TeleportLook.x;\n"
 "#endif\n"
 "	out_pos = Transform(position, instance);\n"
 "	gl_ClipDistance[1] = dot(vec4(out_pos, 1.0), instance.portalclip);\n"
+// QVR END
 "	gl_Position = ViewProj * vec4(out_pos, 1.0);\n"
+// QVR BEGIN: the swells move the surface on screen and in depth; out_pos stays the flat one's, for the shading
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_WATER) "\n"
 "	if (in_swellpin > 0.) // QVR: the swells move the surface on screen and in depth; out_pos stays the flat one's, for the shading\n"
 "		gl_Position = ViewProj * vec4(LiquidDisplace(out_pos, in_swellpin, LiquidKind(call.flags)), 1.0);\n"
@@ -716,7 +745,9 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 	// on any polygon), the plain ones what is further, overlapping by 2 units (no seam; the same depth there)
 "#if defined(PDO) && PDO\n"
 "	gl_ClipDistance[2] = Parallax3.y + 1.0 - gl_Position.w;\n"
+// QVR END
 "#else\n"
+// QVR BEGIN: temporal AA (vr/vr_temporal.cpp): where it was a frame ago, if it moves by itself or is a liquid
 "	gl_ClipDistance[2] = gl_Position.w - (Parallax3.y - 1.0);\n"
 "#endif\n"
 "	out_prevclip = vec4(0.0); // QVR: temporal AA (vr/vr_temporal.cpp): where it was a frame ago, if it moves by itself or is a liquid\n"
@@ -727,7 +758,9 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	if (TemporalJitter.w > 0.0)\n"
 "		out_prevclip = PrevViewProj * vec4(in_swellpin > 0. ? LiquidDisplace(TransformPrev(position, instance), in_swellpin, LiquidKind(call.flags)) : TransformPrev(position, instance), 1.0);\n"
 "#endif\n"
+// QVR END
 "#endif\n"
+// QVR: was the polygon offset here (CF_USE_POLYGON_OFFSET; gl_zfix's push back instead, above)
 "	out_uv = in_uv.xy;\n"
 "	out_lmuv = in_uv.zw;\n"
 "	out_grime = in_grime.xy; // QVR\n"
@@ -743,6 +776,7 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "#else\n"
 "	out_alpha = instance.alpha < 0.0 ? 1.0 : instance.alpha;\n"
 "#endif\n"
+// QVR BEGIN: a held prop's blood (BoxWounds)
 "	out_glow = instance.glow; // QVR\n"
 "	out_pdepth = instance.parallax * call.extmat.w; // QVR\n"
 "	out_uvclamp = call.uvclamp; // QVR\n"
@@ -753,6 +787,7 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	out_boxpos = (in_pos - instance.woundbox.xyz) * instance.woundbox.w; // QVR\n"
 "	out_retro = vec4(call.retro.xy, call.retro.z > 0.0 ? call.retro.z - 1.0 : instance.retro.x, instance.retro.w); // QVR: retro textures (vr_retro.h); w 1: the world (its decals)\n"
 QVR_WORLD_VS_DECALREACH // QVR: questopt5-15, w 0 on the world's faces no live mark reaches (vr/vr_decals.cpp worldReach)
+// QVR END
 "	out_styles.x = GetLightStyle(in_styles.x);\n"
 "	if (in_styles.y == 255)\n"
 "		out_styles.yzw = vec3(-1.);\n"
@@ -777,6 +812,7 @@ QVR_WORLD_VS_DECALREACH // QVR: questopt5-15, w 0 on the world's faces no live m
 "		out_samplers.zw = call.fbhandle;\n"
 "	else\n"
 "		out_samplers.zw = out_samplers.xy;\n"
+// QVR BEGIN: normal maps and the specular map
 "	out_nmsampler = uvec4(call.nmhandle, call.sphandle); // QVR: and the specular map\n"
 "#endif\n"
 "#ifdef QVR_PROBE_VSPOS\n" // QVR: vr_gles_define's probe (vr/vr_glsafe.cpp): the plain transform, nothing clipped
@@ -787,6 +823,7 @@ QVR_WORLD_VS_DECALREACH // QVR: questopt5-15, w 0 on the world's faces no live m
 "#ifdef QVR_PROBE_NOCLIP\n" // QVR: nothing clipped
 "	gl_ClipDistance[1] = 1.0;\n"
 "	gl_ClipDistance[2] = 1.0;\n"
+// QVR END
 "#endif\n"
 "}\n";
 
@@ -808,12 +845,15 @@ QVR_WORLD_DEPTH_FS_MAIN;
 // QVR END
 
 static const char world_fragment_shader[] =
+// QVR BEGIN: qworld, vr_gles_define's probe: vr_gl_mediump left out of the world's shader
 "#ifdef QVR_PROBE_MPNOWORLD\n" // QVR: qworld, vr_gles_define's probe: vr_gl_mediump left out of the world's shader
 "#undef QVR_MP\n"
 "#define QVR_MP\n"
 "#endif\n"
+// QVR END
 "#if BINDLESS\n"
 "	#extension GL_ARB_bindless_texture : require\n"
+// QVR BEGIN: the bound path's array twins (vr/vr_worldarrays.cpp): the call's layer in all four
 "	#define QVR_WUV(x) (x)\n"
 "#elif defined(QVR_WORLD_ARRAYS)\n" // QVR: the bound path's array twins (vr/vr_worldarrays.cpp): the call's layer in all four
 "	layout(binding=0) uniform QVR_MP sampler2DArray Tex;\n"
@@ -824,7 +864,9 @@ static const char world_fragment_shader[] =
 "	float WLayer = 0.0;\n"
 "	#define QVR_WUV(x) vec3(x, WLayer)\n"
 "	layout(location=9) flat in float in_layer;\n"
+// QVR END
 "#else\n"
+// QVR BEGIN: an external pack's specular map (CF_SPECMAP)
 "	#define QVR_WUV(x) (x)\n"
 "	layout(binding=0) uniform QVR_MP sampler2D Tex;\n"
 "	layout(binding=1) uniform QVR_MP sampler2D FullbrightTex;\n"
@@ -835,6 +877,7 @@ static const char world_fragment_shader[] =
 "layout(binding=9) uniform sampler2D LuxTex; // QVR: the baked light's directions (deluxemaps: r_brush.c), as LMTex\n"
 "#ifdef QVR_NOLIGHTS\n"
 "layout(binding=15) uniform QVR_MP sampler2D DlightTex; // QVR: C5g, the dynamic lights summed on the CPU (vr_gl_world_dlmap), as LMTex\n"
+// QVR END
 "#endif\n"
 "\n"
 FRAMEDATA_BUFFER
@@ -861,12 +904,14 @@ LIQUID_FUNCTIONS // QVR
 "layout(location=4) in vec2 in_lmuv;\n"
 "#else\n"
 "layout(location=4) centroid in vec2 in_lmuv;\n"
-"#endif\n"
+"#endif\n" // QVR: closes the Quake VR #if above
 "layout(location=5) in float in_depth;\n"
+// QVR BEGIN: ES without NV_shader_noperspective_interpolation: w-multiplied (vr/vr_glsafe.cpp esHeader)
 "#ifdef QVR_NOPERSP_W // QVR: ES without NV_shader_noperspective_interpolation: w-multiplied (vr/vr_glsafe.cpp esHeader)\n"
 "layout(location=6) in vec2 in_coord_w;\n"
 "#define in_coord (in_coord_w * gl_FragCoord.w)\n"
 "#else\n"
+// QVR END
 "layout(location=6) noperspective in vec2 in_coord;\n"
 "#endif\n"
 "layout(location=7) flat in QVR_MP vec4 in_styles;\n"
@@ -886,6 +931,7 @@ QVR_PARALLAX_DEPTH_OUT // QVR: pixel depth offset (vr_parallax_depth_write): PDO
 QVR_WORLD_FS_LITE // QVR: the ES lite world's features compiled out of main (VR_GLESWorldLite; QUEST_OPTIMISATIONS.md 6p)
 "void main()\n"
 "{\n"
+// QVR BEGIN: the Quake VR outputs written first (before any early return)
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_WATER) "\n" // QVR: first (before any early return)
 "	QVR_TEMPORAL_WRITE(0.5);\n"
 "#else\n"
@@ -898,16 +944,20 @@ QVR_WORLD_FS_LITE // QVR: the ES lite world's features compiled out of main (VR_
 "	out_fragcolor = vec4(1.0, 0.0, 1.0, 1.0);\n"
 "	return;\n"
 "#endif\n"
+// QVR END
 "#if " QS_STRINGIFY (SHOW_WORLD_NORMALS) "\n"
 "	out_fragcolor = vec4(0.5 + 0.5 * normalize(cross(dFdx(in_pos), dFdy(in_pos))), 0.75);\n"
 "	return;\n"
 "#endif\n"
+// QVR BEGIN: the bound path's array twins (QVR_WORLD_ARRAYS)
 "#ifdef QVR_WORLD_ARRAYS\n"
 "	WLayer = in_layer; // QVR\n"
 "#endif\n"
 "	QVR_MP vec3 fullbright = vec3(0.);\n"
+// QVR END
 "	vec2 uv = in_uv;\n"
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_WATER) "\n"
+// QVR BEGIN: the waves (vr_water_waves) bend the texture a little
 "	uint liquid = LiquidKind(in_flags); // QVR: the waves (vr_water_waves) bend the texture a little\n"
 "	vec3 waves = LiquidWaves(in_pos, cross(dFdx(in_pos), dFdy(in_pos)), liquid);\n"
 "	uv = LiquidWarp(uv, liquid) + waves.xy * vec2(0.02, -0.02);\n"
@@ -917,15 +967,19 @@ QVR_WORLD_FS_LITE // QVR: the ES lite world's features compiled out of main (VR_
 "#ifdef QVR_PROBE_WIAO\n" // QVR: vr_gles_define's probe (C4l): the coordinates' derivatives without dFdx (interpolateAtOffset), the colour read by textureGrad
 "	duvdx = (interpolateAtOffset(in_uv, vec2(0.25, 0.0)) - interpolateAtOffset(in_uv, vec2(-0.25, 0.0))) * 2.0;\n"
 "	duvdy = (interpolateAtOffset(in_uv, vec2(0.0, 0.25)) - interpolateAtOffset(in_uv, vec2(0.0, -0.25))) * 2.0;\n"
+// QVR END
 "#endif\n"
+// QVR BEGIN: the surface's normal, towards the viewer
 "	vec3 facing = normalize(cross(dpdx, dpdy)); // QVR: the surface's normal, towards the viewer\n"
 "	facing = dot(facing, EyePos - in_pos) < 0. ? -facing : facing;\n"
 "	QVR_MP vec3 specular_light = vec3(0.); // QVR: dynamic lights' sheen, added over the texture\n"
 "	QVR_MP vec3 specular_map = vec3(1.); // QVR: an external pack's specular map's colour here (QVR_WORLD_FS_LIGHT)\n"
+// QVR END
 "#if BINDLESS\n"
 "	sampler2D NormalTex = sampler2D(in_nmsampler.xy); // QVR\n"
 "	sampler2D SpecTex = sampler2D(in_nmsampler.zw); // QVR\n"
 "	sampler2D Tex = sampler2D(in_samplers.xy);\n"
+// QVR BEGIN: parallax occlusion mapping (vr_parallax) moves where the textures are read; their mip level is still
 "	sampler2D FullbrightTex = sampler2D(in_samplers.zw); // the texture itself without a fullbright one\n"
 "#endif\n"
 "	// QVR: parallax occlusion mapping (vr_parallax) moves where the textures are read; their mip level is still\n"
@@ -943,11 +997,13 @@ QVR_WORLD_FS_LITE // QVR: the ES lite world's features compiled out of main (VR_
 "	return;\n"
 "#endif\n"
 "#ifdef QVR_PROBE_LUTI\n" // QVR: vr_gles_define's probe (C4f): the palette table's index for the texture's colour (grey), red where it is over 255
+// QVR END
 "	{\n"
 "		uint li = texelFetch(RetroLUT, ivec3(clamp(textureLod(Tex, QVR_WUV(uv), 0.0).rgb, 0.0, 1.0) * 127.0 + 0.5), 0).x;\n"
 "		out_fragcolor = li > 255u ? vec4(1.0, 0.0, 0.0, 1.0) : vec4(vec3(float(li) / 255.0), 1.0);\n"
 "		return;\n"
 "	}\n"
+// QVR BEGIN: vr_gles_define's probe (C4f): the texture coordinates (red, green: their fractions), blue retro lighting on
 "#endif\n"
 "#ifdef QVR_PROBE_UV\n" // QVR: vr_gles_define's probe (C4f): the texture coordinates (red, green: their fractions), blue retro lighting on
 "	out_fragcolor = vec4(fract(in_uv), RetroLight[2].w > 0. ? 1.0 : 0.0, 1.0);\n"
@@ -960,9 +1016,11 @@ QVR_WORLD_FS_LITE // QVR: the ES lite world's features compiled out of main (VR_
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n"
 "#if defined(QVR_PROBE_NOPARALLAX) || defined(QVR_LITE_NOPARALLAX)\n" // QVR: vr_gles_define's probe (C4e); the ES lite world (C4g: VR_GLESWorldLite): no parallax code
 "	bool parallax = false;\n" // (a carved decal sets it: its moved coordinates read with textureGrad)
+// QVR END
 "#else\n"
-"	bool parallax = in_pdepth > 0.; // the instance's depth: the world's, an item box's (vr_parallax_items)\n"
+"	bool parallax = in_pdepth > 0.; // the instance's depth: the world's, an item box's (vr_parallax_items)\n" // QVR: parallax: the instance's depth (was: the fullbright flag test here)
 "#endif\n"
+// QVR BEGIN: where the polygon sits in the relief (1: its bottom, vr_lighting.cpp)
 "	ParallaxPlane = Parallax3.x; // QVR: where the polygon sits in the relief (1: its bottom, vr_lighting.cpp)\n"
 "	if (parallax)\n"
 "		puv = ParallaxUV(NormalTex, uv, duvdx, duvdy, dpdx, dpdy, facing, in_pos - EyePos, in_pdepth, Parallax.z, in_uvclamp);\n"
@@ -1003,12 +1061,16 @@ QVR_WORLD_FS_CARVE // QVR: the carved decals (vr/vr_decals.cpp): their craters m
 "		result = textureGrad(Tex, QVR_WUV(puv), duvdx * 0.5, duvdy * 0.5); // QVR: a mip bias of -1\n"
 "	else\n"
 "		result = texture(Tex, QVR_WUV(uv), -1.0);\n"
+// QVR END
 "#elif DITHER\n"
+// QVR BEGIN: parallax: the relief's texture coordinates
 "	if (parallax)\n"
 "		result = textureGrad(Tex, QVR_WUV(puv), duvdx * 0.70710678, duvdy * 0.70710678); // QVR: -0.5\n"
 "	else\n"
 "		result = texture(Tex, QVR_WUV(uv), -0.5);\n"
+// QVR END
 "#else\n"
+// QVR BEGIN: vr_gles_define's probe (C4k): the level from main()'s derivatives, read by textureLod
 "	if (parallax)\n"
 "		result = textureGrad(Tex, QVR_WUV(puv), duvdx, duvdy); // QVR\n"
 "	else\n"
@@ -1028,15 +1090,19 @@ QVR_WORLD_FS_CARVE // QVR: the carved decals (vr/vr_decals.cpp): their craters m
 "#ifdef QVR_PROBE_CUT1\n" // QVR: vr_gles_define's probe (C4e): the world's fragment shader cut here
 "	out_fragcolor = result;\n"
 "	return;\n"
+// QVR END
 "#endif\n"
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_ALPHATEST) "\n"
+// QVR BEGIN: alpha to coverage (vr_alpha_coverage with MSAA: ShadowFlags 64; opaque draws): the alpha sharpened to
 "	// QVR: alpha to coverage (vr_alpha_coverage with MSAA: ShadowFlags 64; opaque draws): the alpha sharpened to\n"
 "	// about a pixel's width round the cutoff gives the samples covered (smooth edges); without it, Quake's test\n"
 "	float coverage = (result.a - 0.666) / max(fwidth(result.a), 1e-4) + 0.5;\n"
 "	bool a2c = (ShadowFlags & 64u) != 0u && in_alpha >= 1.0;\n"
 "	if (coverage < (a2c ? 0.0 : 0.5))\n"
+// QVR END
 "		discard;\n"
 "#endif\n"
+// QVR BEGIN: detail textures close by; a liquid's unlit texture
 QVR_WORLD_FS_DETAIL // QVR: detail textures close by; a liquid's unlit texture
 QVR_WORLD_FS_WOUNDS // QVR: a held prop's blood (vr/vr_wounds.cpp)
 QVR_WORLD_FS_DECALS // QVR: the decals on the world (vr/vr_decals.cpp)
@@ -1044,12 +1110,14 @@ QVR_WORLD_FS_DECALS // QVR: the decals on the world (vr/vr_decals.cpp)
 "	out_fragcolor = result;\n"
 "	return;\n"
 "#endif\n"
+// QVR END
 "\n"
 "	vec2 lmuv = in_lmuv;\n"
 "#if DITHER\n"
 "	vec2 lmsize = vec2(textureSize(LMTex, 0).xy) * 16.;\n"
 "	lmuv = (floor(lmuv * lmsize) + 0.5) / lmsize;\n"
 "#endif // DITHER\n"
+// QVR BEGIN: retro lighting: the lightmap on its blocky grid (vr_retrolight.h)
 "	if (rl_lightmapped)\n" // QVR: retro lighting: the lightmap on its blocky grid (vr_retrolight.h)
 "		lmuv = RetroLightmapUV(lmuv, vec2(textureSize(LMTex, 0).xy) * 16.);\n"
 "	QVR_MP vec4 lm0 = textureLod(LMTex, lmuv, 0.);\n"
@@ -1058,6 +1126,7 @@ QVR_WORLD_FS_DECALS // QVR: the decals on the world (vr/vr_decals.cpp)
 "	return;\n"
 "#endif\n"
 "	QVR_MP vec3 total_light;\n"
+// QVR END
 "	if (in_styles.y < 0.) // single style fast path\n"
 "		total_light = in_styles.x * lm0.xyz;\n"
 "	else\n"
@@ -1080,6 +1149,7 @@ QVR_WORLD_FS_DECALS // QVR: the decals on the world (vr/vr_decals.cpp)
 "			);\n"
 "		}\n"
 "	}\n"
+// QVR BEGIN: vr_gles_define's probe (C4e): the world's fragment shader cut here
 "#ifdef QVR_PROBE_CUT3\n" // QVR: vr_gles_define's probe (C4e): the world's fragment shader cut here
 "	out_fragcolor = vec4(result.rgb * total_light * 2.0, 1.0);\n"
 "	return;\n"
@@ -1090,7 +1160,9 @@ QVR_WORLD_FS_DECALS // QVR: the decals on the world (vr/vr_decals.cpp)
 "		out_fragcolor.rgb = total_light;\n"
 "	return;\n"
 "#endif\n"
+// QVR END
 "\n"
+// QVR BEGIN: light contrast, normal maps in the baked light, specular
 QVR_WORLD_FS_LIGHT // QVR: light contrast, normal maps in the baked light, specular
 "	QVR_MP vec3 dynamic_light = vec3(0.);\n" // QVR: out here, for retro lighting's levels after the lights
 "	vec3 rl_pos = RetroLightAt(in_pos, RetroLight[1].w); // QVR: retro lighting: where the dynamic lights are found (their blocks)\n"
@@ -1115,8 +1187,9 @@ QVR_WORLD_FS_LIGHT // QVR: light contrast, normal maps in the baked light, specu
 "#if defined(QVR_PROBE_NOLOOP) || defined(QVR_NOLIGHTS)\n" // QVR: vr_gles_define's probe (C4l): the lights' loop compiled out, the rest of the shader kept; glprogs.world_unlit (C4t)
 "	if (false)\n"
 "#else\n"
+// QVR END
 "	if (NumLights > 0u)\n"
-"#endif\n"
+"#endif\n" // QVR: closes the Quake VR #if above
 "	{\n"
 "		uint i, ofs;\n"
 "		ivec3 cluster_coord;\n"
@@ -1146,6 +1219,7 @@ QVR_WORLD_FS_LIGHT // QVR: light contrast, normal maps in the baked light, specu
 "				{\n"
 "					int j = findLSB(mask);\n"
 "					mask ^= 1u << j;\n"
+// QVR BEGIN: vr_gles_define's probe (C4e): a plain point light, its members read in place
 "#ifdef QVR_PROBE_SIMPLELOOP\n" // QVR: vr_gles_define's probe (C4e): a plain point light, its members read in place
 "					{ uint k = ofs + uint(j); float dd = length(Lights[k].origin - in_pos); dynamic_light += max(0., Lights[k].radius - dd) / 256. * Lights[k].color; continue; }\n"
 "#endif\n"
@@ -1205,6 +1279,7 @@ QVR_WORLD_FS_LIGHT // QVR: light contrast, normal maps in the baked light, specu
 "					Light l = Lights[ofs + uint(j)];\n"
 "#endif\n"
 QVR_WORLD_FS_LIGHT_SHADOW // QVR: a light's shadow and spot cone
+// QVR END
 "					// mimics R_AddDynamicLights, up to a point\n"
 "					float rad = l.radius;\n"
 "					vec3 tl = l.origin - rl_pos; // QVR: rl_pos: in_pos, or its retro block's\n"
@@ -1215,6 +1290,7 @@ QVR_WORLD_FS_LIGHT_SHADOW // QVR: a light's shadow and spot cone
 "						continue;\n"
 "					vec3 local_pos = l.origin - facing * dist;\n" // QVR: facing (the plane is made first, for the normal map)
 "					minlight = rad - minlight;\n"
+// QVR BEGIN: the direction to the light once, for its cone, angle and sheen
 "					dist = length(rl_pos - local_pos);\n"
 "					float add = clamp((minlight - dist) / 16.0, 0.0, 1.0) * max(0., rad - dist) / 256.;\n"
 "					if (add <= 0.) // QVR\n"
@@ -1226,10 +1302,13 @@ QVR_WORLD_FS_LIGHT_SHADOW // QVR: a light's shadow and spot cone
 "					add *= LightAngle(ndl, 0.0); // QVR\n"
 "					dynamic_light += add * l.color;\n"
 "#endif\n" // QVR: (the plain form)
+// QVR END
 "				}\n"
 "			}\n"
+// QVR: was total_light += max(min(dynamic_light, 1. - total_light), 0.); (the VR lights' loop adds it its own way, above)
 "		}\n"
 "	}\n"
+// QVR BEGIN: vr_gles_define's probe (C4e): the world's fragment shader cut here
 "#ifdef QVR_PROBE_CUT4\n" // QVR: vr_gles_define's probe (C4e): the world's fragment shader cut here
 "	out_fragcolor = vec4(result.rgb * total_light * 2.0, 1.0);\n"
 "	return;\n"
@@ -1246,6 +1325,7 @@ QVR_WORLD_FS_LIGHT_SHADOW // QVR: a light's shadow and spot cone
 "	else\n"
 "		total_light += max(min(dynamic_light, 1. - total_light), 0.);\n" // QVR: after the lights (0 added where none)
 
+// QVR END
 "#if DITHER >= 2\n"
 "	total_light = floor(total_light * 63. + 0.5) * (2./63.);\n"
 "#else\n"
@@ -1272,7 +1352,7 @@ QVR_WORLD_FS_ALPHA // QVR: alpha to coverage; the liquid's alpha and refraction
 "	out_fragcolor.rgb = sqrt(out_fragcolor.rgb);\n"
 "	float luma = dot(out_fragcolor.rgb, vec3(.25, .625, .125));\n"
 "	float nearnoise = tri(whitenoise01(lmuv * lmsize)) * luma * TextureDither;\n"
-"	float farnoise = Fog.w > 0. && ScreenDither != 0. ? SCREEN_SPACE_NOISE() * ScreenDither : 0.;\n"
+"	float farnoise = Fog.w > 0. && ScreenDither != 0. ? SCREEN_SPACE_NOISE() * ScreenDither : 0.;\n" // QVR: vr_dither: no screen-space noise where the scene's dither is off
 "	out_fragcolor.rgb += mix(nearnoise, farnoise, farblend);\n"
 "	out_fragcolor.rgb *= out_fragcolor.rgb;\n"
 "#endif // DITHER == 1\n"
@@ -1280,6 +1360,7 @@ QVR_WORLD_FS_ALPHA // QVR: alpha to coverage; the liquid's alpha and refraction
 "	// nuke extra precision in 10-bit framebuffer\n"
 "	out_fragcolor.rgb = floor(out_fragcolor.rgb * 255. + 0.5) * (1./255.);\n"
 "#elif DITHER == 0\n"
+// QVR BEGIN: vr_dither: the scene's dither (0 in the eyes; negative: the eyes' own dither)
 "	if (ScreenDither != 0.) out_fragcolor.rgb += QvrScreenDither(out_fragcolor.rgb, ScreenDither); // QVR: 0 in the eyes (vr_dither: VR_SceneDither), but drawn straight into an image (negative: the eyes' own dither); no noise made to be multiplied by 0\n"
 "#endif\n"
 "#ifdef QVR_PROBE_UVLATE\n" // QVR: vr_gles_define's probe (C4g): the texture coordinates' fractions, the whole shader kept live
@@ -1296,6 +1377,7 @@ QVR_WORLD_FS_ALPHA // QVR: alpha to coverage; the liquid's alpha and refraction
 "		float dbg_k = ParallaxDist * dot(facing, normalize(EyePos - in_pos)) / max(in_pdepth, 1e-3);\n"
 "		out_fragcolor.rgb = gl_FragDepth != gl_FragCoord.z ? vec3(dbg_k > 0. ? 0.15 + 0.85 * clamp(dbg_k, 0., 1.) : 0., dbg_k < 0. ? 0.15 + 0.85 * clamp(-dbg_k, 0., 1.) : 0., 0.) : vec3(0., 0., 0.25);\n"
 "	}\n"
+// QVR END
 "#endif\n"
 "}\n";
 
@@ -1321,19 +1403,24 @@ LIQUID_SWELL // QVR
 "#if BINDLESS\n"
 "	layout(location=3) flat out uvec2 out_sampler;\n"
 "#endif\n"
+// QVR BEGIN: the liquid's kind
 "layout(location=4) flat out uint out_flags; // QVR: the liquid's kind\n"
 "layout(location=20) out float out_rim; // QVR: 1 + the distance to the shore (the swells' mesh), 0 unknown: the foam\n"
 QVR_TEMPORAL_BLOCK // QVR: temporal AA's motion vectors (vr/vr_temporal.cpp)
 QVR_TEMPORAL_VS_OUTPUT
+// QVR END
 "\n"
 "void main()\n"
 "{\n"
 "	Call call = call_data[DRAW_ID];\n"
 "	int instance_id = GET_INSTANCE_ID(call);\n"
 "	Instance instance = instance_data[instance_id];\n"
+// QVR BEGIN: teleporters' look: the surface drawn towards its centre (TeleportLook)
 "	vec3 position = LiquidKind(call.flags) == 3u ? in_surfacecentre + (in_pos - in_surfacecentre) * TeleportLook.x : in_pos;\n"
 "	vec3 pos = Transform(position, instance);\n"
+// QVR END
 "	gl_Position = ViewProj * vec4(pos, 1.0);\n"
+// QVR BEGIN: the geometric waves (vr/vr_water.cpp); out_pos stays the flat surface's
 "	if (in_swellpin > 0.) // QVR: the geometric waves (vr/vr_water.cpp); out_pos stays the flat surface's\n"
 "		gl_Position = ViewProj * vec4(LiquidDisplace(pos, in_swellpin, LiquidKind(call.flags)), 1.0);\n"
 "	out_prevclip = vec4(0.0); // QVR: temporal AA: where it was a frame ago (the waves as now)\n"
@@ -1342,6 +1429,7 @@ QVR_TEMPORAL_VS_OUTPUT
 "		out_prevclip = PrevViewProj * vec4(in_swellpin > 0. ? LiquidDisplace(TransformPrev(position, instance), in_swellpin, LiquidKind(call.flags)) : TransformPrev(position, instance), 1.0);\n"
 "#endif\n"
 "	out_rim = in_swellpin; // QVR\n"
+// QVR END
 "	out_uv = in_uv.xy;\n"
 "	out_pos = pos - EyePos;\n"
 "	out_flags = call.flags; // QVR\n"
@@ -1380,6 +1468,7 @@ QVR_TEMPORAL_FS_OUTPUT
 "\n"
 "void main()\n"
 "{\n"
+// QVR BEGIN: the liquid's look (vr_water_*), in the world
 "	QVR_TEMPORAL_WRITE(0.5); // QVR\n"
 "	vec3 pos = in_pos + EyePos; // QVR: the liquid's look (vr_water_*), in the world\n"
 "	vec3 facing = normalize(cross(dFdx(pos), dFdy(pos)));\n"
@@ -1387,20 +1476,25 @@ QVR_TEMPORAL_FS_OUTPUT
 "	uint liquid = LiquidKind(in_flags);\n"
 "	vec3 waves = LiquidWaves(pos, facing, liquid);\n"
 "	vec2 uv = LiquidWarp(in_uv, liquid) + waves.xy * vec2(0.02, -0.02);\n"
+// QVR END
 "#if BINDLESS\n"
 "	sampler2D Tex = sampler2D(in_sampler);\n"
 "#endif\n"
 "	vec4 result = texture(Tex, uv);\n"
+// QVR BEGIN: lava's glow above 1 in the eyes' float scene (vr_tonemap)
 "	vec3 n = LiquidNormal(waves, facing); // QVR\n"
 "	float alpha = in_alpha;\n"
 "	vec3 liquid_tex = result.rgb; // QVR\n"
 "	result.rgb = QvrSceneTone(LiquidShade(result.rgb, result.rgb, vec3(1.0), pos, n, facing, waves.z, liquid, alpha)); // QVR: lava's glow above 1 in the eyes' float scene (vr_tonemap)\n"
 "	result.rgb = min(LiquidFoam(result.rgb, liquid_tex, vec3(1.0), pos, facing, waves.z, in_rim, liquid, false, alpha), vec3(max(SceneTone.x, 1.0))); // QVR\n"
+// QVR END
 "	result.rgb = ApplyFog(result.rgb, in_pos);\n"
+// QVR BEGIN: blood in it (vr_water_blood)
 "	result.a *= alpha; // QVR\n"
 "	result = LiquidRefract(result, pos, n, facing, liquid); // QVR\n"
 "	result = LiquidBlood(result, pos, facing, liquid, clamp(dot(liquid_tex, vec3(0.3, 0.59, 0.11)) * 3.0 + 0.2, 0.4, 1.0)); // QVR: blood in it (vr_water_blood)\n"
 "	result.a *= LiquidEdge; // QVR: the wavy edge (LiquidFoam): what is behind seen past it\n"
+// QVR END
 "	out_fragcolor = result;\n"
 "#if DITHER\n"
 "	if (Fog.w > 0.)\n"
@@ -1638,6 +1732,7 @@ NOISE_FUNCTIONS
 "	int		Pose2;\n"\
 "	float	Blend;\n"\
 "	int		Padding;\n"\
+/* QVR BEGIN: xyz towards the model's light, w how much it replaces the fixed direction */ \
 "	vec4	LightDir; // QVR: xyz towards the model's light, w how much it replaces the fixed direction\n"\
 "	vec4	Glow; // QVR: x the force grab glow (vr/vr_fgfx.cpp), y 1 + the bumps' strength on its own light (vr_normalmap_models), negative unless shaded on a par with the world (vr_model_light_parity), z the fullbright boost (vr/vr_emissive.cpp), w parallax mapping's depth in units\n"\
 "	vec4	Ambient[6]; // QVR: the light around it (vr/vr_ambient.cpp): xyz +X -X +Y -Y +Z -Z over the model's own, [0].w how much it applies, [1].w how much of the directional shading stays\n"\
@@ -1665,33 +1760,39 @@ NOISE_FUNCTIONS
 "	vec4	Recolor[4]; // QVR: an armed humanoid's recolour by its weapon (vr/vr_humlook.cpp): [0] the clothes' colour, its strength; [1] the pack's; [2] their lightness factors and tint shares (clothes xy, pack zw); [3] x 1 + its mask's first word in HumMasks (0: none), yz the mask's size, w the mask shown\n"\
 "	vec4	Elite; // QVR: the elite marker (vr/vr_humlook.cpp eliteGlow; ModelRimReflect): rgb its glow times its strength, w its rim power in halves (whole part) and half its fill share (fraction; zero: none)\n"\
 "	ivec4	Motion; // QVR: temporal AA (vr/vr_temporal.cpp): x its vertices' slot this frame in MotionCur, y last frame's in MotionPrev (-1 none), z 1: one of the player's own, drawn at the flatscreen model FOV\n"\
+/* QVR END */ \
 "};\n"\
 "\n"\
 QVR_STEREO_VIEWS /* QVR: single-pass stereo (multiview twins only) */ \
 "layout(std430, binding=1) restrict readonly buffer InstanceBuffer\n"\
 "{\n"\
+/* QVR BEGIN: single-pass stereo: the mono view's matrices (QVR_MULTIVIEW) */ \
 "#ifdef QVR_MULTIVIEW\n"\
 "	mat4	ViewProjMono;\n"\
 "	vec3	EyePosMono;\n"\
 "#else\n"\
+/* QVR END */ \
 "	mat4	ViewProj;\n"\
 "	vec3	EyePos;\n"\
 "#endif\n"\
 "	float	BatchDlightsFlat; // QVR (C5h): 1 the batch's dynamic lights added flat on the CPU (your body, vr_gl_alias_body 2): ModelDynamicLights skips them\n"\
 "	vec4	Fog;\n"\
 "	float	ScreenDither;\n"\
+/* QVR BEGIN: flatscreen play's model FOV (vr/vr_flatplay.cpp modelFov): x and y's scale round the view axis, 0 none */ \
 "	float	FlatFovScale; // QVR: flatscreen play's model FOV (vr/vr_flatplay.cpp modelFov): x and y's scale round the view axis, 0 none\n"\
 "	float	FlatFovNear;\n"\
 "	float	FlatFovFar;\n"\
 "	int		BatchBaseVertex; // QVR (questopt5-12): the draws' base vertex (gl_mesh.c's pools): off gl_VertexID, the model's own vertex\n"\
 "	uint	BatchPoseBase; // QVR (questopt5-12): its poses' first element in PackedPosNor (the whole pool bound: gl_mesh.c; 0: its own range)\n"\
 "	uint	BatchFracBase; // QVR (questopt5-12): ... and in PoseFrac\n"\
+/* QVR END */ \
 "	InstanceData instances[];\n"\
 "};\n"\
 
 ////////////////////////////////////////////////////////////////
 
 static const char alias_vertex_shader[] =
+// QVR BEGIN: a shadow map's casters drawn once into all their faces (vr/vr_lighting.cpp, vr_shadow_layered)
 "#ifdef LAYERED // QVR: a shadow map's casters drawn once into all their faces (vr/vr_lighting.cpp, vr_shadow_layered)\n"
 "#if LAYERED == 1\n"
 "#extension GL_ARB_shader_viewport_layer_array : require\n"
@@ -1701,7 +1802,9 @@ static const char alias_vertex_shader[] =
 "#extension GL_NV_viewport_array2 : require\n"
 "#endif\n"
 "#endif\n"
+// QVR END
 ALIAS_INSTANCE_BUFFER
+// QVR BEGIN: each draw's instance (low 16 bits) and face (the rest), the faces' view-projections
 "#ifdef LAYERED // QVR: each draw's instance (low 16 bits) and face (the rest), the faces' view-projections\n"
 "layout(std430, binding=7) restrict readonly buffer FaceBuffer\n"
 "{\n"
@@ -1716,6 +1819,7 @@ ALIAS_INSTANCE_BUFFER
 "#ifndef QVR_PROBE_NOINVARIANT // QVR: vr_gles_define's probe (vr/vr_glsafe.cpp)\n"
 "invariant gl_Position; // QVR: the models' depth pre-pass (glprogs.alias_depth) gives the very same depths\n"
 "#endif\n"
+// QVR END
 "\n"
 "struct PoseVertex\n"
 "{\n"
@@ -1738,15 +1842,15 @@ ALIAS_INSTANCE_BUFFER
 "	vec3 bind_pos; // QVR: in_pos, a bare forearm's hand's end inside the arm folded in (QVR_ALIAS_VS_HANDFOLD)\n"
 "	PoseVertex GetPoseVertex(uint pose)\n"
 "	{\n"
-"		mat3x4 blendmat = BonePoses[pose + uint(in_indices.x)] * in_weights.x;\n"
+"		mat3x4 blendmat = BonePoses[pose + uint(in_indices.x)] * in_weights.x;\n" // QVR: GLSL ES: no implicit int to uint conversion
 "		blendmat += BonePoses[pose + uint(in_indices.y)] * in_weights.y;\n"
 "		if (in_weights.z + in_weights.w > 0.0)\n"
 "		{\n"
-"			blendmat += BonePoses[pose + uint(in_indices.z)] * in_weights.z;\n"
+"			blendmat += BonePoses[pose + uint(in_indices.z)] * in_weights.z;\n" // QVR: GLSL ES: no implicit int to uint conversion
 "			blendmat += BonePoses[pose + uint(in_indices.w)] * in_weights.w;\n"
 "		}\n"
 "		mat4x3 anim = transpose(blendmat);\n"
-"		return PoseVertex((anim * vec4(bind_pos, 1.0)).xyz, (anim * vec4(in_nor.xyz, 0.0)).xyz);\n"
+"		return PoseVertex((anim * vec4(bind_pos, 1.0)).xyz, (anim * vec4(in_nor.xyz, 0.0)).xyz);\n" // QVR: the IQM bind pose (bind_pos)
 "	}\n"
 "\n"
 "#else // PV_QUAKE1 || PV_MD3\n"
@@ -1756,6 +1860,7 @@ ALIAS_INSTANCE_BUFFER
 "	{\n"
 "		uvec2 PackedPosNor[];\n"
 "	};\n"
+// QVR BEGIN: each pose's vertex dequantised (vr/vr_mdldequant.cpp): its offset from the stored bytes, in steps (zero: the b
 "#if POSEVERTTYPE == 0 // QVR: each pose's vertex dequantised (vr/vr_mdldequant.cpp): its offset from the stored bytes, in steps (zero: the bytes)\n"
 "	layout(std430, binding=11) restrict readonly buffer PoseFracBuffer\n"
 "	{\n"
@@ -1767,14 +1872,15 @@ ALIAS_INSTANCE_BUFFER
 "		return frac == 0u ? pos : pos + unpackSnorm4x8(frac).xyz * 0.5;\n"
 "	}\n"
 "#endif\n"
+// QVR END
 "\n"
 "	PoseVertex GetPoseVertex (uint pose)\n"
 "	{\n"
-"		uvec2 data = PackedPosNor[BatchPoseBase + pose + uint(ALIAS_VERTEX_ID)];\n"
+"		uvec2 data = PackedPosNor[BatchPoseBase + pose + uint(ALIAS_VERTEX_ID)];\n" // QVR: the alias mesh pools' batches (BatchPoseBase, questopt5-12)
 "#if POSEVERTTYPE == 2 // PV_MD3\n"
 "		PoseVertex ret;\n"
 "		ret.pos = vec3((ivec3(data.xxy >> uvec3(0, 16, 0)) & 65535) - 32768);\n"
-"		vec2 spherical = vec2((data.yy >> uvec2(16, 24)) & 255u) * (2.0 * 3.14159265 / 255.0);\n"
+"		vec2 spherical = vec2((data.yy >> uvec2(16, 24)) & 255u) * (2.0 * 3.14159265 / 255.0);\n" // QVR: GLSL ES: no implicit int to uint conversion
 "		float sinlat = sin(spherical.x);\n"
 "		float coslat = cos(spherical.x);\n"
 "		float sinlng = sin(spherical.y);\n"
@@ -1790,10 +1896,12 @@ ALIAS_INSTANCE_BUFFER
 "\n"
 "#endif // POSEVERTTYPE check\n"
 "\n"
+// QVR BEGIN: the recoil steadied (ZeroBlend), the poses' occlusion
 QVR_ALIAS_VS_FUNCTIONS // QVR: the recoil steadied (ZeroBlend), the poses' occlusion
 QVR_DENT_FUNCTIONS // QVR: flesh dents (vr/vr_dents.cpp)
 QVR_FLATFOV_POINT_GLSL // QVR: flatscreen play's model FOV (vr/vr_flatfov_glsl.h)
 QVR_ALIAS_VS_VLIGHT_DECL // QVR: the plain forms' light at the vertices (C4y)
+// QVR END
 "float r_avertexnormal_dot(vec3 vertexnormal, vec3 dir) // from MH \n"
 "{\n"
 "	float d = dot(vertexnormal, dir);\n"
@@ -1810,6 +1918,7 @@ QVR_ALIAS_VS_VLIGHT_DECL // QVR: the plain forms' light at the vertices (C4y)
 "#endif\n"
 "layout(location=1) out vec4 out_color;\n"
 "layout(location=2) out vec3 out_pos;\n"
+// QVR BEGIN: the alias vertex shader's Quake VR outputs
 QVR_ALIAS_VS_OUTPUTS // QVR: the alias vertex shader's Quake VR outputs
 QVR_TEMPORAL_BLOCK // QVR: temporal AA's motion vectors (vr/vr_temporal.cpp): each vertex's world position kept a frame
 QVR_TEMPORAL_VS_OUTPUT
@@ -1817,19 +1926,23 @@ QVR_TEMPORAL_VS_OUTPUT
 "layout(std430, binding=13) restrict writeonly buffer MotionCurBuffer { vec4 MotionCur[]; };\n"
 "layout(std430, binding=14) restrict readonly buffer MotionPrevBuffer { vec4 MotionPrev[]; };\n"
 "#endif\n"
+// QVR END
 "\n"
 "layout(location=86) uniform vec4 ShadowClip; // QVR: enabled only for clipped shadow casters\n"
 "void main()\n"
 "{\n"
+// QVR BEGIN: parallax mapping's depth (vr_parallax_models)
 "	InstanceData inst = instances[ALIAS_INSTANCE_ID];\n"
 "	out_glow = inst.Glow.x; // QVR\n"
 "	out_fbboost = inst.Glow.z; // QVR\n"
 "	out_pdepth = inst.Glow.w; // QVR: parallax mapping's depth (vr_parallax_models)\n"
+// QVR END
 "	out_texcoord = in_uv;\n"
 QVR_ALIAS_VS_HANDFOLD // QVR: a bare forearm's hand's end inside the arm folded in (vr/vr_view.cpp skinTint)
 "	PoseVertex pose1 = GetPoseVertex(uint(inst.Pose1));\n"
 "	PoseVertex pose2 = GetPoseVertex(uint(inst.Pose2));\n"
 "	mat4x3 worldmatrix = transpose(mat3x4(inst.WorldMatrix[0], inst.WorldMatrix[1], inst.WorldMatrix[2]));\n"
+// QVR BEGIN: r_lerpmodels 3: along a spline through four poses, the limbs swung round their joints
 "	vec3 lerpedPos = mix(pose1.pos, pose2.pos, inst.Blend);\n"
 QVR_ALIAS_VS_SMOOTH // QVR: r_lerpmodels 3: along a spline through four poses, the limbs swung round their joints
 QVR_ALIAS_VS_DENTS // QVR: flesh dents (vr/vr_dents.cpp): pushed in round where the blows struck
@@ -1859,7 +1972,9 @@ QVR_ALIAS_VS_DENTS // QVR: flesh dents (vr/vr_dents.cpp): pushed in round where 
 "	if (TemporalJitter.w > 0.0)\n"
 "		out_prevclip = PrevViewProj * vec4(inst.Motion.y >= 0 ? MotionPrev[inst.Motion.y + ALIAS_VERTEX_ID].xyz : lerpedVert, 1.0);\n"
 "#endif\n"
+// QVR END
 "	out_pos = lerpedVert - EyePos;\n"
+// QVR BEGIN: the light tiles are read at its true place
 "	out_nor = mat3(worldmatrix) * mix(pose1.nor, pose2.nor, inst.Blend); // QVR\n"
 "	out_depth = gl_Position.w; // QVR\n"
 "	vec4 lightclip = gl_Position; // QVR: the light tiles are read at its true place\n"
@@ -1868,6 +1983,7 @@ QVR_ALIAS_VS_DENTS // QVR: flesh dents (vr/vr_dents.cpp): pushed in round where 
 "		lightclip = ViewProj * vec4(lerpedVert, 1.0);\n"
 "#endif\n"
 "	out_coord = (lightclip.xy / lightclip.w * 0.5 + 0.5) * vec2(" QS_STRINGIFY (LIGHT_TILES_X) ", " QS_STRINGIFY (LIGHT_TILES_Y) "); // QVR\n"
+// QVR END
 "	// transform world X and Z axes to local space\n"
 "	mat3 orientation = mat3(normalize(worldmatrix[0].xyz), normalize(worldmatrix[1].xyz), normalize(worldmatrix[2].xyz));\n"
 "	orientation = transpose(orientation);\n"
@@ -1875,6 +1991,7 @@ QVR_ALIAS_VS_SHADE // QVR: the model's light direction and shade (vr_model_light
 "	out_color = clamp(inst.LightColor * vec4(vec3(shade), 1.0), 0.0, 1.0);\n"
 "	uint overbright = floatBitsToUint(Fog.w) >> 31;\n"
 "	out_color.rgb = ldexp(out_color.rgb, ivec3(overbright));\n"
+// QVR BEGIN: the models' light worked out at the vertices (C4y)
 QVR_ALIAS_VS_VLIGHT // QVR: ... worked out (C4y)
 QVR_ALIAS_VS_WOUNDSIDE // QVR: which side's wound mask it reads (your body's: one a side, vr/vr_wounds.cpp)
 QVR_ALIAS_VS_RETRO // QVR: its retro textures' set (your body's: by part, vr/vr_retro.cpp)
@@ -1889,10 +2006,12 @@ QVR_ALIAS_VS_RETRO // QVR: its retro textures' set (your body's: by part, vr/vr_
 "	out_texcoord *= gl_Position.w;\n"
 "#endif\n"
 "#endif\n"
+// QVR END
 "}\n";
 
 ////////////////////////////////////////////////////////////////
 
+// QVR BEGIN: wounds painted on models (vr/vr_wounds.cpp)
 static const char wound_paint_fragment_shader[] =
 QVR_WOUND_PAINT_FS // QVR: wounds painted on models (vr/vr_wounds.cpp)
 ;
@@ -1903,15 +2022,19 @@ QVR_BOX_WOUND_PAINT_VS // QVR: a held brush model's blood: its box drawn into it
 
 ////////////////////////////////////////////////////////////////
 
+// QVR END
 static const char alias_fragment_shader[] =
+// QVR BEGIN: qworld, vr_gles_define's probe: vr_gl_mediump left out of the models' shader
 "#ifdef QVR_PROBE_MPNOALIAS\n" // QVR: qworld, vr_gles_define's probe: vr_gl_mediump left out of the models' shader
 "#undef QVR_MP\n"
 "#define QVR_MP\n"
 "#endif\n"
+// QVR END
 ALIAS_INSTANCE_BUFFER
 QVR_ALIAS_FS_HEADER // QVR: the frame data, lights and functions the alias fragment shader uses
 NOISE_FUNCTIONS
 "\n"
+// QVR BEGIN: authored skin only
 "layout(binding=0) uniform QVR_MP sampler2D Tex;\n"
 "layout(binding=1) uniform QVR_MP sampler2D FullbrightTex;\n"
 "layout(binding=2) uniform sampler2D NormalTex; // QVR\n"
@@ -1924,6 +2047,7 @@ NOISE_FUNCTIONS
 "	layout(location=0) in vec2 in_texcoord_w;\n"
 "	#define in_texcoord (in_texcoord_w * gl_FragCoord.w)\n"
 "#elif MODE == " QS_STRINGIFY (ALIASSHADER_NOPERSP) "\n"
+// QVR END
 "	layout(location=0) noperspective in vec2 in_texcoord;\n"
 "#else\n"
 "	layout(location=0) in vec2 in_texcoord;\n"
@@ -1933,6 +2057,7 @@ NOISE_FUNCTIONS
 QVR_ALIAS_FS_INPUTS // QVR: the alias fragment shader's Quake VR inputs
 "\n"
 OIT_OUTPUT (out_fragcolor)
+// QVR BEGIN: temporal AA's motion vectors (vr/vr_temporal.cpp)
 QVR_TEMPORAL_BLOCK // QVR: temporal AA's motion vectors (vr/vr_temporal.cpp)
 QVR_TEMPORAL_FS_OUTPUT
 "\n"
@@ -1943,14 +2068,18 @@ QVR_ALIAS_FS_LITE // QVR: the ES lite form's switches compiled out of main (GL_A
 "#ifdef QVR_PROBE_AMEDIUMP\n" // QVR: vr_gles_define's probe (C5f): main's own floats at medium precision (the functions above keep highp)
 "precision mediump float;\n"
 "#endif\n"
+// QVR END
 "void main()\n"
 "{\n"
+// QVR BEGIN: the Quake VR outputs written first (before any early return)
 "	QVR_TEMPORAL_WRITE(0.0); // QVR: first (before any early return)\n"
 "#if defined(QVR_PROBE_FSCONST) || defined(QVR_PROBE_ALIASCONST)\n" // QVR: vr_gles_define's probe (vr/vr_glsafe.cpp): a constant magenta (ALIASCONST: the models' alone, C4h)
 "	out_fragcolor = vec4(1.0, 0.0, 1.0, 1.0);\n"
 "	return;\n"
 "#endif\n"
+// QVR END
 "	vec2 uv = in_texcoord;\n"
+// QVR BEGIN: the models' plain form (QVR_ALIAS_FS_PLAIN)
 "#ifdef QVR_APLAIN_NOSKIN\n" // QVR: the models' plain form (QVR_ALIAS_FS_PLAIN)
 "	const bool gloveShell = false;\n"
 "#else\n"
@@ -1974,6 +2103,7 @@ QVR_ALIAS_FS_LITE // QVR: the ES lite form's switches compiled out of main (GL_A
 "	vec3 morphSeam; // QVR\n"
 "	bool morphShown = Morph(morphSeam); // QVR: discarded at the end (after the derivatives)\n"
 "#endif\n"
+// QVR END
 "#if MODE == " QS_STRINGIFY (ALIASSHADER_NOPERSP) "\n"
 // QVR BEGIN: no half-texel shift back to the software renderer's texel corners (upstream's `uv -= 0.5 / size`): the skin is
 // read at the texel centres the mesh's ST put the vertices on (gl_mesh.c's + 0.5), as the standard path reads it. Quake VR's
@@ -1984,6 +2114,7 @@ QVR_ALIAS_FS_LITE // QVR: the ES lite form's switches compiled out of main (GL_A
 "	QVR_MP vec4 result = textureLod(Tex, uv, 0.);\n"
 // QVR END
 "#else\n"
+// QVR BEGIN: parallax occlusion mapping on the skin's heights
 QVR_ALIAS_FS_PARALLAX // QVR: parallax occlusion mapping on the skin's heights
 "	vec4 retro = instances[in_instance].Retro; // QVR: retro textures (vr_retro.h)\n"
 "	RetroBegin(in_retroset, retro.y > 0.0 ? retro.yz : vec2(textureSize(Tex, 0)), duvdx, duvdy, dpdx, dpdy, normalize(cross(dpdx, dpdy)));\n"
@@ -1994,14 +2125,18 @@ QVR_ALIAS_FS_RECOLOR // QVR: an armed humanoid's recolour by its weapon (vr/vr_h
 "#ifdef QVR_PROBE_AMIN\n" // QVR: vr_gles_define's probe (C4m): the models' floor, the skin times the vertex light
 "	out_fragcolor = vec4(result.rgb * in_color.rgb, 1.0);\n"
 "	return;\n"
+// QVR END
 "#endif\n"
 "#if ALPHATEST\n"
+// QVR BEGIN: alpha to coverage (vr_alpha_coverage with MSAA; opaque draws): the alpha sharpened to about a pixel's
 "	// QVR: alpha to coverage (vr_alpha_coverage with MSAA; opaque draws): the alpha sharpened to about a pixel's\n"
 "	// width round the cutoff gives the samples covered; without it, Quake's test\n"
 "	float coverage = (result.a - 0.666) / max(fwidth(result.a), 1e-4) + 0.5;\n"
 "	bool a2c = (ShadowFlags & 64u) != 0u && in_color.a >= 1.0;\n"
 "	if (coverage < (a2c ? 0.0 : 0.5))\n"
+// QVR END
 "		discard;\n"
+// QVR BEGIN: wounds, normal maps, occlusion, the model's light
 "#endif\n"
 QVR_ALIAS_FS_LIGHT // QVR: wounds, normal maps, occlusion, the model's light
 "#ifdef QVR_PROBE_ALIGHTEND\n" // QVR: vr_gles_define's probe (C4m): the models' shader ended after their light
@@ -2010,7 +2145,9 @@ QVR_ALIAS_FS_LIGHT // QVR: wounds, normal maps, occlusion, the model's light
 "#endif\n"
 "#if ALPHATEST\n"
 "	result.rgb *= light;\n"
+// QVR END
 "#else\n"
+// QVR BEGIN: light: the model's own (QVR_ALIAS_FS_LIGHT)
 "	result.rgb = mix(result.rgb, result.rgb * light, result.a);\n" // QVR: light: the model's own (QVR_ALIAS_FS_LIGHT)
 "#endif\n"
 "	result.rgb += spec; // QVR\n"
@@ -2021,16 +2158,19 @@ QVR_ALIAS_FS_LIGHT // QVR: wounds, normal maps, occlusion, the model's light
 "#ifdef QVR_PROBE_ARIMEND\n" // QVR: vr_gles_define's probe (C4m): the models' shader ended before its glows, fog and output
 "	out_fragcolor = vec4(result.rgb, 1.0);\n"
 "	return;\n"
+// QVR END
 "#endif\n"
 "#if POSEVERTTYPE == 2 \n"
 "	result.a *= in_color.a;\n"
 "#else\n"
 "	result.a = in_color.a;\n"
 "#endif\n"
+// QVR BEGIN: the samples it covers (GL_SAMPLE_ALPHA_TO_ONE writes 1)
 "#if ALPHATEST\n"
 "	if (a2c)\n"
 "		result.a = clamp(coverage, 0.0, 1.0); // QVR: the samples it covers (GL_SAMPLE_ALPHA_TO_ONE writes 1)\n"
 "#endif\n"
+// QVR END
 "#if MODE == " QS_STRINGIFY (ALIASSHADER_NOPERSP) "\n"
 "	QVR_MP vec3 fullbright = textureLod(FullbrightTex, uv, 0.).rgb;\n" // QVR: fullbright: dimmed or boosted (QVR_ALIAS_FS_GLOW)
 "#elif defined(QVR_PROBE_ANOFB) || defined(QVR_APLAIN_NOFB)\n" // QVR: vr_gles_define's probe (C5f); qtune: a batch whose skins have no fullbrights (gl_shaders.c ALIASVAR_NOFB): no fullbright fetch
@@ -2044,7 +2184,7 @@ QVR_ALIAS_FS_GLOW // QVR: fullbrights, wounds' glow, force grab's glow, morphs
 "	float fog = exp2(abs(Fog.w) * -dot(in_pos, in_pos));\n"\
 "	fog = clamp(fog, 0.0, 1.0);\n"
 "	result.rgb = mix(Fog.rgb, result.rgb, fog);\n"
-"#endif\n"
+"#endif\n" // QVR: closes the Quake VR #if above
 "	out_fragcolor = result;\n"
 "#if MODE == " QS_STRINGIFY (ALIASSHADER_DITHER) " || MODE == " QS_STRINGIFY (ALIASSHADER_NOPERSP) "\n"
 "	// Note: sign bit is used as overbright flag\n"
@@ -2090,10 +2230,12 @@ FRAMEDATA_BUFFER
 NOISE_FUNCTIONS
 "\n"
 "layout(binding=0) uniform sampler2D Tex;\n"
+// QVR BEGIN: soft sprites (vr/vr_water.cpp's opaqueSceneDistances)
 "layout(binding=1) uniform sampler2D SceneDistances; // QVR: soft sprites (vr/vr_water.cpp's opaqueSceneDistances)\n"
 "layout(location=0) uniform vec4 Soft; // QVR: x the fade distance (0: none), y 1: soft (premultiplied, after the translucent pass: r_sprite.c)\n"
 "layout(location=1) uniform vec4 RetroSprite; // QVR: retro textures (vr/vr_retro.h): x the set (0 none), yz the texture's Quake size\n"
 QVR_RETRO_GLSL(QS_STRINGIFY (QVR_RETRO_LUT_UNIT_SPRITE)) // QVR: retro textures (vr/vr_retro.h)
+// QVR END
 "\n"
 "layout(location=0) in vec2 in_uv;\n"
 "layout(location=1) in vec3 in_pos;\n"
@@ -2104,6 +2246,7 @@ QVR_RETRO_GLSL(QS_STRINGIFY (QVR_RETRO_LUT_UNIT_SPRITE)) // QVR: retro textures 
 QVR_BEHIND_SHOWN_GATE // QVR: behind a teleporter shown in this view
 "void main()\n"
 "{\n"
+// QVR BEGIN: retro textures
 "	vec2 duvdx = dFdx(in_uv), duvdy = dFdy(in_uv); // QVR: retro textures\n"
 "	vec3 dpdx = dFdx(in_pos), dpdy = dFdy(in_pos);\n"
 "	RetroBegin(RetroSprite.x, RetroSprite.yz, duvdx, duvdy, dpdx, dpdy, normalize(cross(dpdx, dpdy)));\n"
@@ -2112,6 +2255,7 @@ QVR_BEHIND_SHOWN_GATE // QVR: behind a teleporter shown in this view
 "	// texture read, which a discard before them leaves undefined\n"
 "	if (BehindShownGate(in_pos + EyePos))\n"
 "		discard;\n"
+// QVR END
 "	if (result.a < 0.666)\n"
 "		discard;\n"
 "	result.rgb = ApplyFog(result.rgb, in_pos);\n"
@@ -2171,11 +2315,13 @@ QVR_BEHIND_SHOWN_GATE // QVR: behind a teleporter shown in this view
 "#if OIT\n"
 "	out_color.a *= 0.9;\n"
 "#endif\n"
+// QVR BEGIN: hidden by the view through a shown gate (a see-through surface: no depth): the whole particle, tested once
 "	// QVR: hidden by the view through a shown gate (a see-through surface: no depth): the whole particle, tested once\n"
 "	// a corner (in_pos is its centre at every corner: the fragments' test was the same for all), its quad outside the\n"
 "	// clip volume; no discard in the fragment shader (its fwidth after one was undefined)\n"
 "	if (BehindShownGate(in_pos))\n"
 "		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n"
+// QVR END
 "}\n";
 
 ////////////////////////////////////////////////////////////////
@@ -2197,6 +2343,7 @@ OIT_OUTPUT (out_fragcolor)
 "{\n"
 "	out_fragcolor = in_color; // (QVR: a particle behind a shown gate isn't drawn: its vertex shader)\n"
 "	float radius = length(in_uv);\n"
+// QVR BEGIN: retro textures: snapped, a square (as Quake drew them); its colour in
 "	int rs = int(RetroParticles + 0.5); // QVR: retro textures: snapped, a square (as Quake drew them); its colour in\n"
 "	if (rs > 0 && rs < 64 && RetroInfo.x > 0.0 && RetroSets[rs * 3 + 2].w < 0.5) // the palette, dithered by where it is\n"
 "	{\n"
@@ -2209,6 +2356,7 @@ OIT_OUTPUT (out_fragcolor)
 "		out_fragcolor.rgb = RetroQuant(out_fragcolor.rgb, floor(at.xy + at.zz));\n"
 "	}\n"
 "	out_fragcolor.rgb = ApplyFog(out_fragcolor.rgb, in_pos);\n"
+// QVR END
 "	float pixel = fwidth(radius);\n"
 "	out_fragcolor.a *= clamp((1. - radius) / pixel, 0., 1.);\n"
 "#if DITHER\n"
@@ -2332,15 +2480,18 @@ static const char clear_indirect_compute_shader[] =
 "\n"
 WORLD_DRAW_BUFFER
 "\n"
+// QVR BEGIN: the ES profile's (C4v): the world's commands, then its lit ones (the whole buffer bound)
 "#ifdef QVR_LITSPLIT\n" // QVR: the ES profile's (C4v): the world's commands, then its lit ones (the whole buffer bound)
 "layout(location=0) uniform int WorldCmds;\n"
 "layout(location=1) uniform int LitFirst;\n"
 "layout(location=2) uniform int LitCmds;\n"
 "#endif\n"
 "\n"
+// QVR END
 "void main()\n"
 "{\n"
 "	uint thread_id = gl_GlobalInvocationID.x;\n"
+// QVR BEGIN: the ES profile's lit split (QVR_LITSPLIT, C4v)
 "#ifdef QVR_LITSPLIT\n"
 "	if (thread_id < uint(WorldCmds))\n"
 "		cmds[thread_id].count = 0u;\n"
@@ -2348,8 +2499,9 @@ WORLD_DRAW_BUFFER
 "		cmds[uint(LitFirst) + thread_id].count = 0u;\n"
 "#else\n"
 "	if (thread_id < uint(cmds.length()))\n"
+// QVR END
 "		cmds[thread_id].count = 0u;\n"
-"#endif\n"
+"#endif\n" // QVR: closes the Quake VR #if above
 "}\n";
 
 ////////////////////////////////////////////////////////////////
@@ -2389,7 +2541,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "void main()\n"
 "{\n"
 "	uint thread_id = gl_GlobalInvocationID.x;\n"
-"	uint num_calls = uint(remap_data.length());\n"
+"	uint num_calls = uint(remap_data.length());\n" // QVR: GLSL ES: no implicit int to uint conversion
 "	if (thread_id >= num_calls)\n"
 "		return;\n"
 "	DrawRemap remap = remap_data[thread_id];\n"
@@ -2398,13 +2550,14 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "	cmd.baseInstance = 0u;\n"
 "#else\n"
 "	cmd.baseInstance = remap.instance_data / MAX_INSTANCES;\n"
-"#endif\n"
+"#endif\n" // QVR: closes the Quake VR #if above
 "	cmd.instanceCount = (remap.instance_data % MAX_INSTANCES) + 1u;\n"
 "	if (cmd.count == 0u)\n"
 "		cmd.instanceCount = 0u;\n"
 "	dst_cmds[thread_id] = cmd;\n"
 "}\n";
 
+// QVR BEGIN: the bound path's array twins (vr/vr_worldarrays.cpp): the calls drawn as one, their gathered indices copied
 ////////////////////////////////////////////////////////////////
 //
 // QVR: the bound path's array twins (vr/vr_worldarrays.cpp): the calls drawn as one, their gathered indices copied
@@ -2447,6 +2600,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "}\n";
 
 
+// QVR END
 ////////////////////////////////////////////////////////////////
 //
 // Cull/mark: leaf vis/frustum culling, surface backface culling,
@@ -2469,10 +2623,12 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "};\n"
 "\n"
 "#define CMD_COUNT(base)			rawcmds[base]\n"
+// QVR BEGIN: GLSL ES: no implicit int to uint conversion
 "#define CMD_INSTANCE_COUNT(base)	rawcmds[base + 1u]\n"
 "#define CMD_FIRST_INDEX(base)		rawcmds[base + 2u]\n"
 "#define CMD_BASE_VERTEX(base)		rawcmds[base + 3u]\n"
 "#define CMD_BASE_INSTANCE(base)	rawcmds[base + 4u]\n"
+// QVR END
 "#define SIZEOF_CMD					5 /* uints */\n"
 "\n"
 "layout(std430, binding=2) restrict writeonly buffer IndexBuffer\n"
@@ -2517,12 +2673,14 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "};\n"
 "\n"
 "#define SURF_PLANE(base)			uintBitsToFloat(rawsurfaces[base])\n"
+// QVR BEGIN: GLSL ES: no implicit int to uint conversion
 "#define SURF_FRAMECOUNT(base)		rawsurfaces[base + 1u].x\n"
 "#define SURF_TEXNUM(base)			rawsurfaces[base + 1u].y\n"
 "#define SURF_NUMEDGES(base)		rawsurfaces[base + 1u].z\n"
 "#define SURF_FIRSTVERT(base)		rawsurfaces[base + 1u].w\n"
 "#define SURF_MINS(base)			uintBitsToFloat(rawsurfaces[base + 2u].xyz)\n"
 "#define SURF_MAXS(base)			uintBitsToFloat(rawsurfaces[base + 3u].xyz)\n"
+// QVR END
 "#define SIZEOF_SURFACE				4 /* uvec4s */\n"
 "\n"
 "layout(std140, binding=1) uniform FrameCullUBO\n"
@@ -2531,17 +2689,19 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "	vec3	vieworg;\n"
 "	uint	oldskyleaf;\n"
 "	uint	framecount;\n"
+// QVR BEGIN: single-pass stereo: the other eye's (else vieworg)
 "	vec3	vieworg2; // QVR: single-pass stereo: the other eye's (else vieworg)\n"
 "#ifdef QVR_LITSPLIT\n" // QVR: the ES profile's split by surface (C4v, r_world.c R_WorldLitSplit)
 "	uvec4	litinfo; // x the spheres (0: no split), y the first lit command, z the textures split (solid and fences)\n"
 "	vec4	litspheres[" QS_STRINGIFY (QVR_WORLD_LIT_SPHERES) "]; // the lights reaching the world: centre, radius\n"
 "#endif\n"
+// QVR END
 "};\n"
 "\n"
 "void main()\n"
 "{\n"
 "	uint thread_id = gl_GlobalInvocationID.x;\n"
-"	if (thread_id >= uint(marksurfs.length()))\n"
+"	if (thread_id >= uint(marksurfs.length()))\n" // QVR: GLSL ES: no implicit int to uint conversion
 "		return;\n"
 "	MarkSurface mark = marksurfs[thread_id];\n"
 "\n"
@@ -2587,6 +2747,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "	uint numedges = SURF_NUMEDGES(surfbase);\n"
 "	uint firstvert = SURF_FIRSTVERT(surfbase);\n"
 "	uint cmdbase = texnum * uint(SIZEOF_CMD);\n"
+// QVR BEGIN: a solid or fence surface a light's sphere touches: to its texture's lit command (C4v)
 "#ifdef QVR_LITSPLIT\n" // QVR: a solid or fence surface a light's sphere touches: to its texture's lit command (C4v)
 "	if (texnum < litinfo.z)\n"
 "	{\n"
@@ -2602,6 +2763,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "		}\n"
 "	}\n"
 "#endif\n"
+// QVR END
 "	// some bsps out there have faces with < 2 edges, which would cause underflow below\n"
 "	numedges = max(numedges, 2u);\n"
 "	uint ofs = CMD_FIRST_INDEX(cmdbase) + atomicAdd(CMD_COUNT(cmdbase), 3u * (numedges - 2u));\n"
@@ -2732,7 +2894,7 @@ QVR_CLUSTER_SPOT_BOUNDS // QVR: a spot light's bounding sphere
 "	ComputeClusterExtents();\n"
 "\n"
 "	uint clustermask[MAX_LIGHTS / 32];\n"
-"	for (i = 0u; i < uint(clustermask.length()); i++)\n"
+"	for (i = 0u; i < uint(clustermask.length()); i++)\n" // QVR: GLSL ES: no implicit int to uint conversion
 "		clustermask[i] = 0u;\n"
 "	for (i = 0u; i < numlights; i++)\n"
 "		if (LightTouchesCluster(local_lights[i]))\n"
@@ -2757,7 +2919,7 @@ PALETTE_BUFFER
 "layout(r32ui, binding=0) uniform writeonly uimage3D PaletteLUT;\n"
 "#else\n"
 "layout(r8ui, binding=0) uniform writeonly uimage3D PaletteLUT;\n"
-"#endif\n"
+"#endif\n" // QVR: closes the Quake VR #if above
 "\n"
 "vec3 sRGBToLinearRGB(vec3 v)\n"
 "{\n"
@@ -2815,7 +2977,7 @@ PALETTE_BUFFER
 "void main()\n"
 "{\n"
 "	uint groupsize = gl_WorkGroupSize.x * gl_WorkGroupSize.y * gl_WorkGroupSize.z;\n"
-"	uint numpasses = (256u + (groupsize - 1u)) / groupsize;\n"
+"	uint numpasses = (256u + (groupsize - 1u)) / groupsize;\n" // QVR: GLSL ES: no implicit int to uint conversion
 "	uint i, ofs;\n"
 "	for (i = 0u, ofs = 0u; i < numpasses; i++, ofs += groupsize)\n"
 "	{\n"
@@ -2828,7 +2990,7 @@ PALETTE_BUFFER
 "\n"
 "	uvec3 gid = gl_GlobalInvocationID + UnpackRGB8(uint(Offset));\n"
 "	vec3 target = NormalizeColor((gid << 1) + (gid >> 6));\n"
-"	uint bestidx = 0u;\n"
+"	uint bestidx = 0u;\n" // QVR: GLSL ES: no implicit int to uint conversion
 "	float bestdist = 1e+32;\n"
 "	for (i = 0u; i < 256u; i++)\n"
 "	{\n"
