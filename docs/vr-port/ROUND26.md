@@ -14102,6 +14102,33 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
 
+## dazzleup: the dazzle shield only while the body is upright (branch agent/dazzle, 2026-12-01)
+
+His words (2026-12-01, item 18): "The dazzle poses look fine when the humanoids are standing upright, but they also seem to
+be applied when they are crouching, recovering, or in other poses where they are not upright. In those situations, the
+dazzle pose looks completely wrong and makes the humanoid raise the arm way above their head. Either make the pose
+correctly work in those situations, or only enable the dazzle pose when the humanoid is in upright poses."
+
+- Chosen: gated to upright poses (not adapted). The shield's hand goes before its *standing* eyes (VR_AGP_ShieldAt, the
+  row's vr_am_eye, sent unanchored since dazzle4), so in a pain crouch, a fall or a knockdown get-up it stayed at standing
+  eye height while the drawn head dropped: the arm far over the head. Now VR_AGP_Shield's target is times
+  `VR_AG_DazzleUpright` (vr_armedgrunt_dazzle.cpp): the head's height in the current frame of its model, a share of
+  standing (`dazzledata::headHeightShare`, vr_dazzledata.cpp: the standing frame's MDL vertices within 9 grunt units of
+  vr_am_eye, followed into the frame, over the standing frame's feet), smoothstepped between `vr_agrunt_dazzle_upright_lo`
+  0.7 (none) and `_hi` 0.85 (all); none while knocked down (`vr_knockdown` 1 or 2). The existing ease (VR_AGP_Ease, 4/s,
+  then VR_Smooth) gives the blend out and back in (about 0.25 s). Measured shares (id1 MDLs): stand/walk/run/attack
+  0.86-1.15; grunt painb 0.5, painc7 0.74; enforcer paind (its knockdown get-up) 0.33; deaths under 0.4. A head-based
+  measure, not the frame's bounding box: the boxes rise with a raised sword or gun (knight kneel 1.35).
+- Settings: Tunables > Armed Humanoids > Flashlight Dazzle: Shield Only Upright (`vr_agrunt_dazzle_upright` 1; 0 the old
+  behaviour), Upright: None Below (`_lo` 0.7), Upright: Full From (`_hi` 0.85).
+- Test aid: `weapondrawnpose(g, 0, 61)`, an armed humanoid's drawn head (hitreact::drawnHead; vr_builtins_held.inc).
+- Tests: `vr_agrunt_test 232` (flashblind) now shows each kind lit (grunt, enforcer, knight, death knight, AD's guard and
+  crossbow knight) in five pose classes, 0.6 s each: crouching (its frame whose head is lowest between 0.4 and 0.8 of
+  standing), running, lying (lowest head), getting up (vr_knockdown 2), standing: its shield as the gate says, its drawn
+  shielding hand at most 8 (grunt units) over its drawn head, and the shield eased (at most 0.056 a frame). 73 passed,
+  0 failed; with `tune vr_agrunt_dazzle_upright 0` (the old behaviour) every kind's crouching, lying and getting-up
+  checks fail (its hand 22-26 units over its head). Also rigstudio_dazzle 38/0, tunables_test 13/0, an e1m1 smoke.
+- Open: a fixed per-frame measure: a hit reaction's procedural bend on the client (vr_hitreact) is not seen by it.
 ## Coop on a single-start map: a joining player beside the start, not on the host (branch agent/coopspawn, 2026-12-01)
 
 - Found (beta7): on vrtesthall (one `info_player_start` at z 24 on a floor at 0, no coop start) a local seat joining coop

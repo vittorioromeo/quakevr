@@ -12,7 +12,7 @@ namespace qvr
 inline constexpr Tunable vr_xr_res_warn{"vr_xr_res_warn", "1.3", tunableValue("1.3")};
 inline constexpr Tunable vr_xr_res_warn_mpx{"vr_xr_res_warn_mpx", "6", tunableValue("6")};
 #else
-extern Tunable tunables[2943]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2946]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_xr_res_warn = tunables[25];
 inline constexpr Tunable& vr_xr_res_warn_mpx = tunables[26];
 #endif

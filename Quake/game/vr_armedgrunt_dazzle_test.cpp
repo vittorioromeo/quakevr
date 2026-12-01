@@ -8,6 +8,7 @@
 #include "gview/vr_armedgrunt_dazzle_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_dazzledata.hpp"
 
 #ifdef QVR_TESTS
 
@@ -43,6 +44,137 @@ using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
+
+// dazzleup (his words 2026-12-01, item 18: the dazzle pose raised the arm far over the head crouching, recovering; ROUND26.md
+// "dazzleup"): each kind lit and shielding (step 7) is shown in its pose classes, step 11, one a phase: a crouch (its
+// frame whose head is lowest between 0.4 and 0.8 of standing), its run, lying (its lowest head, under 0.4), knocked down
+// getting up (vr_knockdown 2), its stand again. Each: its shield's share as the gate says (VR_AG_DazzleUpright), its drawn
+// shielding hand never far over its drawn head; and the shield eased in and out, never a jump. The test's own state
+// (never saved).
+enum DzUpPhase
+{
+	dzCrouch,
+	dzRun,
+	dzLying,
+	dzKnocked,
+	dzStand,
+	dzPhases
+};
+struct DzUp
+{
+	int phase = 0;
+	float back = 7.0f;     // the step it goes back to after them (2: the grunt's, 7: the other kinds')
+	bool done = false;     // this kind's classes all shown: that step moves on
+	float lastW = -1.0f;   // the shield's share last frame
+	float maxStep = 0.0f;  // its largest change in one frame
+	float frames[dzPhases] = {};
+};
+DzUp dzUp;
+
+const char *dzUpName (int phase)
+{
+	return phase == dzCrouch ? "crouching" : phase == dzRun ? "running" : phase == dzLying ? "lying" : phase == dzKnocked ? "getting up (knocked down)" : "standing";
+}
+
+// The frame `phase` shows (-1: its model has none such: the class skipped).
+float dzUpFrame (Ent g, int phase)
+{
+	QCPP_VM ();
+	qc::VR_AM_Row(E(g)->vr_ag_kind);
+	if (phase == dzRun)
+	{
+		return G->vr_am_f_run;
+	}
+	if (phase == dzKnocked || phase == dzStand)
+	{
+		return G->vr_am_f_stand;
+	}
+	const int n = qvr::dazzledata::frameCount((int)E(g)->modelindex);
+	float best = -1.0f, bestShare = 2.0f;
+	for (int f = 0; f < n; f++)
+	{
+		const float s = qc::VR_AG_DazzleHeadShare(g, (float)f);
+		const bool in = phase == dzCrouch ? (s >= 0.4f && s <= 0.8f) : s < 0.4f;
+		if (in && s < bestShare)
+		{
+			best = (float)f;
+			bestShare = s;
+		}
+	}
+	return best;
+}
+
+// Shows the first class from `from` its model has (its frame; knocked down getting up for that class); past the last:
+// back to its stand, this kind done (step 7 again).
+void dzUpShow (Ent g, int from)
+{
+	QCPP_VM ();
+	int ph = from;
+	while (ph < dzPhases && dzUp.frames[ph] < 0.0f)
+	{
+		bi::dprint (bi::sprintf (Str::engine ("dazzle: %s: no %s frame in its model (skipped)\n"), G->vr_am_spawnname, Str::engine (dzUpName (ph))));
+		ph++;
+	}
+	g.set (&qfields::vr_knockdown, ph == dzKnocked ? 2.0f : 0.0f);
+	dzUp.phase = ph;
+	if (ph >= dzPhases)
+	{
+		dzUp.done = true;
+		qc::VR_AGDZ_Step(dzUp.back);
+		return;
+	}
+	g.set (&qfields::frame, dzUp.frames[ph]);
+	qc::VR_AGDZ_Step(11.0f);
+}
+
+void dzUpStart (Ent g, float back)
+{
+	dzUp = DzUp{};
+	dzUp.back = back;
+	for (int ph = 0; ph < dzPhases; ph++)
+	{
+		dzUp.frames[ph] = dzUpFrame(g, ph);
+	}
+	dzUpShow(g, 0);
+}
+
+// Step 11, each frame: held lit; 0.6 s a class (its share eased in 0.25 s, its drawn arm settled), then its checks.
+void dzUpStep (Ent g, float t)
+{
+	QCPP_VM ();
+	qc::VR_AGDZ_Hold(g, 0.0f, qc::VR_AGDZ_Dist(), 0.0f);
+	g.set (&qfields::frame, dzUp.frames[dzUp.phase]); // (held there: nothing it runs moves it on)
+	const float w = E(g)->vr_ag_shieldw;
+	if (dzUp.lastW >= 0.0f)
+	{
+		dzUp.maxStep = qbi::max_(dzUp.maxStep, qbi::fabs(w - dzUp.lastW));
+	}
+	dzUp.lastW = w;
+	if (t < 0.6f)
+	{
+		return;
+	}
+	const int ph = dzUp.phase;
+	qc::VR_AM_Row(E(g)->vr_ag_kind);
+	const float s = G->vr_am_arm / 15.1999998f;
+	const float head = qc::VR_AG_DazzleHeadShare(g, E(g)->frame);
+	const float want = qc::VR_AG_DazzleShare(g) * qc::VR_AG_DazzleUpright(g);
+	const glm::vec3 hand = bi::weapondrawnpose (g, 1.0f, 59.0f);
+	const glm::vec3 drawnHead = bi::weapondrawnpose (g, 0.0f, 61.0f);
+	const bool drawn = qvne(hand, glm::vec3(0.0f)) && qvne(drawnHead, glm::vec3(0.0f));
+	const float over = hand.z - drawnHead.z;
+	const float most = 8.0f * s;
+	const bool upright = ph == dzRun || ph == dzStand;
+	const bool shareOk = qbi::fabs(w - want) < 0.05f && (upright ? w > 0.95f : w < 0.5f);
+	qc::VR_AGT_Check(bi::sprintf (Str::engine ("dazzle: %s %s (frame %g, head %.2f of standing): shield %.2f (want %.2f), its hand %.1f over its head (at most %.1f)"),
+		G->vr_am_spawnname, Str::engine (dzUpName (ph)), E(g)->frame, head, w, want, over, most), float(shareOk && drawn && over <= most));
+	if (ph == dzStand)
+	{
+		qc::VR_AGT_Check(bi::sprintf (Str::engine ("dazzle: %s: its shield eased in and out (at most %.3f a frame)"), G->vr_am_spawnname, dzUp.maxStep),
+			float(dzUp.maxStep <= 0.07f));
+	}
+	dzUpShow(g, ph + 1);
+}
 } // namespace
 
 namespace qc
@@ -456,6 +588,13 @@ void VR_AGDZ_Frame ()
 		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float((G->vr_agdz_base / acc) >= want));
 		// VR_AGDZ_CheckForearm(g, "grunt", 4);
 		qc::VR_AGDZ_CheckForearm(Ent (g_), QSTRS(55662, "grunt"), 4.0f);
+		// (dazzleup: then the grunt's pose classes, step 11, and these checks once more)
+		if (!dzUp.done)
+		{
+			dzUpStart(Ent (g_), 2.0f);
+			return;
+		}
+		dzUp.done = false;
 		// if(cvar_hget(cvarh_scratch1) == 232)
 		t0 = qbi::cvar_hget(G->cvarh_scratch1) == 232.0f;
 		if (QI(t0))
@@ -653,6 +792,12 @@ void VR_AGDZ_Frame ()
 		// return;
 		return;
 	}
+	// (dazzleup: each kind lit, in its pose classes)
+	if (G->vr_agt_step == 11.0f)
+	{
+		dzUpStep(Ent (g_), t);
+		return;
+	}
 	// if(vr_agt_step == 7)
 	if (G->vr_agt_step == 7.0f)
 	{
@@ -724,6 +869,13 @@ void VR_AGDZ_Frame ()
 		}
 		// vr_agdz_shot = 0;
 s723162:
+		// (dazzleup: then its pose classes, step 11, before the next kind)
+		if (!dzUp.done)
+		{
+			dzUpStart(Ent (g_), 7.0f);
+			return;
+		}
+		dzUp.done = false;
 		G->vr_agdz_shot = 0.0f;
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(Ent (g_));
