@@ -1288,6 +1288,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flat_kick_disarm_test sweep: flat-screen, ground kicks with the armed grunt's weapon placed -16 to 16 units "
                   "beside the foot's path (every 2): prints which disarm and the rate (Front Kick: Disarm Only On The Weapon, "
                   "Disarm Margin). Ends \"flat_kick_disarm_test: N passed, M failed\"."),
+        command("Front Kick Camera Tilt Test", "map vrtesthall; god; notarget; vr_flat_kick_tilt_test")
+            .help("vr_flat_kick_tilt_test [shots]: flat-screen, the camera's tilt of the kick (Front Kick: Aim: Camera rows): its "
+                  "caps; a downed grunt kicked looking down at it, missed without the tilt and hit with it; the camera 80 deg down "
+                  "capped; a jumping kick looking down. Ends \"flat_kick_tilt_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),

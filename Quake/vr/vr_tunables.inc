@@ -2183,6 +2183,10 @@ QVR_TUNABLE(vr_flat_kick_sweep_width, "1.15") // How wide the kick's sweep is ro
 QVR_TUNABLE(vr_flat_kick_aim_cone, "25") // The torso aim's cone: what is within this many degrees of the look (level) is aimed at.
 QVR_TUNABLE(vr_flat_kick_aim_range, "96") // The torso aim's range in units (to the target's box).
 QVR_TUNABLE(vr_flat_kick_aim_torso, "0.55") // The height the kick goes for: this share of the target's box up from its bottom (nothing there: his own).
+QVR_TUNABLE(vr_flat_kick_tilt_share, "0.4") // The camera's share of the kick's way (kickaim): its pitch off level times this tilts the kick down or up, each capped (0: always level).
+QVR_TUNABLE(vr_flat_kick_tilt_down, "20") // Degrees: the most the camera tilts the kick down (looking down at a body on the floor).
+QVR_TUNABLE(vr_flat_kick_tilt_up, "8") // Degrees: the most the camera tilts the kick up.
+QVR_TUNABLE(vr_flat_kick_tilt_yaw, "8") // Degrees: the most the camera turns the kick to a side off its front (the flat kick's front is the view's own: none there).
 QVR_TUNABLE(vr_flat_kick_ragdoll_speed, "1.25") // The kick's stagger on an active ragdoll this many times faster (and farther) than a shove's of the same push.
 QVR_TUNABLE(vr_flat_kick_foot_radius, "4") // Units: the kicking foot stops this far short of a wall or a prop it meets (its contact is a melee hit there).
 QVR_TUNABLE(vr_flat_kick_strike_speed, "7") // M/s: the kicking foot's speed on an armed enemy's weapon, read as a punch's (kickmelee; a jumping kick's times vr_flat_kick_jump_push).

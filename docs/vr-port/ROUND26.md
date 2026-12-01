@@ -14607,3 +14607,55 @@ F10 = vr_flat_tp_toggle was already in quakevr/default.cfg and Quake/default_cfg
   the torso, Headset's square to the gear's yaw).
 - **Open:** Holster Setup's drag still edits the standing places (it shows the boxes where the carrier puts them); lying down
   and climbing in Headset mode keep them off the head (clamped over the floor), not on the body.
+
+## qvr.ps1: build and run any configuration from PowerShell, flat or VR, no Visual Studio (branch agent/qvrps1, 2026-12-01)
+
+His ask: PowerShell commands replacing the Visual Studio GUI, CMake + Ninja underneath, build or build and run any
+configuration, easy switching between flat and VR. `qvr.ps1` (repository root; Windows PowerShell 5.1 or 7, no developer
+prompt) over CMakePresets.json: `qvr build|run|br|rebuild|clean|configure [config]`, `qvr configs`, `qvr mode flat|vr`
+(kept in build/qvr.json, git-ignored), `qvr default <config>`, `qvr basedir <folder>`, `qvr help`. Run = his
+ironwail.vcxproj.user setup (game folder as working directory, `-basedir <it> -game quakevr`, `-flatscreenmode` in flat
+mode), the console log streamed (-condebugfile build/win-<config>/qconsole.log), the exit code shown and returned;
+`-- <args>` to the game; -Headless as the tests (hidden, no dialogs, +vr_backend mock in VR). Misc/quakevr/qvr_profile.ps1
+(dot-source in $PROFILE): the `qvr` alias with tab completion (commands, presets, flat/vr), `qb`, `qr`, `qbr`.
+New presets release-tracy (ThinLTO + Tracy, = Release-Tracy) and release-tracyfull (Tracy, call stacks 8, system tracing,
+no ThinLTO, = Release-TracyFull): vr.cmake QVR_TRACY / QVR_TRACY_CALLSTACK / QVR_TRACY_SYSTEM_TRACING (TracyClient.cpp as
+the qvr_tracy library, Tracy's defines on what ironwail.vcxproj compiles, dbghelp). How-to: BUILD_SPEED.md, "Command line
+(no Visual Studio): qvr.ps1". Checked from a plain powershell.exe: build release/debug/release-tracyfull, br flat
+headless on e1m1 (exit 0), run VR on the mock, mode persisting, completion (TabExpansion2), a compile error stopping the
+build with the error shown. release-tracy (ThinLTO) not built here (the same code as tracyfull plus release-lto's flags).
+## kickaim: the camera tilts the front kick and the jump kick a little, capped (branch agent/kickaim, 2026-12-01)
+His words (words_1201flat item 6): "Make the kicky and jump kick target slightly affected by the crosshair/camera aim, but
+not too much. The player should be able to kick down at a grunt who's on the floor, and adjust their aim a bit. However this
+should only affect the kick aim slightly and be capped, we don't want extreme angles and the kick should still mostly be a
+front kick. Make this tunable."
+- **Behaviour:** `flatkick::aimTilt` (vr_flatkick.cpp) gives the camera's share of the kick: `vr_flat_kick_tilt_share`
+  (0.4) of the view's pitch off level, capped at `vr_flat_kick_tilt_down` (20 deg) and `vr_flat_kick_tilt_up` (8), and of
+  its yaw off the kick's front, capped at `vr_flat_kick_tilt_yaw` (8). `torsoAim` (shared by the game's VR_FlatKick and
+  the drawn leg's press, so the ground and the jumping kick alike) turns the foot's line from the hip (footPath's estimate:
+  4 units under his origin, 40 long, to the torso height plus `vr_flat_kick_aim_up`) by the tilt's pitch and goes for the
+  height it then reaches (down to 2 units over his box bottom, `aimFloor`); looking down also lets lower things into the
+  target search (the band's floor drops by the tilt). No tilt: the height exactly as before. The game's sweep goes at that
+  height, the drawn leg reaches for it (its own reach and clamp), footPath follows the drawn leg. Rows under Debug >
+  Tunables > Front Kick: Aim: Camera Share / Camera Down Cap / Camera Up Cap / Camera Side Cap.
+- **Yaw (decision):** the flat kick's front is the view's own yaw (kick2h moved it off the body's stance turn), so the
+  camera has no yaw off it and the side tilt is 0 in flat play; the cap is applied in aimTilt (tested on it directly) for
+  a kick whose front is the body's. The cone's axis (torsoAim's `fwd`) takes the tilt's yaw. VR: the front kick is
+  flat-screen only (flatplay::active), nothing to share there.
+- **Downed grunts:** a knocked-down grunt is SOLID 5 (not in torsoAim's target search: the aim stays his own torso height,
+  27.6 in vrtesthall), its ragdoll lies with its body 4-12 units over the floor, and the game's sweep tests its model
+  (hitmodel, precise). With the camera ~50 deg down at it, the kick before (share 0) passed over it (hits 0); tilted (20,
+  the cap) it goes at 13.9 and hits. The drawn leg's hip-to-foot line at full extension: 21.5 deg up level, 3.0 down
+  tilted (the camera 80 down: the same, capped); a jumping kick 19.7 down.
+- **Test** `vr_flat_kick_tilt_test [shots]` (Debug > Tests > Front Kick Camera Tilt Test; -flatscreenmode, vrtesthall,
+  god, notarget; Quake/vr/vr_flatkick_tilt.cpp) 12/0: the caps logged (80 down -> 20.0, 80 up -> -8.0, 60 left/right ->
+  yaw 8.0/-8.0, 10 down -> 4.0, a pitch of 350 -> -4.0); a downed grunt (vr_knockdown_test 0, waited on until its box is
+  low and its model is met by level lines 4-12 units over the floor; him moved to 24 units from the body, each kick from
+  his first place) kicked looking down: missed with share 0, hit as tuned; the camera 80 down capped, the leg not steeper
+  than 50 deg; a jumping kick tilted down too (it does not reach the body from the air: logged only). The kick waits for
+  the game's blow cooldown (`vr_bash_time`: a landed blow's kick right after is refused by VR_FlatShove). `shots`: side and
+  eye frames at full extension; review qvr-kit/review/1201flat/kickaim_downed_grunt.png.
+- Seen, not changed: the game's hit model of a ragdoll is its pose as last drawn: a downed grunt out of view (the side
+  orbit camera) is never met low (the test keeps his eyes on it till the kick).
+- Tests: vr_flat_kick_tilt_test 12/0, vr_flat_kick_test 14/0, vr_flat_kick_aim_test 4/0, vr_flat_kick_jump_test 8/0,
+  vr_flat_kick_hit_test 17/0, vr_flat_kick_disarm_test 40/0, tunables_test 13/0. Scene `flatkick_tilt`.

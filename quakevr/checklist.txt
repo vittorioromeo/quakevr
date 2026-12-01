@@ -31,6 +31,8 @@ Flat-screen or VR: Crawling lying down makes no footsteps, only a soft slide on 
 Build: in VS2026, File > Open > Folder on the repo, pick the "release" preset, build: ironwail.exe builds with Ninja and the game runs as the MSBuild one does {tags:build} {test:cmake_sync}
 Flat-screen: climb a rope in third person (F10): one hand above the other, swapping as you climb; Tunables Rope Grip: Wrist Roll relaxes the wrists {tags:flatscreen} {test:rope_flat_climb3}
 Flat-screen: a kick at an armed grunt's chest only shoves it; a kick on its gun where it sticks out knocks the gun away {tags:flatscreen,enemies,weapons} {test:flatkick_disarm}
+Flat-screen: knock a grunt down, look down at it and kick: the leg kicks a little downwards and lands on the body; steep looks only tilt it so far {tags:flatscreen,enemies} {test:flatkick_tilt}
+Build: from a plain PowerShell in the repo, `.\qvr.ps1 br release -Flat` builds with Ninja and starts the game in flat mode; `.\qvr.ps1 br release -VR` starts it in VR {tags:build} {test:qvr_ps1}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
