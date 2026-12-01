@@ -14874,3 +14874,24 @@ so that pushes are 60% strong as what they are now."
 - VR: DLSS is flat-only (vr_dlss.hpp), so nothing changes for the eyes (vr_upscale_sharpness keeps sharpening FSR/NIS, and RCAS at scale 1 with vr_upscale_sharpen_native). A VR mock run with Upscaling DLSS chosen and FSR sharpening on the eyes ran clean.
 - Tests: vr_dlss_test checks the sharpen passes (every frame above 0, none at 0); dlss_test.sh's DLAA case now runs at Sharpening 0 (4/0 runs, real DLSS). split_upscale_test.sh 94/0, flatscale_test.sh 18/0, settings_page_test 23/0. Flat pair (DLSS Quality, e1m1 start, sharpness 0 vs 0.5, same frame): mean abs diff 0.23/255, 0.4% pixels > 2, Laplacian energy 6.65 -> 7.42 (+12%).
 - Open: the 0.5 default now sharpens DLSS players' view too (it was ignored before); 0 turns it off.
+
+## The expansions' explosive boxes as loose props (branch agent/explobox, 2026-12-01)
+- His ask (words_1201flat3 item 2): the boxes in Dimension of the Past (E5M1) didn't move. Now, with Physics Explosive
+  Boxes (vr_explobox_physics, default 1) as id1's: pushed, carried, thrown, blown up by shots or a hard hit.
+- The rerelease's func_explode (DoP, Dimension of the Machine; vr_mg_world.cpp): a map submodel whose origin is the
+  map's 0 0 0, so a 1-degree turn in a hand swung it ~11 units. Made a prop with its origin moved to its middle and the
+  submodel drawn round it (model_offset -middle), its box lo/hi - middle, VR_Explobox_Setup, vr_prop_mass as id1's
+  box per volume (80.5 kg for 32x32x64; a submodel has no Held Object Offsets). The die timer uses time (no ltime off a
+  pusher); detonation at origin + box middle, out of the hands, model_offset cleared; Killed treats it as a pusher
+  (fires its target once, not monster_death_use too).
+- Engine: a brush solid prop's box adds its model_offset (vr_box3d.cpp localBox, vr_rigid.cpp makeLocalBox);
+  R_GetEntityBounds culls an offset brush by its turned radius round the origin (VR_BrushDrawOffset).
+- Arcane Dimensions' model boxes (ad_misc_explobox/2, Quoth's bio/plasma boxes; not floating, not the brush
+  ad_func_explobox): VR_Explobox_Setup in ad_misc_explobox_on, mass per volume; estate off forgets the carry and the
+  body; AD's Killed runs ad_th_die for CT_EXPLO_BOX at TOSS. VR_Prop_Kind/VR_Prop_Metal know both. id1, hipnotic,
+  rogue and Copper use id1's misc_explobox (already props).
+- Tests: `python Misc/quakevr/explobox_test.py <agent> [e5m1|ad]` 12/0 (e5m1 needs the Steam rerelease's dopa pak:
+  props, approach, grab and lift, push by walking, nails; AD on vrtesthall: slide, nails). vr_mg_world_test 2 on e5m1
+  19/0.
+- Open: ad_func_explobox (AD's brush box) stays fixed (its estate toggles swap its model); the mass is a constant (80.5
+  kg per 32x32x64), not his prop-0 Mass tuning.

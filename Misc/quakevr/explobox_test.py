@@ -121,9 +121,11 @@ def case_e5m1():
 def case_ad():
     cmds = ["vr_campaign_native ad", "wait30", "map vrtesthall", "wait60", "god", "notarget",
             "vr_physics_spawn misc_explobox 96", "wait60", "vr_physics_list props", "vr_physics_fling nearest 250",
-            "wait120", "vr_physics_list props", "vr_physics_fire 1", "wait10", "vr_physics_fire 1", "wait10",
-            "vr_physics_fire 1", "wait60", "vr_physics_list props"]
-    out = game(marked(cmds))
+            "wait120", "vr_physics_list props", "vr_physics_player near misc_explobox 180 64", "wait20",
+            "vr_physics_fire 1", "wait10", "vr_physics_fire 1", "wait10", "vr_physics_fire 1", "wait60",
+            "vr_physics_list props"]
+    out = game(marked(cmds), flt="vr_physics|explobox|^ +[0-9]+ [a-z_]+ -?[0-9]|spike|damage")
+    print("\n".join(l for l in out.splitlines() if "vr_physics_fire" in l or "vr_physics_player" in l))
     b = lists(out)
     if not T.check(len(b) == 3, "ad: three vr_physics_list blocks (got %d)" % len(b)):
         print(out[-3000:])
