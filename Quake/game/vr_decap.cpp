@@ -1545,7 +1545,7 @@ float VR_Decap_HeadBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 	int b;
 	glm::vec3 v3, v4, v6, v7;
 	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
-	t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f);
+	t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
 	t1 = attacker != self;
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -1623,7 +1623,7 @@ float VR_Decap_HeadBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 			return 0.0f;
 		}
 		// if(!VR_Decap_Arm(targ, attacker, b.mh_c_pos, VRGetHandVel(hit_hand) * VRMetersToUnits(), QVR_DECAP_BLUNT))
-		v4 = (self->handvel * float(G->hit_hand != G->cVR_OffHand)) + (self->offhandvel * float(G->hit_hand == G->cVR_OffHand));
+		v4 = qc::VR_BlowHandVel(self, G->hit_hand);
 		v3 = v4 * qc::VRMetersToUnits();
 		t1 = qc::VR_Decap_Arm(targ, attacker, E(b)->mh_c_pos, v3, G->AID_PLASMA_);
 		if (!QI(t1))
@@ -1702,7 +1702,7 @@ float VR_Decap_HeadBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 	if (t1 && t2)
 	{
 		// return VR_Decap_Arm(targ, attacker, b.mh_c_pos, VRGetHandVel(hit_hand) * VRMetersToUnits(), QVR_DECAP_QUAD);
-		v6 = (self->handvel * float(G->hit_hand != G->cVR_OffHand)) + (self->offhandvel * float(G->hit_hand == G->cVR_OffHand));
+		v6 = qc::VR_BlowHandVel(self, G->hit_hand);
 		v7 = v6 * qc::VRMetersToUnits();
 		return qc::VR_Decap_Arm(targ, attacker, E(b)->mh_c_pos, v7, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	}

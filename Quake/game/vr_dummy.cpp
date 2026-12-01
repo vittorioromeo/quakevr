@@ -195,6 +195,10 @@ Str VR_Dummy_HandName (float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_HandName);
 	int ternary;
+	if (xHand == qc::VR_HAND_FOOT)
+	{
+		return Str (PR_SetEngineString ("foot")); // (kickmelee2: the kick's foot)
+	}
 	// return xHand == cVR_OffHand ? "off hand" : "main hand";
 	if (xHand == G->cVR_OffHand)
 	{
@@ -369,6 +373,10 @@ Str VR_Dummy_Kind (Ent inflictor, Ent attacker, float isVRMelee)
 		G->vr_dummy_colour = orange;
 		// float wid = VRGetEntWeapon(attacker, hit_hand);
 		wid = (E(attacker)->weapon * (G->hit_hand != G->cVR_OffHand)) + (E(attacker)->weapon2 * (G->hit_hand == G->cVR_OffHand));
+		if (G->hit_hand == qc::VR_HAND_FOOT)
+		{
+			wid = 0.0f; // (kickmelee2: the kick's foot, unarmed)
+		}
 		// entity oldSelf = self;
 		// self = attacker;
 		{

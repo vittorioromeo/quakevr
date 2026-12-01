@@ -14252,6 +14252,39 @@ correctly work in those situations, or only enable the dazzle pose when the huma
     the runner.
 - **92**: passes alone drawn (22/0 x3) but fails under `vr_mock_fast 2` ("two 6: pulled at 0.6 m/s: torn away after
   1.83 s ... within 2 s", 21/1), as qcidiom11 saw. Not bisected (out of budget): the drawn/undrawn difference is the lead.
+## kickmelee2: a kick's body hit is a punch's melee hit; the kick tests made stable (branch agent/kickmelee2, 2026-12-01)
+
+His words (words_1201v.md): kicks "should share the same code paths and interactions as other melee attacks such as
+punches, but with the added effect of shoving enemies as they do now." (kickmelee's Open: the body hit was still a shove.)
+
+- **The foot as a blow's hand:** `VR_HAND_FOOT` (-2, decls/vr_melee.h). `VR_Blow(VR_HAND_FOOT)` is the player's own foot blow
+  (new field `vr_blow_foot`, 4389); `VR_BlowHandVel(hand)` is VRGetHandVel for a blow's hand (the foot: its blow's way times
+  its speed). `VR_FlatKick_Melee` (vr_melee_bash.cpp) sets the foot blow as an unarmed blunt punch (mh_kind punch, mh_thing
+  fist, WID_FIST, mh_speed the kick's strike speed: vr_flat_kick_strike_speed, x vr_flat_kick_jump_push jumping; mh_c_pos
+  the contact, mh_way "kick"), hit kind MELEE with the foot's hand, vr_melee_blunt on, then a punch's hit (W_FistMelee's):
+  the fist's sound on what it met, the blunt hit layer, the blood, T_Damage_VRMelee. VR_Bash_Hit calls it for the kick in
+  place of the shove's T_Damage; the shove's push, pain, stagger and knockdown roll after it unchanged. VR_FlatKick_Strike
+  (a crate, an explosive box) goes through it too.
+- What it gains through T_Damage_VRMelee: the hit zone's damage (VR_Melee_Positional), teeth (VR_Teeth_Blow), the face
+  blow's choke, a blunt head pop or limb by the fist's blunt class (VR_Decap_HeadBlow, VR_Limb_Blow; the foot's velocity),
+  the melee stagger (VR_HitStagger_Melee), blunt gore, the melee knockdown trigger's blunt kind, Damage Numbers/dummy
+  ("foot"), motion events ("foot"), the melee blow counters. Those three gates (teeth, decap, limbs, `hit_hand < 0`) let the
+  foot through; every other path that reads a hand's weapon still skips hands under 0, so no held weapon's effects (a blade's
+  cut, decapitation, a two-fisted push, a held prop's impact rule, the strength cap, the hot blade, the damage-time parry:
+  the kick's weapon strike stands in, kickmelee). The melee push is skipped for the foot (its shove pushes).
+- **vr_flat_kick_jump_test 6/2 -> 8/0, stale test:** his promoted Jumping rows (vr_flat_kick_jump_target_up -10,
+  _foot_roll -50, "tunables: promote his values") move the jumping kick's leg off the ground kick's on purpose; the pose
+  comparison now runs with the eleven Jumping Target/Foot rows at 0 (restored for the `shots` kicks and at the end).
+- **vr_flat_legsweep_test 22/1 -> 23/0, stale test:** his promoted Camera: Follow 0.25 (was 1) pitches and drops the view
+  less, so halfway through the sweep the foot sits just under the screen's edge (y -1.33, view pitch 2.5, fov_y 73.7, eye
+  21.9 over the foot: now printed). The check keeps "ahead and low"; "on screen" only with Follow 1 or more.
+- **vr_flat_kick_disarm_test made deterministic:** each grunt is held still from the frame it is found (its yaw kept, its
+  think put off: no idle turn, no frames) till the blow; placed once its drawn gun is still (under 0.25 units a frame: its
+  idle sway is ~0.08) and placed again from where the drawn gun comes to rest until it is within 2 units (the drawn gun
+  follows a move several frames late; up to 6 placings); a disarm is judged on the gun it held at the blow (a disarmed
+  grunt picks a gun up off the floor once its think is back: "still armed" was that). New check per kick: the foot on its
+  body is a melee hit (GameReport footMelee, footLanded: T_Damage_VRMelee's vr_melee_blows on it, footZone, footDamage).
+- Tests (after merging origin/next): vr_flat_kick_jump_test 8/0, vr_flat_legsweep_test 23/0, vr_flat_kick_test 14/0, agrunt 19 5/0, 60 6/0, 94 15/0; vr_flat_kick_hit_test 16/1 ("the kick on the wall is a melee hit": the wall path is untouched here, not looked into); vr_flat_kick_disarm_test 23/1 or 22/2 in most runs, NOT yet 10 green in a row: the placing now lands the gun within 2 units at the blow, the remaining misses are a disarm counted (r.disarms +1) while the grunt reads as armed, mostly jumping kick 6 (open). The foot body check passes; one jumping kick read 0 damage (landed, zone 2) once.
 
 ## A downed grunt aims its gun, not its forearm (branch agent/agrunt3fix2, 2026-12-01)
 

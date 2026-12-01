@@ -7319,6 +7319,7 @@ s94894:
 	// if(targ != attacker && targ.takedamage && !VR_Melee_RagdollPush(targ, attacker))
 	t1 = E(targ)->takedamage;
 	t0 = (targ != attacker) && t1;
+	t0 = t0 && G->hit_hand != qc::VR_HAND_FOOT; // (kickmelee2: the kick's foot pushes by its shove: VR_Bash_Hit)
 	if (QI(t0))
 	{
 		t1 = !qc::VR_Melee_RagdollPush(targ, attacker);
