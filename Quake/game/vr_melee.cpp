@@ -4743,7 +4743,7 @@ float VR_Blow_StrikesAsWall (Ent e)
 }
 
 // vr_melee.qc:339
-int VR_Melee_Way (Ent, glm::vec3 xVel, float xThing)
+Str VR_Melee_Way (Ent, glm::vec3 xVel, float xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_Way);
@@ -4756,7 +4756,7 @@ int VR_Melee_Way (Ent, glm::vec3 xVel, float xThing)
 	if (speed <= 0.0f)
 	{
 		// return "";
-		return QSTR(53425, "");
+		return Str (QSTR(53425, ""));
 	}
 	// vector d = xVel * (1 / speed);
 	d = xVel * (1.0f / speed);
@@ -4775,57 +4775,57 @@ int VR_Melee_Way (Ent, glm::vec3 xVel, float xThing)
 		if (up > 0.600000024f)
 		{
 			// return "uppercut";
-			return QSTR(54430, "uppercut");
+			return Str (QSTR(54430, "uppercut"));
 		}
 		// if(up < -0.6)
 		if (up < -0.600000024f)
 		{
 			// return "overhead";
-			return QSTR(54431, "overhead");
+			return Str (QSTR(54431, "overhead"));
 		}
 		// if(side > fabs(ahead))
 		t1 = side > qbi::fabs(ahead);
 		if (QI(t1))
 		{
 			// return "hook";
-			return QSTR(54432, "hook");
+			return Str (QSTR(54432, "hook"));
 		}
 		// return ahead >= 0 ? "straight" : "backhand";
 		if (ahead >= 0.0f)
 		{
 			ternary = QSTR(54433, "straight");
-			return ternary;
+			return Str (ternary);
 		}
 		ternary = QSTR(54434, "backhand");
-		return ternary;
+		return Str (ternary);
 	}
 	// if(up < -0.8)
 	if (up < -0.800000012f)
 	{
 		// return "overhead";
-		return QSTR(54431, "overhead");
+		return Str (QSTR(54431, "overhead"));
 	}
 	// if(up > 0.8)
 	if (up > 0.800000012f)
 	{
 		// return "rising";
-		return QSTR(54436, "rising");
+		return Str (QSTR(54436, "rising"));
 	}
 	// if(fabs(up) < 0.4)
 	t1 = qbi::fabs(up) < 0.400000006f;
 	if (QI(t1))
 	{
 		// return "horizontal";
-		return QSTR(54437, "horizontal");
+		return Str (QSTR(54437, "horizontal"));
 	}
 	// return up < 0 ? "diagonal, down" : "diagonal, up";
 	if (up < 0.0f)
 	{
 		ternary_77515 = QSTR(54438, "diagonal, down");
-		return ternary_77515;
+		return Str (ternary_77515);
 	}
 	ternary_77515 = QSTR(54439, "diagonal, up");
-	return ternary_77515;
+	return Str (ternary_77515);
 }
 
 // vr_melee.qc:383
@@ -5355,7 +5355,7 @@ float VR_Melee_Decide (float xHand, Ent b, float xI, float xKind)
 	if (QI(t0))
 	{
 		// VR_Melee_KindName(kind, b.mh_thing), vr_mpt_name[xI], xI, vr_mpt_fh[xI], vgrip, vfar)); // (8 at most)
-		I(OFS_RETURN) = qc::VR_Melee_KindName(kind, E(b)->mh_thing);
+		I(OFS_RETURN) = qc::VR_Melee_KindName(kind, E(b)->mh_thing).id ();
 		t0 = F(OFS_RETURN);
 		qc::ArrayGet_vr_mpt_name(xI);
 		t1 = F(OFS_RETURN);
@@ -5653,7 +5653,7 @@ float VR_Melee_Decide (float xHand, Ent b, float xI, float xKind)
 	// b.mh_strength = b.mh_core * weight;
 	b.set (&qfields::mh_strength, E(b)->mh_core * weight);
 	// b.mh_way = VR_Melee_Way(b, way, b.mh_thing);
-	b.set (&qfields::mh_way, game::Str (qc::VR_Melee_Way(b, way, E(b)->mh_thing)));
+	b.set (&qfields::mh_way, qc::VR_Melee_Way(b, way, E(b)->mh_thing));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -8265,7 +8265,7 @@ float VR_Blow_Contact (float xHand)
 	float t1 = F(79191); // (read before written on a path: the VM's slot)
 	int b, t0;
 	// entity b = VR_Blow(xHand);
-	b = qc::VR_Blow(xHand);
+	b = qc::VR_Blow(xHand).ofs ();
 	// if(b.mh_c_ent == world && b.mh_c_pos == '0 0 0')
 	t0 = QI(E(b)->mh_c_ent == G->world);
 	if (t0)
@@ -8340,7 +8340,7 @@ float VR_Blow_Exhaust (float xHand)
 }
 
 // vr_melee.qc:1979
-int VR_Melee_KindName (float xKind, float xThing)
+Str VR_Melee_KindName (float xKind, float xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_KindName);
@@ -8352,10 +8352,10 @@ int VR_Melee_KindName (float xKind, float xThing)
 		if (xThing == G->TRUE_)
 		{
 			ternary = QSTR(54490, "stab");
-			return ternary;
+			return Str (ternary);
 		}
 		ternary = QSTR(54491, "jab");
-		return ternary;
+		return Str (ternary);
 	}
 	// if(xKind == VR_MKIND_POMMEL)
 	if (xKind == G->VR_ATT_DAGGER_)
@@ -8364,7 +8364,7 @@ int VR_Melee_KindName (float xKind, float xThing)
 		if (xThing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
 			ternary_77502 = QSTR(54492, "butt strike");
-			return ternary_77502;
+			return Str (ternary_77502);
 		}
 		if (xThing == G->AID_PLASMA_)
 		{
@@ -8375,50 +8375,50 @@ int VR_Melee_KindName (float xKind, float xThing)
 			ternary_77503 = QSTR(54494, "pommel strike");
 		}
 		ternary_77502 = ternary_77503;
-		return ternary_77502;
+		return Str (ternary_77502);
 	}
 	// if(xKind == VR_MKIND_PUNCH)
 	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// return "punch";
-		return QSTR(54495, "punch");
+		return Str (QSTR(54495, "punch"));
 	}
 	// if(xKind == VR_MKIND_SLAP)
 	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// return "slap";
-		return QSTR(54496, "slap");
+		return Str (QSTR(54496, "slap"));
 	}
 	// if(xThing == VR_MTHING_SWORD)
 	if (xThing == G->TRUE_)
 	{
 		// return "slash";
-		return QSTR(54497, "slash");
+		return Str (QSTR(54497, "slash"));
 	}
 	// if(xThing == VR_MTHING_AXE)
 	if (xThing == G->VR_ATT_DAGGER_)
 	{
 		// return "chop";
-		return QSTR(54498, "chop");
+		return Str (QSTR(54498, "chop"));
 	}
 	// if(xThing == VR_MTHING_SAW)
 	if (xThing == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		// return "cut";
-		return QSTR(54499, "cut");
+		return Str (QSTR(54499, "cut"));
 	}
 	// if(xThing == VR_MTHING_CROWBAR)
 	if (xThing == G->AID_PLASMA_)
 	{
 		// return "strike";
-		return QSTR(54500, "strike");
+		return Str (QSTR(54500, "strike"));
 	}
 	// return "swing";
-	return QSTR(54501, "swing");
+	return Str (QSTR(54501, "swing"));
 }
 
 // vr_melee.qc:2023
-int VR_Melee_HitSound (Str xSound)
+Str VR_Melee_HitSound (Str xSound)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_HitSound);
@@ -8474,7 +8474,7 @@ int VR_Melee_HitSound (Str xSound)
 		// dprint(sprintf("melee sound: %s\n", xSound));
 		bi::dprint (bi::sprintf (QSTRS(54505, "melee sound: %s\n"), xSound));
 		// return xSound;
-		return xSound.id ();
+		return xSound;
 	}
 	// if(vr_melee_blunt)
 	if (G->vr_melee_blunt != 0.0f)
@@ -8527,11 +8527,11 @@ int VR_Melee_HitSound (Str xSound)
 	// dprint(sprintf("melee sound: %s\n", xSound));
 	bi::dprint (bi::sprintf (QSTRS(54505, "melee sound: %s\n"), xSound));
 	// return xSound;
-	return xSound.id ();
+	return xSound;
 }
 
 // vr_melee.qc:2060
-int VR_Melee_Category (float xKind, float xThing)
+Str VR_Melee_Category (float xKind, float xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_Category);
@@ -8539,34 +8539,34 @@ int VR_Melee_Category (float xKind, float xThing)
 	if (xThing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// return "gun";
-		return QSTR(54508, "gun");
+		return Str (QSTR(54508, "gun"));
 	}
 	// if(xKind == VR_MKIND_STAB)
 	if (xKind == G->TRUE_)
 	{
 		// return "stab";
-		return QSTR(54490, "stab");
+		return Str (QSTR(54490, "stab"));
 	}
 	// if(xKind == VR_MKIND_POMMEL)
 	if (xKind == G->VR_ATT_DAGGER_)
 	{
 		// return "pommel";
-		return QSTR(54509, "pommel");
+		return Str (QSTR(54509, "pommel"));
 	}
 	// if(xKind == VR_MKIND_PUNCH)
 	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// return "punch";
-		return QSTR(54495, "punch");
+		return Str (QSTR(54495, "punch"));
 	}
 	// if(xKind == VR_MKIND_SLAP)
 	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// return "slap";
-		return QSTR(54496, "slap");
+		return Str (QSTR(54496, "slap"));
 	}
 	// return "slash";
-	return QSTR(54497, "slash");
+	return Str (QSTR(54497, "slash"));
 }
 
 // vr_melee.qc:2086
@@ -8746,7 +8746,7 @@ void VR_Blow_StrikesAsWall ()
 void VR_Melee_Way ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Melee_Way (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_Melee_Way (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2)).id ();
 }
 void VR_Melee_Wiggled ()
 {
@@ -8969,17 +8969,17 @@ void VR_Blow_Exhaust ()
 void VR_Melee_KindName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Melee_KindName (F(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_Melee_KindName (F(OFS_PARM0), F(OFS_PARM1)).id ();
 }
 void VR_Melee_HitSound ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Melee_HitSound (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_Melee_HitSound (Str (I(OFS_PARM0))).id ();
 }
 void VR_Melee_Category ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Melee_Category (F(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_Melee_Category (F(OFS_PARM0), F(OFS_PARM1)).id ();
 }
 void VR_Melee_SwingNeed ()
 {

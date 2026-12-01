@@ -209,36 +209,36 @@ void ArraySet_aglod_count (float indexs___, float value___)
 
 
 // vr_armedgrunt_lod_test.qc:25
-int VR_AGLOD_Name (float s)
+Str VR_AGLOD_Name (float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGLOD_Name);
 	// if(s == 0) { return "idle-unseen"; }
 	if (s == 0.0f)
 	{
-		return QSTR(73633, "idle-unseen");
+		return Str (QSTR(73633, "idle-unseen"));
 	}
 	// if(s == 1) { return "idle-seen"; }
 	if (s == 1.0f)
 	{
-		return QSTR(73634, "idle-seen");
+		return Str (QSTR(73634, "idle-seen"));
 	}
 	// if(s == 2) { return "alert"; }
 	if (s == 2.0f)
 	{
-		return QSTR(73635, "alert");
+		return Str (QSTR(73635, "alert"));
 	}
 	// if(s == 3) { return "fighting"; }
 	if (s == 3.0f)
 	{
-		return QSTR(73636, "fighting");
+		return Str (QSTR(73636, "fighting"));
 	}
 	// return "dead";
-	return QSTR(54776, "dead");
+	return Str (QSTR(54776, "dead"));
 }
 
 // vr_armedgrunt_lod_test.qc:35
-int VR_AGLOD_Grunt (Ent e)
+Ent VR_AGLOD_Grunt (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGLOD_Grunt);
@@ -254,7 +254,7 @@ int VR_AGLOD_Grunt (Ent e)
 	if (t0 && t1)
 	{
 		// return e;
-		return e.ofs ();
+		return e;
 	}
 	// entity o = e.owner;
 	o = E(e)->owner.ofs ();
@@ -262,10 +262,10 @@ int VR_AGLOD_Grunt (Ent e)
 	if ((QF(o) && E(o)->vr_ag) && (float)((int)E(o)->flags & (int)G->FL_MONSTER_))
 	{
 		// return o;
-		return o;
+		return Ent (o);
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_armedgrunt_lod_test.qc:49
@@ -330,7 +330,7 @@ void VR_AGLOD_Tally ()
 		// float c = thinkruns(e, TRUE);
 		c = bi::thinkruns (Ent (e), G->TRUE_);
 		// entity g = VR_AGLOD_Grunt(e);
-		g_ = qc::VR_AGLOD_Grunt(Ent (e));
+		g_ = qc::VR_AGLOD_Grunt(Ent (e)).ofs ();
 		// if(g)
 		if (g_)
 		{
@@ -476,7 +476,7 @@ void VR_AGLOD_Frame (float t)
 		// all = all + aglod_cost[s];
 		all = all + (qc::ArrayGet_aglod_cost(s), F(OFS_RETURN));
 		// VR_AGT_Print(sprintf("aglod %s grunts %.1f think/grunt/frame %.2f think/frame %.1f", VR_AGLOD_Name(s),
-		I(OFS_RETURN) = qc::VR_AGLOD_Name(s);
+		I(OFS_RETURN) = qc::VR_AGLOD_Name(s).id ();
 		// aglod_count[s] / aglod_frames, aglod_count[s] ? aglod_cost[s] / aglod_count[s] : 0, aglod_cost[s] / aglod_frames));
 		t0 = F(OFS_RETURN);
 		qc::ArrayGet_aglod_count(s);
@@ -591,7 +591,7 @@ void VR_AGLOD_WakeFrame ()
 		{
 			ternary = -1.0f;
 		}
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 64.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 64.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// setorigin(g, p.origin - aglod_fw * AGLOD_WAKE_DIST);
@@ -959,7 +959,7 @@ void VR_AGLOD_PackFrame ()
 		// aglod_fw = normalize(aglod_fw);
 		G->aglod_fw = qbi::normalize(G->aglod_fw);
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 64);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 64.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 64.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// aglod_t0 = time;
@@ -1287,12 +1287,12 @@ void ArraySet_aglod_count ()
 void VR_AGLOD_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGLOD_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGLOD_Name (F(OFS_PARM0)).id ();
 }
 void VR_AGLOD_Grunt ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGLOD_Grunt (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_AGLOD_Grunt (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_AGLOD_State ()
 {

@@ -381,7 +381,7 @@ void VR_Burn_TestFrame ()
 		G->self = Ent (mo);
 		// entity n16 = launch_spike(from16, normalize(p.origin + '0 0 12' - from16));
 		QSETV(OFS_RETURN, qbi::normalize((E(p)->origin + glm::vec3(0.0f, 0.0f, 12.0f)) - from16));
-		n16 = qc::launch_spike(from16, QV(OFS_RETURN));
+		n16 = qc::launch_spike(from16, QV(OFS_RETURN)).ofs ();
 		// n16.classname = "lava_spike";
 		Ent (n16).set (&qfields::classname, QSTRS(55219, "lava_spike"));
 		// n16.touch = lavaspike_touch;
@@ -852,7 +852,7 @@ void VR_Burn_TestFrame ()
 		G->self = Ent (p);
 		// entity nl = launch_spike(from, normalize(pm - from));
 		QSETV(OFS_RETURN, qbi::normalize(pm - from));
-		nl = qc::launch_spike(from, QV(OFS_RETURN));
+		nl = qc::launch_spike(from, QV(OFS_RETURN)).ofs ();
 		// self = os11;
 		G->self = Ent (os11);
 		// nl.classname = "lava_spike";

@@ -226,7 +226,7 @@ void VR_ADGun_Ensure (float wid)
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// setmodel(e, WeaponIdToModel(wid, 0));
-	bi::setmodel (Ent (e), Str (QI (QF (qc::WeaponIdToModel(wid, 0.0f)))));
+	bi::setmodel (Ent (e), Str (QI (qc::WeaponIdToModel(wid, 0.0f).bits ())));
 	// remove(e);
 	bi::remove (Ent (e));
 	// };
@@ -332,7 +332,7 @@ void VR_ADGun_Placed (float wid)
 }
 
 // vr_ad_enemyguns.qc:140
-int VR_ADGun_LegacyModel (float xWid, Str xModel)
+Str VR_ADGun_LegacyModel (float xWid, Str xModel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_LegacyModel);
@@ -340,7 +340,7 @@ int VR_ADGun_LegacyModel (float xWid, Str xModel)
 	if ((xWid != 24.0f) || QCPP_SEQ(xModel, QSTR(53425, "")))
 	{
 		// return xModel;
-		return xModel.id ();
+		return xModel;
 	}
 	// return VR_ADGun_Model(WID_ADCENTURION);
 	return qc::VR_ADGun_Model(25.0f);
@@ -367,35 +367,35 @@ void VR_ADGun_LegacyIds (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_LegacyIds);
 	// p.weaponmodel = VR_ADGun_LegacyModel(p.weapon, p.weaponmodel);
-	p.set (&qfields::weaponmodel, game::Str (qc::VR_ADGun_LegacyModel(E(p)->weapon, E(p)->weaponmodel)));
+	p.set (&qfields::weaponmodel, qc::VR_ADGun_LegacyModel(E(p)->weapon, E(p)->weaponmodel));
 	// p.weapon = VR_ADGun_LegacyId(p.weapon);
 	p.set (&qfields::weapon, qc::VR_ADGun_LegacyId(E(p)->weapon));
 	// p.weaponmodel2 = VR_ADGun_LegacyModel(p.weapon2, p.weaponmodel2);
-	p.set (&qfields::weaponmodel2, game::Str (qc::VR_ADGun_LegacyModel(E(p)->weapon2, E(p)->weaponmodel2)));
+	p.set (&qfields::weaponmodel2, qc::VR_ADGun_LegacyModel(E(p)->weapon2, E(p)->weaponmodel2));
 	// p.weapon2 = VR_ADGun_LegacyId(p.weapon2);
 	p.set (&qfields::weapon2, qc::VR_ADGun_LegacyId(E(p)->weapon2));
 	// p.holsterweaponmodel0 = VR_ADGun_LegacyModel(p.holsterweapon0, p.holsterweaponmodel0);
-	p.set (&qfields::holsterweaponmodel0, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon0, E(p)->holsterweaponmodel0)));
+	p.set (&qfields::holsterweaponmodel0, qc::VR_ADGun_LegacyModel(E(p)->holsterweapon0, E(p)->holsterweaponmodel0));
 	// p.holsterweapon0 = VR_ADGun_LegacyId(p.holsterweapon0);
 	p.set (&qfields::holsterweapon0, qc::VR_ADGun_LegacyId(E(p)->holsterweapon0));
 	// p.holsterweaponmodel1 = VR_ADGun_LegacyModel(p.holsterweapon1, p.holsterweaponmodel1);
-	p.set (&qfields::holsterweaponmodel1, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon1, E(p)->holsterweaponmodel1)));
+	p.set (&qfields::holsterweaponmodel1, qc::VR_ADGun_LegacyModel(E(p)->holsterweapon1, E(p)->holsterweaponmodel1));
 	// p.holsterweapon1 = VR_ADGun_LegacyId(p.holsterweapon1);
 	p.set (&qfields::holsterweapon1, qc::VR_ADGun_LegacyId(E(p)->holsterweapon1));
 	// p.holsterweaponmodel2 = VR_ADGun_LegacyModel(p.holsterweapon2, p.holsterweaponmodel2);
-	p.set (&qfields::holsterweaponmodel2, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon2, E(p)->holsterweaponmodel2)));
+	p.set (&qfields::holsterweaponmodel2, qc::VR_ADGun_LegacyModel(E(p)->holsterweapon2, E(p)->holsterweaponmodel2));
 	// p.holsterweapon2 = VR_ADGun_LegacyId(p.holsterweapon2);
 	p.set (&qfields::holsterweapon2, qc::VR_ADGun_LegacyId(E(p)->holsterweapon2));
 	// p.holsterweaponmodel3 = VR_ADGun_LegacyModel(p.holsterweapon3, p.holsterweaponmodel3);
-	p.set (&qfields::holsterweaponmodel3, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon3, E(p)->holsterweaponmodel3)));
+	p.set (&qfields::holsterweaponmodel3, qc::VR_ADGun_LegacyModel(E(p)->holsterweapon3, E(p)->holsterweaponmodel3));
 	// p.holsterweapon3 = VR_ADGun_LegacyId(p.holsterweapon3);
 	p.set (&qfields::holsterweapon3, qc::VR_ADGun_LegacyId(E(p)->holsterweapon3));
 	// p.holsterweaponmodel4 = VR_ADGun_LegacyModel(p.holsterweapon4, p.holsterweaponmodel4);
-	p.set (&qfields::holsterweaponmodel4, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon4, E(p)->holsterweaponmodel4)));
+	p.set (&qfields::holsterweaponmodel4, qc::VR_ADGun_LegacyModel(E(p)->holsterweapon4, E(p)->holsterweaponmodel4));
 	// p.holsterweapon4 = VR_ADGun_LegacyId(p.holsterweapon4);
 	p.set (&qfields::holsterweapon4, qc::VR_ADGun_LegacyId(E(p)->holsterweapon4));
 	// p.holsterweaponmodel5 = VR_ADGun_LegacyModel(p.holsterweapon5, p.holsterweaponmodel5);
-	p.set (&qfields::holsterweaponmodel5, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon5, E(p)->holsterweaponmodel5)));
+	p.set (&qfields::holsterweaponmodel5, qc::VR_ADGun_LegacyModel(E(p)->holsterweapon5, E(p)->holsterweaponmodel5));
 	// p.holsterweapon5 = VR_ADGun_LegacyId(p.holsterweapon5);
 	p.set (&qfields::holsterweapon5, qc::VR_ADGun_LegacyId(E(p)->holsterweapon5));
 	// };
@@ -456,7 +456,7 @@ float VR_ADGun_LegacyWorld ()
 					// VR_ADGun_Ensure(WID_ADCENTURION);
 					qc::VR_ADGun_Ensure(25.0f);
 					// setmodel(e, VR_ADGun_Model(WID_ADCENTURION));
-					bi::setmodel (Ent (e), Str (QI (QF (qc::VR_ADGun_Model(25.0f)))));
+					bi::setmodel (Ent (e), Str (QI (qc::VR_ADGun_Model(25.0f).bits ())));
 					// setsize(e, mn, mx);
 					bi::setsize (Ent (e), mn, mx);
 				}
@@ -535,12 +535,12 @@ void VR_ADGun_Drop ()
 		t0 = qc::VR_IsADGun(wid) != 0.0f;
 		if (QI(t0))
 		{
-			t0 = QF(qc::VR_EnemyGun_Name(wid));
+			t0 = qc::VR_EnemyGun_Name(wid).bits ();
 			ternary = QI(t0);
 		}
 		else
 		{
-			ternary = qc::WeaponIdToWeaponName(wid);
+			ternary = qc::WeaponIdToWeaponName(wid).id ();
 		}
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
 		bi::dprint (bi::sprintf (QSTRS(70614, "adgun: %s drops its %s (%g in it)\n"), self->classname.bits (), ternary, F(OFS_RETURN)));
@@ -585,7 +585,7 @@ void VR_FuelTank_Hush (Ent t)
 }
 
 // vr_ad_enemyguns.qc:295
-int VR_FuelTank_Of (Ent g_)
+Ent VR_FuelTank_Of (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Of);
@@ -608,14 +608,14 @@ int VR_FuelTank_Of (Ent g_)
 	if ((t0 || t1) || E(t)->vr_fuellink != g_)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// return t;
-	return t;
+	return Ent (t);
 }
 
 // vr_ad_enemyguns.qc:306
-int VR_FuelTank_Gun (Ent t)
+Ent VR_FuelTank_Gun (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Gun);
@@ -643,14 +643,14 @@ int VR_FuelTank_Gun (Ent t)
 	if ((t0 || t1) || !qc::VR_FuelTank_Fuelled(E(g_)->weapon))
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_ad_enemyguns.qc:317
-int VR_FuelTank_WornGun (Ent t)
+Ent VR_FuelTank_WornGun (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_WornGun);
@@ -692,10 +692,10 @@ int VR_FuelTank_WornGun (Ent t)
 	if (t0 || t1)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// return p;
-	return p;
+	return Ent (p);
 }
 
 // vr_ad_enemyguns.qc:333
@@ -725,7 +725,7 @@ void VR_FuelTank_Think ()
 	// VR_FuelTank_ImpactFix(self);
 	qc::VR_FuelTank_ImpactFix(G->self);
 	// entity g = VR_FuelTank_Gun(self);
-	g_ = qc::VR_FuelTank_Gun(G->self);
+	g_ = qc::VR_FuelTank_Gun(G->self).ofs ();
 	// if(!g || !cvar_hget(cvarh_vr_adgun_tank_world))
 	t0 = QCPP_ENOT(g_);
 	if (!QI(t0))
@@ -854,7 +854,7 @@ void VR_FuelTank_Attach (Ent xGun, Ent xFrom)
 	if (!QI(t0))
 	{
 		// VR_FuelTank_Of(xGun) || (xGun.weaponflags & QVR_WPNFLAG_TANK_BURST))
-		I(OFS_RETURN) = qc::VR_FuelTank_Of(xGun);
+		I(OFS_RETURN) = qc::VR_FuelTank_Of(xGun).ofs ();
 	}
 	t0 = t0 || F(OFS_RETURN);
 	if (!QI(t0))
@@ -1378,7 +1378,7 @@ void VR_HoseCut_Melee (float, Ent b)
 		frame.loop ();
 		if (!e) break;
 		// entity eg = VR_FuelTank_Gun(e);
-		eg = qc::VR_FuelTank_Gun(Ent (e));
+		eg = qc::VR_FuelTank_Gun(Ent (e)).ofs ();
 		// if(!eg)
 		if (!eg)
 		{
@@ -1461,7 +1461,7 @@ void VR_ADGun_LimbCut (Ent e, float xTakes)
 	vel = bi::ragdollcut (e, 2.0f);
 	// entity g = CreateThrownWeapon(e, WID_SUPER_NAILGUN, 0, WeaponInst_New(WeaponIdToBaseClipSize(WID_SUPER_NAILGUN)),
 	// at, ragdollcut(e, 1), vel, randomVec(60),
-	t0 = QF (qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(7.0f)));
+	t0 = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(7.0f)).bits ();
 	v0 = bi::ragdollcut (e, 1.0f);
 	// WeaponIdToThrowDamage(WID_SUPER_NAILGUN));
 	v1 = qc::randomVec(60.0f);
@@ -1523,7 +1523,7 @@ void VR_ADGun_FreddieGibbed ()
 	v0 = v0 + qc::randomVec(40.0f);
 	vel = v0 + glm::vec3(0.0f, 0.0f, 200.0f);
 	// entity g = CreateThrownWeapon(self, WID_SUPER_NAILGUN, 0, WeaponInst_New(WeaponIdToBaseClipSize(WID_SUPER_NAILGUN)),
-	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(7.0f));
+	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(7.0f)).ofs ();
 	// at, '0 1 0' * self.angles_y, vel, randomVec(120),
 	v0 = glm::vec3(0.0f, 1.0f, 0.0f) * self->angles.y;
 	t0 = F(OFS_RETURN);
@@ -2999,7 +2999,7 @@ void VR_TankField_Think ()
 }
 
 // vr_ad_enemyguns.qc:1410
-int VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy)
+Ent VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Make);
@@ -3125,7 +3125,7 @@ int VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 		}
 		bi::dprint (bi::sprintf (QSTRS(70643, "adgun: a tank's %s field at %v: %.1f s, reach %.0f\n"), ternary_77512, E(f)->origin, life, E(f)->vr_tf_radius));
 		// return f;
-		return f;
+		return Ent (f);
 	}
 	// else if(!f.vr_tf_hush)
 	if (!QI(E(f)->vr_tf_hush))
@@ -3135,7 +3135,7 @@ int VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 	}
 	// return f;
 s629346:
-	return f;
+	return Ent (f);
 }
 
 // vr_ad_enemyguns.qc:1464
@@ -3185,12 +3185,12 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 	// entity g = worn ? VR_FuelTank_WornGun(t) : VR_FuelTank_Gun(t);
 	if (worn != 0.0f)
 	{
-		t0 = QF(qc::VR_FuelTank_WornGun(t));
+		t0 = qc::VR_FuelTank_WornGun(t).bits ();
 		ternary_77505 = QI(t0);
 	}
 	else
 	{
-		ternary_77505 = qc::VR_FuelTank_Gun(t);
+		ternary_77505 = qc::VR_FuelTank_Gun(t).ofs ();
 	}
 	g_ = ternary_77505;
 	// float poison = g ? (g.weapon == WID_ADFUMIGATOR) : (t.model == "progs/vr_fueltank.mdl#7");
@@ -3279,7 +3279,7 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 		// entity dropped = VR_AG_DropHeld(m, v_forward * 120 + v_right * crandom() * 60 + '0 0 140');
 		v0 = G->v_forward * 120.0f;
 		F(OFS_RETURN) = qc::crandom();
-		dropped = qc::VR_AG_DropHeld(Ent (m), (v0 + ((G->v_right * F(OFS_RETURN)) * 60.0f)) + glm::vec3(0.0f, 0.0f, 140.0f));
+		dropped = qc::VR_AG_DropHeld(Ent (m), (v0 + ((G->v_right * F(OFS_RETURN)) * 60.0f)) + glm::vec3(0.0f, 0.0f, 140.0f)).ofs ();
 		// if(dropped)
 		if (dropped)
 		{
@@ -3404,7 +3404,7 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 		qc::WriteCoord(G->cVR_OffHand, at.z);
 		// entity field = VR_TankField_Make(at, poison, s, fuel, xBy);
 	}
-	field = qc::VR_TankField_Make(at, poison, s, fuel, xBy);
+	field = qc::VR_TankField_Make(at, poison, s, fuel, xBy).ofs ();
 	// for(entity e = findradius(at, radius); e; e = e.chain)
 	e = bi::findradius (at, radius).ofs ();
 	for (;;)
@@ -4344,7 +4344,7 @@ float VR_ADGun_Attack (float xHand, float xWeapon, float, int xOutAttackFinished
 	if (QI(t0))
 	{
 		// dprint(sprintf("adgun: %s fired (hand %g), %g left\n", VR_ADGun_Name(xWeapon), xHand, VRGetWeaponClip(xHand)));
-		t0 = QF (qc::VR_ADGun_Name(xWeapon));
+		t0 = qc::VR_ADGun_Name(xWeapon).bits ();
 		F(OFS_RETURN) = qc::VRGetWeaponClip(xHand);
 		bi::dprint (bi::sprintf (QSTRS(70662, "adgun: %s fired (hand %g), %g left\n"), t0, xHand, F(OFS_RETURN)));
 	}
@@ -4353,7 +4353,7 @@ float VR_ADGun_Attack (float xHand, float xWeapon, float, int xOutAttackFinished
 }
 
 // vr_ad_enemyguns.qc:1970
-int VR_ADWeapons_Make (Ent p, float choice, float xDist)
+Ent VR_ADWeapons_Make (Ent p, float choice, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADWeapons_Make);
@@ -4380,10 +4380,10 @@ int VR_ADWeapons_Make (Ent p, float choice, float xDist)
 		if (QI(QCPP_SNE(E(e)->model, QSTR(53425, ""))))
 		{
 			ternary = e;
-			return ternary;
+			return Ent (ternary);
 		}
 		ternary = G->world.ofs ();
-		return ternary;
+		return Ent (ternary);
 	}
 	// float wid = WID_ADROCKET + choice - 312;
 	wid = (20.0f + choice) - 312.0f;
@@ -4397,13 +4397,13 @@ int VR_ADWeapons_Make (Ent p, float choice, float xDist)
 		if (E(t)->weapon == wid && E(t)->vr_drop_born == G->time)
 		{
 			// return t;
-			return t;
+			return Ent (t);
 		}
 		// }
 		t = bi::find (Ent (t), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_ad_enemyguns.qc:1995
@@ -4483,7 +4483,7 @@ float VR_ADWeapons_Fire (Ent p, Str xWhat)
 	t0 = E(p)->weapon;
 	wid = t0 + (E(p)->weapon2 * 0.0f);
 	// entity inst = VRGetEntWeaponInst(p, cVR_MainHand);
-	inst = qc::VRGetEntWeaponInst(p, G->TRUE_);
+	inst = qc::VRGetEntWeaponInst(p, G->TRUE_).ofs ();
 	// float before = VR_ADWeapons_Rounds(p);
 	before = qc::VR_ADWeapons_Rounds(p);
 	// float code = AD_UpgradeCode(inst);
@@ -4506,7 +4506,7 @@ float VR_ADWeapons_Fire (Ent p, Str xWhat)
 		// self = was;
 		G->self = Ent (was);
 		// WeaponIdToWeaponName(wid), code, scale, ok ? "PASS" : "FAIL"));
-		t3 = QF (qc::WeaponIdToWeaponName(wid));
+		t3 = qc::WeaponIdToWeaponName(wid).bits ();
 		if (ok != 0.0f)
 		{
 			ternary = QSTR(53506, "PASS");
@@ -4554,8 +4554,8 @@ float VR_ADWeapons_Fire (Ent p, Str xWhat)
 	ok = t2 && t5;
 	// bprint(sprintf("adweapons: %s: hand weapon %g (%s), upgrade %g, model %s, ", xWhat, wid, WeaponIdToWeaponName(wid), code,
 	// WeaponIdToModel(wid, 0)));
-	t2 = QF (qc::WeaponIdToWeaponName(wid));
-	I(OFS_RETURN) = qc::WeaponIdToModel(wid, 0.0f);
+	t2 = qc::WeaponIdToWeaponName(wid).bits ();
+	I(OFS_RETURN) = qc::WeaponIdToModel(wid, 0.0f).id ();
 	bi::bprint (bi::sprintf (QSTRS(70664, "adweapons: %s: hand weapon %g (%s), upgrade %g, model %s, "), xWhat, wid, t2, code, F(OFS_RETURN)));
 	// bprint(sprintf("fired: rounds %g -> %g (%g, want %g): %s\n", before, before - spent, spent, want, ok ? "PASS" : "FAIL"));
 	t2 = before - spent;
@@ -4641,8 +4641,8 @@ void VR_ADWeapons_Report (Ent p)
 	bi::bprint (bi::sprintf (QSTRS(70666, "adweapons report: AD guns lying %g (%g with their model and ..."), guns, gunsOk, pickups));
 	// bprint(sprintf("main hand %g (%s) upgrade %g, magazine %g, rounds with the reserve %g\n", wid, WeaponIdToWeaponName(wid),
 	// AD_UpgradeCode(VRGetEntWeaponInst(p, cVR_MainHand)), VRGetEntWeaponClip(p, cVR_MainHand), VR_ADWeapons_Rounds(p)));
-	t2 = QF (qc::WeaponIdToWeaponName(wid));
-	t3 = qc::AD_UpgradeCode(Ent (QI(QF(qc::VRGetEntWeaponInst(p, G->TRUE_)))));
+	t2 = qc::WeaponIdToWeaponName(wid).bits ();
+	t3 = qc::AD_UpgradeCode(Ent (QI(qc::VRGetEntWeaponInst(p, G->TRUE_).bits ())));
 	t4 = qc::VRGetEntWeaponClip(p, G->TRUE_);
 	F(OFS_RETURN) = qc::VR_ADWeapons_Rounds(p);
 	bi::bprint (bi::sprintf (QSTRS(70667, "main hand %g (%s) upgrade %g, magazine %g, rounds with the r..."), wid, t2, t3, t4, F(OFS_RETURN)));
@@ -4685,7 +4685,7 @@ void VR_ADGun_Placed ()
 void VR_ADGun_LegacyModel ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel (F(OFS_PARM0), Str (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel (F(OFS_PARM0), Str (I(OFS_PARM1))).id ();
 }
 void VR_ADGun_LegacyId ()
 {
@@ -4734,17 +4734,17 @@ void VR_FuelTank_Hush ()
 void VR_FuelTank_Of ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FuelTank_Of (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_FuelTank_Of (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_FuelTank_Gun ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FuelTank_Gun (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_FuelTank_Gun (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_FuelTank_WornGun ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FuelTank_WornGun (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_FuelTank_WornGun (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_FuelTank_ImpactFix ()
 {
@@ -4958,7 +4958,7 @@ void VR_TankField_Think ()
 void VR_TankField_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_TankField_Make (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), Ent (I(OFS_PARM4)));
+	I(OFS_RETURN) = qc::VR_TankField_Make (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), Ent (I(OFS_PARM4))).ofs ();
 }
 void VR_FuelTank_Burst ()
 {
@@ -5049,7 +5049,7 @@ void VR_ADGun_Attack ()
 void VR_ADWeapons_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ADWeapons_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_ADWeapons_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_ADWeapons_Take ()
 {

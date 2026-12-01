@@ -504,7 +504,7 @@ void ad_mammothshield_enable ();
 void ad_mammothshield_switchoff ();
 void ad_mammothshield_update ();
 void ad_mammothshield_setup ();
-int ad_mammoth_devmarker ();
+game::Ent ad_mammoth_devmarker ();
 void ad_mammoth_genericgibs (float);
 void ad_mammoth_uniquegibs ();
 void ad_mammoth_smoke_think ();

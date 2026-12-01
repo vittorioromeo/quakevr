@@ -224,7 +224,7 @@ void bot_lost (Ent targ, float success)
 		self.set (&qfields::target2, G->world);
 		self.set (&qfields::target1, G->world);
 		// self.last_way = FindWayPoint(self.current_way);
-		self.set (&qfields::last_way, game::Ent (qc::FindWayPoint(self->current_way)));
+		self.set (&qfields::last_way, qc::FindWayPoint(self->current_way));
 		// ClearMyRoute();
 		qc::ClearMyRoute();
 		// self.b_aiflags = 0;
@@ -550,7 +550,7 @@ void bot_handle_ai ()
 		if (!QI(t1))
 		{
 			// newt = FindThing("door"); // this is likely the door responsible (crossfingers)
-			newt = qc::FindThing(QSTRS(55536, "door"));
+			newt = qc::FindThing(QSTRS(55536, "door")).ofs ();
 			// self = b_temp3;
 			G->self = G->b_temp3;
 			// if(self.b_aiflags & AI_DOOR_NO_OPEN)
@@ -720,7 +720,7 @@ void bot_handle_ai ()
 	if ((float)((int)E(G->self)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_) != 0.0f)
 	{
 		// newt = FindThing("plat");
-		newt = qc::FindThing(QSTRS(56292, "plat"));
+		newt = qc::FindThing(QSTRS(56292, "plat")).ofs ();
 		// if(newt.state != 1)
 		if (E(newt)->state != 1.0f)
 		{
@@ -802,7 +802,7 @@ void bot_path ()
 		return;
 	}
 	// jj = FindRoute(self.last_way);
-	jj = qc::FindRoute(self->last_way);
+	jj = qc::FindRoute(self->last_way).ofs ();
 	// if(!jj)
 	if (!jj)
 	{
@@ -847,7 +847,7 @@ void bot_path ()
 		if (t0)
 		{
 			// tele = FindThing("trigger_teleport"); // this is probbly the teleport responsible
-			tele = qc::FindThing(QSTRS(53551, "trigger_teleport"));
+			tele = qc::FindThing(QSTRS(53551, "trigger_teleport")).ofs ();
 			// target_add(tele);
 			qc::target_add(Ent (tele));
 		}

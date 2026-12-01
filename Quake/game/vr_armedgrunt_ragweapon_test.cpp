@@ -56,7 +56,7 @@ float VR_AGRW_Cases ()
 }
 
 // vr_armedgrunt_ragweapon_test.qc:28
-int VR_AGRW_Name (float c)
+Str VR_AGRW_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRW_Name);
@@ -89,7 +89,7 @@ int VR_AGRW_Name (float c)
 	{
 		ternary_77502 = QSTR(73762, " stagger");
 	}
-	return bi::strcat (Str (ternary), Str (ternary_77502)).id ();
+	return bi::strcat (Str (ternary), Str (ternary_77502));
 }
 
 // vr_armedgrunt_ragweapon_test.qc:33
@@ -166,7 +166,7 @@ void VR_AGRW_Frame ()
 		{
 			ternary = 4.0f;
 		}
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 80.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 80.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400; // (a landing's impact damage never kills it)
@@ -181,7 +181,7 @@ void VR_AGRW_Frame ()
 		return;
 	}
 	// string name = VR_AGRW_Name(vr_agrw_case);
-	name = qc::VR_AGRW_Name(G->vr_agrw_case);
+	name = qc::VR_AGRW_Name(G->vr_agrw_case).id ();
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
 	{
@@ -298,7 +298,7 @@ void VR_AGRW_Cases ()
 void VR_AGRW_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGRW_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGRW_Name (F(OFS_PARM0)).id ();
 }
 void VR_AGRW_Frame ()
 {

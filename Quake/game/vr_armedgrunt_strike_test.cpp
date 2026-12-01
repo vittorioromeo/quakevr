@@ -53,82 +53,82 @@ namespace qc
 {
 
 // vr_armedgrunt_strike_test.qc:34
-int VR_AGST_Name (float c)
+Str VR_AGST_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGST_Name);
 	// if(c == 0) { return "fist on its barrel, unaware"; }
 	if (c == 0.0f)
 	{
-		return QSTR(73034, "fist on its barrel, unaware");
+		return Str (QSTR(73034, "fist on its barrel, unaware"));
 	}
 	// if(c == 1) { return "fist on its barrel, caught out"; }
 	if (c == 1.0f)
 	{
-		return QSTR(73035, "fist on its barrel, caught out");
+		return Str (QSTR(73035, "fist on its barrel, caught out"));
 	}
 	// if(c == 2) { return "fist into its raised parry, beat 0"; }
 	if (c == 2.0f)
 	{
-		return QSTR(73036, "fist into its raised parry, beat 0");
+		return Str (QSTR(73036, "fist into its raised parry, beat 0"));
 	}
 	// if(c == 3) { return "fist into its raised parry, beat 1"; }
 	if (c == 3.0f)
 	{
-		return QSTR(73037, "fist into its raised parry, beat 1");
+		return Str (QSTR(73037, "fist into its raised parry, beat 1"));
 	}
 	// if(c == 4) { return "fist on its forearm, caught out"; }
 	if (c == 4.0f)
 	{
-		return QSTR(73038, "fist on its forearm, caught out");
+		return Str (QSTR(73038, "fist on its forearm, caught out"));
 	}
 	// if(c == 5) { return "open hand reaching for its barrel, caught out"; }
 	if (c == 5.0f)
 	{
-		return QSTR(73039, "open hand reaching for its barrel, caught out");
+		return Str (QSTR(73039, "open hand reaching for its barrel, caught out"));
 	}
 	// if(c == 6) { return "a 2 m/s push on its barrel, unaware"; }
 	if (c == 6.0f)
 	{
-		return QSTR(73040, "a 2 m/s push on its barrel, unaware");
+		return Str (QSTR(73040, "a 2 m/s push on its barrel, unaware"));
 	}
 	// if(c == 7) { return "a held shotgun bashed through its barrel, caught out"; }
 	if (c == 7.0f)
 	{
-		return QSTR(73041, "a held shotgun bashed through its barrel, caught out");
+		return Str (QSTR(73041, "a held shotgun bashed through its barrel, caught out"));
 	}
 	// if(c == 8) { return "a carried crate swung into its barrel, caught out"; }
 	if (c == 8.0f)
 	{
-		return QSTR(73042, "a carried crate swung into its barrel, caught out");
+		return Str (QSTR(73042, "a carried crate swung into its barrel, caught out"));
 	}
 	// if(c == 9) { return "a gun thrown across its barrel"; }
 	if (c == 9.0f)
 	{
-		return QSTR(73043, "a gun thrown across its barrel");
+		return Str (QSTR(73043, "a gun thrown across its barrel"));
 	}
 	// if(c == 10) { return "a gun thrown at its gun hand, bounced off its body"; }
 	if (c == 10.0f)
 	{
-		return QSTR(73044, "a gun thrown at its gun hand, bounced off its body");
+		return Str (QSTR(73044, "a gun thrown at its gun hand, bounced off its body"));
 	}
 	// if(c == 11) { return "the melee's punch on its legs, caught out"; }
 	if (c == 11.0f)
 	{
-		return QSTR(73045, "the melee's punch on its legs, caught out");
+		return Str (QSTR(73045, "the melee's punch on its legs, caught out"));
 	}
 	// if(c == 12) { return "the melee's punch through its barrel into its chest, caught out"; }
 	if (c == 12.0f)
 	{
-		return QSTR(73046, "the melee's punch through its barrel into its chest, caught ...");
+		return Str (QSTR(73046, "the melee's punch through its barrel into its chest, caught ..."));
 	}
 	// if(c == 13) { return "the melee's punch through its barrel into its raised parry, beat 0"; }
 	if (c == 13.0f)
 	{
-		return QSTR(73047, "the melee's punch through its barrel into its raised parry, ...");
+		return Str (QSTR(73047, "the melee's punch through its barrel into its raised parry, ..."));
 	}
 	// return "fist on its barrel, caught out, slow motion (vr_timescale 0.3)";
-	return QSTR(73048, "fist on its barrel, caught out, slow motion (vr_timescale 0....");
+	return Str (QSTR(73048, "fist on its barrel, caught out, slow motion (vr_timescale 0...."));
 }
 
 // vr_armedgrunt_strike_test.qc:54
@@ -212,7 +212,7 @@ void VR_AGST_Blow ()
 	// self = pl;
 	G->self = Ent (pl);
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_);
+	b = qc::VR_Blow(G->TRUE_).ofs ();
 	// self = was;
 	G->self = Ent (was);
 	// b.mh_thing = thing;
@@ -502,7 +502,7 @@ void VR_AGST_Strike (Ent g_, float c)
 	else if (c == 9.0f)
 	{
 		// entity t = VR_AGPT_Weapon(WID_NAILGUN, bar + side * 4, FALSE);
-		t = qc::VR_AGPT_Weapon(6.0f, bar + (side * 4.0f), G->cVR_OffHand);
+		t = qc::VR_AGPT_Weapon(6.0f, bar + (side * 4.0f), G->cVR_OffHand).ofs ();
 		// setorigin(t, bar + side * 4);
 		bi::setorigin (Ent (t), bar + (side * 4.0f));
 		// t.velocity = side * -14 * VRMetersToUnits();
@@ -550,7 +550,7 @@ void VR_AGST_Strike (Ent g_, float c)
 			c11 = bi::disarmhull (g_, hs + 20.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 		}
 		// entity t2 = VR_AGPT_Weapon(WID_NAILGUN, c11, FALSE);
-		t2 = qc::VR_AGPT_Weapon(6.0f, c11, G->cVR_OffHand);
+		t2 = qc::VR_AGPT_Weapon(6.0f, c11, G->cVR_OffHand).ofs ();
 		// setorigin(t2, c11);
 		bi::setorigin (Ent (t2), c11);
 		// t2.velocity = normalize(toBody) * -14 * VRMetersToUnits();
@@ -686,7 +686,7 @@ void VR_AGST_Strike (Ent g_, float c)
 	}
 	got = bi::sprintf (QSTRS(73058, "%s, parried %g, strikes disarmed %g, %g clatter"), ternary_77579, parried, G->vr_ag_strike_dis - d0, G->vr_ag_feedbacks - fb).id ();
 	// VR_AGT_Check(sprintf("strike %s: %s%s; expected %s (%s)", VR_AGST_Name(c), got, extra, want, vr_ag_strike_why), ok);
-	I(OFS_RETURN) = qc::VR_AGST_Name(c);
+	I(OFS_RETURN) = qc::VR_AGST_Name(c).id ();
 	qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73059, "strike %s: %s%s; expected %s (%s)"), F(OFS_RETURN), got, extra, want, G->vr_ag_strike_why).bits ())), ok);
 	// };
 }
@@ -762,7 +762,7 @@ void VR_AGST_Frame ()
 		// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", beat));
 		bi::localcmd (bi::sprintf (QSTRS(73049, "tune vr_agrunt_strike_beat %g\n"), beat));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 60);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 60.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 60.0f);
 		// vr_agst_until = time + 5;
 		G->vr_agst_until = G->time + 5.0f;
 		// vr_agt_step = 1;
@@ -797,7 +797,7 @@ void VR_AGST_Frame ()
 			if (G->time > G->vr_agst_until)
 			{
 				// VR_AGT_Check(sprintf("strike %s: timed out (takedamage %g, weapon %g, hand time scale %g)", VR_AGST_Name(vr_agst_case),
-				I(OFS_RETURN) = qc::VR_AGST_Name(G->vr_agst_case);
+				I(OFS_RETURN) = qc::VR_AGST_Name(G->vr_agst_case).id ();
 				// g.takedamage, g.vr_ag_prop != world, vr_hand_time_scale), FALSE);
 				F(OFS_PARM0) = bi::sprintf (QSTRS(73061, "strike %s: timed out (takedamage %g, weapon %g, hand time sc..."), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world), G->vr_hand_time_scale).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
@@ -833,7 +833,7 @@ namespace qct
 void VR_AGST_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGST_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGST_Name (F(OFS_PARM0)).id ();
 }
 void VR_AGST_Hold ()
 {

@@ -2475,7 +2475,7 @@ float VR_Burn_PieceStruck (Ent xPlayer, float xHand, Ent xPiece)
 	int t;
 	glm::vec3 v3;
 	// entity t = VR_Carry_Held(xPlayer, xHand);
-	t = qc::VR_Carry_Held(xPlayer, xHand);
+	t = qc::VR_Carry_Held(xPlayer, xHand).ofs ();
 	// if(!VR_Burn_IsSource(t) || !VR_Burn_Can(xPiece))
 	if (!qc::VR_Burn_IsSource(Ent (t)) || !qc::VR_Burn_Can(xPiece))
 	{
@@ -2651,7 +2651,7 @@ void VR_Burn_OnYou (Ent t, float dt)
 	if (t0 && t1)
 	{
 		// if(VR_Carry_Held(p, cVR_MainHand) == t)
-		t0 = qc::VR_Carry_Held(Ent (p), G->TRUE_) == t.ofs ();
+		t0 = qc::VR_Carry_Held(Ent (p), G->TRUE_) == t;
 		if (QI(t0))
 		{
 			// hand = cVR_MainHand;
@@ -2660,7 +2660,7 @@ void VR_Burn_OnYou (Ent t, float dt)
 		}
 		else
 		{
-			t0 = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand) == t.ofs ();
+			t0 = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand) == t;
 			if (QI(t0))
 			{
 				// hand = cVR_OffHand;
@@ -3180,7 +3180,7 @@ void VR_Burn_MapFrame ()
 					t0 = E(t)->carry_player == G->world;
 					if (QI(t0))
 					{
-						I(OFS_RETURN) = qc::VR_Throw_Thrower(Ent (t));
+						I(OFS_RETURN) = qc::VR_Throw_Thrower(Ent (t)).ofs ();
 						t1 = I(OFS_RETURN) == G->world.ofs ();
 					}
 					if (t0 && t1)
@@ -3384,7 +3384,7 @@ void VR_Burn_NailToLava (Ent n, glm::vec3 xFlame, Ent xTorch)
 }
 
 // vr_burning.qc:1479
-int VR_Burn_LitTorches ()
+Ent VR_Burn_LitTorches ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_LitTorches);
@@ -3418,11 +3418,11 @@ int VR_Burn_LitTorches ()
 	}
 	// }
 	// return torches;
-	return torches;
+	return Ent (torches);
 }
 
 // vr_burning.qc:1499
-int VR_Burn_OtherFires ()
+Ent VR_Burn_OtherFires ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_OtherFires);
@@ -3493,7 +3493,7 @@ int VR_Burn_OtherFires ()
 		}
 	}
 	// return fires;
-	return fires;
+	return Ent (fires);
 }
 
 // vr_burning.qc:1540
@@ -3732,8 +3732,8 @@ void VR_Burn_NailLaunched (Ent n)
 		return;
 	}
 	// VR_Burn_NailCheck(n, VR_Burn_LitTorches(), VR_Burn_OtherFires(), n.origin, n.origin + n.velocity * frametime * 2);
-	t0 = QF(qc::VR_Burn_LitTorches());
-	I(OFS_RETURN) = qc::VR_Burn_OtherFires();
+	t0 = qc::VR_Burn_LitTorches().bits ();
+	I(OFS_RETURN) = qc::VR_Burn_OtherFires().ofs ();
 	qc::VR_Burn_NailCheck(n, Ent (QI(t0)), Ent (QI(F(OFS_RETURN))), E(n)->origin, E(n)->origin + ((E(n)->velocity * G->frametime) * 2.0f));
 	// };
 }
@@ -4072,7 +4072,7 @@ void VR_Burn_MapBodyLook (Ent e)
 		t0 = E(t)->carry_player == G->world;
 		if (QI(t0))
 		{
-			I(OFS_RETURN) = qc::VR_Throw_Thrower(Ent (t));
+			I(OFS_RETURN) = qc::VR_Throw_Thrower(Ent (t)).ofs ();
 			t4 = I(OFS_RETURN) == G->world.ofs ();
 		}
 		if (t0 && t4)
@@ -4675,9 +4675,9 @@ void VR_Burn_NailFrame ()
 		return;
 	}
 	// entity torches = VR_Burn_LitTorches();
-	torches = qc::VR_Burn_LitTorches();
+	torches = qc::VR_Burn_LitTorches().ofs ();
 	// entity fires = VR_Burn_OtherFires();
-	fires = qc::VR_Burn_OtherFires();
+	fires = qc::VR_Burn_OtherFires().ofs ();
 	// while(n)
 	for (;;)
 	{
@@ -4929,12 +4929,12 @@ void VR_Burn_NailToLava ()
 void VR_Burn_LitTorches ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Burn_LitTorches ();
+	I(OFS_RETURN) = qc::VR_Burn_LitTorches ().ofs ();
 }
 void VR_Burn_OtherFires ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Burn_OtherFires ();
+	I(OFS_RETURN) = qc::VR_Burn_OtherFires ().ofs ();
 }
 void VR_Burn_FireVolume ()
 {

@@ -114,7 +114,7 @@ void VR_PIT_Arm (Ent p)
 }
 
 // vr_projinherit_test.qc:61
-int VR_PIT_Nail ()
+Ent VR_PIT_Nail ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PIT_Nail);
@@ -156,7 +156,7 @@ int VR_PIT_Nail ()
 		e = bi::find (Ent (e), fld::classname, QSTRS(55218, "spike")).ofs ();
 	}
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_projinherit_test.qc:77
@@ -250,7 +250,7 @@ void VR_PIT_Strafe (Ent p)
 	F(OFS_RETURN) = qc::VR_HandMotionTracked(p, G->TRUE_);
 	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60717, "projinherit: hand %.2f m/s, tracked %g, motion tracked %g\n"), t0, t4, F(OFS_RETURN)).bits ())));
 	// entity n = VR_PIT_Nail();
-	n = qc::VR_PIT_Nail();
+	n = qc::VR_PIT_Nail().ofs ();
 	// if(n == world)
 	if (n == G->world.ofs ())
 	{
@@ -273,7 +273,7 @@ void VR_PIT_Strafe (Ent p)
 		bi::remove (Ent (n));
 		// entity r = VR_FireRocketMissile(cVR_MainHand);
 	}
-	r = qc::VR_FireRocketMissile(G->TRUE_);
+	r = qc::VR_FireRocketMissile(G->TRUE_).ofs ();
 	// float dr = VR_DegreesBetween(r.velocity, fwd);
 	dr = qc::VR_DegreesBetween(E(r)->velocity, fwd);
 	// float wr = cvar_hget(cvarh_vr_proj_inherit_rocket_across) * VR_PIT_STRAFE / 1000 * 57.29578;
@@ -285,7 +285,7 @@ void VR_PIT_Strafe (Ent p)
 	// remove(r);
 	bi::remove (Ent (r));
 	// entity g = VR_FireGrenadeMissile(cVR_MainHand);
-	g_ = qc::VR_FireGrenadeMissile(G->TRUE_);
+	g_ = qc::VR_FireGrenadeMissile(G->TRUE_).ofs ();
 	// vector kept = VR_PIT_Kept(g);
 	kept = qc::VR_PIT_Kept(Ent (g_));
 	// vector want = VR_PIT_LobbedWant();
@@ -310,7 +310,7 @@ void VR_PIT_Strafe (Ent p)
 	// cvar_set("vr_proj_inherit_rocket_across", "1");
 	bi::cvar_set (QSTRS(52807, "vr_proj_inherit_rocket_across"), QSTRS(54853, "1"));
 	// r = VR_FireRocketMissile(cVR_MainHand);
-	r = qc::VR_FireRocketMissile(G->TRUE_);
+	r = qc::VR_FireRocketMissile(G->TRUE_).ofs ();
 	// float side = (r.velocity - fwd * 1000) * right;
 	side = qdot(E(r)->velocity - (fwd * 1000.0f), right);
 	// VR_Test_Check(fabs(side - VR_PIT_STRAFE) <= 1, sprintf("strafe: vr_proj_inherit_rocket_across 1: rocket kept %.1f u/s", side));
@@ -343,7 +343,7 @@ void VR_PIT_Forward (Ent p)
 	// p.velocity = VEC_ORIGIN;
 	p.set (&qfields::velocity, G->VEC_ORIGIN_);
 	// entity n0 = VR_PIT_Nail(); // (its own speed: the launch is not exactly VR_PIT_NAILSPEED)
-	n0 = qc::VR_PIT_Nail();
+	n0 = qc::VR_PIT_Nail().ofs ();
 	// float base = n0 != world ? vlen(n0.velocity) : VR_PIT_NAILSPEED;
 	if (n0 != G->world.ofs ())
 	{
@@ -363,7 +363,7 @@ void VR_PIT_Forward (Ent p)
 	// p.velocity = fwd * VR_PIT_STRAFE;
 	p.set (&qfields::velocity, fwd * G->VR_WZ_REACH_);
 	// entity n = VR_PIT_Nail();
-	n = qc::VR_PIT_Nail();
+	n = qc::VR_PIT_Nail().ofs ();
 	// if(n == world)
 	if (n == G->world.ofs ())
 	{
@@ -389,7 +389,7 @@ void VR_PIT_Forward (Ent p)
 		bi::remove (Ent (n));
 		// entity r = VR_FireRocketMissile(cVR_MainHand);
 	}
-	r = qc::VR_FireRocketMissile(G->TRUE_);
+	r = qc::VR_FireRocketMissile(G->TRUE_).ofs ();
 	// float gr = (r.velocity - fwd * 1000) * fwd;
 	gr = qdot(E(r)->velocity - (fwd * 1000.0f), fwd);
 	// float wr = VR_PIT_STRAFE * cvar_hget(cvarh_vr_proj_inherit_rocket_along);
@@ -429,7 +429,7 @@ void VR_PIT_Flick (Ent p)
 	// vector fwd = VRGetWeaponFireRotFwd(cVR_MainHand);
 	fwd = qc::VRGetWeaponFireRotFwd(G->TRUE_);
 	// entity g = VR_FireGrenadeMissile(cVR_MainHand);
-	g_ = qc::VR_FireGrenadeMissile(G->TRUE_);
+	g_ = qc::VR_FireGrenadeMissile(G->TRUE_).ofs ();
 	// vector kept = VR_PIT_Kept(g);
 	kept = qc::VR_PIT_Kept(Ent (g_));
 	// vector want = VR_PIT_LobbedWant();
@@ -463,7 +463,7 @@ void VR_PIT_Flick (Ent p)
 	// remove(g);
 	bi::remove (Ent (g_));
 	// entity r = VR_FireRocketMissile(cVR_MainHand);
-	r = qc::VR_FireRocketMissile(G->TRUE_);
+	r = qc::VR_FireRocketMissile(G->TRUE_).ofs ();
 	// float dr = VR_DegreesBetween(r.velocity, fwd);
 	dr = qc::VR_DegreesBetween(E(r)->velocity, fwd);
 	// VR_Test_Check(dr <= VR_PIT_AIM_DEG, sprintf("flick: rocket %.2f deg off the aim", dr));
@@ -572,7 +572,7 @@ void VR_PIT_Flat (Ent p)
 		bi::sprintf (QSTRS(60729, "flat turn: the hand swings %.2f m/s, reports %.2f m/s, motio..."), swing, t1, t5, float(!(!(float)((int)E(p)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_))));
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// entity g = VR_FireGrenadeMissile(cVR_MainHand);
-		g_ = qc::VR_FireGrenadeMissile(G->TRUE_);
+		g_ = qc::VR_FireGrenadeMissile(G->TRUE_).ofs ();
 		// vector kept = VR_PIT_Kept(g);
 		kept = qc::VR_PIT_Kept(Ent (g_));
 		// VR_Test_Check(vlen(kept) <= VR_PIT_SPREAD, sprintf("flat turn: grenade kept %.1f u/s", vlen(kept)));
@@ -713,7 +713,7 @@ void VR_PIT_Arm ()
 void VR_PIT_Nail ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_PIT_Nail ();
+	I(OFS_RETURN) = qc::VR_PIT_Nail ().ofs ();
 }
 void VR_PIT_Kept ()
 {

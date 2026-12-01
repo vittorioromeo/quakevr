@@ -121,7 +121,7 @@ void MGH_Unit ()
 	before = G->total_monsters;
 	// self=manager; entity m=MGH_SpawnMonster("wizard",p.origin+'256 0 160','0 0 0'); self=m; MGH_MonsterStart();
 	G->self = Ent (manager);
-	m = qc::MGH_SpawnMonster(QSTRS(55676, "wizard"), E(p)->origin + glm::vec3(256.0f, 0.0f, 160.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	m = qc::MGH_SpawnMonster(QSTRS(55676, "wizard"), E(p)->origin + glm::vec3(256.0f, 0.0f, 160.0f), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 	G->self = Ent (m);
 	qc::MGH_MonsterStart();
 	// VR_Test_Check(m.classname=="monster_wizard" && (m.flags & FL_FLY) && m.max_health==80,"flying squad uses native VR scrag constructor");
@@ -146,7 +146,7 @@ void MGH_Unit ()
 	bi::remove (Ent (m));
 	// self=manager; m=MGH_SpawnMonster("shambler",p.origin+'256 0 0','0 0 0'); self=m; MGH_MonsterStart();
 	G->self = Ent (manager);
-	m = qc::MGH_SpawnMonster(QSTRS(55683, "shambler"), E(p)->origin + glm::vec3(256.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	m = qc::MGH_SpawnMonster(QSTRS(55683, "shambler"), E(p)->origin + glm::vec3(256.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 	G->self = Ent (m);
 	qc::MGH_MonsterStart();
 	// VR_Test_Check(m.classname=="monster_shambler" && m.max_health==600 && m.th_die==sham_die,"boss uses native VR shambler constructor"); remove(m);
@@ -164,7 +164,7 @@ void MGH_Unit ()
 	bi::remove (Ent (m));
 	// self=manager; m=MGH_SpawnMonster("enforcer",p.origin+'256 0 0','0 0 0'); self=m; MGH_MonsterStart();
 	G->self = Ent (manager);
-	m = qc::MGH_SpawnMonster(QSTRS(55673, "enforcer"), E(p)->origin + glm::vec3(256.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	m = qc::MGH_SpawnMonster(QSTRS(55673, "enforcer"), E(p)->origin + glm::vec3(256.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 	G->self = Ent (m);
 	qc::MGH_MonsterStart();
 	// VR_Test_Check(m.classname=="monster_enforcer" && m.max_health==80 && m.th_missile==enf_atk1,"ranged squad uses native VR enforcer constructor"); remove(m);

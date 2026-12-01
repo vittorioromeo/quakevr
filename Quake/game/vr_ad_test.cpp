@@ -61,7 +61,7 @@ namespace qc
 {
 
 // vr_ad_test.qc:22
-int AD_TestSpawn (Str xClass, game::Fn xSpawn, glm::vec3 xAt)
+Ent AD_TestSpawn (Str xClass, game::Fn xSpawn, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_TestSpawn);
@@ -81,7 +81,7 @@ int AD_TestSpawn (Str xClass, game::Fn xSpawn, glm::vec3 xAt)
 	// self = os;
 	G->self = Ent (os);
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_ad_test.qc:35
@@ -252,7 +252,7 @@ void AD_HealthItemsTest (float request, Ent p)
 		// forcegrabCatching = FALSE;
 		G->forcegrabCatching = G->cVR_OffHand;
 		// float held = VR_Carry_Held(p, cVR_MainHand) == e;
-		held = qc::VR_Carry_Held(p, G->TRUE_) == e;
+		held = qc::VR_Carry_Held(p, G->TRUE_).ofs () == e;
 		// VRSetMainHandGrabbingBit(p, FALSE);
 		qc::VRSetMainHandGrabbingBit(p, G->cVR_OffHand);
 		// p.mainhand_hotspot = QVR_HS_RIGHT_SHOULDER_HOLSTER;
@@ -274,7 +274,7 @@ void AD_HealthItemsTest (float request, Ent p)
 	// p.flags = savedflags;
 	p.set (&qfields::flags, savedflags);
 	// entity a = AD_TestSpawn("item_healthvial", ad_item_healthvial, p.origin + v_forward * 48);
-	a = qc::AD_TestSpawn(QSTRS(70455, "item_healthvial"), G->ad_item_healthvial, E(p)->origin + (G->v_forward * 48.0f));
+	a = qc::AD_TestSpawn(QSTRS(70455, "item_healthvial"), G->ad_item_healthvial, E(p)->origin + (G->v_forward * 48.0f)).ofs ();
 	// p.health = 50;
 	p.set (&qfields::health, 50.0f);
 	// AD_TestTouch(a, p);
@@ -347,7 +347,7 @@ void AD_BuiltinsCheckF (Str xWhat, float xGot, float xWant)
 }
 
 // vr_ad_test.qc:160
-int AD_BuiltinsSurface (Str xWhat, glm::vec3 xFrom, glm::vec3 xDir, Ent p)
+Str AD_BuiltinsSurface (Str xWhat, glm::vec3 xFrom, glm::vec3 xDir, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_BuiltinsSurface);
@@ -377,7 +377,7 @@ int AD_BuiltinsSurface (Str xWhat, glm::vec3 xFrom, glm::vec3 xDir, Ent p)
 	bi::sprintf (QSTRS(70466, "sky contents %g"), sky);
 	qc::AD_BuiltinsCheck(Str (QI(t0)), t1, Str (QI(F(OFS_RETURN))));
 	// return tex;
-	return tex;
+	return Str (tex);
 }
 
 // vr_ad_test.qc:173
@@ -471,11 +471,11 @@ void AD_BuiltinsTest (Ent p)
 	// makevectors([0, p.angles_y, 0]);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// string floor = AD_BuiltinsSurface("floor", p.origin, '0 0 -1', p);
-	floor = qc::AD_BuiltinsSurface(QSTRS(61084, "floor"), E(p)->origin, glm::vec3(0.0f, 0.0f, -1.0f), p);
+	floor = qc::AD_BuiltinsSurface(QSTRS(61084, "floor"), E(p)->origin, glm::vec3(0.0f, 0.0f, -1.0f), p).id ();
 	// string wall = AD_BuiltinsSurface("wall", p.origin, v_forward, p);
-	wall = qc::AD_BuiltinsSurface(QSTRS(61087, "wall"), E(p)->origin, G->v_forward, p);
+	wall = qc::AD_BuiltinsSurface(QSTRS(61087, "wall"), E(p)->origin, G->v_forward, p).id ();
 	// string up = AD_BuiltinsSurface("up", p.origin, '0 0 1', p);
-	up = qc::AD_BuiltinsSurface(QSTRS(54791, "up"), E(p)->origin, glm::vec3(0.0f, 0.0f, 1.0f), p);
+	up = qc::AD_BuiltinsSurface(QSTRS(54791, "up"), E(p)->origin, glm::vec3(0.0f, 0.0f, 1.0f), p).id ();
 	// if(mapname == "e1m1") // (the faces a brute-force search of e1m1.bsp finds nearest: 5048, 4024, 5036)
 	if (QCPP_SEQ(G->mapname, QSTR(56156, "e1m1")))
 	{
@@ -935,7 +935,7 @@ void AD_RulesTest (float request, Ent p)
 			distance = 128.0f;
 		}
 		// entity g = AD_TestSpawn("monster_army", ad_monster_army, muzzle + dir * distance);
-		g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->ad_monster_army, muzzle + (dir * distance));
+		g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->ad_monster_army, muzzle + (dir * distance)).ofs ();
 		// setmodel(g, g.mdl);
 		bi::setmodel (Ent (g_), E(g_)->mdl);
 		// setsize(g, '-16 -16 -24', '16 16 32');
@@ -1045,11 +1045,11 @@ void AD_RulesTest (float request, Ent p)
 		bi::sprintf (QSTRS(70525, "the map's own grunts replaced (AD rules %g, campaign %g, in ..."), t1, F(OFS_RETURN), scope, G->vr_agr_made);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// entity g1 = AD_TestSpawn("monster_army", monster_army, at);
-		g1 = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, at);
+		g1 = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, at).ofs ();
 		// VR_Test_Check(g1.vr_ag, "a plain monster_army armed");
 		qc::VR_Test_Check(E(g1)->vr_ag, QSTRS(70526, "a plain monster_army armed"));
 		// entity k1 = AD_TestSpawn("monster_hell_knight", monster_hell_knight, at + v_right * 80);
-		k1 = qc::AD_TestSpawn(QSTRS(53638, "monster_hell_knight"), G->monster_hell_knight, at + (G->v_right * 80.0f));
+		k1 = qc::AD_TestSpawn(QSTRS(53638, "monster_hell_knight"), G->monster_hell_knight, at + (G->v_right * 80.0f)).ofs ();
 		// VR_Test_Check(k1.vr_ag || !cvar_hget(cvarh_vr_agdknight), "a plain monster_hell_knight armed");
 		t0 = E(k1)->vr_ag;
 		t1 = t0 != 0.0f;
@@ -1075,7 +1075,7 @@ void AD_RulesTest (float request, Ent p)
 		// VR_Test_Check(!k2.vr_ag, "AD's point knight (spawnflags 8192) skipped");
 		qc::VR_Test_Check(float(!E(k2)->vr_ag), QSTRS(70528, "AD's point knight (spawnflags 8192) skipped"));
 		// entity r1 = AD_TestSpawn("monster_army_rocket", ad_monster_army_rocket, at + v_forward * 80);
-		r1 = qc::AD_TestSpawn(QSTRS(57089, "monster_army_rocket"), G->ad_monster_army_rocket, at + (G->v_forward * 80.0f));
+		r1 = qc::AD_TestSpawn(QSTRS(57089, "monster_army_rocket"), G->ad_monster_army_rocket, at + (G->v_forward * 80.0f)).ofs ();
 		// VR_Test_Check((r1.vr_ag != 0) == (cvar_hget(cvarh_vr_agrunt_repl_variants) != 0),
 		t0 = E(r1)->vr_ag != 0.0f;
 		t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_repl_variants) != 0.0f;
@@ -1122,15 +1122,15 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 10.0f)
 	{
 		// AD_TestTouch(AD_TestSpawn("item_artifact_lavashield", ad_item_artifact_lavashield, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70532, "item_artifact_lavashield"), G->ad_item_artifact_lavashield, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(qc::AD_TestSpawn(QSTRS(70532, "item_artifact_lavashield"), G->ad_item_artifact_lavashield, ahead).bits ())), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_airtank", ad_item_artifact_airtank, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70533, "item_artifact_airtank"), G->ad_item_artifact_airtank, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(qc::AD_TestSpawn(QSTRS(70533, "item_artifact_airtank"), G->ad_item_artifact_airtank, ahead).bits ())), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_blastbelt", ad_item_artifact_blastbelt, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70534, "item_artifact_blastbelt"), G->ad_item_artifact_blastbelt, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(qc::AD_TestSpawn(QSTRS(70534, "item_artifact_blastbelt"), G->ad_item_artifact_blastbelt, ahead).bits ())), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_jumpboots", ad_item_artifact_jumpboots, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70535, "item_artifact_jumpboots"), G->ad_item_artifact_jumpboots, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(qc::AD_TestSpawn(QSTRS(70535, "item_artifact_jumpboots"), G->ad_item_artifact_jumpboots, ahead).bits ())), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_sharp_shooter", ad_item_artifact_sharp_shooter, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70536, "item_artifact_sharp_shooter"), G->ad_item_artifact_sharp_shooter, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(qc::AD_TestSpawn(QSTRS(70536, "item_artifact_sharp_shooter"), G->ad_item_artifact_sharp_shooter, ahead).bits ())), p);
 		// self = p;
 		G->self = p;
 		// AD_ArtifactsTick();
@@ -1220,7 +1220,7 @@ void AD_RulesTest (float request, Ent p)
 		// ad_ResetPowerSharp(p, 0);
 		qc::ad_ResetPowerSharp(p, 0.0f);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_nail_piercer", ad_item_artifact_nail_piercer, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70540, "item_artifact_nail_piercer"), G->ad_item_artifact_nail_piercer, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(qc::AD_TestSpawn(QSTRS(70540, "item_artifact_nail_piercer"), G->ad_item_artifact_nail_piercer, ahead).bits ())), p);
 		// vector flat = v_forward;
 		flat = G->v_forward;
 		// flat_z = 0;
@@ -1228,9 +1228,9 @@ void AD_RulesTest (float request, Ent p)
 		// flat = normalize(flat);
 		flat = qbi::normalize(flat);
 		// vr_ad_test_a = AD_TestSpawn("monster_army", monster_army, p.origin + flat * 96);
-		G->vr_ad_test_a = Ent (qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, E(p)->origin + (flat * 96.0f)));
+		G->vr_ad_test_a = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, E(p)->origin + (flat * 96.0f));
 		// vr_ad_test_b = AD_TestSpawn("monster_army", monster_army, p.origin + flat * 168);
-		G->vr_ad_test_b = Ent (qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, E(p)->origin + (flat * 168.0f)));
+		G->vr_ad_test_b = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, E(p)->origin + (flat * 168.0f));
 		// vr_ad_test_a.ideal_yaw = vr_ad_test_b.ideal_yaw = vectoyaw(flat * -1);
 		bi::vectoyaw (flat * -1.0f);
 		G->vr_ad_test_b.set (&qfields::ideal_yaw, F(OFS_RETURN));
@@ -1241,7 +1241,7 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// entity n = launch_spike(p.origin + flat * 40, flat);
-		n = qc::launch_spike(E(p)->origin + (flat * 40.0f), flat);
+		n = qc::launch_spike(E(p)->origin + (flat * 40.0f), flat).ofs ();
 		// self = os;
 		G->self = Ent (os);
 		// n.velocity = flat * 1000;
@@ -1390,7 +1390,7 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 21.0f)
 	{
 		// entity g = AD_TestSpawn("monster_army", monster_army, ahead);
-		g__77568 = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, ahead);
+		g__77568 = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, ahead).ofs ();
 		// g.health = 200;
 		Ent (g__77568).set (&qfields::health, 200.0f);
 		// g.takedamage = DAMAGE_AIM;
@@ -1631,7 +1631,7 @@ namespace qct
 void AD_TestSpawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::AD_TestSpawn (Str (I(OFS_PARM0)), game::Fn (I(OFS_PARM1)), QV(OFS_PARM2));
+	I(OFS_RETURN) = qc::AD_TestSpawn (Str (I(OFS_PARM0)), game::Fn (I(OFS_PARM1)), QV(OFS_PARM2)).ofs ();
 }
 void AD_TestTouch ()
 {
@@ -1678,7 +1678,7 @@ void AD_BuiltinsCheckF ()
 void AD_BuiltinsSurface ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::AD_BuiltinsSurface (Str (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), Ent (I(OFS_PARM3)));
+	I(OFS_RETURN) = qc::AD_BuiltinsSurface (Str (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), Ent (I(OFS_PARM3))).id ();
 }
 void AD_BuiltinsShift ()
 {

@@ -269,7 +269,7 @@ float VR_AGST_Setup (float c)
 }
 
 // vr_armedgrunt_shot_test.qc:135
-int VR_AGST_Target (Ent g_)
+Ent VR_AGST_Target (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGST_Target);
@@ -281,7 +281,7 @@ int VR_AGST_Target (Ent g_)
 		if (E(E(g_)->vr_ag_prop2)->vr_ag_left != 0.0f)
 		{
 			ternary = E(g_)->vr_ag_prop2.ofs ();
-			return ternary;
+			return Ent (ternary);
 		}
 		if (E(E(g_)->vr_ag_prop)->vr_ag_left != 0.0f)
 		{
@@ -292,10 +292,10 @@ int VR_AGST_Target (Ent g_)
 			ternary_77501 = G->world.ofs ();
 		}
 		ternary = ternary_77501;
-		return ternary;
+		return Ent (ternary);
 	}
 	// return g.vr_ag_prop;
-	return E(g_)->vr_ag_prop.ofs ();
+	return E(g_)->vr_ag_prop;
 }
 
 // vr_armedgrunt_shot_test.qc:144
@@ -654,7 +654,7 @@ void VR_AGS_TestFrame (float)
 		}
 		G->vr_agt_weapon2 = ternary_77504;
 		// vr_agst_g = VR_AGT_Spawn(vr_agst_wid, 520);
-		G->vr_agst_g = Ent (qc::VR_AGT_Spawn(G->vr_agst_wid, 520.0f));
+		G->vr_agst_g = qc::VR_AGT_Spawn(G->vr_agst_wid, 520.0f);
 		// vr_agt_weapon2 = 0;
 		G->vr_agt_weapon2 = 0.0f;
 		// vr_agst_g.health = 5000;
@@ -678,7 +678,7 @@ void VR_AGS_TestFrame (float)
 	if (G->vr_agst_step == 2.0f)
 	{
 		// entity p = VR_AGST_Target(g);
-		p = qc::VR_AGST_Target(Ent (g_));
+		p = qc::VR_AGST_Target(Ent (g_)).ofs ();
 		// if(vr_agst_shots == 0)
 		if (G->vr_agst_shots == 0.0f)
 		{
@@ -793,7 +793,7 @@ void VR_AGS_TestFrame (float)
 }
 
 // vr_armedgrunt_shot_test.qc:356
-int VR_AGPJ_KindName (float k)
+Str VR_AGPJ_KindName (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPJ_KindName);
@@ -802,7 +802,7 @@ int VR_AGPJ_KindName (float k)
 	if (k == 0.0f)
 	{
 		ternary = QSTR(57641, "nail");
-		return ternary;
+		return Str (ternary);
 	}
 	if (k == 1.0f)
 	{
@@ -829,11 +829,11 @@ int VR_AGPJ_KindName (float k)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_shot_test.qc:360
-int VR_AGPJ_WhereName (float w)
+Str VR_AGPJ_WhereName (float w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPJ_WhereName);
@@ -842,7 +842,7 @@ int VR_AGPJ_WhereName (float w)
 	if (w == 0.0f)
 	{
 		ternary = QSTR(72944, "on the gun");
-		return ternary;
+		return Str (ternary);
 	}
 	if (w == 1.0f)
 	{
@@ -861,7 +861,7 @@ int VR_AGPJ_WhereName (float w)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_shot_test.qc:364
@@ -1023,7 +1023,7 @@ void VR_AGPJ_Fire (Ent g_, Ent p, float k, float w)
 	}
 	else
 	{
-		e = qc::launch_spike(from, dir);
+		e = qc::launch_spike(from, dir).ofs ();
 		// if(k == 1) { e.touch = superspike_touch; }
 		if (k == 1.0f)
 		{
@@ -1099,8 +1099,8 @@ void VR_AGPJ_Report ()
 	rate = G->vr_agpj_dis / n;
 	// string what = sprintf("%s %s: %g/%g disarmed (%.2f), rolls %g, chance %.3f", VR_AGPJ_KindName(k),
 	// VR_AGPJ_WhereName(w), vr_agpj_dis, n, rate, vr_agpj_rolled, mean);
-	t0 = QF (qc::VR_AGPJ_KindName(k));
-	I(OFS_RETURN) = qc::VR_AGPJ_WhereName(w);
+	t0 = qc::VR_AGPJ_KindName(k).bits ();
+	I(OFS_RETURN) = qc::VR_AGPJ_WhereName(w).id ();
 	what = bi::sprintf (QSTRS(72948, "%s %s: %g/%g disarmed (%.2f), rolls %g, chance %.3f"), t0, F(OFS_RETURN), G->vr_agpj_dis, n, rate, G->vr_agpj_rolled, mean).id ();
 	// float sd = sqrt(want * (1 - want) / n);
 	sd = qbi::sqrt((want * (1.0f - want)) / n);
@@ -1257,7 +1257,7 @@ void VR_AGS_ProjTestFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agpj_g = VR_AGT_Spawn(WID_SHOTGUN, 520);
-		G->vr_agpj_g = Ent (qc::VR_AGT_Spawn(4.0f, 520.0f));
+		G->vr_agpj_g = qc::VR_AGT_Spawn(4.0f, 520.0f);
 		// vr_agpj_g.health = 5000;
 		G->vr_agpj_g.set (&qfields::health, 5000.0f);
 		// vr_agpj_step = 2;
@@ -1370,7 +1370,7 @@ void VR_AGST_Setup ()
 void VR_AGST_Target ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGST_Target (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_AGST_Target (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_AGST_AimAt ()
 {
@@ -1399,12 +1399,12 @@ void VR_AGS_TestFrame ()
 void VR_AGPJ_KindName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGPJ_KindName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGPJ_KindName (F(OFS_PARM0)).id ();
 }
 void VR_AGPJ_WhereName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGPJ_WhereName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGPJ_WhereName (F(OFS_PARM0)).id ();
 }
 void VR_AGPJ_Expect ()
 {

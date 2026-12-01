@@ -87,7 +87,7 @@ void MG3_BT_Total ()
 }
 
 // vr_mg3_bestiary_test.qc:38
-int MG3_BT_Spawn (Ent p, float xChoice, float xDist, float xSide, float xUp)
+Ent MG3_BT_Spawn (Ent p, float xChoice, float xDist, float xSide, float xUp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BT_Spawn);
@@ -145,7 +145,7 @@ void MG3_BT_TargetUse ()
 }
 
 // vr_mg3_bestiary_test.qc:60
-int MG3_BT_Target ()
+Ent MG3_BT_Target ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BT_Target);
@@ -160,7 +160,7 @@ int MG3_BT_Target ()
 		Ent (t).set (&qfields::use, G->MG3_BT_TargetUse);
 	}
 	// return t;
-	return t;
+	return Ent (t);
 }
 
 // vr_mg3_bestiary_test.qc:68
@@ -301,7 +301,7 @@ void MG3_BT_OrbStep ()
 		// float total = total_monsters;
 		total = G->total_monsters;
 		// mg3bt_a = MG3_BT_Spawn(p, 40, 160, 0, 48);
-		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(Ent (p), 40.0f, 160.0f, 0.0f, 48.0f));
+		G->mg3bt_a = qc::MG3_BT_Spawn(Ent (p), 40.0f, 160.0f, 0.0f, 48.0f);
 		// VR_Test_Check(mg3bt_a.classname == "monster_orb" && mg3bt_a.model == "owned/mg3/progs/teleporter_eye_blink.mdl",
 		t0 = QCPP_SEQ(E(G->mg3bt_a)->classname, QSTR(53627, "monster_orb"));
 		if (QI(t0))
@@ -523,7 +523,7 @@ void MG3_BT_GhostSlimeStep ()
 		// float total = total_monsters;
 		total = G->total_monsters;
 		// mg3bt_a = MG3_BT_Spawn(p, 42, 96, 0, 0);
-		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(Ent (p), 42.0f, 96.0f, 0.0f, 0.0f));
+		G->mg3bt_a = qc::MG3_BT_Spawn(Ent (p), 42.0f, 96.0f, 0.0f, 0.0f);
 		// VR_Test_Check(mg3bt_a.classname == "monster_ghost" && mg3bt_a.model == "progs/player.mdl" && mg3bt_a.health == 10,
 		t0 = QCPP_SEQ(E(G->mg3bt_a)->classname, QSTR(56477, "monster_ghost"));
 		if (QI(t0))
@@ -568,7 +568,7 @@ void MG3_BT_GhostSlimeStep ()
 		}
 		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(63574, "your touch: it dies"));
 		// mg3bt_b = MG3_BT_Spawn(p, 42, 96, 48, 0);
-		G->mg3bt_b = Ent (qc::MG3_BT_Spawn(Ent (p), 42.0f, 96.0f, 48.0f, 0.0f));
+		G->mg3bt_b = qc::MG3_BT_Spawn(Ent (p), 42.0f, 96.0f, 48.0f, 0.0f);
 		// VR_Test_Check(mg3bt_b.alpha == (cvar_hget(cvarh_vr_mg3_ghost_alpha) >= 1 ? 0 : max(0.05, cvar_hget(cvarh_vr_mg3_ghost_alpha))),
 		t0 = E(G->mg3bt_b)->alpha;
 		t1 = QI(qbi::cvar_hget(G->cvarh_vr_mg3_ghost_alpha) >= 1.0f);
@@ -639,7 +639,7 @@ void MG3_BT_GhostSlimeStep ()
 		bi::sprintf (QSTRS(63578, "both faded away after their deaths (%g)"), t1);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// mg3bt_a = MG3_BT_Spawn(p, 43, 96, 0, 48);
-		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(Ent (p), 43.0f, 96.0f, 0.0f, 48.0f));
+		G->mg3bt_a = qc::MG3_BT_Spawn(Ent (p), 43.0f, 96.0f, 0.0f, 48.0f);
 		// MG3_BT_Target();
 		qc::MG3_BT_Target();
 		// mg3bt_a.target = "mg3bt_target";
@@ -738,7 +738,7 @@ void MG3_BT_GhostSlimeStep ()
 		// mg3bt_c1 = mg3_slime_stuck + mg3_slime_hits;
 		G->mg3bt_c1 = G->mg3_slime_stuck + G->mg3_slime_hits;
 		// mg3bt_a = MG3_BT_Spawn(p, 41, 220, 0, 0);
-		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(Ent (p), 41.0f, 220.0f, 0.0f, 0.0f));
+		G->mg3bt_a = qc::MG3_BT_Spawn(Ent (p), 41.0f, 220.0f, 0.0f, 0.0f);
 		// VR_Test_Check(mg3bt_a.classname == "monster_tarbaby" && mg3bt_a.mg3_slime == 2 && mg3bt_a.skin == 0 && mg3bt_a.health == 80 &&
 		t0 = QCPP_SEQ(E(G->mg3bt_a)->classname, QSTR(53521, "monster_tarbaby"));
 		if (QI(t0))
@@ -1050,7 +1050,7 @@ void MG3_BT_LavaStep ()
 		// mg3bt_t = total_monsters;
 		G->mg3bt_t = G->total_monsters;
 		// mg3bt_a = MG3_BT_Spawn(p, 44, 260, -60, 0);
-		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(Ent (p), 44.0f, 260.0f, -60.0f, 0.0f));
+		G->mg3bt_a = qc::MG3_BT_Spawn(Ent (p), 44.0f, 260.0f, -60.0f, 0.0f);
 		// VR_Test_Check(mg3bt_a.classname == "monster_lava_man" && mg3bt_a.mg3_lavaman && mg3bt_a.model == "owned/mg3/progs/lavaman.mdl",
 		t1 = QI(E(G->mg3bt_a)->mg3_lavaman);
 		t0 = QCPP_SEQ(E(G->mg3bt_a)->classname, QSTR(53859, "monster_lava_man")) && QF(t1);
@@ -1533,7 +1533,7 @@ void MG3_BT_SuperShamblerStep ()
 		// mg3bt_t = total_monsters;
 		G->mg3bt_t = G->total_monsters;
 		// mg3bt_a = MG3_BT_Spawn(p, 45, 200, 0, 0);
-		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(Ent (p), 45.0f, 200.0f, 0.0f, 0.0f));
+		G->mg3bt_a = qc::MG3_BT_Spawn(Ent (p), 45.0f, 200.0f, 0.0f, 0.0f);
 		// VR_Test_Check(mg3bt_a.classname == "monster_super_shambler" && mg3bt_a.model == "owned/mg3/progs/shambler_blood.mdl" &&
 		t0 = QCPP_SEQ(E(G->mg3bt_a)->classname, QSTR(53773, "monster_super_shambler"));
 		if (QI(t0))
@@ -1951,7 +1951,7 @@ void MG3_BT_StockStep ()
 		// float packs = MG3_BT_Backpacks();
 		packs = qc::MG3_BT_Backpacks();
 		// entity g = MG3_BT_Spawn(p, 0, 120, -60, 0);
-		g_ = qc::MG3_BT_Spawn(Ent (p), 0.0f, 120.0f, -60.0f, 0.0f);
+		g_ = qc::MG3_BT_Spawn(Ent (p), 0.0f, 120.0f, -60.0f, 0.0f).ofs ();
 		// g.ammo_shells = 5; // (as its death code gives it)
 		Ent (g_).set (&qfields::ammo_shells, 5.0f);
 		// self = g; DropBackpack(); self = oldself;
@@ -1967,7 +1967,7 @@ void MG3_BT_StockStep ()
 		// float f1 = MG3_BT_Flinches(g, 20, 1);
 		f1 = qc::MG3_BT_Flinches(Ent (g_), 20.0f, 1.0f);
 		// entity en = MG3_BT_Spawn(p, 8, 120, 60, 0);
-		en = qc::MG3_BT_Spawn(Ent (p), 8.0f, 120.0f, 60.0f, 0.0f);
+		en = qc::MG3_BT_Spawn(Ent (p), 8.0f, 120.0f, 60.0f, 0.0f).ofs ();
 		// float f2 = MG3_BT_Flinches(en, 20, 1);
 		f2 = qc::MG3_BT_Flinches(Ent (en), 20.0f, 1.0f);
 		// VR_Test_Check((mg3 && sk3) ? (f1 <= 2 && f2 <= 2) : (f1 >= 15 && f2 >= 15), sprintf("light blows: the grunt flinched %g of 20, the enforcer %g", f1, f2));
@@ -1985,9 +1985,9 @@ void MG3_BT_StockStep ()
 		bi::remove (Ent (g_));
 		bi::remove (Ent (en));
 		// entity z = MG3_BT_Spawn(p, 2, 120, 0, 0);
-		z = qc::MG3_BT_Spawn(Ent (p), 2.0f, 120.0f, 0.0f, 0.0f);
+		z = qc::MG3_BT_Spawn(Ent (p), 2.0f, 120.0f, 0.0f, 0.0f).ofs ();
 		// entity d = MG3_BT_Spawn(p, 9, 160, 0, 0);
-		d = qc::MG3_BT_Spawn(Ent (p), 9.0f, 160.0f, 0.0f, 0.0f);
+		d = qc::MG3_BT_Spawn(Ent (p), 9.0f, 160.0f, 0.0f, 0.0f).ofs ();
 		// mg3bt_a = z; mg3bt_b = d;
 		G->mg3bt_a = Ent (z);
 		G->mg3bt_b = Ent (d);
@@ -2038,7 +2038,7 @@ void MG3_BT_StockStep ()
 		bi::remove (G->mg3bt_a);
 		bi::remove (G->mg3bt_b);
 		// entity s = MG3_BT_Spawn(p, 3, 200, 0, 0);
-		s = qc::MG3_BT_Spawn(Ent (p), 3.0f, 200.0f, 0.0f, 0.0f);
+		s = qc::MG3_BT_Spawn(Ent (p), 3.0f, 200.0f, 0.0f, 0.0f).ofs ();
 		// self = s;
 		G->self = Ent (s);
 		// self.count = 0;
@@ -2098,7 +2098,7 @@ void MG3_BT_StockStep ()
 		// remove(s);
 		bi::remove (Ent (s));
 		// mg3bt_a = MG3_BT_Spawn(p, 10, 300, 0, 0);
-		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(Ent (p), 10.0f, 300.0f, 0.0f, 0.0f));
+		G->mg3bt_a = qc::MG3_BT_Spawn(Ent (p), 10.0f, 300.0f, 0.0f, 0.0f);
 		// mg3bt_a.enemy = p;
 		G->mg3bt_a.set (&qfields::enemy, Ent (p));
 		// self = mg3bt_a; ShalMissile(); self = oldself;
@@ -2108,7 +2108,7 @@ void MG3_BT_StockStep ()
 		// mg3bt_n = mg3_bn_extra;
 		G->mg3bt_n = G->mg3_bn_extra;
 		// entity e2 = MG3_BT_Spawn(p, 8, 200, -80, 0);
-		e2 = qc::MG3_BT_Spawn(Ent (p), 8.0f, 200.0f, -80.0f, 0.0f);
+		e2 = qc::MG3_BT_Spawn(Ent (p), 8.0f, 200.0f, -80.0f, 0.0f).ofs ();
 		// e2.enemy = p;
 		Ent (e2).set (&qfields::enemy, Ent (p));
 		// self = e2; enforcer_fire(); self = oldself;
@@ -2123,7 +2123,7 @@ void MG3_BT_StockStep ()
 		// remove(e2);
 		bi::remove (Ent (e2));
 		// entity h = MG3_BT_Spawn(p, 6, 200, 80, 0);
-		h = qc::MG3_BT_Spawn(Ent (p), 6.0f, 200.0f, 80.0f, 0.0f);
+		h = qc::MG3_BT_Spawn(Ent (p), 6.0f, 200.0f, 80.0f, 0.0f).ofs ();
 		// h.enemy = p;
 		Ent (h).set (&qfields::enemy, Ent (p));
 		// self = h; hknight_shot(0); self = oldself;
@@ -2167,7 +2167,7 @@ void MG3_BT_StockStep ()
 		// remove(h);
 		bi::remove (Ent (h));
 		// mg3bt_b = MG3_BT_Spawn(p, 4, 200, 0, 64);
-		G->mg3bt_b = Ent (qc::MG3_BT_Spawn(Ent (p), 4.0f, 200.0f, 0.0f, 64.0f));
+		G->mg3bt_b = qc::MG3_BT_Spawn(Ent (p), 4.0f, 200.0f, 0.0f, 64.0f);
 		// mg3bt_b.enemy = p;
 		G->mg3bt_b.set (&qfields::enemy, Ent (p));
 		// self = mg3bt_b; Wiz_StartFast(); Wiz_StartFast(); Wiz_StartFast(); self = oldself;
@@ -2255,7 +2255,7 @@ void MG3_BT_StockStep ()
 		// remove(mg3bt_b);
 		bi::remove (G->mg3bt_b);
 		// mg3bt_a = MG3_BT_Spawn(p, 1, 250, 0, 0); // (an ogre: started, then its volleys)
-		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(Ent (p), 1.0f, 250.0f, 0.0f, 0.0f));
+		G->mg3bt_a = qc::MG3_BT_Spawn(Ent (p), 1.0f, 250.0f, 0.0f, 0.0f);
 		// mg3bt_step = 74; mg3bt_next = time + 1;
 		G->mg3bt_step = 74.0f;
 		G->mg3bt_next = G->time + 1.0f;
@@ -2549,7 +2549,7 @@ void MG3_BT_Total ()
 void MG3_BT_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_BT_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	I(OFS_RETURN) = qc::MG3_BT_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4)).ofs ();
 }
 void MG3_BT_Count ()
 {
@@ -2565,7 +2565,7 @@ void MG3_BT_TargetUse ()
 void MG3_BT_Target ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_BT_Target ();
+	I(OFS_RETURN) = qc::MG3_BT_Target ().ofs ();
 }
 void MG3_BT_KillSpawns ()
 {

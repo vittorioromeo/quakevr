@@ -297,7 +297,7 @@ void W_SuperAxeMelee (float xHand)
 		{
 			// VR_SoundVaried(self, VRGetGunChannel(xHand), VR_Melee_HitSoundOn(victim, "hipweap/mjolslap.wav", TRUE), 1, ATTN_NORM);
 			t7 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
-			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(56967, "hipweap/mjolslap.wav"), G->TRUE_);
+			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(56967, "hipweap/mjolslap.wav"), G->TRUE_).id ();
 			qc::VR_SoundVaried(G->self, t7, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 			qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);

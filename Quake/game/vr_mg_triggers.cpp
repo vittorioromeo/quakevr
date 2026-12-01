@@ -728,7 +728,7 @@ void trigger_sound ()
 }
 
 // vr_mg_triggers.qc:279
-int MG_NextLightningTarget (Ent start, Str name)
+Ent MG_NextLightningTarget (Ent start, Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_NextLightningTarget);
@@ -749,7 +749,7 @@ int MG_NextLightningTarget (Ent start, Str name)
 		e = bi::find (Ent (e), fld::targetname, name).ofs ();
 	}
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_mg_triggers.qc:285
@@ -809,7 +809,7 @@ void MG_play_lightning ()
 	// float i = 0;
 	i = 0.0f;
 	// t = MG_NextLightningTarget(world, self.target);
-	t = qc::MG_NextLightningTarget(G->world, Str (QI(E(G->self)->target.bits ())));
+	t = qc::MG_NextLightningTarget(G->world, Str (QI(E(G->self)->target.bits ()))).ofs ();
 	// while(t)
 	for (;;)
 	{
@@ -822,7 +822,7 @@ void MG_play_lightning ()
 			if (i < rt)
 			{
 				// t = MG_NextLightningTarget(t, self.target);
-				t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ())));
+				t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ()))).ofs ();
 				// i++;
 				i = i + 1.0f;
 				// continue;
@@ -923,7 +923,7 @@ void MG_play_lightning ()
 			G->activator = Ent (lightning_actor);
 		}
 		// t = MG_NextLightningTarget(t, self.target);
-		t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ())));
+		t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ()))).ofs ();
 	}
 	// }
 	// };
@@ -1521,7 +1521,7 @@ void trigger_sound ()
 void MG_NextLightningTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG_NextLightningTarget (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::MG_NextLightningTarget (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1))).ofs ();
 }
 void MG_play_lightning ()
 {

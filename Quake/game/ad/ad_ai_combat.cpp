@@ -689,7 +689,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 		t0 = G->self != ad_attacker;
 		if (QI(t0))
 		{
-			t1 = ad_attacker.ofs () != qc::ad_SUB_entEnemyTarget();
+			t1 = ad_attacker != qc::ad_SUB_entEnemyTarget();
 		}
 		if (t0 && t1)
 		{
@@ -745,7 +745,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 					t0 = qc::ad_SUB_flagsEnemyTarget(G->FL_CLIENT_) != 0.0f;
 					if (QI(t0))
 					{
-						I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+						I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 						game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
 					}
 					// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) ad_SUB_switchEnemyTarget();

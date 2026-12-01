@@ -399,8 +399,8 @@ void allyStart (int which)
 	al_.which = which;
 	const glm::vec3 vAt = al_.home + al_.fwd * allyAhead + glm::vec3 (0.0f, 0.0f, 8.0f);
 	const glm::vec3 bAt = vAt + al_.side * allySide;
-	al_.v = qc::VR_Test_Spawn (G->world, 0.0f, vAt, -1.0f);
-	al_.b = qc::VR_Test_Spawn (G->world, 0.0f, bAt, -1.0f);
+	al_.v = qc::VR_Test_Spawn (G->world, 0.0f, vAt, -1.0f).ofs ();
+	al_.b = qc::VR_Test_Spawn (G->world, 0.0f, bAt, -1.0f).ofs ();
 	if (!al_.v || !al_.b)
 	{
 		Con_Printf ("aihear_allies: %s: the grunts could not be placed\n", allyNames[which]);

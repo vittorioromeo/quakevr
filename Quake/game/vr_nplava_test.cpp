@@ -119,7 +119,7 @@ void VR_NPL_Press (float xFrame)
 }
 
 // vr_nplava_test.qc:52
-int VR_NPL_NewMag (float xMark)
+Ent VR_NPL_NewMag (float xMark)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NPL_NewMag);
@@ -141,7 +141,7 @@ int VR_NPL_NewMag (float xMark)
 		{
 			if (E(e)->vr_ammo_wid == 29.0f && !E(e)->vr_npl_seen)
 			{
-				return e;
+				return Ent (e);
 			}
 			// e = find(e, classname, VR_RELOAD_MAGCLASS);
 		}
@@ -149,7 +149,7 @@ int VR_NPL_NewMag (float xMark)
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_nplava_test.qc:65
@@ -602,7 +602,7 @@ void VR_NPL_Frame ()
 		t2 = !lava;
 		if (QI(t2))
 		{
-			I(OFS_RETURN) = qc::VR_NPL_NewMag(G->cVR_OffHand);
+			I(OFS_RETURN) = qc::VR_NPL_NewMag(G->cVR_OffHand).ofs ();
 			t3 = I(OFS_RETURN) == G->world.ofs ();
 		}
 		t2 = t2 && t3;
@@ -638,7 +638,7 @@ void VR_NPL_Frame ()
 		qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 		// entity r = VR_Reload_MakeRound(WID_NAILPISTOL, AID_LAVA_NAILS, VR_NailPistol_MagSize(), p.origin + '0 0 40', '0 0 0');
 		F(OFS_RETURN) = qc::VR_NailPistol_MagSize();
-		r = qc::VR_Reload_MakeRound(29.0f, G->AID_LAVA_NAILS_, F(OFS_RETURN), E(p)->origin + glm::vec3(0.0f, 0.0f, 40.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		r = qc::VR_Reload_MakeRound(29.0f, G->AID_LAVA_NAILS_, F(OFS_RETURN), E(p)->origin + glm::vec3(0.0f, 0.0f, 40.0f), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 		// VR_Test_Check(r.skin == 1 && r.model == "progs/vr_mag_npistol.mdl", sprintf("a lava magazine: %s skin %g (want 1)", r.model, r.skin));
 		t2 = E(r)->skin == 1.0f && QCPP_SEQ(E(r)->model, QSTR(54699, "progs/vr_mag_npistol.mdl"));
 		bi::sprintf (QSTRS(75365, "a lava magazine: %s skin %g (want 1)"), E(r)->model.bits (), E(r)->skin);
@@ -758,7 +758,7 @@ void VR_NPL_Press ()
 void VR_NPL_NewMag ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_NPL_NewMag (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_NPL_NewMag (F(OFS_PARM0)).ofs ();
 }
 void VR_NPL_Give ()
 {

@@ -245,7 +245,7 @@ void VR_RTH_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 40.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 40.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// setorigin(g, at);

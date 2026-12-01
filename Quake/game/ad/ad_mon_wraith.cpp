@@ -874,7 +874,7 @@ void ad_wraith_debuff_trail ()
 		// self.owner = self; // Fix for T_damage inside ApplyFireDmg
 		game::self ().set (&qfields::owner, G->self);
 		// ad_ApplyFireDmg(ad_SUB_entEnemyTarget(), ad_DAMAGE_PYROWRAITH, ad_DAMAGE_PYROWRAITH);
-		F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
+		F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget().bits ();
 		F(OFS_PARM1) = G->VR_MELEE_JUMP_;
 		F(OFS_PARM2) = G->VR_MELEE_JUMP_;
 		QCPP_CALL(588491, 3, qct::ad_ApplyFireDmg);
@@ -1700,7 +1700,7 @@ void ad_wraith_magic ()
 	// ad_wraith_create_attachment();
 	qc::ad_wraith_create_attachment();
 	// ad_truetarg = ad_SUB_entEnemyTarget();
-	ad_truetarg = qc::ad_SUB_entEnemyTarget();
+	ad_truetarg = qc::ad_SUB_entEnemyTarget().ofs ();
 	// if (self.spawnflags & ad_MON_WRAITH_SPIDERS && !self.ad_minion_active) {
 	t0 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	t1 = t0 != 0.0f;

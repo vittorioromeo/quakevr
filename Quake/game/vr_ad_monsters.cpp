@@ -114,7 +114,7 @@ namespace qc
 {
 
 // vr_ad_monsters.qc:8
-int VR_PainCrySound (Ent m)
+Str VR_PainCrySound (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PainCrySound);
@@ -133,10 +133,10 @@ int VR_PainCrySound (Ent m)
 		if (QF(t0) && t1)
 		{
 			ternary = E(m)->ad_pain_sound2.id ();
-			return ternary;
+			return Str (ternary);
 		}
 		ternary = E(m)->ad_pain_sound.id ();
-		return ternary;
+		return Str (ternary);
 	}
 	// for(float t = 0; t < VR_DUMMY_TYPES; t++)
 	t = 0.0f;
@@ -158,16 +158,16 @@ int VR_PainCrySound (Ent m)
 			if (QF(t0) && t1)
 			{
 				ternary_77502 = G->vr_dt_snd2.id ();
-				return ternary_77502;
+				return Str (ternary_77502);
 			}
 			ternary_77502 = G->vr_dt_snd1.id ();
-			return ternary_77502;
+			return Str (ternary_77502);
 		}
 		// }
 		t = t + 1.0f;
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 // vr_ad_monsters.qc:41
@@ -909,7 +909,7 @@ float VR_AD_PositionalHead (Ent e)
 }
 
 // vr_ad_monsters.qc:492
-int VR_AD_HeadModel (Ent e)
+Str VR_AD_HeadModel (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_HeadModel);
@@ -929,10 +929,10 @@ int VR_AD_HeadModel (Ent e)
 	if (t0 || QF(t1))
 	{
 		// return "";
-		return QSTR(53425, "");
+		return Str (QSTR(53425, ""));
 	}
 	// return e.ad_headmdl;
-	return E(e)->ad_headmdl.id ();
+	return E(e)->ad_headmdl;
 }
 
 // vr_ad_monsters.qc:502
@@ -1508,447 +1508,447 @@ void VR_AD_GibThrown (Ent g_, float xNo)
 }
 
 // vr_ad_monsters.qc:818
-int VR_AD_DispenserModel (float choice)
+Str VR_AD_DispenserModel (float choice)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DispenserModel);
 	// if(choice == 200) { return "progs/mon_dknight.mdl"; }
 	if (choice == 200.0f)
 	{
-		return QSTR(68453, "progs/mon_dknight.mdl");
+		return Str (QSTR(68453, "progs/mon_dknight.mdl"));
 	}
 	// if(choice == 201) { return "progs/mon_zombiek.mdl"; }
 	if (choice == 201.0f)
 	{
-		return QSTR(69696, "progs/mon_zombiek.mdl");
+		return Str (QSTR(69696, "progs/mon_zombiek.mdl"));
 	}
 	// if(choice == 202) { return "progs/mon_dcrossbow.mdl"; }
 	if (choice == 202.0f)
 	{
-		return QSTR(68891, "progs/mon_dcrossbow.mdl");
+		return Str (QSTR(68891, "progs/mon_dcrossbow.mdl"));
 	}
 	// if(choice == 203) { return "progs/mon_hogre.mdl"; }
 	if (choice == 203.0f)
 	{
-		return QSTR(69221, "progs/mon_hogre.mdl");
+		return Str (QSTR(69221, "progs/mon_hogre.mdl"));
 	}
 	// if(choice == 204) { return "progs/mon_spiderg.mdl"; }
 	if (choice == 204.0f)
 	{
-		return QSTR(69545, "progs/mon_spiderg.mdl");
+		return Str (QSTR(69545, "progs/mon_spiderg.mdl"));
 	}
 	// if(choice == 205) { return "progs/mon_dguard.mdl"; }
 	if (choice == 205.0f)
 	{
-		return QSTR(68951, "progs/mon_dguard.mdl");
+		return Str (QSTR(68951, "progs/mon_dguard.mdl"));
 	}
 	// if(choice == 206) { return "progs/mon_skullwiz.mdl"; }
 	if (choice == 206.0f)
 	{
-		return QSTR(69532, "progs/mon_skullwiz.mdl");
+		return Str (QSTR(69532, "progs/mon_skullwiz.mdl"));
 	}
 	// if(choice == 207) { return "progs/mon_lostsoul.mdl"; }
 	if (choice == 207.0f)
 	{
-		return QSTR(69258, "progs/mon_lostsoul.mdl");
+		return Str (QSTR(69258, "progs/mon_lostsoul.mdl"));
 	}
 	// if(choice == 208) { return "progs/mon_hogremac.mdl"; }
 	if (choice == 208.0f)
 	{
-		return QSTR(69231, "progs/mon_hogremac.mdl");
+		return Str (QSTR(69231, "progs/mon_hogremac.mdl"));
 	}
 	// if(choice == 209) { return "progs/mon_boil.mdl"; }
 	if (choice == 209.0f)
 	{
-		return QSTR(68868, "progs/mon_boil.mdl");
+		return Str (QSTR(68868, "progs/mon_boil.mdl"));
 	}
 	// if(choice == 210) { return "progs/mon_gaunt.mdl"; }
 	if (choice == 210.0f)
 	{
-		return QSTR(69191, "progs/mon_gaunt.mdl");
+		return Str (QSTR(69191, "progs/mon_gaunt.mdl"));
 	}
 	// if(choice == 211) { return "progs/mon_soldier.mdl"; }
 	if (choice == 211.0f)
 	{
-		return QSTR(68844, "progs/mon_soldier.mdl");
+		return Str (QSTR(68844, "progs/mon_soldier.mdl"));
 	}
 	// if(choice == 212) { return "progs/mon_enforcer.mdl"; }
 	if (choice == 212.0f)
 	{
-		return QSTR(68761, "progs/mon_enforcer.mdl");
+		return Str (QSTR(68761, "progs/mon_enforcer.mdl"));
 	}
 	// if(choice == 213) { return "progs/mon_hogreham.mdl"; }
 	if (choice == 213.0f)
 	{
-		return QSTR(69227, "progs/mon_hogreham.mdl");
+		return Str (QSTR(69227, "progs/mon_hogreham.mdl"));
 	}
 	// if(choice == 214) { return "progs/mon_gargoyle.mdl"; }
 	if (choice == 214.0f)
 	{
-		return QSTR(69170, "progs/mon_gargoyle.mdl");
+		return Str (QSTR(69170, "progs/mon_gargoyle.mdl"));
 	}
 	// if(choice == 215) { return "progs/mon_minotaur.mdl"; }
 	if (choice == 215.0f)
 	{
-		return QSTR(69353, "progs/mon_minotaur.mdl");
+		return Str (QSTR(69353, "progs/mon_minotaur.mdl"));
 	}
 	// if(choice == 216) { return "progs/mon_dfury.mdl"; }
 	if (choice == 216.0f)
 	{
-		return QSTR(68935, "progs/mon_dfury.mdl");
+		return Str (QSTR(68935, "progs/mon_dfury.mdl"));
 	}
 	// if(choice == 217) { return "progs/mon_enforcer.mdl"; }
 	if (choice == 217.0f)
 	{
-		return QSTR(68761, "progs/mon_enforcer.mdl");
+		return Str (QSTR(68761, "progs/mon_enforcer.mdl"));
 	}
 	// if(choice == 218) { return "progs/mon_jim.mdl"; }
 	if (choice == 218.0f)
 	{
-		return QSTR(69243, "progs/mon_jim.mdl");
+		return Str (QSTR(69243, "progs/mon_jim.mdl"));
 	}
 	// if(choice == 219) { return "progs/mon_swampling.mdl"; }
 	if (choice == 219.0f)
 	{
-		return QSTR(69591, "progs/mon_swampling.mdl");
+		return Str (QSTR(69591, "progs/mon_swampling.mdl"));
 	}
 	// if(choice == 220) { return "progs/mon_centurion.mdl"; }
 	if (choice == 220.0f)
 	{
-		return QSTR(68883, "progs/mon_centurion.mdl");
+		return Str (QSTR(68883, "progs/mon_centurion.mdl"));
 	}
 	// if(choice == 221) { return "progs/mon_voreling.mdl"; }
 	if (choice == 221.0f)
 	{
-		return QSTR(69609, "progs/mon_voreling.mdl");
+		return Str (QSTR(69609, "progs/mon_voreling.mdl"));
 	}
 	// if(choice == 222) { return "progs/mon_golem.mdl"; }
 	if (choice == 222.0f)
 	{
-		return QSTR(69208, "progs/mon_golem.mdl");
+		return Str (QSTR(69208, "progs/mon_golem.mdl"));
 	}
 	// if(choice == 223) { return "progs/mon_soldier.mdl"; }
 	if (choice == 223.0f)
 	{
-		return QSTR(68844, "progs/mon_soldier.mdl");
+		return Str (QSTR(68844, "progs/mon_soldier.mdl"));
 	}
 	// if(choice == 224) { return "progs/mon_wraith.mdl"; }
 	if (choice == 224.0f)
 	{
-		return QSTR(69682, "progs/mon_wraith.mdl");
+		return Str (QSTR(69682, "progs/mon_wraith.mdl"));
 	}
 	// if(choice == 225) { return "progs/mon_dsergeant.mdl"; }
 	if (choice == 225.0f)
 	{
-		return QSTR(69011, "progs/mon_dsergeant.mdl");
+		return Str (QSTR(69011, "progs/mon_dsergeant.mdl"));
 	}
 	// if(choice == 226) { return "progs/mon_drole.mdl"; }
 	if (choice == 226.0f)
 	{
-		return QSTR(68997, "progs/mon_drole.mdl");
+		return Str (QSTR(68997, "progs/mon_drole.mdl"));
 	}
 	// if(choice == 227) { return "progs/mon_soldier.mdl"; }
 	if (choice == 227.0f)
 	{
-		return QSTR(68844, "progs/mon_soldier.mdl");
+		return Str (QSTR(68844, "progs/mon_soldier.mdl"));
 	}
 	// if(choice == 228) { return "progs/mon_bossboglord.mdl"; }
 	if (choice == 228.0f)
 	{
-		return QSTR(70127, "progs/mon_bossboglord.mdl");
+		return Str (QSTR(70127, "progs/mon_bossboglord.mdl"));
 	}
 	// if(choice == 229) { return "progs/mon_scorpion.mdl"; }
 	if (choice == 229.0f)
 	{
-		return QSTR(69399, "progs/mon_scorpion.mdl");
+		return Str (QSTR(69399, "progs/mon_scorpion.mdl"));
 	}
 	// if(choice == 230) { return "progs/mon_seeker.mdl"; }
 	if (choice == 230.0f)
 	{
-		return QSTR(69463, "progs/mon_seeker.mdl");
+		return Str (QSTR(69463, "progs/mon_seeker.mdl"));
 	}
 	// if(choice == 231) { return "progs/mon_justice.mdl"; }
 	if (choice == 231.0f)
 	{
-		return QSTR(70299, "progs/mon_justice.mdl");
+		return Str (QSTR(70299, "progs/mon_justice.mdl"));
 	}
 	// if(choice == 232) { return "progs/mon_pyro.mdl"; }
 	if (choice == 232.0f)
 	{
-		return QSTR(69375, "progs/mon_pyro.mdl");
+		return Str (QSTR(69375, "progs/mon_pyro.mdl"));
 	}
 	// if(choice == 233) { return "progs/mon_eel.mdl"; }
 	if (choice == 233.0f)
 	{
-		return QSTR(69020, "progs/mon_eel.mdl");
+		return Str (QSTR(69020, "progs/mon_eel.mdl"));
 	}
 	// if(choice == 234) { return "progs/mon_freddie.mdl"; }
 	if (choice == 234.0f)
 	{
-		return QSTR(69135, "progs/mon_freddie.mdl");
+		return Str (QSTR(69135, "progs/mon_freddie.mdl"));
 	}
 	// if(choice == 235) { return "progs/mon_fumigator.mdl"; }
 	if (choice == 235.0f)
 	{
-		return QSTR(69383, "progs/mon_fumigator.mdl");
+		return Str (QSTR(69383, "progs/mon_fumigator.mdl"));
 	}
 	// if(choice == 236) { return "progs/mon_ogrefish.mdl"; }
 	if (choice == 236.0f)
 	{
-		return QSTR(68755, "progs/mon_ogrefish.mdl");
+		return Str (QSTR(68755, "progs/mon_ogrefish.mdl"));
 	}
 	// if(choice == 237) { return "progs/mon_bossnour.mdl"; }
 	if (choice == 237.0f)
 	{
-		return QSTR(70350, "progs/mon_bossnour.mdl");
+		return Str (QSTR(70350, "progs/mon_bossnour.mdl"));
 	}
 	// if(choice == 238) { return "progs/mon_zombie.mdl"; }
 	if (choice == 238.0f)
 	{
-		return QSTR(68582, "progs/mon_zombie.mdl");
+		return Str (QSTR(68582, "progs/mon_zombie.mdl"));
 	}
 	// if(choice == 239) { return "progs/mon_bossicegolem.mdl"; }
 	if (choice == 239.0f)
 	{
-		return QSTR(70236, "progs/mon_bossicegolem.mdl");
+		return Str (QSTR(70236, "progs/mon_bossicegolem.mdl"));
 	}
 	// if(choice == 241) { return "progs/mon_steelclaw.mdl"; }
 	if (choice == 241.0f)
 	{
-		return QSTR(69570, "progs/mon_steelclaw.mdl");
+		return Str (QSTR(69570, "progs/mon_steelclaw.mdl"));
 	}
 	// if(choice == 242) { return "progs/mon_judge.mdl"; }
 	if (choice == 242.0f)
 	{
-		return QSTR(70272, "progs/mon_judge.mdl");
+		return Str (QSTR(70272, "progs/mon_judge.mdl"));
 	}
 	// if(choice == 245) { return "progs/mon_wizard.mdl"; }
 	if (choice == 245.0f)
 	{
-		return QSTR(68578, "progs/mon_wizard.mdl");
+		return Str (QSTR(68578, "progs/mon_wizard.mdl"));
 	}
 	// if(choice == 250) { return "progs/mon_hknight.mdl"; }
 	if (choice == 250.0f)
 	{
-		return QSTR(68581, "progs/mon_hknight.mdl");
+		return Str (QSTR(68581, "progs/mon_hknight.mdl"));
 	}
 	// if(choice == 251) { return "progs/mon_bossboglord.mdl"; }
 	if (choice == 251.0f)
 	{
-		return QSTR(70127, "progs/mon_bossboglord.mdl");
+		return Str (QSTR(70127, "progs/mon_bossboglord.mdl"));
 	}
 	// if(choice == 252) { return "progs/mon_gaunt.mdl"; }
 	if (choice == 252.0f)
 	{
-		return QSTR(69191, "progs/mon_gaunt.mdl");
+		return Str (QSTR(69191, "progs/mon_gaunt.mdl"));
 	}
 	// if(choice == 253) { return "progs/mon_ogre.mdl"; }
 	if (choice == 253.0f)
 	{
-		return QSTR(68740, "progs/mon_ogre.mdl");
+		return Str (QSTR(68740, "progs/mon_ogre.mdl"));
 	}
 	// if(choice == 254) { return "progs/mon_floyd.mdl"; }
 	if (choice == 254.0f)
 	{
-		return QSTR(69034, "progs/mon_floyd.mdl");
+		return Str (QSTR(69034, "progs/mon_floyd.mdl"));
 	}
 	// if(choice == 255) { return "progs/mon_deflector.mdl"; }
 	if (choice == 255.0f)
 	{
-		return QSTR(68913, "progs/mon_deflector.mdl");
+		return Str (QSTR(68913, "progs/mon_deflector.mdl"));
 	}
 	// if(choice == 256) { return "progs/mon_dprince.mdl"; }
 	if (choice == 256.0f)
 	{
-		return QSTR(68984, "progs/mon_dprince.mdl");
+		return Str (QSTR(68984, "progs/mon_dprince.mdl"));
 	}
 	// if(choice == 257) { return "progs/mon_bossnour.mdl"; }
 	if (choice == 257.0f)
 	{
-		return QSTR(70350, "progs/mon_bossnour.mdl");
+		return Str (QSTR(70350, "progs/mon_bossnour.mdl"));
 	}
 	// if(choice == 258) { return "progs/mon_dguardq.mdl"; }
 	if (choice == 258.0f)
 	{
-		return QSTR(68960, "progs/mon_dguardq.mdl");
+		return Str (QSTR(68960, "progs/mon_dguardq.mdl"));
 	}
 	// if(choice == 259) { return "progs/mon_dlord.mdl"; }
 	if (choice == 259.0f)
 	{
-		return QSTR(68977, "progs/mon_dlord.mdl");
+		return Str (QSTR(68977, "progs/mon_dlord.mdl"));
 	}
 	// if(choice == 260) { return "progs/mon_sentinel.mdl"; }
 	if (choice == 260.0f)
 	{
-		return QSTR(69479, "progs/mon_sentinel.mdl");
+		return Str (QSTR(69479, "progs/mon_sentinel.mdl"));
 	}
 	// if(choice == 261) { return "progs/mon_knight.mdl"; }
 	if (choice == 261.0f)
 	{
-		return QSTR(68573, "progs/mon_knight.mdl");
+		return Str (QSTR(68573, "progs/mon_knight.mdl"));
 	}
 	// if(choice == 300) { return "progs/artifact_tome.mdl"; }
 	if (choice == 300.0f)
 	{
-		return QSTR(68160, "progs/artifact_tome.mdl");
+		return Str (QSTR(68160, "progs/artifact_tome.mdl"));
 	}
 	// if(choice == 301) { return "progs/artifact_sharp.mdl"; }
 	if (choice == 301.0f)
 	{
-		return QSTR(68168, "progs/artifact_sharp.mdl");
+		return Str (QSTR(68168, "progs/artifact_sharp.mdl"));
 	}
 	// if(choice == 302) { return "progs/artifact_piercer.mdl"; }
 	if (choice == 302.0f)
 	{
-		return QSTR(68170, "progs/artifact_piercer.mdl");
+		return Str (QSTR(68170, "progs/artifact_piercer.mdl"));
 	}
 	// if(choice == 303) { return "progs/artifact_airtank.mdl"; }
 	if (choice == 303.0f)
 	{
-		return QSTR(68172, "progs/artifact_airtank.mdl");
+		return Str (QSTR(68172, "progs/artifact_airtank.mdl"));
 	}
 	// if(choice == 304) { return "progs/artifact_lavashield.mdl"; }
 	if (choice == 304.0f)
 	{
-		return QSTR(68174, "progs/artifact_lavashield.mdl");
+		return Str (QSTR(68174, "progs/artifact_lavashield.mdl"));
 	}
 	// if(choice == 305) { return "progs/artifact_blastbelt.mdl"; }
 	if (choice == 305.0f)
 	{
-		return QSTR(68176, "progs/artifact_blastbelt.mdl");
+		return Str (QSTR(68176, "progs/artifact_blastbelt.mdl"));
 	}
 	// if(choice == 306) { return "progs/artifact_jumpboots.mdl"; }
 	if (choice == 306.0f)
 	{
-		return QSTR(68178, "progs/artifact_jumpboots.mdl");
+		return Str (QSTR(68178, "progs/artifact_jumpboots.mdl"));
 	}
 	// if(choice == 307) { return "progs/health_5.mdl"; }
 	if (choice == 307.0f)
 	{
-		return QSTR(66915, "progs/health_5.mdl");
+		return Str (QSTR(66915, "progs/health_5.mdl"));
 	}
 	// if(choice == 308) { return "progs/health_5.mdl"; }
 	if (choice == 308.0f)
 	{
-		return QSTR(66915, "progs/health_5.mdl");
+		return Str (QSTR(66915, "progs/health_5.mdl"));
 	}
 	// if(choice == 309) { return "progs/g_shadaxe.mdl"; }
 	if (choice == 309.0f)
 	{
-		return QSTR(66921, "progs/g_shadaxe.mdl");
+		return Str (QSTR(66921, "progs/g_shadaxe.mdl"));
 	}
 	// if(choice == 310) { return "progs/g_shot3.mdl"; }
 	if (choice == 310.0f)
 	{
-		return QSTR(66922, "progs/g_shot3.mdl");
+		return Str (QSTR(66922, "progs/g_shot3.mdl"));
 	}
 	// if(choice == 311) { return "progs/g_plasma.mdl"; }
 	if (choice == 311.0f)
 	{
-		return QSTR(66923, "progs/g_plasma.mdl");
+		return Str (QSTR(66923, "progs/g_plasma.mdl"));
 	}
 	// if(choice == 320) { return "progs/w_backpack.mdl"; }
 	if (choice == 320.0f)
 	{
-		return QSTR(66912, "progs/w_backpack.mdl");
+		return Str (QSTR(66912, "progs/w_backpack.mdl"));
 	}
 	// if(choice == 321) { return "progs/w_backpack.mdl"; }
 	if (choice == 321.0f)
 	{
-		return QSTR(66912, "progs/w_backpack.mdl");
+		return Str (QSTR(66912, "progs/w_backpack.mdl"));
 	}
 	// if(choice == 322) { return "progs/w_backpack.mdl"; }
 	if (choice == 322.0f)
 	{
-		return QSTR(66912, "progs/w_backpack.mdl");
+		return Str (QSTR(66912, "progs/w_backpack.mdl"));
 	}
 	// if(choice == 323) { return "progs/w_backpack.mdl"; }
 	if (choice == 323.0f)
 	{
-		return QSTR(66912, "progs/w_backpack.mdl");
+		return Str (QSTR(66912, "progs/w_backpack.mdl"));
 	}
 	// if(choice == 324) { return "progs/w_backpack.mdl"; }
 	if (choice == 324.0f)
 	{
-		return QSTR(66912, "progs/w_backpack.mdl");
+		return Str (QSTR(66912, "progs/w_backpack.mdl"));
 	}
 	// if(choice == 312) { return "progs/mon_soldier.mdl"; }
 	if (choice == 312.0f)
 	{
-		return QSTR(68844, "progs/mon_soldier.mdl");
+		return Str (QSTR(68844, "progs/mon_soldier.mdl"));
 	}
 	// if(choice == 313) { return "progs/mon_soldier.mdl"; }
 	if (choice == 313.0f)
 	{
-		return QSTR(68844, "progs/mon_soldier.mdl");
+		return Str (QSTR(68844, "progs/mon_soldier.mdl"));
 	}
 	// if(choice == 314) { return "progs/mon_soldier.mdl"; }
 	if (choice == 314.0f)
 	{
-		return QSTR(68844, "progs/mon_soldier.mdl");
+		return Str (QSTR(68844, "progs/mon_soldier.mdl"));
 	}
 	// if(choice == 315) { return "progs/mon_enforcer.mdl"; }
 	if (choice == 315.0f)
 	{
-		return QSTR(68761, "progs/mon_enforcer.mdl");
+		return Str (QSTR(68761, "progs/mon_enforcer.mdl"));
 	}
 	// if(choice == 317) { return "progs/mon_centurion.mdl"; }
 	if (choice == 317.0f)
 	{
-		return QSTR(68883, "progs/mon_centurion.mdl");
+		return Str (QSTR(68883, "progs/mon_centurion.mdl"));
 	}
 	// if(choice == 318) { return "progs/mon_pyro.mdl"; }
 	if (choice == 318.0f)
 	{
-		return QSTR(69375, "progs/mon_pyro.mdl");
+		return Str (QSTR(69375, "progs/mon_pyro.mdl"));
 	}
 	// if(choice == 319) { return "progs/mon_fumigator.mdl"; }
 	if (choice == 319.0f)
 	{
-		return QSTR(69383, "progs/mon_fumigator.mdl");
+		return Str (QSTR(69383, "progs/mon_fumigator.mdl"));
 	}
 	// if(choice == 325) { return "progs/w_dcrossbow.mdl"; }
 	if (choice == 325.0f)
 	{
-		return QSTR(68893, "progs/w_dcrossbow.mdl");
+		return Str (QSTR(68893, "progs/w_dcrossbow.mdl"));
 	}
 	// if(choice == 340) { return "progs/w_dfurysword1.mdl"; }
 	if (choice == 340.0f)
 	{
-		return QSTR(68938, "progs/w_dfurysword1.mdl");
+		return Str (QSTR(68938, "progs/w_dfurysword1.mdl"));
 	}
 	// if(choice == 341) { return "progs/w_dknightsword.mdl"; }
 	if (choice == 341.0f)
 	{
-		return QSTR(68454, "progs/w_dknightsword.mdl");
+		return Str (QSTR(68454, "progs/w_dknightsword.mdl"));
 	}
 	// if(choice == 342) { return "progs/w_zombiesword.mdl"; }
 	if (choice == 342.0f)
 	{
-		return QSTR(69697, "progs/w_zombiesword.mdl");
+		return Str (QSTR(69697, "progs/w_zombiesword.mdl"));
 	}
 	// if(choice == 343) { return "progs/w_dguardsword.mdl"; }
 	if (choice == 343.0f)
 	{
-		return QSTR(68953, "progs/w_dguardsword.mdl");
+		return Str (QSTR(68953, "progs/w_dguardsword.mdl"));
 	}
 	// if(choice == 344) { return "progs/w_ogreham.mdl"; }
 	if (choice == 344.0f)
 	{
-		return QSTR(69229, "progs/w_ogreham.mdl");
+		return Str (QSTR(69229, "progs/w_ogreham.mdl"));
 	}
 	// if(choice == 345) { return "progs/w_ogremac.mdl"; }
 	if (choice == 345.0f)
 	{
-		return QSTR(69232, "progs/w_ogremac.mdl");
+		return Str (QSTR(69232, "progs/w_ogremac.mdl"));
 	}
 	// if(choice == 346) { return "progs/w_blueflail.mdl"; }
 	if (choice == 346.0f)
 	{
-		return QSTR(69012, "progs/w_blueflail.mdl");
+		return Str (QSTR(69012, "progs/w_blueflail.mdl"));
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 // vr_ad_monsters.qc:910
@@ -2846,7 +2846,7 @@ namespace qct
 void VR_PainCrySound ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_PainCrySound (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_PainCrySound (Ent (I(OFS_PARM0))).id ();
 }
 void VR_AD_Mon ()
 {
@@ -2880,7 +2880,7 @@ void VR_AD_PositionalHead ()
 void VR_AD_HeadModel ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AD_HeadModel (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_AD_HeadModel (Ent (I(OFS_PARM0))).id ();
 }
 void VR_AD_CorpseParts ()
 {
@@ -2981,7 +2981,7 @@ void VR_AD_GibThrown ()
 void VR_AD_DispenserModel ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AD_DispenserModel (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AD_DispenserModel (F(OFS_PARM0)).id ();
 }
 void VR_AD_DispenserSpawn ()
 {

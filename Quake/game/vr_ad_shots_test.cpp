@@ -438,7 +438,7 @@ void AD_ShotsTest (float request, Ent p)
 		{
 			ternary_77511 = G->monster_army.num ();
 		}
-		g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), game::Fn (ternary_77511), at);
+		g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), game::Fn (ternary_77511), at).ofs ();
 		// if(g.mdl != "") setmodel(g, g.mdl);
 		if (QI(QCPP_SNE(E(g_)->mdl, QSTR(53425, ""))))
 		{
@@ -718,7 +718,7 @@ void AD_PelletMat_Step ()
 	// entity t = k == 0 ? VR_FuelTank_TestWorn(p) : (k == 1 ? adpellets_crate : adpellets_grunt);
 	if (k == 0.0f)
 	{
-		t0 = QF(qc::VR_FuelTank_TestWorn(Ent (p)));
+		t0 = qc::VR_FuelTank_TestWorn(Ent (p)).bits ();
 		ternary_77513 = QI(t0);
 	}
 	else
@@ -809,10 +809,10 @@ void AD_PelletMatTest (Ent p)
 	qc::VR_FuelTank_TestWearer(p, 26.0f, 160.0f);
 	// adpellets_crate = AD_TestSpawn("vr_crate", vr_crate, p.origin + fw * 110 - rt * 70 + '0 0 -8');
 	v0 = E(p)->origin + (fw * 110.0f);
-	G->adpellets_crate = Ent (qc::AD_TestSpawn(QSTRS(55168, "vr_crate"), G->vr_crate, (v0 - (rt * 70.0f)) + glm::vec3(0.0f, 0.0f, -8.0f)));
+	G->adpellets_crate = qc::AD_TestSpawn(QSTRS(55168, "vr_crate"), G->vr_crate, (v0 - (rt * 70.0f)) + glm::vec3(0.0f, 0.0f, -8.0f));
 	// adpellets_grunt = AD_TestSpawn("monster_army", monster_army, p.origin + fw * 130 + rt * 80);
 	v0 = E(p)->origin + (fw * 130.0f);
-	G->adpellets_grunt = Ent (qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, v0 + (rt * 80.0f)));
+	G->adpellets_grunt = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, v0 + (rt * 80.0f));
 	// setsize(adpellets_grunt, '-16 -16 -24', '16 16 32');
 	bi::setsize (G->adpellets_grunt, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// adpellets_grunt.flags = adpellets_grunt.flags | FL_MONSTER | FL_ONGROUND;

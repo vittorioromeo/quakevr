@@ -195,7 +195,7 @@ void VR_RN_TestTouch (Ent item, Ent p, game::Fn fn)
 }
 
 // vr_rules_test.qc:80
-int VR_RN_TestItem (game::Str cls_)
+Ent VR_RN_TestItem (game::Str cls_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_TestItem);
@@ -209,7 +209,7 @@ int VR_RN_TestItem (game::Str cls_)
 	// e.netname = "silver key";
 	Ent (e).set (&qfields::netname, QSTRS(53971, "silver key"));
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_rules_test.qc:89
@@ -357,7 +357,7 @@ void VR_RN_Test (Ent p)
 	p.set (&qfields::armorvalue, 0.0f);
 	p.set (&qfields::armortype, 0.0f);
 	// entity a = VR_RN_TestItem(ITEM_NAME_ARMORINV);
-	a = qc::VR_RN_TestItem(game::Str (G->ITEM_NAME_ARMORINV_));
+	a = qc::VR_RN_TestItem(game::Str (G->ITEM_NAME_ARMORINV_)).ofs ();
 	// VR_RN_TestTouch(a, p, armor_touch);
 	qc::VR_RN_TestTouch(Ent (a), p, G->armor_touch);
 	// VR_Test_Check(p.armorvalue == 200 && p.armortype == (cu ? 0.7 : 0.8),
@@ -391,8 +391,8 @@ void VR_RN_Test (Ent p)
 	// VR_ItemUtil_EntDelItem(p, IID_KEY1);
 	qc::VR_ItemUtil_EntDelItem(p, G->AID_LAVA_NAILS_);
 	// entity k1 = VR_RN_TestItem("item_key1"), k2 = VR_RN_TestItem("item_key1");
-	k1 = qc::VR_RN_TestItem(QSTRS(56869, "item_key1"));
-	k2 = qc::VR_RN_TestItem(QSTRS(56869, "item_key1"));
+	k1 = qc::VR_RN_TestItem(QSTRS(56869, "item_key1")).ofs ();
+	k2 = qc::VR_RN_TestItem(QSTRS(56869, "item_key1")).ofs ();
 	// k1.vr_itemId = k2.vr_itemId = IID_KEY1;
 	Ent (k2).set (&qfields::vr_itemId, G->AID_LAVA_NAILS_);
 	Ent (k1).set (&qfields::vr_itemId, G->AID_LAVA_NAILS_);
@@ -493,9 +493,9 @@ void VR_RN_Test (Ent p)
 	// vr_rn_test_p = p;
 	G->vr_rn_test_p = p;
 	// vr_rn_test_m1 = VR_RN_TestItem("item_health");
-	G->vr_rn_test_m1 = Ent (qc::VR_RN_TestItem(QSTRS(54263, "item_health")));
+	G->vr_rn_test_m1 = qc::VR_RN_TestItem(QSTRS(54263, "item_health"));
 	// vr_rn_test_m2 = VR_RN_TestItem("item_health");
-	G->vr_rn_test_m2 = Ent (qc::VR_RN_TestItem(QSTRS(54263, "item_health")));
+	G->vr_rn_test_m2 = qc::VR_RN_TestItem(QSTRS(54263, "item_health"));
 	// vr_rn_test_m1.healtype = vr_rn_test_m2.healtype = 2;
 	G->vr_rn_test_m2.set (&qfields::healtype, 2.0f);
 	G->vr_rn_test_m1.set (&qfields::healtype, 2.0f);
@@ -545,7 +545,7 @@ void VR_RN_TestTouch ()
 void VR_RN_TestItem ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RN_TestItem (game::Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_RN_TestItem (game::Str (I(OFS_PARM0))).ofs ();
 }
 void VR_RN_TestArmor ()
 {

@@ -2153,8 +2153,8 @@ void bot_offhand_ai ()
 			qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, pick, 0.0f, 0.0f);
 			// dprint(sprintf("botdual: %s holds its %s beside its %s\n", self.netname, WeaponIdToWeaponName(pick),
 			// WeaponIdToWeaponName(mw)));
-			t13 = QI(QF (qc::WeaponIdToWeaponName(pick)));
-			I(OFS_RETURN) = qc::WeaponIdToWeaponName(mw);
+			t13 = QI(qc::WeaponIdToWeaponName(pick).bits ());
+			I(OFS_RETURN) = qc::WeaponIdToWeaponName(mw).id ();
 			bi::dprint (bi::sprintf (QSTRS(64029, "botdual: %s holds its %s beside its %s\n"), E(G->self)->netname.bits (), t13, F(OFS_RETURN)));
 			// return;
 			return;

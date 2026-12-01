@@ -49,97 +49,97 @@ namespace qc
 {
 
 // vr_deadleap_test.qc:23
-int VR_DL_Name (float xScene)
+game::Str VR_DL_Name (float xScene)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DL_Name);
 	// if(xScene == 1) { return "shot on the ground"; }
 	if (xScene == 1.0f)
 	{
-		return QSTR(70917, "shot on the ground");
+		return game::Str (QSTR(70917, "shot on the ground"));
 	}
 	// if(xScene == 2) { return "shot in mid-leap"; }
 	if (xScene == 2.0f)
 	{
-		return QSTR(70918, "shot in mid-leap");
+		return game::Str (QSTR(70918, "shot in mid-leap"));
 	}
 	// if(xScene == 3) { return "a blow on the ground"; }
 	if (xScene == 3.0f)
 	{
-		return QSTR(70919, "a blow on the ground");
+		return game::Str (QSTR(70919, "a blow on the ground"));
 	}
 	// if(xScene == 4) { return "a blow in mid-leap"; }
 	if (xScene == 4.0f)
 	{
-		return QSTR(70920, "a blow in mid-leap");
+		return game::Str (QSTR(70920, "a blow in mid-leap"));
 	}
 	// if(xScene == 5) { return "neck snapped standing"; }
 	if (xScene == 5.0f)
 	{
-		return QSTR(70921, "neck snapped standing");
+		return game::Str (QSTR(70921, "neck snapped standing"));
 	}
 	// if(xScene == 6) { return "neck snapped in mid-leap"; }
 	if (xScene == 6.0f)
 	{
-		return QSTR(70922, "neck snapped in mid-leap");
+		return game::Str (QSTR(70922, "neck snapped in mid-leap"));
 	}
 	// if(xScene == 7) { return "knocked down, shot"; }
 	if (xScene == 7.0f)
 	{
-		return QSTR(70923, "knocked down, shot");
+		return game::Str (QSTR(70923, "knocked down, shot"));
 	}
 	// if(xScene == 8) { return "staggered, shot"; }
 	if (xScene == 8.0f)
 	{
-		return QSTR(70924, "staggered, shot");
+		return game::Str (QSTR(70924, "staggered, shot"));
 	}
 	// if(xScene == 9) { return "dies inside its own leap's touch"; }
 	if (xScene == 9.0f)
 	{
-		return QSTR(70925, "dies inside its own leap's touch");
+		return game::Str (QSTR(70925, "dies inside its own leap's touch"));
 	}
 	// if(xScene == 10) { return "killed by a thrown thing"; }
 	if (xScene == 10.0f)
 	{
-		return QSTR(70926, "killed by a thrown thing");
+		return game::Str (QSTR(70926, "killed by a thrown thing"));
 	}
 	// if(xScene == 11) { return "shot in mid-leap by a thrown thing"; }
 	if (xScene == 11.0f)
 	{
-		return QSTR(70927, "shot in mid-leap by a thrown thing");
+		return game::Str (QSTR(70927, "shot in mid-leap by a thrown thing"));
 	}
 	// if(xScene == 12) { return "corpse shot"; }
 	if (xScene == 12.0f)
 	{
-		return QSTR(70928, "corpse shot");
+		return game::Str (QSTR(70928, "corpse shot"));
 	}
 	// if(xScene == 13) { return "corpse struck"; }
 	if (xScene == 13.0f)
 	{
-		return QSTR(70929, "corpse struck");
+		return game::Str (QSTR(70929, "corpse struck"));
 	}
 	// if(xScene == 14) { return "corpse shoved"; }
 	if (xScene == 14.0f)
 	{
-		return QSTR(70930, "corpse shoved");
+		return game::Str (QSTR(70930, "corpse shoved"));
 	}
 	// if(xScene == 15) { return "corpse taken hold of"; }
 	if (xScene == 15.0f)
 	{
-		return QSTR(70931, "corpse taken hold of");
+		return game::Str (QSTR(70931, "corpse taken hold of"));
 	}
 	// if(xScene == 16) { return "corpse provoked"; }
 	if (xScene == 16.0f)
 	{
-		return QSTR(70932, "corpse provoked");
+		return game::Str (QSTR(70932, "corpse provoked"));
 	}
 	// if(xScene == 17) { return "corpse knocked down"; }
 	if (xScene == 17.0f)
 	{
-		return QSTR(70933, "corpse knocked down");
+		return game::Str (QSTR(70933, "corpse knocked down"));
 	}
 	// return "corpse's use fired";
-	return QSTR(70934, "corpse's use fired");
+	return game::Str (QSTR(70934, "corpse's use fired"));
 }
 
 // vr_deadleap_test.qc:46
@@ -582,7 +582,7 @@ void VR_DeadLeap_Frame ()
 		if (G->time > (G->dl_t0 + 3.0f))
 		{
 			// bprint(sprintf("deadleap: %g %s: never left the ground: killed where it stands\n", dl_scene, VR_DL_Name(dl_scene)));
-			I(OFS_RETURN) = qc::VR_DL_Name(G->dl_scene);
+			I(OFS_RETURN) = qc::VR_DL_Name(G->dl_scene).id ();
 			bi::bprint (bi::sprintf (QSTRS(70940, "deadleap: %g %s: never left the ground: killed where it stan..."), G->dl_scene, F(OFS_RETURN)));
 			// VR_DL_DoKill();
 			qc::VR_DL_DoKill();
@@ -598,7 +598,7 @@ void VR_DeadLeap_Frame ()
 	if ((!E(G->dl_m)->modelindex) || E(G->dl_m)->vr_gib)
 	{
 		// VR_Test_Check(TRUE, sprintf("%g %s: gibbed", dl_scene, VR_DL_Name(dl_scene)));
-		I(OFS_RETURN) = qc::VR_DL_Name(G->dl_scene);
+		I(OFS_RETURN) = qc::VR_DL_Name(G->dl_scene).id ();
 		bi::sprintf (QSTRS(70941, "%g %s: gibbed"), G->dl_scene, F(OFS_RETURN));
 		qc::VR_Test_Check(G->TRUE_, game::Str (QI(F(OFS_RETURN))));
 		// dl_m = world;
@@ -667,7 +667,7 @@ void VR_DeadLeap_Frame ()
 	// dl_m.vr_corpse, dl_m.solid);
 	state = bi::sprintf (QSTRS(70943, "health %g, frame %g, ragdoll %g, corpse %g, solid %g"), E(G->dl_m)->health, E(G->dl_m)->frame, F(OFS_RETURN), E(G->dl_m)->vr_corpse, E(G->dl_m)->solid).id ();
 	// VR_DL_Name(dl_scene), state, dl_ai, dl_touch, dl_far));
-	I(OFS_RETURN) = qc::VR_DL_Name(G->dl_scene);
+	I(OFS_RETURN) = qc::VR_DL_Name(G->dl_scene).id ();
 	bi::sprintf (QSTRS(70944, "%g %s (%s; AI frames %g, touch frames %g, moved %.0f after s..."), G->dl_scene, F(OFS_RETURN), state, G->dl_ai, G->dl_touch, G->dl_far);
 	qc::VR_Test_Check(pass, game::Str (QI(F(OFS_RETURN))));
 	// VR_DL_Next();
@@ -704,7 +704,7 @@ namespace qct
 void VR_DL_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DL_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DL_Name (F(OFS_PARM0)).id ();
 }
 void VR_DL_PreyDie ()
 {

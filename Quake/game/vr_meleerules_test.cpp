@@ -101,7 +101,7 @@ void VR_MRT_HuntAll (Ent p)
 }
 
 // vr_meleerules_test.qc:49
-int VR_MRT_Shown (Ent p, float rule)
+Ent VR_MRT_Shown (Ent p, float rule)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MRT_Shown);
@@ -140,14 +140,14 @@ int VR_MRT_Shown (Ent p, float rule)
 		if (t0 && t1)
 		{
 			// return m;
-			return m;
+			return Ent (m);
 		}
 		// m = m.chain;
 		m = E(m)->chain.ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_meleerules_test.qc:64
@@ -179,7 +179,7 @@ void VR_MRT_Frame ()
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear();
 			// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 56);
-			I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 56.0f);
+			I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 56.0f).ofs ();
 			g_ = I(OFS_RETURN);
 			G->vr_agt_grunt = Ent (I(OFS_RETURN));
 			// VR_AGT_Hunt(g);
@@ -314,7 +314,7 @@ void VR_MRT_Frame ()
 		return;
 	}
 	// entity arc = VR_MRT_Shown(p, VR_MELEE_RULE_ARC);
-	arc = qc::VR_MRT_Shown(Ent (p), G->cVR_OffHand);
+	arc = qc::VR_MRT_Shown(Ent (p), G->cVR_OffHand).ofs ();
 	// entity ag = world;
 	ag = G->world.ofs ();
 	// entity m = findradius(p.origin, 800);
@@ -353,11 +353,11 @@ void VR_MRT_Frame ()
 	}
 	// }
 	// entity leap = VR_MRT_Shown(p, VR_MELEE_RULE_LEAP);
-	leap = qc::VR_MRT_Shown(Ent (p), G->TRUE_);
+	leap = qc::VR_MRT_Shown(Ent (p), G->TRUE_).ofs ();
 	// entity round = VR_MRT_Shown(p, VR_MELEE_RULE_ROUND);
-	round = qc::VR_MRT_Shown(Ent (p), G->VR_ATT_DAGGER_);
+	round = qc::VR_MRT_Shown(Ent (p), G->VR_ATT_DAGGER_).ofs ();
 	// entity shove = VR_MRT_Shown(p, VR_MELEE_RULE_SHOVE);
-	shove = qc::VR_MRT_Shown(Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	shove = qc::VR_MRT_Shown(Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_).ofs ();
 	// arc.classname, ag.vr_melee_reach, ag.vr_melee_arc), arc != world && ag != world && ag.vr_melee_reach > 62);
 	bi::sprintf (QSTRS(72848, "meleerules: Show Melee Arcs: an arc (%s), the armed sword's ..."), E(arc)->classname.bits (), E(ag)->vr_melee_reach, E(ag)->vr_melee_arc);
 	t1 = F(OFS_RETURN);
@@ -448,7 +448,7 @@ void VR_MRT_SwingFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 56);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 56.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 56.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// VR_AGT_Hunt(g);
@@ -767,7 +767,7 @@ void VR_MRT_HuntAll ()
 void VR_MRT_Shown ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_MRT_Shown (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_MRT_Shown (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 void VR_MRT_Frame ()
 {

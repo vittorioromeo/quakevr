@@ -50,7 +50,7 @@ namespace qc
 {
 
 // vr_armedgrunt_downtug_test.qc:44
-int VR_AGDT_MName (float m)
+Str VR_AGDT_MName (float m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDT_MName);
@@ -59,7 +59,7 @@ int VR_AGDT_MName (float m)
 	if (m == 0.0f)
 	{
 		ternary = QSTR(54550, "shove");
-		return ternary;
+		return Str (ternary);
 	}
 	if (m == 1.0f)
 	{
@@ -78,7 +78,7 @@ int VR_AGDT_MName (float m)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_downtug_test.qc:45
@@ -105,7 +105,7 @@ float VR_AGDT_Point (float t)
 }
 
 // vr_armedgrunt_downtug_test.qc:46
-int VR_AGDT_PullName (float t)
+Str VR_AGDT_PullName (float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDT_PullName);
@@ -114,7 +114,7 @@ int VR_AGDT_PullName (float t)
 	if (t == 0.0f)
 	{
 		ternary = QSTR(73728, "slow 0.6 m/s");
-		return ternary;
+		return Str (ternary);
 	}
 	if (t == 1.0f)
 	{
@@ -125,7 +125,7 @@ int VR_AGDT_PullName (float t)
 		ternary_77501 = QSTR(73730, "step back 0.5 m/s");
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_downtug_test.qc:50
@@ -311,7 +311,7 @@ void VR_AGDT_Down ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 80);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 80.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 80.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400; // (a landing's impact damage never kills it)
@@ -419,7 +419,7 @@ void VR_AGDT_Down ()
 		return;
 	}
 	// string name = sprintf("downtug %s %s %s %s", VR_AGDT_MName(vr_agdt_m), vr_agdt_ph ? "getting-up" : "down",
-	t1 = QF (qc::VR_AGDT_MName(G->vr_agdt_m));
+	t1 = qc::VR_AGDT_MName(G->vr_agdt_m).bits ();
 	if (G->vr_agdt_ph != 0.0f)
 	{
 		ternary_77509 = QSTR(73735, "getting-up");
@@ -445,7 +445,7 @@ void VR_AGDT_Down ()
 		}
 		ternary_77510 = ternary_77511;
 	}
-	I(OFS_RETURN) = qc::VR_AGDT_PullName(G->vr_agdt_try);
+	I(OFS_RETURN) = qc::VR_AGDT_PullName(G->vr_agdt_try).id ();
 	name = bi::sprintf (QSTRS(73734, "downtug %s %s %s %s"), t1, ternary_77509, ternary_77510, F(OFS_RETURN)).id ();
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
@@ -947,7 +947,7 @@ float VR_AGWS_Wid (float c)
 }
 
 // vr_armedgrunt_downtug_test.qc:397
-int VR_AGWS_SName (float s)
+Str VR_AGWS_SName (float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGWS_SName);
@@ -957,7 +957,7 @@ int VR_AGWS_SName (float s)
 	{
 		ternary = QSTR(60452, "pellet");
 		// s == 4 ? "pellet at its head" : "nail at its head";
-		return ternary;
+		return Str (ternary);
 	}
 	// return s == 0 ? "pellet" : s == 1 ? "revolver slug" : s == 2 ? "nail" : s == 3 ? "super shotgun (14 pellets)" :
 	if (s == 1.0f)
@@ -994,7 +994,7 @@ int VR_AGWS_SName (float s)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_downtug_test.qc:404
@@ -1022,7 +1022,7 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 	else if ((G->vr_agws_s == 2.0f) || (G->vr_agws_s == 5.0f))
 	{
 		// vr_agws_nail = launch_spike(from, dir);
-		G->vr_agws_nail = Ent (qc::launch_spike(from, dir));
+		G->vr_agws_nail = qc::launch_spike(from, dir);
 		// if(cvar_hget(cvarh_scratch3) > 0)
 		t0 = qbi::cvar_hget(G->cvarh_scratch3) > 0.0f;
 		if (t0)
@@ -1156,7 +1156,7 @@ void VR_AGWS_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_AGWS_Wid(vr_agws_w), 200);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(qc::VR_AGWS_Wid(G->vr_agws_w), 200.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(qc::VR_AGWS_Wid(G->vr_agws_w), 200.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 5000;
@@ -1200,7 +1200,7 @@ void VR_AGWS_Frame ()
 		if (t0 || t1)
 		{
 			// VR_AGT_Print(sprintf("weaponshot %s: no weapon", VR_AGT_Name(VR_AGWS_Wid(vr_agws_w))));
-			I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGWS_Wid(G->vr_agws_w));
+			I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGWS_Wid(G->vr_agws_w)).id ();
 			qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73752, "weaponshot %s: no weapon"), F(OFS_RETURN)).bits ())));
 			// VR_Test_Count(FALSE);
 			qc::VR_Test_Count(G->cVR_OffHand);
@@ -1293,8 +1293,8 @@ void VR_AGWS_Frame ()
 	stopped = G->vr_ags_absorbed - G->vr_agws_ab0;
 	// string a = sprintf("weaponshot %s, %s, block %g: damage %g, stopped %g", VR_AGT_Name(VR_AGWS_Wid(vr_agws_w)),
 	// VR_AGWS_SName(vr_agws_s), vr_agws_block, dmg, stopped);
-	t0 = QF (qc::VR_AGT_Name(qc::VR_AGWS_Wid(G->vr_agws_w)));
-	I(OFS_RETURN) = qc::VR_AGWS_SName(G->vr_agws_s);
+	t0 = qc::VR_AGT_Name(qc::VR_AGWS_Wid(G->vr_agws_w)).bits ();
+	I(OFS_RETURN) = qc::VR_AGWS_SName(G->vr_agws_s).id ();
 	a = bi::sprintf (QSTRS(73753, "weaponshot %s, %s, block %g: damage %g, stopped %g"), t0, F(OFS_RETURN), G->vr_agws_block, dmg, stopped).id ();
 	// float first = (vr_agws_body < -1 && vr_agws_body > -90) ? 2 : ((vr_agws_body > 1 || vr_agws_body <= -90) ? 1 : 0);
 	if ((G->vr_agws_body < -1.0f) && (G->vr_agws_body > -90.0f))
@@ -1465,7 +1465,7 @@ namespace qct
 void VR_AGDT_MName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGDT_MName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGDT_MName (F(OFS_PARM0)).id ();
 }
 void VR_AGDT_Point ()
 {
@@ -1475,7 +1475,7 @@ void VR_AGDT_Point ()
 void VR_AGDT_PullName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGDT_PullName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGDT_PullName (F(OFS_PARM0)).id ();
 }
 void VR_AGDT_Next ()
 {
@@ -1502,7 +1502,7 @@ void VR_AGWS_Wid ()
 void VR_AGWS_SName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGWS_SName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGWS_SName (F(OFS_PARM0)).id ();
 }
 void VR_AGWS_Fire ()
 {

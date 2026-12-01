@@ -361,10 +361,10 @@ void VR_ADGun_TestThink ()
 	}
 	ok = t2 && t3;
 	// string model = WeaponIdToModel(wid, 0);
-	model = qc::WeaponIdToModel(wid, 0.0f);
+	model = qc::WeaponIdToModel(wid, 0.0f).id ();
 	// bprint(sprintf("adgun test: %s (%s): rounds %g -> %g, dealt %g (hits %g): %s\n", VR_ADGun_Name(wid), model,
 	// vr_adgun_test_clip, clip, dealt, vr_adgun_hits, ok ? "PASS" : "FAIL"));
-	t3 = QF (qc::VR_ADGun_Name(wid));
+	t3 = qc::VR_ADGun_Name(wid).bits ();
 	if (ok != 0.0f)
 	{
 		ternary_77507 = QSTR(53506, "PASS");
@@ -645,7 +645,7 @@ void VR_ADGun_FxTestThink ()
 		ok = ok && ternary_77517;
 		// bprint(sprintf("adgun fly: %s on %s: dealt %g, burning %g, poisoned %g: %s\n", VR_ADGun_Name(wid), m.classname, dealt,
 		// burning, poisoned, ok ? "PASS" : "FAIL"));
-		t1 = QF (qc::VR_ADGun_Name(wid));
+		t1 = qc::VR_ADGun_Name(wid).bits ();
 		if (ok != 0.0f)
 		{
 			ternary_77518 = QSTR(53506, "PASS");
@@ -706,7 +706,7 @@ void VR_ADGun_FxTestThink ()
 	}
 	if (ph < 2.0f)
 	{
-		t0 = QF(qc::VR_ADGun_Name(wid));
+		t0 = qc::VR_ADGun_Name(wid).bits ();
 		ternary_77520 = QI(t0);
 	}
 	else
@@ -1561,7 +1561,7 @@ void VR_ADXbow_Think ()
 		// setHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER, WID_FIST);
 		qc::setHolsterWeapon(G->AID_LAVA_NAILS_, 0.0f);
 		// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
-		I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f).id ();
 		qc::setHolsterWeaponModel(G->AID_LAVA_NAILS_, Str (QI(F(OFS_RETURN))));
 		// setHolsterWeaponFlags(QVR_HS_LEFT_HIP_HOLSTER, 0);
 		qc::setHolsterWeaponFlags(G->AID_LAVA_NAILS_, 0.0f);
@@ -1578,7 +1578,7 @@ void VR_ADXbow_Think ()
 		// float inHolster = getHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER);
 		inHolster = qc::getHolsterWeapon(G->AID_LAVA_NAILS_);
 		// entity hinst = VRGetEntHolsterWeaponInst(p, QVR_HS_LEFT_HIP_HOLSTER);
-		hinst = qc::VRGetEntHolsterWeaponInst(Ent (p), G->AID_LAVA_NAILS_);
+		hinst = qc::VRGetEntHolsterWeaponInst(Ent (p), G->AID_LAVA_NAILS_).ofs ();
 		// self = was;
 		G->self = Ent (was);
 		// p.holsterweaponmodel2, hinst ? hinst.wi_clip : -1, VRGetEntWeapon(p, cVR_MainHand)),
@@ -1951,7 +1951,7 @@ void VR_ADFred_Think ()
 }
 
 // vr_ad_enemyguns_test.qc:663
-int AD_FuelTank_Nearest (Ent p)
+Ent AD_FuelTank_Nearest (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_FuelTank_Nearest);
@@ -1989,7 +1989,7 @@ int AD_FuelTank_Nearest (Ent p)
 		t = bi::find (Ent (t), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_ad_enemyguns_test.qc:676
@@ -2022,7 +2022,7 @@ void AD_FuelTankTest (float request, Ent p)
 				// tanks++;
 				tanks = tanks + 1.0f;
 				// entity g = VR_FuelTank_Gun(e);
-				g_ = qc::VR_FuelTank_Gun(Ent (e));
+				g_ = qc::VR_FuelTank_Gun(Ent (e)).ofs ();
 				// if(g)
 				if (g_)
 				{
@@ -2104,7 +2104,7 @@ void AD_FuelTankTest (float request, Ent p)
 		// self = was;
 		G->self = Ent (was);
 		// bprint(sprintf("fueltank: %s in the %s hand\n", VR_ADGun_Name(gw), request == 151 ? "main" : "off"));
-		I(OFS_RETURN) = qc::VR_ADGun_Name(gw);
+		I(OFS_RETURN) = qc::VR_ADGun_Name(gw).id ();
 		t1 = F(OFS_RETURN);
 		if (request == 151.0f)
 		{
@@ -2140,7 +2140,7 @@ void AD_FuelTankTest (float request, Ent p)
 		// self = was;
 		G->self = Ent (was);
 		// bprint(sprintf("fueltank: dropped %s from the %s hand\n", WeaponIdToWeaponName(dw), request == 153 ? "main" : "off"));
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName(dw);
+		I(OFS_RETURN) = qc::WeaponIdToWeaponName(dw).id ();
 		t9 = F(OFS_RETURN);
 		if (request == 153.0f)
 		{
@@ -2158,7 +2158,7 @@ void AD_FuelTankTest (float request, Ent p)
 	if ((request == 155.0f) || (request == 157.0f))
 	{
 		// entity n = AD_FuelTank_Nearest(p);
-		n = qc::AD_FuelTank_Nearest(p);
+		n = qc::AD_FuelTank_Nearest(p).ofs ();
 		// if(!n)
 		if (!n)
 		{
@@ -2168,7 +2168,7 @@ void AD_FuelTankTest (float request, Ent p)
 			return;
 		}
 		// bprint(sprintf("fueltank: %s at %v (its tank %s) %s\n", n.netname, n.origin, VR_FuelTank_Of(n) ? "there" : "none",
-		t8 = QF(qc::VR_FuelTank_Of(Ent (n)));
+		t8 = qc::VR_FuelTank_Of(Ent (n)).bits ();
 		if (QI(t8))
 		{
 			ternary_77519 = QSTR(61806, "there");
@@ -2213,10 +2213,10 @@ void AD_FuelTankTest (float request, Ent p)
 		p.set (&qfields::holsterweaponflags0, 0.0f);
 		// p.holsterweaponinst0 = WeaponInst_Carried(WID_ADFUMIGATOR, WeaponIdToBaseClipSize(WID_ADFUMIGATOR), 0);
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(27.0f);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(27.0f, F(OFS_RETURN), 0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_Carried(27.0f, F(OFS_RETURN), 0.0f).ofs ();
 		p.set (&qfields::holsterweaponinst0, Ent (I(OFS_RETURN)));
 		// p.holsterweaponmodel0 = WeaponIdToModel(WID_ADFUMIGATOR, 0);
-		I(OFS_RETURN) = qc::WeaponIdToModel(27.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponIdToModel(27.0f, 0.0f).id ();
 		p.set (&qfields::holsterweaponmodel0, game::Str (I(OFS_RETURN)));
 		// p.holsterweapon2 = WID_ADPYRO;
 		p.set (&qfields::holsterweapon2, 26.0f);
@@ -2224,10 +2224,10 @@ void AD_FuelTankTest (float request, Ent p)
 		p.set (&qfields::holsterweaponflags2, 0.0f);
 		// p.holsterweaponinst2 = WeaponInst_Carried(WID_ADPYRO, WeaponIdToBaseClipSize(WID_ADPYRO), 0);
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(26.0f);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(26.0f, F(OFS_RETURN), 0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_Carried(26.0f, F(OFS_RETURN), 0.0f).ofs ();
 		p.set (&qfields::holsterweaponinst2, Ent (I(OFS_RETURN)));
 		// p.holsterweaponmodel2 = WeaponIdToModel(WID_ADPYRO, 0);
-		I(OFS_RETURN) = qc::WeaponIdToModel(26.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponIdToModel(26.0f, 0.0f).id ();
 		p.set (&qfields::holsterweaponmodel2, game::Str (I(OFS_RETURN)));
 		// bprint("fueltank: the sprayer in holster 0, the flamethrower in holster 2\n");
 		bi::bprint (QSTRS(70718, "fueltank: the sprayer in holster 0, the flamethrower in hols..."));
@@ -2238,7 +2238,7 @@ void AD_FuelTankTest (float request, Ent p)
 	if (request == 160.0f)
 	{
 		// entity ct = VR_FuelTank_Of(AD_FuelTank_Nearest(p));
-		ct = qc::VR_FuelTank_Of(Ent (QI(QF(qc::AD_FuelTank_Nearest(p)))));
+		ct = qc::VR_FuelTank_Of(Ent (QI(qc::AD_FuelTank_Nearest(p).bits ()))).ofs ();
 		// if(ct)
 		if (ct)
 		{
@@ -2262,7 +2262,7 @@ void AD_FuelTankTest (float request, Ent p)
 	if (request == 159.0f)
 	{
 		// entity k = AD_FuelTank_Nearest(p);
-		k = qc::AD_FuelTank_Nearest(p);
+		k = qc::AD_FuelTank_Nearest(p).ofs ();
 		// if(k)
 		if (k)
 		{
@@ -2280,7 +2280,7 @@ void AD_FuelTankTest (float request, Ent p)
 	if (request == 158.0f)
 	{
 		// entity m = VR_ADWeapons_Make(p, 319, 64);
-		m = qc::VR_ADWeapons_Make(p, 319.0f, 64.0f);
+		m = qc::VR_ADWeapons_Make(p, 319.0f, 64.0f).ofs ();
 		// bprint(sprintf("fueltank: made %s, its tank %s\n", m ? m.netname : "nothing", VR_FuelTank_Of(m) ? "there" : "none"));
 		if (m)
 		{
@@ -2290,7 +2290,7 @@ void AD_FuelTankTest (float request, Ent p)
 		{
 			ternary_77525 = QSTR(54842, "nothing");
 		}
-		t8 = QF(qc::VR_FuelTank_Of(Ent (m)));
+		t8 = qc::VR_FuelTank_Of(Ent (m)).bits ();
 		if (QI(t8))
 		{
 			ternary_77526 = QSTR(61806, "there");
@@ -2307,9 +2307,9 @@ void AD_FuelTankTest (float request, Ent p)
 	if ((request == 161.0f) || (request == 162.0f))
 	{
 		// entity bg = AD_FuelTank_Nearest(p);
-		bg = qc::AD_FuelTank_Nearest(p);
+		bg = qc::AD_FuelTank_Nearest(p).ofs ();
 		// entity bt = VR_FuelTank_Of(bg);
-		bt = qc::VR_FuelTank_Of(Ent (bg));
+		bt = qc::VR_FuelTank_Of(Ent (bg)).ofs ();
 		// if(!bt)
 		if (!bt)
 		{
@@ -2369,7 +2369,7 @@ void AD_FuelTankTest (float request, Ent p)
 	if (request == 163.0f)
 	{
 		// entity sg = AD_FuelTank_Nearest(p);
-		sg = qc::AD_FuelTank_Nearest(p);
+		sg = qc::AD_FuelTank_Nearest(p).ofs ();
 		// if(!sg)
 		if (!sg)
 		{
@@ -2393,7 +2393,7 @@ void AD_FuelTankTest (float request, Ent p)
 		}
 		bi::bprint (bi::sprintf (QSTRS(70726, "fueltank: %s at %v: burst %g, depleted %g, fuel %g, "), E(sg)->netname.bits (), E(sg)->origin, ternary_77532, E(sg)->vr_depleted, E(E(sg)->weaponinst)->wi_clip));
 		// bprint(sprintf("tank %s, force grab skips %g, bursts %g\n", VR_FuelTank_Of(sg) ? "there" : "none",
-		t8 = QF(qc::VR_FuelTank_Of(Ent (sg)));
+		t8 = qc::VR_FuelTank_Of(Ent (sg)).bits ();
 		if (QI(t8))
 		{
 			ternary_77533 = QSTR(61806, "there");
@@ -2417,7 +2417,7 @@ void AD_FuelTankTest (float request, Ent p)
 }
 
 // vr_ad_enemyguns_test.qc:865
-int AD_TankField_Nearest (Ent p)
+Ent AD_TankField_Nearest (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_TankField_Nearest);
@@ -2454,7 +2454,7 @@ int AD_TankField_Nearest (Ent p)
 		f = bi::find (Ent (f), fld::classname, QSTRS(70642, "vr_tankfield")).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_ad_enemyguns_test.qc:878
@@ -2596,7 +2596,7 @@ void AD_TankFieldTest (float request, Ent p)
 	if ((request == 176.0f) || t1)
 	{
 		// entity nf = AD_TankField_Nearest(p);
-		nf = qc::AD_TankField_Nearest(p);
+		nf = qc::AD_TankField_Nearest(p).ofs ();
 		// if(!nf)
 		if (!nf)
 		{
@@ -2705,14 +2705,14 @@ void AD_TankFieldTest (float request, Ent p)
 		{
 			ternary_77513 = 26.0f;
 		}
-		w = qc::VR_FuelTank_TestWearer(p, ternary_77513, 160.0f);
+		w = qc::VR_FuelTank_TestWearer(p, ternary_77513, 160.0f).ofs ();
 		// bprint(sprintf("tankfield: %s armed with %s at %v\n", w.classname, w.vr_ag_prop.netname, w.origin));
 		bi::bprint (bi::sprintf (QSTRS(70740, "tankfield: %s armed with %s at %v\n"), E(w)->classname.bits (), E(E(w)->vr_ag_prop)->netname.bits (), E(w)->origin));
 		// return;
 		return;
 	}
 	// entity t = VR_FuelTank_TestWorn(p);
-	t = qc::VR_FuelTank_TestWorn(p);
+	t = qc::VR_FuelTank_TestWorn(p).ofs ();
 	// if(!t)
 	if (!t)
 	{
@@ -2879,7 +2879,7 @@ void AD_HoseCut_Print (Ent)
 	}
 	bi::bprint (bi::sprintf (QSTRS(70749, "hosecut: cuts %g, refused %g; gun %s: burst %g, depleted %g,..."), G->vr_hosecut_count, G->vr_hosecut_refused, ternary, ternary_77503, E(g_)->vr_depleted, E(E(g_)->weaponinst)->wi_clip));
 	// bprint(sprintf("its tank %s, cut %g; ", VR_FuelTank_Of(g) ? "there" : "none", g.vr_hosecut > 0));
-	t0 = QF(qc::VR_FuelTank_Of(Ent (g_)));
+	t0 = qc::VR_FuelTank_Of(Ent (g_)).bits ();
 	if (QI(t0))
 	{
 		ternary_77504 = QSTR(61806, "there");
@@ -2945,7 +2945,7 @@ void AD_HoseCutTest (float request, Ent p)
 		{
 			ternary = 318.0f;
 		}
-		m = qc::VR_ADWeapons_Make(p, ternary, 64.0f);
+		m = qc::VR_ADWeapons_Make(p, ternary, 64.0f).ofs ();
 		// bprint(sprintf("hosecut: made %s, its tank %s\n", m ? m.netname : "nothing", VR_FuelTank_Of(m) ? "there" : "none"));
 		if (m)
 		{
@@ -2955,7 +2955,7 @@ void AD_HoseCutTest (float request, Ent p)
 		{
 			ternary_77503 = QSTR(54842, "nothing");
 		}
-		t0 = QF(qc::VR_FuelTank_Of(Ent (m)));
+		t0 = qc::VR_FuelTank_Of(Ent (m)).bits ();
 		if (QI(t0))
 		{
 			ternary_77504 = QSTR(61806, "there");
@@ -2984,9 +2984,9 @@ void AD_HoseCutTest (float request, Ent p)
 	if (request == 193.0f)
 	{
 		// entity g = AD_FuelTank_Nearest(p);
-		g_ = qc::AD_FuelTank_Nearest(p);
+		g_ = qc::AD_FuelTank_Nearest(p).ofs ();
 		// entity t = VR_FuelTank_Of(g);
-		t = qc::VR_FuelTank_Of(Ent (g_));
+		t = qc::VR_FuelTank_Of(Ent (g_)).ofs ();
 		// if(!t)
 		if (!t)
 		{
@@ -3037,7 +3037,7 @@ void AD_HoseCutTest (float request, Ent p)
 			len = qbi::max_(8.0f, qbi::vlen(G->vr_mline_far - G->vr_mline_grip));
 		}
 		// entity b = VR_Blow(cVR_MainHand);
-		b = qc::VR_Blow(G->TRUE_);
+		b = qc::VR_Blow(G->TRUE_).ofs ();
 		// vector g1 = hoseAt + '0 0 1' - perp * (len * 0.7);
 		g1 = (hoseAt + glm::vec3(0.0f, 0.0f, 1.0f)) - (perp * (len * 0.699999988f));
 		// vector g0 = g1 + '0 0 13';
@@ -3155,7 +3155,7 @@ void AD_HoseCutTest (float request, Ent p)
 		if (G->vr_hosecut_count == cuts)
 		{
 			// bprint(sprintf("hosecut: %s still has its tank: %s\n", g.netname, VR_FuelTank_Of(g) ? "yes" : "no"));
-			t2 = QF(qc::VR_FuelTank_Of(Ent (g_)));
+			t2 = qc::VR_FuelTank_Of(Ent (g_)).bits ();
 			if (QI(t2))
 			{
 				ternary_77538 = QSTR(58128, "yes");
@@ -5522,7 +5522,7 @@ void VR_ADFred_Think ()
 void AD_FuelTank_Nearest ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::AD_FuelTank_Nearest (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::AD_FuelTank_Nearest (Ent (I(OFS_PARM0))).ofs ();
 }
 void AD_FuelTankTest ()
 {
@@ -5533,7 +5533,7 @@ void AD_FuelTankTest ()
 void AD_TankField_Nearest ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::AD_TankField_Nearest (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::AD_TankField_Nearest (Ent (I(OFS_PARM0))).ofs ();
 }
 void AD_TankField_PrintMon ()
 {

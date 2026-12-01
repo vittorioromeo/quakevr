@@ -88,7 +88,7 @@ void VR_NLT_MarkSpikes ()
 }
 
 // vr_nail_test.qc:53
-int VR_NLT_NewSpike ()
+Ent VR_NLT_NewSpike ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NLT_NewSpike);
@@ -103,14 +103,14 @@ int VR_NLT_NewSpike ()
 		// if(!e.vr_nlt_mark) { return e; }
 		if (!QI(E(e)->vr_nlt_mark))
 		{
-			return e;
+			return Ent (e);
 		}
 		// e = find(e, classname, "spike");
 		e = bi::find (Ent (e), fld::classname, QSTRS(55218, "spike")).ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_nail_test.qc:65
@@ -195,32 +195,32 @@ void VR_NLT_Fire (float xCase)
 	}
 	G->self = Ent (os);
 	// vr_nlt_nail = VR_NLT_NewSpike();
-	G->vr_nlt_nail = Ent (qc::VR_NLT_NewSpike());
+	G->vr_nlt_nail = qc::VR_NLT_NewSpike();
 	// };
 }
 
 // vr_nail_test.qc:91
-int VR_NLT_CaseName (float xCase)
+Str VR_NLT_CaseName (float xCase)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NLT_CaseName);
 	// if(xCase == 0) return "the player's nailgun";
 	if (xCase == 0.0f)
 	{
-		return QSTR(75406, "the player's nailgun");
+		return Str (QSTR(75406, "the player's nailgun"));
 	}
 	// if(xCase == 1) return "the player's super nailgun";
 	if (xCase == 1.0f)
 	{
-		return QSTR(75407, "the player's super nailgun");
+		return Str (QSTR(75407, "the player's super nailgun"));
 	}
 	// if(xCase == 2) return "the player's nail pistol";
 	if (xCase == 2.0f)
 	{
-		return QSTR(75408, "the player's nail pistol");
+		return Str (QSTR(75408, "the player's nail pistol"));
 	}
 	// return "an armed grunt's nailgun";
-	return QSTR(75409, "an armed grunt's nailgun");
+	return Str (QSTR(75409, "an armed grunt's nailgun"));
 }
 
 // vr_nail_test.qc:99
@@ -309,7 +309,7 @@ void VR_NLT_SweepNail (float xOff)
 	G->self = G->vr_nlt_player;
 	// entity n = launch_spike(g.origin + '0 0 8' - dir * 200 + side * xOff, dir);
 	v0 = (E(g_)->origin + glm::vec3(0.0f, 0.0f, 8.0f)) - (dir * 200.0f);
-	n = qc::launch_spike(v0 + (side * xOff), dir);
+	n = qc::launch_spike(v0 + (side * xOff), dir).ofs ();
 	// self = os;
 	G->self = Ent (os);
 	// n.touch = VR_NLT_NailTouch;
@@ -334,7 +334,7 @@ void VR_NLT_SweepNail (float xOff)
 }
 
 // vr_nail_test.qc:147
-int VR_NLT_Hang (Str xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
+Ent VR_NLT_Hang (Str xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NLT_Hang);
@@ -344,7 +344,7 @@ int VR_NLT_Hang (Str xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
 	// self = vr_nlt_player;
 	G->self = G->vr_nlt_player;
 	// entity n = launch_spike(xAt, xDir);
-	n = qc::launch_spike(xAt, xDir);
+	n = qc::launch_spike(xAt, xDir).ofs ();
 	// self = os;
 	G->self = Ent (os);
 	// setmodel(n, xModel);
@@ -362,7 +362,7 @@ int VR_NLT_Hang (Str xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
 	// n.nextthink = time + xLife;
 	Ent (n).set (&qfields::nextthink, G->time + xLife);
 	// return n;
-	return n;
+	return Ent (n);
 }
 
 // vr_nail_test.qc:163
@@ -582,7 +582,7 @@ void VR_NLT_BagNail (float xOff, float xUp)
 	G->self = G->vr_nlt_player;
 	// entity n = launch_spike(vr_nlt_bmid + '0 0 1' * xUp - vr_nlt_dir * back + vr_nlt_side * xOff, vr_nlt_dir);
 	v0 = (G->vr_nlt_bmid + (glm::vec3(0.0f, 0.0f, 1.0f) * xUp)) - (G->vr_nlt_dir * back);
-	n = qc::launch_spike(v0 + (G->vr_nlt_side * xOff), G->vr_nlt_dir);
+	n = qc::launch_spike(v0 + (G->vr_nlt_side * xOff), G->vr_nlt_dir).ofs ();
 	// self = os;
 	G->self = Ent (os);
 	// n.touch = VR_NLT_BagTouch;
@@ -892,7 +892,7 @@ void VR_NLT_WoundStep ()
 			}
 			else
 			{
-				ternary_77503 = qc::VR_NLT_CaseName(c);
+				ternary_77503 = qc::VR_NLT_CaseName(c).id ();
 			}
 			bi::sprintf (QSTRS(75424, "wounds: %s: no nail"), ternary_77503);
 			qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
@@ -957,7 +957,7 @@ void VR_NLT_WoundStep ()
 	}
 	else
 	{
-		ternary_77511 = qc::VR_NLT_CaseName(c);
+		ternary_77511 = qc::VR_NLT_CaseName(c).id ();
 	}
 	nm = ternary_77511;
 	// float k = vr_wound_lastkind;
@@ -1089,9 +1089,9 @@ void VR_NailTest_Frame ()
 			// vr_npt_player = vr_nlt_player;
 			G->vr_npt_player = G->vr_nlt_player;
 			// vr_nlt_g = VR_NPT_Grunt(400, WID_NAILGUN, 0); // (the armed grunt whose nail is the enemy's)
-			G->vr_nlt_g = Ent (qc::VR_NPT_Grunt(400.0f, 6.0f, 0.0f));
+			G->vr_nlt_g = qc::VR_NPT_Grunt(400.0f, 6.0f, 0.0f);
 			// vr_nlt_t = VR_NPT_Grunt(200, -1, 0);          // (the one they strike)
-			G->vr_nlt_t = Ent (qc::VR_NPT_Grunt(200.0f, -1.0f, 0.0f));
+			G->vr_nlt_t = qc::VR_NPT_Grunt(200.0f, -1.0f, 0.0f);
 			// makevectors('0 1 0' * vr_nlt_player.angles_y);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_nlt_player)->angles.y);
 			// setorigin(vr_nlt_g, vr_nlt_g.origin + v_right * 96); // (aside: the other one in its way would hold its fire)
@@ -1110,7 +1110,7 @@ void VR_NailTest_Frame ()
 		// vr_npt_player = vr_nlt_player; // (VR_NPT_Grunt's: vr_nailpistol_test.qc)
 		G->vr_npt_player = G->vr_nlt_player;
 		// vr_nlt_g = VR_NPT_Grunt(400, WID_NAILGUN, 0);
-		G->vr_nlt_g = Ent (qc::VR_NPT_Grunt(400.0f, 6.0f, 0.0f));
+		G->vr_nlt_g = qc::VR_NPT_Grunt(400.0f, 6.0f, 0.0f);
 		// vr_nlt_case = 0;
 		G->vr_nlt_case = 0.0f;
 		// vr_nlt_step = 1;
@@ -1162,7 +1162,7 @@ void VR_NailTest_Frame ()
 			if (!G->vr_nlt_nail)
 			{
 				// VR_Test_Check(FALSE, sprintf("%s: no nail", VR_NLT_CaseName(vr_nlt_case)));
-				I(OFS_RETURN) = qc::VR_NLT_CaseName(G->vr_nlt_case);
+				I(OFS_RETURN) = qc::VR_NLT_CaseName(G->vr_nlt_case).id ();
 				bi::sprintf (QSTRS(75438, "%s: no nail"), F(OFS_RETURN));
 				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 				// vr_nlt_frames = 6;
@@ -1214,7 +1214,7 @@ void VR_NailTest_Frame ()
 			t0 = (qbi::fabs(flown - want) <= (want * 0.00999999978f)) && (r >= 1.13999999f);
 			t0 = t0 && (r <= 1.15999997f);
 			// sprintf("%s: %.0f u/s flown (setting %g; before %g: x%.3f, want x1.14..1.16)", VR_NLT_CaseName(vr_nlt_case),
-			I(OFS_RETURN) = qc::VR_NLT_CaseName(G->vr_nlt_case);
+			I(OFS_RETURN) = qc::VR_NLT_CaseName(G->vr_nlt_case).id ();
 			// flown, want, before, r));
 			bi::sprintf (QSTRS(75443, "%s: %.0f u/s flown (setting %g; before %g: x%.3f, want x1.14..."), F(OFS_RETURN), flown, want, before, r);
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
@@ -1234,7 +1234,7 @@ void VR_NailTest_Frame ()
 		// VR_AGT_Remove(vr_nlt_g);
 		qc::VR_AGT_Remove(G->vr_nlt_g);
 		// vr_nlt_g = VR_NPT_Grunt(256, -1, 0);
-		G->vr_nlt_g = Ent (qc::VR_NPT_Grunt(256.0f, -1.0f, 0.0f));
+		G->vr_nlt_g = qc::VR_NPT_Grunt(256.0f, -1.0f, 0.0f);
 		// VR_NLT_Next();
 		qc::VR_NLT_Next();
 		// };
@@ -1387,7 +1387,7 @@ void VR_NLT_MarkSpikes ()
 void VR_NLT_NewSpike ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_NLT_NewSpike ();
+	I(OFS_RETURN) = qc::VR_NLT_NewSpike ().ofs ();
 }
 void VR_NLT_Fire ()
 {
@@ -1398,7 +1398,7 @@ void VR_NLT_Fire ()
 void VR_NLT_CaseName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_NLT_CaseName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_NLT_CaseName (F(OFS_PARM0)).id ();
 }
 void VR_NLT_NailTouch ()
 {
@@ -1420,7 +1420,7 @@ void VR_NLT_SweepNail ()
 void VR_NLT_Hang ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_NLT_Hang (Str (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_NLT_Hang (Str (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_NLT_End ()
 {

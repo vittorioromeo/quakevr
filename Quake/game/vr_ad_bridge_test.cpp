@@ -140,10 +140,10 @@ void AD_Test (float request)
 		// bprint(sprintf("adtest: upgrades: main hand %s (%g), off hand %s (%g), ", WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_MainHand)),
 		t0 = E(p)->weapon;
 		// AD_UpgradeCode(p.weaponinst), WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_OffHand)), AD_UpgradeCode(p.weaponinst2)));
-		t2 = QF (qc::WeaponIdToWeaponName(t0 + (E(p)->weapon2 * 0.0f)));
+		t2 = qc::WeaponIdToWeaponName(t0 + (E(p)->weapon2 * 0.0f)).bits ();
 		t3 = qc::AD_UpgradeCode(E(p)->weaponinst);
 		t6 = E(p)->weapon2;
-		t7 = QI(QF (qc::WeaponIdToWeaponName((E(p)->weapon * 0.0f) + t6)));
+		t7 = QI(qc::WeaponIdToWeaponName((E(p)->weapon * 0.0f) + t6).bits ());
 		F(OFS_RETURN) = qc::AD_UpgradeCode(E(p)->weaponinst2);
 		bi::bprint (bi::sprintf (QSTRS(70400, "adtest: upgrades: main hand %s (%g), off hand %s (%g), "), t2, t3, t7, F(OFS_RETURN)));
 		// bprint(sprintf("packed with the holsters' %g; player's own %g\n", AD_PackWeaponUpgrades(p),
@@ -302,7 +302,7 @@ void AD_Test (float request)
 		{
 			// bprint(sprintf("adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n", AD_PlasmaFireSound(),
 			// cvar_hget(cvarh_vr_ad_mounted)));
-			t2 = QF (qc::AD_PlasmaFireSound());
+			t2 = qc::AD_PlasmaFireSound().bits ();
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_mounted);
 			bi::bprint (bi::sprintf (QSTRS(70408, "adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n"), t2, F(OFS_RETURN)));
 		}

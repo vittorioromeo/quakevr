@@ -249,7 +249,7 @@ void ad_misc_targetdummy_pain (game::Ent, game::Ent, float);
 void ad_misc_targetdummy ();
 void ad_misc_targetnumber_dispno ();
 void ad_misc_targetnumber_use ();
-int ad_misc_targetnumber_spawn (float, float);
+game::Ent ad_misc_targetnumber_spawn (float, float);
 void ad_misc_targetnumber ();
 } // namespace qc
 namespace qct

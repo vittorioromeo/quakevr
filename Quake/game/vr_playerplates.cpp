@@ -393,7 +393,7 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 		// out_z = 0;
 		out.z = 0.0f;
 		// VR_AgArmor_DebrisBroken(p, VR_AgArmor_ModelOf("progs/vrbody.mdl", i), tier, i, at, limbpiece(p, i, 11),
-		t0 = QF (qc::VR_AgArmor_ModelOf(QSTRS(57956, "progs/vrbody.mdl"), i));
+		t0 = qc::VR_AgArmor_ModelOf(QSTRS(57956, "progs/vrbody.mdl"), i).bits ();
 		bi::limbpiece (p, i, 11.0f);
 		// p.velocity + normalize(out) * (60 + 40 * random()) + '0 0 90');
 		v0 = E(p)->velocity;

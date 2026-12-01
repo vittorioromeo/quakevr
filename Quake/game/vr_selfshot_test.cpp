@@ -152,41 +152,41 @@ float VR_SST_Along (float xCase)
 }
 
 // vr_selfshot_test.qc:76
-int VR_SST_Name (float xCase)
+Str VR_SST_Name (float xCase)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SST_Name);
 	// if(xCase == 0) { return "off hand's palm"; }
 	if (xCase == 0.0f)
 	{
-		return QSTR(60679, "off hand's palm");
+		return Str (QSTR(60679, "off hand's palm"));
 	}
 	// if(xCase == 1) { return "off forearm"; }
 	if (xCase == 1.0f)
 	{
-		return QSTR(60680, "off forearm");
+		return Str (QSTR(60680, "off forearm"));
 	}
 	// if(xCase == 2) { return "thigh"; }
 	if (xCase == 2.0f)
 	{
-		return QSTR(60681, "thigh");
+		return Str (QSTR(60681, "thigh"));
 	}
 	// if(xCase == 3) { return "nail at the off forearm"; }
 	if (xCase == 3.0f)
 	{
-		return QSTR(60682, "nail at the off forearm");
+		return Str (QSTR(60682, "nail at the off forearm"));
 	}
 	// if(xCase == 5) { return "flare at the off forearm"; }
 	if (xCase == 5.0f)
 	{
-		return QSTR(60683, "flare at the off forearm");
+		return Str (QSTR(60683, "flare at the off forearm"));
 	}
 	// return "nail started inside the off forearm";
-	return QSTR(60684, "nail started inside the off forearm");
+	return Str (QSTR(60684, "nail started inside the off forearm"));
 }
 
 // vr_selfshot_test.qc:88
-int VR_SST_Flare (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
+Ent VR_SST_Flare (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SST_Flare);
@@ -196,7 +196,7 @@ int VR_SST_Flare (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 	// self = p;
 	G->self = p;
 	// entity f = VR_Flare_Launch(xFrom, xDir, cvar_hget(cvarh_vr_flaregun_speed), '0 0 0');
-	f = qc::VR_Flare_Launch(xFrom, xDir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f));
+	f = qc::VR_Flare_Launch(xFrom, xDir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 	// VR_ShotLaunched(f, cVR_MainHand);
 	qc::VR_ShotLaunched(Ent (f), G->TRUE_);
 	// setorigin(f, xFrom);
@@ -204,11 +204,11 @@ int VR_SST_Flare (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// return f;
-	return f;
+	return Ent (f);
 }
 
 // vr_selfshot_test.qc:100
-int VR_SST_Nail (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
+Ent VR_SST_Nail (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SST_Nail);
@@ -218,7 +218,7 @@ int VR_SST_Nail (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 	// self = p;
 	G->self = p;
 	// entity n = launch_spike(xFrom, xDir);
-	n = qc::launch_spike(xFrom, xDir);
+	n = qc::launch_spike(xFrom, xDir).ofs ();
 	// VR_ShotLaunched(n, cVR_MainHand);
 	qc::VR_ShotLaunched(Ent (n), G->TRUE_);
 	// setorigin(n, xFrom); // (where it starts: VR_ShotPlace moves it back only for something solid along the gun)
@@ -226,7 +226,7 @@ int VR_SST_Nail (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// return n;
-	return n;
+	return Ent (n);
 }
 
 // vr_selfshot_test.qc:111
@@ -305,7 +305,7 @@ void VR_SST_Aimed (Ent p)
 		if (G->vr_sst_case == 3.0f)
 		{
 			// vr_sst_nail = VR_SST_Nail(p, muzzle, normalize(selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5) - muzzle));
-			G->vr_sst_nail = Ent (qc::VR_SST_Nail(p, muzzle, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle)));
+			G->vr_sst_nail = qc::VR_SST_Nail(p, muzzle, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
@@ -315,7 +315,7 @@ void VR_SST_Aimed (Ent p)
 		if (G->vr_sst_case == 5.0f)
 		{
 			// vr_sst_nail = VR_SST_Flare(p, muzzle, normalize(selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5) - muzzle));
-			G->vr_sst_nail = Ent (qc::VR_SST_Flare(p, muzzle, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle)));
+			G->vr_sst_nail = qc::VR_SST_Flare(p, muzzle, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
@@ -324,7 +324,7 @@ void VR_SST_Aimed (Ent p)
 		// vector mid = selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5);
 		mid = bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f);
 		// vr_sst_nail = VR_SST_Nail(p, mid, '0 0 1'); // (going up out of it)
-		G->vr_sst_nail = Ent (qc::VR_SST_Nail(p, mid, glm::vec3(0.0f, 0.0f, 1.0f)));
+		G->vr_sst_nail = qc::VR_SST_Nail(p, mid, glm::vec3(0.0f, 0.0f, 1.0f));
 		// VR_SST_To(2, 0);
 		qc::VR_SST_To(2.0f, 0.0f);
 		// return;
@@ -358,7 +358,7 @@ void VR_SST_Aimed (Ent p)
 			return;
 		}
 		// string n = VR_SST_Name(vr_sst_case);
-		n = qc::VR_SST_Name(G->vr_sst_case);
+		n = qc::VR_SST_Name(G->vr_sst_case).id ();
 		// VR_Test_Check(vr_ss_part == part, sprintf("%s: struck part %g (aimed at %g)", n, vr_ss_part, part));
 		t0 = G->vr_ss_part == part;
 		bi::sprintf (QSTRS(60686, "%s: struck part %g (aimed at %g)"), n, G->vr_ss_part, part);
@@ -606,62 +606,62 @@ void VR_SST_Aimed (Ent p)
 }
 
 // vr_selfshot_test.qc:276
-int VR_SST_Pose (float xCase)
+Str VR_SST_Pose (float xCase)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SST_Pose);
 	// if(xCase == 0) { return "vr_mock_hand main 0.2 1.2 -0.4 70 0 0; vr_mock_hand off -0.25 1.0 -0.2 70 0 0"; } // one hand forward
 	if (xCase == 0.0f)
 	{
-		return QSTR(60700, "vr_mock_hand main 0.2 1.2 -0.4 70 0 0; vr_mock_hand off -0.2...");
+		return Str (QSTR(60700, "vr_mock_hand main 0.2 1.2 -0.4 70 0 0; vr_mock_hand off -0.2..."));
 	}
 	// if(xCase == 1) { return "vr_mock_hand main 0.15 1.25 -0.45 70 0 0; vr_mock_hand off -0.15 1.25 -0.45 70 0 0"; } // dual, side by side
 	if (xCase == 1.0f)
 	{
-		return QSTR(60701, "vr_mock_hand main 0.15 1.25 -0.45 70 0 0; vr_mock_hand off -...");
+		return Str (QSTR(60701, "vr_mock_hand main 0.15 1.25 -0.45 70 0 0; vr_mock_hand off -..."));
 	}
 	// if(xCase == 2) { return "vr_mock_hand main -0.1 1.22 -0.42 70 0 0; vr_mock_hand off 0.1 1.15 -0.38 70 0 0"; } // dual, arms crossed
 	if (xCase == 2.0f)
 	{
-		return QSTR(60702, "vr_mock_hand main -0.1 1.22 -0.42 70 0 0; vr_mock_hand off 0...");
+		return Str (QSTR(60702, "vr_mock_hand main -0.1 1.22 -0.42 70 0 0; vr_mock_hand off 0..."));
 	}
 	// if(xCase == 3) { return "vr_mock_hand main 0.05 1.2 -0.4 70 0 0; vr_mock_hand off 0.03 1.16 -0.37 70 0 0"; } // the off hand cupping the grip
 	if (xCase == 3.0f)
 	{
-		return QSTR(60703, "vr_mock_hand main 0.05 1.2 -0.4 70 0 0; vr_mock_hand off 0.0...");
+		return Str (QSTR(60703, "vr_mock_hand main 0.05 1.2 -0.4 70 0 0; vr_mock_hand off 0.0..."));
 	}
 	// if(xCase == 4) { return "vr_mock_hand main 0.2 1.1 -0.4 25 0 0; vr_mock_hand off -0.2 1.1 -0.4 25 0 0"; } // pointing down ahead
 	if (xCase == 4.0f)
 	{
-		return QSTR(60704, "vr_mock_hand main 0.2 1.1 -0.4 25 0 0; vr_mock_hand off -0.2...");
+		return Str (QSTR(60704, "vr_mock_hand main 0.2 1.1 -0.4 25 0 0; vr_mock_hand off -0.2..."));
 	}
 	// if(xCase == 5) { return "vr_mock_hand main 0.2 1.25 -0.4 105 0 0; vr_mock_hand off -0.2 1.25 -0.4 105 0 0"; } // kicked up (recoil)
 	if (xCase == 5.0f)
 	{
-		return QSTR(60705, "vr_mock_hand main 0.2 1.25 -0.4 105 0 0; vr_mock_hand off -0...");
+		return Str (QSTR(60705, "vr_mock_hand main 0.2 1.25 -0.4 105 0 0; vr_mock_hand off -0..."));
 	}
 	// if(xCase == 6) { return "vr_mock_hand main 0.22 0.95 -0.25 70 0 0; vr_mock_hand off -0.22 0.95 -0.25 70 0 0"; } // from the hip
 	if (xCase == 6.0f)
 	{
-		return QSTR(60706, "vr_mock_hand main 0.22 0.95 -0.25 70 0 0; vr_mock_hand off -...");
+		return Str (QSTR(60706, "vr_mock_hand main 0.22 0.95 -0.25 70 0 0; vr_mock_hand off -..."));
 	}
 	// if(xCase == 7) { return "vr_mock_hand main 0.35 1.2 -0.25 70 -60 0; vr_mock_hand off -0.35 1.2 -0.25 70 60 0"; } // turned out
 	if (xCase == 7.0f)
 	{
-		return QSTR(60707, "vr_mock_hand main 0.35 1.2 -0.25 70 -60 0; vr_mock_hand off ...");
+		return Str (QSTR(60707, "vr_mock_hand main 0.35 1.2 -0.25 70 -60 0; vr_mock_hand off ..."));
 	}
 	// if(xCase == 8) { return "vr_mock_hand main 0.2 1.25 -0.45 70 25 0; vr_mock_hand off -0.2 1.0 -0.25 50 -25 0"; } // turned in, the other low
 	if (xCase == 8.0f)
 	{
-		return QSTR(60708, "vr_mock_hand main 0.2 1.25 -0.45 70 25 0; vr_mock_hand off -...");
+		return Str (QSTR(60708, "vr_mock_hand main 0.2 1.25 -0.45 70 25 0; vr_mock_hand off -..."));
 	}
 	// if(xCase == 9) { return "vr_mock_hand main 0.2 1.1 -0.35 0 0 0; vr_mock_hand off -0.25 1.0 -0.15 0 0 0"; } // at the floor ahead of the feet
 	if (xCase == 9.0f)
 	{
-		return QSTR(60709, "vr_mock_hand main 0.2 1.1 -0.35 0 0 0; vr_mock_hand off -0.2...");
+		return Str (QSTR(60709, "vr_mock_hand main 0.2 1.1 -0.35 0 0 0; vr_mock_hand off -0.2..."));
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 // vr_selfshot_test.qc:293
@@ -682,7 +682,7 @@ void VR_SST_FireHand (Ent p, float xHand)
 	// FireBullets(xHand, 6, fwd, '0.04 0.04 0');
 	qc::FireBullets(xHand, 6.0f, fwd, glm::vec3(0.0399999991f, 0.0399999991f, 0.0f));
 	// entity n = launch_spike(muzzle, fwd);
-	n = qc::launch_spike(muzzle, fwd);
+	n = qc::launch_spike(muzzle, fwd).ofs ();
 	// VR_ShotLaunched(n, xHand);
 	qc::VR_ShotLaunched(Ent (n), xHand);
 	// vr_sst_nail = n;
@@ -713,7 +713,7 @@ void VR_SST_Ordinary (Ent p)
 			G->vr_sst_hits0 = G->vr_ss_hits;
 		}
 		// localcmd(strcat(VR_SST_Pose(vr_sst_case), "\n"));
-		bi::localcmd (bi::strcat (Str (QI (QF(qc::VR_SST_Pose(G->vr_sst_case)))), QSTRS(53510, "\n")));
+		bi::localcmd (bi::strcat (Str (QI (qc::VR_SST_Pose(G->vr_sst_case).bits ())), QSTRS(53510, "\n")));
 		// VR_SST_To(1, VR_SST_POSE_FRAMES);
 		qc::VR_SST_To(1.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
@@ -910,17 +910,17 @@ void VR_SST_Along ()
 void VR_SST_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SST_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_SST_Name (F(OFS_PARM0)).id ();
 }
 void VR_SST_Flare ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SST_Flare (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_SST_Flare (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2)).ofs ();
 }
 void VR_SST_Nail ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SST_Nail (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_SST_Nail (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2)).ofs ();
 }
 void VR_SST_Shoot ()
 {
@@ -937,7 +937,7 @@ void VR_SST_Aimed ()
 void VR_SST_Pose ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SST_Pose (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_SST_Pose (F(OFS_PARM0)).id ();
 }
 void VR_SST_FireHand ()
 {

@@ -1890,11 +1890,11 @@ float VR_Corpse_Parts (Ent e)
 		// if(e.spawnflags & 2) // a statue
 		if (!((float)((int)E(e)->spawnflags & (int)2.0f) != 0.0f)) goto s89416;
 		// vr_corpse_gib1 = VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl");
-		G->vr_corpse_gib1 = game::Str (qc::VR_StatueFile(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")));
+		G->vr_corpse_gib1 = qc::VR_StatueFile(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"));
 		// vr_corpse_gib2 = VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl");
-		G->vr_corpse_gib2 = game::Str (qc::VR_StatueFile(QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")));
+		G->vr_corpse_gib2 = qc::VR_StatueFile(QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl"));
 		// vr_corpse_gib3 = VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl");
-		G->vr_corpse_gib3 = game::Str (qc::VR_StatueFile(QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")));
+		G->vr_corpse_gib3 = qc::VR_StatueFile(QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl"));
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2718,7 +2718,7 @@ s90050:
 	// damage = damage * kindMult;
 	damage = damage * kindMult;
 	// string kindName = VR_Corpse_DamageKindName(kind);
-	kindName = qc::VR_Corpse_DamageKindName(kind);
+	kindName = qc::VR_Corpse_DamageKindName(kind).id ();
 	// damage = VR_Limb_CorpseWear(targ, inflictor, attacker, damage, kind);
 	damage = qc::VR_Limb_CorpseWear(targ, inflictor, attacker, damage, kind);
 	// if(damage <= 0)
@@ -3008,7 +3008,7 @@ void VR_Corpse_Struck (float xHand, Ent c, glm::vec3 at, glm::vec3 dir, float sp
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// VR_Burn_FromThing(c, VR_Carry_Held(self, xHand), self, at, dir);
-	I(OFS_RETURN) = qc::VR_Carry_Held(G->self, xHand);
+	I(OFS_RETURN) = qc::VR_Carry_Held(G->self, xHand).ofs ();
 	qc::VR_Burn_FromThing(c, Ent (QI(F(OFS_RETURN))), G->self, at, dir);
 	// VR_HotBlade_Struck(self, xHand, c, FALSE, at, dir);
 	qc::VR_HotBlade_Struck(G->self, xHand, c, G->cVR_OffHand, at, dir);
@@ -3096,7 +3096,7 @@ void VR_Corpse_StrikeFrame (float xHand)
 	}
 	else
 	{
-		c = qc::VR_Corpse_StrikeLine(G->self, xHand, dir);
+		c = qc::VR_Corpse_StrikeLine(G->self, xHand, dir).ofs ();
 		// at = vr_cstrike_at;
 		at = G->vr_cstrike_at;
 		// blunt = vr_cstrike_blunt;
@@ -3125,7 +3125,7 @@ void VR_Corpse_StrikeFrame (float xHand)
 		}
 		// VR_Embed_Blow(xHand, VR_Blow(xHand), c, at, dir, speed, -1); // (it may stay in: vr_embedhold.qc)
 	}
-	qc::VR_Embed_Blow(xHand, Ent (QI(QF (qc::VR_Blow(xHand)))), Ent (c), at, dir, speed, -1.0f);
+	qc::VR_Embed_Blow(xHand, Ent (QI(qc::VR_Blow(xHand).bits ())), Ent (c), at, dir, speed, -1.0f);
 	// VR_Corpse_Struck(xHand, c, at, dir, dealt, blunt);
 	qc::VR_Corpse_Struck(xHand, Ent (c), at, dir, dealt, blunt);
 	// VR_Embed_BlowsDone(xHand);
@@ -5390,7 +5390,7 @@ float VR_Parry_Strength (Ent p, float hand, float xCrossed)
 		else
 		{
 			t11 = (E(p)->weapon * (hand != G->cVR_OffHand)) + (E(p)->weapon2 * (hand == G->cVR_OffHand));
-			ternary = qbi::min_(1.0f, qbi::max_(0.0f, bi::weaponheft (Str (QI (QF(qc::WeaponIdToModel(t11, (E(p)->weaponflags * (hand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (hand == G->cVR_OffHand)))))))));
+			ternary = qbi::min_(1.0f, qbi::max_(0.0f, bi::weaponheft (Str (QI (qc::WeaponIdToModel(t11, (E(p)->weaponflags * (hand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (hand == G->cVR_OffHand))).bits ())))));
 		}
 		heft = ternary;
 		// float light = max(0, cvar_hget(cvarh_vr_parry_tool_weapon));
@@ -6456,7 +6456,7 @@ s93663:
 		}
 		else
 		{
-			ternary_77552 = qc::VR_Motion_HandSub(hand);
+			ternary_77552 = qc::VR_Motion_HandSub(hand).id ();
 		}
 		if (armsCrossed != 0.0f)
 		{
@@ -6670,7 +6670,7 @@ s93663:
 		}
 		bi::dprint (Str (ternary_77570));
 		// VR_Motion_Event("parry", VR_Motion_HandSub(hand), hand, damage, vr_parry_at, attacker, twoHanded ? "two hands" : "");
-		I(OFS_RETURN) = qc::VR_Motion_HandSub(hand);
+		I(OFS_RETURN) = qc::VR_Motion_HandSub(hand).id ();
 		t20 = F(OFS_RETURN);
 		if (twoHanded != 0.0f)
 		{

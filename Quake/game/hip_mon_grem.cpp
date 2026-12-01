@@ -375,7 +375,7 @@ void GremlinDoAmmoAndWeaponSteal (Ent xEntVictim, Ent xEntGremlin, float xWeapon
 	// sprint(xEntVictim, "Gremlin stole your ");
 	qc::sprint(xEntVictim, QSTRS(62183, "Gremlin stole your "));
 	// sprint(xEntVictim, WeaponIdToWeaponName(xWeaponId));
-	qc::sprint(xEntVictim, game::Str (QI(QF (qc::WeaponIdToWeaponName(xWeaponId)))));
+	qc::sprint(xEntVictim, game::Str (QI(qc::WeaponIdToWeaponName(xWeaponId).bits ())));
 	// sprint(xEntVictim, "!\n");
 	qc::sprint(xEntVictim, QSTRS(62184, "!\n"));
 	// }
@@ -954,7 +954,7 @@ float GremlinFindTarget ()
 	if (self->stoleweapon != 0.0f)
 	{
 		// head = GremlinFindVictim();
-		head = qc::GremlinFindVictim();
+		head = qc::GremlinFindVictim().ofs ();
 		// if(head != world)
 		if (head != G->world.ofs ())
 		{
@@ -3660,7 +3660,7 @@ float GremlinCheckNoAmmo ()
 }
 
 // hip_mon_grem.qc:1157
-int GremlinFindVictim ()
+Ent GremlinFindVictim ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GremlinFindVictim);
@@ -3744,7 +3744,7 @@ int GremlinFindVictim ()
 	// self.lastvictim = selected;
 	self.set (&qfields::lastvictim, Ent (selected));
 	// return selected;
-	return selected;
+	return Ent (selected);
 }
 
 // hip_mon_grem.qc:1211
@@ -6139,7 +6139,7 @@ void GremlinCheckNoAmmo ()
 void GremlinFindVictim ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::GremlinFindVictim ();
+	I(OFS_RETURN) = qc::GremlinFindVictim ().ofs ();
 }
 void Gremlin_FireRocket ()
 {

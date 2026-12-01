@@ -723,7 +723,7 @@ void DW_WeaponsTest_Give (Ent p)
 	// VR_Scene_HoldGiven(p, cVR_OffHand);
 	qc::VR_Scene_HoldGiven(p, G->cVR_OffHand);
 	// entity inst = WeaponInst_New(WeaponIdToBaseClipSize(WID_SHOTGUN));
-	inst = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(4.0f));
+	inst = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(4.0f)).ofs ();
 	// inst.wi_dwvar = 3; // (the retired Rifle's: dw_defs.qc)
 	Ent (inst).set (&qfields::wi_dwvar, 3.0f);
 	// p.holsterweapon0 = WID_SHOTGUN; p.holsterweaponflags0 = 0; p.holsterweaponinst0 = inst;
@@ -731,7 +731,7 @@ void DW_WeaponsTest_Give (Ent p)
 	p.set (&qfields::holsterweaponflags0, 0.0f);
 	p.set (&qfields::holsterweaponinst0, Ent (inst));
 	// p.holsterweaponmodel0 = WeaponIdToModel(WID_SHOTGUN, 0);
-	p.set (&qfields::holsterweaponmodel0, game::Str (qc::WeaponIdToModel(4.0f, 0.0f)));
+	p.set (&qfields::holsterweaponmodel0, qc::WeaponIdToModel(4.0f, 0.0f));
 	// p.ammo_shells = 100;
 	p.set (&qfields::ammo_shells, 100.0f);
 	// p.ammo_cells = 100;
@@ -859,9 +859,9 @@ void DW_WeaponsTest_Targets (Ent p)
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// dw_wt_a = VR_Test_Spawn(world, 0, p.origin + v_forward * 200 + '0 0 64', p.angles_y + 180);
-	G->dw_wt_a = Ent (qc::VR_Test_Spawn(G->world, 0.0f, (E(p)->origin + (G->v_forward * 200.0f)) + glm::vec3(0.0f, 0.0f, 64.0f), E(p)->angles.y + 180.0f));
+	G->dw_wt_a = qc::VR_Test_Spawn(G->world, 0.0f, (E(p)->origin + (G->v_forward * 200.0f)) + glm::vec3(0.0f, 0.0f, 64.0f), E(p)->angles.y + 180.0f);
 	// dw_wt_b = VR_Test_Spawn(world, 0, p.origin + v_forward * 260 + '0 0 64', p.angles_y + 180);
-	G->dw_wt_b = Ent (qc::VR_Test_Spawn(G->world, 0.0f, (E(p)->origin + (G->v_forward * 260.0f)) + glm::vec3(0.0f, 0.0f, 64.0f), E(p)->angles.y + 180.0f));
+	G->dw_wt_b = qc::VR_Test_Spawn(G->world, 0.0f, (E(p)->origin + (G->v_forward * 260.0f)) + glm::vec3(0.0f, 0.0f, 64.0f), E(p)->angles.y + 180.0f);
 	// };
 }
 
@@ -1137,9 +1137,9 @@ void DW_GruntTest (Ent p)
 		// makevectors(p.angles);
 		bi::makevectors (E(p)->angles);
 		// entity g = VR_AGT_Spawn(-1, 220 + 140 * k);
-		g_ = qc::VR_AGT_Spawn(-1.0f, 220.0f + (140.0f * k));
+		g_ = qc::VR_AGT_Spawn(-1.0f, 220.0f + (140.0f * k)).ofs ();
 		// entity inst = WeaponInst_New(0);
-		inst = qc::WeaponInst_New(0.0f);
+		inst = qc::WeaponInst_New(0.0f).ofs ();
 		// inst.wi_dwvar = DW_VariantFor(wid);
 		Ent (inst).set (&qfields::wi_dwvar, qc::DW_VariantFor(wid));
 		// inst.wi_clip = 30;
@@ -1162,7 +1162,7 @@ void DW_GruntTest (Ent p)
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("%s armed: its record and variant kept (variant %g)", DW_VariantName(DW_VariantFor(wid)), inst.wi_dwvar));
-		I(OFS_RETURN) = qc::DW_VariantName(qc::DW_VariantFor(wid));
+		I(OFS_RETURN) = qc::DW_VariantName(qc::DW_VariantFor(wid)).id ();
 		bi::sprintf (QSTRS(76305, "%s armed: its record and variant kept (variant %g)"), F(OFS_RETURN), E(inst)->wi_dwvar);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(pr.netname == DW_VariantName(inst.wi_dwvar), sprintf("named %s", pr.netname));
@@ -1175,7 +1175,7 @@ void DW_GruntTest (Ent p)
 		// dw_gt_g[k] = g;
 		qc::ArraySet_dw_gt_g(k, g_);
 		// dw_gt_t[k] = VR_Test_Spawn(world, 0, g.origin + v_forward * 128 + '0 0 8', g.angles_y + 180);
-		I(OFS_RETURN) = qc::VR_Test_Spawn(G->world, 0.0f, (E(g_)->origin + (G->v_forward * 128.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(g_)->angles.y + 180.0f);
+		I(OFS_RETURN) = qc::VR_Test_Spawn(G->world, 0.0f, (E(g_)->origin + (G->v_forward * 128.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(g_)->angles.y + 180.0f).ofs ();
 		qc::ArraySet_dw_gt_t(k, QI(F(OFS_RETURN)));
 		// DW_WeaponsTest_Hold(dw_gt_t[k], dw_gt_t[k].origin);
 		qc::ArrayGet_dw_gt_t(k);
@@ -1243,7 +1243,7 @@ void DW_ModelsTest_Think ()
 	}
 	else
 	{
-		ternary_77503 = qc::WeaponIdToModel(5.0f, 0.0f);
+		ternary_77503 = qc::WeaponIdToModel(5.0f, 0.0f).id ();
 	}
 	t0 = QCPP_SEQ(QI(t0), ternary_77503);
 	// sprintf("the Rotary Shotgun drawn as itself (%s)", p.weaponmodel));
@@ -1269,7 +1269,7 @@ void DW_ModelsTest_Think ()
 	}
 	else
 	{
-		ternary_77506 = qc::WeaponIdToModel(11.0f, 0.0f);
+		ternary_77506 = qc::WeaponIdToModel(11.0f, 0.0f).id ();
 	}
 	t0 = QCPP_SEQ(QI(t0), ternary_77506);
 	// sprintf("the Crystal Lance drawn as itself (%s)", p.weaponmodel2));
@@ -1282,12 +1282,12 @@ void DW_ModelsTest_Think ()
 	bi::sprintf (QSTRS(76314, "the holstered shotgun (the retired Rifle's variant) drawn as..."), E(p)->holsterweaponmodel0.bits ());
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(AD_WeaponModel(WID_SUPER_SHOTGUN, 0, world) == WeaponIdToModel(WID_SUPER_SHOTGUN, 0),
-	I(OFS_RETURN) = qc::AD_WeaponModel(5.0f, 0.0f, G->world);
+	I(OFS_RETURN) = qc::AD_WeaponModel(5.0f, 0.0f, G->world).id ();
 	t0 = F(OFS_RETURN);
 	// "a plain super shotgun drawn as ours");
 	qc::VR_Test_Check(float(QCPP_SEQ(QI(t0), qc::WeaponIdToModel(5.0f, 0.0f))), QSTRS(76315, "a plain super shotgun drawn as ours"));
 	// entity widow = WeaponInst_New(WeaponIdToBaseClipSize(WID_SUPER_SHOTGUN));
-	widow = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(5.0f));
+	widow = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(5.0f)).ofs ();
 	// widow.wi_adup = ad_IT_UPGRADE_SSG;
 	Ent (widow).set (&qfields::wi_adup, G->VR_ATT_DAGGER_);
 	// float adOn = vr_ad_data && AD_WeaponUpgraded(world, widow, ad_IT_UPGRADE_SSG);
@@ -1299,7 +1299,7 @@ void DW_ModelsTest_Think ()
 	// VR_Test_Check(!adOn || AD_WeaponModel(WID_SUPER_SHOTGUN, 0, widow) == "progs/v_shot3.mdl#vr",
 	t0 = !adOn || QCPP_SEQ(qc::AD_WeaponModel(5.0f, 0.0f, Ent (widow)), QSTR(70371, "progs/v_shot3.mdl#vr"));
 	// sprintf("AD's Widowmaker still its own (%s)", AD_WeaponModel(WID_SUPER_SHOTGUN, 0, widow)));
-	I(OFS_RETURN) = qc::AD_WeaponModel(5.0f, 0.0f, Ent (widow));
+	I(OFS_RETURN) = qc::AD_WeaponModel(5.0f, 0.0f, Ent (widow)).id ();
 	bi::sprintf (QSTRS(76316, "AD's Widowmaker still its own (%s)"), F(OFS_RETURN));
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// remove(widow);
@@ -1324,9 +1324,9 @@ void DW_ModelsTest (Ent p, float xRequest)
 		// DW_WeaponsTest_Give(p);
 		qc::DW_WeaponsTest_Give(p);
 		// p.weaponmodel = WeaponIdToModel(WID_SUPER_SHOTGUN, 0);
-		p.set (&qfields::weaponmodel, game::Str (qc::WeaponIdToModel(5.0f, 0.0f)));
+		p.set (&qfields::weaponmodel, qc::WeaponIdToModel(5.0f, 0.0f));
 		// p.weaponmodel2 = WeaponIdToModel(WID_LIGHTNING, 0);
-		p.set (&qfields::weaponmodel2, game::Str (qc::WeaponIdToModel(11.0f, 0.0f)));
+		p.set (&qfields::weaponmodel2, qc::WeaponIdToModel(11.0f, 0.0f));
 		// dw_mt_frames = 0;
 		G->dw_mt_frames = 0.0f;
 		// entity t = spawn();
@@ -1368,7 +1368,7 @@ void DW_ModelsTest (Ent p, float xRequest)
 	// VR_Scene_HoldGiven(p, cVR_MainHand);
 	qc::VR_Scene_HoldGiven(p, G->TRUE_);
 	// p.weaponmodel = WeaponIdToModel(wid, 0); // (as a hand's draw sets it: swapped for Dwell's by AD_SyncWeaponModels)
-	p.set (&qfields::weaponmodel, game::Str (qc::WeaponIdToModel(wid, 0.0f)));
+	p.set (&qfields::weaponmodel, qc::WeaponIdToModel(wid, 0.0f));
 	// p.ammo_shells = 100;
 	p.set (&qfields::ammo_shells, 100.0f);
 	// p.ammo_cells = 100;
@@ -1378,7 +1378,7 @@ void DW_ModelsTest (Ent p, float xRequest)
 	// self = os;
 	G->self = Ent (os);
 	// bprint(sprintf("dwmodels: %s in the main hand\n", DW_VariantName(DW_VariantFor(wid))));
-	bi::bprint (bi::sprintf (QSTRS(76318, "dwmodels: %s in the main hand\n"), QF (qc::DW_VariantName(qc::DW_VariantFor(wid)))));
+	bi::bprint (bi::sprintf (QSTRS(76318, "dwmodels: %s in the main hand\n"), qc::DW_VariantName(qc::DW_VariantFor(wid)).bits ()));
 	// };
 }
 
@@ -1445,7 +1445,7 @@ void DW_RifleGoneTest (Ent p)
 		frame.loop ();
 		if (!(n < 48.0f)) break;
 		// entity g = VR_AGT_Spawn(0, 200);
-		g_ = qc::VR_AGT_Spawn(0.0f, 200.0f);
+		g_ = qc::VR_AGT_Spawn(0.0f, 200.0f).ofs ();
 		// for(float h = 0; h < 2; h++)
 		h = 0.0f;
 		for (;;)
@@ -1510,23 +1510,23 @@ void DW_RifleGoneTest (Ent p)
 	t0 = qc::DW_VariantFor(4.0f) == 0.0f && QCPP_SEQ(qc::DW_VRModelOf(4.0f), QSTR(53425, ""));
 	// sprintf("a shotgun has no Dwell variant (%g) nor Dwell model (\"%s\")", DW_VariantFor(WID_SHOTGUN), DW_VRModelOf(WID_SHOTGUN)));
 	t1 = qc::DW_VariantFor(4.0f);
-	I(OFS_RETURN) = qc::DW_VRModelOf(4.0f);
+	I(OFS_RETURN) = qc::DW_VRModelOf(4.0f).id ();
 	bi::sprintf (QSTRS(76324, "a shotgun has no Dwell variant (%g) nor Dwell model (\"%s\")"), t1, F(OFS_RETURN));
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// entity inst = WeaponInst_New(0);
-	inst = qc::WeaponInst_New(0.0f);
+	inst = qc::WeaponInst_New(0.0f).ofs ();
 	// inst.wi_dwvar = 3; // (an older save's Rifle record)
 	Ent (inst).set (&qfields::wi_dwvar, 3.0f);
 	// VR_Test_Check(DW_WeaponModel(WID_SHOTGUN, inst) == "" && VR_AG_NameOf(WID_SHOTGUN, 0, inst) == WeaponNameOf(WID_SHOTGUN, 0),
 	t0 = QCPP_SEQ(qc::DW_WeaponModel(4.0f, Ent (inst)), QSTR(53425, ""));
 	if (QI(t0))
 	{
-		t1 = QF (qc::VR_AG_NameOf(4.0f, 0.0f, Ent (inst)));
+		t1 = qc::VR_AG_NameOf(4.0f, 0.0f, Ent (inst)).bits ();
 		t1 = QCPP_SEQ(QI(t1), qc::WeaponNameOf(4.0f, 0.0f));
 	}
 	t0 = t0 && t1;
 	// sprintf("an older save's Rifle record is a plain shotgun: %s", VR_AG_NameOf(WID_SHOTGUN, 0, inst)));
-	I(OFS_RETURN) = qc::VR_AG_NameOf(4.0f, 0.0f, Ent (inst));
+	I(OFS_RETURN) = qc::VR_AG_NameOf(4.0f, 0.0f, Ent (inst)).id ();
 	bi::sprintf (QSTRS(76325, "an older save's Rifle record is a plain shotgun: %s"), F(OFS_RETURN));
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// remove(inst);
@@ -1537,7 +1537,7 @@ void DW_RifleGoneTest (Ent p)
 }
 
 // dwell/dw_test.qc:537
-int DW_PickupTest_Make (Ent p, Str xClass, game::Fn xSpawn)
+Ent DW_PickupTest_Make (Ent p, Str xClass, game::Fn xSpawn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_PickupTest_Make);
@@ -1561,7 +1561,7 @@ int DW_PickupTest_Make (Ent p, Str xClass, game::Fn xSpawn)
 	// self = os;
 	G->self = Ent (os);
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // dwell/dw_test.qc:551
@@ -1589,7 +1589,7 @@ void DW_PickupTest (Ent p)
 	// p.touchinghand = cVR_FakeHand; // (the body's touch: the first free hand)
 	p.set (&qfields::touchinghand, G->VR_ATT_DAGGER_);
 	// entity pk = DW_PickupTest_Make(p, "weapon_quad_shotgun", dw_weapon_quad_shotgun);
-	pk = qc::DW_PickupTest_Make(p, QSTRS(76327, "weapon_quad_shotgun"), G->dw_weapon_quad_shotgun);
+	pk = qc::DW_PickupTest_Make(p, QSTRS(76327, "weapon_quad_shotgun"), G->dw_weapon_quad_shotgun).ofs ();
 	// self = pk; other = p; weapon_touch(); self = os;
 	G->self = Ent (pk);
 	G->other = p;
@@ -1621,7 +1621,7 @@ void DW_PickupTest (Ent p)
 	bi::sprintf (QSTRS(76328, "the map's Rotary Shotgun taken: weapon %g variant %g, pickup..."), E(p)->weapon, E(QI(t1))->wi_dwvar, ternary);
 	qc::VR_Test_Check(QF(t0), Str (QI(F(OFS_RETURN))));
 	// pk = DW_PickupTest_Make(p, "weapon_railgun", dw_weapon_railgun);
-	pk = qc::DW_PickupTest_Make(p, QSTRS(76329, "weapon_railgun"), G->dw_weapon_railgun);
+	pk = qc::DW_PickupTest_Make(p, QSTRS(76329, "weapon_railgun"), G->dw_weapon_railgun).ofs ();
 	// self = pk; other = p; weapon_touch(); self = os;
 	G->self = Ent (pk);
 	G->other = p;
@@ -1708,7 +1708,7 @@ void DW_PickupTest (Ent p)
 		}
 		t0 = QI(QF(t0) && t1);
 		// DW_VariantName(vr), w.classname, w.weapon, w.weaponinst.wi_dwvar, w.model));
-		I(OFS_RETURN) = qc::DW_VariantName(vr);
+		I(OFS_RETURN) = qc::DW_VariantName(vr).id ();
 		bi::sprintf (QSTRS(76332, "the toolgun's %s laid as a prop: %s, weapon %g variant %g, m..."), F(OFS_RETURN), E(w)->classname.bits (), E(w)->weapon, E(E(w)->weaponinst)->wi_dwvar, E(w)->model.bits ());
 		qc::VR_Test_Check(QF(t0), Str (QI(F(OFS_RETURN))));
 		// if(k == 0 && w != world)
@@ -1859,7 +1859,7 @@ void DW_PickupTest (Ent p)
 }
 
 // dwell/dw_test.qc:624
-int DW_GateTest_Find (Str xField, Str xValue, Str xClass)
+Ent DW_GateTest_Find (Str xField, Str xValue, Str xClass)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_GateTest_Find);
@@ -1882,10 +1882,10 @@ s834624:
 			ternary = E(e)->targetname.id ();
 		}
 		if (!QCPP_SEQ(ternary, xValue)) goto s834624;
-		return e;
+		return Ent (e);
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // dwell/dw_test.qc:634
@@ -1900,9 +1900,9 @@ void DW_GateTest_Think ()
 	// entity p = self.owner;
 	p = E(G->self)->owner.ofs ();
 	// entity w1 = DW_GateTest_Find("targetname", "ep1_fakewall", "func_wall");
-	w1 = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), QSTRS(76336, "ep1_fakewall"), QSTRS(64033, "func_wall"));
+	w1 = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), QSTRS(76336, "ep1_fakewall"), QSTRS(64033, "func_wall")).ofs ();
 	// entity w2 = DW_GateTest_Find("targetname", "ep2_fakewall", "func_wall");
-	w2 = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), QSTRS(76337, "ep2_fakewall"), QSTRS(64033, "func_wall"));
+	w2 = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), QSTRS(76337, "ep2_fakewall"), QSTRS(64033, "func_wall")).ofs ();
 	// float open = w1 && w2 && w1.solid == SOLID_NOT && w2.solid == SOLID_NOT && !w1.modelindex && !w2.modelindex &&
 	t0 = QF(w1) && QF(w2);
 	if (QI(t0))
@@ -1964,7 +1964,7 @@ void DW_GateTest_Think ()
 		}
 		dest = ternary;
 		// entity t = DW_GateTest_Find("target", dest, "trigger_teleport");
-		t = qc::DW_GateTest_Find(QSTRS(68509, "target"), Str (dest), QSTRS(53551, "trigger_teleport"));
+		t = qc::DW_GateTest_Find(QSTRS(68509, "target"), Str (dest), QSTRS(53551, "trigger_teleport")).ofs ();
 		// entity sheet = DW_GateTest_Find("targetname", k == 1 ? "ep1_portal" : "ep2_portal", "func_fade");
 		if (k == 1.0f)
 		{
@@ -1974,7 +1974,7 @@ void DW_GateTest_Think ()
 		{
 			ternary_77508 = QSTR(76342, "ep2_portal");
 		}
-		sheet = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), Str (ternary_77508), QSTRS(76343, "func_fade"));
+		sheet = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), Str (ternary_77508), QSTRS(76343, "func_fade")).ofs ();
 		// entity d = find(world, targetname, dest);
 		d = bi::find (G->world, fld::targetname, Str (dest)).ofs ();
 		// if(!t || !sheet || !d)
@@ -2046,9 +2046,9 @@ void DW_GateTest (Ent p)
 	// VR_Test_BeginFlags("dwgate", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTRS(76348, "dwgate"), G->TRUE_);
 	// entity r1 = DW_GateTest_Find("targetname", "rune1_set", "trigger_relay");
-	r1 = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), QSTRS(76349, "rune1_set"), QSTRS(75862, "trigger_relay"));
+	r1 = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), QSTRS(76349, "rune1_set"), QSTRS(75862, "trigger_relay")).ofs ();
 	// entity r2 = DW_GateTest_Find("targetname", "rune2_set", "trigger_relay");
-	r2 = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), QSTRS(76350, "rune2_set"), QSTRS(75862, "trigger_relay"));
+	r2 = qc::DW_GateTest_Find(QSTRS(68508, "targetname"), QSTRS(76350, "rune2_set"), QSTRS(75862, "trigger_relay")).ofs ();
 	// VR_Test_Check(r1 && r2 && !(r1.cu_customflags & cu_CFL_LOCKED) && !(r2.cu_customflags & cu_CFL_LOCKED),
 	t0 = QF(r1) && QF(r2);
 	if (QI(t0))
@@ -2077,7 +2077,7 @@ void DW_GateTest (Ent p)
 		{
 			ternary = QSTR(76350, "rune2_set");
 		}
-		ped = qc::DW_GateTest_Find(QSTRS(68509, "target"), Str (ternary), QSTRS(55124, "trigger_once"));
+		ped = qc::DW_GateTest_Find(QSTRS(68509, "target"), Str (ternary), QSTRS(55124, "trigger_once")).ofs ();
 		// VR_Test_Check(ped != world, sprintf("rune %g's pedestal found", k));
 		t0 = ped != G->world.ofs ();
 		bi::sprintf (QSTRS(76352, "rune %g's pedestal found"), k);
@@ -2403,7 +2403,7 @@ void DW_LanceTest_Think ()
 		// cvar_set("vr_dw_lance_pole", "0");
 		bi::cvar_set (QSTRS(51967, "vr_dw_lance_pole"), QSTRS(53525, "0"));
 		// p.weaponmodel = WeaponIdToModel(WID_LIGHTNING, 0); // (as a hand's draw sets it: swapped by AD_SyncWeaponModels)
-		I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f).id ();
 		Ent (p).set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
 		// else if(dw_lt_frames == 6)
 	}
@@ -2858,7 +2858,7 @@ void DW_ChargeTest (Ent p)
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// dw_ct_a = VR_Test_Spawn(world, 0, p.origin + v_forward * 200 + '0 0 64', p.angles_y + 180);
-	G->dw_ct_a = Ent (qc::VR_Test_Spawn(G->world, 0.0f, (E(p)->origin + (G->v_forward * 200.0f)) + glm::vec3(0.0f, 0.0f, 64.0f), E(p)->angles.y + 180.0f));
+	G->dw_ct_a = qc::VR_Test_Spawn(G->world, 0.0f, (E(p)->origin + (G->v_forward * 200.0f)) + glm::vec3(0.0f, 0.0f, 64.0f), E(p)->angles.y + 180.0f);
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "dw_chargetest";
@@ -2892,32 +2892,32 @@ glm::vec3 DW_PushTest_At (Ent t)
 }
 
 // dwell/dw_test.qc:1050
-int DW_PushTest_Name (float xTrial)
+Str DW_PushTest_Name (float xTrial)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_PushTest_Name);
 	// if(xTrial == 0) { return "the Lance's beam"; }
 	if (xTrial == 0.0f)
 	{
-		return QSTR(76387, "the Lance's beam");
+		return Str (QSTR(76387, "the Lance's beam"));
 	}
 	// if(xTrial == 1) { return "a shotgun blast"; }
 	if (xTrial == 1.0f)
 	{
-		return QSTR(57719, "a shotgun blast");
+		return Str (QSTR(57719, "a shotgun blast"));
 	}
 	// if(xTrial == 2) { return "a super shotgun blast"; }
 	if (xTrial == 2.0f)
 	{
-		return QSTR(57720, "a super shotgun blast");
+		return Str (QSTR(57720, "a super shotgun blast"));
 	}
 	// if(xTrial == 3) { return "the lightning gun held 1 s"; }
 	if (xTrial == 3.0f)
 	{
-		return QSTR(76388, "the lightning gun held 1 s");
+		return Str (QSTR(76388, "the lightning gun held 1 s"));
 	}
 	// return "the Lance's beam on the ragdoll";
-	return QSTR(76389, "the Lance's beam on the ragdoll");
+	return Str (QSTR(76389, "the Lance's beam on the ragdoll"));
 }
 
 // dwell/dw_test.qc:1060
@@ -3052,7 +3052,7 @@ void DW_PushTest_Think ()
 			// makevectors('0 1 0' * p.angles_y);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 			// dw_pt_crate = VR_Crate_TestSpawn(p.origin + v_forward * 120 + '0 0 -8', 1, 0, FALSE);
-			G->dw_pt_crate = Ent (qc::VR_Crate_TestSpawn((E(p)->origin + (G->v_forward * 120.0f)) + glm::vec3(0.0f, 0.0f, -8.0f), 1.0f, 0.0f, G->cVR_OffHand));
+			G->dw_pt_crate = qc::VR_Crate_TestSpawn((E(p)->origin + (G->v_forward * 120.0f)) + glm::vec3(0.0f, 0.0f, -8.0f), 1.0f, 0.0f, G->cVR_OffHand);
 			// dw_pt_frames = 0;
 			G->dw_pt_frames = 0.0f;
 			// return;
@@ -3157,7 +3157,7 @@ void DW_PushTest_Think ()
 	// dw_pt_moved[dw_pt_trial] = d;
 	qc::ArraySet_dw_pt_moved(G->dw_pt_trial, d);
 	// DW_PushTest_Name(dw_pt_trial), dw_pt_trial < 4 ? "the crate" : "the ragdoll's root", d, dw_pt_was, now,
-	I(OFS_RETURN) = qc::DW_PushTest_Name(G->dw_pt_trial);
+	I(OFS_RETURN) = qc::DW_PushTest_Name(G->dw_pt_trial).id ();
 	t2 = F(OFS_RETURN);
 	if (G->dw_pt_trial < 4.0f)
 	{
@@ -3239,7 +3239,7 @@ void DW_PushTest (Ent p)
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// dw_pt_body = VR_Test_Spawn(world, 0, p.origin + v_forward * 200 + '0 0 8', p.angles_y + 180);
-	G->dw_pt_body = Ent (qc::VR_Test_Spawn(G->world, 0.0f, (E(p)->origin + (G->v_forward * 200.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->angles.y + 180.0f));
+	G->dw_pt_body = qc::VR_Test_Spawn(G->world, 0.0f, (E(p)->origin + (G->v_forward * 200.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->angles.y + 180.0f);
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "dw_pushtest";
@@ -3337,7 +3337,7 @@ void DW_RotaryTest_Think ()
 			// VR_Reload_Take(cVR_MainHand);
 			qc::VR_Reload_Take(G->TRUE_);
 			// entity r = VR_Carry_Held(p, cVR_MainHand);
-			r = qc::VR_Carry_Held(Ent (p), G->TRUE_);
+			r = qc::VR_Carry_Held(Ent (p), G->TRUE_).ofs ();
 			// if(r == world) { break; }
 			if (r == G->world.ofs ())
 			{
@@ -3381,7 +3381,7 @@ void DW_RotaryTest_Think ()
 		// cvar_set("vr_dw_rotary_gauntlet", "0");
 		bi::cvar_set (QSTRS(51970, "vr_dw_rotary_gauntlet"), QSTRS(53525, "0"));
 		// p.weaponmodel2 = WeaponIdToModel(WID_SUPER_SHOTGUN, 0); // (as a hand's draw sets it: swapped by AD_SyncWeaponModels)
-		I(OFS_RETURN) = qc::WeaponIdToModel(5.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponIdToModel(5.0f, 0.0f).id ();
 		Ent (p).set (&qfields::weaponmodel2, game::Str (I(OFS_RETURN)));
 		// dw_rt_was = -1 - dw_rt_was;
 		G->dw_rt_was = -1.0f - G->dw_rt_was;
@@ -3435,7 +3435,7 @@ void DW_RotaryTest (Ent p)
 	// p.weaponinst2.wi_dwvar = DW_VAR_ROTARY;
 	E(p)->weaponinst2.set (&qfields::wi_dwvar, G->TRUE_);
 	// p.weaponmodel2 = WeaponIdToModel(WID_SUPER_SHOTGUN, 0); // (as a hand's draw sets it: swapped by AD_SyncWeaponModels)
-	p.set (&qfields::weaponmodel2, game::Str (qc::WeaponIdToModel(5.0f, 0.0f)));
+	p.set (&qfields::weaponmodel2, qc::WeaponIdToModel(5.0f, 0.0f));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// p.ammo_shells = 100;
@@ -3525,14 +3525,14 @@ void DW_WeaponsTest (Ent p, float xRequest)
 	if (QI(t0))
 	{
 		// VR_AG_NameOf(WID_SHOTGUN, 0, p.holsterweaponinst0) == WeaponNameOf(WID_SHOTGUN, 0),
-		t1 = QF (qc::VR_AG_NameOf(4.0f, 0.0f, E(p)->holsterweaponinst0));
+		t1 = qc::VR_AG_NameOf(4.0f, 0.0f, E(p)->holsterweaponinst0).bits ();
 		t1 = QCPP_SEQ(QI(t1), qc::WeaponNameOf(4.0f, 0.0f));
 	}
 	t0 = t0 && t1;
 	// sprintf("holster 0's shotgun (the retired Rifle's variant: %g) a plain one: %s", p.holsterweaponinst0.wi_dwvar,
 	t1 = E(p)->holsterweaponinst0.bits ();
 	// VR_AG_NameOf(WID_SHOTGUN, 0, p.holsterweaponinst0)));
-	I(OFS_RETURN) = qc::VR_AG_NameOf(4.0f, 0.0f, E(p)->holsterweaponinst0);
+	I(OFS_RETURN) = qc::VR_AG_NameOf(4.0f, 0.0f, E(p)->holsterweaponinst0).id ();
 	bi::sprintf (QSTRS(76416, "holster 0's shotgun (the retired Rifle's variant: %g) a plai..."), E(QI(t1))->wi_dwvar, F(OFS_RETURN));
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// if(xRequest == 203)
@@ -3750,7 +3750,7 @@ void DW_OwnedCheck (Ent p, float xHand, float xWid, float xVar, Str xWhat)
 	float t4, t5;
 	int r;
 	// entity r = VRGetEntWeaponInst(p, xHand);
-	r = qc::VRGetEntWeaponInst(p, xHand);
+	r = qc::VRGetEntWeaponInst(p, xHand).ofs ();
 	// VR_Test_Check(VRGetEntWeapon(p, xHand) == xWid && r != world && r.wi_dwvar == xVar,
 	t4 = ((E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand))) == xWid;
 	t5 = r != G->world.ofs ();
@@ -3776,7 +3776,7 @@ void DW_OwnedHolster (Ent p, float hs, float xWid)
 	// setHolsterWeaponFlags(hs, 0);
 	qc::setHolsterWeaponFlags(hs, 0.0f);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(xWid, 0));
-	qc::setHolsterWeaponModel(hs, Str (QI(QF (qc::WeaponIdToModel(xWid, 0.0f)))));
+	qc::setHolsterWeaponModel(hs, Str (QI(qc::WeaponIdToModel(xWid, 0.0f).bits ())));
 	// VRSetEntHolsterWeaponInst(p, hs, xWid == WID_FIST ? world : WeaponInst_New(WeaponIdToBaseClipSize(xWid)));
 	if (xWid == 0.0f)
 	{
@@ -3785,7 +3785,7 @@ void DW_OwnedHolster (Ent p, float hs, float xWid)
 	else
 	{
 		// (weaponident: a new record of his, the last of its kind he had, as every path makes one)
-		ternary = qc::WeaponInst_OwnedNew(p.ofs (), xWid, qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(xWid)));
+		ternary = qc::WeaponInst_OwnedNew(p.ofs (), xWid, qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(xWid)).ofs ());
 	}
 	qc::VRSetEntHolsterWeaponInst(p, hs, Ent (ternary));
 	// self = os;
@@ -3805,7 +3805,7 @@ void DW_OwnedPickup (Ent p, float xHand, float xWid, float xVar)
 	// pk.vr_dw_var = xVar;
 	Ent (pk).set (&qfields::vr_dw_var, xVar);
 	// pk.netname = DW_VariantName(xVar);
-	Ent (pk).set (&qfields::netname, game::Str (qc::DW_VariantName(xVar)));
+	Ent (pk).set (&qfields::netname, qc::DW_VariantName(xVar));
 	// VR_WeaponUtil_EntAddWeapon(p, xWid);
 	qc::VR_WeaponUtil_EntAddWeapon(p, xWid);
 	// DW_PickupOwned(pk, p);
@@ -3817,7 +3817,7 @@ void DW_OwnedPickup (Ent p, float xHand, float xWid, float xVar)
 	// remove(pk);
 	bi::remove (Ent (pk));
 	// DW_OwnedCheck(p, xHand, xWid, xVar, sprintf("the %s's pickup", DW_VariantName(xVar)));
-	I(OFS_RETURN) = qc::DW_VariantName(xVar);
+	I(OFS_RETURN) = qc::DW_VariantName(xVar).id ();
 	bi::sprintf (QSTRS(76427, "the %s's pickup"), F(OFS_RETURN));
 	qc::DW_OwnedCheck(p, xHand, xWid, xVar, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(p.vr_owned_vars & (xVar == 1 ? 1 : 2), sprintf("the %s owned (bits %g)", DW_VariantName(xVar), p.vr_owned_vars));
@@ -3831,7 +3831,7 @@ void DW_OwnedPickup (Ent p, float xHand, float xWid, float xVar)
 		ternary = 2.0f;
 	}
 	t0 = QI((float)((int)QF(t0) & (int)ternary));
-	I(OFS_RETURN) = qc::DW_VariantName(xVar);
+	I(OFS_RETURN) = qc::DW_VariantName(xVar).id ();
 	bi::sprintf (QSTRS(76428, "the %s owned (bits %g)"), F(OFS_RETURN), E(p)->vr_owned_vars);
 	qc::VR_Test_Check(QF(t0), Str (QI(F(OFS_RETURN))));
 	// };
@@ -4052,7 +4052,7 @@ void DW_OwnedTest (Ent p)
 	// setorigin(d, p.origin);
 	bi::setorigin (Ent (d), E(p)->origin);
 	// entity prop = VR_DeathDropOf(d, WID_LIGHTNING, 0, world, cVR_MainHand);
-	prop = qc::VR_DeathDropOf(Ent (d), 11.0f, 0.0f, G->world, G->TRUE_);
+	prop = qc::VR_DeathDropOf(Ent (d), 11.0f, 0.0f, G->world, G->TRUE_).ofs ();
 	// remove(d);
 	bi::remove (Ent (d));
 	// VR_Test_Check(prop != world && prop.weaponinst.wi_dwvar == 0, "a plain lightning gun prop made (its record plain)");
@@ -4075,7 +4075,7 @@ void DW_OwnedTest (Ent p)
 	qc::DW_OwnedPickup(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_);
 	G->self = p;
 	// prop = VR_DeathDropOf(p, WID_LIGHTNING, 0, world, cVR_MainHand);
-	prop = qc::VR_DeathDropOf(p, 11.0f, 0.0f, G->world, G->TRUE_);
+	prop = qc::VR_DeathDropOf(p, 11.0f, 0.0f, G->world, G->TRUE_).ofs ();
 	// VR_Test_Check(prop != world && prop.weaponinst.wi_dwvar == DW_VAR_LANCE, sprintf("his own drop of a lightning gun: "
 	t0 = QI(prop != G->world.ofs ());
 	if (t0)
@@ -4100,7 +4100,7 @@ void DW_OwnedTest (Ent p)
 	// p.weapon2 = WID_LIGHTNING;
 	p.set (&qfields::weapon2, 11.0f);
 	// p.weaponinst2 = WeaponInst_New(WeaponIdToBaseClipSize(WID_LIGHTNING));
-	p.set (&qfields::weaponinst2, game::Ent (qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(11.0f))));
+	p.set (&qfields::weaponinst2, qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(11.0f)));
 	// cvar_set("vr_holster_mode", ftos(mode));
 	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (mode).bits ())));
 	// self = os;
@@ -4136,7 +4136,7 @@ void DW_OwnedTest2 (Ent p)
 	// float hs = VR_FlatHolster_Hotspot(0);
 	hs = qc::VR_FlatHolster_Hotspot(0.0f);
 	// entity r = VRGetEntHolsterWeaponInst(p, hs);
-	r = qc::VRGetEntHolsterWeaponInst(p, hs);
+	r = qc::VRGetEntHolsterWeaponInst(p, hs).ofs ();
 	// VR_Test_Check(getHolsterWeapon(hs) == WID_SUPER_SHOTGUN && r.wi_dwvar == DW_VAR_ROTARY,
 	t0 = qc::getHolsterWeapon(hs) == 5.0f && E(r)->wi_dwvar == G->TRUE_;
 	// sprintf("holster 0's super shotgun the Rotary (weapon %g, variant %g)", getHolsterWeapon(hs), r.wi_dwvar));
@@ -4390,7 +4390,7 @@ void DW_CoexistCheck (int p, float xHand, float xLance, float xModels, int xWhat
 	float wid, lance, plasma, ternary_77510, ternary_77511, t4, t5;
 	int r, ternary_77509, ternary_77512, m, ternary_77514, want, ternary_77516, ternary_77517;
 	// entity r = VRGetEntWeaponInst(p, xHand);
-	r = qc::VRGetEntWeaponInst(Ent (p), xHand);
+	r = qc::VRGetEntWeaponInst(Ent (p), xHand).ofs ();
 	// float wid = VRGetEntWeapon(p, xHand);
 	t5 = E(p)->weapon2 * (xHand == G->cVR_OffHand);
 	wid = (E(p)->weapon * (xHand != G->cVR_OffHand)) + t5;
@@ -4481,7 +4481,7 @@ void DW_CoexistCheck (int p, float xHand, float xLance, float xModels, int xWhat
 	// string want = xLance ? DW_VRModelOf(WID_LIGHTNING) : "progs/v_plasma.mdl#vr";
 	if (xLance != 0.0f)
 	{
-		t4 = QF(qc::DW_VRModelOf(11.0f));
+		t4 = qc::DW_VRModelOf(11.0f).bits ();
 		ternary_77516 = QI(t4);
 	}
 	else
@@ -4570,7 +4570,7 @@ void DW_CoexistRound (int p, float xLanceFirst)
 	// (weaponident: no ownership rule; a new lightning gun of his, a weapon key's, is the last one he took: the Plasma Gun
 	// in order A, the Lance in B)
 	{
-		const int fresh = qc::WeaponInst_OwnedNew(p, 11.0f, qc::WeaponInst_New(0.0f));
+		const int fresh = qc::WeaponInst_OwnedNew(p, 11.0f, qc::WeaponInst_New(0.0f).ofs ());
 		const int got = qc::WeaponInst_Ident(11.0f, fresh);
 		const int want = xLanceFirst != 0.0f ? 11 * 8 + 1 : 11 * 8 + 2 * 2;
 		bi::remove (Ent (fresh));
@@ -4585,13 +4585,13 @@ void DW_CoexistRound (int p, float xLanceFirst)
 	// float hs = VR_FlatHolster_Hotspot(0);
 	hs = qc::VR_FlatHolster_Hotspot(0.0f);
 	// entity rec = VRGetEntWeaponInst(p, plasmaHand);
-	rec = qc::VRGetEntWeaponInst(Ent (p), plasmaHand);
+	rec = qc::VRGetEntWeaponInst(Ent (p), plasmaHand).ofs ();
 	// setHolsterWeapon(hs, WID_LIGHTNING);
 	qc::setHolsterWeapon(hs, 11.0f);
 	// setHolsterWeaponFlags(hs, 0);
 	qc::setHolsterWeaponFlags(hs, 0.0f);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(WID_LIGHTNING, 0));
-	I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f);
+	I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f).id ();
 	qc::setHolsterWeaponModel(hs, Str (QI(F(OFS_RETURN))));
 	// VRSetEntHolsterWeaponInst(p, hs, rec);
 	qc::VRSetEntHolsterWeaponInst(Ent (p), hs, Ent (rec));
@@ -4882,7 +4882,7 @@ void DW_RifleGoneTest ()
 void DW_PickupTest_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_PickupTest_Make (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), game::Fn (I(OFS_PARM2)));
+	I(OFS_RETURN) = qc::DW_PickupTest_Make (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), game::Fn (I(OFS_PARM2))).ofs ();
 }
 void DW_PickupTest ()
 {
@@ -4893,7 +4893,7 @@ void DW_PickupTest ()
 void DW_GateTest_Find ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_GateTest_Find (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2)));
+	I(OFS_RETURN) = qc::DW_GateTest_Find (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2))).ofs ();
 }
 void DW_GateTest_Think ()
 {
@@ -4976,7 +4976,7 @@ void DW_PushTest_At ()
 void DW_PushTest_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_PushTest_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::DW_PushTest_Name (F(OFS_PARM0)).id ();
 }
 void DW_PushTest_Fire ()
 {

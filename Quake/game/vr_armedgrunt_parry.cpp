@@ -345,7 +345,7 @@ float VR_AGPar_PlayerMeets (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	// self = pl;
 	G->self = pl;
 	// entity b = VR_Blow(h);
-	b = qc::VR_Blow(h);
+	b = qc::VR_Blow(h).ofs ();
 	// self = was;
 	G->self = Ent (was);
 	// float n = b.mh_n;
@@ -791,7 +791,7 @@ float VR_AG_StrikeMeets (Ent g_, Ent p, Ent pl, float h)
 	// self = pl;
 	G->self = pl;
 	// entity b = VR_Blow(h);
-	b = qc::VR_Blow(h);
+	b = qc::VR_Blow(h).ofs ();
 	// self = was;
 	G->self = Ent (was);
 	// vector hp = VRGetEntHandPos(pl, h);
@@ -1090,7 +1090,7 @@ void VR_AG_BladeContact (Ent g_, Ent p, Ent pl, float h, glm::vec3 x, float swin
 	// self = pl;
 	G->self = pl;
 	// entity b = VR_Blow(h);
-	b = qc::VR_Blow(h);
+	b = qc::VR_Blow(h).ofs ();
 	// float thing = b.mh_thing;
 	thing = E(b)->mh_thing;
 	// float k = min(2, max(0.25, swing / 6)); // (the blow's strength: 1 at 6 m/s)
@@ -1930,7 +1930,7 @@ float VR_AGPar_HandParries (Ent g_, Ent pl, float h)
 	// self = pl;
 	G->self = pl;
 	// entity b = VR_Blow(h);
-	b = qc::VR_Blow(h);
+	b = qc::VR_Blow(h).ofs ();
 	// self = was;
 	G->self = Ent (was);
 	// float lenient = b.mh_lenient > 0 ? b.mh_lenient : 1;

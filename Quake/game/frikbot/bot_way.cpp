@@ -300,7 +300,7 @@ void UnlinkWays (Ent e1, Ent e2)
 }
 
 // frikbot/bot_way.qc:209
-int FindWayPoint (Ent start)
+Ent FindWayPoint (Ent start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::FindWayPoint);
@@ -339,7 +339,7 @@ int FindWayPoint (Ent start)
 		if (dst < 20.0f)
 		{
 			// return best;
-			return best;
+			return Ent (best);
 		}
 		// if(!(t.b_aiflags & AI_IGNORE_TYPES) || self.ishuman)
 		if ((!(float)((int)E(t)->b_aiflags & (int)G->AI_IGNORE_TYPES_)) || self->ishuman)
@@ -364,11 +364,11 @@ int FindWayPoint (Ent start)
 		t = E(t)->_next.ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // frikbot/bot_way.qc:263
-int make_waypoint (glm::vec3 org)
+Ent make_waypoint (glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::make_waypoint);
@@ -416,7 +416,7 @@ int make_waypoint (glm::vec3 org)
 		bi::setmodel (Ent (point), QSTRS(56742, "progs/s_bubble.spr"));
 	}
 	// return point;
-	return point;
+	return Ent (point);
 }
 
 // frikbot/bot_way.qc:302
@@ -614,7 +614,7 @@ void DynamicWaypoint ()
 		}
 		// t = FindWayPoint(self.current_way);
 	}
-	t = qc::FindWayPoint(self->current_way);
+	t = qc::FindWayPoint(self->current_way).ofs ();
 	// if(t)
 	if (t)
 	{
@@ -739,7 +739,7 @@ void DynamicWaypoint ()
 		return;
 	}
 	// t = make_waypoint(self.dyn_dest);
-	t = qc::make_waypoint(self->dyn_dest);
+	t = qc::make_waypoint(self->dyn_dest).ofs ();
 	// if(!self.dyn_flags)
 	if (!QI(self->dyn_flags))
 	{
@@ -830,7 +830,7 @@ void ClearAllWays ()
 }
 
 // frikbot/bot_way.qc:525
-int WaypointForNum (float num)
+Ent WaypointForNum (float num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WaypointForNum);
@@ -839,7 +839,7 @@ int WaypointForNum (float num)
 	if (!QI(num))
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// t = way_head;
 	t = G->way_head.ofs ();
@@ -852,14 +852,14 @@ int WaypointForNum (float num)
 		if (E(t)->count == num)
 		{
 			// return t;
-			return t;
+			return Ent (t);
 		}
 		// t = t._next;
 		t = E(t)->_next.ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // frikbot/bot_way.qc:541
@@ -871,16 +871,16 @@ void FixThisWaypoint ()
 	int t0;
 	// self.enemy.target1 = WaypointForNum(self.enemy.b_pants);
 	t0 = self->enemy.ofs ();
-	Ent (t0).set (&qfields::target1, game::Ent (qc::WaypointForNum(E(self->enemy)->b_pants)));
+	Ent (t0).set (&qfields::target1, qc::WaypointForNum(E(self->enemy)->b_pants));
 	// self.enemy.target2 = WaypointForNum(self.enemy.b_skill);
 	t0 = self->enemy.ofs ();
-	Ent (t0).set (&qfields::target2, game::Ent (qc::WaypointForNum(E(self->enemy)->b_skill)));
+	Ent (t0).set (&qfields::target2, qc::WaypointForNum(E(self->enemy)->b_skill));
 	// self.enemy.target3 = WaypointForNum(self.enemy.b_shirt);
 	t0 = self->enemy.ofs ();
-	Ent (t0).set (&qfields::target3, game::Ent (qc::WaypointForNum(E(self->enemy)->b_shirt)));
+	Ent (t0).set (&qfields::target3, qc::WaypointForNum(E(self->enemy)->b_shirt));
 	// self.enemy.target4 = WaypointForNum(self.enemy.b_frags);
 	t0 = self->enemy.ofs ();
-	Ent (t0).set (&qfields::target4, game::Ent (qc::WaypointForNum(E(self->enemy)->b_frags)));
+	Ent (t0).set (&qfields::target4, qc::WaypointForNum(E(self->enemy)->b_frags));
 	// self.enemy = self.enemy._next;
 	self.set (&qfields::enemy, E(self->enemy)->_next);
 	// self.nextthink = time;
@@ -983,7 +983,7 @@ void delete_waypoint (Ent what)
 }
 
 // frikbot/bot_way.qc:603
-int FindThing (Str s)
+Ent FindThing (Str s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::FindThing);
@@ -1018,11 +1018,11 @@ int FindThing (Str s)
 	}
 	// }
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // frikbot/bot_way.qc:637
-int FindRoute (Ent lastone)
+Ent FindRoute (Ent lastone)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::FindRoute);
@@ -1039,25 +1039,25 @@ int FindRoute (Ent lastone)
 		if ((float)((int)E(E(lastone)->target1)->b_sound & (int)flag) != 0.0f)
 		{
 			// return lastone.target1;
-			return E(lastone)->target1.ofs ();
+			return E(lastone)->target1;
 		}
 		// else if(lastone.target2.b_sound & flag)
 		if ((float)((int)E(E(lastone)->target2)->b_sound & (int)flag) != 0.0f)
 		{
 			// return lastone.target2;
-			return E(lastone)->target2.ofs ();
+			return E(lastone)->target2;
 		}
 		// else if(lastone.target3.b_sound & flag)
 		if ((float)((int)E(E(lastone)->target3)->b_sound & (int)flag) != 0.0f)
 		{
 			// return lastone.target3;
-			return E(lastone)->target3.ofs ();
+			return E(lastone)->target3;
 		}
 		// else if(lastone.target4.b_sound & flag)
 		if ((float)((int)E(E(lastone)->target4)->b_sound & (int)flag) != 0.0f)
 		{
 			// return lastone.target4;
-			return E(lastone)->target4.ofs ();
+			return E(lastone)->target4;
 		}
 		// t = way_head;
 	}
@@ -1091,7 +1091,7 @@ int FindRoute (Ent lastone)
 	}
 	// }
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // frikbot/bot_way.qc:679
@@ -1161,7 +1161,7 @@ void mark_path (Ent this_)
 	// self = this;
 	G->self = this_;
 	// t = FindWayPoint(this.current_way);
-	t = qc::FindWayPoint(E(this_)->current_way);
+	t = qc::FindWayPoint(E(this_)->current_way).ofs ();
 	// self = oself;
 	G->self = Ent (oself);
 	// if(this.classname != "player")
@@ -1433,7 +1433,7 @@ float begin_route ()
 	// ClearRouteTable();
 	qc::ClearRouteTable();
 	// self.last_way = FindWayPoint(self.current_way);
-	self.set (&qfields::last_way, game::Ent (qc::FindWayPoint(self->current_way)));
+	self.set (&qfields::last_way, qc::FindWayPoint(self->current_way));
 	// if(self.last_way != world)
 	if (self->last_way != G->world)
 	{
@@ -1566,7 +1566,7 @@ void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 	// waypoint_mode = WM_LOADED;
 	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	// y = make_waypoint(org);
-	y = qc::make_waypoint(org);
+	y = qc::make_waypoint(org).ofs ();
 	// y.b_aiflags = flargs;
 	Ent (y).set (&qfields::b_aiflags, flargs);
 	// y.b_pants = bit1_x;
@@ -1652,12 +1652,12 @@ void UnlinkWays ()
 void FindWayPoint ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::FindWayPoint (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::FindWayPoint (Ent (I(OFS_PARM0))).ofs ();
 }
 void make_waypoint ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::make_waypoint (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::make_waypoint (QV(OFS_PARM0)).ofs ();
 }
 void DynamicWaypoint ()
 {
@@ -1674,7 +1674,7 @@ void ClearAllWays ()
 void WaypointForNum ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::WaypointForNum (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::WaypointForNum (F(OFS_PARM0)).ofs ();
 }
 void FixThisWaypoint ()
 {
@@ -1697,12 +1697,12 @@ void delete_waypoint ()
 void FindThing ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::FindThing (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::FindThing (Str (I(OFS_PARM0))).ofs ();
 }
 void FindRoute ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::FindRoute (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::FindRoute (Ent (I(OFS_PARM0))).ofs ();
 }
 void ClearRouteTable ()
 {

@@ -76,32 +76,32 @@ void VR_AGS_Log (game::Str s)
 }
 
 // vr_armedgrunt_shot.qc:77
-int VR_AGS_KindName (float kind)
+game::Str VR_AGS_KindName (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGS_KindName);
 	// if(kind == QVR_AGS_PELLET) { return "pellet"; }
 	if (kind == G->cVR_OffHand)
 	{
-		return QSTR(60452, "pellet");
+		return game::Str (QSTR(60452, "pellet"));
 	}
 	// if(kind == QVR_AGS_NAIL) { return "nail"; }
 	if (kind == qk::QVR_AGS_NAIL)
 	{
-		return QSTR(57641, "nail");
+		return game::Str (QSTR(57641, "nail"));
 	}
 	// if(kind == QVR_AGS_LIGHTNING) { return "bolt"; }
 	if (kind == qk::QVR_AGS_LIGHTNING)
 	{
-		return QSTR(71876, "bolt");
+		return game::Str (QSTR(71876, "bolt"));
 	}
 	// if(kind == QVR_AGS_BLAST) { return "blast"; }
 	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QSTR(63823, "blast");
+		return game::Str (QSTR(63823, "blast"));
 	}
 	// return "splash";
-	return QSTR(70627, "splash");
+	return game::Str (QSTR(70627, "splash"));
 }
 
 // vr_armedgrunt_shot.qc:86
@@ -708,7 +708,7 @@ void VR_AGS_Add (Ent p, float amount, glm::vec3 dir, float part, glm::vec3 at, f
 	// VR_AG_DisarmTry(p.owner, by, VR_AG_TRY_MET); // (a shot on its weapon or hand: it turns on you)
 	qc::VR_AG_DisarmTry(E(p)->owner, by, qk::VR_AG_TRY_MET);
 	// string what = sprintf("%s on its %s%s (%s)", VR_AGS_KindName(kind), part == 1 ? "weapon" : "hand",
-	I(OFS_RETURN) = qc::VR_AGS_KindName(kind);
+	I(OFS_RETURN) = qc::VR_AGS_KindName(kind).id ();
 	t1 = F(OFS_RETURN);
 	if (part == 1.0f)
 	{
@@ -882,13 +882,13 @@ void VR_AGS_Stopped (Ent p, glm::vec3 at, float kind)
 		qc::sound(p, G->cVR_OffHand, game::Str (ternary), 1.0f, G->TRUE_);
 	}
 	// VR_AGS_Log(sprintf("%s stopped on its weapon (%s): no damage to it", VR_AGS_KindName(kind), p.netname));
-	I(OFS_RETURN) = qc::VR_AGS_KindName(kind);
+	I(OFS_RETURN) = qc::VR_AGS_KindName(kind).id ();
 	qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71886, "%s stopped on its weapon (%s): no damage to it"), F(OFS_RETURN), E(p)->netname.bits ()).bits ())));
 	// if(vr_dv_on)
 	if (G->vr_dv_on != 0.0f)
 	{
 		// VR_DV_Mark(p, at, VR_DV_BLOCKED, sprintf("%s stopped on its weapon", VR_AGS_KindName(kind)));
-		I(OFS_RETURN) = qc::VR_AGS_KindName(kind);
+		I(OFS_RETURN) = qc::VR_AGS_KindName(kind).id ();
 		bi::sprintf (QSTRS(71887, "%s stopped on its weapon"), F(OFS_RETURN));
 		qc::VR_DV_Mark(p, at, G->AID_LAVA_NAILS_, game::Str (QI(F(OFS_RETURN))));
 	}
@@ -987,7 +987,7 @@ float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 		if ((counts && E(te)->vr_ag) && E(te)->health > 0.0f)
 		{
 			// VR_AGS_Log(sprintf("%s on its body", VR_AGS_KindName(xKind)));
-			I(OFS_RETURN) = qc::VR_AGS_KindName(xKind);
+			I(OFS_RETURN) = qc::VR_AGS_KindName(xKind).id ();
 			qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71888, "%s on its body"), F(OFS_RETURN)).bits ())));
 		}
 		// if(stopped)
@@ -1289,7 +1289,7 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 		G->vr_ags_hits_h = G->vr_ags_hits_h + 1.0f;
 		// string what = sprintf("%s on its %s%s (%s)", VR_AGS_KindName(kind), part == 1 ? "weapon" : "hand", best < 1 ? ", near" : "",
 	}
-	t1 = QF (qc::VR_AGS_KindName(kind));
+	t1 = qc::VR_AGS_KindName(kind).bits ();
 	if (part == 1.0f)
 	{
 		ternary_77526 = QSTR(54574, "weapon");
@@ -1680,7 +1680,7 @@ void VR_AGS_Log ()
 void VR_AGS_KindName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGS_KindName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGS_KindName (F(OFS_PARM0)).id ();
 }
 void VR_AGS_KindWeight ()
 {

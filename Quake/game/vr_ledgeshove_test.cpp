@@ -449,7 +449,7 @@ float LST_Zone (float c)
 }
 
 // vr_ledgeshove_test.qc:45
-int LST_Name (float s)
+Str LST_Name (float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::LST_Name);
@@ -458,7 +458,7 @@ int LST_Name (float s)
 	if (s == 0.0f)
 	{
 		ternary = QSTR(54525, "one hand");
-		return ternary;
+		return Str (ternary);
 	}
 	if (s == 1.0f)
 	{
@@ -469,7 +469,7 @@ int LST_Name (float s)
 		ternary_77501 = QSTR(73533, "two hands, running");
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_ledgeshove_test.qc:49
@@ -575,7 +575,7 @@ void LST_Verdict ()
 		}
 		share = ternary_77504;
 		// LST_Name(s), lst_n[s], share * 100, mean, lst_vlo[s], lst_vhi[s]));
-		I(OFS_RETURN) = qc::LST_Name(s);
+		I(OFS_RETURN) = qc::LST_Name(s).id ();
 		t0 = F(OFS_RETURN);
 		qc::ArrayGet_lst_n(s);
 		t1 = share * 100.0f;
@@ -587,7 +587,7 @@ void LST_Verdict ()
 		// grounded = (grounded && (share >= 0.75));
 		grounded = grounded && (share >= 0.75f);
 		// VR_AGT_Check(sprintf("%s: lip speeds vary (%.0f to %.0f u/s)", LST_Name(s), lst_vlo[s], lst_vhi[s]), lst_vhi[s] - lst_vlo[s] >= 10);
-		I(OFS_RETURN) = qc::LST_Name(s);
+		I(OFS_RETURN) = qc::LST_Name(s).id ();
 		t0 = F(OFS_RETURN);
 		qc::ArrayGet_lst_vlo(s);
 		t1 = F(OFS_RETURN);
@@ -724,7 +724,7 @@ void VR_LST_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 40.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 40.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// setorigin(g, at);
@@ -855,7 +855,7 @@ void VR_LST_Frame ()
 			}
 			G->lst_zone_ok = G->lst_zone_ok + ternary_77521;
 			// VR_AGT_Print(sprintf("%s, %g from the lip: zone %g (edge %.0f on)%s", LST_Name(s), d, vr_kd_ledge_zone,
-			I(OFS_RETURN) = qc::LST_Name(s);
+			I(OFS_RETURN) = qc::LST_Name(s).id ();
 			// vr_kd_ledge_edge, zoneOk ? "" : sprintf(", WANTED %g", want)));
 			t1 = F(OFS_RETURN);
 			if (zoneOk != 0.0f)
@@ -1009,7 +1009,7 @@ void VR_LST_Frame ()
 	else if (G->lst_cell >= 9.0f)
 	{
 		// VR_AGT_Print(sprintf("%s, %g from the lip (too far), %g: %s", LST_Name(strength), d, lst_rep, fell ? "went over" : "stayed up"));
-		I(OFS_RETURN) = qc::LST_Name(strength);
+		I(OFS_RETURN) = qc::LST_Name(strength).id ();
 		t1 = F(OFS_RETURN);
 		if (fell != 0.0f)
 		{
@@ -1104,7 +1104,7 @@ void VR_LST_Frame ()
 			// VR_AGT_Print(sprintf("%s, %g from the lip, %g: %s in %.2f s, on its feet %.0f units, lip speed %.0f u/s", LST_Name(strength), d, lst_rep,
 		}
 		// fell ? "over" : back ? "STAYED (up again)" : lying ? "STAYED (lying on top)" : "STAYED (timed out)", time - lst_t0, lst_grounded, lst_lipv));
-		t1 = QF (qc::LST_Name(strength));
+		t1 = qc::LST_Name(strength).bits ();
 		if (fell != 0.0f)
 		{
 			ternary_77549 = QSTR(73567, "over");
@@ -1224,7 +1224,7 @@ void LST_Zone ()
 void LST_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::LST_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::LST_Name (F(OFS_PARM0)).id ();
 }
 void LST_ShinZ ()
 {

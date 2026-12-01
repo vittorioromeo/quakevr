@@ -348,7 +348,7 @@ void AD_NailPierce (Ent xBody)
 	// self = p;
 	G->self = Ent (p);
 	// entity n = launch_spike(at, dir);
-	n = qc::launch_spike(at, dir);
+	n = qc::launch_spike(at, dir).ofs ();
 	// self = nail;
 	G->self = Ent (nail);
 	// n.classname = nail.classname;

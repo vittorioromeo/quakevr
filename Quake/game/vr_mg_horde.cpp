@@ -1548,7 +1548,7 @@ float MGH_HordeGetMonstersAlive ()
 }
 
 // vr_mg_horde.qc:128
-int MGH_HordeFindTarget ()
+Ent MGH_HordeFindTarget ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_HordeFindTarget);
@@ -1560,7 +1560,7 @@ int MGH_HordeFindTarget ()
 	if (playercount == 0.0f)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// rcount = random() * playercount;
 	rcount = qbi::random() * playercount;
@@ -1583,14 +1583,14 @@ int MGH_HordeFindTarget ()
 		if (rcount <= playercount && !(float)((int)E(e)->flags & (int)G->VR_HANDGUARD_MAIN_))
 		{
 			// return e;
-			return e;
+			return Ent (e);
 		}
 		// e = VR_NextPlayer(e);
 		e = bi::find (Ent (e), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_mg_horde.qc:159
@@ -2092,7 +2092,7 @@ void MGH_PrecacheMonsters ()
 }
 
 // vr_mg_horde.qc:448
-int MGH_SpawnMonster (Str class_, glm::vec3 org, glm::vec3 v0)
+Ent MGH_SpawnMonster (Str class_, glm::vec3 org, glm::vec3 v0)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SpawnMonster);
@@ -2112,7 +2112,7 @@ int MGH_SpawnMonster (Str class_, glm::vec3 org, glm::vec3 v0)
 	{
 		bi::remove (Ent (monster));
 		G->self = Ent (manager);
-		return G->world.ofs ();
+		return G->world;
 	}
 	// monster.classname = VR_WAVE_KINDS[k].classname;
 	qc::ArrayGet_VR_WAVE_KINDS((k * 4.0f) + 1.0f);
@@ -2137,7 +2137,7 @@ int MGH_SpawnMonster (Str class_, glm::vec3 org, glm::vec3 v0)
 	}
 	// self = manager; return monster;
 	G->self = Ent (manager);
-	return monster;
+	return Ent (monster);
 }
 
 // vr_mg_horde.qc:463
@@ -2148,7 +2148,7 @@ void MGH_MonsterStart ()
 	// self.MGH_start();
 	QCALLD(E(G->self)->MGH_start);
 	// self.enemy = MGH_HordeFindTarget();
-	I(OFS_RETURN) = qc::MGH_HordeFindTarget();
+	I(OFS_RETURN) = qc::MGH_HordeFindTarget().ofs ();
 	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// if(self.enemy) { self.think = FoundTarget; self.nextthink = time + 0.1; }
 	if (E(G->self)->enemy)
@@ -3352,7 +3352,7 @@ float MGH_WaveRow (float xArmy, float xCat, float xRoll)
 }
 
 // vr_mg_horde.qc:1204
-int MGH_HordeFindSpawnpoint (float squad_type)
+Ent MGH_HordeFindSpawnpoint (float squad_type)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_HordeFindSpawnpoint);
@@ -3430,7 +3430,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 			// dprint("HordeFindSpawnPoint: FOUND 0 Valid spawns\n");
 			bi::dprint (QSTRS(55693, "HordeFindSpawnPoint: FOUND 0 Valid spawns\n"));
 			// return world; // already on fallback option, oops
-			return G->world.ofs ();
+			return G->world;
 		}
 		// squad_type = MGH_HORDE_SQUAD_TYPE_NORMAL;
 		squad_type = G->cVR_OffHand;
@@ -3485,7 +3485,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 		// dprint("HordeFindSpawnPoint: FOUND 0 Valid spawns after recheck\n");
 		bi::dprint (QSTRS(55694, "HordeFindSpawnPoint: FOUND 0 Valid spawns after recheck\n"));
 		// return world; // already on fallback option, oops
-		return G->world.ofs ();
+		return G->world;
 	}
 	// loopcount = 0;
 	loopcount = 0.0f;
@@ -3531,7 +3531,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 				bi::dprint (bi::ftos (spawnpoint));
 				bi::dprint (QSTRS(53510, "\n"));
 				// return t;
-				return t;
+				return Ent (t);
 			}
 			// t = find(t, classname, squad_class);
 		}
@@ -3557,7 +3557,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_mg_horde.qc:1323
@@ -3636,7 +3636,7 @@ void MGH_SpawnWave2 ()
 		}
 		// t = MGH_HordeFindSpawnpoint(squad_type);
 	}
-	t = qc::MGH_HordeFindSpawnpoint(squad_type);
+	t = qc::MGH_HordeFindSpawnpoint(squad_type).ofs ();
 	// dprint("spawnpoint found was: ");dprint(t.classname);dprint("\n");
 	bi::dprint (QSTRS(55701, "spawnpoint found was: "));
 	bi::dprint (E(t)->classname);
@@ -4829,7 +4829,7 @@ void MGH_PowerupFrame ()
 }
 
 // vr_mg_horde.qc:1906
-int MGH_SelectSpawn ()
+Ent MGH_SelectSpawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SelectSpawn);
@@ -4840,7 +4840,7 @@ int MGH_SelectSpawn ()
 	t0 = qc::MGH_Active();
 	if (!QI(t0))
 	{
-		return G->world.ofs ();
+		return G->world;
 	}
 	// entity spot=find(world,classname,"info_player_coop");
 	spot = bi::find (G->world, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
@@ -4868,14 +4868,14 @@ int MGH_SelectSpawn ()
 		// if(!blocked) return spot;
 		if (!QI(blocked))
 		{
-			return spot;
+			return Ent (spot);
 		}
 		// spot=find(spot,classname,"info_player_coop");
 		spot = bi::find (Ent (spot), fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_mg_horde.qc:1918
@@ -4928,7 +4928,7 @@ void MGH_MarkMonster ()
 }
 
 // vr_mg_horde.qc:1925
-int MGH_NextArena ()
+Str MGH_NextArena ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_NextArena);
@@ -4966,13 +4966,13 @@ int MGH_NextArena ()
 		t0 = bi::fileexists (bi::sprintf (QSTRS(55733, "maps/%s.bsp"), name)) != 0.0f;
 		if (t0)
 		{
-			return name;
+			return Str (name);
 		}
 		i = i + 1.0f;
 		tries = tries + 1.0f;
 	}
 	// return mapname;
-	return G->mapname.id ();
+	return G->mapname;
 }
 } // namespace qc
 
@@ -5002,7 +5002,7 @@ void MGH_HordeGetMonstersAlive ()
 void MGH_HordeFindTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MGH_HordeFindTarget ();
+	I(OFS_RETURN) = qc::MGH_HordeFindTarget ().ofs ();
 }
 void MGH_monster_start_use ()
 {
@@ -5061,7 +5061,7 @@ void MGH_PrecacheMonsters ()
 void MGH_SpawnMonster ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MGH_SpawnMonster (Str (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2));
+	I(OFS_RETURN) = qc::MGH_SpawnMonster (Str (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2)).ofs ();
 }
 void MGH_MonsterStart ()
 {
@@ -5185,7 +5185,7 @@ void MGH_WaveRow ()
 void MGH_HordeFindSpawnpoint ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MGH_HordeFindSpawnpoint (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::MGH_HordeFindSpawnpoint (F(OFS_PARM0)).ofs ();
 }
 void MGH_SpawnWave2 ()
 {
@@ -5337,7 +5337,7 @@ void MGH_PowerupFrame ()
 void MGH_SelectSpawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MGH_SelectSpawn ();
+	I(OFS_RETURN) = qc::MGH_SelectSpawn ().ofs ();
 }
 void MGH_powerup_touch ()
 {
@@ -5354,6 +5354,6 @@ void MGH_MarkMonster ()
 void MGH_NextArena ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MGH_NextArena ();
+	I(OFS_RETURN) = qc::MGH_NextArena ().id ();
 }
 } // namespace qct

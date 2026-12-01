@@ -190,7 +190,7 @@ void cu_trigger_relay_use ()
 		}
 		else
 		{
-			cu_dly = qc::cu_SUB_UseTargets();
+			cu_dly = qc::cu_SUB_UseTargets().ofs ();
 			// if (cu_dly)
 			if (cu_dly)
 			{
@@ -707,7 +707,7 @@ void cu_counter_use ()
 		return;
 	}
 	// self.enemy = cu_SUB_PlayerizeActivator();
-	self.set (&qfields::enemy, game::Ent (qc::cu_SUB_PlayerizeActivator()));
+	self.set (&qfields::enemy, qc::cu_SUB_PlayerizeActivator());
 	// if (self.spawnflags & 4)
 	if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{

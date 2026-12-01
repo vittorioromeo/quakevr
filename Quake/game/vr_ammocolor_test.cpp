@@ -135,32 +135,32 @@ float VR_ACT_Wid (float g_)
 }
 
 // vr_ammocolor_test.qc:60
-int VR_ACT_Name (float g_)
+Str VR_ACT_Name (float g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ACT_Name);
 	// if(g == 1) { return "nailgun"; }
 	if (g_ == 1.0f)
 	{
-		return QSTR(58998, "nailgun");
+		return Str (QSTR(58998, "nailgun"));
 	}
 	// if(g == 2) { return "nail pistol"; }
 	if (g_ == 2.0f)
 	{
-		return QSTR(72223, "nail pistol");
+		return Str (QSTR(72223, "nail pistol"));
 	}
 	// if(g == 3) { return "revolver"; }
 	if (g_ == 3.0f)
 	{
-		return QSTR(58166, "revolver");
+		return Str (QSTR(58166, "revolver"));
 	}
 	// if(g == 4) { return "Widowmaker"; }
 	if (g_ == 4.0f)
 	{
-		return QSTR(70372, "Widowmaker");
+		return Str (QSTR(70372, "Widowmaker"));
 	}
 	// return "shotgun";
-	return QSTR(58864, "shotgun");
+	return Str (QSTR(58864, "shotgun"));
 }
 
 // vr_ammocolor_test.qc:70
@@ -187,7 +187,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 	if (g_ == 4.0f)
 	{
 		// entity inst = VRGetEntWeaponInst(p, xHand);
-		inst = qc::VRGetEntWeaponInst(Ent (p), xHand);
+		inst = qc::VRGetEntWeaponInst(Ent (p), xHand).ofs ();
 		// if(inst != world)
 		if (inst != G->world.ofs ())
 		{
@@ -355,7 +355,7 @@ void VR_ACT_Start ()
 		}
 		G->vr_act_loaded = ternary_77508;
 		// vr_act_prop = CreateThrownWeapon(p, WID_SHOTGUN, 0, WeaponInst_New(vr_act_loaded),
-		I(OFS_RETURN) = qc::WeaponInst_New(G->vr_act_loaded);
+		I(OFS_RETURN) = qc::WeaponInst_New(G->vr_act_loaded).ofs ();
 		// p.origin + '0 0 30', '0 0 0', '0 0 0', '0 0 0', 0, 0, 0);
 		F(54559) = 0.0f;
 		F(54562) = 0.0f;
@@ -378,7 +378,7 @@ void VR_ACT_Start ()
 		// setHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER, WID_FIST); // (the left hip emptied: the last case's gun, a start's axe)
 		qc::setHolsterWeapon(G->AID_LAVA_NAILS_, 0.0f);
 		// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
-		I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f).id ();
 		qc::setHolsterWeaponModel(G->AID_LAVA_NAILS_, Str (QI(F(OFS_RETURN))));
 		// setHolsterWeaponFlags(QVR_HS_LEFT_HIP_HOLSTER, 0);
 		qc::setHolsterWeaponFlags(G->AID_LAVA_NAILS_, 0.0f);
@@ -561,7 +561,7 @@ void VR_AmmoColor_TestFrame ()
 		if (G->vr_act_frames > 90.0f)
 		{
 			// VR_ACT_Name(VR_ACT_Gun(vr_act_case)), seen));
-			I(OFS_RETURN) = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case));
+			I(OFS_RETURN) = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case)).id ();
 			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(75645, "ammocolor: FAIL case %g (%s): timed out, the readout at %g\n"), G->vr_act_case, F(OFS_RETURN), seen).bits ())));
 			// vr_test_fail = vr_test_fail + 1;
 			G->vr_test_fail = G->vr_test_fail + 1.0f;
@@ -575,7 +575,7 @@ void VR_AmmoColor_TestFrame ()
 	ok = state == G->vr_act_expect;
 	// string what = sprintf("case %g: %s, %s, %g of %g loaded", vr_act_case, VR_ACT_Name(VR_ACT_Gun(vr_act_case)),
 	// vr_act_mode == 1 ? "holstered" : vr_act_mode == 2 ? "lying" : vr_act_hand == cVR_OffHand ? "off hand" : "main hand", vr_act_loaded, vr_act_size);
-	t1 = QF (qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case)));
+	t1 = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case)).bits ();
 	if (G->vr_act_mode == 1.0f)
 	{
 		ternary_77511 = QSTR(75647, "holstered");
@@ -661,7 +661,7 @@ void VR_ACT_Wid ()
 void VR_ACT_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ACT_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_ACT_Name (F(OFS_PARM0)).id ();
 }
 void VR_ACT_Give ()
 {

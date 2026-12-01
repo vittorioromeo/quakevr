@@ -477,7 +477,7 @@ void MG3_T_Collect ()
 }
 
 // vr_mg3_test.qc:96
-int MG3_T_Sink (Str tname)
+Ent MG3_T_Sink (Str tname)
 {
 	const FnFrame frame (fnum::MG3_T_Sink);
 	// entity(string tname) MG3_T_Sink = { return MG_T_NewSink(tname); };
@@ -503,7 +503,7 @@ float MG3_T_SinkCount (Str tname)
 }
 
 // vr_mg3_test.qc:98
-int MG3_T_Spawn (Str cls_)
+Ent MG3_T_Spawn (Str cls_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_T_Spawn);
@@ -514,7 +514,7 @@ int MG3_T_Spawn (Str cls_)
 	// setorigin(e, MG3_T_player.origin + '0 0 -4096'); // far below the map: nothing touches it by itself
 	bi::setorigin (Ent (e), E(G->MG3_T_player)->origin + glm::vec3(0.0f, 0.0f, -4096.0f));
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_mg3_test.qc:103
@@ -834,7 +834,7 @@ void MG3_T_Triggers ()
 	// MG3_T_Sink("mg3tt_always");
 	qc::MG3_T_Sink(QSTRS(61670, "mg3tt_always"));
 	// e = MG3_T_Spawn("mg3tt"); e.target = "mg3tt_always"; self = e; trigger_always(); self = os;
-	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt"));
+	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	Ent (e).set (&qfields::target, QSTRS(61670, "mg3tt_always"));
 	G->self = Ent (e);
 	qc::trigger_always();
@@ -844,7 +844,7 @@ void MG3_T_Triggers ()
 	qc::MG3_T_Sink(QSTRS(61674, "mg3tt_multi16"));
 	qc::MG3_T_Sink(QSTRS(61676, "mg3tt_multi64"));
 	// e = MG3_T_Spawn("mg3tt"); e.target = "mg3tt_multi"; self = e; trigger_multitouch(); self = os;
-	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt"));
+	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	Ent (e).set (&qfields::target, QSTRS(61672, "mg3tt_multi"));
 	G->self = Ent (e);
 	qc::trigger_multitouch();
@@ -855,7 +855,7 @@ void MG3_T_Triggers ()
 	// VR_Test_Check(MG3_T_SinkCount("mg3tt_multi") == 1, "multitouch fires once on the first touch");
 	qc::VR_Test_Check(float(qc::MG3_T_SinkCount(QSTRS(61672, "mg3tt_multi")) == 1.0f), QSTRS(61691, "multitouch fires once on the first touch"));
 	// e = MG3_T_Spawn("mg3tt"); e.target = "mg3tt_multi16"; e.spawnflags = 16; self = e; trigger_multitouch(); self = os;
-	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt"));
+	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	Ent (e).set (&qfields::target, QSTRS(61674, "mg3tt_multi16"));
 	Ent (e).set (&qfields::spawnflags, 16.0f);
 	G->self = Ent (e);
@@ -869,7 +869,7 @@ void MG3_T_Triggers ()
 	t4 = QCPP_ADDRESS(p, fld::flags, 348824);
 	QCPP_STOREP(t4, QI(t0));
 	// e = MG3_T_Spawn("mg3tt"); e.target = "mg3tt_multi64"; e.spawnflags = 64 | 16; self = e; trigger_multitouch(); self = os;
-	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt"));
+	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	Ent (e).set (&qfields::target, QSTRS(61676, "mg3tt_multi64"));
 	Ent (e).set (&qfields::spawnflags, 80.0f);
 	G->self = Ent (e);
@@ -879,7 +879,7 @@ void MG3_T_Triggers ()
 	qc::MG3_T_Touch(Ent (e));
 	Ent (p).set (&qfields::flags, pf);
 	// e = MG3_T_Spawn("mg3tt"); e.dmg = 5; self = e; trigger_heal(); self = os;
-	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt"));
+	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	Ent (e).set (&qfields::dmg, 5.0f);
 	G->self = Ent (e);
 	qc::trigger_heal();
@@ -897,7 +897,7 @@ void MG3_T_Triggers ()
 	}
 	qc::VR_Test_Check(float(t0 && QF(t4)), QSTRS(61692, "trigger_heal heals dmg once per wait"));
 	// e = MG3_T_Spawn("trigger_music"); e.targetname = "mg3tt_music"; e.style = (world.sounds == 7) ? 8 : 7; self = e; trigger_music(); self = os;
-	e = qc::MG3_T_Spawn(QSTRS(56905, "trigger_music"));
+	e = qc::MG3_T_Spawn(QSTRS(56905, "trigger_music")).ofs ();
 	Ent (e).set (&qfields::targetname, QSTRS(61693, "mg3tt_music"));
 	if (E(G->world)->sounds == 7.0f)
 	{
@@ -922,7 +922,7 @@ void MG3_T_Triggers ()
 	}
 	qc::VR_Test_Check(float(t0 && QF(t4)), QSTRS(61694, "trigger_music switches to its style"));
 	// e = MG3_T_Spawn("mg3tt"); self = e; trigger_quad(); self = os;
-	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt"));
+	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	G->self = Ent (e);
 	qc::trigger_quad();
 	G->self = Ent (os);
@@ -939,8 +939,8 @@ void MG3_T_Triggers ()
 	// MG3_T_Sink("mg3tt_group");
 	qc::MG3_T_Sink(QSTRS(61696, "mg3tt_group"));
 	// entity d1 = MG3_T_Spawn("mg3tt_door"), d2 = MG3_T_Spawn("mg3tt_door");
-	d1 = qc::MG3_T_Spawn(QSTRS(61697, "mg3tt_door"));
-	d2 = qc::MG3_T_Spawn(QSTRS(61697, "mg3tt_door"));
+	d1 = qc::MG3_T_Spawn(QSTRS(61697, "mg3tt_door")).ofs ();
+	d2 = qc::MG3_T_Spawn(QSTRS(61697, "mg3tt_door")).ofs ();
 	// d1.category = d2.category = "mg3tt_cat"; d1.state = STATE_TOP; d2.state = STATE_BOTTOM;
 	Ent (d2).set (&qfields::category, QSTRS(61698, "mg3tt_cat"));
 	Ent (d1).set (&qfields::category, QSTRS(61698, "mg3tt_cat"));
@@ -950,7 +950,7 @@ void MG3_T_Triggers ()
 	Ent (d1).set (&qfields::goal_state, 0.0f);
 	Ent (d2).set (&qfields::goal_state, 0.0f);
 	// e = MG3_T_Spawn("mg3tt"); e.category = "mg3tt_cat"; e.target = "mg3tt_group"; self = e; trigger_doorgroup_relay(); self = os;
-	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt"));
+	e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 	Ent (e).set (&qfields::category, QSTRS(61698, "mg3tt_cat"));
 	Ent (e).set (&qfields::target, QSTRS(61696, "mg3tt_group"));
 	G->self = Ent (e);
@@ -972,7 +972,7 @@ void MG3_T_Triggers ()
 	// MG3_T_blasts0 = MG3_explosion_blasts;
 	G->MG3_T_blasts0 = G->MG3_explosion_blasts;
 	// e = MG3_T_Spawn("mg3tt_repeater"); e.spawnflags = 4; e.count = 3; e.wait = 0.1; self = e; trigger_explosion_repeater(); self = os;
-	e = qc::MG3_T_Spawn(QSTRS(61678, "mg3tt_repeater"));
+	e = qc::MG3_T_Spawn(QSTRS(61678, "mg3tt_repeater")).ofs ();
 	Ent (e).set (&qfields::spawnflags, 4.0f);
 	Ent (e).set (&qfields::count, 3.0f);
 	Ent (e).set (&qfields::wait, 0.100000001f);
@@ -1011,7 +1011,7 @@ void MG3_T_Triggers ()
 		mt = E(m)->targetname.id ();
 		Ent (m).set (&qfields::targetname, QSTRS(61701, "mg3tt_victim"));
 		// e = MG3_T_Spawn("mg3tt"); e.targetname = "mg3tt_kill"; e.target = "mg3tt_victim"; self = e; trigger_relay_killmonster(); self = os;
-		e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt"));
+		e = qc::MG3_T_Spawn(QSTRS(61690, "mg3tt")).ofs ();
 		Ent (e).set (&qfields::targetname, QSTRS(61702, "mg3tt_kill"));
 		Ent (e).set (&qfields::target, QSTRS(61701, "mg3tt_victim"));
 		G->self = Ent (e);
@@ -1462,7 +1462,7 @@ void MG3_T_Keys ()
 }
 
 // vr_mg3_test.qc:329
-int MG3_T_Take (Ent e)
+Ent MG3_T_Take (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_T_Take);
@@ -1486,7 +1486,7 @@ int MG3_T_Take (Ent e)
 	G->self = Ent (os);
 	G->other = Ent (oo);
 	// return e;
-	return e.ofs ();
+	return e;
 }
 
 // vr_mg3_test.qc:336
@@ -2258,9 +2258,9 @@ void MG3_T_Holster (Ent p, float slot, float wid)
 	const FnFrame frame (fnum::MG3_T_Holster);
 	int wi, m;
 	// entity wi = WeaponInst_Carried(wid, 1, 0);
-	wi = qc::WeaponInst_Carried(wid, 1.0f, 0.0f);
+	wi = qc::WeaponInst_Carried(wid, 1.0f, 0.0f).ofs ();
 	// string m = WeaponIdToModel(wid, 0);
-	m = qc::WeaponIdToModel(wid, 0.0f);
+	m = qc::WeaponIdToModel(wid, 0.0f).id ();
 	// if(slot == 0) { p.holsterweapon0 = wid; p.holsterweaponflags0 = 0; p.holsterweaponinst0 = wi; p.holsterweaponmodel0 = m; }
 	if (slot == 0.0f)
 	{
@@ -2567,93 +2567,93 @@ void MG3_T_RouteReport ()
 }
 
 // vr_mg3_test.qc:591
-int MG3_T_RouteMap (float i)
+Str MG3_T_RouteMap (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_T_RouteMap);
 	// if(i == 1) return "start"; if(i == 2) return "map1"; if(i == 3) return "map2"; if(i == 4) return "map2b";
 	if (i == 1.0f)
 	{
-		return QSTR(54065, "start");
+		return Str (QSTR(54065, "start"));
 	}
 	if (i == 2.0f)
 	{
-		return QSTR(55736, "map1");
+		return Str (QSTR(55736, "map1"));
 	}
 	if (i == 3.0f)
 	{
-		return QSTR(55737, "map2");
+		return Str (QSTR(55737, "map2"));
 	}
 	if (i == 4.0f)
 	{
-		return QSTR(55738, "map2b");
+		return Str (QSTR(55738, "map2b"));
 	}
 	// if(i == 5) return "map3"; if(i == 6) return "map4"; if(i == 7) return "map5"; if(i == 8) return "map6";
 	if (i == 5.0f)
 	{
-		return QSTR(55739, "map3");
+		return Str (QSTR(55739, "map3"));
 	}
 	if (i == 6.0f)
 	{
-		return QSTR(55740, "map4");
+		return Str (QSTR(55740, "map4"));
 	}
 	if (i == 7.0f)
 	{
-		return QSTR(55741, "map5");
+		return Str (QSTR(55741, "map5"));
 	}
 	if (i == 8.0f)
 	{
-		return QSTR(55742, "map6");
+		return Str (QSTR(55742, "map6"));
 	}
 	// if(i == 9) return "map7"; if(i == 10) return "map8"; if(i == 11) return "hub"; if(i == 12) return "secret1";
 	if (i == 9.0f)
 	{
-		return QSTR(55743, "map7");
+		return Str (QSTR(55743, "map7"));
 	}
 	if (i == 10.0f)
 	{
-		return QSTR(55744, "map8");
+		return Str (QSTR(55744, "map8"));
 	}
 	if (i == 11.0f)
 	{
-		return QSTR(56534, "hub");
+		return Str (QSTR(56534, "hub"));
 	}
 	if (i == 12.0f)
 	{
-		return QSTR(55745, "secret1");
+		return Str (QSTR(55745, "secret1"));
 	}
 	// if(i == 13) return "secret2"; if(i == 14) return "secret3"; if(i == 15) return "secret4"; if(i == 16) return "secret5";
 	if (i == 13.0f)
 	{
-		return QSTR(55746, "secret2");
+		return Str (QSTR(55746, "secret2"));
 	}
 	if (i == 14.0f)
 	{
-		return QSTR(55747, "secret3");
+		return Str (QSTR(55747, "secret3"));
 	}
 	if (i == 15.0f)
 	{
-		return QSTR(55748, "secret4");
+		return Str (QSTR(55748, "secret4"));
 	}
 	if (i == 16.0f)
 	{
-		return QSTR(55749, "secret5");
+		return Str (QSTR(55749, "secret5"));
 	}
 	// if(i == 17) return "secret6"; if(i == 18) return "boss"; if(i == 19) return "boss2";
 	if (i == 17.0f)
 	{
-		return QSTR(55750, "secret6");
+		return Str (QSTR(55750, "secret6"));
 	}
 	if (i == 18.0f)
 	{
-		return QSTR(61606, "boss");
+		return Str (QSTR(61606, "boss"));
 	}
 	if (i == 19.0f)
 	{
-		return QSTR(55734, "boss2");
+		return Str (QSTR(55734, "boss2"));
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 // vr_mg3_test.qc:599
@@ -2670,7 +2670,7 @@ void MG3_T_RouteWalk (float m, float nth)
 		return;
 	}
 	// string dest = MG3_T_RouteMap(m);
-	dest = qc::MG3_T_RouteMap(m);
+	dest = qc::MG3_T_RouteMap(m).id ();
 	// entity cl = find(world, classname, "trigger_changelevel");
 	cl_ = bi::find (G->world, fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 	// if(strlen(dest)) {
@@ -3399,7 +3399,7 @@ void MG3_T_Collect ()
 void MG3_T_Sink ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_T_Sink (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::MG3_T_Sink (Str (I(OFS_PARM0))).ofs ();
 }
 void MG3_T_SinkCount ()
 {
@@ -3409,7 +3409,7 @@ void MG3_T_SinkCount ()
 void MG3_T_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_T_Spawn (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::MG3_T_Spawn (Str (I(OFS_PARM0))).ofs ();
 }
 void MG3_T_Touch ()
 {
@@ -3462,7 +3462,7 @@ void MG3_T_Keys ()
 void MG3_T_Take ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_T_Take (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::MG3_T_Take (Ent (I(OFS_PARM0))).ofs ();
 }
 void MG3_T_LavaHurts ()
 {
@@ -3554,7 +3554,7 @@ void MG3_T_RouteReport ()
 void MG3_T_RouteMap ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_T_RouteMap (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::MG3_T_RouteMap (F(OFS_PARM0)).id ();
 }
 void MG3_T_RouteWalk ()
 {

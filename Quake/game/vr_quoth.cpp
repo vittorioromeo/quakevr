@@ -129,7 +129,7 @@ void VR_Quoth_RelayUse ()
 }
 
 // vr_quoth.qc:51
-int VR_Quoth_Relay (Str first, Str second)
+Str VR_Quoth_Relay (Str first, Str second)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_Relay);
@@ -150,7 +150,7 @@ int VR_Quoth_Relay (Str first, Str second)
 	// r.use = VR_Quoth_RelayUse;
 	Ent (r).set (&qfields::use, G->VR_Quoth_RelayUse);
 	// return r.targetname;
-	return E(r)->targetname.id ();
+	return E(r)->targetname;
 }
 
 // vr_quoth.qc:64
@@ -165,10 +165,10 @@ void VR_Quoth_MoreTargets (Ent e)
 	if (QI(QCPP_SNE(E(e)->ad_target4, QSTR(53425, ""))))
 	{
 		// last = VR_Quoth_Relay(e.ad_target3, e.ad_target4);
-		last = qc::VR_Quoth_Relay(E(e)->ad_target3, E(e)->ad_target4);
+		last = qc::VR_Quoth_Relay(E(e)->ad_target3, E(e)->ad_target4).id ();
 	}
 	// e.ad_target2 = VR_Quoth_Relay(e.ad_target2, last);
-	e.set (&qfields::ad_target2, game::Str (qc::VR_Quoth_Relay(E(e)->ad_target2, Str (last))));
+	e.set (&qfields::ad_target2, qc::VR_Quoth_Relay(E(e)->ad_target2, Str (last)));
 	// find(world, targetname, e.ad_target2).killtarget = e.ad_killtarget2;
 	bi::find (G->world, fld::targetname, E(e)->ad_target2);
 	Ent (I(OFS_RETURN)).set (&qfields::killtarget, E(e)->ad_killtarget2);
@@ -815,7 +815,7 @@ void VR_Quoth_RelayUse ()
 void VR_Quoth_Relay ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Quoth_Relay (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::VR_Quoth_Relay (Str (I(OFS_PARM0)), Str (I(OFS_PARM1))).id ();
 }
 void VR_Quoth_MoreTargets ()
 {

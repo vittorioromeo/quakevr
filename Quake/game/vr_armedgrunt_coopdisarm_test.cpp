@@ -69,7 +69,7 @@ float VR_AGCD_Clients ()
 }
 
 // vr_armedgrunt_coopdisarm_test.qc:32
-int VR_AGCD_MapGrunt ()
+Ent VR_AGCD_MapGrunt ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGCD_MapGrunt);
@@ -118,7 +118,7 @@ int VR_AGCD_MapGrunt ()
 	if (!best)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// makevectors(p.angles);
 	bi::makevectors (E(p)->angles);
@@ -138,7 +138,7 @@ int VR_AGCD_MapGrunt ()
 	bi::vectoyaw (E(p)->origin - at);
 	QSETF(best, fld::angles_y, 716649, F(OFS_RETURN));
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_armedgrunt_coopdisarm_test.qc:62
@@ -211,7 +211,7 @@ void VR_AGCD_Frame ()
 		if (t0 != 0.0f)
 		{
 			// vr_agt_grunt = VR_AGCD_MapGrunt();
-			G->vr_agt_grunt = Ent (qc::VR_AGCD_MapGrunt());
+			G->vr_agt_grunt = qc::VR_AGCD_MapGrunt();
 			// vr_agt_grunt.vr_agr, vr_agt_grunt.vr_ag_prop.netname));
 			qc::VR_AGT_Print(game::Str (QI(bi::sprintf (QSTRS(72951, "coopdisarm: the map's %s (replacement %g) with %s"), E(G->vr_agt_grunt)->classname.bits (), E(G->vr_agt_grunt)->vr_agr, E(E(G->vr_agt_grunt)->vr_ag_prop)->netname.bits ()).bits ())));
 			// else
@@ -219,7 +219,7 @@ void VR_AGCD_Frame ()
 		}
 		else
 		{
-			G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 200.0f));
+			G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 200.0f);
 			// vr_agcd_until = time + 0.6;
 		}
 		G->vr_agcd_until = G->time + 0.600000024f;
@@ -418,7 +418,7 @@ void VR_AGCD_Clients ()
 void VR_AGCD_MapGrunt ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGCD_MapGrunt ();
+	I(OFS_RETURN) = qc::VR_AGCD_MapGrunt ().ofs ();
 }
 void VR_AGCD_Gap ()
 {

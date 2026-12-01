@@ -589,7 +589,7 @@ void ad_Wiz_StartFast ()
 	v0 = v0 + (G->v_forward * 14.0f);
 	bi::setorigin (Ent (ad_missile), v0 + (G->v_right * 14.0f));
 	// ad_missile.enemy = ad_SUB_entEnemyTarget();
-	Ent (ad_missile).set (&qfields::enemy, game::Ent (qc::ad_SUB_entEnemyTarget()));
+	Ent (ad_missile).set (&qfields::enemy, qc::ad_SUB_entEnemyTarget());
 	// ad_missile.nextthink = time + 0.8;
 	Ent (ad_missile).set (&qfields::nextthink, G->time + 0.800000012f);
 	// ad_missile.think = ad_Wiz_FastFire;
@@ -609,7 +609,7 @@ void ad_Wiz_StartFast ()
 	v0 = v0 + (G->v_forward * 14.0f);
 	bi::setorigin (Ent (ad_missile), v0 + (G->v_right * -14.0f));
 	// ad_missile.enemy = ad_SUB_entEnemyTarget();
-	Ent (ad_missile).set (&qfields::enemy, game::Ent (qc::ad_SUB_entEnemyTarget()));
+	Ent (ad_missile).set (&qfields::enemy, qc::ad_SUB_entEnemyTarget());
 	// ad_missile.nextthink = time + 0.3;
 	Ent (ad_missile).set (&qfields::nextthink, G->time + 0.300000012f);
 	// ad_missile.think = ad_Wiz_FastFire;

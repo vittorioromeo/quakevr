@@ -263,7 +263,7 @@ void VR_AGR_MaybeBayonet (Ent g_)
 		return;
 	}
 	// vector fits = attachinfo(AD_WeaponModel(p.weapon, p.weaponflags, p.weaponinst), VR_ATT_BAYONET, 0);
-	F(OFS_PARM0) = QF(qc::AD_WeaponModel(E(p)->weapon, E(p)->weaponflags, E(p)->weaponinst));
+	F(OFS_PARM0) = qc::AD_WeaponModel(E(p)->weapon, E(p)->weaponflags, E(p)->weaponinst).bits ();
 	F(OFS_PARM1) = G->TRUE_;
 	F(OFS_PARM2) = 0.0f;
 	QCPP_BUILTIN(686469, 3, 126); // attachinfo
@@ -1636,7 +1636,7 @@ void VR_AGR_Resolve (Ent g_)
 	if (G->vr_ag_dec_up != 0.0f)
 	{
 		// inst = WeaponInst_New(0);
-		inst = qc::WeaponInst_New(0.0f);
+		inst = qc::WeaponInst_New(0.0f).ofs ();
 		// inst.wi_adup = vr_ag_dec_up;
 		Ent (inst).set (&qfields::wi_adup, G->vr_ag_dec_up);
 		// inst.wi_clip = VR_AG_ClipOf(want, inst);
@@ -1757,7 +1757,7 @@ void VR_AGR_PrecacheCode (float code)
 	// VR_ADMelee_Placed(vr_ag_dec_wid, vr_ag_dec_flags);
 	qc::VR_ADMelee_Placed(G->vr_ag_dec_wid, G->vr_ag_dec_flags);
 	// precache_model(AD_WeaponModel(vr_ag_dec_wid, vr_ag_dec_flags, world));
-	bi::precache_model (Str (QI (QF(qc::AD_WeaponModel(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world)))));
+	bi::precache_model (Str (QI (qc::AD_WeaponModel(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world).bits ())));
 	// };
 }
 
@@ -2293,7 +2293,7 @@ void VR_AGR_NativeShot (Ent p)
 				bi::makevectors (E(G->self)->angles);
 			}
 			// entity laser = LaunchLaser(org, ldir);
-			laser = qc::LaunchLaser(org, ldir);
+			laser = qc::LaunchLaser(org, ldir).ofs ();
 			// laser.vr_ag_native = 1;
 			Ent (laser).set (&qfields::vr_ag_native, 1.0f);
 			// MG3_EnforcerAltLaser(org);

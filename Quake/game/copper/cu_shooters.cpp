@@ -114,7 +114,7 @@ void cu_spikeshooter_fire ()
 		// sound (self, cu_CHAN_VOICE, "weapons/grenade.wav", self.volume, cu_ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56878, "weapons/grenade.wav"), self->volume, G->TRUE_);
 		// cu_e = cu_launch_grenade(self.origin, cu_dir * self.speed);
-		cu_e = qc::cu_launch_grenade(self->origin, cu_dir * self->speed);
+		cu_e = qc::cu_launch_grenade(self->origin, cu_dir * self->speed).ofs ();
 		// cu_e.touch = cu_OgreGrenadeTouch;
 		Ent (cu_e).set (&qfields::touch, G->cu_OgreGrenadeTouch);
 		// cu_e.cu_th_die = cu_OgreGrenadeExplode;
@@ -128,14 +128,14 @@ void cu_spikeshooter_fire ()
 		// sound (self, cu_CHAN_VOICE, "weapons/sgun1.wav", self.volume, cu_ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56737, "weapons/sgun1.wav"), self->volume, G->TRUE_);
 		// cu_e = cu_launch_rocket(self.origin, cu_dir * 1000);
-		cu_e = qc::cu_launch_rocket(self->origin, cu_dir * 1000.0f);
+		cu_e = qc::cu_launch_rocket(self->origin, cu_dir * 1000.0f).ofs ();
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "weapons/spike2.wav", self.volume, cu_ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), self->volume, G->TRUE_);
 	// cu_e = cu_launch_nail (self.origin, cu_dir * 500);
-	cu_e = qc::cu_launch_nail(self->origin, cu_dir * 500.0f);
+	cu_e = qc::cu_launch_nail(self->origin, cu_dir * 500.0f).ofs ();
 	// if (self.spawnflags & cu_SF_SHOOT_SUPERSPIKE)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -421,7 +421,7 @@ void cu_trap_lightning_fire ()
 	if (!E(G->self)->enemy)
 	{
 		// self.enemy = cu_findunlockedtarget(self, world);
-		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self, G->world);
+		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self, G->world).ofs ();
 		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// if (!self.enemy)

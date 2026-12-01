@@ -342,7 +342,7 @@ void VR_PDG_Hold (Ent pl)
 		G->vr_pdg_takes = G->vr_pdg_takes + 1.0f;
 		// string name = WeaponNameOf(VRGetEntWeapon(v, vh), VRGetEntWeaponFlags(v, vh));
 		t16 = (E(v)->weapon * (vh != G->cVR_OffHand)) + (E(v)->weapon2 * (vh == G->cVR_OffHand));
-		name = qc::WeaponNameOf(t16, (E(v)->weaponflags * (vh != G->cVR_OffHand)) + (E(v)->weaponflags2 * (vh == G->cVR_OffHand)));
+		name = qc::WeaponNameOf(t16, (E(v)->weaponflags * (vh != G->cVR_OffHand)) + (E(v)->weaponflags2 * (vh == G->cVR_OffHand))).id ();
 		// string why = sprintf("pulled at %.2f m/s", pull);
 		why = bi::sprintf (QSTRS(72009, "pulled at %.2f m/s"), pull).id ();
 		// VR_Player_Disarm(v, vh, pl, h, '0 0 0', 0, why);

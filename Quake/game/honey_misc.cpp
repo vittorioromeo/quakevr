@@ -354,7 +354,7 @@ void ambient_secret_think ()
 }
 
 // honey_misc.qc:146
-int ambient_secret_spawn (glm::vec3 org)
+Ent ambient_secret_spawn (glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_secret_spawn);
@@ -372,7 +372,7 @@ int ambient_secret_spawn (glm::vec3 org)
 	// self = oself;
 	G->self = Ent (oself);
 	// return ambi;
-	return ambi;
+	return Ent (ambi);
 }
 } // namespace qc
 
@@ -442,6 +442,6 @@ void ambient_secret_think ()
 void ambient_secret_spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ambient_secret_spawn (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::ambient_secret_spawn (QV(OFS_PARM0)).ofs ();
 }
 } // namespace qct

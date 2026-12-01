@@ -355,37 +355,37 @@ void VR_QP_GoalUse ()
 }
 
 // vr_quoth_test.qc:142
-int VR_QP_Goal ()
+Str VR_QP_Goal ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_QP_Goal);
 	// if (mapname == "ne_marb") return "keyblockmarb"; // its four waves' counters (wave1..wave4, keyblock)
 	if (QCPP_SEQ(G->mapname, QSTR(76499, "ne_marb")))
 	{
-		return QSTR(76500, "keyblockmarb");
+		return Str (QSTR(76500, "keyblockmarb"));
 	}
 	// if (mapname == "metmon") return "phase4_relay";  // its stages' counters, the final power count
 	if (QCPP_SEQ(G->mapname, QSTR(76501, "metmon")))
 	{
-		return QSTR(76502, "phase4_relay");
+		return Str (QSTR(76502, "phase4_relay"));
 	}
 	// if (mapname == "lpqsp1") return "voreo";         // its point trigger's target; hordes on the way
 	if (QCPP_SEQ(G->mapname, QSTR(76503, "lpqsp1")))
 	{
-		return QSTR(76504, "voreo");
+		return Str (QSTR(76504, "voreo"));
 	}
 	// if (mapname == "kellbase1") return "exitlock";   // the 16 kills that open its exit (the plasma gun's spawner)
 	if (QCPP_SEQ(G->mapname, QSTR(76474, "kellbase1")))
 	{
-		return QSTR(76472, "exitlock");
+		return Str (QSTR(76472, "exitlock"));
 	}
 	// if (mapname == "e1m1quoth") return "ramproom_door";
 	if (QCPP_SEQ(G->mapname, QSTR(76505, "e1m1quoth")))
 	{
-		return QSTR(76506, "ramproom_door");
+		return Str (QSTR(76506, "ramproom_door"));
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 // vr_quoth_test.qc:152
@@ -647,7 +647,7 @@ void VR_QP_Round ()
 		{
 			// VR_Test_Check(vr_qp_goalused > 0, sprintf("%s: its last stage (%s) %s", mapname, VR_QP_Goal(),
 			t0 = QI(G->vr_qp_goalused > 0.0f);
-			I(OFS_RETURN) = qc::VR_QP_Goal();
+			I(OFS_RETURN) = qc::VR_QP_Goal().id ();
 			// vr_qp_goalused ? sprintf("reached in round %g", vr_qp_round - vr_qp_after) : "timed out"));
 			t1 = QI(F(OFS_RETURN));
 			if (G->vr_qp_goalused != 0.0f)
@@ -678,7 +678,7 @@ void VR_QP_Round ()
 				e = bi::find (Ent (e), fld::classname, QSTRS(57223, "trigger_counter")).ofs ();
 			}
 			// for (e = find(world, target, VR_QP_Goal()); e; e = find(e, target, VR_QP_Goal()))
-			I(OFS_RETURN) = qc::VR_QP_Goal();
+			I(OFS_RETURN) = qc::VR_QP_Goal().id ();
 			e = bi::find (G->world, fld::target, Str (QI (F(OFS_RETURN)))).ofs ();
 			for (;;)
 			{
@@ -694,7 +694,7 @@ void VR_QP_Round ()
 				t2 = QI(E(e)->use.num () != I(616));
 				// e.size));
 				bi::bprint (bi::sprintf (QSTRS(76513, "quothplay: source %s %s: solid %g, touch %g, use %g, state %..."), E(e)->classname.bits (), E(e)->targetname.bits (), E(e)->solid, t0, t2, E(e)->ad_estate, E(e)->size));
-				I(OFS_RETURN) = qc::VR_QP_Goal();
+				I(OFS_RETURN) = qc::VR_QP_Goal().id ();
 				e = bi::find (Ent (e), fld::target, Str (QI (F(OFS_RETURN)))).ofs ();
 			}
 		}
@@ -742,7 +742,7 @@ void VR_Quoth_Play (Ent p)
 		// s.classname = "vr_qp_goal";
 		Ent (s).set (&qfields::classname, QSTRS(76517, "vr_qp_goal"));
 		// s.targetname = VR_QP_Goal();
-		Ent (s).set (&qfields::targetname, game::Str (qc::VR_QP_Goal()));
+		Ent (s).set (&qfields::targetname, qc::VR_QP_Goal());
 		// s.use = VR_QP_GoalUse;
 		Ent (s).set (&qfields::use, G->VR_QP_GoalUse);
 	}
@@ -1008,7 +1008,7 @@ void VR_QP_GoalUse ()
 void VR_QP_Goal ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_QP_Goal ();
+	I(OFS_RETURN) = qc::VR_QP_Goal ().id ();
 }
 void VR_QP_Round ()
 {

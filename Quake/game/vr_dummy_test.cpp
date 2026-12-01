@@ -83,7 +83,7 @@ void VR_Dummy_Test (float xTest)
 	int d, ternary_77503;
 	glm::vec3 dir;
 	// entity d = VR_Dummy_Nearest(self);
-	d = qc::VR_Dummy_Nearest(G->self);
+	d = qc::VR_Dummy_Nearest(G->self).ofs ();
 	// if(d == world)
 	if (d == G->world.ofs ())
 	{
@@ -98,7 +98,7 @@ void VR_Dummy_Test (float xTest)
 	if (xTest == 1.0f)
 	{
 		// bprint(sprintf("dummytest: %s (%s) model %s box %v .. %v\n", VR_Dummy_Name(d), d.classname, d.model, d.mins,
-		I(OFS_RETURN) = qc::VR_Dummy_Name(game::Ent (d));
+		I(OFS_RETURN) = qc::VR_Dummy_Name(game::Ent (d)).id ();
 		// d.maxs));
 		bi::bprint (bi::sprintf (QSTRS(61278, "dummytest: %s (%s) model %s box %v .. %v\n"), F(OFS_RETURN), E(d)->classname.bits (), E(d)->model.bits (), E(d)->mins, E(d)->maxs));
 		// bprint(sprintf("dummytest: own health %g, health %g/%g\n", d.vr_dummy_own_health, d.vr_dummy_hp, d.vr_dummy_hpmax));

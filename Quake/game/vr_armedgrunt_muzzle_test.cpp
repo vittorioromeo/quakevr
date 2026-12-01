@@ -334,7 +334,7 @@ void VR_AGMZ_Frame ()
 	}
 	kn = ternary;
 	// string name = sprintf("%s, two %s%s", kn, VR_AGT_Name(wid), vr_agmz_native ? " (its own)" : "");
-	I(OFS_RETURN) = qc::VR_AGT_Name(wid);
+	I(OFS_RETURN) = qc::VR_AGT_Name(wid).id ();
 	t1 = QI(F(OFS_RETURN));
 	if (G->vr_agmz_native != 0.0f)
 	{
@@ -380,7 +380,7 @@ void VR_AGMZ_Frame ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// vr_agt_grunt = VR_AGT_SpawnPair(wid, wid, 300);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_SpawnPair(wid, wid, 300.0f));
+		G->vr_agt_grunt = qc::VR_AGT_SpawnPair(wid, wid, 300.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// if(!g.vr_ag_prop || !g.vr_ag_prop2)

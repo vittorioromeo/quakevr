@@ -122,7 +122,7 @@ glm::vec3 VR_ST_At (float xAhead, float xLeft, float xUp)
 }
 
 // vr_systems_test.qc:63
-int VR_ST_Make (game::Fn xSpawn, Str xClass, glm::vec3 xAt, float xFlags)
+Ent VR_ST_Make (game::Fn xSpawn, Str xClass, glm::vec3 xAt, float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ST_Make);
@@ -144,11 +144,11 @@ int VR_ST_Make (game::Fn xSpawn, Str xClass, glm::vec3 xAt, float xFlags)
 	// self = oself;
 	G->self = Ent (oself);
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_systems_test.qc:77
-int VR_ST_Grunt (glm::vec3 xAt, float xFreeze)
+Ent VR_ST_Grunt (glm::vec3 xAt, float xFreeze)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ST_Grunt);
@@ -188,7 +188,7 @@ int VR_ST_Grunt (glm::vec3 xAt, float xFreeze)
 	// self = oself;
 	G->self = Ent (oself);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_systems_test.qc:101
@@ -244,7 +244,7 @@ void VR_ST_Run ()
 			G->vr_st_a = Ent (I(OFS_RETURN));
 			// vr_st_b = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(160, 31, 0), 0);
 			QSETV(OFS_RETURN, qc::VR_ST_At(160.0f, 31.0f, 0.0f));
-			G->vr_st_b = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f));
+			G->vr_st_b = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f);
 			// VR_Burn_Ignite(vr_st_a, p, vr_st_a.origin, '0 0 1', VR_BURN_TOUCH);
 			qc::VR_Burn_Ignite(G->vr_st_a, Ent (p), E(G->vr_st_a)->origin, glm::vec3(0.0f, 0.0f, 1.0f), G->TRUE_);
 			// VR_ST_Next(1);
@@ -262,7 +262,7 @@ void VR_ST_Run ()
 				bi::dprint (bi::sprintf (QSTRS(58590, "systems_test: 10: the burning grunt lit the crate after %.1f..."), t));
 				// vr_st_c = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(320, 0, 0), 0);
 				QSETV(OFS_RETURN, qc::VR_ST_At(320.0f, 0.0f, 0.0f));
-				G->vr_st_c = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f));
+				G->vr_st_c = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f);
 				// vr_st_d = VR_ST_Grunt(VR_ST_At(320, 31, 0), TRUE);
 				QSETV(OFS_PARM0, qc::VR_ST_At(320.0f, 31.0f, 0.0f));
 				F(OFS_PARM1) = G->TRUE_;
@@ -314,10 +314,10 @@ s268305:
 		{
 			// vr_st_a = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(220, 40, 0), 0);  // 40 from the blast: inside half its radius (70)
 			QSETV(OFS_RETURN, qc::VR_ST_At(220.0f, 40.0f, 0.0f));
-			G->vr_st_a = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f));
+			G->vr_st_a = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f);
 			// vr_st_b = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(220, -110, 0), 0); // 110: past half, inside the radius (140)
 			QSETV(OFS_RETURN, qc::VR_ST_At(220.0f, -110.0f, 0.0f));
-			G->vr_st_b = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f));
+			G->vr_st_b = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f);
 			// vr_st_c = VR_ST_Grunt(VR_ST_At(260, 0, 0), TRUE);
 			QSETV(OFS_PARM0, qc::VR_ST_At(260.0f, 0.0f, 0.0f));
 			F(OFS_PARM1) = G->TRUE_;
@@ -641,7 +641,7 @@ s268305:
 			// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
 			mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 			// vr_st_c = VR_ST_Make(item_rockets, "item_rockets", vr_st_a.origin + '0 0 200', 0);
-			G->vr_st_c = Ent (qc::VR_ST_Make(G->item_rockets, QSTRS(51083, "item_rockets"), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 200.0f), 0.0f));
+			G->vr_st_c = qc::VR_ST_Make(G->item_rockets, QSTRS(51083, "item_rockets"), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 200.0f), 0.0f);
 			// vr_st_n = 0;
 			G->vr_st_n = 0.0f;
 			// VR_ST_Next(3);
@@ -817,9 +817,9 @@ s268305:
 			G->vr_st_b.set (&qfields::vr_hst_last_chance, -1.0f);
 			G->vr_st_a.set (&qfields::vr_hst_last_chance, -1.0f);
 			// vr_st_c = VR_ST_Make(vr_crate, "vr_crate", vr_st_a.origin + '0 0 120', 0); // dropped: no hand, no owner
-			G->vr_st_c = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f));
+			G->vr_st_c = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f);
 			// vr_st_d = VR_ST_Make(vr_crate, "vr_crate", vr_st_b.origin + '0 0 120', 0); // let go of by your hand
-			G->vr_st_d = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), E(G->vr_st_b)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f));
+			G->vr_st_d = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), E(G->vr_st_b)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f);
 			// vr_st_d.carry_letgo = p;
 			G->vr_st_d.set (&qfields::carry_letgo, Ent (p));
 			// vr_st_d.carry_letgo_time = time;
@@ -891,13 +891,13 @@ s268911:
 			G->vr_st_a = Ent (I(OFS_RETURN));
 			// vr_st_b = VR_ST_Make(light_torch_small_walltorch, "light_torch_small_walltorch", VR_ST_At(300, 0, 6), 0);
 			QSETV(OFS_RETURN, qc::VR_ST_At(300.0f, 0.0f, 6.0f));
-			G->vr_st_b = Ent (qc::VR_ST_Make(G->light_torch_small_walltorch, QSTRS(55270, "light_torch_small_walltorch"), QV(OFS_RETURN), 0.0f));
+			G->vr_st_b = qc::VR_ST_Make(G->light_torch_small_walltorch, QSTRS(55270, "light_torch_small_walltorch"), QV(OFS_RETURN), 0.0f);
 			// vr_st_c = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(350, 0, 0), 1);
 			QSETV(OFS_RETURN, qc::VR_ST_At(350.0f, 0.0f, 0.0f));
-			G->vr_st_c = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 1.0f));
+			G->vr_st_c = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 1.0f);
 			// vr_st_d = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(392, 0, 0), 1);
 			QSETV(OFS_RETURN, qc::VR_ST_At(392.0f, 0.0f, 0.0f));
-			G->vr_st_d = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 1.0f));
+			G->vr_st_d = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 1.0f);
 			// VR_ST_Next(1);
 			qc::VR_ST_Next(1.0f);
 			// return;
@@ -1122,12 +1122,12 @@ void VR_ST_At ()
 void VR_ST_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ST_Make (game::Fn (I(OFS_PARM0)), Str (I(OFS_PARM1)), QV(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_ST_Make (game::Fn (I(OFS_PARM0)), Str (I(OFS_PARM1)), QV(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_ST_Grunt ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ST_Grunt (QV(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_ST_Grunt (QV(OFS_PARM0), F(OFS_PARM1)).ofs ();
 }
 void VR_ST_End ()
 {

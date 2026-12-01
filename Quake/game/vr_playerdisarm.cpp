@@ -143,7 +143,7 @@ float VR_PD_On (Ent pl, Ent by)
 }
 
 // vr_playerdisarm.qc:102
-int VR_PD_Holder (Ent pl, float h)
+Ent VR_PD_Holder (Ent pl, float h)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PD_Holder);
@@ -174,13 +174,13 @@ int VR_PD_Holder (Ent pl, float h)
 		{
 			pl.set (&qfields::vr_pd_main, Ent (e));
 			// return e;
-			return e;
+			return Ent (e);
 		}
 		// if(h == cVR_MainHand) { pl.vr_pd_main = e; } else { pl.vr_pd_off = e; }
 		pl.set (&qfields::vr_pd_off, Ent (e));
 	}
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_playerdisarm.qc:118
@@ -290,7 +290,7 @@ void VR_PD_Add (Ent pl, float h, float amount, glm::vec3 dir, Ent by, glm::vec3 
 		return;
 	}
 	// entity st = VR_PD_Holder(pl, h);
-	st = qc::VR_PD_Holder(pl, h);
+	st = qc::VR_PD_Holder(pl, h).ofs ();
 	// st.vr_ags_shooter = by;
 	Ent (st).set (&qfields::vr_ags_shooter, by);
 	// vr_pd_hits = vr_pd_hits + 1;
@@ -539,7 +539,7 @@ void VR_PD_Jolt (Ent pl, float h, float n, glm::vec3 dir, game::Str why)
 		return;
 	}
 	// entity st = VR_PD_Holder(pl, h);
-	st = qc::VR_PD_Holder(pl, h);
+	st = qc::VR_PD_Holder(pl, h).ofs ();
 	// if(st.vr_pd_jolts > 0 && time - st.vr_pd_jolt_t > max(0, cvar_hget(cvarh_vr_player_disarm_window)))
 	t0 = E(st)->vr_pd_jolts > 0.0f;
 	if (QI(t0))
@@ -595,7 +595,7 @@ void VR_PD_ShotAdd (Ent pl, float h, float amount, glm::vec3 dir, glm::vec3 at, 
 		return;
 	}
 	// entity st = VR_PD_Holder(pl, h);
-	st = qc::VR_PD_Holder(pl, h);
+	st = qc::VR_PD_Holder(pl, h).ofs ();
 	// vr_pd_hits = vr_pd_hits + 1;
 	G->vr_pd_hits = G->vr_pd_hits + 1.0f;
 	// if(st.vr_pd_sum <= 0 || time - st.vr_pd_sum_t > cvar_hget(cvarh_vr_agrunt_shotdisarm_window))
@@ -798,7 +798,7 @@ void VR_PD_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float xD
 				}
 				amt = t0 * ternary_77539;
 				// string what = sprintf("%s on your %s (hand %g)", VR_AGS_KindName(xKind), vr_pd_part == 1 ? "weapon" : "hand",
-				t1 = QF (qc::VR_AGS_KindName(xKind));
+				t1 = qc::VR_AGS_KindName(xKind).bits ();
 				if (G->vr_pd_part == 1.0f)
 				{
 					ternary_77541 = QSTR(54574, "weapon");
@@ -1009,7 +1009,7 @@ void VR_PD_Projectiles (Ent pl)
 			if (G->vr_pd_hand >= 0.0f)
 			{
 				// entity st = VR_PD_Holder(pl, vr_pd_hand);
-				st = qc::VR_PD_Holder(pl, G->vr_pd_hand);
+				st = qc::VR_PD_Holder(pl, G->vr_pd_hand).ofs ();
 				// e.vr_ags_by = st; // (counted once)
 				Ent (e).set (&qfields::vr_ags_by, Ent (st));
 				// float dmg = VR_PD_ProjDamage(e, kind);
@@ -1027,7 +1027,7 @@ void VR_PD_Projectiles (Ent pl)
 				}
 				w = ternary_77515;
 				// string what = sprintf("%s on your %s (hand %g)", VR_AGS_KindName(kind), vr_pd_part == 1 ? "weapon" : "hand",
-				I(OFS_RETURN) = qc::VR_AGS_KindName(kind);
+				I(OFS_RETURN) = qc::VR_AGS_KindName(kind).id ();
 				t1 = F(OFS_RETURN);
 				if (G->vr_pd_part == 1.0f)
 				{
@@ -1462,7 +1462,7 @@ void VR_PD_On ()
 void VR_PD_Holder ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_PD_Holder (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_PD_Holder (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 void VR_PD_Meet ()
 {

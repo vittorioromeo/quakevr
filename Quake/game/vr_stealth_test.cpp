@@ -1310,7 +1310,7 @@ void VR_Stealth_TestFrame ()
 			// stt_at = trace_endpos + v_forward * 24;
 			G->stt_at = G->trace_endpos + (G->v_forward * 24.0f);
 			// stt_gib = VR_Crate_TestSpawn(stt_at, 1, 0, FALSE);
-			G->stt_gib = Ent (qc::VR_Crate_TestSpawn(G->stt_at, 1.0f, 0.0f, G->cVR_OffHand));
+			G->stt_gib = qc::VR_Crate_TestSpawn(G->stt_at, 1.0f, 0.0f, G->cVR_OffHand);
 			// stt_v = 9999;
 			G->stt_v = 9999.0f;
 			// VR_STT_Stage(1);

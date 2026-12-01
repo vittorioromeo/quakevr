@@ -773,13 +773,13 @@ void VR_AgArmor_FxTestFrame (float start)
 		// vr_aft_made0 = vr_ar_debris_made;
 		G->vr_aft_made0 = G->vr_ar_debris_made;
 		// vr_aft_a = VR_ART_SpawnKind(p, -60, 0, 120);
-		G->vr_aft_a = Ent (qc::VR_ART_SpawnKind(Ent (p), -60.0f, 0.0f, 120.0f));
+		G->vr_aft_a = qc::VR_ART_SpawnKind(Ent (p), -60.0f, 0.0f, 120.0f);
 		// vr_aft_b = VR_ART_SpawnKind(p, -20, 0, 120);
-		G->vr_aft_b = Ent (qc::VR_ART_SpawnKind(Ent (p), -20.0f, 0.0f, 120.0f));
+		G->vr_aft_b = qc::VR_ART_SpawnKind(Ent (p), -20.0f, 0.0f, 120.0f);
 		// vr_aft_c = VR_ART_SpawnKind(p, 20, 0, 120);
-		G->vr_aft_c = Ent (qc::VR_ART_SpawnKind(Ent (p), 20.0f, 0.0f, 120.0f));
+		G->vr_aft_c = qc::VR_ART_SpawnKind(Ent (p), 20.0f, 0.0f, 120.0f);
 		// vr_aft_d = VR_ART_SpawnKind(p, 60, 0, 120);
-		G->vr_aft_d = Ent (qc::VR_ART_SpawnKind(Ent (p), 60.0f, 0.0f, 120.0f));
+		G->vr_aft_d = qc::VR_ART_SpawnKind(Ent (p), 60.0f, 0.0f, 120.0f);
 		// vr_aft_busy = 1;
 		G->vr_aft_busy = 1.0f;
 		// vr_aft_until = time + 5;

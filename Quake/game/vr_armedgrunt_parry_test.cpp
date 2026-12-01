@@ -150,7 +150,7 @@ float VR_AGPT2_Blow (Ent g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::v
 	// p.weapon = WID_SWORD;
 	Ent (p).set (&qfields::weapon, 13.0f);
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_);
+	b = qc::VR_Blow(G->TRUE_).ofs ();
 	// b.mh_n = 2;
 	Ent (b).set (&qfields::mh_n, 2.0f);
 	// b.mh_pp[0] = c0 - along * 26;
@@ -306,7 +306,7 @@ void VR_AGPar_Test ()
 		// cvar_set("vr_agrunt_dual_pickup", "0");
 		bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), QSTRS(53525, "0"));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(13.0f, 70.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 70.0f);
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// vr_agt_until = time + 0.5;
@@ -373,7 +373,7 @@ void VR_AGPar_Test ()
 		// float d2 = VR_AGPT2_WeaponBlow(g);
 		d2 = qc::VR_AGPT2_WeaponBlow(Ent (g_));
 		// entity lying = VR_AGT_LyingNear(g.origin);
-		lying = qc::VR_AGT_LyingNear(E(g_)->origin);
+		lying = qc::VR_AGT_LyingNear(E(g_)->origin).ofs ();
 		// vr_agpar_n - vr_agpt2_n0, d2, g.vr_ag_prop == world, lying.netname, vr_ag_feedbacks - vr_agpt2_fb0),
 		t6 = G->vr_ag_feedbacks - G->vr_agpt2_fb0;
 		bi::sprintf (QSTRS(73017, "second: parried %g in all, %g damage, disarmed %g, lying %s,..."), G->vr_agpar_n - G->vr_agpt2_n0, d2, float(E(g_)->vr_ag_prop == G->world), E(lying)->netname.bits (), t6);
@@ -397,7 +397,7 @@ void VR_AGPar_Test ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(13.0f, 70.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 70.0f);
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// vr_agt_until = time + 0.5;
@@ -514,7 +514,7 @@ void VR_AGPar_Test ()
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(Ent (g_));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(13.0f, 70.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 70.0f);
 		// if(vr_agt_step == 4)
 		if (G->vr_agt_step == 4.0f)
 		{
@@ -553,7 +553,7 @@ void VR_AGPar_Test ()
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(Ent (g_));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 110);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(13.0f, 110.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 110.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// vector to = p.origin - g.origin;

@@ -1400,7 +1400,7 @@ float VR_MMT_Floor (Ent p, Ent b, Ent m, float xLen)
 	// vr_mline_free = FALSE;
 	G->vr_mline_free = G->cVR_OffHand;
 	// entity old = VR_Corpse_StrikeAlong(p, b.mh_thing, normalize(m2 - m1));
-	old = qc::VR_Corpse_StrikeAlong(p, E(b)->mh_thing, qbi::normalize(m2 - m1));
+	old = qc::VR_Corpse_StrikeAlong(p, E(b)->mh_thing, qbi::normalize(m2 - m1)).ofs ();
 	// bprint(sprintf("meleemulti: floor: the corpse line (as before) at frame 2 finds %s\n", old == world ? "nothing" : old.classname));
 	if (old == G->world.ofs ())
 	{
@@ -1530,7 +1530,7 @@ void VR_Melee_MultiTest (Ent p)
 	// self = p; // (VR_Blow: self's)
 	G->self = p;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_);
+	b = qc::VR_Blow(G->TRUE_).ofs ();
 	// b.mh_thing = thing; // (the mock's hands may be untracked: VR_Melee_Track left none)
 	Ent (b).set (&qfields::mh_thing, thing);
 	// b.mh_free = FALSE;
@@ -2245,7 +2245,7 @@ void VR_B1_Give (float xI)
 	// VRSetEntWeaponFlags(self, cVR_MainHand, vr_b1_flags);
 	qc::VRSetEntWeaponFlags(G->self, G->TRUE_, G->vr_b1_flags);
 	// VRSetEntWeaponInst(self, cVR_MainHand, WeaponInst_New(0));
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	qc::VRSetEntWeaponInst(G->self, G->TRUE_, Ent (QI(F(OFS_RETURN))));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
@@ -2259,7 +2259,7 @@ float VR_B1_DecapShapeNo (float xThing, float xOwn, float xF)
 	const FnFrame frame (fnum::VR_B1_DecapShapeNo);
 	int b, t0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_);
+	b = qc::VR_Blow(G->TRUE_).ofs ();
 	// b.mh_thing = xThing;
 	Ent (b).set (&qfields::mh_thing, xThing);
 	// b.mh_grip = vr_mline_grip;

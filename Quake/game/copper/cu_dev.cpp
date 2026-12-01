@@ -68,7 +68,7 @@ void cu_dev_test ()
 		return;
 	}
 	// entity cu_head = cu_findalltargets(trace_ent);
-	cu_head = qc::cu_findalltargets(G->trace_ent);
+	cu_head = qc::cu_findalltargets(G->trace_ent).ofs ();
 	// while(cu_head)
 	for (;;)
 	{
@@ -386,7 +386,7 @@ void cu_dev_trigger ()
 	for (;;)
 	{
 		frame.loop ();
-		cu_t = qc::cu_SUB_UseNextTarget(Ent (cu_t), self->netname);
+		cu_t = qc::cu_SUB_UseNextTarget(Ent (cu_t), self->netname).ofs ();
 		// cu_activator = self;
 		G->cu_activator = G->self;
 		// if (!cu_t) break;
@@ -614,7 +614,7 @@ void cu_dev_add_meatball ()
 	// entity cu_meatball = spawn();
 	cu_meatball = bi::spawn ().ofs ();
 	// entity cu_spot = cu_SelectSpawnPoint();
-	cu_spot = qc::cu_SelectSpawnPoint();
+	cu_spot = qc::cu_SelectSpawnPoint().ofs ();
 	// cu_meatball.classname = "meatball";
 	Ent (cu_meatball).set (&qfields::classname, QSTRS(75861, "meatball"));
 	// setmodel(cu_meatball, "progs/player.mdl");

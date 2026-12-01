@@ -1505,7 +1505,7 @@ void ad_func_laser ()
 			game::self ().set (&qfields::lip, G->VR_ATT_DAGGER_);
 			// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.lip);
 		}
-		I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, E(G->self)->lip);
+		I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, E(G->self)->lip).ofs ();
 		game::self ().set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;

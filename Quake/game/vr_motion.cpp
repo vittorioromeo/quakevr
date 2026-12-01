@@ -62,22 +62,22 @@ void VR_Anim_Event (Ent xPlayer, Str xKind, float xHand, Str xDetail)
 }
 
 // vr_motion.qc:45
-int VR_Motion_HandSub (float xHand)
+Str VR_Motion_HandSub (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Motion_HandSub);
 	// if(xHand == cVR_MainHand) return "main";
 	if (xHand == G->TRUE_)
 	{
-		return QSTR(53500, "main");
+		return Str (QSTR(53500, "main"));
 	}
 	// if(xHand == cVR_OffHand) return "off";
 	if (xHand == G->cVR_OffHand)
 	{
-		return QSTR(53501, "off");
+		return Str (QSTR(53501, "off"));
 	}
 	// return "both";
-	return QSTR(60186, "both");
+	return Str (QSTR(60186, "both"));
 }
 
 // vr_motion.qc:54
@@ -106,7 +106,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		{
 			ternary = QSTR(54549, "bash");
 		}
-		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand);
+		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand).id ();
 		// hit_pos, xTarg, "");
 		qc::VR_Motion_Event(Str (ternary), Str (QI(F(OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTRS(53425, ""));
 		// return;
@@ -116,7 +116,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	if (G->hit_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// VR_Motion_Event("shove", VR_Motion_HandSub(hit_hand), hit_hand, xDamage, hit_pos, xTarg, "");
-		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand);
+		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand).id ();
 		qc::VR_Motion_Event(QSTRS(54550, "shove"), Str (QI(F(OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTRS(53425, ""));
 		// return;
 		return;
@@ -159,11 +159,11 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		// self = xAttacker;
 		G->self = xAttacker;
 		// entity b = VR_Blow(hand);
-		b = qc::VR_Blow(hand);
+		b = qc::VR_Blow(hand).ofs ();
 		// self = oldSelf;
 		G->self = Ent (oldSelf);
 		// sub = VR_Melee_Category(b.mh_kind, b.mh_thing);
-		sub = qc::VR_Melee_Category(E(b)->mh_kind, E(b)->mh_thing);
+		sub = qc::VR_Melee_Category(E(b)->mh_kind, E(b)->mh_thing).id ();
 		// point = b.mh_part;
 		point = E(b)->mh_part.id ();
 		// if(at == '0 0 0')
@@ -220,7 +220,7 @@ void VR_Motion_Sample (Ent xTarget)
 		frame.loop ();
 		if (!(hand < 2.0f)) break;
 		// entity pb = VR_Blow(hand);
-		pb = qc::VR_Blow(hand);
+		pb = qc::VR_Blow(hand).ofs ();
 		// VR_Melee_LayoutOf(pb);
 		qc::VR_Melee_LayoutOf(Ent (pb));
 		// if(pb.mh_thing == VR_MTHING_SWORD)
@@ -384,9 +384,9 @@ void VR_Motion_Sample (Ent xTarget)
 	// motionvalue("parry", parry);
 	bi::motionvalue (QSTRS(53815, "parry"), parry);
 	// entity bm = VR_Blow(cVR_MainHand);
-	bm = qc::VR_Blow(G->TRUE_);
+	bm = qc::VR_Blow(G->TRUE_).ofs ();
 	// entity bo = VR_Blow(cVR_OffHand);
-	bo = qc::VR_Blow(G->cVR_OffHand);
+	bo = qc::VR_Blow(G->cVR_OffHand).ofs ();
 	// vector guard = '-1 -1 0';
 	guard = glm::vec3(-1.0f, -1.0f, 0.0f);
 	// if(bm.mh_stance == 1)
@@ -492,7 +492,7 @@ void VR_Anim_Event ()
 void VR_Motion_HandSub ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Motion_HandSub (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Motion_HandSub (F(OFS_PARM0)).id ();
 }
 void VR_Motion_Hit ()
 {

@@ -344,7 +344,7 @@ float VR_GrenShot_BlowSetsOff (float damage)
 		return 0.0f;
 	}
 	// entity b = VR_Blow(hand);
-	b = qc::VR_Blow(hand);
+	b = qc::VR_Blow(hand).ofs ();
 	// float heavy = ((b.mh_thing == VR_MTHING_SWORD || b.mh_thing == VR_MTHING_AXE || b.mh_thing == VR_MTHING_CLUB ||
 	t0 = E(b)->mh_thing == G->TRUE_;
 	if (!QI(t0))
@@ -404,7 +404,7 @@ void VR_GrenShot_Knock (Ent g_)
 	if ((hand == G->TRUE_) || t2)
 	{
 		// entity b = VR_Blow(hand);
-		b = qc::VR_Blow(hand);
+		b = qc::VR_Blow(hand).ofs ();
 		// v = b.mh_vfar;
 		v = E(b)->mh_vfar;
 		// if(b.mh_kind == VR_MKIND_POMMEL || b.mh_kind == VR_MKIND_PUNCH)
@@ -1547,7 +1547,7 @@ float VR_Grenade_HandTouch (Ent xPlayer, float xHand)
 	// self = xPlayer;
 	G->self = xPlayer;
 	// if(VR_Grenade_HandCatches(xHand, VR_Blow(xHand)))
-	I(OFS_RETURN) = qc::VR_Blow(xHand);
+	I(OFS_RETURN) = qc::VR_Blow(xHand).ofs ();
 	t0 = qc::VR_Grenade_HandCatches(xHand, Ent (QI(F(OFS_RETURN)))) != 0.0f;
 	if (QI(t0))
 	{
@@ -1982,7 +1982,7 @@ void VR_HandGrenade_AmmoChanged (Ent p)
 }
 
 // vr_grenade.qc:1074
-int VR_HandGrenade_Model (float xProx, float xMulti)
+Str VR_HandGrenade_Model (float xProx, float xMulti)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrenade_Model);
@@ -1991,7 +1991,7 @@ int VR_HandGrenade_Model (float xProx, float xMulti)
 	if (xProx != 0.0f)
 	{
 		ternary = G->VR_RELOAD_PROX_;
-		return ternary;
+		return Str (ternary);
 	}
 	if (xMulti != 0.0f)
 	{
@@ -2002,7 +2002,7 @@ int VR_HandGrenade_Model (float xProx, float xMulti)
 		ternary_77502 = G->VR_RELOAD_GRENADE_;
 	}
 	ternary = ternary_77502;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_grenade.qc:1081
@@ -2109,7 +2109,7 @@ void VR_HandGrenade_Arm (Ent g_, float xHand, Str xHow)
 }
 
 // vr_grenade.qc:1135
-int VR_HandGrenade_Make (Ent p, float xFront, float xAid, glm::vec3 xOrg, glm::vec3 xAngles)
+Ent VR_HandGrenade_Make (Ent p, float xFront, float xAid, glm::vec3 xOrg, glm::vec3 xAngles)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrenade_Make);
@@ -2131,7 +2131,7 @@ int VR_HandGrenade_Make (Ent p, float xFront, float xAid, glm::vec3 xOrg, glm::v
 	// g.solid = SOLID_BBOX;
 	Ent (g_).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setmodel(g, VR_HandGrenade_Model(prox, multi));
-	bi::setmodel (Ent (g_), Str (QI (QF (qc::VR_HandGrenade_Model(prox, multi)))));
+	bi::setmodel (Ent (g_), Str (QI (qc::VR_HandGrenade_Model(prox, multi).bits ())));
 	// setsize(g, '0 0 0', '0 0 0');
 	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(g, xOrg);
@@ -2213,7 +2213,7 @@ int VR_HandGrenade_Make (Ent p, float xFront, float xAid, glm::vec3 xOrg, glm::v
 	// VR_GrenShot_Make(g);
 	qc::VR_GrenShot_Make(Ent (g_));
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_grenade.qc:1183
@@ -2410,7 +2410,7 @@ void VR_HandGrenade_Take (float xHand)
 	p = G->self.ofs ();
 	// entity g = VR_HandGrenade_Make(p, front, aid, VRGetEntHandPos(p, xHand), VRGetEntHandRot(p, xHand));
 	v4 = (E(p)->handpos * float(xHand != G->cVR_OffHand)) + (E(p)->offhandpos * float(xHand == G->cVR_OffHand));
-	g_ = qc::VR_HandGrenade_Make(Ent (p), front, aid, v4, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
+	g_ = qc::VR_HandGrenade_Make(Ent (p), front, aid, v4, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand))).ofs ();
 	// VR_AmmoUtil_DelAmmoCountByAmmoId(p, aid, 1);
 	qc::VR_AmmoUtil_DelAmmoCountByAmmoId(Ent (p), aid, 1.0f);
 	// VR_HandGrenade_AmmoChanged(p);
@@ -2590,7 +2590,7 @@ void VR_HandGrenade_LevelEnd ()
 		}
 		hand = ternary;
 		// entity g = VR_Carry_Held(self, hand);
-		g_ = qc::VR_Carry_Held(G->self, hand);
+		g_ = qc::VR_Carry_Held(G->self, hand).ofs ();
 		// if(g != world && VR_HandGrenade_Unarmed(g) && VR_HandGrenade_Ammo(self, g) < VR_HandGrenade_MaxAmmo(self, g))
 		t0 = g_ != G->world.ofs () && qc::VR_HandGrenade_Unarmed(Ent (g_));
 		if (QI(t0))
@@ -2758,7 +2758,7 @@ void VR_HandGrenade_HandFrame (float xHand)
 	if (!QI(was))
 	{
 		// entity held = VR_Carry_Held(self, xHand);
-		held = qc::VR_Carry_Held(G->self, xHand);
+		held = qc::VR_Carry_Held(G->self, xHand).ofs ();
 		// if(emptyHand && (self.ammo_rockets >= 1 || self.ammo_multi_rockets >= 1))
 		t0 = emptyHand != 0.0f;
 		if (QI(t0))
@@ -3291,7 +3291,7 @@ void VR_HandGrenade_AmmoChanged ()
 void VR_HandGrenade_Model ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_HandGrenade_Model (F(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_HandGrenade_Model (F(OFS_PARM0), F(OFS_PARM1)).id ();
 }
 void VR_HandGrenade_Look ()
 {
@@ -3314,7 +3314,7 @@ void VR_HandGrenade_Arm ()
 void VR_HandGrenade_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_HandGrenade_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4));
+	I(OFS_RETURN) = qc::VR_HandGrenade_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4)).ofs ();
 }
 void VR_HandGrenade_Mine ()
 {

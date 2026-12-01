@@ -153,7 +153,7 @@ void ad_func_door_trigger_touch ()
 }
 
 // ad/ad_func_doors.qc:96
-int ad_func_door_spawn_field (glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
+Ent ad_func_door_spawn_field (glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_spawn_field);
@@ -181,7 +181,7 @@ int ad_func_door_spawn_field (glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
 	// setsize (ad_trigger, ad_t1 + self.ad_bbmins, ad_t2 + self.ad_bbmaxs);
 	bi::setsize (Ent (ad_trigger), ad_t1 + self->ad_bbmins, ad_t2 + self->ad_bbmaxs);
 	// return (ad_trigger);
-	return ad_trigger;
+	return Ent (ad_trigger);
 }
 
 // ad/ad_func_doors.qc:120
@@ -323,7 +323,7 @@ void ad_func_door_link ()
 			if (!((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)) continue;
 			// self.owner.ad_trigger_field = ad_func_door_spawn_field(ad_cmins, ad_cmaxs);
 			t0 = E(G->self)->owner.ofs ();
-			I(OFS_RETURN) = qc::ad_func_door_spawn_field(ad_cmins, ad_cmaxs);
+			I(OFS_RETURN) = qc::ad_func_door_spawn_field(ad_cmins, ad_cmaxs).ofs ();
 			t7 = QCPP_ADDRESS(t0, fld::ad_trigger_field, 520527);
 			QCPP_STOREP(t7, I(OFS_RETURN));
 			// else {
@@ -1791,7 +1791,7 @@ void ad_func_door_trigger_touch ()
 void ad_func_door_spawn_field ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_func_door_spawn_field (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::ad_func_door_spawn_field (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void ad_func_door_angletarget ()
 {

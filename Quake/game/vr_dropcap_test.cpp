@@ -330,28 +330,28 @@ void VR_DropCapTest_Frame ()
 	// vector ahead = p.origin + v_forward * 100;
 	ahead = E(p)->origin + (G->v_forward * 100.0f);
 	// vr_dct_other1 = CreateThrownWeapon(p, WID_SHOTGUN, 0, WeaponInst_New(0), ahead + v_right * 30, '0 0 0', '0 0 0',
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
 	G->vr_dct_other1 = Ent (QCALLI(qc::CreateThrownWeapon, p, 4.0f, 0.0f, F(OFS_RETURN), ahead + (G->v_right * 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_other2 = CreateThrownWeapon(p, WID_NAILGUN, 0, WeaponInst_New(0), ahead, '0 0 0', '0 0 0', '0 0 0', FALSE,
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	// FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
 	G->vr_dct_other2 = Ent (QCALLI(qc::CreateThrownWeapon, p, 6.0f, 0.0f, F(OFS_RETURN), ahead, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_other3 = CreateThrownWeapon(p, WID_LASER_CANNON, 0, WeaponInst_New(0), ahead - v_right * 30, '0 0 0', '0 0 0',
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
 	G->vr_dct_other3 = Ent (QCALLI(qc::CreateThrownWeapon, p, 12.0f, 0.0f, F(OFS_RETURN), ahead - (G->v_right * 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_flyer = CreateThrownWeapon(p, WID_CHAINSAW, 0, WeaponInst_New(50), ahead + '0 0 40', '0 0 0', '0 0 900',
-	I(OFS_RETURN) = qc::WeaponInst_New(50.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(50.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;

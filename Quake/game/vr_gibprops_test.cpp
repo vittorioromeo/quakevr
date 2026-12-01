@@ -40,7 +40,7 @@ namespace qc
 {
 
 // vr_gibprops_test.qc:23
-int VR_GPT_Nearest (float xLive)
+Ent VR_GPT_Nearest (float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GPT_Nearest);
@@ -126,7 +126,7 @@ int VR_GPT_Nearest (float xLive)
 		bi::bprint (bi::sprintf (QSTRS(71072, "gibprops: no %s monster\n"), ternary_77505));
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_gibprops_test.qc:48
@@ -300,7 +300,7 @@ void VR_GibProps_TestFrame ()
 	if ((request == 1.0f) || t1)
 	{
 		// m = VR_GPT_Nearest(TRUE);
-		m = qc::VR_GPT_Nearest(G->TRUE_);
+		m = qc::VR_GPT_Nearest(G->TRUE_).ofs ();
 		// if(m != world)
 		if (!(m != G->world.ofs ())) goto s643726;
 		// vr_gpt_class = m.classname;
@@ -348,7 +348,7 @@ void VR_GibProps_TestFrame ()
 	if (request == 3.0f)
 	{
 		// m = VR_GPT_Nearest(FALSE);
-		m = qc::VR_GPT_Nearest(G->cVR_OffHand);
+		m = qc::VR_GPT_Nearest(G->cVR_OffHand).ofs ();
 		// if(m != world)
 		if (!(m != G->world.ofs ())) goto s643726;
 		// vr_gpt_class = m.classname;
@@ -504,7 +504,7 @@ void VR_GibProps_TestFrame ()
 			ternary_77515 = QSTR(53514, "let go");
 		}
 		t0 = E(h)->carry_player.ofs () == p;
-		t1 = qc::VR_Carry_Held(Ent (p), G->TRUE_) == h;
+		t1 = qc::VR_Carry_Held(Ent (p), G->TRUE_).ofs () == h;
 		t2 = held != -1.0f;
 		// physicsdamp(h, '0 0 0', 1, 1, 0, '0 0 0')));
 		bi::physicsdamp (Ent (h), glm::vec3(0.0f, 0.0f, 0.0f), 1.0f, 1.0f, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -568,7 +568,7 @@ namespace qct
 void VR_GPT_Nearest ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_GPT_Nearest (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_GPT_Nearest (F(OFS_PARM0)).ofs ();
 }
 void VR_GPT_Count ()
 {

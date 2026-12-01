@@ -398,7 +398,7 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		v0 = (vec * 0.899999976f) + (G->v_right * offs);
 		vec2 = qbi::normalize(v0 + (G->v_up * offs2));
 		// entity m = launch_spike(self.origin, vec2);
-		m = qc::launch_spike(self->origin, vec2);
+		m = qc::launch_spike(self->origin, vec2).ofs ();
 		// m.velocity = vec2 * (600 - (5 * t + random() * 50));
 		t0 = 5.0f * t;
 		t1 = qbi::random() * 50.0f;

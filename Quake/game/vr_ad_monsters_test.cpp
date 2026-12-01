@@ -144,7 +144,7 @@ void AD_MT_Report ()
 }
 
 // vr_ad_monsters_test.qc:49
-int AD_MT_Find ()
+Ent AD_MT_Find ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MT_Find);
@@ -194,7 +194,7 @@ int AD_MT_Find ()
 		bi::dprint (QSTRS(70892, "admtest: no AD monster\n"));
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_ad_monsters_test.qc:69
@@ -206,7 +206,7 @@ void AD_MT_Nearest ()
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity m = AD_MT_Find();
-	m = qc::AD_MT_Find();
+	m = qc::AD_MT_Find().ofs ();
 	// if(m == world)
 	if (m == G->world.ofs ())
 	{
@@ -218,7 +218,7 @@ void AD_MT_Nearest ()
 	// dprint(sprintf("admtest: near %s model %s mon %g head %g", m.classname, m.model, m.vr_ad_mon, head));
 	bi::dprint (bi::sprintf (QSTRS(70893, "admtest: near %s model %s mon %g head %g"), E(m)->classname.bits (), E(m)->model.bits (), E(m)->vr_ad_mon, head));
 	// dprint(sprintf(" (%g %g %g left %g) headmdl %s", m.vr_ad_headf, m.vr_ad_headu, m.vr_ad_headr, m.vr_ad_headl, VR_Decap_HeadModel(m)));
-	I(OFS_RETURN) = qc::VR_Decap_HeadModel(Ent (m));
+	I(OFS_RETURN) = qc::VR_Decap_HeadModel(Ent (m)).id ();
 	bi::dprint (bi::sprintf (QSTRS(70894, " (%g %g %g left %g) headmdl %s"), E(m)->vr_ad_headf, E(m)->vr_ad_headu, E(m)->vr_ad_headr, E(m)->vr_ad_headl, F(OFS_RETURN)));
 	// dprint(sprintf(" corpse %g kd %g rig %g\n", m.vr_ad_corpseh != 0, m.vr_kd_chance_h != 0, canragdoll(m)));
 	t0 = E(m)->vr_ad_corpseh != 0.0f;
@@ -279,7 +279,7 @@ void AD_MonstersTestFrame ()
 		// entity p = VR_Player();
 		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// entity m = AD_MT_Find();
-		m = qc::AD_MT_Find();
+		m = qc::AD_MT_Find().ofs ();
 		// if(m != world)
 		if (!(m != G->world.ofs ())) goto s639267;
 		// entity oldSelf = self;
@@ -382,7 +382,7 @@ void AD_MT_Report ()
 void AD_MT_Find ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::AD_MT_Find ();
+	I(OFS_RETURN) = qc::AD_MT_Find ().ofs ();
 }
 void AD_MT_Nearest ()
 {

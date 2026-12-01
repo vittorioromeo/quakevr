@@ -47,22 +47,22 @@ namespace qc
 {
 
 // vr_attrs.qc:19
-int VR_Attr_Name (float bit)
+game::Str VR_Attr_Name (float bit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attr_Name);
 	// if(bit == VR_ATTR_INFECTED) { return "infected"; }
 	if (bit == G->TRUE_)
 	{
-		return QSTR(71476, "infected");
+		return game::Str (QSTR(71476, "infected"));
 	}
 	// if(bit == VR_ATTR_ELITE) { return "elite"; }
 	if (bit == G->VR_ATT_DAGGER_)
 	{
-		return QSTR(61605, "elite");
+		return game::Str (QSTR(61605, "elite"));
 	}
 	// return "";
-	return QSTR(53425, "");
+	return game::Str (QSTR(53425, ""));
 }
 
 // vr_attrs.qc:27
@@ -482,7 +482,7 @@ float VR_Attr_UiCount ()
 }
 
 // vr_attrs.qc:196
-int VR_Attr_UiName (float i)
+game::Str VR_Attr_UiName (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attr_UiName);
@@ -556,7 +556,7 @@ void VR_Attr_Cmd (float bit, float on, Ent m)
 		ternary = QSTR(71481, "no longer");
 		// VR_Attr_Name(bit), VR_Attrs(m), m.vr_hum_look, m.health));
 	}
-	t0 = QF (qc::VR_Attr_Name(bit));
+	t0 = qc::VR_Attr_Name(bit).bits ();
 	F(OFS_RETURN) = qc::VR_Attrs(m);
 	bi::bprint (bi::sprintf (QSTRS(71479, "vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n"), E(m)->classname.bits (), ternary, t0, F(OFS_RETURN), E(m)->vr_hum_look, E(m)->health));
 	// };
@@ -569,7 +569,7 @@ namespace qct
 void VR_Attr_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Attr_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Attr_Name (F(OFS_PARM0)).id ();
 }
 void VR_Attr_StatOf ()
 {
@@ -634,7 +634,7 @@ void VR_Attr_UiCount ()
 void VR_Attr_UiName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Attr_UiName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Attr_UiName (F(OFS_PARM0)).id ();
 }
 void VR_Attr_Cmd ()
 {

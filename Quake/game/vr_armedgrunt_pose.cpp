@@ -924,7 +924,7 @@ void VR_AGP_BayonetStab (float xHand)
 		}
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "knight/sword2.wav", TRUE), 1.0, ATTN_NORM);
 		t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(54237, "knight/sword2.wav"), G->TRUE_);
+		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(54237, "knight/sword2.wav"), G->TRUE_).id ();
 		qc::VR_SoundVaried(G->self, t4, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// return;
 		return;
@@ -4658,7 +4658,7 @@ void VR_AGK_TargetDie ()
 }
 
 // vr_armedgrunt_pose.qc:2086
-int VR_AGK_LiveTarget ()
+Ent VR_AGK_LiveTarget ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_LiveTarget);
@@ -4689,7 +4689,7 @@ int VR_AGK_LiveTarget ()
 	// vr_agk_ltgt.health = 100000;
 	G->vr_agk_ltgt.set (&qfields::health, 100000.0f);
 	// return vr_agk_ltgt;
-	return G->vr_agk_ltgt.ofs ();
+	return G->vr_agk_ltgt;
 }
 
 // vr_armedgrunt_pose.qc:2106
@@ -4762,7 +4762,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 	// g.vr_agk_live_t = time;
 	g_.set (&qfields::vr_agk_live_t, G->time);
 	// entity tg = VR_AGK_LiveTarget();
-	tg = qc::VR_AGK_LiveTarget();
+	tg = qc::VR_AGK_LiveTarget().ofs ();
 	// if(!g.vr_agk_live || g.vr_agk_live_n != vr_agk_hplay)
 	t0 = !E(g_)->vr_agk_live;
 	if (!QI(t0))
@@ -8011,7 +8011,7 @@ void VR_AGK_TargetDie ()
 void VR_AGK_LiveTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGK_LiveTarget ();
+	I(OFS_RETURN) = qc::VR_AGK_LiveTarget ().ofs ();
 }
 void VR_AGK_LiveEnd ()
 {

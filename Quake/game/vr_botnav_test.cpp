@@ -392,13 +392,13 @@ void VR_BN_Items ()
 			return;
 		}
 		// entity w0 = make_waypoint(vr_bn_start);
-		w0 = qc::make_waypoint(G->vr_bn_start);
+		w0 = qc::make_waypoint(G->vr_bn_start).ofs ();
 		// entity w1 = make_waypoint(vr_bn_start + vr_bn_fwd * (d / 3));
-		w1 = qc::make_waypoint(G->vr_bn_start + (G->vr_bn_fwd * (d / 3.0f)));
+		w1 = qc::make_waypoint(G->vr_bn_start + (G->vr_bn_fwd * (d / 3.0f))).ofs ();
 		// entity w2 = make_waypoint(vr_bn_start + vr_bn_fwd * (d * 2 / 3));
-		w2 = qc::make_waypoint(G->vr_bn_start + (G->vr_bn_fwd * ((d * 2.0f) / 3.0f)));
+		w2 = qc::make_waypoint(G->vr_bn_start + (G->vr_bn_fwd * ((d * 2.0f) / 3.0f))).ofs ();
 		// entity w3 = make_waypoint(vr_bn_start + vr_bn_fwd * d);
-		w3 = qc::make_waypoint(G->vr_bn_start + (G->vr_bn_fwd * d));
+		w3 = qc::make_waypoint(G->vr_bn_start + (G->vr_bn_fwd * d)).ofs ();
 		// LinkWays(w0, w1);
 		qc::LinkWays(Ent (w0), Ent (w1));
 		// LinkWays(w1, w2);

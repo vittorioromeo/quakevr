@@ -127,7 +127,7 @@ float VR_EnemyShove_Reach (Ent m)
 }
 
 // vr_enemyshove.qc:67
-int VR_EnemyShove_Target (Ent m)
+Ent VR_EnemyShove_Target (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Target);
@@ -186,7 +186,7 @@ int VR_EnemyShove_Target (Ent m)
 	}
 	// }
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_enemyshove.qc:95
@@ -263,7 +263,7 @@ float VR_EnemyShove_Check ()
 		return 0.0f;
 	}
 	// entity p = VR_EnemyShove_Target(self);
-	p = qc::VR_EnemyShove_Target(G->self);
+	p = qc::VR_EnemyShove_Target(G->self).ofs ();
 	// if(p == world || (self.enemy != world && self.enemy != p))
 	t0 = p == G->world.ofs ();
 	if (!QI(t0))
@@ -740,7 +740,7 @@ void VR_EnemyShove_Reach ()
 void VR_EnemyShove_Target ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_EnemyShove_Target (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_EnemyShove_Target (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_EnemyShove_Play ()
 {

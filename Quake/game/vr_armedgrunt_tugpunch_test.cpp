@@ -38,12 +38,12 @@ namespace qc
 {
 
 // vr_armedgrunt_tugpunch_test.qc:16
-int VR_AGTP_Xyz (glm::vec3 v)
+Str VR_AGTP_Xyz (glm::vec3 v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTP_Xyz);
 	// string(vector v) VR_AGTP_Xyz = { return sprintf("%g %g %g", v_x, v_y, v_z); };
-	return bi::sprintf (QSTRS(71196, "%g %g %g"), v.x, v.y, v.z).id ();
+	return bi::sprintf (QSTRS(71196, "%g %g %g"), v.x, v.y, v.z);
 }
 
 // vr_armedgrunt_tugpunch_test.qc:19
@@ -83,7 +83,7 @@ void VR_AGTP_Frame ()
 		// cvar_set("vr_mock_hand_lift", "0");
 		bi::cvar_set (QSTRS(52686, "vr_mock_hand_lift"), QSTRS(53525, "0"));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 60);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 60.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 60.0f);
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// vr_agt_until = time + 1;
@@ -141,7 +141,7 @@ void VR_AGTP_Frame ()
 		// makevectors('0 1 0' * p.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// VR_AGTP_Xyz(vr_agtp_mid - v_right * 28)));
-		I(OFS_RETURN) = qc::VR_AGTP_Xyz(G->vr_agtp_mid - (G->v_right * 28.0f));
+		I(OFS_RETURN) = qc::VR_AGTP_Xyz(G->vr_agtp_mid - (G->v_right * 28.0f)).id ();
 		bi::localcmd (bi::sprintf (QSTRS(72980, "vr_mock_hand_glide 0\nvr_mock_hand_to off %s\nvr_mock_button o..."), F(OFS_RETURN)));
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
@@ -189,7 +189,7 @@ void VR_AGTP_Frame ()
 		t3 = (E(g_)->vr_agk_tugw > 0.99000001f) && (ds.x > 1.0f);
 		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(t3 && (ds.y < ds.z)));
 		// string ro = VR_AG_TugReadout(g);
-		ro = qc::VR_AG_TugReadout(Ent (g_));
+		ro = qc::VR_AG_TugReadout(Ent (g_)).id ();
 		// VR_AGT_Print(sprintf("tugpunch: the tug readout: %s", ro));
 		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(72984, "tugpunch: the tug readout: %s"), ro).bits ())));
 		// VR_AG_WeaponLine(g.vr_ag_prop);
@@ -199,7 +199,7 @@ void VR_AGTP_Frame ()
 		// makevectors('0 1 0' * p.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// localcmd(sprintf("vr_mock_hand_glide 0.2\nvr_mock_hand_to off %s\n", VR_AGTP_Xyz(vr_agtp_mid + v_right * 10)));
-		bi::localcmd (bi::sprintf (QSTRS(72985, "vr_mock_hand_glide 0.2\nvr_mock_hand_to off %s\n"), QF (qc::VR_AGTP_Xyz(G->vr_agtp_mid + (G->v_right * 10.0f)))));
+		bi::localcmd (bi::sprintf (QSTRS(72985, "vr_mock_hand_glide 0.2\nvr_mock_hand_to off %s\n"), qc::VR_AGTP_Xyz(G->vr_agtp_mid + (G->v_right * 10.0f)).bits ()));
 		// vr_agtp_frames = 0;
 		G->vr_agtp_frames = 0.0f;
 		// vr_agt_step = 5;
@@ -230,7 +230,7 @@ void VR_AGTP_Frame ()
 			ternary_77506 = QSTR(54842, "nothing");
 			// VR_AGT_Name(p.weapon), g.vr_ag_tug_two, vr_ag_tug_why, vr_ag_strike_why), !g.vr_ag_prop && p.weapon == WID_SHOTGUN);
 		}
-		I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon);
+		I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon).id ();
 		bi::sprintf (QSTRS(72986, "tugpunch: the other fist's punch (%g frames): the grunt hold..."), G->vr_agtp_frames, ternary_77506, F(OFS_RETURN), E(g_)->vr_ag_tug_two, G->vr_ag_tug_why, G->vr_ag_strike_why);
 		t3 = QCPP_ENOT(E(g_)->vr_ag_prop);
 		t4 = QI(F(OFS_RETURN));
@@ -267,7 +267,7 @@ namespace qct
 void VR_AGTP_Xyz ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGTP_Xyz (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGTP_Xyz (QV(OFS_PARM0)).id ();
 }
 void VR_AGTP_Frame ()
 {

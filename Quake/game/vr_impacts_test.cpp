@@ -336,7 +336,7 @@ void ArrayGet_targets_24934 (float __indexg)
 
 
 // vr_impacts_test.qc:16
-int VR_ImpTest_Target (float i, glm::vec3 xAt)
+Ent VR_ImpTest_Target (float i, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ImpTest_Target);
@@ -345,7 +345,7 @@ int VR_ImpTest_Target (float i, glm::vec3 xAt)
 	if (i == 0.0f)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
@@ -403,7 +403,7 @@ int VR_ImpTest_Target (float i, glm::vec3 xAt)
 	// setorigin(e, xAt);
 	bi::setorigin (Ent (e), xAt);
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_impacts_test.qc:37
@@ -513,8 +513,8 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	{
 		// bprint(sprintf("imptest: melee sound blade %s, blunt %s\n", VR_Melee_HitSoundOn(t, "player/axhit1.wav", TRUE),
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
-		t0 = QF (qc::VR_Melee_HitSoundOn(t, QSTRS(61173, "player/axhit1.wav"), G->TRUE_));
-		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, QF (qc::VR_Melee_HitSoundOn(t, QSTRS(53746, "fisthit.wav"), G->cVR_OffHand))));
+		t0 = qc::VR_Melee_HitSoundOn(t, QSTRS(61173, "player/axhit1.wav"), G->TRUE_).bits ();
+		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, qc::VR_Melee_HitSoundOn(t, QSTRS(53746, "fisthit.wav"), G->cVR_OffHand).bits ()));
 		// };
 		return;
 	}
@@ -731,7 +731,7 @@ void ArrayGet_targets_24934 ()
 void VR_ImpTest_Target ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ImpTest_Target (F(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_ImpTest_Target (F(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void VR_ImpTest_One ()
 {

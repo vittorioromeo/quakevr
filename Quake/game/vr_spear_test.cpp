@@ -128,7 +128,7 @@ void VR_SP_Frame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// if(t > VR_ET_GIVEUP)
 	if (t > G->MOVETYPE_BOUNCE_)
 	{
@@ -287,9 +287,9 @@ void VR_SP_Frame ()
 			t0 = E(qc::VR_Blow(h))->mh_kind;
 			t0 = t0 == G->cVR_OffHand;
 			// VR_Blow(h).mh_kind, VR_Blow(h).mh_part));
-			I(OFS_RETURN) = qc::VR_Blow(h);
+			I(OFS_RETURN) = qc::VR_Blow(h).ofs ();
 			t1 = F(OFS_RETURN);
-			I(OFS_RETURN) = qc::VR_Blow(h);
+			I(OFS_RETURN) = qc::VR_Blow(h).ofs ();
 			bi::sprintf (QSTRS(59853, "with its head: a cut, not the shaft's blunt blow (kind %g, %..."), E(QI(t1))->mh_kind, E(I(OFS_RETURN))->mh_part.bits ());
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_EH_NextCase();
@@ -313,7 +313,7 @@ void VR_SP_Frame ()
 			// vr_et_flags = VR_SP_Flags();
 			G->vr_et_flags = qc::VR_SP_Flags();
 			// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_et_at - v_forward * 90, v_forward, v_forward, FALSE);
-			G->vr_et_w = game::Ent (qc::VR_ET_ThrowSword(13.0f, G->vr_et_at - (G->v_forward * 90.0f), G->v_forward, G->v_forward, G->cVR_OffHand));
+			G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, G->vr_et_at - (G->v_forward * 90.0f), G->v_forward, G->v_forward, G->cVR_OffHand);
 			// vr_et_flags = 0;
 			G->vr_et_flags = 0.0f;
 			// VR_ET_To(1);
@@ -356,7 +356,7 @@ void VR_SP_Frame ()
 			// setorigin(p, vr_eh_home); // (case 2 left you facing the wall from 220 units: the grunt was against it, the throw began in it)
 			bi::setorigin (Ent (p), G->vr_eh_home);
 			// vr_et_m = VR_ET_Grunt(110);
-			G->vr_et_m = game::Ent (qc::VR_ET_Grunt(110.0f));
+			G->vr_et_m = qc::VR_ET_Grunt(110.0f);
 			// vr_et_m.health = vr_et_m.max_health = 400; // (a thrown spear's blow, a sword's, kills a grunt outright: gibbed, no body to stay in)
 			QSETF(G->vr_et_m, fld::max_health, 306047, 400.0f);
 			QSETF(G->vr_et_m, fld::health, 306049, 400.0f);
@@ -506,7 +506,7 @@ void VR_SP_Frame ()
 			F(OFS_RETURN) = qc::VR_SP_Flags();
 			qc::VR_EH_Give(13.0f, F(OFS_RETURN));
 			// vr_et_m = VR_ET_Grunt(52);
-			G->vr_et_m = game::Ent (qc::VR_ET_Grunt(52.0f));
+			G->vr_et_m = qc::VR_ET_Grunt(52.0f);
 			// makevectors('0 1 0' * p.v_viewangle_y);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 			// setorigin(vr_et_m, p.origin + v_forward * 42 - '0 0 1'); // (its body's front just past the spear at rest: its tip 32 ahead, the thrust 14 on)
@@ -667,7 +667,7 @@ void VR_SP_Frame ()
 			// vr_eh_flags = 0;
 			G->vr_eh_flags = 0.0f;
 			// entity inst = VRGetEntWeaponInst(p, h);
-			inst = qc::VRGetEntWeaponInst(Ent (p), h);
+			inst = qc::VRGetEntWeaponInst(Ent (p), h).ofs ();
 			// if(vr_et_s == 2 && inst != world && VRGetEntWeapon(p, h) == WID_LIGHTNING && !DW_LanceHeld(h))
 			t28 = (G->vr_et_s == 2.0f) && (inst != G->world.ofs ());
 			if (QI(t28))
@@ -710,7 +710,7 @@ void VR_SP_Frame ()
 		if (QI(t28))
 		{
 			// entity b = VR_Blow(h);
-			b = qc::VR_Blow(h);
+			b = qc::VR_Blow(h).ofs ();
 			// VR_Test_Check(lance ? DW_LanceHeld(h) : VR_SP_InHand(p, h), sprintf("%s in the hand (a pole weapon: %g)", what, VR_PoleHeld(h)));
 			if (lance != 0.0f)
 			{
@@ -770,7 +770,7 @@ void VR_SP_Frame ()
 			// setorigin(p, vr_eh_home);
 			bi::setorigin (Ent (p), G->vr_eh_home);
 			// vr_et_m = VR_ET_Grunt(110);
-			G->vr_et_m = game::Ent (qc::VR_ET_Grunt(110.0f));
+			G->vr_et_m = qc::VR_ET_Grunt(110.0f);
 			// vr_et_m.health = vr_et_m.max_health = 400; // (as case 3: a body to stay in)
 			QSETF(G->vr_et_m, fld::max_health, 306559, 400.0f);
 			QSETF(G->vr_et_m, fld::health, 306561, 400.0f);
@@ -803,7 +803,7 @@ void VR_SP_Frame ()
 			// vr_et_flags = VR_SP_Flags();
 			G->vr_et_flags = qc::VR_SP_Flags();
 			// vr_et_w = VR_ET_SwordAt(aim, 80, TRUE);
-			G->vr_et_w = game::Ent (qc::VR_ET_SwordAt(aim, 80.0f, G->TRUE_));
+			G->vr_et_w = qc::VR_ET_SwordAt(aim, 80.0f, G->TRUE_);
 			// vr_et_flags = 0;
 			G->vr_et_flags = 0.0f;
 			// VR_ET_To(1);
