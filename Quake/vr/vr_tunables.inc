@@ -2192,7 +2192,7 @@ QVR_TUNABLE(vr_flat_blow_tired_slow, "0.5") // The kick's and the flat shove's a
 // all 1.2x to begin with"): a kick pressed in the air. Its leg keeps to the body (not the jump's legs); these on top.
 QVR_TUNABLE(vr_flat_kick_jump_target_fwd, "0") // Jumping kick: units the target (full extension) moves forward.
 QVR_TUNABLE(vr_flat_kick_jump_target_out, "0") // Jumping kick: units the target moves out to the kicking leg's side (negative: across).
-QVR_TUNABLE(vr_flat_kick_jump_target_up, "0") // Jumping kick: units the target moves up.
+QVR_TUNABLE(vr_flat_kick_jump_target_up, "-10") // Jumping kick: units the target moves up.
 QVR_TUNABLE(vr_flat_kick_jump_target_yaw, "0") // Jumping kick: degrees the leg's line to the target turns in (towards the other leg) about the hip.
 QVR_TUNABLE(vr_flat_kick_jump_target_pitch, "0") // Jumping kick: degrees the leg's line to the target tips up about the hip.
 QVR_TUNABLE(vr_flat_kick_jump_foot_fwd, "0") // Jumping kick: units the kicking foot moves forward through the whole kick.
@@ -2200,7 +2200,7 @@ QVR_TUNABLE(vr_flat_kick_jump_foot_out, "0") // Jumping kick: units the kicking 
 QVR_TUNABLE(vr_flat_kick_jump_foot_up, "0") // Jumping kick: units the kicking foot moves up through the whole kick.
 QVR_TUNABLE(vr_flat_kick_jump_foot_yaw, "0") // Jumping kick: degrees the kicking foot turns about the up axis, the sole towards the other leg.
 QVR_TUNABLE(vr_flat_kick_jump_foot_pitch, "0") // Jumping kick: degrees the kicking foot tips its toes forward (towards the target).
-QVR_TUNABLE(vr_flat_kick_jump_foot_roll, "10") // Jumping kick: degrees the kicking foot rolls about the kick's forward, the heel in (towards the other leg).
+QVR_TUNABLE(vr_flat_kick_jump_foot_roll, "-50") // Jumping kick: degrees the kicking foot rolls about the kick's forward, the heel in (towards the other leg).
 QVR_TUNABLE(vr_flat_kick_jump_stamina, "1.2") // Jumping kick: its stamina, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_push, "1.2") // Jumping kick: its push, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_damage, "1.2") // Jumping kick: its damage, times the ground kick's.
@@ -2223,7 +2223,7 @@ QVR_TUNABLE(vr_flat_swap_things, "1") // 1: what a hand carries (a prop, a gib, 
 // the same clock: what its foot meets is knocked down as the headset's leg sweep does, by its size's tier.
 QVR_TUNABLE(vr_flat_legsweep_enable, "1") // 1: crouched, the kick key sweeps; 0: it does nothing while crouched (before sweepkick).
 QVR_TUNABLE(vr_flat_legsweep_out_time, "0.1") // Seconds the leg takes out to the arc's start near the floor.
-QVR_TUNABLE(vr_flat_legsweep_sweep_time, "0.22") // Seconds the foot takes across the arc (what it meets on the way is swept).
+QVR_TUNABLE(vr_flat_legsweep_sweep_time, "0.16") // Seconds the foot takes across the arc (what it meets on the way is swept).
 QVR_TUNABLE(vr_flat_legsweep_hold_time, "0.05") // Seconds the leg stays out at the arc's end.
 QVR_TUNABLE(vr_flat_legsweep_back_time, "0.2") // Seconds the leg takes back under the body.
 QVR_TUNABLE(vr_flat_legsweep_anim_speed, "1") // Every part of the sweep played this many times faster (the game's sweep too).
