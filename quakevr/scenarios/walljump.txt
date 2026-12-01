@@ -1,0 +1,7 @@
+# walljump: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen or VR: wall jumps (ROUND26.md
+# "walljump"; vr_walljump_test): jump in the air by a wall to bounce off it like a ball off a cushion.
+title Wall jumps
+map vrtesthall
+god
+notarget
+hint Run at a wall, jump, and press jump again just before you reach it (or just after you leave it): you kick off it, a little higher, keeping most of your speed, bouncing out at about the angle you came in, steered a little by your move keys or stick and a very little by your view. You hear the jump's grunt again and the foot's knock on what the wall is made of (stone, wood, metal), and the foot nearer the wall kicks off it (third person, or look down). It costs stamina; three at most in one jump, never twice off the same wall. Wall Jumps is on the Locomotion page; every number is under Tunables > Movement > Wall Jumps.
