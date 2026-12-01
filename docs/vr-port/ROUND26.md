@@ -15764,3 +15764,30 @@ Entity counts the same (vrstart: num_edicts 141, active 119).
   the driver caches). The first frame is ~3.4 s warm (target 3 s not reached).
 - Tests: plates_model_test 9/0, vr_agarmor_split_check 90/0, vr_menu_path_check vrstart 3/0 and vrcalibration 6/0, e1m1
   smoke.
+
+## gunbody2: the gun shape on the drawn weapon (branch agent/gunbody, 2026-12-01)
+
+- **Drawn = shape:** `hitreact::ragdollWeaponStep` (vr_hitreact.cpp, new) places a ragdoll's held weapon as ragdollProps
+  draws it (the hand's vertices fitted, the grip offsets: `holdOnHand`, shared with ragdollProps) on the latest physics
+  step's pose (`skinnedVertices(..., false)`), so client and server use one placing. `fitRagdollGuns` (after each step's
+  publish) remakes the gun shape there when a box corner is more than 0.25 u off (`gunRefit`; no hull setter in Box3D:
+  destroy and make). The test aid reports the shape's drift from it (`ragdollGunDepth`'s `drift`); test 258 now also
+  fails if it passes 0.5 u: 0.25 u in every run.
+- **Why the old box sat 2-3 u off:** the grunt rig does have a `hand_r` part; `agarms::ragdollGrip` picks the forearm
+  (7 of the 13 hand vertices are mostly the forearm's) and the hand's vertices blend `forearm_r`/`hand_r` about 50/50, so
+  the drawn weapon turns with half the wrist (15-30 deg against the forearm as he falls; the launcher's middle 20 u).
+  Creation from the server's weapon entity was also 19 u off the ragdoll's drawn hand on the first step.
+- **Tried, dropped:** welding `hand_r` to `forearm_r` while the gun is held (the relative turn still changed 15 deg: the
+  knockdown drives win); refitting only once (depth no better, drift 6 u).
+- **Gun pairs' core:** `gunCore` 0.35 (vr_box3d_contacts.cpp) for the gun shape's pairs instead of 0.7, so a refit or
+  start a few units deep keeps its contact.
+- **Open:** with the box now on the drawn weapon, test 258's depth is the drawn weapon's real one: 3 runs shotgun 0.95-1.47,
+  nailgun 0.52-1.10, launcher 1.12-3.05 (the launcher 2-3 u from 0.25 to 0.6 s after the shove: the drawn alive pose
+  starts it in the chest and the arm's drive holds it there; lying it is 0-0.4). Before (box on the bone) the box
+  passed at 0.46/0.54/0.96 while the drawn weapon was 2-3 u in. The agrunt suite: tests 19 and 21 (ragfire from the
+  floor: 0 shots, the gun can't come round), 237 (tug stretch) and 239 (tug sway, hand curl) fail with the setting on
+  and pass with `vr_knockdown_gun_collide 0` (not compared with the previous gunbody commit). Test 39 fails either way.
+  Next: exempt the arm a tug holds and a ragfire aim from the gun pairs (selfTouches), and let the knockdown's arm drive
+  yield to the gun's contact in the first 0.5 s (or a gun body welded to the hand with its frame set each step:
+  persistent contacts).
+- menu_paths.txt regenerated (the new row; two rope rows from origin/next).
