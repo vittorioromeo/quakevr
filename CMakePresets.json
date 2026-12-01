@@ -48,6 +48,20 @@
       "description": "As release with ThinLTO (the Visual Studio projects' ReleaseLTO: releases and timings). Output: build/win-release-lto.",
       "inherits": "release",
       "cacheVariables": { "QVR_LTO": "ON" }
+    },
+    {
+      "name": "release-tracy",
+      "displayName": "Windows x64, Release-Tracy (clang-cl, Ninja, ThinLTO, Tracy)",
+      "description": "As release-lto with the Tracy profiler's client (the Visual Studio projects' Release-Tracy: on demand, localhost only). Output: build/win-release-tracy.",
+      "inherits": "release-lto",
+      "cacheVariables": { "QVR_TRACY": "ON" }
+    },
+    {
+      "name": "release-tracyfull",
+      "displayName": "Windows x64, Release-TracyFull (clang-cl, Ninja, Tracy with call stacks and system tracing)",
+      "description": "As release (no ThinLTO) with Tracy, zone call stacks (depth 8), sampling and context switches (the Visual Studio projects' Release-TracyFull). Output: build/win-release-tracyfull.",
+      "inherits": "release",
+      "cacheVariables": { "QVR_TRACY": "ON", "QVR_TRACY_CALLSTACK": "8", "QVR_TRACY_SYSTEM_TRACING": "ON" }
     }
   ],
   "buildPresets": [
@@ -55,6 +69,8 @@
     { "name": "linux-debug", "configurePreset": "linux-debug" },
     { "name": "release", "configurePreset": "release" },
     { "name": "debug", "configurePreset": "debug" },
-    { "name": "release-lto", "configurePreset": "release-lto" }
+    { "name": "release-lto", "configurePreset": "release-lto" },
+    { "name": "release-tracy", "configurePreset": "release-tracy" },
+    { "name": "release-tracyfull", "configurePreset": "release-tracyfull" }
   ]
 }
