@@ -1283,9 +1283,15 @@ void trap_tesla_think (Ent self)
 		// self.nextthink = time + 0.25;
 		self.set (&qfields::nextthink, G->time + 0.25f);
 		// if(self.delay > 0)
-		if (!(self->delay > 0.0f)) goto s368267;
+		if (!(self->delay > 0.0f))
+		{
+			return;
+		}
 		// if(time > self.search_time)
-		if (!(G->time > self->search_time)) goto s368267;
+		if (!(G->time > self->search_time))
+		{
+			return;
+		}
 		// self.attack_state = 3;
 		self.set (&qfields::attack_state, 3.0f);
 		// };
@@ -1343,7 +1349,6 @@ void trap_tesla_think (Ent self)
 		}
 		// };
 	}
-s368267:
 }
 
 /*QUAKED trap_tesla_coil (0 .5 .8) (-8 -8 -8) (8 8 8) targetenemies

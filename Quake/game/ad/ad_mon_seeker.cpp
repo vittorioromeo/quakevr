@@ -118,7 +118,7 @@ void ad_seek_sparks_fade1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_sparks_fade1);
 	// void() ad_seek_sparks_fade1 = [0, ad_seek_sparks_fade2] {self.alpha = 0.8; self.nextthink = time + 0.05;};
-	QCPP_STATE(0.0f, G->ad_seek_sparks_fade2);
+	self.state (0.0f, G->ad_seek_sparks_fade2);
 	self.set (&qfields::alpha, 0.800000012f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -129,7 +129,7 @@ void ad_seek_sparks_fade2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_sparks_fade2);
 	// void() ad_seek_sparks_fade2 = [0, ad_seek_sparks_fade3] {self.alpha = 0.6; self.nextthink = time + 0.05;};
-	QCPP_STATE(0.0f, G->ad_seek_sparks_fade3);
+	self.state (0.0f, G->ad_seek_sparks_fade3);
 	self.set (&qfields::alpha, 0.600000024f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -140,7 +140,7 @@ void ad_seek_sparks_fade3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_sparks_fade3);
 	// void() ad_seek_sparks_fade3 = [0, ad_seek_sparks_fade4] {self.alpha = 0.4; self.nextthink = time + 0.05;};
-	QCPP_STATE(0.0f, G->ad_seek_sparks_fade4);
+	self.state (0.0f, G->ad_seek_sparks_fade4);
 	self.set (&qfields::alpha, 0.400000006f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -151,7 +151,7 @@ void ad_seek_sparks_fade4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_sparks_fade4);
 	// void() ad_seek_sparks_fade4 = [0, ad_SUB_Remove] {self.alpha = 0.2; self.nextthink = time + 0.05;};
-	QCPP_STATE(0.0f, G->ad_SUB_Remove);
+	self.state (0.0f, G->ad_SUB_Remove);
 	self.set (&qfields::alpha, 0.200000003f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -661,7 +661,7 @@ void ad_seek_melee1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee1);
 	// void() ad_seek_melee1 = [ $punch1, ad_seek_melee2 ] {ad_ai_face();
-	QCPP_STATE(49.0f, G->ad_seek_melee2);
+	self.state (49.0f, G->ad_seek_melee2);
 	qc::ad_ai_face(self);
 	// self.ad_pain_finished = time + 1; // Block pain animation
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
@@ -675,7 +675,7 @@ void ad_seek_melee2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee2);
 	// void() ad_seek_melee2 = [ $punch2, ad_seek_melee3 ] {ad_ai_charge(15);};
-	QCPP_STATE(50.0f, G->ad_seek_melee3);
+	self.state (50.0f, G->ad_seek_melee3);
 	qc::ad_ai_charge (self, 15.0f);
 }
 
@@ -685,7 +685,7 @@ void ad_seek_melee3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee3);
 	// void() ad_seek_melee3 = [ $punch3, ad_seek_melee4 ] {ad_ai_charge(20);};
-	QCPP_STATE(51.0f, G->ad_seek_melee4);
+	self.state (51.0f, G->ad_seek_melee4);
 	qc::ad_ai_charge (self, 20.0f);
 }
 
@@ -695,7 +695,7 @@ void ad_seek_melee4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee4);
 	// void() ad_seek_melee4 = [ $punch4, ad_seek_melee5 ] {ad_ai_charge(25);};
-	QCPP_STATE(52.0f, G->ad_seek_melee5);
+	self.state (52.0f, G->ad_seek_melee5);
 	qc::ad_ai_charge (self, 25.0f);
 }
 
@@ -705,7 +705,7 @@ void ad_seek_melee5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee5);
 	// void() ad_seek_melee5 = [ $punch5, ad_seek_melee6 ] {ad_ai_charge(30);};
-	QCPP_STATE(53.0f, G->ad_seek_melee6);
+	self.state (53.0f, G->ad_seek_melee6);
 	qc::ad_ai_charge (self, 30.0f);
 }
 
@@ -715,7 +715,7 @@ void ad_seek_melee6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee6);
 	// void() ad_seek_melee6 = [ $punch6, ad_seek_melee7 ] {ad_ai_charge(30);};
-	QCPP_STATE(54.0f, G->ad_seek_melee7);
+	self.state (54.0f, G->ad_seek_melee7);
 	qc::ad_ai_charge (self, 30.0f);
 }
 
@@ -725,7 +725,7 @@ void ad_seek_melee7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee7);
 	// void() ad_seek_melee7 = [ $punch7, ad_seek_melee8 ] {ad_ai_charge(30);ad_seek_punch();};
-	QCPP_STATE(55.0f, G->ad_seek_melee8);
+	game::self ().state (55.0f, G->ad_seek_melee8);
 	qc::ad_ai_charge (game::self (), 30.0f);
 	qc::ad_seek_punch ();
 }
@@ -736,7 +736,7 @@ void ad_seek_melee8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee8);
 	// void() ad_seek_melee8 = [ $punch8, ad_seek_melee9 ] {};
-	QCPP_STATE(56.0f, G->ad_seek_melee9);
+	game::self ().state (56.0f, G->ad_seek_melee9);
 }
 
 // ad/ad_mon_seeker.qc:324
@@ -745,7 +745,7 @@ void ad_seek_melee9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee9);
 	// void() ad_seek_melee9 = [ $punch9, ad_seek_melee10 ] {};
-	QCPP_STATE(57.0f, G->ad_seek_melee10);
+	game::self ().state (57.0f, G->ad_seek_melee10);
 }
 
 // ad/ad_mon_seeker.qc:325
@@ -754,7 +754,7 @@ void ad_seek_melee10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee10);
 	// void() ad_seek_melee10 = [ $punch10, ad_seek_run ] {};
-	QCPP_STATE(58.0f, G->ad_seek_run);
+	game::self ().state (58.0f, G->ad_seek_run);
 }
 
 // ad/ad_mon_seeker.qc:331
@@ -875,7 +875,7 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 					// ad_launch_plasma(ad_org, ad_dir, ad_CT_PROJ_PLASMA, self.ad_attack_speed);
 					qc::ad_launch_plasma(self, ad_org, ad_dir, G->ad_CT_PROJ_PLASMA, self->ad_attack_speed);
 					// else {
-					goto s580735;
+					return;
 				}
 				// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 				qc::sound(self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
@@ -891,7 +891,6 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 		}
 		// };
 	}
-s580735:
 }
 
 // ad/ad_mon_seeker.qc:402
@@ -1100,7 +1099,7 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 					// ad_seek_arm_explode();
 					qc::ad_seek_arm_explode(self);
 					// else {
-					goto s581018;
+					return;
 				}
 				// self.state = ad_SEEKER_ARMS_RIGHT;
 				self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -1113,7 +1112,7 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 				// ad_seek_arm_explode();
 				qc::ad_seek_arm_explode(self);
 				// else {
-				goto s581018;
+				return;
 			}
 			// ad_particle_dust(ad_inflictor.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 			t0 = qbi::random() * 10.0f;
@@ -1138,7 +1137,6 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 		qc::ad_SpawnProjectileSmoke(E(ad_inflictor)->origin, 150.0f, 50.0f, 150.0f);
 	}
 	// };
-s581018:
 }
 
 // ad/ad_mon_seeker.qc:526

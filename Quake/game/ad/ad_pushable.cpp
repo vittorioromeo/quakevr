@@ -479,7 +479,10 @@ void ad_pushable_controller_think (Ent self)
 	if (QF(t0) && QF(t1))
 	{
 		// if (self.owner.alpha > self.owner.ad_waitmin2) {
-		if (!(E(self->owner)->alpha > E(self->owner)->ad_waitmin2)) goto s458913;
+		if (!(E(self->owner)->alpha > E(self->owner)->ad_waitmin2))
+		{
+			return;
+		}
 		// self.owner.alpha = self.owner.alpha - 0.01;
 		self->owner.set (&qfields::alpha, E(self->owner)->alpha - 0.00999999978f);
 		// self.nextthink = time + ad_FADEMODEL_TIME;
@@ -496,7 +499,6 @@ void ad_pushable_controller_think (Ent self)
 		self.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
 	}
 	// };
-s458913:
 }
 
 // ad/ad_pushable.qc:365

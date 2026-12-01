@@ -303,7 +303,7 @@ void lavaman_rise1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise1);
 	// void() lavaman_rise1    =[    $rise1, lavaman_rise2 ]
-	QCPP_STATE(0.0f, G->lavaman_rise2);
+	self.state (0.0f, G->lavaman_rise2);
 	// { sound(self, CHAN_WEAPON, "boss1/out1.wav", 1, ATTN_NORM);
 	qc::sound (self, G->TRUE_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
 	// };
@@ -315,7 +315,7 @@ void lavaman_rise2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise2);
 	// void() lavaman_rise2    =[    $rise2, lavaman_rise3 ]
-	QCPP_STATE(1.0f, G->lavaman_rise3);
+	self.state (1.0f, G->lavaman_rise3);
 	// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM); };
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_sight1_wav, 1.0f, G->TRUE_);
 }
@@ -326,7 +326,7 @@ void lavaman_rise3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise3);
 	// void() lavaman_rise3    =[    $rise3, lavaman_rise4 ] {};
-	QCPP_STATE(2.0f, G->lavaman_rise4);
+	game::self ().state (2.0f, G->lavaman_rise4);
 }
 
 // rogue_lavaman.qc:109
@@ -335,7 +335,7 @@ void lavaman_rise4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise4);
 	// void() lavaman_rise4    =[    $rise4, lavaman_rise5 ] {};
-	QCPP_STATE(3.0f, G->lavaman_rise5);
+	game::self ().state (3.0f, G->lavaman_rise5);
 }
 
 // rogue_lavaman.qc:110
@@ -344,7 +344,7 @@ void lavaman_rise5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise5);
 	// void() lavaman_rise5    =[    $rise5, lavaman_rise6 ] {};
-	QCPP_STATE(4.0f, G->lavaman_rise6);
+	game::self ().state (4.0f, G->lavaman_rise6);
 }
 
 // rogue_lavaman.qc:111
@@ -353,7 +353,7 @@ void lavaman_rise6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise6);
 	// void() lavaman_rise6    =[    $rise6, lavaman_rise7 ] {};
-	QCPP_STATE(5.0f, G->lavaman_rise7);
+	game::self ().state (5.0f, G->lavaman_rise7);
 }
 
 // rogue_lavaman.qc:112
@@ -362,7 +362,7 @@ void lavaman_rise7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise7);
 	// void() lavaman_rise7    =[    $rise7, lavaman_rise8 ] {};
-	QCPP_STATE(6.0f, G->lavaman_rise8);
+	game::self ().state (6.0f, G->lavaman_rise8);
 }
 
 // rogue_lavaman.qc:113
@@ -371,7 +371,7 @@ void lavaman_rise8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise8);
 	// void() lavaman_rise8    =[    $rise8, lavaman_rise9 ] {};
-	QCPP_STATE(7.0f, G->lavaman_rise9);
+	game::self ().state (7.0f, G->lavaman_rise9);
 }
 
 // rogue_lavaman.qc:114
@@ -380,7 +380,7 @@ void lavaman_rise9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise9);
 	// void() lavaman_rise9    =[    $rise9, lavaman_rise10 ] {};
-	QCPP_STATE(8.0f, G->lavaman_rise10);
+	game::self ().state (8.0f, G->lavaman_rise10);
 }
 
 // rogue_lavaman.qc:115
@@ -389,7 +389,7 @@ void lavaman_rise10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise10);
 	// void() lavaman_rise10    =[    $rise10, lavaman_rise11 ] {};
-	QCPP_STATE(9.0f, G->lavaman_rise11);
+	game::self ().state (9.0f, G->lavaman_rise11);
 }
 
 // rogue_lavaman.qc:116
@@ -398,7 +398,7 @@ void lavaman_rise11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise11);
 	// void() lavaman_rise11    =[    $rise11, lavaman_rise12 ] {};
-	QCPP_STATE(10.0f, G->lavaman_rise12);
+	game::self ().state (10.0f, G->lavaman_rise12);
 }
 
 // rogue_lavaman.qc:117
@@ -407,7 +407,7 @@ void lavaman_rise12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise12);
 	// void() lavaman_rise12    =[    $rise12, lavaman_rise13 ] {};
-	QCPP_STATE(11.0f, G->lavaman_rise13);
+	game::self ().state (11.0f, G->lavaman_rise13);
 }
 
 // rogue_lavaman.qc:118
@@ -416,7 +416,7 @@ void lavaman_rise13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise13);
 	// void() lavaman_rise13    =[    $rise13, lavaman_rise14 ] {};
-	QCPP_STATE(12.0f, G->lavaman_rise14);
+	game::self ().state (12.0f, G->lavaman_rise14);
 }
 
 // rogue_lavaman.qc:119
@@ -425,7 +425,7 @@ void lavaman_rise14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise14);
 	// void() lavaman_rise14    =[    $rise14, lavaman_rise15 ] {};
-	QCPP_STATE(13.0f, G->lavaman_rise15);
+	game::self ().state (13.0f, G->lavaman_rise15);
 }
 
 // rogue_lavaman.qc:120
@@ -434,7 +434,7 @@ void lavaman_rise15 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise15);
 	// void() lavaman_rise15    =[    $rise15, lavaman_rise16 ] {};
-	QCPP_STATE(14.0f, G->lavaman_rise16);
+	game::self ().state (14.0f, G->lavaman_rise16);
 }
 
 // rogue_lavaman.qc:121
@@ -443,7 +443,7 @@ void lavaman_rise16 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise16);
 	// void() lavaman_rise16    =[    $rise16, lavaman_rise17 ] {};
-	QCPP_STATE(15.0f, G->lavaman_rise17);
+	game::self ().state (15.0f, G->lavaman_rise17);
 }
 
 // rogue_lavaman.qc:122
@@ -452,7 +452,7 @@ void lavaman_rise17 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_rise17);
 	// void() lavaman_rise17    =[    $rise17, lavaman_fire1 ] {};
-	QCPP_STATE(16.0f, G->lavaman_fire1);
+	game::self ().state (16.0f, G->lavaman_fire1);
 }
 
 // rogue_lavaman.qc:127
@@ -484,7 +484,7 @@ void lavaman_idle1 (Ent self)
 	const FnFrame frame (fnum::lavaman_idle1);
 	bool t0;
 	// void() lavaman_idle1    =[    $walk1, lavaman_idle2 ]
-	QCPP_STATE(17.0f, G->lavaman_idle2);
+	self.state (17.0f, G->lavaman_idle2);
 	// if(random() < 0.2)
 	t0 = qbi::random() < 0.200000003f;
 	if (t0)
@@ -501,7 +501,7 @@ void lavaman_idle2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_idle2);
 	// void() lavaman_idle2    =[    $walk2, lavaman_idle3 ] {lavaman_stand();};
-	QCPP_STATE(18.0f, G->lavaman_idle3);
+	game::self ().state (18.0f, G->lavaman_idle3);
 	qc::lavaman_stand ();
 }
 
@@ -511,7 +511,7 @@ void lavaman_idle3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_idle3);
 	// void() lavaman_idle3    =[    $walk3, lavaman_idle4 ] {lavaman_stand();};
-	QCPP_STATE(19.0f, G->lavaman_idle4);
+	game::self ().state (19.0f, G->lavaman_idle4);
 	qc::lavaman_stand ();
 }
 
@@ -521,7 +521,7 @@ void lavaman_idle4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_idle4);
 	// void() lavaman_idle4    =[    $walk4, lavaman_idle5 ] {lavaman_stand();};
-	QCPP_STATE(20.0f, G->lavaman_idle5);
+	game::self ().state (20.0f, G->lavaman_idle5);
 	qc::lavaman_stand ();
 }
 
@@ -531,7 +531,7 @@ void lavaman_idle5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_idle5);
 	// void() lavaman_idle5    =[    $walk5, lavaman_idle6 ] {lavaman_stand();};
-	QCPP_STATE(21.0f, G->lavaman_idle6);
+	game::self ().state (21.0f, G->lavaman_idle6);
 	qc::lavaman_stand ();
 }
 
@@ -541,7 +541,7 @@ void lavaman_idle6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_idle6);
 	// void() lavaman_idle6    =[    $walk4, lavaman_idle7 ] {lavaman_stand();};
-	QCPP_STATE(20.0f, G->lavaman_idle7);
+	game::self ().state (20.0f, G->lavaman_idle7);
 	qc::lavaman_stand ();
 }
 
@@ -551,7 +551,7 @@ void lavaman_idle7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_idle7);
 	// void() lavaman_idle7    =[    $walk3, lavaman_idle8 ] {lavaman_stand();};
-	QCPP_STATE(19.0f, G->lavaman_idle8);
+	game::self ().state (19.0f, G->lavaman_idle8);
 	qc::lavaman_stand ();
 }
 
@@ -561,7 +561,7 @@ void lavaman_idle8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_idle8);
 	// void() lavaman_idle8    =[    $walk2, lavaman_idle9 ] {lavaman_stand();};
-	QCPP_STATE(18.0f, G->lavaman_idle9);
+	game::self ().state (18.0f, G->lavaman_idle9);
 	qc::lavaman_stand ();
 }
 
@@ -571,7 +571,7 @@ void lavaman_idle9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_idle9);
 	// void() lavaman_idle9    =[    $walk1, lavaman_idle1 ] {lavaman_stand();};
-	QCPP_STATE(17.0f, G->lavaman_idle1);
+	game::self ().state (17.0f, G->lavaman_idle1);
 	qc::lavaman_stand ();
 }
 
@@ -603,7 +603,7 @@ void lavaman_walk1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk1);
 	// void() lavaman_walk1    =[    $walk1, lavaman_walk2 ] {lavaman_walk();};
-	QCPP_STATE(17.0f, G->lavaman_walk2);
+	game::self ().state (17.0f, G->lavaman_walk2);
 	qc::lavaman_walk ();
 }
 
@@ -613,7 +613,7 @@ void lavaman_walk2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk2);
 	// void() lavaman_walk2    =[    $walk2, lavaman_walk3 ] {lavaman_walk();};
-	QCPP_STATE(18.0f, G->lavaman_walk3);
+	game::self ().state (18.0f, G->lavaman_walk3);
 	qc::lavaman_walk ();
 }
 
@@ -623,7 +623,7 @@ void lavaman_walk3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk3);
 	// void() lavaman_walk3    =[    $walk3, lavaman_walk4 ] {lavaman_walk();};
-	QCPP_STATE(19.0f, G->lavaman_walk4);
+	game::self ().state (19.0f, G->lavaman_walk4);
 	qc::lavaman_walk ();
 }
 
@@ -633,7 +633,7 @@ void lavaman_walk4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk4);
 	// void() lavaman_walk4    =[    $walk4, lavaman_walk5 ] {lavaman_walk();};
-	QCPP_STATE(20.0f, G->lavaman_walk5);
+	game::self ().state (20.0f, G->lavaman_walk5);
 	qc::lavaman_walk ();
 }
 
@@ -643,7 +643,7 @@ void lavaman_walk5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk5);
 	// void() lavaman_walk5    =[    $walk5, lavaman_walk6 ] {lavaman_walk();};
-	QCPP_STATE(21.0f, G->lavaman_walk6);
+	game::self ().state (21.0f, G->lavaman_walk6);
 	qc::lavaman_walk ();
 }
 
@@ -653,7 +653,7 @@ void lavaman_walk6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk6);
 	// void() lavaman_walk6    =[    $walk6, lavaman_walk7 ] {lavaman_walk();};
-	QCPP_STATE(22.0f, G->lavaman_walk7);
+	game::self ().state (22.0f, G->lavaman_walk7);
 	qc::lavaman_walk ();
 }
 
@@ -663,7 +663,7 @@ void lavaman_walk7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk7);
 	// void() lavaman_walk7    =[    $walk7, lavaman_walk8 ] {lavaman_walk();};
-	QCPP_STATE(23.0f, G->lavaman_walk8);
+	game::self ().state (23.0f, G->lavaman_walk8);
 	qc::lavaman_walk ();
 }
 
@@ -673,7 +673,7 @@ void lavaman_walk8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk8);
 	// void() lavaman_walk8    =[    $walk8, lavaman_walk9 ] {lavaman_walk();};
-	QCPP_STATE(24.0f, G->lavaman_walk9);
+	game::self ().state (24.0f, G->lavaman_walk9);
 	qc::lavaman_walk ();
 }
 
@@ -683,7 +683,7 @@ void lavaman_walk9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk9);
 	// void() lavaman_walk9    =[    $walk9, lavaman_walk10 ] {lavaman_walk();};
-	QCPP_STATE(25.0f, G->lavaman_walk10);
+	game::self ().state (25.0f, G->lavaman_walk10);
 	qc::lavaman_walk ();
 }
 
@@ -693,7 +693,7 @@ void lavaman_walk10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk10);
 	// void() lavaman_walk10    =[    $walk10, lavaman_walk11 ] {lavaman_walk();};
-	QCPP_STATE(26.0f, G->lavaman_walk11);
+	game::self ().state (26.0f, G->lavaman_walk11);
 	qc::lavaman_walk ();
 }
 
@@ -703,7 +703,7 @@ void lavaman_walk11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk11);
 	// void() lavaman_walk11    =[    $walk11, lavaman_walk12 ] {lavaman_walk();};
-	QCPP_STATE(27.0f, G->lavaman_walk12);
+	game::self ().state (27.0f, G->lavaman_walk12);
 	qc::lavaman_walk ();
 }
 
@@ -713,7 +713,7 @@ void lavaman_walk12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk12);
 	// void() lavaman_walk12    =[    $walk12, lavaman_walk13 ] {lavaman_walk();};
-	QCPP_STATE(28.0f, G->lavaman_walk13);
+	game::self ().state (28.0f, G->lavaman_walk13);
 	qc::lavaman_walk ();
 }
 
@@ -723,7 +723,7 @@ void lavaman_walk13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk13);
 	// void() lavaman_walk13    =[    $walk13, lavaman_walk14 ] {lavaman_walk();};
-	QCPP_STATE(29.0f, G->lavaman_walk14);
+	game::self ().state (29.0f, G->lavaman_walk14);
 	qc::lavaman_walk ();
 }
 
@@ -733,7 +733,7 @@ void lavaman_walk14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk14);
 	// void() lavaman_walk14    =[    $walk14, lavaman_walk15 ] {lavaman_walk();};
-	QCPP_STATE(30.0f, G->lavaman_walk15);
+	game::self ().state (30.0f, G->lavaman_walk15);
 	qc::lavaman_walk ();
 }
 
@@ -743,7 +743,7 @@ void lavaman_walk15 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk15);
 	// void() lavaman_walk15    =[    $walk15, lavaman_walk16 ] {lavaman_walk();};
-	QCPP_STATE(31.0f, G->lavaman_walk16);
+	game::self ().state (31.0f, G->lavaman_walk16);
 	qc::lavaman_walk ();
 }
 
@@ -753,7 +753,7 @@ void lavaman_walk16 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk16);
 	// void() lavaman_walk16    =[    $walk16, lavaman_walk17 ] {lavaman_walk();};
-	QCPP_STATE(32.0f, G->lavaman_walk17);
+	game::self ().state (32.0f, G->lavaman_walk17);
 	qc::lavaman_walk ();
 }
 
@@ -763,7 +763,7 @@ void lavaman_walk17 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk17);
 	// void() lavaman_walk17    =[    $walk17, lavaman_walk18 ] {lavaman_walk();};
-	QCPP_STATE(33.0f, G->lavaman_walk18);
+	game::self ().state (33.0f, G->lavaman_walk18);
 	qc::lavaman_walk ();
 }
 
@@ -773,7 +773,7 @@ void lavaman_walk18 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk18);
 	// void() lavaman_walk18    =[    $walk18, lavaman_walk19 ] {lavaman_walk();};
-	QCPP_STATE(34.0f, G->lavaman_walk19);
+	game::self ().state (34.0f, G->lavaman_walk19);
 	qc::lavaman_walk ();
 }
 
@@ -783,7 +783,7 @@ void lavaman_walk19 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk19);
 	// void() lavaman_walk19    =[    $walk19, lavaman_walk20 ] {lavaman_walk();};
-	QCPP_STATE(35.0f, G->lavaman_walk20);
+	game::self ().state (35.0f, G->lavaman_walk20);
 	qc::lavaman_walk ();
 }
 
@@ -793,7 +793,7 @@ void lavaman_walk20 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk20);
 	// void() lavaman_walk20    =[    $walk20, lavaman_walk21 ] {lavaman_walk();};
-	QCPP_STATE(36.0f, G->lavaman_walk21);
+	game::self ().state (36.0f, G->lavaman_walk21);
 	qc::lavaman_walk ();
 }
 
@@ -803,7 +803,7 @@ void lavaman_walk21 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk21);
 	// void() lavaman_walk21    =[    $walk21, lavaman_walk22 ] {lavaman_walk();};
-	QCPP_STATE(37.0f, G->lavaman_walk22);
+	game::self ().state (37.0f, G->lavaman_walk22);
 	qc::lavaman_walk ();
 }
 
@@ -813,7 +813,7 @@ void lavaman_walk22 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk22);
 	// void() lavaman_walk22    =[    $walk22, lavaman_walk23 ] {lavaman_walk();};
-	QCPP_STATE(38.0f, G->lavaman_walk23);
+	game::self ().state (38.0f, G->lavaman_walk23);
 	qc::lavaman_walk ();
 }
 
@@ -823,7 +823,7 @@ void lavaman_walk23 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk23);
 	// void() lavaman_walk23    =[    $walk23, lavaman_walk24 ] {lavaman_walk();};
-	QCPP_STATE(39.0f, G->lavaman_walk24);
+	game::self ().state (39.0f, G->lavaman_walk24);
 	qc::lavaman_walk ();
 }
 
@@ -833,7 +833,7 @@ void lavaman_walk24 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk24);
 	// void() lavaman_walk24    =[    $walk24, lavaman_walk25 ] {lavaman_walk();};
-	QCPP_STATE(40.0f, G->lavaman_walk25);
+	game::self ().state (40.0f, G->lavaman_walk25);
 	qc::lavaman_walk ();
 }
 
@@ -843,7 +843,7 @@ void lavaman_walk25 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk25);
 	// void() lavaman_walk25    =[    $walk25, lavaman_walk26 ] {lavaman_walk();};
-	QCPP_STATE(41.0f, G->lavaman_walk26);
+	game::self ().state (41.0f, G->lavaman_walk26);
 	qc::lavaman_walk ();
 }
 
@@ -853,7 +853,7 @@ void lavaman_walk26 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk26);
 	// void() lavaman_walk26    =[    $walk26, lavaman_walk27 ] {lavaman_walk();};
-	QCPP_STATE(42.0f, G->lavaman_walk27);
+	game::self ().state (42.0f, G->lavaman_walk27);
 	qc::lavaman_walk ();
 }
 
@@ -863,7 +863,7 @@ void lavaman_walk27 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk27);
 	// void() lavaman_walk27    =[    $walk27, lavaman_walk28 ] {lavaman_walk();};
-	QCPP_STATE(43.0f, G->lavaman_walk28);
+	game::self ().state (43.0f, G->lavaman_walk28);
 	qc::lavaman_walk ();
 }
 
@@ -873,7 +873,7 @@ void lavaman_walk28 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk28);
 	// void() lavaman_walk28    =[    $walk28, lavaman_walk29 ] {lavaman_walk();};
-	QCPP_STATE(44.0f, G->lavaman_walk29);
+	game::self ().state (44.0f, G->lavaman_walk29);
 	qc::lavaman_walk ();
 }
 
@@ -883,7 +883,7 @@ void lavaman_walk29 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk29);
 	// void() lavaman_walk29    =[    $walk29, lavaman_walk30 ] {lavaman_walk();};
-	QCPP_STATE(45.0f, G->lavaman_walk30);
+	game::self ().state (45.0f, G->lavaman_walk30);
 	qc::lavaman_walk ();
 }
 
@@ -893,7 +893,7 @@ void lavaman_walk30 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk30);
 	// void() lavaman_walk30    =[    $walk30, lavaman_walk31 ] {lavaman_walk();};
-	QCPP_STATE(46.0f, G->lavaman_walk31);
+	game::self ().state (46.0f, G->lavaman_walk31);
 	qc::lavaman_walk ();
 }
 
@@ -903,7 +903,7 @@ void lavaman_walk31 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk31);
 	// void() lavaman_walk31    =[    $walk31, lavaman_walk1 ] {};
-	QCPP_STATE(47.0f, G->lavaman_walk1);
+	game::self ().state (47.0f, G->lavaman_walk1);
 }
 
 // rogue_lavaman.qc:195
@@ -934,7 +934,7 @@ void lavaman_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run1);
 	// void() lavaman_run1    =[    $walk1, lavaman_run2 ] {lavaman_run();};
-	QCPP_STATE(17.0f, G->lavaman_run2);
+	game::self ().state (17.0f, G->lavaman_run2);
 	qc::lavaman_run ();
 }
 
@@ -944,7 +944,7 @@ void lavaman_run2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run2);
 	// void() lavaman_run2    =[    $walk2, lavaman_run3 ] {lavaman_run();};
-	QCPP_STATE(18.0f, G->lavaman_run3);
+	game::self ().state (18.0f, G->lavaman_run3);
 	qc::lavaman_run ();
 }
 
@@ -954,7 +954,7 @@ void lavaman_run3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run3);
 	// void() lavaman_run3    =[    $walk3, lavaman_run4 ] {lavaman_run();};
-	QCPP_STATE(19.0f, G->lavaman_run4);
+	game::self ().state (19.0f, G->lavaman_run4);
 	qc::lavaman_run ();
 }
 
@@ -964,7 +964,7 @@ void lavaman_run4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run4);
 	// void() lavaman_run4    =[    $walk4, lavaman_run5 ] {lavaman_run();};
-	QCPP_STATE(20.0f, G->lavaman_run5);
+	game::self ().state (20.0f, G->lavaman_run5);
 	qc::lavaman_run ();
 }
 
@@ -974,7 +974,7 @@ void lavaman_run5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run5);
 	// void() lavaman_run5    =[    $walk5, lavaman_run6 ] {lavaman_run();};
-	QCPP_STATE(21.0f, G->lavaman_run6);
+	game::self ().state (21.0f, G->lavaman_run6);
 	qc::lavaman_run ();
 }
 
@@ -984,7 +984,7 @@ void lavaman_run6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run6);
 	// void() lavaman_run6    =[    $walk6, lavaman_run7 ] {lavaman_run();};
-	QCPP_STATE(22.0f, G->lavaman_run7);
+	game::self ().state (22.0f, G->lavaman_run7);
 	qc::lavaman_run ();
 }
 
@@ -994,7 +994,7 @@ void lavaman_run7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run7);
 	// void() lavaman_run7    =[    $walk7, lavaman_run8 ] {lavaman_run();};
-	QCPP_STATE(23.0f, G->lavaman_run8);
+	game::self ().state (23.0f, G->lavaman_run8);
 	qc::lavaman_run ();
 }
 
@@ -1004,7 +1004,7 @@ void lavaman_run8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run8);
 	// void() lavaman_run8    =[    $walk8, lavaman_run9 ] {lavaman_run();};
-	QCPP_STATE(24.0f, G->lavaman_run9);
+	game::self ().state (24.0f, G->lavaman_run9);
 	qc::lavaman_run ();
 }
 
@@ -1014,7 +1014,7 @@ void lavaman_run9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run9);
 	// void() lavaman_run9    =[    $walk9, lavaman_run10 ] {lavaman_run();};
-	QCPP_STATE(25.0f, G->lavaman_run10);
+	game::self ().state (25.0f, G->lavaman_run10);
 	qc::lavaman_run ();
 }
 
@@ -1024,7 +1024,7 @@ void lavaman_run10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run10);
 	// void() lavaman_run10 =[    $walk10, lavaman_run11 ] {lavaman_run ();};
-	QCPP_STATE(26.0f, G->lavaman_run11);
+	game::self ().state (26.0f, G->lavaman_run11);
 	qc::lavaman_run ();
 }
 
@@ -1034,7 +1034,7 @@ void lavaman_run11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run11);
 	// void() lavaman_run11 =[    $walk11, lavaman_run12 ] {lavaman_run ();};
-	QCPP_STATE(27.0f, G->lavaman_run12);
+	game::self ().state (27.0f, G->lavaman_run12);
 	qc::lavaman_run ();
 }
 
@@ -1044,7 +1044,7 @@ void lavaman_run12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run12);
 	// void() lavaman_run12 =[    $walk12, lavaman_run13 ] {lavaman_run ();};
-	QCPP_STATE(28.0f, G->lavaman_run13);
+	game::self ().state (28.0f, G->lavaman_run13);
 	qc::lavaman_run ();
 }
 
@@ -1054,7 +1054,7 @@ void lavaman_run13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run13);
 	// void() lavaman_run13 =[    $walk13, lavaman_run14 ] {lavaman_run ();};
-	QCPP_STATE(29.0f, G->lavaman_run14);
+	game::self ().state (29.0f, G->lavaman_run14);
 	qc::lavaman_run ();
 }
 
@@ -1064,7 +1064,7 @@ void lavaman_run14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run14);
 	// void() lavaman_run14 =[    $walk14, lavaman_run15 ] {lavaman_run ();};
-	QCPP_STATE(30.0f, G->lavaman_run15);
+	game::self ().state (30.0f, G->lavaman_run15);
 	qc::lavaman_run ();
 }
 
@@ -1074,7 +1074,7 @@ void lavaman_run15 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run15);
 	// void() lavaman_run15 =[    $walk15, lavaman_run16 ] {lavaman_run ();};
-	QCPP_STATE(31.0f, G->lavaman_run16);
+	game::self ().state (31.0f, G->lavaman_run16);
 	qc::lavaman_run ();
 }
 
@@ -1084,7 +1084,7 @@ void lavaman_run16 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run16);
 	// void() lavaman_run16 =[    $walk16, lavaman_run17 ] {lavaman_run ();};
-	QCPP_STATE(32.0f, G->lavaman_run17);
+	game::self ().state (32.0f, G->lavaman_run17);
 	qc::lavaman_run ();
 }
 
@@ -1094,7 +1094,7 @@ void lavaman_run17 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run17);
 	// void() lavaman_run17 =[    $walk17, lavaman_run18 ] {lavaman_run ();};
-	QCPP_STATE(33.0f, G->lavaman_run18);
+	game::self ().state (33.0f, G->lavaman_run18);
 	qc::lavaman_run ();
 }
 
@@ -1104,7 +1104,7 @@ void lavaman_run18 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run18);
 	// void() lavaman_run18 =[    $walk18, lavaman_run19 ] {lavaman_run ();};
-	QCPP_STATE(34.0f, G->lavaman_run19);
+	game::self ().state (34.0f, G->lavaman_run19);
 	qc::lavaman_run ();
 }
 
@@ -1114,7 +1114,7 @@ void lavaman_run19 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run19);
 	// void() lavaman_run19 =[    $walk19, lavaman_run20 ] {lavaman_run ();};
-	QCPP_STATE(35.0f, G->lavaman_run20);
+	game::self ().state (35.0f, G->lavaman_run20);
 	qc::lavaman_run ();
 }
 
@@ -1124,7 +1124,7 @@ void lavaman_run20 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run20);
 	// void() lavaman_run20 =[    $walk20, lavaman_run21 ] {lavaman_run ();};
-	QCPP_STATE(36.0f, G->lavaman_run21);
+	game::self ().state (36.0f, G->lavaman_run21);
 	qc::lavaman_run ();
 }
 
@@ -1134,7 +1134,7 @@ void lavaman_run21 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run21);
 	// void() lavaman_run21 =[    $walk21, lavaman_run22 ] {lavaman_run ();};
-	QCPP_STATE(37.0f, G->lavaman_run22);
+	game::self ().state (37.0f, G->lavaman_run22);
 	qc::lavaman_run ();
 }
 
@@ -1144,7 +1144,7 @@ void lavaman_run22 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run22);
 	// void() lavaman_run22 =[    $walk22, lavaman_run23 ] {lavaman_run ();};
-	QCPP_STATE(38.0f, G->lavaman_run23);
+	game::self ().state (38.0f, G->lavaman_run23);
 	qc::lavaman_run ();
 }
 
@@ -1154,7 +1154,7 @@ void lavaman_run23 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run23);
 	// void() lavaman_run23 =[    $walk23, lavaman_run24 ] {lavaman_run ();};
-	QCPP_STATE(39.0f, G->lavaman_run24);
+	game::self ().state (39.0f, G->lavaman_run24);
 	qc::lavaman_run ();
 }
 
@@ -1164,7 +1164,7 @@ void lavaman_run24 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run24);
 	// void() lavaman_run24 =[    $walk24, lavaman_run25 ] {lavaman_run ();};
-	QCPP_STATE(40.0f, G->lavaman_run25);
+	game::self ().state (40.0f, G->lavaman_run25);
 	qc::lavaman_run ();
 }
 
@@ -1174,7 +1174,7 @@ void lavaman_run25 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run25);
 	// void() lavaman_run25 =[    $walk25, lavaman_run26 ] {lavaman_run ();};
-	QCPP_STATE(41.0f, G->lavaman_run26);
+	game::self ().state (41.0f, G->lavaman_run26);
 	qc::lavaman_run ();
 }
 
@@ -1184,7 +1184,7 @@ void lavaman_run26 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run26);
 	// void() lavaman_run26 =[    $walk26, lavaman_run27 ] {lavaman_run ();};
-	QCPP_STATE(42.0f, G->lavaman_run27);
+	game::self ().state (42.0f, G->lavaman_run27);
 	qc::lavaman_run ();
 }
 
@@ -1194,7 +1194,7 @@ void lavaman_run27 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run27);
 	// void() lavaman_run27 =[    $walk27, lavaman_run28 ] {lavaman_run ();};
-	QCPP_STATE(43.0f, G->lavaman_run28);
+	game::self ().state (43.0f, G->lavaman_run28);
 	qc::lavaman_run ();
 }
 
@@ -1204,7 +1204,7 @@ void lavaman_run28 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run28);
 	// void() lavaman_run28 =[    $walk28, lavaman_run29 ] {lavaman_run ();};
-	QCPP_STATE(44.0f, G->lavaman_run29);
+	game::self ().state (44.0f, G->lavaman_run29);
 	qc::lavaman_run ();
 }
 
@@ -1214,7 +1214,7 @@ void lavaman_run29 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run29);
 	// void() lavaman_run29 =[    $walk29, lavaman_run30 ] {lavaman_run ();};
-	QCPP_STATE(45.0f, G->lavaman_run30);
+	game::self ().state (45.0f, G->lavaman_run30);
 	qc::lavaman_run ();
 }
 
@@ -1224,7 +1224,7 @@ void lavaman_run30 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run30);
 	// void() lavaman_run30 =[    $walk30, lavaman_run31 ] {lavaman_run ();};
-	QCPP_STATE(46.0f, G->lavaman_run31);
+	game::self ().state (46.0f, G->lavaman_run31);
 	qc::lavaman_run ();
 }
 
@@ -1234,7 +1234,7 @@ void lavaman_run31 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run31);
 	// void() lavaman_run31 =[    $walk31, lavaman_run1 ] {};
-	QCPP_STATE(47.0f, G->lavaman_run1);
+	game::self ().state (47.0f, G->lavaman_run1);
 }
 
 // rogue_lavaman.qc:235
@@ -1255,7 +1255,7 @@ void lavaman_fire1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire1);
 	// void() lavaman_fire1 =[ $attack1, lavaman_fire2 ] { ai_face();};
-	QCPP_STATE(57.0f, G->lavaman_fire2);
+	self.state (57.0f, G->lavaman_fire2);
 	qc::ai_face (self);
 }
 
@@ -1265,7 +1265,7 @@ void lavaman_fire2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire2);
 	// void() lavaman_fire2 =[ $attack2, lavaman_fire3 ] {lavaman_charge();};
-	QCPP_STATE(58.0f, G->lavaman_fire3);
+	self.state (58.0f, G->lavaman_fire3);
 	qc::lavaman_charge (self);
 }
 
@@ -1275,7 +1275,7 @@ void lavaman_fire3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire3);
 	// void() lavaman_fire3 =[ $attack3, lavaman_fire4 ] { ai_face();};
-	QCPP_STATE(59.0f, G->lavaman_fire4);
+	self.state (59.0f, G->lavaman_fire4);
 	qc::ai_face (self);
 }
 
@@ -1285,7 +1285,7 @@ void lavaman_fire4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire4);
 	// void() lavaman_fire4 =[ $attack4, lavaman_fire5 ] {ai_face();};
-	QCPP_STATE(60.0f, G->lavaman_fire5);
+	self.state (60.0f, G->lavaman_fire5);
 	qc::ai_face (self);
 }
 
@@ -1295,7 +1295,7 @@ void lavaman_fire5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire5);
 	// void() lavaman_fire5 =[ $attack5, lavaman_fire6 ] {lavaman_charge();};
-	QCPP_STATE(61.0f, G->lavaman_fire6);
+	self.state (61.0f, G->lavaman_fire6);
 	qc::lavaman_charge (self);
 }
 
@@ -1305,7 +1305,7 @@ void lavaman_fire6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire6);
 	// void() lavaman_fire6 =[ $attack6, lavaman_fire7 ] {ai_face();};
-	QCPP_STATE(62.0f, G->lavaman_fire7);
+	self.state (62.0f, G->lavaman_fire7);
 	qc::ai_face (self);
 }
 
@@ -1315,7 +1315,7 @@ void lavaman_fire7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire7);
 	// void() lavaman_fire7 =[ $attack7, lavaman_fire8 ] {lavaman_missile(1);};
-	QCPP_STATE(63.0f, G->lavaman_fire8);
+	self.state (63.0f, G->lavaman_fire8);
 	qc::lavaman_missile (self, 1.0f);
 }
 
@@ -1325,7 +1325,7 @@ void lavaman_fire8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire8);
 	// void() lavaman_fire8 =[ $attack8, lavaman_fire9 ] {ai_face();};
-	QCPP_STATE(64.0f, G->lavaman_fire9);
+	self.state (64.0f, G->lavaman_fire9);
 	qc::ai_face (self);
 }
 
@@ -1335,7 +1335,7 @@ void lavaman_fire9 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire9);
 	// void() lavaman_fire9 =[ $attack9, lavaman_fire10 ] {ai_face();};
-	QCPP_STATE(65.0f, G->lavaman_fire10);
+	self.state (65.0f, G->lavaman_fire10);
 	qc::ai_face (self);
 }
 
@@ -1345,7 +1345,7 @@ void lavaman_fire10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire10);
 	// void() lavaman_fire10 =[ $attack10, lavaman_fire11 ] {lavaman_charge();};
-	QCPP_STATE(66.0f, G->lavaman_fire11);
+	self.state (66.0f, G->lavaman_fire11);
 	qc::lavaman_charge (self);
 }
 
@@ -1355,7 +1355,7 @@ void lavaman_fire11 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire11);
 	// void() lavaman_fire11 =[ $attack11, lavaman_fire12 ] {ai_face();};
-	QCPP_STATE(67.0f, G->lavaman_fire12);
+	self.state (67.0f, G->lavaman_fire12);
 	qc::ai_face (self);
 }
 
@@ -1365,7 +1365,7 @@ void lavaman_fire12 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire12);
 	// void() lavaman_fire12 =[ $attack12, lavaman_fire13 ] {lavaman_charge();};
-	QCPP_STATE(68.0f, G->lavaman_fire13);
+	self.state (68.0f, G->lavaman_fire13);
 	qc::lavaman_charge (self);
 }
 
@@ -1375,7 +1375,7 @@ void lavaman_fire13 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire13);
 	// void() lavaman_fire13 =[ $attack13, lavaman_fire14 ] {ai_face();};
-	QCPP_STATE(69.0f, G->lavaman_fire14);
+	self.state (69.0f, G->lavaman_fire14);
 	qc::ai_face (self);
 }
 
@@ -1385,7 +1385,7 @@ void lavaman_fire14 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire14);
 	// void() lavaman_fire14 =[ $attack14, lavaman_fire15 ] {ai_face();};
-	QCPP_STATE(70.0f, G->lavaman_fire15);
+	self.state (70.0f, G->lavaman_fire15);
 	qc::ai_face (self);
 }
 
@@ -1395,7 +1395,7 @@ void lavaman_fire15 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire15);
 	// void() lavaman_fire15 =[ $attack15, lavaman_fire16 ] {lavaman_charge();};
-	QCPP_STATE(71.0f, G->lavaman_fire16);
+	self.state (71.0f, G->lavaman_fire16);
 	qc::lavaman_charge (self);
 }
 
@@ -1405,7 +1405,7 @@ void lavaman_fire16 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire16);
 	// void() lavaman_fire16 =[ $attack16, lavaman_fire17 ] {lavaman_charge();};
-	QCPP_STATE(72.0f, G->lavaman_fire17);
+	self.state (72.0f, G->lavaman_fire17);
 	qc::lavaman_charge (self);
 }
 
@@ -1415,7 +1415,7 @@ void lavaman_fire17 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire17);
 	// void() lavaman_fire17 =[ $attack17, lavaman_fire18 ] {ai_face();};
-	QCPP_STATE(73.0f, G->lavaman_fire18);
+	self.state (73.0f, G->lavaman_fire18);
 	qc::ai_face (self);
 }
 
@@ -1425,7 +1425,7 @@ void lavaman_fire18 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire18);
 	// void() lavaman_fire18 =[ $attack18, lavaman_fire19 ] {lavaman_missile(2);};
-	QCPP_STATE(74.0f, G->lavaman_fire19);
+	self.state (74.0f, G->lavaman_fire19);
 	qc::lavaman_missile (self, 2.0f);
 }
 
@@ -1435,7 +1435,7 @@ void lavaman_fire19 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire19);
 	// void() lavaman_fire19 =[ $attack19, lavaman_fire20 ] {ai_face();};
-	QCPP_STATE(75.0f, G->lavaman_fire20);
+	self.state (75.0f, G->lavaman_fire20);
 	qc::ai_face (self);
 }
 
@@ -1445,7 +1445,7 @@ void lavaman_fire20 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire20);
 	// void() lavaman_fire20 =[ $attack20, lavaman_fire21 ] {ai_face();};
-	QCPP_STATE(76.0f, G->lavaman_fire21);
+	self.state (76.0f, G->lavaman_fire21);
 	qc::ai_face (self);
 }
 
@@ -1455,7 +1455,7 @@ void lavaman_fire21 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire21);
 	// void() lavaman_fire21 =[ $attack21, lavaman_fire22 ] {ai_face();};
-	QCPP_STATE(77.0f, G->lavaman_fire22);
+	self.state (77.0f, G->lavaman_fire22);
 	qc::ai_face (self);
 }
 
@@ -1465,7 +1465,7 @@ void lavaman_fire22 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire22);
 	// void() lavaman_fire22 =[ $attack22, lavaman_fire23 ] {lavaman_charge();};
-	QCPP_STATE(78.0f, G->lavaman_fire23);
+	self.state (78.0f, G->lavaman_fire23);
 	qc::lavaman_charge (self);
 }
 
@@ -1475,7 +1475,7 @@ void lavaman_fire23 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire23);
 	// void() lavaman_fire23 =[ $attack23, lavaman_run1 ] {};
-	QCPP_STATE(79.0f, G->lavaman_run1);
+	game::self ().state (79.0f, G->lavaman_run1);
 }
 
 // rogue_lavaman.qc:261
@@ -1484,7 +1484,7 @@ void lavaman_shocka1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka1);
 	// void() lavaman_shocka1 =[ $shocka1, lavaman_shocka2 ] {if(self.mg3_lavaman) sound(self, CHAN_VOICE, "boss1/pain.wav", 1, ATTN_NORM);};
-	QCPP_STATE(80.0f, G->lavaman_shocka2);
+	self.state (80.0f, G->lavaman_shocka2);
 	if (self->mg3_lavaman != 0.0f)
 	{
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::boss1_pain_wav, 1.0f, G->TRUE_);
@@ -1497,7 +1497,7 @@ void lavaman_shocka2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka2);
 	// void() lavaman_shocka2 =[ $shocka2, lavaman_shocka3 ] {};
-	QCPP_STATE(81.0f, G->lavaman_shocka3);
+	game::self ().state (81.0f, G->lavaman_shocka3);
 }
 
 // rogue_lavaman.qc:263
@@ -1506,7 +1506,7 @@ void lavaman_shocka3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka3);
 	// void() lavaman_shocka3 =[ $shocka3, lavaman_shocka4 ] {};
-	QCPP_STATE(82.0f, G->lavaman_shocka4);
+	game::self ().state (82.0f, G->lavaman_shocka4);
 }
 
 // rogue_lavaman.qc:264
@@ -1515,7 +1515,7 @@ void lavaman_shocka4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka4);
 	// void() lavaman_shocka4 =[ $shocka4, lavaman_shocka5 ] {};
-	QCPP_STATE(83.0f, G->lavaman_shocka5);
+	game::self ().state (83.0f, G->lavaman_shocka5);
 }
 
 // rogue_lavaman.qc:265
@@ -1524,7 +1524,7 @@ void lavaman_shocka5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka5);
 	// void() lavaman_shocka5 =[ $shocka5, lavaman_shocka6 ] {};
-	QCPP_STATE(84.0f, G->lavaman_shocka6);
+	game::self ().state (84.0f, G->lavaman_shocka6);
 }
 
 // rogue_lavaman.qc:266
@@ -1533,7 +1533,7 @@ void lavaman_shocka6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka6);
 	// void() lavaman_shocka6 =[ $shocka6, lavaman_shocka7 ] {};
-	QCPP_STATE(85.0f, G->lavaman_shocka7);
+	game::self ().state (85.0f, G->lavaman_shocka7);
 }
 
 // rogue_lavaman.qc:267
@@ -1542,7 +1542,7 @@ void lavaman_shocka7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka7);
 	// void() lavaman_shocka7 =[ $shocka7, lavaman_shocka8 ] {};
-	QCPP_STATE(86.0f, G->lavaman_shocka8);
+	game::self ().state (86.0f, G->lavaman_shocka8);
 }
 
 // rogue_lavaman.qc:268
@@ -1551,7 +1551,7 @@ void lavaman_shocka8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka8);
 	// void() lavaman_shocka8 =[ $shocka8, lavaman_shocka9 ] {};
-	QCPP_STATE(87.0f, G->lavaman_shocka9);
+	game::self ().state (87.0f, G->lavaman_shocka9);
 }
 
 // rogue_lavaman.qc:269
@@ -1560,7 +1560,7 @@ void lavaman_shocka9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka9);
 	// void() lavaman_shocka9 =[ $shocka9, lavaman_shocka10 ] {};
-	QCPP_STATE(88.0f, G->lavaman_shocka10);
+	game::self ().state (88.0f, G->lavaman_shocka10);
 }
 
 // rogue_lavaman.qc:270
@@ -1569,7 +1569,7 @@ void lavaman_shocka10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_shocka10);
 	// void() lavaman_shocka10 =[ $shocka10, lavaman_run1 ] {};
-	QCPP_STATE(89.0f, G->lavaman_run1);
+	game::self ().state (89.0f, G->lavaman_run1);
 }
 
 // rogue_lavaman.qc:273
@@ -1620,7 +1620,7 @@ void lavaman_death1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_death1);
 	// void() lavaman_death1 = [$death1, lavaman_death2]
-	QCPP_STATE(48.0f, G->lavaman_death2);
+	self.state (48.0f, G->lavaman_death2);
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_death_wav, 1.0f, G->TRUE_);
 	// };
@@ -1632,7 +1632,7 @@ void lavaman_death2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_death2);
 	// void() lavaman_death2 = [$death2, lavaman_death3] {};
-	QCPP_STATE(49.0f, G->lavaman_death3);
+	game::self ().state (49.0f, G->lavaman_death3);
 }
 
 // rogue_lavaman.qc:297
@@ -1641,7 +1641,7 @@ void lavaman_death3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_death3);
 	// void() lavaman_death3 = [$death3, lavaman_death4] {};
-	QCPP_STATE(50.0f, G->lavaman_death4);
+	game::self ().state (50.0f, G->lavaman_death4);
 }
 
 // rogue_lavaman.qc:298
@@ -1650,7 +1650,7 @@ void lavaman_death4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_death4);
 	// void() lavaman_death4 = [$death4, lavaman_death5] {};
-	QCPP_STATE(51.0f, G->lavaman_death5);
+	game::self ().state (51.0f, G->lavaman_death5);
 }
 
 // rogue_lavaman.qc:299
@@ -1659,7 +1659,7 @@ void lavaman_death5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_death5);
 	// void() lavaman_death5 = [$death5, lavaman_death6] {};
-	QCPP_STATE(52.0f, G->lavaman_death6);
+	game::self ().state (52.0f, G->lavaman_death6);
 }
 
 // rogue_lavaman.qc:300
@@ -1668,7 +1668,7 @@ void lavaman_death6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_death6);
 	// void() lavaman_death6 = [$death6, lavaman_death7] {};
-	QCPP_STATE(53.0f, G->lavaman_death7);
+	game::self ().state (53.0f, G->lavaman_death7);
 }
 
 // rogue_lavaman.qc:301
@@ -1677,7 +1677,7 @@ void lavaman_death7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_death7);
 	// void() lavaman_death7 = [$death7, lavaman_death8] {};
-	QCPP_STATE(54.0f, G->lavaman_death8);
+	game::self ().state (54.0f, G->lavaman_death8);
 }
 
 // rogue_lavaman.qc:302
@@ -1686,7 +1686,7 @@ void lavaman_death8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_death8);
 	// void() lavaman_death8 = [$death8, lavaman_death9] {};
-	QCPP_STATE(55.0f, G->lavaman_death9);
+	game::self ().state (55.0f, G->lavaman_death9);
 }
 
 // rogue_lavaman.qc:303
@@ -1696,7 +1696,7 @@ void lavaman_death9 (Ent self)
 	const FnFrame frame (fnum::lavaman_death9);
 	glm::vec3 ternary;
 	// void() lavaman_death9 = [$death9, lavaman_death10]
-	QCPP_STATE(56.0f, G->lavaman_death10);
+	self.state (56.0f, G->lavaman_death10);
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
 	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -1722,7 +1722,7 @@ void lavaman_death10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_death10);
 	// void() lavaman_death10 = [$death9, lavaman_death10]
-	QCPP_STATE(56.0f, G->lavaman_death10);
+	self.state (56.0f, G->lavaman_death10);
 	// if(self.mg3_lavaman)
 	if (self->mg3_lavaman != 0.0f)
 	{

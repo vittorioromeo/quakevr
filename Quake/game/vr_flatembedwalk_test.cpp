@@ -660,7 +660,10 @@ void VR_FW_Frame ()
 			G->vr_fw_bothmin = G->vr_fw_bothmin + 1.0f;
 		}
 		// if(t > 1)
-		if (!(t > 1.0f)) goto s308334;
+		if (!(t > 1.0f))
+		{
+			QCPP_LEAVE(); return;
+		}
 		// float armOn3 = (cvar_hget(cvarh_vr_flat_embed_arm) != 0);
 		armOn3 = qbi::cvar_hget(G->cvarh_vr_flat_embed_arm) != 0.0f;
 		// if(armOn3)
@@ -718,7 +721,10 @@ void VR_FW_Frame ()
 			G->vr_fw_stillin = 0.0f;
 		}
 		// if(t > 0.5)
-		if (!(t > 0.5f)) goto s308334;
+		if (!(t > 0.5f))
+		{
+			QCPP_LEAVE(); return;
+		}
 		// vr_test_tag, vr_fw_stillgapm, vr_fw_stillgapo, vr_fw_pastmain, vr_fw_pastoff),
 		bi::sprintf (qstr::s_stood_still_after_the_stab, G->vr_test_tag, G->vr_fw_stillgapm, G->vr_fw_stillgapo, G->vr_fw_pastmain, G->vr_fw_pastoff);
 		// vr_fw_dmax6, vr_fw_dcut, vr_fw_stillin ? "still stuck" : "the hold ended")));
@@ -780,7 +786,10 @@ void VR_FW_Frame ()
 			G->vr_fw_walkpast = qbi::max_(G->vr_fw_walkpast, E(p)->vr_embed_armpast.y);
 		}
 		// if(w == world || t > 3)
-		if (!((w == G->world.ofs ()) || (t > 3.0f))) goto s308334;
+		if (!((w == G->world.ofs ()) || (t > 3.0f)))
+		{
+			QCPP_LEAVE(); return;
+		}
 		// vr_fw_end = VR_FW_How(p, vr_fw_w);
 		G->vr_fw_end = qc::VR_FW_How(game::self (), Ent (p), G->vr_fw_w);
 		// localcmd("-back\n");
@@ -915,7 +924,6 @@ void VR_FW_Frame ()
 		qc::VR_FW_Next(game::self ());
 	}
 	// };
-s308334:
 	QCPP_LEAVE(); return;
 }
 } // namespace qc

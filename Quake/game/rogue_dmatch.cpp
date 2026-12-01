@@ -292,9 +292,12 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 				// attacker.super_damage_finished = time + 30;
 				attacker.set (&qfields::super_damage_finished, G->time + 30.0f);
 				// else if(tagToken.tag_frags == 10)
-				goto s379343;
+				return;
 			}
-			if (!(E(tagToken)->tag_frags == 10.0f)) goto s379343;
+			if (!(E(tagToken)->tag_frags == 10.0f))
+			{
+				return;
+			}
 			// bprint(attacker.netname);
 			// bprint(" lost the tag token\n");
 			game::bprint (E(attacker)->netname, qstr::lost_the_tag_token_nl_2);
@@ -317,7 +320,10 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
 			qc::sound(self, G->cVR_OffHand, qstr::runes_end1_wav, 1.0f, G->TRUE_);
 			// if(attacker.classname == "player")
-			if (!QCPP_SEQ(E(attacker)->classname, qstr::player)) goto s379343;
+			if (!QCPP_SEQ(E(attacker)->classname, qstr::player))
+			{
+				return;
+			}
 			// tag_token_owner = attacker;
 			G->tag_token_owner = attacker;
 			// tagToken.tag_frags = 0;
@@ -341,7 +347,6 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 		attacker.set (&qfields::frags, E(attacker)->frags + 1.0f);
 	}
 	// };
-s379343:
 }
 } // namespace qc
 

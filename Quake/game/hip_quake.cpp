@@ -94,7 +94,10 @@ void earthquake_postthink (Ent self)
 			G->quakeactive = 1.0f;
 		}
 		// if(self.flags & FL_ONGROUND)
-		if (!((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)) goto s375379;
+		if (!((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f))
+		{
+			return;
+		}
 		// self.velocity = self.velocity + (random() * '0 0 150');
 		v0 = self->velocity;
 		v1 = qbi::random() * glm::vec3(0.0f, 0.0f, 150.0f);
@@ -111,7 +114,6 @@ void earthquake_postthink (Ent self)
 		G->quakeactive = 0.0f;
 	}
 	// };
-s375379:
 }
 
 // hip_quake.qc:62

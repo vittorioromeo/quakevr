@@ -118,6 +118,9 @@ public:
 	void set (Ent qfields::*m, Ent v) const;
 	void set (Fn qfields::*m, Fn v) const;
 
+	// QuakeC's frame function prefix `[frame, think]` (QCPP_STATE on self): nextthink, frame, think (game_ent.h)
+	void state (float frame, Fn think) const;
+
 private:
 	// a member's field offset in ints (what QSETF's fld:: constants were)
 	template <typename T> int index (T qfields::*m) const;

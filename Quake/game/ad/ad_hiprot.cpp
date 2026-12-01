@@ -475,7 +475,10 @@ void ad_rotate_entity_use (Ent self)
 	if (self->state == G->cVR_OffHand)
 	{
 		// if ( self.spawnflags & ad_ROTENTITY_TOGGLE ) {
-		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)) goto s446653;
+		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f))
+		{
+			return;
+		}
 		// if ( self.speed ) {
 		if (self->speed != 0.0f)
 		{
@@ -484,7 +487,7 @@ void ad_rotate_entity_use (Ent self)
 			// self.state = ad_RSTATE_SLOWINGDOWN;
 			self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else {
-			goto s446653;
+			return;
 		}
 		// self.state = ad_RSTATE_INACTIVE;
 		self.set (&qfields::state, G->TRUE_);
@@ -510,7 +513,7 @@ void ad_rotate_entity_use (Ent self)
 			// self.state = ad_RSTATE_SPEEDINGUP;
 			self.set (&qfields::state, G->VR_ATT_DAGGER_);
 			// else {
-			goto s446653;
+			return;
 		}
 		// self.state = ad_RSTATE_ACTIVE;
 		self.set (&qfields::state, 0.0f);
@@ -521,7 +524,10 @@ void ad_rotate_entity_use (Ent self)
 	if (self->state == G->VR_ATT_DAGGER_)
 	{
 		// if ( self.spawnflags & ad_ROTENTITY_TOGGLE ) {
-		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)) goto s446653;
+		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f))
+		{
+			return;
+		}
 		// self.state = ad_RSTATE_SLOWINGDOWN;
 		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// };
@@ -530,7 +536,6 @@ void ad_rotate_entity_use (Ent self)
 	// self.state = ad_RSTATE_SPEEDINGUP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// };
-s446653:
 }
 
 // ad/ad_hiprot.qc:376
@@ -1466,7 +1471,10 @@ void ad_rotate_door_group_reversedirection ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!G->self) goto s447536;
+			if (!G->self)
+			{
+				return;
+			}
 			// ad_rotate_door_reversedirection();
 			qc::ad_rotate_door_reversedirection(game::self ());
 			// self = find( self, ad_group, ad_name);
@@ -1477,7 +1485,6 @@ void ad_rotate_door_group_reversedirection ()
 	// else ad_rotate_door_reversedirection();
 	qc::ad_rotate_door_reversedirection(game::self ());
 	// };
-s447536:
 }
 
 // ad/ad_hiprot.qc:1006

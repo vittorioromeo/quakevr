@@ -395,7 +395,10 @@ void elvtr_use (Ent self)
 	if (G->ELV_BUTN_DIR_ == -1.0f)
 	{
 		// if(self.elevatorOnFloor > 0)
-		if (!(self->elevatorOnFloor > 0.0f)) goto s387871;
+		if (!(self->elevatorOnFloor > 0.0f))
+		{
+			return;
+		}
 		// self.elevatorToFloor = self.elevatorOnFloor - 1;
 		self.set (&qfields::elevatorToFloor, self->elevatorOnFloor - 1.0f);
 		// elvtr_go ();
@@ -416,7 +419,6 @@ void elvtr_use (Ent self)
 		}
 		// };
 	}
-s387871:
 }
 
 // rogue_newplats.qc:226
@@ -912,7 +914,10 @@ void func_new_plat (Ent self)
 			self.set (&qfields::state, 0.0f);
 			// if(!self.health)
 		}
-		if (QI(self->health)) goto s388376;
+		if (QI(self->health))
+		{
+			return;
+		}
 		// self.health = 5;
 		self.set (&qfields::health, 5.0f);
 		// };
@@ -933,7 +938,7 @@ void func_new_plat (Ent self)
 			// self.state = STATE_BOTTOM;
 			self.set (&qfields::state, G->TRUE_);
 			// else
-			goto s388376;
+			return;
 		}
 		// self.state = STATE_TOP;
 		self.set (&qfields::state, 0.0f);
@@ -1031,7 +1036,6 @@ void func_new_plat (Ent self)
 		}
 		// };
 	}
-s388376:
 }
 } // namespace qc
 

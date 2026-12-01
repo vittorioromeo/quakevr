@@ -487,11 +487,17 @@ void ad_func_insvolume_controller_think ()
 		if (E(self->owner)->ad_targetnumber == G->TRUE_)
 		{
 			// if (self.owner.target != "") {
-			if (!QI(QCPP_SNE(E(self->owner)->target, qstr::empty))) goto s523810;
+			if (!QI(QCPP_SNE(E(self->owner)->target, qstr::empty)))
+			{
+				return;
+			}
 			// ad_trigger_strs(self.owner.target, self.owner);
 			qc::ad_trigger_strs(game::Str (QI(E(self->owner)->target.bits ())), self->owner);
 			// if (self.owner.wait < 0) self.owner.target = "";
-			if (!(E(self->owner)->wait < 0.0f)) goto s523810;
+			if (!(E(self->owner)->wait < 0.0f))
+			{
+				return;
+			}
 			self->owner.set (&qfields::target, qstr::empty);
 			// };
 			return;
@@ -500,11 +506,17 @@ void ad_func_insvolume_controller_think ()
 		if (E(self->owner)->ad_targetnumber == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			// if (self.owner.message != "") {
-			if (!QI(QCPP_SNE(E(self->owner)->message, qstr::empty))) goto s523810;
+			if (!QI(QCPP_SNE(E(self->owner)->message, qstr::empty)))
+			{
+				return;
+			}
 			// ad_trigger_strs(self.owner.message, self.owner);
 			qc::ad_trigger_strs(game::Str (QI(E(self->owner)->message.bits ())), self->owner);
 			// if (self.owner.wait < 0) self.owner.message = "";
-			if (!(E(self->owner)->wait < 0.0f)) goto s523810;
+			if (!(E(self->owner)->wait < 0.0f))
+			{
+				return;
+			}
 			self->owner.set (&qfields::message, qstr::empty);
 			// };
 			return;
@@ -517,7 +529,6 @@ void ad_func_insvolume_controller_think ()
 		}
 		// };
 	}
-s523810:
 }
 
 // ad/ad_func_insvolume.qc:238

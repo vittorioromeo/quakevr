@@ -112,11 +112,12 @@ float ad_mathlib_sqrt (float ad_num)
 		ad_apr = 1.0f;
 		// ad_apr = (ad_num + (ad_apr * ad_apr)) / (2 * ad_apr);
 	}
-s443896:
-	frame.loop ();
-	ad_apr = (ad_num + (ad_apr * ad_apr)) / (2.0f * ad_apr);
-	// while (fabs((ad_apr * ad_apr) - ad_num) > (ad_num * ad_mathlib_accuracy));
-	if (qbi::fabs((ad_apr * ad_apr) - ad_num) > (ad_num * G->ad_mathlib_accuracy)) goto s443896;
+	do
+	{
+		frame.loop ();
+		ad_apr = (ad_num + (ad_apr * ad_apr)) / (2.0f * ad_apr);
+		// while (fabs((ad_apr * ad_apr) - ad_num) > (ad_num * ad_mathlib_accuracy));
+	} while (qbi::fabs((ad_apr * ad_apr) - ad_num) > (ad_num * G->ad_mathlib_accuracy));
 	// return ad_apr;
 	return ad_apr;
 }
@@ -696,19 +697,20 @@ glm::vec3 ad_mathlib_randomvec ()
 	float t3;
 	glm::vec3 ad_v;
 	// ad_v_x = random() * 2 - 1;
-s444269:
-	frame.loop ();
-	t3 = qbi::random() * 2.0f;
-	ad_v.x = t3 - 1.0f;
-	// ad_v_y = random() * 2 - 1;
-	t3 = qbi::random() * 2.0f;
-	ad_v.y = t3 - 1.0f;
-	// ad_v_z = random() * 2 - 1;
-	t3 = qbi::random() * 2.0f;
-	ad_v.z = t3 - 1.0f;
-	// while(vlen(ad_v) > 1);
-	t3 = qbi::vlen(ad_v) > 1.0f;
-	if (QI(t3)) goto s444269;
+	do
+	{
+		frame.loop ();
+		t3 = qbi::random() * 2.0f;
+		ad_v.x = t3 - 1.0f;
+		// ad_v_y = random() * 2 - 1;
+		t3 = qbi::random() * 2.0f;
+		ad_v.y = t3 - 1.0f;
+		// ad_v_z = random() * 2 - 1;
+		t3 = qbi::random() * 2.0f;
+		ad_v.z = t3 - 1.0f;
+		// while(vlen(ad_v) > 1);
+		t3 = qbi::vlen(ad_v) > 1.0f;
+	} while (QI(t3));
 	// return ad_v;
 	return ad_v;
 }

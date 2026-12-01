@@ -159,7 +159,7 @@ def derive():
                     r'^(?:\[\[maybe_unused\]\] )?[\w:]+ \w+(?: = [FIV]\(\d+\))?(?:, \w+(?: = [FIV]\(\d+\))?)*;(?: //.*)?$', s) or re.match(
                     r'^(?:\[\[maybe_unused\]\] )?(?:float|int|glm::vec3) ret[FIV] = (?:F|I|QV)\(OFS_RETURN\);$', s):  # (game_rettemp.py)
                 continue
-            g = re.match(r'QCPP_STATE\(([-\d.e]+)f?, G->(\w+)\);$', s)
+            g = re.match(r'(?:QCPP_STATE\(|(?:self|game::self \(\))\.state \()([-\d.e]+)f?, G->(\w+)\);$', s)
             if g:
                 f = float(g.group(1))
                 if 0 <= f < 65536 and float(int(f)) == f:

@@ -142,7 +142,7 @@ void ad_eel_stand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_stand);
 	// void() ad_eel_stand = [ $eswim1, ad_eel_swim ] {
-	QCPP_STATE(0.0f, G->ad_eel_swim);
+	game::self ().state (0.0f, G->ad_eel_swim);
 	// self.ad_walkframe = 0; self.state = ad_EEL_STAND; ad_eel_swim();};
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, G->TRUE_);
@@ -155,7 +155,7 @@ void ad_eel_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_walk);
 	// void() ad_eel_walk = [ $eswim1, ad_eel_swim ] {
-	QCPP_STATE(0.0f, G->ad_eel_swim);
+	game::self ().state (0.0f, G->ad_eel_swim);
 	// self.ad_walkframe = 0; self.state = ad_EEL_WALK; ad_eel_swim();};
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -168,7 +168,7 @@ void ad_eel_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_run);
 	// void() ad_eel_run = [ $eswim1, ad_eel_swim ] {
-	QCPP_STATE(0.0f, G->ad_eel_swim);
+	game::self ().state (0.0f, G->ad_eel_swim);
 	// self.ad_walkframe = 0; self.state = ad_EEL_RUN; ad_eel_swim();};
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -216,7 +216,7 @@ void ad_eel_attack1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack1);
 	// void() ad_eel_attack1 = [ $eswim1, ad_eel_attack2 ] {self.skin = 1;ad_ai_face();
-	QCPP_STATE(0.0f, G->ad_eel_attack2);
+	self.state (0.0f, G->ad_eel_attack2);
 	self.set (&qfields::skin, 1.0f);
 	qc::ad_ai_face(self);
 	// sound (self, ad_CHAN_VOICE, "eel/attack1.wav", 1, ad_ATTN_NORM);};
@@ -229,7 +229,7 @@ void ad_eel_attack2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack2);
 	// void() ad_eel_attack2 = [ $eswim2, ad_eel_attack3 ] {self.skin = 2;ad_ai_face();
-	QCPP_STATE(1.0f, G->ad_eel_attack3);
+	self.state (1.0f, G->ad_eel_attack3);
 	self.set (&qfields::skin, 2.0f);
 	qc::ad_ai_face(self);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;};
@@ -242,7 +242,7 @@ void ad_eel_attack3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack3);
 	// void() ad_eel_attack3 = [ $eswim3, ad_eel_attack4 ] {self.skin = 3;ad_ai_face();};
-	QCPP_STATE(2.0f, G->ad_eel_attack4);
+	self.state (2.0f, G->ad_eel_attack4);
 	self.set (&qfields::skin, 3.0f);
 	qc::ad_ai_face(self);
 }
@@ -253,7 +253,7 @@ void ad_eel_attack4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack4);
 	// void() ad_eel_attack4 = [ $eswim4, ad_eel_attack5 ] {self.skin = 4;ad_ai_face();
-	QCPP_STATE(3.0f, G->ad_eel_attack5);
+	self.state (3.0f, G->ad_eel_attack5);
 	self.set (&qfields::skin, 4.0f);
 	qc::ad_ai_face(self);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;};
@@ -266,7 +266,7 @@ void ad_eel_attack5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack5);
 	// void() ad_eel_attack5 = [ $eswim5, ad_eel_attack6 ] {self.skin = 5;ad_ai_face();};
-	QCPP_STATE(4.0f, G->ad_eel_attack6);
+	self.state (4.0f, G->ad_eel_attack6);
 	self.set (&qfields::skin, 5.0f);
 	qc::ad_ai_face(self);
 }
@@ -277,7 +277,7 @@ void ad_eel_attack6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack6);
 	// void() ad_eel_attack6 = [ $eswim6, ad_eel_attack7 ] {
-	QCPP_STATE(5.0f, G->ad_eel_attack7);
+	self.state (5.0f, G->ad_eel_attack7);
 	// self.skin = 4; ad_ai_face(); ad_eel_plasma();};
 	self.set (&qfields::skin, 4.0f);
 	qc::ad_ai_face(self);
@@ -290,7 +290,7 @@ void ad_eel_attack7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack7);
 	// void() ad_eel_attack7 = [ $eswim1, ad_eel_attack8 ] {self.skin = 5;};
-	QCPP_STATE(0.0f, G->ad_eel_attack8);
+	self.state (0.0f, G->ad_eel_attack8);
 	self.set (&qfields::skin, 5.0f);
 }
 
@@ -300,7 +300,7 @@ void ad_eel_attack8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack8);
 	// void() ad_eel_attack8 = [ $eswim2, ad_eel_attack9 ] {self.skin = 4;};
-	QCPP_STATE(1.0f, G->ad_eel_attack9);
+	self.state (1.0f, G->ad_eel_attack9);
 	self.set (&qfields::skin, 4.0f);
 }
 
@@ -310,7 +310,7 @@ void ad_eel_attack9 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack9);
 	// void() ad_eel_attack9 = [ $eswim3, ad_eel_attack10 ] {self.skin = 3;};
-	QCPP_STATE(2.0f, G->ad_eel_attack10);
+	self.state (2.0f, G->ad_eel_attack10);
 	self.set (&qfields::skin, 3.0f);
 }
 
@@ -320,7 +320,7 @@ void ad_eel_attack10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack10);
 	// void() ad_eel_attack10 = [ $eswim4, ad_eel_attack11 ] {self.skin = 2;};
-	QCPP_STATE(3.0f, G->ad_eel_attack11);
+	self.state (3.0f, G->ad_eel_attack11);
 	self.set (&qfields::skin, 2.0f);
 }
 
@@ -330,7 +330,7 @@ void ad_eel_attack11 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack11);
 	// void() ad_eel_attack11 = [ $eswim5, ad_eel_attack12 ] {self.skin = 1;ad_ai_face();};
-	QCPP_STATE(4.0f, G->ad_eel_attack12);
+	self.state (4.0f, G->ad_eel_attack12);
 	self.set (&qfields::skin, 1.0f);
 	qc::ad_ai_face(self);
 }
@@ -341,7 +341,7 @@ void ad_eel_attack12 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_attack12);
 	// void() ad_eel_attack12 = [ $eswim6, ad_eel_run ] {self.skin = 0;ad_ai_face();};
-	QCPP_STATE(5.0f, G->ad_eel_run);
+	self.state (5.0f, G->ad_eel_run);
 	self.set (&qfields::skin, 0.0f);
 	qc::ad_ai_face(self);
 }
@@ -352,7 +352,7 @@ void ad_eel_pain1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain1);
 	// void() ad_eel_pain1 = [ $edeath1, ad_eel_pain2] {};
-	QCPP_STATE(6.0f, G->ad_eel_pain2);
+	game::self ().state (6.0f, G->ad_eel_pain2);
 }
 
 // ad/ad_mon_eel.qc:88
@@ -361,7 +361,7 @@ void ad_eel_pain2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain2);
 	// void() ad_eel_pain2 = [ $edeath2, ad_eel_pain3] {};
-	QCPP_STATE(7.0f, G->ad_eel_pain3);
+	game::self ().state (7.0f, G->ad_eel_pain3);
 }
 
 // ad/ad_mon_eel.qc:89
@@ -370,7 +370,7 @@ void ad_eel_pain3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain3);
 	// void() ad_eel_pain3 = [ $edeath3, ad_eel_pain4] {};
-	QCPP_STATE(8.0f, G->ad_eel_pain4);
+	game::self ().state (8.0f, G->ad_eel_pain4);
 }
 
 // ad/ad_mon_eel.qc:90
@@ -379,7 +379,7 @@ void ad_eel_pain4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain4);
 	// void() ad_eel_pain4 = [ $edeath4, ad_eel_pain5] {};
-	QCPP_STATE(9.0f, G->ad_eel_pain5);
+	game::self ().state (9.0f, G->ad_eel_pain5);
 }
 
 // ad/ad_mon_eel.qc:91
@@ -388,7 +388,7 @@ void ad_eel_pain5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain5);
 	// void() ad_eel_pain5 = [ $edeath3, ad_eel_pain6] {};
-	QCPP_STATE(8.0f, G->ad_eel_pain6);
+	game::self ().state (8.0f, G->ad_eel_pain6);
 }
 
 // ad/ad_mon_eel.qc:92
@@ -397,7 +397,7 @@ void ad_eel_pain6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain6);
 	// void() ad_eel_pain6 = [ $edeath2, ad_eel_pain7] {};
-	QCPP_STATE(7.0f, G->ad_eel_pain7);
+	game::self ().state (7.0f, G->ad_eel_pain7);
 }
 
 // ad/ad_mon_eel.qc:93
@@ -406,7 +406,7 @@ void ad_eel_pain7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain7);
 	// void() ad_eel_pain7 = [ $edeath1, ad_eel_run] {};
-	QCPP_STATE(6.0f, G->ad_eel_run);
+	game::self ().state (6.0f, G->ad_eel_run);
 }
 
 // ad/ad_mon_eel.qc:97
@@ -445,7 +445,7 @@ void ad_eel_die1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die1);
 	// void() ad_eel_die1 = [ $edeath1, ad_eel_die2 ] {};
-	QCPP_STATE(6.0f, G->ad_eel_die2);
+	game::self ().state (6.0f, G->ad_eel_die2);
 }
 
 // ad/ad_mon_eel.qc:113
@@ -454,7 +454,7 @@ void ad_eel_die2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die2);
 	// void() ad_eel_die2 = [ $edeath2, ad_eel_die3 ] {ad_monster_check_gib();};
-	QCPP_STATE(7.0f, G->ad_eel_die3);
+	game::self ().state (7.0f, G->ad_eel_die3);
 	qc::ad_monster_check_gib ();
 }
 
@@ -464,7 +464,7 @@ void ad_eel_die3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die3);
 	// void() ad_eel_die3 = [ $edeath3, ad_eel_die4 ] {ad_monster_check_gib();self.solid = ad_SOLID_NOT;};
-	QCPP_STATE(8.0f, G->ad_eel_die4);
+	game::self ().state (8.0f, G->ad_eel_die4);
 	qc::ad_monster_check_gib();
 	game::self ().set (&qfields::solid, 0.0f);
 }
@@ -476,7 +476,7 @@ void ad_eel_die4 (Ent self)
 	const FnFrame frame (fnum::ad_eel_die4);
 	int t0;
 	// void() ad_eel_die4 = [ $edeath4, ad_eel_die5 ] {
-	QCPP_STATE(9.0f, G->ad_eel_die5);
+	self.state (9.0f, G->ad_eel_die5);
 	// self.movetype = ad_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.velocity_z = 10 + random()*10;
@@ -494,7 +494,7 @@ void ad_eel_die5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die5);
 	// void() ad_eel_die5 = [ $edeath5, ad_eel_die6 ] {};
-	QCPP_STATE(10.0f, G->ad_eel_die6);
+	game::self ().state (10.0f, G->ad_eel_die6);
 }
 
 // ad/ad_mon_eel.qc:122
@@ -503,7 +503,7 @@ void ad_eel_die6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die6);
 	// void() ad_eel_die6 = [ $edeath6, ad_eel_die7 ] {};
-	QCPP_STATE(11.0f, G->ad_eel_die7);
+	game::self ().state (11.0f, G->ad_eel_die7);
 }
 
 // ad/ad_mon_eel.qc:123
@@ -512,7 +512,7 @@ void ad_eel_die7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die7);
 	// void() ad_eel_die7 = [ $edeath7, ad_eel_die8 ] {};
-	QCPP_STATE(12.0f, G->ad_eel_die8);
+	game::self ().state (12.0f, G->ad_eel_die8);
 }
 
 // ad/ad_mon_eel.qc:124
@@ -521,7 +521,7 @@ void ad_eel_die8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die8);
 	// void() ad_eel_die8 = [ $edeath8, ad_eel_die9 ] {};
-	QCPP_STATE(13.0f, G->ad_eel_die9);
+	game::self ().state (13.0f, G->ad_eel_die9);
 }
 
 // ad/ad_mon_eel.qc:125
@@ -530,7 +530,7 @@ void ad_eel_die9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die9);
 	// void() ad_eel_die9 = [ $edeath9, ad_eel_die10 ] {};
-	QCPP_STATE(14.0f, G->ad_eel_die10);
+	game::self ().state (14.0f, G->ad_eel_die10);
 }
 
 // ad/ad_mon_eel.qc:126
@@ -539,7 +539,7 @@ void ad_eel_die10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die10);
 	// void() ad_eel_die10 = [ $edeath10, ad_eel_die11 ] {};
-	QCPP_STATE(15.0f, G->ad_eel_die11);
+	game::self ().state (15.0f, G->ad_eel_die11);
 }
 
 // ad/ad_mon_eel.qc:127
@@ -548,7 +548,7 @@ void ad_eel_die11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die11);
 	// void() ad_eel_die11 = [ $edeath11, ad_eel_die12 ] {};
-	QCPP_STATE(16.0f, G->ad_eel_die12);
+	game::self ().state (16.0f, G->ad_eel_die12);
 }
 
 // ad/ad_mon_eel.qc:128
@@ -557,7 +557,7 @@ void ad_eel_die12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die12);
 	// void() ad_eel_die12 = [ $edeath12, ad_eel_die13 ] {};
-	QCPP_STATE(17.0f, G->ad_eel_die13);
+	game::self ().state (17.0f, G->ad_eel_die13);
 }
 
 // ad/ad_mon_eel.qc:129
@@ -566,7 +566,7 @@ void ad_eel_die13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die13);
 	// void() ad_eel_die13 = [ $edeath13, ad_eel_die14 ] {};
-	QCPP_STATE(18.0f, G->ad_eel_die14);
+	game::self ().state (18.0f, G->ad_eel_die14);
 }
 
 // ad/ad_mon_eel.qc:130
@@ -575,7 +575,7 @@ void ad_eel_die14 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die14);
 	// void() ad_eel_die14 = [ $edeath14, ad_eel_die15 ] {ad_monster_death_postcheck();};
-	QCPP_STATE(19.0f, G->ad_eel_die15);
+	self.state (19.0f, G->ad_eel_die15);
 	qc::ad_monster_death_postcheck (self);
 }
 
@@ -585,7 +585,7 @@ void ad_eel_die15 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die15);
 	// void() ad_eel_die15 = [ $edeath15, ad_eel_die15 ] {ad_monster_deadbody_check();};
-	QCPP_STATE(20.0f, G->ad_eel_die15);
+	self.state (20.0f, G->ad_eel_die15);
 	qc::ad_monster_deadbody_check (self);
 }
 

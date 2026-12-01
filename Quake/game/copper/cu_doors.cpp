@@ -313,13 +313,14 @@ void cu_door_fire ()
 			// cu_starte = self;
 			cu_starte = G->self.ofs ();
 			// cu_door_go_down ();
-s800114:
-			frame.loop ();
-			qc::cu_door_go_down();
-			// self = self.enemy;
-			G->self = E(G->self)->enemy;
-			// } while ( (self != cu_starte) && (self != world) );
-			if ((G->self.ofs () != cu_starte) && (G->self != G->world)) goto s800114;
+			do
+			{
+				frame.loop ();
+				qc::cu_door_go_down();
+				// self = self.enemy;
+				G->self = E(G->self)->enemy;
+				// } while ( (self != cu_starte) && (self != world) );
+			} while ((G->self.ofs () != cu_starte) && (G->self != G->world));
 			// self = cu_oself;
 			G->self = Ent (cu_oself);
 			// return;
@@ -344,13 +345,14 @@ s800114:
 	if (QF(t0) || t1)
 	{
 		// cu_door_go_up ();
-s800142:
-		frame.loop ();
-		qc::cu_door_go_up();
-		// self = self.enemy;
-		G->self = E(G->self)->enemy;
-		// } while ( (self != cu_starte) && (self != world) );
-		if ((G->self.ofs () != cu_starte) && (G->self != G->world)) goto s800142;
+		do
+		{
+			frame.loop ();
+			qc::cu_door_go_up();
+			// self = self.enemy;
+			G->self = E(G->self)->enemy;
+			// } while ( (self != cu_starte) && (self != world) );
+		} while ((G->self.ofs () != cu_starte) && (G->self != G->world));
 	}
 	// self = cu_oself;
 	G->self = Ent (cu_oself);
@@ -453,13 +455,14 @@ void cu_door_force (Ent cu_d)
 	// cu_od = cu_d.owner;
 	cu_od = E(cu_d)->owner.ofs ();
 	// cu_od.items = 0;
-s800213:
-	frame.loop ();
-	Ent (cu_od).set (&qfields::items, 0.0f);
-	// cu_od = cu_od.enemy;
-	cu_od = E(cu_od)->enemy.ofs ();
-	// } while (cu_od != cu_d);
-	if (cu_od != cu_d.ofs ()) goto s800213;
+	do
+	{
+		frame.loop ();
+		Ent (cu_od).set (&qfields::items, 0.0f);
+		// cu_od = cu_od.enemy;
+		cu_od = E(cu_od)->enemy.ofs ();
+		// } while (cu_od != cu_d);
+	} while (cu_od != cu_d.ofs ());
 	// cu_SUB_CallAsSelf(cu_door_fire,cu_d.owner);
 	qc::cu_SUB_CallAsSelf(G->cu_door_fire, E(cu_d)->owner);
 	// }
@@ -591,25 +594,26 @@ void cu_door_lock (float cu_unlock)
 	}
 	cu_c = self->enemy.ofs ();
 	// if (cu_c.targetname != self.targetname) // outer loop will find this one
-s800317:
-	frame.loop ();
-	if (QI(QCPP_SNE(E(cu_c)->targetname, self->targetname)))
+	do
 	{
-		// if (cu_unlock) cu_door_unlock_do(cu_c);
-		if (cu_unlock != 0.0f)
+		frame.loop ();
+		if (QI(QCPP_SNE(E(cu_c)->targetname, self->targetname)))
 		{
-			qc::cu_door_unlock_do(Ent (cu_c));
-			// else cu_door_lock_do(cu_c);
+			// if (cu_unlock) cu_door_unlock_do(cu_c);
+			if (cu_unlock != 0.0f)
+			{
+				qc::cu_door_unlock_do(Ent (cu_c));
+				// else cu_door_lock_do(cu_c);
+			}
+			else
+			{
+				qc::cu_door_lock_do(Ent (cu_c));
+				// cu_c = cu_c.enemy;
+			}
 		}
-		else
-		{
-			qc::cu_door_lock_do(Ent (cu_c));
-			// cu_c = cu_c.enemy;
-		}
-	}
-	cu_c = E(cu_c)->enemy.ofs ();
-	// } while (cu_c != self);
-	if (cu_c != G->self.ofs ()) goto s800317;
+		cu_c = E(cu_c)->enemy.ofs ();
+		// } while (cu_c != self);
+	} while (cu_c != G->self.ofs ());
 	// }
 }
 
@@ -646,13 +650,14 @@ void cu_door_lock_do (Ent cu_d)
 		// cu_e = cu_d;
 		cu_e = cu_d.ofs ();
 		// cu_SUB_CallAsSelf(cu_door_go_down,cu_e);
-s800355:
-		frame.loop ();
-		qc::cu_SUB_CallAsSelf(G->cu_door_go_down, Ent (cu_e));
-		// cu_e = cu_e.enemy;
-		cu_e = E(cu_e)->enemy.ofs ();
-		// while ( cu_e != cu_d && cu_e != world );
-		if ((cu_e != cu_d.ofs ()) && (cu_e != G->world.ofs ())) goto s800355;
+		do
+		{
+			frame.loop ();
+			qc::cu_SUB_CallAsSelf(G->cu_door_go_down, Ent (cu_e));
+			// cu_e = cu_e.enemy;
+			cu_e = E(cu_e)->enemy.ofs ();
+			// while ( cu_e != cu_d && cu_e != world );
+		} while ((cu_e != cu_d.ofs ()) && (cu_e != G->world.ofs ()));
 	}
 	// if (cu_d.max_health)
 	if (E(cu_d)->max_health != 0.0f)
@@ -833,21 +838,22 @@ void cu_door_finalize (glm::vec3 cu_cmins, glm::vec3 cu_cmaxs)
 	// cu_t = self;
 	cu_t = G->self.ofs ();
 	// if (cu_t.spawnflags & cu_DOOR_START_OPEN)
-s800497:
-	frame.loop ();
-	if ((float)((int)E(cu_t)->spawnflags & (int)G->TRUE_) != 0.0f)
+	do
 	{
-		// setorigin (cu_t, cu_t.pos2);
-		bi::setorigin (Ent (cu_t), E(cu_t)->pos2);
-		// cu_t.pos2 = cu_t.pos1;
-		Ent (cu_t).set (&qfields::pos2, E(cu_t)->pos1);
-		// cu_t.pos1 = cu_t.origin;
-		Ent (cu_t).set (&qfields::pos1, E(cu_t)->origin);
-	}
-	// cu_t = cu_t.enemy;
-	cu_t = E(cu_t)->enemy.ofs ();
-	// } while (cu_t != self);
-	if (cu_t != G->self.ofs ()) goto s800497;
+		frame.loop ();
+		if ((float)((int)E(cu_t)->spawnflags & (int)G->TRUE_) != 0.0f)
+		{
+			// setorigin (cu_t, cu_t.pos2);
+			bi::setorigin (Ent (cu_t), E(cu_t)->pos2);
+			// cu_t.pos2 = cu_t.pos1;
+			Ent (cu_t).set (&qfields::pos2, E(cu_t)->pos1);
+			// cu_t.pos1 = cu_t.origin;
+			Ent (cu_t).set (&qfields::pos1, E(cu_t)->origin);
+		}
+		// cu_t = cu_t.enemy;
+		cu_t = E(cu_t)->enemy.ofs ();
+		// } while (cu_t != self);
+	} while (cu_t != G->self.ofs ());
 	// if (self.items)
 	if (self->items != 0.0f)
 	{
@@ -1006,130 +1012,132 @@ void cu_door_link ()
 	// cu_t = self;
 	cu_t = G->self.ofs ();
 	// self.owner = cu_masterdoor;
-s800633:
-	frame.loop ();
-	game::self ().set (&qfields::owner, Ent (cu_masterdoor));
-	// if (self != cu_masterdoor)
-	t0 = QI(G->self.ofs () != cu_masterdoor);
-	if (t0)
+	do
 	{
-		// if ((self.targetname != cu_string_null && cu_masterdoor.targetname == cu_string_null) ||
-		t0 = QI(QCPP_SNE(E(G->self)->targetname, G->cu_string_null));
+		frame.loop ();
+		game::self ().set (&qfields::owner, Ent (cu_masterdoor));
+		// if (self != cu_masterdoor)
+		t0 = QI(G->self.ofs () != cu_masterdoor);
 		if (t0)
 		{
-			t7 = QI(QCPP_SEQ(E(cu_masterdoor)->targetname, G->cu_string_null));
+			// if ((self.targetname != cu_string_null && cu_masterdoor.targetname == cu_string_null) ||
+			t0 = QI(QCPP_SNE(E(G->self)->targetname, G->cu_string_null));
+			if (t0)
+			{
+				t7 = QI(QCPP_SEQ(E(cu_masterdoor)->targetname, G->cu_string_null));
+			}
+			t0 = QI(QF(t0) && QF(t7));
+			if (!t0)
+			{
+				// self.targetname == cu_masterdoor.targetname)
+				t7 = QI(QCPP_SEQ(E(G->self)->targetname, E(cu_masterdoor)->targetname));
+			}
+			if (QF(t0) || QF(t7))
+			{
+				// cu_masterdoor.targetname = self.targetname;
+				t7 = QCPP_ADDRESS(cu_masterdoor, fld::targetname, 800650);
+				QCPP_STOREP(t7, E(G->self)->targetname);
+				// self.targetname = cu_string_null;
+				game::self ().set (&qfields::targetname, G->cu_string_null);
+			}
+			// if (self.items) // keylocked
+			if (E(G->self)->items != 0.0f)
+			{
+				// cu_masterdoor.items |= self.items;
+				t0 = QI((float)((int)E(cu_masterdoor)->items | (int)E(G->self)->items));
+				Ent (cu_masterdoor).set (&qfields::items, QF(t0));
+				// cu_masterdoor.noise3 = self.noise3;
+				Ent (cu_masterdoor).set (&qfields::noise3, E(G->self)->noise3);
+				// cu_masterdoor.noise4 = self.noise4;
+				t7 = QCPP_ADDRESS(cu_masterdoor, fld::noise4, 800666);
+				QCPP_STOREP(t7, E(G->self)->noise4);
+			}
+			// if (self.health != 0 && cu_masterdoor.health == 0)
+			t0 = QI(E(G->self)->health != 0.0f);
+			if (t0)
+			{
+				t7 = QI(E(cu_masterdoor)->health == 0.0f);
+			}
+			if (QF(t0) && QF(t7))
+			{
+				// cu_masterdoor.health = self.health;
+				t7 = QCPP_ADDRESS(cu_masterdoor, fld::health, 800676);
+				QCPP_STOREP(t7, QI(E(G->self)->health));
+			}
+			// cu_SUB_MergeTargets(cu_masterdoor);
+			qc::cu_SUB_MergeTargets(game::self (), Ent (cu_masterdoor));
+			// self.target = cu_string_null;
+			game::self ().set (&qfields::target, G->cu_string_null);
+			// self.cu_target2 = cu_string_null;
+			game::self ().set (&qfields::cu_target2, G->cu_string_null);
+			// self.cu_target3 = cu_string_null;
+			game::self ().set (&qfields::cu_target3, G->cu_string_null);
+			// self.cu_target4 = cu_string_null;
+			game::self ().set (&qfields::cu_target4, G->cu_string_null);
+			// self.killtarget = cu_string_null;
+			game::self ().set (&qfields::killtarget, G->cu_string_null);
+			// if (self.message != cu_string_null && cu_masterdoor.message == cu_string_null)
+			t0 = QI(QCPP_SNE(E(G->self)->message, G->cu_string_null));
+			if (t0)
+			{
+				t7 = QI(QCPP_SEQ(E(cu_masterdoor)->message, G->cu_string_null));
+			}
+			t0 = QI(QF(t0) && QF(t7));
+			if (t0)
+			{
+				// cu_masterdoor.message = self.message;
+				t0 = E(G->self)->message.id ();
+				t7 = QCPP_ADDRESS(cu_masterdoor, fld::message, 800698);
+				QCPP_STOREP(t7, t0);
+			}
+			// cu_t = find (cu_t, classname, self.classname);
 		}
-		t0 = QI(QF(t0) && QF(t7));
-		if (!t0)
+		do
 		{
-			// self.targetname == cu_masterdoor.targetname)
-			t7 = QI(QCPP_SEQ(E(G->self)->targetname, E(cu_masterdoor)->targetname));
-		}
-		if (QF(t0) || QF(t7))
+			frame.loop ();
+			cu_t = bi::find (Ent (cu_t), fld::classname, E(G->self)->classname).ofs ();
+			// } while (cu_t && (!cu_door_can_link(cu_t,cu_masterdoor) || !cu_EntitiesTouching(self,cu_t)));
+			if (cu_t)
+			{
+				t0 = QI(!qc::cu_door_can_link(Ent (cu_t), Ent (cu_masterdoor)));
+				if (!t0)
+				{
+					t7 = QI(!qc::cu_EntitiesTouching(G->self, Ent (cu_t)));
+				}
+				t0 = QI(QF(t0) || QF(t7));
+			}
+			t0 = QI(QF(cu_t) && QF(t0));
+		} while (t0);
+		// if (!cu_t)
+		if (!cu_t)
 		{
-			// cu_masterdoor.targetname = self.targetname;
-			t7 = QCPP_ADDRESS(cu_masterdoor, fld::targetname, 800650);
-			QCPP_STOREP(t7, E(G->self)->targetname);
-			// self.targetname = cu_string_null;
-			game::self ().set (&qfields::targetname, G->cu_string_null);
+			// self.enemy = cu_masterdoor;  // make the chain a loop
+			game::self ().set (&qfields::enemy, Ent (cu_masterdoor));
+			// self = self.owner;
+			G->self = E(G->self)->owner;
+			// cu_door_finalize(cu_cmins, cu_cmaxs);
+			qc::cu_door_finalize(cu_cmins, cu_cmaxs);
+			// return;
+			return;
 		}
-		// if (self.items) // keylocked
-		if (E(G->self)->items != 0.0f)
-		{
-			// cu_masterdoor.items |= self.items;
-			t0 = QI((float)((int)E(cu_masterdoor)->items | (int)E(G->self)->items));
-			Ent (cu_masterdoor).set (&qfields::items, QF(t0));
-			// cu_masterdoor.noise3 = self.noise3;
-			Ent (cu_masterdoor).set (&qfields::noise3, E(G->self)->noise3);
-			// cu_masterdoor.noise4 = self.noise4;
-			t7 = QCPP_ADDRESS(cu_masterdoor, fld::noise4, 800666);
-			QCPP_STOREP(t7, E(G->self)->noise4);
-		}
-		// if (self.health != 0 && cu_masterdoor.health == 0)
-		t0 = QI(E(G->self)->health != 0.0f);
-		if (t0)
-		{
-			t7 = QI(E(cu_masterdoor)->health == 0.0f);
-		}
-		if (QF(t0) && QF(t7))
-		{
-			// cu_masterdoor.health = self.health;
-			t7 = QCPP_ADDRESS(cu_masterdoor, fld::health, 800676);
-			QCPP_STOREP(t7, QI(E(G->self)->health));
-		}
-		// cu_SUB_MergeTargets(cu_masterdoor);
-		qc::cu_SUB_MergeTargets(game::self (), Ent (cu_masterdoor));
-		// self.target = cu_string_null;
-		game::self ().set (&qfields::target, G->cu_string_null);
-		// self.cu_target2 = cu_string_null;
-		game::self ().set (&qfields::cu_target2, G->cu_string_null);
-		// self.cu_target3 = cu_string_null;
-		game::self ().set (&qfields::cu_target3, G->cu_string_null);
-		// self.cu_target4 = cu_string_null;
-		game::self ().set (&qfields::cu_target4, G->cu_string_null);
-		// self.killtarget = cu_string_null;
-		game::self ().set (&qfields::killtarget, G->cu_string_null);
-		// if (self.message != cu_string_null && cu_masterdoor.message == cu_string_null)
-		t0 = QI(QCPP_SNE(E(G->self)->message, G->cu_string_null));
-		if (t0)
-		{
-			t7 = QI(QCPP_SEQ(E(cu_masterdoor)->message, G->cu_string_null));
-		}
-		t0 = QI(QF(t0) && QF(t7));
-		if (t0)
-		{
-			// cu_masterdoor.message = self.message;
-			t0 = E(G->self)->message.id ();
-			t7 = QCPP_ADDRESS(cu_masterdoor, fld::message, 800698);
-			QCPP_STOREP(t7, t0);
-		}
-		// cu_t = find (cu_t, classname, self.classname);
-	}
-s800700:
-	frame.loop ();
-	cu_t = bi::find (Ent (cu_t), fld::classname, E(G->self)->classname).ofs ();
-	// } while (cu_t && (!cu_door_can_link(cu_t,cu_masterdoor) || !cu_EntitiesTouching(self,cu_t)));
-	if (cu_t)
-	{
-		t0 = QI(!qc::cu_door_can_link(Ent (cu_t), Ent (cu_masterdoor)));
-		if (!t0)
-		{
-			t7 = QI(!qc::cu_EntitiesTouching(G->self, Ent (cu_t)));
-		}
-		t0 = QI(QF(t0) || QF(t7));
-	}
-	t0 = QI(QF(cu_t) && QF(t0));
-	if (t0) goto s800700;
-	// if (!cu_t)
-	if (!cu_t)
-	{
-		// self.enemy = cu_masterdoor;  // make the chain a loop
-		game::self ().set (&qfields::enemy, Ent (cu_masterdoor));
-		// self = self.owner;
-		G->self = E(G->self)->owner;
-		// cu_door_finalize(cu_cmins, cu_cmaxs);
-		qc::cu_door_finalize(cu_cmins, cu_cmaxs);
-		// return;
-		return;
-	}
-	// self.enemy = cu_t;
-	game::self ().set (&qfields::enemy, Ent (cu_t));
-	// self = cu_t;
-	G->self = Ent (cu_t);
-	// cu_cmins_x = cu_min(cu_t.mins_x, cu_cmins_x);
-	cu_cmins.x = qc::cu_min(E(cu_t)->mins.x, cu_cmins.x);
-	// cu_cmins_y = cu_min(cu_t.mins_y, cu_cmins_y);
-	cu_cmins.y = qc::cu_min(E(cu_t)->mins.y, cu_cmins.y);
-	// cu_cmins_z = cu_min(cu_t.mins_z, cu_cmins_z);
-	cu_cmins.z = qc::cu_min(E(cu_t)->mins.z, cu_cmins.z);
-	// cu_cmaxs_x = cu_max(cu_t.maxs_x, cu_cmaxs_x);
-	cu_cmaxs.x = qc::cu_max(E(cu_t)->maxs.x, cu_cmaxs.x);
-	// cu_cmaxs_y = cu_max(cu_t.maxs_y, cu_cmaxs_y);
-	cu_cmaxs.y = qc::cu_max(E(cu_t)->maxs.y, cu_cmaxs.y);
-	// cu_cmaxs_z = cu_max(cu_t.maxs_z, cu_cmaxs_z);
-	cu_cmaxs.z = qc::cu_max(E(cu_t)->maxs.z, cu_cmaxs.z);
-	// } while (cu_t);
-	if (cu_t) goto s800633;
+		// self.enemy = cu_t;
+		game::self ().set (&qfields::enemy, Ent (cu_t));
+		// self = cu_t;
+		G->self = Ent (cu_t);
+		// cu_cmins_x = cu_min(cu_t.mins_x, cu_cmins_x);
+		cu_cmins.x = qc::cu_min(E(cu_t)->mins.x, cu_cmins.x);
+		// cu_cmins_y = cu_min(cu_t.mins_y, cu_cmins_y);
+		cu_cmins.y = qc::cu_min(E(cu_t)->mins.y, cu_cmins.y);
+		// cu_cmins_z = cu_min(cu_t.mins_z, cu_cmins_z);
+		cu_cmins.z = qc::cu_min(E(cu_t)->mins.z, cu_cmins.z);
+		// cu_cmaxs_x = cu_max(cu_t.maxs_x, cu_cmaxs_x);
+		cu_cmaxs.x = qc::cu_max(E(cu_t)->maxs.x, cu_cmaxs.x);
+		// cu_cmaxs_y = cu_max(cu_t.maxs_y, cu_cmaxs_y);
+		cu_cmaxs.y = qc::cu_max(E(cu_t)->maxs.y, cu_cmaxs.y);
+		// cu_cmaxs_z = cu_max(cu_t.maxs_z, cu_cmaxs_z);
+		cu_cmaxs.z = qc::cu_max(E(cu_t)->maxs.z, cu_cmaxs.z);
+		// } while (cu_t);
+	} while (cu_t);
 	// }
 }
 
@@ -1201,13 +1209,14 @@ void cu_door_key_init (Ent self)
 		// entity cu_t = self;
 		cu_t = self.ofs ();
 		// cu_t.wait = -1;
-s800818:
-		frame.loop ();
-		Ent (cu_t).set (&qfields::wait, -1.0f);
-		// cu_t = cu_t.enemy;
-		cu_t = E(cu_t)->enemy.ofs ();
-		// } while (cu_t != self);
-		if (cu_t != self.ofs ()) goto s800818;
+		do
+		{
+			frame.loop ();
+			Ent (cu_t).set (&qfields::wait, -1.0f);
+			// cu_t = cu_t.enemy;
+			cu_t = E(cu_t)->enemy.ofs ();
+			// } while (cu_t != self);
+		} while (cu_t != self.ofs ());
 	}
 	// }
 }

@@ -30,7 +30,7 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
 | `void() fn = { ... }` | `void fn ()` in `namespace qc`, declared in its `decls/<group>.h`; a thunk `qct::fn` (reads parameters from `OFS_PARM*`) is what the table points at | call C++-to-C++ as `qc::fn(args)`; the engine calls through the table |
 | `self`/`other` swapping | still the globals; save and restore on **every** return path | the commonest bug source when hand-writing |
 | `think`, `touch`, `use`, `blocked`, `th_*` | fields holding function numbers; the engine (`SV_RunThink`, `SV_Impact`, ...) sets `G->self`/`other`/`time` and calls through the table | unchanged semantics: `nextthink` 0 = never |
-| `$frame` + `void() f = [$a, next] { ... }` | `QCPP_STATE(frame, G->next)` as the function's first statement | after adding or changing one run `python Misc/quakevr/game_frames.py` (it writes game_frames.cpp, the model-dequantiser's frame table; `qvr_checks game_frames` fails the build if stale). The state sets `nextthink` as `time + 0.1` **in double**: keep it |
+| `$frame` + `void() f = [$a, next] { ... }` | `self.state (frame, G->next);` as the function's first statement (`game::self ().state (...)` without a `self`; the old `QCPP_STATE(frame, G->next)` is the same) | after adding or changing one run `python Misc/quakevr/game_frames.py` (it writes game_frames.cpp, the model-dequantiser's frame table; `qvr_checks game_frames` fails the build if stale). The state sets `nextthink` as `time + 0.1` **in double**: keep it |
 | builtins (`#NN`) | `bi::name (args)`: typed wrappers (`game::bi`, Quake/game/game_bi.h, generated from the signature table `Misc/quakevr/game_bi.txt`), returning `Ent`/`Str`/`Fn`/`float`/`glm::vec3`; the pure math ones are plain C++ in `namespace qbi` (`qbi::vlen`, `qbi::floor`, `qbi::random`, `qbi::cvar_hget`, ...) | the old form `QBUILTIN(qb::name, args)` (a file-local `qb::` constant) still compiles; `Misc/quakevr/game_bi.py <file>` converts it (section 10) |
 | `precache_model/sound` | the same builtin, in the spawn phase | precache order sets model/sound indices that saves and demos hold: do not reorder |
 | spawn functions (`void() monster_x`) | `void monster_x ()` in `namespace qc`, in the table by name; the engine calls the one named by the map's `classname` | keep the `/*QUAKED ...*/` comment above it: `Misc/trenchbroom/fgdgen.py` builds the FGD from it (spawnflag names: `Misc/trenchbroom/spawnflag_consts.txt`; `fgdgen.py --check` is part of the build's checks) |
@@ -409,10 +409,20 @@ Each pass is idempotent, rewrites only what it proves, and leaves a file with no
    `game::dprint (pieces...)` / `game::bprint (...)` (numbers without `bi::ftos`), where the pieces are plain reads and
    the function reads no parameter slot (it prints what it refused). Text only; the build, then the hashes (and, for
    prints, a developer-1 console diff).
-8. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
+8. Step 9, control flow (qcidiom14): `python Misc/quakevr/game_flow.py --gotos --switch --state <files|dirs>`:
+   `--gotos` turns the translation's jumps it can prove into structured code (a goto that falls through dropped,
+   `if (C) goto L; S; L:` -> `if (!C) { S }`, the then-block's escape -> `else`, a jump to a `return` / the end ->
+   that `return`, `L: frame.loop (); S; if (C) goto L;` -> `do { ... } while (C);`, the switch dispatch -> `switch
+   (qcpp_case (x))`); `--switch` turns an `if (x == 1.0f) ... else if (x == 2.0f) ...` chain of 3+ tests of one plain
+   value into `switch (qcpp_case (x))`; `--state` turns `QCPP_STATE(f, G->next);` into `self.state (f, G->next);`
+   (game_ent.h's `Ent::state`) or `game::self ().state (...)`. Text only (`--dry` counts, `--left` lists the gotos left);
+   the build, then the hashes. New code: no `goto` (structured statements), a `switch (qcpp_case (x))` on a float that
+   holds whole numbers (a plain `switch` on an int), and a frame function's first statement `self.state (frame,
+   G->next);` (game_frames.py reads it; QCPP_STATE still works).
+9. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
    --check`; the build regenerates the project lists.
 
-After the remaining step (9: the late OFS_RETURN temporaries and the `goto` control flow made structured, then
+After the remaining step (9: the late OFS_RETURN temporaries and the last `goto`s by hand, then
 10, the C++ names) the same holds, with fewer passes: new QuakeC is written straight in 10.2's form (the passes above
 are only for a whole converted mod, run in this order, each one's leftovers listed); the target style is whatever the
 tree's newest converted files look like, and GAME_CPP_IDIOMS.md's step table says which pass produces which form.

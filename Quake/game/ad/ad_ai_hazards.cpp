@@ -432,7 +432,10 @@ void ad_Touch_HazardProjectile ()
 			game::self ().set (&qfields::dmg, qbi::floor(E(G->self)->ad_infightextra * QF(t1)));
 		}
 		// if (self.dmg > 0) {
-		if (!(E(G->self)->dmg > 0.0f)) goto s473844;
+		if (!(E(G->self)->dmg > 0.0f))
+		{
+			return;
+		}
 		// ad_spawn_touchblood (self, other, self.dmg);
 		qc::ad_spawn_touchblood(G->self, G->other, E(G->self)->dmg);
 		// ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
@@ -443,7 +446,10 @@ void ad_Touch_HazardProjectile ()
 		{
 			t1 = QI(E(G->self)->ad_part_soundtimer < G->time);
 		}
-		if (!(t0 && QF(t1))) goto s473844;
+		if (!(t0 && QF(t1)))
+		{
+			return;
+		}
 		// self.ad_part_soundtimer = time + 0.3;
 		game::self ().set (&qfields::ad_part_soundtimer, G->time + 0.300000012f);
 		// self.volume = 0.5 + (random() * 0.5);
@@ -463,7 +469,6 @@ void ad_Touch_HazardProjectile ()
 		game::self ().set (&qfields::ad_part_soundmiss, qstr::empty);
 	}
 	// };
-s473844:
 }
 
 // ad/ad_ai_hazards.qc:323
@@ -811,7 +816,10 @@ void ad_Fire_Trail ()
 		// ad_SpawnExplosion(self.ad_attack_expflame, self.origin, self.noise);
 		qc::ad_SpawnExplosion(E(G->self)->ad_attack_expflame, E(G->self)->origin, Str (QI(E(G->self)->noise.bits ())));
 		// if (self.owner.ad_proj_trdmg > 0)
-		if (!(E(E(G->self)->owner)->ad_proj_trdmg > 0.0f)) goto s474218;
+		if (!(E(E(G->self)->owner)->ad_proj_trdmg > 0.0f))
+		{
+			return;
+		}
 		// ad_T_RadiusDamage (self, self.owner, self.owner.ad_proj_trdmg, world, ad_DAMAGEALL);
 		qc::ad_T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(E(G->self)->owner)->ad_proj_trdmg, G->world, G->FL_CLIENT_);
 		// };
@@ -822,7 +830,6 @@ void ad_Fire_Trail ()
 	// self.nextthink = time + self.speed;
 	game::self ().set (&qfields::nextthink, G->time + E(G->self)->speed);
 	// };
-s474218:
 }
 
 // ad/ad_ai_hazards.qc:522

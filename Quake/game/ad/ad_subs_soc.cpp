@@ -434,12 +434,18 @@ float ad_check_skycontent (Ent self, glm::vec3 ad_targ_origin)
 		// ad_surfnum = getsurfacenearpoint(world, ad_targ_origin);
 		ad_surfnum = bi::getsurfacenearpoint (G->world, ad_targ_origin);
 		// if (ad_surfnum >= 0) {
-		if (!(ad_surfnum >= 0.0f)) goto s445533;
+		if (!(ad_surfnum >= 0.0f))
+		{
+			return 0.0f;
+		}
 		// ad_texturename = getsurfacetexture(world, ad_surfnum);
 		ad_texturename = bi::getsurfacetexture (G->world, ad_surfnum).id ();
 		// if (strncasecmp(ad_texturename, "SKY", 3) == 0) return ad_TRUE;
 		t0 = QI(bi::strncasecmp (Str (ad_texturename), qstr::sky, 3.0f) == 0.0f);
-		if (!t0) goto s445533;
+		if (!t0)
+		{
+			return 0.0f;
+		}
 		return G->TRUE_;
 	}
 	// if (pointcontents(ad_targ_origin) == ad_CONTENT_SKY) return ad_TRUE;
@@ -448,7 +454,6 @@ float ad_check_skycontent (Ent self, glm::vec3 ad_targ_origin)
 		return G->TRUE_;
 	}
 	// return ad_FALSE;
-s445533:
 	return 0.0f;
 }
 

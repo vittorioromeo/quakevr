@@ -235,7 +235,7 @@ class Analysis:
                 continue
             for g in FNREF.finditer(c):
                 self.byvalue.add(g.group(1))
-            g = re.match(r'\s*QCPP_STATE\([^,]+, G->(\w+)\);', c)
+            g = re.match(r'\s*(?:QCPP_STATE\(|(?:self|game::self \(\))\.state \()[^,]+, G->(\w+)\);', c)
             if g:
                 self.fieldfn.setdefault('think', set()).add(g.group(1))
             g = re.match(r'\s*QSETI\(', c)

@@ -332,7 +332,10 @@ void VR_GibProps_TestFrame ()
 		// m = VR_GPT_Nearest(TRUE);
 		m = qc::VR_GPT_Nearest(G->TRUE_).ofs ();
 		// if(m != world)
-		if (!(m != G->world.ofs ())) goto s643726;
+		if (!(m != G->world.ofs ()))
+		{
+			return;
+		}
 		// vr_gpt_class = m.classname;
 		G->vr_gpt_class = E(m)->classname;
 		// vr_gpt_at = m.origin;
@@ -367,7 +370,7 @@ void VR_GibProps_TestFrame ()
 			// VR_GPT_Count("gibbed alive");
 			qc::VR_GPT_Count(qstr::gibbed_alive);
 			// else
-			goto s643726;
+			return;
 		}
 		// m.modelindex != 0));
 		bi::bprint (bi::sprintf (qstr::gibprops_s_killed_whole_health_g, G->vr_gpt_class, E(m)->health, E(m)->vr_corpse, float(E(m)->modelindex != 0.0f)));
@@ -380,7 +383,10 @@ void VR_GibProps_TestFrame ()
 		// m = VR_GPT_Nearest(FALSE);
 		m = qc::VR_GPT_Nearest(G->cVR_OffHand).ofs ();
 		// if(m != world)
-		if (!(m != G->world.ofs ())) goto s643726;
+		if (!(m != G->world.ofs ()))
+		{
+			return;
+		}
 		// vr_gpt_class = m.classname;
 		G->vr_gpt_class = E(m)->classname;
 		// vr_gpt_at = m.origin;
@@ -588,7 +594,6 @@ void VR_GibProps_TestFrame ()
 		bi::bprint (bi::sprintf (qstr::carry_g_hp_g_at_v, float(E(h)->carry_player != G->world), E(h)->vr_gib_hp, E(h)->origin));
 	}
 	// };
-s643726:
 }
 } // namespace qc
 

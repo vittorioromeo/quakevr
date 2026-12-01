@@ -482,7 +482,7 @@ def load_qc():
             if name not in funcs:
                 # (self as a parameter, GAME_CPP_IDIOMS step 7: still the table's void() function)
                 params = re.sub(r"^Ent self(?:,\s*|$)", "", m.group(3).strip())
-                funcs[name] = (f, params, "{\n" + view + "\n}", "QCPP_STATE(" in cbody)
+                funcs[name] = (f, params, "{\n" + view + "\n}", re.search(r"QCPP_STATE\(|\.state \(", cbody) is not None)
     # Copper's own classnames (no Quake VR spawn function of that name): its cu_<classname>'s entry, as <classname>.
     COPPER_NAMES.clear()
     for name, (f, q) in copper_quaked.items():

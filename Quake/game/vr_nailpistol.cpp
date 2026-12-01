@@ -224,7 +224,10 @@ float VR_NailPistol_CycleStep (float xWeapon, float xDir)
 			return 29.0f;
 		}
 		// if(xWeapon == WID_NAILPISTOL)    { return WID_NAILGUN; }
-		if (!(xWeapon == 29.0f)) goto s242988;
+		if (!(xWeapon == 29.0f))
+		{
+			return xWeapon + xDir;
+		}
 		return 6.0f;
 	}
 	// if(xWeapon == WID_NAILGUN)       { return WID_NAILPISTOL; }
@@ -238,7 +241,6 @@ float VR_NailPistol_CycleStep (float xWeapon, float xDir)
 		return 5.0f;
 	}
 	// return xWeapon + xDir;
-s242988:
 	return xWeapon + xDir;
 }
 

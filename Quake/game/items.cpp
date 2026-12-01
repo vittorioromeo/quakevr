@@ -452,16 +452,28 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_AXE, 0.2))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 2.0f, 0.200000003f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if(!TryAmmoBoxDropRule(ent, entPlayer, WID_REVOLVER, 0.10, AMMOBOX_RULE_SSG_OR_SELF)) // (later in the game: the super shotgun first)
 		t0 = qc::TryAmmoBoxDropRule(ent, entPlayer, 31.0f, 0.100000001f, 2.0f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_SHOTGUN, 0.5))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 4.0f, 0.5f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_SUPER_SHOTGUN, 0.7))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 5.0f, 0.699999988f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// }
 		return;
 	}
@@ -475,16 +487,28 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_NAILGUN, 0.4))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 6.0f, 0.400000006f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_SUPER_NAILGUN, 0.5))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 7.0f, 0.5f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_AXE, 0.2))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 2.0f, 0.200000003f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if(!TryAmmoBoxDropRule(ent, entPlayer, WID_NAILPISTOL, 0.15, AMMOBOX_RULE_ANYONE)) // (weak: any map)
 		t0 = qc::TryAmmoBoxDropRule(ent, entPlayer, 29.0f, 0.150000006f, 1.0f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// }
 		return;
 	}
@@ -498,16 +522,28 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_GRENADE_LAUNCHER, 0.3))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 8.0f, 0.300000012f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_PROXIMITY_GUN, 0.4))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 9.0f, 0.400000006f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_ROCKET_LAUNCHER, 0.5))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 10.0f, 0.5f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_AXE, 0.2))
 		t0 = qc::TryAmmoBoxDrop(ent, entPlayer, 2.0f, 0.200000003f);
-		if (QI(t0)) goto s97769;
+		if (QI(t0))
+		{
+			return;
+		}
 		// }
 		return;
 	}
@@ -541,7 +577,6 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 			}
 		}
 	}
-s97769:
 }
 
 // items.qc:130
@@ -1721,7 +1756,10 @@ void VR_PickupObj_WeaponTouch ()
 			// dprint("pickup: "); dprint(self.netname); dprint(" not taken away\n");
 			game::dprint (qstr::pickup, E(G->self)->netname, qstr::not_taken_away_nl);
 			// if(forcegrabCatching)
-			if (!(G->forcegrabCatching != 0.0f)) goto s98823;
+			if (!(G->forcegrabCatching != 0.0f))
+			{
+				return;
+			}
 			// VR_PickupObj_Return(self);
 			qc::VR_PickupObj_Return(G->self);
 			// return;
@@ -1730,7 +1768,6 @@ void VR_PickupObj_WeaponTouch ()
 		// dprint("pickup: "); dprint(self.netname); dprint(" taken as a weapon\n");
 		game::dprint (qstr::pickup, E(G->self)->netname, qstr::taken_as_a_weapon_nl);
 		// return;
-s98823:
 		return;
 	}
 	// VR_Carry_Nudge(other, hand, self);

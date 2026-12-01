@@ -180,13 +180,16 @@ void cu_misc_model_use (Ent self)
 			// setsize(self, '-16 -16 -16', '16 16 16');
 			bi::setsize (self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 			// if (self.pos1)
-			if (qvnot(self->pos1)) goto s808963;
+			if (qvnot(self->pos1))
+			{
+				return;
+			}
 			// self.nextthink = time + self.speed;
 			self.set (&qfields::nextthink, G->time + self->speed);
 			// self.think = cu_misc_model_animate;
 			self.set (&qfields::think, G->cu_misc_model_animate);
 			// else
-			goto s808963;
+			return;
 		}
 		// self.cu_oldstyle = self.modelindex;
 		self.set (&qfields::cu_oldstyle, self->modelindex);
@@ -214,7 +217,6 @@ void cu_misc_model_use (Ent self)
 	// self.think = cu_misc_model_animate;
 	self.set (&qfields::think, G->cu_misc_model_animate);
 	// }
-s808963:
 }
 
 /*cu:QUAKED misc_model (0.6 0.7 0.8) (-8 -8 -8) (8 8 8) TOGGLE_VIS START_INVIS ANIM_ONCE
@@ -1060,45 +1062,46 @@ void cu_toggle_autosave ()
 	// float cu_printed = cu_FALSE;
 	cu_printed = 0.0f;
 	// cu_e = find(cu_e, classname, "target_autosave");
-s809573:
-	frame.loop ();
-	cu_e = bi::find (Ent (cu_e), fld::classname, qstr::target_autosave).ofs ();
-	// if (!cu_e) break;
-	if (!cu_e)
+	do
 	{
-		// }
-		return;
-	}
-	// if (cu_e.use == cu_target_autosave_use)
-	if (E(cu_e)->use == G->cu_target_autosave_use)
-	{
-		// cu_e.use = cu_SUB_Null;
-		Ent (cu_e).set (&qfields::use, G->cu_SUB_Null);
-		// if (!cu_printed)
-		if (!QI(cu_printed))
+		frame.loop ();
+		cu_e = bi::find (Ent (cu_e), fld::classname, qstr::target_autosave).ofs ();
+		// if (!cu_e) break;
+		if (!cu_e)
 		{
-			// bprint("Autosaves disabled\n");
-			bi::bprint (qstr::autosaves_disabled_nl);
-			// cu_printed = cu_TRUE;
-			cu_printed = G->TRUE_;
+			// }
+			return;
 		}
-		// } else {
-		// cu_e.use = cu_target_autosave_use;
-	}
-	else
-	{
-		Ent (cu_e).set (&qfields::use, G->cu_target_autosave_use);
-		// if (!cu_printed)
-		if (!QI(cu_printed))
+		// if (cu_e.use == cu_target_autosave_use)
+		if (E(cu_e)->use == G->cu_target_autosave_use)
 		{
-			// bprint("Autosaves reenabled\n");
-			bi::bprint (qstr::autosaves_reenabled_nl);
-			// cu_printed = cu_TRUE;
-			cu_printed = G->TRUE_;
+			// cu_e.use = cu_SUB_Null;
+			Ent (cu_e).set (&qfields::use, G->cu_SUB_Null);
+			// if (!cu_printed)
+			if (!QI(cu_printed))
+			{
+				// bprint("Autosaves disabled\n");
+				bi::bprint (qstr::autosaves_disabled_nl);
+				// cu_printed = cu_TRUE;
+				cu_printed = G->TRUE_;
+			}
+			// } else {
+			// cu_e.use = cu_target_autosave_use;
 		}
-		// } while (cu_e != world);
-	}
-	if (cu_e != G->world.ofs ()) goto s809573;
+		else
+		{
+			Ent (cu_e).set (&qfields::use, G->cu_target_autosave_use);
+			// if (!cu_printed)
+			if (!QI(cu_printed))
+			{
+				// bprint("Autosaves reenabled\n");
+				bi::bprint (qstr::autosaves_reenabled_nl);
+				// cu_printed = cu_TRUE;
+				cu_printed = G->TRUE_;
+			}
+			// } while (cu_e != world);
+		}
+	} while (cu_e != G->world.ofs ());
 	// }
 }
 

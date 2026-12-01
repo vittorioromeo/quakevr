@@ -706,25 +706,27 @@ void ad_ambient_custom_sound ()
 		game::self ().set (&qfields::speed, 0.0f);
 		// else if (self.speed == 2) self.speed = ad_ATTN_IDLE;
 	}
-	else if (E(G->self)->speed == 2.0f)
-	{
-		game::self ().set (&qfields::speed, G->VR_ATT_DAGGER_);
-		// else if (self.speed == 3) self.speed = ad_ATTN_STATIC;
-	}
-	else if (E(G->self)->speed == 3.0f)
-	{
-		game::self ().set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		// else if (self.speed == 4) self.speed = ad_ATTN_QUIET;
-	}
-	else if (E(G->self)->speed == 4.0f)
-	{
-		game::self ().set (&qfields::speed, G->ad_ATTN_QUIET);
-		// else self.speed = ad_ATTN_NORM;
-	}
 	else
 	{
-		game::self ().set (&qfields::speed, G->TRUE_);
-		// if (self.targetname != "") self.use = ad_entity_state_use;
+		switch (qcpp_case (E(G->self)->speed))
+		{
+		case 2:
+			game::self ().set (&qfields::speed, G->VR_ATT_DAGGER_);
+			// else if (self.speed == 3) self.speed = ad_ATTN_STATIC;
+			break;
+		case 3:
+			game::self ().set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			// else if (self.speed == 4) self.speed = ad_ATTN_QUIET;
+			break;
+		case 4:
+			game::self ().set (&qfields::speed, G->ad_ATTN_QUIET);
+			// else self.speed = ad_ATTN_NORM;
+			break;
+		default:
+			game::self ().set (&qfields::speed, G->TRUE_);
+			// if (self.targetname != "") self.use = ad_entity_state_use;
+			break;
+		}
 	}
 	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{

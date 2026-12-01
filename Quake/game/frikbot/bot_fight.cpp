@@ -332,14 +332,20 @@ void bot_dodge_stuff (Ent self)
 	if (G->coop != 0.0f)
 	{
 		// if(!self.enemy)
-		if (self->enemy) goto s430627;
+		if (self->enemy)
+		{
+			return;
+		}
 		// foe = findradius(self.origin, 9999);
 		foe = bi::findradius (self->origin, 9999.0f).ofs ();
 		// while(foe)
 		for (;;)
 		{
 			frame.loop ();
-			if (!foe) goto s430627;
+			if (!foe)
+			{
+				return;
+			}
 			// if(foe.flags & FL_MONSTER)
 			if ((float)((int)E(foe)->flags & (int)G->FL_MONSTER_) != 0.0f)
 			{
@@ -442,7 +448,6 @@ void bot_dodge_stuff (Ent self)
 	}
 	// }
 	// };
-s430627:
 }
 
 // frikbot/bot_fight.qc:232
@@ -2440,35 +2445,38 @@ void bot_fight_style ()
 				// frik_walkmove(v2);
 				qc::frik_walkmove(self, v2);
 				// else
-				goto s432467;
+				return;
 			}
 			// frik_walkmove(v1);
 			qc::frik_walkmove(self, v1);
 			// else if(!(self.enemy.flags & FL_MONSTER))
-			goto s432467;
+			return;
 		}
-		if (QI((float)((int)E(self->enemy)->flags & (int)G->FL_MONSTER_))) goto s432467;
+		if (QI((float)((int)E(self->enemy)->flags & (int)G->FL_MONSTER_)))
+		{
+			return;
+		}
 		// if(foedist + 32 <  v_x)
 		if ((foedist + 32.0f) < v.x)
 		{
 			// frik_walkmove(self.origin - org);
 			qc::frik_walkmove(self, self->origin - org);
 			// else if(foedist - 32 >  v_x)
-			goto s432467;
+			return;
 		}
 		if ((foedist - 32.0f) > v.x)
 		{
 			// frik_walkmove(org - self.origin);
 			qc::frik_walkmove(self, org - self->origin);
 			// else if(self.wallhug)
-			goto s432467;
+			return;
 		}
 		if (self->wallhug != 0.0f)
 		{
 			// frik_walkmove(v_right);
 			qc::frik_walkmove(self, G->v_right);
 			// else
-			goto s432467;
+			return;
 		}
 		// frik_walkmove(v_right * -1);
 		qc::frik_walkmove(self, G->v_right * -1.0f);
@@ -2494,7 +2502,6 @@ void bot_fight_style ()
 	// self.keys = self.keys & 960;
 	self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
 	// };
-s432467:
 }
 } // namespace qc
 

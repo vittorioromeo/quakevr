@@ -3564,35 +3564,37 @@ void MG3_TestFrame ()
 			qc::MG3_T_KillMonster(request - 300.0f);
 			// else if(request == 23) MG3_T_RuneState();
 		}
-		else if (request == 23.0f)
-		{
-			qc::MG3_T_RuneState();
-			// else if(request == 24) { MG3_T_player = VR_Player(); MG3_T_Sacrifices(); }
-		}
-		else if (request == 24.0f)
-		{
-			G->MG3_T_player = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
-			qc::MG3_T_Sacrifices();
-			// else if(request == 14) { // leave the intermission (a button press)
-		}
-		else if (request == 14.0f)
-		{
-			// entity ip = VR_Player();
-			ip = bi::find (G->world, fld::classname, qstr::player).ofs ();
-			// dprint(sprintf("mg3test: intermission %g, next map %s\n", intermission_running, nextmap));
-			bi::dprint (bi::sprintf (qstr::mg3test_intermission_g_next_map_s, G->intermission_running, G->nextmap));
-			// if(intermission_running && ip) { self = ip; ExitIntermission(); }
-			if (G->intermission_running && QF(ip))
-			{
-				G->self = Ent (ip);
-				qc::ExitIntermission();
-			}
-			// else dprint(sprintf("mg3test: unknown request %g\n", request));
-		}
 		else
 		{
-			bi::dprint (bi::sprintf (qstr::mg3test_unknown_request_g_nl, request));
-			// self = oldself; other = oldother; activator = oldact;
+			switch (qcpp_case (request))
+			{
+			case 23:
+				qc::MG3_T_RuneState();
+				// else if(request == 24) { MG3_T_player = VR_Player(); MG3_T_Sacrifices(); }
+				break;
+			case 24:
+				G->MG3_T_player = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+				qc::MG3_T_Sacrifices();
+				// else if(request == 14) { // leave the intermission (a button press)
+				break;
+			case 14:
+				// entity ip = VR_Player();
+				ip = bi::find (G->world, fld::classname, qstr::player).ofs ();
+				// dprint(sprintf("mg3test: intermission %g, next map %s\n", intermission_running, nextmap));
+				bi::dprint (bi::sprintf (qstr::mg3test_intermission_g_next_map_s, G->intermission_running, G->nextmap));
+				// if(intermission_running && ip) { self = ip; ExitIntermission(); }
+				if (G->intermission_running && QF(ip))
+				{
+					G->self = Ent (ip);
+					qc::ExitIntermission();
+				}
+				// else dprint(sprintf("mg3test: unknown request %g\n", request));
+				break;
+			default:
+				bi::dprint (bi::sprintf (qstr::mg3test_unknown_request_g_nl, request));
+				// self = oldself; other = oldother; activator = oldact;
+				break;
+			}
 		}
 	}
 	G->self = Ent (oldself);

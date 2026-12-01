@@ -87,7 +87,10 @@ float VR_SF_Bit (float r, float m)
 			return 16.0f;
 		}
 		// if(m == VR_SF_EXIT_RESETINV) return 2;
-		if (!(m == G->QVR_HS_RIGHT_HIP_HOLSTER_)) goto s86676;
+		if (!(m == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+		{
+			return 0.0f;
+		}
 		return 2.0f;
 	}
 	// else if(r == VR_RULES_MG) // (the re-release's monsters.qc/subs.qc: not in single player, not in coop)
@@ -99,7 +102,10 @@ float VR_SF_Bit (float r, float m)
 			return 32768.0f;
 		}
 		// if(m == VR_SF_NOT_COOP) return 131072;
-		if (!(m == G->FL_CLIENT_)) goto s86676;
+		if (!(m == G->FL_CLIENT_))
+		{
+			return 0.0f;
+		}
 		return 131072.0f;
 	}
 	// else if(r == VR_RULES_COPPER) // (Copper's constants.qc SPAWN_*; inert until Copper's maps are detected: DWELL.md P1b)
@@ -137,7 +143,6 @@ float VR_SF_Bit (float r, float m)
 		}
 		// return 0;
 	}
-s86676:
 	return 0.0f;
 }
 

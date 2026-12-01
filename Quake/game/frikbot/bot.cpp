@@ -575,24 +575,27 @@ void botcam_u ()
 		// self.enemy = player_head;
 		game::self ().set (&qfields::enemy, G->player_head);
 		// else
-		goto s428142;
 	}
-	// self.enemy = self.enemy._next;
-s428134:
-	frame.loop ();
-	game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
-	// while (self.enemy.classname == "botcam");
-	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::botcam)) goto s428134;
-	// if(self.enemy == self)
-s428142:
+	else
+	{
+		// self.enemy = self.enemy._next;
+		do
+		{
+			frame.loop ();
+			game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
+			// while (self.enemy.classname == "botcam");
+		} while (QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::botcam));
+		// if(self.enemy == self)
+	}
 	if (E(G->self)->enemy == G->self)
 	{
 		// self.enemy = self.enemy._next;
-s428145:
-		frame.loop ();
-		game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
-		// while (self.enemy.classname == "botcam");
-		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::botcam)) goto s428145;
+		do
+		{
+			frame.loop ();
+			game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
+			// while (self.enemy.classname == "botcam");
+		} while (QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::botcam));
 	}
 	// self.classname = "botcam";
 	game::self ().set (&qfields::classname, qstr::botcam);
@@ -1698,7 +1701,10 @@ void WaypointWatch ()
 		// bigboobs = cvar_hget(cvarh_saved4);
 		bigboobs = qbi::cvar_hget(G->cvarh_saved4);
 		// if(bigboobs != 0)
-		if (!(bigboobs != 0.0f)) goto s429083;
+		if (!(bigboobs != 0.0f))
+		{
+			return;
+		}
 		// if((bigboobs & 3) == 1)
 		if ((float)((int)bigboobs & (int)3.0f) == 1.0f)
 		{
@@ -1765,7 +1771,6 @@ void WaypointWatch ()
 	// waypoint_mode = WM_LOADED;
 	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	// };
-s429083:
 }
 
 // frikbot/bot.qc:1233

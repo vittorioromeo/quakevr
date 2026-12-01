@@ -375,7 +375,10 @@ void cu_SUB_PrintMessage (Ent self)
 		{
 			t1 = self->sounds != -1.0f;
 		}
-		if (!(QF(t0) && t1)) goto s784392;
+		if (!(QF(t0) && t1))
+		{
+			return;
+		}
 		// sound (cu_activator, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
 		qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
 		// }
@@ -417,7 +420,6 @@ void cu_SUB_PrintMessage (Ent self)
 	}
 	// }
 	// }
-s784392:
 }
 
 // copper/cu_subs_tgt.qc:206
@@ -548,13 +550,14 @@ void cu_SUB_UseTargetsByField (int cu_fld)
 		// cu_curTgt = self.cu_fld;
 		G->cu_curTgt = game::Str (QCPP_LOAD(G->self, cu_fld));
 		// cu_t = cu_SUB_UseNextTarget( cu_t, self.cu_fld );
-s784472:
-		frame.loop ();
-		cu_t = qc::cu_SUB_UseNextTarget(Ent (cu_t), Str (QI(QCPP_LOADF(G->self, cu_fld)))).ofs ();
-		// cu_activator = cu_act;
-		G->cu_activator = Ent (cu_act);
-		// if (!cu_t)
-		if (cu_t) goto s784472;
+		do
+		{
+			frame.loop ();
+			cu_t = qc::cu_SUB_UseNextTarget(Ent (cu_t), Str (QI(QCPP_LOADF(G->self, cu_fld)))).ofs ();
+			// cu_activator = cu_act;
+			G->cu_activator = Ent (cu_act);
+			// if (!cu_t)
+		} while (cu_t);
 		// cu_curTgt = cu_string_null;
 		G->cu_curTgt = G->cu_string_null;
 		// return;

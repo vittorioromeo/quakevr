@@ -844,7 +844,7 @@ void cu_HuntTarget (Ent self)
 			// cu_ai_attack_finished(0.3);
 			qc::cu_ai_attack_finished(self, 0.300000012f);
 			// else
-			goto s785413;
+			return;
 		}
 		// cu_ai_attack_finished(0.7);
 		qc::cu_ai_attack_finished(self, 0.699999988f);
@@ -854,7 +854,6 @@ void cu_HuntTarget (Ent self)
 	// else cu_ai_attack_finished (1);
 	qc::cu_ai_attack_finished(self, 1.0f);
 	// }
-s785413:
 }
 
 // copper/cu_ai.qc:553
@@ -953,21 +952,21 @@ void cu_SightSound (Ent self)
 			// sound (self, cu_CHAN_VOICE, "enforcer/sight1.wav", 1, cu_ATTN_NORM);
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight1_wav, 1.0f, G->TRUE_);
 			// else if (cu_rsnd < 0.5)
-			goto s785566;
+			return;
 		}
 		if (cu_rsnd < 0.5f)
 		{
 			// sound (self, cu_CHAN_VOICE, "enforcer/sight2.wav", 1, cu_ATTN_NORM);
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight2_wav, 1.0f, G->TRUE_);
 			// else if (cu_rsnd < 0.75)
-			goto s785566;
+			return;
 		}
 		if (cu_rsnd < 0.75f)
 		{
 			// sound (self, cu_CHAN_VOICE, "enforcer/sight3.wav", 1, cu_ATTN_NORM);
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight3_wav, 1.0f, G->TRUE_);
 			// else
-			goto s785566;
+			return;
 		}
 		// sound (self, cu_CHAN_VOICE, "enforcer/sight4.wav", 1, cu_ATTN_NORM);
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight4_wav, 1.0f, G->TRUE_);
@@ -989,7 +988,6 @@ void cu_SightSound (Ent self)
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::shalrath_sight_wav, 1.0f, G->TRUE_);
 	}
 	// }
-s785566:
 }
 
 // copper/cu_ai.qc:592
@@ -2120,7 +2118,10 @@ float cu_ai_charge (float cu_d)
 		{
 			// if (cu_walkmove_jitter(self.ideal_yaw, 1))
 			t0 = qc::cu_walkmove_jitter(game::self (), E(G->self)->ideal_yaw, 1.0f) != 0.0f;
-			if (!QI(t0)) goto s786507;
+			if (!QI(t0))
+			{
+				return 0.0f;
+			}
 			// return cu_TRUE;
 			return G->TRUE_;
 		}
@@ -2130,7 +2131,6 @@ float cu_ai_charge (float cu_d)
 	// return cu_TRUE;
 	return G->TRUE_;
 	// return cu_FALSE;
-s786507:
 	return 0.0f;
 }
 
@@ -2515,7 +2515,10 @@ void cu_ai_run (float cu_dist)
 				{
 					t1 = QI(!qc::cu_ReprioritizeEnemy(game::self ()));
 				}
-				if (!(t0 || QF(t1))) goto s786767;
+				if (!(t0 || QF(t1)))
+				{
+					return;
+				}
 				// cu_ai_approach_victim(cu_e);
 				qc::cu_ai_approach_victim(Ent (cu_e));
 				// return;
@@ -2526,7 +2529,6 @@ void cu_ai_run (float cu_dist)
 			// self.cu_th_stand ();
 			QCALLD(E(G->self)->cu_th_stand);
 			// return;
-s786767:
 			return;
 			// cu_enemy_vis = cu_visible(self.enemy);
 		}

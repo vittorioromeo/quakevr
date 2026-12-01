@@ -1057,7 +1057,10 @@ void VR_FG_Frame ()
 			}
 			F(OFS_RETURN) = qc::VR_RG_Dagger();
 			t17 = qc::VR_FG_MainTakes(game::self (), 10.0f, t, v0, at, ternary_77548, F(OFS_RETURN)) != 0.0f;
-			if (!QI(t17)) goto s317263;
+			if (!QI(t17))
+			{
+				return;
+			}
 			// string how = revd ? "reversed" : "upright";
 			if (revd_77535 != 0.0f)
 			{
@@ -1100,7 +1103,6 @@ void VR_FG_Frame ()
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s317263:
 		return;
 	}
 	// if(vr_et_case == 6)
@@ -1131,7 +1133,10 @@ s317263:
 			G->vr_eh_down = 1.20000005f;
 			// if(VR_EH_Blow(WID_SWORD, 9, 0, FALSE, t)) // (9 m/s: deep enough to stay in once let go of)
 			t21 = qc::VR_EH_Blow(13.0f, 9.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t21)) goto s317538;
+			if (!QI(t21))
+			{
+				return;
+			}
 			// vr_eh_down = 0;
 			G->vr_eh_down = 0.0f;
 			// entity w = VR_EH_Blade();
@@ -1310,7 +1315,6 @@ s317263:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s317538:
 		return;
 	}
 	// localcmd("-grabmain\n-graboff\n");

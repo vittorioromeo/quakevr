@@ -433,7 +433,7 @@ void cu_ogre_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_stand1);
 	// void() cu_ogre_stand1 =[ $stand1, cu_ogre_stand2 ] {cu_ai_stand();}
-	QCPP_STATE(0.0f, G->cu_ogre_stand2);
+	game::self ().state (0.0f, G->cu_ogre_stand2);
 	qc::cu_ai_stand ();
 }
 
@@ -443,7 +443,7 @@ void cu_ogre_stand2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_stand2);
 	// void() cu_ogre_stand2 =[ $stand2, cu_ogre_stand3 ] {cu_ai_stand();}
-	QCPP_STATE(1.0f, G->cu_ogre_stand3);
+	game::self ().state (1.0f, G->cu_ogre_stand3);
 	qc::cu_ai_stand ();
 }
 
@@ -453,7 +453,7 @@ void cu_ogre_stand3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_stand3);
 	// void() cu_ogre_stand3 =[ $stand3, cu_ogre_stand4 ] {cu_ai_stand();}
-	QCPP_STATE(2.0f, G->cu_ogre_stand4);
+	game::self ().state (2.0f, G->cu_ogre_stand4);
 	qc::cu_ai_stand ();
 }
 
@@ -463,7 +463,7 @@ void cu_ogre_stand4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_stand4);
 	// void() cu_ogre_stand4 =[ $stand4, cu_ogre_stand5 ] {cu_ai_stand();}
-	QCPP_STATE(3.0f, G->cu_ogre_stand5);
+	game::self ().state (3.0f, G->cu_ogre_stand5);
 	qc::cu_ai_stand ();
 }
 
@@ -474,7 +474,7 @@ void cu_ogre_stand5 ()
 	const FnFrame frame (fnum::cu_ogre_stand5);
 	bool t0;
 	// void() cu_ogre_stand5 =[ $stand5, cu_ogre_stand6 ] {
-	QCPP_STATE(4.0f, G->cu_ogre_stand6);
+	game::self ().state (4.0f, G->cu_ogre_stand6);
 	// if (random() < 0.2)
 	t0 = qbi::random() < 0.200000003f;
 	if (t0)
@@ -493,7 +493,7 @@ void cu_ogre_stand6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_stand6);
 	// void() cu_ogre_stand6 =[ $stand6, cu_ogre_stand7 ] {cu_ai_stand();}
-	QCPP_STATE(5.0f, G->cu_ogre_stand7);
+	game::self ().state (5.0f, G->cu_ogre_stand7);
 	qc::cu_ai_stand ();
 }
 
@@ -503,7 +503,7 @@ void cu_ogre_stand7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_stand7);
 	// void() cu_ogre_stand7 =[ $stand7, cu_ogre_stand8 ] {cu_ai_stand();}
-	QCPP_STATE(6.0f, G->cu_ogre_stand8);
+	game::self ().state (6.0f, G->cu_ogre_stand8);
 	qc::cu_ai_stand ();
 }
 
@@ -513,7 +513,7 @@ void cu_ogre_stand8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_stand8);
 	// void() cu_ogre_stand8 =[ $stand8, cu_ogre_stand9 ] {cu_ai_stand();}
-	QCPP_STATE(7.0f, G->cu_ogre_stand9);
+	game::self ().state (7.0f, G->cu_ogre_stand9);
 	qc::cu_ai_stand ();
 }
 
@@ -523,7 +523,7 @@ void cu_ogre_stand9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_stand9);
 	// void() cu_ogre_stand9 =[ $stand9, cu_ogre_stand1 ] {cu_ai_stand();}
-	QCPP_STATE(8.0f, G->cu_ogre_stand1);
+	game::self ().state (8.0f, G->cu_ogre_stand1);
 	qc::cu_ai_stand ();
 }
 
@@ -533,7 +533,7 @@ void cu_ogre_walk1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk1);
 	// void() cu_ogre_walk1 =[ $walk1,  cu_ogre_walk2 ] {cu_ai_walk(3);}
-	QCPP_STATE(9.0f, G->cu_ogre_walk2);
+	game::self ().state (9.0f, G->cu_ogre_walk2);
 	qc::cu_ai_walk (3.0f);
 }
 
@@ -543,7 +543,7 @@ void cu_ogre_walk2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk2);
 	// void() cu_ogre_walk2 =[ $walk2,  cu_ogre_walk3 ] {cu_ai_walk(2);}
-	QCPP_STATE(10.0f, G->cu_ogre_walk3);
+	game::self ().state (10.0f, G->cu_ogre_walk3);
 	qc::cu_ai_walk (2.0f);
 }
 
@@ -554,7 +554,7 @@ void cu_ogre_walk3 ()
 	const FnFrame frame (fnum::cu_ogre_walk3);
 	bool t0;
 	// void() cu_ogre_walk3 =[ $walk3,  cu_ogre_walk4 ] {
-	QCPP_STATE(11.0f, G->cu_ogre_walk4);
+	game::self ().state (11.0f, G->cu_ogre_walk4);
 	// cu_ai_walk(2);
 	qc::cu_ai_walk(2.0f);
 	// if (random() < 0.2)
@@ -573,7 +573,7 @@ void cu_ogre_walk4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk4);
 	// void() cu_ogre_walk4 =[ $walk4,  cu_ogre_walk5 ] {cu_ai_walk(2);}
-	QCPP_STATE(12.0f, G->cu_ogre_walk5);
+	game::self ().state (12.0f, G->cu_ogre_walk5);
 	qc::cu_ai_walk (2.0f);
 }
 
@@ -583,7 +583,7 @@ void cu_ogre_walk5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk5);
 	// void() cu_ogre_walk5 =[ $walk5,  cu_ogre_walk6 ] {cu_ai_walk(2);}
-	QCPP_STATE(13.0f, G->cu_ogre_walk6);
+	game::self ().state (13.0f, G->cu_ogre_walk6);
 	qc::cu_ai_walk (2.0f);
 }
 
@@ -594,7 +594,7 @@ void cu_ogre_walk6 ()
 	const FnFrame frame (fnum::cu_ogre_walk6);
 	bool t0;
 	// void() cu_ogre_walk6 =[ $walk6,  cu_ogre_walk7 ] {
-	QCPP_STATE(14.0f, G->cu_ogre_walk7);
+	game::self ().state (14.0f, G->cu_ogre_walk7);
 	// cu_ai_walk(5);
 	qc::cu_ai_walk(5.0f);
 	// if (random() < 0.1)
@@ -613,7 +613,7 @@ void cu_ogre_walk7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk7);
 	// void() cu_ogre_walk7 =[ $walk7,  cu_ogre_walk8 ] {cu_ai_walk(3);}
-	QCPP_STATE(15.0f, G->cu_ogre_walk8);
+	game::self ().state (15.0f, G->cu_ogre_walk8);
 	qc::cu_ai_walk (3.0f);
 }
 
@@ -623,7 +623,7 @@ void cu_ogre_walk8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk8);
 	// void() cu_ogre_walk8 =[ $walk8,  cu_ogre_walk9 ] {cu_ai_walk(2);}
-	QCPP_STATE(16.0f, G->cu_ogre_walk9);
+	game::self ().state (16.0f, G->cu_ogre_walk9);
 	qc::cu_ai_walk (2.0f);
 }
 
@@ -633,7 +633,7 @@ void cu_ogre_walk9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk9);
 	// void() cu_ogre_walk9 =[ $walk9,  cu_ogre_walk10 ] {cu_ai_walk(3);}
-	QCPP_STATE(17.0f, G->cu_ogre_walk10);
+	game::self ().state (17.0f, G->cu_ogre_walk10);
 	qc::cu_ai_walk (3.0f);
 }
 
@@ -643,7 +643,7 @@ void cu_ogre_walk10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk10);
 	// void() cu_ogre_walk10 =[ $walk10, cu_ogre_walk11 ] {cu_ai_walk(1);}
-	QCPP_STATE(18.0f, G->cu_ogre_walk11);
+	game::self ().state (18.0f, G->cu_ogre_walk11);
 	qc::cu_ai_walk (1.0f);
 }
 
@@ -653,7 +653,7 @@ void cu_ogre_walk11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk11);
 	// void() cu_ogre_walk11 =[ $walk11, cu_ogre_walk12 ] {cu_ai_walk(2);}
-	QCPP_STATE(19.0f, G->cu_ogre_walk12);
+	game::self ().state (19.0f, G->cu_ogre_walk12);
 	qc::cu_ai_walk (2.0f);
 }
 
@@ -663,7 +663,7 @@ void cu_ogre_walk12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk12);
 	// void() cu_ogre_walk12 =[ $walk12, cu_ogre_walk13 ] {cu_ai_walk(3);}
-	QCPP_STATE(20.0f, G->cu_ogre_walk13);
+	game::self ().state (20.0f, G->cu_ogre_walk13);
 	qc::cu_ai_walk (3.0f);
 }
 
@@ -673,7 +673,7 @@ void cu_ogre_walk13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk13);
 	// void() cu_ogre_walk13 =[ $walk13, cu_ogre_walk14 ] {cu_ai_walk(3);}
-	QCPP_STATE(21.0f, G->cu_ogre_walk14);
+	game::self ().state (21.0f, G->cu_ogre_walk14);
 	qc::cu_ai_walk (3.0f);
 }
 
@@ -683,7 +683,7 @@ void cu_ogre_walk14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk14);
 	// void() cu_ogre_walk14 =[ $walk14, cu_ogre_walk15 ] {cu_ai_walk(3);}
-	QCPP_STATE(22.0f, G->cu_ogre_walk15);
+	game::self ().state (22.0f, G->cu_ogre_walk15);
 	qc::cu_ai_walk (3.0f);
 }
 
@@ -693,7 +693,7 @@ void cu_ogre_walk15 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk15);
 	// void() cu_ogre_walk15 =[ $walk15, cu_ogre_walk16 ] {cu_ai_walk(3);}
-	QCPP_STATE(23.0f, G->cu_ogre_walk16);
+	game::self ().state (23.0f, G->cu_ogre_walk16);
 	qc::cu_ai_walk (3.0f);
 }
 
@@ -703,7 +703,7 @@ void cu_ogre_walk16 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_walk16);
 	// void() cu_ogre_walk16 =[ $walk16, cu_ogre_walk1 ] {cu_ai_walk(4);}
-	QCPP_STATE(24.0f, G->cu_ogre_walk1);
+	game::self ().state (24.0f, G->cu_ogre_walk1);
 	qc::cu_ai_walk (4.0f);
 }
 
@@ -713,7 +713,7 @@ void cu_ogre_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_run1);
 	// void() cu_ogre_run1 =[ $run1,  cu_ogre_run2 ] {cu_ai_run(9);
-	QCPP_STATE(25.0f, G->cu_ogre_run2);
+	game::self ().state (25.0f, G->cu_ogre_run2);
 	qc::cu_ai_run(9.0f);
 	// if (random() < 0.2 && time > self.cu_show_hostile)
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
@@ -730,7 +730,7 @@ void cu_ogre_run2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_run2);
 	// void() cu_ogre_run2 =[ $run2,  cu_ogre_run3 ] {cu_ai_run(12);}
-	QCPP_STATE(26.0f, G->cu_ogre_run3);
+	game::self ().state (26.0f, G->cu_ogre_run3);
 	qc::cu_ai_run (12.0f);
 }
 
@@ -740,7 +740,7 @@ void cu_ogre_run3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_run3);
 	// void() cu_ogre_run3 =[ $run3,  cu_ogre_run4 ] {cu_ai_run(8);}
-	QCPP_STATE(27.0f, G->cu_ogre_run4);
+	game::self ().state (27.0f, G->cu_ogre_run4);
 	qc::cu_ai_run (8.0f);
 }
 
@@ -750,7 +750,7 @@ void cu_ogre_run4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_run4);
 	// void() cu_ogre_run4 =[ $run4,  cu_ogre_run5 ] {cu_ai_run(22);}
-	QCPP_STATE(28.0f, G->cu_ogre_run5);
+	game::self ().state (28.0f, G->cu_ogre_run5);
 	qc::cu_ai_run (22.0f);
 }
 
@@ -760,7 +760,7 @@ void cu_ogre_run5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_run5);
 	// void() cu_ogre_run5 =[ $run5,  cu_ogre_run6 ] {cu_ai_run(16);}
-	QCPP_STATE(29.0f, G->cu_ogre_run6);
+	game::self ().state (29.0f, G->cu_ogre_run6);
 	qc::cu_ai_run (16.0f);
 }
 
@@ -770,7 +770,7 @@ void cu_ogre_run6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_run6);
 	// void() cu_ogre_run6 =[ $run6,  cu_ogre_run7 ] {cu_ai_run(4);}
-	QCPP_STATE(30.0f, G->cu_ogre_run7);
+	game::self ().state (30.0f, G->cu_ogre_run7);
 	qc::cu_ai_run (4.0f);
 }
 
@@ -780,7 +780,7 @@ void cu_ogre_run7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_run7);
 	// void() cu_ogre_run7 =[ $run7,  cu_ogre_run8 ] {cu_ai_run(13);}
-	QCPP_STATE(31.0f, G->cu_ogre_run8);
+	game::self ().state (31.0f, G->cu_ogre_run8);
 	qc::cu_ai_run (13.0f);
 }
 
@@ -790,7 +790,7 @@ void cu_ogre_run8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_run8);
 	// void() cu_ogre_run8 =[ $run8,  cu_ogre_run1 ] {cu_ai_run(24);}
-	QCPP_STATE(32.0f, G->cu_ogre_run1);
+	game::self ().state (32.0f, G->cu_ogre_run1);
 	qc::cu_ai_run (24.0f);
 }
 
@@ -800,7 +800,7 @@ void cu_ogre_swing1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing1);
 	// void() cu_ogre_swing1 =[ $swing1,  cu_ogre_swing2 ] {cu_ai_charge(11);
-	QCPP_STATE(33.0f, G->cu_ogre_swing2);
+	game::self ().state (33.0f, G->cu_ogre_swing2);
 	qc::cu_ai_charge (11.0f);
 	// sound (self, cu_CHAN_WEAPON, "ogre/ogsawatk.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, G->TRUE_, qstr::ogre_ogsawatk_wav, 1.0f, G->TRUE_);
@@ -813,7 +813,7 @@ void cu_ogre_swing2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing2);
 	// void() cu_ogre_swing2 =[ $swing2,  cu_ogre_swing3 ] {cu_ai_charge(1);  }
-	QCPP_STATE(34.0f, G->cu_ogre_swing3);
+	game::self ().state (34.0f, G->cu_ogre_swing3);
 	qc::cu_ai_charge (1.0f);
 }
 
@@ -823,7 +823,7 @@ void cu_ogre_swing3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing3);
 	// void() cu_ogre_swing3 =[ $swing3,  cu_ogre_swing4 ] {cu_ai_charge(4);}
-	QCPP_STATE(35.0f, G->cu_ogre_swing4);
+	game::self ().state (35.0f, G->cu_ogre_swing4);
 	qc::cu_ai_charge (4.0f);
 }
 
@@ -833,7 +833,7 @@ void cu_ogre_swing4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing4);
 	// void() cu_ogre_swing4 =[ $swing4,  cu_ogre_swing5 ] {cu_ai_charge(13);}
-	QCPP_STATE(36.0f, G->cu_ogre_swing5);
+	game::self ().state (36.0f, G->cu_ogre_swing5);
 	qc::cu_ai_charge (13.0f);
 }
 
@@ -843,7 +843,7 @@ void cu_ogre_swing5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing5);
 	// void() cu_ogre_swing5 =[ $swing5,  cu_ogre_swing6 ] {cu_ai_charge(9); cu_chainsaw(0);}
-	QCPP_STATE(37.0f, G->cu_ogre_swing6);
+	game::self ().state (37.0f, G->cu_ogre_swing6);
 	qc::cu_ai_charge (9.0f);
 	qc::cu_chainsaw (0.0f);
 }
@@ -854,7 +854,7 @@ void cu_ogre_swing6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing6);
 	// void() cu_ogre_swing6 =[ $swing6,  cu_ogre_swing7 ] {cu_chainsaw(200);}
-	QCPP_STATE(38.0f, G->cu_ogre_swing7);
+	game::self ().state (38.0f, G->cu_ogre_swing7);
 	qc::cu_chainsaw (200.0f);
 }
 
@@ -864,7 +864,7 @@ void cu_ogre_swing7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing7);
 	// void() cu_ogre_swing7 =[ $swing7,  cu_ogre_swing8 ] {cu_chainsaw(0);}
-	QCPP_STATE(39.0f, G->cu_ogre_swing8);
+	game::self ().state (39.0f, G->cu_ogre_swing8);
 	qc::cu_chainsaw (0.0f);
 }
 
@@ -874,7 +874,7 @@ void cu_ogre_swing8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing8);
 	// void() cu_ogre_swing8 =[ $swing8,  cu_ogre_swing9 ] {cu_chainsaw(0);}
-	QCPP_STATE(40.0f, G->cu_ogre_swing9);
+	game::self ().state (40.0f, G->cu_ogre_swing9);
 	qc::cu_chainsaw (0.0f);
 }
 
@@ -884,7 +884,7 @@ void cu_ogre_swing9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing9);
 	// void() cu_ogre_swing9 =[ $swing9,  cu_ogre_swing10 ] {cu_chainsaw(0);}
-	QCPP_STATE(41.0f, G->cu_ogre_swing10);
+	game::self ().state (41.0f, G->cu_ogre_swing10);
 	qc::cu_chainsaw (0.0f);
 }
 
@@ -894,7 +894,7 @@ void cu_ogre_swing10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing10);
 	// void() cu_ogre_swing10 =[ $swing10,  cu_ogre_swing11 ] {cu_chainsaw(-200);}
-	QCPP_STATE(42.0f, G->cu_ogre_swing11);
+	game::self ().state (42.0f, G->cu_ogre_swing11);
 	qc::cu_chainsaw (-200.0f);
 }
 
@@ -904,7 +904,7 @@ void cu_ogre_swing11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing11);
 	// void() cu_ogre_swing11 =[ $swing11,  cu_ogre_swing12 ] {cu_chainsaw(0);}
-	QCPP_STATE(43.0f, G->cu_ogre_swing12);
+	game::self ().state (43.0f, G->cu_ogre_swing12);
 	qc::cu_chainsaw (0.0f);
 }
 
@@ -914,7 +914,7 @@ void cu_ogre_swing12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing12);
 	// void() cu_ogre_swing12 =[ $swing12,  cu_ogre_swing13 ] {cu_ai_charge(3);  }
-	QCPP_STATE(44.0f, G->cu_ogre_swing13);
+	game::self ().state (44.0f, G->cu_ogre_swing13);
 	qc::cu_ai_charge (3.0f);
 }
 
@@ -924,7 +924,7 @@ void cu_ogre_swing13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing13);
 	// void() cu_ogre_swing13 =[ $swing13,  cu_ogre_swing14 ] {cu_ai_charge(8);}
-	QCPP_STATE(45.0f, G->cu_ogre_swing14);
+	game::self ().state (45.0f, G->cu_ogre_swing14);
 	qc::cu_ai_charge (8.0f);
 }
 
@@ -934,7 +934,7 @@ void cu_ogre_swing14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_swing14);
 	// void() cu_ogre_swing14 =[ $swing14,  cu_ogre_run1 ] {cu_ai_charge(9);}
-	QCPP_STATE(46.0f, G->cu_ogre_run1);
+	game::self ().state (46.0f, G->cu_ogre_run1);
 	qc::cu_ai_charge (9.0f);
 }
 
@@ -944,7 +944,7 @@ void cu_ogre_smash1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash1);
 	// void() cu_ogre_smash1 =[ $smash1,  cu_ogre_smash2 ] {cu_ai_charge(6);
-	QCPP_STATE(47.0f, G->cu_ogre_smash2);
+	game::self ().state (47.0f, G->cu_ogre_smash2);
 	qc::cu_ai_charge (6.0f);
 	// sound (self, cu_CHAN_WEAPON, "ogre/ogsawatk.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, G->TRUE_, qstr::ogre_ogsawatk_wav, 1.0f, G->TRUE_);
@@ -957,7 +957,7 @@ void cu_ogre_smash2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash2);
 	// void() cu_ogre_smash2 =[ $smash2,  cu_ogre_smash3 ] {cu_ai_charge(0);}
-	QCPP_STATE(48.0f, G->cu_ogre_smash3);
+	game::self ().state (48.0f, G->cu_ogre_smash3);
 	qc::cu_ai_charge (0.0f);
 }
 
@@ -967,7 +967,7 @@ void cu_ogre_smash3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash3);
 	// void() cu_ogre_smash3 =[ $smash3,  cu_ogre_smash4 ] {cu_ai_charge(0);  }
-	QCPP_STATE(49.0f, G->cu_ogre_smash4);
+	game::self ().state (49.0f, G->cu_ogre_smash4);
 	qc::cu_ai_charge (0.0f);
 }
 
@@ -977,7 +977,7 @@ void cu_ogre_smash4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash4);
 	// void() cu_ogre_smash4 =[ $smash4,  cu_ogre_smash5 ] {cu_ai_charge(1);}
-	QCPP_STATE(50.0f, G->cu_ogre_smash5);
+	game::self ().state (50.0f, G->cu_ogre_smash5);
 	qc::cu_ai_charge (1.0f);
 }
 
@@ -987,7 +987,7 @@ void cu_ogre_smash5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash5);
 	// void() cu_ogre_smash5 =[ $smash5,  cu_ogre_smash6 ] {cu_ai_charge(4);}
-	QCPP_STATE(51.0f, G->cu_ogre_smash6);
+	game::self ().state (51.0f, G->cu_ogre_smash6);
 	qc::cu_ai_charge (4.0f);
 }
 
@@ -997,7 +997,7 @@ void cu_ogre_smash6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash6);
 	// void() cu_ogre_smash6 =[ $smash6,  cu_ogre_smash7 ] {cu_ai_charge(4); cu_chainsaw(0);}
-	QCPP_STATE(52.0f, G->cu_ogre_smash7);
+	game::self ().state (52.0f, G->cu_ogre_smash7);
 	qc::cu_ai_charge (4.0f);
 	qc::cu_chainsaw (0.0f);
 }
@@ -1008,7 +1008,7 @@ void cu_ogre_smash7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash7);
 	// void() cu_ogre_smash7 =[ $smash7,  cu_ogre_smash8 ] {cu_ai_charge(4); cu_chainsaw(0);}
-	QCPP_STATE(53.0f, G->cu_ogre_smash8);
+	game::self ().state (53.0f, G->cu_ogre_smash8);
 	qc::cu_ai_charge (4.0f);
 	qc::cu_chainsaw (0.0f);
 }
@@ -1019,7 +1019,7 @@ void cu_ogre_smash8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash8);
 	// void() cu_ogre_smash8 =[ $smash8,  cu_ogre_smash9 ] {cu_ai_charge(10); cu_chainsaw(0);}
-	QCPP_STATE(54.0f, G->cu_ogre_smash9);
+	game::self ().state (54.0f, G->cu_ogre_smash9);
 	qc::cu_ai_charge (10.0f);
 	qc::cu_chainsaw (0.0f);
 }
@@ -1030,7 +1030,7 @@ void cu_ogre_smash9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash9);
 	// void() cu_ogre_smash9 =[ $smash9,  cu_ogre_smash10 ] {cu_ai_charge(13); cu_chainsaw(0);}
-	QCPP_STATE(55.0f, G->cu_ogre_smash10);
+	game::self ().state (55.0f, G->cu_ogre_smash10);
 	qc::cu_ai_charge (13.0f);
 	qc::cu_chainsaw (0.0f);
 }
@@ -1041,7 +1041,7 @@ void cu_ogre_smash10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash10);
 	// void() cu_ogre_smash10 =[ $smash10,  cu_ogre_smash11 ] {cu_chainsaw(1);}
-	QCPP_STATE(56.0f, G->cu_ogre_smash11);
+	game::self ().state (56.0f, G->cu_ogre_smash11);
 	qc::cu_chainsaw (1.0f);
 }
 
@@ -1052,7 +1052,7 @@ void cu_ogre_smash11 ()
 	const FnFrame frame (fnum::cu_ogre_smash11);
 	float t0, t1;
 	// void() cu_ogre_smash11 =[ $smash11,  cu_ogre_smash12 ] {cu_ai_charge(2); cu_chainsaw(0);
-	QCPP_STATE(57.0f, G->cu_ogre_smash12);
+	game::self ().state (57.0f, G->cu_ogre_smash12);
 	qc::cu_ai_charge(2.0f);
 	qc::cu_chainsaw(0.0f);
 	// self.nextthink = self.nextthink + random()*0.2;} // slight variation
@@ -1068,7 +1068,7 @@ void cu_ogre_smash12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash12);
 	// void() cu_ogre_smash12 =[ $smash12,  cu_ogre_smash13 ] {cu_ai_charge(0);  }
-	QCPP_STATE(58.0f, G->cu_ogre_smash13);
+	game::self ().state (58.0f, G->cu_ogre_smash13);
 	qc::cu_ai_charge (0.0f);
 }
 
@@ -1078,7 +1078,7 @@ void cu_ogre_smash13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash13);
 	// void() cu_ogre_smash13 =[ $smash13,  cu_ogre_smash14 ] {cu_ai_charge(4);}
-	QCPP_STATE(59.0f, G->cu_ogre_smash14);
+	game::self ().state (59.0f, G->cu_ogre_smash14);
 	qc::cu_ai_charge (4.0f);
 }
 
@@ -1088,7 +1088,7 @@ void cu_ogre_smash14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_smash14);
 	// void() cu_ogre_smash14 =[ $smash14,  cu_ogre_run1 ] {cu_ai_charge(12);}
-	QCPP_STATE(60.0f, G->cu_ogre_run1);
+	game::self ().state (60.0f, G->cu_ogre_run1);
 	qc::cu_ai_charge (12.0f);
 }
 
@@ -1098,7 +1098,7 @@ void cu_ogre_nail1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_nail1);
 	// void() cu_ogre_nail1 =[ $shoot1,  cu_ogre_nail2 ] {cu_ai_face();}
-	QCPP_STATE(61.0f, G->cu_ogre_nail2);
+	self.state (61.0f, G->cu_ogre_nail2);
 	qc::cu_ai_face (self);
 }
 
@@ -1108,7 +1108,7 @@ void cu_ogre_nail2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_nail2);
 	// void() cu_ogre_nail2 =[ $shoot2,  cu_ogre_nail3 ] {cu_ai_face();}
-	QCPP_STATE(62.0f, G->cu_ogre_nail3);
+	self.state (62.0f, G->cu_ogre_nail3);
 	qc::cu_ai_face (self);
 }
 
@@ -1118,7 +1118,7 @@ void cu_ogre_nail3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_nail3);
 	// void() cu_ogre_nail3 =[ $shoot2,  cu_ogre_nail4 ] {cu_ai_face();}
-	QCPP_STATE(62.0f, G->cu_ogre_nail4);
+	self.state (62.0f, G->cu_ogre_nail4);
 	qc::cu_ai_face (self);
 }
 
@@ -1128,7 +1128,7 @@ void cu_ogre_nail4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_nail4);
 	// void() cu_ogre_nail4 =[ $shoot3,  cu_ogre_nail5 ] {cu_ai_face(); cu_OgreFireGrenade();}
-	QCPP_STATE(63.0f, G->cu_ogre_nail5);
+	self.state (63.0f, G->cu_ogre_nail5);
 	qc::cu_ai_face (self);
 	qc::cu_OgreFireGrenade (self);
 }
@@ -1139,7 +1139,7 @@ void cu_ogre_nail5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_nail5);
 	// void() cu_ogre_nail5 =[ $shoot4,  cu_ogre_nail6 ] {cu_ai_face(); cu_ai_check_refire(cu_ogre_nail6l);}
-	QCPP_STATE(64.0f, G->cu_ogre_nail6);
+	self.state (64.0f, G->cu_ogre_nail6);
 	qc::cu_ai_face (self);
 	qc::cu_ai_check_refire (self, G->cu_ogre_nail6l);
 }
@@ -1150,7 +1150,7 @@ void cu_ogre_nail6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_nail6);
 	// void() cu_ogre_nail6 =[ $shoot5,  cu_ogre_nail7 ] {cu_ai_face();}
-	QCPP_STATE(65.0f, G->cu_ogre_nail7);
+	self.state (65.0f, G->cu_ogre_nail7);
 	qc::cu_ai_face (self);
 }
 
@@ -1161,7 +1161,7 @@ void cu_ogre_nail7 (Ent self)
 	const FnFrame frame (fnum::cu_ogre_nail7);
 	float t0;
 	// void() cu_ogre_nail7 =[ $shoot6,  cu_ogre_run1 ] {
-	QCPP_STATE(66.0f, G->cu_ogre_run1);
+	self.state (66.0f, G->cu_ogre_run1);
 	// cu_ai_face();
 	qc::cu_ai_face(self);
 	// cu_ai_attack_finished (1 + 2*random());
@@ -1176,7 +1176,7 @@ void cu_ogre_nail6l (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_nail6l);
 	// void() cu_ogre_nail6l =[ $shoot6,  cu_ogre_nail2 ] {cu_ai_face();}
-	QCPP_STATE(66.0f, G->cu_ogre_nail2);
+	self.state (66.0f, G->cu_ogre_nail2);
 	qc::cu_ai_face (self);
 }
 
@@ -1260,7 +1260,7 @@ void cu_ogre_pain1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_pain1);
 	// void() cu_ogre_pain1 =[ $pain1,  cu_ogre_pain2 ] {cu_PainFinished(1); }
-	QCPP_STATE(67.0f, G->cu_ogre_pain2);
+	self.state (67.0f, G->cu_ogre_pain2);
 	qc::cu_PainFinished (self, 1.0f);
 }
 
@@ -1270,7 +1270,7 @@ void cu_ogre_pain2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_pain2);
 	// void() cu_ogre_pain2 =[ $pain2,  cu_ogre_pain3 ] {}
-	QCPP_STATE(68.0f, G->cu_ogre_pain3);
+	game::self ().state (68.0f, G->cu_ogre_pain3);
 }
 
 // copper/cu_m_ogre.qc:342
@@ -1279,7 +1279,7 @@ void cu_ogre_pain3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_pain3);
 	// void() cu_ogre_pain3 =[ $pain3,  cu_ogre_pain4 ] {}
-	QCPP_STATE(69.0f, G->cu_ogre_pain4);
+	game::self ().state (69.0f, G->cu_ogre_pain4);
 }
 
 // copper/cu_m_ogre.qc:343
@@ -1288,7 +1288,7 @@ void cu_ogre_pain4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_pain4);
 	// void() cu_ogre_pain4 =[ $pain4,  cu_ogre_pain5 ] {}
-	QCPP_STATE(70.0f, G->cu_ogre_pain5);
+	game::self ().state (70.0f, G->cu_ogre_pain5);
 }
 
 // copper/cu_m_ogre.qc:344
@@ -1297,7 +1297,7 @@ void cu_ogre_pain5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_pain5);
 	// void() cu_ogre_pain5 =[ $pain5,  cu_ogre_run1 ] {}
-	QCPP_STATE(71.0f, G->cu_ogre_run1);
+	game::self ().state (71.0f, G->cu_ogre_run1);
 }
 
 // copper/cu_m_ogre.qc:346
@@ -1306,7 +1306,7 @@ void cu_ogre_painb1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_painb1);
 	// void() cu_ogre_painb1 =[ $painb1, cu_ogre_painb2 ] {cu_PainFinished(1); }
-	QCPP_STATE(72.0f, G->cu_ogre_painb2);
+	self.state (72.0f, G->cu_ogre_painb2);
 	qc::cu_PainFinished (self, 1.0f);
 }
 
@@ -1316,7 +1316,7 @@ void cu_ogre_painb2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_painb2);
 	// void() cu_ogre_painb2 =[ $painb2, cu_ogre_painb3 ] {}
-	QCPP_STATE(73.0f, G->cu_ogre_painb3);
+	game::self ().state (73.0f, G->cu_ogre_painb3);
 }
 
 // copper/cu_m_ogre.qc:348
@@ -1325,7 +1325,7 @@ void cu_ogre_painb3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_painb3);
 	// void() cu_ogre_painb3 =[ $painb3, cu_ogre_run1 ] {}
-	QCPP_STATE(74.0f, G->cu_ogre_run1);
+	game::self ().state (74.0f, G->cu_ogre_run1);
 }
 
 // copper/cu_m_ogre.qc:350
@@ -1334,7 +1334,7 @@ void cu_ogre_painc1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_painc1);
 	// void() cu_ogre_painc1 =[ $painc1, cu_ogre_painc2 ] { cu_PainFinished(1);}
-	QCPP_STATE(75.0f, G->cu_ogre_painc2);
+	self.state (75.0f, G->cu_ogre_painc2);
 	qc::cu_PainFinished (self, 1.0f);
 }
 
@@ -1344,7 +1344,7 @@ void cu_ogre_painc2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_painc2);
 	// void() cu_ogre_painc2 =[ $painc2, cu_ogre_painc3 ] {}
-	QCPP_STATE(76.0f, G->cu_ogre_painc3);
+	game::self ().state (76.0f, G->cu_ogre_painc3);
 }
 
 // copper/cu_m_ogre.qc:352
@@ -1353,7 +1353,7 @@ void cu_ogre_painc3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_painc3);
 	// void() cu_ogre_painc3 =[ $painc3, cu_ogre_painc4 ] {}
-	QCPP_STATE(77.0f, G->cu_ogre_painc4);
+	game::self ().state (77.0f, G->cu_ogre_painc4);
 }
 
 // copper/cu_m_ogre.qc:353
@@ -1362,7 +1362,7 @@ void cu_ogre_painc4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_painc4);
 	// void() cu_ogre_painc4 =[ $painc4, cu_ogre_painc5 ] {}
-	QCPP_STATE(78.0f, G->cu_ogre_painc5);
+	game::self ().state (78.0f, G->cu_ogre_painc5);
 }
 
 // copper/cu_m_ogre.qc:354
@@ -1371,7 +1371,7 @@ void cu_ogre_painc5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_painc5);
 	// void() cu_ogre_painc5 =[ $painc5, cu_ogre_painc6 ] {}
-	QCPP_STATE(79.0f, G->cu_ogre_painc6);
+	game::self ().state (79.0f, G->cu_ogre_painc6);
 }
 
 // copper/cu_m_ogre.qc:355
@@ -1380,7 +1380,7 @@ void cu_ogre_painc6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_painc6);
 	// void() cu_ogre_painc6 =[ $painc6, cu_ogre_run1 ] {}
-	QCPP_STATE(80.0f, G->cu_ogre_run1);
+	game::self ().state (80.0f, G->cu_ogre_run1);
 }
 
 // copper/cu_m_ogre.qc:357
@@ -1389,7 +1389,7 @@ void cu_ogre_paind1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind1);
 	// void() cu_ogre_paind1 =[ $paind1, cu_ogre_paind2 ] { cu_PainFinished(2);}
-	QCPP_STATE(81.0f, G->cu_ogre_paind2);
+	self.state (81.0f, G->cu_ogre_paind2);
 	qc::cu_PainFinished (self, 2.0f);
 }
 
@@ -1399,7 +1399,7 @@ void cu_ogre_paind2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind2);
 	// void() cu_ogre_paind2 =[ $paind2, cu_ogre_paind3 ] {cu_ai_pain(10);}
-	QCPP_STATE(82.0f, G->cu_ogre_paind3);
+	game::self ().state (82.0f, G->cu_ogre_paind3);
 	qc::cu_ai_pain (game::self (), 10.0f);
 }
 
@@ -1409,7 +1409,7 @@ void cu_ogre_paind3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind3);
 	// void() cu_ogre_paind3 =[ $paind3, cu_ogre_paind4 ] {cu_ai_pain(9);}
-	QCPP_STATE(83.0f, G->cu_ogre_paind4);
+	game::self ().state (83.0f, G->cu_ogre_paind4);
 	qc::cu_ai_pain (game::self (), 9.0f);
 }
 
@@ -1419,7 +1419,7 @@ void cu_ogre_paind4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind4);
 	// void() cu_ogre_paind4 =[ $paind4, cu_ogre_paind5 ] {cu_ai_pain(4);}
-	QCPP_STATE(84.0f, G->cu_ogre_paind5);
+	game::self ().state (84.0f, G->cu_ogre_paind5);
 	qc::cu_ai_pain (game::self (), 4.0f);
 }
 
@@ -1429,7 +1429,7 @@ void cu_ogre_paind5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind5);
 	// void() cu_ogre_paind5 =[ $paind5, cu_ogre_paind6 ] {}
-	QCPP_STATE(85.0f, G->cu_ogre_paind6);
+	game::self ().state (85.0f, G->cu_ogre_paind6);
 }
 
 // copper/cu_m_ogre.qc:362
@@ -1438,7 +1438,7 @@ void cu_ogre_paind6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind6);
 	// void() cu_ogre_paind6 =[ $paind6, cu_ogre_paind7 ] {}
-	QCPP_STATE(86.0f, G->cu_ogre_paind7);
+	game::self ().state (86.0f, G->cu_ogre_paind7);
 }
 
 // copper/cu_m_ogre.qc:363
@@ -1447,7 +1447,7 @@ void cu_ogre_paind7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind7);
 	// void() cu_ogre_paind7 =[ $paind7, cu_ogre_paind8 ] {}
-	QCPP_STATE(87.0f, G->cu_ogre_paind8);
+	game::self ().state (87.0f, G->cu_ogre_paind8);
 }
 
 // copper/cu_m_ogre.qc:364
@@ -1456,7 +1456,7 @@ void cu_ogre_paind8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind8);
 	// void() cu_ogre_paind8 =[ $paind8, cu_ogre_paind9 ] {}
-	QCPP_STATE(88.0f, G->cu_ogre_paind9);
+	game::self ().state (88.0f, G->cu_ogre_paind9);
 }
 
 // copper/cu_m_ogre.qc:365
@@ -1465,7 +1465,7 @@ void cu_ogre_paind9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind9);
 	// void() cu_ogre_paind9 =[ $paind9, cu_ogre_paind10] {}
-	QCPP_STATE(89.0f, G->cu_ogre_paind10);
+	game::self ().state (89.0f, G->cu_ogre_paind10);
 }
 
 // copper/cu_m_ogre.qc:366
@@ -1474,7 +1474,7 @@ void cu_ogre_paind10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind10);
 	// void() cu_ogre_paind10=[ $paind10, cu_ogre_paind11] {}
-	QCPP_STATE(90.0f, G->cu_ogre_paind11);
+	game::self ().state (90.0f, G->cu_ogre_paind11);
 }
 
 // copper/cu_m_ogre.qc:367
@@ -1483,7 +1483,7 @@ void cu_ogre_paind11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind11);
 	// void() cu_ogre_paind11=[ $paind11, cu_ogre_paind12] {}
-	QCPP_STATE(91.0f, G->cu_ogre_paind12);
+	game::self ().state (91.0f, G->cu_ogre_paind12);
 }
 
 // copper/cu_m_ogre.qc:368
@@ -1492,7 +1492,7 @@ void cu_ogre_paind12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind12);
 	// void() cu_ogre_paind12=[ $paind12, cu_ogre_paind13] {}
-	QCPP_STATE(92.0f, G->cu_ogre_paind13);
+	game::self ().state (92.0f, G->cu_ogre_paind13);
 }
 
 // copper/cu_m_ogre.qc:369
@@ -1501,7 +1501,7 @@ void cu_ogre_paind13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind13);
 	// void() cu_ogre_paind13=[ $paind13, cu_ogre_paind14] {}
-	QCPP_STATE(93.0f, G->cu_ogre_paind14);
+	game::self ().state (93.0f, G->cu_ogre_paind14);
 }
 
 // copper/cu_m_ogre.qc:370
@@ -1510,7 +1510,7 @@ void cu_ogre_paind14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind14);
 	// void() cu_ogre_paind14=[ $paind14, cu_ogre_paind15] {}
-	QCPP_STATE(94.0f, G->cu_ogre_paind15);
+	game::self ().state (94.0f, G->cu_ogre_paind15);
 }
 
 // copper/cu_m_ogre.qc:371
@@ -1519,7 +1519,7 @@ void cu_ogre_paind15 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind15);
 	// void() cu_ogre_paind15=[ $paind15, cu_ogre_paind16] {}
-	QCPP_STATE(95.0f, G->cu_ogre_paind16);
+	game::self ().state (95.0f, G->cu_ogre_paind16);
 }
 
 // copper/cu_m_ogre.qc:372
@@ -1528,7 +1528,7 @@ void cu_ogre_paind16 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paind16);
 	// void() cu_ogre_paind16=[ $paind16, cu_ogre_run1 ] {}
-	QCPP_STATE(96.0f, G->cu_ogre_run1);
+	game::self ().state (96.0f, G->cu_ogre_run1);
 }
 
 // copper/cu_m_ogre.qc:374
@@ -1537,7 +1537,7 @@ void cu_ogre_paine1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine1);
 	// void() cu_ogre_paine1 =[ $paine1, cu_ogre_paine2 ] {cu_PainFinished(2); }
-	QCPP_STATE(97.0f, G->cu_ogre_paine2);
+	self.state (97.0f, G->cu_ogre_paine2);
 	qc::cu_PainFinished (self, 2.0f);
 }
 
@@ -1547,7 +1547,7 @@ void cu_ogre_paine2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine2);
 	// void() cu_ogre_paine2 =[ $paine2, cu_ogre_paine3 ] {cu_ai_pain(10);}
-	QCPP_STATE(98.0f, G->cu_ogre_paine3);
+	game::self ().state (98.0f, G->cu_ogre_paine3);
 	qc::cu_ai_pain (game::self (), 10.0f);
 }
 
@@ -1557,7 +1557,7 @@ void cu_ogre_paine3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine3);
 	// void() cu_ogre_paine3 =[ $paine3, cu_ogre_paine4 ] {cu_ai_pain(9);}
-	QCPP_STATE(99.0f, G->cu_ogre_paine4);
+	game::self ().state (99.0f, G->cu_ogre_paine4);
 	qc::cu_ai_pain (game::self (), 9.0f);
 }
 
@@ -1567,7 +1567,7 @@ void cu_ogre_paine4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine4);
 	// void() cu_ogre_paine4 =[ $paine4, cu_ogre_paine5 ] {cu_ai_pain(4);}
-	QCPP_STATE(100.0f, G->cu_ogre_paine5);
+	game::self ().state (100.0f, G->cu_ogre_paine5);
 	qc::cu_ai_pain (game::self (), 4.0f);
 }
 
@@ -1577,7 +1577,7 @@ void cu_ogre_paine5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine5);
 	// void() cu_ogre_paine5 =[ $paine5, cu_ogre_paine6 ] {}
-	QCPP_STATE(101.0f, G->cu_ogre_paine6);
+	game::self ().state (101.0f, G->cu_ogre_paine6);
 }
 
 // copper/cu_m_ogre.qc:379
@@ -1586,7 +1586,7 @@ void cu_ogre_paine6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine6);
 	// void() cu_ogre_paine6 =[ $paine6, cu_ogre_paine7 ] {}
-	QCPP_STATE(102.0f, G->cu_ogre_paine7);
+	game::self ().state (102.0f, G->cu_ogre_paine7);
 }
 
 // copper/cu_m_ogre.qc:380
@@ -1595,7 +1595,7 @@ void cu_ogre_paine7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine7);
 	// void() cu_ogre_paine7 =[ $paine7, cu_ogre_paine8 ] {}
-	QCPP_STATE(103.0f, G->cu_ogre_paine8);
+	game::self ().state (103.0f, G->cu_ogre_paine8);
 }
 
 // copper/cu_m_ogre.qc:381
@@ -1604,7 +1604,7 @@ void cu_ogre_paine8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine8);
 	// void() cu_ogre_paine8 =[ $paine8, cu_ogre_paine9 ] {}
-	QCPP_STATE(104.0f, G->cu_ogre_paine9);
+	game::self ().state (104.0f, G->cu_ogre_paine9);
 }
 
 // copper/cu_m_ogre.qc:382
@@ -1613,7 +1613,7 @@ void cu_ogre_paine9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine9);
 	// void() cu_ogre_paine9 =[ $paine9, cu_ogre_paine10] {}
-	QCPP_STATE(105.0f, G->cu_ogre_paine10);
+	game::self ().state (105.0f, G->cu_ogre_paine10);
 }
 
 // copper/cu_m_ogre.qc:383
@@ -1622,7 +1622,7 @@ void cu_ogre_paine10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine10);
 	// void() cu_ogre_paine10=[ $paine10, cu_ogre_paine11] {}
-	QCPP_STATE(106.0f, G->cu_ogre_paine11);
+	game::self ().state (106.0f, G->cu_ogre_paine11);
 }
 
 // copper/cu_m_ogre.qc:384
@@ -1631,7 +1631,7 @@ void cu_ogre_paine11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine11);
 	// void() cu_ogre_paine11=[ $paine11, cu_ogre_paine12] {}
-	QCPP_STATE(107.0f, G->cu_ogre_paine12);
+	game::self ().state (107.0f, G->cu_ogre_paine12);
 }
 
 // copper/cu_m_ogre.qc:385
@@ -1640,7 +1640,7 @@ void cu_ogre_paine12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine12);
 	// void() cu_ogre_paine12=[ $paine12, cu_ogre_paine13] {}
-	QCPP_STATE(108.0f, G->cu_ogre_paine13);
+	game::self ().state (108.0f, G->cu_ogre_paine13);
 }
 
 // copper/cu_m_ogre.qc:386
@@ -1649,7 +1649,7 @@ void cu_ogre_paine13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine13);
 	// void() cu_ogre_paine13=[ $paine13, cu_ogre_paine14] {}
-	QCPP_STATE(109.0f, G->cu_ogre_paine14);
+	game::self ().state (109.0f, G->cu_ogre_paine14);
 }
 
 // copper/cu_m_ogre.qc:387
@@ -1658,7 +1658,7 @@ void cu_ogre_paine14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine14);
 	// void() cu_ogre_paine14=[ $paine14, cu_ogre_paine15] {}
-	QCPP_STATE(110.0f, G->cu_ogre_paine15);
+	game::self ().state (110.0f, G->cu_ogre_paine15);
 }
 
 // copper/cu_m_ogre.qc:388
@@ -1667,7 +1667,7 @@ void cu_ogre_paine15 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_paine15);
 	// void() cu_ogre_paine15=[ $paine15, cu_ogre_run1 ] {}
-	QCPP_STATE(111.0f, G->cu_ogre_run1);
+	game::self ().state (111.0f, G->cu_ogre_run1);
 }
 
 // copper/cu_m_ogre.qc:392
@@ -1735,7 +1735,7 @@ void cu_ogre_die1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die1);
 	// void() cu_ogre_die1 =[ $death1, cu_ogre_die2 ] {}
-	QCPP_STATE(112.0f, G->cu_ogre_die2);
+	game::self ().state (112.0f, G->cu_ogre_die2);
 }
 
 // copper/cu_m_ogre.qc:417
@@ -1744,7 +1744,7 @@ void cu_ogre_die2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die2);
 	// void() cu_ogre_die2 =[ $death2, cu_ogre_die3 ] {}
-	QCPP_STATE(113.0f, G->cu_ogre_die3);
+	game::self ().state (113.0f, G->cu_ogre_die3);
 }
 
 // copper/cu_m_ogre.qc:418
@@ -1753,7 +1753,7 @@ void cu_ogre_die3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die3);
 	// void() cu_ogre_die3 =[ $death3, cu_ogre_die4 ] {
-	QCPP_STATE(114.0f, G->cu_ogre_die4);
+	self.state (114.0f, G->cu_ogre_die4);
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// cu_ogre_dropammo();
@@ -1767,7 +1767,7 @@ void cu_ogre_die4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die4);
 	// void() cu_ogre_die4 =[ $death4, cu_ogre_die5 ] {}
-	QCPP_STATE(115.0f, G->cu_ogre_die5);
+	game::self ().state (115.0f, G->cu_ogre_die5);
 }
 
 // copper/cu_m_ogre.qc:423
@@ -1776,7 +1776,7 @@ void cu_ogre_die5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die5);
 	// void() cu_ogre_die5 =[ $death5, cu_ogre_die6 ] {}
-	QCPP_STATE(116.0f, G->cu_ogre_die6);
+	game::self ().state (116.0f, G->cu_ogre_die6);
 }
 
 // copper/cu_m_ogre.qc:424
@@ -1785,7 +1785,7 @@ void cu_ogre_die6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die6);
 	// void() cu_ogre_die6 =[ $death6, cu_ogre_die7 ] {}
-	QCPP_STATE(117.0f, G->cu_ogre_die7);
+	game::self ().state (117.0f, G->cu_ogre_die7);
 }
 
 // copper/cu_m_ogre.qc:425
@@ -1794,7 +1794,7 @@ void cu_ogre_die7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die7);
 	// void() cu_ogre_die7 =[ $death7, cu_ogre_die8 ] {}
-	QCPP_STATE(118.0f, G->cu_ogre_die8);
+	game::self ().state (118.0f, G->cu_ogre_die8);
 }
 
 // copper/cu_m_ogre.qc:426
@@ -1803,7 +1803,7 @@ void cu_ogre_die8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die8);
 	// void() cu_ogre_die8 =[ $death8, cu_ogre_die9 ] {}
-	QCPP_STATE(119.0f, G->cu_ogre_die9);
+	game::self ().state (119.0f, G->cu_ogre_die9);
 }
 
 // copper/cu_m_ogre.qc:427
@@ -1812,7 +1812,7 @@ void cu_ogre_die9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die9);
 	// void() cu_ogre_die9 =[ $death9, cu_ogre_die10 ] {}
-	QCPP_STATE(120.0f, G->cu_ogre_die10);
+	game::self ().state (120.0f, G->cu_ogre_die10);
 }
 
 // copper/cu_m_ogre.qc:428
@@ -1821,7 +1821,7 @@ void cu_ogre_die10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die10);
 	// void() cu_ogre_die10 =[ $death10, cu_ogre_die11 ] {}
-	QCPP_STATE(121.0f, G->cu_ogre_die11);
+	game::self ().state (121.0f, G->cu_ogre_die11);
 }
 
 // copper/cu_m_ogre.qc:429
@@ -1830,7 +1830,7 @@ void cu_ogre_die11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die11);
 	// void() cu_ogre_die11 =[ $death11, cu_ogre_die12 ] {}
-	QCPP_STATE(122.0f, G->cu_ogre_die12);
+	game::self ().state (122.0f, G->cu_ogre_die12);
 }
 
 // copper/cu_m_ogre.qc:430
@@ -1839,7 +1839,7 @@ void cu_ogre_die12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die12);
 	// void() cu_ogre_die12 =[ $death12, cu_ogre_die13 ] {}
-	QCPP_STATE(123.0f, G->cu_ogre_die13);
+	game::self ().state (123.0f, G->cu_ogre_die13);
 }
 
 // copper/cu_m_ogre.qc:431
@@ -1848,7 +1848,7 @@ void cu_ogre_die13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die13);
 	// void() cu_ogre_die13 =[ $death13, cu_ogre_die14 ] {}
-	QCPP_STATE(124.0f, G->cu_ogre_die14);
+	game::self ().state (124.0f, G->cu_ogre_die14);
 }
 
 // copper/cu_m_ogre.qc:432
@@ -1857,7 +1857,7 @@ void cu_ogre_die14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die14);
 	// void() cu_ogre_die14 =[ $death14, cu_SUB_Null ] {}
-	QCPP_STATE(125.0f, G->cu_SUB_Null);
+	game::self ().state (125.0f, G->cu_SUB_Null);
 }
 
 // copper/cu_m_ogre.qc:434
@@ -1866,7 +1866,7 @@ void cu_ogre_bdie1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie1);
 	// void() cu_ogre_bdie1 =[ $bdeath1, cu_ogre_bdie2 ] {}
-	QCPP_STATE(126.0f, G->cu_ogre_bdie2);
+	game::self ().state (126.0f, G->cu_ogre_bdie2);
 }
 
 // copper/cu_m_ogre.qc:435
@@ -1875,7 +1875,7 @@ void cu_ogre_bdie2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie2);
 	// void() cu_ogre_bdie2 =[ $bdeath2, cu_ogre_bdie3 ] {cu_ai_forward(5);}
-	QCPP_STATE(127.0f, G->cu_ogre_bdie3);
+	self.state (127.0f, G->cu_ogre_bdie3);
 	qc::cu_ai_forward (self, 5.0f);
 }
 
@@ -1885,7 +1885,7 @@ void cu_ogre_bdie3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie3);
 	// void() cu_ogre_bdie3 =[ $bdeath3, cu_ogre_bdie4 ] {
-	QCPP_STATE(128.0f, G->cu_ogre_bdie4);
+	self.state (128.0f, G->cu_ogre_bdie4);
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// cu_ogre_dropammo();
@@ -1899,7 +1899,7 @@ void cu_ogre_bdie4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie4);
 	// void() cu_ogre_bdie4 =[ $bdeath4, cu_ogre_bdie5 ] {cu_ai_forward(1);}
-	QCPP_STATE(129.0f, G->cu_ogre_bdie5);
+	self.state (129.0f, G->cu_ogre_bdie5);
 	qc::cu_ai_forward (self, 1.0f);
 }
 
@@ -1909,7 +1909,7 @@ void cu_ogre_bdie5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie5);
 	// void() cu_ogre_bdie5 =[ $bdeath5, cu_ogre_bdie6 ] {cu_ai_forward(3);}
-	QCPP_STATE(130.0f, G->cu_ogre_bdie6);
+	self.state (130.0f, G->cu_ogre_bdie6);
 	qc::cu_ai_forward (self, 3.0f);
 }
 
@@ -1919,7 +1919,7 @@ void cu_ogre_bdie6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie6);
 	// void() cu_ogre_bdie6 =[ $bdeath6, cu_ogre_bdie7 ] {cu_ai_forward(7);}
-	QCPP_STATE(131.0f, G->cu_ogre_bdie7);
+	self.state (131.0f, G->cu_ogre_bdie7);
 	qc::cu_ai_forward (self, 7.0f);
 }
 
@@ -1929,7 +1929,7 @@ void cu_ogre_bdie7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie7);
 	// void() cu_ogre_bdie7 =[ $bdeath7, cu_ogre_bdie8 ] {cu_ai_forward(25);}
-	QCPP_STATE(132.0f, G->cu_ogre_bdie8);
+	self.state (132.0f, G->cu_ogre_bdie8);
 	qc::cu_ai_forward (self, 25.0f);
 }
 
@@ -1939,7 +1939,7 @@ void cu_ogre_bdie8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie8);
 	// void() cu_ogre_bdie8 =[ $bdeath8, cu_ogre_bdie9 ] {}
-	QCPP_STATE(133.0f, G->cu_ogre_bdie9);
+	game::self ().state (133.0f, G->cu_ogre_bdie9);
 }
 
 // copper/cu_m_ogre.qc:445
@@ -1948,7 +1948,7 @@ void cu_ogre_bdie9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie9);
 	// void() cu_ogre_bdie9 =[ $bdeath9, cu_ogre_bdie10 ] {}
-	QCPP_STATE(134.0f, G->cu_ogre_bdie10);
+	game::self ().state (134.0f, G->cu_ogre_bdie10);
 }
 
 // copper/cu_m_ogre.qc:446
@@ -1957,7 +1957,7 @@ void cu_ogre_bdie10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_bdie10);
 	// void() cu_ogre_bdie10 =[ $bdeath10, cu_SUB_Null ] {}
-	QCPP_STATE(135.0f, G->cu_SUB_Null);
+	game::self ().state (135.0f, G->cu_SUB_Null);
 }
 
 // copper/cu_m_ogre.qc:449

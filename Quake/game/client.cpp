@@ -3160,22 +3160,23 @@ Ent SelectSpawnPoint (Ent self)
 			if (c)
 			{
 				// if(c.state == 73) { lastspawn = c; return c; }
-s180948:
-				frame.loop ();
-				if (E(c)->state == 73.0f)
+				do
 				{
-					G->lastspawn = Ent (c);
-					return Ent (c);
-				}
-				// c = find(c, classname, "info_player_coop");
-				c = bi::find (Ent (c), fld::classname, qstr::info_player_coop).ofs ();
-				// if(!c) c = find(world, classname, "info_player_coop");
-				if (!c)
-				{
-					c = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
-				}
-				// } while(c && c != first);
-				if (QF(c) && (c != first)) goto s180948;
+					frame.loop ();
+					if (E(c)->state == 73.0f)
+					{
+						G->lastspawn = Ent (c);
+						return Ent (c);
+					}
+					// c = find(c, classname, "info_player_coop");
+					c = bi::find (Ent (c), fld::classname, qstr::info_player_coop).ofs ();
+					// if(!c) c = find(world, classname, "info_player_coop");
+					if (!c)
+					{
+						c = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
+					}
+					// } while(c && c != first);
+				} while (QF(c) && (c != first));
 			}
 			// return find(world, classname, "info_player_start");
 			return bi::find (G->world, fld::classname, qstr::info_player_start);
@@ -5484,7 +5485,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 						// bprint(" changed teams\n");
 						bi::bprint (qstr::changed_teams_nl);
 						// else
-						goto s183018;
+						return;
 					}
 					// bprint(" tried to change teams\n");
 					bi::bprint (qstr::tried_to_change_teams_nl);
@@ -5502,7 +5503,6 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				// bprint(" checks if his weapon is loaded\n");
 				bi::bprint (qstr::checks_if_his_weapon_is_loaded);
 				// return;
-s183018:
 				return;
 			}
 			// else if((teamplay == 2) && (targ.team > 0)&&(targ.team == attacker.team))

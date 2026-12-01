@@ -1789,7 +1789,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 					// bprint (" rocket-jumps into the next world\n");
 					bi::bprint (qstr::rocket_jumps_into_the_next_world);
 					// else
-					goto s797542;
+					return;
 				}
 				// bprint (" is no rocket surgeon\n");
 				bi::bprint (qstr::is_no_rocket_surgeon_nl);
@@ -1811,7 +1811,6 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 			// bprint (" becomes bored with life\n");
 			bi::bprint (qstr::becomes_bored_with_life_nl);
 			// return;
-s797542:
 			return;
 		}
 		// if ( (teamplay == 2) && (self.team > 0) && (self.team == cu_attacker.team) )

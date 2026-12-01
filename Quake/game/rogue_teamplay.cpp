@@ -2462,7 +2462,7 @@ void TeamCheckUpdate ()
 				// bprint(" points!\n");
 				game::bprint (Str (s), qstr::points_nl);
 				// } else if(total1 < total2) {
-				goto s393510;
+				return;
 			}
 			if (total1 < total2)
 			{
@@ -2475,7 +2475,7 @@ void TeamCheckUpdate ()
 				// bprint(" points!\n");
 				game::bprint (Str (s), qstr::points_nl);
 				// } else {
-				goto s393510;
+				return;
 			}
 			// bprint(ts1);
 			// bprint(" and ");
@@ -2628,7 +2628,6 @@ void TeamCheckUpdate ()
 		}
 		// };
 	}
-s393510:
 }
 
 /*QUAKED func_ctf_wall (0 .5 .8) ?

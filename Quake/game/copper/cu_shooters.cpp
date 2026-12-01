@@ -549,131 +549,132 @@ void cu_trap_lightning_fire ()
 			// cu_last = self;
 			cu_last = G->self.ofs ();
 			// cu_i++;
-s810311:
-			frame.loop ();
-			cu_i = cu_i + 1.0f;
-			// cu_traceline2(cu_org, cu_tgt, cu_last, 0);
-			qc::cu_traceline2(cu_org, cu_tgt, Ent (cu_last), 0.0f);
-			// if ( (trace_ent.solid != cu_SOLID_BBOX && trace_ent.solid != cu_SOLID_SLIDEBOX) &&
-			t0 = QI(E(G->trace_ent)->solid != G->VR_ATT_DAGGER_);
-			if (t0)
+			do
 			{
-				t1 = QI(E(G->trace_ent)->solid != G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-			}
-			t0 = QI(QF(t0) && QF(t1));
-			if (t0)
-			{
-				// (!trace_ent.movetype || trace_ent.movetype == cu_MOVETYPE_PUSH) )
-				t1 = QI(!E(G->trace_ent)->movetype);
-				if (!t1)
-				{
-					t2 = E(G->trace_ent)->movetype == G->AID_PLASMA_;
-				}
-				t1 = QI(QF(t1) || t2);
-			}
-			if (QF(t0) && QF(t1))
-			{
-				// cu_i = 8;
-				cu_i = 8.0f;
-				// cu_tgt = trace_endpos;
-				cu_tgt = G->trace_endpos;
-			}
-			// cu_org = trace_endpos + cu_nudge;
-			cu_org = G->trace_endpos + cu_nudge;
-			// if (trace_ent.takedamage)
-			if (E(G->trace_ent)->takedamage != 0.0f)
-			{
-				// cu_last = trace_ent;
-				cu_last = G->trace_ent.ofs ();
-				// if (self.cu_strength == 2)
-				if (E(G->self)->cu_strength == 2.0f)
-				{
-					// cu_T_Damage(trace_ent, self, self, 30, cu_DMGTYPE_LIGHTNING);
-					qc::cu_T_Damage(G->trace_ent, G->self, G->self, 30.0f, G->FL_MONSTER_);
-					// particle (cu_org, cu_nudge * -8, 225, 120);
-					bi::particle (cu_org, cu_nudge * -8.0f, 225.0f, 120.0f);
-					// else
-					// if (trace_ent.classname == "monster_boss" || trace_ent.classname == "monster_oldone")
-				}
-				else
-				{
-					t0 = QI(QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_boss));
-					if (!t0)
-					{
-						t1 = QI(QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_oldone));
-					}
-					if (QF(t0) || QF(t1))
-					{
-						// if (self.count == 10) // first tic only so we don't melt the boss
-						if (E(G->self)->count == 10.0f)
-						{
-							// if (trace_ent.classname == "monster_boss")
-							if (QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_boss))
-							{
-								// cu_T_Damage (trace_ent, self, self, 1000, cu_DMGTYPE_LIGHTNING);
-								qc::cu_T_Damage(G->trace_ent, G->self, G->self, 1000.0f, G->FL_MONSTER_);
-								// else if (trace_ent.classname == "monster_oldone")
-							}
-							else if (QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_oldone))
-							{
-								// cu_dprint4(ftos(self.count)," ", ftos(self.cu_strength), " zapping shub with a thing\n");
-								bi::ftos (E(G->self)->count);
-								t0 = QI(F(OFS_RETURN));
-								bi::ftos (E(G->self)->cu_strength);
-								qc::cu_dprint4(game::Str (t0), qstr::space, game::Str (QI(F(OFS_RETURN))), qstr::zapping_shub_with_a_thing_nl);
-								// cu_T_Damage (trace_ent, self, self, 10001, cu_DMGTYPE_LIGHTNING); // auto-trigger one pain warble
-								qc::cu_T_Damage(G->trace_ent, G->self, G->self, 10001.0f, G->FL_MONSTER_);
-							}
-							// else
-							// cu_T_Damage (trace_ent, self, self, trace_ent.health + cu_min(trace_ent.armorvalue, trace_ent.health / trace_ent.armortype) + 50, cu_DMGTYPE_LIGHTNING);
-						}
-					}
-					else
-					{
-						t0 = QI(E(G->trace_ent)->health);
-						t2 = E(G->trace_ent)->armortype;
-						t0 = QI(QF(t0) + qc::cu_min(E(G->trace_ent)->armorvalue, E(G->trace_ent)->health / t2));
-						qc::cu_T_Damage(G->trace_ent, G->self, G->self, QF(t0) + 50.0f, G->FL_MONSTER_);
-						// sound (trace_ent, cu_CHAN_BODY, "weapons/lhit.wav", 1, cu_ATTN_NORM);
-					}
-				}
-				qc::sound(G->trace_ent, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
-				// else if (trace_ent.classname == "monster_boss" && self.cu_strength == 3 && self.count == 10)
-			}
-			else
-			{
-				t0 = QI(QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_boss));
+				frame.loop ();
+				cu_i = cu_i + 1.0f;
+				// cu_traceline2(cu_org, cu_tgt, cu_last, 0);
+				qc::cu_traceline2(cu_org, cu_tgt, Ent (cu_last), 0.0f);
+				// if ( (trace_ent.solid != cu_SOLID_BBOX && trace_ent.solid != cu_SOLID_SLIDEBOX) &&
+				t0 = QI(E(G->trace_ent)->solid != G->VR_ATT_DAGGER_);
 				if (t0)
 				{
-					t1 = QI(E(G->self)->cu_strength == 3.0f);
+					t1 = QI(E(G->trace_ent)->solid != G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				}
 				t0 = QI(QF(t0) && QF(t1));
 				if (t0)
 				{
-					t1 = QI(E(G->self)->count == 10.0f);
+					// (!trace_ent.movetype || trace_ent.movetype == cu_MOVETYPE_PUSH) )
+					t1 = QI(!E(G->trace_ent)->movetype);
+					if (!t1)
+					{
+						t2 = E(G->trace_ent)->movetype == G->AID_PLASMA_;
+					}
+					t1 = QI(QF(t1) || t2);
 				}
 				if (QF(t0) && QF(t1))
 				{
+					// cu_i = 8;
+					cu_i = 8.0f;
+					// cu_tgt = trace_endpos;
+					cu_tgt = G->trace_endpos;
+				}
+				// cu_org = trace_endpos + cu_nudge;
+				cu_org = G->trace_endpos + cu_nudge;
+				// if (trace_ent.takedamage)
+				if (E(G->trace_ent)->takedamage != 0.0f)
+				{
 					// cu_last = trace_ent;
 					cu_last = G->trace_ent.ofs ();
-					// cu_dprint4(ftos(self.count)," ", ftos(self.cu_strength), " zapping cthon with a thing\n");
-					bi::ftos (E(G->self)->count);
-					t0 = QI(F(OFS_RETURN));
-					bi::ftos (E(G->self)->cu_strength);
-					qc::cu_dprint4(game::Str (t0), qstr::space, game::Str (QI(F(OFS_RETURN))), qstr::zapping_cthon_with_a_thing_nl);
-					// cu_oself = self;
-					// self = trace_ent;
-					const SelfScope selfScope (G->trace_ent);
-					// self.health = self.health - 1;
-					game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
-					// cu_boss_pain(cu_activator, 1);
-					qc::cu_boss_pain(game::self (), G->cu_activator, 1.0f);
-					// self = cu_oself;
+					// if (self.cu_strength == 2)
+					if (E(G->self)->cu_strength == 2.0f)
+					{
+						// cu_T_Damage(trace_ent, self, self, 30, cu_DMGTYPE_LIGHTNING);
+						qc::cu_T_Damage(G->trace_ent, G->self, G->self, 30.0f, G->FL_MONSTER_);
+						// particle (cu_org, cu_nudge * -8, 225, 120);
+						bi::particle (cu_org, cu_nudge * -8.0f, 225.0f, 120.0f);
+						// else
+						// if (trace_ent.classname == "monster_boss" || trace_ent.classname == "monster_oldone")
+					}
+					else
+					{
+						t0 = QI(QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_boss));
+						if (!t0)
+						{
+							t1 = QI(QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_oldone));
+						}
+						if (QF(t0) || QF(t1))
+						{
+							// if (self.count == 10) // first tic only so we don't melt the boss
+							if (E(G->self)->count == 10.0f)
+							{
+								// if (trace_ent.classname == "monster_boss")
+								if (QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_boss))
+								{
+									// cu_T_Damage (trace_ent, self, self, 1000, cu_DMGTYPE_LIGHTNING);
+									qc::cu_T_Damage(G->trace_ent, G->self, G->self, 1000.0f, G->FL_MONSTER_);
+									// else if (trace_ent.classname == "monster_oldone")
+								}
+								else if (QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_oldone))
+								{
+									// cu_dprint4(ftos(self.count)," ", ftos(self.cu_strength), " zapping shub with a thing\n");
+									bi::ftos (E(G->self)->count);
+									t0 = QI(F(OFS_RETURN));
+									bi::ftos (E(G->self)->cu_strength);
+									qc::cu_dprint4(game::Str (t0), qstr::space, game::Str (QI(F(OFS_RETURN))), qstr::zapping_shub_with_a_thing_nl);
+									// cu_T_Damage (trace_ent, self, self, 10001, cu_DMGTYPE_LIGHTNING); // auto-trigger one pain warble
+									qc::cu_T_Damage(G->trace_ent, G->self, G->self, 10001.0f, G->FL_MONSTER_);
+								}
+								// else
+								// cu_T_Damage (trace_ent, self, self, trace_ent.health + cu_min(trace_ent.armorvalue, trace_ent.health / trace_ent.armortype) + 50, cu_DMGTYPE_LIGHTNING);
+							}
+						}
+						else
+						{
+							t0 = QI(E(G->trace_ent)->health);
+							t2 = E(G->trace_ent)->armortype;
+							t0 = QI(QF(t0) + qc::cu_min(E(G->trace_ent)->armorvalue, E(G->trace_ent)->health / t2));
+							qc::cu_T_Damage(G->trace_ent, G->self, G->self, QF(t0) + 50.0f, G->FL_MONSTER_);
+							// sound (trace_ent, cu_CHAN_BODY, "weapons/lhit.wav", 1, cu_ATTN_NORM);
+						}
+					}
+					qc::sound(G->trace_ent, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
+					// else if (trace_ent.classname == "monster_boss" && self.cu_strength == 3 && self.count == 10)
 				}
-				// } while (cu_i < 8 && trace_ent != world);
-			}
-			t1 = QI(G->trace_ent != G->world);
-			if ((cu_i < 8.0f) && QF(t1)) goto s810311;
+				else
+				{
+					t0 = QI(QCPP_SEQ(E(G->trace_ent)->classname, qstr::monster_boss));
+					if (t0)
+					{
+						t1 = QI(E(G->self)->cu_strength == 3.0f);
+					}
+					t0 = QI(QF(t0) && QF(t1));
+					if (t0)
+					{
+						t1 = QI(E(G->self)->count == 10.0f);
+					}
+					if (QF(t0) && QF(t1))
+					{
+						// cu_last = trace_ent;
+						cu_last = G->trace_ent.ofs ();
+						// cu_dprint4(ftos(self.count)," ", ftos(self.cu_strength), " zapping cthon with a thing\n");
+						bi::ftos (E(G->self)->count);
+						t0 = QI(F(OFS_RETURN));
+						bi::ftos (E(G->self)->cu_strength);
+						qc::cu_dprint4(game::Str (t0), qstr::space, game::Str (QI(F(OFS_RETURN))), qstr::zapping_cthon_with_a_thing_nl);
+						// cu_oself = self;
+						// self = trace_ent;
+						const SelfScope selfScope (G->trace_ent);
+						// self.health = self.health - 1;
+						game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
+						// cu_boss_pain(cu_activator, 1);
+						qc::cu_boss_pain(game::self (), G->cu_activator, 1.0f);
+						// self = cu_oself;
+					}
+					// } while (cu_i < 8 && trace_ent != world);
+				}
+				t1 = QI(G->trace_ent != G->world);
+			} while ((cu_i < 8.0f) && QF(t1));
 		}
 		// if (self.cu_strength == 3)
 	}

@@ -918,25 +918,27 @@ float VR_Corpse_BlowDamage (Ent self, float xHand, float xSpeed, float xThing)
 		base = qbi::cvar_hget(G->cvarh_vr_walltorch_damage);
 		// else if(wid == WID_AXE) { base = cvar_hget(cvarh_vr_dmg_axe) * AD_AxeScale(xHand); }
 	}
-	else if (wid == 2.0f)
+	else
 	{
-		t4 = qbi::cvar_hget(G->cvarh_vr_dmg_axe);
-		base = t4 * qc::AD_AxeScale(xHand);
-		// else if(wid == WID_SUPERAXE) { base = cvar_hget(cvarh_vr_dmg_superaxe); }
-	}
-	else if (wid == 18.0f)
-	{
-		base = qbi::cvar_hget(G->cvarh_vr_dmg_superaxe);
-		// else if(wid == WID_MJOLNIR) { base = cvar_hget(cvarh_vr_dmg_mjolnir); }
-	}
-	else if (wid == 3.0f)
-	{
-		base = qbi::cvar_hget(G->cvarh_vr_dmg_mjolnir);
-		// else if(wid == WID_CHAINSAW) { base = cvar_hget(cvarh_vr_dmg_chainsaw_swing); }
-	}
-	else if (wid == 14.0f)
-	{
-		base = qbi::cvar_hget(G->cvarh_vr_dmg_chainsaw_swing);
+		switch (qcpp_case (wid))
+		{
+		case 2:
+			t4 = qbi::cvar_hget(G->cvarh_vr_dmg_axe);
+			base = t4 * qc::AD_AxeScale(xHand);
+			// else if(wid == WID_SUPERAXE) { base = cvar_hget(cvarh_vr_dmg_superaxe); }
+			break;
+		case 18:
+			base = qbi::cvar_hget(G->cvarh_vr_dmg_superaxe);
+			// else if(wid == WID_MJOLNIR) { base = cvar_hget(cvarh_vr_dmg_mjolnir); }
+			break;
+		case 3:
+			base = qbi::cvar_hget(G->cvarh_vr_dmg_mjolnir);
+			// else if(wid == WID_CHAINSAW) { base = cvar_hget(cvarh_vr_dmg_chainsaw_swing); }
+			break;
+		case 14:
+			base = qbi::cvar_hget(G->cvarh_vr_dmg_chainsaw_swing);
+			break;
+		}
 	}
 	// base = base + VR_HotBlade_Extra(self, xHand);
 	base = base + qc::VR_HotBlade_Extra(self, xHand);
@@ -2805,7 +2807,10 @@ void HIP_FireMjolnir (float xHand)
 			qc::VRSetAttackFinished(game::self (), xHand, G->time + 0.5f);
 		}
 		// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
-		if (!(((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)) goto s195932;
+		if (!(((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand))
+		{
+			return;
+		}
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand(game::self (), xHand);
 		// sound(self, VRGetGunChannel(xHand), "hipweap/mjoltink.wav", 1, ATTN_NORM);
@@ -2828,7 +2833,6 @@ void HIP_FireMjolnir (float xHand)
 		qc::VRSetMeleeHitSoundPlayed(game::self (), xHand, G->TRUE_);
 	}
 	// };
-s195932:
 }
 
 // weapons.qc:1420
@@ -3081,7 +3085,10 @@ void W_GunMelee (float xHand)
 		// T_Damage_VRMelee (trace_ent, self, self, xdmg);
 		qc::T_Damage_VRMelee(G->trace_ent, G->self, G->self, xdmg);
 		// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
-		if (!(((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)) goto s196282;
+		if (!(((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand))
+		{
+			return;
+		}
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand(game::self (), xHand);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "fisthit.wav", FALSE), 1.0, ATTN_NORM);
@@ -3110,7 +3117,6 @@ void W_GunMelee (float xHand)
 	// BroadcastGunshotEffect(org);
 	qc::BroadcastGunshotEffect(org);
 	// };
-s196282:
 }
 
 // weapons.qc:1631
@@ -4812,7 +4818,7 @@ void s_explode1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode1);
 	// void() s_explode1 = [0, s_explode2] { }
-	QCPP_STATE(0.0f, G->s_explode2);
+	game::self ().state (0.0f, G->s_explode2);
 }
 
 // weapons.qc:2653
@@ -4821,7 +4827,7 @@ void s_explode2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode2);
 	// void() s_explode2 = [1, s_explode3] { }
-	QCPP_STATE(1.0f, G->s_explode3);
+	game::self ().state (1.0f, G->s_explode3);
 }
 
 // weapons.qc:2654
@@ -4830,7 +4836,7 @@ void s_explode3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode3);
 	// void() s_explode3 = [2, s_explode4] { }
-	QCPP_STATE(2.0f, G->s_explode4);
+	game::self ().state (2.0f, G->s_explode4);
 }
 
 // weapons.qc:2655
@@ -4839,7 +4845,7 @@ void s_explode4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode4);
 	// void() s_explode4 = [3, s_explode5] { }
-	QCPP_STATE(3.0f, G->s_explode5);
+	game::self ().state (3.0f, G->s_explode5);
 }
 
 // weapons.qc:2656
@@ -4848,7 +4854,7 @@ void s_explode5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode5);
 	// void() s_explode5 = [4, s_explode6] { }
-	QCPP_STATE(4.0f, G->s_explode6);
+	game::self ().state (4.0f, G->s_explode6);
 }
 
 // weapons.qc:2657
@@ -4857,7 +4863,7 @@ void s_explode6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode6);
 	// void() s_explode6 = [5, SUB_Remove] { }
-	QCPP_STATE(5.0f, G->SUB_Remove);
+	game::self ().state (5.0f, G->SUB_Remove);
 }
 
 // weapons.qc:2660
@@ -8339,7 +8345,7 @@ void VR_Impulse_CycleHand (Ent self, float xHand, float xReverse)
 			t1 = QCPP_ADDRESS(self, fld::weaponflags2, 201583);
 			qc::CycleWeaponReverseCommand(self, G->cVR_OffHand, self->weapon2, QI(t0), self->weaponflags2, t1);
 			// else         { CycleWeaponCommand(cVR_OffHand, self.weapon2, &self.weapon2, self.weaponflags2, &self.weaponflags2); }
-			goto s201619;
+			return;
 		}
 		t0 = QF(QCPP_ADDRESS(self, fld::weapon2, 201591));
 		t1 = QCPP_ADDRESS(self, fld::weaponflags2, 201592);
@@ -8361,7 +8367,6 @@ void VR_Impulse_CycleHand (Ent self, float xHand, float xReverse)
 	t1 = QCPP_ADDRESS(self, fld::weaponflags, 201612);
 	qc::CycleWeaponCommand(self, G->TRUE_, self->weapon, QI(t0), self->weaponflags, t1);
 	// };
-s201619:
 }
 
 // weapons.qc:4746

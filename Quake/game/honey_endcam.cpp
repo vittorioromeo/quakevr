@@ -325,9 +325,12 @@ void func_slide_done ()
 			// self.nextthink = self.ltime + 0.2; //lol
 			self.set (&qfields::nextthink, self->ltime + 0.200000003f);
 			// else if(self.cnt == 1)
-			goto s395042;
+			return;
 		}
-		if (!(self->cnt == 1.0f)) goto s395042;
+		if (!(self->cnt == 1.0f))
+		{
+			return;
+		}
 		// self.nextthink = self.ltime + 4.20; //heh :)
 		self.set (&qfields::nextthink, self->ltime + 4.19999981f);
 		// }
@@ -338,7 +341,6 @@ void func_slide_done ()
 	// SUB_Remove();
 	qc::SUB_Remove(self);
 	// }
-s395042:
 }
 
 /*QUAKED func_slide (0.3 0.1 0.6) (? ? ?) (? ? ?)

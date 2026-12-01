@@ -116,7 +116,7 @@ void ad_func_button_final_setup ()
 		{
 			QCALLD(E(G->self)->ad_estate_on);
 			// else if (self.ad_estate == 2) {
-			goto s522586;
+			return;
 		}
 		if (E(G->self)->ad_estate == 2.0f)
 		{
@@ -125,9 +125,12 @@ void ad_func_button_final_setup ()
 			// self.ad_estate_off();
 			QCALLD(E(G->self)->ad_estate_off);
 			// else if (self.ad_estate == 4) self.ad_estate_disable();
-			goto s522586;
+			return;
 		}
-		if (!(E(G->self)->ad_estate == 4.0f)) goto s522586;
+		if (!(E(G->self)->ad_estate == 4.0f))
+		{
+			return;
+		}
 		QCALLD(E(G->self)->ad_estate_disable);
 		// };
 		return;
@@ -142,7 +145,6 @@ void ad_func_button_final_setup ()
 	// else self.ad_estate_on();
 	QCALLD(E(G->self)->ad_estate_on);
 	// };
-s522586:
 }
 
 // ad/ad_func_buttons.qc:105

@@ -2141,7 +2141,7 @@ void ad_misc_particle_use (Ent self)
 			{
 				qc::ad_emitdpp_fcircle(self);
 				// else if (self.ad_part_style == ad_PARTICLE_STYLE_WEATHER) {
-				goto s464109;
+				return;
 			}
 			if (self->ad_part_style == G->AID_LAVA_NAILS_)
 			{
@@ -2153,11 +2153,11 @@ void ad_misc_particle_use (Ent self)
 				// ad_emitepp_weather();
 				qc::ad_emitepp_weather(self);
 				// else ad_emitdpp_particle();
-				goto s464109;
+				return;
 			}
 			qc::ad_emitdpp_particle(self);
 			// else {
-			goto s464109;
+			return;
 		}
 		// if (self.ad_part_style == ad_PARTICLE_STYLE_WEATHER) return;
 		if (self->ad_part_style == G->AID_LAVA_NAILS_)
@@ -2174,7 +2174,6 @@ void ad_misc_particle_use (Ent self)
 	// ad_misc_particle_off(self);
 	qc::ad_misc_particle_off(self, self);
 	// };
-s464109:
 }
 
 // ad/ad_part_emitter.qc:1091

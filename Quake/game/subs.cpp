@@ -317,7 +317,7 @@ void Honey_KillTarget (Ent t)
 			// button_disable(t);
 			qc::button_disable(t);
 			// }else{
-			goto s101321;
+			return;
 		}
 		// remove(t);
 		bi::remove (t);
@@ -355,7 +355,6 @@ void Honey_KillTarget (Ent t)
 	// remove (t);
 	bi::remove (t);
 	// };
-s101321:
 }
 
 // subs.qc:226

@@ -716,7 +716,7 @@ void ad_displaycenter_randomseed (Ent self)
 		{
 			qc::ad_centerprint(self, qstr::random_seed_not_set);
 			// else ad_centerprint3(self, "Random Seed (", ftos(ad_randomorg), ")");
-			goto s448537;
+			return;
 		}
 		bi::ftos (G->ad_randomorg);
 		qc::ad_centerprint3(self, qstr::random_seed, Str (QI(F(OFS_RETURN))), qstr::rp);
@@ -726,7 +726,6 @@ void ad_displaycenter_randomseed (Ent self)
 	// else ad_centerprint(self, "Chaos System not active!\n");
 	qc::ad_centerprint(self, qstr::chaos_system_not_active_nl);
 	// };
-s448537:
 }
 
 // ad/ad_chaosmode.qc:325
@@ -2023,7 +2022,10 @@ void ad_rnd_dogfamily (Ent self)
 		// self.ad_th_randfunc = ad_monster_scorpion;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_scorpion);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s449911;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_))
+		{
+			return;
+		}
 		// self.spawnflags = self.spawnflags | ad_MON_SCORPION_STINGER;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
@@ -2037,7 +2039,10 @@ void ad_rnd_dogfamily (Ent self)
 		// self.ad_th_randfunc = ad_monster_voreling;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_voreling);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s449911;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_))
+		{
+			return;
+		}
 		// self.spawnflags = self.spawnflags | ad_MON_VORELING_LARGE;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// };
@@ -2051,7 +2056,10 @@ void ad_rnd_dogfamily (Ent self)
 		// self.ad_th_randfunc = ad_monster_spider;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_spider);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s449911;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_))
+		{
+			return;
+		}
 		// self.spawnflags = self.spawnflags | ad_MON_SPIDER_LARGE;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// };
@@ -2064,7 +2072,6 @@ void ad_rnd_dogfamily (Ent self)
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(self, G->cVR_OffHand);
 	// };
-s449911:
 }
 
 // ad/ad_chaosmode.qc:1068
@@ -2157,7 +2164,7 @@ void ad_rnd_armyfamily (Ent self)
 			// self.ad_th_randfunc = ad_monster_army_grenade;
 			self.set (&qfields::ad_th_randfunc, G->ad_monster_army_grenade);
 			// else {
-			goto s450014;
+			return;
 		}
 		// self.classname = "monster_jim";
 		self.set (&qfields::classname, qstr::monster_jim);
@@ -2177,7 +2184,7 @@ void ad_rnd_armyfamily (Ent self)
 			// self.ad_th_randfunc = ad_monster_army_rocket;
 			self.set (&qfields::ad_th_randfunc, G->ad_monster_army_rocket);
 			// else {
-			goto s450014;
+			return;
 		}
 		// self.classname = "monster_jim";
 		self.set (&qfields::classname, qstr::monster_jim);
@@ -2195,7 +2202,6 @@ void ad_rnd_armyfamily (Ent self)
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(self, G->cVR_OffHand);
 	// };
-s450014:
 }
 
 // ad/ad_chaosmode.qc:1141
@@ -2365,7 +2371,10 @@ void ad_rnd_enforcerfamily (Ent self)
 		// self.ad_th_randfunc = ad_monster_deflector;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_deflector);
 		// if (self.ad_randompoison < ad_RND_LOW)
-		if (!(self->ad_randompoison < G->IID_MULTI_ROCKET_)) goto s450194;
+		if (!(self->ad_randompoison < G->IID_MULTI_ROCKET_))
+		{
+			return;
+		}
 		// self.spawnflags = self.spawnflags | ad_MON_DEFLECTOR_PLASMA;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// };
@@ -2392,7 +2401,7 @@ void ad_rnd_enforcerfamily (Ent self)
 			// self.ad_th_randfunc = ad_monster_centurion;
 			self.set (&qfields::ad_th_randfunc, G->ad_monster_centurion);
 			// else {
-			goto s450194;
+			return;
 		}
 		// self.classname = "monster_defender";
 		self.set (&qfields::classname, qstr::monster_defender);
@@ -2418,7 +2427,6 @@ void ad_rnd_enforcerfamily (Ent self)
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(self, G->cVR_OffHand);
 	// };
-s450194:
 }
 
 // ad/ad_chaosmode.qc:1264
@@ -2572,7 +2580,10 @@ void ad_rnd_ogrefamily (Ent self)
 		// self.ad_th_randfunc = ad_monster_hogreham;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_hogreham);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s450369;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_))
+		{
+			return;
+		}
 		// self.spawnflags = self.spawnflags | ad_MON_HOGRE_METAL;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
@@ -2586,7 +2597,10 @@ void ad_rnd_ogrefamily (Ent self)
 		// self.ad_th_randfunc = ad_monster_hogremac;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_hogremac);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s450369;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_))
+		{
+			return;
+		}
 		// self.spawnflags = self.spawnflags | ad_MON_HOGRE_METAL;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
@@ -2600,7 +2614,10 @@ void ad_rnd_ogrefamily (Ent self)
 		// self.ad_th_randfunc = ad_monster_hogre;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_hogre);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s450369;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_))
+		{
+			return;
+		}
 		// self.spawnflags = self.spawnflags | ad_MON_HOGRE_METAL;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
@@ -2621,7 +2638,6 @@ void ad_rnd_ogrefamily (Ent self)
 	// self.spawnflags = self.spawnflags | ad_MON_OGRE_NAIL;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 	// };
-s450369:
 }
 
 // ad/ad_chaosmode.qc:1369
@@ -2646,7 +2662,10 @@ void ad_rnd_hknightfamily (Ent self)
 		// self.ad_th_randfunc = ad_monster_dprince;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_dprince);
 		// if (self.ad_randompoison > ad_RND_LOW)
-		if (!(self->ad_randompoison > G->IID_MULTI_ROCKET_)) goto s450429;
+		if (!(self->ad_randompoison > G->IID_MULTI_ROCKET_))
+		{
+			return;
+		}
 		// self.spawnflags = self.spawnflags | ad_MON_DPRINCE_FIRE;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// };
@@ -2697,7 +2716,6 @@ void ad_rnd_hknightfamily (Ent self)
 		self.set (&qfields::ad_exactskin, 1.0f);
 	}
 	// };
-s450429:
 }
 
 // ad/ad_chaosmode.qc:1404
@@ -2824,7 +2842,10 @@ void ad_rnd_shamblerfamily (Ent self)
 		// self.ad_th_randfunc = ad_monster_boglord;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_boglord);
 		// if (self.health <= 1) self.health = 900;
-		if (!(self->health <= 1.0f)) goto s450566;
+		if (!(self->health <= 1.0f))
+		{
+			return;
+		}
 		self.set (&qfields::health, 900.0f);
 		// };
 		return;
@@ -2869,7 +2890,6 @@ void ad_rnd_shamblerfamily (Ent self)
 		self.set (&qfields::ad_attack_sniper, G->TRUE_);
 	}
 	// };
-s450566:
 }
 
 // ad/ad_chaosmode.qc:1502
@@ -3390,9 +3410,12 @@ void ad_ammo_touchrandomizer ()
 			// sprint(other, "You found a Shotgun Fragment\n");
 			qc::sprint(G->other, qstr::you_found_a_shotgun_fragment_nl);
 			// else if (other.ad_randomshells == ad_wpnupg) {
-			goto s451082;
+			return;
 		}
-		if (!(E(G->other)->ad_randomshells == ad_wpnupg)) goto s451082;
+		if (!(E(G->other)->ad_randomshells == ad_wpnupg))
+		{
+			return;
+		}
 		// other.items = other.items | ad_IT_SUPER_SHOTGUN;
 		G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)G->VR_ATT_DAGGER_));
 		// other.ad_moditems = other.ad_moditems | ad_IT_UPGRADE_SSG;
@@ -3450,7 +3473,6 @@ void ad_ammo_touchrandomizer ()
 		}
 		// };
 	}
-s451082:
 }
 
 // ad/ad_chaosmode.qc:1871
@@ -3589,7 +3611,10 @@ void ad_artifact_touchrandomizer (Ent self)
 		// self.ad_randomized = random();
 		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
-		if (!(self->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
+		if (!(self->ad_randomized > G->ad_RND_POSITIVE))
+		{
+			return;
+		}
 		// other.ad_lavashield_time = 1;
 		G->other.set (&qfields::ad_lavashield_time, 1.0f);
 		// other.ad_lavashield_volume = 1;
@@ -3615,7 +3640,10 @@ void ad_artifact_touchrandomizer (Ent self)
 		// self.ad_randomized = random();
 		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
-		if (!(self->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
+		if (!(self->ad_randomized > G->ad_RND_POSITIVE))
+		{
+			return;
+		}
 		// other.ad_blastbelt_time = 1;
 		G->other.set (&qfields::ad_blastbelt_time, 1.0f);
 		// other.ad_blastbelt_volume = 1;
@@ -3668,7 +3696,6 @@ void ad_artifact_touchrandomizer (Ent self)
 		}
 		// };
 	}
-s451304:
 }
 
 // ad/ad_chaosmode.qc:1998
@@ -4149,7 +4176,10 @@ glm::vec3 ad_magicshift (glm::vec3 ad_seedvec, float bitshift)
 			frame.loop ();
 			t0 = bitshift;
 			bitshift = t0 + -1.0f;
-			if (!(t0 > 0.0f)) goto s451712;
+			if (!(t0 > 0.0f))
+			{
+				return ad_seedvec;
+			}
 			// ad_seedvec_y = (ad_seedvec_y*2)&0xfffe;
 			ad_seedvec.y = (float)((int)(ad_seedvec.y * 2.0f) & (int)65534.0f);
 			// ad_seedvec_y |= (ad_seedvec_x/0x8000)&1;
@@ -4177,7 +4207,6 @@ glm::vec3 ad_magicshift (glm::vec3 ad_seedvec, float bitshift)
 	}
 	// }
 	// return ad_seedvec;
-s451712:
 	return ad_seedvec;
 }
 
@@ -4290,7 +4319,7 @@ void ad_rnd_ResetRandomSeed (Ent self, float ad_entrypoint)
 			// sprint (self, "\b[RND_RESET]\b Level Seed reset!\n");
 			qc::sprint(self, qstr::level_seed_reset_nl);
 			// else dprint ("\b[RND_RESET]\b Level Seed reset!\n");
-			goto s451852;
+			return;
 		}
 		bi::dprint (qstr::level_seed_reset_nl);
 		// };
@@ -4307,7 +4336,7 @@ void ad_rnd_ResetRandomSeed (Ent self, float ad_entrypoint)
 			// dprint ("\b[RND_DEATH]\b Level Seed reset!\n");
 			bi::dprint (qstr::level_seed_reset_nl_2);
 			// else dprint ("\b[RND_CHGLVL]\b Level Seed not changed!\n");
-			goto s451852;
+			return;
 		}
 		bi::dprint (qstr::level_seed_not_changed_nl);
 		// };
@@ -4330,7 +4359,6 @@ void ad_rnd_ResetRandomSeed (Ent self, float ad_entrypoint)
 		bi::dprint (qstr::level_seed_not_changed_nl_2);
 	}
 	// };
-s451852:
 }
 } // namespace qc
 

@@ -331,9 +331,12 @@ void VR_ST_Run ()
 				// VR_ST_Next(2);
 				qc::VR_ST_Next(2.0f);
 				// else if(t > 8)
-				goto s268305;
+				return;
 			}
-			if (!(t > 8.0f)) goto s268305;
+			if (!(t > 8.0f))
+			{
+				return;
+			}
 			// vr_st_a.burn_fire != world, vr_st_a.health, vr_st_a.absmin, vr_st_a.absmax, vr_st_b.absmin, vr_st_b.absmax));
 			bi::sprintf (qstr::the_crate_by_the_burning_grunt, float(E(G->vr_st_a)->burn_fire != G->world), E(G->vr_st_a)->health, E(G->vr_st_a)->absmin, E(G->vr_st_a)->absmax, E(G->vr_st_b)->absmin, E(G->vr_st_b)->absmax);
 			qc::VR_ST_End(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
@@ -361,7 +364,6 @@ void VR_ST_Run ()
 			qc::VR_ST_End(G->cVR_OffHand, qstr::the_grunt_by_the_burning_crate);
 		}
 		// return;
-s268305:
 		return;
 	}
 	// if(vr_st_case == 11)
@@ -897,7 +899,10 @@ s268305:
 		if (G->vr_st_step == 1.0f)
 		{
 			// if(t > 0.3)
-			if (!(t > 0.300000012f)) goto s268911;
+			if (!(t > 0.300000012f))
+			{
+				return;
+			}
 			// vr_st_d.carry_letgo_time = time;
 			G->vr_st_d.set (&qfields::carry_letgo_time, G->time);
 			// setorigin(vr_st_c, vr_st_a.origin + '0 0 120');
@@ -933,7 +938,6 @@ s268305:
 			qc::VR_ST_End(t0, Str (QI(F(OFS_RETURN))));
 		}
 		// return;
-s268911:
 		return;
 	}
 	// if(vr_st_case == 15)
@@ -1032,9 +1036,12 @@ s268911:
 				// VR_ST_Next(4);
 				qc::VR_ST_Next(4.0f);
 				// else if(t > 4)
-				goto s269077;
+				return;
 			}
-			if (!(t > 4.0f)) goto s269077;
+			if (!(t > 4.0f))
+			{
+				return;
+			}
 			// VR_ST_End(FALSE, sprintf("the blast's body never knocked the torch off (corpse at %v, torch at %v)", vr_st_a.origin, vr_st_b.origin));
 			bi::sprintf (qstr::the_blast_s_body_never_knocked, E(G->vr_st_a)->origin, E(G->vr_st_b)->origin);
 			qc::VR_ST_End(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
@@ -1063,7 +1070,6 @@ s268911:
 			qc::VR_ST_End(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		}
 		// return;
-s269077:
 		return;
 	}
 	// };

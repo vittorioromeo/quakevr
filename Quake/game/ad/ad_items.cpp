@@ -1064,7 +1064,7 @@ void ad_item_delay ()
 		{
 			qc::ad_start_item_respawn();
 			// else ad_item_restore();
-			goto s498397;
+			return;
 		}
 		qc::ad_item_restore();
 		// };
@@ -1073,7 +1073,6 @@ void ad_item_delay ()
 	// else ad_item_restore();
 	qc::ad_item_restore();
 	// };
-s498397:
 }
 
 // ad/ad_items.qc:494
@@ -1297,7 +1296,10 @@ float ad_health_pickupcondition (Ent ad_hpplayer, Ent ad_hpitem)
 	if (E(ad_hpitem)->ad_classtype == G->ad_CT_HEALMEGA)
 	{
 		// if (ad_hpplayer.health >= ad_hpplayer.ad_mega_health) return ad_TRUE;
-		if (!(E(ad_hpplayer)->health >= E(ad_hpplayer)->ad_mega_health)) goto s498591;
+		if (!(E(ad_hpplayer)->health >= E(ad_hpplayer)->ad_mega_health))
+		{
+			return 0.0f;
+		}
 		return G->TRUE_;
 	}
 	// else if (ad_hpplayer.health >= ad_hpplayer.max_health) return ad_TRUE;
@@ -1306,7 +1308,6 @@ float ad_health_pickupcondition (Ent ad_hpplayer, Ent ad_hpitem)
 		return G->TRUE_;
 	}
 	// return ad_FALSE;
-s498591:
 	return 0.0f;
 }
 

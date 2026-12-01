@@ -358,7 +358,10 @@ Ent cu_find_touching (Ent self, float cu_onlymonsters)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(cu_head != G->world.ofs ())) goto s799088;
+		if (!(cu_head != G->world.ofs ()))
+		{
+			return G->world;
+		}
 		// if (cu_head.health <= 0 ||
 		t0 = E(cu_head)->health <= 0.0f;
 		if (!QI(t0))
@@ -390,7 +393,6 @@ Ent cu_find_touching (Ent self, float cu_onlymonsters)
 	// else return cu_head;
 	return Ent (cu_head);
 	// return world;
-s799088:
 	return G->world;
 }
 

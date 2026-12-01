@@ -14453,3 +14453,15 @@ and never drawn from are now dropped (single-pass eyes no longer dispatch stale 
   capture (e1m1, hip1m1, crowd_ad) identical but the timing lines. After merging origin/next crowd_ad's hash changed
   (345 edicts in use, not 375): agrunt239's vr_ragactive.cpp, checked by building the merge with the pre-merge
   vr_ragactive.cpp (the base hash back).
+
+## Game C++ idioms step 9: structured control flow and the typed state call (branch agent/qcidiom14, 2026-12-01)
+
+- What: no behaviour change. `Misc/quakevr/game_flow.py` (new): `--gotos` turns 678 of the 936 translation gotos into
+  structured code (returns, `do { } while`, `else`, the switch dispatches as `switch (qcpp_case (x))`); `--switch` turns
+  27 `if (x == N) ... else if (x == M)` chains (193 tests) into switches; `--state` makes every `QCPP_STATE(f, G->next)`
+  (12,452) `self.state (f, G->next)` / `game::self ().state (...)` (game_ent.h `Ent::state`: the same stores).
+  game_frames.py, fgdgen.py and game_idiom.py read the new form. Batch table, rules and what is left (258 gotos):
+  GAME_CPP_IDIOMS.md "qcidiom14"; new code: QUAKEC_MIGRATION.md 10.3 item 8.
+- Tests: the 5 game_idiom_hash scenes identical to the base after each batch, saveload 30/0, a statement-order check
+  over every changed file (scratch/qcidiom14_stmtcheck.py), the agrunt batch 232/234 (231 and 74 fail on next already;
+  the blade cases 19/29/77/82/91-98/200-203 pass). The OFS_RETURN temporaries (brief item 4): not started.

@@ -167,7 +167,7 @@ void wrath_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_stand1);
 	// void()    wrath_stand1 =[    $wrthwk01,    wrath_stand1 ] { ai_stand();};
-	QCPP_STATE(1.0f, G->wrath_stand1);
+	game::self ().state (1.0f, G->wrath_stand1);
 	qc::ai_stand ();
 }
 
@@ -177,7 +177,7 @@ void wrath_walk01 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk01);
 	// void()    wrath_walk01 =[    $wrthwk01,    wrath_walk02 ] { ai_walk(8); };
-	QCPP_STATE(1.0f, G->wrath_walk02);
+	game::self ().state (1.0f, G->wrath_walk02);
 	qc::ai_walk (8.0f);
 }
 
@@ -187,7 +187,7 @@ void wrath_walk02 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk02);
 	// void()    wrath_walk02 =[    $wrthwk02,    wrath_walk03 ] { ai_walk(8); };
-	QCPP_STATE(2.0f, G->wrath_walk03);
+	game::self ().state (2.0f, G->wrath_walk03);
 	qc::ai_walk (8.0f);
 }
 
@@ -197,7 +197,7 @@ void wrath_walk03 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk03);
 	// void()    wrath_walk03 =[    $wrthwk03,    wrath_walk04 ] { ai_walk(8); };
-	QCPP_STATE(3.0f, G->wrath_walk04);
+	game::self ().state (3.0f, G->wrath_walk04);
 	qc::ai_walk (8.0f);
 }
 
@@ -207,7 +207,7 @@ void wrath_walk04 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk04);
 	// void()    wrath_walk04 =[    $wrthwk04,    wrath_walk05 ] { ai_walk(8); };
-	QCPP_STATE(4.0f, G->wrath_walk05);
+	game::self ().state (4.0f, G->wrath_walk05);
 	qc::ai_walk (8.0f);
 }
 
@@ -217,7 +217,7 @@ void wrath_walk05 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk05);
 	// void()    wrath_walk05 =[    $wrthwk05,    wrath_walk06 ] { ai_walk(8); };
-	QCPP_STATE(5.0f, G->wrath_walk06);
+	game::self ().state (5.0f, G->wrath_walk06);
 	qc::ai_walk (8.0f);
 }
 
@@ -227,7 +227,7 @@ void wrath_walk06 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk06);
 	// void()    wrath_walk06 =[    $wrthwk06,    wrath_walk07 ] { ai_walk(8); };
-	QCPP_STATE(6.0f, G->wrath_walk07);
+	game::self ().state (6.0f, G->wrath_walk07);
 	qc::ai_walk (8.0f);
 }
 
@@ -237,7 +237,7 @@ void wrath_walk07 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk07);
 	// void()    wrath_walk07 =[    $wrthwk07,    wrath_walk08 ] { ai_walk(8); };
-	QCPP_STATE(7.0f, G->wrath_walk08);
+	game::self ().state (7.0f, G->wrath_walk08);
 	qc::ai_walk (8.0f);
 }
 
@@ -247,7 +247,7 @@ void wrath_walk08 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk08);
 	// void()    wrath_walk08 =[    $wrthwk08,    wrath_walk09 ] { ai_walk(8); };
-	QCPP_STATE(8.0f, G->wrath_walk09);
+	game::self ().state (8.0f, G->wrath_walk09);
 	qc::ai_walk (8.0f);
 }
 
@@ -257,7 +257,7 @@ void wrath_walk09 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk09);
 	// void()    wrath_walk09 =[    $wrthwk09,    wrath_walk10 ] { ai_walk(8); };
-	QCPP_STATE(9.0f, G->wrath_walk10);
+	game::self ().state (9.0f, G->wrath_walk10);
 	qc::ai_walk (8.0f);
 }
 
@@ -267,7 +267,7 @@ void wrath_walk10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk10);
 	// void()    wrath_walk10 =[    $wrthwk10,    wrath_walk11 ] { ai_walk(8); };
-	QCPP_STATE(10.0f, G->wrath_walk11);
+	game::self ().state (10.0f, G->wrath_walk11);
 	qc::ai_walk (8.0f);
 }
 
@@ -277,7 +277,7 @@ void wrath_walk11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk11);
 	// void()    wrath_walk11 =[    $wrthwk11,    wrath_walk12 ] { ai_walk(8); };
-	QCPP_STATE(11.0f, G->wrath_walk12);
+	game::self ().state (11.0f, G->wrath_walk12);
 	qc::ai_walk (8.0f);
 }
 
@@ -287,7 +287,7 @@ void wrath_walk12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_walk12);
 	// void()    wrath_walk12 =[    $wrthwk12,    wrath_walk01 ] { ai_walk(8); };
-	QCPP_STATE(12.0f, G->wrath_walk01);
+	game::self ().state (12.0f, G->wrath_walk01);
 	qc::ai_walk (8.0f);
 }
 
@@ -297,7 +297,7 @@ void wrath_run01 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run01);
 	// void()    wrath_run01    =[    $wrthwk01,    wrath_run02 ] { ai_run(12); };
-	QCPP_STATE(1.0f, G->wrath_run02);
+	game::self ().state (1.0f, G->wrath_run02);
 	qc::ai_run (12.0f);
 }
 
@@ -307,7 +307,7 @@ void wrath_run02 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run02);
 	// void()    wrath_run02    =[    $wrthwk02,    wrath_run03 ] { ai_run(12); };
-	QCPP_STATE(2.0f, G->wrath_run03);
+	game::self ().state (2.0f, G->wrath_run03);
 	qc::ai_run (12.0f);
 }
 
@@ -317,7 +317,7 @@ void wrath_run03 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run03);
 	// void()    wrath_run03    =[    $wrthwk03,    wrath_run04 ] { ai_run(12); };
-	QCPP_STATE(3.0f, G->wrath_run04);
+	game::self ().state (3.0f, G->wrath_run04);
 	qc::ai_run (12.0f);
 }
 
@@ -327,7 +327,7 @@ void wrath_run04 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run04);
 	// void()    wrath_run04    =[    $wrthwk04,    wrath_run05 ] { ai_run(12); };
-	QCPP_STATE(4.0f, G->wrath_run05);
+	game::self ().state (4.0f, G->wrath_run05);
 	qc::ai_run (12.0f);
 }
 
@@ -337,7 +337,7 @@ void wrath_run05 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run05);
 	// void()    wrath_run05    =[    $wrthwk05,    wrath_run06 ] { ai_run(12); };
-	QCPP_STATE(5.0f, G->wrath_run06);
+	game::self ().state (5.0f, G->wrath_run06);
 	qc::ai_run (12.0f);
 }
 
@@ -347,7 +347,7 @@ void wrath_run06 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run06);
 	// void()    wrath_run06    =[    $wrthwk06,    wrath_run07 ] { ai_run(12); };
-	QCPP_STATE(6.0f, G->wrath_run07);
+	game::self ().state (6.0f, G->wrath_run07);
 	qc::ai_run (12.0f);
 }
 
@@ -357,7 +357,7 @@ void wrath_run07 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run07);
 	// void()    wrath_run07    =[    $wrthwk07,    wrath_run08 ] { ai_run(12); };
-	QCPP_STATE(7.0f, G->wrath_run08);
+	game::self ().state (7.0f, G->wrath_run08);
 	qc::ai_run (12.0f);
 }
 
@@ -367,7 +367,7 @@ void wrath_run08 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run08);
 	// void()    wrath_run08    =[    $wrthwk08,    wrath_run09 ] { ai_run(12); };
-	QCPP_STATE(8.0f, G->wrath_run09);
+	game::self ().state (8.0f, G->wrath_run09);
 	qc::ai_run (12.0f);
 }
 
@@ -377,7 +377,7 @@ void wrath_run09 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run09);
 	// void()    wrath_run09    =[    $wrthwk09,    wrath_run10 ] { ai_run(12); };
-	QCPP_STATE(9.0f, G->wrath_run10);
+	game::self ().state (9.0f, G->wrath_run10);
 	qc::ai_run (12.0f);
 }
 
@@ -387,7 +387,7 @@ void wrath_run10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run10);
 	// void()    wrath_run10 =[    $wrthwk10,    wrath_run11 ] { ai_run(12); };
-	QCPP_STATE(10.0f, G->wrath_run11);
+	game::self ().state (10.0f, G->wrath_run11);
 	qc::ai_run (12.0f);
 }
 
@@ -397,7 +397,7 @@ void wrath_run11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run11);
 	// void()    wrath_run11 =[    $wrthwk11,    wrath_run12 ] { ai_run(12); };
-	QCPP_STATE(11.0f, G->wrath_run12);
+	game::self ().state (11.0f, G->wrath_run12);
 	qc::ai_run (12.0f);
 }
 
@@ -407,7 +407,7 @@ void wrath_run12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_run12);
 	// void()    wrath_run12 =[    $wrthwk12,    wrath_run01 ] { ai_run(12); };
-	QCPP_STATE(12.0f, G->wrath_run01);
+	game::self ().state (12.0f, G->wrath_run01);
 	qc::ai_run (12.0f);
 }
 
@@ -417,7 +417,7 @@ void wrath_at_a01 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a01);
 	// void()    wrath_at_a01 =[    $wrthaa01,    wrath_at_a02 ] {ai_charge(12);};
-	QCPP_STATE(13.0f, G->wrath_at_a02);
+	self.state (13.0f, G->wrath_at_a02);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -427,7 +427,7 @@ void wrath_at_a02 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a02);
 	// void()    wrath_at_a02 =[    $wrthaa02,    wrath_at_a03 ] {ai_charge(12);};
-	QCPP_STATE(14.0f, G->wrath_at_a03);
+	self.state (14.0f, G->wrath_at_a03);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -437,7 +437,7 @@ void wrath_at_a03 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a03);
 	// void()    wrath_at_a03 =[    $wrthaa03,    wrath_at_a04 ] {ai_charge(12);};
-	QCPP_STATE(15.0f, G->wrath_at_a04);
+	self.state (15.0f, G->wrath_at_a04);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -447,7 +447,7 @@ void wrath_at_a04 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a04);
 	// void()    wrath_at_a04 =[    $wrthaa04,    wrath_at_a05 ] {ai_charge(12);};
-	QCPP_STATE(16.0f, G->wrath_at_a05);
+	self.state (16.0f, G->wrath_at_a05);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -457,7 +457,7 @@ void wrath_at_a05 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a05);
 	// void()    wrath_at_a05 =[    $wrthaa05,    wrath_at_a06 ] {ai_charge(12);};
-	QCPP_STATE(17.0f, G->wrath_at_a06);
+	self.state (17.0f, G->wrath_at_a06);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -467,7 +467,7 @@ void wrath_at_a06 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a06);
 	// void()    wrath_at_a06 =[    $wrthaa06,    wrath_at_a07 ] {ai_charge(12);};
-	QCPP_STATE(18.0f, G->wrath_at_a07);
+	self.state (18.0f, G->wrath_at_a07);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -477,7 +477,7 @@ void wrath_at_a07 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a07);
 	// void()    wrath_at_a07 =[    $wrthaa07,    wrath_at_a08 ] {ai_charge(12);};
-	QCPP_STATE(19.0f, G->wrath_at_a08);
+	self.state (19.0f, G->wrath_at_a08);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -487,7 +487,7 @@ void wrath_at_a08 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a08);
 	// void()    wrath_at_a08 =[    $wrthaa08,    wrath_at_a09 ] {ai_charge(12);};
-	QCPP_STATE(20.0f, G->wrath_at_a09);
+	self.state (20.0f, G->wrath_at_a09);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -497,7 +497,7 @@ void wrath_at_a09 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a09);
 	// void()    wrath_at_a09 =[    $wrthaa09,    wrath_at_a10 ] {ai_charge(12);};
-	QCPP_STATE(21.0f, G->wrath_at_a10);
+	self.state (21.0f, G->wrath_at_a10);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -507,7 +507,7 @@ void wrath_at_a10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a10);
 	// void()    wrath_at_a10 =[    $wrthaa10,    wrath_at_a11 ] {ai_charge(12);};
-	QCPP_STATE(22.0f, G->wrath_at_a11);
+	self.state (22.0f, G->wrath_at_a11);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -517,7 +517,7 @@ void wrath_at_a11 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a11);
 	// void()    wrath_at_a11 =[    $wrthaa11,    wrath_at_a12 ] {WrathMissile(1);};
-	QCPP_STATE(23.0f, G->wrath_at_a12);
+	self.state (23.0f, G->wrath_at_a12);
 	qc::WrathMissile (self, 1.0f);
 }
 
@@ -527,7 +527,7 @@ void wrath_at_a12 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a12);
 	// void()    wrath_at_a12 =[    $wrthaa12,    wrath_at_a13 ] {ai_charge(12);};
-	QCPP_STATE(24.0f, G->wrath_at_a13);
+	self.state (24.0f, G->wrath_at_a13);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -537,7 +537,7 @@ void wrath_at_a13 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a13);
 	// void()    wrath_at_a13 =[    $wrthaa13,    wrath_at_a14 ] {ai_charge(12);};
-	QCPP_STATE(25.0f, G->wrath_at_a14);
+	self.state (25.0f, G->wrath_at_a14);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -547,7 +547,7 @@ void wrath_at_a14 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_a14);
 	// void()    wrath_at_a14 =[    $wrthaa14,    wrath_run01 ] {ai_charge(12);};
-	QCPP_STATE(26.0f, G->wrath_run01);
+	self.state (26.0f, G->wrath_run01);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -557,7 +557,7 @@ void wrath_at_b01 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b01);
 	// void()    wrath_at_b01 =[    $wrthab01,    wrath_at_b02 ] {ai_charge(12);};
-	QCPP_STATE(27.0f, G->wrath_at_b02);
+	self.state (27.0f, G->wrath_at_b02);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -567,7 +567,7 @@ void wrath_at_b02 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b02);
 	// void()    wrath_at_b02 =[    $wrthab02,    wrath_at_b03 ] {ai_charge(12);};
-	QCPP_STATE(28.0f, G->wrath_at_b03);
+	self.state (28.0f, G->wrath_at_b03);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -577,7 +577,7 @@ void wrath_at_b03 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b03);
 	// void()    wrath_at_b03 =[    $wrthab03,    wrath_at_b04 ] {ai_charge(12);};
-	QCPP_STATE(29.0f, G->wrath_at_b04);
+	self.state (29.0f, G->wrath_at_b04);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -587,7 +587,7 @@ void wrath_at_b04 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b04);
 	// void()    wrath_at_b04 =[    $wrthab04,    wrath_at_b05 ] {ai_charge(12);};
-	QCPP_STATE(30.0f, G->wrath_at_b05);
+	self.state (30.0f, G->wrath_at_b05);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -597,7 +597,7 @@ void wrath_at_b05 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b05);
 	// void()    wrath_at_b05 =[    $wrthab05,    wrath_at_b06 ] {ai_charge(12);};
-	QCPP_STATE(31.0f, G->wrath_at_b06);
+	self.state (31.0f, G->wrath_at_b06);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -607,7 +607,7 @@ void wrath_at_b06 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b06);
 	// void()    wrath_at_b06 =[    $wrthab06,    wrath_at_b07 ] {WrathMissile(2);};
-	QCPP_STATE(32.0f, G->wrath_at_b07);
+	self.state (32.0f, G->wrath_at_b07);
 	qc::WrathMissile (self, 2.0f);
 }
 
@@ -617,7 +617,7 @@ void wrath_at_b07 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b07);
 	// void()    wrath_at_b07 =[    $wrthab07,    wrath_at_b08 ] {ai_charge(12);};
-	QCPP_STATE(33.0f, G->wrath_at_b08);
+	self.state (33.0f, G->wrath_at_b08);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -627,7 +627,7 @@ void wrath_at_b08 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b08);
 	// void()    wrath_at_b08 =[    $wrthab08,    wrath_at_b09 ] {ai_charge(12);};
-	QCPP_STATE(34.0f, G->wrath_at_b09);
+	self.state (34.0f, G->wrath_at_b09);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -637,7 +637,7 @@ void wrath_at_b09 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b09);
 	// void()    wrath_at_b09 =[    $wrthab09,    wrath_at_b10 ] {ai_charge(12);};
-	QCPP_STATE(35.0f, G->wrath_at_b10);
+	self.state (35.0f, G->wrath_at_b10);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -647,7 +647,7 @@ void wrath_at_b10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b10);
 	// void()    wrath_at_b10 =[    $wrthab10,    wrath_at_b11 ] {ai_charge(12);};
-	QCPP_STATE(36.0f, G->wrath_at_b11);
+	self.state (36.0f, G->wrath_at_b11);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -657,7 +657,7 @@ void wrath_at_b11 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b11);
 	// void()    wrath_at_b11 =[    $wrthab11,    wrath_at_b12 ] {ai_charge(12);};
-	QCPP_STATE(37.0f, G->wrath_at_b12);
+	self.state (37.0f, G->wrath_at_b12);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -667,7 +667,7 @@ void wrath_at_b12 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b12);
 	// void()    wrath_at_b12 =[    $wrthab12,    wrath_at_b13 ] {ai_charge(12);};
-	QCPP_STATE(38.0f, G->wrath_at_b13);
+	self.state (38.0f, G->wrath_at_b13);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -677,7 +677,7 @@ void wrath_at_b13 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_b13);
 	// void()    wrath_at_b13 =[    $wrthab13,    wrath_run01 ] {ai_charge(12);};
-	QCPP_STATE(39.0f, G->wrath_run01);
+	self.state (39.0f, G->wrath_run01);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -687,7 +687,7 @@ void wrath_at_c01 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c01);
 	// void()    wrath_at_c01 =[    $wrthac01,    wrath_at_c02 ] {ai_charge(12);};
-	QCPP_STATE(40.0f, G->wrath_at_c02);
+	self.state (40.0f, G->wrath_at_c02);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -697,7 +697,7 @@ void wrath_at_c02 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c02);
 	// void()    wrath_at_c02 =[    $wrthac02,    wrath_at_c03 ] {ai_charge(12);};
-	QCPP_STATE(41.0f, G->wrath_at_c03);
+	self.state (41.0f, G->wrath_at_c03);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -707,7 +707,7 @@ void wrath_at_c03 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c03);
 	// void()    wrath_at_c03 =[    $wrthac03,    wrath_at_c04 ] {ai_charge(12);};
-	QCPP_STATE(42.0f, G->wrath_at_c04);
+	self.state (42.0f, G->wrath_at_c04);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -717,7 +717,7 @@ void wrath_at_c04 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c04);
 	// void()    wrath_at_c04 =[    $wrthac04,    wrath_at_c05 ] {ai_charge(12);};
-	QCPP_STATE(43.0f, G->wrath_at_c05);
+	self.state (43.0f, G->wrath_at_c05);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -727,7 +727,7 @@ void wrath_at_c05 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c05);
 	// void()    wrath_at_c05 =[    $wrthac05,    wrath_at_c06 ] {ai_charge(12);};
-	QCPP_STATE(44.0f, G->wrath_at_c06);
+	self.state (44.0f, G->wrath_at_c06);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -737,7 +737,7 @@ void wrath_at_c06 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c06);
 	// void()    wrath_at_c06 =[    $wrthac06,    wrath_at_c07 ] {ai_charge(12);};
-	QCPP_STATE(45.0f, G->wrath_at_c07);
+	self.state (45.0f, G->wrath_at_c07);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -747,7 +747,7 @@ void wrath_at_c07 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c07);
 	// void()    wrath_at_c07 =[    $wrthac07,    wrath_at_c08 ] {WrathMissile(3);};
-	QCPP_STATE(46.0f, G->wrath_at_c08);
+	self.state (46.0f, G->wrath_at_c08);
 	qc::WrathMissile (self, 3.0f);
 }
 
@@ -757,7 +757,7 @@ void wrath_at_c08 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c08);
 	// void()    wrath_at_c08 =[    $wrthac08,    wrath_at_c09 ] {ai_charge(12);};
-	QCPP_STATE(47.0f, G->wrath_at_c09);
+	self.state (47.0f, G->wrath_at_c09);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -767,7 +767,7 @@ void wrath_at_c09 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c09);
 	// void()    wrath_at_c09 =[    $wrthac09,    wrath_at_c10 ] {ai_charge(12);};
-	QCPP_STATE(48.0f, G->wrath_at_c10);
+	self.state (48.0f, G->wrath_at_c10);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -777,7 +777,7 @@ void wrath_at_c10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c10);
 	// void()    wrath_at_c10 =[    $wrthac10,    wrath_at_c11 ] {ai_charge(12);};
-	QCPP_STATE(49.0f, G->wrath_at_c11);
+	self.state (49.0f, G->wrath_at_c11);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -787,7 +787,7 @@ void wrath_at_c11 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c11);
 	// void()    wrath_at_c11 =[    $wrthac11,    wrath_at_c12 ] {ai_charge(12);};
-	QCPP_STATE(50.0f, G->wrath_at_c12);
+	self.state (50.0f, G->wrath_at_c12);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -797,7 +797,7 @@ void wrath_at_c12 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c12);
 	// void()    wrath_at_c12 =[    $wrthac12,    wrath_at_c13 ] {ai_charge(12);};
-	QCPP_STATE(51.0f, G->wrath_at_c13);
+	self.state (51.0f, G->wrath_at_c13);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -807,7 +807,7 @@ void wrath_at_c13 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c13);
 	// void()    wrath_at_c13 =[    $wrthac13,    wrath_at_c14 ] {ai_charge(12);};
-	QCPP_STATE(52.0f, G->wrath_at_c14);
+	self.state (52.0f, G->wrath_at_c14);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -817,7 +817,7 @@ void wrath_at_c14 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c14);
 	// void()    wrath_at_c14 =[    $wrthac14,    wrath_at_c15 ] {ai_charge(12);};
-	QCPP_STATE(53.0f, G->wrath_at_c15);
+	self.state (53.0f, G->wrath_at_c15);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -827,7 +827,7 @@ void wrath_at_c15 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_at_c15);
 	// void()    wrath_at_c15 =[    $wrthac15,    wrath_run01 ] {ai_charge(12);};
-	QCPP_STATE(54.0f, G->wrath_run01);
+	self.state (54.0f, G->wrath_run01);
 	qc::ai_charge (self, 12.0f);
 }
 
@@ -868,7 +868,7 @@ void wrath_pn_a01 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_a01);
 	// void()    wrath_pn_a01    =[    $wrthpa01,    wrath_pn_a02    ] {};
-	QCPP_STATE(55.0f, G->wrath_pn_a02);
+	game::self ().state (55.0f, G->wrath_pn_a02);
 }
 
 // rogue_wrath.qc:124
@@ -877,7 +877,7 @@ void wrath_pn_a02 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_a02);
 	// void()    wrath_pn_a02    =[    $wrthpa02,    wrath_pn_a03    ] {};
-	QCPP_STATE(56.0f, G->wrath_pn_a03);
+	game::self ().state (56.0f, G->wrath_pn_a03);
 }
 
 // rogue_wrath.qc:125
@@ -886,7 +886,7 @@ void wrath_pn_a03 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_a03);
 	// void()    wrath_pn_a03    =[    $wrthpa03,    wrath_pn_a04    ] {};
-	QCPP_STATE(57.0f, G->wrath_pn_a04);
+	game::self ().state (57.0f, G->wrath_pn_a04);
 }
 
 // rogue_wrath.qc:126
@@ -895,7 +895,7 @@ void wrath_pn_a04 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_a04);
 	// void()    wrath_pn_a04    =[    $wrthpa04,    wrath_pn_a05    ] {};
-	QCPP_STATE(58.0f, G->wrath_pn_a05);
+	game::self ().state (58.0f, G->wrath_pn_a05);
 }
 
 // rogue_wrath.qc:127
@@ -904,7 +904,7 @@ void wrath_pn_a05 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_a05);
 	// void()    wrath_pn_a05    =[    $wrthpa05,    wrath_pn_a06    ] {};
-	QCPP_STATE(59.0f, G->wrath_pn_a06);
+	game::self ().state (59.0f, G->wrath_pn_a06);
 }
 
 // rogue_wrath.qc:128
@@ -913,7 +913,7 @@ void wrath_pn_a06 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_a06);
 	// void()    wrath_pn_a06    =[    $wrthpa06,    wrath_run01        ] {};
-	QCPP_STATE(60.0f, G->wrath_run01);
+	game::self ().state (60.0f, G->wrath_run01);
 }
 
 // rogue_wrath.qc:130
@@ -922,7 +922,7 @@ void wrath_pn_b01 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b01);
 	// void()    wrath_pn_b01    =[    $wrthpb01,    wrath_pn_b02    ] {};
-	QCPP_STATE(61.0f, G->wrath_pn_b02);
+	game::self ().state (61.0f, G->wrath_pn_b02);
 }
 
 // rogue_wrath.qc:131
@@ -931,7 +931,7 @@ void wrath_pn_b02 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b02);
 	// void()    wrath_pn_b02    =[    $wrthpb02,    wrath_pn_b03    ] {};
-	QCPP_STATE(62.0f, G->wrath_pn_b03);
+	game::self ().state (62.0f, G->wrath_pn_b03);
 }
 
 // rogue_wrath.qc:132
@@ -940,7 +940,7 @@ void wrath_pn_b03 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b03);
 	// void()    wrath_pn_b03    =[    $wrthpb03,    wrath_pn_b04    ] {};
-	QCPP_STATE(63.0f, G->wrath_pn_b04);
+	game::self ().state (63.0f, G->wrath_pn_b04);
 }
 
 // rogue_wrath.qc:133
@@ -949,7 +949,7 @@ void wrath_pn_b04 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b04);
 	// void()    wrath_pn_b04    =[    $wrthpb04,    wrath_pn_b05    ] {};
-	QCPP_STATE(64.0f, G->wrath_pn_b05);
+	game::self ().state (64.0f, G->wrath_pn_b05);
 }
 
 // rogue_wrath.qc:134
@@ -958,7 +958,7 @@ void wrath_pn_b05 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b05);
 	// void()    wrath_pn_b05    =[    $wrthpb05,    wrath_pn_b06    ] {};
-	QCPP_STATE(65.0f, G->wrath_pn_b06);
+	game::self ().state (65.0f, G->wrath_pn_b06);
 }
 
 // rogue_wrath.qc:135
@@ -967,7 +967,7 @@ void wrath_pn_b06 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b06);
 	// void()    wrath_pn_b06    =[    $wrthpb06,    wrath_pn_b07    ] {};
-	QCPP_STATE(66.0f, G->wrath_pn_b07);
+	game::self ().state (66.0f, G->wrath_pn_b07);
 }
 
 // rogue_wrath.qc:136
@@ -976,7 +976,7 @@ void wrath_pn_b07 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b07);
 	// void()    wrath_pn_b07    =[    $wrthpb07,    wrath_pn_b08    ] {};
-	QCPP_STATE(67.0f, G->wrath_pn_b08);
+	game::self ().state (67.0f, G->wrath_pn_b08);
 }
 
 // rogue_wrath.qc:137
@@ -985,7 +985,7 @@ void wrath_pn_b08 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b08);
 	// void()    wrath_pn_b08    =[    $wrthpb08,    wrath_pn_b09    ] {};
-	QCPP_STATE(68.0f, G->wrath_pn_b09);
+	game::self ().state (68.0f, G->wrath_pn_b09);
 }
 
 // rogue_wrath.qc:138
@@ -994,7 +994,7 @@ void wrath_pn_b09 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b09);
 	// void()    wrath_pn_b09    =[    $wrthpb09,    wrath_pn_b10    ] {};
-	QCPP_STATE(69.0f, G->wrath_pn_b10);
+	game::self ().state (69.0f, G->wrath_pn_b10);
 }
 
 // rogue_wrath.qc:139
@@ -1003,7 +1003,7 @@ void wrath_pn_b10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b10);
 	// void()    wrath_pn_b10    =[    $wrthpb10,    wrath_pn_b11    ] {};
-	QCPP_STATE(70.0f, G->wrath_pn_b11);
+	game::self ().state (70.0f, G->wrath_pn_b11);
 }
 
 // rogue_wrath.qc:140
@@ -1012,7 +1012,7 @@ void wrath_pn_b11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pn_b11);
 	// void()    wrath_pn_b11    =[    $wrthpb11,    wrath_run01        ] {};
-	QCPP_STATE(71.0f, G->wrath_run01);
+	game::self ().state (71.0f, G->wrath_run01);
 }
 
 // rogue_wrath.qc:144
@@ -1062,7 +1062,7 @@ void wrath_die02 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_die02);
 	// void()    wrath_die02 =[ $wrthdt02, wrath_die03 ]
-	QCPP_STATE(73.0f, G->wrath_die03);
+	self.state (73.0f, G->wrath_die03);
 	// { sound(self, CHAN_VOICE, "wrath/wdthc.wav", 1, ATTN_NORM); };
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wrath_wdthc_wav, 1.0f, G->TRUE_);
 }
@@ -1073,7 +1073,7 @@ void wrath_die03 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_die03);
 	// void()    wrath_die03 =[ $wrthdt03, wrath_die04 ] {};
-	QCPP_STATE(74.0f, G->wrath_die04);
+	game::self ().state (74.0f, G->wrath_die04);
 }
 
 // rogue_wrath.qc:170
@@ -1082,7 +1082,7 @@ void wrath_die04 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_die04);
 	// void()    wrath_die04 =[ $wrthdt04, wrath_die05 ] {};
-	QCPP_STATE(75.0f, G->wrath_die05);
+	game::self ().state (75.0f, G->wrath_die05);
 }
 
 // rogue_wrath.qc:171
@@ -1091,7 +1091,7 @@ void wrath_die05 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_die05);
 	// void()    wrath_die05 =[ $wrthdt05, wrath_die07 ] {};
-	QCPP_STATE(76.0f, G->wrath_die07);
+	game::self ().state (76.0f, G->wrath_die07);
 }
 
 // rogue_wrath.qc:172
@@ -1100,7 +1100,7 @@ void wrath_die07 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_die07);
 	// void()    wrath_die07 =[ $wrthdt07, wrath_die09 ] {};
-	QCPP_STATE(78.0f, G->wrath_die09);
+	game::self ().state (78.0f, G->wrath_die09);
 }
 
 // rogue_wrath.qc:173
@@ -1109,7 +1109,7 @@ void wrath_die09 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_die09);
 	// void()    wrath_die09 =[ $wrthdt09, wrath_die11 ] {};
-	QCPP_STATE(80.0f, G->wrath_die11);
+	game::self ().state (80.0f, G->wrath_die11);
 }
 
 // rogue_wrath.qc:174
@@ -1118,7 +1118,7 @@ void wrath_die11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_die11);
 	// void()    wrath_die11 =[ $wrthdt11, wrath_die13 ] {};
-	QCPP_STATE(82.0f, G->wrath_die13);
+	game::self ().state (82.0f, G->wrath_die13);
 }
 
 // rogue_wrath.qc:175
@@ -1127,7 +1127,7 @@ void wrath_die13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_die13);
 	// void()    wrath_die13 =[ $wrthdt13, wrath_die15 ] {};
-	QCPP_STATE(84.0f, G->wrath_die15);
+	game::self ().state (84.0f, G->wrath_die15);
 }
 
 // rogue_wrath.qc:176
@@ -1136,7 +1136,7 @@ void wrath_die15 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_die15);
 	// void()    wrath_die15 =[ $wrthdt15, wrath_die15 ]
-	QCPP_STATE(86.0f, G->wrath_die15);
+	game::self ().state (86.0f, G->wrath_die15);
 	// ThrowGib("progs/wrthgib1.mdl", self.health);
 	qc::ThrowGib(game::self (), qstr::progs_wrthgib1_mdl, E(G->self)->health);
 	// ThrowGib("progs/wrthgib2.mdl", self.health);

@@ -265,7 +265,10 @@ void ad_Touch_Bullet ()
 			qc::ad_spawn_touchblood(G->self, G->other, E(G->self)->dmg);
 			// if (self.dmg > 0) VR_AD_PelletHit(other, self, self.dmg);
 		}
-		if (!(E(G->self)->dmg > 0.0f)) goto s474735;
+		if (!(E(G->self)->dmg > 0.0f))
+		{
+			return;
+		}
 		qc::VR_AD_PelletHit(G->other, G->self, E(G->self)->dmg);
 		// };
 		return;
@@ -282,14 +285,14 @@ void ad_Touch_Bullet ()
 			t0 = qbi::random() * 0.5f;
 			qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::weapons_tink1_wav, t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else if (self.lip < 0.7) sound(self, ad_CHAN_VOICE, "weapons/ric2.wav", random()*0.5, ad_ATTN_LOW);
-			goto s474735;
+			return;
 		}
 		if (E(G->self)->lip < 0.699999988f)
 		{
 			t0 = qbi::random() * 0.5f;
 			qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::weapons_ric2_wav, t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else sound(self, ad_CHAN_VOICE, "weapons/ric3.wav", random()*0.5, ad_ATTN_LOW);
-			goto s474735;
+			return;
 		}
 		t0 = qbi::random() * 0.5f;
 		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::weapons_ric3_wav, t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -307,7 +310,6 @@ void ad_Touch_Bullet ()
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 	// };
-s474735:
 }
 
 // ad/ad_ai_projectiles.qc:153

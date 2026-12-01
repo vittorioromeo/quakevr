@@ -424,7 +424,10 @@ void rotate_entity_use (Ent self)
 	if (self->state == G->cVR_OffHand)
 	{
 		// if(self.spawnflags & TOGGLE)
-		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)) goto s375742;
+		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f))
+		{
+			return;
+		}
 		// if(self.speed)
 		if (self->speed != 0.0f)
 		{
@@ -433,7 +436,7 @@ void rotate_entity_use (Ent self)
 			// self.state = STATE_SLOWINGDOWN;
 			self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else
-			goto s375742;
+			return;
 		}
 		// self.state = STATE_INACTIVE;
 		self.set (&qfields::state, G->TRUE_);
@@ -459,7 +462,7 @@ void rotate_entity_use (Ent self)
 			// self.state = STATE_SPEEDINGUP;
 			self.set (&qfields::state, G->VR_ATT_DAGGER_);
 			// else
-			goto s375742;
+			return;
 		}
 		// self.state = STATE_ACTIVE;
 		self.set (&qfields::state, 0.0f);
@@ -470,7 +473,10 @@ void rotate_entity_use (Ent self)
 	if (self->state == G->VR_ATT_DAGGER_)
 	{
 		// if(self.spawnflags & TOGGLE)
-		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)) goto s375742;
+		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f))
+		{
+			return;
+		}
 		// self.state = STATE_SLOWINGDOWN;
 		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// };
@@ -479,7 +485,6 @@ void rotate_entity_use (Ent self)
 	// self.state = STATE_SPEEDINGUP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// };
-s375742:
 }
 
 // hip_rot.qc:291
@@ -1482,7 +1487,10 @@ void rotate_door_group_reversedirection ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!G->self) goto s376594;
+			if (!G->self)
+			{
+				return;
+			}
 			// rotate_door_reversedirection();
 			qc::rotate_door_reversedirection(game::self ());
 			// self = find(self, group, name);
@@ -1493,7 +1501,6 @@ void rotate_door_group_reversedirection ()
 	// rotate_door_reversedirection();
 	qc::rotate_door_reversedirection(game::self ());
 	// };
-s376594:
 }
 
 // hip_rot.qc:1012

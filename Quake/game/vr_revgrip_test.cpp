@@ -743,7 +743,10 @@ void VR_RG_Frame ()
 				}
 			}
 			t1 = G->vr_rg_frames > 120.0f;
-			if (!((t0 && QF(ternary_77509)) || t1)) goto s315950;
+			if (!((t0 && QF(ternary_77509)) || t1))
+			{
+				return;
+			}
 			// string way = target ? "upright to reversed" : "reversed to upright";
 			if (target != 0.0f)
 			{
@@ -816,7 +819,6 @@ void VR_RG_Frame ()
 			qc::VR_ET_NextCase();
 		}
 		// return;
-s315950:
 		return;
 	}
 	// if(vr_et_case == 5)
@@ -916,7 +918,10 @@ s315950:
 			G->vr_eh_down = 1.20000005f;
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t9 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t9)) goto s316134;
+			if (!QI(t9))
+			{
+				return;
+			}
 			// entity w = VR_EH_Blade();
 			w = qc::VR_EH_Blade(game::self ()).ofs ();
 			// float stuck = w != world && VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_POINT;
@@ -984,7 +989,6 @@ s315950:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s316134:
 		return;
 	}
 	// localcmd("-grabmain\nvr_mock_button main secondary 0\n");

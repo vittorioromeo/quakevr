@@ -370,25 +370,20 @@ void MG_target_lightramp_tick (Ent self, float dt)
 	diff = dt * self->delay;
 	// switch(self.state)
 	t0 = self->state;
-	goto s149422;
-	// self.cnt-= diff;
-s149412:
-	frame.loop ();
-	self.set (&qfields::cnt, self->cnt - diff);
-	// break;
-	goto s149426;
-	// self.cnt+= diff;
-s149417:
-	frame.loop ();
-	self.set (&qfields::cnt, self->cnt + diff);
-	// break;
-	goto s149426;
-	// switch(self.state)
-s149422:
-	if (t0 == 3.0f) goto s149412;
-	if (t0 == 1.0f) goto s149417;
-	// MG_target_lightramp_setlight(self.owner.style, self.cnt);
-s149426:
+	switch (qcpp_case (t0))
+	{
+		// self.cnt-= diff;
+	case 3:
+		self.set (&qfields::cnt, self->cnt - diff);
+		// break;
+		break;
+		// self.cnt+= diff;
+	case 1:
+		self.set (&qfields::cnt, self->cnt + diff);
+		// break;
+		break;
+		// switch(self.state)
+	}
 	qc::MG_target_lightramp_setlight(self, E(self->owner)->style, self->cnt);
 	// if(self.cnt >= 1)
 	if (self->cnt >= 1.0f)
@@ -421,42 +416,34 @@ void MG_target_lightramp_use (Ent self)
 	float t0;
 	// switch(self.state)
 	t0 = self->state;
-	goto s149467;
-	// self.state = LightRampStateFadeUp;
-s149451:
-	frame.loop ();
-	self.set (&qfields::state, 1.0f);
-	// return;
-	return;
-	// self.state = LightRampStateFadeUp;
-s149454:
-	frame.loop ();
-	self.set (&qfields::state, 1.0f);
-	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(self);
-	// return;
-	return;
-	// self.state = LightRampStateFadeDown;
-s149459:
-	frame.loop ();
-	self.set (&qfields::state, 3.0f);
-	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(self);
-	// return;
-	return;
-	// self.state = LightRampStateFadeDown;
-s149464:
-	frame.loop ();
-	self.set (&qfields::state, 3.0f);
-	// return;
-	return;
-	// switch(self.state)
-s149467:
-	if (t0 == 3.0f) goto s149451;
-	if (!(t0 != 0.0f)) goto s149454;
-	if (t0 == 2.0f) goto s149459;
-	if (t0 == 1.0f) goto s149464;
-	// }
+	switch (qcpp_case (t0))
+	{
+		// self.state = LightRampStateFadeUp;
+	case 3:
+		self.set (&qfields::state, 1.0f);
+		// return;
+		return;
+		// self.state = LightRampStateFadeUp;
+	case 0:
+		self.set (&qfields::state, 1.0f);
+		// MG_RegisterFrameTickEntity(self);
+		qc::MG_RegisterFrameTickEntity(self);
+		// return;
+		return;
+		// self.state = LightRampStateFadeDown;
+	case 2:
+		self.set (&qfields::state, 3.0f);
+		// MG_RegisterFrameTickEntity(self);
+		qc::MG_RegisterFrameTickEntity(self);
+		// return;
+		return;
+		// self.state = LightRampStateFadeDown;
+	case 1:
+		self.set (&qfields::state, 3.0f);
+		// return;
+		return;
+		// switch(self.state)
+	}
 }
 
 // vr_mg_lights.qc:175

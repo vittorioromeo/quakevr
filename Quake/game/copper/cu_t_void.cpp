@@ -661,22 +661,23 @@ s812649:
 	}
 	cu_head = G->world.ofs ();
 	// cu_head = find(cu_head, targetname, cu_me.cu_target4);
-s812667:
-	frame.loop ();
-	cu_head = bi::find (Ent (cu_head), fld::targetname, E(cu_me)->cu_target4).ofs ();
-	// if (!cu_head)
-	if (!cu_head)
+	do
 	{
-		// return world;
-		return G->world;
-	}
-	// if (cu_head.classname == "info_teleport_destination" && !(cu_head.cu_customflags & cu_CFL_LOCKED))
-	t0 = QI(QCPP_SEQ(E(cu_head)->classname, qstr::info_teleport_destination));
-	if (t0)
-	{
-		t1 = QI(!(float)((int)E(cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
-	}
-	if (!(QF(t0) && QF(t1))) goto s812667;
+		frame.loop ();
+		cu_head = bi::find (Ent (cu_head), fld::targetname, E(cu_me)->cu_target4).ofs ();
+		// if (!cu_head)
+		if (!cu_head)
+		{
+			// return world;
+			return G->world;
+		}
+		// if (cu_head.classname == "info_teleport_destination" && !(cu_head.cu_customflags & cu_CFL_LOCKED))
+		t0 = QI(QCPP_SEQ(E(cu_head)->classname, qstr::info_teleport_destination));
+		if (t0)
+		{
+			t1 = QI(!(float)((int)E(cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		}
+	} while (!(QF(t0) && QF(t1)));
 	// return cu_head;
 	return Ent (cu_head);
 }

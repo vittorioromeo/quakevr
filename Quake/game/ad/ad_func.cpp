@@ -162,7 +162,10 @@ void ad_func_bmodelfade_think (Ent self)
 		// self.alpha = ad_FUNC_FADEFULL;
 		self.set (&qfields::alpha, G->TRUE_);
 		// if (self.ad_classtype == ad_CT_FUNCWALL) {
-		if (!(self->ad_classtype == G->ad_CT_FUNCWALL)) goto s518306;
+		if (!(self->ad_classtype == G->ad_CT_FUNCWALL))
+		{
+			return;
+		}
 		// self.movetype = ad_MOVETYPE_PUSH;
 		self.set (&qfields::movetype, G->AID_PLASMA_);
 		// self.solid = ad_SOLID_BSP;
@@ -184,7 +187,6 @@ void ad_func_bmodelfade_think (Ent self)
 	// self.nextthink = time + ad_FADEMODEL_TIME;
 	self.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
 	// };
-s518306:
 }
 
 // ad/ad_func.qc:81

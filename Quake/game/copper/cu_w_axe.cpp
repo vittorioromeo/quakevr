@@ -236,7 +236,10 @@ void cu_W_FireAxe ()
 			// if (cu_has_quad(self))
 		}
 		t1 = qc::cu_has_quad(G->self) != 0.0f;
-		if (!QI(t1)) goto s793109;
+		if (!QI(t1))
+		{
+			return;
+		}
 		// if ((trace_ent.movetype == cu_MOVETYPE_STEP || trace_ent.movetype == cu_MOVETYPE_WALK) &&
 		t1 = E(G->trace_ent)->movetype == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 		if (!QI(t1))
@@ -259,7 +262,10 @@ void cu_W_FireAxe ()
 		{
 			t2 = QI(QCPP_SNE(E(G->trace_ent)->cu_type, qstr::boss));
 		}
-		if (!(t1 && QF(t2))) goto s793109;
+		if (!(t1 && QF(t2)))
+		{
+			return;
+		}
 		// cu_toss = v_forward;
 		cu_toss = G->v_forward;
 		// cu_toss_z = 0;
@@ -283,7 +289,6 @@ void cu_W_FireAxe ()
 	// cu_gunshot(cu_org);
 	qc::cu_gunshot(cu_org);
 	// }
-s793109:
 }
 } // namespace qc
 

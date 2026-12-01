@@ -103,7 +103,7 @@ void ad_snowm_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_stand1);
 	// void() ad_snowm_stand1 = [ $stand1, ad_snowm_stand2 ] {ad_monster_idle_sound();ad_ai_stand();}
-	QCPP_STATE(0.0f, G->ad_snowm_stand2);
+	game::self ().state (0.0f, G->ad_snowm_stand2);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
@@ -114,7 +114,7 @@ void ad_snowm_stand2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_stand2);
 	// void() ad_snowm_stand2 = [ $stand1, ad_snowm_stand3 ] {ad_ai_stand();};
-	QCPP_STATE(0.0f, G->ad_snowm_stand3);
+	game::self ().state (0.0f, G->ad_snowm_stand3);
 	qc::ad_ai_stand ();
 }
 
@@ -124,7 +124,7 @@ void ad_snowm_stand3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_stand3);
 	// void() ad_snowm_stand3 = [ $stand1, ad_snowm_stand4 ] {ad_ai_stand();};
-	QCPP_STATE(0.0f, G->ad_snowm_stand4);
+	game::self ().state (0.0f, G->ad_snowm_stand4);
 	qc::ad_ai_stand ();
 }
 
@@ -134,7 +134,7 @@ void ad_snowm_stand4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_stand4);
 	// void() ad_snowm_stand4 = [ $stand1, ad_snowm_stand5 ] {ad_ai_stand();};
-	QCPP_STATE(0.0f, G->ad_snowm_stand5);
+	game::self ().state (0.0f, G->ad_snowm_stand5);
 	qc::ad_ai_stand ();
 }
 
@@ -144,7 +144,7 @@ void ad_snowm_stand5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_stand5);
 	// void() ad_snowm_stand5 = [ $stand1, ad_snowm_stand6 ] {ad_ai_stand();};
-	QCPP_STATE(0.0f, G->ad_snowm_stand6);
+	game::self ().state (0.0f, G->ad_snowm_stand6);
 	qc::ad_ai_stand ();
 }
 
@@ -154,7 +154,7 @@ void ad_snowm_stand6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_stand6);
 	// void() ad_snowm_stand6 = [ $stand1, ad_snowm_stand7 ] {ad_ai_stand();};
-	QCPP_STATE(0.0f, G->ad_snowm_stand7);
+	game::self ().state (0.0f, G->ad_snowm_stand7);
 	qc::ad_ai_stand ();
 }
 
@@ -164,7 +164,7 @@ void ad_snowm_stand7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_stand7);
 	// void() ad_snowm_stand7 = [ $stand1, ad_snowm_stand8 ] {ad_ai_stand();};
-	QCPP_STATE(0.0f, G->ad_snowm_stand8);
+	game::self ().state (0.0f, G->ad_snowm_stand8);
 	qc::ad_ai_stand ();
 }
 
@@ -174,7 +174,7 @@ void ad_snowm_stand8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_stand8);
 	// void() ad_snowm_stand8 = [ $stand1, ad_snowm_stand1 ] {ad_ai_stand();};
-	QCPP_STATE(0.0f, G->ad_snowm_stand1);
+	game::self ().state (0.0f, G->ad_snowm_stand1);
 	qc::ad_ai_stand ();
 }
 
@@ -184,7 +184,7 @@ void ad_snowm_walk1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_walk1);
 	// void() ad_snowm_walk1 = [ $stand1, ad_snowm_walk2 ] {ad_monster_idle_sound();ad_ai_walk(0);}
-	QCPP_STATE(0.0f, G->ad_snowm_walk2);
+	game::self ().state (0.0f, G->ad_snowm_walk2);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (0.0f);
 }
@@ -195,7 +195,7 @@ void ad_snowm_walk2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_walk2);
 	// void() ad_snowm_walk2 = [ $stand1, ad_snowm_walk3 ] {ad_ai_walk(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_walk3);
+	game::self ().state (0.0f, G->ad_snowm_walk3);
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -205,7 +205,7 @@ void ad_snowm_walk3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_walk3);
 	// void() ad_snowm_walk3 = [ $stand1, ad_snowm_walk4 ] {ad_ai_walk(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_walk4);
+	game::self ().state (0.0f, G->ad_snowm_walk4);
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -215,7 +215,7 @@ void ad_snowm_walk4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_walk4);
 	// void() ad_snowm_walk4 = [ $stand1, ad_snowm_walk5 ] {ad_ai_walk(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_walk5);
+	game::self ().state (0.0f, G->ad_snowm_walk5);
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -225,7 +225,7 @@ void ad_snowm_walk5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_walk5);
 	// void() ad_snowm_walk5 = [ $stand1, ad_snowm_walk6 ] {ad_ai_walk(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_walk6);
+	game::self ().state (0.0f, G->ad_snowm_walk6);
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -235,7 +235,7 @@ void ad_snowm_walk6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_walk6);
 	// void() ad_snowm_walk6 = [ $stand1, ad_snowm_walk7 ] {ad_ai_walk(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_walk7);
+	game::self ().state (0.0f, G->ad_snowm_walk7);
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -245,7 +245,7 @@ void ad_snowm_walk7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_walk7);
 	// void() ad_snowm_walk7 = [ $stand1, ad_snowm_walk8 ] {ad_ai_walk(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_walk8);
+	game::self ().state (0.0f, G->ad_snowm_walk8);
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -255,7 +255,7 @@ void ad_snowm_walk8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_walk8);
 	// void() ad_snowm_walk8 = [ $stand1, ad_snowm_walk1 ] {ad_ai_walk(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_walk1);
+	game::self ().state (0.0f, G->ad_snowm_walk1);
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -265,7 +265,7 @@ void ad_snowm_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_run1);
 	// void() ad_snowm_run1 = [ $stand1, ad_snowm_run2 ] {ad_monster_idle_sound();ad_ai_run(0);}
-	QCPP_STATE(0.0f, G->ad_snowm_run2);
+	game::self ().state (0.0f, G->ad_snowm_run2);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_run (0.0f);
 }
@@ -276,7 +276,7 @@ void ad_snowm_run2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_run2);
 	// void() ad_snowm_run2 = [ $stand1, ad_snowm_run3 ] {ad_ai_run(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_run3);
+	game::self ().state (0.0f, G->ad_snowm_run3);
 	qc::ad_ai_run (0.0f);
 }
 
@@ -286,7 +286,7 @@ void ad_snowm_run3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_run3);
 	// void() ad_snowm_run3 = [ $stand1, ad_snowm_run4 ] {ad_ai_run(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_run4);
+	game::self ().state (0.0f, G->ad_snowm_run4);
 	qc::ad_ai_run (0.0f);
 }
 
@@ -296,7 +296,7 @@ void ad_snowm_run4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_run4);
 	// void() ad_snowm_run4 = [ $stand1, ad_snowm_run5 ] {ad_ai_run(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_run5);
+	game::self ().state (0.0f, G->ad_snowm_run5);
 	qc::ad_ai_run (0.0f);
 }
 
@@ -306,7 +306,7 @@ void ad_snowm_run5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_run5);
 	// void() ad_snowm_run5 = [ $stand1, ad_snowm_run6 ] {ad_ai_run(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_run6);
+	game::self ().state (0.0f, G->ad_snowm_run6);
 	qc::ad_ai_run (0.0f);
 }
 
@@ -316,7 +316,7 @@ void ad_snowm_run6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_run6);
 	// void() ad_snowm_run6 = [ $stand1, ad_snowm_run7 ] {ad_ai_run(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_run7);
+	game::self ().state (0.0f, G->ad_snowm_run7);
 	qc::ad_ai_run (0.0f);
 }
 
@@ -326,7 +326,7 @@ void ad_snowm_run7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_run7);
 	// void() ad_snowm_run7 = [ $stand1, ad_snowm_run8 ] {ad_ai_run(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_run8);
+	game::self ().state (0.0f, G->ad_snowm_run8);
 	qc::ad_ai_run (0.0f);
 }
 
@@ -336,7 +336,7 @@ void ad_snowm_run8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_run8);
 	// void() ad_snowm_run8 = [ $stand1, ad_snowm_run1 ] {ad_ai_run(0);};
-	QCPP_STATE(0.0f, G->ad_snowm_run1);
+	game::self ().state (0.0f, G->ad_snowm_run1);
 	qc::ad_ai_run (0.0f);
 }
 
@@ -398,7 +398,7 @@ void ad_snowm_claw1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_claw1);
 	// void() ad_snowm_claw1 = [ $claw1, ad_snowm_claw2 ] {ad_ai_face();};
-	QCPP_STATE(1.0f, G->ad_snowm_claw2);
+	self.state (1.0f, G->ad_snowm_claw2);
 	qc::ad_ai_face (self);
 }
 
@@ -408,7 +408,7 @@ void ad_snowm_claw2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_claw2);
 	// void() ad_snowm_claw2 = [ $claw2, ad_snowm_claw3 ] {ad_ai_face();};
-	QCPP_STATE(2.0f, G->ad_snowm_claw3);
+	self.state (2.0f, G->ad_snowm_claw3);
 	qc::ad_ai_face (self);
 }
 
@@ -418,7 +418,7 @@ void ad_snowm_claw3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_claw3);
 	// void() ad_snowm_claw3 = [ $claw3, ad_snowm_claw4 ] {ad_ai_face();ad_SnowmMelee();};
-	QCPP_STATE(3.0f, G->ad_snowm_claw4);
+	game::self ().state (3.0f, G->ad_snowm_claw4);
 	qc::ad_ai_face (game::self ());
 	qc::ad_SnowmMelee ();
 }
@@ -429,7 +429,7 @@ void ad_snowm_claw4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_claw4);
 	// void() ad_snowm_claw4 = [ $claw4, ad_snowm_claw5 ] {};
-	QCPP_STATE(4.0f, G->ad_snowm_claw5);
+	game::self ().state (4.0f, G->ad_snowm_claw5);
 }
 
 // ad/ad_mon_xmas_snowman.qc:83
@@ -439,7 +439,7 @@ void ad_snowm_claw5 (Ent self)
 	const FnFrame frame (fnum::ad_snowm_claw5);
 	float t0, t1;
 	// void() ad_snowm_claw5 = [ $claw5, ad_snowm_run1 ] {
-	QCPP_STATE(5.0f, G->ad_snowm_run1);
+	self.state (5.0f, G->ad_snowm_run1);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESNOWMAN,ad_FALSE) && self.enemy.health > 0) {
 	t0 = qc::ad_ai_checkmelee(self, G->VR_TD_FROM_, G->cVR_OffHand);
 	t1 = t0 != 0.0f;
@@ -510,7 +510,7 @@ void ad_snowm_nail1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_nail1);
 	// void() ad_snowm_nail1 = [ $attack1, ad_snowm_nail2 ] {ad_ai_face();};
-	QCPP_STATE(6.0f, G->ad_snowm_nail2);
+	self.state (6.0f, G->ad_snowm_nail2);
 	qc::ad_ai_face (self);
 }
 
@@ -520,7 +520,7 @@ void ad_snowm_nail2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_nail2);
 	// void() ad_snowm_nail2 = [ $attack2, ad_snowm_nail3 ] {ad_ai_face();};
-	QCPP_STATE(7.0f, G->ad_snowm_nail3);
+	self.state (7.0f, G->ad_snowm_nail3);
 	qc::ad_ai_face (self);
 }
 
@@ -530,7 +530,7 @@ void ad_snowm_nail3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_nail3);
 	// void() ad_snowm_nail3 = [ $attack3, ad_snowm_nail4 ] {ad_ai_face();ad_SnowmFireNails();};
-	QCPP_STATE(8.0f, G->ad_snowm_nail4);
+	self.state (8.0f, G->ad_snowm_nail4);
 	qc::ad_ai_face (self);
 	qc::ad_SnowmFireNails (self);
 }
@@ -541,7 +541,7 @@ void ad_snowm_nail4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_nail4);
 	// void() ad_snowm_nail4 = [ $attack2, ad_snowm_nail5 ] {};
-	QCPP_STATE(7.0f, G->ad_snowm_nail5);
+	game::self ().state (7.0f, G->ad_snowm_nail5);
 }
 
 // ad/ad_mon_xmas_snowman.qc:127
@@ -550,7 +550,7 @@ void ad_snowm_nail5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_nail5);
 	// void() ad_snowm_nail5 = [ $attack1, ad_snowm_run1 ] {ad_ai_face();};
-	QCPP_STATE(6.0f, G->ad_snowm_run1);
+	self.state (6.0f, G->ad_snowm_run1);
 	qc::ad_ai_face (self);
 }
 
@@ -560,7 +560,7 @@ void ad_snowm_pain1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_pain1);
 	// void() ad_snowm_pain1 = [ $claw4, ad_snowm_pain2 ] {};
-	QCPP_STATE(4.0f, G->ad_snowm_pain2);
+	game::self ().state (4.0f, G->ad_snowm_pain2);
 }
 
 // ad/ad_mon_xmas_snowman.qc:133
@@ -569,7 +569,7 @@ void ad_snowm_pain2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_pain2);
 	// void() ad_snowm_pain2 = [ $claw3, ad_snowm_pain3 ] {};
-	QCPP_STATE(3.0f, G->ad_snowm_pain3);
+	game::self ().state (3.0f, G->ad_snowm_pain3);
 }
 
 // ad/ad_mon_xmas_snowman.qc:134
@@ -578,7 +578,7 @@ void ad_snowm_pain3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_pain3);
 	// void() ad_snowm_pain3 = [ $claw2, ad_snowm_pain4 ] {};
-	QCPP_STATE(2.0f, G->ad_snowm_pain4);
+	game::self ().state (2.0f, G->ad_snowm_pain4);
 }
 
 // ad/ad_mon_xmas_snowman.qc:135
@@ -587,7 +587,7 @@ void ad_snowm_pain4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_pain4);
 	// void() ad_snowm_pain4 = [ $claw1, ad_snowm_run1 ] {};
-	QCPP_STATE(1.0f, G->ad_snowm_run1);
+	game::self ().state (1.0f, G->ad_snowm_run1);
 }
 
 // ad/ad_mon_xmas_snowman.qc:139

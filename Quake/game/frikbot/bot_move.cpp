@@ -131,7 +131,10 @@ float frik_recognize_plat (Ent self, float flag)
 			if ((float)((int)self->keys & (int)G->TRUE_) != 0.0f)
 			{
 				// if(trace_ent.velocity_z > 0)
-				if (!(E(G->trace_ent)->velocity.z > 0.0f)) goto s436077;
+				if (!(E(G->trace_ent)->velocity.z > 0.0f))
+				{
+					return G->TRUE_;
+				}
 				// self.keys = self.keys & 960; // 960 is all view keys
 				self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
 				// return TRUE;
@@ -149,7 +152,6 @@ float frik_recognize_plat (Ent self, float flag)
 				// return TRUE;
 			}
 		}
-s436077:
 		return G->TRUE_;
 	}
 	// return FALSE;

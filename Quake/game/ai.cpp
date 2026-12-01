@@ -217,7 +217,10 @@ void t_movetarget ()
 			return;
 		}
 		// else if(other.delay)
-		if (!(E(G->other)->delay != 0.0f)) goto s87131;
+		if (!(E(G->other)->delay != 0.0f))
+		{
+			return;
+		}
 		// self.pausetime = time + other.delay;
 		game::self ().set (&qfields::pausetime, G->time + E(G->other)->delay);
 		// self.th_stand();
@@ -232,7 +235,6 @@ void t_movetarget ()
 	// return;
 	return;
 	// }
-s87131:
 }
 
 // ai.qc:141
@@ -649,7 +651,10 @@ void UpdateCharmerGoal (Ent self)
 		// traceline(self.origin,self.charmer.origin,TRUE,self);
 		bi::traceline (self->origin, E(self->charmer)->origin, G->TRUE_, self);
 		// if(trace_fraction == 1.0)
-		if (!(G->trace_fraction == 1.0f)) goto s87479;
+		if (!(G->trace_fraction == 1.0f))
+		{
+			return;
+		}
 		// setorigin(targ,self.charmer.origin);
 		bi::setorigin (Ent (targ), E(self->charmer)->origin);
 		// };
@@ -660,7 +665,6 @@ void UpdateCharmerGoal (Ent self)
 	// setorigin(targ,self.charmer.origin + (d*300));
 	bi::setorigin (Ent (targ), E(self->charmer)->origin + (d * 300.0f));
 	// };
-s87479:
 }
 
 // ai.qc:418
@@ -794,7 +798,10 @@ void SightSound (Ent self)
 	if (QCPP_SEQ(self->classname, qstr::monster_knight))
 	{
 		// if(self.skin == 0)
-		if (!(self->skin == 0.0f)) goto s87818;
+		if (!(self->skin == 0.0f))
+		{
+			return;
+		}
 		// sound(self, CHAN_VOICE, "knight/ksight.wav", 1, ATTN_NORM);
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::knight_ksight_wav, 1.0f, G->TRUE_);
 		// };
@@ -844,7 +851,10 @@ void SightSound (Ent self)
 	if (QCPP_SEQ(self->classname, qstr::monster_hell_knight))
 	{
 		// if(self.skin == 0)
-		if (!(self->skin == 0.0f)) goto s87818;
+		if (!(self->skin == 0.0f))
+		{
+			return;
+		}
 		// sound(self, CHAN_VOICE, "hknight/sight1.wav", 1, ATTN_NORM);
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::hknight_sight1_wav, 1.0f, G->TRUE_);
 		// };
@@ -900,21 +910,21 @@ void SightSound (Ent self)
 			// sound(self, CHAN_VOICE, "enforcer/sight1.wav", 1, ATTN_NORM);
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight1_wav, 1.0f, G->TRUE_);
 			// else if(rsnd == 2)
-			goto s87818;
+			return;
 		}
 		if (rsnd == 2.0f)
 		{
 			// sound(self, CHAN_VOICE, "enforcer/sight2.wav", 1, ATTN_NORM);
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight2_wav, 1.0f, G->TRUE_);
 			// else if(rsnd == 0)
-			goto s87818;
+			return;
 		}
 		if (rsnd == 0.0f)
 		{
 			// sound(self, CHAN_VOICE, "enforcer/sight3.wav", 1, ATTN_NORM);
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight3_wav, 1.0f, G->TRUE_);
 			// else
-			goto s87818;
+			return;
 		}
 		// sound(self, CHAN_VOICE, "enforcer/sight4.wav", 1, ATTN_NORM);
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight4_wav, 1.0f, G->TRUE_);
@@ -941,7 +951,10 @@ void SightSound (Ent self)
 	if (QCPP_SEQ(self->classname, qstr::monster_gremlin))
 	{
 		// if(self.stoleweapon == 0)
-		if (!(self->stoleweapon == 0.0f)) goto s87818;
+		if (!(self->stoleweapon == 0.0f))
+		{
+			return;
+		}
 		// sound(self, CHAN_VOICE, "grem/sight1.wav", 1, ATTN_NORM);
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::grem_sight1_wav, 1.0f, G->TRUE_);
 		// };
@@ -978,7 +991,6 @@ void SightSound (Ent self)
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::boss2_sight_wav, 1.0f, G->TRUE_);
 	}
 	// };
-s87818:
 }
 
 // ai.qc:565
@@ -2120,7 +2132,10 @@ void ai_run (float dist)
 		// axis = walkmove(self.angles_y, movedist);
 		axis = bi::walkmove (E(G->self)->angles.y, G->movedist);
 		// if(!axis)
-		if (QI(axis)) goto s88679;
+		if (QI(axis))
+		{
+			return;
+		}
 		// self.endtime = time + 3;
 		game::self ().set (&qfields::endtime, G->time + 3.0f);
 		// VR_AI_MoveToGoal (dist); // QVR: movetogoal, round the props in its way (vr_ai_props.qc)
@@ -2131,7 +2146,6 @@ void ai_run (float dist)
 	// VR_AI_MoveToGoal (dist); // QVR: movetogoal, round the props in its way (vr_ai_props.qc)
 	qc::VR_AI_MoveToGoal(game::self (), dist);
 	// };
-s88679:
 }
 } // namespace qc
 

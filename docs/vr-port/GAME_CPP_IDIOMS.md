@@ -134,7 +134,7 @@ file: old and new files link together, because the table, the decls headers and 
 | 6 | Typed calls: `QCPP_CALL` with OFS_PARM stores -> direct `qc::f (args)` where the callee is typed; untyped callees get typed signatures; thunks stay for the engine and dynamic calls | script (the generator already knows the signatures in the decls) | 2-3 days | low |
 | 7 | `self` as a parameter, bottom-up: a function whose callees all take `self` takes it too; the qc:: entry reads the global; `oself = self; self = e; ...; self = oself;` becomes a scoped swap (`SelfScope s (e);`) | call-graph script proposes, a human reviews | 1-2 weeks over the whole tree | medium: a callee that changes self |
 | 8 | Strings: `QSTR` -> named `Str` constants; prints through formatted C++ (Con_Printf/dprint helpers) instead of `sprintf`/`ftos` tempstrings | **done for the constants and the provable prints (qcidiom13)**: game_strs.py, game_prints.py | - | low: the hashes see string ids (the tempstring note below) |
-| 9 | Control flow: the 936 `goto`s and the `qcpp_case` chains to structured code and `switch`; `QCPP_STATE` -> `self.state (frame, fn)` | partly scripted; by hand per pattern | 1 week | low with hashes |
+| 9 | Control flow: the 936 `goto`s and the `qcpp_case` chains to structured code and `switch`; `QCPP_STATE` -> `self.state (frame, fn)` | **mostly done (qcidiom14)**: game_flow.py; left: 258 gotos, the OFS_RETURN temporaries | - | low with hashes |
 | 10 | **Done (qcprofile, 2026-12-01)** for the counts: no statement counts (`FnFrame (num)`, `QCPP_ENTERF(fn)`, no `QCPP_COUNT`, `instr_total`, `profile`, `vr_qcprofile`, `profile_qc`, `vr_qcexec_time`); a loop counts its iterations for the runaway check (`QCPP_LOOP()`, `frame.loop ()`: the same limit, never sooner); `thinkcost` became `thinkcount` (thinks run: the LOD census reports thinks a grunt a frame); profiling is Tracy zones (`QVR_TRACY_SCOPE` in the costly game functions, a named zone at each engine entry) and vr_profile. Left: the `qct::` thunks shrink when the engine calls typed functions | by hand | - | none: nothing decided by the counts, the state hashes unchanged |
 
 Step 2's state (qcidiom4, 2026-11-30): `Misc/quakevr/game_idiom.py <files>` does it (its docstring: the forms, the
@@ -357,6 +357,29 @@ qcidiom13 (2026-12-01), step 8, batches each proven by the 5 hashes identical to
    lines but the timing ones (`scratch/qcidiom13_condiff.py` in the posebake tree; crowd_ad prints two converted lines).
 Left for step 8: `bi::cvar_set (name, bi::ftos (x))` (447: a typed `cvar_set (Str, float)` the same way), the
 `bi::sprintf` prints (one call already), sprint/centerprint (statement calls in qc:: wrappers), the refused runs.
+
+qcidiom14 (2026-12-01), step 9's control flow, `Misc/quakevr/game_flow.py` (its docstring has the rules), batches each
+proven by the 5 hashes identical to the base, saveload 30/0, and a statement check (every file's plain statements in
+the same order before and after: `scratch/qcidiom14_stmtcheck.py` in the posebake tree):
+
+| Batch | What | Count |
+|---|---|---|
+| 1 | `--gotos`: jumps to structured code, per function to a fixed point | 678 of 936 gotos (`goto` 936 -> 258) in 165 files: 484 to a `return` (212 plain, 272 under an `if`), 48 `do { } while`, 6 switch dispatches (131 gotos), 3 `else` |
+| 2 | `--switch`: `if (x == 1.0f) ... else if (x == 2.0f) ...` chains of 3+ tests -> `switch (qcpp_case (x))` | 27 chains (193 tests; 19 the tail of a chain after other tests: `else { switch ... }`) in 19 files |
+| 3 | `--state`: `QCPP_STATE(f, G->next);` -> `Ent::state` (game_ent.h: the same entvars stores, `time + 0.1` in double, the think hook) | all 12,452: 4,094 `self.state (...)` (the first statement of a function whose `self` is the global's), 8,358 `game::self ().state (...)` (frame functions are taken by address, so step 7 gave them no `self`) |
+
+The rules that keep it exact: a goto replaced by a `return` copies the `return` its label reached (nothing ran between,
+so the value is the same); a region moved into a new block has no declaration at its level (a `SelfScope`'s restore
+would move) and no label reached from outside; a loop's `frame.loop ()` stays at its head (a switch dispatch's, one
+count a call for the backward jump, is dropped: the runaway check is never sooner); a chain's value is a plain read
+(the tests have no effects, so one read picks the same arm), its literals distinct whole numbers, no arm with a `break`
+(a loop's); a chain whose last `else` is QuakeC's `else if (<another test>)` is left (qvr_checks test_numbers reads the
+dispatch from that comment). game_frames.py, fgdgen.py and game_idiom.py read `self.state (` / `game::self ().state (`.
+Left: 258 gotos (`game_flow.py --gotos --dry --left Quake/game` lists them: labels at another depth, mostly QuakeC
+`&&`/`||` and `else if` chains jumping out of nested blocks, cu_impulse's nested dispatch (67), while loops whose exit
+is a jump out of a deeper block); else-if chains of 1-2 equality tests or mixed with ranges (dispatchers in the tests:
+left as they read); the OFS_RETURN temporaries (step 4 of the brief, not started: game_rettemp.py stays unrun until the
+agrunt blade path's reader is found).
 
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp

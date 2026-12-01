@@ -514,7 +514,10 @@ void VR_AxeStick_WoundRun (Ent e)
 	if (t0 && t1)
 	{
 		// if(time >= e.vr_stick_runs)
-		if (!(G->time >= E(e)->vr_stick_runs)) goto s249916;
+		if (!(G->time >= E(e)->vr_stick_runs))
+		{
+			return;
+		}
 		// e.vr_stick_runs = time + 0.25;
 		e.set (&qfields::vr_stick_runs, G->time + 0.25f);
 		// bladewound(e, h, e.vr_stick_at, e.vr_stick_dir, strength);
@@ -533,7 +536,6 @@ void VR_AxeStick_WoundRun (Ent e)
 		bi::bladewound (e, G->world, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	}
 	// };
-s249916:
 }
 
 // vr_axestick.qc:249

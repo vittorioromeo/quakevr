@@ -1492,7 +1492,10 @@ void VR_AT_Frame ()
 				// if(vr_at_n >= 12)
 			}
 		}
-		if (!(G->vr_at_n >= 12.0f)) goto s311995;
+		if (!(G->vr_at_n >= 12.0f))
+		{
+			return;
+		}
 		// localcmd("vr_test_handcontact 1 1\n+grabmain\n");
 		bi::localcmd (qstr::vr_test_handcontact_1_1_nl);
 		// VR_AT_To(11);
@@ -1677,7 +1680,10 @@ void VR_AT_Frame ()
 		}
 		// if(VR_EH_Blow(vr_at_wid, 5, 0, FALSE, time - vr_et_t0))
 		t9 = qc::VR_EH_Blow(G->vr_at_wid, 5.0f, 0.0f, G->cVR_OffHand, G->time - G->vr_et_t0) != 0.0f;
-		if (!QI(t9)) goto s311995;
+		if (!QI(t9))
+		{
+			return;
+		}
 		// vr_at_w = VR_EH_Blade();
 		G->vr_at_w = qc::VR_EH_Blade(game::self ());
 		// string what = vr_at_wid == WID_SHOTGUN ? "the shotgun" : "the super shotgun";
@@ -1737,7 +1743,7 @@ void VR_AT_Frame ()
 			// VR_AT_To(29);
 			qc::VR_AT_To(29.0f);
 			// else
-			goto s311995;
+			return;
 		}
 		// VR_AT_To(21);
 		qc::VR_AT_To(21.0f);
@@ -1876,7 +1882,7 @@ void VR_AT_Frame ()
 			// VR_AT_To(25);
 			qc::VR_AT_To(25.0f);
 			// else
-			goto s311995;
+			return;
 		}
 		// VR_AT_To(26);
 		qc::VR_AT_To(26.0f);
@@ -1957,7 +1963,10 @@ void VR_AT_Frame ()
 			}
 			bi::loadportof (G->vr_at_w, ternary_77534);
 		}
-		if (!(t9 && F(OFS_RETURN))) goto s311995;
+		if (!(t9 && F(OFS_RETURN)))
+		{
+			return;
+		}
 		// vector to = vr_at_w.loadportpos + (VRGetEntHandPos(p, cVR_OffHand) - VR_Reload_RoundRef(rd));
 		v4 = E(G->vr_at_w)->loadportpos;
 		v10 = (E(p)->handpos * 0.0f) + (E(p)->offhandpos * 1.0f);
@@ -2033,7 +2042,7 @@ void VR_AT_Frame ()
 			// VR_AT_To(20);
 			qc::VR_AT_To(20.0f);
 			// else
-			goto s311995;
+			return;
 		}
 		// VR_AT_To(30);
 		qc::VR_AT_To(30.0f);
@@ -2103,7 +2112,6 @@ void VR_AT_Frame ()
 		qc::VR_AT_Finish();
 	}
 	// };
-s311995:
 }
 
 // vr_attach_test.qc:690
@@ -2439,7 +2447,7 @@ void VR_AT_FlatFrame ()
 			// VR_AT_To(16);
 			qc::VR_AT_To(16.0f);
 			// else
-			goto s312439;
+			return;
 		}
 		// VR_AT_To(18);
 		qc::VR_AT_To(18.0f);
@@ -2590,7 +2598,7 @@ void VR_AT_FlatFrame ()
 			// VR_AT_To(10);
 			qc::VR_AT_To(10.0f);
 			// else
-			goto s312439;
+			return;
 		}
 		// VR_AT_To(99);
 		qc::VR_AT_To(99.0f);
@@ -2604,7 +2612,6 @@ void VR_AT_FlatFrame ()
 		qc::VR_AT_Finish();
 	}
 	// };
-s312439:
 }
 
 // vr_attach_test.qc:885
@@ -4827,7 +4834,10 @@ void VR_AER_Frame ()
 		// VR_AER_FrameSeen(VRGetWeaponFrame(h));
 		qc::VR_AER_FrameSeen((E(G->self)->weaponframe * (h != G->cVR_OffHand)) + (E(G->self)->weaponframe2 * (h == G->cVR_OffHand)));
 		// if(u >= VR_AER_FOR + 0.5)
-		if (!(u >= 2.04999995f)) goto s315136;
+		if (!(u >= 2.04999995f))
+		{
+			QCPP_LEAVE(); return;
+		}
 		// vr_aer_shots = vr_wfired_shots - vr_aer_n0;
 		G->vr_aer_shots = G->vr_wfired_shots - G->vr_aer_n0;
 		// vr_aer_frames = vr_aer_fc;
@@ -4945,9 +4955,12 @@ void VR_AER_Frame ()
 			// VR_AT_To(21);
 			qc::VR_AT_To(21.0f);
 			// else if(u > 1.8)
-			goto s315136;
+			QCPP_LEAVE(); return;
 		}
-		if (!(u > 1.79999995f)) goto s315136;
+		if (!(u > 1.79999995f))
+		{
+			QCPP_LEAVE(); return;
+		}
 		// VR_Test_Check(FALSE, sprintf("%s: the stuck gun fired (its frame %g)", what, vr_at_w.frame));
 		bi::sprintf (qstr::s_the_stuck_gun_fired_its, what, E(G->vr_at_w)->frame);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
@@ -4964,7 +4977,10 @@ void VR_AER_Frame ()
 		// VR_AER_FrameSeen(vr_at_w.frame);
 		qc::VR_AER_FrameSeen(E(G->vr_at_w)->frame);
 		// if(vr_at_w.frame == 0 || u > 1.2)
-		if (!((E(G->vr_at_w)->frame == 0.0f) || (u > 1.20000005f))) goto s315136;
+		if (!((E(G->vr_at_w)->frame == 0.0f) || (u > 1.20000005f)))
+		{
+			QCPP_LEAVE(); return;
+		}
 		// float more = vr_wfired_shots - vr_aer_n0;
 		more = G->vr_wfired_shots - G->vr_aer_n0;
 		// float wid2 = VR_AER_Wid(vr_atg_i);
@@ -5025,7 +5041,10 @@ void VR_AER_Frame ()
 		// VR_AER_FrameSeen(vr_at_w.frame);
 		qc::VR_AER_FrameSeen(E(G->vr_at_w)->frame);
 		// if(u >= VR_AER_FOR + 0.5)
-		if (!(u >= 2.04999995f)) goto s315136;
+		if (!(u >= 2.04999995f))
+		{
+			QCPP_LEAVE(); return;
+		}
 		// float shots = vr_wfired_shots - vr_aer_n0;
 		shots = G->vr_wfired_shots - G->vr_aer_n0;
 		// float fromProp = vr_wfired_propshots - vr_aer_p0;
@@ -5164,7 +5183,6 @@ void VR_AER_Frame ()
 		qc::VR_AT_Finish();
 	}
 	// };
-s315136:
 	QCPP_LEAVE(); return;
 }
 } // namespace qc

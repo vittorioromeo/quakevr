@@ -428,7 +428,10 @@ void ad_BogLordCheckAttack ()
 				// self.ad_attack_state = ad_AS_MELEE; if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight
 				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
-				if (!QI(t0)) goto s479131;
+				if (!QI(t0))
+				{
+					return;
+				}
 				QCALLD(E(G->self)->ad_th_melee);
 				// return;
 				return;
@@ -436,7 +439,6 @@ void ad_BogLordCheckAttack ()
 			// else self.ad_attack_state = ad_AS_MISSILE;
 			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// return;
-s479131:
 			return;
 		}
 		// if (ad_ai_checkmelee(ad_MONAI_BOGLORDMELEE,ad_MONAI_MELEEZTALL)) {
@@ -516,7 +518,10 @@ s479131:
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
-		if (!QI(t0)) goto s479206;
+		if (!QI(t0))
+		{
+			return;
+		}
 		QCALLD(E(G->self)->ad_th_melee);
 		// };
 		return;
@@ -524,7 +529,6 @@ s479131:
 	// else self.ad_attack_state = ad_AS_MISSILE;
 	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
-s479206:
 }
 
 // ad/ad_ai_checkattack.qc:270
@@ -544,7 +548,10 @@ void ad_SeekerCheckAttack ()
 			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 			t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
-			if (!QI(t0)) goto s479228;
+			if (!QI(t0))
+			{
+				return;
+			}
 			QCALLD(E(G->self)->ad_th_melee);
 			// return;
 			return;
@@ -554,7 +561,6 @@ void ad_SeekerCheckAttack ()
 		// ad_SUB_AttackFinished (1 + random());
 		qc::ad_SUB_AttackFinished(game::self (), 1.0f + qbi::random());
 		// return;
-s479228:
 		return;
 	}
 	// if (!ad_enemy_vis) return;
@@ -1114,7 +1120,10 @@ void ad_DefenderCheckAttack ()
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
-		if (!QI(t0)) goto s479667;
+		if (!QI(t0))
+		{
+			return;
+		}
 		QCALLD(E(G->self)->ad_th_melee);
 		// };
 		return;
@@ -1125,7 +1134,6 @@ void ad_DefenderCheckAttack ()
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(game::self (), 1.0f + t0);
 	// };
-s479667:
 }
 
 // ad/ad_ai_checkattack.qc:628
@@ -1387,11 +1395,14 @@ void ad_FreddieCheckAttack (Ent self)
 			// ad_SUB_AttackFinished (1 + random());
 			qc::ad_SUB_AttackFinished(self, 1.0f + qbi::random());
 			// else {
-			goto s479897;
+			return;
 		}
 		// if (random() < 0.2) {
 		t0 = qbi::random() < 0.200000003f;
-		if (!QI(t0)) goto s479897;
+		if (!QI(t0))
+		{
+			return;
+		}
 		// self.ad_attack_timer = ad_FALSE;
 		self.set (&qfields::ad_attack_timer, 0.0f);
 		// self.ad_attack_state = ad_AS_MISSILE;
@@ -1410,7 +1421,6 @@ void ad_FreddieCheckAttack (Ent self)
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(self, 1.0f + t0);
 	// };
-s479897:
 }
 
 // ad/ad_ai_checkattack.qc:802
@@ -1522,7 +1532,10 @@ void ad_WizardCheckAttack ()
 	if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT)
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s479991;
+		if (!(E(G->self)->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		// self.ad_attack_state = ad_AS_STRAIGHT;
 		game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 		// };
@@ -1537,7 +1550,6 @@ void ad_WizardCheckAttack ()
 		QCALLD(E(G->self)->ad_th_slide);
 	}
 	// };
-s479991:
 }
 
 // ad/ad_ai_checkattack.qc:870
@@ -1672,7 +1684,7 @@ void ad_LostCheckAttack ()
 			// self.ad_attack_state = ad_AS_MISSILE;
 			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else self.ad_attack_state = ad_AS_SLIDING;
-			goto s480114;
+			return;
 		}
 		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// };
@@ -1681,7 +1693,6 @@ void ad_LostCheckAttack ()
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s480114:
 }
 
 // ad/ad_ai_checkattack.qc:964
@@ -1784,7 +1795,10 @@ void ad_JimCheckAttack (Ent self)
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_)) goto s480204;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
 		return;
@@ -1792,7 +1806,6 @@ void ad_JimCheckAttack (Ent self)
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s480204:
 }
 
 // ad/ad_ai_checkattack.qc:1020
@@ -1890,7 +1903,10 @@ void ad_SweeperCheckAttack (Ent self)
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_)) goto s480303;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
 		return;
@@ -1898,7 +1914,6 @@ void ad_SweeperCheckAttack (Ent self)
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s480303:
 }
 
 // ad/ad_ai_checkattack.qc:1085
@@ -2088,7 +2103,10 @@ void ad_CenturionCheckAttack (Ent self)
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_)) goto s480464;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
 		return;
@@ -2096,7 +2114,6 @@ void ad_CenturionCheckAttack (Ent self)
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s480464:
 }
 
 // ad/ad_ai_checkattack.qc:1206
@@ -2199,7 +2216,10 @@ void ad_GargoyleCheckAttack (Ent self)
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_)) goto s480554;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
 		return;
@@ -2207,7 +2227,6 @@ void ad_GargoyleCheckAttack (Ent self)
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s480554:
 }
 
 // ad/ad_ai_checkattack.qc:1262
@@ -2310,7 +2329,10 @@ void ad_GauntCheckAttack (Ent self)
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_)) goto s480644;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
 		return;
@@ -2318,7 +2340,6 @@ void ad_GauntCheckAttack (Ent self)
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s480644:
 }
 
 // ad/ad_ai_checkattack.qc:1318
@@ -2373,7 +2394,10 @@ void ad_EelCheckAttack (Ent self)
 	if ((G->ad_enemy_range >= G->VR_ATT_DAGGER_) || (!G->ad_enemy_vis))
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_)) goto s480688;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
 		return;
@@ -2381,7 +2405,6 @@ void ad_EelCheckAttack (Ent self)
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s480688:
 }
 
 // ad/ad_ai_checkattack.qc:1360
@@ -2470,7 +2493,10 @@ void ad_WraithCheckAttack (Ent self)
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_)) goto s480766;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
 		return;
@@ -2478,7 +2504,6 @@ void ad_WraithCheckAttack (Ent self)
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s480766:
 }
 
 // ad/ad_ai_checkattack.qc:1421
@@ -2568,7 +2593,10 @@ void ad_MinotaurCheckAttack ()
 		{
 			t1 = qbi::random() < 0.100000001f;
 		}
-		if (!(t0 || t1)) goto s480944;
+		if (!(t0 || t1))
+		{
+			return;
+		}
 		// if (ad_visblocked(self.enemy)) return;
 		t0 = qc::ad_visblocked(game::self (), Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f;
 		if (QI(t0))
@@ -2587,7 +2615,10 @@ void ad_MinotaurCheckAttack ()
 	if (!QI(G->ad_enemy_vis))
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT)
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s480944;
+		if (!(E(G->self)->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		// self.ad_attack_state = ad_AS_STRAIGHT;
 		game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 		// };
@@ -2664,10 +2695,13 @@ void ad_MinotaurCheckAttack ()
 			// self.ad_attack_state = ad_AS_STRAIGHT;
 			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// else {
-			goto s480944;
+			return;
 		}
 		// if (self.ad_attack_sidedeny < time)
-		if (!(E(G->self)->ad_attack_sidedeny < G->time)) goto s480944;
+		if (!(E(G->self)->ad_attack_sidedeny < G->time))
+		{
+			return;
+		}
 		// self.ad_attack_state = ad_AS_SIDESTEP;
 		game::self ().set (&qfields::ad_attack_state, G->AID_PLASMA_);
 		// };
@@ -2685,7 +2719,6 @@ void ad_MinotaurCheckAttack ()
 	// self.ad_attack_state = ad_AS_MISSILE;
 	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
-s480944:
 }
 
 // ad/ad_ai_checkattack.qc:1535
@@ -2768,7 +2801,10 @@ void ad_DroleCheckAttack (Ent self)
 		{
 			t1 = qbi::random() < 0.300000012f;
 		}
-		if (!(t0 && t1)) goto s481071;
+		if (!(t0 && t1))
+		{
+			return;
+		}
 		// if (ad_visblocked(self.enemy)) return;
 		t0 = qc::ad_visblocked(self, self->enemy) != 0.0f;
 		if (QI(t0))
@@ -2787,7 +2823,10 @@ void ad_DroleCheckAttack (Ent self)
 	if (!QI(G->ad_enemy_vis))
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT)
-		if (!(self->ad_attack_state != G->TRUE_)) goto s481071;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		// self.ad_attack_state = ad_AS_STRAIGHT;
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
@@ -2813,10 +2852,13 @@ void ad_DroleCheckAttack (Ent self)
 			// self.ad_attack_state = ad_AS_STRAIGHT;
 			self.set (&qfields::ad_attack_state, G->TRUE_);
 			// else {
-			goto s481071;
+			return;
 		}
 		// if (self.ad_attack_sidedeny < time)
-		if (!(self->ad_attack_sidedeny < G->time)) goto s481071;
+		if (!(self->ad_attack_sidedeny < G->time))
+		{
+			return;
+		}
 		// self.ad_attack_state = ad_AS_SIDESTEP;
 		self.set (&qfields::ad_attack_state, G->AID_PLASMA_);
 		// };
@@ -2834,7 +2876,6 @@ void ad_DroleCheckAttack (Ent self)
 	// self.ad_attack_state = ad_AS_MISSILE;
 	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
-s481071:
 }
 
 // ad/ad_ai_checkattack.qc:1628
@@ -3003,7 +3044,10 @@ void ad_DSergeantCheckAttack ()
 		{
 			t1 = QI(E(G->self)->ad_attack_timer < G->time);
 		}
-		if (!(t0 && QF(t1))) goto s481228;
+		if (!(t0 && QF(t1)))
+		{
+			return;
+		}
 		// if (self.ad_attack_finished < time) ad_SUB_AttackFinished (random());
 		if (E(G->self)->ad_attack_finished < G->time)
 		{
@@ -3023,7 +3067,6 @@ void ad_DSergeantCheckAttack ()
 	// self.ad_attack_state = ad_AS_MISSILE;
 	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
-s481228:
 }
 
 // ad/ad_ai_checkattack.qc:1740
@@ -3541,7 +3584,7 @@ void ad_DCrossCheckAttack ()
 			// self.ad_th_slide ();
 			QCALLD(E(G->self)->ad_th_slide);
 			// else {
-			goto s481791;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MISSILE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -3553,7 +3596,6 @@ void ad_DCrossCheckAttack ()
 	// else self.ad_attack_state = ad_AS_STRAIGHT;
 	game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 	// };
-s481791:
 }
 
 // ad/ad_ai_checkattack.qc:2121
@@ -3874,7 +3916,10 @@ void ad_ScorpionCheckAttack ()
 			return;
 		}
 		// if (self.jump_flag < time) {
-		if (!(E(G->self)->jump_flag < G->time)) goto s482121;
+		if (!(E(G->self)->jump_flag < G->time))
+		{
+			return;
+		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 		F(OFS_RETURN) = qc::ad_range_distance(game::self (), Ent (QI(E(G->self)->enemy.bits ())), G->TRUE_);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
@@ -3927,7 +3972,6 @@ void ad_ScorpionCheckAttack ()
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// };
-s482121:
 }
 
 // ad/ad_ai_checkattack.qc:2339
@@ -4081,21 +4125,27 @@ void ad_SpiderCheckAttack ()
 			// self.ad_attack_state = ad_AS_MISSILE;
 			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (ad_enemy_range == ad_RANGE_MID) {
-			goto s482338;
+			return;
 		}
 		if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
 			// if (self.ad_attack_state != ad_AS_STRAIGHT) {
-			if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s482338;
+			if (!(E(G->self)->ad_attack_state != G->TRUE_))
+			{
+				return;
+			}
 			// self.ad_attack_state = ad_AS_STRAIGHT;
 			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// self.ad_th_run ();
 			QCALLD(E(G->self)->ad_th_run);
 			// else {
-			goto s482338;
+			return;
 		}
 		// if (self.ad_attack_state != ad_AS_SLIDING) {
-		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_)) goto s482338;
+		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_))
+		{
+			return;
+		}
 		// self.ad_attack_state = ad_AS_SLIDING;
 		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// self.ad_th_slide ();
@@ -4148,7 +4198,6 @@ void ad_SpiderCheckAttack ()
 		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
-s482338:
 }
 
 // ad/ad_ai_checkattack.qc:2460
@@ -4279,21 +4328,27 @@ void ad_ElfCheckAttack ()
 			// self.ad_attack_state = ad_AS_MISSILE;
 			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (ad_enemy_range == ad_RANGE_MID) {
-			goto s482523;
+			return;
 		}
 		if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
 			// if (self.ad_attack_state != ad_AS_STRAIGHT) {
-			if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s482523;
+			if (!(E(G->self)->ad_attack_state != G->TRUE_))
+			{
+				return;
+			}
 			// self.ad_attack_state = ad_AS_STRAIGHT;
 			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// self.ad_th_run ();
 			QCALLD(E(G->self)->ad_th_run);
 			// else {
-			goto s482523;
+			return;
 		}
 		// if (self.ad_attack_state != ad_AS_SLIDING) {
-		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_)) goto s482523;
+		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_))
+		{
+			return;
+		}
 		// self.ad_attack_state = ad_AS_SLIDING;
 		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// self.ad_th_slide ();
@@ -4346,7 +4401,6 @@ void ad_ElfCheckAttack ()
 		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
-s482523:
 }
 
 // ad/ad_ai_checkattack.qc:2568
@@ -4425,21 +4479,27 @@ void ad_VorelingCheckAttack ()
 			// self.ad_attack_state = ad_AS_MISSILE;
 			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (ad_enemy_range == ad_RANGE_MID) {
-			goto s482661;
+			return;
 		}
 		if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
 			// if (self.ad_attack_state != ad_AS_STRAIGHT) {
-			if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s482661;
+			if (!(E(G->self)->ad_attack_state != G->TRUE_))
+			{
+				return;
+			}
 			// self.ad_attack_state = ad_AS_STRAIGHT;
 			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// self.ad_th_run ();
 			QCALLD(E(G->self)->ad_th_run);
 			// else {
-			goto s482661;
+			return;
 		}
 		// if (self.ad_attack_state != ad_AS_SLIDING) {
-		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_)) goto s482661;
+		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_))
+		{
+			return;
+		}
 		// self.ad_attack_state = ad_AS_SLIDING;
 		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// self.ad_th_slide ();
@@ -4492,7 +4552,6 @@ void ad_VorelingCheckAttack ()
 		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
-s482661:
 }
 
 // ad/ad_ai_checkattack.qc:2646
@@ -4571,21 +4630,27 @@ void ad_SwamplingCheckAttack ()
 			// self.ad_attack_state = ad_AS_MISSILE;
 			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (ad_enemy_range == ad_RANGE_MID) {
-			goto s482799;
+			return;
 		}
 		if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
 			// if (self.ad_attack_state != ad_AS_STRAIGHT) {
-			if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s482799;
+			if (!(E(G->self)->ad_attack_state != G->TRUE_))
+			{
+				return;
+			}
 			// self.ad_attack_state = ad_AS_STRAIGHT;
 			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// self.ad_th_run ();
 			QCALLD(E(G->self)->ad_th_run);
 			// else {
-			goto s482799;
+			return;
 		}
 		// if (self.ad_attack_state != ad_AS_SLIDING) {
-		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_)) goto s482799;
+		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_))
+		{
+			return;
+		}
 		// self.ad_attack_state = ad_AS_SLIDING;
 		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// self.ad_th_slide ();
@@ -4638,7 +4703,6 @@ void ad_SwamplingCheckAttack ()
 		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
-s482799:
 }
 } // namespace qc
 

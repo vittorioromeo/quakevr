@@ -462,17 +462,18 @@ void cu_dev_impulse (float cu_i)
 	// cu_t = world;
 	cu_t = G->world.ofs ();
 	// cu_t = find(cu_t, classname, "tg_imp");
-s794549:
-	frame.loop ();
-	cu_t = bi::find (Ent (cu_t), fld::classname, qstr::tg_imp).ofs ();
-	// if (cu_t.impulse == cu_i)
-	if (E(cu_t)->impulse == cu_i)
+	do
 	{
-		// cu_SUB_CallAsSelf(cu_t.owner.use, cu_t.owner);
-		qc::cu_SUB_CallAsSelf(game::Fn (QI(E(E(cu_t)->owner)->use.bits ())), E(cu_t)->owner);
-	}
-	// } while ( cu_t != world );
-	if (cu_t != G->world.ofs ()) goto s794549;
+		frame.loop ();
+		cu_t = bi::find (Ent (cu_t), fld::classname, qstr::tg_imp).ofs ();
+		// if (cu_t.impulse == cu_i)
+		if (E(cu_t)->impulse == cu_i)
+		{
+			// cu_SUB_CallAsSelf(cu_t.owner.use, cu_t.owner);
+			qc::cu_SUB_CallAsSelf(game::Fn (QI(E(E(cu_t)->owner)->use.bits ())), E(cu_t)->owner);
+		}
+		// } while ( cu_t != world );
+	} while (cu_t != G->world.ofs ());
 	// }
 }
 
@@ -487,29 +488,30 @@ void cu_dev_impulse_list ()
 	// cu_t = world;
 	cu_t = G->world.ofs ();
 	// cu_t = find(cu_t, classname, "tg_imp");
-s794567:
-	frame.loop ();
-	cu_t = bi::find (Ent (cu_t), fld::classname, qstr::tg_imp).ofs ();
-	// if (cu_t)
-	if (cu_t)
+	do
 	{
-		// cu_bprint4("  ", ftos(cu_t.impulse), ": ", cu_t.owner.classname);
-		qc::cu_bprint4(qstr::space_space, game::Str (QI(bi::ftos (E(cu_t)->impulse).bits ())), qstr::colon_space, game::Str (QI(E(E(cu_t)->owner)->classname.bits ())));
-		// if (cu_t.owner.targetname != cu_string_null)
-		if (QI(QCPP_SNE(E(E(cu_t)->owner)->targetname, G->cu_string_null)))
+		frame.loop ();
+		cu_t = bi::find (Ent (cu_t), fld::classname, qstr::tg_imp).ofs ();
+		// if (cu_t)
+		if (cu_t)
 		{
-			// cu_bprint3(", tname: ", cu_t.owner.targetname, "\n");
-			qc::cu_bprint3(qstr::tname, game::Str (QI(E(E(cu_t)->owner)->targetname.bits ())), qstr::nl);
-			// else
-			// bprint("\n");
+			// cu_bprint4("  ", ftos(cu_t.impulse), ": ", cu_t.owner.classname);
+			qc::cu_bprint4(qstr::space_space, game::Str (QI(bi::ftos (E(cu_t)->impulse).bits ())), qstr::colon_space, game::Str (QI(E(E(cu_t)->owner)->classname.bits ())));
+			// if (cu_t.owner.targetname != cu_string_null)
+			if (QI(QCPP_SNE(E(E(cu_t)->owner)->targetname, G->cu_string_null)))
+			{
+				// cu_bprint3(", tname: ", cu_t.owner.targetname, "\n");
+				qc::cu_bprint3(qstr::tname, game::Str (QI(E(E(cu_t)->owner)->targetname.bits ())), qstr::nl);
+				// else
+				// bprint("\n");
+			}
+			else
+			{
+				bi::bprint (qstr::nl);
+				// } while ( cu_t != world );
+			}
 		}
-		else
-		{
-			bi::bprint (qstr::nl);
-			// } while ( cu_t != world );
-		}
-	}
-	if (cu_t != G->world.ofs ()) goto s794567;
+	} while (cu_t != G->world.ofs ());
 	// bprint("end of list.\n");
 	bi::bprint (qstr::end_of_list_nl);
 	// }
@@ -537,18 +539,19 @@ void cu_dev_enemychain (Ent self)
 		// cu_e = trace_ent;
 		cu_e = G->trace_ent.ofs ();
 		// cu_bprint5(ftos(cu_i),": ",cu_e.classname," at ~ ",vtos((cu_e.absmin + cu_e.absmax)* 0.5));
-s794615:
-		frame.loop ();
-		t0 = bi::ftos (cu_i).bits ();
-		qc::cu_bprint5(game::Str (QI(t0)), qstr::colon_space, E(cu_e)->classname, qstr::at, game::Str (QI(bi::vtos ((E(cu_e)->absmin + E(cu_e)->absmax) * 0.5f).bits ())));
-		// bprint("\n");
-		bi::bprint (qstr::nl);
-		// cu_e = cu_e.enemy;
-		cu_e = E(cu_e)->enemy.ofs ();
-		// cu_i += 1;
-		cu_i = cu_i + 1.0f;
-		// while (cu_e != trace_ent);
-		if (cu_e != G->trace_ent.ofs ()) goto s794615;
+		do
+		{
+			frame.loop ();
+			t0 = bi::ftos (cu_i).bits ();
+			qc::cu_bprint5(game::Str (QI(t0)), qstr::colon_space, E(cu_e)->classname, qstr::at, game::Str (QI(bi::vtos ((E(cu_e)->absmin + E(cu_e)->absmax) * 0.5f).bits ())));
+			// bprint("\n");
+			bi::bprint (qstr::nl);
+			// cu_e = cu_e.enemy;
+			cu_e = E(cu_e)->enemy.ofs ();
+			// cu_i += 1;
+			cu_i = cu_i + 1.0f;
+			// while (cu_e != trace_ent);
+		} while (cu_e != G->trace_ent.ofs ());
 	}
 	// }
 }
@@ -565,49 +568,50 @@ void cu_dev_remaining_monsters ()
 	// bprint("Remaining monsters and spawners:\n");
 	bi::bprint (qstr::remaining_monsters_and_spawners_nl);
 	// cu_mon = nextent(cu_mon);
-s794639:
-	frame.loop ();
-	cu_mon = bi::nextent (Ent (cu_mon)).ofs ();
-	// if (cu_mon.flags & cu_FL_MONSTER)
-	if ((float)((int)E(cu_mon)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	do
 	{
-		// if (cu_mon.health <= 0 || cu_mon.deadflag ||
-		t1 = E(cu_mon)->deadflag;
-		t0 = (E(cu_mon)->health <= 0.0f) || t1;
-		if (!QI(t0))
+		frame.loop ();
+		cu_mon = bi::nextent (Ent (cu_mon)).ofs ();
+		// if (cu_mon.flags & cu_FL_MONSTER)
+		if ((float)((int)E(cu_mon)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
-			// (cu_mon.cu_type == "zombie" && cu_mon.cu_customflags & cu_CFL_RETURNED)) // no returned zombies on nightmare
-			t1 = QCPP_SEQ(E(cu_mon)->cu_type, qstr::zombie) && (float)((int)E(cu_mon)->cu_customflags & (int)G->TRUE_);
+			// if (cu_mon.health <= 0 || cu_mon.deadflag ||
+			t1 = E(cu_mon)->deadflag;
+			t0 = (E(cu_mon)->health <= 0.0f) || t1;
+			if (!QI(t0))
+			{
+				// (cu_mon.cu_type == "zombie" && cu_mon.cu_customflags & cu_CFL_RETURNED)) // no returned zombies on nightmare
+				t1 = QCPP_SEQ(E(cu_mon)->cu_type, qstr::zombie) && (float)((int)E(cu_mon)->cu_customflags & (int)G->TRUE_);
+			}
+			if (t0 || t1)
+			{
+				// continue;
+				// cu_bprint4(cu_mon.classname, " at ", vtos(cu_mon.origin), "\n");
+			}
+			else
+			{
+				qc::cu_bprint4(E(cu_mon)->classname, qstr::at_2, game::Str (QI(bi::vtos (E(cu_mon)->origin).bits ())), qstr::nl);
+				// else if (cu_mon.cu_customflags & cu_CFL_SPAWNER)
+			}
 		}
-		if (t0 || t1)
+		else if ((float)((int)E(cu_mon)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 		{
-			// continue;
-			// cu_bprint4(cu_mon.classname, " at ", vtos(cu_mon.origin), "\n");
+			// if (cu_mon.count <= 0) continue;
+			if (E(cu_mon)->count <= 0.0f)
+			{
+				// cu_bprint4(cu_mon.classname, " at ", vtos(cu_mon.origin), " (spawner: ");
+			}
+			else
+			{
+				qc::cu_bprint4(E(cu_mon)->classname, qstr::at_2, game::Str (QI(bi::vtos (E(cu_mon)->origin).bits ())), qstr::spawner);
+				// cu_bprint_int(cu_mon.count);
+				qc::cu_bprint_int(E(cu_mon)->count);
+				// cu_bprint3(" remaining, named '", cu_mon.targetname ,"')\n");
+				qc::cu_bprint3(qstr::remaining_named, E(cu_mon)->targetname, qstr::nl_5);
+				// } while (cu_mon != world);
+			}
 		}
-		else
-		{
-			qc::cu_bprint4(E(cu_mon)->classname, qstr::at_2, game::Str (QI(bi::vtos (E(cu_mon)->origin).bits ())), qstr::nl);
-			// else if (cu_mon.cu_customflags & cu_CFL_SPAWNER)
-		}
-	}
-	else if ((float)((int)E(cu_mon)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
-	{
-		// if (cu_mon.count <= 0) continue;
-		if (E(cu_mon)->count <= 0.0f)
-		{
-			// cu_bprint4(cu_mon.classname, " at ", vtos(cu_mon.origin), " (spawner: ");
-		}
-		else
-		{
-			qc::cu_bprint4(E(cu_mon)->classname, qstr::at_2, game::Str (QI(bi::vtos (E(cu_mon)->origin).bits ())), qstr::spawner);
-			// cu_bprint_int(cu_mon.count);
-			qc::cu_bprint_int(E(cu_mon)->count);
-			// cu_bprint3(" remaining, named '", cu_mon.targetname ,"')\n");
-			qc::cu_bprint3(qstr::remaining_named, E(cu_mon)->targetname, qstr::nl_5);
-			// } while (cu_mon != world);
-		}
-	}
-	if (cu_mon != G->world.ofs ()) goto s794639;
+	} while (cu_mon != G->world.ofs ());
 	// bprint("end of list.\n----------\n");
 	bi::bprint (qstr::end_of_list_nl_nl);
 	// }

@@ -591,44 +591,45 @@ float VR_AGGT_Next ()
 	// VR_AGGT_GroupEnd();
 	qc::VR_AGGT_GroupEnd();
 	// vr_aggt_state = vr_aggt_state + 1;
-s730386:
-	frame.loop ();
-	G->vr_aggt_state = G->vr_aggt_state + 1.0f;
-	// if(vr_aggt_state > 3)
-	if (G->vr_aggt_state > 3.0f)
+	do
 	{
-		// vr_aggt_state = 0;
-		G->vr_aggt_state = 0.0f;
-		// vr_aggt_case = vr_aggt_case + 1;
-		G->vr_aggt_case = G->vr_aggt_case + 1.0f;
-	}
-	// if(vr_aggt_case >= VR_AGGT_CASES)
-	if (G->vr_aggt_case >= G->FL_CLIENT_)
-	{
-		// vr_aggt_case = 0;
-		G->vr_aggt_case = 0.0f;
-		// vr_aggt_bt = vr_aggt_bt + 1;
-		G->vr_aggt_bt = G->vr_aggt_bt + 1.0f;
-		// cvar_set("vr_timescale", vr_aggt_bt ? "0.3" : ftos(vr_aggt_keepscale));
-		if (G->vr_aggt_bt != 0.0f)
+		frame.loop ();
+		G->vr_aggt_state = G->vr_aggt_state + 1.0f;
+		// if(vr_aggt_state > 3)
+		if (G->vr_aggt_state > 3.0f)
 		{
-			ternary = qstr::n0_3.id ();
+			// vr_aggt_state = 0;
+			G->vr_aggt_state = 0.0f;
+			// vr_aggt_case = vr_aggt_case + 1;
+			G->vr_aggt_case = G->vr_aggt_case + 1.0f;
 		}
-		else
+		// if(vr_aggt_case >= VR_AGGT_CASES)
+		if (G->vr_aggt_case >= G->FL_CLIENT_)
 		{
-			ternary = bi::ftos (G->vr_aggt_keepscale).id ();
+			// vr_aggt_case = 0;
+			G->vr_aggt_case = 0.0f;
+			// vr_aggt_bt = vr_aggt_bt + 1;
+			G->vr_aggt_bt = G->vr_aggt_bt + 1.0f;
+			// cvar_set("vr_timescale", vr_aggt_bt ? "0.3" : ftos(vr_aggt_keepscale));
+			if (G->vr_aggt_bt != 0.0f)
+			{
+				ternary = qstr::n0_3.id ();
+			}
+			else
+			{
+				ternary = bi::ftos (G->vr_aggt_keepscale).id ();
+			}
+			bi::cvar_set (qstr::vr_timescale, Str (ternary));
 		}
-		bi::cvar_set (qstr::vr_timescale, Str (ternary));
-	}
-	// if(vr_aggt_bt > 1)
-	if (G->vr_aggt_bt > 1.0f)
-	{
-		// return FALSE;
-		return 0.0f;
-	}
-	// if(VR_AGGT_Wanted())
-	t0 = qc::VR_AGGT_Wanted() != 0.0f;
-	if (!t0) goto s730386;
+		// if(vr_aggt_bt > 1)
+		if (G->vr_aggt_bt > 1.0f)
+		{
+			// return FALSE;
+			return 0.0f;
+		}
+		// if(VR_AGGT_Wanted())
+		t0 = qc::VR_AGGT_Wanted() != 0.0f;
+	} while (!t0);
 	// return TRUE;
 	return G->TRUE_;
 }

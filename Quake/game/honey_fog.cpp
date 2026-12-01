@@ -285,7 +285,10 @@ void fog_setOverride (Ent self, Ent c, glm::vec3 color, float density, float sta
 		// c.fog_override_fractionStep = 0.05 / duration; //FIXME: This magic number should actually be tied to the framerate somehow
 		c.set (&qfields::fog_override_fractionStep, 0.0500000007f / duration);
 		// if(c.fog_override_fractionStep <= 0) c.fog_override_fractionStep = 0.05;
-		if (!(E(c)->fog_override_fractionStep <= 0.0f)) goto s395445;
+		if (!(E(c)->fog_override_fractionStep <= 0.0f))
+		{
+			return;
+		}
 		c.set (&qfields::fog_override_fractionStep, 0.0500000007f);
 		// }
 		return;
@@ -293,7 +296,6 @@ void fog_setOverride (Ent self, Ent c, glm::vec3 color, float density, float sta
 	// c.fog_override_fractionStep = 0.05;
 	c.set (&qfields::fog_override_fractionStep, 0.0500000007f);
 	// }
-s395445:
 }
 
 // honey_fog.qc:177

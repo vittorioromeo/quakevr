@@ -1410,7 +1410,10 @@ void VR_TP_Frame ()
 			G->vr_tp_ang1 = qc::VR_TP_Angle(v0, QV(OFS_RETURN));
 		}
 		// if(out || touched || (t > 2))
-		if (!((out || touched) || (t > 2.0f))) goto s319392;
+		if (!((out || touched) || (t > 2.0f)))
+		{
+			return;
+		}
 		// float set = VR_TP_Set(vr_tp_i);
 		set = qc::VR_TP_Set(G->vr_tp_i);
 		// vector line = VR_TP_Line(w);
@@ -1685,7 +1688,6 @@ void VR_TP_Frame ()
 		qc::VR_TD_Start();
 	}
 	// };
-s319392:
 }
 } // namespace qc
 

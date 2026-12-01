@@ -508,13 +508,19 @@ void cu_target_meat_fireworks (Ent self)
 		// self.cu_cnt = 1;
 		self.set (&qfields::cu_cnt, 1.0f);
 		// if (self.cu_model2 != cu_string_null)
-		if (!QI(QCPP_SNE(self->wad, G->cu_string_null))) goto s787265;
+		if (!QI(QCPP_SNE(self->wad, G->cu_string_null)))
+		{
+			return;
+		}
 		// precache_model(self.cu_model2);
 		bi::precache_model (self->wad);
 		// self.cu_cnt = 2;
 		self.set (&qfields::cu_cnt, 2.0f);
 		// if (self.cu_model3 != cu_string_null)
-		if (!QI(QCPP_SNE(self->map, G->cu_string_null))) goto s787265;
+		if (!QI(QCPP_SNE(self->map, G->cu_string_null)))
+		{
+			return;
+		}
 		// precache_model(self.cu_model3);
 		bi::precache_model (self->map);
 		// self.cu_cnt = 3;
@@ -531,7 +537,6 @@ void cu_target_meat_fireworks (Ent self)
 	// self.cu_model3 = "progs/gib3.mdl";
 	QSETI(self, fld::cu_model3, 787263, qstr::progs_gib3_mdl.id ());
 	// }
-s787265:
 }
 
 // copper/cu_meat.qc:298

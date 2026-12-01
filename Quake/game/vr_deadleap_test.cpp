@@ -409,7 +409,10 @@ void VR_DL_DoKill ()
 		// dl_prey = world;
 		G->dl_prey = G->world;
 		// if(dl_m.health > 0)
-		if (!(E(G->dl_m)->health > 0.0f)) goto s640021;
+		if (!(E(G->dl_m)->health > 0.0f))
+		{
+			return;
+		}
 		// VR_DL_Kill(p, FALSE); // (a leap whose touch deals no blow, the velocity gone: killed all the same)
 		qc::VR_DL_Kill(Ent (p), G->cVR_OffHand);
 		// };
@@ -436,7 +439,6 @@ void VR_DL_DoKill ()
 	// VR_DL_Kill(p, FALSE);
 	qc::VR_DL_Kill(Ent (p), G->cVR_OffHand);
 	// };
-s640021:
 }
 
 // vr_deadleap_test.qc:192

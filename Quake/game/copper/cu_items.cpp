@@ -523,26 +523,27 @@ void cu_target_drop_do (Str cu_tname)
 	// cu_t = world;
 	cu_t = G->world.ofs ();
 	// cu_t = find (cu_t, targetname, cu_tname);
-s788518:
-	frame.loop ();
-	cu_t = bi::find (Ent (cu_t), fld::targetname, cu_tname).ofs ();
-	// if (!cu_t) break;
-	if (!cu_t)
+	do
 	{
-		// }
-		return;
-	}
-	// if (!(cu_t.flags & cu_FL_ITEM)) continue;
-	if (!QI((float)((int)E(cu_t)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_)))
-	{
-		// cu_SUB_CallAsSelf(cu_ItemFall, cu_t);
-	}
-	else
-	{
-		qc::cu_SUB_CallAsSelf(G->cu_ItemFall, Ent (cu_t));
-		// } while (cu_t);
-	}
-	if (cu_t) goto s788518;
+		frame.loop ();
+		cu_t = bi::find (Ent (cu_t), fld::targetname, cu_tname).ofs ();
+		// if (!cu_t) break;
+		if (!cu_t)
+		{
+			// }
+			return;
+		}
+		// if (!(cu_t.flags & cu_FL_ITEM)) continue;
+		if (!QI((float)((int)E(cu_t)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_)))
+		{
+			// cu_SUB_CallAsSelf(cu_ItemFall, cu_t);
+		}
+		else
+		{
+			qc::cu_SUB_CallAsSelf(G->cu_ItemFall, Ent (cu_t));
+			// } while (cu_t);
+		}
+	} while (cu_t);
 	// }
 }
 

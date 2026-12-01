@@ -144,11 +144,12 @@ Ent RuneSpawnPoint ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::RuneSpawnPoint);
 	// "info_player_deathmatch");
-s389329:
-	frame.loop ();
-	G->rune_spawn_spot = Ent (bi::find (G->rune_spawn_spot, fld::classname, qstr::info_player_deathmatch).ofs ());
-	// if(rune_spawn_spot != world)
-	if (!(G->rune_spawn_spot != G->world)) goto s389329;
+	do
+	{
+		frame.loop ();
+		G->rune_spawn_spot = Ent (bi::find (G->rune_spawn_spot, fld::classname, qstr::info_player_deathmatch).ofs ());
+		// if(rune_spawn_spot != world)
+	} while (!(G->rune_spawn_spot != G->world));
 	// return rune_spawn_spot;
 	return G->rune_spawn_spot;
 }

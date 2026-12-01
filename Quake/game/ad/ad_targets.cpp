@@ -279,7 +279,10 @@ void ad_trigger_relay_fire ()
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// if (self.target != "") ad_trigger_strs(self.target, self);
-		if (!QI(QCPP_SNE(self->target, qstr::empty))) goto s515872;
+		if (!QI(QCPP_SNE(self->target, qstr::empty)))
+		{
+			return;
+		}
 		qc::ad_trigger_strs(self->target, G->self);
 		// };
 		return;
@@ -287,7 +290,6 @@ void ad_trigger_relay_fire ()
 	// ad_SUB_UseTargets();
 	qc::ad_SUB_UseTargets();
 	// };
-s515872:
 }
 
 // ad/ad_targets.qc:162
@@ -650,7 +652,7 @@ void ad_trigger_counter_use ()
 					// ad_centerprint3 (ad_activator, "Only ", ftos(self.count), " more to go...");
 					qc::ad_centerprint3(G->ad_activator, qstr::only, Str (QI(bi::ftos (self->count).bits ())), qstr::more_to_go);
 					// else ad_centerprint (ad_activator, "There are more to go...");
-					goto s516212;
+					return;
 				}
 				qc::ad_centerprint(G->ad_activator, qstr::there_are_more_to_go);
 				// return;
@@ -674,7 +676,6 @@ void ad_trigger_counter_use ()
 			qc::ad_centerprint(G->ad_activator, qstr::only_1_more_to_go);
 		}
 		// return;
-s516212:
 		return;
 	}
 	// if (ad_activator.flags & ad_FL_CLIENT) {
@@ -923,7 +924,10 @@ void ad_trigger_timer_use ()
 			qc::ad_centerprint(self->owner, self->ad_startmsg);
 		}
 		// if (self.ad_timertarget != "") ad_trigger_timer_think();
-		if (!QI(QCPP_SNE(self->ad_timertarget, qstr::empty))) goto s516474;
+		if (!QI(QCPP_SNE(self->ad_timertarget, qstr::empty)))
+		{
+			return;
+		}
 		qc::ad_trigger_timer_think();
 		// };
 		return;
@@ -988,7 +992,6 @@ void ad_trigger_timer_use ()
 		qc::ad_trigger_strs(self->ad_target3, self->owner);
 	}
 	// };
-s516474:
 }
 
 // ad/ad_targets.qc:542

@@ -1040,7 +1040,10 @@ void VR_Hand_DeriveHand (Ent xPlayer, float xHand)
 		{
 			t3 = !((want == G->QVR_HS_RIGHT_HIP_HOLSTER_) && (k == G->VR_ATT_DAGGER_));
 		}
-		if (!(t2 && t3)) goto s104847;
+		if (!(t2 && t3))
+		{
+			return;
+		}
 		// if(k == VR_HOLD_FOE || k == VR_HOLD_FLASHLIGHT)
 		if ((k == G->QVR_HS_RIGHT_HIP_HOLSTER_) || (k == G->AID_PLASMA_))
 		{
@@ -1059,7 +1062,6 @@ void VR_Hand_DeriveHand (Ent xPlayer, float xHand)
 		qc::VR_Hand_Unbusy(xPlayer, xHand, k, qstr::the_engine);
 	}
 	// };
-s104847:
 }
 
 // vr_carry.qc:358

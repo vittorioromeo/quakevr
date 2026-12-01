@@ -349,26 +349,27 @@ float cu_teleport_check_for_client (Ent self, Ent cu_spot)
 	// cu_pl = world;
 	cu_pl = G->world.ofs ();
 	// cu_pl = find(cu_pl, classname, "teledeath");
-s803602:
-	frame.loop ();
-	cu_pl = bi::find (Ent (cu_pl), fld::classname, qstr::teledeath).ofs ();
-	// if (cu_pl)
-	if (cu_pl)
+	do
 	{
-		// if (cu_pl.owner.classname == "player")
-		if (QCPP_SEQ(E(E(cu_pl)->owner)->classname, qstr::player))
+		frame.loop ();
+		cu_pl = bi::find (Ent (cu_pl), fld::classname, qstr::teledeath).ofs ();
+		// if (cu_pl)
+		if (cu_pl)
 		{
-			// if (cu_BoundsTouching(cu_spot.absmin, cu_spot.absmax, cu_pl.absmin, cu_pl.absmax, 2))
-			t0 = qc::cu_BoundsTouching(E(cu_spot)->absmin, E(cu_spot)->absmax, E(cu_pl)->absmin, E(cu_pl)->absmax, 2.0f) != 0.0f;
-			if (QI(t0))
+			// if (cu_pl.owner.classname == "player")
+			if (QCPP_SEQ(E(E(cu_pl)->owner)->classname, qstr::player))
 			{
-				// return cu_TRUE;
-				return G->TRUE_;
+				// if (cu_BoundsTouching(cu_spot.absmin, cu_spot.absmax, cu_pl.absmin, cu_pl.absmax, 2))
+				t0 = qc::cu_BoundsTouching(E(cu_spot)->absmin, E(cu_spot)->absmax, E(cu_pl)->absmin, E(cu_pl)->absmax, 2.0f) != 0.0f;
+				if (QI(t0))
+				{
+					// return cu_TRUE;
+					return G->TRUE_;
+				}
+				// } while (cu_pl);
 			}
-			// } while (cu_pl);
 		}
-	}
-	if (cu_pl) goto s803602;
+	} while (cu_pl);
 	// return cu_FALSE;
 	return 0.0f;
 }

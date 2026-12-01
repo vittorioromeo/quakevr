@@ -954,7 +954,10 @@ void ad_mammoth_explosions (Ent self, float ad_expl_type, float ad_expl_high, fl
 		qc::ad_SpawnProjectileSmoke(ad_expl_org, 150.0f, 50.0f, 150.0f);
 		// if (random() < 0.7)
 		t0 = qbi::random() < 0.699999988f;
-		if (!QI(t0)) goto s597443;
+		if (!QI(t0))
+		{
+			return;
+		}
 		// ad_particle_dust(ad_expl_org, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 		t0 = qbi::random() * 10.0f;
 		qc::ad_particle_dust(self, ad_expl_org, 10.0f + t0, 16.0f, G->TRUE_);
@@ -964,7 +967,6 @@ void ad_mammoth_explosions (Ent self, float ad_expl_type, float ad_expl_high, fl
 	// else ad_SpawnExplosion(ad_EXPLODE_MED, ad_expl_org, ad_expl_wav);
 	qc::ad_SpawnExplosion(G->VR_ATT_DAGGER_, ad_expl_org, Str (ad_expl_wav));
 	// };
-s597443:
 }
 
 // ad/ad_mon_bossmammoth.qc:672
@@ -1213,7 +1215,10 @@ void ad_mammothCheckAttack ()
 	if ((G->ad_enemy_range >= G->VR_ATT_DAGGER_) || (!G->ad_enemy_vis))
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_)) goto s597663;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
 		return;
@@ -1221,7 +1226,6 @@ void ad_mammothCheckAttack ()
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s597663:
 }
 
 // ad/ad_mon_bossmammoth.qc:844
@@ -3460,7 +3464,7 @@ void ad_mammoth_locked1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_locked1);
 	// void() ad_mammoth_locked1 = [ $wake1, ad_mammoth_locked1 ] {};
-	QCPP_STATE(1.0f, G->ad_mammoth_locked1);
+	game::self ().state (1.0f, G->ad_mammoth_locked1);
 }
 
 // ad/ad_mon_bossmammoth.qc:1986

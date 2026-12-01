@@ -1575,7 +1575,10 @@ float ad_ai_immunebreakable (Ent ad_source, Ent ad_targ)
 		{
 			t1 = (float)((int)E(ad_targ)->spawnflags & (int)G->FL_MONSTER_);
 		}
-		if (!(t0 && t1)) goto s471198;
+		if (!(t0 && t1))
+		{
+			return 0.0f;
+		}
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -1596,7 +1599,6 @@ float ad_ai_immunebreakable (Ent ad_source, Ent ad_targ)
 		}
 		// return ad_FALSE;
 	}
-s471198:
 	return 0.0f;
 }
 

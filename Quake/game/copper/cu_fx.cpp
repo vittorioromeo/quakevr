@@ -186,7 +186,7 @@ void cu_s_explode1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_s_explode1);
 	// void() cu_s_explode1 = [0,  cu_s_explode2] {}
-	QCPP_STATE(0.0f, G->cu_s_explode2);
+	game::self ().state (0.0f, G->cu_s_explode2);
 }
 
 // copper/cu_fx.qc:37
@@ -195,7 +195,7 @@ void cu_s_explode2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_s_explode2);
 	// void() cu_s_explode2 = [1,  cu_s_explode3] {}
-	QCPP_STATE(1.0f, G->cu_s_explode3);
+	game::self ().state (1.0f, G->cu_s_explode3);
 }
 
 // copper/cu_fx.qc:38
@@ -204,7 +204,7 @@ void cu_s_explode3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_s_explode3);
 	// void() cu_s_explode3 = [2,  cu_s_explode4] {}
-	QCPP_STATE(2.0f, G->cu_s_explode4);
+	game::self ().state (2.0f, G->cu_s_explode4);
 }
 
 // copper/cu_fx.qc:39
@@ -213,7 +213,7 @@ void cu_s_explode4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_s_explode4);
 	// void() cu_s_explode4 = [3,  cu_s_explode5] {}
-	QCPP_STATE(3.0f, G->cu_s_explode5);
+	game::self ().state (3.0f, G->cu_s_explode5);
 }
 
 // copper/cu_fx.qc:40
@@ -222,7 +222,7 @@ void cu_s_explode5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_s_explode5);
 	// void() cu_s_explode5 = [4,  cu_s_explode6] {}
-	QCPP_STATE(4.0f, G->cu_s_explode6);
+	game::self ().state (4.0f, G->cu_s_explode6);
 }
 
 // copper/cu_fx.qc:41
@@ -231,7 +231,7 @@ void cu_s_explode6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_s_explode6);
 	// void() cu_s_explode6 = [5,  cu_SUB_Remove] {}
-	QCPP_STATE(5.0f, G->cu_SUB_Remove);
+	game::self ().state (5.0f, G->cu_SUB_Remove);
 }
 
 // copper/cu_fx.qc:47
@@ -2106,13 +2106,19 @@ void cu_target_debris (Ent self)
 		// self.cu_cnt = 1;
 		self.set (&qfields::cu_cnt, 1.0f);
 		// if (self.cu_model2 != cu_string_null)
-		if (!QI(QCPP_SNE(self->wad, G->cu_string_null))) goto s814574;
+		if (!QI(QCPP_SNE(self->wad, G->cu_string_null)))
+		{
+			return;
+		}
 		// precache_model(self.cu_model2);
 		bi::precache_model (self->wad);
 		// self.cu_cnt = 2;
 		self.set (&qfields::cu_cnt, 2.0f);
 		// if (self.cu_model3 != cu_string_null)
-		if (!QI(QCPP_SNE(self->map, G->cu_string_null))) goto s814574;
+		if (!QI(QCPP_SNE(self->map, G->cu_string_null)))
+		{
+			return;
+		}
 		// precache_model(self.cu_model3);
 		bi::precache_model (self->map);
 		// self.cu_cnt = 3;
@@ -2137,7 +2143,6 @@ void cu_target_debris (Ent self)
 	// precache_model(VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_debris3_mdl, qstr::progs_vr_rock1_mdl).bits ())));
 	// }
-s814574:
 }
 
 // copper/cu_fx.qc:1263

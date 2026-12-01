@@ -3232,7 +3232,7 @@ void VR_AGP_Phase (Ent g_)
 			}
 			G->vr_agp_ww = ternary_77508;
 			// else
-			goto s660747;
+			return;
 		}
 		// vr_agp_wf = follow * (punch ? VR_Smooth((u - h) / (1 - h)) : sin(1.5708 * (u - h) / (1 - h)));
 		if (punch != 0.0f)
@@ -3261,7 +3261,6 @@ void VR_AGP_Phase (Ent g_)
 	t0 = 1.0f - qc::VR_Smooth(t0 / qbi::max_(G->vr_agp_tr, 0.00999999978f));
 	G->vr_agp_wf = follow * t0;
 	// };
-s660747:
 }
 
 // vr_armedgrunt_pose.qc:1458
@@ -6864,7 +6863,7 @@ void vr_agp_act ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_agp_act);
 	// void() vr_agp_act = [0, vr_agp_act] { VR_AGP_Frame(); };
-	QCPP_STATE(0.0f, G->vr_agp_act);
+	game::self ().state (0.0f, G->vr_agp_act);
 	qc::VR_AGP_Frame ();
 }
 

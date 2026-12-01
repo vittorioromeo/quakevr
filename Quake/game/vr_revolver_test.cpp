@@ -1611,52 +1611,55 @@ void VR_RVR_Frame ()
 			G->vr_rvr_frames = 0.0f;
 			// else if(vr_rvr_frames == 1) { localcmd("vr_mock_hand main 0.15 1.2 -0.45 70 0 0\n"); }
 		}
-		else if (G->vr_rvr_frames == 1.0f)
+		else
 		{
-			bi::localcmd (qstr::vr_mock_hand_main_0_15);
-			// else if(vr_rvr_frames == 12)
-		}
-		else if (G->vr_rvr_frames == 12.0f)
-		{
-			// cvar_set("vr_reload_mode_revolver", "3");
-			bi::cvar_set (qstr::vr_reload_mode_revolver, qstr::n3);
-			// cvar_set("vr_revolver_spent_first", "1");
-			bi::cvar_set (qstr::vr_revolver_spent_first, qstr::n1_2);
-			// cvar_set("vr_revolver_shell_pairs", "1");
-			bi::cvar_set (qstr::vr_revolver_shell_pairs, qstr::n1_2);
-			// p.flags = p.flags | FL_GODMODE;
-			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
-			// p.ammo_shells = 100;
-			Ent (p).set (&qfields::ammo_shells, 100.0f);
-			// VR_WeaponUtil_EntAddWeapon(p, WID_REVOLVER);
-			qc::VR_WeaponUtil_EntAddWeapon(Ent (p), 31.0f);
-			// VRGiveEntWeapon(p, cVR_MainHand, WID_REVOLVER, 0, RV_CHAMBERS);
-			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 31.0f, 0.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-			// W_SetCurrentAmmoFor(cVR_MainHand);
-			qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
-			// if(VRGetEntWeapon(p, cVR_OffHand) != WID_FIST) { VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0); }
-			t4 = E(p)->weapon2;
-			if (((E(p)->weapon * 0.0f) + t4) != 0.0f)
+			switch (qcpp_case (G->vr_rvr_frames))
 			{
-				qc::VRGiveEntWeapon(Ent (p), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+			case 1:
+				bi::localcmd (qstr::vr_mock_hand_main_0_15);
+				// else if(vr_rvr_frames == 12)
+				break;
+			case 12:
+				// cvar_set("vr_reload_mode_revolver", "3");
+				bi::cvar_set (qstr::vr_reload_mode_revolver, qstr::n3);
+				// cvar_set("vr_revolver_spent_first", "1");
+				bi::cvar_set (qstr::vr_revolver_spent_first, qstr::n1_2);
+				// cvar_set("vr_revolver_shell_pairs", "1");
+				bi::cvar_set (qstr::vr_revolver_shell_pairs, qstr::n1_2);
+				// p.flags = p.flags | FL_GODMODE;
+				Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+				// p.ammo_shells = 100;
+				Ent (p).set (&qfields::ammo_shells, 100.0f);
+				// VR_WeaponUtil_EntAddWeapon(p, WID_REVOLVER);
+				qc::VR_WeaponUtil_EntAddWeapon(Ent (p), 31.0f);
+				// VRGiveEntWeapon(p, cVR_MainHand, WID_REVOLVER, 0, RV_CHAMBERS);
+				qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 31.0f, 0.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+				// W_SetCurrentAmmoFor(cVR_MainHand);
+				qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
+				// if(VRGetEntWeapon(p, cVR_OffHand) != WID_FIST) { VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0); }
+				t4 = E(p)->weapon2;
+				if (((E(p)->weapon * 0.0f) + t4) != 0.0f)
+				{
+					qc::VRGiveEntWeapon(Ent (p), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+				}
+				// else if(vr_rvr_frames == 16)
+				break;
+			case 16:
+				// VR_Test_Check(rec && VR_Reload_ManualInHand(p, cVR_MainHand), "a revolver in the main hand, loaded by hand");
+				if (rec)
+				{
+					F(OFS_RETURN) = qc::VR_Reload_ManualInHand(Ent (p), G->TRUE_);
+				}
+				qc::VR_Test_Check(float(QF(rec) && F(OFS_RETURN)), qstr::a_revolver_in_the_main_hand);
+				// if(rec) { VR_RVR_Set(rec, VR_RVR_LSLS_L); }
+				if (rec)
+				{
+					qc::VR_RVR_Set(Ent (rec), G->VR_RVR_LSLS_L_);
+				}
+				// VR_RVR_Next();
+				qc::VR_RVR_Next();
+				break;
 			}
-			// else if(vr_rvr_frames == 16)
-		}
-		else if (G->vr_rvr_frames == 16.0f)
-		{
-			// VR_Test_Check(rec && VR_Reload_ManualInHand(p, cVR_MainHand), "a revolver in the main hand, loaded by hand");
-			if (rec)
-			{
-				F(OFS_RETURN) = qc::VR_Reload_ManualInHand(Ent (p), G->TRUE_);
-			}
-			qc::VR_Test_Check(float(QF(rec) && F(OFS_RETURN)), qstr::a_revolver_in_the_main_hand);
-			// if(rec) { VR_RVR_Set(rec, VR_RVR_LSLS_L); }
-			if (rec)
-			{
-				qc::VR_RVR_Set(Ent (rec), G->VR_RVR_LSLS_L_);
-			}
-			// VR_RVR_Next();
-			qc::VR_RVR_Next();
 		}
 		// else if(s == 2)
 		break;

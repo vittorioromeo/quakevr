@@ -1665,7 +1665,10 @@ void ad_PutClientInServer ()
 		// self.enemy = find(world, targetname, self.ad_cameratarget);
 		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->ad_cameratarget));
 		// if (self.enemy.ad_classtype == ad_CT_MISCCAM) {
-		if (!(E(self->enemy)->ad_classtype == G->ad_CT_MISCCAM)) goto s489753;
+		if (!(E(self->enemy)->ad_classtype == G->ad_CT_MISCCAM))
+		{
+			return;
+		}
 		// ad_cam_focus = self.enemy;   // Camera
 		G->ad_cam_focus = self->enemy;
 		// ad_cam_client = self;    // Player
@@ -1688,7 +1691,6 @@ void ad_PutClientInServer ()
 	// ad_spawn_tdeath (self.origin, self);
 	qc::ad_spawn_tdeath(self->origin, G->self);
 	// };
-s489753:
 }
 
 // ad/ad_client.qc:877
@@ -2602,7 +2604,10 @@ void ad_PlayerJump (Ent self)
 			}
 			// if (self.ad_jumpboots_forward > 0) {
 		}
-		if (!(self->ad_jumpboots_forward > 0.0f)) goto s490730;
+		if (!(self->ad_jumpboots_forward > 0.0f))
+		{
+			return;
+		}
 		// self.pos1 = self.origin;
 		self.set (&qfields::pos1, self->origin);
 		// self.pos2 = self.velocity;
@@ -2615,7 +2620,10 @@ void ad_PlayerJump (Ent self)
 		// self.t_length = vlen(self.ad_pos3 - self.pos1);
 		self.set (&qfields::t_length, qbi::vlen(self->ad_pos3 - self->pos1));
 		// if (self.t_length < self.ad_jumpboots_forward) {
-		if (!(self->t_length < self->ad_jumpboots_forward)) goto s490730;
+		if (!(self->t_length < self->ad_jumpboots_forward))
+		{
+			return;
+		}
 		// makevectors (self.v_angle);
 		bi::makevectors (self->v_angle);
 		// self.finalangle = normalize(v_forward);
@@ -2667,7 +2675,6 @@ void ad_PlayerJump (Ent self)
 	// self.velocity_z = self.velocity_z + ad_map_jumpheight;
 	QSETF(self, fld::velocity_z, 490728, self->velocity.z + G->ad_map_jumpheight);
 	// };
-s490730:
 }
 
 // ad/ad_client.qc:1534
@@ -3309,7 +3316,7 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			{
 				bi::bprint (qstr::sleeps_with_the_fishes_nl);
 				// else bprint (" sucks it down\n");
-				goto s491420;
+				return;
 			}
 			bi::bprint (qstr::sucks_it_down_nl);
 			// };
@@ -3324,7 +3331,7 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			{
 				bi::bprint (qstr::gulped_a_load_of_slime_nl);
 				// else bprint (" can't exist on slime alone\n");
-				goto s491420;
+				return;
 			}
 			bi::bprint (qstr::can_t_exist_on_slime_alone);
 			// };
@@ -3338,14 +3345,14 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			{
 				bi::bprint (qstr::burst_into_flames_nl);
 				// else if (random() < 0.5) bprint (" turned into hot slag\n");
-				goto s491420;
+				return;
 			}
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
 				bi::bprint (qstr::turned_into_hot_slag_nl);
 				// else bprint (" visits the Volcano God\n");
-				goto s491420;
+				return;
 			}
 			bi::bprint (qstr::visits_the_volcano_god_nl);
 			// };
@@ -3406,7 +3413,6 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 		bi::bprint (qstr::is_dead_jim_nl);
 	}
 	// };
-s491420:
 }
 } // namespace qc
 

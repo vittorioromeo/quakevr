@@ -1284,7 +1284,10 @@ void VR_AGR_Pick (float kind, glm::vec3 seed)
 		for (;;)
 		{
 			frame.loop ();
-			if (!((k < 12.0f) && (G->vr_agr_code2 == 0.0f))) goto s687273;
+			if (!((k < 12.0f) && (G->vr_agr_code2 == 0.0f)))
+			{
+				return;
+			}
 			// float t2 = VR_AGR_TierAt(VR_AGR_Rand());
 			t2 = qc::VR_AGR_TierAt(qc::VR_AGR_Rand());
 			// float c2 = t2 > 0 ? VR_AGR_TierPick(t2, VR_AGR_Rand()) : native;
@@ -1328,7 +1331,6 @@ void VR_AGR_Pick (float kind, glm::vec3 seed)
 		G->vr_agr_gunaxe = 1.0f;
 	}
 	// };
-s687273:
 }
 
 // vr_armedrepl.qc:552

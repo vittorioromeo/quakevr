@@ -1274,7 +1274,7 @@ void ad_light_customstyle_finish ()
 		{
 			QCALLD(E(G->self)->ad_estate_off);
 			// else self.ad_estate_on();
-			goto s509110;
+			return;
 		}
 		QCALLD(E(G->self)->ad_estate_on);
 		// };
@@ -1293,7 +1293,6 @@ void ad_light_customstyle_finish ()
 		qc::ad_setup_light_static(game::self ());
 	}
 	// };
-s509110:
 }
 
 // ad/ad_lights.qc:302

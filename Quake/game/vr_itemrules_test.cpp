@@ -310,7 +310,7 @@ void VR_ITT_Set (Ent p, float xStep)
 		if (xStep != 0.0f)
 		{
 			qc::VR_ItemUtil_EntDelItem(p, G->AID_LAVA_NAILS_);
-			goto s335602;
+			return;
 		}
 		qc::VR_ItemUtil_EntAddItem(p, G->AID_LAVA_NAILS_);
 		// };
@@ -343,7 +343,6 @@ void VR_ITT_Set (Ent p, float xStep)
 	// else { VRSetMainHandGrabbingBit(p, xStep); }
 	qc::VRSetMainHandGrabbingBit(p, xStep);
 	// };
-s335602:
 }
 
 // vr_itemrules_test.qc:65

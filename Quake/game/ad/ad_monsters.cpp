@@ -354,11 +354,11 @@ void ad_monster_idle_sound (Ent self)
 			{
 				qc::sound(self, G->VR_ATT_DAGGER_, self->ad_idle_soundcom, 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_VOICE, self.ad_idle_soundcom2, 1, ad_ATTN_NORM);
-				goto s495819;
+				return;
 			}
 			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_idle_soundcom2, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_idle_soundcom, 1, ad_ATTN_NORM);
-			goto s495819;
+			return;
 		}
 		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_idle_soundcom, 1.0f, G->TRUE_);
 		// };
@@ -373,7 +373,7 @@ void ad_monster_idle_sound (Ent self)
 		{
 			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_idle_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_idle_sound2, 1, ad_ATTN_NORM);
-			goto s495819;
+			return;
 		}
 		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_idle_sound2, 1.0f, G->TRUE_);
 		// };
@@ -382,7 +382,6 @@ void ad_monster_idle_sound (Ent self)
 	// else sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
 	qc::sound(self, G->VR_ATT_DAGGER_, self->ad_idle_sound, 1.0f, G->TRUE_);
 	// };
-s495819:
 }
 
 // ad/ad_monsters.qc:196
@@ -436,7 +435,7 @@ void ad_monster_sightsound (Ent self)
 			{
 				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound, 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_BODY, self.ad_sight_sound2, 1, ad_ATTN_NORM);
-				goto s495941;
+				return;
 			}
 			qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound2, 1.0f, G->TRUE_);
 			// };
@@ -450,13 +449,13 @@ void ad_monster_sightsound (Ent self)
 			{
 				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound, 1.0f, G->TRUE_);
 				// else if (ad_rsnd < 0.6) sound (self, ad_CHAN_BODY, self.ad_sight_sound2, 1, ad_ATTN_NORM);
-				goto s495941;
+				return;
 			}
 			if (ad_rsnd < 0.600000024f)
 			{
 				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound2, 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_BODY, self.ad_sight_sound3, 1, ad_ATTN_NORM);
-				goto s495941;
+				return;
 			}
 			qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound3, 1.0f, G->TRUE_);
 			// };
@@ -470,19 +469,19 @@ void ad_monster_sightsound (Ent self)
 			{
 				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound, 1.0f, G->TRUE_);
 				// else if (ad_rsnd < 0.5) sound (self, ad_CHAN_BODY, self.ad_sight_sound2, 1, ad_ATTN_NORM);
-				goto s495941;
+				return;
 			}
 			if (ad_rsnd < 0.5f)
 			{
 				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound2, 1.0f, G->TRUE_);
 				// else if (ad_rsnd < 0.75) sound (self, ad_CHAN_BODY, self.ad_sight_sound3, 1, ad_ATTN_NORM);
-				goto s495941;
+				return;
 			}
 			if (ad_rsnd < 0.75f)
 			{
 				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound3, 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_BODY, self.ad_sight_sound4, 1, ad_ATTN_NORM);
-				goto s495941;
+				return;
 			}
 			qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound4, 1.0f, G->TRUE_);
 			// };
@@ -492,7 +491,6 @@ void ad_monster_sightsound (Ent self)
 		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->ad_sight_sound, 1.0f, G->TRUE_);
 	}
 	// };
-s495941:
 }
 
 // ad/ad_monsters.qc:241

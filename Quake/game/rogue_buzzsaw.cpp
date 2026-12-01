@@ -78,7 +78,7 @@ void buzzsaw_stand1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_stand1);
 	// void() buzzsaw_stand1 = [ $buzzsaw, buzzsaw_stand1 ]
-	QCPP_STATE(0.0f, G->buzzsaw_stand1);
+	self.state (0.0f, G->buzzsaw_stand1);
 	// if(self.pain_finished < time)
 	if (self->pain_finished < G->time)
 	{
@@ -129,7 +129,7 @@ void buzzsaw_fly1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_fly1);
 	// void() buzzsaw_fly1 = [ $bzzrot01, buzzsaw_fly1 ] { buzzsaw_fly(); };
-	QCPP_STATE(1.0f, G->buzzsaw_fly1);
+	self.state (1.0f, G->buzzsaw_fly1);
 	qc::buzzsaw_fly (self);
 }
 

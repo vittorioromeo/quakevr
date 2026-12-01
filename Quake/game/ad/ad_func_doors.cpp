@@ -591,21 +591,22 @@ void ad_func_door_fire ()
 	if (E(G->self)->ad_midstart > 0.0f)
 	{
 		// if (self.state != ad_STATE_DOWN) ad_func_door_go_down ();
-s520703:
-		frame.loop ();
-		if (E(G->self)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		do
 		{
-			qc::ad_func_door_go_down(game::self ());
-		}
-		// self = self.enemy;
-		G->self = E(G->self)->enemy;
-		// if (self == world) self = ad_starte;
-		if (G->self == G->world)
-		{
-			G->self = Ent (ad_starte);
-		}
-		// } while ( self != ad_starte );
-		if (G->self.ofs () != ad_starte) goto s520703;
+			frame.loop ();
+			if (E(G->self)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			{
+				qc::ad_func_door_go_down(game::self ());
+			}
+			// self = self.enemy;
+			G->self = E(G->self)->enemy;
+			// if (self == world) self = ad_starte;
+			if (G->self == G->world)
+			{
+				G->self = Ent (ad_starte);
+			}
+			// } while ( self != ad_starte );
+		} while (G->self.ofs () != ad_starte);
 		// self = ad_oself;
 		G->self = Ent (ad_oself);
 		// return;
@@ -659,18 +660,19 @@ s520738:
 			// ad_starte = self; // Reset
 			ad_starte = G->self.ofs ();
 			// ad_func_door_go_down ();
-s520761:
-			frame.loop ();
-			qc::ad_func_door_go_down(game::self ());
-			// self = self.enemy;
-			G->self = E(G->self)->enemy;
-			// if (self == world) self = ad_starte;
-			if (G->self == G->world)
+			do
 			{
-				G->self = Ent (ad_starte);
-			}
-			// } while ( self != ad_starte );
-			if (G->self.ofs () != ad_starte) goto s520761;
+				frame.loop ();
+				qc::ad_func_door_go_down(game::self ());
+				// self = self.enemy;
+				G->self = E(G->self)->enemy;
+				// if (self == world) self = ad_starte;
+				if (G->self == G->world)
+				{
+					G->self = Ent (ad_starte);
+				}
+				// } while ( self != ad_starte );
+			} while (G->self.ofs () != ad_starte);
 			// self = ad_oself;
 			G->self = Ent (ad_oself);
 			// return;
@@ -680,18 +682,19 @@ s520761:
 	}
 	ad_starte = G->self.ofs ();
 	// ad_func_door_go_up ();
-s520771:
-	frame.loop ();
-	qc::ad_func_door_go_up();
-	// self = self.enemy;
-	G->self = E(G->self)->enemy;
-	// if (self == world) self = ad_starte;
-	if (G->self == G->world)
+	do
 	{
-		G->self = Ent (ad_starte);
-	}
-	// } while ( self != ad_starte );
-	if (G->self.ofs () != ad_starte) goto s520771;
+		frame.loop ();
+		qc::ad_func_door_go_up();
+		// self = self.enemy;
+		G->self = E(G->self)->enemy;
+		// if (self == world) self = ad_starte;
+		if (G->self == G->world)
+		{
+			G->self = Ent (ad_starte);
+		}
+		// } while ( self != ad_starte );
+	} while (G->self.ofs () != ad_starte);
 	// self = ad_oself;
 	G->self = Ent (ad_oself);
 	// };
@@ -779,7 +782,10 @@ void ad_func_door_touch ()
 	if (E(G->self)->items == 0.0f)
 	{
 		// if (self.owner.message != "") {
-		if (!QI(QCPP_SNE(E(E(G->self)->owner)->message, qstr::empty))) goto s521061;
+		if (!QI(QCPP_SNE(E(E(G->self)->owner)->message, qstr::empty)))
+		{
+			return;
+		}
 		// ad_centerprint (other, self.owner.message);
 		qc::ad_centerprint(G->other, game::Str (QI(E(E(G->self)->owner)->message.bits ())));
 		// sound (other, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
@@ -981,7 +987,6 @@ void ad_func_door_touch ()
 	// ad_func_door_use ();
 	qc::ad_func_door_use();
 	// };
-s521061:
 }
 
 // ad/ad_func_doors.qc:538
@@ -1617,7 +1622,7 @@ void ad_func_door ()
 			// self.nextthink = self.ltime + 0.1;
 			self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 			// else ad_func_door_final_setup();
-			goto s521707;
+			return;
 		}
 		qc::ad_func_door_final_setup();
 		// };
@@ -1628,7 +1633,6 @@ void ad_func_door ()
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// };
-s521707:
 }
 
 // ad/ad_func_doors.qc:909

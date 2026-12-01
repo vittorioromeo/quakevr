@@ -159,40 +159,41 @@ void hip_rubble_use (Ent self)
 	// float index = 0;
 	index = 0.0f;
 	// float which = self.cnt;
-s376856:
-	frame.loop ();
-	which = self->cnt;
-	// if(self.cnt == 0)
-	if (self->cnt == 0.0f)
+	do
 	{
-		// which = 1 + 3*random();
-		t0 = 3.0f * qbi::random();
-		which = 1.0f + t0;
-		// which = floor(which);
-		which = qbi::floor(which);
-	}
-	// if(which == 1)
-	if (which == 1.0f)
-	{
-		// hipThrowRubble(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
-		// else if(which == 2)
-	}
-	else if (which == 2.0f)
-	{
-		// hipThrowRubble(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
-		// else
-		// hipThrowRubble(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	}
-	else
-	{
-		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
-		// index += 1;
-	}
-	index = index + 1.0f;
-	// while(index < self.count);
-	if (index < self->count) goto s376856;
+		frame.loop ();
+		which = self->cnt;
+		// if(self.cnt == 0)
+		if (self->cnt == 0.0f)
+		{
+			// which = 1 + 3*random();
+			t0 = 3.0f * qbi::random();
+			which = 1.0f + t0;
+			// which = floor(which);
+			which = qbi::floor(which);
+		}
+		// if(which == 1)
+		if (which == 1.0f)
+		{
+			// hipThrowRubble(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
+			qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
+			// else if(which == 2)
+		}
+		else if (which == 2.0f)
+		{
+			// hipThrowRubble(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
+			qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
+			// else
+			// hipThrowRubble(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
+		}
+		else
+		{
+			qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
+			// index += 1;
+		}
+		index = index + 1.0f;
+		// while(index < self.count);
+	} while (index < self->count);
 	// }
 }
 
