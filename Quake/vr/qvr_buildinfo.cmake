@@ -5,8 +5,7 @@
 # 14:05". Without git (a source zip): number 0, "unknown" and the time of the build. The header is rewritten only when its
 # text changes, so a build that changed nothing compiles nothing.
 
-# QVR_FULL (Windows, the CMake build of the Visual Studio projects' settings): the very header quakevr.props's
-# QvrBuildVersion writes, so a CMake exe says what an MSBuild one says: QVR_VERSION, QVR_VERSION_DEV, QVR_BUILD_VERSION
+# QVR_FULL (Windows): the full header (as the retired Visual Studio projects wrote it): QVR_VERSION, QVR_VERSION_DEV, QVR_BUILD_VERSION
 # ("1.2.0-dev (2026-12-01 abcd1234-dirty)"), QVR_BUILD_NUMBER, QVR_BUILD_INFO ("1.2.0-dev build 4321 (abc1234+dirty)
 # 2026-12-01"), QVR_BUILD_LTO; the build's date with no time of day (QVR_STABLE_DATE=1 in the environment: "dev", as
 # build.sh's /p:QvrStableDate=1), " no-LTO" on an optimised build without ThinLTO. QVR_CONFIG: the build type; QVR_LTO.
@@ -114,8 +113,8 @@ file(STRINGS "${QVR_REPO}/VERSION" semver LIMIT_COUNT 1)
 string(STRIP "${semver}" semver)
 string(TIMESTAMP date "%Y-%m-%d %H:%M")
 set(text "#define QVR_BUILD_NUMBER ${number}\n#define QVR_BUILD_INFO \"${semver}-dev build ${number} (${stamp}) ${date}\"\n")
-# -DQVR_RELEASE=ON (vr.cmake's option: the Quest's release APK): a release's version, as quakevr.props writes it for
-# make_release.ps1's build: no "-dev", QVR_VERSION_DEV 0, QVR_BUILD_VERSION "<version> (<commit date> <hash>)".
+# -DQVR_RELEASE=ON (vr.cmake's option: the Quest's release APK, the PC's preset release-dist for make_release.ps1): a
+# release's version: no "-dev", QVR_VERSION_DEV 0, QVR_BUILD_VERSION "<version> (<commit date> <hash>)".
 if(QVR_RELEASE)
 	set(commit "unknown build")
 	if(GIT_FOUND AND NOT number EQUAL 0)

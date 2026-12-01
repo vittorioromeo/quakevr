@@ -28,7 +28,7 @@ if "--old-tree" in opts:
     old_tree = os.path.join(TREE, "scratch", "obj_compare", "tree_" + base.replace("/", "_"))
     if not os.path.isdir(os.path.join(old_tree, "Quake")):
         os.makedirs(old_tree, exist_ok=True)
-        paths = ["Quake", "Windows/VisualStudio", "Windows/SDL2/include", "Windows/codecs/include",
+        paths = ["Quake", "Windows/SDL2/include", "Windows/codecs/include",
                  "Windows/curl/include"]
         tar = subprocess.run(["git", "-C", TREE, "archive", "--format=tar", base] + paths, capture_output=True, check=True).stdout
         subprocess.run(["tar", "-x", "-C", old_tree.replace("\\", "/")], input=tar, check=True)

@@ -49,7 +49,7 @@ constexpr Check checks[] = {
     {"game_types", checkGameTypes, "game_fields.h/game_globals.h type strings, entities and functions as the tables do (Misc/quakevr/game_types.py --check; Python)"},
     {"game_bi", checkGameBi, "Quake/game/game_bi.h (the builtins' typed wrappers) is what Misc/quakevr/game_bi.py --gen writes from game_bi.txt (Python)"},
     {"game_gview", checkGameGview, "Quake/game/gview/ (each game file's view of qglobals: the globals it names) and game_gview_check.cpp match the files (Misc/quakevr/game_gview.py --check; Python)"},
-    {"game_unity", checkGameUnity, "the game unity groups average 4 files or more at QvrGameUnity=8 (Misc/quakevr/game_unity.py --check; Python)"},
+    {"game_unity", checkGameUnity, "the game unity groups average 4 files or more at QVR_GAME_UNITY=8 (Misc/quakevr/game_unity.py --check; Python)"},
     {"cvar_areas", checkCvarAreas, "Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check; Python)"},
     {"tunable_areas", checkTunableAreas, "Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check; Python)"},
     {"gl_api", checkGlApi, "Quake/q_glapi.h declares the GL names the engine uses (Misc/quakevr/includes/gen_q_glapi.py --check; Python)"},

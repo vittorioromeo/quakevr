@@ -40,7 +40,7 @@ check "$(lacks without.txt licenses/nvidia-dlss.txt)" "no module built: no notic
 check "$(has without.txt ironwail.exe)" "no module built: the engine still listed"
 # 4. the real module this tree built (every x64 build makes it): our code only, no NVIDIA import or NGX SDK object
 #    (dlssgpl, TEMPORAL.md 3.3b; Misc/quakevr/dlss_module_check.py reads its PE imports)
-MOD="$ROOT/Windows/VisualStudio/Build-ironwail/bin/x64/Release/qvr_dlss.dll"
+MOD="$ROOT/build/win-release/qvr_dlss.dll"   # (the release preset: Misc/quakevr/qvr_paths.py)
 if [ -f "$MOD" ]; then
     python "$ROOT/Misc/quakevr/dlss_module_check.py" "$MOD" > "$S/module.txt"
     cat "$S/module.txt"

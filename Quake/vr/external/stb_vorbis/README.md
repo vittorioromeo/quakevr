@@ -17,4 +17,4 @@ use it only in the fake-Android mode (`-fakeandroid`), so the Quest's decoder is
 `Misc/quakevr/questogg_test.sh`).
 
 Built as its own unit, warnings off: `Quake/vr/vr.cmake` (`qvr_stb_vorbis`, every CMake build, the Quest's too),
-`Windows/VisualStudio/quakevr.props`. `snd_vorbis.c` includes it with `STB_VORBIS_HEADER_ONLY` for the declarations.
+`Quake/vr/vr.cmake`. `snd_vorbis.c` includes it with `STB_VORBIS_HEADER_ONLY` for the declarations.

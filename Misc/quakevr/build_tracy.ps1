@@ -1,10 +1,16 @@
-# Dedicated optimized build; normal Release outputs and intermediate files are preserved.
-param([ValidateRange(0, 32)][int]$CallstackDepth = 0, [switch]$SystemTracing, [string]$MSBuild = 'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe')
+# The Tracy build (docs/vr-port/TRACY.md): CMake + Ninja, the preset release-tracy (ThinLTO + Tracy's client) into its
+# own folder, build\win-release-tracy (Misc/quakevr/qvr_paths.py); the other presets' outputs are untouched.
+# -CallstackDepth N (zones' call stacks) and -SystemTracing (sampling, context switches: needs admin) configure it with
+# those values (QVR_TRACY_CALLSTACK, QVR_TRACY_SYSTEM_TRACING); without them it goes back to the defaults (0, off).
+# The preset release-tracyfull has both (depth 8, system tracing) without ThinLTO: qvr build release-tracyfull.
+param([ValidateRange(0, 32)][int]$CallstackDepth = 0, [switch]$SystemTracing)
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+New-Item -ItemType Directory -Force (Join-Path $repo 'scratch') | Out-Null
 $log = Join-Path $repo 'scratch/build_tracy.log'
-& $MSBuild (Join-Path $repo 'Windows/VisualStudio/ironwail.sln') '-p:Configuration=Release-Tracy' '-p:Platform=x64' "-p:QvrTracyCallstackDepth=$CallstackDepth" "-p:QvrTracySystemTracing=$($SystemTracing.IsPresent.ToString().ToLowerInvariant())" '-m' '-v:q' '-nologo' *> $log
+$tracing = if ($SystemTracing) { 'ON' } else { 'OFF' }
+& python (Join-Path $repo 'Misc/quakevr/qvr_paths.py') build release-tracy "-DQVR_TRACY_CALLSTACK=$CallstackDepth" "-DQVR_TRACY_SYSTEM_TRACING=$tracing" *> $log
 $buildExit = $LASTEXITCODE
-Get-Content $log | Select-String ' error |warning C' | Select-Object -First 20
+Get-Content $log | Select-String ' error |warning:|BUILD FAILED' | Select-Object -First 20
 if ($buildExit -ne 0) { throw "Tracy build failed ($buildExit), see $log" }
-Write-Output 'built Release-Tracy: Windows/VisualStudio/Build-ironwail/bin/x64/Release-Tracy/ironwail.exe'
+Write-Output 'built release-tracy: build/win-release-tracy/ironwail.exe'

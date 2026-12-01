@@ -14,6 +14,6 @@ Xiph.Org's speech and audio codec, BSD-3-Clause (`COPYING`; contributors in `AUT
 Used by `Quake/vr/vr_voicechat.cpp` (voice chat, docs/vr-port/MP_PLAN.md, B10v): 48 kHz mono, 20 ms frames, VoIP mode.
 Built as its own static library, always optimised (NDEBUG), Debug builds too, warnings off, with `OPUS_BUILD`,
 `USE_ALLOCA`, `HAVE_LRINT`, `HAVE_LRINTF` (and `HAVE_ALLOCA_H` off Windows; no `config.h`):
-`Windows/VisualStudio/opus.vcxproj` (in the solution, referenced by `quakevr.props`), `Quake/vr/vr.cmake` (`qvr_opus`,
+`Quake/vr/vr.cmake` (`qvr_opus`,
 the Quest's Android build too), `Quake/vr/vr.mk` (the Makefiles). The release package ships `COPYING` as
 `licenses/opus.txt` (`Windows/package-quakevr.ps1`).

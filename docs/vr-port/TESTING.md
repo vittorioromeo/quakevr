@@ -189,15 +189,14 @@ data is in the base).
 
 ## Debug build assertions (2026-10-07)
 
-The Debug build (`MSBuild Windows/VisualStudio/ironwail.sln
--p:Configuration=Debug -p:Platform=x64`; Zancle's asserts with it, QVR_ZANCLE_DEBUG) checks what Release takes on
+The Debug build (the CMake preset `debug`: `build/win-debug`; Zancle's asserts with it, QVR_ZANCLE_DEBUG) checks what Release takes on
 trust. Run it with `SDL_ASSERT=abort` in the environment (the kit's run.ps1 sets it), never without: a failed
 `SDL_assert` then exits with code 42 and no message instead of opening a modal dialog. The regression run: the kit's
 `bench_maps.ps1` for the custom maps, then the Debug exe on `map warden; wait300; quit`, `map ad_grendel; wait300;
 quit` and `map start; wait200; map e1m1; wait30; impulse 9; vr_flashlight 1; wait200; quit`: `exit=0` each. Exit 42
 means an assertion: put a `Sys_Error` before the suspect `SDL_assert` (its message lands in `qvr_error.txt`) to see
 which. warden's lit water used to fail `num_instances > 0` in R_AddBModelCall (archive/ROUND21.md, "Zero-instance water
-calls"). The kit runs it with `bash <kit>/build.sh <name> --debug` (QC and the Debug engine; MSBuild's log in the
+calls"). The kit runs it with `bash <kit>/build.sh <name> --debug` (the Debug engine; its log in the
 worktree's `scratch/build_debug.log`), then `bash <kit>/run.sh <name> -Debug -Script "..."`: the same run as Release's
 (SDL_ASSERT=abort set, as for every run), and an assertion prints as `exit=42 (an SDL assertion failed ...)`. Its
 console shows OpenGL's debug messages (`GL api error ...`), so filter on `ENGINE|exit=|TIMEOUT` rather than `rror`.

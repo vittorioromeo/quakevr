@@ -1,6 +1,6 @@
-# clangcl-toolchain.cmake -- Quake VR's Windows toolchain for CMake + Ninja (CMakePresets.json: release, debug): the
-# same compiler as the Visual Studio projects (quakevr.toolset.props: the ClangCL toolset), Visual Studio's own clang-cl,
-# linked by lld-link, its resources by llvm-rc, MSBuild not involved (docs/vr-port/BUILD_SPEED.md, "Building with CMake
+# clangcl-toolchain.cmake -- Quake VR's Windows toolchain for CMake + Ninja (CMakePresets.json's Windows presets):
+# Visual Studio's own clang-cl,
+# linked by lld-link, its resources by llvm-rc (docs/vr-port/BUILD_SPEED.md, "Building with CMake
 # on Windows"). clang-cl finds Visual Studio's C++ library and the Windows SDK by itself, so no developer prompt is needed.
 #
 # The LLVM folder: QVR_LLVM_DIR (cache or environment), else Visual Studio's (VC/Tools/Llvm/x64/bin: VSINSTALLDIR when
