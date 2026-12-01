@@ -814,6 +814,19 @@ extern "C" void VR_BrushTransform(const entity_t* e, float matrix[16])
     applyPost(e, net, matrix);
 }
 
+extern "C" int VR_BrushDrawOffset(const entity_t* e, float out[3])
+{
+    const client::EntityVr* net = networkData(e);
+    if(!net || net->offset == glm::vec3{0.f})
+    {
+        return 0;
+    }
+    out[0] = net->offset.x;
+    out[1] = net->offset.y;
+    out[2] = net->offset.z;
+    return 1;
+}
+
 // Zero-blend data for the alias instance's spare int: zero pose (premultiplied by the vertex
 // count, like Pose1/Pose2) in the low 24 bits, blend factor * 255 in the high 8 bits.
 extern "C" int VR_AliasZeroBlend(const entity_t* e, const void* aliashdr, int totalverts)

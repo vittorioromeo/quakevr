@@ -153,6 +153,7 @@ int VR_AliasNearEye (const struct entity_s *e, const float matrix[16], const voi
 void VR_AliasPreTransform (const struct entity_s *e, float matrix[16]);	// after R_EntityMatrix
 void VR_AliasPostTransform (const struct entity_s *e, float matrix[16]);	// after the model scale
 void VR_BrushTransform (const struct entity_s *e, float matrix[16]);		// brush entities: the networked scale and offset
+int VR_BrushDrawOffset (const struct entity_s *e, float out[3]);		// its networked model_offset (0: none): R_GetEntityBounds
 float VR_EntityScale (const struct entity_s *e);	// ENTSCALE_DECODE(e->scale) times a prop's Size (Held Object Offsets): its bounds as drawn
 int VR_AliasZeroBlend (const struct entity_s *e, const void *aliashdr, int totalverts); // instance padding
 int VR_AliasFrameCacheMode (void); // vr_alias_frame_cache: 0 off, 1 kept across frames, 2 checked (r_alias.c R_AliasFrameInstance)

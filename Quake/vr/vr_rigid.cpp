@@ -92,8 +92,10 @@ void makeLocalBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
     {
         // A solid prop (.vr_rigid 2, an explosive box): its Quake box follows its turn (vr_box3d.cpp solidBox); its
         // model's own is the drawn one.
-        lo = geom::vec(model->mins);
-        hi = geom::vec(model->maxs);
+        // (+ its model_offset: a map's own box, a submodel drawn round its middle: the rerelease's func_explode)
+        const glm::vec3 offset = fields().model_offset >= 0 ? fieldVec(ent, fields().model_offset) : glm::vec3{0.f};
+        lo = geom::vec(model->mins) + offset;
+        hi = geom::vec(model->maxs) + offset;
         const float size = props::drawnSize(model); // its Size (Held Object Offsets; the alias models': modelBox)
         lo *= size;
         hi *= size;

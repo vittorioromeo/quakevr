@@ -473,6 +473,25 @@ R_GetEntityBounds -- johnfitz -- uses correct bounds based on rotation
 void R_GetEntityBounds (const entity_t *e, vec3_t mins, vec3_t maxs)
 {
 	vec_t scalefactor, *minbounds, *maxbounds;
+	vec3_t offset;
+
+	if (e->model->type == mod_brush && VR_BrushDrawOffset (e, offset)) // QVR: a brush drawn off its origin (model_offset: the
+	{																	// rerelease's func_explode as a prop): its turned bounds round the origin
+		int i;
+		float r2 = 0;
+		for (i = 0; i < 3; i++)
+		{
+			const float a = fabs (e->model->mins[i] + offset[i]), b = fabs (e->model->maxs[i] + offset[i]);
+			r2 += q_max (a, b) * q_max (a, b);
+		}
+		r2 = sqrt (r2) * VR_EntityScale (e);
+		for (i = 0; i < 3; i++)
+		{
+			mins[i] = e->origin[i] - r2;
+			maxs[i] = e->origin[i] + r2;
+		}
+		return;
+	}
 
 	if (e->angles[0] || e->angles[2]) //pitch or roll
 	{

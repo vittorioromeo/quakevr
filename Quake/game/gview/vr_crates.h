@@ -123,8 +123,12 @@ struct qgv_vr_crates
 	game::Fn VR_CratePiece_Touch; // 8646
 	int _8647[5];
 	game::Fn VR_Crate_Break; // 8652
-	int _8653[11494];
+	int _8653[1981];
+	game::Fn MG_func_explode_die; // 10634
+	int _10635[9512];
 	game::Ent damage_inflictor; // 20147
+	int _20148[5150];
+	float ad_CT_EXPLO_BOX; // 25298
 };
 
 #endif
