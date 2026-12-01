@@ -5180,6 +5180,25 @@ void drawArrowChar(int x, int y)
 
 void drawItemLooked(const Item& item, int y, float open, bool selected);
 
+// A row's widest value (drawItemLooked's `widest`, a world panel's fixed layout: tutfix3). Ironwail's rows' values are
+// not listed: room for this many letters (a bar's number, a text's word).
+constexpr int classicBarChars = 6;
+constexpr int classicTextChars = 10;
+
+// A slider's widest text: its ends and a step in from each (more decimals there), its Global-style label.
+[[nodiscard]] int widestSliderText(const Item& item)
+{
+    char buf[64];
+    int most = item.negativeLabel ? static_cast<int>(ZA_STRLEN(item.negativeLabel)) : 0;
+    const float values[]{item.min, item.max, item.min + item.step, item.max - item.step};
+    for(const float v : values)
+    {
+        sliderText(item, v, buf, sizeof(buf));
+        most = za::max(most, static_cast<int>(ZA_STRLEN(buf)));
+    }
+    return most;
+}
+
 // `text` in `out` at most `chars` characters, cut at a word (a run's " / " parts, else a space) with " ..." after it
 // (Select Campaign's run line: never cut mid-word; the row's help has it whole).
 void fitAtWord(const char* text, int chars, char* out, za::SizeT size)
@@ -5517,6 +5536,10 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     const int y8 = y + (fullHeight(item) - 8) / 2; // (the widgets' own size: sliders, switches, key rows)
     y += (fullHeight(item) - dim) / 2;
     int right = midPos;
+    // How far right the value can reach over every value the row can show (a world panel's fit: noteWorldRow), so a
+    // panel's layout and its letters' size never change as a value does (his words 2026-12-01, words_1201t 11: "the
+    // panel precalculated the maximum size needed and never dynamically resized/relayouted while changing options").
+    int widest = midPos;
     const bool locked = lockedItem(item); // the remote server's rule (or unavailable()): dimmed, its value shown
     const bool dimmed = locked || otherModeItem(item); // (the other mode's setting: dimmed alike, still changed here)
     if(dimmed)
@@ -5555,6 +5578,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
                 M_DrawSlider(midPos, y8, CLAMP(0.f, range, 1.f), text);
             }
             right = midPos + 96 + 8 * static_cast<int>(ZA_STRLEN(buf));
+            widest = midPos + 96 + 8 * widestSliderText(item);
             break;
         }
         case Item::Cycle:
@@ -5575,6 +5599,10 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
                     M_PrintEx(midPos, y, dim, choice);
                 }
                 right = midPos + dim * static_cast<int>(ZA_STRLEN(choice));
+                for(const Choice& c : item.choices)
+                {
+                    widest = za::max(widest, midPos + dim * static_cast<int>(ZA_STRLEN(c.label)));
+                }
             }
             break;
         case Item::Action:
@@ -5608,6 +5636,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
                     M_DrawSlider(midPos, y8, frac, buf);
                 }
                 right = midPos + 96 + 8 * static_cast<int>(ZA_STRLEN(buf));
+                widest = midPos + 96 + 8 * classicBarChars; // (its values unlisted: room for them)
             }
             else if(how == 2)
             {
@@ -5618,6 +5647,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
             {
                 M_PrintEx(midPos, y, dim, buf);
                 right = midPos + dim * static_cast<int>(ZA_STRLEN(buf));
+                widest = midPos + dim * classicTextChars;
             }
             break;
         }
@@ -5627,7 +5657,8 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     {
         GL_PopCanvasColor();
     }
-    noteWorldRow(static_cast<float>(labelX - 14), static_cast<float>(right + 6), static_cast<float>(y), static_cast<float>(y + dim));
+    noteWorldRow(static_cast<float>(labelX - 14), static_cast<float>(za::max(right, widest) + 6), static_cast<float>(y),
+        static_cast<float>(y + dim));
 
     if(selected)
     {

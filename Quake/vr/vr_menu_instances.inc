@@ -432,6 +432,79 @@ bool qvr::menu::worldContent(float top, float bottom, float (&box)[4])
     return any;
 }
 
+bool qvr::menu::worldPageShown(int page)
+{
+    if(page < 0 || page >= pageCount)
+    {
+        return false;
+    }
+    const auto& list = items(page);
+    return za::anyOf(list.begin(), list.end(), [](const Item& item) {
+        return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
+    });
+}
+
+void qvr::menu::worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vector<za::String>& values)
+{
+    settings.clear();
+    values.clear();
+    if(page < 0 || page >= pageCount)
+    {
+        return;
+    }
+    const auto put = [&](cvar_t* c, za::String v) {
+        settings.pushBack(c);
+        values.pushBack(static_cast<za::String&&>(v));
+    };
+    for(const Item& item : items(page))
+    {
+        if(!item.cvar || item.hidden)
+        {
+            continue;
+        }
+        switch(item.kind)
+        {
+            case Item::Cycle:
+                for(const Choice& c : item.choices)
+                {
+                    put(item.cvar, za::String{va("%g", c.value)});
+                }
+                break;
+            case Item::Slider:
+                put(item.cvar, za::String{va("%g", item.min)});
+                put(item.cvar, za::String{va("%g", item.max)});
+                put(item.cvar, za::String{va("%g", item.min + item.step)});
+                if(item.negativeLabel)
+                {
+                    put(item.cvar, za::String{"-1"});
+                }
+                break;
+            case Item::Classic:
+            {
+                // (Its choices are Ironwail's own: stepped through as its row steps them, then put back.)
+                if(M_Options_Opens(item.arg))
+                {
+                    break;
+                }
+                const za::String was{item.cvar->string};
+                constexpr int mostSteps = 24;
+                for(int s = 0; s < mostSteps; s++)
+                {
+                    M_Options_Adjust(item.arg, 1);
+                    if(!ZA_STRCMP(item.cvar->string, was.cStr()))
+                    {
+                        break;
+                    }
+                    put(item.cvar, za::String{item.cvar->string});
+                }
+                Cvar_Set(item.cvar->name, was.cStr());
+                break;
+            }
+            default: break;
+        }
+    }
+}
+
 bool qvr::menu::worldRowSlider(int panel)
 {
     const MenuInstance& w = menuInstances[worldSlot(panel)];

@@ -1294,6 +1294,27 @@ void VR_Restock_Put ()
 		// return;
 		return;
 	}
+	// (tutfix3, his words 2026-12-01: "regardless the swords should not spawn forever") Bounded whatever the count
+	// matched: none made while `count` + VR_RESTOCK_PILE things of its class (a weapon's: any thrown weapon) lie within
+	// its distance, e.g. a weapon spawned with other flags than the kind it counts (weapon_dagger's, before the fix).
+	{
+		const int cls_ = self->contents.id ();
+		constexpr float VR_RESTOCK_PILE = 3.0f;
+		float pile = 0.0f;
+		for (int p = bi::nextent (G->world).ofs (); p; p = bi::nextent (Ent (p)).ofs ())
+		{
+			frame.loop ();
+			const bool kind = QCPP_SEQ(E(p)->classname, cls_) || QCPP_SEQ(E(p)->classname, QSTR(53762, "thrown_weapon"));
+			if (kind && E(p)->modelindex && qbi::vlen((E(p)->absmin + E(p)->absmax) * 0.5f - self->origin) <= self->distance)
+			{
+				pile = pile + 1.0f;
+			}
+		}
+		if (pile >= self->count + VR_RESTOCK_PILE)
+		{
+			return;
+		}
+	}
 	// entity e = VR_Tut_Make(self.contents, self.origin, self.contentsflags, self.model, self.angles);
 	e = qc::VR_Tut_Make(self->contents, self->origin, self->contentsflags, self->model, self->angles);
 	// if(e != world)

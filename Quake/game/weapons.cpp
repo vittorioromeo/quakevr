@@ -472,11 +472,10 @@ void updateAmmoCounters ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::updateAmmoCounters);
 	// updateAmmoCounter(cVR_OffHand, VRGetCurrentAmmo(cVR_OffHand));
-	qc::VRGetCurrentAmmo (G->cVR_OffHand);
-	qc::updateAmmoCounter (G->cVR_OffHand, F(OFS_RETURN));
+	// (tutfix3: the ammo as the calls return it; the conversion read a stale OFS_RETURN)
+	qc::updateAmmoCounter (G->cVR_OffHand, qc::VRGetCurrentAmmo (G->cVR_OffHand));
 	// updateAmmoCounter(cVR_MainHand, VRGetCurrentAmmo(cVR_MainHand));
-	qc::VRGetCurrentAmmo (G->TRUE_);
-	qc::updateAmmoCounter (G->TRUE_, F(OFS_RETURN));
+	qc::updateAmmoCounter (G->TRUE_, qc::VRGetCurrentAmmo (G->TRUE_));
 	// }
 }
 
