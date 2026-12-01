@@ -13742,6 +13742,30 @@ server, alias submission in every scene, and (new) the spatial audio mix at 4.2-
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
 
+## The room's reverb at half the mix's rate (branch agent/questopt6-2, 2026-12-01)
+
+The spatial mix's reverb (Steam Audio's convolution with 2 s of the simulated response, 4 ambisonic channels) was its
+biggest part: 1.8 ms a paint call on the Quest in ad_tears (the open map's ambient sounds keep it running), 85% of
+the mix's wall time on PC. Now its simulation and convolution run at half the mix's rate (22.05 kHz, frames of 128):
+the voices' sends summed and decimated (`HalfBand`, a 47-tap Blackman sinc at a quarter of the rate), the four
+ambisonic channels interpolated back for the decode at 44.1 kHz (Steam Audio makes HRTFs at 44.1 and 48 kHz only),
+the level kept (x1.414: its response has the same level a sample at any rate, half the energy a second). The same
+sound: with Quake's 11 kHz sound (sndspeed 11025, the default) the reverb is low-passed to 5.5 kHz after it anyway
+(renderVoices' AntiAlias); with any other sndspeed, or the parametric reverb (quality 0), it stays at the full rate.
+
+- `vr_snd_reverb_half` (1; not archived): 0 the full rate. Changing it rebuilds the simulation (a hitch, then some
+  seconds without reverb). The game-time render (vr_timescale_wav) follows the live one's rate.
+- Files: vr_audio.cpp/.hpp (Mixer::setReverb's div, reverbConvolve, reverbDecode, HalfBand), vr_audio_internal.hpp,
+  vr_audiotest_room.cpp (testReverbHalf), vr_cvars.inc.
+- Tests: `vr_snd_test reverbhalf` (also under `reverb` and `all`): energy in three windows within 1.5 dB and RT60 within
+  20% of the full rate's (measured 0.6 dB, 4%); it writes reverb_half_{on,off}_{small,hall}.wav to listen to.
+  `vr_snd_test all` 41/0, vr_snd_mixcheck_test 4/0. PC runs need `-Sound` and `SDL_AUDIODRIVER=dummy` (no device).
+- Quest (QUEST_OPTIMISATIONS.md, "The room's reverb at half the mix's rate"): reverb_conv 1.78 -> 0.88 ms a call, the
+  mix 4.8 -> 3.9 ms; PC 44 -> 15-22 ms a second of sound.
+- Not done (budget): the world shader's light loop (step 2 of the brief); the reverb's remaining wait on busy pool
+  threads (above). Seen: Steam Audio's reflection simulation takes 362 ms a run on PC in ad_tears (388k triangles),
+  every 0.25 s on a pool worker: on the Quest likely most of a core; worth a look (fewer rays outdoors, a longer
+  interval when the listener stands still).
 ## Tutorial and hub panels: swim rows, fixed layout, the dagger pile, no Game Style panel, flat underwater view (branch agent/tutfix3, 2026-12-01)
 
 His words (words_1201t): 10. "the swimming options world UI panel should not include "air supply" nor "underwater fx".
