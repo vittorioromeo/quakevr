@@ -1585,6 +1585,36 @@ shove's blow with the kick's numbers: 1.5 times its stamina, 1.25 times its push
 time, curve and offset: Tunables > Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_kick_report`
 (vr_flatkick.cpp; ROUND26.md, "Flat-screen front kick on MMB").
 
+### Kick tuning
+
+Debug > Reports > Show Front Kick Spot (`vr_flat_kick_debug 1`; kickspot) draws where the kick key pressed now would land,
+as the game's blow decides it (`flatkick::spot`, vr_flatkick_spot.cpp, mirroring vr_melee_bash.cpp VR_FlatShove's kick and
+VR_Bash_FindNow): a ball the foot's size (green a body, yellow a wall or a prop, red nothing: the foot's full extension;
+looking down past the stomp's pitch, the stomp's spot, cyan on a body), the sweep's hull (white), the drawn foot's path
+(blue) and the torso aim's height on its target (a white cross). Each kick prints `flatkick spot: ...` (what, how far
+ahead, how high over his feet, the sweep's extent). What decides the point:
+
+- **Height:** `torsoAim`: the nearest damageable thing within `vr_flat_kick_aim_cone` (25) degrees of the level look and
+  `vr_flat_kick_aim_range` (96) units (to its box); the sweep goes at `vr_flat_kick_aim_torso` (0.55) of its box up from
+  its bottom (nothing there: his own box's), held between 10 and 50 units over his feet. The camera tilts it
+  (`vr_flat_kick_tilt_share` 0.4 of the pitch, at most `_tilt_down` 20 / `_tilt_up` 8 degrees: the foot's line from the
+  hip turned, down to 2 units over his feet). The drawn foot goes `vr_flat_kick_aim_up` (6) units over that height.
+- **Reach and width:** the sweep is a segment across his front at that height, its middle 0.3 m ahead of his head
+  (fixed, VR_FLATSHOVE_OUT), 0.3 m across plus 2 units each way along, swept forward by 0.75 m times
+  `vr_flat_kick_sweep_reach` (1.3) in 4 steps; a body counts when a step crosses its box grown by 6 times
+  `vr_flat_kick_sweep_width` (1.15) units (a monster's model: within that plus the melee tolerance,
+  `vr_hit_tolerance_melee` 2). At world scale 1.2: about 0.5 to 49 units ahead of his origin, 23 wide.
+- **No body met:** the foot's path from the hip (4 under his origin) 40 units out at the aim's height plus aim_up meets a
+  wall, a brush or a prop's mesh `vr_flat_kick_foot_radius` (4) short (a melee hit there); `vr_flat_kick_foot_out` (1)
+  moves the drawn foot sideways only.
+- **Stomp:** past `vr_flat_kick_stomp_pitch` (60) down on the ground: `_stomp_ahead` (14) units ahead, a lying body within
+  `_stomp_radius` (20).
+
+Known mismatches the view shows: the torso aim locks on up to 96 units away while the sweep reaches about 49, so the leg
+aims at an enemy it cannot hit (the spot stays red); 0.55 of a grunt's box is about its belt (`vr_flat_kick_aim_torso`
+0.65-0.7 is its chest); the sweep is centred on his middle while the drawn foot comes from the kicking hip.
+`vr_flat_kick_spot_test` checks the spot against the game's kicks.
+
 ## The leg sweep
 
 Crouched, the kick key (`vr_flat_key_kick`) sweeps instead of kicking (sweepkick 2026-12-01; `vr_flat_legsweep_enable`):

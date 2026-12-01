@@ -34,6 +34,7 @@
 #include "vr_box3d.hpp"
 #include "vr_dirparryviz.hpp"
 #include "vr_disarmviz.hpp"
+#include "vr_flatkick.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_enemy.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
@@ -1180,7 +1181,8 @@ extern "C" void VR_RagtoolOverlay(void)
     // (Show Disarm Volumes', Show Directional Parry's lines too; and Show Melee Arcs', Show Aim Cones' and Show Melee Blades':
     // queued by the view in flatscreen play as in a headset's, drawn by none, his report 2026-11-25.)
     const bool debugLines = tool.on || disarmviz::on() || dirparryviz::on() || vr_enemy_melee_arc_show.value != 0.f ||
-                            vr_enemy_aim_show.value != 0.f || vr_debug_melee_blades.value != 0.f;
+                            vr_enemy_aim_show.value != 0.f || vr_debug_melee_blades.value != 0.f ||
+                            flatkick::spotShown(); // (kickspot: Show Front Kick Spot's)
     if(!debugLines || vrActive())
     {
         return;

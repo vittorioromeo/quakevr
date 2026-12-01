@@ -1598,6 +1598,7 @@ void init()
     disarmTestInit(); // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
     tiltTestInit(); // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
     stompTestInit(); // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
+    spotTestInit(); // vr_flat_kick_spot_test (Debug > Tests; kickspot)
 }
 
 void press(const char* from)
@@ -1649,6 +1650,7 @@ void press(const char* from)
     k.jump = !cl.onground; // (jumpkick: pressed in the air; the whole kick a jumping one)
     k.stomp = !k.jump && stompWanted(cl.viewangles[PITCH]); // (kickstomp: looking almost straight down)
     aimAtPress(k);
+    spotPrint(from); // (kickspot: vr_flat_kick_debug)
     if(vr_flatplay_debug.value)
     {
         Con_Printf("flatkick (%s): the %s leg, aim %s %.1f%s\n", from, k.side ? "right" : "left", k.aimFound ? "at" : "none", k.aimZ,
@@ -1665,6 +1667,7 @@ void frame(bool on)
     disarmTestFrame();
     tiltTestFrame();
     stompTestFrame();
+    spotTestFrame();
     Kick& k = st();
     if(!on)
     {
@@ -2205,7 +2208,13 @@ void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm
         to = org + k->extOff;
         return;
     }
-    // (Not drawn here, a remote client's: pathHipUnder, pathReach.)
+    footPathEstimate(player, yaw, aimZ, from, to); // (not drawn here, a remote client's)
+}
+
+void footPathEstimate(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to)
+{
+    // (pathHipUnder, pathReach.)
+    const glm::vec3 org = geom::vec(player->v.origin);
     constexpr float reach = pathReach;
     from = org - kickUp * pathHipUnder;
     const float dz = za::clamp(aimZ + za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f) - from.z, -0.6f * reach, 0.9f * reach);

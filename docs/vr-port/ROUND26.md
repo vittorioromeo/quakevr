@@ -15147,6 +15147,25 @@ amount. Damage should be 1.5x higher (after quad is applied), and push 1.5x high
 
 Root cause of "renumbered tunables / edited headers or unity members do not rebuild": the ccache build (CMake default for clang-cl: a .d file via -clang:-MD -clang:-MF) got no .d on a cache hit, so Ninja recorded 0 header deps for every cached object (927 of 1043). CMakeLists.txt (QVR_CCACHE) now uses /showIncludes (deps=msvc), which ccache replays on a hit: ninja -t deps lists headers for all but 2 objects; editing a unity member (gu_ad_breakable) or tunables/vr_tunables_misc_2.hpp rebuilds its dependents (vr_tunables.cpp: its static_asserts then catch a stale table). First build after this change recompiles everything (new cache keys).
 
+## kickspot: Show Front Kick Spot (branch agent/kickspot, 2026-12-01)
+
+His words (words_1201flat3 item 6): "add a debug option to see where the front kick would hit (like a 3D spot)? The
+target location feels a bit off on enemies, I would like to see it and be able to tweak it (also add/suggest cvars)".
+- `vr_flat_kick_debug 1` (Debug > Reports > Show Front Kick Spot): each frame in flat play, `flatkick::spot` foretells the
+  kick key's blow as VR_FlatShove's kick / VR_Bash_FindNow make it (torso aim height, the swept segment, each monster's
+  padded box then its model via `hitmodel::segment`, else `contact()` on the foot's path; past the stomp pitch, stompAim)
+  and draws a ball the foot's size there (green body, yellow wall/prop, red nothing, cyan stomp body), the sweep's hull,
+  the foot's path and the aim's cross (lines queued in vr_view's debug draws; the flat overlay draws them,
+  VR_RagtoolOverlay). Each press prints `flatkick spot (...)`. New `flatkick::footPathEstimate` (footPath's fallback).
+- What decides the point and the cvars: FLATPLAY.md, "Kick tuning". Findings: the aim locks on to 96 u (`_aim_range`)
+  but the sweep reaches ~49 u ahead of his origin (0.3 m out + 0.75 m x 1.3 + pad 6.9, world scale 1.2): a grunt 60 u
+  away is aimed at and never hit; 0.55 of a grunt's box (`_aim_torso`) lands at its belt/gun in the screenshot; the
+  sweep is centred on his middle while the drawn foot comes from the right hip. The head (headpos) does not move with
+  the kick's view lean (the spot at the press is the blow's). No defaults changed.
+- Test `vr_flat_kick_spot_test` (Debug > Tests; vrtesthall, -flatscreenmode): far grunt (76 u) aimed at, foretold no
+  body, the game hit none; near grunt (36 u) foretold and hit, same aim height, same body count, the spot on its box at
+  the aim height; the marker queued while on (68 lines), none off; the stomp's spot; nothing ahead. 11/0. Scene
+  `flatkick_spot`. menu_paths.txt regenerated (quadkick's, kickstomp's, walljump's rows and this one's).
 ## Flat rope hands, ropeclimb3b: the thumb "regression" was stale builds; pace and wrist (branch agent/ropeclimb3, 2026-12-01)
 - The thumb/pole failures ropeclimb3 chased were stale objects, not its code: the old ninja/ccache builds did not rebuild
   the includers of renumbered tunables headers, vr_cvars.inc or vr_view_internal.hpp (mantle3's SeatView change hid

@@ -195,6 +195,8 @@ struct Contact
 // The kicking foot's path for the game (the server's, at the blow): from the hip to full extension as this player's seat
 // draws it (its last frame), else estimated from his box at `aimZ` (vr_flat_kick_aim_up over it).
 void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to);
+// The same estimated from his box alone (no kick drawn: a remote client's, and kickspot's marker while no kick runs).
+void footPathEstimate(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to);
 // A blow's push on the loose props along `from`..`to` (and as far again `across` to either side): each one met pushed where
 // met along the line at `speed` units/s, `mass` kg behind it (box3d::push). How many; the first's edict number into
 // `first`. On the server's VM.
@@ -283,5 +285,44 @@ struct StompReport
 // vr_flat_kick_stomp_test (vr_flatkick_stomp.cpp): its command; its step once a frame (from frame()).
 void stompTestInit();
 void stompTestFrame();
+
+// kickspot (his words 2026-12-01, words_1201flat3 item 6: "add a debug option to see where the front kick would hit (like a
+// 3D spot)? The target location feels a bit off on enemies, I would like to see it and be able to tweak it";
+// vr_flatkick_spot.cpp, FLATPLAY.md "Kick tuning"). Where the kick key pressed now by `player` looking at `yaw`, `pitch`
+// (degrees, down +) would land, as the game's blow decides it (vr_melee_bash.cpp VR_FlatShove's kick, VR_Bash_FindNow): the
+// torso aim's height (torsoAim); the sweep: a segment across his front at that height, starting VR_FLATSHOVE_OUT ahead of
+// his head, swept forward in 4 steps over the reach, each body's box (a monster's model: hitmodel) grown by the pad; no body
+// met: the foot's path's contact (a wall, a brush, a prop's mesh); looking down past the stomp's pitch on the ground: the
+// stomp's spot (stompAim). On the server's VM.
+struct Spot
+{
+    bool stomp{false};
+    int kind{0};            // 0 nothing met (the foot's full extension), 1 a body the sweep meets, 2 a wall or a brush,
+                            // 3 a prop's mesh, 4 a stomp's body
+    int target{0};          // what it meets (edict number; 0 the world or nothing)
+    int bodies{0};          // how many bodies the sweep meets (the game's blow lands on each)
+    int step{-1};           // the sweep's step (0..3) that meets the body
+    bool precise{false};    // ... its model tested (hitmodel), not its box
+    glm::vec3 point{0.f};   // the marker: where it meets it
+    Aim aim;
+    glm::vec3 head{0.f};    // the blow's start (VRGetHeadPos: headpos, else his eyes)
+    glm::vec3 grip{0.f};    // the sweep segment's middle at its first step (at the aim's height)
+    glm::vec3 fwd{1.f, 0.f, 0.f};
+    glm::vec3 across{0.f};  // the segment's half (to his right)
+    float reach{0.f};       // how far forward it sweeps
+    float pad{0.f};         // the bodies' boxes (models) grown by this
+    float tol{0.f};         // ... a model's by the melee tolerance too
+    glm::vec3 pathFrom{0.f}, pathTo{0.f}; // the foot's path (the hip to full extension; a stomp's: to its spot)
+};
+[[nodiscard]] Spot spot(const edict_s* player, float yaw, float pitch);
+// vr_flat_kick_debug on in flatscreen play with a game here (the flat overlay draws the debug lines then).
+[[nodiscard]] bool spotShown();
+// The view's debug draws: the marker, the sweep's hull, the foot's path (vr_flat_kick_debug).
+void spotDraw();
+// press(): the kick's spot printed (vr_flat_kick_debug).
+void spotPrint(const char* from);
+// vr_flat_kick_spot_test (vr_flatkick_spot.cpp): its command; its step once a frame (from frame()).
+void spotTestInit();
+void spotTestFrame();
 
 } // namespace qvr::flatkick
