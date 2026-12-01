@@ -15791,3 +15791,31 @@ Entity counts the same (vrstart: num_edicts 141, active 119).
   yield to the gun's contact in the first 0.5 s (or a gun body welded to the hand with its frame set each step:
   persistent contacts).
 - menu_paths.txt regenerated (the new row; two rope rows from origin/next).
+
+## gunbody3: the gun shape gives way to aims and tugs; the depth not solved (branch agent/gunbody, 2026-12-02)
+
+- **Gives way:** a held weapon's shape has no contacts with its body while the body aims from the floor
+  (`vr_agrunt_ragfire`: `r.active.aim.on` with weight) or is in a tug-of-war (a stagger's tug, or a player's tug hold on
+  it): `gunYields` in `vr_box3d_contacts.cpp` (selfTouches). With `vr_knockdown_gun_collide 1`, agrunt 19, 21, 237
+  (33/0) and 239 (6/0) pass with `sv_random_seed 1` (237 and 239 were 30/3 and 4/2: a pistol's box on the chest held
+  the aimed arm off its target, 0 shots).
+- **Test 258** now splits the fall (0.25-1.5 s after the shove, at most 1.5 u) from lying (1.5-3 s, at most 1 u).
+  Seed 1: shotgun fall 1.03 / lying 0.60, nailgun 0.60 / 0.00, launcher 2.55 / 2.54 (FAIL). The run_baseline batch
+  (other seeds): launcher 1.54 / 0.00. The launcher varies run to run between 0 and 2.5 lying.
+- **Tried, kept in history (commit 318974a44, reverted by the next):** the gun shape on its own light body welded to
+  the hand (`b3WeldJoint`, its frame set each step to the drawn weapon), so its contacts persist instead of the shape
+  being remade almost every step (468 refits in one run of 258). Findings: (1) left to the weld the body was 2-15 u
+  behind the hand with no contact on it (the parts are moved by more than joints and drives); putting it on the drawn
+  weapon each step (b3Body_SetTransform keeps contacts) fixed that, the depth then being the drawn weapon's own;
+  (2) the contacts then stretch the weld (8-47 u in a step for the launcher) rather than move the hand, even at
+  240 Hz; a heavier gun body helps (4-8 kg: shotgun and nailgun 0 lying, launcher 0-2.3) but the launcher's
+  knockdown ended after 1-2 s in both runs (unstable); (3) letting the holding arm's drive give way while its gun
+  presses (strength x0 or x0.35) flung the arm (the launcher's box 80+ u off). Also tried: the holding arm's own upper
+  arm left out of the gun's pairs (a gun along a bent forearm lies on it; the weld held 2.4 u off with one contact
+  there); worth keeping with any future body.
+- **Why the launcher:** its box is 85 x 18 x 23 u (the model's bounds x0.85: its sight and grip make it far fatter
+  than its tube) and the knockdown's pose lays it across the chest; the corners alone are 2-4 u in. A thinner shape
+  for long guns (a capsule along the barrel, or the bounds of the barrel's vertices) is the next thing to try, before
+  any further solver work.
+- Not changed: 39 fails with the setting on and off (as before). The batch also failed 231 (tughand index curl), 63
+  (friendly fire) and 237 round 2 (nail pistol, 0 shots); see the report for which are this branch's.
