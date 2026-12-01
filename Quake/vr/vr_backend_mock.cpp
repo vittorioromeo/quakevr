@@ -502,6 +502,33 @@ void playFrame(double now, glm::vec3* vel, glm::vec3* angVel, bool* played)
     }
 }
 
+// An eye's field of view (vr_mock_fov: the left eye's "left right up down" in degrees, the right eye's mirrored; ""
+// the mock's own, both eyes alike).
+[[nodiscard]] Fov mockEyeFov(int eye)
+{
+    float deg[4] = {};
+    if(!q_strcasecmp(vr_mock_fov.string, "quest3"))
+    {
+        deg[0] = 54.f, deg[1] = 43.f, deg[2] = 47.f, deg[3] = 51.f;
+    }
+    else
+    {
+        const char* s = vr_mock_fov.string;
+        for(float& d : deg)
+        {
+            char* end = nullptr;
+            d = strtof(s, &end);
+            if(end == s || d <= 0.f || d >= 89.f)
+            {
+                return Fov{};
+            }
+            s = end;
+        }
+    }
+    const float l = glm::radians(deg[0]), r = glm::radians(deg[1]);
+    return Fov{eye == 0 ? -l : -r, eye == 0 ? r : l, glm::radians(deg[2]), -glm::radians(deg[3])};
+}
+
 // vr_mock_look <pitch> <yaw>: the head's orientation in degrees (pitch down positive).
 
 void mockLook_f()
@@ -2202,7 +2229,7 @@ public:
                 continue;
             }
             frame.eyes[eye].pose.position.x += eye == 0 ? -halfIpd : halfIpd;
-            const Fov f{};
+            const Fov f = mockEyeFov(eye);
             frame.eyes[eye].fov = {reducedFovAngle(f.left), reducedFovAngle(f.right), reducedFovAngle(f.up), reducedFovAngle(f.down)};
         }
         // vr_mock_gaze "right up" (degrees from the head's forward): a tracked gaze (vr_foveated_gaze).

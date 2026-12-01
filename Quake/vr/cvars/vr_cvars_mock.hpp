@@ -30,5 +30,6 @@ extern cvar_t vr_mock_shake;
 extern cvar_t vr_mock_shake_turn;
 extern cvar_t vr_mock_gaze;
 extern cvar_t vr_mock_eye_tracking;
+extern cvar_t vr_mock_fov;
 
 } // namespace qvr
