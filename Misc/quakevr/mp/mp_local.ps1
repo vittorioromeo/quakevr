@@ -9,7 +9,7 @@
 #   powershell -File Misc/quakevr/mp/mp_local.ps1 -Room                    the host gets a room code (Host Game page; vr_mp_roomcode)
 #
 # -BaseDir: the Quake folder (id1, and quakevr/ or a link to it); default the Steam one. -Exe: default this checkout's
-# newest build (ReleaseLTO or Release). The joining game writes no config (-noconfigwrite) and opens no microphone.
+# newest build (release-lto or release preset). The joining game writes no config (-noconfigwrite) and opens no microphone.
 # Each game reads commands appended to its inbox file (printed at the end): e.g. "impulse 100" adds a bot on the host;
 # close the windows as usual when done. The two windows sit side by side (-windowpos), centred on the main screen.
 param(
@@ -32,11 +32,12 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 if (-not $Exe) {
-    # (the newest build of this checkout: ReleaseLTO or Release)
-    $bin = Join-Path $repo "Windows\VisualStudio\Build-ironwail\bin\x64"
-    $found = @("ReleaseLTO", "Release") | ForEach-Object { Join-Path $bin "$_\ironwail.exe" } | Where-Object { Test-Path $_ }
+    # (the newest build of this checkout: the release-lto or release preset's)
+    # (the CMake presets' folders, Misc/quakevr/qvr_paths.py: build\win-release-lto, build\win-release)
+    $bin = Join-Path $repo "build"
+    $found = @("win-release-lto", "win-release") | ForEach-Object { Join-Path $bin "$_\ironwail.exe" } | Where-Object { Test-Path $_ }
     if ($found) { $Exe = ($found | Get-Item | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName }
-    else { $Exe = Join-Path $bin "Release\ironwail.exe" }
+    else { $Exe = Join-Path $bin "win-release\ironwail.exe" }
 }
 if (-not (Test-Path $Exe)) { throw "no ironwail.exe at $Exe (build it, or pass -Exe)" }
 if (-not (Test-Path (Join-Path $BaseDir "id1"))) { throw "no id1 folder in $BaseDir (pass -BaseDir <your Quake folder>)" }

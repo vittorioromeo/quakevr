@@ -161,10 +161,10 @@ set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/vr_qccpp.cpp" PROPERTIES 
 get_filename_component(QVR_GAME_DIR "${CMAKE_CURRENT_LIST_DIR}/../game" ABSOLUTE)
 file(GLOB_RECURSE QVR_GAME_SRC CONFIGURE_DEPENDS "${QVR_GAME_DIR}/*.cpp")
 target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../game")
-# Unity groups (Windows: on, 8 files a group, as quakevr.props's QvrGameUnity; QVR_GAME_UNITY=0: one file a compile, the
+# Unity groups (Windows: on, 8 files a group; QVR_GAME_UNITY=0: one file a compile, the
 # default elsewhere; docs/vr-port/BUILD_SPEED.md, "Unity groups for the game code"): Misc/quakevr/game_unity.py joins the
-# game files into ${CMAKE_BINARY_DIR}/gameunity/gu_<a member>.cpp, the same groups as the Visual Studio build's (it is
-# given the files as the project names them). The members stay in the target as headers (the IDE lists them), the group
+# game files into ${CMAKE_BINARY_DIR}/gameunity/gu_<a member>.cpp (it is given the files relative to the
+# repository root). The members stay in the target as headers (the IDE lists them), the group
 # files and the files left on their own are compiled. Before every build that changed a game file (or game_unity.py) the
 # groups are written again (a group file only when its text changes); when the set of groups changes, the build stops
 # once ("QVR-GAMEUNITY: ... build again") and the next one configures anew with the new groups.
@@ -179,11 +179,11 @@ set(QVR_GAME_COMPILED ${QVR_GAME_SRC})
 if (QVR_GAME_UNITY GREATER 0)
 	find_package(Python3 REQUIRED COMPONENTS Interpreter)
 	set(QVR_GU_DIR "${CMAKE_BINARY_DIR}/gameunity")
-	set(QVR_VSDIR "${CMAKE_CURRENT_LIST_DIR}/../../Windows/VisualStudio")
-	get_filename_component(QVR_VSDIR "${QVR_VSDIR}" ABSOLUTE)
+	set(QVR_GU_BASE "${CMAKE_CURRENT_LIST_DIR}/../..") # (the items' base: the repository's root)
+	get_filename_component(QVR_GU_BASE "${QVR_GU_BASE}" ABSOLUTE)
 	set(QVR_GU_ITEMS "")
 	foreach(f ${QVR_GAME_SRC})
-		file(RELATIVE_PATH r "${QVR_VSDIR}" "${f}")
+		file(RELATIVE_PATH r "${QVR_GU_BASE}" "${f}")
 		string(REPLACE "/" "\\" r "${r}")
 		string(APPEND QVR_GU_ITEMS "${r}\n")
 	endforeach()
@@ -194,7 +194,7 @@ if (QVR_GAME_UNITY GREATER 0)
 	if (QVR_GAME_TESTS_O0)
 		list(APPEND QVR_GU_ARGS --tests-o0)
 	endif()
-	execute_process(COMMAND "${Python3_EXECUTABLE}" "${QVR_GU_SCRIPT}" ${QVR_GU_ARGS} WORKING_DIRECTORY "${QVR_VSDIR}"
+	execute_process(COMMAND "${Python3_EXECUTABLE}" "${QVR_GU_SCRIPT}" ${QVR_GU_ARGS} WORKING_DIRECTORY "${QVR_GU_BASE}"
 		RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
 	if (NOT rc EQUAL 0)
 		message(FATAL_ERROR "game_unity.py failed: ${out}")
@@ -215,7 +215,7 @@ if (QVR_GAME_UNITY GREATER 0)
 	file(STRINGS "${QVR_GU_DIR}/solo.txt" QVR_GU_SOLO_ITEMS)
 	foreach(it ${QVR_GU_SOLO_ITEMS})
 		string(REPLACE "\\" "/" it "${it}")
-		get_filename_component(it "${QVR_VSDIR}/${it}" ABSOLUTE)
+		get_filename_component(it "${QVR_GU_BASE}/${it}" ABSOLUTE)
 		list(APPEND QVR_GU_SOLO "${it}")
 	endforeach()
 	set(QVR_GU_MEMBERS ${QVR_GAME_SRC})
@@ -230,7 +230,7 @@ if (QVR_GAME_UNITY GREATER 0)
 	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QVR_GU_RECONF}" "${QVR_GU_SCRIPT}")
 	file(GLOB_RECURSE QVR_GAME_HDR CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../game/*.h")
 	add_custom_command(OUTPUT "${QVR_GU_DIR}/groups.stamp"
-		COMMAND "${CMAKE_COMMAND}" "-DPYTHON=${Python3_EXECUTABLE}" "-DSCRIPT=${QVR_GU_SCRIPT}" "-DVSDIR=${QVR_VSDIR}"
+		COMMAND "${CMAKE_COMMAND}" "-DPYTHON=${Python3_EXECUTABLE}" "-DSCRIPT=${QVR_GU_SCRIPT}" "-DBASE=${QVR_GU_BASE}"
 			"-DDIR=${QVR_GU_DIR}" "-DARGS=${QVR_GU_ARGS}" -P "${CMAKE_CURRENT_LIST_DIR}/qvr_game_unity.cmake"
 		DEPENDS ${QVR_GAME_SRC} ${QVR_GAME_HDR} "${QVR_GU_SCRIPT}" "${QVR_GU_DIR}/items.txt" "${CMAKE_CURRENT_LIST_DIR}/qvr_game_unity.cmake"
 		BYPRODUCTS ${QVR_GU_FILES}

@@ -211,11 +211,12 @@ if (PC_MIKMOD_FOUND OR PC_MODPLUG_FOUND OR PC_XMP_FOUND)
 endif()
 
 if (QVR_WINCLANG)
-	# QVR: the run-time DLLs next to the exe, as quakevr.props's QvrCopyRuntimeDlls (codecs, SDL2, curl, zlib, Steam
-	# Audio; OpenXR's loader: vr.cmake): only those that changed, when the exe is linked.
+	# QVR: the run-time DLLs next to the exe (codecs, SDL2, curl, zlib, Steam Audio; OpenXR's loader: vr.cmake) and the
+	# engine's ironwail.pak (the release package ships it beside the exe): only those that changed, when the exe is linked.
 	file(GLOB QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/codecs/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/SDL2/lib64/*.dll"
 		"${CMAKE_CURRENT_SOURCE_DIR}/Windows/curl/lib/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/zlib/x64/*.dll"
 		"${CMAKE_CURRENT_SOURCE_DIR}/Quake/vr/external/steamaudio/lib/windows-x64/phonon.dll")
+	list(APPEND QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Quake/ironwail.pak")
 	add_custom_command(TARGET ironwail POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${QVR_RUNTIME_DLLS} $<TARGET_FILE_DIR:ironwail>
 		VERBATIM)

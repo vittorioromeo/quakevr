@@ -217,7 +217,7 @@ from mp_load import Load  # noqa: E402
 import subprocess  # noqa: E402
 
 REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-EXE = os.path.join(REPO, "Windows", "VisualStudio", "Build-ironwail", "bin", "x64", "Release", "ironwail.exe")
+EXE = os.path.join(REPO, "build", "win-release", "ironwail.exe")  # (the release preset: Misc/quakevr/qvr_paths.py)
 
 BASE_MS = 300  # the bound on seeing another player move off, without added lag (two 72 Hz ticks, a lerp, frames)
 
