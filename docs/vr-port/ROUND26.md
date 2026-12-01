@@ -14580,3 +14580,20 @@ His words (flat session 12-01, item 2): slower ("the stride cvar range should be
 - **Review:** qvr-kit/review/1201flat/crawl2_knee_width.png (top-down, width 1 vs 0.8, the same frame).
 ## f10bind (2026-12-01)
 F10 = vr_flat_tp_toggle was already in quakevr/default.cfg and Quake/default_cfg.h (so fresh configs and Reset to defaults, which exec default.cfg, bind it; no other default claims F10). Saved configs from before still had the old default F10 quit: vr_checkbindings (vr_input.cpp migrateF10) now swaps exactly that for vr_flat_tp_toggle; a player own F10 bind is kept. Test: Misc/quakevr/f10bind_test.sh (3/0).
+
+## qvr.ps1: build and run any configuration from PowerShell, flat or VR, no Visual Studio (branch agent/qvrps1, 2026-12-01)
+
+His ask: PowerShell commands replacing the Visual Studio GUI, CMake + Ninja underneath, build or build and run any
+configuration, easy switching between flat and VR. `qvr.ps1` (repository root; Windows PowerShell 5.1 or 7, no developer
+prompt) over CMakePresets.json: `qvr build|run|br|rebuild|clean|configure [config]`, `qvr configs`, `qvr mode flat|vr`
+(kept in build/qvr.json, git-ignored), `qvr default <config>`, `qvr basedir <folder>`, `qvr help`. Run = his
+ironwail.vcxproj.user setup (game folder as working directory, `-basedir <it> -game quakevr`, `-flatscreenmode` in flat
+mode), the console log streamed (-condebugfile build/win-<config>/qconsole.log), the exit code shown and returned;
+`-- <args>` to the game; -Headless as the tests (hidden, no dialogs, +vr_backend mock in VR). Misc/quakevr/qvr_profile.ps1
+(dot-source in $PROFILE): the `qvr` alias with tab completion (commands, presets, flat/vr), `qb`, `qr`, `qbr`.
+New presets release-tracy (ThinLTO + Tracy, = Release-Tracy) and release-tracyfull (Tracy, call stacks 8, system tracing,
+no ThinLTO, = Release-TracyFull): vr.cmake QVR_TRACY / QVR_TRACY_CALLSTACK / QVR_TRACY_SYSTEM_TRACING (TracyClient.cpp as
+the qvr_tracy library, Tracy's defines on what ironwail.vcxproj compiles, dbghelp). How-to: BUILD_SPEED.md, "Command line
+(no Visual Studio): qvr.ps1". Checked from a plain powershell.exe: build release/debug/release-tracyfull, br flat
+headless on e1m1 (exit 0), run VR on the mock, mode persisting, completion (TabExpansion2), a compile error stopping the
+build with the error shown. release-tracy (ThinLTO) not built here (the same code as tracyfull plus release-lto's flags).
