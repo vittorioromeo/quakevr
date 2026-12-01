@@ -1550,6 +1550,11 @@ QVR_SLIDER(vr_knockdown_push,
            ext(0.f, 10.f),
            "How hard the shove throws the body, times the shove's own push: the fastest its travel starts (Travel "
            "sets how far). 0: it drops where it stood.")
+QVR_TOGGLE(vr_knockdown_gun_collide,
+           "Gun Collides With Owner",
+           "A knocked-down or staggering enemy's gun meets its own body and limbs (not the hands and forearms holding "
+           "it), so it no longer passes through its torso or legs as it falls and lies. Off: only its torso and head, "
+           "as before. Taken at the next knockdown.")
 QVR_SLIDER(vr_knockdown_shove_travel,
            "Travel",
            0.f,

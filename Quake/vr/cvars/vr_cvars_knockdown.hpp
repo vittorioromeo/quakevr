@@ -25,6 +25,7 @@ extern cvar_t vr_knockdown_getup_shove;
 extern cvar_t vr_knockdown_getup_shove_step;
 extern cvar_t vr_knockdown_getup_shove_late;
 extern cvar_t vr_knockdown_push;
+extern cvar_t vr_knockdown_gun_collide;
 extern cvar_t vr_knockdown_shove_travel;
 extern cvar_t vr_knockdown_shove_topple_angle;
 extern cvar_t vr_knockdown_shove_topple_time;

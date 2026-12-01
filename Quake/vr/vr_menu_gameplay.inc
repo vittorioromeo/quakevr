@@ -305,6 +305,7 @@ void kdTrigWeightRows(za::Vector<Item>& items)
         row(opt::vr_knockdown_keep_time),
         row(opt::vr_knockdown_keep_max),
         row(opt::vr_knockdown_push),
+        row(opt::vr_knockdown_gun_collide),
         row(opt::vr_knockdown_shove_travel).developer(),
         row(opt::vr_knockdown_shove_topple_angle).developer(),
         row(opt::vr_knockdown_shove_topple_time).developer(),
