@@ -40,8 +40,13 @@
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "tunables/vr_tunables_misc_u.hpp"
 #include "tunables/vr_tunables_misc_v.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
+#include "vr_geom.hpp"
 #include "vr_holsterzones.hpp"
 #include "vr_lines.hpp"
+#include "vr_torso.hpp"
+#include "vr_testkit.hpp"
+#include "cmd.h"
 #include "vr_menu.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seated.hpp"
@@ -458,6 +463,71 @@ bool legsMoveOff = false; // seat-shared: set and cleared within one vr_flat_hol
     return flatplay::active() ? CLAMP(0.f, za::max(vr_flat_holster_bob_h.value, vr_flat_holster_bob_v.value), 1.f) : 1.f;
 }
 
+// The eyes' swing about the neck as the head pitches and rolls (as vr_climb.cpp's eyeToNeck*): metres along the head's
+// forward and up from the neck's pivot to the eyes.
+constexpr float EYES_FROM_NECK_FWD = 0.08f;
+constexpr float EYES_FROM_NECK_UP = 0.08f;
+// Equipment Anchor Headset: the gear never lower than this over the floor (metres; lying down, a deep crouch).
+constexpr float GEAR_OVER_FLOOR = 0.1f;
+
+// (holsteranchor, GitHub #85 item 1) Equipment Anchor (vr_gear_anchor): what carries the holsters and pouches from their
+// places on the standing body (avatar::standing) to where they are now; the one placement the zones the hands reach for
+// and the drawn gear both take (holsterPositions, pouchPosition, ammoPouchPosition). Body: the avatar's Follower (the
+// drawn body's lean and crouch), the hips' gear riding the legs (onTheThigh, onBothThighs) and the crouched shift
+// (crouchShift). Headset (hands::State::gearOnHead, VR): each keeps its offset from the head as the standing body has it,
+// turned from the body's yaw to the gear's (State::gearYaw: the head's past a deadzone, torso::gearYaw), from the head's
+// place with its pitch and roll taken out (looking down at a holster the eyes swing forward about the neck: the upright
+// eyes' place instead), so its height is the head's less the calibrated standing body's drop (crouching takes them down
+// with you), never under the floor; leaning, the hips' turn and walking move nothing from the head.
+class Carrier
+{
+public:
+    explicit Carrier(const hands::State& s) : follow(s), onHead(s.gearOnHead)
+    {
+        if(!onHead)
+        {
+            return;
+        }
+        const float m2u = units::metresToUnits();
+        standingHead = avatar::standing(s).head;
+        const float turnRad = glm::radians(s.gearYaw - s.bodyYaw);
+        const float c = za::cos(turnRad), sn = za::sin(turnRad);
+        turn = glm::mat3{glm::vec3{c, sn, 0.f}, glm::vec3{-sn, c, 0.f}, glm::vec3{0.f, 0.f, 1.f}};
+        glm::vec3 f, r, u, fy, ry, uy;
+        hands::angleVectors(s.headAngles, f, r, u);
+        hands::angleVectors({0.f, s.headAngles.y, 0.f}, fy, ry, uy);
+        head = s.head - ((f - fy) * EYES_FROM_NECK_FWD + (u - uy) * EYES_FROM_NECK_UP) * m2u;
+        floor = s.head.z - (s.headHeight - GEAR_OVER_FLOOR) * m2u;
+    }
+
+    // Where a point given for the standing body is now (`part`: what carries it on the body).
+    [[nodiscard]] glm::vec3 operator()(avatar::Part part, const glm::vec3& standingPoint) const
+    {
+        if(!onHead)
+        {
+            return follow(part, standingPoint);
+        }
+        glm::vec3 at = head + turn * (standingPoint - standingHead);
+        at.z = za::max(at.z, floor);
+        return at;
+    }
+
+    // The crouched pose's shift of a holster (`holster`; -1 the ammo pouch): none from the head.
+    [[nodiscard]] glm::vec3 crouched(const hands::State& s, int holster) const
+    {
+        return onHead ? glm::vec3{0.f} : crouchShift(s, holster, follow.crouchPose());
+    }
+
+    avatar::Follower follow;
+    bool onHead{false};
+
+private:
+    glm::vec3 standingHead{0.f};
+    glm::vec3 head{0.f};
+    glm::mat3 turn{1.f};
+    float floor{0.f};
+};
+
 void onTheThigh(const avatar::Follower& follow, Holster holster, glm::vec3& pos, HolsterPlate* plate)
 {
     const float amount = CLAMP(0.f, vr_holster_leg_follow.value, 1.f);
@@ -509,26 +579,30 @@ void onBothThighs(const avatar::Follower& follow, glm::vec3& pos)
     }
 }
 
-// With vr_body_anchors: where the holster is for the standing body, carried by the pelvis (hips)
-// or the chest, and (`plate`) the body's surface there; the hips' on the thighs (onTheThigh).
+// With vr_body_anchors (or Equipment Anchor Headset): where the holster is for the standing body, carried by the pelvis
+// (hips) or the chest (or the head: Carrier), and (`plate`) the body's surface there; the hips' on the thighs (onTheThigh;
+// not from the head), the crouched shift on top.
 [[nodiscard]] glm::vec3 followingHolsterPosition(
-    const avatar::Follower& follow, const hands::State& standing, Holster holster, HolsterPlate* plate = nullptr)
+    const Carrier& carry, const hands::State& s, const hands::State& standing, Holster holster, HolsterPlate* plate = nullptr)
 {
     const avatar::Part part = holster == LeftHip || holster == RightHip ? avatar::Part::Pelvis : avatar::Part::Chest;
     const bool hip = holster == LeftHip || holster == RightHip;
     const glm::vec3 pos = onTheBody(standing, holster, fitToBody(standing, legacyHolsterPosition(standing, holster), hip));
-    glm::vec3 now = follow(part, pos);
+    glm::vec3 now = carry(part, pos);
     const bool onBody = plate && isOnTheBody(holster);
     if(onBody)
     {
-        // The Follower moves points rigidly: directions follow as the difference of two.
+        // The carrier moves points rigidly: directions follow as the difference of two.
         const HolsterPlate p = plateOnTheBody(standing, holster, pos);
-        plate->out = follow(part, pos + p.out) - now;
-        plate->up = follow(part, pos + p.up) - now;
+        plate->out = carry(part, pos + p.out) - now;
+        plate->up = carry(part, pos + p.up) - now;
         plate->clearance = p.clearance;
     }
-    onTheThigh(follow, holster, now, onBody ? plate : nullptr);
-    return now;
+    if(!carry.onHead)
+    {
+        onTheThigh(carry.follow, holster, now, onBody ? plate : nullptr);
+    }
+    return now + carry.crouched(s, holster);
 }
 
 [[nodiscard]] Hotspot hotspot(
@@ -607,13 +681,13 @@ float holsterReach(Holster holster)
 
 glm::vec3 holsterPosition(const hands::State& s, Holster holster)
 {
-    if(!vr_body_anchors.value)
+    if(!vr_body_anchors.value && !s.gearOnHead)
     {
         return legacyHolsterPosition(s, holster) + crouchShift(s, holster, avatar::crouchPoseShare(s));
     }
 
-    const avatar::Follower follow{s};
-    return followingHolsterPosition(follow, avatar::standing(s), holster) + crouchShift(s, holster, follow.crouchPose());
+    const Carrier carry{s};
+    return followingHolsterPosition(carry, s, avatar::standing(s), holster);
 }
 
 HolsterPositions holsterPositions(const hands::State& s, HolsterPlates* plates)
@@ -623,7 +697,7 @@ HolsterPositions holsterPositions(const hands::State& s, HolsterPlates* plates)
     {
         *plates = HolsterPlates{};
     }
-    if(!vr_body_anchors.value)
+    if(!vr_body_anchors.value && !s.gearOnHead)
     {
         const float w = avatar::crouchPoseShare(s);
         for(int h = 0; h < HolsterCount; h++)
@@ -633,12 +707,11 @@ HolsterPositions holsterPositions(const hands::State& s, HolsterPlates* plates)
         return out;
     }
 
-    const avatar::Follower follow{s};
+    const Carrier carry{s};
     const hands::State standing = avatar::standing(s);
     for(int h = 0; h < HolsterCount; h++)
     {
-        out[h] = followingHolsterPosition(follow, standing, static_cast<Holster>(h), plates ? &(*plates)[h] : nullptr) +
-                 crouchShift(s, h, follow.crouchPose());
+        out[h] = followingHolsterPosition(carry, s, standing, static_cast<Holster>(h), plates ? &(*plates)[h] : nullptr);
     }
     return out;
 }
@@ -659,22 +732,22 @@ glm::vec3 pouchPosition(const hands::State& s, HolsterPlate* plate)
     {
         *plate = HolsterPlate{};
     }
-    if(!vr_body_anchors.value)
+    if(!vr_body_anchors.value && !s.gearOnHead)
     {
         return legacyPouchPosition(s);
     }
-    const avatar::Follower follow{s};
+    const Carrier carry{s};
     const hands::State standing = avatar::standing(s);
     // On the body drawn or not (vr_body_mode 0 too): the old placement's point is in the player's own torso, which a real
     // hand can't reach (his note 2026-11-21, "with vr_body_mode 0 I was not able to interact with the ammo pouch").
     const glm::vec3 pos = pouchOnTheBody(standing, fitToBody(standing, legacyPouchPosition(standing), true));
-    const glm::vec3 now = follow(avatar::Part::Pelvis, pos);
+    const glm::vec3 now = carry(avatar::Part::Pelvis, pos);
     if(plate)
     {
-        // The Follower moves points rigidly: directions follow as the difference of two.
+        // The carrier moves points rigidly: directions follow as the difference of two.
         const HolsterPlate p = plateOnTheRing(standing, true, pos);
-        plate->out = follow(avatar::Part::Pelvis, pos + p.out) - now;
-        plate->up = follow(avatar::Part::Pelvis, pos + p.up) - now;
+        plate->out = carry(avatar::Part::Pelvis, pos + p.out) - now;
+        plate->up = carry(avatar::Part::Pelvis, pos + p.up) - now;
         plate->clearance = p.clearance;
     }
     return now;
@@ -705,12 +778,12 @@ glm::vec3 ammoPouchPosition(const hands::State& s, HolsterPlate* plate)
     {
         *plate = HolsterPlate{};
     }
-    if(!vr_body_anchors.value)
+    if(!vr_body_anchors.value && !s.gearOnHead)
     {
         return legacyAmmoPouchPosition(s) + crouchShift(s, -1, avatar::crouchPoseShare(s)) + flatprocreload::pouchOffset(s.bodyYaw);
     }
-    const avatar::Follower follow{s};
-    const glm::vec3 crouched = crouchShift(s, -1, follow.crouchPose());
+    const Carrier carry{s};
+    const glm::vec3 crouched = carry.crouched(s, -1);
     const hands::State standing = avatar::standing(s);
     // On the body drawn or not, as the grenade pouch (pouchPosition): without it, the old placement was in the belly.
     glm::vec3 pos = ammoPouchOnTheBody(standing, fitToBody(standing, legacyAmmoPouchPosition(standing), true));
@@ -720,15 +793,18 @@ glm::vec3 ammoPouchPosition(const hands::State& s, HolsterPlate* plate)
         hands::angleVectors({0.f, standing.bodyYaw, 0.f}, fwd, right, up);
         pos += fwd * vr_ammo_pouch_armor_x.value; // (off the plates: the pouch stands forward of them)
     }
-    glm::vec3 now = follow(avatar::Part::Pelvis, pos);
+    glm::vec3 now = carry(avatar::Part::Pelvis, pos);
     if(plate)
     {
         const HolsterPlate p = plateOnTheRing(standing, true, pos);
-        plate->out = follow(avatar::Part::Pelvis, pos + p.out) - now;
-        plate->up = follow(avatar::Part::Pelvis, pos + p.up) - now;
+        plate->out = carry(avatar::Part::Pelvis, pos + p.out) - now;
+        plate->up = carry(avatar::Part::Pelvis, pos + p.up) - now;
         plate->clearance = p.clearance;
     }
-    onBothThighs(follow, now);
+    if(!carry.onHead)
+    {
+        onBothThighs(carry.follow, now);
+    }
     return now + crouched + flatprocreload::pouchOffset(standing.bodyYaw); // (flat-screen play's own nudge: 0 otherwise)
 }
 
@@ -1021,6 +1097,171 @@ bool standingHolsters(const hands::State& s, StandingHolsters& out)
         }
     }
     return true;
+}
+
+float gearYaw(const hands::State& s)
+{
+    return s.gearOnHead ? s.gearYaw : s.bodyYaw;
+}
+
+namespace
+{
+
+testkit::Tally gearAnchorTest; // seat-shared: vr_gear_anchor_test's tally (one test at a time)
+
+void gearCheck(bool ok, const char* what, float value, float limit)
+{
+    gearAnchorTest.check(ok);
+    Con_Printf("vr_gear_anchor_test: %s %s (%.2f, limit %.2f)\n", ok ? "PASS" : "FAIL", what, value, limit);
+}
+
+constexpr int GEAR_COUNT = HolsterCount + 2; // the holsters, the grenade pouch, the ammo pouch
+
+// Every holster and pouch for `s`: in the world, or (`fromHead`) off the head in the gear's yaw (forward, right, up).
+[[nodiscard]] za::Array<glm::vec3, GEAR_COUNT> gearPlaces(const hands::State& s, bool fromHead)
+{
+    za::Array<glm::vec3, GEAR_COUNT> out{};
+    const HolsterPositions hp = holsterPositions(s);
+    for(int h = 0; h < HolsterCount; h++)
+    {
+        out[static_cast<za::SizeT>(h)] = hp[static_cast<za::SizeT>(h)];
+    }
+    out[HolsterCount] = pouchPosition(s);
+    out[HolsterCount + 1] = ammoPouchPosition(s);
+    if(fromHead)
+    {
+        glm::vec3 fwd, right, up;
+        hands::angleVectors({0.f, gearYaw(s), 0.f}, fwd, right, up);
+        for(glm::vec3& p : out)
+        {
+            const glm::vec3 d = p - s.head;
+            p = {glm::dot(d, fwd), glm::dot(d, right), d.z};
+        }
+    }
+    return out;
+}
+
+[[nodiscard]] float gearMostOff(const za::Array<glm::vec3, GEAR_COUNT>& a, const za::Array<glm::vec3, GEAR_COUNT>& b)
+{
+    float most = 0.f;
+    for(za::SizeT i = 0; i < a.size(); i++)
+    {
+        most = za::max(most, glm::distance(a[i], b[i]));
+    }
+    return most;
+}
+
+void gearStill(const hands::State& live)
+{
+    hands::State s = live;
+    s.gearOnHead = true;
+    const float m2u = units::metresToUnits();
+    const za::Array<glm::vec3, GEAR_COUNT> base = gearPlaces(s, true);
+    glm::vec3 fwd, right, up;
+    hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
+
+    // Leant 30 degrees forward from the hips (0.6 m of trunk), the head level; the hips turned 45; walked 100 units.
+    const float trunk = 0.6f * m2u;
+    const auto lean = [&](hands::State& t) {
+        const glm::vec3 ahead = fwd * (za::sin(glm::radians(30.f)) * trunk);
+        const float drop = (1.f - za::cos(glm::radians(30.f))) * trunk;
+        t.head += ahead - glm::vec3{0.f, 0.f, drop};
+        t.lean += ahead;
+        t.headHeight -= drop / m2u;
+        t.leanHold = 1.f;
+    };
+    const auto twist = [](hands::State& t) { t.bodyYaw += 45.f; };
+    const auto walk = [&](hands::State& t) {
+        const glm::vec3 d = fwd * 80.f + right * 60.f;
+        t.head += d;
+        t.playerOrigin += d;
+        t.spaceOrigin += d;
+        t.pos[0] += d;
+        t.pos[1] += d;
+    };
+    const float limit = 1.f;
+    const auto offHead = [&](const hands::State& t, const char* what) {
+        const float off = gearMostOff(base, gearPlaces(t, true));
+        gearCheck(off <= limit, what, off, limit);
+    };
+    hands::State t = s;
+    lean(t);
+    offHead(t, "leant 30 deg: each as far off the head as before");
+    t = s;
+    twist(t);
+    offHead(t, "hips turned 45 deg");
+    t = s;
+    walk(t);
+    offHead(t, "walked 100 units");
+    t = s;
+    lean(t);
+    twist(t);
+    walk(t);
+    offHead(t, "all three");
+
+    // The head pitched 40 degrees down and rolled 15 about the neck (the eyes swing forward and down): nothing moves.
+    t = s;
+    glm::vec3 f0, r0, u0, f1, r1, u1;
+    hands::angleVectors({0.f, s.headAngles.y, 0.f}, f0, r0, u0);
+    t.headAngles = {40.f, s.headAngles.y, 15.f};
+    hands::angleVectors(t.headAngles, f1, r1, u1);
+    const glm::vec3 swing = ((f1 - f0) * EYES_FROM_NECK_FWD + (u1 - u0) * EYES_FROM_NECK_UP) * m2u;
+    t.head += swing;
+    t.lean += glm::vec3{swing.x, swing.y, 0.f}; // (the lean: the head's offset from the box, as the hands update has it)
+    t.headHeight += swing.z / m2u;
+    const float pitched = gearMostOff(gearPlaces(s, false), gearPlaces(t, false));
+    gearCheck(pitched <= limit, "head pitched 40 and rolled 15: none moved (world)", pitched, limit);
+
+    // Body mode for contrast: the hips' turn carries them (else the test above proves nothing).
+    s.gearOnHead = false;
+    t = s;
+    twist(t);
+    const float bodyTurn = gearMostOff(gearPlaces(s, false), gearPlaces(t, false));
+    gearCheck(bodyTurn > 4.f, "Body mode: the hips' turn moves them", bodyTurn, 4.f);
+}
+
+} // namespace
+
+void gearAnchorTest_f()
+{
+    const char* part = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "";
+    const hands::State& s = hands::current();
+    if(!q_strcasecmp(part, "verdict"))
+    {
+        gearAnchorTest.verdict("vr_gear_anchor_test");
+        gearAnchorTest.reset();
+        return;
+    }
+    if(!s.valid)
+    {
+        gearCheck(false, "no hands yet", 0.f, 0.f);
+        return;
+    }
+    if(!q_strcasecmp(part, "still"))
+    {
+        gearCheck(s.gearOnHead, "vr_gear_anchor 1 puts your gear on the head", s.gearOnHead ? 1.f : 0.f, 1.f);
+        gearStill(s);
+    }
+    else if(!q_strcasecmp(part, "mark"))
+    {
+        torso::gearMark();
+        Con_Printf("vr_gear_anchor_test: marked at %.1f\n", torso::gearYawInSpace());
+    }
+    else if(!q_strcasecmp(part, "flick"))
+    {
+        const float most = Cmd_Argc() >= 3 ? Q_atof(Cmd_Argv(2)) : vr_gear_anchor_deadzone.value;
+        gearCheck(torso::gearSwing() < most, "a glance round: the gear turned less than the deadzone", torso::gearSwing(), most);
+    }
+    else if(!q_strcasecmp(part, "follow"))
+    {
+        const float tol = Cmd_Argc() >= 3 ? Q_atof(Cmd_Argv(2)) : 2.f;
+        const float off = za::abs(geom::yawDelta(s.gearYaw, s.headAngles.y));
+        gearCheck(off <= tol, "facing a way: the gear turned after the head", off, tol);
+    }
+    else
+    {
+        Con_Printf("usage: vr_gear_anchor_test still|mark|flick [<max>]|follow [<tol>]|verdict\n");
+    }
 }
 
 } // namespace qvr::body

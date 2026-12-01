@@ -36,6 +36,11 @@ struct State
     glm::vec3 headAngles{};  // pitch, yaw, roll (view convention: pitch down is positive)
     float headHeight{0.f};      // metres above the play-space floor
     float bodyYaw{0.f};
+    // Equipment Anchor Headset (vr_gear_anchor 1, your own body in a headset only): the holsters and pouches keep their
+    // place from the head, turned to gearYaw (the head's yaw, past a deadzone: torso::gearYaw) instead of riding the body
+    // (body::holsterPositions and the rest).
+    bool gearOnHead{false};
+    float gearYaw{0.f};
     float crouchRatio{0.f};     // 0 standing .. 1 crouched (relative to vr_height_calibration)
     // Leaning (vr_lean_detect): how sure the head's offset from the box is a lean (1: the body stays where it stands)
     // rather than a step (0: it follows), and the cues that told (vr_debug_lean): the head's drop below its standing

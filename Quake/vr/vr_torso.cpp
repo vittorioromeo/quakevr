@@ -18,6 +18,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "vr_hands.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_t.hpp"
 #include "vr_units.hpp"
 #include "vr_geom.hpp"
@@ -182,9 +183,73 @@ float estimate(const hands::State& s, float headYaw, float turnYaw, bool handsVa
     return est.yaw + turnYaw;
 }
 
+namespace
+{
+
+// The gear's yaw (gearYaw), in the play space's degrees.
+struct GearYaw
+{
+    bool valid{false};
+    double time{0.0};
+    float yaw{0.f};
+    bool following{false}; // past the deadzone, easing to the head
+    float mark{0.f}, swing{0.f}; // vr_gear_anchor_test's probe: gearMark's yaw, the most off it since
+};
+
+GearYaw gear; // seat-shared: your own head's (a headset is one seat's), as `est`
+
+} // namespace
+
+float gearYaw(float headYaw, float turnYaw)
+{
+    const float head = yawDelta(headYaw, turnYaw);
+    const double dtRaw = gear.valid ? vr_gametime - gear.time : -1.0;
+    gear.time = vr_gametime;
+    if(dtRaw < 0.0 || dtRaw > 0.5) // first, or after a pause (a load, the menu): from the head
+    {
+        gear.yaw = head;
+        gear.following = false;
+    }
+    else
+    {
+        float off = yawDelta(head, gear.yaw);
+        if(za::fabs(off) > za::max(0.f, vr_gear_anchor_deadzone.value))
+        {
+            gear.following = true;
+        }
+        if(gear.following)
+        {
+            const float speed = vr_gear_anchor_speed.value;
+            gear.yaw = geom::wrap180(gear.yaw + (speed > 0.f ? off * (1.f - za::exp(-speed * static_cast<float>(dtRaw))) : off));
+            off = yawDelta(head, gear.yaw);
+            gear.following = za::fabs(off) > 1.f;
+        }
+    }
+    gear.valid = true;
+    gear.swing = za::max(gear.swing, za::fabs(yawDelta(gear.yaw, gear.mark)));
+    return gear.yaw + turnYaw;
+}
+
+void gearMark()
+{
+    gear.mark = gear.yaw;
+    gear.swing = 0.f;
+}
+
+float gearSwing()
+{
+    return gear.swing;
+}
+
+float gearYawInSpace()
+{
+    return gear.yaw;
+}
+
 void reset()
 {
     est.valid = false;
+    gear.valid = false;
 }
 
 void report_f()

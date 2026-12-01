@@ -176,7 +176,7 @@ void frameOf(const hands::State& s, int zone, const glm::vec3& pivot, glm::vec3&
         // Not drawn (dead, hidden): the body's frame at the reach point, out of the body (the shoulders' and the grenade
         // pouch's behind it).
         glm::vec3 fwd, right, u;
-        hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, u);
+        hands::angleVectors({0.f, body::gearYaw(s), 0.f}, fwd, right, u);
         const bool back = zone == body::LeftShoulder || zone == body::RightShoulder || zone == ZoneGrenadePouch;
         out = back ? -fwd : fwd;
         side = leftSide(zone) ? -right : right;
@@ -232,7 +232,7 @@ void frameOf(const hands::State& s, int zone, const glm::vec3& pivot, glm::vec3&
     const glm::vec3 stretch{za::abs(glm::dot(apart, out)), za::abs(glm::dot(apart, side)), za::abs(glm::dot(apart, up))};
     // Moved in the body's frame (as the holsters' own offsets): forward, outwards (the pouches: right), up.
     glm::vec3 fwd, right, bodyUp;
-    hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, bodyUp);
+    hands::angleVectors({0.f, body::gearYaw(s), 0.f}, fwd, right, bodyUp);
     const glm::vec3 outwards = leftSide(zone) ? -right : right;
     b.centre = (at + pivot) * 0.5f + fwd * k.x->value + outwards * k.y->value + bodyUp * k.z->value;
     // (Holster Setup's size, vr_holster_size_<zone>, about the middle.)
@@ -405,7 +405,7 @@ namespace
 [[nodiscard]] glm::vec3 bodyLocal(const hands::State& s, int zone, const glm::vec3& pivot, const glm::vec3& p)
 {
     glm::vec3 fwd, right, up;
-    hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
+    hands::angleVectors({0.f, body::gearYaw(s), 0.f}, fwd, right, up);
     const glm::vec3 d = p - pivot;
     return {glm::dot(d, fwd), glm::dot(d, leftSide(zone) ? -right : right), glm::dot(d, up)};
 }

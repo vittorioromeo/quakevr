@@ -158,6 +158,10 @@ za::Vector<Item> pageDebugViews()
         command("Print Holster Zones", "vr_holster_zones_report")
             .help("vr_holster_zones_report: each zone's middle and size (units from the eyes) and how deep each hand's "
                   "points are in each (under 1: inside), the old spheres' share beside."),
+        command("Check Equipment Anchor Headset", "vr_gear_anchor_test still; vr_gear_anchor_test verdict")
+            .help("vr_gear_anchor_test still (Equipment Anchor, on Holster Calibration): with Headset, every holster and "
+                  "pouch from where you stand now, leant, the hips turned and walked: each stays as far off your head "
+                  "(passes: within 1 unit); the console shows each check."),
         command("Print Holster Setup", "vr_holstersetup_report")
             .help("vr_holstersetup_report: whether Holster Setup runs (Options > Holster Calibration), "
                   "what is held, and each holster's and pouch's reach point (units from the eyes: forward, right, up) and size."),
