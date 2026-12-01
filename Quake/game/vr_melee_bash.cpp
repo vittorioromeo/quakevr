@@ -2020,6 +2020,11 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 			// runVel = normalize(way) * vr_test_shove_run; // (vr_knockdown_test 21/22's vr_test_shove_run)
 			runVel = qbi::normalize (way) * G->vr_test_shove_run;
 		}
+		else if (qvr::flatkick::testRunSpeed () > 0.0f)
+		{
+			runVel = qbi::normalize (way) *
+			         qvr::flatkick::testRunSpeed (); // (kickmomentum: vr_flat_kick_hit_test's running blows)
+		}
 		// runVel_z = 0;
 		runVel.z = 0.0f;
 		// run = runVel * normalize(way);
@@ -2034,6 +2039,12 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 			ternary = 0.0f;
 		}
 		run = ternary;
+		// (kickmomentum: a flat blow, the kick or a flat shove, carries vr_flat_blow_momentum of it; the headset's as before.)
+		if (qvr::flatkick::gameFlatBlow ())
+		{
+			run = run * qbi::max_ (0.0f, qvr::vr_flat_blow_momentum.value);
+			qvr::flatkick::gameReport ().run = run;
+		}
 		// run = run * min(1, max(0, monstergroupget(e, MGP_PUSH)) / VR_Push_Mass(e));
 		t0 = qbi::max_ (0.0f, bi::monstergroupget (e, G->IID_EMPATHY_SHIELDS_));
 		t0 = t0 / qc::VR_Push_Mass (e);
@@ -2060,6 +2071,11 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 	hands = qbi::max_ (1.0f, qc::VR_Shove_HandsPush (float (xHand == -1.0f)));
 	// vr_kd_stagger_far = hands * hands * speedUp;
 	G->vr_kd_stagger_far = (hands * hands) * speedUp;
+	if (qvr::flatkick::gameFlatBlow ())
+	{
+		qvr::flatkick::gameReport ().launch = pushSpeed + carried; // (kickmomentum: vr_flat_kick_hit_test's running blows)
+		qvr::flatkick::gameReport ().carried = carried;
+	}
 	// VR_Push(e, xForward, pushSpeed + carried, 140 * push);
 	qc::VR_Push (e, xForward, pushSpeed + carried, 140.0f * push);
 	// e.classname, dmg, vlen(e.velocity), run, stagger));

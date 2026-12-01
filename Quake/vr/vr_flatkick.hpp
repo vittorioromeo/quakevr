@@ -159,6 +159,9 @@ struct GameReport
     float viewPitch{0.f}; // ... the player's view pitch it was made from (the server's, degrees down +)
     bool  jump{false};    // jumpkick: the last kick was a jumping one (its Jumping multipliers)
     float damage{0.f};    // jumpkick: the last kick's damage handed to the blow (the shove's times the kick's)
+    float launch{0.f};    // kickmomentum: the last flat blow's speed into a monster, units/s (its push's and the run's)
+    float carried{0.f};   // ... the run's share of it (vr_shove_run_carry, vr_flat_blow_momentum)
+    float run{0.f}; // ... the run's speed along the blow carried, units/s (times those two; before the enemy's mass)
     // kickmelee: the kicks' foot on armed enemies' weapons (VR_FlatKick_Weapons), counted over all kicks.
     int       weaponNear{0};    // the last kick's monsters near the foot's path (armed or not)
     int       weaponTries{0};   // armed enemies near the foot's path asked (VR_AG_BlowOnWeapon)
@@ -227,6 +230,9 @@ void setGameKicking(bool on, bool jump = false);
 // stamina's stagger slides only as far as its stagger would have carried it, VR_Knockdown_Try).
 [[nodiscard]] bool gameFlatBlow();
 void               setGameFlatBlow(bool on);
+// kickmomentum: vr_flat_kick_hit_test's running blows land as if he ran into the enemy this fast (units/s along the
+// blow, the game's running carry; the shove's vr_test_shove_run alike); 0 while no such blow (his own velocity).
+[[nodiscard]] float testRunSpeed();
 
 // kickmelee (his words 2026-12-01: the kick and the jump-kick "should share the same code paths and interactions as
 // other melee attacks such as punches"): while VR_FlatKick_Weapons asks an armed enemy whether the kick struck its
