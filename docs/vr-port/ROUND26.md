@@ -15244,3 +15244,28 @@ findings as defaults. FLATPLAY.md "Kick tuning" has the current numbers.
   own tip (bf2ac7f52) and its merge (ac6000cb9), clean builds, drawn or not, gait trunk on or off: mantle3's new limits, not
   this branch; left to mantle3's owner. prone_test.py here 26/6 (flat jump, crawl speed 0, the tunnel): movement, never in a
   slide (SlideOff is not entered), not this change; not compared against next.
+
+## gamefmt: the game code (Quake/game) clang-formatted (branch agent/gamefmt, 2026-12-01)
+His ask (words_1201tools item 4), clangfmt's next step: `+ Quake/game/**` in `Misc/quakevr/clang_scope.txt` (721 game
+files reformatted; gview/, decls/, game_defs.cpp, game_table.cpp and the generated headers stay out), format only: a new
+`-tidy glob` line keeps it out of clang-tidy's scope (the converted code would flood it; the tidy baseline is unchanged).
+- `Quake/game/.clang-format` inherits the root's: tabs (`UseTab: ForIndentation`), `f (x)` (`SpaceBeforeParens: Always`),
+  `x {1}`, `ReflowComments: false` (each statement's QuakeC line stays whole), and NO column alignment (assignments,
+  declarations; trailing comments left where written): the fnum / g / qstr constant blocks are appended to by many
+  branches, and an aligned block re-aligns whole on a longer name (a merge conflict). Most of the churn is `f(` -> `f (`
+  (the converted code had both, 44/56) and case-label braces on their own line.
+- The tools read the game as tokens, not spacing: `Misc/quakevr/game_src.py` (`tight`: no whitespace but between two
+  words; `logical_lines`: a wrapped statement joined; `ns_block`). game_frames.py (members, the namespace blocks, function
+  bodies and their statements), game_gview.py (members, an `#include` indented inside `#if`, `glob<QG_VIEW> ()`),
+  game_types.py (members; its rewrite keeps the spacing), tests_for.py, fgdgen.py (wrapped signatures,
+  `self.set (&qfields::`), qvr_checks game_fnum (`constexpr int x = N;`, any spacing) and test_numbers (`f (` or `f(`).
+  Proof: every tool's output (test_numbers --list, game_fnum, game_frames.cpp, the game_types / gview / bi / unity checks,
+  the unity groups, fgdgen --report and quakevr.fgd, tests_for on 10 files, the generators' writes) byte-identical before
+  and after the tool change on the old tree, and on the reformatted tree (the old tools broke there: game_fnum,
+  game_frames, game_gview).
+- Gates: game_globals.h and game_fields.h whole (tables, one member a line). No other hand-aligned table in the game code
+  (scanned: one-row-a-line `{...},` runs, one-item lists, multi-space alignment the reformat touched: only game_rt.h's
+  macro backslashes, left to clang-format).
+- The one-shot idiom rewriters (game_idiom, game_calls, game_strs, ...) still expect the translation's spacing
+  (GAME_CPP_IDIOMS.md says so). The reformat is the last commit: `format_all.py --redo` remakes it on a newer next; a
+  branch touching game files merges it, then `qvr format -Fix`.

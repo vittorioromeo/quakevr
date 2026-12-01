@@ -1,4 +1,6 @@
 // game_fields.h -- an edict's fields as a struct at their offsets (E(e)->name): converted from QuakeC at the source switch (docs/vr-port/QC_TO_CPP.md); edit with the game code.
+// A table: one member a line, `\t<type> <name>; // <offset>` (Misc/quakevr/game_types.py and game_frames.py read it).
+// clang-format off
 #pragma once
 
 #include "game_types.h" // (Str, Ent, Fn: the typed members; Misc/quakevr/game_types.py)
