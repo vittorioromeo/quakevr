@@ -7,6 +7,9 @@
 //   - (phase 2) the window shows seat 2's own view (window::View::Desk), both seats' views drawn every frame, seat 2's
 //     filling the window from its own player, counted as drawn, with flat play's near plane (the window's float depth);
 //     two screenshots of the window (as it joins, and after its walk: its visor booted);
+//   - (sightmixed) each seat's iron sights in its own colour: seat 1's in the headset's eyes, seat 2's in the window (the
+//     sighted skins' images each view bound, read back: the texels that differ between them in each seat's hue), swapped
+//     in without an upload;
 //   - (flatseatleak) the headset's controllers reach seat 1 alone: the VR moving stick walks seat 1, seat 2 stands and its
 //     move has none of it; the VR main hand raised moves seat 1's arm, seat 2's arms (its own view's body, seat 1's view of
 //     it) kept; seat 2's usercmd and VR move (as the server has them) within their idle range under each VR input alone
@@ -37,6 +40,9 @@
 #include "menu.h"
 #include "SDL_mouse.h"
 #include "vr_seat.hpp"
+#include "vr_sights.hpp"
+#include "vr_engine_render.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_api_host.h"
@@ -81,6 +87,7 @@
 #include "vr_server.hpp"
 
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 #include <SDL.h>
@@ -107,6 +114,7 @@ enum class Step
     WaitGame, // the local game in play, seat 1 signed on
     WaitJoin, // vr_coop_flatseat 1: seat 2 in, signed on, viewing its player
     View,     // (phase 2) the window shows seat 2's view, both seats drawn
+    Sights,   // (sightmixed) seat 1's sight colour in the eyes, seat 2's in the window, swapped without uploads
     VrStick,  // (flatseatleak) the VR moving stick pushed: seat 1 walks, seat 2 stays (its move has none of it)
     VrSettle, // the stick let go: both players still again
     VrHands,  // the VR main hand raised: seat 1's arm follows, seat 2's arms (its own view's, seat 1's view of it) kept
@@ -231,6 +239,9 @@ struct MixedTest
     bool      seen1 = false, own1 = false, own0 = false;    // which of those bodies were posed
     float     idleMin[deskFields]{}, idleMax[deskFields]{}; // seat 2's move's fields over the idle frames
     float     vrDev[deskFields]{}; // ... how far past that range they went in this VR input's phase
+    // (sightmixed) the sights step: each seat's sight settings as it began (put back after), the uploads then
+    char         sightWas[2][3][32]{};
+    unsigned int sightUploads0 = 0;
 } mixedTest;
 
 bool check(const bool ok, const char* what)
@@ -849,6 +860,92 @@ void leakFrame()
     }
 }
 
+// (sightmixed) the sights' colours: frame 1 each seat its own (seat 1 sightHues[0], seat 2 sightHues[1], no front post
+// shift), sightSettle frames for the swaps' first uploads, then the probe over sightProbeFrames: the images each seat's
+// views bound, read back
+constexpr float       sightHues[2]     = {120.f, 240.f}; // green in the headset, blue at the desk
+constexpr int         sightSettle      = 12;
+constexpr int         sightProbeFrames = 12;
+constexpr float       sightHueSlack    = 25.f; // degrees: a view's sights within this of its seat's hue
+cvar_t* const         sightVars[3]     = {&vr_sight_hue, &vr_sight_saturation, &vr_sight_front_hue_shift};
+constexpr const char* sightSet[2][3]   = {{"120", "1", "0"}, {"240", "1", "0"}};
+
+[[nodiscard]] float hueApart(const float a, const float b)
+{
+    const float d = za::fabs(a - b);
+    return d > 180.f ? 360.f - d : d;
+}
+
+void sightsFrame()
+{
+    MixedTest& t = mixedTest;
+    if (t.frames == 1)
+    {
+        for (int s = 0; s < 2; ++s)
+        {
+            const Scope in(at(s));
+            for (int k = 0; k < 3; ++k)
+            {
+                q_strlcpy(t.sightWas[s][k], sightVars[k]->string, sizeof(t.sightWas[s][k]));
+                Cvar_SetQuick(sightVars[k], sightSet[s][k]);
+            }
+        }
+        return;
+    }
+    if (t.frames == sightSettle)
+    {
+        unsigned int swaps = 0;
+        int          kept = 0, keyed = 0;
+        TexMgr_VariantStats(&t.sightUploads0, &swaps, &kept, &keyed);
+        sights::probeStart();
+        return;
+    }
+    if (t.frames < sightSettle + sightProbeFrames)
+    {
+        return;
+    }
+    sights::probeStop();
+    const sights::ProbeResult r       = sights::probeCompare(0, 1);
+    unsigned int              uploads = 0, swaps = 0;
+    int                       kept = 0, keyed = 0;
+    TexMgr_VariantStats(&uploads, &swaps, &kept, &keyed);
+    uploads -= t.sightUploads0;
+    Con_Printf(
+        "%s: sights: %d skins in both views (%d one image, %d unread), %d texels differ, hue %.0f in the eyes, "
+        "%.0f in the window; %u uploads, %d keyed, %d kept aside\n",
+        testName,
+        r.skins,
+        r.same,
+        r.unread,
+        r.texels,
+        static_cast<double>(r.hue[0]),
+        static_cast<double>(r.hue[1]),
+        uploads,
+        keyed,
+        kept);
+    check(r.skins > 0 && r.unread == 0, va("a sighted skin drawn in both views, read back (%d skins)", r.skins));
+    check(r.texels > 0 && hueApart(r.hue[0], sightHues[0]) < sightHueSlack,
+          va("the headset's eyes draw seat 1's sights in its own colour (hue %.0f, want %.0f; %d texels differ)",
+             static_cast<double>(r.hue[0]),
+             static_cast<double>(sightHues[0]),
+             r.texels));
+    check(r.texels > 0 && hueApart(r.hue[1], sightHues[1]) < sightHueSlack,
+          va("the window draws seat 2's sights in its own colour (hue %.0f, want %.0f)",
+             static_cast<double>(r.hue[1]),
+             static_cast<double>(sightHues[1])));
+    check(r.steady, "each view bound one image of each sighted skin over the probe");
+    check(uploads == 0, va("the colours swapped in, not uploaded, at every view (%u uploads over the probe)", uploads));
+    for (int s = 0; s < 2; ++s)
+    {
+        const Scope in(at(s));
+        for (int k = 0; k < 3; ++k)
+        {
+            Cvar_SetQuick(sightVars[k], t.sightWas[s][k]);
+        }
+    }
+    go(Step::VrStick);
+}
+
 void testFrame()
 {
     MixedTest& t = mixedTest;
@@ -954,9 +1051,12 @@ void testFrame()
                 Key_SetBinding(K_MOUSE1, "+attack");
             }
             Cbuf_AddText("screenshot\n"); // (the run's -Out: the window as seat 2 sees it)
-            go(Step::VrStick);
+            go(Step::Sights);
             return;
         }
+        case Step::Sights:
+            sightsFrame();
+            return;
         case Step::Walk:
             if (t.frames == 2)
             {

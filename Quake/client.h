@@ -467,6 +467,9 @@ int VR_PlayerColourOfHue (float hue);		// ... the colours (shirt * 16 + pants) a
 int VR_MenuDrawHere (void);					// M_Draw: the menu drawn here (the window's pass, or its seat's tile)
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
 void VR_SightsApply (void);					// the iron sights' colour the current seat's (vr_sights.cpp: before its view's drawn)
+struct gltexture_s;
+extern int vr_sightprobe;				// (sightmixed: vr_seat_mixed_test) nonzero: r_alias.c reports the skins it binds
+void VR_SightProbeBound (struct gltexture_s *skin, struct gltexture_s *glow); // ... a sighted skin's images bound (vr_sights.cpp)
 void VR_FlatFeetSeatDrawn (int seat);		// a seat's view just drawn, its bodies posed (vr_flatfeet.cpp: vr_flat_feet_test's samples)
 int VR_SeatPrefsExchanging (void);			// a seat's preferences being swapped in or out (their callbacks run: vr_seatlook.cpp)
 int VR_SeatHueProbeOn (void);				// vr_seat_opts_test counts each tile's pixels by hue (SCR_SeatProbe's read-back)

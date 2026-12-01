@@ -25,8 +25,13 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Constants.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -531,8 +536,167 @@ void init()
 } // namespace qvr::sights
 
 // gl_screen.c's seat pass, before a seat's view: the sights' skins in its colour (splitopts: a seat's own hue; reloaded
-// only when it differs from the colour last applied)
+// only when it differs from the colour last applied); before the headset's eyes too (sightmixed: the headset seat's)
 extern "C" void VR_SightsApply()
 {
     applySightColor(true);
 }
+
+// (sightmixed: vr_seat_mixed_test) the probe of the sighted skins' images each seat's views bind
+extern "C"
+{
+    int vr_sightprobe = 0; // seat-shared: the test's switch (r_alias.c reads it)
+}
+
+namespace
+{
+
+constexpr int probeSlots = 32; // sighted skins (and their glows) noted per seat at most
+
+struct SightProbe
+{
+    struct Bound
+    {
+        gltexture_t* glt    = nullptr;
+        unsigned int texnum = 0; // the image its views bound
+    };
+    Bound bound[MAX_SPLITSEATS][probeSlots]{};
+    int   count[MAX_SPLITSEATS]{};
+    bool  unsteady[MAX_SPLITSEATS]{}; // a seat's views bound two images of one skin
+};
+SightProbe sightProbe; // seat-shared: the test's record of every seat's views
+
+// A sighted model's skin or glow ("progs/v_shot.mdl:frame0", "...:frame0_glow").
+[[nodiscard]] bool sightedTexture(const char* name)
+{
+    for (const char* m : sightedModels)
+    {
+        const za::SizeT n = ZA_STRLEN(m);
+        if (!q_strncasecmp(name, m, n) && name[n] == ':')
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void probeNote(gltexture_t* glt)
+{
+    const int seat = CL_SeatIndex();
+    if (!glt || seat < 0 || seat >= MAX_SPLITSEATS || !sightedTexture(glt->name))
+    {
+        return;
+    }
+    SightProbe& p = sightProbe;
+    for (int i = 0; i < p.count[seat]; ++i)
+    {
+        if (p.bound[seat][i].glt == glt)
+        {
+            p.unsteady[seat] = p.unsteady[seat] || p.bound[seat][i].texnum != glt->texnum;
+            return;
+        }
+    }
+    if (p.count[seat] < probeSlots)
+    {
+        p.bound[seat][p.count[seat]++] = {glt, glt->texnum};
+    }
+}
+
+// One of glt's images read back into `out` (RGBA), its size in w, h.
+[[nodiscard]] bool probeRead(gltexture_t* glt, const unsigned int texnum, za::Vector<za::U8>& out, int& w, int& h)
+{
+    out.resize(static_cast<za::SizeT>(glt->width) * glt->height * 4);
+    if (TexMgr_VariantRead(glt, texnum, out.data(), static_cast<int>(out.size()), &w, &h))
+    {
+        return true;
+    }
+    if (w <= 0 || h <= 0 || static_cast<za::SizeT>(w) * h * 4 <= out.size())
+    {
+        return false; // (no such image)
+    }
+    out.resize(static_cast<za::SizeT>(w) * h * 4);
+    return TexMgr_VariantRead(glt, texnum, out.data(), static_cast<int>(out.size()), &w, &h);
+}
+
+} // namespace
+
+extern "C" void VR_SightProbeBound(gltexture_t* skin, gltexture_t* glow)
+{
+    probeNote(skin);
+    probeNote(glow);
+}
+
+namespace qvr::sights
+{
+
+void probeStart()
+{
+    sightProbe    = SightProbe{};
+    vr_sightprobe = 1;
+}
+
+void probeStop()
+{
+    vr_sightprobe = 0;
+}
+
+ProbeResult probeCompare(const int seatA, const int seatB)
+{
+    ProbeResult        r;
+    const SightProbe&  p = sightProbe;
+    za::Vector<za::U8> a, b;
+    float              sum[2][2]{}; // each seat's image: the differing texels' hues as weighted unit vectors
+    r.steady = !p.unsteady[seatA] && !p.unsteady[seatB];
+    for (int i = 0; i < p.count[seatA]; ++i)
+    {
+        const SightProbe::Bound& ba = p.bound[seatA][i];
+        for (int j = 0; j < p.count[seatB]; ++j)
+        {
+            const SightProbe::Bound& bb = p.bound[seatB][j];
+            if (bb.glt != ba.glt)
+            {
+                continue;
+            }
+            r.skins++;
+            r.same += ba.texnum == bb.texnum;
+            int wa = 0, ha = 0, wb = 0, hb = 0;
+            if (ba.texnum == bb.texnum)
+            {
+                break; // (one image: no texel differs)
+            }
+            if (!probeRead(ba.glt, ba.texnum, a, wa, ha) || !probeRead(bb.glt, bb.texnum, b, wb, hb) || wa != wb || ha != hb)
+            {
+                r.unread++;
+                break;
+            }
+            for (int t = 0; t < wa * ha; ++t)
+            {
+                const za::U8* pa = &a[static_cast<za::SizeT>(t) * 4];
+                const za::U8* pb = &b[static_cast<za::SizeT>(t) * 4];
+                if (za::abs(pa[0] - pb[0]) + za::abs(pa[1] - pb[1]) + za::abs(pa[2] - pb[2]) <= 24)
+                {
+                    continue;
+                }
+                r.texels++;
+                const za::U8* px[2] = {pa, pb};
+                for (int k = 0; k < 2; ++k)
+                {
+                    float h = 0.f, s = 0.f, v = 0.f;
+                    toHsv(px[k], h, s, v);
+                    const float rad = h * za::pi / 180.f;
+                    sum[k][0] += s * v * za::cos(rad);
+                    sum[k][1] += s * v * za::sin(rad);
+                }
+            }
+            break;
+        }
+    }
+    for (int k = 0; k < 2; ++k)
+    {
+        const float deg = za::atan2(sum[k][1], sum[k][0]) * 180.f / za::pi;
+        r.hue[k]        = deg < 0.f ? deg + 360.f : deg;
+    }
+    return r;
+}
+
+} // namespace qvr::sights

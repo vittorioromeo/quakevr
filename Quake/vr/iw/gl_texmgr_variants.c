@@ -165,3 +165,25 @@ void TexMgr_VariantStats (unsigned int *uploads, unsigned int *swaps, int *kept,
 	for (i = 0; i < MAX_GLTEXTURES; i++)
 		*keyed += texmgr_variantkey[i] != 0;
 }
+
+// (vr_seat_mixed_test, sightmixed) the RGBA bytes of image `texnum` of glt (the one it holds, or one kept aside for it)
+// into `out` (`size` bytes at most), its size in *w, *h; false when glt has no such image or it doesn't fit.
+qboolean TexMgr_VariantRead (gltexture_t *glt, unsigned int texnum, byte *out, int size, int *w, int *h)
+{
+	GLint gw = 0, gh = 0;
+	int i;
+	qboolean known = texnum && glt->texnum == texnum;
+	for (i = 0; i < TEXVARIANTS && !known; i++)
+		known = texmgr_variants[i].glt == glt && texmgr_variants[i].texnum == texnum;
+	if (!known || glt->target != GL_TEXTURE_2D)
+		return false;
+	GL_BindNative (GL_TEXTURE0, GL_TEXTURE_2D, texnum);
+	glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &gw);
+	glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &gh);
+	*w = gw;
+	*h = gh;
+	if (gw <= 0 || gh <= 0 || gw * gh * 4 > size)
+		return false;
+	VR_GLGetTexImage (GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, out); // (its ES form under -glescompat)
+	return true;
+}
