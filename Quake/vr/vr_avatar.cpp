@@ -2684,6 +2684,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             k.shoulder[hand] = b.bones[clav + 1].pos;
             k.elbow[hand]    = b.bones[clav + 2].pos;
             k.wrist[hand]    = b.bones[clav + 3].pos;
+            k.handAxis[hand] = b.bones[clav + 3].rot[0];
             k.hip[side]      = b.bones[side == 0 ? ThighL : ThighR].pos;
             k.knee[side]     = b.bones[side == 0 ? CalfL : CalfR].pos;
             const Bone& foot = b.bones[side == 0 ? FootL : FootR];
