@@ -133,7 +133,7 @@ file: old and new files link together, because the table, the decls headers and 
 | 5 | Builtins: `QBUILTIN(qb::x, ...)` -> `bi::x (...)` typed wrappers generated from one signature table; then, hot builtins first (find, traceline, setorigin, sound, makevectors returning its vectors), the engine's PF_* split into a value core the wrapper calls, no OFS marshalling | generator for wrappers; the PF split by hand | 1 day + ~0.3 day per builtin split (~150; the 20 hottest first) | low for wrappers; medium for splits (tempstrings, OFS_RETURN readers) |
 | 6 | Typed calls: `QCPP_CALL` with OFS_PARM stores -> direct `qc::f (args)` where the callee is typed; untyped callees get typed signatures; thunks stay for the engine and dynamic calls | script (the generator already knows the signatures in the decls) | 2-3 days | low |
 | 7 | `self` as a parameter, bottom-up: a function whose callees all take `self` takes it too; the qc:: entry reads the global; `oself = self; self = e; ...; self = oself;` becomes a scoped swap (`SelfScope s (e);`) | call-graph script proposes, a human reviews | 1-2 weeks over the whole tree | medium: a callee that changes self |
-| 8 | Strings: `QSTR` -> named `Str` constants; prints through formatted C++ (Con_Printf/dprint helpers) instead of `sprintf`/`ftos` tempstrings | script for constants; prints by hand | 2-3 days | low (tempstring lifetimes vanish) |
+| 8 | Strings: `QSTR` -> named `Str` constants; prints through formatted C++ (Con_Printf/dprint helpers) instead of `sprintf`/`ftos` tempstrings | **done for the constants and the provable prints (qcidiom13)**: game_strs.py, game_prints.py | - | low: the hashes see string ids (the tempstring note below) |
 | 9 | Control flow: the 936 `goto`s and the `qcpp_case` chains to structured code and `switch`; `QCPP_STATE` -> `self.state (frame, fn)` | partly scripted; by hand per pattern | 1 week | low with hashes |
 | 10 | **Done (qcprofile, 2026-12-01)** for the counts: no statement counts (`FnFrame (num)`, `QCPP_ENTERF(fn)`, no `QCPP_COUNT`, `instr_total`, `profile`, `vr_qcprofile`, `profile_qc`, `vr_qcexec_time`); a loop counts its iterations for the runaway check (`QCPP_LOOP()`, `frame.loop ()`: the same limit, never sooner); `thinkcost` became `thinkcount` (thinks run: the LOD census reports thinks a grunt a frame); profiling is Tracy zones (`QVR_TRACY_SCOPE` in the costly game functions, a named zone at each engine entry) and vr_profile. Left: the `qct::` thunks shrink when the engine calls typed functions | by hand | - | none: nothing decided by the counts, the state hashes unchanged |
 
@@ -319,6 +319,44 @@ slot), 515 an implicit writer (a `bi::` wrapper...) reaches a read, 466 a loop w
 slot, 300 a read before any write, 186 an implicit writer on the read line. A scan for reads after a direct typed call
 (the stale form) finds none left. Not done: step 8 (QSTR -> named Str, formatted prints), step 9's gotos / qcpp_case
 chains / QCPP_STATE.
+
+qcidiom13 (2026-12-01), step 8, batches each proven by the 5 hashes identical to the base and saveload 30/0:
+
+| Batch | What | Count |
+|---|---|---|
+| 1 | named string immediates, Quake/game's top level (`game_strs.py --top`) | 25,439 in 464 files |
+| 2 | the same in ad, copper, dwell, frikbot; the print cores (pr_cmds.c) | 9,003 in 201 files |
+| 3 | typed prints (`game_prints.py`, run twice: the second after the OFS_RETURN rule was dropped) | 162 dprint + 68 bprint calls from 879 statements (215 ftos/vtos) in 65 files |
+
+1. **Named string immediates.** `Misc/quakevr/game_strs.py <files|dirs>` (its docstring): each file's
+   `namespace qstr` (in its anonymous namespace, beside g / fld / qb / fnum; game_unity.py renames it per group member)
+   holds one `constexpr game::StrImm name {ofs}; // "text"` per distinct immediate it reads, named from the text
+   (`qstr::monster_army`, `qstr::progs_soldier_mdl`, `qstr::empty`, `qstr::nl`; a clash in the file `_2`). game_types.h's
+   `StrImm` is the global slot, read when used (exactly what QSTR read: a global that merged an immediate keeps its
+   value); it converts to `Str`, `.id ()` where the translation wanted the int, and `QCPP_SEQ/SNE/SNOT` take it
+   (`qcpp_i (StrImm)`). `QSTRS(o, "t")` -> `qstr::t`, `QSTR(o, "t")` -> `qstr::t.id ()`, `Str (QSTR(...))` ->
+   `qstr::t`, `QF(QSTR(...))` -> `qstr::t.bits ()`. No QSTR is left in a game file (game_rt.h's macros stay for new
+   hand-written code). game_frames.py reads `qstr::` (a frame function's models). Per file, not one shared table: a
+   header of ~16,000 names would be parsed by every unity group (BUILD_SPEED.md), and a text shared by two mods has two
+   slots.
+2. **Typed prints.** `game::dprint (pieces...)` / `game::bprint (pieces...)` (game_bicore.h) print each piece as its
+   own one-argument builtin call did (pr_cmds.c: PF_VarString's work on texts, `PR_VarStrings`; `PFC_dprint` /
+   `PFC_bprint`): a `Str` / `StrImm` as it is, a float as ftos's text, a vector as vtos's, without the dispatch and the
+   OFS_PARM stores. `Misc/quakevr/game_prints.py` (its docstring) rewrites a run of `bi::dprint (...)` / `bi::bprint
+   (...)` statements (comment lines between moved above) into one call where the pieces are plain reads and the
+   function reads no parameter slot: `game::dprint (qstr::shove, E(m)->classname, qstr::landed_from, xDrop, qstr::nl);`.
+   **The tempstring stays inside the helper:** a number piece still calls ftos's core and leaves its string in
+   OFS_RETURN. Formatting into a local buffer changed beasts_bare's hash: the tempstring ring's first use of each of its
+   1,024 buffers takes an engine string slot (PR_SetEngineString), so skipping one renumbers every later engine string
+   (the entities' string fields: the same texts, other ids). `PFC_ftostext` / `PFC_vtostext` give the text alone (new
+   code that never made the tempstring); the helper can drop it once the hashes compare string texts, not ids.
+   Refused: 135 runs in functions that read a parameter slot (frame mode or an `F(OFS_PARM0)` read), 61 with a piece
+   that is a call (59 a `bi::sprintf` piece: already formatted, left), and every single-piece string print
+   (`bi::dprint (qstr::x)` stays: no tempstring to save).
+   Proof of the text: a developer-1 console capture of e1m1, hip1m1 and crowd_ad before and after batch 3, the same
+   lines but the timing ones (`scratch/qcidiom13_condiff.py` in the posebake tree; crowd_ad prints two converted lines).
+Left for step 8: `bi::cvar_set (name, bi::ftos (x))` (447: a typed `cvar_set (Str, float)` the same way), the
+`bi::sprintf` prints (one call already), sprint/centerprint (statement calls in qc:: wrappers), the refused runs.
 
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp

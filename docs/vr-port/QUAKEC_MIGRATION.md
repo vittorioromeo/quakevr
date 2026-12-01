@@ -344,7 +344,9 @@ The rules: builtins through `bi::` (a builtin missing from `Misc/quakevr/game_bi
 --gen`); fields read `e->f` and stored `e.set (&qfields::f, v)`; entities `Ent`, strings `Str` (`Str::engine ("text")`
 for a new constant), function references `Fn`; named constants from `game_consts.h` (`qk::NAME`) or your own
 `constexpr`; calls to other game functions as `qc::f (args)` with typed parameters (step 6; the callee's declaration in
-its `decls/<group>.h`); `self` swaps restored on every path (or a parameter instead of the global); float arithmetic in
+its `decls/<group>.h`); a string the progs' table already has through the file's `namespace qstr` (`qstr::name`,
+game_strs.py's form); a debug or broadcast print as one `game::dprint (pieces...)` / `game::bprint (pieces...)` call
+(strings, floats and vectors as they are: no `bi::ftos`; game_bicore.h); `self` swaps restored on every path (or a parameter instead of the global); float arithmetic in
 float with `f` literals in QuakeC's order (rule 2.4); `self` hoisted only when nothing you call changes `G->self`.
 Register what the engine or a save calls by name (3.3: the table line, the thunk, the `G->fn` global for a
 think/touch). Then 10.4.
@@ -401,10 +403,16 @@ Each pass is idempotent, rewrites only what it proves, and leaves a file with no
    explicit and no callee reads the slot its caller left; new code never uses OFS_RETURN (a `qc::f` call returns its
    value; a typed function never writes the slot, so a read after one is stale: the copper hell knight's spread read
    one until qcidiom12).
-7. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
+7. Step 8, strings (qcidiom13): `python Misc/quakevr/game_strs.py <files|dirs>` names each `QSTR` / `QSTRS` string
+   immediate in the file's `namespace qstr` (`qstr::monster_army`; idempotent: after a merge rerun it on the file), then
+   `python Misc/quakevr/game_prints.py <files|dirs>` turns runs of `bi::dprint` / `bi::bprint` statements into one
+   `game::dprint (pieces...)` / `game::bprint (...)` (numbers without `bi::ftos`), where the pieces are plain reads and
+   the function reads no parameter slot (it prints what it refused). Text only; the build, then the hashes (and, for
+   prints, a developer-1 console diff).
+8. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
    --check`; the build regenerates the project lists.
 
-After the remaining steps (8 and 9: the late OFS_RETURN temporaries and the `goto` control flow made structured, then
+After the remaining step (9: the late OFS_RETURN temporaries and the `goto` control flow made structured, then
 10, the C++ names) the same holds, with fewer passes: new QuakeC is written straight in 10.2's form (the passes above
 are only for a whole converted mod, run in this order, each one's leftovers listed); the target style is whatever the
 tree's newest converted files look like, and GAME_CPP_IDIOMS.md's step table says which pass produces which form.
