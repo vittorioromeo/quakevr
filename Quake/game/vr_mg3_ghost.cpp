@@ -93,6 +93,12 @@ constexpr int ghost_diee9 = 8774;
 constexpr int mg3_ghost_touch = 8775;
 constexpr int monster_ghost = 8776;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -796,7 +802,7 @@ void mg3_ghost_touch ()
 		return;
 	}
 	// if(other.classname == "player")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 	{
 		// self.touch = SUB_Null;
 		game::self ().set (&qfields::touch, G->SUB_Null);
@@ -837,7 +843,7 @@ void monster_ghost ()
 		return;
 	}
 	// precache_model("progs/player.mdl");
-	bi::precache_model (QSTRS(55482, "progs/player.mdl"));
+	bi::precache_model (qstr::progs_player_mdl);
 	// float r = random() * 5;
 	r = qbi::random() * 5.0f;
 	// self.th_stand = ghost_stand1;
@@ -887,7 +893,7 @@ void monster_ghost ()
 	// self.solid = SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/player.mdl");
-	bi::setmodel (G->self, QSTRS(55482, "progs/player.mdl"));
+	bi::setmodel (G->self, qstr::progs_player_mdl);
 	// mg3_ghost_alpha();
 	qc::mg3_ghost_alpha(game::self ());
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);

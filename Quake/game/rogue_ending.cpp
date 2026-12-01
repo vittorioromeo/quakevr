@@ -59,6 +59,29 @@ constexpr int actor_teleport = 7347;
 constexpr int actor_control = 7348;
 constexpr int spawn_actor = 7349;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm actor {62392}; // "actor"
+constexpr game::StrImm cameraview {62379}; // "cameraview"
+constexpr game::StrImm could_not_find_camerapoint {62380}; // "Could not find camerapoint!"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm end_sequence_machine_placing_screwed_up {62388}; // "End Sequence machine placing screwed up!"
+constexpr game::StrImm end_sequence_point1_placing_screwed_up {62386}; // "End Sequence point1 placing screwed up!"
+constexpr game::StrImm end_sequence_point2_placing_screwed_up {62391}; // "End Sequence point2 placing screwed up!"
+constexpr game::StrImm endpoint1 {62383}; // "endpoint1"
+constexpr game::StrImm endpoint2 {62384}; // "endpoint2"
+constexpr game::StrImm item_time_core {62381}; // "item_time_core"
+constexpr game::StrImm ltrail_start {56611}; // "ltrail_start"
+constexpr game::StrImm machine {62387}; // "machine"
+constexpr game::StrImm nl_finally_quake_s_temporal_teleporter {62385}; // "\nFinally, Quake's Temporal Teleporter\nyields to your as..."
+constexpr game::StrImm point1 {62382}; // "point1"
+constexpr game::StrImm point2 {62390}; // "point2"
+constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
+constexpr game::StrImm timepod {62389}; // "timepod"
+constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
+constexpr game::StrImm you_have_destroyed_quake_s_nl {62378}; // "You have destroyed Quake's\nTemporal Teleporter. His assa..."
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -77,7 +100,7 @@ void ending_for_coop (Ent self)
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// self.model = "";
-	self.set (&qfields::model, QSTRS(53425, ""));
+	self.set (&qfields::model, qstr::empty);
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.view_ofs = '0 0 0';
@@ -95,7 +118,7 @@ void ending_for_coop (Ent self)
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "You have destroyed Quake's\nTemporal Teleporter. His assault\non Time has been defeated.");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(62378, "You have destroyed Quake's\nTemporal Teleporter. His assault\n..."));
+	qc::WriteString(G->VR_ATT_DAGGER_, qstr::you_have_destroyed_quake_s_nl);
 	// ending_remove_stuff();
 	qc::ending_remove_stuff();
 	// theMachine.think = time_crash_think;
@@ -126,9 +149,9 @@ void xpackEnding (Ent self)
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(53425, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, qstr::empty);
 	// cameraview = find(world, targetname, "cameraview");
-	cameraview = bi::find (G->world, fld::targetname, QSTRS(62379, "cameraview")).ofs ();
+	cameraview = bi::find (G->world, fld::targetname, qstr::cameraview).ofs ();
 	// if(cameraview == world)
 	if (cameraview == G->world.ofs ())
 	{
@@ -177,15 +200,15 @@ void move_camera (Ent self, Ent)
 	int cameraPoint;
 	glm::vec3 cameraAngle;
 	// cameraPoint = find(world, targetname, "cameraview");
-	cameraPoint = bi::find (G->world, fld::targetname, QSTRS(62379, "cameraview")).ofs ();
+	cameraPoint = bi::find (G->world, fld::targetname, qstr::cameraview).ofs ();
 	// if(cameraPoint == world)
 	if (cameraPoint == G->world.ofs ())
 	{
 		// objerror ("Could not find camerapoint!");
-		bi::objerror (QSTRS(62380, "Could not find camerapoint!"));
+		bi::objerror (qstr::could_not_find_camerapoint);
 	}
 	// self.model = "";
-	self.set (&qfields::model, QSTRS(53425, ""));
+	self.set (&qfields::model, qstr::empty);
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.view_ofs = '0 0 0';
@@ -220,7 +243,7 @@ void ending_remove_stuff ()
 	const FnFrame frame (fnum::ending_remove_stuff);
 	int curEnt;
 	// curEnt = find(world, classname, "ltrail_start");
-	curEnt = bi::find (G->world, fld::classname, QSTRS(56611, "ltrail_start")).ofs ();
+	curEnt = bi::find (G->world, fld::classname, qstr::ltrail_start).ofs ();
 	// while(curEnt)
 	for (;;)
 	{
@@ -229,11 +252,11 @@ void ending_remove_stuff ()
 		// remove(curEnt);
 		bi::remove (Ent (curEnt));
 		// curEnt = find(world, classname, "ltrail_start");
-		curEnt = bi::find (G->world, fld::classname, QSTRS(56611, "ltrail_start")).ofs ();
+		curEnt = bi::find (G->world, fld::classname, qstr::ltrail_start).ofs ();
 	}
 	// }
 	// curEnt = find(world, classname, "item_time_core");
-	curEnt = bi::find (G->world, fld::classname, QSTRS(62381, "item_time_core")).ofs ();
+	curEnt = bi::find (G->world, fld::classname, qstr::item_time_core).ofs ();
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
@@ -262,7 +285,7 @@ void actor_run (Ent self)
 	if (bi::pointcontents (self->origin) == G->CONTENT_LAVA_)
 	{
 		// pointOne = find(world, targetname, "point1");
-		pointOne = bi::find (G->world, fld::targetname, QSTRS(62382, "point1")).ofs ();
+		pointOne = bi::find (G->world, fld::targetname, qstr::point1).ofs ();
 		// if(pointOne != world)
 		if (pointOne != G->world.ofs ())
 		{
@@ -271,7 +294,7 @@ void actor_run (Ent self)
 		}
 		// if(self.goalentity.targetname == "endpoint1")
 	}
-	if (QCPP_SEQ(E(self->goalentity)->targetname, QSTR(62383, "endpoint1")))
+	if (QCPP_SEQ(E(self->goalentity)->targetname, qstr::endpoint1))
 	{
 		// actorStage = STAGE_AT_POINT1;
 		G->actorStage = G->VR_ATT_DAGGER_;
@@ -283,7 +306,7 @@ void actor_run (Ent self)
 		return;
 	}
 	// if(self.goalentity.targetname == "endpoint2")
-	if (QCPP_SEQ(E(self->goalentity)->targetname, QSTR(62384, "endpoint2")))
+	if (QCPP_SEQ(E(self->goalentity)->targetname, qstr::endpoint2))
 	{
 		// actorStage = STAGE_AT_POINT2;
 		G->actorStage = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -337,7 +360,7 @@ void actor_fire1 (Ent self)
 	// self.effects = EF_MUZZLEFLASH;
 	self.set (&qfields::effects, G->VR_ATT_DAGGER_);
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_sgun1_wav, 1.0f, G->TRUE_);
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// VR_LaunchRocket(self, self.origin + v_forward * 8 + '0 0 16', v_forward);
@@ -345,7 +368,7 @@ void actor_fire1 (Ent self)
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "\nFinally, Quake's Temporal Teleporter\nyields to your assault. A high\npitched scream emits from the\ndevastated device as stressed stee
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(62385, "\nFinally, Quake's Temporal Teleporter\nyields to your assault..."));
+	qc::WriteString(G->VR_ATT_DAGGER_, qstr::nl_finally_quake_s_temporal_teleporter);
 	// };
 }
 
@@ -596,7 +619,7 @@ void actor_control ()
 	if (G->actorStage == G->cVR_OffHand)
 	{
 		// self.target = "point1";
-		self.set (&qfields::target, QSTRS(62382, "point1"));
+		self.set (&qfields::target, qstr::point1);
 		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
@@ -605,7 +628,7 @@ void actor_control ()
 		if (self->goalentity == G->world)
 		{
 			// objerror ("End Sequence point1 placing screwed up!");
-			bi::objerror (QSTRS(62386, "End Sequence point1 placing screwed up!"));
+			bi::objerror (qstr::end_sequence_point1_placing_screwed_up);
 		}
 		// self.frame = 6;
 		self.set (&qfields::frame, 6.0f);
@@ -622,7 +645,7 @@ void actor_control ()
 	if (G->actorStage == G->VR_ATT_DAGGER_)
 	{
 		// self.target = "machine";
-		self.set (&qfields::target, QSTRS(62387, "machine"));
+		self.set (&qfields::target, qstr::machine);
 		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
@@ -631,7 +654,7 @@ void actor_control ()
 		if (self->goalentity == G->world)
 		{
 			// objerror ("End Sequence machine placing screwed up!");
-			bi::objerror (QSTRS(62388, "End Sequence machine placing screwed up!"));
+			bi::objerror (qstr::end_sequence_machine_placing_screwed_up);
 		}
 		// actorStage = STAGE_FIRING;
 		G->actorStage = G->AID_LAVA_NAILS_;
@@ -658,11 +681,11 @@ void actor_control ()
 	if (G->actorStage == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.target = "timepod";
-		self.set (&qfields::target, QSTRS(62389, "timepod"));
+		self.set (&qfields::target, qstr::timepod);
 		// SUB_UseTargets();
 		qc::SUB_UseTargets();
 		// self.target = "point2";
-		self.set (&qfields::target, QSTRS(62390, "point2"));
+		self.set (&qfields::target, qstr::point2);
 		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
@@ -671,7 +694,7 @@ void actor_control ()
 		if (self->goalentity == G->world)
 		{
 			// objerror ("End Sequence point2 placing screwed up!");
-			bi::objerror (QSTRS(62391, "End Sequence point2 placing screwed up!"));
+			bi::objerror (qstr::end_sequence_point2_placing_screwed_up);
 		}
 		// self.frame = 6;
 		self.set (&qfields::frame, 6.0f);
@@ -694,7 +717,7 @@ void spawn_actor (Ent self, Ent)
 	// theActor.owner = self;
 	G->theActor.set (&qfields::owner, self);
 	// theActor.classname = "actor";
-	G->theActor.set (&qfields::classname, QSTRS(62392, "actor"));
+	G->theActor.set (&qfields::classname, qstr::actor);
 	// theActor.health = 100;
 	G->theActor.set (&qfields::health, 100.0f);
 	// theActor.solid = SOLID_SLIDEBOX;
@@ -704,7 +727,7 @@ void spawn_actor (Ent self, Ent)
 	// theActor.frame = self.frame;
 	G->theActor.set (&qfields::frame, self->frame);
 	// setmodel(theActor, "progs/player.mdl");
-	bi::setmodel (G->theActor, QSTRS(55482, "progs/player.mdl"));
+	bi::setmodel (G->theActor, qstr::progs_player_mdl);
 	// setorigin(theActor, self.origin);
 	bi::setorigin (G->theActor, self->origin);
 	// setsize(theActor, VEC_HULL_MIN, VEC_HULL_MAX);
@@ -731,7 +754,7 @@ void spawn_actor (Ent self, Ent)
 	if (bi::pointcontents (E(G->theActor)->origin) == G->CONTENT_LAVA_)
 	{
 		// pointOne = find(world, targetname, "point1");
-		pointOne = bi::find (G->world, fld::targetname, QSTRS(62382, "point1")).ofs ();
+		pointOne = bi::find (G->world, fld::targetname, qstr::point1).ofs ();
 		// if(pointOne != world)
 		if (pointOne != G->world.ofs ())
 		{

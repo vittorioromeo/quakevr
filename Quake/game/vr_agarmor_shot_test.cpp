@@ -43,6 +43,54 @@ constexpr int VR_ARS_End = 4433;
 constexpr int VR_ARS_PartsVel = 4434;
 constexpr int VR_ARS_Frame = 4435;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_clear_line_to_most_plates {60466}; // "a clear line to most plates' faces (%g of 40 without)"
+constexpr game::StrImm a_plate_in_the_fist_has {60474}; // "a plate in the fist has a prop's blow (Melee Damage x %g,..."
+constexpr game::StrImm a_plate_s_debris_made {60473}; // "a plate's debris made"
+constexpr game::StrImm agarmor_shot_test {60462}; // "agarmor shot test"
+constexpr game::StrImm agarmor_shot_test_asked_now_g {60458}; // "agarmor shot test:   asked now %g, from the face %g; the ..."
+constexpr game::StrImm agarmor_shot_test_fail_kind_g {60454}; // "agarmor shot test: FAIL kind %g piece %g %s: the body too..."
+constexpr game::StrImm agarmor_shot_test_g_projectiles_missed {60465}; // "agarmor shot test: %g projectiles missed the body; %.1f s..."
+constexpr game::StrImm agarmor_shot_test_g_shots_g {60464}; // "agarmor shot test: %g shots, %g let damage through; %g pl..."
+constexpr game::StrImm agarmor_shot_test_its_face_moved {60459}; // "agarmor shot test:   its face moved %v by its hit's frame..."
+constexpr game::StrImm agarmor_shot_test_kind_g_piece {60453}; // "agarmor shot test: kind %g piece %g %s: missed the body (..."
+constexpr game::StrImm agarmor_shot_test_kind_g_piece_2 {60461}; // "agarmor shot test: kind %g piece %g: no clear line to its..."
+constexpr game::StrImm agarmor_shot_test_kind_g_piece_3 {60463}; // "agarmor shot test: kind %g piece %g %s: never landed (giv..."
+constexpr game::StrImm agarmor_shot_test_kind_g_s {60460}; // "agarmor shot test: kind %g (%s) at %.1f s\n"
+constexpr game::StrImm agarmor_shot_test_the_parts_gain {60471}; // "agarmor shot test: the parts' gain: bare %.1f u/s, armour..."
+constexpr game::StrImm elsewhere {60456}; // "elsewhere"
+constexpr game::StrImm its_normal_v_met_s_1f {60451}; // "its normal %v met %s %.1f from it"
+constexpr game::StrImm killed_health_g {60468}; // "killed (health %g)"
+constexpr game::StrImm mass {54238}; // "mass"
+constexpr game::StrImm melee_dmg {54355}; // "melee_dmg"
+constexpr game::StrImm most_projectiles_met_the_body_g {60467}; // "most projectiles met the body (%g missed)"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n0_5 {58905}; // "0.5"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm nail {57641}; // "nail"
+constexpr game::StrImm on_it {58507}; // "on it"
+constexpr game::StrImm pellet {60452}; // "pellet"
+constexpr game::StrImm plasma {53560}; // "plasma"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm revolver {58166}; // "revolver"
+constexpr game::StrImm rocket {53558}; // "rocket"
+constexpr game::StrImm s_projectile_met_s_at_v {60457}; // "%s projectile met %s at %v, %.1f along the line, its flig..."
+constexpr game::StrImm s_shot_asked_g_its_piece {60455}; // "%s shot asked %g, its piece %g, %s at %v;"
+constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
+constexpr game::StrImm shot_g_the_push_s_scale {60470}; // "shot %g: the push's scale %g (%g)"
+constexpr game::StrImm the_armoured_thigh_s_plate_took {60472}; // "the armoured thigh's plate took the slug"
+constexpr game::StrImm the_thrown_plate_hurt_the_grunt {60475}; // "the thrown plate hurt the grunt (%g, else timed out)"
+constexpr game::StrImm timed_out_the_ragdoll_at_rest {60469}; // "timed out: the ragdoll at rest (shot %g)"
+constexpr game::StrImm vr_agarmor_debris_time {51188}; // "vr_agarmor_debris_time"
+constexpr game::StrImm vr_agarmor_rule {51196}; // "vr_agarmor_rule"
+constexpr game::StrImm vr_ar_debris {57979}; // "vr_ar_debris"
+constexpr game::StrImm vr_hit_react {52433}; // "vr_hit_react"
+constexpr game::StrImm vr_ragdoll_active {52843}; // "vr_ragdoll_active"
+constexpr game::StrImm vr_shot_push {53089}; // "vr_shot_push"
+constexpr game::StrImm vr_shot_push_speed {53093}; // "vr_shot_push_speed"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -235,7 +283,7 @@ glm::vec3 VR_ARS_Line (Ent e, float i)
 	// makevectors([0, e.angles_y, 0]);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(e)->angles.y);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// vector tu = fabs(nrm_z) < 0.9 ? normalize([nrm_y, -nrm_x, 0]) : normalize([0, nrm_z, -nrm_y]); // (nrm x up, nrm x x)
 	t0 = qbi::fabs(nrm.z) < 0.899999976f;
 	if (QI(t0))
@@ -439,7 +487,7 @@ glm::vec3 VR_ARS_Line (Ent e, float i)
 			{
 				// vr_ars_why = sprintf("its normal %v met %s %.1f from it", nrm, trace_ent.classname, vlen(trace_endpos - at));
 				F(OFS_RETURN) = qbi::vlen(G->trace_endpos - at);
-				G->vr_ars_why = game::Str (bi::sprintf (QSTRS(60451, "its normal %v met %s %.1f from it"), nrm, E(G->trace_ent)->classname.bits (), F(OFS_RETURN)).id ());
+				G->vr_ars_why = game::Str (bi::sprintf (qstr::its_normal_v_met_s_1f, nrm, E(G->trace_ent)->classname.bits (), F(OFS_RETURN)).id ());
 			}
 			// }
 		}
@@ -460,28 +508,28 @@ Str VR_ARS_WeaponName (float w)
 	// return w == 0 ? "pellet" : w == 1 ? "revolver" : w == 2 ? "nail" : w == 3 ? "plasma" : "rocket";
 	if (w == 0.0f)
 	{
-		ternary = QSTR(60452, "pellet");
+		ternary = qstr::pellet.id ();
 		return Str (ternary);
 	}
 	if (w == 1.0f)
 	{
-		ternary_77501 = QSTR(58166, "revolver");
+		ternary_77501 = qstr::revolver.id ();
 	}
 	else
 	{
 		if (w == 2.0f)
 		{
-			ternary_77502 = QSTR(57641, "nail");
+			ternary_77502 = qstr::nail.id ();
 		}
 		else
 		{
 			if (w == 3.0f)
 			{
-				ternary_77503 = QSTR(53560, "plasma");
+				ternary_77503 = qstr::plasma.id ();
 			}
 			else
 			{
-				ternary_77503 = QSTR(53558, "rocket");
+				ternary_77503 = qstr::rocket.id ();
 			}
 			ternary_77502 = ternary_77503;
 		}
@@ -520,7 +568,7 @@ void VR_ARS_Judge ()
 		G->vr_ars_missed = G->vr_ars_missed + 1.0f;
 		// b, i, VR_ARS_WeaponName(w), vr_proj_target.classname, took, plates));
 		I(OFS_RETURN) = qc::VR_ARS_WeaponName(w).id ();
-		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60453, "agarmor shot test: kind %g piece %g %s: missed the body (met..."), b, i, F(OFS_RETURN), E(G->vr_proj_target)->classname.bits (), took, plates).bits ())));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_shot_test_kind_g_piece, b, i, F(OFS_RETURN), E(G->vr_proj_target)->classname.bits (), took, plates).bits ())));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -533,32 +581,32 @@ void VR_ARS_Judge ()
 		qc::VR_Test_Count(G->cVR_OffHand);
 		// b, i, VR_ARS_WeaponName(w), took, plates, vr_ars_m0, e.vr_ar_mask);
 		I(OFS_RETURN) = qc::VR_ARS_WeaponName(w).id ();
-		head = bi::sprintf (QSTRS(60454, "agarmor shot test: FAIL kind %g piece %g %s: the body took %..."), b, i, F(OFS_RETURN), took, plates, G->vr_ars_m0, E(e)->vr_ar_mask).id ();
+		head = bi::sprintf (qstr::agarmor_shot_test_fail_kind_g, b, i, F(OFS_RETURN), took, plates, G->vr_ars_m0, E(e)->vr_ar_mask).id ();
 		// head = sprintf("%s shot asked %g, its piece %g, %s at %v;", head, vr_ar_shots - vr_ars_shots0, vr_ar_shot_piece,
 		t0 = G->vr_ar_shots - G->vr_ars_shots0;
 		// (vr_ar_shot_ent == e) ? "on it" : "elsewhere", vr_ar_shot_at - vr_ars_at);
 		if (G->vr_ar_shot_ent.ofs () == e)
 		{
-			ternary = QSTR(58507, "on it");
+			ternary = qstr::on_it.id ();
 		}
 		else
 		{
-			ternary = QSTR(60456, "elsewhere");
+			ternary = qstr::elsewhere.id ();
 		}
-		head = bi::sprintf (QSTRS(60455, "%s shot asked %g, its piece %g, %s at %v;"), head, t0, G->vr_ar_shot_piece, ternary, G->vr_ar_shot_at - G->vr_ars_at).id ();
+		head = bi::sprintf (qstr::s_shot_asked_g_its_piece, head, t0, G->vr_ar_shot_piece, ternary, G->vr_ar_shot_at - G->vr_ars_at).id ();
 		// vr_proj_target.classname, vr_proj_at - vr_ars_at, (vr_proj_at - vr_ars_at) * vr_ars_dir, vr_ar_fly_from - vr_ars_at));
 		t0 = qdot(G->vr_proj_at - G->vr_ars_at, G->vr_ars_dir);
-		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60457, "%s projectile met %s at %v, %.1f along the line, its flight ..."), head, E(G->vr_proj_target)->classname.bits (), G->vr_proj_at - G->vr_ars_at, t0, G->vr_ar_fly_from - G->vr_ars_at).bits ())));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::s_projectile_met_s_at_v, head, E(G->vr_proj_target)->classname.bits (), G->vr_proj_at - G->vr_ars_at, t0, G->vr_ar_fly_from - G->vr_ars_at).bits ())));
 		// ragdollbone(e, vr_proj_at, QVR_ARMOR_SHOT, vr_proj_dir),
 		// ragdollbone(e, vr_ars_at, QVR_ARMOR_SHOT, vr_ars_dir), e.origin - vr_ars_org, vr_ars_pre - vr_ars_org,
 		t0 = bi::ragdollbone (Ent (e), G->vr_proj_at, G->QVR_ARMOR_SHOT_, G->vr_proj_dir);
 		bi::ragdollbone (Ent (e), G->vr_ars_at, G->QVR_ARMOR_SHOT_, G->vr_ars_dir);
 		// e.velocity, e.movetype, e.flags));
-		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60458, "agarmor shot test:   asked now %g, from the face %g; the bod..."), t0, F(OFS_RETURN), E(e)->origin - G->vr_ars_org, G->vr_ars_pre - G->vr_ars_org, E(e)->velocity, E(e)->movetype, E(e)->flags).bits ())));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_shot_test_asked_now_g, t0, F(OFS_RETURN), E(e)->origin - G->vr_ars_org, G->vr_ars_pre - G->vr_ars_org, E(e)->velocity, E(e)->movetype, E(e)->flags).bits ())));
 		// vr_ars_fc - vr_ars_fc0, limbpiece(e, i, 14) - vr_ars_fc0, e.frame));
 		v0 = G->vr_ars_fc - G->vr_ars_fc0;
 		bi::limbpiece (Ent (e), i, 14.0f);
-		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60459, "agarmor shot test:   its face moved %v by its hit's frame, %..."), v0, QV(OFS_RETURN) - G->vr_ars_fc0, E(e)->frame).bits ())));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_shot_test_its_face_moved, v0, QV(OFS_RETURN) - G->vr_ars_fc0, E(e)->frame).bits ())));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -578,7 +626,7 @@ float VR_ARS_Fire ()
 	int p, e, deb, debNext;
 	glm::vec3 fc, out, at;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(vr_ars_n < 200)
 	for (;;)
 	{
@@ -620,7 +668,7 @@ float VR_ARS_Fire ()
 			// vr_ars_kind = b;
 			G->vr_ars_kind = b;
 			// VR_Test_Print(sprintf("agarmor shot test: kind %g (%s) at %.1f s\n", b, vr_ars_e0.classname, time - vr_ars_t0));
-			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60460, "agarmor shot test: kind %g (%s) at %.1f s\n"), b, E(G->vr_ars_e0)->classname.bits (), G->time - G->vr_ars_t0).bits ())));
+			qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_shot_test_kind_g_s, b, E(G->vr_ars_e0)->classname.bits (), G->time - G->vr_ars_t0).bits ())));
 			// vr_ars_proj = world; // (the last kind's last projectile, gone, is not this shot's)
 			G->vr_ars_proj = G->world;
 			// return TRUE; // (no projectile: the next frame fires)
@@ -644,14 +692,14 @@ float VR_ARS_Fire ()
 		G->vr_ars_pre = E(e)->origin;
 		G->vr_ars_org = G->vr_ars_pre;
 		// entity deb = find(world, classname, "vr_ar_debris");
-		deb = bi::find (G->world, fld::classname, QSTRS(57979, "vr_ar_debris")).ofs ();
+		deb = bi::find (G->world, fld::classname, qstr::vr_ar_debris).ofs ();
 		// while(deb != world)
 		for (;;)
 		{
 			frame.loop ();
 			if (!(deb != G->world.ofs ())) break;
 			// entity debNext = find(deb, classname, "vr_ar_debris");
-			debNext = bi::find (Ent (deb), fld::classname, QSTRS(57979, "vr_ar_debris")).ofs ();
+			debNext = bi::find (Ent (deb), fld::classname, qstr::vr_ar_debris).ofs ();
 			// remove(deb);
 			bi::remove (Ent (deb));
 			// deb = debNext;
@@ -697,7 +745,7 @@ float VR_ARS_Fire ()
 				// vr_ars_noline = vr_ars_noline + 1;
 				G->vr_ars_noline = G->vr_ars_noline + 1.0f;
 				// vr_ars_why));
-				qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60461, "agarmor shot test: kind %g piece %g: no clear line to its fa..."), b, i, G->vr_ars_why).bits ())));
+				qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_shot_test_kind_g_piece_2, b, i, G->vr_ars_why).bits ())));
 			}
 			// vr_ars_n = vr_ars_n + 1;
 			G->vr_ars_n = G->vr_ars_n + 1.0f;
@@ -803,28 +851,28 @@ void VR_ARS_End ()
 	float i, t0;
 	int pl, e;
 	// cvar_set("vr_agarmor_rule", ftos(vr_ars_rule));
-	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_ars_rule).bits ())));
+	bi::cvar_set (qstr::vr_agarmor_rule, Str (QI (bi::ftos (G->vr_ars_rule).bits ())));
 	// cvar_set("vr_agarmor_debris_time", ftos(vr_ars_dtime));
-	bi::cvar_set (QSTRS(51188, "vr_agarmor_debris_time"), Str (QI (bi::ftos (G->vr_ars_dtime).bits ())));
+	bi::cvar_set (qstr::vr_agarmor_debris_time, Str (QI (bi::ftos (G->vr_ars_dtime).bits ())));
 	// vr_pellet_damage = vr_ars_pdmg;
 	G->vr_pellet_damage = G->vr_ars_pdmg;
 	// if(vr_ars_busy == 11)
 	if (G->vr_ars_busy == 11.0f)
 	{
 		// cvar_set("vr_ragdoll_active", ftos(vr_ars_ragact));
-		bi::cvar_set (QSTRS(52843, "vr_ragdoll_active"), Str (QI (bi::ftos (G->vr_ars_ragact).bits ())));
+		bi::cvar_set (qstr::vr_ragdoll_active, Str (QI (bi::ftos (G->vr_ars_ragact).bits ())));
 		// cvar_set("vr_shot_push", ftos(vr_ars_push));
-		bi::cvar_set (QSTRS(53089, "vr_shot_push"), Str (QI (bi::ftos (G->vr_ars_push).bits ())));
+		bi::cvar_set (qstr::vr_shot_push, Str (QI (bi::ftos (G->vr_ars_push).bits ())));
 		// cvar_set("vr_shot_push_speed", ftos(vr_ars_pspeed));
-		bi::cvar_set (QSTRS(53093, "vr_shot_push_speed"), Str (QI (bi::ftos (G->vr_ars_pspeed).bits ())));
+		bi::cvar_set (qstr::vr_shot_push_speed, Str (QI (bi::ftos (G->vr_ars_pspeed).bits ())));
 	}
 	// if(vr_ars_busy == 10)
 	if (G->vr_ars_busy == 10.0f)
 	{
 		// cvar_set("vr_hit_react", ftos(vr_ars_react));
-		bi::cvar_set (QSTRS(52433, "vr_hit_react"), Str (QI (bi::ftos (G->vr_ars_react).bits ())));
+		bi::cvar_set (qstr::vr_hit_react, Str (QI (bi::ftos (G->vr_ars_react).bits ())));
 		// entity pl = VR_Player();
-		pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE) + vr_ars_god;
 		t0 = (E(pl)->flags - (float)((int)E(pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) + G->vr_ars_god;
 		t1 = QF(QCPP_ADDRESS(pl, fld::flags, 322834));
@@ -898,12 +946,12 @@ void VR_ARS_Frame (float request)
 	int p, b, g__77517;
 	glm::vec3 pb, ternary, from, to, v0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(request)
 	if (request != 0.0f)
 	{
 		// VR_Test_BeginFlags("agarmor shot test", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTRS(60462, "agarmor shot test"), G->TRUE_);
+		qc::VR_Test_BeginFlags(qstr::agarmor_shot_test, G->TRUE_);
 		// vr_ars_rule = cvar_hget(cvarh_vr_agarmor_rule);
 		G->vr_ars_rule = qbi::cvar_hget(G->cvarh_vr_agarmor_rule);
 		// vr_ars_dtime = cvar_hget(cvarh_vr_agarmor_debris_time);
@@ -911,9 +959,9 @@ void VR_ARS_Frame (float request)
 		// vr_ars_pdmg = vr_pellet_damage;
 		G->vr_ars_pdmg = G->vr_pellet_damage;
 		// cvar_set("vr_agarmor_rule", "1");
-		bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_agarmor_rule, qstr::n1);
 		// cvar_set("vr_agarmor_debris_time", "0.5");
-		bi::cvar_set (QSTRS(51188, "vr_agarmor_debris_time"), QSTRS(58905, "0.5"));
+		bi::cvar_set (qstr::vr_agarmor_debris_time, qstr::n0_5);
 		// vr_ars_busy = request;
 		G->vr_ars_busy = request;
 		// vr_ars_step = 0;
@@ -938,7 +986,7 @@ void VR_ARS_Frame (float request)
 			// vr_ars_react = cvar_hget(cvarh_vr_hit_react);
 			G->vr_ars_react = qbi::cvar_hget(G->cvarh_vr_hit_react);
 			// cvar_set("vr_hit_react", "0");
-			bi::cvar_set (QSTRS(52433, "vr_hit_react"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::vr_hit_react, qstr::n0);
 			// vr_ars_god = p.flags & FL_GODMODE;
 			G->vr_ars_god = (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 			// p.flags = p.flags | FL_GODMODE;
@@ -958,15 +1006,15 @@ void VR_ARS_Frame (float request)
 			// vr_ars_ragact = cvar_hget(cvarh_vr_ragdoll_active);
 			G->vr_ars_ragact = qbi::cvar_hget(G->cvarh_vr_ragdoll_active);
 			// cvar_set("vr_ragdoll_active", "0");
-			bi::cvar_set (QSTRS(52843, "vr_ragdoll_active"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::vr_ragdoll_active, qstr::n0);
 			// vr_ars_push = cvar_hget(cvarh_vr_shot_push);
 			G->vr_ars_push = qbi::cvar_hget(G->cvarh_vr_shot_push);
 			// vr_ars_pspeed = cvar_hget(cvarh_vr_shot_push_speed);
 			G->vr_ars_pspeed = qbi::cvar_hget(G->cvarh_vr_shot_push_speed);
 			// cvar_set("vr_shot_push", ftos(max(1, vr_ars_push) * 100));
-			bi::cvar_set (QSTRS(53089, "vr_shot_push"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_ars_push) * 100.0f).bits ())));
+			bi::cvar_set (qstr::vr_shot_push, Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_ars_push) * 100.0f).bits ())));
 			// cvar_set("vr_shot_push_speed", ftos(max(1, vr_ars_pspeed) * 100));
-			bi::cvar_set (QSTRS(53093, "vr_shot_push_speed"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_ars_pspeed) * 100.0f).bits ())));
+			bi::cvar_set (qstr::vr_shot_push_speed, Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_ars_pspeed) * 100.0f).bits ())));
 			// vr_ars_until = time + 15;
 			G->vr_ars_until = G->time + 15.0f;
 			// return; // (their poses first drawn)
@@ -1022,7 +1070,7 @@ void VR_ARS_Frame (float request)
 				// gb, gi, VR_ARS_WeaponName(vr_ars_n - floor(vr_ars_n / 5) * 5), vr_ars_proj.origin - vr_ars_at));
 				t0 = qbi::floor(G->vr_ars_n / 5.0f) * 5.0f;
 				I(OFS_RETURN) = qc::VR_ARS_WeaponName(G->vr_ars_n - t0).id ();
-				qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60463, "agarmor shot test: kind %g piece %g %s: never landed (given ..."), gb, gi, F(OFS_RETURN), E(G->vr_ars_proj)->origin - G->vr_ars_at).bits ())));
+				qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_shot_test_kind_g_piece_3, gb, gi, F(OFS_RETURN), E(G->vr_ars_proj)->origin - G->vr_ars_at).bits ())));
 				// remove(vr_ars_proj);
 				bi::remove (G->vr_ars_proj);
 				// else
@@ -1045,16 +1093,16 @@ void VR_ARS_Frame (float request)
 			return;
 		}
 		// vr_ars_n, vr_ars_fails, vr_ars_noline));
-		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60464, "agarmor shot test: %g shots, %g let damage through; %g plate..."), G->vr_ars_n, G->vr_ars_fails, G->vr_ars_noline).bits ())));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_shot_test_g_shots_g, G->vr_ars_n, G->vr_ars_fails, G->vr_ars_noline).bits ())));
 		// time - vr_ars_t0));
-		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60465, "agarmor shot test: %g projectiles missed the body; %.1f s of..."), G->vr_ars_missed, G->time - G->vr_ars_t0).bits ())));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_shot_test_g_projectiles_missed, G->vr_ars_missed, G->time - G->vr_ars_t0).bits ())));
 		// VR_ART_Check(vr_ars_noline <= 4, sprintf("a clear line to most plates' faces (%g of 40 without)", vr_ars_noline));
 		t0 = G->vr_ars_noline <= 4.0f;
-		bi::sprintf (QSTRS(60466, "a clear line to most plates' faces (%g of 40 without)"), G->vr_ars_noline);
+		bi::sprintf (qstr::a_clear_line_to_most_plates, G->vr_ars_noline);
 		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_ART_Check(vr_ars_missed <= 12, sprintf("most projectiles met the body (%g missed)", vr_ars_missed));
 		t0 = G->vr_ars_missed <= 12.0f;
-		bi::sprintf (QSTRS(60467, "most projectiles met the body (%g missed)"), G->vr_ars_missed);
+		bi::sprintf (qstr::most_projectiles_met_the_body_g, G->vr_ars_missed);
 		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_ARS_End();
 		qc::VR_ARS_End();
@@ -1077,7 +1125,7 @@ void VR_ARS_Frame (float request)
 			qc::T_Damage(Ent (b), Ent (p), Ent (p), 5.0f);
 			// VR_ART_Check(b.health <= 0, sprintf("killed (health %g)", b.health));
 			t0 = E(b)->health <= 0.0f;
-			bi::sprintf (QSTRS(60468, "killed (health %g)"), E(b)->health);
+			bi::sprintf (qstr::killed_health_g, E(b)->health);
 			qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 			// vr_ars_step = 1;
 			G->vr_ars_step = 1.0f;
@@ -1114,7 +1162,7 @@ void VR_ARS_Frame (float request)
 			if (!QI(ready))
 			{
 				// VR_ART_Check(FALSE, sprintf("timed out: the ragdoll at rest (shot %g)", vr_ars_n));
-				bi::sprintf (QSTRS(60469, "timed out: the ragdoll at rest (shot %g)"), G->vr_ars_n);
+				bi::sprintf (qstr::timed_out_the_ragdoll_at_rest, G->vr_ars_n);
 				qc::VR_ART_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 				// VR_ARS_End();
 				qc::VR_ARS_End();
@@ -1131,7 +1179,7 @@ void VR_ARS_Frame (float request)
 				if (QI(t0))
 				{
 					// localcmd("screenshot\n"); // (the debug view on the ragdoll at rest: Debug > Show Armour Plates)
-					bi::localcmd (QSTRS(58264, "screenshot\n"));
+					bi::localcmd (qstr::screenshot_nl);
 				}
 				// vr_ars_dir = -VR_ARS_Line(b, 6);
 			}
@@ -1171,7 +1219,7 @@ void VR_ARS_Frame (float request)
 			want = ternary_77513;
 			// VR_ART_Check(sb == want, sprintf("shot %g: the push's scale %g (%g)", vr_ars_n, sb, want));
 			t0 = sb == want;
-			bi::sprintf (QSTRS(60470, "shot %g: the push's scale %g (%g)"), G->vr_ars_n, sb, want);
+			bi::sprintf (qstr::shot_g_the_push_s_scale, G->vr_ars_n, sb, want);
 			qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 			// entity oldself = self;
 			// self = p;
@@ -1212,10 +1260,10 @@ void VR_ARS_Frame (float request)
 		// vr_ars_h0, g, g / max(0.01, vr_ars_h0), k, vr_ars_hp0 - VR_ARS_Pool(b)));
 		t0 = g_ / qbi::max_(0.00999999978f, G->vr_ars_h0);
 		F(OFS_RETURN) = qc::VR_ARS_Pool(Ent (b));
-		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60471, "agarmor shot test: the parts' gain: bare %.1f u/s, armoured ..."), G->vr_ars_h0, g_, t0, k, G->vr_ars_hp0 - F(OFS_RETURN)).bits ())));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_shot_test_the_parts_gain, G->vr_ars_h0, g_, t0, k, G->vr_ars_hp0 - F(OFS_RETURN)).bits ())));
 		// VR_ART_Check(vr_ars_hp0 - VR_ARS_Pool(b) > 0, "the armoured thigh's plate took the slug");
 		F(OFS_RETURN) = qc::VR_ARS_Pool(Ent (b));
-		qc::VR_ART_Check(float((G->vr_ars_hp0 - F(OFS_RETURN)) > 0.0f), QSTRS(60472, "the armoured thigh's plate took the slug"));
+		qc::VR_ART_Check(float((G->vr_ars_hp0 - F(OFS_RETURN)) > 0.0f), qstr::the_armoured_thigh_s_plate_took);
 		// VR_ARS_End();
 		qc::VR_ARS_End();
 		// return;
@@ -1239,18 +1287,18 @@ void VR_ARS_Frame (float request)
 		if (G->vr_ars_proj == G->world)
 		{
 			// VR_ART_Check(FALSE, "a plate's debris made");
-			qc::VR_ART_Check(G->cVR_OffHand, QSTRS(60473, "a plate's debris made"));
+			qc::VR_ART_Check(G->cVR_OffHand, qstr::a_plate_s_debris_made);
 			// VR_ARS_End();
 			qc::VR_ARS_End();
 			// return;
 			return;
 		}
 		// VR_ART_Check(propvalue(vr_ars_proj, "melee_dmg") > 0, sprintf("a plate in the fist has a prop's blow (Melee Damage x %g, %g kg)",
-		t0 = bi::propvalue (G->vr_ars_proj, QSTRS(54355, "melee_dmg")) > 0.0f;
+		t0 = bi::propvalue (G->vr_ars_proj, qstr::melee_dmg) > 0.0f;
 		// propvalue(vr_ars_proj, "melee_dmg"), propvalue(vr_ars_proj, "mass")));
-		t1 = QI(bi::propvalue (G->vr_ars_proj, QSTRS(54355, "melee_dmg")));
-		bi::propvalue (G->vr_ars_proj, QSTRS(54238, "mass"));
-		bi::sprintf (QSTRS(60474, "a plate in the fist has a prop's blow (Melee Damage x %g, %g..."), t1, F(OFS_RETURN));
+		t1 = QI(bi::propvalue (G->vr_ars_proj, qstr::melee_dmg));
+		bi::propvalue (G->vr_ars_proj, qstr::mass);
+		bi::sprintf (qstr::a_plate_in_the_fist_has, t1, F(OFS_RETURN));
 		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 		// entity oldself2 = self;
 		// self = p;
@@ -1278,7 +1326,7 @@ void VR_ARS_Frame (float request)
 	}
 	// VR_ART_Check(g.health < vr_ars_h0, sprintf("the thrown plate hurt the grunt (%g, else timed out)", vr_ars_h0 - g.health));
 	t0 = E(g__77517)->health < G->vr_ars_h0;
-	bi::sprintf (QSTRS(60475, "the thrown plate hurt the grunt (%g, else timed out)"), G->vr_ars_h0 - E(g__77517)->health);
+	bi::sprintf (qstr::the_thrown_plate_hurt_the_grunt, G->vr_ars_h0 - E(g__77517)->health);
 	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_ARS_End();
 	qc::VR_ARS_End();

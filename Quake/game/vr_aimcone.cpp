@@ -34,6 +34,51 @@ constexpr int VR_AimCone_Wait = 779;
 constexpr int VR_AimCone_HoldThink = 780;
 constexpr int VR_AimCone_ShowFrame = 781;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm aimcone_s_at_v_shot_0f {53871}; // "aimcone: %s at %v shot %.0f deg off (aim %.0f, fire %.0f;..."
+constexpr game::StrImm aimcone_s_waited_2f_s_him {53873}; // "aimcone: %s waited %.2f s: him %.0f deg off\n"
+constexpr game::StrImm aimcone_s_waits_him_0f_deg {53872}; // "aimcone: %s waits: him %.0f deg off (fire %.0f)\n"
+constexpr game::StrImm aimcone_show_s_kind_g_aim {53874}; // "aimcone: show %s kind %g aim %.0f fire %.0f him %.0f deg ..."
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm monster_armagon {53658}; // "monster_armagon"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_boss {53517}; // "monster_boss"
+constexpr game::StrImm monster_death_knight {53865}; // "monster_death_knight"
+constexpr game::StrImm monster_dknight {53864}; // "monster_dknight"
+constexpr game::StrImm monster_dknightghost {53866}; // "monster_dknightghost"
+constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
+constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
+constexpr game::StrImm monster_golem {53867}; // "monster_golem"
+constexpr game::StrImm monster_gremlin {53518}; // "monster_gremlin"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm monster_hell_pointknight {53863}; // "monster_hell_pointknight"
+constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
+constexpr game::StrImm monster_morph {53776}; // "monster_morph"
+constexpr game::StrImm monster_mummy {53721}; // "monster_mummy"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_ogre_marksman {53665}; // "monster_ogre_marksman"
+constexpr game::StrImm monster_ogre_rocket {53870}; // "monster_ogre_rocket"
+constexpr game::StrImm monster_oldone {53858}; // "monster_oldone"
+constexpr game::StrImm monster_oldone_new {53860}; // "monster_oldone_new"
+constexpr game::StrImm monster_orb {53627}; // "monster_orb"
+constexpr game::StrImm monster_ranged_knight {53640}; // "monster_ranged_knight"
+constexpr game::StrImm monster_scourge {53656}; // "monster_scourge"
+constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm monster_shub_eye {53861}; // "monster_shub_eye"
+constexpr game::StrImm monster_shub_seeker {53862}; // "monster_shub_seeker"
+constexpr game::StrImm monster_skullwiz {53868}; // "monster_skullwiz"
+constexpr game::StrImm monster_super_shambler {53773}; // "monster_super_shambler"
+constexpr game::StrImm monster_super_wrath {53774}; // "monster_super_wrath"
+constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
+constexpr game::StrImm monster_wraith {53869}; // "monster_wraith"
+constexpr game::StrImm monster_wrath {53644}; // "monster_wrath"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm waiting {53875}; // " (waiting)"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -80,20 +125,20 @@ float VR_AimCone_Kind (Ent m, float site)
 	// string c = m.classname;
 	c = E(m)->classname.id ();
 	// if(c == "monster_boss" || c == "monster_oldone" || c == "monster_armagon" || c == "monster_dragon" ||
-	t0 = QCPP_SEQ(c, QSTR(53517, "monster_boss")) || QCPP_SEQ(c, QSTR(53858, "monster_oldone"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53658, "monster_armagon"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53660, "monster_dragon"));
+	t0 = QCPP_SEQ(c, qstr::monster_boss) || QCPP_SEQ(c, qstr::monster_oldone);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_armagon);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_dragon);
 	// c == "monster_super_wrath" || c == "monster_lava_man" || c == "monster_shalrath" || c == "monster_wrath" ||
-	t0 = t0 || QCPP_SEQ(c, QSTR(53774, "monster_super_wrath"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53859, "monster_lava_man"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53653, "monster_shalrath"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53644, "monster_wrath"));
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_super_wrath);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_lava_man);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_shalrath);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_wrath);
 	// c == "monster_super_shambler" || c == "monster_oldone_new" || c == "monster_shub_eye" ||
-	t0 = t0 || QCPP_SEQ(c, QSTR(53773, "monster_super_shambler"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53860, "monster_oldone_new"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53861, "monster_shub_eye"));
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_super_shambler);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_oldone_new);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_shub_eye);
 	// c == "monster_shub_seeker" || AD_IsBoss(m))
-	t0 = t0 || QCPP_SEQ(c, QSTR(53862, "monster_shub_seeker"));
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_shub_seeker);
 	if (!QI(t0))
 	{
 		F(OFS_RETURN) = qc::AD_IsBoss(m);
@@ -104,7 +149,7 @@ float VR_AimCone_Kind (Ent m, float site)
 		return 0.0f;
 	}
 	// if(c == "monster_ogre" || c == "monster_ogre_marksman")
-	if (QCPP_SEQ(c, QSTR(53624, "monster_ogre")) || QCPP_SEQ(c, QSTR(53665, "monster_ogre_marksman")))
+	if (QCPP_SEQ(c, qstr::monster_ogre) || QCPP_SEQ(c, qstr::monster_ogre_marksman))
 	{
 		// return (m.vr_mg3_mon || AD_Run(m)) ? site : VR_AIM_WIDE;
 		t0 = E(m)->vr_mg3_mon;
@@ -121,33 +166,33 @@ float VR_AimCone_Kind (Ent m, float site)
 		return ternary;
 	}
 	// if(c == "monster_zombie" || c == "monster_mummy" ||
-	t0 = QCPP_SEQ(c, QSTR(53635, "monster_zombie")) || QCPP_SEQ(c, QSTR(53721, "monster_mummy"));
+	t0 = QCPP_SEQ(c, qstr::monster_zombie) || QCPP_SEQ(c, qstr::monster_mummy);
 	// c == "monster_wizard" || c == "monster_hell_knight" || c == "monster_hell_pointknight" ||
-	t0 = t0 || QCPP_SEQ(c, QSTR(53633, "monster_wizard"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53638, "monster_hell_knight"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53863, "monster_hell_pointknight"));
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_wizard);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_hell_knight);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_hell_pointknight);
 	// c == "monster_ranged_knight" || c == "monster_dknight" || c == "monster_death_knight" ||
-	t0 = t0 || QCPP_SEQ(c, QSTR(53640, "monster_ranged_knight"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53864, "monster_dknight"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53865, "monster_death_knight"));
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_ranged_knight);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_dknight);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_death_knight);
 	// c == "monster_dknightghost" || c == "monster_golem" || c == "monster_skullwiz" || c == "monster_wraith")
-	t0 = t0 || QCPP_SEQ(c, QSTR(53866, "monster_dknightghost"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53867, "monster_golem"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53868, "monster_skullwiz"));
-	if (t0 || QCPP_SEQ(c, QSTR(53869, "monster_wraith")))
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_dknightghost);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_golem);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_skullwiz);
+	if (t0 || QCPP_SEQ(c, qstr::monster_wraith))
 	{
 		// return VR_AIM_WIDE;
 		return G->VR_ATT_DAGGER_;
 	}
 	// if(c == "monster_army" || c == "monster_enforcer" || c == "monster_shambler" || c == "monster_gremlin" ||
-	t0 = QCPP_SEQ(c, QSTR(53651, "monster_army")) || QCPP_SEQ(c, QSTR(53646, "monster_enforcer"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53630, "monster_shambler"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53518, "monster_gremlin"));
+	t0 = QCPP_SEQ(c, qstr::monster_army) || QCPP_SEQ(c, qstr::monster_enforcer);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_shambler);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_gremlin);
 	// c == "monster_scourge" || c == "monster_morph" || c == "monster_ogre_rocket" || c == "monster_orb")
-	t0 = t0 || QCPP_SEQ(c, QSTR(53656, "monster_scourge"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53776, "monster_morph"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53870, "monster_ogre_rocket"));
-	if (t0 || QCPP_SEQ(c, QSTR(53627, "monster_orb")))
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_scourge);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_morph);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_ogre_rocket);
+	if (t0 || QCPP_SEQ(c, qstr::monster_orb))
 	{
 		// return VR_AIM_NARROW;
 		return G->TRUE_;
@@ -367,7 +412,7 @@ glm::vec3 VR_AimCone_Bend (Ent self, glm::vec3 dir, float kind)
 		// m.origin, vr_aimcone_last_off, cone, VR_AimCone_Fire(kind), VR_AimCone_Off(m), vr_aimcone_last_bent));
 		t0 = qc::VR_AimCone_Fire(kind);
 		F(OFS_RETURN) = qc::VR_AimCone_Off(self, Ent (m));
-		bi::bprint (bi::sprintf (QSTRS(53871, "aimcone: %s at %v shot %.0f deg off (aim %.0f, fire %.0f; hi..."), E(m)->classname.bits (), E(m)->origin, G->vr_aimcone_last_off, cone, t0, F(OFS_RETURN), G->vr_aimcone_last_bent));
+		bi::bprint (bi::sprintf (qstr::aimcone_s_at_v_shot_0f, E(m)->classname.bits (), E(m)->origin, G->vr_aimcone_last_off, cone, t0, F(OFS_RETURN), G->vr_aimcone_last_bent));
 	}
 	// return dir;
 	return dir;
@@ -461,7 +506,7 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 		// VR_AimCone_Fire(kind)));
 		t0 = qc::VR_AimCone_Off(self, Ent (m));
 		F(OFS_RETURN) = qc::VR_AimCone_Fire(kind);
-		bi::bprint (bi::sprintf (QSTRS(53872, "aimcone: %s waits: him %.0f deg off (fire %.0f)\n"), E(m)->classname.bits (), t0, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::aimcone_s_waits_him_0f_deg, E(m)->classname.bits (), t0, F(OFS_RETURN)));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -520,7 +565,7 @@ void VR_AimCone_HoldThink ()
 	{
 		// VR_AimCone_Off(m)));
 		F(OFS_RETURN) = qc::VR_AimCone_Off(game::self (), Ent (m));
-		bi::bprint (bi::sprintf (QSTRS(53873, "aimcone: %s waited %.2f s: him %.0f deg off\n"), E(m)->classname.bits (), G->vr_aimcone_last_wait, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::aimcone_s_waited_2f_s_him, E(m)->classname.bits (), G->vr_aimcone_last_wait, F(OFS_RETURN)));
 	}
 	// self.vr_aim_holding = 0;
 	game::self ().set (&qfields::vr_aim_holding, 0.0f);
@@ -566,7 +611,7 @@ void VR_AimCone_ShowFrame ()
 		G->vr_aimcone_show_print = G->time;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -648,13 +693,13 @@ void VR_AimCone_ShowFrame ()
 						t1 = F(OFS_RETURN);
 						if (E(m)->vr_aim_holding != 0.0f)
 						{
-							ternary_77506 = QSTR(53875, " (waiting)");
+							ternary_77506 = qstr::waiting.id ();
 						}
 						else
 						{
-							ternary_77506 = QSTR(53425, "");
+							ternary_77506 = qstr::empty.id ();
 						}
-						bi::bprint (bi::sprintf (QSTRS(53874, "aimcone: show %s kind %g aim %.0f fire %.0f him %.0f deg off..."), E(m)->classname.bits (), kind, E(m)->vr_aim_cone, E(m)->vr_aim_fire, t1, ternary_77506));
+						bi::bprint (bi::sprintf (qstr::aimcone_show_s_kind_g_aim, E(m)->classname.bits (), kind, E(m)->vr_aim_cone, E(m)->vr_aim_fire, t1, ternary_77506));
 					}
 					// m = m.chain;
 				}
@@ -663,7 +708,7 @@ void VR_AimCone_ShowFrame ()
 		}
 		// }
 		// p = VR_NextPlayer(p);
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// };

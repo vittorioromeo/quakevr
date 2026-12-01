@@ -41,6 +41,19 @@ constexpr int MG3_OgreBurstThink = 9087;
 constexpr int MG3_OgreBurst = 9088;
 constexpr int MG3_OgreBurstVelocity = 9089;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm laser {55220}; // "laser"
+constexpr game::StrImm monster_boss {53517}; // "monster_boss"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm ogre_burst {63131}; // "ogre_burst"
+constexpr game::StrImm owned_mg3_progs_w_spike2_mdl {63130}; // "owned/mg3/progs/w_spike2.mdl"
+constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
+constexpr game::StrImm progs_w_spike_mdl {53531}; // "progs/w_spike.mdl"
+constexpr game::StrImm shal_missile {62028}; // "shal_missile"
+constexpr game::StrImm wizspike {55223}; // "wizspike"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -102,10 +115,10 @@ float MG3_NightmarePainRest (Ent e)
 	t0 = !qc::MG3_Campaign();
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(e)->classname, QSTR(53635, "monster_zombie")));
+		t1 = QI(QCPP_SNE(E(e)->classname, qstr::monster_zombie));
 		if (t1)
 		{
-			t2 = QI(QCPP_SNE(E(e)->classname, QSTR(53517, "monster_boss")));
+			t2 = QI(QCPP_SNE(E(e)->classname, qstr::monster_boss));
 		}
 		t1 = QI(QF(t1) && QF(t2));
 	}
@@ -173,7 +186,7 @@ float MG3_ShalSteer (Ent self, glm::vec3 dir)
 	// entity nearest = world;
 	nearest = G->world.ofs ();
 	// entity cur = find(world, classname, "shal_missile");
-	cur = bi::find (G->world, fld::classname, QSTRS(62028, "shal_missile")).ofs ();
+	cur = bi::find (G->world, fld::classname, qstr::shal_missile).ofs ();
 	// while(cur)
 	for (;;)
 	{
@@ -192,7 +205,7 @@ float MG3_ShalSteer (Ent self, glm::vec3 dir)
 			}
 			// cur = find(cur, classname, "shal_missile");
 		}
-		cur = bi::find (Ent (cur), fld::classname, QSTRS(62028, "shal_missile")).ofs ();
+		cur = bi::find (Ent (cur), fld::classname, qstr::shal_missile).ofs ();
 	}
 	// }
 	// dist = dist / maxd;
@@ -305,7 +318,7 @@ void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 	// VR_AI_Tag(m);
 	qc::VR_AI_Tag(self, Ent (m));
 	// m.classname = "laser";
-	Ent (m).set (&qfields::classname, QSTRS(55220, "laser"));
+	Ent (m).set (&qfields::classname, qstr::laser);
 	// m.movetype = MOVETYPE_FLY;
 	Ent (m).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// VR_Proj_Mark(m); // (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
@@ -313,7 +326,7 @@ void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 	// m.solid = SOLID_BBOX;
 	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setmodel(m, "progs/laser.mdl");
-	bi::setmodel (Ent (m), QSTRS(55587, "progs/laser.mdl"));
+	bi::setmodel (Ent (m), qstr::progs_laser_mdl);
 	// setsize(m, '0 0 0', '0 0 0');
 	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(m, org);
@@ -405,16 +418,16 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
 		// m.classname = "wizspike";
-		Ent (m).set (&qfields::classname, QSTRS(55223, "wizspike"));
+		Ent (m).set (&qfields::classname, qstr::wizspike);
 		// setmodel(m, fileexists("owned/mg3/progs/w_spike2.mdl") ? "owned/mg3/progs/w_spike2.mdl" : "progs/w_spike.mdl");
-		t0 = bi::fileexists (QSTRS(63130, "owned/mg3/progs/w_spike2.mdl")) != 0.0f;
+		t0 = bi::fileexists (qstr::owned_mg3_progs_w_spike2_mdl) != 0.0f;
 		if (QI(t0))
 		{
-			ternary = QSTR(63130, "owned/mg3/progs/w_spike2.mdl");
+			ternary = qstr::owned_mg3_progs_w_spike2_mdl.id ();
 		}
 		else
 		{
-			ternary = QSTR(53531, "progs/w_spike.mdl");
+			ternary = qstr::progs_w_spike_mdl.id ();
 		}
 		bi::setmodel (Ent (m), Str (ternary));
 		// setsize(m, VEC_ORIGIN, VEC_ORIGIN);
@@ -438,12 +451,12 @@ void MG3_WizardPrecache ()
 	t0 = qc::MG3_Campaign();
 	if (t0 != 0.0f)
 	{
-		bi::fileexists (QSTRS(63130, "owned/mg3/progs/w_spike2.mdl"));
+		bi::fileexists (qstr::owned_mg3_progs_w_spike2_mdl);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// precache_model("owned/mg3/progs/w_spike2.mdl");
-		bi::precache_model (QSTRS(63130, "owned/mg3/progs/w_spike2.mdl"));
+		bi::precache_model (qstr::owned_mg3_progs_w_spike2_mdl);
 	}
 	// };
 }
@@ -530,7 +543,7 @@ void MG3_OgreBurst (Ent self)
 	// h.owner = self;
 	Ent (h).set (&qfields::owner, self);
 	// h.classname = "ogre_burst";
-	Ent (h).set (&qfields::classname, QSTRS(63131, "ogre_burst"));
+	Ent (h).set (&qfields::classname, qstr::ogre_burst);
 	// h.think = MG3_OgreBurstThink;
 	Ent (h).set (&qfields::think, G->MG3_OgreBurstThink);
 	// h.nextthink = time + 0.3;

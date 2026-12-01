@@ -31,6 +31,21 @@ namespace fnum
 constexpr int VR_AimConeTest_Place = 4793;
 constexpr int VR_AimConeTest_Start = 4794;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm aimcone_no_monster_fail_nl {61832}; // "aimcone: no monster: FAIL\n"
+constexpr game::StrImm aimcone_result_s_angle_g_dist {61838}; // "aimcone: result %s angle %g dist %g on %g: shots %g first..."
+constexpr game::StrImm aimcone_s_has_no_ranged_attack {61833}; // "aimcone: %s has no ranged attack: FAIL\n"
+constexpr game::StrImm aimcone_start_s_angle_g_dist {61834}; // "aimcone: start %s angle %g dist %g on %g (aim %g fire %g ..."
+constexpr game::StrImm aimcone_test_shot_at_2f_he {61835}; // "aimcone: test shot at %.2f: he is %.0f deg off its facing..."
+constexpr game::StrImm bent_0f_waits_g_last_2f {61839}; // " bent %.0f waits %g (last %.2f s) hits %g dmg %.0f\n"
+constexpr game::StrImm frame {61837}; // "frame"
+constexpr game::StrImm hold {61836}; // "hold"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm vr_test_aimcone {53273}; // "vr_test_aimcone"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -116,7 +131,7 @@ void VR_AimConeTest_Start (Ent p, float request)
 	if (!best)
 	{
 		// bprint("aimcone: no monster: FAIL\n");
-		bi::bprint (QSTRS(61832, "aimcone: no monster: FAIL\n"));
+		bi::bprint (qstr::aimcone_no_monster_fail_nl);
 		// return;
 		return;
 	}
@@ -188,7 +203,7 @@ void VR_AimConeTest_Start (Ent p, float request)
 		}
 		else
 		{
-			bi::bprint (bi::sprintf (QSTRS(61833, "aimcone: %s has no ranged attack: FAIL\n"), E(G->self)->classname.bits ()));
+			bi::bprint (bi::sprintf (qstr::aimcone_s_has_no_ranged_attack, E(G->self)->classname.bits ()));
 			// self = oself;
 		}
 	}
@@ -219,7 +234,7 @@ void VR_AimConeTest_Start (Ent p, float request)
 	t1 = qbi::cvar_hget(G->cvarh_vr_enemy_aim_angle);
 	t2 = qbi::cvar_hget(G->cvarh_vr_enemy_aim_fire);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_aim_delay);
-	bi::bprint (bi::sprintf (QSTRS(61834, "aimcone: start %s angle %g dist %g on %g (aim %g fire %g del..."), E(best)->classname.bits (), angle, dist, t0, t1, t2, F(OFS_RETURN)));
+	bi::bprint (bi::sprintf (qstr::aimcone_start_s_angle_g_dist, E(best)->classname.bits (), angle, dist, t0, t1, t2, F(OFS_RETURN)));
 	// };
 }
 
@@ -233,12 +248,12 @@ void VR_AimConeTest_Frame ()
 	// float request = cvar_hget(cvarh_vr_test_aimcone);
 	request = qbi::cvar_hget(G->cvarh_vr_test_aimcone);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(request)
 	if (request != 0.0f)
 	{
 		// cvar_set("vr_test_aimcone", "0");
-		bi::cvar_set (QSTRS(53273, "vr_test_aimcone"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_test_aimcone, qstr::n0);
 		// if(p)
 		if (p)
 		{
@@ -274,13 +289,13 @@ void VR_AimConeTest_Frame ()
 			t3 = qbi::vlen(d);
 			if (E(m)->think == G->VR_AimCone_HoldThink)
 			{
-				ternary = QSTR(61836, "hold");
+				ternary = qstr::hold.id ();
 			}
 			else
 			{
-				ternary = QSTR(61837, "frame");
+				ternary = qstr::frame.id ();
 			}
-			bi::bprint (bi::sprintf (QSTRS(61835, "aimcone: test shot at %.2f: he is %.0f deg off its facing no..."), t0, t1, t3, ternary));
+			bi::bprint (bi::sprintf (qstr::aimcone_test_shot_at_2f_he, t0, t1, t3, ternary));
 		}
 		// if(vr_act_first < 0)
 		if (G->vr_act_first < 0.0f)
@@ -312,7 +327,7 @@ void VR_AimConeTest_Frame ()
 	if (t0 || t1)
 	{
 		// vr_act_angle, vr_act_dist, cvar_hget(cvarh_vr_enemy_aim_cone), vr_act_shots, vr_act_first, vr_act_first_off));
-		bi::bprint (bi::sprintf (QSTRS(61838, "aimcone: result %s angle %g dist %g on %g: shots %g first %...."), E(m)->classname.bits (), G->vr_act_angle, G->vr_act_dist, qbi::cvar_hget(G->cvarh_vr_enemy_aim_cone), G->vr_act_shots, G->vr_act_first, G->vr_act_first_off));
+		bi::bprint (bi::sprintf (qstr::aimcone_result_s_angle_g_dist, E(m)->classname.bits (), G->vr_act_angle, G->vr_act_dist, qbi::cvar_hget(G->cvarh_vr_enemy_aim_cone), G->vr_act_shots, G->vr_act_first, G->vr_act_first_off));
 		// vr_aimcone_waits - vr_act_waits0,
 		t0 = G->vr_aimcone_waits - G->vr_act_waits0;
 		// vr_aimcone_waits > vr_act_waits0 ? vr_aimcone_last_wait : 0, vr_act_hits, vr_act_dmg));
@@ -324,7 +339,7 @@ void VR_AimConeTest_Frame ()
 		{
 			ternary_77506 = 0.0f;
 		}
-		bi::bprint (bi::sprintf (QSTRS(61839, " bent %.0f waits %g (last %.2f s) hits %g dmg %.0f\n"), G->vr_act_first_bent, t0, ternary_77506, G->vr_act_hits, G->vr_act_dmg));
+		bi::bprint (bi::sprintf (qstr::bent_0f_waits_g_last_2f, G->vr_act_first_bent, t0, ternary_77506, G->vr_act_hits, G->vr_act_dmg));
 		// vr_act_mon = world;
 		G->vr_act_mon = G->world;
 		// return;

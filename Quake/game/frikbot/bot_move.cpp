@@ -32,6 +32,11 @@ constexpr int frik_movetogoal = 9608;
 constexpr int frik_walkmove = 9609;
 constexpr int frik_bot_roam = 9610;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm waypoint {64006}; // "waypoint"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -104,7 +109,7 @@ float frik_recognize_plat (Ent self, float flag)
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if((self.classname != "waypoint") && !(self.flags & FL_ONGROUND))
-	t0 = QI(QCPP_SNE(self->classname, QSTR(64006, "waypoint")));
+	t0 = QI(QCPP_SNE(self->classname, qstr::waypoint));
 	if (t0)
 	{
 		t1 = !(float)((int)self->flags & (int)G->FL_ONGROUND_);

@@ -22,6 +22,12 @@ namespace fnum
 {
 constexpr int VR_RunIronman_Respawn = 2986;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ironman_s_from_its_start_nl {57199}; // "Ironman: %s from its start\n"
+constexpr game::StrImm restart_fresh_nl {55730}; // "restart fresh\n"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -48,9 +54,9 @@ float VR_RunIronman_Respawn ()
 		// vr_restart_queued = TRUE;
 		G->vr_restart_queued = G->TRUE_;
 		// dprint(sprintf("Ironman: %s from its start\n", mapname));
-		bi::dprint (bi::sprintf (QSTRS(57199, "Ironman: %s from its start\n"), G->mapname));
+		bi::dprint (bi::sprintf (qstr::ironman_s_from_its_start_nl, G->mapname));
 		// localcmd("restart fresh\n");
-		bi::localcmd (QSTRS(55730, "restart fresh\n"));
+		bi::localcmd (qstr::restart_fresh_nl);
 	}
 	// return TRUE;
 	return G->TRUE_;

@@ -47,6 +47,44 @@ constexpr int VR_AGTT_SwingBegin = 21305;
 constexpr int VR_AGTT_Off = 21306;
 constexpr int VR_AGTune_TestFrame = 21307;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ad_plasma_gun {74022}; // "AD Plasma Gun"
+constexpr game::StrImm agtune {74020}; // "agtune"
+constexpr game::StrImm agtune_dkcool_0f_s_0f_from {74030}; // "agtune: dkcool: %.0f s: %.0f from you, enemy %s, attack_f..."
+constexpr game::StrImm agtune_dkcool_cooldown_g_s_over {74031}; // "agtune: dkcool: cooldown %g s, over the %.0f s to his las..."
+constexpr game::StrImm agtune_dkcool_g_gun_attacks_0f {74032}; // "agtune: dkcool: %g gun attacks (%.0f%% of his ranged atta..."
+constexpr game::StrImm armour_s_on_skill_g_g {74021}; // "armour: %s on skill %g: %g of its %g armed humanoids wear..."
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm cast_a_death_knight_s_gun {74028}; // "cast: a death knight's gun thrust: %g fireballs over %.2f..."
+constexpr game::StrImm cast_no_armed_death_knight_with {74027}; // "cast: no armed death knight with a gun"
+constexpr game::StrImm dkcool_he_attacks_until_his_gun {74033}; // "dkcool: he attacks until his gun is spent, a cast at leas..."
+constexpr game::StrImm dkcool_his_spawn_finished_timed_out {74029}; // "dkcool: his spawn finished (timed out)"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fire_s_g_shots_the_least {74012}; // "fire: %s: %g shots, the least gap %.3f s (want %.3f)%s"
+constexpr game::StrImm fire_s_not_here_no_ad {74011}; // "fire: %s: not here (no AD data): skipped"
+constexpr game::StrImm knightspike {55222}; // "knightspike"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n0_3 {73060}; // "0.3"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm nailgun {58998}; // "nailgun"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm reload_the_shotgun_s_3f_s {74023}; // "reload: the shotgun's %.3f s, the double-barrelled shotgu..."
+constexpr game::StrImm speed_sliders_g_g_g_forward {74013}; // "speed: sliders %g/%g/%g: forward %.2f, back %.2f, sideway..."
+constexpr game::StrImm swing_at_enemy_melee_speed_0 {74026}; // "swing: at Enemy Melee Speed 0.3, its parry raised as its ..."
+constexpr game::StrImm timed_out {61011}; // " (timed out)"
+constexpr game::StrImm vr_ag_caster {71540}; // "vr_ag_caster"
+constexpr game::StrImm vr_agdknight {51213}; // "vr_agdknight"
+constexpr game::StrImm vr_agrunt_melee_speed {51296}; // "vr_agrunt_melee_speed"
+constexpr game::StrImm vr_agrunt_speed {51425}; // "vr_agrunt_speed"
+constexpr game::StrImm vr_agrunt_speed_back {51426}; // "vr_agrunt_speed_back"
+constexpr game::StrImm vr_agrunt_speed_strafe {51427}; // "vr_agrunt_speed_strafe"
+constexpr game::StrImm vr_agtune_test {51539}; // "vr_agtune_test"
+constexpr game::StrImm want_2f_2f_2f {74014}; // " (want %.2f, %.2f, %.2f)"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -2494,7 +2532,7 @@ void ArrayGet_vr_agtt_ref (float __indexg)
 			QCPP_RETURNG(g::vr_agtt_ref + 1533); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 512.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 512.0f));
 	QCPP_RETURNG(g::vr_agtt_ref + 1533); return;
 }
 
@@ -4935,7 +4973,7 @@ void ArrayGet_vr_agtt_refu (float __indexg)
 			QCPP_RETURNG(g::vr_agtt_refu + 1533); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 512.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 512.0f));
 	QCPP_RETURNG(g::vr_agtt_refu + 1533); return;
 }
 
@@ -7891,7 +7929,7 @@ void ArraySet_vr_agtt_ref (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -10847,7 +10885,7 @@ void ArraySet_vr_agtt_refu (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -10979,15 +11017,15 @@ void VR_AGTT_End ()
 	// vr_agtt_g = world;
 	G->vr_agtt_g = G->world;
 	// cvar_set("vr_agrunt_melee_speed", ftos(vr_agtt_keep[0]));
-	bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (bi::ftos (G->vr_agtt_keep[0]).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_melee_speed, Str (QI (bi::ftos (G->vr_agtt_keep[0]).bits ())));
 	// cvar_set("vr_agdknight", ftos(vr_agtt_keep[1]));
-	bi::cvar_set (QSTRS(51213, "vr_agdknight"), Str (QI (bi::ftos (G->vr_agtt_keep[1]).bits ())));
+	bi::cvar_set (qstr::vr_agdknight, Str (QI (bi::ftos (G->vr_agtt_keep[1]).bits ())));
 	// cvar_set("vr_agrunt_speed", "1");
-	bi::cvar_set (QSTRS(51425, "vr_agrunt_speed"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_speed, qstr::n1);
 	// cvar_set("vr_agrunt_speed_back", "1");
-	bi::cvar_set (QSTRS(51426, "vr_agrunt_speed_back"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_speed_back, qstr::n1);
 	// cvar_set("vr_agrunt_speed_strafe", "1");
-	bi::cvar_set (QSTRS(51427, "vr_agrunt_speed_strafe"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_speed_strafe, qstr::n1);
 	// vr_agtt_pl.flags = vr_agtt_pl.flags - (vr_agtt_pl.flags & FL_NOTARGET);
 	t0 = E(G->vr_agtt_pl)->flags - (float)((int)E(G->vr_agtt_pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
 	G->vr_agtt_pl.set (&qfields::flags, t0);
@@ -10996,7 +11034,7 @@ void VR_AGTT_End ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// cvar_set("vr_agtune_test", "0");
-	bi::cvar_set (QSTRS(51539, "vr_agtune_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_agtune_test, qstr::n0);
 	// };
 }
 
@@ -11016,7 +11054,7 @@ void VR_AGTT_Fire (float code, float want, Str name)
 		if (!QI(t0))
 		{
 			// VR_Test_Check(TRUE, sprintf("fire: %s: not here (no AD data): skipped", name));
-			bi::sprintf (QSTRS(74011, "fire: %s: not here (no AD data): skipped"), name);
+			bi::sprintf (qstr::fire_s_not_here_no_ad, name);
 			qc::VR_Test_Check(G->TRUE_, Str (QI(F(OFS_RETURN))));
 			// vr_agtt_phase = 9;
 			G->vr_agtt_phase = 9.0f;
@@ -11078,13 +11116,13 @@ void VR_AGTT_Fire (float code, float want, Str name)
 		// time > vr_agtt_until ? " (timed out)" : ""));
 		if (G->time > G->vr_agtt_until)
 		{
-			ternary = QSTR(61011, " (timed out)");
+			ternary = qstr::timed_out.id ();
 		}
 		else
 		{
-			ternary = QSTR(53425, "");
+			ternary = qstr::empty.id ();
 		}
-		bi::sprintf (QSTRS(74012, "fire: %s: %g shots, the least gap %.3f s (want %.3f)%s"), name, G->vr_agtt_shots, G->vr_agtt_gap, want, ternary);
+		bi::sprintf (qstr::fire_s_g_shots_the_least, name, G->vr_agtt_shots, G->vr_agtt_gap, want, ternary);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// vr_agtt_phase = 9;
 		G->vr_agtt_phase = 9.0f;
@@ -11184,11 +11222,11 @@ void VR_AGTT_SpeedSet (float s, float b, float st)
 	float f, bk, sd, t0;
 	int g_;
 	// cvar_set("vr_agrunt_speed", ftos(s));
-	bi::cvar_set (QSTRS(51425, "vr_agrunt_speed"), Str (QI (bi::ftos (s).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_speed, Str (QI (bi::ftos (s).bits ())));
 	// cvar_set("vr_agrunt_speed_back", ftos(b));
-	bi::cvar_set (QSTRS(51426, "vr_agrunt_speed_back"), Str (QI (bi::ftos (b).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_speed_back, Str (QI (bi::ftos (b).bits ())));
 	// cvar_set("vr_agrunt_speed_strafe", ftos(st));
-	bi::cvar_set (QSTRS(51427, "vr_agrunt_speed_strafe"), Str (QI (bi::ftos (st).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_speed_strafe, Str (QI (bi::ftos (st).bits ())));
 	// entity g = vr_agtt_g;
 	g_ = G->vr_agtt_g.ofs ();
 	// float f = VR_AGTT_Step(g, 0);
@@ -11205,9 +11243,9 @@ void VR_AGTT_SpeedSet (float s, float b, float st)
 	}
 	t0 = (t0 && t1) && qbi::fabs(sd - ((10.0f * s) * st)) < 0.0500000007f;
 	// strcat(sprintf("speed: sliders %g/%g/%g: forward %.2f, back %.2f, sideways %.2f", s, b, st, f, bk, sd),
-	bi::sprintf (QSTRS(74013, "speed: sliders %g/%g/%g: forward %.2f, back %.2f, sideways %..."), s, b, st, f, bk, sd);
+	bi::sprintf (qstr::speed_sliders_g_g_g_forward, s, b, st, f, bk, sd);
 	// sprintf(" (want %.2f, %.2f, %.2f)", 10 * s, 10 * s * b, 10 * s * st)));
-	I(OFS_PARM0) = QSTR(74014, " (want %.2f, %.2f, %.2f)");
+	I(OFS_PARM0) = qstr::want_2f_2f_2f.id ();
 	F(OFS_PARM1) = 10.0f * s;
 	F(OFS_PARM2) = (10.0f * s) * b;
 	F(OFS_PARM3) = (10.0f * s) * st;
@@ -11288,7 +11326,7 @@ void VR_AGTune_TestFrame ()
 	if ((!G->vr_agtt_case) && t1)
 	{
 		// vr_agtt_pl = VR_Player();
-		G->vr_agtt_pl = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
+		G->vr_agtt_pl = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 		// if(!vr_agtt_pl)
 		if (!G->vr_agtt_pl)
 		{
@@ -11296,7 +11334,7 @@ void VR_AGTune_TestFrame ()
 			return;
 		}
 		// VR_Test_BeginFlags("agtune", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTRS(74020, "agtune"), G->TRUE_);
+		qc::VR_Test_BeginFlags(qstr::agtune, G->TRUE_);
 		// vr_agtt_keep[0] = cvar_hget(cvarh_vr_agrunt_melee_speed);
 		G->vr_agtt_keep[0] = qbi::cvar_hget(G->cvarh_vr_agrunt_melee_speed);
 		// vr_agtt_keep[1] = cvar_hget(cvarh_vr_agdknight);
@@ -11350,12 +11388,12 @@ void VR_AGTune_TestFrame ()
 			// mapname, sk, worn, n, worn / max(1, n), rint(sk), want));
 			t1 = worn / qbi::max_(1.0f, n);
 			F(OFS_RETURN) = qbi::rint(sk);
-			bi::sprintf (QSTRS(74021, "armour: %s on skill %g: %g of its %g armed humanoids wear ar..."), G->mapname, sk, worn, n, t1, F(OFS_RETURN), want);
+			bi::sprintf (qstr::armour_s_on_skill_g_g, G->mapname, sk, worn, n, t1, F(OFS_RETURN), want);
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
 			// cvar_set("vr_agtune_test", "0");
-			bi::cvar_set (QSTRS(51539, "vr_agtune_test"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::vr_agtune_test, qstr::n0);
 			// return;
 			return;
 		}
@@ -11398,7 +11436,7 @@ void VR_AGTune_TestFrame ()
 		if (G->vr_agtt_k == 0.0f)
 		{
 			// VR_AGTT_Fire(VR_AG_CODE_PLASMAGUN, AD_PLASMAGUN_REFIRE, "AD Plasma Gun");
-			qc::VR_AGTT_Fire(G->VR_AG_CODE_PLASMAGUN_, G->VR_CARRY_GRIP_WINDOW_, QSTRS(74022, "AD Plasma Gun"));
+			qc::VR_AGTT_Fire(G->VR_AG_CODE_PLASMAGUN_, G->VR_CARRY_GRIP_WINDOW_, qstr::ad_plasma_gun);
 			// if(vr_agtt_phase == 9)
 			if (G->vr_agtt_phase == 9.0f)
 			{
@@ -11411,7 +11449,7 @@ void VR_AGTune_TestFrame ()
 			return;
 		}
 		// VR_AGTT_Fire(WID_NAILGUN, 0.1, "nailgun");
-		qc::VR_AGTT_Fire(6.0f, 0.100000001f, QSTRS(58998, "nailgun"));
+		qc::VR_AGTT_Fire(6.0f, 0.100000001f, qstr::nailgun);
 		// if(vr_agtt_phase == 9)
 		if (G->vr_agtt_phase == 9.0f)
 		{
@@ -11464,7 +11502,7 @@ void VR_AGTune_TestFrame ()
 		}
 		t0 = t0 && t1;
 		// vr_agtt_rl0, t, t / vr_agtt_rl0, ssg));
-		bi::sprintf (QSTRS(74023, "reload: the shotgun's %.3f s, the double-barrelled shotgun's..."), G->vr_agtt_rl0, t, t / G->vr_agtt_rl0, ssg);
+		bi::sprintf (qstr::reload_the_shotgun_s_3f_s, G->vr_agtt_rl0, t, t / G->vr_agtt_rl0, ssg);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// vr_agtt_rl0 = 0;
 		G->vr_agtt_rl0 = 0.0f;
@@ -11503,11 +11541,11 @@ void VR_AGTune_TestFrame ()
 		// VR_AGTT_SpeedSet(1, 1, 0.5);
 		qc::VR_AGTT_SpeedSet(1.0f, 1.0f, 0.5f);
 		// cvar_set("vr_agrunt_speed", "1");
-		bi::cvar_set (QSTRS(51425, "vr_agrunt_speed"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_agrunt_speed, qstr::n1);
 		// cvar_set("vr_agrunt_speed_back", "1");
-		bi::cvar_set (QSTRS(51426, "vr_agrunt_speed_back"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_agrunt_speed_back, qstr::n1);
 		// cvar_set("vr_agrunt_speed_strafe", "1");
-		bi::cvar_set (QSTRS(51427, "vr_agrunt_speed_strafe"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_agrunt_speed_strafe, qstr::n1);
 		// VR_AGTT_Next(4);
 		qc::VR_AGTT_Next(4.0f);
 		// return;
@@ -11520,7 +11558,7 @@ void VR_AGTune_TestFrame ()
 		if (G->vr_agtt_phase == 0.0f)
 		{
 			// cvar_set("vr_agrunt_melee_speed", "0.3");
-			bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), QSTRS(73060, "0.3"));
+			bi::cvar_set (qstr::vr_agrunt_melee_speed, qstr::n0_3);
 			// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, WID_SWORD, 60);
 			G->vr_agtt_g = qc::VR_AGTT_Spawn(G->cVR_OffHand, 13.0f, 60.0f);
 			// VR_AGTT_Hold(vr_agtt_g);
@@ -11618,10 +11656,10 @@ void VR_AGTune_TestFrame ()
 		t0 = t0 && (G->vr_agtt_dev0 > 5.0f);
 		t0 = t0 && (k > 30.0f);
 		// vr_agtt_dev0, vr_agtt_dev, vr_agtt_wmax, k));
-		bi::sprintf (QSTRS(74026, "swing: at Enemy Melee Speed 0.3, its parry raised as its swi..."), G->vr_agtt_dev0, G->vr_agtt_dev, G->vr_agtt_wmax, k);
+		bi::sprintf (qstr::swing_at_enemy_melee_speed_0, G->vr_agtt_dev0, G->vr_agtt_dev, G->vr_agtt_wmax, k);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// cvar_set("vr_agrunt_melee_speed", ftos(vr_agtt_keep[0]));
-		bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (bi::ftos (G->vr_agtt_keep[0]).bits ())));
+		bi::cvar_set (qstr::vr_agrunt_melee_speed, Str (QI (bi::ftos (G->vr_agtt_keep[0]).bits ())));
 		// VR_AGTT_Next(5);
 		qc::VR_AGTT_Next(5.0f);
 		// return;
@@ -11634,13 +11672,13 @@ void VR_AGTune_TestFrame ()
 		if (G->vr_agtt_phase == 0.0f)
 		{
 			// cvar_set("vr_agdknight", "1");
-			bi::cvar_set (QSTRS(51213, "vr_agdknight"), QSTRS(54853, "1"));
+			bi::cvar_set (qstr::vr_agdknight, qstr::n1);
 			// makevectors([0, pl.angles_y, 0]);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(pl)->angles.y);
 			// self = spawn();
 			G->self = Ent (bi::spawn ().ofs ());
 			// self.classname = "monster_hell_knight";
-			game::self ().set (&qfields::classname, QSTRS(53638, "monster_hell_knight"));
+			game::self ().set (&qfields::classname, qstr::monster_hell_knight);
 			// setorigin(self, pl.origin + v_forward * 380);
 			bi::setorigin (G->self, E(pl)->origin + (G->v_forward * 380.0f));
 			// self.angles_y = pl.angles_y + 180;
@@ -11670,7 +11708,7 @@ void VR_AGTune_TestFrame ()
 			if (t0 || t1)
 			{
 				// VR_Test_Check(FALSE, "cast: no armed death knight with a gun");
-				qc::VR_Test_Check(G->cVR_OffHand, QSTRS(74027, "cast: no armed death knight with a gun"));
+				qc::VR_Test_Check(G->cVR_OffHand, qstr::cast_no_armed_death_knight_with);
 				// VR_AGTT_End();
 				qc::VR_AGTT_End();
 				// return;
@@ -11711,7 +11749,7 @@ void VR_AGTune_TestFrame ()
 		// float flying = 0;
 		flying = 0.0f;
 		// entity e2 = find(world, classname, "knightspike");
-		e2 = bi::find (G->world, fld::classname, QSTRS(55222, "knightspike")).ofs ();
+		e2 = bi::find (G->world, fld::classname, qstr::knightspike).ofs ();
 		// while(e2)
 		for (;;)
 		{
@@ -11720,7 +11758,7 @@ void VR_AGTune_TestFrame ()
 			// flying = flying + (e2.owner == g);
 			flying = flying + (E(e2)->owner.ofs () == g_);
 			// e2 = find(e2, classname, "knightspike");
-			e2 = bi::find (Ent (e2), fld::classname, QSTRS(55222, "knightspike")).ofs ();
+			e2 = bi::find (Ent (e2), fld::classname, qstr::knightspike).ofs ();
 		}
 		// }
 		// if(vr_agtt_phase == 2 && shots >= 1)
@@ -11745,7 +11783,7 @@ void VR_AGTune_TestFrame ()
 		t0 = G->vr_agtt_gap >= 0.0f;
 		if (QI(t0))
 		{
-			t1 = QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(71540, "vr_ag_caster")).ofs ());
+			t1 = QCPP_ENOT(bi::find (G->world, fld::classname, qstr::vr_ag_caster).ofs ());
 		}
 		t0 = t0 && t1;
 		if (t0 || (G->time > G->vr_agtt_until))
@@ -11766,13 +11804,13 @@ void VR_AGTune_TestFrame ()
 			// shots, vr_agtt_gap, vr_agtt_dev, time > vr_agtt_until ? " (timed out)" : ""));
 			if (G->time > G->vr_agtt_until)
 			{
-				ternary_77517 = QSTR(61011, " (timed out)");
+				ternary_77517 = qstr::timed_out.id ();
 			}
 			else
 			{
-				ternary_77517 = QSTR(53425, "");
+				ternary_77517 = qstr::empty.id ();
 			}
-			bi::sprintf (QSTRS(74028, "cast: a death knight's gun thrust: %g fireballs over %.2f s,..."), shots, G->vr_agtt_gap, G->vr_agtt_dev, ternary_77517);
+			bi::sprintf (qstr::cast_a_death_knight_s_gun, shots, G->vr_agtt_gap, G->vr_agtt_dev, ternary_77517);
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_AGTT_End();
 			qc::VR_AGTT_End();
@@ -11787,13 +11825,13 @@ void VR_AGTune_TestFrame ()
 		if (G->vr_agtt_phase == 0.0f)
 		{
 			// cvar_set("vr_agdknight", "1");
-			bi::cvar_set (QSTRS(51213, "vr_agdknight"), QSTRS(54853, "1"));
+			bi::cvar_set (qstr::vr_agdknight, qstr::n1);
 			// makevectors([0, pl.angles_y, 0]);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(pl)->angles.y);
 			// self = spawn();
 			G->self = Ent (bi::spawn ().ofs ());
 			// self.classname = "monster_hell_knight";
-			game::self ().set (&qfields::classname, QSTRS(53638, "monster_hell_knight"));
+			game::self ().set (&qfields::classname, qstr::monster_hell_knight);
 			// setorigin(self, pl.origin + v_forward * 380);
 			bi::setorigin (G->self, E(pl)->origin + (G->v_forward * 380.0f));
 			// self.angles_y = pl.angles_y + 180;
@@ -11823,7 +11861,7 @@ void VR_AGTune_TestFrame ()
 				if ((G->time - G->vr_agtt_t0) > 2.0f)
 				{
 					// VR_Test_Check(FALSE, "dkcool: his spawn finished (timed out)");
-					qc::VR_Test_Check(G->cVR_OffHand, QSTRS(74029, "dkcool: his spawn finished (timed out)"));
+					qc::VR_Test_Check(G->cVR_OffHand, qstr::dkcool_his_spawn_finished_timed_out);
 					// VR_AGTT_End();
 					qc::VR_AGTT_End();
 				}
@@ -11869,7 +11907,7 @@ void VR_AGTune_TestFrame ()
 			t0 = G->time - G->vr_agtt_t0;
 			F(OFS_RETURN) = qbi::vlen(E(g_)->origin - E(pl)->origin);
 			t1 = E(g_)->enemy.bits ();
-			bi::dprint (bi::sprintf (QSTRS(74030, "agtune: dkcool: %.0f s: %.0f from you, enemy %s, attack_fini..."), t0, F(OFS_RETURN), E(QI(t1))->classname.bits (), E(g_)->attack_finished - G->time, E(g_)->vr_ag_act));
+			bi::dprint (bi::sprintf (qstr::agtune_dkcool_0f_s_0f_from, t0, F(OFS_RETURN), E(QI(t1))->classname.bits (), E(g_)->attack_finished - G->time, E(g_)->vr_ag_act));
 		}
 		// float seen = vr_am_gun_casts - vr_agtt_casts0;
 		seen = G->vr_am_gun_casts - G->vr_agtt_casts0;
@@ -11924,13 +11962,13 @@ void VR_AGTune_TestFrame ()
 			span = qbi::max_(1.0f, G->vr_agtt_lastatk - G->vr_agtt_t0);
 			// cd, span, seen, span / max(1, seen), vr_agtt_gap, vr_agtt_dev));
 			t0 = span / qbi::max_(1.0f, seen);
-			bi::dprint (bi::sprintf (QSTRS(74031, "agtune: dkcool: cooldown %g s, over the %.0f s to his last a..."), cd, span, seen, t0, G->vr_agtt_gap, G->vr_agtt_dev));
+			bi::dprint (bi::sprintf (qstr::agtune_dkcool_cooldown_g_s_over, cd, span, seen, t0, G->vr_agtt_gap, G->vr_agtt_dev));
 			// gun, 100 * seen / max(1, seen + gun), g.vr_ag_wid, VR_AG_Class(g.vr_ag_wid), g.health));
 			t0 = 100.0f * seen;
 			t1 = seen + gun;
 			t0 = t0 / qbi::max_(1.0f, t1);
 			F(OFS_RETURN) = qc::VR_AG_Class(E(g_)->vr_ag_wid);
-			bi::dprint (bi::sprintf (QSTRS(74032, "agtune: dkcool: %g gun attacks (%.0f%% of his ranged attacks..."), gun, t0, E(g_)->vr_ag_wid, F(OFS_RETURN), E(g_)->health));
+			bi::dprint (bi::sprintf (qstr::agtune_dkcool_g_gun_attacks_0f, gun, t0, E(g_)->vr_ag_wid, F(OFS_RETURN), E(g_)->health));
 			// VR_Test_Check(span >= 30 && seen >= span / (2 * cd) && gun >= seen * 0.5 && vr_agtt_gap >= cd - 0.02,
 			t0 = span >= 30.0f;
 			if (QI(t0))
@@ -11948,7 +11986,7 @@ void VR_AGTune_TestFrame ()
 				t1 = G->vr_agtt_gap >= (cd - 0.0199999996f);
 			}
 			// "dkcool: he attacks until his gun is spent, a cast at least every two cooldowns, none closer than one, firing between");
-			qc::VR_Test_Check(float(t0 && t1), QSTRS(74033, "dkcool: he attacks until his gun is spent, a cast at least e..."));
+			qc::VR_Test_Check(float(t0 && t1), qstr::dkcool_he_attacks_until_his_gun);
 			// VR_AGTT_End();
 			qc::VR_AGTT_End();
 		}

@@ -32,6 +32,13 @@ constexpr int ad_change_passivestate = 10108;
 constexpr int ad_trigger_monsterpassivestate_use = 10109;
 constexpr int ad_trigger_monsterpassivestate = 10110;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm no_target_set_removing_nl {67578}; // ".................. No target set, removing\n"
+constexpr game::StrImm passive_hp_reset_nl {67577}; // "......... Passive HP reset!\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -132,7 +139,7 @@ void ad_trigger_passivestate_event (Ent ad_targ)
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (ad_targ.ad_passive_eventon != "" && ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_ON)
-	t0 = QI(QCPP_SNE(E(ad_targ)->ad_passive_eventon, QSTR(53425, "")));
+	t0 = QI(QCPP_SNE(E(ad_targ)->ad_passive_eventon, qstr::empty));
 	if (t0)
 	{
 		t1 = E(ad_targ)->ad_passive_state == G->TRUE_;
@@ -145,7 +152,7 @@ void ad_trigger_passivestate_event (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_passive_eventoff != "" && ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_OFF)
-	t0 = QI(QCPP_SNE(E(ad_targ)->ad_passive_eventoff, QSTR(53425, "")));
+	t0 = QI(QCPP_SNE(E(ad_targ)->ad_passive_eventoff, qstr::empty));
 	if (t0)
 	{
 		t1 = E(ad_targ)->ad_passive_state == G->cVR_OffHand;
@@ -222,7 +229,7 @@ float ad_check_passivestate_system (Ent ad_targ)
 		if (E(ad_targ)->ad_passive_resethp != 0.0f)
 		{
 			// dprint("\b[MONSTER]\b Passive HP reset!\n");
-			bi::dprint (QSTRS(67577, "......... Passive HP reset!\n"));
+			bi::dprint (qstr::passive_hp_reset_nl);
 			// ad_targ.health = ad_targ.max_health;
 			ad_targ.set (&qfields::health, E(ad_targ)->max_health);
 		}
@@ -237,7 +244,7 @@ float ad_check_passivestate_system (Ent ad_targ)
 		ad_targ.set (&qfields::goalentity, G->world);
 		ad_targ.set (&qfields::enemy, G->world);
 		// if (ad_targ.target != "")
-		if (QI(QCPP_SNE(E(ad_targ)->target, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(ad_targ)->target, qstr::empty)))
 		{
 			// ad_targ.ad_movetarget = find(world, targetname, ad_targ.target);
 			ad_targ.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E(ad_targ)->target));
@@ -360,10 +367,10 @@ void ad_trigger_monsterpassivestate (Ent self)
 	// self.ad_classtype = ad_CT_TRIGMONATTACK;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONATTACK);
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		// dprint("\b[MON_PASSIVESTATE]\b No target set, removing\n");
-		bi::dprint (QSTRS(67578, ".................. No target set, removing\n"));
+		bi::dprint (qstr::no_target_set_removing_nl);
 		// remove(self);
 		bi::remove (self);
 	}
@@ -390,7 +397,7 @@ void ad_trigger_monsterpassivestate (Ent self)
 		return;
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}

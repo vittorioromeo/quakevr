@@ -39,6 +39,22 @@ constexpr int VR_Guard_Aware = 3883;
 constexpr int VR_Guard_Hand = 3884;
 constexpr int VR_Guard_Frame = 3885;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_ragdoll {58498}; // "(a ragdoll)"
+constexpr game::StrImm blocked {58493}; // "blocked"
+constexpr game::StrImm guard_s_s_guards_its_head {58497}; // "guard: %s %s guards its head (a hand at %v)\n"
+constexpr game::StrImm hitslow_s_hitch_1f_units_s {58492}; // "hitslow: %s hitch %.1f units %s\n"
+constexpr game::StrImm hitslow_s_part_g_share_2f {58495}; // "hitslow: %s part %g share %.2f: steps x %.2f for %.2f s\n"
+constexpr game::StrImm hitslow_s_step_2f_x_2f {58494}; // "hitslow: %s step %.2f x %.2f\n"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm standing {58499}; // "standing"
+constexpr game::StrImm taken {57365}; // "taken"
+constexpr game::StrImm vr_burn {55234}; // "vr_burn"
+constexpr game::StrImm vr_test_guard {53299}; // "vr_test_guard"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -133,13 +149,13 @@ float VR_HitReact_Dist (Ent self, float dist)
 			t1 = qbi::vlen(hitch);
 			if (moved != 0.0f)
 			{
-				ternary = QSTR(57365, "taken");
+				ternary = qstr::taken.id ();
 			}
 			else
 			{
-				ternary = QSTR(58493, "blocked");
+				ternary = qstr::blocked.id ();
 			}
-			bi::dprint (bi::sprintf (QSTRS(58492, "hitslow: %s hitch %.1f units %s\n"), self->classname.bits (), t1, ternary));
+			bi::dprint (bi::sprintf (qstr::hitslow_s_hitch_1f_units_s, self->classname.bits (), t1, ternary));
 		}
 		// float scale = VR_HitReact_Scale(self);
 	}
@@ -149,7 +165,7 @@ float VR_HitReact_Dist (Ent self, float dist)
 	if (QI(t0))
 	{
 		// dprint(sprintf("hitslow: %s step %.2f x %.2f\n", self.classname, dist, scale));
-		bi::dprint (bi::sprintf (QSTRS(58494, "hitslow: %s step %.2f x %.2f\n"), self->classname.bits (), dist, scale));
+		bi::dprint (bi::sprintf (qstr::hitslow_s_step_2f_x_2f, self->classname.bits (), dist, scale));
 	}
 	// return dist * scale;
 	return dist * scale;
@@ -178,7 +194,7 @@ void VR_HitReact_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 		return;
 	}
 	// if(hit_kind == QVR_HITKIND_BLEED || inflictor.classname == "vr_burn" || inflictor == world)
-	t0 = G->hit_kind == G->AID_PLASMA_ || QCPP_SEQ(E(inflictor)->classname, QSTR(55234, "vr_burn"));
+	t0 = G->hit_kind == G->AID_PLASMA_ || QCPP_SEQ(E(inflictor)->classname, qstr::vr_burn);
 	if (t0 || (inflictor == G->world))
 	{
 		// return;
@@ -280,7 +296,7 @@ void VR_HitReact_Slow (Ent targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	if (t0)
 	{
 		// targ.vr_hr_slow, dur));
-		bi::dprint (bi::sprintf (QSTRS(58495, "hitslow: %s part %g share %.2f: steps x %.2f for %.2f s\n"), E(targ)->classname.bits (), part, share, E(targ)->vr_hr_slow, dur));
+		bi::dprint (bi::sprintf (qstr::hitslow_s_part_g_share_2f, E(targ)->classname.bits (), part, share, E(targ)->vr_hr_slow, dur));
 	}
 	// };
 }
@@ -404,14 +420,14 @@ s262206:
 		t0 = bi::isragdoll (m) != 0.0f;
 		if (QI(t0))
 		{
-			ternary = QSTR(58498, "(a ragdoll)");
+			ternary = qstr::a_ragdoll.id ();
 		}
 		else
 		{
-			ternary = QSTR(58499, "standing");
+			ternary = qstr::standing.id ();
 			// at));
 		}
-		bi::dprint (bi::sprintf (QSTRS(58497, "guard: %s %s guards its head (a hand at %v)\n"), E(m)->classname.bits (), ternary, at));
+		bi::dprint (bi::sprintf (qstr::guard_s_s_guards_its_head, E(m)->classname.bits (), ternary, at));
 	}
 	// };
 }
@@ -586,9 +602,9 @@ void VR_Guard_Frame ()
 	if (want >= 1.0f)
 	{
 		// cvar_set("vr_test_guard", "0");
-		bi::cvar_set (QSTRS(53299, "vr_test_guard"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_test_guard, qstr::n0);
 		// entity pl1 = VR_Player();
-		pl1 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		pl1 = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// entity best = world;
 		best = G->world.ofs ();
 		// float bestD = 100000;
@@ -654,7 +670,7 @@ void VR_Guard_Frame ()
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(pl)
 	for (;;)
 	{
@@ -676,7 +692,7 @@ void VR_Guard_Frame ()
 			qc::VR_Guard_Hand(game::self (), Ent (pl), G->cVR_OffHand);
 		}
 		// pl = VR_NextPlayer(pl);
-		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
+		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// self = oldSelf;

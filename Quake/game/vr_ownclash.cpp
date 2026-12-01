@@ -34,6 +34,22 @@ constexpr int VR_Clash_Radius = 20265;
 constexpr int VR_Clash_Lines = 20266;
 constexpr int VR_Clash_Frame = 20267;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm and_a_tink {71899}; // " and a tink"
+constexpr game::StrImm blade {71895}; // "blade"
+constexpr game::StrImm clash_s_met_s_at_v {71896}; // "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"
+constexpr game::StrImm clash_s_on_s_at_v {71897}; // "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "
+constexpr game::StrImm crowbar {57739}; // "crowbar"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm gun {54508}; // "gun"
+constexpr game::StrImm hand {57368}; // "hand"
+constexpr game::StrImm none {53498}; // "none"
+constexpr game::StrImm sound_s_2f_s_nl {71898}; // "sound %s (%.2f)%s\n"
+constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
+constexpr game::StrImm wood {54303}; // "wood"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -116,25 +132,25 @@ game::Str VR_Clash_MatName (float xMat)
 	// if(xMat == VR_CLASH_BLADE) { return "blade"; }
 	if (xMat == G->TRUE_)
 	{
-		return game::Str (QSTR(71895, "blade"));
+		return qstr::blade;
 	}
 	// if(xMat == VR_CLASH_STEEL) { return "crowbar"; }
 	if (xMat == G->VR_ATT_DAGGER_)
 	{
-		return game::Str (QSTR(57739, "crowbar"));
+		return qstr::crowbar;
 	}
 	// if(xMat == VR_CLASH_GUN) { return "gun"; }
 	if (xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(54508, "gun"));
+		return qstr::gun;
 	}
 	// if(xMat == VR_CLASH_WOOD) { return "wood"; }
 	if (xMat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(54303, "wood"));
+		return qstr::wood;
 	}
 	// return "hand";
-	return game::Str (QSTR(57368, "hand"));
+	return qstr::hand;
 }
 
 // vr_ownclash.qc:105
@@ -289,7 +305,7 @@ float VR_Clash_Fx (Ent xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	// float vol = min(1, xVol * vr_clash_rvol);
 	vol = qbi::min_(1.0f, xVol * G->vr_clash_rvol);
 	// if(vr_clash_snd != "" && vol > 0)
-	if (QCPP_SNE(G->vr_clash_snd, QSTR(53425, "")) && (vol > 0.0f))
+	if (QCPP_SNE(G->vr_clash_snd, qstr::empty) && (vol > 0.0f))
 	{
 		// sound(xSrc, CHAN_AUTO, vr_clash_snd, vol, ATTN_NORM);
 		qc::sound(xSrc, G->cVR_OffHand, G->vr_clash_snd, vol, G->TRUE_);
@@ -298,7 +314,7 @@ float VR_Clash_Fx (Ent xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	if (G->vr_clash_rtink && (vol > 0.0f))
 	{
 		// sound(xSrc, CHAN_AUTO, "weapons/tink1.wav", min(1, vol * 0.7), ATTN_NORM);
-		qc::sound(xSrc, G->cVR_OffHand, QSTRS(54603, "weapons/tink1.wav"), qbi::min_(1.0f, vol * 0.699999988f), G->TRUE_);
+		qc::sound(xSrc, G->cVR_OffHand, qstr::weapons_tink1_wav, qbi::min_(1.0f, vol * 0.699999988f), G->TRUE_);
 	}
 	// return sent;
 	return sent;
@@ -474,7 +490,7 @@ void VR_Clash_Lines ()
 					// dprint(sprintf("clash: %s met %s at %v, %.2f m/s: under %.2f, none\n", VR_Clash_MatName(xMa),
 					// VR_Clash_MatName(xMb), x, speed, need));
 					t0 = qc::VR_Clash_MatName(xMa).bits ();
-					bi::dprint (bi::sprintf (QSTRS(71896, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, qc::VR_Clash_MatName(xMb).bits (), x, speed, need));
+					bi::dprint (bi::sprintf (qstr::clash_s_met_s_at_v, t0, qc::VR_Clash_MatName(xMb).bits (), x, speed, need));
 				}
 				// return FALSE;
 				F(OFS_RETURN) = 0.0f; return;
@@ -542,11 +558,11 @@ void VR_Clash_Lines ()
 				// dprint(sprintf("clash: %s on %s at %v, %.2f m/s: sparks %.0f, ", VR_Clash_MatName(xMa),
 				// VR_Clash_MatName(xMb), x, speed, sent));
 				t0 = qc::VR_Clash_MatName(xMa).bits ();
-				bi::dprint (bi::sprintf (QSTRS(71897, "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "), t0, qc::VR_Clash_MatName(xMb).bits (), x, speed, sent));
+				bi::dprint (bi::sprintf (qstr::clash_s_on_s_at_v, t0, qc::VR_Clash_MatName(xMb).bits (), x, speed, sent));
 				// dprint(sprintf("sound %s (%.2f)%s\n", vr_clash_snd == "" ? "none" : vr_clash_snd, vr_clash_vol,
-				if (QCPP_SEQ(G->vr_clash_snd, QSTR(53425, "")))
+				if (QCPP_SEQ(G->vr_clash_snd, qstr::empty))
 				{
-					ternary_77593 = QSTR(53498, "none");
+					ternary_77593 = qstr::none.id ();
 				}
 				else
 				{
@@ -555,13 +571,13 @@ void VR_Clash_Lines ()
 				}
 				if (G->vr_clash_rtink != 0.0f)
 				{
-					ternary_77594 = QSTR(71899, " and a tink");
+					ternary_77594 = qstr::and_a_tink.id ();
 				}
 				else
 				{
-					ternary_77594 = QSTR(53425, "");
+					ternary_77594 = qstr::empty.id ();
 				}
-				bi::dprint (bi::sprintf (QSTRS(71898, "sound %s (%.2f)%s\n"), ternary_77593, G->vr_clash_vol, ternary_77594));
+				bi::dprint (bi::sprintf (qstr::sound_s_2f_s_nl, ternary_77593, G->vr_clash_vol, ternary_77594));
 			}
 			// return TRUE;
 			F(OFS_RETURN) = G->TRUE_; return;

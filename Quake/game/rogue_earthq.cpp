@@ -37,6 +37,15 @@ constexpr int trigger_earthquake = 7250;
 constexpr int kill_earthquake = 7251;
 constexpr int trigger_earthquake_kill = 7252;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm earthquake {62265}; // "earthquake"
+constexpr game::StrImm equake_rumble_wav {62363}; // "equake/rumble.wav"
+constexpr game::StrImm misc_quake_wav {55496}; // "misc/quake.wav"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm sound_equake_rumble_wav {62364}; // "sound/equake/rumble.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -60,7 +69,7 @@ void earthquake_rumble (Ent self)
 		return;
 	}
 	// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NONE);
-	I(OFS_RETURN) = qc::VR_SoundOr(QSTRS(62363, "equake/rumble.wav"), QSTRS(55496, "misc/quake.wav"), QSTRS(62364, "sound/equake/rumble.wav")).id ();
+	I(OFS_RETURN) = qc::VR_SoundOr(qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).id ();
 	qc::sound(self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->cVR_OffHand);
 	// self.think = earthquake_rumble;
 	self.set (&qfields::think, G->earthquake_rumble);
@@ -154,7 +163,7 @@ void earthquake (Ent self)
 		self.set (&qfields::weapon, 40.0f);
 	}
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
-	bi::precache_sound (Str (QI (qc::VR_SoundOr(QSTRS(62363, "equake/rumble.wav"), QSTRS(55496, "misc/quake.wav"), QSTRS(62364, "sound/equake/rumble.wav")).bits ())));
+	bi::precache_sound (Str (QI (qc::VR_SoundOr(qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).bits ())));
 	// earthquake_active = 0;
 	G->earthquake_active = 0.0f;
 	// earthquake_intensity = self.weapon * 0.5;
@@ -181,13 +190,13 @@ void earthquake_touch (Ent self)
 		if (self->attack_finished < G->time)
 		{
 			// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NORM);
-			I(OFS_RETURN) = qc::VR_SoundOr(QSTRS(62363, "equake/rumble.wav"), QSTRS(55496, "misc/quake.wav"), QSTRS(62364, "sound/equake/rumble.wav")).id ();
+			I(OFS_RETURN) = qc::VR_SoundOr(qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).id ();
 			qc::sound(self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			// self.attack_finished = time + 1;
 			self.set (&qfields::attack_finished, G->time + 1.0f);
 		}
 		// if(other.classname == "player")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 		{
 			// if(other.flags & FL_ONGROUND)
 			if ((float)((int)E(G->other)->flags & (int)G->FL_ONGROUND_) != 0.0f)
@@ -247,7 +256,7 @@ void trigger_earthquake (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_earthquake);
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
-	bi::precache_sound (Str (QI (qc::VR_SoundOr(QSTRS(62363, "equake/rumble.wav"), QSTRS(55496, "misc/quake.wav"), QSTRS(62364, "sound/equake/rumble.wav")).bits ())));
+	bi::precache_sound (Str (QI (qc::VR_SoundOr(qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).bits ())));
 	// if(!self.weapon)
 	if (!QI(self->weapon))
 	{
@@ -280,13 +289,13 @@ void kill_earthquake ()
 	const FnFrame frame (fnum::kill_earthquake);
 	int eq;
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
 	}
 	// eq = find(world, classname, "earthquake");
-	eq = bi::find (G->world, fld::classname, QSTRS(62265, "earthquake")).ofs ();
+	eq = bi::find (G->world, fld::classname, qstr::earthquake).ofs ();
 	// if(eq != world)
 	if (eq != G->world.ofs ())
 	{

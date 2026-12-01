@@ -32,6 +32,14 @@ constexpr int ogre_crown_update = 8393;
 constexpr int ogre_spawncrown = 8394;
 constexpr int ogre_crown_die = 8395;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_ogre_marksman {53665}; // "monster_ogre_marksman"
+constexpr game::StrImm progs_mogre_mdl {62847}; // "progs/mogre.mdl"
+constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
+constexpr game::StrImm progs_s_light2_spr {62848}; // "progs/s_light2.spr"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -136,10 +144,10 @@ float VR_IsHoneyMarksman (Ent e)
 	int t1 = I(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// float(entity e) VR_IsHoneyMarksman = { return e.classname == "monster_ogre_marksman" && e.wad == "progs/mogre.mdl"; };
-	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53665, "monster_ogre_marksman")));
+	t0 = QI(QCPP_SEQ(E(e)->classname, qstr::monster_ogre_marksman));
 	if (t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->wad, QSTR(62847, "progs/mogre.mdl")));
+		t1 = QI(QCPP_SEQ(E(e)->wad, qstr::progs_mogre_mdl));
 	}
 	return QF(t0) && QF(t1);
 }
@@ -167,21 +175,21 @@ void monster_ogre_marksman (Ent self)
 	t0 = !honeyMap;
 	if (!QI(t0))
 	{
-		t1 = !qc::VR_Has(QSTRS(62847, "progs/mogre.mdl"));
+		t1 = !qc::VR_Has(qstr::progs_mogre_mdl);
 	}
-	if ((t0 || t1) || !qc::VR_Has(QSTRS(62848, "progs/s_light2.spr")))
+	if ((t0 || t1) || !qc::VR_Has(qstr::progs_s_light2_spr))
 	{
 		// self.wad = "progs/ogre.mdl";
-		self.set (&qfields::wad, QSTRS(55360, "progs/ogre.mdl"));
+		self.set (&qfields::wad, qstr::progs_ogre_mdl);
 		// monster_ogre_real();
 		qc::monster_ogre_real(self);
 		// return;
 		return;
 	}
 	// self.wad = "progs/mogre.mdl";
-	self.set (&qfields::wad, QSTRS(62847, "progs/mogre.mdl"));
+	self.set (&qfields::wad, qstr::progs_mogre_mdl);
 	// precache_model("progs/s_light2.spr");
-	bi::precache_model (QSTRS(62848, "progs/s_light2.spr"));
+	bi::precache_model (qstr::progs_s_light2_spr);
 	// monster_ogre_real();
 	qc::monster_ogre_real(self);
 	// };
@@ -271,7 +279,7 @@ void ogre_spawncrown (Ent self)
 	// tf.movetype = MOVETYPE_NOCLIP;
 	Ent (tf).set (&qfields::movetype, G->FL_CLIENT_);
 	// setmodel(tf,"progs/s_light2.spr");
-	bi::setmodel (Ent (tf), QSTRS(62848, "progs/s_light2.spr"));
+	bi::setmodel (Ent (tf), qstr::progs_s_light2_spr);
 	// setorigin(tf, self.origin);
 	bi::setorigin (Ent (tf), self->origin);
 	// tf.oldorigin = self.angles;

@@ -34,6 +34,12 @@ constexpr int func_toss = 1738;
 constexpr int MG_func_shatter_use = 1739;
 constexpr int func_shatter = 1740;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm no_pos2_provided_for_func_shatter {55400}; // "No pos2 provided for func_shatter\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -116,7 +122,7 @@ void MG_func_toss_toss (Ent self)
 	// self.velocity = self.movedir;
 	self.set (&qfields::velocity, self->movedir);
 	// if(self.noise != "")
-	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise, qstr::empty)))
 	{
 		// sound (self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
@@ -263,7 +269,7 @@ void func_toss (Ent self)
 		self.set (&qfields::nextthink, self->ltime + 0.200000003f);
 	}
 	// if(self.noise != "")
-	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise, qstr::empty)))
 	{
 		// precache_sound (self.noise);
 		bi::precache_sound (self->noise);
@@ -314,7 +320,7 @@ void func_shatter (Ent self)
 	if (qvnot(self->pos2))
 	{
 		// dprint("No pos2 provided for func_shatter\n");
-		bi::dprint (QSTRS(55400, "No pos2 provided for func_shatter\n"));
+		bi::dprint (qstr::no_pos2_provided_for_func_shatter);
 		// self.pos2 = self.origin - '0 0 100';
 		self.set (&qfields::pos2, self->origin - glm::vec3(0.0f, 0.0f, 100.0f));
 	}

@@ -63,6 +63,40 @@ constexpr int MG_ButtonInit = 1816;
 constexpr int MG_trigger_explosion_activate = 1817;
 constexpr int MG_trigger_explosion_use = 1818;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm delayeduse {54049}; // "DelayedUse"
+constexpr game::StrImm doors_basetry_wav {55510}; // "doors/basetry.wav"
+constexpr game::StrImm doors_baseuse_wav {55511}; // "doors/baseuse.wav"
+constexpr game::StrImm doors_medtry_wav {55514}; // "doors/medtry.wav"
+constexpr game::StrImm doors_meduse_wav {55515}; // "doors/meduse.wav"
+constexpr game::StrImm doors_runetry_wav {55512}; // "doors/runetry.wav"
+constexpr game::StrImm doors_runeuse_wav {55513}; // "doors/runeuse.wav"
+constexpr game::StrImm fade_complete_removing {55500}; // "fade complete, removing "
+constexpr game::StrImm lightning_has_no_target_nl {55498}; // "lightning has no target!\n"
+constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
+constexpr game::StrImm misc_quake_wav {55496}; // "misc/quake.wav"
+constexpr game::StrImm misc_quakeend_wav {55497}; // "misc/quakeend.wav"
+constexpr game::StrImm missing_target {55493}; // "Missing target."
+constexpr game::StrImm missing_target_to_change_to {55494}; // "Missing target to change to."
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm qc_more_go {55488}; // "$qc_more_go"
+constexpr game::StrImm qc_need_gold_key {55505}; // "$qc_need_gold_key"
+constexpr game::StrImm qc_need_gold_keycard {55507}; // "$qc_need_gold_keycard"
+constexpr game::StrImm qc_need_gold_runekey {55509}; // "$qc_need_gold_runekey"
+constexpr game::StrImm qc_need_silver_key {55504}; // "$qc_need_silver_key"
+constexpr game::StrImm qc_need_silver_keycard {55506}; // "$qc_need_silver_keycard"
+constexpr game::StrImm qc_need_silver_runekey {55508}; // "$qc_need_silver_runekey"
+constexpr game::StrImm qc_one_more {55491}; // "$qc_one_more"
+constexpr game::StrImm qc_sequence_completed {55492}; // "$qc_sequence_completed"
+constexpr game::StrImm qc_three_more {55489}; // "$qc_three_more"
+constexpr game::StrImm qc_two_more {55490}; // "$qc_two_more"
+constexpr game::StrImm removed_fade_manager_nl {55502}; // "removed fade manager\n"
+constexpr game::StrImm spawn_fade_manager_nl {55503}; // "spawn fade manager\n"
+constexpr game::StrImm target_is_still_alive_nl {55501}; // "target is still alive\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -120,14 +154,14 @@ void MG_PrintAll (Str text)
 	const FnFrame frame (fnum::MG_PrintAll);
 	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p) { centerprint(p, text); p = VR_NextPlayer(p); }
 	for (;;)
 	{
 		frame.loop ();
 		if (!p) break;
 		qc::centerprint(Ent (p), text);
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// };
 }
@@ -148,7 +182,7 @@ float MG_CountTargets (Ent e)
 	{
 		frame.loop ();
 		if (!t) break;
-		if (QI(QCPP_SNE(E(t)->classname, QSTR(54049, "DelayedUse"))))
+		if (QI(QCPP_SNE(E(t)->classname, qstr::delayeduse)))
 		{
 			count = count + 1.0f;
 		}
@@ -166,7 +200,7 @@ void MG_CounterMessage (Ent self, float count)
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	int t0;
 	// if((activator.classname != "player" && !MG_MessageAll(self)) || (self.spawnflags & 1)) return;
-	t0 = QI(QCPP_SNE(E(G->activator)->classname, QSTR(53483, "player")));
+	t0 = QI(QCPP_SNE(E(G->activator)->classname, qstr::player));
 	if (t0)
 	{
 		t1 = !qc::MG_MessageAll(self);
@@ -183,33 +217,33 @@ void MG_CounterMessage (Ent self, float count)
 	// if(count >= 4) MG_PrintAll("$qc_more_go");
 	if (count >= 4.0f)
 	{
-		qc::MG_PrintAll(QSTRS(55488, "$qc_more_go"));
+		qc::MG_PrintAll(qstr::qc_more_go);
 		// };
 		return;
 	}
 	// else if(count == 3) MG_PrintAll("$qc_three_more");
 	if (count == 3.0f)
 	{
-		qc::MG_PrintAll(QSTRS(55489, "$qc_three_more"));
+		qc::MG_PrintAll(qstr::qc_three_more);
 		// };
 		return;
 	}
 	// else if(count == 2) MG_PrintAll("$qc_two_more");
 	if (count == 2.0f)
 	{
-		qc::MG_PrintAll(QSTRS(55490, "$qc_two_more"));
+		qc::MG_PrintAll(qstr::qc_two_more);
 		// };
 		return;
 	}
 	// else if(count == 1) MG_PrintAll("$qc_one_more");
 	if (count == 1.0f)
 	{
-		qc::MG_PrintAll(QSTRS(55491, "$qc_one_more"));
+		qc::MG_PrintAll(qstr::qc_one_more);
 		// };
 		return;
 	}
 	// else MG_PrintAll("$qc_sequence_completed");
-	qc::MG_PrintAll(QSTRS(55492, "$qc_sequence_completed"));
+	qc::MG_PrintAll(qstr::qc_sequence_completed);
 	// };
 }
 
@@ -458,12 +492,12 @@ void trigger_changetarget (Ent self)
 	// if(!self.target) objerror("Missing target.");
 	if (QCPP_SNOT(self->target))
 	{
-		bi::objerror (QSTRS(55493, "Missing target."));
+		bi::objerror (qstr::missing_target);
 	}
 	// if(!self.killtarget) objerror("Missing target to change to.");
 	if (QCPP_SNOT(self->killtarget))
 	{
-		bi::objerror (QSTRS(55494, "Missing target to change to."));
+		bi::objerror (qstr::missing_target_to_change_to);
 	}
 	// self.use = MG_changetarget_use;
 	self.set (&qfields::use, G->MG_changetarget_use);
@@ -574,7 +608,7 @@ void MG_T_Shake ()
 	}
 	hit = E(G->self)->dmg * hit;
 	// t = VR_Player();
-	t = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	t = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (t)
 	for (;;)
 	{
@@ -595,7 +629,7 @@ void MG_T_Shake ()
 			// self = shaker;
 		}
 		// t = VR_NextPlayer(t);
-		t = bi::find (Ent (t), fld::classname, QSTRS(53483, "player")).ofs ();
+		t = bi::find (Ent (t), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// self.nextthink = time + 0.05;
@@ -646,9 +680,9 @@ void trigger_screenshake (Ent self)
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// self.noise = "misc/quake.wav";
-		self.set (&qfields::noise, QSTRS(55496, "misc/quake.wav"));
+		self.set (&qfields::noise, qstr::misc_quake_wav);
 		// self.noise1 = "misc/quakeend.wav";
-		self.set (&qfields::noise1, QSTRS(55497, "misc/quakeend.wav"));
+		self.set (&qfields::noise1, qstr::misc_quakeend_wav);
 		// precache_sound(self.noise);
 		bi::precache_sound (self->noise);
 		// precache_sound(self.noise1);
@@ -729,7 +763,7 @@ Ent MG_NextLightningTarget (Ent start, Str name)
 		frame.loop ();
 		if (e)
 		{
-			t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(54049, "DelayedUse")));
+			t0 = QI(QCPP_SEQ(E(e)->classname, qstr::delayeduse));
 		}
 		t0 = QI(QF(e) && QF(t0));
 		if (!t0) break;
@@ -752,7 +786,7 @@ void MG_play_lightning ()
 	if (QCPP_SNOT(E(G->self)->target))
 	{
 		// dprint("lightning has no target!\n");
-		bi::dprint (QSTRS(55498, "lightning has no target!\n"));
+		bi::dprint (qstr::lightning_has_no_target_nl);
 		// return;
 		return;
 	}
@@ -931,7 +965,7 @@ void trigger_lightning (Ent self)
 	// if(!self.noise) self.noise = "misc/power.wav";
 	if (QCPP_SNOT(self->noise))
 	{
-		self.set (&qfields::noise, QSTRS(55499, "misc/power.wav"));
+		self.set (&qfields::noise, qstr::misc_power_wav);
 	}
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
@@ -1043,11 +1077,11 @@ void MG_SUB_FadeTargets (Ent self)
 				}
 				else
 				{
-					bi::dprint (QSTRS(55500, "fade complete, removing "));
+					bi::dprint (qstr::fade_complete_removing);
 					// dprint(t.classname);
 					bi::dprint (E(t)->classname);
 					// dprint("\n");
-					bi::dprint (QSTRS(53510, "\n"));
+					bi::dprint (qstr::nl);
 					// remove(t);
 					bi::remove (Ent (t));
 					// else
@@ -1056,7 +1090,7 @@ void MG_SUB_FadeTargets (Ent self)
 			}
 			else
 			{
-				bi::dprint (QSTRS(55501, "target is still alive\n"));
+				bi::dprint (qstr::target_is_still_alive_nl);
 				// t = find (t, targetname, self.target);
 			}
 			t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
@@ -1074,7 +1108,7 @@ void MG_SUB_FadeTargets (Ent self)
 	// remove(self);
 	bi::remove (self);
 	// dprint("removed fade manager\n");
-	bi::dprint (QSTRS(55502, "removed fade manager\n"));
+	bi::dprint (qstr::removed_fade_manager_nl);
 	// };
 }
 
@@ -1087,7 +1121,7 @@ void MG_spawn_fade_manager (Ent self)
 	// fademanager = spawn();
 	fademanager = bi::spawn ().ofs ();
 	// dprint("spawn fade manager\n");
-	bi::dprint (QSTRS(55503, "spawn fade manager\n"));
+	bi::dprint (qstr::spawn_fade_manager_nl);
 	// fademanager.think = MG_SUB_FadeTargets;
 	Ent (fademanager).set (&qfields::think, G->MG_SUB_FadeTargets);
 	// fademanager.nextthink = time;
@@ -1210,7 +1244,7 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 		return G->TRUE_;
 	}
 	// if(player.classname != "player" || (self.items & player.items) != self.items) {
-	t0 = QCPP_SNE(E(player)->classname, QSTR(53483, "player"));
+	t0 = QCPP_SNE(E(player)->classname, qstr::player);
 	if (!QI(t0))
 	{
 		t1 = (float)((int)self->items & (int)E(player)->items);
@@ -1226,16 +1260,16 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 			// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
 			qc::sound(self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
 			// if(player.classname == "player") {
-			if (QCPP_SEQ(E(player)->classname, QSTR(53483, "player")))
+			if (QCPP_SEQ(E(player)->classname, qstr::player))
 			{
 				// string text = self.items == IT_KEY1 ? "$qc_need_silver_key" : "$qc_need_gold_key";
 				if (self->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
 				{
-					ternary = QSTR(55504, "$qc_need_silver_key");
+					ternary = qstr::qc_need_silver_key.id ();
 				}
 				else
 				{
-					ternary = QSTR(55505, "$qc_need_gold_key");
+					ternary = qstr::qc_need_gold_key.id ();
 				}
 				text = ternary;
 				// if(self.worldtype == 2) text = self.items == IT_KEY1 ? "$qc_need_silver_keycard" : "$qc_need_gold_keycard";
@@ -1243,11 +1277,11 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 				{
 					if (self->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
 					{
-						ternary_77502 = QSTR(55506, "$qc_need_silver_keycard");
+						ternary_77502 = qstr::qc_need_silver_keycard.id ();
 					}
 					else
 					{
-						ternary_77502 = QSTR(55507, "$qc_need_gold_keycard");
+						ternary_77502 = qstr::qc_need_gold_keycard.id ();
 					}
 					text = ternary_77502;
 					// else if(self.worldtype == 1) text = self.items == IT_KEY1 ? "$qc_need_silver_runekey" : "$qc_need_gold_runekey";
@@ -1256,11 +1290,11 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 				{
 					if (self->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
 					{
-						ternary_77503 = QSTR(55508, "$qc_need_silver_runekey");
+						ternary_77503 = qstr::qc_need_silver_runekey.id ();
 					}
 					else
 					{
-						ternary_77503 = QSTR(55509, "$qc_need_gold_runekey");
+						ternary_77503 = qstr::qc_need_gold_runekey.id ();
 					}
 					text = ternary_77503;
 				}
@@ -1302,20 +1336,20 @@ void MG_ButtonInit (Ent self)
 	// if(self.worldtype == 2) { self.noise3 = "doors/basetry.wav"; self.noise4 = "doors/baseuse.wav"; }
 	if (self->worldtype == 2.0f)
 	{
-		self.set (&qfields::noise3, QSTRS(55510, "doors/basetry.wav"));
-		self.set (&qfields::noise4, QSTRS(55511, "doors/baseuse.wav"));
+		self.set (&qfields::noise3, qstr::doors_basetry_wav);
+		self.set (&qfields::noise4, qstr::doors_baseuse_wav);
 		// else if(self.worldtype == 1) { self.noise3 = "doors/runetry.wav"; self.noise4 = "doors/runeuse.wav"; }
 	}
 	else if (self->worldtype == 1.0f)
 	{
-		self.set (&qfields::noise3, QSTRS(55512, "doors/runetry.wav"));
-		self.set (&qfields::noise4, QSTRS(55513, "doors/runeuse.wav"));
+		self.set (&qfields::noise3, qstr::doors_runetry_wav);
+		self.set (&qfields::noise4, qstr::doors_runeuse_wav);
 		// else { self.noise3 = "doors/medtry.wav"; self.noise4 = "doors/meduse.wav"; }
 	}
 	else
 	{
-		self.set (&qfields::noise3, QSTRS(55514, "doors/medtry.wav"));
-		self.set (&qfields::noise4, QSTRS(55515, "doors/meduse.wav"));
+		self.set (&qfields::noise3, qstr::doors_medtry_wav);
+		self.set (&qfields::noise4, qstr::doors_meduse_wav);
 		// precache_sound(self.noise3); precache_sound(self.noise4);
 	}
 	bi::precache_sound (self->noise3);

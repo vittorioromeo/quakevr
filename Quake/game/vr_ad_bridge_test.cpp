@@ -40,6 +40,30 @@ constexpr int AD_HasMissile = 19487;
 constexpr int AD_IsBoss = 19488;
 constexpr int AD_TestWake = 19489;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm adtest_ad_s_pellets_g_shadow {70407}; // "adtest: AD's pellets %g, Shadow Axe x%g\n"
+constexpr game::StrImm adtest_camera_s_started_at_v {70398}; // "adtest: camera %s started at %v\n"
+constexpr game::StrImm adtest_cinematic_g_active_g_player {70409}; // "adtest: cinematic %g active %g player movetype %g solid %..."
+constexpr game::StrImm adtest_no_misc_camera_with_a {70397}; // "adtest: no misc_camera with a targetname here\n"
+constexpr game::StrImm adtest_owned_shotgun_g_nailgun_g {70405}; // "adtest: owned shotgun %g nailgun %g rocket launcher %g ax..."
+constexpr game::StrImm adtest_plasma_gun_s_shot_sound {70408}; // "adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n"
+constexpr game::StrImm adtest_s_fired_g_projectiles_reserve {70406}; // "adtest: %s fired %g projectiles; reserve shells %g -> %g,..."
+constexpr game::StrImm adtest_s_s_put_at_v {70399}; // "adtest: %s (%s) put at %v\n"
+constexpr game::StrImm adtest_slots_after_g_g_g {70404}; // "adtest: slots after %g %g | %g %g %g "
+constexpr game::StrImm adtest_slots_before_g_g_g {70402}; // "adtest: slots before %g %g | %g %g %g "
+constexpr game::StrImm adtest_upgrades_main_hand_s_g {70400}; // "adtest: upgrades: main hand %s (%g), off hand %s (%g), "
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm g_g_g_nl {70403}; // "%g %g %g\n"
+constexpr game::StrImm misc_camera {68503}; // "misc_camera"
+constexpr game::StrImm packed_with_the_holsters_g_player {70401}; // "packed with the holsters' %g; player's own %g\n"
+constexpr game::StrImm plasma_gun {68118}; // "Plasma Gun"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm proj_bullet {67631}; // "proj_bullet"
+constexpr game::StrImm weapon_upgrade_ssg {68122}; // "weapon_upgrade_ssg"
+constexpr game::StrImm widowmaker {70372}; // "Widowmaker"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -58,7 +82,7 @@ void AD_Test (float request)
 	float wid, ternary, shells, cells, before, after, t0, t2, t3, t6;
 	int p, cam, oself, oother, oself5, oself_77506, e, ternary_77514, t7;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(request >= 10)
 	if (request >= 10.0f)
 	{
@@ -72,24 +96,24 @@ void AD_Test (float request)
 	if (QI(t0))
 	{
 		// entity cam = find(world, classname, "misc_camera");
-		cam = bi::find (G->world, fld::classname, QSTRS(68503, "misc_camera")).ofs ();
+		cam = bi::find (G->world, fld::classname, qstr::misc_camera).ofs ();
 		// while(cam && cam.targetname == "") cam = find(cam, classname, "misc_camera");
 		for (;;)
 		{
 			frame.loop ();
 			if (cam)
 			{
-				t0 = QCPP_SEQ(E(cam)->targetname, QSTR(53425, ""));
+				t0 = QCPP_SEQ(E(cam)->targetname, qstr::empty);
 			}
 			t0 = QF(cam) && t0;
 			if (!QI(t0)) break;
-			cam = bi::find (Ent (cam), fld::classname, QSTRS(68503, "misc_camera")).ofs ();
+			cam = bi::find (Ent (cam), fld::classname, qstr::misc_camera).ofs ();
 		}
 		// if(!cam || !p)
 		if (QCPP_ENOT(cam) || QCPP_ENOT(p))
 		{
 			// bprint("adtest: no misc_camera with a targetname here\n");
-			bi::bprint (QSTRS(70397, "adtest: no misc_camera with a targetname here\n"));
+			bi::bprint (qstr::adtest_no_misc_camera_with_a);
 			// return;
 			return;
 		}
@@ -109,7 +133,7 @@ void AD_Test (float request)
 		// other = oother;
 		G->other = Ent (oother);
 		// bprint(sprintf("adtest: camera %s started at %v\n", cam.targetname, cam.origin));
-		bi::bprint (bi::sprintf (QSTRS(70398, "adtest: camera %s started at %v\n"), E(cam)->targetname.bits (), E(cam)->origin));
+		bi::bprint (bi::sprintf (qstr::adtest_camera_s_started_at_v, E(cam)->targetname.bits (), E(cam)->origin));
 		// return;
 		return;
 	}
@@ -123,13 +147,13 @@ void AD_Test (float request)
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "weapon_upgrade_ssg";
-		game::self ().set (&qfields::classname, QSTRS(68122, "weapon_upgrade_ssg"));
+		game::self ().set (&qfields::classname, qstr::weapon_upgrade_ssg);
 		// setorigin(self, p.origin + v_forward * 48);
 		bi::setorigin (G->self, E(p)->origin + (G->v_forward * 48.0f));
 		// weapon_upgrade_ssg();
 		qc::weapon_upgrade_ssg(game::self ());
 		// bprint(sprintf("adtest: %s (%s) put at %v\n", self.classname, self.netname, self.origin));
-		bi::bprint (bi::sprintf (QSTRS(70399, "adtest: %s (%s) put at %v\n"), E(G->self)->classname.bits (), E(G->self)->netname.bits (), E(G->self)->origin));
+		bi::bprint (bi::sprintf (qstr::adtest_s_s_put_at_v, E(G->self)->classname.bits (), E(G->self)->netname.bits (), E(G->self)->origin));
 		// self = oself5;
 		G->self = Ent (oself5);
 		// return;
@@ -146,11 +170,11 @@ void AD_Test (float request)
 		t6 = E(p)->weapon2;
 		t7 = QI(qc::WeaponIdToWeaponName((E(p)->weapon * 0.0f) + t6).bits ());
 		F(OFS_RETURN) = qc::AD_UpgradeCode(E(p)->weaponinst2);
-		bi::bprint (bi::sprintf (QSTRS(70400, "adtest: upgrades: main hand %s (%g), off hand %s (%g), "), t2, t3, t7, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::adtest_upgrades_main_hand_s_g, t2, t3, t7, F(OFS_RETURN)));
 		// bprint(sprintf("packed with the holsters' %g; player's own %g\n", AD_PackWeaponUpgrades(p),
 		F(OFS_RETURN) = qc::AD_PackWeaponUpgrades(Ent (p));
 		// p.ad_moditems & (ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG)));
-		bi::bprint (bi::sprintf (QSTRS(70401, "packed with the holsters' %g; player's own %g\n"), F(OFS_RETURN), (float)((int)E(p)->ad_moditems & (int)4162.0f)));
+		bi::bprint (bi::sprintf (qstr::packed_with_the_holsters_g_player, F(OFS_RETURN), (float)((int)E(p)->ad_moditems & (int)4162.0f)));
 		// return;
 		return;
 	}
@@ -166,9 +190,9 @@ void AD_Test (float request)
 			// self = os8;
 		}
 		// bprint(sprintf("adtest: slots before %g %g | %g %g %g ", parm8, parm10, parm11, parm12, parm13));
-		bi::bprint (bi::sprintf (QSTRS(70402, "adtest: slots before %g %g | %g %g %g "), G->parm8, G->parm10, G->parm11, G->parm12, G->parm13));
+		bi::bprint (bi::sprintf (qstr::adtest_slots_before_g_g_g, G->parm8, G->parm10, G->parm11, G->parm12, G->parm13));
 		// bprint(sprintf("%g %g %g\n", parm14, parm15, parm16));
-		bi::bprint (bi::sprintf (QSTRS(70403, "%g %g %g\n"), G->parm14, G->parm15, G->parm16));
+		bi::bprint (bi::sprintf (qstr::g_g_g_nl, G->parm14, G->parm15, G->parm16));
 		// if(request == 8) AD_WorldWeaponKeysWith(ad_IT_NAILGUN | ad_IT_ROCKET_LAUNCHER, ad_IT_SHOTGUN, FALSE);
 		if (request == 8.0f)
 		{
@@ -180,12 +204,12 @@ void AD_Test (float request)
 			qc::AD_WorldWeaponKeysWith(0.0f, 0.0f, G->TRUE_);
 			// bprint(sprintf("adtest: slots after %g %g | %g %g %g ", parm8, parm10, parm11, parm12, parm13));
 		}
-		bi::bprint (bi::sprintf (QSTRS(70404, "adtest: slots after %g %g | %g %g %g "), G->parm8, G->parm10, G->parm11, G->parm12, G->parm13));
+		bi::bprint (bi::sprintf (qstr::adtest_slots_after_g_g_g, G->parm8, G->parm10, G->parm11, G->parm12, G->parm13));
 		// bprint(sprintf("%g %g %g\n", parm14, parm15, parm16));
-		bi::bprint (bi::sprintf (QSTRS(70403, "%g %g %g\n"), G->parm14, G->parm15, G->parm16));
+		bi::bprint (bi::sprintf (qstr::g_g_g_nl, G->parm14, G->parm15, G->parm16));
 		// bprint(sprintf("adtest: owned shotgun %g nailgun %g rocket launcher %g axe %g\n", (parm1 & IT_SHOTGUN) != 0,
 		// (parm1 & IT_NAILGUN) != 0, (parm1 & IT_ROCKET_LAUNCHER) != 0, (parm1 & IT_AXE) != 0));
-		bi::bprint (bi::sprintf (QSTRS(70405, "adtest: owned shotgun %g nailgun %g rocket launcher %g axe %..."), float((float)((int)G->parm1 & (int)G->TRUE_) != 0.0f), float((float)((int)G->parm1 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f), float((float)((int)G->parm1 & (int)G->FL_MONSTER_) != 0.0f), float((float)((int)G->parm1 & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)));
+		bi::bprint (bi::sprintf (qstr::adtest_owned_shotgun_g_nailgun_g, float((float)((int)G->parm1 & (int)G->TRUE_) != 0.0f), float((float)((int)G->parm1 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f), float((float)((int)G->parm1 & (int)G->FL_MONSTER_) != 0.0f), float((float)((int)G->parm1 & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)));
 		// return;
 		return;
 	}
@@ -244,7 +268,7 @@ void AD_Test (float request)
 		{
 			frame.loop ();
 			if (!e) break;
-			t2 = QCPP_SEQ(E(e)->classname, QSTR(67631, "proj_bullet"));
+			t2 = QCPP_SEQ(E(e)->classname, qstr::proj_bullet);
 			if (!QI(t2))
 			{
 				t3 = E(e)->ad_classtype == G->ad_CT_PROJ_PLASMA;
@@ -271,7 +295,7 @@ void AD_Test (float request)
 		{
 			frame.loop ();
 			if (!e) break;
-			t2 = QCPP_SEQ(E(e)->classname, QSTR(67631, "proj_bullet"));
+			t2 = QCPP_SEQ(E(e)->classname, qstr::proj_bullet);
 			if (!QI(t2))
 			{
 				t3 = E(e)->ad_classtype == G->ad_CT_PROJ_PLASMA;
@@ -285,19 +309,19 @@ void AD_Test (float request)
 		// request == 3 ? "Widowmaker" : "Plasma Gun", after - before, shells, p.ammo_shells, cells, p.ammo_cells,
 		if (request == 3.0f)
 		{
-			ternary_77514 = QSTR(70372, "Widowmaker");
+			ternary_77514 = qstr::widowmaker.id ();
 		}
 		else
 		{
-			ternary_77514 = QSTR(68118, "Plasma Gun");
+			ternary_77514 = qstr::plasma_gun.id ();
 		}
 		t2 = after - before;
 		// VRGetEntWeaponClip(p, cVR_MainHand)));
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
-		bi::bprint (bi::sprintf (QSTRS(70406, "adtest: %s fired %g projectiles; reserve shells %g -> %g, ce..."), ternary_77514, t2, shells, E(p)->ammo_shells, cells, E(p)->ammo_cells, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::adtest_s_fired_g_projectiles_reserve, ternary_77514, t2, shells, E(p)->ammo_shells, cells, E(p)->ammo_cells, F(OFS_RETURN)));
 		// bprint(sprintf("adtest: AD's pellets %g, Shadow Axe x%g\n", AD_Pellets(p), AD_AxeScale(cVR_MainHand)));
 		t2 = qc::AD_Pellets(Ent (p));
-		bi::bprint (bi::sprintf (QSTRS(70407, "adtest: AD's pellets %g, Shadow Axe x%g\n"), t2, qc::AD_AxeScale(G->TRUE_)));
+		bi::bprint (bi::sprintf (qstr::adtest_ad_s_pellets_g_shadow, t2, qc::AD_AxeScale(G->TRUE_)));
 		// if(request == 4)
 		if (request == 4.0f)
 		{
@@ -305,7 +329,7 @@ void AD_Test (float request)
 			// cvar_hget(cvarh_vr_ad_mounted)));
 			t2 = qc::AD_PlasmaFireSound().bits ();
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_mounted);
-			bi::bprint (bi::sprintf (QSTRS(70408, "adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n"), t2, F(OFS_RETURN)));
+			bi::bprint (bi::sprintf (qstr::adtest_plasma_gun_s_shot_sound, t2, F(OFS_RETURN)));
 		}
 		// self = oself;
 		G->self = Ent (oself_77506);
@@ -313,7 +337,7 @@ void AD_Test (float request)
 		return;
 	}
 	// ad_cinematic_running, ad_cam_active, p.movetype, p.solid, p.takedamage, p.origin, p.health));
-	bi::bprint (bi::sprintf (QSTRS(70409, "adtest: cinematic %g active %g player movetype %g solid %g t..."), G->ad_cinematic_running, G->ad_cam_active, E(p)->movetype, E(p)->solid, E(p)->takedamage, E(p)->origin, E(p)->health));
+	bi::bprint (bi::sprintf (qstr::adtest_cinematic_g_active_g_player, G->ad_cinematic_running, G->ad_cam_active, E(p)->movetype, E(p)->solid, E(p)->takedamage, E(p)->origin, E(p)->health));
 	// };
 }
 #endif

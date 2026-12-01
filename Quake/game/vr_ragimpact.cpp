@@ -47,6 +47,54 @@ constexpr int VR_RagImpact_CrushPush = 9431;
 constexpr int VR_RagImpact_CrushSound = 9432;
 constexpr int VR_RagImpact_Crush = 9433;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_corpse {58543}; // "a corpse"
+constexpr game::StrImm a_limb_worn_through_by_impacts {63942}; // "a limb worn through by impacts"
+constexpr game::StrImm a_ragdoll {58542}; // "a ragdoll"
+constexpr game::StrImm big {63966}; // ", big"
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm crushed_s_s_you_landing_at {63965}; // "crushed (%s%s), you landing at %.1f m/s, wearing %.2f"
+constexpr game::StrImm demon_dland2_wav {53818}; // "demon/dland2.wav"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
+constexpr game::StrImm gib_something_popped {63962}; // "gib (something popped)"
+constexpr game::StrImm head {57789}; // "head"
+constexpr game::StrImm held {63950}; // " held"
+constexpr game::StrImm impact {63939}; // "impact"
+constexpr game::StrImm its_head_pops {63941}; // ", its head pops"
+constexpr game::StrImm its_head_worn_through_by_impacts {63940}; // "its head worn through by impacts"
+constexpr game::StrImm limb {58042}; // "limb"
+constexpr game::StrImm limb_g {62301}; // "limb %g"
+constexpr game::StrImm manhandle_s_health_g_of_g {63935}; // "manhandle: %s (health %g of %g, staggered %.2f s ago): kn..."
+constexpr game::StrImm nothing_touched {63953}; // "nothing touched"
+constexpr game::StrImm piece_g_at_v {63952}; // "piece %g at %v"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
+constexpr game::StrImm ragimpact_crush_push_s_s_part {63960}; // "ragimpact crush push: %s's part at %v down and out at %.0..."
+constexpr game::StrImm ragimpact_crush_s_under_your_feet {63951}; // "ragimpact crush: %s under your feet at %v: %s\n"
+constexpr game::StrImm ragimpact_crush_sound_s_volume_2f {63961}; // "ragimpact crush sound: %s, volume %.2f\n"
+constexpr game::StrImm ragimpact_landed_at_0f_u_s {63964}; // "ragimpact: landed at %.0f u/s: no monster under your feet\n"
+constexpr game::StrImm ragimpact_s_corpse_s_s_1f {63938}; // "ragimpact: %s corpse, %s: %s, %.1f into its %s (worn %.1f..."
+constexpr game::StrImm ragimpact_s_dented_at_its_s {63948}; // "ragimpact: %s dented at its %s (%.1f damage, into %v)\n"
+constexpr game::StrImm ragimpact_s_health_g_s_1f {63944}; // "ragimpact: %s (health %g), %s: %.1f damage"
+constexpr game::StrImm ragimpact_stomp_s_0f_kg_knocked {63959}; // "ragimpact stomp: %s (%.0f kg) knocked down, health %g: la..."
+constexpr game::StrImm ragimpact_stomp_s_0f_kg_stands {63956}; // "ragimpact stomp: %s (%.0f kg) stands: landed at %.0f u/s,..."
+constexpr game::StrImm ragimpact_stomp_s_cannot_be_knocked {63954}; // "ragimpact stomp: %s cannot be knocked down (knockdown %g,..."
+constexpr game::StrImm ragimpact_stomp_s_no_ragdoll_no {63958}; // "ragimpact stomp: %s: no ragdoll (no room)\n"
+constexpr game::StrImm ragimpact_stomp_s_stands_its_group {63957}; // "ragimpact stomp: %s stands: its group's Knockdown Chance ..."
+constexpr game::StrImm ragsmash_s_at_v_out_v {63946}; // "ragsmash: %s at %v (out %v), %.1f m/s, %.1f past the leas..."
+constexpr game::StrImm staggered {55917}; // "staggered"
+constexpr game::StrImm standing {58499}; // "standing"
+constexpr game::StrImm struck_at_1f_m_s_1f {63949}; // "struck at %.1f m/s (%.1f raw)%s, %.1f kg behind it"
+constexpr game::StrImm the_limb_pops {63943}; // ", the limb pops"
+constexpr game::StrImm thud_nothing_popped {63963}; // "thud (nothing popped)"
+constexpr game::StrImm to_its_s_worn_1f_of {63945}; // " to its %s (worn %.1f of %.1f)%s\n"
+constexpr game::StrImm torso {63937}; // "torso"
+constexpr game::StrImm weak {63936}; // "weak"
+constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -184,7 +232,7 @@ void ArrayGet_vr_rimp_next (float __indexg)
 			QCPP_RETURNG(g::vr_rimp_next + 24); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 25.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 25.0f));
 	QCPP_RETURNG(g::vr_rimp_next + 24); return;
 }
 
@@ -315,13 +363,13 @@ float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 		}
 		if (why == 1.0f)
 		{
-			ternary_77511 = QSTR(55917, "staggered");
+			ternary_77511 = qstr::staggered.id ();
 		}
 		else
 		{
-			ternary_77511 = QSTR(63936, "weak");
+			ternary_77511 = qstr::weak.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(63935, "manhandle: %s (health %g of %g, staggered %.2f s ago): knock..."), E(m)->classname.bits (), E(m)->health, full, ternary_77510, ternary_77511));
+		bi::dprint (bi::sprintf (qstr::manhandle_s_health_g_of_g, E(m)->classname.bits (), E(m)->health, full, ternary_77510, ternary_77511));
 	}
 	// return why;
 	return why;
@@ -336,7 +384,7 @@ Ent VR_RagImpact_By (Ent m)
 	float t0;
 	int p;
 	// for(entity p = VR_Player(); p != world; p = VR_NextPlayer(p))
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -353,7 +401,7 @@ Ent VR_RagImpact_By (Ent m)
 			return Ent (p);
 		}
 		// }
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// if(m.vr_rag_letgo != world && time - m.vr_rag_letgo_time <= max(0, cvar_hget(cvarh_vr_ragimpact_time)))
 	t0 = E(m)->vr_rag_letgo != G->world;
@@ -489,18 +537,18 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	// string piece = xPiece == 0 ? "head" : (xPiece > 0 ? sprintf("limb %g", xPiece) : "torso");
 	if (xPiece == 0.0f)
 	{
-		ternary = QSTR(57789, "head");
+		ternary = qstr::head.id ();
 	}
 	else
 	{
 		if (xPiece > 0.0f)
 		{
-			t0 = bi::sprintf (QSTRS(62301, "limb %g"), xPiece).bits ();
+			t0 = bi::sprintf (qstr::limb_g, xPiece).bits ();
 			ternary_77517 = QI(t0);
 		}
 		else
 		{
-			ternary_77517 = QSTR(63937, "torso");
+			ternary_77517 = qstr::torso.id ();
 		}
 		ternary = ternary_77517;
 	}
@@ -540,13 +588,13 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 		{
 			// xBy.classname, xDamage, piece, m.vr_limb_corpse_dmg[xPiece] + wear, hp));
 			t0 = QCPP_LOADF(m, (qc::ArrayGet_vr_limb_corpse_dmg(xPiece), I(OFS_RETURN)));
-			bi::dprint (bi::sprintf (QSTRS(63938, "ragimpact: %s corpse, %s: %s, %.1f into its %s (worn %.1f of..."), E(m)->classname.bits (), xWhat, E(xBy)->classname.bits (), xDamage, piece, t0 + wear, hp));
+			bi::dprint (bi::sprintf (qstr::ragimpact_s_corpse_s_s_1f, E(m)->classname.bits (), xWhat, E(xBy)->classname.bits (), xDamage, piece, t0 + wear, hp));
 		}
 		// if(wear > 0)
 		if (wear > 0.0f)
 		{
 			// VR_Limb_WearInto(m, xBy, xPiece, wear, vel, QVR_DECAP_BLUNT, hp, "impact");
-			qc::VR_Limb_WearInto(m, xBy, xPiece, wear, vel, G->AID_PLASMA_, hp, QSTRS(63939, "impact"));
+			qc::VR_Limb_WearInto(m, xBy, xPiece, wear, vel, G->AID_PLASMA_, hp, qstr::impact);
 		}
 		// return;
 		return;
@@ -571,7 +619,7 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	// float dmg = xDamage;
 	dmg = xDamage;
 	// string pops = "";
-	pops = QSTR(53425, "");
+	pops = qstr::empty.id ();
 	// if(xPiece == 0 && worn >= hp)
 	if ((xPiece == 0.0f) && (worn >= hp))
 	{
@@ -582,9 +630,9 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 			// vr_decap_chance = 1000; // (sure: past its health, whatever the pop chances)
 			G->vr_decap_chance = 1000.0f;
 			// vr_decap_why = "its head worn through by impacts";
-			G->vr_decap_why = QSTRS(63940, "its head worn through by impacts");
+			G->vr_decap_why = qstr::its_head_worn_through_by_impacts;
 			// pops = ", its head pops";
-			pops = QSTR(63941, ", its head pops");
+			pops = qstr::its_head_pops.id ();
 		}
 		// dmg = max(dmg, m.health + 1);
 		dmg = qbi::max_(dmg, E(m)->health + 1.0f);
@@ -598,18 +646,18 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 			// vr_decap_chance = 1000;
 			G->vr_decap_chance = 1000.0f;
 			// vr_decap_why = "a limb worn through by impacts";
-			G->vr_decap_why = QSTRS(63942, "a limb worn through by impacts");
+			G->vr_decap_why = qstr::a_limb_worn_through_by_impacts;
 			// pops = ", the limb pops";
-			pops = QSTR(63943, ", the limb pops");
+			pops = qstr::the_limb_pops.id ();
 		}
 		// if(loud)
 	}
 	if (loud != 0.0f)
 	{
 		// dprint(sprintf("ragimpact: %s (health %g), %s: %.1f damage", m.classname, m.health, xWhat, dmg));
-		bi::dprint (bi::sprintf (QSTRS(63944, "ragimpact: %s (health %g), %s: %.1f damage"), E(m)->classname.bits (), E(m)->health, xWhat, dmg));
+		bi::dprint (bi::sprintf (qstr::ragimpact_s_health_g_s_1f, E(m)->classname.bits (), E(m)->health, xWhat, dmg));
 		// dprint(sprintf(" to its %s (worn %.1f of %.1f)%s\n", piece, worn, hp, pops));
-		bi::dprint (bi::sprintf (QSTRS(63945, " to its %s (worn %.1f of %.1f)%s\n"), piece, worn, hp, pops));
+		bi::dprint (bi::sprintf (qstr::to_its_s_worn_1f_of, piece, worn, hp, pops));
 	}
 	// VR_Hit_BeginAs(QVR_HITKIND_NONE, FALSE); // (no kind: the ragdoll's own strike)
 	qc::VR_Hit_BeginAs(G->cVR_OffHand, G->cVR_OffHand);
@@ -665,12 +713,12 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 		// sound_pitch(m, CHAN_AUTO, "zombie/z_hit.wav", vol, ATTN_NORM, 110 - 22 * t + crandom() * 4);
 		t0 = 110.0f - (22.0f * t);
 		t1 = qc::crandom() * 4.0f;
-		qc::sound_pitch(m, G->cVR_OffHand, QSTRS(55623, "zombie/z_hit.wav"), vol, G->TRUE_, t0 + t1);
+		qc::sound_pitch(m, G->cVR_OffHand, qstr::zombie_z_hit_wav, vol, G->TRUE_, t0 + t1);
 		// sound_pitch(m, CHAN_AUTO, "demon/dland2.wav", vol * 0.6, ATTN_NORM, 104 - 14 * t + crandom() * 3);
 		t0 = vol * 0.600000024f;
 		t1 = 104.0f - (14.0f * t);
 		t2 = qc::crandom() * 3.0f;
-		qc::sound_pitch(m, G->cVR_OffHand, QSTRS(53818, "demon/dland2.wav"), t0, G->TRUE_, t1 + t2);
+		qc::sound_pitch(m, G->cVR_OffHand, qstr::demon_dland2_wav, t0, G->TRUE_, t1 + t2);
 		// vr_rsmash_sounds = vr_rsmash_sounds + 1;
 		G->vr_rsmash_sounds = G->vr_rsmash_sounds + 1.0f;
 	}
@@ -723,7 +771,7 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 		{
 			ternary = 0.0f;
 		}
-		bi::dprint (bi::sprintf (QSTRS(63946, "ragsmash: %s at %v (out %v), %.1f m/s, %.1f past the least: ..."), E(m)->classname.bits (), xAt, n, xSpeed, xExcess, vol, ternary));
+		bi::dprint (bi::sprintf (qstr::ragsmash_s_at_v_out_v, E(m)->classname.bits (), xAt, n, xSpeed, xExcess, vol, ternary));
 	}
 	// };
 }
@@ -831,21 +879,21 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 			// piece == 0 ? "head" : (piece > 0 ? "limb" : "torso"), dmg, xInto));
 			if (piece == 0.0f)
 			{
-				ternary_77517 = QSTR(57789, "head");
+				ternary_77517 = qstr::head.id ();
 			}
 			else
 			{
 				if (piece > 0.0f)
 				{
-					ternary_77518 = QSTR(58042, "limb");
+					ternary_77518 = qstr::limb.id ();
 				}
 				else
 				{
-					ternary_77518 = QSTR(63937, "torso");
+					ternary_77518 = qstr::torso.id ();
 				}
 				ternary_77517 = ternary_77518;
 			}
-			bi::dprint (bi::sprintf (QSTRS(63948, "ragimpact: %s dented at its %s (%.1f damage, into %v)\n"), E(m)->classname.bits (), ternary_77517, dmg, xInto));
+			bi::dprint (bi::sprintf (qstr::ragimpact_s_dented_at_its_s, E(m)->classname.bits (), ternary_77517, dmg, xInto));
 		}
 		// VR_Wound_Slam(m, xAt, xInto, dmg, xHeld);
 		qc::VR_Wound_Slam(m, xAt, xInto, dmg, xHeld);
@@ -853,13 +901,13 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 	// xHeld ? " held" : "", xMass));
 	if (xHeld != 0.0f)
 	{
-		ternary_77519 = QSTR(63950, " held");
+		ternary_77519 = qstr::held.id ();
 	}
 	else
 	{
-		ternary_77519 = QSTR(53425, "");
+		ternary_77519 = qstr::empty.id ();
 	}
-	bi::sprintf (QSTRS(63949, "struck at %.1f m/s (%.1f raw)%s, %.1f kg behind it"), xSpeed, xRaw, ternary_77519, xMass);
+	bi::sprintf (qstr::struck_at_1f_m_s_1f, xSpeed, xRaw, ternary_77519, xMass);
 	qc::VR_RagImpact_Deal(m, Ent (by), xAt, piece, dmg, -1.0f, game::Str (QI(F(OFS_RETURN))));
 	// };
 }
@@ -1032,14 +1080,14 @@ float VR_RagImpact_Underfoot (Ent m, glm::vec3 xFeet)
 		if (rank < 1000000.0f)
 		{
 			// sprintf("piece %g at %v", vr_rimp_piece, vr_rimp_at) : "nothing touched"));
-			t0 = bi::sprintf (QSTRS(63952, "piece %g at %v"), G->vr_rimp_piece, G->vr_rimp_at).bits ();
+			t0 = bi::sprintf (qstr::piece_g_at_v, G->vr_rimp_piece, G->vr_rimp_at).bits ();
 			ternary_77518 = QI(t0);
 		}
 		else
 		{
-			ternary_77518 = QSTR(63953, "nothing touched");
+			ternary_77518 = qstr::nothing_touched.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(63951, "ragimpact crush: %s under your feet at %v: %s\n"), E(m)->classname.bits (), xFeet, ternary_77518));
+		bi::dprint (bi::sprintf (qstr::ragimpact_crush_s_under_your_feet, E(m)->classname.bits (), xFeet, ternary_77518));
 	}
 	// return rank;
 	return rank;
@@ -1110,7 +1158,7 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 			// m.classname, m.vr_knockdown, isragdoll(m), canragdoll(m)));
 			t0 = bi::isragdoll (m);
 			bi::canragdoll (m);
-			bi::dprint (bi::sprintf (QSTRS(63954, "ragimpact stomp: %s cannot be knocked down (knockdown %g, ra..."), E(m)->classname.bits (), E(m)->vr_knockdown, t0, F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_cannot_be_knocked, E(m)->classname.bits (), E(m)->vr_knockdown, t0, F(OFS_RETURN)));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -1141,7 +1189,7 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 		if (loud != 0.0f)
 		{
 			// xSpeed, need));
-			bi::dprint (bi::sprintf (QSTRS(63956, "ragimpact stomp: %s (%.0f kg) stands: landed at %.0f u/s, un..."), E(m)->classname.bits (), mass, xSpeed, need));
+			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_0f_kg_stands, E(m)->classname.bits (), mass, xSpeed, need));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -1155,7 +1203,7 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 		{
 			// dprint(sprintf("ragimpact stomp: %s stands: its group's Knockdown Chance %.2f\n", m.classname, VR_KD_Scale(m)));
 			F(OFS_RETURN) = qc::VR_KD_Scale(m);
-			bi::dprint (bi::sprintf (QSTRS(63957, "ragimpact stomp: %s stands: its group's Knockdown Chance %.2..."), E(m)->classname.bits (), F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_stands_its_group, E(m)->classname.bits (), F(OFS_RETURN)));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -1196,7 +1244,7 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 		if (loud != 0.0f)
 		{
 			// dprint(sprintf("ragimpact stomp: %s: no ragdoll (no room)\n", m.classname));
-			bi::dprint (bi::sprintf (QSTRS(63958, "ragimpact stomp: %s: no ragdoll (no room)\n"), E(m)->classname.bits ()));
+			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_no_ragdoll_no, E(m)->classname.bits ()));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -1219,7 +1267,7 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 	if (loud != 0.0f)
 	{
 		// "at %.0f u/s\n", m.classname, mass, m.health, xSpeed, need, p.velocity_z));
-		bi::dprint (bi::sprintf (QSTRS(63959, "ragimpact stomp: %s (%.0f kg) knocked down, health %g: lande..."), E(m)->classname.bits (), mass, E(m)->health, xSpeed, need, E(p)->velocity.z));
+		bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_0f_kg_knocked, E(m)->classname.bits (), mass, E(m)->health, xSpeed, need, E(p)->velocity.z));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -1318,7 +1366,7 @@ void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 	if (G->vr_rimp_test || F(OFS_RETURN))
 	{
 		// "up to %.0f u/s\n", m.classname, xAt, v, flung, v * VR_RIMP_PUSH_BODY));
-		bi::dprint (bi::sprintf (QSTRS(63960, "ragimpact crush push: %s's part at %v down and out at %.0f u..."), E(m)->classname.bits (), xAt, v, flung, v * G->VR_MELEE_POMMEL_SWORD_));
+		bi::dprint (bi::sprintf (qstr::ragimpact_crush_push_s_s_part, E(m)->classname.bits (), xAt, v, flung, v * G->VR_MELEE_POMMEL_SWORD_));
 	}
 	// };
 }
@@ -1337,7 +1385,7 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 		F(OFS_RETURN) = qbi::max_(xDamage / 40.0f, xShare);
 		vol = qbi::min_(1.0f, qbi::max_(0.699999988f, F(OFS_RETURN)));
 		// sound(m, CHAN_AUTO, "player/udeath.wav", vol, ATTN_NORM);
-		qc::sound(m, G->cVR_OffHand, QSTRS(53745, "player/udeath.wav"), vol, G->TRUE_);
+		qc::sound(m, G->cVR_OffHand, qstr::player_udeath_wav, vol, G->TRUE_);
 		// else
 		// float least = cvar_hget(cvarh_vr_ragimpact_crush_speed);
 	}
@@ -1352,9 +1400,9 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 		// vol = 0.45 + 0.4 * t;
 		vol = 0.449999988f + (0.400000006f * t);
 		// VR_SoundVaried(m, CHAN_AUTO, "fisthit.wav", vol, ATTN_NORM);
-		qc::VR_SoundVaried(m, G->cVR_OffHand, QSTRS(53746, "fisthit.wav"), vol, G->TRUE_);
+		qc::VR_SoundVaried(m, G->cVR_OffHand, qstr::fisthit_wav, vol, G->TRUE_);
 		// sound(m, CHAN_AUTO, "demon/dland2.wav", vol * 0.6, ATTN_NORM);
-		qc::sound(m, G->cVR_OffHand, QSTRS(53818, "demon/dland2.wav"), vol * 0.600000024f, G->TRUE_);
+		qc::sound(m, G->cVR_OffHand, qstr::demon_dland2_wav, vol * 0.600000024f, G->TRUE_);
 		// if(vr_rimp_test || cvar_hget(cvarh_vr_knockdown_debug))
 	}
 	if (!(G->vr_rimp_test != 0.0f))
@@ -1366,14 +1414,14 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 		// dprint(sprintf("ragimpact crush sound: %s, volume %.2f\n", xPopped ? "gib (something popped)" : "thud (nothing popped)",
 		if (xPopped != 0.0f)
 		{
-			ternary = QSTR(63962, "gib (something popped)");
+			ternary = qstr::gib_something_popped.id ();
 		}
 		else
 		{
-			ternary = QSTR(63963, "thud (nothing popped)");
+			ternary = qstr::thud_nothing_popped.id ();
 			// vol));
 		}
-		bi::dprint (bi::sprintf (QSTRS(63961, "ragimpact crush sound: %s, volume %.2f\n"), ternary, vol));
+		bi::dprint (bi::sprintf (qstr::ragimpact_crush_sound_s_volume_2f, ternary, vol));
 	}
 	// };
 }
@@ -1550,7 +1598,7 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 		if (G->vr_rimp_test && xOnGround)
 		{
 			// dprint(sprintf("ragimpact: landed at %.0f u/s: no monster under your feet\n", xSpeed));
-			bi::dprint (bi::sprintf (QSTRS(63964, "ragimpact: landed at %.0f u/s: no monster under your feet\n"), xSpeed));
+			bi::dprint (bi::sprintf (qstr::ragimpact_landed_at_0f_u_s, xSpeed));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -1660,30 +1708,30 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 		// "wearing %.2f", upright ? "standing" : (best.health > 0 ? "a ragdoll" : "a corpse"), big ? ", big" : "", speed,
 		if (upright != 0.0f)
 		{
-			ternary_77538 = QSTR(58499, "standing");
+			ternary_77538 = qstr::standing.id ();
 		}
 		else
 		{
 			if (E(best)->health > 0.0f)
 			{
-				ternary_77539 = QSTR(58542, "a ragdoll");
+				ternary_77539 = qstr::a_ragdoll.id ();
 			}
 			else
 			{
-				ternary_77539 = QSTR(58543, "a corpse");
+				ternary_77539 = qstr::a_corpse.id ();
 			}
 			ternary_77538 = ternary_77539;
 		}
 		if (big != 0.0f)
 		{
-			ternary_77540 = QSTR(63966, ", big");
+			ternary_77540 = qstr::big.id ();
 		}
 		else
 		{
-			ternary_77540 = QSTR(53425, "");
+			ternary_77540 = qstr::empty.id ();
 			// share));
 		}
-		bi::sprintf (QSTRS(63965, "crushed (%s%s), you landing at %.1f m/s, wearing %.2f"), ternary_77538, ternary_77540, speed, share);
+		bi::sprintf (qstr::crushed_s_s_you_landing_at, ternary_77538, ternary_77540, speed, share);
 		qc::VR_RagImpact_Deal(Ent (best), p, bestAt, bestPiece, dmg, share, game::Str (QI(F(OFS_RETURN))));
 		// VR_RagImpact_CrushSound(best, best.vr_gib || vr_decap_count + vr_limb_pops + vr_limb_cuts > came, xSpeed, dmg,
 		t0 = E(best)->vr_gib;

@@ -35,6 +35,38 @@ constexpr int cu_item_artifact_invisibility = 22022;
 constexpr int cu_precache_super_damage = 22023;
 constexpr int cu_item_artifact_super_damage = 22024;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm an_unholy_ward_surrounds_you_nl {75745}; // "An unholy ward surrounds you ...\n"
+constexpr game::StrImm bf_nl {53897}; // "bf\n"
+constexpr game::StrImm biosuit {54009}; // "Biosuit"
+constexpr game::StrImm it_s_stuffy_in_this_thing {75744}; // "It's stuffy in this thing ...\n"
+constexpr game::StrImm item_artifact_envirosuit {53999}; // "item_artifact_envirosuit"
+constexpr game::StrImm item_artifact_invisibility {53998}; // "item_artifact_invisibility"
+constexpr game::StrImm item_artifact_invulnerability {53997}; // "item_artifact_invulnerability"
+constexpr game::StrImm item_artifact_super_damage {54001}; // "item_artifact_super_damage"
+constexpr game::StrImm items_damage2_wav {54017}; // "items/damage2.wav"
+constexpr game::StrImm items_damage3_wav {53834}; // "items/damage3.wav"
+constexpr game::StrImm items_damage_wav {54016}; // "items/damage.wav"
+constexpr game::StrImm items_inv1_wav {54011}; // "items/inv1.wav"
+constexpr game::StrImm items_inv2_wav {54012}; // "items/inv2.wav"
+constexpr game::StrImm items_inv3_wav {54013}; // "items/inv3.wav"
+constexpr game::StrImm items_protect2_wav {54004}; // "items/protect2.wav"
+constexpr game::StrImm items_protect3_wav {53769}; // "items/protect3.wav"
+constexpr game::StrImm items_protect_wav {54003}; // "items/protect.wav"
+constexpr game::StrImm items_suit2_wav {54008}; // "items/suit2.wav"
+constexpr game::StrImm items_suit_wav {54007}; // "items/suit.wav"
+constexpr game::StrImm others_eyes_deceive_them_but_yours {75746}; // "Others' eyes deceive them, but yours give you away ...\n"
+constexpr game::StrImm pentagram_of_protection {54005}; // "Pentagram of Protection"
+constexpr game::StrImm progs_invis_mdl {75749}; // "progs/invis.mdl"
+constexpr game::StrImm progs_invul_mdl {75748}; // "progs/invul.mdl"
+constexpr game::StrImm progs_quaddama_mdl {54015}; // "progs/quaddama.mdl"
+constexpr game::StrImm progs_suit_mdl {54006}; // "progs/suit.mdl"
+constexpr game::StrImm quad_damage {54018}; // "Quad Damage"
+constexpr game::StrImm ring_of_shadows {54014}; // "Ring of Shadows"
+constexpr game::StrImm you_begin_to_channel_unstoppable_power {75747}; // "You begin to channel unstoppable power ...\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -49,7 +81,7 @@ void cu_powerup_envirosuit (Ent cu_h, float cu_t)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_envirosuit);
 	// sprint (cu_h, "It's stuffy in this thing ...\n");
-	qc::sprint(cu_h, QSTRS(75744, "It's stuffy in this thing ...\n"));
+	qc::sprint(cu_h, qstr::it_s_stuffy_in_this_thing);
 	// cu_h.items |= cu_IT_SUIT;
 	cu_h.set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
 	// cu_h.cu_rad_time = 1;
@@ -65,7 +97,7 @@ void cu_powerup_invulnerability (Ent cu_h, float cu_t)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_invulnerability);
 	// sprint (cu_h, "An unholy ward surrounds you ...\n");
-	qc::sprint(cu_h, QSTRS(75745, "An unholy ward surrounds you ...\n"));
+	qc::sprint(cu_h, qstr::an_unholy_ward_surrounds_you_nl);
 	// cu_h.items |= cu_IT_INVULNERABILITY;
 	cu_h.set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
 	// cu_h.cu_invincible_time = 1;
@@ -81,7 +113,7 @@ void cu_powerup_invisibility (Ent cu_h, float cu_t)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_invisibility);
 	// sprint (cu_h, "Others' eyes deceive them, but yours give you away ...\n");
-	qc::sprint(cu_h, QSTRS(75746, "Others' eyes deceive them, but yours give you away ...\n"));
+	qc::sprint(cu_h, qstr::others_eyes_deceive_them_but_yours);
 	// cu_h.items |= cu_IT_INVISIBILITY;
 	cu_h.set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
 	// cu_h.cu_invisible_time = 1;
@@ -99,7 +131,7 @@ void cu_powerup_super_damage (Ent cu_h, float cu_t)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_super_damage);
 	// sprint (cu_h, "You begin to channel unstoppable power ...\n");
-	qc::sprint(cu_h, QSTRS(75747, "You begin to channel unstoppable power ...\n"));
+	qc::sprint(cu_h, qstr::you_begin_to_channel_unstoppable_power);
 	// cu_h.items |= cu_IT_QUAD;
 	cu_h.set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 	// cu_h.cu_super_damage_finished = time + cu_t;
@@ -125,30 +157,30 @@ void cu_powerup_touch ()
 	// sound (other, cu_CHAN_POWERUP, self.noise, 1, cu_ATTN_NORM);
 	qc::sound(G->other, G->AID_LAVA_NAILS_, self->noise, 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// other.items = other.items | self.items;
 	t0 = (float)((int)E(G->other)->items | (int)self->items);
 	G->other.set (&qfields::items, t0);
 	// if (self.classname == "item_artifact_envirosuit")
-	if (QCPP_SEQ(self->classname, QSTR(53999, "item_artifact_envirosuit")))
+	if (QCPP_SEQ(self->classname, qstr::item_artifact_envirosuit))
 	{
 		// cu_powerup_envirosuit(other, 30);
 		qc::cu_powerup_envirosuit(G->other, 30.0f);
 	}
 	// if (self.classname == "item_artifact_invulnerability")
-	if (QCPP_SEQ(self->classname, QSTR(53997, "item_artifact_invulnerability")))
+	if (QCPP_SEQ(self->classname, qstr::item_artifact_invulnerability))
 	{
 		// cu_powerup_invulnerability(other, 30);
 		qc::cu_powerup_invulnerability(G->other, 30.0f);
 	}
 	// if (self.classname == "item_artifact_invisibility")
-	if (QCPP_SEQ(self->classname, QSTR(53998, "item_artifact_invisibility")))
+	if (QCPP_SEQ(self->classname, qstr::item_artifact_invisibility))
 	{
 		// cu_powerup_invisibility(other, 30);
 		qc::cu_powerup_invisibility(G->other, 30.0f);
 	}
 	// if (self.classname == "item_artifact_super_damage")
-	if (QCPP_SEQ(self->classname, QSTR(54001, "item_artifact_super_damage")))
+	if (QCPP_SEQ(self->classname, qstr::item_artifact_super_damage))
 	{
 		// cu_powerup_super_damage(other, 30);
 		qc::cu_powerup_super_damage(G->other, 30.0f);
@@ -164,13 +196,13 @@ void cu_precache_invulnerability (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_invulnerability);
 	// cu_precache_model_safe ("progs/invul.mdl");
-	qc::cu_precache_model_safe (self, QSTRS(75748, "progs/invul.mdl"));
+	qc::cu_precache_model_safe (self, qstr::progs_invul_mdl);
 	// cu_precache_sound_safe ("items/protect.wav");
-	qc::cu_precache_sound_safe (QSTRS(54003, "items/protect.wav"));
+	qc::cu_precache_sound_safe (qstr::items_protect_wav);
 	// cu_precache_sound_safe ("items/protect2.wav");
-	qc::cu_precache_sound_safe (QSTRS(54004, "items/protect2.wav"));
+	qc::cu_precache_sound_safe (qstr::items_protect2_wav);
 	// cu_precache_sound_safe ("items/protect3.wav");
-	qc::cu_precache_sound_safe (QSTRS(53769, "items/protect3.wav"));
+	qc::cu_precache_sound_safe (qstr::items_protect3_wav);
 	// }
 }
 
@@ -200,11 +232,11 @@ void cu_item_artifact_invulnerability (Ent self)
 	// cu_precache_invulnerability();
 	qc::cu_precache_invulnerability(self);
 	// self.noise = "items/protect.wav";
-	self.set (&qfields::noise, QSTRS(54003, "items/protect.wav"));
+	self.set (&qfields::noise, qstr::items_protect_wav);
 	// setmodel (self, "progs/invul.mdl");
-	bi::setmodel (self, QSTRS(75748, "progs/invul.mdl"));
+	bi::setmodel (self, qstr::progs_invul_mdl);
 	// self.netname = "Pentagram of Protection";
-	self.set (&qfields::netname, QSTRS(54005, "Pentagram of Protection"));
+	self.set (&qfields::netname, qstr::pentagram_of_protection);
 	// self.items = cu_IT_INVULNERABILITY;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_SECONDARY_);
 	// setsize (self, '-16 -16 -24', '16 16 32');
@@ -226,11 +258,11 @@ void cu_precache_envirosuit (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_envirosuit);
 	// cu_precache_model_safe ("progs/suit.mdl");
-	qc::cu_precache_model_safe (self, QSTRS(54006, "progs/suit.mdl"));
+	qc::cu_precache_model_safe (self, qstr::progs_suit_mdl);
 	// cu_precache_sound_safe ("items/suit.wav");
-	qc::cu_precache_sound_safe (QSTRS(54007, "items/suit.wav"));
+	qc::cu_precache_sound_safe (qstr::items_suit_wav);
 	// cu_precache_sound_safe ("items/suit2.wav");
-	qc::cu_precache_sound_safe (QSTRS(54008, "items/suit2.wav"));
+	qc::cu_precache_sound_safe (qstr::items_suit2_wav);
 	// }
 }
 
@@ -260,11 +292,11 @@ void cu_item_artifact_envirosuit (Ent self)
 	// cu_precache_envirosuit();
 	qc::cu_precache_envirosuit(self);
 	// self.noise = "items/suit.wav";
-	self.set (&qfields::noise, QSTRS(54007, "items/suit.wav"));
+	self.set (&qfields::noise, qstr::items_suit_wav);
 	// setmodel (self, "progs/suit.mdl");
-	bi::setmodel (self, QSTRS(54006, "progs/suit.mdl"));
+	bi::setmodel (self, qstr::progs_suit_mdl);
 	// self.netname = "Biosuit";
-	self.set (&qfields::netname, QSTRS(54009, "Biosuit"));
+	self.set (&qfields::netname, qstr::biosuit);
 	// self.items = cu_IT_SUIT;
 	self.set (&qfields::items, G->QVR_VRBITS0_OFFHAND_PRIMARY_);
 	// setsize (self, '-16 -16 -8', '16 16 48');
@@ -286,13 +318,13 @@ void cu_precache_invisibility (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_invisibility);
 	// cu_precache_model_safe ("progs/invis.mdl");
-	qc::cu_precache_model_safe (self, QSTRS(75749, "progs/invis.mdl"));
+	qc::cu_precache_model_safe (self, qstr::progs_invis_mdl);
 	// cu_precache_sound_safe ("items/inv1.wav");
-	qc::cu_precache_sound_safe (QSTRS(54011, "items/inv1.wav"));
+	qc::cu_precache_sound_safe (qstr::items_inv1_wav);
 	// cu_precache_sound_safe ("items/inv2.wav");
-	qc::cu_precache_sound_safe (QSTRS(54012, "items/inv2.wav"));
+	qc::cu_precache_sound_safe (qstr::items_inv2_wav);
 	// cu_precache_sound_safe ("items/inv3.wav");
-	qc::cu_precache_sound_safe (QSTRS(54013, "items/inv3.wav"));
+	qc::cu_precache_sound_safe (qstr::items_inv3_wav);
 	// }
 }
 
@@ -323,11 +355,11 @@ void cu_item_artifact_invisibility (Ent self)
 	// cu_precache_invisibility();
 	qc::cu_precache_invisibility(self);
 	// self.noise = "items/inv1.wav";
-	self.set (&qfields::noise, QSTRS(54011, "items/inv1.wav"));
+	self.set (&qfields::noise, qstr::items_inv1_wav);
 	// setmodel (self, "progs/invis.mdl");
-	bi::setmodel (self, QSTRS(75749, "progs/invis.mdl"));
+	bi::setmodel (self, qstr::progs_invis_mdl);
 	// self.netname = "Ring of Shadows";
-	self.set (&qfields::netname, QSTRS(54014, "Ring of Shadows"));
+	self.set (&qfields::netname, qstr::ring_of_shadows);
 	// self.items = cu_IT_INVISIBILITY;
 	self.set (&qfields::items, G->QVR_VRBITS0_OFFHAND_SECONDARY_);
 	// setsize (self, '-16 -16 -24', '16 16 32');
@@ -349,13 +381,13 @@ void cu_precache_super_damage (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_super_damage);
 	// cu_precache_model_safe ("progs/quaddama.mdl");
-	qc::cu_precache_model_safe (self, QSTRS(54015, "progs/quaddama.mdl"));
+	qc::cu_precache_model_safe (self, qstr::progs_quaddama_mdl);
 	// cu_precache_sound_safe ("items/damage.wav");
-	qc::cu_precache_sound_safe (QSTRS(54016, "items/damage.wav"));
+	qc::cu_precache_sound_safe (qstr::items_damage_wav);
 	// cu_precache_sound_safe ("items/damage2.wav");
-	qc::cu_precache_sound_safe (QSTRS(54017, "items/damage2.wav"));
+	qc::cu_precache_sound_safe (qstr::items_damage2_wav);
 	// cu_precache_sound_safe ("items/damage3.wav");
-	qc::cu_precache_sound_safe (QSTRS(53834, "items/damage3.wav"));
+	qc::cu_precache_sound_safe (qstr::items_damage3_wav);
 	// }
 }
 
@@ -385,11 +417,11 @@ void cu_item_artifact_super_damage (Ent self)
 	// cu_precache_super_damage();
 	qc::cu_precache_super_damage(self);
 	// setmodel (self, "progs/quaddama.mdl");
-	bi::setmodel (self, QSTRS(54015, "progs/quaddama.mdl"));
+	bi::setmodel (self, qstr::progs_quaddama_mdl);
 	// self.netname = "Quad Damage";
-	self.set (&qfields::netname, QSTRS(54018, "Quad Damage"));
+	self.set (&qfields::netname, qstr::quad_damage);
 	// self.noise = "items/damage.wav";
-	self.set (&qfields::noise, QSTRS(54016, "items/damage.wav"));
+	self.set (&qfields::noise, qstr::items_damage_wav);
 	// self.items = cu_IT_QUAD;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
 	// setsize (self, '-16 -16 -24', '16 16 32');

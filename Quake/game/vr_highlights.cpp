@@ -32,6 +32,48 @@ constexpr int VR_Highlight_Blast = 4708;
 constexpr int VR_Highlight_AxeStick = 4709;
 constexpr int VR_Highlight_SwingFrame = 4710;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm axestick {61326}; // "axestick"
+constexpr game::StrImm barrel {61311}; // "barrel"
+constexpr game::StrImm bleeding {61313}; // "bleeding"
+constexpr game::StrImm chain {61322}; // "chain"
+constexpr game::StrImm corpsegib {61319}; // "corpsegib"
+constexpr game::StrImm counter {61321}; // "counter"
+constexpr game::StrImm crossed_arms {54539}; // "crossed arms"
+constexpr game::StrImm discharge {61201}; // "discharge"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm explo_box {55113}; // "explo_box"
+constexpr game::StrImm explosion {61324}; // "explosion"
+constexpr game::StrImm gib {54301}; // "gib"
+constexpr game::StrImm headbutt {61299}; // "headbutt"
+constexpr game::StrImm headshot {61314}; // " headshot"
+constexpr game::StrImm kill {61318}; // "kill"
+constexpr game::StrImm misc_explobox {55114}; // "misc_explobox"
+constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_ranged_knight {53640}; // "monster_ranged_knight"
+constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm monster_super_shambler {53773}; // "monster_super_shambler"
+constexpr game::StrImm n1f_s {61328}; // "%.1f s"
+constexpr game::StrImm parry {53815}; // "parry"
+constexpr game::StrImm s_at_0f_u_s {61327}; // "%s at %.0f u/s"
+constexpr game::StrImm s_bash {61312}; // "%s bash"
+constexpr game::StrImm s_blast {61316}; // "%s blast"
+constexpr game::StrImm s_g_kills {61325}; // "%s, %g kills"
+constexpr game::StrImm s_melee {61315}; // "%s melee"
+constexpr game::StrImm s_s {61317}; // "%s%s"
+constexpr game::StrImm s_s_2 {60272}; // "%s, %s"
+constexpr game::StrImm shotgrenade {61323}; // "shotgrenade"
+constexpr game::StrImm shove {54550}; // "shove"
+constexpr game::StrImm shoveparry {61320}; // "shoveparry"
+constexpr game::StrImm swing {54501}; // "swing"
+constexpr game::StrImm thrown_s {61189}; // "thrown %s"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -50,24 +92,24 @@ Str VR_Highlight_Weapon (Ent inflictor, Ent attacker)
 	int t1 = I(77504); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(attacker.classname == "explo_box" || attacker.classname == "misc_explobox")
-	t0 = QI(QCPP_SEQ(E(attacker)->classname, QSTR(55113, "explo_box")));
+	t0 = QI(QCPP_SEQ(E(attacker)->classname, qstr::explo_box));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(attacker)->classname, QSTR(55114, "misc_explobox")));
+		t1 = QI(QCPP_SEQ(E(attacker)->classname, qstr::misc_explobox));
 	}
 	if (QF(t0) || QF(t1))
 	{
 		// return "barrel";
-		return Str (QSTR(61311, "barrel"));
+		return qstr::barrel;
 	}
 	// if(inflictor != attacker && inflictor != world)
 	if ((inflictor != attacker) && (inflictor != G->world))
 	{
 		// if(inflictor.classname == "thrown_weapon")
-		if (QCPP_SEQ(E(inflictor)->classname, QSTR(53762, "thrown_weapon")))
+		if (QCPP_SEQ(E(inflictor)->classname, qstr::thrown_weapon))
 		{
 			// return sprintf("thrown %s", inflictor.netname);
-			return bi::sprintf (QSTRS(61189, "thrown %s"), E(inflictor)->netname.bits ());
+			return bi::sprintf (qstr::thrown_s, E(inflictor)->netname.bits ());
 		}
 		// return VR_Dummy_ProjectileName(inflictor);
 		return qc::VR_Dummy_ProjectileName(inflictor);
@@ -85,34 +127,34 @@ Str VR_Highlight_Weapon (Ent inflictor, Ent attacker)
 	// if(hit_kind == QVR_HITKIND_HEADBUTT) { return "headbutt"; }
 	if (G->hit_kind == G->VR_ATT_DAGGER_)
 	{
-		return Str (QSTR(61299, "headbutt"));
+		return qstr::headbutt;
 	}
 	// if(hit_kind == QVR_HITKIND_SHOVE)    { return "shove"; }
 	if (G->hit_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return Str (QSTR(54550, "shove"));
+		return qstr::shove;
 	}
 	// if(hit_kind == QVR_HITKIND_BASH)     { return sprintf("%s bash", WeaponNameOf(VRGetEntWeapon(attacker, hand), VRGetEntWeaponFlags(attacker, hand))); }
 	if (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		t6 = (E(attacker)->weapon * (hand != G->cVR_OffHand)) + (E(attacker)->weapon2 * (hand == G->cVR_OffHand));
 		I(OFS_RETURN) = qc::WeaponNameOf(t6, (E(attacker)->weaponflags * (hand != G->cVR_OffHand)) + (E(attacker)->weaponflags2 * (hand == G->cVR_OffHand))).id ();
-		return bi::sprintf (QSTRS(61312, "%s bash"), F(OFS_RETURN));
+		return bi::sprintf (qstr::s_bash, F(OFS_RETURN));
 	}
 	// if(hit_kind == QVR_HITKIND_SPLASH)   { return "discharge"; }
 	if (G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return Str (QSTR(61201, "discharge"));
+		return qstr::discharge;
 	}
 	// if(hit_kind == QVR_HITKIND_SHOT && hit_weapon != "") { return hit_weapon; }
-	if ((G->hit_kind == G->AID_LAVA_NAILS_) && QCPP_SNE(G->hit_weapon, QSTR(53425, "")))
+	if ((G->hit_kind == G->AID_LAVA_NAILS_) && QCPP_SNE(G->hit_weapon, qstr::empty))
 	{
 		return G->hit_weapon;
 	}
 	// if(hit_kind == QVR_HITKIND_BLEED)    { return "bleeding"; }
 	if (G->hit_kind == G->AID_PLASMA_)
 	{
-		return Str (QSTR(61313, "bleeding"));
+		return qstr::bleeding;
 	}
 	// return WeaponNameOf(VRGetEntWeapon(attacker, hand), VRGetEntWeaponFlags(attacker, hand));
 	t16 = (E(attacker)->weapon * (hand != G->cVR_OffHand)) + (E(attacker)->weapon2 * (hand == G->cVR_OffHand));
@@ -128,7 +170,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 	float byBox, score, headshot, melee, t0;
 	int tags, c;
 	// vr_hl_what = "";
-	G->vr_hl_what = QSTRS(53425, "");
+	G->vr_hl_what = qstr::empty;
 	// if(!highlighting() || !(targ.flags & FL_MONSTER) || targ.health > 0)
 	t0 = !bi::highlighting ();
 	if (!QI(t0))
@@ -141,7 +183,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 		return 0.0f;
 	}
 	// float byBox = (attacker.classname == "explo_box" || attacker.classname == "misc_explobox");
-	byBox = QCPP_SEQ(E(attacker)->classname, QSTR(55113, "explo_box")) || QCPP_SEQ(E(attacker)->classname, QSTR(55114, "misc_explobox"));
+	byBox = QCPP_SEQ(E(attacker)->classname, qstr::explo_box) || QCPP_SEQ(E(attacker)->classname, qstr::misc_explobox);
 	// if(!(attacker.flags & FL_CLIENT) && !byBox)
 	if ((!(float)((int)E(attacker)->flags & (int)G->FL_CLIENT_)) && (!byBox))
 	{
@@ -151,7 +193,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 	// float score = 1;
 	score = 1.0f;
 	// string tags = "";
-	tags = QSTR(53425, "");
+	tags = qstr::empty.id ();
 	// float headshot = ((VR_Hit_On(targ) && hit_zone == VR_REGION_HEAD) ||
 	t0 = qc::VR_Hit_On(targ);
 	t1 = G->hit_zone == 1.0f;
@@ -169,7 +211,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 		// score = score + 1.5;
 		score = score + 1.5f;
 		// tags = " headshot";
-		tags = QSTR(61314, " headshot");
+		tags = qstr::headshot.id ();
 	}
 	// float melee = (isVRMelee || hit_kind == QVR_HITKIND_MELEE || hit_kind == QVR_HITKIND_BASH ||
 	t0 = (isVRMelee || (G->hit_kind == G->TRUE_)) || (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -188,10 +230,10 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 		// score = score + 1;
 		score = score + 1.0f;
 		// tags = sprintf("%s melee", tags);
-		tags = bi::sprintf (QSTRS(61315, "%s melee"), tags).id ();
+		tags = bi::sprintf (qstr::s_melee, tags).id ();
 	}
 	// if(inflictor.classname == "thrown_weapon")
-	if (QCPP_SEQ(E(inflictor)->classname, QSTR(53762, "thrown_weapon")))
+	if (QCPP_SEQ(E(inflictor)->classname, qstr::thrown_weapon))
 	{
 		// score = score + 3;
 		score = score + 3.0f;
@@ -200,7 +242,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 	if (G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		// tags = sprintf("%s blast", tags);
-		tags = bi::sprintf (QSTRS(61316, "%s blast"), tags).id ();
+		tags = bi::sprintf (qstr::s_blast, tags).id ();
 	}
 	// if(byBox)
 	if (byBox != 0.0f)
@@ -211,7 +253,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 	// string c = targ.classname;
 	c = E(targ)->classname.id ();
 	// if(c == "monster_shambler" || c == "monster_super_shambler")
-	if (QCPP_SEQ(c, QSTR(53630, "monster_shambler")) || QCPP_SEQ(c, QSTR(53773, "monster_super_shambler")))
+	if (QCPP_SEQ(c, qstr::monster_shambler) || QCPP_SEQ(c, qstr::monster_super_shambler))
 	{
 		// score = score + 2;
 		score = score + 2.0f;
@@ -219,11 +261,11 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 	}
 	else
 	{
-		t0 = QCPP_SEQ(c, QSTR(53624, "monster_ogre")) || QCPP_SEQ(c, QSTR(53520, "monster_demon1"));
-		t0 = t0 || QCPP_SEQ(c, QSTR(53653, "monster_shalrath"));
-		t0 = t0 || QCPP_SEQ(c, QSTR(53638, "monster_hell_knight"));
+		t0 = QCPP_SEQ(c, qstr::monster_ogre) || QCPP_SEQ(c, qstr::monster_demon1);
+		t0 = t0 || QCPP_SEQ(c, qstr::monster_shalrath);
+		t0 = t0 || QCPP_SEQ(c, qstr::monster_hell_knight);
 		// c == "monster_ranged_knight")
-		if (t0 || QCPP_SEQ(c, QSTR(53640, "monster_ranged_knight")))
+		if (t0 || QCPP_SEQ(c, qstr::monster_ranged_knight))
 		{
 			// score = score + 1;
 			score = score + 1.0f;
@@ -231,7 +273,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 		// vr_hl_what = sprintf("%s%s", VR_Highlight_Weapon(inflictor, attacker), tags);
 	}
 	I(OFS_RETURN) = qc::VR_Highlight_Weapon(inflictor, attacker).id ();
-	G->vr_hl_what = game::Str (bi::sprintf (QSTRS(61317, "%s%s"), F(OFS_RETURN), tags).id ());
+	G->vr_hl_what = game::Str (bi::sprintf (qstr::s_s, F(OFS_RETURN), tags).id ());
 	// return score;
 	return score;
 }
@@ -253,12 +295,12 @@ void VR_Highlight_Killed (Ent targ, float xScore, Str xWhat)
 	if (E(targ)->vr_gib != 0.0f)
 	{
 		// highlight("gib", xScore + 2, targ, xWhat, 0);
-		bi::highlight (QSTRS(54301, "gib"), xScore + 2.0f, targ, xWhat, 0.0f);
+		bi::highlight (qstr::gib, xScore + 2.0f, targ, xWhat, 0.0f);
 		// };
 		return;
 	}
 	// highlight("kill", xScore, targ, xWhat, 0);
-	bi::highlight (QSTRS(61318, "kill"), xScore, targ, xWhat, 0.0f);
+	bi::highlight (qstr::kill, xScore, targ, xWhat, 0.0f);
 	// };
 }
 
@@ -278,7 +320,7 @@ void VR_Highlight_CorpseGib (Ent c, Ent inflictor, Ent attacker)
 	if (t0 && t1)
 	{
 		// highlight("corpsegib", 0, c, VR_Highlight_Weapon(inflictor, attacker), 0);
-		bi::highlight (QSTRS(61319, "corpsegib"), 0.0f, c, Str (QI (qc::VR_Highlight_Weapon(inflictor, attacker).bits ())), 0.0f);
+		bi::highlight (qstr::corpsegib, 0.0f, c, Str (QI (qc::VR_Highlight_Weapon(inflictor, attacker).bits ())), 0.0f);
 	}
 	// };
 }
@@ -297,7 +339,7 @@ void VR_Highlight_Parry (Ent p, Ent attacker, float hand)
 		return;
 	}
 	// string how = "crossed arms";
-	how = QSTR(54539, "crossed arms");
+	how = qstr::crossed_arms.id ();
 	// if(hand >= 0)
 	if (hand >= 0.0f)
 	{
@@ -305,16 +347,16 @@ void VR_Highlight_Parry (Ent p, Ent attacker, float hand)
 		t6 = (E(p)->weapon * (hand != G->cVR_OffHand)) + (E(p)->weapon2 * (hand == G->cVR_OffHand));
 		t6 = qc::WeaponNameOf(t6, (E(p)->weaponflags * (hand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (hand == G->cVR_OffHand))).bits ();
 		I(OFS_RETURN) = qc::VR_Dummy_HandName(hand).id ();
-		how = bi::sprintf (QSTRS(60272, "%s, %s"), t6, F(OFS_RETURN)).id ();
+		how = bi::sprintf (qstr::s_s_2, t6, F(OFS_RETURN)).id ();
 	}
 	// highlight(attacker.vr_eshove_striking ? "shoveparry" : "parry", 0, attacker, how, 0);
 	if (E(attacker)->vr_eshove_striking != 0.0f)
 	{
-		ternary = QSTR(61320, "shoveparry");
+		ternary = qstr::shoveparry.id ();
 	}
 	else
 	{
-		ternary = QSTR(53815, "parry");
+		ternary = qstr::parry.id ();
 	}
 	bi::highlight (Str (ternary), 0.0f, attacker, Str (how), 0.0f);
 	// };
@@ -329,7 +371,7 @@ void VR_Highlight_Counter (Ent self, Str xWhat, Ent xOn)
 	if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// highlight("counter", 0, xOn, xWhat, 0);
-		bi::highlight (QSTRS(61321, "counter"), 0.0f, xOn, xWhat, 0.0f);
+		bi::highlight (qstr::counter, 0.0f, xOn, xWhat, 0.0f);
 	}
 	// };
 }
@@ -350,7 +392,7 @@ void VR_Highlight_GrenShot (Ent g_, Ent attacker, Str xHow)
 	if (G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		// highlight("chain", 0, g, xHow, 0);
-		bi::highlight (QSTRS(61322, "chain"), 0.0f, g_, xHow, 0.0f);
+		bi::highlight (qstr::chain, 0.0f, g_, xHow, 0.0f);
 		// return;
 		return;
 	}
@@ -363,7 +405,7 @@ void VR_Highlight_GrenShot (Ent g_, Ent attacker, Str xHow)
 	{
 		ternary = 4.0f;
 	}
-	bi::highlight (QSTRS(61323, "shotgrenade"), ternary, g_, xHow, 0.0f);
+	bi::highlight (qstr::shotgrenade, ternary, g_, xHow, 0.0f);
 	// };
 }
 
@@ -382,7 +424,7 @@ void VR_Highlight_Blast (Ent inflictor, Ent attacker, float xKills)
 		return;
 	}
 	// float box = (inflictor.classname == "explo_box");
-	box = QCPP_SEQ(E(inflictor)->classname, QSTR(55113, "explo_box"));
+	box = QCPP_SEQ(E(inflictor)->classname, qstr::explo_box);
 	// if(!(attacker.flags & FL_CLIENT) && !box && xKills < 2)
 	t0 = (!(float)((int)E(attacker)->flags & (int)G->FL_CLIENT_)) && (!box);
 	if (t0 && (xKills < 2.0f))
@@ -393,7 +435,7 @@ void VR_Highlight_Blast (Ent inflictor, Ent attacker, float xKills)
 	// string what = box ? "barrel" : VR_Dummy_ProjectileName(inflictor);
 	if (box != 0.0f)
 	{
-		ternary = QSTR(61311, "barrel");
+		ternary = qstr::barrel.id ();
 	}
 	else
 	{
@@ -404,15 +446,15 @@ void VR_Highlight_Blast (Ent inflictor, Ent attacker, float xKills)
 	if ((inflictor == attacker) && (!box))
 	{
 		// what = "discharge";
-		what = QSTR(61201, "discharge");
+		what = qstr::discharge.id ();
 	}
 	// if(xKills >= 2)
 	if (xKills >= 2.0f)
 	{
 		// highlight("explosion", 2 + 1.5 * xKills, inflictor, sprintf("%s, %g kills", what, xKills), 0);
 		t0 = 2.0f + (1.5f * xKills);
-		bi::sprintf (QSTRS(61325, "%s, %g kills"), what, xKills);
-		bi::highlight (QSTRS(61324, "explosion"), t0, inflictor, Str (QI (F(OFS_RETURN))), 0.0f);
+		bi::sprintf (qstr::s_g_kills, what, xKills);
+		bi::highlight (qstr::explosion, t0, inflictor, Str (QI (F(OFS_RETURN))), 0.0f);
 		// };
 		return;
 	}
@@ -420,7 +462,7 @@ void VR_Highlight_Blast (Ent inflictor, Ent attacker, float xKills)
 	if (G->vr_hl_blast_depth > 0.0f)
 	{
 		// highlight("chain", 0, inflictor, what, 0); // (a box another blast blew up)
-		bi::highlight (QSTRS(61322, "chain"), 0.0f, inflictor, Str (what), 0.0f);
+		bi::highlight (qstr::chain, 0.0f, inflictor, Str (what), 0.0f);
 		// };
 		return;
 	}
@@ -436,7 +478,7 @@ void VR_Highlight_Blast (Ent inflictor, Ent attacker, float xKills)
 		{
 			ternary_77505 = 0.0f;
 		}
-		bi::highlight (QSTRS(61311, "barrel"), ternary_77505, inflictor, Str (what), 0.0f);
+		bi::highlight (qstr::barrel, ternary_77505, inflictor, Str (what), 0.0f);
 	}
 	// };
 }
@@ -457,8 +499,8 @@ void VR_Highlight_AxeStick (Ent self, float xSpeed)
 	if ((t0 && t1) && qc::VR_AxeStick_InMonster(self))
 	{
 		// highlight("axestick", 0, other, sprintf("%s at %.0f u/s", self.netname, xSpeed), 0);
-		bi::sprintf (QSTRS(61327, "%s at %.0f u/s"), self->netname.bits (), xSpeed);
-		bi::highlight (QSTRS(61326, "axestick"), 0.0f, G->other, Str (QI (F(OFS_RETURN))), 0.0f);
+		bi::sprintf (qstr::s_at_0f_u_s, self->netname.bits (), xSpeed);
+		bi::highlight (qstr::axestick, 0.0f, G->other, Str (QI (F(OFS_RETURN))), 0.0f);
 	}
 	// };
 }
@@ -502,8 +544,8 @@ void VR_Highlight_SwingFrame (Ent self, float xHooked)
 		lasted = G->time - self->vr_hl_swing_since;
 		// highlight("swing", 2 + min(3, lasted), world, sprintf("%.1f s", lasted), self.vr_hl_swing_since);
 		t0 = 2.0f + qbi::min_(3.0f, lasted);
-		bi::sprintf (QSTRS(61328, "%.1f s"), lasted);
-		bi::highlight (QSTRS(54501, "swing"), t0, G->world, Str (QI (F(OFS_RETURN))), self->vr_hl_swing_since);
+		bi::sprintf (qstr::n1f_s, lasted);
+		bi::highlight (qstr::swing, t0, G->world, Str (QI (F(OFS_RETURN))), self->vr_hl_swing_since);
 	}
 	// self.vr_hl_swing_since = 0;
 	self.set (&qfields::vr_hl_swing_since, 0.0f);

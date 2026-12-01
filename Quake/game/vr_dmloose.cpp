@@ -35,6 +35,16 @@ constexpr int VR_GoreTrim_Counts = 3096;
 constexpr int VR_GoreTrim_Dist = 3097;
 constexpr int VR_GoreTrim_Frame = 3098;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bodyque {57280}; // "bodyque"
+constexpr game::StrImm goretrim_s_removed_at_d_units {57282}; // "goretrim: %s removed at %d units (the most is %d)\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm vr_limb {57281}; // "vr_limb"
+constexpr game::StrImm vr_limb_gone {57283}; // "vr_limb_gone"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -54,7 +64,7 @@ float VR_DMLoose_GibCounts (Ent g_)
 	t0 = !(float)((int)E(g_)->flags & (int)G->FL_CLIENT_);
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(g_)->classname, QSTR(57280, "bodyque")));
+		t1 = QI(QCPP_SNE(E(g_)->classname, qstr::bodyque));
 	}
 	t0 = t0 && QF(t1);
 	if (QI(t0))
@@ -64,7 +74,7 @@ float VR_DMLoose_GibCounts (Ent g_)
 	t0 = t0 && QF(t1);
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(g_)->classname, QSTR(57281, "vr_limb")));
+		t1 = QI(QCPP_SNE(E(g_)->classname, qstr::vr_limb));
 	}
 	t0 = t0 && QF(t1);
 	if (QI(t0))
@@ -122,7 +132,7 @@ Ent VR_DMLoose_Chain (float kind)
 	// entity e = kind ? find(world, classname, "thrown_weapon") : findflags(world, vr_gib, 1);
 	if (kind != 0.0f)
 	{
-		t0 = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).bits ();
+		t0 = bi::find (G->world, fld::classname, qstr::thrown_weapon).bits ();
 		ternary = QI(t0);
 	}
 	else
@@ -166,7 +176,7 @@ Ent VR_DMLoose_Chain (float kind)
 		// e = kind ? find(e, classname, "thrown_weapon") : findflags(e, vr_gib, 1);
 		if (kind != 0.0f)
 		{
-			t0 = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).bits ();
+			t0 = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).bits ();
 			ternary_77505 = QI(t0);
 		}
 		else
@@ -319,7 +329,7 @@ float VR_GoreTrim_Counts (Ent g_)
 	t0 = !(float)((int)E(g_)->flags & (int)G->FL_CLIENT_);
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(g_)->classname, QSTR(57280, "bodyque")));
+		t1 = QI(QCPP_SNE(E(g_)->classname, qstr::bodyque));
 	}
 	t0 = t0 && QF(t1);
 	if (QI(t0))
@@ -355,7 +365,7 @@ float VR_GoreTrim_Dist (Ent g_)
 	// float best = 999999;
 	best = 999999.0f;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -363,7 +373,7 @@ float VR_GoreTrim_Dist (Ent g_)
 		// best = min(best, vlen(g.origin - p.origin));
 		best = qbi::min_(best, qbi::vlen(E(g_)->origin - E(p)->origin));
 		// }
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// return best;
 	return best;
@@ -512,13 +522,13 @@ void VR_GoreTrim_Frame ()
 		t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 		if (QI(t0))
 		{
-			bi::dprint (bi::sprintf (QSTRS(57282, "goretrim: %s removed at %d units (the most is %d)\n"), E(far_)->model.bits (), E(far_)->vr_gtrim_dist, most));
+			bi::dprint (bi::sprintf (qstr::goretrim_s_removed_at_d_units, E(far_)->model.bits (), E(far_)->vr_gtrim_dist, most));
 		}
 		// if(far.classname == "vr_limb")
-		if (QCPP_SEQ(E(far_)->classname, QSTR(57281, "vr_limb")))
+		if (QCPP_SEQ(E(far_)->classname, qstr::vr_limb))
 		{
 			// far.classname = "vr_limb_gone"; // (as VR_Limb_MakeRoom)
-			Ent (far_).set (&qfields::classname, QSTRS(57283, "vr_limb_gone"));
+			Ent (far_).set (&qfields::classname, qstr::vr_limb_gone);
 			// far.nextthink2 = 0;
 			Ent (far_).set (&qfields::nextthink2, 0.0f);
 			// else

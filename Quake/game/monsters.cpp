@@ -39,6 +39,17 @@ constexpr int flymonster_start = 2456;
 constexpr int swimmonster_start_go = 2457;
 constexpr int swimmonster_start = 2458;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm at {53810}; // " at "
+constexpr game::StrImm flymonster_in_wall_nl {56752}; // "flymonster in wall!\n"
+constexpr game::StrImm monster_can_t_find_target_at {56751}; // "Monster can't find target at "
+constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm path_corner {55363}; // "path_corner"
+constexpr game::StrImm player {53483}; // "player"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -81,7 +92,7 @@ void monster_use (Ent self)
 		return;
 	}
 	// if(activator.classname != "player")
-	if (QI(QCPP_SNE(E(G->activator)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->activator)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -153,7 +164,7 @@ void walkmonster_start_go ()
 	t1 = QCPP_ADDRESS(G->self, fld::origin_z, 186701);
 	QCPP_STOREP(t1, QI(E(G->self)->origin.z + 1.0f));
 	// if(self.classname == "monster_tarbaby" &&
-	t0 = QCPP_SEQ(E(G->self)->classname, QSTR(53521, "monster_tarbaby"));
+	t0 = QCPP_SEQ(E(G->self)->classname, qstr::monster_tarbaby);
 	if (QI(t0))
 	{
 		// (!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_HIPHOP)))
@@ -202,14 +213,14 @@ void walkmonster_start_go ()
 		if (!E(G->self)->movetarget)
 		{
 			// dprint("Monster can't find target at ");
-			bi::dprint (QSTRS(56751, "Monster can't find target at "));
+			bi::dprint (qstr::monster_can_t_find_target_at);
 			// dprint(vtos(self.origin));
 			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint("\n");
-			bi::dprint (QSTRS(53510, "\n"));
+			bi::dprint (qstr::nl);
 		}
 		// if(self.movetarget.classname == "path_corner") {
-		if (QCPP_SEQ(E(E(G->self)->movetarget)->classname, QSTR(55363, "path_corner")))
+		if (QCPP_SEQ(E(E(G->self)->movetarget)->classname, qstr::path_corner))
 		{
 			// if(!MG_MonsterStartPaused()) self.th_walk();
 			t0 = qc::MG_MonsterStartPaused();
@@ -357,15 +368,15 @@ void flymonster_start_go ()
 	if (!QI(t0))
 	{
 		// dprint("flymonster in wall!\n");
-		bi::dprint (QSTRS(56752, "flymonster in wall!\n"));
+		bi::dprint (qstr::flymonster_in_wall_nl);
 		// dprint(self.classname);
 		bi::dprint (E(G->self)->classname);
 		// dprint(" at ");
-		bi::dprint (QSTRS(53810, " at "));
+		bi::dprint (qstr::at);
 		// dprint(vtos(self.origin));
 		bi::dprint (bi::vtos (E(G->self)->origin));
 		// dprint("\n");
-		bi::dprint (QSTRS(53510, "\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if(self.target != NULLSTR)
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
@@ -377,14 +388,14 @@ void flymonster_start_go ()
 		if (!E(G->self)->movetarget)
 		{
 			// dprint("Monster can't find target at ");
-			bi::dprint (QSTRS(56751, "Monster can't find target at "));
+			bi::dprint (qstr::monster_can_t_find_target_at);
 			// dprint(vtos(self.origin));
 			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint("\n");
-			bi::dprint (QSTRS(53510, "\n"));
+			bi::dprint (qstr::nl);
 		}
 		// if(self.movetarget.classname == "path_corner") {
-		if (QCPP_SEQ(E(E(G->self)->movetarget)->classname, QSTR(55363, "path_corner")))
+		if (QCPP_SEQ(E(E(G->self)->movetarget)->classname, qstr::path_corner))
 		{
 			// if(!MG_MonsterStartPaused()) self.th_walk();
 			t0 = qc::MG_MonsterStartPaused();
@@ -542,11 +553,11 @@ void swimmonster_start_go ()
 		if (!E(G->self)->movetarget)
 		{
 			// dprint("Monster can't find target at ");
-			bi::dprint (QSTRS(56751, "Monster can't find target at "));
+			bi::dprint (qstr::monster_can_t_find_target_at);
 			// dprint(vtos(self.origin));
 			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint("\n");
-			bi::dprint (QSTRS(53510, "\n"));
+			bi::dprint (qstr::nl);
 		}
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
 		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));

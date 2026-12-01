@@ -35,6 +35,16 @@ constexpr int VR_Wound_Hit = 3871;
 constexpr int VR_Wound_Slam = 3872;
 constexpr int VR_Wounds_Frame = 3873;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm buzzsaw {53699}; // "buzzsaw"
+constexpr game::StrImm lava_spike {55219}; // "lava_spike"
+constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
+constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
+constexpr game::StrImm vr_burn {55234}; // "vr_burn"
+constexpr game::StrImm wound_s_bled_first_g_damage {58491}; // "wound: %s bled first: %g damage from %s (%s), hit kind %g..."
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -220,7 +230,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 		if (QI(t0))
 		{
 			// inflictor.classname, attacker.classname, hit_kind, targ.health));
-			bi::dprint (bi::sprintf (QSTRS(58491, "wound: %s bled first: %g damage from %s (%s), hit kind %g, h..."), E(targ)->classname.bits (), take, E(inflictor)->classname.bits (), E(attacker)->classname.bits (), G->hit_kind, E(targ)->health));
+			bi::dprint (bi::sprintf (qstr::wound_s_bled_first_g_damage, E(targ)->classname.bits (), take, E(inflictor)->classname.bits (), E(attacker)->classname.bits (), G->hit_kind, E(targ)->health));
 		}
 		// if(take <= 0 || !VR_Wound_TakesHit(targ) || inflictor.classname == "vr_burn" ||
 	}
@@ -232,7 +242,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	t0 = t0 || t2;
 	if (!QI(t0))
 	{
-		t2 = QCPP_SEQ(E(inflictor)->classname, QSTR(55234, "vr_burn"));
+		t2 = QCPP_SEQ(E(inflictor)->classname, qstr::vr_burn);
 	}
 	t0 = t0 || t2;
 	if (!QI(t0))
@@ -372,7 +382,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 				if (!QI(t0))
 				{
 					// (c == QVR_HITCLASS_BLADE && inflictor.classname != "buzzsaw"))
-					t2 = c == G->VR_ATT_DAGGER_ && QCPP_SNE(E(inflictor)->classname, QSTR(53699, "buzzsaw"));
+					t2 = c == G->VR_ATT_DAGGER_ && QCPP_SNE(E(inflictor)->classname, qstr::buzzsaw);
 				}
 				if (t0 || t2)
 				{
@@ -404,13 +414,13 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 					}
 					else
 					{
-						t0 = QCPP_SEQ(m, QSTR(56721, "progs/lavaball.mdl"));
+						t0 = QCPP_SEQ(m, qstr::progs_lavaball_mdl);
 						if (!QI(t0))
 						{
-							t2 = QCPP_SEQ(E(inflictor)->classname, QSTR(55219, "lava_spike"));
+							t2 = QCPP_SEQ(E(inflictor)->classname, qstr::lava_spike);
 						}
 						t0 = t0 || t2;
-						if (t0 || QCPP_SEQ(m, QSTR(55587, "progs/laser.mdl")))
+						if (t0 || QCPP_SEQ(m, qstr::progs_laser_mdl))
 						{
 							// kind = QVR_WOUND_BURN;
 							kind = G->AID_LAVA_NAILS_;

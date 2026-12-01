@@ -33,6 +33,22 @@ constexpr int VR_Parry_DragonTest = 7241;
 constexpr int VR_Parry_DragonSwing = 7242;
 constexpr int VR_Parry_SameCallbackTest = 7243;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm dragon_parry_swing_needs_the_player {62354}; // "dragon parry swing: needs the player and Dissolution of E..."
+constexpr game::StrImm dragon_parry_swing_the_tail_lands {62355}; // "dragon parry swing: the tail lands in 1 s\n"
+constexpr game::StrImm dragon_parry_test_first_health_g {62353}; // "dragon parry test: first health %g, after follow-ups %g, ..."
+constexpr game::StrImm dragon_parry_test_its_next_think {62347}; // "dragon parry test: its next think in %.3f s\n"
+constexpr game::StrImm dragon_parry_test_needs_the_player {62348}; // "dragon parry test: needs the player and Dissolution of Et..."
+constexpr game::StrImm dragon_parry_test_recovered_g_attacking {62346}; // "dragon parry test: recovered %g, attacking %g, route %g, ..."
+constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm parry_callback_test_first_health_g {62362}; // "parry callback test: first health %g, after follow-ups %g..."
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_dragon_mdl {56457}; // "progs/dragon.mdl"
+constexpr game::StrImm vr_parry_dragon_route {62349}; // "vr_parry_dragon_route"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -61,9 +77,9 @@ void VR_Parry_DragonObserve (Ent self)
 	{
 		t4 = QI(E(m)->think != G->SUB_Null);
 	}
-	bi::dprint (bi::sprintf (QSTRS(62346, "dragon parry test: recovered %g, attacking %g, route %g, mov..."), t0, E(m)->dragonAttacking, t1, t2, float(t3 && QF(t4))));
+	bi::dprint (bi::sprintf (qstr::dragon_parry_test_recovered_g_attacking, t0, E(m)->dragonAttacking, t1, t2, float(t3 && QF(t4))));
 	// dprint(sprintf("dragon parry test: its next think in %.3f s\n", m.nextthink - time));
-	bi::dprint (bi::sprintf (QSTRS(62347, "dragon parry test: its next think in %.3f s\n"), E(m)->nextthink - G->time));
+	bi::dprint (bi::sprintf (qstr::dragon_parry_test_its_next_think, E(m)->nextthink - G->time));
 	// };
 }
 
@@ -75,12 +91,12 @@ void VR_Parry_DragonTest ()
 	float first;
 	int p, route;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p || !fileexists("progs/dragon.mdl"))
-	if (QCPP_ENOT(p) || !bi::fileexists (QSTRS(56457, "progs/dragon.mdl")))
+	if (QCPP_ENOT(p) || !bi::fileexists (qstr::progs_dragon_mdl))
 	{
 		// dprint("dragon parry test: needs the player and Dissolution of Eternity\n");
-		bi::dprint (QSTRS(62348, "dragon parry test: needs the player and Dissolution of Etern..."));
+		bi::dprint (qstr::dragon_parry_test_needs_the_player);
 		// return;
 		return;
 	}
@@ -89,7 +105,7 @@ void VR_Parry_DragonTest ()
 	// setorigin(self, p.origin + v_forward * 120);
 	bi::setorigin (G->self, E(p)->origin + (G->v_forward * 120.0f));
 	// self.classname = "monster_dragon";
-	game::self ().set (&qfields::classname, QSTRS(53660, "monster_dragon"));
+	game::self ().set (&qfields::classname, qstr::monster_dragon);
 	// monster_dragon();
 	qc::monster_dragon(game::self ());
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
@@ -107,7 +123,7 @@ void VR_Parry_DragonTest ()
 	// entity route = spawn();
 	route = bi::spawn ().ofs ();
 	// route.classname = "vr_parry_dragon_route";
-	Ent (route).set (&qfields::classname, QSTRS(62349, "vr_parry_dragon_route"));
+	Ent (route).set (&qfields::classname, qstr::vr_parry_dragon_route);
 	// setorigin(route, self.origin + '0 300 0');
 	bi::setorigin (Ent (route), E(G->self)->origin + glm::vec3(0.0f, 300.0f, 0.0f));
 	// route.owner = self;
@@ -141,7 +157,7 @@ void VR_Parry_DragonTest ()
 	qc::dragon_tail();
 	// first, p.health, self.vr_parry_stagger_until > time, self.dragonAttacking,
 	// self.think == VR_Parry_Recover));
-	bi::dprint (bi::sprintf (QSTRS(62353, "dragon parry test: first health %g, after follow-ups %g, int..."), first, E(p)->health, float(E(G->self)->vr_parry_stagger_until > G->time), E(G->self)->dragonAttacking, float(E(G->self)->think == G->VR_Parry_Recover)));
+	bi::dprint (bi::sprintf (qstr::dragon_parry_test_first_health_g, first, E(p)->health, float(E(G->self)->vr_parry_stagger_until > G->time), E(G->self)->dragonAttacking, float(E(G->self)->think == G->VR_Parry_Recover)));
 	// };
 }
 
@@ -152,12 +168,12 @@ void VR_Parry_DragonSwing (Ent self)
 	const FnFrame frame (fnum::VR_Parry_DragonSwing);
 	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p || !fileexists("progs/dragon.mdl"))
-	if (QCPP_ENOT(p) || !bi::fileexists (QSTRS(56457, "progs/dragon.mdl")))
+	if (QCPP_ENOT(p) || !bi::fileexists (qstr::progs_dragon_mdl))
 	{
 		// dprint("dragon parry swing: needs the player and Dissolution of Eternity\n");
-		bi::dprint (QSTRS(62354, "dragon parry swing: needs the player and Dissolution of Eter..."));
+		bi::dprint (qstr::dragon_parry_swing_needs_the_player);
 		// return;
 		return;
 	}
@@ -166,7 +182,7 @@ void VR_Parry_DragonSwing (Ent self)
 	// setorigin(self, p.origin + v_forward * 120);
 	bi::setorigin (self, E(p)->origin + (G->v_forward * 120.0f));
 	// self.classname = "monster_dragon";
-	self.set (&qfields::classname, QSTRS(53660, "monster_dragon"));
+	self.set (&qfields::classname, qstr::monster_dragon);
 	// monster_dragon();
 	qc::monster_dragon(self);
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
@@ -191,7 +207,7 @@ void VR_Parry_DragonSwing (Ent self)
 	// p.health = 500;
 	Ent (p).set (&qfields::health, 500.0f);
 	// dprint("dragon parry swing: the tail lands in 1 s\n");
-	bi::dprint (QSTRS(62355, "dragon parry swing: the tail lands in 1 s\n"));
+	bi::dprint (qstr::dragon_parry_swing_the_tail_lands);
 	// };
 }
 
@@ -203,7 +219,7 @@ void VR_Parry_SameCallbackTest ()
 	float first, restored, t0;
 	int p, beforeSelf, t1;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p)
 	if (!p)
 	{
@@ -215,7 +231,7 @@ void VR_Parry_SameCallbackTest ()
 	// setorigin(self, p.origin + v_forward * 48);
 	bi::setorigin (G->self, E(p)->origin + (G->v_forward * 48.0f));
 	// self.classname = "monster_knight";
-	game::self ().set (&qfields::classname, QSTRS(53524, "monster_knight"));
+	game::self ().set (&qfields::classname, qstr::monster_knight);
 	// vr_agr_hold = vr_agr_hold + 1; // (the stock knight's attack frames below)
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	// monster_knight();
@@ -261,7 +277,7 @@ void VR_Parry_SameCallbackTest ()
 	{
 		t1 = QI(E(G->self)->vr_knockdown != 0.0f);
 	}
-	bi::dprint (bi::sprintf (QSTRS(62362, "parry callback test: first health %g, after follow-ups %g, s..."), first, E(p)->health, restored, float(t0 || QF(t1))));
+	bi::dprint (bi::sprintf (qstr::parry_callback_test_first_health_g, first, E(p)->health, restored, float(t0 || QF(t1))));
 	// };
 }
 } // namespace qc

@@ -59,6 +59,19 @@ constexpr int SoldierCheckAttack = 768;
 constexpr int ShamCheckAttack = 769;
 constexpr int OgreCheckAttack = 770;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm lands {53852}; // "lands"
+constexpr game::StrImm meleearc_s_blow_0f_deg_off {53851}; // "meleearc: %s blow %.0f deg off (arc %.0f, reach %.0f): %s\n"
+constexpr game::StrImm meleearc_s_blow_all_round_0f {53855}; // "meleearc: %s blow all round (%.0f units, reach %.0f): %s\n"
+constexpr game::StrImm meleearc_s_blow_out_of_reach {53854}; // "meleearc: %s blow out of reach (%.0f units, reach %.0f): ..."
+constexpr game::StrImm meleearc_s_leap_lands_touch_nl {53856}; // "meleearc: %s leap lands (touch)\n"
+constexpr game::StrImm meleearc_show_s_rule_g_width {53857}; // "meleearc: show %s rule %g width %g arc %.1f wide %.1f rea..."
+constexpr game::StrImm misses {53853}; // "misses"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm player {53483}; // "player"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -164,7 +177,7 @@ float CheckAttack ()
 			// vr_melee_begun_last = time;
 			G->vr_melee_begun_last = G->time;
 			// if(self.classname == "monster_knight" && !self.vr_ag) // (an armed one: its layer's, vr_agknight)
-			if (QCPP_SEQ(E(G->self)->classname, QSTR(53524, "monster_knight")) && !E(G->self)->vr_ag)
+			if (QCPP_SEQ(E(G->self)->classname, qstr::monster_knight) && !E(G->self)->vr_ag)
 			{
 				// knight_attack();
 				qc::knight_attack(game::self ());
@@ -482,7 +495,7 @@ glm::vec3 VR_MeleeArc_Kind (Ent self)
 		return v0 + glm::vec3(0.0f, 1.0f, 0.0f);
 	}
 	// if(self.classname == "monster_knight")
-	if (QCPP_SEQ(self->classname, QSTR(53524, "monster_knight")))
+	if (QCPP_SEQ(self->classname, qstr::monster_knight))
 	{
 		// return '0.85 1 0';
 		return glm::vec3(0.850000024f, 1.0f, 0.0f);
@@ -706,13 +719,13 @@ float VR_MeleeArc_Hits (Ent self, float wide)
 		}
 		if (G->vr_meleearc_last_hit != 0.0f)
 		{
-			ternary_77505 = QSTR(53852, "lands");
+			ternary_77505 = qstr::lands.id ();
 		}
 		else
 		{
-			ternary_77505 = QSTR(53853, "misses");
+			ternary_77505 = qstr::misses.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(53851, "meleearc: %s blow %.0f deg off (arc %.0f, reach %.0f): %s\n"), self->classname.bits (), off, arc, ternary_77504, ternary_77505));
+		bi::bprint (bi::sprintf (qstr::meleearc_s_blow_0f_deg_off, self->classname.bits (), off, arc, ternary_77504, ternary_77505));
 	}
 	// return vr_meleearc_last_hit;
 	return G->vr_meleearc_last_hit;
@@ -769,7 +782,7 @@ float VR_MeleeBlow (Ent self, float inreach, float wide, float los)
 		{
 			// vlen(self.enemy.origin - self.origin), self.vr_melee_blow_reach));
 			F(OFS_RETURN) = qbi::vlen(E(self->enemy)->origin - self->origin);
-			bi::bprint (bi::sprintf (QSTRS(53854, "meleearc: %s blow out of reach (%.0f units, reach %.0f): mis..."), self->classname.bits (), F(OFS_RETURN), self->vr_melee_blow_reach));
+			bi::bprint (bi::sprintf (qstr::meleearc_s_blow_out_of_reach, self->classname.bits (), F(OFS_RETURN), self->vr_melee_blow_reach));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -835,13 +848,13 @@ float VR_MeleeBlow_Radius (Ent self, float dist, float reach)
 		// lands ? "lands" : "misses"));
 		if (lands != 0.0f)
 		{
-			ternary = QSTR(53852, "lands");
+			ternary = qstr::lands.id ();
 		}
 		else
 		{
-			ternary = QSTR(53853, "misses");
+			ternary = qstr::misses.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(53855, "meleearc: %s blow all round (%.0f units, reach %.0f): %s\n"), self->classname.bits (), dist, reach, ternary));
+		bi::bprint (bi::sprintf (qstr::meleearc_s_blow_all_round_0f, self->classname.bits (), dist, reach, ternary));
 	}
 	// return lands;
 	return lands;
@@ -858,7 +871,7 @@ void VR_MeleeBlow_Leap (Ent self)
 	if ((t0 && G->other.bits ()) && (float)((int)E(G->other)->flags & (int)G->FL_CLIENT_))
 	{
 		// bprint(sprintf("meleearc: %s leap lands (touch)\n", self.classname));
-		bi::bprint (bi::sprintf (QSTRS(53856, "meleearc: %s leap lands (touch)\n"), self->classname.bits ()));
+		bi::bprint (bi::sprintf (qstr::meleearc_s_leap_lands_touch_nl, self->classname.bits ()));
 	}
 	// };
 }
@@ -934,7 +947,7 @@ void VR_MeleeArc_ShowFrame ()
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -1072,7 +1085,7 @@ void VR_MeleeArc_ShowFrame ()
 					// self.classname, rule, self.size_x, self.vr_melee_arc, VR_MeleeArc_Angle(TRUE),
 					F(OFS_RETURN) = qc::VR_MeleeArc_Angle(game::self (), G->TRUE_);
 					// self.vr_melee_reach, base));
-					bi::bprint (bi::sprintf (QSTRS(53857, "meleearc: show %s rule %g width %g arc %.1f wide %.1f reach ..."), E(G->self)->classname.bits (), rule, E(G->self)->size.x, E(G->self)->vr_melee_arc, F(OFS_RETURN), E(G->self)->vr_melee_reach, base));
+					bi::bprint (bi::sprintf (qstr::meleearc_show_s_rule_g_width, E(G->self)->classname.bits (), rule, E(G->self)->size.x, E(G->self)->vr_melee_arc, F(OFS_RETURN), E(G->self)->vr_melee_reach, base));
 				}
 				// self = oself;
 				G->self = Ent (oself);
@@ -1082,7 +1095,7 @@ void VR_MeleeArc_ShowFrame ()
 		}
 		// }
 		// p = VR_NextPlayer(p);
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// };

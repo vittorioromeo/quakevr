@@ -99,6 +99,19 @@ constexpr int cu_monster_tarbaby_spawn = 23936;
 constexpr int cu_monster_tarbaby_spawner = 23937;
 constexpr int cu_monster_tarbaby = 23938;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm blob_death1_wav {62050}; // "blob/death1.wav"
+constexpr game::StrImm blob_hit1_wav {62045}; // "blob/hit1.wav"
+constexpr game::StrImm blob_idle_wav {76081}; // "blob/idle.wav"
+constexpr game::StrImm blob_land1_wav {62046}; // "blob/land1.wav"
+constexpr game::StrImm blob_sight1_wav {53641}; // "blob/sight1.wav"
+constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_tarbaby_mdl {56450}; // "progs/tarbaby.mdl"
+constexpr game::StrImm was_slimed_by_a_spawn {76082}; // "was slimed by a Spawn"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -118,7 +131,7 @@ void cu_tbaby_idle (Ent self)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_BODY, "blob/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(76081, "blob/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::blob_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -818,7 +831,7 @@ void cu_Tar_JumpTouch ()
 		if (QI(t0))
 		{
 			// if (other.classname != "player" || time > self.cu_touch_time) // fix for landing on the player's head
-			t0 = QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"));
+			t0 = QCPP_SNE(E(G->other)->classname, qstr::player);
 			if (!QI(t0))
 			{
 				t1 = G->time > E(G->self)->cu_touch_time;
@@ -826,7 +839,7 @@ void cu_Tar_JumpTouch ()
 			if (t0 || t1)
 			{
 				// if (other.classname == "player")
-				if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+				if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 				{
 					// self.cu_touch_time = time + 0.2;
 					game::self ().set (&qfields::cu_touch_time, G->time + 0.200000003f);
@@ -842,7 +855,7 @@ void cu_Tar_JumpTouch ()
 				// cu_T_Damage (other, self, self, cu_ldmg);
 				qc::cu_T_Damage(G->other, G->self, G->self, cu_ldmg, 0.0f);
 				// sound (self, cu_CHAN_WEAPON, "blob/hit1.wav", 1, cu_ATTN_NORM);
-				qc::sound(G->self, G->TRUE_, QSTRS(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, qstr::blob_hit1_wav, 1.0f, G->TRUE_);
 			}
 			// else
 			// sound (self, cu_CHAN_WEAPON, "blob/land1.wav", 1, cu_ATTN_NORM);
@@ -850,7 +863,7 @@ void cu_Tar_JumpTouch ()
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, QSTRS(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, qstr::blob_land1_wav, 1.0f, G->TRUE_);
 		// cu_Tar_JumpTouchGround();
 	}
 	qc::cu_Tar_JumpTouchGround(game::self ());
@@ -1051,7 +1064,7 @@ void cu_tbaby_die2 ()
 	// cu_T_RadiusDamage (self, self, 120, world, cu_DMGTYPE_EXPLOSION );
 	qc::cu_T_RadiusDamage (G->self, G->self, 120.0f, G->world, G->TRUE_);
 	// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::blob_death1_wav, 1.0f, G->TRUE_);
 	// cu_BecomeTarExplosion ();
 	qc::cu_BecomeTarExplosion (game::self ());
 	// }
@@ -1132,11 +1145,11 @@ void cu_monster_tarbaby_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_tarbaby_spawn);
 	// self.classname = "monster_tarbaby";
-	game::self ().set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
+	game::self ().set (&qfields::classname, qstr::monster_tarbaby);
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/tarbaby.mdl");
-	bi::setmodel (G->self, QSTRS(56450, "progs/tarbaby.mdl"));
+	bi::setmodel (G->self, qstr::progs_tarbaby_mdl);
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 80;
@@ -1165,7 +1178,7 @@ void cu_monster_tarbaby_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was slimed by a Spawn";
-		game::self ().set (&qfields::deathtype, QSTRS(76082, "was slimed by a Spawn"));
+		game::self ().set (&qfields::deathtype, qstr::was_slimed_by_a_spawn);
 	}
 	// cu_walkmonster_start ();
 	qc::cu_walkmonster_start();
@@ -1224,17 +1237,17 @@ void cu_monster_tarbaby ()
 		return;
 	}
 	// precache_model2 ("progs/tarbaby.mdl");
-	bi::precache_model2 (QSTRS(56450, "progs/tarbaby.mdl"));
+	bi::precache_model2 (qstr::progs_tarbaby_mdl);
 	// precache_sound2 ("blob/death1.wav");
-	bi::precache_sound2 (QSTRS(62050, "blob/death1.wav"));
+	bi::precache_sound2 (qstr::blob_death1_wav);
 	// precache_sound2 ("blob/hit1.wav");
-	bi::precache_sound2 (QSTRS(62045, "blob/hit1.wav"));
+	bi::precache_sound2 (qstr::blob_hit1_wav);
 	// precache_sound2 ("blob/land1.wav");
-	bi::precache_sound2 (QSTRS(62046, "blob/land1.wav"));
+	bi::precache_sound2 (qstr::blob_land1_wav);
 	// precache_sound2 ("blob/sight1.wav");
-	bi::precache_sound2 (QSTRS(53641, "blob/sight1.wav"));
+	bi::precache_sound2 (qstr::blob_sight1_wav);
 	// precache_sound2 ("blob/idle.wav");
-	bi::precache_sound2 (QSTRS(76081, "blob/idle.wav"));
+	bi::precache_sound2 (qstr::blob_idle_wav);
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 80;

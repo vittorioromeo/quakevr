@@ -50,6 +50,18 @@ constexpr int VR_Test_Unnest = 548;
 constexpr int VR_Test_Spawn = 549;
 constexpr int VR_TestsFrame = 550;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm echo_s_nl {53509}; // "echo \"%s\"\n"
+constexpr game::StrImm fail {53507}; // "FAIL"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm pass {53506}; // "PASS"
+constexpr game::StrImm s_fail_g_cvar_handle_s {53504}; // "%s: FAIL %g cvar handle(s) name no cvar or tunable (\"cva..."
+constexpr game::StrImm s_g_passed_g_failed {53508}; // "%s: %g passed, %g failed"
+constexpr game::StrImm s_s_g_passed_g_failed {53511}; // "%s: %s %g passed, %g failed\n"
+constexpr game::StrImm s_s_s_nl {53505}; // "%s: %s %s\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -80,7 +92,7 @@ void VR_Test_Begin (Str tag)
 		// vr_test_fail = 1;
 		G->vr_test_fail = 1.0f;
 		// vr_cvar_handles_bad));
-		bi::bprint (bi::sprintf (QSTRS(53504, "%s: FAIL %g cvar handle(s) name no cvar or tunable (\"cvar_hm..."), tag, G->vr_cvar_handles_bad));
+		bi::bprint (bi::sprintf (qstr::s_fail_g_cvar_handle_s, tag, G->vr_cvar_handles_bad));
 	}
 	// };
 }
@@ -135,13 +147,13 @@ void VR_Test_Check (float ok, Str what)
 		// VR_Test_Print(sprintf("%s: %s %s\n", vr_test_tag, ok ? "PASS" : "FAIL", what));
 		if (ok != 0.0f)
 		{
-			ternary = QSTR(53506, "PASS");
+			ternary = qstr::pass.id ();
 		}
 		else
 		{
-			ternary = QSTR(53507, "FAIL");
+			ternary = qstr::fail.id ();
 		}
-		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(53505, "%s: %s %s\n"), G->vr_test_tag, ternary, what).bits ())));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::s_s_s_nl, G->vr_test_tag, ternary, what).bits ())));
 	}
 	// };
 }
@@ -170,16 +182,16 @@ void VR_Test_Verdict ()
 	const FnFrame frame (fnum::VR_Test_Verdict);
 	int line;
 	// string line = sprintf("%s: %g passed, %g failed", vr_test_tag, vr_test_pass, vr_test_fail);
-	line = bi::sprintf (QSTRS(53508, "%s: %g passed, %g failed"), G->vr_test_tag, G->vr_test_pass, G->vr_test_fail).id ();
+	line = bi::sprintf (qstr::s_g_passed_g_failed, G->vr_test_tag, G->vr_test_pass, G->vr_test_fail).id ();
 	// if(vr_test_flags & VR_TEST_ECHO) localcmd(sprintf("echo \"%s\"\n", line));
 	if ((float)((int)G->vr_test_flags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
-		bi::localcmd (bi::sprintf (QSTRS(53509, "echo \"%s\"\n"), line));
+		bi::localcmd (bi::sprintf (qstr::echo_s_nl, line));
 		// };
 		return;
 	}
 	// else VR_Test_Print(strcat(line, "\n"));
-	qc::VR_Test_Print(Str (QI(bi::strcat (Str (line), QSTRS(53510, "\n")).bits ())));
+	qc::VR_Test_Print(Str (QI(bi::strcat (Str (line), qstr::nl).bits ())));
 	// };
 }
 
@@ -189,7 +201,7 @@ void VR_Test_VerdictPart (Str part)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_VerdictPart);
 	// VR_Test_Print(sprintf("%s: %s %g passed, %g failed\n", vr_test_tag, part, vr_test_pass, vr_test_fail));
-	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(53511, "%s: %s %g passed, %g failed\n"), G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail).bits ())));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::s_s_g_passed_g_failed, G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail).bits ())));
 	// };
 }
 

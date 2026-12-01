@@ -31,6 +31,26 @@ constexpr int VR_AS_Begin = 4413;
 constexpr int VR_AS_Gib = 4414;
 constexpr int VR_AS_Frame = 4415;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm airskewer {60409}; // "airskewer"
+constexpr game::StrImm case_g_s_2f_s_his {60416}; // "case %g, %s (%.2f s; his throw %g): %s"
+constexpr game::StrImm hanging_a_fast_thrust {60415}; // "hanging, a fast thrust"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm not_on_it {60418}; // "not on it"
+constexpr game::StrImm on_the_blade {60417}; // "on the blade"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm thrown_a_fast_swing_across {60414}; // "thrown, a fast swing across"
+constexpr game::StrImm thrown_a_fast_thrust {60412}; // "thrown, a fast thrust"
+constexpr game::StrImm thrown_a_slow_push {60413}; // "thrown, a slow push"
+constexpr game::StrImm tune_vr_embed_skewer_most_3 {60410}; // "tune vr_embed_skewer_most 3\n"
+constexpr game::StrImm vr_embed {51991}; // "vr_embed"
+constexpr game::StrImm vr_mock_hand_glide_0_nl {60411}; // "vr_mock_hand_glide 0\n+grabmain\n"
+constexpr game::StrImm vr_mock_hand_glide_0_nl_2 {59421}; // "vr_mock_hand_glide 0\nvr_mock_hand_to main %v\n"
+constexpr game::StrImm vr_mock_hand_glide_0_nl_3 {59417}; // "vr_mock_hand_glide 0\n"
+constexpr game::StrImm vr_mock_hand_glide_g_nl {59144}; // "vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -45,13 +65,13 @@ void VR_AS_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Begin);
 	// VR_Test_BeginFlags("airskewer", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (QSTRS(60409, "airskewer"), G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::airskewer, G->TRUE_);
 	// cvar_set("vr_embed", "1");
-	bi::cvar_set (QSTRS(51991, "vr_embed"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_embed, qstr::n1);
 	// localcmd("tune vr_embed_skewer_most 3\n");
-	bi::localcmd (QSTRS(60410, "tune vr_embed_skewer_most 3\n"));
+	bi::localcmd (qstr::tune_vr_embed_skewer_most_3);
 	// localcmd("vr_mock_hand_glide 0\n+grabmain\n");
-	bi::localcmd (QSTRS(60411, "vr_mock_hand_glide 0\n+grabmain\n"));
+	bi::localcmd (qstr::vr_mock_hand_glide_0_nl);
 	// vr_as_case = 0;
 	G->vr_as_case = 0.0f;
 	// vr_as_g = world;
@@ -76,7 +96,7 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// setmodel(g, "progs/gib1.mdl");
-	bi::setmodel (Ent (g_), QSTRS(53702, "progs/gib1.mdl"));
+	bi::setmodel (Ent (g_), qstr::progs_gib1_mdl);
 	// setsize(g, '0 0 0', '0 0 0');
 	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.think = SUB_Remove;
@@ -169,7 +189,7 @@ void VR_AS_Frame (Ent self)
 	if (G->vr_et_s == 1.0f)
 	{
 		// localcmd(sprintf("vr_mock_hand_glide 0\nvr_mock_hand_to main %v\n", vr_as_rest));
-		bi::localcmd (bi::sprintf (QSTRS(59421, "vr_mock_hand_glide 0\nvr_mock_hand_to main %v\n"), G->vr_as_rest));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_nl_2, G->vr_as_rest));
 		// b.mh_far = '0 0 0';
 		Ent (b).set (&qfields::mh_far, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_ET_To(2);
@@ -258,7 +278,7 @@ void VR_AS_Frame (Ent self)
 		}
 		G->vr_as_glide = qbi::vlen(move) / (speed * cm);
 		// localcmd(sprintf("vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n", vr_as_glide, VRGetHandPos(cVR_MainHand) + move));
-		bi::localcmd (bi::sprintf (QSTRS(59144, "vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n"), G->vr_as_glide, ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) + move));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_g_nl, G->vr_as_glide, ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) + move));
 		// VR_ET_To(4);
 		qc::VR_ET_To(4.0f);
 		// };
@@ -283,24 +303,24 @@ void VR_AS_Frame (Ent self)
 		// string what = (vr_as_case == 0) ? "thrown, a fast thrust" : ((vr_as_case == 1) ? "thrown, a slow push" :
 		if (G->vr_as_case == 0.0f)
 		{
-			ternary_77521 = QSTR(60412, "thrown, a fast thrust");
+			ternary_77521 = qstr::thrown_a_fast_thrust.id ();
 		}
 		else
 		{
 			if (G->vr_as_case == 1.0f)
 			{
-				ternary_77522 = QSTR(60413, "thrown, a slow push");
+				ternary_77522 = qstr::thrown_a_slow_push.id ();
 				// ((vr_as_case == 2) ? "thrown, a fast swing across" : "hanging, a fast thrust"));
 			}
 			else
 			{
 				if (G->vr_as_case == 2.0f)
 				{
-					ternary_77523 = QSTR(60414, "thrown, a fast swing across");
+					ternary_77523 = qstr::thrown_a_fast_swing_across.id ();
 				}
 				else
 				{
-					ternary_77523 = QSTR(60415, "hanging, a fast thrust");
+					ternary_77523 = qstr::hanging_a_fast_thrust.id ();
 				}
 				ternary_77522 = ternary_77523;
 			}
@@ -312,13 +332,13 @@ void VR_AS_Frame (Ent self)
 		// vr_as_glide, vr_as_owned, on ? "on the blade" : "not on it"));
 		if (on != 0.0f)
 		{
-			ternary_77524 = QSTR(60417, "on the blade");
+			ternary_77524 = qstr::on_the_blade.id ();
 		}
 		else
 		{
-			ternary_77524 = QSTR(60418, "not on it");
+			ternary_77524 = qstr::not_on_it.id ();
 		}
-		bi::sprintf (QSTRS(60416, "case %g, %s (%.2f s; his throw %g): %s"), G->vr_as_case, what, G->vr_as_glide, G->vr_as_owned, ternary_77524);
+		bi::sprintf (qstr::case_g_s_2f_s_his, G->vr_as_case, what, G->vr_as_glide, G->vr_as_owned, ternary_77524);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// vr_as_owned = 0;
 		G->vr_as_owned = 0.0f;
@@ -355,7 +375,7 @@ void VR_AS_Frame (Ent self)
 	if (G->vr_et_s == 5.0f)
 	{
 		// localcmd("vr_mock_hand_glide 0\n");
-		bi::localcmd (QSTRS(59417, "vr_mock_hand_glide 0\n"));
+		bi::localcmd (qstr::vr_mock_hand_glide_0_nl_3);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// vr_et_on = 0;

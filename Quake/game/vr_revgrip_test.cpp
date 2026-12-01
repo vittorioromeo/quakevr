@@ -42,6 +42,56 @@ constexpr int VR_RG_Begin = 4357;
 constexpr int VR_RG_Catch = 4358;
 constexpr int VR_RG_Frame = 4359;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_dagger_caught_blade_down {60205}; // "a dagger caught blade down"
+constexpr game::StrImm a_dagger_caught_blade_up {60206}; // "a dagger caught blade up"
+constexpr game::StrImm a_force_grab_s_catch_of {60204}; // "a force grab's catch of a dagger lying blade down"
+constexpr game::StrImm a_reversed_sword_s_downward_stab {60225}; // "a reversed sword's downward stab at 6 m/s is stuck by its..."
+constexpr game::StrImm drawn_again_still_reversed {60223}; // "drawn again: still reversed"
+constexpr game::StrImm drawn_reversed_at_once_the_engine {60209}; // "drawn reversed at once (the engine's flip %.2f)"
+constexpr game::StrImm drawn_reversed_from_its_first_frames {60224}; // "drawn reversed from its first frames (flip %.2f)"
+constexpr game::StrImm drawn_upright_flip_2f_1f_degrees {60213}; // "drawn upright (flip %.2f, %.1f degrees off the upright gr..."
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm grabmain_nl {59145}; // "+grabmain\n"
+constexpr game::StrImm grabmain_nl_2 {59186}; // "-grabmain\n"
+constexpr game::StrImm grabmain_nl_vr_mock_button_main {60229}; // "-grabmain\nvr_mock_button main secondary 0\n"
+constexpr game::StrImm in_the_body_the_hand_on {60228}; // "in the body: the hand on the reversed handle is drawn as ..."
+constexpr game::StrImm its_blade_s_line_the_other {60212}; // "its blade's line the other way (cos %.2f)"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm reset {59352}; // "reset"
+constexpr game::StrImm reversed {54835}; // "reversed"
+constexpr game::StrImm reversed_holstered_at_the_right_hip {60222}; // "reversed, holstered at the right hip"
+constexpr game::StrImm reversed_to_upright {60218}; // "reversed to upright"
+constexpr game::StrImm revgrip {60203}; // "revgrip"
+constexpr game::StrImm revgrip_the_flip_s_drawn_part {60219}; // "revgrip: the flip %s drawn part way on %g frames (%g fram..."
+constexpr game::StrImm revgrip_the_upright_dagger_s_blade {60216}; // "revgrip: the upright dagger's blade %v\n"
+constexpr game::StrImm revgripshot_ready_nl {60202}; // "revgripshot: ready\n"
+constexpr game::StrImm revgripshot_the_tip_2f_units_from {60201}; // "revgripshot: the tip %.2f units from the hand\n"
+constexpr game::StrImm s_held_s {60208}; // "%s: held %s"
+constexpr game::StrImm s_in_the_hand_holds_g {60207}; // "%s: in the hand (holds %g)"
+constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
+constexpr game::StrImm the_blow_went_down_its_way {60227}; // "the blow went down (its way %v)"
+constexpr game::StrImm the_dagger_given_drawn_upright_flip {60214}; // "the dagger given: drawn upright (flip %.2f)"
+constexpr game::StrImm the_dagger_may_be_held_reversed {60215}; // "the dagger may be held reversed (Weapon Offsets' Reverse ..."
+constexpr game::StrImm the_eject_button_flips_the_grip {60220}; // "the eject button flips the grip %s (once: %g flips)"
+constexpr game::StrImm the_hand_to_handle_turn_is {60211}; // "the hand-to-handle turn is the upright grip's turned half..."
+constexpr game::StrImm the_stuck_blade_keeps_its_reversed {60226}; // "the stuck blade keeps its reversed grip"
+constexpr game::StrImm timed_out_case_g_state_g {59521}; // "timed out: case %g state %g"
+constexpr game::StrImm turned_over_frames_smoothly_g_frames {60221}; // "turned over frames, smoothly: %g frames part way, %g back..."
+constexpr game::StrImm upright {54836}; // "upright"
+constexpr game::StrImm upright_to_reversed {60217}; // "upright to reversed"
+constexpr game::StrImm vr_embed_probe {59351}; // "vr_embed_probe"
+constexpr game::StrImm vr_hit_stagger {52436}; // "vr_hit_stagger"
+constexpr game::StrImm vr_knockdown {52552}; // "vr_knockdown"
+constexpr game::StrImm vr_mock_button_main_secondary_0 {60097}; // "vr_mock_button main secondary 0\n"
+constexpr game::StrImm vr_mock_button_main_secondary_1 {60096}; // "vr_mock_button main secondary 1\n"
+constexpr game::StrImm vr_mock_hand_aim_main_v {59146}; // "vr_mock_hand_aim main %v\n"
+constexpr game::StrImm vr_mock_hand_to_absolute_1 {59510}; // "vr_mock_hand_to_absolute 1\n"
+constexpr game::StrImm vr_mock_hand_to_main_v {58884}; // "vr_mock_hand_to main %v\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -198,13 +248,13 @@ void VR_RG_Scene (Ent self)
 	if (G->vr_et_s == 0.0f)
 	{
 		// localcmd("+grabmain\n");
-		bi::localcmd (QSTRS(59145, "+grabmain\n"));
+		bi::localcmd (qstr::grabmain_nl);
 		// localcmd(sprintf("vr_mock_hand_to main %v\n", eye + v_forward * 20 + v_right * 3 + v_up * 2));
 		v6 = (eye + (G->v_forward * 20.0f)) + (G->v_right * 3.0f);
-		bi::localcmd (bi::sprintf (QSTRS(58884, "vr_mock_hand_to main %v\n"), v6 + (G->v_up * 2.0f)));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_main_v, v6 + (G->v_up * 2.0f)));
 		// localcmd(sprintf("vr_mock_hand_aim main %v\n", eye + v_forward * 400 + v_right * 200 + v_up * 60));
 		v6 = (eye + (G->v_forward * 400.0f)) + (G->v_right * 200.0f);
-		bi::localcmd (bi::sprintf (QSTRS(59146, "vr_mock_hand_aim main %v\n"), v6 + (G->v_up * 60.0f)));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_aim_main_v, v6 + (G->v_up * 60.0f)));
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// };
@@ -230,9 +280,9 @@ void VR_RG_Scene (Ent self)
 	{
 		// bprint(sprintf("revgripshot: the tip %.2f units from the hand\n", vlen(VR_Blow(h).mh_far - VRGetHandPos(h))));
 		v6 = E(qc::VR_Blow(self, h))->mh_far;
-		bi::bprint (bi::sprintf (QSTRS(60201, "revgripshot: the tip %.2f units from the hand\n"), qbi::vlen(v6 - ((self->handpos * float(h != G->cVR_OffHand)) + (self->offhandpos * float(h == G->cVR_OffHand))))));
+		bi::bprint (bi::sprintf (qstr::revgripshot_the_tip_2f_units_from, qbi::vlen(v6 - ((self->handpos * float(h != G->cVR_OffHand)) + (self->offhandpos * float(h == G->cVR_OffHand))))));
 		// localcmd("screenshot\n");
-		bi::localcmd (QSTRS(58264, "screenshot\n"));
+		bi::localcmd (qstr::screenshot_nl);
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -253,7 +303,7 @@ void VR_RG_Scene (Ent self)
 	if ((G->vr_et_s == 4.0f) && (t > 0.5f))
 	{
 		// localcmd("screenshot\n");
-		bi::localcmd (QSTRS(58264, "screenshot\n"));
+		bi::localcmd (qstr::screenshot_nl);
 		// VR_ET_To(5);
 		qc::VR_ET_To(5.0f);
 		// };
@@ -264,9 +314,9 @@ void VR_RG_Scene (Ent self)
 	{
 		// bprint(sprintf("revgripshot: the tip %.2f units from the hand\n", vlen(VR_Blow(h).mh_far - VRGetHandPos(h))));
 		v6 = E(qc::VR_Blow(self, h))->mh_far;
-		bi::bprint (bi::sprintf (QSTRS(60201, "revgripshot: the tip %.2f units from the hand\n"), qbi::vlen(v6 - ((self->handpos * float(h != G->cVR_OffHand)) + (self->offhandpos * float(h == G->cVR_OffHand))))));
+		bi::bprint (bi::sprintf (qstr::revgripshot_the_tip_2f_units_from, qbi::vlen(v6 - ((self->handpos * float(h != G->cVR_OffHand)) + (self->offhandpos * float(h == G->cVR_OffHand))))));
 		// bprint("revgripshot: ready\n");
-		bi::bprint (QSTRS(60202, "revgripshot: ready\n"));
+		bi::bprint (qstr::revgripshot_ready_nl);
 		// vr_et_on = 0;
 		G->vr_et_on = 0.0f;
 	}
@@ -279,17 +329,17 @@ void VR_RG_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RG_Begin);
 	// VR_Test_BeginFlags("revgrip", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (QSTRS(60203, "revgrip"), G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::revgrip, G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
-	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	// cvar_set("vr_hit_stagger", "0");
-	bi::cvar_set (QSTRS(52436, "vr_hit_stagger"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_hit_stagger, qstr::n0);
 	// cvar_set("vr_embed_probe", "");
-	bi::cvar_set (QSTRS(59351, "vr_embed_probe"), QSTRS(53425, ""));
+	bi::cvar_set (qstr::vr_embed_probe, qstr::empty);
 	// vr_eh_home = VR_Player().origin;
-	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	// localcmd("vr_mock_hand_to_absolute 1\n");
-	bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
+	bi::localcmd (qstr::vr_mock_hand_to_absolute_1);
 	// vr_et_on = 42;
 	G->vr_et_on = 42.0f;
 	// vr_et_case = 0;
@@ -318,7 +368,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 	if (G->vr_et_s == 0.0f)
 	{
 		// localcmd("-grabmain\n");
-		bi::localcmd (QSTRS(59186, "-grabmain\n"));
+		bi::localcmd (qstr::grabmain_nl_2);
 		// VRSetHandEmpty(p, h);
 		qc::VRSetHandEmpty(Ent (p), h);
 		// W_SetCurrentAmmoFor(h);
@@ -340,7 +390,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 	if (t0 && t1)
 	{
 		// localcmd("+grabmain\n");
-		bi::localcmd (QSTRS(59145, "+grabmain\n"));
+		bi::localcmd (qstr::grabmain_nl);
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
@@ -411,25 +461,25 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		// string how = xForce ? "a force grab's catch of a dagger lying blade down" :
 		if (xForce != 0.0f)
 		{
-			ternary_77509 = QSTR(60204, "a force grab's catch of a dagger lying blade down");
+			ternary_77509 = qstr::a_force_grab_s_catch_of.id ();
 			// (xDown ? "a dagger caught blade down" : "a dagger caught blade up");
 		}
 		else
 		{
 			if (xDown != 0.0f)
 			{
-				ternary_77510 = QSTR(60205, "a dagger caught blade down");
+				ternary_77510 = qstr::a_dagger_caught_blade_down.id ();
 			}
 			else
 			{
-				ternary_77510 = QSTR(60206, "a dagger caught blade up");
+				ternary_77510 = qstr::a_dagger_caught_blade_up.id ();
 			}
 			ternary_77509 = ternary_77510;
 		}
 		how = ternary_77509;
 		// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD, sprintf("%s: in the hand (holds %g)", how, VRGetEntWeapon(p, h)));
 		t10 = ((E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand))) == 13.0f;
-		bi::sprintf (QSTRS(60207, "%s: in the hand (holds %g)"), how, (E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand)));
+		bi::sprintf (qstr::s_in_the_hand_holds_g, how, (E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand)));
 		qc::VR_Test_Check(t10, game::Str (QI(F(OFS_RETURN))));
 		// float want = xDown && !xForce;
 		want = xDown && (!xForce);
@@ -437,13 +487,13 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		t10 = qc::VR_RG_Reversed(game::self ()) == want;
 		if (want != 0.0f)
 		{
-			ternary_77512 = QSTR(54835, "reversed");
+			ternary_77512 = qstr::reversed.id ();
 		}
 		else
 		{
-			ternary_77512 = QSTR(54836, "upright");
+			ternary_77512 = qstr::upright.id ();
 		}
-		bi::sprintf (QSTRS(60208, "%s: held %s"), how, ternary_77512);
+		bi::sprintf (qstr::s_held_s, how, ternary_77512);
 		qc::VR_Test_Check(t10, game::Str (QI(F(OFS_RETURN))));
 		// VR_ET_To(4);
 		qc::VR_ET_To(4.0f);
@@ -471,15 +521,15 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		{
 			// VR_Test_Check(flip > 0.99, sprintf("drawn reversed at once (the engine's flip %.2f)", flip));
 			t10 = flip > 0.99000001f;
-			bi::sprintf (QSTRS(60209, "drawn reversed at once (the engine's flip %.2f)"), flip);
+			bi::sprintf (qstr::drawn_reversed_at_once_the_engine, flip);
 			qc::VR_Test_Check(t10, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(turn > 178, sprintf("the hand-to-handle turn is the upright grip's turned half round (%.1f degrees)", turn));
 			t10 = turn > 178.0f;
-			bi::sprintf (QSTRS(60211, "the hand-to-handle turn is the upright grip's turned half ro..."), turn);
+			bi::sprintf (qstr::the_hand_to_handle_turn_is, turn);
 			qc::VR_Test_Check(t10, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(along < -0.9, sprintf("its blade's line the other way (cos %.2f)", along));
 			t10 = along < -0.899999976f;
-			bi::sprintf (QSTRS(60212, "its blade's line the other way (cos %.2f)"), along);
+			bi::sprintf (qstr::its_blade_s_line_the_other, along);
 			qc::VR_Test_Check(t10, game::Str (QI(F(OFS_RETURN))));
 			// else
 			// VR_Test_Check(flip < 0.01 && turn < 2 && along > 0.95, sprintf("drawn upright (flip %.2f, %.1f degrees off the upright grip, "
@@ -489,7 +539,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 			t10 = (flip < 0.00999999978f) && (turn < 2.0f);
 			t10 = t10 && (along > 0.949999988f);
 			// "line cos %.2f)", flip, turn, along));
-			bi::sprintf (QSTRS(60213, "drawn upright (flip %.2f, %.1f degrees off the upright grip,..."), flip, turn, along);
+			bi::sprintf (qstr::drawn_upright_flip_2f_1f_degrees, flip, turn, along);
 			qc::VR_Test_Check(t10, game::Str (QI(F(OFS_RETURN))));
 			// VR_ET_NextCase();
 		}
@@ -528,7 +578,7 @@ void VR_RG_Frame ()
 	if (t > G->MOVETYPE_BOUNCE_)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-		bi::sprintf (QSTRS(59521, "timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
+		bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 		// VR_EH_NextCase();
 		qc::VR_EH_NextCase(game::self ());
@@ -542,7 +592,7 @@ void VR_RG_Frame ()
 		if (G->vr_et_s == 0.0f)
 		{
 			// localcmd("+grabmain\n");
-			bi::localcmd (QSTRS(59145, "+grabmain\n"));
+			bi::localcmd (qstr::grabmain_nl);
 			// VR_ET_To(1);
 			qc::VR_ET_To(1.0f);
 			// return;
@@ -584,12 +634,12 @@ void VR_RG_Frame ()
 			}
 			t0 = t0 && t1;
 			t0 = t0 && (may.x < 0.00999999978f);
-			bi::sprintf (QSTRS(60214, "the dagger given: drawn upright (flip %.2f)"), may.x);
+			bi::sprintf (qstr::the_dagger_given_drawn_upright_flip, may.x);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(may_y == 1, "the dagger may be held reversed (Weapon Offsets' Reverse Grip)");
-			qc::VR_Test_Check(float(may.y == 1.0f), QSTRS(60215, "the dagger may be held reversed (Weapon Offsets' Reverse Gri..."));
+			qc::VR_Test_Check(float(may.y == 1.0f), qstr::the_dagger_may_be_held_reversed);
 			// VR_Test_Print(sprintf("revgrip: the upright dagger's blade %v\n", vr_rg_blade));
-			qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60216, "revgrip: the upright dagger's blade %v\n"), G->vr_rg_blade).bits ())));
+			qc::VR_Test_Print(game::Str (QI(bi::sprintf (qstr::revgrip_the_upright_dagger_s_blade, G->vr_rg_blade).bits ())));
 			// VR_ET_NextCase();
 			qc::VR_ET_NextCase();
 		}
@@ -632,7 +682,7 @@ void VR_RG_Frame ()
 			// vr_rg_last = 0;
 			G->vr_rg_last = 0.0f;
 			// localcmd("vr_mock_button main secondary 1\n");
-			bi::localcmd (QSTRS(60096, "vr_mock_button main secondary 1\n"));
+			bi::localcmd (qstr::vr_mock_button_main_secondary_1);
 			// VR_ET_To(2);
 			qc::VR_ET_To(2.0f);
 			// return;
@@ -677,7 +727,7 @@ void VR_RG_Frame ()
 			if (G->vr_rg_frames == 4.0f)
 			{
 				// localcmd("vr_mock_button main secondary 0\n");
-				bi::localcmd (QSTRS(60097, "vr_mock_button main secondary 0\n"));
+				bi::localcmd (qstr::vr_mock_button_main_secondary_0);
 			}
 			// if((vr_rg_frames > 6 && (target ? f > 0.999 : f < 0.001)) || vr_rg_frames > 120)
 			t0 = G->vr_rg_frames > 6.0f;
@@ -697,16 +747,16 @@ void VR_RG_Frame ()
 			// string way = target ? "upright to reversed" : "reversed to upright";
 			if (target != 0.0f)
 			{
-				ternary_77511 = QSTR(60217, "upright to reversed");
+				ternary_77511 = qstr::upright_to_reversed.id ();
 			}
 			else
 			{
-				ternary_77511 = QSTR(60218, "reversed to upright");
+				ternary_77511 = qstr::reversed_to_upright.id ();
 			}
 			way = ternary_77511;
 			// vr_rg_frames, cvar_hget(cvarh_vr_revgrip_flip_time)));
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_revgrip_flip_time);
-			qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60219, "revgrip: the flip %s drawn part way on %g frames (%g frames ..."), way, G->vr_rg_mid, G->vr_rg_frames, F(OFS_RETURN)).bits ())));
+			qc::VR_Test_Print(game::Str (QI(bi::sprintf (qstr::revgrip_the_flip_s_drawn_part, way, G->vr_rg_mid, G->vr_rg_frames, F(OFS_RETURN)).bits ())));
 			// VR_Test_Check(VR_RG_Reversed() == target && vr_revgrip_flips == vr_rg_flips0 + 1,
 			t0 = qc::VR_RG_Reversed(game::self ()) == target;
 			if (QI(t0))
@@ -715,7 +765,7 @@ void VR_RG_Frame ()
 			}
 			t0 = t0 && t1;
 			// sprintf("the eject button flips the grip %s (once: %g flips)", way, vr_revgrip_flips - vr_rg_flips0));
-			bi::sprintf (QSTRS(60220, "the eject button flips the grip %s (once: %g flips)"), way, G->vr_revgrip_flips - G->vr_rg_flips0);
+			bi::sprintf (qstr::the_eject_button_flips_the_grip, way, G->vr_revgrip_flips - G->vr_rg_flips0);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(vr_rg_mid >= 6 && vr_rg_back == 0 && (target ? f > 0.999 : f < 0.001),
 			t0 = (G->vr_rg_mid >= 6.0f) && (G->vr_rg_back == 0.0f);
@@ -732,7 +782,7 @@ void VR_RG_Frame ()
 			}
 			t0 = t0 && QF(ternary_77512);
 			// sprintf("turned over frames, smoothly: %g frames part way, %g back, ending at %.2f", vr_rg_mid, vr_rg_back, f));
-			bi::sprintf (QSTRS(60221, "turned over frames, smoothly: %g frames part way, %g back, e..."), G->vr_rg_mid, G->vr_rg_back, f);
+			bi::sprintf (qstr::turned_over_frames_smoothly_g_frames, G->vr_rg_mid, G->vr_rg_back, f);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_ET_To(vr_et_s + 1);
 			qc::VR_ET_To(G->vr_et_s + 1.0f);
@@ -753,7 +803,7 @@ void VR_RG_Frame ()
 			// vr_rg_last = 1;
 			G->vr_rg_last = 1.0f;
 			// localcmd("vr_mock_button main secondary 1\n");
-			bi::localcmd (QSTRS(60096, "vr_mock_button main secondary 1\n"));
+			bi::localcmd (qstr::vr_mock_button_main_secondary_1);
 			// VR_ET_To(4);
 			qc::VR_ET_To(4.0f);
 			// return;
@@ -796,7 +846,7 @@ s315950:
 				t4 = qc::getHolsterWeapon(game::self (), G->QVR_HS_RIGHT_HIP_HOLSTER_) == 13.0f;
 			}
 			// "reversed, holstered at the right hip");
-			qc::VR_Test_Check(float(t7 && t4), QSTRS(60222, "reversed, holstered at the right hip"));
+			qc::VR_Test_Check(float(t7 && t4), qstr::reversed_holstered_at_the_right_hip);
 			// VR_ET_To(2);
 			qc::VR_ET_To(2.0f);
 			// return;
@@ -813,7 +863,7 @@ s315950:
 			{
 				F(OFS_RETURN) = qc::VR_RG_Reversed(game::self ());
 			}
-			qc::VR_Test_Check(float(t9 && F(OFS_RETURN)), QSTRS(60223, "drawn again: still reversed"));
+			qc::VR_Test_Check(float(t9 && F(OFS_RETURN)), qstr::drawn_again_still_reversed);
 			// VR_ET_To(3);
 			qc::VR_ET_To(3.0f);
 			// return;
@@ -826,7 +876,7 @@ s315950:
 			flip = qc::VR_RG_Flip(game::self ());
 			// VR_Test_Check(flip > 0.99, sprintf("drawn reversed from its first frames (flip %.2f)", flip));
 			t9 = flip > 0.99000001f;
-			bi::sprintf (QSTRS(60224, "drawn reversed from its first frames (flip %.2f)"), flip);
+			bi::sprintf (qstr::drawn_reversed_from_its_first_frames, flip);
 			qc::VR_Test_Check(t9, game::Str (QI(F(OFS_RETURN))));
 			// VR_EH_NextCase();
 			qc::VR_EH_NextCase(game::self ());
@@ -841,7 +891,7 @@ s315950:
 		if (G->vr_et_s == 0.0f)
 		{
 			// cvar_set("vr_embed_probe", "reset");
-			bi::cvar_set (QSTRS(59351, "vr_embed_probe"), QSTRS(59352, "reset"));
+			bi::cvar_set (qstr::vr_embed_probe, qstr::reset);
 		}
 		// if(vr_et_s < 10)
 		if (G->vr_et_s < 10.0f)
@@ -885,7 +935,7 @@ s315950:
 			{
 				ternary_77516 = 0.0f;
 			}
-			bi::sprintf (QSTRS(60225, "a reversed sword's downward stab at 6 m/s is stuck by its po..."), ternary_77516);
+			bi::sprintf (qstr::a_reversed_sword_s_downward_stab, ternary_77516);
 			qc::VR_Test_Check(stuck, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(w == world || (w.weaponflags & QVR_WPNFLAG_REVGRIP), "the stuck blade keeps its reversed grip");
 			t9 = w == G->world.ofs ();
@@ -893,10 +943,10 @@ s315950:
 			{
 				t12 = (float)((int)E(w)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 			}
-			qc::VR_Test_Check(float(t9 || t12), QSTRS(60226, "the stuck blade keeps its reversed grip"));
+			qc::VR_Test_Check(float(t9 || t12), qstr::the_stuck_blade_keeps_its_reversed);
 			// VR_Test_Check(vr_eh_fw_z < -0.5, sprintf("the blow went down (its way %v)", vr_eh_fw));
 			t9 = G->vr_eh_fw.z < -0.5f;
-			bi::sprintf (QSTRS(60227, "the blow went down (its way %v)"), G->vr_eh_fw);
+			bi::sprintf (qstr::the_blow_went_down_its_way, G->vr_eh_fw);
 			qc::VR_Test_Check(t9, game::Str (QI(F(OFS_RETURN))));
 			// vr_eh_down = 0;
 			G->vr_eh_down = 0.0f;
@@ -926,10 +976,10 @@ s315950:
 			t9 = t9 && (hoff < 0.300000012f);
 			t9 = t9 && (hturn < 2.0f);
 			// "0.3, 2)", hoff, hturn));
-			bi::sprintf (QSTRS(60228, "in the body: the hand on the reversed handle is drawn as it ..."), hoff, hturn);
+			bi::sprintf (qstr::in_the_body_the_hand_on, hoff, hturn);
 			qc::VR_Test_Check(t9, game::Str (QI(F(OFS_RETURN))));
 			// cvar_set("vr_embed_probe", "");
-			bi::cvar_set (QSTRS(59351, "vr_embed_probe"), QSTRS(53425, ""));
+			bi::cvar_set (qstr::vr_embed_probe, qstr::empty);
 			// VR_EH_NextCase();
 			qc::VR_EH_NextCase(game::self ());
 		}
@@ -938,7 +988,7 @@ s316134:
 		return;
 	}
 	// localcmd("-grabmain\nvr_mock_button main secondary 0\n");
-	bi::localcmd (QSTRS(60229, "-grabmain\nvr_mock_button main secondary 0\n"));
+	bi::localcmd (qstr::grabmain_nl_vr_mock_button_main);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// vr_et_on = 0;

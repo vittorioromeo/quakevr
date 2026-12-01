@@ -37,6 +37,13 @@ int PFC_vtos (const float *v);
 void PFC_tracebox (const float *v1, const float *mins, const float *maxs, const float *v2, float nomonsters, int ent);
 void PFC_makeforward (const float *angles);
 float PFC_isragdoll (int ent);
+/* qcidiom13: the typed prints (game_bicore.h's game::dprint / bprint): n texts joined as PF_VarString joins a builtin's
+   arguments (localized, placeholders), printed as the builtin did; ftos's / vtos's text into a PFC_TEXT_LENGTH buffer */
+#define PFC_TEXT_LENGTH 1024
+void PFC_dprint (const char *const *texts, int n);
+void PFC_bprint (const char *const *texts, int n);
+void PFC_ftostext (float v, char *out);
+void PFC_vtostext (const float *v, char *out);
 
 #ifdef __cplusplus
 }

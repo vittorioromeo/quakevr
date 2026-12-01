@@ -35,6 +35,31 @@ constexpr int ambient_teleport = 8345;
 constexpr int ambient_secret_think = 8346;
 constexpr int ambient_secret_spawn = 8347;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a {55407}; // "a"
+constexpr game::StrImm ambience_hum1_wav {56864}; // "ambience/hum1.wav"
+constexpr game::StrImm b {55408}; // "b"
+constexpr game::StrImm c {55409}; // "c"
+constexpr game::StrImm d {55410}; // "d"
+constexpr game::StrImm e {55411}; // "e"
+constexpr game::StrImm f {55412}; // "f"
+constexpr game::StrImm g {55413}; // "g"
+constexpr game::StrImm h {55414}; // "h"
+constexpr game::StrImm honey_blaahd_wav {62822}; // "honey/blaahd.wav"
+constexpr game::StrImm honey_machine_wav {62823}; // "honey/machine.wav"
+constexpr game::StrImm honey_ting1_wav {61169}; // "honey/ting1.wav"
+constexpr game::StrImm honey_ting2_wav {61170}; // "honey/ting2.wav"
+constexpr game::StrImm honey_ting3_wav {61171}; // "honey/ting3.wav"
+constexpr game::StrImm honey_ting4_wav {61172}; // "honey/ting4.wav"
+constexpr game::StrImm i {55415}; // "i"
+constexpr game::StrImm j {55416}; // "j"
+constexpr game::StrImm k {55417}; // "k"
+constexpr game::StrImm l {55418}; // "l"
+constexpr game::StrImm m {55419}; // "m"
+constexpr game::StrImm progs_candle_mdl {58131}; // "progs/candle.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -53,51 +78,51 @@ void light_fade_in (Ent self)
 	switch (qcpp_case(self->cnt))
 	{
 	case 0:
-		bi::lightstyle (self->style, QSTRS(55408, "b"));
+		bi::lightstyle (self->style, qstr::b);
 		// else if(self.cnt == 1)   lightstyle(self.style, "c");
 		break;
 	case 1:
-		bi::lightstyle (self->style, QSTRS(55409, "c"));
+		bi::lightstyle (self->style, qstr::c);
 		// else if(self.cnt == 2)   lightstyle(self.style, "d");
 		break;
 	case 2:
-		bi::lightstyle (self->style, QSTRS(55410, "d"));
+		bi::lightstyle (self->style, qstr::d);
 		// else if(self.cnt == 3)   lightstyle(self.style, "e");
 		break;
 	case 3:
-		bi::lightstyle (self->style, QSTRS(55411, "e"));
+		bi::lightstyle (self->style, qstr::e);
 		// else if(self.cnt == 4)   lightstyle(self.style, "f");
 		break;
 	case 4:
-		bi::lightstyle (self->style, QSTRS(55412, "f"));
+		bi::lightstyle (self->style, qstr::f);
 		// else if(self.cnt == 5)   lightstyle(self.style, "g");
 		break;
 	case 5:
-		bi::lightstyle (self->style, QSTRS(55413, "g"));
+		bi::lightstyle (self->style, qstr::g);
 		// else if(self.cnt == 6)   lightstyle(self.style, "h");
 		break;
 	case 6:
-		bi::lightstyle (self->style, QSTRS(55414, "h"));
+		bi::lightstyle (self->style, qstr::h);
 		// else if(self.cnt == 7)   lightstyle(self.style, "i");
 		break;
 	case 7:
-		bi::lightstyle (self->style, QSTRS(55415, "i"));
+		bi::lightstyle (self->style, qstr::i);
 		// else if(self.cnt == 8)   lightstyle(self.style, "j");
 		break;
 	case 8:
-		bi::lightstyle (self->style, QSTRS(55416, "j"));
+		bi::lightstyle (self->style, qstr::j);
 		// else if(self.cnt == 9)   lightstyle(self.style, "k");
 		break;
 	case 9:
-		bi::lightstyle (self->style, QSTRS(55417, "k"));
+		bi::lightstyle (self->style, qstr::k);
 		// else if(self.cnt == 10)  lightstyle(self.style, "l");
 		break;
 	case 10:
-		bi::lightstyle (self->style, QSTRS(55418, "l"));
+		bi::lightstyle (self->style, qstr::l);
 		// else if(self.cnt == 11){ lightstyle(self.style, "m");
 		break;
 	case 11:
-		bi::lightstyle (self->style, QSTRS(55419, "m"));
+		bi::lightstyle (self->style, qstr::m);
 		// return;
 		return;
 		break;
@@ -118,51 +143,51 @@ void light_fade_out (Ent self)
 	switch (qcpp_case(self->cnt))
 	{
 	case 11:
-		bi::lightstyle (self->style, QSTRS(55418, "l"));
+		bi::lightstyle (self->style, qstr::l);
 		// else if(self.cnt == 10)  lightstyle(self.style, "k");
 		break;
 	case 10:
-		bi::lightstyle (self->style, QSTRS(55417, "k"));
+		bi::lightstyle (self->style, qstr::k);
 		// else if(self.cnt == 9)   lightstyle(self.style, "j");
 		break;
 	case 9:
-		bi::lightstyle (self->style, QSTRS(55416, "j"));
+		bi::lightstyle (self->style, qstr::j);
 		// else if(self.cnt == 8)   lightstyle(self.style, "i");
 		break;
 	case 8:
-		bi::lightstyle (self->style, QSTRS(55415, "i"));
+		bi::lightstyle (self->style, qstr::i);
 		// else if(self.cnt == 7)   lightstyle(self.style, "h");
 		break;
 	case 7:
-		bi::lightstyle (self->style, QSTRS(55414, "h"));
+		bi::lightstyle (self->style, qstr::h);
 		// else if(self.cnt == 6)   lightstyle(self.style, "g");
 		break;
 	case 6:
-		bi::lightstyle (self->style, QSTRS(55413, "g"));
+		bi::lightstyle (self->style, qstr::g);
 		// else if(self.cnt == 5)   lightstyle(self.style, "f");
 		break;
 	case 5:
-		bi::lightstyle (self->style, QSTRS(55412, "f"));
+		bi::lightstyle (self->style, qstr::f);
 		// else if(self.cnt == 4)   lightstyle(self.style, "e");
 		break;
 	case 4:
-		bi::lightstyle (self->style, QSTRS(55411, "e"));
+		bi::lightstyle (self->style, qstr::e);
 		// else if(self.cnt == 3)   lightstyle(self.style, "d");
 		break;
 	case 3:
-		bi::lightstyle (self->style, QSTRS(55410, "d"));
+		bi::lightstyle (self->style, qstr::d);
 		// else if(self.cnt == 2)   lightstyle(self.style, "c");
 		break;
 	case 2:
-		bi::lightstyle (self->style, QSTRS(55409, "c"));
+		bi::lightstyle (self->style, qstr::c);
 		// else if(self.cnt == 1)   lightstyle(self.style, "b");
 		break;
 	case 1:
-		bi::lightstyle (self->style, QSTRS(55408, "b"));
+		bi::lightstyle (self->style, qstr::b);
 		// else if(self.cnt == 0) { lightstyle(self.style, "a");
 		break;
 	case 0:
-		bi::lightstyle (self->style, QSTRS(55407, "a"));
+		bi::lightstyle (self->style, qstr::a);
 		// return;
 		return;
 		break;
@@ -199,16 +224,16 @@ void model_candle (Ent self)
 	const FnFrame frame (fnum::model_candle);
 	float t0;
 	// if(!fileexists("progs/candle.mdl")) { remove(self); return; }
-	t0 = bi::fileexists (QSTRS(58131, "progs/candle.mdl"));
+	t0 = bi::fileexists (qstr::progs_candle_mdl);
 	if (!QI(t0))
 	{
 		bi::remove (self);
 		return;
 	}
 	// precache_model("progs/candle.mdl");
-	bi::precache_model (QSTRS(58131, "progs/candle.mdl"));
+	bi::precache_model (qstr::progs_candle_mdl);
 	// setmodel(self, "progs/candle.mdl");
-	bi::setmodel (self, QSTRS(58131, "progs/candle.mdl"));
+	bi::setmodel (self, qstr::progs_candle_mdl);
 	// };
 }
 
@@ -237,9 +262,9 @@ void wow_whoa_plopp (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::wow_whoa_plopp);
 	// precache_sound("honey/blaahd.wav");
-	bi::precache_sound (QSTRS(62822, "honey/blaahd.wav"));
+	bi::precache_sound (qstr::honey_blaahd_wav);
 	// ambientsound(self.origin, "honey/blaahd.wav", 1, ATTN_STATIC);
-	bi::ambientsound (self->origin, QSTRS(62822, "honey/blaahd.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::honey_blaahd_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// }
@@ -263,7 +288,7 @@ void ambient_machine (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_machine);
 	// self.noise = "honey/machine.wav";
-	self.set (&qfields::noise, QSTRS(62823, "honey/machine.wav"));
+	self.set (&qfields::noise, qstr::honey_machine_wav);
 	// if(!self.volume) self.volume = 0.7;
 	if (!QI(self->volume))
 	{
@@ -287,9 +312,9 @@ void ambient_teleport (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_teleport);
 	// precache_sound("ambience/hum1.wav");
-	bi::precache_sound (QSTRS(56864, "ambience/hum1.wav"));
+	bi::precache_sound (qstr::ambience_hum1_wav);
 	// ambientsound(self.origin, "ambience/hum1.wav",0.5 , ATTN_STATIC);
-	bi::ambientsound (self->origin, QSTRS(56864, "ambience/hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_hum1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// }
@@ -314,25 +339,25 @@ void ambient_secret_think (Ent self)
 		if (rnd < 0.25f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting1.wav",rnd2 , 1.2);
-			qc::sound(self, G->cVR_OffHand, QSTRS(61169, "honey/ting1.wav"), rnd2, 1.20000005f);
+			qc::sound(self, G->cVR_OffHand, qstr::honey_ting1_wav, rnd2, 1.20000005f);
 			// else if(rnd < 0.5)
 		}
 		else if (rnd < 0.5f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting2.wav",rnd2 , 1.2);
-			qc::sound(self, G->cVR_OffHand, QSTRS(61170, "honey/ting2.wav"), rnd2, 1.20000005f);
+			qc::sound(self, G->cVR_OffHand, qstr::honey_ting2_wav, rnd2, 1.20000005f);
 			// else if(rnd < 0.75)
 		}
 		else if (rnd < 0.75f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting3.wav",rnd2 , 1.2);
-			qc::sound(self, G->cVR_OffHand, QSTRS(61171, "honey/ting3.wav"), rnd2, 1.20000005f);
+			qc::sound(self, G->cVR_OffHand, qstr::honey_ting3_wav, rnd2, 1.20000005f);
 			// else
 			// sound(self, CHAN_AUTO, "honey/ting4.wav",rnd2 , 1.2);
 		}
 		else
 		{
-			qc::sound(self, G->cVR_OffHand, QSTRS(61172, "honey/ting4.wav"), rnd2, 1.20000005f);
+			qc::sound(self, G->cVR_OffHand, qstr::honey_ting4_wav, rnd2, 1.20000005f);
 			// rnd = 0.2 + 3 * random();
 		}
 	}

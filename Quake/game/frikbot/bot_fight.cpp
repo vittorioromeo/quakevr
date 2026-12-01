@@ -68,6 +68,16 @@ constexpr int bot_dual_pick = 9551;
 constexpr int bot_offhand_ai = 9552;
 constexpr int bot_fight_style = 9553;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm botdual_s_holds_its_s_beside {64029}; // "botdual: %s holds its %s beside its %s\n"
+constexpr game::StrImm botparry_s_sees_s_s_blow {64028}; // "botparry: %s sees %s's blow coming: its guard up in %.2f ..."
+constexpr game::StrImm grenade {53559}; // "grenade"
+constexpr game::StrImm missile {55215}; // "missile"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm spike {55218}; // "spike"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -240,7 +250,7 @@ void bot_dodge_stuff (Ent self)
 	}
 	avdist = 256.0f;
 	// foe = find(world, classname, "grenade");
-	foe = bi::find (G->world, fld::classname, QSTRS(53559, "grenade")).ofs ();
+	foe = bi::find (G->world, fld::classname, qstr::grenade).ofs ();
 	// while(foe)
 	for (;;)
 	{
@@ -257,14 +267,14 @@ void bot_dodge_stuff (Ent self)
 			self.set (&qfields::avoid, Ent (foe));
 		}
 		// foe = find(foe, classname, "grenade");
-		foe = bi::find (Ent (foe), fld::classname, QSTRS(53559, "grenade")).ofs ();
+		foe = bi::find (Ent (foe), fld::classname, qstr::grenade).ofs ();
 	}
 	// }
 	// if(!self.avoid)
 	if (!self->avoid)
 	{
 		// foe = find(world, classname, "missile");
-		foe = bi::find (G->world, fld::classname, QSTRS(55215, "missile")).ofs ();
+		foe = bi::find (G->world, fld::classname, qstr::missile).ofs ();
 		// while(foe)
 		for (;;)
 		{
@@ -285,14 +295,14 @@ void bot_dodge_stuff (Ent self)
 				}
 				// foe = find(foe, classname, "missile");
 			}
-			foe = bi::find (Ent (foe), fld::classname, QSTRS(55215, "missile")).ofs ();
+			foe = bi::find (Ent (foe), fld::classname, qstr::missile).ofs ();
 		}
 		// }
 		// if(!self.avoid)
 		if (!self->avoid)
 		{
 			// foe = find(world, classname, "spike");
-			foe = bi::find (G->world, fld::classname, QSTRS(55218, "spike")).ofs ();
+			foe = bi::find (G->world, fld::classname, qstr::spike).ofs ();
 			// while(foe)
 			for (;;)
 			{
@@ -313,7 +323,7 @@ void bot_dodge_stuff (Ent self)
 					}
 					// foe = find(foe, classname, "spike");
 				}
-				foe = bi::find (Ent (foe), fld::classname, QSTRS(55218, "spike")).ofs ();
+				foe = bi::find (Ent (foe), fld::classname, qstr::spike).ofs ();
 			}
 			// }
 		}
@@ -1268,7 +1278,7 @@ void bot_parry_frame (Ent self)
 				t3 = QF(QCPP_ADDRESS(self, fld::vr_botparry_until, 431320));
 				QCPP_STOREP(QI(t3), QI((G->time + delay) + G->VR_MELEE_POMMEL_SWORD_));
 				// self.netname, a.classname == "player" ? a.netname : a.classname, delay, sk, chance));
-				if (QCPP_SEQ(E(a)->classname, QSTR(53483, "player")))
+				if (QCPP_SEQ(E(a)->classname, qstr::player))
 				{
 					ternary_77512 = E(a)->netname.id ();
 				}
@@ -1276,7 +1286,7 @@ void bot_parry_frame (Ent self)
 				{
 					ternary_77512 = E(a)->classname.id ();
 				}
-				bi::dprint (bi::sprintf (QSTRS(64028, "botparry: %s sees %s's blow coming: its guard up in %.2f s (..."), self->netname.bits (), ternary_77512, delay, sk, chance));
+				bi::dprint (bi::sprintf (qstr::botparry_s_sees_s_s_blow, self->netname.bits (), ternary_77512, delay, sk, chance));
 			}
 			// float want = time >= self.vr_botparry_at && time < self.vr_botparry_until;
 		}
@@ -2142,7 +2152,7 @@ void bot_offhand_ai ()
 			// WeaponIdToWeaponName(mw)));
 			t13 = QI(qc::WeaponIdToWeaponName(pick).bits ());
 			I(OFS_RETURN) = qc::WeaponIdToWeaponName(mw).id ();
-			bi::dprint (bi::sprintf (QSTRS(64029, "botdual: %s holds its %s beside its %s\n"), E(G->self)->netname.bits (), t13, F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (qstr::botdual_s_holds_its_s_beside, E(G->self)->netname.bits (), t13, F(OFS_RETURN)));
 			// return;
 			return;
 		}
@@ -2347,7 +2357,7 @@ void bot_fight_style ()
 		if (t7)
 		{
 			// if(trace_ent.classname == "player")
-			if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(53483, "player")))
+			if (QCPP_SEQ(E(G->trace_ent)->classname, qstr::player))
 			{
 				// if((trace_ent.team == self.team && teamplay) || (coop))
 				if (((E(G->trace_ent)->team == self->team) && G->teamplay) || G->coop)

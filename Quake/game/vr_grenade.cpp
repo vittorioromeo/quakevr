@@ -92,6 +92,75 @@ constexpr int VR_Lob_Clear = 1358;
 constexpr int VR_Lob_Velocity = 1359;
 constexpr int VR_Lob_Aim = 1360;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_blast_s_s {54633}; // "a blast, %s's"
+constexpr game::StrImm a_blow_s {54634}; // "a blow: %s"
+constexpr game::StrImm a_dud {54623}; // "a dud"
+constexpr game::StrImm a_hit {54632}; // "a hit"
+constexpr game::StrImm a_running_chainsaw {54626}; // "a running chainsaw"
+constexpr game::StrImm blow {54630}; // "blow"
+constexpr game::StrImm grenade {53559}; // "grenade"
+constexpr game::StrImm grenade_a_hand_grenade_let_go {54658}; // "grenade: a hand grenade let go of unarmed: a dud (take it..."
+constexpr game::StrImm grenade_an_unarmed_hand_grenade_back {54688}; // "grenade: an unarmed hand grenade back in the pouch at the..."
+constexpr game::StrImm grenade_an_unarmed_hand_grenade_in {54646}; // "grenade: an unarmed hand grenade in hand %g\n"
+constexpr game::StrImm grenade_caught_again_in_hand_g {54649}; // "grenade: caught again in hand %g, the fuse left at %.2f s\n"
+constexpr game::StrImm grenade_caught_in_hand_g_the {54648}; // "grenade: caught in hand %g, the fuse %.2f s -> %.2f s\n"
+constexpr game::StrImm grenade_caught_lit_in_hand_g {54647}; // "grenade: caught lit in hand %g, the fuse %.2f s -> restar..."
+constexpr game::StrImm grenade_hand_grenade_armed_s_goes {54671}; // "grenade: hand grenade armed (%s): goes off in %.2f s\n"
+constexpr game::StrImm grenade_hand_s_put_back_in {54686}; // "grenade: hand %s put back in the pouch by hand %g, %g %s\n"
+constexpr game::StrImm grenade_hand_s_taken_from_the {54681}; // "grenade: hand %s taken from the pouch by hand %g, %g %s l..."
+constexpr game::StrImm grenade_let_go_of_at_v {54659}; // "grenade: let go of at %v (%.0f u/s), %.2f s left\n"
+constexpr game::StrImm grenade_let_go_of_at_v_2 {54660}; // "grenade: let go of at %v (%.0f u/s), unarmed\n"
+constexpr game::StrImm grenade_no_multi_rockets_a_grenade {54679}; // "grenade: no multi-rockets: a grenade instead\n"
+constexpr game::StrImm grenade_proximity_grenade_armed_s_a {54670}; // "grenade: proximity grenade armed (%s): a mine once let go..."
+constexpr game::StrImm grenade_s_batted_by_a_blow {54629}; // "grenade: %s batted by a blow (%s): %.0f u/s\n"
+constexpr game::StrImm grenade_s_caught_in_flight_by {54651}; // "grenade: %s caught in flight by hand %g (%s), at %.0f u/s\n"
+constexpr game::StrImm grenade_s_drops_from_the_open {54654}; // "grenade: %s drops from the open hand %g (no grip in %.2f ..."
+constexpr game::StrImm grenade_s_first_bounces_at_v {54644}; // "grenade: %s first bounces at %v, %.0f u/s\n"
+constexpr game::StrImm grenade_s_goes_off_at_v {54622}; // "grenade: %s goes off at %v (%s's)\n"
+constexpr game::StrImm grenade_s_has_g_health_left {54642}; // "grenade: %s has %g health left\n"
+constexpr game::StrImm grenade_s_hits_s_at_v {54645}; // "grenade: %s hits %s at %v\n"
+constexpr game::StrImm grenade_s_in_flight_met_by {54631}; // "grenade: %s in flight met by a blow (%s): batted by the s..."
+constexpr game::StrImm grenade_s_s_drawn_v_nl {54621}; // "grenade: %s (%s) drawn %v\n"
+constexpr game::StrImm grenade_s_s_goes_off_as {54650}; // "grenade: %s %s: goes off as your launcher's (120 damage, ..."
+constexpr game::StrImm grenade_s_set_off_by_s {54625}; // "grenade: %s set off by %s (%s) at %v, %s's (%s, %.0f u/s)\n"
+constexpr game::StrImm grenade_s_stopped_by_the_open {54652}; // "grenade: %s stopped by the open palm of hand %g at %.0f u..."
+constexpr game::StrImm grenade_s_went_off_in_s {54641}; // "grenade: %s went off in %s's hand at %v\n"
+constexpr game::StrImm grenade_the_pouch_has_no_multi {54676}; // "grenade: the pouch has no multi-grenade (no multi-rockets)\n"
+constexpr game::StrImm grenade_the_pouch_is_empty_no {54677}; // "grenade: the pouch is empty (no multi-rockets, no rockets)\n"
+constexpr game::StrImm grenade_the_pouch_is_empty_no_2 {54678}; // "grenade: the pouch is empty (no rockets)\n"
+constexpr game::StrImm grenade_the_pouch_is_full_the {54685}; // "grenade: the pouch is full: the grenade drops\n"
+constexpr game::StrImm grenade_the_proximity_grenade_let_go {54675}; // "grenade: the proximity grenade let go of armed at %v (%.0..."
+constexpr game::StrImm lob_s_at_s_0f_across {54694}; // "lob: %s at %s, %.0f across, %.0f up: %s, %.1f deg, %.2f s;"
+constexpr game::StrImm multi_grenade {54683}; // "multi-grenade"
+constexpr game::StrImm multi_rockets {54684}; // "multi-rockets"
+constexpr game::StrImm multigrenade {54666}; // "MultiGrenade"
+constexpr game::StrImm n0f_u_s_v_quake_s {54695}; // " %.0f u/s %v (Quake's %v)\n"
+constexpr game::StrImm n1f_m_s_of_1f_1f {54628}; // "%.1f m/s of %.1f, %.1f damage of %.1f"
+constexpr game::StrImm n2f_s_before_its_fuse {54624}; // "%.2f s before its fuse"
+constexpr game::StrImm not_a_hand_s_blow {54627}; // "not a hand's blow"
+constexpr game::StrImm out_of_reach_the_furthest {54693}; // "out of reach: the furthest"
+constexpr game::StrImm progs_vr_round {54664}; // "progs/vr_round_"
+constexpr game::StrImm proximity_grenade {54665}; // "proximity_grenade"
+constexpr game::StrImm proximity_grenade_2 {54682}; // "proximity grenade"
+constexpr game::StrImm rockets {54058}; // "rockets"
+constexpr game::StrImm the_higher_arc_a_wall_in {54692}; // "the higher arc (a wall in the way)"
+constexpr game::StrImm the_lever_flies_off_as_it {54657}; // "the lever flies off as it leaves the hand"
+constexpr game::StrImm the_lower_arc {54691}; // "the lower arc"
+constexpr game::StrImm the_palm_s_grip_2f_s {54653}; // "the palm's grip, %.2f s after it met it"
+constexpr game::StrImm the_palm_s_reach_1f_units {54655}; // "the palm's reach, %.1f units off"
+constexpr game::StrImm the_pin_pulled {54687}; // "the pin pulled"
+constexpr game::StrImm thrown_back {54661}; // "thrown back"
+constexpr game::StrImm touched {54656}; // "touched"
+constexpr game::StrImm vr_grenade_fuse_wav {54635}; // "vr/grenade_fuse.wav"
+constexpr game::StrImm vr_grenade_pin_wav {54639}; // "vr/grenade_pin.wav"
+constexpr game::StrImm vr_grenade_pouch_wav {54680}; // "vr/grenade_pouch.wav"
+constexpr game::StrImm vr_grenade_tick_wav {54663}; // "vr/grenade_tick.wav"
+constexpr game::StrImm weapons_bounce_wav {54643}; // "weapons/bounce.wav"
+constexpr game::StrImm went_off {54640}; // "went off"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -206,7 +275,7 @@ void VR_GrenShot_Make (Ent g_)
 	// g.vr_shot_ownfrom = time + VR_GRENSHOT_OWN_GRACE;
 	g_.set (&qfields::vr_shot_ownfrom, G->time + G->VR_PARRY_ROCK_);
 	// dprint(sprintf("grenade: %s (%s) drawn %v\n", g.classname, g.model, hi - lo)); // (its size as drawn: vr_grenade_scale)
-	bi::dprint (bi::sprintf (QSTRS(54621, "grenade: %s (%s) drawn %v\n"), E(g_)->classname.bits (), E(g_)->model.bits (), hi - lo));
+	bi::dprint (bi::sprintf (qstr::grenade_s_s_drawn_v_nl, E(g_)->classname.bits (), E(g_)->model.bits (), hi - lo));
 	// VR_GrenShot_Update(g);
 	qc::VR_GrenShot_Update(g_);
 	// };
@@ -230,7 +299,7 @@ void VR_GrenShot_Boom ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GrenShot_Boom);
 	// dprint(sprintf("grenade: %s goes off at %v (%s's)\n", self.classname, self.origin, self.owner.classname));
-	bi::dprint (bi::sprintf (QSTRS(54622, "grenade: %s goes off at %v (%s's)\n"), E(G->self)->classname.bits (), E(G->self)->origin, E(E(G->self)->owner)->classname.bits ()));
+	bi::dprint (bi::sprintf (qstr::grenade_s_goes_off_at_v, E(G->self)->classname.bits (), E(G->self)->origin, E(E(G->self)->owner)->classname.bits ()));
 	// self.think = self.vr_shot_boom;
 	game::self ().set (&qfields::think, E(G->self)->vr_shot_boom);
 	// self.think();
@@ -260,7 +329,7 @@ void VR_GrenShot_SetOff (Ent g_, Ent xBy, float xDelay, Str xHow)
 		g_.set (&qfields::owner, xBy);
 	}
 	// string fuse = "a dud";
-	fuse = QSTR(54623, "a dud");
+	fuse = qstr::a_dud.id ();
 	// if(!g.vr_hgren || g.vr_hgren_armed)
 	if ((!E(g_)->vr_hgren) || E(g_)->vr_hgren_armed)
 	{
@@ -273,12 +342,12 @@ void VR_GrenShot_SetOff (Ent g_, Ent xBy, float xDelay, Str xHow)
 		{
 			ternary = E(g_)->nextthink;
 		}
-		fuse = bi::sprintf (QSTRS(54624, "%.2f s before its fuse"), ternary - G->time).id ();
+		fuse = bi::sprintf (qstr::n2f_s_before_its_fuse, ternary - G->time).id ();
 	}
 	// g.origin, g.owner.classname, fuse, vlen(g.velocity)));
 	t0 = E(g_)->owner.bits ();
 	F(OFS_RETURN) = qbi::vlen(E(g_)->velocity);
-	bi::dprint (bi::sprintf (QSTRS(54625, "grenade: %s set off by %s (%s) at %v, %s's (%s, %.0f u/s)\n"), E(g_)->classname.bits (), E(xBy)->classname.bits (), xHow, E(g_)->origin, E(QI(t0))->classname.bits (), fuse, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::grenade_s_set_off_by_s, E(g_)->classname.bits (), E(xBy)->classname.bits (), xHow, E(g_)->origin, E(QI(t0))->classname.bits (), fuse, F(OFS_RETURN)));
 	// if(g.vr_grenade)
 	if (E(g_)->vr_grenade != 0.0f)
 	{
@@ -329,7 +398,7 @@ float VR_GrenShot_BlowSetsOff (Ent self, float damage)
 	if (G->vr_grenshot_saw != 0.0f)
 	{
 		// vr_grenshot_why = "a running chainsaw";
-		G->vr_grenshot_why = QSTRS(54626, "a running chainsaw");
+		G->vr_grenshot_why = qstr::a_running_chainsaw;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -340,7 +409,7 @@ float VR_GrenShot_BlowSetsOff (Ent self, float damage)
 	if ((hand != G->TRUE_) && t1)
 	{
 		// vr_grenshot_why = "not a hand's blow";
-		G->vr_grenshot_why = QSTRS(54627, "not a hand's blow");
+		G->vr_grenshot_why = qstr::not_a_hand_s_blow;
 		// return FALSE;
 		return 0.0f;
 	}
@@ -382,7 +451,7 @@ float VR_GrenShot_BlowSetsOff (Ent self, float damage)
 	// float least = max(0, cvar_hget(cvarh_vr_grenade_melee_damage));
 	least = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_grenade_melee_damage));
 	// vr_grenshot_why = sprintf("%.1f m/s of %.1f, %.1f damage of %.1f", b.mh_speed, need, damage, least);
-	G->vr_grenshot_why = game::Str (bi::sprintf (QSTRS(54628, "%.1f m/s of %.1f, %.1f damage of %.1f"), E(b)->mh_speed, need, damage, least).id ());
+	G->vr_grenshot_why = game::Str (bi::sprintf (qstr::n1f_m_s_of_1f_1f, E(b)->mh_speed, need, damage, least).id ());
 	// return b.mh_speed >= need && damage >= least;
 	return (E(b)->mh_speed >= need) && (damage >= least);
 }
@@ -453,7 +522,7 @@ void VR_GrenShot_Knock (Ent self, Ent g_)
 	}
 	// dprint(sprintf("grenade: %s batted by a blow (%s): %.0f u/s\n", g.classname, vr_grenshot_why, vlen(v)));
 	F(OFS_RETURN) = qbi::vlen(v);
-	bi::dprint (bi::sprintf (QSTRS(54629, "grenade: %s batted by a blow (%s): %.0f u/s\n"), E(g_)->classname.bits (), G->vr_grenshot_why, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::grenade_s_batted_by_a_blow, E(g_)->classname.bits (), G->vr_grenshot_why, F(OFS_RETURN)));
 	// VR_Deflect_Send(g, v, hand < 0 ? cVR_MainHand : hand, "blow");
 	if (hand < 0.0f)
 	{
@@ -463,7 +532,7 @@ void VR_GrenShot_Knock (Ent self, Ent g_)
 	{
 		ternary = hand;
 	}
-	qc::VR_Deflect_Send(self, g_, v, ternary, QSTRS(54630, "blow"));
+	qc::VR_Deflect_Send(self, g_, v, ternary, qstr::blow);
 	// };
 }
 
@@ -523,7 +592,7 @@ float VR_GrenShot_Damage (Ent self, Ent targ, Ent inflictor, Ent attacker, float
 			if ((t0 && t1) && qc::VR_Deflect_IsProjectile(targ))
 			{
 				// targ.classname, vr_grenshot_why));
-				bi::dprint (bi::sprintf (QSTRS(54631, "grenade: %s in flight met by a blow (%s): batted by the swin..."), E(targ)->classname.bits (), G->vr_grenshot_why));
+				bi::dprint (bi::sprintf (qstr::grenade_s_in_flight_met_by, E(targ)->classname.bits (), G->vr_grenshot_why));
 				// return FALSE; // (VR_Deflect bats it this frame; an empty hand catches it)
 				return 0.0f;
 			}
@@ -538,14 +607,14 @@ float VR_GrenShot_Damage (Ent self, Ent targ, Ent inflictor, Ent attacker, float
 		}
 		// string how = "a hit";
 	}
-	how = QSTR(54632, "a hit");
+	how = qstr::a_hit.id ();
 	// float delay = 0;
 	delay = 0.0f;
 	// if(hit_kind == QVR_HITKIND_SPLASH)
 	if (G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		// how = sprintf("a blast, %s's", inflictor.classname);
-		how = bi::sprintf (QSTRS(54633, "a blast, %s's"), E(inflictor)->classname.bits ()).id ();
+		how = bi::sprintf (qstr::a_blast_s_s, E(inflictor)->classname.bits ()).id ();
 		// delay = VR_GRENSHOT_CHAIN;
 		delay = G->VR_GRENSHOT_CHAIN_;
 		// else if(xMelee)
@@ -553,7 +622,7 @@ float VR_GrenShot_Damage (Ent self, Ent targ, Ent inflictor, Ent attacker, float
 	else if (xMelee != 0.0f)
 	{
 		// how = sprintf("a blow: %s", vr_grenshot_why);
-		how = bi::sprintf (QSTRS(54634, "a blow: %s"), G->vr_grenshot_why).id ();
+		how = bi::sprintf (qstr::a_blow_s, G->vr_grenshot_why).id ();
 		// else if(inflictor != attacker)
 	}
 	else if (inflictor != attacker)
@@ -614,7 +683,7 @@ void VR_Grenade_Light (Ent g_, float xNewFuse)
 		// g.vr_gren_lit = TRUE;
 		g_.set (&qfields::vr_gren_lit, G->TRUE_);
 		// sound(g, CHAN_BODY, "vr/grenade_fuse.wav", 1, ATTN_NORM);
-		qc::sound(g_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54635, "vr/grenade_fuse.wav"), 1.0f, G->TRUE_);
+		qc::sound(g_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::vr_grenade_fuse_wav, 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -650,7 +719,7 @@ void VR_Grenade_Relight (Ent g_)
 	// vr_gren_rearms++;
 	G->vr_gren_rearms = G->vr_gren_rearms + 1.0f;
 	// sound_pitch(g, CHAN_ITEM, "vr/grenade_pin.wav", 0.5, ATTN_NORM, 150);
-	qc::sound_pitch(g_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(54639, "vr/grenade_pin.wav"), 0.5f, G->TRUE_, 150.0f);
+	qc::sound_pitch(g_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::vr_grenade_pin_wav, 0.5f, G->TRUE_, 150.0f);
 	// VR_Grenade_Sparks(g, 12, 90);
 	qc::VR_Grenade_Sparks(g_, 12.0f, 90.0f);
 	// };
@@ -760,7 +829,7 @@ void VR_Grenade_Detach (Ent g_)
 		return;
 	}
 	// VR_Hand_ReleaseThing(p, g, "went off");
-	qc::VR_Hand_ReleaseThing(Ent (p), g_, QSTRS(54640, "went off"));
+	qc::VR_Hand_ReleaseThing(Ent (p), g_, qstr::went_off);
 	// g.carry_player = world;
 	g_.set (&qfields::carry_player, G->world);
 	// g.carry_2h = FALSE;
@@ -790,13 +859,13 @@ void VR_Grenade_Explode ()
 			game::self ().set (&qfields::vr_gren_boom, E(G->self)->vr_gren_boom0);
 		}
 		// dprint(sprintf("grenade: %s went off in %s's hand at %v\n", self.classname, holder.netname, self.origin));
-		bi::dprint (bi::sprintf (QSTRS(54641, "grenade: %s went off in %s's hand at %v\n"), E(G->self)->classname.bits (), E(holder)->netname.bits (), E(G->self)->origin));
+		bi::dprint (bi::sprintf (qstr::grenade_s_went_off_in_s, E(G->self)->classname.bits (), E(holder)->netname.bits (), E(G->self)->origin));
 		// else
 		// dprint(sprintf("grenade: %s goes off at %v (%s's)\n", self.classname, self.origin, self.owner.classname));
 	}
 	else
 	{
-		bi::dprint (bi::sprintf (QSTRS(54622, "grenade: %s goes off at %v (%s's)\n"), E(G->self)->classname.bits (), E(G->self)->origin, E(E(G->self)->owner)->classname.bits ()));
+		bi::dprint (bi::sprintf (qstr::grenade_s_goes_off_at_v, E(G->self)->classname.bits (), E(G->self)->origin, E(E(G->self)->owner)->classname.bits ()));
 		// VR_Grenade_Spent(self);
 	}
 	qc::VR_Grenade_Spent(G->self);
@@ -808,7 +877,7 @@ void VR_Grenade_Explode ()
 	if (holder != G->world.ofs ())
 	{
 		// dprint(sprintf("grenade: %s has %g health left\n", holder.netname, holder.health));
-		bi::dprint (bi::sprintf (QSTRS(54642, "grenade: %s has %g health left\n"), E(holder)->netname.bits (), E(holder)->health));
+		bi::dprint (bi::sprintf (qstr::grenade_s_has_g_health_left, E(holder)->netname.bits (), E(holder)->health));
 	}
 	// };
 }
@@ -827,14 +896,14 @@ void VR_Grenade_BounceSound (Ent self, float xSpeed)
 	// self.vr_gren_bouncenext = time + 0.08;
 	self.set (&qfields::vr_gren_bouncenext, G->time + 0.0799999982f);
 	// sound(self, CHAN_VOICE, "weapons/bounce.wav", min(1, 0.25 + xSpeed / 400), ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(54643, "weapons/bounce.wav"), qbi::min_(1.0f, 0.25f + (xSpeed / 400.0f)), G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::weapons_bounce_wav, qbi::min_(1.0f, 0.25f + (xSpeed / 400.0f)), G->TRUE_);
 	// self.vr_gren_bounces = self.vr_gren_bounces + 1;
 	self.set (&qfields::vr_gren_bounces, self->vr_gren_bounces + 1.0f);
 	// if(self.vr_gren_bounces == 1)
 	if (self->vr_gren_bounces == 1.0f)
 	{
 		// dprint(sprintf("grenade: %s first bounces at %v, %.0f u/s\n", self.classname, self.origin, xSpeed));
-		bi::dprint (bi::sprintf (QSTRS(54644, "grenade: %s first bounces at %v, %.0f u/s\n"), self->classname.bits (), self->origin, xSpeed));
+		bi::dprint (bi::sprintf (qstr::grenade_s_first_bounces_at_v, self->classname.bits (), self->origin, xSpeed));
 	}
 	// };
 }
@@ -939,7 +1008,7 @@ void VR_Grenade_Touch ()
 		return;
 	}
 	// dprint(sprintf("grenade: %s hits %s at %v\n", self.classname, other.classname, self.origin));
-	bi::dprint (bi::sprintf (QSTRS(54645, "grenade: %s hits %s at %v\n"), E(G->self)->classname.bits (), E(G->other)->classname.bits (), E(G->self)->origin));
+	bi::dprint (bi::sprintf (qstr::grenade_s_hits_s_at_v, E(G->self)->classname.bits (), E(G->other)->classname.bits (), E(G->self)->origin));
 	// float fuse = self.vr_gren_fuse;
 	fuse = E(G->self)->vr_gren_fuse;
 	// float oldFlags = self.flags;
@@ -997,7 +1066,7 @@ void VR_Grenade_Caught (Ent self)
 	if (!t0)
 	{
 		// dprint(sprintf("grenade: an unarmed hand grenade in hand %g\n", hand));
-		bi::dprint (bi::sprintf (QSTRS(54646, "grenade: an unarmed hand grenade in hand %g\n"), hand));
+		bi::dprint (bi::sprintf (qstr::grenade_an_unarmed_hand_grenade_in, hand));
 		// return; // (no fuse to set: its pin, VR_HandGrenade_Arm)
 		return;
 	}
@@ -1006,7 +1075,7 @@ void VR_Grenade_Caught (Ent self)
 	if (QF(t0) && self->vr_gren_free)
 	{
 		// dprint(sprintf("grenade: caught lit in hand %g, the fuse %.2f s -> restarted\n", hand, self.vr_gren_fuse - time));
-		bi::dprint (bi::sprintf (QSTRS(54647, "grenade: caught lit in hand %g, the fuse %.2f s -> restarted..."), hand, self->vr_gren_fuse - G->time));
+		bi::dprint (bi::sprintf (qstr::grenade_caught_lit_in_hand_g, hand, self->vr_gren_fuse - G->time));
 		// VR_Grenade_Relight(self);
 		qc::VR_Grenade_Relight(self);
 		// return;
@@ -1033,13 +1102,13 @@ void VR_Grenade_Caught (Ent self)
 		// self.vr_gren_set = TRUE;
 		self.set (&qfields::vr_gren_set, G->TRUE_);
 		// dprint(sprintf("grenade: caught in hand %g, the fuse %.2f s -> %.2f s\n", hand, left, self.vr_gren_fuse - time));
-		bi::dprint (bi::sprintf (QSTRS(54648, "grenade: caught in hand %g, the fuse %.2f s -> %.2f s\n"), hand, left, self->vr_gren_fuse - G->time));
+		bi::dprint (bi::sprintf (qstr::grenade_caught_in_hand_g_the, hand, left, self->vr_gren_fuse - G->time));
 		// else
 		// dprint(sprintf("grenade: caught again in hand %g, the fuse left at %.2f s\n", hand, left));
 	}
 	else
 	{
-		bi::dprint (bi::sprintf (QSTRS(54649, "grenade: caught again in hand %g, the fuse left at %.2f s\n"), hand, left));
+		bi::dprint (bi::sprintf (qstr::grenade_caught_again_in_hand_g, hand, left));
 		// VR_Grenade_Light(self, newFuse);
 	}
 	qc::VR_Grenade_Light(self, newFuse);
@@ -1111,7 +1180,7 @@ void VR_Grenade_Return (Ent g_, Str xHow)
 	}
 	g_.set (&qfields::vr_gren_returned, G->TRUE_);
 	// g.classname, xHow));
-	bi::dprint (bi::sprintf (QSTRS(54650, "grenade: %s %s: goes off as your launcher's (120 damage, 160..."), E(g_)->classname.bits (), xHow));
+	bi::dprint (bi::sprintf (qstr::grenade_s_s_goes_off_as, E(g_)->classname.bits (), xHow));
 	// };
 }
 
@@ -1213,7 +1282,7 @@ void VR_Grenade_Take (Ent p, float xHand, Ent g_, Str xHow)
 	const FnFrame frame (fnum::VR_Grenade_Take);
 	// vlen(g.velocity)));
 	F(OFS_RETURN) = qbi::vlen(E(g_)->velocity);
-	bi::dprint (bi::sprintf (QSTRS(54651, "grenade: %s caught in flight by hand %g (%s), at %.0f u/s\n"), E(g_)->classname.bits (), xHand, xHow, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::grenade_s_caught_in_flight_by, E(g_)->classname.bits (), xHand, xHow, F(OFS_RETURN)));
 	// g.vr_gren_trap = world;
 	g_.set (&qfields::vr_gren_trap, G->world);
 	// VR_Carry_Start(p, xHand, g);
@@ -1273,7 +1342,7 @@ float VR_Grenade_Trap (Ent self, float xHand, Ent g_)
 	// g.classname, xHand, vlen(g.velocity), palm * normalize(g.velocity * -1), window));
 	t0 = qbi::vlen(E(g_)->velocity);
 	t1 = qdot(palm, qbi::normalize(E(g_)->velocity * -1.0f));
-	bi::dprint (bi::sprintf (QSTRS(54652, "grenade: %s stopped by the open palm of hand %g at %.0f u/s ..."), E(g_)->classname.bits (), xHand, t0, t1, window));
+	bi::dprint (bi::sprintf (qstr::grenade_s_stopped_by_the_open, E(g_)->classname.bits (), xHand, t0, t1, window));
 	// g.vr_gren_trap = self;
 	g_.set (&qfields::vr_gren_trap, self);
 	// g.vr_gren_trap_hand = xHand;
@@ -1290,7 +1359,7 @@ float VR_Grenade_Trap (Ent self, float xHand, Ent g_)
 	// VR_Grenade_TrapHold(g);
 	qc::VR_Grenade_TrapHold(g_);
 	// sound(g, CHAN_VOICE, "weapons/bounce.wav", 0.35, ATTN_NORM); // (a soft slap into the palm)
-	qc::sound(g_, G->VR_ATT_DAGGER_, QSTRS(54643, "weapons/bounce.wav"), 0.349999994f, G->TRUE_);
+	qc::sound(g_, G->VR_ATT_DAGGER_, qstr::weapons_bounce_wav, 0.349999994f, G->TRUE_);
 	// VR_Haptic_GrenadeTrap(xHand);
 	qc::VR_Haptic_GrenadeTrap(xHand);
 	// return TRUE;
@@ -1329,7 +1398,7 @@ float VR_Grenade_TrapTick ()
 	if (t0 && t13)
 	{
 		// VR_Grenade_Take(p, h, self, sprintf("the palm's grip, %.2f s after it met it", time - self.vr_gren_trap_time));
-		bi::sprintf (QSTRS(54653, "the palm's grip, %.2f s after it met it"), G->time - self->vr_gren_trap_time);
+		bi::sprintf (qstr::the_palm_s_grip_2f_s, G->time - self->vr_gren_trap_time);
 		qc::VR_Grenade_Take(Ent (p), h, G->self, Str (QI(F(OFS_RETURN))));
 		// return FALSE;
 		return 0.0f;
@@ -1351,7 +1420,7 @@ float VR_Grenade_TrapTick ()
 	v4 = v3 * qc::VRMetersToUnits();
 	self.set (&qfields::velocity, v4);
 	// time - self.vr_gren_trap_time));
-	bi::dprint (bi::sprintf (QSTRS(54654, "grenade: %s drops from the open hand %g (no grip in %.2f s)\n"), self->classname.bits (), h, G->time - self->vr_gren_trap_time));
+	bi::dprint (bi::sprintf (qstr::grenade_s_drops_from_the_open, self->classname.bits (), h, G->time - self->vr_gren_trap_time));
 	// return FALSE;
 	return 0.0f;
 }
@@ -1486,7 +1555,7 @@ void VR_Grenade_CatchCheck (float xHand, Ent b)
 			if (d <= (reach + E(g_)->maxs.x))
 			{
 				// if(VR_Grenade_Meet(xHand, g, sprintf("the palm's reach, %.1f units off", d)))
-				bi::sprintf (QSTRS(54655, "the palm's reach, %.1f units off"), d);
+				bi::sprintf (qstr::the_palm_s_reach_1f_units, d);
 				t1 = qc::VR_Grenade_Meet(xHand, Ent (g_), Str (QI(F(OFS_RETURN)))) != 0.0f;
 				if (QI(t1))
 				{
@@ -1548,7 +1617,7 @@ float VR_Grenade_HandTouch (Ent xPlayer, float xHand)
 	if (QI(t0))
 	{
 		// VR_Grenade_Meet(xHand, g, "touched");
-		qc::VR_Grenade_Meet(xHand, Ent (g_), QSTRS(54656, "touched"));
+		qc::VR_Grenade_Meet(xHand, Ent (g_), qstr::touched);
 	}
 	// self = g;
 	G->self = Ent (g_);
@@ -1577,13 +1646,13 @@ void VR_Grenade_Released (Ent xBox, float xHand)
 		if (QI(t0))
 		{
 			// VR_HandGrenade_Arm(xBox, xHand, "the lever flies off as it leaves the hand");
-			qc::VR_HandGrenade_Arm(xBox, xHand, QSTRS(54657, "the lever flies off as it leaves the hand"));
+			qc::VR_HandGrenade_Arm(xBox, xHand, qstr::the_lever_flies_off_as_it);
 			// else
 			// dprint("grenade: a hand grenade let go of unarmed: a dud (take it again to arm it, or put it in the pouch)\n");
 		}
 		else
 		{
-			bi::dprint (QSTRS(54658, "grenade: a hand grenade let go of unarmed: a dud (take it ag..."));
+			bi::dprint (qstr::grenade_a_hand_grenade_let_go);
 			// xBox.owner = self;
 		}
 	}
@@ -1601,20 +1670,20 @@ void VR_Grenade_Released (Ent xBox, float xHand)
 		// dprint(sprintf("grenade: let go of at %v (%.0f u/s), %.2f s left\n", xBox.velocity, vlen(xBox.velocity),
 		F(OFS_RETURN) = qbi::vlen(E(xBox)->velocity);
 		// xBox.vr_gren_fuse - time));
-		bi::dprint (bi::sprintf (QSTRS(54659, "grenade: let go of at %v (%.0f u/s), %.2f s left\n"), E(xBox)->velocity, F(OFS_RETURN), E(xBox)->vr_gren_fuse - G->time));
+		bi::dprint (bi::sprintf (qstr::grenade_let_go_of_at_v, E(xBox)->velocity, F(OFS_RETURN), E(xBox)->vr_gren_fuse - G->time));
 		// else
 		// dprint(sprintf("grenade: let go of at %v (%.0f u/s), unarmed\n", xBox.velocity, vlen(xBox.velocity)));
 	}
 	else
 	{
 		F(OFS_RETURN) = qbi::vlen(E(xBox)->velocity);
-		bi::dprint (bi::sprintf (QSTRS(54660, "grenade: let go of at %v (%.0f u/s), unarmed\n"), E(xBox)->velocity, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (qstr::grenade_let_go_of_at_v_2, E(xBox)->velocity, F(OFS_RETURN)));
 		// if(vlen(xBox.velocity) >= VR_GREN_FLYING)
 	}
 	if (qbi::vlen(E(xBox)->velocity) >= G->MIN_CHARMER_DISTANCE_)
 	{
 		// VR_Grenade_Return(xBox, "thrown back"); // (thrown; dropped, it keeps its thrower's blast)
-		qc::VR_Grenade_Return(xBox, QSTRS(54661, "thrown back"));
+		qc::VR_Grenade_Return(xBox, qstr::thrown_back);
 	}
 	// if(xBox.vr_hgren_prox && xBox.vr_hgren_armed)
 	t0 = E(xBox)->vr_hgren_prox;
@@ -1665,7 +1734,7 @@ void VR_Grenade_Cue (float xHeld)
 	// self.vr_gren_ticknext = time + gap;
 	game::self ().set (&qfields::vr_gren_ticknext, G->time + gap);
 	// sound(self, CHAN_AUTO, "vr/grenade_tick.wav", 0.8, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTRS(54663, "vr/grenade_tick.wav"), 0.800000012f, G->TRUE_);
+	qc::sound(G->self, G->cVR_OffHand, qstr::vr_grenade_tick_wav, 0.800000012f, G->TRUE_);
 	// if(xHeld && self.carry_player.ishuman)
 	t0 = xHeld != 0.0f;
 	if (QI(t0))
@@ -1805,7 +1874,7 @@ void VR_Grenade_Think ()
 		t0 = QI(QF(t0) && t2);
 		if (t0)
 		{
-			t2 = QCPP_SNE(bi::substring (E(G->self)->model, 0.0f, 15.0f).id (), QSTR(54664, "progs/vr_round_"));
+			t2 = QCPP_SNE(bi::substring (E(G->self)->model, 0.0f, 15.0f).id (), qstr::progs_vr_round);
 		}
 		if (QF(t0) && t2)
 		{
@@ -2023,17 +2092,17 @@ void VR_HandGrenade_GoLive (Ent g_)
 	// g.classname = g.vr_hgren_prox ? "proximity_grenade" : (g.vr_hgren_multi ? "MultiGrenade" : "grenade");
 	if (E(g_)->vr_hgren_prox != 0.0f)
 	{
-		ternary = QSTR(54665, "proximity_grenade");
+		ternary = qstr::proximity_grenade.id ();
 	}
 	else
 	{
 		if (E(g_)->vr_hgren_multi != 0.0f)
 		{
-			ternary_77501 = QSTR(54666, "MultiGrenade");
+			ternary_77501 = qstr::multigrenade.id ();
 		}
 		else
 		{
-			ternary_77501 = QSTR(53559, "grenade");
+			ternary_77501 = qstr::grenade.id ();
 		}
 		ternary = ternary_77501;
 	}
@@ -2065,7 +2134,7 @@ void VR_HandGrenade_Arm (Ent g_, float xHand, Str xHow)
 	if (t0)
 	{
 		// sound(g, CHAN_AUTO, "vr/grenade_pin.wav", 1, ATTN_NORM);
-		qc::sound(g_, G->cVR_OffHand, QSTRS(54639, "vr/grenade_pin.wav"), 1.0f, G->TRUE_);
+		qc::sound(g_, G->cVR_OffHand, qstr::vr_grenade_pin_wav, 1.0f, G->TRUE_);
 	}
 	// particle2(g.origin + '0 0 2', '0 0 90', QVR_PARTICLE_PRESET_SPARKS, 6);
 	bi::particle2 (E(g_)->origin + glm::vec3(0.0f, 0.0f, 2.0f), glm::vec3(0.0f, 0.0f, 90.0f), G->AID_LAVA_NAILS_, 6.0f);
@@ -2081,7 +2150,7 @@ void VR_HandGrenade_Arm (Ent g_, float xHand, Str xHow)
 		// g.vr_gren_fuse = 0; // (no fuse: VR_Grenade_Think)
 		g_.set (&qfields::vr_gren_fuse, 0.0f);
 		// dprint(sprintf("grenade: proximity grenade armed (%s): a mine once let go of\n", xHow));
-		bi::dprint (bi::sprintf (QSTRS(54670, "grenade: proximity grenade armed (%s): a mine once let go of..."), xHow));
+		bi::dprint (bi::sprintf (qstr::grenade_proximity_grenade_armed_s_a, xHow));
 		// return;
 		return;
 	}
@@ -2094,7 +2163,7 @@ void VR_HandGrenade_Arm (Ent g_, float xHand, Str xHow)
 	// VR_Grenade_Light(g, TRUE);
 	qc::VR_Grenade_Light(g_, G->TRUE_);
 	// dprint(sprintf("grenade: hand grenade armed (%s): goes off in %.2f s\n", xHow, fuse));
-	bi::dprint (bi::sprintf (QSTRS(54671, "grenade: hand grenade armed (%s): goes off in %.2f s\n"), xHow, fuse));
+	bi::dprint (bi::sprintf (qstr::grenade_hand_grenade_armed_s_goes, xHow, fuse));
 	// };
 }
 
@@ -2223,7 +2292,7 @@ void VR_HandGrenade_Mine (Ent g_, Ent p)
 	// g.carry_use = SUB_Null;
 	g_.set (&qfields::carry_use, G->SUB_Null);
 	// g.classname = "proximity_grenade";
-	g_.set (&qfields::classname, QSTRS(54665, "proximity_grenade"));
+	g_.set (&qfields::classname, qstr::proximity_grenade);
 	// g.movetype = MOVETYPE_TOSS;
 	g_.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// g.solid = SOLID_BBOX;
@@ -2259,7 +2328,7 @@ void VR_HandGrenade_Mine (Ent g_, Ent p)
 	G->NumProximityGrenades = G->NumProximityGrenades + 1.0f;
 	// dprint(sprintf("grenade: the proximity grenade let go of armed at %v (%.0f u/s): a mine\n", g.origin, vlen(g.velocity)));
 	F(OFS_RETURN) = qbi::vlen(E(g_)->velocity);
-	bi::dprint (bi::sprintf (QSTRS(54675, "grenade: the proximity grenade let go of armed at %v (%.0f u..."), E(g_)->origin, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::grenade_the_proximity_grenade_let_go, E(g_)->origin, F(OFS_RETURN)));
 	// };
 }
 
@@ -2312,7 +2381,7 @@ void VR_HandGrenade_Take (float xHand)
 				// VR_HandGrenade_Haptic(self, xHand, 0.12, 30, 0.8);
 				qc::VR_HandGrenade_Haptic(G->self, xHand, 0.119999997f, 30.0f, 0.800000012f);
 				// dprint("grenade: the pouch has no multi-grenade (no multi-rockets)\n");
-				bi::dprint (QSTRS(54676, "grenade: the pouch has no multi-grenade (no multi-rockets)\n"));
+				bi::dprint (qstr::grenade_the_pouch_has_no_multi);
 				// return;
 				return;
 			}
@@ -2379,12 +2448,12 @@ void VR_HandGrenade_Take (float xHand)
 		// dprint(wantsMulti ? "grenade: the pouch is empty (no multi-rockets, no rockets)\n" :
 		if (wantsMulti != 0.0f)
 		{
-			ternary = QSTR(54677, "grenade: the pouch is empty (no multi-rockets, no rockets)\n");
+			ternary = qstr::grenade_the_pouch_is_empty_no.id ();
 			// "grenade: the pouch is empty (no rockets)\n");
 		}
 		else
 		{
-			ternary = QSTR(54678, "grenade: the pouch is empty (no rockets)\n");
+			ternary = qstr::grenade_the_pouch_is_empty_no_2.id ();
 		}
 		bi::dprint (Str (ternary));
 		// return;
@@ -2394,7 +2463,7 @@ void VR_HandGrenade_Take (float xHand)
 	if ((wantsMulti && (aid != G->QVR_HS_RIGHT_HIP_HOLSTER_)) && (front != 9.0f))
 	{
 		// dprint("grenade: no multi-rockets: a grenade instead\n");
-		bi::dprint (QSTRS(54679, "grenade: no multi-rockets: a grenade instead\n"));
+		bi::dprint (qstr::grenade_no_multi_rockets_a_grenade);
 	}
 	// entity p = self;
 	p = G->self.ofs ();
@@ -2416,24 +2485,24 @@ void VR_HandGrenade_Take (float xHand)
 	// g.carry_offset = carrypouch(g, VRGetEntHandRot(p, xHand), g.carry_offset);
 	Ent (g_).set (&qfields::carry_offset, bi::carrypouch (Ent (g_), (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)), E(g_)->carry_offset));
 	// sound(p, VRGetHandChannel(xHand), "vr/grenade_pouch.wav", 0.9, ATTN_NORM);
-	qc::sound(Ent (p), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54680, "vr/grenade_pouch.wav"), 0.899999976f, G->TRUE_);
+	qc::sound(Ent (p), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), qstr::vr_grenade_pouch_wav, 0.899999976f, G->TRUE_);
 	// VR_HandGrenade_Haptic(p, xHand, 0.1, 90, 0.8);
 	qc::VR_HandGrenade_Haptic(Ent (p), xHand, 0.100000001f, 90.0f, 0.800000012f);
 	// dprint(sprintf("grenade: hand %s taken from the pouch by hand %g, %g %s left\n", g.vr_hgren_prox ? "proximity grenade" :
 	if (E(g_)->vr_hgren_prox != 0.0f)
 	{
-		ternary_77509 = QSTR(54682, "proximity grenade");
+		ternary_77509 = qstr::proximity_grenade_2.id ();
 		// (g.vr_hgren_multi ? "multi-grenade" : "grenade"), xHand, VR_HandGrenade_Ammo(p, g),
 	}
 	else
 	{
 		if (E(g_)->vr_hgren_multi != 0.0f)
 		{
-			ternary_77510 = QSTR(54683, "multi-grenade");
+			ternary_77510 = qstr::multi_grenade.id ();
 		}
 		else
 		{
-			ternary_77510 = QSTR(53559, "grenade");
+			ternary_77510 = qstr::grenade.id ();
 		}
 		ternary_77509 = ternary_77510;
 	}
@@ -2441,13 +2510,13 @@ void VR_HandGrenade_Take (float xHand)
 	t17 = qc::VR_HandGrenade_Ammo(Ent (p), Ent (g_));
 	if (E(g_)->vr_hgren_multi != 0.0f)
 	{
-		ternary_77511 = QSTR(54684, "multi-rockets");
+		ternary_77511 = qstr::multi_rockets.id ();
 	}
 	else
 	{
-		ternary_77511 = QSTR(54058, "rockets");
+		ternary_77511 = qstr::rockets.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(54681, "grenade: hand %s taken from the pouch by hand %g, %g %s left..."), ternary_77509, xHand, t17, ternary_77511));
+	bi::dprint (bi::sprintf (qstr::grenade_hand_s_taken_from_the, ternary_77509, xHand, t17, ternary_77511));
 	// };
 }
 
@@ -2472,12 +2541,12 @@ float VR_HandGrenade_LetGo (float xHand, Ent g_)
 		// VR_HandGrenade_Haptic(self, xHand, 0.12, 30, 0.8);
 		qc::VR_HandGrenade_Haptic(G->self, xHand, 0.119999997f, 30.0f, 0.800000012f);
 		// dprint("grenade: the pouch is full: the grenade drops\n");
-		bi::dprint (QSTRS(54685, "grenade: the pouch is full: the grenade drops\n"));
+		bi::dprint (qstr::grenade_the_pouch_is_full_the);
 		// return FALSE;
 		return 0.0f;
 	}
 	// VR_Hand_Release(self, xHand, "grenade");
-	qc::VR_Hand_Release(G->self, xHand, QSTRS(53559, "grenade"));
+	qc::VR_Hand_Release(G->self, xHand, qstr::grenade);
 	// g.carry_player = world;
 	g_.set (&qfields::carry_player, G->world);
 	// VR_HandGrenade_AmmoBack(self, g);
@@ -2485,7 +2554,7 @@ float VR_HandGrenade_LetGo (float xHand, Ent g_)
 	// VR_HandGrenade_AmmoChanged(self);
 	qc::VR_HandGrenade_AmmoChanged(G->self);
 	// sound(self, VRGetHandChannel(xHand), "vr/grenade_pouch.wav", 0.6, ATTN_NORM);
-	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54680, "vr/grenade_pouch.wav"), 0.600000024f, G->TRUE_);
+	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), qstr::vr_grenade_pouch_wav, 0.600000024f, G->TRUE_);
 	// VR_HandGrenade_Haptic(self, xHand, 0.08, 90, 0.6);
 	qc::VR_HandGrenade_Haptic(G->self, xHand, 0.0799999982f, 90.0f, 0.600000024f);
 	// VR_CollectFx_Note(g);
@@ -2495,23 +2564,23 @@ float VR_HandGrenade_LetGo (float xHand, Ent g_)
 	// dprint(sprintf("grenade: hand %s put back in the pouch by hand %g, %g %s\n", g.vr_hgren_multi ? "multi-grenade" :
 	if (E(g_)->vr_hgren_multi != 0.0f)
 	{
-		ternary = QSTR(54683, "multi-grenade");
+		ternary = qstr::multi_grenade.id ();
 		// "grenade", xHand, VR_HandGrenade_Ammo(self, g), g.vr_hgren_multi ? "multi-rockets" : "rockets"));
 	}
 	else
 	{
-		ternary = QSTR(53559, "grenade");
+		ternary = qstr::grenade.id ();
 	}
 	t4 = qc::VR_HandGrenade_Ammo(G->self, g_);
 	if (E(g_)->vr_hgren_multi != 0.0f)
 	{
-		ternary_77502 = QSTR(54684, "multi-rockets");
+		ternary_77502 = qstr::multi_rockets.id ();
 	}
 	else
 	{
-		ternary_77502 = QSTR(54058, "rockets");
+		ternary_77502 = qstr::rockets.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(54686, "grenade: hand %s put back in the pouch by hand %g, %g %s\n"), ternary, xHand, t4, ternary_77502));
+	bi::dprint (bi::sprintf (qstr::grenade_hand_s_put_back_in, ternary, xHand, t4, ternary_77502));
 	// remove(g);
 	bi::remove (g_);
 	// return TRUE;
@@ -2549,7 +2618,7 @@ float VR_HandGrenade_Trigger (float xHand, Ent g_, float xPressed)
 	if ((t0 && t1) && !qc::VR_FlatPlay(G->self))
 	{
 		// VR_HandGrenade_Arm(g, xHand, "the pin pulled");
-		qc::VR_HandGrenade_Arm(g_, xHand, QSTRS(54687, "the pin pulled"));
+		qc::VR_HandGrenade_Arm(g_, xHand, qstr::the_pin_pulled);
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -2593,13 +2662,13 @@ void VR_HandGrenade_LevelEnd (Ent self)
 			// VR_HandGrenade_AmmoBack(self, g);
 			qc::VR_HandGrenade_AmmoBack(self, Ent (g_));
 			// VR_Hand_Release(self, hand, "grenade");
-			qc::VR_Hand_Release(self, hand, QSTRS(53559, "grenade"));
+			qc::VR_Hand_Release(self, hand, qstr::grenade);
 			// g.carry_player = world;
 			Ent (g_).set (&qfields::carry_player, G->world);
 			// remove(g);
 			bi::remove (Ent (g_));
 			// dprint("grenade: an unarmed hand grenade back in the pouch at the level's end\n");
-			bi::dprint (QSTRS(54688, "grenade: an unarmed hand grenade back in the pouch at the le..."));
+			bi::dprint (qstr::grenade_an_unarmed_hand_grenade_back);
 		}
 		// }
 		h = h + 1.0f;
@@ -2979,18 +3048,18 @@ void VR_Lob_Aim (Ent self, Ent xMissile, glm::vec3 xFrom)
 	// flat_z = 0;
 	flat.z = 0.0f;
 	// string how = "the lower arc";
-	how = QSTR(54691, "the lower arc");
+	how = qstr::the_lower_arc.id ();
 	// if(vr_lob_how == 1)
 	if (G->vr_lob_how == 1.0f)
 	{
 		// how = "the higher arc (a wall in the way)";
-		how = QSTR(54692, "the higher arc (a wall in the way)");
+		how = qstr::the_higher_arc_a_wall_in.id ();
 		// else if(vr_lob_how == 2)
 	}
 	else if (G->vr_lob_how == 2.0f)
 	{
 		// how = "out of reach: the furthest";
-		how = QSTR(54693, "out of reach: the furthest");
+		how = qstr::out_of_reach_the_furthest.id ();
 	}
 	// vlen(flat), at_z - xFrom_z, how, atan2(vel_z, vlen(vel - '0 0 1' * vel_z)) * 57.29578, vr_lob_time));
 	F(OFS_RETURN) = qbi::vlen(flat);
@@ -2998,9 +3067,9 @@ void VR_Lob_Aim (Ent self, Ent xMissile, glm::vec3 xFrom)
 	t1 = F(OFS_RETURN);
 	F(OFS_RETURN) = qbi::vlen(vel - (glm::vec3(0.0f, 0.0f, 1.0f) * vel.z));
 	t6 = bi::atan2 (vel.z, F(OFS_RETURN)) * 57.2957802f;
-	bi::dprint (bi::sprintf (QSTRS(54694, "lob: %s at %s, %.0f across, %.0f up: %s, %.1f deg, %.2f s;"), self->classname.bits (), E(e)->classname.bits (), t1, t0, how, t6, G->vr_lob_time));
+	bi::dprint (bi::sprintf (qstr::lob_s_at_s_0f_across, self->classname.bits (), E(e)->classname.bits (), t1, t0, how, t6, G->vr_lob_time));
 	// dprint(sprintf(" %.0f u/s %v (Quake's %v)\n", vr_lob_speed, vel, quake));
-	bi::dprint (bi::sprintf (QSTRS(54695, " %.0f u/s %v (Quake's %v)\n"), G->vr_lob_speed, vel, quake));
+	bi::dprint (bi::sprintf (qstr::n0f_u_s_v_quake_s, G->vr_lob_speed, vel, quake));
 	// };
 }
 } // namespace qc

@@ -29,6 +29,21 @@ constexpr int cu_FireBullets = 22098;
 constexpr int cu_W_FireShotgun = 22099;
 constexpr int cu_W_FireSuperShotgun = 22100;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bullet_hit {75802}; // "bullet hit "
+constexpr game::StrImm bullet_is_over_nl_nl {75806}; // "bullet is over\n\n"
+constexpr game::StrImm bullet_pen_limit_exceeded_nl {75805}; // "bullet pen limit exceeded\n"
+constexpr game::StrImm bullet_reached_world_nl {75804}; // "bullet reached world\n"
+constexpr game::StrImm bullets_nl_nl {75800}; // " bullets *\n\n"
+constexpr game::StrImm continuing_thru_nl {75803}; // ", continuing thru\n"
+constexpr game::StrImm firing {75799}; // "*** firing "
+constexpr game::StrImm firing_a_bullet_nl {75801}; // "* firing a bullet *\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm weapons_guncock_wav {56970}; // "weapons/guncock.wav"
+constexpr game::StrImm weapons_shotgn2_wav {56974}; // "weapons/shotgn2.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -121,7 +136,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 	// if (cu_trace_debug) cu_dprint3("*** firing ", ftos(cu_shotcount), " bullets *\n\n");
 	if (G->cu_trace_debug != 0.0f)
 	{
-		qc::cu_dprint3(QSTRS(75799, "*** firing "), game::Str (QI(bi::ftos (cu_shotcount).bits ())), QSTRS(75800, " bullets *\n\n"));
+		qc::cu_dprint3(qstr::firing, game::Str (QI(bi::ftos (cu_shotcount).bits ())), qstr::bullets_nl_nl);
 	}
 	// for (cu_s = 0; cu_s < cu_shotcount; cu_s++)
 	cu_s = 0.0f;
@@ -138,7 +153,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 		// if (cu_trace_debug) dprint("* firing a bullet *\n");
 		if (G->cu_trace_debug != 0.0f)
 		{
-			bi::dprint (QSTRS(75801, "* firing a bullet *\n"));
+			bi::dprint (qstr::firing_a_bullet_nl);
 		}
 		// cu_lim = 0;
 		cu_lim = 0.0f;
@@ -166,7 +181,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 				t3 = t2 != 0.0f;
 				if (!QI(t3))
 				{
-					t3 = QCPP_SEQ(E(G->trace_ent)->classname, QSTR(53483, "player"));
+					t3 = QCPP_SEQ(E(G->trace_ent)->classname, qstr::player);
 				}
 				t2 = t2 || t3;
 			}
@@ -188,7 +203,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 				// if (cu_trace_debug) cu_dprint3("bullet hit ", cu_ig.classname, ", continuing thru\n");
 				if (G->cu_trace_debug != 0.0f)
 				{
-					qc::cu_dprint3(QSTRS(75802, "bullet hit "), E(cu_ig)->classname, QSTRS(75803, ", continuing thru\n"));
+					qc::cu_dprint3(qstr::bullet_hit, E(cu_ig)->classname, qstr::continuing_thru_nl);
 				}
 				// else
 				// if (cu_trace_debug) dprint("bullet reached world\n");
@@ -197,7 +212,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 			{
 				if (G->cu_trace_debug != 0.0f)
 				{
-					bi::dprint (QSTRS(75804, "bullet reached world\n"));
+					bi::dprint (qstr::bullet_reached_world_nl);
 				}
 				// cu_ig = world;
 				cu_ig = G->world.ofs ();
@@ -206,7 +221,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 			if (cu_lim > 8.0f)
 			{
 				// dprint("bullet pen limit exceeded\n");
-				bi::dprint (QSTRS(75805, "bullet pen limit exceeded\n"));
+				bi::dprint (qstr::bullet_pen_limit_exceeded_nl);
 				// break;
 				break;
 			}
@@ -222,7 +237,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 		// if (cu_trace_debug) dprint("bullet is over\n\n");
 		if (G->cu_trace_debug != 0.0f)
 		{
-			bi::dprint (QSTRS(75806, "bullet is over\n\n"));
+			bi::dprint (qstr::bullet_is_over_nl_nl);
 		}
 		// }
 		cu_s = cu_s + 1.0f;
@@ -238,7 +253,7 @@ void cu_W_FireShotgun ()
 	int t0;
 	glm::vec3 cu_dir;
 	// sound (self, cu_CHAN_WEAPON, "weapons/guncock.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(56970, "weapons/guncock.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::weapons_guncock_wav, 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 793590, -2.0f);
 	// makevectors(self.v_angle);
@@ -280,7 +295,7 @@ void cu_W_FireSuperShotgun ()
 		return;
 	}
 	// sound (self ,cu_CHAN_WEAPON, "weapons/shotgn2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(56974, "weapons/shotgn2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::weapons_shotgn2_wav, 1.0f, G->TRUE_);
 	// self.punchangle_x = -4;
 	QSETF(G->self, fld::punchangle_x, 793630, -4.0f);
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 2;

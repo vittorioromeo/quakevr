@@ -144,6 +144,83 @@ constexpr int ad_trigger_touchsound = 10925;
 constexpr int ad_trigger_void_touch = 10926;
 constexpr int ad_trigger_void = 10927;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ambience_hum1_wav {56864}; // "ambience/hum1.wav"
+constexpr game::StrImm ambience_liquid_drain_wav {68335}; // "ambience/liquid_drain.wav"
+constexpr game::StrImm ambience_windfly_wav {56865}; // "ambience/windfly.wav"
+constexpr game::StrImm cannot_find_target_nl {68292}; // "............... Cannot find target\n"
+constexpr game::StrImm cl_upspeed {68299}; // "cl_upspeed"
+constexpr game::StrImm dest {68291}; // ") Dest ("
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm entity {68323}; // "Entity ("
+constexpr game::StrImm exited_the_level_nl {56531}; // " exited the level\n"
+constexpr game::StrImm first_fog_blend_requires_worldspawn {68328}; // "..... First fog blend requires worldspawn setup\n"
+constexpr game::StrImm first_fog_blend_requires_worldspawn_2 {68331}; // "........ First fog blend requires worldspawn setup\n"
+constexpr game::StrImm fog_drgb {68329}; // "[FOG] DRGB ("
+constexpr game::StrImm grav_old {68324}; // ") Grav Old ("
+constexpr game::StrImm high_player_fall_speed_must_be {68320}; // "....... HIGH Player Fall Speed must be negative\n"
+constexpr game::StrImm low_player_fall_speed_must_be {68319}; // "....... LOW Player Fall Speed must be negative\n"
+constexpr game::StrImm maps_ad_tears_bsp {68297}; // "maps/ad_tears.bsp"
+constexpr game::StrImm misc_bubble {68288}; // "misc_bubble"
+constexpr game::StrImm misc_outwater_wav {56564}; // "misc/outwater.wav"
+constexpr game::StrImm missing_density_colour_on_worldspawn_nl {68327}; // "..... Missing density + colour on worldspawn!\n"
+constexpr game::StrImm missing_density_on_worldspawn_nl {68330}; // "........ Missing density on worldspawn!\n"
+constexpr game::StrImm missing_target_nl {68294}; // "............... Missing target\n"
+constexpr game::StrImm monster_drole {57104}; // "monster_drole"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm new_ {68290}; // ") New ("
+constexpr game::StrImm new__2 {68325}; // ") = New ("
+constexpr game::StrImm nl {62831}; // ")\n"
+constexpr game::StrImm nl_nl_nl_nl_nl {68322}; // "\n\n\n\n\n"
+constexpr game::StrImm no_client_for_centerprint {68326}; // ".......... No client for centerprint!"
+constexpr game::StrImm no_runes_setup_nl {68298}; // "........... No runes setup!\n"
+constexpr game::StrImm noexit {51095}; // "noexit"
+constexpr game::StrImm org {68289}; // "Org ("
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_fall_speed_high_must_be {68321}; // "....... Player Fall Speed HIGH must be less than LOW\n"
+constexpr game::StrImm player_inh2o_wav {56566}; // "player/inh2o.wav"
+constexpr game::StrImm player_inlava_wav {56565}; // "player/inlava.wav"
+constexpr game::StrImm player_ladmetal1_wav {68300}; // "player/ladmetal1.wav"
+constexpr game::StrImm player_ladmetal2_wav {68301}; // "player/ladmetal2.wav"
+constexpr game::StrImm player_ladmetal3_wav {68302}; // "player/ladmetal3.wav"
+constexpr game::StrImm player_ladmetal4_wav {68303}; // "player/ladmetal4.wav"
+constexpr game::StrImm player_ladrope1_wav {68308}; // "player/ladrope1.wav"
+constexpr game::StrImm player_ladrope2_wav {68309}; // "player/ladrope2.wav"
+constexpr game::StrImm player_ladrope3_wav {68310}; // "player/ladrope3.wav"
+constexpr game::StrImm player_ladrope4_wav {68311}; // "player/ladrope4.wav"
+constexpr game::StrImm player_ladwood1_wav {68304}; // "player/ladwood1.wav"
+constexpr game::StrImm player_ladwood2_wav {68305}; // "player/ladwood2.wav"
+constexpr game::StrImm player_ladwood3_wav {68306}; // "player/ladwood3.wav"
+constexpr game::StrImm player_ladwood4_wav {68307}; // "player/ladwood4.wav"
+constexpr game::StrImm player_slimbrn2_wav {56567}; // "player/slimbrn2.wav"
+constexpr game::StrImm progs_s_bubble_blue1_spr {67469}; // "progs/s_bubble_blue1.spr"
+constexpr game::StrImm progs_s_bubble_blue2_spr {68286}; // "progs/s_bubble_blue2.spr"
+constexpr game::StrImm progs_s_bubble_brnd1_spr {68276}; // "progs/s_bubble_brnd1.spr"
+constexpr game::StrImm progs_s_bubble_brnd2_spr {68278}; // "progs/s_bubble_brnd2.spr"
+constexpr game::StrImm progs_s_bubble_brnl1_spr {68280}; // "progs/s_bubble_brnl1.spr"
+constexpr game::StrImm progs_s_bubble_brnl2_spr {68283}; // "progs/s_bubble_brnl2.spr"
+constexpr game::StrImm progs_s_bubble_grey_spr {68275}; // "progs/s_bubble_grey.spr"
+constexpr game::StrImm progs_s_bubble_grn1_spr {68277}; // "progs/s_bubble_grn1.spr"
+constexpr game::StrImm progs_s_bubble_grn2_spr {68284}; // "progs/s_bubble_grn2.spr"
+constexpr game::StrImm progs_s_bubble_pinkyel_spr {68279}; // "progs/s_bubble_pinkyel.spr"
+constexpr game::StrImm progs_s_bubble_purp1_spr {68281}; // "progs/s_bubble_purp1.spr"
+constexpr game::StrImm progs_s_bubble_purp2_spr {68282}; // "progs/s_bubble_purp2.spr"
+constexpr game::StrImm progs_s_bubble_red1_spr {67470}; // "progs/s_bubble_red1.spr"
+constexpr game::StrImm progs_s_bubble_red2_spr {68287}; // "progs/s_bubble_red2.spr"
+constexpr game::StrImm progs_s_bubble_yellow_spr {68285}; // "progs/s_bubble_yellow.spr"
+constexpr game::StrImm resetting_client_inventory_nl {68296}; // "........... Resetting client inventory!\n"
+constexpr game::StrImm rp_lp {67234}; // ")("
+constexpr game::StrImm skyfog_density {68332}; // "[SKYFOG] Density ("
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm start {54065}; // "start"
+constexpr game::StrImm sv_gravity {51111}; // "sv_gravity"
+constexpr game::StrImm the_healing_pool_has_expired {68334}; // "The Healing Pool has expired!"
+constexpr game::StrImm wrong_entity {68293}; // "............... Wrong Entity ("
+constexpr game::StrImm you_feel_the_effects_of_the {68333}; // "You feel the effects of the healing pool"
+constexpr game::StrImm you_found_a_secret_area {56848}; // "You found a secret area!"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -251,63 +328,63 @@ void ad_trigger_setup_bubbles (Ent self)
 	switch (qcpp_case(self->style))
 	{
 	case 1:
-		self.set (&qfields::mdl, QSTRS(68275, "progs/s_bubble_grey.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_grey_spr);
 		// else if (self.style == 2) self.mdl = "progs/s_bubble_brnd1.spr";
 		break;
 	case 2:
-		self.set (&qfields::mdl, QSTRS(68276, "progs/s_bubble_brnd1.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_brnd1_spr);
 		// else if (self.style == 4) self.mdl = "progs/s_bubble_grn1.spr";
 		break;
 	case 4:
-		self.set (&qfields::mdl, QSTRS(68277, "progs/s_bubble_grn1.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_grn1_spr);
 		// else if (self.style == 5) self.mdl = "progs/s_bubble_red1.spr";
 		break;
 	case 5:
-		self.set (&qfields::mdl, QSTRS(67470, "progs/s_bubble_red1.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_red1_spr);
 		// else if (self.style == 6) self.mdl = "progs/s_bubble_brnd2.spr";
 		break;
 	case 6:
-		self.set (&qfields::mdl, QSTRS(68278, "progs/s_bubble_brnd2.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_brnd2_spr);
 		// else if (self.style == 7) self.mdl = "progs/s_bubble_pinkyel.spr";
 		break;
 	case 7:
-		self.set (&qfields::mdl, QSTRS(68279, "progs/s_bubble_pinkyel.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_pinkyel_spr);
 		// else if (self.style == 8) self.mdl = "progs/s_bubble_brnl1.spr";
 		break;
 	case 8:
-		self.set (&qfields::mdl, QSTRS(68280, "progs/s_bubble_brnl1.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_brnl1_spr);
 		// else if (self.style == 9) self.mdl = "progs/s_bubble_purp1.spr";
 		break;
 	case 9:
-		self.set (&qfields::mdl, QSTRS(68281, "progs/s_bubble_purp1.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_purp1_spr);
 		// else if (self.style == 10) self.mdl = "progs/s_bubble_purp2.spr";
 		break;
 	case 10:
-		self.set (&qfields::mdl, QSTRS(68282, "progs/s_bubble_purp2.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_purp2_spr);
 		// else if (self.style == 11) self.mdl = "progs/s_bubble_brnl2.spr";
 		break;
 	case 11:
-		self.set (&qfields::mdl, QSTRS(68283, "progs/s_bubble_brnl2.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_brnl2_spr);
 		// else if (self.style == 12) self.mdl = "progs/s_bubble_grn2.spr";
 		break;
 	case 12:
-		self.set (&qfields::mdl, QSTRS(68284, "progs/s_bubble_grn2.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_grn2_spr);
 		// else if (self.style == 13) self.mdl = "progs/s_bubble_yellow.spr";
 		break;
 	case 13:
-		self.set (&qfields::mdl, QSTRS(68285, "progs/s_bubble_yellow.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_yellow_spr);
 		// else if (self.style == 14) self.mdl = "progs/s_bubble_blue2.spr";
 		break;
 	case 14:
-		self.set (&qfields::mdl, QSTRS(68286, "progs/s_bubble_blue2.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_blue2_spr);
 		// else if (self.style == 15) self.mdl = "progs/s_bubble_red2.spr";
 		break;
 	case 15:
-		self.set (&qfields::mdl, QSTRS(68287, "progs/s_bubble_red2.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_red2_spr);
 		// else self.mdl = "progs/s_bubble_blue1.spr";
 		break;
 	default:
-		self.set (&qfields::mdl, QSTRS(67469, "progs/s_bubble_blue1.spr"));
+		self.set (&qfields::mdl, qstr::progs_s_bubble_blue1_spr);
 		// precache_model(self.mdl);
 		break;
 	}
@@ -459,7 +536,7 @@ void ad_trigger_spawn_bubbles (Ent self)
 		// ad_bubble.owner = self;
 		Ent (ad_bubble).set (&qfields::owner, self);
 		// ad_bubble.classname = "misc_bubble";
-		Ent (ad_bubble).set (&qfields::classname, QSTRS(68288, "misc_bubble"));
+		Ent (ad_bubble).set (&qfields::classname, qstr::misc_bubble);
 		// ad_bubble.ad_classtype = ad_CT_BUBBLE;
 		Ent (ad_bubble).set (&qfields::ad_classtype, G->ad_CT_BUBBLE);
 		// ad_bubble.ad_classgroup = ad_CG_TEMPENT;
@@ -649,12 +726,12 @@ void ad_trigger_secret ()
 	// if (!self.message) self.message = "You found a secret area!";
 	if (QCPP_SNOT(E(G->self)->message))
 	{
-		game::self ().set (&qfields::message, QSTRS(56848, "You found a secret area!"));
+		game::self ().set (&qfields::message, qstr::you_found_a_secret_area);
 	}
 	// if (self.spawnflags & ad_TRIG_SECRETNOMSG) self.message = "";
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
-		game::self ().set (&qfields::message, QSTRS(53425, ""));
+		game::self ().set (&qfields::message, qstr::empty);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_TRIG_MONSTERS);
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_);
@@ -921,14 +998,14 @@ void ad_trigger_teleport_touch ()
 		}
 		// if (self.goalentity.target != "") {
 	}
-	if (QI(QCPP_SNE(E(E(G->self)->goalentity)->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(E(G->self)->goalentity)->target, qstr::empty)))
 	{
 		// ad_trigger_strs(self.goalentity.target, other); // Fire all targets
 		qc::ad_trigger_strs(Str (QI(E(E(G->self)->goalentity)->target.bits ())), G->other);
 		// if (self.ad_wait2 < 0) self.goalentity.target = "";// only work once
 		if (E(G->self)->ad_wait2 < 0.0f)
 		{
-			Ent (E(G->self)->goalentity).set (&qfields::target, QSTRS(53425, ""));
+			Ent (E(G->self)->goalentity).set (&qfields::target, qstr::empty);
 		}
 		// ad_SUB_UseTargets ();
 	}
@@ -1159,16 +1236,10 @@ void ad_trigger_teleport_touch ()
 		if (E(G->self)->ad_debuglvl > 2.0f)
 		{
 			// dprint("Org ("); dprint(vtos(self.ad_dest0));
-			bi::dprint (QSTRS(68289, "Org ("));
-			bi::dprint (bi::vtos (E(G->self)->ad_dest0));
 			// dprint(") New ("); dprint(vtos(other.angles));
-			bi::dprint (QSTRS(68290, ") New ("));
-			bi::dprint (bi::vtos (E(G->other)->angles));
 			// dprint(") Dest ("); dprint(vtos(self.goalentity.mangle));
-			bi::dprint (QSTRS(68291, ") Dest ("));
-			bi::dprint (bi::vtos (E(E(G->self)->goalentity)->mangle));
 			// dprint(")\n");
-			bi::dprint (QSTRS(62831, ")\n"));
+			game::dprint (qstr::org, E(G->self)->ad_dest0, qstr::new_, E(G->other)->angles, qstr::dest, E(E(G->self)->goalentity)->mangle, qstr::nl);
 		}
 		// if (self.spawnflags & ad_TRIG_TELEPROJECTILE && !other.health) {
 	}
@@ -1252,7 +1323,7 @@ void ad_trigger_teleport_setup (Ent self)
 	if (!self->goalentity)
 	{
 		// dprint("\b[TRIG_TELEPORT]\b Cannot find target\n");
-		bi::dprint (QSTRS(68292, "............... Cannot find target\n"));
+		bi::dprint (qstr::cannot_find_target_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -1267,10 +1338,8 @@ void ad_trigger_teleport_setup (Ent self)
 		if (E(self->goalentity)->ad_classtype != G->ad_CT_MISCTELINSTANT)
 		{
 			// dprint("\b[TRIG_TELEPORT]\b Wrong Entity (");
-			bi::dprint (QSTRS(68293, "............... Wrong Entity ("));
 			// dprint(self.goalentity.classname); dprint(")\n");
-			bi::dprint (E(self->goalentity)->classname);
-			bi::dprint (QSTRS(62831, ")\n"));
+			game::dprint (qstr::wrong_entity, E(self->goalentity)->classname, qstr::nl);
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		}
@@ -1280,10 +1349,8 @@ void ad_trigger_teleport_setup (Ent self)
 	else if (E(self->goalentity)->ad_classtype != G->ad_CT_MISCTELEPORT)
 	{
 		// dprint("\b[TRIG_TELEPORT]\b Wrong Entity (");
-		bi::dprint (QSTRS(68293, "............... Wrong Entity ("));
 		// dprint(self.goalentity.classname); dprint(")\n");
-		bi::dprint (E(self->goalentity)->classname);
-		bi::dprint (QSTRS(62831, ")\n"));
+		game::dprint (qstr::wrong_entity, E(self->goalentity)->classname, qstr::nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 	}
@@ -1314,19 +1381,19 @@ void ad_trigger_teleport ()
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 	QSETV3(G->self, fld::oldorigin, 511530, QV(OFS_RETURN));
 	// if (self.noise == "") self.noise = "ambience/hum1.wav";
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->noise, qstr::empty))
 	{
-		game::self ().set (&qfields::noise, QSTRS(56864, "ambience/hum1.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_hum1_wav);
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (E(G->self)->noise);
 	// ad_trigger_bmodel_volume(0.5);
 	qc::ad_trigger_bmodel_volume(game::self (), 0.5f);
 	// if (self.target == "") {
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->target, qstr::empty))
 	{
 		// dprint("\b[TRIG_TELEPORT]\b Missing target\n");
-		bi::dprint (QSTRS(68294, "............... Missing target\n"));
+		bi::dprint (qstr::missing_target_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// remove(self);
@@ -1388,7 +1455,7 @@ void ad_trigger_teleport ()
 		QCALLD(E(G->self)->ad_estate_off);
 		// else if (self.targetname != "") self.ad_estate_off();
 	}
-	else if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	else if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		QCALLD(E(G->self)->ad_estate_off);
 		// else self.ad_estate_on();
@@ -1495,7 +1562,7 @@ void ad_trigger_changelevel_fire ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// dprint("\b[CHANGELVL]\b Resetting client inventory!\n");
-		bi::dprint (QSTRS(68296, "........... Resetting client inventory!\n"));
+		bi::dprint (qstr::resetting_client_inventory_nl);
 		// self.ad_bmodel_act.health = ad_HEAL_PLAYMAX;
 		Ent (E(G->self)->ad_bmodel_act).set (&qfields::health, G->VR_SHOVE_MINSPEED_);
 		// self.ad_bmodel_act.armortype = self.ad_bmodel_act.armorvalue = 0;
@@ -1519,11 +1586,11 @@ void ad_trigger_changelevel_fire ()
 		QCPP_STOREP(t1, QI(G->TRUE_));
 	}
 	// if ((cvar("noexit") == 1) || ((cvar("noexit") == 2) && (mapname != "start"))) {
-	t0 = bi::cvar (QSTRS(51095, "noexit")) == 1.0f;
+	t0 = bi::cvar (qstr::noexit) == 1.0f;
 	if (!QI(t0))
 	{
-		t1 = QI(bi::cvar (QSTRS(51095, "noexit")) == 2.0f);
-		t1 = QI(QF(t1) && QCPP_SNE(G->mapname, QSTR(54065, "start")));
+		t1 = QI(bi::cvar (qstr::noexit) == 2.0f);
+		t1 = QI(QF(t1) && QCPP_SNE(G->mapname, qstr::start));
 	}
 	if (t0 || QF(t1))
 	{
@@ -1537,7 +1604,7 @@ void ad_trigger_changelevel_fire ()
 		// bprint (self.ad_bmodel_act.netname);
 		bi::bprint (E(E(G->self)->ad_bmodel_act)->netname);
 		// bprint (" exited the level\n");
-		bi::bprint (QSTRS(56531, " exited the level\n"));
+		bi::bprint (qstr::exited_the_level_nl);
 	}
 	// if (self.ad_startspawn2 < 1 && self.ad_startspawn2 > 7) self.ad_startspawn2 = 0;
 	t0 = E(G->self)->ad_startspawn2 < 1.0f;
@@ -1556,9 +1623,9 @@ void ad_trigger_changelevel_fire ()
 	// ad_update_configflag(ad_SVR_SPAWN_BIT3, floor( (self.ad_startspawn2 & 4) / 4) );
 	qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_RELOADING_, qbi::floor((float)((int)E(G->self)->ad_startspawn2 & (int)4.0f) / 4.0f));
 	// if (world.model == "maps/ad_tears.bsp") self.map = "start";
-	if (QCPP_SEQ(E(G->world)->model, QSTR(68297, "maps/ad_tears.bsp")))
+	if (QCPP_SEQ(E(G->world)->model, qstr::maps_ad_tears_bsp))
 	{
-		game::self ().set (&qfields::map, QSTRS(54065, "start"));
+		game::self ().set (&qfields::map, qstr::start);
 	}
 	// if (self.map) ad_nextmap = self.map;
 	if (E(G->self)->map.id ())
@@ -1629,7 +1696,7 @@ void ad_trigger_changelevel ()
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_);
 	game::self ().set (&qfields::spawnflags, t0);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1706,9 +1773,9 @@ void ad_trigger_setskill ()
 		game::self ().set (&qfields::wait, 1.0f);
 	}
 	// if (self.message == "") self.message = "0";
-	if (QCPP_SEQ(E(G->self)->message, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->message, qstr::empty))
 	{
-		game::self ().set (&qfields::message, QSTRS(53525, "0"));
+		game::self ().set (&qfields::message, qstr::n0);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_TRIG_MONSTERS);
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_);
@@ -1760,7 +1827,7 @@ void ad_trigger_rune_fire ()
 		t0 = F(OFS_RETURN) == G->TRUE_;
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SNE(self->noise1, QSTR(53425, "")));
+			t1 = QI(QCPP_SNE(self->noise1, qstr::empty));
 		}
 		if (t0 && QF(t1))
 		{
@@ -1777,7 +1844,7 @@ void ad_trigger_rune_fire ()
 		t0 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SNE(self->noise2, QSTR(53425, "")));
+			t1 = QI(QCPP_SNE(self->noise2, qstr::empty));
 		}
 		if (t0 && QF(t1))
 		{
@@ -1794,7 +1861,7 @@ void ad_trigger_rune_fire ()
 		t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SNE(self->noise3, QSTR(53425, "")));
+			t1 = QI(QCPP_SNE(self->noise3, qstr::empty));
 		}
 		if (t0 && QF(t1))
 		{
@@ -1811,7 +1878,7 @@ void ad_trigger_rune_fire ()
 		t0 = F(OFS_RETURN) == G->FL_CLIENT_;
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SNE(self->noise4, QSTR(53425, "")));
+			t1 = QI(QCPP_SNE(self->noise4, qstr::empty));
 		}
 		if (t0 && QF(t1))
 		{
@@ -1866,7 +1933,7 @@ void ad_trigger_rune ()
 	if (E(G->self)->ad_customkey == 0.0f)
 	{
 		// dprint("\b[TRIG_RUNE]\b No runes setup!\n");
-		bi::dprint (QSTRS(68298, "........... No runes setup!\n"));
+		bi::dprint (qstr::no_runes_setup_nl);
 		// self.oldorigin = ad_bmodel_origin(self);
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 		QSETV3(G->self, fld::oldorigin, 512056, QV(OFS_RETURN));
@@ -1920,7 +1987,7 @@ void ad_trigger_push_fire ()
 		return;
 	}
 	// if (self.target != "") {
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		// self.ad_angletarget = self.target;
 		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_angletarget, 512097));
@@ -2019,15 +2086,15 @@ void ad_trigger_push ()
 	t0 = !(float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_);
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")));
+		t1 = QI(QCPP_SEQ(E(G->self)->noise, qstr::empty));
 	}
 	if (t0 && QF(t1))
 	{
 		// self.noise = "ambience/windfly.wav";
-		game::self ().set (&qfields::noise, QSTRS(56865, "ambience/windfly.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_windfly_wav);
 	}
 	// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->noise, qstr::empty))
 	{
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 	}
@@ -2211,7 +2278,7 @@ void ad_trigger_ladder_fire (Ent self)
 				}
 			}
 		}
-		ad_srv_upspeed = bi::cvar (QSTRS(68299, "cl_upspeed"));
+		ad_srv_upspeed = bi::cvar (qstr::cl_upspeed);
 		// if (ad_vel_z > ad_srv_upspeed) ad_vel_z = ad_srv_upspeed;
 		if (ad_vel.z > ad_srv_upspeed)
 		{
@@ -2307,13 +2374,13 @@ void ad_trigger_ladder ()
 			game::self ().set (&qfields::waitmin, 0.449999988f);
 		}
 		// self.noise1 = "player/ladmetal1.wav";
-		game::self ().set (&qfields::noise1, QSTRS(68300, "player/ladmetal1.wav"));
+		game::self ().set (&qfields::noise1, qstr::player_ladmetal1_wav);
 		// self.noise2 = "player/ladmetal2.wav";
-		game::self ().set (&qfields::noise2, QSTRS(68301, "player/ladmetal2.wav"));
+		game::self ().set (&qfields::noise2, qstr::player_ladmetal2_wav);
 		// self.noise3 = "player/ladmetal3.wav";
-		game::self ().set (&qfields::noise3, QSTRS(68302, "player/ladmetal3.wav"));
+		game::self ().set (&qfields::noise3, qstr::player_ladmetal3_wav);
 		// self.noise4 = "player/ladmetal4.wav";
-		game::self ().set (&qfields::noise4, QSTRS(68303, "player/ladmetal4.wav"));
+		game::self ().set (&qfields::noise4, qstr::player_ladmetal4_wav);
 		// else if (self.sounds == 2) {  // Wood
 		break;
 	case 2:
@@ -2323,13 +2390,13 @@ void ad_trigger_ladder ()
 			game::self ().set (&qfields::waitmin, 0.400000006f);
 		}
 		// self.noise1 = "player/ladwood1.wav";
-		game::self ().set (&qfields::noise1, QSTRS(68304, "player/ladwood1.wav"));
+		game::self ().set (&qfields::noise1, qstr::player_ladwood1_wav);
 		// self.noise2 = "player/ladwood2.wav";
-		game::self ().set (&qfields::noise2, QSTRS(68305, "player/ladwood2.wav"));
+		game::self ().set (&qfields::noise2, qstr::player_ladwood2_wav);
 		// self.noise3 = "player/ladwood3.wav";
-		game::self ().set (&qfields::noise3, QSTRS(68306, "player/ladwood3.wav"));
+		game::self ().set (&qfields::noise3, qstr::player_ladwood3_wav);
 		// self.noise4 = "player/ladwood4.wav";
-		game::self ().set (&qfields::noise4, QSTRS(68307, "player/ladwood4.wav"));
+		game::self ().set (&qfields::noise4, qstr::player_ladwood4_wav);
 		// else if (self.sounds == 3) {  // Old Rope
 		break;
 	case 3:
@@ -2339,13 +2406,13 @@ void ad_trigger_ladder ()
 			game::self ().set (&qfields::waitmin, 0.699999988f);
 		}
 		// self.noise1 = "player/ladrope1.wav";
-		game::self ().set (&qfields::noise1, QSTRS(68308, "player/ladrope1.wav"));
+		game::self ().set (&qfields::noise1, qstr::player_ladrope1_wav);
 		// self.noise2 = "player/ladrope2.wav";
-		game::self ().set (&qfields::noise2, QSTRS(68309, "player/ladrope2.wav"));
+		game::self ().set (&qfields::noise2, qstr::player_ladrope2_wav);
 		// self.noise3 = "player/ladrope3.wav";
-		game::self ().set (&qfields::noise3, QSTRS(68310, "player/ladrope3.wav"));
+		game::self ().set (&qfields::noise3, qstr::player_ladrope3_wav);
 		// self.noise4 = "player/ladrope4.wav";
-		game::self ().set (&qfields::noise4, QSTRS(68311, "player/ladrope4.wav"));
+		game::self ().set (&qfields::noise4, qstr::player_ladrope4_wav);
 		// else {
 		// if (!self.waitmin) self.waitmin = 0.5;
 		break;
@@ -2355,22 +2422,22 @@ void ad_trigger_ladder ()
 			game::self ().set (&qfields::waitmin, 0.5f);
 		}
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise1, qstr::empty))
 		{
 			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise2 == "") self.noise2 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise2, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise2, qstr::empty))
 		{
 			game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise3 == "") self.noise3 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise3, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise3, qstr::empty))
 		{
 			game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise4 == "") self.noise4 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise4, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise4, qstr::empty))
 		{
 			game::self ().set (&qfields::noise4, game::Str (G->ad_SOUND_EMPTY));
 		}
@@ -2487,7 +2554,7 @@ void ad_player_fallspeed_setup (Ent self)
 	if (self->ad_fall_speedlow > 0.0f)
 	{
 		// dprint("\b[WORLD]\b LOW Player Fall Speed must be negative\n");
-		bi::dprint (QSTRS(68319, "....... LOW Player Fall Speed must be negative\n"));
+		bi::dprint (qstr::low_player_fall_speed_must_be);
 		// else if (self.ad_fall_speedlow < 0) ad_map_fallspeedlow = self.ad_fall_speedlow;
 	}
 	else if (self->ad_fall_speedlow < 0.0f)
@@ -2498,7 +2565,7 @@ void ad_player_fallspeed_setup (Ent self)
 	if (self->ad_fall_speedhigh > 0.0f)
 	{
 		// dprint("\b[WORLD]\b HIGH Player Fall Speed must be negative\n");
-		bi::dprint (QSTRS(68320, "....... HIGH Player Fall Speed must be negative\n"));
+		bi::dprint (qstr::high_player_fall_speed_must_be);
 		// else if (self.ad_fall_speedhigh < 0) {
 	}
 	else if (self->ad_fall_speedhigh < 0.0f)
@@ -2513,7 +2580,7 @@ void ad_player_fallspeed_setup (Ent self)
 		}
 		else
 		{
-			bi::dprint (QSTRS(68321, "....... Player Fall Speed HIGH must be less than LOW\n"));
+			bi::dprint (qstr::player_fall_speed_high_must_be);
 			// if (self.ad_fall_dmg < 0) ad_map_falldmg = 0;
 		}
 	}
@@ -2572,7 +2639,7 @@ void ad_trigger_fallspeed_fire ()
 	// ad_player_fallspeed_setup();
 	qc::ad_player_fallspeed_setup(self);
 	// if (self.message != "" && ad_activator.flags & ad_FL_CLIENT)
-	t0 = QCPP_SNE(self->message, QSTR(53425, ""));
+	t0 = QCPP_SNE(self->message, qstr::empty);
 	if (QI(t0))
 	{
 		t1 = (float)((int)E(G->ad_activator)->flags & (int)G->FL_CLIENT_);
@@ -2583,13 +2650,13 @@ void ad_trigger_fallspeed_fire ()
 		qc::ad_centerprint(G->ad_activator, self->message);
 	}
 	// if (self.noise != "")
-	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise, qstr::empty)))
 	{
 		// sound (ad_activator, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 		qc::sound(G->ad_activator, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 	}
 	// if (self.target != "")
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		// ad_trigger_strs(self.target, ad_activator);
 		qc::ad_trigger_strs(self->target, G->ad_activator);
@@ -2636,7 +2703,7 @@ void ad_trigger_fallspeed ()
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger(game::self ());
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -2668,7 +2735,7 @@ void ad_trigger_maxhp_fire ()
 	// self.waitmin = ad_FALSE;
 	game::self ().set (&qfields::waitmin, 0.0f);
 	// ad_playent = find(world, classname, "player");
-	ad_playent = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	ad_playent = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (ad_playent) {
 	for (;;)
 	{
@@ -2724,7 +2791,7 @@ void ad_trigger_maxhp_fire ()
 			}
 			// ad_playent = find(ad_playent, classname, "player");
 		}
-		ad_playent = bi::find (Ent (ad_playent), fld::classname, QSTRS(53483, "player")).ofs ();
+		ad_playent = bi::find (Ent (ad_playent), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// if (self.waitmin == ad_FALSE) return;
@@ -2733,7 +2800,7 @@ void ad_trigger_maxhp_fire ()
 		return;
 	}
 	// if (self.message != "" && ad_activator.flags & ad_FL_CLIENT)
-	t0 = QCPP_SNE(E(G->self)->message, QSTR(53425, ""));
+	t0 = QCPP_SNE(E(G->self)->message, qstr::empty);
 	if (QI(t0))
 	{
 		t1 = (float)((int)E(G->ad_activator)->flags & (int)G->FL_CLIENT_);
@@ -2744,13 +2811,13 @@ void ad_trigger_maxhp_fire ()
 		qc::ad_centerprint(G->ad_activator, Str (QI(E(G->self)->message.bits ())));
 	}
 	// if (self.noise != "")
-	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise, qstr::empty)))
 	{
 		// sound (ad_activator, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 		qc::sound(G->ad_activator, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
 	}
 	// if (self.target != "")
-	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->target, qstr::empty)))
 	{
 		// ad_trigger_strs(self.target, ad_activator);
 		qc::ad_trigger_strs(Str (QI(E(G->self)->target.bits ())), G->ad_activator);
@@ -2814,7 +2881,7 @@ void ad_trigger_maxhp ()
 	// self.spawnflags = self.spawnflags | ad_TRIG_NODAMAGE;
 	game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_HANDSTRACKED_));
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -2899,7 +2966,7 @@ void ad_trigger_gravity_fire ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.height = cvar("sv_gravity");
-		self.set (&qfields::height, bi::cvar (QSTRS(51111, "sv_gravity")));
+		self.set (&qfields::height, bi::cvar (qstr::sv_gravity));
 		// if (self.height != self.count) {
 		t1 = self->count;
 		if (self->height != t1)
@@ -2909,18 +2976,18 @@ void ad_trigger_gravity_fire ()
 			if (QI(t0))
 			{
 				// cvar_set("sv_gravity", ftos(self.count));
-				bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (bi::ftos (self->count).bits ())));
+				bi::cvar_set (qstr::sv_gravity, Str (QI (bi::ftos (self->count).bits ())));
 				// if (other.flags & ad_FL_CLIENT)
 				if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 				{
 					// sprint(other, "\n\n\n\n\n");
-					qc::sprint(G->other, QSTRS(68322, "\n\n\n\n\n"));
+					qc::sprint(G->other, qstr::nl_nl_nl_nl_nl);
 					// else if (ad_client_ent.flags & ad_FL_CLIENT)
 				}
 				else if ((float)((int)E(G->ad_client_ent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 				{
 					// sprint(ad_client_ent, "\n\n\n\n\n");
-					qc::sprint(G->ad_client_ent, QSTRS(68322, "\n\n\n\n\n"));
+					qc::sprint(G->ad_client_ent, qstr::nl_nl_nl_nl_nl);
 				}
 				// ad_map_gravity = self.count;
 				G->ad_map_gravity = self->count;
@@ -2933,7 +3000,7 @@ void ad_trigger_gravity_fire ()
 	}
 	else
 	{
-		if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->target, qstr::empty)))
 		{
 			// ad_ent_list = find(world, targetname, self.target);
 			ad_ent_list = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -2991,10 +3058,10 @@ void ad_trigger_gravity_fire ()
 				if (!QI(self->ad_nodebuginfo))
 				{
 					// dprint("Entity ("); dprint(other.classname);
-					bi::dprint (QSTRS(68323, "Entity ("));
+					bi::dprint (qstr::entity);
 					bi::dprint (E(G->other)->classname);
 					// dprint(") Grav Old ("); dprint(ftos(other.gravity));
-					bi::dprint (QSTRS(68324, ") Grav Old ("));
+					bi::dprint (qstr::grav_old);
 					bi::dprint (bi::ftos (E(G->other)->gravity));
 				}
 				// if (other.flags & ad_FL_CLIENT) {
@@ -3026,10 +3093,10 @@ void ad_trigger_gravity_fire ()
 				if (!QI(self->ad_nodebuginfo))
 				{
 					// dprint(") = New ("); dprint(ftos(other.gravity));
-					bi::dprint (QSTRS(68325, ") = New ("));
+					bi::dprint (qstr::new__2);
 					bi::dprint (bi::ftos (E(G->other)->gravity));
 					// dprint(")\n");
-					bi::dprint (QSTRS(62831, ")\n"));
+					bi::dprint (qstr::nl);
 				}
 				// self.lip = ad_TRUE;
 				self.set (&qfields::lip, G->TRUE_);
@@ -3041,7 +3108,7 @@ s513142:
 	if (self->lip != 0.0f)
 	{
 		// if (self.ad_target2 != "" && self.ad_pain_finished < time) {
-		t0 = QCPP_SNE(self->ad_target2, QSTR(53425, ""));
+		t0 = QCPP_SNE(self->ad_target2, qstr::empty);
 		if (QI(t0))
 		{
 			t1 = self->ad_pain_finished < G->time;
@@ -3055,7 +3122,7 @@ s513142:
 			qc::ad_trigger_strs(self->ad_target2, G->other);
 		}
 		// if (self.noise2 != "" && self.lefty < time) {
-		t0 = QCPP_SNE(self->noise2, QSTR(53425, ""));
+		t0 = QCPP_SNE(self->noise2, qstr::empty);
 		if (QI(t0))
 		{
 			t1 = self->lefty < G->time;
@@ -3104,7 +3171,7 @@ void ad_trigger_gravity ()
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger(game::self ());
 	// if (self.noise2 != "") precache_sound(self.noise2);
-	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise2, qstr::empty)))
 	{
 		bi::precache_sound (E(G->self)->noise2);
 	}
@@ -3134,7 +3201,7 @@ void ad_trigger_gravity ()
 		game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->FL_MONSTER_));
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -3221,7 +3288,7 @@ void ad_trigger_velocity_fire ()
 				// self.ad_pain_finished = time + self.ad_waitmin2;
 				self.set (&qfields::ad_pain_finished, G->time + self->ad_waitmin2);
 				// if (self.ad_message2 != "") {
-				if (QI(QCPP_SNE(self->ad_message2, QSTR(53425, ""))))
+				if (QI(QCPP_SNE(self->ad_message2, qstr::empty)))
 				{
 					// self.enemy = world;
 					self.set (&qfields::enemy, G->world);
@@ -3243,7 +3310,7 @@ void ad_trigger_velocity_fire ()
 					}
 					if (!self->enemy)
 					{
-						bi::dprint (QSTRS(68326, ".......... No client for centerprint!"));
+						bi::dprint (qstr::no_client_for_centerprint);
 						// else ad_centerprint(self.enemy, self.ad_message2);
 					}
 					else
@@ -3252,7 +3319,7 @@ void ad_trigger_velocity_fire ()
 						// if (self.ad_target2 != "")
 					}
 				}
-				if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
+				if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
 				{
 					// ad_trigger_strs(self.ad_target2, self.ad_bmodel_act);
 					qc::ad_trigger_strs(self->ad_target2, self->ad_bmodel_act);
@@ -3310,7 +3377,7 @@ void ad_trigger_velocity_fire ()
 	if (self->t_length > self->speed)
 	{
 		// if (self.message != "") {
-		if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->message, qstr::empty)))
 		{
 			// self.enemy = world;
 			self.set (&qfields::enemy, G->world);
@@ -3332,7 +3399,7 @@ void ad_trigger_velocity_fire ()
 			}
 			if (!self->enemy)
 			{
-				bi::dprint (QSTRS(68326, ".......... No client for centerprint!"));
+				bi::dprint (qstr::no_client_for_centerprint);
 				// else ad_centerprint(self.enemy, self.message);
 			}
 			else
@@ -3341,7 +3408,7 @@ void ad_trigger_velocity_fire ()
 				// if (self.target != "") ad_trigger_strs(self.target, self.ad_bmodel_act);
 			}
 		}
-		if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->target, qstr::empty)))
 		{
 			qc::ad_trigger_strs(self->target, self->ad_bmodel_act);
 		}
@@ -3585,7 +3652,7 @@ void ad_trigger_takeartifact_fire ()
 		// ad_SUB_UseTargets();
 		qc::ad_SUB_UseTargets();
 		// if (self.distance < time && self.noise != "") {
-		if (self->distance < G->time && QCPP_SNE(self->noise, QSTR(53425, "")))
+		if (self->distance < G->time && QCPP_SNE(self->noise, qstr::empty))
 		{
 			// self.distance = time + self.ad_waitmin3;
 			self.set (&qfields::distance, G->time + self->ad_waitmin3);
@@ -3695,7 +3762,7 @@ void ad_trigger_giveitem_fire ()
 		return;
 	}
 	// if (self.target == "") return;
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->target, qstr::empty))
 	{
 		return;
 	}
@@ -3703,12 +3770,12 @@ void ad_trigger_giveitem_fire ()
 	ad_stemp = G->self.ofs ();
 	G->ad_activator = E(G->self)->ad_bmodel_act;
 	// if (self.noise != "") sound (ad_activator, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise, qstr::empty)))
 	{
 		qc::sound(G->ad_activator, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
 	}
 	// if (self.message != "") ad_centerprint (ad_activator, self.message);
-	if (QI(QCPP_SNE(E(G->self)->message, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->message, qstr::empty)))
 	{
 		qc::ad_centerprint(G->ad_activator, Str (QI(E(G->self)->message.bits ())));
 	}
@@ -3760,7 +3827,7 @@ void ad_trigger_giveitem_fire ()
 	}
 	// }
 	// if (self.ad_target2 != "")
-	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_target2, qstr::empty)))
 	{
 		// ad_trigger_strs(self.ad_target2, self.ad_bmodel_act);
 		qc::ad_trigger_strs(Str (QI(E(G->self)->ad_target2.bits ())), Ent (QI(E(G->self)->ad_bmodel_act.bits ())));
@@ -3839,9 +3906,8 @@ void ad_trigger_fog_fire ()
 		if (self->ad_pain_finished < G->time)
 		{
 			// dprint("\b[FOG]\b Missing density + colour on worldspawn!\n");
-			bi::dprint (QSTRS(68327, "..... Missing density + colour on worldspawn!\n"));
 			// dprint("\b[FOG]\b First fog blend requires worldspawn setup\n");
-			bi::dprint (QSTRS(68328, "..... First fog blend requires worldspawn setup\n"));
+			game::dprint (qstr::missing_density_colour_on_worldspawn_nl, qstr::first_fog_blend_requires_worldspawn);
 		}
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
@@ -3876,19 +3942,19 @@ void ad_trigger_fog_fire ()
 		if (G->ad_developer > 0.0f)
 		{
 			// dprint("[FOG] DRGB (");
-			bi::dprint (QSTRS(68329, "[FOG] DRGB ("));
+			bi::dprint (qstr::fog_drgb);
 			// ad_lftos(self.owner, self.fog_density, 2,3, ad_BUFFER_DPRINT); dprint(")(");
 			qc::ad_lftos(self->owner, self->fog_density, 2.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-			bi::dprint (QSTRS(67234, ")("));
+			bi::dprint (qstr::rp_lp);
 			// ad_lftos(self.owner, self.ad_fog_colour_x, 1,3, ad_BUFFER_DPRINT); dprint(" ");
 			qc::ad_lftos(self->owner, self->ad_fog_colour.x, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-			bi::dprint (QSTRS(53739, " "));
+			bi::dprint (qstr::space);
 			// ad_lftos(self.owner, self.ad_fog_colour_y, 1,3, ad_BUFFER_DPRINT); dprint(" ");
 			qc::ad_lftos(self->owner, self->ad_fog_colour.y, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-			bi::dprint (QSTRS(53739, " "));
+			bi::dprint (qstr::space);
 			// ad_lftos(self.owner, self.ad_fog_colour_z, 1,3, ad_BUFFER_DPRINT); dprint(")\n");
 			qc::ad_lftos(self->owner, self->ad_fog_colour.z, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 		}
 		// ad_fade_fog(self.fog_density, self.ad_fog_colour, self.speed);
 	}
@@ -4068,9 +4134,8 @@ void ad_trigger_skyfog_fire ()
 		if (self->ad_pain_finished < G->time)
 		{
 			// dprint("\b[SKYFOG]\b Missing density on worldspawn!\n");
-			bi::dprint (QSTRS(68330, "........ Missing density on worldspawn!\n"));
 			// dprint("\b[SKYFOG]\b First fog blend requires worldspawn setup\n");
-			bi::dprint (QSTRS(68331, "........ First fog blend requires worldspawn setup\n"));
+			game::dprint (qstr::missing_density_on_worldspawn_nl, qstr::first_fog_blend_requires_worldspawn_2);
 		}
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
@@ -4087,10 +4152,10 @@ void ad_trigger_skyfog_fire ()
 		if (G->ad_developer > 0.0f)
 		{
 			// dprint("[SKYFOG] Density (");
-			bi::dprint (QSTRS(68332, "[SKYFOG] Density ("));
+			bi::dprint (qstr::skyfog_density);
 			// ad_lftos(self.owner, self.ad_skyfog_density, 1,3, ad_BUFFER_DPRINT); dprint(")\n");
 			qc::ad_lftos(self->owner, self->ad_skyfog_density, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 		}
 		// ad_fade_skyfog(self.ad_skyfog_density, self.speed);
 	}
@@ -4237,7 +4302,7 @@ void ad_trigger_monsternojump_fire ()
 		return;
 	}
 	// if (self.noise1 != "") {
-	if (QI(QCPP_SNE(self->noise1, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise1, qstr::empty)))
 	{
 		// if (self.ad_bmodel_act.classname != self.noise1) return;
 		if (QI(QCPP_SNE(E(self->ad_bmodel_act)->classname, self->noise1)))
@@ -4246,12 +4311,12 @@ void ad_trigger_monsternojump_fire ()
 		}
 		// if (self.target != "") {
 	}
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		// ad_trigger_strs(self.target, ad_activator);
 		qc::ad_trigger_strs(self->target, G->ad_activator);
 		// self.target = "";
-		self.set (&qfields::target, QSTRS(53425, ""));
+		self.set (&qfields::target, qstr::empty);
 	}
 	// self.ad_bmodel_act.jump_flag = time + self.delay;
 	self->ad_bmodel_act.set (&qfields::jump_flag, G->time + self->delay);
@@ -4333,7 +4398,7 @@ void ad_trigger_monsterdrop_use ()
 		return;
 	}
 	// if (self.target == "") return;
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		return;
 	}
@@ -4402,7 +4467,7 @@ void ad_trigger_monsterdrop (Ent self)
 		self.set (&qfields::height, 50.0f);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -4490,7 +4555,7 @@ void ad_trigger_monsterjump_fire ()
 		return;
 	}
 	// if (self.noise1 != "") {
-	if (QI(QCPP_SNE(self->noise1, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise1, qstr::empty)))
 	{
 		// if (self.ad_bmodel_act.classname != self.noise1) return;
 		t1 = self->noise1.id ();
@@ -4510,15 +4575,15 @@ void ad_trigger_monsterjump_fire ()
 		}
 		// if (self.target != "") {
 	}
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		// ad_trigger_strs(self.target, ad_activator);
 		qc::ad_trigger_strs(self->target, G->ad_activator);
 		// self.target = "";
-		self.set (&qfields::target, QSTRS(53425, ""));
+		self.set (&qfields::target, qstr::empty);
 	}
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, ad_activator);
-	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
 	{
 		qc::ad_trigger_strs(self->ad_target2, G->ad_activator);
 	}
@@ -4620,7 +4685,7 @@ void ad_trigger_monsterjump ()
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup();
 	// if (self.target != "") {
-	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->target, qstr::empty)))
 	{
 		// self.ad_angletarget = self.target;
 		game::self ().set (&qfields::ad_angletarget, E(G->self)->target);
@@ -4640,7 +4705,7 @@ void ad_trigger_drolejump ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_drolejump);
 	// self.noise1 = "monster_drole";
-	game::self ().set (&qfields::noise1, QSTRS(57104, "monster_drole"));
+	game::self ().set (&qfields::noise1, qstr::monster_drole);
 	// ad_trigger_monsterjump();
 	qc::ad_trigger_monsterjump();
 	// };
@@ -4694,7 +4759,7 @@ void ad_trigger_monsterturret_fire ()
 		return;
 	}
 	// if (self.noise1 != "") { if (self.noise1 != self.ad_bmodel_act.classname) return; }
-	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise1, qstr::empty)))
 	{
 		if (QI(QCPP_SNE(E(G->self)->noise1, E(E(G->self)->ad_bmodel_act)->classname)))
 		{
@@ -4927,7 +4992,7 @@ void ad_trigger_hurt ()
 	// self.spawnflags = self.spawnflags | ad_TRIG_ALWAYTOUCH | ad_TRIG_NODAMAGE;
 	game::self ().set (&qfields::spawnflags, (float)((int)(float)((int)E(G->self)->spawnflags | (int)G->FL_FORCEGRABBABLE_) | (int)G->QVR_VRBITS0_HANDSTRACKED_));
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -5014,10 +5079,10 @@ void ad_trigger_heal_touch ()
 			qc::ad_centerprint(G->other, self->ad_message2);
 		}
 		// if (self.ad_target2 != "") {ad_trigger_strs(self.ad_target2, other);self.ad_target2 = "";}
-		if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
 		{
 			qc::ad_trigger_strs(self->ad_target2, G->other);
-			self.set (&qfields::ad_target2, QSTRS(53425, ""));
+			self.set (&qfields::ad_target2, qstr::empty);
 		}
 		// ad_entity_state_off();
 		qc::ad_entity_state_off();
@@ -5025,10 +5090,10 @@ void ad_trigger_heal_touch ()
 		return;
 	}
 	// if (self.target != "") {ad_trigger_strs(self.target, other);self.target = "";}
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		qc::ad_trigger_strs(self->target, G->other);
-		self.set (&qfields::target, QSTRS(53425, ""));
+		self.set (&qfields::target, qstr::empty);
 	}
 	// if (!self.lip) ad_centerprint (other, self.message);
 	if (!QI(self->lip))
@@ -5069,12 +5134,12 @@ void ad_trigger_heal_reset ()
 		// self.health = self.max_health;
 		game::self ().set (&qfields::health, E(G->self)->max_health);
 		// if (self.noise1 != "") self.target = self.noise1;
-		if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(G->self)->noise1, qstr::empty)))
 		{
 			game::self ().set (&qfields::target, E(G->self)->noise1);
 		}
 		// if (self.noise2 != "") self.ad_target2 = self.noise2;
-		if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(G->self)->noise2, qstr::empty)))
 		{
 			game::self ().set (&qfields::ad_target2, E(G->self)->noise2);
 		}
@@ -5122,7 +5187,7 @@ void ad_trigger_heal ()
 		t0 = E(G->self)->sounds == 5.0f;
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")));
+			t1 = QI(QCPP_SEQ(E(G->self)->noise, qstr::empty));
 		}
 		if (t0 && QF(t1))
 		{
@@ -5183,25 +5248,25 @@ void ad_trigger_heal ()
 	}
 	if (QCPP_SNOT(E(G->self)->message))
 	{
-		game::self ().set (&qfields::message, QSTRS(68333, "You feel the effects of the healing pool"));
+		game::self ().set (&qfields::message, qstr::you_feel_the_effects_of_the);
 	}
 	// if (!self.ad_message2) self.ad_message2 = "The Healing Pool has expired!";
 	if (QCPP_SNOT(E(G->self)->ad_message2))
 	{
-		game::self ().set (&qfields::ad_message2, QSTRS(68334, "The Healing Pool has expired!"));
+		game::self ().set (&qfields::ad_message2, qstr::the_healing_pool_has_expired);
 	}
 	// if (self.target != "" ) self.noise1 = self.target;
-	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->target, qstr::empty)))
 	{
 		game::self ().set (&qfields::noise1, E(G->self)->target);
 	}
 	// if (self.ad_target2 != "" ) self.noise2 = self.ad_target2;
-	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_target2, qstr::empty)))
 	{
 		game::self ().set (&qfields::noise2, E(G->self)->ad_target2);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -5317,7 +5382,7 @@ void ad_trigger_tsound_fade (Ent self)
 		// self.modelindex = 0;  // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";
-		self.set (&qfields::model, QSTRS(53425, ""));
+		self.set (&qfields::model, qstr::empty);
 		// self.ad_estate = ad_ESTATE_OFF;
 		self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 		// return;
@@ -5447,50 +5512,50 @@ void ad_trigger_touchsound ()
 	{
 	case 1:
 		// if (self.noise == "") self.noise = "player/inh2o.wav";
-		if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+		if (QCPP_SEQ(self->noise, qstr::empty))
 		{
-			self.set (&qfields::noise, QSTRS(56566, "player/inh2o.wav"));
+			self.set (&qfields::noise, qstr::player_inh2o_wav);
 		}
 		// if (self.noise1 == "") self.noise1 = "misc/outwater.wav";
-		if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
+		if (QCPP_SEQ(self->noise1, qstr::empty))
 		{
-			self.set (&qfields::noise1, QSTRS(56564, "misc/outwater.wav"));
+			self.set (&qfields::noise1, qstr::misc_outwater_wav);
 		}
 		// else if (self.sounds == 2) {
 		break;
 	case 2:
 		// if (self.noise == "") self.noise = "player/slimbrn2.wav";
-		if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+		if (QCPP_SEQ(self->noise, qstr::empty))
 		{
-			self.set (&qfields::noise, QSTRS(56567, "player/slimbrn2.wav"));
+			self.set (&qfields::noise, qstr::player_slimbrn2_wav);
 		}
 		// if (self.noise1 == "") self.noise1 = "misc/outwater.wav";
-		if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
+		if (QCPP_SEQ(self->noise1, qstr::empty))
 		{
-			self.set (&qfields::noise1, QSTRS(56564, "misc/outwater.wav"));
+			self.set (&qfields::noise1, qstr::misc_outwater_wav);
 		}
 		// else if (self.sounds == 3) {
 		break;
 	case 3:
 		// if (self.noise == "") self.noise = "player/inlava.wav";
-		if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+		if (QCPP_SEQ(self->noise, qstr::empty))
 		{
-			self.set (&qfields::noise, QSTRS(56565, "player/inlava.wav"));
+			self.set (&qfields::noise, qstr::player_inlava_wav);
 		}
 		// if (self.noise1 == "") self.noise1 = "misc/outwater.wav";
-		if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
+		if (QCPP_SEQ(self->noise1, qstr::empty))
 		{
-			self.set (&qfields::noise1, QSTRS(56564, "misc/outwater.wav"));
+			self.set (&qfields::noise1, qstr::misc_outwater_wav);
 		}
 		// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
 		break;
 	}
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
-	if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise1, qstr::empty))
 	{
 		self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 	}
@@ -5504,9 +5569,9 @@ void ad_trigger_touchsound ()
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// if (self.noise2 == "") self.noise2 = "ambience/liquid_drain.wav";
-		if (QCPP_SEQ(self->noise2, QSTR(53425, "")))
+		if (QCPP_SEQ(self->noise2, qstr::empty))
 		{
-			self.set (&qfields::noise2, QSTRS(68335, "ambience/liquid_drain.wav"));
+			self.set (&qfields::noise2, qstr::ambience_liquid_drain_wav);
 		}
 		// precache_sound(self.noise2);
 		bi::precache_sound (self->noise2);
@@ -5528,7 +5593,7 @@ void ad_trigger_touchsound ()
 		bi::setorigin (self->ad_sound_emitter, E(self->ad_sound_emitter)->origin);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -5850,7 +5915,7 @@ void ad_trigger_void (Ent self)
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}

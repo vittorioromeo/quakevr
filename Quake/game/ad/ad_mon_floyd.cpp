@@ -103,6 +103,23 @@ constexpr int ad_get_floyd_mins = 15397;
 constexpr int ad_get_floyd_maxs = 15398;
 constexpr int ad_monster_floyd = 15399;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm floyd_death_wav {69040}; // "floyd/death.wav"
+constexpr game::StrImm floyd_fire_wav {69030}; // "floyd/fire.wav"
+constexpr game::StrImm floyd_idle_wav {69039}; // "floyd/idle.wav"
+constexpr game::StrImm floyd_pain_wav {69042}; // "floyd/pain.wav"
+constexpr game::StrImm floyd_sight_wav {69043}; // "floyd/sight.wav"
+constexpr game::StrImm progs_gib_floyd1_mdl {69036}; // "progs/gib_floyd1.mdl"
+constexpr game::StrImm progs_gib_metal1_mdl {69037}; // "progs/gib_metal1.mdl"
+constexpr game::StrImm progs_gib_metal3_mdl {69038}; // "progs/gib_metal3.mdl"
+constexpr game::StrImm progs_h_floyd_mdl {69035}; // "progs/h_floyd.mdl"
+constexpr game::StrImm progs_mon_floyd_mdl {69034}; // "progs/mon_floyd.mdl"
+constexpr game::StrImm seeker_explode_major_wav {69041}; // "seeker/explode_major.wav"
+constexpr game::StrImm was_made_obsolete_by_an_automaton {69044}; // " was made obsolete by an Automaton\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -313,7 +330,7 @@ void ad_floyd_fire (Ent self, float ad_muzzle)
 	// self.ad_attack_speed = ad_SPEED_FLOYDBOLT + (ad_skill * ad_SPEED_FLOYDSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
 	// sound (self, ad_CHAN_WEAPON, "floyd/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(69030, "floyd/fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::floyd_fire_wav, 1.0f, G->TRUE_);
 	// ad_muzoff = '0 0 0'; ad_muzoff_y = ad_muzzle;
 	ad_muzoff = glm::vec3(0.0f, 0.0f, 0.0f);
 	ad_muzoff.y = ad_muzzle;
@@ -1268,29 +1285,29 @@ void ad_monster_floyd ()
 		return;
 	}
 	// if (self.mdl == "") self.mdl = "progs/mon_floyd.mdl";   // Dusty the bin
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(69034, "progs/mon_floyd.mdl"));
+		self.set (&qfields::mdl, qstr::progs_mon_floyd_mdl);
 	}
 	// if (self.ad_headmdl == "") self.ad_headmdl = "progs/h_floyd.mdl";  // Top part
-	if (QCPP_SEQ(self->ad_headmdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->ad_headmdl, qstr::empty))
 	{
-		self.set (&qfields::ad_headmdl, QSTRS(69035, "progs/h_floyd.mdl"));
+		self.set (&qfields::ad_headmdl, qstr::progs_h_floyd_mdl);
 	}
 	// if (self.ad_gib1mdl == "") self.ad_gib1mdl = "progs/gib_floyd1.mdl"; // wreckage.mdl
-	if (QCPP_SEQ(self->ad_gib1mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->ad_gib1mdl, qstr::empty))
 	{
-		self.set (&qfields::ad_gib1mdl, QSTRS(69036, "progs/gib_floyd1.mdl"));
+		self.set (&qfields::ad_gib1mdl, qstr::progs_gib_floyd1_mdl);
 	}
 	// if (self.ad_gib2mdl == "") self.ad_gib2mdl = "progs/gib_metal1.mdl"; // Breakable metal
-	if (QCPP_SEQ(self->ad_gib2mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->ad_gib2mdl, qstr::empty))
 	{
-		self.set (&qfields::ad_gib2mdl, QSTRS(69037, "progs/gib_metal1.mdl"));
+		self.set (&qfields::ad_gib2mdl, qstr::progs_gib_metal1_mdl);
 	}
 	// if (self.ad_gib3mdl == "") self.ad_gib3mdl = "progs/gib_metal3.mdl"; // Breakable metal
-	if (QCPP_SEQ(self->ad_gib3mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->ad_gib3mdl, qstr::empty))
 	{
-		self.set (&qfields::ad_gib3mdl, QSTRS(69038, "progs/gib_metal3.mdl"));
+		self.set (&qfields::ad_gib3mdl, qstr::progs_gib_metal3_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
@@ -1303,31 +1320,31 @@ void ad_monster_floyd ()
 	// precache_model (self.ad_gib3mdl);  // Generic metal1_2
 	bi::precache_model (self->ad_gib3mdl);
 	// self.ad_idle_sound = "floyd/idle.wav";
-	self.set (&qfields::ad_idle_sound, QSTRS(69039, "floyd/idle.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::floyd_idle_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_model (ad_MODEL_PROJ_LASERBLUE);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_LASERBLUE));
 	// precache_sound("floyd/fire.wav");
-	bi::precache_sound (QSTRS(69030, "floyd/fire.wav"));
+	bi::precache_sound (qstr::floyd_fire_wav);
 	// precache_sound (ad_SOUND_PLASMA_FIRE);
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	// precache_sound (ad_SOUND_PLASMA_HIT);
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	// self.ad_death_sound = "floyd/death.wav";
-	self.set (&qfields::ad_death_sound, QSTRS(69040, "floyd/death.wav"));
+	self.set (&qfields::ad_death_sound, qstr::floyd_death_wav);
 	// self.ad_death_sound2 = "seeker/explode_major.wav";
-	self.set (&qfields::ad_death_sound2, QSTRS(69041, "seeker/explode_major.wav"));
+	self.set (&qfields::ad_death_sound2, qstr::seeker_explode_major_wav);
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// precache_sound (self.ad_death_sound2);
 	bi::precache_sound (self->ad_death_sound2);
 	// self.ad_pain_sound = "floyd/pain.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(69042, "floyd/pain.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::floyd_pain_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_sight_sound = "floyd/sight.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(69043, "floyd/sight.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::floyd_sight_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
@@ -1371,7 +1388,7 @@ void ad_monster_floyd ()
 	// self.ad_poisonous = ad_FALSE;    // Robots are not poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was made obsolete by an Automaton\n";
-	self.set (&qfields::ad_deathstring, QSTRS(69044, " was made obsolete by an Automaton\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_made_obsolete_by_an_automaton);
 	// self.ad_no_liquiddmg = ad_TRUE;   // Immune to slime/lava
 	self.set (&qfields::ad_no_liquiddmg, G->TRUE_);
 	// self.ad_meleeattack = ad_TRUE;   // Always short pain first

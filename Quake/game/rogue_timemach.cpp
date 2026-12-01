@@ -39,6 +39,17 @@ constexpr int time_pain_die = 8190;
 constexpr int item_time_machine = 8191;
 constexpr int item_time_core = 8192;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm progs_timecore_mdl {62804}; // "progs/timecore.mdl"
+constexpr game::StrImm progs_timegib_mdl {62789}; // "progs/timegib.mdl"
+constexpr game::StrImm progs_timemach_mdl {62797}; // "progs/timemach.mdl"
+constexpr game::StrImm rogue {62305}; // "Rogue"
+constexpr game::StrImm timeramp {62796}; // "timeramp"
+constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -57,7 +68,7 @@ void time_chunk (Ent self)
 	// timeChunk = spawn();
 	timeChunk = bi::spawn ().ofs ();
 	// setmodel(timeChunk, "progs/timegib.mdl");
-	bi::setmodel (Ent (timeChunk), QSTRS(62789, "progs/timegib.mdl"));
+	bi::setmodel (Ent (timeChunk), qstr::progs_timegib_mdl);
 	// timeChunk.solid = SOLID_NOT;
 	Ent (timeChunk).set (&qfields::solid, 0.0f);
 	// timeChunk.movetype = MOVETYPE_TOSS;
@@ -75,7 +86,7 @@ void time_chunk (Ent self)
 	v0 = E(self->owner)->angles;
 	Ent (timeChunk).set (&qfields::angles, v0);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
-	qc::sound(self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->cVR_OffHand);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -145,7 +156,7 @@ void time_boom ()
 		}
 		// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
 	}
-	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->cVR_OffHand);
 	// if(random() < 0.5)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
@@ -256,7 +267,7 @@ void time_crash_impl ()
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.target = "timeramp";
-	self.set (&qfields::target, QSTRS(62796, "timeramp"));
+	self.set (&qfields::target, qstr::timeramp);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// };
@@ -401,7 +412,7 @@ void item_time_machine (Ent self)
 	const FnFrame frame (fnum::item_time_machine);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timegib.mdl", "progs/timemach.mdl", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62789, "progs/timegib.mdl"), QSTRS(62797, "progs/timemach.mdl"), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_timegib_mdl, qstr::progs_timemach_mdl, qstr::empty, qstr::empty), qstr::rogue);
 	if (!QI(t0))
 	{
 		return;
@@ -415,11 +426,11 @@ void item_time_machine (Ent self)
 		return;
 	}
 	// precache_model("progs/timemach.mdl");
-	bi::precache_model (QSTRS(62797, "progs/timemach.mdl"));
+	bi::precache_model (qstr::progs_timemach_mdl);
 	// precache_model("progs/timegib.mdl");
-	bi::precache_model (QSTRS(62789, "progs/timegib.mdl"));
+	bi::precache_model (qstr::progs_timegib_mdl);
 	// setmodel(self, "progs/timemach.mdl");
-	bi::setmodel (self, QSTRS(62797, "progs/timemach.mdl"));
+	bi::setmodel (self, qstr::progs_timemach_mdl);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
@@ -464,7 +475,7 @@ void item_time_core (Ent self)
 	const FnFrame frame (fnum::item_time_core);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timecore.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62804, "progs/timecore.mdl"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_timecore_mdl, qstr::empty, qstr::empty, qstr::empty), qstr::rogue);
 	if (!QI(t0))
 	{
 		return;
@@ -478,9 +489,9 @@ void item_time_core (Ent self)
 		return;
 	}
 	// precache_model("progs/timecore.mdl");
-	bi::precache_model (QSTRS(62804, "progs/timecore.mdl"));
+	bi::precache_model (qstr::progs_timecore_mdl);
 	// setmodel(self, "progs/timecore.mdl");
-	bi::setmodel (self, QSTRS(62804, "progs/timecore.mdl"));
+	bi::setmodel (self, qstr::progs_timecore_mdl);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_FLY;

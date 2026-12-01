@@ -39,6 +39,23 @@ constexpr int VR_AGL_Way = 21260;
 constexpr int VR_AGL_Step = 21261;
 constexpr int VR_AGL_Spawn = 21262;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm backwards {73881}; // "backwards"
+constexpr game::StrImm forward {73880}; // "forward"
+constexpr game::StrImm gunlag_s_its_hand_drawn_on {73885}; // "gunlag: %s: its hand drawn on the spot"
+constexpr game::StrImm gunlag_s_s_its_gun_stays {73886}; // "gunlag: %s %s: its gun stays with it (%.1f off, most %g)"
+constexpr game::StrImm gunlag_s_s_s_biggest_frame {73884}; // "gunlag: %s %s: %s, biggest frame step %.2f (%g frames)"
+constexpr game::StrImm hand_from_head_1f_1f_1f {73883}; // "hand from head %.1f %.1f %.1f, off %.1f %.1f %.1f, way %.1f"
+constexpr game::StrImm left {60612}; // "left"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm on_the_spot {73879}; // "on the spot"
+constexpr game::StrImm right {60611}; // "right"
+constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
+constexpr game::StrImm vr_agl_prey {73882}; // "vr_agl_prey"
+constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -55,25 +72,25 @@ game::Str VR_AGL_PhaseName (float xPhase)
 	// if(xPhase == 0) { return "on the spot"; }
 	if (xPhase == 0.0f)
 	{
-		return game::Str (QSTR(73879, "on the spot"));
+		return qstr::on_the_spot;
 	}
 	// if(xPhase == 1) { return "forward"; }
 	if (xPhase == 1.0f)
 	{
-		return game::Str (QSTR(73880, "forward"));
+		return qstr::forward;
 	}
 	// if(xPhase == 2) { return "right"; }
 	if (xPhase == 2.0f)
 	{
-		return game::Str (QSTR(60611, "right"));
+		return qstr::right;
 	}
 	// if(xPhase == 3) { return "backwards"; }
 	if (xPhase == 3.0f)
 	{
-		return game::Str (QSTR(73881, "backwards"));
+		return qstr::backwards;
 	}
 	// return "left";
-	return game::Str (QSTR(60612, "left"));
+	return qstr::left;
 }
 
 // vr_armedgrunt_gunlag_test.qc:43
@@ -196,7 +213,7 @@ void VR_AGL_Frame ()
 		// vr_agl_prey = spawn();
 		G->vr_agl_prey = Ent (bi::spawn ().ofs ());
 		// vr_agl_prey.classname = "vr_agl_prey";
-		QSETI(G->vr_agl_prey, fld::classname, 743230, QSTR(73882, "vr_agl_prey"));
+		QSETI(G->vr_agl_prey, fld::classname, 743230, qstr::vr_agl_prey.id ());
 		// VR_AGL_Spawn();
 		qc::VR_AGL_Spawn();
 		// return;
@@ -261,7 +278,7 @@ void VR_AGL_Frame ()
 		// vr_agl_shot = TRUE; // (its side at its place, as it crosses it)
 		G->vr_agl_shot = G->TRUE_;
 		// localcmd("screenshot\n");
-		bi::localcmd (QSTRS(58264, "screenshot\n"));
+		bi::localcmd (qstr::screenshot_nl);
 	}
 	// if(t >= VR_AGL_SETTLE)
 	if (t >= G->cVR_Forcegrab_AfterFoe)
@@ -333,18 +350,18 @@ void VR_AGL_Frame ()
 	// float along = off * wayM;
 	along = qdot(off, wayM);
 	// off_z, along);
-	numbers = bi::sprintf (QSTRS(73883, "hand from head %.1f %.1f %.1f, off %.1f %.1f %.1f, way %.1f"), mean.x, mean.y, mean.z, off.x, off.y, off.z, along).id ();
+	numbers = bi::sprintf (qstr::hand_from_head_1f_1f_1f, mean.x, mean.y, mean.z, off.x, off.y, off.z, along).id ();
 	// VR_AGT_Print(sprintf("gunlag: %s %s: %s, biggest frame step %.2f (%g frames)", VR_AM_UiKindName(vr_agl_kind),
 	// VR_AGL_PhaseName(vr_agl_phase), numbers, vr_agl_jump, vr_agl_n));
 	t0 = qc::VR_AM_UiKindName(G->vr_agl_kind).bits ();
 	I(OFS_RETURN) = qc::VR_AGL_PhaseName(G->vr_agl_phase).id ();
-	qc::VR_AGT_Print(game::Str (QI(bi::sprintf (QSTRS(73884, "gunlag: %s %s: %s, biggest frame step %.2f (%g frames)"), t0, F(OFS_RETURN), numbers, G->vr_agl_jump, G->vr_agl_n).bits ())));
+	qc::VR_AGT_Print(game::Str (QI(bi::sprintf (qstr::gunlag_s_s_s_biggest_frame, t0, F(OFS_RETURN), numbers, G->vr_agl_jump, G->vr_agl_n).bits ())));
 	// if(vr_agl_phase == 0)
 	if (G->vr_agl_phase == 0.0f)
 	{
 		// VR_AGT_Check(sprintf("gunlag: %s: its hand drawn on the spot", VR_AM_UiKindName(vr_agl_kind)), vr_agl_n > 40);
 		I(OFS_RETURN) = qc::VR_AM_UiKindName(G->vr_agl_kind).id ();
-		bi::sprintf (QSTRS(73885, "gunlag: %s: its hand drawn on the spot"), F(OFS_RETURN));
+		bi::sprintf (qstr::gunlag_s_its_hand_drawn_on, F(OFS_RETURN));
 		qc::VR_AGT_Check(game::Str (QI(F(OFS_RETURN))), float(G->vr_agl_n > 40.0f));
 		// else
 		// VR_AGT_Check(sprintf("gunlag: %s %s: its gun stays with it (%.1f off, most %g)", VR_AM_UiKindName(vr_agl_kind),
@@ -355,7 +372,7 @@ void VR_AGL_Frame ()
 		t0 = qc::VR_AM_UiKindName(G->vr_agl_kind).bits ();
 		t1 = QI(qc::VR_AGL_PhaseName(G->vr_agl_phase).bits ());
 		F(OFS_RETURN) = qbi::vlen(off);
-		bi::sprintf (QSTRS(73886, "gunlag: %s %s: its gun stays with it (%.1f off, most %g)"), t0, t1, F(OFS_RETURN), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		bi::sprintf (qstr::gunlag_s_s_its_gun_stays, t0, t1, F(OFS_RETURN), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		t0 = G->vr_agl_n > 40.0f;
 		t1 = QI(F(OFS_RETURN));
 		if (QI(t0))
@@ -400,7 +417,7 @@ void VR_AGL_Frame ()
 	// remove(vr_agl_prey);
 	bi::remove (G->vr_agl_prey);
 	// cvar_set("vr_agrunt_test", "0");
-	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
 	QCPP_LEAVE(); return;
 }

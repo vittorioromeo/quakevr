@@ -53,6 +53,77 @@ constexpr int VR_Throw_Test2H_Print = 3318;
 constexpr int VR_Throw_Test2H = 3319;
 constexpr int VR_Throw_TestUp = 3320;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm asleep {57667}; // "asleep"
+constexpr game::StrImm awake_after_you {57666}; // "awake, after you"
+constexpr game::StrImm away_from_it {57670}; // ", away from it"
+constexpr game::StrImm can_t_see {57665}; // "can't see"
+constexpr game::StrImm chest_ring_d_24_on_it {57638}; // " chest ring %d/24 on it (%d head, %d limb, %d legs);"
+constexpr game::StrImm cover_test_large_crate_at_v {57660}; // "cover test: large crate at %v (box %v .. %v), grunt at %v..."
+constexpr game::StrImm cover_test_no_grunt_crate_cover {57662}; // "cover test: no grunt (Crate Cover first)\n"
+constexpr game::StrImm cover_test_the_grunt_s_you {57663}; // "cover test: the grunt %s you (your head %.0f units up), %s\n"
+constexpr game::StrImm crouch_behind_the_large_crate_nl {57661}; // "Crouch behind the large crate:\nthe grunt shouldn't see y..."
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm f_startsolid_d_its_solid_d {57630}; // " (%f, startsolid %d, its solid %d)"
+constexpr game::StrImm fling_test_no_monster_or_no {57668}; // "fling test: no monster or no prop\n"
+constexpr game::StrImm fling_test_s_1f_kg_at {57669}; // "fling test: %s (%.1f kg) at %s, %.1f m/s (%.0f u/s)%s; it..."
+constexpr game::StrImm grapple_corners_d_6_middle_d {57636}; // " grapple corners %d/6, middle %d/1; melee corners %d/6, m..."
+constexpr game::StrImm grenade {53559}; // "grenade"
+constexpr game::StrImm hit_s_at_3f_3f_3f {57648}; // "hit %s at %.3f %.3f %.3f\n"
+constexpr game::StrImm hittest_head_ray_d_the_rest {57633}; // "hittest head ray %d: the rest point %f from the head's mi..."
+constexpr game::StrImm hittest_no_monster_nl {57640}; // "hittest: no monster\n"
+constexpr game::StrImm hittest_s_at_v_size_v {57628}; // "hittest %s at %v size %v %v, solid %d;"
+constexpr game::StrImm hittest_s_s_corner_rays_d {57635}; // "hittest %s %s: corner rays %d/6 on it (%d on to the world..."
+constexpr game::StrImm hittest_s_s_d {57642}; // "hittest %s: %s %d:"
+constexpr game::StrImm hook {54432}; // "hook"
+constexpr game::StrImm it {57643}; // "it"
+constexpr game::StrImm item_shells {51081}; // "item_shells"
+constexpr game::StrImm main {53500}; // "main"
+constexpr game::StrImm melee_head_ring_d_24_on {57639}; // " melee head ring %d/24 on it (%d head)\n"
+constexpr game::StrImm missile {55215}; // "missile"
+constexpr game::StrImm model {57634}; // "model"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm n2h_test_2f_s_after_the {57671}; // "2h test: %.2f s after the throw: main hand strikes %g, of..."
+constexpr game::StrImm n2h_test_before_main_hand_strikes {57673}; // "2h test: before: main hand strikes %g, off hand %g, the g..."
+constexpr game::StrImm n2h_test_the_off_hand_let {57674}; // "2h test: the off hand let go first: main hand strikes %g,..."
+constexpr game::StrImm nail {57641}; // "nail"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm nothing {54842}; // "nothing"
+constexpr game::StrImm off {53501}; // "off"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_grenade_mdl {54214}; // "progs/grenade.mdl"
+constexpr game::StrImm progs_missile_mdl {56739}; // "progs/missile.mdl"
+constexpr game::StrImm progs_s_spike_mdl {57018}; // "progs/s_spike.mdl"
+constexpr game::StrImm rocket {53558}; // "rocket"
+constexpr game::StrImm sees {57664}; // "SEES"
+constexpr game::StrImm something_else {57644}; // "something else"
+constexpr game::StrImm spike {55218}; // "spike"
+constexpr game::StrImm test_a_dud_hand_grenade_on {57659}; // "test: a dud hand grenade on the floor at %v, %.0f units a..."
+constexpr game::StrImm test_a_hand_grenade_in_the {57651}; // "test: a hand grenade in the main hand\n"
+constexpr game::StrImm test_a_hand_grenade_in_the_2 {57652}; // "test: a hand grenade in the off hand\n"
+constexpr game::StrImm test_fire_shot_from_3f_3f {57646}; // "test fire: shot from %.3f %.3f %.3f dir %.5f %.5f %.5f "
+constexpr game::StrImm test_gib {57672}; // "test_gib"
+constexpr game::StrImm test_no_crate_or_barrel_nl {57653}; // "test: no crate or barrel\n"
+constexpr game::StrImm test_no_grenade_to_shoot_nl {57649}; // "test: no grenade to shoot\n"
+constexpr game::StrImm test_no_hand_grenade_taken_nl {57658}; // "test: no hand grenade taken\n"
+constexpr game::StrImm test_no_s_nl {57655}; // "test: no %s\n"
+constexpr game::StrImm test_s_health_0f_in_the {57654}; // "test: %s (health %.0f) in the off hand\n"
+constexpr game::StrImm test_s_s_in_the_s {57656}; // "test: %s (%s) in the %s hand\n"
+constexpr game::StrImm test_shooting_s_s_s_at {57650}; // "test: shooting %s (%s's) at %v, %.0f units away, %.0f u/s..."
+constexpr game::StrImm test_the_off_hand_isn_t {57657}; // "test: the off hand isn't empty\n"
+constexpr game::StrImm the_middle_ray_from_v_met {57629}; // " the middle ray from %v met %s (at %v) at %v"
+constexpr game::StrImm the_world {55813}; // "the world"
+constexpr game::StrImm through_d_teleporter_s_in_at {57647}; // "through %d teleporter(s) (in at %v, out at %v, on along %v) "
+constexpr game::StrImm throw_test_no_prop_nl {57675}; // "throw test: no prop\n"
+constexpr game::StrImm throw_test_s_thrown_up_from {57682}; // "throw test: %s thrown up from %v at %.1f m/s; your health..."
+constexpr game::StrImm thrown_corners_d_6_middle_d {57637}; // " thrown corners %d/6, middle %d/1; head ring %d/24 on it ..."
+constexpr game::StrImm touched_s_nl {57645}; // " touched %s\n"
+constexpr game::StrImm vr_bayonet {55084}; // "vr_bayonet"
+constexpr game::StrImm vr_brick {55070}; // "vr_brick"
+constexpr game::StrImm vr_rock {55071}; // "vr_rock"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -201,13 +272,13 @@ void VR_Test_HitsMode (Ent self, Ent t)
 		onB = onB + 1.0f;
 	}
 	// dprint(sprintf("hittest %s at %v size %v %v, solid %d;", t.classname, t.origin, t.mins, t.maxs, t.solid));
-	bi::dprint (bi::sprintf (QSTRS(57628, "hittest %s at %v size %v %v, solid %d;"), E(t)->classname.bits (), E(t)->origin, E(t)->mins, E(t)->maxs, E(t)->solid));
+	bi::dprint (bi::sprintf (qstr::hittest_s_at_v_size_v, E(t)->classname.bits (), E(t)->origin, E(t)->mins, E(t)->maxs, E(t)->solid));
 	// dprint(sprintf(" the middle ray from %v met %s (at %v) at %v", chest - dir * 64, trace_ent.classname, trace_ent.origin, trace_endpos));
-	bi::dprint (bi::sprintf (QSTRS(57629, " the middle ray from %v met %s (at %v) at %v"), chest - (dir * 64.0f), E(G->trace_ent)->classname.bits (), E(G->trace_ent)->origin, G->trace_endpos));
+	bi::dprint (bi::sprintf (qstr::the_middle_ray_from_v_met, chest - (dir * 64.0f), E(G->trace_ent)->classname.bits (), E(G->trace_ent)->origin, G->trace_endpos));
 	// dprint(sprintf(" (%f, startsolid %d, its solid %d)", trace_fraction, trace_startsolid, trace_ent.solid));
-	bi::dprint (bi::sprintf (QSTRS(57630, " (%f, startsolid %d, its solid %d)"), G->trace_fraction, G->trace_startsolid, E(G->trace_ent)->solid));
+	bi::dprint (bi::sprintf (qstr::f_startsolid_d_its_solid_d, G->trace_fraction, G->trace_startsolid, E(G->trace_ent)->solid));
 	// dprint("\n");
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl);
 	// if(VR_Test_HitRay(t, chest - dir * 64, chest + dir * 128, MOVE_HITMODEL_GRAPPLE)) { grappleB++; }
 	t11 = qc::VR_Test_HitRay(self, t, chest - (dir * 64.0f), chest + (dir * 128.0f), G->RPK_NEAR_) != 0.0f;
 	if (QI(t11))
@@ -286,7 +357,7 @@ void VR_Test_HitsMode (Ent self, Ent t)
 			{
 				// vlen(hitmodel_rest(t, trace_endpos) - head), xHeadRadius));
 				F(OFS_RETURN) = qbi::vlen(bi::hitmodel_rest (t, G->trace_endpos) - head);
-				bi::dprint (bi::sprintf (QSTRS(57633, "hittest head ray %d: the rest point %f from the head's middl..."), k, F(OFS_RETURN), G->xHeadRadius));
+				bi::dprint (bi::sprintf (qstr::hittest_head_ray_d_the_rest, k, F(OFS_RETURN), G->xHeadRadius));
 			}
 			// if(hasHead && hitmodel_target(t))
 		}
@@ -337,17 +408,17 @@ void VR_Test_HitsMode (Ent self, Ent t)
 		k = k + 1.0f;
 	}
 	// string mode = "model";
-	mode = QSTR(57634, "model");
+	mode = qstr::model.id ();
 	// dprint(sprintf("hittest %s %s: corner rays %d/6 on it (%d on to the world), middle %d/1;", t.classname, mode, onC, behindC, onB));
-	bi::dprint (bi::sprintf (QSTRS(57635, "hittest %s %s: corner rays %d/6 on it (%d on to the world), ..."), E(t)->classname.bits (), mode, onC, behindC, onB));
+	bi::dprint (bi::sprintf (qstr::hittest_s_s_corner_rays_d, E(t)->classname.bits (), mode, onC, behindC, onB));
 	// dprint(sprintf(" grapple corners %d/6, middle %d/1; melee corners %d/6, middle %d/1;", grappleC, grappleB, meleeC, meleeB));
-	bi::dprint (bi::sprintf (QSTRS(57636, " grapple corners %d/6, middle %d/1; melee corners %d/6, midd..."), grappleC, grappleB, meleeC, meleeB));
+	bi::dprint (bi::sprintf (qstr::grapple_corners_d_6_middle_d, grappleC, grappleB, meleeC, meleeB));
 	// dprint(sprintf(" thrown corners %d/6, middle %d/1; head ring %d/24 on it (%d headshots);", thrownC, thrownB, headOn, heads));
-	bi::dprint (bi::sprintf (QSTRS(57637, " thrown corners %d/6, middle %d/1; head ring %d/24 on it (%d..."), thrownC, thrownB, headOn, heads));
+	bi::dprint (bi::sprintf (qstr::thrown_corners_d_6_middle_d, thrownC, thrownB, headOn, heads));
 	// dprint(sprintf(" chest ring %d/24 on it (%d head, %d limb, %d legs);", chestOn, chestHead, chestLimb, chestLegs));
-	bi::dprint (bi::sprintf (QSTRS(57638, " chest ring %d/24 on it (%d head, %d limb, %d legs);"), chestOn, chestHead, chestLimb, chestLegs));
+	bi::dprint (bi::sprintf (qstr::chest_ring_d_24_on_it, chestOn, chestHead, chestLimb, chestLegs));
 	// dprint(sprintf(" melee head ring %d/24 on it (%d head)\n", meleeHeadOn, meleeHeads));
-	bi::dprint (bi::sprintf (QSTRS(57639, " melee head ring %d/24 on it (%d head)\n"), meleeHeadOn, meleeHeads));
+	bi::dprint (bi::sprintf (qstr::melee_head_ring_d_24_on, meleeHeadOn, meleeHeads));
 	// };
 }
 
@@ -384,7 +455,7 @@ void VR_Test_Hits (Ent self)
 	if (t == G->world.ofs ())
 	{
 		// dprint("hittest: no monster\n");
-		bi::dprint (QSTRS(57640, "hittest: no monster\n"));
+		bi::dprint (qstr::hittest_no_monster_nl);
 		// return;
 		return;
 	}
@@ -440,7 +511,7 @@ void VR_Test_MissileTouch ()
 		G->vr_test_other = G->vr_test_other + 1.0f;
 		// if(self.classname == "spike") { spike_touch(); }
 	}
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(55218, "spike")))
+	if (QCPP_SEQ(E(G->self)->classname, qstr::spike))
 	{
 		qc::spike_touch();
 		// };
@@ -482,7 +553,7 @@ void VR_Test_Missiles (float xRockets)
 	// if(t == world) { dprint("hittest: no monster\n"); return; }
 	if (t == G->world.ofs ())
 	{
-		bi::dprint (QSTRS(57640, "hittest: no monster\n"));
+		bi::dprint (qstr::hittest_no_monster_nl);
 		return;
 	}
 	// if(t != vr_test_target)
@@ -567,9 +638,9 @@ void VR_Test_Missiles (float xRockets)
 	else if (xRockets != 0.0f)
 	{
 		// m.classname = "missile";
-		Ent (m).set (&qfields::classname, QSTRS(55215, "missile"));
+		Ent (m).set (&qfields::classname, qstr::missile);
 		// setmodel(m, "progs/missile.mdl");
-		bi::setmodel (Ent (m), QSTRS(56739, "progs/missile.mdl"));
+		bi::setmodel (Ent (m), qstr::progs_missile_mdl);
 		// setsize(m, '0 0 0', '0 0 0');
 		bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// m.velocity = dir * 1000;
@@ -578,18 +649,18 @@ void VR_Test_Missiles (float xRockets)
 	// m.touch = VR_Test_MissileTouch;
 	Ent (m).set (&qfields::touch, G->VR_Test_MissileTouch);
 	// string kind = "nail";
-	kind = QSTR(57641, "nail");
+	kind = qstr::nail.id ();
 	// if(xRockets == 2) { kind = "hook"; } else if(xRockets) { kind = "rocket"; }
 	if (xRockets == 2.0f)
 	{
-		kind = QSTR(54432, "hook");
+		kind = qstr::hook.id ();
 	}
 	else if (xRockets != 0.0f)
 	{
-		kind = QSTR(53558, "rocket");
+		kind = qstr::rocket.id ();
 	}
 	// dprint(sprintf("hittest %s: %s %d:", t.classname, kind, k));
-	bi::dprint (bi::sprintf (QSTRS(57642, "hittest %s: %s %d:"), E(t)->classname.bits (), kind, k));
+	bi::dprint (bi::sprintf (qstr::hittest_s_s_d, E(t)->classname.bits (), kind, k));
 	// };
 }
 
@@ -600,22 +671,22 @@ void VR_Test_MissilesReport ()
 	const FnFrame frame (fnum::VR_Test_MissilesReport);
 	int what;
 	// string what = "nothing";
-	what = QSTR(54842, "nothing");
+	what = qstr::nothing.id ();
 	// if(vr_test_on) { what = "it"; } else if(vr_test_world) { what = "the world"; } else if(vr_test_other) { what = "something else"; }
 	if (G->vr_test_on != 0.0f)
 	{
-		what = QSTR(57643, "it");
+		what = qstr::it.id ();
 	}
 	else if (G->vr_test_world != 0.0f)
 	{
-		what = QSTR(55813, "the world");
+		what = qstr::the_world.id ();
 	}
 	else if (G->vr_test_other != 0.0f)
 	{
-		what = QSTR(57644, "something else");
+		what = qstr::something_else.id ();
 	}
 	// dprint(sprintf(" touched %s\n", what));
-	bi::dprint (bi::sprintf (QSTRS(57645, " touched %s\n"), what));
+	bi::dprint (bi::sprintf (qstr::touched_s_nl, what));
 	// };
 }
 
@@ -647,7 +718,7 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		// traceline(from, from + dir * 2048, MOVE_HITGIBS | MOVE_HITMODEL | MOVE_PORTALS, self); // (a pellet's: FireBulletsImpl)
 		bi::traceline (from, from + (dir * 2048.0f), 4864.0f, G->self);
 		// string what = "nothing";
-		what = QSTR(54842, "nothing");
+		what = qstr::nothing.id ();
 		// if(trace_ent != world) { what = trace_ent.classname; } else if(trace_fraction < 1) { what = "the world"; }
 		if (G->trace_ent != G->world)
 		{
@@ -655,10 +726,10 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		}
 		else if (G->trace_fraction < 1.0f)
 		{
-			what = QSTR(55813, "the world");
+			what = qstr::the_world.id ();
 		}
 		// dprint(sprintf("test fire: shot from %.3f %.3f %.3f dir %.5f %.5f %.5f ", from_x, from_y, from_z, dir_x, dir_y, dir_z));
-		bi::dprint (bi::sprintf (QSTRS(57646, "test fire: shot from %.3f %.3f %.3f dir %.5f %.5f %.5f "), from.x, from.y, from.z, dir.x, dir.y, dir.z));
+		bi::dprint (bi::sprintf (qstr::test_fire_shot_from_3f_3f, from.x, from.y, from.z, dir.x, dir.y, dir.z));
 		// if(portal_crossings() > 0)
 		t0 = bi::portal_crossings () > 0.0f;
 		if (QI(t0))
@@ -669,10 +740,10 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 			v0 = bi::portal_entry (0.0f);
 			v1 = bi::portal_exit (bi::portal_crossings () - 1.0f);
 			bi::portal_turn (dir);
-			bi::dprint (bi::sprintf (QSTRS(57647, "through %d teleporter(s) (in at %v, out at %v, on along %v) "), t0, v0, v1, QV(OFS_RETURN)));
+			bi::dprint (bi::sprintf (qstr::through_d_teleporter_s_in_at, t0, v0, v1, QV(OFS_RETURN)));
 		}
 		// dprint(sprintf("hit %s at %.3f %.3f %.3f\n", what, trace_endpos_x, trace_endpos_y, trace_endpos_z));
-		bi::dprint (bi::sprintf (QSTRS(57648, "hit %s at %.3f %.3f %.3f\n"), what, G->trace_endpos.x, G->trace_endpos.y, G->trace_endpos.z));
+		bi::dprint (bi::sprintf (qstr::hit_s_at_3f_3f_3f, what, G->trace_endpos.x, G->trace_endpos.y, G->trace_endpos.z));
 		// vr_tracer_hand = -1;
 		G->vr_tracer_hand = -1.0f;
 		// vr_tracer_from = from;
@@ -694,7 +765,7 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		// m.solid = SOLID_BBOX;
 		Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// m.classname = "grenade";
-		Ent (m).set (&qfields::classname, QSTRS(53559, "grenade"));
+		Ent (m).set (&qfields::classname, qstr::grenade);
 		// m.touch = GrenadeTouch;
 		Ent (m).set (&qfields::touch, G->GrenadeTouch);
 		// m.nextthink = time + 2.5;
@@ -702,7 +773,7 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		// m.think = GrenadeExplode;
 		Ent (m).set (&qfields::think, G->GrenadeExplode);
 		// setmodel(m, "progs/grenade.mdl");
-		bi::setmodel (Ent (m), QSTRS(54214, "progs/grenade.mdl"));
+		bi::setmodel (Ent (m), qstr::progs_grenade_mdl);
 		// setsize(m, '0 0 0', '0 0 0');
 		bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(m, from);
@@ -736,13 +807,13 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		if (xKind == 0.0f)
 		{
 			// m.classname = "missile";
-			Ent (m).set (&qfields::classname, QSTRS(55215, "missile"));
+			Ent (m).set (&qfields::classname, qstr::missile);
 			// m.touch = T_MissileTouch;
 			Ent (m).set (&qfields::touch, G->T_MissileTouch);
 			// m.vr_shot_push_kind = 0;
 			Ent (m).set (&qfields::vr_shot_push_kind, 0.0f);
 			// setmodel(m, "progs/missile.mdl");
-			bi::setmodel (Ent (m), QSTRS(56739, "progs/missile.mdl"));
+			bi::setmodel (Ent (m), qstr::progs_missile_mdl);
 			// m.velocity = dir * 1000;
 			Ent (m).set (&qfields::velocity, dir * 1000.0f);
 			// else if(xKind == 3)
@@ -754,7 +825,7 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 			// m.vr_shot_push_kind = QVR_SHOTPUSH_SUPERNAIL;
 			Ent (m).set (&qfields::vr_shot_push_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// setmodel(m, "progs/s_spike.mdl");
-			bi::setmodel (Ent (m), QSTRS(57018, "progs/s_spike.mdl"));
+			bi::setmodel (Ent (m), qstr::progs_s_spike_mdl);
 		}
 		// setsize(m, '0 0 0', '0 0 0');
 		bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
@@ -806,7 +877,7 @@ void VR_GrenShot_TestShoot ()
 	if (best == G->world.ofs ())
 	{
 		// dprint("test: no grenade to shoot\n");
-		bi::dprint (QSTRS(57649, "test: no grenade to shoot\n"));
+		bi::dprint (qstr::test_no_grenade_to_shoot_nl);
 		// return;
 		return;
 	}
@@ -818,7 +889,7 @@ void VR_GrenShot_TestShoot ()
 	t0 = E(best)->owner.bits ();
 	t1 = qbi::vlen(at - (E(G->self)->origin + E(G->self)->view_ofs));
 	F(OFS_RETURN) = qbi::vlen(E(best)->velocity);
-	bi::dprint (bi::sprintf (QSTRS(57650, "test: shooting %s (%s's) at %v, %.0f units away, %.0f u/s, s..."), E(best)->classname.bits (), E(QI(t0))->classname.bits (), at, t1, F(OFS_RETURN), E(best)->vr_shot_radius, kind));
+	bi::dprint (bi::sprintf (qstr::test_shooting_s_s_s_at, E(best)->classname.bits (), E(QI(t0))->classname.bits (), at, t1, F(OFS_RETURN), E(best)->vr_shot_radius, kind));
 	// VR_Test_Fire(kind, at);
 	qc::VR_Test_Fire(kind, at);
 	// };
@@ -848,11 +919,11 @@ void VR_Test_HeldProp (float xPick, float xHand)
 		// dprint(xHand == cVR_MainHand ? "test: a hand grenade in the main hand\n" : "test: a hand grenade in the off hand\n");
 		if (xHand == G->TRUE_)
 		{
-			ternary = QSTR(57651, "test: a hand grenade in the main hand\n");
+			ternary = qstr::test_a_hand_grenade_in_the.id ();
 		}
 		else
 		{
-			ternary = QSTR(57652, "test: a hand grenade in the off hand\n");
+			ternary = qstr::test_a_hand_grenade_in_the_2.id ();
 		}
 		bi::dprint (Str (ternary));
 		// return;
@@ -897,7 +968,7 @@ void VR_Test_HeldProp (float xPick, float xHand)
 		if (crateNear == G->world.ofs ())
 		{
 			// dprint("test: no crate or barrel\n");
-			bi::dprint (QSTRS(57653, "test: no crate or barrel\n"));
+			bi::dprint (qstr::test_no_crate_or_barrel_nl);
 			// return;
 			return;
 		}
@@ -908,30 +979,30 @@ void VR_Test_HeldProp (float xPick, float xHand)
 		// VR_Carry_Start(self, cVR_OffHand, crateNear);
 		qc::VR_Carry_Start(G->self, G->cVR_OffHand, Ent (crateNear));
 		// dprint(sprintf("test: %s (health %.0f) in the off hand\n", crateNear.model, crateNear.health));
-		bi::dprint (bi::sprintf (QSTRS(57654, "test: %s (health %.0f) in the off hand\n"), E(crateNear)->model.bits (), E(crateNear)->health));
+		bi::dprint (bi::sprintf (qstr::test_s_health_0f_in_the, E(crateNear)->model.bits (), E(crateNear)->health));
 		// return;
 		return;
 	}
 	// string heldClass = xPick == 9 ? "vr_rock" : (xPick == 11 ? "item_shells" : (xPick == 14 ? "vr_bayonet" : "vr_brick"));
 	if (xPick == 9.0f)
 	{
-		ternary_77506 = QSTR(55071, "vr_rock");
+		ternary_77506 = qstr::vr_rock.id ();
 	}
 	else
 	{
 		if (xPick == 11.0f)
 		{
-			ternary_77507 = QSTR(51081, "item_shells");
+			ternary_77507 = qstr::item_shells.id ();
 		}
 		else
 		{
 			if (xPick == 14.0f)
 			{
-				ternary_77508 = QSTR(55084, "vr_bayonet");
+				ternary_77508 = qstr::vr_bayonet.id ();
 			}
 			else
 			{
-				ternary_77508 = QSTR(55070, "vr_brick");
+				ternary_77508 = qstr::vr_brick.id ();
 			}
 			ternary_77507 = ternary_77508;
 		}
@@ -973,7 +1044,7 @@ void VR_Test_HeldProp (float xPick, float xHand)
 	if (heldNear == G->world.ofs ())
 	{
 		// dprint(sprintf("test: no %s\n", heldClass));
-		bi::dprint (bi::sprintf (QSTRS(57655, "test: no %s\n"), heldClass));
+		bi::dprint (bi::sprintf (qstr::test_no_s_nl, heldClass));
 		// return;
 		return;
 	}
@@ -984,13 +1055,13 @@ void VR_Test_HeldProp (float xPick, float xHand)
 	// dprint(sprintf("test: %s (%s) in the %s hand\n", heldNear.model, heldClass, xHand == cVR_MainHand ? "main" : "off"));
 	if (xHand == G->TRUE_)
 	{
-		ternary_77512 = QSTR(53500, "main");
+		ternary_77512 = qstr::main.id ();
 	}
 	else
 	{
-		ternary_77512 = QSTR(53501, "off");
+		ternary_77512 = qstr::off.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(57656, "test: %s (%s) in the %s hand\n"), E(heldNear)->model.bits (), heldClass, ternary_77512));
+	bi::dprint (bi::sprintf (qstr::test_s_s_in_the_s, E(heldNear)->model.bits (), heldClass, ternary_77512));
 	// };
 }
 
@@ -1014,7 +1085,7 @@ void VR_GrenShot_TestDud ()
 	if (t0 || t1)
 	{
 		// dprint("test: the off hand isn't empty\n");
-		bi::dprint (QSTRS(57657, "test: the off hand isn't empty\n"));
+		bi::dprint (qstr::test_the_off_hand_isn_t);
 		// return;
 		return;
 	}
@@ -1032,7 +1103,7 @@ void VR_GrenShot_TestDud ()
 	if (g_ == G->world.ofs () || !E(g_)->vr_hgren)
 	{
 		// dprint("test: no hand grenade taken\n");
-		bi::dprint (QSTRS(57658, "test: no hand grenade taken\n"));
+		bi::dprint (qstr::test_no_hand_grenade_taken_nl);
 		// return;
 		return;
 	}
@@ -1065,7 +1136,7 @@ void VR_GrenShot_TestDud ()
 		Ent (g_).set (&qfields::owner, G->world);
 	}
 	// vlen(g.origin - self.origin), g.vr_hgren_armed, g.vr_gren_fuse));
-	bi::dprint (bi::sprintf (QSTRS(57659, "test: a dud hand grenade on the floor at %v, %.0f units ahea..."), E(g_)->origin, qbi::vlen(E(g_)->origin - self->origin), E(g_)->vr_hgren_armed, E(g_)->vr_gren_fuse));
+	bi::dprint (bi::sprintf (qstr::test_a_dud_hand_grenade_on, E(g_)->origin, qbi::vlen(E(g_)->origin - self->origin), E(g_)->vr_hgren_armed, E(g_)->vr_gren_fuse));
 	// };
 }
 
@@ -1124,9 +1195,9 @@ void VR_Test_CrateCover ()
 	G->vr_test_cover_grunt = Ent (grunt);
 	// cover.mins, cover.maxs, grunt.origin, vlen(grunt.origin - player.origin)));
 	F(OFS_RETURN) = qbi::vlen(E(grunt)->origin - E(player)->origin);
-	bi::dprint (bi::sprintf (QSTRS(57660, "cover test: large crate at %v (box %v .. %v), grunt at %v, %..."), E(cover)->origin, E(cover)->mins, E(cover)->maxs, E(grunt)->origin, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::cover_test_large_crate_at_v, E(cover)->origin, E(cover)->mins, E(cover)->maxs, E(grunt)->origin, F(OFS_RETURN)));
 	// centerprint(player, "Crouch behind the large crate:\nthe grunt shouldn't see you.\nStand up, or hold up the small one:\nit should.");
-	qc::centerprint(Ent (player), QSTRS(57661, "Crouch behind the large crate:\nthe grunt shouldn't see you.\n..."));
+	qc::centerprint(Ent (player), qstr::crouch_behind_the_large_crate_nl);
 	// };
 }
 
@@ -1147,7 +1218,7 @@ void VR_Test_CrateCoverReport ()
 	t1 = grunt == G->world.ofs ();
 	if (!QI(t1))
 	{
-		t2 = QI(QCPP_SNE(E(grunt)->classname, QSTR(53651, "monster_army")));
+		t2 = QI(QCPP_SNE(E(grunt)->classname, qstr::monster_army));
 	}
 	t1 = t1 || QF(t2);
 	if (!QI(t1))
@@ -1157,7 +1228,7 @@ void VR_Test_CrateCoverReport ()
 	if (t1 || QF(t2))
 	{
 		// sprint(player, "cover test: no grunt (Crate Cover first)\n");
-		qc::sprint(Ent (player), QSTRS(57662, "cover test: no grunt (Crate Cover first)\n"));
+		qc::sprint(Ent (player), qstr::cover_test_no_grunt_crate_cover);
 		// return;
 		return;
 	}
@@ -1172,23 +1243,23 @@ void VR_Test_CrateCoverReport ()
 	// string msg = sprintf("cover test: the grunt %s you (your head %.0f units up), %s\n", sees ? "SEES" : "can't see",
 	if (sees != 0.0f)
 	{
-		ternary = QSTR(57664, "SEES");
+		ternary = qstr::sees.id ();
 	}
 	else
 	{
-		ternary = QSTR(57665, "can't see");
+		ternary = qstr::can_t_see.id ();
 		// head_z - (player.origin_z + player.mins_z), grunt.enemy == player ? "awake, after you" : "asleep");
 	}
 	t1 = head.z - (E(player)->origin.z + E(player)->mins.z);
 	if (E(grunt)->enemy.ofs () == player)
 	{
-		ternary_77507 = QSTR(57666, "awake, after you");
+		ternary_77507 = qstr::awake_after_you.id ();
 	}
 	else
 	{
-		ternary_77507 = QSTR(57667, "asleep");
+		ternary_77507 = qstr::asleep.id ();
 	}
-	msg = bi::sprintf (QSTRS(57663, "cover test: the grunt %s you (your head %.0f units up), %s\n"), ternary, t1, ternary_77507).id ();
+	msg = bi::sprintf (qstr::cover_test_the_grunt_s_you, ternary, t1, ternary_77507).id ();
 	// sprint(player, msg);
 	qc::sprint(Ent (player), Str (msg));
 	// centerprint(player, msg);
@@ -1326,7 +1397,7 @@ void VR_Test_Fling (Ent self)
 	if ((target == G->world.ofs ()) || (prop == G->world.ofs ()))
 	{
 		// dprint("fling test: no monster or no prop\n");
-		bi::dprint (QSTRS(57668, "fling test: no monster or no prop\n"));
+		bi::dprint (qstr::fling_test_no_monster_or_no);
 		// return;
 		return;
 	}
@@ -1392,13 +1463,13 @@ void VR_Test_Fling (Ent self)
 	t3 = QI(qbi::cvar_hget(G->cvarh_vr_test_fling_away) != 0.0f);
 	if (t3)
 	{
-		ternary = QSTR(57670, ", away from it");
+		ternary = qstr::away_from_it.id ();
 	}
 	else
 	{
-		ternary = QSTR(53425, "");
+		ternary = qstr::empty.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(57669, "fling test: %s (%.1f kg) at %s, %.1f m/s (%.0f u/s)%s; its h..."), E(prop)->classname.bits (), t0, E(target)->classname.bits (), t1, speed, ternary, E(target)->health));
+	bi::dprint (bi::sprintf (qstr::fling_test_s_1f_kg_at, E(prop)->classname.bits (), t0, E(target)->classname.bits (), t1, speed, ternary, E(target)->health));
 	// };
 }
 
@@ -1420,7 +1491,7 @@ void VR_Throw_Test2H_Print ()
 	t1 = qc::VR_Throw_HandMayStrike(Ent (p), G->TRUE_);
 	// VR_Blow_Strikable(g)));
 	t2 = qc::VR_Throw_HandMayStrike(Ent (p), G->cVR_OffHand);
-	bi::dprint (bi::sprintf (QSTRS(57671, "2h test: %.2f s after the throw: main hand strikes %g, off h..."), t0, t1, t2, qc::VR_Blow_Strikable(game::self (), Ent (g_))));
+	bi::dprint (bi::sprintf (qstr::n2h_test_2f_s_after_the, t0, t1, t2, qc::VR_Blow_Strikable(game::self (), Ent (g_))));
 	// self = g;
 	G->self = Ent (g_);
 	// if(g.cnt)
@@ -1450,9 +1521,9 @@ void VR_Throw_Test2H (Ent self)
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.classname = "test_gib";
-	Ent (g_).set (&qfields::classname, QSTRS(57672, "test_gib"));
+	Ent (g_).set (&qfields::classname, qstr::test_gib);
 	// setmodel(g, "progs/gib1.mdl");
-	bi::setmodel (Ent (g_), QSTRS(53702, "progs/gib1.mdl"));
+	bi::setmodel (Ent (g_), qstr::progs_gib1_mdl);
 	// setsize(g, '0 0 0', '0 0 0');
 	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.movetype = MOVETYPE_NONE;
@@ -1470,14 +1541,14 @@ void VR_Throw_Test2H (Ent self)
 	// VR_Throw_HandMayStrike(self, cVR_MainHand), VR_Throw_HandMayStrike(self, cVR_OffHand), VR_Blow_Strikable(g)));
 	t0 = QI(qc::VR_Throw_HandMayStrike(self, G->TRUE_));
 	t1 = qc::VR_Throw_HandMayStrike(self, G->cVR_OffHand);
-	bi::dprint (bi::sprintf (QSTRS(57673, "2h test: before: main hand strikes %g, off hand %g, the gib ..."), t0, t1, qc::VR_Blow_Strikable(self, Ent (g_))));
+	bi::dprint (bi::sprintf (qstr::n2h_test_before_main_hand_strikes, t0, t1, qc::VR_Blow_Strikable(self, Ent (g_))));
 	// self.vr_2h_letgo_hand = cVR_OffHand + 1;
 	self.set (&qfields::vr_2h_letgo_hand, 1.0f);
 	// self.vr_2h_letgo_time = time;
 	self.set (&qfields::vr_2h_letgo_time, G->time);
 	// VR_Throw_HandMayStrike(self, cVR_MainHand), VR_Throw_HandMayStrike(self, cVR_OffHand)));
 	t0 = QI(qc::VR_Throw_HandMayStrike(self, G->TRUE_));
-	bi::dprint (bi::sprintf (QSTRS(57674, "2h test: the off hand let go first: main hand strikes %g, of..."), t0, qc::VR_Throw_HandMayStrike(self, G->cVR_OffHand)));
+	bi::dprint (bi::sprintf (qstr::n2h_test_the_off_hand_let, t0, qc::VR_Throw_HandMayStrike(self, G->cVR_OffHand)));
 	// VR_Throw_TwoHanded(self, g);
 	qc::VR_Throw_TwoHanded(self, Ent (g_));
 	// g.think = VR_Throw_Test2H_Print;
@@ -1537,7 +1608,7 @@ void VR_Throw_TestUp (Ent self)
 	if (prop == G->world.ofs ())
 	{
 		// dprint("throw test: no prop\n");
-		bi::dprint (QSTRS(57675, "throw test: no prop\n"));
+		bi::dprint (qstr::throw_test_no_prop_nl);
 		// return;
 		return;
 	}
@@ -1580,7 +1651,7 @@ void VR_Throw_TestUp (Ent self)
 	v0 = v0 * qc::VRMetersToUnits();
 	qc::VR_Carry_Throw(self, Ent (prop), v0);
 	// cvar_hget(cvarh_vr_test_throw_up_speed), self.health));
-	bi::dprint (bi::sprintf (QSTRS(57682, "throw test: %s thrown up from %v at %.1f m/s; your health %...."), E(prop)->classname.bits (), E(prop)->origin, qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed), self->health));
+	bi::dprint (bi::sprintf (qstr::throw_test_s_thrown_up_from, E(prop)->classname.bits (), E(prop)->origin, qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed), self->health));
 	// };
 }
 } // namespace qc

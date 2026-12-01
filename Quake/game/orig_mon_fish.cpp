@@ -124,6 +124,18 @@ constexpr int f_pain9 = 5323;
 constexpr int fish_pain = 5324;
 constexpr int monster_fish = 5325;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm fish_bite_wav {61966}; // "fish/bite.wav"
+constexpr game::StrImm fish_death_wav {61967}; // "fish/death.wav"
+constexpr game::StrImm fish_idle_wav {61965}; // "fish/idle.wav"
+constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
+constexpr game::StrImm progs_fish_mdl {55471}; // "progs/fish.mdl"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
+constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -506,7 +518,7 @@ void f_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "fish/idle.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(61965, "fish/idle.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::fish_idle_wav, 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -615,7 +627,7 @@ void fish_melee ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, "fish/bite.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(61966, "fish/bite.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::fish_bite_wav, 1.0f, G->TRUE_);
 	// ldmg = (random() + random()) * 3;
 	t0 = QI(qbi::random());
 	t0 = QI(QF(t0) + qbi::random());
@@ -813,7 +825,7 @@ void f_death1 (Ent self)
 	// void() f_death1 =[      $death1,        f_death2        ] {
 	QCPP_STATE(18.0f, G->f_death2);
 	// sound(self, CHAN_VOICE, "fish/death.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(61967, "fish/death.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::fish_death_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1008,13 +1020,13 @@ void fish_die (Ent self)
 	if (self->health < -20.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib2_mdl, self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib3_mdl, self->health);
 		// self.think = SUB_Remove;
 		self.set (&qfields::think, G->SUB_Remove);
 		// self.nextthink= time + 0.1;
@@ -1149,13 +1161,13 @@ void monster_fish (Ent self)
 		return;
 	}
 	// precache_model2("progs/fish.mdl");
-	bi::precache_model2 (QSTRS(55471, "progs/fish.mdl"));
+	bi::precache_model2 (qstr::progs_fish_mdl);
 	// precache_sound2("fish/death.wav");
-	bi::precache_sound2 (QSTRS(61967, "fish/death.wav"));
+	bi::precache_sound2 (qstr::fish_death_wav);
 	// precache_sound2("fish/bite.wav");
-	bi::precache_sound2 (QSTRS(61966, "fish/bite.wav"));
+	bi::precache_sound2 (qstr::fish_bite_wav);
 	// precache_sound2("fish/idle.wav");
-	bi::precache_sound2 (QSTRS(61965, "fish/idle.wav"));
+	bi::precache_sound2 (qstr::fish_idle_wav);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1196,7 +1208,7 @@ void monster_fish (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/fish.mdl");
-	bi::setmodel (self, QSTRS(55471, "progs/fish.mdl"));
+	bi::setmodel (self, qstr::progs_fish_mdl);
 	// setsize(self, '-16 -16 -24', '16 16 24');
 	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// swimmonster_start();

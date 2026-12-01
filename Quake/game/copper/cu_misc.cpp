@@ -54,6 +54,24 @@ constexpr int cu_target_multiprint = 22630;
 constexpr int cu_viewthing = 22631;
 constexpr int cu_noclass = 22632;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm auto_ {57321}; // "auto"
+constexpr game::StrImm autosaves_disabled_nl {76005}; // "Autosaves disabled\n"
+constexpr game::StrImm autosaves_reenabled_nl {76006}; // "Autosaves reenabled\n"
+constexpr game::StrImm fireball {55310}; // "fireball"
+constexpr game::StrImm misc_sav_wav {76008}; // "misc/sav.wav"
+constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm noclass_spawned_at {53878}; // "noclass spawned at"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
+constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
+constexpr game::StrImm respawning_flag_set_skipping_autosave_nl {76007}; // "RESPAWNING flag set, skipping autosave\n"
+constexpr game::StrImm target_autosave {76004}; // "target_autosave"
+constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -422,7 +440,7 @@ void cu_target_heal_do (Ent self)
 		t1 = QI(t0 != 0.0f);
 		if (t1)
 		{
-			t1 = QI(QCPP_SNE(E(cu_tgt)->classname, QSTR(53483, "player")));
+			t1 = QI(QCPP_SNE(E(cu_tgt)->classname, qstr::player));
 		}
 		if (t0 && QF(t1))
 		{
@@ -1044,7 +1062,7 @@ void cu_toggle_autosave ()
 	// cu_e = find(cu_e, classname, "target_autosave");
 s809573:
 	frame.loop ();
-	cu_e = bi::find (Ent (cu_e), fld::classname, QSTRS(76004, "target_autosave")).ofs ();
+	cu_e = bi::find (Ent (cu_e), fld::classname, qstr::target_autosave).ofs ();
 	// if (!cu_e) break;
 	if (!cu_e)
 	{
@@ -1060,7 +1078,7 @@ s809573:
 		if (!QI(cu_printed))
 		{
 			// bprint("Autosaves disabled\n");
-			bi::bprint (QSTRS(76005, "Autosaves disabled\n"));
+			bi::bprint (qstr::autosaves_disabled_nl);
 			// cu_printed = cu_TRUE;
 			cu_printed = G->TRUE_;
 		}
@@ -1074,7 +1092,7 @@ s809573:
 		if (!QI(cu_printed))
 		{
 			// bprint("Autosaves reenabled\n");
-			bi::bprint (QSTRS(76006, "Autosaves reenabled\n"));
+			bi::bprint (qstr::autosaves_reenabled_nl);
 			// cu_printed = cu_TRUE;
 			cu_printed = G->TRUE_;
 		}
@@ -1106,7 +1124,7 @@ void cu_target_autosave_use (Ent self)
 		self.set (&qfields::enemy, G->world);
 	}
 	// if (cu_activator.classname != "player") return;
-	if (QI(QCPP_SNE(E(G->cu_activator)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->cu_activator)->classname, qstr::player)))
 	{
 		return;
 	}
@@ -1117,7 +1135,7 @@ void cu_target_autosave_use (Ent self)
 		if ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f)
 		{
 			// dprint("RESPAWNING flag set, skipping autosave\n");
-			bi::dprint (QSTRS(76007, "RESPAWNING flag set, skipping autosave\n"));
+			bi::dprint (qstr::respawning_flag_set_skipping_autosave_nl);
 			// return;
 			return;
 		}
@@ -1131,7 +1149,7 @@ void cu_target_autosave_use (Ent self)
 		return;
 	}
 	// sound(cu_activator, cu_CHAN_VOICE, "misc/sav.wav", 1.0, cu_ATTN_NORM);
-	qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, QSTRS(76008, "misc/sav.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, qstr::misc_sav_wav, 1.0f, G->TRUE_);
 	// cu_autosave(cu_activator, self.message);
 	qc::cu_autosave(G->cu_activator, self->message);
 	// }
@@ -1171,10 +1189,10 @@ void cu_target_autosave (Ent self)
 	if (QCPP_SEQ(self->message, G->cu_string_null))
 	{
 		// self.message = "auto";
-		self.set (&qfields::message, QSTRS(57321, "auto"));
+		self.set (&qfields::message, qstr::auto_);
 	}
 	// precache_sound2("misc/sav.wav");
-	bi::precache_sound2 (QSTRS(76008, "misc/sav.wav"));
+	bi::precache_sound2 (qstr::misc_sav_wav);
 	// self.use = cu_target_autosave_use;
 	self.set (&qfields::use, G->cu_target_autosave_use);
 	// }
@@ -1196,7 +1214,7 @@ void cu_lavaball_touch ()
 	if (E(G->other)->takedamage != 0.0f)
 	{
 		// sound (self, cu_CHAN_WEAPON, "zombie/z_hit.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->TRUE_, QSTRS(55623, "zombie/z_hit.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->TRUE_, qstr::zombie_z_hit_wav, 1.0f, G->VR_ATT_DAGGER_);
 		// cu_T_Damage (other, self, self, self.dmg, cu_DMGTYPE_LAVA);
 		qc::cu_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	}
@@ -1229,7 +1247,7 @@ void cu_lavaball_fly (Ent self)
 	// cu_fireball.movetype = cu_MOVETYPE_TOSS;
 	Ent (cu_fireball).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// cu_fireball.classname = "fireball";
-	Ent (cu_fireball).set (&qfields::classname, QSTRS(55310, "fireball"));
+	Ent (cu_fireball).set (&qfields::classname, qstr::fireball);
 	// if (!(self.spawnflags & 4))
 	if (!QI((float)((int)self->spawnflags & (int)4.0f)))
 	{
@@ -1328,9 +1346,9 @@ void cu_misc_fireball (Ent self)
 		return;
 	}
 	// precache_model ("progs/lavaball.mdl");
-	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
+	bi::precache_model (qstr::progs_lavaball_mdl);
 	// self.classname = "fireball";
-	self.set (&qfields::classname, QSTRS(55310, "fireball"));
+	self.set (&qfields::classname, qstr::fireball);
 	// self.wait = cu_zeroconvertdefault(self.wait, 3);
 	self.set (&qfields::wait, qc::cu_zeroconvertdefault(self->wait, 3.0f));
 	// self.cu_rand = cu_zeroconvertdefault(self.cu_rand, 5);
@@ -1403,7 +1421,7 @@ void cu_target_multiprint_use ()
 		if (!QI((float)((int)self->spawnflags & (int)1.0f)))
 		{
 			// sound (cu_activator, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-			qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
 		}
 		// self.message = self.noise;
 		self.set (&qfields::message, self->noise);
@@ -1460,9 +1478,9 @@ void cu_viewthing (Ent self)
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// precache_model ("progs/player.mdl");
-	bi::precache_model (QSTRS(55482, "progs/player.mdl"));
+	bi::precache_model (qstr::progs_player_mdl);
 	// setmodel (self, "progs/player.mdl");
-	bi::setmodel (self, QSTRS(55482, "progs/player.mdl"));
+	bi::setmodel (self, qstr::progs_player_mdl);
 	// }
 }
 
@@ -1472,7 +1490,7 @@ void cu_noclass (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_noclass);
 	// cu_dprint3("noclass spawned at",vtos(self.origin),"\n");
-	qc::cu_dprint3 (QSTRS(53878, "noclass spawned at"), game::Str (QI (bi::vtos (self->origin).bits ())), QSTRS(53510, "\n"));
+	qc::cu_dprint3 (qstr::noclass_spawned_at, game::Str (QI (bi::vtos (self->origin).bits ())), qstr::nl);
 	// remove (self);
 	bi::remove (self);
 	// }

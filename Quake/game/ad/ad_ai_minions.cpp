@@ -37,6 +37,11 @@ constexpr int ad_Explode_Egg = 10214;
 constexpr int ad_Hatch_Egg = 10215;
 constexpr int ad_Create_Egg = 10216;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -124,7 +129,7 @@ void ad_update_minioncount (Ent ad_msource, float ad_countupd)
 			// ad_msource.ad_minion_trigger = 0;
 			ad_msource.set (&qfields::ad_minion_trigger, 0.0f);
 			// if (ad_msource.ad_miniontarget != "") {
-			if (QI(QCPP_SNE(E(ad_msource)->ad_miniontarget, QSTR(53425, ""))))
+			if (QI(QCPP_SNE(E(ad_msource)->ad_miniontarget, qstr::empty)))
 			{
 				// ad_trigger_strs(ad_msource.ad_miniontarget, ad_msource);
 				qc::ad_trigger_strs(E(ad_msource)->ad_miniontarget, ad_msource);
@@ -301,7 +306,7 @@ void ad_Explode_Egg (Ent self)
 	const FnFrame frame (fnum::ad_Explode_Egg);
 	float t0;
 	// setmodel (self, "");
-	bi::setmodel (self, QSTRS(53425, ""));
+	bi::setmodel (self, qstr::empty);
 	// if (self.ad_classgroup == ad_CT_MONWRAITH) self.ad_gib1mdl = ad_MODEL_PROJ_WSHELL;
 	if (self->ad_classgroup == G->ad_CT_MONWRAITH)
 	{

@@ -35,6 +35,47 @@ constexpr int VR_ACT_End = 21732;
 constexpr int VR_ACT_Start = 21733;
 constexpr int VR_AmmoColor_TestFrame = 21734;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ammocolor {75644}; // "ammocolor"
+constexpr game::StrImm ammocolor_fail_case_g_s_timed {75645}; // "ammocolor: FAIL case %g (%s): timed out, the readout at %g\n"
+constexpr game::StrImm ammocolor_no_player_nl {75641}; // "ammocolor: no player\n"
+constexpr game::StrImm ammocolor_s_s_s_state_g {75648}; // "ammocolor: %s %s%s: state %g (want %g)\n"
+constexpr game::StrImm ammocolor_scene_a_shotgun_at_a {75642}; // "ammocolor: scene: a shotgun at a fifth in the main hand, ..."
+constexpr game::StrImm ammocolor_scene_an_empty_nailgun_in {75643}; // "ammocolor: scene: an empty nailgun in the main hand\n"
+constexpr game::StrImm ammocolor_skip_the_widowmaker_ad_s {75640}; // "ammocolor: SKIP the Widowmaker (AD's upgrades are not on ..."
+constexpr game::StrImm case_g_s_s_g_of {75646}; // "case %g: %s, %s, %g of %g loaded"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fail {53507}; // "FAIL"
+constexpr game::StrImm holstered {75647}; // "holstered"
+constexpr game::StrImm lying {58570}; // "lying"
+constexpr game::StrImm main_hand {55897}; // "main hand"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54936}; // "-1"
+constexpr game::StrImm n1_2 {54853}; // "1"
+constexpr game::StrImm n2 {54925}; // "2"
+constexpr game::StrImm nail_pistol {72223}; // "nail pistol"
+constexpr game::StrImm nailgun {58998}; // "nailgun"
+constexpr game::StrImm off_hand {55896}; // "off hand"
+constexpr game::StrImm pass {53506}; // "PASS"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm revolver {58166}; // "revolver"
+constexpr game::StrImm shotgun {58864}; // "shotgun"
+constexpr game::StrImm the_option_off {75649}; // ", the option off"
+constexpr game::StrImm vr_ammo_color_debug {51544}; // "vr_ammo_color_debug"
+constexpr game::StrImm vr_ammo_color_probe {75639}; // "vr_ammo_color_probe"
+constexpr game::StrImm vr_ammo_color_seen {51545}; // "vr_ammo_color_seen"
+constexpr game::StrImm vr_ammo_color_seen2 {51546}; // "vr_ammo_color_seen2"
+constexpr game::StrImm vr_ammo_color_seen3 {51547}; // "vr_ammo_color_seen3"
+constexpr game::StrImm vr_ammo_color_seen4 {51548}; // "vr_ammo_color_seen4"
+constexpr game::StrImm vr_ammo_color_warn {51549}; // "vr_ammo_color_warn"
+constexpr game::StrImm vr_ammocolor_test {51554}; // "vr_ammocolor_test"
+constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
+constexpr game::StrImm vr_wofs_wpntxtmode_37 {53394}; // "vr_wofs_wpntxtmode_37"
+constexpr game::StrImm vr_wofs_wpntxtmode_39 {53395}; // "vr_wofs_wpntxtmode_39"
+constexpr game::StrImm widowmaker {70372}; // "Widowmaker"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -143,25 +184,25 @@ Str VR_ACT_Name (float g_)
 	// if(g == 1) { return "nailgun"; }
 	if (g_ == 1.0f)
 	{
-		return Str (QSTR(58998, "nailgun"));
+		return qstr::nailgun;
 	}
 	// if(g == 2) { return "nail pistol"; }
 	if (g_ == 2.0f)
 	{
-		return Str (QSTR(72223, "nail pistol"));
+		return qstr::nail_pistol;
 	}
 	// if(g == 3) { return "revolver"; }
 	if (g_ == 3.0f)
 	{
-		return Str (QSTR(58166, "revolver"));
+		return qstr::revolver;
 	}
 	// if(g == 4) { return "Widowmaker"; }
 	if (g_ == 4.0f)
 	{
-		return Str (QSTR(70372, "Widowmaker"));
+		return qstr::widowmaker;
 	}
 	// return "shotgun";
-	return Str (QSTR(58864, "shotgun"));
+	return qstr::shotgun;
 }
 
 // vr_ammocolor_test.qc:70
@@ -238,17 +279,17 @@ void VR_ACT_End ()
 		G->vr_act_prop = G->world;
 	}
 	// cvar_set("vr_ammo_color_probe", "-1");
-	bi::cvar_set (QSTRS(75639, "vr_ammo_color_probe"), QSTRS(54936, "-1"));
+	bi::cvar_set (qstr::vr_ammo_color_probe, qstr::n1);
 	// cvar_set("vr_ammo_color_warn", ftos(vr_act_warn));
-	bi::cvar_set (QSTRS(51549, "vr_ammo_color_warn"), Str (QI (bi::ftos (G->vr_act_warn).bits ())));
+	bi::cvar_set (qstr::vr_ammo_color_warn, Str (QI (bi::ftos (G->vr_act_warn).bits ())));
 	// cvar_set("vr_ammo_color_debug", ftos(vr_act_debug));
-	bi::cvar_set (QSTRS(51544, "vr_ammo_color_debug"), Str (QI (bi::ftos (G->vr_act_debug).bits ())));
+	bi::cvar_set (qstr::vr_ammo_color_debug, Str (QI (bi::ftos (G->vr_act_debug).bits ())));
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_act_grip));
-	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_act_grip).bits ())));
+	bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_act_grip).bits ())));
 	// cvar_set("vr_wofs_wpntxtmode_37", ftos(vr_act_npText));
-	bi::cvar_set (QSTRS(53394, "vr_wofs_wpntxtmode_37"), Str (QI (bi::ftos (G->vr_act_npText).bits ())));
+	bi::cvar_set (qstr::vr_wofs_wpntxtmode_37, Str (QI (bi::ftos (G->vr_act_npText).bits ())));
 	// cvar_set("vr_wofs_wpntxtmode_39", ftos(vr_act_rvText));
-	bi::cvar_set (QSTRS(53395, "vr_wofs_wpntxtmode_39"), Str (QI (bi::ftos (G->vr_act_rvText).bits ())));
+	bi::cvar_set (qstr::vr_wofs_wpntxtmode_39, Str (QI (bi::ftos (G->vr_act_rvText).bits ())));
 	// vr_act_case = -1;
 	G->vr_act_case = -1.0f;
 	// };
@@ -278,13 +319,13 @@ void VR_ACT_Start ()
 	// cvar_set("vr_ammo_color_warn", warn ? "1" : "0");
 	if (warn != 0.0f)
 	{
-		ternary = QSTR(54853, "1");
+		ternary = qstr::n1_2.id ();
 	}
 	else
 	{
-		ternary = QSTR(53525, "0");
+		ternary = qstr::n0.id ();
 	}
-	bi::cvar_set (QSTRS(51549, "vr_ammo_color_warn"), Str (ternary));
+	bi::cvar_set (qstr::vr_ammo_color_warn, Str (ternary));
 	// vr_act_hand = (c == 15 || c == 16) ? cVR_OffHand : cVR_MainHand;
 	if ((c == 15.0f) || (c == 16.0f))
 	{
@@ -320,15 +361,15 @@ void VR_ACT_Start ()
 		G->vr_act_prop = G->world;
 	}
 	// cvar_set("vr_ammo_color_probe", "-1");
-	bi::cvar_set (QSTRS(75639, "vr_ammo_color_probe"), QSTRS(54936, "-1"));
+	bi::cvar_set (qstr::vr_ammo_color_probe, qstr::n1);
 	// cvar_set("vr_ammo_color_seen", "-1");
-	bi::cvar_set (QSTRS(51545, "vr_ammo_color_seen"), QSTRS(54936, "-1"));
+	bi::cvar_set (qstr::vr_ammo_color_seen, qstr::n1);
 	// cvar_set("vr_ammo_color_seen2", "-1");
-	bi::cvar_set (QSTRS(51546, "vr_ammo_color_seen2"), QSTRS(54936, "-1"));
+	bi::cvar_set (qstr::vr_ammo_color_seen2, qstr::n1);
 	// cvar_set("vr_ammo_color_seen3", "-1");
-	bi::cvar_set (QSTRS(51547, "vr_ammo_color_seen3"), QSTRS(54936, "-1"));
+	bi::cvar_set (qstr::vr_ammo_color_seen3, qstr::n1);
 	// cvar_set("vr_ammo_color_seen4", "-1");
-	bi::cvar_set (QSTRS(51548, "vr_ammo_color_seen4"), QSTRS(54936, "-1"));
+	bi::cvar_set (qstr::vr_ammo_color_seen4, qstr::n1);
 	// entity p = vr_act_player;
 	p = G->vr_act_player.ofs ();
 	// if(vr_act_mode == 2)
@@ -390,13 +431,13 @@ void VR_ACT_Start ()
 			// self = os;
 		}
 		// cvar_set("vr_ammo_color_probe", "2"); // (the left hip's stat: body::LeftHip)
-		bi::cvar_set (QSTRS(75639, "vr_ammo_color_probe"), QSTRS(54925, "2"));
+		bi::cvar_set (qstr::vr_ammo_color_probe, qstr::n2);
 	}
 	// if(g == 4 && vr_act_size <= 2)
 	if ((g_ == 4.0f) && (G->vr_act_size <= 2.0f))
 	{
 		// VR_Test_Print("ammocolor: SKIP the Widowmaker (AD's upgrades are not on here)\n");
-		qc::VR_Test_Print(QSTRS(75640, "ammocolor: SKIP the Widowmaker (AD's upgrades are not on her..."));
+		qc::VR_Test_Print(qstr::ammocolor_skip_the_widowmaker_ad_s);
 		// vr_act_case = vr_act_case + 3;
 		G->vr_act_case = G->vr_act_case + 3.0f;
 		// if(vr_act_case >= VR_ACT_CASES) { VR_ACT_End(); return; }
@@ -444,13 +485,13 @@ void VR_AmmoColor_TestFrame ()
 	if (req != 0.0f)
 	{
 		// cvar_set("vr_ammocolor_test", "0");
-		bi::cvar_set (QSTRS(51554, "vr_ammocolor_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_ammocolor_test, qstr::n0);
 		// vr_act_player = VR_Player();
-		G->vr_act_player = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
+		G->vr_act_player = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 		// if(!vr_act_player) { bprint("ammocolor: no player\n"); return; }
 		if (!G->vr_act_player)
 		{
-			bi::bprint (QSTRS(75641, "ammocolor: no player\n"));
+			bi::bprint (qstr::ammocolor_no_player_nl);
 			return;
 		}
 		// if(req == 2)
@@ -461,7 +502,7 @@ void VR_AmmoColor_TestFrame ()
 			// VR_ACT_Give(cVR_OffHand, 1, 2);
 			qc::VR_ACT_Give(G->cVR_OffHand, 1.0f, 2.0f);
 			// dprint("ammocolor: scene: a shotgun at a fifth in the main hand, an empty nailgun in the off hand\n");
-			bi::dprint (QSTRS(75642, "ammocolor: scene: a shotgun at a fifth in the main hand, an ..."));
+			bi::dprint (qstr::ammocolor_scene_a_shotgun_at_a);
 			// return;
 			return;
 		}
@@ -471,12 +512,12 @@ void VR_AmmoColor_TestFrame ()
 			// VR_ACT_Give(cVR_MainHand, 1, 2);
 			qc::VR_ACT_Give(G->TRUE_, 1.0f, 2.0f);
 			// dprint("ammocolor: scene: an empty nailgun in the main hand\n");
-			bi::dprint (QSTRS(75643, "ammocolor: scene: an empty nailgun in the main hand\n"));
+			bi::dprint (qstr::ammocolor_scene_an_empty_nailgun_in);
 			// return;
 			return;
 		}
 		// VR_Test_BeginFlags("ammocolor", VR_TEST_LOUD); // (broadcast: its verdict ends a run without developer 1)
-		qc::VR_Test_BeginFlags(QSTRS(75644, "ammocolor"), G->TRUE_);
+		qc::VR_Test_BeginFlags(qstr::ammocolor, G->TRUE_);
 		// vr_act_warn = cvar_hget(cvarh_vr_ammo_color_warn);
 		G->vr_act_warn = qbi::cvar_hget(G->cvarh_vr_ammo_color_warn);
 		// vr_act_debug = cvar_hget(cvarh_vr_ammo_color_debug);
@@ -484,17 +525,17 @@ void VR_AmmoColor_TestFrame ()
 		// vr_act_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
 		G->vr_act_grip = qbi::cvar_hget(G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1_2);
 		// vr_act_npText = cvar_hget(cvarh_vr_wofs_wpntxtmode_37);
 		G->vr_act_npText = qbi::cvar_hget(G->cvarh_vr_wofs_wpntxtmode_37);
 		// vr_act_rvText = cvar_hget(cvarh_vr_wofs_wpntxtmode_39);
 		G->vr_act_rvText = qbi::cvar_hget(G->cvarh_vr_wofs_wpntxtmode_39);
 		// cvar_set("vr_wofs_wpntxtmode_37", "1");
-		bi::cvar_set (QSTRS(53394, "vr_wofs_wpntxtmode_37"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_wofs_wpntxtmode_37, qstr::n1_2);
 		// cvar_set("vr_wofs_wpntxtmode_39", "1");
-		bi::cvar_set (QSTRS(53395, "vr_wofs_wpntxtmode_39"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_wofs_wpntxtmode_39, qstr::n1_2);
 		// cvar_set("vr_ammo_color_debug", "1");
-		bi::cvar_set (QSTRS(51544, "vr_ammo_color_debug"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_ammo_color_debug, qstr::n1_2);
 		// vr_act_case = 0;
 		G->vr_act_case = 0.0f;
 		// VR_ACT_Start();
@@ -563,7 +604,7 @@ void VR_AmmoColor_TestFrame ()
 		{
 			// VR_ACT_Name(VR_ACT_Gun(vr_act_case)), seen));
 			I(OFS_RETURN) = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case)).id ();
-			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(75645, "ammocolor: FAIL case %g (%s): timed out, the readout at %g\n"), G->vr_act_case, F(OFS_RETURN), seen).bits ())));
+			qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::ammocolor_fail_case_g_s_timed, G->vr_act_case, F(OFS_RETURN), seen).bits ())));
 			// vr_test_fail = vr_test_fail + 1;
 			G->vr_test_fail = G->vr_test_fail + 1.0f;
 			// else
@@ -579,49 +620,49 @@ void VR_AmmoColor_TestFrame ()
 	t1 = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case)).bits ();
 	if (G->vr_act_mode == 1.0f)
 	{
-		ternary_77511 = QSTR(75647, "holstered");
+		ternary_77511 = qstr::holstered.id ();
 	}
 	else
 	{
 		if (G->vr_act_mode == 2.0f)
 		{
-			ternary_77512 = QSTR(58570, "lying");
+			ternary_77512 = qstr::lying.id ();
 		}
 		else
 		{
 			if (G->vr_act_hand == G->cVR_OffHand)
 			{
-				ternary_77513 = QSTR(55896, "off hand");
+				ternary_77513 = qstr::off_hand.id ();
 			}
 			else
 			{
-				ternary_77513 = QSTR(55897, "main hand");
+				ternary_77513 = qstr::main_hand.id ();
 			}
 			ternary_77512 = ternary_77513;
 		}
 		ternary_77511 = ternary_77512;
 	}
-	what = bi::sprintf (QSTRS(75646, "case %g: %s, %s, %g of %g loaded"), G->vr_act_case, t1, ternary_77511, G->vr_act_loaded, G->vr_act_size).id ();
+	what = bi::sprintf (qstr::case_g_s_s_g_of, G->vr_act_case, t1, ternary_77511, G->vr_act_loaded, G->vr_act_size).id ();
 	// VR_Test_Print(sprintf("ammocolor: %s %s%s: state %g (want %g)\n", ok ? "PASS" : "FAIL", what,
 	if (ok != 0.0f)
 	{
-		ternary_77514 = QSTR(53506, "PASS");
+		ternary_77514 = qstr::pass.id ();
 	}
 	else
 	{
-		ternary_77514 = QSTR(53507, "FAIL");
+		ternary_77514 = qstr::fail.id ();
 		// cvar_hget(cvarh_vr_ammo_color_warn) ? "" : ", the option off", state, vr_act_expect));
 	}
 	t0 = qbi::cvar_hget(G->cvarh_vr_ammo_color_warn) != 0.0f;
 	if (QI(t0))
 	{
-		ternary_77515 = QSTR(53425, "");
+		ternary_77515 = qstr::empty.id ();
 	}
 	else
 	{
-		ternary_77515 = QSTR(75649, ", the option off");
+		ternary_77515 = qstr::the_option_off.id ();
 	}
-	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(75648, "ammocolor: %s %s%s: state %g (want %g)\n"), ternary_77514, what, ternary_77515, state, G->vr_act_expect).bits ())));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::ammocolor_s_s_s_state_g, ternary_77514, what, ternary_77515, state, G->vr_act_expect).bits ())));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
 	// vr_act_case = vr_act_case + 1;

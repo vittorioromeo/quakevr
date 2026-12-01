@@ -53,6 +53,16 @@ constexpr int ad_tbaby_finaldeath = 12734;
 constexpr int ad_tbaby_die = 12735;
 constexpr int ad_monster_tarbaby = 12736;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm blob_death1_wav {62050}; // "blob/death1.wav"
+constexpr game::StrImm blob_hit1_wav {62045}; // "blob/hit1.wav"
+constexpr game::StrImm blob_land1_wav {62046}; // "blob/land1.wav"
+constexpr game::StrImm blob_sight1_wav {53641}; // "blob/sight1.wav"
+constexpr game::StrImm progs_mon_tarbaby_mdl {68851}; // "progs/mon_tarbaby.mdl"
+constexpr game::StrImm was_slimed_by_a_spawn_nl {56665}; // " was slimed by a Spawn\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -282,13 +292,13 @@ void ad_Tar_JumpTouch ()
 				qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg, G->TRUE_);
 				// sound (self, ad_CHAN_WEAPON, "blob/hit1.wav", 1, ad_ATTN_NORM);
 			}
-			qc::sound(G->self, G->TRUE_, QSTRS(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, qstr::blob_hit1_wav, 1.0f, G->TRUE_);
 		}
 		// else sound (self, ad_CHAN_WEAPON, "blob/land1.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, QSTRS(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, qstr::blob_land1_wav, 1.0f, G->TRUE_);
 		// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 	}
 	if (E(G->self)->health < 1.0f)
@@ -617,13 +627,13 @@ void ad_monster_tarbaby ()
 		return;
 	}
 	// self.mdl = "progs/mon_tarbaby.mdl";
-	game::self ().set (&qfields::mdl, QSTRS(68851, "progs/mon_tarbaby.mdl"));
+	game::self ().set (&qfields::mdl, qstr::progs_mon_tarbaby_mdl);
 	// self.ad_headmdl = ad_string_null;
 	game::self ().set (&qfields::ad_headmdl, G->ad_string_null);
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_idle_sound = "blob/sight1.wav";
-	game::self ().set (&qfields::ad_idle_sound, QSTRS(53641, "blob/sight1.wav"));
+	game::self ().set (&qfields::ad_idle_sound, qstr::blob_sight1_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_sight_sound = self.ad_idle_sound;
@@ -631,13 +641,13 @@ void ad_monster_tarbaby ()
 	// self.ad_pain_sound = self.ad_idle_sound;
 	game::self ().set (&qfields::ad_pain_sound, E(G->self)->ad_idle_sound);
 	// self.ad_death_sound = "blob/death1.wav";
-	game::self ().set (&qfields::ad_death_sound, QSTRS(62050, "blob/death1.wav"));
+	game::self ().set (&qfields::ad_death_sound, qstr::blob_death1_wav);
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (E(G->self)->ad_death_sound);
 	// precache_sound ("blob/hit1.wav");
-	bi::precache_sound (QSTRS(62045, "blob/hit1.wav"));
+	bi::precache_sound (qstr::blob_hit1_wav);
 	// precache_sound ("blob/land1.wav");
-	bi::precache_sound (QSTRS(62046, "blob/land1.wav"));
+	bi::precache_sound (qstr::blob_land1_wav);
 	// if (self.healamount > 0) ad_CacheHealthpacks();
 	if (E(G->self)->healamount > 0.0f)
 	{
@@ -664,7 +674,7 @@ void ad_monster_tarbaby ()
 	// self.ad_pain_flinch = 20;
 	game::self ().set (&qfields::ad_pain_flinch, 20.0f);
 	// self.ad_deathstring = " was slimed by a Spawn\n";
-	game::self ().set (&qfields::ad_deathstring, QSTRS(56665, " was slimed by a Spawn\n"));
+	game::self ().set (&qfields::ad_deathstring, qstr::was_slimed_by_a_spawn_nl);
 	// if (self.ad_death_dmg < 1) self.ad_death_dmg = ad_DAMAGE_TARBABY;
 	if (E(G->self)->ad_death_dmg < 1.0f)
 	{

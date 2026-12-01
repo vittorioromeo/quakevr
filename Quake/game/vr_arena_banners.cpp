@@ -28,6 +28,13 @@ constexpr int VR_ARENA_BannerText = 20754;
 constexpr int VR_ARENA_BannerFrame = 20755;
 constexpr int info_arena_banner = 20756;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm arena_0f_0f_0f_0f_0f {72401}; // "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm info_arena_banner {72402}; // "info_arena_banner"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -144,7 +151,7 @@ Str VR_ARENA_BannerText ()
 	}
 	t0 = qc::VR_ARENA_BannerValue(show);
 	F(OFS_RETURN) = qc::VR_ARENA_BannerSeconds();
-	return bi::sprintf (QSTRS(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score);
+	return bi::sprintf (qstr::arena_0f_0f_0f_0f_0f, G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score);
 }
 
 // vr_arena_banners.qc:75
@@ -234,11 +241,11 @@ void VR_ARENA_BannerFrame ()
 	}
 	else
 	{
-		ternary_77505 = QSTR(53425, "");
+		ternary_77505 = qstr::empty.id ();
 	}
 	text = ternary_77505;
 	// entity e = find(world, classname, "info_arena_banner");
-	e = bi::find (G->world, fld::classname, QSTRS(72402, "info_arena_banner")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::info_arena_banner).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -247,7 +254,7 @@ void VR_ARENA_BannerFrame ()
 		// worldtext_hsettext(e.ar_banner_h, text);
 		bi::worldtext_hsettext (E(e)->ar_banner_h, Str (text));
 		// e = find(e, classname, "info_arena_banner");
-		e = bi::find (Ent (e), fld::classname, QSTRS(72402, "info_arena_banner")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::info_arena_banner).ofs ();
 	}
 	// }
 	// }

@@ -31,6 +31,31 @@ constexpr int VR_Debris_Setup = 1536;
 constexpr int vr_debris_piece = 1537;
 constexpr int VR_Debris_Frame = 1538;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm debris_s_knocks_at_1f_m {55069}; // "debris: %s knocks at %.1f m/s\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm progs_vr_brick1_mdl {55058}; // "progs/vr_brick1.mdl"
+constexpr game::StrImm progs_vr_brick2_mdl {55059}; // "progs/vr_brick2.mdl"
+constexpr game::StrImm progs_vr_brick3_mdl {55060}; // "progs/vr_brick3.mdl"
+constexpr game::StrImm progs_vr_brick4_mdl {55061}; // "progs/vr_brick4.mdl"
+constexpr game::StrImm progs_vr_explosion_debris_mdl {55062}; // "progs/vr_explosion_debris.mdl"
+constexpr game::StrImm progs_vr_rock1_mdl {53712}; // "progs/vr_rock1.mdl"
+constexpr game::StrImm progs_vr_rock2_mdl {53713}; // "progs/vr_rock2.mdl"
+constexpr game::StrImm progs_vr_rock3_mdl {53714}; // "progs/vr_rock3.mdl"
+constexpr game::StrImm progs_vr_rock4_mdl {55056}; // "progs/vr_rock4.mdl"
+constexpr game::StrImm progs_vr_rock5_mdl {55057}; // "progs/vr_rock5.mdl"
+constexpr game::StrImm vr_brick {55070}; // "vr_brick"
+constexpr game::StrImm vr_brick1_wav {55066}; // "vr/brick1.wav"
+constexpr game::StrImm vr_brick2_wav {55067}; // "vr/brick2.wav"
+constexpr game::StrImm vr_brick3_wav {55068}; // "vr/brick3.wav"
+constexpr game::StrImm vr_debris_piece_at_v_s {55075}; // "vr_debris_piece at %v: %s is not a rock or a brick\n"
+constexpr game::StrImm vr_rock {55071}; // "vr_rock"
+constexpr game::StrImm vr_rock1_wav {55063}; // "vr/rock1.wav"
+constexpr game::StrImm vr_rock2_wav {55064}; // "vr/rock2.wav"
+constexpr game::StrImm vr_rock3_wav {55065}; // "vr/rock3.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -48,37 +73,37 @@ void VR_Debris_Precache ()
 	// vr_debris_done = FALSE;
 	G->vr_debris_done = G->cVR_OffHand;
 	// precache_model("progs/vr_rock1.mdl");
-	bi::precache_model (QSTRS(53712, "progs/vr_rock1.mdl"));
+	bi::precache_model (qstr::progs_vr_rock1_mdl);
 	// precache_model("progs/vr_rock2.mdl");
-	bi::precache_model (QSTRS(53713, "progs/vr_rock2.mdl"));
+	bi::precache_model (qstr::progs_vr_rock2_mdl);
 	// precache_model("progs/vr_rock3.mdl");
-	bi::precache_model (QSTRS(53714, "progs/vr_rock3.mdl"));
+	bi::precache_model (qstr::progs_vr_rock3_mdl);
 	// precache_model("progs/vr_rock4.mdl");
-	bi::precache_model (QSTRS(55056, "progs/vr_rock4.mdl"));
+	bi::precache_model (qstr::progs_vr_rock4_mdl);
 	// precache_model("progs/vr_rock5.mdl");
-	bi::precache_model (QSTRS(55057, "progs/vr_rock5.mdl"));
+	bi::precache_model (qstr::progs_vr_rock5_mdl);
 	// precache_model("progs/vr_brick1.mdl");
-	bi::precache_model (QSTRS(55058, "progs/vr_brick1.mdl"));
+	bi::precache_model (qstr::progs_vr_brick1_mdl);
 	// precache_model("progs/vr_brick2.mdl");
-	bi::precache_model (QSTRS(55059, "progs/vr_brick2.mdl"));
+	bi::precache_model (qstr::progs_vr_brick2_mdl);
 	// precache_model("progs/vr_brick3.mdl");
-	bi::precache_model (QSTRS(55060, "progs/vr_brick3.mdl"));
+	bi::precache_model (qstr::progs_vr_brick3_mdl);
 	// precache_model("progs/vr_brick4.mdl");
-	bi::precache_model (QSTRS(55061, "progs/vr_brick4.mdl"));
+	bi::precache_model (qstr::progs_vr_brick4_mdl);
 	// precache_model("progs/vr_explosion_debris.mdl"); // an explosion's chunks (the engine's: vr_explosiondebris.cpp)
-	bi::precache_model (QSTRS(55062, "progs/vr_explosion_debris.mdl"));
+	bi::precache_model (qstr::progs_vr_explosion_debris_mdl);
 	// precache_sound("vr/rock1.wav"); // a stone's thud (Misc/quakevr/make_sounds.py)
-	bi::precache_sound (QSTRS(55063, "vr/rock1.wav"));
+	bi::precache_sound (qstr::vr_rock1_wav);
 	// precache_sound("vr/rock2.wav");
-	bi::precache_sound (QSTRS(55064, "vr/rock2.wav"));
+	bi::precache_sound (qstr::vr_rock2_wav);
 	// precache_sound("vr/rock3.wav");
-	bi::precache_sound (QSTRS(55065, "vr/rock3.wav"));
+	bi::precache_sound (qstr::vr_rock3_wav);
 	// precache_sound("vr/brick1.wav"); // a brick's clack
-	bi::precache_sound (QSTRS(55066, "vr/brick1.wav"));
+	bi::precache_sound (qstr::vr_brick1_wav);
 	// precache_sound("vr/brick2.wav");
-	bi::precache_sound (QSTRS(55067, "vr/brick2.wav"));
+	bi::precache_sound (qstr::vr_brick2_wav);
 	// precache_sound("vr/brick3.wav");
-	bi::precache_sound (QSTRS(55068, "vr/brick3.wav"));
+	bi::precache_sound (qstr::vr_brick3_wav);
 	// };
 }
 
@@ -97,16 +122,16 @@ Str VR_Debris_Sound (Ent e)
 		// return k < 1 ? "vr/brick1.wav" : (k < 2 ? "vr/brick2.wav" : "vr/brick3.wav");
 		if (k < 1.0f)
 		{
-			ternary = QSTR(55066, "vr/brick1.wav");
+			ternary = qstr::vr_brick1_wav.id ();
 			return Str (ternary);
 		}
 		if (k < 2.0f)
 		{
-			ternary_77502 = QSTR(55067, "vr/brick2.wav");
+			ternary_77502 = qstr::vr_brick2_wav.id ();
 		}
 		else
 		{
-			ternary_77502 = QSTR(55068, "vr/brick3.wav");
+			ternary_77502 = qstr::vr_brick3_wav.id ();
 		}
 		ternary = ternary_77502;
 		return Str (ternary);
@@ -114,16 +139,16 @@ Str VR_Debris_Sound (Ent e)
 	// return k < 1 ? "vr/rock1.wav" : (k < 2 ? "vr/rock2.wav" : "vr/rock3.wav");
 	if (k < 1.0f)
 	{
-		ternary_77503 = QSTR(55063, "vr/rock1.wav");
+		ternary_77503 = qstr::vr_rock1_wav.id ();
 		return Str (ternary_77503);
 	}
 	if (k < 2.0f)
 	{
-		ternary_77504 = QSTR(55064, "vr/rock2.wav");
+		ternary_77504 = qstr::vr_rock2_wav.id ();
 	}
 	else
 	{
-		ternary_77504 = QSTR(55065, "vr/rock3.wav");
+		ternary_77504 = qstr::vr_rock3_wav.id ();
 	}
 	ternary_77503 = ternary_77504;
 	return Str (ternary_77503);
@@ -155,7 +180,7 @@ void VR_Debris_Impact (Ent self, float xSpeed)
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t0))
 	{
-		bi::dprint (bi::sprintf (QSTRS(55069, "debris: %s knocks at %.1f m/s\n"), self->classname.bits (), xSpeed));
+		bi::dprint (bi::sprintf (qstr::debris_s_knocks_at_1f_m, self->classname.bits (), xSpeed));
 	}
 	// };
 }
@@ -179,11 +204,11 @@ void VR_Debris_Setup (Ent e, float kind)
 	// e.classname = kind == 2 ? "vr_brick" : "vr_rock";
 	if (kind == 2.0f)
 	{
-		ternary = QSTR(55070, "vr_brick");
+		ternary = qstr::vr_brick.id ();
 	}
 	else
 	{
-		ternary = QSTR(55071, "vr_rock");
+		ternary = qstr::vr_rock.id ();
 	}
 	e.set (&qfields::classname, game::Str (ternary));
 	// e.vr_debris = kind;
@@ -227,10 +252,10 @@ void vr_debris_piece (Ent self)
 	const FnFrame frame (fnum::vr_debris_piece);
 	float kind;
 	// if(self.model == "")
-	if (QCPP_SEQ(self->model, QSTR(53425, "")))
+	if (QCPP_SEQ(self->model, qstr::empty))
 	{
 		// self.model = "progs/vr_rock1.mdl";
-		self.set (&qfields::model, QSTRS(53712, "progs/vr_rock1.mdl"));
+		self.set (&qfields::model, qstr::progs_vr_rock1_mdl);
 	}
 	// setmodel(self, self.model); // (precached: VR_Debris_Precache)
 	bi::setmodel (self, self->model);
@@ -244,7 +269,7 @@ void vr_debris_piece (Ent self)
 	if (!QI(kind))
 	{
 		// dprint(sprintf("vr_debris_piece at %v: %s is not a rock or a brick\n", self.origin, self.model));
-		bi::dprint (bi::sprintf (QSTRS(55075, "vr_debris_piece at %v: %s is not a rock or a brick\n"), self->origin, self->model.bits ()));
+		bi::dprint (bi::sprintf (qstr::vr_debris_piece_at_v_s, self->origin, self->model.bits ()));
 		// remove(self);
 		bi::remove (self);
 		// return;

@@ -53,6 +53,44 @@ constexpr int ad_ambient_custom_wind = 11457;
 constexpr int ad_ambient_custom_wood = 11458;
 constexpr int ad_ambient_custom_chime = 11459;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ambience_bublfals_wav {68676}; // "ambience/bublfals.wav"
+constexpr game::StrImm ambience_buzz1_wav {56717}; // "ambience/buzz1.wav"
+constexpr game::StrImm ambience_chimes_wav {68692}; // "ambience/chimes.wav"
+constexpr game::StrImm ambience_comp1_wav {56747}; // "ambience/comp1.wav"
+constexpr game::StrImm ambience_drip1_wav {56746}; // "ambience/drip1.wav"
+constexpr game::StrImm ambience_drone6_wav {56745}; // "ambience/drone6.wav"
+constexpr game::StrImm ambience_fl_hum1_wav {56716}; // "ambience/fl_hum1.wav"
+constexpr game::StrImm ambience_hevifals_wav {68675}; // "ambience/hevifals.wav"
+constexpr game::StrImm ambience_hum1_wav {56864}; // "ambience/hum1.wav"
+constexpr game::StrImm ambience_lavagurg_wav {68674}; // "ambience/lavagurg.wav"
+constexpr game::StrImm ambience_rain1_nl_wav {68677}; // "ambience/rain1_nl.wav"
+constexpr game::StrImm ambience_rain2_nl_wav {68678}; // "ambience/rain2_nl.wav"
+constexpr game::StrImm ambience_rumble1_wav {68679}; // "ambience/rumble1.wav"
+constexpr game::StrImm ambience_rumble2_wav {68680}; // "ambience/rumble2.wav"
+constexpr game::StrImm ambience_rumble3_wav {68681}; // "ambience/rumble3.wav"
+constexpr game::StrImm ambience_suck1_wav {56744}; // "ambience/suck1.wav"
+constexpr game::StrImm ambience_swamp1_wav {56749}; // "ambience/swamp1.wav"
+constexpr game::StrImm ambience_swamp2_wav {56750}; // "ambience/swamp2.wav"
+constexpr game::StrImm ambience_thunder1_wav {56748}; // "ambience/thunder1.wav"
+constexpr game::StrImm ambience_water1_wav {61128}; // "ambience/water1.wav"
+constexpr game::StrImm ambience_windgust1_wav {68682}; // "ambience/windgust1.wav"
+constexpr game::StrImm ambience_windgust2_wav {68683}; // "ambience/windgust2.wav"
+constexpr game::StrImm ambience_windgust3_wav {68684}; // "ambience/windgust3.wav"
+constexpr game::StrImm ambience_windgust4_wav {68685}; // "ambience/windgust4.wav"
+constexpr game::StrImm ambience_windgust5_wav {68686}; // "ambience/windgust5.wav"
+constexpr game::StrImm ambience_windgust6_wav {68687}; // "ambience/windgust6.wav"
+constexpr game::StrImm ambience_woodcreak2a_wav {68688}; // "ambience/woodcreak2a.wav"
+constexpr game::StrImm ambience_woodcreak2b_wav {68689}; // "ambience/woodcreak2b.wav"
+constexpr game::StrImm ambience_woodcreak2c_wav {68690}; // "ambience/woodcreak2c.wav"
+constexpr game::StrImm ambience_woodcreak2d_wav {68691}; // "ambience/woodcreak2d.wav"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm missing_sound_file_at {68673}; // "............... Missing sound file at "
+constexpr game::StrImm missing_sound_file_nl {68672}; // "................. Missing sound file\n"
+constexpr game::StrImm nl {53510}; // "\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -97,10 +135,10 @@ void ad_ambient_custom_loop (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_loop);
 	// if (self.noise == "") {
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		// dprint("\b[AMB_CUSTOM_LOOP]\b Missing sound file\n");
-		bi::dprint (QSTRS(68672, "................. Missing sound file\n"));
+		bi::dprint (qstr::missing_sound_file_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -131,7 +169,7 @@ void ad_ambient_comp_hum (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_comp_hum);
 	// self.noise = "ambience/comp1.wav";
-	self.set (&qfields::noise, QSTRS(56747, "ambience/comp1.wav"));
+	self.set (&qfields::noise, qstr::ambience_comp1_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 1;
@@ -149,7 +187,7 @@ void ad_ambient_drip (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_drip);
 	// self.noise = "ambience/drip1.wav";
-	self.set (&qfields::noise, QSTRS(56746, "ambience/drip1.wav"));
+	self.set (&qfields::noise, qstr::ambience_drip1_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -167,7 +205,7 @@ void ad_ambient_drone (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_drone);
 	// self.noise = "ambience/drone6.wav";
-	self.set (&qfields::noise, QSTRS(56745, "ambience/drone6.wav"));
+	self.set (&qfields::noise, qstr::ambience_drone6_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -185,7 +223,7 @@ void ad_ambient_flouro_buzz (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_flouro_buzz);
 	// self.noise = "ambience/buzz1.wav";
-	self.set (&qfields::noise, QSTRS(56717, "ambience/buzz1.wav"));
+	self.set (&qfields::noise, qstr::ambience_buzz1_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 1;
@@ -203,7 +241,7 @@ void ad_ambient_light_buzz (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_light_buzz);
 	// self.noise = "ambience/fl_hum1.wav";
-	self.set (&qfields::noise, QSTRS(56716, "ambience/fl_hum1.wav"));
+	self.set (&qfields::noise, qstr::ambience_fl_hum1_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -221,7 +259,7 @@ void ad_ambient_hum1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_hum1);
 	// self.noise = "ambience/hum1.wav";
-	self.set (&qfields::noise, QSTRS(56864, "ambience/hum1.wav"));
+	self.set (&qfields::noise, qstr::ambience_hum1_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -239,7 +277,7 @@ void ad_ambient_suck_wind (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_suck_wind);
 	// self.noise = "ambience/suck1.wav";
-	self.set (&qfields::noise, QSTRS(56744, "ambience/suck1.wav"));
+	self.set (&qfields::noise, qstr::ambience_suck1_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 1;
@@ -257,7 +295,7 @@ void ad_ambient_swamp1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_swamp1);
 	// self.noise = "ambience/swamp1.wav";
-	self.set (&qfields::noise, QSTRS(56749, "ambience/swamp1.wav"));
+	self.set (&qfields::noise, qstr::ambience_swamp1_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -275,7 +313,7 @@ void ad_ambient_swamp2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_swamp2);
 	// self.noise = "ambience/swamp2.wav";
-	self.set (&qfields::noise, QSTRS(56750, "ambience/swamp2.wav"));
+	self.set (&qfields::noise, qstr::ambience_swamp2_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -293,7 +331,7 @@ void ad_ambient_thunder (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_thunder);
 	// self.noise = "ambience/thunder1.wav";
-	self.set (&qfields::noise, QSTRS(56748, "ambience/thunder1.wav"));
+	self.set (&qfields::noise, qstr::ambience_thunder1_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -311,13 +349,11 @@ void ad_ambient_generalpurpose (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_generalpurpose);
 	// if (self.noise == "") {
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		// dprint("\b[AMBIENT_SOUND]\b Missing sound file at ");
-		bi::dprint (QSTRS(68673, "............... Missing sound file at "));
 		// dprint(vtos(self.origin)); dprint("\n");
-		bi::dprint (bi::vtos (self->origin));
-		bi::dprint (QSTRS(53510, "\n"));
+		game::dprint (qstr::missing_sound_file_at, self->origin, qstr::nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -338,7 +374,7 @@ void ad_ambient_lavagurg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_lavagurg);
 	// self.noise = "ambience/lavagurg.wav";
-	self.set (&qfields::noise, QSTRS(68674, "ambience/lavagurg.wav"));
+	self.set (&qfields::noise, qstr::ambience_lavagurg_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -354,7 +390,7 @@ void ad_ambient_hevifals (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_hevifals);
 	// self.noise = "ambience/hevifals.wav";
-	self.set (&qfields::noise, QSTRS(68675, "ambience/hevifals.wav"));
+	self.set (&qfields::noise, qstr::ambience_hevifals_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -370,7 +406,7 @@ void ad_ambient_bublfals (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_bublfals);
 	// self.noise = "ambience/bublfals.wav";
-	self.set (&qfields::noise, QSTRS(68676, "ambience/bublfals.wav"));
+	self.set (&qfields::noise, qstr::ambience_bublfals_wav);
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
@@ -402,7 +438,7 @@ void ad_ambient_custom_stop (Ent self)
 		return;
 	}
 	// if (self.noise1 != "")
-	if (QI(QCPP_SNE(self->noise1, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise1, qstr::empty)))
 	{
 		// sound (self, self.impulse, self.noise1, self.volume, self.speed);
 		qc::sound(self, self->impulse, self->noise1, self->volume, self->speed);
@@ -462,7 +498,7 @@ void ad_ambient_custom_play ()
 	}
 	else
 	{
-		t0 = QCPP_SNE(self->noise2, QSTR(53425, ""));
+		t0 = QCPP_SNE(self->noise2, qstr::empty);
 		if (QI(t0))
 		{
 			t1 = qbi::random() < 0.5f;
@@ -478,7 +514,7 @@ void ad_ambient_custom_play ()
 			qc::sound(G->self, self->impulse, self->noise, self->volume, self->speed);
 			// if (self.target != "") ad_trigger_strs(self.target, self);
 		}
-		if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->target, qstr::empty)))
 		{
 			qc::ad_trigger_strs(self->target, G->self);
 		}
@@ -599,13 +635,13 @@ void ad_ambient_custom_sound ()
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.noise == "") {
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->noise, qstr::empty))
 	{
 		// dprint("\b[AMBIENT_SOUND]\b Missing sound file at ");
-		bi::dprint (QSTRS(68673, "............... Missing sound file at "));
+		bi::dprint (qstr::missing_sound_file_at);
 		// dprint(vtos(self.origin)); dprint("\n");
 		bi::dprint (bi::vtos (E(G->self)->origin));
-		bi::dprint (QSTRS(53510, "\n"));
+		bi::dprint (qstr::nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
@@ -616,12 +652,12 @@ void ad_ambient_custom_sound ()
 	// precache_sound (self.noise);
 	bi::precache_sound (E(G->self)->noise);
 	// if (self.noise1 != "") precache_sound (self.noise1);
-	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise1, qstr::empty)))
 	{
 		bi::precache_sound (E(G->self)->noise1);
 	}
 	// if (self.noise2 != "") precache_sound (self.noise2);
-	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise2, qstr::empty)))
 	{
 		bi::precache_sound (E(G->self)->noise2);
 	}
@@ -690,7 +726,7 @@ void ad_ambient_custom_sound ()
 		game::self ().set (&qfields::speed, G->TRUE_);
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -752,9 +788,9 @@ void ad_ambient_custom_water (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_water);
 	// if (self.noise == "") self.noise = "ambience/water1.wav";
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
-		self.set (&qfields::noise, QSTRS(61128, "ambience/water1.wav"));
+		self.set (&qfields::noise, qstr::ambience_water1_wav);
 	}
 	// if (!self.volume) self.volume = 0.75;
 	if (!QI(self->volume))
@@ -775,7 +811,7 @@ void ad_ambient_custom_rain ()
 	if (E(G->self)->count == 1.0f)
 	{
 		// self.noise = "ambience/rain1_nl.wav";
-		game::self ().set (&qfields::noise, QSTRS(68677, "ambience/rain1_nl.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_rain1_nl_wav);
 		// if (!self.speed) self.speed = 2;
 		if (!QI(E(G->self)->speed))
 		{
@@ -793,7 +829,7 @@ void ad_ambient_custom_rain ()
 	}
 	else
 	{
-		game::self ().set (&qfields::noise, QSTRS(68678, "ambience/rain2_nl.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_rain2_nl_wav);
 		// if (!self.speed) self.speed = 1;
 		if (!QI(E(G->self)->speed))
 		{
@@ -827,11 +863,11 @@ void ad_ambient_custom_rumble ()
 	const FnFrame frame (fnum::ad_ambient_custom_rumble);
 	float t0;
 	// precache_sound ("ambience/rumble1.wav");
-	bi::precache_sound (QSTRS(68679, "ambience/rumble1.wav"));
+	bi::precache_sound (qstr::ambience_rumble1_wav);
 	// precache_sound ("ambience/rumble2.wav");
-	bi::precache_sound (QSTRS(68680, "ambience/rumble2.wav"));
+	bi::precache_sound (qstr::ambience_rumble2_wav);
 	// precache_sound ("ambience/rumble3.wav");
-	bi::precache_sound (QSTRS(68681, "ambience/rumble3.wav"));
+	bi::precache_sound (qstr::ambience_rumble3_wav);
 	// if (self.count < 0) self.count = random()*3;
 	if (E(G->self)->count < 0.0f)
 	{
@@ -842,7 +878,7 @@ void ad_ambient_custom_rumble ()
 	if (E(G->self)->count <= 1.0f)
 	{
 		// self.noise = "ambience/rumble1.wav";
-		game::self ().set (&qfields::noise, QSTRS(68679, "ambience/rumble1.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_rumble1_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -850,12 +886,12 @@ void ad_ambient_custom_rumble ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68680, "ambience/rumble2.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_rumble2_wav);
 				// else self.noise2 = "ambience/rumble3.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68681, "ambience/rumble3.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_rumble3_wav);
 				// else if (self.count <= 2) {
 			}
 		}
@@ -863,7 +899,7 @@ void ad_ambient_custom_rumble ()
 	else if (E(G->self)->count <= 2.0f)
 	{
 		// self.noise = "ambience/rumble2.wav";
-		game::self ().set (&qfields::noise, QSTRS(68680, "ambience/rumble2.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_rumble2_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -871,12 +907,12 @@ void ad_ambient_custom_rumble ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68679, "ambience/rumble1.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_rumble1_wav);
 				// else self.noise2 = "ambience/rumble3.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68681, "ambience/rumble3.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_rumble3_wav);
 				// else {
 				// self.noise = "ambience/rumble3.wav";
 			}
@@ -884,7 +920,7 @@ void ad_ambient_custom_rumble ()
 	}
 	else
 	{
-		game::self ().set (&qfields::noise, QSTRS(68681, "ambience/rumble3.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_rumble3_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -892,12 +928,12 @@ void ad_ambient_custom_rumble ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68679, "ambience/rumble1.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_rumble1_wav);
 				// else self.noise2 = "ambience/rumble2.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68680, "ambience/rumble2.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_rumble2_wav);
 				// if (!self.volume) { self.t_width = 0.5; self.t_length = 0.5; }
 			}
 		}
@@ -940,17 +976,17 @@ void ad_ambient_custom_wind ()
 	const FnFrame frame (fnum::ad_ambient_custom_wind);
 	float t0;
 	// precache_sound ("ambience/windgust1.wav");
-	bi::precache_sound (QSTRS(68682, "ambience/windgust1.wav"));
+	bi::precache_sound (qstr::ambience_windgust1_wav);
 	// precache_sound ("ambience/windgust2.wav");
-	bi::precache_sound (QSTRS(68683, "ambience/windgust2.wav"));
+	bi::precache_sound (qstr::ambience_windgust2_wav);
 	// precache_sound ("ambience/windgust3.wav");
-	bi::precache_sound (QSTRS(68684, "ambience/windgust3.wav"));
+	bi::precache_sound (qstr::ambience_windgust3_wav);
 	// precache_sound ("ambience/windgust4.wav");
-	bi::precache_sound (QSTRS(68685, "ambience/windgust4.wav"));
+	bi::precache_sound (qstr::ambience_windgust4_wav);
 	// precache_sound ("ambience/windgust5.wav");
-	bi::precache_sound (QSTRS(68686, "ambience/windgust5.wav"));
+	bi::precache_sound (qstr::ambience_windgust5_wav);
 	// precache_sound ("ambience/windgust6.wav");
-	bi::precache_sound (QSTRS(68687, "ambience/windgust6.wav"));
+	bi::precache_sound (qstr::ambience_windgust6_wav);
 	// if (self.count < 0) self.count = random()*6;
 	if (E(G->self)->count < 0.0f)
 	{
@@ -961,7 +997,7 @@ void ad_ambient_custom_wind ()
 	if (E(G->self)->count <= 1.0f)
 	{
 		// self.noise = "ambience/windgust1.wav";
-		game::self ().set (&qfields::noise, QSTRS(68682, "ambience/windgust1.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_windgust1_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -969,12 +1005,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68683, "ambience/windgust2.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust2_wav);
 				// else self.noise2 = "ambience/windgust3.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68684, "ambience/windgust3.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust3_wav);
 				// else if (self.count <= 2) {
 			}
 		}
@@ -982,7 +1018,7 @@ void ad_ambient_custom_wind ()
 	else if (E(G->self)->count <= 2.0f)
 	{
 		// self.noise = "ambience/windgust2.wav";
-		game::self ().set (&qfields::noise, QSTRS(68683, "ambience/windgust2.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_windgust2_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -990,12 +1026,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68682, "ambience/windgust1.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust1_wav);
 				// else self.noise2 = "ambience/windgust3.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68684, "ambience/windgust3.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust3_wav);
 				// else if (self.count <= 3) {
 			}
 		}
@@ -1003,7 +1039,7 @@ void ad_ambient_custom_wind ()
 	else if (E(G->self)->count <= 3.0f)
 	{
 		// self.noise = "ambience/windgust3.wav";
-		game::self ().set (&qfields::noise, QSTRS(68684, "ambience/windgust3.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_windgust3_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1011,12 +1047,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68682, "ambience/windgust1.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust1_wav);
 				// else self.noise2 = "ambience/windgust2.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68683, "ambience/windgust2.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust2_wav);
 				// else if (self.count <= 4) {
 			}
 		}
@@ -1024,7 +1060,7 @@ void ad_ambient_custom_wind ()
 	else if (E(G->self)->count <= 4.0f)
 	{
 		// self.noise = "ambience/windgust4.wav";
-		game::self ().set (&qfields::noise, QSTRS(68685, "ambience/windgust4.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_windgust4_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1032,12 +1068,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68686, "ambience/windgust5.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust5_wav);
 				// else self.noise2 = "ambience/windgust6.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68687, "ambience/windgust6.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust6_wav);
 				// else if (self.count <= 5) {
 			}
 		}
@@ -1045,7 +1081,7 @@ void ad_ambient_custom_wind ()
 	else if (E(G->self)->count <= 5.0f)
 	{
 		// self.noise = "ambience/windgust5.wav";
-		game::self ().set (&qfields::noise, QSTRS(68686, "ambience/windgust5.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_windgust5_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1053,12 +1089,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68685, "ambience/windgust4.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust4_wav);
 				// else self.noise2 = "ambience/windgust6.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68687, "ambience/windgust6.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust6_wav);
 				// else {
 				// self.noise = "ambience/windgust6.wav";
 			}
@@ -1066,7 +1102,7 @@ void ad_ambient_custom_wind ()
 	}
 	else
 	{
-		game::self ().set (&qfields::noise, QSTRS(68687, "ambience/windgust6.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_windgust6_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1074,12 +1110,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68685, "ambience/windgust4.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust4_wav);
 				// else self.noise2 = "ambience/windgust5.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68686, "ambience/windgust5.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_windgust5_wav);
 				// if (!self.volume) self.volume = 1;
 			}
 		}
@@ -1121,13 +1157,13 @@ void ad_ambient_custom_wood ()
 	const FnFrame frame (fnum::ad_ambient_custom_wood);
 	float t0;
 	// precache_sound ("ambience/woodcreak2a.wav");
-	bi::precache_sound (QSTRS(68688, "ambience/woodcreak2a.wav"));
+	bi::precache_sound (qstr::ambience_woodcreak2a_wav);
 	// precache_sound ("ambience/woodcreak2b.wav");
-	bi::precache_sound (QSTRS(68689, "ambience/woodcreak2b.wav"));
+	bi::precache_sound (qstr::ambience_woodcreak2b_wav);
 	// precache_sound ("ambience/woodcreak2c.wav");
-	bi::precache_sound (QSTRS(68690, "ambience/woodcreak2c.wav"));
+	bi::precache_sound (qstr::ambience_woodcreak2c_wav);
 	// precache_sound ("ambience/woodcreak2d.wav");
-	bi::precache_sound (QSTRS(68691, "ambience/woodcreak2d.wav"));
+	bi::precache_sound (qstr::ambience_woodcreak2d_wav);
 	// if (self.count < 0) self.count = random()*4;
 	if (E(G->self)->count < 0.0f)
 	{
@@ -1138,7 +1174,7 @@ void ad_ambient_custom_wood ()
 	if (E(G->self)->count <= 1.0f)
 	{
 		// self.noise = "ambience/woodcreak2a.wav";
-		game::self ().set (&qfields::noise, QSTRS(68688, "ambience/woodcreak2a.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_woodcreak2a_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1146,12 +1182,12 @@ void ad_ambient_custom_wood ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68689, "ambience/woodcreak2b.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2b_wav);
 				// else self.noise2 = "ambience/woodcreak2c.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68690, "ambience/woodcreak2c.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2c_wav);
 				// else if (self.count <= 2) {
 			}
 		}
@@ -1159,7 +1195,7 @@ void ad_ambient_custom_wood ()
 	else if (E(G->self)->count <= 2.0f)
 	{
 		// self.noise = "ambience/woodcreak2b.wav";
-		game::self ().set (&qfields::noise, QSTRS(68689, "ambience/woodcreak2b.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_woodcreak2b_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1167,12 +1203,12 @@ void ad_ambient_custom_wood ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68690, "ambience/woodcreak2c.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2c_wav);
 				// else self.noise2 = "ambience/woodcreak2d.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68691, "ambience/woodcreak2d.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2d_wav);
 				// else if (self.count <= 3) {
 			}
 		}
@@ -1180,7 +1216,7 @@ void ad_ambient_custom_wood ()
 	else if (E(G->self)->count <= 3.0f)
 	{
 		// self.noise = "ambience/woodcreak2c.wav";
-		game::self ().set (&qfields::noise, QSTRS(68690, "ambience/woodcreak2c.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_woodcreak2c_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1188,12 +1224,12 @@ void ad_ambient_custom_wood ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68688, "ambience/woodcreak2a.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2a_wav);
 				// else self.noise2 = "ambience/woodcreak2d.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68691, "ambience/woodcreak2d.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2d_wav);
 				// else {
 				// self.noise = "ambience/woodcreak2d.wav";
 			}
@@ -1201,7 +1237,7 @@ void ad_ambient_custom_wood ()
 	}
 	else
 	{
-		game::self ().set (&qfields::noise, QSTRS(68691, "ambience/woodcreak2d.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_woodcreak2d_wav);
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1209,12 +1245,12 @@ void ad_ambient_custom_wood ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68688, "ambience/woodcreak2a.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2a_wav);
 				// else self.noise2 = "ambience/woodcreak2b.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::noise2, QSTRS(68689, "ambience/woodcreak2b.wav"));
+				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2b_wav);
 				// if (!self.volume) self.volume = 1;
 			}
 		}
@@ -1256,9 +1292,9 @@ void ad_ambient_custom_chime ()
 	const FnFrame frame (fnum::ad_ambient_custom_chime);
 	int t0;
 	// if (self.noise == "") self.noise = "ambience/chimes.wav";
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->noise, qstr::empty))
 	{
-		game::self ().set (&qfields::noise, QSTRS(68692, "ambience/chimes.wav"));
+		game::self ().set (&qfields::noise, qstr::ambience_chimes_wav);
 	}
 	// if (!self.speed) self.speed = 2;
 	if (!QI(E(G->self)->speed))

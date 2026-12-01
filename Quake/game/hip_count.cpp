@@ -29,6 +29,12 @@ constexpr int func_counter = 6500;
 constexpr int oncount_use = 6501;
 constexpr int func_oncount = 6502;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm counter {61321}; // "counter"
+constexpr game::StrImm oncount {62096}; // "oncount"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -175,7 +181,7 @@ float counter_GetCount (Ent counter)
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_GetCount);
 	// if(counter.classname == "counter")
-	if (QCPP_SEQ(E(counter)->classname, QSTR(61321, "counter")))
+	if (QCPP_SEQ(E(counter)->classname, qstr::counter))
 	{
 		// return counter.state;
 		return E(counter)->state;
@@ -235,7 +241,7 @@ void func_counter (Ent self)
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// self.classname = "counter";
-	self.set (&qfields::classname, QSTRS(61321, "counter"));
+	self.set (&qfields::classname, qstr::counter);
 	// self.use = counter_off_use;
 	self.set (&qfields::use, G->counter_off_use);
 	// self.think = SUB_Null;
@@ -291,7 +297,7 @@ void func_oncount (Ent self)
 		self.set (&qfields::count, 1.0f);
 	}
 	// self.classname = "oncount";
-	self.set (&qfields::classname, QSTRS(62096, "oncount"));
+	self.set (&qfields::classname, qstr::oncount);
 	// self.use = oncount_use;
 	self.set (&qfields::use, G->oncount_use);
 	// self.think = SUB_Null;

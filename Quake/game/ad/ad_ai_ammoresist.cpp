@@ -35,6 +35,18 @@ constexpr int ad_Resist_Rockets = 10146;
 constexpr int ad_Resist_Lightning = 10147;
 constexpr int ad_Resist_Plasma = 10148;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm c {67600}; // " C="
+constexpr game::StrImm dot_dot_dot_dot_dot_dot {67596}; // "............."
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm n {67598}; // " N="
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm r {67599}; // " R="
+constexpr game::StrImm s {67597}; // " S="
+constexpr game::StrImm vr_ad_resistance {51137}; // "vr_ad_resistance"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -51,7 +63,7 @@ float ad_Resist_Damage (Ent ad_targ, float ad_resist_type, float ad_damage)
 	float ad_ret_damage = F(77219); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return ad_damage;
-	t0 = qc::VR_AD_FeatureScope(bi::cvar (QSTRS(51137, "vr_ad_resistance")));
+	t0 = qc::VR_AD_FeatureScope(bi::cvar (qstr::vr_ad_resistance));
 	if (!QI(t0))
 	{
 		return ad_damage;
@@ -182,21 +194,12 @@ void ad_Resist_ChangeType (Ent ad_targ, float ad_artype)
 		ad_targ.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// dprint("\b[AMMO RESIST]\b");
 	}
-	bi::dprint (QSTRS(67596, "............."));
 	// dprint(" S="); dprint(ftos(ad_targ.ad_resist_shells));
-	bi::dprint (QSTRS(67597, " S="));
-	bi::dprint (bi::ftos (E(ad_targ)->ad_resist_shells));
 	// dprint(" N="); dprint(ftos(ad_targ.ad_resist_nails));
-	bi::dprint (QSTRS(67598, " N="));
-	bi::dprint (bi::ftos (E(ad_targ)->ad_resist_nails));
 	// dprint(" R="); dprint(ftos(ad_targ.ad_resist_rockets));
-	bi::dprint (QSTRS(67599, " R="));
-	bi::dprint (bi::ftos (E(ad_targ)->ad_resist_rockets));
 	// dprint(" C="); dprint(ftos(ad_targ.ad_resist_cells));
-	bi::dprint (QSTRS(67600, " C="));
-	bi::dprint (bi::ftos (E(ad_targ)->ad_resist_cells));
 	// dprint("\n");
-	bi::dprint (QSTRS(53510, "\n"));
+	game::dprint (qstr::dot_dot_dot_dot_dot_dot, qstr::s, E(ad_targ)->ad_resist_shells, qstr::n, E(ad_targ)->ad_resist_nails, qstr::r, E(ad_targ)->ad_resist_rockets, qstr::c, E(ad_targ)->ad_resist_cells, qstr::nl);
 	// };
 }
 
@@ -207,7 +210,7 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 	const FnFrame frame (fnum::ad_Resist_Axe);
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope(bi::cvar (QSTRS(51137, "vr_ad_resistance")));
+	t0 = qc::VR_AD_FeatureScope(bi::cvar (qstr::vr_ad_resistance));
 	if (!QI(t0))
 	{
 		return;
@@ -251,7 +254,7 @@ void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 	float t0;
 	glm::vec3 v0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope(bi::cvar (QSTRS(51137, "vr_ad_resistance")));
+	t0 = qc::VR_AD_FeatureScope(bi::cvar (qstr::vr_ad_resistance));
 	if (!QI(t0))
 	{
 		return;
@@ -319,7 +322,7 @@ void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope(bi::cvar (QSTRS(51137, "vr_ad_resistance")));
+	t0 = qc::VR_AD_FeatureScope(bi::cvar (qstr::vr_ad_resistance));
 	if (!QI(t0))
 	{
 		return;
@@ -380,7 +383,7 @@ void ad_Resist_Rockets (Ent ad_targ, glm::vec3 ad_org)
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope(bi::cvar (QSTRS(51137, "vr_ad_resistance")));
+	t0 = qc::VR_AD_FeatureScope(bi::cvar (qstr::vr_ad_resistance));
 	if (!QI(t0))
 	{
 		return;
@@ -432,7 +435,7 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope(bi::cvar (QSTRS(51137, "vr_ad_resistance")));
+	t0 = qc::VR_AD_FeatureScope(bi::cvar (qstr::vr_ad_resistance));
 	if (!QI(t0))
 	{
 		return;
@@ -465,7 +468,7 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 		t1 = QF(QCPP_ADDRESS(self, fld::ad_lightning_timer, 469950));
 		QCPP_STOREP(QI(t1), QI(G->time + 0.300000012f));
 		// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, ad_org, "");
-		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, ad_org, QSTRS(53425, ""));
+		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, ad_org, qstr::empty);
 	}
 	// ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
 	qc::ad_SpawnProjectileSmoke(ad_org, 200.0f, 50.0f, 150.0f);
@@ -486,7 +489,7 @@ void ad_Resist_Plasma (Ent ad_targ, glm::vec3 ad_org)
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope(bi::cvar (QSTRS(51137, "vr_ad_resistance")));
+	t0 = qc::VR_AD_FeatureScope(bi::cvar (qstr::vr_ad_resistance));
 	if (!QI(t0))
 	{
 		return;

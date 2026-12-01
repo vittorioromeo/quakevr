@@ -43,6 +43,36 @@ constexpr int cu_trigger_changelevel = 22490;
 constexpr int cu_target_changelevel = 22491;
 constexpr int cu_info_intermission = 22492;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm as_the_corpse_of_the_monstrous {56508}; // "As the corpse of the monstrous entity\nChthon sinks back ..."
+constexpr game::StrImm as_the_corpse_of_the_monstrous_2 {56509}; // "As the corpse of the monstrous entity\nChthon sinks back ..."
+constexpr game::StrImm despite_the_awful_might_of_the {56515}; // "Despite the awful might of the Elder\nWorld, you have ach..."
+constexpr game::StrImm exited_the_level_nl {56531}; // " exited the level\n"
+constexpr game::StrImm fell_off_the_end_of_exitintermission {75951}; // "fell off the end of exitintermission\n"
+constexpr game::StrImm findintermission_no_spot {56505}; // "FindIntermission: no spot"
+constexpr game::StrImm info_intermission {56502}; // "info_intermission"
+constexpr game::StrImm info_player_start {56503}; // "info_player_start"
+constexpr game::StrImm level_will_end_in {75952}; // "Level will end in "
+constexpr game::StrImm maps_e1m7_bsp {56507}; // "maps/e1m7.bsp"
+constexpr game::StrImm maps_e2m6_bsp {56510}; // "maps/e2m6.bsp"
+constexpr game::StrImm maps_e3m6_bsp {56512}; // "maps/e3m6.bsp"
+constexpr game::StrImm maps_e4m7_bsp {56514}; // "maps/e4m7.bsp"
+constexpr game::StrImm noexit {51095}; // "noexit"
+constexpr game::StrImm now_you_have_all_four_runes {56525}; // "Now, you have all four Runes. You sense\ntremendous invis..."
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm registered {51097}; // "registered"
+constexpr game::StrImm samelevel {51098}; // "samelevel"
+constexpr game::StrImm seconds_nl {75953}; // " seconds\n"
+constexpr game::StrImm start {54065}; // "start"
+constexpr game::StrImm target_changelevel_doesn_t_have_map {75955}; // "target_changelevel doesn't have map"
+constexpr game::StrImm testplayerstart {56504}; // "testplayerstart"
+constexpr game::StrImm the_charred_viscera_of_diabolic_horrors {56513}; // "The charred viscera of diabolic horrors\nbubble viscously..."
+constexpr game::StrImm the_rune_of_black_magic_throbs {56511}; // "The Rune of Black Magic throbs evilly in\nyour hand and w..."
+constexpr game::StrImm timelimit {51116}; // "timelimit"
+constexpr game::StrImm trigger_changelevel_doesn_t_have_map {75954}; // "trigger_changelevel doesn't have map"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -72,7 +102,7 @@ void cu_GotoNextMap ()
 	}
 	// }
 	// if (cvar("samelevel")) // if samelevel is set, stay on same level
-	t0 = bi::cvar (QSTRS(51098, "samelevel")) != 0.0f;
+	t0 = bi::cvar (qstr::samelevel) != 0.0f;
 	if (QI(t0))
 	{
 		// changelevel (mapname); // name of current level
@@ -128,53 +158,53 @@ void cu_ExitIntermission ()
 			return;
 		}
 		// if (world.model == "maps/e1m7.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56507, "maps/e1m7.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e1m7_bsp))
 		{
 			// if (!cvar("registered"))
-			t0 = bi::cvar (QSTRS(51097, "registered"));
+			t0 = bi::cvar (qstr::registered);
 			if (!QI(t0))
 			{
 				// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 				qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 				// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-				qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56508, "As the corpse of the monstrous entity\nChthon sinks back into..."));
+				qc::WriteString(G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous);
 				// return;
 				return;
 			}
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56509, "As the corpse of the monstrous entity\nChthon sinks back into..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous_2);
 			// return;
 			return;
 		}
 		// else if (world.model == "maps/e2m6.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56510, "maps/e2m6.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e2m6_bsp))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56511, "The Rune of Black Magic throbs evilly in\nyour hand and whisp..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::the_rune_of_black_magic_throbs);
 			// return;
 			return;
 		}
 		// else if (world.model == "maps/e3m6.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56512, "maps/e3m6.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e3m6_bsp))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its 
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56513, "The charred viscera of diabolic horrors\nbubble viscously as ..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::the_charred_viscera_of_diabolic_horrors);
 			// return;
 			return;
 		}
 		// else if (world.model == "maps/e4m7.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56514, "maps/e4m7.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e4m7_bsp))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56515, "Despite the awful might of the Elder\nWorld, you have achieve..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::despite_the_awful_might_of_the);
 			// return;
 			return;
 		}
@@ -185,7 +215,7 @@ void cu_ExitIntermission ()
 	if (G->cu_intermission == 3.0f)
 	{
 		// if (!cvar("registered"))
-		t0 = bi::cvar (QSTRS(51097, "registered"));
+		t0 = bi::cvar (qstr::registered);
 		if (!QI(t0))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_SELLSCREEN);
@@ -199,7 +229,7 @@ void cu_ExitIntermission ()
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to 
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56525, "Now, you have all four Runes. You sense\ntremendous invisible..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::now_you_have_all_four_runes);
 			// return;
 			return;
 		}
@@ -221,7 +251,7 @@ void cu_ExitIntermission ()
 		return;
 	}
 	// dprint("fell off the end of exitintermission\n");
-	bi::dprint (QSTRS(75951, "fell off the end of exitintermission\n"));
+	bi::dprint (qstr::fell_off_the_end_of_exitintermission);
 	// return;
 }
 
@@ -309,7 +339,7 @@ Ent cu_LoopIntermissions ()
 	int cu_last = I(77394); // (read before written on a path: the VM's slot)
 	int cu_spot, cu_first;
 	// cu_spot = find (world, classname, "info_intermission");
-	cu_spot = bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")).ofs ();
+	cu_spot = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
 	// if (!cu_spot) return world;
 	if (!cu_spot)
 	{
@@ -332,7 +362,7 @@ Ent cu_LoopIntermissions ()
 		// cu_last = cu_spot;
 		cu_last = cu_spot;
 		// cu_spot = find (cu_last, classname, "info_intermission");
-		cu_spot = bi::find (Ent (cu_last), fld::classname, QSTRS(56502, "info_intermission")).ofs ();
+		cu_spot = bi::find (Ent (cu_last), fld::classname, qstr::info_intermission).ofs ();
 		// cu_last.enemy = cu_spot;
 		Ent (cu_last).set (&qfields::enemy, Ent (cu_spot));
 	}
@@ -396,7 +426,7 @@ s804609:
 		return Ent (cu_spot2);
 	}
 	// cu_spot = find (world, classname, "info_player_start");
-	cu_spot = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
+	cu_spot = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
 	// if (cu_spot)
 	if (cu_spot)
 	{
@@ -404,7 +434,7 @@ s804609:
 		return Ent (cu_spot);
 	}
 	// cu_spot = find (world, classname, "testplayerstart");
-	cu_spot = bi::find (G->world, fld::classname, QSTRS(56504, "testplayerstart")).ofs ();
+	cu_spot = bi::find (G->world, fld::classname, qstr::testplayerstart).ofs ();
 	// if ( cu_spot && ( cu_spot.spawnflags & 1 ) )
 	if (cu_spot)
 	{
@@ -416,7 +446,7 @@ s804609:
 		return Ent (cu_spot);
 	}
 	// objerror ("FindIntermission: no spot");
-	bi::objerror (QSTRS(56505, "FindIntermission: no spot"));
+	bi::objerror (qstr::findintermission_no_spot);
 	// return world;
 	return G->world;
 }
@@ -432,7 +462,7 @@ Ent cu_FindNextIntermission (Ent cu_start)
 		return G->world;
 	}
 	// if (cu_start.classname != "info_intermission") return cu_start;
-	if (QI(QCPP_SNE(E(cu_start)->classname, QSTR(56502, "info_intermission"))))
+	if (QI(QCPP_SNE(E(cu_start)->classname, qstr::info_intermission)))
 	{
 		return cu_start;
 	}
@@ -451,7 +481,7 @@ Ent cu_FindPreviousIntermission (Ent cu_start)
 		return G->world;
 	}
 	// if (cu_start.classname != "info_intermission") return cu_start;
-	if (QI(QCPP_SNE(E(cu_start)->classname, QSTR(56502, "info_intermission"))))
+	if (QI(QCPP_SNE(E(cu_start)->classname, qstr::info_intermission)))
 	{
 		return cu_start;
 	}
@@ -538,7 +568,7 @@ void cu_move_players_to_intermission ()
 	// cu_spot = cu_FindIntermission();
 	cu_spot = qc::cu_FindIntermission().ofs ();
 	// other = find (world, classname, "player");
-	G->other = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
+	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	// while (other != world)
 	for (;;)
 	{
@@ -553,7 +583,7 @@ void cu_move_players_to_intermission ()
 		// other.cu_lifetime_finished = time + 6;
 		G->other.set (&qfields::cu_lifetime_finished, G->time + 6.0f);
 		// other = find (other, classname, "player");
-		G->other = Ent (bi::find (G->other, fld::classname, QSTRS(53483, "player")).ofs ());
+		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
 	}
 	// }
 	// }
@@ -604,7 +634,7 @@ float cu_changelevel_check_coop ()
 		return G->TRUE_;
 	}
 	// float cu_timelimit = cvar("timelimit");
-	cu_timelimit = bi::cvar (QSTRS(51116, "timelimit"));
+	cu_timelimit = bi::cvar (qstr::timelimit);
 	// if (cu_timelimit <= 0) return cu_TRUE;
 	if (cu_timelimit <= 0.0f)
 	{
@@ -618,11 +648,11 @@ float cu_changelevel_check_coop ()
 		// cu_coop_time = time + cu_timelimit;
 		G->cu_coop_time = G->time + cu_timelimit;
 		// bprint("Level will end in ");
-		bi::bprint (QSTRS(75952, "Level will end in "));
+		bi::bprint (qstr::level_will_end_in);
 		// cu_bprint_int(cu_timelimit);
 		qc::cu_bprint_int(cu_timelimit);
 		// bprint(" seconds\n");
-		bi::bprint (QSTRS(75953, " seconds\n"));
+		bi::bprint (qstr::seconds_nl);
 	}
 	// entity cu_pl = nextent(world); //player1
 	cu_pl = bi::nextent (G->world).ofs ();
@@ -668,9 +698,8 @@ void cu_changelevel_do (Ent self)
 	if (G->coop || G->deathmatch)
 	{
 		// bprint (other.netname);
-		bi::bprint (E(G->other)->netname);
 		// bprint (" exited the level\n");
-		bi::bprint (QSTRS(56531, " exited the level\n"));
+		game::bprint (E(G->other)->netname, qstr::exited_the_level_nl);
 	}
 	// cu_nextmap = self.map;
 	G->cu_nextmap = self->map;
@@ -725,11 +754,11 @@ void cu_changelevel_touch ()
 	if (G->deathmatch != 0.0f)
 	{
 		// if ((cvar("noexit") == 1) || ((cvar("noexit") == 2) && (mapname != "start")))
-		t0 = bi::cvar (QSTRS(51095, "noexit")) == 1.0f;
+		t0 = bi::cvar (qstr::noexit) == 1.0f;
 		if (!QI(t0))
 		{
-			t1 = bi::cvar (QSTRS(51095, "noexit")) == 2.0f;
-			t1 = t1 && QCPP_SNE(G->mapname, QSTR(54065, "start"));
+			t1 = bi::cvar (qstr::noexit) == 2.0f;
+			t1 = t1 && QCPP_SNE(G->mapname, qstr::start);
 		}
 		if (t0 || t1)
 		{
@@ -775,7 +804,7 @@ void cu_trigger_changelevel (Ent self)
 	if (QCPP_SNOT(self->map))
 	{
 		// objerror ("trigger_changelevel doesn't have map");
-		bi::objerror (QSTRS(75954, "trigger_changelevel doesn't have map"));
+		bi::objerror (qstr::trigger_changelevel_doesn_t_have_map);
 	}
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger(self);
@@ -808,7 +837,7 @@ void cu_target_changelevel (Ent self)
 	if (QCPP_SNOT(self->map))
 	{
 		// objerror ("target_changelevel doesn't have map");
-		bi::objerror (QSTRS(75955, "target_changelevel doesn't have map"));
+		bi::objerror (qstr::target_changelevel_doesn_t_have_map);
 	}
 	// self.use = cu_changelevel_do;
 	self.set (&qfields::use, G->cu_changelevel_do);

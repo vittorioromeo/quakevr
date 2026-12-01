@@ -35,6 +35,26 @@ constexpr int VR_V16_Saw = 21701;
 constexpr int VR_V16_Wet = 21702;
 constexpr int VR_V1116Test_Frame = 21703;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm disarmed {72801}; // "disarmed"
+constexpr game::StrImm echo_sawloops_fail_timed_out_nl {75520}; // "echo \"sawloops: FAIL timed out\"\nvr_snd_loops end sawlo..."
+constexpr game::StrImm echo_v16wet_0_passed_1_failed {75521}; // "echo \"v16wet: 0 passed, 1 failed (timed out)\"\n"
+constexpr game::StrImm gibbed {57819}; // "gibbed"
+constexpr game::StrImm killed {56268}; // "killed"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm removed {70717}; // "removed"
+constexpr game::StrImm shoved_then_killed {75513}; // "shoved_then_killed"
+constexpr game::StrImm v16wet_g_monsters_killed_nl {75517}; // "v16wet: %g monsters killed\n"
+constexpr game::StrImm vr_drips_check_v16wet_0_grunt {75519}; // "vr_drips_check v16wet 0 grunt\n"
+constexpr game::StrImm vr_drips_check_v16wet_before_0 {75518}; // "vr_drips_check v16wet_before 0 grunt\nsave v1116w\nload v..."
+constexpr game::StrImm vr_snd_loops_check_s_after {75515}; // "vr_snd_loops check %s_after 0\n"
+constexpr game::StrImm vr_snd_loops_check_s_running {75514}; // "vr_snd_loops check %s_running 9 1\n"
+constexpr game::StrImm vr_snd_loops_end_sawloops_nl {75516}; // "vr_snd_loops end sawloops\n"
+constexpr game::StrImm vr_v1116_test {53372}; // "vr_v1116_test"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -66,25 +86,25 @@ Str VR_V16_Case (float k)
 	// if(k == 0) { return "disarmed"; }
 	if (k == 0.0f)
 	{
-		return Str (QSTR(72801, "disarmed"));
+		return qstr::disarmed;
 	}
 	// if(k == 1) { return "killed"; }
 	if (k == 1.0f)
 	{
-		return Str (QSTR(56268, "killed"));
+		return qstr::killed;
 	}
 	// if(k == 2) { return "gibbed"; }
 	if (k == 2.0f)
 	{
-		return Str (QSTR(57819, "gibbed"));
+		return qstr::gibbed;
 	}
 	// if(k == 3) { return "shoved_then_killed"; }
 	if (k == 3.0f)
 	{
-		return Str (QSTR(75513, "shoved_then_killed"));
+		return qstr::shoved_then_killed;
 	}
 	// return "removed";
-	return Str (QSTR(70717, "removed"));
+	return qstr::removed;
 }
 
 // vr_v1116_test.qc:37
@@ -162,7 +182,7 @@ void VR_V16_Saw (Ent p)
 			return;
 		}
 		// localcmd(sprintf("vr_snd_loops check %s_running 9 1\n", n)); // (read next frame: before the transition)
-		bi::localcmd (bi::sprintf (QSTRS(75514, "vr_snd_loops check %s_running 9 1\n"), n));
+		bi::localcmd (bi::sprintf (qstr::vr_snd_loops_check_s_running, n));
 		// VR_V16_To(4);
 		qc::VR_V16_To(4.0f);
 		// return;
@@ -242,7 +262,7 @@ void VR_V16_Saw (Ent p)
 			return;
 		}
 		// localcmd(sprintf("vr_snd_loops check %s_after 0\n", n));
-		bi::localcmd (bi::sprintf (QSTRS(75515, "vr_snd_loops check %s_after 0\n"), n));
+		bi::localcmd (bi::sprintf (qstr::vr_snd_loops_check_s_after, n));
 		// if(vr_v16_g && !VR_AG_Freed(vr_v16_g))
 		if (G->vr_v16_g)
 		{
@@ -271,11 +291,11 @@ void VR_V16_Saw (Ent p)
 		return;
 	}
 	// localcmd("vr_snd_loops end sawloops\n");
-	bi::localcmd (QSTRS(75516, "vr_snd_loops end sawloops\n"));
+	bi::localcmd (qstr::vr_snd_loops_end_sawloops_nl);
 	// vr_v16_on = 0;
 	G->vr_v16_on = 0.0f;
 	// cvar_set("vr_v1116_test", "0");
-	bi::cvar_set (QSTRS(53372, "vr_v1116_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_v1116_test, qstr::n0);
 	// };
 }
 
@@ -319,7 +339,7 @@ void VR_V16_Wet (Ent p)
 		}
 		// }
 		// dprint(sprintf("v16wet: %g monsters killed\n", n));
-		bi::dprint (bi::sprintf (QSTRS(75517, "v16wet: %g monsters killed\n"), n));
+		bi::dprint (bi::sprintf (qstr::v16wet_g_monsters_killed_nl, n));
 		// VR_V16_To(1);
 		qc::VR_V16_To(1.0f);
 		// return;
@@ -339,7 +359,7 @@ void VR_V16_Wet (Ent p)
 		// vr_v16_frames = 0;
 		G->vr_v16_frames = 0.0f;
 		// localcmd("vr_drips_check v16wet_before 0 grunt\nsave v1116w\nload v1116w\n"); // (grunts: a dropped pack may roll into the slime)
-		bi::localcmd (QSTRS(75518, "vr_drips_check v16wet_before 0 grunt\nsave v1116w\nload v1116w..."));
+		bi::localcmd (qstr::vr_drips_check_v16wet_before_0);
 		// return;
 		return;
 	}
@@ -350,11 +370,11 @@ void VR_V16_Wet (Ent p)
 		return;
 	}
 	// localcmd("vr_drips_check v16wet 0 grunt\n");
-	bi::localcmd (QSTRS(75519, "vr_drips_check v16wet 0 grunt\n"));
+	bi::localcmd (qstr::vr_drips_check_v16wet_0_grunt);
 	// vr_v16_on = 0;
 	G->vr_v16_on = 0.0f;
 	// cvar_set("vr_v1116_test", "0");
-	bi::cvar_set (QSTRS(53372, "vr_v1116_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_v1116_test, qstr::n0);
 	// };
 }
 
@@ -378,7 +398,7 @@ void VR_V1116Test_Frame ()
 		qc::VR_V16_To(0.0f);
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!vr_v16_on || !p)
 	if ((!G->vr_v16_on) || QCPP_ENOT(p))
 	{
@@ -391,17 +411,17 @@ void VR_V1116Test_Frame ()
 		// localcmd(vr_v16_on == 1 ? "echo \"sawloops: FAIL timed out\"\nvr_snd_loops end sawloops\n" : "echo \"v16wet: 0 passed, 1 failed (timed out)\"\n");
 		if (G->vr_v16_on == 1.0f)
 		{
-			ternary = QSTR(75520, "echo \"sawloops: FAIL timed out\"\nvr_snd_loops end sawloops\n");
+			ternary = qstr::echo_sawloops_fail_timed_out_nl.id ();
 		}
 		else
 		{
-			ternary = QSTR(75521, "echo \"v16wet: 0 passed, 1 failed (timed out)\"\n");
+			ternary = qstr::echo_v16wet_0_passed_1_failed.id ();
 		}
 		bi::localcmd (Str (ternary));
 		// vr_v16_on = 0;
 		G->vr_v16_on = 0.0f;
 		// cvar_set("vr_v1116_test", "0");
-		bi::cvar_set (QSTRS(53372, "vr_v1116_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_v1116_test, qstr::n0);
 		// return;
 		return;
 	}

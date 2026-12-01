@@ -24,6 +24,11 @@ constexpr int MG_misc_rope_spawn_models = 1771;
 constexpr int MG_misc_rope_tick = 1772;
 constexpr int misc_rope = 1773;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm misc_rope_segment {55458}; // "misc_rope_segment"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -62,7 +67,7 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 		// e = self.chain.chain;
 		e = E(self->chain)->chain.ofs ();
 		// if(self.chain.classname == "misc_rope_segment")
-		if (QCPP_SEQ(E(self->chain)->classname, QSTR(55458, "misc_rope_segment")))
+		if (QCPP_SEQ(E(self->chain)->classname, qstr::misc_rope_segment))
 		{
 			// remove(self.chain);
 			bi::remove (self->chain);
@@ -81,7 +86,7 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 		// e = spawn();
 		e = bi::spawn ().ofs ();
 		// e.classname = "misc_rope_segment";
-		Ent (e).set (&qfields::classname, QSTRS(55458, "misc_rope_segment"));
+		Ent (e).set (&qfields::classname, qstr::misc_rope_segment);
 		// e.solid = SOLID_NOT;
 		Ent (e).set (&qfields::solid, 0.0f);
 		// e.takedamage = DAMAGE_NO;

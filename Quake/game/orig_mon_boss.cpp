@@ -148,6 +148,23 @@ constexpr int lightning_fire = 4935;
 constexpr int lightning_use = 4936;
 constexpr int event_lightning = 4937;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm boss1_death_wav {61930}; // "boss1/death.wav"
+constexpr game::StrImm boss1_out1_wav {61922}; // "boss1/out1.wav"
+constexpr game::StrImm boss1_pain_wav {61941}; // "boss1/pain.wav"
+constexpr game::StrImm boss1_sight1_wav {61923}; // "boss1/sight1.wav"
+constexpr game::StrImm boss1_throw_wav {61934}; // "boss1/throw.wav"
+constexpr game::StrImm lightning {55236}; // "lightning"
+constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
+constexpr game::StrImm missing_lightning_targets_nl {61942}; // "missing lightning targets\n"
+constexpr game::StrImm monster_boss {53517}; // "monster_boss"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_boss_mdl {56466}; // "progs/boss.mdl"
+constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
+constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -173,12 +190,12 @@ void boss_face (Ent self)
 	if (QF(t0) || t1)
 	{
 		// self.enemy = VR_NextPlayer(self.enemy);
-		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, QSTRS(53483, "player")));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
 		// if(!self.enemy)
 		if (!self->enemy)
 		{
 			// self.enemy = VR_NextPlayer(self.enemy);
-			self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, QSTRS(53483, "player")));
+			self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
 		}
 		// float selectedGate = self.vr_ai_gate;
 	}
@@ -211,7 +228,7 @@ void boss_rise1 (Ent self)
 	// void() boss_rise1    =[    $rise1, boss_rise2 ] {
 	QCPP_STATE(0.0f, G->boss_rise2);
 	// sound(self, CHAN_WEAPON, "boss1/out1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, QSTRS(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -223,7 +240,7 @@ void boss_rise2 (Ent self)
 	// void() boss_rise2    =[    $rise2, boss_rise3 ] {
 	QCPP_STATE(1.0f, G->boss_rise3);
 	// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(61923, "boss1/sight1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_sight1_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1180,7 +1197,7 @@ void boss_death1 (Ent self)
 	// void() boss_death1 = [$death1, boss_death2] {
 	QCPP_STATE(48.0f, G->boss_death2);
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(61930, "boss1/death.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_death_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1255,7 +1272,7 @@ void boss_death9 (Ent self)
 	// void() boss_death9 = [$death9, boss_death10]
 	QCPP_STATE(56.0f, G->boss_death10);
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
@@ -1356,7 +1373,7 @@ void boss_missile (float r, glm::vec3 p)
 	// newmis = launch_spike(org, vec);
 	newmis = qc::launch_spike(org, vec).ofs ();
 	// setmodel(newmis, "progs/lavaball.mdl");
-	bi::setmodel (Ent (newmis), QSTRS(56721, "progs/lavaball.mdl"));
+	bi::setmodel (Ent (newmis), qstr::progs_lavaball_mdl);
 	// newmis.avelocity = '200 100 300';
 	Ent (newmis).set (&qfields::avelocity, glm::vec3(200.0f, 100.0f, 300.0f));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
@@ -1385,7 +1402,7 @@ void boss_missile (float r, glm::vec3 p)
 	// newmis.touch = T_MissileTouch; // rocket explosion
 	Ent (newmis).set (&qfields::touch, G->T_MissileTouch);
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(61934, "boss1/throw.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::boss1_throw_wav, 1.0f, G->TRUE_);
 	// if(self.enemy.health <= 0)
 	if (E(self->enemy)->health <= 0.0f)
 	{
@@ -1407,7 +1424,7 @@ void boss_awake (Ent self)
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// setmodel(self, "progs/boss.mdl");
-	bi::setmodel (self, QSTRS(56466, "progs/boss.mdl"));
+	bi::setmodel (self, qstr::progs_boss_mdl);
 	// setsize(self, '-128 -128 -24', '128 128 256');
 	bi::setsize (self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
 	// if(skill == 0)
@@ -1460,23 +1477,23 @@ void monster_boss (Ent self)
 		return;
 	}
 	// precache_model("progs/boss.mdl");
-	bi::precache_model (QSTRS(56466, "progs/boss.mdl"));
+	bi::precache_model (qstr::progs_boss_mdl);
 	// precache_model("progs/lavaball.mdl");
-	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
+	bi::precache_model (qstr::progs_lavaball_mdl);
 	// precache_sound("weapons/rocket1i.wav");
-	bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
+	bi::precache_sound (qstr::weapons_rocket1i_wav);
 	// precache_sound("boss1/out1.wav");
-	bi::precache_sound (QSTRS(61922, "boss1/out1.wav"));
+	bi::precache_sound (qstr::boss1_out1_wav);
 	// precache_sound("boss1/sight1.wav");
-	bi::precache_sound (QSTRS(61923, "boss1/sight1.wav"));
+	bi::precache_sound (qstr::boss1_sight1_wav);
 	// precache_sound("misc/power.wav");
-	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
+	bi::precache_sound (qstr::misc_power_wav);
 	// precache_sound("boss1/throw.wav");
-	bi::precache_sound (QSTRS(61934, "boss1/throw.wav"));
+	bi::precache_sound (qstr::boss1_throw_wav);
 	// precache_sound("boss1/pain.wav");
-	bi::precache_sound (QSTRS(61941, "boss1/pain.wav"));
+	bi::precache_sound (qstr::boss1_pain_wav);
 	// precache_sound("boss1/death.wav");
-	bi::precache_sound (QSTRS(61930, "boss1/death.wav"));
+	bi::precache_sound (qstr::boss1_death_wav);
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.use = boss_awake;
@@ -1547,15 +1564,15 @@ void lightning_use ()
 		return;
 	}
 	// le1 = find(world, target, "lightning");
-	G->le1 = Ent (bi::find (G->world, fld::target, QSTRS(55236, "lightning")).ofs ());
+	G->le1 = Ent (bi::find (G->world, fld::target, qstr::lightning).ofs ());
 	// le2 = find(le1, target, "lightning");
-	G->le2 = Ent (bi::find (G->le1, fld::target, QSTRS(55236, "lightning")).ofs ());
+	G->le2 = Ent (bi::find (G->le1, fld::target, qstr::lightning).ofs ());
 	// if(!le1 || !le2)
 	t1 = QCPP_ENOT(G->le2);
 	if (QCPP_ENOT(G->le1) || t1)
 	{
 		// objerror("missing lightning targets\n");
-		bi::objerror (QSTRS(61942, "missing lightning targets\n"));
+		bi::objerror (qstr::missing_lightning_targets_nl);
 		// return;
 		return;
 	}
@@ -1589,11 +1606,11 @@ void lightning_use ()
 	// lightning_end = time + 2;
 	G->lightning_end = G->time + 2.0f;
 	// sound(self, CHAN_VOICE, "misc/power.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
 	// lightning_fire();
 	qc::lightning_fire();
 	// self = find(world, classname, "monster_boss");
-	G->self = Ent (bi::find (G->world, fld::classname, QSTRS(53517, "monster_boss")).ofs ());
+	G->self = Ent (bi::find (G->world, fld::classname, qstr::monster_boss).ofs ());
 	// if(!self)
 	if (!G->self)
 	{
@@ -1606,7 +1623,7 @@ void lightning_use ()
 	if (E(G->le1)->state == G->cVR_OffHand && E(G->self)->health > 0.0f)
 	{
 		// sound(self, CHAN_VOICE, "boss1/pain.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(61941, "boss1/pain.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::boss1_pain_wav, 1.0f, G->TRUE_);
 		// self.health = self.health - 1;
 		game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 		// if(self.health >= 2)

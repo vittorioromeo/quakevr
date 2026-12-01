@@ -37,6 +37,15 @@ constexpr int VR_AM_UiGhostModel = 20775;
 constexpr int VR_AM_UiGhostOrigin = 20776;
 constexpr int VR_AM_UiGhostAngles = 20777;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm plasma_gun {68118}; // "Plasma Gun"
+constexpr game::StrImm shadow_axe {68115}; // "Shadow Axe"
+constexpr game::StrImm vr_am_ghost {72405}; // "vr_am_ghost"
+constexpr game::StrImm widowmaker {70372}; // "Widowmaker"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -201,17 +210,17 @@ Str VR_AM_UiWeaponName (float code)
 	// if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
 	if (code == G->VR_AG_CODE_SHADOWAXE_)
 	{
-		return Str (QSTR(68115, "Shadow Axe"));
+		return qstr::shadow_axe;
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
 	if (code == G->VR_AG_CODE_WIDOWMAKER_)
 	{
-		return Str (QSTR(70372, "Widowmaker"));
+		return qstr::widowmaker;
 	}
 	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
 	if (code == G->VR_AG_CODE_PLASMAGUN_)
 	{
-		return Str (QSTR(68118, "Plasma Gun"));
+		return qstr::plasma_gun;
 	}
 	// return VR_AG_NameOf(vr_ag_dec_wid, vr_ag_dec_flags, world);
 	return qc::VR_AG_NameOf(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world);
@@ -228,7 +237,7 @@ Ent VR_AM_UiProp (Ent g_, float code)
 	// entity p = spawn();
 	p = bi::spawn ().ofs ();
 	// p.classname = "vr_am_ghost";
-	Ent (p).set (&qfields::classname, QSTRS(72405, "vr_am_ghost"));
+	Ent (p).set (&qfields::classname, qstr::vr_am_ghost);
 	// p.owner = g;
 	Ent (p).set (&qfields::owner, g_);
 	// p.weapon = vr_ag_dec_wid;
@@ -265,9 +274,9 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	float w1, ternary, w2, ternary_77505, keep, ternary_77510, t0;
 	int g_, p, pl;
 	// vr_am_ui_model1 = "";
-	G->vr_am_ui_model1 = QSTRS(53425, "");
+	G->vr_am_ui_model1 = qstr::empty;
 	// vr_am_ui_model2 = "";
-	G->vr_am_ui_model2 = QSTRS(53425, "");
+	G->vr_am_ui_model2 = qstr::empty;
 	// float w1 = code > 0 ? VR_AM_UiWeapon(k, code) : 0;
 	if (code > 0.0f)
 	{
@@ -301,7 +310,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.classname = "vr_am_ghost";
-	Ent (g_).set (&qfields::classname, QSTRS(72405, "vr_am_ghost"));
+	Ent (g_).set (&qfields::classname, qstr::vr_am_ghost);
 	// g.vr_ag_kind = k;
 	Ent (g_).set (&qfields::vr_ag_kind, k);
 	// precache_model(vr_am_model);

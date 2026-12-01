@@ -31,6 +31,22 @@ constexpr int VR_PDG_Try = 20364;
 constexpr int VR_PDG_Hold = 20365;
 constexpr int VR_PDG_Frame = 20366;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm in_his_hand {72012}; // "in his hand"
+constexpr game::StrImm it_falls {72011}; // "it falls"
+constexpr game::StrImm let_go {53514}; // "let go"
+constexpr game::StrImm pdisarm_s_nl {72005}; // "pdisarm: %s\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm pulled_at_2f_m_s {72009}; // "pulled at %.2f m/s"
+constexpr game::StrImm s_lets_go_of_s_s {72006}; // "%s lets go of %s's weapon (%s; fastest pull %.2f m/s, %g ..."
+constexpr game::StrImm s_s_hand_g_takes_hold {72008}; // "%s's hand %g takes hold of %s's weapon (hand %g), %.1f un..."
+constexpr game::StrImm s_s_hand_g_through_s {72007}; // "%s's hand %g through %s's weapon at %.2f m/s: too fast to..."
+constexpr game::StrImm s_s_s_hand_g_taken {72010}; // "%s's %s (hand %g) taken by %s (hand %g): %s; %s"
+constexpr game::StrImm slipped_off_1f_units_from_it {72013}; // "slipped off, %.1f units from it"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -46,7 +62,7 @@ void VR_PDG_Log (game::Str s)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDG_Log);
 	// void(string s) VR_PDG_Log = { dprint(sprintf("pdisarm: %s\n", s)); };
-	bi::dprint (bi::sprintf (QSTRS(72005, "pdisarm: %s\n"), s));
+	bi::dprint (bi::sprintf (qstr::pdisarm_s_nl, s));
 }
 
 // vr_playerdisarm_grab.qc:22
@@ -100,12 +116,12 @@ void VR_PDG_End (Ent pl, game::Str why)
 	const FnFrame frame (fnum::VR_PDG_End);
 	float t0;
 	// if(why != "")
-	if (QI(QCPP_SNE(why, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(why, qstr::empty)))
 	{
 		// pl.vr_pdg_of.netname, why, pl.vr_pdg_peak, cvar_hget(cvarh_vr_player_disarm_pull)));
 		t0 = E(pl)->vr_pdg_of.bits ();
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_player_disarm_pull);
-		qc::VR_PDG_Log(game::Str (QI(bi::sprintf (QSTRS(72006, "%s lets go of %s's weapon (%s; fastest pull %.2f m/s, %g nee..."), E(pl)->netname.bits (), E(QI(t0))->netname.bits (), why, E(pl)->vr_pdg_peak, F(OFS_RETURN)).bits ())));
+		qc::VR_PDG_Log(game::Str (QI(bi::sprintf (qstr::s_lets_go_of_s_s, E(pl)->netname.bits (), E(QI(t0))->netname.bits (), why, E(pl)->vr_pdg_peak, F(OFS_RETURN)).bits ())));
 		// vr_pdg_slips = vr_pdg_slips + 1;
 		G->vr_pdg_slips = G->vr_pdg_slips + 1.0f;
 	}
@@ -139,7 +155,7 @@ float VR_PDG_Try (Ent pl, float h)
 	// float bestGap = reach;
 	bestGap = reach;
 	// entity v = VR_Player();
-	v = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	v = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(v)
 	for (;;)
 	{
@@ -192,7 +208,7 @@ float VR_PDG_Try (Ent pl, float h)
 			}
 		}
 		// v = VR_NextPlayer(v);
-		v = bi::find (Ent (v), fld::classname, QSTRS(53483, "player")).ofs ();
+		v = bi::find (Ent (v), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// vector rel = '0 0 0';
@@ -235,7 +251,7 @@ float VR_PDG_Try (Ent pl, float h)
 	if ((most > 0.0f) && (sp > most))
 	{
 		// best.netname, sp));
-		qc::VR_PDG_Log(game::Str (QI(bi::sprintf (QSTRS(72007, "%s's hand %g through %s's weapon at %.2f m/s: too fast to ta..."), E(pl)->netname.bits (), h, E(best)->netname.bits (), sp).bits ())));
+		qc::VR_PDG_Log(game::Str (QI(bi::sprintf (qstr::s_s_hand_g_through_s, E(pl)->netname.bits (), h, E(best)->netname.bits (), sp).bits ())));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -250,7 +266,7 @@ float VR_PDG_Try (Ent pl, float h)
 	// pl.vr_pdg_peak = 0;
 	pl.set (&qfields::vr_pdg_peak, 0.0f);
 	// best.netname, bestHand, bestGap, sp));
-	qc::VR_PDG_Log(game::Str (QI(bi::sprintf (QSTRS(72008, "%s's hand %g takes hold of %s's weapon (hand %g), %.1f units..."), E(pl)->netname.bits (), h, E(best)->netname.bits (), bestHand, bestGap, sp).bits ())));
+	qc::VR_PDG_Log(game::Str (QI(bi::sprintf (qstr::s_s_hand_g_takes_hold, E(pl)->netname.bits (), h, E(best)->netname.bits (), bestHand, bestGap, sp).bits ())));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -280,7 +296,7 @@ void VR_PDG_Hold (Ent pl)
 	if (t0 || t5)
 	{
 		// VR_PDG_End(pl, "let go");
-		qc::VR_PDG_End(pl, QSTRS(53514, "let go"));
+		qc::VR_PDG_End(pl, qstr::let_go);
 		// return;
 		return;
 	}
@@ -293,7 +309,7 @@ void VR_PDG_Hold (Ent pl)
 	if (((t0 || t5) || !(float)((int)E(v)->flags & (int)G->FL_CLIENT_)) || ((E(v)->weapon * (vh != G->cVR_OffHand)) + (E(v)->weapon2 * (vh == G->cVR_OffHand))) == 0.0f)
 	{
 		// VR_PDG_End(pl, ""); // (dead, gone -- a leaver's body is DEAD_DEAD --, or it left his hand some other way)
-		qc::VR_PDG_End(pl, QSTRS(53425, ""));
+		qc::VR_PDG_End(pl, qstr::empty);
 		// return;
 		return;
 	}
@@ -344,19 +360,19 @@ void VR_PDG_Hold (Ent pl)
 		t16 = (E(v)->weapon * (vh != G->cVR_OffHand)) + (E(v)->weapon2 * (vh == G->cVR_OffHand));
 		name = qc::WeaponNameOf(t16, (E(v)->weaponflags * (vh != G->cVR_OffHand)) + (E(v)->weaponflags2 * (vh == G->cVR_OffHand))).id ();
 		// string why = sprintf("pulled at %.2f m/s", pull);
-		why = bi::sprintf (QSTRS(72009, "pulled at %.2f m/s"), pull).id ();
+		why = bi::sprintf (qstr::pulled_at_2f_m_s, pull).id ();
 		// VR_Player_Disarm(v, vh, pl, h, '0 0 0', 0, why);
 		qc::VR_Player_Disarm(Ent (v), vh, pl, h, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f, game::Str (why));
 		// VRIsHandWeaponless(pl, h) ? "it falls" : "in his hand"));
 		if ((((E(pl)->weapon * (h != G->cVR_OffHand)) + (E(pl)->weapon2 * (h == G->cVR_OffHand))) == 0.0f) != 0.0f)
 		{
-			ternary_77519 = QSTR(72011, "it falls");
+			ternary_77519 = qstr::it_falls.id ();
 		}
 		else
 		{
-			ternary_77519 = QSTR(72012, "in his hand");
+			ternary_77519 = qstr::in_his_hand.id ();
 		}
-		qc::VR_PDG_Log(game::Str (QI(bi::sprintf (QSTRS(72010, "%s's %s (hand %g) taken by %s (hand %g): %s; %s"), E(v)->netname.bits (), name, vh, E(pl)->netname.bits (), h, why, ternary_77519).bits ())));
+		qc::VR_PDG_Log(game::Str (QI(bi::sprintf (qstr::s_s_s_hand_g_taken, E(v)->netname.bits (), name, vh, E(pl)->netname.bits (), h, why, ternary_77519).bits ())));
 		// return;
 		return;
 	}
@@ -365,7 +381,7 @@ void VR_PDG_Hold (Ent pl)
 	if (gap > (t23 * m2u))
 	{
 		// VR_PDG_End(pl, sprintf("slipped off, %.1f units from it", gap));
-		bi::sprintf (QSTRS(72013, "slipped off, %.1f units from it"), gap);
+		bi::sprintf (qstr::slipped_off_1f_units_from_it, gap);
 		qc::VR_PDG_End(pl, game::Str (QI(F(OFS_RETURN))));
 	}
 	// };

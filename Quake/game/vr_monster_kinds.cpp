@@ -27,6 +27,39 @@ constexpr int VR_MonsterKinds_Helper = 2964;
 constexpr int VR_MonsterKinds_Unclassified = 2965;
 constexpr int VR_MonsterKinds_AllClassified = 2966;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ad {57158}; // "ad_"
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm monster {57159}; // "monster_"
+constexpr game::StrImm monster_add_to_counter {57136}; // "monster_add_to_counter"
+constexpr game::StrImm monster_base_enforcer {57157}; // "monster_base_enforcer"
+constexpr game::StrImm monster_bbox {57142}; // "monster_bbox"
+constexpr game::StrImm monster_check_gib {57143}; // "monster_check_gib"
+constexpr game::StrImm monster_check_remove_corpse {57138}; // "monster_check_remove_corpse"
+constexpr game::StrImm monster_deadbody_check {57144}; // "monster_deadbody_check"
+constexpr game::StrImm monster_death_postcheck {57145}; // "monster_death_postcheck"
+constexpr game::StrImm monster_death_precheck {57146}; // "monster_death_precheck"
+constexpr game::StrImm monster_death_use {57139}; // "monster_death_use"
+constexpr game::StrImm monster_eidolon_wavetrig {57154}; // "monster_eidolon_wavetrig"
+constexpr game::StrImm monster_gibrandomizer {57156}; // "monster_gibrandomizer"
+constexpr game::StrImm monster_icegolem_wavetrig {57155}; // "monster_icegolem_wavetrig"
+constexpr game::StrImm monster_idle_sound {57147}; // "monster_idle_sound"
+constexpr game::StrImm monster_kinds_s_is_not_classified {57160}; // "monster kinds: %s is not classified: a kind row of vr_mon..."
+constexpr game::StrImm monster_liquid_check {57148}; // "monster_liquid_check"
+constexpr game::StrImm monster_ogre_real {57140}; // "monster_ogre_real"
+constexpr game::StrImm monster_sightsound {57149}; // "monster_sightsound"
+constexpr game::StrImm monster_spawn {57150}; // "monster_spawn"
+constexpr game::StrImm monster_spawndelay {57151}; // "monster_spawndelay"
+constexpr game::StrImm monster_spawnflag_remove_corpse {57135}; // "monster_SPAWNFLAG_REMOVE_CORPSE"
+constexpr game::StrImm monster_start {57152}; // "monster_start"
+constexpr game::StrImm monster_targets {57153}; // "monster_targets"
+constexpr game::StrImm monster_throwgib {57141}; // "monster_ThrowGib"
+constexpr game::StrImm monster_use {57137}; // "monster_use"
+constexpr game::StrImm precache {57134}; // "_precache"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
@@ -4420,7 +4453,7 @@ void ArrayGet_VR_MONSTER_KINDS (float __indexg)
 			QCPP_RETURNG(g::VR_MONSTER_KINDS_ + 902); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 903.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 903.0f));
 	QCPP_RETURNG(g::VR_MONSTER_KINDS_ + 902); return;
 }
 
@@ -4475,40 +4508,40 @@ float VR_MonsterKinds_Helper (Str xName)
 	// float n = strlen(xName);
 	n = bi::strlen (xName);
 	// if(n > 9 && substring(xName, n - 9, 9) == "_precache") return TRUE;
-	if (n > 9.0f && QCPP_SEQ(bi::substring (xName, n - 9.0f, 9.0f).id (), QSTR(57134, "_precache")))
+	if (n > 9.0f && QCPP_SEQ(bi::substring (xName, n - 9.0f, 9.0f).id (), qstr::precache))
 	{
 		return G->TRUE_;
 	}
 	// return xName == "monster_SPAWNFLAG_REMOVE_CORPSE" || xName == "monster_add_to_counter" || xName == "monster_use" ||
-	t0 = QCPP_SEQ(xName, QSTR(57135, "monster_SPAWNFLAG_REMOVE_CORPSE")) || QCPP_SEQ(xName, QSTR(57136, "monster_add_to_counter"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57137, "monster_use"));
+	t0 = QCPP_SEQ(xName, qstr::monster_spawnflag_remove_corpse) || QCPP_SEQ(xName, qstr::monster_add_to_counter);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_use);
 	// xName == "monster_check_remove_corpse" || xName == "monster_death_use" || xName == "monster_ogre_real" ||
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57138, "monster_check_remove_corpse"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57139, "monster_death_use"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57140, "monster_ogre_real"));
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_check_remove_corpse);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_death_use);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_ogre_real);
 	// xName == "monster_ThrowGib" || xName == "monster_bbox" || xName == "monster_check_gib" ||
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57141, "monster_ThrowGib"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57142, "monster_bbox"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57143, "monster_check_gib"));
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_throwgib);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_bbox);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_check_gib);
 	// xName == "monster_deadbody_check" || xName == "monster_death_postcheck" || xName == "monster_death_precheck" ||
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57144, "monster_deadbody_check"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57145, "monster_death_postcheck"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57146, "monster_death_precheck"));
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_deadbody_check);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_death_postcheck);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_death_precheck);
 	// xName == "monster_idle_sound" || xName == "monster_liquid_check" || xName == "monster_sightsound" ||
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57147, "monster_idle_sound"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57148, "monster_liquid_check"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57149, "monster_sightsound"));
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_idle_sound);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_liquid_check);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_sightsound);
 	// xName == "monster_spawn" || xName == "monster_spawndelay" || xName == "monster_start" ||
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57150, "monster_spawn"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57151, "monster_spawndelay"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57152, "monster_start"));
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_spawn);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_spawndelay);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_start);
 	// xName == "monster_targets" || xName == "monster_eidolon_wavetrig" || xName == "monster_icegolem_wavetrig" ||
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57153, "monster_targets"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57154, "monster_eidolon_wavetrig"));
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57155, "monster_icegolem_wavetrig"));
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_targets);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_eidolon_wavetrig);
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_icegolem_wavetrig);
 	// xName == "monster_gibrandomizer" || xName == "monster_base_enforcer";
-	t0 = t0 || QCPP_SEQ(xName, QSTR(57156, "monster_gibrandomizer"));
-	return t0 || QCPP_SEQ(xName, QSTR(57157, "monster_base_enforcer"));
+	t0 = t0 || QCPP_SEQ(xName, qstr::monster_gibrandomizer);
+	return t0 || QCPP_SEQ(xName, qstr::monster_base_enforcer);
 }
 
 // vr_monster_kinds.qc:186
@@ -4529,19 +4562,19 @@ float VR_MonsterKinds_Unclassified ()
 		// string name = functionname(f);
 		name = bi::functionname (f).id ();
 		// if(name == "") break;
-		if (QCPP_SEQ(name, QSTR(53425, "")))
+		if (QCPP_SEQ(name, qstr::empty))
 		{
 			// return n;
 			return n;
 		}
 		// if(substring(name, 0, 3) == "ad_") name = substring(name, 3, -1);
-		t0 = QCPP_SEQ(bi::substring (Str (name), 0.0f, 3.0f).id (), QSTR(57158, "ad_"));
+		t0 = QCPP_SEQ(bi::substring (Str (name), 0.0f, 3.0f).id (), qstr::ad);
 		if (QI(t0))
 		{
 			name = bi::substring (Str (name), 3.0f, -1.0f).id ();
 		}
 		// if(substring(name, 0, 8) != "monster_" || VR_MonsterKinds_Helper(name)) continue;
-		t0 = QCPP_SNE(bi::substring (Str (name), 0.0f, 8.0f).id (), QSTR(57159, "monster_"));
+		t0 = QCPP_SNE(bi::substring (Str (name), 0.0f, 8.0f).id (), qstr::monster);
 		if (!QI(t0))
 		{
 			F(OFS_RETURN) = qc::VR_MonsterKinds_Helper(Str (name));
@@ -4568,7 +4601,7 @@ float VR_MonsterKinds_Unclassified ()
 				// n++;
 				n = n + 1.0f;
 				// name));
-				bi::dprint (bi::sprintf (QSTRS(57160, "monster kinds: %s is not classified: a kind row of vr_monste..."), name));
+				bi::dprint (bi::sprintf (qstr::monster_kinds_s_is_not_classified, name));
 			}
 			// }
 		}

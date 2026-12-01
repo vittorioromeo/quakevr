@@ -24,6 +24,12 @@ namespace fnum
 {
 constexpr int tarbaby_start = 8399;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
+constexpr game::StrImm progs_tarbaby_mdl {56450}; // "progs/tarbaby.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -57,7 +63,7 @@ void tarbaby_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_tarbaby";
-		Ent (n).set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
+		Ent (n).set (&qfields::classname, qstr::monster_tarbaby);
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
@@ -104,7 +110,7 @@ void tarbaby_start ()
 	// n.movetype = MOVETYPE_STEP;
 	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/tarbaby.mdl");
-	bi::setmodel (Ent (n), QSTRS(56450, "progs/tarbaby.mdl"));
+	bi::setmodel (Ent (n), qstr::progs_tarbaby_mdl);
 	// setsize(n, '-16 -16 -24', '16 16 40');
 	bi::setsize (Ent (n), glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self = n;

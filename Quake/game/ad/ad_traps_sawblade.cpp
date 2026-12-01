@@ -35,6 +35,16 @@ constexpr int ad_trap_sawblade_on = 11427;
 constexpr int ad_trap_sawbladey = 11428;
 constexpr int ad_trap_sawbladex = 11429;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm missing_path_corner_target_nl {68659}; // ".......... missing path corner target!\n"
+constexpr game::StrImm progs_trap_sawblade_mdl {68658}; // "progs/trap_sawblade.mdl"
+constexpr game::StrImm traps_sawblade_off_wav {68655}; // "traps/sawblade_off.wav"
+constexpr game::StrImm traps_sawblade_on_wav {68656}; // "traps/sawblade_on.wav"
+constexpr game::StrImm traps_sawstrike1_wav {68657}; // "traps/sawstrike1.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -79,7 +89,7 @@ void ad_trap_sawblade_touch ()
 			game::self ().set (&qfields::ad_attack_finished, G->time + E(G->self)->waitmin);
 		}
 		// if (self.noise2 !="") sound (self, ad_CHAN_AUTO, self.noise2, 1, 1);
-		if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(G->self)->noise2, qstr::empty)))
 		{
 			qc::sound(G->self, G->cVR_OffHand, game::Str (QI(E(G->self)->noise2.bits ())), 1.0f, 1.0f);
 		}
@@ -300,27 +310,27 @@ void ad_trap_sawbladey ()
 		if (self->sounds == 1.0f)
 		{
 			// self.noise = ("traps/sawblade_off.wav");
-			self.set (&qfields::noise, QSTRS(68655, "traps/sawblade_off.wav"));
+			self.set (&qfields::noise, qstr::traps_sawblade_off_wav);
 			// self.noise1 = ("traps/sawblade_on.wav");
-			self.set (&qfields::noise1, QSTRS(68656, "traps/sawblade_on.wav"));
+			self.set (&qfields::noise1, qstr::traps_sawblade_on_wav);
 			// self.noise2 = ("traps/sawstrike1.wav"); // lunaran
-			self.set (&qfields::noise2, QSTRS(68657, "traps/sawstrike1.wav"));
+			self.set (&qfields::noise2, qstr::traps_sawstrike1_wav);
 			// else if (self.sounds == 5) {
 		}
 		else if (self->sounds == 5.0f)
 		{
 			// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
-			if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+			if (QCPP_SEQ(self->noise, qstr::empty))
 			{
 				self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 			}
 			// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
-			if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
+			if (QCPP_SEQ(self->noise1, qstr::empty))
 			{
 				self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 			}
 			// if (self.noise2 == "") self.noise2 = ad_SOUND_EMPTY; // lunaran
-			if (QCPP_SEQ(self->noise2, QSTR(53425, "")))
+			if (QCPP_SEQ(self->noise2, qstr::empty))
 			{
 				self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 			}
@@ -333,7 +343,7 @@ void ad_trap_sawbladey ()
 		bi::precache_sound (self->noise2);
 	}
 	// self.mdl = "progs/trap_sawblade.mdl";
-	self.set (&qfields::mdl, QSTRS(68658, "progs/trap_sawblade.mdl"));
+	self.set (&qfields::mdl, qstr::progs_trap_sawblade_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.ad_classtype = ad_CT_SAWBLADE;
@@ -343,10 +353,10 @@ void ad_trap_sawbladey ()
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		// dprint("\b[SAWBLADE]\b missing path corner target!\n");
-		bi::dprint (QSTRS(68659, ".......... missing path corner target!\n"));
+		bi::dprint (qstr::missing_path_corner_target_nl);
 	}
 	// if (self.spawnflags & ad_SAW_XAXIS) {
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
@@ -415,7 +425,7 @@ void ad_trap_sawbladey ()
 	self.set (&qfields::ad_finaldest, v0);
 	self.set (&qfields::ad_dest0, v0);
 	// if (self.target == "") self.owner = self;
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		self.set (&qfields::owner, G->self);
 	}
@@ -444,7 +454,7 @@ void ad_trap_sawbladey ()
 		self.set (&qfields::ad_direction, 0.0f);
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}

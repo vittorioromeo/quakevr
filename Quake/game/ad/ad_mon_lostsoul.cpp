@@ -69,6 +69,19 @@ constexpr int ad_monster_skullwizminion = 16651;
 constexpr int ad_setup_lostsoul = 16652;
 constexpr int ad_minion_lostsoul = 16653;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm lostsoul_bite_wav {69256}; // "lostsoul/bite.wav"
+constexpr game::StrImm lostsoul_charge_wav {69255}; // "lostsoul/charge.wav"
+constexpr game::StrImm lostsoul_death_wav {69257}; // "lostsoul/death.wav"
+constexpr game::StrImm lostsoul_idle1_wav {69259}; // "lostsoul/idle1.wav"
+constexpr game::StrImm lostsoul_idle2_wav {69260}; // "lostsoul/idle2.wav"
+constexpr game::StrImm lostsoul_pain1_wav {69261}; // "lostsoul/pain1.wav"
+constexpr game::StrImm monster_lostsoul {57087}; // "monster_lostsoul"
+constexpr game::StrImm progs_mon_lostsoul_mdl {69258}; // "progs/mon_lostsoul.mdl"
+constexpr game::StrImm was_found_by_a_lost_soul {69262}; // " was found by a Lost Soul\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -628,7 +641,7 @@ void ad_lost_charge1 (Ent self)
 	const FnFrame frame (fnum::ad_lost_charge1);
 	glm::vec3 v0;
 	// sound (self, ad_CHAN_WEAPON, "lostsoul/charge.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(69255, "lostsoul/charge.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::lostsoul_charge_wav, 1.0f, G->TRUE_);
 	// self.count = 0;    // reset start of animation block
 	self.set (&qfields::count, 0.0f);
 	// ad_lost_flymode();    // allow velocity updates
@@ -740,7 +753,7 @@ void ad_lost_bite ()
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "lostsoul/bite.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(69256, "lostsoul/bite.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::lostsoul_bite_wav, 1.0f, G->TRUE_);
 	// ad_ldmg = (random() + random() + random()) * 3;
 	t0 = qbi::random();
 	t0 = t0 + qbi::random();
@@ -1099,7 +1112,7 @@ void ad_lost_die2 ()
 			// ad_SpawnExplosion(self.lip, self.origin, "lostsoul/death.wav");
 		}
 	}
-	qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->origin, QSTRS(69257, "lostsoul/death.wav"));
+	qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->origin, qstr::lostsoul_death_wav);
 	// ad_entity_remove(self, 0.1);
 	qc::ad_entity_remove(G->self, 0.100000001f);
 	// };
@@ -1134,27 +1147,27 @@ void ad_monster_lostsoul ()
 		return;
 	}
 	// self.mdl = "progs/mon_lostsoul.mdl";
-	self.set (&qfields::mdl, QSTRS(69258, "progs/mon_lostsoul.mdl"));
+	self.set (&qfields::mdl, qstr::progs_mon_lostsoul_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.ad_idle_sound = "lostsoul/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTRS(69259, "lostsoul/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::lostsoul_idle1_wav);
 	// self.ad_idle_sound2 = "lostsoul/idle2.wav";
-	self.set (&qfields::ad_idle_sound2, QSTRS(69260, "lostsoul/idle2.wav"));
+	self.set (&qfields::ad_idle_sound2, qstr::lostsoul_idle2_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound ("lostsoul/charge.wav");  // charge hiss/scream
-	bi::precache_sound (QSTRS(69255, "lostsoul/charge.wav"));
+	bi::precache_sound (qstr::lostsoul_charge_wav);
 	// precache_sound ("lostsoul/bite.wav");  // chomp with teeth
-	bi::precache_sound (QSTRS(69256, "lostsoul/bite.wav"));
+	bi::precache_sound (qstr::lostsoul_bite_wav);
 	// self.ad_pain_sound = "lostsoul/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(69261, "lostsoul/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::lostsoul_pain1_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("lostsoul/death.wav");
-	bi::precache_sound (QSTRS(69257, "lostsoul/death.wav"));
+	bi::precache_sound (qstr::lostsoul_death_wav);
 	// if (self.ad_classtype != ad_CT_CACHELOSTSOUL) ad_setup_lostsoul();
 	if (self->ad_classtype != G->ad_CT_CACHELOSTSOUL)
 	{
@@ -1239,7 +1252,7 @@ void ad_setup_lostsoul ()
 	// self.ad_lostsearch = ad_FALSE;   // Not searching for an enemy
 	self.set (&qfields::ad_lostsearch, 0.0f);
 	// self.ad_deathstring = " was found by a Lost Soul\n";
-	self.set (&qfields::ad_deathstring, QSTRS(69262, " was found by a Lost Soul\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_found_by_a_lost_soul);
 	// self.ad_poisonous = ad_FALSE;
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
@@ -1311,7 +1324,7 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_minion = spawn();
 	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_lostsoul"; // For function searching
-	Ent (ad_minion).set (&qfields::classname, QSTRS(57087, "monster_lostsoul"));
+	Ent (ad_minion).set (&qfields::classname, qstr::monster_lostsoul);
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location
 	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// ad_minion.owner = self;     // Spawner Parent Link
@@ -1332,13 +1345,13 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_minion.ad_bodyfadeaway = ad_TRUE;    // Get rid of body
 	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, G->TRUE_);
 	// ad_minion.mdl = "progs/mon_lostsoul.mdl";
-	Ent (ad_minion).set (&qfields::mdl, QSTRS(69258, "progs/mon_lostsoul.mdl"));
+	Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_lostsoul_mdl);
 	// ad_minion.ad_pain_sound = "lostsoul/pain1.wav";
-	Ent (ad_minion).set (&qfields::ad_pain_sound, QSTRS(69261, "lostsoul/pain1.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound, qstr::lostsoul_pain1_wav);
 	// ad_minion.ad_idle_sound = "lostsoul/idle1.wav";
-	Ent (ad_minion).set (&qfields::ad_idle_sound, QSTRS(69259, "lostsoul/idle1.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound, qstr::lostsoul_idle1_wav);
 	// ad_minion.ad_idle_sound2 = "lostsoul/idle2.wav";
-	Ent (ad_minion).set (&qfields::ad_idle_sound2, QSTRS(69260, "lostsoul/idle2.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound2, qstr::lostsoul_idle2_wav);
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_lostsoul;

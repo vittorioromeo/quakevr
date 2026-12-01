@@ -30,6 +30,14 @@ constexpr int MG_misc_model_use_loop = 1767;
 constexpr int MG_misc_model_think_once = 1768;
 constexpr int MG_misc_model_use_once = 1769;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm misc_model_with_invalid_frame_range {55456}; // "misc_model with invalid frame range (cnt < frame)"
+constexpr game::StrImm misc_model_with_no_model_specified {55455}; // "misc_model with no model specified"
+constexpr game::StrImm misc_model_with_no_targetname {55457}; // "misc_model with no targetname"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -127,9 +135,9 @@ void misc_model (Ent self)
 		QCPP_LEAVE(); return;
 	}
 	// if(self.model == "") { objerror("misc_model with no model specified"); }
-	if (QCPP_SEQ(E(self)->model, QSTR(53425, "")))
+	if (QCPP_SEQ(E(self)->model, qstr::empty))
 	{
-		bi::objerror (QSTRS(55455, "misc_model with no model specified"));
+		bi::objerror (qstr::misc_model_with_no_model_specified);
 	}
 	// precache_model(self.model);
 	bi::precache_model (E(self)->model);
@@ -150,12 +158,12 @@ void misc_model (Ent self)
 	// if(self.cnt < self.frame) { objerror("misc_model with invalid frame range (cnt < frame)"); }
 	if (E(self)->cnt < E(self)->frame)
 	{
-		bi::objerror (QSTRS(55456, "misc_model with invalid frame range (cnt < frame)"));
+		bi::objerror (qstr::misc_model_with_invalid_frame_range);
 	}
 	// if(self.targetname == "") { objerror("misc_model with no targetname"); }
-	if (QCPP_SEQ(E(self)->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(E(self)->targetname, qstr::empty))
 	{
-		bi::objerror (QSTRS(55457, "misc_model with no targetname"));
+		bi::objerror (qstr::misc_model_with_no_targetname);
 	}
 	// self.count = self.frame;
 	QSETF(self, fld::count, 149889, E(self)->frame);

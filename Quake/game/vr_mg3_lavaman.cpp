@@ -31,6 +31,25 @@ constexpr int MG3_LavaManDamage = 8798;
 constexpr int MG3_LavaMan_Spawn = 8799;
 constexpr int monster_lava_man_mg3 = 8800;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm boss1_death_wav {61930}; // "boss1/death.wav"
+constexpr game::StrImm boss1_out1_wav {61922}; // "boss1/out1.wav"
+constexpr game::StrImm boss1_pain_wav {61941}; // "boss1/pain.wav"
+constexpr game::StrImm boss1_sight1_wav {61923}; // "boss1/sight1.wav"
+constexpr game::StrImm boss1_throw_wav {61934}; // "boss1/throw.wav"
+constexpr game::StrImm dawn_of_the_machine {56928}; // "Dawn of the Machine"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm hiplaser {55221}; // "hiplaser"
+constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
+constexpr game::StrImm monster_boss {53517}; // "monster_boss"
+constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
+constexpr game::StrImm owned_mg3_progs_lavaman_mdl {56463}; // "owned/mg3/progs/lavaman.mdl"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
+constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -46,10 +65,10 @@ float MG3_LavaMan_Available ()
 	const FnFrame frame (fnum::MG3_LavaMan_Available);
 	float t0;
 	// return fileexists("owned/mg3/progs/lavaman.mdl") && fileexists("progs/lavaball.mdl");
-	t0 = bi::fileexists (QSTRS(56463, "owned/mg3/progs/lavaman.mdl"));
+	t0 = bi::fileexists (qstr::owned_mg3_progs_lavaman_mdl);
 	if (t0 != 0.0f)
 	{
-		bi::fileexists (QSTRS(56721, "progs/lavaball.mdl"));
+		bi::fileexists (qstr::progs_lavaball_mdl);
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -91,19 +110,19 @@ float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 	float t5 = F(86383); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(attacker.classname == "monster_boss")
-	if (QCPP_SEQ(E(attacker)->classname, QSTR(53517, "monster_boss")))
+	if (QCPP_SEQ(E(attacker)->classname, qstr::monster_boss))
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// if(inflictor.classname == "hiplaser")
-	if (QCPP_SEQ(E(inflictor)->classname, QSTR(55221, "hiplaser")))
+	if (QCPP_SEQ(E(inflictor)->classname, qstr::hiplaser))
 	{
 		// return damage;
 		return damage;
 	}
 	// if(attacker.classname == "player" && hit_kind == QVR_HITKIND_SHOT && hit_hand >= 0 &&
-	t0 = QI(QCPP_SEQ(E(attacker)->classname, QSTR(53483, "player")) && (G->hit_kind == G->AID_LAVA_NAILS_));
+	t0 = QI(QCPP_SEQ(E(attacker)->classname, qstr::player) && (G->hit_kind == G->AID_LAVA_NAILS_));
 	t0 = QI(QF(t0) && (G->hit_hand >= 0.0f));
 	if (t0)
 	{
@@ -140,37 +159,37 @@ void MG3_LavaMan_Spawn (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_LavaMan_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_LavaMan_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_LavaMan_Available(), qstr::dawn_of_the_machine);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// precache_model("owned/mg3/progs/lavaman.mdl");
-	bi::precache_model (QSTRS(56463, "owned/mg3/progs/lavaman.mdl"));
+	bi::precache_model (qstr::owned_mg3_progs_lavaman_mdl);
 	// precache_model("progs/lavaball.mdl");
-	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
+	bi::precache_model (qstr::progs_lavaball_mdl);
 	// precache_sound("weapons/rocket1i.wav");
-	bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
+	bi::precache_sound (qstr::weapons_rocket1i_wav);
 	// precache_sound("boss1/out1.wav");
-	bi::precache_sound (QSTRS(61922, "boss1/out1.wav"));
+	bi::precache_sound (qstr::boss1_out1_wav);
 	// precache_sound("boss1/sight1.wav");
-	bi::precache_sound (QSTRS(61923, "boss1/sight1.wav"));
+	bi::precache_sound (qstr::boss1_sight1_wav);
 	// precache_sound("misc/power.wav");
-	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
+	bi::precache_sound (qstr::misc_power_wav);
 	// precache_sound("boss1/throw.wav");
-	bi::precache_sound (QSTRS(61934, "boss1/throw.wav"));
+	bi::precache_sound (qstr::boss1_throw_wav);
 	// precache_sound("boss1/pain.wav");
-	bi::precache_sound (QSTRS(61941, "boss1/pain.wav"));
+	bi::precache_sound (qstr::boss1_pain_wav);
 	// precache_sound("boss1/death.wav");
-	bi::precache_sound (QSTRS(61930, "boss1/death.wav"));
+	bi::precache_sound (qstr::boss1_death_wav);
 	// self.classname = "monster_lava_man";
-	self.set (&qfields::classname, QSTRS(53859, "monster_lava_man"));
+	self.set (&qfields::classname, qstr::monster_lava_man);
 	// self.mg3_lavaman = TRUE;
 	self.set (&qfields::mg3_lavaman, G->TRUE_);
 	// monster_add_to_counter();
 	qc::monster_add_to_counter(self);
 	// if(self.targetname != "")
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		// self.use = lavaman_awake;
 		self.set (&qfields::use, G->lavaman_awake);

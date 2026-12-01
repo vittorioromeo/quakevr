@@ -65,6 +65,97 @@ constexpr int VR_FlailHead_Nearest = 19718;
 constexpr int VR_FlailHead_Test = 19719;
 constexpr int AD_MeleeTest = 19720;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_head_blunt {70837}; // "a head (blunt)"
+constexpr game::StrImm a_living_s_near_you {70827}; // "a living %s near you"
+constexpr game::StrImm a_sword {59445}; // "a sword"
+constexpr game::StrImm ad_s_gibs_throw_none_gib1 {70829}; // "AD's gibs throw none (gib1 '%s', gib2 '%s')"
+constexpr game::StrImm admelee_a_flail_s_head_at {70818}; // "admelee: a flail's head at %v goes with its handle\n"
+constexpr game::StrImm admelee_a_flail_s_head_made {70821}; // "admelee: a flail's head made at %v, %.1f from its handle ..."
+constexpr game::StrImm admelee_a_flail_s_head_met {70819}; // "admelee: a flail's head met %s at %.1f m/s (its owner %s,..."
+constexpr game::StrImm admelee_arcane_dimensions_data_is_not {70874}; // "admelee: Arcane Dimensions' data is not loaded\n"
+constexpr game::StrImm admelee_carried_ad_melee_weapons_on {70858}; // "admelee: carried AD melee weapons on their own models: %g\n"
+constexpr game::StrImm admelee_curve_2f_at_2f_2f {70860}; // "admelee curve: %.2f at %.2f %.2f %.2f, off its line %.2f ..."
+constexpr game::StrImm admelee_curve_kind_g_bent_g {70861}; // "admelee curve: kind %g bent %g, %.2f units off the line a..."
+constexpr game::StrImm admelee_curve_main_hand_s_nl {70859}; // "admelee curve: main hand %s\n"
+constexpr game::StrImm admelee_curve_the_bow_s_outside {70862}; // "admelee curve: the bow's outside struck by the curved poi..."
+constexpr game::StrImm admelee_hold_hand_g_s_tip {70824}; // "admelee: hold (hand %g, %s): tip %.1f from the hand (%.1f..."
+constexpr game::StrImm admelee_holster_s_holsterable_g_in {70863}; // "admelee holster: %s: holsterable %g, in the holster %g, h..."
+constexpr game::StrImm admelee_holster_s_nl {70864}; // "admelee holster: %s\n"
+constexpr game::StrImm admelee_no_ad_melee_weapon_lying {70846}; // "admelee: no AD melee weapon lying near you: FAIL\n"
+constexpr game::StrImm admelee_s_drops_a_s_nl {70812}; // "admelee: %s drops a %s\n"
+constexpr game::StrImm admelee_s_drops_its_s_nl {70811}; // "admelee: %s drops its %s\n"
+constexpr game::StrImm admelee_s_drops_its_s_s {70814}; // "admelee: %s drops its %s%s\n"
+constexpr game::StrImm admelee_s_s_nl {70823}; // "admelee: %s: %s\n"
+constexpr game::StrImm admelee_s_taken_holstered_at_the {70848}; // "admelee: %s taken, holstered at the right hip (kind %g): ..."
+constexpr game::StrImm admelee_s_taken_holstered_drawn_s {70851}; // "admelee: %s taken, holstered, drawn: %s\n"
+constexpr game::StrImm admelee_s_test_s_nl {70826}; // "admelee: %s test %s\n"
+constexpr game::StrImm admelee_s_weapon_g_kind_g {70844}; // "admelee: %s: weapon %g, kind %g, model %s%s\n"
+constexpr game::StrImm beside_it {70620}; // "beside it"
+constexpr game::StrImm dash {58150}; // "-"
+constexpr game::StrImm dual_wielded_main_g_kind_g {70842}; // "dual-wielded (main %g kind %g, off %g kind %g)"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fail {53507}; // "FAIL"
+constexpr game::StrImm flail_hand_g_hit_s_at {70816}; // "flail: hand %g hit %s at %.1f m/s, %.1f kg%s: damage %.1f..."
+constexpr game::StrImm flail_head {70820}; // "flail head"
+constexpr game::StrImm flailhead_dropped_s_from_the_main {70868}; // "flailhead: dropped %s from the main hand (its head was at..."
+constexpr game::StrImm flailhead_g_handles_lying_about_g {70866}; // "flailhead: %g handles lying about, %g heads, %g paired, %..."
+constexpr game::StrImm flailhead_g_made_g_from_a {70867}; // "flailhead: %g made (%g from a hand), %g handed to a hand;..."
+constexpr game::StrImm flailhead_handle_at_v_head_at {70865}; // "flailhead: handle at %v, head at %v, %.1f units apart, he..."
+constexpr game::StrImm flailhead_head_s_carried_by_s {70873}; // "flailhead: head %s, carried by %s\n"
+constexpr game::StrImm flailhead_made_s_its_head_s {70869}; // "flailhead: made %s, its head %s\n"
+constexpr game::StrImm flailhead_no_flail_lying_about_nl {70870}; // "flailhead: no flail lying about\n"
+constexpr game::StrImm flailhead_the_flail_at_v_its {70871}; // "flailhead: the flail at %v (its head %s at %v) taken\n"
+constexpr game::StrImm flailhead_the_flail_kicked_from_v {70872}; // "flailhead: the flail kicked from %v\n"
+constexpr game::StrImm gibs_gibchain_wav {67573}; // "gibs/gibchain.wav"
+constexpr game::StrImm held_a_moment_on_s_its {70825}; // "held a moment on (%s, its tip %.1f from the hand)"
+constexpr game::StrImm hell_knight_s_sword {70813}; // "hell knight's sword"
+constexpr game::StrImm holster_0 {70852}; // "holster 0"
+constexpr game::StrImm holster_1 {70853}; // "holster 1"
+constexpr game::StrImm holster_2 {70854}; // "holster 2"
+constexpr game::StrImm holster_3 {70855}; // "holster 3"
+constexpr game::StrImm holster_4 {70856}; // "holster 4"
+constexpr game::StrImm holster_5 {70857}; // "holster 5"
+constexpr game::StrImm holsterable_g_very_heavy_g {70838}; // "holsterable %g, very heavy %g"
+constexpr game::StrImm its_body_gone_model_index_g {70830}; // "its body gone (model index %g)"
+constexpr game::StrImm its_handle_strikes_nothing_thing_g {70834}; // "its handle strikes nothing (thing %g)"
+constexpr game::StrImm its_own {70845}; // " (its own)"
+constexpr game::StrImm its_s_lying_g_s_model {70831}; // "its %s lying (%g, %s, model index %g, named %s)"
+constexpr game::StrImm its_second_sword_lying {70841}; // "its second sword lying"
+constexpr game::StrImm killed_health_g_dropped_g {70828}; // "killed (health %g); dropped %g"
+constexpr game::StrImm knight_s_sword {59826}; // "knight's sword"
+constexpr game::StrImm left_hip_holster {70849}; // "left hip holster"
+constexpr game::StrImm lying_s {70847}; // "lying (%s)"
+constexpr game::StrImm main_hand {55897}; // "main hand"
+constexpr game::StrImm monster {55539}; // "monster"
+constexpr game::StrImm monster_sword {53775}; // "monster_sword"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm no_holster_takes_it_g {70835}; // "no holster takes it (%g)"
+constexpr game::StrImm none {53498}; // "none"
+constexpr game::StrImm nothing {54842}; // "nothing"
+constexpr game::StrImm off_hand {55896}; // "off hand"
+constexpr game::StrImm off_hand_drawn {70850}; // "off hand (drawn)"
+constexpr game::StrImm ok {61735}; // "ok"
+constexpr game::StrImm one_hand_1f_two_hands_1f {70839}; // "one hand %.1f, two hands %.1f (one hand's share %.2f, set..."
+constexpr game::StrImm one_hand_1f_two_hands_1f_2 {70840}; // "one hand %.1f, two hands %.1f (a sword: the same)"
+constexpr game::StrImm pass {53506}; // "PASS"
+constexpr game::StrImm progs_w_blueflail_mdl_flailhead {70810}; // "progs/w_blueflail.mdl#flailhead"
+constexpr game::StrImm strikes_as_s {70836}; // "strikes as %s"
+constexpr game::StrImm taken_into_the_main_hand_weapon {70832}; // "taken into the main hand (weapon %g, kind %g, model %s)"
+constexpr game::StrImm the_hand_s {70822}; // "the hand's"
+constexpr game::StrImm the_level {54288}; // "the level"
+constexpr game::StrImm the_off_hand_s_blow_1f {70843}; // "the off hand's blow %.1f"
+constexpr game::StrImm there {61806}; // "there"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm two {70815}; // " (two)"
+constexpr game::StrImm two_hands {53787}; // ", two hands"
+constexpr game::StrImm vr_admelee_test {70875}; // "vr_admelee_test"
+constexpr game::StrImm vr_flailhead {70817}; // "vr_flailhead"
+constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
+constexpr game::StrImm wrong {61736}; // "WRONG"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -156,9 +247,9 @@ void VR_ADMelee_Ensure (float xKind)
 	if (xKind == G->IID_WETSUIT_ && qbi::cvar_hget(G->cvarh_vr_ad_mounted))
 	{
 		// precache_sound("gibs/gibchain.wav"); // (its chain's rattle: VR_Flail_Rattle)
-		bi::precache_sound (QSTRS(67573, "gibs/gibchain.wav"));
+		bi::precache_sound (qstr::gibs_gibchain_wav);
 		// precache_model("progs/w_blueflail.mdl#flailhead"); // (its head lying about: VR_FlailHead_Attach)
-		bi::precache_model (QSTRS(70810, "progs/w_blueflail.mdl#flailhead"));
+		bi::precache_model (qstr::progs_w_blueflail_mdl_flailhead);
 	}
 	// };
 }
@@ -297,7 +388,7 @@ float VR_ADMelee_PhantomDrop (Ent self)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_admelee_drops);
 	if (!t0)
 	{
-		t1 = QI(QCPP_SNE(self->classname, QSTR(53775, "monster_sword")));
+		t1 = QI(QCPP_SNE(self->classname, qstr::monster_sword));
 	}
 	if (t0 || QF(t1))
 	{
@@ -308,7 +399,7 @@ float VR_ADMelee_PhantomDrop (Ent self)
 	qc::VR_ADMelee_DropOne(self, G->AID_PLASMA_, 1.0f);
 	// dprint(sprintf("admelee: %s drops its %s\n", self.classname, VR_ADMelee_Name(VR_ADMELEE_PHANTOM)));
 	I(OFS_RETURN) = qc::VR_ADMelee_Name(G->AID_PLASMA_).id ();
-	bi::dprint (bi::sprintf (QSTRS(70811, "admelee: %s drops its %s\n"), self->classname.bits (), F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::admelee_s_drops_its_s_nl, self->classname.bits (), F(OFS_RETURN)));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -328,7 +419,7 @@ void VR_ADMelee_Drop (Ent self)
 		return;
 	}
 	// if(self.classname == "monster_sword") // (AD's: its class is its knight's, its sword no knight's sword)
-	if (QCPP_SEQ(self->classname, QSTR(53775, "monster_sword")))
+	if (QCPP_SEQ(self->classname, qstr::monster_sword))
 	{
 		// if(VR_ADMelee_PhantomDrop())
 		t0 = qc::VR_ADMelee_PhantomDrop(self) != 0.0f;
@@ -368,13 +459,13 @@ void VR_ADMelee_Drop (Ent self)
 		}
 		if (ks == 2.0f)
 		{
-			ternary = QSTR(70813, "hell knight's sword");
+			ternary = qstr::hell_knight_s_sword.id ();
 		}
 		else
 		{
-			ternary = QSTR(59826, "knight's sword");
+			ternary = qstr::knight_s_sword.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(70812, "admelee: %s drops a %s\n"), self->classname.bits (), ternary));
+		bi::dprint (bi::sprintf (qstr::admelee_s_drops_a_s_nl, self->classname.bits (), ternary));
 		// return;
 		return;
 	}
@@ -402,13 +493,13 @@ void VR_ADMelee_Drop (Ent self)
 	t1 = qc::VR_ADMelee_Name(kind).bits ();
 	if (kind == G->TRUE_)
 	{
-		ternary_77502 = QSTR(70815, " (two)");
+		ternary_77502 = qstr::two.id ();
 	}
 	else
 	{
-		ternary_77502 = QSTR(53425, "");
+		ternary_77502 = qstr::empty.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(70814, "admelee: %s drops its %s%s\n"), self->classname.bits (), t1, ternary_77502));
+	bi::dprint (bi::sprintf (qstr::admelee_s_drops_its_s_s, self->classname.bits (), t1, ternary_77502));
 	// };
 }
 
@@ -601,7 +692,7 @@ void VR_Flail_Hit (Ent p, float xHand, Ent t, glm::vec3 xAt, glm::vec3 xDir, flo
 		// t == world ? "the level" : t.classname, xSpeed, xMass, xBoth ? ", two hands" : "", dmg, before));
 		if (t == G->world)
 		{
-			ternary_77532 = QSTR(54288, "the level");
+			ternary_77532 = qstr::the_level.id ();
 		}
 		else
 		{
@@ -609,13 +700,13 @@ void VR_Flail_Hit (Ent p, float xHand, Ent t, glm::vec3 xAt, glm::vec3 xDir, flo
 		}
 		if (xBoth != 0.0f)
 		{
-			ternary_77533 = QSTR(53787, ", two hands");
+			ternary_77533 = qstr::two_hands.id ();
 		}
 		else
 		{
-			ternary_77533 = QSTR(53425, "");
+			ternary_77533 = qstr::empty.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(70816, "flail: hand %g hit %s at %.1f m/s, %.1f kg%s: damage %.1f (h..."), xHand, ternary_77532, xSpeed, xMass, ternary_77533, dmg, before));
+		bi::bprint (bi::sprintf (qstr::flail_hand_g_hit_s_at, xHand, ternary_77532, xSpeed, xMass, ternary_77533, dmg, before));
 	}
 	// };
 }
@@ -628,7 +719,7 @@ float VR_FlailHead_IsFlail (Ent w)
 	float t1 = F(86836); // (read before written on a path: the VM's slot)
 	int t0;
 	// return w.classname == "thrown_weapon" && w.weapon == WID_SWORD && VR_ADMelee_Kind(w.weaponflags) == VR_ADMELEE_FLAIL;
-	t0 = QI(QCPP_SEQ(E(w)->classname, QSTR(53762, "thrown_weapon")));
+	t0 = QI(QCPP_SEQ(E(w)->classname, qstr::thrown_weapon));
 	if (t0)
 	{
 		t1 = E(w)->weapon == 13.0f;
@@ -661,7 +752,7 @@ Ent VR_FlailHead_Of (Ent w)
 	t0 = t0 || t1;
 	if (!t0)
 	{
-		t1 = QCPP_SNE(E(h)->classname, QSTR(70817, "vr_flailhead"));
+		t1 = QCPP_SNE(E(h)->classname, qstr::vr_flailhead);
 	}
 	if ((t0 || t1) || E(h)->vr_fuellink != w)
 	{
@@ -731,7 +822,7 @@ void VR_FlailHead_Think (Ent self)
 		if (QI(t0))
 		{
 			// dprint(sprintf("admelee: a flail's head at %v goes with its handle\n", self.origin));
-			bi::dprint (bi::sprintf (QSTRS(70818, "admelee: a flail's head at %v goes with its handle\n"), self->origin));
+			bi::dprint (bi::sprintf (qstr::admelee_a_flail_s_head_at, self->origin));
 		}
 		// remove(self);
 		bi::remove (self);
@@ -784,7 +875,7 @@ void VR_FlailHead_Impact (float xSpeed)
 		{
 			ternary = 0.0f;
 		}
-		bi::dprint (bi::sprintf (QSTRS(70819, "admelee: a flail's head met %s at %.1f m/s (its owner %s, gr..."), E(G->other)->classname.bits (), xSpeed, E(QI(t0))->classname.bits (), ternary));
+		bi::dprint (bi::sprintf (qstr::admelee_a_flail_s_head_met, E(G->other)->classname.bits (), xSpeed, E(QI(t0))->classname.bits (), ternary));
 	}
 	// if(other != world && ((self.vr_flailhead_grace && other == self.owner) || (w && w.fg_state != 0 && other == w.fg_player)))
 	t0 = G->other != G->world;
@@ -867,9 +958,9 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 	// entity h = spawn();
 	h = bi::spawn ().ofs ();
 	// h.classname = "vr_flailhead";
-	Ent (h).set (&qfields::classname, QSTRS(70817, "vr_flailhead"));
+	Ent (h).set (&qfields::classname, qstr::vr_flailhead);
 	// h.netname = "flail head";
-	Ent (h).set (&qfields::netname, QSTRS(70820, "flail head"));
+	Ent (h).set (&qfields::netname, qstr::flail_head);
 	// h.movetype = MOVETYPE_TOSS;
 	Ent (h).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// h.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -1024,13 +1115,13 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 		t1 = qbi::vlen(at - E(xGun)->origin);
 		if (E(h)->vr_flailhead_grace != 0.0f)
 		{
-			ternary_77512 = QSTR(70822, "the hand's");
+			ternary_77512 = qstr::the_hand_s.id ();
 		}
 		else
 		{
-			ternary_77512 = QSTR(70620, "beside it");
+			ternary_77512 = qstr::beside_it.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(70821, "admelee: a flail's head made at %v, %.1f from its handle (%s..."), at, t1, ternary_77512));
+		bi::dprint (bi::sprintf (qstr::admelee_a_flail_s_head_made, at, t1, ternary_77512));
 	}
 	// };
 }
@@ -1110,7 +1201,7 @@ void VR_FlailHead_Frame ()
 		return;
 	}
 	// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
-	w = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+	w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1128,7 +1219,7 @@ void VR_FlailHead_Frame ()
 			qc::VR_FlailHead_Attach(Ent (w), G->world);
 		}
 		// }
-		w = bi::find (Ent (w), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+		w = bi::find (Ent (w), fld::classname, qstr::thrown_weapon).ofs ();
 	}
 	// };
 }
@@ -1142,13 +1233,13 @@ void VR_ADMelee_Report (Str xWhat, float xOk)
 	// bprint(sprintf("admelee: %s: %s\n", xWhat, xOk ? "PASS" : "FAIL"));
 	if (xOk != 0.0f)
 	{
-		ternary = QSTR(53506, "PASS");
+		ternary = qstr::pass.id ();
 	}
 	else
 	{
-		ternary = QSTR(53507, "FAIL");
+		ternary = qstr::fail.id ();
 	}
-	bi::bprint (bi::sprintf (QSTRS(70823, "admelee: %s: %s\n"), xWhat, ternary));
+	bi::bprint (bi::sprintf (qstr::admelee_s_s_nl, xWhat, ternary));
 	// vr_admelee_ok = (vr_admelee_ok && xOk);
 	G->vr_admelee_ok = G->vr_admelee_ok && xOk;
 	// };
@@ -1305,7 +1396,7 @@ void VR_ADMelee_Hold (Ent p, float xHand)
 		ternary = E(p)->weaponmodel.id ();
 	}
 	F(OFS_RETURN) = qbi::vlen(d);
-	bi::bprint (bi::sprintf (QSTRS(70824, "admelee: hold (hand %g, %s): tip %.1f from the hand (%.1f ah..."), xHand, ternary, F(OFS_RETURN), qdot(d, G->v_forward), qdot(d, G->v_right), qdot(d, G->v_up)));
+	bi::bprint (bi::sprintf (qstr::admelee_hold_hand_g_s_tip, xHand, ternary, F(OFS_RETURN), qdot(d, G->v_forward), qdot(d, G->v_right), qdot(d, G->v_up)));
 	// };
 }
 
@@ -1388,7 +1479,7 @@ void VR_ADMelee_Finish ()
 		// self = was;
 	}
 	// VR_ADMelee_Report(sprintf("held a moment on (%s, its tip %.1f from the hand)", p.weaponmodel, reach),
-	bi::sprintf (QSTRS(70825, "held a moment on (%s, its tip %.1f from the hand)"), E(p)->weaponmodel.bits (), reach);
+	bi::sprintf (qstr::held_a_moment_on_s_its, E(p)->weaponmodel.bits (), reach);
 	// p.weaponmodel == WeaponIdToModel(WID_SWORD, vr_admelee_flags) && reach > 15);
 	t0 = E(p)->weaponmodel.id ();
 	t1 = F(OFS_RETURN);
@@ -1404,18 +1495,18 @@ void VR_ADMelee_Finish ()
 		qc::VR_ADMelee_Hold(Ent (p), G->cVR_OffHand);
 	}
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_admelee_grip));
-	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_admelee_grip).bits ())));
+	bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_admelee_grip).bits ())));
 	// bprint(sprintf("admelee: %s test %s\n", WeaponNameOf(WID_SWORD, vr_admelee_flags), vr_admelee_ok ? "PASS" : "FAIL"));
 	t1 = qc::WeaponNameOf(13.0f, G->vr_admelee_flags).bits ();
 	if (G->vr_admelee_ok != 0.0f)
 	{
-		ternary = QSTR(53506, "PASS");
+		ternary = qstr::pass.id ();
 	}
 	else
 	{
-		ternary = QSTR(53507, "FAIL");
+		ternary = qstr::fail.id ();
 	}
-	bi::bprint (bi::sprintf (QSTRS(70826, "admelee: %s test %s\n"), t1, ternary));
+	bi::bprint (bi::sprintf (qstr::admelee_s_test_s_nl, t1, ternary));
 	// remove(self);
 	bi::remove (G->self);
 	// };
@@ -1463,7 +1554,7 @@ void VR_ADMelee_Think ()
 			if (G->vr_admelee_class < 0.0f)
 			{
 				t0 = E(e)->classname.bits ();
-				ternary_77505 = QI(QCPP_SEQ(QI(t0), QSTR(53775, "monster_sword")));
+				ternary_77505 = QI(QCPP_SEQ(QI(t0), qstr::monster_sword));
 			}
 			else
 			{
@@ -1501,9 +1592,9 @@ void VR_ADMelee_Think ()
 		}
 		else
 		{
-			ternary_77506 = QSTR(55539, "monster");
+			ternary_77506 = qstr::monster.id ();
 		}
-		bi::sprintf (QSTRS(70827, "a living %s near you"), ternary_77506);
+		bi::sprintf (qstr::a_living_s_near_you, ternary_77506);
 		qc::VR_ADMelee_Report(Str (QI(F(OFS_RETURN))), float(m != G->world.ofs ()));
 		// if(!m)
 		if (!m)
@@ -1518,7 +1609,7 @@ void VR_ADMelee_Think ()
 		// T_Damage(m, p, p, m.health + 5);
 		qc::T_Damage(Ent (m), Ent (p), Ent (p), E(m)->health + 5.0f);
 		// VR_ADMelee_Report(sprintf("killed (health %g); dropped %g", m.health, vr_admelee_dropped - vr_admelee_count),
-		bi::sprintf (QSTRS(70828, "killed (health %g); dropped %g"), E(m)->health, G->vr_admelee_dropped - G->vr_admelee_count);
+		bi::sprintf (qstr::killed_health_g_dropped_g, E(m)->health, G->vr_admelee_dropped - G->vr_admelee_count);
 		// m.health <= 0 && vr_admelee_dropped - vr_admelee_count == want);
 		t0 = E(m)->health <= 0.0f;
 		t1 = F(OFS_RETURN);
@@ -1528,7 +1619,7 @@ void VR_ADMelee_Think ()
 		}
 		qc::VR_ADMelee_Report(Str (QI(t1)), float(t0 && t2));
 		// VR_ADMelee_Report(sprintf("AD's gibs throw none (gib1 '%s', gib2 '%s')", m.ad_gib1mdl, m.ad_gib2mdl),
-		bi::sprintf (QSTRS(70829, "AD's gibs throw none (gib1 '%s', gib2 '%s')"), E(m)->ad_gib1mdl.bits (), E(m)->ad_gib2mdl.bits ());
+		bi::sprintf (qstr::ad_s_gibs_throw_none_gib1, E(m)->ad_gib1mdl.bits (), E(m)->ad_gib2mdl.bits ());
 		// (vr_admelee_class == ad_CT_MONDLORD) ? (m.ad_gib2mdl == ad_string_null) :
 		t1 = F(OFS_RETURN);
 		if (G->vr_admelee_class == G->ad_CT_MONDLORD)
@@ -1555,7 +1646,7 @@ void VR_ADMelee_Think ()
 		if (k == G->AID_PLASMA_)
 		{
 			// VR_ADMelee_Report(sprintf("its body gone (model index %g)", m.modelindex), m.modelindex == 0);
-			bi::sprintf (QSTRS(70830, "its body gone (model index %g)"), E(m)->modelindex);
+			bi::sprintf (qstr::its_body_gone_model_index_g, E(m)->modelindex);
 			qc::VR_ADMelee_Report(Str (QI(F(OFS_RETURN))), float(E(m)->modelindex == 0.0f));
 		}
 		// vr_admelee_step = 1;
@@ -1572,7 +1663,7 @@ void VR_ADMelee_Think ()
 	// float n = 0;
 	n = 0.0f;
 	// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
-	t = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+	t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1593,7 +1684,7 @@ void VR_ADMelee_Think ()
 			w1 = t;
 		}
 		// }
-		t = bi::find (Ent (t), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+		t = bi::find (Ent (t), fld::classname, qstr::thrown_weapon).ofs ();
 	}
 	// VR_ADMelee_Report(sprintf("its %s lying (%g, %s, model index %g, named %s)", WeaponNameOf(WID_SWORD, vr_admelee_flags), n,
 	// w1 ? w1.model : "none", w1 ? w1.modelindex : 0, w1 ? w1.netname : "-"), n >= want && w1.modelindex > 0 &&
@@ -1604,7 +1695,7 @@ void VR_ADMelee_Think ()
 	}
 	else
 	{
-		ternary_77512 = QSTR(53498, "none");
+		ternary_77512 = qstr::none.id ();
 	}
 	if (w1)
 	{
@@ -1620,9 +1711,9 @@ void VR_ADMelee_Think ()
 	}
 	else
 	{
-		ternary_77514 = QSTR(58150, "-");
+		ternary_77514 = qstr::dash.id ();
 	}
-	bi::sprintf (QSTRS(70831, "its %s lying (%g, %s, model index %g, named %s)"), t0, n, ternary_77512, ternary_77513, ternary_77514);
+	bi::sprintf (qstr::its_s_lying_g_s_model, t0, n, ternary_77512, ternary_77513, ternary_77514);
 	t0 = n >= want;
 	t1 = F(OFS_RETURN);
 	if (QI(t0))
@@ -1662,7 +1753,7 @@ void VR_ADMelee_Think ()
 	t2 = E(p)->weaponflags;
 	F(OFS_RETURN) = qc::VR_ADMelee_Kind(t2 + (E(p)->weaponflags2 * 0.0f));
 	// VRGetEntWeapon(p, cVR_MainHand) == WID_SWORD &&
-	t3 = QI(bi::sprintf (QSTRS(70832, "taken into the main hand (weapon %g, kind %g, model %s)"), t3, F(OFS_RETURN), E(p)->weaponmodel.bits ()).bits ());
+	t3 = QI(bi::sprintf (qstr::taken_into_the_main_hand_weapon, t3, F(OFS_RETURN), E(p)->weaponmodel.bits ()).bits ());
 	t5 = E(p)->weapon;
 	t7 = (t5 + (E(p)->weapon2 * 0.0f)) == 13.0f;
 	if (QI(t7))
@@ -1679,11 +1770,11 @@ void VR_ADMelee_Think ()
 	if (t3)
 	{
 		// VR_ADMelee_Report(sprintf("its handle strikes nothing (thing %g)", thing), thing == VR_MTHING_NONE);
-		bi::sprintf (QSTRS(70834, "its handle strikes nothing (thing %g)"), thing);
+		bi::sprintf (qstr::its_handle_strikes_nothing_thing_g, thing);
 		qc::VR_ADMelee_Report(Str (QI(F(OFS_RETURN))), float(thing == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// VR_ADMelee_Report(sprintf("no holster takes it (%g)", WeaponIdToHolsterable(WID_SWORD, vr_admelee_flags)),
 		F(OFS_RETURN) = qc::WeaponIdToHolsterable(13.0f, G->vr_admelee_flags);
-		bi::sprintf (QSTRS(70835, "no holster takes it (%g)"), F(OFS_RETURN));
+		bi::sprintf (qstr::no_holster_takes_it_g, F(OFS_RETURN));
 		// !WeaponIdToHolsterable(WID_SWORD, vr_admelee_flags));
 		t3 = QI(F(OFS_RETURN));
 		t7 = !qc::WeaponIdToHolsterable(13.0f, G->vr_admelee_flags);
@@ -1693,15 +1784,15 @@ void VR_ADMelee_Think ()
 		t7 = F(OFS_RETURN);
 		if (G->vr_admelee_ok != 0.0f)
 		{
-			ternary_77516 = QSTR(53506, "PASS");
+			ternary_77516 = qstr::pass.id ();
 		}
 		else
 		{
-			ternary_77516 = QSTR(53507, "FAIL");
+			ternary_77516 = qstr::fail.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(70826, "admelee: %s test %s\n"), t7, ternary_77516));
+		bi::bprint (bi::sprintf (qstr::admelee_s_test_s_nl, t7, ternary_77516));
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_admelee_grip));
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_admelee_grip).bits ())));
+		bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_admelee_grip).bits ())));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -1710,13 +1801,13 @@ void VR_ADMelee_Think ()
 	// VR_ADMelee_Report(sprintf("strikes as %s", thing == VR_MTHING_AXE ? "a head (blunt)" : "a sword"),
 	if (thing == G->VR_ATT_DAGGER_)
 	{
-		ternary_77517 = QSTR(70837, "a head (blunt)");
+		ternary_77517 = qstr::a_head_blunt.id ();
 	}
 	else
 	{
-		ternary_77517 = QSTR(59445, "a sword");
+		ternary_77517 = qstr::a_sword.id ();
 	}
-	bi::sprintf (QSTRS(70836, "strikes as %s"), ternary_77517);
+	bi::sprintf (qstr::strikes_as_s, ternary_77517);
 	// thing == (VR_ADMelee_Blunt(k) ? VR_MTHING_AXE : VR_MTHING_SWORD));
 	t3 = QI(F(OFS_RETURN));
 	t7 = qc::VR_ADMelee_Blunt(k) != 0.0f;
@@ -1732,7 +1823,7 @@ void VR_ADMelee_Think ()
 	// VR_ADMelee_Report(sprintf("holsterable %g, very heavy %g", VR_ADMelee_Holsterable(k), VR_ADMelee_VeryHeavy(p, cVR_MainHand)),
 	t3 = QI(qc::VR_ADMelee_Holsterable(k));
 	F(OFS_RETURN) = qc::VR_ADMelee_VeryHeavy(Ent (p), G->TRUE_);
-	bi::sprintf (QSTRS(70838, "holsterable %g, very heavy %g"), t3, F(OFS_RETURN));
+	bi::sprintf (qstr::holsterable_g_very_heavy_g, t3, F(OFS_RETURN));
 	// VR_ADMelee_VeryHeavy(p, cVR_MainHand) == VR_ADMelee_Heavy(k));
 	t3 = QI(F(OFS_RETURN));
 	F(OFS_RETURN) = qc::VR_ADMelee_VeryHeavy(Ent (p), G->TRUE_);
@@ -1762,7 +1853,7 @@ void VR_ADMelee_Think ()
 		{
 			ternary_77522 = 0.0f;
 		}
-		bi::sprintf (QSTRS(70839, "one hand %.1f, two hands %.1f (one hand's share %.2f, set %...."), one, two, ternary_77522, share);
+		bi::sprintf (qstr::one_hand_1f_two_hands_1f, one, two, ternary_77522, share);
 		t3 = QI(two > 0.0f);
 		t7 = F(OFS_RETURN);
 		if (t3)
@@ -1775,14 +1866,14 @@ void VR_ADMelee_Think ()
 	}
 	else
 	{
-		bi::sprintf (QSTRS(70840, "one hand %.1f, two hands %.1f (a sword: the same)"), one, two);
+		bi::sprintf (qstr::one_hand_1f_two_hands_1f_2, one, two);
 		qc::VR_ADMelee_Report(Str (QI(F(OFS_RETURN))), float((one > 0.0f) && (one == two)));
 		// if(k == VR_ADMELEE_FURY)
 	}
 	if (k == G->TRUE_)
 	{
 		// VR_ADMelee_Report("its second sword lying", w2 != world);
-		qc::VR_ADMelee_Report(QSTRS(70841, "its second sword lying"), float(w2 != G->world.ofs ()));
+		qc::VR_ADMelee_Report(qstr::its_second_sword_lying, float(w2 != G->world.ofs ()));
 		// if(w2)
 		if (w2)
 		{
@@ -1800,7 +1891,7 @@ void VR_ADMelee_Think ()
 			t20 = E(p)->weaponflags2;
 			F(OFS_RETURN) = qc::VR_ADMelee_Kind((E(p)->weaponflags * 0.0f) + t20);
 			// VRGetEntWeapon(p, cVR_MainHand) == WID_SWORD && VRGetEntWeapon(p, cVR_OffHand) == WID_SWORD &&
-			t11 = bi::sprintf (QSTRS(70842, "dual-wielded (main %g kind %g, off %g kind %g)"), t11, t13, t17, F(OFS_RETURN)).bits ();
+			t11 = bi::sprintf (qstr::dual_wielded_main_g_kind_g, t11, t13, t17, F(OFS_RETURN)).bits ();
 			t13 = E(p)->weapon;
 			t21 = QI((t13 + (E(p)->weapon2 * 0.0f)) == 13.0f);
 			if (t21)
@@ -1819,7 +1910,7 @@ void VR_ADMelee_Think ()
 			// float off = VR_ADMelee_Blow(p, cVR_OffHand, FALSE);
 			off = qc::VR_ADMelee_Blow(Ent (p), G->cVR_OffHand, G->cVR_OffHand);
 			// VR_ADMelee_Report(sprintf("the off hand's blow %.1f", off), off > 0);
-			bi::sprintf (QSTRS(70843, "the off hand's blow %.1f"), off);
+			bi::sprintf (qstr::the_off_hand_s_blow_1f, off);
 			qc::VR_ADMelee_Report(Str (QI(F(OFS_RETURN))), float(off > 0.0f));
 		}
 		// remove(vr_adgun_test_target);
@@ -1857,13 +1948,13 @@ float VR_ADMelee_Carried (Str xWhere, float wid, float xFlags, Str xModel)
 	// bprint(sprintf("admelee: %s: weapon %g, kind %g, model %s%s\n", xWhere, wid, k, xModel, ok ? " (its own)" : ""));
 	if (ok != 0.0f)
 	{
-		ternary_77506 = QSTR(70845, " (its own)");
+		ternary_77506 = qstr::its_own.id ();
 	}
 	else
 	{
-		ternary_77506 = QSTR(53425, "");
+		ternary_77506 = qstr::empty.id ();
 	}
-	bi::bprint (bi::sprintf (QSTRS(70844, "admelee: %s: weapon %g, kind %g, model %s%s\n"), xWhere, wid, k, xModel, ternary_77506));
+	bi::bprint (bi::sprintf (qstr::admelee_s_weapon_g_kind_g, xWhere, wid, k, xModel, ternary_77506));
 	// return ok;
 	return ok;
 }
@@ -1888,7 +1979,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 		frame.loop ();
 		if (!e) break;
 		// if(e.classname == "thrown_weapon" && e.weapon == WID_SWORD && VR_ADMelee_Kind(e.weaponflags) > 0 &&
-		t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon")));
+		t0 = QI(QCPP_SEQ(E(e)->classname, qstr::thrown_weapon));
 		if (t0)
 		{
 			t1 = E(e)->weapon == 13.0f;
@@ -1918,14 +2009,14 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	if (!best)
 	{
 		// bprint("admelee: no AD melee weapon lying near you: FAIL\n");
-		bi::bprint (QSTRS(70846, "admelee: no AD melee weapon lying near you: FAIL\n"));
+		bi::bprint (qstr::admelee_no_ad_melee_weapon_lying);
 		// return;
 		return;
 	}
 	// float flags = best.weaponflags;
 	flags = E(best)->weaponflags;
 	// float ok = VR_ADMelee_Carried(sprintf("lying (%s)", best.classname), best.weapon, best.weaponflags, best.model);
-	bi::sprintf (QSTRS(70847, "lying (%s)"), E(best)->classname.bits ());
+	bi::sprintf (qstr::lying_s, E(best)->classname.bits ());
 	ok = qc::VR_ADMelee_Carried(Str (QI(F(OFS_RETURN))), E(best)->weapon, E(best)->weaponflags, E(best)->model);
 	// VR_ADMelee_Take(p, best, cVR_MainHand);
 	qc::VR_ADMelee_Take(p, Ent (best), G->TRUE_);
@@ -1934,7 +2025,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	t3 = QF(t0) + (E(p)->weapon2 * 0.0f);
 	t2 = E(p)->weaponflags;
 	// p.weaponmodel) && ok);
-	t3 = qc::VR_ADMelee_Carried(QSTRS(55897, "main hand"), t3, t2 + (E(p)->weaponflags2 * 0.0f), E(p)->weaponmodel);
+	t3 = qc::VR_ADMelee_Carried(qstr::main_hand, t3, t2 + (E(p)->weaponflags2 * 0.0f), E(p)->weaponmodel);
 	ok = t3 && ok;
 	// entity was = self;
 	was = G->self.ofs ();
@@ -1973,18 +2064,18 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 		t5 = qc::VR_ADMelee_Kind(kept);
 		if (ok && (kept == flags))
 		{
-			ternary_77510 = QSTR(53506, "PASS");
+			ternary_77510 = qstr::pass.id ();
 		}
 		else
 		{
-			ternary_77510 = QSTR(53507, "FAIL");
+			ternary_77510 = qstr::fail.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(70848, "admelee: %s taken, holstered at the right hip (kind %g): %s\n"), t3, t5, ternary_77510));
+		bi::bprint (bi::sprintf (qstr::admelee_s_taken_holstered_at_the, t3, t5, ternary_77510));
 		// return;
 		return;
 	}
 	// ok = (VR_ADMelee_Carried("left hip holster", p.holsterweapon2, p.holsterweaponflags2, p.holsterweaponmodel2) && ok);
-	t3 = qc::VR_ADMelee_Carried(QSTRS(70849, "left hip holster"), E(p)->holsterweapon2, E(p)->holsterweaponflags2, E(p)->holsterweaponmodel2);
+	t3 = qc::VR_ADMelee_Carried(qstr::left_hip_holster, E(p)->holsterweapon2, E(p)->holsterweaponflags2, E(p)->holsterweaponmodel2);
 	ok = t3 && ok;
 	// self = p;
 	G->self = p;
@@ -1998,7 +2089,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	t6 = E(p)->weapon2;
 	t9 = E(p)->weaponflags2;
 	// p.weaponmodel2) && VRGetEntWeaponFlags(p, cVR_OffHand) == flags && ok);
-	t13 = QI(qc::VR_ADMelee_Carried(QSTRS(70850, "off hand (drawn)"), (E(p)->weapon * 0.0f) + t6, (E(p)->weaponflags * 0.0f) + t9, E(p)->weaponmodel2));
+	t13 = QI(qc::VR_ADMelee_Carried(qstr::off_hand_drawn, (E(p)->weapon * 0.0f) + t6, (E(p)->weaponflags * 0.0f) + t9, E(p)->weaponmodel2));
 	if (QF(t13) != 0.0f)
 	{
 		t12 = E(p)->weaponflags2;
@@ -2009,13 +2100,13 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	t14 = QI(qc::WeaponNameOf(13.0f, flags).bits ());
 	if (ok != 0.0f)
 	{
-		ternary_77511 = QSTR(53506, "PASS");
+		ternary_77511 = qstr::pass.id ();
 	}
 	else
 	{
-		ternary_77511 = QSTR(53507, "FAIL");
+		ternary_77511 = qstr::fail.id ();
 	}
-	bi::bprint (bi::sprintf (QSTRS(70851, "admelee: %s taken, holstered, drawn: %s\n"), t14, ternary_77511));
+	bi::bprint (bi::sprintf (qstr::admelee_s_taken_holstered_drawn_s, t14, ternary_77511));
 	// };
 }
 
@@ -2028,23 +2119,23 @@ void VR_ADMelee_ReportCarried (Ent p)
 	// float n = 0;
 	n = 0.0f;
 	// n = n + VR_ADMelee_Carried("main hand", p.weapon, p.weaponflags, p.weaponmodel);
-	n = n + qc::VR_ADMelee_Carried(QSTRS(55897, "main hand"), E(p)->weapon, E(p)->weaponflags, E(p)->weaponmodel);
+	n = n + qc::VR_ADMelee_Carried(qstr::main_hand, E(p)->weapon, E(p)->weaponflags, E(p)->weaponmodel);
 	// n = n + VR_ADMelee_Carried("off hand", p.weapon2, p.weaponflags2, p.weaponmodel2);
-	n = n + qc::VR_ADMelee_Carried(QSTRS(55896, "off hand"), E(p)->weapon2, E(p)->weaponflags2, E(p)->weaponmodel2);
+	n = n + qc::VR_ADMelee_Carried(qstr::off_hand, E(p)->weapon2, E(p)->weaponflags2, E(p)->weaponmodel2);
 	// n = n + VR_ADMelee_Carried("holster 0", p.holsterweapon0, p.holsterweaponflags0, p.holsterweaponmodel0);
-	n = n + qc::VR_ADMelee_Carried(QSTRS(70852, "holster 0"), E(p)->holsterweapon0, E(p)->holsterweaponflags0, E(p)->holsterweaponmodel0);
+	n = n + qc::VR_ADMelee_Carried(qstr::holster_0, E(p)->holsterweapon0, E(p)->holsterweaponflags0, E(p)->holsterweaponmodel0);
 	// n = n + VR_ADMelee_Carried("holster 1", p.holsterweapon1, p.holsterweaponflags1, p.holsterweaponmodel1);
-	n = n + qc::VR_ADMelee_Carried(QSTRS(70853, "holster 1"), E(p)->holsterweapon1, E(p)->holsterweaponflags1, E(p)->holsterweaponmodel1);
+	n = n + qc::VR_ADMelee_Carried(qstr::holster_1, E(p)->holsterweapon1, E(p)->holsterweaponflags1, E(p)->holsterweaponmodel1);
 	// n = n + VR_ADMelee_Carried("holster 2", p.holsterweapon2, p.holsterweaponflags2, p.holsterweaponmodel2);
-	n = n + qc::VR_ADMelee_Carried(QSTRS(70854, "holster 2"), E(p)->holsterweapon2, E(p)->holsterweaponflags2, E(p)->holsterweaponmodel2);
+	n = n + qc::VR_ADMelee_Carried(qstr::holster_2, E(p)->holsterweapon2, E(p)->holsterweaponflags2, E(p)->holsterweaponmodel2);
 	// n = n + VR_ADMelee_Carried("holster 3", p.holsterweapon3, p.holsterweaponflags3, p.holsterweaponmodel3);
-	n = n + qc::VR_ADMelee_Carried(QSTRS(70855, "holster 3"), E(p)->holsterweapon3, E(p)->holsterweaponflags3, E(p)->holsterweaponmodel3);
+	n = n + qc::VR_ADMelee_Carried(qstr::holster_3, E(p)->holsterweapon3, E(p)->holsterweaponflags3, E(p)->holsterweaponmodel3);
 	// n = n + VR_ADMelee_Carried("holster 4", p.holsterweapon4, p.holsterweaponflags4, p.holsterweaponmodel4);
-	n = n + qc::VR_ADMelee_Carried(QSTRS(70856, "holster 4"), E(p)->holsterweapon4, E(p)->holsterweaponflags4, E(p)->holsterweaponmodel4);
+	n = n + qc::VR_ADMelee_Carried(qstr::holster_4, E(p)->holsterweapon4, E(p)->holsterweaponflags4, E(p)->holsterweaponmodel4);
 	// n = n + VR_ADMelee_Carried("holster 5", p.holsterweapon5, p.holsterweaponflags5, p.holsterweaponmodel5);
-	n = n + qc::VR_ADMelee_Carried(QSTRS(70857, "holster 5"), E(p)->holsterweapon5, E(p)->holsterweaponflags5, E(p)->holsterweaponmodel5);
+	n = n + qc::VR_ADMelee_Carried(qstr::holster_5, E(p)->holsterweapon5, E(p)->holsterweaponflags5, E(p)->holsterweaponmodel5);
 	// bprint(sprintf("admelee: carried AD melee weapons on their own models: %g\n", n));
-	bi::bprint (bi::sprintf (QSTRS(70858, "admelee: carried AD melee weapons on their own models: %g\n"), n));
+	bi::bprint (bi::sprintf (qstr::admelee_carried_ad_melee_weapons_on, n));
 	// };
 }
 
@@ -2061,7 +2152,7 @@ void VR_ADMelee_CurveTest (Ent p)
 	// self = p;
 	G->self = p;
 	// bprint(sprintf("admelee curve: main hand %s\n", p.weaponmodel));
-	bi::bprint (bi::sprintf (QSTRS(70859, "admelee curve: main hand %s\n"), E(p)->weaponmodel.bits ()));
+	bi::bprint (bi::sprintf (qstr::admelee_curve_main_hand_s_nl, E(p)->weaponmodel.bits ()));
 	// float ok = VR_Melee_Line(p, cVR_MainHand, VR_MTHING_SWORD);
 	ok = qc::VR_Melee_Line(p, G->TRUE_, G->TRUE_);
 	// float kind = VR_ADMelee_Kind(VRGetEntWeaponFlags(p, cVR_MainHand));
@@ -2147,7 +2238,7 @@ void VR_ADMelee_CurveTest (Ent p)
 		// vector off = pt - (grip + (far - grip) * f);
 		off = pt - (grip + ((far_ - grip) * f));
 		// off_y, off_z));
-		bi::bprint (bi::sprintf (QSTRS(70860, "admelee curve: %.2f at %.2f %.2f %.2f, off its line %.2f %.2..."), f, pt.x, pt.y, pt.z, off.x, off.y, off.z));
+		bi::bprint (bi::sprintf (qstr::admelee_curve_2f_at_2f_2f, f, pt.x, pt.y, pt.z, off.x, off.y, off.z));
 		// }
 		s = s + 1.0f;
 	}
@@ -2217,17 +2308,17 @@ void VR_ADMelee_CurveTest (Ent p)
 	t2 = t2 && (straightOuter == 0.0f);
 	pass = t2 && (straightInner > 0.0f);
 	// bprint(sprintf("admelee curve: kind %g bent %g, %.2f units off the line at most\n", kind, bend, most));
-	bi::bprint (bi::sprintf (QSTRS(70861, "admelee curve: kind %g bent %g, %.2f units off the line at m..."), kind, bend, most));
+	bi::bprint (bi::sprintf (qstr::admelee_curve_kind_g_bent_g, kind, bend, most));
 	// curvedOuter, straightOuter, curvedInner, straightInner, pass ? "PASS" : "FAIL"));
 	if (pass != 0.0f)
 	{
-		ternary_77561 = QSTR(53506, "PASS");
+		ternary_77561 = qstr::pass.id ();
 	}
 	else
 	{
-		ternary_77561 = QSTR(53507, "FAIL");
+		ternary_77561 = qstr::fail.id ();
 	}
-	bi::bprint (bi::sprintf (QSTRS(70862, "admelee curve: the bow's outside struck by the curved points..."), curvedOuter, straightOuter, curvedInner, straightInner, ternary_77561));
+	bi::bprint (bi::sprintf (qstr::admelee_curve_the_bow_s_outside, curvedOuter, straightOuter, curvedInner, straightInner, ternary_77561));
 	// };
 }
 
@@ -2324,7 +2415,7 @@ void VR_ADMelee_HolsterTest (Ent p, float xNew)
 			frame.loop ();
 			if (!e) break;
 			// if((e.classname == "thrown_weapon") && (e.weapon == WID_SWORD) && (VR_ADMelee_Kind(e.weaponflags) == kind))
-			t3 = QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon"));
+			t3 = QCPP_SEQ(E(e)->classname, qstr::thrown_weapon);
 			if (QI(t3))
 			{
 				t5 = E(e)->weapon == 13.0f;
@@ -2365,13 +2456,13 @@ void VR_ADMelee_HolsterTest (Ent p, float xNew)
 		t7 = F(OFS_RETURN);
 		if (good != 0.0f)
 		{
-			ternary_77518 = QSTR(61735, "ok");
+			ternary_77518 = qstr::ok.id ();
 		}
 		else
 		{
-			ternary_77518 = QSTR(61736, "WRONG");
+			ternary_77518 = qstr::wrong.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(70863, "admelee holster: %s: holsterable %g, in the holster %g, hand..."), t7, want, inHolster, handEmpty, t3, t5, ternary_77518));
+		bi::bprint (bi::sprintf (qstr::admelee_holster_s_holsterable_g_in, t7, want, inHolster, handEmpty, t3, t5, ternary_77518));
 		// pass = (pass && good);
 		pass = pass && good;
 		// if(lying != world)
@@ -2386,13 +2477,13 @@ void VR_ADMelee_HolsterTest (Ent p, float xNew)
 	// bprint(sprintf("admelee holster: %s\n", pass ? "PASS" : "FAIL"));
 	if (pass != 0.0f)
 	{
-		ternary_77519 = QSTR(53506, "PASS");
+		ternary_77519 = qstr::pass.id ();
 	}
 	else
 	{
-		ternary_77519 = QSTR(53507, "FAIL");
+		ternary_77519 = qstr::fail.id ();
 	}
-	bi::bprint (bi::sprintf (QSTRS(70864, "admelee holster: %s\n"), ternary_77519));
+	bi::bprint (bi::sprintf (qstr::admelee_holster_s_nl, ternary_77519));
 	// };
 }
 
@@ -2408,7 +2499,7 @@ Ent VR_FlailHead_Nearest (Ent p)
 	// entity best = world;
 	best = G->world.ofs ();
 	// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
-	w = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+	w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2432,7 +2523,7 @@ Ent VR_FlailHead_Nearest (Ent p)
 			best = w;
 		}
 		// }
-		w = bi::find (Ent (w), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+		w = bi::find (Ent (w), fld::classname, qstr::thrown_weapon).ofs ();
 	}
 	// return best;
 	return Ent (best);
@@ -2463,7 +2554,7 @@ void VR_FlailHead_Test (float request, Ent p)
 			frame.loop ();
 			if (!e) break;
 			// if(e.classname == "vr_flailhead")
-			if (QCPP_SEQ(E(e)->classname, QSTR(70817, "vr_flailhead")))
+			if (QCPP_SEQ(E(e)->classname, qstr::vr_flailhead))
 			{
 				// heads++;
 				heads = heads + 1.0f;
@@ -2476,7 +2567,7 @@ void VR_FlailHead_Test (float request, Ent p)
 					paired = paired + 1.0f;
 					// e.origin, vlen(e.origin - g.origin), vlen(e.velocity)));
 					t0 = qbi::vlen(E(e)->origin - E(g_)->origin);
-					bi::bprint (bi::sprintf (QSTRS(70865, "flailhead: handle at %v, head at %v, %.1f units apart, head ..."), E(g_)->origin, E(e)->origin, t0, qbi::vlen(E(e)->velocity)));
+					bi::bprint (bi::sprintf (qstr::flailhead_handle_at_v_head_at, E(g_)->origin, E(e)->origin, t0, qbi::vlen(E(e)->velocity)));
 					// else
 					// orphans++;
 				}
@@ -2510,10 +2601,10 @@ void VR_FlailHead_Test (float request, Ent p)
 			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// handles, heads, paired, orphans, bare));
-		bi::bprint (bi::sprintf (QSTRS(70866, "flailhead: %g handles lying about, %g heads, %g paired, %g o..."), handles, heads, paired, orphans, bare));
+		bi::bprint (bi::sprintf (qstr::flailhead_g_handles_lying_about_g, handles, heads, paired, orphans, bare));
 		// vr_flailhead_made, vr_flailhead_handed, vr_flailhead_taken, p.weapon, VR_ADMelee_Kind(p.weaponflags)));
 		F(OFS_RETURN) = qc::VR_ADMelee_Kind(E(p)->weaponflags);
-		bi::bprint (bi::sprintf (QSTRS(70867, "flailhead: %g made (%g from a hand), %g handed to a hand; ma..."), G->vr_flailhead_made, G->vr_flailhead_handed, G->vr_flailhead_taken, E(p)->weapon, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::flailhead_g_made_g_from_a, G->vr_flailhead_made, G->vr_flailhead_handed, G->vr_flailhead_taken, E(p)->weapon, F(OFS_RETURN)));
 		// return;
 		return;
 	}
@@ -2532,7 +2623,7 @@ void VR_FlailHead_Test (float request, Ent p)
 		G->self = Ent (was);
 		// bprint(sprintf("flailhead: dropped %s from the main hand (its head was at %v)\n", WeaponIdToWeaponName(dw), p.vr_flail_head));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(dw).id ();
-		bi::bprint (bi::sprintf (QSTRS(70868, "flailhead: dropped %s from the main hand (its head was at %v..."), F(OFS_RETURN), E(p)->vr_flail_head));
+		bi::bprint (bi::sprintf (qstr::flailhead_dropped_s_from_the_main, F(OFS_RETURN), E(p)->vr_flail_head));
 		// return;
 		return;
 	}
@@ -2550,18 +2641,18 @@ void VR_FlailHead_Test (float request, Ent p)
 		}
 		else
 		{
-			ternary_77513 = QSTR(54842, "nothing");
+			ternary_77513 = qstr::nothing.id ();
 		}
 		t4 = qc::VR_FlailHead_Of(Ent (m)).bits ();
 		if (QI(t4))
 		{
-			ternary_77514 = QSTR(61806, "there");
+			ternary_77514 = qstr::there.id ();
 		}
 		else
 		{
-			ternary_77514 = QSTR(53498, "none");
+			ternary_77514 = qstr::none.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(70869, "flailhead: made %s, its head %s\n"), ternary_77513, ternary_77514));
+		bi::bprint (bi::sprintf (qstr::flailhead_made_s_its_head_s, ternary_77513, ternary_77514));
 		// return;
 		return;
 	}
@@ -2569,7 +2660,7 @@ void VR_FlailHead_Test (float request, Ent p)
 	if (!n)
 	{
 		// bprint("flailhead: no flail lying about\n");
-		bi::bprint (QSTRS(70870, "flailhead: no flail lying about\n"));
+		bi::bprint (qstr::flailhead_no_flail_lying_about_nl);
 		// return;
 		return;
 	}
@@ -2581,13 +2672,13 @@ void VR_FlailHead_Test (float request, Ent p)
 		// bprint(sprintf("flailhead: the flail at %v (its head %s at %v) taken\n", n.origin, h ? "there" : "none", h.origin));
 		if (h)
 		{
-			ternary_77516 = QSTR(61806, "there");
+			ternary_77516 = qstr::there.id ();
 		}
 		else
 		{
-			ternary_77516 = QSTR(53498, "none");
+			ternary_77516 = qstr::none.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(70871, "flailhead: the flail at %v (its head %s at %v) taken\n"), E(n)->origin, ternary_77516, E(h)->origin));
+		bi::bprint (bi::sprintf (qstr::flailhead_the_flail_at_v_its, E(n)->origin, ternary_77516, E(h)->origin));
 		// VR_ADMelee_Take(p, n, cVR_MainHand);
 		qc::VR_ADMelee_Take(p, Ent (n), G->TRUE_);
 		// return;
@@ -2601,7 +2692,7 @@ void VR_FlailHead_Test (float request, Ent p)
 		// n.velocity = v_right * 700 + '0 0 250';
 		Ent (n).set (&qfields::velocity, (G->v_right * 700.0f) + glm::vec3(0.0f, 0.0f, 250.0f));
 		// bprint(sprintf("flailhead: the flail kicked from %v\n", n.origin));
-		bi::bprint (bi::sprintf (QSTRS(70872, "flailhead: the flail kicked from %v\n"), E(n)->origin));
+		bi::bprint (bi::sprintf (qstr::flailhead_the_flail_kicked_from_v, E(n)->origin));
 		// return;
 		return;
 	}
@@ -2619,13 +2710,13 @@ void VR_FlailHead_Test (float request, Ent p)
 		// bprint(sprintf("flailhead: head %s, carried by %s\n", h ? "there" : "none", h.carry_player.classname));
 		if (h)
 		{
-			ternary_77517 = QSTR(61806, "there");
+			ternary_77517 = qstr::there.id ();
 		}
 		else
 		{
-			ternary_77517 = QSTR(53498, "none");
+			ternary_77517 = qstr::none.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(70873, "flailhead: head %s, carried by %s\n"), ternary_77517, E(E(h)->carry_player)->classname.bits ()));
+		bi::bprint (bi::sprintf (qstr::flailhead_head_s_carried_by_s, ternary_77517, E(E(h)->carry_player)->classname.bits ()));
 		// return;
 		return;
 	}
@@ -2644,7 +2735,7 @@ void AD_MeleeTest (float request, Ent p)
 	if (!QI(t0))
 	{
 		// bprint("admelee: Arcane Dimensions' data is not loaded\n");
-		bi::bprint (QSTRS(70874, "admelee: Arcane Dimensions' data is not loaded\n"));
+		bi::bprint (qstr::admelee_arcane_dimensions_data_is_not);
 		// return;
 		return;
 	}
@@ -2931,7 +3022,7 @@ void AD_MeleeTest (float request, Ent p)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_admelee_test";
-	Ent (t).set (&qfields::classname, QSTRS(70875, "vr_admelee_test"));
+	Ent (t).set (&qfields::classname, qstr::vr_admelee_test);
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// if(request >= 120 && request <= 122)
@@ -2991,7 +3082,7 @@ void AD_MeleeTest (float request, Ent p)
 	// vr_admelee_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
 	G->vr_admelee_grip = qbi::cvar_hget(G->cvarh_vr_weapon_grip_mode);
 	// cvar_set("vr_weapon_grip_mode", "1"); // (the weapons stay in hands not gripping; as it was again at the end)
-	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 	// t.think = VR_ADMelee_Think;
 	Ent (t).set (&qfields::think, G->VR_ADMelee_Think);
 	// t.nextthink = time + 0.1;

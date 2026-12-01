@@ -44,6 +44,17 @@ constexpr int MG3_BloodyNightmareStrip = 1918;
 constexpr int MG3_BloodyNightmareLevel = 1919;
 constexpr int MG3_Frame = 1920;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm boss2 {55734}; // "boss2"
+constexpr game::StrImm mg3_selected_bloody_nightmare {55735}; // "$mg3_selected_bloody_nightmare"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n3 {54890}; // "3"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm skill {51107}; // "skill"
+constexpr game::StrImm vr_mg3_bn_start {52670}; // "vr_mg3_bn_start"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -329,20 +340,20 @@ float MG3_BloodyNightmareDamage (Ent targ, Ent attacker, float damage)
 	int t1 = I(80529); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(attacker.classname == "player" && targ.classname != "player") return damage * 0.8;
-	t0 = QI(QCPP_SEQ(E(attacker)->classname, QSTR(53483, "player")));
+	t0 = QI(QCPP_SEQ(E(attacker)->classname, qstr::player));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(targ)->classname, QSTR(53483, "player")));
+		t1 = QI(QCPP_SNE(E(targ)->classname, qstr::player));
 	}
 	if (QF(t0) && QF(t1))
 	{
 		return damage * 0.800000012f;
 	}
 	// if(targ.classname == "player" && attacker.classname != "player") return damage * 1.2;
-	t0 = QI(QCPP_SEQ(E(targ)->classname, QSTR(53483, "player")));
+	t0 = QI(QCPP_SEQ(E(targ)->classname, qstr::player));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(attacker)->classname, QSTR(53483, "player")));
+		t1 = QI(QCPP_SNE(E(attacker)->classname, qstr::player));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -676,7 +687,7 @@ void MG3_BloodyNightmareLevel ()
 	float t0;
 	// if(MG3_Campaign() && mapname == "boss2" && skill == 3) serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;
 	t0 = qc::MG3_Campaign();
-	t0 = t0 && QCPP_SEQ(G->mapname, QSTR(55734, "boss2"));
+	t0 = t0 && QCPP_SEQ(G->mapname, qstr::boss2);
 	if (t0 && (G->skill == 3.0f))
 	{
 		G->serverflags = (float)((int)(float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_);
@@ -697,12 +708,12 @@ void MG3_Frame ()
 		return;
 	}
 	// if(time < 1 || !VR_Player()) return; // (once the player is in: he is told)
-	if (G->time < 1.0f || QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ()))
+	if (G->time < 1.0f || QCPP_ENOT(bi::find (G->world, fld::classname, qstr::player).ofs ()))
 	{
 		return;
 	}
 	// cvar_set("vr_mg3_bn_start", "0");
-	bi::cvar_set (QSTRS(52670, "vr_mg3_bn_start"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_mg3_bn_start, qstr::n0);
 	// if(!MG3_Campaign()) return;
 	t0 = qc::MG3_Campaign();
 	if (!QI(t0))
@@ -712,11 +723,11 @@ void MG3_Frame ()
 	// serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;
 	G->serverflags = (float)((int)(float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_);
 	// cvar_set("skill", "3");
-	bi::cvar_set (QSTRS(51107, "skill"), QSTRS(54890, "3"));
+	bi::cvar_set (qstr::skill, qstr::n3);
 	// skill = 3;
 	G->skill = 3.0f;
 	// MG_PrintAll("$mg3_selected_bloody_nightmare"); // (centre printed: a broadcast this early may come before the client)
-	qc::MG_PrintAll(QSTRS(55735, "$mg3_selected_bloody_nightmare"));
+	qc::MG_PrintAll(qstr::mg3_selected_bloody_nightmare);
 	// };
 }
 } // namespace qc

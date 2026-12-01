@@ -25,6 +25,11 @@ namespace fnum
 {
 constexpr int VR_HostErrorTest_Raise = 3961;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm vr_hosterror_test_quakec_writes_a {58633}; // "vr_hosterror_test: QuakeC writes a field of the world: a ..."
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -42,7 +47,7 @@ void VR_HostErrorTest_Raise ()
 	// entity e = world;
 	e = G->world.ofs ();
 	// dprint("vr_hosterror_test: QuakeC writes a field of the world: a QuakeC error\n");
-	bi::dprint (QSTRS(58633, "vr_hosterror_test: QuakeC writes a field of the world: a Qua..."));
+	bi::dprint (qstr::vr_hosterror_test_quakec_writes_a);
 	// e.frags = e.frags + 1;
 	Ent (e).set (&qfields::frags, E(e)->frags + 1.0f);
 	// };

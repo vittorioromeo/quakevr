@@ -30,6 +30,14 @@ constexpr int itemTouch = 8334;
 constexpr int item_spawn = 8335;
 constexpr int item_unspawn = 8336;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm item_health {54263}; // "item_health"
+constexpr game::StrImm item_sigil {53882}; // "item_sigil"
+constexpr game::StrImm misc_secret_wav {56845}; // "misc/secret.wav"
+constexpr game::StrImm player {53483}; // "player"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -49,7 +57,7 @@ void itemTouch ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = QCPP_SEQ(E(G->self)->classname, QSTR(53882, "item_sigil"));
+		t1 = QCPP_SEQ(E(G->self)->classname, qstr::item_sigil);
 	}
 	if (t0 && t1)
 	{
@@ -57,7 +65,7 @@ void itemTouch ()
 		return;
 	}
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -94,13 +102,13 @@ void itemTouch ()
 			t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 395717));
 			QCPP_STOREP(QI(t1), QI(t0));
 			// sound(self, CHAN_ITEM, "misc/secret.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(56845, "misc/secret.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::misc_secret_wav, 1.0f, G->TRUE_);
 			// centerprint(other, self.message);
 			qc::centerprint(G->other, game::Str (QI(E(G->self)->message.bits ())));
 			// self.message = string_null;
 			game::self ().set (&qfields::message, G->string_null);
 			// if(self.classname == "item_health" && self.spawnflags & H_MEGA) // Do nothing
-			if (QCPP_SEQ(E(G->self)->classname, QSTR(54263, "item_health")) && (float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_))
+			if (QCPP_SEQ(E(G->self)->classname, qstr::item_health) && (float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_))
 			{
 				// SUB_Null();
 				qc::SUB_Null();

@@ -47,6 +47,39 @@ constexpr int VR_CST_Doors = 20894;
 constexpr int VR_CST_Judge = 20895;
 constexpr int VR_CrushTest_Frame = 20896;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm arm {72674}; // "arm"
+constexpr game::StrImm crush_big {72670}; // "crush_big"
+constexpr game::StrImm crush_lift {72673}; // "crush_lift"
+constexpr game::StrImm crush_pair_a {72671}; // "crush_pair_a"
+constexpr game::StrImm crush_pair_b {72672}; // "crush_pair_b"
+constexpr game::StrImm crush_small {72669}; // "crush_small"
+constexpr game::StrImm crushtest {72682}; // "crushtest"
+constexpr game::StrImm crushtest_part_g_lies_under_the {72680}; // "crushtest: part %g lies under the doors\n"
+constexpr game::StrImm crushtest_s_doors_moving_body_at {72689}; // "crushtest: %s: doors moving (body at %v, joint %g)\n"
+constexpr game::StrImm crushtest_s_g_crushes_bones_cut {72690}; // "crushtest: %s: %g crushes, bones cut %g, gibbed %g, headl..."
+constexpr game::StrImm crushtest_s_grunt_g_lies_with {72684}; // "crushtest: %s: grunt %g lies with the piece too near the ..."
+constexpr game::StrImm double_door {72678}; // "double door"
+constexpr game::StrImm func_wall {64033}; // "func_wall"
+constexpr game::StrImm head {57789}; // "head"
+constexpr game::StrImm lift {72677}; // "lift"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm near_miss {72676}; // "near miss"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm s_a_grunt_lying_with_the {72685}; // "%s: a grunt lying with the piece clear of the rest of it ..."
+constexpr game::StrImm s_a_grunt_spawned {72681}; // "%s: a grunt spawned"
+constexpr game::StrImm s_beheaded_no_gib {72692}; // "%s: beheaded, no gib"
+constexpr game::StrImm s_gibbed {72693}; // "%s: gibbed"
+constexpr game::StrImm s_nothing_crushed {72694}; // "%s: nothing crushed"
+constexpr game::StrImm s_the_body_carried_up_0f {72695}; // "%s: the body carried up (%.0f units)"
+constexpr game::StrImm s_the_forearm_s_arm_cut {72691}; // "%s: the forearm's arm cut (bones %g of %g), nothing else,..."
+constexpr game::StrImm s_timed_out_in_state_g {58976}; // "%s: timed out in state %g"
+constexpr game::StrImm the_map_s_movers_map_vrcrush {72683}; // "the map's movers (map vrcrush)"
+constexpr game::StrImm vr_crush_test {51795}; // "vr_crush_test"
+constexpr game::StrImm whole_body {72675}; // "whole body"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -128,15 +161,15 @@ void VR_CST_ParkAll ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_ParkAll);
 	// VR_CST_Park(VR_CST_Mover("crush_small"));
-	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (QSTRS(72669, "crush_small")).bits ())));
+	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (qstr::crush_small).bits ())));
 	// VR_CST_Park(VR_CST_Mover("crush_big"));
-	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (QSTRS(72670, "crush_big")).bits ())));
+	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (qstr::crush_big).bits ())));
 	// VR_CST_Park(VR_CST_Mover("crush_pair_a"));
-	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (QSTRS(72671, "crush_pair_a")).bits ())));
+	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (qstr::crush_pair_a).bits ())));
 	// VR_CST_Park(VR_CST_Mover("crush_pair_b"));
-	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (QSTRS(72672, "crush_pair_b")).bits ())));
+	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (qstr::crush_pair_b).bits ())));
 	// VR_CST_Park(VR_CST_Mover("crush_lift"));
-	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (QSTRS(72673, "crush_lift")).bits ())));
+	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (qstr::crush_lift).bits ())));
 	// };
 }
 
@@ -148,30 +181,30 @@ Str VR_CST_Name (float xCase)
 	// if(xCase == 1) { return "arm"; }
 	if (xCase == 1.0f)
 	{
-		return Str (QSTR(72674, "arm"));
+		return qstr::arm;
 	}
 	// if(xCase == 2) { return "head"; }
 	if (xCase == 2.0f)
 	{
-		return Str (QSTR(57789, "head"));
+		return qstr::head;
 	}
 	// if(xCase == 3) { return "whole body"; }
 	if (xCase == 3.0f)
 	{
-		return Str (QSTR(72675, "whole body"));
+		return qstr::whole_body;
 	}
 	// if(xCase == 4) { return "near miss"; }
 	if (xCase == 4.0f)
 	{
-		return Str (QSTR(72676, "near miss"));
+		return qstr::near_miss;
 	}
 	// if(xCase == 5) { return "lift"; }
 	if (xCase == 5.0f)
 	{
-		return Str (QSTR(72677, "lift"));
+		return qstr::lift;
 	}
 	// return "double door";
-	return Str (QSTR(72678, "double door"));
+	return qstr::double_door;
 }
 
 // vr_crush_test.qc:86
@@ -240,7 +273,7 @@ float VR_CST_Clear (Ent g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 			if (t0 || t1)
 			{
 				// VR_Test_Print(sprintf("crushtest: part %g lies under the doors\n", b));
-				qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72680, "crushtest: part %g lies under the doors\n"), b).bits ())));
+				qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::crushtest_part_g_lies_under_the, b).bits ())));
 				// return FALSE;
 				return 0.0f;
 			}
@@ -382,14 +415,14 @@ void VR_CST_Spawn (float xAgain)
 	// VR_CST_ParkAll();
 	qc::VR_CST_ParkAll();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// vector spot = VR_CST_Spot(vr_cst_case);
 	spot = qc::VR_CST_Spot(G->vr_cst_case);
 	// if(vr_cst_case == 5)
 	if (G->vr_cst_case == 5.0f)
 	{
 		// VR_CST_Put(VR_CST_Mover("crush_lift"), spot);
-		qc::VR_CST_Put(Ent (QI(qc::VR_CST_Mover(QSTRS(72673, "crush_lift")).bits ())), spot);
+		qc::VR_CST_Put(Ent (QI(qc::VR_CST_Mover(qstr::crush_lift).bits ())), spot);
 		// spot_z = 16;
 		spot.z = 16.0f;
 	}
@@ -406,7 +439,7 @@ void VR_CST_Spawn (float xAgain)
 	{
 		// VR_Test_Check(FALSE, sprintf("%s: a grunt spawned", VR_CST_Name(vr_cst_case)));
 		I(OFS_RETURN) = qc::VR_CST_Name(G->vr_cst_case).id ();
-		bi::sprintf (QSTRS(72681, "%s: a grunt spawned"), F(OFS_RETURN));
+		bi::sprintf (qstr::s_a_grunt_spawned, F(OFS_RETURN));
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_CST_Next();
 		qc::VR_CST_Next();
@@ -420,12 +453,12 @@ void VR_CST_Begin (Ent, float xFirst, float xLast)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Begin);
 	// VR_Test_Begin("crushtest");
-	qc::VR_Test_Begin(QSTRS(72682, "crushtest"));
+	qc::VR_Test_Begin(qstr::crushtest);
 	// if(!VR_CST_Mover("crush_small") || !VR_CST_Mover("crush_lift"))
-	if (QCPP_ENOT(qc::VR_CST_Mover(QSTRS(72669, "crush_small"))) || QCPP_ENOT(qc::VR_CST_Mover(QSTRS(72673, "crush_lift"))))
+	if (QCPP_ENOT(qc::VR_CST_Mover(qstr::crush_small)) || QCPP_ENOT(qc::VR_CST_Mover(qstr::crush_lift)))
 	{
 		// VR_Test_Check(FALSE, "the map's movers (map vrcrush)");
-		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(72683, "the map's movers (map vrcrush)"));
+		qc::VR_Test_Check(G->cVR_OffHand, qstr::the_map_s_movers_map_vrcrush);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -448,13 +481,13 @@ void VR_CST_Again ()
 	// VR_Test_Print(sprintf("crushtest: %s: grunt %g lies with the piece too near the rest of it: another\n", VR_CST_Name(vr_cst_case),
 	I(OFS_RETURN) = qc::VR_CST_Name(G->vr_cst_case).id ();
 	// vr_cst_tries));
-	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72684, "crushtest: %s: grunt %g lies with the piece too near the res..."), F(OFS_RETURN), G->vr_cst_tries).bits ())));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::crushtest_s_grunt_g_lies_with, F(OFS_RETURN), G->vr_cst_tries).bits ())));
 	// if(vr_cst_tries >= 12)
 	if (G->vr_cst_tries >= 12.0f)
 	{
 		// VR_Test_Check(FALSE, sprintf("%s: a grunt lying with the piece clear of the rest of it (12 tries)", VR_CST_Name(vr_cst_case)));
 		I(OFS_RETURN) = qc::VR_CST_Name(G->vr_cst_case).id ();
-		bi::sprintf (QSTRS(72685, "%s: a grunt lying with the piece clear of the rest of it (12..."), F(OFS_RETURN));
+		bi::sprintf (qstr::s_a_grunt_lying_with_the, F(OFS_RETURN));
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_CST_Next();
 		qc::VR_CST_Next();
@@ -507,7 +540,7 @@ void VR_CST_Doors ()
 		if (G->vr_cst_case == 1.0f)
 		{
 			// entity s = VR_CST_Mover("crush_small");
-			s = qc::VR_CST_Mover(QSTRS(72669, "crush_small")).ofs ();
+			s = qc::VR_CST_Mover(qstr::crush_small).ofs ();
 			// VR_CST_Put(s, at + '0 0 40');
 			qc::VR_CST_Put(Ent (s), at + glm::vec3(0.0f, 0.0f, 40.0f));
 			// VR_CST_Move(s, at - '0 0 1' * (at_z - 1));
@@ -519,9 +552,9 @@ void VR_CST_Doors ()
 		{
 			side = qc::VR_CST_Across(Ent (g_), G->vr_cst_joint);
 			// entity a = VR_CST_Mover("crush_pair_a");
-			a = qc::VR_CST_Mover(QSTRS(72671, "crush_pair_a")).ofs ();
+			a = qc::VR_CST_Mover(qstr::crush_pair_a).ofs ();
 			// entity b = VR_CST_Mover("crush_pair_b");
-			b = qc::VR_CST_Mover(QSTRS(72672, "crush_pair_b")).ofs ();
+			b = qc::VR_CST_Mover(qstr::crush_pair_b).ofs ();
 			// vector base = at;
 			base = at;
 			// base_z = 1;
@@ -565,7 +598,7 @@ void VR_CST_Doors ()
 			return;
 		}
 		// entity h = VR_CST_Mover("crush_small");
-		h = qc::VR_CST_Mover(QSTRS(72669, "crush_small")).ofs ();
+		h = qc::VR_CST_Mover(qstr::crush_small).ofs ();
 		// VR_CST_Put(h, at + '0 0 40');
 		qc::VR_CST_Put(Ent (h), at + glm::vec3(0.0f, 0.0f, 40.0f));
 		// VR_CST_Move(h, at - '0 0 1' * (at_z - 1));
@@ -575,7 +608,7 @@ void VR_CST_Doors ()
 	else if ((G->vr_cst_case == 3.0f) || (G->vr_cst_case == 4.0f))
 	{
 		// entity w = VR_CST_Mover("crush_big");
-		w = qc::VR_CST_Mover(QSTRS(72670, "crush_big")).ofs ();
+		w = qc::VR_CST_Mover(qstr::crush_big).ofs ();
 		// at = (g.absmin + g.absmax) * 0.5;
 		at = (E(g_)->absmin + E(g_)->absmax) * 0.5f;
 		// if(vr_cst_case == 4)
@@ -595,13 +628,13 @@ void VR_CST_Doors ()
 	}
 	else
 	{
-		t0 = qc::VR_CST_Mover(QSTRS(72673, "crush_lift")).bits ();
+		t0 = qc::VR_CST_Mover(qstr::crush_lift).bits ();
 		v0 = qc::VR_CST_Spot(5.0f) + glm::vec3(0.0f, 0.0f, 96.0f);
 		qc::VR_CST_Move(Ent (QI(t0)), v0);
 		// VR_Test_Print(sprintf("crushtest: %s: doors moving (body at %v, joint %g)\n", VR_CST_Name(vr_cst_case), g.origin, vr_cst_joint));
 	}
 	I(OFS_RETURN) = qc::VR_CST_Name(G->vr_cst_case).id ();
-	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72689, "crushtest: %s: doors moving (body at %v, joint %g)\n"), F(OFS_RETURN), E(g_)->origin, G->vr_cst_joint).bits ())));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::crushtest_s_doors_moving_body_at, F(OFS_RETURN), E(g_)->origin, G->vr_cst_joint).bits ())));
 	// vr_cst_state = 3;
 	G->vr_cst_state = 3.0f;
 	// vr_cst_frames = 0;
@@ -629,7 +662,7 @@ void VR_CST_Judge ()
 	// float calls = vr_crush_calls - vr_cst_calls0;
 	calls = G->vr_crush_calls - G->vr_cst_calls0;
 	// cut, gibbed, g.vr_headless, g.origin_z, vr_cst_z0));
-	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72690, "crushtest: %s: %g crushes, bones cut %g, gibbed %g, headless..."), n, calls, cut, gibbed, E(g_)->vr_headless, E(g_)->origin.z, G->vr_cst_z0).bits ())));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::crushtest_s_g_crushes_bones_cut, n, calls, cut, gibbed, E(g_)->vr_headless, E(g_)->origin.z, G->vr_cst_z0).bits ())));
 	// if(vr_cst_case == 1 || vr_cst_case == 6)
 	t1 = G->vr_cst_case == 6.0f;
 	if ((G->vr_cst_case == 1.0f) || t1)
@@ -641,7 +674,7 @@ void VR_CST_Judge ()
 		t1 = !gibbed;
 		t0 = (t0 && t1) && !E(g_)->vr_headless;
 		// sprintf("%s: the forearm's arm cut (bones %g of %g), nothing else, no gib", n, cut, arm));
-		bi::sprintf (QSTRS(72691, "%s: the forearm's arm cut (bones %g of %g), nothing else, no..."), n, cut, arm);
+		bi::sprintf (qstr::s_the_forearm_s_arm_cut, n, cut, arm);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// else if(vr_cst_case == 2)
 	}
@@ -650,14 +683,14 @@ void VR_CST_Judge ()
 		// VR_Test_Check(g.vr_headless && !gibbed, sprintf("%s: beheaded, no gib", n));
 		t0 = E(g_)->vr_headless;
 		t0 = t0 && (!gibbed);
-		bi::sprintf (QSTRS(72692, "%s: beheaded, no gib"), n);
+		bi::sprintf (qstr::s_beheaded_no_gib, n);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// else if(vr_cst_case == 3)
 	}
 	else if (G->vr_cst_case == 3.0f)
 	{
 		// VR_Test_Check(gibbed, sprintf("%s: gibbed", n));
-		bi::sprintf (QSTRS(72693, "%s: gibbed"), n);
+		bi::sprintf (qstr::s_gibbed, n);
 		qc::VR_Test_Check(gibbed, Str (QI(F(OFS_RETURN))));
 		// else if(vr_cst_case == 4)
 	}
@@ -666,7 +699,7 @@ void VR_CST_Judge ()
 		// VR_Test_Check((calls == 0) && (cut == 0) && !gibbed, sprintf("%s: nothing crushed", n));
 		t0 = (calls == 0.0f) && (cut == 0.0f);
 		t0 = t0 && (!gibbed);
-		bi::sprintf (QSTRS(72694, "%s: nothing crushed"), n);
+		bi::sprintf (qstr::s_nothing_crushed, n);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// else
 		// VR_Test_Check((calls == 0) && (cut == 0) && !gibbed, sprintf("%s: nothing crushed", n));
@@ -675,11 +708,11 @@ void VR_CST_Judge ()
 	{
 		t0 = (calls == 0.0f) && (cut == 0.0f);
 		t0 = t0 && (!gibbed);
-		bi::sprintf (QSTRS(72694, "%s: nothing crushed"), n);
+		bi::sprintf (qstr::s_nothing_crushed, n);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(g.origin_z > vr_cst_z0 + 60, sprintf("%s: the body carried up (%.0f units)", n, g.origin_z - vr_cst_z0));
 		t0 = E(g_)->origin.z > (G->vr_cst_z0 + 60.0f);
-		bi::sprintf (QSTRS(72695, "%s: the body carried up (%.0f units)"), n, E(g_)->origin.z - G->vr_cst_z0);
+		bi::sprintf (qstr::s_the_body_carried_up_0f, n, E(g_)->origin.z - G->vr_cst_z0);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(!gibbed && g)
 	}
@@ -704,7 +737,7 @@ void VR_CrushTest_Frame ()
 	int p, e;
 	glm::vec3 spot, m;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(vr_cst_state == 0)
 	if (G->vr_cst_state == 0.0f)
 	{
@@ -717,7 +750,7 @@ void VR_CrushTest_Frame ()
 			return;
 		}
 		// cvar_set("vr_crush_test", "0");
-		bi::cvar_set (QSTRS(51795, "vr_crush_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_crush_test, qstr::n0);
 		// if(req == 1)
 		if (req == 1.0f)
 		{
@@ -742,7 +775,7 @@ void VR_CrushTest_Frame ()
 	{
 		// VR_Test_Check(FALSE, sprintf("%s: timed out in state %g", VR_CST_Name(vr_cst_case), vr_cst_state));
 		I(OFS_RETURN) = qc::VR_CST_Name(G->vr_cst_case).id ();
-		bi::sprintf (QSTRS(58976, "%s: timed out in state %g"), F(OFS_RETURN), G->vr_cst_state);
+		bi::sprintf (qstr::s_timed_out_in_state_g, F(OFS_RETURN), G->vr_cst_state);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_CST_Next();
 		qc::VR_CST_Next();
@@ -813,7 +846,7 @@ void VR_CrushTest_Frame ()
 		// float moving = FALSE;
 		moving = 0.0f;
 		// for(entity e = find(world, classname, "func_wall"); e; e = find(e, classname, "func_wall"))
-		e = bi::find (G->world, fld::classname, QSTRS(64033, "func_wall")).ofs ();
+		e = bi::find (G->world, fld::classname, qstr::func_wall).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -825,7 +858,7 @@ void VR_CrushTest_Frame ()
 				moving = G->TRUE_;
 			}
 			// }
-			e = bi::find (Ent (e), fld::classname, QSTRS(64033, "func_wall")).ofs ();
+			e = bi::find (Ent (e), fld::classname, qstr::func_wall).ofs ();
 		}
 		// if(vr_crush_gibs != vr_cst_gibs0)
 		if (G->vr_crush_gibs != G->vr_cst_gibs0)

@@ -133,3 +133,45 @@ inline float isragdoll (Ent e)
 	return PFC_isragdoll (e.ofs ());
 }
 } // namespace game::bi::core
+
+// The typed prints (GAME_CPP_IDIOMS.md step 8, qcidiom13): QuakeC's `dprint ("x="); dprint (ftos (x)); dprint ("\n");`
+// as `game::dprint (qstr::x_eq, x, qstr::nl);`. Each piece is printed as its own one-argument builtin call printed it
+// (the same text, the same Con_DPrintf / SV_BroadcastPrintf calls in the same order): a string as it is, a float as
+// ftos formats it, a vector as vtos, with no OFS_PARM store and no dispatch. The arguments are evaluated before the
+// first piece is printed: Misc/quakevr/game_prints.py merges only pieces that read no state a print changes.
+// A number still goes through ftos's tempstring and leaves its string in OFS_RETURN, as the QuakeC did: the tempstring
+// ring's first use of a buffer takes an engine string slot, so skipping it renumbers every later engine string (the same
+// texts, other ids in the entities' string fields: the state hashes differ; beasts_bare, qcidiom13). PFC_ftostext /
+// PFC_vtostext are the text alone, for new code that never made the tempstring.
+namespace game
+{
+namespace detail
+{
+template <void (*P) (const char *const *, int)> void printPiece (Str s)
+{
+	const char *t = s.c_str ();
+	P (&t, 1);
+}
+template <void (*P) (const char *const *, int)> void printPiece (float v)
+{
+	const Str s (PFC_ftos (v));
+	((int *)qcvm->globals)[OFS_RETURN] = s.id ();
+	printPiece<P> (s);
+}
+template <void (*P) (const char *const *, int)> void printPiece (const glm::vec3 &v)
+{
+	const Str s (PFC_vtos (&v.x));
+	((int *)qcvm->globals)[OFS_RETURN] = s.id ();
+	printPiece<P> (s);
+}
+} // namespace detail
+
+template <typename... A> void dprint (const A &...a)
+{
+	(detail::printPiece<PFC_dprint> (a), ...);
+}
+template <typename... A> void bprint (const A &...a)
+{
+	(detail::printPiece<PFC_bprint> (a), ...);
+}
+} // namespace game

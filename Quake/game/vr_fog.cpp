@@ -38,6 +38,14 @@ constexpr int MG_trigger_fog_transition_touch_get_tween = 1725;
 constexpr int MG_trigger_fog_transition_touch = 1726;
 constexpr int trigger_fog_transition = 1727;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm info_fog {55388}; // "info_fog"
+constexpr game::StrImm invalid_style_for_trigger_fog_transition {55390}; // "Invalid style for trigger_fog_transition. Needs to be 0, ..."
+constexpr game::StrImm player {53483}; // "player"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -91,12 +99,12 @@ Ent VR_Fog_InfoEntity (Ent e, int field)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Fog_InfoEntity);
 	// if(e.field != "")
-	if (QI(QCPP_SNE(QCPP_LOAD(e, field), QSTR(53425, ""))))
+	if (QI(QCPP_SNE(QCPP_LOAD(e, field), qstr::empty)))
 	{
 		// e = find(world, targetname, e.field);
 		e = bi::find (G->world, fld::targetname, Str (QI (QCPP_LOADF(e, field))));
 		// if(e.classname == "info_fog")
-		if (QCPP_SEQ(E(e)->classname, QSTR(55388, "info_fog")))
+		if (QCPP_SEQ(E(e)->classname, qstr::info_fog))
 		{
 			// return e;
 			return e;
@@ -115,7 +123,7 @@ float VR_Fog_PushFrom (Ent client, Ent source, float transitionTime)
 	int t0;
 	glm::vec3 v0;
 	// if(client.classname != "player") return FALSE;
-	if (QI(QCPP_SNE(E(client)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(client)->classname, qstr::player)))
 	{
 		return 0.0f;
 	}
@@ -194,7 +202,7 @@ void MG_trigger_fog_activate (Ent self)
 		return;
 	}
 	// if (other.classname != "player") // Yoder add, 27/09/2020 to fix crash
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -328,7 +336,7 @@ void MG_trigger_fog_transition_touch (Ent self)
 	int fog1, fog2, t0;
 	glm::vec3 color;
 	// if(other.classname != "player") return;
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
 	{
 		return;
 	}
@@ -378,7 +386,7 @@ void trigger_fog_transition (Ent self)
 	if (self->style < 0.0f || self->style > 2.0f)
 	{
 		// objerror("Invalid style for trigger_fog_transition. Needs to be 0, 1 or 2.");
-		bi::objerror (QSTRS(55390, "Invalid style for trigger_fog_transition. Needs to be 0, 1 o..."));
+		bi::objerror (qstr::invalid_style_for_trigger_fog_transition);
 	}
 	// self.touch = MG_trigger_fog_transition_touch;
 	self.set (&qfields::touch, G->MG_trigger_fog_transition_touch);

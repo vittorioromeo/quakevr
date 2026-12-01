@@ -25,6 +25,14 @@ constexpr int shield_think = 8139;
 constexpr int shield_spawn = 8140;
 constexpr int shield_hit = 8141;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm lava_spike {55219}; // "lava_spike"
+constexpr game::StrImm power_shield {56675}; // "power_shield"
+constexpr game::StrImm progs_p_shield_mdl {53440}; // "progs/p_shield.mdl"
+constexpr game::StrImm shield_hit_wav {61182}; // "shield/hit.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -97,7 +105,7 @@ void shield_spawn (Ent shieldOwner, glm::vec3)
 	// newShield.movetype = MOVETYPE_NONE;
 	Ent (newShield).set (&qfields::movetype, 0.0f);
 	// newShield.classname = "power_shield";
-	Ent (newShield).set (&qfields::classname, QSTRS(56675, "power_shield"));
+	Ent (newShield).set (&qfields::classname, qstr::power_shield);
 	// shieldOwner.shield_death_time = time + 0.3;
 	shieldOwner.set (&qfields::shield_death_time, G->time + 0.300000012f);
 	// shieldOwner.shield_entity = newShield;
@@ -109,7 +117,7 @@ void shield_spawn (Ent shieldOwner, glm::vec3)
 	// setorigin(newShield, shieldOwner.origin);
 	bi::setorigin (Ent (newShield), E(shieldOwner)->origin);
 	// setmodel(newShield, "progs/p_shield.mdl");
-	bi::setmodel (Ent (newShield), QSTRS(53440, "progs/p_shield.mdl"));
+	bi::setmodel (Ent (newShield), qstr::progs_p_shield_mdl);
 	// setsize(newShield, '0 0 0', '0 0 0');
 	bi::setsize (Ent (newShield), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// newShield.nextthink = time + 0.1;
@@ -152,12 +160,12 @@ float shield_hit (Ent targ, Ent inflictor, Ent, float damage)
 	if (E(targ)->shieldSoundTime < G->time)
 	{
 		// sound(targ, CHAN_ITEM, "shield/hit.wav", 1, ATTN_NORM);
-		qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(61182, "shield/hit.wav"), 1.0f, G->TRUE_);
+		qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::shield_hit_wav, 1.0f, G->TRUE_);
 		// targ.shieldSoundTime = time + 0.5;
 		targ.set (&qfields::shieldSoundTime, G->time + 0.5f);
 	}
 	// if(inflictor.classname == "lava_spike")
-	if (QCPP_SEQ(E(inflictor)->classname, QSTR(55219, "lava_spike")))
+	if (QCPP_SEQ(E(inflictor)->classname, qstr::lava_spike))
 	{
 		// save = damage * 0.70;
 		save = damage * 0.699999988f;

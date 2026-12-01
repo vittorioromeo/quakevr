@@ -42,6 +42,23 @@ constexpr int cu_target_meat_fireworks_use = 21938;
 constexpr int cu_target_meat_fireworks = 21939;
 constexpr int cu_misc_meat_fireworks = 21940;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm func_void {75708}; // "func_void"
+constexpr game::StrImm gib {54301}; // "gib"
+constexpr game::StrImm head {57789}; // "head"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_gib_wav {56829}; // "player/gib.wav"
+constexpr game::StrImm player_teledth1_wav {56800}; // "player/teledth1.wav"
+constexpr game::StrImm player_tornoff2_wav {55763}; // "player/tornoff2.wav"
+constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
+constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
+constexpr game::StrImm progs_zom_gib_mdl {55616}; // "progs/zom_gib.mdl"
+constexpr game::StrImm target_meat_fireworks_nl {75709}; // "target_meat_fireworks\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -117,7 +134,7 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 	// cu_gib.movetype = cu_MOVETYPE_BOUNCE;
 	Ent (cu_gib).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// cu_gib.cu_type = "gib";
-	Ent (cu_gib).set (&qfields::cu_type, QSTRS(54301, "gib"));
+	Ent (cu_gib).set (&qfields::cu_type, qstr::gib);
 	// return cu_gib;
 	return Ent (cu_gib);
 }
@@ -156,7 +173,7 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 	t0 = QI(self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_));
 	self.set (&qfields::flags, QF(t0));
 	// self.cu_type = "head";
-	self.set (&qfields::cu_type, QSTRS(57789, "head"));
+	self.set (&qfields::cu_type, qstr::head);
 	// self.avelocity = cu_crandom() * '0 600 0';
 	v0 = qc::cu_crandom() * glm::vec3(0.0f, 600.0f, 0.0f);
 	self.set (&qfields::avelocity, v0);
@@ -171,16 +188,16 @@ void cu_GibSpray (Ent self, Str cu_headmdl, float cu_dm)
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(cu_dm));
-	qc::cu_ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(cu_dm));
+	qc::cu_ThrowGib(self, qstr::progs_gib1_mdl, qc::cu_GibVelocityForHealth(cu_dm));
 	// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(cu_dm));
-	qc::cu_ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(cu_dm));
+	qc::cu_ThrowGib(self, qstr::progs_gib2_mdl, qc::cu_GibVelocityForHealth(cu_dm));
 	// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(cu_dm));
-	qc::cu_ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(cu_dm));
+	qc::cu_ThrowGib(self, qstr::progs_gib3_mdl, qc::cu_GibVelocityForHealth(cu_dm));
 	// if (self.classname != "player" && cu_damage_attacker.classname == "func_void" )
-	t0 = QI(QCPP_SNE(self->classname, QSTR(53483, "player")));
+	t0 = QI(QCPP_SNE(self->classname, qstr::player));
 	if (t0)
 	{
-		t1 = QI(QCPP_SEQ(E(G->cu_damage_attacker)->classname, QSTR(75708, "func_void")));
+		t1 = QI(QCPP_SEQ(E(G->cu_damage_attacker)->classname, qstr::func_void));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -200,7 +217,7 @@ void cu_Gib (Ent self, Str cu_headmdl, float cu_dm)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Gib);
 	// sound (self, cu_CHAN_VOICE, "player/udeath.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 	// cu_GibSpray(cu_headmdl, cu_dm);
 	qc::cu_GibSpray(self, cu_headmdl, cu_dm);
 	// }
@@ -220,15 +237,15 @@ void cu_SpawnMeatSpray (glm::vec3 cu_org, glm::vec3 cu_vel)
 	t1 = 50.0f * qbi::random();
 	cu_mvel.z = cu_mvel.z + (250.0f + t1);
 	// cu_meat = cu_toss_projectile(cu_org, cu_mvel, "gib");
-	cu_meat = qc::cu_toss_projectile(game::self (), cu_org, cu_mvel, QSTRS(54301, "gib")).ofs ();
+	cu_meat = qc::cu_toss_projectile(game::self (), cu_org, cu_mvel, qstr::gib).ofs ();
 	// cu_meat.cu_type = "gib";
-	Ent (cu_meat).set (&qfields::cu_type, QSTRS(54301, "gib"));
+	Ent (cu_meat).set (&qfields::cu_type, qstr::gib);
 	// cu_meat.avelocity = '3000 1000 2000';
 	Ent (cu_meat).set (&qfields::avelocity, glm::vec3(3000.0f, 1000.0f, 2000.0f));
 	// cu_meat.cu_lifetime_finished = time + 1;
 	Ent (cu_meat).set (&qfields::cu_lifetime_finished, G->time + 1.0f);
 	// cu_SUB_ChangeModel(cu_meat, "progs/zom_gib.mdl");
-	qc::cu_SUB_ChangeModel(Ent (cu_meat), QSTRS(55616, "progs/zom_gib.mdl"));
+	qc::cu_SUB_ChangeModel(Ent (cu_meat), qstr::progs_zom_gib_mdl);
 	// }
 }
 
@@ -254,7 +271,7 @@ void cu_meat_noise (Ent self)
 	if (cu_r < 0.25f)
 	{
 		// sound (self, cu_CHAN_BODY, "player/teledth1.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56800, "player/teledth1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_teledth1_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
@@ -262,7 +279,7 @@ void cu_meat_noise (Ent self)
 	if (cu_r < 0.5f)
 	{
 		// sound (self, cu_CHAN_BODY, "player/tornoff2.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55763, "player/tornoff2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_tornoff2_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
@@ -270,12 +287,12 @@ void cu_meat_noise (Ent self)
 	if (cu_r < 0.75f)
 	{
 		// sound (self, cu_CHAN_BODY, "player/udeath.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_BODY, "player/gib.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56829, "player/gib.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_gib_wav, 1.0f, G->TRUE_);
 	// }
 }
 
@@ -450,7 +467,7 @@ void cu_target_meat_fireworks (Ent self)
 	const FnFrame frame (fnum::cu_target_meat_fireworks);
 	float t0;
 	// dprint("target_meat_fireworks\n");
-	bi::dprint (QSTRS(75709, "target_meat_fireworks\n"));
+	bi::dprint (qstr::target_meat_fireworks_nl);
 	// if (!cu_SUB_ShouldSpawn()) return;
 	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
@@ -508,11 +525,11 @@ void cu_target_meat_fireworks (Ent self)
 	// self.cu_cnt = 3;
 	self.set (&qfields::cu_cnt, 3.0f);
 	// self.model = "progs/gib1.mdl";
-	self.set (&qfields::model, QSTRS(53702, "progs/gib1.mdl"));
+	self.set (&qfields::model, qstr::progs_gib1_mdl);
 	// self.cu_model2 = "progs/gib2.mdl";
-	QSETI(self, fld::cu_model2, 787261, QSTR(53703, "progs/gib2.mdl"));
+	QSETI(self, fld::cu_model2, 787261, qstr::progs_gib2_mdl.id ());
 	// self.cu_model3 = "progs/gib3.mdl";
-	QSETI(self, fld::cu_model3, 787263, QSTR(53704, "progs/gib3.mdl"));
+	QSETI(self, fld::cu_model3, 787263, qstr::progs_gib3_mdl.id ());
 	// }
 s787265:
 }

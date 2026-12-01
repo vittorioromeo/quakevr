@@ -28,6 +28,32 @@ constexpr int VR_AGRW_Cases = 21201;
 constexpr int VR_AGRW_Name = 21202;
 constexpr int VR_AGRW_Frame = 21203;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm enforcer {55673}; // "enforcer"
+constexpr game::StrImm grunt {55662}; // "grunt"
+constexpr game::StrImm it_dropped_its_weapon {72998}; // "it dropped its weapon"
+constexpr game::StrImm knight {55675}; // "knight"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm n100 {61166}; // "100"
+constexpr game::StrImm n1_2 {73770}; // " -1"
+constexpr game::StrImm never_became_a_ragdoll {73765}; // "never became a ragdoll"
+constexpr game::StrImm ragweapon_s_s {73767}; // "ragweapon %s: %s:"
+constexpr game::StrImm ragweapon_s_up_again_after_2f {73768}; // "ragweapon %s: up again after %.2f s"
+constexpr game::StrImm stagger {73762}; // " stagger"
+constexpr game::StrImm timed_out_still_down_15_s {73766}; // "timed out (still down 15 s on)"
+constexpr game::StrImm topple {73761}; // " topple"
+constexpr game::StrImm vr_agrunt_fall_keep_impact {51279}; // "vr_agrunt_fall_keep_impact"
+constexpr game::StrImm vr_agrunt_ragweapon_check {51361}; // "vr_agrunt_ragweapon_check"
+constexpr game::StrImm vr_agrunt_ragweapon_err_clear_nl {73764}; // "vr_agrunt_ragweapon_err clear\n"
+constexpr game::StrImm vr_agrunt_ragweapon_err_done_nl {73763}; // "vr_agrunt_ragweapon_err done\n"
+constexpr game::StrImm vr_agrunt_ragweapon_err_s_s {73769}; // "vr_agrunt_ragweapon_err \"%s\"%s\n"
+constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
+constexpr game::StrImm vr_agrunt_test_kind {51443}; // "vr_agrunt_test_kind"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -66,28 +92,28 @@ Str VR_AGRW_Name (float c)
 	t0 = qbi::floor(c / 2.0f) == 0.0f;
 	if (QI(t0))
 	{
-		ternary = QSTR(55662, "grunt");
+		ternary = qstr::grunt.id ();
 	}
 	else
 	{
 		t0 = qbi::floor(c / 2.0f) == 1.0f;
 		if (QI(t0))
 		{
-			ternary_77501 = QSTR(55673, "enforcer");
+			ternary_77501 = qstr::enforcer.id ();
 		}
 		else
 		{
-			ternary_77501 = QSTR(55675, "knight");
+			ternary_77501 = qstr::knight.id ();
 		}
 		ternary = ternary_77501;
 	}
 	if ((float)((int)c & (int)1.0f) != 0.0f)
 	{
-		ternary_77502 = QSTR(73761, " topple");
+		ternary_77502 = qstr::topple.id ();
 	}
 	else
 	{
-		ternary_77502 = QSTR(73762, " stagger");
+		ternary_77502 = qstr::stagger.id ();
 	}
 	return bi::strcat (Str (ternary), Str (ternary_77502));
 }
@@ -119,12 +145,12 @@ void VR_AGRW_Frame ()
 			// vr_agrw_check = cvar_hget(cvarh_vr_agrunt_ragweapon_check);
 			G->vr_agrw_check = qbi::cvar_hget(G->cvarh_vr_agrunt_ragweapon_check);
 			// cvar_set("vr_agrunt_fall_keep_impact", "100");
-			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), QSTRS(61166, "100"));
+			bi::cvar_set (qstr::vr_agrunt_fall_keep_impact, qstr::n100);
 			// if(!vr_agrw_check)
 			if (!QI(G->vr_agrw_check))
 			{
 				// cvar_set("vr_agrunt_ragweapon_check", "1");
-				bi::cvar_set (QSTRS(51361, "vr_agrunt_ragweapon_check"), QSTRS(54853, "1"));
+				bi::cvar_set (qstr::vr_agrunt_ragweapon_check, qstr::n1);
 			}
 			// if(vr_agrw_case >= VR_AGRW_Cases())
 		}
@@ -132,25 +158,25 @@ void VR_AGRW_Frame ()
 		if (G->vr_agrw_case >= F(OFS_RETURN))
 		{
 			// localcmd("vr_agrunt_ragweapon_err done\n");
-			bi::localcmd (QSTRS(73763, "vr_agrunt_ragweapon_err done\n"));
+			bi::localcmd (qstr::vr_agrunt_ragweapon_err_done_nl);
 			// cvar_set("vr_agrunt_test_kind", ftos(vr_agrw_kind0));
-			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agrw_kind0).bits ())));
+			bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (G->vr_agrw_kind0).bits ())));
 			// cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrw_keep));
-			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (bi::ftos (G->vr_agrw_keep).bits ())));
+			bi::cvar_set (qstr::vr_agrunt_fall_keep_impact, Str (QI (bi::ftos (G->vr_agrw_keep).bits ())));
 			// cvar_set("vr_agrunt_ragweapon_check", ftos(vr_agrw_check));
-			bi::cvar_set (QSTRS(51361, "vr_agrunt_ragweapon_check"), Str (QI (bi::ftos (G->vr_agrw_check).bits ())));
+			bi::cvar_set (qstr::vr_agrunt_ragweapon_check, Str (QI (bi::ftos (G->vr_agrw_check).bits ())));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
 			// vr_agrw_case = 0;
 			G->vr_agrw_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
-			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 			// return;
 			return;
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(floor(vr_agrw_case / 2)));
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (qbi::floor(G->vr_agrw_case / 2.0f)).bits ())));
+		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (qbi::floor(G->vr_agrw_case / 2.0f)).bits ())));
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// setorigin(p, vr_agrw_home);
@@ -192,7 +218,7 @@ void VR_AGRW_Frame ()
 			return;
 		}
 		// localcmd("vr_agrunt_ragweapon_err clear\n");
-		bi::localcmd (QSTRS(73764, "vr_agrunt_ragweapon_err clear\n"));
+		bi::localcmd (qstr::vr_agrunt_ragweapon_err_clear_nl);
 		// makevectors('0 1 0' * g.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 		// vector back = v_forward * -1;
@@ -227,30 +253,30 @@ void VR_AGRW_Frame ()
 		G->vr_agrw_down = 1.0f;
 	}
 	// string why = "";
-	why = QSTR(53425, "");
+	why = qstr::empty.id ();
 	// if(!g.vr_ag_prop)
 	if (!E(g_)->vr_ag_prop)
 	{
 		// why = "it dropped its weapon";
-		why = QSTR(72998, "it dropped its weapon");
+		why = qstr::it_dropped_its_weapon.id ();
 		// else if(!vr_agrw_down && t > 1)
 	}
 	else if ((!G->vr_agrw_down) && (t > 1.0f))
 	{
 		// why = "never became a ragdoll";
-		why = QSTR(73765, "never became a ragdoll");
+		why = qstr::never_became_a_ragdoll.id ();
 		// else if(t > 15)
 	}
 	else if (t > 15.0f)
 	{
 		// why = "timed out (still down 15 s on)";
-		why = QSTR(73766, "timed out (still down 15 s on)");
+		why = qstr::timed_out_still_down_15_s.id ();
 	}
 	// if(why != "")
-	if (QI(QCPP_SNE(why, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(why, qstr::empty)))
 	{
 		// VR_AGT_Check(sprintf("ragweapon %s: %s:", name, why), FALSE);
-		F(OFS_PARM0) = bi::sprintf (QSTRS(73767, "ragweapon %s: %s:"), name, why).bits ();
+		F(OFS_PARM0) = bi::sprintf (qstr::ragweapon_s_s, name, why).bits ();
 		F(OFS_PARM1) = G->cVR_OffHand;
 		QCPP_CALL(739148, 2, qct::VR_AGT_Check);
 		// else if(!vr_agrw_down || g.vr_knockdown)
@@ -263,18 +289,18 @@ void VR_AGRW_Frame ()
 			return;
 		}
 		// VR_AGT_Print(sprintf("ragweapon %s: up again after %.2f s", name, t));
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73768, "ragweapon %s: up again after %.2f s"), name, t).bits ())));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::ragweapon_s_up_again_after_2f, name, t).bits ())));
 		// localcmd(sprintf("vr_agrunt_ragweapon_err \"%s\"%s\n", name, why != "" ? " -1" : "")); // (-1: counted failed)
 	}
-	if (QI(QCPP_SNE(why, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(why, qstr::empty)))
 	{
-		ternary_77508 = QSTR(73770, " -1");
+		ternary_77508 = qstr::n1_2.id ();
 	}
 	else
 	{
-		ternary_77508 = QSTR(53425, "");
+		ternary_77508 = qstr::empty.id ();
 	}
-	bi::localcmd (bi::sprintf (QSTRS(73769, "vr_agrunt_ragweapon_err \"%s\"%s\n"), name, ternary_77508));
+	bi::localcmd (bi::sprintf (qstr::vr_agrunt_ragweapon_err_s_s, name, ternary_77508));
 	// VR_AGT_Remove(g);
 	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agt_grunt = world;
