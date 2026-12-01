@@ -3635,7 +3635,7 @@ Quake/wad.c|wad_numlumps
 Quake/world.c|box_clipnodes
 Quake/world.c|box_hull
 Quake/world.c|box_planes
-Quake/world.c|sv_areaarrays
+Quake/vr/iw/world_areaarray.c|sv_areaarrays
 Quake/world.c|sv_areanodes
 Quake/world.c|sv_numareanodes
 Quake/zone.c|cache_count
