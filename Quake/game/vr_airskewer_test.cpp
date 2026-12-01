@@ -207,7 +207,7 @@ void VR_AS_Frame (Ent self)
 		}
 		at = v3 + ternary;
 		// vr_as_g = VR_AS_Gib(p, at, vr_as_case != 3);
-		G->vr_as_g = qc::VR_AS_Gib(game::self (), Ent (p), at, float(G->vr_as_case != 3.0f));
+		G->vr_as_g = qc::VR_AS_Gib(self, Ent (p), at, float(G->vr_as_case != 3.0f));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };

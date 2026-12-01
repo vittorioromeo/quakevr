@@ -104,7 +104,7 @@ void cu_spikeshooter_fire (Ent self)
 		t0 = bi::vtos (self->origin).bits ();
 		qc::cu_dprint5(QSTRS(76009, "shot from "), game::Str (QI(t0)), QSTRS(53810, " at "), game::Str (QI(bi::vtos (cu_dir).bits ())), QSTRS(53510, "\n"));
 		// cu_launch_laser (self.origin, cu_dir*600);
-		qc::cu_launch_laser(game::self (), self->origin, cu_dir * 600.0f);
+		qc::cu_launch_laser(self, self->origin, cu_dir * 600.0f);
 		// }
 		return;
 	}
@@ -128,14 +128,14 @@ void cu_spikeshooter_fire (Ent self)
 		// sound (self, cu_CHAN_VOICE, "weapons/sgun1.wav", self.volume, cu_ATTN_NORM);
 		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(56737, "weapons/sgun1.wav"), self->volume, G->TRUE_);
 		// cu_e = cu_launch_rocket(self.origin, cu_dir * 1000);
-		cu_e = qc::cu_launch_rocket(game::self (), self->origin, cu_dir * 1000.0f).ofs ();
+		cu_e = qc::cu_launch_rocket(self, self->origin, cu_dir * 1000.0f).ofs ();
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "weapons/spike2.wav", self.volume, cu_ATTN_NORM);
 	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), self->volume, G->TRUE_);
 	// cu_e = cu_launch_nail (self.origin, cu_dir * 500);
-	cu_e = qc::cu_launch_nail(game::self (), self->origin, cu_dir * 500.0f).ofs ();
+	cu_e = qc::cu_launch_nail(self, self->origin, cu_dir * 500.0f).ofs ();
 	// if (self.spawnflags & cu_SF_SHOOT_SUPERSPIKE)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{

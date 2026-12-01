@@ -202,7 +202,7 @@ glm::vec3 VR_PIT_LobbedWant (Ent self)
 	}
 	hv = ternary;
 	// vector aim = VRGetWeaponFireRotFwd(cVR_MainHand);
-	aim = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
+	aim = qc::VRGetWeaponFireRotFwd(self, G->TRUE_);
 	// vector va = aim * (self.velocity * aim);
 	va = aim * qdot(self->velocity, aim);
 	// return va * cvar_hget(cvarh_vr_proj_inherit_lobbed_along) + (self.velocity - va) * cvar_hget(cvarh_vr_proj_inherit_lobbed_across) +

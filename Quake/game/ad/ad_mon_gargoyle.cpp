@@ -942,7 +942,7 @@ void ad_gargoyle_wakeup (Ent self)
 	t0 = 1.5f + qbi::random();
 	self.set (&qfields::ad_attack_finished, t0);
 	// ad_garg_wakeup1();
-	qc::ad_garg_wakeup1(game::self ());
+	qc::ad_garg_wakeup1(self);
 	// };
 }
 

@@ -926,7 +926,7 @@ void W_FireFlareGun (Ent self, float xHand)
 		// VRSetWeaponClip(xHand, clip - 1);
 		qc::VRSetWeaponClip(self, xHand, clip - 1.0f);
 		// updateAmmoCounters();
-		qc::updateAmmoCounters(game::self ());
+		qc::updateAmmoCounters(self);
 		// VR_ShotLaunched(f, xHand); // behind what the muzzle is inside (VR_ShotPlace)
 		qc::VR_ShotLaunched(self, Ent (f), xHand);
 	}
@@ -966,7 +966,7 @@ void W_FireFlareGun (Ent self, float xHand)
 		// vr_fg_lastfrom = f.origin;
 		G->vr_fg_lastfrom = E(f)->origin;
 		// vr_fg_lastfwd = VRGetWeaponFireRotFwd(xHand);
-		G->vr_fg_lastfwd = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
+		G->vr_fg_lastfwd = qc::VRGetWeaponFireRotFwd(self, xHand);
 		// vr_fg_lastbarrel = barrel;
 		G->vr_fg_lastbarrel = barrel;
 	}

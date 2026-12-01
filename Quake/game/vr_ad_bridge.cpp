@@ -3616,7 +3616,7 @@ void AD_WidowmakerSpinFrame (Ent self, float xHand, float xTrigger)
 	// float dt = min(0.1, max(0, time - last));
 	dt = qbi::min_(0.100000001f, qbi::max_(0.0f, G->time - last));
 	// if(AD_WidowmakerIn(self, xHand))
-	t0 = qc::AD_WidowmakerIn(game::self (), self, xHand) != 0.0f;
+	t0 = qc::AD_WidowmakerIn(self, self, xHand) != 0.0f;
 	if (QI(t0))
 	{
 		// if(xTrigger)
@@ -3772,7 +3772,7 @@ void AD_FirePlasma (Ent self, float xHand)
 	}
 	// ad_launch_plasma(VRGetMuzzlePos(xHand), VRGetWeaponFireRotFwd(xHand), ad_CT_PLAYER, max(100, cvar_hget(cvarh_vr_ad_plasmagun_speed)));
 	v4 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
-	v3 = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
+	v3 = qc::VRGetWeaponFireRotFwd(self, xHand);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_plasmagun_speed);
 	F(OFS_RETURN) = qbi::max_(100.0f, F(OFS_RETURN));
 	qc::ad_launch_plasma(self, v4, v3, G->AID_PLASMA_, F(OFS_RETURN));
@@ -3782,7 +3782,7 @@ void AD_FirePlasma (Ent self, float xHand)
 	G->ad_plasma_shots = G->ad_plasma_shots + 1.0f;
 	// particle2(VRGetMuzzlePos(xHand), VRGetWeaponFireRotFwd(xHand) * 40, QVR_PARTICLE_PRESET_CONTACTSPARKS, 5);
 	v7 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
-	v6 = qc::VRGetWeaponFireRotFwd(game::self (), xHand) * 40.0f;
+	v6 = qc::VRGetWeaponFireRotFwd(self, xHand) * 40.0f;
 	bi::particle2 (v7, v6, G->QVR_PARTICLE_PRESET_CONTACTSPARKS_, 5.0f);
 	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
 	bi::particle2 ((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);

@@ -661,7 +661,7 @@ void ad_FoundTarget (Ent self)
 		I(OFS_RETURN) = I(616); return;
 	}
 	// VR_AD_StealthHostile();
-	qc::VR_AD_StealthHostile(game::self ());
+	qc::VR_AD_StealthHostile(self);
 	// if (self.ad_liquidblock == ad_TRUE && self.ad_th_missile)
 	t1 = self->ad_th_missile.num ();
 	if ((self->ad_liquidblock == G->TRUE_) && QF(t1))
@@ -764,7 +764,7 @@ void ad_FoundHuntTarget (Ent self, float ad_wakeupothers)
 		return;
 	}
 	// VR_AD_StealthHostile();
-	qc::VR_AD_StealthHostile(game::self ());
+	qc::VR_AD_StealthHostile(self);
 	// if (self.ad_liquidblock == ad_TRUE && self.ad_th_missile)
 	if ((self->ad_liquidblock == G->TRUE_) && self->ad_th_missile.bits ())
 	{

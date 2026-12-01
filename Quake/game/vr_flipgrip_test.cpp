@@ -230,7 +230,7 @@ float VR_FG_MainTakes (Ent self, float s, float t, glm::vec3 xAway, glm::vec3 xA
 	if ((G->vr_et_s == (s + 3.0f)) && t1)
 	{
 		// vector have = VR_RG_Line();
-		have = qc::VR_RG_Line(game::self ());
+		have = qc::VR_RG_Line(self);
 		// if(have * xBlade < 0.995 && vr_fg_nudges < 24)
 		if ((qdot(have, xBlade) < 0.995000005f) && (G->vr_fg_nudges < 24.0f))
 		{
@@ -410,7 +410,7 @@ void VR_FG_SpotCheck (Ent self, game::Str xWhat)
 	v3 = bi::weaponhotspot (self, G->TRUE_, G->vr_fg_spot);
 	hs = v3 - ((self->handpos * 1.0f) + (self->offhandpos * 0.0f));
 	// vector ln = VR_RG_Line();
-	ln = qc::VR_RG_Line(game::self ());
+	ln = qc::VR_RG_Line(self);
 	// VR_Test_Check(hs * ln < 0, sprintf("reversed, %s: its grip hotspot on the pommel's side of the main hand (%.1f along the blade; "
 	t0 = qdot(hs, ln) < 0.0f;
 	// "the half turn put it on the blade's)", xWhat, hs * ln));

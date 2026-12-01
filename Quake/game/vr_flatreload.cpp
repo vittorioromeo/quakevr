@@ -384,7 +384,7 @@ float VR_FlatReload_EjectWanted (Ent self, float xHand)
 	t10 = self->weaponflags2 * (xHand == G->cVR_OffHand);
 	f = (self->weaponflags * (xHand != G->cVR_OffHand)) + t10;
 	// if(VR_FlatReload_SsgBreaks(self, xHand))
-	t9 = qc::VR_FlatReload_SsgBreaks(game::self (), self, xHand) != 0.0f;
+	t9 = qc::VR_FlatReload_SsgBreaks(self, self, xHand) != 0.0f;
 	if (QI(t9))
 	{
 		// return !(f & QVR_WPNFLAG_SSG_OPEN) && VR_Reload_SsgSpentOf(f) > 0;
@@ -1058,13 +1058,13 @@ float VR_FlatReload_ProcKind (Ent self, float xHand)
 	t4 = w == 4.0f || qc::VR_Reload_UsesMag(w);
 	if (!QI(t4))
 	{
-		t5 = w == 5.0f && qc::VR_FlatReload_SsgBreaks(game::self (), self, xHand);
+		t5 = w == 5.0f && qc::VR_FlatReload_SsgBreaks(self, self, xHand);
 	}
 	t4 = t4 || t5;
 	if (!QI(t4))
 	{
 		// AD_WidowmakerIn(self, xHand) ||
-		F(OFS_RETURN) = qc::AD_WidowmakerIn(game::self (), self, xHand);
+		F(OFS_RETURN) = qc::AD_WidowmakerIn(self, self, xHand);
 	}
 	t4 = t4 || F(OFS_RETURN);
 	if (!QI(t4))

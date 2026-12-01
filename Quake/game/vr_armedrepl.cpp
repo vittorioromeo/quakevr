@@ -2020,12 +2020,12 @@ void VR_AGR_NativeFinished (Ent self)
 	if (self->vr_ag_kind == G->TRUE_)
 	{
 		// VR_AGAI_AttackFinished(2 * random()); // (vr_agrunt_ai_firerate: vr_armedgrunt_ai.qc)
-		qc::VR_AGAI_AttackFinished(game::self (), 2.0f * qbi::random());
+		qc::VR_AGAI_AttackFinished(self, 2.0f * qbi::random());
 		// return;
 		return;
 	}
 	// VR_AGAI_AttackFinished(1 + random());
-	qc::VR_AGAI_AttackFinished(game::self (), 1.0f + qbi::random());
+	qc::VR_AGAI_AttackFinished(self, 1.0f + qbi::random());
 	// };
 }
 

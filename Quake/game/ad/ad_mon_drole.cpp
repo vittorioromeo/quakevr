@@ -1806,7 +1806,7 @@ void ad_drole_clawR16 (Ent self)
 	}
 	if ((t0 && QF(t1)) && qc::ad_visible(self, self->enemy))
 	{
-		qc::ad_drole_clawL1(game::self ());
+		qc::ad_drole_clawL1(self);
 	}
 	// };
 }
@@ -1992,7 +1992,7 @@ void ad_drole_clawL16 (Ent self)
 	}
 	if ((t0 && QF(t1)) && qc::ad_visible(self, self->enemy))
 	{
-		qc::ad_drole_clawR1(game::self ());
+		qc::ad_drole_clawR1(self);
 	}
 	// };
 }
@@ -2287,7 +2287,7 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		if (self->ad_pain_check == 1.0f)
 		{
-			qc::ad_drole_pain1(game::self ());
+			qc::ad_drole_pain1(self);
 			// };
 			return;
 		}
@@ -2299,7 +2299,7 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_drole_pain1 ();
-			qc::ad_drole_pain1(game::self ());
+			qc::ad_drole_pain1(self);
 		}
 		// };
 	}

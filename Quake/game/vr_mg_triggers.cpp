@@ -300,7 +300,7 @@ void trigger_counter_timed (Ent self)
 	const FnFrame frame (fnum::trigger_counter_timed);
 	float t0;
 	// if(!MG_TriggerGuard()) return;
-	t0 = qc::MG_TriggerGuard(game::self ());
+	t0 = qc::MG_TriggerGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -389,7 +389,7 @@ void trigger_repeater (Ent self)
 	const FnFrame frame (fnum::trigger_repeater);
 	float t0, t1;
 	// if(!MG_TriggerGuard()) return;
-	t0 = qc::MG_TriggerGuard(game::self ());
+	t0 = qc::MG_TriggerGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -450,7 +450,7 @@ void trigger_changetarget (Ent self)
 	const FnFrame frame (fnum::trigger_changetarget);
 	float t0;
 	// if(!MG_TriggerGuard()) return;
-	t0 = qc::MG_TriggerGuard(game::self ());
+	t0 = qc::MG_TriggerGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -516,7 +516,7 @@ void trigger_cleanup_corpses (Ent self)
 	const FnFrame frame (fnum::trigger_cleanup_corpses);
 	float t0;
 	// if(!MG_TriggerGuard()) return;
-	t0 = qc::MG_TriggerGuard(game::self ());
+	t0 = qc::MG_TriggerGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -637,7 +637,7 @@ void trigger_screenshake (Ent self)
 	const FnFrame frame (fnum::trigger_screenshake);
 	float t0;
 	// if (!MG_TriggerGuard()) return;
-	t0 = qc::MG_TriggerGuard(game::self ());
+	t0 = qc::MG_TriggerGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -696,7 +696,7 @@ void trigger_sound (Ent self)
 	const FnFrame frame (fnum::trigger_sound);
 	float t0;
 	// if (!MG_TriggerGuard()) return;
-	t0 = qc::MG_TriggerGuard(game::self ());
+	t0 = qc::MG_TriggerGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -923,7 +923,7 @@ void trigger_lightning (Ent self)
 	const FnFrame frame (fnum::trigger_lightning);
 	float t0, t1;
 	// if (!MG_TriggerGuard()) return;
-	t0 = qc::MG_TriggerGuard(game::self ());
+	t0 = qc::MG_TriggerGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -1106,7 +1106,7 @@ void trigger_fade (Ent self)
 	const FnFrame frame (fnum::trigger_fade);
 	float t0;
 	// if (!MG_TriggerGuard()) return;
-	t0 = qc::MG_TriggerGuard(game::self ());
+	t0 = qc::MG_TriggerGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -1181,7 +1181,7 @@ void trigger_freeze (Ent self)
 	const FnFrame frame (fnum::trigger_freeze);
 	float t0;
 	// if (!MG_TriggerGuard()) return;
-	t0 = qc::MG_TriggerGuard(game::self ());
+	t0 = qc::MG_TriggerGuard(self);
 	if (!QI(t0))
 	{
 		return;

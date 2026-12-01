@@ -421,7 +421,7 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 	t0 = kind == G->cVR_OffHand;
 	if (!QI(t0))
 	{
-		t1 = qc::VR_AimCone_Off(game::self (), Ent (m));
+		t1 = qc::VR_AimCone_Off(self, Ent (m));
 		t1 = t1 <= qc::VR_AimCone_Fire(kind);
 	}
 	if (t0 || t1)
@@ -459,7 +459,7 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 	{
 		// bprint(sprintf("aimcone: %s waits: him %.0f deg off (fire %.0f)\n", m.classname, VR_AimCone_Off(m),
 		// VR_AimCone_Fire(kind)));
-		t0 = qc::VR_AimCone_Off(game::self (), Ent (m));
+		t0 = qc::VR_AimCone_Off(self, Ent (m));
 		F(OFS_RETURN) = qc::VR_AimCone_Fire(kind);
 		bi::bprint (bi::sprintf (QSTRS(53872, "aimcone: %s waits: him %.0f deg off (fire %.0f)\n"), E(m)->classname.bits (), t0, F(OFS_RETURN)));
 	}

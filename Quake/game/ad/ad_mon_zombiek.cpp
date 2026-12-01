@@ -1852,12 +1852,12 @@ void ad_zombiek_melee (Ent self)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::ad_zombiek_attb1(game::self ());
+		qc::ad_zombiek_attb1(self);
 		// };
 		return;
 	}
 	// else ad_zombiek_attc1();     // Stationary sideways swing
-	qc::ad_zombiek_attc1(game::self ());
+	qc::ad_zombiek_attc1(self);
 	// };
 }
 
@@ -3083,7 +3083,7 @@ void ad_zombiek_paine1 (Ent self)
 	// ad_zombiek_sound(4);
 	qc::ad_zombiek_sound(self, 4.0f);
 	// ad_ai_pain(8);
-	qc::ad_ai_pain(game::self (), 8.0f);
+	qc::ad_ai_pain(self, 8.0f);
 	// };
 }
 

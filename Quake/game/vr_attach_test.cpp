@@ -839,7 +839,7 @@ void VR_AT_HudCheck (Ent self, Str xWhat)
 	if (QI(t0))
 	{
 		t1 = E(p)->weaponclipsize;
-		t1 = t1 == qc::VR_ClipSizeOf(game::self (), G->vr_at_wid, G->vr_at_rec);
+		t1 = t1 == qc::VR_ClipSizeOf(self, G->vr_at_wid, G->vr_at_rec);
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -4481,7 +4481,7 @@ void VR_AER_Fire (Ent self, float u, Ent r)
 	if (r != G->world)
 	{
 		// r.wi_clip = VR_ClipSizeOf(VR_AER_Wid(vr_atg_i), r);
-		r.set (&qfields::wi_clip, qc::VR_ClipSizeOf(game::self (), qc::VR_AER_Wid(G->vr_atg_i), r));
+		r.set (&qfields::wi_clip, qc::VR_ClipSizeOf(self, qc::VR_AER_Wid(G->vr_atg_i), r));
 	}
 	// };
 }

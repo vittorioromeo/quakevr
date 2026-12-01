@@ -605,7 +605,7 @@ float VR_MeleeReach (Ent self, float base)
 	t0 = qc::VR_MeleeArc_On(self) != 0.0f;
 	if (QI(t0))
 	{
-		t0 = qc::VR_MeleeArc_Reach(game::self (), base);
+		t0 = qc::VR_MeleeArc_Reach(self, base);
 		ternary = t0;
 		return ternary;
 	}
@@ -661,7 +661,7 @@ float VR_MeleeArc_Hits (Ent self, float wide)
 	// float off = VR_MeleeArc_Off();
 	off = qc::VR_MeleeArc_Off(self);
 	// float arc = VR_MeleeArc_Angle(wide);
-	arc = qc::VR_MeleeArc_Angle(game::self (), wide);
+	arc = qc::VR_MeleeArc_Angle(self, wide);
 	// vr_meleearc_last_off = off;
 	G->vr_meleearc_last_off = off;
 	// vr_meleearc_last_time = time;
@@ -696,7 +696,7 @@ float VR_MeleeArc_Hits (Ent self, float wide)
 		// on ? VR_MeleeArc_Reach(vr_meleearc_reach_base) : vr_meleearc_reach_base,
 		if (on != 0.0f)
 		{
-			t0 = QI(qc::VR_MeleeArc_Reach(game::self (), G->vr_meleearc_reach_base));
+			t0 = QI(qc::VR_MeleeArc_Reach(self, G->vr_meleearc_reach_base));
 			ternary_77504 = QF(t0);
 		}
 		else
@@ -745,7 +745,7 @@ float VR_MeleeBlow (Ent self, float inreach, float wide, float los)
 	t0 = QI(qc::VR_MeleeArc_On(self) != 0.0f);
 	if (t0)
 	{
-		t0 = QI(qc::VR_MeleeArc_Reach(game::self (), base));
+		t0 = QI(qc::VR_MeleeArc_Reach(self, base));
 		ternary_77504 = QF(t0);
 	}
 	else

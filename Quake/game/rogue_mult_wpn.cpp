@@ -537,7 +537,7 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 		// makevectors(aimangle);
 		bi::makevectors (aimangle);
 		// missile.velocity = VRGetWeaponFireRotFwd(xHand) * 1000;
-		v3 = qc::VRGetWeaponFireRotFwd(game::self (), xHand) * 1000.0f;
+		v3 = qc::VRGetWeaponFireRotFwd(self, xHand) * 1000.0f;
 		Ent (missile).set (&qfields::velocity, v3);
 		// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
 		QSETV(OFS_RETURN, qc::vrProjectileVelocity(self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));

@@ -854,19 +854,19 @@ void ad_ftop_deathsequence (Ent self)
 	// if (self.lip < 0.3) ad_ftop_shocka1();
 	if (self->lip < 0.300000012f)
 	{
-		qc::ad_ftop_shocka1(game::self ());
+		qc::ad_ftop_shocka1(self);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.6) ad_ftop_shockb1();
 	if (self->lip < 0.600000024f)
 	{
-		qc::ad_ftop_shockb1(game::self ());
+		qc::ad_ftop_shockb1(self);
 		// };
 		return;
 	}
 	// else ad_ftop_shockc1();
-	qc::ad_ftop_shockc1(game::self ());
+	qc::ad_ftop_shockc1(self);
 	// };
 }
 

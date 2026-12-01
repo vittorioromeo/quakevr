@@ -2543,7 +2543,7 @@ void dw_d2_swarm (Ent self)
 		// traceline(spot + '0 0 256', spot - '0 0 1024', TRUE, self);
 		bi::traceline (spot + glm::vec3(0.0f, 0.0f, 256.0f), spot - glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, self);
 		// DW_SwarmShot(self.origin + '0 0 160', trace_endpos, dmg, 400 + 50 * i); // (the swarm lands spread out)
-		qc::DW_SwarmShot(game::self (), self->origin + glm::vec3(0.0f, 0.0f, 160.0f), G->trace_endpos, dmg, 400.0f + (50.0f * i));
+		qc::DW_SwarmShot(self, self->origin + glm::vec3(0.0f, 0.0f, 160.0f), G->trace_endpos, dmg, 400.0f + (50.0f * i));
 		// }
 		i = i + 1.0f;
 	}

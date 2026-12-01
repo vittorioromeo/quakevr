@@ -781,7 +781,7 @@ void bot_weapon_switch (Ent self, float brange)
 	float t1 = F(86430); // (read before written on a path: the VM's slot)
 	float wid, t0;
 	// float wid = bot_pick_weapon(brange);
-	wid = qc::bot_pick_weapon(game::self (), brange);
+	wid = qc::bot_pick_weapon(self, brange);
 	// if(wid != self.weapon && wid == self.holsterweapon2)
 	t0 = wid != self->weapon;
 	if (QI(t0))
@@ -810,7 +810,7 @@ void bot_weapon_switch (Ent self, float brange)
 	}
 	self.set (&qfields::weapon, wid);
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo(game::self ());
+	qc::W_SetCurrentAmmo(self);
 	// };
 }
 

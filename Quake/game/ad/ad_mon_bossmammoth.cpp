@@ -373,7 +373,7 @@ void ad_mammothshield_switchoff (Ent self)
 	// if (self.ad_part_emitter) ad_misc_particle_off(self.ad_part_emitter);
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_off(game::self (), self->ad_part_emitter);
+		qc::ad_misc_particle_off(self, self->ad_part_emitter);
 	}
 	// self.model = ""; setmodel(self, self.model);
 	self.set (&qfields::model, QSTRS(53425, ""));

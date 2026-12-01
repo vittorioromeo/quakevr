@@ -1083,7 +1083,7 @@ void ad_xxchthon_awake (Ent self)
 		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (self->ad_dpp_name));
 	}
 	// ad_xxchthon_rise1 ();
-	qc::ad_xxchthon_rise1(game::self ());
+	qc::ad_xxchthon_rise1(self);
 	// };
 }
 

@@ -4480,7 +4480,7 @@ float VR_Melee_Track (Ent self, float xHand, Ent b)
 	// b.mh_bfrom = vr_mline_from_x; // (its own also when carried off its handle: its parts there, VR_Melee_FreeLayout)
 	b.set (&qfields::mh_bfrom, G->vr_mline_from.x);
 	// b.mh_pole = VR_PoleHeld(xHand) ? VR_PoleHeadFrom(xHand) : 0; // (a pole weapon: its shaft blunt, VR_Melee_PoleLayout)
-	t5 = qc::VR_PoleHeld(game::self (), xHand) != 0.0f;
+	t5 = qc::VR_PoleHeld(self, xHand) != 0.0f;
 	if (QI(t5))
 	{
 		t5 = qc::VR_PoleHeadFrom(self, xHand);
@@ -5092,7 +5092,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		if (!QI(t0))
 		{
 			// if(!VR_Melee_Slaps(xHand, b))
-			t0 = qc::VR_Melee_Slaps(game::self (), xHand, b);
+			t0 = qc::VR_Melee_Slaps(self, xHand, b);
 			if (!QI(t0))
 			{
 				// return FALSE;
@@ -5507,7 +5507,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		return 0.0f;
 	}
 	// if(VR_Melee_Reloading(b))
-	t0 = qc::VR_Melee_Reloading(game::self (), b) != 0.0f;
+	t0 = qc::VR_Melee_Reloading(self, b) != 0.0f;
 	if (QI(t0))
 	{
 		// if(cvar_hget(cvarh_developer) >= 2)
@@ -5652,7 +5652,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	// b.mh_strength = b.mh_core * weight;
 	b.set (&qfields::mh_strength, E(b)->mh_core * weight);
 	// b.mh_way = VR_Melee_Way(b, way, b.mh_thing);
-	b.set (&qfields::mh_way, qc::VR_Melee_Way(game::self (), b, way, E(b)->mh_thing));
+	b.set (&qfields::mh_way, qc::VR_Melee_Way(self, b, way, E(b)->mh_thing));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -5700,7 +5700,7 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 	t0 = xThing != G->world;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Melee_BodyCarries(game::self (), xHand, E(b)->mh_thing);
+		F(OFS_RETURN) = qc::VR_Melee_BodyCarries(self, xHand, E(b)->mh_thing);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
@@ -7599,7 +7599,7 @@ float VR_Melee_SweepNow (Ent self, float xHand, Ent b)
 					if (!QI(entered))
 					{
 						// entered = VR_Melee_WallEntered(b, i, p0, p1, trace_plane_normal, trace_endpos);
-						entered = qc::VR_Melee_WallEntered(game::self (), b, i, p0, p1, G->trace_plane_normal, G->trace_endpos);
+						entered = qc::VR_Melee_WallEntered(self, b, i, p0, p1, G->trace_plane_normal, G->trace_endpos);
 					}
 					// if(entered)
 					if (entered != 0.0f)
@@ -8229,7 +8229,7 @@ s118297:
 	if (QI(t0))
 	{
 		// VR_Melee_WallDecide(xHand, b, wallI) && VR_Melee_SlapLands(b, wallEnt) && VR_Melee_WallFresh(b, wallNormal, wallAt))
-		F(OFS_RETURN) = qc::VR_Melee_WallDecide(game::self (), xHand, b, wallI);
+		F(OFS_RETURN) = qc::VR_Melee_WallDecide(self, xHand, b, wallI);
 	}
 	if (((t0 && F(OFS_RETURN)) && qc::VR_Melee_SlapLands(b, Ent (wallEnt))) && qc::VR_Melee_WallFresh(b, wallNormal, wallAt))
 	{

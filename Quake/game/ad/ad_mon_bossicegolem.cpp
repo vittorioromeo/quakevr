@@ -2726,7 +2726,7 @@ void ad_iceg_die (Ent self)
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// ad_iceg_death1 ();
-	qc::ad_iceg_death1(game::self ());
+	qc::ad_iceg_death1(self);
 	// };
 }
 

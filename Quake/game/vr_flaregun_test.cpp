@@ -8960,7 +8960,7 @@ void VR_FLM_Frame (Ent self)
 			bi::sprintf (QSTRS(75476, "the second from the bottom barrel's: barrel %g, %.3f units u..."), G->vr_flt_barrel1, along, want, across);
 			qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 			// float off1 = VR_DegreesBetween(vr_fg_lastflare.velocity, VRGetWeaponFireRotFwd(cVR_MainHand));
-			QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_));
+			QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(self, G->TRUE_));
 			off1 = qc::VR_DegreesBetween(E(G->vr_fg_lastflare)->velocity, QV(OFS_RETURN));
 			// VR_FLT_Check(off1 < 0.5, sprintf("the second along the shot line: %.3f degrees off", off1));
 			t0 = off1 < 0.5f;

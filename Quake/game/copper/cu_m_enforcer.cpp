@@ -288,7 +288,7 @@ void cu_enforcer_fire (Ent self)
 		cu_vec = qbi::normalize(cu_vec);
 	}
 	// cu_launch_laser(cu_org, cu_vec * 600);
-	qc::cu_launch_laser(game::self (), cu_org, cu_vec * 600.0f);
+	qc::cu_launch_laser(self, cu_org, cu_vec * 600.0f);
 	// }
 }
 
@@ -1190,7 +1190,7 @@ void cu_enf_pain (Ent self, Ent, float)
 	if (cu_r < 0.200000003f)
 	{
 		// cu_enf_paina1 ();
-		qc::cu_enf_paina1(game::self ());
+		qc::cu_enf_paina1(self);
 		// }
 		return;
 	}
@@ -1198,7 +1198,7 @@ void cu_enf_pain (Ent self, Ent, float)
 	if (cu_r < 0.400000006f)
 	{
 		// cu_enf_painb1 ();
-		qc::cu_enf_painb1(game::self ());
+		qc::cu_enf_painb1(self);
 		// }
 		return;
 	}
@@ -1206,12 +1206,12 @@ void cu_enf_pain (Ent self, Ent, float)
 	if (cu_r < 0.699999988f)
 	{
 		// cu_enf_painc1 ();
-		qc::cu_enf_painc1(game::self ());
+		qc::cu_enf_painc1(self);
 		// }
 		return;
 	}
 	// cu_enf_paind1 ();
-	qc::cu_enf_paind1(game::self ());
+	qc::cu_enf_paind1(self);
 	// }
 }
 

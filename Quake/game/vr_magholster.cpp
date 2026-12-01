@@ -479,7 +479,7 @@ void VR_MagHolster_Arrive (Ent self, Ent e, float s)
 	// remove(e);
 	bi::remove (e);
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo(game::self ());
+	qc::W_SetCurrentAmmo(self);
 	// };
 }
 
@@ -670,7 +670,7 @@ void VR_MagHolster_Press (Ent self, float xHand)
 		if (held == 0.0f)
 		{
 			// VRHolsterHapticBuzz(self, xHand, hs);
-			qc::VRHolsterHapticBuzz(game::self (), self, xHand, hs);
+			qc::VRHolsterHapticBuzz(self, self, xHand, hs);
 			// return;
 			return;
 		}

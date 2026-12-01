@@ -705,7 +705,7 @@ void cu_trigger_once (Ent self)
 	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
 	// cu_trigger_multiple();
-	qc::cu_trigger_multiple(game::self ());
+	qc::cu_trigger_multiple(self);
 	// }
 }
 

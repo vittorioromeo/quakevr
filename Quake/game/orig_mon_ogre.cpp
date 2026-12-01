@@ -328,7 +328,7 @@ void OgreGrenadeAim (Ent self, Ent missile)
 		missile.set (&qfields::velocity, qc::MG3_OgreBurstVelocity(self, E(missile)->velocity));
 		// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	}
-	missile.set (&qfields::velocity, qc::VR_AimCone_Bend(game::self (), E(missile)->velocity, G->VR_ATT_DAGGER_));
+	missile.set (&qfields::velocity, qc::VR_AimCone_Bend(self, E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// };
 }
 

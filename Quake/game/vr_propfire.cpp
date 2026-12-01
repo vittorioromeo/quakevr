@@ -429,7 +429,7 @@ void VR_PropFire_End (Ent self, Ent w, float xHand)
 		Ent (p).set (&qfields::currentammo, qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags));
 		// updateAmmoCounters();
 	}
-	qc::updateAmmoCounters(game::self ());
+	qc::updateAmmoCounters(self);
 	// };
 }
 

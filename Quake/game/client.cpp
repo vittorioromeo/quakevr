@@ -2993,7 +2993,7 @@ s180948:
 			return bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start"));
 		}
 		// spot = VR_CoopSpawnPoint();
-		spot = qc::VR_CoopSpawnPoint(game::self ()).ofs ();
+		spot = qc::VR_CoopSpawnPoint(self).ofs ();
 		// if(spot != world)
 		if (spot != G->world.ofs ())
 		{
@@ -3066,7 +3066,7 @@ s180948:
 					if (t == 0.0f)
 					{
 						// entity beside = VR_DMBesideSpot(lastspawn);
-						beside = qc::VR_DMBesideSpot(game::self (), G->lastspawn).ofs ();
+						beside = qc::VR_DMBesideSpot(self, G->lastspawn).ofs ();
 						// if(beside)
 						if (beside)
 						{
@@ -3078,7 +3078,7 @@ s180948:
 					return Ent (startspot);
 				}
 				// pcount = VR_DMSpotBlocked(spot); // VR (B13): a living player near it (stock: any player within 32)
-				pcount = qc::VR_DMSpotBlocked(game::self (), Ent (spot));
+				pcount = qc::VR_DMSpotBlocked(self, Ent (spot));
 				// if(pcount == 0)
 				if (!(pcount == 0.0f)) continue;
 				// if(t == TEAM1)
@@ -3119,14 +3119,14 @@ s180948:
 					// dprint("SelectSpawnPoint: deathmatch, no info_player_deathmatch: coop's starts\n");
 					bi::dprint (QSTRS(56549, "SelectSpawnPoint: deathmatch, no info_player_deathmatch: coo..."));
 					// spot = VR_CoopSpawnPoint();
-					spot = qc::VR_CoopSpawnPoint(game::self ()).ofs ();
+					spot = qc::VR_CoopSpawnPoint(self).ofs ();
 					// if(spot)
 					if (!spot) break;
 					// return spot;
 					return Ent (spot);
 				}
 				// entity besideAll = VR_DMBesideSpot(spot); // every start taken: a place beside one, else the first
-				besideAll = qc::VR_DMBesideSpot(game::self (), Ent (spot)).ofs ();
+				besideAll = qc::VR_DMBesideSpot(self, Ent (spot)).ofs ();
 				// if(besideAll)
 				if (besideAll)
 				{

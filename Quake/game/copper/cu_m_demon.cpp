@@ -581,7 +581,7 @@ void cu_demon1_pain (Ent self, Ent, float cu_damage)
 	// sound (self, cu_CHAN_VOICE, "demon/dpain1.wav", 1, cu_ATTN_NORM);
 	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55575, "demon/dpain1.wav"), 1.0f, G->TRUE_);
 	// cu_demon1_pain1 ();
-	qc::cu_demon1_pain1(game::self ());
+	qc::cu_demon1_pain1(self);
 	// }
 }
 
@@ -907,7 +907,7 @@ void cu_Demon_JumpTouchGround (Ent self)
 			qc::cu_ai_attack_finished(self, 1.0f);
 		}
 		// cu_demon1_jump11();
-		qc::cu_demon1_jump11(game::self ());
+		qc::cu_demon1_jump11(self);
 		// return;
 		return;
 	}

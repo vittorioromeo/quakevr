@@ -641,7 +641,7 @@ void cu_boss_missile1 (Ent self)
 	if (self->cu_lifetime_finished == -1.0f)
 	{
 		// cu_boss_idle1();
-		qc::cu_boss_idle1(game::self ());
+		qc::cu_boss_idle1(self);
 		// return;
 		return;
 	}
@@ -1462,7 +1462,7 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 			if (t0 || t1)
 			{
 				// cu_boss_idle1 ();
-				qc::cu_boss_idle1(game::self ());
+				qc::cu_boss_idle1(self);
 				// else
 				goto s822429;
 			}

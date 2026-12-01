@@ -1365,7 +1365,7 @@ void cu_fish_pain (Ent self, Ent, float)
 		return;
 	}
 	// cu_f_pain1 ();
-	qc::cu_f_pain1(game::self ());
+	qc::cu_f_pain1(self);
 	// cu_PainFinished(1);
 	qc::cu_PainFinished(self, 1.0f);
 	// }
@@ -1421,11 +1421,11 @@ void cu_fish_gib (Ent self)
 	// sound (self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_NORM);
 	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55763, "player/tornoff2.wav"), 1.0f, G->TRUE_);
 	// cu_fish_throwgib();
-	qc::cu_fish_throwgib(game::self ());
+	qc::cu_fish_throwgib(self);
 	// cu_fish_throwgib();
-	qc::cu_fish_throwgib(game::self ());
+	qc::cu_fish_throwgib(self);
 	// cu_fish_throwgib();
-	qc::cu_fish_throwgib(game::self ());
+	qc::cu_fish_throwgib(self);
 	// remove(self);
 	bi::remove (self);
 	// }

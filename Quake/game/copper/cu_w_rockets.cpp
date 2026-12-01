@@ -188,7 +188,7 @@ void cu_W_FireRocket (Ent self)
 	// cu_loc = self.origin + v_forward * 8 + '0 0 16';
 	cu_loc = (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 	// cu_missile = cu_launch_rocket( cu_loc, v_forward * 1000 );
-	cu_missile = qc::cu_launch_rocket(game::self (), cu_loc, G->v_forward * 1000.0f).ofs ();
+	cu_missile = qc::cu_launch_rocket(self, cu_loc, G->v_forward * 1000.0f).ofs ();
 	// self.cu_attack_finished = time + 0.8;
 	self.set (&qfields::cu_attack_finished, G->time + 0.800000012f);
 	// }

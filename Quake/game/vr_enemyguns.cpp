@@ -801,7 +801,7 @@ void VR_FireEnforcerRifle (Ent self, float xHand)
 	// self.punchangle_x = -1;
 	QSETF(self, fld::punchangle_x, 241474, -1.0f);
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
-	dir = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
+	dir = qc::VRGetWeaponFireRotFwd(self, xHand);
 	// entity laser = LaunchLaser(VRGetMuzzlePos(xHand), dir);
 	laser = qc::LaunchLaser(self, (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir).ofs ();
 	// laser.vr_laser_damage = cvar_hget(cvarh_vr_enfrifle_damage);
@@ -1356,7 +1356,7 @@ void VR_EnemyGuns_Impulse (Ent self, float xOneLeft)
 				// VRSetWeaponClip(hand, 1);
 				qc::VRSetWeaponClip(self, hand, 1.0f);
 				// updateAmmoCounters();
-				qc::updateAmmoCounters(game::self ());
+				qc::updateAmmoCounters(self);
 			}
 			// hand == cVR_OffHand ? "off" : "main", VR_EnemyGun_Name(VRGetWeapon(hand)), VRGetWeaponClip(hand),
 			if (hand == G->cVR_OffHand)

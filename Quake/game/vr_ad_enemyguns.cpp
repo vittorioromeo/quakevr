@@ -1801,7 +1801,7 @@ void VR_ADGun_FirePlasma (Ent self, float xHand, float xWid)
 		kind = G->ad_CT_MONCENTURION;
 	}
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
-	dir = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
+	dir = qc::VRGetWeaponFireRotFwd(self, xHand);
 	// float speed = max(100, VR_ADGun_Value(xWid, "speed"));
 	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(xWid, QSTRS(70626, "speed")));
 	// ad_launch_plasma(VRGetMuzzlePos(xHand), dir, kind, speed);
@@ -1935,7 +1935,7 @@ void VR_ADGun_FireCrossbow (Ent self, float xHand)
 	// self.punchangle_x = -1;
 	QSETF(self, fld::punchangle_x, 627997, -1.0f);
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
-	dir = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
+	dir = qc::VRGetWeaponFireRotFwd(self, xHand);
 	// float speed = max(100, VR_ADGun_Value(WID_ADCROSSBOW, "speed"));
 	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(28.0f, QSTRS(70626, "speed")));
 	// vector org = VRGetMuzzlePos(xHand);
@@ -4012,7 +4012,7 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 	// VR_ADGun_SetStream(xHand, time);
 	qc::VR_ADGun_SetStream(self, xHand, G->time);
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
-	dir = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
+	dir = qc::VRGetWeaponFireRotFwd(self, xHand);
 	// vector org = VRGetMuzzlePos(xHand);
 	org = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	// entity f = spawn();

@@ -1045,7 +1045,7 @@ void ad_mino_melee (Ent self)
 	// if (self.ad_attack_rage) ad_mino_gore1();
 	if (self->ad_attack_rage != 0.0f)
 	{
-		qc::ad_mino_gore1(game::self ());
+		qc::ad_mino_gore1(self);
 		// };
 		return;
 	}
@@ -1053,12 +1053,12 @@ void ad_mino_melee (Ent self)
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		qc::ad_mino_slapR1(game::self ());
+		qc::ad_mino_slapR1(self);
 		// };
 		return;
 	}
 	// else ad_mino_slapL1();
-	qc::ad_mino_slapL1(game::self ());
+	qc::ad_mino_slapL1(self);
 	// };
 }
 

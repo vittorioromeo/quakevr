@@ -994,7 +994,7 @@ void ad_army_grenade_atk1 (Ent self)
 	// if (self.enemy.ad_bouncegrenade) ad_army_atk1();
 	if (E(self->enemy)->ad_bouncegrenade != 0.0f)
 	{
-		qc::ad_army_atk1(game::self ());
+		qc::ad_army_atk1(self);
 	}
 	// };
 }

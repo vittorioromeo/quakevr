@@ -2289,19 +2289,19 @@ void ad_dsergeant_melee (Ent self)
 	// if (self.ad_meleeattack < 0.4) ad_dsergeant_slice1 ();
 	if (self->ad_meleeattack < 0.400000006f)
 	{
-		qc::ad_dsergeant_slice1(game::self ());
+		qc::ad_dsergeant_slice1(self);
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack < 0.9) ad_dsergeant_smash1 ();
 	if (self->ad_meleeattack < 0.899999976f)
 	{
-		qc::ad_dsergeant_smash1(game::self ());
+		qc::ad_dsergeant_smash1(self);
 		// };
 		return;
 	}
 	// else ad_dsergeant_watk1 ();
-	qc::ad_dsergeant_watk1(game::self ());
+	qc::ad_dsergeant_watk1(self);
 	// };
 }
 

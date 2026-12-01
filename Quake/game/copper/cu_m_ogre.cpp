@@ -1675,7 +1675,7 @@ void cu_ogre_pain (Ent self, Ent, float)
 	if (cu_r < 0.25f)
 	{
 		// cu_ogre_painb1 (); // shortest
-		qc::cu_ogre_painb1(game::self ());
+		qc::cu_ogre_painb1(self);
 		// }
 		return;
 	}
@@ -1683,7 +1683,7 @@ void cu_ogre_pain (Ent self, Ent, float)
 	if (cu_r < 0.5f)
 	{
 		// cu_ogre_pain1 ();
-		qc::cu_ogre_pain1(game::self ());
+		qc::cu_ogre_pain1(self);
 		// }
 		return;
 	}
@@ -1691,7 +1691,7 @@ void cu_ogre_pain (Ent self, Ent, float)
 	if (cu_r < 0.75f)
 	{
 		// cu_ogre_painc1 ();
-		qc::cu_ogre_painc1(game::self ());
+		qc::cu_ogre_painc1(self);
 		// }
 		return;
 	}
@@ -1699,12 +1699,12 @@ void cu_ogre_pain (Ent self, Ent, float)
 	if (cu_r < 0.879999995f)
 	{
 		// cu_ogre_paine1 ();
-		qc::cu_ogre_paine1(game::self ());
+		qc::cu_ogre_paine1(self);
 		// }
 		return;
 	}
 	// cu_ogre_paind1 (); // longest
-	qc::cu_ogre_paind1(game::self ());
+	qc::cu_ogre_paind1(self);
 	// }
 }
 

@@ -1060,14 +1060,14 @@ void cu_dog_pain (Ent self, Ent, float)
 	if (QI(t0))
 	{
 		// cu_dog_pain1 ();
-		qc::cu_dog_pain1(game::self ());
+		qc::cu_dog_pain1(self);
 		// cu_PainFinished(0.5);
 		qc::cu_PainFinished(self, 0.5f);
 		// }
 		return;
 	}
 	// cu_dog_painb1 ();
-	qc::cu_dog_painb1(game::self ());
+	qc::cu_dog_painb1(self);
 	// cu_PainFinished(1.5);
 	qc::cu_PainFinished(self, 1.5f);
 	// }

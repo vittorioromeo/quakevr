@@ -3548,7 +3548,7 @@ void Gremlin_MeleeAttack (Ent self)
 	if (self->gorging != 0.0f)
 	{
 		// gremlin_gorge1();
-		qc::gremlin_gorge1(game::self ());
+		qc::gremlin_gorge1(self);
 		// }
 		return;
 	}
@@ -3588,7 +3588,7 @@ void Gremlin_MeleeAttack (Ent self)
 	if (num < 0.300000012f)
 	{
 		// gremlin_claw1();
-		qc::gremlin_claw1(game::self ());
+		qc::gremlin_claw1(self);
 		// }
 		return;
 	}
@@ -3596,12 +3596,12 @@ void Gremlin_MeleeAttack (Ent self)
 	if (num < 0.600000024f)
 	{
 		// gremlin_lunge1();
-		qc::gremlin_lunge1(game::self ());
+		qc::gremlin_lunge1(self);
 		// }
 		return;
 	}
 	// gremlin_claw1();
-	qc::gremlin_claw1(game::self ());
+	qc::gremlin_claw1(self);
 	// }
 }
 
@@ -3764,7 +3764,7 @@ void Gremlin_FireRocket (Ent self)
 	t0 = qc::crandom() * 0.100000001f;
 	dir = v0 + (t0 * G->v_up);
 	// missile.velocity = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (game::self (), qbi::normalize(dir), G->TRUE_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (self, qbi::normalize(dir), G->TRUE_));
 	// missile.velocity = missile.velocity * 1000;
 	Ent (missile).set (&qfields::velocity, E(missile)->velocity * 1000.0f);
 	// missile.angles = vectoangles(missile.velocity);
@@ -4078,7 +4078,7 @@ void GremlinFireProximityGrenade (Ent self)
 	// missile.velocity_z = 200;
 	QSETF(missile, fld::velocity_z, 373221, 200.0f);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(game::self (), E(missile)->velocity, G->VR_ATT_DAGGER_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(self, E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// missile.avelocity = '100 600 100';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(100.0f, 600.0f, 100.0f));
 	// missile.angles = vectoangles(missile.velocity);

@@ -1755,7 +1755,7 @@ void ad_wraith_magic (Ent self)
 			}
 			if (t0 && t1)
 			{
-				qc::ad_wraith_nails1(game::self ());
+				qc::ad_wraith_nails1(self);
 				// else {
 				// if (ad_query_minionactive(self) == ad_TRUE) ad_wraith_minion1();
 			}
@@ -1764,24 +1764,24 @@ void ad_wraith_magic (Ent self)
 				F(OFS_RETURN) = qc::ad_query_minionactive(self);
 				if (F(OFS_RETURN) == G->TRUE_)
 				{
-					qc::ad_wraith_minion1(game::self ());
+					qc::ad_wraith_minion1(self);
 					// else ad_wraith_nails1();
 				}
 				else
 				{
-					qc::ad_wraith_nails1(game::self ());
+					qc::ad_wraith_nails1(self);
 					// else if (self.ad_attack_speed < time) ad_wraith_debuff1();
 				}
 			}
 		}
 		else if (self->ad_attack_speed < G->time)
 		{
-			qc::ad_wraith_debuff1(game::self ());
+			qc::ad_wraith_debuff1(self);
 			// else if (ad_truetarg.ad_burning) ad_wraith_nails1();
 		}
 		else if (E(ad_truetarg)->ad_burning != 0.0f)
 		{
-			qc::ad_wraith_nails1(game::self ());
+			qc::ad_wraith_nails1(self);
 			// else {
 			// if (random() < 0.7) ad_wraith_debuff1();
 		}
@@ -1790,12 +1790,12 @@ void ad_wraith_magic (Ent self)
 			t0 = qbi::random() < 0.699999988f;
 			if (QI(t0))
 			{
-				qc::ad_wraith_debuff1(game::self ());
+				qc::ad_wraith_debuff1(self);
 				// else ad_wraith_nails1();
 			}
 			else
 			{
-				qc::ad_wraith_nails1(game::self ());
+				qc::ad_wraith_nails1(self);
 				// self.ad_attack_speed = ad_LARGE_TIMER;
 			}
 		}
@@ -1804,7 +1804,7 @@ void ad_wraith_magic (Ent self)
 		return;
 	}
 	// else ad_wraith_nails1();
-	qc::ad_wraith_nails1(game::self ());
+	qc::ad_wraith_nails1(self);
 	// };
 }
 

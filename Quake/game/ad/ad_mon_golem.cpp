@@ -2278,7 +2278,7 @@ void ad_golem_melee (Ent self)
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_golem_knock1();
 	if ((float)((int)E(self->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		qc::ad_golem_knock1(game::self ());
+		qc::ad_golem_knock1(self);
 		// }
 		return;
 	}
@@ -2287,19 +2287,19 @@ void ad_golem_melee (Ent self)
 	// if (self.ad_meleeattack < 0.2) ad_golem_knock1();
 	if (self->ad_meleeattack < 0.200000003f)
 	{
-		qc::ad_golem_knock1(game::self ());
+		qc::ad_golem_knock1(self);
 		// }
 		return;
 	}
 	// else if (self.ad_meleeattack < 0.6) ad_golem_punch1();
 	if (self->ad_meleeattack < 0.600000024f)
 	{
-		qc::ad_golem_punch1(game::self ());
+		qc::ad_golem_punch1(self);
 		// }
 		return;
 	}
 	// else ad_golem_pound1();
-	qc::ad_golem_pound1(game::self ());
+	qc::ad_golem_pound1(self);
 	// }
 }
 

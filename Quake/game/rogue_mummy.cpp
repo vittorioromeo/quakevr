@@ -869,7 +869,7 @@ void mummyFireGrenade (Ent self, glm::vec3 st)
 	// missile.velocity_z = 200;
 	QSETF(missile, fld::velocity_z, 386314, 200.0f);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(game::self (), E(missile)->velocity, G->VR_ATT_DAGGER_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(self, E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// missile.avelocity = '3000 1000 2000';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(3000.0f, 1000.0f, 2000.0f));
 	// missile.touch = mummyGrenadeTouch;

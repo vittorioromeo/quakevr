@@ -963,7 +963,7 @@ void cu_hknight_die (Ent self)
 	if (QI(t0))
 	{
 		// cu_hknight_die1 ();
-		qc::cu_hknight_die1(game::self ());
+		qc::cu_hknight_die1(self);
 		// }
 		return;
 	}
@@ -1313,8 +1313,7 @@ void cu_hknight_magicc6 (Ent self)
 	// void() cu_hknight_magicc6 =[ $magicc6, cu_hknight_magicc7 ] {cu_ai_face(); cu_hknight_shot(-2, cu_crandom());}
 	QCPP_STATE(160.0f, G->cu_hknight_magicc7);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, -2.0f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, -2.0f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:322
@@ -1325,8 +1324,7 @@ void cu_hknight_magicc7 (Ent self)
 	// void() cu_hknight_magicc7 =[ $magicc7, cu_hknight_magicc8 ] {cu_ai_face(); cu_hknight_shot(-1, cu_crandom());}
 	QCPP_STATE(161.0f, G->cu_hknight_magicc8);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, -1.0f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, -1.0f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:323
@@ -1337,8 +1335,7 @@ void cu_hknight_magicc8 (Ent self)
 	// void() cu_hknight_magicc8 =[ $magicc8, cu_hknight_magicc9 ] {cu_ai_face(); cu_hknight_shot( 0, cu_crandom());}
 	QCPP_STATE(162.0f, G->cu_hknight_magicc9);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, 0.0f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, 0.0f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:324
@@ -1349,8 +1346,7 @@ void cu_hknight_magicc9 (Ent self)
 	// void() cu_hknight_magicc9 =[ $magicc9, cu_hknight_magicc10] {cu_ai_face(); cu_hknight_shot( 1, cu_crandom());}
 	QCPP_STATE(163.0f, G->cu_hknight_magicc10);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, 1.0f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, 1.0f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:325
@@ -1361,8 +1357,7 @@ void cu_hknight_magicc10 (Ent self)
 	// void() cu_hknight_magicc10 =[ $magicc10, cu_hknight_magicc11] {cu_ai_face(); cu_hknight_shot( 2, cu_crandom());}
 	QCPP_STATE(164.0f, G->cu_hknight_magicc11);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, 2.0f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, 2.0f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:326
@@ -1373,8 +1368,7 @@ void cu_hknight_magicc11 (Ent self)
 	// void() cu_hknight_magicc11 =[ $magicc11, cu_hknight_run1]   {cu_ai_face(); cu_hknight_shot( 3, cu_crandom());}
 	QCPP_STATE(165.0f, G->cu_hknight_run1);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, 3.0f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, 3.0f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:329
@@ -1386,10 +1380,8 @@ void cu_hknight_magicc6nm (Ent self)
 	QCPP_STATE(160.0f, G->cu_hknight_magicc7nm);
 	qc::cu_nmfast (self);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, -2.5999999f, F(OFS_RETURN));
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, -1.60000002f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, -2.5999999f, qc::cu_crandom ());
+	qc::cu_hknight_shot (self, -1.60000002f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:330
@@ -1401,8 +1393,7 @@ void cu_hknight_magicc7nm (Ent self)
 	QCPP_STATE(161.0f, G->cu_hknight_magicc8nm);
 	qc::cu_nmfast (self);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, -0.600000024f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, -0.600000024f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:331
@@ -1414,8 +1405,7 @@ void cu_hknight_magicc8nm (Ent self)
 	QCPP_STATE(162.0f, G->cu_hknight_magicc9nm);
 	qc::cu_nmfast (self);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, 0.0f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, 0.0f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:332
@@ -1427,8 +1417,7 @@ void cu_hknight_magicc9nm (Ent self)
 	QCPP_STATE(163.0f, G->cu_hknight_magicc10nm);
 	qc::cu_nmfast (self);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, 0.600000024f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, 0.600000024f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:333
@@ -1440,10 +1429,8 @@ void cu_hknight_magicc10nm (Ent self)
 	QCPP_STATE(164.0f, G->cu_hknight_magicc11nm);
 	qc::cu_nmfast (self);
 	qc::cu_ai_face (self);
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, 1.60000002f, F(OFS_RETURN));
-	qc::cu_crandom ();
-	qc::cu_hknight_shot (self, 2.5999999f, F(OFS_RETURN));
+	qc::cu_hknight_shot (self, 1.60000002f, qc::cu_crandom ());
+	qc::cu_hknight_shot (self, 2.5999999f, qc::cu_crandom ());
 }
 
 // copper/cu_m_hknight.qc:334
@@ -2205,7 +2192,7 @@ void cu_hknight_pain (Ent self, Ent, float cu_damage)
 	if (G->cu_skill < 3.0f && (G->time - self->cu_pain_finished) > 5.0f)
 	{
 		// cu_hknight_pain_go();
-		qc::cu_hknight_pain_go(game::self ());
+		qc::cu_hknight_pain_go(self);
 		// return;
 		return;
 	}
@@ -2217,7 +2204,7 @@ void cu_hknight_pain (Ent self, Ent, float cu_damage)
 		return;
 	}
 	// cu_hknight_pain_go();
-	qc::cu_hknight_pain_go(game::self ());
+	qc::cu_hknight_pain_go(self);
 	// }
 }
 

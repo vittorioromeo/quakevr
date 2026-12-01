@@ -414,7 +414,7 @@ void VR_GrenShot_Knock (Ent self, Ent g_)
 			v = E(b)->mh_vgrip;
 		}
 		// v = VR_Blow_ToWorld(v) * VRMetersToUnits() + self.velocity;
-		v0 = qc::VR_Blow_ToWorld(game::self (), v);
+		v0 = qc::VR_Blow_ToWorld(self, v);
 		v0 = v0 * qc::VRMetersToUnits();
 		v = v0 + self->velocity;
 		// else

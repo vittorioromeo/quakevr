@@ -452,7 +452,7 @@ void VR_Reload_SsgFired (Ent self, float xHand, float xCount)
 	const FnFrame frame (fnum::VR_Reload_SsgFired);
 	float f, spent, t4;
 	// if(!VR_Reload_SsgBreaks(self, xHand) && !VR_FlatReload_SsgBreaks(self, xHand))
-	if (!qc::VR_Reload_SsgBreaks(self, xHand) && !qc::VR_FlatReload_SsgBreaks(game::self (), self, xHand))
+	if (!qc::VR_Reload_SsgBreaks(self, xHand) && !qc::VR_FlatReload_SsgBreaks(self, self, xHand))
 	{
 		// return;
 		return;

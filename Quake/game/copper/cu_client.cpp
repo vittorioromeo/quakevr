@@ -263,7 +263,7 @@ void cu_DecodeLevelParms (Ent self)
 	if (!t0)
 	{
 		// cu_W_SelectBestWeapon();
-		qc::cu_W_SelectBestWeapon(game::self ());
+		qc::cu_W_SelectBestWeapon(self);
 	}
 	// cu_armor_set_type(self);
 	qc::cu_armor_set_type(self);

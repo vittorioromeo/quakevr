@@ -291,7 +291,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			// tagToken.touch = tag_token_touch;
 			Ent (tagToken).set (&qfields::touch, G->tag_token_touch);
 			// tag_token_respawn();
-			qc::tag_token_respawn(game::self ());
+			qc::tag_token_respawn(self);
 			// };
 			return;
 		}

@@ -415,7 +415,7 @@ void ad_f_pain2 (Ent self)
 	// if (self.ad_walkframe > 1) ad_ai_pain(self.ad_move_state_y/2);
 	if (self->ad_walkframe > 1.0f)
 	{
-		qc::ad_ai_pain(game::self (), self->ad_move_state.y / 2.0f);
+		qc::ad_ai_pain(self, self->ad_move_state.y / 2.0f);
 	}
 	// };
 }

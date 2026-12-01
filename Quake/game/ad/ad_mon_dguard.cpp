@@ -2072,11 +2072,11 @@ void ad_dguard_melee (Ent self)
 		t0 = QI(qbi::random() > 0.5f);
 		if (t0)
 		{
-			qc::ad_dguard_atk1(game::self ());
+			qc::ad_dguard_atk1(self);
 			// else ad_dguard_atkB1();
 			goto s557060;
 		}
-		qc::ad_dguard_atkB1(game::self ());
+		qc::ad_dguard_atkB1(self);
 		// };
 		return;
 	}
@@ -2084,12 +2084,12 @@ void ad_dguard_melee (Ent self)
 	t0 = QI(qbi::random() > 0.5f);
 	if (t0)
 	{
-		qc::ad_dguard_runatk1(game::self ());
+		qc::ad_dguard_runatk1(self);
 		// };
 		return;
 	}
 	// else ad_dguard_runatkB1();
-	qc::ad_dguard_runatkB1(game::self ());
+	qc::ad_dguard_runatkB1(self);
 	// };
 s557060:
 }

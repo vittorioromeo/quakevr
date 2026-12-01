@@ -1060,7 +1060,7 @@ void rknight_pain (Ent self, Ent, float damage)
 	if ((G->time - self->pain_finished) > 5.0f)
 	{
 		// rknight_pain1(); // (always, when it has been a while)
-		qc::rknight_pain1(game::self ());
+		qc::rknight_pain1(self);
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// return;
@@ -1076,7 +1076,7 @@ void rknight_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// rknight_pain1();
-	qc::rknight_pain1(game::self ());
+	qc::rknight_pain1(self);
 	// };
 }
 
@@ -1783,7 +1783,7 @@ void rknight_magic (Ent self)
 	if (t1)
 	{
 		// rknight_magicb1();
-		qc::rknight_magicb1(game::self ());
+		qc::rknight_magicb1(self);
 		// return;
 		return;
 	}
@@ -1802,12 +1802,12 @@ void rknight_magic (Ent self)
 	if (t1)
 	{
 		// rknight_magica1();
-		qc::rknight_magica1(game::self ());
+		qc::rknight_magica1(self);
 		// };
 		return;
 	}
 	// rknight_magicc1();
-	qc::rknight_magicc1(game::self ());
+	qc::rknight_magicc1(self);
 	// };
 }
 

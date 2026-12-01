@@ -526,7 +526,7 @@ void VR_DCTest_Place (Ent self, float xDist, float xItems)
 	// vector from = VRGetMuzzlePos(cVR_MainHand);
 	from = (self->muzzlepos * 1.0f) + (self->offmuzzlepos * 0.0f);
 	// vector dir = VRGetWeaponFireRotFwd(cVR_MainHand);
-	dir = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
+	dir = qc::VRGetWeaponFireRotFwd(self, G->TRUE_);
 	// traceline(from, from + dir * (xDist + 40), TRUE, self); // (no monsters; short of the wall or floor it points at)
 	bi::traceline (from, from + (dir * (xDist + 40.0f)), G->TRUE_, self);
 	// setorigin(t, from + dir * max(48, (xDist + 40) * trace_fraction - 40) - '0 0 4');

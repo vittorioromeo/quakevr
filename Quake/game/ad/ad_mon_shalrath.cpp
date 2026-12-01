@@ -851,7 +851,7 @@ void ad_shal_magic (Ent self)
 			F(OFS_RETURN) = qc::ad_query_minionactive(self);
 			if (F(OFS_RETURN) == G->TRUE_)
 			{
-				qc::ad_shal_minion1(game::self ());
+				qc::ad_shal_minion1(self);
 				// else self.think = self.ad_th_run;
 				goto s545150;
 			}

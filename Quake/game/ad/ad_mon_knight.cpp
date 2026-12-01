@@ -1689,7 +1689,7 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_pain_finished = time + 2;  // long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 			// ad_knight_painb1 ();     // Cool stumble, hand over mouth
-			qc::ad_knight_painb1(game::self ());
+			qc::ad_knight_painb1(self);
 			// };
 			return;
 		}
@@ -1701,7 +1701,7 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_pain_finished = time + 1.1;
 			self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
 			// ad_knight_painb1 ();
-			qc::ad_knight_painb1(game::self ());
+			qc::ad_knight_painb1(self);
 		}
 		// };
 	}

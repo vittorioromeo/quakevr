@@ -1673,7 +1673,7 @@ float VR_Decap_HeadBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 	if (onHead != 0.0f)
 	{
 		// float how = VR_Decap_Slash(hit_hand, b.mh_c_pos, TRUE);
-		how = qc::VR_Decap_Slash(game::self (), G->hit_hand, E(b)->mh_c_pos, G->TRUE_);
+		how = qc::VR_Decap_Slash(self, G->hit_hand, E(b)->mh_c_pos, G->TRUE_);
 		// if(how && VR_Decap_Arm(targ, attacker, b.mh_c_pos, vr_decap_slashvel, how))
 		if (how != 0.0f)
 		{
@@ -1847,7 +1847,7 @@ float VR_Decap_Judge (Ent self, Ent targ, float xHand)
 	// vr_decap_quiet = TRUE;
 	G->vr_decap_quiet = G->TRUE_;
 	// float how = VR_Decap_Slash(xHand, at, TRUE);
-	how = qc::VR_Decap_Slash(game::self (), xHand, at, G->TRUE_);
+	how = qc::VR_Decap_Slash(self, xHand, at, G->TRUE_);
 	// vr_decap_quiet = FALSE;
 	G->vr_decap_quiet = G->cVR_OffHand;
 	// float yes = onZone && how && VR_Decap_HowOn(how);

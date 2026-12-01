@@ -1190,19 +1190,19 @@ void ad_hogre_melee (Ent self)
 	// if (self.lip < 0.2 && ad_skill > ad_SKILL_NORMAL) ad_hogre_thrust1();
 	if ((self->lip < 0.200000003f) && (G->ad_skill > G->TRUE_))
 	{
-		qc::ad_hogre_thrust1(game::self ());
+		qc::ad_hogre_thrust1(self);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.4) ad_hogre_smash1();
 	if (self->lip < 0.400000006f)
 	{
-		qc::ad_hogre_smash1(game::self ());
+		qc::ad_hogre_smash1(self);
 		// };
 		return;
 	}
 	// else ad_hogre_swing1();
-	qc::ad_hogre_swing1(game::self ());
+	qc::ad_hogre_swing1(self);
 	// };
 }
 

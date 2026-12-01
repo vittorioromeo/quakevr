@@ -450,7 +450,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 		t0 = E(b)->mh_overland < 2.0f;
 		if (!QI(t0))
 		{
-			t1 = !qc::VR_Melee_Slaps(game::self (), xHand, b);
+			t1 = !qc::VR_Melee_Slaps(self, xHand, b);
 		}
 		if (t0 || t1)
 		{
@@ -502,7 +502,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 		// !VR_Melee_WristMoved(b, how) || VR_Melee_Wiggled(b) || VR_Melee_Reloading(b))
 		t1 = !qc::VR_Melee_WristMoved(b, how);
 	}
-	if (((t0 || t1) || qc::VR_Melee_Wiggled(b)) || qc::VR_Melee_Reloading(game::self (), b))
+	if (((t0 || t1) || qc::VR_Melee_Wiggled(b)) || qc::VR_Melee_Reloading(self, b))
 	{
 		// return;
 		return;
@@ -586,7 +586,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 		return;
 	}
 	// VR_Swish_Blow(xHand, b, s); // (louder the faster; a little higher or lower each time)
-	qc::VR_Swish_Blow(game::self (), xHand, b, Str (s));
+	qc::VR_Swish_Blow(self, xHand, b, Str (s));
 	// };
 }
 
@@ -2362,7 +2362,7 @@ void VR_Bash_DeflectStart (Ent self, float xHand, glm::vec3 xForward, glm::vec3 
 		return;
 	}
 	// self.vr_bashdef_vel = VR_Blow_ToWorld(xPushVel) * VRMetersToUnits();
-	v0 = qc::VR_Blow_ToWorld(game::self (), xPushVel);
+	v0 = qc::VR_Blow_ToWorld(self, xPushVel);
 	v0 = v0 * qc::VRMetersToUnits();
 	self.set (&qfields::vr_bashdef_vel, v0);
 	// if(time > self.vr_bashdef_until)

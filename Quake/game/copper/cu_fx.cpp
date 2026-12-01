@@ -1939,7 +1939,7 @@ s814331:
 		cu_spd = QF(t0) * t7;
 		// cu_chunk = cu_toss_projectile(cu_org, normalize(cu_dir) * cu_spd, "debris");
 		v0 = qbi::normalize(cu_dir) * cu_spd;
-		cu_chunk = qc::cu_toss_projectile(game::self (), cu_org, v0, QSTRS(76038, "debris")).ofs ();
+		cu_chunk = qc::cu_toss_projectile(self, cu_org, v0, QSTRS(76038, "debris")).ofs ();
 		// cu_chunk.cu_type = "debris";
 		Ent (cu_chunk).set (&qfields::cu_type, QSTRS(76038, "debris"));
 		// cu_chunk.solid = cu_SOLID_NOT;

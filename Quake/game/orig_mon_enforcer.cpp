@@ -265,7 +265,7 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec)
 		qc::sound(self, G->TRUE_, QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	}
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
-	vec = qc::VR_AimCone_Bend (game::self (), qbi::normalize(vec), G->TRUE_);
+	vec = qc::VR_AimCone_Bend (self, qbi::normalize(vec), G->TRUE_);
 	// newmis = spawn();
 	newmis = bi::spawn ().ofs ();
 	// newmis.owner = self;

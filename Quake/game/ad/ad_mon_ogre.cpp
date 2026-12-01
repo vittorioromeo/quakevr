@@ -1008,12 +1008,12 @@ void ad_ogre_melee (Ent self)
 	t0 = qbi::random() > 0.5f;
 	if (t0)
 	{
-		qc::ad_ogre_smash1(game::self ());
+		qc::ad_ogre_smash1(self);
 		// };
 		return;
 	}
 	// else ad_ogre_swing1 ();
-	qc::ad_ogre_swing1(game::self ());
+	qc::ad_ogre_swing1(self);
 	// };
 }
 

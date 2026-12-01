@@ -393,8 +393,8 @@ void VR_Clash_E2EFrame (Ent self)
 		// "two swords held");
 		qc::VR_Test_Check(float(t4 && t5), QSTRS(73149, "two swords held"));
 		// VR_Test_Check(VR_Clash_E2EGap() > 4, sprintf("the blades apart before the swing (%.1f units)", VR_Clash_E2EGap()));
-		t4 = qc::VR_Clash_E2EGap(game::self ()) > 4.0f;
-		F(OFS_RETURN) = qc::VR_Clash_E2EGap(game::self ());
+		t4 = qc::VR_Clash_E2EGap(self) > 4.0f;
+		F(OFS_RETURN) = qc::VR_Clash_E2EGap(self);
 		bi::sprintf (QSTRS(73150, "the blades apart before the swing (%.1f units)"), F(OFS_RETURN));
 		qc::VR_Test_Check(t4, Str (QI(F(OFS_RETURN))));
 		// vr_clash_e2e = vr_clash_e2e + 1;
@@ -446,7 +446,7 @@ void VR_Clash_E2EFrame (Ent self)
 		// VR_Test_Check(vr_clash_slow > vr_clash_e2e_slow, sprintf("... its meeting counted as too slow (the blades %.1f "
 		t4 = G->vr_clash_slow > G->vr_clash_e2e_slow;
 		// "units apart now)", VR_Clash_E2EGap()));
-		F(OFS_RETURN) = qc::VR_Clash_E2EGap(game::self ());
+		F(OFS_RETURN) = qc::VR_Clash_E2EGap(self);
 		bi::sprintf (QSTRS(73153, "... its meeting counted as too slow (the blades %.1f units a..."), F(OFS_RETURN));
 		qc::VR_Test_Check(t4, Str (QI(F(OFS_RETURN))));
 		// vr_clash_e2e = 3;

@@ -956,7 +956,7 @@ void cu_ZombieFireGrenade (Ent self, glm::vec3 cu_st)
 	// cu_missile = cu_toss_projectile(cu_org, cu_lerpVector(cu_goodvel, cu_badvel, cu_saturate(0.2 + cu_dist/400)),"zgrenade");
 	F(OFS_RETURN) = qc::cu_saturate(0.200000003f + (cu_dist / 400.0f));
 	QSETV(OFS_RETURN, qc::cu_lerpVector(cu_goodvel, cu_badvel, F(OFS_RETURN)));
-	cu_missile = qc::cu_toss_projectile(game::self (), cu_org, QV(OFS_RETURN), QSTRS(62060, "zgrenade")).ofs ();
+	cu_missile = qc::cu_toss_projectile(self, cu_org, QV(OFS_RETURN), QSTRS(62060, "zgrenade")).ofs ();
 	// cu_missile.cu_lifetime_finished = time + 2.5;
 	Ent (cu_missile).set (&qfields::cu_lifetime_finished, G->time + 2.5f);
 	// cu_missile.touch = cu_ZombieGrenadeTouch;
@@ -2175,7 +2175,7 @@ void cu_zombie_paine7 (Ent self)
 	const FnFrame frame (fnum::cu_zombie_paine7);
 	// void() cu_zombie_paine7 =[ $paine7, cu_zombie_paine8 ] {cu_ai_pain(1);self.solid = cu_SOLID_NOT;}
 	QCPP_STATE(168.0f, G->cu_zombie_paine8);
-	qc::cu_ai_pain(game::self (), 1.0f);
+	qc::cu_ai_pain(self, 1.0f);
 	self.set (&qfields::solid, 0.0f);
 }
 
@@ -2391,7 +2391,7 @@ void cu_zombie_paine27 (Ent self)
 	const FnFrame frame (fnum::cu_zombie_paine27);
 	// void() cu_zombie_paine27 =[ $paine27, cu_zombie_paine28 ] {cu_ai_painforward(1);
 	QCPP_STATE(188.0f, G->cu_zombie_paine28);
-	qc::cu_ai_painforward(game::self (), 1.0f);
+	qc::cu_ai_painforward(self, 1.0f);
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWN_LYING); // clear lying spawnflag
 	self.set (&qfields::spawnflags, qc::cu_not(self->spawnflags, G->VR_ATT_DAGGER_));
 	// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_INPAIN | cu_CFL_KNOCKEDDOWN);

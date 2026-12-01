@@ -818,19 +818,19 @@ void wrath_attack (Ent self)
 	if (r < 0.25f)
 	{
 		// wrath_at_a01();
-		qc::wrath_at_a01(game::self ());
+		qc::wrath_at_a01(self);
 		// else if(r < 0.65)
 	}
 	else if (r < 0.649999976f)
 	{
 		// wrath_at_b01();
-		qc::wrath_at_b01(game::self ());
+		qc::wrath_at_b01(self);
 		// else
 		// wrath_at_c01();
 	}
 	else
 	{
-		qc::wrath_at_c01(game::self ());
+		qc::wrath_at_c01(self);
 		// sound(self, CHAN_VOICE, "wrath/watt.wav", 1, ATTN_NORM);
 	}
 	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62667, "wrath/watt.wav"), 1.0f, G->TRUE_);

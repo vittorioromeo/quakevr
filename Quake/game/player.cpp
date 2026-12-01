@@ -217,7 +217,7 @@ void player_stand1 (Ent self, float xHand)
 	const FnFrame frame (fnum::player_stand1);
 	float t0;
 	// setHandThinkWithArg(xHand, $axstnd1, player_stand1);
-	qc::setHandThinkWithArg(game::self (), xHand, 17.0f, G->player_stand1);
+	qc::setHandThinkWithArg(self, xHand, 17.0f, G->player_stand1);
 	// if(self.velocity_x || self.velocity_y)
 	t0 = self->velocity.x;
 	if (t0 || self->velocity.y)
@@ -279,7 +279,7 @@ void player_run (Ent self, float xHand)
 		return;
 	}
 	// setHandThinkWithArg(xHand, $rockrun1, player_run);
-	qc::setHandThinkWithArg(game::self (), xHand, 6.0f, G->player_run);
+	qc::setHandThinkWithArg(self, xHand, 6.0f, G->player_run);
 	// if(!self.velocity_x && !self.velocity_y)
 	t4 = !self->velocity.x;
 	if (QI(t4))
@@ -567,7 +567,7 @@ void player_shot1 (Ent self, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_shot1);
 	// void(float xHand) player_shot1 = { setHandThinkWithArg(xHand, $shotatt1, player_shot2); player_shot_pace(xHand); VRSetWeaponFrame(xHand, 1); self.effects = self
-	qc::setHandThinkWithArg(game::self (), xHand, 113.0f, G->player_shot2);
+	qc::setHandThinkWithArg(self, xHand, 113.0f, G->player_shot2);
 	qc::player_shot_pace(self, xHand);
 	qc::VRSetWeaponFrame(self, xHand, 1.0f);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
@@ -826,16 +826,16 @@ void player_grapple3 (Ent self, float xHand)
 	float t0;
 	glm::vec3 v0;
 	// if(!getHookOut(xHand))
-	t0 = qc::getHookOut(game::self (), xHand);
+	t0 = qc::getHookOut(self, xHand);
 	if (!QI(t0))
 	{
 		// player_grapple5(xHand); // (QVR: the hook back in, drawn so at once: not empty for another tenth of a second)
-		qc::player_grapple5(game::self (), xHand);
+		qc::player_grapple5(self, xHand);
 		// return;
 		return;
 	}
 	// setHandThinkWithArg(xHand, $axattd3, player_grapple3);
-	qc::setHandThinkWithArg(game::self (), xHand, 139.0f, G->player_grapple3);
+	qc::setHandThinkWithArg(self, xHand, 139.0f, G->player_grapple3);
 	// VRSetWeaponFrame(xHand, 2);
 	qc::VRSetWeaponFrame(self, xHand, 2.0f);
 	// if(vlen(getHook(xHand).origin - self.origin) >= 50)
@@ -844,7 +844,7 @@ void player_grapple3 (Ent self, float xHand)
 	if (QI(t0))
 	{
 		// if(getOnHook(xHand))
-		t0 = qc::getOnHook(game::self (), xHand) != 0.0f;
+		t0 = qc::getOnHook(self, xHand) != 0.0f;
 		if (QI(t0))
 		{
 			// player_grapple4(xHand);
@@ -864,21 +864,21 @@ void player_grapple4 (Ent self, float xHand)
 	float t0;
 	glm::vec3 v0;
 	// if(!getHookOut(xHand))
-	t0 = qc::getHookOut(game::self (), xHand);
+	t0 = qc::getHookOut(self, xHand);
 	if (!QI(t0))
 	{
 		// player_grapple5(xHand);
-		qc::player_grapple5(game::self (), xHand);
+		qc::player_grapple5(self, xHand);
 		// return;
 		return;
 	}
 	// setHandThinkWithArg(xHand, $deathc4, player_grapple4);
-	qc::setHandThinkWithArg(game::self (), xHand, 73.0f, G->player_grapple4);
+	qc::setHandThinkWithArg(self, xHand, 73.0f, G->player_grapple4);
 	// VRSetWeaponFrame(xHand, 2);
 	qc::VRSetWeaponFrame(self, xHand, 2.0f);
 	// if(vlen(getHook(xHand).origin - self.origin) < 50 || !getOnHook(xHand))
 	v0 = E(qc::getHook(self, xHand))->origin;
-	if (qbi::vlen(v0 - self->origin) < 50.0f || !qc::getOnHook(game::self (), xHand))
+	if (qbi::vlen(v0 - self->origin) < 50.0f || !qc::getOnHook(self, xHand))
 	{
 		// player_grapple3(xHand);
 		qc::player_grapple3(self, xHand);
@@ -1029,7 +1029,7 @@ float player_light_Impl (Ent self, float xHand, float xLightAtt, game::Fn xLight
 		return 0.0f;
 	}
 	// setHandThinkWithArg(xHand, xLightAtt, xLightFn);
-	qc::setHandThinkWithArg(game::self (), xHand, xLightAtt, xLightFn);
+	qc::setHandThinkWithArg(self, xHand, xLightAtt, xLightFn);
 	// VR_Haste_FramePace(xHand);
 	qc::VR_Haste_FramePace(self, xHand);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
@@ -1252,7 +1252,7 @@ void player_laser_Impl (Ent self, float xHand, float xLaserAtt, game::Fn xLaserF
 		return;
 	}
 	// setHandThinkWithArg(xHand, xLaserAtt, xLaserFn);
-	qc::setHandThinkWithArg(game::self (), xHand, xLaserAtt, xLaserFn);
+	qc::setHandThinkWithArg(self, xHand, xLaserAtt, xLaserFn);
 	// VR_Haste_FramePace(xHand);
 	qc::VR_Haste_FramePace(self, xHand);
 	// VRSetAttackFinished(xHand, time + RuneApplyHell(0.1, self));
@@ -1313,7 +1313,7 @@ void player_rocket1 (Ent self, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_rocket1);
 	// void(float xHand) player_rocket1 = { setHandThinkWithArg(xHand, $rockatt1, player_rocket2); VRSetWeaponFrame(xHand, 1); self.effects = self.effects | EF_MUZZLEF
-	qc::setHandThinkWithArg(game::self (), xHand, 107.0f, G->player_rocket2);
+	qc::setHandThinkWithArg(self, xHand, 107.0f, G->player_rocket2);
 	qc::VRSetWeaponFrame(self, xHand, 1.0f);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 }
@@ -1655,12 +1655,12 @@ void player_pain (Ent self, Ent, float)
 	if (self->weapon == 2.0f)
 	{
 		// player_axpain1();
-		qc::player_axpain1(game::self ());
+		qc::player_axpain1(self);
 		// };
 		return;
 	}
 	// player_pain1();
-	qc::player_pain1(game::self ());
+	qc::player_pain1(self);
 	// };
 }
 
@@ -2008,7 +2008,7 @@ void ThrowHead (Ent self, Str gibname, float dm)
 	if (self->vr_ar_type > 0.0f)
 	{
 		// VR_AgArmor_Shed(self, dm); // VR: and its armour's plates left, flying off (vr_agarmor.qc; before its limbs go)
-		qc::VR_AgArmor_Shed(game::self (), self, dm);
+		qc::VR_AgArmor_Shed(self, self, dm);
 	}
 	// VR_Limb_GibAll(dm); // VR: and its own limbs (vr_gib_limbs; vr_limbs.qc)
 	qc::VR_Limb_GibAll(self, dm);

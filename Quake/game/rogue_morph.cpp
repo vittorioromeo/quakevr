@@ -450,7 +450,7 @@ void morph_mface (Ent self)
 	// self.vr_melee_time = time;
 	self.set (&qfields::vr_melee_time, G->time);
 	// VR_MeleeArc_Face();
-	qc::VR_MeleeArc_Face(game::self ());
+	qc::VR_MeleeArc_Face(self);
 	// };
 }
 

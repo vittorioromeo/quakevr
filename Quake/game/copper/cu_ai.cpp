@@ -445,7 +445,7 @@ float cu_ReprioritizeEnemy (Ent self)
 		t0 = QI((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f);
 		if (!t0) break;
 		// if (cu_FilterTarget(cu_pl))
-		t0 = QI(qc::cu_FilterTarget(game::self (), Ent (cu_pl)) != 0.0f);
+		t0 = QI(qc::cu_FilterTarget(self, Ent (cu_pl)) != 0.0f);
 		if (t0)
 		{
 			// cu_priority = cu_enemy_priority(cu_pl);
@@ -1694,7 +1694,7 @@ float cu_ai_fishmovecheck (Ent self)
 	if (!t0)
 	{
 		// !cu_ai_floatmove_ceilcheck()) // goddamn fish noclipping through ceilings
-		t1 = !qc::cu_ai_floatmove_ceilcheck(game::self ());
+		t1 = !qc::cu_ai_floatmove_ceilcheck(self);
 	}
 	if (t0 || t1)
 	{
@@ -2195,7 +2195,7 @@ void cu_ai_forward (Ent self, float cu_dist)
 {
 	const FnFrame frame (fnum::cu_ai_forward);
 	// cu_walkmove_jitter (self.angles_y, cu_dist);
-	qc::cu_walkmove_jitter(game::self (), self->angles.y, cu_dist);
+	qc::cu_walkmove_jitter(self, self->angles.y, cu_dist);
 	// }
 }
 
@@ -2204,7 +2204,7 @@ void cu_ai_back (Ent self, float cu_dist)
 {
 	const FnFrame frame (fnum::cu_ai_back);
 	// cu_walkmove_jitter ( (self.angles_y+180), cu_dist);
-	qc::cu_walkmove_jitter(game::self (), self->angles.y + 180.0f, cu_dist);
+	qc::cu_walkmove_jitter(self, self->angles.y + 180.0f, cu_dist);
 	// }
 }
 

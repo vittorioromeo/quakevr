@@ -1453,7 +1453,7 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	// vr_decap_quiet = TRUE;
 	G->vr_decap_quiet = G->TRUE_;
 	// float how = VR_Decap_Slash(hit_hand, b.mh_c_pos, TRUE);
-	how = qc::VR_Decap_Slash(game::self (), G->hit_hand, E(b)->mh_c_pos, G->TRUE_);
+	how = qc::VR_Decap_Slash(self, G->hit_hand, E(b)->mh_c_pos, G->TRUE_);
 	// vr_decap_quiet = FALSE;
 	G->vr_decap_quiet = G->cVR_OffHand;
 	// if(how && VR_Limb_Arm(targ, attacker, b.mh_c_pos, vr_decap_slashvel, how, bone))

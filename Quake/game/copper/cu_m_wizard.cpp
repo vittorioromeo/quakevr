@@ -299,7 +299,7 @@ void cu_Wiz_FastFire (Ent self)
 		// sound (self, cu_CHAN_WEAPON, "wizard/wattack.wav", 1, cu_ATTN_NORM);
 		qc::sound(self, G->TRUE_, QSTRS(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
 		// cu_wsp = cu_launch_wizspike (self.origin, cu_vec);
-		cu_wsp = qc::cu_launch_wizspike(game::self (), self->origin, cu_vec).ofs ();
+		cu_wsp = qc::cu_launch_wizspike(self, self->origin, cu_vec).ofs ();
 		// cu_wsp.owner = cu_wsp.cu_trueowner = self.owner;
 		t0 = self->owner.ofs ();
 		Ent (cu_wsp).set (&qfields::cu_trueowner, Ent (t0));
@@ -1293,7 +1293,7 @@ void cu_Wiz_Pain (Ent self, Ent, float cu_damage)
 		return;
 	}
 	// cu_wiz_pain1 ();
-	qc::cu_wiz_pain1(game::self ());
+	qc::cu_wiz_pain1(self);
 	// }
 }
 

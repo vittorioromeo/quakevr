@@ -429,7 +429,7 @@ void ad_Launch_Shells (Ent self, float ad_bullet_count, glm::vec3 ad_bullet_spre
 		// ad_bullet_dir = normalize (ad_bullet_dir - self.origin);
 		ad_bullet_dir = qbi::normalize(ad_bullet_dir - self->origin);
 		// ad_bullet_dir = VR_AimCone_Bend(ad_bullet_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-		ad_bullet_dir = qc::VR_AimCone_Bend(game::self (), ad_bullet_dir, G->TRUE_);
+		ad_bullet_dir = qc::VR_AimCone_Bend(self, ad_bullet_dir, G->TRUE_);
 		// ad_Launch_Bullet(ad_src_origin, ad_bullet_dir, ad_CT_PROJ_TRACE, ad_bullet_speed);
 	}
 	qc::ad_Launch_Bullet(self, ad_src_origin, ad_bullet_dir, G->ad_CT_PROJ_TRACE, ad_bullet_speed);
@@ -820,7 +820,7 @@ void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	int t0;
 	glm::vec3 v0;
 	// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-	ad_dir = qc::VR_AimCone_Bend(game::self (), ad_dir, G->TRUE_);
+	ad_dir = qc::VR_AimCone_Bend(self, ad_dir, G->TRUE_);
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
@@ -1703,7 +1703,7 @@ void ad_launch_projectile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float a
 	int t0;
 	glm::vec3 v0;
 	// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-	ad_dir = qc::VR_AimCone_Bend(game::self (), ad_dir, G->TRUE_);
+	ad_dir = qc::VR_AimCone_Bend(self, ad_dir, G->TRUE_);
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
@@ -2309,7 +2309,7 @@ void ad_Launch_HomingMissile (Ent self, glm::vec3 ad_orgofs, glm::vec3 ad_targof
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_orgofs);
 	// if (ad_entity_pcontent(ad_org)) return;
-	t0 = qc::ad_entity_pcontent(game::self (), ad_org) != 0.0f;
+	t0 = qc::ad_entity_pcontent(self, ad_org) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2986,9 +2986,9 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	float t0;
 	glm::vec3 v0;
 	// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-	ad_dir = qc::VR_AimCone_Bend(game::self (), ad_dir, G->TRUE_);
+	ad_dir = qc::VR_AimCone_Bend(self, ad_dir, G->TRUE_);
 	// if (ad_entity_pcontent(ad_org)) return;
-	t0 = qc::ad_entity_pcontent(game::self (), ad_org) != 0.0f;
+	t0 = qc::ad_entity_pcontent(self, ad_org) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3719,9 +3719,9 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	const FnFrame frame (fnum::ad_Launch_Grenade);
 	float t0;
 	// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_WIDE); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-	ad_dir = qc::VR_AimCone_Bend(game::self (), ad_dir, G->VR_ATT_DAGGER_);
+	ad_dir = qc::VR_AimCone_Bend(self, ad_dir, G->VR_ATT_DAGGER_);
 	// if (ad_entity_pcontent(ad_org)) return;
-	t0 = qc::ad_entity_pcontent(game::self (), ad_org) != 0.0f;
+	t0 = qc::ad_entity_pcontent(self, ad_org) != 0.0f;
 	if (QI(t0))
 	{
 		return;

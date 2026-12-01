@@ -1371,7 +1371,7 @@ void ad_func_laser_off (Ent self)
 	}
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_off(game::self (), self->ad_part_emitter);
+		qc::ad_misc_particle_off(self, self->ad_part_emitter);
 	}
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
@@ -1543,7 +1543,7 @@ void ad_func_pillar_particles (Ent self)
 				}
 				else
 				{
-					qc::ad_misc_particle_off(game::self (), self->enemy);
+					qc::ad_misc_particle_off(self, self->enemy);
 					// self.enemy = find(self.enemy,targetname,self.target);
 				}
 			}

@@ -248,6 +248,35 @@ def swaps(paths):
     print('game_self --swaps: %d swaps scoped in %d files; refused %s' % (total, files, refused))
 
 
+def tidy(paths):
+    """--tidy: in a function --apply gave `Ent self` (scratch/game_self_applied.txt), the reads of the global that a
+    later round's calls passed (`qc::f (game::self ())`) read the parameter: it is the global throughout (pure)"""
+    names = set(open(os.path.join(TREE, 'scratch', 'game_self_applied.txt')).read().split())
+    total = 0
+    for p in paths:
+        text = open(p, encoding='latin-1', newline='').read()
+        edits = []
+        for ra, rb in regions(text, 'qc'):
+            for m in FUNC.finditer(text, ra, rb):
+                if m.group(1) not in names or not re.match(r'(?:game::)?Ent self\b', m.group(2)):
+                    continue
+                e = text.find('\n}\n', m.end())
+                if e < 0:
+                    continue
+                a = m.end() - 1
+                code = code_only(text[a:e + 2])
+                if SELF_WRITE.search(code):
+                    continue
+                for r in re.finditer(r'\bgame::self \(\)|\bG->self\b', code):
+                    edits.append((a + r.start(), r.end() - r.start()))
+        if edits:
+            for off, ln in sorted(edits, reverse=True):
+                text = text[:off] + 'self' + text[off + ln:]
+            open(p, 'w', encoding='latin-1', newline='').write(text)
+            total += len(edits)
+    print('game_self --tidy: %d reads of the global now read the self parameter' % total)
+
+
 def plan(paths):
     funcs = {}
     for p in paths:
@@ -478,6 +507,8 @@ def main():
         swaps(paths)
     elif '--plan' in argv:
         plan(paths)
+    elif '--tidy' in argv:
+        tidy(paths)
     elif '--apply' in argv:
         apply(paths)
 

@@ -2133,7 +2133,7 @@ void ad_misc_particle_use (Ent self)
 	// ad_spawn_arrow(self.origin,'-90 0 0',0);
 	qc::ad_spawn_arrow(self->origin, glm::vec3(-90.0f, 0.0f, 0.0f), 0.0f);
 	// ad_misc_particle_off(self);
-	qc::ad_misc_particle_off(game::self (), self);
+	qc::ad_misc_particle_off(self, self);
 	// };
 s464109:
 }
@@ -2217,7 +2217,7 @@ void ad_misc_particle_switch_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_switch_off);
 	// void() ad_misc_particle_switch_off = { ad_misc_particle_off(self); };
-	qc::ad_misc_particle_off (game::self (), self);
+	qc::ad_misc_particle_off (self, self);
 }
 
 // ad/ad_part_emitter.qc:1122

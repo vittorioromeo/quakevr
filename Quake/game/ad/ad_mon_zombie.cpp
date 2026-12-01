@@ -1289,19 +1289,19 @@ void ad_zombie_missile (Ent self)
 	// if (self.ad_meleeattack == 1) ad_zombie_atta1 ();
 	if (self->ad_meleeattack == 1.0f)
 	{
-		qc::ad_zombie_atta1(game::self ());
+		qc::ad_zombie_atta1(self);
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack == 2) ad_zombie_attb1 ();
 	if (self->ad_meleeattack == 2.0f)
 	{
-		qc::ad_zombie_attb1(game::self ());
+		qc::ad_zombie_attb1(self);
 		// };
 		return;
 	}
 	// else ad_zombie_attc1 ();
-	qc::ad_zombie_attc1(game::self ());
+	qc::ad_zombie_attc1(self);
 	// };
 }
 
@@ -2810,7 +2810,7 @@ void ad_zombie_cruc_spawn (Ent self)
 	// self.ad_pain_timeout = 1;    // Default
 	self.set (&qfields::ad_pain_timeout, 1.0f);
 	// ad_zombie_cruc1 ();     // Time to do some moaning
-	qc::ad_zombie_cruc1(game::self ());
+	qc::ad_zombie_cruc1(self);
 	// };
 }
 

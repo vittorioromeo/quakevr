@@ -331,7 +331,7 @@ void CheckForCharge (Ent self)
 	// SUB_AttackFinished (2);
 	qc::SUB_AttackFinished(self, 2.0f);
 	// hknight_char_a1();
-	qc::hknight_char_a1(game::self ());
+	qc::hknight_char_a1(self);
 	// };
 }
 
@@ -2242,7 +2242,7 @@ void hknight_melee (Ent self)
 	if (G->hknight_type == 1.0f)
 	{
 		// hknight_slice1();
-		qc::hknight_slice1(game::self ());
+		qc::hknight_slice1(self);
 		// };
 		return;
 	}
@@ -2250,7 +2250,7 @@ void hknight_melee (Ent self)
 	if (G->hknight_type == 2.0f)
 	{
 		// hknight_smash1();
-		qc::hknight_smash1(game::self ());
+		qc::hknight_smash1(self);
 		// };
 		return;
 	}
@@ -2258,7 +2258,7 @@ void hknight_melee (Ent self)
 	if (G->hknight_type == 3.0f)
 	{
 		// hknight_watk1();
-		qc::hknight_watk1(game::self ());
+		qc::hknight_watk1(self);
 		// hknight_type = 0;
 		G->hknight_type = 0.0f;
 	}

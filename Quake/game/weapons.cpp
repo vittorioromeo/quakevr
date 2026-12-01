@@ -351,7 +351,7 @@ glm::vec3 vrProjectileVelocity (Ent self, float xHand, float xKind)
 		hand = qbi::cvar_hget(G->cvarh_vr_proj_inherit_spray_hand);
 	}
 	// vector aim = VRGetWeaponFireRotFwd(xHand);
-	aim = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
+	aim = qc::VRGetWeaponFireRotFwd(self, xHand);
 	// vector vAlong = aim * (self.velocity * aim);
 	vAlong = aim * qdot(self->velocity, aim);
 	// vector out = vAlong * max(0, along) + (self.velocity - vAlong) * max(0, across);
@@ -484,7 +484,7 @@ void addAmmoAndUpdateCounter (Ent self, float, float xAid, float xValue)
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(self, xAid, xValue);
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId(self, xAid, xValue);
 	// updateAmmoCounters();
-	qc::updateAmmoCounters(game::self ());
+	qc::updateAmmoCounters(self);
 	// }
 }
 
@@ -496,7 +496,7 @@ void delAmmoAndUpdateCounter (Ent self, float, float xAid, float xValue)
 	// VR_AmmoUtil_DelAmmoCountByAmmoId(self, xAid, xValue);
 	qc::VR_AmmoUtil_DelAmmoCountByAmmoId(self, xAid, xValue);
 	// updateAmmoCounters();
-	qc::updateAmmoCounters(game::self ());
+	qc::updateAmmoCounters(self);
 	// }
 }
 
@@ -727,9 +727,9 @@ float VRMeleeDmg (Ent self, float xHand, float xBase)
 	}
 	twoFist = ternary_77503;
 	// return xBase * VR_Blow_Strength(xHand) * VR_Blow_Counter(xHand) * VR_Blow_Exhaust(xHand) *
-	t3 = xBase * qc::VR_Blow_Strength(game::self (), xHand);
-	t3 = t3 * qc::VR_Blow_Counter(game::self (), xHand);
-	t3 = t3 * qc::VR_Blow_Exhaust(game::self (), xHand);
+	t3 = xBase * qc::VR_Blow_Strength(self, xHand);
+	t3 = t3 * qc::VR_Blow_Counter(self, xHand);
+	t3 = t3 * qc::VR_Blow_Exhaust(self, xHand);
 	// VR_Weight_MeleeMult(self, xHand) * cvar_hget(cvarh_vr_melee_dmg_multiplier) * VRMeleeDmgQuadMult() * twoFist;
 	t3 = t3 * qc::VR_Weight_MeleeMult(self, xHand);
 	t3 = t3 * qbi::cvar_hget(G->cvarh_vr_melee_dmg_multiplier);
@@ -1816,7 +1816,7 @@ Ent HIP_LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, glm::vec3 extraVel,
 	// sound(self, CHAN_WEAPON, "hipweap/laserg.wav", 1, ATTN_NORM);
 	qc::sound(self, G->TRUE_, QSTRS(56962, "hipweap/laserg.wav"), 1.0f, G->TRUE_);
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
-	vec = qc::VR_AimCone_Bend (game::self (), qbi::normalize(vec), G->TRUE_);
+	vec = qc::VR_AimCone_Bend (self, qbi::normalize(vec), G->TRUE_);
 	// newmis = spawn();
 	newmis = bi::spawn ().ofs ();
 	// newmis.owner = self;
@@ -1912,7 +1912,7 @@ void HIP_FireLaser (Ent self, float xHand, float stat)
 	v3 = v4 + (-1.0f * G->v_up);
 	org = v3 + (2.0f * out);
 	// dir = VRGetWeaponFireRotFwd(xHand);
-	dir = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
+	dir = qc::VRGetWeaponFireRotFwd(self, xHand);
 	// aofs = ofs * 0.15;
 	aofs = ofs * 0.150000006f;
 	// extraVel = vrProjectileVelocity(xHand, VR_PROJK_FAST);
@@ -2483,7 +2483,7 @@ float VRDoMeleeAttackTracelineFor (Ent self, float xHand, float xRange, float xM
 	if (t3 && self->ishuman)
 	{
 		// if(!VR_Blow_Contact(xHand))
-		t3 = qc::VR_Blow_Contact(game::self (), xHand);
+		t3 = qc::VR_Blow_Contact(self, xHand);
 		if (!QI(t3))
 		{
 			// return FALSE;
@@ -4012,7 +4012,7 @@ void VR_Proj_Begin (Ent self, float xKind, float xDamage)
 		return;
 	}
 	// vr_proj_factor = PositionalDamageFactor(PositionalDamage(other, vr_proj_at, dir));
-	G->vr_proj_factor = qc::PositionalDamageFactor(qc::PositionalDamage(game::self (), G->other, G->vr_proj_at, dir));
+	G->vr_proj_factor = qc::PositionalDamageFactor(qc::PositionalDamage(self, G->other, G->vr_proj_at, dir));
 	// if(xKind == QVR_PROJ_BLAST)
 	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -5262,7 +5262,7 @@ void VR_LGWater_DropAll (Ent self)
 		{
 			// DropWeaponInHand(self, hand, VRGetEntWeapon(self, hand), VRGetEntWeaponFlags(self, hand));
 			t13 = (self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand));
-			qc::DropWeaponInHand(game::self (), self, hand, t13, (self->weaponflags * (hand != G->cVR_OffHand)) + (self->weaponflags2 * (hand == G->cVR_OffHand)));
+			qc::DropWeaponInHand(self, self, hand, t13, (self->weaponflags * (hand != G->cVR_OffHand)) + (self->weaponflags2 * (hand == G->cVR_OffHand)));
 		}
 		// player_run(hand); // (the lightning gun's loop stops)
 		qc::player_run(self, hand);
@@ -6561,7 +6561,7 @@ void W_SetCurrentAmmoFor (Ent self, float xHand)
 		t0 = QF(QCPP_ADDRESS(self, fld::currentammo, 200104));
 		t1 = QCPP_ADDRESS(self, fld::weaponmodel, 200105);
 		t2 = QCPP_ADDRESS(self, fld::weaponframe, 200106);
-		qc::W_SetCurrentAmmoForImpl(game::self (), xHand, self->weapon, self->weaponflags, QI(t0), t1, t2);
+		qc::W_SetCurrentAmmoForImpl(self, xHand, self->weapon, self->weaponflags, QI(t0), t1, t2);
 		// else if(xHand == cVR_OffHand)
 	}
 	else if (xHand == G->cVR_OffHand)
@@ -6570,10 +6570,10 @@ void W_SetCurrentAmmoFor (Ent self, float xHand)
 		t0 = QF(QCPP_ADDRESS(self, fld::currentammo2, 200117));
 		t1 = QCPP_ADDRESS(self, fld::weaponmodel2, 200118);
 		t2 = QCPP_ADDRESS(self, fld::weaponframe2, 200119);
-		qc::W_SetCurrentAmmoForImpl(game::self (), xHand, self->weapon2, self->weaponflags2, QI(t0), t1, t2);
+		qc::W_SetCurrentAmmoForImpl(self, xHand, self->weapon2, self->weaponflags2, QI(t0), t1, t2);
 	}
 	// updateAmmoCounters();
-	qc::updateAmmoCounters(game::self ());
+	qc::updateAmmoCounters(self);
 	// };
 }
 
@@ -6658,25 +6658,25 @@ void W_Fire_Melee (Ent self, float xHand, int xOutAttackFinished)
 		if (r < 0.25f)
 		{
 			// player_axe1(xHand);
-			qc::player_axe1(game::self (), xHand);
+			qc::player_axe1(self, xHand);
 			// else if(r<0.5)
 		}
 		else if (r < 0.5f)
 		{
 			// player_axeb1(xHand);
-			qc::player_axeb1(game::self (), xHand);
+			qc::player_axeb1(self, xHand);
 			// else if(r<0.75)
 		}
 		else if (r < 0.75f)
 		{
 			// player_axec1(xHand);
-			qc::player_axec1(game::self (), xHand);
+			qc::player_axec1(self, xHand);
 			// else
 			// player_axed1(xHand);
 		}
 		else
 		{
-			qc::player_axed1(game::self (), xHand);
+			qc::player_axed1(self, xHand);
 			// *xOutAttackFinished = time + RuneApplyHell(0.5, self);
 		}
 		F(OFS_RETURN) = qc::RuneApplyHell(0.5f, self);
@@ -6891,13 +6891,13 @@ void W_Fire_Mjolnir (Ent self, float xHand, int xOutAttackFinished)
 		if (self->ammo_cells < 30.0f)
 		{
 			// player_hammer1(xHand);
-			qc::player_hammer1(game::self (), xHand);
+			qc::player_hammer1(self, xHand);
 			// else
 			// player_mjolnir1(xHand);
 		}
 		else
 		{
-			qc::player_mjolnir1(game::self (), xHand);
+			qc::player_mjolnir1(self, xHand);
 			// *xOutAttackFinished = time + RuneApplyHell(0.8, self);
 		}
 		F(OFS_RETURN) = qc::RuneApplyHell(0.800000012f, self);
@@ -7441,7 +7441,7 @@ void W_ChangeWeapon (Ent self)
 	t0 = self->weaponflags - (float)((int)self->weaponflags & (int)G->VR_ATT_DAGGER_);
 	self.set (&qfields::weaponflags, t0);
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo(game::self ());
+	qc::W_SetCurrentAmmo(self);
 	// };
 }
 
@@ -7524,7 +7524,7 @@ void CheatCommand (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo(game::self ());
+	qc::W_SetCurrentAmmo(self);
 	// };
 }
 
@@ -8038,7 +8038,7 @@ float VR_HasOtherAmmo (Ent self, float xHand)
 		return 0.0f;
 	}
 	// if(weapon == WID_LIGHTNING && AD_PlasmaGun(xHand, VRGetWeaponFlags(xHand)))
-	if (weapon == 11.0f && qc::AD_PlasmaGun(game::self (), xHand, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))))
+	if (weapon == 11.0f && qc::AD_PlasmaGun(self, xHand, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))))
 	{
 		// return FALSE; // AD support: AD's Plasma Gun fires cells only (AD's W_FirePlasma), no button (vr_weapons.inc slot 35)
 		return 0.0f;
@@ -8200,13 +8200,13 @@ void VR_Impulse_CycleHand (Ent self, float xHand, float xReverse)
 		{
 			t0 = QF(QCPP_ADDRESS(self, fld::weapon2, 201582));
 			t1 = QCPP_ADDRESS(self, fld::weaponflags2, 201583);
-			qc::CycleWeaponReverseCommand(game::self (), G->cVR_OffHand, self->weapon2, QI(t0), self->weaponflags2, t1);
+			qc::CycleWeaponReverseCommand(self, G->cVR_OffHand, self->weapon2, QI(t0), self->weaponflags2, t1);
 			// else         { CycleWeaponCommand(cVR_OffHand, self.weapon2, &self.weapon2, self.weaponflags2, &self.weaponflags2); }
 			goto s201619;
 		}
 		t0 = QF(QCPP_ADDRESS(self, fld::weapon2, 201591));
 		t1 = QCPP_ADDRESS(self, fld::weaponflags2, 201592);
-		qc::CycleWeaponCommand(game::self (), G->cVR_OffHand, self->weapon2, QI(t0), self->weaponflags2, t1);
+		qc::CycleWeaponCommand(self, G->cVR_OffHand, self->weapon2, QI(t0), self->weaponflags2, t1);
 		// };
 		return;
 	}
@@ -8215,14 +8215,14 @@ void VR_Impulse_CycleHand (Ent self, float xHand, float xReverse)
 	{
 		t0 = QF(QCPP_ADDRESS(self, fld::weapon, 201602));
 		t1 = QCPP_ADDRESS(self, fld::weaponflags, 201603);
-		qc::CycleWeaponReverseCommand(game::self (), G->TRUE_, self->weapon, QI(t0), self->weaponflags, t1);
+		qc::CycleWeaponReverseCommand(self, G->TRUE_, self->weapon, QI(t0), self->weaponflags, t1);
 		// };
 		return;
 	}
 	// else         { CycleWeaponCommand(cVR_MainHand, self.weapon, &self.weapon, self.weaponflags, &self.weaponflags); }
 	t0 = QF(QCPP_ADDRESS(self, fld::weapon, 201611));
 	t1 = QCPP_ADDRESS(self, fld::weaponflags, 201612);
-	qc::CycleWeaponCommand(game::self (), G->TRUE_, self->weapon, QI(t0), self->weaponflags, t1);
+	qc::CycleWeaponCommand(self, G->TRUE_, self->weapon, QI(t0), self->weaponflags, t1);
 	// };
 s201619:
 }
@@ -8288,7 +8288,7 @@ void VR_FlatToolgun_Toggle (Ent self)
 		// self.vr_flattg_inst = world;
 		self.set (&qfields::vr_flattg_inst, G->world);
 		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo(game::self ());
+		qc::W_SetCurrentAmmo(self);
 		// dprint(sprintf("flat toolgun: put away, back to weapon %g\n", self.weapon));
 		bi::dprint (bi::sprintf (QSTRS(57042, "flat toolgun: put away, back to weapon %g\n"), self->weapon));
 		// return;
@@ -8316,7 +8316,7 @@ void VR_FlatToolgun_Toggle (Ent self)
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	qc::VRSetEntWeaponInst(self, G->TRUE_, Ent (QI(F(OFS_RETURN))));
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo(game::self ());
+	qc::W_SetCurrentAmmo(self);
 	// dprint(sprintf("flat toolgun: in the main hand (weapon %g kept)\n", self.vr_flattg_wid));
 	bi::dprint (bi::sprintf (QSTRS(57043, "flat toolgun: in the main hand (weapon %g kept)\n"), self->vr_flattg_wid));
 	// };
@@ -9366,7 +9366,7 @@ void FrameDrawLightningTrail (Ent self, float xHand, float xButton)
 		// getCurrentAmmoOrClip(xHand) > 0 && !DW_LanceInHand(xHand) && !AD_PlasmaGun(xHand, VRGetWeaponFlags(xHand)))
 		t9 = qc::getCurrentAmmoOrClip(self, xHand) > 0.0f;
 	}
-	if (((t4 && t9) && !qc::DW_LanceInHand(self, xHand)) && !qc::AD_PlasmaGun(game::self (), xHand, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))))
+	if (((t4 && t9) && !qc::DW_LanceInHand(self, xHand)) && !qc::AD_PlasmaGun(self, xHand, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))))
 	{
 		// PlayerLightningGunEffect(VRGetMuzzlePos(xHand), xHand);
 		qc::PlayerLightningGunEffect(self, (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), xHand);

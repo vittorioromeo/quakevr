@@ -338,7 +338,7 @@ float range (Ent self, Ent targ)
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, targ));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// r = vlen(spot1 - spot2);
 	r = qbi::vlen(spot1 - spot2);
@@ -464,12 +464,12 @@ float visible (Ent self, Ent client)
 	}
 	if (t0 && t1)
 	{
-		res = qc::bbox_visible(game::self (), self, spot2);
+		res = qc::bbox_visible(self, self, spot2);
 		// else                                   { res = point_visible(spot1, spot2); }
 	}
 	else
 	{
-		res = qc::point_visible(game::self (), spot1, spot2);
+		res = qc::point_visible(self, spot1, spot2);
 		// if(res && VR_Crate_HidesFrom(self, client, spot1)) { res = FALSE; }
 	}
 	if (res != 0.0f)
@@ -483,20 +483,20 @@ float visible (Ent self, Ent client)
 	}
 	else
 	{
-		if (((!res) && track) && qc::VR_Lean_Sight(game::self (), client, spot1))
+		if (((!res) && track) && qc::VR_Lean_Sight(self, client, spot1))
 		{
 			res = G->TRUE_;
 		}
 		// float ranged = !res && track && VR_AI_PortalEligible();
 	}
-	ranged = ((!res) && track) && qc::VR_AI_PortalEligible(game::self ());
+	ranged = ((!res) && track) && qc::VR_AI_PortalEligible(self);
 	// if(!res && track && (ranged || VR_Stealth_GateSight()) && client.classname == "player" &&
 	t0 = (!res) && track;
 	if (QI(t0))
 	{
 		if (!(ranged != 0.0f))
 		{
-			F(OFS_RETURN) = qc::VR_Stealth_GateSight(game::self ());
+			F(OFS_RETURN) = qc::VR_Stealth_GateSight(self);
 		}
 		t1 = ranged || F(OFS_RETURN);
 	}
@@ -544,7 +544,7 @@ float infront (Ent self, Ent targ)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vec = normalize(VR_AI_Origin(targ) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, targ));
 	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// dot = vec * v_forward;
 	dot = qdot(vec, G->v_forward);
@@ -700,12 +700,12 @@ void HuntTarget (Ent self)
 		self.set (&qfields::think, self->th_run);
 		// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	}
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), self->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	self.set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - self->origin));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// SUB_AttackFinished (1);    // wait a while before first attack
-	qc::SUB_AttackFinished(game::self (), 1.0f);
+	qc::SUB_AttackFinished(self, 1.0f);
 	// if(self.vr_ag)
 	if (self->vr_ag != 0.0f)
 	{
@@ -731,7 +731,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ(self->classname, QSTR(53624, "monster_ogre")))
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_SIGHT, "ogre/ogwake.wav"), 1, ATTN_NORM); // (QVR: MG3's rocket ogre's)
-		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(game::self (), G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(53628, "ogre/ogwake.wav")).id ();
+		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(53628, "ogre/ogwake.wav")).id ();
 		qc::sound(self, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// };
 		return;
@@ -975,10 +975,10 @@ void FoundTarget (Ent self)
 	if (QI(QCPP_SNE(self->aggro_target, G->string_null)))
 	{
 		// MG3_AggroWake(); // QVR: Dawn of the Machine's aggro groups (vr_mg3_triggers.qc)
-		qc::MG3_AggroWake(game::self ());
+		qc::MG3_AggroWake(self);
 	}
 	// VR_Stealth_Hostile(); // QVR: Alert no more; the monsters near it told (vr_stealth.qc)
-	qc::VR_Stealth_Hostile(game::self ());
+	qc::VR_Stealth_Hostile(self);
 	// self.show_hostile = time + 1;        // wake up other monsters
 	self.set (&qfields::show_hostile, G->time + 1.0f);
 	// SightSound();
@@ -1482,7 +1482,7 @@ void ai_turn_in_place (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), self->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 	// delta = fabs(self.angles_y - enemy_yaw);
 	delta = qbi::fabs(self->angles.y - G->enemy_yaw);

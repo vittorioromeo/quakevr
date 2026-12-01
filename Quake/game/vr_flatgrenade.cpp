@@ -2247,7 +2247,7 @@ void VR_FlatThrow_Press (Ent self)
 		return;
 	}
 	// float h = VR_FlatThrow_Choose();
-	h = qc::VR_FlatThrow_Choose(game::self ());
+	h = qc::VR_FlatThrow_Choose(self);
 	// if(h < 0)
 	if (h < 0.0f)
 	{

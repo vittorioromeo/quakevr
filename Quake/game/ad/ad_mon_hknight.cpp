@@ -1379,19 +1379,19 @@ void ad_hknight_melee (Ent self)
 	// if (self.ad_meleeattack == 1) ad_hknight_slice1 ();
 	if (self->ad_meleeattack == 1.0f)
 	{
-		qc::ad_hknight_slice1(game::self ());
+		qc::ad_hknight_slice1(self);
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack == 2) ad_hknight_smash1 ();
 	if (self->ad_meleeattack == 2.0f)
 	{
-		qc::ad_hknight_smash1(game::self ());
+		qc::ad_hknight_smash1(self);
 		// };
 		return;
 	}
 	// ad_hknight_watk1 ();
-	qc::ad_hknight_watk1(game::self ());
+	qc::ad_hknight_watk1(self);
 	// self.ad_meleeattack = 0;
 	self.set (&qfields::ad_meleeattack, 0.0f);
 	// };

@@ -1218,7 +1218,7 @@ float cu_nomonster_findtarget (Ent self)
 	}
 	// if (!cu_FilterTarget(cu_client))
 s799779:
-	t0 = qc::cu_FilterTarget(game::self (), Ent (cu_client));
+	t0 = qc::cu_FilterTarget(self, Ent (cu_client));
 	if (!QI(t0))
 	{
 		// return cu_FALSE;

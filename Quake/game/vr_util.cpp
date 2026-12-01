@@ -1029,7 +1029,7 @@ float VRIsWeaponReloadFlickingEnabledFor (Ent self, Ent ent, float xHand)
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		t5 = !qc::AD_WidowmakerIn(game::self (), ent, xHand);
+		t5 = !qc::AD_WidowmakerIn(self, ent, xHand);
 	}
 	return t0 && t5;
 }

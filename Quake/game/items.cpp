@@ -742,13 +742,13 @@ void VRBoxObjectNow (Ent self)
 	if (self->think2 == G->AfterPlacementAmmoBox)
 	{
 		// AfterPlacementAmmoBox();
-		qc::AfterPlacementAmmoBox(game::self ());
+		qc::AfterPlacementAmmoBox(self);
 		// else
 		// AfterPlacementHealthBox();
 	}
 	else
 	{
-		qc::AfterPlacementHealthBox(game::self ());
+		qc::AfterPlacementHealthBox(self);
 		// self.think2 = SUB_Null;
 	}
 	self.set (&qfields::think2, G->SUB_Null);
@@ -794,7 +794,7 @@ void StartItem (Ent self)
 		return;
 	}
 	// VR_Run_ItemSpawned(); // the run's mutators' item hook (vr_run.qc)
-	qc::VR_Run_ItemSpawned(game::self ());
+	qc::VR_Run_ItemSpawned(self);
 	// self.nextthink = time + 0.2;    // items start after other solids
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = PlaceItem;

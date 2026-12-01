@@ -2216,7 +2216,7 @@ void ad_dfury_melee (Ent self)
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_dfury_smash1();
 	if ((float)((int)E(self->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		qc::ad_dfury_smash1(game::self ());
+		qc::ad_dfury_smash1(self);
 		// };
 		return;
 	}
@@ -2234,19 +2234,19 @@ void ad_dfury_melee (Ent self)
 	// if (self.ad_meleeattack == 0) ad_dfury_lswing1();   // Quick left
 	if (self->ad_meleeattack == 0.0f)
 	{
-		qc::ad_dfury_lswing1(game::self ());
+		qc::ad_dfury_lswing1(self);
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack == 1) ad_dfury_rswing1(); // Quick right
 	if (self->ad_meleeattack == 1.0f)
 	{
-		qc::ad_dfury_rswing1(game::self ());
+		qc::ad_dfury_rswing1(self);
 		// };
 		return;
 	}
 	// else ad_dfury_smash1();        // Overhead smash
-	qc::ad_dfury_smash1(game::self ());
+	qc::ad_dfury_smash1(self);
 	// };
 }
 

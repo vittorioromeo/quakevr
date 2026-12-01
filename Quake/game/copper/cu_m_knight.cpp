@@ -938,13 +938,13 @@ void cu_knight_pain (Ent self, Ent, float)
 	if (cu_r < 0.850000024f)
 	{
 		// cu_knight_pain1 ();
-		qc::cu_knight_pain1(game::self ());
+		qc::cu_knight_pain1(self);
 		// else
 		// cu_knight_painb1 ();
 	}
 	else
 	{
-		qc::cu_knight_painb1(game::self ());
+		qc::cu_knight_painb1(self);
 		// cu_PainFinished(1);
 	}
 	qc::cu_PainFinished(self, 1.0f);

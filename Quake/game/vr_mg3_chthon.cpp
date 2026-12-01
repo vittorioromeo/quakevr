@@ -1103,7 +1103,7 @@ void boss_final_decide (Ent self)
 	if (self->wait > 0.0f && qbi::random() < 0.300000012f)
 	{
 		// boss_final_mg1();
-		qc::boss_final_mg1(game::self ());
+		qc::boss_final_mg1(self);
 		// };
 		return;
 	}

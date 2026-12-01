@@ -5977,9 +5977,9 @@ float VR_Prop_BlowDamage (Ent self, Ent targ, float xDamage, float xHand)
 	targ.set (&qfields::vr_gib_hittime, G->time);
 	// float punch = cvar_hget(cvarh_vr_dmg_fist) * VR_Blow_Strength(xHand) * VR_Blow_Counter(xHand) * VR_Blow_Exhaust(xHand) *
 	t0 = qbi::cvar_hget(G->cvarh_vr_dmg_fist);
-	t0 = t0 * qc::VR_Blow_Strength(game::self (), xHand);
-	t0 = t0 * qc::VR_Blow_Counter(game::self (), xHand);
-	t0 = t0 * qc::VR_Blow_Exhaust(game::self (), xHand);
+	t0 = t0 * qc::VR_Blow_Strength(self, xHand);
+	t0 = t0 * qc::VR_Blow_Counter(self, xHand);
+	t0 = t0 * qc::VR_Blow_Exhaust(self, xHand);
 	// cvar_hget(cvarh_vr_melee_dmg_multiplier) * VRMeleeDmgQuadMult();
 	t0 = t0 * qbi::cvar_hget(G->cvarh_vr_melee_dmg_multiplier);
 	punch = t0 * qc::VRMeleeDmgQuadMult(self);
@@ -5997,7 +5997,7 @@ float VR_Prop_BlowDamage (Ent self, Ent targ, float xDamage, float xHand)
 	// float speed = VR_Blow(xHand).mh_speed;
 	speed = E(qc::VR_Blow(self, xHand))->mh_speed;
 	// float intensity = speed * VR_Blow_Exhaust(xHand) * heft / VR_Prop_BreakSpeed(targ, kind);
-	t0 = speed * qc::VR_Blow_Exhaust(game::self (), xHand);
+	t0 = speed * qc::VR_Blow_Exhaust(self, xHand);
 	t0 = t0 * heft;
 	intensity = t0 / qc::VR_Prop_BreakSpeed(targ, kind);
 	// return VR_Prop_WearFrom(targ, kind, intensity, VR_Prop_HandWearFrom(kind), sprintf("the %s hand's blow at %.2f m/s, heft %.2f",
@@ -7497,7 +7497,7 @@ void VR_Gib_Blow (Ent self, float xHand, Ent xGib, float xSpeed, glm::vec3 xAt, 
 	// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 	qc::VRSetMeleeHitSoundPlayed(self, xHand, G->TRUE_);
 	// VRMeleeHapticByHand(xHand);
-	qc::VRMeleeHapticByHand(game::self (), xHand);
+	qc::VRMeleeHapticByHand(self, xHand);
 	// VR_SoundVaried(self, VRGetGunChannel(xHand), "fisthit.wav", 1.0, ATTN_NORM);
 	qc::VR_SoundVaried(self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(53746, "fisthit.wav"), 1.0f, G->TRUE_);
 	// VR_Blunt_HitLayer(self, VRGetHandChannel(xHand), xGib);
@@ -7526,7 +7526,7 @@ void VR_Gib_Blow (Ent self, float xHand, Ent xGib, float xSpeed, glm::vec3 xAt, 
 	t7 = 1.0f / qc::VRMetersToUnits();
 	against = qbi::min_(xSpeed, t6 * t7);
 	// VR_Gib_Hit(xGib, self, against * VR_Blow_Exhaust(xHand), striker, "a blow");
-	t6 = against * qc::VR_Blow_Exhaust(game::self (), xHand);
+	t6 = against * qc::VR_Blow_Exhaust(self, xHand);
 	qc::VR_Gib_Hit(xGib, self, t6, striker, QSTRS(54339, "a blow"));
 	// VR_Hit_End();
 	qc::VR_Hit_End();

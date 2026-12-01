@@ -390,7 +390,7 @@ void ad_invsword_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
 		{
 			// ad_invsword_pain1();
-			qc::ad_invsword_pain1(game::self ());
+			qc::ad_invsword_pain1(self);
 		}
 		// };
 	}

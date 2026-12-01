@@ -772,7 +772,7 @@ void cu_Tar_JumpTouchGround (Ent self)
 	t0 = t0 > qc::cu_Tar_Max();
 	if (QI(t0))
 	{
-		t1 = QI(!qc::cu_tar_visible(game::self (), self->enemy));
+		t1 = QI(!qc::cu_tar_visible(self, self->enemy));
 	}
 	if (t0 && QF(t1))
 	{
@@ -897,7 +897,7 @@ void cu_tbaby_fly4 (Ent self)
 	if (self->delay == 4.0f)
 	{
 		// cu_tbaby_jump1 ();
-		qc::cu_tbaby_jump1(game::self ());
+		qc::cu_tbaby_jump1(self);
 	}
 	// }
 }
@@ -975,7 +975,7 @@ void cu_tbaby_jump5 (Ent self)
 		self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
 	}
 	// if (!cu_tar_visible(self.enemy))
-	t0 = QI(qc::cu_tar_visible(game::self (), self->enemy));
+	t0 = QI(qc::cu_tar_visible(self, self->enemy));
 	if (!t0)
 	{
 		// self.cu_cnt = self.cu_cnt + 1;
@@ -1020,7 +1020,7 @@ void cu_tbaby_pain (Ent self, Ent cu_attacker, float)
 		// self.cu_cnt = cu_Tar_Max();
 		self.set (&qfields::cu_cnt, qc::cu_Tar_Max());
 		// cu_tbaby_jump1();
-		qc::cu_tbaby_jump1(game::self ());
+		qc::cu_tbaby_jump1(self);
 		// return;
 		return;
 	}

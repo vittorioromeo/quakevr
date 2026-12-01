@@ -597,7 +597,7 @@ void ad_dguardq_smash1 (Ent self)
 	// sound(self, ad_CHAN_VOICE, "dguard/slash.wav", 1, ad_ATTN_NORM);
 	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(68958, "dguard/slash.wav"), 1.0f, G->TRUE_);
 	// ad_dguardq_smashforward();
-	qc::ad_dguardq_smashforward(game::self ());
+	qc::ad_dguardq_smashforward(self);
 	// };
 }
 

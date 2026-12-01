@@ -844,7 +844,7 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 	t24 = !qc::WeaponIdToHolsterable(ow, ofl);
 	if (!QI(t24))
 	{
-		t25 = qc::VR_FlatHolster_FreeFor(game::self (), other, -1.0f, -1.0f) < 0.0f;
+		t25 = qc::VR_FlatHolster_FreeFor(self, other, -1.0f, -1.0f) < 0.0f;
 	}
 	if (t24 || t25)
 	{
@@ -934,7 +934,7 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 	F(OFS_RETURN) = qc::VR_FlatDual_Total(self);
 	self.set (&qfields::vr_fdrl_total, F(OFS_RETURN));
 	// VR_FlatDual_ChooseHs(other, -1);
-	qc::VR_FlatDual_ChooseHs(game::self (), other, -1.0f);
+	qc::VR_FlatDual_ChooseHs(self, other, -1.0f);
 	// vr_fdrl_starts++;
 	G->vr_fdrl_starts = G->vr_fdrl_starts + 1.0f;
 	// VRGetEntWeaponClip(self, cVR_MainHand), VR_ClipSizeIn(self, cVR_MainHand)));

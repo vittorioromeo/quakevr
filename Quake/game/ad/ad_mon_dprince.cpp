@@ -2124,7 +2124,7 @@ void ad_dprince_melee (Ent self)
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_dprince_smash1();
 	if ((float)((int)E(self->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		qc::ad_dprince_smash1(game::self ());
+		qc::ad_dprince_smash1(self);
 		// };
 		return;
 	}
@@ -2133,19 +2133,19 @@ void ad_dprince_melee (Ent self)
 	// if (self.ad_meleeattack == 1) ad_dprince_slice1 ();
 	if (self->ad_meleeattack == 1.0f)
 	{
-		qc::ad_dprince_slice1(game::self ());
+		qc::ad_dprince_slice1(self);
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack == 2) ad_dprince_smash1 ();
 	if (self->ad_meleeattack == 2.0f)
 	{
-		qc::ad_dprince_smash1(game::self ());
+		qc::ad_dprince_smash1(self);
 		// };
 		return;
 	}
 	// ad_dprince_watk1 ();
-	qc::ad_dprince_watk1(game::self ());
+	qc::ad_dprince_watk1(self);
 	// self.ad_meleeattack = 0;
 	self.set (&qfields::ad_meleeattack, 0.0f);
 	// };

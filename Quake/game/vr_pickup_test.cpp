@@ -149,7 +149,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 4.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54093, "weapon_shotgun"));
-		qc::weapon_shotgun(game::self ());
+		qc::weapon_shotgun(self);
 		// };
 		return;
 	}
@@ -157,7 +157,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 5.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54096, "weapon_supershotgun"));
-		qc::weapon_supershotgun(game::self ());
+		qc::weapon_supershotgun(self);
 		// };
 		return;
 	}
@@ -165,7 +165,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 6.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54099, "weapon_nailgun"));
-		qc::weapon_nailgun(game::self ());
+		qc::weapon_nailgun(self);
 		// };
 		return;
 	}
@@ -173,7 +173,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 7.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54103, "weapon_supernailgun"));
-		qc::weapon_supernailgun(game::self ());
+		qc::weapon_supernailgun(self);
 		// };
 		return;
 	}
@@ -181,7 +181,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 8.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54107, "weapon_grenadelauncher"));
-		qc::weapon_grenadelauncher(game::self ());
+		qc::weapon_grenadelauncher(self);
 		// };
 		return;
 	}
@@ -189,7 +189,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 10.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54113, "weapon_rocketlauncher"));
-		qc::weapon_rocketlauncher(game::self ());
+		qc::weapon_rocketlauncher(self);
 		// };
 		return;
 	}
@@ -197,7 +197,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 11.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54118, "weapon_lightning"));
-		qc::weapon_lightning(game::self ());
+		qc::weapon_lightning(self);
 		// };
 		return;
 	}
@@ -205,7 +205,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 3.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54089, "weapon_mjolnir"));
-		qc::weapon_mjolnir(game::self ());
+		qc::weapon_mjolnir(self);
 		// };
 		return;
 	}
@@ -213,13 +213,13 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 12.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54122, "weapon_laser_gun"));
-		qc::weapon_laser_gun(game::self ());
+		qc::weapon_laser_gun(self);
 		// };
 		return;
 	}
 	// else                                 { self.classname = "weapon_proximity_gun"; weapon_proximity_gun(); }
 	self.set (&qfields::classname, QSTRS(54111, "weapon_proximity_gun"));
-	qc::weapon_proximity_gun(game::self ());
+	qc::weapon_proximity_gun(self);
 	// };
 }
 

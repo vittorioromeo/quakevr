@@ -929,12 +929,12 @@ void ad_hogremac_melee (Ent self)
 	// if (self.lip < 0.5) ad_hogremac_smash1();
 	if (self->lip < 0.5f)
 	{
-		qc::ad_hogremac_smash1(game::self ());
+		qc::ad_hogremac_smash1(self);
 		// };
 		return;
 	}
 	// else ad_hogremac_swing1();
-	qc::ad_hogremac_swing1(game::self ());
+	qc::ad_hogremac_swing1(self);
 	// };
 }
 
