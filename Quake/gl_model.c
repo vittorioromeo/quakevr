@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // models are the only shared resource between a client and server running
 // on the same machine.
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -63,6 +64,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_proto.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 static qmodel_t*	loadmodel;
 static char	loadname[32];	// for hunk tags
 
@@ -90,11 +92,13 @@ static int	mod_decompressed_capacity;
 #define	MAX_MOD_KNOWN	4096 /*johnfitz -- was 512 */
 static qmodel_t	mod_known[MAX_MOD_KNOWN];
 static int		mod_numknown;
+// QVR BEGIN: Mod_FindName's name cache; the known models for vr_limits and vr_modelwatch
 #define MOD_NAME_CACHE 4096 // QVR: Mod_FindName's slots by their names' hashes (a power of two)
 static int		mod_namecache[MOD_NAME_CACHE]; // (slot + 1; 0 none)
 int Mod_KnownCount (void) { return mod_numknown; } // QVR (vr_limits)
 qmodel_t *Mod_KnownModel (int i) { return i >= 0 && i < mod_numknown ? &mod_known[i] : NULL; } // QVR (vr_modelwatch.cpp)
 int Mod_KnownMax (void) { return MAX_MOD_KNOWN; }
+// QVR END
 
 texture_t	*r_notexture_mip; //johnfitz -- moved here from r_main.c
 texture_t	*r_notexture_mip2; //johnfitz -- used for non-lightmapped surfs with a missing texture
@@ -130,38 +134,7 @@ static void R_ENHANCEDMODELS_f (cvar_t *cvar)
 			R_TranslateNewPlayerSkin (i);
 }
 
-/*
-===============
-QVR: mod_surfhash: a checksum of the world model's faces as loaded (each one's extents, texture mins, bounds, flags):
-the same with the job pool's load (vr_jobs_parallel 1) and without (0), the faces' part of Mod_LoadFaces.
-===============
-*/
-static void Mod_SurfHash_f (void)
-{
-	qmodel_t	*m = cl.worldmodel;
-	unsigned	h = 2166136261u;
-	int			i;
-	size_t		k;
-
-	if (!m)
-	{
-		Con_Printf ("mod_surfhash: no map\n");
-		return;
-	}
-	for (i = 0; i < m->numsurfaces; i++)
-	{
-		const msurface_t *s = &m->surfaces[i];
-		const unsigned char *parts[4] = {(const unsigned char *)s->extents, (const unsigned char *)s->texturemins,
-			(const unsigned char *)s->mins, (const unsigned char *)s->maxs};
-		const size_t sizes[4] = {sizeof (s->extents), sizeof (s->texturemins), sizeof (s->mins), sizeof (s->maxs)};
-		int p;
-		for (p = 0; p < 4; p++)
-			for (k = 0; k < sizes[p]; k++)
-				h = (h ^ parts[p][k]) * 16777619u;
-		h = (h ^ (unsigned)s->flags) * 16777619u;
-	}
-	Con_Printf ("mod_surfhash: %s, %d faces: %08x\n", m->name, m->numsurfaces, h);
-}
+#include "vr/iw/gl_model_surfhash.c" // QVR: mod_surfhash, the world's faces' checksum (vr_jobs_parallel's check) (moved out as it was)
 
 /*
 ===============
@@ -254,14 +227,14 @@ static byte *Mod_DecompressVis (byte *in, qmodel_t *model)
 	int		c;
 	byte	*out;
 	byte	*outend;
-	const byte *inend;
+	const byte *inend; // QVR: the vis data's end: no read past it
 	int		row;
 
 	row = (model->numleafs+7)>>3;
 	if (mod_decompressed == NULL || row > mod_decompressed_capacity)
 	{
 		mod_decompressed_capacity = (row + VIS_ALIGN_MASK) & ~VIS_ALIGN_MASK;
-		mod_decompressed = (byte *) VR_HeapRealloc (mod_decompressed, mod_decompressed_capacity);
+		mod_decompressed = (byte *) VR_HeapRealloc (mod_decompressed, mod_decompressed_capacity); // QVR: the engine's counted heap (vr/vr_alloccount.h)
 		if (!mod_decompressed)
 			Sys_Error ("Mod_DecompressVis: realloc() failed on %d bytes", mod_decompressed_capacity);
 	}
@@ -283,12 +256,14 @@ static byte *Mod_DecompressVis (byte *in, qmodel_t *model)
 	inend = model->visdata && in >= model->visdata ? model->visdata + model->visdatasize : NULL;
 	do
 	{
+		// QVR BEGIN: no read past the vis data: the rest of the row zeros
 		if (inend && (in >= inend || (!*in && in + 1 >= inend)))
 		{
 			while (out < outend)
 				*out++ = 0;
 			break;
 		}
+		// QVR END
 		if (*in)
 		{
 			*out++ = *in++;
@@ -333,7 +308,7 @@ byte *Mod_NoVisPVS (qmodel_t *model)
 	if (mod_novis == NULL || pvsbytes > mod_novis_capacity)
 	{
 		mod_novis_capacity = pvsbytes;
-		mod_novis = (byte *) VR_HeapRealloc (mod_novis, mod_novis_capacity);
+		mod_novis = (byte *) VR_HeapRealloc (mod_novis, mod_novis_capacity); // QVR: the engine's counted heap
 		if (!mod_novis)
 			Sys_Error ("Mod_NoVisPVS: realloc() failed on %d bytes", mod_novis_capacity);
 		
@@ -342,44 +317,7 @@ byte *Mod_NoVisPVS (qmodel_t *model)
 	return mod_novis;
 }
 
-/*
-===================
-Mod_ReloadAliasModel -- QVR: an alias model read again from its files (vr_hand_reload: the hand edited in Blender)
-===================
-*/
-void Mod_ReloadAliasModel (qmodel_t *mod)
-{
-	if (mod->type != mod_alias)
-		return;
-	GLMesh_DeleteVertexBuffer (mod);
-	TexMgr_FreeTexturesForOwner (mod);
-	if (Cache_Check (&mod->cache))
-		Cache_Free (&mod->cache, true);
-	mod->needload = true;
-	Mod_LoadModel (mod, false);
-}
-
-/*
-===================
-Mod_ReloadAliasModels -- QVR: vr_model_reload: every loaded alias model whose name `match` accepts, read again; the
-number read
-===================
-*/
-int Mod_ReloadAliasModels (qboolean (*match) (const char *name, void *ctx), void *ctx)
-{
-	int		i, n = 0;
-	qmodel_t	*mod;
-
-	for (i=0 , mod=mod_known ; i<mod_numknown ; i++, mod++)
-	{
-		if (mod->type == mod_alias && !mod->needload && match (mod->name, ctx))
-		{
-			Mod_ReloadAliasModel (mod);
-			n++;
-		}
-	}
-	return n;
-}
+#include "vr/iw/gl_model_reload.c" // QVR: Mod_ReloadAliasModel, an alias model read again (vr_hand_reload) (moved out as it was)
 
 /*
 ===================
@@ -403,7 +341,7 @@ void Mod_ClearAll (void)
 
 void Mod_ResetAll (void)
 {
-	int		i, kept = 0;
+	int		i, kept = 0; // QVR: a campaign switch's kept models (vr_modelkeep.cpp)
 	qmodel_t	*mod;
 
 	//ericw -- free alias model VBOs
@@ -411,6 +349,7 @@ void Mod_ResetAll (void)
 
 	for (i=0 , mod=mod_known ; i<mod_numknown ; i++, mod++)
 	{
+		// QVR BEGIN: a campaign switch keeps it; each alias model's buffers freed
 		if (VR_ModelKept (mod)) // QVR: a campaign switch keeps it, in its slot (vr_modelkeep.cpp)
 		{
 			kept = i + 1;
@@ -418,6 +357,7 @@ void Mod_ResetAll (void)
 		}
 		if (mod->type == mod_alias) // QVR: its buffers (GLMesh_DeleteVertexBuffers frees only the last map's)
 			GLMesh_DeleteVertexBuffer (mod);
+		// QVR END
 		if (!mod->needload) //otherwise Mod_ClearAll() did it already
 			TexMgr_FreeTexturesForOwner (mod);
 		VR_ModelSourcesForget (mod); // QVR
@@ -444,7 +384,7 @@ static qmodel_t *Mod_FindName (const char *name)
 //
 // search the currently loaded models
 //
-	// QVR: the slot last found for a name hashed to this entry, checked by its name (archive/ROUND24.md, "Tracy session 11-07": the game asks for
+	// QVR BEGIN: the slot last found for a name hashed to this entry, checked by its name (archive/ROUND24.md, "Tracy session 11-07": the game asks for
 	// models by name every frame; this walk strcmp'ed each of hundreds of slots, kilobytes apart). Not there (or no longer:
 	// a slot emptied or reused), the walk as before, its answer noted.
 	unsigned int h = 2166136261u; // FNV-1a
@@ -455,17 +395,18 @@ static qmodel_t *Mod_FindName (const char *name)
 	i = mod_namecache[h] - 1;
 	if (i >= 0 && i < mod_numknown && !strcmp (mod_known[i].name, name))
 		return &mod_known[i];
+	// QVR END
 
 	for (i=0 , mod=mod_known ; i<mod_numknown ; i++, mod++)
 	{
 		if (!strcmp (mod->name, name) )
 			break;
 	}
-	mod_namecache[h] = i + 1; // (a new one's slot below, as well)
+	mod_namecache[h] = i + 1; // (a new one's slot below, as well) // QVR: Mod_FindName's name cache
 
 	if (i == mod_numknown)
 	{
-		// QVR: a slot emptied by a campaign switch that kept the models around it (Mod_ResetAll), else a new one
+		// QVR BEGIN: a slot emptied by a campaign switch that kept the models around it (Mod_ResetAll), else a new one
 		for (i = 0, mod = mod_known; i < mod_numknown; i++, mod++)
 		{
 			if (!mod->name[0])
@@ -479,6 +420,7 @@ static qmodel_t *Mod_FindName (const char *name)
 		}
 		q_strlcpy (mod->name, name, MAX_QPATH);
 		mod->needload = true;
+		// QVR END
 	}
 
 	return mod;
@@ -510,6 +452,7 @@ Mod_LoadModel
 Loads a model into the cache
 ==================
 */
+// QVR BEGIN: the perf recorder's model loads: Mod_LoadModel wraps Mod_LoadModelRun (was Mod_LoadModel), Tracy
 static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash);
 static qmodel_t *Mod_LoadModel (qmodel_t *mod, qboolean crash) // QVR: the perf recorder's model loads (the rest below)
 {
@@ -527,6 +470,7 @@ static qmodel_t *Mod_LoadModel (qmodel_t *mod, qboolean crash) // QVR: the perf 
 static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 {
 	VR_TRACY_SCOPE("Model preparation");
+// QVR END
 	byte	*buf;
 	int		mod_type;
 	qboolean	derived, recorded; // QVR
@@ -554,6 +498,7 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 //
 // load the file
 //
+	// QVR BEGIN: load timing, the load panel, Tracy, derived and relit model files
 	t0 = Sys_DoubleTime (); // QVR: a load while a map is in play counted (VR_NoteModelLoad: vr_cache_info)
 	VR_LoadPump (); // QVR: a map load's panel kept drawn through its model loads (flatloadbar; cheap when not due)
 	VR_TracyBegin ("model metadata and file", 0); // QVR: (profiling builds)
@@ -576,6 +521,7 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 	if (!buf)
 		buf = COM_LoadMallocFile (VR_ModelFile (mod->name), &mod->path_id); // QVR: relit maps
 	VR_TracyEnd (); // QVR
+	// QVR END
 	if (!buf)
 	{
 		if (crash)
@@ -598,11 +544,12 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 	mod->needload = false;
 
 	mod_type = (buf[0] | (buf[1] << 8) | (buf[2] << 16) | (buf[3] << 24));
-	// QVR: an alias model's load records the files it looks for, its own first (the lookup just made): a campaign switch
+	// QVR BEGIN: an alias model's load records the files it looks for, its own first (the lookup just made): a campaign switch
 	// keeps it if each is the same file again (vr_modelkeep.cpp)
 	recorded = !derived && mod_type == IDPOLYHEADER;
 	if (recorded)
 		VR_ModelSourcesBegin (mod, VR_ModelFile (mod->name));
+	// QVR END
 	switch (mod_type)
 	{
 	case IDPOLYHEADER:
@@ -642,10 +589,12 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 		VR_TracyEnd (); // QVR
 		break;
 	}
+	// QVR BEGIN: its data kept on the hunk; the model's sources recorded (vr_modelkeep.cpp)
 	if (mod->type != mod_alias) // QVR: its data on the hunk: kept there, if loaded inside a temporary allocation (zone.c)
 		Hunk_KeepLoaded ();
 	if (recorded)
 		VR_ModelSourcesEnd (mod); // QVR
+	// QVR END
 
 	VR_HeapFree (buf);
 	VR_NoteModelLoad (mod->name, Sys_DoubleTime () - t0); // QVR
@@ -746,9 +695,10 @@ static textype_t Mod_TextureTypeFromName (const char *texname)
 Mod_LoadTextures
 =================
 */
-// QVR: a step of a brush model's load in its own Tracy zone (profiling builds; archive/ROUND24.md "Faster map loads": the
+// QVR BEGIN: a step of a brush model's load in its own Tracy zone (profiling builds; archive/ROUND24.md "Faster map loads": the
 // world model's 265-358 ms that had none)
 #define MOD_STEP(what, statement) do { VR_TRACY_SCOPE (what); statement; } while (0)
+// QVR END
 
 static void Mod_LoadTextures (lump_t *l)
 {
@@ -786,7 +736,7 @@ static void Mod_LoadTextures (lump_t *l)
 	loadmodel->numtextures = nummiptex + 2; //johnfitz -- need 2 dummy texture chains for missing textures
 	loadmodel->textures = (texture_t **) Hunk_AllocName (loadmodel->numtextures * sizeof(*loadmodel->textures) , loadname);
 
-	if (!isDedicated && nummiptex > 0) // QVR: the replacement images decoded ahead on worker threads (vr/vr_imgprefetch.cpp)
+	if (!isDedicated && nummiptex > 0) // QVR BEGIN: the replacement images decoded ahead on worker threads (vr/vr_imgprefetch.cpp)
 	{
 		char (*names)[17] = (char (*)[17]) VR_HeapMalloc (nummiptex * sizeof (*names));
 		const char **namelist = (const char **) VR_HeapMalloc (nummiptex * sizeof (*namelist));
@@ -816,6 +766,7 @@ static void Mod_LoadTextures (lump_t *l)
 		VR_HeapFree (namelist);
 		VR_HeapFree (names);
 	}
+	// QVR END
 
 	for (i=0 ; i<nummiptex ; i++)
 	{
@@ -841,7 +792,7 @@ static void Mod_LoadTextures (lump_t *l)
 		}
 
 		pixels = mt->width*mt->height; // only copy the first mip, the rest are auto-generated
-		tx = (texture_t *) Hunk_AllocName (sizeof(texture_t) +pixels, loadname );
+		tx = (texture_t *) Hunk_AllocName (sizeof(texture_t) +pixels, loadname ); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 		// only clear the texture struct, not the pixel buffer following it
 		memset (tx, 0, sizeof (*tx));
 		loadmodel->textures[i] = tx;
@@ -968,7 +919,7 @@ static void Mod_LoadTextures (lump_t *l)
 					int extmaps; MOD_STEP ("texture: external pack's maps found", extmaps = VR_ExtMapsPrepare (loadmodel, tx->name, (byte *)(tx+1), SRC_INDEXED, tx->width, tx->height)); // QVR: before the normal map (vr_pbr asks whether the pack's is complete)
 					q_snprintf (texturename, sizeof(texturename), "%s:%s", loadmodel->name, tx->name);
 					offset = (src_offset_t)(mt+1) - (src_offset_t)mod_base;
-					if (fullbrights)
+					if (fullbrights) // QVR: was Mod_CheckFullbrights ((byte *)(tx+1), pixels): computed above, kept for the external maps
 					{
 						if (tx->type != TEXTYPE_CUTOUT)
 						{
@@ -989,7 +940,7 @@ static void Mod_LoadTextures (lump_t *l)
 						tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
 							SRC_INDEXED, (byte *)(tx+1), loadmodel->name, offset, TEXPREF_MIPMAP | extraflags);
 					}
-					// QVR: a made map's heights only if drawn smooth (the shifts would bend its texels), but for the
+					// QVR BEGIN: a made map's heights only if drawn smooth (the shifts would bend its texels), but for the
 					// ammo and health boxes (the expansions' have no replacement textures), whose depth is a texel or
 					// two; authored and companion maps keep theirs. Authored _norm/_bump files beside the texture's
 					// name only with content companions on (vr_pbr; off: the made map alone, no lookups, as before)
@@ -1000,6 +951,7 @@ static void Mod_LoadTextures (lump_t *l)
 						TexMgr_IndexedSmooth () || VR_ModelHasTrait (loadmodel, VR_MODEL_TRAIT_AmmoBoxInsensitive) ? NORMALMAP_HEIGHTS : 0));
 					if (extmaps) // QVR: an external pack's maps (vr/vr_extmaps.cpp)
 						MOD_STEP ("texture: external pack's maps attached", VR_ExtMapsAttach (tx, loadmodel, fullbrights));
+					// QVR END
 				}
 				Hunk_FreeToLowMark (mark);
 			}
@@ -1179,7 +1131,7 @@ static void Mod_LoadLighting (lump_t *l)
 		// RGB lightmap samples are packed in 16bits.
 		// RRRRR GGGGG BBBBBB
 
-		loadmodel->lightdata = (byte *) Hunk_AllocName ( (l->filelen / 2)*3, litfilename);
+		loadmodel->lightdata = (byte *) Hunk_AllocName ( (l->filelen / 2)*3, litfilename); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 		in = mod_base + l->fileofs;
 		out = loadmodel->lightdata;
 
@@ -1195,7 +1147,7 @@ static void Mod_LoadLighting (lump_t *l)
 		return;
 	}
 
-	loadmodel->lightdata = (byte *) Hunk_AllocName ( l->filelen*3, litfilename);
+	loadmodel->lightdata = (byte *) Hunk_AllocName ( l->filelen*3, litfilename); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 	in = loadmodel->lightdata + l->filelen*2; // place the file at the end, so it will not be overwritten until the very last write
 	out = loadmodel->lightdata;
 	memcpy (in, mod_base + l->fileofs, l->filelen);
@@ -1220,47 +1172,23 @@ static void Mod_LoadVisibility (lump_t *l)
 	if (!l->filelen)
 	{
 		loadmodel->visdata = NULL;
-		loadmodel->visdatasize = 0;
+		loadmodel->visdatasize = 0; // QVR: the vis data's size (Mod_DecompressVis reads no further)
 		return;
 	}
-	loadmodel->visdata = (byte *) Hunk_AllocName ( l->filelen, loadname);
-	loadmodel->visdatasize = l->filelen;
+	loadmodel->visdata = (byte *) Hunk_AllocName ( l->filelen, loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
+	loadmodel->visdatasize = l->filelen; // QVR: the vis data's size (Mod_DecompressVis reads no further)
 	memcpy (loadmodel->visdata, mod_base + l->fileofs, l->filelen);
 }
 
 
-/*
-=================
-Mod_EntsHighestSubmodel
-
-Quake VR addition: the highest brush submodel ("model" "*N") the entity text uses, or -1 for none.
-=================
-*/
-static int Mod_EntsHighestSubmodel (const char *data)
-{
-	char	key[64];
-	int		highest = -1;
-
-	while ((data = COM_Parse (data)) != NULL)
-	{
-		if (com_token[0] == '{' || com_token[0] == '}')
-			continue;
-		q_strlcpy (key, com_token, sizeof (key));
-		data = COM_Parse (data);
-		if (!data)
-			break;
-		if (!strcmp (key, "model") && com_token[0] == '*')
-			highest = q_max (highest, atoi (com_token + 1));
-	}
-	return highest;
-}
+#include "vr/iw/gl_model_entsubmodels.c" // QVR: Mod_EntsHighestSubmodel, a stale .ent's brush models checked (moved out as it was)
 
 /*
 =================
 Mod_LoadEntities
 =================
 */
-static void Mod_LoadEntities (lump_t *l, const lump_t *models)
+static void Mod_LoadEntities (lump_t *l, const lump_t *models) // QVR: was (lump_t *l): the models lump, a stale .ent checked (Mod_EntsHighestSubmodel)
 {
 	char	basemapname[MAX_QPATH];
 	char	entfilename[MAX_QPATH];
@@ -1290,6 +1218,7 @@ static void Mod_LoadEntities (lump_t *l, const lump_t *models)
 		Con_DPrintf2("trying to load %s\n", entfilename);
 		ents = (char *) COM_LoadHunkFile (entfilename, &path_id);
 
+		// QVR BEGIN: a stale <map>.ent naming brush models the map lacks is ignored, with a warning
 		// Quake VR addition: a plain <map>.ent applies to any .bsp of that name, so one left over from an older
 		// version of the map (an old install copied over, a zip) can name brush models the map no longer has
 		// ("Mod_LoadModel: *28 not found" when the server precaches them). Such a file is ignored, with a warning,
@@ -1306,6 +1235,7 @@ static void Mod_LoadEntities (lump_t *l, const lump_t *models)
 				goto _load_embedded;
 			}
 		}
+		// QVR END
 	}
 
 	if (ents)
@@ -1334,7 +1264,7 @@ _load_embedded:
 	// Note: some BSPs don't contain a NUL terminator, e.g.
 	// https://www.quakeone.com/qrack/maps/Mcmdm04.bsp
 	// https://www.quakeone.com/qrack/maps/Jvoxdm3.bsp
-	loadmodel->entities = (char *) Hunk_AllocName (l->filelen + 1, loadname);
+	loadmodel->entities = (char *) Hunk_AllocName (l->filelen + 1, loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 	memcpy (loadmodel->entities, mod_base + l->fileofs, l->filelen);
 	loadmodel->entities[l->filelen] = '\0';
 }
@@ -1355,7 +1285,7 @@ static void Mod_LoadVertexes (lump_t *l)
 	if (l->filelen % sizeof(*in))
 		Sys_Error ("MOD_LoadBmodel: funny lump size in %s",loadmodel->name);
 	count = l->filelen / sizeof(*in);
-	out = (mvertex_t *) Hunk_AllocName ( count*sizeof(*out), loadname);
+	out = (mvertex_t *) Hunk_AllocName ( count*sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 	loadmodel->vertexes = out;
 	loadmodel->numvertexes = count;
@@ -1386,7 +1316,7 @@ static void Mod_LoadEdges (lump_t *l, int bsp2)
 			Sys_Error ("MOD_LoadBmodel: funny lump size in %s",loadmodel->name);
 
 		count = l->filelen / sizeof(*in);
-		out = (medge_t *) Hunk_AllocName ( (count + 1) * sizeof(*out), loadname);
+		out = (medge_t *) Hunk_AllocName ( (count + 1) * sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 		loadmodel->edges = out;
 		loadmodel->numedges = count;
@@ -1405,7 +1335,7 @@ static void Mod_LoadEdges (lump_t *l, int bsp2)
 			Sys_Error ("MOD_LoadBmodel: funny lump size in %s",loadmodel->name);
 
 		count = l->filelen / sizeof(*in);
-		out = (medge_t *) Hunk_AllocName ( (count + 1) * sizeof(*out), loadname);
+		out = (medge_t *) Hunk_AllocName ( (count + 1) * sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 		loadmodel->edges = out;
 		loadmodel->numedges = count;
@@ -1434,7 +1364,7 @@ static void Mod_LoadTexinfo (lump_t *l)
 	if (l->filelen % sizeof(*in))
 		Sys_Error ("MOD_LoadBmodel: funny lump size in %s",loadmodel->name);
 	count = l->filelen / sizeof(*in);
-	out = (mtexinfo_t *) Hunk_AllocName ( count*sizeof(*out), loadname);
+	out = (mtexinfo_t *) Hunk_AllocName ( count*sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 	loadmodel->texinfo = out;
 	loadmodel->numtexinfo = count;
@@ -1594,7 +1524,7 @@ void Mod_CalcSurfaceBounds (msurface_t *s)
 	}
 }
 
-// QVR: Mod_LoadFaces's chunk of faces on the job pool
+// QVR BEGIN: Mod_LoadFaces's chunk of faces on the job pool
 static void Mod_FaceExtentsChunk (int begin, int end, void *ctx)
 {
 	msurface_t *surfs = (msurface_t *)ctx;
@@ -1606,6 +1536,7 @@ static void Mod_FaceExtentsChunk (int begin, int end, void *ctx)
 		Mod_CalcSurfaceBounds (&surfs[i]);
 	}
 }
+// QVR END
 
 /*
 =================
@@ -1742,13 +1673,14 @@ static void Mod_LoadFaces (lump_t *l, qboolean bsp2)
 		//johnfitz
 	}
 
-	// QVR: each face's extents and bounds on the job pool (after vkQuake 64ce1738): each reads the edges and vertexes
+	// QVR BEGIN: each face's extents and bounds on the job pool (after vkQuake 64ce1738): each reads the edges and vertexes
 	// loaded before and writes only its own face; then the extents checked here, on the main thread
 	VR_TIMED ("map faces' extents", VR_ParallelFor (VR_PF_SURFACES, count, 2048, Mod_FaceExtentsChunk, loadmodel->surfaces));
 	for (surfnum = 0, out = loadmodel->surfaces; surfnum < count; surfnum++, out++)
 		for (i = 0; i < 2; i++)
 			if (!(out->texinfo->flags & TEX_SPECIAL) && out->extents[i] > 2000) //johnfitz -- was 512 in glquake, 256 in winquake
 				Sys_Error ("Bad surface extents");
+	// QVR END
 }
 
 
@@ -2209,7 +2141,7 @@ static void Mod_FindUsedTextures (qmodel_t *mod)
 	int			ofs[TEXTYPE_COUNT];
 	uint32_t	*inuse;
 
-	inuse = (uint32_t *) VR_HeapCalloc (BITARRAY_DWORDS (mod->numtextures), sizeof (uint32_t));
+	inuse = (uint32_t *) VR_HeapCalloc (BITARRAY_DWORDS (mod->numtextures), sizeof (uint32_t)); // QVR: the engine's counted heap
 	if (!inuse)
 		Sys_Error ("Mod_FindUsedTextures: out of memory (%d bits)", mod->numtextures);
 
@@ -2243,7 +2175,7 @@ static void Mod_FindUsedTextures (qmodel_t *mod)
 			mod->usedtextures[ofs[t->type]++] = i;
 	}
 
-	VR_HeapFree (inuse);
+	VR_HeapFree (inuse); // QVR: the engine's counted heap
 
 	//Con_Printf("%s: %d/%d textures\n", mod->name, count, mod->numtextures);
 }
@@ -2280,7 +2212,7 @@ static void Mod_LoadClipnodes (lump_t *l, qboolean bsp2)
 
 		count = l->filelen / sizeof(*ins);
 	}
-	out = (mclipnode_t *) Hunk_AllocName ( count*sizeof(*out), loadname);
+	out = (mclipnode_t *) Hunk_AllocName ( count*sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 	//johnfitz -- warn about exceeding old limits
 	if (count > 32767 && !bsp2)
@@ -2372,7 +2304,7 @@ static void Mod_MakeHull0 (void)
 
 	in = loadmodel->nodes;
 	count = loadmodel->numnodes;
-	out = (mclipnode_t *) Hunk_AllocName ( count*sizeof(*out), loadname);
+	out = (mclipnode_t *) Hunk_AllocName ( count*sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 	hull->clipnodes = out;
 	hull->firstclipnode = 0;
@@ -2410,7 +2342,7 @@ static void Mod_LoadMarksurfaces (lump_t *l, int bsp2)
 			Host_Error ("Mod_LoadMarksurfaces: funny lump size in %s",loadmodel->name);
 
 		count = l->filelen / sizeof(*in);
-		out = (int*)Hunk_AllocName ( count*sizeof(*out), loadname);
+		out = (int*)Hunk_AllocName ( count*sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 		loadmodel->marksurfaces = out;
 		loadmodel->nummarksurfaces = count;
@@ -2431,7 +2363,7 @@ static void Mod_LoadMarksurfaces (lump_t *l, int bsp2)
 			Host_Error ("Mod_LoadMarksurfaces: funny lump size in %s",loadmodel->name);
 
 		count = l->filelen / sizeof(*in);
-		out = (int*)Hunk_AllocName ( count*sizeof(*out), loadname);
+		out = (int*)Hunk_AllocName ( count*sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 		loadmodel->marksurfaces = out;
 		loadmodel->nummarksurfaces = count;
@@ -2465,7 +2397,7 @@ static void Mod_LoadSurfedges (lump_t *l)
 	if (l->filelen % sizeof(*in))
 		Sys_Error ("MOD_LoadBmodel: funny lump size in %s",loadmodel->name);
 	count = l->filelen / sizeof(*in);
-	out = (int *) Hunk_AllocName ( count*sizeof(*out), loadname);
+	out = (int *) Hunk_AllocName ( count*sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 	loadmodel->surfedges = out;
 	loadmodel->numsurfedges = count;
@@ -2492,7 +2424,7 @@ static void Mod_LoadPlanes (lump_t *l)
 	if (l->filelen % sizeof(*in))
 		Sys_Error ("MOD_LoadBmodel: funny lump size in %s",loadmodel->name);
 	count = l->filelen / sizeof(*in);
-	out = (mplane_t *) Hunk_AllocName ( count*sizeof(*out), loadname);
+	out = (mplane_t *) Hunk_AllocName ( count*sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 	loadmodel->planes = out;
 	loadmodel->numplanes = count;
@@ -2547,7 +2479,7 @@ static void Mod_LoadSubmodels (lump_t *l)
 	if (l->filelen % sizeof(*in))
 		Sys_Error ("MOD_LoadBmodel: funny lump size in %s",loadmodel->name);
 	count = l->filelen / sizeof(*in);
-	out = (dmodel_t *) Hunk_AllocName ( count*sizeof(*out), loadname);
+	out = (dmodel_t *) Hunk_AllocName ( count*sizeof(*out), loadname); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 
 	loadmodel->submodels = out;
 	loadmodel->numsubmodels = count;
@@ -2704,13 +2636,13 @@ static byte *Mod_LoadVisibilityExternal(FILE* f)
 	if (filelen <= 0) return NULL;
 	Con_DPrintf("...%d bytes visibility data\n", filelen);
 	mark = Hunk_LowMark ();
-	visdata = (byte *) Hunk_AllocName (filelen, "EXT_VIS");
+	visdata = (byte *) Hunk_AllocName (filelen, "EXT_VIS"); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 	if (!fread(visdata, filelen, 1, f))
 	{
 		Hunk_FreeToLowMark (mark);
 		return NULL;
 	}
-	loadmodel->visdatasize = filelen;
+	loadmodel->visdatasize = filelen; // QVR: the vis data's size (Mod_DecompressVis reads no further)
 	return visdata;
 }
 
@@ -2729,7 +2661,7 @@ static void Mod_LoadLeafsExternal(FILE* f)
 	if (filelen <= 0) return;
 	Con_DPrintf("...%d bytes leaf data\n", filelen);
 	mark = Hunk_LowMark ();
-	in = Hunk_AllocName (filelen, "EXT_LEAF");
+	in = Hunk_AllocName (filelen, "EXT_LEAF"); // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 	if (!fread(in, filelen, 1, f))
 	{
 		Hunk_FreeToLowMark (mark);
@@ -2784,6 +2716,7 @@ static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer)
 
 // load into heap
 
+	// QVR BEGIN: each load step in its own Tracy zone (MOD_STEP); the item boxes' texture clamps
 	MOD_STEP ("vertexes, edges, surfedges", Mod_LoadVertexes (&header->lumps[LUMP_VERTEXES]); Mod_LoadEdges (&header->lumps[LUMP_EDGES], bsp2); Mod_LoadSurfedges (&header->lumps[LUMP_SURFEDGES]));
 	MOD_STEP ("textures", Mod_LoadTextures (&header->lumps[LUMP_TEXTURES]));
 	MOD_STEP ("lighting", Mod_LoadLighting (&header->lumps[LUMP_LIGHTING]));
@@ -2791,6 +2724,7 @@ static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer)
 	MOD_STEP ("faces", Mod_LoadFaces (&header->lumps[LUMP_FACES], bsp2));
 	MOD_STEP ("item clamp", VR_ItemTextureClamp (loadmodel)); // QVR: parallax on item boxes
 	MOD_STEP ("marksurfaces", Mod_LoadMarksurfaces (&header->lumps[LUMP_MARKSURFACES], bsp2));
+	// QVR END
 
 	if (mod->bspversion == BSPVERSION && external_vis.value && sv.modelname[0] && !q_strcasecmp(loadname, sv.name))
 	{
@@ -2815,15 +2749,17 @@ static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer)
 		}
 	}
 
-	MOD_STEP ("visibility, leafs", Mod_LoadVisibility (&header->lumps[LUMP_VISIBILITY]); Mod_LoadLeafs (&header->lumps[LUMP_LEAFS], bsp2));
+	MOD_STEP ("visibility, leafs", Mod_LoadVisibility (&header->lumps[LUMP_VISIBILITY]); Mod_LoadLeafs (&header->lumps[LUMP_LEAFS], bsp2)); // QVR: a Tracy zone per step (MOD_STEP)
 visdone:
+	// QVR BEGIN: Tracy zones (MOD_STEP); Mod_LoadEntities gets the models lump
 	MOD_STEP ("nodes, clipnodes", Mod_LoadNodes (&header->lumps[LUMP_NODES], bsp2); Mod_LoadClipnodes (&header->lumps[LUMP_CLIPNODES], bsp2));
 	MOD_STEP ("entities", Mod_LoadEntities (&header->lumps[LUMP_ENTITIES], &header->lumps[LUMP_MODELS]));
 	MOD_STEP ("submodels, hull 0", Mod_LoadSubmodels (&header->lumps[LUMP_MODELS]); Mod_MakeHull0 ());
+	// QVR END
 
 	mod->numframes = 2;		// regular and alternate animation
 
-	MOD_STEP ("water vis", Mod_CheckWaterVis ());
+	MOD_STEP ("water vis", Mod_CheckWaterVis ()); // QVR: a Tracy zone (MOD_STEP)
 
 //
 // set up the submodels (FIXME: this is confusing)
@@ -2833,7 +2769,7 @@ visdone:
 	else
 		mod->nummodelsurfaces = mod->numsurfaces;
 	mod->sortkey = (CRC_Block (mod->name, strlen(mod->name)) & MODSORT_MODELMASK) << MODSORT_FRAMEBITS;
-	MOD_STEP ("used textures", Mod_FindUsedTextures (mod));
+	MOD_STEP ("used textures", Mod_FindUsedTextures (mod)); // QVR: a Tracy zone (MOD_STEP)
 
 	// johnfitz -- okay, so that i stop getting confused every time i look at this loop, here's how it works:
 	// we're looping through the submodels starting at 0.  Submodel 0 is the main model, so we don't have to
@@ -3556,15 +3492,18 @@ void Mod_SetExtraFlags (qmodel_t *mod)
 	if (nameInList(r_noshadow_list.string, mod->name))
 		mod->flags |= MOD_NOSHADOW;
 
-	// QVR: a taken torch's flame (vr_walltorch.cpp) as id's torch's is (r_nolerp_list, r_noshadow_list)
+	// QVR BEGIN: a taken torch's flame (vr_walltorch.cpp) as id's torch's is (r_nolerp_list, r_noshadow_list)
 	if (VR_ModelIdentity (mod) == VR_MODEL_ID_VrtorchFire)
 		mod->flags |= MOD_NOLERP | MOD_NOSHADOW;
 
+	// QVR END
 	// fullbright hack (TODO: make this a cvar list)
+	// QVR BEGIN: the flames by identity (VR_ModelIdentity), a taken torch's too
 	if (VR_ModelIdentity (mod) == VR_MODEL_ID_Flame2 ||
 		VR_ModelIdentity (mod) == VR_MODEL_ID_Flame ||
 		VR_ModelIdentity (mod) == VR_MODEL_ID_VrtorchFire || // QVR: a taken torch's flame (vr_walltorch.cpp)
 		VR_ModelIdentity (mod) == VR_MODEL_ID_Boss)
+	// QVR END
 	{
 		mod->flags |= MOD_FBRIGHTHACK;
 	}
@@ -3584,7 +3523,7 @@ qboolean loadMd5Replacement(qmodel_t* mod, char	*path)
 		char* md5buffer = (char*)COM_LoadMallocFile (path, NULL);
 		if (md5buffer)
 		{
-			double t0 = Sys_DoubleTime (); // QVR: load timing (vr_startup_times)
+			double t0 = Sys_DoubleTime (); // QVR BEGIN: load timing (vr_startup_times)
 			qboolean result = VR_ModelReplacementOk (mod->name, md5buffer); // QVR: the jointed hand's file checked first
 			char* extended = result ? VR_ModelReplacementExtend (mod->name, md5buffer) : NULL; // QVR: the gloves' shells added
 			char* withhead = result ? VR_RangerHeadExtend (mod->name, extended ? extended : md5buffer) : NULL; // QVR: the detailed head's mesh added
@@ -3597,6 +3536,7 @@ qboolean loadMd5Replacement(qmodel_t* mod, char	*path)
 			VR_TimeAdd ("    md5: the VR check", t1 - t0);
 			VR_TimeAdd ("    md5: loaded", Sys_DoubleTime () - t1);
 			VR_HeapFree (md5buffer);
+			// QVR END
 			return result;
 		}
 	}
@@ -3616,7 +3556,7 @@ qboolean loadMd3Replacement (qmodel_t* mod, char *path)
 		if (md3buffer)
 		{
 			Mod_LoadMD3Model (mod, md3buffer);
-			VR_HeapFree (md3buffer);
+			VR_HeapFree (md3buffer); // QVR: the engine's counted heap
 			return true; 
 		}
 	}
@@ -3673,7 +3613,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 	int					size;
 	daliasframetype_t	*pframetype;
 	daliasskintype_t	*pskintype;
-	int					start;
+	int					start; // QVR: was start, end, total (Hunk_MoveToCache: no copy)
 
 	start = Hunk_LowMark ();
 
@@ -3719,12 +3659,14 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 				break;
 			}
 
+			// QVR BEGIN: Tracy, load timing; a replaced model's sort key
 			VR_TracyBegin (loaders[iter].load_func == (ModelLoadFunc)loadMd3Replacement ? "alias replacement md3" : "alias replacement md5", 0); // QVR
 			loaded = loaders[iter].load_func (mod, path);
 			VR_TracyEnd (); // QVR
 			if (loaded) {
 				VR_TimeAdd ("  their replacements (md5, md3) looked for and loaded", Sys_DoubleTime () - t0); // QVR
 				Mod_AliasSortKey (mod); // QVR: a replaced model's key too (else 0: drawn interleaved, a batch each)
+			// QVR END
 				return;
 			}
 		}
@@ -3787,7 +3729,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 // load the skins
 //
 	pskintype = (daliasskintype_t *)&pinmodel[1];
-	{ // QVR: the skin's texels the triangles touch only at an edge, filled as the skins upload (vr/vr_skinedge.cpp)
+	{ // QVR BEGIN: the skin's texels the triangles touch only at an edge, filled as the skins upload (vr/vr_skinedge.cpp)
 		const byte *p = (const byte *) pskintype;
 		int		mark = Hunk_LowMark (), *st, *tr, sz = pheader->skinwidth * pheader->skinheight;
 		for (i = 0; i < pheader->numskins; i++)
@@ -3816,6 +3758,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 		VR_TRACY_SCOPE("alias skins");
 		VR_TIMED ("  their skins (textures, normal maps)", pskintype = (daliasskintype_t *) Mod_LoadAllSkins (pheader->numskins, pskintype)); // QVR: load timing
 	}
+	// QVR END
 
 //
 // endian-swap base s and t vertices in place
@@ -3846,10 +3789,12 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 					LittleLong (pintriangles[i].vertindex[j]);
 		}
 	}
+	// QVR BEGIN: the skins' normal maps, in a Tracy zone
 	{
 		VR_TRACY_SCOPE("alias skin normal maps");
 		VR_LoadSkinNormalMaps (loadmodel, pheader, pinstverts, pintriangles); // QVR: the skins' normal maps, their islands from these
 	}
+	// QVR END
 
 //
 // load the frames
@@ -3857,6 +3802,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 	posenum = 0;
 	pframetype = (daliasframetype_t *)&pintriangles[pheader->numtris];
 
+	// QVR BEGIN: the frames in a Tracy zone (profiling builds)
 	{
 		VR_TRACY_SCOPE("alias frames");
 		for (i=0 ; i<numframes ; i++)
@@ -3869,30 +3815,37 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 				pframetype = (daliasframetype_t *) Mod_LoadAliasGroup (pframetype + 1, &pheader->frames[i]);
 		}
 	}
+	// QVR END
 
 	pheader->numposes = posenum;
 	pheader->poseverttype = PV_QUAKE1;
+	// QVR BEGIN: the VR poses step, in a Tracy zone
 	{
 		VR_TRACY_SCOPE("alias poses loaded (VR)");
 		VR_AliasPosesLoaded (mod->name, pheader, stverts, triangles, poseverts); // QVR: knights' death frames without the sword
 	}
+	// QVR END
 
 	mod->type = mod_alias;
 
+	// QVR BEGIN: a Tracy zone (profiling builds)
 	{
 		VR_TRACY_SCOPE("alias flags and bounds");
 		Mod_SetExtraFlags (mod); //johnfitz
 
 		Mod_CalcAliasBounds (pheader); //johnfitz
 	}
+	// QVR END
 
 	//
 	// build the draw lists
 	//
+	// QVR BEGIN: a Tracy zone; load timing
 	{
 		VR_TRACY_SCOPE("alias draw lists");
 		VR_TIMED ("  their draw lists", GL_MakeAliasModelDisplayLists (mod, pheader)); // QVR: load timing
 	}
+	// QVR END
 
 //
 // move the complete, relocatable alias model to the cache
@@ -3903,24 +3856,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 	Mod_AliasSortKey (mod); // QVR
 }
 
-/*
-=================
-Mod_AliasSortKey -- QVR
-
-An alias model's key in R_SortEntities: the name's hash over the model bits but the alpha-test bit. It was masked
-with MODSORT_FRAMEMASK: 16 keys for every alias model, so models sharing one were drawn interleaved in entity order,
-a batch each; and the models made in memory (VR_SyntheticModel: an armed grunt's "#rig2", "#armor", "#bridge") kept
-their source's or none (QUEST_OPTIMISATIONS.md 6zc).
-=================
-*/
-static void Mod_AliasSortKey (qmodel_t *mod)
-{
-	mod->sortkey = ((CRC_Block (mod->name, strlen(mod->name)) >> 1) & (MODSORT_MODELMASK >> 1)) << MODSORT_FRAMEBITS;
-	if (mod->flags & MF_HOLEY)
-		mod->sortkey |= MODSORT_ALIAS_ALPHATEST;
-	else
-		mod->sortkey &= ~MODSORT_ALIAS_ALPHATEST;
-}
+#include "vr/iw/gl_model_aliassortkey.c" // QVR: Mod_AliasSortKey, an alias model's sort key (QUEST_OPTIMISATIONS.md 6zc) (moved out as it was)
 
 //=============================================================================
 
@@ -4365,9 +4301,9 @@ static void MD5_ComputeNormals(iqmvert_t *vert, size_t numverts, unsigned short 
 	unsigned short	*weld;
 
 	hashsize = numverts * 2;
-	hashmap = (int *) VR_HeapCalloc (hashsize, sizeof (*hashmap));
-	weld = (unsigned short *) VR_HeapMalloc (numverts * sizeof (*weld));
-	normals = (vec3_t *) VR_HeapCalloc (numverts, sizeof (vec3_t));
+	hashmap = (int *) VR_HeapCalloc (hashsize, sizeof (*hashmap)); // QVR: the engine's counted heap
+	weld = (unsigned short *) VR_HeapMalloc (numverts * sizeof (*weld)); // QVR: the engine's counted heap
+	normals = (vec3_t *) VR_HeapCalloc (numverts, sizeof (vec3_t)); // QVR: the engine's counted heap
 	if (!hashmap || !weld || !normals)
 		Sys_Error ("MD5_ComputeNormals: out of memory (%u verts/%u tris)", (unsigned int)numverts, (unsigned int)(numindexes/3));
 
@@ -4437,9 +4373,9 @@ static void MD5_ComputeNormals(iqmvert_t *vert, size_t numverts, unsigned short 
 		}
 	}
 
-	VR_HeapFree (normals);
-	VR_HeapFree (weld);
-	VR_HeapFree (hashmap);
+	VR_HeapFree (normals); // QVR: the engine's counted heap
+	VR_HeapFree (weld); // QVR: the engine's counted heap
+	VR_HeapFree (hashmap); // QVR: the engine's counted heap
 }
 
 typedef struct
@@ -4479,7 +4415,7 @@ static qboolean MD5Anim_Begin(md5animctx_t *ctx, const char *fname)
 	return true;
 
 error:
-	VR_HeapFree (ctx->animfile);
+	VR_HeapFree (ctx->animfile); // QVR: the engine's counted heap
 	return false;
 }
 static qboolean MD5Anim_Load(md5animctx_t *ctx, boneinfo_t *bones, size_t numbones)
@@ -4495,7 +4431,7 @@ static qboolean MD5Anim_Load(md5animctx_t *ctx, boneinfo_t *bones, size_t numbon
 
 	if (!buffer)
 	{
-		VR_HeapFree(ctx->animfile);
+		VR_HeapFree(ctx->animfile); // QVR: the engine's counted heap
 		return false;
 	}
 
@@ -4508,7 +4444,7 @@ static qboolean MD5Anim_Load(md5animctx_t *ctx, boneinfo_t *bones, size_t numbon
 	ab = (md5animbase_t *) Z_Malloc(sizeof(*ab)*ctx->numjoints);
 
 	ctx->posedata = outposes = (bonepose_t *) Hunk_Alloc(sizeof(*outposes)*ctx->numjoints*ctx->numposes);
-	frameposes = (bonepose_t *) VR_HeapMalloc (sizeof (*frameposes) * ctx->numjoints);
+	frameposes = (bonepose_t *) VR_HeapMalloc (sizeof (*frameposes) * ctx->numjoints); // QVR: the engine's counted heap
 	if (!frameposes)
 		Sys_Error ("MD5Anim_Load: out of memory (%u joints)", (unsigned int)ctx->numjoints);
 
@@ -4611,8 +4547,8 @@ static qboolean MD5Anim_Load(md5animctx_t *ctx, boneinfo_t *bones, size_t numbon
 
 	Z_Free(raw);
 	Z_Free(ab);
-	VR_HeapFree(frameposes);
-	VR_HeapFree(ctx->animfile);
+	VR_HeapFree(frameposes); // QVR: the engine's counted heap
+	VR_HeapFree(ctx->animfile); // QVR: the engine's counted heap
 	return true;
 
 error:
@@ -4620,15 +4556,15 @@ error:
 		Z_Free(raw);
 	if (ab)
 		Z_Free(ab);
-	VR_HeapFree(frameposes);
-	VR_HeapFree(ctx->animfile);
+	VR_HeapFree(frameposes); // QVR: the engine's counted heap
+	VR_HeapFree(ctx->animfile); // QVR: the engine's counted heap
 	return false;
 }
 
 static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shader)
 {
 	char texname[MAX_QPATH];
-	// QVR: Quake VR's body skins (shader "vrbody": VR_MD5SharedSkins) are one copy for all its builds and bare/bracer
+	// QVR BEGIN: Quake VR's body skins (shader "vrbody": VR_MD5SharedSkins) are one copy for all its builds and bare/bracer
 	// models, which use the same 16 skins: unowned and kept for the session (TEXPREF_PERSIST), as are their normal maps
 	// (a normal map takes its skin's owner and persistence); a model's own skins are its own as before
 	qmodel_t *skinowner = VR_MD5SharedSkins (shader) ? NULL : mod;
@@ -4638,6 +4574,7 @@ static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shade
 		return;
 
 	VR_MD5SkinsReset (); // QVR: (VR_MD5SkinNormalMap) the islands made anew for this surface
+	// QVR END
 
 	//MD5 violation: the skin is a single material. adding prefixes/postfixes here is the wrong thing to do.
 	//but we do so anyway, because rerelease compat.
@@ -4651,7 +4588,7 @@ static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shade
 		{
 			q_snprintf(texname, sizeof(texname), "progs/%s_%02u_%02u", shader, surf->numskins, f);
 
-			// QVR: a shared skin another model loaded already (its normal map is linked to it already)
+			// QVR BEGIN: a shared skin another model loaded already (its normal map is linked to it already)
 			if (!skinowner && (surf->gltextures[surf->numskins][f] = TexMgr_FindTexture (NULL, texname)) != NULL)
 			{
 				gltexture_t *fb = TexMgr_FindTexture (NULL, va ("%s_glow", texname));
@@ -4659,6 +4596,7 @@ static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shade
 				continue;
 			}
 
+			// QVR END
 			data = Image_LoadImage (texname, (int*)&fwidth, (int*)&fheight, &fmt);
 			//now load whatever we found
 			if (data) //load external image
@@ -4668,19 +4606,19 @@ static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shade
 				if (fmt == SRC_INDEXED)
 				{	//8bit base texture. use it for fullbrights.
 					if (Mod_CheckFullbrights (data, fwidth*fheight))
-						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage (skinowner, va("%s_luma", texname), fwidth, fheight, fmt, data, texname, 0, TEXPREF_ALPHA|TEXPREF_FULLBRIGHT|TEXPREF_MIPMAP|skinpersist );
+						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage (skinowner, va("%s_luma", texname), fwidth, fheight, fmt, data, texname, 0, TEXPREF_ALPHA|TEXPREF_FULLBRIGHT|TEXPREF_MIPMAP|skinpersist ); // QVR: the shared body skins' owner (skinowner)
 				}
 				else
 				{	//we found a 32bit base texture.
 					if (!surf->fbtextures[surf->numskins][f])
 					{
 						q_snprintf(texname, sizeof(texname), "progs/%s_%02u_%02u_glow", shader, surf->numskins, f);
-						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage(skinowner, texname, surf->skinwidth, surf->skinheight, SRC_RGBA, NULL, texname, 0, TEXPREF_MIPMAP|skinpersist);
+						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage(skinowner, texname, surf->skinwidth, surf->skinheight, SRC_RGBA, NULL, texname, 0, TEXPREF_MIPMAP|skinpersist); // QVR: the shared body skins' owner (skinowner)
 					}
 					if (!surf->fbtextures[surf->numskins][f])
 					{
 						q_snprintf(texname, sizeof(texname), "progs/%s_%02u_%02u_luma", shader, surf->numskins, f);
-						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage(skinowner, texname, surf->skinwidth, surf->skinheight, SRC_RGBA, NULL, texname, 0, TEXPREF_MIPMAP|skinpersist);
+						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage(skinowner, texname, surf->skinwidth, surf->skinheight, SRC_RGBA, NULL, texname, 0, TEXPREF_MIPMAP|skinpersist); // QVR: the shared body skins' owner (skinowner)
 					}
 				}
 
@@ -4722,7 +4660,7 @@ static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer)
 	const char			*fname = mod->name;
 	unsigned short		*poutindexes;
 	iqmvert_t			*poutvert;
-	int					start;
+	int					start; // QVR: was start, end, total (Hunk_MoveToCache: no copy)
 	aliashdr_t			*outhdr = NULL, *surf;
 	size_t				hdrsize;
 
@@ -4904,7 +4842,7 @@ static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer)
 		//so make it gpu-friendly.
 		if (!MD5_BakeInfluences(fname, outposes, poutvert, vinfo, weight, surf->numverts, numweights))
 			goto error;
-		// QVR: the body's head made of the Quake ranger's (vr_body_ranger_head; vr_rangerhead.cpp)
+		// QVR BEGIN: the body's head made of the Quake ranger's (vr_body_ranger_head; vr_rangerhead.cpp)
 		if (VR_RangerHeadMesh (mod, fname, (int) m, meshshader, outbones, (int) numjoints, (void **) &poutvert, &surf->numverts, &poutindexes, &surf->numindexes)) // (the body's first, the detailed head's own; not the gloves' cuff shell: VR_ModelReplacementExtend)
 		{
 			surf->numverts_vbo = surf->numverts;
@@ -4912,6 +4850,7 @@ static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer)
 			surf->vertexes = (byte*)poutvert-(byte*)surf;
 			surf->indexes = (byte*)poutindexes-(byte*)surf;
 		}
+		// QVR END
 		//and now make up the normals that the format lacks. we'll still probably have issues from seams, but then so did qme, so at least its faithful... :P
 		MD5_ComputeNormals(poutvert, surf->numverts, poutindexes, surf->numindexes);
 
@@ -5115,7 +5054,7 @@ static void Mod_LoadMD3_ValidateAndCacheSkinPath (int skinnum, int* valid_skin_p
 		if (Mod_ValidateSkinFile (skinbuffer, md3_surface_names, num_md3_surfaces, skinpath)) {
 			valid_skin_path_id[skinnum] = 1; 
 		}
-		VR_HeapFree (skinbuffer);
+		VR_HeapFree (skinbuffer); // QVR: the engine's counted heap
 		skinbuffer = NULL;
 	}
 
@@ -5127,7 +5066,7 @@ static void Mod_LoadMD3_ValidateAndCacheSkinPath (int skinnum, int* valid_skin_p
 			if (Mod_ValidateSkinFile (skinbuffer, md3_surface_names, num_md3_surfaces, skinpath)) {
 				valid_skin_path_id[skinnum] = 2;
 			}
-			VR_HeapFree (skinbuffer);
+			VR_HeapFree (skinbuffer); // QVR: the engine's counted heap
 			skinbuffer = NULL;
 		}
 	}
@@ -5362,7 +5301,7 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 	md3Header_t* in_header;
 	md3Surface_t* in_surf;
 	aliashdr_t* mainhdr, * hdr;
-	int start;
+	int start; // QVR: was start, end, total (Hunk_MoveToCache: no copy)
 	char basepath[MAX_QPATH], md3path[MAX_QPATH], loadname[32];
 	int skinnum;
 
@@ -5457,7 +5396,7 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 			Mod_LoadMD3_LoadSkinFileTextures (mod, hdr, skinnum, skinbuffer,
 				in_surf->name, md3path);
 
-			VR_HeapFree (skinbuffer);
+			VR_HeapFree (skinbuffer); // QVR: the engine's counted heap
 			skinbuffer = NULL;
 
 			if (skin_file_found && (hdr->gltextures[skinnum][0] || hdr->fbtextures[skinnum][0])) {

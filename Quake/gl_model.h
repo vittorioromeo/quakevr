@@ -23,17 +23,21 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef GL_MODEL_H
 #define GL_MODEL_H
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_limits.h"
 #include "bspfile.h"
 #include "zone.h"
 #include "q_gltypes.h" /* (GLuint; the GL API is q_gl.h) */
+// QVR END
 
 #include "modelgen.h"
 #include "spritegn.h"
 
+// QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 /*
 
@@ -106,12 +110,14 @@ typedef struct texture_s
 	int					anim_min, anim_max;		// time for this frame min <=time< max
 	struct texture_s	*anim_next;		// in the animation sequence
 	struct texture_s	*alternate_anims;	// bmodels in frmae 1 use these
+	// QVR BEGIN: a texture's VR data: item box clamps, an external pack's maps (vr/vr_extmaps.cpp)
 	float				uvclamp[4];	// QVR: the part of it an item box's faces show (VR_ItemTextureClamp): s and t from .xy to .zw, repeating; none on an axis whose .z <= .x
 	struct gltexture_s	*extnormal;	// QVR: an external pack's normal map (vr/vr_extmaps.cpp), beside the made one
 	struct gltexture_s	*extspec;	// QVR: ... its specular map
 	float				extmat[4];	// QVR: ... its .mat's numbers: 1, specularity, hardness, 0
 	qboolean			extluma;	// QVR: fullbright is the pack's glow map
 	struct texture_s	*surface;	// QVR: an animation's frame drawn with another frame's surface (normal map, heights, specular map, detail: VR_AnimSurfaces); NULL: its own
+	// QVR END
 } texture_t;
 
 
@@ -534,12 +540,13 @@ typedef struct qmodel_s
 
 	GLuint		meshvbo;
 	GLuint		meshindexesvbo;
-	// QVR (questopt5-12): its vertices and indices in a shared buffer (gl_mesh.c's pools, r_alias_pool): 1 + the pool (0:
+	// QVR BEGIN (questopt5-12): its vertices and indices in a shared buffer (gl_mesh.c's pools, r_alias_pool): 1 + the pool (0:
 	// its own two buffers), the block's offset and size in it; meshvbo and meshindexesvbo are then the pool's buffer, its
 	// surfaces' vbo and ebo offsets within the pool
 	int			meshpool;
 	int			meshpoolofs;
 	int			meshpoolsize;
+	// QVR END
 
 //
 // additional model data
@@ -581,7 +588,7 @@ void Mod_SetExtraFlags (qmodel_t *mod);
 size_t Mod_SanitizeMapDescription (char *dst, size_t dstsize, const char *src);
 qboolean Mod_LoadMapDescription (char *desc, size_t maxchars, const char *map);
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C linkage for the C++ files
 }
 #endif
 #endif	/* GL_MODEL_H */
