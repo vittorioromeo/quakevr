@@ -113,11 +113,10 @@ float MG3_NightmarePainRest (Ent e)
 }
 
 // vr_mg3_bn.qc:54
-float MG3_ShamblerCasts ()
+float MG3_ShamblerCasts (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ShamblerCasts);
-	const Ent self = game::self ();
 	float cap, t0;
 	// if(!MG3_Campaign() || skill <= 2)
 	t0 = !qc::MG3_Campaign();
@@ -143,11 +142,10 @@ float MG3_ShamblerCasts ()
 }
 
 // vr_mg3_bn.qc:69
-float MG3_ShalSteer (glm::vec3 dir)
+float MG3_ShalSteer (Ent self, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ShalSteer);
-	const Ent self = game::self ();
 	float speed, ternary, maxd, dist, d, t0;
 	int nearest, cur;
 	glm::vec3 v0, v1;
@@ -182,7 +180,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 		frame.loop ();
 		if (!cur) break;
 		// if(cur != self)
-		if (cur != G->self.ofs ())
+		if (cur != self.ofs ())
 		{
 			// float d = vlen(cur.origin - self.origin);
 			d = qbi::vlen(E(cur)->origin - self->origin);
@@ -247,7 +245,7 @@ void MG3_LaserAltTouch ()
 		// SpawnBlood(org, self.velocity * 0.2, 15);
 		qc::SpawnBlood(org, E(G->self)->velocity * 0.200000003f, 15.0f);
 		// VR_Proj_Begin(QVR_PROJ_LASER, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin(G->VR_ATT_DAGGER_, 0.0f);
+		qc::VR_Proj_Begin(game::self (), G->VR_ATT_DAGGER_, 0.0f);
 		// T_Damage(other, self, self.owner, 15);
 		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), 15.0f);
 		// else
@@ -269,11 +267,10 @@ void MG3_LaserAltTouch ()
 }
 
 // vr_mg3_bn.qc:125
-void MG3_EnforcerAltLaser (glm::vec3 org)
+void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_EnforcerAltLaser);
-	const Ent self = game::self ();
 	float ternary, t0;
 	int m;
 	glm::vec3 vec;
@@ -287,7 +284,7 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vector vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// vec = normalize(vec + v_right * (self.mg3_altside ? 0.05 : -0.05));
 	if (self->mg3_altside != 0.0f)
@@ -304,9 +301,9 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// entity m = spawn();
 	m = bi::spawn ().ofs ();
 	// m.owner = self;
-	Ent (m).set (&qfields::owner, G->self);
+	Ent (m).set (&qfields::owner, self);
 	// VR_AI_Tag(m);
-	qc::VR_AI_Tag(Ent (m));
+	qc::VR_AI_Tag(self, Ent (m));
 	// m.classname = "laser";
 	Ent (m).set (&qfields::classname, QSTRS(55220, "laser"));
 	// m.movetype = MOVETYPE_FLY;
@@ -492,12 +489,12 @@ void MG3_OgreBurstThink ()
 		t0 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_care) <= 0.0f;
 		if (!QI(t0))
 		{
-			t1 = QI(QCPP_ENOT(qc::VR_Ogre_FriendInWay()));
+			t1 = QI(QCPP_ENOT(qc::VR_Ogre_FriendInWay(game::self ())));
 		}
 		if (t0 || QF(t1))
 		{
 			// OgreFireGrenade();
-			qc::OgreFireGrenade();
+			qc::OgreFireGrenade(game::self ());
 		}
 		// self.mg3_bursting = FALSE;
 		game::self ().set (&qfields::mg3_bursting, 0.0f);
@@ -511,11 +508,10 @@ void MG3_OgreBurstThink ()
 }
 
 // vr_mg3_bn.qc:211
-void MG3_OgreBurst ()
+void MG3_OgreBurst (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_OgreBurst);
-	const Ent self = game::self ();
 	float t0, t1;
 	int h;
 	// if(!MG3_BloodyNightmare() || self.mg3_bursting || self.aflag || random() <= 0.3)
@@ -532,7 +528,7 @@ void MG3_OgreBurst ()
 	// entity h = spawn();
 	h = bi::spawn ().ofs ();
 	// h.owner = self;
-	Ent (h).set (&qfields::owner, G->self);
+	Ent (h).set (&qfields::owner, self);
 	// h.classname = "ogre_burst";
 	Ent (h).set (&qfields::classname, QSTRS(63131, "ogre_burst"));
 	// h.think = MG3_OgreBurstThink;
@@ -543,11 +539,10 @@ void MG3_OgreBurst ()
 }
 
 // vr_mg3_bn.qc:224
-glm::vec3 MG3_OgreBurstVelocity (glm::vec3 vel)
+glm::vec3 MG3_OgreBurstVelocity (Ent self, glm::vec3 vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_OgreBurstVelocity);
-	const Ent self = game::self ();
 	float t3 = F(86387); // (read before written on a path: the VM's slot)
 	float zBoost, t0;
 	glm::vec3 at, flat;
@@ -558,7 +553,7 @@ glm::vec3 MG3_OgreBurstVelocity (glm::vec3 vel)
 		return vel;
 	}
 	// vector at = VR_AI_Origin(self.enemy);
-	at = qc::VR_AI_Origin(self->enemy);
+	at = qc::VR_AI_Origin(self, self->enemy);
 	// float zBoost = at_z - self.origin_z;
 	zBoost = at.z - self->origin.z;
 	// vector flat = at - self.origin;
@@ -621,12 +616,12 @@ void MG3_NightmarePainRest ()
 void MG3_ShamblerCasts ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_ShamblerCasts ();
+	F(OFS_RETURN) = qc::MG3_ShamblerCasts (game::self ());
 }
 void MG3_ShalSteer ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_ShalSteer (QV(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG3_ShalSteer (game::self (), QV(OFS_PARM0));
 }
 void MG3_LaserAltTouch ()
 {
@@ -637,7 +632,7 @@ void MG3_LaserAltTouch ()
 void MG3_EnforcerAltLaser ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_EnforcerAltLaser (QV(OFS_PARM0));
+	qc::MG3_EnforcerAltLaser (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void MG3_HknightSpikeSpeed ()
@@ -666,13 +661,13 @@ void MG3_OgreBurstThink ()
 void MG3_OgreBurst ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_OgreBurst ();
+	qc::MG3_OgreBurst (game::self ());
 	QCPP_DONEG();
 }
 void MG3_OgreBurstVelocity ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::MG3_OgreBurstVelocity (QV(OFS_PARM0));
+	const glm::vec3 r = qc::MG3_OgreBurstVelocity (game::self (), QV(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 } // namespace qct

@@ -101,7 +101,7 @@ void VR_CST_Move (Ent m, glm::vec3 xTo)
 	// self = m;
 	const SelfScope selfScope (m);
 	// SUB_CalcMove(xTo - c, 100, SUB_Null);
-	qc::SUB_CalcMove(xTo - c, 100.0f, G->SUB_Null);
+	qc::SUB_CalcMove(game::self (), xTo - c, 100.0f, G->SUB_Null);
 	// self = oldSelf;
 	// };
 }

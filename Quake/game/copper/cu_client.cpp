@@ -195,11 +195,10 @@ void cu_SetNewParms ()
 }
 
 // copper/cu_client.qc:93
-void cu_SetCoopParms ()
+void cu_SetCoopParms (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SetCoopParms);
-	const Ent self = game::self ();
 	// parm1 = self.items & cu_IT_WEAPONS;
 	G->parm1 = (float)((int)self->items & (int)G->cu_IT_WEAPONS);
 	// parm2 = 100;
@@ -232,11 +231,10 @@ void cu_SetCoopParms ()
 }
 
 // copper/cu_client.qc:111
-void cu_DecodeLevelParms ()
+void cu_DecodeLevelParms (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DecodeLevelParms);
-	const Ent self = game::self ();
 	int t0;
 	// if (world.model == "maps/start.bsp")
 	if (QCPP_SEQ(E(G->world)->model, QSTR(53881, "maps/start.bsp")))
@@ -261,14 +259,14 @@ void cu_DecodeLevelParms ()
 	// self.armortype = parm9;
 	self.set (&qfields::armortype, G->parm9);
 	// if (!cu_W_Select(parm8))
-	t0 = QI(qc::cu_W_Select(G->parm8));
+	t0 = QI(qc::cu_W_Select(self, G->parm8));
 	if (!t0)
 	{
 		// cu_W_SelectBestWeapon();
-		qc::cu_W_SelectBestWeapon();
+		qc::cu_W_SelectBestWeapon(self);
 	}
 	// cu_armor_set_type(self);
-	qc::cu_armor_set_type(G->self);
+	qc::cu_armor_set_type(self);
 	// }
 }
 
@@ -282,11 +280,10 @@ void cu_autosave (Ent, Str)
 }
 
 // copper/cu_client.qc:165
-Ent cu_get_closest_client ()
+Ent cu_get_closest_client (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_get_closest_client);
-	const Ent self = game::self ();
 	float cu_close, cu_dist;
 	int cu_best = I(77371); // (read before written on a path: the VM's slot)
 	int cu_next;
@@ -342,11 +339,10 @@ Ent cu_get_next_client (Ent cu_start)
 }
 
 // copper/cu_client.qc:208
-float cu_TransferKeys ()
+float cu_TransferKeys (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_TransferKeys);
-	const Ent self = game::self ();
 	float cu_silver, cu_gold, cu_give, t0;
 	int cu_recipient;
 	// if (!coop) return cu_TRUE;
@@ -355,9 +351,9 @@ float cu_TransferKeys ()
 		return G->TRUE_;
 	}
 	// cu_silver = cu_key_count_silver(self);
-	cu_silver = qc::cu_key_count_silver(G->self);
+	cu_silver = qc::cu_key_count_silver(self);
 	// cu_gold = cu_key_count_gold(self);
-	cu_gold = qc::cu_key_count_gold(G->self);
+	cu_gold = qc::cu_key_count_gold(self);
 	// if (!cu_silver && !cu_gold)
 	if ((!cu_silver) && (!cu_gold))
 	{
@@ -365,12 +361,12 @@ float cu_TransferKeys ()
 		return G->TRUE_;
 	}
 	// cu_recipient = cu_get_next_client(self);
-	cu_recipient = qc::cu_get_next_client(G->self).ofs ();
+	cu_recipient = qc::cu_get_next_client(self).ofs ();
 	// while (cu_recipient != self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(cu_recipient != G->self.ofs ())) break;
+		if (!(cu_recipient != self.ofs ())) break;
 		// if (cu_silver > 0)
 		if (cu_silver > 0.0f)
 		{
@@ -399,7 +395,7 @@ float cu_TransferKeys ()
 				}
 				cu_silver = cu_silver - cu_give;
 				// cu_key_take_silvers(self, cu_give);
-				qc::cu_key_take_silvers(G->self, cu_give);
+				qc::cu_key_take_silvers(self, cu_give);
 				// sprint(cu_recipient, "You got ");
 				qc::sprint(Ent (cu_recipient), QSTRS(53995, "You got "));
 				// if (cu_give > 1)
@@ -462,7 +458,7 @@ float cu_TransferKeys ()
 				}
 				cu_gold = cu_gold - cu_give;
 				// cu_key_take_golds(self, cu_give);
-				qc::cu_key_take_golds(G->self, cu_give);
+				qc::cu_key_take_golds(self, cu_give);
 				// sprint(cu_recipient, "You got ");
 				qc::sprint(Ent (cu_recipient), QSTRS(53995, "You got "));
 				// if (cu_give > 1)
@@ -517,11 +513,10 @@ float cu_TransferKeys ()
 }
 
 // copper/cu_client.qc:326
-void cu_set_respawn_delay ()
+void cu_set_respawn_delay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_set_respawn_delay);
-	const Ent self = game::self ();
 	// self.cu_lifetime_finished = time + 1;
 	self.set (&qfields::cu_lifetime_finished, G->time + 1.0f);
 	// if (coop != 1 || cu_gameover || mapname == "start") return;
@@ -547,7 +542,7 @@ void cu_set_respawn_delay ()
 }
 
 // copper/cu_client.qc:345
-void cu_clear_respawning_flag_do ()
+void cu_clear_respawning_flag_do (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_clear_respawning_flag_do);
@@ -556,7 +551,7 @@ void cu_clear_respawning_flag_do ()
 	// serverflags = cu_not(serverflags, cu_SVFL_RESPAWNING);
 	G->serverflags = qc::cu_not (G->serverflags, G->QVR_VRBITS0_OFFHAND_PRIMARY_);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// }
 }
 
@@ -742,7 +737,7 @@ s795918:
 			// cu_bprint2(self.netname, " respawned\n");
 			qc::cu_bprint2(Str (QI(E(G->self)->netname.bits ())), QSTRS(75890, " respawned\n"));
 			// cu_SetCoopParms();  // lose ammo, keep weapons
-			qc::cu_SetCoopParms();
+			qc::cu_SetCoopParms(game::self ());
 			// else
 			// setspawnparms (self); // old 'respawn however you started the level' rules
 		}
@@ -779,7 +774,7 @@ Ent cu_NextCoopStart (Ent cu_spot)
 }
 
 // copper/cu_client.qc:486
-Ent cu_SelectSpawnPoint ()
+Ent cu_SelectSpawnPoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SelectSpawnPoint);
@@ -829,7 +824,7 @@ Ent cu_SelectSpawnPoint ()
 		// if (!cu_teleport_check_for_client(cu_spot))
 s795988:
 		frame.loop ();
-		t0 = qc::cu_teleport_check_for_client(Ent (cu_spot));
+		t0 = qc::cu_teleport_check_for_client(self, Ent (cu_spot));
 		if (!QI(t0))
 		{
 			// break;
@@ -943,7 +938,7 @@ void cu_PutClientInServer ()
 	int cu_spot, t0, t1;
 	glm::vec3 v0;
 	// cu_spot = cu_SelectSpawnPoint();
-	cu_spot = qc::cu_SelectSpawnPoint().ofs ();
+	cu_spot = qc::cu_SelectSpawnPoint(game::self ()).ofs ();
 	// self.classname = "player";
 	game::self ().set (&qfields::classname, QSTRS(53483, "player"));
 	// self.max_health = 100;
@@ -983,11 +978,11 @@ void cu_PutClientInServer ()
 	// self.enemy = world;
 	game::self ().set (&qfields::enemy, G->world);
 	// cu_DecodeLevelParms();
-	qc::cu_DecodeLevelParms();
+	qc::cu_DecodeLevelParms(game::self ());
 	// cu_SetChangeParms();
 	qc::cu_SetChangeParms();
 	// cu_W_ResetWeaponState();
-	qc::cu_W_ResetWeaponState();
+	qc::cu_W_ResetWeaponState(game::self ());
 	// self.worldtype = (self.worldtype & 255) + world.worldtype * 256;
 	t0 = QI((float)((int)E(G->self)->worldtype & (int)255.0f) + (E(G->world)->worldtype * 256.0f));
 	game::self ().set (&qfields::worldtype, QF(t0));
@@ -1087,7 +1082,7 @@ void cu_PutClientInServer ()
 	// self.view_ofs = '0 0 22';
 	game::self ().set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 22.0f));
 	// cu_player_stand1();
-	qc::cu_player_stand1();
+	qc::cu_player_stand1(game::self ());
 	// cu_activator = self;
 	G->cu_activator = G->self;
 	// cu_SUB_UseEntTargets(cu_spot);
@@ -1101,7 +1096,7 @@ void cu_PutClientInServer ()
 	if (G->coop != 0.0f)
 	{
 		// if (cu_teleport_check_for_client(cu_spot))
-		t0 = QI(qc::cu_teleport_check_for_client(Ent (cu_spot)) != 0.0f);
+		t0 = QI(qc::cu_teleport_check_for_client(game::self (), Ent (cu_spot)) != 0.0f);
 		if (t0)
 		{
 			// cu_teleport_enter_limbo(self, cu_spot, cu_TRUE, cu_TRUE);
@@ -1110,13 +1105,13 @@ void cu_PutClientInServer ()
 			return;
 		}
 		// cu_teleport_flash();
-		qc::cu_teleport_flash();
+		qc::cu_teleport_flash(game::self ());
 		// else if (deathmatch)
 	}
 	else if (G->deathmatch != 0.0f)
 	{
 		// cu_teleport_flash();
-		qc::cu_teleport_flash();
+		qc::cu_teleport_flash(game::self ());
 	}
 	// cu_spawn_tdeath (self.origin, self);
 	qc::cu_spawn_tdeath(E(G->self)->origin, G->self);
@@ -1209,11 +1204,10 @@ void cu_NextLevel ()
 }
 
 // copper/cu_client.qc:846
-void cu_IntermissionThink ()
+void cu_IntermissionThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_IntermissionThink);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
@@ -1233,11 +1227,11 @@ void cu_IntermissionThink ()
 			if (QF(t0) || t1)
 			{
 				// cu_move_player_to_next_intermission();
-				qc::cu_move_player_to_next_intermission();
+				qc::cu_move_player_to_next_intermission(self);
 				// self.cu_attack_finished = time + 0.2;
 				self.set (&qfields::cu_attack_finished, G->time + 0.200000003f);
 				// self.cu_lifetime_finished = time + 12;
-				t1 = QF(QCPP_ADDRESS(G->self, fld::cu_lifetime_finished, 796424));
+				t1 = QF(QCPP_ADDRESS(self, fld::cu_lifetime_finished, 796424));
 				QCPP_STOREP(QI(t1), QI(G->time + 12.0f));
 				// else if (self.impulse == 12 || self.impulse == 13)
 			}
@@ -1251,11 +1245,11 @@ void cu_IntermissionThink ()
 				if (QF(t0) || t1)
 				{
 					// cu_move_player_to_previous_intermission();
-					qc::cu_move_player_to_previous_intermission();
+					qc::cu_move_player_to_previous_intermission(self);
 					// self.cu_attack_finished = time + 0.2;
 					self.set (&qfields::cu_attack_finished, G->time + 0.200000003f);
 					// self.cu_lifetime_finished = time + 12;
-					t1 = QF(QCPP_ADDRESS(G->self, fld::cu_lifetime_finished, 796439));
+					t1 = QF(QCPP_ADDRESS(self, fld::cu_lifetime_finished, 796439));
 					QCPP_STOREP(QI(t1), QI(G->time + 12.0f));
 				}
 				// self.impulse = 0;
@@ -1272,9 +1266,9 @@ void cu_IntermissionThink ()
 	if (G->time > self->cu_lifetime_finished)
 	{
 		// cu_move_player_to_next_intermission();
-		qc::cu_move_player_to_next_intermission();
+		qc::cu_move_player_to_next_intermission(self);
 		// self.cu_lifetime_finished = time + 6;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::cu_lifetime_finished, 796450));
+		t1 = QF(QCPP_ADDRESS(self, fld::cu_lifetime_finished, 796450));
 		QCPP_STOREP(QI(t1), QI(G->time + 6.0f));
 	}
 	// if (time < cu_intermission_exittime)
@@ -1384,7 +1378,7 @@ void cu_PlayerDeathThink ()
 		// self.cu_attack_finished = time + 0.1; // don't shoot on the first frame if we clicked to spawn
 		game::self ().set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 		// cu_teleport_flash();
-		qc::cu_teleport_flash();
+		qc::cu_teleport_flash(game::self ());
 		// cu_spawn_tdeath (self.origin, self);
 		qc::cu_spawn_tdeath(E(G->self)->origin, G->self);
 		// self.view_ofs = '0 0 22';
@@ -1392,9 +1386,9 @@ void cu_PlayerDeathThink ()
 		// self.modelindex = cu_modelindex_player;
 		game::self ().set (&qfields::modelindex, G->cu_modelindex_player);
 		// cu_player_stand1();
-		qc::cu_player_stand1();
+		qc::cu_player_stand1(game::self ());
 		// cu_W_ResetWeaponState();
-		qc::cu_W_ResetWeaponState();
+		qc::cu_W_ResetWeaponState(game::self ());
 		// return;
 		return;
 	}
@@ -1428,11 +1422,10 @@ void cu_PlayerDeathThink ()
 }
 
 // copper/cu_client.qc:1038
-glm::vec3 cu_WaterTest ()
+glm::vec3 cu_WaterTest (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_WaterTest);
-	const Ent self = game::self ();
 	float cu_wl, cu_wt, cu_wp;
 	glm::vec3 cu_waist;
 	// if (self.movetype == cu_MOVETYPE_NOCLIP)
@@ -1494,11 +1487,10 @@ glm::vec3 cu_WaterTest ()
 }
 
 // copper/cu_client.qc:1529
-void cu_ClientObituary (float cu_dmgtype)
+void cu_ClientObituary (Ent self, float cu_dmgtype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ClientObituary);
-	const Ent self = game::self ();
 	float cu_rnum, t0, t1;
 	int cu_deathstring = I(77376); // (read before written on a path: the VM's slot)
 	int cu_deathstring2 = I(77377); // (read before written on a path: the VM's slot)
@@ -1519,7 +1511,7 @@ void cu_ClientObituary (float cu_dmgtype)
 			frame.loop ();
 			if (!((float)((int)E(cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 			// if (cu_e != self)
-			if (cu_e != G->self.ofs ())
+			if (cu_e != self.ofs ())
 			{
 				// if (cu_clientsAlive == 1)
 				if (G->cu_clientsAlive == 1.0f)
@@ -1651,7 +1643,7 @@ void cu_ClientObituary (float cu_dmgtype)
 	if (QCPP_SEQ(E(cu_attacker)->classname, QSTR(53483, "player")))
 	{
 		// if (self == cu_attacker)
-		if (G->self.ofs () == cu_attacker)
+		if (self.ofs () == cu_attacker)
 		{
 			// cu_attacker.frags = cu_attacker.frags - 1;
 			t1 = QF(QCPP_ADDRESS(cu_attacker, fld::frags, 797496));
@@ -2029,17 +2021,16 @@ The normal starting point for a level. Only one is allowed. Will fire its target
 "fog_color"/"fog_density"/"fog_sky" set the fog when spawning at this spot (fog_sky 0 = no change, -1 = clear to 0)
 */
 // copper/cu_client.qc:1833
-void cu_info_player_start ()
+void cu_info_player_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_player_start);
-	const Ent self = game::self ();
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX); // for telefrag testing
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// }
 }
 
@@ -2055,24 +2046,23 @@ Only used on start map for the return point from an episode. Will fire its targe
 	2: player will NOT spawn here if they have any of them
 */
 // copper/cu_client.qc:1886
-void cu_info_player_start2 ()
+void cu_info_player_start2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_player_start2);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX); // for telefrag testing
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// if (!self.cu_svflags)
 	if (!QI(self->cu_jump_flag))
 	{
 		// self.cu_svflags = 2097151; // all bits up to 21
-		QSETF(G->self, fld::cu_svflags, 797769, 2097151.0f);
+		QSETF(self, fld::cu_svflags, 797769, 2097151.0f);
 	}
 	// if (self.style < 0 || self.style > 2)
 	t0 = QI(self->style < 0.0f);
@@ -2095,33 +2085,32 @@ Debug starting point for a level.  Overrides info_player_start if present and 'U
 "fog_color"/"fog_density"/"fog_sky" set the fog when spawning at this spot (fog_sky 0 = no change, -1 = clear to 0)
 */
 // copper/cu_client.qc:1912
-void cu_info_player_start_test ()
+void cu_info_player_start_test (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_player_start_test);
-	const Ent self = game::self ();
 	// if (!(self.spawnflags & 1))
 	if (!QI((float)((int)self->spawnflags & (int)1.0f)))
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// }
 }
 
 // copper/cu_client.qc:1921
-void cu_testplayerstart ()
+void cu_testplayerstart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_testplayerstart);
 	// void() cu_testplayerstart = {cu_info_player_start_test();} // back compat with old editors that use regioned compiles
-	qc::cu_info_player_start_test ();
+	qc::cu_info_player_start_test (self);
 }
 
 /*cu:QUAKED info_player_deathmatch (1 0 1) (-16 -16 -24) (16 16 24)
@@ -2131,21 +2120,20 @@ potential spawning position for deathmatch games
 "fog_color"/"fog_density"/"fog_sky" set the fog when spawning at this spot (fog_sky 0 = no change, -1 = clear to 0)
 */
 // copper/cu_client.qc:1933
-void cu_info_player_deathmatch ()
+void cu_info_player_deathmatch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_player_deathmatch);
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys ();
+	qc::cu_fog_fixKeys (self);
 	// }
 }
 
 // copper/cu_client.qc:1940
-void cu_coop_lock (float cu_unlock)
+void cu_coop_lock (Ent self, float cu_unlock)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_coop_lock);
-	const Ent self = game::self ();
 	// if (cu_unlock)
 	if (cu_unlock != 0.0f)
 	{
@@ -2160,11 +2148,10 @@ void cu_coop_lock (float cu_unlock)
 }
 
 // copper/cu_client.qc:1948
-void cu_coop_enable ()
+void cu_coop_enable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_coop_enable);
-	const Ent self = game::self ();
 	// self.classname = "info_player_coop";
 	self.set (&qfields::classname, QSTRS(55342, "info_player_coop"));
 	// self.use = cu_SUB_Null;
@@ -2181,11 +2168,10 @@ Potential spawning position(s) for coop games. Will fire its targets when a play
 TRIGGER_FIRST - this start won't be used to spawn coop players until triggered, so respawning players don't have to walk all the way back to the action
 */
 // copper/cu_client.qc:1969
-void cu_info_player_coop ()
+void cu_info_player_coop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_player_coop);
-	const Ent self = game::self ();
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// if (self.spawnflags & 1)
@@ -2199,9 +2185,9 @@ void cu_info_player_coop ()
 	// self.cu_lock = cu_coop_lock;
 	self.set (&qfields::cu_lock, G->cu_coop_lock);
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX); // for telefrag testing
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// }
 }
 } // namespace qc
@@ -2224,13 +2210,13 @@ void cu_SetNewParms ()
 void cu_SetCoopParms ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SetCoopParms ();
+	qc::cu_SetCoopParms (game::self ());
 	QCPP_DONEG();
 }
 void cu_DecodeLevelParms ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_DecodeLevelParms ();
+	qc::cu_DecodeLevelParms (game::self ());
 	QCPP_DONEG();
 }
 void cu_autosave ()
@@ -2242,7 +2228,7 @@ void cu_autosave ()
 void cu_get_closest_client ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_get_closest_client ().ofs ();
+	I(OFS_RETURN) = qc::cu_get_closest_client (game::self ()).ofs ();
 }
 void cu_get_next_client ()
 {
@@ -2252,18 +2238,18 @@ void cu_get_next_client ()
 void cu_TransferKeys ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_TransferKeys ();
+	F(OFS_RETURN) = qc::cu_TransferKeys (game::self ());
 }
 void cu_set_respawn_delay ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_set_respawn_delay ();
+	qc::cu_set_respawn_delay (game::self ());
 	QCPP_DONEG();
 }
 void cu_clear_respawning_flag_do ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_clear_respawning_flag_do ();
+	qc::cu_clear_respawning_flag_do (game::self ());
 	QCPP_DONEG();
 }
 void cu_clear_respawning_flag ()
@@ -2292,7 +2278,7 @@ void cu_NextCoopStart ()
 void cu_SelectSpawnPoint ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_SelectSpawnPoint ().ofs ();
+	I(OFS_RETURN) = qc::cu_SelectSpawnPoint (game::self ()).ofs ();
 }
 void cu_PutClientInServer ()
 {
@@ -2309,7 +2295,7 @@ void cu_NextLevel ()
 void cu_IntermissionThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_IntermissionThink ();
+	qc::cu_IntermissionThink (game::self ());
 	QCPP_DONEG();
 }
 void cu_PlayerDeathThink ()
@@ -2321,61 +2307,61 @@ void cu_PlayerDeathThink ()
 void cu_WaterTest ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::cu_WaterTest ();
+	const glm::vec3 r = qc::cu_WaterTest (game::self ());
 	QSETV(OFS_RETURN, r);
 }
 void cu_ClientObituary ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_ClientObituary (F(OFS_PARM0));
+	qc::cu_ClientObituary (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_info_player_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_player_start ();
+	qc::cu_info_player_start (game::self ());
 	QCPP_DONEG();
 }
 void cu_info_player_start2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_player_start2 ();
+	qc::cu_info_player_start2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_info_player_start_test ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_player_start_test ();
+	qc::cu_info_player_start_test (game::self ());
 	QCPP_DONEG();
 }
 void cu_testplayerstart ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_testplayerstart ();
+	qc::cu_testplayerstart (game::self ());
 	QCPP_DONEG();
 }
 void cu_info_player_deathmatch ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_player_deathmatch ();
+	qc::cu_info_player_deathmatch (game::self ());
 	QCPP_DONEG();
 }
 void cu_coop_lock ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_coop_lock (F(OFS_PARM0));
+	qc::cu_coop_lock (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_coop_enable ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_coop_enable ();
+	qc::cu_coop_enable (game::self ());
 	QCPP_DONEG();
 }
 void cu_info_player_coop ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_player_coop ();
+	qc::cu_info_player_coop (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

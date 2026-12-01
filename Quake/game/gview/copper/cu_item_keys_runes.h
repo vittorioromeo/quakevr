@@ -7,8 +7,7 @@
 
 struct qgv_copper_cu_item_keys_runes
 {
-	int _0[28];
-	game::Ent self; // 28
+	int _0[29];
 	game::Ent other; // 29
 	game::Ent world; // 30
 	int _31[7];

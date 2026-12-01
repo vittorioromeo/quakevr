@@ -431,10 +431,9 @@ game::Str cu_key_sound ()
 }
 
 // copper/cu_item_keys_runes.qc:237
-void cu_key_setsounds ()
+void cu_key_setsounds (Ent self)
 {
 	const FnFrame frame (fnum::cu_key_setsounds);
-	const Ent self = game::self ();
 	int cu_key;
 	// string cu_key = cu_key_sound();
 	cu_key = qc::cu_key_sound().id ();
@@ -452,14 +451,13 @@ Keys:
 "target"		fired when picked up
 */
 // copper/cu_item_keys_runes.qc:261
-void cu_item_key1 ()
+void cu_item_key1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_key1);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -469,9 +467,9 @@ void cu_item_key1 ()
 	{
 	case 0:
 		// cu_precache_model_safe ("progs/m_key.mdl");
-		qc::cu_precache_model_safe(QSTRS(75756, "progs/m_key.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75756, "progs/m_key.mdl"));
 		// setmodel (self, "progs/m_key.mdl");
-		bi::setmodel (G->self, QSTRS(75756, "progs/m_key.mdl"));
+		bi::setmodel (self, QSTRS(75756, "progs/m_key.mdl"));
 		// cu_keyType = "Key";
 		G->cu_keyType = QSTRS(75757, "Key");
 		// self.skin = 0;
@@ -480,9 +478,9 @@ void cu_item_key1 ()
 		break;
 	case 1:
 		// cu_precache_model_safe ("progs/r_key.mdl");
-		qc::cu_precache_model_safe(QSTRS(75758, "progs/r_key.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75758, "progs/r_key.mdl"));
 		// setmodel (self, "progs/r_key.mdl");
-		bi::setmodel (G->self, QSTRS(75758, "progs/r_key.mdl"));
+		bi::setmodel (self, QSTRS(75758, "progs/r_key.mdl"));
 		// cu_keyType = "Runekey";
 		G->cu_keyType = QSTRS(75759, "Runekey");
 		// self.skin = 0;
@@ -491,23 +489,23 @@ void cu_item_key1 ()
 		break;
 	case 2:
 		// cu_precache_model2_safe ("progs/b_s_key.mdl");
-		qc::cu_precache_model2_safe(QSTRS(53974, "progs/b_s_key.mdl"));
+		qc::cu_precache_model2_safe(self, QSTRS(53974, "progs/b_s_key.mdl"));
 		// setmodel (self, "progs/b_s_key.mdl");
-		bi::setmodel (G->self, QSTRS(53974, "progs/b_s_key.mdl"));
+		bi::setmodel (self, QSTRS(53974, "progs/b_s_key.mdl"));
 		// cu_keyType = "Keycard";
 		G->cu_keyType = QSTRS(75760, "Keycard");
 		break;
 	}
 	// cu_key_setsounds();
-	qc::cu_key_setsounds();
+	qc::cu_key_setsounds(self);
 	// self.touch = cu_key_touch;
 	self.set (&qfields::touch, G->cu_key_touch);
 	// self.items = cu_IT_KEY1;
 	self.set (&qfields::items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
 	// setsize (self, '-16 -16 -24', '16 16 32');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// cu_StartItem ();
-	qc::cu_StartItem();
+	qc::cu_StartItem(self);
 	// }
 }
 
@@ -518,14 +516,13 @@ Keys:
 "target"		fired when picked up
 */
 // copper/cu_item_keys_runes.qc:307
-void cu_item_key2 ()
+void cu_item_key2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_key2);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -535,9 +532,9 @@ void cu_item_key2 ()
 	{
 	case 0:
 		// cu_precache_model_safe ("progs/m_key.mdl");
-		qc::cu_precache_model_safe(QSTRS(75756, "progs/m_key.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75756, "progs/m_key.mdl"));
 		// setmodel (self, "progs/m_key.mdl");
-		bi::setmodel (G->self, QSTRS(75756, "progs/m_key.mdl"));
+		bi::setmodel (self, QSTRS(75756, "progs/m_key.mdl"));
 		// cu_keyType = "Key";
 		G->cu_keyType = QSTRS(75757, "Key");
 		// self.skin = 1;
@@ -546,9 +543,9 @@ void cu_item_key2 ()
 		break;
 	case 1:
 		// cu_precache_model_safe ("progs/r_key.mdl");
-		qc::cu_precache_model_safe(QSTRS(75758, "progs/r_key.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75758, "progs/r_key.mdl"));
 		// setmodel (self, "progs/r_key.mdl");
-		bi::setmodel (G->self, QSTRS(75758, "progs/r_key.mdl"));
+		bi::setmodel (self, QSTRS(75758, "progs/r_key.mdl"));
 		// cu_keyType = "Runekey";
 		G->cu_keyType = QSTRS(75759, "Runekey");
 		// self.skin = 1;
@@ -557,23 +554,23 @@ void cu_item_key2 ()
 		break;
 	case 2:
 		// cu_precache_model2_safe ("progs/b_g_key.mdl");
-		qc::cu_precache_model2_safe(QSTRS(53986, "progs/b_g_key.mdl"));
+		qc::cu_precache_model2_safe(self, QSTRS(53986, "progs/b_g_key.mdl"));
 		// setmodel (self, "progs/b_g_key.mdl");
-		bi::setmodel (G->self, QSTRS(53986, "progs/b_g_key.mdl"));
+		bi::setmodel (self, QSTRS(53986, "progs/b_g_key.mdl"));
 		// cu_keyType = "Keycard";
 		G->cu_keyType = QSTRS(75760, "Keycard");
 		break;
 	}
 	// cu_key_setsounds();
-	qc::cu_key_setsounds();
+	qc::cu_key_setsounds(self);
 	// self.touch = cu_key_touch;
 	self.set (&qfields::touch, G->cu_key_touch);
 	// self.items = cu_IT_KEY2;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_BUSY_);
 	// setsize (self, '-16 -16 -24', '16 16 32');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// cu_StartItem ();
-	qc::cu_StartItem();
+	qc::cu_StartItem(self);
 	// }
 }
 
@@ -627,15 +624,14 @@ Keys:
 "targetname" entity name
 */
 // copper/cu_item_keys_runes.qc:423
-void cu_item_sigil ()
+void cu_item_sigil (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_sigil);
-	const Ent self = game::self ();
 	float t0;
 	int cu_msg;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -654,49 +650,49 @@ void cu_item_sigil ()
 	if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 	{
 		// cu_precache_model2_safe ("progs/end4.mdl");
-		qc::cu_precache_model2_safe(QSTRS(53993, "progs/end4.mdl"));
+		qc::cu_precache_model2_safe(self, QSTRS(53993, "progs/end4.mdl"));
 		// setmodel (self, "progs/end4.mdl");
-		bi::setmodel (G->self, QSTRS(53993, "progs/end4.mdl"));
+		bi::setmodel (self, QSTRS(53993, "progs/end4.mdl"));
 		// cu_msg = "You got the rune\n of Elder Magic!";
 		cu_msg = QSTR(75761, "You got the rune\n of Elder Magic!");
 		// self.cu_svflags = 8;
-		QSETF(G->self, fld::cu_svflags, 791035, 8.0f);
+		QSETF(self, fld::cu_svflags, 791035, 8.0f);
 		// else if (self.spawnflags & 4)
 	}
 	else if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{
 		// cu_precache_model2_safe ("progs/end3.mdl");
-		qc::cu_precache_model2_safe(QSTRS(53992, "progs/end3.mdl"));
+		qc::cu_precache_model2_safe(self, QSTRS(53992, "progs/end3.mdl"));
 		// setmodel (self, "progs/end3.mdl");
-		bi::setmodel (G->self, QSTRS(53992, "progs/end3.mdl"));
+		bi::setmodel (self, QSTRS(53992, "progs/end3.mdl"));
 		// cu_msg = "You got the rune\n of Hell Magic!";
 		cu_msg = QSTR(75762, "You got the rune\n of Hell Magic!");
 		// self.cu_svflags = 4;
-		QSETF(G->self, fld::cu_svflags, 791048, 4.0f);
+		QSETF(self, fld::cu_svflags, 791048, 4.0f);
 		// else if (self.spawnflags & 2)
 	}
 	else if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// cu_precache_model2_safe ("progs/end2.mdl");
-		qc::cu_precache_model2_safe(QSTRS(53991, "progs/end2.mdl"));
+		qc::cu_precache_model2_safe(self, QSTRS(53991, "progs/end2.mdl"));
 		// setmodel (self, "progs/end2.mdl");
-		bi::setmodel (G->self, QSTRS(53991, "progs/end2.mdl"));
+		bi::setmodel (self, QSTRS(53991, "progs/end2.mdl"));
 		// cu_msg = "You got the rune\n of Black Magic!";
 		cu_msg = QSTR(75763, "You got the rune\n of Black Magic!");
 		// self.cu_svflags = 2;
-		QSETF(G->self, fld::cu_svflags, 791061, 2.0f);
+		QSETF(self, fld::cu_svflags, 791061, 2.0f);
 		// else if (self.spawnflags & 1)
 	}
 	else if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_precache_model_safe ("progs/end1.mdl");
-		qc::cu_precache_model_safe(QSTRS(53990, "progs/end1.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(53990, "progs/end1.mdl"));
 		// setmodel (self, "progs/end1.mdl");
-		bi::setmodel (G->self, QSTRS(53990, "progs/end1.mdl"));
+		bi::setmodel (self, QSTRS(53990, "progs/end1.mdl"));
 		// cu_msg = "You got the rune\n of Earth Magic!";
 		cu_msg = QSTR(75764, "You got the rune\n of Earth Magic!");
 		// self.cu_svflags = 1;
-		QSETF(G->self, fld::cu_svflags, 791074, 1.0f);
+		QSETF(self, fld::cu_svflags, 791074, 1.0f);
 		// else
 		// if (!self.model)
 	}
@@ -708,16 +704,16 @@ void cu_item_sigil ()
 			self.set (&qfields::model, QSTRS(53990, "progs/end1.mdl"));
 		}
 		// cu_precache_model2_safe(self.model);
-		qc::cu_precache_model2_safe(self->model);
+		qc::cu_precache_model2_safe(self, self->model);
 		// setmodel(self, self.model);
-		bi::setmodel (G->self, self->model);
+		bi::setmodel (self, self->model);
 		// if (!self.cu_svflags)
 		if (!QI(self->cu_jump_flag))
 		{
 			// dprint("\bwarning:\b no serverflag or episode set for item_sigil");
 			bi::dprint (QSTRS(75765, "........ no serverflag or episode set for item_sigil"));
 			// self.cu_svflags = 16;
-			QSETF(G->self, fld::cu_svflags, 791091, 16.0f);
+			QSETF(self, fld::cu_svflags, 791091, 16.0f);
 		}
 		// if (self.message == cu_string_null)
 	}
@@ -737,9 +733,9 @@ void cu_item_sigil ()
 	// self.touch = cu_sigil_touch;
 	self.set (&qfields::touch, G->cu_sigil_touch);
 	// setsize (self, '-16 -16 -24', '16 16 32');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// cu_StartItem ();
-	qc::cu_StartItem();
+	qc::cu_StartItem(self);
 	// }
 }
 } // namespace qc
@@ -807,19 +803,19 @@ void cu_key_sound ()
 void cu_key_setsounds ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_key_setsounds ();
+	qc::cu_key_setsounds (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_key1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_key1 ();
+	qc::cu_item_key1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_key2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_key2 ();
+	qc::cu_item_key2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_sigil_touch ()
@@ -831,7 +827,7 @@ void cu_sigil_touch ()
 void cu_item_sigil ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_sigil ();
+	qc::cu_item_sigil (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

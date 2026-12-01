@@ -671,7 +671,7 @@ void VR_Stealth_TestFrame ()
 			}
 			else
 			{
-				qc::monster_use();
+				qc::monster_use(game::self ());
 				// self = os;
 			}
 			G->self = Ent (os);
@@ -1021,7 +1021,7 @@ void VR_Stealth_TestFrame ()
 			// self.enemy = p;
 			game::self ().set (&qfields::enemy, Ent (p));
 			// VR_Stealth_Found(); // (AD's FoundTarget for AD's monsters)
-			qc::VR_Stealth_Found();
+			qc::VR_Stealth_Found(game::self ());
 			// self = os;
 			G->self = Ent (os);
 			// VR_STT_Stage(1);

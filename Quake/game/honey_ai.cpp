@@ -36,12 +36,12 @@ namespace qc
 {
 
 // honey_ai.qc:10
-float point_visible (glm::vec3 spot1, glm::vec3 spot2)
+float point_visible (Ent self, glm::vec3 spot1, glm::vec3 spot2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::point_visible);
 	// VR_Stealth_Line(spot1, spot2, TRUE, self); // QVR: and grates, fences, glass under the stealth rules (vr_stealth.qc)
-	qc::VR_Stealth_Line(spot1, spot2, G->TRUE_, G->self);
+	qc::VR_Stealth_Line(spot1, spot2, G->TRUE_, self);
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
@@ -61,7 +61,7 @@ float point_visible (glm::vec3 spot1, glm::vec3 spot2)
 }
 
 // honey_ai.qc:39
-float bbox_visible (Ent client, glm::vec3 spot2)
+float bbox_visible (Ent self, Ent client, glm::vec3 spot2)
 {
 	const FnFrame frame (fnum::bbox_visible);
 	float res, bbox_scale;
@@ -77,7 +77,7 @@ float bbox_visible (Ent client, glm::vec3 spot2)
 	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
 	// res = point_visible(bboxspot, spot2);
-	res = qc::point_visible(bboxspot, spot2);
+	res = qc::point_visible(self, bboxspot, spot2);
 	// if(res) return res;
 	if (res != 0.0f)
 	{
@@ -90,7 +90,7 @@ float bbox_visible (Ent client, glm::vec3 spot2)
 	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
 	// res = point_visible(bboxspot, spot2);
-	res = qc::point_visible(bboxspot, spot2);
+	res = qc::point_visible(self, bboxspot, spot2);
 	// if(res) return res;
 	if (res != 0.0f)
 	{
@@ -103,7 +103,7 @@ float bbox_visible (Ent client, glm::vec3 spot2)
 	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
 	// res = point_visible(bboxspot, spot2);
-	res = qc::point_visible(bboxspot, spot2);
+	res = qc::point_visible(self, bboxspot, spot2);
 	// if(res) return res;
 	if (res != 0.0f)
 	{
@@ -116,7 +116,7 @@ float bbox_visible (Ent client, glm::vec3 spot2)
 	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
 	// res = point_visible(bboxspot, spot2);
-	res = qc::point_visible(bboxspot, spot2);
+	res = qc::point_visible(self, bboxspot, spot2);
 	// if(res) return res;
 	if (res != 0.0f)
 	{
@@ -127,11 +127,10 @@ float bbox_visible (Ent client, glm::vec3 spot2)
 }
 
 // honey_ai.qc:82
-float infront_v (glm::vec3 targ)
+float infront_v (Ent self, glm::vec3 targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::infront_v);
-	const Ent self = game::self ();
 	float dot;
 	glm::vec3 vec;
 	// makevectors(self.angles);
@@ -165,11 +164,11 @@ float canSee (Ent src, Ent targ)
 	// self = src;
 	G->self = src;
 	// if(infront(targ))
-	t0 = qc::infront(targ) != 0.0f;
+	t0 = qc::infront(game::self (), targ) != 0.0f;
 	if (t0)
 	{
 		// if(bbox_visible(targ, src.origin + src.view_ofs))
-		t0 = qc::bbox_visible(targ, E(src)->origin + E(src)->view_ofs) != 0.0f;
+		t0 = qc::bbox_visible(game::self (), targ, E(src)->origin + E(src)->view_ofs) != 0.0f;
 		if (t0)
 		{
 			// res = TRUE;
@@ -189,17 +188,17 @@ namespace qct
 void point_visible ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::point_visible (QV(OFS_PARM0), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::point_visible (game::self (), QV(OFS_PARM0), QV(OFS_PARM1));
 }
 void bbox_visible ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bbox_visible (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::bbox_visible (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void infront_v ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::infront_v (QV(OFS_PARM0));
+	F(OFS_RETURN) = qc::infront_v (game::self (), QV(OFS_PARM0));
 }
 void canSee ()
 {

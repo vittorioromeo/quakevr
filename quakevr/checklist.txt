@@ -42,6 +42,8 @@ VR: climb a rope, a chain and a pole: each hand turned round it towards its side
 Flat-screen: kick and jump-kick a grunt in the body and in the face: each kick lands like a punch (the punch's thump and blood on top of the shove sound, more damage to the head, now and then teeth knocked out of a face) and still shoves it back as before. {tags:flatscreen,enemies} {test:flatkick_disarm}
 Flat-screen: with an axe or a sword in your hand, kick grunts many times: a kick hits like a bare fist and never cuts, takes a limb off or beheads the way the blade would. {tags:flatscreen,enemies,weapons} {test:flatkick_disarm}
 VR: On the Quest, Debug > Profiling and Memory > Single-Pass Stereo on: both eyes look right in the hub (no black shapes against the sky) {tags:quest,vr} {test:stereo_single_es}
+VR: grab a knocked-down sword grunt's sword as it rolls to get up and pull: its arm follows smoothly, the sword comes out within a second {tags:vr,enemies,weapons} {test:agrunt_92}
+VR: A revolver grunt knocked onto its back swings its gun round and shoots at you within a second or two, not into the floor {tags:vr,enemies} {test:agrunt_239}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

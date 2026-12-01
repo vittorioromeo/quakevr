@@ -497,7 +497,7 @@ float VR_AGAM_SpawnOk (Ent p, float reserve)
 		return G->TRUE_;
 	}
 	// float size = VR_AG_ClipOf(p.weapon, p.weaponinst);
-	size = qc::VR_AG_ClipOf(E(p)->weapon, E(p)->weaponinst);
+	size = qc::VR_AG_ClipOf(game::self (), E(p)->weapon, E(p)->weaponinst);
 	// vr_agam_line = sprintf("%s clip %g/%g, reserve %g (%.1f magazines)", p.netname, p.weaponinst.wi_clip, size, reserve,
 	t0 = E(p)->weaponinst.ofs ();
 	// size > 0 ? reserve / size : 0);
@@ -926,7 +926,7 @@ void VR_AGAM_Frame ()
 		t0 = QI(QF(p) && QF(t0));
 		if (t0)
 		{
-			t1 = qc::VR_AG_ClipOf(E(p)->weapon, E(p)->weaponinst) > 1.0f;
+			t1 = qc::VR_AG_ClipOf(game::self (), E(p)->weapon, E(p)->weaponinst) > 1.0f;
 		}
 		t0 = QI(QF(t0) && t1);
 		if (t0)

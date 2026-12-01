@@ -152,11 +152,10 @@ float VR_Lean_Scan (Ent m, Ent t, glm::vec3 eye)
 }
 
 // vr_leanaim.qc:79
-float VR_Lean_Sight (Ent client, glm::vec3 spot1)
+float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Sight);
-	const Ent self = game::self ();
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float expo, t0;
 	// if(!cvar_hget(cvarh_vr_monster_lean) || !(self.flags & FL_MONSTER) || client.classname != "player" ||
@@ -182,7 +181,7 @@ float VR_Lean_Sight (Ent client, glm::vec3 spot1)
 		return 0.0f;
 	}
 	// float expo = VR_Lean_Scan(self, client, spot1);
-	expo = qc::VR_Lean_Scan(G->self, client, spot1);
+	expo = qc::VR_Lean_Scan(self, client, spot1);
 	// if(expo <= 0)
 	if (expo <= 0.0f)
 	{
@@ -206,11 +205,10 @@ float VR_Lean_Sight (Ent client, glm::vec3 spot1)
 }
 
 // vr_leanaim.qc:101
-float VR_Lean_Clear (Ent targ)
+float VR_Lean_Clear (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Clear);
-	const Ent self = game::self ();
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	int t0;
 	// return targ == self.enemy && self.vr_lean_seen == time && time - self.vr_lean_since >= cvar_hget(cvarh_vr_monster_lean_react);
@@ -379,12 +377,12 @@ void VR_Lean_Scan ()
 void VR_Lean_Sight ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Lean_Sight (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Lean_Sight (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void VR_Lean_Clear ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Lean_Clear (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::VR_Lean_Clear (game::self (), Ent (I(OFS_PARM0)));
 }
 void VR_Lean_Spread ()
 {

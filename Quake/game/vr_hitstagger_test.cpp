@@ -211,7 +211,7 @@ void VR_HitStagger_Test (float xMode)
 		// VR_Carry_Throw(prop, to * cvar_hget(cvarh_vr_test_throw_up_speed) * VRMetersToUnits());
 		v0 = to * qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed);
 		v0 = v0 * qc::VRMetersToUnits();
-		qc::VR_Carry_Throw(Ent (prop), v0);
+		qc::VR_Carry_Throw(self, Ent (prop), v0);
 		// dprint(sprintf("hit stagger test: %s (%.1f kg) thrown at %s at %.1f m/s\n", prop.classname, VR_Thrown_Mass(prop),
 		// best.classname, cvar_hget(cvarh_vr_test_throw_up_speed)));
 		t0 = qc::VR_Thrown_Mass(Ent (prop));

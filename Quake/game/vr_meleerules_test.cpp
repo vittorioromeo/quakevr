@@ -543,7 +543,7 @@ void VR_MRT_ParryFrame ()
 				F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(17.0f);
 				qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, F(OFS_RETURN));
 				// W_SetCurrentAmmoFor(cVR_MainHand);
-				qc::W_SetCurrentAmmoFor(G->TRUE_);
+				qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 				// self = wasGive;
 			}
 			// vr_mrt_grip0 = cvar_hget(cvarh_vr_weapon_grip_mode);
@@ -646,7 +646,7 @@ void VR_MRT_ParryFrame ()
 		{
 			const SelfScope selfScope2 (G->vr_mrt_mon);
 			// float woke = AD_TestWake(p);
-			woke = qc::AD_TestWake(Ent (p));
+			woke = qc::AD_TestWake(game::self (), Ent (p));
 			// self = os;
 		}
 		// if(!woke)

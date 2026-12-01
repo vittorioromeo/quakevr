@@ -10943,7 +10943,7 @@ void VR_AGTT_Hunt (Ent g_)
 	// self.enemy = vr_agtt_pl;
 	game::self ().set (&qfields::enemy, G->vr_agtt_pl);
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(game::self ());
 	// self = oldself;
 	// };
 }
@@ -11116,7 +11116,7 @@ float VR_AGTT_Reload (float wid)
 		{
 			const SelfScope selfScope (G->vr_agtt_g);
 			// vr_ag_reload1();
-			qc::vr_ag_reload1();
+			qc::vr_ag_reload1(game::self ());
 			// self = oldself;
 		}
 		// vr_agtt_t0 = time;
@@ -11164,7 +11164,7 @@ float VR_AGTT_Step (Ent g_, float rel)
 	{
 		const SelfScope selfScope (g_);
 		// VR_AG_Walk(g.angles_y + rel, 10);
-		qc::VR_AG_Walk(E(g_)->angles.y + rel, 10.0f);
+		qc::VR_AG_Walk(game::self (), E(g_)->angles.y + rel, 10.0f);
 		// self = oldself;
 	}
 	// float d = vlen(g.origin - o);

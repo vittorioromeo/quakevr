@@ -75,11 +75,10 @@ namespace qc
 {
 
 // ad/ad_ai_projectiles.qc:58
-void ad_Particle_Bullet ()
+void ad_Particle_Bullet (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Particle_Bullet);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
 	// if (self.waitmin > time) return;
@@ -90,7 +89,7 @@ void ad_Particle_Bullet ()
 	// if (self.delay < time) ad_entity_remove(self, 1);
 	if (self->delay < G->time)
 	{
-		qc::ad_entity_remove(G->self, 1.0f);
+		qc::ad_entity_remove(self, 1.0f);
 		// };
 		return;
 	}
@@ -136,7 +135,7 @@ void ad_Touch_Bullet ()
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) {ad_entity_remove(self, 0.1); return;}
-	t0 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
+	t0 = qc::ad_check_skycontent(game::self (), E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
 		qc::ad_entity_remove(G->self, 0.100000001f);
@@ -264,19 +263,18 @@ s474735:
 }
 
 // ad/ad_ai_projectiles.qc:153
-void ad_Launch_Bullet (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, float ad_proj_speed)
+void ad_Launch_Bullet (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, float ad_proj_speed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Launch_Bullet);
-	const Ent self = game::self ();
 	float t1;
 	int t0;
 	// ad_proj_speed = VR_AD_PelletSpeed(self, ad_proj_speed);
-	ad_proj_speed = qc::VR_AD_PelletSpeed(G->self, ad_proj_speed);
+	ad_proj_speed = qc::VR_AD_PelletSpeed(self, ad_proj_speed);
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	G->ad_newmis.set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, self);
 	// ad_newmis.classname = "proj_bullet"; // obj name, not really used anymore
 	G->ad_newmis.set (&qfields::classname, QSTRS(67631, "proj_bullet"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
@@ -380,11 +378,10 @@ void ad_Launch_Bullet (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 }
 
 // ad/ad_ai_projectiles.qc:212
-void ad_Launch_Shells (float ad_bullet_count, glm::vec3 ad_bullet_spread, float ad_bullet_type)
+void ad_Launch_Shells (Ent self, float ad_bullet_count, glm::vec3 ad_bullet_spread, float ad_bullet_type)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Launch_Shells);
-	const Ent self = game::self ();
 	float ad_bullet_speed, ad_var_speed, t0;
 	glm::vec3 ad_src_origin, ad_bullet_dir, ad_spread_dir, v0;
 	// if (self.flags & ad_FL_CLIENT) {
@@ -408,7 +405,7 @@ void ad_Launch_Shells (float ad_bullet_count, glm::vec3 ad_bullet_spread, float 
 		}
 		if (G->ad_autoaim_cvar < 1.0f)
 		{
-			ad_bullet_dir = qc::aim(G->self, G->ad_SPEED_PLAYAIM);
+			ad_bullet_dir = qc::aim(self, G->ad_SPEED_PLAYAIM);
 			// else ad_bullet_dir = normalize(v_forward * ad_bullet_speed);
 		}
 		else
@@ -432,10 +429,10 @@ void ad_Launch_Shells (float ad_bullet_count, glm::vec3 ad_bullet_spread, float 
 		// ad_bullet_dir = normalize (ad_bullet_dir - self.origin);
 		ad_bullet_dir = qbi::normalize(ad_bullet_dir - self->origin);
 		// ad_bullet_dir = VR_AimCone_Bend(ad_bullet_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-		ad_bullet_dir = qc::VR_AimCone_Bend(ad_bullet_dir, G->TRUE_);
+		ad_bullet_dir = qc::VR_AimCone_Bend(self, ad_bullet_dir, G->TRUE_);
 		// ad_Launch_Bullet(ad_src_origin, ad_bullet_dir, ad_CT_PROJ_TRACE, ad_bullet_speed);
 	}
-	qc::ad_Launch_Bullet(ad_src_origin, ad_bullet_dir, G->ad_CT_PROJ_TRACE, ad_bullet_speed);
+	qc::ad_Launch_Bullet(self, ad_src_origin, ad_bullet_dir, G->ad_CT_PROJ_TRACE, ad_bullet_speed);
 	// while (ad_bullet_count > 0) {
 	for (;;)
 	{
@@ -450,7 +447,7 @@ void ad_Launch_Shells (float ad_bullet_count, glm::vec3 ad_bullet_spread, float 
 		t0 = qc::ad_crandom() * ad_bullet_spread.y;
 		ad_spread_dir = v0 + (t0 * G->v_up);
 		// ad_Launch_Bullet(ad_src_origin, ad_spread_dir, ad_bullet_type, ad_var_speed);
-		qc::ad_Launch_Bullet(ad_src_origin, ad_spread_dir, ad_bullet_type, ad_var_speed);
+		qc::ad_Launch_Bullet(self, ad_src_origin, ad_spread_dir, ad_bullet_type, ad_var_speed);
 		// ad_bullet_count = ad_bullet_count - 1;
 		ad_bullet_count = ad_bullet_count - 1.0f;
 	}
@@ -459,11 +456,10 @@ void ad_Launch_Shells (float ad_bullet_count, glm::vec3 ad_bullet_spread, float 
 }
 
 // ad/ad_ai_projectiles.qc:264
-void ad_Particle_Plasma ()
+void ad_Particle_Plasma (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Particle_Plasma);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
 	// if (self.waitmin > time) return;
@@ -474,7 +470,7 @@ void ad_Particle_Plasma ()
 	// if (self.ad_attack_finished < time) {ad_entity_remove(self, 0.1); return;}
 	if (self->ad_attack_finished < G->time)
 	{
-		qc::ad_entity_remove(G->self, 0.100000001f);
+		qc::ad_entity_remove(self, 0.100000001f);
 		return;
 	}
 	// if (random() < 0.5 && !ad_ext_dppart) {
@@ -556,7 +552,7 @@ void ad_Touch_PlasmaProjectile ()
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) {ad_entity_remove(self, 0.1); return;}
-	t1 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
+	t1 = qc::ad_check_skycontent(game::self (), E(G->self)->origin) != 0.0f;
 	if (QI(t1))
 	{
 		qc::ad_entity_remove(G->self, 0.100000001f);
@@ -578,7 +574,7 @@ void ad_Touch_PlasmaProjectile ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_LASER, 0); // Quake VR: every projectile's hit (weapons.qc)
-	qc::VR_Proj_Begin(G->VR_ATT_DAGGER_, 0.0f);
+	qc::VR_Proj_Begin(game::self (), G->VR_ATT_DAGGER_, 0.0f);
 	// if (VR_ADGun_IsElectric(self)) VR_ADGun_BoltFx(self.origin, self.velocity, ad_TRUE);
 	t1 = qc::VR_ADGun_IsElectric(G->self) != 0.0f;
 	if (QI(t1))
@@ -805,7 +801,7 @@ void ad_Touch_PlasmaProjectile ()
 		ad_tself = G->self.ofs ();
 		G->self = G->other;
 		// ad_launch_plasma(ad_org, ad_dir, ad_CT_REFLECTPLASMA, ad_SPEED_REFLECTION);
-		qc::ad_launch_plasma(ad_org, ad_dir, G->ad_CT_REFLECTPLASMA, G->VR_TRAILER_CLEAN_RADIUS_);
+		qc::ad_launch_plasma(game::self (), ad_org, ad_dir, G->ad_CT_REFLECTPLASMA, G->VR_TRAILER_CLEAN_RADIUS_);
 		// self = ad_tself;
 		G->self = Ent (ad_tself);
 	}
@@ -817,18 +813,18 @@ void ad_Touch_PlasmaProjectile ()
 }
 
 // ad/ad_ai_projectiles.qc:419
-void ad_launch_plasma (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, float ad_proj_speed)
+void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, float ad_proj_speed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_launch_plasma);
 	int t0;
 	glm::vec3 v0;
 	// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-	ad_dir = qc::VR_AimCone_Bend(ad_dir, G->TRUE_);
+	ad_dir = qc::VR_AimCone_Bend(self, ad_dir, G->TRUE_);
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	G->ad_newmis.set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, self);
 	// ad_newmis.classname = "proj_plasma"; // obj name, not really used anymore
 	G->ad_newmis.set (&qfields::classname, QSTRS(67635, "proj_plasma"));
 	// ad_newmis.ad_classtype = ad_CT_PROJ_PLASMA; // Class type number, quick identity
@@ -1078,17 +1074,16 @@ void ad_launch_plasma (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 }
 
 // ad/ad_ai_projectiles.qc:543
-void ad_Think_Projectile ()
+void ad_Think_Projectile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Think_Projectile);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
 	// if (self.ad_attack_lifetime < time) {ad_entity_remove(self, 0.1); return;}
 	if (self->ad_attack_lifetime < G->time)
 	{
-		qc::ad_entity_remove(G->self, 0.100000001f);
+		qc::ad_entity_remove(self, 0.100000001f);
 		return;
 	}
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
@@ -1121,7 +1116,7 @@ void ad_Touch_Projectile ()
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) {ad_entity_remove(self, 0.1); return;}
-	t1 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
+	t1 = qc::ad_check_skycontent(game::self (), E(G->self)->origin) != 0.0f;
 	if (QI(t1))
 	{
 		qc::ad_entity_remove(G->self, 0.100000001f);
@@ -1151,7 +1146,7 @@ void ad_Touch_Projectile ()
 	{
 		ternary = G->TRUE_;
 	}
-	qc::VR_Proj_Begin(ternary, 0.0f);
+	qc::VR_Proj_Begin(game::self (), ternary, 0.0f);
 	// self.touch = ad_SUB_Null;
 	game::self ().set (&qfields::touch, G->ad_SUB_Null);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1403,7 +1398,7 @@ void ad_Touch_Projectile ()
 				ad_tself = G->self.ofs ();
 				G->self = G->other;
 				// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_REFNG, ad_SPEED_REFLECTION);
-				qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_REFNG, G->VR_TRAILER_CLEAN_RADIUS_);
+				qc::ad_launch_projectile(game::self (), ad_org, ad_dir, G->ad_CT_PROJ_REFNG, G->VR_TRAILER_CLEAN_RADIUS_);
 				// self = ad_tself;
 				G->self = Ent (ad_tself);
 			}
@@ -1474,7 +1469,7 @@ void ad_Touch_Projectile ()
 				// self = self.owner;
 				G->self = E(G->self)->owner;
 				// ad_launch_projectile(ad_org, ad_dir, ad_proj_type, ad_proj_speed);
-				qc::ad_launch_projectile(ad_org, ad_dir, ad_proj_type, ad_proj_speed);
+				qc::ad_launch_projectile(game::self (), ad_org, ad_dir, ad_proj_type, ad_proj_speed);
 				// self = ad_tself;
 				G->self = Ent (ad_tself);
 			}
@@ -1700,20 +1695,19 @@ void ad_Touch_Projectile ()
 }
 
 // ad/ad_ai_projectiles.qc:844
-void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, float ad_proj_speed)
+void ad_launch_projectile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, float ad_proj_speed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_launch_projectile);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 v0;
 	// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-	ad_dir = qc::VR_AimCone_Bend(ad_dir, G->TRUE_);
+	ad_dir = qc::VR_AimCone_Bend(self, ad_dir, G->TRUE_);
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	G->ad_newmis.set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, self);
 	// ad_newmis.classname = "proj_nail";  // obj name, not really used anymore
 	G->ad_newmis.set (&qfields::classname, QSTRS(67644, "proj_nail"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
@@ -1847,7 +1841,7 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 		// setmodel (ad_newmis, ad_MODEL_PROJ_DLORD1);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DLORD1));
 		// if (ad_visible(self.enemy)) {
-		t0 = QI(qc::ad_visible(self->enemy) != 0.0f);
+		t0 = QI(qc::ad_visible(self, self->enemy) != 0.0f);
 		if (t0)
 		{
 			// ad_newmis.enemy = self.enemy;
@@ -2021,7 +2015,7 @@ void ad_Touch_HomingMissile ()
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) {ad_entity_remove(self, 0.1); return;}
-	t0 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
+	t0 = qc::ad_check_skycontent(game::self (), E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
 		qc::ad_entity_remove(G->self, 0.100000001f);
@@ -2033,7 +2027,7 @@ void ad_Touch_HomingMissile ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // Quake VR: every projectile's hit (weapons.qc)
-	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if (ad_ai_immunebreakable(self.ad_oldenemy, other)) {
 	t0 = qc::ad_ai_immunebreakable(Ent (QI(E(G->self)->ad_oldenemy.bits ())), G->other) != 0.0f;
 	if (QI(t0))
@@ -2239,36 +2233,35 @@ void ad_ShalMissileTouch ()
 }
 
 // ad/ad_ai_projectiles.qc:1124
-void ad_Steer_HomingMissile ()
+void ad_Steer_HomingMissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Steer_HomingMissile);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 v0;
 	// if (self.enemy.health < 1) { remove(self); return; }
 	if (E(self->enemy)->health < 1.0f)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// if (ad_intermission_running > 0) { remove(self); return; }
 	if (G->ad_intermission_running > 0.0f)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// if (ad_cinematic_running > 0) { remove(self); return; }
 	if (G->ad_cinematic_running > 0.0f)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// if (self.waitmin < time) self.owner = self;
 	if (self->waitmin < G->time)
 	{
-		self.set (&qfields::owner, G->self);
+		self.set (&qfields::owner, self);
 	}
 	// if (self.owner.health < 1 && self.ad_no_trackondeath == ad_TRUE)
 	t0 = QI(E(self->owner)->health < 1.0f);
@@ -2304,11 +2297,10 @@ void ad_Steer_HomingMissile ()
 }
 
 // ad/ad_ai_projectiles.qc:1156
-void ad_Launch_HomingMissile (glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float ad_proj_type, float ad_proj_speed)
+void ad_Launch_HomingMissile (Ent self, glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float ad_proj_type, float ad_proj_speed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Launch_HomingMissile);
-	const Ent self = game::self ();
 	float ad_dist, ad_flytime, t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// makevectors(self.angles);
@@ -2317,7 +2309,7 @@ void ad_Launch_HomingMissile (glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float a
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_orgofs);
 	// if (ad_entity_pcontent(ad_org)) return;
-	t0 = qc::ad_entity_pcontent(ad_org) != 0.0f;
+	t0 = qc::ad_entity_pcontent(self, ad_org) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2325,8 +2317,8 @@ void ad_Launch_HomingMissile (glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float a
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = ad_newmis.ad_oldenemy = self;
-	G->ad_newmis.set (&qfields::ad_oldenemy, G->self);
-	G->ad_newmis.set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::ad_oldenemy, self);
+	G->ad_newmis.set (&qfields::owner, self);
 	// ad_newmis.classname = "proj_rocket";  // obj name, not really used anymore
 	G->ad_newmis.set (&qfields::classname, QSTRS(67645, "proj_rocket"));
 	// ad_newmis.ad_classtype = ad_proj_type;   // Class type number, quick identity
@@ -2461,7 +2453,7 @@ void ad_Touch_Missile ()
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) {ad_entity_remove(self, 0.1); return;}
-	t0 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
+	t0 = qc::ad_check_skycontent(game::self (), E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
 		qc::ad_entity_remove(G->self, 0.100000001f);
@@ -2500,7 +2492,7 @@ void ad_Touch_Missile ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // Quake VR: every projectile's hit (weapons.qc)
-	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if (ad_ai_immunebreakable(self.owner, other)) {
 	t0 = qc::ad_ai_immunebreakable(Ent (QI(E(G->self)->owner.bits ())), G->other) != 0.0f;
 	if (QI(t0))
@@ -2596,7 +2588,7 @@ void ad_Touch_Missile ()
 				game::self ().set (&qfields::ad_gib1frame, 9.0f);
 				// ad_ThrowGib(11, rint(0.5 + random()*3) );
 				t0 = qbi::random() * 3.0f;
-				qc::ad_ThrowGib(11.0f, qbi::rint(0.5f + t0));
+				qc::ad_ThrowGib(game::self (), 11.0f, qbi::rint(0.5f + t0));
 				// self.origin = self.oldorigin;
 				game::self ().set (&qfields::origin, E(G->self)->oldorigin);
 				// else if (self.ad_classtype == ad_CT_PROJ_ARMY) self.pos1 = ad_DAMAGE_RLARMY;
@@ -2831,18 +2823,17 @@ void ad_Touch_Missile ()
 }
 
 // ad/ad_ai_projectiles.qc:1407
-void ad_Puff_Missile ()
+void ad_Puff_Missile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Puff_Missile);
-	const Ent self = game::self ();
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin, "");
 	QSETV(OFS_PARM1, self->origin);
 	F(OFS_PARM0) = G->IID_EARTHQUAKE_;
 	I(OFS_PARM2) = QSTR(53425, "");
 	QCPP_CALL(477541, 3, qct::ad_SpawnExplosion);
 	// ad_entity_remove(self, 0.1);
-	qc::ad_entity_remove (G->self, 0.100000001f);
+	qc::ad_entity_remove (self, 0.100000001f);
 	// };
 }
 
@@ -2856,24 +2847,23 @@ void ad_T_MissileTouch ()
 }
 
 // ad/ad_ai_projectiles.qc:1418
-void ad_Steer_LimitedMissile ()
+void ad_Steer_LimitedMissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Steer_LimitedMissile);
-	const Ent self = game::self ();
 	float ad_veclen, ad_vecdist, t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	glm::vec3 v0;
 	// if (ad_intermission_running > 0) { ad_Puff_Missile(); return; }
 	if (G->ad_intermission_running > 0.0f)
 	{
-		qc::ad_Puff_Missile();
+		qc::ad_Puff_Missile(self);
 		return;
 	}
 	// if (ad_cinematic_running > 0) { ad_Puff_Missile(); return; }
 	if (G->ad_cinematic_running > 0.0f)
 	{
-		qc::ad_Puff_Missile();
+		qc::ad_Puff_Missile(self);
 		return;
 	}
 	// if (self.ad_attack_finished < time) {
@@ -2882,7 +2872,7 @@ void ad_Steer_LimitedMissile ()
 		// if (self.ad_part_qctrail == 0) ad_Puff_Missile();
 		if (self->ad_part_qctrail == 0.0f)
 		{
-			qc::ad_Puff_Missile();
+			qc::ad_Puff_Missile(self);
 		}
 		// return;
 		return;
@@ -2896,7 +2886,7 @@ void ad_Steer_LimitedMissile ()
 	if (t0 && QF(t1))
 	{
 		// sound (self, ad_CHAN_WEAPON, self.noise1, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, self->noise1, 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, self->noise1, 1.0f, G->TRUE_);
 	}
 	// self.ad_attack_instant = ad_FALSE;
 	self.set (&qfields::ad_attack_instant, 0.0f);
@@ -2989,17 +2979,16 @@ void ad_Steer_LimitedMissile ()
 }
 
 // ad/ad_ai_projectiles.qc:1517
-void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, float ad_proj_type, float ad_proj_speed)
+void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, float ad_proj_type, float ad_proj_speed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Launch_Missile);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
 	// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-	ad_dir = qc::VR_AimCone_Bend(ad_dir, G->TRUE_);
+	ad_dir = qc::VR_AimCone_Bend(self, ad_dir, G->TRUE_);
 	// if (ad_entity_pcontent(ad_org)) return;
-	t0 = qc::ad_entity_pcontent(ad_org) != 0.0f;
+	t0 = qc::ad_entity_pcontent(self, ad_org) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3007,7 +2996,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	G->ad_newmis.set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, self);
 	// ad_newmis.classname = "proj_rocket"; // obj name, not really used anymore
 	G->ad_newmis.set (&qfields::classname, QSTRS(67645, "proj_rocket"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
@@ -3037,7 +3026,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// if (self.ad_classtype == ad_CT_MONGARGOYLE) ad_newmis.ad_oldenemy = self;
 		if (self->ad_classtype == G->ad_CT_MONGARGOYLE)
 		{
-			G->ad_newmis.set (&qfields::ad_oldenemy, G->self);
+			G->ad_newmis.set (&qfields::ad_oldenemy, self);
 		}
 		// ad_newmis.solid = ad_SOLID_BBOX; VR_Proj_Mark(ad_newmis); // Quake VR: it meets corpses, gibs, knocked-down bodies (weapons.qc)
 	}
@@ -3380,7 +3369,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			G->ad_newmis.set (&qfields::ad_attack_steering, G->VR_SLAP_RADIAL_);
 		}
 		// ad_newmis.enemy = ad_SUB_entEnemyTarget();
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget(self).ofs ();
 		G->ad_newmis.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// ad_newmis.ad_attack_origin = ad_newmis.enemy.origin;
 		v0 = E(E(G->ad_newmis)->enemy)->origin;
@@ -3508,7 +3497,7 @@ void ad_Explode_Grenade ()
 		// ad_ThrowGib(11, rint( 1 + random() * (1 + ad_skill) ));
 		F(OFS_RETURN) = qbi::random();
 		F(OFS_RETURN) = qbi::rint(1.0f + (F(OFS_RETURN) * (1.0f + G->ad_skill)));
-		qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
+		qc::ad_ThrowGib(game::self (), 11.0f, F(OFS_RETURN));
 		// self.origin = self.oldorigin;
 		game::self ().set (&qfields::origin, E(G->self)->oldorigin);
 		// self.noise = "nour/explode2.wav";
@@ -3596,7 +3585,7 @@ void ad_Touch_Grenade ()
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_entity_pcontent(self.origin)) {remove(self); return;}
-	t0 = qc::ad_entity_pcontent(E(G->self)->origin) != 0.0f;
+	t0 = qc::ad_entity_pcontent(game::self (), E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
 		bi::remove (G->self);
@@ -3620,7 +3609,7 @@ void ad_Touch_Grenade ()
 	// self.ad_activate = other;  // Always keep track of what to damage
 	game::self ().set (&qfields::ad_activate, G->other);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // Quake VR: every projectile's hit (weapons.qc)
-	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if (self.ad_classtype == ad_CT_PROJ_MEGG && other.takedamage == ad_DAMAGE_AIM) {
 	t0 = E(G->self)->ad_classtype == G->ad_CT_PROJ_MEGG;
 	if (QI(t0))
@@ -3724,16 +3713,15 @@ void ad_GrenadeTouch ()
 }
 
 // ad/ad_ai_projectiles.qc:1905
-void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, float ad_proj_type)
+void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, float ad_proj_type)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Launch_Grenade);
-	const Ent self = game::self ();
 	float t0;
 	// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_WIDE); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
-	ad_dir = qc::VR_AimCone_Bend(ad_dir, G->VR_ATT_DAGGER_);
+	ad_dir = qc::VR_AimCone_Bend(self, ad_dir, G->VR_ATT_DAGGER_);
 	// if (ad_entity_pcontent(ad_org)) return;
-	t0 = qc::ad_entity_pcontent(ad_org) != 0.0f;
+	t0 = qc::ad_entity_pcontent(self, ad_org) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3741,7 +3729,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	G->ad_newmis.set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, self);
 	// ad_newmis.classname = "proj_grenade"; // obj name, not really used anymore
 	G->ad_newmis.set (&qfields::classname, QSTRS(67662, "proj_grenade"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
@@ -3823,7 +3811,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// ad_newmis.ad_classgroup = ad_CG_MINIONEGG;  // Proper group type
 		G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_MINIONEGG);
 		// ad_newmis.enemy = ad_SUB_entEnemyTarget(); // Make sure got right enemy
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget(self).ofs ();
 		G->ad_newmis.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// ad_newmis.ad_bbmins = ad_VEC_HULLE_MIN;   // Small egg size
 		G->ad_newmis.set (&qfields::ad_bbmins, G->ad_VEC_HULLE_MIN);
@@ -3964,14 +3952,14 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 }
 
 // ad/ad_ai_projectiles.qc:2030
-void ad_MonsterGrenadeSound ()
+void ad_MonsterGrenadeSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_MonsterGrenadeSound);
 	float t0;
 	// { sound (self, ad_CHAN_WEAPON, "weapons/gl_loadshort.wav", 0.1+random()*0.5, ad_ATTN_LOW); };
 	t0 = qbi::random() * 0.5f;
-	qc::sound(G->self, G->TRUE_, QSTRS(67668, "weapons/gl_loadshort.wav"), 0.100000001f + t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(self, G->TRUE_, QSTRS(67668, "weapons/gl_loadshort.wav"), 0.100000001f + t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 }
 
 // ad/ad_ai_projectiles.qc:2032
@@ -3984,17 +3972,16 @@ float ad_MonsterGrenadeSpeed ()
 }
 
 // ad/ad_ai_projectiles.qc:2036
-void ad_MonsterFireGrenade (glm::vec3 ad_grenade_org, glm::vec3 ad_grenade_enemyorg)
+void ad_MonsterFireGrenade (Ent self, glm::vec3 ad_grenade_org, glm::vec3 ad_grenade_enemyorg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_MonsterFireGrenade);
-	const Ent self = game::self ();
 	float t2;
 	glm::vec3 ad_ang, ad_dir, ad_avel;
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "weapons/grenade.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// if ( ad_query_configflag(ad_SVR_ZAWARE) || self.ad_no_zaware ) {
 	t2 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_SECONDARY_);
 	if (t2 || self->ad_no_zaware)
@@ -4014,7 +4001,7 @@ void ad_MonsterFireGrenade (glm::vec3 ad_grenade_org, glm::vec3 ad_grenade_enemy
 	{
 		self.set (&qfields::ad_attack_speed, qc::ad_MonsterGrenadeSpeed());
 		// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, ad_grenade_org, ad_grenade_enemyorg, self.ad_attack_speed);
-		self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, ad_grenade_org, ad_grenade_enemyorg, self->ad_attack_speed));
+		self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self, self->ad_attack_elev, ad_grenade_org, ad_grenade_enemyorg, self->ad_attack_speed));
 		// ad_ang = vectoangles(ad_grenade_enemyorg - ad_grenade_org);
 		ad_ang = bi::vectoangles (ad_grenade_enemyorg - ad_grenade_org);
 		// ad_ang_x = -self.ad_attack_elev;
@@ -4027,16 +4014,15 @@ void ad_MonsterFireGrenade (glm::vec3 ad_grenade_org, glm::vec3 ad_grenade_enemy
 	}
 	ad_avel = qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand);
 	// ad_Launch_Grenade(ad_grenade_org, ad_dir, ad_avel, ad_CT_PROJ_GLMON);
-	qc::ad_Launch_Grenade(ad_grenade_org, ad_dir, ad_avel, G->ad_CT_PROJ_GLMON);
+	qc::ad_Launch_Grenade(self, ad_grenade_org, ad_dir, ad_avel, G->ad_CT_PROJ_GLMON);
 	// };
 }
 
 // ad/ad_ai_projectiles.qc:2069
-void ad_Touch_ShellCasing ()
+void ad_Touch_ShellCasing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Touch_ShellCasing);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_touchedvoid) return;    // Marked for removal
 	if (self->ad_touchedvoid != 0.0f)
@@ -4044,10 +4030,10 @@ void ad_Touch_ShellCasing ()
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) {ad_entity_remove(self, 0.1); return;}
-	t0 = qc::ad_check_skycontent(self->origin) != 0.0f;
+	t0 = qc::ad_check_skycontent(self, self->origin) != 0.0f;
 	if (QI(t0))
 	{
-		qc::ad_entity_remove(G->self, 0.100000001f);
+		qc::ad_entity_remove(self, 0.100000001f);
 		return;
 	}
 	// if (other == self.owner) return;   // Touching self, do nothing
@@ -4068,17 +4054,16 @@ void ad_Touch_ShellCasing ()
 	{
 		// sound(self, ad_CHAN_VOICE, "weapons/shellc.wav", random()*0.25, ad_ATTN_LOW);
 		t0 = qbi::random() * 0.25f;
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(67669, "weapons/shellc.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(67669, "weapons/shellc.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 }
 
 // ad/ad_ai_projectiles.qc:2082
-void ad_Launch_ShellCasing (float ad_shell_qty)
+void ad_Launch_ShellCasing (Ent self, float ad_shell_qty)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Launch_ShellCasing);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_avel, v0;
 	// if ( self.health < 1 ) return;
@@ -4118,7 +4103,7 @@ void ad_Launch_ShellCasing (float ad_shell_qty)
 		// ad_avel = ad_vecrand(0,300,ad_TRUE);
 		ad_avel = qc::ad_vecrand(0.0f, 300.0f, G->TRUE_);
 		// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_SHELLC);
-		qc::ad_Launch_Grenade(ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_SHELLC);
+		qc::ad_Launch_Grenade(self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_SHELLC);
 		// ad_shell_qty = ad_shell_qty - 1;
 		ad_shell_qty = ad_shell_qty - 1.0f;
 	}
@@ -4133,7 +4118,7 @@ namespace qct
 void ad_Particle_Bullet ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Particle_Bullet ();
+	qc::ad_Particle_Bullet (game::self ());
 	QCPP_DONEG();
 }
 void ad_Touch_Bullet ()
@@ -4145,19 +4130,19 @@ void ad_Touch_Bullet ()
 void ad_Launch_Bullet ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Launch_Bullet (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::ad_Launch_Bullet (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void ad_Launch_Shells ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Launch_Shells (F(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_Launch_Shells (game::self (), F(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_Particle_Plasma ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Particle_Plasma ();
+	qc::ad_Particle_Plasma (game::self ());
 	QCPP_DONEG();
 }
 void ad_Touch_PlasmaProjectile ()
@@ -4169,13 +4154,13 @@ void ad_Touch_PlasmaProjectile ()
 void ad_launch_plasma ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_launch_plasma (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::ad_launch_plasma (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void ad_Think_Projectile ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Think_Projectile ();
+	qc::ad_Think_Projectile (game::self ());
 	QCPP_DONEG();
 }
 void ad_Touch_Projectile ()
@@ -4187,7 +4172,7 @@ void ad_Touch_Projectile ()
 void ad_launch_projectile ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_launch_projectile (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::ad_launch_projectile (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void ad_Touch_HomingMissile ()
@@ -4205,13 +4190,13 @@ void ad_ShalMissileTouch ()
 void ad_Steer_HomingMissile ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Steer_HomingMissile ();
+	qc::ad_Steer_HomingMissile (game::self ());
 	QCPP_DONEG();
 }
 void ad_Launch_HomingMissile ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Launch_HomingMissile (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::ad_Launch_HomingMissile (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void ad_Touch_Missile ()
@@ -4223,7 +4208,7 @@ void ad_Touch_Missile ()
 void ad_Puff_Missile ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Puff_Missile ();
+	qc::ad_Puff_Missile (game::self ());
 	QCPP_DONEG();
 }
 void ad_T_MissileTouch ()
@@ -4235,13 +4220,13 @@ void ad_T_MissileTouch ()
 void ad_Steer_LimitedMissile ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Steer_LimitedMissile ();
+	qc::ad_Steer_LimitedMissile (game::self ());
 	QCPP_DONEG();
 }
 void ad_Launch_Missile ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Launch_Missile (QV(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	qc::ad_Launch_Missile (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 	QCPP_DONEG();
 }
 void ad_Explode_Grenade ()
@@ -4271,13 +4256,13 @@ void ad_GrenadeTouch ()
 void ad_Launch_Grenade ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Launch_Grenade (QV(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	qc::ad_Launch_Grenade (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void ad_MonsterGrenadeSound ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_MonsterGrenadeSound ();
+	qc::ad_MonsterGrenadeSound (game::self ());
 	QCPP_DONEG();
 }
 void ad_MonsterGrenadeSpeed ()
@@ -4288,19 +4273,19 @@ void ad_MonsterGrenadeSpeed ()
 void ad_MonsterFireGrenade ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_MonsterFireGrenade (QV(OFS_PARM0), QV(OFS_PARM1));
+	qc::ad_MonsterFireGrenade (game::self (), QV(OFS_PARM0), QV(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_Touch_ShellCasing ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Touch_ShellCasing ();
+	qc::ad_Touch_ShellCasing (game::self ());
 	QCPP_DONEG();
 }
 void ad_Launch_ShellCasing ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Launch_ShellCasing (F(OFS_PARM0));
+	qc::ad_Launch_ShellCasing (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 } // namespace qct

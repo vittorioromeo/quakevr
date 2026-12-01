@@ -37,11 +37,10 @@ namespace qc
 {
 
 // ad/ad_part_manage.qc:104
-void ad_finish_particle ()
+void ad_finish_particle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finish_particle);
-	const Ent self = game::self ();
 	// if (self.ad_classtype != ad_CT_PARTICLE) {
 	if (self->ad_classtype != G->GH_HOLD_SPEED_)
 	{
@@ -65,7 +64,7 @@ void ad_finish_particle ()
 	// self.ad_part_active = ad_FALSE;  // Finished with particle
 	self.set (&qfields::ad_part_active, 0.0f);
 	// setmodel(self, "");    // Remove from world
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (self, QSTRS(53425, ""));
 	// self.owner = world;    // No owner anymore
 	self.set (&qfields::owner, G->world);
 	// self.skin = self.frame = self.flags = ad_FALSE;
@@ -90,7 +89,7 @@ void ad_finish_particle ()
 	// self.ad_entchain = ad_part_free.ad_entchain;  // link new particle forward in chain
 	self.set (&qfields::ad_entchain, E(G->ad_part_free)->ad_entchain);
 	// ad_part_free.ad_entchain = self;    // link free particle to new particle
-	G->ad_part_free.set (&qfields::ad_entchain, G->self);
+	G->ad_part_free.set (&qfields::ad_entchain, self);
 	// if (ad_part_debug == 2) {
 	if (G->ad_part_debug == 2.0f)
 	{
@@ -202,11 +201,10 @@ s459637:
 }
 
 // ad/ad_part_manage.qc:202
-void ad_generate_particlechain ()
+void ad_generate_particlechain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_generate_particlechain);
-	const Ent self = game::self ();
 	float ad_pcount;
 	int ad_part_prev, ad_part_first;
 	// ad_part_first = ad_part_prev = ad_part = world;
@@ -460,7 +458,7 @@ namespace qct
 void ad_finish_particle ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_finish_particle ();
+	qc::ad_finish_particle (game::self ());
 	QCPP_DONEG();
 }
 void ad_fetch_particle ()
@@ -471,7 +469,7 @@ void ad_fetch_particle ()
 void ad_generate_particlechain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_generate_particlechain ();
+	qc::ad_generate_particlechain (game::self ());
 	QCPP_DONEG();
 }
 void ad_setup_particlechain ()

@@ -91,11 +91,10 @@ void VR_PIT_End ()
 }
 
 // vr_projinherit_test.qc:50
-void VR_PIT_Arm (Ent p)
+void VR_PIT_Arm (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PIT_Arm);
-	const Ent self = game::self ();
 	int t0;
 	// p.ammo_shells = p.ammo_nails = p.ammo_rockets = p.ammo_cells = 100;
 	p.set (&qfields::ammo_cells, 100.0f);
@@ -110,7 +109,7 @@ void VR_PIT_Arm (Ent p)
 		qc::VRGiveEntWeapon(p, G->TRUE_, 6.0f, 0.0f, 0.0f);
 	}
 	// VRSetWeaponClip(cVR_MainHand, 10);
-	qc::VRSetWeaponClip(G->TRUE_, 10.0f);
+	qc::VRSetWeaponClip(self, G->TRUE_, 10.0f);
 	// };
 }
 
@@ -161,14 +160,13 @@ Ent VR_PIT_Nail ()
 }
 
 // vr_projinherit_test.qc:77
-glm::vec3 VR_PIT_Kept (Ent g_)
+glm::vec3 VR_PIT_Kept (Ent self, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PIT_Kept);
-	const Ent self = game::self ();
 	glm::vec3 base;
 	// makevectors(VRGetWeaponFireRot(cVR_MainHand));
-	bi::makevectors (qc::VRGetWeaponFireRot(G->TRUE_));
+	bi::makevectors (qc::VRGetWeaponFireRot(self, G->TRUE_));
 	// vector base = v_forward * 600;
 	base = G->v_forward * 600.0f;
 	// if(!VRHandsTracked(self)) { base += v_up * 200; }
@@ -181,11 +179,10 @@ glm::vec3 VR_PIT_Kept (Ent g_)
 }
 
 // vr_projinherit_test.qc:86
-glm::vec3 VR_PIT_LobbedWant ()
+glm::vec3 VR_PIT_LobbedWant (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PIT_LobbedWant);
-	const Ent self = game::self ();
 	float t3;
 	glm::vec3 hv, ternary, aim, va, v3, v4;
 	// if(!VRHandsTracked(self)) { return VEC_ORIGIN; }
@@ -194,7 +191,7 @@ glm::vec3 VR_PIT_LobbedWant ()
 		return G->VEC_ORIGIN_;
 	}
 	// vector hv = VR_HandMotionTracked(self, cVR_MainHand) ? VRGetHandVel(cVR_MainHand) : VEC_ORIGIN;
-	t3 = qc::VR_HandMotionTracked(G->self, G->TRUE_) != 0.0f;
+	t3 = qc::VR_HandMotionTracked(self, G->TRUE_) != 0.0f;
 	if (QI(t3))
 	{
 		ternary = (self->handvel * 1.0f) + (self->offhandvel * 0.0f);
@@ -205,7 +202,7 @@ glm::vec3 VR_PIT_LobbedWant ()
 	}
 	hv = ternary;
 	// vector aim = VRGetWeaponFireRotFwd(cVR_MainHand);
-	aim = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+	aim = qc::VRGetWeaponFireRotFwd(self, G->TRUE_);
 	// vector va = aim * (self.velocity * aim);
 	va = aim * qdot(self->velocity, aim);
 	// return va * cvar_hget(cvarh_vr_proj_inherit_lobbed_along) + (self.velocity - va) * cvar_hget(cvarh_vr_proj_inherit_lobbed_across) +
@@ -229,9 +226,9 @@ void VR_PIT_Strafe (Ent p)
 	int n, r, g_, t0;
 	glm::vec3 fwd, right, vel0, kept, want;
 	// VR_PIT_Arm(p);
-	qc::VR_PIT_Arm(p);
+	qc::VR_PIT_Arm(self, p);
 	// makevectors(VRGetWeaponFireRot(cVR_MainHand));
-	bi::makevectors (qc::VRGetWeaponFireRot(G->TRUE_));
+	bi::makevectors (qc::VRGetWeaponFireRot(self, G->TRUE_));
 	// vector fwd = v_forward;
 	fwd = G->v_forward;
 	// vector right = v_right;
@@ -288,9 +285,9 @@ void VR_PIT_Strafe (Ent p)
 	// entity g = VR_FireGrenadeMissile(cVR_MainHand);
 	g_ = qc::VR_FireGrenadeMissile(G->TRUE_).ofs ();
 	// vector kept = VR_PIT_Kept(g);
-	kept = qc::VR_PIT_Kept(Ent (g_));
+	kept = qc::VR_PIT_Kept(self, Ent (g_));
 	// vector want = VR_PIT_LobbedWant();
-	want = qc::VR_PIT_LobbedWant();
+	want = qc::VR_PIT_LobbedWant(self);
 	// VR_Test_Check(vlen(kept - want) <= VR_PIT_SPREAD && fabs(kept * right - VR_PIT_STRAFE * cvar_hget(cvarh_vr_proj_inherit_lobbed_across)) <= VR_PIT_SPREAD,
 	t0 = QI(qbi::vlen(kept - want) <= G->VR_GRAB_AMMO_POUCH_);
 	if (t0)
@@ -336,9 +333,9 @@ void VR_PIT_Forward (Ent p)
 	int n0, n, r, t0;
 	glm::vec3 fwd, vel0;
 	// VR_PIT_Arm(p);
-	qc::VR_PIT_Arm(p);
+	qc::VR_PIT_Arm(game::self (), p);
 	// vector fwd = VRGetWeaponFireRotFwd(cVR_MainHand);
-	fwd = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+	fwd = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
 	// vector vel0 = p.velocity;
 	vel0 = E(p)->velocity;
 	// p.velocity = VEC_ORIGIN;
@@ -420,7 +417,7 @@ void VR_PIT_Flick (Ent p)
 	int g_, r, t0;
 	glm::vec3 vel0, hv, fwd, kept, want;
 	// VR_PIT_Arm(p);
-	qc::VR_PIT_Arm(p);
+	qc::VR_PIT_Arm(self, p);
 	// vector vel0 = p.velocity;
 	vel0 = E(p)->velocity;
 	// p.velocity = VEC_ORIGIN;
@@ -428,13 +425,13 @@ void VR_PIT_Flick (Ent p)
 	// vector hv = VRGetHandVel(cVR_MainHand);
 	hv = (self->handvel * 1.0f) + (self->offhandvel * 0.0f);
 	// vector fwd = VRGetWeaponFireRotFwd(cVR_MainHand);
-	fwd = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+	fwd = qc::VRGetWeaponFireRotFwd(self, G->TRUE_);
 	// entity g = VR_FireGrenadeMissile(cVR_MainHand);
 	g_ = qc::VR_FireGrenadeMissile(G->TRUE_).ofs ();
 	// vector kept = VR_PIT_Kept(g);
-	kept = qc::VR_PIT_Kept(Ent (g_));
+	kept = qc::VR_PIT_Kept(self, Ent (g_));
 	// vector want = VR_PIT_LobbedWant();
-	want = qc::VR_PIT_LobbedWant();
+	want = qc::VR_PIT_LobbedWant(self);
 	// VR_Test_Check(VR_HandMotionTracked(p, cVR_MainHand) && vlen(kept - want) <= VR_PIT_SPREAD &&
 	t0 = QI(qc::VR_HandMotionTracked(p, G->TRUE_));
 	t1 = QF(t0) != 0.0f;
@@ -558,7 +555,7 @@ void VR_PIT_Flat (Ent p)
 			return;
 		}
 		// VR_PIT_Arm(p);
-		qc::VR_PIT_Arm(p);
+		qc::VR_PIT_Arm(self, p);
 		// vector vel0 = p.velocity;
 		vel0 = E(p)->velocity;
 		// p.velocity = VEC_ORIGIN;
@@ -575,7 +572,7 @@ void VR_PIT_Flat (Ent p)
 		// entity g = VR_FireGrenadeMissile(cVR_MainHand);
 		g_ = qc::VR_FireGrenadeMissile(G->TRUE_).ofs ();
 		// vector kept = VR_PIT_Kept(g);
-		kept = qc::VR_PIT_Kept(Ent (g_));
+		kept = qc::VR_PIT_Kept(self, Ent (g_));
 		// VR_Test_Check(vlen(kept) <= VR_PIT_SPREAD, sprintf("flat turn: grenade kept %.1f u/s", vlen(kept)));
 		t0 = qbi::vlen(kept) <= G->VR_GRAB_AMMO_POUCH_;
 		F(OFS_RETURN) = qbi::vlen(kept);
@@ -706,7 +703,7 @@ void VR_PIT_End ()
 void VR_PIT_Arm ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PIT_Arm (Ent (I(OFS_PARM0)));
+	qc::VR_PIT_Arm (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_PIT_Nail ()
@@ -717,13 +714,13 @@ void VR_PIT_Nail ()
 void VR_PIT_Kept ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_PIT_Kept (Ent (I(OFS_PARM0)));
+	const glm::vec3 r = qc::VR_PIT_Kept (game::self (), Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_PIT_LobbedWant ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_PIT_LobbedWant ();
+	const glm::vec3 r = qc::VR_PIT_LobbedWant (game::self ());
 	QSETV(OFS_RETURN, r);
 }
 void VR_PIT_Strafe ()

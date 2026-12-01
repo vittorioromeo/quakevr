@@ -638,9 +638,9 @@ void worldspawn ()
 	// footsteps = 1;
 	G->footsteps = 1.0f;
 	// AD_WorldSpawn(); // AD support: AD's world setup in an AD map (vr_ad_bridge.qc)
-	qc::AD_WorldSpawn();
+	qc::AD_WorldSpawn(game::self ());
 	// CU_WorldSpawn(); // Copper's world setup in a Copper map (vr_copper_bridge.qc)
-	qc::CU_WorldSpawn();
+	qc::CU_WorldSpawn(game::self ());
 	// VR_ARENA_WorldSpawn(); // QVR: Survival Arena's wave director (vr_arena.qc; nothing runs unless the map is an arena map or vr_arena is set)
 	qc::VR_ARENA_WorldSpawn();
 	// };

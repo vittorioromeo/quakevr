@@ -126,7 +126,7 @@ void MG3_DemoGrenadeTouch ()
 	if (E(G->other)->takedamage == G->VR_ATT_DAGGER_)
 	{
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// MG3_DemoGrenadeExplode();
 		qc::MG3_DemoGrenadeExplode();
 		// return;
@@ -144,11 +144,10 @@ void MG3_DemoGrenadeTouch ()
 }
 
 // vr_mg3_demodog.qc:95
-void MG3_DemoDog_Grenade (float xUp)
+void MG3_DemoDog_Grenade (Ent self, float xUp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DemoDog_Grenade);
-	const Ent self = game::self ();
 	float fuse, t3;
 	int g_;
 	glm::vec3 v;
@@ -174,11 +173,11 @@ void MG3_DemoDog_Grenade (float xUp)
 	// v = v + v_forward * 100;
 	v = v + (G->v_forward * 100.0f);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.owner = self;
-	Ent (g_).set (&qfields::owner, G->self);
+	Ent (g_).set (&qfields::owner, self);
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// g.solid = SOLID_BBOX;
@@ -216,45 +215,44 @@ void MG3_DemoDog_Grenade (float xUp)
 }
 
 // vr_mg3_demodog.qc:131
-void MG3_DemoDog_Die ()
+void MG3_DemoDog_Die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DemoDog_Die);
-	const Ent self = game::self ();
 	float t0;
 	// MG3_DemoDog_Grenade(FALSE);
-	qc::MG3_DemoDog_Grenade(G->cVR_OffHand);
+	qc::MG3_DemoDog_Grenade(self, G->cVR_OffHand);
 	// MG3_DemoDog_Grenade(FALSE);
-	qc::MG3_DemoDog_Grenade(G->cVR_OffHand);
+	qc::MG3_DemoDog_Grenade(self, G->cVR_OffHand);
 	// MG3_DemoDog_Grenade(FALSE);
-	qc::MG3_DemoDog_Grenade(G->cVR_OffHand);
+	qc::MG3_DemoDog_Grenade(self, G->cVR_OffHand);
 	// if(skill > 2 && random() > 0.7)
 	if (G->skill > 2.0f && qbi::random() > 0.699999988f)
 	{
 		// MG3_DemoDog_Grenade(TRUE);
-		qc::MG3_DemoDog_Grenade(G->TRUE_);
+		qc::MG3_DemoDog_Grenade(self, G->TRUE_);
 	}
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 	// if(self.vr_headless || self.vr_limbcut)
 	t0 = self->vr_headless;
 	if (t0 || self->vr_limbcut)
 	{
 		// VR_Decap_ZombieDie(); // (its ragdoll, headless or a limb short: vr_decap.qc)
-		qc::VR_Decap_ZombieDie();
+		qc::VR_Decap_ZombieDie(self);
 		// return;
 		return;
 	}
 	// self.health = min(self.health, -50); // (upstream: always gibbed, its pieces thrown as hard)
 	self.set (&qfields::health, qbi::min_(self->health, -50.0f));
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
+	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
+	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
+	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
 	// ThrowHead("progs/h_dog.mdl", self.health);
-	qc::ThrowHead(QSTRS(53707, "progs/h_dog.mdl"), self->health);
+	qc::ThrowHead(self, QSTRS(53707, "progs/h_dog.mdl"), self->health);
 	// };
 }
 
@@ -288,14 +286,13 @@ dies three grenades spill (60 each, 2.5 s). Needs the Dawn of the Machine data (
 else it is not there.
 */
 // vr_mg3_demodog.qc:170
-void monster_demodog ()
+void monster_demodog (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_demodog);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_DemoDog_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_DemoDog_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_DemoDog_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		// return;
@@ -308,14 +305,14 @@ void monster_demodog ()
 	// self.classname = "monster_dog";
 	self.set (&qfields::classname, QSTRS(53519, "monster_dog"));
 	// monster_dog();
-	qc::monster_dog();
+	qc::monster_dog(self);
 	// if(self.model != "")
 	if (QI(QCPP_SNE(self->model, QSTR(53425, ""))))
 	{
 		// setmodel(self, MG3_DEMODOG_MDL);
-		bi::setmodel (G->self, Str (G->MG3_DEMODOG_MDL_));
+		bi::setmodel (self, Str (G->MG3_DEMODOG_MDL_));
 		// setsize(self, '-12 -12 -24', '12 12 16'); // (monster_dog's)
-		bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
+		bi::setsize (self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
 	}
 	// };
 }
@@ -350,13 +347,13 @@ void MG3_DemoGrenadeTouch ()
 void MG3_DemoDog_Grenade ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_DemoDog_Grenade (F(OFS_PARM0));
+	qc::MG3_DemoDog_Grenade (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void MG3_DemoDog_Die ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_DemoDog_Die ();
+	qc::MG3_DemoDog_Die (game::self ());
 	QCPP_DONEG();
 }
 void MG3_DemoDog_LeapHit ()
@@ -367,7 +364,7 @@ void MG3_DemoDog_LeapHit ()
 void monster_demodog ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_demodog ();
+	qc::monster_demodog (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

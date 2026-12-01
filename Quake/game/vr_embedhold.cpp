@@ -897,9 +897,9 @@ void VR_Embed_Free (Ent e, Str xWhy)
 	// self = p;
 	G->self = Ent (p);
 	// entity b = VR_Blow(hand);
-	b = qc::VR_Blow(hand).ofs ();
+	b = qc::VR_Blow(game::self (), hand).ofs ();
 	// VRSetMeleeHitSoundPlayed(hand, TRUE);
-	qc::VRSetMeleeHitSoundPlayed(hand, G->TRUE_);
+	qc::VRSetMeleeHitSoundPlayed(game::self (), hand, G->TRUE_);
 	// b.mh_hit_time = VR_PlayerTime();
 	Ent (b).set (&qfields::mh_hit_time, qc::VR_PlayerTime());
 	// b.mh_hit_touch = b.mh_hit_time;
@@ -3740,11 +3740,10 @@ Str VR_Embed_StabWhy (Ent b, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float 
 }
 
 // vr_embedhold.qc:1638
-void VR_Embed_Blow (float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float xKind)
+void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Embed_Blow);
-	const Ent self = game::self ();
 	float wid, flags, how, ternary, len, along, lanceSpeed, ternary_77527, lanceTip, ternary_77529, t0, t1, t12, t14, t15;
 	int why, ternary_77530, ternary_77531;
 	glm::vec3 line, axis, ternary_77521, v0;
@@ -3793,7 +3792,7 @@ void VR_Embed_Blow (float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec3 xDir, fl
 		return;
 	}
 	// float how = DW_LanceHeld(xHand) ? weaponvalue("progs/dw_lance.mdl#vr", "embed") :
-	t12 = qc::DW_LanceHeld(xHand) != 0.0f;
+	t12 = qc::DW_LanceHeld(self, xHand) != 0.0f;
 	if (QI(t12))
 	{
 		t12 = bi::weaponvalue (QSTRS(58385, "progs/dw_lance.mdl#vr"), QSTRS(53473, "embed"));
@@ -3804,7 +3803,7 @@ void VR_Embed_Blow (float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec3 xDir, fl
 	{
 		I(OFS_RETURN) = qc::WeaponIdToModel(wid, flags).id ();
 		t12 = F(OFS_RETURN);
-		I(OFS_RETURN) = qc::VRGetEntWeaponInst(G->self, xHand).ofs ();
+		I(OFS_RETURN) = qc::VRGetEntWeaponInst(self, xHand).ofs ();
 		ternary = qc::VR_Attach_Embed(Str (QI(t12)), Ent (QI(F(OFS_RETURN))));
 	}
 	how = ternary;
@@ -3837,7 +3836,7 @@ void VR_Embed_Blow (float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec3 xDir, fl
 	t12 = how == G->TRUE_;
 	if (QI(t12))
 	{
-		F(OFS_RETURN) = qc::DW_LanceHeld(xHand);
+		F(OFS_RETURN) = qc::DW_LanceHeld(self, xHand);
 	}
 	if (t12 && F(OFS_RETURN))
 	{
@@ -4148,7 +4147,7 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 	// VRHandStopFiring(self, xHand);
 	qc::VRHandStopFiring(G->self, xHand);
 	// W_SetCurrentAmmoFor(xHand);
-	qc::W_SetCurrentAmmoFor(xHand);
+	qc::W_SetCurrentAmmoFor(self, xHand);
 	// VR_Embed_TakeHand(w, self, xHand);
 	qc::VR_Embed_TakeHand(Ent (w), G->self, xHand);
 	if ((int)flags & foregripCarried)
@@ -4658,7 +4657,7 @@ void VR_Embed_StabWhy ()
 void VR_Embed_Blow ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Embed_Blow (F(OFS_PARM0), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), QV(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
+	qc::VR_Embed_Blow (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), QV(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
 	QCPP_DONEG();
 }
 void VR_Embed_Try ()

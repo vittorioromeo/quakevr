@@ -75,7 +75,7 @@ void HipClock_Test ()
 	lamp.set (&qfields::use, Fn (g.light_use));
 
 	g.self = clock;
-	qc::func_clock ();
+	qc::func_clock (game::self ());
 	g.self = self0;
 	unsigned fieldHash = hashFields (2166136261u, clock);
 	check (!ZA_STRCMP (clock.str (&qfields::classname).c_str (), "clock"), "its classname is clock");

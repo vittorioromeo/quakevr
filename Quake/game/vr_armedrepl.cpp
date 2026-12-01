@@ -1640,7 +1640,7 @@ void VR_AGR_Resolve (Ent g_)
 		// inst.wi_adup = vr_ag_dec_up;
 		Ent (inst).set (&qfields::wi_adup, G->vr_ag_dec_up);
 		// inst.wi_clip = VR_AG_ClipOf(want, inst);
-		Ent (inst).set (&qfields::wi_clip, qc::VR_AG_ClipOf(want, Ent (inst)));
+		Ent (inst).set (&qfields::wi_clip, qc::VR_AG_ClipOf(game::self (), want, Ent (inst)));
 	}
 	// self.vr_ag_code = vr_agr_code;
 	game::self ().set (&qfields::vr_ag_code, G->vr_agr_code);
@@ -1952,11 +1952,10 @@ float VR_AGR_NativeAlone (Ent g_)
 }
 
 // vr_armedrepl.qc:836
-float VR_AGR_NativeChance (float r)
+float VR_AGR_NativeChance (Ent self, float r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_NativeChance);
-	const Ent self = game::self ();
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// if(self.vr_ag_kind == VR_AM_ENFORCER)
 	if (self->vr_ag_kind == G->TRUE_)
@@ -2013,21 +2012,20 @@ float VR_AGR_NativeChance (float r)
 }
 
 // vr_armedrepl.qc:846
-void VR_AGR_NativeFinished ()
+void VR_AGR_NativeFinished (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_NativeFinished);
-	const Ent self = game::self ();
 	// if(self.vr_ag_kind == VR_AM_ENFORCER)
 	if (self->vr_ag_kind == G->TRUE_)
 	{
 		// VR_AGAI_AttackFinished(2 * random()); // (vr_agrunt_ai_firerate: vr_armedgrunt_ai.qc)
-		qc::VR_AGAI_AttackFinished(2.0f * qbi::random());
+		qc::VR_AGAI_AttackFinished(self, 2.0f * qbi::random());
 		// return;
 		return;
 	}
 	// VR_AGAI_AttackFinished(1 + random());
-	qc::VR_AGAI_AttackFinished(1.0f + qbi::random());
+	qc::VR_AGAI_AttackFinished(self, 1.0f + qbi::random());
 	// };
 }
 
@@ -2136,9 +2134,9 @@ void VR_AGR_NatStep ()
 		return;
 	}
 	// VR_AM_Anim(VR_AM_A_ATK, idx, VR_AGR_NatStep);
-	qc::VR_AM_Anim(G->TRUE_, idx, G->VR_AGR_NatStep);
+	qc::VR_AM_Anim(game::self (), G->TRUE_, idx, G->VR_AGR_NatStep);
 	// ai_face();
-	qc::ai_face();
+	qc::ai_face(game::self ());
 	// if(!self.enemy)
 	if (!E(G->self)->enemy)
 	{
@@ -2146,14 +2144,14 @@ void VR_AGR_NatStep ()
 		return;
 	}
 	// VR_AG_WalkFire(0.1, TRUE); // (walking as it fires: its fighting distance, vr_armedgrunt.qc)
-	qc::VR_AG_WalkFire(0.100000001f, G->TRUE_);
+	qc::VR_AG_WalkFire(game::self (), 0.100000001f, G->TRUE_);
 	// if(s >= 3)
 	if (s >= 3.0f)
 	{
 		// vr_ag_aim_mult = -1; // (its gun drawn on its target: no aim error, the monster's own shots have their own)
 		G->vr_ag_aim_mult = -1.0f;
 		// self.vr_ag_aim = VR_AG_AimDir(p.origin);
-		QSETV(OFS_RETURN, qc::VR_AG_AimDir(E(p)->origin));
+		QSETV(OFS_RETURN, qc::VR_AG_AimDir(game::self (), E(p)->origin));
 		QSETV3(G->self, fld::vr_ag_aim, 687907, QV(OFS_RETURN));
 		// vr_ag_aim_mult = 0;
 		G->vr_ag_aim_mult = 0.0f;
@@ -2163,7 +2161,7 @@ void VR_AGR_NatStep ()
 	if (QI(t0))
 	{
 		// if((self.vr_ag_kind == VR_AM_ENFORCER || s == 5) && VR_AimCone_Wait(VR_AGR_NatRetry, VR_AIM_NARROW))
-		if (((E(G->self)->vr_ag_kind == G->TRUE_) || (s == 5.0f)) && qc::VR_AimCone_Wait(G->VR_AGR_NatRetry, G->TRUE_))
+		if (((E(G->self)->vr_ag_kind == G->TRUE_) || (s == 5.0f)) && qc::VR_AimCone_Wait(game::self (), G->VR_AGR_NatRetry, G->TRUE_))
 		{
 			// return;
 			return;
@@ -2174,7 +2172,7 @@ void VR_AGR_NatStep ()
 	// if(VR_AGR_NatRefire(self.vr_ag_kind, s) && skill == 3 && self.cnt != 1 && visible(self.enemy))
 	t0 = qc::VR_AGR_NatRefire(E(G->self)->vr_ag_kind, s);
 	t1 = G->skill == 3.0f;
-	if (((t0 && t1) && E(G->self)->cnt != 1.0f) && qc::visible(Ent (QI(E(G->self)->enemy.bits ()))))
+	if (((t0 && t1) && E(G->self)->cnt != 1.0f) && qc::visible(game::self (), Ent (QI(E(G->self)->enemy.bits ()))))
 	{
 		// self.cnt = 1; // (SUB_CheckRefire's: once more on nightmare)
 		game::self ().set (&qfields::cnt, 1.0f);
@@ -2222,7 +2220,7 @@ void VR_AGR_NativeShot (Ent p)
 		}
 		else
 		{
-			QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+			QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 			ternary = qbi::normalize(QV(OFS_RETURN) - E(p)->origin);
 		}
 		from = qc::VR_AG_DrawnMuzzle(p, ternary);
@@ -2248,11 +2246,11 @@ void VR_AGR_NativeShot (Ent p)
 		}
 		org = ternary_77509;
 		// if(VR_AI_ShotReady(org))
-		t0 = QI(qc::VR_AI_ShotReady(org) != 0.0f);
+		t0 = QI(qc::VR_AI_ShotReady(game::self (), org) != 0.0f);
 		if (t0)
 		{
 			// vector aimAt = VR_AI_Origin(self.enemy) + ((self.enemy.flags & FL_CLIENT) ? '0 0 6' : '0 0 0');
-			v0 = qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ())));
+			v0 = qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ())));
 			if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
 			{
 				ternary_77515 = glm::vec3(0.0f, 0.0f, 6.0f);
@@ -2263,13 +2261,13 @@ void VR_AGR_NativeShot (Ent p)
 			}
 			aimAt = v0 + ternary_77515;
 			// if(VR_AG_XOn(self.enemy))
-			t0 = QI(qc::VR_AG_XOn(Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f);
+			t0 = QI(qc::VR_AG_XOn(game::self (), Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f);
 			if (t0)
 			{
 				// VR_AG_Expose(FALSE);
-				qc::VR_AG_Expose(G->cVR_OffHand);
+				qc::VR_AG_Expose(game::self (), G->cVR_OffHand);
 				// aimAt = VR_AI_Origin(self.enemy) + self.vr_ag_xofs; // (the part of you it can hit: vr_agrunt_aim_exposed)
-				QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+				QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 				aimAt = QV(OFS_RETURN) + E(G->self)->vr_ag_xofs;
 			}
 			// vector ldir = vr_ag_rf_dir != '0 0 0' ? vr_ag_rf_dir : aimAt - org; // (a ragdoll's: VR_AG_RagFire's line)
@@ -2283,20 +2281,20 @@ void VR_AGR_NativeShot (Ent p)
 			}
 			ldir = ternary_77521;
 			// if(VR_AGAI_Accuracy() < 1 && vr_ag_rf_dir == '0 0 0')
-			t0 = QI(qc::VR_AGAI_Accuracy() < 1.0f);
+			t0 = QI(qc::VR_AGAI_Accuracy(game::self ()) < 1.0f);
 			if (QF(t0) && qveq(G->vr_ag_rf_dir, glm::vec3(0.0f, 0.0f, 0.0f)))
 			{
 				// ldir = VR_AGAI_LaserError(ldir); // (vr_agrunt_ai_accuracy under 1: off by some of its aim error)
-				ldir = qc::VR_AGAI_LaserError(ldir);
+				ldir = qc::VR_AGAI_LaserError(game::self (), ldir);
 				// makevectors(self.angles);
 				bi::makevectors (E(G->self)->angles);
 			}
 			// entity laser = LaunchLaser(org, ldir);
-			laser = qc::LaunchLaser(org, ldir).ofs ();
+			laser = qc::LaunchLaser(game::self (), org, ldir).ofs ();
 			// laser.vr_ag_native = 1;
 			Ent (laser).set (&qfields::vr_ag_native, 1.0f);
 			// MG3_EnforcerAltLaser(org);
-			qc::MG3_EnforcerAltLaser(org);
+			qc::MG3_EnforcerAltLaser(game::self (), org);
 			// vr_agr_shots_enf = vr_agr_shots_enf + 1;
 			G->vr_agr_shots_enf = G->vr_agr_shots_enf + 1.0f;
 		}
@@ -2305,7 +2303,7 @@ void VR_AGR_NativeShot (Ent p)
 	}
 	else
 	{
-		G->vr_fire_spread_extra = qc::VR_AGAI_SpreadExtra(0.0f);
+		G->vr_fire_spread_extra = qc::VR_AGAI_SpreadExtra(game::self (), 0.0f);
 		// if(cvar_hget(cvarh_vr_grunt_burst))
 		t0 = QI(qbi::cvar_hget(G->cvarh_vr_grunt_burst) != 0.0f);
 		if (t0)
@@ -2663,12 +2661,12 @@ void VR_AGR_NativeAlone ()
 void VR_AGR_NativeChance ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGR_NativeChance (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AGR_NativeChance (game::self (), F(OFS_PARM0));
 }
 void VR_AGR_NativeFinished ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGR_NativeFinished ();
+	qc::VR_AGR_NativeFinished (game::self ());
 	QCPP_DONEG();
 }
 void VR_AGR_NatFrame ()

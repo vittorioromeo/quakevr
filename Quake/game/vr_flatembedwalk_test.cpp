@@ -112,16 +112,16 @@ void VR_FW_Begin ()
 }
 
 // vr_flatembedwalk_test.qc:81
-void VR_FW_Next ()
+void VR_FW_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FW_Next);
 	// localcmd("-back\n");
 	bi::localcmd (QSTRS(59925, "-back\n"));
 	// VRSetHandEmpty(self, cVR_OffHand);
-	qc::VRSetHandEmpty (G->self, G->cVR_OffHand);
+	qc::VRSetHandEmpty (self, G->cVR_OffHand);
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase ();
+	qc::VR_EH_NextCase (self);
 	// };
 }
 
@@ -165,7 +165,7 @@ void VR_FW_Setup ()
 	{
 		ternary = 13.0f;
 	}
-	qc::VR_EH_Give(ternary, flags);
+	qc::VR_EH_Give(game::self (), ternary, flags);
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 	// if(c == 0)
@@ -232,7 +232,7 @@ void VR_FW_Setup ()
 		// self.angles_y = p.v_viewangle_y + 180;
 		QSETF(G->self, fld::angles_y, 307652, E(p)->v_viewangle.y + 180.0f);
 		// monster_ogre();
-		qc::monster_ogre();
+		qc::monster_ogre(game::self ());
 		// vr_et_m = self;
 		G->vr_et_m = G->self;
 		// self = p;
@@ -250,13 +250,13 @@ void VR_FW_Setup ()
 }
 
 // vr_flatembedwalk_test.qc:132
-float VR_FW_How (Ent p, Ent)
+float VR_FW_How (Ent self, Ent p, Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FW_How);
 	float t0;
 	// if(VR_EH_Blade() != world)
-	I(OFS_RETURN) = qc::VR_EH_Blade().ofs ();
+	I(OFS_RETURN) = qc::VR_EH_Blade(self).ofs ();
 	if (I(OFS_RETURN) != G->world.ofs ())
 	{
 		// return 3;
@@ -287,7 +287,7 @@ void VR_FW_Frame ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// if(!VR_FlatPlay(p))
 	t0 = qc::VR_FlatPlay(Ent (p));
 	if (!QI(t0))
@@ -314,7 +314,7 @@ void VR_FW_Frame ()
 		bi::sprintf (QSTRS(59886, "timed out: case %s state %g"), G->vr_fw_name, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_FW_Next();
-		qc::VR_FW_Next();
+		qc::VR_FW_Next(game::self ());
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -519,7 +519,7 @@ void VR_FW_Frame ()
 		if (w == G->world.ofs ())
 		{
 			// VR_FW_Next();
-			qc::VR_FW_Next();
+			qc::VR_FW_Next(game::self ());
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -720,7 +720,7 @@ void VR_FW_Frame ()
 		// if(w == world || t > 3)
 		if (!((w == G->world.ofs ()) || (t > 3.0f))) goto s308334;
 		// vr_fw_end = VR_FW_How(p, vr_fw_w);
-		G->vr_fw_end = qc::VR_FW_How(Ent (p), G->vr_fw_w);
+		G->vr_fw_end = qc::VR_FW_How(game::self (), Ent (p), G->vr_fw_w);
 		// localcmd("-back\n");
 		bi::localcmd (QSTRS(59925, "-back\n"));
 		// VR_ET_To(5);
@@ -850,7 +850,7 @@ void VR_FW_Frame ()
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_FW_Next();
 		}
-		qc::VR_FW_Next();
+		qc::VR_FW_Next(game::self ());
 	}
 	// };
 s308334:
@@ -876,7 +876,7 @@ void VR_FW_Begin ()
 void VR_FW_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FW_Next ();
+	qc::VR_FW_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_FW_Setup ()
@@ -888,7 +888,7 @@ void VR_FW_Setup ()
 void VR_FW_How ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FW_How (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_FW_How (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_FW_Frame ()
 {

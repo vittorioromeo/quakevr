@@ -80,22 +80,20 @@ namespace qc
 {
 
 // triggers.qc:2
-void trigger_reactivate ()
+void trigger_reactivate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_reactivate);
-	const Ent self = game::self ();
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// };
 }
 
 // triggers.qc:14
-void multi_wait ()
+void multi_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::multi_wait);
-	const Ent self = game::self ();
 	// if(self.max_health)
 	if (self->max_health != 0.0f)
 	{
@@ -264,14 +262,13 @@ sounds
 set "message" to text string
 */
 // triggers.qc:131
-void trigger_multiple ()
+void trigger_multiple (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_multiple);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -332,7 +329,7 @@ void trigger_multiple ()
 	// self.use = multi_use;
 	self.set (&qfields::use, G->multi_use);
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// if(self.health)
 	if (self->health != 0.0f)
 	{
@@ -343,7 +340,7 @@ void trigger_multiple ()
 			bi::objerror (QSTRS(56847, "health and notouch don't make sense\n"));
 		}
 		// self.max_health = self.health;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::max_health, 189869));
+		t1 = QF(QCPP_ADDRESS(self, fld::max_health, 189869));
 		QCPP_STOREP(QI(t1), QI(self->health));
 		// self.th_die = multi_killed;
 		self.set (&qfields::th_die, G->multi_killed);
@@ -352,7 +349,7 @@ void trigger_multiple ()
 		// self.solid = SOLID_BBOX;
 		self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// setorigin(self, self.origin);    // make sure it links into the world
-		bi::setorigin (G->self, self->origin);
+		bi::setorigin (self, self->origin);
 		// else
 		// if(!(self.spawnflags & SPAWNFLAG_NOTOUCH))
 	}
@@ -400,14 +397,13 @@ sounds
 set "message" to text string
 */
 // triggers.qc:217
-void trigger_once ()
+void trigger_once (Ent self)
 {
 	const FnFrame frame (fnum::trigger_once);
-	const Ent self = game::self ();
 	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
 	// trigger_multiple();
-	qc::trigger_multiple();
+	qc::trigger_multiple(self);
 	// };
 }
 
@@ -415,14 +411,13 @@ void trigger_once ()
 This fixed size trigger cannot be touched, it can only be fired by other events.  It can contain killtargets, targets, delays, and messages.
 */
 // triggers.qc:228
-void trigger_relay ()
+void trigger_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_relay);
-	const Ent self = game::self ();
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -451,7 +446,7 @@ void trigger_secret ()
 	int secamb;
 	glm::vec3 o;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -489,7 +484,7 @@ void trigger_secret ()
 		self.set (&qfields::noise, QSTRS(54050, "misc/talk.wav"));
 	}
 	// trigger_multiple();
-	qc::trigger_multiple();
+	qc::trigger_multiple(self);
 	// sk = cvar_hget(cvarh_skill); // Stupid hack because the skill global isn't set
 	sk = qbi::cvar_hget(G->cvarh_skill);
 	// if(sk == 0)
@@ -591,18 +586,17 @@ If nomessage is not set, t will print "1 more.. " etc when triggered and "sequen
 After the counter has been triggered "count" times (default 2), it will fire all of it's targets and remove itself.
 */
 // triggers.qc:327
-void trigger_counter ()
+void trigger_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_counter);
-	const Ent self = game::self ();
 	float t0;
 	// if(MG_WorldCampaign()) {
 	t0 = qc::MG_WorldCampaign() != 0.0f;
 	if (QI(t0))
 	{
 		// if(VR_SF_SpawnInhibited()) return;
-		t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+		t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -636,7 +630,7 @@ void trigger_counter ()
 }
 
 // triggers.qc:357
-void play_teleport ()
+void play_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::play_teleport);
@@ -675,9 +669,9 @@ void play_teleport ()
 		t0 = QSTR(56857, "misc/r_tele5.wav");
 		// sound(self, CHAN_VOICE, tmpstr, 1, ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (t0), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, game::Str (t0), 1.0f, G->TRUE_);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -958,11 +952,10 @@ void VR_Portal_Crossed (glm::vec3 xFrom, float xReturning, float xYaw, float xFa
 This is the destination marker for a teleporter.  It should have a "targetname" field with the same value as a teleporter's "target" field.
 */
 // triggers.qc:540
-void info_teleport_destination ()
+void info_teleport_destination (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_teleport_destination);
-	const Ent self = game::self ();
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
@@ -981,11 +974,10 @@ void info_teleport_destination ()
 }
 
 // triggers.qc:551
-void teleport_use ()
+void teleport_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::teleport_use);
-	const Ent self = game::self ();
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// force_retouch = 2;        // make sure even still objects get hit
@@ -996,11 +988,10 @@ void teleport_use ()
 }
 
 // triggers.qc:559
-void MG3_teleport_activate ()
+void MG3_teleport_activate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_teleport_activate);
-	const Ent self = game::self ();
 	// self.use = teleport_use;
 	self.set (&qfields::use, G->teleport_use);
 	// self.touch = teleport_touch;
@@ -1014,16 +1005,15 @@ Any object touching this will be transported to the corresponding info_teleport_
 If the trigger_teleport has a targetname, it will only teleport entities when it has been fired.
 */
 // triggers.qc:570
-void trigger_teleport ()
+void trigger_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_teleport);
-	const Ent self = game::self ();
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 o;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1045,13 +1035,13 @@ void trigger_teleport ()
 		if ((G->teamplay < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay > G->QVR_HS_RIGHT_HIP_HOLSTER_))
 		{
 			// remove(self);
-			bi::remove (G->self);
+			bi::remove (self);
 			// return;
 			return;
 		}
 		// InitTrigger();
 	}
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = teleport_touch;
 	self.set (&qfields::touch, G->teleport_touch);
 	// if(!self.target)
@@ -1090,11 +1080,10 @@ void trigger_teleport ()
 }
 
 // triggers.qc:622
-void trigger_skill_touch ()
+void trigger_skill_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_skill_touch);
-	const Ent self = game::self ();
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
@@ -1111,13 +1100,12 @@ sets skill level to the value of "message".
 Only used on start map.
 */
 // triggers.qc:634
-void trigger_setskill ()
+void trigger_setskill (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_setskill);
-	const Ent self = game::self ();
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = trigger_skill_touch;
 	self.set (&qfields::touch, G->trigger_skill_touch);
 	// };
@@ -1172,15 +1160,14 @@ void trigger_onlyregistered_touch ()
 Only fires if playing the registered version, otherwise prints the message
 */
 // triggers.qc:676
-void trigger_onlyregistered ()
+void trigger_onlyregistered (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_onlyregistered);
-	const Ent self = game::self ();
 	// precache_sound("misc/talk.wav");
 	bi::precache_sound (QSTRS(54050, "misc/talk.wav"));
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = trigger_onlyregistered_touch;
 	self.set (&qfields::touch, G->trigger_onlyregistered_touch);
 	// };
@@ -1211,11 +1198,10 @@ void hurt_setdamage (Ent ent, float amount)
 }
 
 // triggers.qc:701
-void hurt_on ()
+void hurt_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hurt_on);
-	const Ent self = game::self ();
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// self.nextthink = -1;
@@ -1268,13 +1254,12 @@ defalt dmg = 5
 "cnt" default infinite, how many times to trigger
 */
 // triggers.qc:743
-void trigger_hurt ()
+void trigger_hurt (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_hurt);
-	const Ent self = game::self ();
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = hurt_touch;
 	self.set (&qfields::touch, G->hurt_touch);
 	// if(!self.dmg)
@@ -1293,11 +1278,10 @@ void trigger_hurt ()
 }
 
 // triggers.qc:762
-void trigger_push_touch ()
+void trigger_push_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_push_touch);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if(!(self.spawnflags & PUSH_ACTIVE))
 	if (!QI((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
@@ -1349,17 +1333,16 @@ void trigger_push_touch ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 	}
 	// };
 }
 
 // triggers.qc:790
-void trigger_push_use ()
+void trigger_push_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_push_use);
-	const Ent self = game::self ();
 	// if(self.spawnflags & PUSH_ACTIVE)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -1379,11 +1362,10 @@ Pushes the player.
 speed: velocity of push. (default 1000)
 */
 // triggers.qc:804
-void trigger_push ()
+void trigger_push (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_push);
-	const Ent self = game::self ();
 	// if(self.spawnflags & PUSH_TOGL)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -1397,7 +1379,7 @@ void trigger_push ()
 		self.set (&qfields::spawnflags, self->spawnflags + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// InitTrigger();
 	}
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// precache_sound("ambience/windfly.wav");
 	bi::precache_sound (QSTRS(56865, "ambience/windfly.wav"));
 	// self.touch = trigger_push_touch;
@@ -1464,7 +1446,7 @@ void trigger_monsterjump_touch ()
 		}
 		else
 		{
-			qc::SUB_Remove();
+			qc::SUB_Remove(game::self ());
 			// if(self.cnt>0)
 		}
 	}
@@ -1493,11 +1475,10 @@ Walking monsters that touch this will jump in the direction of the trigger's ang
 "cnt" default infinite, how many times to trigger
 */
 // triggers.qc:876
-void trigger_monsterjump ()
+void trigger_monsterjump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_monsterjump);
-	const Ent self = game::self ();
 	// if(!self.speed)
 	if (!QI(self->speed))
 	{
@@ -1523,7 +1504,7 @@ void trigger_monsterjump ()
 		self.set (&qfields::cnt, -1.0f);
 	}
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = trigger_monsterjump_touch;
 	self.set (&qfields::touch, G->trigger_monsterjump_touch);
 	// };
@@ -1536,13 +1517,13 @@ namespace qct
 void trigger_reactivate ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_reactivate ();
+	qc::trigger_reactivate (game::self ());
 	QCPP_DONEG();
 }
 void multi_wait ()
 {
 	float *const qg = qcvm->globals;
-	qc::multi_wait ();
+	qc::multi_wait (game::self ());
 	QCPP_DONEG();
 }
 void multi_trigger ()
@@ -1572,19 +1553,19 @@ void multi_touch ()
 void trigger_multiple ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_multiple ();
+	qc::trigger_multiple (game::self ());
 	QCPP_DONEG();
 }
 void trigger_once ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_once ();
+	qc::trigger_once (game::self ());
 	QCPP_DONEG();
 }
 void trigger_relay ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_relay ();
+	qc::trigger_relay (game::self ());
 	QCPP_DONEG();
 }
 void trigger_secret ()
@@ -1602,13 +1583,13 @@ void counter_use ()
 void trigger_counter ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_counter ();
+	qc::trigger_counter (game::self ());
 	QCPP_DONEG();
 }
 void play_teleport ()
 {
 	float *const qg = qcvm->globals;
-	qc::play_teleport ();
+	qc::play_teleport (game::self ());
 	QCPP_DONEG();
 }
 void spawn_tfog ()
@@ -1649,37 +1630,37 @@ void VR_Portal_Crossed ()
 void info_teleport_destination ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_teleport_destination ();
+	qc::info_teleport_destination (game::self ());
 	QCPP_DONEG();
 }
 void teleport_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::teleport_use ();
+	qc::teleport_use (game::self ());
 	QCPP_DONEG();
 }
 void MG3_teleport_activate ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_teleport_activate ();
+	qc::MG3_teleport_activate (game::self ());
 	QCPP_DONEG();
 }
 void trigger_teleport ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_teleport ();
+	qc::trigger_teleport (game::self ());
 	QCPP_DONEG();
 }
 void trigger_skill_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_skill_touch ();
+	qc::trigger_skill_touch (game::self ());
 	QCPP_DONEG();
 }
 void trigger_setskill ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_setskill ();
+	qc::trigger_setskill (game::self ());
 	QCPP_DONEG();
 }
 void trigger_onlyregistered_touch ()
@@ -1691,7 +1672,7 @@ void trigger_onlyregistered_touch ()
 void trigger_onlyregistered ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_onlyregistered ();
+	qc::trigger_onlyregistered (game::self ());
 	QCPP_DONEG();
 }
 void hurt_setdamage ()
@@ -1703,7 +1684,7 @@ void hurt_setdamage ()
 void hurt_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::hurt_on ();
+	qc::hurt_on (game::self ());
 	QCPP_DONEG();
 }
 void hurt_touch ()
@@ -1715,25 +1696,25 @@ void hurt_touch ()
 void trigger_hurt ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_hurt ();
+	qc::trigger_hurt (game::self ());
 	QCPP_DONEG();
 }
 void trigger_push_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_push_touch ();
+	qc::trigger_push_touch (game::self ());
 	QCPP_DONEG();
 }
 void trigger_push_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_push_use ();
+	qc::trigger_push_use (game::self ());
 	QCPP_DONEG();
 }
 void trigger_push ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_push ();
+	qc::trigger_push (game::self ());
 	QCPP_DONEG();
 }
 void trigger_monsterjump_touch ()
@@ -1745,7 +1726,7 @@ void trigger_monsterjump_touch ()
 void trigger_monsterjump ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_monsterjump ();
+	qc::trigger_monsterjump (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

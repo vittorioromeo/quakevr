@@ -80,11 +80,10 @@ Ent ad_path_corner_spawnarrow (Str ad_arrowmdl, glm::vec3 ad_arroworg)
 }
 
 // ad/ad_ai_pathcorner.qc:86
-void ad_path_corner_updatearrow ()
+void ad_path_corner_updatearrow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_updatearrow);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.spawnflags & ad_PATHC_TARGET2 && self.state == ad_STATE_ROUTE2) {
 	t0 = (float)((int)self->spawnflags & (int)G->FL_MONSTER_);
@@ -192,11 +191,10 @@ void ad_path_corner_updatearrow ()
 }
 
 // ad/ad_ai_pathcorner.qc:117
-void ad_path_corner_setuparrow ()
+void ad_path_corner_setuparrow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_setuparrow);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
@@ -233,7 +231,7 @@ void ad_path_corner_setuparrow ()
 		}
 		else
 		{
-			self.set (&qfields::ad_oldenemy, G->self);
+			self.set (&qfields::ad_oldenemy, self);
 			// self.ad_attachment3 = ad_path_corner_spawnarrow( self.mdl, self.oldorigin+'0 0 -8');
 		}
 		self.set (&qfields::ad_attachment3, qc::ad_path_corner_spawnarrow(self->mdl, self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f)));
@@ -274,7 +272,7 @@ void ad_path_corner_setuparrow ()
 		}
 		else
 		{
-			self.set (&qfields::ad_oldenemy, G->self);
+			self.set (&qfields::ad_oldenemy, self);
 			// self.ad_attachment = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
 		}
 		self.set (&qfields::ad_attachment, qc::ad_path_corner_spawnarrow(self->ad_headmdl, self->oldorigin));
@@ -305,16 +303,15 @@ void ad_path_corner_setuparrow ()
 		QSETV3(QI(t0), fld::angles, 468263, QV(OFS_RETURN));
 	}
 	// ad_path_corner_updatearrow();
-	qc::ad_path_corner_updatearrow();
+	qc::ad_path_corner_updatearrow(self);
 	// };
 }
 
 // ad/ad_ai_pathcorner.qc:176
-void ad_path_corner_setuptargets ()
+void ad_path_corner_setuptargets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_setuptargets);
-	const Ent self = game::self ();
 	int ad_fdest, t0;
 	// self.ad_movetarget = self.ad_movetarget2 = self.ad_movetarget3 = world;
 	self.set (&qfields::ad_movetarget3, G->world);
@@ -465,7 +462,7 @@ s468378:
 		}
 		else
 		{
-			self.set (&qfields::ad_movetarget3, G->self);
+			self.set (&qfields::ad_movetarget3, self);
 			// self.spawnflags = self.spawnflags | ad_PATHC_DEADEND;
 		}
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_HANDGUARD_MAIN_));
@@ -484,18 +481,17 @@ s468378:
 }
 
 // ad/ad_ai_pathcorner.qc:288
-void ad_path_corner_use ()
+void ad_path_corner_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_use);
-	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (other.ad_corner_pause) {
 	if (E(G->other)->ad_corner_pause != 0.0f)
 	{
 		// self.ad_corner_pause = other.ad_corner_pause;
-		t1 = QCPP_ADDRESS(G->self, fld::ad_corner_pause, 468439);
+		t1 = QCPP_ADDRESS(self, fld::ad_corner_pause, 468439);
 		QCPP_STOREP(t1, QI(E(G->other)->ad_corner_pause));
 		// if (self.ad_corner_pause == 2) {
 		if (self->ad_corner_pause == 2.0f)
@@ -518,7 +514,7 @@ void ad_path_corner_use ()
 			if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 			{
 				// self.spawnflags = self.spawnflags - ad_PATHC_NOPAUSE;
-				t1 = QCPP_ADDRESS(G->self, fld::spawnflags, 468462);
+				t1 = QCPP_ADDRESS(self, fld::spawnflags, 468462);
 				QCPP_STOREP(t1, QI(self->spawnflags - G->FL_CLIENT_));
 			}
 			// self.wait = -1;
@@ -528,7 +524,7 @@ void ad_path_corner_use ()
 		else if (self->ad_corner_pause < 0.0f)
 		{
 			// self.spawnflags = self.spawnflags | ad_PATHC_NOPAUSE;
-			t1 = QCPP_ADDRESS(G->self, fld::spawnflags, 468472);
+			t1 = QCPP_ADDRESS(self, fld::spawnflags, 468472);
 			QCPP_STOREP(t1, QI((float)((int)self->spawnflags | (int)G->FL_CLIENT_)));
 			// self.wait = 0;
 			self.set (&qfields::wait, 0.0f);
@@ -538,7 +534,7 @@ void ad_path_corner_use ()
 	if (E(G->other)->ad_corner_switch != 0.0f)
 	{
 		// self.ad_corner_switch = other.ad_corner_switch;
-		t1 = QCPP_ADDRESS(G->self, fld::ad_corner_switch, 468480);
+		t1 = QCPP_ADDRESS(self, fld::ad_corner_switch, 468480);
 		QCPP_STOREP(t1, QI(E(G->other)->ad_corner_switch));
 		// if (self.ad_corner_switch == 2) {
 		if (self->ad_corner_switch == 2.0f)
@@ -558,7 +554,7 @@ void ad_path_corner_use ()
 		if (self->ad_corner_switch > 0.0f)
 		{
 			// self.spawnflags = self.spawnflags | ad_PATHC_REVERSE;
-			t1 = QCPP_ADDRESS(G->self, fld::spawnflags, 468499);
+			t1 = QCPP_ADDRESS(self, fld::spawnflags, 468499);
 			QCPP_STOREP(t1, QI((float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
 			// else if (self.ad_corner_switch < 0) {
 		}
@@ -568,7 +564,7 @@ void ad_path_corner_use ()
 			if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 			{
 				// self.spawnflags = self.spawnflags - ad_PATHC_REVERSE;
-				t1 = QCPP_ADDRESS(G->self, fld::spawnflags, 468511);
+				t1 = QCPP_ADDRESS(self, fld::spawnflags, 468511);
 				QCPP_STOREP(t1, QI(self->spawnflags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 			}
 			// if (other.ad_corner_speed > 0) self.speed = other.ad_corner_speed;
@@ -576,7 +572,7 @@ void ad_path_corner_use ()
 	}
 	if (E(G->other)->ad_corner_speed > 0.0f)
 	{
-		t1 = QCPP_ADDRESS(G->self, fld::speed, 468517);
+		t1 = QCPP_ADDRESS(self, fld::speed, 468517);
 		QCPP_STOREP(t1, QI(E(G->other)->ad_corner_speed));
 	}
 	// if (other.ad_corner_route) {
@@ -677,7 +673,7 @@ void ad_path_corner_use ()
 	}
 	if (G->ad_developer > 0.0f)
 	{
-		qc::ad_path_corner_updatearrow();
+		qc::ad_path_corner_updatearrow(self);
 	}
 	// };
 }
@@ -779,7 +775,7 @@ void ad_path_corner_touch ()
 	// if ( !(self.spawnflags & ad_PATHC_TARGET1) ) ad_path_corner_setuptargets();
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
 	{
-		qc::ad_path_corner_setuptargets();
+		qc::ad_path_corner_setuptargets(game::self ());
 	}
 	// if (self.spawnflags & ad_PATHC_TARGET1) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
@@ -846,11 +842,10 @@ s468758:
 }
 
 // ad/ad_ai_pathcorner.qc:451
-void ad_path_corner ()
+void ad_path_corner (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner);
-	const Ent self = game::self ();
 	int t0, t1;
 	// if (self.targetname == "") {
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
@@ -860,7 +855,7 @@ void ad_path_corner ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -887,7 +882,7 @@ void ad_path_corner ()
 		self.set (&qfields::delay, 0.0f);
 	}
 	// self.spawnflags = self.spawnflags & ad_PATHC_RESET;
-	t1 = QCPP_ADDRESS(G->self, fld::spawnflags, 468792);
+	t1 = QCPP_ADDRESS(self, fld::spawnflags, 468792);
 	QCPP_STOREP(t1, QI((float)((int)self->spawnflags & (int)G->VR_GRAB_AMMO_POUCH_)));
 	// self.ad_movetarget = self.ad_movetarget2 = self.ad_movetarget3 = world;
 	self.set (&qfields::ad_movetarget3, G->world);
@@ -900,7 +895,7 @@ void ad_path_corner ()
 	// self.ad_classtype = ad_CT_PATHCORNER;   // Self identification
 	self.set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_BLASTBELT);
 	// setsize (self, '-8 -8 -16', '8 8 16'); // Size of trigger
-	bi::setsize (G->self, glm::vec3(-8.0f, -8.0f, -16.0f), glm::vec3(8.0f, 8.0f, 16.0f));
+	bi::setsize (self, glm::vec3(-8.0f, -8.0f, -16.0f), glm::vec3(8.0f, 8.0f, 16.0f));
 	// self.touch = ad_path_corner_touch;   // Useable by monsters
 	self.set (&qfields::touch, G->ad_path_corner_touch);
 	// self.use = ad_path_corner_use;    // Used by trigger events
@@ -948,7 +943,7 @@ void ad_path_corner ()
 			frame.loop ();
 			if (!(self->lip > 0.0f)) break;
 			// self.lip = self.lip - 1;
-			t1 = QCPP_ADDRESS(G->self, fld::lip, 468853);
+			t1 = QCPP_ADDRESS(self, fld::lip, 468853);
 			QCPP_STOREP(t1, QI(self->lip - 1.0f));
 			// self.oldorigin = self.oldorigin + '0 0 8';
 			self.set (&qfields::oldorigin, self->oldorigin + glm::vec3(0.0f, 0.0f, 8.0f));
@@ -1000,25 +995,25 @@ void ad_path_corner_spawnarrow ()
 void ad_path_corner_updatearrow ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_path_corner_updatearrow ();
+	qc::ad_path_corner_updatearrow (game::self ());
 	QCPP_DONEG();
 }
 void ad_path_corner_setuparrow ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_path_corner_setuparrow ();
+	qc::ad_path_corner_setuparrow (game::self ());
 	QCPP_DONEG();
 }
 void ad_path_corner_setuptargets ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_path_corner_setuptargets ();
+	qc::ad_path_corner_setuptargets (game::self ());
 	QCPP_DONEG();
 }
 void ad_path_corner_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_path_corner_use ();
+	qc::ad_path_corner_use (game::self ());
 	QCPP_DONEG();
 }
 void ad_path_corner_stop ()
@@ -1036,7 +1031,7 @@ void ad_path_corner_touch ()
 void ad_path_corner ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_path_corner ();
+	qc::ad_path_corner (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

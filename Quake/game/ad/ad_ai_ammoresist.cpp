@@ -425,11 +425,10 @@ void ad_Resist_Rockets (Ent ad_targ, glm::vec3 ad_org)
 }
 
 // ad/ad_ai_ammoresist.qc:163
-void ad_Resist_Lightning (Ent ad_targ, glm::vec3 ad_org)
+void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Lightning);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
@@ -463,7 +462,7 @@ void ad_Resist_Lightning (Ent ad_targ, glm::vec3 ad_org)
 	if (self->ad_lightning_timer < G->time)
 	{
 		// self.ad_lightning_timer = time + 0.3;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_lightning_timer, 469950));
+		t1 = QF(QCPP_ADDRESS(self, fld::ad_lightning_timer, 469950));
 		QCPP_STOREP(QI(t1), QI(G->time + 0.300000012f));
 		// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, ad_org, "");
 		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, ad_org, QSTRS(53425, ""));
@@ -584,7 +583,7 @@ void ad_Resist_Rockets ()
 void ad_Resist_Lightning ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Resist_Lightning (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	qc::ad_Resist_Lightning (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_Resist_Plasma ()

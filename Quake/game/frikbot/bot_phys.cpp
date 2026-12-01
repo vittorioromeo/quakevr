@@ -71,20 +71,18 @@ namespace qc
 {
 
 // frikbot/bot_phys.qc:58
-float CL_KeyState (float key)
+float CL_KeyState (Ent self, float key)
 {
 	const FnFrame frame (fnum::CL_KeyState);
-	const Ent self = game::self ();
 	// return ((self.keys & key) > 0);
 	return (float)((int)self->keys & (int)key) > 0.0f;
 }
 
 // frikbot/bot_phys.qc:63
-void CL_KeyMove ()
+void CL_KeyMove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CL_KeyMove);
-	const Ent self = game::self ();
 	float anglespeed, t0, t3;
 	glm::vec3 view, v0;
 	// vector view = '0 0 0';
@@ -96,34 +94,34 @@ void CL_KeyMove ()
 		self.set (&qfields::movevect, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.movevect_y = self.movevect_y + (350 * CL_KeyState(KEY_MOVERIGHT));
 		t0 = self->movevect.y;
-		t3 = 350.0f * qc::CL_KeyState(G->FL_CLIENT_);
+		t3 = 350.0f * qc::CL_KeyState(self, G->FL_CLIENT_);
 		t0 = t0 + t3;
-		QSETF(G->self, fld::movevect_y, 434896, t0);
+		QSETF(self, fld::movevect_y, 434896, t0);
 		// self.movevect_y = self.movevect_y - (350 * CL_KeyState(KEY_MOVELEFT));
 		t0 = self->movevect.y;
-		t3 = 350.0f * qc::CL_KeyState(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t3 = 350.0f * qc::CL_KeyState(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		t0 = t0 - t3;
-		QSETF(G->self, fld::movevect_y, 434903, t0);
+		QSETF(self, fld::movevect_y, 434903, t0);
 		// self.movevect_x = self.movevect_x + (200 * CL_KeyState(KEY_MOVEFORWARD));
 		t0 = self->movevect.x;
-		t3 = 200.0f * qc::CL_KeyState(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		t3 = 200.0f * qc::CL_KeyState(self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		t0 = t0 + t3;
-		QSETF(G->self, fld::movevect, 434910, t0);
+		QSETF(self, fld::movevect, 434910, t0);
 		// self.movevect_x = self.movevect_x - (200 * CL_KeyState(KEY_MOVEBACK));
 		t0 = self->movevect.x;
-		t3 = 200.0f * qc::CL_KeyState(G->FL_MONSTER_);
+		t3 = 200.0f * qc::CL_KeyState(self, G->FL_MONSTER_);
 		t0 = t0 - t3;
-		QSETF(G->self, fld::movevect, 434917, t0);
+		QSETF(self, fld::movevect, 434917, t0);
 		// self.movevect_z = self.movevect_z + (200 * CL_KeyState(KEY_MOVEUP));
 		t0 = self->movevect.z;
-		t3 = 200.0f * qc::CL_KeyState(G->TRUE_);
+		t3 = 200.0f * qc::CL_KeyState(self, G->TRUE_);
 		t0 = t0 + t3;
-		QSETF(G->self, fld::movevect_z, 434924, t0);
+		QSETF(self, fld::movevect_z, 434924, t0);
 		// self.movevect_z = self.movevect_z - (200 * CL_KeyState(KEY_MOVEDOWN));
 		t0 = self->movevect.z;
-		t3 = 200.0f * qc::CL_KeyState(G->VR_ATT_DAGGER_);
+		t3 = 200.0f * qc::CL_KeyState(self, G->VR_ATT_DAGGER_);
 		t0 = t0 - t3;
-		QSETF(G->self, fld::movevect_z, 434931, t0);
+		QSETF(self, fld::movevect_z, 434931, t0);
 		// if(!(self.b_aiflags & AI_PRECISION))
 		if (!QI((float)((int)self->b_aiflags & (int)G->FL_MONSTER_)))
 		{
@@ -138,27 +136,27 @@ void CL_KeyMove ()
 	{
 		// anglespeed = 1.5 * real_frametime * bot_turn(self); // QVR: slower at skills 0 and 1 (bot_fight.qc bot_turn)
 		t0 = 1.5f * G->real_frametime;
-		anglespeed = t0 * qc::bot_turn(G->self);
+		anglespeed = t0 * qc::bot_turn(self);
 		// self.v_angle_y = self.v_angle_y + anglespeed * CL_KeyState(KEY_LOOKLEFT) * 140;
 		t0 = self->v_angle.y;
-		t3 = anglespeed * qc::CL_KeyState(G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		t3 = anglespeed * qc::CL_KeyState(self, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 		t0 = t0 + (t3 * 140.0f);
-		QSETF(G->self, fld::v_angle_y, 434956, t0);
+		QSETF(self, fld::v_angle_y, 434956, t0);
 		// self.v_angle_y = self.v_angle_y - anglespeed * CL_KeyState(KEY_LOOKRIGHT) * 140;
 		t0 = self->v_angle.y;
-		t3 = anglespeed * qc::CL_KeyState(G->FL_ONGROUND_);
+		t3 = anglespeed * qc::CL_KeyState(self, G->FL_ONGROUND_);
 		t0 = t0 - (t3 * 140.0f);
-		QSETF(G->self, fld::v_angle_y, 434964, t0);
+		QSETF(self, fld::v_angle_y, 434964, t0);
 		// self.v_angle_x = self.v_angle_x - anglespeed * CL_KeyState(KEY_LOOKUP) * 150;
 		t0 = self->v_angle.x;
-		t3 = anglespeed * qc::CL_KeyState(G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t3 = anglespeed * qc::CL_KeyState(self, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		t0 = t0 - (t3 * 150.0f);
-		QSETF(G->self, fld::v_angle_x, 434972, t0);
+		QSETF(self, fld::v_angle_x, 434972, t0);
 		// self.v_angle_x = self.v_angle_x + anglespeed * CL_KeyState(KEY_LOOKDOWN) * 150;
 		t0 = self->v_angle.x;
-		t3 = anglespeed * qc::CL_KeyState(G->VR_HANDGUARD_MAIN_);
+		t3 = anglespeed * qc::CL_KeyState(self, G->VR_HANDGUARD_MAIN_);
 		t0 = t0 + (t3 * 150.0f);
-		QSETF(G->self, fld::v_angle_x, 434980, t0);
+		QSETF(self, fld::v_angle_x, 434980, t0);
 		// else
 		// view_x = angcomp(self.b_angle_x, self.v_angle_x);
 	}
@@ -190,44 +188,43 @@ void CL_KeyMove ()
 			self.set (&qfields::mouse_emu, v0);
 			// self.v_angle = self.v_angle + self.mouse_emu * real_frametime;
 		}
-		QSETV3(G->self, fld::v_angle_x, 435018, self->v_angle + (self->mouse_emu * G->real_frametime));
+		QSETV3(self, fld::v_angle_x, 435018, self->v_angle + (self->mouse_emu * G->real_frametime));
 		// if(self.v_angle_x > 80)
 	}
 	if (self->v_angle.x > 80.0f)
 	{
 		// self.v_angle_x = 80;
-		QSETF(G->self, fld::v_angle_x, 435023, 80.0f);
+		QSETF(self, fld::v_angle_x, 435023, 80.0f);
 		// else if(self.v_angle_x < -70)
 	}
 	else if (self->v_angle.x < -70.0f)
 	{
 		// self.v_angle_x = -70;
-		QSETF(G->self, fld::v_angle_x, 435029, -70.0f);
+		QSETF(self, fld::v_angle_x, 435029, -70.0f);
 	}
 	// if(self.v_angle_z > 50)
 	if (self->v_angle.z > 50.0f)
 	{
 		// self.v_angle_z = 50;
-		QSETF(G->self, fld::v_angle_z, 435034, 50.0f);
+		QSETF(self, fld::v_angle_z, 435034, 50.0f);
 		// else if(self.v_angle_z < -50)
 	}
 	else if (self->v_angle.z < -50.0f)
 	{
 		// self.v_angle_z = -50;
-		QSETF(G->self, fld::v_angle_z, 435040, -50.0f);
+		QSETF(self, fld::v_angle_z, 435040, -50.0f);
 	}
 	// self.v_angle_y = anglemod(self.v_angle_y);
 	bi::anglemod (self->v_angle.y);
-	QSETF(G->self, fld::v_angle_y, 435044, F(OFS_RETURN));
+	QSETF(self, fld::v_angle_y, 435044, F(OFS_RETURN));
 	// };
 }
 
 // frikbot/bot_phys.qc:137
-void SV_UserFriction ()
+void SV_UserFriction (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_UserFriction);
-	const Ent self = game::self ();
 	float sped, friction, newspeed;
 	glm::vec3 vel, start, stop;
 	// vel = self.velocity;
@@ -255,7 +252,7 @@ void SV_UserFriction ()
 	// stop_z = start_z - 34;
 	stop.z = start.z - 34.0f;
 	// traceline(start, stop, TRUE, self);
-	bi::traceline (start, stop, G->TRUE_, G->self);
+	bi::traceline (start, stop, G->TRUE_, self);
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -289,18 +286,17 @@ void SV_UserFriction ()
 	// newspeed = newspeed / sped;
 	newspeed = newspeed / sped;
 	// self.velocity_y = vel_y * newspeed;
-	QSETF(G->self, fld::velocity_y, 435093, vel.y * newspeed);
+	QSETF(self, fld::velocity_y, 435093, vel.y * newspeed);
 	// self.velocity_x = vel_x * newspeed;
-	QSETF(G->self, fld::velocity_x, 435096, vel.x * newspeed);
+	QSETF(self, fld::velocity_x, 435096, vel.x * newspeed);
 	// };
 }
 
 // frikbot/bot_phys.qc:175
-void SV_WaterJump ()
+void SV_WaterJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_WaterJump);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(time > self.teleport_time || !self.waterlevel)
@@ -318,18 +314,17 @@ void SV_WaterJump ()
 		self.set (&qfields::teleport_time, 0.0f);
 	}
 	// self.velocity_x = self.movedir_x;
-	QSETF(G->self, fld::velocity_x, 435115, self->movedir.x);
+	QSETF(self, fld::velocity_x, 435115, self->movedir.x);
 	// self.velocity_y = self.movedir_y;
-	QSETF(G->self, fld::velocity_y, 435118, self->movedir.y);
+	QSETF(self, fld::velocity_y, 435118, self->movedir.y);
 	// };
 }
 
 // frikbot/bot_phys.qc:186
-void DropPunchAngle ()
+void DropPunchAngle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DropPunchAngle);
-	const Ent self = game::self ();
 	float len;
 	// len = vlen(self.punchangle);
 	len = qbi::vlen(self->punchangle);
@@ -349,11 +344,10 @@ void DropPunchAngle ()
 }
 
 // frikbot/bot_phys.qc:198
-void SV_AirAccelerate (glm::vec3 wishvel)
+void SV_AirAccelerate (Ent self, glm::vec3 wishvel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_AirAccelerate);
-	const Ent self = game::self ();
 	float addspeed, wishspd, accelspeed, currentspeed;
 	// wishspd = vlen(wishvel);
 	wishspd = qbi::vlen(wishvel);
@@ -384,16 +378,15 @@ void SV_AirAccelerate (glm::vec3 wishvel)
 		accelspeed = addspeed;
 	}
 	// self.velocity = self.velocity + accelspeed * wishvel;
-	QSETV3(G->self, fld::velocity_x, 435162, self->velocity + (accelspeed * wishvel));
+	QSETV3(self, fld::velocity_x, 435162, self->velocity + (accelspeed * wishvel));
 	// };
 }
 
 // frikbot/bot_phys.qc:217
-void SV_Accelerate (glm::vec3 wishvel)
+void SV_Accelerate (Ent self, glm::vec3 wishvel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_Accelerate);
-	const Ent self = game::self ();
 	float addspeed, wishspd, accelspeed, currentspeed;
 	// wishspd = vlen(wishvel);
 	wishspd = qbi::vlen(wishvel);
@@ -418,16 +411,15 @@ void SV_Accelerate (glm::vec3 wishvel)
 		accelspeed = addspeed;
 	}
 	// self.velocity = self.velocity + accelspeed * wishvel;
-	QSETV3(G->self, fld::velocity_x, 435185, self->velocity + (accelspeed * wishvel));
+	QSETV3(self, fld::velocity_x, 435185, self->velocity + (accelspeed * wishvel));
 	// };
 }
 
 // frikbot/bot_phys.qc:234
-void SV_WaterMove ()
+void SV_WaterMove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_WaterMove);
-	const Ent self = game::self ();
 	float max_speed, wishspeed, addspeed, cspeed, newspeed;
 	glm::vec3 wishvel, v0;
 	// max_speed = sv_maxspeed * 1.0;
@@ -476,7 +468,7 @@ void SV_WaterMove ()
 		}
 		// self.velocity = self.velocity * (newspeed / cspeed);
 		v0 = self->velocity * (newspeed / cspeed);
-		QSETV3(G->self, fld::velocity_x, 435226, v0);
+		QSETV3(self, fld::velocity_x, 435226, v0);
 		// else
 		// newspeed = 0;
 	}
@@ -509,16 +501,15 @@ void SV_WaterMove ()
 		cspeed = addspeed;
 	}
 	// self.velocity = self.velocity + cspeed * wishvel;
-	QSETV3(G->self, fld::velocity_x, 435247, self->velocity + (cspeed * wishvel));
+	QSETV3(self, fld::velocity_x, 435247, self->velocity + (cspeed * wishvel));
 	// };
 }
 
 // frikbot/bot_phys.qc:280
-void SV_AirMove ()
+void SV_AirMove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_AirMove);
-	const Ent self = game::self ();
 	float max_speed, t3;
 	glm::vec3 wishvel, vangle, v0;
 	// max_speed = sv_maxspeed * 1.0;
@@ -534,7 +525,7 @@ void SV_AirMove ()
 	if (G->time < self->teleport_time && self->movevect.x < 0.0f)
 	{
 		// self.movevect_x = 0;
-		QSETF(G->self, fld::movevect, 435263, 0.0f);
+		QSETF(self, fld::movevect, 435263, 0.0f);
 	}
 	// wishvel = v_right * self.movevect_y + v_forward * self.movevect_x;
 	v0 = G->v_right * self->movevect.y;
@@ -562,7 +553,7 @@ void SV_AirMove ()
 	if (self->movetype == G->FL_CLIENT_)
 	{
 		// self.velocity = wishvel;
-		QSETV3(G->self, fld::velocity_x, 435286, wishvel);
+		QSETV3(self, fld::velocity_x, 435286, wishvel);
 		// };
 		return;
 	}
@@ -570,23 +561,22 @@ void SV_AirMove ()
 	if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
 		// SV_UserFriction();
-		qc::SV_UserFriction();
+		qc::SV_UserFriction(self);
 		// SV_Accelerate(wishvel);
-		qc::SV_Accelerate(wishvel);
+		qc::SV_Accelerate(self, wishvel);
 		// };
 		return;
 	}
 	// SV_AirAccelerate (wishvel);
-	qc::SV_AirAccelerate(wishvel);
+	qc::SV_AirAccelerate(self, wishvel);
 	// };
 }
 
 // frikbot/bot_phys.qc:312
-void SV_ClientThink ()
+void SV_ClientThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_ClientThink);
-	const Ent self = game::self ();
 	float t2;
 	int t3;
 	glm::vec3 vangle;
@@ -597,7 +587,7 @@ void SV_ClientThink ()
 		return;
 	}
 	// DropPunchAngle();
-	qc::DropPunchAngle();
+	qc::DropPunchAngle(self);
 	// if(self.health <= 0)
 	if (self->health <= 0.0f)
 	{
@@ -605,9 +595,9 @@ void SV_ClientThink ()
 		return;
 	}
 	// self.v_angle_z = 0; // V_CalcRoll removed, sucks
-	QSETF(G->self, fld::v_angle_z, 435309, 0.0f);
+	QSETF(self, fld::v_angle_z, 435309, 0.0f);
 	// self.angles_z = self.v_angle_z * 4;
-	t3 = QCPP_ADDRESS(G->self, fld::angles_z, 435313);
+	t3 = QCPP_ADDRESS(self, fld::angles_z, 435313);
 	QCPP_STOREP(t3, QI(self->v_angle.z * 4.0f));
 	// vangle = self.v_angle + self.punchangle;
 	vangle = self->v_angle + self->punchangle;
@@ -615,16 +605,16 @@ void SV_ClientThink ()
 	if (!QI(self->fixangle))
 	{
 		// self.angles_x = (vangle_x / -3);
-		t3 = QCPP_ADDRESS(G->self, fld::angles_x, 435321);
+		t3 = QCPP_ADDRESS(self, fld::angles_x, 435321);
 		QCPP_STOREP(t3, QI(vangle.x / -3.0f));
 		// self.angles_y = vangle_y;
-		QSETF(G->self, fld::angles_y, 435323, vangle.y);
+		QSETF(self, fld::angles_y, 435323, vangle.y);
 		// } else
 		// self.v_angle = self.angles;
 	}
 	else
 	{
-		QSETV3(G->self, fld::v_angle_x, 435327, self->angles);
+		QSETV3(self, fld::v_angle_x, 435327, self->angles);
 		// self.fixangle = 0;
 		self.set (&qfields::fixangle, 0.0f);
 		// if(bot_pmove)
@@ -638,7 +628,7 @@ void SV_ClientThink ()
 	if ((float)((int)self->flags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
 	{
 		// SV_WaterJump();
-		qc::SV_WaterJump();
+		qc::SV_WaterJump(self);
 		// return;
 		return;
 	}
@@ -651,12 +641,12 @@ void SV_ClientThink ()
 	if (t2 && QF(t3))
 	{
 		// SV_WaterMove();
-		qc::SV_WaterMove();
+		qc::SV_WaterMove(self);
 		// return;
 		return;
 	}
 	// SV_AirMove();
-	qc::SV_AirMove();
+	qc::SV_AirMove(self);
 	// };
 }
 
@@ -699,24 +689,22 @@ float SV_RunThink ()
 }
 
 // frikbot/bot_phys.qc:376
-void SV_AddGravity (float scale)
+void SV_AddGravity (Ent self, float scale)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_AddGravity);
-	const Ent self = game::self ();
 	float t0;
 	// self.velocity_z = self.velocity_z - (scale * sv_gravity * real_frametime);
 	t0 = self->velocity.z - ((scale * G->sv_gravity) * G->real_frametime);
-	QSETF(G->self, fld::velocity_z, 435377, t0);
+	QSETF(self, fld::velocity_z, 435377, t0);
 	// };
 }
 
 // frikbot/bot_phys.qc:381
-float SV_CheckWater ()
+float SV_CheckWater (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_CheckWater);
-	const Ent self = game::self ();
 	float cont;
 	glm::vec3 point;
 	// point_x = self.origin_x;
@@ -825,11 +813,10 @@ s435466:
 }
 
 // frikbot/bot_phys.qc:441
-void SV_CheckOnGround ()
+void SV_CheckOnGround (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_CheckOnGround);
-	const Ent self = game::self ();
 	float currentflags, t4;
 	int t5;
 	glm::vec3 org, v;
@@ -842,7 +829,7 @@ void SV_CheckOnGround ()
 	// walkmove(0,0); // perform C touch function
 	bi::walkmove (0.0f, 0.0f);
 	// self.flags = currentflags | FL_ONGROUND;
-	t5 = QCPP_ADDRESS(G->self, fld::flags, 435478);
+	t5 = QCPP_ADDRESS(self, fld::flags, 435478);
 	QCPP_STOREP(t5, QI((float)((int)currentflags | (int)G->FL_ONGROUND_)));
 	// if((org_x != self.origin_x) || (org_y != self.origin_y))
 	t4 = org.x != self->origin.x;
@@ -866,7 +853,7 @@ void SV_CheckOnGround ()
 	// v_z = self.maxs_z + org_z + 1;
 	v.z = (self->maxs.z + org.z) + 1.0f;
 	// traceline (org, v, TRUE, self);
-	bi::traceline (org, v, G->TRUE_, G->self);
+	bi::traceline (org, v, G->TRUE_, self);
 	// if((self.waterlevel == 3) && (self.movetype == MOVETYPE_WALK))
 	t4 = self->waterlevel == 3.0f;
 	if (QI(t4))
@@ -907,16 +894,15 @@ void SV_CheckOnGround ()
 			// setorigin(self, org);
 		}
 	}
-	bi::setorigin (G->self, org);
+	bi::setorigin (self, org);
 	// };
 }
 
 // frikbot/bot_phys.qc:472
-float botCheckForStep (glm::vec3 dir)
+float botCheckForStep (Ent self, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::botCheckForStep);
-	const Ent self = game::self ();
 	float currentflags, yaw, stepdistance, movedistance;
 	int t2;
 	glm::vec3 currentorigin, v;
@@ -970,18 +956,17 @@ float botCheckForStep (glm::vec3 dir)
 	if (t2)
 	{
 		// setorigin(self, currentorigin);
-		bi::setorigin (G->self, currentorigin);
+		bi::setorigin (self, currentorigin);
 	}
 	// return 0;
 	return 0.0f;
 }
 
 // frikbot/bot_phys.qc:507
-void BruteForceStep (glm::vec3 dir)
+void BruteForceStep (Ent self, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BruteForceStep);
-	const Ent self = game::self ();
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float currentflags, len, i, t0;
 	glm::vec3 currentorigin;
@@ -1000,7 +985,7 @@ void BruteForceStep (glm::vec3 dir)
 		dir = qbi::normalize(dir) * 16.0f;
 	}
 	// setorigin(self, currentorigin + dir);
-	bi::setorigin (G->self, currentorigin + dir);
+	bi::setorigin (self, currentorigin + dir);
 	// while(i < 18 && !walkmove(0, 0))
 	for (;;)
 	{
@@ -1012,7 +997,7 @@ void BruteForceStep (glm::vec3 dir)
 		}
 		if (!(t0 && t2)) break;
 		// self.origin_z = currentorigin_z + i;
-		t2 = QF(QCPP_ADDRESS(G->self, fld::origin_z, 435620));
+		t2 = QF(QCPP_ADDRESS(self, fld::origin_z, 435620));
 		QCPP_STOREP(QI(t2), QI(currentorigin.z + i));
 		// i = i + 2;
 		i = i + 2.0f;
@@ -1024,7 +1009,7 @@ void BruteForceStep (glm::vec3 dir)
 	if (i >= 18.0f)
 	{
 		// setorigin(self, currentorigin);
-		bi::setorigin (G->self, currentorigin);
+		bi::setorigin (self, currentorigin);
 	}
 	// };
 }
@@ -1106,7 +1091,7 @@ void PostPhysics ()
 							if (dst > 1.0f)
 							{
 								// frik_obstructed(obstr, FALSE);
-								qc::frik_obstructed(obstr, G->cVR_OffHand);
+								qc::frik_obstructed(game::self (), obstr, G->cVR_OffHand);
 							}
 							// org = self.origin;
 							org = E(G->self)->origin;
@@ -1117,7 +1102,7 @@ void PostPhysics ()
 							// obstr_x = 0;
 							obstr.x = 0.0f;
 							// if(!botCheckForStep(obstr))
-							t3 = QI(qc::botCheckForStep(obstr));
+							t3 = QI(qc::botCheckForStep(game::self (), obstr));
 							if (!t3)
 							{
 								// obstr = self.phys_obj.dest1;
@@ -1125,11 +1110,11 @@ void PostPhysics ()
 								// obstr_y = 0;
 								obstr.y = 0.0f;
 								// if(!botCheckForStep(obstr))
-								t3 = QI(qc::botCheckForStep(obstr));
+								t3 = QI(qc::botCheckForStep(game::self (), obstr));
 								if (!t3)
 								{
 									// BruteForceStep(self.phys_obj.dest1);
-									qc::BruteForceStep(E(E(G->self)->phys_obj)->dest1);
+									qc::BruteForceStep(game::self (), E(E(G->self)->phys_obj)->dest1);
 								}
 								// SV_CheckOnGround();
 							}
@@ -1139,7 +1124,7 @@ void PostPhysics ()
 			}
 		}
 	}
-	qc::SV_CheckOnGround();
+	qc::SV_CheckOnGround(game::self ());
 	// PlayerPostThink();
 	qc::PlayerPostThink();
 	// BotAI();
@@ -1151,11 +1136,10 @@ void PostPhysics ()
 }
 
 // frikbot/bot_phys.qc:605
-void SV_FlyMove ()
+void SV_FlyMove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_FlyMove);
-	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 v0;
 	// if(self.phys_obj == world)
@@ -1167,7 +1151,7 @@ void SV_FlyMove ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(E(self->phys_obj)->owner != G->self)) break;
+			if (!(E(self->phys_obj)->owner != self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
 			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, QSTRS(64000, "phys_obj")));
 			// if(self.phys_obj == world)
@@ -1214,11 +1198,10 @@ void SV_FlyMove ()
 }
 
 // frikbot/bot_phys.qc:640
-void bot_find_physobj ()
+void bot_find_physobj (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_find_physobj);
-	const Ent self = game::self ();
 	// if(self.phys_obj == world)
 	if (self->phys_obj == G->world)
 	{
@@ -1228,7 +1211,7 @@ void bot_find_physobj ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(E(self->phys_obj)->owner != G->self)) break;
+			if (!(E(self->phys_obj)->owner != self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
 			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, QSTRS(64000, "phys_obj")));
 			// if(self.phys_obj == world)
@@ -1254,7 +1237,7 @@ void PostPmoveWalk ()
 	if (t0)
 	{
 		// frik_obstructed(self.phys_obj.dest1, FALSE);
-		qc::frik_obstructed(E(E(G->self)->phys_obj)->dest1, G->cVR_OffHand);
+		qc::frik_obstructed(game::self (), E(E(G->self)->phys_obj)->dest1, G->cVR_OffHand);
 	}
 	// PlayerPostThink();
 	qc::PlayerPostThink();
@@ -1267,16 +1250,15 @@ void PostPmoveWalk ()
 }
 
 // frikbot/bot_phys.qc:672
-void SV_PmoveWalk ()
+void SV_PmoveWalk (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_PmoveWalk);
-	const Ent self = game::self ();
 	glm::vec3 obstr;
 	// vector obstr = botmovewalk();
 	obstr = bi::botmovewalk ();
 	// bot_find_physobj();
-	qc::bot_find_physobj();
+	qc::bot_find_physobj(self);
 	// setmodel(self.phys_obj, string_null);
 	bi::setmodel (self->phys_obj, G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_NONE;
@@ -1325,12 +1307,12 @@ void SV_Physics_Toss ()
 	if (E(G->self)->movetype != G->AID_LAVA_NAILS_)
 	{
 		// SV_AddGravity(1);
-		qc::SV_AddGravity(1.0f);
+		qc::SV_AddGravity(game::self (), 1.0f);
 	}
 	// self.angles = self.angles + real_frametime * self.avelocity;
 	QSETV3(G->self, fld::angles_x, 435920, E(G->self)->angles + (G->real_frametime * E(G->self)->avelocity));
 	// SV_FlyMove();
-	qc::SV_FlyMove();
+	qc::SV_FlyMove(game::self ());
 	// };
 }
 
@@ -1384,12 +1366,12 @@ void SV_Physics_Client ()
 		if (G->bot_pmove && t0)
 		{
 			// SV_PmoveWalk(); // QVR: through the moves players' walks run
-			qc::SV_PmoveWalk();
+			qc::SV_PmoveWalk(game::self ());
 			// return;
 			return;
 		}
 		// if(!(SV_CheckWater()) && (!(self.flags & FL_WATERJUMP)))
-		t0 = !qc::SV_CheckWater();
+		t0 = !qc::SV_CheckWater(game::self ());
 		if (QI(t0))
 		{
 			t1 = !(float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
@@ -1397,10 +1379,10 @@ void SV_Physics_Client ()
 		if (t0 && t1)
 		{
 			// SV_AddGravity(1);
-			qc::SV_AddGravity(1.0f);
+			qc::SV_AddGravity(game::self (), 1.0f);
 		}
 		// SV_FlyMove();
-		qc::SV_FlyMove();
+		qc::SV_FlyMove(game::self ());
 		// };
 		return;
 	}
@@ -1428,7 +1410,7 @@ void SV_Physics_Client ()
 			return;
 		}
 		// SV_FlyMove();
-		qc::SV_FlyMove();
+		qc::SV_FlyMove(game::self ());
 		// };
 		return;
 	}
@@ -1463,60 +1445,60 @@ namespace qct
 void CL_KeyState ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::CL_KeyState (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::CL_KeyState (game::self (), F(OFS_PARM0));
 }
 void CL_KeyMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::CL_KeyMove ();
+	qc::CL_KeyMove (game::self ());
 	QCPP_DONEG();
 }
 void SV_UserFriction ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_UserFriction ();
+	qc::SV_UserFriction (game::self ());
 	QCPP_DONEG();
 }
 void SV_WaterJump ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_WaterJump ();
+	qc::SV_WaterJump (game::self ());
 	QCPP_DONEG();
 }
 void DropPunchAngle ()
 {
 	float *const qg = qcvm->globals;
-	qc::DropPunchAngle ();
+	qc::DropPunchAngle (game::self ());
 	QCPP_DONEG();
 }
 void SV_AirAccelerate ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_AirAccelerate (QV(OFS_PARM0));
+	qc::SV_AirAccelerate (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void SV_Accelerate ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_Accelerate (QV(OFS_PARM0));
+	qc::SV_Accelerate (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void SV_WaterMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_WaterMove ();
+	qc::SV_WaterMove (game::self ());
 	QCPP_DONEG();
 }
 void SV_AirMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_AirMove ();
+	qc::SV_AirMove (game::self ());
 	QCPP_DONEG();
 }
 void SV_ClientThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_ClientThink ();
+	qc::SV_ClientThink (game::self ());
 	QCPP_DONEG();
 }
 void SV_RunThink ()
@@ -1527,13 +1509,13 @@ void SV_RunThink ()
 void SV_AddGravity ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_AddGravity (F(OFS_PARM0));
+	qc::SV_AddGravity (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void SV_CheckWater ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::SV_CheckWater ();
+	F(OFS_RETURN) = qc::SV_CheckWater (game::self ());
 }
 void RemoveThud ()
 {
@@ -1544,18 +1526,18 @@ void RemoveThud ()
 void SV_CheckOnGround ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_CheckOnGround ();
+	qc::SV_CheckOnGround (game::self ());
 	QCPP_DONEG();
 }
 void botCheckForStep ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::botCheckForStep (QV(OFS_PARM0));
+	F(OFS_RETURN) = qc::botCheckForStep (game::self (), QV(OFS_PARM0));
 }
 void BruteForceStep ()
 {
 	float *const qg = qcvm->globals;
-	qc::BruteForceStep (QV(OFS_PARM0));
+	qc::BruteForceStep (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void PostPhysics ()
@@ -1567,13 +1549,13 @@ void PostPhysics ()
 void SV_FlyMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_FlyMove ();
+	qc::SV_FlyMove (game::self ());
 	QCPP_DONEG();
 }
 void bot_find_physobj ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_find_physobj ();
+	qc::bot_find_physobj (game::self ());
 	QCPP_DONEG();
 }
 void PostPmoveWalk ()
@@ -1585,7 +1567,7 @@ void PostPmoveWalk ()
 void SV_PmoveWalk ()
 {
 	float *const qg = qcvm->globals;
-	qc::SV_PmoveWalk ();
+	qc::SV_PmoveWalk (game::self ());
 	QCPP_DONEG();
 }
 void SV_Physics_Toss ()

@@ -169,7 +169,7 @@ void Laser_Touch ()
 	int ternary_77504;
 	glm::vec3 org, v0, v1;
 	// if(VR_OwnerSpared(other))
-	t0 = qc::VR_OwnerSpared(G->other) != 0.0f;
+	t0 = qc::VR_OwnerSpared(game::self (), G->other) != 0.0f;
 	if (QI(t0))
 	{
 		// return;        // don't explode on owner (QVR: unless through a teleporter)
@@ -209,7 +209,7 @@ void Laser_Touch ()
 	}
 	dmg = ternary;
 	// VR_Proj_Begin(QVR_PROJ_LASER, dmg);
-	qc::VR_Proj_Begin(G->VR_ATT_DAGGER_, dmg);
+	qc::VR_Proj_Begin(game::self (), G->VR_ATT_DAGGER_, dmg);
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
 	if (QI(t0))
@@ -252,27 +252,26 @@ void Laser_Touch ()
 }
 
 // orig_mon_enforcer.qc:89
-Ent LaunchLaser (glm::vec3 org, glm::vec3 vec)
+Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::LaunchLaser);
-	const Ent self = game::self ();
 	int newmis;
 	glm::vec3 v0;
 	// if(self.classname == "monster_enforcer")
 	if (QCPP_SEQ(self->classname, QSTR(53646, "monster_enforcer")))
 	{
 		// sound(self, CHAN_WEAPON, "enforcer/enfire.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	}
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
-	vec = qc::VR_AimCone_Bend (qbi::normalize(vec), G->TRUE_);
+	vec = qc::VR_AimCone_Bend (self, qbi::normalize(vec), G->TRUE_);
 	// newmis = spawn();
 	newmis = bi::spawn ().ofs ();
 	// newmis.owner = self;
-	Ent (newmis).set (&qfields::owner, G->self);
+	Ent (newmis).set (&qfields::owner, self);
 	// VR_AI_Tag(newmis);
-	qc::VR_AI_Tag(Ent (newmis));
+	qc::VR_AI_Tag(self, Ent (newmis));
 	// newmis.movetype = MOVETYPE_FLYMISSILE; // shot-target collisions include mounted torches
 	Ent (newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// newmis.solid = SOLID_BBOX;
@@ -315,15 +314,14 @@ Ent LaunchLaser (glm::vec3 org, glm::vec3 vec)
 }
 
 // orig_mon_enforcer.qc:132
-void enforcer_fire ()
+void enforcer_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enforcer_fire);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 org, v0;
 	// if(VR_AimCone_Wait(enforcer_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->enforcer_fire, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(self, G->enforcer_fire, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -336,20 +334,20 @@ void enforcer_fire ()
 	v0 = self->origin + (G->v_forward * 30.0f);
 	org = (v0 + (G->v_right * 8.5f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 	// if(!VR_AI_ShotReady(org)) { return; }
-	t0 = qc::VR_AI_ShotReady(org);
+	t0 = qc::VR_AI_ShotReady(self, org);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// LaunchLaser(org, VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
-	qc::LaunchLaser(org, QV(OFS_RETURN) - self->origin);
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
+	qc::LaunchLaser(self, org, QV(OFS_RETURN) - self->origin);
 	// vr_agr_shots_enf = vr_agr_shots_enf + 1; // (the tests: vr_armedrepl_test.qc)
 	G->vr_agr_shots_enf = G->vr_agr_shots_enf + 1.0f;
 	// MG3_EnforcerAltLaser(org); // QVR: Dawn of the Machine's Bloody Nightmare: a second (vr_mg3_bn.qc)
-	qc::MG3_EnforcerAltLaser(org);
+	qc::MG3_EnforcerAltLaser(self, org);
 	// weaponfired(self, -1); // VR: its rifle's muzzle flash (an enforcer's: vr_weaponfx.cpp)
-	bi::weaponfired (G->self, -1.0f);
+	bi::weaponfired (self, -1.0f);
 	// };
 }
 
@@ -682,176 +680,176 @@ void enf_run8 ()
 }
 
 // orig_mon_enforcer.qc:190
-void enf_atk1 ()
+void enf_atk1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk1);
 	// void()    enf_atk1    =[    $attack1,    enf_atk2    ] {ai_face();};
 	QCPP_STATE(31.0f, G->enf_atk2);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:191
-void enf_atk2 ()
+void enf_atk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk2);
 	// void()    enf_atk2    =[    $attack2,    enf_atk3    ] {ai_face();};
 	QCPP_STATE(32.0f, G->enf_atk3);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:192
-void enf_atk3 ()
+void enf_atk3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk3);
 	// void()    enf_atk3    =[    $attack3,    enf_atk4    ] {ai_face();};
 	QCPP_STATE(33.0f, G->enf_atk4);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:193
-void enf_atk4 ()
+void enf_atk4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk4);
 	// void()    enf_atk4    =[    $attack4,    enf_atk5    ] {ai_face();};
 	QCPP_STATE(34.0f, G->enf_atk5);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:194
-void enf_atk5 ()
+void enf_atk5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk5);
 	// void()    enf_atk5    =[    $attack5,    enf_atk6    ] {ai_face();};
 	QCPP_STATE(35.0f, G->enf_atk6);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:195
-void enf_atk6 ()
+void enf_atk6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk6);
 	// void()    enf_atk6    =[    $attack6,    enf_atk7    ] {enforcer_fire();};
 	QCPP_STATE(36.0f, G->enf_atk7);
-	qc::enforcer_fire ();
+	qc::enforcer_fire (self);
 }
 
 // orig_mon_enforcer.qc:196
-void enf_atk7 ()
+void enf_atk7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk7);
 	// void()    enf_atk7    =[    $attack7,    enf_atk8    ] {ai_face();};
 	QCPP_STATE(37.0f, G->enf_atk8);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:197
-void enf_atk8 ()
+void enf_atk8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk8);
 	// void()    enf_atk8    =[    $attack8,    enf_atk9    ] {ai_face();};
 	QCPP_STATE(38.0f, G->enf_atk9);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:198
-void enf_atk9 ()
+void enf_atk9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk9);
 	// void()    enf_atk9    =[    $attack5,    enf_atk10    ] {ai_face();};
 	QCPP_STATE(35.0f, G->enf_atk10);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:199
-void enf_atk10 ()
+void enf_atk10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk10);
 	// void()    enf_atk10    =[    $attack6,    enf_atk11    ] {enforcer_fire();};
 	QCPP_STATE(36.0f, G->enf_atk11);
-	qc::enforcer_fire ();
+	qc::enforcer_fire (self);
 }
 
 // orig_mon_enforcer.qc:200
-void enf_atk11 ()
+void enf_atk11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk11);
 	// void()    enf_atk11    =[    $attack7,    enf_atk12    ] {ai_face();};
 	QCPP_STATE(37.0f, G->enf_atk12);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:201
-void enf_atk12 ()
+void enf_atk12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk12);
 	// void()    enf_atk12    =[    $attack8,    enf_atk13    ] {ai_face();};
 	QCPP_STATE(38.0f, G->enf_atk13);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:202
-void enf_atk13 ()
+void enf_atk13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk13);
 	// void()    enf_atk13    =[    $attack9,    enf_atk14    ] {ai_face();};
 	QCPP_STATE(39.0f, G->enf_atk14);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:203
-void enf_atk14 ()
+void enf_atk14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_atk14);
 	// void()    enf_atk14    =[    $attack10,    enf_run1    ] {ai_face();
 	QCPP_STATE(40.0f, G->enf_run1);
-	qc::ai_face ();
+	qc::ai_face (self);
 	// SUB_CheckRefire (enf_atk1);
-	qc::SUB_CheckRefire (G->enf_atk1);
+	qc::SUB_CheckRefire (self, G->enf_atk1);
 	// };
 }
 
 // orig_mon_enforcer.qc:208
-void enf_shove1 ()
+void enf_shove1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_shove1);
 	// void()    enf_shove1    =[    $shove1,    enf_shove2    ] {ai_face();};
 	QCPP_STATE(102.0f, G->enf_shove2);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:209
-void enf_shove2 ()
+void enf_shove2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_shove2);
 	// void()    enf_shove2    =[    $shove2,    enf_shove3    ] {ai_face();};
 	QCPP_STATE(103.0f, G->enf_shove3);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:210
-void enf_shove3 ()
+void enf_shove3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_shove3);
 	// void()    enf_shove3    =[    $shove3,    enf_shove4    ] {ai_face();};
 	QCPP_STATE(104.0f, G->enf_shove4);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_enforcer.qc:211
@@ -1063,23 +1061,23 @@ void enf_paind3 ()
 }
 
 // orig_mon_enforcer.qc:238
-void enf_paind4 ()
+void enf_paind4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_paind4);
 	// void()    enf_paind4    =[    $paind4,    enf_paind5    ] {ai_painforward(2);};
 	QCPP_STATE(86.0f, G->enf_paind5);
-	qc::ai_painforward (2.0f);
+	qc::ai_painforward (self, 2.0f);
 }
 
 // orig_mon_enforcer.qc:239
-void enf_paind5 ()
+void enf_paind5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_paind5);
 	// void()    enf_paind5    =[    $paind5,    enf_paind6    ] {ai_painforward(1);};
 	QCPP_STATE(87.0f, G->enf_paind6);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (self, 1.0f);
 }
 
 // orig_mon_enforcer.qc:240
@@ -1128,33 +1126,33 @@ void enf_paind10 ()
 }
 
 // orig_mon_enforcer.qc:245
-void enf_paind11 ()
+void enf_paind11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_paind11);
 	// void()    enf_paind11    =[    $paind11,    enf_paind12    ] {ai_painforward(1);};
 	QCPP_STATE(93.0f, G->enf_paind12);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (self, 1.0f);
 }
 
 // orig_mon_enforcer.qc:246
-void enf_paind12 ()
+void enf_paind12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_paind12);
 	// void()    enf_paind12    =[    $paind12,    enf_paind13    ] {ai_painforward(1);};
 	QCPP_STATE(94.0f, G->enf_paind13);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (self, 1.0f);
 }
 
 // orig_mon_enforcer.qc:247
-void enf_paind13 ()
+void enf_paind13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_paind13);
 	// void()    enf_paind13    =[    $paind13,    enf_paind14    ] {ai_painforward(1);};
 	QCPP_STATE(95.0f, G->enf_paind14);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (self, 1.0f);
 }
 
 // orig_mon_enforcer.qc:248
@@ -1176,23 +1174,23 @@ void enf_paind15 ()
 }
 
 // orig_mon_enforcer.qc:250
-void enf_paind16 ()
+void enf_paind16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_paind16);
 	// void()    enf_paind16    =[    $paind16,    enf_paind17    ] {ai_pain(1);};
 	QCPP_STATE(98.0f, G->enf_paind17);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // orig_mon_enforcer.qc:251
-void enf_paind17 ()
+void enf_paind17 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_paind17);
 	// void()    enf_paind17    =[    $paind17,    enf_paind18    ] {ai_pain(1);};
 	QCPP_STATE(99.0f, G->enf_paind18);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // orig_mon_enforcer.qc:252
@@ -1214,11 +1212,10 @@ void enf_paind19 ()
 }
 
 // orig_mon_enforcer.qc:256
-void enf_pain (Ent, float damage)
+void enf_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_pain);
-	const Ent self = game::self ();
 	float r, t0;
 	// r = random();
 	r = qbi::random();
@@ -1239,13 +1236,13 @@ void enf_pain (Ent, float damage)
 	if (r < 0.5f)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/pain1.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "enforcer/pain2.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55593, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55593, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
 		// if(r < 0.2)
 	}
 	if (r < 0.200000003f)
@@ -1296,7 +1293,7 @@ void EnforcerDrop ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(VR_AG_SoldierDrop())
-	t0 = QI(qc::VR_AG_SoldierDrop() != 0.0f);
+	t0 = QI(qc::VR_AG_SoldierDrop(self) != 0.0f);
 	if (t0)
 	{
 		// return; // VR: an armed enforcer's loot: its reserve's ammo (vr_armedgrunt.qc; its weapon fell as it died)
@@ -1305,7 +1302,7 @@ void EnforcerDrop ()
 	// self.ammo_cells = 5;
 	self.set (&qfields::ammo_cells, 5.0f);
 	// DropBackpack();
-	qc::DropBackpack();
+	qc::DropBackpack(self);
 	// if(entPlayer != world && ShouldDropEnemyWpn(0.45))
 	t0 = QI(entPlayer != G->world.ofs ());
 	if (t0)
@@ -1383,23 +1380,23 @@ void enf_die3 ()
 }
 
 // orig_mon_enforcer.qc:326
-void enf_die4 ()
+void enf_die4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_die4);
 	// void()    enf_die4    =[    $death4,    enf_die5    ] {ai_forward(14);};
 	QCPP_STATE(44.0f, G->enf_die5);
-	qc::ai_forward (14.0f);
+	qc::ai_forward (self, 14.0f);
 }
 
 // orig_mon_enforcer.qc:327
-void enf_die5 ()
+void enf_die5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_die5);
 	// void()    enf_die5    =[    $death5,    enf_die6    ] {ai_forward(2);};
 	QCPP_STATE(45.0f, G->enf_die6);
-	qc::ai_forward (2.0f);
+	qc::ai_forward (self, 2.0f);
 }
 
 // orig_mon_enforcer.qc:328
@@ -1430,43 +1427,43 @@ void enf_die8 ()
 }
 
 // orig_mon_enforcer.qc:331
-void enf_die9 ()
+void enf_die9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_die9);
 	// void()    enf_die9    =[    $death9,    enf_die10    ] {ai_forward(3);};
 	QCPP_STATE(49.0f, G->enf_die10);
-	qc::ai_forward (3.0f);
+	qc::ai_forward (self, 3.0f);
 }
 
 // orig_mon_enforcer.qc:332
-void enf_die10 ()
+void enf_die10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_die10);
 	// void()    enf_die10    =[    $death10,    enf_die11    ] {ai_forward(5);};
 	QCPP_STATE(50.0f, G->enf_die11);
-	qc::ai_forward (5.0f);
+	qc::ai_forward (self, 5.0f);
 }
 
 // orig_mon_enforcer.qc:333
-void enf_die11 ()
+void enf_die11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_die11);
 	// void()    enf_die11    =[    $death11,    enf_die12    ] {ai_forward(5);};
 	QCPP_STATE(51.0f, G->enf_die12);
-	qc::ai_forward (5.0f);
+	qc::ai_forward (self, 5.0f);
 }
 
 // orig_mon_enforcer.qc:334
-void enf_die12 ()
+void enf_die12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_die12);
 	// void()    enf_die12    =[    $death12,    enf_die13    ] {ai_forward(5);};
 	QCPP_STATE(52.0f, G->enf_die13);
-	qc::ai_forward (5.0f);
+	qc::ai_forward (self, 5.0f);
 }
 
 // orig_mon_enforcer.qc:335
@@ -1603,7 +1600,7 @@ void enf_die ()
 	if (!QI(t0))
 	{
 		// VR_DropEnemyGun(WID_ENFRIFLE);
-		qc::VR_DropEnemyGun(16.0f);
+		qc::VR_DropEnemyGun(self, 16.0f);
 	}
 	// if(self.health < -35)
 	if (self->health < -35.0f)
@@ -1611,13 +1608,13 @@ void enf_die ()
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_mega.mdl", self.health);
-		qc::ThrowHead(QSTRS(53706, "progs/h_mega.mdl"), self->health);
+		qc::ThrowHead(self, QSTRS(53706, "progs/h_mega.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// EnforcerDrop();
 		qc::EnforcerDrop();
 		// return;
@@ -1650,7 +1647,7 @@ void monster_enforcer ()
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1723,7 +1720,7 @@ void monster_enforcer ()
 	// self.th_vrshove = enf_shove1;
 	game::self ().set (&qfields::th_vrshove, G->enf_shove1);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(game::self ());
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags() && (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
 	{
@@ -1741,9 +1738,9 @@ void monster_enforcer ()
 	// setsize(self, '-14 -14 -24', '14 14 28');
 	bi::setsize (G->self, glm::vec3(-14.0f, -14.0f, -24.0f), glm::vec3(14.0f, 14.0f, 28.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_enforcer, $paind7, enf_paind7); // VR: knocked down (vr_knockdown.qc): on a knee: paind7 on rises
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_enforcer, 89.0f, G->enf_paind7);
+	qc::VR_Knockdown_SetupOwn(game::self (), G->cvarh_vr_knockdown_chance_enforcer, 89.0f, G->enf_paind7);
 	// walkmonster_start();
-	qc::walkmonster_start();
+	qc::walkmonster_start(game::self ());
 	// };
 }
 } // namespace qc
@@ -1760,12 +1757,12 @@ void Laser_Touch ()
 void LaunchLaser ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::LaunchLaser (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
+	I(OFS_RETURN) = qc::LaunchLaser (game::self (), QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void enforcer_fire ()
 {
 	float *const qg = qcvm->globals;
-	qc::enforcer_fire ();
+	qc::enforcer_fire (game::self ());
 	QCPP_DONEG();
 }
 void enf_stand1 ()
@@ -1957,103 +1954,103 @@ void enf_run8 ()
 void enf_atk1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk1 ();
+	qc::enf_atk1 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk2 ();
+	qc::enf_atk2 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk3 ();
+	qc::enf_atk3 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk4 ();
+	qc::enf_atk4 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk5 ();
+	qc::enf_atk5 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk6 ();
+	qc::enf_atk6 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk7 ();
+	qc::enf_atk7 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk8 ();
+	qc::enf_atk8 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk9 ();
+	qc::enf_atk9 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk10 ();
+	qc::enf_atk10 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk11 ();
+	qc::enf_atk11 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk12 ();
+	qc::enf_atk12 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk13 ();
+	qc::enf_atk13 (game::self ());
 	QCPP_DONEG();
 }
 void enf_atk14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_atk14 ();
+	qc::enf_atk14 (game::self ());
 	QCPP_DONEG();
 }
 void enf_shove1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_shove1 ();
+	qc::enf_shove1 (game::self ());
 	QCPP_DONEG();
 }
 void enf_shove2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_shove2 ();
+	qc::enf_shove2 (game::self ());
 	QCPP_DONEG();
 }
 void enf_shove3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_shove3 ();
+	qc::enf_shove3 (game::self ());
 	QCPP_DONEG();
 }
 void enf_shove4 ()
@@ -2197,13 +2194,13 @@ void enf_paind3 ()
 void enf_paind4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_paind4 ();
+	qc::enf_paind4 (game::self ());
 	QCPP_DONEG();
 }
 void enf_paind5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_paind5 ();
+	qc::enf_paind5 (game::self ());
 	QCPP_DONEG();
 }
 void enf_paind6 ()
@@ -2239,19 +2236,19 @@ void enf_paind10 ()
 void enf_paind11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_paind11 ();
+	qc::enf_paind11 (game::self ());
 	QCPP_DONEG();
 }
 void enf_paind12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_paind12 ();
+	qc::enf_paind12 (game::self ());
 	QCPP_DONEG();
 }
 void enf_paind13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_paind13 ();
+	qc::enf_paind13 (game::self ());
 	QCPP_DONEG();
 }
 void enf_paind14 ()
@@ -2269,13 +2266,13 @@ void enf_paind15 ()
 void enf_paind16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_paind16 ();
+	qc::enf_paind16 (game::self ());
 	QCPP_DONEG();
 }
 void enf_paind17 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_paind17 ();
+	qc::enf_paind17 (game::self ());
 	QCPP_DONEG();
 }
 void enf_paind18 ()
@@ -2293,7 +2290,7 @@ void enf_paind19 ()
 void enf_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::enf_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void EnforcerDrop ()
@@ -2323,13 +2320,13 @@ void enf_die3 ()
 void enf_die4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_die4 ();
+	qc::enf_die4 (game::self ());
 	QCPP_DONEG();
 }
 void enf_die5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_die5 ();
+	qc::enf_die5 (game::self ());
 	QCPP_DONEG();
 }
 void enf_die6 ()
@@ -2353,25 +2350,25 @@ void enf_die8 ()
 void enf_die9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_die9 ();
+	qc::enf_die9 (game::self ());
 	QCPP_DONEG();
 }
 void enf_die10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_die10 ();
+	qc::enf_die10 (game::self ());
 	QCPP_DONEG();
 }
 void enf_die11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_die11 ();
+	qc::enf_die11 (game::self ());
 	QCPP_DONEG();
 }
 void enf_die12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_die12 ();
+	qc::enf_die12 (game::self ());
 	QCPP_DONEG();
 }
 void enf_die13 ()

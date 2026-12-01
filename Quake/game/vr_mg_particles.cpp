@@ -39,11 +39,10 @@ namespace qc
 {
 
 // vr_mg_particles.qc:20
-void MG_particle_embers_think ()
+void MG_particle_embers_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_embers_think);
-	const Ent self = game::self ();
 	float t0, t6;
 	glm::vec3 pos, speed, v0;
 	// speed = '0 0 2' * random() + '0 0 2';
@@ -82,11 +81,10 @@ void MG_particle_embers_think ()
 Owned official campaign particle effect.
 */
 // vr_mg_particles.qc:39
-void particle_embers ()
+void particle_embers (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particle_embers);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (!self.size)
 	if (qvnot(self->size))
@@ -127,11 +125,10 @@ void particle_embers ()
 Owned official campaign particle effect.
 */
 // vr_mg_particles.qc:63
-void particle_embers_tall ()
+void particle_embers_tall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particle_embers_tall);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (!self.size)
 	if (qvnot(self->size))
@@ -169,11 +166,10 @@ void particle_embers_tall ()
 }
 
 // vr_mg_particles.qc:80
-void MG_particle_tele_think ()
+void MG_particle_tele_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_tele_think);
-	const Ent self = game::self ();
 	float dist, t3, t4;
 	glm::vec3 pos, rando;
 	// rando_x = crandom() * 10;
@@ -209,11 +205,10 @@ void MG_particle_tele_think ()
 Owned official campaign particle effect.
 */
 // vr_mg_particles.qc:106
-void particle_tele ()
+void particle_tele (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particle_tele);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (!self.size)
 	if (qvnot(self->size))
@@ -251,11 +246,10 @@ void particle_tele ()
 }
 
 // vr_mg_particles.qc:132
-void MG_particle_tele_fountain_think ()
+void MG_particle_tele_fountain_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_tele_fountain_think);
-	const Ent self = game::self ();
 	float t3, t4;
 	glm::vec3 dir;
 	// dir_x = crandom() * self.velocity_x;
@@ -278,11 +272,10 @@ void MG_particle_tele_fountain_think ()
 }
 
 // vr_mg_particles.qc:141
-void MG_particle_tele_fountain_use ()
+void MG_particle_tele_fountain_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_tele_fountain_use);
-	const Ent self = game::self ();
 	// self.think = MG_particle_tele_fountain_think;
 	self.set (&qfields::think, G->MG_particle_tele_fountain_think);
 	// self.nextthink = time + 0.1;
@@ -294,11 +287,10 @@ void MG_particle_tele_fountain_use ()
 Owned official campaign particle effect.
 */
 // vr_mg_particles.qc:149
-void particle_tele_fountain ()
+void particle_tele_fountain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particle_tele_fountain);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (!self.delay)
 	if (!QI(self->delay))
@@ -344,49 +336,49 @@ namespace qct
 void MG_particle_embers_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_particle_embers_think ();
+	qc::MG_particle_embers_think (game::self ());
 	QCPP_DONEG();
 }
 void particle_embers ()
 {
 	float *const qg = qcvm->globals;
-	qc::particle_embers ();
+	qc::particle_embers (game::self ());
 	QCPP_DONEG();
 }
 void particle_embers_tall ()
 {
 	float *const qg = qcvm->globals;
-	qc::particle_embers_tall ();
+	qc::particle_embers_tall (game::self ());
 	QCPP_DONEG();
 }
 void MG_particle_tele_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_particle_tele_think ();
+	qc::MG_particle_tele_think (game::self ());
 	QCPP_DONEG();
 }
 void particle_tele ()
 {
 	float *const qg = qcvm->globals;
-	qc::particle_tele ();
+	qc::particle_tele (game::self ());
 	QCPP_DONEG();
 }
 void MG_particle_tele_fountain_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_particle_tele_fountain_think ();
+	qc::MG_particle_tele_fountain_think (game::self ());
 	QCPP_DONEG();
 }
 void MG_particle_tele_fountain_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_particle_tele_fountain_use ();
+	qc::MG_particle_tele_fountain_use (game::self ());
 	QCPP_DONEG();
 }
 void particle_tele_fountain ()
 {
 	float *const qg = qcvm->globals;
-	qc::particle_tele_fountain ();
+	qc::particle_tele_fountain (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

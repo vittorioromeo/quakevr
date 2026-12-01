@@ -14102,6 +14102,18 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
 
+## Game C++ idioms: self as a parameter, OFS_RETURN temporaries (qcidiom12, 2026-12-01)
+
+GAME_CPP_IDIOMS.md step 7 proper: 7,862 game functions take `Ent self` (game_self.py --apply, two rounds, --tidy);
+step 9 (OFS_RETURN temporaries to locals, game_rettemp.py) tried and reverted (the agrunt blade cases). Each batch: the 5 state
+hashes identical, saveload 30/0. Fix: the copper hell knight's magic spread read a stale OFS_RETURN (13 calls of
+cu_crandom whose value was dropped since the typed calls): it now gets its random offset. Details: GAME_CPP_IDIOMS.md
+"qcidiom12".
+Merged with origin/next (kickmelee2/3, qcidiom12m): next's VR_HAND_FOOT gates kept with the parameter (`attacker != self`),
+VR_Blow's foot branch reads its `self`, VR_BlowHandVel takes `Ent self` (--apply, --tidy on next's touched files), the
+new VR_FlatKick_Melee (impure: T_Damage) passes `game::self ()`. Proof on f6a9d8b93: the 5 hashes identical to next's,
+saveload 30/0, kick 14/0, kick_hit 17/0, kick_disarm 30/0, kick_jump 8/0, legsweep 23/0 (same as next), agrunt batch
+no new fails (232 PASS; 231 and 74 fail, as on the branch before and next's agrunt3fix2 notes; 92 passed).
 ## includes14: q_defs.h, q_filefwd.h and GLM without the C runtime's base (branch agent/includes14, 2026-12-01)
 
 Build speed only, no behaviour change (brief includes14; build only, his rule for include work). q_defs.h's stdio/stdlib/
@@ -14331,3 +14343,80 @@ framebuffer; the image acquired before the pass), `vr_stereo_single.cpp` (`setDi
 QUEST_OPTIMISATIONS.md "Single-pass stereo straight into a two-layer swapchain": wins in ad_magna/ad_tears (-0.7/-1.0 ms
 GPU, -1.4/-1.3 ms CPU), loses in the hub; the Adreno's left-eye silhouettes remain (narrowed to the pass's world/brush
 draws), so `vr_stereo_single` stays off. Tests: stereo_single_es_test 5/0, stereo_targets 12/0, selfchecks 5/0 (PC).
+## kickmelee3: kick loose ends: the wall kick's dent check, the disarm test's two-weapon grunts, a 0-damage jump-kick hit (branch agent/kickmelee3, 2026-12-01)
+
+Follow-up to kickmelee and kickmelee2 (their Open lists). Game behaviour unchanged; tests and the kick's report.
+
+- **vr_flat_kick_hit_test 16/1 ("the kick on the wall is a melee hit"): a test miscount, not the game.** The wall kick always
+  struck (struck 1, its sound, a dent laid), but the check compared `decals::liveCount()` before and after, and the ring
+  drops its oldest and faded marks: since kickmelee2 the body kicks lay blood, which fades during the wall's series
+  (seen 8 -> 6, 4 -> 1). New `decals::laidCount()` (vr_decals.cpp: marks put in the ring since start-up plus those baked at
+  once; only grows); the wall check reads it. 5/5 runs 17/0 (was 3 of 5).
+- **vr_flat_kick_disarm_test "disarm counted, grunt still armed": two-weapon grunts.** `vr_agrunt_dual_chance` (0.25) gives
+  some spawned grunts a second gun; a disarm (VR_AG_DisarmBy -> VR_AG_DropHeld) drops the struck one and the other settles
+  into its first hand, so "no weapon since the blow" read it as armed. Not a double count: the game counted one disarm,
+  correctly. The test now counts weapons in hand (vr_ag_prop, vr_ag_prop2): disarmed = one fewer since the blow
+  ("weapons held 2 -> 1" printed); and it spawns one-weapon grunts (vr_agrunt_repl_dual and vr_agrunt_dual_chance 0 while
+  it runs, restored at the end): a two-weapon grunt holds its guns elsewhere, and its placed jumping kicks missed the body.
+- **The 0-damage jump-kick hit (landed, zone 2): its armour plates.** The first counted jumping kick (kick 5) met a grunt
+  wearing vr_agarmor plates (vr_ar_type 1, a random roll) on the chest: VR_AgArmor_Damage took the whole 4.5 (7.5 x the
+  torso's 0.6), health 30 -> 30, as it takes a punch's (the same T_Damage_VRMelee path). Correct, no fix. The report adds
+  `footAsked`, `footPlates`, `footPlated` (vr_ar_last_save when plated); the test prints them and checks "hurts it, or its
+  armour plates take the blow".
+- Files: `Quake/vr/vr_decals.cpp/.hpp`, `vr_flatkick.cpp/.hpp`, `vr_flatkick_disarm.cpp`, `Quake/game/vr_melee_bash.cpp`
+  (the report's fields), gview regenerated.
+- Tests: vr_flat_kick_disarm_test 30/0 in 23 of 24 runs (14 green in a row, then 9 of 10), vr_flat_kick_hit_test 17/0 x5,
+  vr_flat_kick_test 14/0, vr_flat_kick_jump_test 8/0, vr_flat_legsweep_test 23/0, agrunt 19 5/0, 60 6/0, 94 15/0.
+- Open: 1 run in 24 the jumping kicks 5 and 6 missed the body (travel 0, no foot melee hit) while still disarming, with
+  one-weapon grunts; its log was not kept (the run before had the same look with a two-weapon grunt: the foot ended 13 units
+  higher off him than the learnt jumping path). Lead: the jump's height at the blow against the calibration's (path.rise).
+## A downed tug survives the get-up's roll and counts a sliding body's drag (branch agent/agrunt92, 2026-12-01)
+
+- **The forearm's blow-up (8038 u/s): the get-up's roll over, not the hold.** Test 92 case 6 under `sv_random_seed 1`
+  (undrawn) repeats it every run: the knocked-down grunt falls off the ledge, lands, begins its get-up (lying the other way
+  up: `ragactive::rollOver` first) while your hand still holds its sword arm. rollOver set every part's velocity towards
+  the roll each frame from that part's own spin (and its motion round the edge it rolls over); on the held forearm, against
+  the hold's spring, that fed back on itself: 150, 540, 70, 2500, 570, 8000 u/s on alternate steps, then "left behind"
+  (73 units) and the tug "torn away". Now rollOver skips the limbs a hand holds or a throw pins (`heldLimbs` of the
+  Context's `held`: the tug holds are in it): the held arm follows the rolling body through its joints. Not changed:
+  `turnWhole` / `holdLevel` (the standing tug's stagger turns use turnWhole; no blow-up seen from them).
+- **The pull counted when the body slides.** `VR_AG_TugPull`: a downed tug counted only the stretch (hand to pelvis, flat)
+  until the arm was 5 cm out; a body dragged along with its weapon keeps its arm's length (stretch 0) while the hold
+  carries 120-270 N, so 0 N was counted and the tug either lost or won late (13 of 20 random-seed undrawn runs failed
+  "within 2 s": won after 2.2-4.4 s, one torn away). New `ragdolltug(g, pl, h, 18)`: the hand's pull out since it took
+  hold (m; flat, along its way out from the body then, all of it when the hand was over the body; box3d
+  `RagdollGrab::tugHandAt/tugHandOut`, set for both tug kinds). A downed tug now takes the larger of stretch and hold
+  force once the stretch or that pull out passes 5 cm. A still hand (travel 0) still counts only the stretch (the hold's
+  force alone carries the body's fall: "held still 0.4 s: it holds" passes as before).
+- **Drawn vs undrawn grip (kept; decision).** The mock's `weaponPoint` (agweapon) keeps reading the drawn weapon
+  (`disarmhull::weapon`, the hand goes where you see it) and the undrawn run, which has no drawn place, the server's. They
+  can't be made one cheaply: the drawn place comes from the arms' solve in the alias draw path (vr_hitreact_skin
+  relinkSkinned), which `VR_HeadlessView` doesn't run. For the downed sword the two differ by ~2 units (case 6 is now robust
+  to it); for a standing grunt's shotgun (test 92's first cases) by ~21 units (the server's prop place is not the posed
+  hand's). A headless arms solve would make undrawn runs match: BACKLOG candidate.
+- **Tests:** 92: undrawn 20/20 runs 22/0 (case 6 won after 0.29-0.47 s), drawn 3/3 22/0 (0.29-0.42 s), seed 1 undrawn
+  22/0 (was the blow-up every run). Files: vr_ragactive.cpp (rollOver), vr_box3d_ragparts.cpp (what 18, tugHandStart),
+  vr_box3d_internal.hpp, Quake/game/vr_armedgrunt_play.cpp (VR_AG_TugPull).
+- **agrunt batch** (run_baseline `--groups agrunt`): 229 PASS, 5 FAIL: 231 (its usual adpose reach rows), 82 / 202 / 237
+  (pass rerun; known batch flakes), 239 (ragfire revolver on its back, 0 shots: drawn, fails ~3 in 4 without this change too).
+
+## A downed grunt's arm swings its gun onto you, within its shoulder's range (branch agent/agrunt239, 2026-12-01)
+
+- **239 ("ragfire, revolver, on its back, 0 shots"): the game, not the test.** Under `sv_random_seed 1` the overlap round's
+  back case failed every run, drawn and undrawn alike (the drawn pose is not the cause: same numbers both ways). The
+  gun goal (`vr_debug_ragdoll 2`'s `raggoal: gun`) sat BLOCKED at ~1 rad off for its whole 6 s; the QC's cone (37.5) let
+  through only the odd frame (median 44 deg). Two faults in agrunt3fix2's `detail::aimArmWay` (vr_ragactive.cpp):
+  - It turned the limb by the gun's turn onto the target (`between(gun, want) * limb`), but the arm's reach swings the
+    upper bone the least way from where it is (`reachTargets`), which carries the gun elsewhere: on its back the way
+    pointed into the floor (z -0.96) and, reached, would still have left the gun ~55 deg off. Now the way is solved so
+    that the least swing carries the gun (at the wrist's middle) onto the target (a few fixed-point steps).
+  - That way was often past the shoulder's range (ragaim2: cone limit 90, target pinned at 86-89, motor at its cap): the
+    arm stuck at the limit, 100 deg from its goal. Now each candidate way's swing is kept within the shoulder
+    (`withinJoint`, as driveJoints clamps it) and the way whose clamped swing brings the gun nearest the target wins
+    (the unranged solution, the target's way, the arm as it is, 48 ways all round, then a finer look about the best;
+    a little cost for the swing: of two as good, the nearer). The way returned is the one the arm can take.
+  The wrist's half cone (keep) and the goal / aimFrame callers are unchanged. Constants: `armWay*` beside it.
+- **Results (239, 6 cases, seeds 1-5 each, drawn and undrawn):** 10/10 runs 6/0; the back cases 2-4 shots, gun median
+  4-34 deg (was 38-50, 0-2 shots); the sides improved too (left 2-26 deg mostly; right side still 56-62 in some runs: the
+  gun arm under the body, no shots required there). 237 (every gun, every pose): 33/0, on the back revolver 4 / 2,
+  enforcer nail pistol 3 / 3, grunt nail pistol 2 / 1 shots. 246 2/0, 92 22/0.

@@ -103,7 +103,7 @@ void AD_Test (float request)
 		// ad_activator = p;
 		G->ad_activator = Ent (p);
 		// ad_misc_camera_use();
-		qc::ad_misc_camera_use();
+		qc::ad_misc_camera_use(game::self ());
 		// self = oself;
 		G->self = Ent (oself);
 		// other = oother;
@@ -127,7 +127,7 @@ void AD_Test (float request)
 		// setorigin(self, p.origin + v_forward * 48);
 		bi::setorigin (G->self, E(p)->origin + (G->v_forward * 48.0f));
 		// weapon_upgrade_ssg();
-		qc::weapon_upgrade_ssg();
+		qc::weapon_upgrade_ssg(game::self ());
 		// bprint(sprintf("adtest: %s (%s) put at %v\n", self.classname, self.netname, self.origin));
 		bi::bprint (bi::sprintf (QSTRS(70399, "adtest: %s (%s) put at %v\n"), E(G->self)->classname.bits (), E(G->self)->netname.bits (), E(G->self)->origin));
 		// self = oself5;
@@ -231,7 +231,7 @@ void AD_Test (float request)
 		t3 = QF(QCPP_ADDRESS(QI(t2), fld::wi_adup, 619433));
 		QCPP_STOREP(QI(t3), I(OFS_RETURN));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// float shells = p.ammo_shells, cells = p.ammo_cells;
 		shells = E(p)->ammo_shells;
 		cells = E(p)->ammo_cells;
@@ -263,7 +263,7 @@ void AD_Test (float request)
 		}
 		else
 		{
-			qc::AD_FirePlasma(G->TRUE_);
+			qc::AD_FirePlasma(game::self (), G->TRUE_);
 			// for(e = nextent(world); e; e = nextent(e)) if(e.classname == "proj_bullet" || e.ad_classtype == ad_CT_PROJ_PLASMA) after++;
 		}
 		e = bi::nextent (G->world).ofs ();
@@ -381,15 +381,14 @@ float AD_IsBoss (Ent e)
 
 #ifdef QVR_TESTS
 // vr_ad_bridge_test.qc:146
-float AD_TestWake (Ent p)
+float AD_TestWake (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_TestWake);
-	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86613); // (read before written on a path: the VM's slot)
 	// if(!AD_Run(self) || !self.ad_th_run)
-	t0 = !qc::AD_Run(G->self);
+	t0 = !qc::AD_Run(self);
 	if (!QI(t0))
 	{
 		t1 = QI(!(self->ad_th_run));
@@ -402,7 +401,7 @@ float AD_TestWake (Ent p)
 	// self.enemy = p;
 	self.set (&qfields::enemy, p);
 	// ad_FoundTarget();
-	qc::ad_FoundTarget();
+	qc::ad_FoundTarget(self);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -444,7 +443,7 @@ void AD_IsBoss ()
 void AD_TestWake ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_TestWake (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::AD_TestWake (game::self (), Ent (I(OFS_PARM0)));
 }
 #endif
 } // namespace qct

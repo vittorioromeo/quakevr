@@ -7,11 +7,11 @@
 
 namespace qc
 {
-void ad_item_coopcheck ();
+void ad_item_coopcheck (game::Ent);
 float ad_item_skintype (game::Ent);
-void ad_item_thinkloop ();
+void ad_item_thinkloop (game::Ent);
 void ad_item_reset ();
-void ad_item_debugcustomdl ();
+void ad_item_debugcustomdl (game::Ent);
 void ad_item_finished ();
 void ad_item_respawn ();
 void ad_SUB_regen ();
@@ -23,8 +23,8 @@ void ad_item_touch ();
 void ad_item_restore ();
 void ad_item_delay ();
 void ad_item_on ();
-void ad_item_off ();
-void ad_item_estate_setup ();
+void ad_item_off (game::Ent);
+void ad_item_estate_setup (game::Ent);
 void ad_item_start ();
 float ad_health_pickupcondition (game::Ent, game::Ent);
 float ad_T_Heal (game::Ent, float, float);
@@ -39,7 +39,7 @@ void ad_item_armor1 ();
 void ad_item_armor2 ();
 void ad_item_armorInv ();
 float ad_DM_RankForWeapon (float);
-void ad_DM_Weapon (float, float);
+void ad_DM_Weapon (game::Ent, float, float);
 void ad_bound_other_ammo (game::Ent);
 void ad_weapon_touch ();
 void ad_weapon_start ();
@@ -63,7 +63,7 @@ void ad_item_spikes ();
 void ad_item_rockets ();
 void ad_item_cells ();
 void ad_item_plasma ();
-void ad_key_touchbindmsg ();
+void ad_key_touchbindmsg (game::Ent);
 float ad_key_pickupcondition (game::Ent, game::Ent);
 void ad_key_touch ();
 void ad_key_setup ();
@@ -94,25 +94,25 @@ float ad_BackpackText (game::Ent, game::Str, game::Str, float);
 void ad_BackpackTouch ();
 void ad_DropBackpack ();
 void ad_item_backpack_setup ();
-void ad_item_backpack ();
-void ad_item_backpack_armour ();
-void ad_DropHealthpack ();
+void ad_item_backpack (game::Ent);
+void ad_item_backpack_armour (game::Ent);
+void ad_DropHealthpack (game::Ent);
 void ad_CacheHealthpacks ();
 void ad_weapon_hammer ();
 void ad_weapon_plasmagun ();
-void ad_weapon_bomb ();
+void ad_weapon_bomb (game::Ent);
 void ad_item_artifact_trinity ();
 void ad_item_artifact_cross ();
 void ad_item_proglist_setup (game::Ent);
-void ad_item_progspawn_animateskin ();
+void ad_item_progspawn_animateskin (game::Ent);
 void ad_item_progspawn_fx (glm::vec3);
 void ad_item_progspawn_off (game::Ent);
 void ad_item_progspawn_on (game::Ent, game::Ent);
 void ad_item_progspawn_touch ();
-void ad_item_proglist_controller_setup ();
-void ad_item_proglist_controller ();
-void ad_item_progspawn_setup ();
-void ad_item_progspawn ();
+void ad_item_proglist_controller_setup (game::Ent);
+void ad_item_proglist_controller (game::Ent);
+void ad_item_progspawn_setup (game::Ent);
+void ad_item_progspawn (game::Ent);
 } // namespace qc
 namespace qct
 {

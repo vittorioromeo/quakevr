@@ -48,11 +48,10 @@ namespace qc
 {
 
 // monsters.qc:22
-void monster_use ()
+void monster_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_use);
-	const Ent self = game::self ();
 	int t0;
 	// AD_SyncActivator(); // AD support: used by AD's triggers, whose activator is AD's (vr_ad_bridge.qc)
 	qc::AD_SyncActivator();
@@ -278,33 +277,32 @@ void walkmonster_start_go ()
 }
 
 // monsters.qc:149
-void walkmonster_start ()
+void walkmonster_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::walkmonster_start);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_MonsterPrepare(walkmonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare(G->walkmonster_start_go) != 0.0f;
+	t0 = qc::MG_MonsterPrepare(self, G->walkmonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(walkmonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare(G->walkmonster_start_go) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare(self, G->walkmonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// VR_BeastArmour_Spawn(self); // VR: a beast's armour roll (rottweilers, ogres, fiends)
-	qc::VR_BeastArmour_Spawn(G->self);
+	qc::VR_BeastArmour_Spawn(self);
 	// self.nextthink = self.nextthink + random()*0.5;
 	t0 = self->nextthink;
 	t1 = qbi::random() * 0.5f;
 	t0 = t0 + t1;
 	self.set (&qfields::nextthink, t0);
 	// self.flags = self.flags | FL_MONSTER;
-	t1 = QF(QCPP_ADDRESS(G->self, fld::flags, 186839));
+	t1 = QF(QCPP_ADDRESS(self, fld::flags, 186839));
 	QCPP_STOREP(QI(t1), QI((float)((int)self->flags | (int)G->FL_MONSTER_)));
 	// self.think = walkmonster_start_go;
 	self.set (&qfields::think, G->walkmonster_start_go);
@@ -449,26 +447,25 @@ void flymonster_start_go ()
 }
 
 // monsters.qc:239
-void flymonster_start ()
+void flymonster_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::flymonster_start);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_MonsterPrepare(flymonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare(G->flymonster_start_go) != 0.0f;
+	t0 = qc::MG_MonsterPrepare(self, G->flymonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(flymonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare(G->flymonster_start_go) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare(self, G->flymonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// VR_BeastArmour_Spawn(self); // VR: a beast's armour roll (scrags)
-	qc::VR_BeastArmour_Spawn(G->self);
+	qc::VR_BeastArmour_Spawn(self);
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
 	// self.nextthink = self.nextthink + random()*0.5;
@@ -477,7 +474,7 @@ void flymonster_start ()
 	t0 = t0 + t1;
 	self.set (&qfields::nextthink, t0);
 	// self.flags = self.flags | FL_MONSTER;
-	t1 = QF(QCPP_ADDRESS(G->self, fld::flags, 186998));
+	t1 = QF(QCPP_ADDRESS(self, fld::flags, 186998));
 	QCPP_STOREP(QI(t1), QI((float)((int)self->flags | (int)G->FL_MONSTER_)));
 	// self.think = flymonster_start_go;
 	self.set (&qfields::think, G->flymonster_start_go);
@@ -608,21 +605,20 @@ void swimmonster_start_go ()
 }
 
 // monsters.qc:325
-void swimmonster_start ()
+void swimmonster_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::swimmonster_start);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// if(MG_MonsterPrepare(swimmonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare(G->swimmonster_start_go) != 0.0f;
+	t0 = qc::MG_MonsterPrepare(self, G->swimmonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(swimmonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare(G->swimmonster_start_go) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare(self, G->swimmonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -635,7 +631,7 @@ void swimmonster_start ()
 	t0 = self->nextthink;
 	t1 = QI(qbi::random() * 0.5f);
 	t0 = t0 + QF(t1);
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 187147);
+	t1 = QCPP_ADDRESS(self, fld::nextthink, 187147);
 	QCPP_STOREP(t1, QI(t0));
 	// self.think = swimmonster_start_go;
 	self.set (&qfields::think, G->swimmonster_start_go);
@@ -665,7 +661,7 @@ namespace qct
 void monster_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_use ();
+	qc::monster_use (game::self ());
 	QCPP_DONEG();
 }
 void monster_death_use ()
@@ -683,7 +679,7 @@ void walkmonster_start_go ()
 void walkmonster_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::walkmonster_start ();
+	qc::walkmonster_start (game::self ());
 	QCPP_DONEG();
 }
 void flymonster_start_go ()
@@ -695,7 +691,7 @@ void flymonster_start_go ()
 void flymonster_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::flymonster_start ();
+	qc::flymonster_start (game::self ());
 	QCPP_DONEG();
 }
 void swimmonster_start_go ()
@@ -707,7 +703,7 @@ void swimmonster_start_go ()
 void swimmonster_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::swimmonster_start ();
+	qc::swimmonster_start (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

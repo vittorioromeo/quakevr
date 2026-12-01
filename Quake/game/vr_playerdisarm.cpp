@@ -412,7 +412,7 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 		{
 			ternary = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_weight_drop_velocity));
 		}
-		qc::DropWeaponInHandScaled(v, vh, t11, t14, ternary);
+		qc::DropWeaponInHandScaled(game::self (), v, vh, t11, t14, ternary);
 		// self = oldSelf;
 	}
 	// entity w = vr_wpn_dropped;

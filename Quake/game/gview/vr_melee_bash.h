@@ -204,6 +204,8 @@ struct qgv_vr_melee_bash
 	float vr_test_shove_run; // 8122
 	int _8123[1124];
 	glm::vec3 vr_sgib_at; // 9247
+	int _9250[5904];
+	float vr_ar_last_save; // 15154
 };
 
 #endif

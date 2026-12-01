@@ -504,30 +504,28 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 }
 
 // copper/cu_t_level.qc:303
-void cu_move_player_to_next_intermission ()
+void cu_move_player_to_next_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_player_to_next_intermission);
-	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindNextIntermission(self.goalentity);
 	cu_spot = qc::cu_FindNextIntermission(self->goalentity).ofs ();
 	// cu_move_player_to_intermission(self,cu_spot);
-	qc::cu_move_player_to_intermission(G->self, Ent (cu_spot));
+	qc::cu_move_player_to_intermission(self, Ent (cu_spot));
 	// }
 }
 
 // copper/cu_t_level.qc:310
-void cu_move_player_to_previous_intermission ()
+void cu_move_player_to_previous_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_player_to_previous_intermission);
-	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindPreviousIntermission(self.goalentity);
 	cu_spot = qc::cu_FindPreviousIntermission(self->goalentity).ofs ();
 	// cu_move_player_to_intermission(self,cu_spot);
-	qc::cu_move_player_to_intermission(G->self, Ent (cu_spot));
+	qc::cu_move_player_to_intermission(self, Ent (cu_spot));
 	// }
 }
 
@@ -661,11 +659,10 @@ float cu_changelevel_check_coop ()
 }
 
 // copper/cu_t_level.qc:393
-void cu_changelevel_do ()
+void cu_changelevel_do (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_changelevel_do);
-	const Ent self = game::self ();
 	float t0;
 	// if (coop || deathmatch)
 	if (G->coop || G->deathmatch)
@@ -747,7 +744,7 @@ void cu_changelevel_touch ()
 	// cu_SUB_UseTargetsSilent();
 	qc::cu_SUB_UseTargetsSilent();
 	// cu_changelevel_do();
-	qc::cu_changelevel_do();
+	qc::cu_changelevel_do(game::self ());
 	// }
 }
 
@@ -763,14 +760,13 @@ Keys:
 "message" ONE page of intermission text to display
 */
 // copper/cu_t_level.qc:470
-void cu_trigger_changelevel ()
+void cu_trigger_changelevel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_changelevel);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -782,7 +778,7 @@ void cu_trigger_changelevel ()
 		bi::objerror (QSTRS(75954, "trigger_changelevel doesn't have map"));
 	}
 	// cu_InitTrigger ();
-	qc::cu_InitTrigger();
+	qc::cu_InitTrigger(self);
 	// self.touch = cu_changelevel_touch;
 	self.set (&qfields::touch, G->cu_changelevel_touch);
 	// }
@@ -797,14 +793,13 @@ Keys:
 "message" ONE page of intermission text to display
 */
 // copper/cu_t_level.qc:493
-void cu_target_changelevel ()
+void cu_target_changelevel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_changelevel);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -831,14 +826,13 @@ Keys:
 
 */
 // copper/cu_t_level.qc:523
-void cu_info_intermission ()
+void cu_info_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_intermission);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -850,7 +844,7 @@ void cu_info_intermission ()
 		self.set (&qfields::mangle, self->angles);
 	}
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// }
 }
 } // namespace qc
@@ -911,13 +905,13 @@ void cu_move_player_to_intermission ()
 void cu_move_player_to_next_intermission ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_move_player_to_next_intermission ();
+	qc::cu_move_player_to_next_intermission (game::self ());
 	QCPP_DONEG();
 }
 void cu_move_player_to_previous_intermission ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_move_player_to_previous_intermission ();
+	qc::cu_move_player_to_previous_intermission (game::self ());
 	QCPP_DONEG();
 }
 void cu_move_players_to_intermission ()
@@ -940,7 +934,7 @@ void cu_changelevel_check_coop ()
 void cu_changelevel_do ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_changelevel_do ();
+	qc::cu_changelevel_do (game::self ());
 	QCPP_DONEG();
 }
 void cu_changelevel_touch ()
@@ -952,19 +946,19 @@ void cu_changelevel_touch ()
 void cu_trigger_changelevel ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trigger_changelevel ();
+	qc::cu_trigger_changelevel (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_changelevel ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_changelevel ();
+	qc::cu_target_changelevel (game::self ());
 	QCPP_DONEG();
 }
 void cu_info_intermission ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_intermission ();
+	qc::cu_info_intermission (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

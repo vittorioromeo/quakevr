@@ -166,7 +166,7 @@ float VR_MeleeRule_Reach (Ent m)
 		t0 = QI(qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc) != 0.0f);
 		if (t0)
 		{
-			t0 = QI(qc::VR_MeleeArc_Reach(qc::VR_AG_BlowBase(m, E(m)->vr_ag_prop)));
+			t0 = QI(qc::VR_MeleeArc_Reach(game::self (), qc::VR_AG_BlowBase(m, E(m)->vr_ag_prop)));
 			ternary = QF(t0);
 			// VR_AG_BlowBase(m, m.vr_ag_prop);
 		}

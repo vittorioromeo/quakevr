@@ -170,11 +170,10 @@ void cu_InitLightStyles ()
 }
 
 // copper/cu_lights.qc:152
-void cu_light_use ()
+void cu_light_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_use);
-	const Ent self = game::self ();
 	// if (self.spawnflags & cu_START_OFF)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -335,11 +334,10 @@ Str cu_light_str (float cu_f)
 }
 
 // copper/cu_lights.qc:226
-void cu_light_inc_use ()
+void cu_light_inc_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_inc_use);
-	const Ent self = game::self ();
 	// if (self.spawnflags & cu_START_OFF)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -369,11 +367,10 @@ void cu_light_inc_use ()
 }
 
 // copper/cu_lights.qc:242
-void cu_light_message ()
+void cu_light_message (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_message);
-	const Ent self = game::self ();
 	// if (self.message != cu_string_null)
 	if (QI(QCPP_SNE(self->message, G->cu_string_null)))
 	{
@@ -400,11 +397,10 @@ void cu_light_message ()
 }
 
 // copper/cu_lights.qc:255
-void cu_light_oldstyle ()
+void cu_light_oldstyle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_oldstyle);
-	const Ent self = game::self ();
 	// if (self.style >= 32)
 	if (self->style >= 32.0f)
 	{
@@ -485,15 +481,14 @@ Keys:
 "message"	override the style string directly for the assigned style (clashes will overwrite each other)
 */
 // copper/cu_lights.qc:322
-void cu_light ()
+void cu_light (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// cu_light_message();
-	qc::cu_light_message();
+	qc::cu_light_message(self);
 	// if (self.targetname == cu_string_null && !self.impulse)
 	t0 = QI(QCPP_SEQ(self->targetname, G->cu_string_null));
 	if (t0)
@@ -503,12 +498,12 @@ void cu_light ()
 	if (QF(t0) && t1)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// cu_light_oldstyle();
-	qc::cu_light_oldstyle();
+	qc::cu_light_oldstyle(self);
 	// }
 }
 
@@ -550,11 +545,10 @@ Keys:
 "message"	override the style string directly for the assigned style (clashes will overwrite each other)
 */
 // copper/cu_lights.qc:377
-void cu_light_fluoro ()
+void cu_light_fluoro (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_fluoro);
-	const Ent self = game::self ();
 	// if (self.style >= 32)
 	if (self->style >= 32.0f)
 	{
@@ -614,11 +608,10 @@ Keys:
 "message"	override the style string directly for the assigned style (clashes will overwrite each other)
 */
 // copper/cu_lights.qc:428
-void cu_light_fluorospark ()
+void cu_light_fluorospark (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_fluorospark);
-	const Ent self = game::self ();
 	// if (!self.style)
 	if (!QI(self->style))
 	{
@@ -666,25 +659,24 @@ Keys:
 "message"	override the style string directly for the assigned style (clashes will overwrite each other)
 */
 // copper/cu_lights.qc:473
-void cu_light_globe ()
+void cu_light_globe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_globe);
 	// precache_model ("progs/s_light.spr");
 	bi::precache_model (QSTRS(56718, "progs/s_light.spr"));
 	// setmodel (self, "progs/s_light.spr");
-	bi::setmodel (G->self, QSTRS(56718, "progs/s_light.spr"));
+	bi::setmodel (self, QSTRS(56718, "progs/s_light.spr"));
 	// makestatic (self);
-	bi::makestatic (G->self);
+	bi::makestatic (self);
 	// }
 }
 
 // copper/cu_lights.qc:480
-void cu_FireAmbient ()
+void cu_FireAmbient (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FireAmbient);
-	const Ent self = game::self ();
 	// if (self.spawnflags & 2) return; // silent spawnflag
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
@@ -739,7 +731,7 @@ Keys:
 "volume" loudness (0-1), distinct from distance
 */
 // copper/cu_lights.qc:533
-void cu_light_torch_small_walltorch ()
+void cu_light_torch_small_walltorch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_torch_small_walltorch);
@@ -747,13 +739,13 @@ void cu_light_torch_small_walltorch ()
 	I(OFS_PARM0) = QSTR(56719, "progs/flame.mdl");
 	QCPP_BUILTIN(807872, 1, 19); // precache_model
 	// setmodel (self, "progs/flame.mdl");
-	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM0) = self.ofs ();
 	I(OFS_PARM1) = QSTR(56719, "progs/flame.mdl");
 	QCPP_BUILTIN(807875, 2, 4); // setmodel
 	// cu_FireAmbient ();
 	QCPP_CALL(807876, 0, qct::cu_FireAmbient);
 	// makestatic (self);
-	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM0) = self.ofs ();
 	QCPP_BUILTIN(807878, 1, 47); // makestatic
 	// }
 }
@@ -800,21 +792,20 @@ Keys:
 "volume" loudness (0-1), distinct from distance
 */
 // copper/cu_lights.qc:586
-void cu_light_flame_large_yellow ()
+void cu_light_flame_large_yellow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_flame_large_yellow);
-	const Ent self = game::self ();
 	// precache_model ("progs/flame2.mdl");
 	bi::precache_model (QSTRS(55323, "progs/flame2.mdl"));
 	// setmodel (self, "progs/flame2.mdl");
-	bi::setmodel (G->self, QSTRS(55323, "progs/flame2.mdl"));
+	bi::setmodel (self, QSTRS(55323, "progs/flame2.mdl"));
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
 	// cu_FireAmbient ();
-	qc::cu_FireAmbient();
+	qc::cu_FireAmbient(self);
 	// makestatic (self);
-	bi::makestatic (G->self);
+	bi::makestatic (self);
 	// }
 }
 
@@ -860,7 +851,7 @@ Keys:
 "volume" loudness (0-1), distinct from distance
 */
 // copper/cu_lights.qc:640
-void cu_light_flame_small_yellow ()
+void cu_light_flame_small_yellow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_flame_small_yellow);
@@ -868,13 +859,13 @@ void cu_light_flame_small_yellow ()
 	I(OFS_PARM0) = QSTR(55323, "progs/flame2.mdl");
 	QCPP_BUILTIN(807892, 1, 19); // precache_model
 	// setmodel (self, "progs/flame2.mdl");
-	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM0) = self.ofs ();
 	I(OFS_PARM1) = QSTR(55323, "progs/flame2.mdl");
 	QCPP_BUILTIN(807895, 2, 4); // setmodel
 	// cu_FireAmbient ();
 	QCPP_CALL(807896, 0, qct::cu_FireAmbient);
 	// makestatic (self);
-	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM0) = self.ofs ();
 	QCPP_BUILTIN(807898, 1, 47); // makestatic
 	// }
 }
@@ -893,14 +884,13 @@ void cu_light_flame_small_white ()
 }
 
 // copper/cu_lights.qc:662
-void cu_light_candle_bob ()
+void cu_light_candle_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_candle_bob);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// self.dest = cu_func_bobbing_pos(time / self.speed + self.delay);
-	QSETV(OFS_RETURN, qc::cu_func_bobbing_pos((G->time / self->speed) + self->delay));
+	QSETV(OFS_RETURN, qc::cu_func_bobbing_pos(self, (G->time / self->speed) + self->delay));
 	self.set (&qfields::dest, QV(OFS_RETURN));
 	// self.velocity = (self.dest - self.origin) / self.cu_length;
 	v0 = (self->dest - self->origin) * (1.0f / self->cu_length);
@@ -911,11 +901,10 @@ void cu_light_candle_bob ()
 }
 
 // copper/cu_lights.qc:669
-float cu_light_candle_check_bob ()
+float cu_light_candle_check_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_candle_check_bob);
-	const Ent self = game::self ();
 	float t0, t1, t2;
 	glm::vec3 v0;
 	// if (!(self.spawnflags & 4)) return cu_FALSE;
@@ -954,7 +943,7 @@ float cu_light_candle_check_bob ()
 	t0 = t0 * (t1 / t2);
 	self.set (&qfields::speed, t0);
 	// self.wait = self.speed;
-	t1 = QF(QCPP_ADDRESS(G->self, fld::wait, 807959));
+	t1 = QF(QCPP_ADDRESS(self, fld::wait, 807959));
 	QCPP_STOREP(QI(t1), QI(self->speed));
 	// self.movedir = '0 0 1';
 	self.set (&qfields::movedir, glm::vec3(0.0f, 0.0f, 1.0f));
@@ -978,20 +967,20 @@ float cu_light_candle_check_bob ()
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// setorigin (self, cu_func_bobbing_pos(time / self.speed + self.delay));
-	QSETV(OFS_RETURN, qc::cu_func_bobbing_pos((G->time / self->speed) + self->delay));
-	bi::setorigin (G->self, QV(OFS_RETURN));
+	QSETV(OFS_RETURN, qc::cu_func_bobbing_pos(self, (G->time / self->speed) + self->delay));
+	bi::setorigin (self, QV(OFS_RETURN));
 	// return cu_TRUE;
 	return G->TRUE_;
 }
 
 // copper/cu_lights.qc:705
-void cu_light_candle_group_off ()
+void cu_light_candle_group_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_candle_group_off);
 	int cu_c;
 	// cu_c = self;
-	cu_c = G->self.ofs ();
+	cu_c = self.ofs ();
 	// cu_c.frame = cu_not(cu_c.frame, 1);
 s808010:
 	frame.loop ();
@@ -1000,18 +989,18 @@ s808010:
 	// cu_c = cu_c.cu_buddy;
 	cu_c = E(cu_c)->cu_buddy.ofs ();
 	// } while (cu_c != self && cu_c != world);
-	if ((cu_c != G->self.ofs ()) && (cu_c != G->world.ofs ())) goto s808010;
+	if ((cu_c != self.ofs ()) && (cu_c != G->world.ofs ())) goto s808010;
 	// }
 }
 
 // copper/cu_lights.qc:715
-void cu_light_candle_group_on ()
+void cu_light_candle_group_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_candle_group_on);
 	int cu_c;
 	// cu_c = self;
-	cu_c = G->self.ofs ();
+	cu_c = self.ofs ();
 	// cu_c.frame |= 1;
 s808022:
 	frame.loop ();
@@ -1019,37 +1008,35 @@ s808022:
 	// cu_c = cu_c.cu_buddy;
 	cu_c = E(cu_c)->cu_buddy.ofs ();
 	// } while (cu_c != self && cu_c != world);
-	if ((cu_c != G->self.ofs ()) && (cu_c != G->world.ofs ())) goto s808022;
+	if ((cu_c != self.ofs ()) && (cu_c != G->world.ofs ())) goto s808022;
 	// }
 }
 
 // copper/cu_lights.qc:725
-void cu_light_candle_use ()
+void cu_light_candle_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_candle_use);
-	const Ent self = game::self ();
 	// cu_light_use();
-	qc::cu_light_use();
+	qc::cu_light_use(self);
 	// if (self.spawnflags & cu_START_OFF)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// cu_light_candle_group_off();
-		qc::cu_light_candle_group_off();
+		qc::cu_light_candle_group_off(self);
 		// }
 		return;
 	}
 	// cu_light_candle_group_on();
-	qc::cu_light_candle_group_on();
+	qc::cu_light_candle_group_on(self);
 	// }
 }
 
 // copper/cu_lights.qc:737
-void cu_light_candle_group ()
+void cu_light_candle_group (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_candle_group);
-	const Ent self = game::self ();
 	int cu_c, cu_clast, cu_oh;
 	// if (!self.cu_buddy)
 	if (!self->cu_buddy)
@@ -1057,8 +1044,8 @@ void cu_light_candle_group ()
 		// string cu_oh = self.targetname;
 		cu_oh = self->targetname.id ();
 		// cu_clast = cu_c = self;
-		cu_c = G->self.ofs ();
-		cu_clast = G->self.ofs ();
+		cu_c = self.ofs ();
+		cu_clast = self.ofs ();
 		// cu_c = find(cu_c, targetname, cu_oh);
 s808046:
 		frame.loop ();
@@ -1081,7 +1068,7 @@ s808046:
 		self.set (&qfields::use, G->cu_light_candle_use);
 	}
 	// cu_light_candle_check_bob();
-	qc::cu_light_candle_check_bob();
+	qc::cu_light_candle_check_bob(self);
 	// }
 }
 
@@ -1098,11 +1085,10 @@ if FLOATING, will automatically become a gentle func_bobbing:
 "speed" - float speed modifier (<1 = slower, >1 = faster)
 */
 // copper/cu_lights.qc:799
-void cu_light_candle ()
+void cu_light_candle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_candle);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!self.cu_width)
@@ -1113,7 +1099,7 @@ void cu_light_candle ()
 		t0 = F(OFS_RETURN);
 		t0 = t0 + qc::mod(self->origin.y, 13.0f);
 		t0 = 1.0f + qbi::floor(qc::mod(qbi::fabs(t0 - self->origin.z), 3.0f));
-		t1 = QF(QCPP_ADDRESS(G->self, fld::cu_width, 808086));
+		t1 = QF(QCPP_ADDRESS(self, fld::cu_width, 808086));
 		QCPP_STOREP(QI(t1), QI(t0));
 	}
 	// if (!self.height)
@@ -1124,7 +1110,7 @@ void cu_light_candle ()
 		t0 = F(OFS_RETURN);
 		t0 = t0 + qc::mod(self->origin.y, 7.0f);
 		t0 = 1.0f + qbi::floor(qc::mod(qbi::fabs(t0 - self->origin.z), 3.0f));
-		t1 = QF(QCPP_ADDRESS(G->self, fld::height, 808107));
+		t1 = QF(QCPP_ADDRESS(self, fld::height, 808107));
 		QCPP_STOREP(QI(t1), QI(t0));
 	}
 	// if (self.angles == cu_VEC_ORIGIN)
@@ -1135,7 +1121,7 @@ void cu_light_candle ()
 		t0 = F(OFS_RETURN);
 		t0 = t0 + qc::mod(self->origin.y, 23.0f);
 		t0 = qbi::floor(qc::mod(qbi::fabs(t0 - self->origin.z), 10.0f)) * 36.0f;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::angles_y, 808129));
+		t1 = QF(QCPP_ADDRESS(self, fld::angles_y, 808129));
 		QCPP_STOREP(QI(t1), QI(t0));
 	}
 	// if (self.height == 1)
@@ -1159,7 +1145,7 @@ void cu_light_candle ()
 	// precache_model2(self.model);
 	bi::precache_model2 (self->model);
 	// setmodel(self,self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// if (self.cu_width == 1)
 	switch (qcpp_case(self->cu_width))
 	{
@@ -1182,11 +1168,11 @@ void cu_light_candle ()
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// self.frame += 1;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::frame, 808175));
+		t1 = QF(QCPP_ADDRESS(self, fld::frame, 808175));
 		QCPP_STOREP(QI(t1), QI(self->frame + 1.0f));
 	}
 	// cu_light_message();
-	qc::cu_light_message();
+	qc::cu_light_message(self);
 	// if (self.targetname != cu_string_null || self.style >= 32)
 	t0 = QCPP_SNE(self->targetname, G->cu_string_null);
 	if (!QI(t0))
@@ -1196,7 +1182,7 @@ void cu_light_candle ()
 	if (t0 || t1)
 	{
 		// cu_light_oldstyle();
-		qc::cu_light_oldstyle();
+		qc::cu_light_oldstyle(self);
 		// self.think = cu_light_candle_group;
 		self.set (&qfields::think, G->cu_light_candle_group);
 		// self.nextthink = time + 0.1;
@@ -1205,21 +1191,20 @@ void cu_light_candle ()
 		return;
 	}
 	// if (!cu_light_candle_check_bob())
-	t0 = qc::cu_light_candle_check_bob();
+	t0 = qc::cu_light_candle_check_bob(self);
 	if (!QI(t0))
 	{
 		// makestatic(self);
-		bi::makestatic (G->self);
+		bi::makestatic (self);
 	}
 	// }
 }
 
 // copper/cu_lights.qc:844
-Str cu_target_lightstyle_next ()
+Str cu_target_lightstyle_next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_lightstyle_next);
-	const Ent self = game::self ();
 	int cu_tls;
 	// if (self.owner) cu_tls = self.owner;
 	if (self->owner)
@@ -1229,7 +1214,7 @@ Str cu_target_lightstyle_next ()
 	}
 	else
 	{
-		cu_tls = G->self.ofs ();
+		cu_tls = self.ofs ();
 		// if (cu_tls.state == 0)
 	}
 	if (E(cu_tls)->state == 0.0f)
@@ -1354,17 +1339,16 @@ void cu_lightstyle_switch (Ent cu_l, Str cu_st)
 }
 
 // copper/cu_lights.qc:906
-void cu_target_lightstyle_go ()
+void cu_target_lightstyle_go (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_lightstyle_go);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_st, t0;
 	int cu_l = I(77428); // (read before written on a path: the VM's slot)
 	int cu_newstyle;
 	// string cu_newstyle = cu_target_lightstyle_next();
-	cu_newstyle = qc::cu_target_lightstyle_next().id ();
+	cu_newstyle = qc::cu_target_lightstyle_next(self).id ();
 	// if (self.style)
 	if (self->style != 0.0f)
 	{
@@ -1495,11 +1479,10 @@ s808400:
 }
 
 // copper/cu_lights.qc:979
-void cu_target_lightstyle_use ()
+void cu_target_lightstyle_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_lightstyle_use);
-	const Ent self = game::self ();
 	int cu_tls;
 	// if (self.delay)
 	if (self->delay != 0.0f)
@@ -1511,20 +1494,20 @@ void cu_target_lightstyle_use ()
 		// cu_tls.nextthink = time + self.delay;
 		Ent (cu_tls).set (&qfields::nextthink, G->time + self->delay);
 		// cu_SUB_CopyTargets(cu_tls);
-		qc::cu_SUB_CopyTargets(Ent (cu_tls));
+		qc::cu_SUB_CopyTargets(self, Ent (cu_tls));
 		// cu_tls.style = self.style;
 		Ent (cu_tls).set (&qfields::style, self->style);
 		// cu_tls.owner = self;
-		Ent (cu_tls).set (&qfields::owner, G->self);
+		Ent (cu_tls).set (&qfields::owner, self);
 		// else
 		// cu_target_lightstyle_go();
 	}
 	else
 	{
-		qc::cu_target_lightstyle_go();
+		qc::cu_target_lightstyle_go(self);
 		// cu_playercount_convert(count);
 	}
-	qc::cu_playercount_convert(fld::count);
+	qc::cu_playercount_convert(self, fld::count);
 	// if (self.count > 0)
 	if (self->count > 0.0f)
 	{
@@ -1534,7 +1517,7 @@ void cu_target_lightstyle_use ()
 		if (self->count == 0.0f)
 		{
 			// remove(self);
-			bi::remove (G->self);
+			bi::remove (self);
 		}
 		// }
 	}
@@ -1553,14 +1536,13 @@ Setting style to -1 will override lightstyle 0, which is all static lights in th
 START_ON: fire itself once when the map starts regardless of targetname
 */
 // copper/cu_lights.qc:1042
-void cu_target_lightstyle ()
+void cu_target_lightstyle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_lightstyle);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (!cu_SUB_ShouldSpawn())
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		// return;
@@ -1609,7 +1591,7 @@ void cu_InitLightStyles ()
 void cu_light_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_use ();
+	qc::cu_light_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_bmodel_lightstyle ()
@@ -1626,67 +1608,67 @@ void cu_light_str ()
 void cu_light_inc_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_inc_use ();
+	qc::cu_light_inc_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_message ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_message ();
+	qc::cu_light_message (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_oldstyle ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_oldstyle ();
+	qc::cu_light_oldstyle (game::self ());
 	QCPP_DONEG();
 }
 void cu_light ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light ();
+	qc::cu_light (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_fluoro ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_fluoro ();
+	qc::cu_light_fluoro (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_fluorospark ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_fluorospark ();
+	qc::cu_light_fluorospark (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_globe ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_globe ();
+	qc::cu_light_globe (game::self ());
 	QCPP_DONEG();
 }
 void cu_FireAmbient ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_FireAmbient ();
+	qc::cu_FireAmbient (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_torch_small_walltorch ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_torch_small_walltorch ();
+	qc::cu_light_torch_small_walltorch (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_flame_large_yellow ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_flame_large_yellow ();
+	qc::cu_light_flame_large_yellow (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_flame_small_yellow ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_flame_small_yellow ();
+	qc::cu_light_flame_small_yellow (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_flame_small_white ()
@@ -1698,48 +1680,48 @@ void cu_light_flame_small_white ()
 void cu_light_candle_bob ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_candle_bob ();
+	qc::cu_light_candle_bob (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_candle_check_bob ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_light_candle_check_bob ();
+	F(OFS_RETURN) = qc::cu_light_candle_check_bob (game::self ());
 }
 void cu_light_candle_group_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_candle_group_off ();
+	qc::cu_light_candle_group_off (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_candle_group_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_candle_group_on ();
+	qc::cu_light_candle_group_on (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_candle_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_candle_use ();
+	qc::cu_light_candle_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_candle_group ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_candle_group ();
+	qc::cu_light_candle_group (game::self ());
 	QCPP_DONEG();
 }
 void cu_light_candle ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_light_candle ();
+	qc::cu_light_candle (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_lightstyle_next ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_target_lightstyle_next ().id ();
+	I(OFS_RETURN) = qc::cu_target_lightstyle_next (game::self ()).id ();
 }
 void cu_lightstyle_switch ()
 {
@@ -1750,19 +1732,19 @@ void cu_lightstyle_switch ()
 void cu_target_lightstyle_go ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_lightstyle_go ();
+	qc::cu_target_lightstyle_go (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_lightstyle_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_lightstyle_use ();
+	qc::cu_target_lightstyle_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_lightstyle ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_lightstyle ();
+	qc::cu_target_lightstyle (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

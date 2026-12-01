@@ -466,7 +466,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 		// other = t;
 		G->other = t;
 		// spawn_touchblood(9);
-		qc::spawn_touchblood(9.0f);
+		qc::spawn_touchblood(game::self (), 9.0f);
 		// self = oself;
 		G->self = Ent (oself);
 		// remove(m);
@@ -513,8 +513,8 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	{
 		// bprint(sprintf("imptest: melee sound blade %s, blunt %s\n", VR_Melee_HitSoundOn(t, "player/axhit1.wav", TRUE),
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
-		t0 = qc::VR_Melee_HitSoundOn(t, QSTRS(61173, "player/axhit1.wav"), G->TRUE_).bits ();
-		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, qc::VR_Melee_HitSoundOn(t, QSTRS(53746, "fisthit.wav"), G->cVR_OffHand).bits ()));
+		t0 = qc::VR_Melee_HitSoundOn(game::self (), t, QSTRS(61173, "player/axhit1.wav"), G->TRUE_).bits ();
+		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, qc::VR_Melee_HitSoundOn(game::self (), t, QSTRS(53746, "fisthit.wav"), G->cVR_OffHand).bits ()));
 		// };
 		return;
 	}

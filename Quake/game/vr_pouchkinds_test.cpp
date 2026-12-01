@@ -74,17 +74,17 @@ void VR_PouchKinds_Test ()
 	QCPP_VM ();
 	const Ent p = game::self ();
 	VR_Test_BeginFlags (Str::engine ("pouchkinds"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
-	VR_AMT_Save ();
+	VR_AMT_Save (game::self ());
 	const float nails0 = p->ammo_nails, lava0 = p->ammo_lava_nails;
 	if (qveq (p->ammopouchz, glm::vec3 (0.0f)))
 	{
 		pkCheck (false, "an ammo pouch (vr_reload_mode 3, a VR player)");
-		VR_AMT_Restore ();
+		VR_AMT_Restore (game::self ());
 		VR_Test_Verdict ();
 		return;
 	}
 	VRGiveEntWeapon (p, 0.0f, 0.0f, 0.0f, 0.0f); // (the off hand empty)
-	VR_AMT_Give (pkHandMain, pkWidNailgun, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f); // (QVR_WPNFLAG_NOMAG: empty)
+	VR_AMT_Give (game::self (), pkHandMain, pkWidNailgun, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f); // (QVR_WPNFLAG_NOMAG: empty)
 	pkCheck (VR_Reload_AmmoByMag (p, pkHandMain) != 0.0f, "ready: an empty nailgun, its ammo by its magazine");
 
 	pkPouch (p, 50.0f, 0.0f);
@@ -116,7 +116,7 @@ void VR_PouchKinds_Test ()
 	VRGiveEntWeapon (p, pkHandMain, 0.0f, 0.0f, 0.0f);
 	p.set (&qfields::ammo_nails, nails0);
 	p.set (&qfields::ammo_lava_nails, lava0);
-	VR_AMT_Restore ();
+	VR_AMT_Restore (game::self ());
 	VR_Test_Verdict ();
 }
 } // namespace qc

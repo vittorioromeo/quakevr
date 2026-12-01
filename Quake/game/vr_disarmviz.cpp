@@ -280,7 +280,7 @@ void VR_DV_Hand (Ent pl, float h)
 	// self = pl;
 	G->self = pl;
 	// entity b = VR_Blow(h);
-	b = qc::VR_Blow(h).ofs ();
+	b = qc::VR_Blow(game::self (), h).ofs ();
 	// self = was;
 	G->self = game::Ent (was);
 	// float n = b.mh_n;

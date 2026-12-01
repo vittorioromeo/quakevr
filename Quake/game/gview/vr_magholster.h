@@ -7,9 +7,7 @@
 
 struct qgv_vr_magholster
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[1];
+	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
 	float frametime; // 32

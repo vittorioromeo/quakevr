@@ -87,11 +87,10 @@ void button_enable (Ent but)
 }
 
 // honey_buttons.qc:29
-void trigger_buttonenabler_enable ()
+void trigger_buttonenabler_enable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_buttonenabler_enable);
-	const Ent self = game::self ();
 	int butt;
 	// if(self.spawnflags & START_DISABLED){
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -116,11 +115,10 @@ void trigger_buttonenabler_enable ()
 }
 
 // honey_buttons.qc:44
-void trigger_buttonenabler_disable ()
+void trigger_buttonenabler_disable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_buttonenabler_disable);
-	const Ent self = game::self ();
 	int butt;
 	// if((self.spawnflags & START_DISABLED) == 0){
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) == 0.0f)
@@ -145,30 +143,28 @@ void trigger_buttonenabler_disable ()
 }
 
 // honey_buttons.qc:60
-void trigger_buttonenabler_toggle ()
+void trigger_buttonenabler_toggle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_buttonenabler_toggle);
-	const Ent self = game::self ();
 	// if(self.spawnflags & START_DISABLED){
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// trigger_buttonenabler_enable();
-		qc::trigger_buttonenabler_enable();
+		qc::trigger_buttonenabler_enable(self);
 		// }
 		return;
 	}
 	// trigger_buttonenabler_disable();
-	qc::trigger_buttonenabler_disable();
+	qc::trigger_buttonenabler_disable(self);
 	// }
 }
 
 // honey_buttons.qc:69
-void trigger_buttontoggle ()
+void trigger_buttontoggle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_buttontoggle);
-	const Ent self = game::self ();
 	// self.use = trigger_buttonenabler_toggle;
 	self.set (&qfields::use, G->trigger_buttonenabler_toggle);
 	// }
@@ -193,25 +189,25 @@ void button_enable ()
 void trigger_buttonenabler_enable ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_buttonenabler_enable ();
+	qc::trigger_buttonenabler_enable (game::self ());
 	QCPP_DONEG();
 }
 void trigger_buttonenabler_disable ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_buttonenabler_disable ();
+	qc::trigger_buttonenabler_disable (game::self ());
 	QCPP_DONEG();
 }
 void trigger_buttonenabler_toggle ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_buttonenabler_toggle ();
+	qc::trigger_buttonenabler_toggle (game::self ());
 	QCPP_DONEG();
 }
 void trigger_buttontoggle ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_buttontoggle ();
+	qc::trigger_buttontoggle (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

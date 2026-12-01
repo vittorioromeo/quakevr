@@ -395,7 +395,7 @@ void VR_AGBY_Frame ()
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, 0); // (the meleerules test's guard: the crowbar across)
 			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, 0.0f);
 			// W_SetCurrentAmmo();
-			qc::W_SetCurrentAmmo();
+			qc::W_SetCurrentAmmo(game::self ());
 			// self = os1;
 		}
 		// localcmd("vr_mock_hand off -0.35 0.85 0 0 0 0\nvr_mock_hand main 0.15 1.35 -0.35 0 90 0\nwait5\nimpulse 249\n");
@@ -605,7 +605,7 @@ void VR_AGBY_Frame ()
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_NAILGUN, 0, 0);
 			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 6.0f, 0.0f, 0.0f);
 			// W_SetCurrentAmmo();
-			qc::W_SetCurrentAmmo();
+			qc::W_SetCurrentAmmo(game::self ());
 			// self = os5;
 		}
 		// localcmd("impulse 52\n");

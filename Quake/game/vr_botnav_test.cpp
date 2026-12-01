@@ -119,7 +119,7 @@ void VR_BN_Reset ()
 	{
 		const SelfScope selfScope{Ent (b)};
 		// ClearMyRoute();
-		qc::ClearMyRoute();
+		qc::ClearMyRoute(game::self ());
 		// navbot(b, world, 2);
 		bi::navbot (Ent (b), G->world, 2.0f);
 		// self = os;
@@ -417,7 +417,7 @@ void VR_BN_Items ()
 		// vr_bn_item.classname = "weapon_rocketlauncher";
 		G->vr_bn_item.set (&qfields::classname, QSTRS(54113, "weapon_rocketlauncher"));
 		// weapon_rocketlauncher();
-		qc::weapon_rocketlauncher();
+		qc::weapon_rocketlauncher(game::self ());
 		// self = os;
 		G->self = Ent (os);
 		// vr_bn_item.current_way = w3; // (its waypoint: FrikBot's priority adds the route's nearness)

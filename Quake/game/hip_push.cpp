@@ -32,11 +32,10 @@ namespace qc
 {
 
 // hip_push.qc:9
-void push_use ()
+void push_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::push_use);
-	const Ent self = game::self ();
 	float x, y;
 	glm::vec3 delta;
 	// makevectors(other.angles);
@@ -98,11 +97,10 @@ void push_use ()
 Pushable walls.
 */
 // hip_push.qc:80
-void func_pushable ()
+void func_pushable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_pushable);
-	const Ent self = game::self ();
 	int new_;
 	glm::vec3 newsize;
 	// self.mangle = self.angles;
@@ -116,17 +114,17 @@ void func_pushable ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setsize(self, self.mins, self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// new = spawn();
 	new_ = bi::spawn ().ofs ();
 	// new.owner = self;
-	Ent (new_).set (&qfields::owner, G->self);
+	Ent (new_).set (&qfields::owner, self);
 	// new.mangle = self.mangle;
 	Ent (new_).set (&qfields::mangle, self->mangle);
 	// new.angles = self.angles;
@@ -163,13 +161,13 @@ namespace qct
 void push_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::push_use ();
+	qc::push_use (game::self ());
 	QCPP_DONEG();
 }
 void func_pushable ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_pushable ();
+	qc::func_pushable (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

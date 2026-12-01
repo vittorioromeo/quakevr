@@ -107,7 +107,7 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 		return;
 	}
 	// cu_ai_floatmove_start();
-	qc::cu_ai_floatmove_start();
+	qc::cu_ai_floatmove_start(game::self ());
 	// self.enemy = cu_attacker;
 	game::self ().set (&qfields::enemy, cu_attacker);
 	// self.deadflag = cu_DEAD_DYING;
@@ -186,7 +186,7 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53483, "player")))
 	{
 		// cu_ClientObituary(cu_dmgtype);
-		qc::cu_ClientObituary(cu_dmgtype);
+		qc::cu_ClientObituary(game::self (), cu_dmgtype);
 	}
 	// self = cu_oself;
 	G->self = Ent (cu_oself);
@@ -194,11 +194,10 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 }
 
 // copper/cu_combat.qc:94
-void cu_PainFinished (float cu_t)
+void cu_PainFinished (Ent self, float cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PainFinished);
-	const Ent self = game::self ();
 	// self.cu_pain_finished = time + cu_t;
 	self.set (&qfields::cu_pain_finished, G->time + cu_t);
 	// }
@@ -313,7 +312,7 @@ void cu_AddMultiDamage (Ent cu_hit, float cu_damage)
 }
 
 // copper/cu_combat.qc:180
-float cu_CanDamage (Ent cu_targ, glm::vec3 cu_srcorg)
+float cu_CanDamage (Ent self, Ent cu_targ, glm::vec3 cu_srcorg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CanDamage);
@@ -332,7 +331,7 @@ float cu_CanDamage (Ent cu_targ, glm::vec3 cu_srcorg)
 			return 0.0f;
 		}
 		// cu_traceline2(cu_srcorg, cu_corner, self, cu_TRACE_NOMONSTERS);
-		qc::cu_traceline2(cu_srcorg, cu_corner, G->self, G->TRUE_);
+		qc::cu_traceline2(cu_srcorg, cu_corner, self, G->TRUE_);
 		// if (trace_fraction == 1)
 		if (G->trace_fraction == 1.0f)
 		{
@@ -357,7 +356,7 @@ float cu_CanDamage (Ent cu_targ, glm::vec3 cu_srcorg)
 		return 0.0f;
 	}
 	// cu_traceline2(cu_srcorg, cu_targ.origin, self, cu_TRACE_NOMONSTERS);
-	qc::cu_traceline2(cu_srcorg, E(cu_targ)->origin, G->self, G->TRUE_);
+	qc::cu_traceline2(cu_srcorg, E(cu_targ)->origin, self, G->TRUE_);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -373,7 +372,7 @@ float cu_CanDamage (Ent cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner = cu_Vector(0,0,cu_targ.maxs_z);
 	cu_corner = qc::cu_Vector(0.0f, 0.0f, E(cu_targ)->maxs.z);
 	// cu_traceline2(cu_srcorg, cu_targ.origin + cu_corner, self, cu_TRACE_NOMONSTERS);
-	qc::cu_traceline2(cu_srcorg, E(cu_targ)->origin + cu_corner, G->self, G->TRUE_);
+	qc::cu_traceline2(cu_srcorg, E(cu_targ)->origin + cu_corner, self, G->TRUE_);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -383,7 +382,7 @@ float cu_CanDamage (Ent cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner = cu_Vector(0,0,cu_targ.mins_z);
 	cu_corner = qc::cu_Vector(0.0f, 0.0f, E(cu_targ)->mins.z);
 	// cu_traceline2(cu_srcorg, cu_targ.origin + cu_corner, self, cu_TRACE_NOMONSTERS);
-	qc::cu_traceline2(cu_srcorg, E(cu_targ)->origin + cu_corner, G->self, G->TRUE_);
+	qc::cu_traceline2(cu_srcorg, E(cu_targ)->origin + cu_corner, self, G->TRUE_);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -395,7 +394,7 @@ float cu_CanDamage (Ent cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_z = 0;
 	cu_corner.z = 0.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -405,7 +404,7 @@ float cu_CanDamage (Ent cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_x *= -1;
 	cu_corner.x = cu_corner.x * -1.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -415,7 +414,7 @@ float cu_CanDamage (Ent cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_y *= -1;
 	cu_corner.y = cu_corner.y * -1.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -425,7 +424,7 @@ float cu_CanDamage (Ent cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_x *= -1;
 	cu_corner.x = cu_corner.x * -1.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -1061,7 +1060,7 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 			t0 = cu_points > 0.0f;
 			if (QI(t0))
 			{
-				F(OFS_RETURN) = qc::cu_CanDamage(Ent (cu_head), E(cu_inflictor)->origin);
+				F(OFS_RETURN) = qc::cu_CanDamage(game::self (), Ent (cu_head), E(cu_inflictor)->origin);
 			}
 			if (t0 && F(OFS_RETURN))
 			{
@@ -1179,7 +1178,7 @@ void cu_Killed ()
 void cu_PainFinished ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_PainFinished (F(OFS_PARM0));
+	qc::cu_PainFinished (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_ClearMultiDamage ()
@@ -1203,7 +1202,7 @@ void cu_AddMultiDamage ()
 void cu_CanDamage ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_CanDamage (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::cu_CanDamage (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void cu_DamageCanKill ()
 {

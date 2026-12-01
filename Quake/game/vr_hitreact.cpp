@@ -100,11 +100,10 @@ float VR_HitReact_Scale (Ent m)
 }
 
 // vr_hitreact.qc:46
-float VR_HitReact_Dist (float dist)
+float VR_HitReact_Dist (Ent self, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitReact_Dist);
-	const Ent self = game::self ();
 	float moved, scale, t0, t1;
 	int ternary;
 	glm::vec3 hitch;
@@ -144,7 +143,7 @@ float VR_HitReact_Dist (float dist)
 		}
 		// float scale = VR_HitReact_Scale(self);
 	}
-	scale = qc::VR_HitReact_Scale(G->self);
+	scale = qc::VR_HitReact_Scale(self);
 	// if(cvar_hget(cvarh_vr_hit_react_debug))
 	t0 = qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f;
 	if (QI(t0))
@@ -452,11 +451,10 @@ float VR_Guard_Aware (Ent m, Ent pl)
 }
 
 // vr_hitreact.qc:268
-void VR_Guard_Hand (Ent pl, float xHand)
+void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Guard_Hand);
-	const Ent self = game::self ();
 	float t2 = F(77536); // (read before written on a path: the VM's slot)
 	float speed, chance, len2, f, ternary, t1, t3;
 	int m;
@@ -673,9 +671,9 @@ void VR_Guard_Frame ()
 			// self = pl;
 			G->self = Ent (pl);
 			// VR_Guard_Hand(pl, cVR_MainHand);
-			qc::VR_Guard_Hand(Ent (pl), G->TRUE_);
+			qc::VR_Guard_Hand(game::self (), Ent (pl), G->TRUE_);
 			// VR_Guard_Hand(pl, cVR_OffHand);
-			qc::VR_Guard_Hand(Ent (pl), G->cVR_OffHand);
+			qc::VR_Guard_Hand(game::self (), Ent (pl), G->cVR_OffHand);
 		}
 		// pl = VR_NextPlayer(pl);
 		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -710,7 +708,7 @@ void VR_HitReact_Scale ()
 void VR_HitReact_Dist ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HitReact_Dist (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_HitReact_Dist (game::self (), F(OFS_PARM0));
 }
 void VR_HitReact_Hit ()
 {
@@ -750,7 +748,7 @@ void VR_Guard_Aware ()
 void VR_Guard_Hand ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Guard_Hand (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_Guard_Hand (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Guard_Frame ()

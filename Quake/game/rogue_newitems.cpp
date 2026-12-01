@@ -36,11 +36,10 @@ namespace qc
 {
 
 // rogue_newitems.qc:6
-void newitems_touch ()
+void newitems_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::newitems_touch);
-	const Ent self = game::self ();
 	int t0;
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -147,7 +146,7 @@ void newitems_touch ()
 		// VR_ItemUtil_EntAddItem(other, IID_V_SPHERE);
 		qc::VR_ItemUtil_EntAddItem(G->other, G->IID_V_SPHERE_);
 		// sphere_spawn();
-		qc::sphere_spawn();
+		qc::sphere_spawn(self);
 	}
 	// };
 }
@@ -156,11 +155,10 @@ void newitems_touch ()
 The shield upgrade
 */
 // rogue_newitems.qc:83
-void item_powerup_shield ()
+void item_powerup_shield (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_powerup_shield);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/p_shield.mdl", "progs/shield.mdl", "sound/shield/fadeout.wav", "sound/shield/hit.wav") && VR_Has4("sound/shield/pickup.w
 	t0 = qc::VR_Has4(QSTRS(53440, "progs/p_shield.mdl"), QSTRS(53439, "progs/shield.mdl"), QSTRS(53443, "sound/shield/fadeout.wav"), QSTRS(53441, "sound/shield/hit.wav"));
@@ -168,7 +166,7 @@ void item_powerup_shield ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53442, "sound/shield/pickup.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -188,15 +186,15 @@ void item_powerup_shield ()
 	// self.noise = "shield/pickup.wav";
 	self.set (&qfields::noise, QSTRS(62440, "shield/pickup.wav"));
 	// setmodel(self, "progs/shield.mdl");
-	bi::setmodel (G->self, QSTRS(53439, "progs/shield.mdl"));
+	bi::setmodel (self, QSTRS(53439, "progs/shield.mdl"));
 	// self.netname = "Power Shield";
 	self.set (&qfields::netname, QSTRS(62438, "Power Shield"));
 	// self.vr_itemId = IID_SHIELD;
 	self.set (&qfields::vr_itemId, G->IID_SHIELD_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// };
 }
 
@@ -204,14 +202,13 @@ void item_powerup_shield ()
 The anti-grav belt
 */
 // rogue_newitems.qc:105
-void item_powerup_belt ()
+void item_powerup_belt (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_powerup_belt);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "sound/belt/fadeout.wav", "sound/belt/pickup.wav", "sound/belt/use.wav"), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(53444, "progs/beltup.mdl"), QSTRS(53447, "sound/belt/fadeout.wav"), QSTRS(53446, "sound/belt/pickup.wav"), QSTRS(53445, "sound/belt/use.wav")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(53444, "progs/beltup.mdl"), QSTRS(53447, "sound/belt/fadeout.wav"), QSTRS(53446, "sound/belt/pickup.wav"), QSTRS(53445, "sound/belt/use.wav")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -229,15 +226,15 @@ void item_powerup_belt ()
 	// self.noise = "belt/pickup.wav";
 	self.set (&qfields::noise, QSTRS(62441, "belt/pickup.wav"));
 	// setmodel(self, "progs/beltup.mdl");
-	bi::setmodel (G->self, QSTRS(53444, "progs/beltup.mdl"));
+	bi::setmodel (self, QSTRS(53444, "progs/beltup.mdl"));
 	// self.netname = "Anti-Grav Belt";
 	self.set (&qfields::netname, QSTRS(62439, "Anti-Grav Belt"));
 	// self.vr_itemId = IID_ANTIGRAV;
 	self.set (&qfields::vr_itemId, G->IID_ANTIGRAV_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// };
 }
 } // namespace qc
@@ -248,19 +245,19 @@ namespace qct
 void newitems_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::newitems_touch ();
+	qc::newitems_touch (game::self ());
 	QCPP_DONEG();
 }
 void item_powerup_shield ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_powerup_shield ();
+	qc::item_powerup_shield (game::self ());
 	QCPP_DONEG();
 }
 void item_powerup_belt ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_powerup_belt ();
+	qc::item_powerup_belt (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

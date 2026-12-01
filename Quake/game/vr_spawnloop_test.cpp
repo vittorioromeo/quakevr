@@ -151,7 +151,7 @@ void VR_SpawnLoopTest_Frame ()
 		// self = VR_Player();
 		G->self = game::Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 		// entity s = SelectSpawnPoint(); // (looped for ever with no deathmatch start)
-		s = qc::SelectSpawnPoint().ofs ();
+		s = qc::SelectSpawnPoint(game::self ()).ofs ();
 		// self = oself2;
 		G->self = game::Ent (oself2);
 		// float dmStarts = find(world, classname, "info_player_deathmatch") != world;

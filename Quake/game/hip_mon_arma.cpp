@@ -201,11 +201,10 @@ namespace qc
 {
 
 // hip_mon_arma.qc:47
-void armagon_launch_missile (float ofs, float turn)
+void armagon_launch_missile (Ent self, float ofs, float turn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_launch_missile);
-	const Ent self = game::self ();
 	float dist, t1;
 	int missile;
 	glm::vec3 src, vec, targ, ang, v0;
@@ -231,13 +230,13 @@ void armagon_launch_missile (float ofs, float turn)
 	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 66.0f)) + (G->v_right * ofs);
 	src = v0 + (G->v_forward * 84.0f);
 	// if(!VR_AI_ShotReady(src)) { return; }
-	t1 = qc::VR_AI_ShotReady(src);
+	t1 = qc::VR_AI_ShotReady(self, src);
 	if (!QI(t1))
 	{
 		return;
 	}
 	// targ = VR_AI_Origin(self.enemy) + self.enemy.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	targ = QV(OFS_RETURN) + E(self->enemy)->view_ofs;
 	// if(skill!=0)
 	if (G->skill != 0.0f)
@@ -245,7 +244,7 @@ void armagon_launch_missile (float ofs, float turn)
 		// dist = vlen(targ-src);
 		dist = qbi::vlen(targ - src);
 		// targ = targ + (VR_AI_Vector(self.enemy.velocity) * (dist/1000));
-		targ = targ + (qc::VR_AI_Vector(E(self->enemy)->velocity) * (dist / 1000.0f));
+		targ = targ + (qc::VR_AI_Vector(self, E(self->enemy)->velocity) * (dist / 1000.0f));
 	}
 	// vec = (targ - src);
 	vec = targ - src;
@@ -262,15 +261,15 @@ void armagon_launch_missile (float ofs, float turn)
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 368992, -2.0f);
+	QSETF(self, fld::punchangle_x, 368992, -2.0f);
 	// missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
-	Ent (missile).set (&qfields::owner, G->self);
+	Ent (missile).set (&qfields::owner, self);
 	// VR_AI_Tag(missile);
-	qc::VR_AI_Tag(Ent (missile));
+	qc::VR_AI_Tag(self, Ent (missile));
 	// missile.movetype = MOVETYPE_FLYMISSILE;
 	Ent (missile).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// missile.solid = SOLID_BBOX;
@@ -297,11 +296,10 @@ void armagon_launch_missile (float ofs, float turn)
 }
 
 // hip_mon_arma.qc:105
-void armagon_launch_laser (float ofs)
+void armagon_launch_laser (Ent self, float ofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_launch_laser);
-	const Ent self = game::self ();
 	float dist, t1;
 	glm::vec3 src, vec, targ, ang, v0;
 	// ang = self.angles;
@@ -314,13 +312,13 @@ void armagon_launch_laser (float ofs)
 	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 66.0f)) + (G->v_right * ofs);
 	src = v0 + (G->v_forward * 84.0f);
 	// if(!VR_AI_ShotReady(src)) { return; }
-	t1 = qc::VR_AI_ShotReady(src);
+	t1 = qc::VR_AI_ShotReady(self, src);
 	if (!QI(t1))
 	{
 		return;
 	}
 	// targ = VR_AI_Origin(self.enemy) + self.enemy.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	targ = QV(OFS_RETURN) + E(self->enemy)->view_ofs;
 	// if(skill!=0)
 	if (G->skill != 0.0f)
@@ -328,7 +326,7 @@ void armagon_launch_laser (float ofs)
 		// dist = vlen(targ-src);
 		dist = qbi::vlen(targ - src);
 		// targ = targ + (VR_AI_Vector(self.enemy.velocity) * (dist/1000));
-		targ = targ + (qc::VR_AI_Vector(E(self->enemy)->velocity) * (dist / 1000.0f));
+		targ = targ + (qc::VR_AI_Vector(self, E(self->enemy)->velocity) * (dist / 1000.0f));
 	}
 	// vec = (targ - src);
 	vec = targ - src;
@@ -345,16 +343,15 @@ void armagon_launch_laser (float ofs)
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// HIP_LaunchLaser(src, vec, '0 0 0', 0);
-	qc::HIP_LaunchLaser(src, vec, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+	qc::HIP_LaunchLaser(self, src, vec, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	// };
 }
 
 // hip_mon_arma.qc:132
-void armagon_turn (float angdelta, float delta)
+void armagon_turn (Ent self, float angdelta, float delta)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_turn);
-	const Ent self = game::self ();
 	float t0;
 	// if(fabs(angdelta)<10)
 	t0 = qbi::fabs(angdelta) < 10.0f;
@@ -387,11 +384,10 @@ void armagon_turn (float angdelta, float delta)
 }
 
 // hip_mon_arma.qc:155
-void armagon_think ()
+void armagon_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_think);
-	const Ent self = game::self ();
 	float delta, angdelta, r;
 	int t0, t1;
 	// setorigin(self.trigger_field, self.origin);
@@ -404,7 +400,7 @@ void armagon_think ()
 	t1 = QI(E(self->trigger_field)->angles.y + self->fixangle);
 	QSETF(self->trigger_field, fld::angles_y, 369122, QF(t1));
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 	// self.ideal_yaw = enemy_yaw;
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
@@ -434,7 +430,7 @@ void armagon_think ()
 	// angdelta = delta-self.fixangle;
 	angdelta = delta - self->fixangle;
 	// armagon_turn(angdelta,delta);
-	qc::armagon_turn(angdelta, delta);
+	qc::armagon_turn(self, angdelta, delta);
 	// if(self.health < 0)
 	if (self->health < 0.0f)
 	{
@@ -456,7 +452,7 @@ void armagon_think ()
 			if (r < 0.25f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle1.wav", 1, ATTN_ARMAGON);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62155, "armagon/idle1.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62155, "armagon/idle1.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// };
 				return;
 			}
@@ -464,7 +460,7 @@ void armagon_think ()
 			if (r < 0.5f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle2.wav", 1, ATTN_ARMAGON);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62156, "armagon/idle2.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62156, "armagon/idle2.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// };
 				return;
 			}
@@ -472,23 +468,22 @@ void armagon_think ()
 			if (r < 0.75f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle3.wav", 1, ATTN_ARMAGON);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62157, "armagon/idle3.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62157, "armagon/idle3.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// };
 				return;
 			}
 			// sound(self, CHAN_VOICE, "armagon/idle4.wav", 1, ATTN_ARMAGON);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62158, "armagon/idle4.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62158, "armagon/idle4.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 		}
 		// };
 	}
 }
 
 // hip_mon_arma.qc:199
-void armagon_walkthink ()
+void armagon_walkthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walkthink);
-	const Ent self = game::self ();
 	float delta, angdelta, r;
 	int client, t0, t1;
 	// setorigin(self.trigger_field, self.origin);
@@ -528,7 +523,7 @@ void armagon_walkthink ()
 	// angdelta = delta-self.fixangle;
 	angdelta = delta - self->fixangle;
 	// armagon_turn(angdelta,delta);
-	qc::armagon_turn(angdelta, delta);
+	qc::armagon_turn(self, angdelta, delta);
 	// if(self.health < 0)
 	if (self->health < 0.0f)
 	{
@@ -550,25 +545,25 @@ void armagon_walkthink ()
 			if (r < 0.25f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle1.wav", 1, ATTN_ARMAGON);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62155, "armagon/idle1.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62155, "armagon/idle1.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// else if(r < 0.5)
 			}
 			else if (r < 0.5f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle2.wav", 1, ATTN_ARMAGON);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62156, "armagon/idle2.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62156, "armagon/idle2.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// else if(r < 0.75)
 			}
 			else if (r < 0.75f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle3.wav", 1, ATTN_ARMAGON);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62157, "armagon/idle3.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62157, "armagon/idle3.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// else
 				// sound(self, CHAN_VOICE, "armagon/idle4.wav", 1, ATTN_ARMAGON);
 			}
 			else
 			{
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62158, "armagon/idle4.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62158, "armagon/idle4.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// client = checkclient();
 			}
 		}
@@ -581,23 +576,22 @@ void armagon_walkthink ()
 		return;
 	}
 	// if(visible(client))
-	t0 = QI(qc::visible(Ent (client)) != 0.0f);
+	t0 = QI(qc::visible(self, Ent (client)) != 0.0f);
 	if (t0)
 	{
 		// self.enemy = client;
 		self.set (&qfields::enemy, Ent (client));
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(self);
 	}
 	// };
 }
 
 // hip_mon_arma.qc:250
-void armagon_overleft_think ()
+void armagon_overleft_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft_think);
-	const Ent self = game::self ();
 	float delta, angdelta;
 	int t1;
 	// ChangeYaw();
@@ -617,7 +611,7 @@ void armagon_overleft_think ()
 	if (self->count == 0.0f)
 	{
 		// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 		G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 		// self.ideal_yaw = enemy_yaw;
 		self.set (&qfields::ideal_yaw, G->enemy_yaw);
@@ -642,7 +636,7 @@ void armagon_overleft_think ()
 		if (self->count == 1.0f)
 		{
 			// armagon_launch_missile(40,1);
-			qc::armagon_launch_missile(40.0f, 1.0f);
+			qc::armagon_launch_missile(self, 40.0f, 1.0f);
 			// return;
 			return;
 		}
@@ -652,16 +646,15 @@ void armagon_overleft_think ()
 		angdelta = delta - self->fixangle;
 		// armagon_turn(angdelta,delta);
 	}
-	qc::armagon_turn(angdelta, delta);
+	qc::armagon_turn(self, angdelta, delta);
 	// };
 }
 
 // hip_mon_arma.qc:284
-void armagon_overright_think ()
+void armagon_overright_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright_think);
-	const Ent self = game::self ();
 	float delta, angdelta;
 	int t1;
 	// ChangeYaw();
@@ -681,7 +674,7 @@ void armagon_overright_think ()
 	if (self->count == 0.0f)
 	{
 		// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 		G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 		// self.ideal_yaw = enemy_yaw;
 		self.set (&qfields::ideal_yaw, G->enemy_yaw);
@@ -706,7 +699,7 @@ void armagon_overright_think ()
 		if (self->count == 1.0f)
 		{
 			// armagon_launch_missile(-40,2);
-			qc::armagon_launch_missile(-40.0f, 2.0f);
+			qc::armagon_launch_missile(self, -40.0f, 2.0f);
 			// return;
 			return;
 		}
@@ -716,7 +709,7 @@ void armagon_overright_think ()
 		angdelta = delta - self->fixangle;
 		// armagon_turn(angdelta,delta);
 	}
-	qc::armagon_turn(angdelta, delta);
+	qc::armagon_turn(self, angdelta, delta);
 	// };
 }
 
@@ -728,103 +721,95 @@ void armagon_stand1 ()
 	// void()   armagon_stand1  =[ $lstand1.asc, armagon_stand2  ] {ai_stand();armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(64.0f, G->armagon_stand2);
 	qc::ai_stand();
-	qc::armagon_think();
+	qc::armagon_think(game::self ());
 	game::self ().set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:320
-void armagon_stand2 ()
+void armagon_stand2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand2);
-	const Ent self = game::self ();
 	// void()   armagon_stand2  =[ $lstand2.asc, armagon_stand3  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(65.0f, G->armagon_stand3);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:321
-void armagon_stand3 ()
+void armagon_stand3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand3);
-	const Ent self = game::self ();
 	// void()   armagon_stand3  =[ $lstand3.asc, armagon_stand4  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(66.0f, G->armagon_stand4);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:322
-void armagon_stand4 ()
+void armagon_stand4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand4);
-	const Ent self = game::self ();
 	// void()   armagon_stand4  =[ $lstand4.asc, armagon_stand5  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(67.0f, G->armagon_stand5);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:323
-void armagon_stand5 ()
+void armagon_stand5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand5);
-	const Ent self = game::self ();
 	// void()   armagon_stand5  =[ $lstand5.asc, armagon_stand6  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(68.0f, G->armagon_stand6);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:324
-void armagon_stand6 ()
+void armagon_stand6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand6);
-	const Ent self = game::self ();
 	// void()   armagon_stand6  =[ $lstand6.asc, armagon_stand7  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(69.0f, G->armagon_stand7);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:325
-void armagon_stand7 ()
+void armagon_stand7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand7);
-	const Ent self = game::self ();
 	// void()   armagon_stand7  =[ $lstand7.asc, armagon_stand8  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(70.0f, G->armagon_stand8);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:326
-void armagon_stand8 ()
+void armagon_stand8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand8);
-	const Ent self = game::self ();
 	// void()   armagon_stand8  =[ $lstand8.asc, armagon_stand9  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(71.0f, G->armagon_stand9);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:327
-void armagon_stand9 ()
+void armagon_stand9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand9);
-	const Ent self = game::self ();
 	// void()   armagon_stand9  =[ $lstand9.asc, armagon_stand10  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(72.0f, G->armagon_stand10);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
@@ -836,115 +821,106 @@ void armagon_stand10 ()
 	// void()   armagon_stand10  =[ $lstand10.asc, armagon_stand11  ] {ai_stand();armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(73.0f, G->armagon_stand11);
 	qc::ai_stand();
-	qc::armagon_think();
+	qc::armagon_think(game::self ());
 	game::self ().set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:329
-void armagon_stand11 ()
+void armagon_stand11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand11);
-	const Ent self = game::self ();
 	// void()   armagon_stand11  =[ $lstand11.asc, armagon_stand12  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(74.0f, G->armagon_stand12);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:330
-void armagon_stand12 ()
+void armagon_stand12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand12);
-	const Ent self = game::self ();
 	// void()   armagon_stand12  =[ $lstand12.asc, armagon_stand13  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(75.0f, G->armagon_stand13);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:331
-void armagon_stand13 ()
+void armagon_stand13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand13);
-	const Ent self = game::self ();
 	// void()   armagon_stand13  =[ $lstand13.asc, armagon_stand14  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(76.0f, G->armagon_stand14);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:332
-void armagon_stand14 ()
+void armagon_stand14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand14);
-	const Ent self = game::self ();
 	// void()   armagon_stand14  =[ $lstand14.asc, armagon_stand15  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(77.0f, G->armagon_stand15);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:333
-void armagon_stand15 ()
+void armagon_stand15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand15);
-	const Ent self = game::self ();
 	// void()   armagon_stand15  =[ $lstand15.asc, armagon_stand16  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(78.0f, G->armagon_stand16);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:334
-void armagon_stand16 ()
+void armagon_stand16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand16);
-	const Ent self = game::self ();
 	// void()   armagon_stand16  =[ $lstand16.asc, armagon_stand17  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(79.0f, G->armagon_stand17);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:335
-void armagon_stand17 ()
+void armagon_stand17 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand17);
-	const Ent self = game::self ();
 	// void()   armagon_stand17  =[ $lstand17.asc, armagon_stand18  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(80.0f, G->armagon_stand18);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:336
-void armagon_stand18 ()
+void armagon_stand18 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand18);
-	const Ent self = game::self ();
 	// void()   armagon_stand18  =[ $lstand18.asc, armagon_stand19  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(81.0f, G->armagon_stand19);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:337
-void armagon_stand19 ()
+void armagon_stand19 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand19);
-	const Ent self = game::self ();
 	// void()   armagon_stand19  =[ $lstand19.asc, armagon_stand20  ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(82.0f, G->armagon_stand20);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
@@ -956,12 +932,12 @@ void armagon_stand20 ()
 	// void()   armagon_stand20  =[ $lstand20.asc, armagon_stand1  ] {ai_stand();armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(83.0f, G->armagon_stand1);
 	qc::ai_stand();
-	qc::armagon_think();
+	qc::armagon_think(game::self ());
 	game::self ().set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:340
-void armagon_walk1 ()
+void armagon_walk1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk1);
@@ -970,12 +946,12 @@ void armagon_walk1 ()
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:345
-void armagon_walk2 ()
+void armagon_walk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk2);
@@ -984,28 +960,28 @@ void armagon_walk2 ()
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:350
-void armagon_walk3 ()
+void armagon_walk3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk3);
 	// void()   armagon_walk3    =[ $lwalk3.asc  , armagon_walk4    ]
 	QCPP_STATE(2.0f, G->armagon_walk4);
 	// sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:356
-void armagon_walk4 ()
+void armagon_walk4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk4);
@@ -1014,28 +990,28 @@ void armagon_walk4 ()
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:361
-void armagon_walk5 ()
+void armagon_walk5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk5);
 	// void()   armagon_walk5    =[ $lwalk5.asc  , armagon_walk6    ]
 	QCPP_STATE(4.0f, G->armagon_walk6);
 	// sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:367
-void armagon_walk6 ()
+void armagon_walk6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk6);
@@ -1044,12 +1020,12 @@ void armagon_walk6 ()
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:372
-void armagon_walk7 ()
+void armagon_walk7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk7);
@@ -1058,12 +1034,12 @@ void armagon_walk7 ()
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:377
-void armagon_walk8 ()
+void armagon_walk8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk8);
@@ -1072,28 +1048,28 @@ void armagon_walk8 ()
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:382
-void armagon_walk9 ()
+void armagon_walk9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk9);
 	// void()   armagon_walk9    =[ $lwalk9.asc  , armagon_walk10    ]
 	QCPP_STATE(8.0f, G->armagon_walk10);
 	// sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:388
-void armagon_walk10 ()
+void armagon_walk10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk10);
@@ -1102,28 +1078,28 @@ void armagon_walk10 ()
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:393
-void armagon_walk11 ()
+void armagon_walk11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk11);
 	// void()   armagon_walk11    =[ $lwalk11.asc  , armagon_walk12    ]
 	QCPP_STATE(10.0f, G->armagon_walk12);
 	// sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
 // hip_mon_arma.qc:399
-void armagon_walk12 ()
+void armagon_walk12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walk12);
@@ -1132,7 +1108,7 @@ void armagon_walk12 ()
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (self);
 	// };
 }
 
@@ -1150,7 +1126,7 @@ void armagon_run1 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1168,7 +1144,7 @@ void armagon_run2 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1188,7 +1164,7 @@ void armagon_run3 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1206,7 +1182,7 @@ void armagon_run4 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1226,7 +1202,7 @@ void armagon_run5 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1244,7 +1220,7 @@ void armagon_run6 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1262,7 +1238,7 @@ void armagon_run7 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1280,7 +1256,7 @@ void armagon_run8 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1300,7 +1276,7 @@ void armagon_run9 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1318,7 +1294,7 @@ void armagon_run10 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1338,7 +1314,7 @@ void armagon_run11 ()
 	// ai_run(14);
 	qc::ai_run (14.0f);
 	// armagon_think();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	// };
 }
 
@@ -1357,7 +1333,7 @@ void armagon_run12 ()
 	// ai_run(14);
 	qc::ai_run(14.0f);
 	// armagon_think();
-	qc::armagon_think();
+	qc::armagon_think(game::self ());
 	// if((self.cnt == 1) && (time > self.attack_finished))
 	if (E(G->self)->cnt == 1.0f && G->time > E(G->self)->attack_finished)
 	{
@@ -1398,621 +1374,591 @@ void armagon_run12 ()
 }
 
 // hip_mon_arma.qc:511
-void armagon_watk1 ()
+void armagon_watk1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk1);
-	const Ent self = game::self ();
 	// void()   armagon_watk1    =[ $lw0fir1.asc, armagon_watk2  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(12.0f, G->armagon_watk2);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:512
-void armagon_watk2 ()
+void armagon_watk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk2);
-	const Ent self = game::self ();
 	// void()   armagon_watk2    =[ $lw0fir2.asc, armagon_watk3  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_y,
 	QCPP_STATE(13.0f, G->armagon_watk3);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:513
-void armagon_watk3 ()
+void armagon_watk3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk3);
-	const Ent self = game::self ();
 	// void()   armagon_watk3    =[ $lw0fir3.asc, armagon_watk4  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(14.0f, G->armagon_watk4);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:514
-void armagon_watk4 ()
+void armagon_watk4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk4);
-	const Ent self = game::self ();
 	// void()   armagon_watk4    =[ $lw0fir4.asc, armagon_watk5  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_y, 14);arm
 	QCPP_STATE(15.0f, G->armagon_watk5);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:515
-void armagon_watk5 ()
+void armagon_watk5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk5);
-	const Ent self = game::self ();
 	// void()   armagon_watk5    =[ $lw0fir5.asc, armagon_watk6  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(16.0f, G->armagon_watk6);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:516
-void armagon_watk6 ()
+void armagon_watk6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk6);
-	const Ent self = game::self ();
 	// void()   armagon_watk6    =[ $lw0fir6.asc, armagon_watk7  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();armagon_launch_missile(40,0);};
 	QCPP_STATE(17.0f, G->armagon_watk7);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
-	qc::armagon_launch_missile (40.0f, 0.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_missile (self, 40.0f, 0.0f);
 }
 
 // hip_mon_arma.qc:517
-void armagon_watk7 ()
+void armagon_watk7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk7);
-	const Ent self = game::self ();
 	// void()   armagon_watk7    =[ $lw0fir7.asc, armagon_watk8  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(18.0f, G->armagon_watk8);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:518
-void armagon_watk8 ()
+void armagon_watk8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk8);
-	const Ent self = game::self ();
 	// void()   armagon_watk8    =[ $lw0fir8.asc, armagon_watk9  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_y,
 	QCPP_STATE(19.0f, G->armagon_watk9);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:519
-void armagon_watk9 ()
+void armagon_watk9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk9);
-	const Ent self = game::self ();
 	// void()   armagon_watk9    =[ $lw0fir9.asc, armagon_watk10  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(20.0f, G->armagon_watk10);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:520
-void armagon_watk10 ()
+void armagon_watk10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk10);
-	const Ent self = game::self ();
 	// void()   armagon_watk10    =[ $lw0fir10.asc, armagon_watk11  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_y, 14);
 	QCPP_STATE(21.0f, G->armagon_watk11);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:521
-void armagon_watk11 ()
+void armagon_watk11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk11);
-	const Ent self = game::self ();
 	// void()   armagon_watk11    =[ $lw0fir11.asc, armagon_watk13  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();armagon_launch_missile(-40,0);};
 	QCPP_STATE(22.0f, G->armagon_watk13);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
-	qc::armagon_launch_missile (-40.0f, 0.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_missile (self, -40.0f, 0.0f);
 }
 
 // hip_mon_arma.qc:523
-void armagon_watk13 ()
+void armagon_watk13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_watk13);
-	const Ent self = game::self ();
 	// void()   armagon_watk13    =[ $lw0fir12.asc, armagon_run1  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();SUB_AttackFinished (1.0);};
 	QCPP_STATE(23.0f, G->armagon_run1);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
-	qc::SUB_AttackFinished (1.0f);
+	qc::armagon_think (self);
+	qc::SUB_AttackFinished (self, 1.0f);
 }
 
 // hip_mon_arma.qc:525
-void armagon_wlaseratk1 ()
+void armagon_wlaseratk1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk1);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk1    =[ $lw0fir1.asc, armagon_wlaseratk2  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(12.0f, G->armagon_wlaseratk2);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:526
-void armagon_wlaseratk2 ()
+void armagon_wlaseratk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk2);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk2    =[ $lw0fir2.asc, armagon_wlaseratk3  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);ChangeYaw();walkmove(self
 	QCPP_STATE(13.0f, G->armagon_wlaseratk3);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:527
-void armagon_wlaseratk3 ()
+void armagon_wlaseratk3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk3);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk3    =[ $lw0fir3.asc, armagon_wlaseratk4  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(14.0f, G->armagon_wlaseratk4);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:528
-void armagon_wlaseratk4 ()
+void armagon_wlaseratk4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk4);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk4    =[ $lw0fir4.asc, armagon_wlaseratk5  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_
 	QCPP_STATE(15.0f, G->armagon_wlaseratk5);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:529
-void armagon_wlaseratk5 ()
+void armagon_wlaseratk5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk5);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk5    =[ $lw0fir5.asc, armagon_wlaseratk6  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(16.0f, G->armagon_wlaseratk6);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:530
-void armagon_wlaseratk6 ()
+void armagon_wlaseratk6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk6);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk6    =[ $lw0fir6.asc, armagon_wlaseratk7  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();armagon_launch_laser(40);};
 	QCPP_STATE(17.0f, G->armagon_wlaseratk7);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
-	qc::armagon_launch_laser (40.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_laser (self, 40.0f);
 }
 
 // hip_mon_arma.qc:531
-void armagon_wlaseratk7 ()
+void armagon_wlaseratk7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk7);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk7    =[ $lw0fir7.asc, armagon_wlaseratk8  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(18.0f, G->armagon_wlaseratk8);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:532
-void armagon_wlaseratk8 ()
+void armagon_wlaseratk8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk8);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk8    =[ $lw0fir8.asc, armagon_wlaseratk9  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);ChangeYaw();walkmove(self
 	QCPP_STATE(19.0f, G->armagon_wlaseratk9);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:533
-void armagon_wlaseratk9 ()
+void armagon_wlaseratk9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk9);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk9    =[ $lw0fir9.asc, armagon_wlaseratk10  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();};
 	QCPP_STATE(20.0f, G->armagon_wlaseratk10);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:534
-void armagon_wlaseratk10 ()
+void armagon_wlaseratk10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk10);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk10    =[ $lw0fir10.asc, armagon_wlaseratk11  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);ChangeYaw();walkmove(self.angl
 	QCPP_STATE(21.0f, G->armagon_wlaseratk11);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:535
-void armagon_wlaseratk11 ()
+void armagon_wlaseratk11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk11);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk11    =[ $lw0fir11.asc, armagon_wlaseratk13  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();armagon_launch_laser(-40);};
 	QCPP_STATE(22.0f, G->armagon_wlaseratk13);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
-	qc::armagon_launch_laser (-40.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_laser (self, -40.0f);
 }
 
 // hip_mon_arma.qc:537
-void armagon_wlaseratk13 ()
+void armagon_wlaseratk13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_wlaseratk13);
-	const Ent self = game::self ();
 	// void()   armagon_wlaseratk13    =[ $lw0fir12.asc, armagon_run1  ] {ChangeYaw();walkmove(self.angles_y, 14);armagon_think();SUB_AttackFinished (1.0);};
 	QCPP_STATE(23.0f, G->armagon_run1);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
-	qc::armagon_think ();
-	qc::SUB_AttackFinished (1.0f);
+	qc::armagon_think (self);
+	qc::SUB_AttackFinished (self, 1.0f);
 }
 
 // hip_mon_arma.qc:539
-void armagon_overleft1 ()
+void armagon_overleft1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft1);
-	const Ent self = game::self ();
 	// void()   armagon_overleft1    =[ $lw1fir1.asc, armagon_overleft2  ] {self.count=0;armagon_overleft_think();};
 	QCPP_STATE(25.0f, G->armagon_overleft2);
 	self.set (&qfields::count, 0.0f);
-	qc::armagon_overleft_think();
+	qc::armagon_overleft_think(self);
 }
 
 // hip_mon_arma.qc:540
-void armagon_overleft2 ()
+void armagon_overleft2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft2);
 	// void()   armagon_overleft2    =[ $lw1fir2.asc, armagon_overleft3  ] {armagon_overleft_think();};
 	QCPP_STATE(26.0f, G->armagon_overleft3);
-	qc::armagon_overleft_think ();
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:541
-void armagon_overleft3 ()
+void armagon_overleft3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft3);
 	// void()   armagon_overleft3    =[ $lw1fir3.asc, armagon_overleft4  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);armagon_overleft_think();};
 	QCPP_STATE(27.0f, G->armagon_overleft4);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_overleft_think ();
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:542
-void armagon_overleft4 ()
+void armagon_overleft4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft4);
 	// void()   armagon_overleft4    =[ $lw1fir4.asc, armagon_overleft5  ] {armagon_overleft_think();};
 	QCPP_STATE(28.0f, G->armagon_overleft5);
-	qc::armagon_overleft_think ();
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:543
-void armagon_overleft5 ()
+void armagon_overleft5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft5);
 	// void()   armagon_overleft5    =[ $lw1fir5.asc, armagon_overleft6  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_overleft_think();};
 	QCPP_STATE(29.0f, G->armagon_overleft6);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_overleft_think ();
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:544
-void armagon_overleft6 ()
+void armagon_overleft6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft6);
 	// void()   armagon_overleft6    =[ $lw1fir6.asc, armagon_overleft7  ] {armagon_overleft_think();};
 	QCPP_STATE(30.0f, G->armagon_overleft7);
-	qc::armagon_overleft_think ();
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:545
-void armagon_overleft7 ()
+void armagon_overleft7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft7);
 	// void()   armagon_overleft7    =[ $lw1fir7.asc, armagon_overleft8  ] {armagon_overleft_think();};
 	QCPP_STATE(31.0f, G->armagon_overleft8);
-	qc::armagon_overleft_think ();
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:546
-void armagon_overleft8 ()
+void armagon_overleft8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft8);
 	// void()   armagon_overleft8    =[ $lw1fir8.asc, armagon_overleft9  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);armagon_overleft_think();};
 	QCPP_STATE(32.0f, G->armagon_overleft9);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_overleft_think ();
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:547
-void armagon_overleft9 ()
+void armagon_overleft9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft9);
 	// void()   armagon_overleft9    =[ $lw1fir9.asc, armagon_overleft10  ] {armagon_overleft_think();};
 	QCPP_STATE(33.0f, G->armagon_overleft10);
-	qc::armagon_overleft_think ();
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:548
-void armagon_overleft10 ()
+void armagon_overleft10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft10);
 	// void()   armagon_overleft10    =[ $lw1fir10.asc, armagon_overleft11  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_overleft_think();};
 	QCPP_STATE(34.0f, G->armagon_overleft11);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_overleft_think ();
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:549
-void armagon_overleft11 ()
+void armagon_overleft11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft11);
-	const Ent self = game::self ();
 	// void()   armagon_overleft11    =[ $lw1fir11.asc, armagon_overleft12  ] {self.count=1;armagon_overleft_think();};
 	QCPP_STATE(35.0f, G->armagon_overleft12);
 	self.set (&qfields::count, 1.0f);
-	qc::armagon_overleft_think();
+	qc::armagon_overleft_think(self);
 }
 
 // hip_mon_arma.qc:550
-void armagon_overleft12 ()
+void armagon_overleft12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft12);
-	const Ent self = game::self ();
 	// void()   armagon_overleft12    =[ $lw1fir12.asc, armagon_overleft13  ] {self.count=2;armagon_overleft_think();};
 	QCPP_STATE(36.0f, G->armagon_overleft13);
 	self.set (&qfields::count, 2.0f);
-	qc::armagon_overleft_think();
+	qc::armagon_overleft_think(self);
 }
 
 // hip_mon_arma.qc:551
-void armagon_overleft13 ()
+void armagon_overleft13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft13);
 	// void()   armagon_overleft13    =[ $lw1fir13.asc, armagon_overleft14  ] {armagon_overleft_think();};
 	QCPP_STATE(37.0f, G->armagon_overleft14);
-	qc::armagon_overleft_think ();
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:552
-void armagon_overleft14 ()
+void armagon_overleft14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft14);
 	// void()   armagon_overleft14    =[ $lw1fir14.asc, armagon_overleft15  ] {armagon_overleft_think();};
 	QCPP_STATE(38.0f, G->armagon_overleft15);
-	qc::armagon_overleft_think ();
+	qc::armagon_overleft_think (self);
 }
 
 // hip_mon_arma.qc:553
-void armagon_overleft15 ()
+void armagon_overleft15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft15);
 	// void()   armagon_overleft15    =[ $lw1fir15.asc, armagon_run1  ] {armagon_overleft_think();SUB_AttackFinished (1.0);};
 	QCPP_STATE(39.0f, G->armagon_run1);
-	qc::armagon_overleft_think ();
-	qc::SUB_AttackFinished (1.0f);
+	qc::armagon_overleft_think (self);
+	qc::SUB_AttackFinished (self, 1.0f);
 }
 
 // hip_mon_arma.qc:555
-void armagon_overright1 ()
+void armagon_overright1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright1);
-	const Ent self = game::self ();
 	// void()   armagon_overright1    =[ $lw2fir1.asc, armagon_overright2  ] {self.count=0;armagon_overright_think();};
 	QCPP_STATE(40.0f, G->armagon_overright2);
 	self.set (&qfields::count, 0.0f);
-	qc::armagon_overright_think();
+	qc::armagon_overright_think(self);
 }
 
 // hip_mon_arma.qc:556
-void armagon_overright2 ()
+void armagon_overright2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright2);
 	// void()   armagon_overright2    =[ $lw2fir2.asc, armagon_overright3  ] {armagon_overright_think();};
 	QCPP_STATE(41.0f, G->armagon_overright3);
-	qc::armagon_overright_think ();
+	qc::armagon_overright_think (self);
 }
 
 // hip_mon_arma.qc:557
-void armagon_overright3 ()
+void armagon_overright3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright3);
 	// void()   armagon_overright3    =[ $lw2fir3.asc, armagon_overright4  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);armagon_overright_think()
 	QCPP_STATE(42.0f, G->armagon_overright4);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_overright_think ();
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_overright_think (self);
 }
 
 // hip_mon_arma.qc:558
-void armagon_overright4 ()
+void armagon_overright4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright4);
 	// void()   armagon_overright4    =[ $lw2fir4.asc, armagon_overright5  ] {armagon_overright_think();};
 	QCPP_STATE(43.0f, G->armagon_overright5);
-	qc::armagon_overright_think ();
+	qc::armagon_overright_think (self);
 }
 
 // hip_mon_arma.qc:559
-void armagon_overright5 ()
+void armagon_overright5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright5);
-	const Ent self = game::self ();
 	// void()   armagon_overright5    =[ $lw2fir5.asc, armagon_overright6  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);self.count=1;armagon_overright_th
 	QCPP_STATE(44.0f, G->armagon_overright6);
-	qc::sound(G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound(self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 	self.set (&qfields::count, 1.0f);
-	qc::armagon_overright_think();
+	qc::armagon_overright_think(self);
 }
 
 // hip_mon_arma.qc:560
-void armagon_overright6 ()
+void armagon_overright6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright6);
-	const Ent self = game::self ();
 	// void()   armagon_overright6    =[ $lw2fir6.asc, armagon_overright7  ] {self.count=2;armagon_overright_think();};
 	QCPP_STATE(45.0f, G->armagon_overright7);
 	self.set (&qfields::count, 2.0f);
-	qc::armagon_overright_think();
+	qc::armagon_overright_think(self);
 }
 
 // hip_mon_arma.qc:561
-void armagon_overright7 ()
+void armagon_overright7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright7);
 	// void()   armagon_overright7    =[ $lw2fir7.asc, armagon_overright8  ] {armagon_overright_think();};
 	QCPP_STATE(46.0f, G->armagon_overright8);
-	qc::armagon_overright_think ();
+	qc::armagon_overright_think (self);
 }
 
 // hip_mon_arma.qc:562
-void armagon_overright8 ()
+void armagon_overright8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright8);
 	// void()   armagon_overright8    =[ $lw2fir8.asc, armagon_overright9  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);armagon_overright_think()
 	QCPP_STATE(47.0f, G->armagon_overright9);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_overright_think ();
+	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_overright_think (self);
 }
 
 // hip_mon_arma.qc:563
-void armagon_overright9 ()
+void armagon_overright9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright9);
 	// void()   armagon_overright9    =[ $lw2fir9.asc, armagon_overright10  ] {armagon_overright_think();};
 	QCPP_STATE(48.0f, G->armagon_overright10);
-	qc::armagon_overright_think ();
+	qc::armagon_overright_think (self);
 }
 
 // hip_mon_arma.qc:564
-void armagon_overright10 ()
+void armagon_overright10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright10);
 	// void()   armagon_overright10    =[ $lw2fir10.asc, armagon_overright11  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_overright_think();};
 	QCPP_STATE(49.0f, G->armagon_overright11);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_overright_think ();
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_overright_think (self);
 }
 
 // hip_mon_arma.qc:565
-void armagon_overright11 ()
+void armagon_overright11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright11);
 	// void()   armagon_overright11    =[ $lw2fir11.asc, armagon_overright12  ] {armagon_overright_think();};
 	QCPP_STATE(50.0f, G->armagon_overright12);
-	qc::armagon_overright_think ();
+	qc::armagon_overright_think (self);
 }
 
 // hip_mon_arma.qc:566
-void armagon_overright12 ()
+void armagon_overright12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright12);
 	// void()   armagon_overright12    =[ $lw2fir12.asc, armagon_run1  ] {armagon_overright_think();SUB_AttackFinished (1.0);};
 	QCPP_STATE(51.0f, G->armagon_run1);
-	qc::armagon_overright_think ();
-	qc::SUB_AttackFinished (1.0f);
+	qc::armagon_overright_think (self);
+	qc::SUB_AttackFinished (self, 1.0f);
 }
 
 // hip_mon_arma.qc:568
@@ -2023,443 +1969,440 @@ void armagon_plant1 ()
 	// void()   armagon_plant1  =[ $lstand1.asc, armagon_plant1  ] {armagon_stand_attack();armagon_think();};
 	QCPP_STATE(64.0f, G->armagon_plant1);
 	qc::armagon_stand_attack ();
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 }
 
 // hip_mon_arma.qc:570
-void armagon_stop1 ()
+void armagon_stop1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stop1);
 	// void()   armagon_stop1  =[ $tranl1.asc, armagon_stop2  ] {armagon_think();};
 	QCPP_STATE(84.0f, G->armagon_stop2);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:571
-void armagon_stop2 ()
+void armagon_stop2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stop2);
 	// void()   armagon_stop2  =[ $tranl2.asc, armagon_plant1  ] {sound(self, 6, "armagon/footfall.wav",1,ATTN_ARMAGON);armagon_think();};
 	QCPP_STATE(85.0f, G->armagon_plant1);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_think ();
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:575
-void armagon_satk1 ()
+void armagon_satk1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk1);
 	// void()   armagon_satk1    =[ $lsfire1.asc, armagon_satk2  ] {armagon_think();};
 	QCPP_STATE(52.0f, G->armagon_satk2);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:576
-void armagon_satk2 ()
+void armagon_satk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk2);
 	// void()   armagon_satk2    =[ $lsfire2.asc, armagon_satk3  ] {armagon_think();};
 	QCPP_STATE(53.0f, G->armagon_satk3);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:577
-void armagon_satk3 ()
+void armagon_satk3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk3);
 	// void()   armagon_satk3    =[ $lsfire3.asc, armagon_satk4  ] {armagon_think();};
 	QCPP_STATE(54.0f, G->armagon_satk4);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:578
-void armagon_satk4 ()
+void armagon_satk4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk4);
 	// void()   armagon_satk4    =[ $lsfire4.asc, armagon_satk5  ] {armagon_think();};
 	QCPP_STATE(55.0f, G->armagon_satk5);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:579
-void armagon_satk5 ()
+void armagon_satk5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk5);
 	// void()   armagon_satk5    =[ $lsfire5.asc, armagon_satk6  ] {armagon_think();};
 	QCPP_STATE(56.0f, G->armagon_satk6);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:580
-void armagon_satk6 ()
+void armagon_satk6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk6);
 	// void()   armagon_satk6    =[ $lsfire6.asc, armagon_satk7  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_think();};
 	QCPP_STATE(57.0f, G->armagon_satk7);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_think ();
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:581
-void armagon_satk7 ()
+void armagon_satk7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk7);
 	// void()   armagon_satk7    =[ $lsfire7.asc, armagon_satk8  ] {armagon_think();};
 	QCPP_STATE(58.0f, G->armagon_satk8);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:582
-void armagon_satk8 ()
+void armagon_satk8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk8);
 	// void()   armagon_satk8    =[ $lsfire8.asc, armagon_satk9  ] {armagon_think();};
 	QCPP_STATE(59.0f, G->armagon_satk9);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:583
-void armagon_satk9 ()
+void armagon_satk9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk9);
 	// void()   armagon_satk9    =[ $lsfire9.asc, armagon_satk10 ] {armagon_think();armagon_launch_missile(40,0);armagon_launch_missile(-40,0);};
 	QCPP_STATE(60.0f, G->armagon_satk10);
-	qc::armagon_think ();
-	qc::armagon_launch_missile (40.0f, 0.0f);
-	qc::armagon_launch_missile (-40.0f, 0.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_missile (self, 40.0f, 0.0f);
+	qc::armagon_launch_missile (self, -40.0f, 0.0f);
 }
 
 // hip_mon_arma.qc:584
-void armagon_satk10 ()
+void armagon_satk10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk10);
 	// void()   armagon_satk10   =[ $lsfire10.asc, armagon_satk11 ] {armagon_think();};
 	QCPP_STATE(61.0f, G->armagon_satk11);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:585
-void armagon_satk11 ()
+void armagon_satk11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk11);
 	// void()   armagon_satk11   =[ $lsfire9.asc, armagon_satk12 ] {armagon_think();armagon_launch_missile(40,0);armagon_launch_missile(-40,0);};
 	QCPP_STATE(60.0f, G->armagon_satk12);
-	qc::armagon_think ();
-	qc::armagon_launch_missile (40.0f, 0.0f);
-	qc::armagon_launch_missile (-40.0f, 0.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_missile (self, 40.0f, 0.0f);
+	qc::armagon_launch_missile (self, -40.0f, 0.0f);
 }
 
 // hip_mon_arma.qc:586
-void armagon_satk12 ()
+void armagon_satk12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk12);
 	// void()   armagon_satk12   =[ $lsfire10.asc, armagon_satk13 ] {armagon_think();};
 	QCPP_STATE(61.0f, G->armagon_satk13);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:587
-void armagon_satk13 ()
+void armagon_satk13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk13);
 	// void()   armagon_satk13   =[ $lsfire9.asc, armagon_satk14 ] {armagon_think();armagon_launch_missile(40,0);armagon_launch_missile(-40,0);};
 	QCPP_STATE(60.0f, G->armagon_satk14);
-	qc::armagon_think ();
-	qc::armagon_launch_missile (40.0f, 0.0f);
-	qc::armagon_launch_missile (-40.0f, 0.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_missile (self, 40.0f, 0.0f);
+	qc::armagon_launch_missile (self, -40.0f, 0.0f);
 }
 
 // hip_mon_arma.qc:588
-void armagon_satk14 ()
+void armagon_satk14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk14);
 	// void()   armagon_satk14   =[ $lsfire10.asc, armagon_satk15 ] {armagon_think();};
 	QCPP_STATE(61.0f, G->armagon_satk15);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:589
-void armagon_satk15 ()
+void armagon_satk15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk15);
 	// void()   armagon_satk15   =[ $lsfire11.asc, armagon_satk16 ] {armagon_think();};
 	QCPP_STATE(62.0f, G->armagon_satk16);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:590
-void armagon_satk16 ()
+void armagon_satk16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_satk16);
 	// void()   armagon_satk16   =[ $lsfire12.asc, armagon_plant1   ] {armagon_think();SUB_AttackFinished (0.3);};
 	QCPP_STATE(63.0f, G->armagon_plant1);
-	qc::armagon_think ();
-	qc::SUB_AttackFinished (0.300000012f);
+	qc::armagon_think (self);
+	qc::SUB_AttackFinished (self, 0.300000012f);
 }
 
 // hip_mon_arma.qc:592
-void armagon_slaser1 ()
+void armagon_slaser1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser1);
 	// void()   armagon_slaser1    =[ $lsfire1.asc, armagon_slaser2  ] {armagon_think();};
 	QCPP_STATE(52.0f, G->armagon_slaser2);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:593
-void armagon_slaser2 ()
+void armagon_slaser2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser2);
 	// void()   armagon_slaser2    =[ $lsfire2.asc, armagon_slaser3  ] {armagon_think();};
 	QCPP_STATE(53.0f, G->armagon_slaser3);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:594
-void armagon_slaser3 ()
+void armagon_slaser3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser3);
 	// void()   armagon_slaser3    =[ $lsfire3.asc, armagon_slaser4  ] {armagon_think();};
 	QCPP_STATE(54.0f, G->armagon_slaser4);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:595
-void armagon_slaser4 ()
+void armagon_slaser4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser4);
 	// void()   armagon_slaser4    =[ $lsfire4.asc, armagon_slaser5  ] {armagon_think();};
 	QCPP_STATE(55.0f, G->armagon_slaser5);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:596
-void armagon_slaser5 ()
+void armagon_slaser5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser5);
 	// void()   armagon_slaser5    =[ $lsfire5.asc, armagon_slaser6  ] {armagon_think();};
 	QCPP_STATE(56.0f, G->armagon_slaser6);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:597
-void armagon_slaser6 ()
+void armagon_slaser6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser6);
 	// void()   armagon_slaser6    =[ $lsfire6.asc, armagon_slaser7  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_think();};
 	QCPP_STATE(57.0f, G->armagon_slaser7);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
-	qc::armagon_think ();
+	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:598
-void armagon_slaser7 ()
+void armagon_slaser7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser7);
 	// void()   armagon_slaser7    =[ $lsfire7.asc, armagon_slaser8  ] {armagon_think();};
 	QCPP_STATE(58.0f, G->armagon_slaser8);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:599
-void armagon_slaser8 ()
+void armagon_slaser8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser8);
 	// void()   armagon_slaser8    =[ $lsfire8.asc, armagon_slaser9  ] {armagon_think();};
 	QCPP_STATE(59.0f, G->armagon_slaser9);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:600
-void armagon_slaser9 ()
+void armagon_slaser9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser9);
 	// void()   armagon_slaser9    =[ $lsfire9.asc, armagon_slaser10 ] {armagon_think();armagon_launch_laser(40);armagon_launch_laser(-40);};
 	QCPP_STATE(60.0f, G->armagon_slaser10);
-	qc::armagon_think ();
-	qc::armagon_launch_laser (40.0f);
-	qc::armagon_launch_laser (-40.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_laser (self, 40.0f);
+	qc::armagon_launch_laser (self, -40.0f);
 }
 
 // hip_mon_arma.qc:601
-void armagon_slaser10 ()
+void armagon_slaser10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser10);
 	// void()   armagon_slaser10   =[ $lsfire10.asc, armagon_slaser11 ] {armagon_think();};
 	QCPP_STATE(61.0f, G->armagon_slaser11);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:602
-void armagon_slaser11 ()
+void armagon_slaser11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser11);
 	// void()   armagon_slaser11    =[ $lsfire9.asc, armagon_slaser12 ] {armagon_think();armagon_launch_laser(40);armagon_launch_laser(-40);};
 	QCPP_STATE(60.0f, G->armagon_slaser12);
-	qc::armagon_think ();
-	qc::armagon_launch_laser (40.0f);
-	qc::armagon_launch_laser (-40.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_laser (self, 40.0f);
+	qc::armagon_launch_laser (self, -40.0f);
 }
 
 // hip_mon_arma.qc:603
-void armagon_slaser12 ()
+void armagon_slaser12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser12);
 	// void()   armagon_slaser12   =[ $lsfire10.asc, armagon_slaser13 ] {armagon_think();};
 	QCPP_STATE(61.0f, G->armagon_slaser13);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:604
-void armagon_slaser13 ()
+void armagon_slaser13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser13);
 	// void()   armagon_slaser13    =[ $lsfire9.asc, armagon_slaser14 ] {armagon_think();armagon_launch_laser(40);armagon_launch_laser(-40);};
 	QCPP_STATE(60.0f, G->armagon_slaser14);
-	qc::armagon_think ();
-	qc::armagon_launch_laser (40.0f);
-	qc::armagon_launch_laser (-40.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_laser (self, 40.0f);
+	qc::armagon_launch_laser (self, -40.0f);
 }
 
 // hip_mon_arma.qc:605
-void armagon_slaser14 ()
+void armagon_slaser14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser14);
 	// void()   armagon_slaser14   =[ $lsfire10.asc, armagon_slaser15 ] {armagon_think();};
 	QCPP_STATE(61.0f, G->armagon_slaser15);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:606
-void armagon_slaser15 ()
+void armagon_slaser15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser15);
 	// void()   armagon_slaser15    =[ $lsfire9.asc, armagon_slaser16 ] {armagon_think();armagon_launch_laser(40);armagon_launch_laser(-40);};
 	QCPP_STATE(60.0f, G->armagon_slaser16);
-	qc::armagon_think ();
-	qc::armagon_launch_laser (40.0f);
-	qc::armagon_launch_laser (-40.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_laser (self, 40.0f);
+	qc::armagon_launch_laser (self, -40.0f);
 }
 
 // hip_mon_arma.qc:607
-void armagon_slaser16 ()
+void armagon_slaser16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser16);
 	// void()   armagon_slaser16   =[ $lsfire10.asc, armagon_slaser17 ] {armagon_think();};
 	QCPP_STATE(61.0f, G->armagon_slaser17);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:608
-void armagon_slaser17 ()
+void armagon_slaser17 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser17);
 	// void()   armagon_slaser17    =[ $lsfire9.asc, armagon_slaser18 ] {armagon_think();armagon_launch_laser(40);armagon_launch_laser(-40);};
 	QCPP_STATE(60.0f, G->armagon_slaser18);
-	qc::armagon_think ();
-	qc::armagon_launch_laser (40.0f);
-	qc::armagon_launch_laser (-40.0f);
+	qc::armagon_think (self);
+	qc::armagon_launch_laser (self, 40.0f);
+	qc::armagon_launch_laser (self, -40.0f);
 }
 
 // hip_mon_arma.qc:609
-void armagon_slaser18 ()
+void armagon_slaser18 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser18);
 	// void()   armagon_slaser18   =[ $lsfire10.asc, armagon_slaser19 ] {armagon_think();};
 	QCPP_STATE(61.0f, G->armagon_slaser19);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:610
-void armagon_slaser19 ()
+void armagon_slaser19 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser19);
 	// void()   armagon_slaser19   =[ $lsfire11.asc, armagon_slaser20 ] {armagon_think();};
 	QCPP_STATE(62.0f, G->armagon_slaser20);
-	qc::armagon_think ();
+	qc::armagon_think (self);
 }
 
 // hip_mon_arma.qc:611
-void armagon_slaser20 ()
+void armagon_slaser20 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_slaser20);
 	// void()   armagon_slaser20   =[ $lsfire12.asc, armagon_plant1   ] {armagon_think();SUB_AttackFinished (0.3);};
 	QCPP_STATE(63.0f, G->armagon_plant1);
-	qc::armagon_think ();
-	qc::SUB_AttackFinished (0.300000012f);
+	qc::armagon_think (self);
+	qc::SUB_AttackFinished (self, 0.300000012f);
 }
 
 // hip_mon_arma.qc:615
-void armagon_die1 ()
+void armagon_die1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die1);
-	const Ent self = game::self ();
 	// void()   armagon_die1    =[ $tranl1.asc, armagon_die2    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(84.0f, G->armagon_die2);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:616
-void armagon_die2 ()
+void armagon_die2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die2);
-	const Ent self = game::self ();
 	// void()   armagon_die2    =[ $tranl2.asc, armagon_die3    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(85.0f, G->armagon_die3);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:617
-void armagon_die3 ()
+void armagon_die3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die3);
-	const Ent self = game::self ();
 	// void()   armagon_die3    =[ $ldie1.asc, armagon_die4    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(86.0f, G->armagon_die4);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
@@ -2472,7 +2415,7 @@ void armagon_die4 ()
 	// void()   armagon_die4    =[ $ldie2.asc, armagon_die5    ]
 	QCPP_STATE(87.0f, G->armagon_die5);
 	// armagon_think();
-	qc::armagon_think();
+	qc::armagon_think(self);
 	// multi_explosion(self.origin + '0 0 48', 48, 10, 6, 0.3, 0.3);
 	qc::multi_explosion(self->origin + glm::vec3(0.0f, 0.0f, 48.0f), 48.0f, 10.0f, 6.0f, 0.300000012f, 0.300000012f);
 	// sound(self, CHAN_AUTO, "armagon/death.wav", 1, ATTN_NONE);
@@ -2483,113 +2426,104 @@ void armagon_die4 ()
 }
 
 // hip_mon_arma.qc:625
-void armagon_die5 ()
+void armagon_die5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die5);
-	const Ent self = game::self ();
 	// void()   armagon_die5    =[ $ldie3.asc, armagon_die6    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(88.0f, G->armagon_die6);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:626
-void armagon_die6 ()
+void armagon_die6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die6);
-	const Ent self = game::self ();
 	// void()   armagon_die6    =[ $ldie4.asc, armagon_die7    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(89.0f, G->armagon_die7);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:627
-void armagon_die7 ()
+void armagon_die7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die7);
-	const Ent self = game::self ();
 	// void()   armagon_die7    =[ $ldie5.asc, armagon_die8    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(90.0f, G->armagon_die8);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:628
-void armagon_die8 ()
+void armagon_die8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die8);
-	const Ent self = game::self ();
 	// void()   armagon_die8    =[ $ldie6.asc, armagon_die9    ]
 	QCPP_STATE(91.0f, G->armagon_die9);
 	// armagon_think();
-	qc::armagon_think();
+	qc::armagon_think(self);
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// };
 }
 
 // hip_mon_arma.qc:633
-void armagon_die9 ()
+void armagon_die9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die9);
-	const Ent self = game::self ();
 	// void()   armagon_die9    =[ $ldie7.asc, armagon_die10    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(92.0f, G->armagon_die10);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:634
-void armagon_die10 ()
+void armagon_die10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die10);
-	const Ent self = game::self ();
 	// void()   armagon_die10    =[ $ldie8.asc, armagon_die11    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(93.0f, G->armagon_die11);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:635
-void armagon_die11 ()
+void armagon_die11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die11);
-	const Ent self = game::self ();
 	// void()   armagon_die11    =[ $ldie9.asc, armagon_die12    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(94.0f, G->armagon_die12);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:636
-void armagon_die12 ()
+void armagon_die12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die12);
-	const Ent self = game::self ();
 	// void()   armagon_die12    =[ $ldie10.asc, armagon_die13    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(95.0f, G->armagon_die13);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
 // hip_mon_arma.qc:637
-void armagon_die13 ()
+void armagon_die13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_die13);
-	const Ent self = game::self ();
 	// void()   armagon_die13    =[ $ldie11.asc, armagon_die14    ] {armagon_think();self.nextthink = time + 0.2;};
 	QCPP_STATE(96.0f, G->armagon_die14);
-	qc::armagon_think();
+	qc::armagon_think(self);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
 
@@ -2603,7 +2537,7 @@ void armagon_die14 ()
 	// void()   armagon_die14    =[ $ldie12.asc, armagon_die14    ]
 	QCPP_STATE(97.0f, G->armagon_die14);
 	// armagon_think();
-	qc::armagon_think();
+	qc::armagon_think(self);
 	// multi_explosion(self.origin + '0 0 80', 20, 10, 3, 0.1, 0.5);
 	qc::multi_explosion(self->origin + glm::vec3(0.0f, 0.0f, 80.0f), 20.0f, 10.0f, 3.0f, 0.100000001f, 0.5f);
 	// self.nextthink = -1;
@@ -2642,37 +2576,36 @@ void armagon_die14 ()
 }
 
 // hip_mon_arma.qc:667
-void armagon_body_explode2 ()
+void armagon_body_explode2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_body_explode2);
-	const Ent self = game::self ();
 	// sound(self , CHAN_AUTO, "misc/longexpl.wav", 1, ATTN_ARMAGON);
-	qc::sound(G->self, G->cVR_OffHand, QSTRS(61175, "misc/longexpl.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound(self, G->cVR_OffHand, QSTRS(61175, "misc/longexpl.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
 	// self.think = armagon_body_explode2;
 	self.set (&qfields::think, G->armagon_body_explode2);
 	// ThrowGib("progs/gib1.mdl", -200);
-	qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -200.0f);
+	qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -200.0f);
 	// ThrowGib("progs/gib2.mdl", -200);
-	qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), -200.0f);
+	qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -200.0f);
 	// ThrowGib("progs/gib3.mdl", -200);
-	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), -200.0f);
+	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -200.0f);
 	// ThrowGib("progs/gib1.mdl", -200);
-	qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -200.0f);
+	qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -200.0f);
 	// ThrowGib("progs/gib2.mdl", -200);
-	qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), -200.0f);
+	qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -200.0f);
 	// ThrowGib("progs/gib3.mdl", -200);
-	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), -200.0f);
+	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -200.0f);
 	// ThrowGib("progs/gib1.mdl", -200);
-	qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -200.0f);
+	qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -200.0f);
 	// ThrowGib("progs/gib2.mdl", -200);
-	qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), -200.0f);
+	qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -200.0f);
 	// ThrowGib("progs/gib3.mdl", -200);
-	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), -200.0f);
+	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -200.0f);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, "progs/s_explod.spr");
-	bi::setmodel (G->self, QSTRS(57005, "progs/s_explod.spr"));
+	bi::setmodel (self, QSTRS(57005, "progs/s_explod.spr"));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.nextthink = time + 0.1;
@@ -2683,11 +2616,10 @@ void armagon_body_explode2 ()
 }
 
 // hip_mon_arma.qc:687
-void armagon_body_explode1 ()
+void armagon_body_explode1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_body_explode1);
-	const Ent self = game::self ();
 	// self.think = armagon_body_explode1;
 	self.set (&qfields::think, G->armagon_body_explode1);
 	// self.nextthink = time + 0.1;
@@ -2705,11 +2637,11 @@ void armagon_body_explode1 ()
 		if (self->cnt > self->count)
 		{
 			// ThrowGib("progs/gib1.mdl", -100);
-			qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -100.0f);
+			qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -100.0f);
 			// ThrowGib("progs/gib2.mdl", -100);
-			qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), -100.0f);
+			qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -100.0f);
 			// ThrowGib("progs/gib3.mdl", -100);
-			qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), -100.0f);
+			qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -100.0f);
 			// self.count = self.cnt + 1;
 			self.set (&qfields::count, self->cnt + 1.0f);
 		}
@@ -2726,11 +2658,10 @@ void armagon_body_explode1 ()
 }
 
 // hip_mon_arma.qc:714
-void armagon_pain (Ent, float damage)
+void armagon_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_pain);
-	const Ent self = game::self ();
 	// if(self.health <= 0)
 	if (self->health <= 0.0f)
 	{
@@ -2752,12 +2683,12 @@ void armagon_pain (Ent, float damage)
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "armagon/pain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62162, "armagon/pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62162, "armagon/pain.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
 // hip_mon_arma.qc:730
-void armagon_missile_attack ()
+void armagon_missile_attack (Ent self)
 {
 	const FnFrame frame (fnum::armagon_missile_attack);
 	bool t0;
@@ -2766,12 +2697,12 @@ void armagon_missile_attack ()
 	if (t0)
 	{
 		// armagon_watk1();
-		qc::armagon_watk1();
+		qc::armagon_watk1(self);
 		// };
 		return;
 	}
 	// armagon_wlaseratk1();
-	qc::armagon_wlaseratk1();
+	qc::armagon_wlaseratk1(self);
 	// };
 }
 
@@ -2785,12 +2716,12 @@ void armagon_repulse_attack ()
 	int head;
 	glm::vec3 dir;
 	// armagon_think();
-	qc::armagon_think();
+	qc::armagon_think(game::self ());
 	// if(self.state == 0)
 	if (E(G->self)->state == 0.0f)
 	{
 		// SUB_AttackFinished (0.5);
-		qc::SUB_AttackFinished(0.5f);
+		qc::SUB_AttackFinished(game::self (), 0.5f);
 		// sound(self, CHAN_BODY, "armagon/repel.wav", 1, ATTN_NORM);
 		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(62163, "armagon/repel.wav"), 1.0f, G->TRUE_);
 		// self.state = 1;
@@ -2817,7 +2748,7 @@ void armagon_repulse_attack ()
 			if (t0 && t1)
 			{
 				// if(visible(head) && (head.health > 0))
-				t0 = qc::visible(Ent (head));
+				t0 = qc::visible(game::self (), Ent (head));
 				t1 = t0 != 0.0f;
 				if (QI(t1))
 				{
@@ -2842,7 +2773,7 @@ void armagon_repulse_attack ()
 		// self.state = 0;
 		game::self ().set (&qfields::state, 0.0f);
 		// SUB_AttackFinished (0.1);
-		qc::SUB_AttackFinished(0.100000001f);
+		qc::SUB_AttackFinished(game::self (), 0.100000001f);
 	}
 	// };
 }
@@ -2859,7 +2790,7 @@ void armagon_stand_attack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(self.enemy) + self.enemy.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 	spot2 = QV(OFS_RETURN) + E(E(G->self)->enemy)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
@@ -2875,7 +2806,7 @@ void armagon_stand_attack ()
 	t0 = QI(G->trace_ent != E(G->self)->enemy);
 	if (t0)
 	{
-		t1 = !qc::VR_Lean_Clear(Ent (QI(E(G->self)->enemy.bits ())));
+		t1 = !qc::VR_Lean_Clear(game::self (), Ent (QI(E(G->self)->enemy.bits ())));
 	}
 	if (QF(t0) && t1)
 	{
@@ -2932,13 +2863,13 @@ void armagon_stand_attack ()
 	if (t0)
 	{
 		// armagon_satk1();
-		qc::armagon_satk1();
+		qc::armagon_satk1(game::self ());
 		// else
 		// armagon_slaser1();
 	}
 	else
 	{
-		qc::armagon_slaser1();
+		qc::armagon_slaser1(game::self ());
 		// if(self.cnt == 1)
 	}
 	if (E(G->self)->cnt == 1.0f)
@@ -2967,7 +2898,7 @@ float ArmagonCheckAttack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (targ)));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (targ)));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
@@ -2988,7 +2919,7 @@ float ArmagonCheckAttack ()
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
-		t1 = !qc::VR_Lean_Clear(Ent (targ));
+		t1 = !qc::VR_Lean_Clear(game::self (), Ent (targ));
 	}
 	if (QF(t0) && t1)
 	{
@@ -3054,11 +2985,10 @@ float ArmagonCheckAttack ()
 /*QUAKED monster_armagon (1 0 0) (-32 -32 -24) (32 32 64) Ambush
 */
 // hip_mon_arma.qc:878
-void monster_armagon ()
+void monster_armagon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_armagon);
-	const Ent self = game::self ();
 	float sk, t0;
 	int body;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/armabody.mdl", "progs/armalegs.mdl", "sound/armagon/sight.wav", "sound/armagon/death.wav") &&
@@ -3080,7 +3010,7 @@ void monster_armagon ()
 		// VR_Has("sound/armagon/idle4.wav"), "Hipnotic")) { return; }
 		F(OFS_RETURN) = qc::VR_Has(QSTRS(62176, "sound/armagon/idle4.wav"));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -3089,7 +3019,7 @@ void monster_armagon ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -3140,17 +3070,17 @@ void monster_armagon ()
 	// self.trigger_field = body;
 	self.set (&qfields::trigger_field, Ent (body));
 	// body.trigger_field = self;
-	Ent (body).set (&qfields::trigger_field, G->self);
+	Ent (body).set (&qfields::trigger_field, self);
 	// self.vr_hit_extra = body; // QVR: precise hits meet its torso (drawn by the body, not solid) as its (vr_hitmodel.cpp)
 	self.set (&qfields::vr_hit_extra, Ent (body));
 	// setmodel(body, "progs/armabody.mdl");
 	bi::setmodel (Ent (body), QSTRS(62164, "progs/armabody.mdl"));
 	// setmodel(self, "progs/armalegs.mdl");
-	bi::setmodel (G->self, QSTRS(62165, "progs/armalegs.mdl"));
+	bi::setmodel (self, QSTRS(62165, "progs/armalegs.mdl"));
 	// setsize(self, '-48 -48 -24', '48 48 84');
-	bi::setsize (G->self, glm::vec3(-48.0f, -48.0f, -24.0f), glm::vec3(48.0f, 48.0f, 84.0f));
+	bi::setsize (self, glm::vec3(-48.0f, -48.0f, -24.0f), glm::vec3(48.0f, 48.0f, 84.0f));
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setorigin(body, body.origin);
 	bi::setorigin (Ent (body), E(body)->origin);
 	// if(sk==0)
@@ -3204,7 +3134,7 @@ void monster_armagon ()
 	// self.th_pain = armagon_pain;
 	self.set (&qfields::th_pain, G->armagon_pain);
 	// walkmonster_start();
-	qc::walkmonster_start();
+	qc::walkmonster_start(self);
 	// };
 }
 } // namespace qc
@@ -3215,43 +3145,43 @@ namespace qct
 void armagon_launch_missile ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_launch_missile (F(OFS_PARM0), F(OFS_PARM1));
+	qc::armagon_launch_missile (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void armagon_launch_laser ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_launch_laser (F(OFS_PARM0));
+	qc::armagon_launch_laser (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void armagon_turn ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_turn (F(OFS_PARM0), F(OFS_PARM1));
+	qc::armagon_turn (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void armagon_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_think ();
+	qc::armagon_think (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walkthink ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walkthink ();
+	qc::armagon_walkthink (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft_think ();
+	qc::armagon_overleft_think (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright_think ();
+	qc::armagon_overright_think (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand1 ()
@@ -3263,49 +3193,49 @@ void armagon_stand1 ()
 void armagon_stand2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand2 ();
+	qc::armagon_stand2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand3 ();
+	qc::armagon_stand3 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand4 ();
+	qc::armagon_stand4 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand5 ();
+	qc::armagon_stand5 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand6 ();
+	qc::armagon_stand6 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand7 ();
+	qc::armagon_stand7 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand8 ();
+	qc::armagon_stand8 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand9 ();
+	qc::armagon_stand9 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand10 ()
@@ -3317,55 +3247,55 @@ void armagon_stand10 ()
 void armagon_stand11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand11 ();
+	qc::armagon_stand11 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand12 ();
+	qc::armagon_stand12 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand13 ();
+	qc::armagon_stand13 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand14 ();
+	qc::armagon_stand14 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand15 ();
+	qc::armagon_stand15 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand16 ();
+	qc::armagon_stand16 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand17 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand17 ();
+	qc::armagon_stand17 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand18 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand18 ();
+	qc::armagon_stand18 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand19 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stand19 ();
+	qc::armagon_stand19 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stand20 ()
@@ -3377,73 +3307,73 @@ void armagon_stand20 ()
 void armagon_walk1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk1 ();
+	qc::armagon_walk1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk2 ();
+	qc::armagon_walk2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk3 ();
+	qc::armagon_walk3 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk4 ();
+	qc::armagon_walk4 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk5 ();
+	qc::armagon_walk5 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk6 ();
+	qc::armagon_walk6 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk7 ();
+	qc::armagon_walk7 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk8 ();
+	qc::armagon_walk8 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk9 ();
+	qc::armagon_walk9 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk10 ();
+	qc::armagon_walk10 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk11 ();
+	qc::armagon_walk11 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_walk12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_walk12 ();
+	qc::armagon_walk12 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_run1 ()
@@ -3521,307 +3451,307 @@ void armagon_run12 ()
 void armagon_watk1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk1 ();
+	qc::armagon_watk1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk2 ();
+	qc::armagon_watk2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk3 ();
+	qc::armagon_watk3 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk4 ();
+	qc::armagon_watk4 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk5 ();
+	qc::armagon_watk5 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk6 ();
+	qc::armagon_watk6 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk7 ();
+	qc::armagon_watk7 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk8 ();
+	qc::armagon_watk8 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk9 ();
+	qc::armagon_watk9 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk10 ();
+	qc::armagon_watk10 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk11 ();
+	qc::armagon_watk11 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_watk13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_watk13 ();
+	qc::armagon_watk13 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk1 ();
+	qc::armagon_wlaseratk1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk2 ();
+	qc::armagon_wlaseratk2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk3 ();
+	qc::armagon_wlaseratk3 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk4 ();
+	qc::armagon_wlaseratk4 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk5 ();
+	qc::armagon_wlaseratk5 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk6 ();
+	qc::armagon_wlaseratk6 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk7 ();
+	qc::armagon_wlaseratk7 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk8 ();
+	qc::armagon_wlaseratk8 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk9 ();
+	qc::armagon_wlaseratk9 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk10 ();
+	qc::armagon_wlaseratk10 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk11 ();
+	qc::armagon_wlaseratk11 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_wlaseratk13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_wlaseratk13 ();
+	qc::armagon_wlaseratk13 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft1 ();
+	qc::armagon_overleft1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft2 ();
+	qc::armagon_overleft2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft3 ();
+	qc::armagon_overleft3 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft4 ();
+	qc::armagon_overleft4 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft5 ();
+	qc::armagon_overleft5 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft6 ();
+	qc::armagon_overleft6 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft7 ();
+	qc::armagon_overleft7 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft8 ();
+	qc::armagon_overleft8 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft9 ();
+	qc::armagon_overleft9 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft10 ();
+	qc::armagon_overleft10 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft11 ();
+	qc::armagon_overleft11 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft12 ();
+	qc::armagon_overleft12 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft13 ();
+	qc::armagon_overleft13 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft14 ();
+	qc::armagon_overleft14 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overleft15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overleft15 ();
+	qc::armagon_overleft15 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright1 ();
+	qc::armagon_overright1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright2 ();
+	qc::armagon_overright2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright3 ();
+	qc::armagon_overright3 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright4 ();
+	qc::armagon_overright4 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright5 ();
+	qc::armagon_overright5 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright6 ();
+	qc::armagon_overright6 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright7 ();
+	qc::armagon_overright7 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright8 ();
+	qc::armagon_overright8 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright9 ();
+	qc::armagon_overright9 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright10 ();
+	qc::armagon_overright10 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright11 ();
+	qc::armagon_overright11 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_overright12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_overright12 ();
+	qc::armagon_overright12 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_plant1 ()
@@ -3833,247 +3763,247 @@ void armagon_plant1 ()
 void armagon_stop1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stop1 ();
+	qc::armagon_stop1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_stop2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_stop2 ();
+	qc::armagon_stop2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk1 ();
+	qc::armagon_satk1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk2 ();
+	qc::armagon_satk2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk3 ();
+	qc::armagon_satk3 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk4 ();
+	qc::armagon_satk4 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk5 ();
+	qc::armagon_satk5 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk6 ();
+	qc::armagon_satk6 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk7 ();
+	qc::armagon_satk7 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk8 ();
+	qc::armagon_satk8 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk9 ();
+	qc::armagon_satk9 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk10 ();
+	qc::armagon_satk10 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk11 ();
+	qc::armagon_satk11 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk12 ();
+	qc::armagon_satk12 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk13 ();
+	qc::armagon_satk13 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk14 ();
+	qc::armagon_satk14 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk15 ();
+	qc::armagon_satk15 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_satk16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_satk16 ();
+	qc::armagon_satk16 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser1 ();
+	qc::armagon_slaser1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser2 ();
+	qc::armagon_slaser2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser3 ();
+	qc::armagon_slaser3 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser4 ();
+	qc::armagon_slaser4 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser5 ();
+	qc::armagon_slaser5 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser6 ();
+	qc::armagon_slaser6 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser7 ();
+	qc::armagon_slaser7 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser8 ();
+	qc::armagon_slaser8 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser9 ();
+	qc::armagon_slaser9 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser10 ();
+	qc::armagon_slaser10 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser11 ();
+	qc::armagon_slaser11 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser12 ();
+	qc::armagon_slaser12 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser13 ();
+	qc::armagon_slaser13 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser14 ();
+	qc::armagon_slaser14 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser15 ();
+	qc::armagon_slaser15 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser16 ();
+	qc::armagon_slaser16 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser17 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser17 ();
+	qc::armagon_slaser17 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser18 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser18 ();
+	qc::armagon_slaser18 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser19 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser19 ();
+	qc::armagon_slaser19 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_slaser20 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_slaser20 ();
+	qc::armagon_slaser20 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die1 ();
+	qc::armagon_die1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die2 ();
+	qc::armagon_die2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die3 ();
+	qc::armagon_die3 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die4 ()
@@ -4085,55 +4015,55 @@ void armagon_die4 ()
 void armagon_die5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die5 ();
+	qc::armagon_die5 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die6 ();
+	qc::armagon_die6 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die7 ();
+	qc::armagon_die7 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die8 ();
+	qc::armagon_die8 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die9 ();
+	qc::armagon_die9 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die10 ();
+	qc::armagon_die10 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die11 ();
+	qc::armagon_die11 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die12 ();
+	qc::armagon_die12 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_die13 ();
+	qc::armagon_die13 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_die14 ()
@@ -4145,25 +4075,25 @@ void armagon_die14 ()
 void armagon_body_explode2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_body_explode2 ();
+	qc::armagon_body_explode2 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_body_explode1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_body_explode1 ();
+	qc::armagon_body_explode1 (game::self ());
 	QCPP_DONEG();
 }
 void armagon_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::armagon_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void armagon_missile_attack ()
 {
 	float *const qg = qcvm->globals;
-	qc::armagon_missile_attack ();
+	qc::armagon_missile_attack (game::self ());
 	QCPP_DONEG();
 }
 void armagon_repulse_attack ()
@@ -4186,7 +4116,7 @@ void ArmagonCheckAttack ()
 void monster_armagon ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_armagon ();
+	qc::monster_armagon (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

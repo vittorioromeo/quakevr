@@ -197,9 +197,9 @@ Ent VR_SST_Flare (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 	{
 		const SelfScope selfScope (p);
 		// entity f = VR_Flare_Launch(xFrom, xDir, cvar_hget(cvarh_vr_flaregun_speed), '0 0 0');
-		f = qc::VR_Flare_Launch(xFrom, xDir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
+		f = qc::VR_Flare_Launch(game::self (), xFrom, xDir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 		// VR_ShotLaunched(f, cVR_MainHand);
-		qc::VR_ShotLaunched(Ent (f), G->TRUE_);
+		qc::VR_ShotLaunched(game::self (), Ent (f), G->TRUE_);
 		// setorigin(f, xFrom);
 		bi::setorigin (Ent (f), xFrom);
 		// self = oldSelf;
@@ -221,7 +221,7 @@ Ent VR_SST_Nail (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 		// entity n = launch_spike(xFrom, xDir);
 		n = qc::launch_spike(xFrom, xDir).ofs ();
 		// VR_ShotLaunched(n, cVR_MainHand);
-		qc::VR_ShotLaunched(Ent (n), G->TRUE_);
+		qc::VR_ShotLaunched(game::self (), Ent (n), G->TRUE_);
 		// setorigin(n, xFrom); // (where it starts: VR_ShotPlace moves it back only for something solid along the gun)
 		bi::setorigin (Ent (n), xFrom);
 		// self = oldSelf;
@@ -673,7 +673,7 @@ void VR_SST_FireHand (Ent p, float xHand)
 	// self = p;
 	const SelfScope selfScope (p);
 	// vector fwd = VRGetWeaponFireRotFwd(xHand);
-	fwd = qc::VRGetWeaponFireRotFwd(xHand);
+	fwd = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
 	// vector muzzle = VRGetMuzzlePos(xHand);
 	muzzle = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	// FireBullets(xHand, 6, fwd, '0.04 0.04 0');
@@ -681,7 +681,7 @@ void VR_SST_FireHand (Ent p, float xHand)
 	// entity n = launch_spike(muzzle, fwd);
 	n = qc::launch_spike(muzzle, fwd).ofs ();
 	// VR_ShotLaunched(n, xHand);
-	qc::VR_ShotLaunched(Ent (n), xHand);
+	qc::VR_ShotLaunched(game::self (), Ent (n), xHand);
 	// vr_sst_nail = n;
 	G->vr_sst_nail = Ent (n);
 	// VR_SelfShot_Segment(p, xHand, muzzle, muzzle + fwd * 600);

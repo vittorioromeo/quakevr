@@ -2156,11 +2156,10 @@ float VR_AgArmor_DebrisTime ()
 }
 
 // vr_agarmor.qc:516
-void VR_AgArmor_DebrisFade ()
+void VR_AgArmor_DebrisFade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AgArmor_DebrisFade);
-	const Ent self = game::self ();
 	float a;
 	// if(self.carry_player != world)
 	if (self->carry_player != G->world)
@@ -2187,7 +2186,7 @@ void VR_AgArmor_DebrisFade ()
 	if (a <= 0.0500000007f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -2513,7 +2512,7 @@ void VR_AgArmor_Break (Ent e, float i)
 }
 
 // vr_agarmor.qc:697
-void VR_AgArmor_Shed (Ent e, float dm)
+void VR_AgArmor_Shed (Ent self, Ent e, float dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AgArmor_Shed);
@@ -2561,7 +2560,7 @@ void VR_AgArmor_Shed (Ent e, float dm)
 			// vector out = normalize(at - (e.absmin + e.absmax) * 0.5);
 			out = qbi::normalize(at - ((E(e)->absmin + E(e)->absmax) * 0.5f));
 			// vector vel = VR_Gore_Fling(VelocityForDamage(dm)) * 0.6 + out * (80 + 60 * random()) + '0 0 80';
-			v0 = qc::VR_Gore_Fling(qc::VelocityForDamage(dm)) * 0.600000024f;
+			v0 = qc::VR_Gore_Fling(qc::VelocityForDamage(self, dm)) * 0.600000024f;
 			t0 = 60.0f * qbi::random();
 			vel = (v0 + (out * (80.0f + t0))) + glm::vec3(0.0f, 0.0f, 80.0f);
 			// n = n + (VR_AgArmor_DebrisAt(e, code, at, limbpiece(e, code, 11), vel) != world);
@@ -3665,7 +3664,7 @@ void VR_AgArmor_DebrisTime ()
 void VR_AgArmor_DebrisFade ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AgArmor_DebrisFade ();
+	qc::VR_AgArmor_DebrisFade (game::self ());
 	QCPP_DONEG();
 }
 void VR_AgArmor_DebrisGrabbed ()
@@ -3703,7 +3702,7 @@ void VR_AgArmor_Break ()
 void VR_AgArmor_Shed ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AgArmor_Shed (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_AgArmor_Shed (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_AgArmor_CutPrepare ()

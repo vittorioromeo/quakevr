@@ -405,51 +405,50 @@ void demon1_run6 ()
 }
 
 // orig_mon_demon.qc:71
-void demon1_jump1 ()
+void demon1_jump1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_jump1);
 	// void()    demon1_jump1    =[    $leap1,        demon1_jump2    ] {ai_face();};
 	QCPP_STATE(27.0f, G->demon1_jump2);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_demon.qc:72
-void demon1_jump2 ()
+void demon1_jump2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_jump2);
 	// void()    demon1_jump2    =[    $leap2,        demon1_jump3    ] {ai_face();};
 	QCPP_STATE(28.0f, G->demon1_jump3);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_demon.qc:73
-void demon1_jump3 ()
+void demon1_jump3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_jump3);
 	// void()    demon1_jump3    =[    $leap3,        demon1_jump4    ] {ai_face();};
 	QCPP_STATE(29.0f, G->demon1_jump4);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_demon.qc:74
-void demon1_jump4 ()
+void demon1_jump4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_jump4);
-	const Ent self = game::self ();
 	// void()    demon1_jump4    =[    $leap4,        demon1_jump5    ]
 	QCPP_STATE(30.0f, G->demon1_jump5);
 	// ai_face();
-	qc::ai_face();
+	qc::ai_face(self);
 	// self.touch = Demon_JumpTouch;
 	self.set (&qfields::touch, G->Demon_JumpTouch);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
-	QSETF(G->self, fld::origin_z, 354883, self->origin.z + 1.0f);
+	QSETF(self, fld::origin_z, 354883, self->origin.z + 1.0f);
 	// self.velocity = v_forward * 600 + '0 0 250';
 	self.set (&qfields::velocity, (G->v_forward * 600.0f) + glm::vec3(0.0f, 0.0f, 250.0f));
 	// if(self.flags & FL_ONGROUND)
@@ -507,11 +506,10 @@ void demon1_jump9 ()
 }
 
 // orig_mon_demon.qc:90
-void demon1_jump10 ()
+void demon1_jump10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_jump10);
-	const Ent self = game::self ();
 	// void()    demon1_jump10    =[     $leap10,    demon1_jump1    ] {
 	QCPP_STATE(36.0f, G->demon1_jump1);
 	// self.nextthink = time + 3;
@@ -538,43 +536,43 @@ void demon1_jump12 ()
 }
 
 // orig_mon_demon.qc:99
-void demon1_atta1 ()
+void demon1_atta1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta1);
 	// void()    demon1_atta1    =[    $attacka1,        demon1_atta2    ] {ai_charge(4);};
 	QCPP_STATE(54.0f, G->demon1_atta2);
-	qc::ai_charge (4.0f);
+	qc::ai_charge (self, 4.0f);
 }
 
 // orig_mon_demon.qc:100
-void demon1_atta2 ()
+void demon1_atta2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta2);
 	// void()    demon1_atta2    =[    $attacka2,        demon1_atta3    ] {ai_charge(0);};
 	QCPP_STATE(55.0f, G->demon1_atta3);
-	qc::ai_charge (0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // orig_mon_demon.qc:101
-void demon1_atta3 ()
+void demon1_atta3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta3);
 	// void()    demon1_atta3    =[    $attacka3,        demon1_atta4    ] {ai_charge(0);};
 	QCPP_STATE(56.0f, G->demon1_atta4);
-	qc::ai_charge (0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // orig_mon_demon.qc:102
-void demon1_atta4 ()
+void demon1_atta4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta4);
 	// void()    demon1_atta4    =[    $attacka4,        demon1_atta5    ] {ai_charge(1);};
 	QCPP_STATE(57.0f, G->demon1_atta5);
-	qc::ai_charge (1.0f);
+	qc::ai_charge (self, 1.0f);
 }
 
 // orig_mon_demon.qc:103
@@ -584,58 +582,58 @@ void demon1_atta5 ()
 	const FnFrame frame (fnum::demon1_atta5);
 	// void()    demon1_atta5    =[    $attacka5,        demon1_atta6    ] {ai_charge(2); Demon_Melee(200);};
 	QCPP_STATE(58.0f, G->demon1_atta6);
-	qc::ai_charge (2.0f);
+	qc::ai_charge (game::self (), 2.0f);
 	qc::Demon_Melee (200.0f);
 }
 
 // orig_mon_demon.qc:104
-void demon1_atta6 ()
+void demon1_atta6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta6);
 	// void()    demon1_atta6    =[    $attacka6,        demon1_atta7    ] {ai_charge(1);};
 	QCPP_STATE(59.0f, G->demon1_atta7);
-	qc::ai_charge (1.0f);
+	qc::ai_charge (self, 1.0f);
 }
 
 // orig_mon_demon.qc:105
-void demon1_atta7 ()
+void demon1_atta7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta7);
 	// void()    demon1_atta7    =[    $attacka7,        demon1_atta8    ] {ai_charge(6);};
 	QCPP_STATE(60.0f, G->demon1_atta8);
-	qc::ai_charge (6.0f);
+	qc::ai_charge (self, 6.0f);
 }
 
 // orig_mon_demon.qc:106
-void demon1_atta8 ()
+void demon1_atta8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta8);
 	// void()    demon1_atta8    =[    $attacka8,        demon1_atta9    ] {ai_charge(8);};
 	QCPP_STATE(61.0f, G->demon1_atta9);
-	qc::ai_charge (8.0f);
+	qc::ai_charge (self, 8.0f);
 }
 
 // orig_mon_demon.qc:107
-void demon1_atta9 ()
+void demon1_atta9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta9);
 	// void()    demon1_atta9    =[    $attacka9,        demon1_atta10] {ai_charge(4);};
 	QCPP_STATE(62.0f, G->demon1_atta10);
-	qc::ai_charge (4.0f);
+	qc::ai_charge (self, 4.0f);
 }
 
 // orig_mon_demon.qc:108
-void demon1_atta10 ()
+void demon1_atta10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta10);
 	// void()    demon1_atta10    =[    $attacka10,        demon1_atta11] {ai_charge(2);};
 	QCPP_STATE(63.0f, G->demon1_atta11);
-	qc::ai_charge (2.0f);
+	qc::ai_charge (self, 2.0f);
 }
 
 // orig_mon_demon.qc:109
@@ -649,43 +647,43 @@ void demon1_atta11 ()
 }
 
 // orig_mon_demon.qc:110
-void demon1_atta12 ()
+void demon1_atta12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta12);
 	// void()    demon1_atta12    =[    $attacka12,        demon1_atta13] {ai_charge(5);};
 	QCPP_STATE(65.0f, G->demon1_atta13);
-	qc::ai_charge (5.0f);
+	qc::ai_charge (self, 5.0f);
 }
 
 // orig_mon_demon.qc:111
-void demon1_atta13 ()
+void demon1_atta13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta13);
 	// void()    demon1_atta13    =[    $attacka13,        demon1_atta14] {ai_charge(8);};
 	QCPP_STATE(66.0f, G->demon1_atta14);
-	qc::ai_charge (8.0f);
+	qc::ai_charge (self, 8.0f);
 }
 
 // orig_mon_demon.qc:112
-void demon1_atta14 ()
+void demon1_atta14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta14);
 	// void()    demon1_atta14    =[    $attacka14,        demon1_atta15] {ai_charge(4);};
 	QCPP_STATE(67.0f, G->demon1_atta15);
-	qc::ai_charge (4.0f);
+	qc::ai_charge (self, 4.0f);
 }
 
 // orig_mon_demon.qc:113
-void demon1_atta15 ()
+void demon1_atta15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_atta15);
 	// void()    demon1_atta15    =[    $attacka15,        demon1_run1] {ai_charge(4);};
 	QCPP_STATE(68.0f, G->demon1_run1);
-	qc::ai_charge (4.0f);
+	qc::ai_charge (self, 4.0f);
 }
 
 // orig_mon_demon.qc:115
@@ -743,11 +741,10 @@ void demon1_pain6 ()
 }
 
 // orig_mon_demon.qc:123
-void demon1_pain (Ent, float damage)
+void demon1_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_pain);
-	const Ent self = game::self ();
 	int t0;
 	// if(self.touch == Demon_JumpTouch)
 	if (self->touch == G->Demon_JumpTouch)
@@ -764,7 +761,7 @@ void demon1_pain (Ent, float damage)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "demon/dpain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55575, "demon/dpain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55575, "demon/dpain1.wav"), 1.0f, G->TRUE_);
 	// if(random()*200 > damage)
 	t0 = QI(qbi::random() * 200.0f);
 	if (QF(t0) > damage)
@@ -778,14 +775,14 @@ void demon1_pain (Ent, float damage)
 }
 
 // orig_mon_demon.qc:139
-void demon1_die1 ()
+void demon1_die1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_die1);
 	// void()    demon1_die1        =[    $death1,        demon1_die2    ] {
 	QCPP_STATE(45.0f, G->demon1_die2);
 	// sound(self, CHAN_VOICE, "demon/ddeath.wav", 1, ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55572, "demon/ddeath.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55572, "demon/ddeath.wav"), 1.0f, G->TRUE_);
 }
 
 // orig_mon_demon.qc:141
@@ -825,11 +822,10 @@ void demon1_die5 ()
 }
 
 // orig_mon_demon.qc:145
-void demon1_die6 ()
+void demon1_die6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_die6);
-	const Ent self = game::self ();
 	// void()    demon1_die6        =[    $death6,        demon1_die7    ]
 	QCPP_STATE(50.0f, G->demon1_die7);
 	// {self.solid = SOLID_NOT;};
@@ -865,29 +861,28 @@ void demon1_die9 ()
 }
 
 // orig_mon_demon.qc:152
-void demon_die ()
+void demon_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon_die);
-	const Ent self = game::self ();
 	// if(self.health < -80)
 	if (self->health < -80.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_demon.mdl", self.health);
-		qc::ThrowHead(QSTRS(53708, "progs/h_demon.mdl"), self->health);
+		qc::ThrowHead(self, QSTRS(53708, "progs/h_demon.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// return;
 		return;
 	}
 	// demon1_die1();
-	qc::demon1_die1();
+	qc::demon1_die1(self);
 	// };
 }
 
@@ -897,7 +892,7 @@ void Demon_MeleeAttack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Demon_MeleeAttack);
 	// demon1_atta1();
-	qc::demon1_atta1 ();
+	qc::demon1_atta1 (game::self ());
 	// };
 }
 
@@ -905,25 +900,24 @@ void Demon_MeleeAttack ()
 
 */
 // orig_mon_demon.qc:179
-void monster_demon1 ()
+void monster_demon1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_demon1);
-	const Ent self = game::self ();
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_demon, $death9, $death1, -1, -1); // VR: knocked down (vr_knockdown.qc): its death backwards
-	qc::VR_Knockdown_SetupReverse(G->cvarh_vr_knockdown_chance_demon, 53.0f, 45.0f, -1.0f, -1.0f);
+	qc::VR_Knockdown_SetupReverse(self, G->cvarh_vr_knockdown_chance_demon, 53.0f, 45.0f, -1.0f, -1.0f);
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// if(VR_SF_SpawnInhibited()) return; // (the ruleset's coop bits, as every other monster's: it had none)
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -972,7 +966,7 @@ void monster_demon1 ()
 	// self.th_pain = demon1_pain;
 	self.set (&qfields::th_pain, G->demon1_pain);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags() && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
 	{
@@ -986,22 +980,21 @@ void monster_demon1 ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/demon.mdl");
-	bi::setmodel (G->self, QSTRS(55468, "progs/demon.mdl"));
+	bi::setmodel (self, QSTRS(55468, "progs/demon.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 24');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// walkmonster_start();
-	qc::walkmonster_start();
+	qc::walkmonster_start(self);
 	// };
 }
 
 // orig_mon_demon.qc:247
-float CheckDemonMelee ()
+float CheckDemonMelee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckDemonMelee);
-	const Ent self = game::self ();
 	// if(enemy_range == RANGE_MELEE && !VR_NAV_MeleeOff()) // QVR: not at a foe on another level it can walk to
-	if (G->enemy_range == G->cVR_OffHand && !qc::VR_NAV_MeleeOff())
+	if (G->enemy_range == G->cVR_OffHand && !qc::VR_NAV_MeleeOff(self))
 	{
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1013,11 +1006,10 @@ float CheckDemonMelee ()
 }
 
 // orig_mon_demon.qc:263
-float CheckDemonJump ()
+float CheckDemonJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckDemonJump);
-	const Ent self = game::self ();
 	float d, t1, t2;
 	glm::vec3 dist;
 	// if(self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
@@ -1066,14 +1058,13 @@ float CheckDemonJump ()
 }
 
 // orig_mon_demon.qc:293
-float DemonCheckAttack ()
+float DemonCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DemonCheckAttack);
-	const Ent self = game::self ();
 	float t0;
 	// if(CheckDemonMelee ())
-	t0 = qc::CheckDemonMelee() != 0.0f;
+	t0 = qc::CheckDemonMelee(self) != 0.0f;
 	if (QI(t0))
 	{
 		// self.attack_state = AS_MELEE;
@@ -1082,13 +1073,13 @@ float DemonCheckAttack ()
 		return G->TRUE_;
 	}
 	// if(CheckDemonJump ())
-	t0 = qc::CheckDemonJump() != 0.0f;
+	t0 = qc::CheckDemonJump(self) != 0.0f;
 	if (QI(t0))
 	{
 		// self.attack_state = AS_MISSILE;
 		self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// sound(self, CHAN_VOICE, "demon/djump.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55574, "demon/djump.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55574, "demon/djump.wav"), 1.0f, G->TRUE_);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1106,13 +1097,13 @@ void Demon_Melee (float side)
 	[[maybe_unused]] glm::vec3 delta;
 	glm::vec3 v0;
 	// VR_MeleeArc_Face(); // QVR: (melee arc: fight.qc)
-	qc::VR_MeleeArc_Face();
+	qc::VR_MeleeArc_Face(game::self ());
 	// walkmove(self.ideal_yaw, 12);    // allow a little closing
 	bi::walkmove (E(G->self)->ideal_yaw, 12.0f);
 	// delta = self.enemy.origin - self.origin;
 	delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
-	t0 = QI(qc::VR_MeleeBlow_Near(100.0f, G->cVR_OffHand, G->TRUE_));
+	t0 = QI(qc::VR_MeleeBlow_Near(game::self (), 100.0f, G->cVR_OffHand, G->TRUE_));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
@@ -1129,7 +1120,7 @@ void Demon_Melee (float side)
 	bi::makevectors (E(G->self)->angles);
 	// SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
 	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
-	qc::SpawnMeatSpray(v0, side * G->v_right);
+	qc::SpawnMeatSpray(game::self (), v0, side * G->v_right);
 	// };
 }
 
@@ -1156,11 +1147,11 @@ void Demon_JumpTouch ()
 			t0 = 10.0f * qbi::random();
 			ldmg = 40.0f + t0;
 			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
-			qc::VR_MeleeBlow_Leap();
+			qc::VR_MeleeBlow_Leap(game::self ());
 			// T_Damage(other, self, self, ldmg);
 			qc::T_Damage(G->other, G->self, G->self, ldmg);
 			// if(VR_Leap_BlowEnded())
-			t0 = qc::VR_Leap_BlowEnded() != 0.0f;
+			t0 = qc::VR_Leap_BlowEnded(game::self ()) != 0.0f;
 			if (QI(t0))
 			{
 				// return; // a parry owns the recovery think, its death its dying (VR_Leap_BlowEnded)
@@ -1363,25 +1354,25 @@ void demon1_run6 ()
 void demon1_jump1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_jump1 ();
+	qc::demon1_jump1 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_jump2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_jump2 ();
+	qc::demon1_jump2 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_jump3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_jump3 ();
+	qc::demon1_jump3 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_jump4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_jump4 ();
+	qc::demon1_jump4 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_jump5 ()
@@ -1417,7 +1408,7 @@ void demon1_jump9 ()
 void demon1_jump10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_jump10 ();
+	qc::demon1_jump10 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_jump11 ()
@@ -1435,25 +1426,25 @@ void demon1_jump12 ()
 void demon1_atta1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta1 ();
+	qc::demon1_atta1 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta2 ();
+	qc::demon1_atta2 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta3 ();
+	qc::demon1_atta3 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta4 ();
+	qc::demon1_atta4 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta5 ()
@@ -1465,31 +1456,31 @@ void demon1_atta5 ()
 void demon1_atta6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta6 ();
+	qc::demon1_atta6 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta7 ();
+	qc::demon1_atta7 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta8 ();
+	qc::demon1_atta8 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta9 ();
+	qc::demon1_atta9 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta10 ();
+	qc::demon1_atta10 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta11 ()
@@ -1501,25 +1492,25 @@ void demon1_atta11 ()
 void demon1_atta12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta12 ();
+	qc::demon1_atta12 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta13 ();
+	qc::demon1_atta13 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta14 ();
+	qc::demon1_atta14 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_atta15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_atta15 ();
+	qc::demon1_atta15 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_pain1 ()
@@ -1561,13 +1552,13 @@ void demon1_pain6 ()
 void demon1_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::demon1_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void demon1_die1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_die1 ();
+	qc::demon1_die1 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_die2 ()
@@ -1597,7 +1588,7 @@ void demon1_die5 ()
 void demon1_die6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon1_die6 ();
+	qc::demon1_die6 (game::self ());
 	QCPP_DONEG();
 }
 void demon1_die7 ()
@@ -1621,7 +1612,7 @@ void demon1_die9 ()
 void demon_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::demon_die ();
+	qc::demon_die (game::self ());
 	QCPP_DONEG();
 }
 void Demon_MeleeAttack ()
@@ -1633,23 +1624,23 @@ void Demon_MeleeAttack ()
 void monster_demon1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_demon1 ();
+	qc::monster_demon1 (game::self ());
 	QCPP_DONEG();
 }
 void CheckDemonMelee ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::CheckDemonMelee ();
+	F(OFS_RETURN) = qc::CheckDemonMelee (game::self ());
 }
 void CheckDemonJump ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::CheckDemonJump ();
+	F(OFS_RETURN) = qc::CheckDemonJump (game::self ());
 }
 void DemonCheckAttack ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::DemonCheckAttack ();
+	F(OFS_RETURN) = qc::DemonCheckAttack (game::self ());
 }
 void Demon_Melee ()
 {

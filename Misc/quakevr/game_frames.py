@@ -151,7 +151,8 @@ def derive():
             s = l.strip()
             if not s or s.startswith('QCPP_ENTERF(') or s.startswith('QCCpp_EnterFn') or s == 'QCPP_VM ();' or re.match(
                     r'^const (?:game::)?(?:FnFrame frame \(fnum::\w+\)|Ent self = game::self \(\));$', s) or re.match(
-                    r'^(?:\[\[maybe_unused\]\] )?[\w:]+ \w+(?: = [FIV]\(\d+\))?(?:, \w+(?: = [FIV]\(\d+\))?)*;(?: //.*)?$', s):
+                    r'^(?:\[\[maybe_unused\]\] )?[\w:]+ \w+(?: = [FIV]\(\d+\))?(?:, \w+(?: = [FIV]\(\d+\))?)*;(?: //.*)?$', s) or re.match(
+                    r'^(?:\[\[maybe_unused\]\] )?(?:float|int|glm::vec3) ret[FIV] = (?:F|I|QV)\(OFS_RETURN\);$', s):  # (game_rettemp.py)
                 continue
             g = re.match(r'QCPP_STATE\(([-\d.e]+)f?, G->(\w+)\);$', s)
             if g:

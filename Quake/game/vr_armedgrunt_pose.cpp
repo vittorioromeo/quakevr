@@ -631,7 +631,7 @@ float VR_AGP_Length (Ent g_)
 }
 
 // vr_armedgrunt_pose.qc:313
-glm::vec3 VR_AGP_TargetLocal (Ent g_)
+glm::vec3 VR_AGP_TargetLocal (Ent self, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_TargetLocal);
@@ -647,7 +647,7 @@ glm::vec3 VR_AGP_TargetLocal (Ent g_)
 		return glm::vec3(40.0f, 0.0f, 10.0f);
 	}
 	// vector at = VR_AI_Origin(t) + '0 0 1' * ((t.flags & FL_CLIENT) ? 8 : (t.mins_z + t.maxs_z) * 0.5);
-	v0 = qc::VR_AI_Origin(Ent (t));
+	v0 = qc::VR_AI_Origin(self, Ent (t));
 	if ((float)((int)E(t)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		ternary = 8.0f;
@@ -894,7 +894,7 @@ void VR_AGP_BayonetStab (float xHand)
 	// self.muzzlepos = self.muzzlepos + way * 6.5; // (the blade's tip, past the muzzle: ATTACHMENTS.md, "The bayonet")
 	game::self ().set (&qfields::muzzlepos, E(G->self)->muzzlepos + (way * 6.5f));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 14))
-	t0 = qc::VRDoMeleeAttackTracelineFor(xHand, 22.0f, 14.0f);
+	t0 = qc::VRDoMeleeAttackTracelineFor(game::self (), xHand, 22.0f, 14.0f);
 	if (!QI(t0))
 	{
 		// return;
@@ -924,13 +924,13 @@ void VR_AGP_BayonetStab (float xHand)
 		}
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "knight/sword2.wav", TRUE), 1.0, ATTN_NORM);
 		t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(54237, "knight/sword2.wav"), G->TRUE_).id ();
+		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(game::self (), Ent (victim), QSTRS(54237, "knight/sword2.wav"), G->TRUE_).id ();
 		qc::VR_SoundVaried(G->self, t4, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// return;
 		return;
 	}
 	// VR_Melee_WallMark(xHand, xdmg, FALSE); // (a wall: a stab's mark, as a sword's point leaves)
-	qc::VR_Melee_WallMark(xHand, xdmg, G->cVR_OffHand);
+	qc::VR_Melee_WallMark(game::self (), xHand, xdmg, G->cVR_OffHand);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
 	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 	// };
@@ -1032,7 +1032,7 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 		// entity t = g.enemy;
 		t = E(g_)->enemy.ofs ();
 		// dir = normalize(VR_AI_Origin(t) + '0 0 1' * ((t.flags & FL_CLIENT) ? 8 : (t.mins_z + t.maxs_z) * 0.5) - from);
-		v0 = qc::VR_AI_Origin(Ent (t));
+		v0 = qc::VR_AI_Origin(game::self (), Ent (t));
 		if ((float)((int)E(t)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
 			ternary_77520 = 8.0f;
@@ -1118,7 +1118,7 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 	// makevectors(a);
 	bi::makevectors (a);
 	// VRSetMeleeHitSoundPlayed(h, FALSE);
-	qc::VRSetMeleeHitSoundPlayed(h, G->cVR_OffHand);
+	qc::VRSetMeleeHitSoundPlayed(game::self (), h, G->cVR_OffHand);
 	// float wid = self.weapon;
 	wid = E(G->self)->weapon;
 	// float cells = self.ammo_cells;
@@ -1250,7 +1250,7 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 		}
 		guard = ternary_77523;
 		// vector tl = VR_AGP_TargetLocal(g);
-		tl = qc::VR_AGP_TargetLocal(g_);
+		tl = qc::VR_AGP_TargetLocal(game::self (), g_);
 		// if(kind == 4)
 		if (kind == 4.0f)
 		{
@@ -1576,7 +1576,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 		// readyFw = VR_AGP_Nlerp(normalize(VR_AGP_PORT_FW), VR_AGP_PoleAim(VR_AGP_TargetLocal(g)), rk);
 		QSETV(OFS_RETURN, qbi::normalize(G->VR_AGP_PORT_FW_));
 		v3 = QV(OFS_RETURN);
-		QSETV(OFS_RETURN, qc::VR_AGP_PoleAim(qc::VR_AGP_TargetLocal(g_)));
+		QSETV(OFS_RETURN, qc::VR_AGP_PoleAim(qc::VR_AGP_TargetLocal(game::self (), g_)));
 		readyFw = qc::VR_AGP_Nlerp(v3, QV(OFS_RETURN), rk);
 		// else
 		// ready = VR_Lerp(two ? VR_AGP_PORT : VR_AGP_CARRY_R, ready, rk);
@@ -1629,7 +1629,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 		// VR_AGP_Body(g);
 		qc::VR_AGP_Body(g_);
 		// vector pfw = VR_AGP_PoleAim(VR_AGP_TargetLocal(g));
-		pfw = qc::VR_AGP_PoleAim(qc::VR_AGP_TargetLocal(g_));
+		pfw = qc::VR_AGP_PoleAim(qc::VR_AGP_TargetLocal(game::self (), g_));
 		// vector pback = VR_AGP_POLE_READY - pfw * VR_AGP_POLE_DRAW;
 		pback = G->VR_AGP_POLE_READY_ - (pfw * G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// vector pout = VR_AGP_POLE_READY + pfw * VR_AGP_POLE_REACH;
@@ -1699,7 +1699,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 			// VR_AGP_Times(g);
 			qc::VR_AGP_Times(g_);
 			// vector tl = VR_AGP_TargetLocal(g);
-			tl = qc::VR_AGP_TargetLocal(g_);
+			tl = qc::VR_AGP_TargetLocal(game::self (), g_);
 			// float dz = min(12, max(-12, tl_z - 8));
 			dz = qbi::min_(12.0f, qbi::max_(-12.0f, tl.z - 8.0f));
 			// float kind = g.vr_ag_act_kind;
@@ -1928,7 +1928,7 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 		// VR_AGP_Times(g);
 		qc::VR_AGP_Times(g_);
 		// vector tl = VR_AGP_TargetLocal(g);
-		tl = qc::VR_AGP_TargetLocal(g_);
+		tl = qc::VR_AGP_TargetLocal(game::self (), g_);
 		// float dz = min(12, max(-12, tl_z - 8));
 		dz = qbi::min_(12.0f, qbi::max_(-12.0f, tl.z - 8.0f));
 		// VR_AGP_SwingKeys(g.vr_ag_act_kind);
@@ -2779,7 +2779,7 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 	// vector tl = g.enemy ? VR_AGP_TargetLocal(g) : '200 0 10';
 	if (E(g_)->enemy)
 	{
-		v0 = qc::VR_AGP_TargetLocal(g_);
+		v0 = qc::VR_AGP_TargetLocal(game::self (), g_);
 		ternary_77508 = v0;
 	}
 	else
@@ -4638,19 +4638,17 @@ void VR_AGK_Release (Ent g_)
 }
 
 // vr_armedgrunt_pose.qc:2083
-void VR_AGK_TargetPain (Ent, float)
+void VR_AGK_TargetPain (Ent self, Ent, float)
 {
 	const FnFrame frame (fnum::VR_AGK_TargetPain);
-	const Ent self = game::self ();
 	// void(entity attacker, float damage) VR_AGK_TargetPain = { self.health = 100000; };
 	self.set (&qfields::health, 100000.0f);
 }
 
 // vr_armedgrunt_pose.qc:2084
-void VR_AGK_TargetDie ()
+void VR_AGK_TargetDie (Ent self)
 {
 	const FnFrame frame (fnum::VR_AGK_TargetDie);
-	const Ent self = game::self ();
 	// void() VR_AGK_TargetDie = { self.health = 100000; }; // (th_die is a void(): no arguments)
 	self.set (&qfields::health, 100000.0f);
 }
@@ -4929,7 +4927,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
-		t1 = qc::VR_AG_ClipOf(E(p)->weapon, E(p)->weaponinst) > 0.0f;
+		t1 = qc::VR_AG_ClipOf(game::self (), E(p)->weapon, E(p)->weaponinst) > 0.0f;
 	}
 	if (t0 && t1)
 	{
@@ -5019,7 +5017,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 		// self.enemy = tg;
 		game::self ().set (&qfields::enemy, Ent (tg));
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(game::self ());
 		// self = oldself;
 	}
 	// if(loop == 0 && u >= 13.2 && g.vr_agk_live_hits < 1 + floor((u - 13.2) / 0.7) && g.vr_agk_live_hits < 3)
@@ -5338,7 +5336,7 @@ void VR_AGP_ThrustPose (Ent g_, Ent p)
 	// vector grip = vr_am_anchor_at + vr_agp_v; // (its right grip as the aimed hold has it, its body's space)
 	grip = G->vr_am_anchor_at + G->vr_agp_v;
 	// vector way = normalize(VR_AGP_TargetLocal(g) - grip);
-	way = qbi::normalize(qc::VR_AGP_TargetLocal(g_) - grip);
+	way = qbi::normalize(qc::VR_AGP_TargetLocal(game::self (), g_) - grip);
 	// if(way == '0 0 0') { way = '1 0 0'; }
 	if (qveq(way, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -7252,7 +7250,7 @@ void VR_AGP_Attack ()
 		return;
 	}
 	// vr_ag_swing1(); // (a gun's butt: the shove's frames, W_GunMelee)
-	qc::vr_ag_swing1();
+	qc::vr_ag_swing1(game::self ());
 	// };
 }
 
@@ -7297,13 +7295,13 @@ void VR_AGP_Frame ()
 		if (QF(t0) || t1)
 		{
 			// VR_MeleeArc_Face(); // QVR: a blow's turn after you held (vr_enemy_melee_turn: fight.qc), as other monsters'
-			qc::VR_MeleeArc_Face();
+			qc::VR_MeleeArc_Face(game::self ());
 			// else
 			// ai_face();
 		}
 		else
 		{
-			qc::ai_face();
+			qc::ai_face(game::self ());
 			// float s = time - self.vr_ag_act_at;
 		}
 	}
@@ -7393,7 +7391,7 @@ void VR_AGP_Frame ()
 			if (keep > 0.0f)
 			{
 				// vector to = VR_AI_Origin(self.enemy) - self.origin;
-				QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+				QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 				to = QV(OFS_RETURN) - E(G->self)->origin;
 				// to_z = 0;
 				to.z = 0.0f;
@@ -7405,7 +7403,7 @@ void VR_AGP_Frame ()
 			if (step > 0.25f)
 			{
 				// ai_charge(step);
-				qc::ai_charge(step);
+				qc::ai_charge(game::self (), step);
 			}
 			// if(s < VR_AGP_Length(self) || !self.vr_ag_act)
 		}
@@ -7457,7 +7455,7 @@ void VR_AGP_Frame ()
 	if (t0)
 	{
 		// vlen(VR_AI_Origin(self.enemy) - self.origin) < VR_AG_GRIP_REACH + 8)
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 		t1 = qbi::vlen(QV(OFS_RETURN) - E(G->self)->origin) < 60.0f;
 	}
 	if (QF(t0) && t1)
@@ -7492,7 +7490,7 @@ void VR_AGP_Frame ()
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 		t1 = qbi::vlen(QV(OFS_RETURN) - E(G->self)->origin);
 		t1 = t1 < qc::VR_AG_MeleeStart(G->self);
 	}
@@ -7683,7 +7681,7 @@ void VR_AGP_Length ()
 void VR_AGP_TargetLocal ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AGP_TargetLocal (Ent (I(OFS_PARM0)));
+	const glm::vec3 r = qc::VR_AGP_TargetLocal (game::self (), Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AGP_CastShot ()
@@ -7990,13 +7988,13 @@ void VR_AGK_Release ()
 void VR_AGK_TargetPain ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGK_TargetPain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_AGK_TargetPain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_AGK_TargetDie ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGK_TargetDie ();
+	qc::VR_AGK_TargetDie (game::self ());
 	QCPP_DONEG();
 }
 void VR_AGK_LiveTarget ()

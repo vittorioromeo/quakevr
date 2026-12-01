@@ -112,7 +112,7 @@ float VR_QT_Grunts ()
 }
 
 // vr_quoth_test.qc:27
-void VR_QT_SpawnersDone ()
+void VR_QT_SpawnersDone (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_QT_SpawnersDone);
@@ -143,7 +143,7 @@ void VR_QT_SpawnersDone ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -327,7 +327,7 @@ void VR_Quoth_Test (Ent p)
 	// self = vr_qt_made;
 	G->self = G->vr_qt_made;
 	// info_multispawn();
-	qc::info_multispawn();
+	qc::info_multispawn(game::self ());
 	// self = oself;
 	G->self = Ent (oself);
 	// vr_qt_before = VR_QT_Grunts();
@@ -791,7 +791,7 @@ void VR_QF_Think ()
 			// self.enemy = vr_qf_player;
 			game::self ().set (&qfields::enemy, G->vr_qf_player);
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 			// self = os;
 		}
 		// self.nextthink = time + 0.1;
@@ -980,7 +980,7 @@ void VR_QT_Grunts ()
 void VR_QT_SpawnersDone ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_QT_SpawnersDone ();
+	qc::VR_QT_SpawnersDone (game::self ());
 	QCPP_DONEG();
 }
 void VR_QT_Use ()

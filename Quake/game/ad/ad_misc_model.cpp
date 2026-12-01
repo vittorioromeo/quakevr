@@ -127,11 +127,10 @@ float ad_misc_model_turning (float ad_curr_ang, float ad_ideal_ang, float ad_tur
 }
 
 // ad/ad_misc_model.qc:111
-void ad_misc_model_findtarget ()
+void ad_misc_model_findtarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_model_findtarget);
-	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
 	// if (self.target != "") {
@@ -208,7 +207,7 @@ void ad_misc_model_movetarget ()
 		}
 		self.set (&qfields::target, E(self->goalentity)->target);
 		// ad_misc_model_findtarget();
-		qc::ad_misc_model_findtarget();
+		qc::ad_misc_model_findtarget(self);
 		// };
 		return;
 	}
@@ -392,7 +391,7 @@ void ad_misc_model_loop ()
 		// if (!self.goalentity) ad_misc_model_findtarget();
 		if (!self->goalentity)
 		{
-			qc::ad_misc_model_findtarget();
+			qc::ad_misc_model_findtarget(self);
 			// else ad_misc_model_movetarget();
 		}
 		else
@@ -673,11 +672,10 @@ void ad_misc_model_use ()
 }
 
 // ad/ad_misc_model.qc:404
-void ad_misc_model_fade ()
+void ad_misc_model_fade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_model_fade);
-	const Ent self = game::self ();
 	int t1;
 	// self.owner.alpha = (time - self.owner.ltime) / self.ad_alphastart;
 	t1 = QI((G->time - E(self->owner)->ltime) / self->ad_alphastart);
@@ -695,10 +693,9 @@ void ad_misc_model_fade ()
 }
 
 // ad/ad_misc_model.qc:415
-void ad_misc_model_loopreset ()
+void ad_misc_model_loopreset (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_model_loopreset);
-	const Ent self = game::self ();
 	// self.waitmin = self.ad_waitmin2 = self.ad_waitmin3 = 0;
 	self.set (&qfields::ad_waitmin3, 0.0f);
 	self.set (&qfields::ad_waitmin2, 0.0f);
@@ -812,7 +809,7 @@ void ad_misc_model_on ()
 		game::self ().set (&qfields::oldorigin, E(G->self)->origin);
 	}
 	// ad_misc_model_loopreset();
-	qc::ad_misc_model_loopreset();
+	qc::ad_misc_model_loopreset(game::self ());
 	// ad_checkanim = ad_FALSE;
 	ad_checkanim = G->cVR_OffHand;
 	// if (self.spawnflags & ad_MISC_MDLSETUP) {
@@ -883,18 +880,17 @@ void ad_misc_model_on ()
 }
 
 // ad/ad_misc_model.qc:525
-void ad_misc_model_off ()
+void ad_misc_model_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_model_off);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_OFF;    // Switch off entity
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// self.state = ad_STATE_OFF;     // Switch off animations
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// ad_misc_model_loopreset();     // Reset loop counter
-	qc::ad_misc_model_loopreset();
+	qc::ad_misc_model_loopreset(self);
 	// self.model = ad_string_null;    // hide bmodel surface
 	self.set (&qfields::model, G->ad_string_null);
 	// self.movetype = ad_MOVETYPE_NONE;   // Create baseline
@@ -1007,7 +1003,7 @@ void ad_misc_model ()
 		game::self ().set (&qfields::sounds, 5.0f);
 	}
 	// ad_trigger_bmodel_sounds();
-	qc::ad_trigger_bmodel_sounds();
+	qc::ad_trigger_bmodel_sounds(game::self ());
 	// if (self.ad_locksounds == 1) {
 	if (E(G->self)->ad_locksounds == 1.0f)
 	{
@@ -1502,7 +1498,7 @@ void ad_misc_model_turning ()
 void ad_misc_model_findtarget ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_model_findtarget ();
+	qc::ad_misc_model_findtarget (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_model_movetarget ()
@@ -1526,13 +1522,13 @@ void ad_misc_model_use ()
 void ad_misc_model_fade ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_model_fade ();
+	qc::ad_misc_model_fade (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_model_loopreset ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_model_loopreset ();
+	qc::ad_misc_model_loopreset (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_model_on ()
@@ -1544,7 +1540,7 @@ void ad_misc_model_on ()
 void ad_misc_model_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_model_off ();
+	qc::ad_misc_model_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_model_CheckRange ()

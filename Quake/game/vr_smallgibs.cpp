@@ -7027,11 +7027,10 @@ void VR_SmallGib_Tag (Ent g_, float xSit)
 }
 
 // vr_smallgibs.qc:460
-void VR_SmallGib_Think ()
+void VR_SmallGib_Think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_Think);
-	const Ent self = game::self ();
 	float life, t0, t1;
 	// if(self.vr_sgib_grace && time >= self.vr_sgib_grace)
 	t0 = self->vr_sgib_grace;
@@ -7052,7 +7051,7 @@ void VR_SmallGib_Think ()
 			self.set (&qfields::owner, G->world);
 		}
 		// VR_SmallGib_Rigid(self);
-		qc::VR_SmallGib_Rigid(G->self);
+		qc::VR_SmallGib_Rigid(self);
 	}
 	// if(self.carry_player != world)
 	if (self->carry_player != G->world)
@@ -7105,7 +7104,7 @@ void VR_SmallGib_Think ()
 		// dprint(sprintf("smallgib: #%d faded away\n", self.vr_sgib_id));
 		bi::dprint (bi::sprintf (QSTRS(55214, "smallgib: #%d faded away\n"), self->vr_sgib_id));
 		// VR_SmallGib_Remove(self);
-		qc::VR_SmallGib_Remove(G->self);
+		qc::VR_SmallGib_Remove(self);
 		// return;
 		return;
 	}
@@ -8269,14 +8268,14 @@ void VR_SmallGib_Hit (Ent targ, Ent inflictor, Ent attacker, float xDamage)
 }
 
 // vr_smallgibs.qc:1014
-void VR_SmallGib_BlastBegin ()
+void VR_SmallGib_BlastBegin (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_BlastBegin);
 	// vr_sgib_blast = TRUE;
 	G->vr_sgib_blast = G->TRUE_;
 	// vr_sgib_blastself = self;
-	G->vr_sgib_blastself = G->self;
+	G->vr_sgib_blastself = self;
 	// vr_sgib_blastserial++;
 	G->vr_sgib_blastserial = G->vr_sgib_blastserial + 1.0f;
 	// vr_sgib_blastlist = world;
@@ -8372,11 +8371,10 @@ void VR_SmallGib_BlastEnd ()
 }
 
 // vr_smallgibs.qc:1068
-void VR_SmallGib_Gibbed (float dm)
+void VR_SmallGib_Gibbed (Ent self, float dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_Gibbed);
-	const Ent self = game::self ();
 	float t1 = F(77535); // (read before written on a path: the VM's slot)
 	float t9 = F(80491); // (read before written on a path: the VM's slot)
 	float n, mult, sit, ternary, m2u, sm, um, speed, up, i, t0;
@@ -8417,7 +8415,7 @@ void VR_SmallGib_Gibbed (float dm)
 	// float n = floor(max(0, cvar_hget(cvarh_vr_smallgibs_gibbing)) + 0.5);
 	n = qbi::floor(qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_smallgibs_gibbing)) + 0.5f);
 	// float mult = VR_SmallGib_Mult(self, FALSE); // its own vr_smallgibs_mult_<monster>
-	mult = qc::VR_SmallGib_Mult(G->self, G->cVR_OffHand);
+	mult = qc::VR_SmallGib_Mult(self, G->cVR_OffHand);
 	// n = VR_SmallGib_Times(n, mult);
 	n = qc::VR_SmallGib_Times(n, mult);
 	// float sit = vr_sgib_corpsegib ? QVR_SGIB_SIT_CORPSE : QVR_SGIB_SIT_GIBBED;
@@ -8481,7 +8479,7 @@ void VR_SmallGib_Gibbed (float dm)
 		// out = normalize(out + '0.01 0 0');
 		out = qbi::normalize(out + glm::vec3(0.00999999978f, 0.0f, 0.0f));
 		// vector v = VR_Gore_Fling(VelocityForDamage(dm)) * 0.6 + out * speed * (0.67 + random() * 0.67) +
-		v0 = qc::VR_Gore_Fling(qc::VelocityForDamage(dm)) * 0.600000024f;
+		v0 = qc::VR_Gore_Fling(qc::VelocityForDamage(self, dm)) * 0.600000024f;
 		v1 = out * speed;
 		t0 = qbi::random() * 0.670000017f;
 		v0 = v0 + (v1 * (0.670000017f + t0));
@@ -8496,7 +8494,7 @@ void VR_SmallGib_Gibbed (float dm)
 		// v_z = v_z * um;
 		v.z = v.z * um;
 		// VR_SmallGib_Tag(VR_SmallGib_Spawn(at, v, self), sit);
-		qc::VR_SmallGib_Tag(Ent (QI(qc::VR_SmallGib_Spawn(at, v, G->self).bits ())), sit);
+		qc::VR_SmallGib_Tag(Ent (QI(qc::VR_SmallGib_Spawn(at, v, self).bits ())), sit);
 		// }
 		i = i + 1.0f;
 	}
@@ -8922,7 +8920,7 @@ void VR_SmallGib_Tag ()
 void VR_SmallGib_Think ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SmallGib_Think ();
+	qc::VR_SmallGib_Think (game::self ());
 	QCPP_DONEG();
 }
 void VR_SmallGib_Bleeds ()
@@ -9029,7 +9027,7 @@ void VR_SmallGib_Hit ()
 void VR_SmallGib_BlastBegin ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SmallGib_BlastBegin ();
+	qc::VR_SmallGib_BlastBegin (game::self ());
 	QCPP_DONEG();
 }
 void VR_SmallGib_Pellet ()
@@ -9047,7 +9045,7 @@ void VR_SmallGib_BlastEnd ()
 void VR_SmallGib_Gibbed ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SmallGib_Gibbed (F(OFS_PARM0));
+	qc::VR_SmallGib_Gibbed (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_SmallGib_Burst ()

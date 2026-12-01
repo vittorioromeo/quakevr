@@ -59,17 +59,16 @@ void HIP_train_use ()
 }
 
 // hip_train.qc:19
-void HIP_train_wait ()
+void HIP_train_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_train_wait);
-	const Ent self = game::self ();
 	float t0;
 	// if(self.wait)
 	if (self->wait != 0.0f)
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// if(self.wait != -1)
 		if (self->wait != -1.0f)
 		{
@@ -164,16 +163,15 @@ void HIP_train_next ()
 		self.set (&qfields::speed, current);
 	}
 	// SUB_CalcMove (targ.origin - self.mins, self.speed, self.think);
-	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, self->think);
+	qc::SUB_CalcMove(self, E(targ)->origin - self->mins, self->speed, self->think);
 	// };
 }
 
 // hip_train.qc:100
-void HIP_func_train_find ()
+void HIP_func_train_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_func_train_find);
-	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
 	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -184,7 +182,7 @@ void HIP_func_train_find ()
 	// self.target = targ.target;
 	self.set (&qfields::target, E(targ)->target);
 	// setorigin(self, targ.origin - self.mins);
-	bi::setorigin (G->self, E(targ)->origin - self->mins);
+	bi::setorigin (self, E(targ)->origin - self->mins);
 	// if(!self.targetname)
 	if (QCPP_SNOT(self->targetname))
 	{
@@ -226,11 +224,10 @@ sounds
 
 */
 // hip_train.qc:150
-void func_train2 ()
+void func_train2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_train2);
-	const Ent self = game::self ();
 	// if(!self.speed)
 	if (!QI(self->speed))
 	{
@@ -298,11 +295,11 @@ void func_train2 ()
 	// self.classname = "train2";
 	self.set (&qfields::classname, QSTRS(62289, "train2"));
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins , self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.think = HIP_func_train_find;
@@ -323,7 +320,7 @@ void HIP_train_use ()
 void HIP_train_wait ()
 {
 	float *const qg = qcvm->globals;
-	qc::HIP_train_wait ();
+	qc::HIP_train_wait (game::self ());
 	QCPP_DONEG();
 }
 void HIP_train_next ()
@@ -335,13 +332,13 @@ void HIP_train_next ()
 void HIP_func_train_find ()
 {
 	float *const qg = qcvm->globals;
-	qc::HIP_func_train_find ();
+	qc::HIP_func_train_find (game::self ());
 	QCPP_DONEG();
 }
 void func_train2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_train2 ();
+	qc::func_train2 (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

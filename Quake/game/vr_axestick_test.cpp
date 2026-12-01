@@ -52,11 +52,10 @@ namespace qc
 {
 
 // vr_axestick_test.qc:13
-Ent VR_AxeStick_TestTarget (float xKind)
+Ent VR_AxeStick_TestTarget (Ent self, float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_TestTarget);
-	const Ent self = game::self ();
 	float t1 = F(83710); // (read before written on a path: the VM's slot)
 	float bestDist, ok, d, t0;
 	int best, e;
@@ -166,7 +165,7 @@ void VR_AxeStick_TestThrow ()
 	if (atKind > 0.0f)
 	{
 		// target = VR_AxeStick_TestTarget(atKind);
-		target = qc::VR_AxeStick_TestTarget(atKind).ofs ();
+		target = qc::VR_AxeStick_TestTarget(game::self (), atKind).ofs ();
 		// if(target == world)
 		if (target == G->world.ofs ())
 		{
@@ -554,7 +553,7 @@ void VR_AxeStick_TestThrow ()
 			// setorigin(self, from - '16 16 32');
 			bi::setorigin (G->self, from - glm::vec3(16.0f, 16.0f, 32.0f));
 			// misc_explobox();
-			qc::misc_explobox();
+			qc::misc_explobox(game::self ());
 			// thing = self;
 			thing = G->self.ofs ();
 			// self = oldSelf;
@@ -623,11 +622,10 @@ void VR_AxeStick_TestThrow ()
 }
 
 // vr_axestick_test.qc:284
-void VR_AxeStick_TestReach ()
+void VR_AxeStick_TestReach (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_TestReach);
-	const Ent self = game::self ();
 	float hand, ternary, up, t0, t1;
 	int e, ternary_77506, ternary_77507;
 	glm::vec3 d, v3;
@@ -642,7 +640,7 @@ void VR_AxeStick_TestReach ()
 		return;
 	}
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : cVR_OffHand; // (an empty one takes it)
-	t0 = qc::VRIsHandEmpty(G->self, G->TRUE_) != 0.0f;
+	t0 = qc::VRIsHandEmpty(self, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		ternary = G->TRUE_;
@@ -660,11 +658,11 @@ void VR_AxeStick_TestReach ()
 	// d_z = 0;
 	d.z = 0.0f;
 	// tracebox(self.origin, self.mins, self.maxs, self.origin + d, FALSE, self);
-	bi::tracebox (self->origin, self->mins, self->maxs, self->origin + d, G->cVR_OffHand, G->self);
+	bi::tracebox (self->origin, self->mins, self->maxs, self->origin + d, G->cVR_OffHand, self);
 	// d_z = up;
 	d.z = up;
 	// setorigin(self, trace_endpos);
-	bi::setorigin (G->self, G->trace_endpos);
+	bi::setorigin (self, G->trace_endpos);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// trace_fraction * 100, hand == cVR_MainHand ? "main" : "off", e.netname, e.vr_stick_ent == world ? "the level" : e.vr_stick_ent.classname, forcegrabpoint(e)));
@@ -1159,7 +1157,7 @@ namespace qct
 void VR_AxeStick_TestTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AxeStick_TestTarget (F(OFS_PARM0)).ofs ();
+	I(OFS_RETURN) = qc::VR_AxeStick_TestTarget (game::self (), F(OFS_PARM0)).ofs ();
 }
 void VR_AxeStick_TestThrow ()
 {
@@ -1170,7 +1168,7 @@ void VR_AxeStick_TestThrow ()
 void VR_AxeStick_TestReach ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AxeStick_TestReach ();
+	qc::VR_AxeStick_TestReach (game::self ());
 	QCPP_DONEG();
 }
 void VR_AxeStick_TestHost ()

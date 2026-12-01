@@ -133,7 +133,7 @@ float VR_AG2_OffStrike (Ent g_, Ent p, float sp)
 	{
 		const SelfScope selfScope{Ent (pl)};
 		// entity b = VR_Blow(cVR_OffHand);
-		b = qc::VR_Blow(G->cVR_OffHand).ofs ();
+		b = qc::VR_Blow(game::self (), G->cVR_OffHand).ofs ();
 		// self = was;
 	}
 	// b.mh_thing = VR_MTHING_FIST;

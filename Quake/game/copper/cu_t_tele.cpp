@@ -67,11 +67,10 @@ namespace qc
 {
 
 // copper/cu_t_tele.qc:28
-void cu_teleport_flash ()
+void cu_teleport_flash (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_flash);
-	const Ent self = game::self ();
 	float cu_v;
 	int cu_snd;
 	// cu_v = random() * 5;
@@ -107,7 +106,7 @@ void cu_teleport_flash ()
 		cu_snd = QSTR(56857, "misc/r_tele5.wav");
 		// sound (self, cu_CHAN_VOICE, cu_snd, 1, cu_ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (cu_snd), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, Str (cu_snd), 1.0f, G->TRUE_);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_TELEPORT);
@@ -122,23 +121,22 @@ void cu_teleport_flash ()
 }
 
 // copper/cu_t_tele.qc:58
-void cu_teleport_flasher ()
+void cu_teleport_flasher (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_flasher);
 	// cu_teleport_flash();
-	qc::cu_teleport_flash ();
+	qc::cu_teleport_flash (self);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// }
 }
 
 // copper/cu_t_tele.qc:64
-void cu_teleport_flash_delay (float cu_d)
+void cu_teleport_flash_delay (Ent self, float cu_d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_flash_delay);
-	const Ent self = game::self ();
 	int cu_flash;
 	// if (cu_d)
 	if (cu_d != 0.0f)
@@ -155,7 +153,7 @@ void cu_teleport_flash_delay (float cu_d)
 		return;
 	}
 	// cu_teleport_flash();
-	qc::cu_teleport_flash();
+	qc::cu_teleport_flash(self);
 	// }
 }
 
@@ -196,11 +194,10 @@ void cu_teleport_enter_limbo (Ent cu_client, Ent cu_dst, float cu_tfog, float cu
 }
 
 // copper/cu_t_tele.qc:117
-void cu_teleport_exit_limbo (Ent cu_client)
+void cu_teleport_exit_limbo (Ent self, Ent cu_client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_exit_limbo);
-	const Ent self = game::self ();
 	int t0;
 	// cu_TintScreen(cu_client, 0);
 	qc::cu_TintScreen(cu_client, 0.0f);
@@ -275,7 +272,7 @@ void cu_teleport_limbo_think ()
 }
 
 // copper/cu_t_tele.qc:165
-float cu_teleport_check_for_client (Ent cu_spot)
+float cu_teleport_check_for_client (Ent self, Ent cu_spot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_check_for_client);
@@ -309,7 +306,7 @@ float cu_teleport_check_for_client (Ent cu_spot)
 			continue;
 		}
 		// if (cu_pl != self) // players can't block themselves
-		if (cu_pl != G->self.ofs ())
+		if (cu_pl != self.ofs ())
 		{
 			// if (cu_BoundsTouching(cu_spot.absmin, cu_spot.absmax, cu_pl.absmin, cu_pl.absmax, 2))
 			t0 = qc::cu_BoundsTouching(E(cu_spot)->absmin, E(cu_spot)->absmax, E(cu_pl)->absmin, E(cu_pl)->absmax, 2.0f) != 0.0f;
@@ -370,7 +367,7 @@ void cu_teleport (Ent cu_traveler, Ent cu_dst, float cu_tfog, float cu_nofwd)
 	if (G->coop && t1)
 	{
 		// if (cu_teleport_check_for_client(cu_dst))
-		t1 = qc::cu_teleport_check_for_client(cu_dst) != 0.0f;
+		t1 = qc::cu_teleport_check_for_client(game::self (), cu_dst) != 0.0f;
 		if (QI(t1))
 		{
 			// if (!(cu_traveler.cu_customflags & cu_CFL_LIMBO))
@@ -386,7 +383,7 @@ void cu_teleport (Ent cu_traveler, Ent cu_dst, float cu_tfog, float cu_nofwd)
 			if (E(cu_traveler)->dest.z != 0.0f)
 			{
 				// cu_teleport_exit_limbo(cu_traveler);
-				qc::cu_teleport_exit_limbo(cu_traveler);
+				qc::cu_teleport_exit_limbo(game::self (), cu_traveler);
 				// cu_flash = 2;
 				cu_flash = 2.0f;
 				// else return; // stay in limbo
@@ -398,7 +395,7 @@ void cu_teleport (Ent cu_traveler, Ent cu_dst, float cu_tfog, float cu_nofwd)
 		if ((float)((int)E(cu_traveler)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
 		{
 			// cu_teleport_exit_limbo(cu_traveler);
-			qc::cu_teleport_exit_limbo(cu_traveler);
+			qc::cu_teleport_exit_limbo(game::self (), cu_traveler);
 			// cu_flash = 2;
 			cu_flash = 2.0f;
 		}
@@ -568,11 +565,10 @@ s803660:
 }
 
 // copper/cu_t_tele.qc:333
-void cu_tpush_touch ()
+void cu_tpush_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tpush_touch);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_CheckValidTouch()) return; // don't telepush monsters
 	t0 = qc::cu_CheckValidTouch();
@@ -584,7 +580,7 @@ void cu_tpush_touch ()
 	if (G->other == self->owner)
 	{
 		// cu_SUB_RemoveSoon();
-		qc::cu_SUB_RemoveSoon();
+		qc::cu_SUB_RemoveSoon(self);
 		// return;
 		return;
 	}
@@ -672,7 +668,7 @@ void cu_tdeath_touch ()
 	if (!t0)
 	{
 		// cu_SUB_RemoveSoon();
-		qc::cu_SUB_RemoveSoon();
+		qc::cu_SUB_RemoveSoon(game::self ());
 		// return;
 		return;
 	}
@@ -814,12 +810,12 @@ void cu_teleport_touch ()
 		return;
 	}
 	// cu_playercount_convert(count);
-	qc::cu_playercount_convert(fld::count);
+	qc::cu_playercount_convert(game::self (), fld::count);
 	// if (!self.count)
 	if (!QI(E(G->self)->count))
 	{
 		// cu_SUB_RemoveSoon();
-		qc::cu_SUB_RemoveSoon();
+		qc::cu_SUB_RemoveSoon(game::self ());
 		// return;
 		return;
 	}
@@ -853,14 +849,13 @@ Keys:
 "fog_color"/"fog_density" set the fog for anyone teleporting here
 */
 // copper/cu_t_tele.qc:492
-void cu_info_teleport_destination ()
+void cu_info_teleport_destination (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_teleport_destination);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -880,9 +875,9 @@ void cu_info_teleport_destination ()
 	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 27.0f));
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX);
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// }
 }
 
@@ -909,7 +904,7 @@ float cu_teleport_target_acton (int cu_fld)
 		frame.loop ();
 		if (!cu_t) break;
 		// if (cu_teleport_target_check(cu_t))
-		t0 = QI(qc::cu_teleport_target_check(Ent (cu_t)) != 0.0f);
+		t0 = QI(qc::cu_teleport_target_check(game::self (), Ent (cu_t)) != 0.0f);
 		if (t0)
 		{
 			// cu_teleport( cu_t, self, !(self.spawnflags & cu_TELEPORT_NOFLASH), !(self.spawnflags & cu_TELEPORT_PUSH) );
@@ -928,11 +923,10 @@ float cu_teleport_target_acton (int cu_fld)
 }
 
 // copper/cu_t_tele.qc:534
-float cu_teleport_target_check (Ent cu_e)
+float cu_teleport_target_check (Ent self, Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_target_check);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t2 = F(87873); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1006,12 +1000,12 @@ void cu_teleport_target_use ()
 		return;
 	}
 	// cu_playercount_convert(count);
-	qc::cu_playercount_convert(fld::count);
+	qc::cu_playercount_convert(game::self (), fld::count);
 	// if (!self.count)
 	if (!QI(E(G->self)->count))
 	{
 		// cu_SUB_RemoveSoon();
-		qc::cu_SUB_RemoveSoon();
+		qc::cu_SUB_RemoveSoon(game::self ());
 		// return;
 		return;
 	}
@@ -1051,7 +1045,7 @@ void cu_teleport_target_use ()
 	}
 	else
 	{
-		t0 = qc::cu_teleport_target_check(G->cu_activator);
+		t0 = qc::cu_teleport_target_check(game::self (), G->cu_activator);
 		if (!QI(t0))
 		{
 			// return;
@@ -1093,16 +1087,15 @@ Keys:
 "count"		remove after this many uses
 */
 // copper/cu_t_tele.qc:642
-void cu_info_teleport_target ()
+void cu_info_teleport_target (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_teleport_target);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	int t2 = I(87873); // (read before written on a path: the VM's slot)
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -1147,24 +1140,23 @@ void cu_info_teleport_target ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(self, self.origin + '0 0 16'); //
-	bi::setorigin (G->self, self->origin + glm::vec3(0.0f, 0.0f, 16.0f));
+	bi::setorigin (self, self->origin + glm::vec3(0.0f, 0.0f, 16.0f));
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX);
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.count = cu_zeroconvertdefault(self.count, -1);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault(self->count, -1.0f));
 	// self.use = cu_teleport_target_use;
 	self.set (&qfields::use, G->cu_teleport_target_use);
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// }
 }
 
 // copper/cu_t_tele.qc:666
-void cu_teleport_hum ()
+void cu_teleport_hum (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_hum);
-	const Ent self = game::self ();
 	glm::vec3 cu_o;
 	// if (self.origin != '0 0 0')
 	if (qvne(self->origin, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -1184,11 +1176,10 @@ void cu_teleport_hum ()
 }
 
 // copper/cu_t_tele.qc:676
-void cu_teleport_use ()
+void cu_teleport_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_use);
-	const Ent self = game::self ();
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// force_retouch = 2;  // make sure even still objects get hit
@@ -1199,14 +1190,13 @@ void cu_teleport_use ()
 }
 
 // copper/cu_t_tele.qc:683
-void cu_teleport_reactivate ()
+void cu_teleport_reactivate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_reactivate);
-	const Ent self = game::self ();
 	float t0, t1;
 	// cu_trigger_reactivate();
-	qc::cu_trigger_reactivate();
+	qc::cu_trigger_reactivate(self);
 	// if ( self.spawnflags & cu_TELEPORT_TRIGGER_FIRST && !(self.spawnflags & cu_TELEPORT_SILENT) )
 	t0 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	t1 = t0 != 0.0f;
@@ -1217,7 +1207,7 @@ void cu_teleport_reactivate ()
 	if (t0 && t1)
 	{
 		// cu_teleport_hum();
-		qc::cu_teleport_hum();
+		qc::cu_teleport_hum(self);
 	}
 	// self.use = cu_teleport_use;
 	self.set (&qfields::use, G->cu_teleport_use);
@@ -1225,11 +1215,10 @@ void cu_teleport_reactivate ()
 }
 
 // copper/cu_t_tele.qc:693
-void cu_trigger_teleport_setup ()
+void cu_trigger_teleport_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_teleport_setup);
-	const Ent self = game::self ();
 	// self.touch = cu_teleport_touch;
 	self.set (&qfields::touch, G->cu_teleport_touch);
 	// if (!self.target)
@@ -1251,7 +1240,7 @@ void cu_trigger_teleport_setup ()
 		if (!QI((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
 		{
 			// cu_teleport_hum();
-			qc::cu_teleport_hum();
+			qc::cu_teleport_hum(self);
 		}
 		// }
 	}
@@ -1277,22 +1266,21 @@ Keys:
 "count" remove after this many uses
 */
 // copper/cu_t_tele.qc:747
-void cu_trigger_teleport ()
+void cu_trigger_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_teleport);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_InitTrigger ();
-	qc::cu_InitTrigger();
+	qc::cu_InitTrigger(self);
 	// cu_trigger_teleport_setup(); // after inittrigger, so that size/model is set, so the telehum hums in the right place
-	qc::cu_trigger_teleport_setup();
+	qc::cu_trigger_teleport_setup(self);
 	// if (self.spawnflags & cu_TELEPORT_TRIGGER_FIRST)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -1321,22 +1309,21 @@ Keys:
 "targetname" entity name (required)
 */
 // copper/cu_t_tele.qc:782
-void cu_trigger_teleport_box ()
+void cu_trigger_teleport_box (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_teleport_box);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_InitTriggerBounds();
-	qc::cu_InitTriggerBounds();
+	qc::cu_InitTriggerBounds(self);
 	// cu_trigger_teleport_setup();
-	qc::cu_trigger_teleport_setup();
+	qc::cu_trigger_teleport_setup(self);
 	// if (self.spawnflags & cu_TELEPORT_TRIGGER_FIRST)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -1353,19 +1340,19 @@ namespace qct
 void cu_teleport_flash ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_teleport_flash ();
+	qc::cu_teleport_flash (game::self ());
 	QCPP_DONEG();
 }
 void cu_teleport_flasher ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_teleport_flasher ();
+	qc::cu_teleport_flasher (game::self ());
 	QCPP_DONEG();
 }
 void cu_teleport_flash_delay ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_teleport_flash_delay (F(OFS_PARM0));
+	qc::cu_teleport_flash_delay (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_teleport_enter_limbo ()
@@ -1377,7 +1364,7 @@ void cu_teleport_enter_limbo ()
 void cu_teleport_exit_limbo ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_teleport_exit_limbo (Ent (I(OFS_PARM0)));
+	qc::cu_teleport_exit_limbo (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_teleport_limbo_think ()
@@ -1389,7 +1376,7 @@ void cu_teleport_limbo_think ()
 void cu_teleport_check_for_client ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_teleport_check_for_client (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::cu_teleport_check_for_client (game::self (), Ent (I(OFS_PARM0)));
 }
 void cu_teleport ()
 {
@@ -1400,7 +1387,7 @@ void cu_teleport ()
 void cu_tpush_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_tpush_touch ();
+	qc::cu_tpush_touch (game::self ());
 	QCPP_DONEG();
 }
 void cu_spawn_tpush ()
@@ -1429,7 +1416,7 @@ void cu_teleport_touch ()
 void cu_info_teleport_destination ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_teleport_destination ();
+	qc::cu_info_teleport_destination (game::self ());
 	QCPP_DONEG();
 }
 void cu_teleport_target_acton ()
@@ -1440,7 +1427,7 @@ void cu_teleport_target_acton ()
 void cu_teleport_target_check ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_teleport_target_check (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::cu_teleport_target_check (game::self (), Ent (I(OFS_PARM0)));
 }
 void cu_teleport_target_use ()
 {
@@ -1451,43 +1438,43 @@ void cu_teleport_target_use ()
 void cu_info_teleport_target ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_teleport_target ();
+	qc::cu_info_teleport_target (game::self ());
 	QCPP_DONEG();
 }
 void cu_teleport_hum ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_teleport_hum ();
+	qc::cu_teleport_hum (game::self ());
 	QCPP_DONEG();
 }
 void cu_teleport_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_teleport_use ();
+	qc::cu_teleport_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_teleport_reactivate ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_teleport_reactivate ();
+	qc::cu_teleport_reactivate (game::self ());
 	QCPP_DONEG();
 }
 void cu_trigger_teleport_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trigger_teleport_setup ();
+	qc::cu_trigger_teleport_setup (game::self ());
 	QCPP_DONEG();
 }
 void cu_trigger_teleport ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trigger_teleport ();
+	qc::cu_trigger_teleport (game::self ());
 	QCPP_DONEG();
 }
 void cu_trigger_teleport_box ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trigger_teleport_box ();
+	qc::cu_trigger_teleport_box (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

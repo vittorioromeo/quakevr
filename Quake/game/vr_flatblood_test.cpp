@@ -492,7 +492,7 @@ void VR_FlatBloodTest_Frame ()
 		// p.ammo_nails = 200;
 		Ent (p).set (&qfields::ammo_nails, 200.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// self = oldself;
 		G->self = Ent (oldself);
 		// VR_FBT_To(1);

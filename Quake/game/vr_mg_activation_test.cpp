@@ -45,7 +45,7 @@ namespace qc
 {
 
 // vr_mg_activation_test.qc:5
-void MG_ActivationTestFinish ()
+void MG_ActivationTestFinish (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_ActivationTestFinish);
@@ -56,7 +56,7 @@ void MG_ActivationTestFinish ()
 	// remove(MG_telefrag_victim); remove(MG_telefrag_monster); remove(self);
 	bi::remove (G->MG_telefrag_victim);
 	bi::remove (G->MG_telefrag_monster);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -120,7 +120,7 @@ void MG_ActivationTest ()
 	qc::MG_TestCheck(float(QF(t0) && E(e)->MG_deferred), QSTRS(55349, "deferred counted exactly once as future monster"));
 	// activator = p; MG_MonsterActivate();
 	G->activator = Ent (p);
-	qc::MG_MonsterActivate();
+	qc::MG_MonsterActivate(game::self ());
 	// MG_TestCheck(!e.MG_deferred && e.modelindex && e.solid == SOLID_SLIDEBOX && (e.flags & FL_MONSTER), "activation restores native VR monster model bounds");
 	t1 = E(e)->modelindex;
 	t0 = QI((!E(e)->MG_deferred) && t1);
@@ -147,7 +147,7 @@ void MG_ActivationTest ()
 	qc::MG_TestCheck(float(G->total_monsters == (total + 1.0f)), QSTRS(55352, "activation does not count monster twice"));
 	// void() thought = e.think; MG_MonsterActivate();
 	thought = E(e)->think.num ();
-	qc::MG_MonsterActivate();
+	qc::MG_MonsterActivate(game::self ());
 	// MG_TestCheck(e.enemy == p && e.think == thought, "repeated target use cannot corrupt active attack");
 	t0 = QI(E(e)->enemy.ofs () == p);
 	if (t0)
@@ -193,7 +193,7 @@ void MG_ActivationTest ()
 	Ent (e).set (&qfields::classname, QSTRS(53665, "monster_ogre_marksman"));
 	// setorigin(e, p.origin + '256 0 32'); monster_ogre_marksman();
 	bi::setorigin (Ent (e), E(p)->origin + glm::vec3(256.0f, 0.0f, 32.0f));
-	qc::monster_ogre_marksman();
+	qc::monster_ogre_marksman(game::self ());
 	// MG_TestCheck(e.wad == "progs/ogre.mdl", "official marksman uses authored ogre without Honey crown"); remove(e);
 	qc::MG_TestCheck(float(QCPP_SEQ(E(e)->wad, QSTR(55360, "progs/ogre.mdl"))), QSTRS(55361, "official marksman uses authored ogre without Honey crown"));
 	bi::remove (Ent (e));
@@ -267,18 +267,18 @@ void MG_ActivationTest ()
 	G->self = Ent (a);
 	Ent (a).set (&qfields::classname, QSTRS(55342, "info_player_coop"));
 	Ent (a).set (&qfields::targetname, QSTRS(55368, "mg_checkpoint_a"));
-	qc::info_player_coop();
+	qc::info_player_coop(game::self ());
 	// entity b = spawn(); self = b; b.classname = "info_player_coop"; b.targetname = "mg_checkpoint_b"; info_player_coop();
 	b = bi::spawn ().ofs ();
 	G->self = Ent (b);
 	Ent (b).set (&qfields::classname, QSTRS(55342, "info_player_coop"));
 	Ent (b).set (&qfields::targetname, QSTRS(55369, "mg_checkpoint_b"));
-	qc::info_player_coop();
+	qc::info_player_coop(game::self ());
 	// e = spawn(); self = e; e.target = "mg_checkpoint_b"; MG_CoopActivate();
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
 	Ent (e).set (&qfields::target, QSTRS(55369, "mg_checkpoint_b"));
-	qc::MG_CoopActivate();
+	qc::MG_CoopActivate(game::self ());
 	// MG_TestCheck(a.state == 0 && b.state == 73, "checkpoint activation switches named spawn set");
 	t0 = QI(E(a)->state == 0.0f);
 	if (t0)
@@ -290,7 +290,7 @@ void MG_ActivationTest ()
 	previous = G->lastspawn.ofs ();
 	G->self = Ent (p);
 	// MG_TestCheck(SelectSpawnPoint() == b, "coop respawn selects activated checkpoint");
-	qc::MG_TestCheck(float(qc::SelectSpawnPoint().ofs () == b), QSTRS(55371, "coop respawn selects activated checkpoint"));
+	qc::MG_TestCheck(float(qc::SelectSpawnPoint(game::self ()).ofs () == b), QSTRS(55371, "coop respawn selects activated checkpoint"));
 	// lastspawn = previous; coop = oldcoop; remove(a); remove(b); remove(e);
 	G->lastspawn = Ent (previous);
 	G->coop = oldcoop;
@@ -315,7 +315,7 @@ void MG_ActivationTest ()
 	bi::setorigin (G->self, E(G->MG_telefrag_victim)->origin);
 	qc::monster_army();
 	G->activator = Ent (p);
-	qc::MG_MonsterActivate();
+	qc::MG_MonsterActivate(game::self ());
 	// entity fog = nextent(world); float found = FALSE;
 	fog = bi::nextent (G->world).ofs ();
 	found = 0.0f;
@@ -411,7 +411,7 @@ void MG_ProgressTest (float request)
 		G->self = Ent (pickup);
 		G->other = Ent (p);
 		// item_health(); health_touch();
-		qc::item_health();
+		qc::item_health(game::self ());
 		qc::health_touch();
 		// dprint(sprintf("mghealthtest: ordinary health %g max %g\n", p.health, p.max_health));
 		bi::dprint (bi::sprintf (QSTRS(55376, "mghealthtest: ordinary health %g max %g\n"), E(p)->health, E(p)->max_health));
@@ -426,7 +426,7 @@ void MG_ProgressTest (float request)
 			G->other = Ent (p);
 			Ent (pickup).set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
 			// item_health(); health_touch();
-			qc::item_health();
+			qc::item_health(game::self ());
 			qc::health_touch();
 			// dprint(sprintf("mghealthtest: mega health %g max %g\n", p.health, p.max_health));
 			bi::dprint (bi::sprintf (QSTRS(55377, "mghealthtest: mega health %g max %g\n"), E(p)->health, E(p)->max_health));
@@ -569,7 +569,7 @@ namespace qct
 void MG_ActivationTestFinish ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_ActivationTestFinish ();
+	qc::MG_ActivationTestFinish (game::self ());
 	QCPP_DONEG();
 }
 void MG_ActivationTest ()

@@ -144,84 +144,84 @@ Ent VR_Tut_Make (Str cls_, glm::vec3 at, float xFlags, Str xModel, glm::vec3 xAn
 	// if(cls == "item_shells")         { item_shells(); }
 	if (QCPP_SEQ(cls_, QSTR(51081, "item_shells")))
 	{
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(cls == "item_spikes")         { item_spikes(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(51082, "item_spikes")))
 	{
-		qc::item_spikes();
+		qc::item_spikes(game::self ());
 		// else if(cls == "item_rockets")        { item_rockets(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(51083, "item_rockets")))
 	{
-		qc::item_rockets();
+		qc::item_rockets(game::self ());
 		// else if(cls == "item_cells")          { item_cells(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(51087, "item_cells")))
 	{
-		qc::item_cells();
+		qc::item_cells(game::self ());
 		// else if(cls == "item_health")         { item_health(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54263, "item_health")))
 	{
-		qc::item_health();
+		qc::item_health(game::self ());
 		// else if(cls == "item_key1")           { item_key1(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(56869, "item_key1")))
 	{
-		qc::item_key1();
+		qc::item_key1(game::self ());
 		// else if(cls == "item_key2")           { item_key2(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(56870, "item_key2")))
 	{
-		qc::item_key2();
+		qc::item_key2(game::self ());
 		// else if(cls == "weapon_shotgun")      { weapon_shotgun(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54093, "weapon_shotgun")))
 	{
-		qc::weapon_shotgun();
+		qc::weapon_shotgun(game::self ());
 		// else if(cls == "weapon_supershotgun") { weapon_supershotgun(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54096, "weapon_supershotgun")))
 	{
-		qc::weapon_supershotgun();
+		qc::weapon_supershotgun(game::self ());
 		// else if(cls == "weapon_nailgun")      { weapon_nailgun(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54099, "weapon_nailgun")))
 	{
-		qc::weapon_nailgun();
+		qc::weapon_nailgun(game::self ());
 		// else if(cls == "weapon_supernailgun") { weapon_supernailgun(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54103, "weapon_supernailgun")))
 	{
-		qc::weapon_supernailgun();
+		qc::weapon_supernailgun(game::self ());
 		// else if(cls == "weapon_axe")          { weapon_axe(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54086, "weapon_axe")))
 	{
-		qc::weapon_axe();
+		qc::weapon_axe(game::self ());
 		// else if(cls == "weapon_knight_sword") { weapon_knight_sword(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54125, "weapon_knight_sword")))
 	{
-		qc::weapon_knight_sword();
+		qc::weapon_knight_sword(game::self ());
 		// else if(cls == "weapon_dagger")       { weapon_dagger(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(56871, "weapon_dagger")))
 	{
-		qc::weapon_dagger();
+		qc::weapon_dagger(game::self ());
 		// else if(cls == "item_armor1")         { item_armor1(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(51088, "item_armor1")))
 	{
-		qc::item_armor1();
+		qc::item_armor1(game::self ());
 		// else if(cls == "vr_debris_piece")     { e.model = xModel; item = FALSE; vr_debris_piece(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(56872, "vr_debris_piece")))
 	{
 		Ent (e).set (&qfields::model, xModel);
 		item = G->cVR_OffHand;
-		qc::vr_debris_piece();
+		qc::vr_debris_piece(game::self ());
 		// else if(cls == "vr_crate")            { item = FALSE; vr_crate(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(55168, "vr_crate")))
@@ -396,13 +396,12 @@ Quake VR: fires its "target" once, when the player touches it at full health (hi
 door that opens only then, as vrtutorial's). Below it, "message" is centerprinted (every 2 seconds while he stays in it).
 */
 // vr_tutorial.qc:148
-void trigger_vr_health_gate ()
+void trigger_vr_health_gate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_vr_health_gate);
-	const Ent self = game::self ();
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = trigger_vr_health_gate_touch;
 	self.set (&qfields::touch, G->trigger_vr_health_gate_touch);
 	// };
@@ -515,7 +514,7 @@ void VR_Spawner_Rouse (Ent xSpawner)
 			// self.enemy = p;
 			game::self ().set (&qfields::enemy, Ent (p));
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 			// self = oself;
 		}
 		// }
@@ -813,18 +812,17 @@ void func_vr_spawner_think ()
 }
 
 // vr_tutorial.qc:312
-void func_vr_spawner_use ()
+void func_vr_spawner_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_vr_spawner_use);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if((self.spawnflags & 1) && (self.vr_spawn_left > 0 || VR_Spawner_Alive(self) > 0))
 	t0 = (float)((int)self->spawnflags & (int)1.0f);
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = self->vr_spawn_left > 0.0f || qc::VR_Spawner_Alive(G->self) > 0.0f;
+		t1 = self->vr_spawn_left > 0.0f || qc::VR_Spawner_Alive(self) > 0.0f;
 	}
 	if (t0 && t1)
 	{
@@ -874,11 +872,10 @@ One stranded more than 64 units below the spot it came in at, out of the player'
 climb out of), comes back to that spot.
 */
 // vr_tutorial.qc:347
-void func_vr_spawner ()
+void func_vr_spawner (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_vr_spawner);
-	const Ent self = game::self ();
 	float t0;
 	int mdl;
 	// if(self.weapon < 5)
@@ -1012,19 +1009,18 @@ Quake VR: a target board (a brush) that breaks into splinters when it is shot, s
 10), firing its "target" (the activator: what broke it). vrtutorial's firing range: a trigger_counter opens the way on.
 */
 // vr_tutorial.qc:413
-void func_vr_target ()
+void func_vr_target (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_vr_target);
-	const Ent self = game::self ();
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// if(self.health <= 0)
 	if (self->health <= 0.0f)
 	{
@@ -1142,11 +1138,10 @@ Quake VR: when used, fires at the player who used it (single player: the player)
 catching practice (vrtutorial's lesson 13).
 */
 // vr_tutorial.qc:482
-void trap_vr_shooter ()
+void trap_vr_shooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_vr_shooter);
-	const Ent self = game::self ();
 	// precache_model("progs/grenade.mdl");
 	bi::precache_model (QSTRS(54214, "progs/grenade.mdl"));
 	// precache_sound("weapons/grenade.wav");
@@ -1437,11 +1432,10 @@ Str VR_Checkpoint_SaveName ()
 }
 
 // vr_tutorial.qc:615
-void VR_Checkpoint_Take ()
+void VR_Checkpoint_Take (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Checkpoint_Take);
-	const Ent self = game::self ();
 	float t0;
 	int p;
 	// if(self.vr_cp_taken)
@@ -1477,15 +1471,14 @@ void VR_Checkpoint_Take ()
 }
 
 // vr_tutorial.qc:636
-void info_vr_checkpoint_think ()
+void info_vr_checkpoint_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_vr_checkpoint_think);
-	const Ent self = game::self ();
 	float t0;
 	int e, t1;
 	// self.nextthink = time + 0.25;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 191818);
+	t1 = QCPP_ADDRESS(self, fld::nextthink, 191818);
 	QCPP_STOREP(t1, QI(G->time + 0.25f));
 	// for(entity e = findradius(self.origin, self.distance); e; e = e.chain)
 	e = bi::findradius (self->origin, self->distance).ofs ();
@@ -1502,7 +1495,7 @@ void info_vr_checkpoint_think ()
 		if (t0 && QF(t1))
 		{
 			// VR_Checkpoint_Take();
-			qc::VR_Checkpoint_Take();
+			qc::VR_Checkpoint_Take(self);
 			// return;
 			return;
 		}
@@ -1531,11 +1524,10 @@ SAVE: taken, the game is saved ("<map>_checkpoint", written over each time) and 
 latest one taken, a death loads that save (the level as it was then: a fight after it starts again) instead.
 */
 // vr_tutorial.qc:662
-void info_vr_checkpoint ()
+void info_vr_checkpoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_vr_checkpoint);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(self.distance <= 0)
 	if (self->distance <= 0.0f)
@@ -1648,11 +1640,10 @@ float VR_Checkpoint_Respawn ()
 }
 
 // vr_tutorial.qc:724
-void target_vr_music_use ()
+void target_vr_music_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_vr_music_use);
-	const Ent self = game::self ();
 	float want, track, ternary;
 	// float want = self.sounds;
 	want = self->sounds;
@@ -1701,22 +1692,20 @@ folder: "hipnotic", "rogue", "dopa", "mg1", "mg3", "id1") "sounds" is that campa
 the game; when the player's Quake has no such track the music is left as it is.
 */
 // vr_tutorial.qc:753
-void target_vr_music ()
+void target_vr_music (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_vr_music);
-	const Ent self = game::self ();
 	// self.use = target_vr_music_use;
 	self.set (&qfields::use, G->target_vr_music_use);
 	// };
 }
 
 // vr_tutorial.qc:761
-void target_vr_message_think ()
+void target_vr_message_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_vr_message_think);
-	const Ent self = game::self ();
 	float sent;
 	int p;
 	// float sent = FALSE;
@@ -1756,11 +1745,10 @@ void target_vr_message_think ()
 }
 
 // vr_tutorial.qc:783
-void target_vr_message_use ()
+void target_vr_message_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_vr_message_use);
-	const Ent self = game::self ();
 	// self.think = target_vr_message_think;
 	self.set (&qfields::think, G->target_vr_message_think);
 	// self.nextthink = time + 0.05;
@@ -1775,11 +1763,10 @@ that long. No new tip shows until it is gone. Shown when used, or with no "targe
 "delay" seconds (default 1) after the map starts.
 */
 // vr_tutorial.qc:795
-void target_vr_message ()
+void target_vr_message (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_vr_message);
-	const Ent self = game::self ();
 	float ternary;
 	// if(self.wait <= 0)
 	if (self->wait <= 0.0f)
@@ -1857,7 +1844,7 @@ void VR_Tutorial_Frame ()
 	{
 		const SelfScope selfScope{Ent (cp)};
 		// VR_Checkpoint_Take();
-		qc::VR_Checkpoint_Take();
+		qc::VR_Checkpoint_Take(game::self ());
 		// self = oself;
 	}
 	// setorigin(p, cp.origin);
@@ -1905,7 +1892,7 @@ void trigger_vr_health_gate_touch ()
 void trigger_vr_health_gate ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_vr_health_gate ();
+	qc::trigger_vr_health_gate (game::self ());
 	QCPP_DONEG();
 }
 void VR_Spawner_Alive ()
@@ -1940,13 +1927,13 @@ void func_vr_spawner_think ()
 void func_vr_spawner_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_vr_spawner_use ();
+	qc::func_vr_spawner_use (game::self ());
 	QCPP_DONEG();
 }
 void func_vr_spawner ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_vr_spawner ();
+	qc::func_vr_spawner (game::self ());
 	QCPP_DONEG();
 }
 void func_vr_target_die ()
@@ -1958,7 +1945,7 @@ void func_vr_target_die ()
 void func_vr_target ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_vr_target ();
+	qc::func_vr_target (game::self ());
 	QCPP_DONEG();
 }
 void trap_vr_shooter_use ()
@@ -1970,7 +1957,7 @@ void trap_vr_shooter_use ()
 void trap_vr_shooter ()
 {
 	float *const qg = qcvm->globals;
-	qc::trap_vr_shooter ();
+	qc::trap_vr_shooter (game::self ());
 	QCPP_DONEG();
 }
 void VR_Restock_Near ()
@@ -2010,13 +1997,13 @@ void VR_Checkpoint_SaveName ()
 void VR_Checkpoint_Take ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Checkpoint_Take ();
+	qc::VR_Checkpoint_Take (game::self ());
 	QCPP_DONEG();
 }
 void info_vr_checkpoint_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_vr_checkpoint_think ();
+	qc::info_vr_checkpoint_think (game::self ());
 	QCPP_DONEG();
 }
 void info_vr_checkpoint_use ()
@@ -2028,7 +2015,7 @@ void info_vr_checkpoint_use ()
 void info_vr_checkpoint ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_vr_checkpoint ();
+	qc::info_vr_checkpoint (game::self ());
 	QCPP_DONEG();
 }
 void VR_Checkpoint_Latest ()
@@ -2044,31 +2031,31 @@ void VR_Checkpoint_Respawn ()
 void target_vr_music_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::target_vr_music_use ();
+	qc::target_vr_music_use (game::self ());
 	QCPP_DONEG();
 }
 void target_vr_music ()
 {
 	float *const qg = qcvm->globals;
-	qc::target_vr_music ();
+	qc::target_vr_music (game::self ());
 	QCPP_DONEG();
 }
 void target_vr_message_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::target_vr_message_think ();
+	qc::target_vr_message_think (game::self ());
 	QCPP_DONEG();
 }
 void target_vr_message_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::target_vr_message_use ();
+	qc::target_vr_message_use (game::self ());
 	QCPP_DONEG();
 }
 void target_vr_message ()
 {
 	float *const qg = qcvm->globals;
-	qc::target_vr_message ();
+	qc::target_vr_message (game::self ());
 	QCPP_DONEG();
 }
 void VR_Tutorial_Frame ()

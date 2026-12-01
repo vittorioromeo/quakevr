@@ -1007,7 +1007,7 @@ struct HitTest
     int still{0};
     float speedMax{0.f};
     int countWas{0};
-    int decalsWas{0};
+    long long decalsWas{0}; // (decals::laidCount: the ring drops its oldest and faded marks, so its size can fall)
     int missedWas{0};
     float healthWas{0.f};
     int blowFrames{0};
@@ -1165,9 +1165,9 @@ void hitChecks(HitTest& t)
         }
         case 9:
         {
-            const int decals = decals::liveCount();
-            Con_Printf("flat_kick_hit_test: the wall: struck %d (ent %d) at %.1f, hits played %d, decals %d -> %d; the foot stopped %d "
-                       "at %d, %.1f units off it\n",
+            const long long decals = decals::laidCount();
+            Con_Printf("flat_kick_hit_test: the wall: struck %d (ent %d) at %.1f, hits played %d, decals laid %lld -> %lld; the foot "
+                       "stopped %d at %d, %.1f units off it\n",
                 r.struck, r.struckEnt, r.struckDist, r.struckSound, t.decalsWas, decals, k.stopped ? 1 : 0, k.stopEnt, k.stopGap);
             hitCheck(k.stopped && k.stopEnt == 0 && k.stopGap > -1.f && k.stopGap < radius + 3.f, "the kicking foot stops at the wall");
             hitCheck(r.struck == 1 && r.struckSound > 0 && decals > t.decalsWas, "the kick on the wall is a melee hit (its sound, a dent)");
@@ -1313,7 +1313,7 @@ void hitChecks(HitTest& t)
                 }
                 t.countWas = hitKicks(t.series) ? report.kicks : report.shoves;
                 t.missedWas = report.missed;
-                t.decalsWas = decals::liveCount();
+                t.decalsWas = decals::laidCount();
                 t.blowFrames = 0;
                 t.stage = HitStage::Blow;
                 t.frames = 0;

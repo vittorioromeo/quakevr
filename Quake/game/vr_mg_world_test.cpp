@@ -74,7 +74,7 @@ void MG_TestTarget ()
 }
 
 // vr_mg_world_test.qc:13
-void MG_TestFinish ()
+void MG_TestFinish (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_TestFinish);
@@ -95,7 +95,7 @@ void MG_TestFinish ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -168,21 +168,21 @@ void MG_TestFrame ()
 	// e.dest = '0 0 64';
 	Ent (e).set (&qfields::dest, glm::vec3(0.0f, 0.0f, 64.0f));
 	// MG_TestCheck(fabs((MG_func_bob_GetPositionForAngle(90) * '0 0 1') - 64) < 0.001, "bob uses authored degrees");
-	t0 = qdot(qc::MG_func_bob_GetPositionForAngle(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+	t0 = qdot(qc::MG_func_bob_GetPositionForAngle(game::self (), 90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
 	qc::MG_TestCheck(float(qbi::fabs(t0 - 64.0f) < 0.00100000005f), QSTRS(61337, "bob uses authored degrees"));
 	// e.count = 0;
 	Ent (e).set (&qfields::count, 0.0f);
 	// e.dest2 = '32 0 0';
 	Ent (e).set (&qfields::dest2, glm::vec3(32.0f, 0.0f, 0.0f));
 	// MG_TestCheck(fabs((MG_func_bob_GetPositionForAngle(0) * '1 0 0') - 32) < 0.001, "bob cosine second amplitude");
-	t0 = qdot(qc::MG_func_bob_GetPositionForAngle(0.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+	t0 = qdot(qc::MG_func_bob_GetPositionForAngle(game::self (), 0.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 	qc::MG_TestCheck(float(qbi::fabs(t0 - 32.0f) < 0.00100000005f), QSTRS(61341, "bob cosine second amplitude"));
 	// e.angles = '0 0 -15';
 	Ent (e).set (&qfields::angles, glm::vec3(0.0f, 0.0f, -15.0f));
 	// e.avelocity = '0 90 0';
 	Ent (e).set (&qfields::avelocity, glm::vec3(0.0f, 90.0f, 0.0f));
 	// MG_rotate_object_continuously_tick(1);
-	qc::MG_rotate_object_continuously_tick(1.0f);
+	qc::MG_rotate_object_continuously_tick(game::self (), 1.0f);
 	// MG_TestCheck(e.angles_y == 90 && e.angles_z == 345, "rotation and negative roll normalization");
 	t0 = E(e)->angles.y == 90.0f;
 	if (QI(t0))
@@ -201,7 +201,7 @@ void MG_TestFrame ()
 	// e.MG_tick = MG_rotate_object_continuously_tick;
 	Ent (e).set (&qfields::MG_tick, G->MG_rotate_object_continuously_tick);
 	// MG_rotate_object_continuously_use();
-	qc::MG_rotate_object_continuously_use();
+	qc::MG_rotate_object_continuously_use(game::self ());
 	// MG_rotate_object_tween_tick(1);
 	qc::MG_rotate_object_tween_tick(1.0f);
 	// MG_TestCheck(e.state == RotateStateOn && e.speed == 1, "rotation accelerates on");
@@ -212,7 +212,7 @@ void MG_TestFrame ()
 	}
 	qc::MG_TestCheck(float(t0 && t1), QSTRS(61347, "rotation accelerates on"));
 	// MG_rotate_object_continuously_use();
-	qc::MG_rotate_object_continuously_use();
+	qc::MG_rotate_object_continuously_use(game::self ());
 	// MG_rotate_object_tween_tick(1);
 	qc::MG_rotate_object_tween_tick(1.0f);
 	// MG_TestCheck(e.state == RotateStateOff && !e.MG_registered, "rotation decelerates off");
@@ -236,7 +236,7 @@ void MG_TestFrame ()
 	Ent (p).set (&qfields::origin, glm::vec3(95.0f, 0.0f, 0.0f));
 	// MG_TestCheck(fabs(MG_trigger_fog_transition_touch_get_tween(p) - 0.25) < 0.001,
 	// "fog interpolates translated brush bounds");
-	qc::MG_TestCheck(float(qbi::fabs(qc::MG_trigger_fog_transition_touch_get_tween(Ent (p)) - 0.25f) < 0.00100000005f), QSTRS(61361, "fog interpolates translated brush bounds"));
+	qc::MG_TestCheck(float(qbi::fabs(qc::MG_trigger_fog_transition_touch_get_tween(game::self (), Ent (p)) - 0.25f) < 0.00100000005f), QSTRS(61361, "fog interpolates translated brush bounds"));
 	// p.origin = porigin;
 	Ent (p).set (&qfields::origin, porigin);
 	// MG_TestCheck(p.MG_fog_valid && fabs(p.fog_density - fog.fog_density) < 0.001,
@@ -280,7 +280,7 @@ void MG_TestFrame ()
 		// hazard.spawnflags = FUNC_HURT_START_ON;
 		Ent (hazard).set (&qfields::spawnflags, G->TRUE_);
 		// func_hurt();
-		qc::func_hurt();
+		qc::func_hurt(game::self ());
 		// entity player = spawn();
 		player = bi::spawn ().ofs ();
 		// player.classname = "player";
@@ -344,7 +344,7 @@ void MG_TestFrame ()
 		// MG_TestCheck(player.health == 70, "hand and body share authored damage cooldown");
 		qc::MG_TestCheck(float(E(player)->health == 70.0f), QSTRS(61370, "hand and body share authored damage cooldown"));
 		// MG_func_hurt_use();
-		qc::MG_func_hurt_use();
+		qc::MG_func_hurt_use(game::self ());
 		// hazard.attack_finished = 0;
 		Ent (hazard).set (&qfields::attack_finished, 0.0f);
 		// MG_func_hurt_touch();
@@ -385,7 +385,7 @@ void MG_TestFrame ()
 		// projectile.origin = (other.absmin + other.absmax) * 0.5;
 		Ent (projectile).set (&qfields::origin, (E(G->other)->absmin + E(G->other)->absmax) * 0.5f);
 		// spawn_touchblood(10);
-		qc::spawn_touchblood(10.0f);
+		qc::spawn_touchblood(game::self (), 10.0f);
 		// MG_TestCheck(vr_blood_sent == MG_test_blood, "brush impact emits no blood");
 		qc::MG_TestCheck(float(G->vr_blood_sent == G->MG_test_blood), QSTRS(61374, "brush impact emits no blood"));
 		// remove(projectile);
@@ -435,7 +435,7 @@ void MG_TestTarget ()
 void MG_TestFinish ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_TestFinish ();
+	qc::MG_TestFinish (game::self ());
 	QCPP_DONEG();
 }
 void MG_TestFrame ()

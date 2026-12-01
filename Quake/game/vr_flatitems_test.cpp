@@ -182,117 +182,117 @@ Ent VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 	if (xKind == 0.0f)
 	{
 		Ent (it).set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR1_));
-		qc::item_armor1();
+		qc::item_armor1(game::self ());
 		// else if(xKind == 1)  { it.classname = ITEM_NAME_ARMOR2;   item_armor2(); }
 	}
 	else if (xKind == 1.0f)
 	{
 		Ent (it).set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR2_));
-		qc::item_armor2();
+		qc::item_armor2(game::self ());
 		// else if(xKind == 2)  { it.classname = ITEM_NAME_ARMORINV; item_armorInv(); }
 	}
 	else if (xKind == 2.0f)
 	{
 		Ent (it).set (&qfields::classname, game::Str (G->ITEM_NAME_ARMORINV_));
-		qc::item_armorInv();
+		qc::item_armorInv(game::self ());
 		// else if(xKind == 3)  { it.classname = "item_key1";   item_key1(); }
 	}
 	else if (xKind == 3.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(56869, "item_key1"));
-		qc::item_key1();
+		qc::item_key1(game::self ());
 		// else if(xKind == 4)  { it.classname = "item_key2";   item_key2(); }
 	}
 	else if (xKind == 4.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(56870, "item_key2"));
-		qc::item_key2();
+		qc::item_key2(game::self ());
 		// else if(xKind == 5)  { it.classname = "item_artifact_envirosuit"; item_artifact_envirosuit(); }
 	}
 	else if (xKind == 5.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(53999, "item_artifact_envirosuit"));
-		qc::item_artifact_envirosuit();
+		qc::item_artifact_envirosuit(game::self ());
 		// else if(xKind == 6)  { it.classname = "item_sigil"; it.spawnflags = 1; item_sigil(); }
 	}
 	else if (xKind == 6.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(53882, "item_sigil"));
 		Ent (it).set (&qfields::spawnflags, 1.0f);
-		qc::item_sigil();
+		qc::item_sigil(game::self ());
 		// else if(xKind == 7)  { it.classname = "item_shells"; item_shells(); }
 	}
 	else if (xKind == 7.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51081, "item_shells"));
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(xKind == 8)  { it.classname = "item_health"; item_health(); }
 	}
 	else if (xKind == 8.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(54263, "item_health"));
-		qc::item_health();
+		qc::item_health(game::self ());
 		// else if(xKind == 9)  { it.classname = "item_artifact_super_damage"; item_artifact_super_damage(); }
 	}
 	else if (xKind == 9.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(54001, "item_artifact_super_damage"));
-		qc::item_artifact_super_damage();
+		qc::item_artifact_super_damage(game::self ());
 		// else if(xKind == 10) { it.classname = "item_artifact_invulnerability"; item_artifact_invulnerability(); }
 	}
 	else if (xKind == 10.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(53997, "item_artifact_invulnerability"));
-		qc::item_artifact_invulnerability();
+		qc::item_artifact_invulnerability(game::self ());
 		// else if(xKind == 11) { it.classname = "item_artifact_invisibility"; item_artifact_invisibility(); }
 	}
 	else if (xKind == 11.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(53998, "item_artifact_invisibility"));
-		qc::item_artifact_invisibility();
+		qc::item_artifact_invisibility(game::self ());
 		// else if(xKind == 12) { it.classname = "weapon_supershotgun"; weapon_supershotgun(); }
 	}
 	else if (xKind == 12.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(54096, "weapon_supershotgun"));
-		qc::weapon_supershotgun();
+		qc::weapon_supershotgun(game::self ());
 		// else if(xKind == 13) { it.classname = "item_rockets"; item_rockets(); }
 	}
 	else if (xKind == 13.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51083, "item_rockets"));
-		qc::item_rockets();
+		qc::item_rockets(game::self ());
 		// else if(xKind == 14) { it.classname = "item_cells"; item_cells(); }
 	}
 	else if (xKind == 14.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51087, "item_cells"));
-		qc::item_cells();
+		qc::item_cells(game::self ());
 		// else if(xKind == 15) { it.classname = "item_spikes"; item_spikes(); }
 	}
 	else if (xKind == 15.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51082, "item_spikes"));
-		qc::item_spikes();
+		qc::item_spikes(game::self ());
 		// else if(xKind == 16) { it.classname = "item_shells"; item_shells(); }  // (his shells full: it stays)
 	}
 	else if (xKind == 16.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51081, "item_shells"));
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(xKind == 17) { it.classname = "item_health"; item_health(); }  // (his health full: it stays)
 	}
 	else if (xKind == 17.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(54263, "item_health"));
-		qc::item_health();
+		qc::item_health(game::self ());
 		// else if(xKind == 18) { it.classname = "item_health"; it.spawnflags = H_MEGA; item_health(); } // (over 100)
 	}
 	else if (xKind == 18.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(54263, "item_health"));
 		Ent (it).set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
-		qc::item_health();
+		qc::item_health(game::self ());
 		// else // a backpack, as a monster drops it (DropBackpack: the armed grunts' too), put on his way at rest
 		// entity d = spawn();
 	}
@@ -306,7 +306,7 @@ Ent VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 		// self = d;
 		G->self = Ent (d);
 		// DropBackpack();
-		qc::DropBackpack();
+		qc::DropBackpack(game::self ());
 		// self = oldself;
 		G->self = Ent (oldself);
 		// remove(d);
@@ -1695,7 +1695,7 @@ void VR_FFX_PropFist (Ent p)
 		// self = vr_ffx_item;
 		G->self = G->vr_ffx_item;
 		// vr_debris_piece();
-		qc::vr_debris_piece();
+		qc::vr_debris_piece(game::self ());
 		// self = oldself;
 		G->self = Ent (oldself);
 		// VR_FFX_LookAt(p, vr_ffx_item);
@@ -1928,7 +1928,7 @@ void VR_FFX_PropFist (Ent p)
 		// vr_spawn_live = 1;
 		G->vr_spawn_live = 1.0f;
 		// light_torch_small_walltorch();
-		qc::light_torch_small_walltorch();
+		qc::light_torch_small_walltorch(game::self ());
 		// vr_spawn_live = oldLive;
 		G->vr_spawn_live = oldLive;
 		// self = oldself;
@@ -2391,7 +2391,7 @@ void VR_FFX_TwoHandGrab (Ent p)
 			// self = vr_ffx_item;
 			G->self = G->vr_ffx_item;
 			// vr_debris_piece();
-			qc::vr_debris_piece();
+			qc::vr_debris_piece(game::self ());
 			// self = oldself;
 			G->self = Ent (oldself);
 			// VR_FFX_LookAt(p, vr_ffx_item);
@@ -2804,7 +2804,7 @@ void VR_FFX_RouteSetup (Ent p)
 		}
 		qc::VRGiveEntWeapon(p, hand, ternary_77505, 0.0f, ternary_77506);
 		// W_SetCurrentAmmoFor(hand);
-		qc::W_SetCurrentAmmoFor(hand);
+		qc::W_SetCurrentAmmoFor(game::self (), hand);
 		// }
 		h = h + 1.0f;
 	}
@@ -2845,7 +2845,7 @@ void VR_FFX_RouteSetup (Ent p)
 			// self = b;
 			G->self = Ent (b);
 			// vr_debris_piece();
-			qc::vr_debris_piece();
+			qc::vr_debris_piece(game::self ());
 			// self = p;
 			G->self = p;
 			// VR_Carry_Start(p, pHand, b);
@@ -3592,7 +3592,7 @@ float VR_FFX_GuideMet (Ent p)
 }
 
 // vr_flatitems_test.qc:1463
-void VR_FFX_GuideTouch ()
+void VR_FFX_GuideTouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FFX_GuideTouch);
@@ -3605,13 +3605,13 @@ void VR_FFX_GuideTouch ()
 	// vr_ffx_guideHit = TRUE;
 	G->vr_ffx_guideHit = G->TRUE_;
 	// if(vr_ffx_guideGren == self)
-	if (G->vr_ffx_guideGren == G->self)
+	if (G->vr_ffx_guideGren == self)
 	{
 		// vr_ffx_guideGren = world;
 		G->vr_ffx_guideGren = G->world;
 	}
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -3865,8 +3865,8 @@ void VR_FFX_Guide (Ent p)
 		{
 			const SelfScope selfScope (p);
 			// float catches = VR_Grenade_HandCatches(cVR_OffHand, VR_Blow(cVR_OffHand));
-			I(OFS_RETURN) = qc::VR_Blow(G->cVR_OffHand).ofs ();
-			catches = qc::VR_Grenade_HandCatches(G->cVR_OffHand, Ent (QI(F(OFS_RETURN))));
+			I(OFS_RETURN) = qc::VR_Blow(game::self (), G->cVR_OffHand).ofs ();
+			catches = qc::VR_Grenade_HandCatches(game::self (), G->cVR_OffHand, Ent (QI(F(OFS_RETURN))));
 			// self = oself;
 		}
 		// float guides = VR_FlatThrow_Guides(p, cVR_OffHand);
@@ -4487,7 +4487,7 @@ void VR_FFX_GuideMet ()
 void VR_FFX_GuideTouch ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FFX_GuideTouch ();
+	qc::VR_FFX_GuideTouch (game::self ());
 	QCPP_DONEG();
 }
 void VR_FFX_GuideThrowAt ()

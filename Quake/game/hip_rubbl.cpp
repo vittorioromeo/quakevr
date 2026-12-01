@@ -80,11 +80,10 @@ void hipRubbleTouch ()
 }
 
 // hip_rubbl.qc:24
-void hipThrowRubble (Str rubblename)
+void hipThrowRubble (Ent self, Str rubblename)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hipThrowRubble);
-	const Ent self = game::self ();
 	int newent, t0, t1;
 	// newent = spawn();
 	newent = bi::spawn ().ofs ();
@@ -137,11 +136,10 @@ void hipThrowRubble (Str rubblename)
 }
 
 // hip_rubbl.qc:49
-void hip_rubble_use ()
+void hip_rubble_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hip_rubble_use);
-	const Ent self = game::self ();
 	float index, which, t0;
 	// float index = 0;
 	index = 0.0f;
@@ -162,19 +160,19 @@ s376856:
 	if (which == 1.0f)
 	{
 		// hipThrowRubble(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-		qc::hipThrowRubble(Str (QI(qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
+		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 		// else if(which == 2)
 	}
 	else if (which == 2.0f)
 	{
 		// hipThrowRubble(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-		qc::hipThrowRubble(Str (QI(qc::VR_ModelOr(QSTRS(62094, "progs/rubble3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")).bits ())));
+		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(QSTRS(62094, "progs/rubble3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")).bits ())));
 		// else
 		// hipThrowRubble(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
 	}
 	else
 	{
-		qc::hipThrowRubble(Str (QI(qc::VR_ModelOr(QSTRS(62093, "progs/rubble2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")).bits ())));
+		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(QSTRS(62093, "progs/rubble2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")).bits ())));
 		// index += 1;
 	}
 	index = index + 1.0f;
@@ -189,11 +187,10 @@ s376856:
   "count" is the number of pieces of rubble to spawn.  Default is 1.
 */
 // hip_rubbl.qc:86
-void func_rubble ()
+void func_rubble (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble);
-	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
@@ -222,11 +219,10 @@ void func_rubble ()
   "count" is the number of pieces of rubble to spawn.  Default is 1.
 */
 // hip_rubbl.qc:104
-void func_rubble1 ()
+void func_rubble1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble1);
-	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 	// precache_sound("zombie/z_hit.wav");
@@ -251,11 +247,10 @@ void func_rubble1 ()
   "count" is the number of pieces of rubble to spawn.  Default is 1.
 */
 // hip_rubbl.qc:120
-void func_rubble2 ()
+void func_rubble2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble2);
-	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62094, "progs/rubble3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")).bits ())));
 	// precache_sound("zombie/z_hit.wav");
@@ -280,11 +275,10 @@ void func_rubble2 ()
   "count" is the number of pieces of rubble to spawn.  Default is 1.
 */
 // hip_rubbl.qc:136
-void func_rubble3 ()
+void func_rubble3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble3);
-	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62093, "progs/rubble2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")).bits ())));
 	// precache_sound("zombie/z_hit.wav");
@@ -316,37 +310,37 @@ void hipRubbleTouch ()
 void hipThrowRubble ()
 {
 	float *const qg = qcvm->globals;
-	qc::hipThrowRubble (Str (I(OFS_PARM0)));
+	qc::hipThrowRubble (game::self (), Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void hip_rubble_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::hip_rubble_use ();
+	qc::hip_rubble_use (game::self ());
 	QCPP_DONEG();
 }
 void func_rubble ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_rubble ();
+	qc::func_rubble (game::self ());
 	QCPP_DONEG();
 }
 void func_rubble1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_rubble1 ();
+	qc::func_rubble1 (game::self ());
 	QCPP_DONEG();
 }
 void func_rubble2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_rubble2 ();
+	qc::func_rubble2 (game::self ());
 	QCPP_DONEG();
 }
 void func_rubble3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_rubble3 ();
+	qc::func_rubble3 (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -138,6 +138,9 @@ struct GameReport
     int footLanded{0};       // ... that T_Damage_VRMelee counted as a melee blow landed on it (vr_melee_blows)
     float footZone{-1.f};    // the last one's hit zone (hit_zone: -1 none read)
     float footDamage{0.f};   // ... the health it took
+    float footAsked{0.f};    // ... the damage it was dealt (before its hit zone and armour)
+    float footPlates{0.f};   // ... its armour plates' type then (vr_ar_type: 0 none)
+    float footPlated{0.f};   // ... the damage its plates took (vr_ar_last_save: VR_AgArmor_Damage)
 };
 [[nodiscard]] GameReport& gameReport();
 

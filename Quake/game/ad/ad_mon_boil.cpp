@@ -127,7 +127,7 @@ void ad_boil_stand1 ()
 	const FnFrame frame (fnum::ad_boil_stand1);
 	// void() ad_boil_stand1 = [ $stand1, ad_boil_stand2 ] {ad_monster_idle_sound(); ad_ai_stand();}
 	QCPP_STATE(0.0f, G->ad_boil_stand2);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
 
@@ -289,7 +289,7 @@ void ad_boil_walk1 ()
 	// void() ad_boil_walk1 = [ $walk1, ad_boil_walk2 ] {
 	QCPP_STATE(16.0f, G->ad_boil_walk2);
 	// ad_monster_idle_sound(); ad_ai_walk(0);};
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -300,7 +300,7 @@ void ad_boil_walk2 ()
 	const FnFrame frame (fnum::ad_boil_walk2);
 	// void() ad_boil_walk2 = [ $walk2, ad_boil_walk3 ] {ad_monster_footstep(ad_TRUE);ad_ai_walk(3);};
 	QCPP_STATE(17.0f, G->ad_boil_walk3);
-	qc::ad_monster_footstep (G->TRUE_);
+	qc::ad_monster_footstep (game::self (), G->TRUE_);
 	qc::ad_ai_walk (3.0f);
 }
 
@@ -381,7 +381,7 @@ void ad_boil_walk10 ()
 	const FnFrame frame (fnum::ad_boil_walk10);
 	// void() ad_boil_walk10 = [ $walk10, ad_boil_walk11 ] {ad_monster_footstep(ad_TRUE);ad_ai_walk(3);};
 	QCPP_STATE(25.0f, G->ad_boil_walk11);
-	qc::ad_monster_footstep (G->TRUE_);
+	qc::ad_monster_footstep (game::self (), G->TRUE_);
 	qc::ad_ai_walk (3.0f);
 }
 
@@ -452,7 +452,7 @@ void ad_boil_run1 ()
 	const FnFrame frame (fnum::ad_boil_run1);
 	// void() ad_boil_run1 = [ $run1, ad_boil_run2 ] {ad_monster_footstep(ad_TRUE);ad_ai_run(4);};
 	QCPP_STATE(32.0f, G->ad_boil_run2);
-	qc::ad_monster_footstep (G->TRUE_);
+	qc::ad_monster_footstep (game::self (), G->TRUE_);
 	qc::ad_ai_run (4.0f);
 }
 
@@ -463,7 +463,7 @@ void ad_boil_run2 ()
 	const FnFrame frame (fnum::ad_boil_run2);
 	// void() ad_boil_run2 = [ $run2, ad_boil_run3 ] {ad_monster_idle_sound(); ad_ai_run(16);};
 	QCPP_STATE(33.0f, G->ad_boil_run3);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_run (16.0f);
 }
 
@@ -494,7 +494,7 @@ void ad_boil_run5 ()
 	const FnFrame frame (fnum::ad_boil_run5);
 	// void() ad_boil_run5 = [ $run5, ad_boil_run6 ] {ad_monster_footstep(ad_TRUE);ad_ai_run(4);};
 	QCPP_STATE(36.0f, G->ad_boil_run6);
-	qc::ad_monster_footstep (G->TRUE_);
+	qc::ad_monster_footstep (game::self (), G->TRUE_);
 	qc::ad_ai_run (4.0f);
 }
 
@@ -529,85 +529,85 @@ void ad_boil_run8 ()
 }
 
 // ad/ad_mon_boil.qc:87
-void ad_boil_expl1 ()
+void ad_boil_expl1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl1);
 	// void() ad_boil_expl1 = [ $explode1, ad_boil_expl2 ] {ad_ai_face();
 	QCPP_STATE(40.0f, G->ad_boil_expl2);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (self);
 	// sound (self, ad_CHAN_VOICE, "zombie/boil_windup.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(68865, "zombie/boil_windup.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(68865, "zombie/boil_windup.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_boil.qc:89
-void ad_boil_expl2 ()
+void ad_boil_expl2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl2);
 	// void() ad_boil_expl2 = [ $explode2, ad_boil_expl3 ] {ad_ai_face();};
 	QCPP_STATE(41.0f, G->ad_boil_expl3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:90
-void ad_boil_expl3 ()
+void ad_boil_expl3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl3);
 	// void() ad_boil_expl3 = [ $explode3, ad_boil_expl4 ] {ad_ai_face();};
 	QCPP_STATE(42.0f, G->ad_boil_expl4);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:91
-void ad_boil_expl4 ()
+void ad_boil_expl4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl4);
 	// void() ad_boil_expl4 = [ $explode4, ad_boil_expl5 ] {ad_ai_face();};
 	QCPP_STATE(43.0f, G->ad_boil_expl5);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:92
-void ad_boil_expl5 ()
+void ad_boil_expl5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl5);
 	// void() ad_boil_expl5 = [ $explode5, ad_boil_expl6 ] {ad_ai_face();};
 	QCPP_STATE(44.0f, G->ad_boil_expl6);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:93
-void ad_boil_expl6 ()
+void ad_boil_expl6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl6);
 	// void() ad_boil_expl6 = [ $explode6, ad_boil_expl7 ] {ad_ai_face();};
 	QCPP_STATE(45.0f, G->ad_boil_expl7);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:94
-void ad_boil_expl7 ()
+void ad_boil_expl7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl7);
 	// void() ad_boil_expl7 = [ $explode7, ad_boil_expl8 ] {ad_ai_face();};
 	QCPP_STATE(46.0f, G->ad_boil_expl8);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:95
-void ad_boil_expl8 ()
+void ad_boil_expl8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl8);
 	// void() ad_boil_expl8 = [ $explode8, ad_boil_expl9 ] {ad_ai_face();};
 	QCPP_STATE(47.0f, G->ad_boil_expl9);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:96
@@ -686,7 +686,7 @@ void ad_boil_checktarget ()
 		QCPP_DONE(); return;
 	}
 	// ad_enemy_vis = ad_visible(ad_client);
-	G->ad_enemy_vis = qc::ad_visible(Ent (ad_client));
+	G->ad_enemy_vis = qc::ad_visible(game::self (), Ent (ad_client));
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
@@ -695,7 +695,7 @@ void ad_boil_checktarget ()
 	// self.enemy = ad_client;
 	game::self ().set (&qfields::enemy, Ent (ad_client));
 	// self.ad_enemydist = ad_range_distance(ad_client, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(Ent (ad_client), G->cVR_OffHand);
+	F(OFS_RETURN) = qc::ad_range_distance(game::self (), Ent (ad_client), G->cVR_OffHand);
 	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 	// if (self.ad_enemydist < self.t_width) self.ad_th_melee();
 	if (E(G->self)->ad_enemydist < E(G->self)->t_width)
@@ -707,11 +707,10 @@ void ad_boil_checktarget ()
 }
 
 // ad/ad_mon_boil.qc:147
-void ad_boil_squirtblood ()
+void ad_boil_squirtblood (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_squirtblood);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.waitmin < time) {
 	if (self->waitmin < G->time)
@@ -722,14 +721,14 @@ void ad_boil_squirtblood ()
 		t0 = t0 + (F(OFS_RETURN) * self->wait);
 		self.set (&qfields::waitmin, t0);
 		// sound (self, ad_CHAN_WEAPON, "zombie/boil_squirt.wav", 1, ad_ATTN_IDLE);
-		qc::sound(G->self, G->TRUE_, QSTRS(68866, "zombie/boil_squirt.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->TRUE_, QSTRS(68866, "zombie/boil_squirt.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		// ad_SpawnProjectileMeat(self,self.origin,self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
-		qc::ad_SpawnProjectileMeat(G->self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
+		qc::ad_SpawnProjectileMeat(self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 		// if (random() < 0.25) ad_SpawnProjectileMeat(self,self.origin,self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
 		t0 = qbi::random() < 0.25f;
 		if (QI(t0))
 		{
-			qc::ad_SpawnProjectileMeat(G->self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
+			qc::ad_SpawnProjectileMeat(self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 		}
 		// };
 	}
@@ -749,8 +748,8 @@ void ad_boil_hoba1 ()
 	t0 = t0 + t1;
 	game::self ().set (&qfields::nextthink, t0);
 	// ad_monster_idle_sound();ad_boil_squirtblood();ad_boil_checktarget();
-	qc::ad_monster_idle_sound();
-	qc::ad_boil_squirtblood();
+	qc::ad_monster_idle_sound(game::self ());
+	qc::ad_boil_squirtblood(game::self ());
 	qc::ad_boil_checktarget();
 	// };
 }
@@ -793,14 +792,14 @@ void ad_boil_hoba4 ()
 }
 
 // ad/ad_mon_boil.qc:170
-void ad_boil_HexpA1 ()
+void ad_boil_HexpA1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_HexpA1);
 	// void() ad_boil_HexpA1 = [ $hobA2, ad_boil_HexpA2 ] {
 	QCPP_STATE(50.0f, G->ad_boil_HexpA2);
 	// sound (self, ad_CHAN_VOICE, "zombie/boil_windup.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(68865, "zombie/boil_windup.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(68865, "zombie/boil_windup.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_boil.qc:172
@@ -890,8 +889,8 @@ void ad_boil_hobb1 ()
 	t0 = t0 + t1;
 	game::self ().set (&qfields::nextthink, t0);
 	// ad_monster_idle_sound();ad_boil_squirtblood();ad_boil_checktarget();
-	qc::ad_monster_idle_sound();
-	qc::ad_boil_squirtblood();
+	qc::ad_monster_idle_sound(game::self ());
+	qc::ad_boil_squirtblood(game::self ());
 	qc::ad_boil_checktarget();
 	// };
 }
@@ -934,14 +933,14 @@ void ad_boil_hobb4 ()
 }
 
 // ad/ad_mon_boil.qc:193
-void ad_boil_HexpB1 ()
+void ad_boil_HexpB1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_HexpB1);
 	// void() ad_boil_HexpB1 = [ $hobB2, ad_boil_HexpB2 ] {
 	QCPP_STATE(60.0f, G->ad_boil_HexpB2);
 	// sound (self, ad_CHAN_VOICE, "zombie/boil_windup.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(68865, "zombie/boil_windup.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(68865, "zombie/boil_windup.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_boil.qc:195
@@ -1018,16 +1017,15 @@ void ad_boil_HexpB9 ()
 }
 
 // ad/ad_mon_boil.qc:208
-void ad_boil_pain (Ent, Ent, float)
+void ad_boil_pain (Ent self, Ent, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_pain);
-	const Ent self = game::self ();
 	bool t0;
 	// ad_SpawnProjectileSmoke(self.origin, self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
 	qc::ad_SpawnProjectileSmoke(self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 	// ad_SpawnProjectileMeat(self,self.origin, self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
-	qc::ad_SpawnProjectileMeat(G->self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
+	qc::ad_SpawnProjectileMeat(self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 	// if (random() < 0.5) {
 	t0 = qbi::random() < 0.5f;
 	if (t0)
@@ -1035,7 +1033,7 @@ void ad_boil_pain (Ent, Ent, float)
 		// ad_SpawnProjectileSmoke(self.origin, self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
 		qc::ad_SpawnProjectileSmoke(self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 		// ad_SpawnProjectileMeat(self,self.origin, self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
-		qc::ad_SpawnProjectileMeat(G->self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
+		qc::ad_SpawnProjectileMeat(self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 	}
 	// return;
 }
@@ -1190,7 +1188,7 @@ void ad_boil_explode ()
 	}
 	if (E(G->self)->healamount > 0.0f)
 	{
-		qc::ad_DropHealthpack();
+		qc::ad_DropHealthpack(game::self ());
 	}
 	// };
 }
@@ -1222,7 +1220,7 @@ void ad_monster_boil ()
 	float t0, t1;
 	glm::vec3 v0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -1702,49 +1700,49 @@ void ad_boil_run8 ()
 void ad_boil_expl1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl1 ();
+	qc::ad_boil_expl1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl2 ();
+	qc::ad_boil_expl2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl3 ();
+	qc::ad_boil_expl3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl4 ();
+	qc::ad_boil_expl4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl5 ();
+	qc::ad_boil_expl5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl6 ();
+	qc::ad_boil_expl6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl7 ();
+	qc::ad_boil_expl7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl8 ();
+	qc::ad_boil_expl8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl9 ()
@@ -1766,7 +1764,7 @@ void ad_boil_checktarget ()
 void ad_boil_squirtblood ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_squirtblood ();
+	qc::ad_boil_squirtblood (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_hoba1 ()
@@ -1796,7 +1794,7 @@ void ad_boil_hoba4 ()
 void ad_boil_HexpA1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_HexpA1 ();
+	qc::ad_boil_HexpA1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_HexpA2 ()
@@ -1874,7 +1872,7 @@ void ad_boil_hobb4 ()
 void ad_boil_HexpB1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_HexpB1 ();
+	qc::ad_boil_HexpB1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_HexpB2 ()
@@ -1928,7 +1926,7 @@ void ad_boil_HexpB9 ()
 void ad_boil_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_boil_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_boil_explode ()

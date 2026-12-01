@@ -886,7 +886,7 @@ void VR_AG_RemoveWith (Ent e)
 }
 
 // vr_wornpack.qc:434
-void VR_WP_Think ()
+void VR_WP_Think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WP_Think);
@@ -894,7 +894,7 @@ void VR_WP_Think ()
 	int pk, g_;
 	glm::vec3 v0, v1;
 	// entity pk = self;
-	pk = G->self.ofs ();
+	pk = self.ofs ();
 	// entity g = pk.vr_wp_wearer;
 	g_ = E(pk)->vr_wp_wearer.ofs ();
 	// if(pk.vr_wp_state == VR_WP_OFF)
@@ -1572,11 +1572,10 @@ float VR_WP_HandOnPack (Ent m, Ent pl, float hand)
 }
 
 // vr_wornpack.qc:723
-float VR_WP_DeathLoot ()
+float VR_WP_DeathLoot (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WP_DeathLoot);
-	const Ent self = game::self ();
 	float t0;
 	int pk;
 	// if(!self.vr_wp_had)
@@ -1593,12 +1592,12 @@ float VR_WP_DeathLoot ()
 	// if(pk && pk.vr_wp_wearer == self && pk.vr_wp_state != VR_WP_OFF)
 	if (pk)
 	{
-		t0 = E(pk)->vr_wp_wearer == G->self;
+		t0 = E(pk)->vr_wp_wearer == self;
 	}
 	if ((QF(pk) && t0) && E(pk)->vr_wp_state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// VR_WP_Stock(pk, self);
-		qc::VR_WP_Stock(Ent (pk), G->self);
+		qc::VR_WP_Stock(Ent (pk), self);
 		// VR_WP_Dead(pk);
 		qc::VR_WP_Dead(Ent (pk));
 	}
@@ -1705,7 +1704,7 @@ void VR_AG_RemoveWith ()
 void VR_WP_Think ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WP_Think ();
+	qc::VR_WP_Think (game::self ());
 	QCPP_DONEG();
 }
 void VR_WP_Ranged ()
@@ -1761,6 +1760,6 @@ void VR_WP_HandOnPack ()
 void VR_WP_DeathLoot ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WP_DeathLoot ();
+	F(OFS_RETURN) = qc::VR_WP_DeathLoot (game::self ());
 }
 } // namespace qct

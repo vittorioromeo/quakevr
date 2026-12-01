@@ -50,40 +50,38 @@ namespace qc
 {
 
 // rogue_buzzsaw.qc:7
-void buzzsaw_stand1 ()
+void buzzsaw_stand1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_stand1);
-	const Ent self = game::self ();
 	// void() buzzsaw_stand1 = [ $buzzsaw, buzzsaw_stand1 ]
 	QCPP_STATE(0.0f, G->buzzsaw_stand1);
 	// if(self.pain_finished < time)
 	if (self->pain_finished < G->time)
 	{
 		// sound(self, CHAN_VOICE, "buzz/buzz1.wav", 0.2, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62296, "buzz/buzz1.wav"), 0.200000003f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62296, "buzz/buzz1.wav"), 0.200000003f, G->TRUE_);
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 	}
 	// self.angles_x = self.angles_x - 60;
-	QSETF(G->self, fld::angles_x, 378573, self->angles.x - 60.0f);
+	QSETF(self, fld::angles_x, 378573, self->angles.x - 60.0f);
 	// self.avelocity_x = 60;
-	QSETF(G->self, fld::avelocity_x, 378575, 60.0f);
+	QSETF(self, fld::avelocity_x, 378575, 60.0f);
 	// };
 }
 
 // rogue_buzzsaw.qc:20
-void buzzsaw_fly ()
+void buzzsaw_fly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_fly);
-	const Ent self = game::self ();
 	glm::vec3 dir;
 	// if(self.pain_finished < time)
 	if (self->pain_finished < G->time)
 	{
 		// sound(self, CHAN_VOICE, "buzz/buzz1.wav", 0.2, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62296, "buzz/buzz1.wav"), 0.200000003f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62296, "buzz/buzz1.wav"), 0.200000003f, G->TRUE_);
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 	}
@@ -94,22 +92,22 @@ void buzzsaw_fly ()
 	// dir = dir * self.speed;
 	dir = dir * self->speed;
 	// setorigin(self, self.origin + dir);
-	bi::setorigin (G->self, self->origin + dir);
+	bi::setorigin (self, self->origin + dir);
 	// self.angles_x = self.angles_x - 60;
-	QSETF(G->self, fld::angles_x, 378606, self->angles.x - 60.0f);
+	QSETF(self, fld::angles_x, 378606, self->angles.x - 60.0f);
 	// self.avelocity_x = 60;
-	QSETF(G->self, fld::avelocity_x, 378608, 60.0f);
+	QSETF(self, fld::avelocity_x, 378608, 60.0f);
 	// };
 }
 
 // rogue_buzzsaw.qc:46
-void buzzsaw_fly1 ()
+void buzzsaw_fly1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_fly1);
 	// void() buzzsaw_fly1 = [ $bzzrot01, buzzsaw_fly1 ] { buzzsaw_fly(); };
 	QCPP_STATE(1.0f, G->buzzsaw_fly1);
-	qc::buzzsaw_fly ();
+	qc::buzzsaw_fly (self);
 }
 
 // rogue_buzzsaw.qc:49
@@ -144,7 +142,7 @@ void buzzsaw_touch ()
 		// sprayDir = sprayDir * 200;
 		sprayDir = sprayDir * 200.0f;
 		// SpawnMeatSpray (self.origin, sprayDir);
-		qc::SpawnMeatSpray(E(G->self)->origin, sprayDir);
+		qc::SpawnMeatSpray(game::self (), E(G->self)->origin, sprayDir);
 		// other.velocity = sprayDir;
 		G->other.set (&qfields::velocity, sprayDir);
 		// other.velocity_z = 200;
@@ -178,7 +176,7 @@ float VR_Buzzsaw_Hit (Ent e, glm::vec3 xAt)
 		game::self ().set (&qfields::attack_finished, G->time + 2.0f);
 	}
 	// SpawnMeatSpray(xAt, vel * 0.5);
-	qc::SpawnMeatSpray(xAt, vel * 0.5f);
+	qc::SpawnMeatSpray(game::self (), xAt, vel * 0.5f);
 	// SpawnBlood(xAt, vel * 0.2, damage);
 	qc::SpawnBlood(xAt, vel * 0.200000003f, damage);
 	// float piece = VR_Limb_RagdollHit(e, self, xAt, vel, damage, QVR_DECAP_SAW);
@@ -360,11 +358,10 @@ void VR_Buzzsaw_Frame ()
 }
 
 // rogue_buzzsaw.qc:173
-void buzzsaw_use ()
+void buzzsaw_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_use);
-	const Ent self = game::self ();
 	// self.touch = buzzsaw_touch;
 	self.set (&qfields::touch, G->buzzsaw_touch);
 	// if(self.target != NULLSTR)
@@ -414,14 +411,13 @@ If it is targeted, it will wait until triggered to activate.
 It will not damage players until activated.
 */
 // rogue_buzzsaw.qc:209
-void buzzsaw ()
+void buzzsaw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/buzzsaw.mdl", "sound/buzz/buzz.wav", "sound/buzz/buzz1.wav", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62302, "progs/buzzsaw.mdl"), QSTRS(62303, "sound/buzz/buzz.wav"), QSTRS(62304, "sound/buzz/buzz1.wav"), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62302, "progs/buzzsaw.mdl"), QSTRS(62303, "sound/buzz/buzz.wav"), QSTRS(62304, "sound/buzz/buzz1.wav"), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -433,7 +429,7 @@ void buzzsaw ()
 	// precache_sound("buzz/buzz1.wav");
 	bi::precache_sound (QSTRS(62296, "buzz/buzz1.wav"));
 	// setmodel(self, "progs/buzzsaw.mdl");
-	bi::setmodel (G->self, QSTRS(62302, "progs/buzzsaw.mdl"));
+	bi::setmodel (self, QSTRS(62302, "progs/buzzsaw.mdl"));
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.solid = SOLID_TRIGGER;
@@ -445,18 +441,18 @@ void buzzsaw ()
 	{
 		// self.angles_y = anglemod(rint(self.angles_y / 90) * 90);
 		bi::anglemod (qbi::rint(self->angles.y / 90.0f) * 90.0f);
-		QSETF(G->self, fld::angles_y, 378903, F(OFS_RETURN));
+		QSETF(self, fld::angles_y, 378903, F(OFS_RETURN));
 		// if(self.angles_y >= 359) { self.angles_y = 0; }
 		if (self->angles.y >= 359.0f)
 		{
-			QSETF(G->self, fld::angles_y, 378908, 0.0f);
+			QSETF(self, fld::angles_y, 378908, 0.0f);
 		}
 		// if(self.angles_y == 0 || self.angles_y == 180)
 	}
 	if (self->angles.y == 0.0f || self->angles.y == 180.0f)
 	{
 		// setsize(self, '-18 0 -18', '18 0 18');
-		bi::setsize (G->self, glm::vec3(-18.0f, 0.0f, -18.0f), glm::vec3(18.0f, 0.0f, 18.0f));
+		bi::setsize (self, glm::vec3(-18.0f, 0.0f, -18.0f), glm::vec3(18.0f, 0.0f, 18.0f));
 		// else if(self.angles_y == 90 || self.angles_y == 270)
 	}
 	else
@@ -464,7 +460,7 @@ void buzzsaw ()
 		if (self->angles.y == 90.0f || self->angles.y == 270.0f)
 		{
 			// setsize(self, '0 -18 -18', '0 18 18');
-			bi::setsize (G->self, glm::vec3(0.0f, -18.0f, -18.0f), glm::vec3(0.0f, 18.0f, 18.0f));
+			bi::setsize (self, glm::vec3(0.0f, -18.0f, -18.0f), glm::vec3(0.0f, 18.0f, 18.0f));
 			// else
 			// objerror ("Buzzsaw: Not at 90 degree angle!");
 		}
@@ -474,7 +470,7 @@ void buzzsaw ()
 			// setorigin(self, self.origin);
 		}
 	}
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// if(!self.speed)
 	if (!QI(self->speed))
 	{
@@ -568,9 +564,9 @@ void VR_Buzzsaw_Test ()
 	// self = saw;
 	G->self = Ent (saw);
 	// buzzsaw();
-	qc::buzzsaw();
+	qc::buzzsaw(game::self ());
 	// buzzsaw_use(); // (running at once: a body falling through it now is cut)
-	qc::buzzsaw_use();
+	qc::buzzsaw_use(game::self ());
 	// self = oself;
 	G->self = Ent (oself);
 	// vr_spawn_live = oldLive;
@@ -595,19 +591,19 @@ namespace qct
 void buzzsaw_stand1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::buzzsaw_stand1 ();
+	qc::buzzsaw_stand1 (game::self ());
 	QCPP_DONEG();
 }
 void buzzsaw_fly ()
 {
 	float *const qg = qcvm->globals;
-	qc::buzzsaw_fly ();
+	qc::buzzsaw_fly (game::self ());
 	QCPP_DONEG();
 }
 void buzzsaw_fly1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::buzzsaw_fly1 ();
+	qc::buzzsaw_fly1 (game::self ());
 	QCPP_DONEG();
 }
 void buzzsaw_touch ()
@@ -636,13 +632,13 @@ void VR_Buzzsaw_Frame ()
 void buzzsaw_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::buzzsaw_use ();
+	qc::buzzsaw_use (game::self ());
 	QCPP_DONEG();
 }
 void buzzsaw ()
 {
 	float *const qg = qcvm->globals;
-	qc::buzzsaw ();
+	qc::buzzsaw (game::self ());
 	QCPP_DONEG();
 }
 void VR_Buzzsaw_Test ()

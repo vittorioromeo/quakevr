@@ -596,7 +596,7 @@ void VR_AFT_Run (Ent p)
 	// fade.nextthink = time;
 	Ent (fade).set (&qfields::nextthink, G->time);
 	// VR_AgArmor_DebrisFade();
-	qc::VR_AgArmor_DebrisFade();
+	qc::VR_AgArmor_DebrisFade(game::self ());
 	// VR_ART_Check(fade.classname == "vr_ar_debris" && fade.alpha == 1 && fade.nextthink >= time + VR_AgArmor_DebrisTime() - 0.01,
 	t0 = QCPP_SEQ(E(fade)->classname, QSTR(57979, "vr_ar_debris"));
 	if (QI(t0))
@@ -640,7 +640,7 @@ void VR_AFT_Run (Ent p)
 	// dir = normalize(at - (p.origin + p.view_ofs));
 	dir = qbi::normalize(at - (E(p)->origin + E(p)->view_ofs));
 	// PositionalDamage(d, at, dir);
-	qc::PositionalDamage(Ent (d), at, dir);
+	qc::PositionalDamage(game::self (), Ent (d), at, dir);
 	// ClearMultiDamage();
 	qc::ClearMultiDamage();
 	// trace_ent = d;
@@ -665,7 +665,7 @@ void VR_AFT_Run (Ent p)
 	// b0 = vr_ar_fx_bled;
 	b0 = G->vr_ar_fx_bled;
 	// PositionalDamage(d, at, dir);
-	qc::PositionalDamage(Ent (d), at, dir);
+	qc::PositionalDamage(game::self (), Ent (d), at, dir);
 	// ClearMultiDamage();
 	qc::ClearMultiDamage();
 	// trace_ent = d;

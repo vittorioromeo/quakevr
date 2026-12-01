@@ -7,9 +7,7 @@
 
 struct qgv_vr_arena_nav
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[1];
+	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
 	int _32[590];

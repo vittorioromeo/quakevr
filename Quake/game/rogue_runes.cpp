@@ -53,11 +53,10 @@ namespace qc
 {
 
 // rogue_runes.qc:22
-void RuneTouch ()
+void RuneTouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::RuneTouch);
-	const Ent self = game::self ();
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0)
@@ -115,7 +114,7 @@ void RuneTouch ()
 		qc::centerprint(G->other, QSTRS(62648, "Edler Magic\n\nRegeneration"));
 	}
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -135,24 +134,23 @@ s389329:
 }
 
 // rogue_runes.qc:60
-void RuneRespawn ()
+void RuneRespawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::RuneRespawn);
-	const Ent self = game::self ();
 	int spot, t0;
 	// spot = RuneSpawnPoint();
 	spot = qc::RuneSpawnPoint().ofs ();
 	// setorigin(self, spot.origin);
-	bi::setorigin (G->self, E(spot)->origin);
+	bi::setorigin (self, E(spot)->origin);
 	// self.velocity_z = 300;
-	QSETF(G->self, fld::velocity_z, 389344, 300.0f);
+	QSETF(self, fld::velocity_z, 389344, 300.0f);
 	// self.velocity_x = -300 + (random() * 600);
 	t0 = QI(qbi::random() * 600.0f);
-	QSETF(G->self, fld::velocity_x, 389349, -300.0f + QF(t0));
+	QSETF(self, fld::velocity_x, 389349, -300.0f + QF(t0));
 	// self.velocity_y = -300 + (random() * 600);
 	t0 = QI(qbi::random() * 600.0f);
-	QSETF(G->self, fld::velocity_y, 389354, -300.0f + QF(t0));
+	QSETF(self, fld::velocity_y, 389354, -300.0f + QF(t0));
 	// self.nextthink = time + 120;
 	self.set (&qfields::nextthink, G->time + 120.0f);
 	// };
@@ -227,34 +225,33 @@ void SpawnRune (float r, Ent spot)
 }
 
 // rogue_runes.qc:110
-void DropRune ()
+void DropRune (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DropRune);
-	const Ent self = game::self ();
 	// if(self.rune & ITEM_RUNE1)
 	if ((float)((int)self->rune & (int)G->TRUE_) != 0.0f)
 	{
 		// SpawnRune(ITEM_RUNE1, self);
-		qc::SpawnRune(G->TRUE_, G->self);
+		qc::SpawnRune(G->TRUE_, self);
 	}
 	// if(self.rune & ITEM_RUNE2)
 	if ((float)((int)self->rune & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// SpawnRune(ITEM_RUNE2, self);
-		qc::SpawnRune(G->VR_ATT_DAGGER_, G->self);
+		qc::SpawnRune(G->VR_ATT_DAGGER_, self);
 	}
 	// if(self.rune & ITEM_RUNE3)
 	if ((float)((int)self->rune & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// SpawnRune(ITEM_RUNE3, self);
-		qc::SpawnRune(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->self);
+		qc::SpawnRune(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self);
 	}
 	// if(self.rune & ITEM_RUNE4)
 	if ((float)((int)self->rune & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// SpawnRune(ITEM_RUNE4, self);
-		qc::SpawnRune(G->FL_CLIENT_, G->self);
+		qc::SpawnRune(G->FL_CLIENT_, self);
 	}
 	// self.rune = 0;
 	self.set (&qfields::rune, 0.0f);
@@ -262,12 +259,12 @@ void DropRune ()
 }
 
 // rogue_runes.qc:123
-void DoSpawnRunes ()
+void DoSpawnRunes (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DoSpawnRunes);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// SpawnRune(ITEM_RUNE1, world);
 	qc::SpawnRune (G->TRUE_, G->world);
 	// SpawnRune(ITEM_RUNE2, world);
@@ -427,21 +424,20 @@ float VR_Haste_FullAuto (Ent who)
 }
 
 // rogue_runes.qc:207
-void VR_Haste_FramePace (float xHand)
+void VR_Haste_FramePace (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haste_FramePace);
-	const Ent self = game::self ();
 	float k, t0;
 	// if(!VR_HasteActive(self))
-	t0 = qc::VR_HasteActive(G->self);
+	t0 = qc::VR_HasteActive(self);
 	if (!QI(t0))
 	{
 		// return;
 		return;
 	}
 	// float k = RuneApplyHell(0.1, self);
-	k = qc::RuneApplyHell(0.100000001f, G->self);
+	k = qc::RuneApplyHell(0.100000001f, self);
 	// if(xHand == cVR_OffHand)
 	if (xHand == G->cVR_OffHand)
 	{
@@ -539,7 +535,7 @@ namespace qct
 void RuneTouch ()
 {
 	float *const qg = qcvm->globals;
-	qc::RuneTouch ();
+	qc::RuneTouch (game::self ());
 	QCPP_DONEG();
 }
 void RuneSpawnPoint ()
@@ -550,7 +546,7 @@ void RuneSpawnPoint ()
 void RuneRespawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::RuneRespawn ();
+	qc::RuneRespawn (game::self ());
 	QCPP_DONEG();
 }
 void SpawnRune ()
@@ -562,13 +558,13 @@ void SpawnRune ()
 void DropRune ()
 {
 	float *const qg = qcvm->globals;
-	qc::DropRune ();
+	qc::DropRune (game::self ());
 	QCPP_DONEG();
 }
 void DoSpawnRunes ()
 {
 	float *const qg = qcvm->globals;
-	qc::DoSpawnRunes ();
+	qc::DoSpawnRunes (game::self ());
 	QCPP_DONEG();
 }
 void SpawnRunes ()
@@ -611,7 +607,7 @@ void VR_Haste_FullAuto ()
 void VR_Haste_FramePace ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Haste_FramePace (F(OFS_PARM0));
+	qc::VR_Haste_FramePace (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void RuneApplyElder ()

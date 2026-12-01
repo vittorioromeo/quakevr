@@ -99,7 +99,7 @@ float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 }
 
 // vr_copper_bridge.qc:46
-void CU_WorldSpawn ()
+void CU_WorldSpawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_WorldSpawn);
@@ -112,7 +112,7 @@ void CU_WorldSpawn ()
 		return;
 	}
 	// cu_worldspawn(); // (self is the world)
-	qc::cu_worldspawn();
+	qc::cu_worldspawn(self);
 	// };
 }
 
@@ -186,7 +186,7 @@ void CU_SpawnTargets_Think ()
 }
 
 // vr_copper_bridge.qc:97
-void CU_PlayerSpawnedAt (Ent xSpot)
+void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_PlayerSpawnedAt);
@@ -238,7 +238,7 @@ void CU_PlayerSpawnedAt (Ent xSpot)
 	// t.owner = xSpot;
 	Ent (t).set (&qfields::owner, xSpot);
 	// t.enemy = self;
-	Ent (t).set (&qfields::enemy, G->self);
+	Ent (t).set (&qfields::enemy, self);
 	// t.think = CU_SpawnTargets_Think;
 	Ent (t).set (&qfields::think, G->CU_SpawnTargets_Think);
 	// t.nextthink = after > 0 ? after + 0.05 : time;
@@ -299,7 +299,7 @@ void CU_Damage ()
 void CU_WorldSpawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::CU_WorldSpawn ();
+	qc::CU_WorldSpawn (game::self ());
 	QCPP_DONEG();
 }
 void CU_Frame ()
@@ -317,7 +317,7 @@ void CU_SpawnTargets_Think ()
 void CU_PlayerSpawnedAt ()
 {
 	float *const qg = qcvm->globals;
-	qc::CU_PlayerSpawnedAt (Ent (I(OFS_PARM0)));
+	qc::CU_PlayerSpawnedAt (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_CU_Autosave ()

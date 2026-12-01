@@ -73,7 +73,7 @@ void counter_think ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// counter_on_use();
-		qc::counter_on_use();
+		qc::counter_on_use(self);
 	}
 	// if(self.cnt >= self.count)
 	if (self->cnt >= self->count)
@@ -93,7 +93,7 @@ void counter_think ()
 			if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 			{
 				// counter_on_use();
-				qc::counter_on_use();
+				qc::counter_on_use(self);
 				// };
 				return;
 			}
@@ -105,11 +105,10 @@ void counter_think ()
 }
 
 // hip_count.qc:56
-void counter_on_use ()
+void counter_on_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_on_use);
-	const Ent self = game::self ();
 	// if((self.cnt != 0) && (self.spawnflags & COUNTER_FINISHCOUNT))
 	if (self->cnt != 0.0f && (float)((int)self->spawnflags & (int)G->FL_MONSTER_))
 	{
@@ -213,11 +212,10 @@ it specifies how high to count before reseting to zero.  Default is 10.
 "delay" how much time to wait before firing after being switched on.
 */
 // hip_count.qc:135
-void func_counter ()
+void func_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_counter);
-	const Ent self = game::self ();
 	// if(!self.wait)
 	if (!QI(self->wait))
 	{
@@ -280,11 +278,10 @@ reaches the value set by count, func_oncount triggers its targets.
 "delay" how much time to wait before firing after being triggered.
 */
 // hip_count.qc:179
-void func_oncount ()
+void func_oncount (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_oncount);
-	const Ent self = game::self ();
 	// self.count = floor(self.count);
 	self.set (&qfields::count, qbi::floor(self->count));
 	// if(self.count <= 0)
@@ -315,7 +312,7 @@ void counter_think ()
 void counter_on_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::counter_on_use ();
+	qc::counter_on_use (game::self ());
 	QCPP_DONEG();
 }
 void counter_off_use ()
@@ -332,7 +329,7 @@ void counter_GetCount ()
 void func_counter ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_counter ();
+	qc::func_counter (game::self ());
 	QCPP_DONEG();
 }
 void oncount_use ()
@@ -344,7 +341,7 @@ void oncount_use ()
 void func_oncount ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_oncount ();
+	qc::func_oncount (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -1122,7 +1122,7 @@ float VR_TP_Frac (float x)
 }
 
 // vr_throwpoint_test.qc:163
-void VR_TP_Throw ()
+void VR_TP_Throw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TP_Throw);
@@ -1130,7 +1130,7 @@ void VR_TP_Throw ()
 	int p;
 	glm::vec3 go, side, up, k, line, across, v0, v1;
 	// entity p = self;
-	p = G->self.ofs ();
+	p = self.ofs ();
 	// float i = vr_tp_i;
 	i = G->vr_tp_i;
 	// float set = VR_TP_Set(i);
@@ -1252,7 +1252,7 @@ void VR_TP_Throw ()
 		G->vr_et_flags = ternary;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_tp_from, go, VR_AxeStick_Turn(go, k, offDeg), FALSE);
 		QSETV(OFS_RETURN, qc::VR_AxeStick_Turn(go, k, offDeg));
-		G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, G->vr_tp_from, go, QV(OFS_RETURN), G->cVR_OffHand);
+		G->vr_et_w = qc::VR_ET_ThrowSword(self, 13.0f, G->vr_tp_from, go, QV(OFS_RETURN), G->cVR_OffHand);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vector line = VR_TP_Line(vr_et_w);
@@ -1290,7 +1290,7 @@ void VR_TP_Throw ()
 	}
 	else
 	{
-		G->vr_et_w = qc::VR_ET_ThrowAxe(G->vr_tp_from, go, G->cVR_OffHand);
+		G->vr_et_w = qc::VR_ET_ThrowAxe(self, G->vr_tp_from, go, G->cVR_OffHand);
 		// vr_et_w.vr_spin = side * rate;
 		G->vr_et_w.set (&qfields::vr_spin, side * rate);
 		// vr_et_w.velocity = go * (speed * VRMetersToUnits());
@@ -1340,7 +1340,7 @@ void VR_TP_Frame ()
 	if ((G->vr_et_s == 1.0f) && t1)
 	{
 		// VR_TP_Throw();
-		qc::VR_TP_Throw();
+		qc::VR_TP_Throw(game::self ());
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
@@ -1786,7 +1786,7 @@ void VR_TP_Frac ()
 void VR_TP_Throw ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_TP_Throw ();
+	qc::VR_TP_Throw (game::self ());
 	QCPP_DONEG();
 }
 void VR_TP_Frame ()

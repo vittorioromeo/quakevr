@@ -761,12 +761,12 @@ float VR_ARS_Fire ()
 			else if (w == 3.0f)
 			{
 				// vr_ars_proj = launch_plasma(at + out * 44, -out);
-				G->vr_ars_proj = qc::launch_plasma(at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out);
+				G->vr_ars_proj = qc::launch_plasma(game::self (), at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out);
 				// entity launcher = self;
 				// self = vr_ars_proj;
 				const SelfScope selfScope3 (G->vr_ars_proj);
 				// PlasmaLaunch();
-				qc::PlasmaLaunch();
+				qc::PlasmaLaunch(game::self ());
 				// self = launcher;
 				// else
 				// vr_ars_proj = VR_LaunchRocket(p, at + out * 44, -out);
@@ -1258,7 +1258,7 @@ void VR_ARS_Frame (float request)
 			const SelfScope selfScope2{Ent (p)};
 			// VR_Carry_Throw(vr_ars_proj, normalize(to - from) * 700);
 			v0 = qbi::normalize(to - from) * 700.0f;
-			qc::VR_Carry_Throw(G->vr_ars_proj, v0);
+			qc::VR_Carry_Throw(game::self (), G->vr_ars_proj, v0);
 			// self = oldself2;
 		}
 		// vr_ars_h0 = g.health;

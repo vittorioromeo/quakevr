@@ -224,7 +224,7 @@ void MG3_ST_Wake (Ent e, Ent p)
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, p);
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(game::self ());
 	// self = oldself;
 	// };
 }
@@ -295,10 +295,9 @@ float MG3_ST_KillChildren (Ent p, float spend)
 }
 
 // vr_mg3_shub_test.qc:125
-void MG3_ST_Attacks (float phase, float n)
+void MG3_ST_Attacks (Ent self, float phase, float n)
 {
 	const FnFrame frame (fnum::MG3_ST_Attacks);
-	const Ent self = game::self ();
 	// self.mg3_shub_phase = phase;
 	self.set (&qfields::mg3_shub_phase, phase);
 	// self.count = 0;
@@ -311,7 +310,7 @@ void MG3_ST_Attacks (float phase, float n)
 		// self.cnt = 0;
 		self.set (&qfields::cnt, 0.0f);
 		// oldnew_attack();
-		qc::oldnew_attack();
+		qc::oldnew_attack(self);
 		// n--;
 		n = n + -1.0f;
 	}
@@ -566,7 +565,7 @@ void MG3_ST_PhaseStep ()
 		game::self ().set (&qfields::mg3_shub_immune, 0.0f);
 		// MG3_ST_Mark(); MG3_ST_Attacks(1, 2);
 		qc::MG3_ST_Mark();
-		qc::MG3_ST_Attacks(1.0f, 2.0f);
+		qc::MG3_ST_Attacks(game::self (), 1.0f, 2.0f);
 		// VR_Test_Check(MG3_ST_Made(1, 1, 0, 0, 0), sprintf("phase 1: a spammer, a swiper (%s)", MG3_ST_MadeStr()));
 		t0 = qc::MG3_ST_Made(1.0f, 1.0f, 0.0f, 0.0f, 0.0f);
 		I(OFS_RETURN) = qc::MG3_ST_MadeStr().id ();
@@ -574,7 +573,7 @@ void MG3_ST_PhaseStep ()
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// MG3_ST_Mark(); MG3_ST_Attacks(2, 3);
 		qc::MG3_ST_Mark();
-		qc::MG3_ST_Attacks(2.0f, 3.0f);
+		qc::MG3_ST_Attacks(game::self (), 2.0f, 3.0f);
 		// VR_Test_Check(MG3_ST_Made(1, 1, 1, 0, 0), sprintf("phase 2: a vortex, a swiper, a spammer (%s)", MG3_ST_MadeStr()));
 		t0 = qc::MG3_ST_Made(1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
 		I(OFS_RETURN) = qc::MG3_ST_MadeStr().id ();
@@ -582,7 +581,7 @@ void MG3_ST_PhaseStep ()
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// MG3_ST_Mark(); MG3_ST_Attacks(3, 4);
 		qc::MG3_ST_Mark();
-		qc::MG3_ST_Attacks(3.0f, 4.0f);
+		qc::MG3_ST_Attacks(game::self (), 3.0f, 4.0f);
 		// VR_Test_Check(MG3_ST_Made(0, 3, 0, 1, 0), sprintf("phase 3: blasters, three swipers (%s)", MG3_ST_MadeStr()));
 		t0 = qc::MG3_ST_Made(0.0f, 3.0f, 0.0f, 1.0f, 0.0f);
 		I(OFS_RETURN) = qc::MG3_ST_MadeStr().id ();
@@ -590,7 +589,7 @@ void MG3_ST_PhaseStep ()
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// MG3_ST_Mark(); MG3_ST_Attacks(4, 4);
 		qc::MG3_ST_Mark();
-		qc::MG3_ST_Attacks(4.0f, 4.0f);
+		qc::MG3_ST_Attacks(game::self (), 4.0f, 4.0f);
 		// VR_Test_Check(MG3_ST_Made(1, 1, 0, 1, 1), sprintf("phase 4: a spammer, a seeker, a swiper, blasters (%s)", MG3_ST_MadeStr()));
 		t0 = qc::MG3_ST_Made(1.0f, 1.0f, 0.0f, 1.0f, 1.0f);
 		I(OFS_RETURN) = qc::MG3_ST_MadeStr().id ();
@@ -601,7 +600,7 @@ void MG3_ST_PhaseStep ()
 		// self.cnt = 1;
 		game::self ().set (&qfields::cnt, 1.0f);
 		// oldnew_attack();
-		qc::oldnew_attack();
+		qc::oldnew_attack(game::self ());
 		// VR_Test_Check(MG3_ST_Count("oldnew_chunks") == mg3st_n + 1 && self.cnt == 2, "a volley of diamonds between");
 		F(OFS_RETURN) = qc::MG3_ST_Count(QSTRS(63160, "oldnew_chunks"));
 		t0 = F(OFS_RETURN) == (G->mg3st_n + 1.0f);
@@ -617,7 +616,7 @@ void MG3_ST_PhaseStep ()
 		// self.cnt = 0;
 		game::self ().set (&qfields::cnt, 0.0f);
 		// oldnew_attack();
-		qc::oldnew_attack();
+		qc::oldnew_attack(game::self ());
 		// VR_Test_Check(MG3_ST_Made(0, 0, 0, 0, 0) && self.cnt == 0, "none while immune");
 		t0 = qc::MG3_ST_Made(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		t1 = QI(t0 != 0.0f);
@@ -697,7 +696,7 @@ void MG3_ST_PhaseStep ()
 		// self = m;
 		G->self = Ent (m);
 		// spawn_blaster();
-		qc::spawn_blaster();
+		qc::spawn_blaster(game::self ());
 		// self = oldself;
 		G->self = Ent (oldself);
 		// mg3st_n2 = mg3_shub_blasts;
@@ -819,9 +818,9 @@ void MG3_ST_EndStep ()
 		{
 			const SelfScope selfScope{Ent (m)};
 			// spawn_blaster();
-			qc::spawn_blaster();
+			qc::spawn_blaster(game::self ());
 			// spawn_eye();
-			qc::spawn_eye();
+			qc::spawn_eye(game::self ());
 			// MG3_SZombie_Raise();
 			qc::MG3_SZombie_Raise();
 			// MG3_SZombie_Raise();
@@ -1248,7 +1247,7 @@ void MG3_ST_ZombieStep ()
 		// makevectors(z.angles);
 		bi::makevectors (E(z)->angles);
 		// ZombieFireGrenade('-10 -22 30');
-		qc::ZombieFireGrenade(glm::vec3(-10.0f, -22.0f, 30.0f));
+		qc::ZombieFireGrenade(game::self (), glm::vec3(-10.0f, -22.0f, 30.0f));
 		// self = oldself;
 		G->self = Ent (oldself);
 		// entity g = find(world, classname, "zgrenade");
@@ -1825,7 +1824,7 @@ void MG3_ST_KillChildren ()
 void MG3_ST_Attacks ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_ST_Attacks (F(OFS_PARM0), F(OFS_PARM1));
+	qc::MG3_ST_Attacks (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void MG3_ST_Mark ()

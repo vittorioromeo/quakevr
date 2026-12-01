@@ -102,11 +102,10 @@ void cu_health_touch ()
 }
 
 // copper/cu_item_health_armor.qc:55
-void cu_item_health_go ()
+void cu_item_health_go (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_health_go);
-	const Ent self = game::self ();
 	// self.touch = cu_health_touch;
 	self.set (&qfields::touch, G->cu_health_touch);
 	// self.cu_type = "health";
@@ -115,7 +114,7 @@ void cu_item_health_go ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setmodel(self, "progs/m_h15.mdl");
-		bi::setmodel (G->self, QSTRS(75729, "progs/m_h15.mdl"));
+		bi::setmodel (self, QSTRS(75729, "progs/m_h15.mdl"));
 		// self.noise = "items/r_item1.wav";
 		self.set (&qfields::noise, QSTRS(53884, "items/r_item1.wav"));
 		// self.healamount = 15;
@@ -125,7 +124,7 @@ void cu_item_health_go ()
 	else if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setmodel(self, "progs/m_h100.mdl");
-		bi::setmodel (G->self, QSTRS(75730, "progs/m_h100.mdl"));
+		bi::setmodel (self, QSTRS(75730, "progs/m_h100.mdl"));
 		// self.noise = "items/r_item2.wav";
 		self.set (&qfields::noise, QSTRS(53889, "items/r_item2.wav"));
 		// self.healamount = 100;
@@ -135,14 +134,14 @@ void cu_item_health_go ()
 	}
 	else
 	{
-		bi::setmodel (G->self, QSTRS(75731, "progs/m_h25.mdl"));
+		bi::setmodel (self, QSTRS(75731, "progs/m_h25.mdl"));
 		// self.noise = "items/health1.wav";
 		self.set (&qfields::noise, QSTRS(53894, "items/health1.wav"));
 		// self.healamount = 25;
 		self.set (&qfields::healamount, 25.0f);
 		// setsize (self, '0 0 0', '32 32 56');
 	}
-	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
+	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
 	// if (deathmatch == 1 || deathmatch == 3)
 	if ((G->deathmatch == 1.0f) || (G->deathmatch == 3.0f))
 	{
@@ -160,7 +159,7 @@ void cu_item_health_go ()
 			// cu_StartItem ();
 		}
 	}
-	qc::cu_StartItem();
+	qc::cu_StartItem(self);
 	// }
 }
 
@@ -178,14 +177,13 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_health_armor.qc:129
-void cu_item_health ()
+void cu_item_health (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_health);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -194,7 +192,7 @@ void cu_item_health ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// cu_precache_model_safe("progs/m_h100.mdl");
-		qc::cu_precache_model_safe(QSTRS(75730, "progs/m_h100.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75730, "progs/m_h100.mdl"));
 		// cu_precache_sound_safe("items/r_item2.wav");
 		qc::cu_precache_sound_safe(QSTRS(53889, "items/r_item2.wav"));
 		// else if (self.spawnflags & cu_ITEM_HEALTH_ROTTEN)
@@ -202,7 +200,7 @@ void cu_item_health ()
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// cu_precache_model_safe("progs/m_h15.mdl");
-		qc::cu_precache_model_safe(QSTRS(75729, "progs/m_h15.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75729, "progs/m_h15.mdl"));
 		// cu_precache_sound_safe("items/r_item1.wav");
 		qc::cu_precache_sound_safe(QSTRS(53884, "items/r_item1.wav"));
 		// else
@@ -210,12 +208,12 @@ void cu_item_health ()
 	}
 	else
 	{
-		qc::cu_precache_model_safe(QSTRS(75731, "progs/m_h25.mdl"));
+		qc::cu_precache_model_safe(self, QSTRS(75731, "progs/m_h25.mdl"));
 		// cu_precache_sound_safe("items/health1.wav");
 		qc::cu_precache_sound_safe(QSTRS(53894, "items/health1.wav"));
 		// cu_item_health_go();
 	}
-	qc::cu_item_health_go();
+	qc::cu_item_health_go(self);
 	// }
 }
 
@@ -420,14 +418,13 @@ void cu_armor_touch ()
 }
 
 // copper/cu_item_health_armor.qc:287
-void cu_StartArmor (float cu_skn, float cu_amt)
+void cu_StartArmor (Ent self, float cu_skn, float cu_amt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_StartArmor);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -459,9 +456,9 @@ void cu_StartArmor (float cu_skn, float cu_amt)
 	// self.cu_type = "armor";
 	self.set (&qfields::cu_type, QSTRS(75732, "armor"));
 	// cu_precache_model_safe ("progs/armor.mdl");
-	qc::cu_precache_model_safe(QSTRS(53922, "progs/armor.mdl"));
+	qc::cu_precache_model_safe(self, QSTRS(53922, "progs/armor.mdl"));
 	// setmodel (self, "progs/armor.mdl");
-	bi::setmodel (G->self, QSTRS(53922, "progs/armor.mdl"));
+	bi::setmodel (self, QSTRS(53922, "progs/armor.mdl"));
 	// if (deathmatch == 1 || deathmatch == 3)
 	if ((G->deathmatch == 1.0f) || (G->deathmatch == 3.0f))
 	{
@@ -469,9 +466,9 @@ void cu_StartArmor (float cu_skn, float cu_amt)
 		self.set (&qfields::wait, 20.0f);
 	}
 	// setsize (self, '-16 -16 0', '16 16 56');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// cu_StartItem ();
-	qc::cu_StartItem();
+	qc::cu_StartItem(self);
 	// }
 }
 
@@ -485,12 +482,12 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_health_armor.qc:325
-void cu_item_armor1 ()
+void cu_item_armor1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_armor1);
 	// void() cu_item_armor1 = { cu_StartArmor(0,100); }
-	qc::cu_StartArmor (0.0f, 100.0f);
+	qc::cu_StartArmor (self, 0.0f, 100.0f);
 }
 
 /*cu:QUAKED item_armor2 (0 .5 .5) (-16 -16 0) (16 16 32) ? ? SUSPENDED
@@ -503,12 +500,12 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_health_armor.qc:340
-void cu_item_armor2 ()
+void cu_item_armor2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_armor2);
 	// void() cu_item_armor2 = { cu_StartArmor(1,150); }
-	qc::cu_StartArmor (1.0f, 150.0f);
+	qc::cu_StartArmor (self, 1.0f, 150.0f);
 }
 
 /*cu:QUAKED item_armorInv (0 .5 .5) (-16 -16 0) (16 16 32) ? ? SUSPENDED
@@ -534,13 +531,13 @@ void cu_health_touch ()
 void cu_item_health_go ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_health_go ();
+	qc::cu_item_health_go (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_health ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_health ();
+	qc::cu_item_health (game::self ());
 	QCPP_DONEG();
 }
 void cu_armor_set_type ()
@@ -563,19 +560,19 @@ void cu_armor_touch ()
 void cu_StartArmor ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_StartArmor (F(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_StartArmor (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_item_armor1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_armor1 ();
+	qc::cu_item_armor1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_armor2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_armor2 ();
+	qc::cu_item_armor2 (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -47,22 +47,21 @@ namespace qc
 {
 
 // rogue_earthq.qc:9
-void earthquake_rumble ()
+void earthquake_rumble (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::earthquake_rumble);
-	const Ent self = game::self ();
 	// if(self.attack_finished < time)
 	if (self->attack_finished < G->time)
 	{
 		// stop_earthquake();
-		qc::stop_earthquake();
+		qc::stop_earthquake(self);
 		// };
 		return;
 	}
 	// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NONE);
 	I(OFS_RETURN) = qc::VR_SoundOr(QSTRS(62363, "equake/rumble.wav"), QSTRS(55496, "misc/quake.wav"), QSTRS(62364, "sound/equake/rumble.wav")).id ();
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->cVR_OffHand);
+	qc::sound(self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->cVR_OffHand);
 	// self.think = earthquake_rumble;
 	self.set (&qfields::think, G->earthquake_rumble);
 	// self.nextthink = time + 1;
@@ -71,11 +70,10 @@ void earthquake_rumble ()
 }
 
 // rogue_earthq.qc:21
-void start_earthquake ()
+void start_earthquake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::start_earthquake);
-	const Ent self = game::self ();
 	// earthquake_active = 1;
 	G->earthquake_active = 1.0f;
 	// if(self.spawnflags & EQ_RANDOM)
@@ -92,16 +90,15 @@ void start_earthquake ()
 		self.set (&qfields::attack_finished, G->time + self->delay);
 		// earthquake_rumble();
 	}
-	qc::earthquake_rumble();
+	qc::earthquake_rumble(self);
 	// };
 }
 
 // rogue_earthq.qc:31
-void stop_earthquake ()
+void stop_earthquake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::stop_earthquake);
-	const Ent self = game::self ();
 	// earthquake_active = 0;
 	G->earthquake_active = 0.0f;
 	// self.think = start_earthquake;
@@ -134,11 +131,10 @@ weapon - if you give a weapon value of 40, the X and Y displacement
 can vary between -20 and +20, a range of 40.
 */
 // rogue_earthq.qc:54
-void earthquake ()
+void earthquake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::earthquake);
-	const Ent self = game::self ();
 	// if(!self.delay)
 	if (!QI(self->delay))
 	{
@@ -164,7 +160,7 @@ void earthquake ()
 	// earthquake_intensity = self.weapon * 0.5;
 	G->earthquake_intensity = self->weapon * 0.5f;
 	// setsize(self, '0 0 0', '0 0 0');
-	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.think = stop_earthquake;
 	self.set (&qfields::think, G->stop_earthquake);
 	// self.nextthink = time + 1;
@@ -173,11 +169,10 @@ void earthquake ()
 }
 
 // rogue_earthq.qc:76
-void earthquake_touch ()
+void earthquake_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::earthquake_touch);
-	const Ent self = game::self ();
 	float t0;
 	// if(self.delay)
 	if (self->delay != 0.0f)
@@ -187,7 +182,7 @@ void earthquake_touch ()
 		{
 			// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NORM);
 			I(OFS_RETURN) = qc::VR_SoundOr(QSTRS(62363, "equake/rumble.wav"), QSTRS(55496, "misc/quake.wav"), QSTRS(62364, "sound/equake/rumble.wav")).id ();
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			// self.attack_finished = time + 1;
 			self.set (&qfields::attack_finished, G->time + 1.0f);
 		}
@@ -228,10 +223,9 @@ void earthquake_touch ()
 }
 
 // rogue_earthq.qc:104
-void rogue_earthquake_use ()
+void rogue_earthquake_use (Ent self)
 {
 	const FnFrame frame (fnum::rogue_earthquake_use);
-	const Ent self = game::self ();
 	// self.delay = !self.delay;
 	self.set (&qfields::delay, !self->delay);
 	// };
@@ -248,11 +242,10 @@ weapon - if you give a weapon value of 40, the X and Y displacement
 can vary between -20 and +20, a range of 40.
 */
 // rogue_earthq.qc:119
-void trigger_earthquake ()
+void trigger_earthquake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_earthquake);
-	const Ent self = game::self ();
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
 	bi::precache_sound (Str (QI (qc::VR_SoundOr(QSTRS(62363, "equake/rumble.wav"), QSTRS(55496, "misc/quake.wav"), QSTRS(62364, "sound/equake/rumble.wav")).bits ())));
 	// if(!self.weapon)
@@ -276,7 +269,7 @@ void trigger_earthquake ()
 		self.set (&qfields::delay, 0.0f);
 	}
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// };
 }
 
@@ -309,15 +302,14 @@ void kill_earthquake ()
 Trigger to kill the level-wide earthquake.
 */
 // rogue_earthq.qc:158
-void trigger_earthquake_kill ()
+void trigger_earthquake_kill (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_earthquake_kill);
-	const Ent self = game::self ();
 	// self.touch = kill_earthquake;
 	self.set (&qfields::touch, G->kill_earthquake);
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// };
 }
 } // namespace qc
@@ -328,43 +320,43 @@ namespace qct
 void earthquake_rumble ()
 {
 	float *const qg = qcvm->globals;
-	qc::earthquake_rumble ();
+	qc::earthquake_rumble (game::self ());
 	QCPP_DONEG();
 }
 void start_earthquake ()
 {
 	float *const qg = qcvm->globals;
-	qc::start_earthquake ();
+	qc::start_earthquake (game::self ());
 	QCPP_DONEG();
 }
 void stop_earthquake ()
 {
 	float *const qg = qcvm->globals;
-	qc::stop_earthquake ();
+	qc::stop_earthquake (game::self ());
 	QCPP_DONEG();
 }
 void earthquake ()
 {
 	float *const qg = qcvm->globals;
-	qc::earthquake ();
+	qc::earthquake (game::self ());
 	QCPP_DONEG();
 }
 void earthquake_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::earthquake_touch ();
+	qc::earthquake_touch (game::self ());
 	QCPP_DONEG();
 }
 void rogue_earthquake_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::rogue_earthquake_use ();
+	qc::rogue_earthquake_use (game::self ());
 	QCPP_DONEG();
 }
 void trigger_earthquake ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_earthquake ();
+	qc::trigger_earthquake (game::self ());
 	QCPP_DONEG();
 }
 void kill_earthquake ()
@@ -376,7 +368,7 @@ void kill_earthquake ()
 void trigger_earthquake_kill ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_earthquake_kill ();
+	qc::trigger_earthquake_kill (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -41,7 +41,7 @@ void clockSetPos (Ent self)
 		self.set (&qfields::target, target);
 	}
 	self.set (&qfields::angles, ang * self->movedir);
-	qc::RotateTargetsFinal ();
+	qc::RotateTargetsFinal (game::self ());
 	self.set (&qfields::ltime, ang);
 }
 
@@ -55,7 +55,7 @@ void clockThink (Ent self)
 void clockFirstThink (Ent self)
 {
 	const FnFrame frame (fnum::clock_firstthink);
-	qc::LinkRotateTargets ();
+	qc::LinkRotateTargets (game::self ());
 	self.set (&qfields::think, game::Fn (fnum::clock_think));
 	clockThink (self);
 }
@@ -67,21 +67,21 @@ namespace bi = game::bi;
 namespace qc
 {
 // hip_clock.qc:9
-void clock_setpos ()
+void clock_setpos (Ent self)
 {
-	clockSetPos (game::self ());
+	clockSetPos (self);
 }
 
 // hip_clock.qc:46
-void clock_think ()
+void clock_think (Ent self)
 {
-	clockThink (game::self ());
+	clockThink (self);
 }
 
 // hip_clock.qc:52
-void clock_firstthink ()
+void clock_firstthink (Ent self)
 {
-	clockFirstThink (game::self ());
+	clockFirstThink (self);
 }
 
 /*QUAKED func_clock (0 0 0.5) (0 0 0) (32 32 32)
@@ -94,17 +94,16 @@ Set the angle to be the direction the clock is facing.
 "count" is the # of seconds it takes to make a full revolution (seconds is 60, minutes 3600, hours 43200).  default is 60.
 */
 // hip_clock.qc:69
-void func_clock ()
+void func_clock (Ent self)
 {
 	// (a spawn function's body stays here, its self from the global: the map keys it reads are fgdgen's)
 	const FnFrame frame (fnum::func_clock);
-	const Ent self = game::self ();
 	const float time = game::glob<QG_VIEW> ().time;
 	self.set (&qfields::classname, game::Str::imm (clockStrImm));
 	self.set (&qfields::think, game::Fn (fnum::clock_firstthink));
 	self.set (&qfields::nextthink, time + 0.1f);
 	self.set (&qfields::ltime, time);
-	qc::SetMovedir ();
+	qc::SetMovedir (self);
 	// the hand turns about the axis it faces: SetMovedir's forward, its components rotated and negated (0 - x, not
 	// -x: a zero stays +0, as the QuakeC's subtraction left it)
 	const glm::vec3 facing = self->movedir;
@@ -120,22 +119,22 @@ namespace qct
 {
 void clock_setpos ()
 {
-	qc::clock_setpos ();
+	qc::clock_setpos (game::self ());
 	game::doneReturn ();
 }
 void clock_think ()
 {
-	qc::clock_think ();
+	qc::clock_think (game::self ());
 	game::doneReturn ();
 }
 void clock_firstthink ()
 {
-	qc::clock_firstthink ();
+	qc::clock_firstthink (game::self ());
 	game::doneReturn ();
 }
 void func_clock ()
 {
-	qc::func_clock ();
+	qc::func_clock (game::self ());
 	game::doneReturn ();
 }
 } // namespace qct

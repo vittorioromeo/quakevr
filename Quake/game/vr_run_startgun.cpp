@@ -62,7 +62,7 @@ float VR_RunStartMelee_Choice ()
 }
 
 // vr_run_startgun.qc:36
-void VR_RunStartWeapon_NewParms ()
+void VR_RunStartWeapon_NewParms (game::Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunStartWeapon_NewParms);
@@ -123,7 +123,7 @@ void VR_RunStartWeapon_NewParms ()
 		t1 = t0 != 0.0f;
 		if (t1)
 		{
-			t1 = !qc::VR_FlatReload_NewGameCycles();
+			t1 = !qc::VR_FlatReload_NewGameCycles(self);
 		}
 		if (t0 && t1)
 		{
@@ -196,7 +196,7 @@ void VR_RunStartMelee_Choice ()
 void VR_RunStartWeapon_NewParms ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RunStartWeapon_NewParms ();
+	qc::VR_RunStartWeapon_NewParms (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

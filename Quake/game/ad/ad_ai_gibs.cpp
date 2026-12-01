@@ -212,11 +212,10 @@ void ad_DPP_blood_trail (Ent ad_gibent)
 }
 
 // ad/ad_ai_gibs.qc:212
-glm::vec3 ad_DirectionForDamage (float ad_gibforce)
+glm::vec3 ad_DirectionForDamage (Ent self, float ad_gibforce)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_DirectionForDamage);
-	const Ent self = game::self ();
 	float ad_gftype, t0, t4;
 	glm::vec3 ad_gvel, v0;
 	// if (self.ad_gibdir < 0) ad_gftype = self.ad_gibdir;
@@ -296,7 +295,7 @@ glm::vec3 ad_DirectionForDamage (float ad_gibforce)
 			// if (self.target != "") ad_TargetMovedir(self, ad_FALSE);
 			if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 			{
-				qc::ad_TargetMovedir(G->self, G->cVR_OffHand);
+				qc::ad_TargetMovedir(self, self, G->cVR_OffHand);
 			}
 			// ad_gvel = self.movedir * (self.speed + (self.ad_gibvel_x * random()));
 			v0 = self->movedir;
@@ -339,11 +338,10 @@ glm::vec3 ad_DirectionForDamage (float ad_gibforce)
 }
 
 // ad/ad_ai_gibs.qc:279
-void ad_RemoveGib ()
+void ad_RemoveGib (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_RemoveGib);
-	const Ent self = game::self ();
 	// self.waitmin = ad_LARGE_TIMER;
 	self.set (&qfields::waitmin, G->ad_LARGE_TIMER);
 	// self.think = ad_model_fade;
@@ -356,11 +354,10 @@ void ad_RemoveGib ()
 }
 
 // ad/ad_ai_gibs.qc:290
-void ad_CheckFloorGib ()
+void ad_CheckFloorGib (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckFloorGib);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
@@ -381,11 +378,11 @@ void ad_CheckFloorGib ()
 				t0 = t0 + (F(OFS_RETURN) * self->ad_gibpartrnd);
 				t1 = self->ad_gibpartlife;
 				t1 = t1 + qbi::random();
-				qc::ad_particle_explode(v0, t0, t1, self->ad_gibpartstyle, 0.0f);
+				qc::ad_particle_explode(self, v0, t0, t1, self->ad_gibpartstyle, 0.0f);
 			}
 			// ad_ent_floorcheck(self, ad_FLOOR_TRACE_GIBS);
 		}
-		qc::ad_ent_floorcheck(G->self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		qc::ad_ent_floorcheck(self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		// if (self.ad_gibAnimfinal > 0 && self.ad_gibAnimTimer < time) {
 		t0 = self->ad_gibAnimfinal > 0.0f;
 		if (QI(t0))
@@ -400,7 +397,7 @@ void ad_CheckFloorGib ()
 				// self.ad_gibAnimfinal = 0;
 				self.set (&qfields::ad_gibAnimfinal, 0.0f);
 				// ad_RemoveGib();
-				qc::ad_RemoveGib();
+				qc::ad_RemoveGib(self);
 				// return;
 				return;
 			}
@@ -418,7 +415,7 @@ void ad_CheckFloorGib ()
 		return;
 	}
 	// else ad_RemoveGib();
-	qc::ad_RemoveGib();
+	qc::ad_RemoveGib(self);
 	// };
 }
 
@@ -617,11 +614,10 @@ void ad_TouchGib ()
 }
 
 // ad/ad_ai_gibs.qc:418
-void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
+void ad_ThrowGib (Ent self, float ad_gib_no, float ad_gib_qty)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ThrowGib);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -633,7 +629,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		// ad_gibitem = spawn();
 		G->ad_gibitem = Ent (bi::spawn ().ofs ());
 		// ad_gibitem.owner = self;
-		G->ad_gibitem.set (&qfields::owner, G->self);
+		G->ad_gibitem.set (&qfields::owner, self);
 		// ad_gibitem.classname = "item_gib";
 		G->ad_gibitem.set (&qfields::classname, QSTRS(67576, "item_gib"));
 		// ad_gibitem.ad_classtype = ad_CT_TEMPGIB;
@@ -1045,7 +1041,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// setorigin(ad_gibitem, ad_gibitem.oldorigin);
 			bi::setorigin (G->ad_gibitem, E(G->ad_gibitem)->oldorigin);
 			// ad_gibitem.velocity = ad_DirectionForDamage(self.health);
-			QSETV(OFS_RETURN, qc::ad_DirectionForDamage(self->health));
+			QSETV(OFS_RETURN, qc::ad_DirectionForDamage(self, self->health));
 			QSETV3(G->ad_gibitem, fld::velocity_x, 466420, QV(OFS_RETURN));
 			// ad_gibitem.angles_y = ad_gibitem.ideal_yaw = random() * 360;
 			t0 = qbi::random() * 360.0f;
@@ -1084,7 +1080,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		// ad_gibitem.think = ad_RemoveGib;
 		G->ad_gibitem.set (&qfields::think, G->ad_RemoveGib);
 		// VR_AD_GibThrown(ad_gibitem, ad_gib_no);
-		qc::VR_AD_GibThrown(G->ad_gibitem, ad_gib_no);
+		qc::VR_AD_GibThrown(self, G->ad_gibitem, ad_gib_no);
 		// ad_gib_qty = ad_gib_qty - 1;
 		ad_gib_qty = ad_gib_qty - 1.0f;
 	}
@@ -1101,7 +1097,7 @@ void ad_monster_ThrowGib ()
 	// self.ad_gibbed = ad_TRUE;  // Monster has offical gone to pieces ;)
 	game::self ().set (&qfields::ad_gibbed, G->TRUE_);
 	// VR_AD_Gibbed();
-	qc::VR_AD_Gibbed();
+	qc::VR_AD_Gibbed(game::self ());
 	// if (self.ad_classgroup == ad_CG_ZOMBIE)
 	if (E(G->self)->ad_classgroup == G->ad_CG_ZOMBIE)
 	{
@@ -1151,234 +1147,234 @@ void ad_monster_ThrowGib ()
 	// if (self.ad_gib1mdl != "") ad_ThrowGib(11, 1);
 	if (QI(QCPP_SNE(E(G->self)->ad_gib1mdl, QSTR(53425, ""))))
 	{
-		qc::ad_ThrowGib(11.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 11.0f, 1.0f);
 	}
 	// if (self.ad_gib2mdl != "") ad_ThrowGib(12, 1);
 	if (QI(QCPP_SNE(E(G->self)->ad_gib2mdl, QSTR(53425, ""))))
 	{
-		qc::ad_ThrowGib(12.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 12.0f, 1.0f);
 	}
 	// if (self.ad_gib3mdl != "") ad_ThrowGib(13, 1);
 	if (QI(QCPP_SNE(E(G->self)->ad_gib3mdl, QSTR(53425, ""))))
 	{
-		qc::ad_ThrowGib(13.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 13.0f, 1.0f);
 	}
 	// if (self.ad_gib4mdl != "") ad_ThrowGib(14, 1);
 	if (QI(QCPP_SNE(E(G->self)->ad_gib4mdl, QSTR(53425, ""))))
 	{
-		qc::ad_ThrowGib(14.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 14.0f, 1.0f);
 	}
 	// if (self.ad_classtype == ad_CT_MONDEMON) {
 	if (E(G->self)->ad_classtype == G->ad_CT_MONDEMON)
 	{
 		// ad_ThrowGib(4, 1 + rint(random()*2));
 		t0 = QI(1.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 3 + rint(random()*2));
 		t0 = QI(3.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONDROLE) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONDROLE)
 	{
 		// ad_ThrowGib(4, 2 + rint(random()*2));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 4 + rint(random()*2));
 		t0 = QI(4.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classtype ==  ad_CT_MONDOG) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONDOG)
 	{
 		// ad_ThrowGib(4, 1 + rint(random()*3));
 		t0 = QI(1.0f + qbi::rint(qbi::random() * 3.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 1 + rint(random()*2));
 		t0 = QI(1.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONWRAITH) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONWRAITH)
 	{
 		// ad_ThrowGib(4, 3 + rint(random()*2));
 		t0 = QI(3.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONSHAL) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONSHAL)
 	{
 		// ad_ThrowGib(4, 2 + rint(random()*4));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 4.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 2 + rint(random()*2));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONGOLEM) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONGOLEM)
 	{
 		// ad_ThrowGib(11, 4 + rint(random()*2));
 		t0 = QI(4.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(11.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 11.0f, QF(t0));
 		// ad_ThrowGib(12, 8 + rint(random()*2));
 		t0 = QI(8.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(12.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 12.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONSCORPION) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONSCORPION)
 	{
 		// ad_ThrowGib(4, 2 + rint(random()*4));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 4.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 2 + rint(random()*2));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classgroup == ad_CG_SPIDER) {
 	}
 	else if (E(G->self)->ad_classgroup == G->ad_CG_SPIDER)
 	{
 		// ad_ThrowGib(4, rint(random()*3));
-		qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 3.0f));
+		qc::ad_ThrowGib(game::self (), 4.0f, qbi::rint(qbi::random() * 3.0f));
 		// ad_ThrowGib(11, rint(random()*2));
-		qc::ad_ThrowGib(11.0f, qbi::rint(qbi::random() * 2.0f));
+		qc::ad_ThrowGib(game::self (), 11.0f, qbi::rint(qbi::random() * 2.0f));
 		// else if (self.ad_classtype ==  ad_CT_MONELF) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONELF)
 	{
 		// ad_ThrowGib(4, 3 + rint(random()*3));
 		t0 = QI(3.0f + qbi::rint(qbi::random() * 3.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONSANTA) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONSANTA)
 	{
 		// ad_ThrowGib(3, 1);
-		qc::ad_ThrowGib(3.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 3.0f, 1.0f);
 		// ad_ThrowGib(4, 8 + rint(random()*4));
 		t0 = QI(8.0f + qbi::rint(qbi::random() * 4.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 4 + rint(random()*2));
 		t0 = QI(4.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// ad_ThrowGib(13, 8 + rint(random()*4));
 		t0 = QI(8.0f + qbi::rint(qbi::random() * 4.0f));
-		qc::ad_ThrowGib(13.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 13.0f, QF(t0));
 		// else if (self.ad_classgroup == ad_CG_FISH) {
 	}
 	else if (E(G->self)->ad_classgroup == G->ad_CG_FISH)
 	{
 		// ad_ThrowGib(4, 3 + rint(random()*3));
 		t0 = QI(3.0f + qbi::rint(qbi::random() * 3.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 1);
-		qc::ad_ThrowGib(5.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 5.0f, 1.0f);
 		// else if (self.ad_classtype == ad_CT_MONBOIL) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONBOIL)
 	{
 		// ad_ThrowGib(3, 1 + rint(random()*2));
 		t0 = QI(1.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(3.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 3.0f, QF(t0));
 		// ad_ThrowGib(4, 4 + rint(random()*2));
 		t0 = QI(4.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(4, 5 + rint(random()*3));
 		t0 = QI(5.0f + qbi::rint(qbi::random() * 3.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// else if (self.ad_classgroup == ad_CG_ZOMBIE) {
 	}
 	else if (E(G->self)->ad_classgroup == G->ad_CG_ZOMBIE)
 	{
 		// ad_ThrowGib(4, 3 + rint(random()*3));
 		t0 = QI(3.0f + qbi::rint(qbi::random() * 3.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 1 + rint(random()*2));
 		t0 = QI(1.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classgroup == ad_CG_OGRE) {
 	}
 	else if (E(G->self)->ad_classgroup == G->ad_CG_OGRE)
 	{
 		// ad_ThrowGib(4, 1 + rint(random()*3));
 		t0 = QI(1.0f + qbi::rint(qbi::random() * 3.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 2 + rint(random()*2));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classgroup == ad_CG_DCAPTAIN) {
 	}
 	else if (E(G->self)->ad_classgroup == G->ad_CG_DCAPTAIN)
 	{
 		// ad_ThrowGib(3, 1);
-		qc::ad_ThrowGib(3.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 3.0f, 1.0f);
 		// ad_ThrowGib(4, 2 + rint(random()*4));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 4.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 2 + rint(random()*2));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONGARGOYLE) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONGARGOYLE)
 	{
 		// ad_ThrowGib(4, 2 + rint(random()*3));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 3.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 1 + rint(random()*2));
 		t0 = QI(1.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONGAUNT) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONGAUNT)
 	{
 		// ad_ThrowGib(4, 3 + rint(random()*2));
 		t0 = QI(3.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 2 + rint(random()*2));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 2.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONWIZARD) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONWIZARD)
 	{
 		// ad_ThrowGib(4, 3 + rint(random()*3));
 		t0 = QI(3.0f + qbi::rint(qbi::random() * 3.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// else if (self.ad_classtype == ad_CT_MONSHAM) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONSHAM)
 	{
 		// ad_ThrowGib(3, 1);
-		qc::ad_ThrowGib(3.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 3.0f, 1.0f);
 		// ad_ThrowGib(4, 2 + rint(random()*4));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 4.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 2 + rint(random()*4));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 4.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classtype ==  ad_CT_MONBOGLORD) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONBOGLORD)
 	{
 		// ad_ThrowGib(4, 5 + rint(random()*5));
 		t0 = QI(5.0f + qbi::rint(qbi::random() * 5.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 10 + rint(random()*10));
 		t0 = QI(10.0f + qbi::rint(qbi::random() * 10.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else if (self.ad_classtype ==  ad_CT_MONMINOTAUR) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONMINOTAUR)
 	{
 		// ad_ThrowGib(3, 1);
-		qc::ad_ThrowGib(3.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 3.0f, 1.0f);
 		// ad_ThrowGib(4, 2 + rint(random()*4));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 4.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 2 + rint(random()*4));
 		t0 = QI(2.0f + qbi::rint(qbi::random() * 4.0f));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// else {
 		// if (self.ad_blockudeath) {
 	}
@@ -1387,7 +1383,7 @@ void ad_monster_ThrowGib ()
 		if (E(G->self)->ad_blockudeath != 0.0f)
 		{
 			// ad_ThrowGib(3, rint(random()*2));
-			qc::ad_ThrowGib(3.0f, qbi::rint(qbi::random() * 2.0f));
+			qc::ad_ThrowGib(game::self (), 3.0f, qbi::rint(qbi::random() * 2.0f));
 			// else if (random()<0.5) ad_ThrowGib(2, 1);
 		}
 		else
@@ -1395,15 +1391,15 @@ void ad_monster_ThrowGib ()
 			t0 = QI(qbi::random() < 0.5f);
 			if (t0)
 			{
-				qc::ad_ThrowGib(2.0f, 1.0f);
+				qc::ad_ThrowGib(game::self (), 2.0f, 1.0f);
 			}
 			// ad_ThrowGib(4, 3 + rint(random()*3));
 		}
 		t0 = QI(3.0f + qbi::rint(qbi::random() * 3.0f));
-		qc::ad_ThrowGib(4.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 4.0f, QF(t0));
 		// ad_ThrowGib(5, 1 + rint(random()*1));
 		t0 = QI(1.0f + qbi::rint(qbi::random()));
-		qc::ad_ThrowGib(5.0f, QF(t0));
+		qc::ad_ThrowGib(game::self (), 5.0f, QF(t0));
 		// if (self.ad_headmdl != "") {
 	}
 	if (QI(QCPP_SNE(E(G->self)->ad_headmdl, QSTR(53425, ""))))
@@ -1412,12 +1408,12 @@ void ad_monster_ThrowGib ()
 		if (E(G->self)->max_health == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			// ad_ThrowGib(4, rint(random()*4));
-			qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 4.0f));
+			qc::ad_ThrowGib(game::self (), 4.0f, qbi::rint(qbi::random() * 4.0f));
 			// else ad_ThrowGib(25, 1);
 		}
 		else
 		{
-			qc::ad_ThrowGib(25.0f, 1.0f);
+			qc::ad_ThrowGib(game::self (), 25.0f, 1.0f);
 			// ad_entity_hide (self);
 		}
 	}
@@ -1545,19 +1541,19 @@ void ad_DPP_blood_trail ()
 void ad_DirectionForDamage ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_DirectionForDamage (F(OFS_PARM0));
+	const glm::vec3 r = qc::ad_DirectionForDamage (game::self (), F(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void ad_RemoveGib ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_RemoveGib ();
+	qc::ad_RemoveGib (game::self ());
 	QCPP_DONEG();
 }
 void ad_CheckFloorGib ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_CheckFloorGib ();
+	qc::ad_CheckFloorGib (game::self ());
 	QCPP_DONEG();
 }
 void ad_TouchGib ()
@@ -1569,7 +1565,7 @@ void ad_TouchGib ()
 void ad_ThrowGib ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_ThrowGib (F(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_ThrowGib (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_monster_ThrowGib ()

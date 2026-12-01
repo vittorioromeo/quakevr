@@ -143,7 +143,7 @@ void MG3_WT_GiveMain (Ent p)
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SUPERAXE, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 18.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 	// self = oldself;
 	// };
 }
@@ -401,7 +401,7 @@ void MG3_WT_Pickup ()
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// entity it = find(world, classname, "weapon_superaxe");
@@ -543,7 +543,7 @@ void MG3_WT_Map2 ()
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// setorigin(p, it.origin + '0 0 24');
@@ -917,8 +917,8 @@ void MG3_WT_Laser ()
 	// self = p;
 	G->self = Ent (p);
 	// float plain = VR_LaserBoltDamage(FALSE), lit = VR_LaserBoltDamage(TRUE);
-	plain = qc::VR_LaserBoltDamage(G->cVR_OffHand);
-	lit = qc::VR_LaserBoltDamage(G->TRUE_);
+	plain = qc::VR_LaserBoltDamage(game::self (), G->cVR_OffHand);
+	lit = qc::VR_LaserBoltDamage(game::self (), G->TRUE_);
 	// float want = MG3_Campaign() ? 15 : 18, wantLit = MG3_Campaign() ? 20 : 25;
 	t0 = qc::MG3_Campaign() != 0.0f;
 	if (QI(t0))
@@ -973,7 +973,7 @@ void MG3_WT_Laser ()
 		// vector dir = normalize(v_forward + v_right * (i - 5.5) * 0.05);
 		dir = qbi::normalize(G->v_forward + ((G->v_right * (i - 5.5f)) * 0.0500000007f));
 		// entity bolt = HIP_LaunchLaser(from, dir, '0 0 0', 0);
-		bolt = qc::HIP_LaunchLaser(from, dir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
+		bolt = qc::HIP_LaunchLaser(game::self (), from, dir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
 		// bolt.mg3wt_bolt = 1;
 		Ent (bolt).set (&qfields::mg3wt_bolt, 1.0f);
 		// }
@@ -1094,7 +1094,7 @@ void MG3_WT_LaserPickup ()
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// setorigin(p, best.origin + '0 0 24');
@@ -1230,7 +1230,7 @@ void MG3_WT_BloodyTake ()
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 0.0f, 0.0f, 0.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// self = oldself;
 		G->self = Ent (oldself);
 		// p.touchinghand = cVR_MainHand;
@@ -1341,7 +1341,7 @@ void MG3_WT_TestBolt (glm::vec3 xFrom, glm::vec3 xDir)
 	// self = p;
 	const SelfScope selfScope{Ent (p)};
 	// entity bolt = HIP_LaunchLaser(xFrom, xDir, '0 0 0', 0);
-	bolt = qc::HIP_LaunchLaser(xFrom, xDir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
+	bolt = qc::HIP_LaunchLaser(game::self (), xFrom, xDir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
 	// bolt.mg3wt_bolt = 2;
 	Ent (bolt).set (&qfields::mg3wt_bolt, 2.0f);
 	// self = oldself;
@@ -1638,12 +1638,12 @@ void MG3_WeaponsTestFrame ()
 			G->self = Ent (bi::spawn ().ofs ());
 			v0 = E(p13)->origin + (G->v_forward * 48.0f);
 			bi::setorigin (G->self, v0 + (G->v_right * 24.0f));
-			qc::weapon_bloody_sg();
+			qc::weapon_bloody_sg(game::self ());
 			// self = spawn(); setorigin(self, p13.origin + v_forward * 48 - v_right * 24); weapon_bloody_ssg();
 			G->self = Ent (bi::spawn ().ofs ());
 			v0 = E(p13)->origin + (G->v_forward * 48.0f);
 			bi::setorigin (G->self, v0 - (G->v_right * 24.0f));
-			qc::weapon_bloody_ssg();
+			qc::weapon_bloody_ssg(game::self ());
 			// self = os13;
 			G->self = Ent (os13);
 			// dprint("mg3wtest: two bloody shotguns spawned ahead\n");

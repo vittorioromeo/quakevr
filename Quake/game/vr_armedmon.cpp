@@ -777,11 +777,10 @@ glm::vec3 VR_AM_Fit (Ent g_, glm::vec3 l)
 }
 
 // vr_armedmon.qc:474
-void VR_AM_Anim (float a, float i, game::Fn next)
+void VR_AM_Anim (Ent self, float a, float i, game::Fn next)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Anim);
-	const Ent self = game::self ();
 	float f, t0;
 	// VR_AM_Row(self.vr_ag_kind);
 	qc::VR_AM_Row(self->vr_ag_kind);
@@ -805,7 +804,7 @@ void VR_AM_Anim (float a, float i, game::Fn next)
 		if (G->vr_am_atk_stand && F(OFS_RETURN))
 		{
 			// f = VR_AM_StandFrame(self, i); // (vr_agrunt_atk_stand: its legs and hips stand, its posed arms aim and fire)
-			f = qc::VR_AM_StandFrame(G->self, i);
+			f = qc::VR_AM_StandFrame(self, i);
 		}
 		// else if(a == VR_AM_A_SHOVE)  { f = vr_am_f_shove + i; }
 	}
@@ -829,11 +828,10 @@ void VR_AM_Anim (float a, float i, game::Fn next)
 }
 
 // vr_armedmon.qc:494
-float VR_AM_RunStep (float i)
+float VR_AM_RunStep (Ent self, float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_RunStep);
-	const Ent self = game::self ();
 	// float(float i) VR_AM_RunStep = { VR_AM_Row(self.vr_ag_kind); return vr_am_rund[i]; };
 	qc::VR_AM_Row(self->vr_ag_kind);
 	return (qc::ArrayGet_vr_am_rund(i), F(OFS_RETURN));
@@ -994,13 +992,13 @@ void VR_AM_Fit ()
 void VR_AM_Anim ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AM_Anim (F(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
+	qc::VR_AM_Anim (game::self (), F(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_AM_RunStep ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AM_RunStep (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AM_RunStep (game::self (), F(OFS_PARM0));
 }
 void VR_AM_StandFrame ()
 {

@@ -128,11 +128,10 @@ void ad_switch_shadow_setuparray ()
 }
 
 // ad/ad_switchshad.qc:45
-void ad_switch_shadow_on ()
+void ad_switch_shadow_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_switch_shadow_on);
-	const Ent self = game::self ();
 	// if (self.ad_switchshadstyle < 1) return;
 	if (self->ad_switchshadstyle < 1.0f)
 	{
@@ -144,11 +143,10 @@ void ad_switch_shadow_on ()
 }
 
 // ad/ad_switchshad.qc:54
-void ad_switch_shadow_off ()
+void ad_switch_shadow_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_switch_shadow_off);
-	const Ent self = game::self ();
 	// if (self.ad_switchshadstyle < 1) return;
 	if (self->ad_switchshadstyle < 1.0f)
 	{
@@ -209,17 +207,16 @@ void ad_func_shadow_controller ()
 }
 
 // ad/ad_switchshad.qc:120
-void ad_func_shadow_setup_controller ()
+void ad_func_shadow_setup_controller (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_setup_controller);
-	const Ent self = game::self ();
 	// self.ad_switchfader = spawn();
 	self.set (&qfields::ad_switchfader, bi::spawn ());
 	// self.ad_switchfader.ad_classtype = ad_CT_CONTROL;
 	self->ad_switchfader.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_switchfader.owner = self;
-	self->ad_switchfader.set (&qfields::owner, G->self);
+	self->ad_switchfader.set (&qfields::owner, self);
 	// self.ad_switchfader.movetype = ad_MOVETYPE_NONE;
 	self->ad_switchfader.set (&qfields::movetype, 0.0f);
 	// self.ad_switchfader.solid = ad_SOLID_NOT;
@@ -238,11 +235,10 @@ void ad_func_shadow_setup_controller ()
 }
 
 // ad/ad_switchshad.qc:138
-void ad_func_shadow_on ()
+void ad_func_shadow_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_on);
-	const Ent self = game::self ();
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
@@ -252,23 +248,22 @@ void ad_func_shadow_on ()
 	// if (self.speed == ad_FALSE) ad_switch_shadow_on();
 	if (self->speed == G->cVR_OffHand)
 	{
-		qc::ad_switch_shadow_on();
+		qc::ad_switch_shadow_on(self);
 	}
 	// };
 }
 
 // ad/ad_switchshad.qc:150
-void ad_func_shadow_off ()
+void ad_func_shadow_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_off);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// if (self.speed == ad_FALSE) ad_switch_shadow_off();
 	if (self->speed == G->cVR_OffHand)
 	{
-		qc::ad_switch_shadow_off();
+		qc::ad_switch_shadow_off(self);
 	}
 	// };
 }
@@ -280,7 +275,7 @@ void ad_func_shadow ()
 	const FnFrame frame (fnum::ad_func_shadow);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys() != 0.0f;
+	t0 = qc::ad_check_bmodel_keys(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -325,7 +320,7 @@ void ad_func_shadow ()
 			game::self ().set (&qfields::speed, 1.0f);
 		}
 		// ad_func_shadow_setup_controller();
-		qc::ad_func_shadow_setup_controller();
+		qc::ad_func_shadow_setup_controller(game::self ());
 		// else self.speed = 0;
 	}
 	else
@@ -371,13 +366,13 @@ void ad_switch_shadow_setuparray ()
 void ad_switch_shadow_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_switch_shadow_on ();
+	qc::ad_switch_shadow_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_switch_shadow_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_switch_shadow_off ();
+	qc::ad_switch_shadow_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_shadow_controller ()
@@ -389,19 +384,19 @@ void ad_func_shadow_controller ()
 void ad_func_shadow_setup_controller ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_shadow_setup_controller ();
+	qc::ad_func_shadow_setup_controller (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_shadow_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_shadow_on ();
+	qc::ad_func_shadow_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_shadow_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_shadow_off ();
+	qc::ad_func_shadow_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_shadow ()

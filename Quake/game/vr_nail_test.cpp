@@ -180,7 +180,7 @@ void VR_NLT_Fire (float xCase)
 		}
 		qc::VRGiveEntWeapon(G->self, G->TRUE_, wid, 0.0f, ternary_77506);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// self.ammo_nails = max(self.ammo_nails, 100);
 		game::self ().set (&qfields::ammo_nails, qbi::max_(E(G->self)->ammo_nails, 100.0f));
 		// if(xCase == 2) { W_FireNailPistol(cVR_MainHand); } else { W_FireSpikes(cVR_MainHand, 0); }
@@ -225,11 +225,10 @@ Str VR_NLT_CaseName (float xCase)
 }
 
 // vr_nail_test.qc:99
-void VR_NLT_NailTouch ()
+void VR_NLT_NailTouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NLT_NailTouch);
-	const Ent self = game::self ();
 	float t0;
 	// if(cvar_hget(cvarh_developer) > 1)
 	t0 = qbi::cvar_hget(G->cvarh_developer) > 1.0f;
@@ -252,7 +251,7 @@ void VR_NLT_NailTouch ()
 		G->vr_nlt_hithi = qbi::max_(G->vr_nlt_hithi, self->vr_nlt_off);
 	}
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -474,11 +473,10 @@ float VR_NLT_InBag (glm::vec3 p, float xGrow)
 }
 
 // vr_nail_test.qc:228
-void VR_NLT_BagTouch ()
+void VR_NLT_BagTouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NLT_BagTouch);
-	const Ent self = game::self ();
 	float t1 = F(87828); // (read before written on a path: the VM's slot)
 	float t0;
 	int ternary;
@@ -498,7 +496,7 @@ void VR_NLT_BagTouch ()
 		bi::dprint (bi::sprintf (QSTRS(75412, "nailtest: debug bag nail %g across, %g up met %s at %v, the ..."), self->vr_nlt_off, self->vr_nlt_up, ternary, self->origin, E(G->vr_nlt_bag)->origin));
 	}
 	// if(VR_OwnerSpared(other))
-	t0 = qc::VR_OwnerSpared(G->other) != 0.0f;
+	t0 = qc::VR_OwnerSpared(self, G->other) != 0.0f;
 	if (QI(t0))
 	{
 		// return; // (the player's body overlapping it, as spike_touch: a bag lying near him put the nails' start in him)
@@ -558,7 +556,7 @@ void VR_NLT_BagTouch ()
 		}
 		// remove(self);
 	}
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -656,7 +654,7 @@ void VR_NLT_BagStep ()
 		// self.ammo_shells = 5;
 		game::self ().set (&qfields::ammo_shells, 5.0f);
 		// DropBackpack();
-		qc::DropBackpack();
+		qc::DropBackpack(game::self ());
 		// remove(self);
 		bi::remove (G->self);
 		// self = os;
@@ -1404,7 +1402,7 @@ void VR_NLT_CaseName ()
 void VR_NLT_NailTouch ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_NLT_NailTouch ();
+	qc::VR_NLT_NailTouch (game::self ());
 	QCPP_DONEG();
 }
 void VR_NLT_SweepLeft ()
@@ -1448,7 +1446,7 @@ void VR_NLT_InBag ()
 void VR_NLT_BagTouch ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_NLT_BagTouch ();
+	qc::VR_NLT_BagTouch (game::self ());
 	QCPP_DONEG();
 }
 void VR_NLT_BagNail ()

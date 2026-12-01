@@ -374,7 +374,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 			// ad_particle_explode(ad_targ.origin-'0 0 16', 50+random()*50, 2, ad_PARTICLE_BURST_BLUE, ad_PARTICLE_BURST_UPWARD);
 			v0 = E(ad_targ)->origin - glm::vec3(0.0f, 0.0f, 16.0f);
 			t0 = qbi::random() * 50.0f;
-			qc::ad_particle_explode(v0, 50.0f + t0, 2.0f, G->FL_CLIENT_, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+			qc::ad_particle_explode(game::self (), v0, 50.0f + t0, 2.0f, G->FL_CLIENT_, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 			// ad_SpawnExplosion(ad_EXPLODE_PLASMA_BIG, ad_inflictor.origin+'0 0 8', ad_SOUND_REXP3);
 			qc::ad_SpawnExplosion(G->IID_HORN_OF_CONJURING_, E(ad_inflictor)->origin + glm::vec3(0.0f, 0.0f, 8.0f), game::Str (G->ad_SOUND_REXP3));
 		}
@@ -688,7 +688,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 		t0 = G->self != ad_attacker;
 		if (QI(t0))
 		{
-			t1 = ad_attacker != qc::ad_SUB_entEnemyTarget();
+			t1 = ad_attacker != qc::ad_SUB_entEnemyTarget(game::self ());
 		}
 		if (t0 && t1)
 		{
@@ -741,21 +741,21 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 					}
 					game::self ().set (&qfields::ad_switchattacker, ad_attacker);
 					// if (ad_SUB_flagsEnemyTarget(ad_FL_CLIENT)) self.ad_oldenemy = ad_SUB_entEnemyTarget();
-					t0 = qc::ad_SUB_flagsEnemyTarget(G->FL_CLIENT_) != 0.0f;
+					t0 = qc::ad_SUB_flagsEnemyTarget(game::self (), G->FL_CLIENT_) != 0.0f;
 					if (QI(t0))
 					{
-						I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
+						I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget(game::self ()).ofs ();
 						game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
 					}
 					// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) ad_SUB_switchEnemyTarget();
 					if (E(E(G->self)->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
 					{
-						qc::ad_SUB_switchEnemyTarget();
+						qc::ad_SUB_switchEnemyTarget(game::self ());
 					}
 					// self.enemy = ad_attacker;  // attack the attacker!
 					game::self ().set (&qfields::enemy, ad_attacker);
 					// ad_FoundTarget ();    // Run+turn towards new enemy
-					qc::ad_FoundTarget();
+					qc::ad_FoundTarget(game::self ());
 				}
 				// self = ad_oldself;
 			}

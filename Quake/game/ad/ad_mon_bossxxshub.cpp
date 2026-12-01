@@ -55,11 +55,10 @@ namespace qc
 {
 
 // ad/ad_mon_bossxxshub.qc:30
-float ad_xxshub_FindTarget ()
+float ad_xxshub_FindTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_FindTarget);
-	const Ent self = game::self ();
 	int ad_client;
 	// if (self.health < 1) return ad_FALSE;
 	if (self->health < 1.0f)
@@ -99,7 +98,7 @@ float ad_xxshub_FindTarget ()
 		return 0.0f;
 	}
 	// ad_enemy_vis = ad_visible(ad_client);
-	G->ad_enemy_vis = qc::ad_visible(Ent (ad_client));
+	G->ad_enemy_vis = qc::ad_visible(self, Ent (ad_client));
 	// if (!ad_enemy_vis) return ad_FALSE;
 	if (!QI(G->ad_enemy_vis))
 	{
@@ -114,11 +113,10 @@ float ad_xxshub_FindTarget ()
 }
 
 // ad/ad_mon_bossxxshub.qc:63
-void ad_xxshub_WaveSetupHP ()
+void ad_xxshub_WaveSetupHP (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_WaveSetupHP);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_bosswave >= self.ad_bosswavetotal) {
 	if (self->ad_bosswave >= self->ad_bosswavetotal)
@@ -194,7 +192,7 @@ float ad_xxshub_WaveCheck ()
 		// self.ad_bosswave = self.ad_bosswave + 1;
 		self.set (&qfields::ad_bosswave, self->ad_bosswave + 1.0f);
 		// ad_xxshub_WaveSetupHP();  // Reset trigger/hp
-		qc::ad_xxshub_WaveSetupHP();
+		qc::ad_xxshub_WaveSetupHP(self);
 		// self.style = ad_SHUB_PHASE3; // Frenzy mode
 		self.set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return ad_TRUE;
@@ -218,19 +216,19 @@ void ad_xxshub_idleframe ()
 	switch (qcpp_case(E(G->self)->ad_walkframe))
 	{
 	case 0:
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 		// else if (self.ad_walkframe == 12) ad_monster_idle_sound();
 		break;
 	case 12:
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 		// else if (self.ad_walkframe == 24) ad_monster_idle_sound();
 		break;
 	case 24:
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 		// else if (self.ad_walkframe == 36) ad_monster_idle_sound();
 		break;
 	case 36:
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 		break;
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -283,7 +281,7 @@ void ad_xxshub_idleframe ()
 		// if (!self.enemy) ad_xxshub_FindTarget();
 		if (!E(G->self)->enemy)
 		{
-			qc::ad_xxshub_FindTarget();
+			qc::ad_xxshub_FindTarget(game::self ());
 		}
 		// if (self.enemy) self.ad_th_melee();
 		if (E(G->self)->enemy)
@@ -304,14 +302,13 @@ void ad_xxshub_idle ()
 }
 
 // ad/ad_mon_bossxxshub.qc:160
-void ad_xxshub_attack1 ()
+void ad_xxshub_attack1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_attack1);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(self->enemy) != 0.0f;
+	t0 = qc::ad_visblocked(self, self->enemy) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -323,25 +320,24 @@ void ad_xxshub_attack1 ()
 	}
 	// ad_SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random();
-	qc::ad_SUB_AttackFinished(2.0f + t0);
+	qc::ad_SUB_AttackFinished(self, 2.0f + t0);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "shub/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(70033, "shub/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(70033, "shub/attack1.wav"), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = self.pos1_x + (ad_skill*self.pos1_y);
 	t0 = self->pos1.x + (G->ad_skill * self->pos1.y);
 	self.set (&qfields::ad_attack_speed, t0);
 	// ad_Launch_HomingMissile (self.dest1, '0 0 10', ad_CT_PROJ_SHUB1, self.ad_attack_speed);
-	qc::ad_Launch_HomingMissile(self->dest1, glm::vec3(0.0f, 0.0f, 10.0f), G->ad_CT_PROJ_SHUB1, self->ad_attack_speed);
+	qc::ad_Launch_HomingMissile(self, self->dest1, glm::vec3(0.0f, 0.0f, 10.0f), G->ad_CT_PROJ_SHUB1, self->ad_attack_speed);
 	// };
 }
 
 // ad/ad_mon_bossxxshub.qc:179
-void ad_xxshub_shakeattack ()
+void ad_xxshub_shakeattack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_shakeattack);
-	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_dir, ad_ang, ad_avel, v0;
 	// self.ad_attack_speed = self.ad_pos3_x;
 	self.set (&qfields::ad_attack_speed, self->ad_pos3.x);
@@ -363,29 +359,28 @@ void ad_xxshub_shakeattack ()
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
 	ad_avel = qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_SHUB2);
-	qc::ad_Launch_Grenade(ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_SHUB2);
+	qc::ad_Launch_Grenade(self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_SHUB2);
 	// };
 }
 
 // ad/ad_mon_bossxxshub.qc:203
-void ad_xxshub_shakeframe ()
+void ad_xxshub_shakeframe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_shakeframe);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// if (random() < 0.5) ad_xxshub_shakeattack();
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		qc::ad_xxshub_shakeattack();
+		qc::ad_xxshub_shakeattack(self);
 	}
 	// if (self.ad_walkframe == 0) {
 	if (self->ad_walkframe == 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "shub/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTRS(70034, "shub/attack2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, QSTRS(70034, "shub/attack2.wav"), 1.0f, G->TRUE_);
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 		self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	}
@@ -410,7 +405,7 @@ void ad_xxshub_shakeframe ()
 		t0 = t0 + QF(t1);
 		self.set (&qfields::ad_attack_finished, t0);
 		// ad_Resist_ChangeType(self, ad_FALSE);
-		qc::ad_Resist_ChangeType(G->self, G->cVR_OffHand);
+		qc::ad_Resist_ChangeType(self, G->cVR_OffHand);
 		// self.style = ad_SHUB_PHASE2;
 		self.set (&qfields::style, G->VR_ATT_DAGGER_);
 		// self.think = self.ad_th_stand;
@@ -425,18 +420,17 @@ s603331:
 }
 
 // ad/ad_mon_bossxxshub.qc:238
-void ad_xxshub_attack2 ()
+void ad_xxshub_attack2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_attack2);
-	const Ent self = game::self ();
 	// ad_Resist_ChangeType(self, ad_TRUE);
-	qc::ad_Resist_ChangeType(G->self, G->TRUE_);
+	qc::ad_Resist_ChangeType(self, G->TRUE_);
 	// self.ad_walkframe = self.count = 0;
 	self.set (&qfields::count, 0.0f);
 	self.set (&qfields::ad_walkframe, 0.0f);
 	// ad_xxshub_shakeframe();
-	qc::ad_xxshub_shakeframe();
+	qc::ad_xxshub_shakeframe(self);
 	// };
 }
 
@@ -465,7 +459,7 @@ void ad_xxshub_pain (Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 		return;
 	}
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(ad_attacker, ad_damage);
+	qc::ad_monster_pain_check(game::self (), ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (E(G->self)->ad_pain_check > 0.0f)
 	{
@@ -492,14 +486,13 @@ void ad_xxshub_pain (Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 }
 
 // ad/ad_mon_bossxxshub.qc:275
-void ad_xxshub_explode ()
+void ad_xxshub_explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_explode);
-	const Ent self = game::self ();
 	float t0;
 	// ad_entity_hide(self);
-	qc::ad_entity_hide(G->self);
+	qc::ad_entity_hide(self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
@@ -518,28 +511,27 @@ void ad_xxshub_explode ()
 	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->origin, QSTRS(70035, "shub/explode_death.wav"));
 	// ad_ThrowGib(11, 10 + rint(random()*10)); // large blobs
 	t0 = 10.0f + qbi::rint(qbi::random() * 10.0f);
-	qc::ad_ThrowGib(11.0f, t0);
+	qc::ad_ThrowGib(self, 11.0f, t0);
 	// ad_ThrowGib(4, 5 + rint(random()*3));  // Some flesh bits
 	t0 = 5.0f + qbi::rint(qbi::random() * 3.0f);
-	qc::ad_ThrowGib(4.0f, t0);
+	qc::ad_ThrowGib(self, 4.0f, t0);
 	// ad_ThrowGib(5, 10 + rint(random()*3));
 	t0 = 10.0f + qbi::rint(qbi::random() * 3.0f);
-	qc::ad_ThrowGib(5.0f, t0);
+	qc::ad_ThrowGib(self, 5.0f, t0);
 	// };
 }
 
 // ad/ad_mon_bossxxshub.qc:299
-void ad_xxshub_deathframe ()
+void ad_xxshub_deathframe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_deathframe);
-	const Ent self = game::self ();
 	int t0, t1;
 	// self.ad_pos3 = ad_vecrand(100,100,ad_TRUE);
 	self.set (&qfields::ad_pos3, qc::ad_vecrand(100.0f, 100.0f, G->TRUE_));
 	// self.ad_pos3_z = 128 + random()*128;
 	t0 = QI(qbi::random() * 128.0f);
-	QSETF(G->self, fld::ad_pos3_z, 603452, 128.0f + QF(t0));
+	QSETF(self, fld::ad_pos3_z, 603452, 128.0f + QF(t0));
 	// ad_SpawnProjectileSmoke(self.origin+self.ad_pos3, 200, 50, 150);
 	qc::ad_SpawnProjectileSmoke(self->origin + self->ad_pos3, 200.0f, 50.0f, 150.0f);
 	// if (random() < 0.25)
@@ -550,7 +542,7 @@ void ad_xxshub_deathframe ()
 		qc::ad_SpawnExplosion(G->VR_ATT_DAGGER_, self->origin + self->ad_pos3, Str (G->ad_SOUND_REXP3));
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	t1 = QCPP_ADDRESS(G->self, fld::ad_walkframe, 603473);
+	t1 = QCPP_ADDRESS(self, fld::ad_walkframe, 603473);
 	QCPP_STOREP(t1, QI(self->ad_walkframe + 1.0f));
 	// if (self.ad_walkframe > 15 && self.count < 3) {
 	t0 = QI(self->ad_walkframe > 15.0f);
@@ -568,7 +560,7 @@ void ad_xxshub_deathframe ()
 	// if (self.ad_walkframe > 19) ad_xxshub_explode();
 	if (self->ad_walkframe > 19.0f)
 	{
-		qc::ad_xxshub_explode();
+		qc::ad_xxshub_explode(self);
 		// };
 		return;
 	}
@@ -582,11 +574,10 @@ void ad_xxshub_deathframe ()
 }
 
 // ad/ad_mon_bossxxshub.qc:327
-void ad_xxshub_die ()
+void ad_xxshub_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_die);
-	const Ent self = game::self ();
 	// self.style = ad_SHUB_PHASE4;  // Game Over for Shub!
 	self.set (&qfields::style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.deadflag = ad_DEAD_DEAD;  // the rock finally crashed
@@ -598,21 +589,20 @@ void ad_xxshub_die ()
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	self.set (&qfields::max_health, G->CONTENT_SLIME_);
 	// sound (self, ad_CHAN_VOICE, "shub/death1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(70036, "shub/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(70036, "shub/death1.wav"), 1.0f, G->TRUE_);
 	// self.ad_walkframe = self.count = 0;
 	self.set (&qfields::count, 0.0f);
 	self.set (&qfields::ad_walkframe, 0.0f);
 	// ad_xxshub_deathframe();
-	qc::ad_xxshub_deathframe();
+	qc::ad_xxshub_deathframe(self);
 	// };
 }
 
 // ad/ad_mon_bossxxshub.qc:343
-void ad_xxshub_wakeup ()
+void ad_xxshub_wakeup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_wakeup);
-	const Ent self = game::self ();
 	float t1;
 	int t0;
 	// self.use = ad_SUB_Null;   // No more triggers
@@ -620,9 +610,9 @@ void ad_xxshub_wakeup ()
 	// self.style = ad_SHUB_PHASE2;  // Start fighting
 	self.set (&qfields::style, G->VR_ATT_DAGGER_);
 	// ad_Resist_ChangeType(self, ad_FALSE); // Default resistance
-	qc::ad_Resist_ChangeType(G->self, G->cVR_OffHand);
+	qc::ad_Resist_ChangeType(self, G->cVR_OffHand);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_sight_sound, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->ad_sight_sound, 1.0f, G->TRUE_);
 	// self.ad_pain_flinch = 400;   // Shambler level
 	self.set (&qfields::ad_pain_flinch, 400.0f);
 	// self.ad_pain_timeout = 2;   // Stop constant pain
@@ -730,7 +720,7 @@ void ad_xxshub_start ()
 	t0 = QI(E(G->self)->ad_bosswavetotal * E(G->self)->ad_bosswaveqty);
 	game::self ().set (&qfields::max_health, QF(t0));
 	// ad_xxshub_WaveSetupHP();
-	qc::ad_xxshub_WaveSetupHP();
+	qc::ad_xxshub_WaveSetupHP(game::self ());
 	// self.ad_th_stand = ad_xxshub_idle;
 	game::self ().set (&qfields::ad_th_stand, G->ad_xxshub_idle);
 	// self.ad_th_walk = ad_xxshub_idle;
@@ -753,14 +743,13 @@ void ad_xxshub_start ()
 }
 
 // ad/ad_mon_bossxxshub.qc:430
-void ad_monster_shub ()
+void ad_monster_shub (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_shub);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -839,7 +828,7 @@ void ad_monster_shub ()
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(G->self);
+	qc::ad_setup_passivestate_boss(self);
 	// self.deadflag = ad_DEAD_NO;     // used to stop death re-triggering
 	self.set (&qfields::deadflag, 0.0f);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;  // Used for liquid content damage
@@ -925,16 +914,15 @@ void ad_monster_shub ()
 }
 
 // ad/ad_mon_bossxxshub.qc:533
-void ad_monster_shubupsd ()
+void ad_monster_shubupsd (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_shubupsd);
-	const Ent self = game::self ();
 	float t0;
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// if (ad_CheckZeroVector(self.ad_pos3)) self.ad_pos3 = '600 0 40';
@@ -944,14 +932,14 @@ void ad_monster_shubupsd ()
 		self.set (&qfields::ad_pos3, glm::vec3(600.0f, 0.0f, 40.0f));
 	}
 	// self.angles_x = 180;
-	QSETF(G->self, fld::angles_x, 603842, 180.0f);
+	QSETF(self, fld::angles_x, 603842, 180.0f);
 	// self.angles_y = ad_anglemod(self.angles_y + 180);
 	F(OFS_RETURN) = qc::ad_anglemod(self->angles.y + 180.0f);
-	QSETF(G->self, fld::angles_y, 603847, F(OFS_RETURN));
+	QSETF(self, fld::angles_y, 603847, F(OFS_RETURN));
 	// self.spawnflags = self.spawnflags | ad_MON_SHUB_UPSIDE;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// ad_monster_shub();
-	qc::ad_monster_shub();
+	qc::ad_monster_shub(self);
 	// };
 }
 } // namespace qc
@@ -962,12 +950,12 @@ namespace qct
 void ad_xxshub_FindTarget ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_xxshub_FindTarget ();
+	F(OFS_RETURN) = qc::ad_xxshub_FindTarget (game::self ());
 }
 void ad_xxshub_WaveSetupHP ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_WaveSetupHP ();
+	qc::ad_xxshub_WaveSetupHP (game::self ());
 	QCPP_DONEG();
 }
 void ad_xxshub_WaveCheck ()
@@ -990,25 +978,25 @@ void ad_xxshub_idle ()
 void ad_xxshub_attack1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_attack1 ();
+	qc::ad_xxshub_attack1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_xxshub_shakeattack ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_shakeattack ();
+	qc::ad_xxshub_shakeattack (game::self ());
 	QCPP_DONEG();
 }
 void ad_xxshub_shakeframe ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_shakeframe ();
+	qc::ad_xxshub_shakeframe (game::self ());
 	QCPP_DONEG();
 }
 void ad_xxshub_attack2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_attack2 ();
+	qc::ad_xxshub_attack2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_xxshub_pain ()
@@ -1020,25 +1008,25 @@ void ad_xxshub_pain ()
 void ad_xxshub_explode ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_explode ();
+	qc::ad_xxshub_explode (game::self ());
 	QCPP_DONEG();
 }
 void ad_xxshub_deathframe ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_deathframe ();
+	qc::ad_xxshub_deathframe (game::self ());
 	QCPP_DONEG();
 }
 void ad_xxshub_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_die ();
+	qc::ad_xxshub_die (game::self ());
 	QCPP_DONEG();
 }
 void ad_xxshub_wakeup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_wakeup ();
+	qc::ad_xxshub_wakeup (game::self ());
 	QCPP_DONEG();
 }
 void ad_xxshub_start ()
@@ -1050,13 +1038,13 @@ void ad_xxshub_start ()
 void ad_monster_shub ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_monster_shub ();
+	qc::ad_monster_shub (game::self ());
 	QCPP_DONEG();
 }
 void ad_monster_shubupsd ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_monster_shubupsd ();
+	qc::ad_monster_shubupsd (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct
