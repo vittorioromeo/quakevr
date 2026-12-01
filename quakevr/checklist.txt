@@ -37,6 +37,8 @@ Flat-screen or VR: co-op on vrtesthall (one start): a second local seat and a re
 Flat-screen: kick (middle mouse button) an armed grunt's gun: it flies out of its hands as when you punch it, and the grunt is still shoved back; a jumping kick on the gun does the same (a little harder). {tags:flatscreen,enemies} {test:flatkick_disarm}
 Flat-screen: kick an aware armed grunt (notarget off) at its gun while its guard is up: sometimes it parries the kick as it parries punches (sparks, you are pushed back) instead of losing the gun. {tags:flatscreen,enemies} {test:flatkick_disarm}
 Flat-screen or VR: Dazzle an armed grunt with the flashlight, then hit it so it flinches, crouches or falls: its shielding hand comes down smoothly while it is low (never raised far above its head) and comes back up in front of its eyes once it stands again (Tunables > Armed Humanoids > Flashlight Dazzle > Shield Only Upright). {tags:vr,flatscreen,enemies} {test:agrunt_flashblind}
+Flat-screen: hang on a rope, a chain and a pole (vrropes): each hand sits on its own side of it, knuckles across and a little up, the wrists in line with the forearms (no extreme bend); tweak Tunables > Rope Grip: Turn by Side / Knuckles Up {tags:flatscreen} {test:vr_rope_hands_test}
+VR: climb a rope, a chain and a pole: each hand turned round it towards its side, knuckles pitched up a little, wrists natural, no arm/hand jitter while hanging or swinging; tweak Tunables > Rope Grip Turn by Side / Rope Grip Knuckles Up {tags:vr} {test:rope_hands}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
