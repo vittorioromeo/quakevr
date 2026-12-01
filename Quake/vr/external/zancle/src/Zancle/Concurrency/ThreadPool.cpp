@@ -11,6 +11,7 @@
 
 #include "Zancle/Base/Abort.hpp"
 #include "Zancle/Base/Assert.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/ScopeGuard.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -24,7 +25,6 @@
 
 #pragma GCC diagnostic pop
 
-#include <cstdint>
 #include <cstdio>
 
 
@@ -40,8 +40,8 @@ using TaskQueue = moodycamel::BlockingConcurrentQueue<ThreadPool::Task>;
 /// \brief `ThreadPool::setIdleHook`'s (read with each wait)
 ///
 ////////////////////////////////////////////////////////////
-void (*idleHook)() = nullptr;
-int  idleHookMs    = 0;
+Atomic<void (*)()> idleHook{nullptr};
+Atomic<int>        idleHookMs{0};
 
 
 ////////////////////////////////////////////////////////////
@@ -173,11 +173,11 @@ ThreadPool::ThreadPool(const SizeT workerCount)
             {
                 Task task; // destroyed right after running, releasing whatever it captured
 
-                void (*const hook)() = __atomic_load_n(&idleHook, __ATOMIC_ACQUIRE);
+                void (*const hook)() = idleHook.loadAcquire();
                 if (hook != nullptr && !idleHookRan)
                 {
-                    const int ms = __atomic_load_n(&idleHookMs, __ATOMIC_RELAXED);
-                    if (!queue.wait_dequeue_timed(token, task, static_cast<std::int64_t>(ms) * 1000))
+                    const int ms = idleHookMs.loadRelaxed();
+                    if (!queue.wait_dequeue_timed(token, task, static_cast<I64>(ms) * 1000))
                     {
                         hook(); // idle that long: its housekeeping, once
                         idleHookRan = true;
@@ -204,8 +204,8 @@ ThreadPool::ThreadPool(const SizeT workerCount)
 ////////////////////////////////////////////////////////////
 void ThreadPool::setIdleHook(void (*hook)(), int idleMilliseconds) noexcept
 {
-    __atomic_store_n(&idleHookMs, idleMilliseconds > 0 ? idleMilliseconds : 0, __ATOMIC_RELAXED);
-    __atomic_store_n(&idleHook, hook, __ATOMIC_RELEASE);
+    idleHookMs.storeRelaxed(idleMilliseconds > 0 ? idleMilliseconds : 0);
+    idleHook.storeRelease(hook);
 }
 
 

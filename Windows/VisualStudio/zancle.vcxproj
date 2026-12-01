@@ -152,7 +152,6 @@
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\CpuRelax.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\Ctzll.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\Exchange.hpp;
-      ..\..\Quake\vr\external\zancle\include\Zancle\Base\FloatTypes.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\FwdStdAlignedNewDelete.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\FwdStdHash.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\FwdStdNew.hpp;
@@ -226,7 +225,6 @@
       ..\..\Quake\vr\external\zancle\include\Zancle\Container\SmallVector.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Container\Vector.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Fmt\FmtAppendMixinFwd.hpp;
-      ..\..\Quake\vr\external\zancle\include\Zancle\Geometry\Priv\Vec2Base.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\HasBuiltin.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Abs.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Acos.hpp;
@@ -236,11 +234,9 @@
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Cbrt.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Ceil.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Clamp.hpp;
-      ..\..\Quake\vr\external\zancle\include\Zancle\Math\ClampMacro.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Constants.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Copysign.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Cos.hpp;
-      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Cosh.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Exp.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Exp2.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Fabs.hpp;
@@ -248,9 +244,7 @@
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Fmax.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Fmin.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Fmod.hpp;
-      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Frexp.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Hypot.hpp;
-      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Ldexp.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Llround.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Log.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Log10.hpp;
@@ -258,17 +252,14 @@
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Lround.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\MinMax.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\MinMaxMacros.hpp;
-      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Nextafter.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Pow.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Priv\Impl.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Remainder.hpp;
-      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Rint.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Round.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Sin.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Sqrt.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Tan.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Math\Tanh.hpp;
-      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Trunc.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Random\FastNonCryptoRng.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Random\Xoroshiro128PlusPlusBitGenerator.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\String\String.hpp;
