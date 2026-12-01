@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""compile_db.py [--config Release] [--out compile_commands.json]: a clang compilation database from the last MSBuild
-build's own command lines (the clang-cl tracking log of ironwail.vcxproj), for clang-tidy, clangd and
-clang-include-cleaner (docs/vr-port/BUILD_SPEED.md, "Linting and dead code").
+"""compile_db.py [--preset compdb] [--out compile_commands.json]: a clang compilation database of the Windows build, for
+clang-tidy, clangd and clang-include-cleaner (docs/vr-port/BUILD_SPEED.md, "Linting and dead code").
 
-MSBuild has no compile_commands.json export; its tracking log (Build-ironwail/x64/<config>/obj/ironwail.tlog/
-clang-cl.command.1.tlog) holds every file's exact clang-cl options. The precompiled header options (/Yu, /Yc, /Fp) are
-dropped (a tool parses the forced-include header instead of loading clang-cl's .pch), as are the object and PDB paths,
-/c and /WX (a tool's own warnings must not become errors that stop it).
-Build the configuration first (the kit's build.sh, or Visual Studio). Writes <repo>/compile_commands.json by default
-(git-ignored: build/ or the repo root's ignore list), which clangd finds by itself.
+CMake writes it (CMAKE_EXPORT_COMPILE_COMMANDS): the preset compdb (CMakePresets.json) is the release build's settings
+with every game file compiled on its own (QVR_GAME_UNITY=0: the files, not their unity groups) and no precompiled
+header (QVR_PCH=OFF: each entry stands alone). This configures it (Misc/quakevr/qvr_paths.py), generates the build's
+own header (qvr_buildver.h: the target qvr_buildinfo; nothing is compiled) and copies its compile_commands.json, /WX
+dropped (a tool's own warnings must not become errors that stop it), to <repo>/compile_commands.json by default
+(git-ignored), which clangd finds by itself. Any preset works (--preset release: the unity groups, as built).
+As a module: compile_db.write(preset, out) returns the file written; entries(preset) the database itself.
 """
 import argparse
 import json
@@ -16,44 +16,45 @@ import os
 import re
 import sys
 
-REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-VS = os.path.join(REPO, 'Windows', 'VisualStudio')
-DROP = re.compile(r'\s/(?:Yu|Yc|Fp|Fo|Fd)(?:"[^"]*"|\S*)|\s/(?:c|WX)(?=\s)', re.I)
-# (the log has the paths upper-cased: Windows doesn't mind, clang warns that the case differs)
-EXTRA = '-Wno-nonportable-include-path'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import qvr_paths  # noqa: E402
+
+DROP = re.compile(r'\s/WX(?=\s|$)', re.I)
+
+
+def entries(preset='compdb', quiet=True):
+    """The preset's compile_commands.json (configured and qvr_buildver.h generated first), /WX dropped."""
+    if qvr_paths.needs_configure(preset) and qvr_paths.configure(preset, quiet=quiet):
+        sys.exit(f'compile_db: configuring the preset {preset} failed')
+    if qvr_paths.build(preset, targets=['qvr_buildinfo'], quiet=quiet):
+        sys.exit('compile_db: generating qvr_buildver.h failed')
+    src = os.path.join(qvr_paths.bin_dir(preset), 'compile_commands.json')
+    if not os.path.isfile(src):
+        sys.exit(f'compile_db: no {src} (CMAKE_EXPORT_COMPILE_COMMANDS)')
+    db = json.load(open(src, encoding='utf-8'))
+    for e in db:
+        if 'command' in e:
+            e['command'] = DROP.sub('', e['command'])
+        if 'arguments' in e:
+            e['arguments'] = [a for a in e['arguments'] if a.upper() != '/WX']
+    return db
+
+
+def write(preset='compdb', out=None):
+    out = out or os.path.join(qvr_paths.REPO, 'compile_commands.json')
+    db = entries(preset)
+    with open(out, 'w', encoding='utf-8') as f:
+        json.dump(db, f, indent=1)
+    print(f'compile_db: {len(db)} files -> {out}')
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--config', default='Release')
-    ap.add_argument('--out', default=os.path.join(REPO, 'compile_commands.json'))
-    ap.add_argument('--clang-cl', default='F:/VS2026/VC/Tools/Llvm/x64/bin/clang-cl.exe')
+    ap.add_argument('--preset', default='compdb')
+    ap.add_argument('--out', default=os.path.join(qvr_paths.REPO, 'compile_commands.json'))
     a = ap.parse_args()
-    tlog = os.path.join(VS, 'Build-ironwail', 'x64', a.config, 'obj', 'ironwail.tlog', 'clang-cl.command.1.tlog')
-    if not os.path.isfile(tlog):
-        sys.exit(f'compile_db: no {tlog}: build the {a.config} configuration first')
-    entries = []
-    lines = open(tlog, encoding='utf-16').read().splitlines()
-    for i, l in enumerate(lines):
-        # an entry: ^SOURCE[|SOURCE...] then the command line (the sources at its end)
-        if not l.startswith('^') or i + 1 >= len(lines):
-            continue
-        cmd = DROP.sub('', ' ' + lines[i + 1]).strip()
-        for src in l[1:].split('|'):
-            # the command's trailing source names (upper-cased in the log key, as given on the line)
-            m = re.search(re.escape(src), cmd, re.I)
-            if m:
-                base = (cmd[:m.start()] + cmd[m.end():]).replace('""', '').strip()
-            else:
-                base = cmd
-            base = re.sub(r'\s"?[A-Za-z]:[^"\s]*\.(?:c|cpp|cc)"?(?=\s|$)', '', base, flags=re.I)
-            entries.append({'directory': VS, 'file': os.path.normpath(src),
-                            'command': f'"{a.clang_cl}" {base} {EXTRA} "{os.path.normpath(src)}"'})
-    if not entries:
-        sys.exit('compile_db: no entries in the tracking log')
-    with open(a.out, 'w', encoding='utf-8') as f:
-        json.dump(entries, f, indent=1)
-    print(f'compile_db: {len(entries)} files -> {a.out}')
+    write(a.preset, a.out)
 
 
 if __name__ == '__main__':

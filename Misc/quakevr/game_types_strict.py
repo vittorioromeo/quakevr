@@ -1,6 +1,6 @@
 """game_types_strict.py -- which game files still lean on game_types.h's implicit int conversions (GAME_CPP_IDIOMS.md
-step 3): each file compiled alone, syntax only, with the game's flags (the last build's clang-cl command line, from the
-tlog) and QVR_GAME_TYPES_STRICT (the conversions explicit, no Ent/Fn/Str == int); prints each file's error count, a
+step 3): each file compiled alone, syntax only, with the game's flags (game_table.cpp's clang-cl command line in CMake's
+compile_commands.json: Misc/quakevr/compile_db.py, the preset compdb) and QVR_GAME_TYPES_STRICT (the conversions explicit, no Ent/Fn/Str == int); prints each file's error count, a
 total, and writes every error line to scratch/game_types_strict.txt.
 
     python Misc/quakevr/game_types_strict.py [--plain] [-j N] [files ...]   (default: every Quake/game/*.cpp but the tables)
@@ -16,29 +16,25 @@ import subprocess
 import sys
 
 TREE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-VS = os.path.join(TREE, 'Windows', 'VisualStudio')
 TABLES = ('game_table.cpp', 'game_defs.cpp', 'game_frames.cpp')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import compile_db  # noqa: E402
+import qvr_paths  # noqa: E402
+
+CWD = qvr_paths.bin_dir('compdb')  # (the entries' own folder: their relative paths are from there)
 
 
 def clang_cmd():
-    tlog = os.path.join(VS, 'Build-ironwail/x64/Release/obj/ironwail.tlog/clang-cl.command.1.tlog')
-    lines = open(tlog, encoding='utf-16-le').read().split('\n')
-    for k, l in enumerate(lines):
-        if l.strip().upper().endswith('\\QUAKE\\GAME\\GAME_TABLE.CPP'):
-            cmd = lines[k + 1].strip()
+    for e in compile_db.entries('compdb'):
+        if os.path.normcase(e['file']).endswith(os.path.normcase(os.path.join('Quake', 'game', 'game_table.cpp'))):
+            cmd = e['command'] if 'command' in e else ' '.join('"%s"' % a for a in e['arguments'])
             break
     else:
-        sys.exit('game_types_strict: no game_table.cpp line in the last build\'s tlog (build first)')
-    args = shlex.split(cmd, posix=False)
-    exe = None
-    for c in ('F:/VS2026/VC/Tools/Llvm/x64/bin/clang-cl.exe',):
-        if os.path.isfile(c):
-            exe = c
-    if not exe:
-        sys.exit('game_types_strict: clang-cl not found')
+        sys.exit('game_types_strict: no game_table.cpp in compile_commands.json (compile_db.py, the preset compdb)')
+    args = [a.strip('"') for a in shlex.split(cmd, posix=False)]
     keep = [a for a in args[1:] if not a.upper().endswith('.CPP') and not a.upper().startswith(('/FO', '/FD', '/FP'))
-            and a.upper() not in ('/Z7', '/ZI')]
-    return [exe] + keep + ['/Zs', '/clang:-ferror-limit=0']
+            and a.upper() not in ('/Z7', '/ZI', '/C', '--', '-C')]
+    return [args[0]] + keep + ['/Zs', '/clang:-ferror-limit=0']
 
 
 def main():
@@ -62,7 +58,7 @@ def main():
     cmd = clang_cmd() + (['/DQVR_GAME_TYPES_STRICT'] if strict else [])
 
     def one(f):
-        r = subprocess.run(cmd + [os.path.join(TREE, f)], cwd=VS, capture_output=True, text=True, errors='replace')
+        r = subprocess.run(cmd + [os.path.join(TREE, f)], cwd=CWD, capture_output=True, text=True, errors='replace')
         errs = [l for l in (r.stdout + r.stderr).split('\n') if re.search(r'\berror\b', l)]
         return f, errs
 

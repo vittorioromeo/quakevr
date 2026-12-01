@@ -35,12 +35,12 @@ as C) by GCC or Clang, on Windows by clang-cl (Zancle is written against the GCC
 
 Build (every build file compiles the same set):
 
-- Zancle's own sources: a static library, C++23, `ZA_STATIC`: `Windows/VisualStudio/zancle.vcxproj` (the ClangCL
-  toolset, as the engine; the same runtime library as ironwail per configuration; ThinLTO in Release, as the engine),
-  which `quakevr.props` references; CMake's `qvr_zancle`; the Makefiles' `ZANCLE_CXXFLAGS`. Links `synchronization.lib`
+- Zancle's own sources: a static library, C++23, `ZA_STATIC`: CMake's `qvr_zancle` (clang-cl,
+  as the engine; the same runtime library as ironwail per preset; ThinLTO with QVR_LTO, as the engine),
+  linked into the engine; the Makefiles' `ZANCLE_CXXFLAGS`. Links `synchronization.lib`
   (WaitOnAddress).
   - Release: optimised, `NDEBUG` (Zancle's asserts off).
-  - Debug, by the switch `QVR_ZANCLE_DEBUG` (MSBuild property, CMake option, Makefile variable; `docs/BUILDING.md`):
+  - Debug, by the switch `QVR_ZANCLE_DEBUG` (CMake option, Makefile variable; `docs/BUILDING.md`):
     on (the default while the migration settles), built as the engine's Debug (unoptimised, Zancle's asserts on; the
     engine gets the define `QVR_ZANCLE_DEBUG`); off, optimised with its asserts off, as in Release.
 - In the engine's own files Zancle's headers follow the engine's settings: its asserts follow the engine's `NDEBUG`

@@ -62,7 +62,7 @@ CMake files are left out. The changes:
   contacts: fixed in `vr_ragactive_hold.cpp`, 21 of 24 on (archive/ROUND25.md, "box3dup" and "box3dup2").
 
 Quake VR uses it in `Quake/vr/vr_box3d.cpp` (see `docs/vr-port/archive/ROUND21.md`, "Box3D
-physics"). Build settings (`Windows/VisualStudio/quakevr.props`, `Quake/vr/vr.cmake`):
+physics"). Build settings (`Quake/vr/vr.cmake`):
 
 - compiled as C17 (`/std:c17`), no precompiled header, `/fp:precise` (the engine's) and no FMA contraction
   (Box3D's cross-platform determinism relies on it; MSVC does not contract under `/fp:precise` without
@@ -93,4 +93,4 @@ To update: copy upstream's `src/*.c`, `src/*.h`, `src/*.inl`, `include/box3d/*.h
 files upstream removed or renamed), re-apply the `QVR` changes (diff the vendored `src/` and `include/` against the old upstream commit to see them all;
 `git merge-file -p --diff3 <new upstream file> <old upstream file> <vendored file>` re-applies a file's, conflicts
 marked) and change the commit above. New `.c` files are
-picked up by the build's wildcards (`quakevr.props`, `vr.cmake`).
+picked up by the build's wildcards (`vr.cmake`).

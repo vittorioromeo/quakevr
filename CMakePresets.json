@@ -26,11 +26,11 @@
     {
       "name": "release",
       "displayName": "Windows x64, Release (clang-cl, Ninja)",
-      "description": "The game without MSBuild: Visual Studio's clang-cl, lld-link and Ninja (docs/vr-port/BUILD_SPEED.md, \"Building with CMake on Windows\"). As the Visual Studio projects' Release (no ThinLTO). Output: build/win-release/ironwail.exe, qvr_dlss.dll, qvr_doom.dll and the DLLs.",
+      "description": "The development build: Visual Studio's clang-cl, lld-link and Ninja (docs/vr-port/BUILD_SPEED.md, \"Building with CMake on Windows\"), no ThinLTO. Output: build/win-release/ironwail.exe, qvr_dlss.dll, qvr_doom.dll, ironwail.pak and the DLLs (Misc/quakevr/qvr_paths.py knows every preset's folder).",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/win-${presetName}",
       "toolchainFile": "${sourceDir}/Windows/cmake/clangcl-toolchain.cmake",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" },
       "architecture": { "value": "x64", "strategy": "external" },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "vendor": { "microsoft.com/VisualStudioSettings/CMake/1.0": { "hostOS": [ "Windows" ], "intelliSenseMode": "windows-clang-x64" } }
@@ -38,28 +38,42 @@
     {
       "name": "debug",
       "displayName": "Windows x64, Debug (clang-cl, Ninja)",
-      "description": "As release, unoptimised with the asserts on (the Visual Studio projects' Debug). Output: build/win-debug.",
+      "description": "As release, unoptimised with the asserts on. Output: build/win-debug.",
       "inherits": "release",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     },
     {
       "name": "release-lto",
       "displayName": "Windows x64, ReleaseLTO (clang-cl, Ninja, ThinLTO)",
-      "description": "As release with ThinLTO (the Visual Studio projects' ReleaseLTO: releases and timings). Output: build/win-release-lto.",
+      "description": "As release with ThinLTO (timings; the release package's base). Output: build/win-release-lto.",
       "inherits": "release",
       "cacheVariables": { "QVR_LTO": "ON" }
     },
     {
+      "name": "release-dist",
+      "displayName": "Windows x64, release package (clang-cl, Ninja, ThinLTO, QVR_RELEASE, no tests)",
+      "description": "As release-lto with a release's code (QVR_RELEASE: VERSION without -dev, the tuning constants folded in) and the game code's release flavour (QVR_NO_TESTS): what Misc/release/make_release.ps1 and Windows/package-quakevr.ps1 -Build ship. Output: build/win-release-dist.",
+      "inherits": "release-lto",
+      "cacheVariables": { "QVR_RELEASE": "ON", "QVR_NO_TESTS": "ON" }
+    },
+    {
+      "name": "compdb",
+      "displayName": "Windows x64, compile_commands.json only (one file a compile, no precompiled header)",
+      "description": "Configure only (Misc/quakevr/compile_db.py): as release with every game file compiled on its own (QVR_GAME_UNITY=0) and no precompiled header, so each entry of build/win-compdb/compile_commands.json stands alone for clang-tidy, clangd and clang-include-cleaner.",
+      "inherits": "release",
+      "cacheVariables": { "QVR_GAME_UNITY": "0", "QVR_PCH": "OFF" }
+    },
+    {
       "name": "release-tracy",
       "displayName": "Windows x64, Release-Tracy (clang-cl, Ninja, ThinLTO, Tracy)",
-      "description": "As release-lto with the Tracy profiler's client (the Visual Studio projects' Release-Tracy: on demand, localhost only). Output: build/win-release-tracy.",
+      "description": "As release-lto with the Tracy profiler's client (on demand, localhost only; docs/vr-port/TRACY.md). Output: build/win-release-tracy.",
       "inherits": "release-lto",
       "cacheVariables": { "QVR_TRACY": "ON" }
     },
     {
       "name": "release-tracyfull",
       "displayName": "Windows x64, Release-TracyFull (clang-cl, Ninja, Tracy with call stacks and system tracing)",
-      "description": "As release (no ThinLTO) with Tracy, zone call stacks (depth 8), sampling and context switches (the Visual Studio projects' Release-TracyFull). Output: build/win-release-tracyfull.",
+      "description": "As release (no ThinLTO) with Tracy, zone call stacks (depth 8), sampling and context switches (docs/vr-port/TRACY.md). Output: build/win-release-tracyfull.",
       "inherits": "release",
       "cacheVariables": { "QVR_TRACY": "ON", "QVR_TRACY_CALLSTACK": "8", "QVR_TRACY_SYSTEM_TRACING": "ON" }
     }
@@ -70,6 +84,7 @@
     { "name": "release", "configurePreset": "release" },
     { "name": "debug", "configurePreset": "debug" },
     { "name": "release-lto", "configurePreset": "release-lto" },
+    { "name": "release-dist", "configurePreset": "release-dist" },
     { "name": "release-tracy", "configurePreset": "release-tracy" },
     { "name": "release-tracyfull", "configurePreset": "release-tracyfull" }
   ]

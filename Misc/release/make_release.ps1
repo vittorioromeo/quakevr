@@ -39,7 +39,8 @@ never forced: it stops before building when that branch is not an ancestor of HE
 writes is under out\release\<version>\ (git-ignored); a folder left by an earlier run is moved aside to
 out\release\<version>.old-<time>, never deleted.
 
-The build is a release build (/p:QvrReleaseVersion): the engine reports "<version> (<date> <hash>)", without a dev
+The build is a release build (the CMake preset release-dist: QVR_RELEASE, ThinLTO, the game code without its tests;
+build\win-release-dist): the engine reports "<version> (<date> <hash>)", without a dev
 build's "-dev" (VR_BuildVersion: the console, the VR Settings page, crash reports; VR_Version: the menus' corner label),
 the package's manifest.json and latest.json carry the same text, and QuakeVR-Setup.exe's file and assembly version is
 <version>. The annotated tag v<version> records it.
@@ -127,8 +128,6 @@ param(
     [switch]$ApkDev,
     # Download address templates for latest.json ({tag}, {file}), in order. Default: the GitHub release's own assets.
     [string[]]$UrlBase = @(),
-    # MSBuild.exe. Default: the newest Visual Studio with MSBuild and the ClangCL toolset (vswhere).
-    [string]$MSBuild = "",
     # The GitHub repository (owner/name) of the release; the installer's feeds point at vittorioromeo/quakevr.
     [string]$Repo = "vittorioromeo/quakevr",
     # Testing the script itself: build from a tree with uncommitted changes (never with -Publish or -PushTag).
@@ -636,16 +635,11 @@ else {
         }
     }
 }
-$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-# The Visual Studio that has the engine's toolset (ClangCL: "C++ Clang tools for Windows"; quakevr.toolset.props).
-if (-not $MSBuild -and (Test-Path $vswhere)) {
-    $MSBuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Llvm.ClangToolset `
-        -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
-}
-if (-not $MSBuild -or -not (Test-Path -LiteralPath $MSBuild)) { Problem "MSBuild with the ClangCL toolset not found (Visual Studio 2022 with C++ and 'C++ Clang tools for Windows'; or -MSBuild)" } else { Say "MSBuild: $MSBuild" }
-# A release is a ThinLTO build: QvrNoLto (the agents' quick builds, quakevr.props) never, not even from the environment
-# (MSBuild reads environment variables as properties; the build below also passes QvrNoLto=0).
-if ($env:QvrNoLto) { Problem "QvrNoLto=$env:QvrNoLto is set in the environment: a release is never a no-LTO build (unset it)" }
+# The engine's build: CMake + Ninja with Visual Studio's clang-cl (Misc\quakevr\qvr_paths.py finds CMake: QVR_CMAKE,
+# else Visual Studio's own, else the PATH's; Windows\cmake\clangcl-toolchain.cmake finds clang-cl). The preset
+# release-dist is release-lto (ThinLTO) with QVR_RELEASE and QVR_NO_TESTS; its build folder is its own.
+$cmakeCheck = Run "python" @((Join-Path $root "Misc\quakevr\qvr_paths.py"), "cmake")
+if ($cmakeCheck.Code -ne 0 -or -not $cmakeCheck.Text) { Problem "CMake not found (Visual Studio with 'C++ CMake tools for Windows' and 'C++ Clang tools for Windows'; or QVR_CMAKE=<cmake.exe>)" } else { Say "CMake: $($cmakeCheck.Text)" }
 $dotnet = Run "dotnet" @("--version")   # (in the repository root; the installer's global.json is checked below)
 Push-Location $installerDir; try { $dotnetSdk = Run "dotnet" @("--version") } finally { Pop-Location }
 if ($dotnet.Code -ne 0 -and $dotnetSdk.Code -ne 0) { Problem ".NET SDK not found (dotnet)" }
@@ -782,7 +776,7 @@ if ($DryRun) {
     Step "Plan (-DryRun: nothing is built, tagged or published)"
     Say "version text   $versionText"
     Say "output         $outDir$(if (Test-Path $outDir) { ' (exists: it would be moved aside)' })"
-    Say "engine         MSBuild ironwail.sln Release|x64 $(if ($Rebuild) { '(rebuild) ' })/p:QvrReleaseVersion=$Version"
+    Say "engine         CMake preset release-dist (ThinLTO, QVR_RELEASE, QVR_NO_TESTS) $(if ($Rebuild) { '(clean rebuild) ' })into build\win-release-dist"
     Say "installer      dotnet publish QuakeVR.Installer -c Release -r win-x64 single-file, /p:Version=$Version"
     Say "checks         statics, QC precedence, FGD, installer self-tests, latest.json, packaged installer (install harness), smoke launch$(if ((-not $quakeOk -and -not $detectAfterBuild) -or $SkipSmoke) { ' (skipped)' })"
     Say "assets         QuakeVR.zip, QuakeVR-Setup.exe, latest.json, SHA256SUMS.txt$(if ($Textures) { ', ' + (Split-Path -Leaf $Textures) })$(if ($EricwSource) { ', ' + (Split-Path -Leaf $EricwSource) })$(if ($Apk) { ', QuakeVR.apk (the Quest)' })$(foreach ($a in $Assets) { ', ' + (Split-Path -Leaf $a) })"
@@ -803,7 +797,7 @@ if ($DryRun) {
     $seq = New-Object System.Collections.Generic.List[string]
     if ($RunTests) { $seq.Add("tests: python Misc\release\run_test_suite.py $TestAgent --build --log-dir $outDir\tests $($testArgs -join ' ')   (kit build.sh $TestAgent, then $testCount ($TestProfile profile, parallel lanes); a failure stops here)") }
     if ($bumpPending) { $seq.Add("write VERSION = $Version; git commit -m ""Version $Version"" -- VERSION   (local)") }
-    $seq.Add("build: out\release\$Version moved aside if there; qvr_checks (Tools/qvr_checks: statics), fgdgen.py --check; MSBuild ironwail.sln ReleaseLTO|x64 /p:QvrReleaseVersion=$Version (the game code's release flavour: QVR_NO_TESTS, no tests); package-quakevr.ps1 (checks the exe's flavour); dotnet publish QuakeVR.Installer; dotnet build QuakeVR.Installer.sln; the installer self-tests")
+    $seq.Add("build: out\release\$Version moved aside if there; qvr_checks (Tools/qvr_checks: statics; built with CMake), fgdgen.py --check; python Misc\quakevr\qvr_paths.py build release-dist$(if ($Rebuild) { ' --clean-first' }) (ThinLTO, QVR_RELEASE: VERSION's $Version; the game code's release flavour: QVR_NO_TESTS, no tests); package-quakevr.ps1 (checks the exe's flavour); dotnet publish QuakeVR.Installer; dotnet build QuakeVR.Installer.sln; the installer self-tests")
     if ($apkBuild) { $seq.Add("Quest APK: bash Android/release_apk.sh build (QVR_ANDROID_RELEASE=1 build_native.sh: Release, QVR_RELEASE, ThinLTO, into build-android-release; package_apk.sh: not debuggable, the release key; check_apk.sh vr release); its unstripped libquakevr.so kept in symbols\") }
     elseif ($Apk -and -not $ApkDev) { $seq.Add("Quest APK: bash Android/release_apk.sh check $Apk (check_apk.sh vr release)") }
     $seq.Add("shipped cache: $(if ($SkipShippedCache) { 'none (-SkipShippedCache)' } elseif ($quakeOk -or $detectAfterBuild) { 'python Misc\release\make_shipped_cache.py --exe <package>\ironwail.exe --game <package>\quakevr --out <package>\quakevr\cache_shipped (vrcalibration, vrtutorial, vrstart: hull trees, light grids), then write-package-manifest.ps1 again' } else { 'none (no Quake folder)' })")
@@ -880,7 +874,7 @@ if ($bumpPending) {
 # ------------------------------------------------------------------------------------------------------------------
 Step "Source checks (statics, FGD)"
 # (Tools/qvr_checks: the checks' C++ tool, built first)
-Invoke-Logged $msbuild @("Tools\qvr_checks\qvr_checks.vcxproj", "-p:Configuration=Release", "-p:Platform=x64", "-m", "-v:m", "-nologo") (Join-Path $logs "msbuild_qvr_checks.log") | Out-Null
+Invoke-Logged $python @("Misc\quakevr\qvr_paths.py", "checks", "--build") (Join-Path $logs "build_qvr_checks.log") | Out-Null
 $qvrChecks = Join-Path $root "build\qvr_checks\qvr_checks.exe"
 Invoke-Logged $qvrChecks @("statics") (Join-Path $logs "check_statics.log") | Out-Null
 Say "statics: ok"
@@ -888,30 +882,33 @@ Invoke-Logged $python @("Misc\trenchbroom\fgdgen.py", "--check") (Join-Path $log
 Say "FGD: ok"
 
 # ------------------------------------------------------------------------------------------------------------------
-Step "Engine and game code (ReleaseLTO x64, release flavour, $versionText)"
-$msbuildArgs = @("Windows\VisualStudio\ironwail.sln", "-p:Configuration=ReleaseLTO", "-p:Platform=x64", "-m", "-v:m", "-nologo",
-    "-p:QvrReleaseVersion=$Version", "-p:QvrNoLto=0")
-if ($Rebuild) { $msbuildArgs += "-t:Rebuild" }
-Invoke-Logged $msbuild $msbuildArgs (Join-Path $logs "msbuild.log") | Out-Null
-$exe = Join-Path $root "Windows\VisualStudio\Build-ironwail\bin\x64\ReleaseLTO\ironwail.exe"
+Step "Engine and game code (CMake preset release-dist: ThinLTO, release flavour, $versionText)"
+# (QVR_RELEASE's version is VERSION's: the build would ship another one than this release's)
+$versionNow = "$(Get-Content -LiteralPath $versionFile -TotalCount 1)".Trim()
+if ($versionNow -ne $Version) { throw "VERSION says $versionNow, this release is ${Version}: bump VERSION (-BumpVersion)" }
+$buildArgs = @("Misc\quakevr\qvr_paths.py", "build", "release-dist")
+if ($Rebuild) { $buildArgs += "--clean-first" }
+Invoke-Logged $python $buildArgs (Join-Path $logs "build.log") | Out-Null
+$distDir = Join-Path $root "build\win-release-dist"   # (python Misc\quakevr\qvr_paths.py bindir release-dist)
+$exe = Join-Path $distDir "ironwail.exe"
 $built = Get-Item $exe
-# The exe must be a ThinLTO build (quakevr.props: the ReleaseLTO configuration, without QvrNoLto): the build's header says QVR_BUILD_LTO 1, and the exe holds
+# The exe must be a ThinLTO build (the preset release-dist inherits release-lto): the build's header says QVR_BUILD_LTO 1, and the exe holds
 # that header's build info and no "no-LTO" (a quick agent build's tag; an exe left by one is refused too).
-$buildVer = Join-Path $root "Windows\VisualStudio\Build-ironwail\x64\ReleaseLTO\obj\qvr_buildver.h"   # (the intermediate folder: obj\ since buildspeed2)
+$buildVer = Join-Path $distDir "qvr_gen\qvr_buildver.h"
 $buildVerText = if (Test-Path $buildVer) { Get-Content -Raw $buildVer } else { "" }
 if ($buildVerText -notmatch '#define QVR_BUILD_LTO 1') { throw "$buildVer does not say QVR_BUILD_LTO 1: not a ThinLTO build (QvrNoLto set?)" }
 $exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe))
 if ($buildVerText -notmatch '#define QVR_BUILD_INFO "([^"]*)"' -or -not $exeText.Contains($Matches[1])) { throw "$exe does not hold this build's info ($buildVer): left over from another build? (use -Rebuild)" }
-if ($exeText.Contains(" no-LTO")) { throw "$exe is a no-LTO build (QvrNoLto): a release must be ThinLTO" }
+if ($exeText.Contains(" no-LTO")) { throw "$exe is a no-LTO build: a release must be ThinLTO (the preset release-dist)" }
 Say "ThinLTO build: yes"
-# A release's code (QVR_RELEASE, from /p:QvrReleaseVersion; quakevr.props): the tuning constants folded in, no live
+# A release's code (QVR_RELEASE: the preset release-dist; Quake/vr/vr.cmake): the tuning constants folded in, no live
 # tuning. A development exe holds its console commands (vr_tunables.cpp): one left by an incremental build is refused.
 # (Live tuning's own message, not a bare "tune_reset": since vmimage the game's string table keeps the tests' localcmd
 # strings, "tune_reset vr_...", in every build; Android/check_apk.sh the same.)
 if ($exeText.Contains("tune_reset: no tuning constant") -or $exeText.Contains("tunables.cfg")) { throw "$exe has live tuning (tune_reset, tunables.cfg): not built with QVR_RELEASE (use -Rebuild)" }
 Say "release code (QVR_RELEASE, tuning constants folded in): yes"
 if ($built.LastWriteTime -lt (Get-Date).AddDays(-30)) { Warn "ironwail.exe is from $($built.LastWriteTime): an incremental build left it (use -Rebuild if in doubt)" }
-$warnCount = @(Select-String -Path (Join-Path $logs "msbuild.log") -Pattern "warning C\d+" -ErrorAction SilentlyContinue).Count
+$warnCount = @(Select-String -Path (Join-Path $logs "build.log") -Pattern "warning:" -ErrorAction SilentlyContinue).Count
 Say "built $exe ($warnCount compiler warning lines)"
 # The release's symbols kept beside it (out\release\<version>\symbols, not uploaded): a player's crash report (its
 # module offsets) or minidump read again with this exact exe and .pdb, whatever is built since (RELEASING.md).

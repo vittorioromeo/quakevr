@@ -36,27 +36,31 @@ and utilities the VR code is written on, instead of the C++ standard library).
 
 ## Building the engine
 
-Open `Windows\VisualStudio\ironwail.sln` and build **Release | x64** (the everyday development build) or
-**ReleaseLTO | x64** (the same with ThinLTO: releases, timings, profiling), or from a developer prompt:
+CMake + Ninja with Visual Studio's own clang-cl (no developer prompt; docs/vr-port/BUILD_SPEED.md, "Building with
+CMake on Windows"). In Visual Studio 2026: File > Open > Folder on the repository root, pick the preset **release**
+(the everyday development build) or **release-lto** (the same with ThinLTO: timings, profiling) and build. From a
+plain PowerShell, `qvr build` (`qvr.ps1`), or:
 
 ```
-msbuild Windows\VisualStudio\ironwail.sln -p:Configuration=Release -p:Platform=x64 -m
+cmake --preset release
+cmake --build --preset release
 ```
 
-The output is `Windows\VisualStudio\Build-ironwail\bin\x64\Release\ironwail.exe` (ReleaseLTO: `...\x64\ReleaseLTO\`),
-with `openxr_loader.dll` and the other DLLs next to it. The two configurations have their own folders, so switching
-between them recompiles nothing. Release has every flag below except ThinLTO: a one-file edit relinks in about a
+The output is `build\win-release\ironwail.exe` (release-lto: `build\win-release-lto\`; every preset has its folder,
+`Misc\quakevr\qvr_paths.py` knows them), with `openxr_loader.dll`, `ironwail.pak` and the other DLLs next to it. The
+presets have their own folders, so switching between them recompiles nothing. The release package's build is the
+preset **release-dist** (release-lto with `QVR_RELEASE` and the game code without its tests; `make_release.ps1`). Release has every flag below except ThinLTO: a one-file edit relinks in about a
 second instead of ~10, and its version says "no-LTO" (the release script refuses such an exe). The build date in the
 version is the day, without the time: a build with nothing new relinks nothing.
 
-**Release flags** (`ironwail.vcxproj` and `quakevr.props`, the same for the engine's C and the VR module's C++; clang-cl
+**Release flags** (`CMakeLists.txt` and `Quake/vr/vr.cmake`, the same for the engine's C and the VR module's C++; clang-cl
 takes MSVC's flags):
 
 | Flags | Why |
 |---|---|
 | `/O2 /Ot /Oi /GF` | Full speed optimisation, intrinsics, pooled strings |
 | `/Ob3` | More inlining than `/O2`'s `/Ob2` |
-| `-flto=thin` + `/lldltocache` (ReleaseLTO, Release-Tracy) | ThinLTO: link-time (whole-program) optimisation across all files, in parallel; its cache (`Windows/VisualStudio/Build-ironwail/x64/ReleaseLTO/lto.cache`, at most 1 GB) makes the link re-optimise only the objects that changed and those that inline from them. A file saved unchanged relinks in 2-5 s, but a real edit of one file still takes about 30 s (2026-10-25: `vr_held.cpp` 27-31 s, `vr_menu.cpp` 30-45 s), so the agents' quick builds leave it out: `msbuild -p:QvrNoLto=1` (the kit's `build.sh`; `vr_held.cpp` 3-4 s, `vr_menu.cpp` 21-32 s), everything else the same, tagged "no-LTO" in the version and build info. The release script refuses such a build (`Misc/release/make_release.ps1`: `QVR_BUILD_LTO` in the build header, the exe's build info) |
+| `-flto=thin` + `/lldltocache` (release-lto, release-dist, release-tracy) | ThinLTO: link-time (whole-program) optimisation across all files, in parallel; its cache (`build/win-release-lto/lto.cache`, at most 1 GB) makes the link re-optimise only the objects that changed and those that inline from them. A file saved unchanged relinks in 2-5 s, but a real edit of one file still takes about 30 s (2026-10-25: `vr_held.cpp` 27-31 s, `vr_menu.cpp` 30-45 s), so the agents' quick builds leave it out: the preset release (the kit's `build.sh`; `vr_held.cpp` 3-4 s, `vr_menu.cpp` 21-32 s), everything else the same, tagged "no-LTO" in the version and build info. The release script refuses such a build (`Misc/release/make_release.ps1`: `QVR_BUILD_LTO` in the build header, the exe's build info) |
 | `/Gy /Gw` + `/OPT:REF /OPT:ICF` | Every function and global in its own section, so the linker drops the unused ones and merges identical ones |
 | `/GS-`, `/sdl-`, no `/guard:cf` | No stack cookies or control-flow checks: a game, not a security boundary |
 | `/fp:precise` | Kept everywhere. The engine's physics, NaN checks and demos rely on it, and `/fp:fast` in the VR module alone measured no gain |
@@ -71,7 +75,7 @@ Debugging in Visual Studio works as with MSVC (breakpoints, stepping, watches, `
 **Edit and Continue**: clang-cl can't. Precompiled headers (`quakedef.h`, the C files) work and save about a sixth of a
 clean build.
 
-**Zancle** (`Quake/vr/external/zancle`, its README) is built as its own static library (`zancle.vcxproj`, CMake's
+**Zancle** (`Quake/vr/external/zancle`, its README) is built as its own static library (CMake's
 `qvr_zancle`, the Makefiles' `ZANCLE_CXXFLAGS`). In Release it is optimised with its asserts off (`NDEBUG`), as the
 engine. In Debug the switch **`QVR_ZANCLE_DEBUG`** chooses:
 
@@ -80,13 +84,12 @@ engine. In Debug the switch **`QVR_ZANCLE_DEBUG`** chooses:
 | `QVR_ZANCLE_DEBUG` on (the default while the migration to Zancle settles) | Built as the engine's Debug: unoptimised, `_DEBUG`, Zancle's asserts on. A failed `ZA_ASSERT`, in Zancle's sources or the VR code, calls `vr_zancle.cpp`'s handler: a Quake error (a test run's crash report) |
 | `QVR_ZANCLE_DEBUG` off | Optimised, its asserts off (`NDEBUG`), as in Release: a faster Debug build; the asserts still run in the VR code's own files (the headers follow the engine's settings) |
 
-Set it with `msbuild ... -p:QVR_ZANCLE_DEBUG=false` (an MSBuild property: `zancle.vcxproj` defaults it to `true`),
-`cmake -DQVR_ZANCLE_DEBUG=OFF`, or `make DEBUG=1 QVR_ZANCLE_DEBUG=0`.
+Set it with `cmake -DQVR_ZANCLE_DEBUG=OFF` (default ON), or `make DEBUG=1 QVR_ZANCLE_DEBUG=0`.
 
 **CMake** also works: the top-level `CMakeLists.txt` includes `Quake/vr/vr.cmake`, which adds the VR module and
 OpenXR (on Windows x64 the vendored loader; on Linux the system's, through pkg-config), and `Misc/cmake/QuakeC.cmake`,
-which compiles the QuakeC outside Windows. On Windows configure it for clang-cl (`-T ClangCL`); MSVC's `cl` stops with
-a message. On Linux use clang (`CMakePresets.json`: `linux-release`, `linux-debug`); gcc stops with a message too.
+which compiles the QuakeC outside Windows. On Windows use the presets (Visual Studio's clang-cl through
+`Windows/cmake/clangcl-toolchain.cmake`); MSVC's `cl` stops with a message. On Linux use clang (`CMakePresets.json`: `linux-release`, `linux-debug`); gcc stops with a message too.
 
 **Linux** is the CMake build with OpenXR (GLX or EGL binding): [vr-port/LINUX.md](vr-port/LINUX.md). **Other
 platforms:** the Makefile builds (macOS, MinGW) compile the VR module with the mock backend only.

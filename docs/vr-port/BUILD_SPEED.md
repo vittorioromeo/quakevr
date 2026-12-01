@@ -1834,7 +1834,7 @@ What the CMake build does as the projects do (CMakeLists.txt, Quake/vr/vr.cmake,
   (C, /MT, warnings off, qvr_doom_force.h; mus2mid.c left out as in its project).
 - The run-time DLLs (codecs, SDL2, curl, zlib, Steam Audio, OpenXR's loader) copied beside the exe when it links.
 
-The sync check: Misc/quakevr/build_sync_check.py compares what each build compiles, per binary (ironwail.exe with its
+(Retired with the projects by agent/msbuildout, below.) The sync check: Misc/quakevr/build_sync_check.py compared what each build compiled, per binary (ironwail.exe with its
 static libraries, qvr_dlss.dll, qvr_doom.dll), the projects' items (less those excluded from x64 Release and the
 Tracy-only ones) against the list a configure writes (build/win-*/qvr_sources.txt). Every Windows configure runs it
 and stops on a difference (QVR_SYNC_CHECK=OFF to go on); `--selftest` checks the checker (5 cases).
@@ -1899,3 +1899,72 @@ instant, the file lists are wildcards again (no gen_vcxproj_items.py, no QvrItem
 Visual Studio opens the folder with the same debugger. Before the projects go: the kit's build.sh and run.ps1 on
 build/win-release, make_release.ps1 and the Tracy builds on CMake (above), and his F5 habits checked in Open Folder for a
 few days. Until then the sync check keeps the two from drifting.
+
+## MSBuild retired: every Windows tool on CMake + Ninja (branch agent/msbuildout, 2026-12-01)
+
+His ask (2026-12-01): "Port the release script, Tracy and checks to CMake + Ninja. Let's try to remove dependency on
+MSBuild everywhere." Done: the Visual Studio projects (Windows/VisualStudio/*.vcxproj, .filters, .sln, the .props),
+gen_vcxproj_items.py, build_sync_check.py (and vr.cmake's sync check), Tools/qvr_checks' and fakexr's projects are
+gone. **Visual Studio 2026 opens the CMake folder directly** (File > Open > Folder on the repository root: the presets
+in its toolbar, Ninja builds, the same debugger with ironwail.natvis, now Windows/ironwail.natvis); `qvr.ps1` does the
+same from a plain PowerShell. His local `*.vcxproj.user` files and old `Windows/VisualStudio/Build-*` folders stay where
+they are (still git-ignored).
+
+One helper knows every build folder: **Misc/quakevr/qvr_paths.py** (`bindir|exe [preset]`, `cmake`, `build [preset]
+[-D VAR=VALUE] [--clean-first]`, `checks [--build]`, `presets`; also a module). The presets' folders are
+build/win-<preset>.
+
+| Tool | Now |
+|---|---|
+| Release (Misc/release/make_release.ps1) | `qvr_paths.py build release-dist`: the new preset **release-dist** = release-lto + `QVR_RELEASE` + `QVR_NO_TESTS` (the old ReleaseLTO + /p:QvrReleaseVersion); the exe, .pdb and qvr_gen/qvr_buildver.h from build/win-release-dist; VERSION must equal -Version (the old project's check); warnings counted as clang's "warning:" |
+| Package (Windows/package-quakevr.ps1) | default bin build/win-release-dist (-WithTests: release-lto); -Build builds that preset. The file list is the MSBuild package's, line for line (4549 paths): CMake now copies Quake/ironwail.pak beside the exe as the project did |
+| Tracy (Misc/quakevr/build_tracy.ps1, TRACY.md) | the presets release-tracy / release-tracyfull; -CallstackDepth / -SystemTracing become QVR_TRACY_CALLSTACK / QVR_TRACY_SYSTEM_TRACING |
+| qvr_checks | Tools/qvr_checks/CMakeLists.txt, its own small project (same flags: C++23, /O2, /W4, static CRT) into build/qvr_checks/qvr_checks.exe as before: `qvr_paths.py checks --build` |
+| compile_commands.json (compile_db.py, make_compile_commands.py, game_types_strict.py, include_check.py) | CMake's own export: the preset **compdb** (configure only: QVR_GAME_UNITY=0, QVR_PCH=OFF), /WX dropped; every preset exports its own too |
+| game_unity.py | items relative to the repository root (vr.cmake runs it there), not Windows/VisualStudio: the same 91 groups |
+| ccache | `-DQVR_CCACHE=<ccache.exe>` (CMake's compiler launcher, /Brepro and the tree-independent debug info the cache props set); with QVR_PCH=OFF |
+| Build profiling (cba_report.ps1, profile_build.sh, cpu_sum.py, unity_bench.py) | the preset's settings in a folder of their own (build/cba/obj-<preset>, build/prof, build/ub-*), cpu_sum.py reads CMakeFiles/<target>.dir |
+| check_nopch.sh, fakexr/build.sh (fakexr/CMakeLists.txt) | CMake + Ninja on Windows too |
+| Exe paths (mp_test.py, mp_local.ps1, trenchbroom/install.ps1, qvrprof.sh, package_dlss_test.sh, check_shadow_casters.py) | build/win-release (and build/win-release-lto where they preferred ReleaseLTO) |
+
+The kit (build.sh, run.ps1/run.sh, eval, HANDOFF/README) is shared with the live ship pipeline and is switched by the
+coordinator after this lands (scratch/msbuildout_kit.md in the branch's worktree has each replacement). Left on
+purpose: the installer's .NET build (Installer/*.sln, Directory.Build.props: the .NET SDK's own MSBuild, not the C++
+projects), and the history above (timings and notes that name the old projects).
+
+### clangd and compile_commands.json (agent/msbuildout, his ask 2026-12-01: "clangd errors in VSCode")
+
+Every Windows preset exports `compile_commands.json` into its own folder (CMAKE_EXPORT_COMPILE_COMMANDS, set on release
+and inherited). The one clangd reads is a copy at the **repository root** (git-ignored; clangd finds it for every file
+under the root, no `--compile-commands-dir` needed; his .vscode/settings.json has no clangd arguments that would point
+elsewhere). It comes from the preset **compdb** (configure only: QVR_GAME_UNITY=0, QVR_PCH=OFF), so every real source
+has its own entry: each Quake/game/*.cpp (not only the unity groups' gu_*.cpp), the engine's C files and the VR files
+without a precompiled header to load (clangd can't use clang-cl's .pch); /WX is dropped. Headers get their command from
+the nearest source (clangd's own interpolation). Written by `Misc/quakevr/compile_db.py` (only what changed is
+reconfigured; the build's qvr_buildver.h generated, nothing compiled), and by qvr.ps1: `qvr compdb [config]` (a config:
+that preset's own export instead), and after every `qvr configure`, `qvr build` and `qvr rebuild` (QVR_COMPDB=0: not
+those). A new source file joins at the next refresh (the preset's globs are CONFIGURE_DEPENDS).
+
+Check (VS 2026's clangd 22, `clangd --check-locations=false --check=<file>` from the root; errors as clangd counts them):
+
+| file | no database (before) | root database (after) |
+|---|---|---|
+| Quake/vr/vr_hands.cpp | 21 | 0 |
+| Quake/sv_phys.c | 0 (warnings only) | 0 |
+| Quake/game/combat.cpp (a unity member) | 21 | 0 |
+| Quake/vr/vr_hands.hpp | 21 | 0 |
+
+(Without `--check-locations=false`, clangd's per-token self-test also counts its own SwapBinaryOperands tweak failures
+as "errors" (732 on combat.cpp): not diagnostics, and not something an editor shows.)
+
+### DLSS runtime beside the CMake exe (agent/msbuildout, his ask 2026-12-01: "qvr run: the DLSS dlls are not found")
+
+The projects never copied NVIDIA's DLLs: they had been put in Build-ironwail/bin/x64/Release by hand. CMakeLists.txt now
+copies the DLSS SDK's x64 release DLLs (nvngx_dlss.dll, nvngx_dlssd.dll, nvngx_dlssg.dll) beside the exe after every
+link of every Windows preset, when the SDK is on the machine (QVR_DLSS_SDK: cache or environment; else
+C:/OHWorkspace/tools/DLSS, the 310.9.16 tag). Packages still leave every nvngx_* out (package-quakevr.ps1's $dlssNever:
+Setup's optional "NVIDIA DLSS" component downloads it), as before. nvngx_dlssnr.dll and nvngx.dll_dlssnr.dll in his old
+MSBuild folder came with the third-party DLSS/ReShade mod files there (RenoDX DLSS5, GITC-Uplift "DLSS Neural
+Rendering"): nothing of Quake VR loads them, so they are not copied. The rest of that folder's extras (ReShade.ini,
+dxgi.dllx, *.addon64, reshade-shaders) are that mod's too; the only Quake VR file the CMake folder lacked was ironwail.pak
+(copied since msbuildout).
