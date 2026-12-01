@@ -47,7 +47,7 @@ inline constexpr Tunable vr_raggoals_gun_gravity{"vr_raggoals_gun_gravity", "0.3
 inline constexpr Tunable vr_raggoals_gun_motor{"vr_raggoals_gun_motor", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_raggoals_overlap{"vr_raggoals_overlap", "0", tunableValue("0")};
 #else
-extern Tunable tunables[2976]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2997]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_rocket_scale = tunables[646];
 inline constexpr Tunable& vr_ragsmash_min_speed = tunables[1184];
 inline constexpr Tunable& vr_ragsmash_full_speed = tunables[1185];

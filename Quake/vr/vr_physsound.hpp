@@ -71,6 +71,12 @@ void frameEnd();
 // palm's slap with a tap of what the hold is made of (the texture under it: wood, metal, stone).
 void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt);
 
+// A wall jump's foot (vr_walljump.cpp): `player` kicked off the wall facing `normal` at `at` (world units, on its face)
+// of brush entity `wallEnt` (nullptr: the world): a boot's knock of what the wall is made of (the texture under the
+// foot: wood, metal, stone) with its material's tap, `volume` loud (before vr_physsound). Its material's name ("" none
+// played); `played` the sounds sent.
+const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played);
+
 // A climbing hand of `player` took climbable rope entity `rope` at `at` (vr_climbrope.cpp): a chain's grip is a metal
 // one (grab's metal set, vr_physsound_chain loud); a rope's the slap a hold of no texture makes (grab's, as before).
 // Rate-limited per rope (ropeGap): hand over hand plays every other take at most. (ropes7) A climbing pole's: a metal
