@@ -123,6 +123,8 @@ void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat,
 [[nodiscard]] glm::vec2 bendTwistTo(const glm::vec3& d, bool prone);
 [[nodiscard]] glm::quat bendTwist(float bend, float twist);
 [[nodiscard]] glm::quat withinJoint(const State& s, const Parts& p, int b, const glm::quat& q);
+// The aimed arm's way from its shoulder so its gun's line (Aim::local) meets `want` with its wrist centred.
+[[nodiscard]] glm::vec3 aimArmWay(const State& s, const Parts& p, int arm, const glm::vec3& shoulder, const glm::vec3& want);
 
 // Ragdoll goals (vr_raggoals.cpp; docs/vr-port/RAGDOLL_GOALS.md): the aim turned into goals (vr_raggoals 1; drive's
 // frames, after aimFrame), the goals solved into joint targets, motor speeds and strengths (where aimBody runs), and

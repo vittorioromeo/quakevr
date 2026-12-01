@@ -2318,15 +2318,9 @@ void aimFrame(State& s, const Parts& p, const Context& c)
     const float w = smooth01(static_cast<float>(c.now - a.from) / aimIn) *
                     (1.f - smooth01(static_cast<float>(c.now - a.until) / aimOut));
     Reach& r = s.reach[static_cast<za::SizeT>(arm)];
-    a.viaGoals = vr_raggoals.value > 0.f; // (raggoals: the arm, wrist, torso and head as goals: aimGoals, goalsSolve)
-    if(!a.viaGoals)
-    {
-        r.goal = shoulder + to * (0.95f * limbLength(s, p, arm));
-        r.weight = za::max(r.weight * (1.f - w), w);
-        r.strength = za::max(r.strength, za::clamp(a.strength, 0.f, 1.f));
-    }
     a.weight = w;
     // Its wrist: the hand bone on the forearm (a ball: the soldier's, the enforcer's hand_l/_r), given the gun's line.
+    // (Before the arm's reach: the arm points so the gun's line, not the forearm, meets the target: aimArmWay.)
     a.hand = -1;
     const int lo = s.chain[static_cast<za::SizeT>(arm)][1];
     for(int b = 0; b < p.count && glm::length(a.barrel) > 0.5f; b++)
@@ -2343,14 +2337,21 @@ void aimFrame(State& s, const Parts& p, const Context& c)
         const glm::vec3 now = glm::inverse(bodyRot(p, a.hand)) * a.barrel;
         a.local = glm::length(a.local) < 0.5f ? now : glm::normalize(glm::mix(a.local, now, za::min(1.f, wristLearn * c.dt)));
     }
+    a.viaGoals = vr_raggoals.value > 0.f; // (raggoals: the arm, wrist, torso and head as goals: aimGoals, goalsSolve)
+    if(!a.viaGoals)
+    {
+        r.goal = shoulder + aimArmWay(s, p, arm, shoulder, to) * (0.95f * limbLength(s, p, arm));
+        r.weight = za::max(r.weight * (1.f - w), w);
+        r.strength = za::max(r.strength, za::clamp(a.strength, 0.f, 1.f));
+    }
     if(vr_debug_ragdoll.value >= 2.f)
     {
         const glm::vec3 arm2 = limbEnd(s, p, arm) - shoulder;
         const float off = glm::length(arm2) > 1e-3f ? glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(arm2), to), -1.f, 1.f))) : 0.f;
-        Con_Printf("ragaim: arm %d mode %d weight %.2f strength %.2f hand %.2f m from its goal (arm %.2f m, %.0f deg off), "
-                   "joints %.2f %.2f wrist %.2f, base %.2f\n",
+        Con_Printf("ragaim: arm %d mode %d weight %.2f strength %.2f hand %.2f m from its goal (arm %.2f m, %.0f deg off, "
+                   "%.0f for its gun), joints %.2f %.2f wrist %.2f, base %.2f\n",
             arm, static_cast<int>(s.mode), r.weight, r.strength, glm::length(limbEnd(s, p, arm) - r.goal), limbLength(s, p, arm),
-            off, s.strength[static_cast<za::SizeT>(u)], s.strength[static_cast<za::SizeT>(lo)],
+            off, glm::degrees(za::acos(za::clamp(glm::dot(aimArmWay(s, p, arm, shoulder, to), to), -1.f, 1.f))), s.strength[static_cast<za::SizeT>(u)], s.strength[static_cast<za::SizeT>(lo)],
             a.hand >= 0 ? s.strength[static_cast<za::SizeT>(a.hand)] : -1.f, s.base);
         // (3: its shoulder joint's state: the cone's limit, its spring's target, its motor against its cap.)
         const b3JointId ju = s.joint[static_cast<za::SizeT>(u)];
@@ -2456,6 +2457,41 @@ constexpr float bendSoft = 0.3f;
     const auto i = static_cast<za::SizeT>(b);
     const glm::quat j = ragpose::clampSwingTwist(ragpose::toJoint(bone, q), s.lower[i] * 0.95f, s.upper[i] * 0.95f);
     return glm::normalize(ragpose::jointFrameA(bone) * j * glm::inverse(ragpose::jointFrameB(bone)));
+}
+
+// The way (unit, from its shoulder) the aimed arm reaches so its gun's line meets `want` (a unit way) with its wrist
+// within half its cone of its range's middle: `want` turned by the gun's angle off the limb (as the arm is now) less
+// that half (agrunt3fix2, 2026-12-01: his
+// promoted grips, 985374ebe, turn the grunt's gun 88 degrees and the enforcer's 57 across the hand; an arm reaching along
+// the way to its target left its wrist's 30 degrees short and it never fired again, test 246). The wrist (aimWrist, the
+// goals' Gun) turns only what is left. An arm with no gun's line (or its limb folded on its shoulder): `want`. (A fixed
+// point: the arm turned so, the gun at the wrist's middle meets `want` and the way stays.)
+glm::vec3 aimArmWay(const State& s, const Parts& p, int arm, const glm::vec3& shoulder, const glm::vec3& want)
+{
+    const Aim& a = s.aim;
+    if(arm < 0 || arm > 1 || a.hand < 0 || a.hand >= p.count || glm::length(a.local) < 0.5f)
+    {
+        return want;
+    }
+    const int lo = s.chain[static_cast<za::SizeT>(arm)][1];
+    const glm::vec3 limb = limbEnd(s, p, arm) - shoulder;
+    if(lo < 0 || p.rig->bones[a.hand].parent != lo || glm::length(limb) < 1e-3f)
+    {
+        return want;
+    }
+    const ragdoll::Bone& wrist = p.rig->bones[a.hand];
+    const glm::quat middle = glm::normalize(ragpose::jointFrameA(wrist) * glm::inverse(ragpose::jointFrameB(wrist)));
+    const glm::vec3 gun = glm::normalize(bodyRot(p, lo) * (middle * a.local));
+    const glm::vec3 full = glm::normalize(ragpose::between(gun, want) * glm::normalize(limb));
+    // (The wrist keeps half its cone of it: a gun near the forearm's line leaves the arm on the target's way, as before.)
+    const float across = za::acos(za::clamp(glm::dot(want, full), -1.f, 1.f)); // (the gun's angle off the limb)
+    const float keep = 0.5f * za::max(s.lower[static_cast<za::SizeT>(a.hand)], 0.f);
+    if(across <= keep)
+    {
+        return want;
+    }
+    const glm::quat turn = ragpose::between(want, full);
+    return glm::normalize(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, turn, (across - keep) / across) * want);
 }
 
 } // namespace detail
