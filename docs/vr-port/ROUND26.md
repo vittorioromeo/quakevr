@@ -15672,6 +15672,43 @@ never ran for him; the test placed a headset player, so it passed. Reproduced he
   mp_monkey_flat 9/0, tunables_test 13/0. `rope` 11/1: wrists off the axis 7.0 (8 frames past 7) at the climb's start: his
   promoted vr_flat_rope_palm_turn -15 (with 45 it passes that check), not this branch.
 
+## Mixed seats: the headset's controllers drive the VR player only (branch agent/flatseatleak, 2026-12-01)
+His words (2026-12-01, `vr_coop_flatseat`): the VR player's thumbstick moved the flat-screen player too, and his hands'
+motion seemed to move the flat-screen player's arms. Every path from the headset's controllers or pose to a player was
+audited (SPLITSCREEN.md section 44, "Input routing"); each now reads the current seat's source.
+- **Leaks found and fixed** (all in code that runs once per seat, in that seat's scope):
+  1. `VR_AdjustMove` (vr_input.cpp) added the headset's moving stick (`moveAxes`) to every seat's move: the desk seat
+     walked with the VR stick (the report's item 1). The desk seat (`seat::currentIsDesk()`) now takes only its own keys
+     and pads: no stick, double tap, arm-swing sprint, walk-into-run, Weapon Studio / fly camera pause; its menu stops it,
+     noclip flies its keys where its view looks.
+  2. The sprint toggle (`vr_sprint_toggle`) was one for the process: either player's speed key switched both. Each seat's
+     own now (`sprintToggles[seat]`).
+  3. The menu-opened edge (`menuWasOver`) was one: with the desk player's menu open it fired every frame, letting go of
+     buttons and ending the headset player's sprint toggle and double tap. Each seat's own.
+  4. The face buttons held (A/X, B/Y: `QVR_BUTTON_*PRIMARY/SECONDARY`, the grapple's reel) were read straight from the
+     controllers in every seat's move: the desk player sent the VR player's. `input::primaryHeld / secondaryHeld /
+     secondaryPressed` answer false for the desk seat.
+  5. `hull::localEyeCap / localProne / localRiseFits / localHold / playerBoxFits` (vr_hull.cpp) asked client 1's box
+     (seat 1's): the VR player's jump (its crouched box in the air) dropped the desk player's view, head, hands and body
+     by 2 units, and his crouch would have held the desk player's view under its top -- the arm/IK symptom of item 2 with
+     the stick walk. They ask the current seat's own client now (`localNum()`: `progs::hostSlot() + 1`; 1 as before for
+     seat 0 or a dedicated server). Splitscreen seats 2-4 get their own boxes from this too.
+  6. The comfort vignette (the headset's own motion) darkened the desk player's view: none for the desk seat.
+  7. Swap Face Buttons (`input::mirroredKey`) would swap the desk pad's A and X: not for the desk seat.
+- **Checked clean:** snap/smooth turn (`hands::stickTurn`, seat 0's rig in the VR frame), teleport aim, weapon wheel,
+  toolgun, roomscale jump (the command buffer's seat markers), grips / reloads / off-hand fire (`Part::ClientButtons`),
+  haptics (`Part::Haptics`), head and hand poses (`tracking()` is the standing pose for the desk seat; `placeFlat`), the
+  bodies' IK (per-seat `AvatarSelf` / `AvatarOthers`): with the fixes the VR hand raised moves the desk player's arms
+  0.14 units at most (seat 1's own wrist 15.6).
+- **Test:** `Misc/quakevr/seat_mixed_test.sh` (vr_seat_mixed_test) gains the VR-input steps after the view step: the VR
+  moving stick walks seat 1 (180.8 units), seat 2 stands (0.0) and its move has none of it; the VR main hand raised
+  moves seat 1's wrist, seat 2's arms kept (its own view's body and seat 1's view of it, under 0.5 units); seat 2's
+  usercmd and VR move as the server has them (39 fields) stay within their idle range under each VR input alone (moving
+  stick, turning stick, main hand, grips, A, X, B and Y, a stick click) and all at once; the desktop's key then walks
+  seat 2 only (the walk step). Red before the fixes (7 failed: the stick walk 180.8 units, its move 200, the arms 0.73 /
+  0.84 units, A/X's buttons, A's 2-unit drop), 93 passed, 0 failed after. lowceil_test 16/0, prone_test 26/6 (the same 6
+  as origin/next, BACKLOG), vr_doubletap_test 10/0, noclip fly 7/0, button swap 16/1 (the same 1 on origin/next's
+  vr_input.cpp: "off: A sends ABUTTON (jumps)").
 ## Control scheme icons on the player markers (branch agent/nameicons, 2026-12-01)
 
 His words (words_1201flatseat.md item 4): each player's floating name gets a small icon of his control scheme (a VR
