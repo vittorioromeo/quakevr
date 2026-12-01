@@ -10,6 +10,7 @@
 #include "vr_api_host.h"
 #include "vr_api_phys.h"
 #include "vr_avatar.hpp"
+#include "vr_body.hpp"
 #include "vr_climb.hpp"
 #include "vr_flattp.hpp"
 #include "vr_protocol.hpp"
@@ -226,6 +227,13 @@ struct MantleTest
     int armFrames{0};
     int shotEvery{0}; // vr_flatmantle_test <case> <frames>: a screenshot every that many frames while it mantles (a frame strip)
     int shotFrame{0};
+    // (mantleholster, his flat note 2026-12-01: "holsters and pouches move backwards significantly and detach from the
+    // body") The gear as drawn (the hips' holsters, the ammo and grenade pouches) in the drawn pelvis's frame: where it sat
+    // standing before the jump, and the most it moved off that while the body leant in over the ledge (third person).
+    glm::vec3 gearBase[4]{};
+    bool gearBaseSet{false};
+    float gearOff[4]{0.f, 0.f, 0.f, 0.f};
+    int gearFrames{0};
 };
 
 // vr_flatladder_test (maps/vrtutorial.bsp): its lesson 3 ladder walked into and climbed to the top, climbed down from
@@ -1941,6 +1949,28 @@ constexpr MantleCase mantleCases[] = {
 constexpr float mantleBlockStep = 160.f; // the blocks' width and gap
 constexpr float mantleStandY = -18.f;    // his place in front of a block: its lip 2 units ahead of his box
 
+// (mantleholster) The gear as drawn, in the drawn pelvis's frame (the last posed skeleton's): [0] the left hip's holster,
+// [1] the right's, [2] the ammo pouch, [3] the grenade pouch. False: no body drawn with its legs.
+[[nodiscard]] bool gearOnPelvis(glm::vec3 out[4])
+{
+    avatar::Skeleton sk;
+    if(!avatar::skeleton(sk) || !sk.legs)
+    {
+        return false;
+    }
+    const hands::State& s = hands::current();
+    const body::HolsterPositions hips = body::holsterPositions(s);
+    const glm::vec3 at[4] = {hips[body::LeftHip] + body::drawnHolsterRide(s, body::LeftHip),
+        hips[body::RightHip] + body::drawnHolsterRide(s, body::RightHip), body::ammoPouchPosition(s) + body::drawnGearRide(s),
+        body::pouchPosition(s) + body::drawnGearRide(s)};
+    const glm::mat3 back = glm::transpose(sk.pelvisFrame.rot);
+    for(int i = 0; i < 4; i++)
+    {
+        out[i] = back * (at[i] - sk.pelvisFrame.pos);
+    }
+    return true;
+}
+
 void mantleTestFrame()
 {
     MantleTest& t = client.mantleTest;
@@ -2031,6 +2061,12 @@ void mantleTestFrame()
                 t.planted[h] = false;
             }
             t.armFrames = 0;
+            t.gearBaseSet = gearOnPelvis(t.gearBase);
+            for(float& off : t.gearOff)
+            {
+                off = 0.f;
+            }
+            t.gearFrames = 0;
             Cbuf_InsertText("+jump\n");
             next(3);
         }
@@ -2054,7 +2090,17 @@ void mantleTestFrame()
         // elbow against its place on the top.
         if(t.shotEvery > 0 && (mantling || climb::mantleArms(0) > 0.f || climb::mantleArms(1) > 0.f) && t.shotFrame++ % t.shotEvery == 0)
         {
-            Cbuf_AddText("screenshot\n");
+            Cbuf_InsertText("screenshot\n"); // (in front of the script's waits: added after them, it ran after its quit)
+        }
+        // (mantleholster) The gear, while the body leans in over the ledge (or the hands are on it): off its place standing.
+        if(glm::vec3 gear[4]; t.gearBaseSet && (climb::mantleLeanShare() > 0.f || climb::mantleArms(0) > 0.f ||
+                                                   climb::mantleArms(1) > 0.f) && gearOnPelvis(gear))
+        {
+            t.gearFrames++;
+            for(int i = 0; i < 4; i++)
+            {
+                t.gearOff[i] = za::max(t.gearOff[i], glm::distance(gear[i], t.gearBase[i]));
+            }
         }
         if(avatar::Skeleton sk; avatar::skeleton(sk))
         {
@@ -2134,6 +2180,19 @@ void mantleTestFrame()
                         t.planted[1] ? "planted" : "not", t.elbowOver[1], t.elbowOff[1] < 1e8f ? t.elbowOff[1] : -1.f);
                     testCheck(t.tally, tag, elbowsOk, line);
                     }
+                }
+                // (mantleholster) The gear on the body: the hips' holsters and the pouches within gearLimit of where they
+                // sat on the drawn pelvis standing, every frame the body leant in (before the fix: 18.7 units back, all four).
+                if(t.gearFrames > 0)
+                {
+                    constexpr float gearLimit = 3.f;
+                    q_snprintf(line, sizeof(line),
+                        "lip %.0f: gear on the hips (%d frames): holsters left %.2f right %.2f, ammo pouch %.2f, grenade pouch %.2f off (max)",
+                        k.lip, t.gearFrames, t.gearOff[0], t.gearOff[1], t.gearOff[2], t.gearOff[3]);
+                    testCheck(t.tally, tag,
+                        t.gearOff[0] <= gearLimit && t.gearOff[1] <= gearLimit && t.gearOff[2] <= gearLimit &&
+                            t.gearOff[3] <= gearLimit,
+                        line);
                 }
                 // The FOV kick (the speed FOV on): wider while it mantled, at least half the extra (its ease in).
                 const float extra = za::clamp(vr_flat_mantle_fov_bonus.value, 0.f, 0.5f);
