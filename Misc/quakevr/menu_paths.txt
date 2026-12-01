@@ -4744,6 +4744,16 @@ vr_flat_kick_stomp_top_roll|2|Tunables|Front Kick: Stomp: Foot Roll at Top|Advan
 vr_flat_kick_stomp_land_pitch|2|Tunables|Front Kick: Stomp: Foot Pitch at Contact|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Pitch at Contact
 vr_flat_kick_stomp_land_yaw|2|Tunables|Front Kick: Stomp: Foot Yaw at Contact|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Yaw at Contact
 vr_flat_kick_stomp_land_roll|2|Tunables|Front Kick: Stomp: Foot Roll at Contact|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Roll at Contact
+vr_flat_kick_stomp_recover_ease|2|Tunables|Front Kick: Stomp: Recover Ease|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Recover Ease
+vr_flat_kick_stomp_twist|2|Tunables|Front Kick: Stomp: Torso Twist|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Torso Twist
+vr_flat_kick_stomp_swoosh_up|2|Tunables|Front Kick: Stomp: Swoosh Volume (Knee Up)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Swoosh Volume (Knee Up)
+vr_flat_kick_stomp_swoosh_down|2|Tunables|Front Kick: Stomp: Swoosh Volume (Stomp)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Swoosh Volume (Stomp)
+vr_flat_kick_stomp_sound_volume|2|Tunables|Front Kick: Stomp: Impact Volume|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Impact Volume
+vr_flat_kick_stomp_push_depth|2|Tunables|Front Kick: Stomp: Push Depth|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Push Depth
+vr_flat_kick_stomp_push_down|2|Tunables|Front Kick: Stomp: Push Down Speed|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Push Down Speed
+vr_flat_kick_stomp_push_along|2|Tunables|Front Kick: Stomp: Push Along Speed|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Push Along Speed
+vr_flat_kick_stomp_limb_damage|2|Tunables|Front Kick: Stomp: Corpse Limb Damage|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Corpse Limb Damage
+vr_flat_kick_stomp_aim_share|2|Tunables|Front Kick: Stomp: Aim Share|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Aim Share
 vr_flat_swap_in|2|Tunables|Swap: Meet Time|Advanced Settings > Debug > Tunables > Swap: Meet Time
 vr_flat_swap_out|2|Tunables|Swap: Back Time|Advanced Settings > Debug > Tunables > Swap: Back Time
 vr_flat_swap_gap|2|Tunables|Swap: Hands Apart|Advanced Settings > Debug > Tunables > Swap: Hands Apart

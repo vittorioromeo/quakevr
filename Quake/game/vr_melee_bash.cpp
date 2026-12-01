@@ -17,6 +17,8 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_flatkick.hpp"
+#include "../vr/vr_box3d.hpp"
+#include "../vr/vr_physsound.hpp"
 #include "../vr/tunables/vr_tunables_flat.hpp"
 #include "../vr/cvars/vr_cvars_flat.hpp"
 #include "../vr/cvars/vr_cvars_misc_f.hpp"
@@ -92,6 +94,8 @@ constexpr int VR_Melee_StrikeMore = 1283;
 constexpr int VR_Melee_Landed = 1284;
 constexpr int VR_Melee_WallMark = 1285;
 } // namespace fnum
+// stomp3: VR_FlatStomp's foot hit under way (VR_FlatKick_Melee then leaves the sound to the stomp's material).
+bool flatStompHit = false;
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
@@ -1909,9 +1913,12 @@ float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
 	G->vr_melee_blowhand = 0.0f; // (no held prop's impact rule)
 	qc::VR_Hit_Begin (G->TRUE_, qc::VR_HAND_FOOT, xAt, xFwd); // (QVR_HITKIND_MELEE)
 	const float chan = G->QVR_HS_RIGHT_UPPER_HOLSTER_; // (the off hand's channel: the kick's blow is the off hand's shove)
-	const game::Str snd = qc::VR_Melee_HitSoundOn (game::self (), Ent (xEnt), qstr::fisthit_wav, G->cVR_OffHand);
-	qc::VR_SoundVaried (G->self, chan, Str (snd), 1.0f, G->TRUE_);
-	qc::VR_Blunt_HitLayer (G->self, chan, Ent (xEnt));
+	if (!flatStompHit) // (stomp3: a stomp's sound is its material's, VR_FlatStomp's physsound::stomp)
+	{
+		const game::Str snd = qc::VR_Melee_HitSoundOn (game::self (), Ent (xEnt), qstr::fisthit_wav, G->cVR_OffHand);
+		qc::VR_SoundVaried (G->self, chan, Str (snd), 1.0f, G->TRUE_);
+		qc::VR_Blunt_HitLayer (G->self, chan, Ent (xEnt));
+	}
 	Ent (xEnt).set (&qfields::axhitme, 1.0f);
 	qc::VR_HitBloodSplash (Ent (xEnt), xAt - (xFwd * 4.0f), xDmg);
 	qvr::flatkick::GameReport& report = qvr::flatkick::gameReport ();
@@ -3821,7 +3828,7 @@ void VR_FlatStomp ()
 	const Ent self = game::self ();
 	qvr::flatkick::StompReport& r = qvr::flatkick::stompReport ();
 	r.stomps++;
-	const qvr::flatkick::Stomp s = qvr::flatkick::stompAim (G->self.ed (), self->v_viewangle.y);
+	const qvr::flatkick::Stomp s = qvr::flatkick::stompAim (G->self.ed (), self->v_viewangle.y, self->v_viewangle.x);
 	self.set (&qfields::vr_blow_time, G->time); // (bullet time's screen tap: vr_bullettime_tap_blow_quiet)
 	float cost = qbi::cvar_hget (G->cvarh_vr_shove_stamina_cost_2h) * qbi::max_ (0.0f, qvr::vr_flat_kick_stamina.value) *
 	             qc::clamp (qvr::vr_flat_kick_stomp_stamina.value, 0.0f, 10.0f);
@@ -3840,29 +3847,94 @@ void VR_FlatStomp ()
 	r.target = s.target;
 	r.asked = 0.0f;
 	r.damage = 0.0f;
+	r.material = "";
+	r.sounds = 0;
+	r.pushed = false;
+	r.pushWant = glm::vec3 (0.0f);
+	r.pointVel = glm::vec3 (0.0f);
+	r.limbPiece = -1;
+	r.limbMul = 1.0f;
+	r.prop = false;
+	r.ahead = qvr::flatkick::stompAhead (G->self.ed (), self->v_viewangle.x);
+	// stomp3 (his words 2026-12-01: "It always makes a "thud" wooden sound irrespectively of the stomped material, the sound
+	// should depend on the material"): flesh on a body, a prop's material, else the floor's texture (wood, metal, stone).
+	edict_t* const floorEnt = E (G->self)->groundentity != G->world ? E (G->self)->groundentity.ed () : nullptr;
+	r.material = qvr::physsound::stomp (G->self.ed (),
+	                                    s.at,
+	                                    s.found ? EDICT_NUM (s.target) : nullptr,
+	                                    floorEnt,
+	                                    qc::clamp (qvr::vr_flat_kick_stomp_sound_volume.value, 0.0f, 1.0f),
+	                                    r.sounds);
 	if (!s.found)
 	{
 		r.missed++;
 		if (qvr::vr_flatplay_debug.value != 0.0f)
 		{
-			Con_Printf ("flatstomp: nothing lying at %.0f %.0f %.0f, stamina %.1f\n", s.spot.x, s.spot.y, s.spot.z, r.stamina);
+			Con_Printf ("flatstomp: nothing lying at %.0f %.0f %.0f, stamina %.1f, the floor's sound %s\n",
+			            s.spot.x,
+			            s.spot.y,
+			            s.spot.z,
+			            r.stamina,
+			            r.material);
 		}
 		return;
 	}
 	r.hits++;
 	const int e = EDICT_TO_PROG (EDICT_NUM (s.target));
+	edict_t* const ed = EDICT_NUM (s.target);
 	const float healthWas = E (e)->health;
+	r.prop = qvr::box3d::isBox3DProp (s.target);
 	r.asked = r.punch * qc::clamp (qvr::vr_flat_kick_stomp_damage.value, 0.0f, 20.0f) * r.quad;
-	qc::VR_FlatKick_Melee (e, s.at, glm::vec3 (0.0f, 0.0f, -1.0f), r.asked);
-	r.damage = healthWas - E (e)->health;
+	// stomp3 ("Stomps should also deal 2.5x damage (customizable) to dead ragdoll poppable limbs, so that they pop more
+	// easily"): a corpse's ragdoll stomped on a limb or its head (the piece its wear counts: VR_Limb_CorpseWear).
+	if (E (e)->health <= 0.0f && qvr::box3d::isRagdoll (s.target))
+	{
+		r.limbPiece = static_cast<int> (qc::VR_Limb_WearPiece (Ent (e), s.at));
+		if (r.limbPiece >= 0)
+		{
+			r.limbMul = qc::clamp (qvr::vr_flat_kick_stomp_limb_damage.value, 0.0f, 20.0f);
+			r.asked = r.asked * r.limbMul;
+		}
+	}
+	if (E (e)->takedamage != 0.0f)
+	{
+		flatStompHit = true;
+		qc::VR_FlatKick_Melee (e, s.at, glm::vec3 (0.0f, 0.0f, -1.0f), r.asked);
+		flatStompHit = false;
+	}
+	r.damage = ed->free ? healthWas : healthWas - E (e)->health;
+	// stomp3 ("The stomp should also impart some physics velocity to the stomped ragdoll/prop. I would prefer the foot to
+	// sort of push the ragdoll downwards and move it a bit"): the struck point pushed down and a little along the stomp.
+	if (!ed->free)
+	{
+		const float y = glm::radians (self->v_viewangle.y);
+		r.pushWant = glm::vec3 (0.0f, 0.0f, -qc::clamp (qvr::vr_flat_kick_stomp_push_down.value, 0.0f, 1000.0f)) +
+		             glm::vec3 (qbi::cos (y), qbi::sin (y), 0.0f) *
+		                 qc::clamp (qvr::vr_flat_kick_stomp_push_along.value, 0.0f, 1000.0f);
+		r.pushed = glm::length (r.pushWant) > 1e-3f && qvr::box3d::push (ed, s.at, r.pushWant);
+		if (r.pushed)
+		{
+			(void)qvr::box3d::pointVelocity (ed, s.at, r.pointVel);
+		}
+	}
 	if (qvr::vr_flatplay_debug.value != 0.0f)
 	{
-		Con_Printf ("flatstomp: on %d, asked %.1f (a punch's %.1f), lost %.1f, stamina %.1f\n",
-		            s.target,
-		            r.asked,
-		            r.punch,
-		            r.damage,
-		            r.stamina);
+		Con_Printf (
+		    "flatstomp: on %d%s, asked %.1f (a punch's %.1f; limb %d x%.1f), lost %.1f, stamina %.1f, sound %s, pushed %d "
+		    "(%.0f %.0f %.0f u/s)\n",
+		    s.target,
+		    r.prop ? " (a prop)" : "",
+		    r.asked,
+		    r.punch,
+		    r.limbPiece,
+		    r.limbMul,
+		    r.damage,
+		    r.stamina,
+		    r.material,
+		    r.pushed ? 1 : 0,
+		    r.pointVel.x,
+		    r.pointVel.y,
+		    r.pointVel.z);
 	}
 }
 
