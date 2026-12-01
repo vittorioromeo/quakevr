@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //gl_fog.c -- global and volumetric fog
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include <stdio.h>
 #include <string.h>
@@ -35,6 +36,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_progs.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 //==============================================================================
 //
@@ -60,6 +62,7 @@ static float fade_done; //time when fade will be done
 
 extern float skyfog;
 
+// QVR BEGIN: round 22 "AD flicker": a fade's share, never infinite (Fog_FadeLeft)
 /*
 =============
 Fog_FadeLeft
@@ -80,6 +83,7 @@ static float Fog_FadeLeft (void)
 	f = (fade_done - cl.time) / fade_time;
 	return CLAMP (0.f, f, 1.f);
 }
+// QVR END
 
 /*
 =============
@@ -98,7 +102,7 @@ void Fog_Update (float density, float red, float green, float blue, float time)
 		{
 			float f;
 
-			f = Fog_FadeLeft ();
+			f = Fog_FadeLeft (); // QVR: round 22 "AD flicker": was (fade_done - cl.time) / fade_time
 			old_density = f * old_density + (1.0 - f) * fog_density;
 			old_red = f * old_red + (1.0 - f) * fog_red;
 			old_green = f * old_green + (1.0 - f) * fog_green;
@@ -118,7 +122,8 @@ void Fog_Update (float density, float red, float green, float blue, float time)
 	fog_green = green;
 	fog_blue = blue;
 	fade_time = time;
-	fade_done = cl.time + time;}
+	fade_done = cl.time + time;
+}
 
 /*
 =============
@@ -284,7 +289,7 @@ float *Fog_GetColor (void)
 
 	if (Fog_FadeLeft () > 0.f) // QVR: was fade_done > cl.time (a division by a zero fade_time: NaN fog)
 	{
-		f = Fog_FadeLeft ();
+		f = Fog_FadeLeft (); // QVR: round 22 "AD flicker": was (fade_done - cl.time) / fade_time
 		c[0] = f * old_red + (1.0 - f) * fog_red;
 		c[1] = f * old_green + (1.0 - f) * fog_green;
 		c[2] = f * old_blue + (1.0 - f) * fog_blue;
@@ -323,7 +328,7 @@ float Fog_GetDensity (void)
 
 	if (Fog_FadeLeft () > 0.f) // QVR: was fade_done > cl.time (a division by a zero fade_time: NaN fog)
 	{
-		f = Fog_FadeLeft ();
+		f = Fog_FadeLeft (); // QVR: round 22 "AD flicker": was (fade_done - cl.time) / fade_time
 		return f * old_density + (1.0 - f) * fog_density;
 	}
 	else
@@ -411,65 +416,7 @@ Fog_Init
 called when quake initializes
 =============
 */
-/*
-=============
-Fog_Check_f
-
-QVR: vr_fog_check: the fog set at once (time 0) at a thousand client clock values, and a fade with the
-clock a little before its start: the fog drawn must be the one set (finite, never NaN) and a fade's share
-stay within 0..1. Prints "fogcheck: N passed, M failed (K clocks rounded up)" (round 22, "AD flicker").
-The fog and the clock are put back.
-=============
-*/
-static void Fog_Check_f (void)
-{
-	const float sd = fog_density, sr = fog_red, sg = fog_green, sb = fog_blue;
-	const float od = old_density, or_ = old_red, og = old_green, ob = old_blue, ft = fade_time, fd = fade_done;
-	const double st = cl.time;
-	int i, passed = 0, failed = 0, roundedUp = 0;
-	float d, *c;
-
-	for (i = 0; i < 1000; i++)
-	{
-		cl.time = 61.0 + i * 0.0137;
-		Fog_Update (0.04f, 0.37f, 0.36f, 0.43f, 0.f);
-		roundedUp += fade_done > cl.time;
-		d = Fog_GetDensity ();
-		c = Fog_GetColor ();
-		if (d == 0.04f && fabsf (c[0] - 0.37f) < 0.01f && fabsf (c[2] - 0.43f) < 0.01f)
-			passed++;
-		else if (failed++ < 5)
-			Con_Printf ("fogcheck: FAIL at cl.time %.6f: density %g colour %g %g %g\n", cl.time, d, c[0], c[1], c[2]);
-	}
-	// a fade over 1 s from that fog to a thicker one, the clock then 0.1 s before the fade began
-	cl.time = 70.0;
-	Fog_Update (0.04f, 0.37f, 0.36f, 0.43f, 0.f);
-	cl.time = 71.0;
-	Fog_Update (0.2f, 0.37f, 0.36f, 0.43f, 1.f);
-	cl.time = 70.9;
-	d = Fog_GetDensity ();
-	if (d >= 0.04f - 1e-6f && d <= 0.04f + 1e-6f)
-		passed++;
-	else
-	{
-		failed++;
-		Con_Printf ("fogcheck: FAIL the clock before a fade: density %g (want 0.04)\n", d);
-	}
-	cl.time = 71.5;
-	d = Fog_GetDensity ();
-	if (d > 0.11f && d < 0.13f)
-		passed++;
-	else
-	{
-		failed++;
-		Con_Printf ("fogcheck: FAIL half way through a fade: density %g (want 0.12)\n", d);
-	}
-
-	fog_density = sd; fog_red = sr; fog_green = sg; fog_blue = sb;
-	old_density = od; old_red = or_; old_green = og; old_blue = ob; fade_time = ft; fade_done = fd;
-	cl.time = st;
-	Con_Printf ("fogcheck: %d passed, %d failed (%d of 1000 clocks rounded up past the fog's time)\n", passed, failed, roundedUp);
-}
+#include "vr/iw/gl_fog_check.c" // QVR: vr_fog_check, the fog's test (round 22, "AD flicker") (moved out as it was)
 
 void Fog_Init (void)
 {

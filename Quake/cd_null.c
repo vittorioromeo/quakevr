@@ -18,7 +18,9 @@
  */
 
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_defs.h"
+// QVR END: includes
 
 int CDAudio_Play(byte track, qboolean looping)
 {

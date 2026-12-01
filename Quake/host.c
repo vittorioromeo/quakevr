@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // host.c -- coordinates spawning and killing of local servers
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "q_limits.h"
@@ -74,6 +75,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
+// QVR END
 
 /*
 
@@ -106,6 +108,7 @@ client_t	*host_client;			// current client
 jmp_buf 	host_abortserver;
 
 byte		*host_colormap;
+// QVR BEGIN: double (a float's 1/72 is a little over it: an exact 1/72 s frame never reached it)
 double	host_netinterval; // QVR: double (a float's 1/72 is a little over it: an exact 1/72 s frame never reached it)
 // QVR: the server's fixed tick (archive/ROUND21.md, "Server tick rate"): 1 runs the server in ticks of host_netinterval (1/72
 // s) at any frame rate, the leftover time carried, several ticks in a frame that's behind; 0 the old way (a server
@@ -141,10 +144,12 @@ static void Host_Stall_f (void)
 	}
 	Sys_Sleep ((unsigned long)CLAMP (0, Q_atoi (Cmd_Argv (1)), 1000));
 }
+// QVR END
 cvar_t	host_framerate = {"host_framerate","0",CVAR_NONE};	// set for slow motion
 cvar_t	host_speeds = {"host_speeds","0",CVAR_NONE};			// set for running times
 cvar_t	host_maxfps = {"host_maxfps", "250", CVAR_ARCHIVE}; //johnfitz
 cvar_t	host_timescale = {"host_timescale", "0", CVAR_NONE}; //johnfitz
+// QVR: was cl_nocsqc (Quake VR runs no CSQC)
 cvar_t	max_edicts = {"max_edicts", "16384", CVAR_NONE}; //johnfitz //ericw -- changed from 2048 to 8192, removed CVAR_ARCHIVE
 
 cvar_t	sys_ticrate = {"sys_ticrate","0.05",CVAR_NONE}; // dedicated server
@@ -293,6 +298,7 @@ void Host_ReportError (const char *error, ...)
 	q_vsnprintf (string, sizeof(string), error, argptr);
 	va_end (argptr);
 	Con_Printf ("Host_Error: %s\n",string);
+	// QVR BEGIN: the Quest's game data from another version than the app: said again (vr_android.cpp)
 	VR_AndroidDataNote (); // QVR: the Quest's game data from another version than the app: said again (vr_android.cpp)
 	{
 		// QVR: where it came from (the caller's stack, symbols from ironwail.pdb; vr_crash.cpp)
@@ -300,6 +306,7 @@ void Host_ReportError (const char *error, ...)
 		if (VR_DescribeCallers (stack, sizeof (stack), 1, 10))
 			Con_Printf ("  from %s\n", stack);
 	}
+	// QVR END
 
 	if (sv.active)
 		Host_ShutdownServer (false);
@@ -402,6 +409,7 @@ Writes key bindings and archived cvars to specified file
 QVR: true when written (false: not written, the old file kept)
 ===============
 */
+// QVR BEGIN: splitscreen (splitmenu, item 11): written as seat 1 always, whose cvars the config's are...
 static qboolean Host_WriteConfigurationAsSeat1 (const char *name);
 
 // QVR: splitscreen (splitmenu, item 11): written as seat 1 always, whose cvars the config's are (a seat 2-4's own look,
@@ -415,6 +423,7 @@ qboolean Host_WriteConfigurationToFile (const char *name)
 }
 
 static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
+// QVR END
 {
 	FILE	*f;
 
@@ -425,6 +434,7 @@ static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
 		char fullname[MAX_OSPATH];
 		const qboolean mainconfig = !strcmp (name, CONFIG_NAME); // QVR: merged with another copy's changes
 		q_snprintf (fullname, sizeof (fullname), "%s/%s", com_gamedir, name);
+		// QVR BEGIN: written to a temporary file, then put in place in one step: a full disk, a failed write...
 		if (mainconfig)
 			VR_ConfigMergeOthers (fullname);
 		// QVR: written to a temporary file, then put in place in one step: a full disk, a failed write or a crash while
@@ -432,10 +442,11 @@ static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
 		char tmpname[MAX_OSPATH + 8];
 		q_snprintf (tmpname, sizeof (tmpname), "%s.tmp", fullname);
 		f = Sys_fopen (tmpname, "w");
+		// QVR END
 		if (!f)
 		{
 			Con_Printf ("Couldn't write %s.\n", name);
-			return false;
+			return false; // QVR: the caller told of a failed write
 		}
 
 		//VID_SyncCvars (); //johnfitz -- write actual current mode to config file, in case cvars were messed with
@@ -445,16 +456,19 @@ static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
 		VR_ScenarioConfigWrite (1); // QVR: a test scene's settings written as they were before it (vr/vr_scenario.cpp)
 		VR_ServerRulesConfigWrite (1); // QVR: a remote server's rules written as the player's own (vr/vr_serverrules.cpp)
 		Cvar_WriteVariables (f);
+		// QVR BEGIN: the settings as written (a test scene's still swapped in), for VR_ConfigWritten
 		if (mainconfig)
 			VR_ConfigNoteWrite (); // QVR: the settings as written (a test scene's still swapped in), for VR_ConfigWritten
 		VR_ServerRulesConfigWrite (0);
 		VR_ScenarioConfigWrite (0);
+		// QVR END
 
 		//johnfitz -- extra commands to preserve state
 		fprintf (f, "vid_restart\n");
 		if (CL_SeatInputOf (0)->mlook.state & 1) fprintf (f, "+mlook\n"); // QVR: seat 0's (the config is the first player's)
 		//johnfitz
 
+		// QVR BEGIN: written to a temporary file, then replacing the config in one step
 		if (ferror (f) | fclose (f) || Sys_ReplaceFile (tmpname, fullname) != 0) // QVR: written to a temporary file, then replacing the config in one step
 		{
 			Con_Printf ("\x02" "Couldn't write %s (the disk full?): the file was kept as it was\n", name);
@@ -463,13 +477,14 @@ static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
 		}
 		if (mainconfig)
 			VR_ConfigWritten (fullname);
+		// QVR END
 
 		Con_SafePrintf ("Wrote ");
 		Con_LinkPrintf (fullname, "%s", name);
 		Con_SafePrintf (".\n");
-		return true;
+		return true; // QVR: the caller told of a failed write
 	}
-	return false;
+	return false; // QVR: the caller told of a failed write
 }
 
 /*
@@ -503,6 +518,7 @@ void Host_InitLocal (void)
 	Cvar_SetCallback (&host_maxfps, Max_Fps_f);
 	Max_Fps_f (&host_maxfps);
 	Cvar_RegisterVariable (&host_timescale); //johnfitz
+	// QVR BEGIN: the fixed tick's and the stall's cvars
 	Cvar_RegisterVariable (&host_fixedtick); // QVR
 	Cvar_RegisterVariable (&host_fixedtick_tolerance); // QVR
 	Cvar_RegisterVariable (&host_fixedtick_max); // QVR
@@ -510,6 +526,7 @@ void Host_InitLocal (void)
 	Cmd_AddCommand ("host_tickstats", Host_TickStats_f); // QVR
 	Cmd_AddCommand ("host_stall", Host_Stall_f); // QVR
 	Cmd_AddCommand ("vr_autosave_now", Host_AutosaveNow_f); // QVR
+	// QVR END
 
 	Cvar_RegisterVariable (&max_edicts); //johnfitz
 	Cvar_SetCallback (&max_edicts, Max_Edicts_f);
@@ -558,9 +575,9 @@ disk right away, should the game crash). True when both are on disk as they are 
 config not loaded, or a write failed; each prints why but -noconfigwrite).
 ===============
 */
-qboolean Host_WriteConfiguration (void)
+qboolean Host_WriteConfiguration (void) // QVR: whether the config was written
 {
-	// QVR: a second copy of the game (the motion review's re-evaluation) leaves the config alone. -evalcopy implies
+	// QVR BEGIN: a second copy of the game (the motion review's re-evaluation) leaves the config alone. -evalcopy implies
 	// -noconfigwrite: the copy is started with -evalcopy, so it never writes a config of its own (the line naming the
 	// implication is printed once, COM_CheckParmImplied).
 	if (COM_CheckParmImplied ("-noconfigwrite", "-evalcopy", "the evaluation's copy of the game never writes the config"))
@@ -573,6 +590,7 @@ qboolean Host_WriteConfiguration (void)
 	const qboolean config = Host_WriteConfigurationToFile (CONFIG_NAME);
 	const qboolean tunables = VR_TunablesWrite (); // QVR: tunables.cfg, the tuning constants set off their defaults (a development build)
 	return config && tunables;
+	// QVR END
 }
 
 
@@ -619,17 +637,19 @@ void SV_BroadcastPrintf (const char *fmt, ...)
 	q_vsnprintf (string, sizeof(string), fmt, argptr);
 	va_end (argptr);
 
-	// QVR: splitscreen: the local seats share one console, so one of them is sent it; with more than one, marked as
+	// QVR BEGIN: splitscreen: the local seats share one console, so one of them is sent it; with more than one, marked as
 	// every seat's ("[allseats]": each tile shows it, Con_ServerPrint; a seat's own prints show in its tile alone)
 	for (i = 0; i < svs.maxclients; i++)
 		if (svs.clients[i].active && svs.clients[i].spawned && svs.clients[i].netconnection &&
 			NET_QSocketLocalSeat (svs.clients[i].netconnection) >= 0)
 			localseats++;
 
+	// QVR END
 	for (i = 0; i < svs.maxclients; i++)
 	{
 		if (svs.clients[i].active && svs.clients[i].spawned)
 		{
+			// QVR BEGIN: splitscreen: a local seat's console print marked for every seat
 			qboolean local = svs.clients[i].netconnection && NET_QSocketLocalSeat (svs.clients[i].netconnection) >= 0; // QVR
 			if (local)
 			{
@@ -637,8 +657,9 @@ void SV_BroadcastPrintf (const char *fmt, ...)
 					continue;
 				localsent = true;
 			}
+			// QVR END
 			MSG_WriteByte (&svs.clients[i].message, svc_print);
-			MSG_WriteString (&svs.clients[i].message, local && localseats > 1 ? va ("[allseats]%s", string) : string);
+			MSG_WriteString (&svs.clients[i].message, local && localseats > 1 ? va ("[allseats]%s", string) : string); // QVR: splitscreen: the local seats share one console
 		}
 	}
 }
@@ -813,31 +834,7 @@ void Host_ShutdownServer(qboolean crash)
 }
 
 
-/*
-================
-Host_ClearOtherSeats -- QVR: splitscreen (split12): the other seats' clients had the old world too (their cl.worldmodel,
-entities, signon): each forgotten as the current seat's is, else a seat's client frame before its reconnect read the
-freed world (the crash of 2026-11-23 at a level exit: VR_TorchLights' Mod_PointInLeaf on seat 2's old world model).
-Their VR client state goes too (in each seat's scope: its own parts).
-================
-*/
-static void Host_ClearOtherSeats (void)
-{
-	int seat, was = CL_SeatIndex ();
-	for (seat = 0; seat < CL_SeatCount (); seat++)
-	{
-		if (seat == was || !CL_SeatNetIfMade (seat))
-			continue;
-		CL_SeatSet (seat);
-		if (cls.state != ca_dedicated)
-			VR_OnClientClearState ();
-		cl_entities = NULL;
-		cl_max_edicts = 0;
-		cls.signon = 0;
-		CL_FreeState ();
-	}
-	CL_SeatSet (was);
-}
+#include "vr/iw/host_clearseats.c" // QVR: splitscreen: the other seats' clients forgotten with the old world (moved out as it was)
 
 /*
 ================
@@ -851,6 +848,7 @@ void Host_ClearMemory (void)
 {
 	VR_OnClearMemory (); // QVR: the VR state of the old world (entity numbers and pointers) forgotten, before the hunk goes
 	R_ClearBoundingBoxes ();
+// QVR: was CSQC_Shutdown run here (Quake VR runs no CSQC)
 
 	Con_DPrintf ("Clearing memory\n");
 	if (!VR_MapModelsCheck ()) // QVR: the item boxes kept across maps (Host_KeepMapModels) stay, else go with the rest
@@ -862,7 +860,7 @@ void Host_ClearMemory (void)
 /* host_hunklevel MUST be set at this point */
 	Hunk_ClearKeep (); // QVR: the models kept on the hunk go with it (Hunk_KeepLoaded)
 	Hunk_FreeToLowMark (host_hunklevel);
-	// QVR: cl_entities was on the map's hunk (CL_ClearState): gone with it, so nothing writes it before the next map's
+	// QVR BEGIN: cl_entities was on the map's hunk (CL_ClearState): gone with it, so nothing writes it before the next map's
 	// (CL_ForgetModels at a campaign switch wrote freed blocks: the hunk's blocks are the heap's since nohunk)
 	cl_entities = NULL; // as at start-up, before any map
 	// QVR: the view's leaf was the old world's, freed with it: cleared now as R_NewMap does later, since a console print
@@ -870,25 +868,15 @@ void Host_ClearMemory (void)
 	r_viewleaf = NULL;
 	cl_max_edicts = 0;
 	Temp_FreeToMark (0); // QVR: the temporary stack (zone.h; empty unless an error unwound past a free)
+	// QVR END
 	cls.signon = 0; // not CL_ClearSignons()
 	memset (&sv, 0, sizeof(sv));
 
 	CL_FreeState ();
-	Host_ClearOtherSeats ();
+	Host_ClearOtherSeats (); // QVR: splitscreen: the other seats too
 }
 
-/*
-================
-Host_KeepMapModels -- QVR: the item boxes' brush models (vr/vr_modelkeep.cpp VR_MapModelsLoad) loaded, if none are
-kept, right after Host_ClearMemory: host_hunklevel raised over them, so that every map's Host_ClearMemory keeps them
-(with their textures) until a file of theirs changes
-================
-*/
-void Host_KeepMapModels (void)
-{
-	if (VR_MapModelsLoad ())
-		host_hunklevel = Hunk_LowMark ();
-}
+#include "vr/iw/host_keepmapmodels.c" // QVR: the item boxes' brush models kept over map changes (moved out as it was)
 
 
 //==============================================================================
@@ -926,7 +914,7 @@ static void AsyncQueue_Init (asyncqueue_t *queue, size_t capacity)
 		capacity = Q_nextPow2 (capacity);
 	queue->capacity = capacity;
 	capacity *= sizeof (queue->procs[0]);
-	queue->procs = (asyncproc_t *) VR_HeapMalloc (capacity);
+	queue->procs = (asyncproc_t *) VR_HeapMalloc (capacity); // QVR: the counted heap (vr_alloc_sites)
 	if (!queue->procs)
 		Sys_Error ("AsyncQueue_Init: malloc failed on %" SDL_PRIu64 " bytes", (uint64_t) capacity);
 
@@ -1006,12 +994,14 @@ Host_GetFrameInterval
 */
 double Host_GetFrameInterval (void)
 {
+	// QVR BEGIN: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
 	if (VR_Unpaced ()) // QVR: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
 		return 0.0;
 
 	if (VR_HeadsetUp () && !host_maxfps.value) // QVR: the runtime paces a headset
 		return 0.0;
 
+	// QVR END
 	if ((host_maxfps.value || cls.state == ca_disconnected) && !cls.timedemo)
 	{
 		float maxfps;
@@ -1055,10 +1045,12 @@ static void Host_AdvanceTime (double dt)
 		host_frametime = host_framerate.value;
 	else if (host_maxfps.value)// don't allow really long or short frames
 		host_frametime = CLAMP (0.0001, host_frametime, 0.1); //johnfitz -- use CLAMP
+// QVR BEGIN: slow motion (vr_timescale): the whole simulation's time scaled, vr_gametime
 
 	VR_AdvanceTime (dt); // QVR: slow motion (vr_timescale): the whole simulation's time scaled, vr_gametime
 	if (VR_TimeScale () != 1.0)
 		host_frametime *= VR_TimeScale ();
+// QVR END
 }
 
 /*
@@ -1095,13 +1087,16 @@ static void Host_CheckAutosave (void)
 	float health_change, speed, elapsed, score;
 	char autosavename[MAX_QPATH]; // QVR
 
+	// QVR BEGIN: coop's, at each level's start (MP_PLAN.md B4b)
 	if (svs.maxclients > 1) // QVR: coop's, at each level's start (MP_PLAN.md B4b)
 	{
 		Host_CheckCoopAutosave ();
 		return;
 	}
+	// QVR END
 	if (!sv_autosave.value || sv_autosave_interval.value <= 0.f || svs.maxclients != 1 || sv_player->v.health <= 0.f || cl.intermission)
 		return;
+	// QVR BEGIN: none on Quake VR's own maps (the hub, the tutorial...: vr_continue.cpp)
 	if (!VR_AutosaveAllowed (sv.name)) // QVR: none on Quake VR's own maps (the hub, the tutorial...: vr_continue.cpp)
 		return;
 	if (VR_RunIronman ()) // QVR: none in an Ironman run (its saves are refused: vr_runsetup.cpp)
@@ -1110,6 +1105,7 @@ static void Host_CheckAutosave (void)
 	// level-start autosaves made Continue offer a game the player never played.
 	if (COM_PrepareRun ()) // (-preparerelight alone too)
 		return;
+	// QVR END
 
 	if (cls.signon == SIGNONS)
 	{
@@ -1143,7 +1139,7 @@ static void Host_CheckAutosave (void)
 		return;
 	}
 
-	// QVR: an autosave as the level starts (a map or a changelevel; a loaded game is not one: Host_Loadgame_f), the
+	// QVR BEGIN: an autosave as the level starts (a map or a changelevel; a loaded game is not one: Host_Loadgame_f), the
 	// player in and a moment into it, whatever the score: vr_autosave_level_start, Continue's (vr_continue.cpp)
 	// It waits until it is safe (Host_AutosaveWait: an ambush at the level's start), nothing else saved meanwhile.
 	if (!sv.autosave.level_started && cls.signon == SIGNONS && qcvm->time >= 2.5)
@@ -1163,6 +1159,7 @@ static void Host_CheckAutosave (void)
 		}
 	}
 
+	// QVR END
 	// Don't save if the player has been hurt recently
 	if (qcvm->time - sv.autosave.hurt_time < 3.f)
 		return;
@@ -1205,68 +1202,18 @@ static void Host_CheckAutosave (void)
 	if (score < 1.f)
 		return;
 
-	// QVR: not until it is safe (no monster after you or near, your health not low: Host_AutosaveWait)
+	// QVR BEGIN: not until it is safe (no monster after you or near, your health not low: Host_AutosaveWait)
 	if (Host_AutosaveWait ())
 		return;
 
+	// QVR END
 	sv.autosave.time = qcvm->time;
 	sv.autosave.cheat = 0;
 	VR_AutosaveName (sv.name, autosavename, sizeof (autosavename)); // QVR: autosave/<folder>~<map> for the other campaigns, <package>~<map> for a map package
 	Cbuf_AddText (va ("save \"%s\" 0 rotate\n", autosavename)); // QVR: rotate: the older ones kept (vr_autosave_slots)
 }
 
-/*
-==================
-Host_AutosaveNow_f
-
-QVR: vr_autosave_now (Debug > Tests > Saves): the autosave the game makes as a level starts or at a quiet moment
-(Host_CheckAutosave), made now: the same name (VR_AutosaveName: autosave/<map>, <folder>~<map> for the other campaigns,
-<package>~<map> for a Map Library package) and rotation (vr_autosave_slots), whatever sv_autosave, the score, the cheats
-or the safety wait say. Refused where the game makes none: a multiplayer game (co-op or deathmatch: saves are single
-player only), Quake VR's own maps (the hub, the tutorial), an Ironman run, the intermission.
-==================
-*/
-static void Host_AutosaveNow_f (void)
-{
-	char autosavename[MAX_QPATH];
-
-	if (!sv.active || cls.state != ca_connected)
-	{
-		Con_Printf ("vr_autosave_now: no game running here\n");
-		return;
-	}
-	if (svs.maxclients != 1)
-	{
-		Con_Printf ("vr_autosave_now: none in a multiplayer game (%d players: co-op and deathmatch make no autosaves)\n", svs.maxclients);
-		return;
-	}
-	if (!VR_AutosaveAllowed (sv.name))
-	{
-		if (!q_strcasecmp (sv.name, "vrarena")) // (Arena Mode: never an autosave, his call 2026-11-15)
-			Con_Printf ("vr_autosave_now: none in Arena Mode (the arena never autosaves)\n");
-		else
-			Con_Printf ("vr_autosave_now: none on Quake VR's own maps (%s)\n", sv.name);
-		return;
-	}
-	if (VR_RunIronman ())
-	{
-		Con_Printf ("vr_autosave_now: none in an Ironman run\n");
-		return;
-	}
-	if (cl.intermission)
-	{
-		Con_Printf ("vr_autosave_now: none at the intermission\n");
-		return;
-	}
-	VR_AutosaveName (sv.name, autosavename, sizeof (autosavename));
-	sv.autosave.time = sv.qcvm.time;
-	sv.autosave.cheat = 0;
-	sv.autosave.level_started = true; // (this is the level's start one, if it had not come yet)
-	sv.autosave.wait_since = 0.;
-	sv.autosave.wait_reason = NULL;
-	Con_Printf ("vr_autosave_now: %s%s\n", autosavename, sv_autosave.value ? "" : " (sv_autosave is 0: the game makes none itself)");
-	Cbuf_InsertText (va ("save \"%s\" 0 rotate\n", autosavename)); // (next, before any queued command)
-}
+#include "vr/iw/host_autosavenow.c" // QVR: vr_autosave_now, the debug menu's autosave (moved out as it was)
 
 /*
 ==================
@@ -1292,6 +1239,7 @@ void Host_ServerFrame (void)
 	VR_ServerFrameBegin (); // QVR: this game's own player's view state into his slot (MP_PLAN B11a)
 
 // read client messages
+	// QVR BEGIN: profile
 	VR_ProfileBegin ("run clients"); // QVR: profile
 	{
 		double vrworld = VR_PlayerRunBegin (); // QVR: slow motion: the player's moves in its own time (Sandevistan)
@@ -1299,6 +1247,7 @@ void Host_ServerFrame (void)
 		VR_PlayerRunEnd (vrworld); // QVR
 	}
 	VR_ProfileEnd (); // QVR
+	// QVR END
 
 // move things around and think
 // always pause in single player if in console or menus
@@ -1409,10 +1358,10 @@ static void UpdateWindowTitle (void)
 
 	GetGameSummary (&current);
 	if (!strcmp (current.map, last.map) && !memcmp (&current.stats, &last.stats, sizeof (current.stats)) &&
-		last_titlestats == (int) cl_titlestats.value)
+		last_titlestats == (int) cl_titlestats.value) // QVR: cl_titlestats changed: the title redone
 		return;
 	last = current;
-	last_titlestats = (int) cl_titlestats.value;
+	last_titlestats = (int) cl_titlestats.value; // QVR: cl_titlestats changed: the title redone
 
 	if (current.map[0])
 	{
@@ -1423,7 +1372,7 @@ static void UpdateWindowTitle (void)
 		Mod_SanitizeMapDescription (cleanname, sizeof (cleanname), cl.levelname);
 
 		UTF8_FromQuake (utf8name, sizeof (utf8name), cleanname);
-		// QVR: the window title stays "Quake VR: UNLEASHED | by Vittorio Romeo"; cl_titlestats 1 (the
+		// QVR BEGIN: the window title stays "Quake VR: UNLEASHED | by Vittorio Romeo"; cl_titlestats 1 (the
 		// default) only feeds the Steam status, 2 also appends the level stats after the title
 		if (cl_titlestats.value >= 2.f)
 		{
@@ -1440,6 +1389,7 @@ static void UpdateWindowTitle (void)
 		}
 		else
 			VID_SetWindowTitle (WINDOW_TITLE_STRING);
+		// QVR END
 
 		if (current.stats.max_players > 1)
 			Steam_SetStatus_Multiplayer (current.stats.players, current.stats.max_players, utf8name[0] ? utf8name : current.map);
@@ -1455,6 +1405,7 @@ static void UpdateWindowTitle (void)
 			Steam_SetStatus_Menu ();
 	}
 }
+// QVR: was CL_LoadCSProgs (Quake VR runs no CSQC)
 
 /*
 ==================
@@ -1493,6 +1444,7 @@ static void Host_PrintTimes (const double times[], const char *names[], int coun
 	Con_Printf ("%s\n", line);
 }
 
+// QVR BEGIN: the signon's prespawn as a function (the seat loop's, a lockstep client's waiting frame's, B14e)
 /*
 ==================
 Host_SendPrespawn
@@ -1511,23 +1463,10 @@ static void Host_SendPrespawn (void)
 	}
 }
 
-/*
-==================
-Host_NextSeat
+#include "vr/iw/host_nextseat.c" // QVR: splitscreen: the seat loop's next seat (moved out as it was)
 
-QVR: splitscreen (docs/vr-port/SPLITSCREEN.md, phase 6): the seat loop. The host frame runs each playing seat's part of
-the client frame (the prespawn, the look and move gathered, the move sent, the server's messages read) with that seat
-current, seat 0 first, then seat 0 current again; with one seat, seat 0's alone, as before. The next playing seat after
-s (-1: none).
-==================
-*/
-static int Host_NextSeat (int s)
-{
-	for (s++; s < CL_SeatCount (); s++)
-		if (CL_SeatPlays (s))
-			return s;
-	return -1;
-}
+#include "vr/iw/host_fixedclock.c" // QVR: fixed frames: the clocks from the same values every run (moved out as it was)
+// QVR END
 
 /*
 ==================
@@ -1536,29 +1475,6 @@ Host_Frame
 Runs all active servers
 ==================
 */
-/*
-==================
-Host_FixedClockStart -- QVR (qcleak, ROUND26): fixed frames (vr_fixed_frames 1) just found on, once a process: the
-clocks start from the same values every run. A test's autoexec turns them on in frame 0, whose time came from the wall
-clock; that time left realtime (the mock poses' times: .vr_posetime and the hands' speeds from it), the tick accumulator
-(frame 0's server tick, when its map loaded in frame 0 and the frame took more than a tick: a low-impact run's) and the
-frame's time apart from run to run. realtime goes on from its next whole second, the accumulator from nothing; with
-framedt (frame 0's case: the commands ran) the rest of this frame is a fixed frame of that length (a tick's worth).
-==================
-*/
-static void Host_FixedClockStart (double *accum, double framedt)
-{
-	realtime = oldrealtime = q_max (1.0, ceil (realtime)) + framedt;
-	*accum = 0.0;
-	if (framedt > 0.0)
-	{
-		host_frametime = host_rawframetime = framedt;
-		if (host_netinterval)
-			*accum = framedt;
-	}
-	vr_gametime = realtime; // (its slow motion's lag none yet: VR_AdvanceTime)
-}
-
 void _Host_Frame (double time)
 {
 	static double	accumtime = 0;
@@ -1572,11 +1488,14 @@ void _Host_Frame (double time)
 	VR_TRACY_DETAIL (1, "frame: profile begin", VR_ProfileFrame ()); // QVR: ends the last frame's profile, begins this one's
 
 	if (setjmp (host_abortserver) )
+	// QVR BEGIN: (an error may have left a seat's client frame: seat 0 current again)
 	{
 		VR_TracyAbort();
 		CL_SeatSet (0); // QVR: (an error may have left a seat's client frame: seat 0 current again)
 		cbuf_executing = 0; // QVR: a Host_Error out of a command left Cbuf_Execute's depth up (cmd.c)
+	// QVR END
 		return;			// something bad happened, or the server disconnected
+	// QVR BEGIN: a client of the harness's lockstep server its moves ahead (vr_mp_lockstep_ahead, B14b):...
 	}
 
 	// QVR: a client of the harness's lockstep server its moves ahead (vr_mp_lockstep_ahead, B14b): the frame reads the
@@ -1595,19 +1514,21 @@ void _Host_Frame (double time)
 	time = VR_HostFrameTime (time); // QVR: a motion take playing back: its recorded frame times
 	if (VR_FixedClockStarts () > 0.0) // QVR: (fixed frames on before this frame: its time is already the fixed one)
 		Host_FixedClockStart (&accumtime, 0.0);
+	// QVR END
 
-	// QVR: while the queued shaders compile (gl_shaders.c, QUEST_OPTIMISATIONS.md 6zi) the frames show the loading panel alone and
+	// QVR BEGIN: while the queued shaders compile (gl_shaders.c, QUEST_OPTIMISATIONS.md 6zi) the frames show the loading panel alone and
 	// no time passes (nor a random number drawn): what follows is the same however long the compile took
 	shaderwait = GL_ShadersPending ();
 	if (!shaderwait)
 	{
+	// QVR END
 // keep the random time dependent
 	rand ();
 
 // decide the simulation time
 	accumtime += host_netinterval?CLAMP(0.0, time, 0.2):0.0;	//for renderer/server isolation
 	Host_AdvanceTime (time);
-	}
+	} // QVR: (the shader wait's skip above)
 
 // run async procs
 	VR_TRACY_DETAIL (1, "frame: async drain", AsyncQueue_Drain (&async_queue)); // QVR: (profiling builds: a zone)
@@ -1622,6 +1543,7 @@ void _Host_Frame (double time)
 
 // allow mice or other external controllers to add commands
 	IN_Commands ();
+	// QVR BEGIN: Reflex: the input sample
 	VR_ReflexMark (6); // QVR: Reflex: the input sample
 	VR_ProfileEnd (); // QVR
 	VR_BeginFrame (); // QVR
@@ -1634,6 +1556,7 @@ void _Host_Frame (double time)
 		Host_AdvanceTime (time);
 	}
 	if (host_framecount == 0) VR_TimeMark ("first frame: input, VR backend start"); // QVR
+	// QVR END
 
 //check the stdin for commands (dedicated servers)
 	Host_GetConsoleCommands ();
@@ -1644,6 +1567,7 @@ void _Host_Frame (double time)
 	VR_ProfileBegin ("commands"); // QVR: profile
 	if (host_framecount == 0) VR_StepBegin ("first frame: configs, autoexec"); // QVR: the start-up trace
 	Cbuf_Execute ();
+	// QVR BEGIN: the startup timings and fixed frames' first frame
 	VR_ProfileEnd (); // QVR
 	if (host_framecount == 0) VR_TimeMark ("first frame: configs, autoexec"); // QVR
 	{
@@ -1651,26 +1575,32 @@ void _Host_Frame (double time)
 		if (fixeddt > 0.0)
 			Host_FixedClockStart (&accumtime, fixeddt);
 	}
+	// QVR END
 
 	NET_Poll();
 
 	CL_SeatFrame (); // QVR: splitscreen: seats joining the local game connect, seats out of it let go (vr/vr_seatplay.cpp)
 	for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop (Host_NextSeat)
 	{
+		// QVR BEGIN: splitscreen: each seat its prespawn and move gathered (the seat loop)
 		CL_SeatSet (seat);
 		Host_SendPrespawn ();
 		CL_AccumulateCmd ();
 		pendingcmds[seat] = cl.pendingcmd;
+		// QVR END
 	}
-	CL_SeatSet (0);
+	CL_SeatSet (0); // QVR: splitscreen: seat 0 current again
 
 	//Run the server+networking (client->server->client), at a different rate from everyt
+	// QVR BEGIN: a motion take playing back runs its recorded server frames
 	double vrframetime; // QVR: a motion take playing back runs its recorded server frames
 	int vrserver = VR_ServerFrameOverride (&vrframetime);
 	int ticks = 0, tick; // QVR: the server's ticks this frame (host_fixedtick: as many as the time built up holds)
 	double ticklen = 0.0;
 	if (vrserver >= 0) // QVR: a motion take's recorded server frames (VR_ServerFrameOverride)
+	// QVR END
 	{
+		// QVR BEGIN: the VR frame's server ticks (slow motion, fixed frames)
 		ticks = vrserver;
 		ticklen = vrframetime;
 		if (ticks)
@@ -1696,13 +1626,15 @@ void _Host_Frame (double time)
 		if (vrserver >= 0)
 			host_frametime = ticklen;
 		else if (host_netinterval)
+		// QVR END
 		{
-			host_frametime = ticklen;
+			host_frametime = ticklen; // QVR: the frame tick length (the VR ticks above)
 			if (host_timescale.value > 0)
 				host_frametime *= host_timescale.value;
 			else if (host_framerate.value)
 				host_frametime = host_framerate.value;
 		}
+		// QVR BEGIN: slow motion: the server's frames (as many, each shorter)
 		if ((vrserver >= 0 || host_netinterval) && VR_TimeScale () != 1.0)
 			host_frametime *= VR_TimeScale (); // QVR: slow motion: the server's frames (as many, each shorter)
 		VR_ProfileBegin ("client send"); // QVR: profile
@@ -1715,6 +1647,7 @@ void _Host_Frame (double time)
 		}
 		CL_SeatSet (0);
 		VR_ProfileEnd (); // QVR
+		// QVR END
 		if (sv.active)
 		{
 			PR_SwitchQCVM(&sv.qcvm);
@@ -1731,6 +1664,7 @@ void _Host_Frame (double time)
 	}
 
 // fetch results from server
+	// QVR BEGIN: profile
 	VR_ProfileBegin ("client read"); // QVR: profile
 	for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop
 	{
@@ -1740,16 +1674,19 @@ void _Host_Frame (double time)
 	}
 	CL_SeatSet (0);
 	VR_ProfileEnd (); // QVR
+	// QVR END
 
 // update video
 	if (host_speeds.value)
 		time2 = Sys_DoubleTime ();
 
+	// QVR BEGIN: the frame's sounds started: their mix on the thread pool while the screen updates...
 	S_MixKick (false); // QVR: the frame's sounds started: their mix on the thread pool while the screen updates (R_RenderScene's
 	              // S_ExtraUpdate was it); S_Update joins it, as does any sound call before (snd_mixstats lists them)
 	VR_ProfileBegin ("screen"); // QVR: profile
 	VR_ReflexMark (1); // QVR: Reflex: the simulation's end
 	VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's: VR_ReflexPresent)
+	// QVR END
 	SCR_UpdateScreen ();
 	VR_Rig2Restore (); // QVR: live grunts drawn on the authored rig given their own models back once drawn (vr/vr_rig2.cpp)
 	VR_ProfileEnd (); // QVR
@@ -1811,12 +1748,14 @@ void _Host_Frame (double time)
 		}
 	}
 
+	// QVR BEGIN: the motion recorder's row
 	VR_TRACY_DETAIL (1, "frame: end", VR_HostFrameEnd ()); // QVR: the motion recorder's row
 	// QVR: start-up and load timing. A dedicated server has no signon of its own: its load ends at its first frame with
 	// the map running (MP_PLAN B26: was never, its load window open for the whole game: the file cache and the heap's
 	// load hold kept, the start-up trace's "still in map load" every 2 s)
 	VR_TimeFrameEnd (cls.signon == SIGNONS || (cls.state == ca_dedicated && sv.active),
 		cls.state != ca_connected && !sv.active);
+	// QVR END
 	host_framecount++;
 	VR_TRACY_DETAIL (1, "frame: profile end", VR_ProfileFrameEnd ()); // QVR
 }
@@ -1876,12 +1815,14 @@ void Host_Init (void)
 	Memory_InitCvars (); // QVR: vr_zone_threadcheck
 	COM_Init ();
 	COM_InitFilesystem ();
+	// QVR BEGIN: crash reports in <game folder>/crash (quakevr/crash; vr_crash.cpp)
 	VR_SetCrashDir (com_gamedir); // QVR: crash reports in <game folder>/crash (quakevr/crash; vr_crash.cpp)
 	VR_StartupLogOpen (); // QVR: the start-up trace's file, quakevr/startup.log (vr_startlog.cpp)
 	VR_LogsBegin (); // QVR: every run's logs in <game folder>/logs/<date>_<time>; -bugreport makes the report and exits (vr/vr_runlogs.cpp)
 	VR_DiagnosticsBegin (); // QVR: -diagnostics: everything in <game folder>/diagnostics/<date>_<time> (vr/vr_diagnostics.cpp)
 	VR_TimeMark ("filesystem (paks, game dirs)"); // QVR
 	VR_StepBegin ("cvars, commands, gfx.wad"); // QVR
+	// QVR END
 	Host_InitLocal ();
 	W_LoadWadFile (); //johnfitz -- filename is now hard-coded for honesty
 	VR_TimeMark ("cvars, commands, gfx.wad"); // QVR
@@ -1895,6 +1836,7 @@ void Host_Init (void)
 	Mod_Init ();
 	NET_Init ();
 	SV_Init ();
+	// QVR BEGIN: the VR module's init and the startup timings
 	VR_TimeMark ("console, progs, models, net, server init"); // QVR
 	VR_StepBegin ("VR init (cvars, commands)"); // QVR
 	VR_Init (); // QVR
@@ -1903,6 +1845,7 @@ void Host_Init (void)
 	VR_TimeMark ("VR init (cvars, commands)"); // QVR
 
 	Con_Printf ("Quake VR %s\n", VR_BuildInfo ()); // QVR: "1.1.0-dev build 4321 (abc1234) 2026-10-17 14:05"
+	// QVR END
 	Con_Printf ("Exe: " __TIME__ " " __DATE__ " (%s %d-bit)\n", SDL_GetPlatform (), (int)sizeof(void*)*8);
 
 	if (cls.state != ca_dedicated)
@@ -1927,11 +1870,13 @@ void Host_Init (void)
 		VR_TimeMark ("texture manager"); // QVR
 		VR_StepBegin ("draw init (conchars, pics)"); // QVR
 		Draw_Init ();
+		// QVR BEGIN: the startup timings and the menus' images
 		VR_TimeMark ("draw init (conchars, pics)"); // QVR
 		VR_StepBegin ("menu images (banner)"); // QVR
 		VR_MenuBrandPreload (); // QVR: the menus' images (a 40 ms first menu frame otherwise)
 		VR_TimeMark ("menu images (banner)"); // QVR
 		VR_StepBegin ("screen, renderer init"); // QVR
+		// QVR END
 		SCR_Init ();
 		R_Init ();
 		VR_TimeMark ("screen, renderer init"); // QVR
@@ -1978,6 +1923,7 @@ void Host_Init (void)
 	// johnfitz -- in case the vid mode was locked during vid_init, we can unlock it now.
 		// note: two leading newlines because the command buffer swallows one of them.
 		Cbuf_AddText ("\n\nvid_unlock\n");
+		// QVR BEGIN: Android's first run (no config yet): the Standalone graphics preset, its Quest 3 level...
 		if (VR_AndroidFirstRun ()) // QVR: Android's first run (no config yet): the Standalone graphics preset, its Quest 3 level (vr_android.cpp)
 			cmd_before_stuffcmds = "vr_standalone_preset 0\n";
 		else if (VR_Android ()) // QVR: later runs: the saved settings checked against the Quest's (vr/vr_gfxpresets.cpp)
@@ -1985,16 +1931,19 @@ void Host_Init (void)
 		VR_AndroidDataCheck (); // QVR: the game data's version stamp (Setup's) against the app's (vr_android.cpp)
 		// QVR: both after the configs, before the command line's +map/+exec (cmd.c Cmd_StuffCmds_f; they ran after
 		// them all, a +exec'd file's waits too: the guard's rows missed a scripted session, QUEST_OPTIMISATIONS.md 6zk)
+		// QVR END
 	}
 
 	if (cls.state == ca_dedicated)
 	{
+		// QVR BEGIN: a dedicated server's defaults -- no player can pause the game for everyone (pausable 0) --
 		// QVR (MP_PLAN B17): a dedicated server's defaults -- no player can pause the game for everyone (pausable 0) --
 		// then its own settings: server.cfg in the game's folder if there is one (after autoexec.cfg, before the
 		// command line's +commands, which have the last word; docs/vr-port/MULTIPLAYER.md has an example)
 		Cvar_SetQuick (&pausable, "0");
+		// QVR END
 		Cbuf_AddText ("exec autoexec.cfg\n");
-		if (COM_FileExists ("server.cfg", NULL))
+		if (COM_FileExists ("server.cfg", NULL)) // QVR: a server game folder settings (above)
 			Cbuf_AddText ("exec server.cfg\n");
 		Cbuf_AddText ("stuffcmds");
 		Cbuf_Execute ();
@@ -2022,11 +1971,13 @@ void Host_Shutdown(void)
 		return;
 	}
 	isdown = true;
+	// QVR BEGIN: quit timing (vr_startup_times; from the quit command if it began there)
 	VR_TimeQuitBegin (); // QVR: quit timing (vr_startup_times; from the quit command if it began there)
 	VR_GLStartupShutdown (host_parms->errstate != 0); // QVR: a quit or an error ends the GL start-up's log well (vr/vr_glsafe.cpp)
 	VR_LogsEnd (); // QVR: the OpenXR messages' summary (vr/vr_runlogs.cpp)
 	VR_DiagnosticsEnd (0); // QVR: diagnostics mode: the summaries, the logs copied, the folder shown (vr/vr_diagnostics.cpp)
 	VR_TimeQuitMark ("logs ended (GL start-up, OpenXR, diagnostics)"); // QVR
+	// QVR END
 
 // keep Con_Printf from trying to update the screen
 	scr_disabled_for_loading = true;
@@ -2039,10 +1990,12 @@ void Host_Shutdown(void)
 	Host_ShutdownSave ();
 	VR_TimeQuitMark ("save on quit"); // QVR
 	Host_WriteConfiguration ();
+	// QVR BEGIN: the quit's timings (and the Quest's bounded quit)
 	VR_TimeQuitMark ("configuration written"); // QVR
 #ifdef __ANDROID__
 	VR_AndroidQuitBound (); // QVR: the rest bounded: a close stuck in the sound's (after a pause) ends the process (vr_android.cpp)
 #endif
+	// QVR END
 
 // stop downloads before shutting down networking
 	Modlist_ShutDown ();
@@ -2065,12 +2018,14 @@ void Host_Shutdown(void)
 		VR_Shutdown (); // QVR
 		VR_TimeQuitMark ("VR shut down (backend, pool, caches)"); // QVR
 		VID_Shutdown();
+		// QVR BEGIN: the quit's timings
 		VR_TimeQuitMark ("video (GL context, window)"); // QVR
 	}
 	else
 	{
 		VR_Shutdown (); // QVR: a dedicated server's worker threads joined too (the jobs pool, the image prefetch)
 		VR_TimeQuitMark ("VR shut down (backend, pool, caches)"); // QVR
+		// QVR END
 	}
 
 	VR_TimeQuitEnd (host_parms->errstate != 0); // QVR: printed while the log is open, kept for the next session

@@ -20,10 +20,12 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_stdinc.h"
 #include "common.h"
 #include "console.h"
 #include "q_sound.h"
+// QVR END
 
 #if defined(USE_CODEC_XMP)
 #include "snd_codec.h"

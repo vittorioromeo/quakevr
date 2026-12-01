@@ -20,6 +20,36 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qvr_paths  # noqa: E402
 
 DROP = re.compile(r'\s/WX(?=\s|$)', re.I)
+CLANG_CL = re.compile(r'^\s*("?)([^"\s]*?clang-cl(?:\.exe)?)\1', re.I)
+
+
+def _newest(parent, need):
+    """The newest versioned subfolder of parent that has the subfolder need, or None."""
+    try:
+        subs = sorted(os.listdir(parent), key=lambda v: [int(x) if x.isdigit() else 0 for x in v.split('.')])
+    except OSError:
+        return None
+    for v in reversed(subs):
+        if os.path.isdir(os.path.join(parent, v, need)):
+            return os.path.join(parent, v)
+    return None
+
+
+def system_includes(compiler):
+    """The MSVC STL and Windows SDK include folders that clang-cl itself finds from Visual Studio. Listed as -imsvc in the
+    database, a clangd that is not Visual Studio's own (MSYS2's) resolves <initializer_list>, <sys/types.h>... without
+    having to locate the install."""
+    vs = os.path.normpath(os.path.join(os.path.dirname(compiler), *['..'] * 5))  # <VS>/VC/Tools/Llvm/x64/bin
+    out = []
+    msvc = _newest(os.path.join(vs, 'VC', 'Tools', 'MSVC'), 'include')
+    if msvc:
+        out += [os.path.join(msvc, 'include'), os.path.join(msvc, 'atlmfc', 'include')]
+    kits = os.environ.get('WindowsSdkDir') or os.path.join(
+        os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)'), 'Windows Kits', '10')
+    sdk = _newest(os.path.join(kits, 'Include'), 'ucrt')
+    if sdk:
+        out += [os.path.join(sdk, d) for d in ('ucrt', 'um', 'shared', 'winrt')]
+    return [d for d in out if os.path.isdir(d)]
 
 
 def entries(preset='compdb', quiet=True):
@@ -32,11 +62,19 @@ def entries(preset='compdb', quiet=True):
     if not os.path.isfile(src):
         sys.exit(f'compile_db: no {src} (CMAKE_EXPORT_COMPILE_COMMANDS)')
     db = json.load(open(src, encoding='utf-8'))
+    inc = {}
     for e in db:
         if 'command' in e:
             e['command'] = DROP.sub('', e['command'])
+            m = CLANG_CL.match(e['command'])
+            if m:
+                if m.group(2) not in inc:
+                    inc[m.group(2)] = ' '.join(f'-imsvc"{d}"' for d in system_includes(m.group(2)))
+                e['command'] = e['command'][:m.end()] + ' ' + inc[m.group(2)] + e['command'][m.end():]
         if 'arguments' in e:
             e['arguments'] = [a for a in e['arguments'] if a.upper() != '/WX']
+            if e['arguments'] and 'clang-cl' in e['arguments'][0].lower():
+                e['arguments'][1:1] = [f'-imsvc{d}' for d in system_includes(e['arguments'][0])]
     return db
 
 

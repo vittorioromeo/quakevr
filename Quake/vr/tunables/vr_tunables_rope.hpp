@@ -34,7 +34,7 @@ inline constexpr Tunable vr_rope_thumb_shift_z{"vr_rope_thumb_shift_z", "0", tun
 inline constexpr Tunable vr_rope_braid{"vr_rope_braid", "1", tunableValue("1")};
 inline constexpr Tunable vr_rope_braid_strands{"vr_rope_braid_strands", "3", tunableValue("3")};
 inline constexpr Tunable vr_rope_braid_lay{"vr_rope_braid_lay", "3.2", tunableValue("3.2")};
-inline constexpr Tunable vr_rope_braid_relief{"vr_rope_braid_relief", "0.8", tunableValue("0.8")};
+inline constexpr Tunable vr_rope_braid_relief{"vr_rope_braid_relief", "1.2", tunableValue("1.2")};
 inline constexpr Tunable vr_rope_braid_parallax{"vr_rope_braid_parallax", "1", tunableValue("1")};
 inline constexpr Tunable vr_rope_braid_colour{"vr_rope_braid_colour", "0.5", tunableValue("0.5")};
 #else

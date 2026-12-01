@@ -2,7 +2,7 @@
 #if !defined(_SND_XMP_H_)
 #define _SND_XMP_H_
 
-#include "snd_codec.h"
+#include "snd_codec.h" // QVR: the includes rounds (the header split)
 
 #if defined(USE_CODEC_XMP)
 

@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_world.c: world model rendering
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdlib.h>
 #include <string.h>
@@ -48,6 +49,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_fs.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 extern cvar_t gl_fullbrights, r_oldskyleaf, r_showtris; //johnfitz
 extern cvar_t gl_zfix; // QuakeSpasm z-fighting fix
@@ -65,10 +67,12 @@ extern size_t gl_bmodel_indirect_buffer_size;
 extern GLuint gl_bmodel_surf_buffer;
 extern GLuint gl_bmodel_marksurf_buffer;
 extern GLuint gl_bmodel_marksurf_buffer_size;
+// QVR BEGIN: the bound path's world textures in arrays (r_brush.c)
 extern GLuint gl_bmodel_vertcmd_buffer; // QVR: the bound path's world textures in arrays (r_brush.c)
 extern int *gl_bmodel_cmdcap, gl_bmodel_numcmds; // QVR
 extern bmodel_draw_indirect_t *gl_bmodel_cmds; // QVR: r_brush.c (qfov3)
 extern int gl_bmodel_cmds_count, gl_bmodel_buildserial;
+// QVR END
 
 typedef struct gpumark_frame_s {
 	vec4_t		frustum[4];
@@ -76,15 +80,18 @@ typedef struct gpumark_frame_s {
 	GLuint		oldskyleaf;
 	GLuint		framecount;
 	GLuint		padding[3];
+	// QVR BEGIN: single-pass stereo: the other eye's origin; the ES profile's lit spheres (C4v)
 	vec3_t		vieworg2;	// QVR: single-pass stereo: the other eye's (a surface either eye faces is kept); else vieworg
 	GLuint		padding2;
 	GLuint		litinfo[4];	// QVR: the ES profile's split by surface (C4v; QVR_LITSPLIT): the spheres, the first lit command, the textures split
 	vec4_t		litspheres[QVR_WORLD_LIT_SPHERES];
+	// QVR END
 } gpumark_frame_t;
 
 #include "vr/iw/r_world_litgrid.c" // QVR: the world's lit-surface split by the lights (the lit grid and leaves, C4v) (moved out as it was)
 byte *SV_FatPVS (vec3_t org, qmodel_t *worldmodel);
 
+// QVR BEGIN: single-pass stereo: both eyes' PVS; the view's PVS kept for the lights (C4u)
 static byte *r_stereovis; // QVR: single-pass stereo: both eyes' PVS (R_MarkSurfaces)
 static size_t r_stereovissize;
 static byte *r_lightsvis; // QVR: the view's PVS kept for R_PushDlights' reach test (VR_WorldLightsCheck, C4u)
@@ -102,17 +109,19 @@ const byte *R_ViewVis (void)
 {
 	return r_lightsvis;
 }
+// QVR END
 
 /*
 ===============
 R_MarkVisSurfaces
 ===============
 */
-static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *frame);
+static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *frame); // QVR: R_MarkVisSurfaces' dispatch split out (R_MarkSurfacesLate: the ES split's late marking)
 
 static void R_MarkVisSurfaces (byte* vis)
 {
 	int			i;
+	// QVR: was buf, ofs, vissize, nummark: R_DispatchMarkSurfaces' now
 	gpumark_frame_t frame;
 
 	memset (&frame, 0, sizeof (frame)); // QVR: (the split's part)
@@ -126,13 +135,16 @@ static void R_MarkVisSurfaces (byte* vis)
 	frame.vieworg[0] = r_refdef.vieworg[0];
 	frame.vieworg[1] = r_refdef.vieworg[1];
 	frame.vieworg[2] = r_refdef.vieworg[2];
+	// QVR BEGIN: single-pass stereo: the other eye's origin
 	VectorCopy (frame.vieworg, frame.vieworg2); // QVR
 	if (VR_StereoSinglePhase () == 1)
 		VR_StereoSingleEyeOrigin (1, frame.vieworg2);
 	frame.padding2 = 0;
+	// QVR END
 	frame.oldskyleaf = r_oldskyleaf.value != 0.f;
 	frame.framecount = r_framecount;
 
+	// QVR BEGIN: the ES profile's split by surface: after R_PushDlights (R_MarkSurfacesLate)
 	r_world_litsplit = -1; // QVR
 	r_world_litskip = false;
 	r_world_litbmodels = false;
@@ -182,6 +194,7 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 #endif
 
 	GL_BeginGroup ("Mark surfaces");
+	// QVR END
 
 	COMPILE_TIME_ASSERT (vis_alignment_must_be_power_of_2, (VIS_ALIGN & (VIS_ALIGN - 1)) == 0);
 	COMPILE_TIME_ASSERT (vis_alignment_must_be_multiple_of_uint, (VIS_ALIGN & 3) == 0);
@@ -189,6 +202,7 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 
 	GL_BeginGroup ("cs: clear indirect draws"); // QVR: (vr_gl_markers)
 	GL_UseProgram (glprogs.clear_indirect);
+	// QVR BEGIN: the ES profile's clear (QVR_LITSPLIT; the PC's with vr_gl_pc_forms 4)
 	if (GL_WorldUnlitForms ()) // QVR: the ES profile's clear (QVR_LITSPLIT; the PC's with vr_gl_pc_forms 4): the whole buffer bound, the world's lit commands cleared too (C4v)
 	{
 		int litcount = r_world_litsplit >= 0 ? gl_bmodel_litcmd_count : 0;
@@ -203,31 +217,37 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, gl_bmodel_indirect_buffer, 0, cl.worldmodel->texofs[TEXTYPE_COUNT] * sizeof(bmodel_draw_indirect_t));
 		GL_DispatchComputeFunc ((cl.worldmodel->texofs[TEXTYPE_COUNT] + 63) / 64, 1, 1);
 	}
+	// QVR END
 	GL_MemoryBarrierFunc (GL_SHADER_STORAGE_BARRIER_BIT);
 	GL_EndGroup (); // QVR
 
 	GL_UseProgram (glprogs.cull_mark);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, gl_bmodel_ibo, 0, gl_bmodel_ibo_size);
 	GL_Upload (GL_SHADER_STORAGE_BUFFER, vis, vissize, &buf, &ofs);
+// QVR BEGIN: profile (the Tracy plot: the leaves this view's PVS holds)
 #ifdef QVR_TRACY
 	for (i = 0; i < (cl.worldmodel->numleafs + 7) >> 3; i++) // QVR: profile (the Tracy plot: the leaves this view's PVS holds)
 		vr_profcounts.worldleaves += __builtin_popcount (vis[i]);
 #endif
+// QVR END
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 3, buf, (GLintptr)ofs, vissize);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 4, gl_bmodel_marksurf_buffer, 0, gl_bmodel_marksurf_buffer_size);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_surf_buffer, 0, cl.worldmodel->numsurfaces * sizeof(bmodel_gpu_surf_t));
+	// QVR: was &frame, sizeof(frame): a pointer here (R_DispatchMarkSurfaces)
 	GL_Upload (GL_UNIFORM_BUFFER, frame, sizeof(*frame), &buf, &ofs);
 	GL_BindBufferRange (GL_UNIFORM_BUFFER, 1, buf, (GLintptr)ofs, sizeof(*frame));
 
 	GL_BeginGroup ("cs: cull and mark world surfaces"); // QVR: (vr_gl_markers)
 	GL_DispatchComputeFunc ((nummark + 63) / 64, 1, 1);
 	GL_MemoryBarrierFunc (GL_COMMAND_BARRIER_BIT | GL_SHADER_STORAGE_BARRIER_BIT | GL_ELEMENT_ARRAY_BARRIER_BIT);
+	// QVR BEGIN: vr_gl_probe (Debug > Startup)
 	GL_EndGroup (); // QVR
 
 	VR_GLProbeBuffer ("world indirect commands", gl_bmodel_indirect_buffer, 0, // QVR: vr_gl_probe (Debug > Startup)
 		q_min ((size_t)cl.worldmodel->texofs[TEXTYPE_COUNT], (size_t)64) * sizeof(bmodel_draw_indirect_t));
 	VR_GLProbeBuffer ("world indices", gl_bmodel_ibo, 0, q_min (gl_bmodel_ibo_size, (size_t)262144));
 	VR_GLProbeBuffer ("world vertices", gl_bmodel_vbo, 0, q_min (gl_bmodel_vbo_size, (size_t)4096));
+	// QVR END
 
 	GL_EndGroup ();
 }
@@ -245,21 +265,26 @@ static byte *R_ChooseVis (mleaf_t *viewleaf, const vec3_t origin) // QVR: (split
 	// check this leaf for water portals
 	// TODO: loop through all water surfs and use distance to leaf cullbox
 	nearwaterportal = false;
+	// QVR: was r_viewleaf: the leaf given (R_ChooseVis: either eye's)
 	for (i=0; i < viewleaf->nummarksurfaces; i++)
 		if (cl.worldmodel->surfaces[viewleaf->firstmarksurface[i]].flags & SURF_DRAWTURB)
 			nearwaterportal = true;
 
 	// choose vis data
+	// QVR: was r_viewleaf, vis = ...: the leaf given, the PVS returned (R_ChooseVis)
 	if (r_novis.value || viewleaf->contents == CONTENTS_SOLID || viewleaf->contents == CONTENTS_SKY)
 		return Mod_NoVisPVS (cl.worldmodel);
 	else if (nearwaterportal)
+	// QVR BEGIN: through a teleporter, round the destination, not the camera behind it
 	{
 		vec3_t pvsorigin;
 		VectorCopy (origin, pvsorigin);
 		VR_PortalPVSOrigin (pvsorigin); // QVR: through a teleporter, round the destination, not the camera behind it
 		return SV_FatPVS (pvsorigin, cl.worldmodel);
 	}
+	// QVR END
 	else
+		// QVR BEGIN: single-pass stereo: what either eye's leaf sees
 		return Mod_LeafPVS (viewleaf, cl.worldmodel);
 }
 
@@ -291,13 +316,14 @@ void R_MarkSurfaces (void)
 			vis = r_stereovis;
 		}
 	}
+		// QVR END
 
 	r_visframecount++;
 
 	VR_WaterMarkVis (vis); // QVR: the geometric waves' faces seen (vr/vr_water.cpp)
 	R_MarkVisSurfaces (vis);
 	R_AddStaticModels (vis);
-	// QVR: kept (the vis buffers are reused): a light lights no pixel of this view unless it reaches a leaf in it. Its
+	// QVR BEGIN: kept (the vis buffers are reused): a light lights no pixel of this view unless it reaches a leaf in it. Its
 	// readers are the ES profile's (VR_WorldLightsCheck: the unlit world; R_MarkSurfacesLate: the split by surface):
 	// not copied every view on the PC.
 	if (glprogs.world_unlit[0][0] || gl_bmodel_litcmd_first >= 0)
@@ -313,6 +339,7 @@ void R_MarkSurfaces (void)
 		}
 		memcpy (r_lightsvis, vis, size);
 	}
+	// QVR END
 }
 
 /*
@@ -329,6 +356,7 @@ float GL_WaterAlphaForEntityTextureType (entity_t *ent, textype_t type)
 		entalpha = GL_WaterAlphaForTextureType(type);
 	else
 		entalpha = ENTALPHA_DECODE(ent->alpha);
+	// QVR: a teleporter's surface fades (VR_TeleportOpacity)
 	if (type == TEXTYPE_TELE)
 		entalpha *= VR_TeleportOpacity ();
 	return entalpha;
@@ -338,11 +366,13 @@ typedef struct bmodel_gpu_instance_s {
 	float		world[12];	// world matrix (transposed mat4x3)
 	float		alpha;
 	float		padding[3];
+	// QVR BEGIN: an instance's wounds, retro set, portal clip and last frame's matrix (temporal AA)
 	float		wound[4];	// QVR: a held prop's blood (vr/vr_wounds.cpp: its box mask)
 	float		woundbox[4];	// QVR: its box's centre, 1 / its largest side
 	float		retro[4];	// QVR: retro textures (vr/vr_retro.h): its set (VR_RetroInstance)
 	float		portalclip[4];
 	float		prevworld[12];	// QVR: its matrix one frame ago (temporal AA's motion vectors: vr/vr_temporal.cpp)
+	// QVR END
 } bmodel_gpu_instance_t;
 
 typedef struct bmodel_bindless_gpu_call_s {
@@ -350,6 +380,7 @@ typedef struct bmodel_bindless_gpu_call_s {
 	GLfloat		alpha;
 	GLuint64	texture;
 	GLuint64	fullbright;
+	// QVR BEGIN: the call's VR maps and numbers (normal, specular, clamp, detail, retro)
 	GLuint64	normalmap;	// QVR: vr_normalmaps
 	GLuint64	specmap;	// QVR: an external pack's specular map (vr/vr_extmaps.cpp; CF_SPECMAP)
 	GLuint64	padding;	// QVR: (uvclamp on 16 bytes, as std430 places it)
@@ -357,17 +388,20 @@ typedef struct bmodel_bindless_gpu_call_s {
 	GLfloat		detail[4];	// QVR: its detail texture (vr/vr_detail.cpp)
 	GLfloat		extmat[4];	// QVR: x/w generated normal/height multipliers; y/z external sheen/hardness
 	GLfloat		retro[4];	// QVR: retro textures (VR_RetroCall): the texture's Quake size, its set
+	// QVR END
 } bmodel_bindless_gpu_call_t;
 
 typedef struct bmodel_bound_gpu_call_s {
 	GLuint		flags;
 	GLfloat		alpha;
 	GLint		baseinstance;
+	// QVR BEGIN: its textures' layer in their arrays (vr/vr_worldarrays.cpp); its clamp, detail, retro
 	GLint		layer;		// QVR: its textures' layer in their arrays (vr/vr_worldarrays.cpp)
 	GLfloat		uvclamp[4];	// QVR: texture_t's (parallax mapping)
 	GLfloat		detail[4];	// QVR: its detail texture (vr/vr_detail.cpp)
 	GLfloat		extmat[4];	// QVR: x/w generated normal/height multipliers; y/z external sheen/hardness
 	GLfloat		retro[4];	// QVR: retro textures (VR_RetroCall)
+	// QVR END
 } bmodel_bound_gpu_call_t;
 
 typedef struct bmodel_gpu_call_remap_s {
@@ -375,6 +409,7 @@ typedef struct bmodel_gpu_call_remap_s {
 	GLuint		inst;
 } bmodel_gpu_call_remap_t;
 
+// QVR: a teleporter's split props drawn twice: their instance counts, the instances doubled
 static unsigned char bmodel_portal_counts[MAX_VISEDICTS + 1];
 static bmodel_gpu_instance_t		bmodel_instances[2 * MAX_VISEDICTS + 1]; // +1 for worldspawn
 static union {
@@ -383,20 +418,24 @@ static union {
 	} bindless;
 	struct {
 		bmodel_bound_gpu_call_t		params[MAX_BMODEL_DRAWS];
+		// QVR BEGIN: and the normal and specular maps; the call's set, command and instances
 		gltexture_t					*textures[MAX_BMODEL_DRAWS][4];	// QVR: and the normal and specular maps
 		int							set[MAX_BMODEL_DRAWS];	// QVR: its textures' set in arrays (vr/vr_worldarrays.cpp; -1 none)
 		int							cmd[MAX_BMODEL_DRAWS];	// QVR: its command (gl_bmodel_indirect_buffer's)
 		int							numinst[MAX_BMODEL_DRAWS];	// QVR: its instances
+		// QVR END
 	} bound;
 } bmodel_calls;
 static bmodel_gpu_call_remap_t		bmodel_call_remap[MAX_BMODEL_DRAWS];
-// QVR: qfov3, a flush's draws without the gather (vr_gl_one_pass, R_BModelCallsOnePass): each call's indirect command,
+// QVR BEGIN: qfov3, a flush's draws without the gather (vr_gl_one_pass, R_BModelCallsOnePass): each call's indirect command,
 // in the cull's buffer (one instance) or in the commands made here for its instances (bmodel_onepass_cmds, uploaded)
 static bmodel_draw_indirect_t		bmodel_onepass_cmds[MAX_BMODEL_DRAWS];
 static GLuint						bmodel_call_cmdbuf[MAX_BMODEL_DRAWS];
 static size_t						bmodel_call_cmdofs[MAX_BMODEL_DRAWS];
+// QVR END
 static int							num_bmodel_calls;
 static GLuint						bmodel_batch_program;
+// QVR BEGIN: the depth write's split; C4v's split by surface; the arrays' merged groups
 static int							bmodel_relief_filter; // QVR: R_AddBModelCall keeps 0 every call, 1 only those with parallax relief, 2 only those without (R_DrawSolidSplit)
 // QVR: C4v, the split by surface (r_world_litsplit): R_AddBModelPassCalls adds 0 the world's commands and its lit ones,
 // 1 the unlit part (the world's commands, the brush entities unless lit), 2 the lit part (the world's lit commands, the
@@ -417,6 +456,7 @@ static int							bmodel_group_key[MAX_BMODEL_DRAWS], bmodel_group_of[MAX_BMODEL_
 static int							bmodel_group_first[MAX_BMODEL_DRAWS], bmodel_group_count[MAX_BMODEL_DRAWS];
 static GLuint						bmodel_group_base[MAX_BMODEL_DRAWS];
 static qboolean						bmodel_call_merged[MAX_BMODEL_DRAWS];
+// QVR END
 
 /*
 =============
@@ -426,11 +466,13 @@ R_InitBModelInstance
 static void R_BModelMatrix (entity_t *ent, float mat[16]) // QVR: (R_PaintBrushWounds too)
 {
 	vec3_t angles;
+	// QVR: was float mat[16]: R_BModelMatrix's parameter (R_InitBModelInstance below)
 
 	angles[0] = -ent->angles[0];
 	angles[1] =  ent->angles[1];
 	angles[2] =  ent->angles[2];
 	R_EntityMatrix (mat, ent->origin, angles, ent == &cl_entities[0] ? ENTSCALE_DEFAULT : ent->scale);
+	// QVR BEGIN: the brush models' matrix shared (wounds, permanent decals); a teleporter's split props
 	if (ent != &cl_entities[0]) // QVR
 		VR_BrushTransform (ent, mat); // QVR
 }
@@ -459,12 +501,14 @@ static void R_InitBModelInstance (bmodel_gpu_instance_t *inst, entity_t *ent)
 	inst->portalclip[0] = inst->portalclip[1] = inst->portalclip[2] = 0.f;
 	inst->portalclip[3] = 1.f;
 	R_BModelMatrix (ent, mat); // QVR: (shared with R_PaintBrushWounds)
+	// QVR END
 
 	MatrixTranspose4x3 (mat, inst->world);
 	VR_TemporalBrushPrev (ent, inst->world, inst->prevworld); // QVR
 
-	inst->alpha =ent->alpha == ENTALPHA_DEFAULT ? -1.f : ENTALPHA_DECODE (ent->alpha);
+	inst->alpha = ent->alpha == ENTALPHA_DEFAULT ? -1.f : ENTALPHA_DECODE (ent->alpha);
 	memset (&inst->padding, 0, sizeof(inst->padding));
+	// QVR BEGIN: the shader's glow, parallax, occlusion, retro and wounds
 	inst->padding[0] = ent == &cl_entities[0] ? 0.f : VR_EntityGlow (ent); // QVR: the shader's glow
 	inst->padding[1] = VR_ParallaxDepth (ent, mat, NULL, 1); // QVR: its parallax depth in units (vr_parallax)
 	inst->padding[2] = ent == &cl_entities[0] ? 0.f : VR_BrushAOSelf (ent); // QVR: its own dynamic occlusion group (vr/vr_ao.cpp)
@@ -477,79 +521,22 @@ static void R_InitBModelInstance (bmodel_gpu_instance_t *inst, entity_t *ent)
 	}
 	else
 		VR_BrushWound (ent, inst->wound, inst->woundbox);
+	// QVR END
 }
 
-/*
-=================
-R_BModelCentre -- QVR
-
-Where the middle of brush model `e`'s box is drawn this frame (vr/vr_wounds.cpp's tests).
-=================
-*/
-void R_BModelCentre (entity_t *e, float out[3])
-{
-	float	mat[16];
-	vec3_t	mid;
-	int		i;
-
-	R_BModelMatrix (e, mat);
-	for (i = 0; i < 3; i++)
-		mid[i] = 0.5f * (e->model->mins[i] + e->model->maxs[i]);
-	for (i = 0; i < 3; i++)
-		out[i] = mat[i] * mid[0] + mat[4 + i] * mid[1] + mat[8 + i] * mid[2] + mat[12 + i];
-}
-
-/*
-=================
-R_PaintBrushWounds -- QVR
-
-A held prop's blood (vr/vr_wounds.cpp): brush model `e`'s box, as it is drawn this frame, drawn into the bound
-framebuffer (its box mask's layer; the viewport: its region), each side of the box into its cell (vr_glsl.h's
-QVR_BOX_WOUND_PAINT_VS), with `numsplats` splats (five vec4 each: the wound paint's fragment shader). The caller sets
-the blending.
-=================
-*/
-qboolean R_PaintBrushWounds (entity_t *e, int numsplats, const float *splats)
-{
-	float	mat[16], world[12], centre[4], half[4];
-	int		i;
-
-	if (!e->model || e->model->type != mod_brush || numsplats <= 0)
-		return false;
-	R_BModelMatrix (e, mat);
-	MatrixTranspose4x3 (mat, world);
-	centre[3] = 0.f;
-	for (i = 0; i < 3; i++)
-	{
-		centre[i] = 0.5f * (e->model->mins[i] + e->model->maxs[i]);
-		half[i] = 0.5f * (e->model->maxs[i] - e->model->mins[i]);
-		centre[3] = q_max (centre[3], 2.f * half[i]);
-	}
-	half[3] = 0.f;
-	if (centre[3] <= 0.f)
-		return false;
-
-	GL_UseProgram (glprogs.woundpaintbox);
-	GL_SetState (GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS (0));
-	GL_Uniform1iFunc (0, numsplats);
-	GL_Uniform4fvFunc (1, numsplats * 5, splats);
-	GL_Uniform4fvFunc (81, 3, world);
-	GL_Uniform4fvFunc (84, 1, centre);
-	GL_Uniform4fvFunc (85, 1, half);
-	glDrawArrays (GL_TRIANGLES, 0, 36);
-	return true;
-}
+#include "vr/iw/r_world_bmodelwounds.c" // QVR: a held brush prop's wounds (R_BModelCentre, R_PaintBrushWounds) (moved out as it was)
 
 /*
 =============
 R_ResetBModelCalls
 =============
 */
-static void R_PrewarmArrayTwins (void);
+static void R_PrewarmArrayTwins (void); // QVR: the arrays' twins prewarmed (below)
 static void R_ResetBModelCalls (GLuint program)
 {
 	bmodel_batch_program = program;
 	num_bmodel_calls = 0;
+	// QVR BEGIN: the world's textures in arrays (made here: no call pending)
 	bmodel_seg_first = -1; // QVR
 	bmodel_arrays_on = false;
 	if (!gl_bindless_able) // QVR: the world's textures in arrays (made here: no call pending)
@@ -559,372 +546,10 @@ static void R_ResetBModelCalls (GLuint program)
 		if (arrays == 2) // just made: their programs' twins compiled now, not in play
 			R_PrewarmArrayTwins ();
 	}
+	// QVR END
 }
 
-/*
-=============
-R_MergeBModelCallsArrays, R_DrawBModelCallsArrays -- QVR
-
-The flush's calls whose textures are in arrays (vr/vr_worldarrays.cpp; any call for a program reading no texture: the
-depth pre-pass), drawn with the program's array twin: each set's calls of one instance as one draw (a group: their
-gathered indices one after another, world_arrays_merge_compute_shader; each vertex's call from its command through
-CmdCall), the rest of its calls (instanced, or a command already taken) alone with their layer. The calls' order
-changes from texture to texture, never within one (the same as the bound path's within a texture). `bound`: the calls
-drawn before on the bound path (the report). The merge is dispatched beside the gather (R_FlushBModelCalls), under
-its barrier: no compute pass of its own between the draws (on a tiler each one may end the render pass).
-=============
-*/
-typedef struct { int numgroups, numitems; GLuint capacity, idxbuf, grpbuf; size_t idxofs, grpofs; } bmodel_merge_t;
-static bmodel_merge_t bmodel_merge; // R_MergeBModelCallsArrays' groups, for R_DrawBModelCallsArrays
-
-// The merge of `items` (numgroups groups, capacity indices) into idxbuf at idxofs and the groups' draws into grpbuf at grpofs.
-static void R_DispatchBModelMerge (const bmodel_merge_item_t *items, int numitems, int numgroups, GLuint capacity,
-	GLuint idxbuf, size_t idxofs, GLuint grpbuf, size_t grpofs)
-{
-	GLuint	buf;
-	GLbyte	*ofs;
-
-	GL_UseProgram (GL_WorldArraysMergeProgram ());
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_indirect_buffer, 0, gl_bmodel_indirect_buffer_size);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 6, grpbuf, grpofs, sizeof (bmodel_draw_indirect_t) * numgroups);
-	GL_Upload (GL_SHADER_STORAGE_BUFFER, items, sizeof (items[0]) * numitems, &buf, &ofs);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 7, buf, (GLintptr)ofs, sizeof (items[0]) * numitems);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 8, gl_bmodel_ibo, 0, gl_bmodel_ibo_size);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 9, idxbuf, idxofs, sizeof (GLuint) * q_max (capacity, 1u));
-	GL_Uniform1iFunc (0, (GLint) (idxofs / sizeof (GLuint)));
-	GL_DispatchComputeFunc (numitems, 1, 1);
-}
-
-// QVR: nomerge: grouped, none merged; dispatch: the merge dispatched now (else only planned: qfov3, R_UsePreMergedBModelCalls)
-static qboolean R_MergeBModelCallsArrays (qboolean depthonly, qboolean nomerge, qboolean dispatch)
-{
-	int			i, g, k, numgroups = 0, numitems = 0;
-	GLuint		capacity = 0;
-	GLuint		idxbuf = 0, grpbuf = 0;
-	size_t		idxofs = 0, grpofs = 0;
-	int			*groupfirst = bmodel_group_first, *groupcount = bmodel_group_count;
-	GLuint		*groupbase = bmodel_group_base;
-	qboolean	*merged = bmodel_call_merged;
-
-	if (bmodel_cmd_count != gl_bmodel_numcmds) // the map's commands
-	{
-		VR_HeapFree (bmodel_cmd_call);
-		VR_HeapFree (bmodel_cmd_stamp);
-		bmodel_cmd_count = gl_bmodel_numcmds;
-		bmodel_cmd_call = (GLuint *) VR_HeapCalloc (q_max (bmodel_cmd_count, 1), sizeof (bmodel_cmd_call[0]));
-		bmodel_cmd_stamp = (unsigned *) VR_HeapCalloc (q_max (bmodel_cmd_count, 1), sizeof (bmodel_cmd_stamp[0]));
-		if (!bmodel_cmd_call || !bmodel_cmd_stamp)
-			Sys_Error ("R_DrawBModelCallsArrays: out of memory (%d commands)", bmodel_cmd_count);
-	}
-	if (++bmodel_flush_stamp == 0)
-	{
-		memset (bmodel_cmd_stamp, 0, sizeof (bmodel_cmd_stamp[0]) * q_max (bmodel_cmd_count, 1));
-		bmodel_flush_stamp = 1;
-	}
-
-	// the groups (a set each, one for a program reading no texture), in the order their first calls came; each call's
-	// place: merged (one instance, its command's first call here, a map's command) or alone
-	for (i = 0; i < num_bmodel_calls; i++)
-	{
-		int key = depthonly ? 0 : bmodel_calls.bound.set[i], cmd = bmodel_calls.bound.cmd[i];
-		int vcmd = gl_bmodel_litcmd_first >= 0 && cmd >= gl_bmodel_litcmd_first ? cmd - gl_bmodel_litcmd_first : cmd; // QVR: a lit command's vertices are its texture's (C4v)
-		bmodel_group_of[i] = -1;
-		merged[i] = false;
-		if (!depthonly && key < 0)
-			continue;
-		if (bmodel_seg_first >= 0 && i >= bmodel_seg_first) // QVR: the second program's calls in groups of their own (C4v)
-			key |= 0x40000000;
-		for (g = 0; g < numgroups; g++)
-			if (bmodel_group_key[g] == key)
-				break;
-		if (g == numgroups)
-		{
-			bmodel_group_key[numgroups] = key;
-			groupcount[numgroups] = 0;
-			groupbase[numgroups] = 0;
-			numgroups++;
-		}
-		bmodel_group_of[i] = g;
-		if (!nomerge && bmodel_calls.bound.numinst[i] == 1 && cmd >= 0 && cmd < bmodel_cmd_count && gl_bmodel_cmdcap[cmd] > 0 &&
-			bmodel_cmd_stamp[cmd] != bmodel_flush_stamp)
-		{
-			bmodel_cmd_stamp[cmd] = bmodel_flush_stamp;
-			bmodel_cmd_call[cmd] = (GLuint) i;
-			if (vcmd != cmd && bmodel_cmd_stamp[vcmd] != bmodel_flush_stamp) // QVR: CmdCall reads the texture's command: its call the same as this one (C4v)
-				bmodel_cmd_call[vcmd] = (GLuint) i;
-			merged[i] = true;
-			groupcount[g]++;
-			groupbase[g] += (GLuint) gl_bmodel_cmdcap[cmd]; // (its capacity, for now)
-		}
-	}
-	for (g = 0, k = 0; g < numgroups; g++) // each group's first item and indices' start
-	{
-		GLuint cap = groupbase[g];
-		groupfirst[g] = k;
-		groupbase[g] = capacity;
-		capacity += cap;
-		k += groupcount[g];
-		groupcount[g] = 0;
-	}
-	for (i = 0; i < num_bmodel_calls; i++)
-	{
-		bmodel_merge_item_t *item;
-		if (!merged[i])
-			continue;
-		g = bmodel_group_of[i];
-		item = &bmodel_merge_items[groupfirst[g] + groupcount[g]++];
-		item->cmd = (GLuint) bmodel_calls.bound.cmd[i];
-		item->groupfirst = (GLuint) groupfirst[g];
-		item->base = groupbase[g];
-		item->group = (GLuint) g;
-		numitems++;
-	}
-	for (g = 0; g < numgroups; g++) // its last item writes its draw
-		if (groupcount[g] > 0)
-			bmodel_merge_items[groupfirst[g] + groupcount[g] - 1].group |= 0x80000000u;
-
-	if (numitems > 0 && dispatch)
-	{
-		GL_ReserveDeviceMemory (GL_ELEMENT_ARRAY_BUFFER, sizeof (GLuint) * q_max (capacity, 1u), &idxbuf, &idxofs);
-		GL_ReserveDeviceMemory (GL_DRAW_INDIRECT_BUFFER, sizeof (bmodel_draw_indirect_t) * numgroups, &grpbuf, &grpofs);
-		R_DispatchBModelMerge (bmodel_merge_items, numitems, numgroups, capacity, idxbuf, idxofs, grpbuf, grpofs); // (the barrier: the gather's, R_FlushBModelCalls)
-	}
-	bmodel_merge.numgroups = numgroups;
-	bmodel_merge.numitems = numitems;
-	bmodel_merge.capacity = capacity;
-	bmodel_merge.idxbuf = idxbuf;
-	bmodel_merge.idxofs = idxofs;
-	bmodel_merge.grpbuf = grpbuf;
-	bmodel_merge.grpofs = grpofs;
-	return numitems > 0;
-}
-
-/*
-=============
-R_PreMergeBModelCalls -- QVR
-
-qfov3: the arrays' merges without a compute between an eye's draws (vr_gl_one_pass). Each flush's plan (its merge items)
-is kept per scene of the frame (the eyes, in their order) and flush; at the next frame's same scene, before its clear
-(R_RenderScene), every kept plan is dispatched into buffers of its own with this frame's cull. A flush whose plan is the
-one dispatched for it draws its groups from them; any other (a new plan: a texture's set, a split changed) draws its calls
-alone this frame, its plan dispatched from the next. The world's plans are the same frame after frame.
-=============
-*/
-#define QVR_PREMERGE_SCENES		4
-#define QVR_PREMERGE_FLUSHES	24
-typedef struct
-{
-	bmodel_merge_item_t	*items;		// the plan (heap), itemcap of room
-	int					itemcap, numitems, numgroups;
-	GLuint				capacity;
-	int					serial;		// gl_bmodel_buildserial at the plan (another map: never dispatched)
-	GLuint				idxbuf, grpbuf;	// its own buffers, idxsize and grpsize bytes
-	size_t				idxsize, grpsize;
-	qboolean			ready;		// dispatched for this frame's scene
-} bmodel_premerge_t;
-static bmodel_premerge_t	bmodel_premerge[QVR_PREMERGE_SCENES][QVR_PREMERGE_FLUSHES];
-static int					bmodel_premerge_scene = -1;	// this scene's (-1: none, past the last)
-static int					bmodel_premerge_flush;		// this scene's next flush
-static int					bmodel_premerge_frame = -1;	// host_framecount of the scenes counted
-static int					bmodel_premerge_count;		// the scenes in this frame so far
-
-static void R_PremergeBuffer (GLuint *buf, size_t *size, size_t need, GLenum target, const char *name)
-{
-	if (*buf && *size >= need)
-		return;
-	if (*buf)
-		GL_DeleteBuffer (*buf);
-	*size = need + need / 2;
-	*buf = GL_CreateBuffer (target, GL_DYNAMIC_DRAW, name, *size, NULL);
-}
-
-void R_PreMergeBModelCalls (void)
-{
-	int k, dispatched = 0;
-
-	if (bmodel_premerge_frame != host_framecount)
-	{
-		bmodel_premerge_frame = host_framecount;
-		bmodel_premerge_count = 0;
-	}
-	bmodel_premerge_scene = bmodel_premerge_count < QVR_PREMERGE_SCENES ? bmodel_premerge_count : -1;
-	bmodel_premerge_count++;
-	bmodel_premerge_flush = 0;
-	if (bmodel_premerge_scene < 0)
-		return;
-	for (k = 0; k < QVR_PREMERGE_FLUSHES; k++)
-	{
-		bmodel_premerge_t *p = &bmodel_premerge[bmodel_premerge_scene][k];
-		if (p->ready) // dispatched for this scene last frame and not drawn from (its flush gone: single-pass stereo's eyes
-			p->numitems = 0; // draw no world): not dispatched again until a flush plans it anew (questopt6f)
-		p->ready = false;
-		if (p->numitems <= 0 || p->serial != gl_bmodel_buildserial || gl_bindless_able || !VR_GLOnePass () ||
-			!gl_bmodel_indirect_buffer || !GL_WorldArraysMergeProgram ())
-			continue;
-		if (!dispatched)
-			GL_BeginGroup ("cs: arrays merges (before the clear)");
-		R_PremergeBuffer (&p->idxbuf, &p->idxsize, sizeof (GLuint) * q_max (p->capacity, 1u), GL_ELEMENT_ARRAY_BUFFER, "arrays merge indices");
-		R_PremergeBuffer (&p->grpbuf, &p->grpsize, sizeof (bmodel_draw_indirect_t) * p->numgroups, GL_DRAW_INDIRECT_BUFFER, "arrays merge draws");
-		R_DispatchBModelMerge (p->items, p->numitems, p->numgroups, p->capacity, p->idxbuf, 0, p->grpbuf, 0);
-		p->ready = true;
-		dispatched++;
-	}
-	if (dispatched)
-	{
-		GL_MemoryBarrierFunc (GL_COMMAND_BARRIER_BIT | GL_ELEMENT_ARRAY_BARRIER_BIT);
-		GL_EndGroup ();
-	}
-}
-
-// The flush's plan (R_MergeBModelCallsArrays, not dispatched) drawn from its scene's dispatch when it is the same plan,
-// else alone; kept for the next frame's dispatch either way.
-static void R_UsePreMergedBModelCalls (void)
-{
-	int i, g;
-	bmodel_premerge_t *p = NULL;
-	qboolean same = false;
-
-	if (bmodel_premerge_scene >= 0 && bmodel_premerge_flush < QVR_PREMERGE_FLUSHES)
-		p = &bmodel_premerge[bmodel_premerge_scene][bmodel_premerge_flush++];
-	if (p)
-	{
-		same = p->ready && p->serial == gl_bmodel_buildserial && p->numitems == bmodel_merge.numitems &&
-			p->numgroups == bmodel_merge.numgroups && p->capacity == bmodel_merge.capacity &&
-			!memcmp (p->items, bmodel_merge_items, sizeof (bmodel_merge_items[0]) * bmodel_merge.numitems);
-		p->ready = false; // (used once)
-		if (!same)
-		{
-			if (p->itemcap < bmodel_merge.numitems)
-			{
-				VR_HeapFree (p->items);
-				p->itemcap = bmodel_merge.numitems + 64;
-				p->items = (bmodel_merge_item_t *) VR_HeapCalloc (p->itemcap, sizeof (p->items[0]));
-				if (!p->items)
-					p->itemcap = 0;
-			}
-			p->numitems = p->items ? bmodel_merge.numitems : 0;
-			if (p->numitems)
-				memcpy (p->items, bmodel_merge_items, sizeof (bmodel_merge_items[0]) * p->numitems);
-			p->numgroups = bmodel_merge.numgroups;
-			p->capacity = bmodel_merge.capacity;
-			p->serial = gl_bmodel_buildserial;
-		}
-	}
-	if (same)
-	{
-		bmodel_merge.idxbuf = p->idxbuf;
-		bmodel_merge.idxofs = 0;
-		bmodel_merge.grpbuf = p->grpbuf;
-		bmodel_merge.grpofs = 0;
-		return;
-	}
-	for (i = 0; i < num_bmodel_calls; i++) // not this frame: every call alone
-		bmodel_call_merged[i] = false;
-	for (g = 0; g < bmodel_merge.numgroups; g++)
-		bmodel_group_count[g] = 0;
-	bmodel_merge.numitems = 0;
-}
-
-static void R_DrawBModelCallsArrays (GLuint twin, GLuint twin2, qboolean depthonly, GLuint cmdbuf, size_t cmdofs, int bound) // QVR: twin2: the second program's (C4v; 0 none)
-{
-	int			i, g, alone = 0, many = 0;
-	int			numgroups = bmodel_merge.numgroups;
-	GLuint		buf;
-	GLbyte		*ofs;
-	int			*groupcount = bmodel_group_count;
-	qboolean	*merged = bmodel_call_merged;
-
-	GL_UseProgram (twin);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_vertcmd_buffer, 0, gl_bmodel_vbo_size / sizeof (glvert_t) * sizeof (GLuint));
-	GL_Upload (GL_SHADER_STORAGE_BUFFER, bmodel_cmd_call, sizeof (bmodel_cmd_call[0]) * q_max (bmodel_cmd_count, 1), &buf, &ofs);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 6, buf, (GLintptr)ofs, sizeof (bmodel_cmd_call[0]) * q_max (bmodel_cmd_count, 1));
-	for (g = 0; g < numgroups; g++)
-	{
-		if (twin2) // QVR: the group's program (C4v)
-			GL_UseProgram ((bmodel_group_key[g] & 0x40000000) ? twin2 : twin);
-		if (!depthonly)
-			VR_WorldArraysBind (bmodel_group_key[g] & ~0x40000000);
-		if (groupcount[g] > 0)
-		{
-			GL_Uniform1iFunc (0, -1);
-			GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, bmodel_merge.idxbuf);
-			GL_BindBuffer (GL_DRAW_INDIRECT_BUFFER, bmodel_merge.grpbuf);
-			VR_GLProbeState ("a world arrays group"); // QVR: vr_gl_probe (Debug > Startup)
-			GL_DrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const byte *)(bmodel_merge.grpofs + g * sizeof (bmodel_draw_indirect_t)));
-			many++;
-		}
-		GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, gl_bmodel_ibo);
-		GL_BindBuffer (GL_DRAW_INDIRECT_BUFFER, cmdbuf);
-		for (i = 0; i < num_bmodel_calls; i++)
-		{
-			if (bmodel_group_of[i] != g || merged[i])
-				continue;
-			GL_Uniform1iFunc (0, i);
-			if (!cmdbuf) // QVR: without the gather (qfov3): each call's own command
-			{
-				GL_BindBuffer (GL_DRAW_INDIRECT_BUFFER, bmodel_call_cmdbuf[i]);
-				GL_DrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const byte *)bmodel_call_cmdofs[i]);
-			}
-			else
-				GL_DrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const byte *)(cmdofs + i * sizeof (bmodel_draw_indirect_t)));
-			alone++;
-		}
-	}
-	VR_WorldArraysCount (many, bmodel_merge.numitems, alone, bound);
-}
-
-
-/*
-=============
-R_BModelCallsOnePass -- QVR
-
-qfov3 (vr_gl_one_pass, the bound path under OpenGL ES): the flush's calls drawn without the gather, so that no compute
-runs between an eye's draws (on a tiler each dispatch ends the render pass: the passes after it reload the colours and
-depths, and the runtime's foveation scales only a pass that starts cleared). On ES the gather only copies a command
-(its instances' count; baseInstance must be 0): a call of one instance is drawn from the cull's command itself, a call of
-more from a command made here from the brush model's own (gl_bmodel_cmds: those the cull never changes). False (the
-gather then): a call of more instances on a command the cull fills (the world drawn twice through a teleporter's gate).
-=============
-*/
-static qboolean R_BModelCallsOnePass (void)
-{
-	int		i, n = 0, worldcmds = cl.worldmodel->texofs[TEXTYPE_COUNT];
-	GLuint	buf = 0;
-	GLbyte	*ofs = NULL;
-
-	if (gl_bindless_able || !VR_GLOnePass ())
-		return false;
-	for (i = 0; i < num_bmodel_calls; i++)
-	{
-		int cmd = bmodel_calls.bound.cmd[i];
-		qboolean culled = cmd < worldcmds || (gl_bmodel_litcmd_first >= 0 && cmd >= gl_bmodel_litcmd_first &&
-			cmd < gl_bmodel_litcmd_first + gl_bmodel_litcmd_count);
-		if (bmodel_calls.bound.numinst[i] == 1)
-			continue;
-		if (culled || cmd < 0 || cmd >= gl_bmodel_cmds_count)
-			return false;
-		bmodel_onepass_cmds[n] = gl_bmodel_cmds[cmd];
-		bmodel_onepass_cmds[n].instanceCount = bmodel_onepass_cmds[n].count ? (GLuint) bmodel_calls.bound.numinst[i] : 0u;
-		bmodel_onepass_cmds[n].baseInstance = 0;
-		n++;
-	}
-	if (n > 0)
-		GL_Upload (GL_DRAW_INDIRECT_BUFFER, bmodel_onepass_cmds, sizeof (bmodel_onepass_cmds[0]) * n, &buf, &ofs);
-	for (i = 0, n = 0; i < num_bmodel_calls; i++)
-	{
-		if (bmodel_calls.bound.numinst[i] == 1)
-		{
-			bmodel_call_cmdbuf[i] = gl_bmodel_indirect_buffer;
-			bmodel_call_cmdofs[i] = (size_t) bmodel_calls.bound.cmd[i] * sizeof (bmodel_draw_indirect_t);
-		}
-		else
-		{
-			bmodel_call_cmdbuf[i] = buf;
-			bmodel_call_cmdofs[i] = (size_t) ofs + n++ * sizeof (bmodel_draw_indirect_t);
-		}
-	}
-	return true;
-}
+#include "vr/iw/r_world_arrays.c" // QVR: the world's textures in arrays: the merges, pre-merges and arrays' draws (vr/vr_worldarrays.cpp); qfov3's one pass (moved out as it was)
 
 /*
 =============
@@ -936,13 +561,16 @@ static void R_FlushBModelCalls (void)
 	GLuint	cmdbuf, buf;
 	GLbyte	*ofs;
 	size_t	dstcmdofs;
+	// QVR BEGIN: the program's array twins (the world's textures in arrays: vr/vr_worldarrays.cpp)
 	GLuint	twin = 0; // QVR: the program's array twin (the world's textures in arrays: vr/vr_worldarrays.cpp)
 	GLuint	twin2 = 0; // QVR: the second program's (C4v)
 	int		seg; // QVR: the second program's first call (num_bmodel_calls: none)
 	qboolean depthonly = false, merging = false, onepass;
+	// QVR END
 
 	if (!num_bmodel_calls)
 		return;
+	// QVR BEGIN: the arrays' twin programs (C4v)
 	seg = bmodel_seg_first >= 0 && bmodel_seg_first < num_bmodel_calls ? bmodel_seg_first : num_bmodel_calls;
 	if (!gl_bindless_able && bmodel_arrays_on && GL_WorldArraysMergeProgram ()) // QVR
 	{
@@ -955,7 +583,9 @@ static void R_FlushBModelCalls (void)
 				twin = twin2 = 0;
 		}
 	}
+	// QVR END
 
+	// QVR BEGIN: qfov3, no gather (no compute between the eye's draws)
 	onepass = R_BModelCallsOnePass (); // QVR: qfov3, no gather (no compute between the eye's draws)
 	if (onepass)
 	{
@@ -969,6 +599,7 @@ static void R_FlushBModelCalls (void)
 	}
 	else
 	{
+	// QVR END
 	GL_ReserveDeviceMemory (GL_DRAW_INDIRECT_BUFFER, sizeof (bmodel_draw_indirect_t) * num_bmodel_calls, &cmdbuf, &dstcmdofs);
 
 	GL_BeginGroup ("cs: gather indirect draws"); // QVR: (vr_gl_markers)
@@ -1001,6 +632,7 @@ static void R_FlushBModelCalls (void)
 	{
 		GL_Upload (GL_SHADER_STORAGE_BUFFER, bmodel_calls.bindless.params, sizeof (bmodel_calls.bindless.params[0]) * num_bmodel_calls, &buf, &ofs);
 		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, buf, (GLintptr)ofs, sizeof (bmodel_calls.bindless.params[0]) * num_bmodel_calls);
+		// QVR BEGIN: the second program's (C4v)
 		if (seg > 0)
 			GL_MultiDrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const void *)dstcmdofs, seg, sizeof (bmodel_draw_indirect_t));
 		if (seg < num_bmodel_calls) // QVR: the second program's (C4v)
@@ -1008,6 +640,7 @@ static void R_FlushBModelCalls (void)
 			GL_UseProgram (bmodel_seg_program);
 			GL_MultiDrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const void *)(dstcmdofs + seg * sizeof (bmodel_draw_indirect_t)), num_bmodel_calls - seg, sizeof (bmodel_draw_indirect_t));
 		}
+		// QVR END
 	}
 	else
 	{
@@ -1019,6 +652,7 @@ static void R_FlushBModelCalls (void)
 
 		for (i = 0; i < num_bmodel_calls; i++)
 		{
+			// QVR BEGIN: drawn from the arrays (R_DrawBModelCallsArrays); the second program's
 			if (twin && (depthonly || bmodel_calls.bound.set[i] >= 0)) // QVR: drawn from the arrays (R_DrawBModelCallsArrays)
 				continue;
 			if (i >= seg && !second) // QVR
@@ -1027,8 +661,10 @@ static void R_FlushBModelCalls (void)
 				second = true;
 			}
 			bound++;
+			// QVR END
 			GL_Uniform1iFunc (0, i);
 			GL_BindTextures (0, 2, bmodel_calls.bound.textures[i]);
+			// QVR BEGIN: the normal and specular maps; vr_gl_probe; one pass's own command (qfov3)
 			GL_Bind (GL_TEXTURE3, bmodel_calls.bound.textures[i][2]); // QVR: the normal map
 			GL_Bind (GL_TEXTURE11, bmodel_calls.bound.textures[i][3]); // QVR: the specular map (SpecTex)
 			VR_GLProbeState ("a world call"); // QVR: vr_gl_probe (Debug > Startup)
@@ -1038,6 +674,7 @@ static void R_FlushBModelCalls (void)
 				GL_DrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const byte *)bmodel_call_cmdofs[i]);
 			}
 			else
+			// QVR END
 			GL_DrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const byte *)(dstcmdofs + i * sizeof (bmodel_draw_indirect_t)));
 		}
 		if (twin) // QVR
@@ -1045,70 +682,16 @@ static void R_FlushBModelCalls (void)
 	}
 
 	num_bmodel_calls = 0;
+	// QVR BEGIN: the second program's calls go on (an overflow's flush) with it alone (C4v)
 	if (bmodel_seg_first >= 0) // QVR: the second program's calls go on (an overflow's flush) with it alone (C4v)
 	{
 		bmodel_batch_program = bmodel_seg_program;
 		bmodel_seg_first = -1;
 	}
+	// QVR END
 }
 
-/*
-=============
-R_BModelCallsSegment -- QVR
-
-C4v: the calls added from here on drawn with `program` in the same flush (one gather: on a tiler a compute pass
-between draws may end the render pass).
-=============
-*/
-static void R_BModelCallsSegment (GLuint program)
-{
-	if (program == bmodel_batch_program && bmodel_seg_first < 0)
-		return;
-	bmodel_seg_first = num_bmodel_calls;
-	bmodel_seg_program = program;
-}
-
-/*
-=============
-R_BModelTextures -- QVR
-
-A call's maps for texture `t` (NULL: white, showtris): the texture (NULL: none, the lightmap alone), its fullbright
-(NULL: none), its normal map (or an external pack's, vr/vr_extmaps.cpp), its specular map (NULL: none); the external
-maps' numbers in `extmat`; returns their call flags. R_BModelCallTextures: the four the bound path binds.
-=============
-*/
-static unsigned R_BModelTextures (texture_t *t, gltexture_t **tx, gltexture_t **fb, gltexture_t **nm, gltexture_t **spec, float extmat[4])
-{
-	unsigned extflags;
-	if (t)
-	{
-		*tx = t->gltexture;
-		*fb = t->fullbright;
-		if (r_lightmap_cheatsafe)
-			*tx = *fb = NULL;
-		if (!gl_fullbrights.value && t->type != TEXTYPE_SKY)
-			*fb = NULL;
-	}
-	else
-	{
-		*tx = *fb = whitetexture;
-	}
-	*nm = TexMgr_NormalMap (*tx); // QVR: or an external pack's, its specular map, its glow hidden (vr/vr_extmaps.cpp)
-	extflags = VR_ExtMapsCall (*tx && t ? t : NULL, nm, spec, fb, extmat);
-	VR_PBRStrength (*nm, &extmat[0], &extmat[3]); // QVR: independent component provenance after authored pack selection
-	return extflags;
-}
-
-void R_BModelCallTextures (texture_t *t, gltexture_t *out[4])
-{
-	gltexture_t *tx, *fb, *nm, *spec;
-	float extmat[4];
-	R_BModelTextures (t, &tx, &fb, &nm, &spec, extmat);
-	out[0] = tx ? tx : greytexture;
-	out[1] = fb ? fb : blacktexture;
-	out[2] = nm;
-	out[3] = spec ? spec : whitetexture;
-}
+#include "vr/iw/r_world_calltextures.c" // QVR: C4v's segments (R_BModelCallsSegment); a call's maps (R_BModelTextures, R_BModelCallTextures) (moved out as it was)
 
 
 /*
@@ -1122,6 +705,7 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 	GLuint		flags;
 	float		alpha;
 	gltexture_t	*tx, *fb;
+	// QVR BEGIN: an empty batch draws nothing (its remap's instance would underflow)
 	gltexture_t	*nm, *spec; // QVR
 	float		extmat[4]; // QVR
 	unsigned	extflags; // QVR
@@ -1129,19 +713,23 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 	SDL_assert (num_instances > 0);
 	if (num_instances <= 0) // QVR: an empty batch draws nothing (its remap's instance would underflow)
 		return;
+	// QVR END
 
 	if (num_bmodel_calls == MAX_BMODEL_DRAWS)
 		R_FlushBModelCalls ();
 
+	// QVR: was the texture's maps (tx, fb) chosen in R_BModelTextures (vr/iw/r_world_calltextures.c)
 	if (!gl_zfix.value || map_checks.value)
 		zfix = 0;
 
+	// QVR BEGIN: the call's maps (R_BModelTextures); the depth write's split; the liquid's kind
 	extflags = R_BModelTextures (t, &tx, &fb, &nm, &spec, extmat); // QVR: (shared with the arrays' making)
 	if (bmodel_relief_filter && (extmat[3] > 0.f) != (bmodel_relief_filter == 1)) // QVR: the depth write's split (R_DrawSolidSplit): extmat[3] the relief's height (the shader's in_pdepth: 0 none)
 		return;
-	flags =zfix | ((fb != NULL) << 1) | ((r_fullbright_cheatsafe != false) << 2) | extflags;
+	flags = zfix | ((fb != NULL) << 1) | ((r_fullbright_cheatsafe != false) << 2) | extflags;
 	if (t && TEXTYPE_ISLIQUID (t->type)) // QVR: the liquid's kind for its look (gl_shaders.h LiquidKind)
 		flags |= (t->type - TEXTYPE_FIRSTLIQUID + 1) << 3;
+	// QVR END
 	alpha = t ? GL_WaterAlphaForTextureType (t->type) : 1.f;
 
 	if (gl_bindless_able)
@@ -1151,6 +739,7 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		call->alpha = alpha;
 		call->texture = tx ? tx->bindless_handle : greytexture->bindless_handle;
 		call->fullbright = fb ? fb->bindless_handle : blacktexture->bindless_handle;
+		// QVR BEGIN: the call's normal and specular maps, clamp, detail and retro (bindless)
 		call->normalmap = nm->bindless_handle; // QVR
 		call->specmap = (spec ? spec : whitetexture)->bindless_handle; // QVR
 		call->padding = 0;
@@ -1158,6 +747,7 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		VR_DetailCall (tx ? t : NULL, call->detail); // QVR
 		memcpy (call->extmat, extmat, sizeof (call->extmat)); // QVR
 		VR_RetroCall (ent, tx ? t : NULL, call->retro); // QVR
+		// QVR END
 	}
 	else
 	{
@@ -1166,8 +756,10 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		call->flags = flags;
 		call->alpha = alpha;
 		call->baseinstance = first_instance;
+		// QVR: was call->padding = 0 (its place is the layer now)
 		textures[0] = tx ? tx : greytexture;
 		textures[1] = fb ? fb : blacktexture;
+		// QVR BEGIN: the world's textures in arrays (vr/vr_worldarrays.cpp); the call's clamp, detail and retro
 		textures[2] = nm; // QVR
 		textures[3] = spec ? spec : whitetexture; // QVR
 		call->layer = 0; // QVR: the world's textures in arrays (vr/vr_worldarrays.cpp)
@@ -1178,8 +770,10 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		VR_DetailCall (tx ? t : NULL, call->detail); // QVR
 		memcpy (call->extmat, extmat, sizeof (call->extmat)); // QVR
 		VR_RetroCall (ent, tx ? t : NULL, call->retro); // QVR
+		// QVR END
 	}
 
+	// QVR: was SDL_assert (num_instances > 0): an empty batch returns above
 	SDL_assert (num_instances <= MAX_BMODEL_INSTANCES);
 	bmodel_call_remap[num_bmodel_calls].src = index;
 	bmodel_call_remap[num_bmodel_calls].inst = first_instance * MAX_BMODEL_INSTANCES + (num_instances - 1);
@@ -1187,85 +781,14 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 	++num_bmodel_calls;
 }
 
-/*
-=============
-R_WorldFragments_f
-
-QVR: vr_world_fragments [passes] (a debug tool: Debug > Profiling and Memory): over the next passes (16) of the opaque
-world and brush models, the fragments their depth pre-pass and their shading pass run the fragment shader on
-(pipeline statistics), and the shading pass's kept ones (samples passed): shaded over kept is the shading wasted on
-hidden pixels (whether the depth-writing programs still reject them early: vr_parallax_depth_write). Each
-pass's counts are read at once (a stall: for measuring counts, not times).
-=============
-*/
-#define QVR_GL_FRAGMENT_SHADER_INVOCATIONS 0x82F4 // GL 4.6 / ARB_pipeline_statistics_query
-typedef struct
-{
-	int		left, passes;
-	GLuint	queries[2];		// fragment shader invocations, samples passed
-	double	prepass, shaded, kept;
-	int		splits;			// the passes drawn split (R_DrawSolidSplit)
-} worldfragments_t;
-static worldfragments_t worldfragments;
-
-void R_WorldFragments_f (void)
-{
-	if (VR_GLESCompat ())
-	{
-		Con_Printf ("vr_world_fragments: not under -glescompat (OpenGL ES has no pipeline statistics or sample counts)\n");
-		return;
-	}
-	if (worldfragments.queries[0])
-		GL_DeleteQueriesFunc (2, worldfragments.queries);
-	memset (&worldfragments, 0, sizeof (worldfragments));
-	GL_GenQueriesFunc (2, worldfragments.queries);
-	worldfragments.left = Cmd_Argc () > 1 ? q_max (1, atoi (Cmd_Argv (1))) : 16;
-	Con_Printf ("vr_world_fragments: counting the next %d opaque world passes\n", worldfragments.left);
-}
-
-static void R_WorldFragmentsBegin (qboolean shading)
-{
-	if (worldfragments.left <= 0)
-		return;
-	GL_BeginQueryFunc (QVR_GL_FRAGMENT_SHADER_INVOCATIONS, worldfragments.queries[0]);
-	if (shading)
-		GL_BeginQueryFunc (GL_SAMPLES_PASSED, worldfragments.queries[1]);
-}
-
-static void R_WorldFragmentsEnd (qboolean shading)
-{
-	GLuint64 invocations = 0, samples = 0;
-	if (worldfragments.left <= 0)
-		return;
-	GL_EndQueryFunc (QVR_GL_FRAGMENT_SHADER_INVOCATIONS);
-	GL_GetQueryObjectui64vFunc (worldfragments.queries[0], GL_QUERY_RESULT, &invocations);
-	if (!shading)
-	{
-		worldfragments.prepass += (double)invocations;
-		return;
-	}
-	GL_EndQueryFunc (GL_SAMPLES_PASSED);
-	GL_GetQueryObjectui64vFunc (worldfragments.queries[1], GL_QUERY_RESULT, &samples);
-	worldfragments.shaded += (double)invocations;
-	worldfragments.kept += (double)samples;
-	worldfragments.passes++;
-	if (--worldfragments.left > 0)
-		return;
-	Con_Printf ("vr_world_fragments: %d passes (pdo %d, split %d at %.0f): a pass's pre-pass shaded %.0f, "
-		"shading shaded %.0f, kept %.0f: shaded/kept %.3f\n", worldfragments.passes, r_framedata.parallax2[3] > 0.f ? 1 : 0,
-		worldfragments.splits, r_framedata.parallax3[1],
-		worldfragments.prepass / worldfragments.passes,
-		worldfragments.shaded / worldfragments.passes, worldfragments.kept / worldfragments.passes,
-		worldfragments.shaded / q_max (worldfragments.kept, 1.0));
-	GL_DeleteQueriesFunc (2, worldfragments.queries);
-	worldfragments.queries[0] = worldfragments.queries[1] = 0;
-}
+#include "vr/iw/r_world_fragments.c" // QVR: vr_world_fragments, a debug tool (Debug > Profiling and Memory) (moved out as it was)
 
 /*
 =============
 R_ChooseBModelProgram
 =============
 */
+// QVR: was R_ChooseBModelProgram (oit, alphatest)'s head: its dither, shared (the prewarms, R_ChooseBModelProgramAny)
 static int R_WorldDither (void)
 {
 	extern cvar_t r_softemu_lightmap_banding;
@@ -1273,12 +796,13 @@ static int R_WorldDither (void)
 	switch (softemu)
 	{
 	case SOFTEMU_BANDED:
-		return r_softemu_lightmap_banding.value != 0.f ? 2 : 1;
+		return r_softemu_lightmap_banding.value != 0.f ? 2 : 1; // QVR: was glprogs.world[oit][2 or 1][alphatest]: the dither alone
 
 	case SOFTEMU_COARSE:
-		return r_softemu_lightmap_banding.value > 0.f ? 2 : 1;
+		return r_softemu_lightmap_banding.value > 0.f ? 2 : 1; // QVR: was glprogs.world[oit][2 or 1][alphatest]: the dither alone
 
 	default:
+		// QVR BEGIN: the world's programs: the dither, the prewarms (decals' retro, arrays' twins), the pdo and unlit programs
 		return r_softemu_lightmap_banding.value > 0.f ? 2 : 0;
 	}
 }
@@ -1436,12 +960,15 @@ static GLuint R_ChooseBModelProgramAny (qboolean oit, qboolean alphatest, qboole
 		if (!oit && !pdo && glprogs.world_unlit[dither][0] && VR_WorldUnlitDecalTwin () && VR_WorldUnlit () && GL_WorldUnlitDecalRetroProgram (dither)) // QVR: qworld, still unlit (the ES forms)
 			return glprogs.world_unlit_decal_retro[dither];
 		return GL_WorldDecalRetroProgram (oit, dither, pdo && !oit);
+		// QVR END
 	}
+	// QVR BEGIN: the opaque world writing its parallax hits' depth (vr_parallax_depth_write)
 	if (pdo && !oit && !alphatest) // QVR: the opaque world writing its parallax hits' depth (vr_parallax_depth_write)
 		return glprogs.world_pdo[dither];
 	if (!oit && glprogs.world_unlit[dither][alphatest] && VR_WorldUnlit ()) // QVR: no light reaches the world: no lights' loop (C4t, ES only)
 		return glprogs.world_unlit[dither][alphatest];
 	return GL_WorldProgram (oit, dither, alphatest); // QVR: made when first asked for under ES
+	// QVR END
 }
 
 typedef enum {
@@ -1453,79 +980,7 @@ typedef enum {
 	BP_SHOWTRIS,
 } brushpass_t;
 
-static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass); // QVR
-
-/*
-=============
-R_AddBModelPassCallsSplit -- QVR
-
-C4v (QUEST_OPTIMISATIONS.md 6zb): the pass's calls, after R_ResetBModelCalls (program). Split by surface (r_world_litsplit,
-the ES profile's vr_gl_world_unlit 2) with `program` the world's plain one: the world's unlit surfaces (and the brush
-entities unless a light touches one) with its form without the lights' loop, the lit ones with `program`, in one
-flush. Else every call with `program` (the lit commands too: the cull filled them).
-=============
-*/
-static void R_AddBModelPassCallsSplit (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass, GLuint program)
-{
-	int dither, alphatest = pass == BP_ALPHATEST;
-	if (r_world_litsplit >= 0 && (pass == BP_SOLID || pass == BP_ALPHATEST))
-	{
-		dither = R_WorldDither ();
-		if (program == glprogs.world[0][dither][alphatest] && glprogs.world_unlit[dither][alphatest] && num_bmodel_calls == 0)
-		{
-			bmodel_batch_program = glprogs.world_unlit[dither][alphatest];
-			bmodel_lit_mode = 1;
-			R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
-			R_BModelCallsSegment (program);
-			bmodel_lit_mode = 2;
-			R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
-			bmodel_lit_mode = 0;
-			return;
-		}
-	}
-	R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
-}
-
-/*
-=============
-R_DrawSolidSplit
-
-QVR: the opaque world's draws with the parallax depth write (vr_parallax_depth_write) split three ways, `reliefprog`
-writing gl_FragDepth, `flatprog` not. This NVIDIA driver runs every fragment of a program that writes gl_FragDepth
-(no early depth test, whatever its layout), so the pre-pass's depth saved it nothing and the costly shading ran on
-every hidden pixel too (2.5-3.2x the pixels kept in ad_tfuma; archive/ROUND22.md, "Parallax depth write's cost"). Here only
-the textures with relief (extmat[3] > 0), nearer than Parallax3.y in view depth (GL_CLIP_DISTANCE2, the world vertex
-shader), go to `reliefprog`; the same textures further away, and the textures without relief, to `flatprog`, whose
-fragments the driver still rejects early. The picture is the same: further than the parallax's reach and without
-relief, `reliefprog` writes the surface's own depth too. Parallax3.y 0 (no split): all to `reliefprog`, as before.
-=============
-*/
-static void R_DrawSolidSplit (entity_t **ents, int count, textype_t texbegin, textype_t texend, GLuint reliefprog, GLuint flatprog)
-{
-	if (r_framedata.parallax3[1] <= 0.f || reliefprog == flatprog)
-	{
-		R_ResetBModelCalls (reliefprog);
-		R_AddBModelPassCallsSplit (ents, count, texbegin, texend, BP_SOLID, reliefprog); // QVR: (C4v)
-		R_FlushBModelCalls ();
-		return;
-	}
-	if (worldfragments.left > 0) // (vr_world_fragments)
-		worldfragments.splits++;
-	glEnable (GL_CLIP_DISTANCE2);
-	bmodel_relief_filter = 1;
-	R_ResetBModelCalls (reliefprog); // the relief, near
-	R_AddBModelPassCalls (ents, count, texbegin, texend, BP_SOLID);
-	R_FlushBModelCalls ();
-	R_ResetBModelCalls (flatprog); // the relief, far
-	R_AddBModelPassCalls (ents, count, texbegin, texend, BP_SOLID);
-	R_FlushBModelCalls ();
-	glDisable (GL_CLIP_DISTANCE2);
-	bmodel_relief_filter = 2;
-	R_ResetBModelCalls (flatprog); // no relief
-	R_AddBModelPassCalls (ents, count, texbegin, texend, BP_SOLID);
-	R_FlushBModelCalls ();
-	bmodel_relief_filter = 0;
-}
+#include "vr/iw/r_world_solidsplit.c" // QVR: the opaque world's draws split (R_AddBModelPassCallsSplit, R_DrawSolidSplit) (moved out as it was)
 
 /*
 =============
@@ -1570,7 +1025,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 	case BP_ALPHATEST:
 		texbegin = TEXTYPE_CUTOUT;
 		texend = TEXTYPE_CUTOUT + 1;
-		program = R_ChooseBModelProgram (oit, true, false);
+		program = R_ChooseBModelProgram (oit, true, false); // QVR: was R_ChooseBModelProgram (oit, true): no pdo here
 		break;
 	case BP_SKYLAYERS:
 		texbegin = TEXTYPE_SKY;
@@ -1590,15 +1045,17 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 	case BP_SHOWTRIS:
 		texbegin = 0;
 		texend = TEXTYPE_COUNT;
-		program = GL_WorldProgram (0, 0, 0);
+		program = GL_WorldProgram (0, 0, 0); // QVR: was glprogs.world[0][0][0]: made when first asked for under ES
 		break;
 	}
 
 	// fill instance data
 	for (i = 0, totalinst = 0; i < count; i++)
+	// QVR: a teleporter's split props: their instance counts
 	{
 		bmodel_portal_counts[i] = 1;
 		if (ents[i]->model->texofs[texend] - ents[i]->model->texofs[texbegin] > 0)
+		// QVR BEGIN: a teleporter's split props: a second instance through the gate
 		{
 			bmodel_gpu_instance_t* inst = &bmodel_instances[totalinst++];
 			float mat[16], mapped[16], source[4], dest[4];
@@ -1617,6 +1074,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 			}
 		}
 	}
+		// QVR END
 
 
 	VR_TracyEnd (); // QVR
@@ -1635,15 +1093,18 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 	
 	R_ResetBModelCalls (program);
 	GL_SetState (state);
+	// QVR BEGIN: fences' edges by alpha to coverage (vr_alpha_coverage, MSAA)
 	a2c = pass == BP_ALPHATEST && !translucent && VR_AlphaToCoverage (); // QVR: fences' edges by alpha to coverage (vr_alpha_coverage, MSAA)
 	if (a2c)
 	{
 		glEnable (GL_SAMPLE_ALPHA_TO_COVERAGE);
 		glEnable (GL_SAMPLE_ALPHA_TO_ONE);
 	}
+	// QVR END
 	if (pass <= BP_ALPHATEST)
 	{ // QVR: and the deluxemaps
 		GL_Bind (GL_TEXTURE2, r_fullbright_cheatsafe ? greytexture : lightmap_texture);
+		// QVR BEGIN: the deluxemaps, the dynamic light map, the wounds and the decals bound
 		GL_Bind (GL_TEXTURE9, lux_texture); // QVR: the light's directions (deluxemaps: LuxTex; read only with ShadowFlags 128)
 		if (VR_DlightmapTexture ()) // QVR: the dynamic lights in a texture (vr_gl_world_dlmap: DlightTex, read by glprogs.world_unlit)
 			GL_BindNative (GL_TEXTURE15, GL_TEXTURE_2D, VR_DlightmapTexture ());
@@ -1652,9 +1113,11 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 		GL_BindNative (GL_TEXTURE13, GL_TEXTURE_2D_ARRAY, VR_WoundTexture ()); // QVR: a held prop's blood (WoundMasks: BoxWounds)
 		VR_BindDecals (); // QVR: the decals on the world (vr/vr_decals.cpp: buffers 3 and 4, the atlas on unit 14)
 	}
+		// QVR END
 	else if (pass == BP_SKYCUBEMAP)
 		GL_Bind (GL_TEXTURE2, skybox->cubemap);
 
+	// QVR BEGIN: vr_gl_probe, Tracy; the depth prepass, the split draws, vr_world_fragments, temporal AA's motion writes
 	GL_Upload (GL_SHADER_STORAGE_BUFFER, bmodel_instances, sizeof(bmodel_instances[0]) * totalinst, &buf, &ofs);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, buf, (GLintptr)ofs, sizeof(bmodel_instances[0]) * totalinst);
 	VR_GLProbeUpload ("world instances", buf, (size_t)ofs, bmodel_instances, sizeof(bmodel_instances[0]) * totalinst); // QVR: vr_gl_probe
@@ -1717,6 +1180,7 @@ The draw calls of a pass over the entities (instances filled in bmodel_instances
 static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass)
 {
 	int i, j, baseinst;
+	// QVR END
 
 	// generate drawcalls
 	for (i = 0, baseinst = 0; i < count; /**/)
@@ -1739,6 +1203,7 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 		for (j = model->texofs[texbegin]; j < model->texofs[texend]; j++)
 		{
 			texture_t *t = model->textures[model->usedtextures[j]];
+			// QVR BEGIN: split by surface (C4v): its lit command too, or alone
 			if (isworld && r_world_litsplit >= 0 && j < gl_bmodel_litcmd_count) // QVR: split by surface (C4v): its lit command too, or alone
 			{
 				if (bmodel_lit_mode != 2)
@@ -1750,101 +1215,14 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 			if (bmodel_lit_mode && (isworld ? bmodel_lit_mode == 2 : (bmodel_lit_mode == 2) != r_world_litbmodels)) // QVR: not in this part
 				continue;
 			R_AddBModelCall (model->firstcmd + j, baseinst, numinst, pass != BP_SHOWTRIS ? R_TextureAnimation (t, frame) : 0, zfix, e);
+			// QVR END
 		}
 
 		baseinst += numinst;
 	}
 } // QVR: R_AddBModelPassCalls
 
-/*
-=============
-R_FlushLiquidMeshCalls
-
-QVR: the world's liquids from the geometric waves' mesh (vr/vr_water.cpp, vr_water_geo_waves): its own vertex and
-index buffers, a pin per vertex (attribute 4) for the vertex shaders' swells. The calls are Ironwail's (R_AddBModelCall),
-their commands the ranges of the faces seen this view (VR_WaterMarkVis), not the GPU's culling's.
-=============
-*/
-static bmodel_draw_indirect_t liquid_mesh_cmds[MAX_BMODEL_DRAWS];
-
-static void R_FlushLiquidMeshCalls (void)
-{
-	GLuint	buf;
-	GLbyte	*ofs;
-
-	if (!num_bmodel_calls)
-		return;
-
-	GL_Upload (GL_DRAW_INDIRECT_BUFFER, liquid_mesh_cmds, sizeof (liquid_mesh_cmds[0]) * num_bmodel_calls, &buf, &ofs);
-	GL_UseProgram (bmodel_batch_program);
-	VR_WaterMeshBind ();
-	GL_BindBuffer (GL_DRAW_INDIRECT_BUFFER, buf);
-	if (gl_bindless_able)
-	{
-		GLuint pbuf;
-		GLbyte *pofs;
-		GL_Upload (GL_SHADER_STORAGE_BUFFER, bmodel_calls.bindless.params, sizeof (bmodel_calls.bindless.params[0]) * num_bmodel_calls, &pbuf, &pofs);
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, pbuf, (GLintptr)pofs, sizeof (bmodel_calls.bindless.params[0]) * num_bmodel_calls);
-		GL_MultiDrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const void *)ofs, num_bmodel_calls, sizeof (bmodel_draw_indirect_t));
-	}
-	else
-	{
-		int i;
-		GLuint pbuf;
-		GLbyte *pofs;
-		GL_Upload (GL_SHADER_STORAGE_BUFFER, &bmodel_calls.bound.params, sizeof (bmodel_calls.bound.params[0]) * num_bmodel_calls, &pbuf, &pofs);
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, pbuf, (GLintptr)pofs, sizeof (bmodel_calls.bound.params[0]) * num_bmodel_calls);
-		for (i = 0; i < num_bmodel_calls; i++)
-		{
-			GL_Uniform1iFunc (0, i);
-			GL_BindTextures (0, 2, bmodel_calls.bound.textures[i]);
-			GL_Bind (GL_TEXTURE3, bmodel_calls.bound.textures[i][2]);
-			GL_Bind (GL_TEXTURE11, bmodel_calls.bound.textures[i][3]); // QVR: the specular map
-			GL_DrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const byte *)ofs + i * sizeof (bmodel_draw_indirect_t));
-		}
-	}
-
-	num_bmodel_calls = 0;
-}
-
-/*
-=============
-R_DrawLiquidMesh
-
-QVR: the world's liquids of this pass (translucent or not) from the geometric waves' mesh; baseinst: the world's instance.
-=============
-*/
-static void R_DrawLiquidMesh (int baseinst, qboolean translucent, unsigned state)
-{
-	qmodel_t *model = cl.worldmodel;
-	int j, k, n;
-
-	GL_SetState ((state & ~GLS_MASK_ATTRIBS) | GLS_ATTRIBS(5));
-	for (j = model->texofs[TEXTYPE_FIRSTLIQUID]; j < model->texofs[TEXTYPE_LASTLIQUID+1]; j++)
-	{
-		texture_t *t = model->textures[model->usedtextures[j]];
-		const unsigned *ranges;
-		if ((GL_WaterAlphaForEntityTextureType (&cl_entities[0], t->type) < 1.f) != translucent)
-			continue;
-		n = VR_WaterMeshRanges (model->usedtextures[j], &ranges);
-		for (k = 0; k < n; k++)
-		{
-			bmodel_draw_indirect_t *cmd;
-			if (num_bmodel_calls == MAX_BMODEL_DRAWS)
-				R_FlushLiquidMeshCalls ();
-			cmd = &liquid_mesh_cmds[num_bmodel_calls];
-			cmd->firstIndex = ranges[k * 2];
-			cmd->count = ranges[k * 2 + 1];
-			cmd->instanceCount = 1;
-			cmd->baseVertex = 0;
-			// QVR: ES's field is reservedMustBeZero; the instance comes from the call there (no bindless)
-			cmd->baseInstance = VR_GLESForm (VR_GLES_FORM_GLSL) ? 0 : baseinst;
-			R_AddBModelCall (0, baseinst, 1, R_TextureAnimation (t, 0), false, &cl_entities[0]);
-		}
-	}
-	R_FlushLiquidMeshCalls ();
-	GL_SetState (state);
-}
+#include "vr/iw/r_world_liquidmesh.c" // QVR: the liquids' wave mesh draws (R_FlushLiquidMeshCalls, R_DrawLiquidMesh: vr/vr_water.cpp) (moved out as it was)
 
 /*
 =============
@@ -1897,9 +1275,10 @@ void R_DrawBrushModels_Water (entity_t **ents, int count, qboolean translucent)
 
 	GL_BeginGroup (translucent ? "Water (translucent)" : "Water (opaque)");
 
-	// QVR: how far the opaque scene is, for the refraction not to read what is in front of the water and for the
+	// QVR BEGIN: how far the opaque scene is, for the refraction not to read what is in front of the water and for the
 	// shoreline foam (vr/vr_water.cpp; a small pass of its own: before this draw's state is set)
 	scenedepth = VR_WaterSceneDepth (translucent);
+	// QVR END
 
 	// setup state
 	state = GLS_CULL_BACK | GLS_ATTRIBS(6); // QVR: swell pin and teleporter surface centre
@@ -1910,13 +1289,14 @@ void R_DrawBrushModels_Water (entity_t **ents, int count, qboolean translucent)
 
 	oit = translucent && R_GetEffectiveAlphaMode () == ALPHAMODE_OIT;
 	if (cl.worldmodel->haslitwater && r_litwater.value)
-		program = GL_WorldProgram (oit, q_max(0, (int)softemu - 1), WORLDSHADER_WATER);
+		program = GL_WorldProgram (oit, q_max(0, (int)softemu - 1), WORLDSHADER_WATER); // QVR: was glprogs.world[...][WORLDSHADER_WATER]: made when first asked for under ES
 	else
-		program = GL_WaterProgram (oit, softemu == SOFTEMU_COARSE);
+		program = GL_WaterProgram (oit, softemu == SOFTEMU_COARSE); // QVR: was glprogs.water[...]: made when first asked for under ES
 
 	R_ResetBModelCalls (program);
 	GL_SetState (state);
 	GL_Bind (GL_TEXTURE2, r_fullbright_cheatsafe ? greytexture : lightmap_texture);
+	// QVR BEGIN: refraction (vr/vr_water.cpp): the opaque scene (with MSAA resolved first); the portals; OIT
 	if (translucent) // QVR: refraction (vr/vr_water.cpp): the opaque scene (with MSAA resolved first)
 		VR_BindOpaqueScene ();
 	else
@@ -1926,6 +1306,7 @@ void R_DrawBrushModels_Water (entity_t **ents, int count, qboolean translucent)
 	GL_BindNative (GL_TEXTURE17, GL_TEXTURE_2D_ARRAY, VR_PortalTexture ()); // QVR: where a teleporter leads (PortalScene; vr/vr_portals.cpp)
 	if (oit) // QVR: the OIT targets cleared at their first draw, after the passes above
 		R_PrepareOITDraw (4);
+	// QVR END
 
 	GL_Upload (GL_SHADER_STORAGE_BUFFER, bmodel_instances, sizeof(bmodel_instances[0]) * totalinst, &buf, &ofs);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, buf, (GLintptr)ofs, sizeof(bmodel_instances[0]) * count);
@@ -1947,20 +1328,24 @@ void R_DrawBrushModels_Water (entity_t **ents, int count, qboolean translucent)
 		for (numinst = 1; i < count && ents[i]->model == model && !ents[i]->frame == !frame && numinst < MAX_BMODEL_INSTANCES; i++)
 			numinst += R_EntHasWater (ents[i], translucent);
 
+		// QVR BEGIN: the world's pools drawn from the wave mesh (vr/vr_water.cpp)
 		if (isworld && VR_WaterMeshActive ()) // QVR
 		{
 			meshinst = baseinst; // pools use the wave mesh; teleport surfaces always use their BSP vertices
 		}
+		// QVR END
 
 		for (j = model->texofs[TEXTYPE_FIRSTLIQUID]; j < model->texofs[TEXTYPE_LASTLIQUID+1]; j++)
 		{
 			texture_t *t = model->textures[model->usedtextures[j]];
+			// QVR BEGIN: the wave mesh's pools and hidden teleporters skipped (vr/vr_water.cpp, vr_portals.cpp)
 			if ((isworld && VR_WaterMeshActive () && t->type != TEXTYPE_TELE) ||
 				(t->type == TEXTYPE_TELE && VR_PortalHideTeleport ()))
 				continue;
+			// QVR END
 			if ((GL_WaterAlphaForEntityTextureType (e, t->type) < 1.f) != translucent)
 				continue;
-			R_AddBModelCall (model->firstcmd + j, baseinst, numinst, R_TextureAnimation (t, frame), !isworld, e);
+			R_AddBModelCall (model->firstcmd + j, baseinst, numinst, R_TextureAnimation (t, frame), !isworld, e); // QVR: was ..., !isworld): the entity (its retro set)
 		}
 
 		baseinst += numinst;
@@ -1969,9 +1354,11 @@ void R_DrawBrushModels_Water (entity_t **ents, int count, qboolean translucent)
 	VR_TemporalMotionWrites (!translucent); // QVR: opaque liquids flagged in the motion target (vr/vr_temporal.cpp)
 	R_FlushBModelCalls ();
 
+	// QVR BEGIN: the wave mesh's draw; temporal AA's motion writes off
 	if (meshinst >= 0) // QVR
 		R_DrawLiquidMesh (meshinst, translucent, state);
 	VR_TemporalMotionWrites (0); // QVR
+	// QVR END
 
 	GL_EndGroup ();
 }

@@ -21,9 +21,11 @@
  *
  */
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include "common.h"
 #include "console.h"
+// QVR END
 
 #if defined(USE_CODEC_OPUS)
 #include "snd_codec.h"

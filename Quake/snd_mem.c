@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // snd_mem.c: sound caching
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include <string.h>
 #include "sys.h"
@@ -33,6 +34,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_alloccount.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_content.h"
+// QVR END
 
 /*
 ================
@@ -46,7 +48,7 @@ static void ResampleSfx (sfx_t *sfx, int inrate, int inwidth, byte *data)
 	float	stepscale;
 	int		i;
 	int		sample, samplefrac, fracstep;
-	int		insamples, inloop;
+	int		insamples, inloop; // QVR: the derived sounds (rate, full band)
 	sfxcache_t	*sc;
 
 	sc = (sfxcache_t *) Cache_Check (&sfx->cache);
@@ -97,11 +99,13 @@ static void ResampleSfx (sfx_t *sfx, int inrate, int inwidth, byte *data)
 			samplefrac &= 255;
 		}
 	}
+// QVR BEGIN: and band-limited (vr_snd_fullband): the samples held as above repeat the sound's spectrum...
 
 // QVR: and band-limited (vr_snd_fullband): the samples held as above repeat the sound's spectrum above its own
 // Nyquist (an 11 kHz sound's images over 5.5 kHz), which Quake's 11 kHz lowpass takes out and a mix without it doesn't
 	if (sc->fullband)
 		VR_SndBandLimit (data, inwidth, insamples, inloop, (int)(stepscale * 256), (short *)(sc->data + sc->fullband), outcount);
+// QVR END
 }
 
 //=============================================================================
@@ -111,6 +115,7 @@ static void ResampleSfx (sfx_t *sfx, int inrate, int inwidth, byte *data)
 S_LoadSound
 ==============
 */
+// QVR BEGIN: the perf recorder's sound loads (the rest below)
 static sfxcache_t *S_LoadSoundRun (sfx_t *s);
 sfxcache_t *S_LoadSound (sfx_t *s) // QVR: the perf recorder's sound loads (the rest below)
 {
@@ -126,20 +131,22 @@ sfxcache_t *S_LoadSound (sfx_t *s) // QVR: the perf recorder's sound loads (the 
 }
 
 static sfxcache_t *S_LoadSoundRun (sfx_t *s)
+// QVR END
 {
 	char	namebuffer[256];
 	byte	*data;
 	wavinfo_t	info;
 	int		len;
 	float	stepscale;
-	float	ratescale;
-	int	fullband;
+	float	ratescale; // QVR: a derived sound rate (slower: lower and longer)
+	int	fullband; // QVR: vr_snd_fullband
 	sfxcache_t	*sc;
 
-// QVR: off the main thread (the sound mix on the pool, S_MixKick) only a look: a load is the main thread's
+// QVR BEGIN: off the main thread (the sound mix on the pool, S_MixKick) only a look: a load is the main thread's
 	if (!VR_OnMainThread ())
 		return (sfxcache_t *) Cache_Peek (&s->cache);
 
+// QVR END
 // see if still in memory
 	sc = (sfxcache_t *) Cache_Check (&s->cache);
 	if (sc)
@@ -155,7 +162,7 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 
 	data = COM_LoadMallocFile (namebuffer, NULL);
 
-	// QVR: a name that already has the sound/ folder (a map's key: ad_tears' trigger_multiple has noise
+	// QVR BEGIN: a name that already has the sound/ folder (a map's key: ad_tears' trigger_multiple has noise
 	// "sound/ogre/ogidle2.wav"; Quake looked for sound/sound/...): the file under that name
 	if (!data && !q_strncasecmp (s->name, "sound/", 6))
 	{
@@ -187,6 +194,7 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 			com_filesize = memsize;
 	}
 
+	// QVR END
 	if (!data)
 	{
 		Con_Printf ("Couldn't load %s\n", namebuffer);
@@ -196,18 +204,19 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 	info = GetWavinfo (s->name, data, com_filesize);
 	if (info.channels != 1)
 	{
-		VR_HeapFree (data);
+		VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)
 		Con_Printf ("%s is a stereo sample\n",s->name);
 		return NULL;
 	}
 
 	if (info.width != 1 && info.width != 2)
 	{
-		VR_HeapFree (data);
+		VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)
 		Con_Printf("%s is not 8 or 16 bit\n", s->name);
 		return NULL;
 	}
 
+	// QVR BEGIN: the player's own voice made feminine (vr_voice 1): 16-bit at the mix's rate, so not...
 	if (ratescale != 1.f) // VR: a derived sound's rate (slower: lower and longer)
 		info.rate = (int)(info.rate * ratescale + 0.5f);
 
@@ -228,6 +237,7 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 		}
 	}
 
+	// QVR END
 	stepscale = (float)info.rate / shm->speed;
 	len = info.samples / stepscale;
 
@@ -235,7 +245,7 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 
 	if (info.samples == 0 || len == 0)
 	{
-		VR_HeapFree (data);
+		VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)
 		Con_Printf("%s has zero samples\n", s->name);
 		return NULL;
 	}
@@ -245,10 +255,10 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 	sc = (sfxcache_t *) Cache_Alloc ( &s->cache, (fullband ? fullband + 2 * (int)(info.samples / stepscale) : len) + sizeof(sfxcache_t), s->name);
 	if (!sc)
 	{
-		VR_HeapFree (data);
+		VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)
 		return NULL;
 	}
-	sc->fullband = fullband;
+	sc->fullband = fullband; // QVR: vr_snd_fullband
 
 	sc->length = info.samples;
 	sc->loopstart = info.loopstart;
@@ -258,7 +268,7 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 
 	ResampleSfx (s, sc->speed, sc->width, data + info.dataofs);
 
-	VR_HeapFree (data);
+	VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)
 
 	return sc;
 }
@@ -391,11 +401,13 @@ wavinfo_t GetWavinfo (const char *name, byte *wav, int wavlength)
 		Con_Printf("%s is missing fmt chunk\n", name);
 		return info;
 	}
+	// QVR BEGIN: (its fields: 16 bytes)
 	if (iff_chunk_len < 16) // QVR: (its fields: 16 bytes)
 	{
 		Con_Warning("%s has a bad fmt chunk\n", name);
 		return info;
 	}
+	// QVR END
 	data_p += 8;
 	format = GetLittleShort();
 	if (format != WAV_FORMAT_PCM)
@@ -414,11 +426,13 @@ wavinfo_t GetWavinfo (const char *name, byte *wav, int wavlength)
 
 // get cue chunk
 	FindChunk("cue ");
+	// QVR BEGIN: (the first cue point's sample offset ends 28 bytes in)
 	if (data_p && iff_chunk_len < 28) // QVR: (the first cue point's sample offset ends 28 bytes in)
 	{
 		Con_Warning("%s has a bad cue chunk\n", name);
 		data_p = NULL;
 	}
+	// QVR END
 	if (data_p)
 	{
 		data_p += 32;
@@ -457,10 +471,12 @@ wavinfo_t GetWavinfo (const char *name, byte *wav, int wavlength)
 	if (info.samples)
 	{
 		if (samples < info.samples)
+		// QVR BEGIN: was Sys_Error: a broken mod sound is not worth the game (played to its data's end)
 		{	// QVR: was Sys_Error: a broken mod sound is not worth the game (played to its data's end)
 			Con_Warning ("%s has a bad loop length\n", name);
 			info.samples = samples;
 		}
+		// QVR END
 	}
 	else
 		info.samples = samples;
