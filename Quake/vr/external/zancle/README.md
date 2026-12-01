@@ -6,8 +6,8 @@ and the author's own (`license.md`); moodycamel's queue is under the simplified 
 
 - Upstream: https://github.com/vittorioromeo/zancle, branch `master` (the one to use: his word,
   2026-12-01).
-- Commit: `826841b20e5162c257ff7b1eb8eabac1beb28081` (2026-12-01, `master`: the merge of vittorioromeo/zancle#28,
-  which took Quake VR's local edits upstream). The vendored files are upstream's, unchanged: no local changes.
+- Commit: `d9b7b073518b56e40bd578c8b1167bcda35918a3` (2026-12-02, `master`: the merge of vittorioromeo/zancle#29,
+  `MakeUnsigned`'s libstdc++ fallback, the last local edit). The vendored files are upstream's, unchanged: no local changes.
 
 The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/archive/ROUND21.md`, "Zancle
 migration"; `docs/vr-port/CODE_STYLE.md`, "Zancle, not the standard library"). Vendored: the headers the VR code
@@ -52,7 +52,7 @@ Build (every build file compiles the same set):
 - CMake (`Quake/vr/vr.cmake`): on Windows configure with `-T ClangCL` (plain MSVC stops with a message). The Makefiles:
   `-pthread` or `-lsynchronization`; the engine's C++ files are `-std=c++23 -DZA_STATIC` with Zancle's `include`.
 
-Local changes: none. The last ones went upstream with vittorioromeo/zancle#28 (merged at `826841b2`):
+Local changes: none. The last ones went upstream with vittorioromeo/zancle#28 (merged at `826841b2`; `MakeUnsigned` followed with #29 at `d9b7b073`):
 `ThreadPool::setIdleHook` (idle job workers give back their heap pages: `vr_jobs.cpp`), `ParallelFor`'s retry when
 every gate is in use and its `getOutstandingHelpers`/`getSlotsInUse` snapshots (gridstall), `InterferenceSize.hpp`
 for GCC/clang targets, `ReferenceConvertsFromTemporary.hpp` for the NDK's clang 18, `String.cpp`'s GCC-only
