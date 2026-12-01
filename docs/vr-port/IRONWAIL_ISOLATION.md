@@ -135,7 +135,7 @@ Acceptance per batch: its files 100% marked in `iw_diff.py`, `--check --strict` 
 the `tests_for.py` list green. Time: B1, B2, B6, B7 about 2-3 h each (split B1/B2 in two if a worker hits 3 h: `menu.c`
 alone is +2010/-1432), the others 1-2 h; B8 and B9 are mostly marking.
 
-Last, after B9 (done: `iw_markers` is in `qvr_checks`, reporting-only until B8 is 100% marked, then fatal; remaining text kept as the plan): `Tools/qvr_checks` gets `iw_markers` (runs `iw_diff.py --check --strict`; it needs
+Last, after B9 (done: `iw_markers` is in `qvr_checks`, fatal since B8 (iwmove8, 2026-12-01): every batch 100% marked; remaining text kept as the plan): `Tools/qvr_checks` gets `iw_markers` (runs `iw_diff.py --check --strict`; it needs
     `ironwail`'s base commit in the clone: use the committed base sha `1eabd0df2`, available since the repo history
     contains it), and `IRONWAIL_DIFF.md`'s totals are regenerated from this tool.
 

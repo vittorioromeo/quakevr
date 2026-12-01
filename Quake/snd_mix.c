@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // snd_mix.c -- portable code to mix sounds for snd_dma.c
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <string.h>
@@ -38,20 +39,23 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
+// QVR END
 
 #define	PAINTBUFFER_SIZE	2048
 static portable_samplepair_t paintbuffer[PAINTBUFFER_SIZE];
+// QVR BEGIN: voice chat's channels painted apart (voicemic2), the mix kept aside meanwhile
 // seat-shared: the mix's (one mix): QVR voice chat's channels painted apart (voicemic2), the mix kept aside meanwhile
 static portable_samplepair_t voicebuffer[PAINTBUFFER_SIZE];
 // seat-shared: (as above)
 static portable_samplepair_t mainsave[PAINTBUFFER_SIZE];
+// QVR END
 static int		snd_scaletable[32][256];
 static int		*snd_p, snd_linear_count;
 static short	*snd_out;
 
 static int		snd_vol;
 
-// QVR: mixedseats phase 4: the desk player's mix (snd_deskmode; its channels' deskleft and deskright): painted for each
+// QVR BEGIN: mixedseats phase 4: the desk player's mix (snd_deskmode; its channels' deskleft and deskright): painted for each
 // chunk before the headset's (reading each sound where the channel is now, never moving it on), then added to the paint
 // buffer (shared) or sent to his own output with the music (VR_DeskAudioOut)
 // seat-shared: the mix's
@@ -67,6 +71,7 @@ static struct
 	int		mainpeak, deskpeak;
 } snd_outstats;
 
+// QVR END
 static float	snd_lofreqlevel;
 static float	snd_hifreqlevel;
 
@@ -189,35 +194,7 @@ static void S_TransferPaintBuffer (int endtime)
 	}
 }
 
-/*
-==============
-S_TransferTest
-
-QVR: the output stage on its own (vr_snd_outtest, vr/vr_audiotest_out.cpp): n stereo frames of paint (the paint
-buffer's scale: a 16-bit sample times 256) through S_TransferPaintBuffer into fmt's buffer, as the mix writes them to
-the device in fmt's format and channels (fmt->samples a power of two, at least n * channels). The pool's mix is
-joined first and the device's callback locked out while shm is fmt; the live buffer and the mix's time untouched.
-==============
-*/
-void S_TransferTest (dma_t *fmt, const portable_samplepair_t *paint, int n)
-{
-	volatile dma_t	*live = shm;
-	int		livetime = paintedtime;
-
-	S_MixJoin ();
-	if (n > PAINTBUFFER_SIZE)
-		n = PAINTBUFFER_SIZE;
-	memcpy (paintbuffer, paint, n * sizeof (*paint));
-	if (live)
-		SNDDMA_LockBuffer ();
-	shm = fmt;
-	paintedtime = 0;
-	S_TransferPaintBuffer (n);
-	shm = live;
-	paintedtime = livetime;
-	if (live)
-		SNDDMA_Submit ();
-}
+#include "vr/iw/snd_mix_transfertest.c" // QVR: vr_snd_outtest, the output stage on its own (moved out as it was)
 
 /*
 ==============
@@ -276,8 +253,8 @@ static void S_UpdateFilter(filter_t *filter, int M, float f_c)
 {
 	if (filter->f_c != f_c || filter->M != M)
 	{
-		if (filter->memory != NULL) VR_HeapFree(filter->memory);
-		if (filter->kernel != NULL) VR_HeapFree(filter->kernel);
+		if (filter->memory != NULL) VR_HeapFree(filter->memory); // QVR: the counted heap (vr_alloc_sites)
+		if (filter->kernel != NULL) VR_HeapFree(filter->kernel); // QVR: the counted heap (vr_alloc_sites)
 
 		filter->M = M;
 		filter->f_c = f_c;
@@ -285,8 +262,8 @@ static void S_UpdateFilter(filter_t *filter, int M, float f_c)
 		filter->parity = 0;
 	// M + 1 rounded up to the next multiple of 16
 		filter->kernelsize = (M + 1) + 16 - ((M + 1) % 16);
-		filter->memory = (float *) VR_HeapCalloc(filter->kernelsize, sizeof(float));
-		filter->kernel = (float *) VR_HeapCalloc(filter->kernelsize, sizeof(float));
+		filter->memory = (float *) VR_HeapCalloc(filter->kernelsize, sizeof(float)); // QVR: the counted heap (vr_alloc_sites)
+		filter->kernel = (float *) VR_HeapCalloc(filter->kernelsize, sizeof(float)); // QVR: the counted heap (vr_alloc_sites)
 
 		if (!filter->memory || !filter->kernel)
 			Sys_Error ("S_UpdateFilter: out of memory (%" SDL_PRIu64 " bytes)", (uint64_t)(filter->kernelsize * sizeof (float)));
@@ -316,18 +293,21 @@ static void S_ApplyFilter(filter_t *filter, int *data, int stride, int count)
 	size_t inputsize;
 	float *input;
 	const int kernelsize = filter->kernelsize;
+	// QVR: was int mark (the input is s_filterinput, not the hunk)
 	const float *kernel = filter->kernel;
 	int parity;
 
 	// QVR: a heap buffer kept between calls, not the hunk's top: the mix may run on the thread pool (S_MixKick), and the
 	// hunk is the main thread's
 	inputsize = sizeof(float) * (filter->kernelsize + count);
+	// QVR BEGIN: the input in s_filterinput, not the hunk (the pool mix runs off the main thread)
 	if (inputsize > s_filterinputsize)
 	{
 		s_filterinput = (float *) VR_HeapRealloc (s_filterinput, inputsize);
 		s_filterinputsize = inputsize;
 	}
 	input = s_filterinput;
+	// QVR END
 
 // set up the input buffer
 // memory holds the previous filter->kernelsize samples of input.
@@ -365,6 +345,7 @@ static void S_ApplyFilter(filter_t *filter, int *data, int stride, int count)
 		parity = (parity + 1) % 4;
 	}
 
+	// QVR: was Hunk_FreeToLowMark (mark)
 	filter->parity = parity;
 }
 
@@ -457,6 +438,7 @@ static void S_UnderwaterFilter (int endtime)
 	}
 }
 
+// QVR BEGIN: the tests' lowpass and the game-time render's filters
 /*
 QVR: the 11 kHz lowpass on a buffer of the tests' (vr/vr_audiotest.cpp: the voices through it), with its own memories
 (side 0 or 1; `reset`: cleared first).
@@ -517,10 +499,11 @@ void S_ShadowFilters (portable_samplepair_t *buffer, const portable_samplepair_t
 
 static void S_SeatLevels (float mean, int count); // QVR: seatlocal (below)
 
+// QVR END
 static void S_UpdateLevels (int endtime)
 {
 	int i;
-	float scale, sum;
+	float scale, sum; // QVR: sum: the levels (below)
 
 	if (snd_vol <= 0)
 	{
@@ -530,14 +513,15 @@ static void S_UpdateLevels (int endtime)
 	}
 
 	scale = 0.5f / (snd_vol * 32768.f);
-	sum = 0.f;
+	sum = 0.f; // QVR: sum: the levels
 	for (i = 0; i < endtime; i++)
 	{
 		float sample = (abs (paintbuffer[i].left) + abs (paintbuffer[i].right)) * scale;
 		snd_lofreqlevel = LERP (snd_lofreqlevel, sample, 1e-3f);
 		snd_hifreqlevel = LERP (snd_hifreqlevel, sample, 1e-2f);
-		sum += sample;
+		sum += sample; // QVR: sum: the levels
 	}
+	// QVR BEGIN: seatlocal: each seat's part of it
 	if (endtime > 0)
 		S_SeatLevels (sum / endtime, endtime); // QVR: seatlocal: each seat's part of it
 	// QVR: in silence they ease down into denormals and then stay at the smallest one (its step rounds to 0), each
@@ -546,6 +530,7 @@ static void S_UpdateLevels (int endtime)
 		snd_lofreqlevel = 0.f;
 	if (snd_hifreqlevel < 1e-20f)
 		snd_hifreqlevel = 0.f;
+	// QVR END
 }
 
 float S_GetLoFreqLevel (void)
@@ -553,67 +538,7 @@ float S_GetLoFreqLevel (void)
 	return snd_lofreqlevel;
 }
 
-/*
-QVR: seatlocal: the levels of what each seat hears best (channel_t's seat: its own player's sounds, and the others'
-nearest it), for each controller's rumble (in_sdl.c: before, every pad rumbled with the one mix: Player 1 hurt shook
-Player 2's pad). Each painted stretch's level is shared out by its channels' volumes as their seats hear them
-(S_SeatShares), then eased as the whole mix's is.
-*/
-// seat-shared: the mix's levels, by seat (its pool thread, after S_Update)
-static struct {
-	float	share[MAX_SPLITSEATS]; // this stretch's part of the level each seat's channels make
-	float	lo[MAX_SPLITSEATS], hi[MAX_SPLITSEATS];
-} seatlevels;
-
-static void S_SeatShares (void)
-{
-	int i, s;
-	float total = 0.f;
-	const channel_t *ch = snd_channels;
-	for (s = 0; s < MAX_SPLITSEATS; s++)
-		seatlevels.share[s] = 0.f;
-	if (S_SeatListeners () <= 1)
-		return;
-	for (i = 0; i < total_channels; i++, ch++)
-	{
-		const float vol = (float) (ch->leftvol + ch->rightvol);
-		if (!ch->sfx || vol <= 0.f)
-			continue;
-		total += vol;
-		if (ch->seat >= 0 && ch->seat < MAX_SPLITSEATS)
-			seatlevels.share[ch->seat] += vol;
-	}
-	for (s = 0; s < MAX_SPLITSEATS; s++)
-		seatlevels.share[s] = total > 0.f ? seatlevels.share[s] / total : 0.f;
-}
-
-static void S_SeatLevels (float mean, int count)
-{
-	int s;
-	const float klo = 1.f - (float) pow (1.0 - 1e-3, count), khi = 1.f - (float) pow (1.0 - 1e-2, count); // (S_UpdateLevels' ease over `count` samples)
-	for (s = 0; s < MAX_SPLITSEATS; s++)
-	{
-		const float target = mean * seatlevels.share[s];
-		seatlevels.lo[s] = LERP (seatlevels.lo[s], target, klo);
-		seatlevels.hi[s] = LERP (seatlevels.hi[s], target, khi);
-		if (seatlevels.lo[s] < 1e-20f)
-			seatlevels.lo[s] = 0.f;
-		if (seatlevels.hi[s] < 1e-20f)
-			seatlevels.hi[s] = 0.f;
-	}
-}
-
-void S_GetSeatFreqLevels (int seat, float *lo, float *hi)
-{
-	if (S_SeatListeners () <= 1)
-	{
-		*lo = snd_lofreqlevel;
-		*hi = snd_hifreqlevel;
-		return;
-	}
-	*lo = seat >= 0 && seat < MAX_SPLITSEATS ? seatlevels.lo[seat] : 0.f;
-	*hi = seat >= 0 && seat < MAX_SPLITSEATS ? seatlevels.hi[seat] : 0.f;
-}
+#include "vr/iw/snd_mix_seatlevels.c" // QVR: seatlocal: each seat's levels for its pad's rumble (moved out as it was)
 
 float S_GetHiFreqLevel (void)
 {
@@ -626,28 +551,7 @@ void S_ClearFilteredLevels (void)
 	snd_hifreqlevel = 0.f;
 }
 
-// QVR: splitscreen phase 8: the channels heard best by a seat under water (channel_t's seatwater; several listeners)
-// painted apart, muffled at full strength (snd_waterfx) and added to the others: the seat in the water hears its sounds
-// muffled, the seat on land its own clear (one listener: the whole mix filtered by S_UnderwaterFilter, as before).
-// seat-shared: the mix's (its pool thread, after S_Update)
-static struct {
-	portable_samplepair_t	buffer[PAINTBUFFER_SIZE];
-	float	accum[2];
-} seatwet;
-
-static void S_SeatWaterBus (int count)
-{
-	int i;
-	const float alpha = exp (-CLAMP (0.f, snd_waterfx.value, 2.f) * log (12.f));
-	for (i = 0; i < count; i++)
-	{
-		seatwet.accum[0] += alpha * (paintbuffer[i].left  - seatwet.accum[0]);
-		seatwet.accum[1] += alpha * (paintbuffer[i].right - seatwet.accum[1]);
-		seatwet.buffer[i].left  = (int) seatwet.accum[0];
-		seatwet.buffer[i].right = (int) seatwet.accum[1];
-	}
-	memset (paintbuffer, 0, count * sizeof (portable_samplepair_t));
-}
+#include "vr/iw/snd_mix_seatwater.c" // QVR: splitscreen: a seat under water hears its sounds muffled (moved out as it was)
 
 /*
 ===============================================================================
@@ -659,92 +563,11 @@ CHANNEL MIXING
 
 static void SND_PaintChannelFrom8 (channel_t *ch, sfxcache_t *sc, int endtime, int paintbufferstart);
 static void SND_PaintChannelFrom16 (channel_t *ch, sfxcache_t *sc, int endtime, int paintbufferstart);
+// QVR BEGIN: slow motion and full-band painting, the paint split by seat
 static void SND_PaintChannelRate (channel_t *ch, sfxcache_t *sc, int start, int end, float rate, const short *full); // QVR
 static void SND_PaintChannelFull (channel_t *ch, sfxcache_t *sc, int count, int paintbufferstart); // QVR
 
-/*
-QVR: mixedseats phase 4: a channel into the desk mix (deskbuffer) at its desk volumes, `count` samples from paintedtime,
-read where it is now and not moved on (the headset's paint below moves it): a channel at its recorded rate is at
-`length - (end - paintedtime)` (its end is kept so, whether the headset's paint ran it or skipped it), one resampled
-(slow motion, a pitch) at pos + frac; a loop wraps to its start, a sound past its end stops.
-*/
-static void SND_PaintDesk (const channel_t *ch, const sfxcache_t *sc, int count, float rate)
-{
-	const int	length = sc->length;
-	const int	loop = sc->loopstart >= 0 && sc->loopstart < length ? sc->loopstart : -1;
-	const int	leftvol = ch->deskleft * snd_vol / 256;
-	const int	rightvol = ch->deskright * snd_vol / 256;
-	double		pos = ch->resampled ? ch->pos + (double)ch->frac : (double)(length - (ch->end - paintedtime));
-	int		i;
-
-	if (pos < 0.0)
-		pos = 0.0;
-	for (i = 0; i < count; i++)
-	{
-		int	at;
-		int	data;
-		if (pos >= length)
-		{
-			if (loop < 0)
-				return;
-			pos = loop + fmod (pos - length, (double)(length - loop));
-		}
-		at = (int)pos;
-		data = sc->width == 1 ? (signed char)sc->data[at] * 256 : ((const signed short *)sc->data)[at];
-		deskbuffer[i].left += data * leftvol;
-		deskbuffer[i].right += data * rightvol;
-		pos += rate;
-	}
-}
-
-// QVR: the desk mix's chunk: its channels painted (before the headset's paint moves them on)
-static void S_DeskPaint (int count, float rate)
-{
-	channel_t	*ch = snd_channels;
-	int		i;
-	Uint64		t0 = SDL_GetPerformanceCounter ();
-	memset (deskbuffer, 0, count * sizeof (portable_samplepair_t));
-	for (i = 0; i < total_channels; i++, ch++)
-	{
-		sfxcache_t *sc;
-		if (!ch->sfx || (!ch->deskleft && !ch->deskright))
-			continue;
-		if (snd_deskmode == 1 && VR_VoicechatChannel (ch)) // (shared: voice chat keeps its own path, voicemic2)
-			continue;
-		sc = S_LoadSound (ch->sfx);
-		if (sc)
-			SND_PaintDesk (ch, sc, count, rate * S_CHANPITCH (ch));
-	}
-	snd_outstats.desk += SDL_GetPerformanceCounter () - t0;
-}
-
-// QVR: a mix's level into the output stats (8.8 fixed point samples)
-static void S_CountLevel (const portable_samplepair_t *buf, int count, double *sq, int *n, int *peak)
-{
-	int i;
-	for (i = 0; i < count; i++)
-	{
-		const int l = abs (buf[i].left) >> 8, r = abs (buf[i].right) >> 8;
-		*sq += ((double)l * l + (double)r * r) / (32768.0 * 32768.0);
-		*peak = q_max (*peak, q_max (l, r));
-	}
-	*n += count * 2;
-}
-
-void S_OutputStats (snd_outputstats_t *out, qboolean reset)
-{
-	const double freq = (double)SDL_GetPerformanceFrequency ();
-	S_MixJoin ();
-	out->paintsec = (double)snd_outstats.paint / freq;
-	out->desksec = (double)snd_outstats.desk / freq;
-	out->painted = snd_outstats.painted;
-	out->mainrms = snd_outstats.mainn && snd_outstats.mainsq > 0.0 ? 10.0 * log10 (snd_outstats.mainsq / snd_outstats.mainn) : -200.0;
-	out->deskrms = snd_outstats.deskn && snd_outstats.desksq > 0.0 ? 10.0 * log10 (snd_outstats.desksq / snd_outstats.deskn) : -200.0;
-	out->mainpeak = snd_outstats.mainpeak;
-	out->deskpeak = snd_outstats.deskpeak;
-	if (reset)
-		memset (&snd_outstats, 0, sizeof (snd_outstats));
-}
+#include "vr/iw/snd_mix_desk.c" // QVR: mixedseats: the desk player's mix and the output stats (moved out as it was)
 
 /*
 QVR: one channel painted into the paint buffer from `paintedtime` to `end` (S_PaintChannels' loop body; voicemic2: also
@@ -810,13 +633,15 @@ static void S_PaintChannel (channel_t *ch, int end, float rate, int fullband)
 		}
 	}
 }
+// QVR END
 
 void S_PaintChannels (int endtime)
 {
 	Uint64	painttime = SDL_GetPerformanceCounter (); // QVR: (S_OutputStats)
 	int		i;
-	int		end;
+	int		end; // QVR: was int end, ltime, count (the paint in S_PaintChannel)
 	channel_t	*ch;
+// QVR BEGIN: slow motion: the sounds' playback rate (1 normal)
 
 	float	rate = VR_SndRate (); // QVR: slow motion: the sounds' playback rate (1 normal)
 	int	fullband = VR_SndFullBand (); // QVR: vr_snd_fullband (2: Quake's channels band-limited, no 11 kHz lowpass)
@@ -829,6 +654,7 @@ void S_PaintChannels (int endtime)
 	// above back down as a buzz.
 	int	voicesApart = sndspeed.value == 11025 && shm->speed == 44100 && fullband < 2;
 	int	voices;
+// QVR END
 
 	snd_vol = sfxvolume.value * 256;
 
@@ -841,6 +667,7 @@ void S_PaintChannels (int endtime)
 
 	// clear the paint buffer
 		memset(paintbuffer, 0, (end - paintedtime) * sizeof(portable_samplepair_t));
+		// QVR BEGIN: seatlocal: each seat's part of this stretch (its channels, before any ends in it)
 		voices = 0;
 		S_SeatShares (); // QVR: seatlocal: each seat's part of this stretch (its channels, before any ends in it)
 		if (!wet)
@@ -849,11 +676,13 @@ void S_PaintChannels (int endtime)
 			seatwet.accum[0] = seatwet.accum[1] = 0.f;
 		if (snd_deskmode) // QVR: mixedseats: the desk player's (the channels where they are, before the paint below)
 			S_DeskPaint (end - paintedtime, rate);
+		// QVR END
 
 	// paint in the channels.
-		benchStage = VR_SndBenchNow ();
-		for (pass = wet ? 0 : 1; pass < 2; pass++)
+		benchStage = VR_SndBenchNow (); // QVR: the sound bench
+		for (pass = wet ? 0 : 1; pass < 2; pass++) // QVR: splitscreen: pass 0 a seat underwater channels (S_SeatWaterBus)
 		{
+			// QVR BEGIN: (each channel in its pass)
 			if (pass == 1 && wet)
 			{
 				S_SeatWaterBus (end - paintedtime); // (the muffled channels kept apart, filtered)
@@ -871,10 +700,12 @@ void S_PaintChannels (int endtime)
 				if (VR_SndOwns (ch)) // QVR: a spatial audio voice renders it
 					continue;
 				if (voicesApart && VR_VoicechatChannel (ch)) // QVR: voice chat's, painted apart below (voicemic2)
+			// QVR END
 				{
-					voices = 1;
-					continue;
+					voices = 1; // QVR: voice chat painted apart (below)
+					continue; // QVR: voice chat painted apart (below)
 				}
+				// QVR BEGIN: mixedseats, shared: what the desk player's listener adds, in the one mix
 				S_PaintChannel (ch, end, rate, fullband);
 			}
 		}
@@ -894,7 +725,9 @@ void S_PaintChannels (int endtime)
 				paintbuffer[i].right += deskbuffer[i].right;
 			}
 		}
+				// QVR END
 
+		// QVR BEGIN: voice chat's channels, apart (voicemic2): the mix kept aside while they are painted
 		if (voices) // QVR: voice chat's channels, apart (voicemic2): the mix kept aside while they are painted
 		{
 			memcpy (mainsave, paintbuffer, (end - paintedtime) * sizeof(portable_samplepair_t));
@@ -903,12 +736,13 @@ void S_PaintChannels (int endtime)
 			{
 				if (ch->sfx && (ch->leftvol || ch->rightvol) && !VR_SndOwns (ch) && VR_VoicechatChannel (ch))
 					S_PaintChannel (ch, end, rate, fullband);
+		// QVR END
 			}
-			memcpy (voicebuffer, paintbuffer, (end - paintedtime) * sizeof(portable_samplepair_t));
-			memcpy (paintbuffer, mainsave, (end - paintedtime) * sizeof(portable_samplepair_t));
+			memcpy (voicebuffer, paintbuffer, (end - paintedtime) * sizeof(portable_samplepair_t)); // QVR: voice chat painted apart
+			memcpy (paintbuffer, mainsave, (end - paintedtime) * sizeof(portable_samplepair_t)); // QVR: voice chat painted apart
 		}
 
-		VR_SndBenchAdd (VR_SNDBENCH_QUAKE, benchStage);
+		VR_SndBenchAdd (VR_SNDBENCH_QUAKE, benchStage); // QVR: the sound bench
 		benchStage = VR_SndBenchNow ();
 
 	// clip each sample to 0dB, then reduce by 6dB (to leave some headroom for
@@ -947,17 +781,20 @@ void S_PaintChannels (int endtime)
 			// lower music by 6db to match sfx
 				paintbuffer[i - paintedtime].left += s_rawsamples[s].left / 2;
 				paintbuffer[i - paintedtime].right += s_rawsamples[s].right / 2;
+				// QVR BEGIN: mixedseats: his own output has the music too
 				if (snd_deskmode == 2) // QVR: mixedseats: his own output has the music too
 				{
 					deskbuffer[i - paintedtime].left += s_rawsamples[s].left / 2;
 					deskbuffer[i - paintedtime].right += s_rawsamples[s].right / 2;
 				}
+				// QVR END
 			}
 			//	if (i != end)
 			//		Con_Printf ("partial stream\n");
 			//	else
 			//		Con_Printf ("full stream\n");
 		}
+		// QVR BEGIN: mixedseats: the desk player's own mix to his output
 		if (snd_deskmode == 2) // QVR: mixedseats: the desk player's own mix to his output
 		{
 			Uint64 t0 = SDL_GetPerformanceCounter ();
@@ -965,12 +802,15 @@ void S_PaintChannels (int endtime)
 			VR_DeskAudioOut (deskbuffer, end - paintedtime);
 			snd_outstats.desk += SDL_GetPerformanceCounter () - t0;
 		}
+		// QVR END
 
 	// transfer out according to DMA format
+		// QVR BEGIN: vr_snd_limiter (loud sounds piling up brought down, not clipped)
 		VR_SndLimit (paintbuffer, end - paintedtime); // QVR: vr_snd_limiter (loud sounds piling up brought down, not clipped)
 		VR_SndCapture (paintbuffer, end - paintedtime); // QVR: vr_snd_capture
 		S_CountLevel (paintbuffer, end - paintedtime, &snd_outstats.mainsq, &snd_outstats.mainn, &snd_outstats.mainpeak); // QVR
 		snd_outstats.painted += end - paintedtime;
+		// QVR END
 		S_TransferPaintBuffer(end);
 		paintedtime = end;
 	}
@@ -1008,6 +848,7 @@ static void SND_PaintChannelFrom8 (channel_t *ch, sfxcache_t *sc, int count, int
 	unsigned char	*sfx;
 	int		i;
 
+	// QVR BEGIN: louder than full (protocol.h SND_LOUD): past the scale table's top, its sums directly
 	if (ch->master_vol > 255 && (ch->leftvol > 255 || ch->rightvol > 255))
 	{	// QVR: louder than full (protocol.h SND_LOUD): past the scale table's top, its sums directly
 		const int lv = (int) (ch->leftvol * 256 * sfxvolume.value);
@@ -1023,6 +864,7 @@ static void SND_PaintChannelFrom8 (channel_t *ch, sfxcache_t *sc, int count, int
 		ch->pos += count;
 		return;
 	}
+	// QVR END
 	if (ch->leftvol > 255)
 		ch->leftvol = 255;
 	if (ch->rightvol > 255)
@@ -1072,80 +914,4 @@ static void SND_PaintChannelFrom16 (channel_t *ch, sfxcache_t *sc, int count, in
 	ch->pos += count;
 }
 
-/*
-QVR: slow motion (vr_timescale_sound): paints the channel from output sample `start` to `end`, reading its sound at
-`rate` of its samples per output sample (slower and lower under 1), linearly interpolated (from `full`, the band-limited
-copy, when not NULL: vr_snd_fullband 2); loops as the others do. Its
-end is kept in output samples at that rate (the channel's life, S_StartSound's choice of a channel to reuse).
-*/
-static void SND_PaintChannelRate (channel_t *ch, sfxcache_t *sc, int start, int end, float rate, const short *full)
-{
-	const int	length = sc->length;
-	const int	loop = sc->loopstart >= 0 && sc->loopstart < length ? sc->loopstart : -1;
-	const int	leftvol = ch->leftvol * snd_vol / 256;
-	const int	rightvol = ch->rightvol * snd_vol / 256;
-	double		pos = ch->pos + (double)ch->frac;
-	int		i;
-
-	for (i = start; i < end; i++)
-	{
-		int	i0, i1;
-		float	f, s0, s1, data;
-
-		if (pos >= length)
-		{
-			if (loop < 0)
-			{
-				ch->sfx = NULL;
-				return;
-			}
-			pos = loop + fmod (pos - length, (double)(length - loop));
-		}
-		i0 = (int)pos;
-		i1 = i0 + 1 < length ? i0 + 1 : (loop >= 0 ? loop : i0);
-		f = (float)(pos - i0);
-		if (full) // (windowed sinc: linearly, its highs' images would be heard without the 11 kHz lowpass)
-		{
-			s0 = s1 = VR_SndFullBandAt (full, length, loop, pos) * S_FULLBAND_SCALE;
-		}
-		else if (sc->width == 1) // 8-bit samples as 16-bit ones (the scale table's * 256)
-		{
-			s0 = (float)((signed char)sc->data[i0] * 256);
-			s1 = (float)((signed char)sc->data[i1] * 256);
-		}
-		else
-		{
-			s0 = (float)((signed short *)sc->data)[i0];
-			s1 = (float)((signed short *)sc->data)[i1];
-		}
-		data = s0 + (s1 - s0) * f;
-		paintbuffer[i - paintedtime].left += (int)(data * leftvol);
-		paintbuffer[i - paintedtime].right += (int)(data * rightvol);
-		pos += rate;
-	}
-
-	ch->pos = (int)pos;
-	ch->frac = (float)(pos - ch->pos);
-	ch->end = end + (int)((length - pos) / rate);
-	ch->resampled = 1;
-}
-
-/*
-QVR: vr_snd_fullband 2: paints the channel from its sound's band-limited copy (S_FullBandData; 16-bit, the 8-bit
-sounds' samples * 256 as the scale table's), at SND_PaintChannelFrom8/16's volumes.
-*/
-static void SND_PaintChannelFull (channel_t *ch, sfxcache_t *sc, int count, int paintbufferstart)
-{
-	const short	*sfx = S_FullBandData (sc) + ch->pos;
-	const int	cap = sc->width == 1 && ch->master_vol <= 255 ? 255 : 0x7fff; // (QVR: SND_LOUD's past it)
-	const int	leftvol = q_min (ch->leftvol, cap) * snd_vol / 256 * S_FULLBAND_SCALE;
-	const int	rightvol = q_min (ch->rightvol, cap) * snd_vol / 256 * S_FULLBAND_SCALE;
-	int		i;
-
-	for (i = 0; i < count; i++)
-	{
-		paintbuffer[paintbufferstart + i].left += sfx[i] * leftvol;
-		paintbuffer[paintbufferstart + i].right += sfx[i] * rightvol;
-	}
-	ch->pos += count;
-}
+#include "vr/iw/snd_mix_paintrate.c" // QVR: slow motion and full-band painting (moved out as it was)

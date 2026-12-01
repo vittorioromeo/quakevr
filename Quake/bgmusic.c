@@ -22,6 +22,7 @@
  *
  */
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <string.h>
@@ -39,6 +40,7 @@
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
 #include "snd_vorbis.h"
+// QVR END
 
 #define MUSIC_DIRNAME	"music"
 
@@ -312,46 +314,20 @@ void BGM_Play (const char *filename)
 	Con_Printf("Couldn't handle music file %s\n", filename);
 }
 
-/* QVR: the extensions the streaming handlers play (none with external music off) */
-static int BGM_StreamerExts (const char **exts, unsigned int *types)
-{
-	int numexts = 0;
-	music_handler_t *handler;
-
-	if (!music_handlers || no_extmusic || !bgm_extmusic.value)
-		return 0;
-	for (handler = music_handlers; handler; handler = handler->next)
-	{
-		if (handler->is_available <= 0 || handler->player != BGM_STREAMER)
-			continue;
-		exts[numexts] = handler->ext;
-		types[numexts] = handler->type;
-		numexts++;
-	}
-	return numexts;
-}
-
-/* QVR: whether BGM_PlayCDtrack would find the track (target_vr_music's
- * campaign tracks: a map switches to one only when the player has it) */
-qboolean BGM_TrackAvailable (int track)
-{
-	const char *exts[countof(wanted_handlers)];
-	unsigned int types[countof(wanted_handlers)];
-	vr_musicfile_t file;
-	int numexts = BGM_StreamerExts (exts, types);
-
-	return numexts > 0 && VR_FindMusicTrack (track, exts, numexts, &file);
-}
+#include "vr/iw/bgmusic_streamexts.c" // QVR: the music files outside the search path (owned installs) (moved out as it was)
 
 void BGM_PlayCDtrack (byte track, qboolean looping)
 {
+// QVR BEGIN: the track is found per campaign (vr_music.cpp): a mod's or map
 /* QVR: the track is found per campaign (vr_music.cpp): a mod's or map
  * package's own track first, as the search path always had it, then the
  * active campaign's and Quake's, in the game folders on the search path or
  * read in place from the owned rerelease/store installs (the original Steam
  * Quake ships no music: its tracks are in the rerelease's folders).
  * Within one search path entry, the handler order picks the extension.
+// QVR END
  */
+	// QVR BEGIN: the CD track found where the music search finds it (owned installs, packages)
 	const char *exts[countof(wanted_handlers)];
 	unsigned int types[countof(wanted_handlers)];
 	int numexts, i;
@@ -361,11 +337,12 @@ void BGM_PlayCDtrack (byte track, qboolean looping)
 	numexts = BGM_StreamerExts (exts, types);
 	if (numexts > 0)
 		found = VR_FindMusicTrack (track, exts, numexts, &file);
+	// QVR END
 
 	/* if replaying the same track, just resume playing instead of stopping and restarting*/
-	if (bgmstream && found && bgmsource[0] && !strcmp (file.path, bgmsource) && file.offset == bgmoffset)
+	if (bgmstream && found && bgmsource[0] && !strcmp (file.path, bgmsource) && file.offset == bgmoffset) // QVR: the same file playing: resumed
 	{
-		BGM_Resume ();
+		BGM_Resume (); // QVR: the same file playing: resumed
 		return;
 	}
 
@@ -373,118 +350,32 @@ void BGM_PlayCDtrack (byte track, qboolean looping)
 	if (CDAudio_Play(track, looping) == 0)
 		return;			/* success */
 
-	if (!found)
+	if (!found) // QVR: none found
 		return;
 
-	for (i = 0; i < numexts && q_strcasecmp (exts[i], file.ext); i++)
+	for (i = 0; i < numexts && q_strcasecmp (exts[i], file.ext); i++) // QVR: the found file codec
 		;
 	if (i == numexts)
 		return;
-	bgmstream = S_CodecOpenStreamAt (file.path, file.offset, file.length, file.pak, file.name, types[i], bgmloop);
+	bgmstream = S_CodecOpenStreamAt (file.path, file.offset, file.length, file.pak, file.name, types[i], bgmloop); // QVR: the file read in place
 	if (! bgmstream)
 	{
-		Con_Printf("Couldn't handle music file %s\n", file.path);
+		Con_Printf("Couldn't handle music file %s\n", file.path); // QVR: was the search path handler loop
 		return;
 	}
+	// QVR BEGIN: the file playing (resume check) and the log line
 	q_strlcpy (bgmsource, file.path, sizeof (bgmsource));
 	bgmoffset = file.offset;
 	Con_Printf ("[skipnotify]VR music: track %d -> %s%s%s (from %s)\n", (int)track, file.path,
 		file.pak ? " : " : "", file.pak ? file.name : "", file.source);
+	// QVR END
 }
 
-/* QVR: vr_music_decode [track] [ms]: decodes the start of a CD track (the
- * map's own by default, 3000 ms) through the search, codec and stream
- * BGM_PlayCDtrack plays it with, and prints "VR music decode: track N ->
- * <file> (<ext>, <decoder>) R Hz, C ch: F frames, peak P, hash H, rewind ok"
- * (the loop's rewind reads the first block again) or why not.
- * For tests (questogg_test.sh: the Quest's Ogg decoder under -fakeandroid,
- * against the PC's) and Debug > Tools' "Music Decode". The codecs start with
- * the sound: none with -nosound. */
-static void BGM_Decode_f (void)
-{
-	const char *exts[countof(wanted_handlers)];
-	unsigned int types[countof(wanted_handlers)];
-	const int track = Cmd_Argc () > 1 ? atoi (Cmd_Argv (1)) : cl.cdtrack;
-	const int ms = Cmd_Argc () > 2 ? q_max (1, atoi (Cmd_Argv (2))) : 3000;
-	vr_musicfile_t file;
-	snd_stream_t *stream;
-	const char *decoder;
-	byte raw[16384];
-	unsigned int hash = 2166136261u, firsthash = 0;	/* FNV-1a of the PCM bytes (all, the first block's) */
-	const char *rewound;
-	int numexts, i, j, res = 0, frames = 0, want, framebytes, chunk, peak = 0, firstbytes = 0;
-
-	numexts = BGM_StreamerExts (exts, types);
-	if (numexts == 0)
-	{
-		Con_Printf ("VR music decode: track %d -> no music codecs (the sound off, -noextmusic or bgm_extmusic 0)\n", track);
-		return;
-	}
-	if (!VR_FindMusicTrack (track, exts, numexts, &file))
-	{
-		Con_Printf ("VR music decode: track %d -> none\n", track);
-		return;
-	}
-	for (i = 0; i < numexts && q_strcasecmp (exts[i], file.ext); i++)
-		;
-	if (i == numexts)
-		return;
-	stream = S_CodecOpenStreamAt (file.path, file.offset, file.length, file.pak, file.name, types[i], false);
-	if (!stream)
-	{
-		Con_Printf ("VR music decode: track %d -> %s: not opened\n", track, file.path);
-		return;
-	}
-
-	decoder = file.ext;
-#if defined(USE_CODEC_VORBIS)
-	if (types[i] == CODECTYPE_VORBIS)
-		decoder = S_VORBIS_DecoderName ();
-#endif
-	framebytes = stream->info.width * stream->info.channels;
-	want = (int) ((long long) stream->info.rate * ms / 1000);
-	while (framebytes > 0 && frames < want)
-	{
-		chunk = q_min ((int) sizeof (raw) / framebytes, want - frames) * framebytes;
-		res = S_CodecReadStream (stream, chunk, raw);
-		if (res <= 0)
-			break;
-		for (j = 0; j < res; j++)
-			hash = (hash ^ raw[j]) * 16777619u;
-		if (!firstbytes)
-		{
-			firstbytes = res;
-			firsthash = hash;
-		}
-		if (stream->info.width == 2)
-		{
-			for (j = 0; j + 1 < res; j += 2)
-			{
-				short s;
-				memcpy (&s, raw + j, sizeof (s));
-				peak = q_max (peak, abs (s));
-			}
-		}
-		frames += res / framebytes;
-	}
-	/* the loop's rewind (every CD track loops): the first block again, the same bytes */
-	rewound = "rewind failed";
-	if (firstbytes > 0 && S_CodecRewindStream (stream) == 0 && S_CodecReadStream (stream, firstbytes, raw) == firstbytes)
-	{
-		unsigned int again = 2166136261u;
-		for (j = 0; j < firstbytes; j++)
-			again = (again ^ raw[j]) * 16777619u;
-		rewound = again == firsthash ? "rewind ok" : "rewind differs";
-	}
-	Con_Printf ("VR music decode: track %d -> %s%s%s (%s, %s) %d Hz, %d ch: %d frames, peak %d, hash %08x, %s%s\n", track,
-		file.path, file.pak ? " : " : "", file.pak ? file.name : "", file.ext, decoder, stream->info.rate,
-		stream->info.channels, frames, peak, hash, rewound, res < 0 ? ", read error" : "");
-	S_CodecCloseStream (stream);
-}
+#include "vr/iw/bgmusic_decode.c" // QVR: vr_music_decode, the music decoder test (moved out as it was)
 
 void BGM_Stop (void)
 {
-	bgmsource[0] = 0;
+	bgmsource[0] = 0; // QVR: the file playing: none
 	if (bgmstream)
 	{
 		bgmstream->status = STREAM_NONE;

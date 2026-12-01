@@ -82,8 +82,7 @@ constexpr AllEntry allEntries[] = {
     {"cvar_areas", 12, "CVAR AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_cvar_areas.py: Quake/vr/vr_cvars.hpp)", true},
     {"tunable_areas", 12, "TUNABLE AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_tunable_areas.py: Quake/vr/vr_tunables.hpp)", true},
     {"gl_api", 12, "GL API CHECK FAILED (run python Misc/quakevr/includes/gen_q_glapi.py: Quake/q_gl.h)", true},
-    // Reporting only until B8 (host + audio) is 100% marked; then make it fatal like the rest.
-    {"iw_markers", 12, "IW MARKERS CHECK FAILED (mark the change `// QVR: why`: docs/vr-port/IRONWAIL_ISOLATION.md; Misc/quakevr/iw_diff.py --check --strict lists them)", false},
+    {"iw_markers", 12, "IW MARKERS CHECK FAILED (mark the change `// QVR: why`: docs/vr-port/IRONWAIL_ISOLATION.md; Misc/quakevr/iw_diff.py --check --strict lists them)", true},
 };
 
 const Check* findCheck(za::StringView name)

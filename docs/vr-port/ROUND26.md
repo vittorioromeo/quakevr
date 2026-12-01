@@ -14898,5 +14898,26 @@ Misc/quakevr/compile_db.py now inserts -imsvc entries (MSVC STL + atlmfc, Window
 ## braidrelief (2026-12-01)
 vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchanged, colour untouched. Shots: scratch/braid_0.8.png, braid_1.2.png (vr_rope_test in vrropes, not a close up).
 
+## Ironwail isolation, batch B8 host + audio (branch agent/iwmove8, 2026-12-01)
+- IRONWAIL_ISOLATION.md's five steps on host.c, every snd_* and bgmusic* (27 files): all 100% marked, `iw_diff.py
+  --check --strict` has no line for them. Batch: +2771/-347, 66% marked -> +1804/-342, 100%.
+- Per file (+/- vs upstream, marked before -> 100%): host.c +680/-131 87% -> +635/-131; snd_dma.c +820/-46 77% ->
+  +313/-46; snd_mix.c +583/-61 66% -> +349/-61; snd_vorbis.c +206/-28 17% -> +129/-18; bgmusic.c +169/-48 29% ->
+  +65/-53; snd_mem.c 57% (+138/-11), snd_sdl.c 17% (+61/-4), snd_codec.c +52/-3 33% -> +11/-3; the 19 small codec
+  files and headers (includes rounds, the counted heap) 0-50% -> 100% at the same size or +1-2 lines.
+- Moved as they were to `Quake/vr/iw/` (25 files, included at the same place): host_clearseats, host_keepmapmodels,
+  host_autosavenow, host_nextseat, host_fixedclock (its include above _Host_Frame's comment); snd_dma_seats, _sfxlist,
+  _mixstate, _mixstats, _forget, _cutoffs, _defer, _seatambient, _mixpool, _soundtime, _mixjob; snd_mix_transfertest,
+  _seatlevels, _seatwater, _desk, _paintrate; snd_vorbis_state, snd_vorbis_stb; snd_codec_openat; bgmusic_streamexts,
+  bgmusic_decode. Kept inline, bracketed: Host_SendPrespawn (upstream's prespawn lines as a function), snd_mix.c's
+  tests' lowpass and shadow filters (their function-local statics would fail the statics check under vr/), the paint
+  loop's S_PaintChannel (upstream's loop body).
+- One reorder, no behaviour change: snd_vorbis.c's S_VORBIS_CodecInitialize/Shutdown back at upstream's place (the
+  `#if VORBIS_HAVE_LIB` split around them); the trailing blank line upstream has restored. Everything else is token for
+  token origin/next's once the iw blocks are inlined (scratch/iwmove8_same.py).
+- seat_state_allowlist.txt: the 9 moved snd_dma.c variables listed under their iw files (renamed, nothing added).
 ## iwmove9 (B9 platform/build/rest + the plan's last step)
 B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` pairs, hooks `// QVR: ...`, 30 blocks of 4+ lines bracketed (`--check --strict` is silent for B9); `Makefile.w64`'s cosmetic win32 -> win64 comment edit reverted. `iw_diff.py` counts a deleted file as marked. Added `iw_markers` to qvr_checks (`iw_diff.py --check --strict`): REPORTING-ONLY (non-fatal in `main.cpp`'s allEntries) because B8 (host + audio, 66%) is not shipped: flip its `fatal` to true when iwmove8 is in. IRONWAIL_ISOLATION.md / IRONWAIL_DIFF.md totals regenerated (97% marked, +21098/-7272). `seat_state --tighten` dropped 40 stale allowlist entries (not ~53).
+- iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
+- Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
+  music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.
