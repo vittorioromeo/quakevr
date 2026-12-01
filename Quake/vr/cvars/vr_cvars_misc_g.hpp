@@ -60,6 +60,7 @@ extern cvar_t vr_glove_thickness;
 extern cvar_t vr_glove_paint;
 extern cvar_t vr_glove_retro;
 extern cvar_t vr_glove_relief;
+extern cvar_t vr_gear_anchor;
 extern cvar_t vr_grenade_pouch_seated_x;
 extern cvar_t vr_grenade_pouch_seated_y;
 extern cvar_t vr_grenade_pouch_seated_z;

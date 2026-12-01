@@ -43,7 +43,7 @@ inline constexpr Tunable vr_bot_navmesh_range{"vr_bot_navmesh_range", "1200", tu
 inline constexpr Tunable vr_bot_navmesh_memory{"vr_bot_navmesh_memory", "5", tunableValue("5")};
 inline constexpr Tunable vr_bot_navmesh_detour{"vr_bot_navmesh_detour", "1.5", tunableValue("1.5")};
 #else
-extern Tunable tunables[2959]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2965]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[17];
 inline constexpr Tunable& vr_box3d_player_push = tunables[18];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[19];
@@ -54,29 +54,29 @@ inline constexpr Tunable& vr_brush_bake_ms = tunables[137];
 inline constexpr Tunable& vr_brush_luxel = tunables[138];
 inline constexpr Tunable& vr_brush_bake_fill = tunables[139];
 inline constexpr Tunable& vr_brush_bake_reach = tunables[140];
-inline constexpr Tunable& vr_body_arm_soft = tunables[163];
-inline constexpr Tunable& vr_bodytrack_torso = tunables[164];
-inline constexpr Tunable& vr_bodytrack_arm_fit_stretch = tunables[165];
-inline constexpr Tunable& vr_bodytrack_legs = tunables[166];
-inline constexpr Tunable& vr_bodytrack_confidence = tunables[167];
-inline constexpr Tunable& vr_bodytrack_smooth = tunables[168];
-inline constexpr Tunable& vr_box3d_hand_hold_mass = tunables[222];
-inline constexpr Tunable& vr_box3d_throw_grace_speed = tunables[223];
-inline constexpr Tunable& vr_box3d_hand_mass = tunables[224];
-inline constexpr Tunable& vr_box3d_press_max = tunables[225];
-inline constexpr Tunable& vr_box3d_push_force = tunables[226];
-inline constexpr Tunable& vr_box3d_weapon_arm_mass = tunables[227];
-inline constexpr Tunable& vr_button_weapon_reach = tunables[457];
-inline constexpr Tunable& vr_button_prop = tunables[458];
-inline constexpr Tunable& vr_button_prop_reach = tunables[459];
-inline constexpr Tunable& vr_button_throw_speed = tunables[460];
-inline constexpr Tunable& vr_bash_deflect_radius = tunables[949];
-inline constexpr Tunable& vr_bash_damage = tunables[1244];
-inline constexpr Tunable& vr_bash_push = tunables[1245];
-inline constexpr Tunable& vr_body_crouch_lean_most = tunables[2515];
-inline constexpr Tunable& vr_bot_navmesh_range = tunables[2724];
-inline constexpr Tunable& vr_bot_navmesh_memory = tunables[2725];
-inline constexpr Tunable& vr_bot_navmesh_detour = tunables[2726];
+inline constexpr Tunable& vr_body_arm_soft = tunables[165];
+inline constexpr Tunable& vr_bodytrack_torso = tunables[166];
+inline constexpr Tunable& vr_bodytrack_arm_fit_stretch = tunables[167];
+inline constexpr Tunable& vr_bodytrack_legs = tunables[168];
+inline constexpr Tunable& vr_bodytrack_confidence = tunables[169];
+inline constexpr Tunable& vr_bodytrack_smooth = tunables[170];
+inline constexpr Tunable& vr_box3d_hand_hold_mass = tunables[224];
+inline constexpr Tunable& vr_box3d_throw_grace_speed = tunables[225];
+inline constexpr Tunable& vr_box3d_hand_mass = tunables[226];
+inline constexpr Tunable& vr_box3d_press_max = tunables[227];
+inline constexpr Tunable& vr_box3d_push_force = tunables[228];
+inline constexpr Tunable& vr_box3d_weapon_arm_mass = tunables[229];
+inline constexpr Tunable& vr_button_weapon_reach = tunables[459];
+inline constexpr Tunable& vr_button_prop = tunables[460];
+inline constexpr Tunable& vr_button_prop_reach = tunables[461];
+inline constexpr Tunable& vr_button_throw_speed = tunables[462];
+inline constexpr Tunable& vr_bash_deflect_radius = tunables[951];
+inline constexpr Tunable& vr_bash_damage = tunables[1246];
+inline constexpr Tunable& vr_bash_push = tunables[1247];
+inline constexpr Tunable& vr_body_crouch_lean_most = tunables[2521];
+inline constexpr Tunable& vr_bot_navmesh_range = tunables[2730];
+inline constexpr Tunable& vr_bot_navmesh_memory = tunables[2731];
+inline constexpr Tunable& vr_bot_navmesh_detour = tunables[2732];
 #endif
 
 } // namespace qvr

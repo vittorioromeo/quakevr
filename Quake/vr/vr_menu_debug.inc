@@ -158,6 +158,10 @@ za::Vector<Item> pageDebugViews()
         command("Print Holster Zones", "vr_holster_zones_report")
             .help("vr_holster_zones_report: each zone's middle and size (units from the eyes) and how deep each hand's "
                   "points are in each (under 1: inside), the old spheres' share beside."),
+        command("Check Equipment Anchor Headset", "vr_gear_anchor_test still; vr_gear_anchor_test verdict")
+            .help("vr_gear_anchor_test still (Equipment Anchor, on Holster Calibration): with Headset, every holster and "
+                  "pouch from where you stand now, leant, the hips turned and walked: each stays as far off your head "
+                  "(passes: within 1 unit); the console shows each check."),
         command("Print Holster Setup", "vr_holstersetup_report")
             .help("vr_holstersetup_report: whether Holster Setup runs (Options > Holster Calibration), "
                   "what is held, and each holster's and pouch's reach point (units from the eyes: forward, right, up) and size."),
@@ -1284,6 +1288,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flat_kick_disarm_test sweep: flat-screen, ground kicks with the armed grunt's weapon placed -16 to 16 units "
                   "beside the foot's path (every 2): prints which disarm and the rate (Front Kick: Disarm Only On The Weapon, "
                   "Disarm Margin). Ends \"flat_kick_disarm_test: N passed, M failed\"."),
+        command("Front Kick Camera Tilt Test", "map vrtesthall; god; notarget; vr_flat_kick_tilt_test")
+            .help("vr_flat_kick_tilt_test [shots]: flat-screen, the camera's tilt of the kick (Front Kick: Aim: Camera rows): its "
+                  "caps; a downed grunt kicked looking down at it, missed without the tilt and hit with it; the camera 80 deg down "
+                  "capped; a jumping kick looking down. Ends \"flat_kick_tilt_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),

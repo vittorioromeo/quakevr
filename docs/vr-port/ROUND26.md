@@ -14608,3 +14608,82 @@ GitHub #85 item 2 (a player's request he accepted): optional context-sensitive a
   nailgun's magazine dropped, taken, seated, fired; a grenade-pouch grenade by the trigger, kept by the grip, pin pulled.
   Scenario `pouchtrigger`. Not tested headless: the two-handed off hand, the holster-with-trigger-held sequence, MP (the
   pref is sent like the others).
+## holsteranchor: Equipment Anchor Headset, holsters and pouches kept from the headset (GitHub #85 item 1; branch agent/holsteranchor, 2026-12-01)
+- **Setting:** Options > Holster Calibration > Equipment Anchor (`vr_gear_anchor`, archived, QVR_OWN): Body (0, as before,
+  the default) or Headset (1, VR only). Headset: every holster and pouch keeps its offset from the head as the calibrated
+  standing body has it (Holster Setup's and the offsets' places unchanged), whatever the body does: leaning, the hips'
+  turn, walking, the legs' animation and the crouched pose's shift no longer move them. Pavlov's way, the player's request.
+- **Placement (vr_body.cpp `Carrier`):** the one thing that carries the standing body's points to now, for the zones the hands
+  reach for and the drawn gear alike (holsterPositions, pouchPosition, ammoPouchPosition; Body: the avatar's Follower plus
+  onTheThigh/onBothThighs/crouchShift exactly as before). Headset: `head + turn(gearYaw - bodyYaw) * (point - standing head)`,
+  where `head` is the eyes as they would be upright (their swing about the neck, 8 cm forward / 8 cm up as vr_climb.cpp's,
+  taken out: looking down at a holster moves nothing), the height the head's less the standing body's drop (crouching takes
+  them down with you), clamped 10 cm over the floor. The drawn holsters' and pouches' turn off the body and the zones'
+  frames take `body::gearYaw(s)` (vr_view.cpp setupHolsters and both pouches, vr_holsterzones.cpp).
+- **Yaw (vr_torso.cpp `gearYaw`):** the head's (headYawBlended) in the play space (snap/smooth turns turn them at once), still
+  until the head is more than `vr_gear_anchor_deadzone` (45 deg) off, then eased all the way at `vr_gear_anchor_speed`
+  (4/s) to within 1 deg. Position is not smoothed (a headset's position does not jitter visibly; any lag shows walking).
+  hands::State gains `gearOnHead`, `gearYaw` (set in vr_hands.cpp after the torso's yaw).
+- **Not changed:** the IK body (drawn as before), chestAnchor (the virtual stock's shoulders, the AD tank), flat-screen play,
+  other players' bodies (their states never set gearOnHead), seated play's own turn cvars (draw-time, unaffected).
+- **Tests:** Misc/quakevr/gearanchor_test.sh (vr_gear_anchor_test still/mark/flick/follow/verdict): 9/0 in the engine, 2/0
+  script: leant 30 deg, hips 45 deg, walked 100 units, all three: 0.00 units off the head each (limit 1); head pitched 40
+  and rolled 15 about the neck: 0.00 moved; Body mode's hip turn moves them 9.6 (contrast); a 40 deg glance for 0.3 s:
+  0 deg turned (deadzone 45); the head 90 deg round for 2 s: 1.0 deg off. Body mode equal to before: vr_seated_status's
+  holster and pouch lines identical with origin/next's build (same script, diffed). Debug menu: Check Equipment Anchor
+  Headset. Review: qvr-kit/review/1201gh85/holsteranchor_body_vs_headset.png (head 35 deg left: Body's zones turned with
+  the torso, Headset's square to the gear's yaw).
+- **Open:** Holster Setup's drag still edits the standing places (it shows the boxes where the carrier puts them); lying down
+  and climbing in Headset mode keep them off the head (clamped over the floor), not on the body.
+
+## qvr.ps1: build and run any configuration from PowerShell, flat or VR, no Visual Studio (branch agent/qvrps1, 2026-12-01)
+
+His ask: PowerShell commands replacing the Visual Studio GUI, CMake + Ninja underneath, build or build and run any
+configuration, easy switching between flat and VR. `qvr.ps1` (repository root; Windows PowerShell 5.1 or 7, no developer
+prompt) over CMakePresets.json: `qvr build|run|br|rebuild|clean|configure [config]`, `qvr configs`, `qvr mode flat|vr`
+(kept in build/qvr.json, git-ignored), `qvr default <config>`, `qvr basedir <folder>`, `qvr help`. Run = his
+ironwail.vcxproj.user setup (game folder as working directory, `-basedir <it> -game quakevr`, `-flatscreenmode` in flat
+mode), the console log streamed (-condebugfile build/win-<config>/qconsole.log), the exit code shown and returned;
+`-- <args>` to the game; -Headless as the tests (hidden, no dialogs, +vr_backend mock in VR). Misc/quakevr/qvr_profile.ps1
+(dot-source in $PROFILE): the `qvr` alias with tab completion (commands, presets, flat/vr), `qb`, `qr`, `qbr`.
+New presets release-tracy (ThinLTO + Tracy, = Release-Tracy) and release-tracyfull (Tracy, call stacks 8, system tracing,
+no ThinLTO, = Release-TracyFull): vr.cmake QVR_TRACY / QVR_TRACY_CALLSTACK / QVR_TRACY_SYSTEM_TRACING (TracyClient.cpp as
+the qvr_tracy library, Tracy's defines on what ironwail.vcxproj compiles, dbghelp). How-to: BUILD_SPEED.md, "Command line
+(no Visual Studio): qvr.ps1". Checked from a plain powershell.exe: build release/debug/release-tracyfull, br flat
+headless on e1m1 (exit 0), run VR on the mock, mode persisting, completion (TabExpansion2), a compile error stopping the
+build with the error shown. release-tracy (ThinLTO) not built here (the same code as tracyfull plus release-lto's flags).
+## kickaim: the camera tilts the front kick and the jump kick a little, capped (branch agent/kickaim, 2026-12-01)
+His words (words_1201flat item 6): "Make the kicky and jump kick target slightly affected by the crosshair/camera aim, but
+not too much. The player should be able to kick down at a grunt who's on the floor, and adjust their aim a bit. However this
+should only affect the kick aim slightly and be capped, we don't want extreme angles and the kick should still mostly be a
+front kick. Make this tunable."
+- **Behaviour:** `flatkick::aimTilt` (vr_flatkick.cpp) gives the camera's share of the kick: `vr_flat_kick_tilt_share`
+  (0.4) of the view's pitch off level, capped at `vr_flat_kick_tilt_down` (20 deg) and `vr_flat_kick_tilt_up` (8), and of
+  its yaw off the kick's front, capped at `vr_flat_kick_tilt_yaw` (8). `torsoAim` (shared by the game's VR_FlatKick and
+  the drawn leg's press, so the ground and the jumping kick alike) turns the foot's line from the hip (footPath's estimate:
+  4 units under his origin, 40 long, to the torso height plus `vr_flat_kick_aim_up`) by the tilt's pitch and goes for the
+  height it then reaches (down to 2 units over his box bottom, `aimFloor`); looking down also lets lower things into the
+  target search (the band's floor drops by the tilt). No tilt: the height exactly as before. The game's sweep goes at that
+  height, the drawn leg reaches for it (its own reach and clamp), footPath follows the drawn leg. Rows under Debug >
+  Tunables > Front Kick: Aim: Camera Share / Camera Down Cap / Camera Up Cap / Camera Side Cap.
+- **Yaw (decision):** the flat kick's front is the view's own yaw (kick2h moved it off the body's stance turn), so the
+  camera has no yaw off it and the side tilt is 0 in flat play; the cap is applied in aimTilt (tested on it directly) for
+  a kick whose front is the body's. The cone's axis (torsoAim's `fwd`) takes the tilt's yaw. VR: the front kick is
+  flat-screen only (flatplay::active), nothing to share there.
+- **Downed grunts:** a knocked-down grunt is SOLID 5 (not in torsoAim's target search: the aim stays his own torso height,
+  27.6 in vrtesthall), its ragdoll lies with its body 4-12 units over the floor, and the game's sweep tests its model
+  (hitmodel, precise). With the camera ~50 deg down at it, the kick before (share 0) passed over it (hits 0); tilted (20,
+  the cap) it goes at 13.9 and hits. The drawn leg's hip-to-foot line at full extension: 21.5 deg up level, 3.0 down
+  tilted (the camera 80 down: the same, capped); a jumping kick 19.7 down.
+- **Test** `vr_flat_kick_tilt_test [shots]` (Debug > Tests > Front Kick Camera Tilt Test; -flatscreenmode, vrtesthall,
+  god, notarget; Quake/vr/vr_flatkick_tilt.cpp) 12/0: the caps logged (80 down -> 20.0, 80 up -> -8.0, 60 left/right ->
+  yaw 8.0/-8.0, 10 down -> 4.0, a pitch of 350 -> -4.0); a downed grunt (vr_knockdown_test 0, waited on until its box is
+  low and its model is met by level lines 4-12 units over the floor; him moved to 24 units from the body, each kick from
+  his first place) kicked looking down: missed with share 0, hit as tuned; the camera 80 down capped, the leg not steeper
+  than 50 deg; a jumping kick tilted down too (it does not reach the body from the air: logged only). The kick waits for
+  the game's blow cooldown (`vr_bash_time`: a landed blow's kick right after is refused by VR_FlatShove). `shots`: side and
+  eye frames at full extension; review qvr-kit/review/1201flat/kickaim_downed_grunt.png.
+- Seen, not changed: the game's hit model of a ragdoll is its pose as last drawn: a downed grunt out of view (the side
+  orbit camera) is never met low (the test keeps his eyes on it till the kick).
+- Tests: vr_flat_kick_tilt_test 12/0, vr_flat_kick_test 14/0, vr_flat_kick_aim_test 4/0, vr_flat_kick_jump_test 8/0,
+  vr_flat_kick_hit_test 17/0, vr_flat_kick_disarm_test 40/0, tunables_test 13/0. Scene `flatkick_tilt`.

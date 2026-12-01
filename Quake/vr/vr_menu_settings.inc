@@ -205,6 +205,7 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
                   "stick up or down). The belt flashlight too: turn your hand to turn it; resizing it sizes its grab zone, "
                   "not the torch. Symmetry moves the other one of the pair mirrored. Done keeps it, Cancel puts "
                   "everything back. Seated, it sets the seated places. Single player only."),
+        row(opt::vr_gear_anchor),
         row(opt::vr_menu_holster_hip_x)
             .help(holsterHelp),
         row(opt::vr_menu_holster_hip_y)

@@ -43,6 +43,8 @@
 #include "vr_testkit.hpp"
 #include "vr_weapon_ids.h"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Asin.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -60,6 +62,12 @@ constexpr glm::vec3 kickUp{0.f, 0.f, 1.f};
 // The kick's reach in height (the foot's aim, units over the kicker's box bottom): a leg reaches no higher, no lower.
 constexpr float aimLowest = 10.f;
 constexpr float aimHighest = 50.f;
+// kickaim: looking down, the kick reaches lower: down to this over the box bottom (a body on the floor).
+constexpr float aimFloor = 2.f;
+// The kick's foot path as the game estimates it (footPath: a remote client's; torsoAim's tilt): his hip a little under
+// his origin, the leg about 1.4 thigh-and-shin lengths of a man's 28 units out, as the drawn kick's.
+constexpr float pathHipUnder = 4.f;
+constexpr float pathReach = 40.f;
 
 // The kicking leg's chain is solved this share short of straight (its length times its stretch): the knee keeps a little
 // bend, on its own side, and never pops through.
@@ -130,6 +138,7 @@ struct Kick
     float footZ{0.f};       // ... its height (the world)
     bool extended{false};   // the leg at full extension (the first frame from the impact, whatever the camera; kick2h):
     float footYaw{0.f};     // ... the hip-to-foot line's level yaw off the view's (degrees, + to his left)
+    float footPitch{0.f};   // ... its pitch (degrees, down +; kickaim)
     float bodyYaw{0.f};     // ... the body's yaw off the view then (the long gun's stance turn, flatsight::stanceYaw)
     float speed{1.f};       // its animation's speed, set at the press (kickhit: flatplay::tiredSpeed, low stamina's)
     // kickhit: the foot's path as drawn (leg, its last frame; footPath, the game's): the hip and the full extension off
@@ -234,7 +243,7 @@ void aimAtPress(Kick& k)
     const progs::ServerVm vm;
     if(const edict_t* p = progs::localPlayer())
     {
-        const Aim a = torsoAim(p, cl.viewangles[YAW]);
+        const Aim a = torsoAim(p, cl.viewangles[YAW], cl.viewangles[PITCH]);
         k.aimFound = true;
         k.aimZ = a.z;
         k.aimRel = a.z - p->v.origin[2]; // (off his origin on the server: the drawn one trails it by a frame's rise in a jump)
@@ -284,10 +293,12 @@ void report_f()
     Con_Printf("flatkick: drawn leg: knee rise %.2f of the thigh, bend side min %.1f, longest bone x%.3f, foot on screen %s %.2f %.2f "
                "(z %.1f)\n",
         k.kneeRise, k.bendMin < 1e8f ? k.bendMin : 0.f, k.stretchMax, k.footSeen ? "at" : "unseen", k.footX, k.footY, k.footZ);
-    Con_Printf("flatkick: the hip-to-foot line at full extension %.1f deg off the view (the body %.1f off it)\n", k.footYaw, k.bodyYaw);
+    Con_Printf("flatkick: the hip-to-foot line at full extension %.1f deg off the view (the body %.1f off it), %.1f deg down\n", k.footYaw,
+        k.bodyYaw, k.footPitch);
     const GameReport& r = report;
     Con_Printf("flatkick: game kicks %d shoves %d aim z %.1f torso %.1f target %d hits %d push %.2f stamina %.1f chance %.3f\n",
         r.kicks, r.shoves, r.aimZ, r.torsoZ, r.target, r.hits, r.push, r.stamina, r.chance);
+    Con_Printf("flatkick: game tilt %.1f down %.1f left (view pitch %.1f)\n", r.tiltPitch, r.tiltYaw, r.viewPitch);
 }
 
 // ---- vr_flat_kick_test ----------------------------------------------------------------------------------------------
@@ -1427,6 +1438,7 @@ void init()
     Cmd_AddCommand("vr_flat_kick_hit_test", hitTest_f); // Debug > Tests (kickhit)
     jumpTestInit(); // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
     disarmTestInit(); // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
+    tiltTestInit(); // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
 }
 
 void press(const char* from)
@@ -1491,6 +1503,7 @@ void frame(bool on)
     hitTestFrame();
     jumpTestFrame();
     disarmTestFrame();
+    tiltTestFrame();
     Kick& k = st();
     if(!on)
     {
@@ -1697,6 +1710,8 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
     {
         k.extended = true;
         k.footYaw = geom::yawDelta(geom::yawOf(foot - hip), cl.viewangles[YAW]);
+        const glm::vec3 line = foot - hip;
+        k.footPitch = glm::degrees(za::atan2(-line.z, glm::length(glm::vec2{line.x, line.y})));
         k.bodyYaw = flatsight::stanceYaw();
     }
 }
@@ -1784,20 +1799,39 @@ void view(float yaw, glm::vec3& angles, glm::vec3& shift)
     shift += -fwd * (follow * back + p.j * za::clamp(vr_flat_kick_cam_impact_back.value, -16.f, 16.f)) - kickUp * (follow * down);
 }
 
-Aim torsoAim(const edict_s* player, float yaw)
+Tilt aimTilt(float frontYaw, float camYaw, float camPitch)
+{
+    const float share = za::clamp(vr_flat_kick_tilt_share.value, 0.f, 1.f);
+    const float down = za::clamp(vr_flat_kick_tilt_down.value, 0.f, 60.f);
+    const float up = za::clamp(vr_flat_kick_tilt_up.value, 0.f, 60.f);
+    const float side = za::clamp(vr_flat_kick_tilt_yaw.value, 0.f, 60.f);
+    Tilt t;
+    t.pitch = za::clamp(share * geom::yawDelta(camPitch, 0.f), -up, down);
+    t.yaw = za::clamp(share * geom::yawDelta(camYaw, frontYaw), -side, side);
+    return t;
+}
+
+Aim torsoAim(const edict_s* player, float yaw, float pitch)
 {
     Aim a;
     if(!player)
     {
         return a;
     }
+    // kickaim: the camera's tilt (the flat kick's front is the view's yaw: no yaw tilt there).
+    const Tilt tilt = aimTilt(yaw, yaw, pitch);
+    a.tiltPitch = tilt.pitch;
+    a.tiltYaw = tilt.yaw;
+    const float tiltRad = glm::radians(tilt.pitch);
     const float torso = za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
     const float bottom = player->v.absmin[2];
     const auto reachable = [bottom](float z) { return za::clamp(z, bottom + aimLowest, bottom + aimHighest); };
+    // (Looking down: as low as the tilt brings the foot, a body on the floor in reach.)
+    const float lowest = tilt.pitch > 0.f ? za::max(aimFloor, aimLowest - pathReach * za::sin(tiltRad)) : aimLowest;
     a.z = reachable(bottom + (player->v.absmax[2] - bottom) * torso);
     const glm::vec3 org = geom::vec(player->v.origin);
-    // (The cone's axis: the level look (kickdisarm2: narrowed to vr_flat_kick_aim_cone 25); a tilt of the aim goes here.)
-    const glm::vec3 fwd = levelFwdOf(yaw);
+    // (The cone's axis: the level look (kickdisarm2: narrowed to vr_flat_kick_aim_cone 25), turned by the tilt's yaw.)
+    const glm::vec3 fwd = levelFwdOf(yaw + tilt.yaw);
     const float range = za::clamp(vr_flat_kick_aim_range.value, 0.f, 400.f);
     const float cosCone = za::cos(glm::radians(za::clamp(vr_flat_kick_aim_cone.value, 0.f, 90.f)));
     float best = 1e9f;
@@ -1815,7 +1849,7 @@ Aim torsoAim(const edict_s* player, float yaw)
             continue;
         }
         // (Within a leg's reach in height: its box over his feet and under his eyes.)
-        if(e->v.absmax[2] < bottom + aimLowest || e->v.absmin[2] > bottom + aimHighest)
+        if(e->v.absmax[2] < bottom + lowest || e->v.absmin[2] > bottom + aimHighest)
         {
             continue;
         }
@@ -1834,7 +1868,25 @@ Aim torsoAim(const edict_s* player, float yaw)
         a.dist = dist;
         a.z = reachable(e->v.absmin[2] + (e->v.absmax[2] - e->v.absmin[2]) * torso);
     }
+    // kickaim: the foot's line from the hip (pathReach long, to the height above plus vr_flat_kick_aim_up) turned by the
+    // tilt's pitch; the height it then goes for. (No tilt: the height as it was.)
+    if(tilt.pitch != 0.f)
+    {
+        const float hip = org.z - pathHipUnder;
+        const float up = za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
+        const float dz = za::clamp(a.z + up - hip, -0.6f * pathReach, 0.9f * pathReach);
+        const float turned = pathReach * za::sin(za::asin(dz / pathReach) - tiltRad);
+        a.z = za::clamp(hip + za::clamp(turned, -0.6f * pathReach, 0.9f * pathReach) - up, bottom + aimFloor, bottom + aimHighest);
+    }
     return a;
+}
+
+bool extension(float& yaw, float& pitch)
+{
+    const Kick& k = st();
+    yaw = k.footYaw;
+    pitch = k.footPitch;
+    return k.extended;
 }
 
 GameReport& gameReport()
@@ -1955,11 +2007,9 @@ void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm
         to = org + k->extOff;
         return;
     }
-    // (Not drawn here, a remote client's: his hip a little under his origin, the leg about 1.4 thigh-and-shin lengths of
-    // a man's 28 units out, as the drawn kick's.)
-    constexpr float hipUnder = 4.f;
-    constexpr float reach = 40.f;
-    from = org - kickUp * hipUnder;
+    // (Not drawn here, a remote client's: pathHipUnder, pathReach.)
+    constexpr float reach = pathReach;
+    from = org - kickUp * pathHipUnder;
     const float dz = za::clamp(aimZ + za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f) - from.z, -0.6f * reach, 0.9f * reach);
     to = from + levelFwdOf(yaw) * za::sqrt(za::max(0.f, reach * reach - dz * dz)) + kickUp * dz;
 }

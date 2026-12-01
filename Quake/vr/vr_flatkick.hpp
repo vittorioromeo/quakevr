@@ -30,6 +30,9 @@ void jumpTestFrame();
 // kickmelee: vr_flat_kick_disarm_test (vr_flatkick_disarm.cpp): its command; its step once a frame (from frame()).
 void disarmTestInit();
 void disarmTestFrame();
+// kickaim: vr_flat_kick_tilt_test (vr_flatkick_tilt.cpp): its command; its step once a frame (from frame()).
+void tiltTestInit();
+void tiltTestFrame();
 
 // The kick key's press (flatplay's keys) or vr_flat_kick_now: a kick starts unless one runs or it cools down.
 void press(const char* from);
@@ -89,14 +92,33 @@ void view(float yaw, glm::vec3& angles, glm::vec3& shift);
 // a thing a shove moves: solid, damageable) within vr_flat_kick_aim_cone degrees of the level look at `yaw` and
 // vr_flat_kick_aim_range units, the nearest; its torso's height (vr_flat_kick_aim_torso of its box up from its bottom).
 // None in front: the player's own torso height. On the VM that runs now (the server's).
+// kickaim (his words 2026-12-01, words_1201flat item 6: "Make the kicky and jump kick target slightly affected by the
+// crosshair/camera aim, but not too much"): the camera's pitch `pitch` (degrees, down +) tilts the kick (aimTilt): the
+// foot's line from the hip turned down or up by the tilt (z), lower things in reach when it looks down.
 struct Aim
 {
     bool found{false};
     float z{0.f};           // the world height the kick goes for
     int target{0};          // its edict number (0: none)
     float dist{0.f};        // how far it is (horizontally, from the player's origin)
+    float tiltPitch{0.f};   // kickaim: the camera's tilt of it (degrees, down +; aimTilt)
+    float tiltYaw{0.f};     // ... and to the side (degrees, + to his left; the cone's axis)
 };
-[[nodiscard]] Aim torsoAim(const edict_s* player, float yaw);
+[[nodiscard]] Aim torsoAim(const edict_s* player, float yaw, float pitch);
+
+// kickaim: the camera's share of the kick's way: vr_flat_kick_tilt_share of the camera's pitch (off level; degrees, down +)
+// and of its yaw off the kick's front `frontYaw`, each capped (vr_flat_kick_tilt_down, _up, _yaw). The flat kick's front is
+// the view's own yaw (kick2h), so its yaw tilt is 0 there: the cap holds for a kick whose front is the body's.
+struct Tilt
+{
+    float pitch{0.f};
+    float yaw{0.f};
+};
+[[nodiscard]] Tilt aimTilt(float frontYaw, float camYaw, float camPitch);
+
+// kickaim: the drawn kick's hip-to-foot line at full extension (its level yaw off the view's, + to his left; its pitch,
+// degrees down +); false before it got there.
+[[nodiscard]] bool extension(float& yaw, float& pitch);
 
 // The game's last kick (vr_melee_bash.cpp VR_FlatKick, and the two-handed shove's for comparison): what the tests read.
 struct GameReport
@@ -123,6 +145,9 @@ struct GameReport
     float missPaid{0.f};    // ... the last one's stamina asked
     float staggerCarry{0.f}; // the last flat blow's stagger's planned carry (units: ragdollStagger)
     int tiredStaggers{0};   // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
+    float tiltPitch{0.f};   // kickaim: the last kick's camera tilt (Aim's)
+    float tiltYaw{0.f};
+    float viewPitch{0.f};   // ... the player's view pitch it was made from (the server's, degrees down +)
     bool jump{false};       // jumpkick: the last kick was a jumping one (its Jumping multipliers)
     float damage{0.f};      // jumpkick: the last kick's damage handed to the blow (the shove's times the kick's)
     // kickmelee: the kicks' foot on armed enemies' weapons (VR_FlatKick_Weapons), counted over all kicks.
