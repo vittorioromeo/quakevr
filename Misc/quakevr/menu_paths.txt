@@ -4674,6 +4674,10 @@ vr_flat_kick_aim_torso|2|Tunables|Front Kick: Aim: Torso Height|Advanced Setting
 vr_flat_kick_ragdoll_speed|2|Tunables|Front Kick: Ragdoll Speed|Advanced Settings > Debug > Tunables > Front Kick: Ragdoll Speed
 vr_flat_kick_foot_radius|2|Tunables|Front Kick: Foot Radius|Advanced Settings > Debug > Tunables > Front Kick: Foot Radius
 vr_flat_kick_strike_speed|2|Tunables|Front Kick: Strike Speed|Advanced Settings > Debug > Tunables > Front Kick: Strike Speed
+vr_flat_kick_disarm_exact|2|Tunables|Front Kick: Disarm Only On The Weapon|Advanced Settings > Debug > Tunables > Front Kick: Disarm Only On The Weapon
+vr_flat_kick_disarm_margin|2|Tunables|Front Kick: Disarm Margin|Advanced Settings > Debug > Tunables > Front Kick: Disarm Margin
+vr_flat_kick_disarm_torso|2|Tunables|Front Kick: Disarm Off Torso|Advanced Settings > Debug > Tunables > Front Kick: Disarm Off Torso
+vr_flat_kick_disarm_front|2|Tunables|Front Kick: Disarm Torso Front|Advanced Settings > Debug > Tunables > Front Kick: Disarm Torso Front
 vr_flat_blow_prop_speed|2|Tunables|Front Kick: Prop Push Speed|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Speed
 vr_flat_blow_prop_mass|2|Tunables|Front Kick: Prop Push Mass|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Mass
 vr_flat_blow_prop_least|2|Tunables|Front Kick: Prop Push Test Speed|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Test Speed
@@ -6260,6 +6264,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Hit Test|Advanced Settings > Debug > Reports > Front Kick Hit Test
 |2|Debug - Reports|Front Kick Jump Test|Advanced Settings > Debug > Reports > Front Kick Jump Test
 |2|Debug - Reports|Front Kick Disarm Test|Advanced Settings > Debug > Reports > Front Kick Disarm Test
+|2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test
 |2|Debug - Reports|Leg Sweep Report|Advanced Settings > Debug > Reports > Leg Sweep Report

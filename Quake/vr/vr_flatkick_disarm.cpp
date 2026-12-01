@@ -11,6 +11,10 @@
 // body a punch's melee hit (VR_FlatKick_Melee: a blow landed, its hit zone, damage). Each grunt is held still from its
 // spawn till the blow (its yaw kept, its think put off: no idle turn or frames moving its gun). Seeded (rollSeed) before each kick. Each wait is a condition; a wait past giveUp frames is a FAIL "timed out". Ends "flat_kick_disarm_test: N passed,
 // M failed".
+// kickdisarm2 (his words 2026-12-01: "only disarm if the kick ends up hitting the weapon almost exactly"): a weapon kick
+// aims where its weapon sticks out farthest from its torso (a grunt holding it wholly on its torso spawned again); each kind
+// ends with a kick on its torso, which must not strike its weapon off. `vr_flat_kick_disarm_test sweep`: ground kicks with
+// the grunt's middle -16..16 units off the foot's path (every 2), the disarm rate printed; its middle must not disarm.
 
 #include "vr_flatkick.hpp"
 #include "q_limits.h"
