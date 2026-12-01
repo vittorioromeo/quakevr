@@ -10,7 +10,12 @@ namespace qc
 float VR_Melee_HoldsWeapon (float);
 float VR_Melee_PommelWait ();
 float VR_Melee_Strikes (float);
+// kickmelee2 (his words 2026-12-01: kicks "should share the same code paths and interactions as other melee attacks such as
+// punches, but with the added effect of shoving"): the flat kick's foot as a melee blow's hand (hit_hand, VR_Blow): an
+// unarmed blunt blow with its own blow entity; the paths that read a hand's weapon skip hands under 0.
+inline constexpr float VR_HAND_FOOT = -2.0f;
 game::Ent VR_Blow (float);
+glm::vec3 VR_BlowHandVel (float);
 float VR_Melee_MinSpeed ();
 float VR_Weight_HeldMass (game::Ent, float);
 float VR_Melee_RagdollPush (game::Ent, game::Ent);

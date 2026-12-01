@@ -107,7 +107,6 @@
 
 #pragma once
 
-#include <assert.h>
 #include "fwd.hpp"
 
 #include "vec2.hpp"

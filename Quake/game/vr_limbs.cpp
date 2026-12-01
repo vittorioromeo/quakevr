@@ -1352,7 +1352,7 @@ float VR_Limb_Blow (Ent targ, Ent attacker, float xDamage)
 	int b;
 	glm::vec3 v3, v4, v6, v7;
 	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
-	t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f);
+	t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
 	t1 = attacker != G->self;
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -1422,7 +1422,7 @@ float VR_Limb_Blow (Ent targ, Ent attacker, float xDamage)
 		// if(zombieLight || !VR_Limb_Arm(targ, attacker, b.mh_c_pos, VRGetHandVel(hit_hand) * VRMetersToUnits(), QVR_DECAP_BLUNT, bone))
 		if (!(zombieLight != 0.0f))
 		{
-			v4 = (self->handvel * float(G->hit_hand != G->cVR_OffHand)) + (self->offhandvel * float(G->hit_hand == G->cVR_OffHand));
+			v4 = qc::VR_BlowHandVel(G->hit_hand);
 			v3 = v4 * qc::VRMetersToUnits();
 			t1 = !qc::VR_Limb_Arm(targ, attacker, E(b)->mh_c_pos, v3, G->AID_PLASMA_, bone);
 		}
@@ -1479,7 +1479,7 @@ float VR_Limb_Blow (Ent targ, Ent attacker, float xDamage)
 	if (t1 && (!zombieLight))
 	{
 		// return VR_Limb_Arm(targ, attacker, b.mh_c_pos, VRGetHandVel(hit_hand) * VRMetersToUnits(), QVR_DECAP_QUAD, bone);
-		v6 = (self->handvel * float(G->hit_hand != G->cVR_OffHand)) + (self->offhandvel * float(G->hit_hand == G->cVR_OffHand));
+		v6 = qc::VR_BlowHandVel(G->hit_hand);
 		v7 = v6 * qc::VRMetersToUnits();
 		return qc::VR_Limb_Arm(targ, attacker, E(b)->mh_c_pos, v7, G->QVR_HS_RIGHT_UPPER_HOLSTER_, bone);
 	}

@@ -88,7 +88,7 @@ namespace glm
 	template<typename T, qualifier Q, typename U>
 	GLM_FUNC_QUALIFIER mat<4, 4, T, Q> pickMatrix(vec<2, T, Q> const& center, vec<2, T, Q> const& delta, vec<4, U, Q> const& viewport)
 	{
-		assert(delta.x > static_cast<T>(0) && delta.y > static_cast<T>(0));
+		GLM_QVR_ASSERT(delta.x > static_cast<T>(0) && delta.y > static_cast<T>(0));
 		mat<4, 4, T, Q> Result(static_cast<T>(1));
 
 		if(!(delta.x > static_cast<T>(0) && delta.y > static_cast<T>(0)))

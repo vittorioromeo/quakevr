@@ -21,7 +21,7 @@ See the GNU General Public License for more details.
 // Windows includes <intrin.h> (~140 ms in each file that included quakedef.h: more than the rest of it together).
 // The same values as SDL_SwapLE16 / SDL_SwapBE32 / SDL_SwapFloatLE etc.
 
-#include <stdint.h>
+#include "q_cbase.h" /* QVR (includes14): uint16_t / uint32_t without the C runtime */
 
 #if defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
 #define Q_BIGENDIAN 1

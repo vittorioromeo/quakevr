@@ -1,6 +1,14 @@
 #ifndef GLM_SETUP_INCLUDED
 
-#include <assert.h>
+// Quake VR fork (includes14): GLM's own asserts are GLM_QVR_ASSERT, and <assert.h> is included only when they are on
+// (no NDEBUG): it brings the C runtime's base (vcruntime.h, corecrt.h: ~10 ms a file) into every file that uses GLM.
+// A file that calls assert() itself includes <assert.h>.
+#if defined(NDEBUG)
+#	define GLM_QVR_ASSERT(e) ((void)0)
+#else
+#	include <assert.h>
+#	define GLM_QVR_ASSERT(e) assert(e)
+#endif
 #include "qvr_std.hpp"
 
 #define GLM_VERSION_MAJOR 1
@@ -443,7 +451,7 @@
 #elif GLM_COMPILER & GLM_COMPILER_VC
 #	define GLM_STATIC_ASSERT(x, message) typedef char __CASSERT__##__LINE__[(x) ? 1 : -1]
 #else
-#	define GLM_STATIC_ASSERT(x, message) assert(x)
+#	define GLM_STATIC_ASSERT(x, message) GLM_QVR_ASSERT(x)
 #endif//GLM_LANG
 
 ///////////////////////////////////////////////////////////////////////////////////
@@ -624,10 +632,10 @@
 
 #ifdef GLM_FORCE_SIZE_T_LENGTH
 #	define GLM_CONFIG_LENGTH_TYPE		GLM_LENGTH_SIZE_T
-#	define GLM_ASSERT_LENGTH(l, max) (assert ((l) < (max)))
+#	define GLM_ASSERT_LENGTH(l, max) (GLM_QVR_ASSERT ((l) < (max)))
 #else
 #	define GLM_CONFIG_LENGTH_TYPE		GLM_LENGTH_INT
-#	define GLM_ASSERT_LENGTH(l, max) (assert ((l) >= 0 && (l) < (max)))
+#	define GLM_ASSERT_LENGTH(l, max) (GLM_QVR_ASSERT ((l) >= 0 && (l) < (max)))
 #endif
 
 namespace glm

@@ -38,8 +38,6 @@
 #ifndef _WIN32 /* ssize_t */
 #include <sys/types.h>
 #endif
-#include <stddef.h>
-#include <limits.h>
 #ifndef _WIN32 /* others we support without sys/param.h? */
 #include <sys/param.h>
 #endif
@@ -60,10 +58,7 @@
    FIXME: Properly replace certain short and int usage
 	  with int16_t and int32_t.
  */
-#include <stdint.h>
-
-#include <stdarg.h>
-#include <float.h>
+#include "q_cbase.h" /* QVR (includes14): stddef, stdarg, stdint, limits, float: on Windows without the C runtime */
 #include "q_endian.h" /* QVR (includes-1): byte order from compiler builtins; SDL_endian.h brought <intrin.h> */
 
 

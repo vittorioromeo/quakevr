@@ -292,7 +292,7 @@ void VR_Teeth_Blow (Ent targ, Ent attacker, float xDamage)
 	// if(!cvar_hget(cvarh_vr_teeth) || hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self ||
 	t0 = !qbi::cvar_hget(G->cvarh_vr_teeth);
 	t0 = t0 || (G->hit_kind != G->TRUE_);
-	t0 = t0 || (G->hit_hand < 0.0f);
+	t0 = t0 || (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the kick's foot, a fist's blunt blow)
 	t1 = attacker != G->self;
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -390,7 +390,7 @@ void VR_GoreSnd_FaceBlow (Ent targ, Ent attacker, float xDamage)
 	float hard, t0, t1;
 	int b;
 	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
-	t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f);
+	t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
 	t1 = attacker != G->self;
 	t0 = t0 || t1;
 	if (!QI(t0))

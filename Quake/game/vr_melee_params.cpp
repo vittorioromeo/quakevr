@@ -2715,6 +2715,19 @@ Ent VR_Blow (float xHand)
 	float t0;
 	int t1 = I(78899); // (read before written on a path: the VM's slot)
 	int b, ternary;
+	if (xHand == qc::VR_HAND_FOOT)
+	{
+		// kickmelee2: the kick's foot, its own blow (VR_FlatKick_Melee sets it as an unarmed blunt blow before its hit).
+		b = self->vr_blow_foot.ofs ();
+		if (b == G->world.ofs () || QCPP_SNE(E(b)->classname, QSTR(54352, "vr_blow")) || E(b)->owner != G->self)
+		{
+			b = bi::spawn ().ofs ();
+			Ent (b).set (&qfields::classname, QSTRS(54352, "vr_blow"));
+			Ent (b).set (&qfields::owner, G->self);
+			self.set (&qfields::vr_blow_foot, Ent (b));
+		}
+		return Ent (b);
+	}
 	// entity b = xHand == cVR_OffHand ? self.vr_blow_off : self.vr_blow_main;
 	if (xHand == G->cVR_OffHand)
 	{
@@ -2757,6 +2770,19 @@ Ent VR_Blow (float xHand)
 	}
 	// return b;
 	return Ent (b);
+}
+
+// kickmelee2: VRGetHandVel(xHand) for a blow's hand (m/s): the hand's, or the kick's foot's (its blow's way times its speed).
+glm::vec3 VR_BlowHandVel (float xHand)
+{
+	QCPP_VM ();
+	const Ent self = game::self ();
+	if (xHand == qc::VR_HAND_FOOT)
+	{
+		const int b = qc::VR_Blow(xHand).ofs ();
+		return E(b)->mh_c_dir * E(b)->mh_speed;
+	}
+	return (self->handvel * float(xHand != G->cVR_OffHand)) + (self->offhandvel * float(xHand == G->cVR_OffHand));
 }
 
 // vr_melee_params.qc:402

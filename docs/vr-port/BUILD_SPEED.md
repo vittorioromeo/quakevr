@@ -1720,3 +1720,48 @@ q_gl.h on a generated `q_glapi.h` (gen_q_glapi.py; qvr_checks `gl_api`), vr_mem.
 
 Left: gl_texmgr_fwd.h (no longer worth it), the glm-bound splits (vr_hands / vr_backend / vr_ragdoll / box3d: glm
 worker), q_defs.h's CRT base. ROUND26.md "includes13" has the checks.
+
+## includes14: no C runtime base in 750 of 1409 TUs (branch agent/includes14, 2026-12-01)
+
+q_defs.h no longer held stdio/stdlib/string/ctype/time (includes-6 moved them to q_stdinc.h); what it still brought on
+clang-cl was the runtime's base: clang's `<stdint.h>` / `<limits.h>` / `<float.h>` #include_next the UCRT's, which bring
+vcruntime.h, sal.h and corecrt.h (~6 ms of its ~17). Removing it from q_defs.h alone made 8 TUs runtime-free: the next
+providers were GLM's `<assert.h>` (setup.hpp: 1006 TUs) and q_filefwd.h's `<sys/types.h>` (889), so all three went:
+
+- `Quake/q_cbase.h` (new): the stdint types, the integer limits and the float limits from compiler builtins on clang-cl
+  (the same text as clang's limits.h / float.h; the typedefs name the same types as the UCRT's); stddef.h / stdarg.h are
+  clang's own. A file that includes a real header after it gets the same definitions (the runtime's redefinitions sit in
+  system headers; `SIZE_MAX` guarded, the UCRT's limits.h has it too). Android and other compilers: the real headers.
+- `q_filefwd.h`: on clang-cl FILE (`struct _iobuf`) and time_t (64-bit) without `<sys/types.h>`.
+- GLM fork: its `assert()` calls are `GLM_QVR_ASSERT()`, and setup.hpp includes `<assert.h>` only without NDEBUG.
+- Census (`/showIncludes`, every compile_commands TU, the first vcruntime.h / corecrt.h): runtime-free 8 -> 750
+  (game 0 -> 719 of 723, VR 4 -> 25, engine C 4 -> 6). What brings it now: Zancle's `<initializer_list>` (394 VR TUs:
+  MSVC's layout, deliberate), stdio.h 56, stdlib.h 48, q_stdinc.h 46, box3d 13, string.h 11, imgui's float.h 9.
+
+No PCH, interleaved A/B (base origin/next 599be2c0c), medians of 11, a busy machine:
+
+| header | base ms | new ms | change |
+|---|---|---|---|
+| q_defs.h (C, like cl_main.c) | 16.6 | 10.7 | -5.8 |
+| q_defs.h (C++, like world.cpp) | 17.9 | 12.0 | -5.9 |
+| q_filefwd.h (C++) | 9.5 | 5.2 | -4.3 |
+| sys.h (C++) | 19.1 | 12.3 | -6.8 |
+| glm/vec3.hpp (C++) | 19.0 | 14.7 | -4.3 |
+| game/game_rt.h (a game TU's base) | 37.2 | 29.9 | -7.3 |
+| vr_api.h (C++, like vr_move.cpp) | 22.5 | 16.4 | -6.1 |
+| quakedef.h (C; still reaches the runtime via q_stdinc.h) | 35.4 | 32.5 | -2.9 |
+| whole TU game/world.cpp | 103.4 | 98.2 | -5.2 |
+| whole TU vr/vr_move.cpp | 82.4 | 74.8 | -7.6 |
+| whole TU gl_warp.c | 17.8 | 11.1 | -6.6 |
+
+| full rebuild (cba_report.ps1, Release, PCH) | wall | compile CPU-s | frontend | backend |
+|---|---|---|---|---|
+| before (origin/next 599be2c0c) | 145 s | 670 | 231 | 413 |
+| after includes14 | 171 s | 600 | 208 | 368 |
+
+- Load noise again (the backend fell 11% with no codegen change; wall rose). Per header (CBA, same runs): game_rt.h
+  43.4 s (x705, 61 ms) -> 36.0 s (51 ms), glm/vec3.hpp 18.2 s (x713, 25 ms) -> 13.5 s (18 ms); ucrt/stdio.h 15.4 ->
+  18.9 s (x1017: where it is now the first runtime header it pays the base). Expected: ~5 CPU-s a full no-PCH build
+  (750 TUs x ~6.5 ms).
+- Next: q_stdinc.h's 46 C files and the VR files' stdio/stdlib (only where they reach nothing else); Zancle's
+  initializer_list on Windows (a declaration with MSVC's two-pointer layout, if it never meets the STL's own in a TU).

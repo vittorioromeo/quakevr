@@ -116,7 +116,7 @@ namespace glm
 		case 3:
 			return qua<T, Q>::wxyz((m[0][1] - m[1][0]) * mult, (m[2][0] + m[0][2]) * mult, (m[1][2] + m[2][1]) * mult, biggestVal);
 		default: // Silence a -Wswitch-default warning in GCC. Should never actually get here. Assert is just for sanity.
-			assert(false);
+			GLM_QVR_ASSERT(false);
 			return qua<T, Q>::wxyz(1, 0, 0, 0);
 		}
 	}
