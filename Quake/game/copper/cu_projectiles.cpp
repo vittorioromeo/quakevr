@@ -48,7 +48,7 @@ namespace qc
 {
 
 // copper/cu_projectiles.qc:24
-void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, int cu_ignore, float cu_traceflags)
+void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float cu_traceflags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_traceline2);
@@ -57,7 +57,7 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, int cu_ignore, float c
 	int cu_ig, cu_lastent;
 	glm::vec3 cu_src, cu_lastend;
 	// entity cu_ig = cu_ignore;
-	cu_ig = cu_ignore;
+	cu_ig = cu_ignore.ofs ();
 	// vector cu_src = cu_start;
 	cu_src = cu_start;
 	// vector cu_lastend = cu_start;
@@ -142,7 +142,7 @@ s791679:
 		cu_t_inwater = qc::cu_max(cu_t_inwater, G->trace_inwater);
 		// if ( trace_ent.deadflag == cu_DEAD_DYING ||  // don't let guys in death frames who aren't nonsolid yet act like solid walls to bullets
 		// trace_ent == cu_ignore ||      // always ignore the original ignore ent on future loops
-		t1 = G->trace_ent.ofs () == cu_ignore;
+		t1 = G->trace_ent == cu_ignore;
 		t0 = (E(G->trace_ent)->deadflag == G->TRUE_) || t1;
 		if (!QI(t0))
 		{
@@ -153,7 +153,7 @@ s791679:
 		if (!QI(t0))
 		{
 			// cu_invis_miss_check(trace_ent, cu_start, cu_end - cu_start) ||
-			F(OFS_RETURN) = qc::cu_invis_miss_check(G->trace_ent.ofs (), cu_start, cu_end - cu_start);
+			F(OFS_RETURN) = qc::cu_invis_miss_check(G->trace_ent, cu_start, cu_end - cu_start);
 		}
 		// trace_ent.cu_notrace)      // flag to make things game-functionally nonsolid (monsterclip/etc)
 		t1 = E(G->trace_ent)->cu_notrace;
@@ -169,7 +169,7 @@ s791679:
 			// if (cu_trace_debug) cu_dprint3("    hit ", trace_ent.classname, ", trying again\n");
 			if (G->cu_trace_debug != 0.0f)
 			{
-				qc::cu_dprint3(QSTR(75777, "    hit "), QI(E(G->trace_ent)->classname.bits ()), QSTR(75778, ", trying again\n"));
+				qc::cu_dprint3(QSTRS(75777, "    hit "), game::Str (QI(E(G->trace_ent)->classname.bits ())), QSTRS(75778, ", trying again\n"));
 			}
 			// else cu_ig = world;
 		}
@@ -198,7 +198,7 @@ s791679:
 	// if (cu_trace_debug) cu_dprint3("trace complete after ", ftos(cu_traces), " traces \n");
 	if (G->cu_trace_debug != 0.0f)
 	{
-		qc::cu_dprint3(QSTR(75780, "trace complete after "), QI(bi::ftos (cu_traces).bits ()), QSTR(75781, " traces \n"));
+		qc::cu_dprint3(QSTRS(75780, "trace complete after "), game::Str (QI(bi::ftos (cu_traces).bits ())), QSTRS(75781, " traces \n"));
 	}
 	// float cu_lastfrac = vlen(cu_start - trace_endpos) / vlen(cu_start - cu_end);
 	t0 = qbi::vlen(cu_start - G->trace_endpos);
@@ -234,18 +234,18 @@ s791679:
 		if (G->trace_ent)
 		{
 			// cu_dprint3("  entity: ", trace_ent.classname, "\n");
-			qc::cu_dprint3(QSTR(75782, "  entity: "), QI(E(G->trace_ent)->classname.bits ()), QSTR(53510, "\n"));
+			qc::cu_dprint3(QSTRS(75782, "  entity: "), game::Str (QI(E(G->trace_ent)->classname.bits ())), QSTRS(53510, "\n"));
 		}
 		// cu_dprint3("  end: ", vtos(trace_endpos), "\n");
-		qc::cu_dprint3(QSTR(75783, "  end: "), QI(bi::vtos (G->trace_endpos).bits ()), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTRS(75783, "  end: "), game::Str (QI(bi::vtos (G->trace_endpos).bits ())), QSTRS(53510, "\n"));
 		// cu_dprint3("  fraction: ", ftos(trace_fraction*100), "%\n");
-		qc::cu_dprint3(QSTR(75784, "  fraction: "), QI(bi::ftos (G->trace_fraction * 100.0f).bits ()), QSTR(75785, "%\n"));
+		qc::cu_dprint3(QSTRS(75784, "  fraction: "), game::Str (QI(bi::ftos (G->trace_fraction * 100.0f).bits ())), QSTRS(75785, "%\n"));
 		// cu_dprint3("  startsolid: ", ftos(trace_startsolid), "\n");
-		qc::cu_dprint3(QSTR(75786, "  startsolid: "), QI(bi::ftos (G->trace_startsolid).bits ()), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTRS(75786, "  startsolid: "), game::Str (QI(bi::ftos (G->trace_startsolid).bits ())), QSTRS(53510, "\n"));
 		// cu_dprint3("  allsolid: ", ftos(trace_allsolid), "\n");
-		qc::cu_dprint3(QSTR(75787, "  allsolid: "), QI(bi::ftos (G->trace_allsolid).bits ()), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTRS(75787, "  allsolid: "), game::Str (QI(bi::ftos (G->trace_allsolid).bits ())), QSTRS(53510, "\n"));
 		// cu_dprint3("  inopen: ", ftos(trace_inopen), "\n");
-		qc::cu_dprint3(QSTR(75788, "  inopen: "), QI(bi::ftos (G->trace_inopen).bits ()), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTRS(75788, "  inopen: "), game::Str (QI(bi::ftos (G->trace_inopen).bits ())), QSTRS(53510, "\n"));
 		// dprint("----------\n");
 		bi::dprint (QSTRS(75789, "----------\n"));
 	}
@@ -345,7 +345,7 @@ float cu_projectile_valid_passthru ()
 	if (!t0)
 	{
 		// cu_invis_miss_check(other,self.origin,self.velocity) ||
-		F(OFS_RETURN) = qc::cu_invis_miss_check(G->other.ofs (), self->origin, self->velocity);
+		F(OFS_RETURN) = qc::cu_invis_miss_check(G->other, self->origin, self->velocity);
 	}
 	t0 = QI(QF(t0) || F(OFS_RETURN));
 	if (!t0)
@@ -435,7 +435,7 @@ void cu_projectile_touch_null ()
 }
 
 // copper/cu_projectiles.qc:326
-float cu_invis_miss_check (int cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
+float cu_invis_miss_check (Ent cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_invis_miss_check);
@@ -458,7 +458,7 @@ float cu_invis_miss_check (int cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
 }
 
 // copper/cu_projectiles.qc:361
-int cu_launch_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, int cu_cname)
+int cu_launch_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, game::Str cu_cname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_projectile);
@@ -475,7 +475,7 @@ int cu_launch_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, int cu_cname)
 	// cu_prj.angles = vectoangles(cu_vel);
 	Ent (cu_prj).set (&qfields::angles, bi::vectoangles (cu_vel));
 	// cu_prj.cu_type = "spike";
-	Ent (cu_prj).set (&qfields::cu_type, game::Str (QSTR(55218, "spike")));
+	Ent (cu_prj).set (&qfields::cu_type, QSTRS(55218, "spike"));
 	// cu_prj.touch = cu_projectile_touch_null;
 	Ent (cu_prj).set (&qfields::touch, G->cu_projectile_touch_null);
 	// cu_prj.cu_th_die = cu_SUB_Remove;
@@ -492,13 +492,13 @@ int cu_launch_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, int cu_cname)
 	Ent (cu_prj).set (&qfields::cu_oldvelocity, cu_vel);
 	Ent (cu_prj).set (&qfields::velocity, cu_vel);
 	// cu_prj.classname = cu_cname;
-	Ent (cu_prj).set (&qfields::classname, game::Str (cu_cname));
+	Ent (cu_prj).set (&qfields::classname, cu_cname);
 	// return cu_prj;
 	return cu_prj;
 }
 
 // copper/cu_projectiles.qc:396
-int cu_toss_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, int cu_cname)
+int cu_toss_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, game::Str cu_cname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_toss_projectile);
@@ -508,7 +508,7 @@ int cu_toss_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, int cu_cname)
 	// cu_g.movetype = cu_MOVETYPE_BOUNCE;
 	Ent (cu_g).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// cu_g.cu_type = "grenade";
-	Ent (cu_g).set (&qfields::cu_type, game::Str (QSTR(53559, "grenade")));
+	Ent (cu_g).set (&qfields::cu_type, QSTRS(53559, "grenade"));
 	// cu_g.think = cu_projectile_toss_think;
 	Ent (cu_g).set (&qfields::think, G->cu_projectile_toss_think);
 	// cu_g.nextthink = time;
@@ -530,11 +530,11 @@ int cu_launch_nail (glm::vec3 cu_org, glm::vec3 cu_vel)
 	const FnFrame frame (fnum::cu_launch_nail);
 	int cu_spike;
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "spike");
-	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTR(55218, "spike"));
+	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTRS(55218, "spike"));
 	// cu_spike.touch = cu_spike_touch;
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// cu_SUB_ChangeModel (cu_spike, "progs/spike.mdl");
-	qc::cu_SUB_ChangeModel(cu_spike, QSTR(57017, "progs/spike.mdl"));
+	qc::cu_SUB_ChangeModel(Ent (cu_spike), QSTRS(57017, "progs/spike.mdl"));
 	// cu_spike.dmg = 9;
 	Ent (cu_spike).set (&qfields::dmg, 9.0f);
 	// return cu_spike;
@@ -548,7 +548,7 @@ int cu_launch_laser (glm::vec3 cu_org, glm::vec3 cu_vel)
 	const FnFrame frame (fnum::cu_launch_laser);
 	int cu_spike;
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "laser");
-	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTR(55220, "laser"));
+	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTRS(55220, "laser"));
 	// cu_spike.touch = cu_spike_touch;
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// cu_spike.effects = cu_EF_DIMLIGHT;
@@ -556,7 +556,7 @@ int cu_launch_laser (glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_spike.movetype = cu_MOVETYPE_FLY; // enforcer lasers aren't FLYMISSILE in id106
 	Ent (cu_spike).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// cu_SUB_ChangeModel (cu_spike, "progs/laser.mdl");
-	qc::cu_SUB_ChangeModel(cu_spike, QSTR(55587, "progs/laser.mdl"));
+	qc::cu_SUB_ChangeModel(Ent (cu_spike), QSTRS(55587, "progs/laser.mdl"));
 	// cu_spike.dmg = 12;
 	Ent (cu_spike).set (&qfields::dmg, 12.0f);
 	// return cu_spike;
@@ -570,15 +570,15 @@ int cu_launch_rocket (glm::vec3 cu_org, glm::vec3 cu_vel)
 	const FnFrame frame (fnum::cu_launch_rocket);
 	int cu_missile;
 	// cu_missile = cu_launch_projectile(cu_org, cu_vel, "rocket"); // FLYMISSILE
-	cu_missile = qc::cu_launch_projectile(cu_org, cu_vel, QSTR(53558, "rocket"));
+	cu_missile = qc::cu_launch_projectile(cu_org, cu_vel, QSTRS(53558, "rocket"));
 	// cu_missile.dmg = 100;
 	Ent (cu_missile).set (&qfields::dmg, 100.0f);
 	// cu_missile.touch = cu_T_MissileTouch;
 	Ent (cu_missile).set (&qfields::touch, G->cu_T_MissileTouch);
 	// cu_missile.cu_type = "missile";
-	Ent (cu_missile).set (&qfields::cu_type, game::Str (QSTR(55215, "missile")));
+	Ent (cu_missile).set (&qfields::cu_type, QSTRS(55215, "missile"));
 	// cu_SUB_ChangeModel (cu_missile, "progs/missile.mdl");
-	qc::cu_SUB_ChangeModel(cu_missile, QSTR(56739, "progs/missile.mdl"));
+	qc::cu_SUB_ChangeModel(Ent (cu_missile), QSTRS(56739, "progs/missile.mdl"));
 	// return cu_missile;
 	return cu_missile;
 }
@@ -592,11 +592,11 @@ int cu_launch_lavamissile (glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_missile = cu_launch_rocket(cu_org, cu_vel); // FLYMISSILE
 	cu_missile = qc::cu_launch_rocket(cu_org, cu_vel);
 	// cu_missile.classname = "lavaball";
-	Ent (cu_missile).set (&qfields::classname, game::Str (QSTR(56733, "lavaball")));
+	Ent (cu_missile).set (&qfields::classname, QSTRS(56733, "lavaball"));
 	// cu_missile.avelocity = '200 200 200';
 	Ent (cu_missile).set (&qfields::avelocity, glm::vec3(200.0f, 200.0f, 200.0f));
 	// cu_SUB_ChangeModel (cu_missile, "progs/lavaball.mdl");
-	qc::cu_SUB_ChangeModel(cu_missile, QSTR(56721, "progs/lavaball.mdl"));
+	qc::cu_SUB_ChangeModel(Ent (cu_missile), QSTRS(56721, "progs/lavaball.mdl"));
 	// return cu_missile;
 	return cu_missile;
 }
@@ -608,13 +608,13 @@ int cu_launch_grenade (glm::vec3 cu_org, glm::vec3 cu_vel)
 	const FnFrame frame (fnum::cu_launch_grenade);
 	int cu_grenade;
 	// cu_grenade = cu_toss_projectile(cu_org, cu_vel, "grenade");
-	cu_grenade = qc::cu_toss_projectile(cu_org, cu_vel, QSTR(53559, "grenade"));
+	cu_grenade = qc::cu_toss_projectile(cu_org, cu_vel, QSTRS(53559, "grenade"));
 	// cu_grenade.cu_lifetime_finished = time + 2.5;
 	Ent (cu_grenade).set (&qfields::cu_lifetime_finished, G->time + 2.5f);
 	// cu_grenade.avelocity = '300 300 300';
 	Ent (cu_grenade).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// cu_SUB_ChangeModel (cu_grenade, "progs/grenade.mdl");
-	qc::cu_SUB_ChangeModel(cu_grenade, QSTR(54214, "progs/grenade.mdl"));
+	qc::cu_SUB_ChangeModel(Ent (cu_grenade), QSTRS(54214, "progs/grenade.mdl"));
 	// return cu_grenade;
 	return cu_grenade;
 }
@@ -740,7 +740,7 @@ namespace qct
 void cu_traceline2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_traceline2 (QV(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	qc::cu_traceline2 (QV(OFS_PARM0), QV(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void cu_projectile_passthru_think ()
@@ -780,17 +780,17 @@ void cu_projectile_touch_null ()
 void cu_invis_miss_check ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_invis_miss_check (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+	F(OFS_RETURN) = qc::cu_invis_miss_check (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2));
 }
 void cu_launch_projectile ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_launch_projectile (QV(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2));
+	I(OFS_RETURN) = qc::cu_launch_projectile (QV(OFS_PARM0), QV(OFS_PARM1), game::Str (I(OFS_PARM2)));
 }
 void cu_toss_projectile ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_toss_projectile (QV(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2));
+	I(OFS_RETURN) = qc::cu_toss_projectile (QV(OFS_PARM0), QV(OFS_PARM1), game::Str (I(OFS_PARM2)));
 }
 void cu_launch_nail ()
 {

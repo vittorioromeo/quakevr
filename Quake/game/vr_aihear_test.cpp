@@ -163,7 +163,7 @@ void surveyPlace ()
 	}
 	const Ent m = edict (s);
 	sv_.at = m->origin;
-	qc::VR_Stealth_Died (m.ofs ()); // (its Alert marker, if any)
+	qc::VR_Stealth_Died (m); // (its Alert marker, if any)
 	game::bi::remove (m);
 	p.set (&qfields::flags, (float)((int)p->flags | flGod | flNotarget));
 	bi::setorigin (Ent (p.ofs ()), sv_.at);
@@ -189,7 +189,7 @@ void surveyShoot ()
 	bi::setorigin (Ent (p.ofs ()), sv_.at);
 	p.set (&qfields::show_hostile, G->time + 1.0f);
 	p.set (&qfields::stl_shot_time, -10.0f);
-	qc::VR_Stealth_Shot (p.ofs (), widShotgun);
+	qc::VR_Stealth_Shot (p, widShotgun);
 	sv_.frames = 0;
 	sv_.step = SurveyStep::Heard;
 }
@@ -212,9 +212,9 @@ void surveyCount ()
 		bi::traceline (org, ear, 1.0f, Ent (p.ofs ()));
 		const bool inLine = G->trace_fraction >= 1.0f;
 		const bool corner = !inLine && bi::pvsvisible (ear, org) != 0.0f;
-		const bool applies = qc::VR_Stealth_Applies (e.ofs ()) != 0.0f;
+		const bool applies = qc::VR_Stealth_Applies (e) != 0.0f;
 		const bool amb = ((int)e->spawnflags & 1) != 0;
-		const float hear = applies ? qc::VR_Stealth_Hearing (e.ofs ()) : 1.0f;
+		const float hear = applies ? qc::VR_Stealth_Hearing (e) : 1.0f;
 		const bool hostile = e->enemy == p;
 		const bool alert = e->stl_state == stlAlert;
 		const bool reacted = hostile || alert;
@@ -341,7 +341,7 @@ Allies al_;
 
 void check (bool ok, const char *what)
 {
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what).id ());
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
 
 float yawTo (glm::vec3 from, glm::vec3 to)
@@ -362,7 +362,7 @@ void allyRemove (int &m)
 {
 	if (m && !Ent (m).ed ()->free)
 	{
-		qc::VR_Stealth_Died (m);
+		qc::VR_Stealth_Died (Ent (m));
 		game::bi::remove (Ent (m));
 	}
 	m = 0;
@@ -399,8 +399,8 @@ void allyStart (int which)
 	al_.which = which;
 	const glm::vec3 vAt = al_.home + al_.fwd * allyAhead + glm::vec3 (0.0f, 0.0f, 8.0f);
 	const glm::vec3 bAt = vAt + al_.side * allySide;
-	al_.v = qc::VR_Test_Spawn (G->world.ofs (), 0.0f, vAt, -1.0f);
-	al_.b = qc::VR_Test_Spawn (G->world.ofs (), 0.0f, bAt, -1.0f);
+	al_.v = qc::VR_Test_Spawn (G->world, 0.0f, vAt, -1.0f);
+	al_.b = qc::VR_Test_Spawn (G->world, 0.0f, bAt, -1.0f);
 	if (!al_.v || !al_.b)
 	{
 		Con_Printf ("aihear_allies: %s: the grunts could not be placed\n", allyNames[which]);
@@ -429,11 +429,11 @@ void allyCue ()
 	QCPP_VM ();
 	const Ent v (al_.v), b (al_.b), p (al_.player);
 	if (al_.which == AllyHit || al_.which == AllyHitFighting || al_.which == AllyAmbush)
-		qc::T_Damage (v.ofs (), p.ofs (), p.ofs (), 1.0f);
+		qc::T_Damage (v, p, p, 1.0f);
 	else if (al_.which == AllySpotted)
-		qc::VR_Stealth_Spot (v.ofs (), p.ofs ());
+		qc::VR_Stealth_Spot (v, p);
 	else if (al_.which == AllyAlerted)
-		qc::VR_Stealth_Alert (v.ofs (), p->origin, 4.0f, 1.0f, 1.0f);
+		qc::VR_Stealth_Alert (v, p->origin, 4.0f, 1.0f, 1.0f);
 	(void)b;
 	al_.frames = 0;
 	al_.step = AllyStep::Cue;
@@ -486,7 +486,7 @@ void allyFrame ()
 			   "V and B stand Idle (you dark: unseen)");
 		if (al_.which == AllyHitFighting)
 		{
-			qc::VR_Stealth_Spot (v.ofs (), p.ofs ());
+			qc::VR_Stealth_Spot (v, p);
 			// (Quake's sight relay, sight_entity, wakes a monster whose think falls within 0.1 s of V's waking, by
 			// chance of its think's phase: cleared, so B is left to what it sees)
 			G->sight_entity_time = -10.0f;
@@ -510,7 +510,7 @@ void allyFrame ()
 void allyBegin ()
 {
 	QCPP_VM ();
-	qc::VR_Test_BeginFlags (Str::engine ("aihear_allies").id (), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	qc::VR_Test_BeginFlags (Str::engine ("aihear_allies"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
 	al_.player = edict (1).ofs ();
 	const Ent p (al_.player);
 	al_.flags0 = p->flags;

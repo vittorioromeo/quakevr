@@ -1298,7 +1298,7 @@ void ad_dk_walk (float ad_dist)
 		// ad_dknight_ghost_glow();
 		qc::ad_dknight_ghost_glow();
 		// self.ad_enemydist = ad_range_distance(self.goalentity, ad_FALSE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->goalentity.bits ()), G->cVR_OffHand);
+		F(OFS_RETURN) = qc::ad_range_distance(Ent (QI(E(G->self)->goalentity.bits ())), G->cVR_OffHand);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < 64) {
 		if (!(E(G->self)->ad_enemydist < 64.0f)) goto s558624;
@@ -1327,7 +1327,7 @@ void ad_dk_walk (float ad_dist)
 		// if (self.goalentity.ad_corner_event)
 		if (!E(E(G->self)->goalentity)->ad_corner_event.id ()) goto s558624;
 		// ad_trigger_strs(self.goalentity.ad_corner_event, self);
-		qc::ad_trigger_strs(QI(E(E(G->self)->goalentity)->ad_corner_event.bits ()), G->self.ofs ());
+		qc::ad_trigger_strs(Str (QI(E(E(G->self)->goalentity)->ad_corner_event.bits ())), G->self);
 		// };
 		return;
 	}
@@ -2307,7 +2307,7 @@ void ad_dknight_magicc6 ()
 	// void() ad_dknight_magicc6 =[ $magicc7, ad_dknight_magicc7 ] {
 	QCPP_STATE(170.0f, G->ad_dknight_magicc7);
 	// if (VR_AimCone_Wait(ad_dknight_magicc6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_dknight_magicc6.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_dknight_magicc6, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -2513,7 +2513,7 @@ void ad_dknight_painD11 ()
 }
 
 // ad/ad_mon_dknight.qc:422
-void ad_dknight_pain (int, int ad_attacker, float ad_damage)
+void ad_dknight_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dknight_pain);
@@ -2530,7 +2530,7 @@ void ad_dknight_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) {
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -2624,7 +2624,7 @@ void ad_dknight_die6 ()
 	// void() ad_dknight_die6 =[ $death6, ad_dknight_die7 ] {
 	QCPP_STATE(217.0f, G->ad_dknight_die7);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALA, 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_METALA, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (G->ad_GIB_SOUND_METALA), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_dknight.qc:457
@@ -2769,7 +2769,7 @@ void ad_dknight_dieb9 ()
 	// void() ad_dknight_dieb9 =[ $deathb9, ad_dknight_dieb10 ] {
 	QCPP_STATE(232.0f, G->ad_dknight_dieb10);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALB, 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_METALB, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (G->ad_GIB_SOUND_METALB), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_dknight.qc:476
@@ -2885,7 +2885,7 @@ void ad_dknight_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_dknight_die1 ();
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -2918,24 +2918,24 @@ void ad_dknight_ghost_glow ()
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.frame = self.frame;
-		Ent (self->ad_attachment).set (&qfields::frame, self->frame);
+		self->ad_attachment.set (&qfields::frame, self->frame);
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// if (random() < 0.5) self.ad_attachment.alpha = 0.02;
 		t0 = QI(qbi::random() < 0.5f);
 		if (t0)
 		{
-			Ent (self->ad_attachment).set (&qfields::alpha, 0.0199999996f);
+			self->ad_attachment.set (&qfields::alpha, 0.0199999996f);
 			// else self.ad_attachment.alpha = 0.05;
 		}
 		else
 		{
-			Ent (self->ad_attachment).set (&qfields::alpha, 0.0500000007f);
+			self->ad_attachment.set (&qfields::alpha, 0.0500000007f);
 			// self.ad_attachment.angles = self.angles;
 		}
-		Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+		self->ad_attachment.set (&qfields::angles, self->angles);
 		// self.ad_attachment.velocity = self.velocity;
-		Ent (self->ad_attachment).set (&qfields::velocity, self->velocity);
+		self->ad_attachment.set (&qfields::velocity, self->velocity);
 	}
 	// };
 }
@@ -2982,12 +2982,12 @@ void ad_dknight_ghost_particle ()
 		// if (self.lefty) sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
 		if (self->lefty != 0.0f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_idle_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_idle_sound, 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else sound (self, ad_CHAN_VOICE, self.ad_idle_sound2, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_idle_sound2.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_idle_sound2, 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -3010,7 +3010,7 @@ void ad_dknight_ghost_use ()
 		// self.target = self.ad_target2;
 		game::self ().set (&qfields::target, E(G->self)->ad_target2);
 		// self.ad_target2 = "";
-		game::self ().set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
 		// self.ad_estate = ad_ESTATE_OFF;
 		game::self ().set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	}
@@ -3077,16 +3077,16 @@ void ad_dknight_ghost_off ()
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE; // Stationary
-		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;   // no world interaction
-		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// setmodel(self.ad_attachment,"");
 		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.velocity = '0 0 0';
-		Ent (self->ad_attachment).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		self->ad_attachment.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// self.think = ad_dknight_ghost_fade;
 	self.set (&qfields::think, G->ad_dknight_ghost_fade);
 	// self.nextthink = time + ad_FADEMODEL_TIME;
@@ -3192,26 +3192,26 @@ void ad_dknight_sword_sound ()
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -3229,15 +3229,15 @@ void ad_monster_dknight ()
 		return;
 	}
 	// self.mdl = "progs/mon_dknight.mdl";   // New Hell Knight
-	self.set (&qfields::mdl, game::Str (QSTR(68453, "progs/mon_dknight.mdl")));
+	self.set (&qfields::mdl, QSTRS(68453, "progs/mon_dknight.mdl"));
 	// self.ad_headmdl = "progs/h_dknight.mdl";
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(58022, "progs/h_dknight.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(58022, "progs/h_dknight.mdl"));
 	// self.ad_gib1mdl = "progs/w_dknightsword.mdl"; // Unique sword
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(68454, "progs/w_dknightsword.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(68454, "progs/w_dknightsword.mdl"));
 	// self.ad_gib2mdl = "progs/gib_knfoot_l.mdl"; // left foot
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(68455, "progs/gib_knfoot_l.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(68455, "progs/gib_knfoot_l.mdl"));
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl"; // right foot
-	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(68456, "progs/gib_knfoot_r.mdl")));
+	self.set (&qfields::ad_gib3mdl, QSTRS(68456, "progs/gib_knfoot_r.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -3256,16 +3256,16 @@ void ad_monster_dknight ()
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_gib2mdl, QSTRS(53425, ""));
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = "";
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		self.set (&qfields::ad_gib3mdl, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_gib3mdl, QSTRS(53425, ""));
 	}
 	// self.ad_idle_sound = "hknight/idle.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(55566, "hknight/idle.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(55566, "hknight/idle.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("hknight/attack1.wav");
@@ -3273,13 +3273,13 @@ void ad_monster_dknight ()
 	// precache_sound ("hknight/hit.wav");
 	bi::precache_sound (QSTRS(55564, "hknight/hit.wav"));
 	// self.ad_sight_sound = "hknight/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(53639, "hknight/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(53639, "hknight/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = "hknight/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(55563, "hknight/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(55563, "hknight/pain1.wav"));
 	// self.ad_death_sound = "hknight/death1.wav";
-	self.set (&qfields::ad_death_sound, game::Str (QSTR(55562, "hknight/death1.wav")));
+	self.set (&qfields::ad_death_sound, QSTRS(55562, "hknight/death1.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_death_sound);
@@ -3329,7 +3329,7 @@ void ad_monster_dknight ()
 	// self.ad_steptype = ad_FS_TYPEHEAVY;
 	self.set (&qfields::ad_steptype, G->AID_LAVA_NAILS_);
 	// self.ad_deathstring = " was cleaved by a Death Knight\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(68972, " was cleaved by a Death Knight\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(68972, " was cleaved by a Death Knight\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
@@ -3348,13 +3348,13 @@ void ad_monster_dknight ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
 		// self.ad_headmdl = "progs/mon_dknight_glow.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(68973, "progs/mon_dknight_glow.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(68973, "progs/mon_dknight_glow.mdl"));
 		// precache_model (self.ad_headmdl);
 		bi::precache_model (self->ad_headmdl);
 		// self.ad_idle_sound = "dknight/ghost_idle1.wav";
-		self.set (&qfields::ad_idle_sound, game::Str (QSTR(68974, "dknight/ghost_idle1.wav")));
+		self.set (&qfields::ad_idle_sound, QSTRS(68974, "dknight/ghost_idle1.wav"));
 		// self.ad_idle_sound2 = "dknight/ghost_idle2.wav";
-		self.set (&qfields::ad_idle_sound2, game::Str (QSTR(68975, "dknight/ghost_idle2.wav")));
+		self.set (&qfields::ad_idle_sound2, QSTRS(68975, "dknight/ghost_idle2.wav"));
 		// precache_sound (self.ad_idle_sound);
 		bi::precache_sound (self->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
@@ -4678,7 +4678,7 @@ void ad_dknight_painD11 ()
 void ad_dknight_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dknight_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_dknight_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_dknight_die1 ()

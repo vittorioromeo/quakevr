@@ -68,7 +68,7 @@ void decoy_stand1 ()
 }
 
 // hip_decoy.qc:42
-void decoy_stand1_pain (int, float)
+void decoy_stand1_pain (Ent, float)
 {
 	const FnFrame frame (fnum::decoy_stand1_pain);
 	// decoy_stand1();
@@ -111,43 +111,43 @@ void decoy_walk1 ()
 		if (r < 0.140000001f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot1.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56775, "misc/foot1.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56775, "misc/foot1.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.29)
 		}
 		else if (r < 0.289999992f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot2.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56777, "misc/foot2.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56777, "misc/foot2.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.43)
 		}
 		else if (r < 0.430000007f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot3.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56779, "misc/foot3.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56779, "misc/foot3.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.58)
 		}
 		else if (r < 0.579999983f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot4.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56781, "misc/foot4.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56781, "misc/foot4.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.72)
 		}
 		else if (r < 0.720000029f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot5.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56782, "misc/foot5.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56782, "misc/foot5.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.86)
 		}
 		else if (r < 0.860000014f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot6.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56783, "misc/foot6.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56783, "misc/foot6.wav"), 0.5f, G->TRUE_);
 			// else
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot7.wav", 0.5, ATTN_NORM);
 		}
 		else
 		{
-			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56784, "misc/foot7.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56784, "misc/foot7.wav"), 0.5f, G->TRUE_);
 			// self.frame = self.frame + self.walkframe;
 		}
 	}
@@ -159,41 +159,41 @@ void decoy_walk1 ()
 }
 
 // hip_decoy.qc:81
-void setup_decoy (int decoy)
+void setup_decoy (Ent decoy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::setup_decoy);
 	int pl;
 	// decoy.classname = "monster_decoy";
-	Ent (decoy).set (&qfields::classname, game::Str (QSTR(53626, "monster_decoy")));
+	decoy.set (&qfields::classname, QSTRS(53626, "monster_decoy"));
 	// setmodel(decoy, "progs/player.mdl");
-	bi::setmodel (Ent (decoy), QSTRS(55482, "progs/player.mdl"));
+	bi::setmodel (decoy, QSTRS(55482, "progs/player.mdl"));
 	// setsize(decoy, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (Ent (decoy), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (decoy, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// decoy.view_ofs = '0 0 22';
-	Ent (decoy).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 22.0f));
+	decoy.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 22.0f));
 	// decoy.solid = SOLID_SLIDEBOX;
-	Ent (decoy).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	decoy.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// decoy.movetype = MOVETYPE_STEP;
-	Ent (decoy).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	decoy.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// decoy.health = 3000000;
-	Ent (decoy).set (&qfields::health, 3000000.0f);
+	decoy.set (&qfields::health, 3000000.0f);
 	// decoy.th_stand = decoy_stand1;
-	Ent (decoy).set (&qfields::th_stand, G->decoy_stand1);
+	decoy.set (&qfields::th_stand, G->decoy_stand1);
 	// decoy.th_walk = decoy_walk1;
-	Ent (decoy).set (&qfields::th_walk, G->decoy_walk1);
+	decoy.set (&qfields::th_walk, G->decoy_walk1);
 	// decoy.th_run = decoy_walk1;
-	Ent (decoy).set (&qfields::th_run, G->decoy_walk1);
+	decoy.set (&qfields::th_run, G->decoy_walk1);
 	// decoy.th_missile = decoy_stand1;
-	Ent (decoy).set (&qfields::th_missile, G->decoy_stand1);
+	decoy.set (&qfields::th_missile, G->decoy_stand1);
 	// decoy.th_pain = decoy_stand1_pain;
-	Ent (decoy).set (&qfields::th_pain, G->decoy_stand1_pain);
+	decoy.set (&qfields::th_pain, G->decoy_stand1_pain);
 	// decoy.th_die = decoy_stand1;
-	Ent (decoy).set (&qfields::th_die, G->decoy_stand1);
+	decoy.set (&qfields::th_die, G->decoy_stand1);
 	// pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// decoy.colormap = pl.colormap;
-	Ent (decoy).set (&qfields::colormap, E(pl)->colormap);
+	decoy.set (&qfields::colormap, E(pl)->colormap);
 	// };
 }
 
@@ -213,7 +213,7 @@ void monster_decoy ()
 		return;
 	}
 	// setup_decoy(self);
-	qc::setup_decoy(G->self.ofs ());
+	qc::setup_decoy(G->self);
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// total_monsters = total_monsters - 1;
@@ -222,7 +222,7 @@ void monster_decoy ()
 }
 
 // hip_decoy.qc:122
-void become_decoy (int targ, glm::vec3 orig)
+void become_decoy (game::Str targ, glm::vec3 orig)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::become_decoy);
@@ -235,13 +235,13 @@ void become_decoy (int targ, glm::vec3 orig)
 	// self = decoy;
 	G->self = Ent (decoy);
 	// setup_decoy(decoy);
-	qc::setup_decoy(decoy);
+	qc::setup_decoy(Ent (decoy));
 	// setorigin(decoy, orig);
 	bi::setorigin (Ent (decoy), orig);
 	// decoy.origin = orig;
 	Ent (decoy).set (&qfields::origin, orig);
 	// decoy.target = targ;
-	Ent (decoy).set (&qfields::target, game::Str (targ));
+	Ent (decoy).set (&qfields::target, targ);
 	// decoy.takedamage = DAMAGE_AIM;
 	Ent (decoy).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// decoy.ideal_yaw = decoy.angles * '0 1 0';
@@ -320,7 +320,7 @@ void decoy_stand1 ()
 void decoy_stand1_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::decoy_stand1_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::decoy_stand1_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void decoy_walk1 ()
@@ -332,7 +332,7 @@ void decoy_walk1 ()
 void setup_decoy ()
 {
 	float *const qg = qcvm->globals;
-	qc::setup_decoy (I(OFS_PARM0));
+	qc::setup_decoy (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void monster_decoy ()
@@ -344,7 +344,7 @@ void monster_decoy ()
 void become_decoy ()
 {
 	float *const qg = qcvm->globals;
-	qc::become_decoy (I(OFS_PARM0), QV(OFS_PARM1));
+	qc::become_decoy (game::Str (I(OFS_PARM0)), QV(OFS_PARM1));
 	QCPP_DONEG();
 }
 } // namespace qct

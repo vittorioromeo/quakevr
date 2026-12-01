@@ -96,7 +96,7 @@ void VR_HitStagger_Test (float xMode)
 		// dprint(sprintf("hit stagger chances: %s (health %g of %g)", best.classname, best.health, best.max_health));
 		bi::dprint (bi::sprintf (QSTRS(63802, "hit stagger chances: %s (health %g of %g)"), E(best)->classname.bits (), E(best)->health, E(best)->max_health));
 		// VR_HitStagger_Chance(best, 5 / meleeRef, 5), VR_HitStagger_Chance(best, 36 / meleeRef, 36),
-		F(OFS_RETURN) = qc::VR_HitStagger_Chance(best, 5.0f / meleeRef, 5.0f);
+		F(OFS_RETURN) = qc::VR_HitStagger_Chance(Ent (best), 5.0f / meleeRef, 5.0f);
 		I(OFS_PARM0) = best;
 		F(OFS_PARM1) = 36.0f / meleeRef;
 		F(OFS_PARM2) = 36.0f;
@@ -106,7 +106,7 @@ void VR_HitStagger_Test (float xMode)
 		t1 = 20.0f / meleeRef;
 		t2 = F(OFS_RETURN);
 		t1 = t1 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_head));
-		F(OFS_RETURN) = qc::VR_HitStagger_Chance(best, t1, 20.0f);
+		F(OFS_RETURN) = qc::VR_HitStagger_Chance(Ent (best), t1, 20.0f);
 		// VR_HitStagger_Chance(best, 120 / throwRef, 16), VR_HitStagger_Chance(best, 36 / throwRef, 24)));
 		I(OFS_PARM0) = best;
 		F(OFS_PARM1) = 120.0f / throwRef;
@@ -211,10 +211,10 @@ void VR_HitStagger_Test (float xMode)
 		// VR_Carry_Throw(prop, to * cvar_hget(cvarh_vr_test_throw_up_speed) * VRMetersToUnits());
 		v0 = to * qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed);
 		v0 = v0 * qc::VRMetersToUnits();
-		qc::VR_Carry_Throw(prop, v0);
+		qc::VR_Carry_Throw(Ent (prop), v0);
 		// dprint(sprintf("hit stagger test: %s (%.1f kg) thrown at %s at %.1f m/s\n", prop.classname, VR_Thrown_Mass(prop),
 		// best.classname, cvar_hget(cvarh_vr_test_throw_up_speed)));
-		t0 = qc::VR_Thrown_Mass(prop);
+		t0 = qc::VR_Thrown_Mass(Ent (prop));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed);
 		bi::dprint (bi::sprintf (QSTRS(63806, "hit stagger test: %s (%.1f kg) thrown at %s at %.1f m/s\n"), E(prop)->classname.bits (), t0, E(best)->classname.bits (), F(OFS_RETURN)));
 		// return;
@@ -237,28 +237,28 @@ void VR_HitStagger_Test (float xMode)
 		// what = "heavy throw";
 		what = QSTR(63807, "heavy throw");
 		// r = VR_HitStagger_Throw(best, self, dir, 12, 10 * m2u, 16);
-		r = qc::VR_HitStagger_Throw(best, G->self.ofs (), dir, 12.0f, 10.0f * m2u, 16.0f);
+		r = qc::VR_HitStagger_Throw(Ent (best), G->self, dir, 12.0f, 10.0f * m2u, 16.0f);
 		// else if(xMode == 42)
 		break;
 	case 42:
 		// what = "strong blow";
 		what = QSTR(63808, "strong blow");
 		// r = VR_HitStagger_Melee(best, self, dir, 36, FALSE);
-		r = qc::VR_HitStagger_Melee(best, G->self.ofs (), dir, 36.0f, G->cVR_OffHand);
+		r = qc::VR_HitStagger_Melee(Ent (best), G->self, dir, 36.0f, G->cVR_OffHand);
 		// else if(xMode == 43)
 		break;
 	case 43:
 		// what = "weak tap";
 		what = QSTR(63809, "weak tap");
 		// r = VR_HitStagger_Melee(best, self, dir, 5, FALSE);
-		r = qc::VR_HitStagger_Melee(best, G->self.ofs (), dir, 5.0f, G->cVR_OffHand);
+		r = qc::VR_HitStagger_Melee(Ent (best), G->self, dir, 5.0f, G->cVR_OffHand);
 		// else if(xMode == 44)
 		break;
 	case 44:
 		// what = "head punch";
 		what = QSTR(63810, "head punch");
 		// r = VR_HitStagger_Melee(best, self, dir, 20, TRUE);
-		r = qc::VR_HitStagger_Melee(best, G->self.ofs (), dir, 20.0f, G->TRUE_);
+		r = qc::VR_HitStagger_Melee(Ent (best), G->self, dir, 20.0f, G->TRUE_);
 		break;
 	}
 	// vr_hst_test = FALSE;

@@ -1948,7 +1948,7 @@ float VR_RunEnemyRandom_ADHere ()
 }
 
 // vr_run_enemyrandom.qc:44
-float VR_RunEnemyRandom_Crucified (int e)
+float VR_RunEnemyRandom_Crucified (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunEnemyRandom_Crucified);
@@ -1970,7 +1970,7 @@ float VR_RunEnemyRandom_Crucified (int e)
 }
 
 // vr_run_enemyrandom.qc:53
-void VR_RunEnemyRandom_Seed (int e, float salt)
+void VR_RunEnemyRandom_Seed (Ent e, float salt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunEnemyRandom_Seed);
@@ -1999,7 +1999,7 @@ float VR_RunEnemyRandom_Roll ()
 }
 
 // vr_run_enemyrandom.qc:69
-float VR_RunEnemyRandom_Headroom (int e, float xTop, float to)
+float VR_RunEnemyRandom_Headroom (Ent e, float xTop, float to)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunEnemyRandom_Headroom);
@@ -2049,7 +2049,7 @@ float VR_RunEnemyRandom_Headroom (int e, float xTop, float to)
 			at.y = at.y - r;
 		}
 		// traceline(at, at + '0 0 1' * top, TRUE, e);
-		bi::traceline (at, at + (glm::vec3(0.0f, 0.0f, 1.0f) * top), G->TRUE_, Ent (e));
+		bi::traceline (at, at + (glm::vec3(0.0f, 0.0f, 1.0f) * top), G->TRUE_, e);
 		// if(trace_startsolid || trace_allsolid)
 		if (G->trace_startsolid || G->trace_allsolid)
 		{
@@ -2071,7 +2071,7 @@ s204476:
 }
 
 // vr_run_enemyrandom.qc:102
-float VR_RunEnemyRandom_Allowed (int e, float from, float to, float mode)
+float VR_RunEnemyRandom_Allowed (Ent e, float from, float to, float mode)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunEnemyRandom_Allowed);
@@ -2202,7 +2202,7 @@ void VR_RunEnemyRandom_Swap ()
 		return;
 	}
 	// float from = VR_MonsterKind_Row(self.classname);
-	from = qc::VR_MonsterKind_Row(QI(self->classname.bits ()));
+	from = qc::VR_MonsterKind_Row(self->classname);
 	// if(from < 0 || VR_MONSTER_KINDS[from].src == RUN_ER_PACK || VR_RunEnemyRandom_Crucified(self)) return;
 	t0 = from < 0.0f;
 	if (!QI(t0))
@@ -2210,7 +2210,7 @@ void VR_RunEnemyRandom_Swap ()
 		qc::ArrayGet_VR_MONSTER_KINDS((from * 7.0f) + 4.0f);
 		t1 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
 	}
-	if ((t0 || t1) || qc::VR_RunEnemyRandom_Crucified(G->self.ofs ()))
+	if ((t0 || t1) || qc::VR_RunEnemyRandom_Crucified(G->self))
 	{
 		return;
 	}
@@ -2234,7 +2234,7 @@ void VR_RunEnemyRandom_Swap ()
 		frame.loop ();
 		if (!(i < 129.0f)) break;
 		// if(VR_RunEnemyRandom_Allowed(self, from, i, mode)) { n = n + 1; }
-		t0 = qc::VR_RunEnemyRandom_Allowed(G->self.ofs (), from, i, mode) != 0.0f;
+		t0 = qc::VR_RunEnemyRandom_Allowed(G->self, from, i, mode) != 0.0f;
 		if (QI(t0))
 		{
 			n = n + 1.0f;
@@ -2248,7 +2248,7 @@ void VR_RunEnemyRandom_Swap ()
 		return;
 	}
 	// VR_RunEnemyRandom_Seed(self, 31);
-	qc::VR_RunEnemyRandom_Seed(G->self.ofs (), 31.0f);
+	qc::VR_RunEnemyRandom_Seed(G->self, 31.0f);
 	// float pick = floor(VR_RunEnemyRandom_Roll() * n);
 	pick = qbi::floor(qc::VR_RunEnemyRandom_Roll() * n);
 	// for(i = 0; i < VR_MONSTER_KINDS_N; i++)
@@ -2258,7 +2258,7 @@ void VR_RunEnemyRandom_Swap ()
 		frame.loop ();
 		if (!(i < 129.0f)) break;
 		// if(!VR_RunEnemyRandom_Allowed(self, from, i, mode)) continue;
-		t0 = qc::VR_RunEnemyRandom_Allowed(G->self.ofs (), from, i, mode);
+		t0 = qc::VR_RunEnemyRandom_Allowed(G->self, from, i, mode);
 		if (!QI(t0))
 		{
 			// if(pick > 0) { pick = pick - 1; continue; }
@@ -2313,7 +2313,7 @@ void VR_RunEnemyRandom_Swap ()
 			// vr_run_er_lastrow = i;
 			G->vr_run_er_lastrow = i;
 			// VR_RunEnemyRandom_Become(VR_MONSTER_KINDS[i].cls, flags);
-			qc::VR_RunEnemyRandom_Become(QI((qc::ArrayGet_VR_MONSTER_KINDS(i * 7.0f), F(OFS_RETURN))), flags);
+			qc::VR_RunEnemyRandom_Become(game::Str (QI((qc::ArrayGet_VR_MONSTER_KINDS(i * 7.0f), F(OFS_RETURN)))), flags);
 			// return;
 			return;
 			// }
@@ -2324,13 +2324,13 @@ void VR_RunEnemyRandom_Swap ()
 }
 
 // vr_run_enemyrandom.qc:173
-void VR_RunEnemyRandom_Become (int xCls, float xFlags)
+void VR_RunEnemyRandom_Become (game::Str xCls, float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunEnemyRandom_Become);
 	const Ent self = game::self ();
 	// self.classname = xCls;
-	self.set (&qfields::classname, game::Str (xCls));
+	self.set (&qfields::classname, xCls);
 	// self.spawnflags = xFlags;
 	self.set (&qfields::spawnflags, xFlags);
 	// self.health = 0;
@@ -2338,7 +2338,7 @@ void VR_RunEnemyRandom_Become (int xCls, float xFlags)
 	// self.skin = 0;
 	self.set (&qfields::skin, 0.0f);
 	// AD_ForgetKindKeys(self);
-	qc::AD_ForgetKindKeys(G->self.ofs ());
+	qc::AD_ForgetKindKeys(G->self);
 	// };
 }
 
@@ -2398,9 +2398,9 @@ float VR_RunEnemyRandom_Check (float mode)
 				// swapped = swapped + 1;
 				swapped = swapped + 1.0f;
 				// float f = VR_MonsterKind_Row(e.vr_run_mapclass);
-				f = qc::VR_MonsterKind_Row(QI(E(e)->vr_run_mapclass.bits ()));
+				f = qc::VR_MonsterKind_Row(E(e)->vr_run_mapclass);
 				// float t = VR_MonsterKind_Row(e.vr_run_kind);
-				t = qc::VR_MonsterKind_Row(QI(E(e)->vr_run_kind.bits ()));
+				t = qc::VR_MonsterKind_Row(E(e)->vr_run_kind);
 				// if(t >= 0 && VR_MONSTER_KINDS[t].src == RUN_ER_AD) { adin = adin + 1; }
 				t0 = QI(t >= 0.0f);
 				if (t0)
@@ -2564,12 +2564,12 @@ void VR_RunEnemyRandom_ADHere ()
 void VR_RunEnemyRandom_Crucified ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunEnemyRandom_Crucified (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_RunEnemyRandom_Crucified (Ent (I(OFS_PARM0)));
 }
 void VR_RunEnemyRandom_Seed ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RunEnemyRandom_Seed (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_RunEnemyRandom_Seed (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_RunEnemyRandom_Roll ()
@@ -2580,12 +2580,12 @@ void VR_RunEnemyRandom_Roll ()
 void VR_RunEnemyRandom_Headroom ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunEnemyRandom_Headroom (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_RunEnemyRandom_Headroom (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_RunEnemyRandom_Allowed ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunEnemyRandom_Allowed (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_RunEnemyRandom_Allowed (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 }
 void VR_RunEnemyRandom_Swap ()
 {
@@ -2596,7 +2596,7 @@ void VR_RunEnemyRandom_Swap ()
 void VR_RunEnemyRandom_Become ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RunEnemyRandom_Become (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_RunEnemyRandom_Become (game::Str (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_RunEnemyRandom_Check ()

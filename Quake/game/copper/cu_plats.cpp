@@ -130,7 +130,7 @@ float cu_plat_try_find_trigger ()
 		return 0.0f;
 	}
 	// cu_dprint3("plat trigger found, ", cu_t.classname, "\n");
-	qc::cu_dprint3(QSTR(75979, "plat trigger found, "), QI(E(cu_t)->classname.bits ()), QSTR(53510, "\n"));
+	qc::cu_dprint3(QSTRS(75979, "plat trigger found, "), E(cu_t)->classname, QSTRS(53510, "\n"));
 	// cu_t.touch = cu_plat_center_touch;
 	Ent (cu_t).set (&qfields::touch, G->cu_plat_center_touch);
 	// cu_t.think = cu_SUB_Null;
@@ -142,7 +142,7 @@ float cu_plat_try_find_trigger ()
 	// self.cu_trigger_field = cu_t;
 	self.set (&qfields::cu_trigger_field, Ent (cu_t));
 	// self.target = "";
-	self.set (&qfields::target, game::Str (QSTR(53425, "")));
+	self.set (&qfields::target, QSTRS(53425, ""));
 	// self.think = cu_SUB_Null;
 	self.set (&qfields::think, G->cu_SUB_Null);
 	// return cu_TRUE;
@@ -238,7 +238,7 @@ void cu_plat_hit_top ()
 	const Ent self = game::self ();
 	int t0;
 	// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// self.think = cu_plat_go_down;
@@ -258,7 +258,7 @@ void cu_plat_hit_bottom ()
 	const FnFrame frame (fnum::cu_plat_hit_bottom);
 	const Ent self = game::self ();
 	// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.state = cu_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// cu_SUB_UseTargetsAlt(cu_target4);
@@ -273,11 +273,11 @@ void cu_plat_go_down ()
 	const FnFrame frame (fnum::cu_plat_go_down);
 	const Ent self = game::self ();
 	// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_plat_hit_bottom);
-	qc::cu_SUB_CalcMove(self->pos2, self->speed, G->cu_plat_hit_bottom.num ());
+	qc::cu_SUB_CalcMove(self->pos2, self->speed, G->cu_plat_hit_bottom);
 	// cu_SUB_UseTargetsAlt(cu_target3);
 	qc::cu_SUB_UseTargetsAlt(fld::cu_target3);
 	// }
@@ -290,11 +290,11 @@ void cu_plat_go_up ()
 	const FnFrame frame (fnum::cu_plat_go_up);
 	const Ent self = game::self ();
 	// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.state = cu_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// cu_SUB_CalcMove (self.pos1, self.speed, cu_plat_hit_top);
-	qc::cu_SUB_CalcMove(self->pos1, self->speed, G->cu_plat_hit_top.num ());
+	qc::cu_SUB_CalcMove(self->pos1, self->speed, G->cu_plat_hit_top);
 	// cu_SUB_UseTargetsAlt(target);
 	qc::cu_SUB_UseTargetsAlt(fld::target);
 	// }
@@ -331,7 +331,7 @@ float cu_plat_can_go ()
 	if (QI(t0))
 	{
 		// sound (self.enemy, cu_CHAN_VOICE, self.enemy.noise1, 1, cu_ATTN_NORM);
-		qc::sound(QI(self->enemy.bits ()), G->VR_ATT_DAGGER_, QI(E(self->enemy)->noise1.bits ()), 1.0f, G->TRUE_);
+		qc::sound(self->enemy, G->VR_ATT_DAGGER_, game::Str (QI(E(self->enemy)->noise1.bits ())), 1.0f, G->TRUE_);
 		// self.cu_attack_finished = time + 1.2;
 		self.set (&qfields::cu_attack_finished, G->time + 1.20000005f);
 		// return cu_FALSE;
@@ -378,7 +378,7 @@ float cu_plat_check_other_clients ()
 		if (t0)
 		{
 			// !cu_EntitiesTouching(cu_pl,self) && // not already aboard
-			t1 = !qc::cu_EntitiesTouching(cu_pl, G->self.ofs ());
+			t1 = !qc::cu_EntitiesTouching(Ent (cu_pl), G->self);
 		}
 		t0 = t0 && t1;
 		if (t0)
@@ -393,7 +393,7 @@ float cu_plat_check_other_clients ()
 			// self = other;
 			G->self = G->other;
 			// if (cu_visible(cu_pl)) // visible to the first player
-			t0 = qc::cu_visible(cu_pl) != 0.0f;
+			t0 = qc::cu_visible(Ent (cu_pl)) != 0.0f;
 			if (t0)
 			{
 				// self = cu_oself;
@@ -432,7 +432,7 @@ void cu_plat_center_touch ()
 		t0 = qc::cu_plat_can_go() != 0.0f;
 		if (!QI(t0)) goto s805945;
 		// cu_SUB_CallAsSelf(cu_plat_go_up, self.enemy);
-		qc::cu_SUB_CallAsSelf(G->cu_plat_go_up.num (), QI(self->enemy.bits ()));
+		qc::cu_SUB_CallAsSelf(G->cu_plat_go_up, self->enemy);
 		// }
 		return;
 	}
@@ -470,12 +470,12 @@ void cu_plat_crush ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_plat_crush);
 	// VR_CU_ShaftBlocked(other); // QVR: lift shafts kept clear (vr_copper_bridge.qc)
-	qc::VR_CU_ShaftBlocked(G->other.ofs ());
+	qc::VR_CU_ShaftBlocked(G->other);
 	// if (self.dmg)
 	if (E(G->self)->dmg != 0.0f)
 	{
 		// cu_T_Damage (other, self, self, self.dmg, cu_DMGTYPE_CRUSH);
-		qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+		qc::cu_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	}
 	// if (self.state == cu_STATE_UP)
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
@@ -499,7 +499,7 @@ void cu_plat_crush ()
 }
 
 // copper/cu_plats.qc:238
-void cu_plat_force (int cu_p)
+void cu_plat_force (Ent cu_p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_plat_force);
@@ -512,12 +512,12 @@ void cu_plat_force (int cu_p)
 	if (E(cu_p)->state == G->cVR_OffHand || E(cu_p)->state == G->VR_ATT_DAGGER_)
 	{
 		// cu_SUB_CallAsSelf(cu_plat_go_down, cu_p);
-		qc::cu_SUB_CallAsSelf(G->cu_plat_go_down.num (), cu_p);
+		qc::cu_SUB_CallAsSelf(G->cu_plat_go_down, cu_p);
 		// }
 		return;
 	}
 	// cu_SUB_CallAsSelf(cu_plat_go_up, cu_p);
-	qc::cu_SUB_CallAsSelf(G->cu_plat_go_up.num (), cu_p);
+	qc::cu_SUB_CallAsSelf(G->cu_plat_go_up, cu_p);
 	// }
 }
 
@@ -550,7 +550,7 @@ void cu_plat_lock (float cu_unlock)
 	if (cu_unlock != 0.0f)
 	{
 		// self.cu_trigger_field.touch = cu_plat_center_touch;
-		Ent (self->cu_trigger_field).set (&qfields::touch, G->cu_plat_center_touch);
+		self->cu_trigger_field.set (&qfields::touch, G->cu_plat_center_touch);
 		// if (self.targetname != cu_string_null)
 		if (QI(QCPP_SNE(self->targetname, G->cu_string_null)))
 		{
@@ -563,7 +563,7 @@ void cu_plat_lock (float cu_unlock)
 		return;
 	}
 	// self.cu_trigger_field.touch = cu_SUB_Null;
-	Ent (self->cu_trigger_field).set (&qfields::touch, G->cu_SUB_Null);
+	self->cu_trigger_field.set (&qfields::touch, G->cu_SUB_Null);
 	// self.use = cu_SUB_Null;
 	self.set (&qfields::use, G->cu_SUB_Null);
 	// self.cu_customflags |= cu_CFL_LOCKED;
@@ -585,7 +585,7 @@ void cu_plat_finalize ()
 	t0 = QI(QCPP_SNE(self->targetname, G->cu_string_null));
 	if (t0)
 	{
-		t1 = !qc::cu_door_getslocked(G->self.ofs ());
+		t1 = !qc::cu_door_getslocked(G->self);
 	}
 	if (QF(t0) && t1)
 	{
@@ -639,7 +639,7 @@ void cu_func_plat ()
 		return;
 	}
 	// cu_precache_model_safe(self.model);
-	qc::cu_precache_model_safe(QI(self->model.bits ()));
+	qc::cu_precache_model_safe(self->model);
 	// if (self.sounds == 0)
 	if (self->sounds == 0.0f)
 	{
@@ -653,42 +653,42 @@ void cu_func_plat ()
 		if (QCPP_SNOT(self->noise))
 		{
 			// self.noise = ("misc/null.wav");
-			self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
+			self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
 		}
 		// if (!self.noise1)
 		if (QCPP_SNOT(self->noise1))
 		{
 			// self.noise1 = ("misc/null.wav");
-			self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
+			self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
 		}
 		// cu_precache_sound_safe(self.noise);
-		qc::cu_precache_sound_safe(QI(self->noise.bits ()));
+		qc::cu_precache_sound_safe(self->noise);
 		// cu_precache_sound_safe(self.noise1);
-		qc::cu_precache_sound_safe(QI(self->noise1.bits ()));
+		qc::cu_precache_sound_safe(self->noise1);
 	}
 	// if (self.sounds == 1)
 	if (self->sounds == 1.0f)
 	{
 		// cu_precache_sound_safe ("plats/plat1.wav");
-		qc::cu_precache_sound_safe(QSTR(56761, "plats/plat1.wav"));
+		qc::cu_precache_sound_safe(QSTRS(56761, "plats/plat1.wav"));
 		// cu_precache_sound_safe ("plats/plat2.wav");
-		qc::cu_precache_sound_safe(QSTR(56762, "plats/plat2.wav"));
+		qc::cu_precache_sound_safe(QSTRS(56762, "plats/plat2.wav"));
 		// self.noise = "plats/plat1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56761, "plats/plat1.wav")));
+		self.set (&qfields::noise, QSTRS(56761, "plats/plat1.wav"));
 		// self.noise1 = "plats/plat2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56762, "plats/plat2.wav")));
+		self.set (&qfields::noise1, QSTRS(56762, "plats/plat2.wav"));
 	}
 	// if (self.sounds == 2)
 	if (self->sounds == 2.0f)
 	{
 		// cu_precache_sound_safe ("plats/medplat1.wav");
-		qc::cu_precache_sound_safe(QSTR(56763, "plats/medplat1.wav"));
+		qc::cu_precache_sound_safe(QSTRS(56763, "plats/medplat1.wav"));
 		// cu_precache_sound_safe ("plats/medplat2.wav");
-		qc::cu_precache_sound_safe(QSTR(56764, "plats/medplat2.wav"));
+		qc::cu_precache_sound_safe(QSTRS(56764, "plats/medplat2.wav"));
 		// self.noise = "plats/medplat1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56763, "plats/medplat1.wav")));
+		self.set (&qfields::noise, QSTRS(56763, "plats/medplat1.wav"));
 		// self.noise1 = "plats/medplat2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56764, "plats/medplat2.wav")));
+		self.set (&qfields::noise1, QSTRS(56764, "plats/medplat2.wav"));
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
@@ -797,42 +797,42 @@ void cu_train_sounds ()
 		if (QCPP_SNOT(self->noise))
 		{
 			// self.noise = ("misc/null.wav");
-			self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
+			self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
 		}
 		// if (!self.noise1)
 		if (QCPP_SNOT(self->noise1))
 		{
 			// self.noise1 = ("misc/null.wav");
-			self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
+			self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
 		}
 		// cu_precache_sound_safe(self.noise);
-		qc::cu_precache_sound_safe(QI(self->noise.bits ()));
+		qc::cu_precache_sound_safe(self->noise);
 		// cu_precache_sound_safe(self.noise1);
-		qc::cu_precache_sound_safe(QI(self->noise1.bits ()));
+		qc::cu_precache_sound_safe(self->noise1);
 	}
 	// if (self.sounds == 1)
 	if (self->sounds == 1.0f)
 	{
 		// self.noise = ("plats/train2.wav");
-		self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
+		self.set (&qfields::noise, QSTRS(56767, "plats/train2.wav"));
 		// cu_precache_sound_safe ("plats/train2.wav");
-		qc::cu_precache_sound_safe(QSTR(56767, "plats/train2.wav"));
+		qc::cu_precache_sound_safe(QSTRS(56767, "plats/train2.wav"));
 		// self.noise1 = ("plats/train1.wav");
-		self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
+		self.set (&qfields::noise1, QSTRS(56768, "plats/train1.wav"));
 		// cu_precache_sound_safe ("plats/train1.wav");
-		qc::cu_precache_sound_safe(QSTR(56768, "plats/train1.wav"));
+		qc::cu_precache_sound_safe(QSTRS(56768, "plats/train1.wav"));
 	}
 	// if (self.sounds == 2)
 	if (self->sounds == 2.0f)
 	{
 		// cu_precache_sound_safe ("plats/plat1.wav");
-		qc::cu_precache_sound_safe(QSTR(56761, "plats/plat1.wav"));
+		qc::cu_precache_sound_safe(QSTRS(56761, "plats/plat1.wav"));
 		// cu_precache_sound_safe ("plats/plat2.wav");
-		qc::cu_precache_sound_safe(QSTR(56762, "plats/plat2.wav"));
+		qc::cu_precache_sound_safe(QSTRS(56762, "plats/plat2.wav"));
 		// self.noise1 = "plats/plat1.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56761, "plats/plat1.wav")));
+		self.set (&qfields::noise1, QSTRS(56761, "plats/plat1.wav"));
 		// self.noise = "plats/plat2.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56762, "plats/plat2.wav")));
+		self.set (&qfields::noise, QSTRS(56762, "plats/plat2.wav"));
 	}
 	// }
 }
@@ -847,7 +847,7 @@ void cu_flytrain_ghost_die ()
 	if (E(self->owner)->cu_th_melee)
 	{
 		// cu_SUB_CallAsSelf(self.owner.cu_th_melee, self.owner);
-		qc::cu_SUB_CallAsSelf(QI(E(self->owner)->cu_th_melee.bits ()), QI(self->owner.bits ()));
+		qc::cu_SUB_CallAsSelf(game::Fn (QI(E(self->owner)->cu_th_melee.bits ())), self->owner);
 		// else
 		// remove(self.owner);
 	}
@@ -880,7 +880,7 @@ void cu_flytrain_ghost_resume ()
 		return;
 	}
 	// cu_SUB_CalcMove (self.enemy.origin - self.movedir, self.speed, self.cu_th_stand);
-	qc::cu_SUB_CalcMove(E(E(G->self)->enemy)->origin - E(G->self)->movedir, E(G->self)->speed, QI(E(G->self)->cu_th_stand.bits ()));
+	qc::cu_SUB_CalcMove(E(E(G->self)->enemy)->origin - E(G->self)->movedir, E(G->self)->speed, game::Fn (QI(E(G->self)->cu_th_stand.bits ())));
 	// }
 }
 
@@ -902,7 +902,7 @@ void cu_flytrain_ghost_blocked ()
 	// self.think = cu_flytrain_ghost_resume;
 	self.set (&qfields::think, G->cu_flytrain_ghost_resume);
 	// self.nextthink = cu_localtime(self) + 0.05;
-	t0 = qc::cu_localtime(G->self.ofs ()) + 0.0500000007f;
+	t0 = qc::cu_localtime(G->self) + 0.0500000007f;
 	self.set (&qfields::nextthink, t0);
 	// }
 }
@@ -916,7 +916,7 @@ void cu_flytrain_blocked ()
 	if (E(E(G->self)->cu_buddy)->state == G->TRUE_)
 	{
 		// cu_SUB_CallAsSelf(cu_flytrain_ghost_blocked, self.cu_buddy);
-		qc::cu_SUB_CallAsSelf(G->cu_flytrain_ghost_blocked.num (), QI(E(G->self)->cu_buddy.bits ()));
+		qc::cu_SUB_CallAsSelf(G->cu_flytrain_ghost_blocked, Ent (QI(E(G->self)->cu_buddy.bits ())));
 	}
 	// if (time < self.cu_attack_finished)
 	if (G->time < E(G->self)->cu_attack_finished)
@@ -927,7 +927,7 @@ void cu_flytrain_blocked ()
 	// self.cu_attack_finished = time + self.cu_dmgtime;
 	game::self ().set (&qfields::cu_attack_finished, G->time + E(G->self)->cu_dmgtime);
 	// cu_T_Damage (other, self, self, self.dmg, cu_DMGTYPE_CRUSH);
-	qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::cu_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	// }
 }
 
@@ -947,7 +947,7 @@ void cu_flytrain_killed ()
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// cu_SUB_CallAsSelf(cu_train_use, self.cu_buddy);
-	qc::cu_SUB_CallAsSelf(G->cu_train_use.num (), QI(self->cu_buddy.bits ()));
+	qc::cu_SUB_CallAsSelf(G->cu_train_use, self->cu_buddy);
 	// }
 }
 
@@ -967,7 +967,7 @@ void cu_flytrain_think ()
 	if (E(self->cu_buddy)->teleport_time != 0.0f)
 	{
 		// self.cu_buddy.teleport_time = 0;
-		Ent (self->cu_buddy).set (&qfields::teleport_time, 0.0f);
+		self->cu_buddy.set (&qfields::teleport_time, 0.0f);
 		// setorigin(self, self.cu_buddy.origin - self.movedir);
 		bi::setorigin (G->self, E(self->cu_buddy)->origin - self->movedir);
 		// self.velocity = self.cu_buddy.velocity;
@@ -978,7 +978,7 @@ void cu_flytrain_think ()
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::cu_localtime(G->self.ofs ());
+		F(OFS_RETURN) = qc::cu_localtime(G->self);
 		cu_t = F(OFS_RETURN) + self->lip;
 		// cu_ang_y = (cu_sin(self.dest_x * cu_t) + cu_cos(self.dest_y * cu_t)) * 90 + cu_t;
 		F(OFS_RETURN) = qc::cu_sin(self->dest.x * cu_t);
@@ -1007,7 +1007,7 @@ void cu_flytrain_think ()
 		self.set (&qfields::velocity, ((self->velocity * 4.0f) + cu_wishvel) * 0.200000003f);
 		// self.nextthink = cu_localtime(self) + 0.05;
 	}
-	t0 = QI(qc::cu_localtime(G->self.ofs ()) + 0.0500000007f);
+	t0 = QI(qc::cu_localtime(G->self) + 0.0500000007f);
 	self.set (&qfields::nextthink, QF(t0));
 	// }
 }
@@ -1038,9 +1038,9 @@ void cu_flytrain_setup ()
 	// self.cu_buddy = spawn();
 	self.set (&qfields::cu_buddy, bi::spawn ());
 	// self.cu_buddy.spawnflags = self.spawnflags | cu_TRAIN_INHERIT | cu_TRAIN_SMOOTHSPEED; // flytrains always inherit speed
-	Ent (self->cu_buddy).set (&qfields::spawnflags, (float)((int)(float)((int)self->spawnflags | (int)G->TRUE_) | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+	self->cu_buddy.set (&qfields::spawnflags, (float)((int)(float)((int)self->spawnflags | (int)G->TRUE_) | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// self.cu_buddy.speed = self.speed;
-	Ent (self->cu_buddy).set (&qfields::speed, self->speed);
+	self->cu_buddy.set (&qfields::speed, self->speed);
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 2);
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 2.0f));
 	// if (!self.cu_dmgtime)
@@ -1050,42 +1050,42 @@ void cu_flytrain_setup ()
 		self.set (&qfields::cu_dmgtime, 0.5f);
 	}
 	// self.cu_buddy.pausetime = self.pausetime;
-	Ent (self->cu_buddy).set (&qfields::pausetime, self->pausetime);
+	self->cu_buddy.set (&qfields::pausetime, self->pausetime);
 	// self.cu_buddy.health = self.health;
-	Ent (self->cu_buddy).set (&qfields::health, self->health);
+	self->cu_buddy.set (&qfields::health, self->health);
 	// self.cu_buddy.sounds = self.sounds;
-	Ent (self->cu_buddy).set (&qfields::sounds, self->sounds);
+	self->cu_buddy.set (&qfields::sounds, self->sounds);
 	// self.cu_buddy.solid = -1;
-	Ent (self->cu_buddy).set (&qfields::solid, -1.0f);
+	self->cu_buddy.set (&qfields::solid, -1.0f);
 	// if (!self.target)
 	if (QCPP_SNOT(self->target))
 	{
 		// cu_dprint3("flytrain without a target at ", vtos(self.origin + self.movedir), " will hover in place\n");
-		qc::cu_dprint3(QSTR(75983, "flytrain without a target at "), QI(bi::vtos (self->origin + self->movedir).bits ()), QSTR(75984, " will hover in place\n"));
+		qc::cu_dprint3(QSTRS(75983, "flytrain without a target at "), game::Str (QI(bi::vtos (self->origin + self->movedir).bits ())), QSTRS(75984, " will hover in place\n"));
 		// self.cu_buddy.enemy = spawn();
 		t0 = self->cu_buddy.ofs ();
 		Ent (t0).set (&qfields::enemy, bi::spawn ());
 		// setorigin(self.cu_buddy.enemy, self.origin + self.movedir);
 		bi::setorigin (E(self->cu_buddy)->enemy, self->origin + self->movedir);
 		// self.cu_buddy.enemy.classname = "path_corner";
-		Ent (E(self->cu_buddy)->enemy).set (&qfields::classname, game::Str (QSTR(55363, "path_corner")));
+		Ent (E(self->cu_buddy)->enemy).set (&qfields::classname, QSTRS(55363, "path_corner"));
 		// self.cu_buddy.enemy.wait = -1;
 		Ent (E(self->cu_buddy)->enemy).set (&qfields::wait, -1.0f);
 	}
 	// cu_SUB_CopyTargets(self.cu_buddy);
-	qc::cu_SUB_CopyTargets(QI(self->cu_buddy.bits ()));
+	qc::cu_SUB_CopyTargets(self->cu_buddy);
 	// self.cu_buddy.targetname = self.targetname;
-	Ent (self->cu_buddy).set (&qfields::targetname, self->targetname);
+	self->cu_buddy.set (&qfields::targetname, self->targetname);
 	// self.cu_buddy.owner = self;
-	Ent (self->cu_buddy).set (&qfields::owner, G->self);
+	self->cu_buddy.set (&qfields::owner, G->self);
 	// cu_SUB_CallAsSelf(cu_func_train_point, self.cu_buddy);
-	qc::cu_SUB_CallAsSelf(G->cu_func_train_point.num (), QI(self->cu_buddy.bits ()));
+	qc::cu_SUB_CallAsSelf(G->cu_func_train_point, self->cu_buddy);
 	// self.cu_buddy.classname = "func_flytrain_ghost";
-	Ent (self->cu_buddy).set (&qfields::classname, game::Str (QSTR(75985, "func_flytrain_ghost")));
+	self->cu_buddy.set (&qfields::classname, QSTRS(75985, "func_flytrain_ghost"));
 	// self.cu_buddy.cu_th_stand = cu_train_wait;
-	Ent (self->cu_buddy).set (&qfields::cu_th_stand, G->cu_train_wait);
+	self->cu_buddy.set (&qfields::cu_th_stand, G->cu_train_wait);
 	// self.cu_buddy.cu_th_melee = cu_flytrain_ghost_die;
-	Ent (self->cu_buddy).set (&qfields::cu_th_melee, G->cu_flytrain_ghost_die);
+	self->cu_buddy.set (&qfields::cu_th_melee, G->cu_flytrain_ghost_die);
 	// self.cu_width = cu_zeroconvertdefault(self.cu_width, 8);
 	self.set (&qfields::cu_width, qc::cu_zeroconvertdefault(self->cu_width, 8.0f));
 	// self.height = cu_zeroconvertdefault(self.height, 8);
@@ -1141,7 +1141,7 @@ void cu_flytrain_setup ()
 	// self.think = cu_flytrain_init; // wait for buddy to call train_find
 	self.set (&qfields::think, G->cu_flytrain_init);
 	// self.nextthink = cu_localtime(self) + 0.25; // magic amount of time :|
-	t0 = QI(qc::cu_localtime(G->self.ofs ()) + 0.25f);
+	t0 = QI(qc::cu_localtime(G->self) + 0.25f);
 	self.set (&qfields::nextthink, QF(t0));
 	// }
 }
@@ -1175,7 +1175,7 @@ void cu_func_flytrain ()
 	// dprint("in flytrain\n");
 	bi::dprint (QSTRS(75986, "in flytrain\n"));
 	// cu_precache_model_safe(self.model);
-	qc::cu_precache_model_safe(QI(self->model.bits ()));
+	qc::cu_precache_model_safe(self->model);
 	// setmodel (self, self.model);
 	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins , self.maxs);
@@ -1215,13 +1215,13 @@ void cu_func_flytrain_point ()
 		return;
 	}
 	// cu_precache_model_safe(self.model);
-	qc::cu_precache_model_safe(QI(self->model.bits ()));
+	qc::cu_precache_model_safe(self->model);
 	// setmodel (self, self.model);
 	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins , self.maxs);
 	bi::setsize (G->self, self->mins, self->maxs);
 	// self.classname = "func_flytrain";
-	self.set (&qfields::classname, game::Str (QSTR(75987, "func_flytrain")));
+	self.set (&qfields::classname, QSTRS(75987, "func_flytrain"));
 	// self.movedir = '0 0 0';
 	self.set (&qfields::movedir, glm::vec3(0.0f, 0.0f, 0.0f));
 	// cu_flytrain_setup();
@@ -1235,7 +1235,7 @@ void cu_train_blocked ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_train_blocked);
 	// VR_CU_ShaftBlocked(other); // QVR: lift shafts kept clear (vr_copper_bridge.qc)
-	qc::VR_CU_ShaftBlocked(G->other.ofs ());
+	qc::VR_CU_ShaftBlocked(G->other);
 	// if (time < self.cu_attack_finished)
 	if (G->time < E(G->self)->cu_attack_finished)
 	{
@@ -1245,7 +1245,7 @@ void cu_train_blocked ()
 	// self.cu_attack_finished = time + self.cu_dmgtime;
 	game::self ().set (&qfields::cu_attack_finished, G->time + E(G->self)->cu_dmgtime);
 	// cu_T_Damage (other, self, self, self.dmg, cu_DMGTYPE_CRUSH);
-	qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::cu_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	// }
 }
 
@@ -1375,14 +1375,14 @@ void cu_train_use ()
 			// self.nextthink = 0;
 			game::self ().set (&qfields::nextthink, 0.0f);
 			// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 			// return;
 			return;
 		}
 		// cu_train_on();
 		qc::cu_train_on();
 		// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise1.bits ())), 1.0f, G->TRUE_);
 		// if (self.pos2)
 		if (!qvnot(E(G->self)->pos2))
 		{
@@ -1392,7 +1392,7 @@ void cu_train_use ()
 			return;
 		}
 		// cu_SUB_CalcMove (self.enemy.origin - self.movedir, self.speed, self.cu_th_stand);
-		qc::cu_SUB_CalcMove(E(E(G->self)->enemy)->origin - E(G->self)->movedir, E(G->self)->speed, QI(E(G->self)->cu_th_stand.bits ()));
+		qc::cu_SUB_CalcMove(E(E(G->self)->enemy)->origin - E(G->self)->movedir, E(G->self)->speed, game::Fn (QI(E(G->self)->cu_th_stand.bits ())));
 		// return;
 		return;
 	}
@@ -1447,7 +1447,7 @@ void cu_train_wait ()
 		// self.use = cu_train_use;
 		game::self ().set (&qfields::use, G->cu_train_use);
 		// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 		// else if (self.wait > 0)
 	}
 	else if (E(G->self)->wait > 0.0f)
@@ -1457,13 +1457,13 @@ void cu_train_wait ()
 		// self.think = cu_train_next;
 		game::self ().set (&qfields::think, G->cu_train_next);
 		// self.nextthink = cu_localtime(self) + self.wait;
-		F(OFS_RETURN) = qc::cu_localtime(G->self.ofs ());
+		F(OFS_RETURN) = qc::cu_localtime(G->self);
 		game::self ().set (&qfields::nextthink, F(OFS_RETURN) + E(G->self)->wait);
 		// if (self.wait > 0.1)
 		if (E(G->self)->wait > 0.100000001f)
 		{
 			// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 		}
 		// else  // self.wait is 0 or a garbage value
 		// cu_train_next();
@@ -1473,7 +1473,7 @@ void cu_train_wait ()
 		qc::cu_train_next();
 		// cu_SUB_UseEntTargets(cu_corner);
 	}
-	qc::cu_SUB_UseEntTargets(cu_corner);
+	qc::cu_SUB_UseEntTargets(Ent (cu_corner));
 	// }
 }
 
@@ -1487,7 +1487,7 @@ void cu_train_next ()
 	int cu_corner, t0, t1;
 	glm::vec3 cu_travel, v0;
 	// cu_corner = cu_findunlockedtarget(self.enemy, world);
-	cu_corner = qc::cu_findunlockedtarget(QI(E(G->self)->enemy.bits ()), G->world.ofs ());
+	cu_corner = qc::cu_findunlockedtarget(Ent (QI(E(G->self)->enemy.bits ())), G->world);
 	// if (!cu_corner)
 	if (!cu_corner)
 	{
@@ -1519,7 +1519,7 @@ void cu_train_next ()
 		// cu_ctrl = cu_corner;
 		cu_ctrl = cu_corner;
 		// cu_corner = cu_findunlockedtarget(cu_ctrl, world);
-		cu_corner = qc::cu_findunlockedtarget(cu_ctrl, G->world.ofs ());
+		cu_corner = qc::cu_findunlockedtarget(Ent (cu_ctrl), G->world);
 		// if (!cu_corner)
 		if (!cu_corner)
 		{
@@ -1573,7 +1573,7 @@ void cu_train_next ()
 		game::self ().set (&qfields::speed, E(E(G->self)->cu_oldenemy)->speed);
 	}
 	// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise1.bits ())), 1.0f, G->TRUE_);
 	// if (cu_ctrl)
 	if (cu_ctrl)
 	{
@@ -1615,7 +1615,7 @@ void cu_train_next ()
 			// cu_SUB_CalcMoveCurve(cu_corner.origin - self.movedir, cu_ctrl.origin - self.movedir, cu_segs, self.speed, cu_dspeed, self.cu_th_stand);
 		}
 		v0 = E(cu_corner)->origin - E(G->self)->movedir;
-		qc::cu_SUB_CalcMoveCurve(v0, E(cu_ctrl)->origin - E(G->self)->movedir, cu_segs, E(G->self)->speed, cu_dspeed, QI(E(G->self)->cu_th_stand.bits ()));
+		qc::cu_SUB_CalcMoveCurve(v0, E(cu_ctrl)->origin - E(G->self)->movedir, cu_segs, E(G->self)->speed, cu_dspeed, game::Fn (QI(E(G->self)->cu_th_stand.bits ())));
 		// return;
 		return;
 	}
@@ -1640,12 +1640,12 @@ void cu_train_next ()
 		cu_segs = qc::cu_max(2.0f, qbi::floor(qbi::vlen(cu_travel) / 64.0f));
 		// cu_SUB_CalcMoveCurve(cu_corner.origin - self.movedir, self.origin + cu_travel * 0.5, cu_segs, self.speed, self.enemy.speed, self.cu_th_stand);
 		v0 = E(cu_corner)->origin - E(G->self)->movedir;
-		qc::cu_SUB_CalcMoveCurve(v0, E(G->self)->origin + (cu_travel * 0.5f), cu_segs, E(G->self)->speed, E(E(G->self)->enemy)->speed, QI(E(G->self)->cu_th_stand.bits ()));
+		qc::cu_SUB_CalcMoveCurve(v0, E(G->self)->origin + (cu_travel * 0.5f), cu_segs, E(G->self)->speed, E(E(G->self)->enemy)->speed, game::Fn (QI(E(G->self)->cu_th_stand.bits ())));
 		// }
 		return;
 	}
 	// cu_SUB_CalcMove (cu_corner.origin - self.movedir, self.speed, self.cu_th_stand);
-	qc::cu_SUB_CalcMove(E(cu_corner)->origin - E(G->self)->movedir, E(G->self)->speed, QI(E(G->self)->cu_th_stand.bits ()));
+	qc::cu_SUB_CalcMove(E(cu_corner)->origin - E(G->self)->movedir, E(G->self)->speed, game::Fn (QI(E(G->self)->cu_th_stand.bits ())));
 	// }
 }
 
@@ -1660,7 +1660,7 @@ void cu_func_train_find ()
 	if (!E(G->self)->enemy)
 	{
 		// self.enemy = cu_findunlockedtarget(self, world);
-		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self.ofs (), G->world.ofs ());
+		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self, G->world);
 		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// setorigin (self, self.enemy.origin - self.movedir);
@@ -1746,7 +1746,7 @@ void cu_func_train_setup ()
 	// self.cu_lock = cu_train_lock;
 	self.set (&qfields::cu_lock, G->cu_train_lock);
 	// self.classname = "train";
-	self.set (&qfields::classname, game::Str (QSTR(56769, "train")));
+	self.set (&qfields::classname, QSTRS(56769, "train"));
 	// self.max_health = 0;
 	self.set (&qfields::max_health, 0.0f);
 	// if (self.health)
@@ -1764,7 +1764,7 @@ void cu_func_train_setup ()
 	// self.think = cu_func_train_find;
 	self.set (&qfields::think, G->cu_func_train_find);
 	// self.nextthink = cu_localtime(self) + 0.1;
-	t0 = qc::cu_localtime(G->self.ofs ()) + 0.100000001f;
+	t0 = qc::cu_localtime(G->self) + 0.100000001f;
 	self.set (&qfields::nextthink, t0);
 	// }
 }
@@ -1810,7 +1810,7 @@ void cu_func_train ()
 	// self.cu_th_stand = cu_train_wait;
 	self.set (&qfields::cu_th_stand, G->cu_train_wait);
 	// cu_precache_model_safe(self.model);
-	qc::cu_precache_model_safe(QI(self->model.bits ()));
+	qc::cu_precache_model_safe(self->model);
 	// setmodel (self, self.model);
 	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins , self.maxs);
@@ -1860,7 +1860,7 @@ void cu_func_train_point ()
 	// self.cu_th_stand = cu_train_wait;
 	self.set (&qfields::cu_th_stand, G->cu_train_wait);
 	// cu_precache_model_safe(self.model);
-	qc::cu_precache_model_safe(QI(self->model.bits ()));
+	qc::cu_precache_model_safe(self->model);
 	// setmodel (self, self.model);
 	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins, self.maxs);
@@ -1879,7 +1879,7 @@ void cu_func_bobbing_blocked ()
 	const FnFrame frame (fnum::cu_func_bobbing_blocked);
 	float t0;
 	// cu_T_Damage (other, self, self, self.dmg, cu_DMGTYPE_CRUSH);
-	qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::cu_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	// if (self.spawnflags & cu_SFLAG_BOB_CRUSHER) // don't reverse
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -1925,7 +1925,7 @@ void cu_func_bobbing_use ()
 		t0 = QI(G->time - (E(G->self)->delay * E(G->self)->wait));
 		game::self ().set (&qfields::cu_search_time, QF(t0));
 		// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM); // move
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise1.bits ())), 1.0f, G->TRUE_);
 		// self.think();
 		QCALLD(E(G->self)->think);
 		// return;
@@ -1940,7 +1940,7 @@ void cu_func_bobbing_use ()
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM); // cut off move sound with stop sound
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// self.nextthink = 0;
 	game::self ().set (&qfields::nextthink, 0.0f);
 	// }
@@ -2048,9 +2048,9 @@ void cu_func_bobbing_think ()
 	else if (cu_atLow || cu_atHigh)
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM); // move
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 		// sound (self, cu_CHAN_BODY, self.noise, 1, cu_ATTN_NORM); // stop
-		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if (cu_stop)
 	if (cu_stop != 0.0f)
@@ -2058,7 +2058,7 @@ void cu_func_bobbing_think ()
 		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
 		// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM); // cut off move sound with stop sound
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// self.delay = cu_phase;
 	self.set (&qfields::delay, cu_phase);
@@ -2113,7 +2113,7 @@ void cu_func_bobbing ()
 		return;
 	}
 	// cu_precache_model_safe(self.model);
-	qc::cu_precache_model_safe(QI(self->model.bits ()));
+	qc::cu_precache_model_safe(self->model);
 	// cu_train_sounds();
 	qc::cu_train_sounds();
 	// cu_SetMovedir();
@@ -2288,7 +2288,7 @@ void cu_misc_teleporttrain ()
 	// setorigin(cu_path, self.origin);
 	bi::setorigin (Ent (cu_path), self->origin);
 	// cu_path.classname = "path_corner";
-	Ent (cu_path).set (&qfields::classname, game::Str (QSTR(55363, "path_corner")));
+	Ent (cu_path).set (&qfields::classname, QSTRS(55363, "path_corner"));
 	// cu_path.targetname = vtos(self.origin); // dumb, but unique!
 	Ent (cu_path).set (&qfields::targetname, bi::vtos (self->origin));
 	// cu_path.target = self.target;
@@ -2397,7 +2397,7 @@ void cu_plat_crush ()
 void cu_plat_force ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_plat_force (I(OFS_PARM0));
+	qc::cu_plat_force (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_plat_use ()

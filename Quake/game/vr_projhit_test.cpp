@@ -97,7 +97,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 				// m.vr_adgun_wid = WID_ADCROSSBOW;
 				Ent (m).set (&qfields::vr_adgun_wid, 28.0f);
 				// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
-				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(28.0f, QSTR(61478, "damage")));
+				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(28.0f, QSTRS(61478, "damage")));
 			}
 			// else if(xKind == 7)
 		}
@@ -112,7 +112,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 			// m.vr_adgun_wid = WID_ADPLASMA;
 			Ent (m).set (&qfields::vr_adgun_wid, 22.0f);
 			// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADPLASMA, "damage");
-			Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(22.0f, QSTR(61478, "damage")));
+			Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(22.0f, QSTRS(61478, "damage")));
 			// m.vr_adgun_splash = 0;
 			Ent (m).set (&qfields::vr_adgun_splash, 0.0f);
 			// else if(xKind == 9)
@@ -149,7 +149,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 }
 
 // vr_projhit_test.qc:77
-float VR_ProjTest_Way (int g_, glm::vec3 xAt, float xPart, float xDist, int p)
+float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Way);
@@ -177,9 +177,9 @@ float VR_ProjTest_Way (int g_, glm::vec3 xAt, float xPart, float xDist, int p)
 			// vector flight = normalize(xAt - trial);
 			flight = qbi::normalize(xAt - trial);
 			// traceline(trial, xAt + flight * 8, MOVE_HITMODEL | MOVE_HITGIBS, p);
-			bi::traceline (trial, xAt + (flight * 8.0f), 768.0f, Ent (p));
+			bi::traceline (trial, xAt + (flight * 8.0f), 768.0f, p);
 			// if(trace_ent != g || trace_startsolid)
-			if ((G->trace_ent.ofs () != g_) || G->trace_startsolid)
+			if ((G->trace_ent != g_) || G->trace_startsolid)
 			{
 				// continue;
 				// float head = VR_Decap_OnHead(g, trace_endpos, flight);
@@ -280,7 +280,7 @@ void VR_ProjTest_Fire ()
 	if (E(report)->count == 0.0f)
 	{
 		// VR_Decap_HeadZone(g);
-		qc::VR_Decap_HeadZone(g_);
+		qc::VR_Decap_HeadZone(Ent (g_));
 		// makevectors(g.angles);
 		bi::makevectors (E(g_)->angles);
 		// at = g.origin + v_forward * xHeadForward + VR_HeadSide(v_forward) + '0 0 1' * xHeadUp;
@@ -305,7 +305,7 @@ void VR_ProjTest_Fire ()
 	}
 	G->self = Ent (p);
 	// if(!VR_ProjTest_Way(g, at, part, 48, p))
-	t0 = qc::VR_ProjTest_Way(g_, at, part, 48.0f, p);
+	t0 = qc::VR_ProjTest_Way(Ent (g_), at, part, 48.0f, Ent (p));
 	if (!QI(t0))
 	{
 		// bprint(sprintf("projhit: kind %g case %g: no clear way to the part: FAIL\n", report.weapon, report.count));
@@ -335,7 +335,7 @@ void VR_ProjTest_Fire ()
 }
 
 // vr_projhit_test.qc:147
-void AD_ProjHitTest (float, int p)
+void AD_ProjHitTest (float, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ProjHitTest);
@@ -362,14 +362,14 @@ void AD_ProjHitTest (float, int p)
 	if (t0 && t1)
 	{
 		// VR_Knockdown_RemoveBody(vr_projtest_g); // (the last case's body out of the way)
-		qc::VR_Knockdown_RemoveBody(G->vr_projtest_g.ofs ());
+		qc::VR_Knockdown_RemoveBody(G->vr_projtest_g);
 	}
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// makevectors(p.angles);
 	bi::makevectors (E(p)->angles);
 	// entity g = AD_TestSpawn("monster_army", monster_army, p.origin + v_forward * 160 + '0 0 8');
-	g_ = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army.num (), (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
+	g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 	// self = os;
 	G->self = Ent (os);
 	// if(g.mdl != "")
@@ -432,7 +432,7 @@ void AD_ProjHitTest (float, int p)
 	if ((scenario == 1.0f) || (scenario == 2.0f))
 	{
 		// T_Damage(g, g, p, g.health + 1); // (a corpse: a ragdoll in a moment)
-		qc::T_Damage(g_, g_, p, E(g_)->health + 1.0f);
+		qc::T_Damage(Ent (g_), Ent (g_), p, E(g_)->health + 1.0f);
 		// wait = 2.5;
 		wait = 2.5f;
 		// else if(scenario == 3)
@@ -440,12 +440,12 @@ void AD_ProjHitTest (float, int p)
 	else if (scenario == 3.0f)
 	{
 		// self = p;
-		G->self = Ent (p);
+		G->self = p;
 		// float down = (canragdoll(g) && VR_Knockdown_Start(g));
 		t0 = bi::canragdoll (Ent (g_));
 		if (t0 != 0.0f)
 		{
-			F(OFS_RETURN) = qc::VR_Knockdown_Start(g_);
+			F(OFS_RETURN) = qc::VR_Knockdown_Start(Ent (g_));
 		}
 		down = t0 && F(OFS_RETURN);
 		// self = os;
@@ -458,7 +458,7 @@ void AD_ProjHitTest (float, int p)
 	// entity r = spawn();
 	r = bi::spawn ().ofs ();
 	// r.owner = p;
-	Ent (r).set (&qfields::owner, Ent (p));
+	Ent (r).set (&qfields::owner, p);
 	// r.weapon = kind;
 	Ent (r).set (&qfields::weapon, kind);
 	// r.count = scenario;
@@ -482,7 +482,7 @@ void VR_ProjTest_Launch ()
 void VR_ProjTest_Way ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ProjTest_Way (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), I(OFS_PARM4));
+	F(OFS_RETURN) = qc::VR_ProjTest_Way (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), Ent (I(OFS_PARM4)));
 }
 void VR_ProjTest_Report ()
 {
@@ -499,7 +499,7 @@ void VR_ProjTest_Fire ()
 void AD_ProjHitTest ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_ProjHitTest (F(OFS_PARM0), I(OFS_PARM1));
+	qc::AD_ProjHitTest (F(OFS_PARM0), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 } // namespace qct

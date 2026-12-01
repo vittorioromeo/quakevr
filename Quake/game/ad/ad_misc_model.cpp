@@ -142,7 +142,7 @@ void ad_misc_model_findtarget ()
 		// if (self.goalentity.ad_classtype != ad_CT_PATHCORNER) self.target = "";
 		if (E(self->goalentity)->ad_classtype != G->ad_PARTICLE_STYLE_BLASTBELT)
 		{
-			self.set (&qfields::target, game::Str (QSTR(53425, "")));
+			self.set (&qfields::target, QSTRS(53425, ""));
 			// else {
 			// self.dest1 = self.goalentity.origin - self.origin;
 		}
@@ -188,7 +188,7 @@ void ad_misc_model_movetarget ()
 		// self.ad_nodebuginfo = ad_TRUE;
 		self.set (&qfields::ad_nodebuginfo, G->TRUE_);
 		// ad_trigger_strs(self.goalentity.ad_corner_event, self);
-		qc::ad_trigger_strs(QI(E(self->goalentity)->ad_corner_event.bits ()), G->self.ofs ());
+		qc::ad_trigger_strs(game::Str (QI(E(self->goalentity)->ad_corner_event.bits ())), G->self);
 		// if (self.goalentity.ad_corner_speed > 0)
 		if (E(self->goalentity)->ad_corner_speed > 0.0f)
 		{
@@ -461,7 +461,7 @@ void ad_misc_model_use ()
 				if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise2.bits ()), E(G->self)->volume, G->TRUE_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise2.bits ())), E(G->self)->volume, G->TRUE_);
 				}
 				// else {
 				// self.state = ad_STATE_ON; // Animation active
@@ -475,7 +475,7 @@ void ad_misc_model_use ()
 				if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), E(G->self)->volume, G->TRUE_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise1.bits ())), E(G->self)->volume, G->TRUE_);
 				}
 				// else if (self.ad_frameloop == ad_MMLOOP_CONSTANT) {
 			}
@@ -524,7 +524,7 @@ void ad_misc_model_use ()
 				if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise2.bits ()), E(G->self)->volume, G->TRUE_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise2.bits ())), E(G->self)->volume, G->TRUE_);
 				}
 				// else {
 				// self.state = ad_STATE_ON; // Animation active
@@ -538,7 +538,7 @@ void ad_misc_model_use ()
 				if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), E(G->self)->volume, G->TRUE_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise1.bits ())), E(G->self)->volume, G->TRUE_);
 				}
 				// else if (self.ad_skinloop == ad_MMLOOP_CONSTANT) {
 			}
@@ -604,7 +604,7 @@ void ad_misc_model_use ()
 				if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise2.bits ()), E(G->self)->volume, G->TRUE_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise2.bits ())), E(G->self)->volume, G->TRUE_);
 				}
 				// else {
 				// self.state = ad_STATE_ON; // Animation active
@@ -618,7 +618,7 @@ void ad_misc_model_use ()
 				if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), E(G->self)->volume, G->TRUE_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise1.bits ())), E(G->self)->volume, G->TRUE_);
 				}
 				// else if (self.ad_rotateloop == ad_MMLOOP_CONSTANT) {
 			}
@@ -662,7 +662,7 @@ void ad_misc_model_use ()
 	if (ad_trigsound == G->TRUE_ && QCPP_SNE(E(G->self)->noise, QSTR(53425, "")))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), E(G->self)->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
 	}
 	// if (self.state == ad_STATE_ON) ad_misc_model_loop();
 	if (E(G->self)->state == G->TRUE_)
@@ -681,11 +681,11 @@ void ad_misc_model_fade ()
 	int t1;
 	// self.owner.alpha = (time - self.owner.ltime) / self.ad_alphastart;
 	t1 = QI((G->time - E(self->owner)->ltime) / self->ad_alphastart);
-	Ent (self->owner).set (&qfields::alpha, QF(t1));
+	self->owner.set (&qfields::alpha, QF(t1));
 	// if (self.owner.alpha > 1) self.owner.alpha = 1;
 	if (E(self->owner)->alpha > 1.0f)
 	{
-		Ent (self->owner).set (&qfields::alpha, 1.0f);
+		self->owner.set (&qfields::alpha, 1.0f);
 		// };
 		return;
 	}
@@ -1012,17 +1012,17 @@ void ad_misc_model ()
 	if (E(G->self)->ad_locksounds == 1.0f)
 	{
 		// self.noise1 = "misc/laseron.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(68377, "misc/laseron.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(68377, "misc/laseron.wav"));
 		// self.noise2 = "misc/laseroff.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(68376, "misc/laseroff.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(68376, "misc/laseroff.wav"));
 		// else if (self.ad_locksounds == 2) {
 	}
 	else if (E(G->self)->ad_locksounds == 2.0f)
 	{
 		// self.noise1 = "ambience/power_on.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(68378, "ambience/power_on.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(68378, "ambience/power_on.wav"));
 		// self.noise2 = "ambience/power_off.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(68379, "ambience/power_off.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(68379, "ambience/power_off.wav"));
 	}
 	// if (self.noise1 != "") precache_sound(self.noise1);
 	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))

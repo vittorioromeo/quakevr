@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -75,7 +76,7 @@ void finale_1 ();
 void finale_2 ();
 void finale_3 ();
 void finale_4 ();
-void nopain (int, float);
+void nopain (game::Ent, float);
 void monster_oldone ();
 void shal_stand ();
 void shal_walk1 ();
@@ -132,7 +133,7 @@ void shal_death4 ();
 void shal_death5 ();
 void shal_death6 ();
 void shal_death7 ();
-void shalrath_pain (int, float);
+void shalrath_pain (game::Ent, float);
 void shalrath_die ();
 void ShalMissile ();
 void ShalHome ();
@@ -204,7 +205,7 @@ void tbaby_jump6 ();
 void tbaby_die1 ();
 void tbaby_die2 ();
 void tbaby_checknew ();
-void tbaby_mitosis (int, float);
+void tbaby_mitosis (game::Ent, float);
 void monster_tarbaby ();
 float WizardCheckAttack ();
 void WizardAttackFinished ();
@@ -272,7 +273,7 @@ void wiz_death6 ();
 void wiz_death7 ();
 void wiz_death8 ();
 void wiz_die ();
-void Wiz_Pain (int, float);
+void Wiz_Pain (game::Ent, float);
 void Wiz_Missile ();
 void monster_wizard_precache ();
 void monster_wizard ();

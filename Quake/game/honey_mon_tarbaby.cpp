@@ -57,7 +57,7 @@ void tarbaby_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_tarbaby";
-		Ent (n).set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
+		Ent (n).set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;

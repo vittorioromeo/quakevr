@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -9,19 +10,19 @@ namespace qc
 void cu_teleport_flash ();
 void cu_teleport_flasher ();
 void cu_teleport_flash_delay (float);
-void cu_teleport_enter_limbo (int, int, float, float);
-void cu_teleport_exit_limbo (int);
+void cu_teleport_enter_limbo (game::Ent, game::Ent, float, float);
+void cu_teleport_exit_limbo (game::Ent);
 void cu_teleport_limbo_think ();
-float cu_teleport_check_for_client (int);
-void cu_teleport (int, int, float, float);
+float cu_teleport_check_for_client (game::Ent);
+void cu_teleport (game::Ent, game::Ent, float, float);
 void cu_tpush_touch ();
-void cu_spawn_tpush (int, int);
+void cu_spawn_tpush (game::Ent, game::Ent);
 void cu_tdeath_touch ();
-int cu_spawn_tdeath (glm::vec3, int);
+int cu_spawn_tdeath (glm::vec3, game::Ent);
 void cu_teleport_touch ();
 void cu_info_teleport_destination ();
 float cu_teleport_target_acton (int);
-float cu_teleport_target_check (int);
+float cu_teleport_target_check (game::Ent);
 void cu_teleport_target_use ();
 void cu_info_teleport_target ();
 void cu_teleport_hum ();
@@ -32,13 +33,13 @@ void cu_trigger_teleport ();
 void cu_trigger_teleport_box ();
 void cu_GotoNextMap ();
 void cu_ExitIntermission ();
-void cu_ClearItemEffects (int);
-void cu_RestoreItemEffects (int);
+void cu_ClearItemEffects (game::Ent);
+void cu_RestoreItemEffects (game::Ent);
 int cu_LoopIntermissions ();
 int cu_FindIntermission ();
-int cu_FindNextIntermission (int);
-int cu_FindPreviousIntermission (int);
-void cu_move_player_to_intermission (int, int);
+int cu_FindNextIntermission (game::Ent);
+int cu_FindPreviousIntermission (game::Ent);
+void cu_move_player_to_intermission (game::Ent, game::Ent);
 void cu_move_player_to_next_intermission ();
 void cu_move_player_to_previous_intermission ();
 void cu_move_players_to_intermission ();
@@ -53,10 +54,10 @@ void cu_trigger_relay_msg ();
 void cu_trigger_relay_release ();
 void cu_trigger_relay_use ();
 void cu_trigger_relay ();
-float cu_target_state_compare (int);
+float cu_target_state_compare (game::Ent);
 void cu_target_state_use ();
 void cu_target_state ();
-void cu_target_lock_do (int, float);
+void cu_target_lock_do (game::Str, float);
 void cu_lock_targets ();
 void cu_unlock_targets ();
 void cu_target_lock_use ();
@@ -71,10 +72,10 @@ void cu_target_playercount_go ();
 void cu_target_playercount_go_delay ();
 void cu_target_playercount_use ();
 void cu_target_playercount ();
-void cu_TintScreen (int, float);
-void cu_TintScreenColor (int, float, glm::vec3);
-void cu_void_unplunge (int);
-float cu_void_salvation (int, int);
+void cu_TintScreen (game::Ent, float);
+void cu_TintScreenColor (game::Ent, float, glm::vec3);
+void cu_void_unplunge (game::Ent);
+float cu_void_salvation (game::Ent, game::Ent);
 void cu_void_func_touch ();
 void cu_void_fall_hitbottom ();
 void cu_void_fall_unplunge ();
@@ -82,7 +83,7 @@ void cu_void_fallthink ();
 void cu_player_void_monitor_think ();
 void cu_player_spawn_void_monitor ();
 void cu_void_trigger_touch ();
-int cu_void_find_teleport (int);
+int cu_void_find_teleport (game::Ent);
 void cu_void_lock (float);
 void cu_func_void ();
 } // namespace qc

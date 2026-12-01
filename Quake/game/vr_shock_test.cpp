@@ -118,7 +118,7 @@ void VR_Shock_TestFrame ()
 		// float before = max(0, best.vr_shock_until - time);
 		before = qbi::max_(0.0f, E(best)->vr_shock_until - G->time);
 		// T_Damage(best, p, p, max(1, best.health + 1));
-		qc::T_Damage(best, p, p, qbi::max_(1.0f, E(best)->health + 1.0f));
+		qc::T_Damage(Ent (best), Ent (p), Ent (p), qbi::max_(1.0f, E(best)->health + 1.0f));
 		// best.health, before, max(0, best.vr_shock_until - time)));
 		bi::bprint (bi::sprintf (QSTRS(58689, "shockhittest: plain kill of %s: alive_before=%g health=%g sh..."), E(best)->classname.bits (), alive, E(best)->health, before, qbi::max_(0.0f, E(best)->vr_shock_until - G->time)));
 		// bprint(sprintf(" (whole from the last bolt %g, %g s ago) carried=%g\n", cvar_hget(cvarh_vr_shock_death_time),
@@ -158,7 +158,7 @@ void VR_Shock_TestFrame ()
 	// trace_ent = best;
 	G->trace_ent = game::Ent (best);
 	// VR_LightningHit(best, p, damage, to - from);
-	qc::VR_LightningHit(best, p, damage, to - from);
+	qc::VR_LightningHit(Ent (best), Ent (p), damage, to - from);
 	// vr_decap_weapon = 0;
 	G->vr_decap_weapon = 0.0f;
 	// VR_Hit_End();

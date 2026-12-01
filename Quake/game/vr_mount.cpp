@@ -36,13 +36,13 @@ namespace qc
 {
 
 // vr_mount.qc:19
-void VR_Mount_Attach (int e, int xDetach)
+void VR_Mount_Attach (Ent e, game::Fn xDetach)
 {
 	const FnFrame frame (fnum::VR_Mount_Attach);
 	// e.vr_mount = 1;
-	Ent (e).set (&qfields::vr_mount, 1.0f);
+	e.set (&qfields::vr_mount, 1.0f);
 	// e.vr_mount_detach = xDetach;
-	Ent (e).set (&qfields::vr_mount_detach, game::Fn (xDetach));
+	e.set (&qfields::vr_mount_detach, xDetach);
 	// };
 }
 
@@ -100,14 +100,14 @@ float VR_Mount_Strong (float xMass, float xSpeed, float xNeed)
 }
 
 // vr_mount.qc:58
-float VR_Mount_Touch (int m, int xThing)
+float VR_Mount_Touch (Ent m, Ent xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Mount_Touch);
 	float near_, mass, thrown, t0, t1, t2;
 	int ternary, ternary_77505;
 	// if(!m.vr_mount || xThing == world || (xThing.flags & FL_CLIENT) || ((xThing.flags & FL_MONSTER) && xThing.health > 0))
-	t1 = xThing == G->world.ofs ();
+	t1 = xThing == G->world;
 	t0 = (!E(m)->vr_mount) || t1;
 	if (!QI(t0))
 	{
@@ -174,13 +174,13 @@ float VR_Mount_Touch (int m, int xThing)
 		bi::dprint (bi::sprintf (QSTRS(55266, "mount: %s struck off by %s at %g u/s (%.1f kg)%s\n"), E(m)->classname.bits (), E(xThing)->classname.bits (), near_, mass, ternary_77505));
 	}
 	// VR_Mount_Detach(m, xThing, normalize(xThing.velocity));
-	qc::VR_Mount_Detach(m, xThing, qbi::normalize(E(xThing)->velocity));
+	qc::VR_Mount_Detach(m.ofs (), xThing.ofs (), qbi::normalize(E(xThing)->velocity));
 	// return TRUE;
 	return G->TRUE_;
 }
 
 // vr_mount.qc:82
-float VR_Mount_BodyHit (int m, int xBody, float xMass, glm::vec3 xVel)
+float VR_Mount_BodyHit (Ent m, Ent xBody, float xMass, glm::vec3 xVel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Mount_BodyHit);
@@ -217,7 +217,7 @@ float VR_Mount_BodyHit (int m, int xBody, float xMass, glm::vec3 xVel)
 		bi::dprint (bi::sprintf (QSTRS(55269, "mount: %s struck off by %s's body at %g u/s (%.1f kg)\n"), E(m)->classname.bits (), E(xBody)->classname.bits (), near_, xMass));
 	}
 	// VR_Mount_Detach(m, xBody, normalize(xVel));
-	qc::VR_Mount_Detach(m, xBody, qbi::normalize(xVel));
+	qc::VR_Mount_Detach(m.ofs (), xBody.ofs (), qbi::normalize(xVel));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -229,7 +229,7 @@ namespace qct
 void VR_Mount_Attach ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Mount_Attach (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_Mount_Attach (Ent (I(OFS_PARM0)), game::Fn (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_Mount_Detach ()
@@ -246,11 +246,11 @@ void VR_Mount_Strong ()
 void VR_Mount_Touch ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mount_Touch (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Mount_Touch (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_Mount_BodyHit ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mount_BodyHit (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_Mount_BodyHit (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), QV(OFS_PARM3));
 }
 } // namespace qct

@@ -110,7 +110,7 @@ void func_pushable ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "pushablewall";
-	self.set (&qfields::classname, game::Str (QSTR(62260, "pushablewall")));
+	self.set (&qfields::classname, QSTRS(62260, "pushablewall"));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
@@ -132,7 +132,7 @@ void func_pushable ()
 	// new.angles = self.angles;
 	Ent (new_).set (&qfields::angles, self->angles);
 	// new.classname = "pushablewallproxy";
-	Ent (new_).set (&qfields::classname, game::Str (QSTR(62261, "pushablewallproxy")));
+	Ent (new_).set (&qfields::classname, QSTRS(62261, "pushablewallproxy"));
 	// new.solid = SOLID_BBOX;
 	Ent (new_).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// new.movetype = MOVETYPE_STEP;

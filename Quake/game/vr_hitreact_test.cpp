@@ -87,12 +87,12 @@ void VR_TestHit_Frame ()
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = !qc::VR_IsDummy(e);
+			t1 = !qc::VR_IsDummy(Ent (e));
 		}
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = !qc::VR_TestSkips(e);
+			t1 = !qc::VR_TestSkips(Ent (e));
 		}
 		if (t0 && t1)
 		{
@@ -100,7 +100,7 @@ void VR_TestHit_Frame ()
 			if (all != 0.0f)
 			{
 				// VR_TestHit_One(pl, e, want - 1);
-				qc::VR_TestHit_One(pl, e, want - 1.0f);
+				qc::VR_TestHit_One(Ent (pl), Ent (e), want - 1.0f);
 				// count = count + 1;
 				count = count + 1.0f;
 				// else if(vlen(e.origin - pl.origin) < bestD)
@@ -138,13 +138,13 @@ void VR_TestHit_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// VR_TestHit_One(pl, best, want - 1);
-	qc::VR_TestHit_One(pl, best, want - 1.0f);
+	qc::VR_TestHit_One(Ent (pl), Ent (best), want - 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
 
 // vr_hitreact_test.qc:57
-void VR_TestHit_One (int pl, int best, float part)
+void VR_TestHit_One (Ent pl, Ent best, float part)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestHit_One);
@@ -211,7 +211,7 @@ void VR_TestHit_One (int pl, int best, float part)
 	if (t0 && t7)
 	{
 		// vr_hr_watch = best;
-		G->vr_hr_watch = Ent (best);
+		G->vr_hr_watch = best;
 		// vr_hr_watch_until = time + cvar_hget(cvarh_vr_test_hit_watch);
 		G->vr_hr_watch_until = G->time + qbi::cvar_hget(G->cvarh_vr_test_hit_watch);
 	}
@@ -227,9 +227,9 @@ void VR_TestHit_One (int pl, int best, float part)
 		if (QI(t0))
 		{
 			// best.pain_finished = time + 5;
-			Ent (best).set (&qfields::pain_finished, G->time + 5.0f);
+			best.set (&qfields::pain_finished, G->time + 5.0f);
 			// T_Damage(best, pl, world, dmg);
-			qc::T_Damage(best, pl, G->world.ofs (), dmg);
+			qc::T_Damage(best, pl, G->world, dmg);
 			// else
 			// T_Damage(best, pl, pl, dmg);
 		}
@@ -258,7 +258,7 @@ void VR_TestHit_Frame ()
 void VR_TestHit_One ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_TestHit_One (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_TestHit_One (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 } // namespace qct

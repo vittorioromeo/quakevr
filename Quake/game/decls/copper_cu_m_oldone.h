@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -81,7 +82,7 @@ void cu_shub_axefinale_1 ();
 void cu_shub_gibnearby ();
 void cu_shub_die ();
 void cu_shub_use ();
-void cu_shub_pain (int, float);
+void cu_shub_pain (game::Ent, float);
 void cu_monster_oldone ();
 } // namespace qc
 namespace qct

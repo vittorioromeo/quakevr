@@ -257,7 +257,7 @@ inline constexpr Tunable vr_flat_legsweep_twist{"vr_flat_legsweep_twist", "0.3",
 inline constexpr Tunable vr_flat_legsweep_hands_down{"vr_flat_legsweep_hands_down", "6", tunableValue("6")};
 inline constexpr Tunable vr_flat_legsweep_hands_fwd{"vr_flat_legsweep_hands_fwd", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_legsweep_hands_swing{"vr_flat_legsweep_hands_swing", "5", tunableValue("5")};
-inline constexpr Tunable vr_flat_legsweep_cam_follow{"vr_flat_legsweep_cam_follow", "1", tunableValue("1")};
+inline constexpr Tunable vr_flat_legsweep_cam_follow{"vr_flat_legsweep_cam_follow", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_flat_legsweep_cam_pitch{"vr_flat_legsweep_cam_pitch", "10", tunableValue("10")};
 inline constexpr Tunable vr_flat_legsweep_cam_down{"vr_flat_legsweep_cam_down", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_legsweep_cam_yaw{"vr_flat_legsweep_cam_yaw", "0.25", tunableValue("0.25")};

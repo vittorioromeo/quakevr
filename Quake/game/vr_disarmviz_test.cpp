@@ -38,7 +38,7 @@ namespace qc
 {
 
 // vr_disarmviz_test.qc:17
-void VR_DVT_Shot (int what)
+void VR_DVT_Shot (Str what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DVT_Shot);
@@ -53,7 +53,7 @@ void VR_DVT_Shot (int what)
 		bi::localcmd (QSTRS(58264, "screenshot\n"));
 	}
 	// VR_AGT_Print(sprintf("disarmvizshot: %s", what));
-	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73871, "disarmvizshot: %s"), what).bits ()));
+	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73871, "disarmvizshot: %s"), what).bits ())));
 	// };
 }
 
@@ -106,9 +106,9 @@ void VR_DVT_Frame ()
 			return;
 		}
 		// VR_AGT_Check("disarmviz: it holds its weapon", g.vr_ag_prop != world);
-		qc::VR_AGT_Check(QSTR(73872, "disarmviz: it holds its weapon"), float(E(g_)->vr_ag_prop != G->world));
+		qc::VR_AGT_Check(QSTRS(73872, "disarmviz: it holds its weapon"), float(E(g_)->vr_ag_prop != G->world));
 		// VR_DVT_Shot("alive");
-		qc::VR_DVT_Shot(QSTR(56219, "alive"));
+		qc::VR_DVT_Shot(QSTRS(56219, "alive"));
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// vr_dvt_t0 = time;
@@ -138,7 +138,7 @@ void VR_DVT_Frame ()
 			return;
 		}
 		// VR_DVT_Shot("hover");
-		qc::VR_DVT_Shot(QSTR(73874, "hover"));
+		qc::VR_DVT_Shot(QSTRS(73874, "hover"));
 		// localcmd("+grabmain\n");
 		bi::localcmd (QSTRS(59145, "+grabmain\n"));
 		// p.mainhand_lastgrabtime = time; // (the grip pressed now: VR_HandGrabUtil_StartedHandGrabbing)
@@ -162,7 +162,7 @@ void VR_DVT_Frame ()
 			return;
 		}
 		// VR_AGT_Check("disarmviz: a tug begun", g.vr_ag_tug_pl == p);
-		qc::VR_AGT_Check(QSTR(73875, "disarmviz: a tug begun"), float(E(g_)->vr_ag_tug_pl.ofs () == p));
+		qc::VR_AGT_Check(QSTRS(73875, "disarmviz: a tug begun"), float(E(g_)->vr_ag_tug_pl.ofs () == p));
 		// vr_agt_step = 5;
 		G->vr_agt_step = 5.0f;
 		// vr_dvt_t0 = time;
@@ -185,7 +185,7 @@ void VR_DVT_Frame ()
 			return;
 		}
 		// VR_DVT_Shot("tug");
-		qc::VR_DVT_Shot(QSTR(73441, "tug"));
+		qc::VR_DVT_Shot(QSTRS(73441, "tug"));
 		// vr_agt_step = 6;
 		G->vr_agt_step = 6.0f;
 		// vr_dvt_t0 = time;
@@ -207,7 +207,7 @@ void VR_DVT_Frame ()
 		// makevectors('0 1 0' * g.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 		// VR_Knockdown_Stagger(g, v_forward * -1, 1, 1);
-		qc::VR_Knockdown_Stagger(g_, G->v_forward * -1.0f, 1.0f, 1.0f);
+		qc::VR_Knockdown_Stagger(Ent (g_), G->v_forward * -1.0f, 1.0f, 1.0f);
 		// vr_agt_step = 7;
 		G->vr_agt_step = 7.0f;
 		// vr_dvt_t0 = time;
@@ -239,12 +239,12 @@ void VR_DVT_Frame ()
 		{
 			t1 = QI(E(g_)->vr_ag_prop != G->world);
 		}
-		qc::VR_AGT_Check(QSTR(73876, "disarmviz: an active ragdoll holding its weapon"), float(t0 && QF(t1)));
+		qc::VR_AGT_Check(QSTRS(73876, "disarmviz: an active ragdoll holding its weapon"), float(t0 && QF(t1)));
 		// if(g.vr_ag_prop)
 		if (E(g_)->vr_ag_prop)
 		{
 			// VR_AG_WeaponLine(g.vr_ag_prop);
-			qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
+			qc::VR_AG_WeaponLine(E(g_)->vr_ag_prop);
 			// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
 			mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 			// vector from = p.origin + p.view_ofs;
@@ -256,19 +256,19 @@ void VR_DVT_Frame ()
 			// VR_AGS_Shot(p, from, mid + normalize(mid - from) * 16, normalize(mid - from), 1, QVR_AGS_PELLET);
 			v0 = qbi::normalize(mid - from) * 16.0f;
 			v0 = mid + v0;
-			qc::VR_AGS_Shot(p, from, v0, qbi::normalize(mid - from), 1.0f, G->cVR_OffHand);
+			qc::VR_AGS_Shot(Ent (p), from, v0, qbi::normalize(mid - from), 1.0f, G->cVR_OffHand);
 			// VR_AGT_Check("disarmviz: a pellet through its weapon counted", vr_ags_hits_w + vr_ags_hits_h > n);
-			qc::VR_AGT_Check(QSTR(73877, "disarmviz: a pellet through its weapon counted"), float((G->vr_ags_hits_w + G->vr_ags_hits_h) > n));
+			qc::VR_AGT_Check(QSTRS(73877, "disarmviz: a pellet through its weapon counted"), float((G->vr_ags_hits_w + G->vr_ags_hits_h) > n));
 			// VR_AGS_HandLine(g, g.vr_ag_prop);
-			qc::VR_AGS_HandLine(g_, QI(E(g_)->vr_ag_prop.bits ()));
+			qc::VR_AGS_HandLine(Ent (g_), E(g_)->vr_ag_prop);
 			// vr_ags_hits_w - nw, VR_AG_SegDist(mid, mid, vr_ags_ha, vr_ags_hb)), vr_ags_hits_w > nw);
 			t0 = G->vr_ags_hits_w - nw;
 			F(OFS_RETURN) = qc::VR_AG_SegDist(mid, mid, G->vr_ags_ha, G->vr_ags_hb);
 			bi::sprintf (QSTRS(73878, "disarmviz: ... on its weapon (%g), the forearm %.1f units fr..."), t0, F(OFS_RETURN));
-			qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_ags_hits_w > nw));
+			qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(G->vr_ags_hits_w > nw));
 		}
 		// VR_DVT_Shot("ragdoll");
-		qc::VR_DVT_Shot(QSTR(59928, "ragdoll"));
+		qc::VR_DVT_Shot(QSTRS(59928, "ragdoll"));
 		// vr_agt_step = 8;
 		G->vr_agt_step = 8.0f;
 		// vr_dvt_t0 = time;
@@ -283,7 +283,7 @@ void VR_DVT_Frame ()
 		return;
 	}
 	// VR_AGT_Remove(g);
-	qc::VR_AGT_Remove(g_);
+	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_debug_disarm", ftos(vr_dvt_was));
@@ -305,7 +305,7 @@ namespace qct
 void VR_DVT_Shot ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DVT_Shot (I(OFS_PARM0));
+	qc::VR_DVT_Shot (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_DVT_Frame ()

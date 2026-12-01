@@ -545,7 +545,7 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 		qc::ad_ai_charge(10.0f);
 	}
 	// if (!ad_CanDamage (self.enemy, self)) return;
-	t0 = QI(qc::ad_CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
+	t0 = QI(qc::ad_CanDamage(Ent (QI(E(G->self)->enemy.bits ())), G->self));
 	if (!t0)
 	{
 		return;
@@ -553,13 +553,13 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
-		qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
+		qc::ad_PoisonDeBuff(Ent (QI(E(G->self)->enemy.bits ())));
 	}
 	// if (ad_melee_attack == ad_SHAM_MSMASH) {
 	if (ad_melee_attack == G->TRUE_)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_meleehitsound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_meleehitsound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_meleehitsound.bits ())), 1.0f, G->TRUE_);
 		// if (self.enemy.flags & ad_FL_MONSTER) ad_dmg_multiplier = ad_dmg_multiplier * 2;
 		if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
@@ -581,13 +581,13 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 			ad_ldmg = ad_ldmg * 3.0f;
 		}
 		// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-		qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+		qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 		// ad_SpawnMeatSpray (self, self.enemy, ad_crandom() * 100);
 		t0 = QI(qc::ad_crandom() * 100.0f);
-		qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), QF(t0));
+		qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), QF(t0));
 		// ad_SpawnMeatSpray (self, self.enemy, ad_crandom() * 100);
 		t0 = QI(qc::ad_crandom() * 100.0f);
-		qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), QF(t0));
+		qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), QF(t0));
 		// };
 		return;
 	}
@@ -595,7 +595,7 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 	if (ad_melee_attack == G->VR_ATT_DAGGER_)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_meleehitsound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_meleehitsound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_meleehitsound.bits ())), 1.0f, G->TRUE_);
 		// ad_ldmg = (random() + random() + random()) * 20;
 		t0 = QI(qbi::random());
 		t0 = QI(QF(t0) + qbi::random());
@@ -607,9 +607,9 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 			ad_ldmg = 1.0f;
 		}
 		// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-		qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+		qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 		// ad_SpawnMeatSpray (self, self.enemy, ad_side);
-		qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_side);
+		qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_side);
 	}
 	// };
 }
@@ -622,7 +622,7 @@ void ad_sham_smash1 ()
 	// void() ad_sham_smash1     =[      $smash1,       ad_sham_smash2    ] {
 	QCPP_STATE(35.0f, G->ad_sham_smash2);
 	// sound (self, ad_CHAN_VOICE, "shambler/melee1.wav", 1, ad_ATTN_NORM); ad_ai_charge(2);};
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
 	qc::ad_ai_charge (2.0f);
 }
 
@@ -745,7 +745,7 @@ void ad_sham_swingl1 ()
 	// void() ad_sham_swingl1 =[      $swingl1,      ad_sham_swingl2   ] {
 	QCPP_STATE(56.0f, G->ad_sham_swingl2);
 	// sound (self, ad_CHAN_VOICE, "shambler/melee2.wav", 1, ad_ATTN_NORM); ad_ai_charge(5);};
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55602, "shambler/melee2.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55602, "shambler/melee2.wav"), 1.0f, G->TRUE_);
 	qc::ad_ai_charge (5.0f);
 }
 
@@ -866,7 +866,7 @@ void ad_sham_swingr1 ()
 	// void() ad_sham_swingr1 =[      $swingr1,      ad_sham_swingr2   ] {
 	QCPP_STATE(47.0f, G->ad_sham_swingr2);
 	// sound (self, ad_CHAN_VOICE, "shambler/melee1.wav", 1, ad_ATTN_NORM); ad_ai_charge(1);};
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
 	qc::ad_ai_charge (1.0f);
 }
 
@@ -1040,11 +1040,11 @@ void ad_sham_create_attachment ()
 		// self.ad_attachment = spawn();
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
-		Ent (self->ad_attachment).set (&qfields::ad_classtype, G->VR_WZ_REACH_);
+		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 		// self.ad_attachment.alpha = 0.85;
-		Ent (self->ad_attachment).set (&qfields::alpha, 0.850000024f);
+		self->ad_attachment.set (&qfields::alpha, 0.850000024f);
 		// self.ad_attachment.state = ad_FALSE;
-		Ent (self->ad_attachment).set (&qfields::state, 0.0f);
+		self->ad_attachment.set (&qfields::state, 0.0f);
 	}
 	// };
 }
@@ -1062,13 +1062,13 @@ void ad_sham_reset_attachment ()
 		if (E(self->ad_attachment)->state != 0.0f)
 		{
 			// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-			Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+			self->ad_attachment.set (&qfields::movetype, 0.0f);
 			// self.ad_attachment.solid = ad_SOLID_NOT;
-			Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+			self->ad_attachment.set (&qfields::solid, 0.0f);
 			// self.ad_attachment.frame = 0;
-			Ent (self->ad_attachment).set (&qfields::frame, 0.0f);
+			self->ad_attachment.set (&qfields::frame, 0.0f);
 			// self.ad_attachment.skin = 0;
-			Ent (self->ad_attachment).set (&qfields::skin, 0.0f);
+			self->ad_attachment.set (&qfields::skin, 0.0f);
 			// setmodel(self.ad_attachment, "");
 			bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 			// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -1076,9 +1076,9 @@ void ad_sham_reset_attachment ()
 			// setorigin(self.ad_attachment, self.origin);
 			bi::setorigin (self->ad_attachment, self->origin);
 			// self.ad_attachment.angles = self.angles;
-			Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+			self->ad_attachment.set (&qfields::angles, self->angles);
 			// self.ad_attachment.state = ad_FALSE;
-			Ent (self->ad_attachment).set (&qfields::state, 0.0f);
+			self->ad_attachment.set (&qfields::state, 0.0f);
 		}
 		// };
 	}
@@ -1094,15 +1094,15 @@ void ad_sham_setup_attachment ()
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// setmodel(self.ad_attachment, ad_MODEL_PROJ_SHAMLIT);
 		bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SHAMLIT));
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.state = ad_TRUE;
-		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, G->TRUE_);
 	}
 	// };
 }
@@ -1117,11 +1117,11 @@ void ad_sham_remove_attachment ()
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.state = ad_FALSE;
-		Ent (self->ad_attachment).set (&qfields::state, 0.0f);
+		self->ad_attachment.set (&qfields::state, 0.0f);
 		// self.ad_attachment.think = ad_SUB_Remove;
-		Ent (self->ad_attachment).set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
 		// self.ad_attachment.nextthink = time + 0.1;
-		Ent (self->ad_attachment).set (&qfields::nextthink, G->time + 0.100000001f);
+		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// };
 }
@@ -1134,7 +1134,7 @@ void ad_sham_lightning ()
 	float t3;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_sham_lightning, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t3 = qc::VR_AimCone_Wait(G->ad_sham_lightning.num (), G->TRUE_) != 0.0f;
+	t3 = qc::VR_AimCone_Wait(G->ad_sham_lightning, G->TRUE_) != 0.0f;
 	if (QI(t3))
 	{
 		return;
@@ -1163,7 +1163,7 @@ void ad_sham_lightning ()
 	if (E(G->self)->ad_attack_sniper == G->TRUE_)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->cVR_OffHand);
+		F(OFS_RETURN) = qc::ad_range_distance(Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// else self.ad_enemydist = ad_MONAI_SHAMRANGE;
 	}
@@ -1178,7 +1178,7 @@ void ad_sham_lightning ()
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING1);
 	qc::WriteByte(G->cVR_OffHand, G->AID_LAVA_NAILS_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
+	qc::WriteEntity(G->cVR_OffHand, G->self);
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 	qc::WriteCoord(G->cVR_OffHand, ad_org.x);
@@ -1193,16 +1193,16 @@ void ad_sham_lightning ()
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 	qc::WriteCoord(G->cVR_OffHand, G->trace_endpos.z);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) {
-	t3 = qc::ad_ai_foundbreakable(G->self.ofs (), G->trace_ent.ofs (), G->cVR_OffHand) != 0.0f;
+	t3 = qc::ad_ai_foundbreakable(G->self, G->trace_ent, G->cVR_OffHand) != 0.0f;
 	if (QI(t3))
 	{
 		// ad_T_Damage (trace_ent, self, self, 80, ad_DAMARMOR);
-		qc::ad_T_Damage(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), 80.0f, G->TRUE_);
+		qc::ad_T_Damage(G->trace_ent, G->self, G->self, 80.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else ad_LightningDamage (ad_org, trace_endpos, self, 10);
-	qc::ad_LightningDamage(ad_org, G->trace_endpos, G->self.ofs (), 10.0f);
+	qc::ad_LightningDamage(ad_org, G->trace_endpos, G->self, 10.0f);
 	// };
 }
 
@@ -1237,9 +1237,9 @@ void ad_sham_casting (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_litf
 	// setorigin(self.ad_attachment, self.origin);
 	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
-	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_litframe;
-	Ent (self->ad_attachment).set (&qfields::frame, ad_litframe);
+	self->ad_attachment.set (&qfields::frame, ad_litframe);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(ad_leftofs);
@@ -1275,7 +1275,7 @@ void ad_sham_magic1 ()
 	qc::ad_ai_face ();
 	qc::ad_sham_reset_attachment ();
 	// sound (self, ad_CHAN_WEAPON, "shambler/sattck1.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55596, "shambler/sattck1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(55596, "shambler/sattck1.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_shambler.qc:361
@@ -1345,7 +1345,7 @@ void ad_sham_magic6 ()
 	QCPP_STATE(70.0f, G->ad_sham_magic9);
 	qc::ad_sham_lightning ();
 	// sound (self, ad_CHAN_WEAPON, "shambler/sboom.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55597, "shambler/sboom.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(55597, "shambler/sboom.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_shambler.qc:373
@@ -1447,7 +1447,7 @@ void ad_sham_pain6 ()
 }
 
 // ad/ad_mon_shambler.qc:389
-void ad_sham_pain (int, int ad_attacker, float ad_damage)
+void ad_sham_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sham_pain);
@@ -1460,7 +1460,7 @@ void ad_sham_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) ad_sham_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -1602,7 +1602,7 @@ void ad_sham_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "shambler/sdeath.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55598, "shambler/sdeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55598, "shambler/sdeath.wav"), 1.0f, G->TRUE_);
 		// ad_sham_death1 ();
 		qc::ad_sham_death1();
 	}
@@ -1617,7 +1617,7 @@ void ad_sham_wakeup1 ()
 	// void() ad_sham_wakeup1 =[ $smash7,  ad_sham_wakeup2 ] {
 	QCPP_STATE(41.0f, G->ad_sham_wakeup2);
 	// sound (self, ad_CHAN_VOICE, "shambler/melee1.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_shambler.qc:463
@@ -1677,33 +1677,33 @@ void ad_monster_shambler ()
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
 		// self.mdl = "progs/mon_shambler.mdl";
-		game::self ().set (&qfields::mdl, game::Str (QSTR(68832, "progs/mon_shambler.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(68832, "progs/mon_shambler.mdl"));
 		// self.ad_headmdl = "progs/h_shambler.mdl";  // Large head
-		game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(68833, "progs/h_shambler.mdl")));
+		game::self ().set (&qfields::ad_headmdl, QSTRS(68833, "progs/h_shambler.mdl"));
 		// self.ad_gib1mdl = "progs/gib_blclaw1.mdl";  // Left claw
-		game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(68834, "progs/gib_blclaw1.mdl")));
+		game::self ().set (&qfields::ad_gib1mdl, QSTRS(68834, "progs/gib_blclaw1.mdl"));
 		// self.ad_gib2mdl = "progs/gib_blclaw2.mdl";  // Right claw
-		game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(68835, "progs/gib_blclaw2.mdl")));
+		game::self ().set (&qfields::ad_gib2mdl, QSTRS(68835, "progs/gib_blclaw2.mdl"));
 		// self.ad_gib3mdl = "progs/gib_blfoot1.mdl";  // foot
-		game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68836, "progs/gib_blfoot1.mdl")));
+		game::self ().set (&qfields::ad_gib3mdl, QSTRS(68836, "progs/gib_blfoot1.mdl"));
 		// self.ad_gib4mdl = "progs/gib_blfoot2.mdl";  // foot
-		game::self ().set (&qfields::ad_gib4mdl, game::Str (QSTR(68837, "progs/gib_blfoot2.mdl")));
+		game::self ().set (&qfields::ad_gib4mdl, QSTRS(68837, "progs/gib_blfoot2.mdl"));
 		// else {
 		// self.mdl = "progs/mon_shambler.mdl";
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(68832, "progs/mon_shambler.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(68832, "progs/mon_shambler.mdl"));
 		// self.ad_headmdl = "progs/h_shambler.mdl";  // Large head
-		game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(68833, "progs/h_shambler.mdl")));
+		game::self ().set (&qfields::ad_headmdl, QSTRS(68833, "progs/h_shambler.mdl"));
 		// self.ad_gib1mdl = "progs/gib_shclaw1.mdl";  // Left claw
-		game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(68838, "progs/gib_shclaw1.mdl")));
+		game::self ().set (&qfields::ad_gib1mdl, QSTRS(68838, "progs/gib_shclaw1.mdl"));
 		// self.ad_gib2mdl = "progs/gib_shclaw2.mdl";  // Right claw
-		game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(68839, "progs/gib_shclaw2.mdl")));
+		game::self ().set (&qfields::ad_gib2mdl, QSTRS(68839, "progs/gib_shclaw2.mdl"));
 		// self.ad_gib3mdl = "progs/gib_shfoot1.mdl";  // foot
-		game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68840, "progs/gib_shfoot1.mdl")));
+		game::self ().set (&qfields::ad_gib3mdl, QSTRS(68840, "progs/gib_shfoot1.mdl"));
 		// self.ad_gib4mdl = "progs/gib_shfoot2.mdl";  // foot
-		game::self ().set (&qfields::ad_gib4mdl, game::Str (QSTR(68841, "progs/gib_shfoot2.mdl")));
+		game::self ().set (&qfields::ad_gib4mdl, QSTRS(68841, "progs/gib_shfoot2.mdl"));
 		// precache_model (self.mdl);
 	}
 	bi::precache_model (E(G->self)->mdl);
@@ -1742,13 +1742,13 @@ void ad_monster_shambler ()
 		game::self ().set (&qfields::ad_gib3mdl, E(G->self)->ad_gib4mdl);
 	}
 	// self.ad_idle_sound = "shambler/sidle.wav";
-	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55600, "shambler/sidle.wav")));
+	game::self ().set (&qfields::ad_idle_sound, QSTRS(55600, "shambler/sidle.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound ("shambler/sdeath.wav");
 	bi::precache_sound (QSTRS(55598, "shambler/sdeath.wav"));
 	// self.ad_pain_sound = "shambler/shurt2.wav";
-	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55599, "shambler/shurt2.wav")));
+	game::self ().set (&qfields::ad_pain_sound, QSTRS(55599, "shambler/shurt2.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("shambler/sattck1.wav");
@@ -1760,11 +1760,11 @@ void ad_monster_shambler ()
 	// precache_sound ("shambler/melee2.wav");
 	bi::precache_sound (QSTRS(55602, "shambler/melee2.wav"));
 	// self.ad_meleehitsound = "shambler/smack.wav";
-	game::self ().set (&qfields::ad_meleehitsound, game::Str (QSTR(55603, "shambler/smack.wav")));
+	game::self ().set (&qfields::ad_meleehitsound, QSTRS(55603, "shambler/smack.wav"));
 	// precache_sound (self.ad_meleehitsound);
 	bi::precache_sound (E(G->self)->ad_meleehitsound);
 	// self.ad_sight_sound = "shambler/ssight.wav";
-	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53631, "shambler/ssight.wav")));
+	game::self ().set (&qfields::ad_sight_sound, QSTRS(53631, "shambler/ssight.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
@@ -1808,7 +1808,7 @@ void ad_monster_shambler ()
 	// self.ad_attack_offset = '0 0 40';  // Between hands
 	game::self ().set (&qfields::ad_attack_offset, glm::vec3(0.0f, 0.0f, 40.0f));
 	// self.ad_deathstring = " was smashed by a Shambler\n";
-	game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(56601, " was smashed by a Shambler\n")));
+	game::self ().set (&qfields::ad_deathstring, QSTRS(56601, " was smashed by a Shambler\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
@@ -2391,7 +2391,7 @@ void ad_sham_pain6 ()
 void ad_sham_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_sham_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_sham_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_sham_death1 ()

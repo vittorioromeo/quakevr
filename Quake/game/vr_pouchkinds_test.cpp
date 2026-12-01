@@ -31,7 +31,7 @@ constexpr float pkEdgeCm = 0.5f;       // past the old tolerance by this much (a
 
 void pkCheck (bool ok, const char *what)
 {
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what).id ());
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str (Str::engine (what)));
 }
 
 void pkPouch (const Ent &p, float nails, float lava)
@@ -49,10 +49,10 @@ void pkPouch (const Ent &p, float nails, float lava)
 bool pkTouch (const Ent &p, float upCm, float deg)
 {
 	QCPP_VM ();
-	const float n = qc::VR_Reload_PouchMagCount (pkWidNailgun, qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p.ofs (), qc::VR_Reload_KindAid (p.ofs (), pkHandMain, 0.0f)));
+	const float n = qc::VR_Reload_PouchMagCount (pkWidNailgun, qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (p), qc::VR_Reload_KindAid (Ent (p), pkHandMain, 0.0f)));
 	const glm::vec3 up = qbi::normalize (p->ammopouchz);
 	const glm::vec3 side = qbi::normalize (p->ammopouchy);
-	const glm::vec3 top = qc::VR_Reload_PouchMagTop (p.ofs (), pkWidNailgun, 0.0f, n);
+	const glm::vec3 top = qc::VR_Reload_PouchMagTop (Ent (p), pkWidNailgun, 0.0f, n);
 	const float rad = deg * 0.0174533f;
 	p.set (&qfields::loadportpos, top + up * (upCm * qc::VRMetersToUnits () / 100.0f));
 	p.set (&qfields::loadportaxis, up * qbi::cos (rad) + side * qbi::sin (rad));
@@ -60,7 +60,7 @@ bool pkTouch (const Ent &p, float upCm, float deg)
 	p.set (&qfields::vr_pouch_touch, 0.0f);
 	p.set (&qfields::vr_readytime, 0.0f);
 	qc::VR_Reload_PouchFrame (pkHandMain);
-	const float clip = qc::VRGetEntWeaponClip (p.ofs (), pkHandMain);
+	const float clip = qc::VRGetEntWeaponClip (Ent (p), pkHandMain);
 	Con_Printf ("pouchkinds: well %.1f cm above magazine 0 of %g, %.0f deg off: clip %g\n", upCm, n, deg, clip);
 	return clip > 0.0f;
 }
@@ -73,7 +73,7 @@ void VR_PouchKinds_Test ()
 {
 	QCPP_VM ();
 	const Ent p = game::self ();
-	VR_Test_BeginFlags (Str::engine ("pouchkinds").id (), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	VR_Test_BeginFlags (Str::engine ("pouchkinds"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
 	VR_AMT_Save ();
 	const float nails0 = p->ammo_nails, lava0 = p->ammo_lava_nails;
 	if (qveq (p->ammopouchz, glm::vec3 (0.0f)))
@@ -83,25 +83,25 @@ void VR_PouchKinds_Test ()
 		VR_Test_Verdict ();
 		return;
 	}
-	VRGiveEntWeapon (p.ofs (), 0.0f, 0.0f, 0.0f, 0.0f); // (the off hand empty)
+	VRGiveEntWeapon (p, 0.0f, 0.0f, 0.0f, 0.0f); // (the off hand empty)
 	VR_AMT_Give (pkHandMain, pkWidNailgun, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f); // (QVR_WPNFLAG_NOMAG: empty)
-	pkCheck (VR_Reload_AmmoByMag (p.ofs (), pkHandMain) != 0.0f, "ready: an empty nailgun, its ammo by its magazine");
+	pkCheck (VR_Reload_AmmoByMag (p, pkHandMain) != 0.0f, "ready: an empty nailgun, its ammo by its magazine");
 
 	pkPouch (p, 50.0f, 0.0f);
 	pkCheck (p->vr_pouch_kind == 2.0f && p->vr_pouch_kind2 == 0.0f && p->vr_pouch_count == 50.0f,
 			 "plain nails only: the pouch whole, nailgun magazines (no left half)");
-	pkCheck (VR_Reload_PouchMagDist (p.ofs (), pkHandMain, p->ammopouchpos) >= 0.0f,
+	pkCheck (VR_Reload_PouchMagDist (p, pkHandMain, p->ammopouchpos) >= 0.0f,
 			 "plain nails only: its magazines drawn in their slots");
 
 	pkPouch (p, 50.0f, 30.0f);
 	pkCheck (p->vr_pouch_kind == 2.0f && p->vr_pouch_kind2 == 10.0f && p->vr_pouch_count2 == 30.0f,
 			 "lava nails too: the pouch in halves (lava left)");
-	pkCheck (VR_Reload_PouchMagDist (p.ofs (), pkHandMain, p->ammopouchpos) < 0.0f, "in halves: no slots");
+	pkCheck (VR_Reload_PouchMagDist (p, pkHandMain, p->ammopouchpos) < 0.0f, "in halves: no slots");
 
 	pkPouch (p, 0.0f, 30.0f);
 	pkCheck (p->vr_pouch_kind == 10.0f && p->vr_pouch_kind2 == 0.0f && p->vr_pouch_count == 30.0f,
 			 "lava nails only: the pouch whole, lava magazines");
-	pkCheck (VR_Reload_PouchKind (0.0f) == VR_Reload_KindAid (p.ofs (), pkHandMain, 1.0f), "lava nails only: the off hand takes a lava magazine");
+	pkCheck (VR_Reload_PouchKind (0.0f) == VR_Reload_KindAid (p, pkHandMain, 1.0f), "lava nails only: the off hand takes a lava magazine");
 
 	pkPouch (p, 50.0f, 0.0f);
 	const float contact = qbi::cvar_hget (G->cvarh_vr_reload_pouch_mag_contact);
@@ -111,9 +111,9 @@ void VR_PouchKinds_Test ()
 	pkCheck (!pkTouch (p, contact + 1.0f, 0.0f), "past the contact: no reload (not too lenient)");
 	pkCheck (pkTouch (p, pkOldContactCm + pkEdgeCm, pkOldAngleDeg + 2.0f),
 			 "just past the old tolerance (6.5 cm, 47 deg): the magazine seated straight from the pouch");
-	pkCheck (VRGetEntWeaponClip (p.ofs (), pkHandMain) > 0.0f && p->ammo_nails < 50.0f, "its nails came out of the pouch");
+	pkCheck (VRGetEntWeaponClip (p, pkHandMain) > 0.0f && p->ammo_nails < 50.0f, "its nails came out of the pouch");
 
-	VRGiveEntWeapon (p.ofs (), pkHandMain, 0.0f, 0.0f, 0.0f);
+	VRGiveEntWeapon (p, pkHandMain, 0.0f, 0.0f, 0.0f);
 	p.set (&qfields::ammo_nails, nails0);
 	p.set (&qfields::ammo_lava_nails, lava0);
 	VR_AMT_Restore ();

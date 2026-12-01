@@ -32,7 +32,7 @@ namespace qc
 {
 
 // vr_crush.qc:19
-void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 xDir)
+void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crush_Ragdoll);
@@ -47,7 +47,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	{
 		t1 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
 	}
-	if ((t0 || t1) || !bi::isragdoll (Ent (m)))
+	if ((t0 || t1) || !bi::isragdoll (m))
 	{
 		// return;
 		return;
@@ -89,7 +89,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// if(xJoint == ragdolllimbs(m, 3))
-	t0 = xJoint == bi::ragdolllimbs (Ent (m), 3.0f);
+	t0 = xJoint == bi::ragdolllimbs (m, 3.0f);
 	if (QI(t0))
 	{
 		// if(!VR_Decap_Allowed(m))
@@ -140,7 +140,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// float before = ragdolllimbs(m, 2);
-	before = bi::ragdolllimbs (Ent (m), 2.0f);
+	before = bi::ragdolllimbs (m, 2.0f);
 	// if(live)
 	if (live != 0.0f)
 	{
@@ -159,7 +159,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		qc::VR_Limb_Cut(m, mover, vel, G->IID_HORN_OF_CONJURING_, xJoint, G->cVR_OffHand);
 		// if(ragdolllimbs(m, 2) != before)
 	}
-	t0 = bi::ragdolllimbs (Ent (m), 2.0f) != before;
+	t0 = bi::ragdolllimbs (m, 2.0f) != before;
 	if (QI(t0))
 	{
 		// vr_crush_cuts++;
@@ -175,7 +175,7 @@ namespace qct
 void VR_Crush_Ragdoll ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Crush_Ragdoll (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4));
+	qc::VR_Crush_Ragdoll (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4));
 	QCPP_DONEG();
 }
 } // namespace qct

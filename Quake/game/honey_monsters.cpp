@@ -45,7 +45,7 @@ void teleport_glitter ()
 	const FnFrame frame (fnum::teleport_glitter);
 	const Ent self = game::self ();
 	// spawn_tdeath(self.origin, self);
-	qc::spawn_tdeath(self->origin, G->self.ofs ());
+	qc::spawn_tdeath(self->origin, G->self);
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG)
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
 	{
@@ -109,7 +109,7 @@ void monster_SPAWNFLAG_REMOVE_CORPSE ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_SPAWNFLAG_REMOVE_CORPSE);
 	// VR_Head_StopFlies(self); // QVR: a head's flies would loop on where it lay
-	qc::VR_Head_StopFlies (G->self.ofs ());
+	qc::VR_Head_StopFlies (G->self);
 	// SUB_Remove();
 	qc::SUB_Remove ();
 	// }
@@ -142,7 +142,7 @@ void monster_check_remove_corpse ()
 		frame.loop ();
 		if (!player) break;
 		// if(canSee(player, self)) {
-		t0 = qc::canSee(player, G->self.ofs ()) != 0.0f;
+		t0 = qc::canSee(Ent (player), G->self) != 0.0f;
 		if (QI(t0))
 		{
 			// self.think = monster_check_remove_corpse;

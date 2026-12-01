@@ -71,14 +71,14 @@ float VR_RunMeleeOnly_Refuses (float wid)
 }
 
 // vr_run_meleeonly.qc:37
-float VR_RunMeleeOnly_RefusesEnt (int e)
+float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunMeleeOnly_RefusesEnt);
 	float t0, t1;
 	// if(!cvar_hget(cvarh_vr_run_meleeonly) || e == world)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_run_meleeonly);
-	t1 = e == G->world.ofs ();
+	t1 = e == G->world;
 	if (t0 || t1)
 	{
 		// return FALSE;
@@ -154,6 +154,6 @@ void VR_RunMeleeOnly_Refuses ()
 void VR_RunMeleeOnly_RefusesEnt ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunMeleeOnly_RefusesEnt (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_RunMeleeOnly_RefusesEnt (game::Ent (I(OFS_PARM0)));
 }
 } // namespace qct

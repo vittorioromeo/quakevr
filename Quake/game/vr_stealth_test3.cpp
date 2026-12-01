@@ -103,7 +103,7 @@ void VR_STT3_End ()
 	bi::cvar_set (QSTRS(51540, "vr_ai_enhanced"), QSTRS(54853, "1"));
 	// stt2_p.flags = stt2_p.flags - (stt2_p.flags & FL_NOTARGET);
 	t0 = E(G->stt2_p)->flags - (float)((int)E(G->stt2_p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-	Ent (G->stt2_p).set (&qfields::flags, t0);
+	G->stt2_p.set (&qfields::flags, t0);
 	// VR_STT2_RemoveAll();
 	qc::VR_STT2_RemoveAll();
 	// VR_STT2_End();
@@ -128,7 +128,7 @@ void VR_STT3_Next (float xNext)
 }
 
 // vr_stealth_test3.qc:69
-float VR_STT3_Walk (int m, int xName, float t)
+float VR_STT3_Walk (Ent m, game::Str xName, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT3_Walk);
@@ -195,7 +195,7 @@ float VR_STT3_Walk (int m, int xName, float t)
 		ternary = QSTR(53425, "");
 	}
 	bi::sprintf (QSTRS(56086, "in U came within %.0f of the spot (96)%s"), G->stt3_near, ternary);
-	qc::VR_STT2_Report(QI(t1), t0, QI(F(OFS_RETURN)));
+	qc::VR_STT2_Report(game::Str (QI(t1)), t0, game::Str (QI(F(OFS_RETURN))));
 	// VR_STT2_Report(sprintf("%s_back", xName), stt3_cross == 2 && r == 1 && vlen(home) < 48 && m.stl_state == STL_IDLE,
 	bi::sprintf (QSTRS(56088, "%s_back"), xName);
 	t1 = F(OFS_RETURN);
@@ -209,7 +209,7 @@ float VR_STT3_Walk (int m, int xName, float t)
 	// vlen(home), m.stl_state, t));
 	F(OFS_RETURN) = qbi::vlen(home);
 	bi::sprintf (QSTRS(56089, "%g crossings (2), back in room %g (1), %.0f from its post (4..."), G->stt3_cross, r, F(OFS_RETURN), E(m)->stl_state, t);
-	qc::VR_STT2_Report(QI(t1), t0, QI(F(OFS_RETURN)));
+	qc::VR_STT2_Report(game::Str (QI(t1)), t0, game::Str (QI(F(OFS_RETURN))));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -245,7 +245,7 @@ void VR_STT3_Frame ()
 		{
 			// stt3_gate, p.origin));
 			bi::sprintf (QSTRS(56094, "SKIP: not on vrteleporters in room U (gate %g, at %v), or te..."), G->stt3_gate, E(p)->origin);
-			qc::VR_STT2_Report(QSTR(56093, "gates"), G->cVR_OffHand, QI(F(OFS_RETURN)));
+			qc::VR_STT2_Report(QSTRS(56093, "gates"), G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 			// VR_STT3_End();
 			qc::VR_STT3_End();
 			// return;
@@ -310,9 +310,9 @@ void VR_STT3_Frame ()
 			return;
 		}
 		// VR_STT2_Calm(m, m.angles_y);
-		qc::VR_STT2_Calm(m, E(m)->angles.y);
+		qc::VR_STT2_Calm(Ent (m), E(m)->angles.y);
 		// VR_STT2_Calm(stt2_m2, 90);
-		qc::VR_STT2_Calm(G->stt2_m2.ofs (), 90.0f);
+		qc::VR_STT2_Calm(G->stt2_m2, 90.0f);
 		// if(stt2_step == 113)
 		if (G->stt2_step == 113.0f)
 		{
@@ -325,7 +325,7 @@ void VR_STT3_Frame ()
 			// stt3_image = portal_ai_map(stt3_gate, stt3_spot, FALSE);
 			G->stt3_image = bi::portal_ai_map (G->stt3_gate, G->stt3_spot, G->cVR_OffHand);
 			// VR_Stealth_Noise(stt3_spot, 600, world, STL_N_PROP);
-			qc::VR_Stealth_Noise(G->stt3_spot, 600.0f, G->world.ofs (), G->VR_ATT_DAGGER_);
+			qc::VR_Stealth_Noise(G->stt3_spot, 600.0f, G->world, G->VR_ATT_DAGGER_);
 			// else
 			// stt3_image = portal_ai_map(stt3_gate, stt3_spot, FALSE);
 		}
@@ -382,7 +382,7 @@ void VR_STT3_Frame ()
 			// m.stl_point, stt3_image, vlen(miss), m.stl_via, stt3_gate));
 			F(OFS_RETURN) = qbi::vlen(miss);
 			bi::sprintf (QSTRS(56107, "state %g after %.1f s, at %v (the image %v: %.0f off, 40), v..."), E(m)->stl_state, t, E(m)->stl_point, G->stt3_image, F(OFS_RETURN), E(m)->stl_via, G->stt3_gate);
-			qc::VR_STT2_Report(QI(t1), t0, QI(F(OFS_RETURN)));
+			qc::VR_STT2_Report(game::Str (QI(t1)), t0, game::Str (QI(F(OFS_RETURN))));
 			// if(m.stl_state != STL_ALERT)
 			if (E(m)->stl_state != G->TRUE_)
 			{
@@ -400,7 +400,7 @@ void VR_STT3_Frame ()
 		if (G->stt2_stage == 3.0f)
 		{
 			// if(!VR_STT3_Walk(m, name, t))
-			t0 = qc::VR_STT3_Walk(m, name, t);
+			t0 = qc::VR_STT3_Walk(Ent (m), game::Str (name), t);
 			if (!QI(t0))
 			{
 				// return;
@@ -412,11 +412,11 @@ void VR_STT3_Frame ()
 				// setorigin(m, stt3_post);
 				bi::setorigin (Ent (m), G->stt3_post);
 				// VR_STT2_Calm(m, 270);
-				qc::VR_STT2_Calm(m, 270.0f);
+				qc::VR_STT2_Calm(Ent (m), 270.0f);
 				// cvar_set("vr_stealth_gates", "0");
 				bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(53525, "0"));
 				// VR_Stealth_Noise(stt3_spot, 600, world, STL_N_PROP);
-				qc::VR_Stealth_Noise(G->stt3_spot, 600.0f, G->world.ofs (), G->VR_ATT_DAGGER_);
+				qc::VR_Stealth_Noise(G->stt3_spot, 600.0f, G->world, G->VR_ATT_DAGGER_);
 				// VR_STT2_Stage(4);
 				qc::VR_STT2_Stage(4.0f);
 				// return;
@@ -435,13 +435,13 @@ void VR_STT3_Frame ()
 			t0 = E(m)->stl_state == G->cVR_OffHand && E(m)->stl_heard == 0.0f;
 			// sprintf("vr_stealth_gates 0: state %g, heard at %.1f (0)", m.stl_state, m.stl_heard));
 			bi::sprintf (QSTRS(56109, "vr_stealth_gates 0: state %g, heard at %.1f (0)"), E(m)->stl_state, E(m)->stl_heard);
-			qc::VR_STT2_Report(QSTR(56108, "gate_noise_off"), t0, QI(F(OFS_RETURN)));
+			qc::VR_STT2_Report(QSTRS(56108, "gate_noise_off"), t0, game::Str (QI(F(OFS_RETURN))));
 			// cvar_set("vr_stealth_gates", "1");
 			bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(54853, "1"));
 			// stt2_w = vlen(stt3_image - (m.origin + m.view_ofs));
 			G->stt2_w = qbi::vlen(G->stt3_image - (E(m)->origin + E(m)->view_ofs));
 			// VR_Stealth_Noise(stt3_spot, stt2_w * 0.85, world, STL_N_PROP);
-			qc::VR_Stealth_Noise(G->stt3_spot, G->stt2_w * 0.850000024f, G->world.ofs (), G->VR_ATT_DAGGER_);
+			qc::VR_Stealth_Noise(G->stt3_spot, G->stt2_w * 0.850000024f, G->world, G->VR_ATT_DAGGER_);
 			// VR_STT2_Stage(5);
 			qc::VR_STT2_Stage(5.0f);
 			// return;
@@ -460,7 +460,7 @@ void VR_STT3_Frame ()
 			t0 = t0 && t1;
 			// stt2_w * 0.85, stt2_w, m.stl_state, m.stl_heard));
 			bi::sprintf (QSTRS(56111, "a knock reaching %.0f of the %.0f units through the gate: st..."), G->stt2_w * 0.850000024f, G->stt2_w, E(m)->stl_state, E(m)->stl_heard);
-			qc::VR_STT2_Report(QSTR(56110, "gate_noise_reach"), t0, QI(F(OFS_RETURN)));
+			qc::VR_STT2_Report(QSTRS(56110, "gate_noise_reach"), t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_STT3_Next(112);
 			qc::VR_STT3_Next(112.0f);
 		}
@@ -500,13 +500,13 @@ void VR_STT3_Frame ()
 			t0 = G->stt2_v && t0;
 			// m.enemy.classname, m.origin));
 			bi::sprintf (QSTRS(56113, "saw him %g, in U after %.1f s (25), state %g, enemy %s, at %..."), G->stt2_v, t, E(m)->stl_state, E(E(m)->enemy)->classname.bits (), E(m)->origin);
-			qc::VR_STT2_Report(QSTR(56112, "gate_dog"), t0, QI(F(OFS_RETURN)));
+			qc::VR_STT2_Report(QSTRS(56112, "gate_dog"), t0, game::Str (QI(F(OFS_RETURN))));
 			// p.flags = p.flags | FL_NOTARGET;
 			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 			// setorigin(m, stt3_post);
 			bi::setorigin (Ent (m), G->stt3_post);
 			// VR_STT2_Calm(m, 90);
-			qc::VR_STT2_Calm(m, 90.0f);
+			qc::VR_STT2_Calm(Ent (m), 90.0f);
 			// cvar_set("vr_stealth_gates", "0");
 			bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(53525, "0"));
 			// VR_STT2_Stage(3);
@@ -553,7 +553,7 @@ void VR_STT3_Frame ()
 			t1 = E(m)->enemy.bits ();
 			F(OFS_RETURN) = qc::VR_STT3_Room(E(m)->origin);
 			bi::sprintf (QSTRS(56115, "vr_stealth_gates 0: meter %.2f, state %g, enemy %s, in room ..."), E(m)->stl_meter, E(m)->stl_state, E(QI(t1))->classname.bits (), F(OFS_RETURN));
-			qc::VR_STT2_Report(QSTR(56114, "gate_dog_off"), t0, QI(F(OFS_RETURN)));
+			qc::VR_STT2_Report(QSTRS(56114, "gate_dog_off"), t0, game::Str (QI(F(OFS_RETURN))));
 			// cvar_set("vr_stealth_gates", "1");
 			bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(54853, "1"));
 			// VR_STT3_Next(113);
@@ -599,7 +599,7 @@ void VR_STT3_Frame ()
 		t1 = E(m)->enemy.bits ();
 		F(OFS_RETURN) = qc::VR_STT3_Room(E(m)->origin);
 		bi::sprintf (QSTRS(56117, "vr_ai_enhanced 0: the dog's enemy %s (none), gate %g, room %..."), E(QI(t1))->classname.bits (), E(m)->vr_ai_gate, F(OFS_RETURN), E(E(G->stt2_m2)->enemy)->classname.bits (), t);
-		qc::VR_STT2_Report(QSTR(56116, "gate_quake_ai"), t0, QI(F(OFS_RETURN)));
+		qc::VR_STT2_Report(QSTRS(56116, "gate_quake_ai"), t0, game::Str (QI(F(OFS_RETURN))));
 		// bprint(sprintf("stealthtest: gates done, %g failed\n", stt2_fails));
 		bi::bprint (bi::sprintf (QSTRS(56118, "stealthtest: gates done, %g failed\n"), G->stt2_fails));
 		// VR_STT3_End();
@@ -637,7 +637,7 @@ void VR_STT3_Next ()
 void VR_STT3_Walk ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_STT3_Walk (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_STT3_Walk (Ent (I(OFS_PARM0)), game::Str (I(OFS_PARM1)), F(OFS_PARM2));
 }
 void VR_STT3_Frame ()
 {

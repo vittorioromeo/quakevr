@@ -183,23 +183,23 @@ glm::vec3 VR_STT6_On (float xOff, float xFeet)
 }
 
 // vr_stealth_test6.qc:55
-void VR_STT6_Put (int p, glm::vec3 at)
+void VR_STT6_Put (Ent p, glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT6_Put);
 	int t0;
 	// p.velocity = '0 0 0';
-	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	p.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags - (p.flags & FL_ONGROUND);
 	t0 = QI(E(p)->flags - (float)((int)E(p)->flags & (int)G->FL_ONGROUND_));
-	Ent (p).set (&qfields::flags, QF(t0));
+	p.set (&qfields::flags, QF(t0));
 	// setorigin(p, at);
-	bi::setorigin (Ent (p), at);
+	bi::setorigin (p, at);
 	// };
 }
 
 // vr_stealth_test6.qc:62
-void VR_STT6_Read (int xWay)
+void VR_STT6_Read (game::Str xWay)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT6_Read);
@@ -236,7 +236,7 @@ void VR_STT6_Read (int xWay)
 		ternary_77506 = QSTR(56296, "not measured");
 	}
 	bi::sprintf (QSTRS(56294, "%s_%s_player %s"), lift, xWay, ternary_77506);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(es > -900 && es <= eyemax, sprintf("%s_%s_eye %s (at most %.2f)", lift, xWay, es > -900 ? sprintf("%.2f", es) : "not measured", eyemax));
 	t0 = (es > -900.0f) && (es <= eyemax);
 	if (es > -900.0f)
@@ -249,7 +249,7 @@ void VR_STT6_Read (int xWay)
 		ternary_77507 = QSTR(56296, "not measured");
 	}
 	bi::sprintf (QSTRS(56297, "%s_%s_eye %s (at most %.2f)"), lift, xWay, ternary_77507, eyemax);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(ms > -900 && ms <= 0.5, sprintf("%s_%s_monster %s", lift, xWay, ms > -900 ? sprintf("%.2f", ms) : "not measured"));
 	t0 = (ms > -900.0f) && (ms <= 0.5f);
 	if (ms > -900.0f)
@@ -262,7 +262,7 @@ void VR_STT6_Read (int xWay)
 		ternary_77508 = QSTR(56296, "not measured");
 	}
 	bi::sprintf (QSTRS(56298, "%s_%s_monster %s"), lift, xWay, ternary_77508);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 	// cvar_set("vr_debug_lift_player", "-999");
 	bi::cvar_set (QSTRS(51819, "vr_debug_lift_player"), QSTRS(56299, "-999"));
 	// cvar_set("vr_debug_lift_monster", "-999");
@@ -273,14 +273,14 @@ void VR_STT6_Read (int xWay)
 }
 
 // vr_stealth_test6.qc:78
-void VR_STT6_Fail (int xWhy)
+void VR_STT6_Fail (game::Str xWhy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT6_Fail);
 	// VR_Test_Check(FALSE, sprintf("%s %s", VR_STT6_Name(stt6_lift), xWhy));
 	I(OFS_RETURN) = qc::VR_STT6_Name(G->stt6_lift);
 	bi::sprintf (QSTRS(56300, "%s %s"), F(OFS_RETURN), xWhy);
-	qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 	// };
 }
 
@@ -290,12 +290,12 @@ void VR_STT6_NextLift ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT6_NextLift);
 	// VR_STT2_Remove(stt6_m);
-	qc::VR_STT2_Remove(G->stt6_m.ofs ());
+	qc::VR_STT2_Remove(G->stt6_m);
 	// stt6_m = world;
 	G->stt6_m = G->world;
 	// VR_STT6_Put(stt2_p, VR_STT6_Beside(stt6_lift));
 	QSETV(OFS_RETURN, qc::VR_STT6_Beside(G->stt6_lift));
-	qc::VR_STT6_Put(G->stt2_p.ofs (), QV(OFS_RETURN));
+	qc::VR_STT6_Put(G->stt2_p, QV(OFS_RETURN));
 	// stt6_lift = stt6_lift + 1;
 	G->stt6_lift = G->stt6_lift + 1.0f;
 	// if(stt6_lift > 1)
@@ -336,14 +336,14 @@ void VR_STT6_Frame ()
 		if (G->stt6_plat == G->world)
 		{
 			// VR_STT6_Fail("no plat");
-			qc::VR_STT6_Fail(QSTR(56301, "no plat"));
+			qc::VR_STT6_Fail(QSTRS(56301, "no plat"));
 			// VR_STT6_NextLift();
 			qc::VR_STT6_NextLift();
 			// return;
 			return;
 		}
 		// VR_STT6_Put(p, VR_STT6_Beside(stt6_lift));
-		qc::VR_STT6_Put(p, qc::VR_STT6_Beside(G->stt6_lift));
+		qc::VR_STT6_Put(Ent (p), qc::VR_STT6_Beside(G->stt6_lift));
 		// stt6_speed = stt6_plat.speed;
 		G->stt6_speed = E(G->stt6_plat)->speed;
 		// cvar_set("vr_debug_lift_player", "-999");
@@ -385,7 +385,7 @@ void VR_STT6_Frame ()
 			// if(t > 15) { VR_STT6_Fail("timed out: never at its bottom"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT6_Fail(QSTR(56302, "timed out: never at its bottom"));
+				qc::VR_STT6_Fail(QSTRS(56302, "timed out: never at its bottom"));
 				qc::VR_STT6_NextLift();
 			}
 			// return;
@@ -397,21 +397,21 @@ void VR_STT6_Frame ()
 		if (G->stt6_m == G->world)
 		{
 			// VR_STT6_Fail("no grunt");
-			qc::VR_STT6_Fail(QSTR(56303, "no grunt"));
+			qc::VR_STT6_Fail(QSTRS(56303, "no grunt"));
 			// VR_STT6_NextLift();
 			qc::VR_STT6_NextLift();
 			// return;
 			return;
 		}
 		// VR_STT2_Calm(stt6_m, 180);
-		qc::VR_STT2_Calm(G->stt6_m.ofs (), 180.0f);
+		qc::VR_STT2_Calm(G->stt6_m, 180.0f);
 		// stt6_m.flags = stt6_m.flags - (stt6_m.flags & FL_ONGROUND);
 		t0 = E(G->stt6_m)->flags - (float)((int)E(G->stt6_m)->flags & (int)G->FL_ONGROUND_);
-		Ent (G->stt6_m).set (&qfields::flags, t0);
+		G->stt6_m.set (&qfields::flags, t0);
 		// VR_STT6_Put(p, VR_STT6_On(VR_STT6_PlayerX(stt6_lift), -p.mins_z));
 		F(OFS_RETURN) = qc::VR_STT6_PlayerX(G->stt6_lift);
 		QSETV(OFS_RETURN, qc::VR_STT6_On(F(OFS_RETURN), 0.0f - E(p)->mins.z));
-		qc::VR_STT6_Put(p, QV(OFS_RETURN));
+		qc::VR_STT6_Put(Ent (p), QV(OFS_RETURN));
 		// VR_STT6_Stage(2);
 		qc::VR_STT6_Stage(2.0f);
 		// return;
@@ -426,7 +426,7 @@ void VR_STT6_Frame ()
 			// if(t > 15) { VR_STT6_Fail("timed out: never at its top"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT6_Fail(QSTR(56304, "timed out: never at its top"));
+				qc::VR_STT6_Fail(QSTRS(56304, "timed out: never at its top"));
 				qc::VR_STT6_NextLift();
 			}
 			// return;
@@ -441,9 +441,9 @@ void VR_STT6_Frame ()
 			return;
 		}
 		// VR_STT6_Read("up");
-		qc::VR_STT6_Read(QSTR(54791, "up"));
+		qc::VR_STT6_Read(QSTRS(54791, "up"));
 		// VR_STT6_Put(p, VR_STT6_Beside(stt6_lift));
-		qc::VR_STT6_Put(p, qc::VR_STT6_Beside(G->stt6_lift));
+		qc::VR_STT6_Put(Ent (p), qc::VR_STT6_Beside(G->stt6_lift));
 		// VR_STT6_Stage(3);
 		qc::VR_STT6_Stage(3.0f);
 		// return;
@@ -458,7 +458,7 @@ void VR_STT6_Frame ()
 			// if(t > 15) { VR_STT6_Fail("timed out: never came down"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT6_Fail(QSTR(56305, "timed out: never came down"));
+				qc::VR_STT6_Fail(QSTRS(56305, "timed out: never came down"));
 				qc::VR_STT6_NextLift();
 			}
 			// return;
@@ -467,7 +467,7 @@ void VR_STT6_Frame ()
 		// VR_STT6_Put(p, VR_STT6_On(VR_STT6_PlayerX(stt6_lift), -p.mins_z));
 		F(OFS_RETURN) = qc::VR_STT6_PlayerX(G->stt6_lift);
 		QSETV(OFS_RETURN, qc::VR_STT6_On(F(OFS_RETURN), 0.0f - E(p)->mins.z));
-		qc::VR_STT6_Put(p, QV(OFS_RETURN));
+		qc::VR_STT6_Put(Ent (p), QV(OFS_RETURN));
 		// VR_STT6_Stage(4);
 		qc::VR_STT6_Stage(4.0f);
 		// return;
@@ -482,7 +482,7 @@ void VR_STT6_Frame ()
 			// if(t > 15) { VR_STT6_Fail("timed out: never at its bottom"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT6_Fail(QSTR(56302, "timed out: never at its bottom"));
+				qc::VR_STT6_Fail(QSTRS(56302, "timed out: never at its bottom"));
 				qc::VR_STT6_NextLift();
 			}
 			// return;
@@ -497,7 +497,7 @@ void VR_STT6_Frame ()
 			return;
 		}
 		// VR_STT6_Read("down");
-		qc::VR_STT6_Read(QSTR(54440, "down"));
+		qc::VR_STT6_Read(QSTRS(54440, "down"));
 		// VR_STT6_NextLift();
 		qc::VR_STT6_NextLift();
 		// return;
@@ -515,7 +515,7 @@ void VR_STT6_Start ()
 	// stt6_lift = 0;
 	G->stt6_lift = 0.0f;
 	// VR_Test_BeginFlags("lifttest", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(56306, "lifttest"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(56306, "lifttest"), G->TRUE_);
 	// stt6_plat = world;
 	G->stt6_plat = G->world;
 	// stt6_m = world;
@@ -583,19 +583,19 @@ void VR_STT6_On ()
 void VR_STT6_Put ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_STT6_Put (I(OFS_PARM0), QV(OFS_PARM1));
+	qc::VR_STT6_Put (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_STT6_Read ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_STT6_Read (I(OFS_PARM0));
+	qc::VR_STT6_Read (game::Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_STT6_Fail ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_STT6_Fail (I(OFS_PARM0));
+	qc::VR_STT6_Fail (game::Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_STT6_NextLift ()

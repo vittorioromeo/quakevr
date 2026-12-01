@@ -189,7 +189,7 @@ int VR_DRPT_Knight (float dist)
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// self.classname = "monster_knight";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
+	game::self ().set (&qfields::classname, QSTRS(53524, "monster_knight"));
 	// setorigin(self, at);
 	bi::setorigin (G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
@@ -511,7 +511,7 @@ glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 }
 
 // vr_dirparry_test.qc:225
-void VR_DRPT_Apply (int p)
+void VR_DRPT_Apply (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DRPT_Apply);
@@ -523,15 +523,15 @@ void VR_DRPT_Apply (int p)
 	// vector m = VR_DRPT_World(vr_drpt_lm, vr_drpt_rot);
 	m = qc::VR_DRPT_World(G->vr_drpt_lm, G->vr_drpt_rot);
 	// p.handrot = vr_drpt_rot;
-	Ent (p).set (&qfields::handrot, G->vr_drpt_rot);
+	p.set (&qfields::handrot, G->vr_drpt_rot);
 	// p.handpos = vr_drpt_center - (g + f) * 0.5;
-	Ent (p).set (&qfields::handpos, G->vr_drpt_center - ((g_ + f) * 0.5f));
+	p.set (&qfields::handpos, G->vr_drpt_center - ((g_ + f) * 0.5f));
 	// vr_drpt_hand = p.handpos;
 	G->vr_drpt_hand = E(p)->handpos;
 	// p.muzzlepos = p.handpos + m;
-	Ent (p).set (&qfields::muzzlepos, E(p)->handpos + m);
+	p.set (&qfields::muzzlepos, E(p)->handpos + m);
 	// p.handvel = '0 0 0';
-	Ent (p).set (&qfields::handvel, glm::vec3(0.0f, 0.0f, 0.0f));
+	p.set (&qfields::handvel, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
 }
 
@@ -638,7 +638,7 @@ void VR_DRPT_TimingCurve ()
 	F(OFS_PARM1) = gr + (lf * 0.5f);
 	t2 = F(OFS_RETURN);
 	QCPP_CALL(725419, 2, qct::VR_DRP_TimingShare);
-	qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73259, "dirparry the timing's share (his rule, 2026-11-15): well tim..."), t0, t2, t1, F(OFS_RETURN), least).bits ()), ok);
+	qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73259, "dirparry the timing's share (his rule, 2026-11-15): well tim..."), t0, t2, t1, F(OFS_RETURN), least).bits ())), ok);
 	// };
 }
 
@@ -678,7 +678,7 @@ void VR_DRPT_End ()
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// VR_AGPT_EmptyHand(p);
-	qc::VR_AGPT_EmptyHand(p);
+	qc::VR_AGPT_EmptyHand(Ent (p));
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 	Ent (p).set (&qfields::flags, t0);
@@ -690,7 +690,7 @@ void VR_DRPT_End ()
 }
 
 // vr_dirparry_test.qc:291
-void VR_DRPT_Judge (int g_, float c)
+void VR_DRPT_Judge (Ent g_, float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DRPT_Judge);
@@ -778,7 +778,7 @@ void VR_DRPT_Judge (int g_, float c)
 		// cvar_set("vr_eyeshot", "3"); // (its verdict held 3 s from its blow: drawn now)
 		bi::cvar_set (QSTRS(72741, "vr_eyeshot"), QSTRS(54890, "3"));
 		// VR_AGT_Print("dirparryshot: the strike's verdict held");
-		qc::VR_AGT_Print(QSTR(73268, "dirparryshot: the strike's verdict held"));
+		qc::VR_AGT_Print(QSTRS(73268, "dirparryshot: the strike's verdict held"));
 	}
 	// if(c == 10)
 	if (c == 10.0f)
@@ -889,7 +889,7 @@ void VR_DRPT_Judge (int g_, float c)
 	{
 		ternary = QSTR(73276, "the blow lands");
 	}
-	qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73274, "dirparry %s: %s; expected %s"), t4, got, ternary).bits ()), ok);
+	qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73274, "dirparry %s: %s; expected %s"), t4, got, ternary).bits ())), ok);
 	// };
 }
 
@@ -1034,7 +1034,7 @@ float VR_DRPT_BRole (float c)
 }
 
 // vr_dirparry_test.qc:423
-float VR_DRPT_BMark (int g_, float k)
+float VR_DRPT_BMark (Ent g_, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DRPT_BMark);
@@ -1247,7 +1247,7 @@ int VR_DRPT_BName (float c)
 }
 
 // vr_dirparry_test.qc:445
-void VR_DRPT_BStart (int g_, float k)
+void VR_DRPT_BStart (Ent g_, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DRPT_BStart);
@@ -1255,14 +1255,14 @@ void VR_DRPT_BStart (int g_, float k)
 	// entity was = self;
 	was = G->self.ofs ();
 	// self = g;
-	G->self = Ent (g_);
+	G->self = g_;
 	// g.enemy = VR_Player();
-	Ent (g_).set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
+	g_.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	// if(k != 8)
 	if (k != 8.0f)
 	{
 		// g.vr_melee_begun = time;
-		Ent (g_).set (&qfields::vr_melee_begun, G->time);
+		g_.set (&qfields::vr_melee_begun, G->time);
 		// vr_melee_begun_last = time;
 		G->vr_melee_begun_last = G->time;
 	}
@@ -1295,27 +1295,27 @@ void VR_DRPT_BStart (int g_, float k)
 		break;
 	case 7:
 		// g.frame = 36;
-		Ent (g_).set (&qfields::frame, 36.0f);
+		g_.set (&qfields::frame, 36.0f);
 		// g.flags = g.flags - (g.flags & FL_ONGROUND);
 		t0 = QI(E(g_)->flags - (float)((int)E(g_)->flags & (int)G->FL_ONGROUND_));
-		Ent (g_).set (&qfields::flags, QF(t0));
+		g_.set (&qfields::flags, QF(t0));
 		// T_Damage(g.enemy, g, g, 30);
-		qc::T_Damage(QI(E(g_)->enemy.bits ()), g_, g_, 30.0f);
+		qc::T_Damage(E(g_)->enemy, g_, g_, 30.0f);
 		// else if(k == 8)
 		break;
 	case 8:
 		// VR_AGP_Begin(VR_AGP_SWING);
 		qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
 		// g.vr_ag_act_kind = 0;
-		Ent (g_).set (&qfields::vr_ag_act_kind, 0.0f);
+		g_.set (&qfields::vr_ag_act_kind, 0.0f);
 		// g.vr_ag_act_hand = 0;
-		Ent (g_).set (&qfields::vr_ag_act_hand, 0.0f);
+		g_.set (&qfields::vr_ag_act_hand, 0.0f);
 		// g.vr_ag_act_var = 0.5;
-		Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
+		g_.set (&qfields::vr_ag_act_var, 0.5f);
 		// else { T_Damage(g.enemy, g, g, 10); }
 		break;
 	default:
-		qc::T_Damage(QI(E(g_)->enemy.bits ()), g_, g_, 10.0f);
+		qc::T_Damage(E(g_)->enemy, g_, g_, 10.0f);
 		// self = was;
 		break;
 	}
@@ -1380,7 +1380,7 @@ void VR_DRPT_BFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// VR_AGPT_EmptyHand(p);
-		qc::VR_AGPT_EmptyHand(p);
+		qc::VR_AGPT_EmptyHand(Ent (p));
 		// vr_drpt_wid = r == 0 ? WID_FIST : WID_SWORD;
 		if (r == 0.0f)
 		{
@@ -1392,7 +1392,7 @@ void VR_DRPT_BFrame ()
 		}
 		G->vr_drpt_wid = ternary_77506;
 		// VR_ItemUtil_EntSetItem(p, IID_SWORD, TRUE);
-		qc::VR_ItemUtil_EntSetItem(p, G->QVR_DECAL_MELEEMARK_, G->TRUE_);
+		qc::VR_ItemUtil_EntSetItem(Ent (p), G->QVR_DECAL_MELEEMARK_, G->TRUE_);
 		// p.weapon = vr_drpt_wid;
 		Ent (p).set (&qfields::weapon, G->vr_drpt_wid);
 		// vr_drpt_posed = FALSE;
@@ -1423,7 +1423,7 @@ void VR_DRPT_BFrame ()
 			t0 = E(p)->weapon != G->vr_drpt_wid;
 			if (!QI(t0))
 			{
-				t1 = !qc::VR_DRP_PlayerSeg(p, G->TRUE_);
+				t1 = !qc::VR_DRP_PlayerSeg(Ent (p), G->TRUE_);
 			}
 			t0 = t0 || t1;
 			if (!QI(t0))
@@ -1514,7 +1514,7 @@ void VR_DRPT_BFrame ()
 			// vr_drpt_posed = TRUE;
 			G->vr_drpt_posed = G->TRUE_;
 			// VR_DRPT_Apply(p);
-			qc::VR_DRPT_Apply(p);
+			qc::VR_DRPT_Apply(Ent (p));
 		}
 		// float dist = ((k == 0) || (k == 6)) ? 50 : (k < 4 || k == 7) ? 70 : k == 4 ? 80 : k == 8 ? 60 : 45;
 		if ((k == 0.0f) || (k == 6.0f))
@@ -1601,7 +1601,7 @@ void VR_DRPT_BFrame ()
 				}
 				ternary_77534 = ternary_77535;
 			}
-			ternary_77533 = qc::VR_Test_Spawn(G->world.ofs (), ternary_77534, at, bi::vectoyaw (fw * -1.0f));
+			ternary_77533 = qc::VR_Test_Spawn(G->world, ternary_77534, at, bi::vectoyaw (fw * -1.0f));
 		}
 		G->vr_agt_grunt = Ent (ternary_77533);
 		// vr_agt_step = 2;
@@ -1643,7 +1643,7 @@ void VR_DRPT_BFrame ()
 			if (QI(t0))
 			{
 				t1 = G->time - G->vr_drpt_t0;
-				t2 = qc::VR_DRPT_BMark(g_, k) - 0.150000006f;
+				t2 = qc::VR_DRPT_BMark(Ent (g_), k) - 0.150000006f;
 				t1 = t1 >= t2;
 			}
 			late = t0 && t1;
@@ -1666,7 +1666,7 @@ void VR_DRPT_BFrame ()
 			}
 			// VR_DRPT_Apply(p);
 		}
-		qc::VR_DRPT_Apply(p);
+		qc::VR_DRPT_Apply(Ent (p));
 	}
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
@@ -1712,7 +1712,7 @@ void VR_DRPT_BFrame ()
 		if (k == 8.0f)
 		{
 			// VR_AGST_Hold(g, 0);
-			qc::VR_AGST_Hold(g_, 0.0f);
+			qc::VR_AGST_Hold(Ent (g_), 0.0f);
 		}
 		// vr_drpt_b_pin = g.origin;
 		G->vr_drpt_b_pin = E(g_)->origin;
@@ -1789,15 +1789,15 @@ void VR_DRPT_BFrame ()
 		// vr_drpt_shot = FALSE;
 		G->vr_drpt_shot = G->cVR_OffHand;
 		// VR_DRPT_BStart(g, k);
-		qc::VR_DRPT_BStart(g_, k);
+		qc::VR_DRPT_BStart(Ent (g_), k);
 		// vr_drpt_b_mark = time + VR_DRPT_BMark(g, k);
-		F(OFS_RETURN) = qc::VR_DRPT_BMark(g_, k);
+		F(OFS_RETURN) = qc::VR_DRPT_BMark(Ent (g_), k);
 		G->vr_drpt_b_mark = G->time + F(OFS_RETURN);
 		// if(k == 8)
 		if (k == 8.0f)
 		{
 			// vr_drpt_b_len = VR_AGP_Length(g) + 0.05;
-			G->vr_drpt_b_len = qc::VR_AGP_Length(g_) + 0.0500000007f;
+			G->vr_drpt_b_len = qc::VR_AGP_Length(Ent (g_)) + 0.0500000007f;
 		}
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1827,7 +1827,7 @@ void VR_DRPT_BFrame ()
 				bi::localcmd (QSTRS(58264, "screenshot\n"));
 				// VR_AGT_Print(sprintf("dirparryshot: %s", VR_DRPT_BName(c)));
 				I(OFS_RETURN) = qc::VR_DRPT_BName(c);
-				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73300, "dirparryshot: %s"), F(OFS_RETURN)).bits ()));
+				qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73300, "dirparryshot: %s"), F(OFS_RETURN)).bits ())));
 			}
 			// float tt = k == 4 ? 0.05 : 0;
 			if (k == 4.0f)
@@ -1845,7 +1845,7 @@ void VR_DRPT_BFrame ()
 			if (k == 8.0f)
 			{
 				// VR_AG_WeaponLine(g.vr_ag_prop);
-				qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
+				qc::VR_AG_WeaponLine(E(g_)->vr_ag_prop);
 				// ra1 = vr_ag_wa;
 				ra1 = G->vr_ag_wa;
 				// rb1 = vr_ag_wb;
@@ -1917,14 +1917,14 @@ void VR_DRPT_BFrame ()
 				F(OFS_RETURN) = qbi::vlen(G->vr_drpt_b_b - G->vr_drpt_b_a);
 				lt = bi::sprintf (QSTRS(73301, "dirparry %s: its line %.1f long, along (to you, up) [%.2f %...."), t0, F(OFS_RETURN), qdot(ax, ptr), ax.z, qdot(way, ptr), way.z).id ();
 				// VR_AGT_Print(sprintf("%s, square (up) %.2f; %g lines at its blow", lt, vr_drpt_b_sq_z, vr_drpt_b_n));
-				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73302, "%s, square (up) %.2f; %g lines at its blow"), lt, G->vr_drpt_b_sq.z, G->vr_drpt_b_n).bits ()));
+				qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73302, "%s, square (up) %.2f; %g lines at its blow"), lt, G->vr_drpt_b_sq.z, G->vr_drpt_b_n).bits ())));
 			}
 			// if(k == 8)
 		}
 		if (k == 8.0f)
 		{
 			// VR_AG_WeaponLine(g.vr_ag_prop); // (last frame's: the reference's way)
-			qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
+			qc::VR_AG_WeaponLine(E(g_)->vr_ag_prop);
 			// vr_drpt_b_pa = vr_ag_wa;
 			G->vr_drpt_b_pa = G->vr_ag_wa;
 			// vr_drpt_b_pb = vr_ag_wb;
@@ -1948,7 +1948,7 @@ void VR_DRPT_BFrame ()
 			bi::localcmd (QSTRS(58264, "screenshot\n"));
 			// VR_AGT_Print(sprintf("dirparryshot: %s, its saw at rest", VR_DRPT_BName(c)));
 			I(OFS_RETURN) = qc::VR_DRPT_BName(c);
-			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73303, "dirparryshot: %s, its saw at rest"), F(OFS_RETURN)).bits ()));
+			qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73303, "dirparryshot: %s, its saw at rest"), F(OFS_RETURN)).bits ())));
 		}
 		// if(time - vr_drpt_t0 < vr_drpt_b_len)
 		if ((G->time - G->vr_drpt_t0) < G->vr_drpt_b_len)
@@ -2100,7 +2100,7 @@ void VR_DRPT_BFrame ()
 			// VR_AGT_Check(sprintf("dirparry %s: %s; reference hurt %g", VR_DRPT_BName(c), got, vr_drpt_b_hurt), ok);
 		}
 		I(OFS_RETURN) = qc::VR_DRPT_BName(c);
-		qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73308, "dirparry %s: %s; reference hurt %g"), F(OFS_RETURN), got, G->vr_drpt_b_hurt).bits ()), ok);
+		qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73308, "dirparry %s: %s; reference hurt %g"), F(OFS_RETURN), got, G->vr_drpt_b_hurt).bits ())), ok);
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
@@ -2110,7 +2110,7 @@ void VR_DRPT_BFrame ()
 	if (g_)
 	{
 		// VR_AGT_Remove(g);
-		qc::VR_AGT_Remove(g_);
+		qc::VR_AGT_Remove(Ent (g_));
 	}
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
@@ -2280,7 +2280,7 @@ void VR_DRPT_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// VR_AGPT_EmptyHand(p);
-		qc::VR_AGPT_EmptyHand(p);
+		qc::VR_AGPT_EmptyHand(Ent (p));
 		// vr_drpt_wid = geo < 2 ? WID_FIST : geo == 6 ? WID_SHOTGUN : WID_SWORD;
 		if (geo < 2.0f)
 		{
@@ -2300,9 +2300,9 @@ void VR_DRPT_Frame ()
 		}
 		G->vr_drpt_wid = ternary_77507;
 		// VR_ItemUtil_EntSetItem(p, IID_SWORD, TRUE); // (owned: kept in your hand)
-		qc::VR_ItemUtil_EntSetItem(p, G->QVR_DECAL_MELEEMARK_, G->TRUE_);
+		qc::VR_ItemUtil_EntSetItem(Ent (p), G->QVR_DECAL_MELEEMARK_, G->TRUE_);
 		// VR_ItemUtil_EntSetItem(p, IID_SHOTGUN, TRUE);
-		qc::VR_ItemUtil_EntSetItem(p, G->VR_GRAB_AMMO_POUCH_, G->TRUE_);
+		qc::VR_ItemUtil_EntSetItem(Ent (p), G->VR_GRAB_AMMO_POUCH_, G->TRUE_);
 		// p.weapon = vr_drpt_wid;
 		Ent (p).set (&qfields::weapon, G->vr_drpt_wid);
 		// vr_drpt_posed = FALSE;
@@ -2342,7 +2342,7 @@ void VR_DRPT_Frame ()
 			t0 = E(p)->weapon != G->vr_drpt_wid;
 			if (!QI(t0))
 			{
-				t2 = !qc::VR_DRP_PlayerSeg(p, G->TRUE_);
+				t2 = !qc::VR_DRP_PlayerSeg(Ent (p), G->TRUE_);
 			}
 			t0 = t0 || t2;
 			if (!QI(t0))
@@ -2432,7 +2432,7 @@ void VR_DRPT_Frame ()
 			// vr_drpt_posed = TRUE;
 			G->vr_drpt_posed = G->TRUE_;
 			// VR_DRPT_Apply(p);
-			qc::VR_DRPT_Apply(p);
+			qc::VR_DRPT_Apply(Ent (p));
 		}
 		// vr_agt_grunt = c == 15 ? VR_DRPT_Knight(60) : VR_AGT_Spawn(c >= 13 ? VR_DRPT_LineWid(c) : WID_SWORD, 60);
 		if (c == 15.0f)
@@ -2465,7 +2465,7 @@ void VR_DRPT_Frame ()
 	if (G->vr_drpt_posed != 0.0f)
 	{
 		// VR_DRPT_Apply(p);
-		qc::VR_DRPT_Apply(p);
+		qc::VR_DRPT_Apply(Ent (p));
 	}
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
@@ -2501,7 +2501,7 @@ void VR_DRPT_Frame ()
 			return;
 		}
 		// VR_AGST_Hold(g, 0);
-		qc::VR_AGST_Hold(g_, 0.0f);
+		qc::VR_AGST_Hold(Ent (g_), 0.0f);
 		// p.health = 1000;
 		Ent (p).set (&qfields::health, 1000.0f);
 		// p.armorvalue = 0;
@@ -2601,7 +2601,7 @@ void VR_DRPT_Frame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		// VR_AGP_Times(g);
-		qc::VR_AGP_Times(g_);
+		qc::VR_AGP_Times(Ent (g_));
 		// if(c < 2 && !vr_drpt_refd && time - vr_drpt_t0 >= vr_agp_tw + vr_agp_ts * 0.75)
 		t2 = !G->vr_drpt_refd;
 		if (((c < 2.0f) && t2) && (G->time - G->vr_drpt_t0) >= (G->vr_agp_tw + (G->vr_agp_ts * 0.75f)))
@@ -2609,7 +2609,7 @@ void VR_DRPT_Frame ()
 			// vr_drpt_refd = TRUE;
 			G->vr_drpt_refd = G->TRUE_;
 			// VR_AG_WeaponLine(g.vr_ag_prop);
-			qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
+			qc::VR_AG_WeaponLine(E(g_)->vr_ag_prop);
 			// if(c == 0)
 			if (c == 0.0f)
 			{
@@ -2655,7 +2655,7 @@ void VR_DRPT_Frame ()
 				// localcmd("vr_dirparry_linecheck look\nwait\nwait\nvr_eyeshot 3\n");
 				bi::localcmd (QSTRS(73316, "vr_dirparry_linecheck look\nwait\nwait\nvr_eyeshot 3\n"));
 				// VR_AGT_Print(sprintf("dirparryshot: case %g's line mid-strike, close", c));
-				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73317, "dirparryshot: case %g's line mid-strike, close"), c).bits ()));
+				qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73317, "dirparryshot: case %g's line mid-strike, close"), c).bits ())));
 				// else if(c == 13)
 			}
 			else if (c == 13.0f)
@@ -2663,7 +2663,7 @@ void VR_DRPT_Frame ()
 				// cvar_set("vr_eyeshot", "3"); // (mid-strike: its line, last frame's and the drawn ends)
 				bi::cvar_set (QSTRS(72741, "vr_eyeshot"), QSTRS(54890, "3"));
 				// VR_AGT_Print(sprintf("dirparryshot: case %g's line mid-strike", c));
-				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73318, "dirparryshot: case %g's line mid-strike"), c).bits ()));
+				qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73318, "dirparryshot: case %g's line mid-strike"), c).bits ())));
 			}
 			// if(g.vr_ag_act == VR_AGP_SWING)
 		}
@@ -2672,11 +2672,11 @@ void VR_DRPT_Frame ()
 			// vr_drpt_swung = time - vr_drpt_t0;
 			G->vr_drpt_swung = G->time - G->vr_drpt_t0;
 			// vr_drpt_len = VR_AGP_Length(g);
-			G->vr_drpt_len = qc::VR_AGP_Length(g_);
+			G->vr_drpt_len = qc::VR_AGP_Length(Ent (g_));
 		}
 		// if(time - vr_drpt_t0 < VR_AGP_Length(g) + 0.05)
 		t0 = G->time - G->vr_drpt_t0;
-		t2 = qc::VR_AGP_Length(g_) + 0.0500000007f;
+		t2 = qc::VR_AGP_Length(Ent (g_)) + 0.0500000007f;
 		if (t0 < t2)
 		{
 			// return;
@@ -2709,7 +2709,7 @@ void VR_DRPT_Frame ()
 			return;
 		}
 		// VR_DRPT_Judge(g, c);
-		qc::VR_DRPT_Judge(g_, c);
+		qc::VR_DRPT_Judge(Ent (g_), c);
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
@@ -2719,7 +2719,7 @@ void VR_DRPT_Frame ()
 	if (g_)
 	{
 		// VR_AGT_Remove(g);
-		qc::VR_AGT_Remove(g_);
+		qc::VR_AGT_Remove(Ent (g_));
 	}
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
@@ -2787,7 +2787,7 @@ void VR_DRPT_Solve ()
 void VR_DRPT_Apply ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DRPT_Apply (I(OFS_PARM0));
+	qc::VR_DRPT_Apply (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_DRPT_TimingCurve ()
@@ -2805,7 +2805,7 @@ void VR_DRPT_End ()
 void VR_DRPT_Judge ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DRPT_Judge (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_DRPT_Judge (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_DRPT_BKind ()
@@ -2821,7 +2821,7 @@ void VR_DRPT_BRole ()
 void VR_DRPT_BMark ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DRPT_BMark (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_DRPT_BMark (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_DRPT_BName ()
 {
@@ -2831,7 +2831,7 @@ void VR_DRPT_BName ()
 void VR_DRPT_BStart ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DRPT_BStart (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_DRPT_BStart (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_DRPT_BFrame ()

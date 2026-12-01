@@ -48,21 +48,21 @@ namespace qc
 {
 
 // vr_fog.qc:27
-void VR_Fog_Set (int client, float density, glm::vec3 color, float transitionTime)
+void VR_Fog_Set (Ent client, float density, glm::vec3 color, float transitionTime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Fog_Set);
 	int oldmsg, t0;
 	// client.MG_fog_valid = TRUE;
-	Ent (client).set (&qfields::MG_fog_valid, G->TRUE_);
+	client.set (&qfields::MG_fog_valid, G->TRUE_);
 	// client.fog_density = density;
-	Ent (client).set (&qfields::fog_density, density);
+	client.set (&qfields::fog_density, density);
 	// client.fog_color = color;
-	Ent (client).set (&qfields::fog_color, color);
+	client.set (&qfields::fog_color, color);
 	// entity oldmsg = msg_entity;
 	oldmsg = G->msg_entity.ofs ();
 	// msg_entity = client;
-	G->msg_entity = Ent (client);
+	G->msg_entity = client;
 	// WriteByte(MSG_ONE, 41); // svc_fog: density/R/G/B bytes and hundredths-of-a-second short
 	qc::WriteByte(G->TRUE_, 41.0f);
 	// WriteByte(MSG_ONE, floor(clamp(density, 0, 1) * 255 + 0.5));
@@ -86,7 +86,7 @@ void VR_Fog_Set (int client, float density, glm::vec3 color, float transitionTim
 }
 
 // vr_fog.qc:43
-int VR_Fog_InfoEntity (int e, int field)
+int VR_Fog_InfoEntity (Ent e, int field)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Fog_InfoEntity);
@@ -94,12 +94,12 @@ int VR_Fog_InfoEntity (int e, int field)
 	if (QI(QCPP_SNE(QCPP_LOAD(e, field), QSTR(53425, ""))))
 	{
 		// e = find(world, targetname, e.field);
-		e = bi::find (G->world, fld::targetname, Str (QI (QCPP_LOADF(e, field)))).ofs ();
+		e = bi::find (G->world, fld::targetname, Str (QI (QCPP_LOADF(e, field))));
 		// if(e.classname == "info_fog")
 		if (QCPP_SEQ(E(e)->classname, QSTR(55388, "info_fog")))
 		{
 			// return e;
-			return e;
+			return e.ofs ();
 		}
 		// return world;
 	}
@@ -107,7 +107,7 @@ int VR_Fog_InfoEntity (int e, int field)
 }
 
 // vr_fog.qc:55
-float VR_Fog_PushFrom (int client, int source, float transitionTime)
+float VR_Fog_PushFrom (Ent client, Ent source, float transitionTime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Fog_PushFrom);
@@ -120,7 +120,7 @@ float VR_Fog_PushFrom (int client, int source, float transitionTime)
 		return 0.0f;
 	}
 	// source = VR_Fog_InfoEntity(source);
-	source = qc::VR_Fog_InfoEntity(source, fld::fog_info_entity);
+	source = Ent (qc::VR_Fog_InfoEntity(source, fld::fog_info_entity));
 	// if(!source) return FALSE;
 	if (!source)
 	{
@@ -202,9 +202,9 @@ void MG_trigger_fog_activate ()
 		return;
 	}
 	// other.fog_active_fog_trigger = self;
-	Ent (G->other).set (&qfields::fog_active_fog_trigger, G->self);
+	G->other.set (&qfields::fog_active_fog_trigger, G->self);
 	// VR_Fog_PushFrom(other, self, self.delay);
-	qc::VR_Fog_PushFrom(G->other.ofs (), G->self.ofs (), self->delay);
+	qc::VR_Fog_PushFrom(G->other, G->self, self->delay);
 	// }
 }
 
@@ -270,7 +270,7 @@ void trigger_fog ()
 }
 
 // vr_fog.qc:128
-float MG_trigger_fog_transition_touch_get_tween (int pl)
+float MG_trigger_fog_transition_touch_get_tween (Ent pl)
 {
 	const FnFrame frame (fnum::MG_trigger_fog_transition_touch_get_tween);
 	const Ent self = game::self ();
@@ -337,18 +337,18 @@ void MG_trigger_fog_transition_touch ()
 		return;
 	}
 	// float tween = MG_trigger_fog_transition_touch_get_tween(other);
-	tween = qc::MG_trigger_fog_transition_touch_get_tween(G->other.ofs ());
+	tween = qc::MG_trigger_fog_transition_touch_get_tween(G->other);
 	// entity fog1 = VR_Fog_InfoEntity(self);
-	fog1 = qc::VR_Fog_InfoEntity(G->self.ofs (), fld::fog_info_entity);
+	fog1 = qc::VR_Fog_InfoEntity(G->self, fld::fog_info_entity);
 	// entity fog2 = VR_Fog_InfoEntity(self, target);
-	fog2 = qc::VR_Fog_InfoEntity(G->self.ofs (), fld::target);
+	fog2 = qc::VR_Fog_InfoEntity(G->self, fld::target);
 	// float density = ((1 - tween) * fog1.fog_density) + (tween * fog2.fog_density);
 	t0 = QI((1.0f - tween) * E(fog1)->fog_density);
 	density = QF(t0) + (tween * E(fog2)->fog_density);
 	// vector color = ((1 - tween) * fog1.fog_color) + (tween * fog2.fog_color);
 	color = ((1.0f - tween) * E(fog1)->fog_color) + (tween * E(fog2)->fog_color);
 	// VR_Fog_Set(other, density, color);
-	qc::VR_Fog_Set(G->other.ofs (), density, color, 0.0f);
+	qc::VR_Fog_Set(G->other, density, color, 0.0f);
 	// }
 }
 
@@ -399,18 +399,18 @@ namespace qct
 void VR_Fog_Set ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Fog_Set (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_Fog_Set (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_Fog_InfoEntity ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Fog_InfoEntity (I(OFS_PARM0), I(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_Fog_InfoEntity (Ent (I(OFS_PARM0)), I(OFS_PARM1));
 }
 void VR_Fog_PushFrom ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Fog_PushFrom (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_Fog_PushFrom (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 }
 void info_fog ()
 {
@@ -439,7 +439,7 @@ void trigger_fog ()
 void MG_trigger_fog_transition_touch_get_tween ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_trigger_fog_transition_touch_get_tween (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG_trigger_fog_transition_touch_get_tween (Ent (I(OFS_PARM0)));
 }
 void MG_trigger_fog_transition_touch ()
 {

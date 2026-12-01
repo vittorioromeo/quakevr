@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -29,7 +30,7 @@ void ad_multi_killed ();
 void ad_multi_use ();
 void ad_multi_touch ();
 void ad_multi_wait ();
-float ad_trigger_check_body (int, float);
+float ad_trigger_check_body (game::Ent, float);
 void ad_trigger_dmgsetup (float);
 float ad_trigger_dmgquery ();
 void ad_trigger_setup_bubbles ();
@@ -68,7 +69,7 @@ void ad_trigger_fallspeed_fire ();
 void ad_trigger_fallspeed ();
 void ad_trigger_maxhp_fire ();
 void ad_trigger_maxhp ();
-float ad_trigger_gravity_exceptions (int);
+float ad_trigger_gravity_exceptions (game::Ent);
 void ad_trigger_gravity_fire ();
 void ad_trigger_gravity ();
 void ad_trigger_velocity_fire ();

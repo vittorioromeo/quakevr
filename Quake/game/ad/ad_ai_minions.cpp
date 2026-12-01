@@ -92,7 +92,7 @@ void ad_setup_minionsupport ()
 }
 
 // ad/ad_ai_minions.qc:56
-void ad_update_minioncount (int ad_msource, float ad_countupd)
+void ad_update_minioncount (Ent ad_msource, float ad_countupd)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_update_minioncount);
@@ -102,33 +102,33 @@ void ad_update_minioncount (int ad_msource, float ad_countupd)
 		return;
 	}
 	// ad_msource.ad_minion_count = ad_msource.ad_minion_count + ad_countupd;
-	Ent (ad_msource).set (&qfields::ad_minion_count, E(ad_msource)->ad_minion_count + ad_countupd);
+	ad_msource.set (&qfields::ad_minion_count, E(ad_msource)->ad_minion_count + ad_countupd);
 	// if (ad_msource.ad_minion_count < 0) ad_msource.ad_minion_count = 0;
 	if (E(ad_msource)->ad_minion_count < 0.0f)
 	{
-		Ent (ad_msource).set (&qfields::ad_minion_count, 0.0f);
+		ad_msource.set (&qfields::ad_minion_count, 0.0f);
 	}
 	// if (ad_msource.ad_minion_count > ad_msource.ad_minion_maxcount)
 	if (E(ad_msource)->ad_minion_count > E(ad_msource)->ad_minion_maxcount)
 	{
 		// ad_msource.ad_minion_count = ad_msource.ad_minion_maxcount;
-		Ent (ad_msource).set (&qfields::ad_minion_count, E(ad_msource)->ad_minion_maxcount);
+		ad_msource.set (&qfields::ad_minion_count, E(ad_msource)->ad_minion_maxcount);
 	}
 	// if (ad_countupd > 0) {
 	if (ad_countupd > 0.0f)
 	{
 		// ad_msource.ad_minion_trigger = ad_msource.ad_minion_trigger + ad_countupd;
-		Ent (ad_msource).set (&qfields::ad_minion_trigger, E(ad_msource)->ad_minion_trigger + ad_countupd);
+		ad_msource.set (&qfields::ad_minion_trigger, E(ad_msource)->ad_minion_trigger + ad_countupd);
 		// if (ad_msource.ad_minion_trigger >= ad_msource.ad_minion_maxtrigger) {
 		if (E(ad_msource)->ad_minion_trigger >= E(ad_msource)->ad_minion_maxtrigger)
 		{
 			// ad_msource.ad_minion_trigger = 0;
-			Ent (ad_msource).set (&qfields::ad_minion_trigger, 0.0f);
+			ad_msource.set (&qfields::ad_minion_trigger, 0.0f);
 			// if (ad_msource.ad_miniontarget != "") {
 			if (QI(QCPP_SNE(E(ad_msource)->ad_miniontarget, QSTR(53425, ""))))
 			{
 				// ad_trigger_strs(ad_msource.ad_miniontarget, ad_msource);
-				qc::ad_trigger_strs(QI(E(ad_msource)->ad_miniontarget.bits ()), ad_msource);
+				qc::ad_trigger_strs(E(ad_msource)->ad_miniontarget, ad_msource);
 			}
 			// };
 		}
@@ -136,7 +136,7 @@ void ad_update_minioncount (int ad_msource, float ad_countupd)
 }
 
 // ad/ad_ai_minions.qc:81
-float ad_query_minionactive (int ad_msource)
+float ad_query_minionactive (Ent ad_msource)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_query_minionactive);
@@ -163,7 +163,7 @@ void ad_delete_minionspace ()
 	// void() ad_delete_minionspace = { if (self.ad_minion_test) ad_entity_remove(self.ad_minion_test,0.1); }
 	if (self->ad_minion_test)
 	{
-		qc::ad_entity_remove(QI(self->ad_minion_test.bits ()), 0.100000001f);
+		qc::ad_entity_remove(self->ad_minion_test, 0.100000001f);
 	}
 }
 
@@ -193,25 +193,25 @@ void ad_setup_minionspace (glm::vec3 ad_org, glm::vec3 ad_minspace, glm::vec3 ad
 		self.set (&qfields::ad_minion_test, bi::spawn ());
 	}
 	// self.ad_minion_test.movetype = ad_MOVETYPE_NONE;
-	Ent (self->ad_minion_test).set (&qfields::movetype, 0.0f);
+	self->ad_minion_test.set (&qfields::movetype, 0.0f);
 	// self.ad_minion_test.solid = ad_SOLID_TRIGGER;
-	Ent (self->ad_minion_test).set (&qfields::solid, G->TRUE_);
+	self->ad_minion_test.set (&qfields::solid, G->TRUE_);
 	// setmodel(self.ad_minion_test, ad_MODEL_EMPTY);
 	bi::setmodel (self->ad_minion_test, Str (G->ad_MODEL_EMPTY));
 	// self.ad_minion_test.skin = self.ad_minion_test.frame = 0;
 	t0 = self->ad_minion_test.ofs ();
-	Ent (self->ad_minion_test).set (&qfields::frame, 0.0f);
+	self->ad_minion_test.set (&qfields::frame, 0.0f);
 	Ent (t0).set (&qfields::skin, 0.0f);
 	// self.ad_minion_test.flags = 0;
-	Ent (self->ad_minion_test).set (&qfields::flags, 0.0f);
+	self->ad_minion_test.set (&qfields::flags, 0.0f);
 	// setorigin(self.ad_minion_test, ad_org);
 	bi::setorigin (self->ad_minion_test, ad_org);
 	// setsize (self.ad_minion_test, ad_minspace, ad_maxspace);
 	bi::setsize (self->ad_minion_test, ad_minspace, ad_maxspace);
 	// self.ad_minion_test.touch = ad_touch_minionspace;
-	Ent (self->ad_minion_test).set (&qfields::touch, G->ad_touch_minionspace);
+	self->ad_minion_test.set (&qfields::touch, G->ad_touch_minionspace);
 	// self.ad_minion_test.aflag = ad_FALSE;
-	Ent (self->ad_minion_test).set (&qfields::aflag, 0.0f);
+	self->ad_minion_test.set (&qfields::aflag, 0.0f);
 	// };
 }
 
@@ -242,7 +242,7 @@ float ad_test_minionspace ()
 		return 0.0f;
 	}
 	// self.ad_minion_test.touch = ad_SUB_Null;
-	Ent (self->ad_minion_test).set (&qfields::touch, G->ad_SUB_Null);
+	self->ad_minion_test.set (&qfields::touch, G->ad_SUB_Null);
 	// if (self.ad_minion_test.aflag == ad_TRUE) return ad_FALSE;
 	if (E(self->ad_minion_test)->aflag == G->TRUE_)
 	{
@@ -424,18 +424,18 @@ void ad_Hatch_Egg ()
 		// if (self.owner.spawnflags & ad_MON_WRAITH_SCORPIONS) ad_minion_scorpion(self.oldorigin, self.enemy);
 		if ((float)((int)E(self->owner)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			qc::ad_minion_scorpion(self->oldorigin, QI(self->enemy.bits ()));
+			qc::ad_minion_scorpion(self->oldorigin, self->enemy);
 			// else ad_minion_spider(self.oldorigin, self.enemy);
 		}
 		else
 		{
-			qc::ad_minion_spider(self->oldorigin, QI(self->enemy.bits ()));
+			qc::ad_minion_spider(self->oldorigin, self->enemy);
 			// else if (self.owner.ad_classtype == ad_CT_MONSHAL) ad_minion_voreling(self.oldorigin, self.enemy);
 		}
 	}
 	else if (E(self->owner)->ad_classtype == G->ad_CT_MONSHAL)
 	{
-		qc::ad_minion_voreling(self->oldorigin, QI(self->enemy.bits ()));
+		qc::ad_minion_voreling(self->oldorigin, self->enemy);
 	}
 	// self.think = ad_Explode_Egg;
 	self.set (&qfields::think, G->ad_Explode_Egg);
@@ -490,13 +490,13 @@ void ad_setup_minionsupport ()
 void ad_update_minioncount ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_update_minioncount (I(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_update_minioncount (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_query_minionactive ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_query_minionactive (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::ad_query_minionactive (Ent (I(OFS_PARM0)));
 }
 void ad_delete_minionspace ()
 {

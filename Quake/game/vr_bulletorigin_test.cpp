@@ -58,7 +58,7 @@ char *boMsg ()
 
 void boCheck (bool ok, const char *what)
 {
-	qc::VR_AGT_Check (PR_SetEngineString (what), ok ? 1.0f : 0.0f);
+	qc::VR_AGT_Check (Str (Str (PR_SetEngineString (what))), ok ? 1.0f : 0.0f);
 }
 
 void boSetCvar (qcvm_t *vm, const char *name, const char *val)
@@ -103,7 +103,7 @@ void boVanilla (qcvm_t *vm, QG_VIEW *G, const game::Ent &p)
 	s = boMsg ();
 	snprintf (s, sizeof bo.msgs[0], "the stale v_forward's spot is not the right one (%.1f off: the case can tell)", staleOff);
 	boCheck (staleOff > 5.0f, s);
-	qc::VR_AGRT_Remove (g.ofs ());
+	qc::VR_AGRT_Remove (g);
 }
 } // namespace
 
@@ -155,9 +155,9 @@ void VR_BulletOrigin_Frame ()
 			continue;
 		}
 		const float native = E (pr)->vr_ag_native;
-		const glm::vec3 o = VR_AGMZ_Fire (g.ofs (), pr.ofs ());
-		const glm::vec3 dir = qbi::normalize (VR_AI_Origin (p.ofs ()) - E (pr)->origin);
-		const glm::vec3 m = VR_AG_DrawnMuzzle (pr.ofs (), dir);
+		const glm::vec3 o = VR_AGMZ_Fire (g, pr);
+		const glm::vec3 dir = qbi::normalize (VR_AI_Origin (p) - E (pr)->origin);
+		const glm::vec3 m = VR_AG_DrawnMuzzle (pr, dir);
 		const bool fired = !qveq (o, glm::vec3 (0.0f, 0.0f, -99999.0f));
 		const float off = fired ? qbi::vlen (o - m) : 999.0f;
 		const float body = fired ? qbi::vlen (o - E (g)->origin) : 0.0f;
@@ -170,9 +170,9 @@ void VR_BulletOrigin_Frame ()
 	for (int i = 0; i < boArmed; i++)
 	{
 		if (i == 2)
-			VR_AGT_Remove (bo.g[i].ofs ());
+			VR_AGT_Remove (bo.g[i]);
 		else
-			VR_AGRT_Remove (bo.g[i].ofs ());
+			VR_AGRT_Remove (bo.g[i]);
 		bo.g[i] = G->world;
 	}
 	VR_AGRT_Restore ();

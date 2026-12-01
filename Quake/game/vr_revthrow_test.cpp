@@ -1111,13 +1111,9 @@ void VR_RT_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Begin);
 	// VR_Test_BeginFlags("revthrow", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (QSTR(60354, "revthrow"), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(60354, "revthrow"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(319420, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_rt_keepp = cvar_hget(cvarh_vr_throw_point_rev_pole);
 	F(OFS_PARM0) = G->cvarh_vr_throw_point_rev_pole;
 	QCPP_BUILTIN(319423, 1, 241); // cvar_hget
@@ -1161,7 +1157,7 @@ float VR_RT_Angle (glm::vec3 a, glm::vec3 b)
 }
 
 // vr_revthrow_test.qc:71
-glm::vec3 VR_RT_Line (int w)
+glm::vec3 VR_RT_Line (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Line);
@@ -1287,9 +1283,9 @@ void VR_RT_Throw ()
 		// vr_et_w.velocity = go * (speed * VRMetersToUnits());
 		t0 = QI(speed * qc::VRMetersToUnits());
 		v0 = go * QF(t0);
-		Ent (G->vr_et_w).set (&qfields::velocity, v0);
+		G->vr_et_w.set (&qfields::velocity, v0);
 		// vr_et_w.vr_spin = side * rate; // (about the right: its point turning down, a wrist snap's)
-		Ent (G->vr_et_w).set (&qfields::vr_spin, side * rate);
+		G->vr_et_w.set (&qfields::vr_spin, side * rate);
 	}
 	// vr_rt_soon = -1;
 	G->vr_rt_soon = -1.0f;
@@ -1377,21 +1373,21 @@ void VR_RT_Report ()
 	spOk1 = G->vr_rt_sumok;
 	spAng1 = G->vr_rt_sumang;
 	// spAng / VR_RT_SPEARS, VR_RT_SOON * 1000, spOk1, spAng1 / VR_RT_SPEARS));
-	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60361, "revthrow: spears reversed: %g point first (mean %.1f deg at ..."), spOk, spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 150.0f, spOk1, spAng1 / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_).bits ()));
+	qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60361, "revthrow: spears reversed: %g point first (mean %.1f deg at ..."), spOk, spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 150.0f, spOk1, spAng1 / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_).bits ())));
 	// VR_Test_Check(spOk == VR_RT_SPEARS, sprintf("reversed, every spear point first within %.0f ms and staying so (%g of %g; mean %.1f deg at %.0f ms)",
 	t0 = spOk == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	// VR_RT_SOON * 1000, spOk, VR_RT_SPEARS, spAng / VR_RT_SPEARS, VR_RT_SOON * 1000));
 	bi::sprintf (QSTRS(60362, "reversed, every spear point first within %.0f ms and staying..."), 150.0f, spOk, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 150.0f);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(spStuck == VR_RT_SPEARS, sprintf("... every one stuck in the wall by its point (%g of %g)", spStuck, VR_RT_SPEARS));
 	t0 = spStuck == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	bi::sprintf (QSTRS(60363, "... every one stuck in the wall by its point (%g of %g)"), spStuck, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(spAng < spAng1, sprintf("... nearer point first than with Reverse Grip Settling: Spears 0 (mean %.1f deg against %.1f; %g point first there)",
 	t0 = spAng < spAng1;
 	// spAng / VR_RT_SPEARS, spAng1 / VR_RT_SPEARS, spOk1));
 	bi::sprintf (QSTRS(60364, "... nearer point first than with Reverse Grip Settling: Spea..."), spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, spAng1 / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, spOk1);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 	// for(float b = 1; b <= 2; b++)
 	b = 1.0f;
 	for (;;)
@@ -1419,7 +1415,7 @@ void VR_RT_Report ()
 		t0 = (ok >= G->vr_rt_sumok) && (ang < G->vr_rt_sumang);
 		// what, ok, ang / 3, vr_rt_sumok, vr_rt_sumang / 3));
 		bi::sprintf (QSTRS(60365, "reversed, %s steadier with Reverse Grip Settling: Blades (%g..."), what, ok, ang / 3.0f, G->vr_rt_sumok, G->vr_rt_sumang / 3.0f);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// }
 		b = b + 1.0f;
 	}
@@ -1448,7 +1444,7 @@ void VR_RT_Report ()
 	t0 = same == G->MOVETYPE_BOUNCE_;
 	// same, VR_RT_THROWS, worst));
 	bi::sprintf (QSTRS(60366, "upright, every throw as a reversed one with both leniencies ..."), same, G->MOVETYPE_BOUNCE_, worst);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 	// };
 }
 
@@ -1470,7 +1466,7 @@ void VR_RT_Frame ()
 		if (t > 2.0f)
 		{
 			// VR_Test_Check(FALSE, "timed out: the pass's tune never took");
-			qc::VR_Test_Check(G->cVR_OffHand, QSTR(60367, "timed out: the pass's tune never took"));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTRS(60367, "timed out: the pass's tune never took"));
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
 			// vr_et_on = 0;
@@ -1492,7 +1488,7 @@ void VR_RT_Frame ()
 		if (G->vr_et_w == G->world)
 		{
 			// VR_Test_Check(FALSE, "the throw made no weapon (the pack not running?)");
-			qc::VR_Test_Check(G->cVR_OffHand, QSTR(60368, "the throw made no weapon (the pack not running?)"));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTRS(60368, "the throw made no weapon (the pack not running?)"));
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
 			// vr_et_on = 0;
@@ -1533,7 +1529,7 @@ void VR_RT_Frame ()
 	if ((!touched) && (t >= G->VR_PARRY_ROCK_))
 	{
 		// float ang = VR_RT_Angle(VR_RT_Line(w), normalize(w.velocity));
-		v0 = qc::VR_RT_Line(w);
+		v0 = qc::VR_RT_Line(Ent (w));
 		ang = qc::VR_RT_Angle(v0, qbi::normalize(E(w)->velocity));
 		// if(vr_rt_soon < 0)
 		if (G->vr_rt_soon < 0.0f)
@@ -1706,7 +1702,7 @@ void VR_RT_Angle ()
 void VR_RT_Line ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_RT_Line (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_RT_Line (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_RT_Kind ()

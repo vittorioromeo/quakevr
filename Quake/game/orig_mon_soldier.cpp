@@ -248,7 +248,7 @@ void army_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "soldier/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(1);};
 	qc::ai_walk(1.0f);
@@ -497,7 +497,7 @@ void army_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "soldier/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(11);};
 	qc::ai_run(11.0f);
@@ -623,7 +623,7 @@ void army_atk5 ()
 	QCPP_STATE(85.0f, G->army_atk6);
 	qc::ai_face();
 	// if(VR_AimCone_Wait(army_atk5, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->army_atk5.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->army_atk5, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -654,7 +654,7 @@ void army_atk7 ()
 	QCPP_STATE(87.0f, G->army_atk8);
 	qc::ai_face ();
 	qc::army_burst ();
-	qc::SUB_CheckRefire (G->army_atk1.num ());
+	qc::SUB_CheckRefire (G->army_atk1);
 }
 
 // orig_mon_soldier.qc:108
@@ -1045,7 +1045,7 @@ void army_painc13 ()
 }
 
 // orig_mon_soldier.qc:157
-void army_pain (int, float damage)
+void army_pain (Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::army_pain);
@@ -1074,7 +1074,7 @@ void army_pain (int, float damage)
 		// army_pain1();
 		qc::army_pain1();
 		// sound(self, CHAN_VOICE, "soldier/pain1.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55584, "soldier/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55584, "soldier/pain1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -1086,7 +1086,7 @@ void army_pain (int, float damage)
 		// army_painb1();
 		qc::army_painb1();
 		// sound(self, CHAN_VOICE, "soldier/pain2.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -1095,7 +1095,7 @@ void army_pain (int, float damage)
 	// army_painc1();
 	qc::army_painc1();
 	// sound(self, CHAN_VOICE, "soldier/pain2.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1115,7 +1115,7 @@ void army_burst_round ()
 	}
 	// sound(self, CHAN_AUTO, VR_BurstSound(), 1, ATTN_NORM); // (not its weapon channel: each round's tail rings on)
 	I(OFS_RETURN) = qc::VR_BurstSound();
-	qc::sound(G->self.ofs (), G->cVR_OffHand, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// dir = self.enemy.origin - self.enemy.velocity * 0.2; // as the shotgun: aimed a little behind a moving target
 	v0 = E(E(G->self)->enemy)->origin;
 	dir = v0 - (E(E(G->self)->enemy)->velocity * 0.200000003f);
@@ -1174,7 +1174,7 @@ void army_fire ()
 	// ai_face();
 	qc::ai_face();
 	// sound(self, CHAN_WEAPON, "soldier/sattck1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
 	// en = self.enemy;
 	en = E(G->self)->enemy.ofs ();
 	// dir = en.origin - en.velocity*0.2;
@@ -1227,15 +1227,15 @@ void SoldierDrop ()
 	if (QF(t0) && F(OFS_RETURN))
 	{
 		// if(!TryEnemyDrop(self, entPlayer, WID_AXE, 0.2))
-		t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 2.0f, 0.200000003f));
+		t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 2.0f, 0.200000003f));
 		if (!t0)
 		{
 			// if(!TryEnemyDrop(self, entPlayer, WID_SHOTGUN, 0.4))
-			t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 4.0f, 0.400000006f));
+			t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 4.0f, 0.400000006f));
 			if (!t0)
 			{
 				// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_SHOTGUN, 0.6))
-				t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 5.0f, 0.600000024f));
+				t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 5.0f, 0.600000024f));
 				if (!t0)
 				{
 				}
@@ -1466,22 +1466,22 @@ void army_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_guard.mdl", self.health);
-		qc::ThrowHead(QSTR(53705, "progs/h_guard.mdl"), self->health);
+		qc::ThrowHead(QSTRS(53705, "progs/h_guard.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// SoldierDrop();
 		qc::SoldierDrop();
 		// return;
 		return;
 	}
 	// sound(self, CHAN_VOICE, "soldier/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55582, "soldier/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55582, "soldier/death1.wav"), 1.0f, G->TRUE_);
 	// if(random() < 0.5)
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -1502,41 +1502,29 @@ void monster_army_precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_army_precache);
 	// precache_model("progs/soldier.mdl");
-	I(OFS_PARM0) = QSTR(55480, "progs/soldier.mdl");
-	QCPP_BUILTIN(362644, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55480, "progs/soldier.mdl"));
 	// precache_model("progs/h_guard.mdl");
-	I(OFS_PARM0) = QSTR(53705, "progs/h_guard.mdl");
-	QCPP_BUILTIN(362646, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53705, "progs/h_guard.mdl"));
 	// precache_model("progs/gib1.mdl");
-	I(OFS_PARM0) = QSTR(53702, "progs/gib1.mdl");
-	QCPP_BUILTIN(362648, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53702, "progs/gib1.mdl"));
 	// precache_model("progs/gib2.mdl");
-	I(OFS_PARM0) = QSTR(53703, "progs/gib2.mdl");
-	QCPP_BUILTIN(362650, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53703, "progs/gib2.mdl"));
 	// precache_model("progs/gib3.mdl");
-	I(OFS_PARM0) = QSTR(53704, "progs/gib3.mdl");
-	QCPP_BUILTIN(362652, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53704, "progs/gib3.mdl"));
 	// precache_sound("soldier/death1.wav");
-	I(OFS_PARM0) = QSTR(55582, "soldier/death1.wav");
-	QCPP_BUILTIN(362654, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55582, "soldier/death1.wav"));
 	// precache_sound("soldier/idle.wav");
-	I(OFS_PARM0) = QSTR(55583, "soldier/idle.wav");
-	QCPP_BUILTIN(362656, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55583, "soldier/idle.wav"));
 	// precache_sound("soldier/pain1.wav");
-	I(OFS_PARM0) = QSTR(55584, "soldier/pain1.wav");
-	QCPP_BUILTIN(362658, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55584, "soldier/pain1.wav"));
 	// precache_sound("soldier/pain2.wav");
-	I(OFS_PARM0) = QSTR(55585, "soldier/pain2.wav");
-	QCPP_BUILTIN(362660, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55585, "soldier/pain2.wav"));
 	// precache_sound("soldier/sattck1.wav");
-	I(OFS_PARM0) = QSTR(55586, "soldier/sattck1.wav");
-	QCPP_BUILTIN(362662, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55586, "soldier/sattck1.wav"));
 	// precache_sound("soldier/sight1.wav");
-	I(OFS_PARM0) = QSTR(53652, "soldier/sight1.wav");
-	QCPP_BUILTIN(362664, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53652, "soldier/sight1.wav"));
 	// precache_sound("player/udeath.wav");        // gib death
-	I(OFS_PARM0) = QSTR(53745, "player/udeath.wav");
-	QCPP_BUILTIN(362666, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53745, "player/udeath.wav"));
 	// }
 }
 
@@ -1617,7 +1605,7 @@ void monster_army ()
 	// setsize(self, '-12 -12 -24', '12 12 27');
 	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 27.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_army, $painb7, army_painb7); // VR: knocked down (vr_knockdown.qc): sat on the floor: painb7 on rises
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_army, 52.0f, G->army_painb7.num ());
+	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_army, 52.0f, G->army_painb7);
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };
@@ -2158,7 +2146,7 @@ void army_painc13 ()
 void army_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::army_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::army_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void army_burst_round ()

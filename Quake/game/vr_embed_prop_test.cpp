@@ -49,21 +49,15 @@ void VR_EQ_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EQ_Begin);
 	// VR_Test_BeginFlags("propblade", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (QSTR(59773, "propblade"), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(59773, "propblade"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(303658, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// vr_ep_props = cvar_hget(cvarh_vr_embed_props);
 	F(OFS_PARM0) = G->cvarh_vr_embed_props;
 	QCPP_BUILTIN(303660, 1, 241); // cvar_hget
 	G->vr_ep_props = F(OFS_RETURN);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(303665, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_et_on = 34;
 	G->vr_et_on = 34.0f;
 	// vr_et_case = 0;
@@ -74,7 +68,7 @@ void VR_EQ_Begin ()
 }
 
 // vr_embed_prop_test.qc:38
-float VR_EQ_Across (int w)
+float VR_EQ_Across (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EQ_Across);
@@ -146,7 +140,7 @@ void VR_EQ_Crate ()
 		}
 		t0 = t0 && t2;
 		bi::sprintf (QSTRS(59774, "a sword's stab into a crate stays in, held (kind %g)"), E(w)->vr_stick_kind);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(w == world)
 		if (w == G->world.ofs ())
 		{
@@ -168,13 +162,13 @@ void VR_EQ_Crate ()
 	if ((G->vr_et_s == 11.0f) && (t > 0.5f))
 	{
 		// float still = VR_EQ_Across(vr_et_w);
-		still = qc::VR_EQ_Across(G->vr_et_w.ofs ());
+		still = qc::VR_EQ_Across(G->vr_et_w);
 		// VR_Test_Print(sprintf("%s: held, still: the handle %.1f units from the real hand across the blade (%.1f along it: the stab's own, its slack), by its handle %g\n
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(59775, "%s: held, still: the handle %.1f units from the real hand ac..."), G->vr_test_tag, still, G->vr_eq_along, E(G->vr_et_w)->vr_hold_byhandle).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(59775, "%s: held, still: the handle %.1f units from the real hand ac..."), G->vr_test_tag, still, G->vr_eq_along, E(G->vr_et_w)->vr_hold_byhandle).bits ())));
 		// VR_Test_Check(w == vr_et_w && still <= 1.5, sprintf("held still, the handle is in the real hand (%.1f units off across the blade, 1.5 allowed; held %g)", still,
 		t0 = (w == G->vr_et_w.ofs ()) && (still <= 1.5f);
 		bi::sprintf (QSTRS(59776, "held still, the handle is in the real hand (%.1f units off a..."), still, float(w == G->vr_et_w.ofs ()));
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// vr_ep_at = c.origin;
 		G->vr_ep_at = E(c)->origin;
 		// vr_ep_from = VRGetHandPos(cVR_MainHand);
@@ -193,7 +187,7 @@ void VR_EQ_Crate ()
 	if (G->vr_et_s == 12.0f)
 	{
 		// vr_eq_gap = max(vr_eq_gap, VR_EQ_Across(vr_et_w));
-		F(OFS_RETURN) = qc::VR_EQ_Across(G->vr_et_w.ofs ());
+		F(OFS_RETURN) = qc::VR_EQ_Across(G->vr_et_w);
 		G->vr_eq_gap = qbi::max_(G->vr_eq_gap, F(OFS_RETURN));
 		// if(t > 1.6 || w != vr_et_w)
 		if (!((t > 1.60000002f) || (w != G->vr_et_w.ofs ()))) goto s303975;
@@ -202,21 +196,21 @@ void VR_EQ_Crate ()
 		// went_z = 0;
 		went.z = 0.0f;
 		// float settled = VR_EQ_Across(vr_et_w);
-		settled = qc::VR_EQ_Across(G->vr_et_w.ofs ());
+		settled = qc::VR_EQ_Across(G->vr_et_w);
 		// vr_test_tag, vlen(went), vr_eq_gap, settled, vr_et_w.vr_hold_proppull));
 		F(OFS_RETURN) = qbi::vlen(went);
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(59777, "%s: the hand moved 20 units aside in 1 s: the crate came %.1..."), G->vr_test_tag, F(OFS_RETURN), G->vr_eq_gap, settled, E(G->vr_et_w)->vr_hold_proppull).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(59777, "%s: the hand moved 20 units aside in 1 s: the crate came %.1..."), G->vr_test_tag, F(OFS_RETURN), G->vr_eq_gap, settled, E(G->vr_et_w)->vr_hold_proppull).bits ())));
 		// VR_Test_Check(w == vr_et_w, "dragged aside: still held");
-		qc::VR_Test_Check(float(w == G->vr_et_w.ofs ()), QSTR(59778, "dragged aside: still held"));
+		qc::VR_Test_Check(float(w == G->vr_et_w.ofs ()), QSTRS(59778, "dragged aside: still held"));
 		// VR_Test_Check(vlen(went) >= 8, sprintf("a held handle pulls the crate (%.1f units of the hand's 20, at least 8)", vlen(went)));
 		t0 = qbi::vlen(went) >= 8.0f;
 		F(OFS_RETURN) = qbi::vlen(went);
 		bi::sprintf (QSTRS(59779, "a held handle pulls the crate (%.1f units of the hand's 20, ..."), F(OFS_RETURN));
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(settled <= 3, sprintf("the handle stays in the hand (%.1f units off across the blade settled, 3 allowed; %.1f at most on the way)", settled, vr_eq
 		t0 = settled <= 3.0f;
 		bi::sprintf (QSTRS(59780, "the handle stays in the hand (%.1f units off across the blad..."), settled, G->vr_eq_gap);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(w != vr_et_w)
 		if (w != G->vr_et_w.ofs ())
 		{
@@ -253,17 +247,17 @@ void VR_EQ_Crate ()
 		// float turnedBy = atan2(vlen(vr_et_w.vr_stick_dir - vr_eq_dir0 * turnAlong), turnAlong) * 57.29578;
 		turnedBy = bi::atan2 (qbi::vlen(E(G->vr_et_w)->vr_stick_dir - (G->vr_eq_dir0 * turnAlong)), turnAlong) * 57.2957802f;
 		// float across = VR_EQ_Across(vr_et_w);
-		across = qc::VR_EQ_Across(G->vr_et_w.ofs ());
+		across = qc::VR_EQ_Across(G->vr_et_w);
 		// VR_Test_Print(sprintf("%s: the wrist turned 20 degrees: the blade (the crate with it) turned %.1f degrees, the handle %.1f units from the real hand across the b
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(59782, "%s: the wrist turned 20 degrees: the blade (the crate with i..."), G->vr_test_tag, turnedBy, across, E(G->vr_et_w)->vr_hold_proppull).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(59782, "%s: the wrist turned 20 degrees: the blade (the crate with i..."), G->vr_test_tag, turnedBy, across, E(G->vr_et_w)->vr_hold_proppull).bits ())));
 		// VR_Test_Check(w == vr_et_w && turnedBy <= 20, sprintf("the wrist turned on a blade in a crate: still held, the crate turns no further than the wrist (%.1f of it
 		t0 = (w == G->vr_et_w.ofs ()) && (turnedBy <= 20.0f);
 		bi::sprintf (QSTRS(59783, "the wrist turned on a blade in a crate: still held, the crat..."), turnedBy, float(w == G->vr_et_w.ofs ()));
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(across <= 3, sprintf("the handle still in the hand (%.1f units off across the blade, 3 allowed)", across));
 		t0 = across <= 3.0f;
 		bi::sprintf (QSTRS(59784, "the handle still in the hand (%.1f units off across the blad..."), across);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// localcmd("-grabmain\n");
 		bi::localcmd (QSTRS(59186, "-grabmain\n"));
 		// VR_ET_To(13);
@@ -284,7 +278,7 @@ void VR_EQ_Crate ()
 		}
 		t0 = (t0 && t2) && E(G->vr_et_w)->vr_stick_ent.ofs () == c;
 		bi::sprintf (QSTRS(59749, "let go of: it stays in the crate (kind %g)"), E(G->vr_et_w)->vr_stick_kind);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// vr_eq_d0 = vlen(vr_et_w.vr_stick_at - c.origin);
 		G->vr_eq_d0 = qbi::vlen(E(G->vr_et_w)->vr_stick_at - E(c)->origin);
 		// vr_ep_at = c.origin;
@@ -315,7 +309,7 @@ void VR_EQ_Crate ()
 		t0 = t0 && (drift < 1.0f);
 		// sprintf("pulling the crate drags the blade: pushed %.1f units, where the blade went in stays on it (%.2f units off its place on the crate, 1 allowed)", pushed, 
 		bi::sprintf (QSTRS(59785, "pulling the crate drags the blade: pushed %.1f units, where ..."), pushed, drift);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EP_Next();
 		qc::VR_EP_Next();
 	}
@@ -400,7 +394,7 @@ void VR_EQ_Gib ()
 		bi::makevectors (E(p)->v_angle);
 		// vr_ets_g[0] = VR_ETS_Gib(p, VR_ETS_OnLine(0));
 		QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
-		G->vr_ets_g[0] = qc::VR_ETS_Gib(p, QV(OFS_RETURN));
+		G->vr_ets_g[0] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN));
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
@@ -410,9 +404,9 @@ void VR_EQ_Gib ()
 	if ((G->vr_et_s == 2.0f) && E(g_)->takedamage)
 	{
 		// VR_ETS_PutOn(g, 0);
-		qc::VR_ETS_PutOn(g_, 0.0f);
+		qc::VR_ETS_PutOn(Ent (g_), 0.0f);
 		// VR_ETS_Blow(p, g, VR_MKIND_STAB, 6);
-		qc::VR_ETS_Blow(p, g_, G->TRUE_, 6.0f);
+		qc::VR_ETS_Blow(Ent (p), Ent (g_), G->TRUE_, 6.0f);
 		// VR_Test_Check(g.vr_gib && g.vr_skewer_p == p, "a gib on the blade in the main hand");
 		t0 = E(g_)->vr_gib;
 		t1 = t0 != 0.0f;
@@ -420,9 +414,9 @@ void VR_EQ_Gib ()
 		{
 			t1 = E(g_)->vr_skewer_p.ofs () == p;
 		}
-		qc::VR_Test_Check(float(t0 && t1), QSTR(59787, "a gib on the blade in the main hand"));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(59787, "a gib on the blade in the main hand"));
 		// VRSetHandEmpty(p, h);
-		qc::VRSetHandEmpty(p, h);
+		qc::VRSetHandEmpty(Ent (p), h);
 		// vr_eq_off = 16;
 		G->vr_eq_off = 16.0f;
 		// vr_eq_tries = 0;
@@ -439,16 +433,16 @@ void VR_EQ_Gib ()
 		if (E(g_)->vr_skewer_p.ofs () != p)
 		{
 			// VR_Test_Check(FALSE, "the gib came off the blade before any grip");
-			qc::VR_Test_Check(G->cVR_OffHand, QSTR(59788, "the gib came off the blade before any grip"));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTRS(59788, "the gib came off the blade before any grip"));
 			// VR_ET_To(40);
 			qc::VR_ET_To(40.0f);
 			// return;
 			return;
 		}
 		// vr_et_at = VR_ETS_OffHandOn(g, VR_Skewer_Back(g, VR_Skewer_Line(g)), -vr_eq_off); // (on the other hand's own side of the blade)
-		F(OFS_RETURN) = qc::VR_Skewer_Line(g_);
-		F(OFS_RETURN) = qc::VR_Skewer_Back(g_, F(OFS_RETURN));
-		G->vr_et_at = qc::VR_ETS_OffHandOn(g_, F(OFS_RETURN), 0.0f - G->vr_eq_off);
+		F(OFS_RETURN) = qc::VR_Skewer_Line(Ent (g_));
+		F(OFS_RETURN) = qc::VR_Skewer_Back(Ent (g_), F(OFS_RETURN));
+		G->vr_et_at = qc::VR_ETS_OffHandOn(Ent (g_), F(OFS_RETURN), 0.0f - G->vr_eq_off);
 		// VR_ET_To(21);
 		qc::VR_ET_To(21.0f);
 		// };
@@ -475,7 +469,7 @@ void VR_EQ_Gib ()
 			// VR_Test_Check(FALSE, sprintf("the other hand didn't get to its place (%.1f units from it, %.1f off the line; the hand %v, its place %v, you %v)", vlen(VRGetHand
 			t4 = qbi::vlen(((E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand))) - G->vr_et_at);
 			bi::sprintf (QSTRS(59789, "the other hand didn't get to its place (%.1f units from it, ..."), t4, G->vr_eq_off, (E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand)), G->vr_et_at, E(p)->origin);
-			qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 			// VR_ET_To(40);
 			qc::VR_ET_To(40.0f);
 			// return;
@@ -501,7 +495,7 @@ void VR_EQ_Gib ()
 			// float from = vlen(hp - g.vr_skewer_c);
 			from = qbi::vlen(hp - E(g_)->vr_skewer_c);
 			// float r = VR_Skewer_Radius(g);
-			r = qc::VR_Skewer_Radius(g_);
+			r = qc::VR_Skewer_Radius(Ent (g_));
 			// vector hold = g.vr_skewer_c + g.vr_skewer_gripd;
 			hold = E(g_)->vr_skewer_c + E(g_)->vr_skewer_gripd;
 			// makevectors(VRGetEntHandRot(p, h));
@@ -515,21 +509,21 @@ void VR_EQ_Gib ()
 			t8 = qbi::vlen(hold - hp);
 			F(OFS_RETURN) = qbi::vlen(E(g_)->vr_skewer_gripd);
 			bi::sprintf (QSTRS(59791, "its hold %.2f units from the hand, %.2f from the gib's middl..."), t8, F(OFS_RETURN), r + G->VR_ATT_DAGGER_);
-			qc::VR_Test_Print(QI(bi::strcat (Str (QI (t7)), Str (QI (F(OFS_RETURN)))).bits ()));
+			qc::VR_Test_Print(Str (QI(bi::strcat (Str (QI (t7)), Str (QI (F(OFS_RETURN)))).bits ())));
 			// VR_Test_Check(vr_eq_tries > 1, sprintf("16 units off it, no hold (%g tries before it took)", vr_eq_tries - 1));
 			t7 = G->vr_eq_tries > 1.0f;
 			bi::sprintf (QSTRS(59792, "16 units off it, no hold (%g tries before it took)"), G->vr_eq_tries - 1.0f);
-			qc::VR_Test_Check(t7, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t7, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(from <= r + VR_SKEWER_PALM, sprintf("it takes hold only with the hand at the gib as drawn (%.1f units from its middle, its box's width %.1f)", fro
 			t7 = from <= (r + G->VR_ATT_DAGGER_);
 			bi::sprintf (QSTRS(59793, "it takes hold only with the hand at the gib as drawn (%.1f u..."), from, r);
-			qc::VR_Test_Check(t7, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t7, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(vlen(hold - hp) <= 2 && again < 0.2, sprintf("the hand's hold is on the gib's drawn surface, where the hand is (%.2f units from the hand; the fit 
 			t7 = qbi::vlen(hold - hp) <= 2.0f;
 			t7 = t7 && (again < 0.200000003f);
 			F(OFS_RETURN) = qbi::vlen(hold - hp);
 			bi::sprintf (QSTRS(59794, "the hand's hold is on the gib's drawn surface, where the han..."), F(OFS_RETURN), again);
-			qc::VR_Test_Check(t7, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t7, Str (QI(F(OFS_RETURN))));
 			// VR_ET_To(30);
 			qc::VR_ET_To(30.0f);
 			// else
@@ -558,7 +552,7 @@ void VR_EQ_Gib ()
 		if (G->vr_eq_off < 0.0f)
 		{
 			// VR_Test_Check(FALSE, "the other hand never took hold of the gib, down to the blade's line");
-			qc::VR_Test_Check(G->cVR_OffHand, QSTR(59795, "the other hand never took hold of the gib, down to the blade..."));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTRS(59795, "the other hand never took hold of the gib, down to the blade..."));
 			// VR_ET_To(40);
 			qc::VR_ET_To(40.0f);
 			// else
@@ -579,19 +573,19 @@ void VR_EQ_Gib ()
 		// float drawnOff = cvar_hget(cvarh_vr_embed_probe_gib);
 		drawnOff = qbi::cvar_hget(G->cvarh_vr_embed_probe_gib);
 		// VR_Test_Print(sprintf("%s: as it took hold the drawn hand snapped %.1f cm onto the gib's surface; drawn there since, %.2f cm off at most\n", vr_test_tag, snap, 
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(59796, "%s: as it took hold the drawn hand snapped %.1f cm onto the ..."), G->vr_test_tag, snap, drawnOff).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(59796, "%s: as it took hold the drawn hand snapped %.1f cm onto the ..."), G->vr_test_tag, snap, drawnOff).bits ())));
 		// VR_Test_Check(snap >= 0 && snap < 6 && drawnOff >= 0 && drawnOff < 0.25, sprintf("the drawn hand snaps onto the gib's surface (%.1f cm, under 6; 9.3 onto the ba
 		t7 = (snap >= 0.0f) && (snap < 6.0f);
 		t7 = t7 && (drawnOff >= 0.0f);
 		t7 = t7 && (drawnOff < 0.25f);
 		bi::sprintf (QSTRS(59797, "the drawn hand snaps onto the gib's surface (%.1f cm, under ..."), snap, drawnOff);
-		qc::VR_Test_Check(t7, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t7, Str (QI(F(OFS_RETURN))));
 		// vr_eq_hold = g.vr_skewer_gripl;
 		G->vr_eq_hold = E(g_)->vr_skewer_gripl;
 		// vr_eq_turn = g.vr_skewer_gript;
 		G->vr_eq_turn = E(g_)->vr_skewer_gript;
 		// VR_Skewer_Line(g);
-		qc::VR_Skewer_Line(g_);
+		qc::VR_Skewer_Line(Ent (g_));
 		// vr_ets_hb = -((VRGetHandPos(h) - vr_skewer_tip) * vr_skewer_way); // (from where the hand is: no jump, which reads as a tug)
 		G->vr_ets_hb = 0.0f - qdot(((E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand))) - G->vr_skewer_tip, G->vr_skewer_way);
 		// vr_ets_ho = -vr_eq_off;
@@ -621,7 +615,7 @@ void VR_EQ_Gib ()
 		{
 			// VR_Test_Check(FALSE, sprintf("pulled along the blade past its tip, the hand has it (on the blade %g, gripped %g, carried %g)", g.vr_skewer_p == p, g.vr_skewer_g
 			bi::sprintf (QSTRS(59798, "pulled along the blade past its tip, the hand has it (on the..."), float(E(g_)->vr_skewer_p.ofs () == p), E(g_)->vr_skewer_grip, float(E(g_)->carry_player.ofs () == p));
-			qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 			// localcmd("-graboff\n");
 			bi::localcmd (QSTRS(59096, "-graboff\n"));
 			// VR_ET_To(40);
@@ -630,8 +624,8 @@ void VR_EQ_Gib ()
 			goto s304527;
 		}
 		// VR_ETS_OffHandStep(g, -(VR_Skewer_Radius(g) + 12), vr_ets_ho);
-		t8 = qc::VR_Skewer_Radius(g_) + 12.0f;
-		qc::VR_ETS_OffHandStep(g_, 0.0f - t8, G->vr_ets_ho);
+		t8 = qc::VR_Skewer_Radius(Ent (g_)) + 12.0f;
+		qc::VR_ETS_OffHandStep(Ent (g_), 0.0f - t8, G->vr_ets_ho);
 		// };
 		return;
 	}
@@ -670,13 +664,13 @@ void VR_EQ_Gib ()
 		t14 = 100.0f / qc::VRMetersToUnits();
 		off = t13 * t14;
 		// vr_test_tag, off, gap, turned));
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(59800, "%s: off the blade, in the hand: the hand %.2f cm from its ho..."), G->vr_test_tag, off, gap, turned).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(59800, "%s: off the blade, in the hand: the hand %.2f cm from its ho..."), G->vr_test_tag, off, gap, turned).bits ())));
 		// VR_Test_Check(off < 0.5 && gap < 0.3 && turned < 2, sprintf("pulled off the blade, the hand stays on the gib's surface where it held it (%.2f cm off, under 0.5;
 		t13 = (off < 0.5f) && (gap < 0.300000012f);
 		t13 = t13 && (turned < 2.0f);
 		// off, gap, turned));
 		bi::sprintf (QSTRS(59801, "pulled off the blade, the hand stays on the gib's surface wh..."), off, gap, turned);
-		qc::VR_Test_Check(t13, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t13, Str (QI(F(OFS_RETURN))));
 		// localcmd("-graboff\n");
 		bi::localcmd (QSTRS(59096, "-graboff\n"));
 		// VR_ET_To(40);
@@ -696,7 +690,7 @@ void VR_EQ_Gib ()
 			if (E(G->vr_ets_g[0])->vr_skewer_p != G->world)
 			{
 				// VR_Skewer_Off(vr_ets_g[0]);
-				qc::VR_Skewer_Off(G->vr_ets_g[0]);
+				qc::VR_Skewer_Off(Ent (G->vr_ets_g[0]));
 			}
 			// remove(vr_ets_g[0]);
 			bi::remove (Ent (G->vr_ets_g[0]));
@@ -753,7 +747,7 @@ void VR_EQ_Begin ()
 void VR_EQ_Across ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_EQ_Across (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_EQ_Across (Ent (I(OFS_PARM0)));
 }
 void VR_EQ_Crate ()
 {

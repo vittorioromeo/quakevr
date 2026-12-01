@@ -57,7 +57,7 @@ CrucTest ct;
 
 void check (bool ok, const char *what)
 {
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what).id ());
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
 
 void finish ()
@@ -124,7 +124,7 @@ void tornChecks (Ent z)
 void begin (float which)
 {
 	QG_VIEW &g = game::glob<QG_VIEW> ();
-	qc::VR_Test_BeginFlags (Str::engine ("cructest").id (), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	qc::VR_Test_BeginFlags (Str::engine ("cructest"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
 	ct = CrucTest{};
 	ct.which = which;
 	ct.started = g.time;
@@ -144,11 +144,11 @@ void begin (float which)
 	{
 		const float need = qvr::vr_crucified_tear_damage.value;
 		const float health0 = z->health;
-		qc::T_Damage (z.ofs (), ct.player, ct.player, need - 1.0f);
+		qc::T_Damage (z, Ent (ct.player), Ent (ct.player), need - 1.0f);
 		check (qc::VR_Cruc_OnWall (z.ofs ()) && z->health == health0 - (need - 1.0f),
 			   "a hit under vr_crucified_tear_damage leaves it on its wall, counted");
 		check (z->frame >= 192.0f && z->frame <= 197.0f, "still writhing in its crucified frames");
-		qc::T_Damage (z.ofs (), ct.player, ct.player, 9.0f); // (a nail)
+		qc::T_Damage (z, Ent (ct.player), Ent (ct.player), 9.0f); // (a nail)
 		tornChecks (z);
 		return;
 	}

@@ -80,7 +80,7 @@ int VR_MOT_Name (float k)
 }
 
 // vr_meleeonly_test.qc:24
-int VR_MOT_Make (int pl, float k)
+int VR_MOT_Make (Ent pl, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Make);
@@ -158,7 +158,7 @@ int VR_MOT_Make (int pl, float k)
 	}
 	else
 	{
-		Ent (w).set (&qfields::classname, game::Str (QSTR(51081, "item_shells")));
+		Ent (w).set (&qfields::classname, QSTRS(51081, "item_shells"));
 		// item_shells();
 		qc::item_shells();
 		// if(w.think == PlaceItem)
@@ -181,7 +181,7 @@ int VR_MOT_Make (int pl, float k)
 }
 
 // vr_meleeonly_test.qc:67
-float VR_MOT_Offer (int pl, float k, float how)
+float VR_MOT_Offer (Ent pl, float k, float how)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Offer);
@@ -201,7 +201,7 @@ float VR_MOT_Offer (int pl, float k, float how)
 		qc::VRSetHandEmpty(pl, h);
 	}
 	// pl.ammo_shells = 0;
-	Ent (pl).set (&qfields::ammo_shells, 0.0f);
+	pl.set (&qfields::ammo_shells, 0.0f);
 	// entity w = VR_MOT_Make(pl, k);
 	w = qc::VR_MOT_Make(pl, k);
 	// if(w == world || w.model == string_null)
@@ -230,11 +230,11 @@ float VR_MOT_Offer (int pl, float k, float how)
 	{
 		// pl.vrbits0 = (pl.vrbits0 | QVR_VRBITS0_OFFHAND_GRABBING) - (pl.vrbits0 & QVR_VRBITS0_OFFHAND_PREVGRABBING);
 		t4 = (float)((int)E(pl)->vrbits0 | (int)G->VR_ATT_DAGGER_) - (float)((int)E(pl)->vrbits0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		Ent (pl).set (&qfields::vrbits0, t4);
+		pl.set (&qfields::vrbits0, t4);
 		// pl.offhand_lastgrabtime = time; // (the grab started now: VR_HandGrabUtil_StartedHandGrabbing)
-		Ent (pl).set (&qfields::offhand_lastgrabtime, G->time);
+		pl.set (&qfields::offhand_lastgrabtime, G->time);
 		// pl.offhand_lastreleasetime = time - 1;
-		Ent (pl).set (&qfields::offhand_lastreleasetime, G->time - 1.0f);
+		pl.set (&qfields::offhand_lastreleasetime, G->time - 1.0f);
 	}
 	// forcegrabCatching = how == 2;
 	G->forcegrabCatching = how == 2.0f;
@@ -247,15 +247,15 @@ float VR_MOT_Offer (int pl, float k, float how)
 	{
 		ternary = h;
 	}
-	Ent (pl).set (&qfields::touchinghand, ternary);
+	pl.set (&qfields::touchinghand, ternary);
 	// w.handtouch_ent = pl;
-	Ent (w).set (&qfields::handtouch_ent, Ent (pl));
+	Ent (w).set (&qfields::handtouch_ent, pl);
 	// w.handtouch_hand = h;
 	Ent (w).set (&qfields::handtouch_hand, h);
 	// self = w;
 	G->self = Ent (w);
 	// other = pl;
-	G->other = Ent (pl);
+	G->other = pl;
 	// if(how == 3)
 	if (how == 3.0f)
 	{
@@ -275,7 +275,7 @@ float VR_MOT_Offer (int pl, float k, float how)
 	else if (QCPP_SEQ(E(w)->classname, QSTR(53762, "thrown_weapon")))
 	{
 		// wpnthrow_handtouch_ent_hand(w, h);
-		qc::wpnthrow_handtouch_ent_hand(w, h);
+		qc::wpnthrow_handtouch_ent_hand(Ent (w), h);
 		// else if(w.handtouch)
 	}
 	else if (E(w)->handtouch)
@@ -290,13 +290,13 @@ float VR_MOT_Offer (int pl, float k, float how)
 	// forcegrabCatching = catching;
 	G->forcegrabCatching = catching;
 	// pl.touchinghand = oldHand;
-	Ent (pl).set (&qfields::touchinghand, oldHand);
+	pl.set (&qfields::touchinghand, oldHand);
 	// pl.vrbits0 = bits;
-	Ent (pl).set (&qfields::vrbits0, bits);
+	pl.set (&qfields::vrbits0, bits);
 	// pl.offhand_lastgrabtime = grabT;
-	Ent (pl).set (&qfields::offhand_lastgrabtime, grabT);
+	pl.set (&qfields::offhand_lastgrabtime, grabT);
 	// pl.offhand_lastreleasetime = relT;
-	Ent (pl).set (&qfields::offhand_lastreleasetime, relT);
+	pl.set (&qfields::offhand_lastreleasetime, relT);
 	// float inHand = !VRIsHandWeaponless(pl, h);
 	t11 = E(pl)->weapon2 * (h == G->cVR_OffHand);
 	inHand = !(((E(pl)->weapon * (h != G->cVR_OffHand)) + t11) == 0.0f);
@@ -304,7 +304,7 @@ float VR_MOT_Offer (int pl, float k, float how)
 	t10 = QCPP_SNE(E(w)->model, G->string_null);
 	if (QI(t10))
 	{
-		t11 = E(w)->carry_player.ofs () == pl;
+		t11 = E(w)->carry_player == pl;
 	}
 	held = t10 && t11;
 	// float took = inHand || held || w.model == string_null || pl.ammo_shells > 0;
@@ -318,7 +318,7 @@ float VR_MOT_Offer (int pl, float k, float how)
 	if (held != 0.0f)
 	{
 		// VR_Hand_Release(pl, h, "test");
-		qc::VR_Hand_Release(pl, h, QSTR(54850, "test"));
+		qc::VR_Hand_Release(pl, h, QSTRS(54850, "test"));
 	}
 	// if(inHand)
 	if (inHand != 0.0f)
@@ -326,7 +326,7 @@ float VR_MOT_Offer (int pl, float k, float how)
 		// VRSetHandEmpty(pl, h);
 		qc::VRSetHandEmpty(pl, h);
 		// self = pl;
-		G->self = Ent (pl);
+		G->self = pl;
 		// W_SetCurrentAmmo();
 		qc::W_SetCurrentAmmo();
 		// self = oself;
@@ -341,13 +341,13 @@ float VR_MOT_Offer (int pl, float k, float how)
 		bi::remove (Ent (w));
 	}
 	// pl.ammo_shells = 0;
-	Ent (pl).set (&qfields::ammo_shells, 0.0f);
+	pl.set (&qfields::ammo_shells, 0.0f);
 	// return took;
 	return took;
 }
 
 // vr_meleeonly_test.qc:146
-float VR_MOT_Eligible (int pl, float k)
+float VR_MOT_Eligible (Ent pl, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Eligible);
@@ -369,7 +369,7 @@ float VR_MOT_Eligible (int pl, float k)
 		return 0.0f;
 	}
 	// float ok = VR_Forcegrab_IsEligible(w);
-	ok = qc::VR_Forcegrab_IsEligible(w);
+	ok = qc::VR_Forcegrab_IsEligible(Ent (w));
 	// remove(w);
 	bi::remove (Ent (w));
 	// return ok;
@@ -386,7 +386,7 @@ void VR_MeleeOnlyTest_Run ()
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("meleeonly", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(60958, "meleeonly"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(60958, "meleeonly"), G->TRUE_);
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);
 	was = qbi::cvar_hget(G->cvarh_vr_run_meleeonly);
 	// float holds = VRGetEntWeapon(pl, cVR_OffHand);
@@ -418,24 +418,24 @@ void VR_MeleeOnlyTest_Run ()
 		}
 		want = ternary;
 		// VR_Test_Check(VR_MOT_Eligible(pl, k) == melee, sprintf("melee only: %s, force grab %s", s, want));
-		t6 = QI(qc::VR_MOT_Eligible(pl, k) == melee);
+		t6 = QI(qc::VR_MOT_Eligible(Ent (pl), k) == melee);
 		bi::sprintf (QSTRS(60960, "melee only: %s, force grab %s"), s, want);
-		qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(VR_MOT_Offer(pl, k, 1) == melee, sprintf("melee only: %s, hand grab %s", s, want));
-		t6 = QI(qc::VR_MOT_Offer(pl, k, 1.0f) == melee);
+		t6 = QI(qc::VR_MOT_Offer(Ent (pl), k, 1.0f) == melee);
 		bi::sprintf (QSTRS(60961, "melee only: %s, hand grab %s"), s, want);
-		qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(VR_MOT_Offer(pl, k, 2) == melee, sprintf("melee only: %s, force grab's catch %s", s, want));
-		t6 = QI(qc::VR_MOT_Offer(pl, k, 2.0f) == melee);
+		t6 = QI(qc::VR_MOT_Offer(Ent (pl), k, 2.0f) == melee);
 		bi::sprintf (QSTRS(60962, "melee only: %s, force grab's catch %s"), s, want);
-		qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 		// if(k == 1 || k == 3)
 		if ((k == 1.0f) || (k == 3.0f))
 		{
 			// VR_Test_Check(!VR_MOT_Offer(pl, k, 3), sprintf("melee only: %s, walked over: refused", s));
-			t6 = QI(!qc::VR_MOT_Offer(pl, k, 3.0f));
+			t6 = QI(!qc::VR_MOT_Offer(Ent (pl), k, 3.0f));
 			bi::sprintf (QSTRS(60963, "melee only: %s, walked over: refused"), s);
-			qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 		}
 		// }
 		k = k + 1.0f;
@@ -453,7 +453,7 @@ void VR_MeleeOnlyTest_Run ()
 		t7 = !qc::VR_Run_RefusesFire(13.0f);
 	}
 	// "melee only: the burst rifle and the flare gun only click, the sword strikes");
-	qc::VR_Test_Check(float(QF(t6) && t7), QSTR(60964, "melee only: the burst rifle and the flare gun only click, th..."));
+	qc::VR_Test_Check(float(QF(t6) && t7), QSTRS(60964, "melee only: the burst rifle and the flare gun only click, th..."));
 	// cvar_set("vr_run_meleeonly", "0");
 	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), QSTRS(53525, "0"));
 	// for(float j = 0; j < 4; ++j)
@@ -465,23 +465,23 @@ void VR_MeleeOnlyTest_Run ()
 		// string t = VR_MOT_Name(j);
 		t = qc::VR_MOT_Name(j);
 		// VR_Test_Check(VR_MOT_Eligible(pl, j), sprintf("off: %s, force grab taken", t));
-		F(OFS_RETURN) = qc::VR_MOT_Eligible(pl, j);
+		F(OFS_RETURN) = qc::VR_MOT_Eligible(Ent (pl), j);
 		t6 = QI(F(OFS_RETURN));
 		bi::sprintf (QSTRS(60965, "off: %s, force grab taken"), t);
-		qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(VR_MOT_Offer(pl, j, 1), sprintf("off: %s, hand grab taken", t));
-		F(OFS_RETURN) = qc::VR_MOT_Offer(pl, j, 1.0f);
+		F(OFS_RETURN) = qc::VR_MOT_Offer(Ent (pl), j, 1.0f);
 		t6 = QI(F(OFS_RETURN));
 		bi::sprintf (QSTRS(60966, "off: %s, hand grab taken"), t);
-		qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 		// if(j == 1 || j == 3)
 		if ((j == 1.0f) || (j == 3.0f))
 		{
 			// VR_Test_Check(VR_MOT_Offer(pl, j, 3), sprintf("off: %s, walked over: taken", t));
-			F(OFS_RETURN) = qc::VR_MOT_Offer(pl, j, 3.0f);
+			F(OFS_RETURN) = qc::VR_MOT_Offer(Ent (pl), j, 3.0f);
 			t6 = QI(F(OFS_RETURN));
 			bi::sprintf (QSTRS(60967, "off: %s, walked over: taken"), t);
-			qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 		}
 		// }
 		j = j + 1.0f;
@@ -493,9 +493,9 @@ void VR_MeleeOnlyTest_Run ()
 	if (holds != ((E(pl)->weapon * 0.0f) + t8))
 	{
 		// VRSetEntWeapon(pl, cVR_OffHand, holds);
-		qc::VRSetEntWeapon(pl, G->cVR_OffHand, holds);
+		qc::VRSetEntWeapon(Ent (pl), G->cVR_OffHand, holds);
 		// VRSetEntWeaponFlags(pl, cVR_OffHand, holdFlags);
-		qc::VRSetEntWeaponFlags(pl, G->cVR_OffHand, holdFlags);
+		qc::VRSetEntWeaponFlags(Ent (pl), G->cVR_OffHand, holdFlags);
 	}
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
@@ -514,17 +514,17 @@ void VR_MOT_Name ()
 void VR_MOT_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_MOT_Make (I(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_MOT_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_MOT_Offer ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MOT_Offer (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_MOT_Offer (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_MOT_Eligible ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MOT_Eligible (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_MOT_Eligible (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_MeleeOnlyTest_Run ()
 {

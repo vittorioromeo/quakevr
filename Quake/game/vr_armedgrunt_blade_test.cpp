@@ -137,7 +137,7 @@ void VR_AGBL_End ()
 }
 
 // vr_armedgrunt_blade_test.qc:62
-void VR_AGBL_Strike (int g_, float c)
+void VR_AGBL_Strike (Ent g_, float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBL_Strike);
@@ -149,7 +149,7 @@ void VR_AGBL_Strike (int g_, float c)
 	// entity w = g.vr_ag_prop;
 	w = E(g_)->vr_ag_prop.ofs ();
 	// VR_AG_WeaponLine(w);
-	qc::VR_AG_WeaponLine(w);
+	qc::VR_AG_WeaponLine(Ent (w));
 	// vector wa = vr_ag_wa;
 	wa = G->vr_ag_wa;
 	// vector wb = vr_ag_wb;
@@ -210,7 +210,7 @@ void VR_AGBL_Strike (int g_, float c)
 	if (c == 6.0f)
 	{
 		// VR_AGS_HandLine(g, w);
-		qc::VR_AGS_HandLine(g_, w);
+		qc::VR_AGS_HandLine(g_, Ent (w));
 		// at = vr_ags_ha + normalize(vr_ags_hb - vr_ags_ha) * 2; // (its hand)
 		v0 = qbi::normalize(G->vr_ags_hb - G->vr_ags_ha) * 2.0f;
 		at = G->vr_ags_ha + v0;
@@ -284,7 +284,7 @@ void VR_AGBL_Strike (int g_, float c)
 	}
 	else
 	{
-		qc::VR_AG_WeaponStruck(g_, w);
+		qc::VR_AG_WeaponStruck(g_, Ent (w));
 		// float disarmed = !g.vr_ag_prop;
 	}
 	disarmed = QCPP_ENOT(E(g_)->vr_ag_prop);
@@ -407,7 +407,7 @@ void VR_AGBL_Strike (int g_, float c)
 	}
 	// VR_AGT_Check(sprintf("blade %s: %s; expected %s (%s%s)", VR_AGBL_Name(c), got, want, vr_ag_strike_why, vr_agbc_why), ok);
 	I(OFS_RETURN) = qc::VR_AGBL_Name(c);
-	qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73103, "blade %s: %s; expected %s (%s%s)"), F(OFS_RETURN), got, want, G->vr_ag_strike_why, G->vr_agbc_why).bits ()), ok);
+	qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73103, "blade %s: %s; expected %s (%s%s)"), F(OFS_RETURN), got, want, G->vr_ag_strike_why, G->vr_agbc_why).bits ())), ok);
 	// };
 }
 
@@ -452,7 +452,7 @@ void VR_AGBL_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// VR_AGPT_EmptyHand(p);
-		qc::VR_AGPT_EmptyHand(p);
+		qc::VR_AGPT_EmptyHand(Ent (p));
 		// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agbl_case == 7 ? 1 : vr_agbl_keep_beat));
 		if (G->vr_agbl_case == 7.0f)
 		{
@@ -514,14 +514,14 @@ void VR_AGBL_Frame ()
 			return;
 		}
 		// VR_AGBL_Strike(g, vr_agbl_case);
-		qc::VR_AGBL_Strike(g_, G->vr_agbl_case);
+		qc::VR_AGBL_Strike(Ent (g_), G->vr_agbl_case);
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
 		return;
 	}
 	// VR_AGT_Remove(g);
-	qc::VR_AGT_Remove(g_);
+	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// vr_agbl_case = vr_agbl_case + 1;
@@ -549,7 +549,7 @@ void VR_AGBL_End ()
 void VR_AGBL_Strike ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGBL_Strike (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_AGBL_Strike (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_AGBL_Frame ()

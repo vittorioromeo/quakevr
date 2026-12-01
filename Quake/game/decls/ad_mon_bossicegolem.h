@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -44,7 +45,7 @@ void ad_iceg_knock23 ();
 void ad_iceg_knock24 ();
 void ad_iceg_shardanimate ();
 void ad_iceg_shardtrail ();
-void ad_iceg_icestorm (int);
+void ad_iceg_icestorm (game::Ent);
 void ad_iceg_magtime ();
 void ad_iceg_magic1 ();
 void ad_iceg_magic2 ();
@@ -124,7 +125,7 @@ void ad_iceg_waveb23 ();
 void ad_iceg_waveb24 ();
 void ad_iceg_turnframe ();
 void ad_iceg_waveboundary ();
-void ad_iceg_pain (int, int, float);
+void ad_iceg_pain (game::Ent, game::Ent, float);
 void ad_iceg_fadeout ();
 void ad_iceg_startfade ();
 void ad_iceg_brk (float);

@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -92,11 +93,11 @@ void ad_mino_jump7 ();
 void ad_mino_jump8 ();
 void ad_mino_jump10 ();
 void ad_mino_jump12 ();
-float ad_minotaur_skin_type (int);
+float ad_minotaur_skin_type (game::Ent);
 void ad_minotaur_create_attachment ();
 void ad_minotaur_finish_attachment ();
 void ad_minotaur_remove_attachment ();
-void ad_minotaur_handball (int, glm::vec3, float);
+void ad_minotaur_handball (game::Ent, glm::vec3, float);
 void ad_minotaur_hands (glm::vec3, glm::vec3, float);
 void ad_minotaur_fire (glm::vec3, float);
 void ad_mino_magic1 ();
@@ -162,7 +163,7 @@ void ad_mino_shake7 ();
 void ad_mino_shake8 ();
 void ad_mino_shake9 ();
 void ad_mino_shake10 ();
-void ad_mino_pain (int, int, float);
+void ad_mino_pain (game::Ent, game::Ent, float);
 void ad_mino_death1 ();
 void ad_mino_death2 ();
 void ad_mino_death3 ();

@@ -247,6 +247,27 @@ functions' `int` parameters that are entities, strings or functions are still `i
 `.id ()` / `.num ()`); typing them is a compiler-driven pass like game_types_explicit.py (a decl changed, each file
 compiled alone, each error named), not started.
 
+qcidiom10 (2026-12-01), two batches, each proven by the 5 hashes identical to the base, saveload 30/0 and 15/0:
+1. **The typed parameters.** `Misc/quakevr/game_params.py` (its docstring) reads the QuakeC signatures from git
+   (`ed5a18af4^`, the last tree with QC/: 24,815 functions, old and C-style, default values allowed) and types each
+   qc:: `int` parameter QuakeC declared entity / string / function: **4,533 of 4,657** (Ent 3,932, Str 530, Fn 71) in
+   the decls (they include `game_types_fwd.h`), the definitions and ~39,000 call arguments (`x.ofs ()` -> `x`, an int
+   `Ent (i)`, the thunks `Ent (I(OFS_PARM0))`); `--tidy` drops the copies that made (`Ent (p)` of a typed name,
+   `Ent (G->self)`, `Str (QI(e->model.bits ()))` -> `e->model`: ~18,000); `--fix` names what the compiler then refuses
+   (`p.ofs ()` where an int is wanted, `== G->hit_targ.ofs ()` -> `== G->hit_targ`); 9 calls of hand-written int
+   helpers by hand (`identRow (p.ofs ())`). Left `int`: 104 parameters of functions written in C++ since (no QuakeC:
+   vr.h 24, weapons.h 17, dwell.h 7...; scratch list by `game_params.py --plan`'s "no qc"), 18 that are really ints
+   (field references, ints), and the returns (an entity-returning function still returns int: the next pass, the
+   same tool shape over the definitions' `return` statements). game_calls.py reads the typed thunks (24,692 now).
+2. **The builtin statement calls.** game_calls.py `--builtins` (rule 4): `QCPP_BUILTIN (s, n, fnum)` with its
+   adjacent stores -> `bi::name (args)` in game_bi.txt's types (the same slots, argc and function; xstatement no
+   longer set, as for rule 1), then rule 2 for the readers: 987 calls and 64 readers; `Str (QSTR(o, "t"))` became
+   `QSTRS(o, "t")` tree-wide (11,243). Left: 535 `QCPP_BUILTIN` (248 whose stores aren't adjacent or whose argument
+   kind the store contradicts, 10 the order rule refuses, the rest in frame-mode functions).
+Still left for step 6: the refused calls (117 + 97 + 10, by hand with a local per argument), the 9,077 late
+temporaries (step 9), the ArrayGet accessors, the typed returns, and the cores (tracebox, setmodel, ftos/vtos,
+cvar_set, the VR builtins).
+
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
 (pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time

@@ -57,7 +57,7 @@ void VR_HandGrabUtil_Impl_UpdateStateForHand (float xCurrBit, float xPrevBit, in
 }
 
 // vr_handgrabutil.qc:42
-void VR_HandGrabUtil_UpdateState (int xEntPlayer)
+void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrabUtil_UpdateState);
@@ -116,7 +116,7 @@ void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 }
 
 // vr_handgrabutil.qc:79
-float VR_HandGrabUtil_StartedHandGrabbing (int xEntPlayer, float xHand)
+float VR_HandGrabUtil_StartedHandGrabbing (game::Ent xEntPlayer, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrabUtil_StartedHandGrabbing);
@@ -137,7 +137,7 @@ float VR_HandGrabUtil_StartedHandGrabbing (int xEntPlayer, float xHand)
 }
 
 // vr_handgrabutil.qc:107
-float VR_FoeGrab_HandHolds (int p, float xHand)
+float VR_FoeGrab_HandHolds (game::Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_HandHolds);
@@ -167,17 +167,17 @@ void VR_HandGrabUtil_Impl_UpdateStateForHand ()
 void VR_HandGrabUtil_UpdateState ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_HandGrabUtil_UpdateState (I(OFS_PARM0));
+	qc::VR_HandGrabUtil_UpdateState (game::Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_HandGrabUtil_StartedHandGrabbing ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HandGrabUtil_StartedHandGrabbing (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_HandGrabUtil_StartedHandGrabbing (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_FoeGrab_HandHolds ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_HandHolds (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_FoeGrab_HandHolds (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 } // namespace qct

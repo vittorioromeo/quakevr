@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -22,7 +23,7 @@ void ad_func_togglewall_use ();
 void ad_func_togglewall_on ();
 void ad_func_togglewall_off ();
 void vr_twall_fx_think ();
-void vr_twall_fx (int);
+void vr_twall_fx (game::Ent);
 void ad_func_togglewall ();
 void ad_func_episodegate_touch ();
 void ad_func_episodegate_use ();
@@ -54,7 +55,7 @@ void ad_func_bob_on ();
 void ad_func_bob_off ();
 void ad_func_bob ();
 void ad_misc_bob ();
-float ad_EntitiesTouching (int, int);
+float ad_EntitiesTouching (game::Ent, game::Ent);
 void ad_func_door_trigger_touch ();
 int ad_func_door_spawn_field (glm::vec3, glm::vec3);
 void ad_func_door_angletarget ();
@@ -115,8 +116,8 @@ void ad_func_pswitch_use ();
 void ad_func_pswitch_on ();
 void ad_func_pswitch_off ();
 void ad_func_pressureswitch ();
-float ad_func_insvolume_check (int);
-void ad_func_insvolume_add (int);
+float ad_func_insvolume_check (game::Ent);
+void ad_func_insvolume_add (game::Ent);
 void ad_func_insvolume_touch ();
 void ad_func_insvolume_on ();
 void ad_func_insvolume_off ();
@@ -137,7 +138,7 @@ void ad_func_plat_blocked ();
 void ad_func_plat ();
 void ad_plat_hit_bottom ();
 void ad_func_train_stop ();
-glm::vec3 ad_func_train_origin (int);
+glm::vec3 ad_func_train_origin (game::Ent);
 void ad_func_train_pause ();
 void ad_func_train_next ();
 void ad_func_train_resume ();

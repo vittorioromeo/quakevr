@@ -135,7 +135,7 @@ void VR_Cruc_TearOff (int e, int xBy, bool xFall)
 		return;
 	const Ent self0 = g.self;
 	g.self = z;
-	qc::zombie_fall (xBy);
+	qc::zombie_fall (Ent (xBy));
 	g.self = self0;
 }
 
@@ -156,7 +156,7 @@ bool VR_Cruc_Damage (int targ, int inflictor, int attacker, float damage)
 		z.set (&qfields::health, z->health - damage);
 		if (z->attack_finished < g.time)
 		{
-			qc::sound (z.ofs (), chanVoice, Str::engine ("zombie/z_pain.wav").id (), 1.0f, attnNorm);
+			qc::sound (z, chanVoice, Str::engine ("zombie/z_pain.wav"), 1.0f, attnNorm);
 			z.set (&qfields::attack_finished, g.time + moanGap);
 		}
 		return false;
@@ -175,13 +175,13 @@ void VR_Cruc_PropHit (float xSpeed, float xOwnSpeed, float xTouch)
 	const Ent prop = game::self (), z = game::other ();
 	if (need <= 0.0f || prop == z || prop->carry_player)
 		return;
-	const float speed = game::truthy (xTouch) ? qc::VR_Prop_Approach (prop.ofs (), z.ofs (), prop->velocity - z->velocity)
+	const float speed = game::truthy (xTouch) ? qc::VR_Prop_Approach (prop, z, prop->velocity - z->velocity)
 											  : qbi::min_ (xSpeed, xOwnSpeed);
-	const float momentum = qc::VR_Thrown_Mass (prop.ofs ()) * qbi::max_ (speed, 0.0f) / qc::VRMetersToUnits ();
+	const float momentum = qc::VR_Thrown_Mass (prop) * qbi::max_ (speed, 0.0f) / qc::VRMetersToUnits ();
 	Con_DPrintf ("crucified: %s met zombie %d at %.1f u/s: %.1f kg m/s (tears at %.1f)\n",
 				 prop.str (&qfields::classname).c_str (), NUM_FOR_EDICT (z.ed ()), speed, momentum, need);
 	if (momentum < need)
 		return;
-	VR_Cruc_TearOff (z.ofs (), qc::VR_Throw_Thrower (prop.ofs ()), true);
+	VR_Cruc_TearOff (z.ofs (), qc::VR_Throw_Thrower (prop), true);
 }
 } // namespace qc

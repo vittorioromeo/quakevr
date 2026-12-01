@@ -69,7 +69,7 @@ void HIP_train_wait ()
 	if (self->wait != 0.0f)
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// if(self.wait != -1)
 		if (self->wait != -1.0f)
 		{
@@ -114,7 +114,7 @@ void HIP_train_next ()
 		bi::objerror (QSTRS(62288, "HIP_train_next: no next target"));
 	}
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.wait = targ.wait;
 	self.set (&qfields::wait, E(targ)->wait);
 	// if(targ.wait)
@@ -164,7 +164,7 @@ void HIP_train_next ()
 		self.set (&qfields::speed, current);
 	}
 	// SUB_CalcMove (targ.origin - self.mins, self.speed, self.think);
-	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, QI(self->think.bits ()));
+	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, self->think);
 	// };
 }
 
@@ -256,13 +256,13 @@ void func_train2 ()
 		if (self->sounds == 0.0f)
 		{
 			// self.noise = ("misc/null.wav");
-			self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
+			self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
 		}
 		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
 			// self.noise = ("plats/train2.wav");
-			self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
+			self.set (&qfields::noise, QSTRS(56767, "plats/train2.wav"));
 		}
 		// if(!self.noise1)
 	}
@@ -272,13 +272,13 @@ void func_train2 ()
 		if (self->sounds == 0.0f)
 		{
 			// self.noise1 = ("misc/null.wav");
-			self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
+			self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
 		}
 		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
 			// self.noise1 = ("plats/train1.wav");
-			self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
+			self.set (&qfields::noise1, QSTRS(56768, "plats/train1.wav"));
 		}
 		// precache_sound(self.noise);
 	}
@@ -296,7 +296,7 @@ void func_train2 ()
 	// self.use = HIP_train_use;
 	self.set (&qfields::use, G->HIP_train_use);
 	// self.classname = "train2";
-	self.set (&qfields::classname, game::Str (QSTR(62289, "train2")));
+	self.set (&qfields::classname, QSTRS(62289, "train2"));
 	// setmodel(self, self.model);
 	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins , self.maxs);

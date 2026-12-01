@@ -79,7 +79,7 @@ void VR_CrouchTest_Run ()
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(player, 0.0f, at, -1.0f);
+	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// if(!grunt)
@@ -120,7 +120,7 @@ void VR_CrouchTest_Run ()
 		// src_z = self.absmin_z + self.size_z * 0.7;
 		src.z = E(G->self)->absmin.z + (E(G->self)->size.z * 0.699999988f);
 		// vector d = VR_Crate_ShotAim(src, dir, player);
-		d = qc::VR_Crate_ShotAim(src, dir, player);
+		d = qc::VR_Crate_ShotAim(src, dir, Ent (player));
 		// vector flat = d;
 		flat = d;
 		// flat_z = 0;
@@ -222,7 +222,7 @@ void VR_SphitTest_Run ()
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(player, 0.0f, at, -1.0f);
+	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// if(!grunt)
@@ -349,7 +349,7 @@ void VR_SphitTest_Lean (float edge)
 		// entity wall = spawn();
 		wall = bi::spawn ().ofs ();
 		// wall.classname = "sphitwall";
-		Ent (wall).set (&qfields::classname, game::Str (QSTR(60481, "sphitwall")));
+		Ent (wall).set (&qfields::classname, QSTRS(60481, "sphitwall"));
 		// setmodel(wall, "*1");
 		bi::setmodel (Ent (wall), QSTRS(60482, "*1"));
 		// wall.solid = SOLID_BSP;
@@ -377,7 +377,7 @@ void VR_SphitTest_Lean (float edge)
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(player, 0.0f, at, -1.0f);
+	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// if(!grunt)
@@ -397,7 +397,7 @@ void VR_SphitTest_Lean (float edge)
 	// self.enemy = player;
 	game::self ().set (&qfields::enemy, Ent (player));
 	// float sees = visible(player);
-	sees = qc::visible(player);
+	sees = qc::visible(Ent (player));
 	// float health0 = player.health, armor0 = player.armorvalue;
 	health0 = E(player)->health;
 	armor0 = E(player)->armorvalue;
@@ -461,7 +461,7 @@ void VR_SphitTest_Lean (float edge)
 }
 
 // vr_crouch_test.qc:229
-void VR_SphitTest_Wall (int player, float edge, float ahead)
+void VR_SphitTest_Wall (Ent player, float edge, float ahead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SphitTest_Wall);
@@ -477,7 +477,7 @@ void VR_SphitTest_Wall (int player, float edge, float ahead)
 		// entity wall = spawn();
 		wall = bi::spawn ().ofs ();
 		// wall.classname = "sphitwall";
-		Ent (wall).set (&qfields::classname, game::Str (QSTR(60481, "sphitwall")));
+		Ent (wall).set (&qfields::classname, QSTRS(60481, "sphitwall"));
 		// setmodel(wall, "*1");
 		bi::setmodel (Ent (wall), QSTRS(60482, "*1"));
 		// wall.solid = SOLID_BSP;
@@ -502,7 +502,7 @@ void VR_SphitTest_Wall (int player, float edge, float ahead)
 }
 
 // vr_crouch_test.qc:246
-void VR_SphitDps_End (int)
+void VR_SphitDps_End (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SphitDps_End);
@@ -561,13 +561,13 @@ void VR_SphitDps_End (int)
 	}
 	bi::bprint (bi::sprintf (QSTRS(60493, "sphitlean: dps open %.2f lean %.2f hidden %.2f (lean %.0f%% ..."), G->vr_sphitdps_open, G->vr_sphitdps_lean, G->vr_sphitdps_hidden, ternary));
 	// VR_Test_BeginFlags("sphitlean", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(60494, "sphitlean"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(60494, "sphitlean"), G->TRUE_);
 	// VR_Test_Check(vr_sphitdps_open > vr_sphitdps_lean, "leaning from cover takes less than standing in the open");
-	qc::VR_Test_Check(float(G->vr_sphitdps_open > G->vr_sphitdps_lean), QSTR(60495, "leaning from cover takes less than standing in the open"));
+	qc::VR_Test_Check(float(G->vr_sphitdps_open > G->vr_sphitdps_lean), QSTRS(60495, "leaning from cover takes less than standing in the open"));
 	// VR_Test_Check(vr_sphitdps_lean > 0, "leaning from cover is shot at");
-	qc::VR_Test_Check(float(G->vr_sphitdps_lean > 0.0f), QSTR(60496, "leaning from cover is shot at"));
+	qc::VR_Test_Check(float(G->vr_sphitdps_lean > 0.0f), QSTRS(60496, "leaning from cover is shot at"));
 	// VR_Test_Check(vr_sphitdps_hidden == 0, "hidden behind the wall takes nothing");
-	qc::VR_Test_Check(float(G->vr_sphitdps_hidden == 0.0f), QSTR(60497, "hidden behind the wall takes nothing"));
+	qc::VR_Test_Check(float(G->vr_sphitdps_hidden == 0.0f), QSTRS(60497, "hidden behind the wall takes nothing"));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
@@ -619,7 +619,7 @@ void VR_SphitDps_Frame ()
 		if (G->vr_sphitdps_case >= 2.0f)
 		{
 			// VR_SphitTest_Wall(player, VR_SPHITDPS_EDGE, 20);
-			qc::VR_SphitTest_Wall(player, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 20.0f);
+			qc::VR_SphitTest_Wall(Ent (player), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 20.0f);
 		}
 		// vr_sphitdps_spot = player.origin + '0 280 0';
 		G->vr_sphitdps_spot = E(player)->origin + glm::vec3(0.0f, 280.0f, 0.0f);
@@ -628,7 +628,7 @@ void VR_SphitDps_Frame ()
 		// entity oldself = self;
 		oldself = G->self.ofs ();
 		// vr_sphitdps_grunt = VR_Test_Spawn(player, 0, vr_sphitdps_spot, 270);
-		G->vr_sphitdps_grunt = Ent (qc::VR_Test_Spawn(player, 0.0f, G->vr_sphitdps_spot, 270.0f));
+		G->vr_sphitdps_grunt = Ent (qc::VR_Test_Spawn(Ent (player), 0.0f, G->vr_sphitdps_spot, 270.0f));
 		// self = oldself;
 		G->self = Ent (oldself);
 		// if(!vr_sphitdps_grunt)
@@ -639,7 +639,7 @@ void VR_SphitDps_Frame ()
 			// vr_sphitdps_case = 3;
 			G->vr_sphitdps_case = 3.0f;
 			// VR_SphitDps_End(player);
-			qc::VR_SphitDps_End(player);
+			qc::VR_SphitDps_End(Ent (player));
 			// return;
 			return;
 		}
@@ -662,12 +662,12 @@ void VR_SphitDps_Frame ()
 		// vr_sphitdps_t0 = time;
 		G->vr_sphitdps_t0 = G->time;
 		// vr_sphitdps_grunt.vr_lean_seen = -10;
-		Ent (G->vr_sphitdps_grunt).set (&qfields::vr_lean_seen, -10.0f);
+		G->vr_sphitdps_grunt.set (&qfields::vr_lean_seen, -10.0f);
 		// (playerbodypoint(player, 0) - player.origin) * '1 0 0', 7 * VR_Lean_Scan(vr_sphitdps_grunt, player,
 		bi::playerbodypoint (Ent (player), 0.0f);
 		t0 = qdot(QV(OFS_RETURN) - E(player)->origin, glm::vec3(1.0f, 0.0f, 0.0f));
 		// vr_sphitdps_grunt.origin + vr_sphitdps_grunt.view_ofs)));
-		t1 = 7.0f * qc::VR_Lean_Scan(G->vr_sphitdps_grunt.ofs (), player, E(G->vr_sphitdps_grunt)->origin + E(G->vr_sphitdps_grunt)->view_ofs);
+		t1 = 7.0f * qc::VR_Lean_Scan(G->vr_sphitdps_grunt, Ent (player), E(G->vr_sphitdps_grunt)->origin + E(G->vr_sphitdps_grunt)->view_ofs);
 		bi::bprint (bi::sprintf (QSTRS(60499, "sphitlean: case %g head %.1f right; points showing %g of 7\n"), G->vr_sphitdps_case, t0, t1));
 		// return;
 		return;
@@ -678,7 +678,7 @@ void VR_SphitDps_Frame ()
 		// setorigin(vr_sphitdps_grunt, vr_sphitdps_spot);
 		bi::setorigin (G->vr_sphitdps_grunt, G->vr_sphitdps_spot);
 		// vr_sphitdps_grunt.velocity = '0 0 0';
-		Ent (G->vr_sphitdps_grunt).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		G->vr_sphitdps_grunt.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// if(player.health < 1000)
 	if (E(player)->health < 1000.0f)
@@ -693,7 +693,7 @@ void VR_SphitDps_Frame ()
 	if ((((G->time - G->vr_sphitdps_t0) >= G->VR_GREN_BOUNCE_) || t1) || E(G->vr_sphitdps_grunt)->health <= 0.0f)
 	{
 		// VR_SphitDps_End(player);
-		qc::VR_SphitDps_End(player);
+		qc::VR_SphitDps_End(Ent (player));
 	}
 	// };
 }
@@ -781,13 +781,13 @@ void VR_SphitTest_Lean ()
 void VR_SphitTest_Wall ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SphitTest_Wall (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_SphitTest_Wall (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_SphitDps_End ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SphitDps_End (I(OFS_PARM0));
+	qc::VR_SphitDps_End (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_SphitDps_Frame ()

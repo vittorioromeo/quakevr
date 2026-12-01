@@ -111,7 +111,7 @@ void VR_AGSN_Frame ()
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
 			Ent (p).set (&qfields::flags, t0);
 			// VR_Test_VerdictPart("test 211 over:");
-			qc::VR_Test_VerdictPart(QSTR(73693, "test 211 over:"));
+			qc::VR_Test_VerdictPart(QSTRS(73693, "test 211 over:"));
 			// vr_agsn_case = 0;
 			G->vr_agsn_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
@@ -148,9 +148,9 @@ void VR_AGSN_Frame ()
 		// vector at = src.origin;
 		at = E(src)->origin;
 		// VR_AG_DropHeld(src, '0 0 0');
-		qc::VR_AG_DropHeld(src, glm::vec3(0.0f, 0.0f, 0.0f));
+		qc::VR_AG_DropHeld(Ent (src), glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_AGT_Remove(src);
-		qc::VR_AGT_Remove(src);
+		qc::VR_AGT_Remove(Ent (src));
 		// vr_agsn_w = VR_AGT_LyingNear(at);
 		G->vr_agsn_w = Ent (qc::VR_AGT_LyingNear(at));
 		// makevectors(vr_agsn_g.angles);
@@ -164,7 +164,7 @@ void VR_AGSN_Frame ()
 		// setorigin(vr_agsn_w, trace_endpos + '0 0 2');
 		bi::setorigin (G->vr_agsn_w, G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f));
 		// vr_agsn_w.velocity = '0 0 0';
-		Ent (G->vr_agsn_w).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		G->vr_agsn_w.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agsn_home = vr_agsn_g.origin;
 		G->vr_agsn_home = E(G->vr_agsn_g)->origin;
 		// vr_agsn_t0 = 0;
@@ -178,7 +178,7 @@ void VR_AGSN_Frame ()
 		if (QI(t0))
 		{
 			// VR_AGT_Hunt(vr_agsn_g); // (at once: before it can look for a weapon as an idle one)
-			qc::VR_AGT_Hunt(G->vr_agsn_g.ofs ());
+			qc::VR_AGT_Hunt(G->vr_agsn_g);
 		}
 		// vr_agt_until = time + 8; // (a take's safety net; the others' window)
 		G->vr_agt_until = G->time + 8.0f;
@@ -204,9 +204,9 @@ void VR_AGSN_Frame ()
 				// vr_agsn_gave = TRUE;
 				G->vr_agsn_gave = G->TRUE_;
 				// vr_agsn_w.weaponinst = world;
-				Ent (G->vr_agsn_w).set (&qfields::weaponinst, G->world);
+				G->vr_agsn_w.set (&qfields::weaponinst, G->world);
 				// vr_agsn_w.classname = "taken"; // (a freed entity keeps its classname: what a pick-up by another does)
-				Ent (G->vr_agsn_w).set (&qfields::classname, game::Str (QSTR(57365, "taken")));
+				G->vr_agsn_w.set (&qfields::classname, QSTRS(57365, "taken"));
 				// remove(vr_agsn_w); // (taken away by someone else)
 				bi::remove (G->vr_agsn_w);
 			}
@@ -238,7 +238,7 @@ void VR_AGSN_Frame ()
 			if (G->time >= G->vr_agt_until)
 			{
 				// VR_AGT_Check("second 4: never set out", FALSE);
-				qc::VR_AGT_Check(QSTR(73694, "second 4: never set out"), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73694, "second 4: never set out"), G->cVR_OffHand);
 				// vr_agsn_case = c + 1;
 				G->vr_agsn_case = c + 1.0f;
 				// vr_agt_step = 0;
@@ -302,9 +302,9 @@ void VR_AGSN_Frame ()
 				{
 					t2 = QCPP_ENOT(E(g_)->vr_ag_prop2);
 				}
-				qc::VR_AGT_Check(t1, float(t0 && t2));
+				qc::VR_AGT_Check(Str (t1), float(t0 && t2));
 				// VR_AGT_Remove(g);
-				qc::VR_AGT_Remove(g_);
+				qc::VR_AGT_Remove(Ent (g_));
 				// vr_agsn_case = c + 1;
 				G->vr_agsn_case = c + 1.0f;
 				// vr_agt_step = 0;
@@ -343,9 +343,9 @@ void VR_AGSN_Frame ()
 			{
 				t2 = c == 0.0f || trip < ((qbi::cvar_hget(G->cvarh_vr_agrunt_second_combat_time) + G->VR_MELEE_GUN_BUTT_) + 0.5f);
 			}
-			qc::VR_AGT_Check(t1, float(t0 && t2));
+			qc::VR_AGT_Check(Str (t1), float(t0 && t2));
 			// VR_AGT_Remove(g);
-			qc::VR_AGT_Remove(g_);
+			qc::VR_AGT_Remove(Ent (g_));
 			// vr_agsn_case = c + 1;
 			G->vr_agsn_case = c + 1.0f;
 			// vr_agt_step = 0;
@@ -362,7 +362,7 @@ void VR_AGSN_Frame ()
 			F(OFS_PARM1) = G->cVR_OffHand;
 			QCPP_CALL(737178, 2, qct::VR_AGT_Check);
 			// VR_AGT_Remove(g);
-			qc::VR_AGT_Remove(g_);
+			qc::VR_AGT_Remove(Ent (g_));
 			// vr_agsn_case = c + 1;
 			G->vr_agsn_case = c + 1.0f;
 			// vr_agt_step = 0;
@@ -409,9 +409,9 @@ void VR_AGSN_Frame ()
 		{
 			t2 = QCPP_ENOT(E(g_)->vr_ag_seek);
 		}
-		qc::VR_AGT_Check(t1, float(t0 && t2));
+		qc::VR_AGT_Check(Str (t1), float(t0 && t2));
 		// VR_AGT_Remove(g);
-		qc::VR_AGT_Remove(g_);
+		qc::VR_AGT_Remove(Ent (g_));
 		// vr_agsn_case = c + 1;
 		G->vr_agsn_case = c + 1.0f;
 		// vr_agt_step = 0;

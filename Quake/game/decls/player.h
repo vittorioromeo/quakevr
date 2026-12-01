@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -11,12 +12,12 @@ void player_run (float);
 void player_run_no_arg ();
 void doThinkArgFn ();
 void doThink2ArgFn ();
-void setThink (float, int);
-void setThinkWithArg (float, float, int);
-void setThink2 (float, int);
-void setThink2WithArg (float, float, int);
-void setHandThinkWithArg (float, float, int);
-void setHandThink (float, float, int);
+void setThink (float, game::Fn);
+void setThinkWithArg (float, float, game::Fn);
+void setThink2 (float, game::Fn);
+void setThink2WithArg (float, float, game::Fn);
+void setHandThinkWithArg (float, float, game::Fn);
+void setHandThink (float, float, game::Fn);
 void player_shot_pace (float);
 void player_shot1 (float);
 void player_shot2 (float);
@@ -45,14 +46,14 @@ void player_grapple2 (float);
 void player_grapple3 (float);
 void player_grapple4 (float);
 void player_grapple5 (float);
-void player_nail_BaseImpl (float, float, float, int, float, int);
-void player_nail_Impl (float, float, float, int);
+void player_nail_BaseImpl (float, float, float, game::Fn, float, game::Fn);
+void player_nail_Impl (float, float, float, game::Fn);
 void player_nail1 (float);
 void player_nail2 (float);
-void player_lava_nail_Impl (float, float, float, int);
+void player_lava_nail_Impl (float, float, float, game::Fn);
 void player_lava_nail1 (float);
 void player_lava_nail2 (float);
-float player_light_Impl (float, float, int);
+float player_light_Impl (float, float, game::Fn);
 void player_light1 (float);
 void player_light2 (float);
 void player_hammer1 (float);
@@ -67,7 +68,7 @@ void player_mjolnir3 (float);
 void player_mjolnir4 (float);
 void player_mjolnir5 (float);
 void player_mjolnir6 (float);
-void player_laser_Impl (float, float, int, float, float);
+void player_laser_Impl (float, float, game::Fn, float, float);
 void player_laser1 (float);
 void player_laser2 (float);
 void player_laser3 (float);
@@ -91,15 +92,15 @@ void player_axpain3 ();
 void player_axpain4 ();
 void player_axpain5 ();
 void player_axpain6 ();
-void player_pain (int, float);
+void player_pain (game::Ent, float);
 void DeathBubblesSpawn ();
 void DeathBubbles (float);
 void DeathSound ();
 void PlayerDead ();
 glm::vec3 VelocityForDamage (float);
-void ThrowGib (int, float);
+void ThrowGib (game::Str, float);
 void HeadThink ();
-void ThrowHead (int, float);
+void ThrowHead (game::Str, float);
 void GibPlayer ();
 void PlayerDie ();
 void set_suicide_frame ();

@@ -64,7 +64,7 @@ void VR_SpawnLoopTest_Frame ()
 		if (G->vr_slt_n == 0.0f)
 		{
 			// VR_Test_BeginFlags("spawnloop", VR_TEST_LOUD);
-			qc::VR_Test_BeginFlags(QSTR(64280, "spawnloop"), G->TRUE_);
+			qc::VR_Test_BeginFlags(QSTRS(64280, "spawnloop"), G->TRUE_);
 		}
 		// vr_slt_n++;
 		G->vr_slt_n = G->vr_slt_n + 1.0f;
@@ -141,11 +141,11 @@ void VR_SpawnLoopTest_Frame ()
 		t0 = (G->vr_slt_n < G->VR_SLT_GIVEUP_) && t1;
 		// "connected by the test %g; timed out if not)", mapname, alive, spawned, vr_slt_bot));
 		bi::sprintf (QSTRS(64283, "two players spawned and alive on %s (%g of %g; the bot conne..."), G->mapname, alive, spawned, G->vr_slt_bot);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(deathmatch || coop, sprintf("a multiplayer game (deathmatch %g, coop %g)", deathmatch, coop));
 		t0 = G->deathmatch || G->coop;
 		bi::sprintf (QSTRS(64284, "a multiplayer game (deathmatch %g, coop %g)"), G->deathmatch, G->coop);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// entity oself2 = self;
 		oself2 = G->self.ofs ();
 		// self = VR_Player();
@@ -160,7 +160,7 @@ void VR_SpawnLoopTest_Frame ()
 		t0 = s != G->world.ofs () && QCPP_SNE(E(s)->classname, QSTR(53425, ""));
 		// sprintf("SelectSpawnPoint returns (%s; deathmatch starts on the map: %g)", s.classname, dmStarts));
 		bi::sprintf (QSTRS(64285, "SelectSpawnPoint returns (%s; deathmatch starts on the map: ..."), E(s)->classname.bits (), dmStarts);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 	}

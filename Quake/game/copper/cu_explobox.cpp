@@ -83,7 +83,7 @@ void cu_explobox_respawn ()
 	// setorigin(self, self.origin);
 	bi::setorigin (G->self, self->origin);
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
+	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// cu_ItemPiff();
 	qc::cu_ItemPiff();
 	// }
@@ -141,7 +141,7 @@ void cu_explobox_explode_go ()
 	// self.takedamage = cu_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// self.classname = "explo_box";
-	game::self ().set (&qfields::classname, game::Str (QSTR(55113, "explo_box")));
+	game::self ().set (&qfields::classname, QSTRS(55113, "explo_box"));
 	// self.use = cu_SUB_Null;
 	game::self ().set (&qfields::use, G->cu_SUB_Null);
 	// self.health = 0; // ensure triggered exploboxes don't hurt themselves and loop again
@@ -149,16 +149,16 @@ void cu_explobox_explode_go ()
 	// entity cu_boom = spawn();
 	cu_boom = bi::spawn ().ofs ();
 	// setorigin(cu_boom, cu_BoundsCenter(self));
-	bi::setorigin (Ent (cu_boom), qc::cu_BoundsCenter(G->self.ofs ()));
+	bi::setorigin (Ent (cu_boom), qc::cu_BoundsCenter(G->self));
 	// cu_boom.deathtype = self.deathtype;
 	Ent (cu_boom).set (&qfields::deathtype, E(G->self)->deathtype);
 	// cu_boom.cu_type = "explobox"; // ensure barrelness propagates through the boom
-	Ent (cu_boom).set (&qfields::cu_type, game::Str (QSTR(75710, "explobox")));
+	Ent (cu_boom).set (&qfields::cu_type, QSTRS(75710, "explobox"));
 	// if (self.dmg > 0)
 	if (E(G->self)->dmg > 0.0f)
 	{
 		// cu_T_RadiusDamage (cu_boom, self.enemy, self.dmg, cu_boom, cu_DMGTYPE_EXPLOSION);
-		qc::cu_T_RadiusDamage(cu_boom, QI(E(G->self)->enemy.bits ()), E(G->self)->dmg, cu_boom, G->TRUE_);
+		qc::cu_T_RadiusDamage(Ent (cu_boom), Ent (QI(E(G->self)->enemy.bits ())), E(G->self)->dmg, Ent (cu_boom), G->TRUE_);
 	}
 	// cu_boom.nextthink = time;
 	Ent (cu_boom).set (&qfields::nextthink, G->time);
@@ -166,7 +166,7 @@ void cu_explobox_explode_go ()
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 		// cu_boom.think = cu_BecomeTarExplosion;
 		Ent (cu_boom).set (&qfields::think, G->cu_BecomeTarExplosion);
 		// else if (self.spawnflags & 2)
@@ -183,7 +183,7 @@ void cu_explobox_explode_go ()
 		Ent (cu_boom).set (&qfields::think, G->cu_BecomeExplosion);
 		// cu_bmodel_lightstyle(self, 0);
 	}
-	qc::cu_bmodel_lightstyle(G->self.ofs (), 0.0f);
+	qc::cu_bmodel_lightstyle(G->self, 0.0f);
 	// if (!self.wait)
 	if (!QI(E(G->self)->wait))
 	{
@@ -276,7 +276,7 @@ void cu_barrel_explode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_barrel_explode);
 	// cu_kaboom(self.origin + '0 0 32', 160, world, cu_TRUE);
-	qc::cu_kaboom(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f), 160.0f, G->world.ofs (), G->TRUE_);
+	qc::cu_kaboom(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f), 160.0f, G->world, G->TRUE_);
 	// }
 }
 
@@ -299,7 +299,7 @@ void cu_explobox_appear ()
 	// setmodel (self, self.model);
 	bi::setmodel (G->self, self->model);
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
+	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// self.use = cu_explobox_use;
 	self.set (&qfields::use, G->cu_explobox_use);
 	// }
@@ -320,7 +320,7 @@ void cu_explobox_start_invis ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// cu_bmodel_lightstyle(self, 0);
-	qc::cu_bmodel_lightstyle(G->self.ofs (), 0.0f);
+	qc::cu_bmodel_lightstyle(G->self, 0.0f);
 	// }
 }
 
@@ -331,12 +331,12 @@ void cu_explobox_setup ()
 	const FnFrame frame (fnum::cu_explobox_setup);
 	const Ent self = game::self ();
 	// cu_precache_sound_safe ("weapons/r_exp3.wav");
-	qc::cu_precache_sound_safe(QSTR(55486, "weapons/r_exp3.wav"));
+	qc::cu_precache_sound_safe(QSTRS(55486, "weapons/r_exp3.wav"));
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_precache_sound_safe("blob/death1.wav");
-		qc::cu_precache_sound_safe(QSTR(62050, "blob/death1.wav"));
+		qc::cu_precache_sound_safe(QSTRS(62050, "blob/death1.wav"));
 	}
 	// self.cu_th_die = cu_explobox_explode;
 	self.set (&qfields::cu_th_die, G->cu_explobox_explode);
@@ -355,12 +355,12 @@ void cu_explobox_setup ()
 		self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	}
 	// self.cu_type = "explobox";
-	self.set (&qfields::cu_type, game::Str (QSTR(75710, "explobox")));
+	self.set (&qfields::cu_type, QSTRS(75710, "explobox"));
 	// if (self.deathtype == "")
 	if (QCPP_SEQ(self->deathtype, QSTR(53425, "")))
 	{
 		// self.deathtype = "detonated";
-		self.set (&qfields::deathtype, game::Str (QSTR(76002, "detonated")));
+		self.set (&qfields::deathtype, QSTRS(76002, "detonated"));
 	}
 	// self.max_health = self.health;
 	self.set (&qfields::max_health, self->health);
@@ -451,7 +451,7 @@ void cu_misc_explobox ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// cu_precache_model_safe ("maps/b_explob.bsp");
-	qc::cu_precache_model_safe(QSTR(56726, "maps/b_explob.bsp"));
+	qc::cu_precache_model_safe(QSTRS(56726, "maps/b_explob.bsp"));
 	// setmodel (self, "maps/b_explob.bsp");
 	bi::setmodel (G->self, QSTRS(56726, "maps/b_explob.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
@@ -487,7 +487,7 @@ void cu_misc_explobox2 ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// cu_precache_model2_safe ("maps/b_exbox2.bsp");
-	qc::cu_precache_model2_safe(QSTR(56728, "maps/b_exbox2.bsp"));
+	qc::cu_precache_model2_safe(QSTRS(56728, "maps/b_exbox2.bsp"));
 	// setmodel (self, "maps/b_exbox2.bsp");
 	bi::setmodel (G->self, QSTRS(56728, "maps/b_exbox2.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,100);
@@ -528,7 +528,7 @@ void cu_func_explobox ()
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 150.0f));
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
+	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// cu_explobox_setup();
 	qc::cu_explobox_setup();
 	// }

@@ -43,7 +43,7 @@ namespace qc
 {
 
 // vr_armedgrunt_spear_test.qc:29
-glm::vec3 VR_AGSP_Local (int g_, int w)
+glm::vec3 VR_AGSP_Local (Ent g_, Ent w)
 {
 	const FnFrame frame (fnum::VR_AGSP_Local);
 	// VR_AGP_Body(g);
@@ -53,7 +53,7 @@ glm::vec3 VR_AGSP_Local (int g_, int w)
 }
 
 // vr_armedgrunt_spear_test.qc:36
-float VR_AGSP_KeyCase (int g_, int w)
+float VR_AGSP_KeyCase (Ent g_, Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGSP_KeyCase);
@@ -135,7 +135,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 		// vr_agsp_at = VR_AGSP_Local(g, w);
 		G->vr_agsp_at = qc::VR_AGSP_Local(g_, w);
 		// vr_agsp_swat = VR_AGSP_Local(s, s.vr_ag_prop);
-		G->vr_agsp_swat = qc::VR_AGSP_Local(s, QI(E(s)->vr_ag_prop.bits ()));
+		G->vr_agsp_swat = qc::VR_AGSP_Local(Ent (s), E(s)->vr_ag_prop);
 		// g.vr_ag_kind * VR_AGK_KIND + VR_AGK_POLE * VR_AGK_CLASS + VR_AGK_AIM * VR_AGK_POSE));
 		bi::sprintf (QSTRS(72864, "%g 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), ((E(g_)->vr_ag_kind * 100000.0f) + 22000.0f) + 10.0f);
 		bi::cvar_set (QSTRS(72861, "vr_agrunt_poses"), Str (QI (F(OFS_RETURN))));
@@ -153,33 +153,33 @@ float VR_AGSP_KeyCase (int g_, int w)
 		QSETV(OFS_RETURN, qc::VR_AGSP_Local(g_, w));
 		d = QV(OFS_RETURN) - G->vr_agsp_at;
 		// vector ds = VR_AGSP_Local(s, s.vr_ag_prop) - vr_agsp_swat;
-		QSETV(OFS_RETURN, qc::VR_AGSP_Local(s, QI(E(s)->vr_ag_prop.bits ())));
+		QSETV(OFS_RETURN, qc::VR_AGSP_Local(Ent (s), E(s)->vr_ag_prop));
 		ds = QV(OFS_RETURN) - G->vr_agsp_swat;
 		// VR_AGT_Check(sprintf("agspear: the pole class's Ready key moves the spear grunt's spear (moved %v, want '0 0 5')", d),
 		bi::sprintf (QSTRS(72865, "agspear: the pole class's Ready key moves the spear grunt's ..."), d);
 		// vlen(d - '0 0 5') < 1);
 		t0 = QI(F(OFS_RETURN));
 		t1 = QI(qbi::vlen(d - glm::vec3(0.0f, 0.0f, 5.0f)) < 1.0f);
-		qc::VR_AGT_Check(t0, QF(t1));
+		qc::VR_AGT_Check(Str (t0), QF(t1));
 		// VR_AGT_Check(sprintf("agspear: ... and not the sword grunt's sword (class %g; moved %.2f)", VR_AGK_Class(s, s.vr_ag_prop),
 		// vlen(ds)), vlen(ds) < 0.25 && VR_AGK_Class(s, s.vr_ag_prop) != VR_AGK_POLE);
-		t0 = QI(qc::VR_AGK_Class(s, QI(E(s)->vr_ag_prop.bits ())));
+		t0 = QI(qc::VR_AGK_Class(Ent (s), E(s)->vr_ag_prop));
 		F(OFS_RETURN) = qbi::vlen(ds);
 		bi::sprintf (QSTRS(72866, "agspear: ... and not the sword grunt's sword (class %g; move..."), t0, F(OFS_RETURN));
 		t0 = QI(F(OFS_RETURN));
 		t1 = QI(qbi::vlen(ds) < 0.25f);
 		if (t1)
 		{
-			t2 = qc::VR_AGK_Class(s, QI(E(s)->vr_ag_prop.bits ())) != 22.0f;
+			t2 = qc::VR_AGK_Class(Ent (s), E(s)->vr_ag_prop) != 22.0f;
 		}
-		qc::VR_AGT_Check(t0, float(QF(t1) && t2));
+		qc::VR_AGT_Check(Str (t0), float(QF(t1) && t2));
 		// VR_AGT_Check(sprintf("agspear: the spear grunt's class is the pole weapon's (%g)", VR_AGK_Class(g, w)),
 		F(OFS_RETURN) = qc::VR_AGK_Class(g_, w);
 		bi::sprintf (QSTRS(72867, "agspear: the spear grunt's class is the pole weapon's (%g)"), F(OFS_RETURN));
 		// VR_AGK_Class(g, w) == VR_AGK_POLE);
 		t0 = QI(F(OFS_RETURN));
 		t1 = QI(qc::VR_AGK_Class(g_, w) == 22.0f);
-		qc::VR_AGT_Check(t0, QF(t1));
+		qc::VR_AGT_Check(Str (t0), QF(t1));
 		// localcmd("vr_agholds_report\n"); // (its off hand rode the shaft: `both on the shaft` again)
 		bi::localcmd (QSTRS(72868, "vr_agholds_report\n"));
 		// vr_agsp_n = 0;
@@ -286,7 +286,7 @@ void VR_AGSP_Frame ()
 	if (t0 || t1)
 	{
 		// VR_AGT_Check("agspear: the grunt is gone", FALSE);
-		qc::VR_AGT_Check(QSTR(72870, "agspear: the grunt is gone"), G->cVR_OffHand);
+		qc::VR_AGT_Check(QSTRS(72870, "agspear: the grunt is gone"), G->cVR_OffHand);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		// return;
@@ -320,7 +320,7 @@ void VR_AGSP_Frame ()
 		if (t0 && (G->vr_agt_step == 1.0f))
 		{
 			// vector tip = normalize(weaponmuzzle(w) - w.origin);
-			QSETV(OFS_RETURN, qc::weaponmuzzle(w));
+			QSETV(OFS_RETURN, qc::weaponmuzzle(Ent (w)));
 			tip = qbi::normalize(QV(OFS_RETURN) - E(w)->origin);
 			// vector to = normalize(vr_agsp_tgt.origin + '0 0 4' - w.origin);
 			to = qbi::normalize((E(G->vr_agsp_tgt)->origin + glm::vec3(0.0f, 0.0f, 4.0f)) - E(w)->origin);
@@ -330,7 +330,7 @@ void VR_AGSP_Frame ()
 			// VR_ADMelee_Kind(w.weaponflags), VR_AGP_Pole(w)), w.weapon == WID_SWORD &&
 			F(OFS_RETURN) = qc::VR_ADMelee_Kind(E(w)->weaponflags);
 			t0 = F(OFS_RETURN);
-			F(OFS_RETURN) = qc::VR_AGP_Pole(w);
+			F(OFS_RETURN) = qc::VR_AGP_Pole(Ent (w));
 			bi::sprintf (QSTRS(72871, "agspear: it holds the spear (weapon %g, kind %g, a pole weap..."), E(w)->weapon, t0, F(OFS_RETURN));
 			t0 = E(w)->weapon == 13.0f;
 			t1 = F(OFS_RETURN);
@@ -343,18 +343,18 @@ void VR_AGSP_Frame ()
 			t0 = t0 && t2;
 			if (QI(t0))
 			{
-				F(OFS_RETURN) = qc::VR_AGP_Pole(w);
+				F(OFS_RETURN) = qc::VR_AGP_Pole(Ent (w));
 			}
-			qc::VR_AGT_Check(QI(t1), float(t0 && F(OFS_RETURN)));
+			qc::VR_AGT_Check(Str (QI(t1)), float(t0 && F(OFS_RETURN)));
 			// VR_AGT_Check(sprintf("agspear: held in both hands (two-handed %g)", VR_AGP_TwoHanded(w)), VR_AGP_TwoHanded(w));
-			F(OFS_RETURN) = qc::VR_AGP_TwoHanded(w);
+			F(OFS_RETURN) = qc::VR_AGP_TwoHanded(Ent (w));
 			bi::sprintf (QSTRS(72872, "agspear: held in both hands (two-handed %g)"), F(OFS_RETURN));
 			t0 = F(OFS_RETURN);
-			F(OFS_RETURN) = qc::VR_AGP_TwoHanded(w);
-			qc::VR_AGT_Check(QI(t0), F(OFS_RETURN));
+			F(OFS_RETURN) = qc::VR_AGP_TwoHanded(Ent (w));
+			qc::VR_AGT_Check(Str (QI(t0)), F(OFS_RETURN));
 			// VR_AGT_Check(sprintf("agspear: ready, its head at its enemy (%.1f deg off, at most %g)", off, VR_AGSP_AIM), off <= VR_AGSP_AIM);
 			bi::sprintf (QSTRS(72873, "agspear: ready, its head at its enemy (%.1f deg off, at most..."), off, G->IID_ROCKETS_);
-			qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(off <= G->IID_ROCKETS_));
+			qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(off <= G->IID_ROCKETS_));
 			// localcmd("vr_agholds_report\nvr_eyeshot 1\n"); // (the eyes' view: <gamedir>/eyeshots)
 			bi::localcmd (QSTRS(72874, "vr_agholds_report\nvr_eyeshot 1\n"));
 			// vr_agt_step = 2;
@@ -400,7 +400,7 @@ void VR_AGSP_Frame ()
 		bi::vectoyaw (E(G->vr_agsp_tgt)->origin - E(g_)->origin);
 		QSETF(g_, fld::angles_y, 714522, F(OFS_RETURN));
 		// if(VR_AGSP_KeyCase(g, w))
-		t0 = qc::VR_AGSP_KeyCase(g_, w) != 0.0f;
+		t0 = qc::VR_AGSP_KeyCase(Ent (g_), Ent (w)) != 0.0f;
 		if (QI(t0))
 		{
 			// vr_agsp_case = 1;
@@ -416,7 +416,7 @@ void VR_AGSP_Frame ()
 			// vr_agt_until = time + 10;
 			G->vr_agt_until = G->time + 10.0f;
 			// VR_AGT_Hunt(g);
-			qc::VR_AGT_Hunt(g_);
+			qc::VR_AGT_Hunt(Ent (g_));
 		}
 		// return; // (its time-out: VR_AGSP_KeyCase's)
 		return;
@@ -437,7 +437,7 @@ void VR_AGSP_Frame ()
 		dmg = G->vr_ag_player_dmg - G->vr_agsp_d0;
 		// VR_AGT_Check(sprintf("agspear: its thrust hurts you (%.0f damage, %g strikes)", dmg, g.vr_ag_strikes - vr_agsp_s0), dmg > 0);
 		bi::sprintf (QSTRS(72877, "agspear: its thrust hurts you (%.0f damage, %g strikes)"), dmg, E(g_)->vr_ag_strikes - G->vr_agsp_s0);
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(dmg > 0.0f));
+		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(dmg > 0.0f));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		// return;
@@ -447,7 +447,7 @@ void VR_AGSP_Frame ()
 	if (G->time >= G->vr_agt_until)
 	{
 		// VR_AGT_Check("agspear: timed out: no blow struck", FALSE);
-		qc::VR_AGT_Check(QSTR(72878, "agspear: timed out: no blow struck"), G->cVR_OffHand);
+		qc::VR_AGT_Check(QSTRS(72878, "agspear: timed out: no blow struck"), G->cVR_OffHand);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}
@@ -461,13 +461,13 @@ namespace qct
 void VR_AGSP_Local ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AGSP_Local (I(OFS_PARM0), I(OFS_PARM1));
+	const glm::vec3 r = qc::VR_AGSP_Local (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AGSP_KeyCase ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGSP_KeyCase (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AGSP_KeyCase (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_AGSP_Frame ()
 {

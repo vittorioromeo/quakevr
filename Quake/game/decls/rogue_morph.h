@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -102,7 +103,7 @@ void morph_painB4 ();
 void morph_painB5 ();
 void morph_painB6 ();
 void morph_painB7 ();
-void morph_pain (int, float);
+void morph_pain (game::Ent, float);
 void morph_die1 ();
 void morph_die2 ();
 void morph_die3 ();
@@ -155,7 +156,7 @@ void morph_wake28 ();
 void morph_wake29 ();
 void morph_wake30 ();
 void morph_wake31 ();
-void morph_setup (int);
+void morph_setup (game::Ent);
 void morph_wake ();
 void morph_use ();
 void morph_teleport ();

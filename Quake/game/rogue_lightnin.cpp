@@ -63,7 +63,7 @@ void ltrail_fire ()
 	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(62407, "ltrail_end"))))
 	{
 		// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// myTarget = find(world, targetname, self.target);
 		myTarget = bi::find (G->world, fld::targetname, E(G->self)->target).ofs ();
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -71,7 +71,7 @@ void ltrail_fire ()
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (MSG_BROADCAST, self);
-		qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
+		qc::WriteEntity(G->cVR_OffHand, G->self);
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteVec3(MSG_BROADCAST, self.origin);
@@ -79,7 +79,7 @@ void ltrail_fire ()
 		// WriteVec3(MSG_BROADCAST, myTarget.origin);
 		bi::WriteVec3 (G->cVR_OffHand, E(myTarget)->origin);
 		// LightningDamage(self.origin, myTarget.origin, self, self.currentammo);
-		qc::LightningDamage(E(G->self)->origin, E(myTarget)->origin, G->self.ofs (), E(G->self)->currentammo);
+		qc::LightningDamage(E(G->self)->origin, E(myTarget)->origin, G->self, E(G->self)->currentammo);
 	}
 	// if(self.items < time)
 	if (E(G->self)->items < G->time)
@@ -177,7 +177,7 @@ void ltrail_start ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62130, "sound/weapons/lhit.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -242,7 +242,7 @@ void ltrail_relay ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62130, "sound/weapons/lhit.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -291,7 +291,7 @@ void ltrail_end ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62130, "sound/weapons/lhit.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;

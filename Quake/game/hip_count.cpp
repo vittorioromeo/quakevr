@@ -171,7 +171,7 @@ void counter_off_use ()
 }
 
 // hip_count.qc:97
-float counter_GetCount (int counter)
+float counter_GetCount (Ent counter)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_GetCount);
@@ -237,7 +237,7 @@ void func_counter ()
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// self.classname = "counter";
-	self.set (&qfields::classname, game::Str (QSTR(61321, "counter")));
+	self.set (&qfields::classname, QSTRS(61321, "counter"));
 	// self.use = counter_off_use;
 	self.set (&qfields::use, G->counter_off_use);
 	// self.think = SUB_Null;
@@ -260,7 +260,7 @@ void oncount_use ()
 	const FnFrame frame (fnum::oncount_use);
 	const Ent self = game::self ();
 	// if(counter_GetCount(other) == self.count)
-	F(OFS_RETURN) = qc::counter_GetCount(G->other.ofs ());
+	F(OFS_RETURN) = qc::counter_GetCount(G->other);
 	if (F(OFS_RETURN) == self->count)
 	{
 		// activator = other;
@@ -294,7 +294,7 @@ void func_oncount ()
 		self.set (&qfields::count, 1.0f);
 	}
 	// self.classname = "oncount";
-	self.set (&qfields::classname, game::Str (QSTR(62096, "oncount")));
+	self.set (&qfields::classname, QSTRS(62096, "oncount"));
 	// self.use = oncount_use;
 	self.set (&qfields::use, G->oncount_use);
 	// self.think = SUB_Null;
@@ -327,7 +327,7 @@ void counter_off_use ()
 void counter_GetCount ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::counter_GetCount (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::counter_GetCount (Ent (I(OFS_PARM0)));
 }
 void func_counter ()
 {

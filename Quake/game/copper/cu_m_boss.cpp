@@ -168,7 +168,7 @@ void cu_boss_rise1 ()
 	// self.cu_dmgtime = time + 3;
 	self.set (&qfields::cu_dmgtime, G->time + 3.0f);
 	// sound (self, cu_CHAN_WEAPON, "boss1/out1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -180,7 +180,7 @@ void cu_boss_rise2 ()
 	// void() cu_boss_rise2 =[ $rise2, cu_boss_rise3 ] {
 	QCPP_STATE(1.0f, G->cu_boss_rise3);
 	// sound (self, cu_CHAN_VOICE, "boss1/sight1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61923, "boss1/sight1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(61923, "boss1/sight1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -651,7 +651,7 @@ void cu_boss_missile1 ()
 	// cu_ai_face();
 	qc::cu_ai_face();
 	// if (!cu_alive(self.enemy)) self.enemy = cu_get_closest_client(); // break out of infights with dead monsters
-	t0 = qc::cu_alive(QI(self->enemy.bits ()));
+	t0 = qc::cu_alive(self->enemy);
 	if (!QI(t0))
 	{
 		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
@@ -777,7 +777,7 @@ void cu_boss_missile12 ()
 	// cu_ai_face();
 	qc::cu_ai_face();
 	// if (!cu_alive(self.enemy)) self.enemy = cu_get_closest_client(); // break out of infights with dead monsters
-	t0 = qc::cu_alive(QI(self->enemy.bits ()));
+	t0 = qc::cu_alive(self->enemy);
 	if (!QI(t0))
 	{
 		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
@@ -1199,24 +1199,24 @@ void cu_boss_death1 ()
 	// self.takedamage = cu_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// sound (self, cu_CHAN_VOICE, "boss1/death.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61930, "boss1/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(61930, "boss1/death.wav"), 1.0f, G->TRUE_);
 	// if (self.health == -99) // telefragged or crushed or something
 	if (self->health == -99.0f)
 	{
 		// self.solid = cu_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(96));
-		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(96.0f));
+		qc::cu_ThrowGib(QSTRS(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(96.0f));
 		// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(97));
-		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(97.0f));
+		qc::cu_ThrowGib(QSTRS(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(97.0f));
 		// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(98));
-		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(98.0f));
+		qc::cu_ThrowGib(QSTRS(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(98.0f));
 		// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(99));
-		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(99.0f));
+		qc::cu_ThrowGib(QSTRS(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(99.0f));
 		// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(101));
-		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(101.0f));
+		qc::cu_ThrowGib(QSTRS(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(101.0f));
 		// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(103));
-		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(103.0f));
+		qc::cu_ThrowGib(QSTRS(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(103.0f));
 	}
 	// }
 }
@@ -1301,7 +1301,7 @@ void cu_boss_death9 ()
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 	}
 	// sound (self, cu_CHAN_BODY, "boss1/out1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_LAVASPLASH);
@@ -1342,11 +1342,11 @@ void cu_boss_missile_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_missile_touch);
 	// sound(self, cu_CHAN_VOICE, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound(self, cu_CHAN_WEAPON, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, G->TRUE_, QSTRS(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound(self, cu_CHAN_BODY, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	qc::sound (G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_T_MissileTouch();
 	qc::cu_T_MissileTouch ();
 	// }
@@ -1364,7 +1364,7 @@ void cu_boss_lavahiss (float cu_chan)
 	if (cu_r < 0.25f)
 	{
 		// sound(self, cu_chan + 1, "weapons/lavabal1.wav", 1, cu_ATTN_STATIC);
-		qc::sound(G->self.ofs (), cu_chan + 1.0f, QSTR(76075, "weapons/lavabal1.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, cu_chan + 1.0f, QSTRS(76075, "weapons/lavabal1.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// }
 		return;
 	}
@@ -1372,7 +1372,7 @@ void cu_boss_lavahiss (float cu_chan)
 	if (cu_r < 0.5f)
 	{
 		// sound(self, cu_chan + 1, "weapons/lavabal2.wav", 1, cu_ATTN_STATIC);
-		qc::sound(G->self.ofs (), cu_chan + 1.0f, QSTR(76076, "weapons/lavabal2.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, cu_chan + 1.0f, QSTRS(76076, "weapons/lavabal2.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// }
 		return;
 	}
@@ -1380,12 +1380,12 @@ void cu_boss_lavahiss (float cu_chan)
 	if (cu_r < 0.75f)
 	{
 		// sound(self, cu_chan + 1, "weapons/lavabal3.wav", 1, cu_ATTN_STATIC);
-		qc::sound(G->self.ofs (), cu_chan + 1.0f, QSTR(76077, "weapons/lavabal3.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, cu_chan + 1.0f, QSTRS(76077, "weapons/lavabal3.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// }
 		return;
 	}
 	// sound(self, cu_chan + 1, "weapons/lavabal4.wav", 1, cu_ATTN_STATIC);
-	qc::sound(G->self.ofs (), cu_chan + 1.0f, QSTR(76078, "weapons/lavabal4.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(G->self, cu_chan + 1.0f, QSTRS(76078, "weapons/lavabal4.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 }
 
@@ -1454,9 +1454,9 @@ void cu_boss_missile (glm::vec3 cu_p)
 	// cu_missile.touch = cu_boss_missile_touch;
 	Ent (cu_missile).set (&qfields::touch, G->cu_boss_missile_touch);
 	// sound (self, cu_CHAN_WEAPON, "boss1/throw.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(61934, "boss1/throw.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(61934, "boss1/throw.wav"), 1.0f, G->TRUE_);
 	// if (!cu_alive(self.enemy))
-	t0 = qc::cu_alive(QI(self->enemy.bits ()));
+	t0 = qc::cu_alive(self->enemy);
 	if (!QI(t0))
 	{
 		// if (self.enemy.classname == "player")
@@ -1488,7 +1488,7 @@ s822429:
 }
 
 // copper/cu_m_boss.qc:293
-void cu_boss_pain (int, float cu_damage)
+void cu_boss_pain (Ent, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_pain);
@@ -1534,7 +1534,7 @@ void cu_boss_pain (int, float cu_damage)
 			// sound (self, cu_CHAN_VOICE, "boss1/pain.wav", 1, cu_ATTN_NORM);
 		}
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61941, "boss1/pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(61941, "boss1/pain.wav"), 1.0f, G->TRUE_);
 	// cu_d = floor(3 * self.health / self.max_health);
 	cu_d = qbi::floor((3.0f * self->health) / self->max_health);
 	// if (cu_d >= 2)
@@ -1572,9 +1572,9 @@ void cu_boss_awake ()
 	const Ent self = game::self ();
 	int t0;
 	// self.cu_type = "boss"; // so nobody gets mad at us
-	self.set (&qfields::cu_type, game::Str (QSTR(61606, "boss")));
+	self.set (&qfields::cu_type, QSTRS(61606, "boss"));
 	// self.classname = "monster_boss"; // map hack back compat
-	self.set (&qfields::classname, game::Str (QSTR(53517, "monster_boss")));
+	self.set (&qfields::classname, QSTRS(53517, "monster_boss"));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/boss.mdl");
@@ -1668,41 +1668,41 @@ void cu_monster_boss ()
 		return;
 	}
 	// cu_precache_model_safe ("progs/boss.mdl");
-	qc::cu_precache_model_safe(QSTR(56466, "progs/boss.mdl"));
+	qc::cu_precache_model_safe(QSTRS(56466, "progs/boss.mdl"));
 	// cu_precache_model_safe ("progs/lavaball.mdl");
-	qc::cu_precache_model_safe(QSTR(56721, "progs/lavaball.mdl"));
+	qc::cu_precache_model_safe(QSTRS(56721, "progs/lavaball.mdl"));
 	// cu_precache_sound_safe ("weapons/rocket1i.wav");
-	qc::cu_precache_sound_safe(QSTR(56741, "weapons/rocket1i.wav"));
+	qc::cu_precache_sound_safe(QSTRS(56741, "weapons/rocket1i.wav"));
 	// cu_precache_sound_safe ("weapons/lavabal1.wav");
-	qc::cu_precache_sound_safe(QSTR(76075, "weapons/lavabal1.wav"));
+	qc::cu_precache_sound_safe(QSTRS(76075, "weapons/lavabal1.wav"));
 	// cu_precache_sound_safe ("weapons/lavabal2.wav");
-	qc::cu_precache_sound_safe(QSTR(76076, "weapons/lavabal2.wav"));
+	qc::cu_precache_sound_safe(QSTRS(76076, "weapons/lavabal2.wav"));
 	// cu_precache_sound_safe ("weapons/lavabal3.wav");
-	qc::cu_precache_sound_safe(QSTR(76077, "weapons/lavabal3.wav"));
+	qc::cu_precache_sound_safe(QSTRS(76077, "weapons/lavabal3.wav"));
 	// cu_precache_sound_safe ("weapons/lavabal4.wav");
-	qc::cu_precache_sound_safe(QSTR(76078, "weapons/lavabal4.wav"));
+	qc::cu_precache_sound_safe(QSTRS(76078, "weapons/lavabal4.wav"));
 	// cu_precache_sound_safe ("boss1/out1.wav");
-	qc::cu_precache_sound_safe(QSTR(61922, "boss1/out1.wav"));
+	qc::cu_precache_sound_safe(QSTRS(61922, "boss1/out1.wav"));
 	// cu_precache_sound_safe ("boss1/sight1.wav");
-	qc::cu_precache_sound_safe(QSTR(61923, "boss1/sight1.wav"));
+	qc::cu_precache_sound_safe(QSTRS(61923, "boss1/sight1.wav"));
 	// cu_precache_sound_safe ("misc/power.wav");
-	qc::cu_precache_sound_safe(QSTR(55499, "misc/power.wav"));
+	qc::cu_precache_sound_safe(QSTRS(55499, "misc/power.wav"));
 	// cu_precache_sound_safe ("boss1/throw.wav");
-	qc::cu_precache_sound_safe(QSTR(61934, "boss1/throw.wav"));
+	qc::cu_precache_sound_safe(QSTRS(61934, "boss1/throw.wav"));
 	// cu_precache_sound_safe ("boss1/pain.wav");
-	qc::cu_precache_sound_safe(QSTR(61941, "boss1/pain.wav"));
+	qc::cu_precache_sound_safe(QSTRS(61941, "boss1/pain.wav"));
 	// cu_precache_sound_safe ("boss1/death.wav");
-	qc::cu_precache_sound_safe(QSTR(61930, "boss1/death.wav"));
+	qc::cu_precache_sound_safe(QSTRS(61930, "boss1/death.wav"));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was owned by Chthon";
-		self.set (&qfields::deathtype, game::Str (QSTR(76080, "was owned by Chthon")));
+		self.set (&qfields::deathtype, QSTRS(76080, "was owned by Chthon"));
 	}
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.cu_type = "boss"; // so nobody gets mad at us
-	self.set (&qfields::cu_type, game::Str (QSTR(61606, "boss")));
+	self.set (&qfields::cu_type, QSTRS(61606, "boss"));
 	// self.use = cu_boss_awake;
 	self.set (&qfields::use, G->cu_boss_awake);
 	// self.cu_th_pain = cu_boss_pain;
@@ -1743,9 +1743,9 @@ void cu_lightning_fire ()
 		// cu_activator = self.enemy;
 		G->cu_activator = self->enemy;
 		// cu_SUB_CallAsSelf(cu_door_go_down, cu_le1);
-		qc::cu_SUB_CallAsSelf(G->cu_door_go_down.num (), cu_le1);
+		qc::cu_SUB_CallAsSelf(G->cu_door_go_down, Ent (cu_le1));
 		// cu_SUB_CallAsSelf(cu_door_go_down, cu_le2);
-		qc::cu_SUB_CallAsSelf(G->cu_door_go_down.num (), cu_le2);
+		qc::cu_SUB_CallAsSelf(G->cu_door_go_down, Ent (cu_le2));
 		// return;
 		return;
 	}
@@ -1769,7 +1769,7 @@ void cu_lightning_fire ()
 	// WriteByte (cu_MSG_ALL, cu_TE_LIGHTNING3);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity (cu_MSG_ALL, world); WriteByte (cu_MSG_ALL, 0);
-	qc::WriteEntity(G->VR_ATT_DAGGER_, G->world.ofs ());
+	qc::WriteEntity(G->VR_ATT_DAGGER_, G->world);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
 	// WriteCoord (cu_MSG_ALL, cu_p1_x);
 	qc::WriteCoord(G->VR_ATT_DAGGER_, cu_p1.x);
@@ -1844,7 +1844,7 @@ void cu_lightning_use ()
 	// self.enemy = cu_activator;
 	game::self ().set (&qfields::enemy, G->cu_activator);
 	// sound (self, cu_CHAN_VOICE, "misc/power.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	// cu_lightning_fire ();
 	qc::cu_lightning_fire();
 	// if (cu_le1.state == cu_STATE_TOP && cu_le2.state == cu_STATE_TOP)
@@ -1867,7 +1867,7 @@ void cu_lightning_use ()
 		// self.health = self.health - 1;
 		game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 		// cu_boss_pain(cu_activator, 1);
-		qc::cu_boss_pain(G->cu_activator.ofs (), 1.0f);
+		qc::cu_boss_pain(G->cu_activator, 1.0f);
 	}
 	// }
 }
@@ -2592,7 +2592,7 @@ void cu_boss_missile ()
 void cu_boss_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_boss_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_boss_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_boss_awake ()

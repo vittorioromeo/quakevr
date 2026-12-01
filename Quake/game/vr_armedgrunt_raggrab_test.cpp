@@ -125,7 +125,7 @@ float VR_AGRB_Pt (float c)
 }
 
 // vr_armedgrunt_raggrab_test.qc:46
-float VR_AGRB_Bone (int g_, float c)
+float VR_AGRB_Bone (Ent g_, float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRB_Bone);
@@ -146,16 +146,16 @@ float VR_AGRB_Bone (int g_, float c)
 		return -1.0f;
 	}
 	// float holder = ragdolllimbs(g, 7, p.vr_ag_rb - 1);
-	holder = bi::ragdolllimbs (Ent (g_), 7.0f, E(p)->vr_ag_rb - 1.0f);
+	holder = bi::ragdolllimbs (g_, 7.0f, E(p)->vr_ag_rb - 1.0f);
 	// float forearm = ragdolllimbs(g, 5, holder);
-	forearm = bi::ragdolllimbs (Ent (g_), 5.0f, holder);
+	forearm = bi::ragdolllimbs (g_, 5.0f, holder);
 	// float hand = holder;
 	hand = holder;
 	// if(holder == ragdolllimbs(g, 6, 4) || holder == ragdolllimbs(g, 6, 5))
-	t0 = holder == bi::ragdolllimbs (Ent (g_), 6.0f, 4.0f);
+	t0 = holder == bi::ragdolllimbs (g_, 6.0f, 4.0f);
 	if (!QI(t0))
 	{
-		t1 = holder == bi::ragdolllimbs (Ent (g_), 6.0f, 5.0f);
+		t1 = holder == bi::ragdolllimbs (g_, 6.0f, 5.0f);
 	}
 	if (t0 || t1)
 	{
@@ -168,7 +168,7 @@ float VR_AGRB_Bone (int g_, float c)
 			frame.loop ();
 			if (!(b < 32.0f)) break;
 			// if(ragdolllimbs(g, 5, b) == forearm)
-			t0 = bi::ragdolllimbs (Ent (g_), 5.0f, b) == forearm;
+			t0 = bi::ragdolllimbs (g_, 5.0f, b) == forearm;
 			if (QI(t0))
 			{
 				// hand = b;
@@ -223,7 +223,7 @@ s717999:
 }
 
 // vr_armedgrunt_raggrab_test.qc:92
-void VR_AGRB_End (int p, int g_)
+void VR_AGRB_End (Ent p, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRB_End);
@@ -233,14 +233,14 @@ void VR_AGRB_End (int p, int g_)
 	if (E(g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "test");
-		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTR(54850, "test"));
+		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTRS(54850, "test"));
 	}
 	// localcmd("-grabmain\n-graboff\n");
 	bi::localcmd (QSTRS(60269, "-grabmain\n-graboff\n"));
 	// ragdollrelease(p, cVR_MainHand, '0 0 0');
-	bi::ragdollrelease (Ent (p), G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::ragdollrelease (p, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ragdollrelease(p, cVR_OffHand, '0 0 0');
-	bi::ragdollrelease (Ent (p), G->cVR_OffHand, glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::ragdollrelease (p, G->cVR_OffHand, glm::vec3(0.0f, 0.0f, 0.0f));
 	// cvar_set("vr_mock_hand_pull", "0");
 	bi::cvar_set (QSTRS(52687, "vr_mock_hand_pull"), QSTRS(53525, "0"));
 	// cvar_set("vr_mock_hand_pull_off", "0");
@@ -252,7 +252,7 @@ void VR_AGRB_End (int p, int g_)
 	// VR_AGPT_EmptyHand(p);
 	qc::VR_AGPT_EmptyHand(p);
 	// p.weapon2 = WID_FIST;
-	Ent (p).set (&qfields::weapon2, 0.0f);
+	p.set (&qfields::weapon2, 0.0f);
 	// vr_agt_step = VR_AGRB_Next() ? 0 : 9;
 	t0 = QI(qc::VR_AGRB_Next() != 0.0f);
 	if (t0)
@@ -347,7 +347,7 @@ void VR_AGRB_Frame ()
 		}
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// VR_AGPT_EmptyHand(p);
-		qc::VR_AGPT_EmptyHand(p);
+		qc::VR_AGPT_EmptyHand(Ent (p));
 		// p.weapon2 = WID_FIST;
 		Ent (p).set (&qfields::weapon2, 0.0f);
 		// localcmd("-grabmain\n-graboff\n");
@@ -421,11 +421,11 @@ void VR_AGRB_Frame ()
 		// vr_agrb_nost), vr_agrb_n > 0 && vr_agrb_won == vr_agrb_n && vr_agrb_bad == 0);
 		bi::sprintf (QSTRS(72994, "raggrab: %g/%g won (limb held or kept %g; %g no state):"), G->vr_agrb_won, G->vr_agrb_n, G->vr_agrb_bad, G->vr_agrb_nost);
 		t0 = (G->vr_agrb_n > 0.0f) && (G->vr_agrb_won == G->vr_agrb_n);
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && (G->vr_agrb_bad == 0.0f)));
+		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(t0 && (G->vr_agrb_bad == 0.0f)));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// VR_AGPT_EmptyHand(p);
-		qc::VR_AGPT_EmptyHand(p);
+		qc::VR_AGPT_EmptyHand(Ent (p));
 		// localcmd("-grabmain\n-graboff\n");
 		bi::localcmd (QSTRS(60269, "-grabmain\n-graboff\n"));
 		// cvar_set("vr_mock_hand_to_absolute", "0");
@@ -496,7 +496,7 @@ void VR_AGRB_Frame ()
 		if (lying != 0.0f)
 		{
 			// VR_Knockdown_Start(g);
-			qc::VR_Knockdown_Start(g_);
+			qc::VR_Knockdown_Start(Ent (g_));
 			// ragdollshovetopple(g, back, 1, FALSE, 40);
 			bi::ragdollshovetopple (Ent (g_), back, 1.0f, G->cVR_OffHand, 40.0f);
 			// else
@@ -504,7 +504,7 @@ void VR_AGRB_Frame ()
 		}
 		else
 		{
-			qc::VR_Knockdown_Stagger(g_, back, 0.5f, 0.949999988f);
+			qc::VR_Knockdown_Stagger(Ent (g_), back, 0.5f, 0.949999988f);
 			// vr_agrb_t0 = time;
 		}
 		G->vr_agrb_t0 = G->time;
@@ -533,11 +533,11 @@ void VR_AGRB_Frame ()
 				ternary = QSTR(72998, "it dropped its weapon");
 			}
 			bi::isragdoll (Ent (g_));
-			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(72996, "%s: no state (%s; knockdown %g, ragdoll %g)"), name, ternary, E(g_)->vr_knockdown, F(OFS_RETURN)).bits ()));
+			qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(72996, "%s: no state (%s; knockdown %g, ragdoll %g)"), name, ternary, E(g_)->vr_knockdown, F(OFS_RETURN)).bits ())));
 			// vr_agrb_nost = vr_agrb_nost + 1;
 			G->vr_agrb_nost = G->vr_agrb_nost + 1.0f;
 			// VR_AGRB_End(p, g);
-			qc::VR_AGRB_End(p, g_);
+			qc::VR_AGRB_End(Ent (p), Ent (g_));
 			// return;
 			return;
 		}
@@ -596,11 +596,11 @@ void VR_AGRB_Frame ()
 		rb = E(E(g_)->vr_ag_prop)->vr_ag_rb - 1.0f;
 		// VR_AGT_Print(sprintf("%s: its weapon rides part %g; its hand %g, forearm %g", name, rb, VR_AGRB_Bone(g, 2),
 		// VR_AGRB_Bone(g, 3)));
-		t0 = qc::VR_AGRB_Bone(g_, 2.0f);
-		F(OFS_RETURN) = qc::VR_AGRB_Bone(g_, 3.0f);
-		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(72999, "%s: its weapon rides part %g; its hand %g, forearm %g"), name, rb, t0, F(OFS_RETURN)).bits ()));
+		t0 = qc::VR_AGRB_Bone(Ent (g_), 2.0f);
+		F(OFS_RETURN) = qc::VR_AGRB_Bone(Ent (g_), 3.0f);
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(72999, "%s: its weapon rides part %g; its hand %g, forearm %g"), name, rb, t0, F(OFS_RETURN)).bits ())));
 		// VR_AG_WeaponLine(g.vr_ag_prop);
-		qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
+		qc::VR_AG_WeaponLine(E(g_)->vr_ag_prop);
 		// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
 		mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 		// vector out = vr_agrb_home - g.origin;
@@ -652,16 +652,16 @@ void VR_AGRB_Frame ()
 			{
 				ternary_77524 = QSTR(71486, "its weapon gone");
 			}
-			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73000, "%s: no state (%s before the press, %.2f s on)"), name, ternary_77524, t).bits ()));
+			qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73000, "%s: no state (%s before the press, %.2f s on)"), name, ternary_77524, t).bits ())));
 			// vr_agrb_nost = vr_agrb_nost + 1;
 			G->vr_agrb_nost = G->vr_agrb_nost + 1.0f;
 			// VR_AGRB_End(p, g);
-			qc::VR_AGRB_End(p, g_);
+			qc::VR_AGRB_End(Ent (p), Ent (g_));
 			// return;
 			return;
 		}
 		// float bone = VR_AGRB_Bone(g, c);
-		bone = qc::VR_AGRB_Bone(g_, c);
+		bone = qc::VR_AGRB_Bone(Ent (g_), c);
 		// float near = FALSE;
 		near_ = 0.0f;
 		// vr_agrb_track = vr_agrb_track + 1;
@@ -739,7 +739,7 @@ void VR_AGRB_Frame ()
 			}
 			bi::localcmd (bi::sprintf (QSTRS(73004, "vr_mock_hand_to main agweaponpalm %g 0 either\n"), ternary_77528));
 			// VR_AG_WeaponLine(g.vr_ag_prop);
-			qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
+			qc::VR_AG_WeaponLine(E(g_)->vr_ag_prop);
 			// near = (VR_AG_SegDist(p.handpos, p.handpos, vr_ag_wa, vr_ag_wb) <= 5);
 			near_ = qc::VR_AG_SegDist(E(p)->handpos, E(p)->handpos, G->vr_ag_wa, G->vr_ag_wb) <= 5.0f;
 			// if(vr_agrb_track < (lying ? 12 : 4) || (!near && vr_agrb_track < 150))
@@ -768,11 +768,11 @@ void VR_AGRB_Frame ()
 			// ragdollbone(g, p.handpos), cvar_hget(cvarh_vr_agrunt_grab_gap)));
 			t0 = bi::ragdollbone (Ent (g_), E(p)->handpos);
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_grab_gap);
-			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73005, "%s: no state (the hand never got there: bone %g, nearest %g,..."), name, bone, t0, F(OFS_RETURN)).bits ()));
+			qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73005, "%s: no state (the hand never got there: bone %g, nearest %g,..."), name, bone, t0, F(OFS_RETURN)).bits ())));
 			// vr_agrb_nost = vr_agrb_nost + 1;
 			G->vr_agrb_nost = G->vr_agrb_nost + 1.0f;
 			// VR_AGRB_End(p, g);
-			qc::VR_AGRB_End(p, g_);
+			qc::VR_AGRB_End(Ent (p), Ent (g_));
 			// return;
 			return;
 		}
@@ -789,7 +789,7 @@ void VR_AGRB_Frame ()
 		// vr_agrb_press2 = 0;
 		G->vr_agrb_press2 = 0.0f;
 		// vr_ag_tug_why = "";
-		G->vr_ag_tug_why = game::Str (QSTR(53425, ""));
+		G->vr_ag_tug_why = QSTRS(53425, "");
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
@@ -841,7 +841,7 @@ void VR_AGRB_Frame ()
 	if (t0 && t1)
 	{
 		// localcmd(sprintf("vr_mock_hand_to off ragdoll %g\n", VR_AGRB_Bone(g, c)));
-		bi::localcmd (bi::sprintf (QSTRS(73006, "vr_mock_hand_to off ragdoll %g\n"), qc::VR_AGRB_Bone(g_, c)));
+		bi::localcmd (bi::sprintf (QSTRS(73006, "vr_mock_hand_to off ragdoll %g\n"), qc::VR_AGRB_Bone(Ent (g_), c)));
 		// if(tp >= 0.3)
 		if (tp >= 0.300000012f)
 		{
@@ -959,12 +959,12 @@ void VR_AGRB_Frame ()
 	}
 	s2 = bi::sprintf (QSTRS(73011, "; two hands %g; your hand holds %s, its weapon %s)"), G->vr_agrb_two, ternary_77541, ternary_77542).id ();
 	// VR_AGT_Print(strcat(s1, s2));
-	qc::VR_AGT_Print(QI(bi::strcat (Str (s1), Str (s2)).bits ()));
+	qc::VR_AGT_Print(Str (QI(bi::strcat (Str (s1), Str (s2)).bits ())));
 	// if(outcome != "won")
 	if (QI(QCPP_SNE(outcome, QSTR(71804, "won"))))
 	{
 		// g.vr_ag_tug_prog, g.vr_ag_tug_down, g.vr_knockdown, g.vr_kd_stagger, vr_ag_raggrabs));
-		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73012, "    tug: progress %.2f, eased %g, knockdown %g stagger %g; r..."), E(g_)->vr_ag_tug_prog, E(g_)->vr_ag_tug_down, E(g_)->vr_knockdown, E(g_)->vr_kd_stagger, G->vr_ag_raggrabs).bits ()));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73012, "    tug: progress %.2f, eased %g, knockdown %g stagger %g; r..."), E(g_)->vr_ag_tug_prog, E(g_)->vr_ag_tug_down, E(g_)->vr_knockdown, E(g_)->vr_kd_stagger, G->vr_ag_raggrabs).bits ())));
 	}
 	// vr_agrb_n = vr_agrb_n + 1;
 	G->vr_agrb_n = G->vr_agrb_n + 1.0f;
@@ -990,7 +990,7 @@ void VR_AGRB_Frame ()
 		}
 		// VR_AGRB_End(p, g);
 	}
-	qc::VR_AGRB_End(p, g_);
+	qc::VR_AGRB_End(Ent (p), Ent (g_));
 	// };
 }
 } // namespace qc
@@ -1016,7 +1016,7 @@ void VR_AGRB_Pt ()
 void VR_AGRB_Bone ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGRB_Bone (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AGRB_Bone (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_AGRB_Next ()
 {
@@ -1026,7 +1026,7 @@ void VR_AGRB_Next ()
 void VR_AGRB_End ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGRB_End (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_AGRB_End (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_AGRB_Frame ()

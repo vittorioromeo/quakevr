@@ -278,7 +278,7 @@ float VR_FSW_StripWeapon (float ask)
 }
 
 // vr_flatswap_test.qc:93
-int VR_FSW_Brick (int p, float xHand)
+int VR_FSW_Brick (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Brick);
@@ -290,15 +290,15 @@ int VR_FSW_Brick (int p, float xHand)
 	// setorigin(b, VRGetEntHandPos(p, xHand));
 	bi::setorigin (Ent (b), (E(p)->handpos * float(xHand != G->cVR_OffHand)) + (E(p)->offhandpos * float(xHand == G->cVR_OffHand)));
 	// b.model = "progs/vr_brick1.mdl";
-	Ent (b).set (&qfields::model, game::Str (QSTR(55058, "progs/vr_brick1.mdl")));
+	Ent (b).set (&qfields::model, QSTRS(55058, "progs/vr_brick1.mdl"));
 	// self = b;
 	G->self = Ent (b);
 	// vr_debris_piece();
 	qc::vr_debris_piece();
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// VR_Carry_Start(p, xHand, b);
-	qc::VR_Carry_Start(p, xHand, b);
+	qc::VR_Carry_Start(p, xHand, Ent (b));
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return b;
@@ -306,7 +306,7 @@ int VR_FSW_Brick (int p, float xHand)
 }
 
 // vr_flatswap_test.qc:107
-void VR_FSW_Give (int p, float xHand, float xWid)
+void VR_FSW_Give (Ent p, float xHand, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Give);
@@ -315,7 +315,7 @@ void VR_FSW_Give (int p, float xHand, float xWid)
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// VRGiveEntWeapon(p, xHand, xWid, 0, xWid == WID_FIST ? 0 : WeaponIdToBaseClipSize(xWid));
 	if (xWid == 0.0f)
 	{
@@ -334,7 +334,7 @@ void VR_FSW_Give (int p, float xHand, float xWid)
 }
 
 // vr_flatswap_test.qc:117
-void VR_FSW_SetHands (int p, float m, float o)
+void VR_FSW_SetHands (Ent p, float m, float o)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_SetHands);
@@ -360,7 +360,7 @@ void VR_FSW_SetHands (int p, float m, float o)
 	}
 	qc::VR_FSW_Give(p, G->cVR_OffHand, ternary_77503);
 	// p.ammo_shells = 50;
-	Ent (p).set (&qfields::ammo_shells, 50.0f);
+	p.set (&qfields::ammo_shells, 50.0f);
 	// vr_fsw_bm = world;
 	G->vr_fsw_bm = G->world;
 	// vr_fsw_bo = world;
@@ -381,17 +381,17 @@ void VR_FSW_SetHands (int p, float m, float o)
 	if (m == 3.0f)
 	{
 		// VR_Hand_Take(p, cVR_OffHand, vr_fsw_bm);
-		qc::VR_Hand_Take(p, G->cVR_OffHand, G->vr_fsw_bm.ofs ());
+		qc::VR_Hand_Take(p, G->cVR_OffHand, G->vr_fsw_bm);
 		// vr_fsw_bm.carry_2h = TRUE;
-		Ent (G->vr_fsw_bm).set (&qfields::carry_2h, G->TRUE_);
+		G->vr_fsw_bm.set (&qfields::carry_2h, G->TRUE_);
 		// carry2h(vr_fsw_bm, p, TRUE);
-		bi::carry2h (G->vr_fsw_bm, Ent (p), G->TRUE_);
+		bi::carry2h (G->vr_fsw_bm, p, G->TRUE_);
 	}
 	// };
 }
 
 // vr_flatswap_test.qc:141
-void VR_FSW_DropAll (int p)
+void VR_FSW_DropAll (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_DropAll);
@@ -425,19 +425,19 @@ void VR_FSW_DropAll (int p)
 			if (QI(t0))
 			{
 				// VR_Hand_Release(p, cVR_MainHand, "test");
-				qc::VR_Hand_Release(p, G->TRUE_, QSTR(54850, "test"));
+				qc::VR_Hand_Release(p, G->TRUE_, QSTRS(54850, "test"));
 			}
 			// if(VR_Carry_Held(p, cVR_OffHand) == b)
 			t0 = qc::VR_Carry_Held(p, G->cVR_OffHand) == b;
 			if (QI(t0))
 			{
 				// VR_Hand_Release(p, cVR_OffHand, "test");
-				qc::VR_Hand_Release(p, G->cVR_OffHand, QSTR(54850, "test"));
+				qc::VR_Hand_Release(p, G->cVR_OffHand, QSTRS(54850, "test"));
 			}
 			// b.carry_2h = FALSE;
 			Ent (b).set (&qfields::carry_2h, 0.0f);
 			// VR_Carry_Loose(b);
-			qc::VR_Carry_Loose(b);
+			qc::VR_Carry_Loose(Ent (b));
 			// remove(b);
 			bi::remove (Ent (b));
 			// }
@@ -461,12 +461,9 @@ void VR_FSW_Press ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Press);
 	// cvar_set("vr_flat_swap_seen", "-1");
-	I(OFS_PARM0) = QSTR(52263, "vr_flat_swap_seen");
-	I(OFS_PARM1) = QSTR(54936, "-1");
-	QCPP_BUILTIN(331803, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52263, "vr_flat_swap_seen"), QSTRS(54936, "-1"));
 	// localcmd("vr_mock_key 3 down\nwait\nwait\nvr_mock_key 3 up\n");
-	I(OFS_PARM0) = QSTR(60801, "vr_mock_key 3 down\nwait\nwait\nvr_mock_key 3 up\n");
-	QCPP_BUILTIN(331805, 1, 39); // localcmd
+	bi::localcmd (QSTRS(60801, "vr_mock_key 3 down\nwait\nwait\nvr_mock_key 3 up\n"));
 	// };
 }
 
@@ -480,14 +477,12 @@ void VR_FSW_End ()
 	// vr_fsw_on = 0;
 	G->vr_fsw_on = 0.0f;
 	// cvar_set("vr_flatswap_test", "0");
-	I(OFS_PARM0) = QSTR(52284, "vr_flatswap_test");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(331811, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52284, "vr_flatswap_test"), QSTRS(53525, "0"));
 	// };
 }
 
 // vr_flatswap_test.qc:184
-void VR_FSW_Weapons (int p)
+void VR_FSW_Weapons (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Weapons);
@@ -535,7 +530,7 @@ void VR_FSW_Weapons (int p)
 		// w, WeaponNameOf(w, 0), seen));
 		I(OFS_RETURN) = qc::WeaponNameOf(w, 0.0f);
 		bi::sprintf (QSTRS(60802, "weapon %g (%s) alone in the right hand: the two-handed swap ..."), w, F(OFS_RETURN), seen);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_FSW_To(3, 60); // (0.1 + 0.1 + 0.1 s and the answer: well inside 60 frames)
 		qc::VR_FSW_To(3.0f, 60.0f);
 		// return;
@@ -553,7 +548,7 @@ void VR_FSW_Weapons (int p)
 		// VR_Test_Check(oo == w && om == WID_FIST, sprintf("weapon %g: now in the left hand (left %g, right %g)", w, oo, om));
 		t5 = QI((oo == w) && (om == 0.0f));
 		bi::sprintf (QSTRS(60803, "weapon %g: now in the left hand (left %g, right %g)"), w, oo, om);
-		qc::VR_Test_Check(QF(t5), QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(QF(t5), Str (QI(F(OFS_RETURN))));
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
 		qc::VR_FSW_Give(p, G->cVR_OffHand, 0.0f);
 		// vr_fsw_case = vr_fsw_case + 1;
@@ -649,16 +644,14 @@ void VR_FSW_PressWatched ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_PressWatched);
 	// cvar_set("vr_flat_swap_vis_faults", "-1");
-	I(OFS_PARM0) = QSTR(52265, "vr_flat_swap_vis_faults");
-	I(OFS_PARM1) = QSTR(54936, "-1");
-	QCPP_BUILTIN(331935, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52265, "vr_flat_swap_vis_faults"), QSTRS(54936, "-1"));
 	// VR_FSW_Press();
 	qc::VR_FSW_Press ();
 	// };
 }
 
 // vr_flatswap_test.qc:264
-float VR_FSW_Watched (float w, int way)
+float VR_FSW_Watched (float w, Str way)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Watched);
@@ -676,7 +669,7 @@ float VR_FSW_Watched (float w, int way)
 	// w, WeaponNameOf(w, 0), vr_fsw_stance, way, faults));
 	I(OFS_RETURN) = qc::WeaponNameOf(w, 0.0f);
 	bi::sprintf (QSTRS(60804, "weapon %g (%s), stance %g, %s: the weapon and both hands see..."), w, F(OFS_RETURN), G->vr_fsw_stance, way, faults);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// if(faults != 0)
 	if (faults != 0.0f)
 	{
@@ -688,7 +681,7 @@ float VR_FSW_Watched (float w, int way)
 }
 
 // vr_flatswap_test.qc:280
-void VR_FSW_Melee (int p, float first)
+void VR_FSW_Melee (Ent p, float first)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Melee);
@@ -770,7 +763,7 @@ void VR_FSW_Melee (int p, float first)
 	if (G->vr_fsw_s == 2.0f)
 	{
 		// if(!VR_FSW_Watched(w, "right to left"))
-		t0 = qc::VR_FSW_Watched(w, QSTR(60809, "right to left"));
+		t0 = qc::VR_FSW_Watched(w, QSTRS(60809, "right to left"));
 		if (!QI(t0))
 		{
 			// return;
@@ -787,7 +780,7 @@ void VR_FSW_Melee (int p, float first)
 		t3 = QI(QF(t3) && t6);
 		// sprintf("weapon %g, stance %g: now in the left hand", w, vr_fsw_stance));
 		bi::sprintf (QSTRS(60810, "weapon %g, stance %g: now in the left hand"), w, G->vr_fsw_stance);
-		qc::VR_Test_Check(QF(t3), QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(QF(t3), Str (QI(F(OFS_RETURN))));
 		// VR_FSW_PressWatched();
 		qc::VR_FSW_PressWatched();
 		// VR_FSW_To(3, 0);
@@ -799,7 +792,7 @@ void VR_FSW_Melee (int p, float first)
 	if (G->vr_fsw_s == 3.0f)
 	{
 		// if(!VR_FSW_Watched(w, "left to right"))
-		t3 = QI(qc::VR_FSW_Watched(w, QSTR(60811, "left to right")));
+		t3 = QI(qc::VR_FSW_Watched(w, QSTRS(60811, "left to right")));
 		if (!t3)
 		{
 			// return;
@@ -816,7 +809,7 @@ void VR_FSW_Melee (int p, float first)
 		t7 = t7 && QF(t11);
 		// sprintf("weapon %g, stance %g: back in the right hand", w, vr_fsw_stance));
 		bi::sprintf (QSTRS(60812, "weapon %g, stance %g: back in the right hand"), w, G->vr_fsw_stance);
-		qc::VR_Test_Check(t7, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t7, Str (QI(F(OFS_RETURN))));
 		// vr_fsw_stance = vr_fsw_stance ? 0 : 1; // (each weapon: the stance off, then on)
 		if (G->vr_fsw_stance != 0.0f)
 		{
@@ -842,7 +835,7 @@ void VR_FSW_Melee (int p, float first)
 }
 
 // vr_flatswap_test.qc:350
-void VR_FSW_Things (int p)
+void VR_FSW_Things (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Things);
@@ -912,7 +905,7 @@ void VR_FSW_Things (int p)
 			ternary_77506 = QSTR(60816, "nothing to change, nothing drawn");
 		}
 		bi::sprintf (QSTRS(60814, "%s: %s (seen %g)"), what, ternary_77506, seen);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_FSW_To(3, 60);
 		qc::VR_FSW_To(3.0f, 60.0f);
 		// return;
@@ -937,7 +930,7 @@ void VR_FSW_Things (int p)
 			// VR_Test_Check(tm == vr_fsw_bm && to == vr_fsw_bm, sprintf("%s: still in both hands", what));
 			t5 = QI((tm == G->vr_fsw_bm.ofs ()) && (to == G->vr_fsw_bm.ofs ()));
 			bi::sprintf (QSTRS(60817, "%s: still in both hands"), what);
-			qc::VR_Test_Check(QF(t5), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t5), Str (QI(F(OFS_RETURN))));
 			// else
 			// entity wantM = o == 2 ? vr_fsw_bo : world;
 		}
@@ -970,12 +963,12 @@ void VR_FSW_Things (int p)
 			}
 			t5 = QI(QF(t5) && t6);
 			bi::sprintf (QSTRS(60818, "%s: the shotguns changed hands (right %g, left %g)"), what, wm, wo);
-			qc::VR_Test_Check(QF(t5), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t5), Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(tm == wantM && to == wantO, sprintf("%s: the bricks changed hands (right %s, left %s)", what,
 			t5 = QI((tm == wantM) && (to == wantO));
 			// tm.classname, to.classname));
 			bi::sprintf (QSTRS(60819, "%s: the bricks changed hands (right %s, left %s)"), what, E(tm)->classname.bits (), E(to)->classname.bits ());
-			qc::VR_Test_Check(QF(t5), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t5), Str (QI(F(OFS_RETURN))));
 			// for(h = 0; h < 2; h++)
 			h = 0.0f;
 			for (;;)
@@ -1014,7 +1007,7 @@ void VR_FSW_Things (int p)
 						ternary_77520 = QSTR(60612, "left");
 					}
 					bi::sprintf (QSTRS(60820, "%s: the brick in the %s hand, %.1f units off it"), what, ternary_77520, d);
-					qc::VR_Test_Check(t6, QI(F(OFS_RETURN)));
+					qc::VR_Test_Check(t6, Str (QI(F(OFS_RETURN))));
 					// }
 				}
 				h = h + 1.0f;
@@ -1033,7 +1026,7 @@ void VR_FSW_Things (int p)
 }
 
 // vr_flatswap_test.qc:420
-void VR_FSW_Strip (int p, float ask)
+void VR_FSW_Strip (Ent p, float ask)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Strip);
@@ -1112,13 +1105,13 @@ void VR_FSW_Strip (int p, float ask)
 		// VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == VR_FSW_StripWeapon(ask), "the weapon in the left hand at the strip's end");
 		t2 = E(p)->weapon2;
 		t3 = QI((E(p)->weapon * 0.0f) + t2);
-		qc::VR_Test_Check(float(QF(t3) == qc::VR_FSW_StripWeapon(ask)), QSTR(60821, "the weapon in the left hand at the strip's end"));
+		qc::VR_Test_Check(float(QF(t3) == qc::VR_FSW_StripWeapon(ask)), QSTRS(60821, "the weapon in the left hand at the strip's end"));
 		// if(ask == 15)
 		if (ask == 15.0f)
 		{
 			// VR_Test_Check(VR_Carry_Held(p, cVR_MainHand) == vr_fsw_bo, "the brick in the right hand at the strip's end");
 			I(OFS_RETURN) = qc::VR_Carry_Held(p, G->TRUE_);
-			qc::VR_Test_Check(float(I(OFS_RETURN) == G->vr_fsw_bo.ofs ()), QSTR(60822, "the brick in the right hand at the strip's end"));
+			qc::VR_Test_Check(float(I(OFS_RETURN) == G->vr_fsw_bo.ofs ()), QSTRS(60822, "the brick in the right hand at the strip's end"));
 		}
 		// VR_FSW_To(4, 4);
 		qc::VR_FSW_To(4.0f, 4.0f);
@@ -1201,7 +1194,7 @@ int VR_FSW_ClipCaseName (float c)
 }
 
 // vr_flatswap_test.qc:496
-float VR_FSW_ReloadBusy (int p)
+float VR_FSW_ReloadBusy (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_ReloadBusy);
@@ -1216,7 +1209,7 @@ float VR_FSW_ReloadBusy (int p)
 }
 
 // vr_flatswap_test.qc:502
-float VR_FSW_ClipStep (int p, float c, float k)
+float VR_FSW_ClipStep (Ent p, float c, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_ClipStep);
@@ -1233,7 +1226,7 @@ float VR_FSW_ClipStep (int p, float c, float k)
 		}
 		if (t0 || t1)
 		{
-			Ent (p).set (&qfields::impulse, 48.0f);
+			p.set (&qfields::impulse, 48.0f);
 			return G->TRUE_;
 		}
 		return 0.0f;
@@ -1243,7 +1236,7 @@ float VR_FSW_ClipStep (int p, float c, float k)
 	{
 		if (k == 1.0f)
 		{
-			Ent (p).set (&qfields::impulse, 78.0f);
+			p.set (&qfields::impulse, 78.0f);
 			return G->TRUE_;
 		}
 		return 0.0f;
@@ -1253,7 +1246,7 @@ float VR_FSW_ClipStep (int p, float c, float k)
 	{
 		if (k == 1.0f)
 		{
-			Ent (p).set (&qfields::impulse, 47.0f);
+			p.set (&qfields::impulse, 47.0f);
 			return G->TRUE_;
 		}
 		return 0.0f;
@@ -1267,7 +1260,7 @@ float VR_FSW_ClipStep (int p, float c, float k)
 			// entity oself = self;
 			oself = G->self.ofs ();
 			// self = p;
-			G->self = Ent (p);
+			G->self = p;
 			// vr_fsw_hs = -1;
 			G->vr_fsw_hs = -1.0f;
 			// for(float i = 0; i < 6 && vr_fsw_hs < 0; i++)
@@ -1300,7 +1293,7 @@ float VR_FSW_ClipStep (int p, float c, float k)
 			{
 				ternary = 2.0f;
 			}
-			Ent (p).set (&qfields::impulse, t0 + ternary);
+			p.set (&qfields::impulse, t0 + ternary);
 			return G->TRUE_;
 		}
 		// return FALSE;
@@ -1311,12 +1304,12 @@ float VR_FSW_ClipStep (int p, float c, float k)
 	{
 		if (k == 1.0f)
 		{
-			Ent (p).set (&qfields::impulse, 55.0f);
+			p.set (&qfields::impulse, 55.0f);
 			return G->TRUE_;
 		}
 		if (k == 2.0f)
 		{
-			Ent (p).set (&qfields::impulse, 48.0f);
+			p.set (&qfields::impulse, 48.0f);
 			return G->TRUE_;
 		}
 		return 0.0f;
@@ -1326,12 +1319,12 @@ float VR_FSW_ClipStep (int p, float c, float k)
 	{
 		if (k == 1.0f)
 		{
-			Ent (p).set (&qfields::impulse, 55.0f);
+			p.set (&qfields::impulse, 55.0f);
 			return G->TRUE_;
 		}
 		if (k == 2.0f)
 		{
-			Ent (p).set (&qfields::impulse, 48.0f);
+			p.set (&qfields::impulse, 48.0f);
 			return G->TRUE_;
 		}
 		return 0.0f;
@@ -1351,7 +1344,7 @@ float VR_FSW_ClipStep (int p, float c, float k)
 	{
 		if (k == 1.0f)
 		{
-			Ent (p).set (&qfields::currentammo, 0.0f);
+			p.set (&qfields::currentammo, 0.0f);
 			return G->TRUE_;
 		}
 		return 0.0f;
@@ -1361,7 +1354,7 @@ float VR_FSW_ClipStep (int p, float c, float k)
 	{
 		if (k == 1.0f)
 		{
-			qc::WeaponInst_SetClip(QI(E(p)->weaponinst.bits ()), 0.5f);
+			qc::WeaponInst_SetClip(E(p)->weaponinst, 0.5f);
 			return G->TRUE_;
 		}
 		return 0.0f;
@@ -1369,13 +1362,13 @@ float VR_FSW_ClipStep (int p, float c, float k)
 	// if(k == 1 || k == 3) { p.impulse = 48; return TRUE; }
 	if ((k == 1.0f) || (k == 3.0f))
 	{
-		Ent (p).set (&qfields::impulse, 48.0f);
+		p.set (&qfields::impulse, 48.0f);
 		return G->TRUE_;
 	}
 	// if(k == 2) { p.impulse = 55; return TRUE; }
 	if (k == 2.0f)
 	{
-		Ent (p).set (&qfields::impulse, 55.0f);
+		p.set (&qfields::impulse, 55.0f);
 		return G->TRUE_;
 	}
 	// return FALSE;
@@ -1383,7 +1376,7 @@ float VR_FSW_ClipStep (int p, float c, float k)
 }
 
 // vr_flatswap_test.qc:533
-void VR_FSW_Clip (int p)
+void VR_FSW_Clip (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Clip);
@@ -1405,7 +1398,7 @@ void VR_FSW_Clip (int p)
 		// entity oself = self;
 		oself = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		G->self = p;
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 0);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, 0.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
@@ -1417,7 +1410,7 @@ void VR_FSW_Clip (int p)
 		// self = oself;
 		G->self = Ent (oself);
 		// p.ammo_shells = 20;
-		Ent (p).set (&qfields::ammo_shells, 20.0f);
+		p.set (&qfields::ammo_shells, 20.0f);
 		// VR_FSW_To(1, 20);
 		qc::VR_FSW_To(1.0f, 20.0f);
 		// return;
@@ -1479,7 +1472,7 @@ void VR_FSW_Clip (int p)
 		// entity os = self;
 		os = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		G->self = p;
 		// float fired = 0;
 		fired = 0.0f;
 		// for(float j = 0; j < 2; j++)
@@ -1529,7 +1522,7 @@ void VR_FSW_Clip (int p)
 					ternary_77514 = QSTR(60612, "left");
 				}
 				bi::sprintf (QSTRS(60834, "case %g (%s), %s hand: weapon %g's ammo kind %g (mirrored %g..."), c, t9, ternary_77514, w, want, mirror);
-				qc::VR_Test_Check(t8, QI(F(OFS_RETURN)));
+				qc::VR_Test_Check(t8, Str (QI(F(OFS_RETURN))));
 			}
 			// if(w != WID_SHOTGUN)
 			if (w != 4.0f)
@@ -1545,9 +1538,9 @@ void VR_FSW_Clip (int p)
 				// float short0 = vr_clip_short;
 				short0 = G->vr_clip_short;
 				// p.attack_finished = 0;
-				Ent (p).set (&qfields::attack_finished, 0.0f);
+				p.set (&qfields::attack_finished, 0.0f);
 				// p.offhand_attack_finished = 0;
-				Ent (p).set (&qfields::offhand_attack_finished, 0.0f);
+				p.set (&qfields::offhand_attack_finished, 0.0f);
 				// if(h == cVR_MainHand) { W_Attack(); } else { W_OffHandAttack(); }
 				if (h == G->TRUE_)
 				{
@@ -1583,7 +1576,7 @@ void VR_FSW_Clip (int p)
 					ternary_77520 = QSTR(60612, "left");
 				}
 				bi::sprintf (QSTRS(60835, "case %g (%s): the %s hand's shotgun fired with clip %g: now ..."), c, t9, ternary_77520, c0, c1, G->vr_clip_short - short0);
-				qc::VR_Test_Check(t8, QI(F(OFS_RETURN)));
+				qc::VR_Test_Check(t8, Str (QI(F(OFS_RETURN))));
 				// }
 			}
 			j = j + 1.0f;
@@ -1598,7 +1591,7 @@ void VR_FSW_Clip (int p)
 		t15 = t9 + (E(p)->weapon2 * 0.0f);
 		t13 = E(p)->weapon2;
 		bi::sprintf (QSTRS(60836, "case %g (%s): a hand holds the shotgun (right %g, left %g)"), c, t14, t15, (E(p)->weapon * 0.0f) + t13);
-		qc::VR_Test_Check(t8, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t8, Str (QI(F(OFS_RETURN))));
 		// VR_FSW_Give(p, cVR_MainHand, WID_FIST);
 		qc::VR_FSW_Give(p, G->TRUE_, 0.0f);
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
@@ -1614,7 +1607,7 @@ void VR_FSW_Clip (int p)
 }
 
 // vr_flatswap_test.qc:634
-float VR_FNK_Hol (int p, float i)
+float VR_FNK_Hol (Ent p, float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FNK_Hol);
@@ -1623,7 +1616,7 @@ float VR_FNK_Hol (int p, float i)
 	// entity os = self;
 	os = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// float w = getHolsterWeapon(VR_FlatHolster_Hotspot(i));
 	w = qc::getHolsterWeapon(qc::VR_FlatHolster_Hotspot(i));
 	// self = os;
@@ -1633,7 +1626,7 @@ float VR_FNK_Hol (int p, float i)
 }
 
 // vr_flatswap_test.qc:643
-void VR_FNK_SetOne (int p, float i, float wid)
+void VR_FNK_SetOne (Ent p, float i, float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FNK_SetOne);
@@ -1641,7 +1634,7 @@ void VR_FNK_SetOne (int p, float i, float wid)
 	// entity os = self;
 	os = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// entity inst = world;
 	inst = G->world.ofs ();
 	// if(wid != WID_FIST)
@@ -1653,14 +1646,14 @@ void VR_FNK_SetOne (int p, float i, float wid)
 		inst = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid));
 	}
 	// VR_FlatHolster_Set(VR_FlatHolster_Hotspot(i), wid, 0, inst);
-	qc::VR_FlatHolster_Set(qc::VR_FlatHolster_Hotspot(i), wid, 0.0f, inst);
+	qc::VR_FlatHolster_Set(qc::VR_FlatHolster_Hotspot(i), wid, 0.0f, Ent (inst));
 	// self = os;
 	G->self = Ent (os);
 	// };
 }
 
 // vr_flatswap_test.qc:657
-void VR_FNK_SetHolsters (int p, float a, float b, float c, float d, float e, float f)
+void VR_FNK_SetHolsters (Ent p, float a, float b, float c, float d, float e, float f)
 {
 	const FnFrame frame (fnum::VR_FNK_SetHolsters);
 	// VR_FNK_SetOne(p, 0, a);
@@ -1717,7 +1710,7 @@ void VR_FNK_Expect ()
 }
 
 // vr_flatswap_test.qc:681
-void VR_FNK_Press (int key)
+void VR_FNK_Press (Str key)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FNK_Press);
@@ -1729,7 +1722,7 @@ void VR_FNK_Press (int key)
 }
 
 // vr_flatswap_test.qc:687
-float VR_FNK_Matches (int p)
+float VR_FNK_Matches (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FNK_Matches);
@@ -1786,7 +1779,7 @@ float VR_FNK_Matches (int p)
 }
 
 // vr_flatswap_test.qc:695
-void VR_FNK_Step (int p, float k)
+void VR_FNK_Step (Ent p, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FNK_Step);
@@ -1814,70 +1807,70 @@ void VR_FNK_Step (int p, float k)
 		I(54559) = QSTR(60838, "1: the left hand draws the first holster's shotgun");
 		QCALL(qc::VR_FNK_Expect, S_, F_, F_, N_, F_, X_, F_, F_);
 		// VR_FNK_Press("1");
-		qc::VR_FNK_Press(QSTR(54853, "1"));
+		qc::VR_FNK_Press(QSTRS(54853, "1"));
 	}
 	// if(k == 1) { VR_FNK_Expect(N, F, S, F, F, X, F, F, "1: the nailgun, the shotgun back in its own holster"); VR_FNK_Press("1"); }
 	if (k == 1.0f)
 	{
 		I(54559) = QSTR(60839, "1: the nailgun, the shotgun back in its own holster");
 		QCALL(qc::VR_FNK_Expect, N_, F_, S_, F_, F_, X_, F_, F_);
-		qc::VR_FNK_Press(QSTR(54853, "1"));
+		qc::VR_FNK_Press(QSTRS(54853, "1"));
 	}
 	// if(k == 2) { VR_FNK_Expect(X, F, S, N, F, F, F, F, "1: the super shotgun (holster 3, the empty 2 passed)"); VR_FNK_Press("1"); }
 	if (k == 2.0f)
 	{
 		I(54559) = QSTR(60840, "1: the super shotgun (holster 3, the empty 2 passed)");
 		QCALL(qc::VR_FNK_Expect, X_, F_, S_, N_, F_, F_, F_, F_);
-		qc::VR_FNK_Press(QSTR(54853, "1"));
+		qc::VR_FNK_Press(QSTRS(54853, "1"));
 	}
 	// if(k == 3) { VR_FNK_Expect(F, F, S, N, F, X, F, F, "1 after the last: the left hand empty, every weapon in its holster"); VR_FNK_Press("1"); }
 	if (k == 3.0f)
 	{
 		I(54559) = QSTR(60841, "1 after the last: the left hand empty, every weapon in its h...");
 		QCALL(qc::VR_FNK_Expect, F_, F_, S_, N_, F_, X_, F_, F_);
-		qc::VR_FNK_Press(QSTR(54853, "1"));
+		qc::VR_FNK_Press(QSTRS(54853, "1"));
 	}
 	// if(k == 4) { VR_FNK_Expect(F, S, F, N, F, X, F, F, "2: the right hand draws the shotgun"); VR_FNK_Press("2"); }
 	if (k == 4.0f)
 	{
 		I(54559) = QSTR(60842, "2: the right hand draws the shotgun");
 		QCALL(qc::VR_FNK_Expect, F_, S_, F_, N_, F_, X_, F_, F_);
-		qc::VR_FNK_Press(QSTR(54925, "2"));
+		qc::VR_FNK_Press(QSTRS(54925, "2"));
 	}
 	// if(k == 5) { VR_FNK_Expect(N, S, F, F, F, X, F, F, "1: the nailgun (the right hand's shotgun skipped)"); VR_FNK_Press("1"); }
 	if (k == 5.0f)
 	{
 		I(54559) = QSTR(60843, "1: the nailgun (the right hand's shotgun skipped)");
 		QCALL(qc::VR_FNK_Expect, N_, S_, F_, F_, F_, X_, F_, F_);
-		qc::VR_FNK_Press(QSTR(54853, "1"));
+		qc::VR_FNK_Press(QSTRS(54853, "1"));
 	}
 	// if(k == 6) { VR_FNK_Expect(N, X, S, F, F, F, F, F, "2: the super shotgun, the shotgun back"); VR_FNK_Press("2"); }
 	if (k == 6.0f)
 	{
 		I(54559) = QSTR(60844, "2: the super shotgun, the shotgun back");
 		QCALL(qc::VR_FNK_Expect, N_, X_, S_, F_, F_, F_, F_, F_);
-		qc::VR_FNK_Press(QSTR(54925, "2"));
+		qc::VR_FNK_Press(QSTRS(54925, "2"));
 	}
 	// if(k == 7) { VR_FNK_Expect(N, F, S, F, F, X, F, F, "2 after the last: the right hand empty"); VR_FNK_Press("2"); }
 	if (k == 7.0f)
 	{
 		I(54559) = QSTR(60845, "2 after the last: the right hand empty");
 		QCALL(qc::VR_FNK_Expect, N_, F_, S_, F_, F_, X_, F_, F_);
-		qc::VR_FNK_Press(QSTR(54925, "2"));
+		qc::VR_FNK_Press(QSTRS(54925, "2"));
 	}
 	// if(k == 8) { VR_FNK_Expect(N, F, S, F, F, X, F, F, "5 with the right hand empty: nothing moves"); VR_FNK_Press("5"); }
 	if (k == 8.0f)
 	{
 		I(54559) = QSTR(60846, "5 with the right hand empty: nothing moves");
 		QCALL(qc::VR_FNK_Expect, N_, F_, S_, F_, F_, X_, F_, F_);
-		qc::VR_FNK_Press(QSTR(60847, "5"));
+		qc::VR_FNK_Press(QSTRS(60847, "5"));
 	}
 	// if(k == 9) { VR_FNK_Expect(F, F, S, N, F, X, F, F, "4: the nailgun into the holster it came from"); VR_FNK_Press("4"); }
 	if (k == 9.0f)
 	{
 		I(54559) = QSTR(60848, "4: the nailgun into the holster it came from");
 		QCALL(qc::VR_FNK_Expect, F_, F_, S_, N_, F_, X_, F_, F_);
-		qc::VR_FNK_Press(QSTR(54990, "4"));
+		qc::VR_FNK_Press(QSTRS(54990, "4"));
 	}
 	// if(k == 10)
 	if (k == 10.0f)
@@ -1888,7 +1881,7 @@ void VR_FNK_Step (int p, float k)
 		I(54559) = QSTR(60849, "4: a thunderbolt from elsewhere into the left hip (the left ...");
 		QCALL(qc::VR_FNK_Expect, F_, F_, S_, N_, T_, X_, F_, F_);
 		// VR_FNK_Press("4");
-		qc::VR_FNK_Press(QSTR(54990, "4"));
+		qc::VR_FNK_Press(QSTRS(54990, "4"));
 	}
 	// if(k == 11)
 	if (k == 11.0f)
@@ -1901,7 +1894,7 @@ void VR_FNK_Step (int p, float k)
 		I(54559) = QSTR(60850, "4 with every holster full: nothing moves");
 		QCALL(qc::VR_FNK_Expect, 2.0f, F_, S_, N_, T_, X_, 8.0f, 10.0f);
 		// VR_FNK_Press("4");
-		qc::VR_FNK_Press(QSTR(54990, "4"));
+		qc::VR_FNK_Press(QSTRS(54990, "4"));
 	}
 	// if(k == 12)
 	if (k == 12.0f)
@@ -1910,7 +1903,7 @@ void VR_FNK_Step (int p, float k)
 		I(54559) = QSTR(60851, "1 with every holster full: the axe and the shotgun trade");
 		QCALL(qc::VR_FNK_Expect, S_, F_, 2.0f, N_, T_, X_, 8.0f, 10.0f);
 		// VR_FNK_Press("1");
-		qc::VR_FNK_Press(QSTR(54853, "1"));
+		qc::VR_FNK_Press(QSTRS(54853, "1"));
 	}
 	// if(k == 13)
 	if (k == 13.0f)
@@ -1919,7 +1912,7 @@ void VR_FNK_Step (int p, float k)
 		I(54559) = QSTR(60852, "6: the left hand's shotgun dropped");
 		QCALL(qc::VR_FNK_Expect, F_, F_, 2.0f, N_, T_, X_, 8.0f, 10.0f);
 		// VR_FNK_Press("6");
-		qc::VR_FNK_Press(QSTR(56385, "6"));
+		qc::VR_FNK_Press(QSTRS(56385, "6"));
 	}
 	// if(k == 14)
 	if (k == 14.0f)
@@ -1930,7 +1923,7 @@ void VR_FNK_Step (int p, float k)
 		I(54559) = QSTR(60853, "7: the right hand's shotgun dropped");
 		QCALL(qc::VR_FNK_Expect, F_, F_, 2.0f, N_, T_, X_, 8.0f, 10.0f);
 		// VR_FNK_Press("7");
-		qc::VR_FNK_Press(QSTR(58852, "7"));
+		qc::VR_FNK_Press(QSTRS(58852, "7"));
 	}
 	// if(k == 15)
 	if (k == 15.0f)
@@ -1943,13 +1936,13 @@ void VR_FNK_Step (int p, float k)
 		I(54559) = QSTR(60854, "1 with a brick in the left hand: nothing moves, the brick ke...");
 		QCALL(qc::VR_FNK_Expect, F_, F_, S_, F_, F_, F_, F_, F_);
 		// VR_FNK_Press("1");
-		qc::VR_FNK_Press(QSTR(54853, "1"));
+		qc::VR_FNK_Press(QSTRS(54853, "1"));
 	}
 	// };
 }
 
 // vr_flatswap_test.qc:757
-void VR_FSW_NumKeys (int p)
+void VR_FSW_NumKeys (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_NumKeys);
@@ -1997,13 +1990,13 @@ void VR_FSW_NumKeys (int p)
 		t3 = E(p)->weapon2;
 		t5 = E(p)->weapon;
 		bi::sprintf (QSTRS(60856, "step %g, %s (left %g, right %g; holsters %s)"), G->vr_fsw_case, G->vr_fnk_what, (E(p)->weapon * 0.0f) + t3, t5 + (E(p)->weapon2 * 0.0f), hols);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(vr_fsw_case == 15)
 		if (G->vr_fsw_case == 15.0f)
 		{
 			// VR_Test_Check(VR_Carry_Held(p, cVR_OffHand) == vr_fsw_bo, "step 15: the brick still in the left hand");
 			I(OFS_RETURN) = qc::VR_Carry_Held(p, G->cVR_OffHand);
-			qc::VR_Test_Check(float(I(OFS_RETURN) == G->vr_fsw_bo.ofs ()), QSTR(60857, "step 15: the brick still in the left hand"));
+			qc::VR_Test_Check(float(I(OFS_RETURN) == G->vr_fsw_bo.ofs ()), QSTRS(60857, "step 15: the brick still in the left hand"));
 			// VR_FSW_DropAll(p);
 			qc::VR_FSW_DropAll(p);
 		}
@@ -2038,12 +2031,12 @@ void VR_FSW_NumKeys (int p)
 			return;
 		}
 		// VR_Test_Check(TRUE, "2H: the rocket launcher in the right hand, the empty left on its grip");
-		qc::VR_Test_Check(G->TRUE_, QSTR(60858, "2H: the rocket launcher in the right hand, the empty left on..."));
+		qc::VR_Test_Check(G->TRUE_, QSTRS(60858, "2H: the rocket launcher in the right hand, the empty left on..."));
 		// "2H, 1: the left hand draws the shotgun, the rocket launcher kept in the right");
 		I(54559) = QSTR(60859, "2H, 1: the left hand draws the shotgun, the rocket launcher ...");
 		QCALL(qc::VR_FNK_Expect, 4.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		// VR_FNK_Press("1");
-		qc::VR_FNK_Press(QSTR(54853, "1"));
+		qc::VR_FNK_Press(QSTRS(54853, "1"));
 		// VR_FSW_To(12, 0);
 		qc::VR_FSW_To(12.0f, 0.0f);
 		// return;
@@ -2067,7 +2060,7 @@ void VR_FSW_NumKeys (int p)
 		t16 = t13 + (E(p)->weapon2 * 0.0f);
 		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 0.0f);
 		bi::sprintf (QSTRS(60860, "%s (left %g, right %g, holster 0 %g)"), G->vr_fnk_what, t12, t16, F(OFS_RETURN));
-		qc::VR_Test_Check(t8, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t8, Str (QI(F(OFS_RETURN))));
 		// VR_FSW_To(vr_fsw_s + 1, 0);
 		qc::VR_FSW_To(G->vr_fsw_s + 1.0f, 0.0f);
 		// return;
@@ -2083,12 +2076,12 @@ void VR_FSW_NumKeys (int p)
 			return;
 		}
 		// VR_Test_Check(TRUE, "2H: the left hand off the grip with its shotgun");
-		qc::VR_Test_Check(G->TRUE_, QSTR(60861, "2H: the left hand off the grip with its shotgun"));
+		qc::VR_Test_Check(G->TRUE_, QSTRS(60861, "2H: the left hand off the grip with its shotgun"));
 		// "2H, 1 again: the shotgun back in its holster, the left hand empty");
 		I(54559) = QSTR(60862, "2H, 1 again: the shotgun back in its holster, the left hand ...");
 		QCALL(qc::VR_FNK_Expect, 0.0f, 10.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		// VR_FNK_Press("1");
-		qc::VR_FNK_Press(QSTR(54853, "1"));
+		qc::VR_FNK_Press(QSTRS(54853, "1"));
 		// VR_FSW_To(14, 0);
 		qc::VR_FSW_To(14.0f, 0.0f);
 		// return;
@@ -2104,7 +2097,7 @@ void VR_FSW_NumKeys (int p)
 			return;
 		}
 		// VR_Test_Check(TRUE, "2H: the empty left hand back on the rocket launcher's grip");
-		qc::VR_Test_Check(G->TRUE_, QSTR(60863, "2H: the empty left hand back on the rocket launcher's grip"));
+		qc::VR_Test_Check(G->TRUE_, QSTRS(60863, "2H: the empty left hand back on the rocket launcher's grip"));
 		// VR_FSW_Give(p, cVR_MainHand, WID_FIST);
 		qc::VR_FSW_Give(p, G->TRUE_, 0.0f);
 		// VR_FNK_SetHolsters(p, WID_FIST, WID_FIST, WID_FIST, WID_FIST, WID_FIST, WID_FIST);
@@ -2144,7 +2137,7 @@ void VR_FlatSwapTest_Frame ()
 	if (G->vr_fsw_on != ask)
 	{
 		// VR_Test_Begin("flatswap_test");
-		qc::VR_Test_Begin(QSTR(60864, "flatswap_test"));
+		qc::VR_Test_Begin(QSTRS(60864, "flatswap_test"));
 		// vr_fsw_on = ask;
 		G->vr_fsw_on = ask;
 		// vr_fsw_case = 0;
@@ -2154,7 +2147,7 @@ void VR_FlatSwapTest_Frame ()
 		// VR_FSW_To(0, 0);
 		qc::VR_FSW_To(0.0f, 0.0f);
 		// if(!VR_FlatPlay(p))
-		t0 = qc::VR_FlatPlay(p);
+		t0 = qc::VR_FlatPlay(Ent (p));
 		if (!QI(t0))
 		{
 			// bprint("flatswap_test: flat play off: run with -flatscreenmode\n");
@@ -2174,7 +2167,7 @@ void VR_FlatSwapTest_Frame ()
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: test %g, case %g, state %g", ask, vr_fsw_case, vr_fsw_s));
 		bi::sprintf (QSTRS(60644, "timed out: test %g, case %g, state %g"), ask, G->vr_fsw_case, G->vr_fsw_s);
-		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_FSW_End();
 		qc::VR_FSW_End();
 		// return;
@@ -2183,42 +2176,42 @@ void VR_FlatSwapTest_Frame ()
 	// if(ask == 1) { VR_FSW_Weapons(p); }
 	if (ask == 1.0f)
 	{
-		qc::VR_FSW_Weapons(p);
+		qc::VR_FSW_Weapons(Ent (p));
 	}
 	// if(ask == 2) { VR_FSW_Things(p); }
 	if (ask == 2.0f)
 	{
-		qc::VR_FSW_Things(p);
+		qc::VR_FSW_Things(Ent (p));
 	}
 	// if(ask == 3) { VR_FSW_Melee(p, 0); }
 	if (ask == 3.0f)
 	{
-		qc::VR_FSW_Melee(p, 0.0f);
+		qc::VR_FSW_Melee(Ent (p), 0.0f);
 	}
 	// if(ask == 4) { VR_FSW_Melee(p, 6); } // (AD's only)
 	if (ask == 4.0f)
 	{
-		qc::VR_FSW_Melee(p, 6.0f);
+		qc::VR_FSW_Melee(Ent (p), 6.0f);
 	}
 	// if(ask >= 406 && ask <= 411) { VR_FSW_Melee(p, ask - 400); } // (AD's from case 6..11 on: 411 the mace alone)
 	if ((ask >= 406.0f) && (ask <= 411.0f))
 	{
-		qc::VR_FSW_Melee(p, ask - 400.0f);
+		qc::VR_FSW_Melee(Ent (p), ask - 400.0f);
 	}
 	// if(ask == 5) { VR_FSW_Clip(p); }
 	if (ask == 5.0f)
 	{
-		qc::VR_FSW_Clip(p);
+		qc::VR_FSW_Clip(Ent (p));
 	}
 	// if(ask == 6) { VR_FSW_NumKeys(p); } // (the holsters' number keys)
 	if (ask == 6.0f)
 	{
-		qc::VR_FSW_NumKeys(p);
+		qc::VR_FSW_NumKeys(Ent (p));
 	}
 	// if(ask >= 11 && ask <= 17) { VR_FSW_Strip(p, ask); }
 	if ((ask >= 11.0f) && (ask <= 17.0f))
 	{
-		qc::VR_FSW_Strip(p, ask);
+		qc::VR_FSW_Strip(Ent (p), ask);
 	}
 	// };
 }
@@ -2256,24 +2249,24 @@ void VR_FSW_StripWeapon ()
 void VR_FSW_Brick ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FSW_Brick (I(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_FSW_Brick (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_FSW_Give ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FSW_Give (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_FSW_Give (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_FSW_SetHands ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FSW_SetHands (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_FSW_SetHands (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_FSW_DropAll ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FSW_DropAll (I(OFS_PARM0));
+	qc::VR_FSW_DropAll (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_FSW_Press ()
@@ -2291,7 +2284,7 @@ void VR_FSW_End ()
 void VR_FSW_Weapons ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FSW_Weapons (I(OFS_PARM0));
+	qc::VR_FSW_Weapons (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_FSW_MeleeWeapon ()
@@ -2313,24 +2306,24 @@ void VR_FSW_PressWatched ()
 void VR_FSW_Watched ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FSW_Watched (F(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_FSW_Watched (F(OFS_PARM0), Str (I(OFS_PARM1)));
 }
 void VR_FSW_Melee ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FSW_Melee (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_FSW_Melee (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_FSW_Things ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FSW_Things (I(OFS_PARM0));
+	qc::VR_FSW_Things (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_FSW_Strip ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FSW_Strip (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_FSW_Strip (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_FSW_ClipCaseName ()
@@ -2341,57 +2334,57 @@ void VR_FSW_ClipCaseName ()
 void VR_FSW_ReloadBusy ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FSW_ReloadBusy (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_FSW_ReloadBusy (Ent (I(OFS_PARM0)));
 }
 void VR_FSW_ClipStep ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FSW_ClipStep (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_FSW_ClipStep (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_FSW_Clip ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FSW_Clip (I(OFS_PARM0));
+	qc::VR_FSW_Clip (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_FNK_Hol ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FNK_Hol (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_FNK_Hol (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_FNK_SetOne ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FNK_SetOne (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_FNK_SetOne (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_FNK_SetHolsters ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FNK_SetHolsters (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
+	qc::VR_FNK_SetHolsters (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
 	QCPP_DONEG();
 }
 void VR_FNK_Press ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FNK_Press (I(OFS_PARM0));
+	qc::VR_FNK_Press (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_FNK_Matches ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FNK_Matches (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_FNK_Matches (Ent (I(OFS_PARM0)));
 }
 void VR_FNK_Step ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FNK_Step (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_FNK_Step (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_FSW_NumKeys ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FSW_NumKeys (I(OFS_PARM0));
+	qc::VR_FSW_NumKeys (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_FlatSwapTest_Frame ()

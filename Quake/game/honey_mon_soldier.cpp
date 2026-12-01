@@ -57,7 +57,7 @@ void army_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_soldier";
-		Ent (n).set (&qfields::classname, game::Str (QSTR(62849, "monster_soldier")));
+		Ent (n).set (&qfields::classname, QSTRS(62849, "monster_soldier"));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;

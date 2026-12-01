@@ -57,7 +57,7 @@ void shambler_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_shambler";
-		Ent (n).set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
+		Ent (n).set (&qfields::classname, QSTRS(53630, "monster_shambler"));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;

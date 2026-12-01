@@ -69,7 +69,7 @@ void monster_use ()
 		return;
 	}
 	// if(VR_ItemUtil_EntHasItem(activator, IID_INVISIBILITY))
-	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator.ofs (), G->AID_PLASMA_) != 0.0f);
+	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator, G->AID_PLASMA_) != 0.0f);
 	if (t0)
 	{
 		// return;
@@ -285,19 +285,19 @@ void walkmonster_start ()
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_MonsterPrepare(walkmonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare(G->walkmonster_start_go.num ()) != 0.0f;
+	t0 = qc::MG_MonsterPrepare(G->walkmonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(walkmonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare(G->walkmonster_start_go.num ()) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare(G->walkmonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// VR_BeastArmour_Spawn(self); // VR: a beast's armour roll (rottweilers, ogres, fiends)
-	qc::VR_BeastArmour_Spawn(G->self.ofs ());
+	qc::VR_BeastArmour_Spawn(G->self);
 	// self.nextthink = self.nextthink + random()*0.5;
 	t0 = self->nextthink;
 	t1 = qbi::random() * 0.5f;
@@ -456,19 +456,19 @@ void flymonster_start ()
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_MonsterPrepare(flymonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare(G->flymonster_start_go.num ()) != 0.0f;
+	t0 = qc::MG_MonsterPrepare(G->flymonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(flymonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare(G->flymonster_start_go.num ()) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare(G->flymonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// VR_BeastArmour_Spawn(self); // VR: a beast's armour roll (scrags)
-	qc::VR_BeastArmour_Spawn(G->self.ofs ());
+	qc::VR_BeastArmour_Spawn(G->self);
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
 	// self.nextthink = self.nextthink + random()*0.5;
@@ -616,13 +616,13 @@ void swimmonster_start ()
 	float t0;
 	int t1;
 	// if(MG_MonsterPrepare(swimmonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare(G->swimmonster_start_go.num ()) != 0.0f;
+	t0 = qc::MG_MonsterPrepare(G->swimmonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(swimmonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare(G->swimmonster_start_go.num ()) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare(G->swimmonster_start_go) != 0.0f;
 	if (QI(t0))
 	{
 		return;

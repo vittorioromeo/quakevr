@@ -51,9 +51,9 @@ void SPAWNFLAG_TRIGGER_SPAWN_use ()
 	// self.sounds = 0;
 	game::self ().set (&qfields::sounds, 0.0f);
 	// self.targetname = "";
-	game::self ().set (&qfields::targetname, game::Str (QSTR(53425, "")));
+	game::self ().set (&qfields::targetname, QSTRS(53425, ""));
 	// SUB_DoLater(self.think1, 0.1);
-	qc::SUB_DoLater(QI(E(G->self)->think1.bits ()), 0.100000001f);
+	qc::SUB_DoLater(game::Fn (QI(E(G->self)->think1.bits ())), 0.100000001f);
 	// }
 }
 
@@ -229,7 +229,7 @@ void trigger_babyboost_touch ()
 		return;
 	}
 	// other.distance = self.speed;
-	Ent (G->other).set (&qfields::distance, self->speed);
+	G->other.set (&qfields::distance, self->speed);
 	// }
 }
 

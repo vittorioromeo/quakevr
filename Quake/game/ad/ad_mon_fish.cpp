@@ -277,16 +277,16 @@ void ad_fish_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// sound (self, ad_CHAN_VOICE, "fish/bite.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61966, "fish/bite.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(61966, "fish/bite.wav"), 1.0f, G->TRUE_);
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
-		qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
+		qc::ad_PoisonDeBuff(Ent (QI(E(G->self)->enemy.bits ())));
 	}
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 	// };
 }
 
@@ -441,7 +441,7 @@ void ad_f_painS1 ()
 }
 
 // ad/ad_mon_fish.qc:166
-void ad_fish_pain (int, int, float)
+void ad_fish_pain (Ent, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fish_pain);
@@ -553,7 +553,7 @@ void ad_fish_die ()
 		// self.ad_walkframe = 0;
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 		// sound (self, ad_CHAN_VOICE, "fish/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61967, "fish/death.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(61967, "fish/death.wav"), 1.0f, G->TRUE_);
 		// if (self.spawnflags & ad_MON_FISH_SMALL) ad_f_deathS1();
 		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
@@ -585,11 +585,11 @@ void ad_monster_fish ()
 		return;
 	}
 	// self.mdl = "progs/mon_fish.mdl"; // Using new model
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68708, "progs/mon_fish.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68708, "progs/mon_fish.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_idle_sound = "fish/idle.wav";
-	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(61965, "fish/idle.wav")));
+	game::self ().set (&qfields::ad_idle_sound, QSTRS(61965, "fish/idle.wav"));
 	// self.ad_sight_sound = self.ad_idle_sound;
 	game::self ().set (&qfields::ad_sight_sound, E(G->self)->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound);
@@ -630,7 +630,7 @@ void ad_monster_fish ()
 		game::self ().set (&qfields::ad_randomskin, 4.0f);
 	}
 	// self.ad_deathstring = " was fed to the Rotfish\n";
-	game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(56599, " was fed to the Rotfish\n")));
+	game::self ().set (&qfields::ad_deathstring, QSTRS(56599, " was fed to the Rotfish\n"));
 	// if (self.spawnflags & ad_MON_LIQUIDBLOCK) self.ad_liquidblock = ad_TRUE;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -814,7 +814,7 @@ void ad_f_painS1 ()
 void ad_fish_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_fish_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_fish_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_f_deathend ()

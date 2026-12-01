@@ -144,13 +144,13 @@ void VR_BG_Hold ()
 		if (((t0 + (E(v)->weapon2 * 0.0f)) == 0.0f) != 0.0f)
 		{
 			// VR_DMT_ArmWith(v, WID_SHOTGUN); // (held by his grip; its model his client draws: W_SetCurrentAmmoFor)
-			qc::VR_DMT_ArmWith(v, 4.0f);
+			qc::VR_DMT_ArmWith(Ent (v), 4.0f);
 		}
 		// return;
 		return;
 	}
 	// VR_DMT_Arm(v);
-	qc::VR_DMT_Arm(v);
+	qc::VR_DMT_Arm(Ent (v));
 	// v.attack_finished = time + 1;
 	Ent (v).set (&qfields::attack_finished, G->time + 1.0f);
 	// v.button0 = 0;
@@ -181,7 +181,7 @@ void VR_BG_Grab (float ask)
 	// at_z = cvar_hget(cvarh_vr_dm_test_z);
 	at.z = qbi::cvar_hget(G->cvarh_vr_dm_test_z);
 	// VRGiveEntWeapon(him, cVR_MainHand, WID_FIST, 0, 0); // (his hand empty: what a grab takes goes there)
-	qc::VRGiveEntWeapon(him, G->TRUE_, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(Ent (him), G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// him.vr_pdg_of = world;
 	Ent (him).set (&qfields::vr_pdg_of, G->world);
 	// float gun = VRGetEntWeapon(v, cVR_MainHand);
@@ -201,7 +201,7 @@ void VR_BG_Grab (float ask)
 	// float lc = lagcompbegin(him);
 	lc = bi::lagcompbegin (Ent (him));
 	// float gap = VR_PDG_Gap(v, cVR_MainHand, at);
-	gap = qc::VR_PDG_Gap(v, G->TRUE_, at);
+	gap = qc::VR_PDG_Gap(Ent (v), G->TRUE_, at);
 	// if(lc)
 	if (lc != 0.0f)
 	{
@@ -217,7 +217,7 @@ void VR_BG_Grab (float ask)
 	// float takes = vr_pdg_takes;
 	takes = G->vr_pdg_takes;
 	// float held = VR_PDG_Try(him, cVR_MainHand) && him.vr_pdg_of == v;
-	t2 = qc::VR_PDG_Try(him, G->TRUE_);
+	t2 = qc::VR_PDG_Try(Ent (him), G->TRUE_);
 	t3 = t2 != 0.0f;
 	if (QI(t3))
 	{
@@ -238,7 +238,7 @@ void VR_BG_Grab (float ask)
 		v0 = away * t2;
 		Ent (him).set (&qfields::handvel, v0);
 		// VR_PDG_Hold(him);
-		qc::VR_PDG_Hold(him);
+		qc::VR_PDG_Hold(Ent (him));
 	}
 	// him.vr_pdg_of = world;
 	Ent (him).set (&qfields::vr_pdg_of, G->world);
@@ -263,7 +263,7 @@ void VR_BG_Grab (float ask)
 	{
 		// VR_Test_Check(held, sprintf("a grab at the drawn weapon takes hold: %s", where));
 		bi::sprintf (QSTRS(72152, "a grab at the drawn weapon takes hold: %s"), where);
-		qc::VR_Test_Check(held, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(held, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(vr_pdg_takes == takes + 1 && VRGetEntWeapon(him, cVR_MainHand) == gun &&
 		t2 = G->vr_pdg_takes == (takes + 1.0f);
 		if (QI(t2))
@@ -284,7 +284,7 @@ void VR_BG_Grab (float ask)
 		t9 = E(him)->weapon;
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(t9 + (E(him)->weapon2 * 0.0f));
 		bi::sprintf (QSTRS(72153, "pulled away: the %s in the human's hand (%s)"), t7, F(OFS_RETURN));
-		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 		// };
 		return;
 	}
@@ -298,7 +298,7 @@ void VR_BG_Grab (float ask)
 	t2 = t2 && t16;
 	// sprintf("a grab off the drawn weapon takes nothing: %s", where));
 	bi::sprintf (QSTRS(72154, "a grab off the drawn weapon takes nothing: %s"), where);
-	qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 	// };
 }
 
@@ -316,7 +316,7 @@ void VR_BG_End ()
 	if (G->vr_bg_victim.bits () && t0)
 	{
 		// vr_bg_victim.takedamage = DAMAGE_AIM;
-		Ent (G->vr_bg_victim).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		G->vr_bg_victim.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	}
 	// cvar_set("vr_dm_test", "0");
 	bi::cvar_set (QSTRS(51903, "vr_dm_test"), QSTRS(53525, "0"));
@@ -343,7 +343,7 @@ void VR_BG_Run (float ask)
 		// vr_bg_filled = FALSE;
 		G->vr_bg_filled = G->cVR_OffHand;
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO); // (16's hold line too: to every client)
-		qc::VR_Test_BeginFlags(QSTR(72053, "dmtest"), 5.0f);
+		qc::VR_Test_BeginFlags(QSTRS(72053, "dmtest"), 5.0f);
 	}
 	// vr_bg_n++;
 	G->vr_bg_n = G->vr_bg_n + 1.0f;
@@ -355,12 +355,12 @@ void VR_BG_Run (float ask)
 		if (G->vr_bg_n >= G->ad_ART_JUMPHEIGHT)
 		{
 			// VR_Test_Print("dmtest: hold: FAIL no human and victim (timed out)\n");
-			qc::VR_Test_Print(QSTR(72155, "dmtest: hold: FAIL no human and victim (timed out)\n"));
+			qc::VR_Test_Print(QSTRS(72155, "dmtest: hold: FAIL no human and victim (timed out)\n"));
 			// if(ask != 16)
 			if (ask != 16.0f)
 			{
 				// VR_Test_Check(FALSE, "a human and the victim (timed out)");
-				qc::VR_Test_Check(G->cVR_OffHand, QSTR(72156, "a human and the victim (timed out)"));
+				qc::VR_Test_Check(G->cVR_OffHand, QSTRS(72156, "a human and the victim (timed out)"));
 				// VR_Test_Verdict();
 				qc::VR_Test_Verdict();
 			}
@@ -378,9 +378,9 @@ void VR_BG_Run (float ask)
 		// vr_bg_filled = TRUE;
 		G->vr_bg_filled = G->TRUE_;
 		// WID_GRENADE_LAUNCHER);
-		qc::VR_FNK_SetHolsters(G->vr_dmt_human.ofs (), 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
+		qc::VR_FNK_SetHolsters(G->vr_dmt_human, 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
 		// WID_GRENADE_LAUNCHER);
-		qc::VR_FNK_SetHolsters(G->vr_bg_victim.ofs (), 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
+		qc::VR_FNK_SetHolsters(G->vr_bg_victim, 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
 	}
 	// if(ask == 24 && !vr_bg_filled)
 	if ((ask == 24.0f) && (!G->vr_bg_filled))
@@ -388,9 +388,9 @@ void VR_BG_Run (float ask)
 		// vr_bg_filled = TRUE;
 		G->vr_bg_filled = G->TRUE_;
 		// VR_FNK_SetHolsters(vr_dmt_human, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
-		qc::VR_FNK_SetHolsters(G->vr_dmt_human.ofs (), 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
+		qc::VR_FNK_SetHolsters(G->vr_dmt_human, 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
 		// VR_FNK_SetHolsters(vr_bg_victim, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
-		qc::VR_FNK_SetHolsters(G->vr_bg_victim.ofs (), 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
+		qc::VR_FNK_SetHolsters(G->vr_bg_victim, 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
 	}
 	// if(ask == 16 || ask == 23 || ask == 24)
 	t0 = (ask == 16.0f) || (ask == 23.0f);
@@ -413,7 +413,7 @@ void VR_BG_Run (float ask)
 			}
 			t0 = E(G->vr_bg_victim)->weapon;
 			I(OFS_RETURN) = qc::WeaponIdToWeaponName(t0 + (E(G->vr_bg_victim)->weapon2 * 0.0f));
-			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72157, "dmtest: hold: %s (human %g) held by %s, its %s: ready\n"), E(G->vr_bg_victim)->netname.bits (), ternary, E(G->vr_dmt_human)->netname.bits (), F(OFS_RETURN)).bits ()));
+			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72157, "dmtest: hold: %s (human %g) held by %s, its %s: ready\n"), E(G->vr_bg_victim)->netname.bits (), ternary, E(G->vr_dmt_human)->netname.bits (), F(OFS_RETURN)).bits ())));
 		}
 		// return;
 		return;
