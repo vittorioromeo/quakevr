@@ -389,3 +389,5 @@ renumbered sections go back to their defaults.
   splitscreen 3, recording 3, tools 31, audio 3.
 
 - 2026-11-30 cltidy4: [New] emptied (30 stale twins dropped, 39 sorted/merged), each sub-heading ordered Flat-screen, Flat-screen or VR, VR.
+
+- 2026-12-01 cltidy5: [New] emptied (83 lines sorted/merged), 237 item lines down to 200, sub-headings ordered Flat-screen, Flat-screen or VR, VR.
