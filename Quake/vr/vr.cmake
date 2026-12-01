@@ -473,6 +473,32 @@ if (QVR_WINCLANG)
 		DOOMGENERIC_RESY=200 _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_DEPRECATE NDEBUG)
 	target_compile_options(qvr_doom PRIVATE /O2 /Oi /Gy /w /FIqvr_doom_force.h)
 
+	# The Tracy builds (CMakePresets.json: release-tracy, release-tracyfull), as ironwail.vcxproj's Release-Tracy and
+	# Release-TracyFull (quakevr.props, QvrTracy): the Tracy client (external/tracy/TracyClient.cpp: a library of its own,
+	# C++17, upstream's warnings off, no precompiled header) and Tracy's defines in what ironwail.vcxproj compiles (the
+	# engine, the game, ImGui, Box3D with BOX3D_PROFILE, stb_vorbis), dbghelp linked; on demand, localhost only.
+	# Release-Tracy is ThinLTO (the preset inherits release-lto), Release-TracyFull is not and adds call stacks (8) and
+	# system tracing. TracyClient.cpp is left out of qvr_sources.txt: the sync check leaves the projects' Tracy items out.
+	option(QVR_TRACY "Windows: the Tracy profiler's client (the Visual Studio projects' Release-Tracy)" OFF)
+	set(QVR_TRACY_CALLSTACK 0 CACHE STRING "Tracy: the zones' call stack depth (Release-TracyFull: 8; 0: none)")
+	option(QVR_TRACY_SYSTEM_TRACING "Tracy: sampling, context switches and system tracing (Release-TracyFull)" OFF)
+	if (QVR_TRACY)
+		add_library(qvr_tracy STATIC "${CMAKE_CURRENT_LIST_DIR}/external/tracy/TracyClient.cpp")
+		target_compile_options(qvr_tracy PRIVATE /clang:-std=c++17 /clang:-w)
+		set(QVR_TRACY_DEFS QVR_TRACY TRACY_ENABLE TRACY_ON_DEMAND TRACY_ONLY_LOCALHOST TRACY_NO_CRASH_HANDLER BOX3D_PROFILE)
+		if (NOT QVR_TRACY_SYSTEM_TRACING)
+			list(APPEND QVR_TRACY_DEFS TRACY_NO_SYSTEM_TRACING TRACY_NO_CONTEXT_SWITCH TRACY_NO_SAMPLING)
+		endif()
+		if (QVR_TRACY_CALLSTACK)
+			list(APPEND QVR_TRACY_DEFS "TRACY_CALLSTACK=${QVR_TRACY_CALLSTACK}")
+		endif()
+		foreach(t ironwail qvr_imgui qvr_box3d qvr_stb_vorbis qvr_tracy)
+			target_compile_definitions(${t} PRIVATE ${QVR_TRACY_DEFS})
+			target_include_directories(${t} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/external/tracy")
+		endforeach()
+		target_link_libraries(ironwail PRIVATE qvr_tracy dbghelp)
+	endif()
+
 	# The sync check (Misc/quakevr/build_sync_check.py): every file compiled here is compiled by the Visual Studio
 	# projects and the other way round, so the two builds cannot drift (a file added on disk: gen_vcxproj_items.py
 	# writes the projects' generated lists; ironwail.vcxproj's engine files and the libraries' projects are by hand).

@@ -1839,6 +1839,35 @@ static libraries, qvr_dlss.dll, qvr_doom.dll), the projects' items (less those e
 Tracy-only ones) against the list a configure writes (build/win-*/qvr_sources.txt). Every Windows configure runs it
 and stops on a difference (QVR_SYNC_CHECK=OFF to go on); `--selftest` checks the checker (5 cases).
 
+### Command line (no Visual Studio): qvr.ps1 (branch agent/qvrps1, 2026-12-01)
+
+`qvr.ps1` at the repository root builds and runs any preset from a plain PowerShell (5.1 or 7; no developer prompt, no
+admin): Visual Studio's CMake and Ninja are found by vswhere, clang-cl by the toolchain file. Once, in `$PROFILE`:
+`. C:\OHWorkspace\quakevr-iw\Misc\quakevr\qvr_profile.ps1` (the `qvr` alias with tab completion; `qb`, `qr`, `qbr`).
+
+```
+qvr build [config]                          # release unless given (qvr default <config> changes it)
+qvr br [config] [-Flat|-VR] [-- game args]  # build, then run if it built (qvr run: run only)
+qvr rebuild [config] / qvr clean [config]   # Ninja's clean (stays configured); qvr configure [config] [-Fresh]
+qvr configs                                 # the presets, built when, the default
+qvr mode flat|vr                            # the default mode for run/br (build/qvr.json; -Flat/-VR for one run)
+qvr basedir <Quake folder>                  # else QVR_BASEDIR, else Steam's Quake folder
+qvr help                                    # everything (Get-Help .\qvr.ps1 -Detailed)
+```
+
+Configurations: release, debug, release-lto, release-tracy (ThinLTO + Tracy: Release-Tracy) and release-tracyfull (Tracy
+with call stacks 8 and system tracing, no ThinLTO: Release-TracyFull; vr.cmake QVR_TRACY, QVR_TRACY_CALLSTACK,
+QVR_TRACY_SYSTEM_TRACING). A configuration is configured on first use and again when CMakePresets.json or the toolchain
+file changed (Ninja itself reconfigures on a CMakeLists or .cmake change); a "QVR-GAMEUNITY" stop is built again once.
+Ninja's progress shows on one line, compiler errors in full; the build stops at the first failure with "BUILD FAILED".
+
+A run is Visual Studio's debugger setup (ironwail.vcxproj.user): in the game folder, `-basedir <it> -game quakevr`, plus
+`-flatscreenmode` in flat mode; it prints the configuration, mode and command line, streams the console log
+(`-condebug` into build/win-<config>/qconsole.log) until the game exits, and ends with its exit code (also the script's).
+Arguments after `--` go to the game as they are (`qvr br -Flat -- -window +map e1m1`); `-NoWait` returns at once.
+`-Headless` runs as the tests do: hidden window, no error dialog, and the mock headset in VR mode (`+vr_backend mock`).
+To debug: run, then Visual Studio's Debug > Attach to Process (or open the folder: BUILD_SPEED.md above).
+
 ### Timings (2026-12-01, same tree and machine, back to back, other workers building meanwhile: rough)
 
 | | MSBuild (ironwail.sln Release, plain: no ccache, PCH on) | CMake + Ninja (preset release) |
@@ -1860,8 +1889,8 @@ With a compiler launcher no target-level PCH is used (sccache cannot cache /Yu):
   /p:QvrReleaseVersion equivalents; the VERSION check is the script's), the exe and .pdb from build/win-release-lto, the
   header check on build/win-release-lto/qvr_gen/qvr_buildver.h, warnings counted as clang's "warning:" in the Ninja log,
   qvr_checks built by MSBuild or ported to CMake, and package-quakevr.ps1 reading the exe folder it is given.
-- The Tracy configurations (Release-Tracy, Release-TracyFull: TracyClient.cpp, its defines, dbghelp), qvr_checks
-  (Tools/qvr_checks: its own vcxproj, run by build.sh), and the kit (build.sh, run.ps1's exe path).
+- qvr_checks (Tools/qvr_checks: its own vcxproj, run by build.sh), and the kit (build.sh, run.ps1's exe path). (The
+  Tracy configurations are presets since agent/qvrps1: release-tracy, release-tracyfull.)
 
 ### Retire the .vcxproj?
 
