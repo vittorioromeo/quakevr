@@ -22,10 +22,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __NET_WINSOCK_H
 #define __NET_WINSOCK_H
 
+// QVR BEGIN: includes (the includes rounds: the header self-contained)
 #include "q_defs.h"
 #include "net_defs.h"
-
 #include "net_sys.h"
+// QVR END
 
 sys_socket_t  WINS_Init (void);
 void WINS_Shutdown (void);

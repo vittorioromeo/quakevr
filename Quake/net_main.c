@@ -19,6 +19,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split)
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -41,6 +42,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_winsock.h" /* QVR (includes-8): before curl.h, whose <winsock2.h> is all of <windows.h> */
 #include <curl/curl.h>
 #endif
+// QVR END
 
 qsocket_t	*net_activeSockets = NULL;
 qsocket_t	*net_freeSockets = NULL;
@@ -69,6 +71,7 @@ static PollProcedure	slistSendProcedure = {NULL, 0.0, Slist_Send};
 static PollProcedure	slistPollProcedure = {NULL, 0.0, Slist_Poll};
 
 sizebuf_t	net_message;
+// QVR BEGIN: (B20) the message NET_GetMessage just read came overtaken (qsocket_t.qvrAcceptStale)
 qboolean	net_stalemessage; // QVR: (B20) the message NET_GetMessage just read came overtaken (qsocket_t.qvrAcceptStale)
 
 // QVR: (B24, tests) -loopbackonly: this game's network talks to 127.0.0.0/8 only. The multiplayer harness starts every
@@ -135,6 +138,7 @@ void NET_RestoreMessage (void)
 	msg_readcount = 0;
 	msg_badread = false;
 }
+// QVR END
 int		net_activeconnections		= 0;
 
 int		messagesSent			= 0;
@@ -192,6 +196,7 @@ qsocket_t *NET_NewQSocket (void)
 	Q_strcpy (sock->address,"UNSET ADDRESS");
 	sock->driver = net_driverlevel;
 	sock->socket = 0;
+	// QVR BEGIN: Quake VR's qsocket_t fields reset (B13, B20, B23, B25, mpfix, the reliable window)
 	sock->qvrShared = false; // QVR: (B23)
 	sock->qvrHeard = true; // QVR: (mpfix A1) (false for a server's new client: net_dgrm.c's connect request)
 	sock->qvrClosing = false; // QVR: (mpfix A2)
@@ -216,6 +221,7 @@ qsocket_t *NET_NewQSocket (void)
 	sock->qvrUnreliableTime = net_time; // QVR: (review 2026-11-18, finding 2)
 	sock->qvrSeeded = false;
 	sock->qvrFirstOut = 0;
+	// QVR END
 	sock->unreliableSendSequence = 0;
 	sock->sendMessageLength = 0;
 	sock->receiveSequence = 0;
@@ -263,7 +269,7 @@ double NET_QSocketGetTime (const qsocket_t *s)
 }
 
 
-// QVR: the player's name its connect request carried ("": none; net_dgrm.c)
+// QVR BEGIN: the player's name its connect request carried ("": none; net_dgrm.c)
 const char *NET_QSocketGetQvrName (const qsocket_t *s)
 {
 	return s->qvrName;
@@ -274,13 +280,14 @@ const char *NET_QSocketGetQvrKey (const qsocket_t *s)
 {
 	return s->qvrKey;
 }
+// QVR END
 
 const char *NET_QSocketGetAddressString (const qsocket_t *s)
 {
 	return s->address;
 }
 
-// QVR: the one test of "the listen host's own client": the loopback's server side, which net_loop.c names "LOCAL"
+// QVR BEGIN: the one test of "the listen host's own client": the loopback's server side, which net_loop.c names "LOCAL"
 // (its client side is "localhost"). SV_IsLocalClient for a client; this where only the socket is at hand.
 qboolean NET_QSocketIsLocal (const qsocket_t *s)
 {
@@ -291,6 +298,7 @@ int NET_QSocketLocalSeat (const qsocket_t *s)
 {
 	return NET_QSocketIsLocal (s) ? Loop_SocketSeat (s) : -1;
 }
+// QVR END
 
 
 static void NET_Listen_f (void)
@@ -388,7 +396,7 @@ static void PrintSlistHeader(void)
 }
 
 
-// QVR: (netmismatch) " needs Quake VR 1.2.0-beta7" after a server of another Quake VR network version, else ""
+// QVR BEGIN: (netmismatch) " needs Quake VR 1.2.0-beta7" after a server of another Quake VR network version, else ""
 static const char *SlistMismatch (int n)
 {
 	if (!hostcache[n].qvrNetVersion || hostcache[n].qvrNetVersion == NET_QvrOwnVersion ())
@@ -397,6 +405,7 @@ static const char *SlistMismatch (int n)
 		return va (" needs Quake VR %s", hostcache[n].qvrRelease);
 	return va (" needs network version %d", hostcache[n].qvrNetVersion);
 }
+// QVR END
 
 static void PrintSlist(void)
 {
@@ -406,9 +415,9 @@ static void PrintSlist(void)
 	{
 		if (hostcache[n].maxusers)
 			Con_Printf("%-15.15s %-15.15s %2u/%2u%s\n", hostcache[n].name, hostcache[n].map, hostcache[n].users, hostcache[n].maxusers,
-				SlistMismatch (n));
+				SlistMismatch (n)); // QVR: (netmismatch) another version's server flagged
 		else
-			Con_Printf("%-15.15s %-15.15s%s\n", hostcache[n].name, hostcache[n].map, SlistMismatch (n));
+			Con_Printf("%-15.15s %-15.15s%s\n", hostcache[n].name, hostcache[n].map, SlistMismatch (n)); // QVR: (netmismatch)
 	}
 	slistLastShown = n;
 }
@@ -699,7 +708,7 @@ returns -1 if connection is invalid
 */
 int	NET_GetMessage (qsocket_t *sock)
 {
-	VR_TRACY_SCOPE("Network receive");
+	VR_TRACY_SCOPE("Network receive"); // QVR: profiling
 	int ret;
 
 	if (!sock)
@@ -726,7 +735,7 @@ int	NET_GetMessage (qsocket_t *sock)
 			NET_Close(sock);
 			return -1;
 		}
-		// QVR: (mpfix A1) a server's client that never acked a chunk (a forged or lost connect: a slot held for
+		// QVR BEGIN: (mpfix A1) a server's client that never acked a chunk (a forged or lost connect: a slot held for
 		// net_messagetimeout's 300 s otherwise)
 		if (!sock->qvrHeard && net_time - sock->connecttime > QVR_UNHEARD_TIMEOUT)
 		{
@@ -734,6 +743,7 @@ int	NET_GetMessage (qsocket_t *sock)
 			NET_Close(sock);
 			return -1;
 		}
+		// QVR END
 	}
 
 	if (ret > 0)
@@ -919,9 +929,11 @@ void NET_Init (void)
 	int			i;
 	qsocket_t	*s;
 
+	// QVR BEGIN: (B24, tests) before the drivers start
 	net_loopbackonly = COM_CheckParm ("-loopbackonly") != 0; // QVR: (B24, tests) before the drivers start
 	if (net_loopbackonly)
 		Con_SafePrintf ("NET: -loopbackonly: 127.0.0.0/8 only\n");
+	// QVR END
 
 	i = COM_CheckParm ("-port");
 	if (!i)

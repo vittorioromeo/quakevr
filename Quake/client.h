@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _CLIENT_H_
 #define _CLIENT_H_
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split) and C linkage for the C++ callers
 #include "q_defs.h"
 #include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "q_limits.h"
@@ -39,6 +40,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 // client.h
 
@@ -59,7 +61,7 @@ typedef struct
 	byte	translations[VID_GRADES*256];
 } scoreboard_t;
 
-
+// QVR: was cshift_t and cshift_empty here (client_seat.h: a seat's)
 
 #define	CSHIFT_CONTENTS	0
 #define	CSHIFT_DAMAGE	1
@@ -159,7 +161,7 @@ typedef struct
 
 } client_static_t;
 
-// cls: the current seat's (#define below, with cl's)
+// QVR: was extern client_static_t cls; (the current seat's: #define below, with cl's)
 
 //
 // the client_state_t structure is wiped completely at every
@@ -270,12 +272,13 @@ typedef struct
 
 	qboolean	forceunderwater;	// force underwater warping/sound distortion even when camera is not submerged (e.g. alk1.2 liquidbrush)
 
-	// QVR: the other players' places as the server last sent them (QVR_SVC_PLAYERPOS: vr/vr_coopmarkers.cpp), for the
+	// QVR BEGIN: the other players' places as the server last sent them (QVR_SVC_PLAYERPOS: vr/vr_coopmarkers.cpp), for the
 	// player markers of players out of this client's sight; qvr_playerpos_time: cl.mtime[0] when read (0: none)
 	vec3_t		qvr_playerpos[MAX_SCOREBOARD];
 	double		qvr_playerpos_time[MAX_SCOREBOARD];
 	int			qvr_playerhue[MAX_SCOREBOARD];	// splitmenu2: each player's Player Effects Hue byte as sent with his place, + 1 (0: none; vr_playercolour.hpp)
 	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
+	// QVR END
 } client_state_t;
 
 
@@ -325,6 +328,7 @@ extern	cvar_t	cl_confirmquit;
 #define	MAX_STATIC_ENTITIES	4096	//ericw -- was 512	//johnfitz -- was 128
 #define	MAX_VISEDICTS		16384	// larger, now we support BSP2
 
+// QVR BEGIN: (splitscreen phase 5, docs/vr-port/SPLITSCREEN.md): a seat's client, its connection and its client state
 // QVR (splitscreen phase 5, docs/vr-port/SPLITSCREEN.md): a seat's client, its connection and its client world: Ironwail's
 // cls, cl and the entity tables (once cl_main.c's, cl_tent.c's and cl_parse.c's globals), one a seat (vr_seat.hpp's
 // Seat::net). The names below are the current seat's (cl_seat: seat::Scope and CL_SeatSet move it), so the code's
@@ -372,6 +376,7 @@ void CL_SeatNetReady (clientseat_t *net);	// a fresh seat's: disconnected, its m
 #define	cl_entityupdates	(cl_seat->entityupdates)
 #define	cl_entities			(cl_seat->entities)
 #define	cl_max_edicts		(cl_seat->max_edicts)
+// QVR END
 
 //=============================================================================
 
@@ -393,7 +398,7 @@ void CL_NextDemo (void);
 //
 // cl_input
 //
-
+// QVR BEGIN: splitscreen: the seats' input, view, HUD, joins and menus (was kbutton_t, in_mlook...: client_seat.h)
 seatinput_t *CL_SeatInput (void);			// the current seat's (vr_seat.cpp)
 seatinput_t *CL_SeatInputOf (int seat);	// seat 0..3's (seat 0's: the config's +mlook line)
 
@@ -471,6 +476,7 @@ void CL_SeatConnectLocal (void);			// the current seat (1-3) connects to the loc
 void CL_SeatDisconnect (void);				// the current seat (1-3) leaves its server, the game running on (cl_main.c)
 qboolean Host_SeatsMaySave (const char *name);	// more than one seat: the level-start coop autosave only (host_cmd.c)
 float CL_KeyState (kbutton_t *key);			// a button's share of the frame held (clears its edges)
+// QVR END
 
 void CL_InitInput (void);
 void CL_AccumulateCmd (void);
@@ -540,7 +546,7 @@ void TraceLine (vec3_t start, vec3_t end, vec3_t impact);
 void Chase_UpdateForClient (void);	//johnfitz
 void Chase_UpdateForDrawing (void);	//johnfitz
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C++ callers
 }
 #endif
 #endif	/* _CLIENT_H_ */

@@ -22,7 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __NET_DATAGRAM_H
 #define __NET_DATAGRAM_H
 
-#include "q_defs.h"
+#include "q_defs.h" // QVR: (includes rounds) the header self-contained
 #include "net_defs.h"
 
 int			Datagram_Init (void);

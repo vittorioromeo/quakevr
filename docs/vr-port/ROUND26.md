@@ -14706,6 +14706,43 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
   `Cosh`, `Frexp`, `Ldexp`, `Nextafter`, `Rint`, `Trunc`); 206 files remain. `zancle.vcxproj` regenerated.
 - `external/zancle/README.md` and ZANCLE_REPORT.md name `master`; archive/ is history and keeps the old branch names.
 - Checks: Windows Release and Android builds clean, 0 warnings; `vr_jobs_test` 15/0 and an e1m1 smoke.
+## iwmove1: menu.c and menu.h isolated and marked, batch B1 (branch agent/iwmove1, 2026-12-01)
+
+- B1 of `IRONWAIL_ISOLATION.md`: `menu.c` +2010/-1432, 46% marked -> +1136/-1493, 100%; `menu.h` +56/-6, 64% -> +68/-6, 100%;
+  `iw_diff.py --check --strict` has no line for either. No behaviour change: only moves, comments and restored declarations.
+- Moved out as they were (`git diff --color-moved` clean; every block found verbatim in the old menu.c), each included at
+  its old place: `Quake/vr/iw/menu_textedit.c` (text fields), `menu_confirm.c` (M_Confirm's dialog), `menu_options_capture.c`
+  and `menu_options_rows.c` (menumerge's Ironwail rows), `menu_keys.c` (the Controls' flat keys, rows by name, EachAction),
+  `menu_slist.c` (the B13 browser and its search), `menu_credits.c`, `menu_content.c` (M_ContentLeft...),
+  `menu_scrolllist.c` (M_ScrollList, M_ListPosition). Ironwail's M_FindKeysForCommand and M_UnbindCommand went back to
+  their place after M_Menu_Keys_f. The seat_state allowlist names the 5 moved statics' new files.
+- Class d reverted: 14 whitespace-only lines, a stray blank line in UI_Mouse_f, and the forward declarations of the cut
+  Net, Search and Mods pages (harmless prototypes, upstream's text again). Kept and marked: the `keydown` extern and
+  IPX macros (`// QVR: was ...`), the include list (one `QVR BEGIN/END: includes` pair), the enum's cut states.
+- Everything else marked: `// QVR: ...` on changed lines, `// QVR: was ...` where upstream lines went (in the options'
+  X-macro list as `/* QVR: was ... */ \`), `QVR BEGIN/END` round every 4+ line block that stays inline.
+- `iw_diff.py` now diffs with `--minimal`: git's default diff gives up on big edits (menu.c's 720 cut lines of the Mods
+  and server list menus) and paired untouched upstream code (UI_Mouse_f) with deleted code, reporting ~40 spurious
+  hunks; `--minimal` is as fast (3.3 s for Quake/) and every batch's numbers get more exact (fewer, true hunks).
+- Tests: the tests_for.py list for menu.c/menu.h (bindpanel, flatkeybind, menu_backloop, menu_wheel, menu_flat_panel,
+  update_notice, mp_browser) and a menu smoke run.
+## iwmove3: batch B3 (net/client) isolated and marked (branch agent/iwmove3, 2026-12-01)
+
+- Batch B3 of `iw_diff.py --batches` (23 files: net_*, host_cmd.c, cl_main/parse/demo/tent.c, client.h, protocol.h): 64% -> 100% of
+  hunks marked, `--check --strict` silent for them; +3770/-524 -> +2630/-534 vs upstream. No behaviour change.
+- Moved as they were (IRONWAIL_ISOLATION.md step 2) into `Quake/vr/iw/`: `net_dgrm_rooms.c` (random source, shared server socket
+  and queues, room service, NAT simulator; 850 lines), `net_dgrm_chunks.c` (received reliable chunks, acks), `net_dgrm_control.c`
+  (client keys, accepts, SipHash cookies, control-reply budget, challenges), `host_cmd_downloadfence.c` (download fences),
+  `host_cmd_heldcmds.c` (SV_HeldUntilSpawned), `host_cmd_signonstale.c` (SV_SignonReplyStale), `cl_main_seats.c` (seats 1-3 join
+  and leave). Two function-local statics became file-scope ones there (`dgrmRandomCount`, `download_ipv4mapped`: the statics
+  check covers Quake/vr); the seat_state allowlist follows the moved variables' paths.
+- Kept inline, bracketed `// QVR BEGIN: why` .. `// QVR END`: the rewritten reliable path in net_dgrm.c (SendMessage .. the chunk
+  window, Datagram_GetMessage, _Datagram_ControlRequest, the search and connect), the seat rework of net_loop.c, and every
+  4+ line block; include lists got one `QVR BEGIN: includes` pair (or a one-line marker when 3 lines or fewer).
+  `VR_Heap*` swaps carry `// QVR: was malloc/free (counted)`; removed upstream lines carry `// QVR: was ...`; whitespace-only
+  edits reverted.
+- Tests: build 0 warnings; mp suite --only mp_nat, mp_roomnonce, mp_version, mp_browser, mp_lookup, mp_coopbots (+ mp_netsafe)
+  all passed; seat_opts_test.sh 39/0; smoke e1m1 with save and load.
 ## iwmove2: batch B2 (console/input/view) isolated and marked (branch agent/iwmove2, 2026-12-01)
 
 - IRONWAIL_ISOLATION.md's five steps on B2 (console.c/h, keys.c/h, in_sdl.c, input.h, sbar.c/h, view.c/h, cl_input.c,
