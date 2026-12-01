@@ -56,6 +56,7 @@
 #include "cvars/vr_cvars_rope.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_fatigue.hpp"
+#include "vr_flatplay.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hull.hpp"
@@ -2699,6 +2700,13 @@ struct FlatTest
     float altSum{0.f};
     int altFrames{0}, altSwaps{0}, altSign{0};
     bool climb3{false};
+    // (ropeclimb3c, his review 2026-12-01: "the arms are very stretched", "the hands are at the same level height") Every
+    // frame on it (flatPoseSample): the posed wrists on the rope's axis, apart along it, the elbows bent naturally, the
+    // hands on the arms (avatar::armWristGap); the worst of each and the frames past it.
+    bool handsCheck{false};
+    int poseFrames{0}, poseOnFrames{0};
+    float poseAxisMost{0.f}, poseGapLeast{1e9f}, poseElbowLeast{1e9f}, poseElbowMost{0.f}, poseWristGapMost{0.f};
+    int poseAxisBad{0}, poseGapBad{0}, poseElbowBad{0}, poseWristBad{0};
 };
 // seat-shared: a test's
 FlatTest flatTest;
@@ -2807,6 +2815,8 @@ void flatTestPlace(edict_t* player, const glm::vec3& at, float yaw)
     flatTest.yaw = yaw;
 }
 
+void flatPoseVerdict(FlatTest& t); // (ropeclimb3c: below)
+
 void flatTestEnd(FlatTest& t, bool timedOut, const char* what)
 {
     if(timedOut)
@@ -2817,6 +2827,10 @@ void flatTestEnd(FlatTest& t, bool timedOut, const char* what)
     if(t.wall)
     {
         Cvar_SetValueQuick(&vr_flat_rope, t.flatRopeWas);
+    }
+    if(t.handsCheck)
+    {
+        flatPoseVerdict(t);
     }
     t.tally.verdict(flatTestName);
     t.stage = 0;
@@ -2873,6 +2887,107 @@ void flatHandsLog(const FlatTest& t, float feet)
         turn[0], turn[1]);
 }
 
+// (ropeclimb3c, his review 2026-12-01: "the arms are very stretched", "the hands are at the same level height") The
+// drawn body's hands as posed (the avatar's skeleton, what every view draws, the outside ones too): each wrist's way off
+// the rope's axis, the elbow's bend (0 straight), and the wrists' gap along the rope. False: no posed body or no rope.
+struct FlatPose
+{
+    float axis[2]{0.f, 0.f};  // units: each posed wrist off the rope's axis (its surface plus the fist's half)
+    float elbow[2]{0.f, 0.f}; // degrees each elbow is bent (0: the arm locked straight)
+    float gap{0.f};           // units: the wrists apart along the rope (upright: in height)
+};
+[[nodiscard]] bool flatPose(int ropeEnt, FlatPose& out)
+{
+    avatar::Skeleton k;
+    if(!avatar::skeleton(k) || k.m2w <= 0.f)
+    {
+        return false;
+    }
+    climbrope::Grab g[2];
+    for(int h = 0; h < 2; h++)
+    {
+        if(!climbrope::findGrab(k.wrist[h], 200.f, g[h], ropeEnt))
+        {
+            return false;
+        }
+        out.axis[h] = glm::distance(k.wrist[h], g[h].at);
+        const glm::vec3 up = k.shoulder[h] - k.elbow[h], down = k.wrist[h] - k.elbow[h];
+        const float c = glm::dot(up, down) / za::max(1e-4f, glm::length(up) * glm::length(down));
+        out.elbow[h] = 180.f - glm::degrees(za::acos(za::clamp(c, -1.f, 1.f)));
+    }
+    out.gap = za::abs(g[0].s - g[1].s);
+    return true;
+}
+
+// (ropeclimb3c) flatPoseSample's bounds: a posed wrist on the rope within flatPoseAxisMost of its axis (3.9 on the rope,
+// the palm round it), the two at least flatPoseGapShare of vr_flat_rope_hand_gap apart along it, each elbow bent between
+// flatPoseElbowLeast (not locked straight) and flatPoseElbowMost, each hand on its arm's end (flatSlideGapMost).
+constexpr float flatPoseAxisMost = 7.f;
+constexpr float flatPoseGapShare = 0.6f;
+constexpr float flatPoseElbowLeast = 10.f;
+constexpr float flatPoseElbowMost = 150.f;
+
+void flatPoseSample(FlatTest& t)
+{
+    t.poseFrames++;
+    const float wristGap = za::max(avatar::armWristGap(0), avatar::armWristGap(1));
+    t.poseWristGapMost = za::max(t.poseWristGapMost, wristGap);
+    t.poseWristBad += wristGap > flatSlideGapMost ? 1 : 0;
+    if(wristGap > flatSlideGapMost)
+    {
+        Con_Printf("%s: posed stage %d frame %d: a hand off its arm %.2f %.2f (reaching %.2f %.2f)\n", flatTestName, t.stage, t.frames,
+            avatar::armWristGap(0), avatar::armWristGap(1), climb::drawnAlong(0), climb::drawnAlong(1));
+    }
+    glm::vec3 at, up;
+    float thick = 0.f, w0 = 0.f, w1 = 0.f;
+    FlatPose p;
+    // (both hands on it, neither reaching: climb::ropeLine's share all of it; 0 the left hand, 1 the right)
+    if(!climb::ropeLine(0, at, up, thick, w0) || !climb::ropeLine(1, at, up, thick, w1) || w0 < 0.999f || w1 < 0.999f ||
+        climb::drawnAlong(0) < 0.999f || climb::drawnAlong(1) < 0.999f ||
+        !flatPose(t.rope, p))
+    {
+        return;
+    }
+    t.poseOnFrames++;
+    const float axis = za::max(p.axis[0], p.axis[1]);
+    const float elbowLeast = za::min(p.elbow[0], p.elbow[1]), elbowMost = za::max(p.elbow[0], p.elbow[1]);
+    t.poseAxisMost = za::max(t.poseAxisMost, axis);
+    t.poseGapLeast = za::min(t.poseGapLeast, p.gap);
+    t.poseElbowLeast = za::min(t.poseElbowLeast, elbowLeast);
+    t.poseElbowMost = za::max(t.poseElbowMost, elbowMost);
+    const bool axisBad = axis > flatPoseAxisMost;
+    const bool gapBad = p.gap < flatPoseGapShare * za::clamp(vr_flat_rope_hand_gap.value, 8.f, 32.f);
+    const bool elbowBad = elbowLeast < flatPoseElbowLeast || elbowMost > flatPoseElbowMost;
+    const bool armBad = wristGap > flatSlideGapMost;
+    t.poseAxisBad += axisBad ? 1 : 0;
+    t.poseGapBad += gapBad ? 1 : 0;
+    t.poseElbowBad += elbowBad ? 1 : 0;
+    if(vr_climb_debug.value != 0.f || axisBad || gapBad || elbowBad || armBad)
+    {
+        Con_Printf("%s: posed stage %d frame %d orbit %.0f: wrists off the axis %.1f %.1f, apart along it %.1f, elbows bent %.0f %.0f, "
+                   "off the arms %.2f\n",
+            flatTestName, t.stage, t.frames, flatplay::orbit.dist > 0.f ? flatplay::orbit.yaw : -1.f, p.axis[0], p.axis[1], p.gap,
+            p.elbow[0], p.elbow[1], wristGap);
+    }
+}
+
+// The verdict of the frames flatPoseSample took.
+void flatPoseVerdict(FlatTest& t)
+{
+    const char* what = va("the posed hands, %d frames on it (%d both holding): wrists off the axis %.1f at most (%d past %.0f), "
+                          "apart along it %.1f at least (%d under %.0f%% of the gap), elbows bent %.0f..%.0f (%d past %.0f..%.0f), "
+                          "hands off the arms %.2f at most (%d past %.2f)",
+        t.poseFrames, t.poseOnFrames, t.poseAxisMost, t.poseAxisBad, flatPoseAxisMost, t.poseGapLeast, t.poseGapBad,
+        flatPoseGapShare * 100.f, t.poseElbowLeast, t.poseElbowMost, t.poseElbowBad, flatPoseElbowLeast, flatPoseElbowMost,
+        t.poseWristGapMost, t.poseWristBad, flatSlideGapMost);
+    const bool ok = t.poseOnFrames >= 10 && t.poseAxisBad + t.poseGapBad + t.poseElbowBad + t.poseWristBad == 0;
+    t.tally.check(ok, flatTestName, what);
+    if(ok)
+    {
+        Con_Printf("%s: PASS %s\n", flatTestName, what);
+    }
+}
+
 void flatTestFrame()
 {
     FlatTest& t = flatTest;
@@ -2887,6 +3002,10 @@ void flatTestFrame()
     cl.viewangles[YAW] = t.yaw;
     bool climbing = false;
     const int taken = climb::flatRopes(player, climbing);
+    if(t.handsCheck && climbing)
+    {
+        flatPoseSample(t);
+    }
     const float feet = player->v.origin[2] + player->v.mins[2];
     const bool ground = (static_cast<int>(player->v.flags) & FL_ONGROUND) != 0;
     if(climbing)
@@ -3525,7 +3644,7 @@ void flatTestFrame()
         }
         if(!climbing || gone >= want || t.frames > 72 * 6)
         {
-            const bool ok = climbing && gone >= want && t.serials >= 3;
+            const bool ok = climbing && gone >= want && t.serials >= za::min(3, static_cast<int>(want / za::clamp(vr_flat_rope_hand_gap.value, 8.f, 32.f))); // (ropeclimb3c: a change a grip-point gap; was 3 at 12)
             const char* way = t.side ? (t.stage == 24 ? "right (strafe)" : "left (strafe)") : t.stage == 24 ? "forward" : "back";
             t.tally.check(ok, flatTestName, va("along it %s: %.1f units, %d hand changes", way, gone, t.serials));
             if(ok)
@@ -3825,6 +3944,8 @@ void flatTest_f()
     flatTest.toolgun = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 1), "toolgun");
     flatTest.chain = !ZA_STRCMP(mode, "chain");
     flatTest.stage = !ZA_STRCMP(mode, "strung") || !ZA_STRCMP(mode, "strungpole") || flatTest.side || flatTest.crouchDrop ? 20 : 1;
+    // (ropeclimb3c) the posed hands checked every frame on it (flatPoseSample) in the hand-over-hand runs
+    flatTest.handsCheck = flatTest.elbows || flatTest.climb3 || flatTest.chain || flatTest.stage == 20;
     if(!ZA_STRCMP(mode, "slideend"))
     {
         flatTest.stage = 62; // (flatfb1124)

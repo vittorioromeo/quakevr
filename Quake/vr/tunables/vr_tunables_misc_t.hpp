@@ -37,7 +37,7 @@ inline constexpr Tunable vr_tracer_g{"vr_tracer_g", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_tracer_b{"vr_tracer_b", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_tracer_brightness{"vr_tracer_brightness", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2999]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3001]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_touch_depth = tunables[34];
 inline constexpr Tunable& vr_touch_hover = tunables[35];
 inline constexpr Tunable& vr_touch_margin = tunables[36];

@@ -192,6 +192,8 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // Client: how far the drawn `hand` is on its hold, as drawnHand last made it (0..1): a flat mantle's free hand leaves the
 // other hand's gun for it (vr_view_hands.cpp).
 [[nodiscard]] float drawnShare(int hand);
+// Client (ropeclimb3c): how far the drawn `hand` has come from its last hold to its new one (0..1; 1: on it, not moving).
+[[nodiscard]] float drawnAlong(int hand);
 // Client (mantleanim): the drawn `hand` posed by a flatscreen mantle's forearms on the ledge (vr_flat_mantle_arms;
 // vr_climb.cpp mantlePlant): how far (0..1; the arm's IK stretch kept to vr_flat_mantle_arm_stretch by it); its planted
 // elbow's place on the ledge (`elbow`) and how far the elbow is pulled there (mantleElbow: the arm's pole, vr_avatar.cpp);

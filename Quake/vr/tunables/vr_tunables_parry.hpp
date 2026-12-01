@@ -33,7 +33,7 @@ inline constexpr Tunable vr_parry_stamina_delay{"vr_parry_stamina_delay", "2", t
 inline constexpr Tunable vr_parry_stamina_regen{"vr_parry_stamina_regen", "25", tunableValue("25")};
 inline constexpr Tunable vr_parry_stamina_warn{"vr_parry_stamina_warn", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2999]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3001]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parry_muzzle_angle = tunables[97];
 inline constexpr Tunable& vr_parry_stagger_frames = tunables[1240];
 inline constexpr Tunable& vr_parry_stagger_sway = tunables[1241];

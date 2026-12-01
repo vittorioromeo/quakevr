@@ -1397,6 +1397,8 @@ enum class Why : za::U8
     CarriedOff, // a mover carried the body into something (-> free)
 };
 
+constexpr float flatShoulderAfresh = -1e9f; // (ropeclimb3c) Climber::flatShoulderUp not measured yet
+
 struct Climber
 {
     Grip grips[2];
@@ -1463,6 +1465,8 @@ struct Climber
     double flatSlideGrain{0.0};      // (ropes13) the server's time its next scrape grain starts
     int flatSlides{0};               // (ropes13) slides begun (the tests)
     bool flatCrouchWas{false};       // (ropes13) crouch held last frame on a monkey traverse (a press drops him)
+    float flatShoulderUp{flatShoulderAfresh}; // (ropeclimb3c) flatRopeShoulderUp's eased shoulders over the origin
+    float flatGripS0{0.f};           // (ropeclimb3c) the grip points' first (flatGripPast): along the rope from its top
     // Hanging or slipping: holding on with one hand or both.
     bool hanging() const
     {
@@ -4406,16 +4410,39 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
 // middle, the view's way (turning goes round the rope).
 constexpr float flatRopeGap = 10.f;    // units: the rope this far ahead of the box's middle (the chest's front)
 constexpr float flatSlideFloorDrop = 48.f; // (flatfb1124) units: a slide at its end lets him down onto a floor this near
-constexpr float flatRopeStep = 12.f;   // units along the rope: a hand's new hold past the other's
 constexpr float flatRopeTurn = 120.f;  // units/s the body goes round the rope (turning) or in under it at most
 
 // (ropeclimb2, his flat note 2026-12-01: "it doesn't look like the player has one hand above and below and alternating
 // them"; ropeclimb3: "both hands are still at the same height level") Units along an upright rope or pole the two hands
 // hold it apart: taken, hanging still, and climbing up or down it (the moving hand's new hold this far past the other's:
-// one stroke), vr_flat_rope_hand_gap (was vr_flat_rope_climb_step 12; flatRopeStep's 12 taking it).
+// one stroke), vr_flat_rope_hand_gap (was vr_flat_rope_climb_step 12; flatRopeStep's 12 taking it; ropeclimb3c: the monkey traverse's too).
 [[nodiscard]] float flatRopeHandGap()
 {
-    return za::clamp(vr_flat_rope_hand_gap.value, 8.f, 24.f);
+    return za::clamp(vr_flat_rope_hand_gap.value, 8.f, 32.f);
+}
+
+// (ropeclimb3c, his idea 2026-12-01: "subdivide the rope by placing points that are evenly spaced apart ... one red, one
+// blue ... the left hand on red points and the right hand only on blue points") Flat play's grip points: from the first
+// hold (Climber::flatGripS0) every flatRopeHandGap along the rope (its length from the top: a bent rope's too), the
+// left hand (0) on the even ones, the right (1) on the odd. Hand `hand`'s own point past `from` (the other hand's hold)
+// in the way `way` (+1 down the rope from its top, -1 up), the first at least half a gap past it: the two hands never at
+// one height. (Off the points, after a slide: the next own one, a point skipped at most.)
+[[nodiscard]] float flatGripPast(const Climber& c, int hand, float from, int way)
+{
+    const float gap = flatRopeHandGap();
+    const float lim = (from - c.flatGripS0) / gap + 0.5f * static_cast<float>(way);
+    int j = static_cast<int>(way > 0 ? glm::ceil(lim) : glm::floor(lim));
+    if(((j - (hand == 0 ? 0 : 1)) % 2 + 2) % 2 != 0)
+    {
+        j += way;
+    }
+    return c.flatGripS0 + static_cast<float>(j) * gap;
+}
+
+// The grip points laid afresh with hand `hand`'s hold at `s` on one of its own.
+void flatGripAnchor(Climber& c, int hand, float s)
+{
+    c.flatGripS0 = s - (hand == 0 ? 0.f : flatRopeHandGap());
 }
 
 // Whether the rope let go of (flatRopeLeft) is still not taken again: for vr_flat_rope_retake seconds (off one, the next
@@ -4596,7 +4623,9 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
     }
     ropeTake(ent, c, *move, 1, hi);
     ropeTake(ent, c, *move, 0, lo);
+    flatGripAnchor(c, 1, hi.s); // (ropeclimb3c: the grip points from here, the lower hand's a gap under it)
     c.flatRope = true;
+    c.flatShoulderUp = flatShoulderAfresh;
     c.flatRopes++;
     c.owed = glm::vec3{0.f};
     c.noRoom = false;
@@ -4616,6 +4645,19 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
 // past the hands' middle, flatRopeStep past the leading one; at its end the body stops); the move-down key lets go (a
 // drop), jump jumps off (ropeJump). No pump: the keys go along it.
 constexpr float flatMonkeyHang = 0.8f;
+
+// (ropeclimb3c) The shoulders' height over the body's origin on a flat rope (ladderShoulder's). The move's head is placed
+// from the body's place a frame old, so that height swung by the body's last step each frame: the monkey hang's target
+// went with it, the body bobbing 1.7 units every other frame and the drawn elbows 20 degrees (the pose shots caught
+// either). Eased over flatShoulderEase seconds: the swing's feedback damped.
+constexpr float flatShoulderEase = 0.1f;
+[[nodiscard]] float flatRopeShoulderUp(edict_t* ent, Climber& c, const VrMove& move, float dt)
+{
+    const float raw = ladderShoulder(ent, move).z - ent->v.origin[2];
+    c.flatShoulderUp = c.flatShoulderUp <= flatShoulderAfresh ? raw
+                                                               : c.flatShoulderUp + (raw - c.flatShoulderUp) * (1.f - za::exp(-dt / flatShoulderEase));
+    return c.flatShoulderUp;
+}
 // (ropes10, his flat note 2026-11-23: facing across a level pole, moving sideways crossed the forearms in an X over the
 // head) Facing across the rope (the view's way within this cosine of square to it, about 37 degrees off along), the hands
 // keep their sides: the right hand on his right of the left. Going along it they shuffle (the leading hand, on the way's
@@ -4641,8 +4683,9 @@ bool flatMonkeyTake(edict_t* ent, Climber& c, const VrMove& move, double time, c
         return false;
     }
     climbrope::Grab a, b;
-    if(!climbrope::grabAlong(grab.ent, client, grab.s - 0.5f * flatRopeStep, a) ||
-        !climbrope::grabAlong(grab.ent, client, a.s + flatRopeStep, b))
+    const float step = flatRopeHandGap(); // (ropeclimb3c: the grip points' spacing; was flatRopeStep 12)
+    if(!climbrope::grabAlong(grab.ent, client, grab.s - 0.5f * step, a) ||
+        !climbrope::grabAlong(grab.ent, client, a.s + step, b))
     {
         return false;
     }
@@ -4652,8 +4695,10 @@ bool flatMonkeyTake(edict_t* ent, Climber& c, const VrMove& move, double time, c
     const bool bAhead = across ? glm::dot(b.at - a.at, right) >= 0.f : glm::dot(b.at - a.at, fwd) >= 0.f;
     ropeTake(ent, c, move, 1, bAhead ? b : a);
     ropeTake(ent, c, move, 0, bAhead ? a : b);
+    flatGripAnchor(c, 0, (bAhead ? a : b).s); // (ropeclimb3c: the grip points from here)
     c.flatCrouchWas = hull::flatCrouchHeld(ent); // (ropes13: crouch drops him once pressed while on it)
     c.flatRope = true;
+    c.flatShoulderUp = flatShoulderAfresh;
     c.flatRopes++;
     c.owed = glm::vec3{0.f};
     c.noRoom = false;
@@ -4708,11 +4753,12 @@ int flatMonkeyFrame(edict_t* ent, Climber& c, const VrMove& move, double time, i
     const int dir = glm::length(wish) > 1.f && za::abs(w) > 0.3f * glm::length(wish) ? (w > 0.f ? 1 : -1) : 0;
     const glm::vec3 mid = held == 2 ? (a + b) * 0.5f : a;
     const float speed = za::clamp(vr_flat_ladder_speed.value, 20.f, 400.f);
-    const float shoulderUp = ladderShoulder(ent, move).z - origin.z;
+    const float monkeyStep = flatRopeHandGap(); // (ropeclimb3c: the grip points' spacing; was 12)
+    const float shoulderUp = flatRopeShoulderUp(ent, c, move, dt); // (ropeclimb3c: eased)
     // Along: by the keys, within a step of the hands' middle; across: in under the rope at flatRopeTurn at most.
     glm::vec3 off = origin + along * (static_cast<float>(dir) * speed * dt) - mid;
     off.z = 0.f;
-    const float u = za::clamp(glm::dot(off, along), -flatRopeStep, flatRopeStep);
+    const float u = za::clamp(glm::dot(off, along), -monkeyStep, monkeyStep);
     glm::vec3 perp = off - along * glm::dot(off, along);
     if(const float p = glm::length(perp); p > 1e-3f)
     {
@@ -4748,28 +4794,29 @@ int flatMonkeyFrame(edict_t* ent, Climber& c, const VrMove& move, double time, i
         ropeTake(ent, c, move, 0, gb); // (crossed: each takes the other's hold)
         ropeTake(ent, c, move, 1, ga);
     }
-    else if(across && dir != 0 && past > 0.5f * flatRopeStep)
+    else if(across && dir != 0 && past > 0.5f * monkeyStep)
     {
         const int lead = static_cast<float>(dir) * toRight > 0.f ? 1 : 0, trail = 1 - lead;
         const float gap = (c.grips[lead].ropeS - c.grips[trail].ropeS) * static_cast<float>(dir);
-        const float to = gap <= 1.01f * flatRopeStep ? za::max(c.grips[lead].ropeS * static_cast<float>(dir), c.grips[trail].ropeS * static_cast<float>(dir)) + flatRopeStep
-                                                     : c.grips[lead].ropeS * static_cast<float>(dir) - flatRopeStep;
-        const int who = gap <= 1.01f * flatRopeStep ? lead : trail;
+        const float to = gap <= 1.01f * monkeyStep ? za::max(c.grips[lead].ropeS * static_cast<float>(dir), c.grips[trail].ropeS * static_cast<float>(dir)) + monkeyStep
+                                                     : c.grips[lead].ropeS * static_cast<float>(dir) - monkeyStep;
+        const int who = gap <= 1.01f * monkeyStep ? lead : trail;
         if(climbrope::grabAlong(ropeEnt, client, to * static_cast<float>(dir), next) && za::abs(next.s - c.grips[who].ropeS) > 1.f)
         {
             ropeTake(ent, c, move, who, next);
         }
     }
-    else if(held == 2 && dir != 0 && past > 0.5f * flatRopeStep)
+    else if(held == 2 && dir != 0 && past > 0.5f * monkeyStep)
     {
         const int lead = dir > 0 ? lo : hi, trail = dir > 0 ? hi : lo;
         const float leadS = c.grips[lead].ropeS;
-        if(climbrope::grabAlong(ropeEnt, client, leadS + static_cast<float>(dir) * flatRopeStep, next) && za::abs(next.s - leadS) > 1.f)
+        // (ropeclimb3c) to its own grip point past the leading hand's (flatGripPast)
+        if(climbrope::grabAlong(ropeEnt, client, flatGripPast(c, trail, leadS, dir), next) && za::abs(next.s - leadS) > 1.f)
         {
             ropeTake(ent, c, move, trail, next);
         }
     }
-    else if(held == 1 && climbrope::grabAlong(ropeEnt, client, c.grips[hi].ropeS + (dir < 0 ? -flatRopeStep : flatRopeStep), next))
+    else if(held == 1 && climbrope::grabAlong(ropeEnt, client, flatGripPast(c, 1 - hi, c.grips[hi].ropeS, dir < 0 ? -1 : 1), next))
     {
         ropeTake(ent, c, move, 1 - hi, next); // (one hand on it: the other takes it a step on)
     }
@@ -4869,7 +4916,7 @@ int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     const int dir = climbKeys > 0.01f ? 1 : climbKeys < -0.01f ? -1 : 0;
     const float dt = static_cast<float>(host_frametime);
     const glm::vec3 origin = vec(ent->v.origin);
-    const float shoulderUp = ladderShoulder(ent, move).z - origin.z;
+    const float shoulderUp = flatRopeShoulderUp(ent, c, move, dt); // (ropeclimb3c: eased)
     const float speed = c.phase == Phase::Slipping ? pmove::hangSlipSink
                         : slide                    ? za::clamp(vr_flat_rope_slide_speed.value, 20.f, 800.f)
                                                    : za::clamp(vr_flat_rope_climb_speed.value, 20.f, 400.f); // (ropeclimb3b)
@@ -4902,6 +4949,7 @@ int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     if(slid > 0.01f)
     {
         flatSlideHolds(c, client, slid);
+        flatGripAnchor(c, lo, c.grips[lo].ropeS); // (ropeclimb3c: slid off the grip points: laid again from the lower hand)
     }
     if(slide && debug())
     {
@@ -4941,21 +4989,20 @@ int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     }
     // Hand over hand: going up, the lower hand (once under the shoulders) flatRopeClimbStep over the other's; going down,
     // the higher (once half an arm over them) flatRopeClimbStep under the other's. (Not past the rope's top or its free end.)
-    const glm::vec3 shoulder = ladderShoulder(ent, move);
+    const glm::vec3 shoulder{0.f, 0.f, now.z + shoulderUp}; // (ropeclimb3c: eased, flatRopeShoulderUp; only its height)
     const int ropeEnt = c.grips[hi].entNum;
-    const float step = flatRopeHandGap();
     climbrope::Grab next;
     if(held == 2 && dir > 0 && holdNow(c.grips[lo]).z < shoulder.z &&
-        climbrope::grabAlong(ropeEnt, client, c.grips[hi].ropeS - step, next) && next.s < c.grips[hi].ropeS - 1.f)
+        climbrope::grabAlong(ropeEnt, client, flatGripPast(c, lo, c.grips[hi].ropeS, -1), next) && next.s < c.grips[hi].ropeS - 1.f)
     {
         ropeTake(ent, c, move, lo, next);
     }
     else if(held == 2 && dir < 0 && !slide && holdNow(c.grips[hi]).z > shoulder.z + 0.5f * armReach() &&
-            climbrope::grabAlong(ropeEnt, client, c.grips[lo].ropeS + step, next) && next.s > c.grips[lo].ropeS + 1.f)
+            climbrope::grabAlong(ropeEnt, client, flatGripPast(c, hi, c.grips[lo].ropeS, 1), next) && next.s > c.grips[lo].ropeS + 1.f)
     {
         ropeTake(ent, c, move, hi, next);
     }
-    else if(held == 1 && climbrope::grabAlong(ropeEnt, client, c.grips[hi].ropeS + step, next))
+    else if(held == 1 && climbrope::grabAlong(ropeEnt, client, flatGripPast(c, 1 - hi, c.grips[hi].ropeS, 1), next))
     {
         ropeTake(ent, c, move, 1 - hi, next); // (one hand on it: the other takes it under)
     }
@@ -5651,7 +5698,7 @@ constexpr float ropeSideRamp = 3.f; // (ropewrist) units: a shoulder this far to
 {
     const glm::vec3 side = glm::cross(up, out); // (the climber's right, facing the rope)
     const float by = za::clamp(glm::dot(shoulder - axis, side) / ropeSideRamp, -1.f, 1.f);
-    const float yaw = glm::radians(za::clamp(degrees, 0.f, 90.f)) * by;
+    const float yaw = glm::radians(za::clamp(degrees, 0.f, 150.f)) * by; // (ropeclimb3c: past 90 the flat palm_turn's)
     return qvr::geom::safeNormalize(out * za::cos(yaw) + side * za::sin(yaw), out);
 }
 
@@ -5667,11 +5714,16 @@ constexpr float ropeSideRamp = 3.f; // (ropewrist) units: a shoulder this far to
 [[nodiscard]] glm::vec3 ropeArmOut(Pin& pin, int hand, float dt, const glm::vec3& out, const glm::vec3& up, const glm::vec3& axis,
     const glm::vec3& shoulder)
 {
-    const glm::vec3 level = ropeSideOut(out, up, axis, shoulder, vr_flat_rope_wrist_yaw.value);
+    // (ropeclimb3c, his words 2026-12-01: "the palms are not facing the sides ... like 45 degrees" towards the torso)
+    const glm::vec3 level = ropeSideOut(out, up, axis, shoulder,
+        za::clamp(vr_flat_rope_wrist_yaw.value, 0.f, 90.f) + za::clamp(vr_flat_rope_palm_turn.value, -45.f, 60.f));
     avatar::Skeleton k;
     const bool posed = avatar::skeleton(k) && k.m2w > 0.f && glm::distance(k.wrist[hand], k.elbow[hand]) > 1e-3f;
     const float rise = posed ? glm::degrees(za::asin(za::clamp(glm::dot(glm::normalize(k.wrist[hand] - k.elbow[hand]), up), -1.f, 1.f))) : 0.f;
-    const float slant = za::clamp(rise, 0.f, za::clamp(vr_flat_rope_wrist_slant.value, 0.f, 60.f));
+    // (ropeclimb3c: "my hands are a little bit pitched upwards": vr_flat_rope_wrist_pitch more)
+    const float slant = za::clamp(za::clamp(rise, 0.f, za::clamp(vr_flat_rope_wrist_slant.value, 0.f, 60.f)) +
+                                      za::clamp(vr_flat_rope_wrist_pitch.value, -30.f, 30.f),
+        0.f, 80.f);
     const bool fresh = pin.weight <= 0.f || glm::length(pin.armOut) < 0.5f || pin.slant < 0.f;
     const float f = fresh ? 1.f : 1.f - za::exp(-dt / armOutEase);
     pin.armOut = qvr::geom::safeNormalize(glm::mix(pin.armOut, level, f), level);
@@ -6687,6 +6739,11 @@ float qvr::climb::drawnShare(int hand)
     const Pin& p = pins()[hand];
     const float w = p.weight;
     return w * w * (3.f - 2.f * w) * (p.plant.on ? p.plant.keep : 1.f);
+}
+
+float qvr::climb::drawnAlong(int hand)
+{
+    return hand < 0 || hand > 1 ? 1.f : pins()[hand].along;
 }
 
 float qvr::climb::mantleArms(int hand)
