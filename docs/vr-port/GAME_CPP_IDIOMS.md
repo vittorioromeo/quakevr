@@ -296,6 +296,28 @@ Still left for step 6: the refused calls, the late temporaries (step 9), the Arr
 functions' int parameters and their 7 int returns (no QuakeC: by hand). Cores not split: the rest of the VR builtins
 (modelbounds, drawnbounds, forcegrabpoint...: by call count next).
 
+qcidiom12 (2026-12-01), batches each proven by the 5 hashes identical to the base and saveload 30/0:
+
+| Batch | What | Count |
+|---|---|---|
+| 1 | step 7: `self` a parameter, the armed grunts and ai.cpp (`game_self.py --apply`) | 63 functions, 390 calls |
+| 2 | step 7 over the tree (+ `game_self_unqual.py`: 4 hand-written unqualified calls; 3 by hand) | 4,421 functions, 18,250 calls |
+| 3 | step 7 round 2: the callers that only passed self on | 3,441 functions, 4,693 calls |
+| 4 | `--tidy` (a later round's `game::self ()` in a self-taking function reads the parameter); the copper hell knight's 13 stale `F(OFS_RETURN)` reads (`cu_hknight_shot (self, x, qc::cu_crandom ())`: a behaviour fix, off the hash scenes) | 363 reads |
+| 5 | step 9: the OFS_RETURN temporaries to a local (`game_rettemp.py`) | 423 functions |
+
+Step 7: 7,862 functions take `Ent self`; the thunks pass `game::self ()` (the entry reads the global), a caller passes
+its own `self` where it is the global's. Refused: overloads, a function taken by address (the table's `&qc::f`), one
+naming another `self`, none for argument effects. fgdgen reads `(Ent self)` as a spawn function's `()`. Left: a third
+round (fewer each time), the functions that write self (SelfScope users, SUB_UseTargets...: by hand), the hoisted
+`const Ent self = game::self ();` in impure functions.
+Step 9 (OFS_RETURN): a first run without the callee check changed every hash (callees read the slot their caller left:
+a QuakeC `&&` temporary written only on one branch); with it, 423 functions. Refused: 698 two views (F and I of the
+slot), 515 an implicit writer (a `bi::` wrapper...) reaches a read, 466 a loop with one, 377 a callee reads the caller's
+slot, 300 a read before any write, 186 an implicit writer on the read line. A scan for reads after a direct typed call
+(the stale form) finds none left. Not done: step 8 (QSTR -> named Str, formatted prints), step 9's gotos / qcpp_case
+chains / QCPP_STATE.
+
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
 (pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time
