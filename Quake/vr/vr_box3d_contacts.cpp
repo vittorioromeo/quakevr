@@ -175,6 +175,20 @@ constexpr float gunCore = 0.35f;
     return false;
 }
 
+// Whether ragdoll `r` (entity `num`)'s held weapon's shape gives way to its body (vr_knockdown_gun_collide; gunbody3):
+// while it aims and fires from the floor (vr_agrunt_ragfire: a pistol's box on the chest held the arm off its target,
+// 0 shots) and while its arm is in a tug-of-war (the player's pull and the arm's stretch win).
+[[nodiscard]] bool gunYields(const RagdollBodies& r, int num)
+{
+    if (r.active.on && ((r.active.aim.on && r.active.aim.weight > 0.f) || r.active.stagger.tug))
+    {
+        return true;
+    }
+    return za::anyOf(world->ragdollGrabs.begin(), world->ragdollGrabs.end(), [num](const World::RagdollGrab& g) {
+        return g.tug && g.num == num;
+    });
+}
+
 // Self-collision contacts: corpses retain contacts during reaches and deep overlaps. Keep the existing living
 // ragdoll exceptions for animation/pin transitions and living reaches (ragmove2).
 [[nodiscard]] bool selfTouches(b3ShapeId a, b3ShapeId b, int num, b3Pos point)
@@ -212,6 +226,10 @@ constexpr float gunCore = 0.35f;
     // shape still meets its body through a stagger and the fall it ends in (vr_knockdown_gun_collide: its hand is not
     // held to a frame then), not through a get-up or a climb.
     const bool gun = ((b3Shape_GetFilter(a).categoryBits | b3Shape_GetFilter(b).categoryBits) & catGun) != 0;
+    if (gun && gunYields(r, num))
+    {
+        return false;
+    }
     if (r.active.on && ((r.active.stagger.on && !gun) || r.active.rise.on || r.active.climb.on))
     {
         return false;
