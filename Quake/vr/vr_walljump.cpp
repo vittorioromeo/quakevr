@@ -15,7 +15,9 @@
 #include "server.h"
 #include "world.h"
 #include "progs.h"
+#include "vr_bodyaction.hpp"
 #include "vr_physsound.hpp"
+#include "vr_seat.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
@@ -61,7 +63,30 @@ struct LegKick
     glm::vec3 normal{0.f}; // the wall's facing
     int       side{-1};    // the leg (0 the body's left, 1 its right)
 };
-LegKick legKick; // seat-shared: his own drawn foot's kick (QVR_SVC_WALLKICK); splitscreen: the last seat's kick
+// The seat's own (QVR_SVC_WALLKICK to its player; flatanimsync: it was one for every seat, the last seat's kick drawn
+// on every seat's body).
+[[nodiscard]] LegKick& seatKick()
+{
+    return seat::part<LegKick>(seat::current(), seat::Part::WallKick);
+}
+
+// flatanimsync: another player's wall kick as posed now (avatar::poseOther: bodyaction::posingOther), from his action.
+LegKick seenKick; // seat-shared: filled afresh from each other body's action as it is posed
+
+// The kick of the body posed now: another player's (seenKick) or the seat's own.
+[[nodiscard]] LegKick& lk()
+{
+    const bodyaction::Actor* o = bodyaction::posingOther();
+    if (!o)
+    {
+        return seatKick();
+    }
+    const bool on   = o->action.kind == bodyaction::WallKick;
+    seenKick.at     = cl.time - static_cast<double>(o->action.since);
+    seenKick.normal = o->action.normal;
+    seenKick.side   = on ? o->action.side() : -1;
+    return seenKick;
+}
 
 [[nodiscard]] float smooth(float x)
 {
@@ -72,6 +97,7 @@ LegKick legKick; // seat-shared: his own drawn foot's kick (QVR_SVC_WALLKICK); s
 // The kick's share now (0 none), out and back over vr_walljump_leg_time.
 [[nodiscard]] float legShare()
 {
+    const LegKick& legKick = lk();
     if (legKick.side < 0)
     {
         return 0.f;
@@ -389,7 +415,7 @@ void finish()
                 Cbuf_AddText(
                     va("-jump\nvr_walljump %d\nvr_stamina_set %d\n", c == Case::Off ? 0 : 1, c == Case::Tired ? 0 : 1));
             }
-            if (!(static_cast<int>(p->v.flags) & FL_ONGROUND) || cl.time - legKick.at < 1.0)
+            if (!(static_cast<int>(p->v.flags) & FL_ONGROUND) || cl.time - seatKick().at < 1.0)
             {
                 t.frames = 2; // (still landing: wait on)
             }
@@ -589,8 +615,9 @@ void parseKick()
     {
         return;
     }
-    legKick.at     = cl.time;
-    legKick.normal = glm::normalize(n);
+    LegKick& legKick = seatKick();
+    legKick.at       = cl.time;
+    legKick.normal   = glm::normalize(n);
     // The leg nearer the wall: the body's left is the view's yaw's left.
     const float     yaw = glm::radians(cl.viewangles[YAW]);
     const glm::vec3 left{-za::sin(yaw), za::cos(yaw), 0.f};
@@ -600,6 +627,7 @@ void parseKick()
 
 bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir, float& stretch)
 {
+    const LegKick& legKick = lk();
     if (side != legKick.side)
     {
         return false;
@@ -625,7 +653,7 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
 
 float footToes(int side, glm::vec3& toes)
 {
-    if (side != legKick.side)
+    if (side != lk().side)
     {
         return 0.f;
     }
@@ -636,6 +664,25 @@ float footToes(int side, glm::vec3& toes)
 void init()
 {
     Cmd_AddCommand("vr_walljump_test", test_f); // Debug > Tests
+}
+
+bool action(bodyaction::State& out)
+{
+    const LegKick& k = seatKick();
+    if (k.side < 0)
+    {
+        return false;
+    }
+    const float since = static_cast<float>(cl.time - k.at);
+    if (since < 0.f || since > za::clamp(vr_walljump_leg_time.value, 0.05f, 2.f))
+    {
+        return false;
+    }
+    out.kind   = bodyaction::WallKick;
+    out.flags  = k.side ? bodyaction::flagRight : 0;
+    out.since  = since;
+    out.normal = k.normal;
+    return true;
 }
 
 void testFrame()

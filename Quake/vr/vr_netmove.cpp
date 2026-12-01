@@ -167,6 +167,12 @@ constexpr void visitMove(WireMove& m, V& v)
     v.real(b.headHeight, 1000.f);
     v.real(b.standingHeight, 1000.f);
     v.real(b.leanHold, 255.f);
+    v.integer(b.action.kind); // (flatanimsync: his body action, as writeBodyPose)
+    v.integer(b.action.flags);
+    v.real(b.action.since, 1000.f);
+    v.real(b.action.speed, 255.f);
+    v.real(b.action.aimRel, 8.f);
+    v.abs(b.action.normal, 127.f);
     VrDrawnHolsters& hs = r.holsters;
     v.integer(hs.valid);
     v.integer(hs.weapons);

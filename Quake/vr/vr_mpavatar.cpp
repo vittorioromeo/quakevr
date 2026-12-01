@@ -1928,6 +1928,8 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
     who.lying      = (a.moves & avatarLying) != 0;
     who.sliding    = a.sliding; // (mpslide: his slide pose, the server's word, as his own client poses it)
     who.waterlevel = (a.moves >> avatarWaterShift) & 3;
+    // (flatanimsync: his kick, stomp, leg sweep, wall kick, as his client poses them; none on a dead body)
+    who.action = doll ? bodyaction::State{} : a.body.action;
     // (B5c: his holds, the server's -- his climbing trunk and feet)
     for (int h = 0; h < 2; h++)
     {
@@ -2759,6 +2761,7 @@ Avatar blend(const Avatar& p, const Avatar& a, float t)
         b.body.headHeight     = glm::mix(p.body.headHeight, a.body.headHeight, t);
         b.body.standingHeight = glm::mix(p.body.standingHeight, a.body.standingHeight, t);
         b.body.leanHold       = glm::mix(p.body.leanHold, a.body.leanHold, t);
+        b.body.action         = bodyaction::blend(p.body.action, a.body.action, t); // (flatanimsync)
     }
     for (int side = 0; side < 2; side++)
     {
