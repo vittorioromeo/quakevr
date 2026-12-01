@@ -4919,7 +4919,8 @@ QVR_CYCLE(vr_flat_dlss_fg, "Frame Generation",
     "component downloads it).",
     {0.f, "Off"}, {1.f, "2x"}, {2.f, "3x"}, {3.f, "4x"})
 QVR_SLIDER(vr_flat_upscale_sharpness, "Sharpening", 0.f, 1.f, 0.05f, "%.2f", noExt,
-    "How much the upscaler sharpens the desktop screen's view (FSR, NIS). Too much makes edges shimmer.")
+    "How much the desktop screen's view is sharpened: by the upscaler (FSR, NIS), or after DLSS. Too much makes edges "
+    "shimmer.")
 QVR_CYCLE(vr_flat_reflex, "NVIDIA Reflex",
     "Less delay between your mouse and the screen: the game reads your input as late as the graphics card allows, "
     "so finished frames don't queue up. On + Boost also keeps the card's clocks up (more power). It also caps the "

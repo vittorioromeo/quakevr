@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_main.c -- server main program
 
+// QVR BEGIN: includes (the quakedef.h split: this file's own)
 #include "q_version.h"
 #include "q_defs.h"
 #include <stdio.h>
@@ -62,6 +63,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 server_t	sv;
 server_static_t	svs;
@@ -192,10 +194,12 @@ void SV_Init (void)
 	extern	cvar_t	sv_altnoclip; //johnfitz
 	extern	cvar_t	sv_gameplayfix_random;
 	extern	cvar_t	sv_gameplayfix_elevators;
-	extern	cvar_t	sv_fastpushmove; // QVR
-	extern	cvar_t	sv_perf_off; // QVR (questopt5; world.c)
-	extern	void	SV_HullTraceInit (void); // QVR (world.c)
-	extern	void	SV_PushGridStats_f (void); // QVR
+	// QVR BEGIN: the pushers' grid, the speed-ups' A/B switch, the hull traces (sv_phys.c, world.c)
+	extern	cvar_t	sv_fastpushmove;
+	extern	cvar_t	sv_perf_off; // (questopt5; world.c)
+	extern	void	SV_HullTraceInit (void); // (world.c)
+	extern	void	SV_PushGridStats_f (void);
+	// QVR END
 	extern	cvar_t	sv_autoload;
 	extern	cvar_t	sv_autosave;
 	extern	cvar_t	sv_autosave_interval;
@@ -219,10 +223,12 @@ void SV_Init (void)
 	Cvar_RegisterVariable (&sv_gameplayfix_random);
 	Cvar_RegisterVariable (&sv_random_seed); // QVR
 	Cvar_RegisterVariable (&sv_gameplayfix_elevators);
+	// QVR BEGIN: the pushers' candidate grid (sv_phys.c)
 	Cvar_RegisterVariable (&sv_fastpushmove); // QVR: the pushers' candidate grid (sv_phys.c)
 	Cvar_RegisterVariable (&sv_perf_off); // QVR (questopt5): the server's speed-ups off by bit, for A/B (world.c)
 	Cmd_AddCommand ("sv_pushgrid_stats", SV_PushGridStats_f); // QVR
 	SV_HullTraceInit (); // QVR: sv_fte_hulltrace, sv_hulltrace_compare (world.c)
+	// QVR END
 	Cvar_RegisterVariable (&sv_netsort);
 	Cvar_RegisterVariable (&sv_autoload);
 	Cvar_RegisterVariable (&sv_autosave);
@@ -309,6 +315,8 @@ Larger attenuations will drop off.  (max 4 attenuation)
 
 ==================
 */
+// QVR BEGIN: SV_StartSound's message written on its own (SV_WriteSound: any buffer, the hands' channels, a pitch),
+// SV_StartSoundPitch
 /*
 QVR: writes a start-sound message for entity number `ent` (any channel 0 .. SND_MAX_CHANNEL, precache index
 `sound_num`) at `origin`, at playback rate `pitch` (1 as recorded: SND_PITCH), into `buf`. False if the protocol
@@ -354,7 +362,7 @@ qboolean SV_WriteSound (sizebuf_t *buf, int ent, int channel, int sound_num, int
 	}
 	//johnfitz
 
-	// QVR: the pitch (SND_PITCH), to a 4000th
+	// the pitch (SND_PITCH), to a 4000th
 	speed = (int) (CLAMP (SND_PITCH_MIN, pitch, SND_PITCH_MAX) * 4000.f + 0.5f);
 	if (speed != 4000 && sv.protocol != PROTOCOL_NETQUAKE)
 		field_mask |= SND_PITCH;
@@ -448,6 +456,7 @@ void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int v
 		SV_WriteSound (&sv.reliable_datagram, ent, channel, sound_num, volume, attenuation, origin, pitch);
 	else if (SV_WriteSound (&sv.datagram, ent, channel, sound_num, volume, attenuation, origin, pitch))
 		VR_BroadcastMessageEnd (); // QVR: a boundary (vr/vr_server.cpp)
+		// QVR END
 }
 
 /*
@@ -497,7 +506,7 @@ CLIENT SPAWNING
 ==============================================================================
 */
 
-qboolean SV_IsLocalClient (const client_t *client)
+qboolean SV_IsLocalClient (const client_t *client) // QVR: was static (server.h: the VR code's too)
 {
 	return NET_QSocketIsLocal (client->netconnection); // QVR: (net_main.c: the one test)
 }
@@ -567,6 +576,7 @@ void SV_SendServerinfo (client_t *client)
 
 	client->sendsignon = PRESPAWN_FLUSH;
 	client->spawned = false;		// need prespawn, spawn, etc
+	// QVR BEGIN: until .message goes out (SV_SendClientMessages; SV_SignonReplyStale)
 	client->serverinfo_unsent = true; // QVR: until .message goes out (SV_SendClientMessages; SV_SignonReplyStale)
 
 	// QVR: the client clears its stats on svc_serverinfo (CL_ClearState), so forget what it was sent: a stat whose
@@ -579,6 +589,7 @@ void SV_SendServerinfo (client_t *client)
 		VR_HeapFree (client->oldstats_s[i]);
 		client->oldstats_s[i] = NULL;
 	}
+	// QVR END
 }
 
 /*
@@ -597,7 +608,7 @@ void SV_ConnectClient (int clientnum)
 	struct qsocket_s *netconnection;
 	int				i;
 	float			spawn_parms[NUM_SPAWN_PARMS];
-	int				loadedslot;
+	int				loadedslot; // QVR: a loaded game's slot with its saved player (below)
 
 	client = svs.clients + clientnum;
 
@@ -610,10 +621,11 @@ void SV_ConnectClient (int clientnum)
 // set up the client_t
 	netconnection = client->netconnection;
 
-	// QVR: a loaded game's slot keeps its parms only when it holds a saved player (a coop save's empty slot: a new
+	// QVR BEGIN: a loaded game's slot keeps its parms only when it holds a saved player (a coop save's empty slot: a new
 	// player's, vr/vr_coopsave.cpp)
 	loadedslot = VR_CoopSlotLoaded (clientnum);
 	if (loadedslot)
+	// QVR END
 		memcpy (spawn_parms, client->spawn_parms, sizeof(spawn_parms));
 	memset (client, 0, sizeof(*client));
 	client->netconnection = netconnection;
@@ -627,7 +639,7 @@ void SV_ConnectClient (int clientnum)
 	client->message.maxsize = sizeof(client->msgbuf);
 	client->message.allowoverflow = true;		// we can catch it
 
-	if (loadedslot)
+	if (loadedslot) // QVR: was sv.loadgame
 	{
 		memcpy (client->spawn_parms, spawn_parms, sizeof(spawn_parms));
 		VR_ClientLoadedBits (client); // QVR: a grip held when saved is no new press (vr/vr_server.cpp)
@@ -638,10 +650,12 @@ void SV_ConnectClient (int clientnum)
 		PR_ExecuteProgram (pr_global_struct->SetNewParms);
 		for (i=0 ; i<NUM_SPAWN_PARMS ; i++)
 			client->spawn_parms[i] = (&pr_global_struct->parm1)[i];
-		VR_StoreSpawnParms (clientnum); // QVR
-		// QVR: (B15) a player back in a coop game he left, by his name: his level-start parms (vr/vr_coopsave.cpp)
+		// QVR BEGIN: the parms kept; (B15) a player back in a coop game he left, by his name: his level-start parms
+		// (vr/vr_coopsave.cpp)
+		VR_StoreSpawnParms (clientnum);
 		VR_CoopRejoinParms (clientnum, NET_QSocketLocalSeat (netconnection) == 0 ? cl_name.string
 			: NET_QSocketGetQvrName (netconnection), NET_QSocketGetQvrKey (netconnection)); // (a seat 1-3: its name)
+		// QVR END
 	}
 
 	SV_SendServerinfo (client);
@@ -658,7 +672,7 @@ void SV_CheckForNewClients (void)
 {
 	struct qsocket_s	*ret;
 	int				i;
-	qboolean		islocal;
+	qboolean		islocal; // QVR: (the coop slot's pick, below)
 
 //
 // check for new connections
@@ -672,7 +686,7 @@ void SV_CheckForNewClients (void)
 	//
 	// init a new client structure
 	//
-		// QVR: in a loaded coop game, the saved player's slot of his name (vr/vr_coopsave.cpp): a remote player's from
+		// QVR BEGIN: in a loaded coop game, the saved player's slot of his name (vr/vr_coopsave.cpp): a remote player's from
 		// his connect request, the host's own client's from his settings; the host's own client always slot 0
 		islocal = NET_QSocketLocalSeat (ret) == 0; // (splitscreen seats 1-3 take free slots, as network players)
 		i = VR_CoopPickSlot (islocal ? cl_name.string : NET_QSocketGetQvrName (ret), NET_QSocketGetQvrKey (ret), islocal);
@@ -680,6 +694,7 @@ void SV_CheckForNewClients (void)
 			for (i=0 ; i<svs.maxclients ; i++)
 				if (!svs.clients[i].active)
 					break;
+		// QVR END
 		if (i == svs.maxclients)
 			Sys_Error ("Host_CheckForNewClients: no free clients");
 
@@ -775,7 +790,7 @@ byte *SV_FatPVS (vec3_t org, qmodel_t *worldmodel) //johnfitz -- added worldmode
 	if (fatpvs == NULL || fatbytes > fatpvs_capacity)
 	{
 		fatpvs_capacity = fatbytes;
-		fatpvs = (byte *) VR_HeapRealloc (fatpvs, fatpvs_capacity);
+		fatpvs = (byte *) VR_HeapRealloc (fatpvs, fatpvs_capacity); // QVR: was realloc (the counted heap: vr_alloccount)
 		if (!fatpvs)
 			Sys_Error ("SV_FatPVS: realloc() failed on %d bytes", fatpvs_capacity);
 	}
@@ -870,21 +885,23 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 	numents = 1;
 
 // add all other entities that touch the pvs
-	// QVR (questopt5-4): the edicts with a model only (the edict index's .modelindex not 0; ad_sepulcher: 2,613 of 4,568),
+	// QVR BEGIN (questopt5-4): the edicts with a model only (the edict index's .modelindex not 0; ad_sepulcher: 2,613 of 4,568),
 	// in edict order as the walk; -1: no index (sv_perf_off 128), the walk.
 	modelnext = VR_EdictIndex_NextModel (0);
 	for (e = modelnext < 0 ? 1 : modelnext; e > 0 && e < qcvm->num_edicts; e = modelnext < 0 ? e + 1 : (modelnext = VR_EdictIndex_NextModel (e)))
+	// QVR END
 	{
-		ent = EDICT_NUM (e);
+		ent = EDICT_NUM (e); // QVR: was NEXT_EDICT in the for (the index's order above)
 		if (ent != clent)	// clent already added before the loop
 		{
 			// ignore ents without visible models
 			if (!ent->v.modelindex || !PR_GetString(ent->v.model)[0])
 				continue;
 
-			// QVR: a dead player whose ragdoll body lies there: the others see the body (vr/vr_deathview.cpp)
+			// QVR BEGIN: a dead player whose ragdoll body lies there: the others see the body (vr/vr_deathview.cpp)
 			if (VR_SV_HiddenFromOthers (ent))
 				continue;
+			// QVR END
 
 			//johnfitz -- don't send model>255 entities if protocol is 15
 			if (sv.protocol == PROTOCOL_NETQUAKE && (int)ent->v.modelindex & 0xFF00)
@@ -1110,9 +1127,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 		if (bits & U_MODEL2)
 			MSG_WriteByte(msg, (int)ent->v.modelindex >> 8);
 		if (bits & U_LERPFINISH)
-		{
 			MSG_WriteByte(msg, (byte)(Q_rint((ent->v.nextthink-qcvm->time)*255)));
-		}
 		//johnfitz
 		VR_WriteEntityUpdate (msg, ent, bits); // QVR
 		VR_SnapTake (msg, entstart, e); // QVR: a remote client's snapshot takes it (vr/vr_netsnap.cpp; none: as written)
@@ -1359,7 +1374,7 @@ qboolean SV_SendClientDatagram (client_t *client)
 	msg.overflowed = false;
 
 	//johnfitz -- if client is nonlocal, use smaller max size so packets aren't fragmented
-	if (!SV_IsLocalClient (client))
+	if (!SV_IsLocalClient (client)) // QVR: was its address string compared with "LOCAL"
 		msg.maxsize = DATAGRAM_MTU;
 	else // QVR: the loopback's one buffer takes this and the reliable message sent after it (whose overflow is a Sys_Error)
 		msg.maxsize = q_max (1024, q_min (msg.maxsize, NET_MAXMESSAGE - 16 - client->message.cursize));
@@ -1382,6 +1397,7 @@ qboolean SV_SendClientDatagram (client_t *client)
 		VR_SnapEnd (&msg); // QVR: ... with the avatars it sees, delta-coded against the one it acknowledged
 
 // copy the server datagram if there is space
+	// QVR BEGIN: the frames' before it he got no datagram (vr_net_sendhz, B13c)
 	VR_WriteHeldBroadcast (&msg, client); // QVR: the frames' before it he got no datagram (vr_net_sendhz, B13c)
 	{
 		// QVR: as much of it as fits, whole messages (it was all or none: a frame of many effects lost them all); a
@@ -1392,6 +1408,7 @@ qboolean SV_SendClientDatagram (client_t *client)
 	VR_WriteScoped (&msg, SV_IsLocalClient (client), snap);
 	VR_WriteMeleeArcs (&msg, client); // QVR: Show Melee Arcs' armed swings, to a remote client drawing them (vr/vr_meleeshow.cpp)
 	VR_WritePlayerPositions (&msg, client); // QVR: the other players' places, for the player markers (vr/vr_coopmarkers.cpp)
+	// QVR END
 
 // send the datagram
 	if (NET_SendUnreliableMessage (client->netconnection, &msg) == -1)
@@ -1461,7 +1478,7 @@ void SV_WriteStats (client_t *client)
 			if (!os)	os="";
 			if (strcmp(os,ns))
 			{
-				VR_HeapFree(client->oldstats_s[i]);
+				VR_HeapFree(client->oldstats_s[i]); // QVR: was free (the counted heap)
 				client->oldstats_s[i] = strdup(ns);
 
 				MSG_WriteByte (&client->message, svc_stufftext);
@@ -1552,6 +1569,7 @@ void SV_SendNop (client_t *client)
 	client->last_message = realtime;
 }
 
+// QVR BEGIN: a frame off a remote client's send rate (vr_net_sendhz, B13c): his share of the frame's...
 /*
 =======================
 SV_HoldClientDatagram
@@ -1574,6 +1592,7 @@ static void SV_HoldClientDatagram (client_t *client)
 	VR_NoteClientSight (client->edict, pvs, org);
 	VR_HoldBroadcast (client);
 }
+// QVR END
 
 /*
 =======================
@@ -1595,11 +1614,13 @@ void SV_SendClientMessages (void)
 
 		if (host_client->spawned)
 		{
+			// QVR BEGIN: the harness's lockstep: a held frame sends its players nothing new (vr_mptest.cpp, B14e)
 			if (VR_LockstepSkipsDatagram (i))
 				; // QVR: the harness's lockstep: a held frame sends its players nothing new (vr_mptest.cpp, B14e)
 			else if (!VR_SendsDatagramNow (host_client))
 				SV_HoldClientDatagram (host_client); // QVR: off his send rate's beat (vr_net_sendhz, B13c): his broadcast kept
 			else if (!SV_SendClientDatagram (host_client))
+			// QVR END
 				continue;
 		}
 		else
@@ -1613,10 +1634,11 @@ void SV_SendClientMessages (void)
 			{
 				if (realtime - host_client->last_message > 5)
 					SV_SendNop (host_client);
-				// QVR: (mpoverflow) what the game sends him while he loads the map (a Quest's load: many seconds of a
+				// QVR BEGIN: (mpoverflow) what the game sends him while he loads the map (a Quest's load: many seconds of a
 				// busy deathmatch's reliable messages) held on his backlog instead of overflowing his buffer
 				if (!host_client->message.overflowed)
 					VR_ReliableBacklog (host_client, false);
+				// QVR END
 				continue;	// don't send out non-signon messages
 			}
 			if (host_client->sendsignon == PRESPAWN_SIGNONBUFS)
@@ -1652,7 +1674,7 @@ void SV_SendClientMessages (void)
 		// check for an overflowed message.  Should only happen
 		// on a very fucked up connection that backs up a lot, then
 		// changes level
-		// QVR: (mpoverflow) or a stream backed up (no acknowledgement from him: his game paused, his Wi-Fi stalled):
+		// QVR BEGIN: (mpoverflow) or a stream backed up (no acknowledgement from him: his game paused, his Wi-Fi stalled):
 		// past half the buffer it goes on to his backlog, sent on in whole parts (vr/vr_server.cpp)
 		if (!host_client->message.overflowed && !host_client->dropasap)
 		{
@@ -1672,6 +1694,7 @@ void SV_SendClientMessages (void)
 			if (backlog)
 				continue;
 		}
+		// QVR END
 		if (host_client->message.overflowed)
 		{
 			VR_ReliableOverflowed (host_client); // QVR: why, said here and told to him
@@ -1766,12 +1789,14 @@ int SV_ModelIndex (const char *name)
 		if (!strcmp(sv.model_precache[i], name))
 			return i;
 	if (i==MAX_MODELS || !sv.model_precache[i])
+	// QVR BEGIN: a name set without its precache: late, not a crash
 	{
-		int late = VR_ModelIndexNotPrecached (name); // QVR: a name set without its precache: late, not a crash
+		int late = VR_ModelIndexNotPrecached (name);
 		if (late >= 0)
 			return late;
 		Sys_Error ("SV_ModelIndex: model %s not precached", name);
 	}
+	// QVR END
 	return i;
 }
 
@@ -2156,11 +2181,14 @@ This is called at the start of each level
 ================
 */
 
+// QVR BEGIN: a map's load, a scope of its own for the profiler (its hitch log).
 static void SV_SpawnServerRun (const char *server);
 
 // QVR: a map's load, a scope of its own for the profiler (its hitch log).
+// QVR END
 void SV_SpawnServer (const char *server)
 {
+	// QVR BEGIN: never a campaign switch here (map and load chose it before they disconnected)
 	VR_TRACY_SCOPE("Map load");
 	VR_TracyText(server);
 	VR_CheckSpawnCampaignMap (server); // QVR: never a campaign switch here (map and load chose it before they disconnected)
@@ -2173,6 +2201,7 @@ void SV_SpawnServer (const char *server)
 static void SV_SpawnServerRun (const char *server)
 {
 	VR_TimeLoadBegin (server); // QVR: load timing (vr_startup_times)
+	// QVR END
 	static char	dummy[8] = { 0,0,0,0,0,0,0,0 };
 	edict_t		*ent;
 	int			i, signonsize;
@@ -2214,12 +2243,14 @@ static void SV_SpawnServerRun (const char *server)
 // set up the new server
 //
 	//memset (&sv, 0, sizeof(sv));
+	// QVR BEGIN: the map's load timed and zoned (profiling builds); kept models, the server's random seed, the rig
 	VR_TRACY_DETAIL (1, "spawn: clear memory", Host_ClearMemory ()); // QVR: (profiling builds: a zone)
 	VR_TimeMark ("server: clear memory"); // QVR
 	VR_TRACY_DETAIL (1, "spawn: item boxes kept", Host_KeepMapModels ()); // QVR: loaded once, kept across maps (vr/vr_modelkeep.cpp)
 	VR_TimeMark ("server: item boxes kept across maps"); // QVR
 	VR_ServerRandomMapLoad (); // QVR: the server's random numbers seeded (sv_random_seed), before anything spawns
 	VR_Rig2Latch (); // QVR: vr_rig2 read for this map (the grunt's rig: vr/vr_rig2.cpp)
+	// QVR END
 
 	q_strlcpy (sv.name, server, sizeof(sv.name));
 	if (developer.value || map_checks.value)
@@ -2244,7 +2275,7 @@ static void SV_SpawnServerRun (const char *server)
 // allocate server memory
 	/* Host_ClearMemory() called above already cleared the whole sv structure */
 	qcvm->max_edicts = CLAMP (MIN_EDICTS,(int)max_edicts.value,MAX_EDICTS); //johnfitz -- max_edicts cvar
-	qcvm->edicts = (edict_t *) VR_HeapMalloc (qcvm->max_edicts*qcvm->edict_size); // ericw -- sv.edicts switched to use malloc()
+	qcvm->edicts = (edict_t *) VR_HeapMalloc (qcvm->max_edicts*qcvm->edict_size); // ericw -- sv.edicts switched to use malloc() (QVR: the counted heap's)
 	if (!qcvm->edicts)
 		Sys_Error ("SV_SpawnServer: out of memory (%d edicts x %d bytes)", qcvm->max_edicts, qcvm->edict_size);
 	ClearLink (&qcvm->free_edicts);
@@ -2322,6 +2353,7 @@ static void SV_SpawnServerRun (const char *server)
 // serverflags are for cross level information (sigils)
 	pr_global_struct->serverflags = svs.serverflags;
 
+	// QVR BEGIN: the VR hooks round the entities' spawn, timed and zoned (was ED_LoadFromFile alone)
 	VR_TRACY_DETAIL (1, "spawn: VR before load", VR_OnSpawnServerBeforeLoad ()); // QVR
 	VR_TimeMark ("server: submodels, VR before load"); // QVR
 	VR_StepBegin ("server: entities spawned"); // QVR
@@ -2330,6 +2362,7 @@ static void SV_SpawnServerRun (const char *server)
 	VR_TRACY_DETAIL (1, "spawn: VR spawned", VR_OnSpawnServerSpawned ()); // QVR
 	VR_TimeMark ("server: monsters' limbs and hulls (VR spawned)"); // QVR
 	VR_TimeMark ("server: entities spawned"); // QVR
+	// QVR END
 
 	sv.active = true;
 

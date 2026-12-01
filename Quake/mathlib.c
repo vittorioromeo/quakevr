@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // mathlib.c -- math primitives
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include <string.h>
 #include <math.h>
@@ -34,6 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #endif
 #include "gl_model.h"
 #include "glquake.h"
+// QVR END
 
 vec3_t vec3_origin = {0,0,0};
 vec4_t vec4_origin = {0,0,0,0};
@@ -112,39 +114,7 @@ float	anglemod(float a)
 	return a;
 }
 
-/*
-==================
-AngleMod360
-
-QVR: a wrapped into [0, 360), exactly (no 1/65536-turn steps, unlike anglemod
-above, and no int overflow for big a); 0 for inf/NaN. QuakeC's anglemod builtin:
-the QC loop it replaces took a step per 360 degrees (anglemod(100 * time)).
-==================
-*/
-float AngleMod360 (float a)
-{
-	double d;
-
-	if (a >= 0.f && a < 360.f) // already in range: most callers (a yaw)
-		return a;
-	if (fabsf (a) < 16777216.f) // 2^24: q * 360 and a - q * 360 are exact doubles
-	{
-		d = (double)a - 360.0 * floor ((double)a / 360.0);
-		if (d < 0.0) // the division rounded up onto an integer
-			d += 360.0;
-	}
-	else if (!IS_NAN (a)) // (inf too: exponent all ones)
-	{
-		d = fmod ((double)a, 360.0); // exact
-		if (d < 0.0)
-			d += 360.0;
-	}
-	else
-		return 0.f;
-
-	a = (float)d;
-	return a < 360.f ? a : 0.f; // just under 360 can round up to it
-}
+#include "vr/iw/mathlib_anglemod.c" // QVR: AngleMod360 and its kin (moved out as it was)
 
 /*
 ==================

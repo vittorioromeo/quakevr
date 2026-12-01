@@ -24,10 +24,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __MATHLIB_H
 #define __MATHLIB_H
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 
 // mathlib.h
 
+// QVR END
 
 #ifndef M_PI
 #define M_PI		3.14159265358979323846	// matches value in gcc v2 math.h
@@ -37,10 +39,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define DEG2RAD(a)		((a) * M_PI_DIV_180)
 #define RAD2DEG(a)		((a) * (180.0 / M_PI))
 
+// QVR BEGIN: C++ linkage (the whole header)
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 struct mplane_s;
 
 extern vec3_t vec3_origin;
@@ -169,13 +173,15 @@ qboolean RayVsBox (const vec3_t org, const vec3_t rcpdelta, const vec3_t mins, c
 
 /*==========================================================================*/
 
+// QVR BEGIN: SIMD: q_simd.h (includes rounds: <emmintrin.h> only where SSE2 is called)
 /* SIMD: USE_SIMD / USE_SSE2 (q_simd.h); the files that call SSE2 intrinsics include <emmintrin.h> themselves */
 #include "q_simd.h"
+// QVR END
 
 /*==========================================================================*/
 
 #ifdef __cplusplus
-}
+} // QVR: C++ linkage (the whole header)
 #endif
 #endif	/* __MATHLIB_H */
 

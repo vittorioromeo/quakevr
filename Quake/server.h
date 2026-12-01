@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef QUAKE_SERVER_H
 #define QUAKE_SERVER_H
 
+// QVR BEGIN: includes and C linkage (the quakedef.h split; C++ includers)
 #include "q_defs.h"
 #include "q_items.h"
 #include "progs.h"
@@ -30,6 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 // server.h
 
@@ -290,10 +292,12 @@ qboolean SV_IsLocalClient (const client_t *client); // QVR: the listen host's ow
 void SV_StartParticle (vec3_t org, vec3_t dir, int color, int count);
 void SV_StartSound (edict_t *entity, int channel, const char *sample, int volume,
     float attenuation);
+// QVR BEGIN: pitched sounds and the start-sound message on its own
 void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int volume,
-    float attenuation, float pitch); // QVR: at a playback rate (protocol.h SND_PITCH)
+    float attenuation, float pitch); // at a playback rate (protocol.h SND_PITCH)
 qboolean SV_WriteSound (sizebuf_t *buf, int ent, int channel, int sound_num, int volume, float attenuation,
-    const vec3_t origin, float pitch); // QVR: the start-sound message (SV_StartSound's; the physics sounds')
+    const vec3_t origin, float pitch); // the start-sound message (SV_StartSound's; the physics sounds')
+// QVR END
 void SV_LocalSound (client_t *client, const char *sample); // for 2021 rerelease
 qboolean SV_VisibleToClient (edict_t *client, edict_t *test, struct qmodel_s *worldmodel); // QVR: declared for vr_server.cpp
 
@@ -327,10 +331,10 @@ void SV_MoveToGoal (void);
 void SV_CheckForNewClients (void);
 void SV_RunClients (void);
 void SV_SaveSpawnparms (void);
-void SV_SendServerinfo (client_t *client);
+void SV_SendServerinfo (client_t *client); // QVR: declared for host_cmd.c's held commands and vr_server.cpp
 void SV_SpawnServer (const char *server);
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: closes the C linkage above
 }
 #endif
 #endif	/* QUAKE_SERVER_H */

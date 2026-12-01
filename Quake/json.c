@@ -17,11 +17,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <string.h>
 #include "common.h"
 #include "vr/vr_alloccount.h"
+// QVR END
 #include "json.h"
 #include "json.h"
 
@@ -163,7 +165,7 @@ json_t *JSON_Parse (const char *text)
 	if (numtokens <= 0)
 		return NULL;
 
-	tokens = (jsmntok_t *) VR_HeapMalloc (sizeof (*tokens) * numtokens);
+	tokens = (jsmntok_t *) VR_HeapMalloc (sizeof (*tokens) * numtokens); // QVR: the counted heap (vr_alloc_sites)
 	if (!tokens)
 		return NULL;
 
@@ -172,7 +174,7 @@ json_t *JSON_Parse (const char *text)
 	if (i != numtokens)
 	{
 	free_tokens:
-		VR_HeapFree (tokens);
+		VR_HeapFree (tokens); // QVR: the counted heap (vr_alloc_sites)
 		return NULL;
 	}
 
@@ -180,7 +182,7 @@ json_t *JSON_Parse (const char *text)
 		if (tokens[i].type == JSMN_STRING)
 			len += tokens[i].end - tokens[i].start + 1;
 
-	json = (json_t *) VR_HeapCalloc (sizeof (json_t) + sizeof (jsonentry_t) * numtokens + len, 1);
+	json = (json_t *) VR_HeapCalloc (sizeof (json_t) + sizeof (jsonentry_t) * numtokens + len, 1); // QVR: the counted heap (vr_alloc_sites)
 	if (!json)
 		goto free_tokens;
 	entries = (jsonentry_t *) (json + 1);
@@ -246,7 +248,7 @@ json_t *JSON_Parse (const char *text)
 	}
 	*strings++ = '\0';
 
-	VR_HeapFree (tokens);
+	VR_HeapFree (tokens); // QVR: the counted heap (vr_alloc_sites)
 
 	return json;
 }
@@ -258,7 +260,7 @@ JSON_Free
 */
 void JSON_Free (json_t *json)
 {
-	VR_HeapFree (json);
+	VR_HeapFree (json); // QVR: the counted heap (vr_alloc_sites)
 }
 
 /*

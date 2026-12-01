@@ -23,12 +23,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_SCREEN_H
 #define _QUAKE_SCREEN_H
 
+// QVR BEGIN: includes (includes rounds) and C linkage for the C++ files
 #include "cvar.h"
 #include "vid.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 // screen.h
 
@@ -39,6 +41,7 @@ void SCR_UpdateScreen (void);
 
 void SCR_UpdateZoom (void);
 void SCR_CenterPrint (const char *str);
+// QVR BEGIN: splitscreen tiles, timed centre prints and the tips (vr_seat_test, vr_tips.cpp)
 void SCR_CenterPrintFor (const char *str, float seconds); // QVR: shown `seconds` at least (a view message without a headset)
 void SCR_ClearCenterString (void); // QVR: the current seat's centre print gone (vr_seat_test)
 // QVR: splitscreen phase 7 (docs/vr-port/SPLITSCREEN.md section 15): each seat in play drawn in its tile of the window.
@@ -54,6 +57,7 @@ void SCR_LayoutTileOf (int n, int i, int w, int h, vrect_t *out); // tile i of n
 qboolean SCR_MenuWindowBegin (int *left, int *top); // splitmenu2: a seat 2-4's menu's tile made the window for the menus' input (true: swapped); left, top: its corner, window pixels top down
 void SCR_MenuWindowEnd (qboolean began); // ... and back
 qboolean SCR_CenterPrintShowing (void); // QVR: a centre print is up (the tips wait: vr_tips.cpp)
+// QVR END
 
 void SCR_BeginLoadingPlaque (void);
 void SCR_EndLoadingPlaque (void);
@@ -148,8 +152,10 @@ extern	hudstyle_t	hudstyle;
 
 extern int scr_tileclear_updates; //johnfitz
 
+// QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* _QUAKE_SCREEN_H */
 

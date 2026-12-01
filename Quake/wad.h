@@ -23,8 +23,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_WAD_H
 #define _QUAKE_WAD_H
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 
+// QVR END
 //===============
 //   TYPES
 //===============
@@ -44,11 +46,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define	WADFILENAME "gfx.wad" //johnfitz -- filename is now hard-coded for honesty
 
+// QVR BEGIN: tagged for forward typedefs (vr_api.h)
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 typedef struct qpic_t // QVR (includes12): tagged for forward typedefs (vr_api.h)
+// QVR END
 {
 	int			width, height;
 	byte		data[4];			// variably sized
@@ -85,7 +89,7 @@ void	*W_GetLumpNum (int num);
 void SwapPic (qpic_t *pic);
 
 #ifdef __cplusplus
-}
+} // QVR: C++ linkage (the whole header)
 #endif
 #endif	/* _QUAKE_WAD_H */
 
