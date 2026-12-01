@@ -703,6 +703,7 @@ try
                 Mirrors = urls,
                 Size = Opt("size") is { } sz ? long.Parse(sz) : NvidiaDlss.Size,
                 Sha256 = Opt("sha256") ?? NvidiaDlss.Sha256,
+                FrameGeneration = Opt("url") is null ? NvidiaDlss.FrameGeneration : null, // (NVIDIA's own: nvngx_dlssg.dll too)
                 DownloadDir = DownloadsDir(dlssSandbox),
             }, log, CancellationToken.None);
             Console.WriteLine($"dlss: {result.Kind}: {result.Message}");
