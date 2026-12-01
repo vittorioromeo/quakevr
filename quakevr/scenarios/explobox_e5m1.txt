@@ -1,0 +1,10 @@
+# explobox_e5m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Dimension of the Past's first map,
+# facing its explosive boxes (the rerelease's func_explode, loose props since agent/explobox; explobox_test.py e5m1).
+title e5m1: push, carry, throw and shoot the explosive boxes
+campaign dopa
+map e5m1
+start -260 -664 24 0
+god
+notarget
+cvar vr_explobox_physics 1
+hint Walk into the small box ahead: it slides. Pick it up (grip near its top), turn it in your hand, throw it. Then shoot one: it blows up where it lies, and the others near it go too.
