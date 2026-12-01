@@ -12,11 +12,16 @@
 // vr_flat_kick_jump_push, a ground one's the tunable's; 4) (kickmelee2) the foot on its body a punch's melee hit
 // (VR_FlatKick_Melee: a blow landed, its hit zone, damage). Each grunt is held still from its spawn till the blow (its
 // yaw kept, its think put off: no idle turn or frames moving its gun). Seeded (rollSeed) before each kick. Each wait is
-// a condition; a wait past giveUp frames is a FAIL "timed out". Ends "flat_kick_disarm_test: N passed, M failed". kickdisarm2
-// (his words 2026-12-01: "only disarm if the kick ends up hitting the weapon almost exactly"): a weapon kick aims where
-// its weapon sticks out farthest from its torso (a grunt holding it wholly on its torso spawned again); each kind ends
-// with a kick on its torso, which must not strike its weapon off. `vr_flat_kick_disarm_test sweep`: ground kicks with
-// the grunt's middle -16..16 units off the foot's path (every 2), the disarm rate printed; its middle must not disarm.
+// a condition; a wait past giveUp frames is a FAIL "timed out". Ends "flat_kick_disarm_test: N passed, M failed".
+// kickdisarm2 (his words 2026-12-01: "only disarm if the kick ends up hitting the weapon almost exactly"): a weapon
+// kick aims where its weapon sticks out farthest from its torso (a grunt holding it wholly on its torso spawned again);
+// each kind ends with a kick on its torso, which must not strike its weapon off. `vr_flat_kick_disarm_test sweep`:
+// ground kicks with the grunt's middle -16..16 units off the foot's path (every 2), the disarm rate printed; its middle
+// must not disarm (kickdisarm3: unless its spot is seen on its gun). kickdisarm3 (his words 2026-12-01: "with the debug
+// visualization clearly showing that the kick target is the enemy's gun disarm volume, the kick fails to disarm the
+// enemy"): last, two ground kicks at a grunt held aiming at him (aimFrame), moved sideways (spotScanOffset) until the
+// kick's spot (spot(), Show Front Kick Spot's marker) is seen on its gun: disarmed by the spot's own strike; then seen
+// on its body clear of the gun: not. `vr_flat_kick_disarm_test spot`: only those two.
 
 #include "vr_flatkick.hpp"
 #include "q_limits.h"
@@ -84,8 +89,21 @@ struct Path
 enum class Aim
 {
     Weapon,
-    Torso
+    Torso,
+    Spot,     // kickdisarm3: the kick's spot (vr_flat_kick_debug's marker) on its weapon, off its torso: disarms
+    SpotTorso // ... the spot on its body, seen clear of its weapon: no disarm
 };
+
+// kickdisarm3: a spot kick's sideways placings (its middle this many units left of the sweep's), tried in turn until
+// the spot lands on its weapon off its torso.
+constexpr int spotScanMost = 21;
+// ... its grunt held aiming at him (monster_army's $shoot4: army_atk4, the shot's frame).
+constexpr float aimFrame = 84.f;
+
+[[nodiscard]] float spotScanOffset(int i)
+{
+    return static_cast<float>((i + 1) / 2) * 2.f * (i % 2 == 1 ? 1.f : -1.f); // 0, 2, -2, 4, -4 ... 20
+}
 
 struct Planned
 {
@@ -107,6 +125,8 @@ struct DisarmTest
     Stage   stage{Stage::Spawn};
     int     runs{3};      // counted kicks on the weapon of each kind (then one on the torso)
     bool    sweep{false}; // kickdisarm2: ground kicks over the weapon's offsets off the path instead (the disarm rate)
+    bool    spotOnly{false}; // kickdisarm3: only the two spot kicks (`vr_flat_kick_disarm_test spot`)
+    int     scan{0};         // kickdisarm3: a spot kick's placing now (spotScanOffset)
     Planned plan[planMost];
     int     planned{0};
     int     sweepKicks{0}, sweepDisarms{0};
@@ -120,6 +140,7 @@ struct DisarmTest
     int       ent{0};
     bool      spawned{false};
     int       kicksWas{0}, disarmsWas{0}, triesWas{0};
+    int       spotWas{0}; // kickdisarm3: the strikes its spot made (GameReport::spotStrikes) before the kick
     int       meleeWas{0}, landedWas{0}; // kickmelee2: the foot's melee hits before the kick
     glm::vec3 from{0.f};
     float     travel{0.f};
@@ -189,7 +210,7 @@ void makePlan(DisarmTest& t)
         }
         return;
     }
-    for (int j = 0; j < 2; j++)
+    for (int j = 0; j < 2 && !t.spotOnly; j++)
     {
         addPlan(t, j == 1, true, Aim::Weapon, 0.f);
         for (int i = 0; i < t.runs; i++)
@@ -198,6 +219,15 @@ void makePlan(DisarmTest& t)
         }
         addPlan(t, j == 1, false, Aim::Torso, 0.f);
     }
+    // kickdisarm3 (his words 2026-12-01: "with the debug visualization clearly showing that the kick target is the
+    // enemy's gun disarm volume, the kick fails to disarm the enemy"): the spot on its gun disarms; on its torso not.
+    addPlan(t, false, false, Aim::Spot, 0.f);
+    addPlan(t, false, false, Aim::SpotTorso, 0.f);
+}
+
+[[nodiscard]] bool spotKick(const Planned& plan)
+{
+    return plan.aim == Aim::Spot || plan.aim == Aim::SpotTorso;
 }
 
 void check(bool ok, const char* what)
@@ -272,10 +302,77 @@ void check(bool ok, const char* what)
     return geom::vec(e->v.origin); // (a held weapon's: its grip, kept up to date as drawn; its box is not)
 }
 
+// kickdisarm3: the kick's spot now (spot(), as vr_flat_kick_debug draws it) on grunt `g`, and the line from his eyes to
+// it as the game's exact test asks it (kickWeaponMet, vr_flat_kick_disarm_spot): whether the spot meets `g`; the foot's
+// ball's nearest to `g`'s weapon's own shape along that line (less its radius); where the spot is, sideways from its
+// middle and in front of it. A placing is taken with some slack (spotSlack) past the margin either way.
+constexpr float spotSlack = 0.75f;
+
+struct SpotRead
+{
+    bool               onIt{false};
+    float              gap{999.f};
+    float              aside{0.f};
+    float              ahead{0.f};
+    [[nodiscard]] bool onGun() const
+    {
+        return onIt && gap <= za::max(0.f, vr_flat_kick_disarm_margin.value) - spotSlack;
+    }
+    [[nodiscard]] bool offGun() const
+    {
+        return onIt && gap > za::max(0.f, vr_flat_kick_disarm_margin.value) + spotSlack;
+    }
+};
+
+[[nodiscard]] SpotRead readSpot(const edict_t* p, edict_t* g)
+{
+    SpotRead        r;
+    const float     yaw    = cl.viewangles[YAW];
+    const Spot      s      = spot(p, yaw, cl.viewangles[PITCH]);
+    const float     radius = za::max(0.f, vr_flat_kick_foot_radius.value);
+    const glm::vec3 d      = s.point - s.head;
+    const int       steps  = za::clamp(static_cast<int>(glm::length(d)) + 1, 4, 64);
+    r.onIt                 = s.kind == 1 && s.target == NUM_FOR_EDICT(g);
+    for (int i = 0; i <= steps && r.onIt; i++)
+    {
+        const glm::vec3 q = s.head + d * (static_cast<float>(i) / static_cast<float>(steps));
+        r.gap             = za::min(r.gap, gameWeaponGap(EDICT_TO_PROG(g), q, q) - radius);
+    }
+    const glm::vec3 off = s.point - geom::vec(g->v.origin);
+    r.ahead             = -glm::dot(off, fwdOf(yaw));
+    r.aside             = za::abs(glm::dot(off, leftOf(yaw)));
+    return r;
+}
+
+// kickdisarm3: a spot kick's grunt moved sideways, its middle spotScanOffset(t.scan) units left of the sweep's middle
+// (the sweep moved toward the kicking leg: spot()'s grip), as far ahead as it stands.
+void placeSpot(DisarmTest& t, edict_t* p, edict_t* g)
+{
+    const float     yaw  = cl.viewangles[YAW];
+    const glm::vec3 org  = geom::vec(p->v.origin);
+    const Spot      s    = spot(p, yaw, cl.viewangles[PITCH]);
+    const glm::vec3 was  = geom::vec(g->v.origin);
+    const float     want = toLevel(s.grip, org, yaw).y + spotScanOffset(t.scan);
+    const glm::vec3 to   = was + leftOf(yaw) * (want - toLevel(was, org, yaw).y);
+    if (const edict_t* w = weaponOf(g))
+    {
+        t.wantWeapon = middleOf(w) + (to - was);
+    }
+    geom::store(to, g->v.origin);
+    SV_LinkEdict(g, false);
+    t.holding = true;
+    t.hold    = to;
+}
+
 // The grunt moved so its weapon's middle lies on the learnt path, pathShare of the way out (sideways, and along: a
 // jumping kick reaches less far forward, its foot coming down at the torso).
 void place(DisarmTest& t, edict_t* p, edict_t* g)
 {
+    if (spotKick(planned(t)))
+    {
+        placeSpot(t, p, g);
+        return;
+    }
     const Path& path = t.path[jumpRun(t) ? 1 : 0];
     edict_t*    w    = weaponOf(g);
     if (!w || !path.known)
@@ -366,6 +463,10 @@ void keepHeld(DisarmTest& t)
     g->v.angles[YAW] = t.holdYaw;
     g->v.ideal_yaw   = t.holdYaw;
     g->v.nextthink   = static_cast<float>(qcvm->time) + 1.f;
+    if (spotKick(planned(t)))
+    {
+        g->v.frame = aimFrame; // kickdisarm3: aiming at him (his screenshot), held there
+    }
     // (Its drawn gun followed frame by frame: still once it moves under stillMove a frame, stillFrames running.)
     if (const edict_t* w = weaponOf(g))
     {
@@ -469,11 +570,37 @@ void watched(DisarmTest& t, edict_t* g)
         Con_Printf("%s: sweep: offset %+.0f: %s\n", name, plan.offset, disarmed ? "DISARMED" : "kept");
         if (plan.offset == 0.f && vr_flat_kick_disarm_exact.value != 0.f)
         {
-            check(!disarmed, "the sweep's kick on the grunt's middle does not disarm it (vr_flat_kick_disarm_exact)");
+            // (kickdisarm3: unless its spot is seen on its gun, held across its front there: vr_flat_kick_disarm_spot.)
+            check(!disarmed || r.spotStrikes > t.spotWas,
+                  "the sweep's kick on the grunt's middle does not disarm it unless its spot is on its gun "
+                  "(vr_flat_kick_disarm_exact, _spot)");
         }
         return;
     }
-    if (plan.aim == Aim::Torso)
+    if (spotKick(plan))
+    {
+        // kickdisarm3: the game's blow read the same spot (on this grunt), and its strike followed it.
+        Con_Printf("%s: kick %d: the blow's spot on edict %d (the grunt %d), %.1f from its weapon's shape; spot strikes %d\n",
+                   name,
+                   t.kick,
+                   r.spotEnt,
+                   t.ent,
+                   r.spotWeaponGap,
+                   r.spotStrikes);
+        if (plan.aim == Aim::Spot)
+        {
+            // (Its spot's own strike: the grunt aiming, its gun in front of its middle, the drawn path meets it in the
+            // torso zone, a body hit before kickdisarm3.)
+            check(r.spotEnt == t.ent && disarmed && r.spotStrikes > t.spotWas,
+                  va("ground kick %d with its spot on the grunt's gun (vr_flat_kick_debug's marker) disarms it", t.kick));
+        }
+        else
+        {
+            check(r.spotEnt == t.ent && r.disarms == t.disarmsWas && r.spotStrikes == t.spotWas,
+                  va("ground kick %d with its spot on the grunt's torso does not strike its weapon off", t.kick));
+        }
+    }
+    else if (plan.aim == Aim::Torso)
     {
         // kickdisarm2: a kick on the torso is a body hit: no disarm, the shove and the melee hit as before.
         // (Its weapon may still fall from its hands when the blow knocks it down: not the kick's strike on it.)
@@ -579,6 +706,7 @@ void watched(DisarmTest& t, edict_t* g)
                 t.standZ   = p->v.origin[2];
                 t.placings = 0;
                 t.aimOut   = 2.f;
+                t.scan     = 0;
                 place(t, p, g);
                 if (!calibration(t) && planned(t).aim == Aim::Weapon && t.aimOut <= minOut &&
                     vr_flat_kick_disarm_exact.value != 0.f)
@@ -612,7 +740,37 @@ void watched(DisarmTest& t, edict_t* g)
             {
                 break; // (its drawn gun still catching up with the move)
             }
-            if (!calibration(t) && glm::length(t.lastWeapon - t.wantWeapon) > placedNear && t.placings < placingsMost)
+            if (spotKick(planned(t)))
+            {
+                // kickdisarm3: the spot as vr_flat_kick_debug draws it now: a spot kick needs it seen on its weapon,
+                // the torso kick seen on its body clear of the weapon (else the next sideways placing).
+                const SpotRead sr = readSpot(p, EDICT_NUM(t.ent));
+                Con_Printf(
+                    "%s: kick %d (%s, placing %d, %+.0f): the spot %s it, seen %.1f from its weapon's shape, %.1f "
+                    "sideways, %.1f in front\n",
+                    name,
+                    t.kick,
+                    planned(t).aim == Aim::Spot ? "spot on its gun" : "spot on its torso",
+                    t.scan,
+                    spotScanOffset(t.scan),
+                    sr.onIt ? "on" : "not on",
+                    sr.gap,
+                    sr.aside,
+                    sr.ahead);
+                if (planned(t).aim == Aim::Spot ? !sr.onGun() : !sr.offGun())
+                {
+                    if (++t.scan >= spotScanMost)
+                    {
+                        check(false, va("kick %d: no sideways placing put the kick's spot on its gun", t.kick));
+                        t.stage = Stage::Done;
+                        break;
+                    }
+                    placeSpot(t, p, EDICT_NUM(t.ent));
+                    t.still = 0;
+                    break;
+                }
+            }
+            else if (!calibration(t) && glm::length(t.lastWeapon - t.wantWeapon) > placedNear && t.placings < placingsMost)
             {
                 // (Placed again from where its drawn gun came to rest: it follows a move late, so a placing reads it short.)
                 place(t, p, EDICT_NUM(t.ent));
@@ -628,6 +786,7 @@ void watched(DisarmTest& t, edict_t* g)
                            glm::length(t.lastWeapon - t.wantWeapon));
                 const GameReport& r = gameReport();
                 t.kicksWas          = r.kicks;
+                t.spotWas           = r.spotStrikes;
                 t.disarmsWas        = r.disarms;
                 t.triesWas          = r.weaponTries;
                 t.meleeWas          = r.footMelee;
@@ -791,6 +950,10 @@ void disarmTest_f()
     {
         dt.sweep = true; // kickdisarm2: the disarm rate over the weapon's offsets off the foot's path
     }
+    else if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "spot"))
+    {
+        dt.spotOnly = true; // kickdisarm3: only the spot kicks
+    }
     else if (Cmd_Argc() >= 2)
     {
         dt.runs = za::clamp(Q_atoi(Cmd_Argv(1)), 1, 20);
@@ -798,7 +961,9 @@ void disarmTest_f()
     makePlan(dt);
     Con_Printf("%s: started (%s)\n",
                name,
-               dt.sweep ? "the sweep of offsets" : va("%d runs of each kick, then one on the torso", dt.runs));
+               dt.sweep      ? "the sweep of offsets"
+               : dt.spotOnly ? "the spot kicks"
+                             : va("%d runs of each kick, then one on the torso; the spot kicks", dt.runs));
 }
 
 } // namespace
@@ -823,6 +988,20 @@ void disarmTestFrame()
         }
         finish();
     }
+}
+
+bool kickSpot(const edict_s* player, float yaw, float pitch, int& targetOfs, int& targetNum, glm::vec3& at, glm::vec3& eye)
+{
+    const Spot s = spot(player, yaw, pitch);
+    if (s.stomp || s.kind != 1 || s.target <= 0 || s.target >= qcvm->num_edicts)
+    {
+        return false;
+    }
+    targetNum = s.target;
+    targetOfs = EDICT_TO_PROG(EDICT_NUM(s.target));
+    at        = s.point;
+    eye       = s.head;
+    return true;
 }
 
 } // namespace qvr::flatkick

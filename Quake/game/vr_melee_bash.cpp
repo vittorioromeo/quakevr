@@ -3468,6 +3468,20 @@ int VR_FlatKick_Weapons (glm::vec3 xFrom, glm::vec3 xTo, glm::vec3 xFwd)
 	kickReport.footWeaponAhead = 0.0f;
 	foot.torso = qbi::max_ (0.0f, qvr::vr_flat_kick_disarm_torso.value);
 	foot.front = qbi::max_ (0.0f, qvr::vr_flat_kick_disarm_front.value);
+	// (kickdisarm3: the blow's spot, vr_flat_kick_debug's marker: on a weapon as he sees it, the foot on it too.)
+	if (qvr::vr_flat_kick_disarm_spot.value == 0.0f ||
+	    !qvr::flatkick::kickSpot (G->self.ed (),
+	                              G->self->v_viewangle.y,
+	                              G->self->v_viewangle.x,
+	                              foot.spotOfs,
+	                              kickReport.spotEnt,
+	                              foot.spot,
+	                              foot.eye))
+	{
+		foot.spotOfs = 0;
+		kickReport.spotEnt = 0;
+	}
+	kickReport.spotWeaponGap = 999.0f;
 	kickReport.strikeSpeed = foot.speed;
 	kickReport.footFrom = xFrom;
 	kickReport.footTo = xTo;
