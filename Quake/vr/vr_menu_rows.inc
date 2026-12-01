@@ -15619,6 +15619,11 @@ QVR_SLIDER(vr_flat_body_height,
            noExt,
            "Playing on the desktop screen: the body's eye height. The body, its poses and the weapons you hold are sized to "
            "it; the headset's Height (VR Settings) is for VR only (vr_flat_body_height).")
+QVR_TOGGLE(vr_flat_eye_from_body,
+           "Eyes At Body Height",
+           "Playing on the desktop screen: on, you see from the body's own eye height (Body Height), its legs full "
+           "length; off, from Quake's fixed view height, a little lower, the body's legs shortened to fit "
+           "(vr_flat_eye_from_body).")
 QVR_SLIDER(vr_flat_mantle_grunt_delay,
            "Mantle Grunt Delay",
            0.f,
