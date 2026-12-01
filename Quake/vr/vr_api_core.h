@@ -43,7 +43,8 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    53 // (53: vr_pouch_grab_button a per-player preference, vr_prefs's 36 values, pouchtrigger; 52: splitmenu2, each
+    54 // (54: each player's body action -- the kick, stomp, leg sweep, wall kick -- in his body pose, the move's and
+       // the avatar's: flatanimsync; 53: vr_pouch_grab_button a per-player preference, vr_prefs's 36 values, pouchtrigger; 52: splitmenu2, each
        // player's Player Effects Hue: the "vr_hue" client command, a hue byte in QVR_SVC_PLAYERPOS's records; 51: 51:
        // vr_player_plates a per-player preference, each player's armour look his own, vr_prefs's 35 values, splitmenu;
        // QVR_SVC_PLAYERPOS 60, the other players' places for their markers, coopmarkers; 50: the avatar's ammo pouch's

@@ -15477,3 +15477,35 @@ His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves co
 - pole elbows: stale limit, not a pose fault: the approved ropeclimb3c pose reads 1.6 cm out of the shoulders on average (one frame 1.9 inside the line); limit now average >= 1 cm and least > -3 (was 3 and > 0). Look untouched.
 - chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
 - thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
+
+## flatanimsync (2026-12-01): kick, stomp, sweep seen by the other players
+
+His words: "Kick, leg sweep, and stomp do not seem to be synchronized in splitscreen, they are not seen from the other
+player. Also check if the same issue is present in multiplayer. Find a systematic way to prevent this in the future".
+
+- What wasn't synced, and why: the front kick (and its stomp and jumping kick: vr_flatkick.cpp), the crouched leg sweep
+  (vr_flatlegsweep.cpp) and the wall jump's foot (vr_walljump.cpp) were posed only on the local player's own body: the
+  poser called them `!posingOther() && flatkick::leg(...)` (vr_avatar_legs.cpp; the kick's and sweep's trunk lean likewise
+  in vr_avatar.cpp), and their state was the seat's own client state, never sent. Splitscreen seats and remote clients
+  draw the other players through avatar::poseOther from QVR_SVC_AVATAR, so both missed every leg action (the same path:
+  multiplayer had the same bug). The wall kick's drawn foot was also one global for every seat (`legKick`, "splitscreen:
+  the last seat's kick"): now a seat part (seat::Part::WallKick). The shove and punches were already seen (the hands are
+  sent as drawn).
+- Fix: `bodyaction::State` (vr_bodyaction.hpp/.cpp): kind, leg, jump/stomp/aim flags, time into it, speed, aim height,
+  ground or wall normal; each seat's own from its modules (`flatkick::action` ...), in VrBodyPose (writeBodyPose, the
+  remote move's delta visitor in vr_netmove.cpp, the avatar's lerp), QVR_NET_VERSION 54. poseOther sets
+  `bodyaction::posingOther()`; each module's `st()` then returns the other body's state built from his action, and its
+  posing reads his view yaw, ground and origin from it. The poser's gates are gone: one code path for every body. A
+  listen host's copy stops the foot at walls as the kicker's does (his edict); a remote client's copy has no world to
+  trace (the foot may pass a wall there).
+- Guard: `qvr_checks pose_sync` (Tools/qvr_checks/pose_sync.cpp; run by build.sh's `all`): fails on a body action gated
+  on whose body it is in vr_avatar*.cpp, and on a new leg/trunk animation namespace that isn't a wired body action
+  (checked against origin/next's poser: it flags all four old gates). CODE_STYLE.md "Body actions are per player".
+- Test: `bash Misc/quakevr/seat_sync_test.sh <tree> flatlegs` (vr_seat_sync_test flatlegs): seat 2 kicks, stomps and
+  sweeps facing seat 1; seat 1's copy of seat 2's kicking ankle (off the pelvis) follows seat 2's own frame by frame
+  within 6 units at the best lag (measured: kick 3.2, stomp 4.9, sweep 2.0 units, 1 frame late). Red without the action
+  sent: the copy's leg never moves (49.6 / 25.5 / 32.1 units off). 9/0.
+- Not done: an mp_test.py scenario for a remote client (the harness runs real time across processes: it needs an
+  in-engine peak tracker); the wall-jump kick has no sync test row (needs a wall jump set up); the actions' tunables are
+  the viewer's (his speed is sent, his tuning is not).
+
