@@ -155,6 +155,8 @@ if (QVR_WINCLANG) # QVR: ironwail.vcxproj's own (its warnings as errors, C17)
 	target_compile_definitions(ironwail PRIVATE _USE_WINSOCK2 _CRT_NONSTDC_NO_DEPRECATE _WINSOCK_DEPRECATED_NO_WARNINGS)
 	target_compile_options(ironwail PRIVATE /W3 /WX)
 	set_target_properties(ironwail PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON WIN32_EXECUTABLE ON)
+	# (the debugger's views of the engine's types, as the Visual Studio project's ironwail.natvis: kept in the .pdb)
+	target_link_options(ironwail PRIVATE "/NATVIS:${CMAKE_CURRENT_SOURCE_DIR}/Windows/VisualStudio/ironwail.natvis")
 endif()
 
 if (ENABLE_USERDIRS)
