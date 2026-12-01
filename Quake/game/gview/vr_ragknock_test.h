@@ -7,9 +7,7 @@
 
 struct qgv_vr_ragknock_test
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[2];
+	int _0[31];
 	float time; // 31
 	int _32[2];
 	game::Str mapname; // 34

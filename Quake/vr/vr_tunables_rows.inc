@@ -3192,6 +3192,9 @@ QVR_TUNABLE_SLIDER(vr_agrunt_dazzle_face_up, "Hand Up", -8.0f, 8.0f, 0.5f, "%.1f
 QVR_TUNABLE_SLIDER(vr_agrunt_dazzle_bend, "Arm Bend", 0.5f, 1.0f, 0.01f, "%.2f", 0.3f, 1.0f, "The grip within this share of its arm's reach from its shoulder: lower bends the arm more, its forearm across its face (vr_agrunt_dazzle_bend).")
 QVR_TUNABLE_SLIDER(vr_agrunt_dazzle_elbow, "Elbow Out", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "Its shielding elbow: 0 down and back as usual, 1 out to its side, the forearm across its eyes (vr_agrunt_dazzle_elbow).")
 QVR_TUNABLE_CYCLE(vr_agrunt_dazzle_dual, "Dual Wielders Shield", "Holding two weapons, it raises its left one's hand to shield its eyes, the weapon still held, pointing up and away, not fired while raised (vr_agrunt_dazzle_dual).", {0.0f, "Off"}, {1.0f, "On"})
+QVR_TUNABLE_CYCLE(vr_agrunt_dazzle_upright, "Shield Only Upright", "Its shielding hand eases down while its head is low in its animation (crouching, falling, getting up) or it is knocked down, and back up once it stands; Off: in every pose (vr_agrunt_dazzle_upright).", {0.0f, "Off"}, {1.0f, "On"})
+QVR_TUNABLE_SLIDER(vr_agrunt_dazzle_upright_lo, "Upright: None Below", 0.3f, 0.95f, 0.01f, "%.2f", 0.0f, 1.0f, "No shield at or below this head height: its head over its feet, a share of standing (vr_agrunt_dazzle_upright_lo).")
+QVR_TUNABLE_SLIDER(vr_agrunt_dazzle_upright_hi, "Upright: Full From", 0.3f, 1.0f, 0.01f, "%.2f", 0.0f, 1.2f, "The whole shield from this head height up, smoothly from Upright: None Below (vr_agrunt_dazzle_upright_hi).")
 
 QVR_TUNABLE_GROUP("Armed Humanoids > Elite")
 QVR_TUNABLE_SLIDER(vr_elite_firerate, "Fire Rate", 1.0f, 6.0f, 0.25f, "%.2fx", 0.1f, 20.0f, "An elite's fire rate times this: its pause after an attack divided by it (vr_elite_firerate).")

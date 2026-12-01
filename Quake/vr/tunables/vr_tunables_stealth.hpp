@@ -36,7 +36,7 @@ inline constexpr Tunable vr_stealth_hunt_clue{"vr_stealth_hunt_clue", "256", tun
 inline constexpr Tunable vr_stealth_ambush_hear{"vr_stealth_ambush_hear", "600", tunableValue("600")};
 inline constexpr Tunable vr_stealth_share_fight{"vr_stealth_share_fight", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2942]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2945]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_stealth_meter_time = tunables[1348];
 inline constexpr Tunable& vr_stealth_meter_decay = tunables[1349];
 inline constexpr Tunable& vr_stealth_glimpse = tunables[1350];
@@ -61,8 +61,8 @@ inline constexpr Tunable& vr_stealth_torch = tunables[1368];
 inline constexpr Tunable& vr_stealth_corpses = tunables[1369];
 inline constexpr Tunable& vr_stealth_scout_time = tunables[2745];
 inline constexpr Tunable& vr_stealth_hunt_clue = tunables[2746];
-inline constexpr Tunable& vr_stealth_ambush_hear = tunables[2940];
-inline constexpr Tunable& vr_stealth_share_fight = tunables[2941];
+inline constexpr Tunable& vr_stealth_ambush_hear = tunables[2943];
+inline constexpr Tunable& vr_stealth_share_fight = tunables[2944];
 #endif
 
 } // namespace qvr
