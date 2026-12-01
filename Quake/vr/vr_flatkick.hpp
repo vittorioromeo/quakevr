@@ -277,6 +277,7 @@ struct StompReport
     float damage{0.f};      // ... the health the target lost
     float stamina{0.f};     // ... the stamina asked (a miss: the miss share)
     float punch{0.f};       // ... a punch's damage then (Fist Damage times the melee multiplier and quad's)
+    float quad{1.f};        // ... quadkick: the kick key's quad extra then (vr_flat_kick_quad_damage with the quad, else 1)
 };
 [[nodiscard]] StompReport& stompReport();
 // vr_flat_kick_stomp_test (vr_flatkick_stomp.cpp): its command; its step once a frame (from frame()).

@@ -15062,6 +15062,29 @@ think they are static right now, but please verify. The arms in VR should still 
 - Scenario `vr_crawl_legs`.
 - Pre-existing, not touched: vr_flattpbody_test (flat) is 21/10 on origin/next too (the standing/walking free elbow bent
   ~105 deg, arm swing 0, and the "feet from hips" crawl metrics at Knee Width 0.5); same numbers with the old default.
+## quadkick: Quad Damage scales the kick harder (branch agent/quadkick, 2026-12-01)
+
+His words (words_1201flat3 item 5): "make the kick damage scale a bit harder with quad damage on? And also the physics push
+amount. Damage should be 1.5x higher (after quad is applied), and push 1.5x higher too. Make these customizable".
+- With quad on (super_damage_finished > time), the flat kick's damage asked is times `vr_flat_kick_quad_damage` (1.5) and
+  its push times `vr_flat_kick_quad_push` (1.5) (VR_FlatShove's kick branch, vr_melee_bash.cpp VR_FlatKick_QuadMul).
+  T_Damage's quad x4 still applies to the damage, so a quad kick deals 6x a plain one; the push feeds the stagger/knockdown
+  launch, the ragdoll and the props (vr_flat_blow_prop_speed times it). Jumping kicks get it on top of their own numbers.
+  Debug > Tunables > Front Kick: Game: Quad Damage / Quad Push. The headset has no kick (VR_FlatKick is flat play only).
+- Stomp (kickstomp): it applies too. The stomp is the kick key looking down, so the key's quad extra goes on its punch-sized
+  damage (r.punch already has the punch's vr_quad_melee_damage; T_Damage's x4 on top); StompReport.quad shows it. A stomp
+  has no push.
+- vr_flat_kick_test's knockdown-chance check (13/1 on origin/next, kick 0.388 vs want 0.413): a test baseline, not a game
+  regression. The test averaged GameReport.chance over all 16 kicks, but a kick whose own stagger already toppled the grunt
+  (its vr_knockdown 1 before VR_Knockdown_Try, which then returns before setting the chance) never rolls; the report kept
+  the last chance (0 at the series' start, the push series runs vr_knockdown 0), so one stale 0 pulled the mean to 0.388.
+  Measured: 5-7 of 16 kicks topple before the roll, every shove rolls (the kick falls more often, as meant). The test
+  now clears the chance before each blow and averages over the blows that rolled (at least half of each required).
+- vr_flat_kick_test series 5 (after the blow states): a fresh grunt, quad on (the field set, 30 s; cleared at the end), a
+  kick: damage asked 3.00 vs 2.00, push 1.51 vs 1.01, the grunt killed (plain kick: 13 lost of 30). 3 new checks.
+- Tests: vr_flat_kick_test 17/0 (was 13/1), vr_flat_kick_stomp_test 12/0, vr_flat_kick_jump_test 8/0, tunables_test 13/0,
+  flatmelee_test 12/0. Scene `flatkick_quad`.
+- Not done: menu_paths.txt not refreshed for the two new Tunables rows (needs a game dump run).
 ## tunablesdep (menuvis tree)
 
 Root cause of "renumbered tunables / edited headers or unity members do not rebuild": the ccache build (CMake default for clang-cl: a .d file via -clang:-MD -clang:-MF) got no .d on a cache hit, so Ninja recorded 0 header deps for every cached object (927 of 1043). CMakeLists.txt (QVR_CCACHE) now uses /showIncludes (deps=msvc), which ccache replays on a hit: ninja -t deps lists headers for all but 2 objects; editing a unity member (gu_ad_breakable) or tunables/vr_tunables_misc_2.hpp rebuilds its dependents (vr_tunables.cpp: its static_asserts then catch a stale table). First build after this change recompiles everything (new cache keys).

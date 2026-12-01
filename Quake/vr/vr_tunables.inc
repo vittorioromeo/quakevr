@@ -2178,6 +2178,8 @@ QVR_TUNABLE(vr_flat_kick_stamina, "1.5") // The kick's stamina, times the two-ha
 QVR_TUNABLE(vr_flat_kick_push, "1.5") // How hard the kick throws what it reaches back, times the two-handed shove's.
 QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // The kicked monster's chance to fall down, times the two-handed shove's.
 QVR_TUNABLE(vr_flat_kick_damage, "2") // The kick's damage, times the two-handed shove's.
+QVR_TUNABLE(vr_flat_kick_quad_damage, "1.5") // With Quad Damage on: the kick's (and the stomp's) damage times this on top of quad's own (his words: 1.5x).
+QVR_TUNABLE(vr_flat_kick_quad_push, "1.5") // With Quad Damage on: how hard the kick throws what it reaches back, times this (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_sweep_reach, "1.3") // How far the kick reaches, times the headset shove's (the flat shove's is Shove Reach).
 QVR_TUNABLE(vr_flat_kick_sweep_width, "1.15") // How wide the kick's sweep is round its line, times the headset shove's.
 QVR_TUNABLE(vr_flat_kick_aim_cone, "25") // The torso aim's cone: what is within this many degrees of the look (level) is aimed at.

@@ -33,7 +33,7 @@ inline constexpr Tunable vr_weight_lenient{"vr_weight_lenient", "0.515", tunable
 inline constexpr Tunable vr_weight_lenient_from{"vr_weight_lenient_from", "5", tunableValue("5")};
 inline constexpr Tunable vr_weight_lenient_min{"vr_weight_lenient_min", "0.25", tunableValue("0.25")};
 #else
-extern Tunable tunables[2995]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2997]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_weight_spring_stiffness = tunables[510];
 inline constexpr Tunable& vr_weight_spring_damping = tunables[511];
 inline constexpr Tunable& vr_weight_spring_strength = tunables[512];
