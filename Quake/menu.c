@@ -20,6 +20,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds split quakedef.h: the headers it uses)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include <string.h>
@@ -62,6 +63,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 #include <time.h>
 
@@ -130,6 +132,7 @@ extern char crosshair_char;
 extern qboolean quake64;
 
 enum m_state_e m_state;
+// QVR: was extern keydown[256] (each seat's own: Key_Seat ()->down)
 float m_mousex, m_mousey;
 int m_lastkey = -1; // last key pressed
 qboolean m_ignoremouseframe;
@@ -145,6 +148,7 @@ void M_Menu_Main_f (void);
 		void M_Menu_Skill_f (void);
 	void M_Menu_MultiPlayer_f (void);
 		void M_Menu_Setup_f (void);
+		void M_Menu_Net_f (void);
 		void M_Menu_LanConfig_f (void);
 		void M_Menu_GameOptions_f (void);
 		void M_Menu_Search_f (void);
@@ -153,6 +157,8 @@ void M_Menu_Main_f (void);
 		void M_Menu_Keys_f (void);
 		void M_Menu_Video_f (void);
 		void M_Menu_Gamepad_f (void);
+	void M_Menu_Mods_f (void);
+		void M_Menu_ModInfo_f (const filelist_item_t *item);
 	void M_Menu_Help_f (void);
 	void M_Menu_Quit_f (void);
 
@@ -164,13 +170,17 @@ void M_Main_Draw (void);
 		void M_Skill_Draw (void);
 	void M_MultiPlayer_Draw (void);
 		void M_Setup_Draw (void);
+		void M_Net_Draw (void);
 		void M_LanConfig_Draw (void);
 		void M_GameOptions_Draw (void);
+		void M_Search_Draw (void);
 		void M_ServerList_Draw (void);
 	void M_Options_Draw (void);
 		void M_Keys_Draw (void);
 		//void M_Video_Draw (void);
 		//void M_Gamepad_Draw (void);
+	void M_Mods_Draw (void);
+		void M_ModInfo_Draw (void);
 	void M_Help_Draw (void);
 	void M_Quit_Draw (void);
 
@@ -182,13 +192,17 @@ void M_Main_Key (int key);
 		void M_Skill_Key (int key);
 	void M_MultiPlayer_Key (int key);
 		void M_Setup_Key (int key);
+		void M_Net_Key (int key);
 		void M_LanConfig_Key (int key);
 		void M_GameOptions_Key (int key);
+		void M_Search_Key (int key);
 		void M_ServerList_Key (int key);
 	void M_Options_Key (int key);
 		void M_Keys_Key (int key);
 		//void M_Video_Key (int key);
 		//void M_Gamepad_Key (int key);
+	void M_Mods_Key (int key);
+		void M_ModInfo_Key (int key);
 	void M_Help_Key (int key);
 	void M_Quit_Key (int key);
 
@@ -200,6 +214,7 @@ void M_Main_Mousemove (float cx, float cy);
 		void M_Skill_Mousemove (float cx, float cy);
 	void M_MultiPlayer_Mousemove (float cx, float cy);
 		void M_Setup_Mousemove (float cx, float cy);
+		void M_Net_Mousemove (float cx, float cy);
 		void M_LanConfig_Mousemove (float cx, float cy);
 		void M_GameOptions_Mousemove (float cx, float cy);
 		//void M_Search_Mousemove (float cx, float cy);
@@ -208,6 +223,7 @@ void M_Main_Mousemove (float cx, float cy);
 		void M_Keys_Mousemove (float cx, float cy);
 		//void M_Video_Mousemove (float cx, float cy);
 		//void M_Gamepad_Mousemove (float cx, float cy);
+	void M_Mods_Mousemove (float cx, float cy);
 	//void M_Help_Mousemove (float cx, float cy);
 	//void M_Quit_Mousemove (float cx, float cy);
 
@@ -224,6 +240,7 @@ char		m_return_reason [256]; // QVR: (netmismatch) 32 before: a refusal's whole 
 
 #define StartingGame	(m_multiplayer_cursor == 1)
 #define JoiningGame		(m_multiplayer_cursor == 0)
+// QVR: was IPXConfig, TCPIPConfig (the Net menu is cut: TCP/IP only)
 
 void M_ConfigureNetSubsystem(void);
 void M_SetSkillMenuMap (const char *name);
@@ -285,74 +302,7 @@ void M_DrawTextCursor (int cx, int cy)
 	M_DrawCharacter (cx, cy, 10+((int)(realtime*4)&1));
 }
 
-/*
-QVR (textedit): the menus' text fields (Setup's names, the LAN page's port, address and room code) edited by the one
-text-field editor every text entry uses (vr/vr_textedit.h): a field's caret and selection kept while it is the one
-edited.
-*/
-static const char	*m_editfield;			// seat-shared: one menu (the field whose caret is kept)
-static int			m_editcaret = -1;		// seat-shared: (as m_editfield)
-static int			m_editanchor = -1;		// seat-shared: (as m_editfield)
-
-static textedit_t M_FieldEdit (char *buf, int cap, int maxlen, int (*accept) (int ch))
-{
-	textedit_t te = TextEdit_Make (buf, cap, 0);
-	te.maxlen = maxlen;
-	te.accept = accept;
-	if (m_editfield == buf && m_editcaret >= 0)
-	{
-		te.caret = m_editcaret;
-		te.anchor = m_editanchor;
-		TextEdit_Clamp (&te);
-	}
-	return te;
-}
-
-static void M_FieldDone (const textedit_t *te)
-{
-	m_editfield = te->text;
-	m_editcaret = te->caret;
-	m_editanchor = TextEdit_Selection (te, NULL, NULL) ? te->anchor : -1;
-}
-
-// A key for the field: true when it took it (Left/Right, Home/End, Backspace/Delete, Shift's and Ctrl's).
-static qboolean M_FieldKey (char *buf, int cap, int maxlen, int (*accept) (int ch), int key)
-{
-	textedit_t te = M_FieldEdit (buf, cap, maxlen, accept);
-	int result = TextEdit_KeyEvent (&te, key);
-	M_FieldDone (&te);
-	return result != TEXTEDIT_IGNORED;
-}
-
-static void M_FieldChar (char *buf, int cap, int maxlen, int (*accept) (int ch), int key)
-{
-	textedit_t te = M_FieldEdit (buf, cap, maxlen, accept);
-	TextEdit_Char (&te, key);
-	M_FieldDone (&te);
-}
-
-// The field's text at (cx, cy), the selection highlighted and (`active`) the caret blinking where it is.
-static void M_DrawField (int cx, int cy, char *buf, int cap, qboolean active)
-{
-	textedit_t te = M_FieldEdit (buf, cap, 0, NULL);
-	if (active)
-		TextEdit_DrawSelection (&te, 0, cap, (float) cx, (float) cy - 1.f, 8.f, 10.f, 0.6f);
-	M_Print (cx, cy, buf);
-	if (active)
-		M_DrawTextCursor (cx + 8 * te.caret, cy);
-}
-
-static int M_AcceptDigit (int ch)
-{
-	return ch >= '0' && ch <= '9' ? ch : 0;
-}
-
-static int M_AcceptRoomLetter (int ch) // QVR: (B23) a room code: its letters, upper case
-{
-	if (ch >= 'a' && ch <= 'z')
-		ch -= 'a' - 'A';
-	return ch >= 'A' && ch <= 'Z' ? ch : 0;
-}
+#include "vr/iw/menu_textedit.c" // QVR: (textedit) the menus' text fields' editing (moved out as it was)
 
 void M_PrintEx (int cx, int cy, int dim, const char *str)
 {
@@ -486,7 +436,7 @@ void M_DrawTransPic (int x, int y, qpic_t *pic)
 	Draw_Pic (x, y, pic); //johnfitz -- simplified becuase centering is handled elsewhere
 }
 
-// QVR: a picture of menu rows in the big lettering (a mod's own too), in the Menu > Fonts style as the main menu's rows.
+// QVR BEGIN: a picture of menu rows in the big lettering (a mod's own too), in the Menu > Fonts style as the main menu's rows.
 static void M_DrawRowsPic (int x, int y, const char *name)
 {
 	if (!VR_BigFont_DrawPicture (x, y, name))
@@ -509,6 +459,7 @@ void M_DrawPlaque (int x, int y)
 	if (!VR_MenuDrawBanner (x, y))
 		Draw_Pic (x, y, Draw_CachePic ("gfx/qplaque.lmp"));
 }
+// QVR END
 
 void M_DrawPic (int x, int y, qpic_t *pic)
 {
@@ -529,11 +480,12 @@ void M_DrawTransPicTranslate (int x, int y, qpic_t *pic, int top, int bottom) //
 	Draw_TransPicTranslate (x, y, pic, top, bottom); //johnfitz -- simplified becuase centering is handled elsewhere
 }
 
-// QVR: a piece of the text box, or its upscaled copy (vr_fontstyle.cpp; Menu > Fonts)
+// QVR BEGIN: a piece of the text box, or its upscaled copy (vr_fontstyle.cpp; Menu > Fonts)
 static qpic_t *M_BoxPic (const char *name)
 {
 	return VR_FontStyle_Pic (name, Draw_CachePic (name));
 }
+// QVR END
 
 void M_DrawTextBox (int x, int y, int width, int lines)
 {
@@ -547,15 +499,15 @@ void M_DrawTextBox (int x, int y, int width, int lines)
 	// draw left side
 	cx = x;
 	cy = y;
-	p = M_BoxPic ("gfx/box_tl.lmp");
+	p = M_BoxPic ("gfx/box_tl.lmp"); // QVR: Menu > Fonts' upscaled box
 	M_DrawTransPic (cx, cy, p);
-	p = M_BoxPic ("gfx/box_ml.lmp");
+	p = M_BoxPic ("gfx/box_ml.lmp"); // QVR
 	for (n = 0; n < lines; n++)
 	{
 		cy += 8;
 		M_DrawTransPic (cx, cy, p);
 	}
-	p = M_BoxPic ("gfx/box_bl.lmp");
+	p = M_BoxPic ("gfx/box_bl.lmp"); // QVR
 	M_DrawTransPic (cx, cy+8, p);
 
 	// draw middle
@@ -563,17 +515,17 @@ void M_DrawTextBox (int x, int y, int width, int lines)
 	while (width > 0)
 	{
 		cy = y;
-		p = M_BoxPic ("gfx/box_tm.lmp");
+		p = M_BoxPic ("gfx/box_tm.lmp"); // QVR
 		M_DrawTransPic (cx, cy, p);
-		p = M_BoxPic ("gfx/box_mm.lmp");
+		p = M_BoxPic ("gfx/box_mm.lmp"); // QVR
 		for (n = 0; n < lines; n++)
 		{
 			cy += 8;
 			if (n == 1)
-				p = M_BoxPic ("gfx/box_mm2.lmp");
+				p = M_BoxPic ("gfx/box_mm2.lmp"); // QVR
 			M_DrawTransPic (cx, cy, p);
 		}
-		p = M_BoxPic ("gfx/box_bm.lmp");
+		p = M_BoxPic ("gfx/box_bm.lmp"); // QVR
 		M_DrawTransPic (cx, cy+8, p);
 		width -= 2;
 		cx += 16;
@@ -581,15 +533,15 @@ void M_DrawTextBox (int x, int y, int width, int lines)
 
 	// draw right side
 	cy = y;
-	p = M_BoxPic ("gfx/box_tr.lmp");
+	p = M_BoxPic ("gfx/box_tr.lmp"); // QVR
 	M_DrawTransPic (cx, cy, p);
-	p = M_BoxPic ("gfx/box_mr.lmp");
+	p = M_BoxPic ("gfx/box_mr.lmp"); // QVR
 	for (n = 0; n < lines; n++)
 	{
 		cy += 8;
 		M_DrawTransPic (cx, cy, p);
 	}
-	p = M_BoxPic ("gfx/box_br.lmp");
+	p = M_BoxPic ("gfx/box_br.lmp"); // QVR
 	M_DrawTransPic (cx, cy+8, p);
 }
 
@@ -599,12 +551,13 @@ void M_DrawQuakeCursor (int cx, int cy)
 	M_DrawTransPic (cx, cy, pic);
 }
 
-// QVR: Menu Look: a big-letter menu's selected row's soft bar behind it (vr_menu_big_hl): rows of picture `pic` from x, y,
+// QVR BEGIN: Menu Look: a big-letter menu's selected row's soft bar behind it (vr_menu_big_hl): rows of picture `pic` from x, y,
 // 20 apart, the spinning cursor 18 left of them.
 static void M_DrawBigRowBar (int x, int y, const char *pic, int cursor)
 {
 	VR_MenuDrawBigHighlight ((float)(x - 22), (float)(x + Draw_CachePic (pic)->width + 6), y + cursor * 20 + 10.f, 11.f);
 }
+// QVR END
 
 void M_DrawQuakeBar (int x, int y, int cols)
 {
@@ -938,7 +891,7 @@ qboolean M_List_Key (menulist_t *list, int key)
 	case K_BACKSPACE:
 		if (list->search.len)
 		{
-			if (Key_Seat ()->down[K_CTRL])
+			if (Key_Seat ()->down[K_CTRL]) // QVR: the seat's keys (splitscreen)
 				M_List_ClearSearch (list);
 			else
 			{
@@ -1282,287 +1235,7 @@ static enum m_state_e M_GetBaseState (enum m_state_e state)
 }
 
 //=============================================================================
-/* CONFIRMATION DIALOG */ // QVR
-
-// QVR: a question over the menu it came from (VR Calibration, the tutorial, the hub, a new game, Reset to Defaults,
-// Quit in the headset), with a button for each answer: the action's (left) and Cancel (right), pointed at with the laser
-// and the trigger in the headset, clicked with the mouse on a flat screen; or the keys: y, n; Escape, B (no); the
-// arrows choose the button Enter or A answers with (the action's at first). In place of SCR_ModalMessage's loop, whose
-// frames had no host frame (the game stood still under it: NOTES.md vrstart_2026-10-09_18-21-02): the game goes on.
-typedef void (*m_confirm_action_t) (void);
-
-static struct
-{
-	enum m_state_e		prevstate;		// the menu under it (m_none: opened in game: back to the game)
-	char				text[320];
-	char				label[2][24];	// the buttons': 0 the action's, 1 Cancel
-	m_confirm_action_t	action;			// for the action's button
-	double				deadline;		// realtime it answers Cancel by itself (0: never)
-	int					cursor;			// the button Enter takes
-} confirmdlg;
-
-#define CONFIRM_YES	0
-#define CONFIRM_NO	1
-
-// QVR: where the dialog shown (M_Confirm's, the flat screen's Quit message) last drew its box, in the 2D pass's pixels
-// (Draw_CanvasToPixels: the window's, or the headset's canvas): menu_vr pos prints it (tests: centred on the menu, its scale).
-static struct
-{
-	float				x0, y0, x1, y1;	// the box's corners
-	float				unit;			// pixels per menu unit across
-	enum m_state_e		state;			// the dialog's (m_confirm, m_quit)
-} m_dialogbox;
-
-static void M_NoteDialogBox (int x, int y, int cols, int lines)
-{
-	float ux, uy;
-	Draw_CanvasToPixels ((float) x, (float) y, &m_dialogbox.x0, &m_dialogbox.y0);
-	Draw_CanvasToPixels ((float) (x + cols * 8 + 16), (float) (y + lines * 8 + 16), &m_dialogbox.x1, &m_dialogbox.y1);
-	Draw_CanvasToPixels ((float) (x + 1), (float) y, &ux, &uy);
-	m_dialogbox.unit = ux - m_dialogbox.x0;
-	m_dialogbox.state = m_state;
-}
-
-qboolean M_DialogBox (float *x0, float *y0, float *x1, float *y1, float *unit)
-{
-	if (key_dest != key_menu || (m_state != m_confirm && m_state != m_quit) || m_dialogbox.state != m_state)
-		return false;
-	*x0 = m_dialogbox.x0;
-	*y0 = m_dialogbox.y0;
-	*x1 = m_dialogbox.x1;
-	*y1 = m_dialogbox.y1;
-	*unit = m_dialogbox.unit;
-	return true;
-}
-
-typedef struct
-{
-	int x, y, cols, lines;	// the box (M_DrawTextBox's)
-	int textlines;
-	int rowy;				// the buttons' row
-	int bx[2], bw, bcols;	// the buttons' left edges, width, and characters inside
-} confirmlayout_t;
-
-void M_Confirm (const char *text, const char *yes, const char *no, float timeout, m_confirm_action_t action)
-{
-	if (m_state == m_confirm)
-		return;
-	confirmdlg.prevstate = key_dest == key_menu ? m_state : m_none;
-	q_strlcpy (confirmdlg.text, text, sizeof (confirmdlg.text));
-	q_strlcpy (confirmdlg.label[CONFIRM_YES], yes, sizeof (confirmdlg.label[CONFIRM_YES]));
-	q_strlcpy (confirmdlg.label[CONFIRM_NO], no, sizeof (confirmdlg.label[CONFIRM_NO]));
-	confirmdlg.action = action;
-	confirmdlg.deadline = timeout > 0.f ? realtime + timeout : 0.0;
-	confirmdlg.cursor = CONFIRM_YES;
-	if (key_dest != key_menu)
-		IN_DeactivateForMenu ();
-	key_dest = key_menu;
-	m_state = m_confirm;
-	m_entersound = true;
-}
-
-int M_Confirm_PrevState (void)
-{
-	return confirmdlg.prevstate;
-}
-
-// The text's lines and widest line, the box round them and a row for the buttons (a row free above and below it), in
-// Quake's 320 x 200 middle.
-static void M_Confirm_Layout (confirmlayout_t *l)
-{
-	const char *s;
-	int len = 0, cols = 0, inner, i;
-
-	l->textlines = 0;
-	for (s = confirmdlg.text; ; s++)
-	{
-		if (*s == '\n' || !*s)
-		{
-			cols = q_max (cols, len);
-			if (len > 0 || *s)
-				l->textlines++;
-			len = 0;
-			if (!*s)
-				break;
-		}
-		else
-			len++;
-	}
-	l->bcols = 0;
-	for (i = 0; i < 2; i++)
-		l->bcols = q_max (l->bcols, (int) strlen (confirmdlg.label[i]) + 2);
-	l->bcols = (l->bcols + 1) & ~1; // (M_DrawTextBox's width: even)
-	l->bw = l->bcols * 8 + 16;
-	inner = q_max (cols * 8, 2 * l->bw + 16);
-	l->cols = ((inner + 15) / 16) * 2;
-	l->lines = l->textlines + 3;
-	l->x = 160 - (l->cols * 8 + 16) / 2;
-	l->y = 100 - (l->lines * 8 + 16) / 2;
-	l->rowy = l->y + 8 + (l->textlines + 1) * 8;
-	l->bx[CONFIRM_YES] = 160 - 8 - l->bw;
-	l->bx[CONFIRM_NO] = 160 + 8;
-}
-
-// The button at a spot of the menu (x, y), or -1.
-static int M_Confirm_ButtonAt (float x, float y)
-{
-	confirmlayout_t l;
-	int i;
-
-	M_Confirm_Layout (&l);
-	if (y < l.rowy - 6 || y >= l.rowy + 14)
-		return -1;
-	for (i = 0; i < 2; i++)
-		if (x >= l.bx[i] && x < l.bx[i] + l.bw)
-			return i;
-	return -1;
-}
-
-// A button's middle (menu x, y), while the dialog is up: vr_mock_laser yes|no and vr_mock_mouse (tests).
-qboolean M_Confirm_ButtonSpot (int which, float *x, float *y)
-{
-	confirmlayout_t l;
-
-	if (key_dest != key_menu || m_state != m_confirm || which < 0 || which > 1)
-		return false;
-	M_Confirm_Layout (&l);
-	*x = l.bx[which] + l.bw * 0.5f;
-	*y = l.rowy + 4.f;
-	return true;
-}
-
-static void M_Confirm_Answer (int button)
-{
-	m_confirm_action_t action = confirmdlg.action;
-
-	m_state = confirmdlg.prevstate;
-	m_entersound = true;
-	if (m_state == m_none) // opened in game: back to it
-	{
-		IN_Activate ();
-		key_dest = key_game;
-	}
-	if (button == CONFIRM_YES && action)
-		action ();
-}
-
-static void M_Confirm_Draw (void)
-{
-	confirmlayout_t l;
-	const char *s;
-	int i, len, answer;
-
-	answer = VR_TestModalAnswer (); // vr_test_modal_answer (tests)
-	if (answer >= 0)
-	{
-		M_Confirm_Answer (answer ? CONFIRM_YES : CONFIRM_NO);
-		return;
-	}
-	if (confirmdlg.deadline && realtime > confirmdlg.deadline)
-	{
-		M_Confirm_Answer (CONFIRM_NO);
-		return;
-	}
-
-	if (confirmdlg.prevstate != m_none) // the menu under it, faded
-	{
-		m_state = confirmdlg.prevstate;
-		m_recursiveDraw = true;
-		M_Draw ();
-		m_state = m_confirm;
-		Draw_FadeScreen (1.f);
-	}
-
-	GL_SetCanvas (CANVAS_MENU);
-	M_Confirm_Layout (&l);
-	M_DrawTextBox (l.x, l.y, l.cols, l.lines);
-	M_NoteDialogBox (l.x, l.y, l.cols, l.lines);
-	for (s = confirmdlg.text, i = 0; i < l.textlines; i++)
-	{
-		char line[48];
-		for (len = 0; s[len] && s[len] != '\n'; len++)
-			;
-		q_strlcpy (line, s, q_min (len + 1, (int) sizeof (line)));
-		M_PrintWhite (160 - (int) strlen (line) * 4, l.y + 8 + i * 8, line);
-		s += len;
-		if (*s)
-			s++;
-	}
-	for (i = 0; i < 2; i++)
-	{
-		const char *label = confirmdlg.label[i];
-		const int selected = i == confirmdlg.cursor;
-		const int tx = l.bx[i] + (l.bw - (int) strlen (label) * 8) / 2;
-		if (!VR_MenuDrawButton (l.bx[i], l.bx[i] + l.bw, l.rowy, selected))
-		{
-			M_DrawTextBox (l.bx[i], l.rowy - 8, l.bcols, 1);
-			if (selected)
-				M_DrawCharacter (tx - 10, l.rowy, 12 + ((int)(realtime * 4) & 1));
-		}
-		if (selected)
-			M_PrintWhite (tx, l.rowy, label);
-		else
-			M_Print (tx, l.rowy, label);
-	}
-}
-
-static void M_Confirm_Key (int key)
-{
-	int button;
-
-	switch (key)
-	{
-	case K_ESCAPE:
-	case K_BBUTTON:
-	case K_MOUSE2:
-	case K_MOUSE4:
-		M_Confirm_Answer (CONFIRM_NO);
-		break;
-
-	case K_LEFTARROW:
-	case K_RIGHTARROW:
-	case K_UPARROW:
-	case K_DOWNARROW:
-	case K_TAB:
-		M_ThrottledSound ("misc/menu1.wav");
-		confirmdlg.cursor ^= 1;
-		break;
-
-	case K_ENTER:
-	case K_KP_ENTER:
-	case K_ABUTTON:
-		M_Confirm_Answer (confirmdlg.cursor);
-		break;
-
-	case K_MOUSE1: // the mouse, or the laser's trigger (it moved the mouse there first): on a button only
-		button = M_Confirm_ButtonAt (m_mousex, m_mousey);
-		if (button >= 0)
-			M_Confirm_Answer (button);
-		break;
-
-	default:
-		break;
-	}
-}
-
-static void M_Confirm_Char (int key)
-{
-	if (key == 'y' || key == 'Y')
-		M_Confirm_Answer (CONFIRM_YES);
-	else if (key == 'n' || key == 'N')
-		M_Confirm_Answer (CONFIRM_NO);
-}
-
-static void M_Confirm_Mousemove (float x, float y)
-{
-	int button = M_Confirm_ButtonAt (x, y);
-
-	if (button >= 0 && button != confirmdlg.cursor)
-	{
-		confirmdlg.cursor = button;
-		M_MouseSound ("misc/menu1.wav");
-	}
-}
+#include "vr/iw/menu_confirm.c" // QVR: the confirmation dialog (M_Confirm), in place of SCR_ModalMessage's (moved out as it was)
 
 #include "vr_api_runtime.h"
 #include "vr/iw/menu_main.c" // QVR: the VR main menu (moved out as it was)
@@ -1587,21 +1260,24 @@ void M_Menu_SinglePlayer_f (void)
 
 void M_SinglePlayer_Draw (void)
 {
+	// QVR: was qpic_t *p (no title plaque)
 
+	// QVR BEGIN: Quake VR's banner, Menu Look's row bar, an Ironman run's Save greyed
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_DrawBigRowBar (72, 32, m_singleplayer_cursor >= 3 ? "gfx/sp_maps.lmp" : "gfx/sp_menu.lmp", m_singleplayer_cursor); // QVR
 	M_DrawRowsPic (72, 32, "gfx/sp_menu.lmp");
 	if (sv.active && VR_RunIronman ()) // QVR: the run's Ironman: Save (the third row) greyed
 		Draw_Fill (70, 32 + 2 * 20 - 1, Draw_CachePic ("gfx/sp_menu.lmp")->width + 4, 20, 0, 0.7f);
+	// QVR END
 	if (m_singleplayer_showlevels)
-		M_DrawRowsPic (72, 92, "gfx/sp_maps.lmp");
+		M_DrawRowsPic (72, 92, "gfx/sp_maps.lmp"); // QVR: Menu > Fonts' lettering
 
 	M_DrawQuakeCursor (54, 32 + m_singleplayer_cursor * 20);
 }
 
 
-// QVR: New Game (confirmed while a game runs): as it was in M_SinglePlayer_Key.
+// QVR BEGIN: New Game (confirmed while a game runs): as it was in M_SinglePlayer_Key.
 static void M_SinglePlayer_NewGame (void)
 {
 	if (quake64)
@@ -1644,6 +1320,7 @@ void M_NewGameStart (void)
 	Cbuf_AddText ("campaign 1\n");
 	Cbuf_AddText ("map start\n");
 }
+// QVR END
 
 void M_SinglePlayer_Key (int key)
 {
@@ -1677,10 +1354,12 @@ void M_SinglePlayer_Key (int key)
 		switch (m_singleplayer_cursor)
 		{
 		case 0:
+			// QVR BEGIN: New Game asked over the menu (M_Confirm), started by M_SinglePlayer_NewGame
 			if (sv.active) // QVR: asked over the menu (M_Confirm)
 				M_Confirm ("Are you sure you want to\nstart a new game?", "New Game", "Cancel", 0.f, M_SinglePlayer_NewGame);
 			else
 				M_SinglePlayer_NewGame ();
+			// QVR END
 			break;
 
 		case 1:
@@ -1728,7 +1407,7 @@ void M_ScanSaves (void)
 	{
 		strcpy (m_filenames[i], "--- UNUSED SLOT ---");
 		loadable[i] = false;
-		q_snprintf (path, sizeof(path), "%s/s%i.sav", com_gamedir, i);
+		q_snprintf (path, sizeof(path), "%s/s%i.sav", com_gamedir, i); // QVR: path (name reads the save's title below; VR_SaveMenuLabel)
 		f = Sys_fopen (path, "r");
 		if (!f) {
 			continue;
@@ -1786,6 +1465,7 @@ void M_Menu_Save_f (void)
 void M_Load_Draw (void)
 {
 	int		i;
+	// QVR: was qpic_t *p (no title plaque)
 
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 
@@ -1800,6 +1480,7 @@ void M_Load_Draw (void)
 void M_Save_Draw (void)
 {
 	int		i;
+	// QVR: was qpic_t *p (no title plaque)
 
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 
@@ -2036,7 +1717,7 @@ static void M_Maps_Init (void)
 	mapsmenu.list.numitems = 0;
 	mapsmenu.mapcount = 0;
 	VEC_CLEAR (mapsmenu.items);
-	mapsmenu.generation = extralevels_generation;
+	mapsmenu.generation = extralevels_generation; // QVR: the level list it points into (rebuilt after a switch)
 
 	M_Ticker_Init (&mapsmenu.ticker);
 
@@ -2072,7 +1753,7 @@ static void M_Maps_Init (void)
 	mapsmenu.prev_cursor = mapsmenu.list.cursor;
 }
 
-// QVR: the items point into the level list (names, descriptions), which a game/campaign switch frees and rebuilds while
+// QVR BEGIN: the items point into the level list (names, descriptions), which a game/campaign switch frees and rebuilds while
 // the Levels can stay on screen (a menu panel, the menu closed and reopened): every entry point rebuilds them from the
 // current list first (the cursor on the new start map).
 static void M_Maps_Sync (void)
@@ -2091,6 +1772,7 @@ void M_Menu_LevelsFrom (void)
 	Cmd_TokenizeString ("menu_maps"); // (M_Menu_Maps_f looks at its command's arguments)
 	M_Menu_Maps_f ();
 }
+// QVR END
 
 void M_Menu_Maps_f (void)
 {
@@ -2138,7 +1820,7 @@ void M_Maps_Draw (void)
 	namecols = (int) CLAMP (14, mapsmenu.cols * 0.375f, 56) & ~1;
 	desccols = mapsmenu.cols - 1 - namecols;
 
-	if (!Key_Seat ()->down[K_MOUSE1])
+	if (!Key_Seat ()->down[K_MOUSE1]) // QVR: the seat's keys (splitscreen)
 		mapsmenu.scrollbar_grab = false;
 
 	M_List_Update (&mapsmenu.list);
@@ -2211,7 +1893,7 @@ void M_Maps_Draw (void)
 
 				M_PrintScroll (x + namecols*8, y + i*8, desccols*8, buf,
 					selected ? mapsmenu.ticker.scroll_time : 0.0, true);
-
+				
 				if (!message)
 					GL_SetCanvasColor (1, 1, 1, 1);
 			}
@@ -2327,7 +2009,7 @@ void M_Maps_Mousemove (float cx, float cy)
 
 	if (mapsmenu.scrollbar_grab)
 	{
-		if (!Key_Seat ()->down[K_MOUSE1])
+		if (!Key_Seat ()->down[K_MOUSE1]) // QVR: the seat's keys (splitscreen)
 		{
 			mapsmenu.scrollbar_grab = false;
 			return;
@@ -2345,6 +2027,7 @@ void M_Maps_Mousemove (float cx, float cy)
 int				m_skill_cursor;
 qboolean		m_skill_usegfx;
 qboolean		m_skill_usecustomtitle;
+// QVR: was m_skill_canresume, m_skill_lastplayed (the Resume row is gone: the Load Autosave menu)
 int				m_skill_numoptions;
 char			m_skill_mapname[MAX_QPATH];
 char			m_skill_maptitle[1024];
@@ -2363,6 +2046,7 @@ void M_SetSkillMenuMap (const char *name)
 // the game's own row: vr_continue.cpp, "Continue on the launch rows"; the Resume row is gone).
 void M_Menu_Skill_f (void)
 {
+	// QVR: was the Resume row's autosave look-up (it is gone)
 	IN_DeactivateForMenu();
 	key_dest = key_menu;
 	m_skill_prevmenu = m_state;
@@ -2370,7 +2054,7 @@ void M_Menu_Skill_f (void)
 	m_entersound = true;
 	M_Ticker_Init (&m_skill_ticker);
 
-	m_skill_cursor = (int)skill.value;
+	m_skill_cursor = (int)skill.value; // QVR: was the Resume row first when there was one
 	m_skill_cursor = CLAMP (0, m_skill_cursor, 3);
 	m_skill_numoptions = 4;
 }
@@ -2378,6 +2062,7 @@ void M_Menu_Skill_f (void)
 void M_Skill_Draw (void)
 {
 	int		x, y, f;
+	// QVR: was qpic_t *p (no title plaque)
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
@@ -2415,6 +2100,7 @@ void M_Skill_Draw (void)
 			M_DrawArrowCursor (x - 16, y + m_skill_cursor*16 + 4);
 		y += 4 * 16;
 	}
+	// QVR: was the Resume row's drawing (it is gone)
 }
 
 void M_Skill_Key (int key)
@@ -2452,6 +2138,7 @@ void M_Skill_Key (int key)
 		key_dest = key_game;
 		if (sv.active)
 			Cbuf_AddText ("disconnect\n");
+		// QVR BEGIN: the Resume row is gone: a fresh start only (was its autosave load first)
 		// Fresh start
 		Cbuf_AddText (va ("skill %d\n", m_skill_cursor));
 		Cbuf_AddText ("maxplayers 1\n");
@@ -2459,6 +2146,7 @@ void M_Skill_Key (int key)
 		Cbuf_AddText ("coop 0\n"); //johnfitz
 		Cbuf_AddText ("campaign 0\n");
 		Cbuf_AddText (va ("map \"%s\"\n", m_skill_mapname));
+		// QVR END
 		break;
 	}
 }
@@ -2469,7 +2157,7 @@ void M_Skill_Mousemove (float cx, float cy)
 	int itemheight = m_skill_usegfx ? 20 : 16;
 	int prev = m_skill_cursor;
 
-	M_UpdateCursor (cy, ybase, itemheight, 4, &m_skill_cursor);
+	M_UpdateCursor (cy, ybase, itemheight, 4, &m_skill_cursor); // QVR: 4 rows (the Resume row is gone)
 
 	if (m_skill_cursor != prev)
 		M_MouseSound ("misc/menu1.wav");
@@ -2495,7 +2183,9 @@ void M_Menu_MultiPlayer_f (void)
 
 void M_MultiPlayer_Draw (void)
 {
+	// QVR: was qpic_t *p (no title plaque)
 
+	// QVR BEGIN: Quake VR's banner, Menu Look's row bar, the Splitscreen row
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_DrawBigRowBar (72, 32, "gfx/mp_menu.lmp", m_multiplayer_cursor); // QVR: Menu Look
@@ -2509,10 +2199,11 @@ void M_MultiPlayer_Draw (void)
 		else
 			M_PrintEx (74, 32 + 3 * 20 + 1, 16, "SPLITSCREEN");
 	}
+	// QVR END
 
 	M_DrawQuakeCursor (54, 32 + m_multiplayer_cursor * 20);
 
-	if (tcpipAvailable)
+	if (tcpipAvailable) // QVR: TCP/IP only (no IPX)
 		return;
 	M_PrintWhite ((320/2) - ((27*8)/2), 148, "No Communications Available");
 }
@@ -2550,19 +2241,23 @@ void M_MultiPlayer_Key (int key)
 		{
 		// QVR: Join Game and Host Game straight to their page (Quake's IPX / TCP/IP page is gone: IPX is long dead,
 		// and "TCP/IP" was always UDP datagrams, net_wins.c / net_udp.c)
+		// QVR BEGIN: Join and Host straight to the LAN page (was M_Menu_Net_f)
 		case 0:
 		case 1:
 			if (tcpipAvailable)
 				M_Menu_LanConfig_f ();
 			break;
+		// QVR END
 
 		case 2:
 			M_Menu_Setup_f ();
 			break;
 
+		// QVR BEGIN: splitscreen phase 10: the Splitscreen row
 		case 3: // QVR: splitscreen phase 10
 			M_Menu_Splitscreen_f ();
 			break;
+		// QVR END
 		}
 	}
 }
@@ -2579,7 +2274,7 @@ void M_MultiPlayer_Mousemove (float cx, float cy)
 //=============================================================================
 /* SETUP MENU */
 
-// QVR: splitmenu2 (his words 2026-11-30: the old shirt and pants colours "should be completely removed"): a player's
+// QVR BEGIN: splitmenu2 (his words 2026-11-30: the old shirt and pants colours "should be completely removed"): a player's
 // colour is his Player Effects Hue (vr_player_hue), set here in their place; his shirt and pants are made from it
 // (vr/vr_playercolour.cpp: the scoreboards, the body's colours, teamplay's team), the preview shows them.
 int		setup_cursor = 3;
@@ -2592,6 +2287,7 @@ int		setup_hue;		// seat-shared: (the same)
 
 #define	NUM_SETUP_CMDS	4
 #define	SETUP_HUE_STEP	15
+// QVR END
 
 void M_Menu_Setup_f (void)
 {
@@ -2601,7 +2297,7 @@ void M_Menu_Setup_f (void)
 	m_entersound = true;
 	Q_strcpy(setup_myname, cl_name.string);
 	Q_strcpy(setup_hostname, hostname.string);
-	setup_hue = setup_oldhue = ((int) (Cvar_VariableValue ("vr_player_hue") + 0.5f)) % 360;
+	setup_hue = setup_oldhue = ((int) (Cvar_VariableValue ("vr_player_hue") + 0.5f)) % 360; // QVR: splitmenu2: the hue
 }
 
 
@@ -2618,9 +2314,9 @@ void M_Setup_Draw (void)
 
 	M_Print (64, 56, "Your name");
 	M_DrawTextBox (160, 48, 16, 1);
-	M_DrawField (168, 56, setup_myname, sizeof (setup_myname), setup_cursor == 1);
+	M_DrawField (168, 56, setup_myname, sizeof (setup_myname), setup_cursor == 1); // QVR: (textedit) the caret
 
-	M_Print (64, 80, "Player hue");
+	M_Print (64, 80, "Player hue"); // QVR: splitmenu2: the hue's row
 	M_Print (64, 96, va ("%3d", setup_hue));
 
 	M_DrawTextBox (64, 140-8, 14, 1);
@@ -2629,19 +2325,21 @@ void M_Setup_Draw (void)
 	p = Draw_CachePic ("gfx/bigbox.lmp");
 	M_DrawTransPic (160, 64, p);
 	p = Draw_CachePic ("gfx/menuplyr.lmp");
-	M_DrawTransPicTranslate (172, 72, p, VR_PlayerColourOfHue ((float) setup_hue) >> 4, VR_PlayerColourOfHue ((float) setup_hue) & 15);
+	M_DrawTransPicTranslate (172, 72, p, VR_PlayerColourOfHue ((float) setup_hue) >> 4, VR_PlayerColourOfHue ((float) setup_hue) & 15); // QVR: splitmenu2: shirt and pants of the hue
 
 	M_DrawArrowCursor (56, setup_cursor_table [setup_cursor]);
 
+	// QVR: was the names' text cursors (textedit: M_DrawField draws the caret)
 }
 
 
 void M_Setup_Key (int k)
 {
-	// QVR (textedit): a name's row: its editing keys first (vr/vr_textedit.h)
+	// QVR BEGIN (textedit): a name's row: its editing keys first (vr/vr_textedit.h)
 	if ((setup_cursor == 0 && M_FieldKey (setup_hostname, sizeof (setup_hostname), 15, NULL, k)) ||
 		(setup_cursor == 1 && M_FieldKey (setup_myname, sizeof (setup_myname), 15, NULL, k)))
 		return;
+	// QVR END
 
 	switch (k)
 	{
@@ -2672,7 +2370,7 @@ void M_Setup_Key (int k)
 			return;
 		M_ThrottledSound ("misc/menu3.wav");
 		if (setup_cursor == 2)
-			setup_hue -= SETUP_HUE_STEP;
+			setup_hue -= SETUP_HUE_STEP; // QVR: splitmenu2: the hue
 		break;
 	case K_RIGHTARROW:
 		if (setup_cursor < 2)
@@ -2680,7 +2378,7 @@ void M_Setup_Key (int k)
 forward:
 		M_ThrottledSound ("misc/menu3.wav");
 		if (setup_cursor == 2)
-			setup_hue += SETUP_HUE_STEP;
+			setup_hue += SETUP_HUE_STEP; // QVR: splitmenu2: the hue
 		break;
 
 	case K_ENTER:
@@ -2690,33 +2388,35 @@ forward:
 		if (setup_cursor == 0 || setup_cursor == 1)
 			return;
 
-		if (setup_cursor == 2)
+		if (setup_cursor == 2) // QVR: splitmenu2: one row for the hue
 			goto forward;
 
-		// setup_cursor == 3 (OK)
+		// setup_cursor == 3 (OK) // QVR: (was 4: one row less)
 		if (Q_strcmp(cl_name.string, setup_myname) != 0)
 			Cbuf_AddText ( va ("name \"%s\"\n", setup_myname) );
 		if (Q_strcmp(hostname.string, setup_hostname) != 0)
 			Cvar_Set("hostname", setup_hostname);
-		if (setup_hue != setup_oldhue)
+		if (setup_hue != setup_oldhue) // QVR: splitmenu2: the hue
 			Cvar_SetValue ("vr_player_hue", (float) setup_hue); // (his colours follow: vr_playercolour.cpp)
 		m_entersound = true;
 		M_Menu_MultiPlayer_f ();
 		break;
 
+		// QVR: was K_BACKSPACE's name editing (textedit: M_FieldKey)
 	}
 
-	setup_hue = (setup_hue % 360 + 360) % 360;
+	setup_hue = (setup_hue % 360 + 360) % 360; // QVR: splitmenu2: the hue wraps round (was the colours' 0..13)
 }
 
 
 void M_Setup_Char (int k)
 {
-	// QVR (textedit): at the caret, in place of the selection
+	// QVR BEGIN (textedit): at the caret, in place of the selection
 	if (setup_cursor == 0)
 		M_FieldChar (setup_hostname, sizeof (setup_hostname), 15, NULL, k);
 	else if (setup_cursor == 1)
 		M_FieldChar (setup_myname, sizeof (setup_myname), 15, NULL, k);
+	// QVR END
 }
 
 
@@ -2734,6 +2434,7 @@ void M_Setup_Mousemove (float cx, float cy)
 		M_MouseSound ("misc/menu1.wav");
 }
 
+// QVR: was the Net menu (IPX or TCP/IP): cut, Multiplayer's rows open the LAN page (TCP/IP only)
 //=============================================================================
 /* VIDEO MENU */
 
@@ -3246,6 +2947,7 @@ void M_Menu_Gamepad_f (void)
 		item (OPT_SNDVOL,				"Sound Volume")					\
 		item (OPT_MUSICVOL,				"Music Volume")					\
 		item (OPT_GAME,					"Game")							\
+		/* QVR: was OPT_MODS (the Mods menu is cut) */											\
 		item (SPACER,					"")								\
 		item (OPT_CONSOLE,				"Console")						\
 		item (OPT_DEFAULTS,				"Reset All")					\
@@ -3269,6 +2971,7 @@ void M_Menu_Gamepad_f (void)
 		item (OPT_TEXFILTER,			"Textures")						\
 		item (OPT_ANISO,				"Anisotropic")					\
 		item (SPACER,					"")								\
+		/* QVR: was OPT_RENDERSCALE (Quake VR's own: vr_render_scale) */						\
 		item (OPT_FSAA,					"Antialiasing")					\
 		item (OPT_FSAA_MODE,			"AA Mode")						\
 		item (SPACER,					"")								\
@@ -3296,6 +2999,7 @@ void M_Menu_Gamepad_f (void)
 		item (OPT_CONALPHA,				"Console Alpha")				\
 		item (OPT_CONBRIGHTNESS,		"Darken Console")				\
 		item (OPT_CONFIRMQUIT,			"Quit Prompt")					\
+		/* QVR: was OPT_STARTDEMOS (the row is cut) */											\
 	end_menu ()															\
 	begin_menu (GAMEPAD_OPTIONS, m_gamepad, TITLE("Controller"))		\
 		item (GPAD_OPT_DEVICE,			"Device")						\
@@ -3346,7 +3050,7 @@ void M_Menu_Gamepad_f (void)
 
 #define PP_IGNORE_ARGS(...)
 
-enum
+enum 
 {
 	// Add option id's and BEGIN values
 	#define BEGIN_MENU_OPT(prefix, state, desc)		prefix##_BEGIN, _##prefix##_REWIND = prefix##_BEGIN - 1,
@@ -3451,6 +3155,7 @@ struct
 qboolean slider_grab;
 float target_scale_frac;
 
+// QVR: was M_Options_SelectMods (the Mods menu is cut)
 static void M_Options_UpdateLayout (void)
 {
 	int height;
@@ -3486,9 +3191,10 @@ static void M_Options_UpdateLayout (void)
 	M_List_Rescroll (&optionsmenu.list);
 }
 
-// QVR: menumerge: the item an Options row of the merged Options adjusts or reads (M_Options_Adjust...), -1: the list's
+// QVR BEGIN: menumerge: the item an Options row of the merged Options adjusts or reads (M_Options_Adjust...), -1: the list's
 static int m_options_override = -1; // seat-shared: set only for one call (M_Options_Adjust, M_Options_Value)
 qboolean M_Options_Enabled (int index);
+// QVR END
 
 static int M_Options_GetSelected (void)
 {
@@ -3497,7 +3203,7 @@ static int M_Options_GetSelected (void)
 	return optionsmenu.list.cursor + optionsmenu.first_item;
 }
 
-// QVR: splitopts: the window's and the machine's settings (one display, one audio device, seat 1's mouse and console,
+// QVR BEGIN: splitopts: the window's and the machine's settings (one display, one audio device, seat 1's mouse and console,
 // Reset All's every setting): shown read-only in a seat 2-4's menu
 static qboolean M_Options_IsWindows (int index)
 {
@@ -3511,18 +3217,21 @@ static qboolean M_Options_IsWindows (int index)
 		return false;
 	}
 }
+// QVR END
 
 static qboolean M_Options_IsEnabled (int index)
 {
 	if ((unsigned int) index >= (unsigned int)optionsmenu.list.numitems)
 		return false;
 	index += optionsmenu.first_item;
+	// QVR BEGIN: menumerge: M_Options_IsEnabled's checks in M_Options_Enabled (an OPT_* id: the merged Options' rows too)
 	return M_Options_Enabled (index);
 }
 
 // QVR: menumerge: item `index` (an OPT_* id) can be changed now (the merged Options' rows: vr_menu.cpp Item::Classic)
 qboolean M_Options_Enabled (int index)
 {
+	// QVR END
 	if ((unsigned int) index >= countof (options_names))
 		return false;
 	if (VR_MenuSeat () > 0 && M_Options_IsWindows (index)) // QVR: splitopts
@@ -3535,12 +3244,13 @@ qboolean M_Options_Enabled (int index)
 		return false;
 	if (index == OPT_ALPHAMODE && map_checks.value)
 		return false;
-	// QVR: optfix: the status bar's rows do nothing while flatscreen play's visor is the HUD, the centre prints' box
+	// QVR BEGIN: optfix: the status bar's rows do nothing while flatscreen play's visor is the HUD, the centre prints' box
 	// nothing while the visor's popup panel shows them
 	if ((index == OPT_HUDSTYLE || index == OPT_SBALPHA || index == OPT_HUDLEVEL) && VR_VisorOn ())
 		return false;
 	if (index == OPT_CENTERPRINTBG && VR_VisorOn () && Cvar_VariableValue ("vr_flat_visor_centerprint"))
 		return false;
+	// QVR END
 	if (M_Options_IsGyroId (index))
 	{
 		if (!IN_HasGyro ())
@@ -3714,7 +3424,7 @@ void M_Options_Init (enum m_state_e state)
 // Back from them comes here. Ironwail's own Options list (m_options) is no longer shown; its submenus' Back comes here.
 void M_Menu_Options_f (void)
 {
-	VR_Menu_Open ();
+	VR_Menu_Open (); // QVR: menumerge: the merged Options (vr_menu.cpp)
 }
 
 typedef enum
@@ -3858,9 +3568,9 @@ void M_AdjustSliders (int dir)
 			curr_alwaysrun = ALWAYSRUN_VANILLA;
 		else
 			curr_alwaysrun = ALWAYSRUN_OFF;
-
+			
 		target_alwaysrun = (ALWAYSRUN_ITEMS + curr_alwaysrun + dir) % ALWAYSRUN_ITEMS;
-
+			
 		if (target_alwaysrun == ALWAYSRUN_VANILLA)
 		{
 			Cvar_SetValue ("cl_alwaysrun", 0);
@@ -3928,7 +3638,7 @@ void M_AdjustSliders (int dir)
 		break;
 
 	case OPT_ALWAYSMLOOK:
-		if ((CL_SeatInput()->mlook.state & 1) || freelook.value)
+		if ((CL_SeatInput()->mlook.state & 1) || freelook.value) // QVR: the seat's input (splitscreen)
 		{
 			Cvar_SetValueQuick (&freelook, 0.f);
 			Cbuf_AddText("-mlook");
@@ -3955,6 +3665,7 @@ void M_AdjustSliders (int dir)
 		M_CycleCvar (&cl_confirmquit, 0, 2, dir);
 		break;
 
+	// QVR: was OPT_STARTDEMOS (the row is cut)
 	//
 	// Video options
 	//
@@ -3974,6 +3685,7 @@ void M_AdjustSliders (int dir)
 		VID_Menu_ChooseNextAA (-dir);
 		break;
 	case OPT_FSAA_MODE:
+		// QVR BEGIN: Antialiasing's four steps (was vid_fsaamode toggled)
 		{ // QVR: edges only, then a quarter, half or all of the samples shaded (glMinSampleShading)
 			const float modes[4] = {0.f, 0.25f, 0.5f, 1.f};
 			int i = 0;
@@ -3981,6 +3693,7 @@ void M_AdjustSliders (int dir)
 				i++;
 			Cvar_SetValueQuick (&vid_fsaamode, modes[(i + (dir > 0 ? 1 : 3)) & 3]);
 		}
+		// QVR END
 		break;
 	case OPT_ANISO:
 		VID_Menu_ChooseNextAnisotropy (-dir);
@@ -3992,7 +3705,7 @@ void M_AdjustSliders (int dir)
 		Cbuf_AddText ("toggle r_enhancedmodels\n");
 		break;
 	case OPT_ANIMLERP:
-		// QVR: Classic sets 0 and remembers the Smooth mode (r_lerpmodels 3 among them); Smooth restores it
+		// QVR BEGIN: Classic sets 0 and remembers the Smooth mode (r_lerpmodels 3 among them); Smooth restores it
 		if (r_lerpmodels.value)
 		{
 			menu_animlerp_smooth = r_lerpmodels.value;
@@ -4006,6 +3719,7 @@ void M_AdjustSliders (int dir)
 			Cvar_SetValueQuick (&r_lerpmodels, smooth > 0.f ? smooth : 1.f);
 			Cvar_SetValueQuick (&r_lerpmove, 1.f);
 		}
+		// QVR END
 		break;
 	case OPT_PARTICLES:
 		Cvar_SetValueQuick (&r_particles, (int)(q_max (r_particles.value, 0.f) + 3 + dir) % 3);
@@ -4226,6 +3940,7 @@ qboolean M_SetSliderValue (int option, float f)
 		f += 1.f;
 		Cvar_SetValue ("contrast", f);
 		return true;
+	// QVR: was OPT_RENDERSCALE (Quake VR's own: vr_render_scale)
 	case OPT_ANISO:
 		f = Exp2f (floor (f * Log2f (gl_max_anisotropy) + 0.5f));
 		Cvar_SetValueQuick (&gl_texture_anisotropy, CLAMP (1, (int)f, (int)gl_max_anisotropy));
@@ -4356,51 +4071,8 @@ qboolean M_SliderClick (float cx, float cy)
 	return true;
 }
 
-// QVR: menumerge: Ironwail's options as rows of the merged Options (vr_menu.cpp Item::Classic; docs/vr-port/MENUS.md): an
-// item's value read by drawing it with its drawing caught (M_Options_Value), so the row shows what this menu would.
-static struct
-{
-	qboolean	on;
-	int			kind;	// 0 text, 1 a bar (frac), 2 a switch (frac 0 or 1)
-	float		frac;
-	char		text[64];
-} m_options_capture; // seat-shared: one read at a time, as a row is drawn (the one open menu)
-
-static void M_OptCap_Text (int kind, float frac, const char *str)
-{
-	m_options_capture.kind = kind;
-	m_options_capture.frac = frac;
-	q_strlcpy (m_options_capture.text, str ? str : "", sizeof (m_options_capture.text));
-}
-static void M_OptCap_Print (int x, int y, const char *str)
-{
-	if (m_options_capture.on) M_OptCap_Text (0, 0.f, str); else M_Print (x, y, str);
-}
-static void M_OptCap_PrintWhite (int x, int y, const char *str)
-{
-	if (m_options_capture.on) M_OptCap_Text (0, 0.f, str); else M_PrintWhite (x, y, str);
-}
-static void M_OptCap_PrintAligned (int x, int y, int align, const char *str)
-{
-	if (!m_options_capture.on) M_PrintAligned (x, y, align, str); // (the label: the row has its own)
-}
-static void M_OptCap_Slider (int x, int y, float range, const char *desc)
-{
-	if (m_options_capture.on) M_OptCap_Text (1, CLAMP (0.f, range, 1.f), desc); else M_DrawSlider (x, y, range, desc);
-}
-static void M_OptCap_Checkbox (int x, int y, float value)
-{
-	if (m_options_capture.on) M_OptCap_Text (2, value ? 1.f : 0.f, value ? "On" : "Off"); else M_DrawCheckbox (x, y, value);
-}
-static void M_OptCap_Threshold (int x, int y, float range, qboolean enabled, float live, const char *desc)
-{
-	if (m_options_capture.on) M_OptCap_Text (1, CLAMP (0.f, range, 1.f), desc); else M_DrawThresholdSlider (x, y, range, enabled, live, desc);
-}
-static int M_OptCap_WordWrap (int x, int y, const char *text, int width, int height, qboolean color)
-{
-	if (m_options_capture.on) { M_OptCap_Text (0, 0.f, text); return 0; }
-	return M_PrintWordWrap (x, y, text, width, height, color);
-}
+#include "vr/iw/menu_options_capture.c" // QVR: menumerge: an option row's value caught from its drawing (M_Options_Value) (moved out as it was)
+// QVR BEGIN: menumerge: the rows below draw into the capture (M_Options_Value), up to the #undefs
 #define M_DrawThresholdSlider(x, y, r, e, l, s)	M_OptCap_Threshold (x, y, r, e, l, s)
 #define M_PrintWordWrap(x, y, t, w, h, c)		M_OptCap_WordWrap (x, y, t, w, h, c)
 #define M_Print(x, y, s)						M_OptCap_Print (x, y, s)
@@ -4408,6 +4080,7 @@ static int M_OptCap_WordWrap (int x, int y, const char *text, int width, int hei
 #define M_PrintAligned(x, y, a, s)				M_OptCap_PrintAligned (x, y, a, s)
 #define M_DrawSlider(x, y, r, s)				M_OptCap_Slider (x, y, r, s)
 #define M_DrawCheckbox(x, y, v)					M_OptCap_Checkbox (x, y, v)
+// QVR END
 
 static void M_Options_DrawItem (int y, int item)
 {
@@ -4507,6 +4180,7 @@ static void M_Options_DrawItem (int y, int item)
 		M_Print (x, y, str);
 		break;
 
+	// QVR: was OPT_STARTDEMOS (the row is cut)
 	case OPT_LANGUAGE:
 		M_Print (x, y, language.string);
 		break;
@@ -4520,7 +4194,7 @@ static void M_Options_DrawItem (int y, int item)
 		r = vid_contrast.value - 1.0;
 		M_DrawSlider (x, y, r, va ("%.0f", 10.f * r));
 		break;
-
+	
 	case OPT_MOUSESPEED:
 		r = (sensitivity.value - 1)/10;
 		M_DrawSlider (x, y, r, va ("%.1f", sensitivity.value));
@@ -4591,7 +4265,7 @@ static void M_Options_DrawItem (int y, int item)
 		break;
 
 	case OPT_ALWAYSMLOOK:
-		M_DrawCheckbox (x, y, (CL_SeatInput()->mlook.state & 1) || freelook.value);
+		M_DrawCheckbox (x, y, (CL_SeatInput()->mlook.state & 1) || freelook.value); // QVR: the seat's input (splitscreen)
 		break;
 
 	case OPT_LOOKSTRAFE:
@@ -4815,6 +4489,7 @@ static void M_Options_DrawItem (int y, int item)
 	}
 }
 
+// QVR BEGIN: menumerge: the capture's macros off again (from M_Options_DrawItem's on)
 #undef M_Print
 #undef M_PrintWhite
 #undef M_PrintAligned
@@ -4822,169 +4497,9 @@ static void M_Options_DrawItem (int y, int item)
 #undef M_DrawCheckbox
 #undef M_DrawThresholdSlider
 #undef M_PrintWordWrap
+// QVR END
 
-// QVR: menumerge: the merged Options' rows of Ironwail's options (vr_menu.cpp Item::Classic). The ids by their enum's
-// names ("OPT_GAMMA"), so the VR menu's pages name them without this file's enum.
-static const char *const options_ids[] =
-{
-	#define ADD_OPTION_ID(id, name) #id,
-	OPTIONS_LIST (PP_IGNORE_ARGS, ADD_OPTION_ID, PP_IGNORE_ARGS)
-	#undef ADD_OPTION_ID
-};
-
-int M_Options_IdOf (const char *id)
-{
-	int i;
-	for (i = 0; i < (int) countof (options_ids); i++)
-		if (!strcmp (options_ids[i], id))
-			return i;
-	return -1;
-}
-
-const char *M_Options_Name (int id)
-{
-	return (unsigned int) id < countof (options_names) ? options_names[id] : "";
-}
-
-// QVR (ironwailrows): the settings an option's row changes (M_AdjustSliders), the first its own: the VR menu's changed
-// mark, Reset This Page, Changed Settings and Search treat its row as one of their own settings. None: a screen or an
-// action (Display, Key Setup, Reset All...), or the window's video mode (applied by Ironwail's Display screen).
-static const char *M_Options_CvarNames (int id)
-{
-	switch (id)
-	{
-	case OPT_PREVIEW:			return "ui_live_preview";
-	case OPT_GAMMA:				return "gamma";
-	case OPT_CONTRAST:			return "contrast";
-	case OPT_MOUSESPEED:		return "sensitivity";
-	case OPT_INVMOUSE:			return "m_pitch";
-	case OPT_SNDVOL:			return "volume";
-	case OPT_MUSICVOL:			return "bgmvolume";
-	case OPT_UISCALE:			return "scr_conscale scr_menuscale scr_sbarscale scr_crosshairscale";
-	case OPT_PIXELASPECT:		return "scr_pixelaspect";
-	case OPT_UIMOUSE:			return "ui_mouse ui_mouse_sound";
-	case OPT_HUDSTYLE:			return "scr_hudstyle";
-	case OPT_SBALPHA:			return "scr_sbaralpha";
-	case OPT_HUDLEVEL:			return "viewsize";
-	case OPT_CROSSHAIR:			return "crosshair";
-	case OPT_SHOWSPEED:			return "scr_showspeed";
-	case OPT_SHOWTIME:			return "scr_clock";
-	case OPT_SHOWFPS:			return "scr_showfps";
-	case OPT_MENUBGSTYLE:		return "scr_menubgstyle";
-	case OPT_MENUBGALPHA:		return "scr_menubgalpha";
-	case OPT_CENTERPRINTBG:		return "scr_centerprintbg";
-	case OPT_CONALPHA:			return "scr_conalpha";
-	case OPT_CONBRIGHTNESS:		return "scr_conbrightness";
-	case OPT_CONFIRMQUIT:		return "cl_confirmquit";
-	case OPT_VSYNC:				return "vid_vsync";
-	case OPT_FPSLIMIT:			return "host_maxfps";
-	case OPT_SOFTEMU:			return "r_softemu";
-	case OPT_SOFTEMU_MDL:		return "r_softemu_mdl_warp";
-	case OPT_ENHANCEDMODELS:	return "r_enhancedmodels";
-	case OPT_ANIMLERP:			return "r_lerpmodels r_lerpmove";
-	case OPT_TEXFILTER:			return "gl_texturemode";
-	case OPT_ANISO:				return "gl_texture_anisotropy";
-	case OPT_FSAA_MODE:			return "vid_fsaamode";
-	case OPT_ALPHAMODE:			return "r_oit r_alphasort";
-	case OPT_PARTICLES:			return "r_particles";
-	case OPT_WATERWARP:			return "r_waterwarp";
-	case OPT_DLIGHTS:			return "r_dynamic";
-	case OPT_FOV:				return "fov";
-	case OPT_FOVDISTORT:		return "cl_gun_fovscale";
-	case OPT_FLASHALPHA:		return "gl_cshiftpercent";
-	case OPT_RECOIL:			return "v_gunkick";
-	case OPT_VIEWBOB:			return "cl_bob cl_rollangle";
-	case OPT_ANGLELIMITS:		return "cl_maxpitch cl_minpitch";
-	case OPT_ALWAYSRUN:			return "cl_alwaysrun cl_forwardspeed cl_backspeed";
-	case OPT_ALWAYSMLOOK:		return "freelook";
-	case OPT_LOOKSTRAFE:		return "lookstrafe";
-	case OPT_LOOKSPRING:		return "lookspring";
-	case OPT_LANGUAGE:			return "language";
-	case OPT_MUSICEXT:			return "bgm_extmusic";
-	case OPT_WATERSNDFX:		return "snd_waterfx";
-	default:					return "";
-	}
-}
-
-int M_Options_Cvars (int id, cvar_t **out, int max)
-{
-	const char *names = M_Options_CvarNames (id);
-	int n = 0;
-	while (*names && n < max)
-	{
-		char name[64];
-		int len = 0;
-		while (names[len] && names[len] != ' ' && len < (int) sizeof (name) - 1)
-		{
-			name[len] = names[len];
-			len++;
-		}
-		name[len] = 0;
-		names += len;
-		while (*names == ' ')
-			names++;
-		if ((out[n] = Cvar_FindVar (name)) != NULL)
-			n++;
-	}
-	return n;
-}
-
-// Its value as this menu draws it: the text, and 0 (text), 1 (a bar, *frac 0..1) or 2 (a switch, *frac 0 or 1).
-int M_Options_Value (int id, char *buf, int size, float *frac)
-{
-	m_options_capture.on = true;
-	M_OptCap_Text (0, 0.f, "");
-	m_options_override = id; // (its draw asks whether it is selected: never a grabbed slider)
-	M_Options_DrawItem (0, id);
-	m_options_override = -1;
-	m_options_capture.on = false;
-	q_strlcpy (buf, m_options_capture.text, size);
-	*frac = m_options_capture.frac;
-	return m_options_capture.kind;
-}
-
-// Left (-1) or right (+1) on it, as on this menu's row.
-void M_Options_Adjust (int id, int dir)
-{
-	if ((unsigned int) id >= countof (options_names))
-		return;
-	m_options_override = id;
-	M_AdjustSliders (dir);
-	m_options_override = -1;
-}
-
-// An item that opens a screen or does something (Key Setup, Display, Reset All...): its enter (M_Options_Enter)
-qboolean M_Options_Opens (int id)
-{
-	switch (id)
-	{
-	case OPT_VIDEO: case OPT_CUSTOMIZE: case OPT_GAMEPAD: case OPT_CTRLBIND: case OPT_CONSOLE:
-	case OPT_DEFAULTS: case OPT_BUGREPORT:
-		return true;
-	default:
-		return false;
-	}
-}
-
-static void M_Options_ResetDefaults (void);
-
-void M_Options_Enter (int id)
-{
-	m_entersound = true;
-	switch (id)
-	{
-	case OPT_CUSTOMIZE:		M_Menu_Keys_f (); break;
-	case OPT_CONSOLE:		m_state = m_none; Con_ToggleConsole_f (); break;
-	case OPT_BUGREPORT:		Cbuf_AddText ("bugreport\n"); break;
-	case OPT_DEFAULTS:
-		M_Confirm ("This will reset all controls\nand stored cvars. Continue?", "Reset", "Cancel", 15.f, M_Options_ResetDefaults);
-		break;
-	case OPT_VIDEO:			M_Menu_Video_f (); break;
-	case OPT_GAMEPAD:		M_Menu_Gamepad_f (); break;
-	case OPT_CTRLBIND:		VR_BindSetup_Open (); break;
-	default:				M_Options_Adjust (id, 1); break;
-	}
-}
+#include "vr/iw/menu_options_rows.c" // QVR: menumerge: Ironwail's options as the merged Options' rows (ids, cvars, values) (moved out as it was)
 
 /*
 ================
@@ -5055,7 +4570,7 @@ static void M_Options_DrawFadeScreen (void)
 	Draw_PartialFadeScreen (glcanvas.left, glcanvas.right, y0, y1, 1.f);
 }
 
-// QVR: a row the headset does not use while a session runs (the graphics audit, 2026-11-09): dimmed, still changed
+// QVR BEGIN: a row the headset does not use while a session runs (the graphics audit, 2026-11-09): dimmed, still changed
 // (the desktop's settings for flat play), the note under the list while selected says why. NULL: used in this mode.
 static const char *M_Options_ModeNote (int option)
 {
@@ -5077,6 +4592,7 @@ static const char *M_Options_ModeNote (int option)
 		return NULL;
 	}
 }
+// QVR END
 
 void M_Options_Draw (void)
 {
@@ -5087,13 +4603,14 @@ void M_Options_Draw (void)
 	int i, x, y, cols;
 	int option;
 	float alpha;
+	// QVR: was qpic_t *p (no title plaque)
 
-	if (slider_grab && !Key_Seat ()->down[K_MOUSE1])
+	if (slider_grab && !Key_Seat ()->down[K_MOUSE1]) // QVR: the seat's keys (splitscreen)
 		M_ReleaseSliderGrab ();
 
 	M_Options_UpdateLayout ();
 	M_List_Update (&optionsmenu.list);
-
+	
 	if (*optionsmenu.last_cursor != optionsmenu.list.cursor)
 	{
 		*optionsmenu.last_cursor = optionsmenu.list.cursor;
@@ -5127,7 +4644,7 @@ void M_Options_Draw (void)
 	}
 
 	wasenabled = true;
-	wasmodedim = false;
+	wasmodedim = false; // QVR: a row dimmed for its mode (M_Options_ModeNote)
 	M_List_GetVisibleRange (&optionsmenu.list, &firstvis, &numvis);
 	while (numvis-- > 0)
 	{
@@ -5138,12 +4655,12 @@ void M_Options_Draw (void)
 		selected = (i == optionsmenu.list.cursor);
 		isolated = (option == optionsmenu.preview.id && enabled);
 
-		if (enabled != wasenabled || modedim != wasmodedim)
+		if (enabled != wasenabled || modedim != wasmodedim) // QVR: or its mode's dimming
 		{
 			float val = !enabled ? 0.375f : modedim ? 0.6f : 1.f; // QVR: the other mode's row dimmed less than a disabled one
 			GL_SetCanvasColor (val, val, val, alpha);
 			wasenabled = enabled;
-			wasmodedim = modedim;
+			wasmodedim = modedim; // QVR
 		}
 
 		if (isolated)
@@ -5161,10 +4678,12 @@ void M_Options_Draw (void)
 		y += 8;
 	}
 
+	// QVR BEGIN: the dimmed row's note under the list (M_Options_ModeNote)
 	GL_SetCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: the note at full brightness
 	note = M_Options_IsSelectable (optionsmenu.list.cursor) ? M_Options_ModeNote (M_Options_GetSelected ()) : NULL;
 	if (note) // QVR: why the selected row is dimmed, under the list (clear of its ellipsis bar)
 		M_Print ((320 - 8 * (int) strlen (note)) / 2, q_min (y + (M_List_GetOverflow (&optionsmenu.list) > 0 ? 12 : 4), m_top + m_height - 8), note);
+	// QVR END
 
 	GL_PopCanvasColor ();
 
@@ -5176,16 +4695,17 @@ void M_Options_Draw (void)
 	}
 }
 
-// QVR: Reset to Defaults confirmed.
+// QVR BEGIN: Reset to Defaults confirmed.
 static void M_Options_ResetDefaults (void)
 {
 	Cbuf_AddText ("resetcfg\n");
 	Cbuf_AddText ("exec default.cfg\n");
 }
+// QVR END
 
 void M_Options_Key (int k)
 {
-	if (!Key_Seat ()->down[K_MOUSE1])
+	if (!Key_Seat ()->down[K_MOUSE1]) // QVR: the seat's keys (splitscreen)
 		M_ReleaseSliderGrab ();
 
 	if (slider_grab)
@@ -5251,12 +4771,14 @@ void M_Options_Key (int k)
 		case OPT_GAMEPAD:
 			M_Menu_Gamepad_f ();
 			break;
+		// QVR BEGIN: the VR and Controller Bindings rows
 		case OPT_VR: // QVR
 			VR_Menu_Open ();
 			break;
 		case OPT_CTRLBIND: // QVR: the Controller Bindings screen (vr/vr_bindsetup.cpp)
 			VR_BindSetup_Open ();
 			break;
+		// QVR END
 		case OPT_GAME:
 			M_Options_Init (m_game);
 			break;
@@ -5315,7 +4837,7 @@ void M_Options_Mousemove (float cx, float cy)
 	if (slider_grab)
 	{
 		float frac;
-		if (!Key_Seat ()->down[K_MOUSE1])
+		if (!Key_Seat ()->down[K_MOUSE1]) // QVR: the seat's keys (splitscreen)
 		{
 			M_ReleaseSliderGrab ();
 			return;
@@ -5398,7 +4920,7 @@ static const menukeybind_t default_keybinds[] =
 	{"messagemode",		"Text chat",			KDM_KEYBOARD_AND_MOUSE},
 };
 
-// QVR: the flat keys' group's head (M_Keys_Populate): its title, its rule; the binds' group after it (a blank line, its
+// QVR BEGIN: the flat keys' group's head (M_Keys_Populate): its title, its rule; the binds' group after it (a blank line, its
 // title). The flat keys come first (his words 2026-11-30, item 4: "the Quake VR flatscreen section should come before the
 // regular bindings section").
 static const menukeybind_t flat_keys_group[] =
@@ -5411,6 +4933,7 @@ static const menukeybind_t binds_group[] =
 	{"",	"",										KDM_ANY,	0},
 	{"",	"Quake bindings",						KDM_ANY,	-1},
 };
+// QVR END
 
 #define KEYLIST_TOP		56						// title plaque, tabs, scroll ellipsis bar
 #define KEYLIST_BOTTOM	32						// scroll ellipsis bar, search box, key hint, QVR: a flat key's clash
@@ -5485,7 +5008,7 @@ static void M_Keys_AddCustomEntry (const char *cmd, const char *desc)
 	new_item.command = VR_HeapStrdup (cmd); // QVR: counted (freed by VR_HeapFree)
 	new_item.description = VR_HeapStrdup (desc);
 	new_item.devicemask = KDM_ANY;
-	new_item.flatkey = 0;
+	new_item.flatkey = 0; // QVR: a bind's row (not a flat key's)
 	VEC_PUSH (keysmenu.custom_items, new_item);
 }
 
@@ -5552,7 +5075,7 @@ static void M_Keys_Populate (void)
 
 	VEC_CLEAR (keysmenu.filtered_items);
 
-	// QVR: the flat keys (vr_flat_key_*: the keys flat-screen play reads itself), a group of their own on the keyboard's tab,
+	// QVR BEGIN: the flat keys (vr_flat_key_*: the keys flat-screen play reads itself), a group of their own on the keyboard's tab,
 	// before the binds. One rule for a key that is both a flat key and a bind: in flat play the flat key wins
 	// (VR_FlatKeyOwned), the bind runs everywhere else; both rows show the clash ("!", and the cursor row's note under the list).
 	if (keysmenu.devicemask & KDM_KEYBOARD_AND_MOUSE)
@@ -5572,6 +5095,7 @@ static void M_Keys_Populate (void)
 		for (i = 0; i < Q_COUNTOF (binds_group); i++)
 			M_Keys_AddItem (&binds_group[i]);
 	}
+	// QVR END
 
 	for (i = 0; i < Q_COUNTOF (default_keybinds); i++)
 	{
@@ -5602,13 +5126,14 @@ static void M_Keys_Populate (void)
 	keysmenu.list.scroll = 0;
 }
 
-static void M_Keys_LoadCustomItems (void);
+static void M_Keys_LoadCustomItems (void); // QVR: the loading, shared with M_Keys_EachAction (menu_keys.c)
 
 void M_Menu_Keys_f (void)
 {
+	// QVR: was size_t i; char *file (the loading went to M_Keys_LoadCustomItems)
 	keydevice_t lastactive = IN_GetLastActiveDeviceType ();
 
-	M_Keys_LoadCustomItems ();
+	M_Keys_LoadCustomItems (); // QVR: was the custom items' loading inline
 
 	// hacky: determine the maximum number of items by populating the item list for both kb/m & gamepad
 	// (easy way to properly account for the quirky item deduplication logic)
@@ -5628,121 +5153,12 @@ void M_Menu_Keys_f (void)
 	keysmenu.list.isactive_fn = M_Keys_IsSelectable;
 	keysmenu.list.search.match_fn = M_Keys_Match;
 	keysmenu.devicemask = (lastactive == KD_GAMEPAD) ? KDM_GAMEPAD : KDM_KEYBOARD_AND_MOUSE;
-	keysmenu.flatslot = 0;
+	keysmenu.flatslot = 0; // QVR: a flat key's row's slot
 
 	M_Keys_Populate ();
 	M_List_ClearSearch (&keysmenu.list);
 
 	M_Keys_UpdateLayout ();
-}
-
-// QVR: the Controller Bindings screen's list of actions (menu.h).
-void M_Keys_EachAction (void (*add) (const char *command, const char *name))
-{
-	size_t i;
-	keydevicemask_t mask = keysmenu.devicemask;
-
-	M_Keys_LoadCustomItems ();
-	keysmenu.devicemask = KDM_ANY;
-	M_Keys_Populate ();
-	for (i = 0; i < VEC_SIZE (keysmenu.filtered_items); i++)
-	{
-		const menukeybind_t *item = &keysmenu.filtered_items[i];
-		if (item->command[0] && item->command[0] != '*' && item->flatkey == 0)
-			add (item->command, item->description);
-	}
-	keysmenu.devicemask = mask;
-	M_Keys_Populate ();
-}
-
-void M_GetBounds (int *left, int *top, int *width, int *height)
-{
-	M_UpdateBounds ();
-	*left = m_left;
-	*top = m_top;
-	*width = m_width;
-	*height = m_height;
-}
-
-// The mod's own actions (bindlist.lst) read again into keysmenu.custom_items.
-static void M_Keys_LoadCustomItems (void)
-{
-	size_t i;
-	char *file;
-
-	// free custom items
-	for (i = 0; i < VEC_SIZE (keysmenu.custom_items); i++)
-	{
-		menukeybind_t *item = &keysmenu.custom_items[i];
-		VR_HeapFree ((void *)item->command);
-		VR_HeapFree ((void *)item->description);
-	}
-	VEC_CLEAR (keysmenu.custom_items);
-
-	// load custom items from bindlist.lst
-	file = (char*) COM_LoadMallocFile ("bindlist.lst", NULL);
-	if (file)
-	{
-		char *text = file;
-		char *line;
-
-		while (COM_ParseMutableLine (&text, &line))
-		{
-			const char *cmd, *desc;
-			Cmd_TokenizeString (line);
-			cmd = Cmd_Argv (0);
-			desc = Cmd_Argv (1);
-			/*tip = Cmd_Argv(2); unused in quakespasm*/
-
-			M_Keys_AddCustomEntry( cmd, desc );
-		}
-
-		VR_HeapFree (file);
-	}
-}
-
-// QVR: the Controls menu with its cursor on a row: its command or name (a flat key's: its cvar, vr_flat_key_*), on the
-// keyboard's tab for a flat key. The VR menu's Flat Keys button; "menu_keys <row>".
-static void M_Keys_GetKeys (const menukeybind_t *item, int *threekeys);
-static qboolean M_Keys_Clash (const menukeybind_t *item, int key, char *out, size_t size);
-void M_Menu_Keys_At (const char *rowarg)
-{
-	int i;
-	char row[64];
-
-	// (a copy: M_Menu_Keys_f tokenizes bindlist.lst, over the Cmd_Argv string rowarg may be)
-	q_strlcpy (row, rowarg ? rowarg : "", sizeof (row));
-	M_Menu_Keys_f ();
-	if (!row[0])
-		return;
-	if (!q_strncasecmp (row, "vr_flat_key_", 12) && keysmenu.devicemask != KDM_KEYBOARD_AND_MOUSE)
-	{
-		keysmenu.devicemask = KDM_KEYBOARD_AND_MOUSE;
-		M_Keys_Populate ();
-	}
-	for (i = 0; i < keysmenu.list.numitems; i++)
-	{
-		const menukeybind_t *item = &keysmenu.filtered_items[i];
-		if (item->command[0] && (!q_strcasecmp (item->command, row) || !q_strcasecmp (item->description, row)))
-		{
-			int keys[3], j;
-			char clash[96] = "";
-			keysmenu.list.cursor = i;
-			M_List_AutoScroll (&keysmenu.list);
-			M_Keys_GetKeys (item, keys);
-			for (j = 0; j < 3 && keys[j] != -1; j++)
-				if (M_Keys_Clash (item, keys[j], clash, sizeof (clash)))
-					break;
-			Con_DPrintf ("menu_keys: at \"%s\" (%s) %s\n", item->description, item->command, clash); // (the tests: flatkeybind_test.sh)
-			return;
-		}
-	}
-	Con_Printf ("menu_keys: no row \"%s\"\n", row);
-}
-
-static void M_Menu_Keys_Cmd_f (void)
-{
-	M_Menu_Keys_At (Cmd_Argc () > 1 ? Cmd_Argv (1) : NULL);
 }
 
 
@@ -5758,7 +5174,7 @@ void M_UnbindCommand (const char *command)
 
 	for (j = 0; j < MAX_KEYS; j++)
 	{
-		b = Key_Seat ()->bindings[j];
+		b = Key_Seat ()->bindings[j]; // QVR: the seat's bindings (splitscreen)
 		if (!b)
 			continue;
 		if (!strcmp (b, command) )
@@ -5766,95 +5182,11 @@ void M_UnbindCommand (const char *command)
 	}
 }
 
-// QVR: a row's flat key's index (vr_flat_key_*), -1 a bind's row
-static int M_Keys_FlatIndex (const menukeybind_t *item)
-{
-	return item->flatkey > 0 ? item->flatkey - 1 : -1;
-}
-
-// QVR: a row's keys (a flat key's row: its VR_FLATKEY_SLOTS keys, packed, -1 past the last)
-static void M_Keys_GetKeys (const menukeybind_t *item, int *threekeys)
-{
-	int flat = M_Keys_FlatIndex (item);
-	int slot;
-	if (flat < 0)
-	{
-		M_FindKeysForCommand (item->command, threekeys);
-		return;
-	}
-	for (slot = 0; slot < 3; slot++)
-		threekeys[slot] = slot < VR_FLATKEY_SLOTS ? VR_FlatKeyGet (flat, slot) : -1;
-}
-
-// QVR: the flat key row's slot Enter and Backspace act on: the one picked with Left/Right, but never past the first empty
-// one (the slots stay packed: a second key only once there is a first)
-static int M_Keys_FlatSlot (const menukeybind_t *item)
-{
-	int keys[3], used = 0;
-	M_Keys_GetKeys (item, keys);
-	while (used < VR_FLATKEY_SLOTS && keys[used] != -1)
-		used++;
-	return q_min (keysmenu.flatslot, q_min (used, VR_FLATKEY_SLOTS - 1));
-}
-
-// QVR: a bound command's name as the list shows it (else the command itself)
-static const char *M_Keys_CommandName (const char *command)
-{
-	size_t i;
-	for (i = 0; i < VEC_SIZE (keysmenu.filtered_items); i++)
-		if (keysmenu.filtered_items[i].flatkey == 0 && keysmenu.filtered_items[i].command[0] && !strcmp (keysmenu.filtered_items[i].command, command))
-			return keysmenu.filtered_items[i].description;
-	return command;
-}
-
-// QVR: whether a row's key clashes: a flat key's is another flat key's or has a bind, a bind's is a flat key; out (if not
-// NULL): what it does instead, the one rule (in flat play the flat key wins, VR_FlatKeyOwned; the bind runs elsewhere)
-static qboolean M_Keys_Clash (const menukeybind_t *item, int key, char *out, size_t size)
-{
-	int flat = M_Keys_FlatIndex (item);
-	int other;
-	const char *flatname, *bindname;
-
-	if (key <= 0 || key >= MAX_KEYS)
-		return false;
-	// QVR: a gamepad button both a flat key's and bound is meant so (padflat): the bind is the headset's controllers' (they
-	// send the same keys), the flat key a pad's in flat play; only two flat keys on one button clash
-	if (key >= K_GAMEPAD_BEGIN && key < K_GAMEPAD_END && (flat < 0 || VR_FlatKeyFor (key, flat) < 0))
-		return false;
-	if (flat >= 0)
-	{
-		other = VR_FlatKeyFor (key, flat);
-		if (other >= 0)
-		{
-			if (out)
-				q_snprintf (out, size, "! %s is also %s", Key_KeynumToFriendlyString (key), VR_FlatKeyLabel (other));
-			return true;
-		}
-		if (!Key_Seat ()->bindings[key] || !Key_Seat ()->bindings[key][0])
-			return false;
-		flatname = VR_FlatKeyLabel (flat);
-		bindname = M_Keys_CommandName (Key_Seat ()->bindings[key]);
-	}
-	else
-	{
-		other = VR_FlatKeyFor (key, -1);
-		if (other < 0)
-			return false;
-		flatname = VR_FlatKeyLabel (other);
-		bindname = item->description;
-	}
-	if (out)
-	{
-		q_snprintf (out, size, "! %s in flat play: %s, not %s", Key_KeynumToFriendlyString (key), flatname, bindname);
-		if (strlen (out) > 40)
-			q_snprintf (out, size, "! Flat play: %s, not %s", flatname, bindname);
-	}
-	return true;
-}
+#include "vr/iw/menu_keys.c" // QVR: the Controls menu's flat keys, its rows by name, the bindings' actions (moved out as it was)
 
 extern qpic_t	*pic_up, *pic_down;
 
-// QVR: a flat key row's keys, from x = 136: each slot (an empty one "???"; the empty second only on the cursor's row),
+// QVR BEGIN: a flat key row's keys, from x = 136: each slot (an empty one "???"; the empty second only on the cursor's row),
 // the cursor row's picked slot (M_Keys_FlatSlot) in white, "???" while it waits for its key; "!" after a clashing key
 static void M_Keys_DrawFlatKeys (const menukeybind_t *item, qboolean cursor, int y)
 {
@@ -5890,6 +5222,7 @@ static void M_Keys_DrawFlatKeys (const menukeybind_t *item, qboolean cursor, int
 		}
 	}
 }
+// QVR END
 
 void M_Keys_Draw (void)
 {
@@ -5898,6 +5231,7 @@ void M_Keys_Draw (void)
 	int			keys[3];
 	const char	*name;
 	const char	*hint;
+	// QVR: was qpic_t *p (no title plaque)
 
 	M_Keys_UpdateLayout ();
 	M_List_Update (&keysmenu.list);
@@ -5941,12 +5275,14 @@ void M_Keys_Draw (void)
 			COM_TintSubstring (keysmenu.filtered_items[i].description, keysmenu.list.search.text, buf, sizeof (buf));
 			M_PrintDotFill (0, y, buf, 17, !active);
 
+			// QVR BEGIN: a flat key's row: its two keys (and the rows' keys by M_Keys_GetKeys)
 			if (M_Keys_FlatIndex (&keysmenu.filtered_items[i]) >= 0) // QVR: a flat key's row, its two keys
 			{
 				M_Keys_DrawFlatKeys (&keysmenu.filtered_items[i], i == keysmenu.list.cursor, y);
 				goto drawn;
 			}
 			M_Keys_GetKeys (&keysmenu.filtered_items[i], keys);
+			// QVR END
 			// If we already have 3 keys bound to this action
 			// they will all be unbound when a new one is assigned.
 			// We show this outcome to the user before it actually
@@ -5967,11 +5303,13 @@ void M_Keys_Draw (void)
 				name = Key_KeynumToFriendlyString (keys[j]);
 				print_fn (x, y, name);
 				x += strlen (name) * 8;
+				// QVR BEGIN: a flat key and a bind on one key: "!"
 				if (M_Keys_Clash (&keysmenu.filtered_items[i], keys[j], NULL, 0)) // QVR: a flat key and a bind on one key
 				{
 					M_PrintWhite (x, y, "!");
 					x += 8;
 				}
+				// QVR END
 			}
 
 			if (j == 0)
@@ -5986,7 +5324,7 @@ void M_Keys_Draw (void)
 		else if (keysmenu.filtered_items[i].description[0]) // QVR: a group's title (white) or note
 			M_PrintAlignedEx (160, y, ALIGN_CENTER, 8, keysmenu.filtered_items[i].flatkey != -1, keysmenu.filtered_items[i].description);
 
-	drawn:
+	drawn: // QVR: (a flat key's row's keys drawn)
 		if (i == keysmenu.list.cursor)
 		{
 			if (bind_grab)
@@ -6015,7 +5353,7 @@ void M_Keys_Draw (void)
 			va ("%s = change, %s = clear", Key_KeynumToFriendlyString (K_ENTER), Key_KeynumToFriendlyString (K_BACKSPACE));
 	M_PrintAligned (160, y + 16, ALIGN_CENTER, hint);
 
-	// QVR: the cursor row's first key that is both a flat key and a bind: what it does in flat play (M_Keys_Clash)
+	// QVR BEGIN: the cursor row's first key that is both a flat key and a bind: what it does in flat play (M_Keys_Clash)
 	if (!bind_grab && keysmenu.list.cursor >= 0 && keysmenu.list.cursor < keysmenu.list.numitems)
 	{
 		const menukeybind_t *item = &keysmenu.filtered_items[keysmenu.list.cursor];
@@ -6033,6 +5371,7 @@ void M_Keys_Draw (void)
 			}
 		}
 	}
+	// QVR END
 }
 
 
@@ -6054,6 +5393,7 @@ void M_Keys_Key (int k)
 				return;
 
 			command = keysmenu.filtered_items[keysmenu.list.cursor].command;
+			// QVR BEGIN: a flat key's row: Enter waits for its key
 			if (M_Keys_FlatIndex (&keysmenu.filtered_items[keysmenu.list.cursor]) >= 0) // QVR: a flat key's row: its cvar takes the key
 			{
 				VR_FlatKeySet (M_Keys_FlatIndex (&keysmenu.filtered_items[keysmenu.list.cursor]),
@@ -6062,6 +5402,7 @@ void M_Keys_Key (int k)
 				IN_DeactivateForMenu ();
 				return;
 			}
+			// QVR END
 			if (!Cmd_IsGamepadAltModifier (command))
 			{
 				if (Key_IsKeyGamepadAltModifier (k))
@@ -6094,6 +5435,7 @@ void M_Keys_Key (int k)
 		M_Menu_Options_f ();
 		break;
 
+	// QVR BEGIN: a flat key's row: Left and Right pick its first or second key
 	case K_LEFTARROW:	// QVR: a flat key's row: its first or second key
 	case K_RIGHTARROW:
 		if (M_Keys_FlatIndex (&keysmenu.filtered_items[keysmenu.list.cursor]) >= 0)
@@ -6104,6 +5446,7 @@ void M_Keys_Key (int k)
 			Con_DPrintf ("menu_keys: %s key %d\n", keysmenu.filtered_items[keysmenu.list.cursor].description, keysmenu.flatslot + 1); // (the tests)
 		}
 		break;
+	// QVR END
 
 	case K_TAB:
 	case K_LSHOULDER:
@@ -6131,11 +5474,13 @@ void M_Keys_Key (int k)
 	case K_DEL:
 	case K_YBUTTON:
 		M_ThrottledSound ("misc/menu2.wav");
+		// QVR BEGIN: a flat key's row: Backspace clears its key
 		if (M_Keys_FlatIndex (&keysmenu.filtered_items[keysmenu.list.cursor]) >= 0) // QVR: a flat key's row: its cvar emptied
 			VR_FlatKeySet (M_Keys_FlatIndex (&keysmenu.filtered_items[keysmenu.list.cursor]),
 						   M_Keys_FlatSlot (&keysmenu.filtered_items[keysmenu.list.cursor]), -1);
 		else
 			M_UnbindCommand (keysmenu.filtered_items[keysmenu.list.cursor].command);
+		// QVR END
 		break;
 	}
 }
@@ -6219,14 +5564,14 @@ int		msgNumber;
 enum m_state_e	m_quit_prevstate;
 qboolean	wasInMenus;
 
-const char*const quitMessage [] =
+const char*const quitMessage [] = 
 {
 /* .........1.........2.... */
   "  Are you gonna quit    ",
   "  this game just like   ",
   "   everything else?     ",
   "                        ",
-
+ 
   " Milord, methinks that  ",
   "   thou art a lowly     ",
   " quitter. Is this true? ",
@@ -6241,22 +5586,22 @@ const char*const quitMessage [] =
   "   for trying to quit!  ",
   "     Press Y to get     ",
   "      smacked out.      ",
-
+ 
   " Press Y to quit like a ",
   "   big loser in life.   ",
   "  Press N to stay proud ",
   "    and successful!     ",
-
+ 
   "   If you press Y to    ",
   "  quit, I will summon   ",
   "  Satan all over your   ",
   "      hard drive!       ",
-
+ 
   "  Um, Asmodeus dislikes ",
   " his children trying to ",
   " quit. Press Y to return",
   "   to your Tinkertoys.  ",
-
+ 
   "  If you quit now, I'll ",
   "  throw a blanket-party ",
   "   for you next time!   ",
@@ -6273,7 +5618,7 @@ void M_ChooseQuitMessage (void)
 	msgNumber = (cl_confirmquit.value >= 2.f) ? (int)(realtime*(5.0*1.61803399))&7 : 8;
 }
 
-// QVR: Quit confirmed in the headset's dialog.
+// QVR BEGIN: Quit confirmed in the headset's dialog.
 static void M_Quit_Confirmed (void)
 {
 	IN_DeactivateForConsole();
@@ -6290,11 +5635,13 @@ static void M_LeaveSeat_Confirmed (void)
 	m_state = m_none;
 	Cbuf_AddText (va ("seat_leave %d\n", m_leaveseat + 1));
 }
+// QVR END
 
 void M_Menu_Quit_f (void)
 {
-	if (m_state == m_quit || m_state == m_confirm)
+	if (m_state == m_quit || m_state == m_confirm) // QVR: nor over the dialog (M_Confirm)
 		return;
+	// QVR BEGIN: splitopts; Quit asked over the menu in the headset (M_Confirm)
 	if (CL_SeatIndex () != 0 && VR_SeatMenusOn ()) // QVR: splitopts
 	{
 		m_leaveseat = CL_SeatIndex ();
@@ -6321,6 +5668,7 @@ void M_Menu_Quit_f (void)
 		M_Confirm (text, "Quit", "Cancel", 0.f, M_Quit_Confirmed);
 		return;
 	}
+	// QVR END
 	wasInMenus = (key_dest == key_menu);
 	IN_DeactivateForMenu();
 	key_dest = key_menu;
@@ -6446,11 +5794,12 @@ void M_Quit_Draw (void) //johnfitz -- modified for new quit message
 		m_recursiveDraw = true;
 		M_Draw ();
 		m_state = m_quit;
-		// QVR: the VR menu layout on a flat screen (vr_menu_flat_vr_style): the menu under it faded, as under M_Confirm's
+		// QVR BEGIN: the VR menu layout on a flat screen (vr_menu_flat_vr_style): the menu under it faded, as under M_Confirm's
 		// dialogs; M_Draw ends on the window's canvas (the panel's frame): back on the menu's, centred in the panel
 		if (VR_MenuCanvas (&sx, &sy))
 			Draw_FadeScreen (1.f);
 		GL_SetCanvas (CANVAS_MENU);
+		// QVR END
 	}
 
 	M_DrawQuitMessage ();
@@ -6476,7 +5825,7 @@ void M_Menu_LanConfig_f (void)
 	m_entersound = true;
 	if (lanConfig_cursor == -1)
 	{
-		if (JoiningGame)
+		if (JoiningGame) // QVR: TCP/IP only
 			lanConfig_cursor = 2;
 		else
 			lanConfig_cursor = 1;
@@ -6493,8 +5842,10 @@ void M_Menu_LanConfig_f (void)
 
 void M_LanConfig_Draw (void)
 {
+	// QVR: was qpic_t *p (no title plaque)
 	int		basex;
 	const char	*startJoin;
+	// QVR: was const char *protocol (TCP/IP only)
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
@@ -6505,11 +5856,11 @@ void M_LanConfig_Draw (void)
 		startJoin = "New Game";
 	else
 		startJoin = "Join Game";
-	M_Print (basex, 32, startJoin);
+	M_Print (basex, 32, startJoin); // QVR: TCP/IP only (was the protocol's name)
 	basex += 8;
 
 	M_Print (basex, 52, "Address:");
-	M_Print (basex+9*8, 52, my_tcpip_address);
+	M_Print (basex+9*8, 52, my_tcpip_address); // QVR: TCP/IP only
 
 	M_Print (basex, lanConfig_cursor_table[0], "Port");
 	M_DrawTextBox (basex+8*8, lanConfig_cursor_table[0]-8, 6, 1);
@@ -6520,10 +5871,12 @@ void M_LanConfig_Draw (void)
 		M_Print (basex, lanConfig_cursor_table[1], "Server browser..."); // QVR: (B13) "Search for local games..."
 		M_Print (basex, 108, "Join game at:");
 		M_DrawTextBox (basex+8, lanConfig_cursor_table[2]-8, 22, 1);
+		// QVR BEGIN: (textedit) the address's caret; (B23) the room code's box
 		M_DrawField (basex+16, lanConfig_cursor_table[2], lanConfig_joinname, sizeof (lanConfig_joinname), lanConfig_cursor == 2);
 		M_Print (basex, 140, "Join by room code:"); // QVR: (B23) the host's Host Game page shows it
 		M_DrawTextBox (basex+8, lanConfig_cursor_table[3]-8, 6, 1);
 		M_DrawField (basex+16, lanConfig_cursor_table[3], lanConfig_roomcode, sizeof (lanConfig_roomcode), lanConfig_cursor == 3);
+		// QVR END
 	}
 	else
 	{
@@ -6539,7 +5892,7 @@ void M_LanConfig_Draw (void)
 	if (lanConfig_cursor == 2)
 		M_DrawTextCursor (basex+16 + 8*strlen(lanConfig_joinname), lanConfig_cursor_table [2]);
 
-	if (lanConfig_cursor == 3)
+	if (lanConfig_cursor == 3) // QVR: (B23) the room code's text cursor
 		M_DrawTextCursor (basex+16 + 8*strlen(lanConfig_roomcode), lanConfig_cursor_table [3]);
 
 	if (*m_return_reason)
@@ -6551,11 +5904,12 @@ void M_LanConfig_Key (int key)
 {
 	int		l;
 
-	// QVR (textedit): a field's row: its editing keys first (vr/vr_textedit.h)
+	// QVR BEGIN (textedit): a field's row: its editing keys first (vr/vr_textedit.h)
 	if ((lanConfig_cursor == 0 && M_FieldKey (lanConfig_portname, sizeof (lanConfig_portname), 5, M_AcceptDigit, key)) ||
 		(lanConfig_cursor == 2 && JoiningGame && M_FieldKey (lanConfig_joinname, sizeof (lanConfig_joinname), 21, NULL, key)) ||
 		(lanConfig_cursor == 3 && JoiningGame && M_FieldKey (lanConfig_roomcode, sizeof (lanConfig_roomcode), 6, M_AcceptRoomLetter, key)))
 		return;
+	// QVR END
 
 	switch (key)
 	{
@@ -6563,7 +5917,7 @@ void M_LanConfig_Key (int key)
 	case K_BBUTTON:
 	case K_MOUSE4:
 	case K_MOUSE2:
-		M_Menu_MultiPlayer_f ();
+		M_Menu_MultiPlayer_f (); // QVR: (the Net menu is cut)
 		break;
 
 	case K_UPARROW:
@@ -6613,6 +5967,7 @@ void M_LanConfig_Key (int key)
 			break;
 		}
 
+		// QVR BEGIN: (B23) Enter on the room code's row joins by it
 		if (lanConfig_cursor == 3 && lanConfig_roomcode[0]) // QVR: (B23)
 		{
 			m_return_state = m_state;
@@ -6623,9 +5978,9 @@ void M_LanConfig_Key (int key)
 			Cbuf_AddText ( va ("connect \"@%s\"\n", lanConfig_roomcode) );
 			break;
 		}
+		// QVR END
 
 		break;
-
 	}
 
 	if (StartingGame && lanConfig_cursor >= 2) // QVR: (B23) the room code's row too
@@ -6647,31 +6002,34 @@ void M_LanConfig_Key (int key)
 
 void M_LanConfig_Char (int key)
 {
+	// QVR: was int l (textedit: M_FieldChar)
 	switch (lanConfig_cursor)
 	{
 	case 0: // QVR (textedit): at the caret, in place of the selection
 		M_FieldChar (lanConfig_portname, sizeof (lanConfig_portname), 5, M_AcceptDigit, key);
 		break;
 	case 2:
+		// QVR BEGIN: (textedit) the address at the caret; (B23) the room code
 		M_FieldChar (lanConfig_joinname, sizeof (lanConfig_joinname), 21, NULL, key);
 		break;
 	case 3: // QVR: (B23) a room code: its letters, upper case
 		M_FieldChar (lanConfig_roomcode, sizeof (lanConfig_roomcode), 6, M_AcceptRoomLetter, key);
 		break;
+		// QVR END
 	}
 }
 
 
 textmode_t M_LanConfig_TextEntry (void)
 {
-	return (lanConfig_cursor == 0 || lanConfig_cursor == 2 || lanConfig_cursor == 3) ? TEXTMODE_ON : TEXTMODE_OFF;
+	return (lanConfig_cursor == 0 || lanConfig_cursor == 2 || lanConfig_cursor == 3) ? TEXTMODE_ON : TEXTMODE_OFF; // QVR: (B23) the room code's row too
 }
 
 
 void M_LanConfig_Mousemove (float cx, float cy)
 {
 	int prev = lanConfig_cursor;
-	M_UpdateCursorWithTable (cy, lanConfig_cursor_table, StartingGame ? 2 : NUM_LANCONFIG_CMDS, &lanConfig_cursor);
+	M_UpdateCursorWithTable (cy, lanConfig_cursor_table, StartingGame ? 2 : NUM_LANCONFIG_CMDS, &lanConfig_cursor); // QVR: (B23) the room code's row too
 	if (lanConfig_cursor != prev)
 		M_MouseSound ("misc/menu1.wav");
 }
@@ -6823,7 +6181,7 @@ episode_t	rogueepisodes[] =
 	{"Deathmatch Arena", 16, 1}
 };
 
-// QVR: splitscreen phase 10: the Host Game page's levels for the join screen (vr/vr_splitjoin.cpp), the game's own
+// QVR BEGIN: splitscreen phase 10: the Host Game page's levels for the join screen (vr/vr_splitjoin.cpp), the game's own
 static const level_t *M_NetLevels (int *count)
 {
 	if (hipnotic)
@@ -6860,6 +6218,7 @@ const char *M_NetLevelDesc (int i)
 	const level_t *l = M_NetLevels (&n);
 	return i >= 0 && i < n ? l[i].description : "";
 }
+// QVR END
 
 int	startepisode;
 int	startlevel;
@@ -6886,6 +6245,7 @@ int		gameoptions_cursor;
 
 void M_GameOptions_Draw (void)
 {
+	// QVR: was qpic_t *p (no title plaque)
 	int		x;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
@@ -6984,7 +6344,7 @@ void M_GameOptions_Draw (void)
 		M_Print (160, 128, levels[episodes[startepisode].firstLevel + startlevel].name);
 	}
 
-	// QVR: (B23) hosting with a room code (net_dgrm.c): the code players join by, and how to copy it
+	// QVR BEGIN: (B23) hosting with a room code (net_dgrm.c): the code players join by, and how to copy it
 	if (sv.active && NET_RoomCode ()[0])
 	{
 		M_Print (0, 184, "       Room Code");
@@ -6995,6 +6355,7 @@ void M_GameOptions_Draw (void)
 	// above the room code (3 lines at most; white when reachable)
 	if (sv.active && svs.maxclients > 1)
 		M_PrintWordWrap (0, 152, NET_PortCheckText (false), 320, 24, NET_PortCheck () != NET_PORTCHECK_REACHABLE);
+	// QVR END
 
 // line cursor
 	M_DrawArrowCursor (144, gameoptions_cursor_table[gameoptions_cursor]);
@@ -7118,17 +6479,19 @@ void M_GameOptions_Key (int key)
 {
 	switch (key)
 	{
+	// QVR BEGIN: (B23) c copies the room code
 	case 'c': // QVR: (B23) the room code copied
 	case 'C':
 		if (sv.active && NET_RoomCode ()[0])
 			Cbuf_AddText ("vr_mp_roomcode copy\n");
 		break;
+	// QVR END
 
 	case K_ESCAPE:
 	case K_BBUTTON:
 	case K_MOUSE4:
 	case K_MOUSE2:
-		M_Menu_MultiPlayer_f ();
+		M_Menu_MultiPlayer_f (); // QVR: (the Net menu is cut)
 		break;
 
 	case K_UPARROW:
@@ -7197,215 +6560,21 @@ void M_GameOptions_Mousemove (float cx, float cy)
 		M_MouseSound ("misc/menu1.wav");
 }
 
-//=============================================================================
-/* SEARCH MENU */
-// QVR: (B13) the search runs on the server browser's page (its rows fill in as the replies come): m_search goes there (nothing
-// sets m_search since: mpreview D4 removed its draw and key handlers)
-
-void M_Menu_Search_f (void)
-{
-	VR_BrowserRefresh ();
-	M_Menu_ServerList_f ();
-}
-
-
-//=============================================================================
-/* SLIST MENU */
-// QVR: (B13) the server browser (vr/vr_serverbrowser.cpp): the favourite servers (a star), the recent ones and the LAN's,
-// a row each (name, map, players, ping; a listed one that did not answer: its address, "no reply"); the last row
-// searches again. Enter (A, a click) joins; Y or F, or a click on the star's column, makes it a favourite or not; Del
-// forgets a recent one; X or Space searches again. NetQuake's: the LAN's servers found, Enter joined.
-
-#define SLIST_TOP		40
-#define SLIST_VIEW		13
-#define SLIST_STAR_X	16	// the favourite's star; the rows' text from SLIST_STAR_X + 8
-
-static menulist_t	slist_list;
-static int			slist_mouse_x;
-
-static int M_ServerList_Count (void)
-{
-	return VR_BrowserCount () + 1; // (the last row: Search Again)
-}
-
-void M_Menu_ServerList_f (void)
-{
-	IN_DeactivateForMenu();
-	key_dest = key_menu;
-	m_state = m_slist;
-	m_entersound = true;
-	m_return_onerror = false;
-	m_return_reason[0] = 0;
-	slist_list.cursor = 0;
-	slist_list.scroll = 0;
-	slist_list.viewsize = SLIST_VIEW;
-	slist_list.numitems = M_ServerList_Count ();
-	slist_list.isactive_fn = NULL;
-}
-
-
-void M_ServerList_Draw (void)
-{
-	int		i, first, count, row, y;
-
-	slist_list.numitems = M_ServerList_Count ();
-	if (slist_list.cursor >= slist_list.numitems)
-		slist_list.cursor = slist_list.numitems - 1;
-	M_List_Rescroll (&slist_list);
-
-	// QVR (menulayout3, his item 22): no vanilla title plaque
-	M_PrintWhite (SLIST_STAR_X + 8, SLIST_TOP - 10, "Server         Map      Plyrs Ping");
-
-	M_List_GetVisibleRange (&slist_list, &first, &count);
-	for (i = 0; i < count; i++)
-	{
-		row = first + i;
-		y = SLIST_TOP + i * 8;
-		if (row == slist_list.numitems - 1)
-			M_Print (SLIST_STAR_X + 8, y, VR_BrowserSearching () ? "Searching..." : "Search again");
-		else
-		{
-			if (VR_BrowserRowFavourite (row))
-				M_PrintWhite (SLIST_STAR_X, y, "*");
-			M_Print (SLIST_STAR_X + 8, y, VR_BrowserRowText (row));
-		}
-	}
-	M_List_DrawScrollbar (&slist_list, 316, SLIST_TOP);
-	M_DrawArrowCursor (0, SLIST_TOP + (slist_list.cursor - first) * 8);
-
-	y = SLIST_TOP + SLIST_VIEW * 8 + 4;
-	M_Print (8, y, va ("%s join  %s favourite  %s search",
-		Key_KeynumToFriendlyString (K_ABUTTON), Key_KeynumToFriendlyString (K_YBUTTON),
-		Key_KeynumToFriendlyString (K_XBUTTON)));
-	// QVR: (netmismatch) why the last join failed (a refusal's whole reason), else why the row under the cursor can't
-	// be joined (another Quake VR version: the release it needs)
-	if (*m_return_reason)
-		M_PrintWordWrap (8, y + 12, m_return_reason, 304, 32, false);
-	else if (slist_list.cursor < slist_list.numitems - 1 && *VR_BrowserRowNote (slist_list.cursor))
-		M_PrintWordWrap (8, y + 12, VR_BrowserRowNote (slist_list.cursor), 304, 24, false);
-}
-
-
-void M_ServerList_Key (int k)
-{
-	int			row = slist_list.cursor;
-	qboolean	searchRow = row >= slist_list.numitems - 1;
-
-	switch (k)
-	{
-	case K_ESCAPE:
-	case K_BBUTTON:
-	case K_MOUSE4:
-	case K_MOUSE2:
-		M_Menu_LanConfig_f ();
-		break;
-
-	case K_SPACE:
-	case K_XBUTTON:
-		M_ThrottledSound ("misc/menu2.wav");
-		VR_BrowserRefresh ();
-		break;
-
-	case 'f':
-	case 'F':
-	case K_YBUTTON:
-		if (searchRow)
-			break;
-		M_ThrottledSound ("misc/menu3.wav");
-		VR_BrowserToggleFavourite (row);
-		break;
-
-	case K_DEL:
-	case K_KP_DEL:
-	case K_BACKSPACE:
-		if (searchRow || !VR_BrowserRowRecent (row))
-			break;
-		M_ThrottledSound ("misc/menu3.wav");
-		VR_BrowserForget (row);
-		break;
-
-	case K_ENTER:
-	case K_KP_ENTER:
-	case K_ABUTTON:
-	case K_MOUSE1:
-		if (searchRow)
-		{
-			M_ThrottledSound ("misc/menu2.wav");
-			VR_BrowserRefresh ();
-			break;
-		}
-		if (k == K_MOUSE1 && slist_mouse_x < SLIST_STAR_X + 8)
-		{
-			M_ThrottledSound ("misc/menu3.wav");
-			VR_BrowserToggleFavourite (row);
-			break;
-		}
-		M_ThrottledSound ("misc/menu2.wav");
-		m_return_state = m_state;
-		m_return_onerror = true;
-		IN_Activate();
-		key_dest = key_game;
-		m_state = m_none;
-		VR_BrowserJoin (row);
-		break;
-
-	default:
-		M_List_Key (&slist_list, k); // (the arrows, the pages, the wheel)
-		break;
-	}
-
-}
-
-
-void M_ServerList_Mousemove (float cx, float cy)
-{
-	int prev = slist_list.cursor;
-	slist_mouse_x = (int) cx;
-	M_List_Mousemove (&slist_list, (int) cy - SLIST_TOP);
-	if (slist_list.cursor != prev)
-		M_MouseSound ("misc/menu1.wav");
-}
+#include "vr/iw/menu_slist.c" // QVR: (B13) the server browser's page and its search, in place of Ironwail's Search and server list menus (moved out as it was)
 
 //=============================================================================
 /* Credits menu -- used by the 2021 re-release */
 
-static int m_credits_cursor;
-static void M_Credits_Draw (void)
-{
-    const char *title = Cvar_VariableValue("vr_campaign") == 3 ? "Dimension of the Past" :
-        Cvar_VariableValue("vr_campaign") == 4 ? "Dimension of the Machine" :
-        Cvar_VariableValue("vr_campaign") == 5 ? "Dawn of the Machine" : "Quake";
-    M_PrintWhite ((320 - (int)strlen(title) * 8) / 2, 28, title);
-    M_Print (96, 52, "Campaign complete");
-    M_PrintWhite (72, 80, "Quake: id Software");
-    if (Cvar_VariableValue("vr_campaign") >= 3)
-        M_PrintWhite (48, 96, "Expansion: MachineGames");
-    M_PrintWhite (32, 120, "Quake VR: Vittorio Romeo");
-    M_Print (80, 152, "Official Campaigns");
-    M_Print (80, 168, "Main Menu");
-    M_DrawCharacter (64, 152 + 16 * m_credits_cursor, 12 + ((int)(realtime * 4) & 1));
-}
-static void M_Credits_Key (int key)
-{
-    switch (key)
-    {
-    case K_ESCAPE: case K_BBUTTON: case K_MOUSE2: case K_MOUSE4:
-        M_Menu_Main_f (); break;
-    case K_UPARROW: case K_DOWNARROW: case K_MWHEELUP: case K_MWHEELDOWN:
-        m_credits_cursor ^= 1; S_LocalSound ("misc/menu1.wav"); break;
-    case K_ENTER: case K_KP_ENTER: case K_ABUTTON: case K_MOUSE1:
-        if (m_credits_cursor == 0) Cbuf_AddText ("vr_campaign_menu\n");
-        else M_Menu_Main_f ();
-        break;
-    }
-}
+#include "vr/iw/menu_credits.c" // QVR: the credits screen at the official campaign's end (the 2021 re-release's menu_credits) (moved out as it was)
 void M_Menu_Credits_f (void)
 {
+    // QVR BEGIN: the credits screen opened (it was empty)
     key_dest = key_menu;
     m_state = m_credits;
     m_entersound = true;
     m_credits_cursor = 0;
     Con_DPrintf ("Credits: native campaign end presentation opened\n");
+    // QVR END
 }
 
 //=============================================================================
@@ -7438,7 +6607,7 @@ static void UI_Mouse_f (cvar_t *cvar)
 	}
 }
 
-// QVR: (B24) Multiplayer > Join Game and Host Game straight from the console ("menu_joingame [CODE]" fills the room
+// QVR BEGIN: (B24) Multiplayer > Join Game and Host Game straight from the console ("menu_joingame [CODE]" fills the room
 // code's box; the harness's room-code screenshots, mp_test.py roomui)
 static void M_Menu_JoinGame_f (void)
 {
@@ -7457,6 +6626,7 @@ static void M_Menu_HostGame_f (void)
 	m_multiplayer_cursor = 1; // (StartingGame)
 	M_Menu_GameOptions_f ();
 }
+// QVR END
 
 void M_Init (void)
 {
@@ -7478,6 +6648,7 @@ void M_Init (void)
 	Cmd_AddCommand ("help", M_Menu_Help_f);
 	Cmd_AddCommand ("menu_quit", M_Menu_Quit_f);
 	Cmd_AddCommand ("menu_credits", M_Menu_Credits_f); // needed by the 2021 re-release
+	// QVR: was menu_mods (the Mods menu is cut)
 	Cmd_AddCommand ("menu_maps", M_Menu_Maps_f);
 	Cmd_AddCommand ("menu_servers", M_Menu_Search_f); // QVR: (B13) the server browser, searching
 
@@ -7514,101 +6685,12 @@ static void M_UpdateBounds (void)
 	VR_MenuBounds (&m_left, &m_top, &m_width, &m_height); // QVR: beside the corner's buttons
 }
 
-// QVR: the left edge of what the menu shown draws (menu x): Ironwail's lists laid out from the canvas's width (levels)
-// reach further left than Quake's 320 columns; the others stay within them. The VR menu
-// style's corner buttons stand left of it (vr_menuui.cpp).
-int M_ContentLeft (void)
-{
-	switch (M_GetBaseState (m_state))
-	{
-	case m_maps:
-	case m_bindsetup: // QVR
-		return q_min (m_left, 0);
-	default:
-		return 0;
-	}
-}
-
-// QVR: how far right and down (menu x and y) the menu shown draws, for the corner's version label to keep clear of it
-// (vr_menubrand.cpp): Quake's menus within its 320 x 200; Options' and the key bindings' lists down to their last row
-// (their scroll bar, search box and hint under it); Ironwail's lists laid out from the canvas's width as wide and as
-// tall as the menu's bounds. (The VR pages: qvr::menu::contentRightBelow.)
-void M_ContentExtent (float *right, float *bottom)
-{
-	*right = 320.f;
-	*bottom = 200.f;
-	switch (M_GetBaseState (m_state))
-	{
-	case m_maps:
-	case m_bindsetup: // QVR
-		*right = (float) q_max (320, m_left + m_width);
-		*bottom = (float) q_max (200, m_top + m_height);
-		break;
-	case m_options:
-		*bottom = (float) q_max (200, optionsmenu.y + OPTIONS_LISTOFS + optionsmenu.yofs + optionsmenu.list.viewsize * 8 + 8);
-		break;
-	case m_keys:
-		*bottom = (float) q_max (200, keysmenu.y + KEYLIST_TOP + keysmenu.list.viewsize * 8 + KEYLIST_BOTTOM);
-		break;
-	default:
-		break;
-	}
-}
-
-// QVR: how far right the menu shown draws below y (menu y), -1e9 where nothing it draws reaches below y: the main
-// menu's rows as last drawn (they reach the canvas's bottom on a flat screen), the others as M_ContentExtent says.
-float M_ContentRightBelow (float y)
-{
-	float right, bottom;
-	int i;
-
-	if (m_state == m_main)
-	{
-		right = -1e9f;
-		for (i = 0; i < MAIN_ITEMS; i++)
-			if (m_main_row_bottom[i] > y && m_main_row_right[i] > right)
-				right = m_main_row_right[i];
-		return right;
-	}
-	M_ContentExtent (&right, &bottom);
-	return y < bottom ? right : -1e9f;
-}
-
-// QVR: and how far left, 1e9 where nothing it draws reaches below y: the main menu's rows as last drawn (from their
-// cursor's column), the others as M_ContentLeft and M_ContentExtent say. A flat screen's Recording button in the bottom
-// left corner keeps left of it (vr_menuui.cpp).
-float M_ContentLeftBelow (float y)
-{
-	float right, bottom;
-	int i;
-
-	if (m_state == m_main)
-	{
-		for (i = 0; i < MAIN_ITEMS; i++)
-			if (m_main_row_bottom[i] > y)
-				return 54.f + m_main_shift; // (M_DrawQuakeCursor's column, centred: M_Main_Shift)
-		return 1e9f;
-	}
-	M_ContentExtent (&right, &bottom);
-	return y < bottom ? (float) M_ContentLeft () : 1e9f;
-}
-
-// QVR: where the menu shown draws its leftmost text, for the flat screen's banner (vr_menubrand.cpp): the lists' left
-// (their cursor's column); Quake's menus, laid out round the plaque's column, 320 (nothing in its way).
-int M_TextLeft (void)
-{
-	switch (m_state)
-	{
-	case m_maps:
-		return mapsmenu.x - 8;
-	default:
-		return 320;
-	}
-}
+#include "vr/iw/menu_content.c" // QVR: the shown menu's extents (M_ContentLeft...) for the VR menu's corner buttons and banner (moved out as it was)
 
 // QVR: the first menu panel's menu, whichever panel is focused (VR_MenuDrawSelect; the others: M_DrawPanel)
 void M_Draw (void)
 {
+	// QVR BEGIN: the VR menu's panels: M_Draw draws the focused one (M_DrawPanel); the menus' look
 	int was;
 	if (!VR_MenuDrawHere ()) // QVR: splitopts: a seat 2-4's menu is drawn in its tile (VR_SeatMenuDraw), not the window
 		return;
@@ -7648,8 +6730,9 @@ void M_EndMenuLook (qboolean was)
 	draw_textoutline = 0.f;
 	Draw_SetMenuRecolor (was);
 }
+	// QVR END
 
-void M_DrawPanel (void)
+void M_DrawPanel (void) // QVR: Ironwail's M_Draw (M_Draw picks the panel)
 {
 	qboolean recolor; // QVR
 
@@ -7673,10 +6756,12 @@ void M_DrawPanel (void)
 	}
 
 	GL_SetCanvas (CANVAS_MENU); //johnfitz
+	// QVR BEGIN: the VR menu style's panel, column, banner and version label
 	VR_MenuDrawFlatPanel (); // QVR: the flat screen's VR menu panel's background (vr_menu_flat_vr_style)
 	VR_MenuDrawColumn (); // QVR: the VR menu style's content column (menulayout3)
 	VR_MenuDrawBannerColumn (); // QVR: the VR menu style's banner, under the corner's buttons
 	VR_MenuDrawVersion (); // QVR: the version label in the bottom right corner (under the page: what opens over it hides it)
+	// QVR END
 
 	switch (M_GetBaseState (m_state))
 	{
@@ -7716,6 +6801,7 @@ void M_DrawPanel (void)
 		M_Setup_Draw ();
 		break;
 
+	// QVR: was case m_net (the Net menu is cut)
 	case m_calibration:
 		M_Calibration_Draw ();
 		break;
@@ -7728,7 +6814,7 @@ void M_DrawPanel (void)
 		M_Keys_Draw ();
 		break;
 
-	case m_credits:
+	case m_credits: // QVR: (was m_mods, m_modinfo: cut)
         M_Credits_Draw ();
         break;
 	case m_help:
@@ -7753,10 +6839,12 @@ void M_DrawPanel (void)
 		M_GameOptions_Draw ();
 		break;
 
+	// QVR: was case m_search (the browser's page searches)
 	case m_slist:
 		M_ServerList_Draw ();
 		break;
 
+	// QVR BEGIN: the VR menu's screens
 	case m_vr: // QVR
 		VR_Menu_Draw ();
 		break;
@@ -7776,11 +6864,14 @@ void M_DrawPanel (void)
 	case m_bindsetup: // QVR
 		VR_BindSetup_Draw ();
 		break;
+	// QVR END
 	}
 
+	// QVR BEGIN: the VR menu's overlay and status; the menus' look off
 	VR_MenuDrawOverlay (); // QVR: the "Back to game" button
 	VR_MenuDrawStatus (); // QVR: the status box (vr_menu_status)
 	M_EndMenuLook (recolor); // QVR
+	// QVR END
 
 	if (m_entersound)
 	{
@@ -7797,6 +6888,7 @@ static void M_KeydownIn (int key, qboolean repeat);
 // QVR: splitmenu2: the menus' input in the window they are drawn in (a seat 2-4's menu: its tile; SCR_MenuWindowBegin)
 void M_Keydown (int key, qboolean repeat)
 {
+	// QVR BEGIN: splitmenu2: the keys in the menus' window (M_KeydownIn: Ironwail's M_Keydown); a VR page's key row
 	int left, top;
 	const qboolean began = SCR_MenuWindowBegin (&left, &top);
 	M_KeydownIn (key, repeat);
@@ -7807,11 +6899,12 @@ static void M_KeydownIn (int key, qboolean repeat)
 {
 	if (vr_key_capture && m_state != m_vr)
 		vr_key_capture = false;
+	// QVR END
 	if (!bind_grab && !vr_key_capture && !ui_mouse.value && M_IsMouseKey (key))
 		return;
 
 	m_lastkey = key;
-	if (!bind_grab && !vr_key_capture)
+	if (!bind_grab && !vr_key_capture) // QVR: nor while a VR page waits for a key
 	{
 		switch (key)
 		{
@@ -7883,6 +6976,7 @@ static void M_KeydownIn (int key, qboolean repeat)
 		M_Setup_Key (key);
 		return;
 
+	// QVR: was case m_net (the Net menu is cut)
 	case m_calibration:
 		M_Calibration_Key (key);
 		break;
@@ -7895,7 +6989,7 @@ static void M_KeydownIn (int key, qboolean repeat)
 		M_Keys_Key (key);
 		return;
 
-	case m_credits:
+	case m_credits: // QVR: (was m_mods, m_modinfo: cut)
         M_Credits_Key (key);
         return;
 	case m_help:
@@ -7914,10 +7008,12 @@ static void M_KeydownIn (int key, qboolean repeat)
 		M_GameOptions_Key (key);
 		return;
 
+	// QVR: was case m_search (the browser's page searches)
 	case m_slist:
 		M_ServerList_Key (key);
 		return;
 
+	// QVR BEGIN: the VR menu's screens
 	case m_vr: // QVR
 		VR_Menu_Key (key, repeat);
 		return;
@@ -7937,6 +7033,7 @@ static void M_KeydownIn (int key, qboolean repeat)
 	case m_bindsetup: // QVR
 		VR_BindSetup_Key (key);
 		return;
+	// QVR END
 	}
 }
 
@@ -7946,6 +7043,7 @@ static void M_MousemoveIn (int screenx, int screeny, int px, int py);
 // QVR: splitmenu2: the place mapped in the window the menus are drawn in (a seat 2-4's menu: its tile, its pad's cursor)
 void M_Mousemove (int screenx, int screeny)
 {
+	// QVR BEGIN: splitmenu2: mapped in the menus' window (M_MousemoveIn: Ironwail's M_Mousemove)
 	int left, top;
 	qboolean began;
 	if (bind_grab || vr_key_capture || !ui_mouse.value)
@@ -7953,6 +7051,7 @@ void M_Mousemove (int screenx, int screeny)
 	began = SCR_MenuWindowBegin (&left, &top);
 	M_MousemoveIn (screenx, screeny, left, top);
 	SCR_MenuWindowEnd (began);
+	// QVR END
 }
 
 static void M_MousemoveIn (int screenx, int screeny, int px, int py)
@@ -7963,6 +7062,7 @@ static void M_MousemoveIn (int screenx, int screeny, int px, int py)
 	int pw = glwidth, ph = glheight, fx, fy, fw, fh; // QVR
 	if (VR_MenuFlatMouse (screenx - px + glx, screeny - py + gly)) // QVR: a corner of the flat screen's VR menu panel dragged (the place in the menus' window: splitmenu2)
 		return;
+	// QVR BEGIN: the flat screen's VR menu panel: the menu canvas is its rect
 	if (VR_MenuFlatViewport (&fx, &fy, &fw, &fh)) // QVR: the menu canvas is that panel's rect of the window
 	{
 		px += fx; // (the menus' window's corner: the window's, or a seat's tile's)
@@ -7970,9 +7070,10 @@ static void M_MousemoveIn (int screenx, int screeny, int px, int py)
 		pw = fw;
 		ph = fh;
 	}
+	// QVR END
 
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
-	x = (screenx - px) * 2.f / (float) pw - 1.f;
+	x = (screenx - px) * 2.f / (float) pw - 1.f; // QVR: the menus' window or the panel (was the GL viewport)
 	y = (screeny - py) * 2.f / (float) ph - 1.f;
 	y = -y;
 	x = (x - transform.offset[0]) / transform.scale[0];
@@ -8026,6 +7127,7 @@ static void M_MousemoveIn (int screenx, int screeny, int px, int py)
 		M_Setup_Mousemove (x, y);
 		return;
 
+	// QVR: was case m_net (the Net menu is cut)
 	case m_options:
 		M_Options_Mousemove (x, y);
 		return;
@@ -8034,7 +7136,7 @@ static void M_MousemoveIn (int screenx, int screeny, int px, int py)
 		M_Keys_Mousemove (x, y);
 		return;
 
-	case m_credits:
+	case m_credits: // QVR: (was m_mods: cut)
         if (y >= 148 && y < 180) m_credits_cursor = y >= 164;
         return;
 	//case m_help:
@@ -8061,6 +7163,7 @@ static void M_MousemoveIn (int screenx, int screeny, int px, int py)
 		M_ServerList_Mousemove (x, y);
 		return;
 
+	// QVR BEGIN: the VR menu's screens
 	case m_vr: // QVR
 		VR_Menu_Mousemove (x, y);
 		return;
@@ -8079,60 +7182,11 @@ static void M_MousemoveIn (int screenx, int screeny, int px, int py)
 
 	case m_bindsetup: // QVR: the screen reads m_mousex, m_mousey as it draws
 		return;
+	// QVR END
 	}
 }
 
-/*
-================
-M_ScrollList, M_ListPosition -- QVR
-
-The current menu's scrolling list, for the VR controllers (vr/vr_menuui.cpp): scrolled by `rows`
-as the mouse wheel does, the selection kept in view (rows 0: only whether it can scroll); and its
-selection and scroll read or restored (reopening a menu where it was left). False without one.
-================
-*/
-static menulist_t *M_CurrentList (void)
-{
-	switch (M_GetBaseState (m_state))
-	{
-	case m_maps:	return &mapsmenu.list;
-	case m_options:	return &optionsmenu.list;
-	case m_keys:	return &keysmenu.list;
-	default:		return NULL;
-	}
-}
-
-qboolean M_ScrollList (int rows) // QVR
-{
-	menulist_t *list = M_CurrentList ();
-	if (!list || bind_grab || list->numitems <= 0 || M_List_GetOverflow (list) <= 0)
-		return false;
-	list->scroll = CLAMP (0, list->scroll + rows, M_List_GetOverflow (list));
-	if (list->cursor < list->scroll)
-		M_List_SelectNextActive (list, list->scroll, 1, false);
-	else if (list->cursor >= list->scroll + list->viewsize)
-		M_List_SelectNextActive (list, list->scroll + list->viewsize - 1, -1, false);
-	return true;
-}
-
-qboolean M_ListPosition (int *cursor, int *scroll, qboolean set)
-{
-	menulist_t *list = M_CurrentList ();
-	if (!list || list->numitems <= 0)
-		return false;
-	if (!set)
-	{
-		*cursor = list->cursor;
-		*scroll = list->scroll;
-		return true;
-	}
-	list->cursor = CLAMP (0, *cursor, list->numitems - 1);
-	list->scroll = CLAMP (0, *scroll, list->numitems - 1);
-	if (list->isactive_fn && !list->isactive_fn (list->cursor))
-		M_List_SelectNextActive (list, list->cursor, 1, true);
-	M_List_Rescroll (list);
-	return true;
-}
+#include "vr/iw/menu_scrolllist.c" // QVR: M_ScrollList, M_ListPosition: the current menu's list for the VR controllers (moved out as it was)
 
 
 void M_Charinput (int key)
@@ -8151,12 +7205,14 @@ void M_Charinput (int key)
 	case m_maps:
 		M_Maps_Char (key);
 		return;
+	// QVR: was case m_mods (the Mods menu is cut)
 	case m_options:
 		M_Options_Char (key);
 		return;
 	case m_keys:
 		M_Keys_Char (key);
 		return;
+	// QVR BEGIN: the VR menu's screens
 	case m_vr: // QVR: the Search page's box
 		VR_Menu_Char (key);
 		return;
@@ -8166,6 +7222,7 @@ void M_Charinput (int key)
 	case m_confirm: // QVR
 		M_Confirm_Char (key);
 		return;
+	// QVR END
 	default:
 		return;
 	}
@@ -8184,16 +7241,19 @@ textmode_t M_TextEntry (void)
 		return M_LanConfig_TextEntry ();
 	case m_maps:
 		return M_Maps_TextEntry ();
+	// QVR: was case m_mods (the Mods menu is cut)
 	case m_options:
 		return M_Options_TextEntry ();
 	case m_keys:
 		return M_Keys_TextEntry ();
+	// QVR BEGIN: the VR menu's screens
 	case m_vr: // QVR
 		return (textmode_t) VR_Menu_TextEntry ();
 	case m_bindsetup: // QVR: the action list open: typing searches it
 		return VR_BindSetup_TextEntry () ? TEXTMODE_NOPOPUP : TEXTMODE_OFF;
 	case m_confirm: // QVR: y and n answer it
 		return TEXTMODE_NOPOPUP;
+	// QVR END
 	default:
 		return TEXTMODE_OFF;
 	}
@@ -8202,10 +7262,10 @@ textmode_t M_TextEntry (void)
 
 qboolean M_WaitingForKeyBinding (void)
 {
-	return key_dest == key_menu && ((m_state == m_keys && bind_grab) || (m_state == m_vr && vr_key_capture));
+	return key_dest == key_menu && ((m_state == m_keys && bind_grab) || (m_state == m_vr && vr_key_capture)); // QVR: or a VR page's key row
 }
 
-// QVR: a VR page's key row starts or ends waiting for a key (the Keys menu's "press a key": the mouse's buttons count,
+// QVR BEGIN: a VR page's key row starts or ends waiting for a key (the Keys menu's "press a key": the mouse's buttons count,
 // the menu's own keys are the pressed key's, Escape ends it).
 void M_VRKeyCapture (qboolean on)
 {
@@ -8217,6 +7277,7 @@ void M_VRKeyCapture (qboolean on)
 	else
 		IN_DeactivateForMenu ();
 }
+// QVR END
 
 qboolean M_WantsConsole (float *alpha)
 {
@@ -8234,11 +7295,13 @@ qboolean M_ForcedCenterPrint (float *alpha)
 	return forced;
 }
 
+// QVR BEGIN: (B13) a lost server's reason on the browser's page
 void M_ServerLost (const char *reason)
 {
 	M_Menu_ServerList_f ();
 	q_strlcpy (m_return_reason, reason, sizeof (m_return_reason));
 }
+// QVR END
 
 qboolean M_ForcedUnderwater (void)
 {
@@ -8250,7 +7313,7 @@ void M_ConfigureNetSubsystem(void)
 // enable/disable net systems to match desired config
 	Cbuf_AddText ("stopdemo\n");
 
-	net_hostport = lanConfig_port;
+	net_hostport = lanConfig_port; // QVR: TCP/IP only (was if IPX or TCP/IP)
 }
 
 //=============================================================================
@@ -8290,6 +7353,7 @@ static qboolean M_CheckCustomGfx (const char *custompath, const char *basepath, 
 void M_CheckMods (void)
 {
 	const unsigned int
+		// QVR: was main_hashes (the VR main menu has no Mods row)
 		sp_hashes[] = {0x86a6f086},
 		sgl_hashes[] = {0x7bba813d}
 	;
@@ -8304,3 +7368,4 @@ void M_CheckMods (void)
 	m_skill_usecustomtitle = M_CheckCustomGfx ("gfx/p_skill.lmp",
 		"gfx/ttl_sgl.lmp", 6728, sgl_hashes, countof (sgl_hashes));
 }
+

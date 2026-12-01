@@ -80,7 +80,9 @@ def origin_files(base):
 def parse_hunks(base, paths):
     """{path: [(new_start, new_len, removed_lines, added_lines)]}; binary/deleted files give a marker entry."""
     res = {p: [] for p in paths}
-    txt = git("diff", "-U0", "--no-color", "--no-ext-diff", "--text", base, "--", *paths)
+    # --minimal: the default Myers diff gives up on big edits (menu.c's cut menus) and pairs unchanged code with
+    # deleted code, reporting spurious hunks in untouched upstream functions; as fast here.
+    txt = git("diff", "-U0", "--minimal", "--no-color", "--no-ext-diff", "--text", base, "--", *paths)
     cur = None
     hunk = None
     for ln in txt.split("\n"):
