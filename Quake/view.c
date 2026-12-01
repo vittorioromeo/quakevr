@@ -284,10 +284,11 @@ void V_DriftPitch (void)
 ==============================================================================
 */
 
-// QVR: was cshift_t cshift_empty (splitscreen: per seat, seatview_t contents)
-static cshift_t cshift_water = { {130,80,50}, 128 };
-static cshift_t cshift_slime = { {0,25,5}, 150 };
-static cshift_t cshift_lava = { {255,80,0}, 150 };
+// QVR BEGIN: was cshift_t cshift_empty (splitscreen: per seat, seatview_t contents); const: read-only (the seat_state check)
+static const cshift_t cshift_water = { {130,80,50}, 128 };
+static const cshift_t cshift_slime = { {0,25,5}, 150 };
+static const cshift_t cshift_lava = { {255,80,0}, 150 };
+// QVR END
 
 // QVR: was static float v_dmg_time, v_dmg_roll, v_dmg_pitch; float v_blend[4]; (splitscreen: per seat, seatview_t)
 
