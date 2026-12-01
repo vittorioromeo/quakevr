@@ -506,6 +506,7 @@
         row(opt::vr_flat_death_vomit),
         row(opt::vr_flat_death_vomit_look),
         row(opt::vr_flat_body_height),
+        row(opt::vr_flat_eye_from_body),
         row(opt::vr_flat_mantle),
         row(opt::vr_flat_mantle_reach),
         row(opt::vr_flat_mantle_height),

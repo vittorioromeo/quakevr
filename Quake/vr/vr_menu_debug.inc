@@ -1701,7 +1701,11 @@ za::Vector<Item> pageDebugReports()
         command("Splitscreen: Feet on the Floor", "vr_feet_floor")
             .help("vr_feet_floor: this seat's drawn feet over the floor under them, in units (below 0: sunk in it): your own "
                   "body's lowest foot vertex and every other player's body's soles. A flat-screen body stands on its box's "
-                  "floor (flatfeet)."),
+                  "floor (flatfeet), and this seat's view, posed head and body eye height over its box's feet (deskcam)."),
+        command("Flatscreen: Eye Height Test", "vr_flat_eye_test")
+            .help("vr_flat_eye_test (Misc/quakevr/flat_eye_test.sh): standing still in a flat-screen game, the view and the "
+                  "posed head at the body's own eye height over the box's feet (vr_flat_eye_from_body 1), the lower foot "
+                  "on the floor. \"flat_eye_test: N passed, M failed\"."),
         command("Splitscreen: Feet Test", "vr_flat_feet_test; deathmatch 0; coop 1; maxplayers 4; map vrtesthall")
             .help("vr_flat_feet_test (Misc/quakevr/flat_feet_test.sh): a coop game on vrtesthall, flatscreen; a mock pad "
                   "joins seat 2: each seat's own feet and its copy of the other's, standing, crouched and walking within "

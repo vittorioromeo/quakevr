@@ -60,6 +60,17 @@ namespace qvr::flatkick
 namespace
 {
 
+// His eyes over his box's floor, as his crosshair looks from them (stompAhead): the head his moves send (.headpos: a
+// flat-screen player's at his body's own eye height, deskcam's flatplay::eyeLift, and crouched with his crouch), or
+// Quake's view height without one (a bot, a headset-less client of old).
+[[nodiscard]] float eyeOverFloor(const edict_s* player)
+{
+    edict_t*        p   = const_cast<edict_t*>(player); // (progs' field reads take the edict as the VM's)
+    const int       ofs = progs::fields().headpos;
+    const glm::vec3 h   = ofs >= 0 ? progs::fieldVec(p, ofs) : glm::vec3{0.f};
+    return (h != glm::vec3{0.f} ? h.z : player->v.origin[2] + player->v.view_ofs[2]) - player->v.absmin[2];
+}
+
 // stompAim: a body lies on his floor when its box's bottom is no more than this over his feet (and its top not under
 // them by more than floorUnder); the foot meets it at its box's top, no higher than this over his feet (a corpse's box
 // may keep its standing height).
@@ -553,7 +564,7 @@ void checkAim(const Result& d)
     }
     const float base  = za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f);
     const float share = za::clamp(vr_flat_kick_stomp_aim_share.value, 0.f, 1.f);
-    const float eye   = p->v.origin[2] + p->v.view_ofs[2] - p->v.absmin[2];
+    const float eye   = eyeOverFloor(p);
     const auto  want  = [&](float pitch)
     { return za::clamp(base + share * (eye / za::tan(glm::radians(pitch)) - base), -16.f, 48.f); };
     const float steep = stompAhead(p, 85.f), shallow = stompAhead(p, 55.f);
@@ -838,7 +849,7 @@ float stompAhead(const edict_s* player, float pitch)
     {
         return base; // (looking nearly level the crosshair meets no floor near)
     }
-    const float eye   = player->v.origin[2] + player->v.view_ofs[2] - player->v.absmin[2];
+    const float eye   = eyeOverFloor(player);
     const float cross = za::max(0.f, eye) / za::tan(glm::radians(za::min(down, 89.f)));
     return za::clamp(base + share * (cross - base), -16.f, 48.f);
 }

@@ -260,6 +260,17 @@ struct ModelFov
 // eye: temporal AA collects motion only there (vr_temporal.cpp), and the model FOV does not scale what it collects.
 void                noteModelFovBatch();
 [[nodiscard]] float crouchDrop();
+// deskcam (vr_flat_eye_from_body): how far over Quake's standing eyes (cl.viewheight over the origin, 46 over the feet)
+// a flat body of eye height `eyeMetres` at `m2u` units a metre stands its eyes: its own eye height less 46 (2.8 units
+// at 1.55 m and vr_world_scale 1.2), within 24 either way; 0 with vr_flat_eye_from_body 0 (Quake's 46: the body's legs
+// shortened to fit, avatar.cpp flatfeet).
+[[nodiscard]] float bodyEyeLift(float eyeMetres, float m2u);
+// The current seat's standing lift in the mode (bodyEyeLift of its body height); 0 outside it. The view, the posed head
+// (vr_hands.cpp placeFlat) and the move's head are that much higher standing; crouchDrop measures from there, so a
+// crouched or lying eye is where it was (the boxes are Quake's, unchanged).
+[[nodiscard]] float eyeLift();
+// The current seat's flat eye over its box's origin now: cl.viewheight + eyeLift() - crouchDrop().
+[[nodiscard]] float eyeOverOrigin();
 // Lying down's eased share (vr_flat_key_prone, vr_prone_toggle): 0 up .. 1 down; 0 outside the mode.
 [[nodiscard]] float proneRatio();
 // The last frame's view origin (V_CalcRefdef's, after the mode's drop and lean) and drawn main hand, world: the ramp
