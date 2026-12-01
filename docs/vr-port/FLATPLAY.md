@@ -1595,12 +1595,15 @@ looking down past the stomp's pitch, the stomp's spot, cyan on a body), the swee
 ahead, how high over his feet, the sweep's extent). What decides the point:
 
 - **Height:** `torsoAim`: the nearest damageable thing within `vr_flat_kick_aim_cone` (25) degrees of the level look and
-  `vr_flat_kick_aim_range` (96) units (to its box); the sweep goes at `vr_flat_kick_aim_torso` (0.55) of its box up from
-  its bottom (nothing there: his own box's), held between 10 and 50 units over his feet. The camera tilts it
+  `vr_flat_kick_aim_range` units (to its box; 0, the default: the sweep's own reach, `flatkick::sweepFar`, plus
+  `vr_flat_kick_aim_margin` 4, about 53 units: kickaim2); the sweep goes at `vr_flat_kick_aim_torso` (0.6, mid torso:
+  kickaim2) of its box up from its bottom (nothing there: `vr_flat_kick_aim_own` 0.55 of his own box's), held between
+  10 and 50 units over his feet. The camera tilts it
   (`vr_flat_kick_tilt_share` 0.4 of the pitch, at most `_tilt_down` 20 / `_tilt_up` 8 degrees: the foot's line from the
   hip turned, down to 2 units over his feet). The drawn foot goes `vr_flat_kick_aim_up` (6) units over that height.
 - **Reach and width:** the sweep is a segment across his front at that height, its middle 0.3 m ahead of his head
-  (fixed, VR_FLATSHOVE_OUT), 0.3 m across plus 2 units each way along, swept forward by 0.75 m times
+  (fixed, VR_FLATSHOVE_OUT) and `vr_flat_kick_sweep_side` (4) units toward the kicking leg (under the drawn foot,
+  3.7 units to that side at full extension: kickaim2), 0.3 m across plus 2 units each way along, swept forward by 0.75 m times
   `vr_flat_kick_sweep_reach` (1.3) in 4 steps; a body counts when a step crosses its box grown by 6 times
   `vr_flat_kick_sweep_width` (1.15) units (a monster's model: within that plus the melee tolerance,
   `vr_hit_tolerance_melee` 2). At world scale 1.2: about 0.5 to 49 units ahead of his origin, 23 wide.
@@ -1610,9 +1613,11 @@ ahead, how high over his feet, the sweep's extent). What decides the point:
 - **Stomp:** past `vr_flat_kick_stomp_pitch` (60) down on the ground: `_stomp_ahead` (14) units ahead, a lying body within
   `_stomp_radius` (20).
 
-Known mismatches the view shows: the torso aim locks on up to 96 units away while the sweep reaches about 49, so the leg
-aims at an enemy it cannot hit (the spot stays red); 0.55 of a grunt's box is about its belt (`vr_flat_kick_aim_torso`
-0.65-0.7 is its chest); the sweep is centred on his middle while the drawn foot comes from the kicking hip.
+kickspot's three mismatches (the aim locking on up to 96 units while the sweep reaches 49; 0.55 at a grunt's belt; the
+sweep centred on his middle while the drawn foot comes from the kicking hip) are fixed by kickaim2's defaults above.
+Debug > Reports > Front Kick Aim Heights (`vr_flat_kick_aim_heights`) prints, for each monster near him, where the aim
+lands up its model (0.6: a grunt 62%, an enforcer 54%, an ogre 65%, a dog 74%; 0.65 went over a dog with the sweep
+moved to the side).
 `vr_flat_kick_spot_test` checks the spot against the game's kicks.
 
 ## The leg sweep

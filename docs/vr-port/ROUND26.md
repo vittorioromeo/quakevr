@@ -15202,6 +15202,26 @@ target location feels a bit off on enemies, I would like to see it and be able t
   free: met, result 1, knocked down, hurt, back up still the dummy; anchored: met, result 2, standing, hurt.
   26 passed, 0 failed (grunts, knights, ogres, shamblers unchanged). Scenario `flat_legsweep_dummy`.
 
+## Front kick aim matches its reach (branch agent/kickaim2, 2026-12-01)
+His words (words_1201flat3 item 6, "The target location feels a bit off on enemies"), and "Yes" to kickspot's three
+findings as defaults. FLATPLAY.md "Kick tuning" has the current numbers.
+- **Range:** `vr_flat_kick_aim_range` 0 (new default; was 96) = the sweep's own reach (`flatkick::sweepFar`,
+  vr_flatkick_spot.cpp: the head's way ahead + VR_FLATSHOVE_OUT + along + reach + pad, 49.1 u) plus
+  `vr_flat_kick_aim_margin` (4): enemies 53-96 u away are no longer aimed at and missed. Above 0: a fixed range as before.
+- **Height:** `vr_flat_kick_aim_torso` 0.55 -> 0.6 (mid torso). `vr_flat_kick_aim_heights` (Debug > Reports > Front Kick
+  Aim Heights) probes each nearby monster's mesh (a 5x5 grid of vertical hitmodel segments) and prints where the aim
+  lands up it: at 0.6 a grunt 62%, an enforcer 54%, an ogre 65%, a dog 74%. 0.65 (the brief's 0.65-0.7) went over the dog
+  in flat_kick_hit_test with the sweep moved aside (kicked 0 m); 0.6 hits it (6.7 m). With nothing to aim at the kick
+  keeps 0.55 of his own box (new `vr_flat_kick_aim_own`): 0.65 there shortened the 40 u leg's reach and broke the wall
+  and steep-tilt checks.
+- **Side:** new `vr_flat_kick_sweep_side` (4): the game's sweep (VR_FlatShove's kick grip, vr_melee_bash.cpp) and the
+  spot both move that many units toward the kicking leg (`flatkick::sweepSide`, sign from `vr_flat_kick_leg`); the drawn
+  foot is 3.7 u to that side at full extension. spotPrint/printSpot print the grip's and the foot's side offsets.
+- **Tests:** `vr_flat_kick_spot_test` 13/0 (the far grunt at 76 u is now out of the aim's range; new: the near grunt is
+  the aim's target; the sweep is moved by Sweep Side); flat_kick_test 17/0, flat_kick_stomp_test 12/0,
+  flat_kick_tilt_test 12/0, flat_kick_hit_test 21/0 (the flatkick_launch series), flat_kick_aim_test 4/0,
+  tunables_test 20/0, vr_menu_path_check 0 missing. menu_paths.txt regenerated (4 rows). Scene `flatkick_spot`'s hint
+  updated. Review: qvr-kit/review/kickaim2/ (numbers.txt, marker_before_after.png).
 ## flatslide_test.sh's failing checks on next: causes and fixes (branch agent/flatslidefix, 2026-12-01)
 - **Slide pose (vrtesthall and e1m1, 3 checks each): real regression, fixed.** Bisected (first-parent, clean builds) to the
   tpbody merge 31abb111a (603462071, the trunk's walk motion, gaitTrunk). The slide's guns are posed from the body solved

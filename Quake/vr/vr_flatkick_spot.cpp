@@ -13,8 +13,9 @@
 // overlay) and prints it at each press (spotPrint).
 //
 // vr_flat_kick_spot_test: vrtesthall, god, notarget, flat-screen. A grunt put ahead: 0) its middle farGap units off, in
-// the torso aim's range but past the sweep's reach: the aim finds it, the spot foretells no body, the game's kick hits
-// none; 1) nearGap units off: the spot foretells it (at the aim's height), the game's kick hits it at the same height.
+// past the sweep's reach and so (kickaim2) the torso aim's range: the aim does not lock on it, the spot foretells no
+// body, the game's kick hits none; 1) nearGap units off: the aim locks on it, the spot foretells it (at the aim's
+// height, the sweep moved toward the kicking leg), the game's kick hits it at the same height.
 // 2) Looking stompLook degrees down: the stomp's spot (stompAim's). 3) The marker drawn (lines queued while
 // vr_flat_kick_debug is on, none while off). 4) The grunt removed: no body foretold. Each wait is a condition (the
 // grunt there and still, the kick running, the game's blow counted, the kick over); a wait past giveUp frames is a FAIL
@@ -199,7 +200,7 @@ void orientedBox(const glm::vec3& c,
 constexpr int   giveUp      = 600;   // frames any one wait may take
 constexpr int   stillFrames = 12;    // the grunt seen still this many frames before a kick
 constexpr float stillMove   = 0.25f; // units a frame its box's middle may move and be still
-constexpr float farGap = 76.f; // units from him to the far grunt's middle: in the aim's range (96), past the sweep's reach
+constexpr float farGap = 76.f; // units from him to the far grunt's middle: past the sweep's reach (and the aim's, kickaim2)
 constexpr float nearGap    = 36.f; // ... the near one's (the boxes 4 apart)
 constexpr float stompLook  = 75.f; // degrees down for the stomp's spot
 constexpr int   drawFrames = 3;    // frames the marker is watched on, then off
@@ -306,7 +307,7 @@ void printSpot(const char* what, const Spot& s)
 {
     Con_Printf(
         "flat_kick_spot_test: %s: %s %d (step %d, %s) at %.1f %.1f %.1f, bodies %d; aim %s %d z %.1f; head %.1f %.1f %.1f, "
-        "grip %.1f %.1f %.1f, reach %.1f, pad %.1f\n",
+        "grip %.1f %.1f %.1f, reach %.1f, pad %.1f; to his right: grip %.1f, foot %.1f\n",
         what,
         kindName(s.kind),
         s.target,
@@ -326,7 +327,9 @@ void printSpot(const char* what, const Spot& s)
         s.grip.y,
         s.grip.z,
         s.reach,
-        s.pad);
+        s.pad,
+        glm::dot(s.grip - s.head, glm::vec3{s.fwd.y, -s.fwd.x, 0.f}),
+        glm::dot(s.pathTo - s.head, glm::vec3{s.fwd.y, -s.fwd.x, 0.f}));
 }
 
 void finish()
@@ -346,7 +349,15 @@ void finish()
     printSpot("near, idle", n.idle);
     printSpot("near, at the blow", n.atBlow);
     check(f.ran && n.ran, "both kicks ran and the game's blow came");
-    check(f.idle.aim.found && f.idle.aim.target == t.grunt, "the far grunt is the torso aim's target (in its range)");
+    // kickaim2: the aim's range is the sweep's reach (plus the margin): the far grunt is not aimed at, the near one is.
+    check(!(f.idle.aim.found && f.idle.aim.target == t.grunt) || vr_flat_kick_aim_range.value > 0.f,
+          "the far grunt is past the torso aim's range (the sweep's reach)");
+    check(n.idle.aim.found && n.idle.aim.target == t.grunt, "the near grunt is the torso aim's target");
+    {
+        const glm::vec3 right{n.atBlow.fwd.y, -n.atBlow.fwd.x, 0.f};
+        check(za::abs(glm::dot(n.atBlow.grip - n.atBlow.head, right) - sweepSide()) < 0.5f,
+              "the sweep is moved toward the kicking leg (Sweep Side)");
+    }
     check(f.atBlow.kind != 1 && f.atBlow.bodies == 0 && f.hits == 0,
           "the far grunt is past the sweep's reach: foretold no body, the game hit none");
     check(n.atBlow.kind == 1 && n.atBlow.target == t.grunt && n.hits >= 1,
@@ -538,6 +549,28 @@ void spotTest_f()
 
 } // namespace
 
+float sweepFar(const edict_s* player, float yaw)
+{
+    if (!player)
+    {
+        return 0.f;
+    }
+    edict_t*        p   = const_cast<edict_t*>(player);
+    const glm::vec3 fwd = levelFwd(yaw);
+    const float     m2u = units::metresToUnits();
+    // (The sweep's last step's front edge: the head's way ahead, the middle's VR_FLATSHOVE_OUT, the along, the reach,
+    // the pad; spotPrint's far end.)
+    return glm::dot(headOf(p) - geom::vec(p->v.origin), fwd) + sweepOut * m2u + sweepAlong +
+           bashReach * m2u * za::max(0.1f, vr_flat_kick_sweep_reach.value) +
+           bashPad * za::max(0.1f, vr_flat_kick_sweep_width.value);
+}
+
+float sweepSide()
+{
+    const float side = za::clamp(vr_flat_kick_sweep_side.value, -24.f, 24.f);
+    return vr_flat_kick_leg.value != 0.f ? side : -side;
+}
+
 Spot spot(const edict_s* player, float yaw, float pitch)
 {
     Spot s;
@@ -565,7 +598,7 @@ Spot spot(const edict_s* player, float yaw, float pitch)
     const float     m2u = units::metresToUnits();
     const glm::vec3 right{s.fwd.y, -s.fwd.x, 0.f};
     s.head                   = headOf(p);
-    s.grip                   = s.head + s.fwd * (sweepOut * m2u);
+    s.grip                   = s.head + s.fwd * (sweepOut * m2u) + right * sweepSide();
     s.grip.z                 = s.aim.z;
     s.across                 = right * (sweepHalfApart * m2u);
     s.reach                  = bashReach * m2u * za::max(0.1f, vr_flat_kick_sweep_reach.value);
@@ -745,7 +778,8 @@ void spotPrint(const char* from)
     const glm::vec2 d{s.point.x - org.x, s.point.y - org.y};
     Con_Printf(
         "flatkick spot (%s): %s %d at %.1f u ahead, %.1f over his feet (%s, step %d of 0..3), %d bodies; aim %s %d at %.1f "
-        "over his feet (tilt %.1f); sweep %.1f..%.1f u ahead, %.1f wide, pad %.1f\n",
+        "over his feet (tilt %.1f); sweep %.1f..%.1f u ahead, %.1f wide, pad %.1f, %.1f u to his right; foot %.1f u to "
+        "his right\n",
         from,
         s.stomp ? (s.kind == 4 ? "a stomp's body" : "a stomp on nothing") : kindName(s.kind),
         s.target,
@@ -761,12 +795,108 @@ void spotPrint(const char* from)
         glm::dot(s.grip - org, s.fwd) - sweepAlong - s.pad,
         glm::dot(s.grip - org, s.fwd) + sweepAlong + s.reach + s.pad,
         2.f * (glm::length(s.across) + s.pad),
-        s.pad);
+        s.pad,
+        glm::dot(s.grip - org, glm::vec3{s.fwd.y, -s.fwd.x, 0.f}),
+        glm::dot(s.pathTo - org, glm::vec3{s.fwd.y, -s.fwd.x, 0.f}));
 }
+
+namespace
+{
+
+// The model's height range along the box's vertical lines (a 5 by 5 grid of probes down and up through it): its top and
+// bottom, world z. False: no model to probe.
+bool modelHeights(edict_t* e, float& lo, float& hi)
+{
+    if (!hitmodel::target(e))
+    {
+        return false;
+    }
+    constexpr int   grid = 5;
+    const glm::vec3 bLo  = geom::vec(e->v.absmin);
+    const glm::vec3 bHi  = geom::vec(e->v.absmax);
+    lo                   = 1e9f;
+    hi                   = -1e9f;
+    for (int i = 0; i < grid; i++)
+    {
+        for (int j = 0; j < grid; j++)
+        {
+            const float     x = glm::mix(bLo.x, bHi.x, (static_cast<float>(i) + 0.5f) / grid);
+            const float     y = glm::mix(bLo.y, bHi.y, (static_cast<float>(j) + 0.5f) / grid);
+            const glm::vec3 top{x, y, bHi.z + 8.f};
+            const glm::vec3 bottom{x, y, bLo.z - 8.f};
+            hitmodel::Hit   h;
+            if (hitmodel::segment(e, top, bottom, 0.f, 1.f, hitmodel::Class::Melee, h))
+            {
+                hi = za::max(hi, h.point.z);
+            }
+            if (hitmodel::segment(e, bottom, top, 0.f, 1.f, hitmodel::Class::Melee, h))
+            {
+                lo = za::min(lo, h.point.z);
+            }
+        }
+    }
+    return hi > lo;
+}
+
+// vr_flat_kick_aim_heights (kickaim2): each live monster near him: its box, its model's height range, and where the
+// torso aim's height (vr_flat_kick_aim_torso of its box) sits on its model (0 its feet, 100% its top), now and at a few
+// other Torso Height values.
+void aimHeights_f()
+{
+    if (!sv.active)
+    {
+        return;
+    }
+    const progs::ServerVm vm;
+    const edict_t*        p = progs::localPlayer();
+    if (!p)
+    {
+        return;
+    }
+    const float torso = za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
+    Con_Printf("flatkick aim heights: torso %.2f, his reach %.1f u ahead (aim range %s %.1f)\n",
+               torso,
+               sweepFar(p, cl.viewangles[YAW]),
+               vr_flat_kick_aim_range.value > 0.f ? "fixed" : "auto",
+               vr_flat_kick_aim_range.value > 0.f ? vr_flat_kick_aim_range.value
+                                                  : sweepFar(p, cl.viewangles[YAW]) + vr_flat_kick_aim_margin.value);
+    for (int i = 1; i < qcvm->num_edicts; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (e->free || !(static_cast<int>(e->v.flags) & FL_MONSTER) || e->v.health <= 0.f ||
+            glm::length(geom::vec(e->v.origin) - geom::vec(p->v.origin)) > 400.f)
+        {
+            continue;
+        }
+        const float bLo = e->v.absmin[2], h = e->v.absmax[2] - e->v.absmin[2];
+        float       mLo = bLo, mHi = bLo + h;
+        const bool  model = modelHeights(e, mLo, mHi);
+        const auto  share = [&](float t) { return 100.f * (bLo + h * t - mLo) / za::max(1.f, mHi - mLo); };
+        Con_Printf(
+            "flatkick aim heights: %s %d: box %.0f tall; model %.1f..%.1f over its box's bottom%s; aim %.1f over "
+            "its bottom = %.0f%% up its model (0.55 %.0f%%, 0.60 %.0f%%, 0.65 %.0f%%, 0.70 %.0f%%, 0.75 %.0f%%)\n",
+            PR_GetString(e->v.classname),
+            i,
+            h,
+            mLo - bLo,
+            mHi - bLo,
+            model ? "" : " (no model: its box)",
+            h * torso,
+            share(torso),
+            share(0.55f),
+            share(0.6f),
+            share(0.65f),
+            share(0.7f),
+            share(0.75f));
+    }
+}
+
+} // namespace
 
 void spotTestInit()
 {
-    Cmd_AddCommand("vr_flat_kick_spot_test", spotTest_f); // Debug > Tests (kickspot)
+    Cmd_AddCommand("vr_flat_kick_spot_test", spotTest_f);     // Debug > Tests (kickspot)
+    Cmd_AddCommand("vr_flat_kick_aim_heights", aimHeights_f); // Debug > Reports (kickaim2)
 }
 
 void spotTestFrame()
