@@ -3998,11 +3998,9 @@ float MGH_SpawnWavePrep ()
 	t2 = QCPP_ADDRESS(G->self, fld::wave, 153795);
 	QCPP_STOREP(t2, QI(E(G->self)->wave + 1.0f));
 	// dprint("wave ");
-	bi::dprint (qstr::wave);
 	// dprint(ftos(self.wave));
-	bi::dprint (bi::ftos (E(G->self)->wave));
 	// dprint("\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::wave, E(G->self)->wave, qstr::nl);
 	// if (skill >= 3)
 	if (G->skill >= 3.0f)
 	{
@@ -4506,11 +4504,9 @@ void MGH_horde_spawn_powerup ()
 	if (F(OFS_RETURN) < G->MGH_powerup_chance)
 	{
 		// dprint("powerup chance was: ");
-		bi::dprint (qstr::powerup_chance_was);
 		// dprint(ftos(MGH_powerup_chance));
-		bi::dprint (bi::ftos (G->MGH_powerup_chance));
 		// dprint("\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::powerup_chance_was, G->MGH_powerup_chance, qstr::nl);
 		// MGH_powerup_chance = MGH_DEFAULT_POWERUP_CHANCE;
 		G->MGH_powerup_chance = G->MGH_DEFAULT_POWERUP_CHANCE_;
 		// local entity powerup = spawn();

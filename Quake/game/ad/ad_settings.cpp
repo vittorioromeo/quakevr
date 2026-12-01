@@ -1482,12 +1482,12 @@ void ad_display_configflag (Ent self)
 	// if (ad_configflag & ad_SVR_LIVE) dprint(ftos(ad_configflag-ad_SVR_LIVE));
 	if ((float)((int)G->ad_configflag & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
-		bi::dprint (bi::ftos (G->ad_configflag - G->VR_HANDGUARD_MAIN_));
+		game::dprint (G->ad_configflag - G->VR_HANDGUARD_MAIN_);
 		// else dprint(ftos(ad_configflag));
 	}
 	else
 	{
-		bi::dprint (bi::ftos (G->ad_configflag));
+		game::dprint (G->ad_configflag);
 		// if (ad_configflag & ad_SVR_LIVE) dprint(") L\n");
 	}
 	if ((float)((int)G->ad_configflag & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
@@ -1785,32 +1785,20 @@ void ad_display_configflag (Ent self)
 	if (!QI(t0))
 	{
 		// dprint("+ Plasma gun damage ("); dprint(ftos(rint(ad_map_plasmagundmg_x)));
-		bi::dprint (qstr::plasma_gun_damage);
-		bi::dprint (bi::ftos (qbi::rint(G->ad_map_plasmagundmg.x)));
 		// dprint(" "); dprint(ftos(rint(ad_map_plasmagundmg_y)));
-		bi::dprint (qstr::space);
-		bi::dprint (bi::ftos (qbi::rint(G->ad_map_plasmagundmg.y)));
 		// dprint(" "); dprint(ftos(rint(ad_map_plasmagundmg_z)));
-		bi::dprint (qstr::space);
-		bi::dprint (bi::ftos (qbi::rint(G->ad_map_plasmagundmg.z)));
 		// dprint(")\n");
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::plasma_gun_damage, qbi::rint(G->ad_map_plasmagundmg.x), qstr::space, qbi::rint(G->ad_map_plasmagundmg.y), qstr::space, qbi::rint(G->ad_map_plasmagundmg.z), qstr::nl_2);
 	}
 	// if (!ad_CheckZeroVector(world.ad_player_health)) {
 	t0 = qc::ad_CheckZeroVector(E(G->world)->ad_player_health);
 	if (!QI(t0))
 	{
 		// dprint("+ Player Max HP ("); dprint(ftos(rint(world.ad_player_health_x)));
-		bi::dprint (qstr::player_max_hp);
-		bi::dprint (bi::ftos (qbi::rint(E(G->world)->ad_player_health.x)));
 		// dprint(" "); dprint(ftos(rint(world.ad_player_health_y)));
-		bi::dprint (qstr::space);
-		bi::dprint (bi::ftos (qbi::rint(E(G->world)->ad_player_health.y)));
 		// dprint(") Skill ("); dprint(ftos(rint(world.ad_player_health_z)));
-		bi::dprint (qstr::skill);
-		bi::dprint (bi::ftos (qbi::rint(E(G->world)->ad_player_health.z)));
 		// dprint(")\n");
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::player_max_hp, qbi::rint(E(G->world)->ad_player_health.x), qstr::space, qbi::rint(E(G->world)->ad_player_health.y), qstr::skill, qbi::rint(E(G->world)->ad_player_health.z), qstr::nl_2);
 	}
 	// if (!ad_CheckZeroVector(world.ad_bleeding_dmg)) {
 	t0 = qc::ad_CheckZeroVector(E(G->world)->ad_bleeding_dmg);
@@ -1821,13 +1809,9 @@ void ad_display_configflag (Ent self)
 		// ad_lftos(self, world.ad_bleeding_dmg_x, 1, 2, ad_BUFFER_DPRINT);
 		qc::ad_lftos(self, E(G->world)->ad_bleeding_dmg.x, 1.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(" "); dprint(ftos(world.ad_bleeding_dmg_y));
-		bi::dprint (qstr::space);
-		bi::dprint (bi::ftos (E(G->world)->ad_bleeding_dmg.y));
 		// dprint(" "); dprint(ftos(world.ad_bleeding_dmg_z));
-		bi::dprint (qstr::space);
-		bi::dprint (bi::ftos (E(G->world)->ad_bleeding_dmg.z));
 		// dprint(")\n");
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::space, E(G->world)->ad_bleeding_dmg.y, qstr::space, E(G->world)->ad_bleeding_dmg.z, qstr::nl_2);
 	}
 	// if (ad_query_configflag(ad_SVR_ITEMOFFSET)) dprint("+ All items use center origin\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f;
@@ -1957,61 +1941,45 @@ void ad_display_configflag (Ent self)
 	if (!QI(t0))
 	{
 		// dprint("+ Hazard dmg Wa ("); dprint(ftos(ad_map_hazarddmg_x));
-		bi::dprint (qstr::hazard_dmg_wa);
-		bi::dprint (bi::ftos (G->ad_map_hazarddmg_x));
 		// dprint(") Sl ("); dprint(ftos(ad_map_hazarddmg_y));
-		bi::dprint (qstr::sl);
-		bi::dprint (bi::ftos (G->ad_map_hazarddmg_y));
 		// dprint(") La ("); dprint(ftos(ad_map_hazarddmg_z));
-		bi::dprint (qstr::la);
-		bi::dprint (bi::ftos (G->ad_map_hazarddmg_z));
 		// dprint(")\n");
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::hazard_dmg_wa, G->ad_map_hazarddmg_x, qstr::sl, G->ad_map_hazarddmg_y, qstr::la, G->ad_map_hazarddmg_z, qstr::nl_2);
 	}
 	// if (ad_map_jumpheight != ad_DEF_JUMPHEIGHT) {
 	if (G->ad_map_jumpheight != G->ad_DEF_JUMPHEIGHT)
 	{
 		// dprint("+ Player jump height (");
-		bi::dprint (qstr::player_jump_height);
 		// dprint(ftos(ad_map_jumpheight)); dprint(")\n");
-		bi::dprint (bi::ftos (G->ad_map_jumpheight));
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::player_jump_height, G->ad_map_jumpheight, qstr::nl_2);
 	}
 	// if (world.ad_fall_speedlow) {
 	if (E(G->world)->ad_fall_speedlow != 0.0f)
 	{
 		// dprint("+ Player Fall Speed Low (");
-		bi::dprint (qstr::player_fall_speed_low);
 		// dprint(ftos(ad_map_fallspeedlow)); dprint(")\n");
-		bi::dprint (bi::ftos (G->ad_map_fallspeedlow));
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::player_fall_speed_low, G->ad_map_fallspeedlow, qstr::nl_2);
 	}
 	// if (world.ad_fall_speedhigh) {
 	if (E(G->world)->ad_fall_speedhigh != 0.0f)
 	{
 		// dprint("+ Player Fall Speed High (");
-		bi::dprint (qstr::player_fall_speed_high);
 		// dprint(ftos(ad_map_fallspeedhigh)); dprint(")\n");
-		bi::dprint (bi::ftos (G->ad_map_fallspeedhigh));
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::player_fall_speed_high, G->ad_map_fallspeedhigh, qstr::nl_2);
 	}
 	// if (world.ad_fall_dmg) {
 	if (E(G->world)->ad_fall_dmg != 0.0f)
 	{
 		// dprint("+ Player Fall Damage (");
-		bi::dprint (qstr::player_fall_damage);
 		// dprint(ftos(ad_map_falldmg)); dprint(")\n");
-		bi::dprint (bi::ftos (G->ad_map_falldmg));
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::player_fall_damage, G->ad_map_falldmg, qstr::nl_2);
 	}
 	// if (world.ad_fall_dmgwater) {
 	if (E(G->world)->ad_fall_dmgwater != 0.0f)
 	{
 		// dprint("+ Player Fall Water Damage (");
-		bi::dprint (qstr::player_fall_water_damage);
 		// dprint(ftos(ad_map_falldmgwater)); dprint(")\n");
-		bi::dprint (bi::ftos (G->ad_map_falldmgwater));
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::player_fall_water_damage, G->ad_map_falldmgwater, qstr::nl_2);
 	}
 	// if (ad_fog_active && ad_fog_control) {
 	if (G->ad_fog_active && G->ad_fog_control.bits ())
@@ -2064,16 +2032,12 @@ void ad_display_configflag (Ent self)
 	if (G->ad_map_gravity != G->ad_DEF_GRAVITY)
 	{
 		// dprint("+ Map gravity has changed (");
-		bi::dprint (qstr::map_gravity_has_changed);
 		// dprint(ftos(ad_map_gravity)); dprint(")\n");
-		bi::dprint (bi::ftos (G->ad_map_gravity));
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::map_gravity_has_changed, G->ad_map_gravity, qstr::nl_2);
 	}
 	// dprint("+ Lightstyle compiler lights at (");
-	bi::dprint (qstr::lightstyle_compiler_lights_at);
 	// dprint(ftos(ad_mapstyle_start)); dprint(")\n");
-	bi::dprint (bi::ftos (G->ad_mapstyle_start));
-	bi::dprint (qstr::nl_2);
+	game::dprint (qstr::lightstyle_compiler_lights_at, G->ad_mapstyle_start, qstr::nl_2);
 	// if (ad_engine == ad_ENG_DPEXT) {
 	if (G->ad_engine == G->VR_ATT_DAGGER_)
 	{

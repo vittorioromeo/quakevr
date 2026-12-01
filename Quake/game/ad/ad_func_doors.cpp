@@ -1597,11 +1597,9 @@ void ad_func_door ()
 	if (self->ad_switchshadstyle > 0.0f)
 	{
 		// dprint("\n[DOOR] Light style (");
-		bi::dprint (qstr::nl_door_light_style);
 		// dprint(ftos(self.ad_switchshadstyle));
-		bi::dprint (bi::ftos (self->ad_switchshadstyle));
 		// dprint(")\n\n");
-		bi::dprint (qstr::nl_nl_2);
+		game::dprint (qstr::nl_door_light_style, self->ad_switchshadstyle, qstr::nl_nl_2);
 		// lightstyle(self.ad_switchshadstyle, "a");
 		bi::lightstyle (self->ad_switchshadstyle, qstr::a);
 	}

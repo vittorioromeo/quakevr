@@ -16,9 +16,9 @@ A run is rewritten only when it has two pieces or more, or an ftos/vtos, and:
 1. every piece is a plain read (fields, globals, locals, qstr constants, the typed casts): no call, no store, no
    OFS_RETURN / OFS_PARM slot. The pieces are evaluated before the first is printed, where QuakeC printed between
    them; with reads only and prints that change no game state, the text is the same;
-2. the function reads no VM slot at all (no OFS_RETURN / OFS_PARM, no frame-mode `F(4)`): the builtins this drops
-   wrote OFS_PARM0 (the argument), and ftos/vtos OFS_RETURN (their string) and a tempstring. A callee reading a
-   caller's stale slot (none of the translation's direct forms are left, GAME_CPP_IDIOMS.md step 9) is not followed.
+2. the function reads no parameter slot (no `F(OFS_PARM0)` read, no frame-mode `F(4)`): the builtins this drops
+   wrote OFS_PARM0 (the argument). A number piece still makes ftos's tempstring and leaves it in OFS_RETURN, as the
+   builtin did (game_bicore.h: the tempstring ring numbers the engine strings, which the state hashes see).
 The game state hashes prove a batch; a developer-1 console diff proves the text.
 """
 import os
@@ -130,8 +130,8 @@ def convert(path, dry, stats):
             parm = bool(re.search(r"\b[FIV]\(OFS_PARM\d\)(?!\s*=[^=])", body))
             ret = bool(re.search(r"\b[FIV]\(OFS_RETURN\)(?!\s*=[^=])|qcpp_retv|QCALL[FIV]", body))
             bad_fn[fa] = (frame or parm, ret)
-        nums = any(p and p[1] for p in pieces)
-        slot = bad_fn[fa][0] or (nums and bad_fn[fa][1])
+        # (OFS_RETURN: a number piece still leaves ftos's string there, game_bicore.h, so only the parameter slots count)
+        slot = bad_fn[fa][0]
         ok = all(p is not None for p in pieces) and (len(run) > 1 or pieces[0][1]) and not slot
         if not ok:
             if len(run) > 1 or any(p and p[1] for p in pieces):

@@ -4395,11 +4395,7 @@ float VR_Carry_Follow (Ent box, glm::vec3 target)
 	if (QI(t0))
 	{
 		// dprint("carry: stuck at "); dprint(vtos(dest)); dprint(", the hand wants "); dprint(vtos(target)); dprint("\n");
-		bi::dprint (qstr::carry_stuck_at);
-		bi::dprint (bi::vtos (dest));
-		bi::dprint (qstr::the_hand_wants);
-		bi::dprint (bi::vtos (target));
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::carry_stuck_at, dest, qstr::the_hand_wants, target, qstr::nl);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -5411,11 +5407,7 @@ void VR_Gib_Touch ()
 	if (t0 && F(OFS_RETURN))
 	{
 		// dprint("gib: struck "); dprint(other.classname); dprint(" at "); dprint(ftos(speed)); dprint("\n");
-		bi::dprint (qstr::gib_struck);
-		bi::dprint (E(G->other)->classname);
-		bi::dprint (qstr::at);
-		bi::dprint (bi::ftos (speed));
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::gib_struck, E(G->other)->classname, qstr::at, speed, qstr::nl);
 		// VR_Gib_Impact(self, speed / max(1, cvar_hget(cvarh_vr_gib_splat_speed)), dir, "thrown into a monster");
 		t0 = speed / qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_gib_splat_speed));
 		qc::VR_Gib_Impact(G->self, t0, dir, qstr::thrown_into_a_monster);
@@ -6690,9 +6682,7 @@ void VR_Gib_Released (Ent xGib, float xSpeed, float xHand)
 		return;
 	}
 	// dprint("gib: thrown at "); dprint(vtos(xGib.velocity)); dprint("\n");
-	bi::dprint (qstr::gib_thrown_at);
-	bi::dprint (bi::vtos (E(xGib)->velocity));
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::gib_thrown_at, E(xGib)->velocity, qstr::nl);
 	// xGib.vr_gib_flight = time + 3;
 	xGib.set (&qfields::vr_gib_flight, G->time + 3.0f);
 	// xGib.vr_gib_lastvel = xGib.velocity;
@@ -7638,9 +7628,7 @@ void VR_Gib_Blow (Ent self, float xHand, Ent xGib, float xSpeed, glm::vec3 xAt, 
 	int ternary, ternary_77516;
 	glm::vec3 striker, v0, v3;
 	// dprint("gib: struck by a blow at "); dprint(ftos(xSpeed)); dprint("\n");
-	bi::dprint (qstr::gib_struck_by_a_blow_at);
-	bi::dprint (bi::ftos (xSpeed));
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::gib_struck_by_a_blow_at, xSpeed, qstr::nl);
 	// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 	qc::VRSetMeleeHitSoundPlayed(self, xHand, G->TRUE_);
 	// VRMeleeHapticByHand(xHand);

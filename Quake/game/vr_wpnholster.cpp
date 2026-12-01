@@ -1327,14 +1327,8 @@ void VRHolsterHaptic (Ent self, Ent xEntPlayer, float xHand, float xHolster)
 		// VR_Haptic_HolsterHover(xHand);
 		qc::VR_Haptic_HolsterHover(xHand);
 		// dprint("holster haptic: hand "); dprint(ftos(xHand)); dprint(", holster "); dprint(ftos(xHolster));
-		bi::dprint (qstr::holster_haptic_hand);
-		bi::dprint (bi::ftos (xHand));
-		bi::dprint (qstr::holster);
-		bi::dprint (bi::ftos (xHolster));
 		// dprint(", "); dprint(ftos(rint(t * 1000))); dprint(" ms\n");
-		bi::dprint (qstr::comma_space);
-		bi::dprint (bi::ftos (qbi::rint(t * 1000.0f)));
-		bi::dprint (qstr::ms_nl);
+		game::dprint (qstr::holster_haptic_hand, xHand, qstr::holster, xHolster, qstr::comma_space, qbi::rint(t * 1000.0f), qstr::ms_nl);
 	}
 	// }
 }

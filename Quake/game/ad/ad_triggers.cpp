@@ -1236,16 +1236,10 @@ void ad_trigger_teleport_touch ()
 		if (E(G->self)->ad_debuglvl > 2.0f)
 		{
 			// dprint("Org ("); dprint(vtos(self.ad_dest0));
-			bi::dprint (qstr::org);
-			bi::dprint (bi::vtos (E(G->self)->ad_dest0));
 			// dprint(") New ("); dprint(vtos(other.angles));
-			bi::dprint (qstr::new_);
-			bi::dprint (bi::vtos (E(G->other)->angles));
 			// dprint(") Dest ("); dprint(vtos(self.goalentity.mangle));
-			bi::dprint (qstr::dest);
-			bi::dprint (bi::vtos (E(E(G->self)->goalentity)->mangle));
 			// dprint(")\n");
-			bi::dprint (qstr::nl);
+			game::dprint (qstr::org, E(G->self)->ad_dest0, qstr::new_, E(G->other)->angles, qstr::dest, E(E(G->self)->goalentity)->mangle, qstr::nl);
 		}
 		// if (self.spawnflags & ad_TRIG_TELEPROJECTILE && !other.health) {
 	}

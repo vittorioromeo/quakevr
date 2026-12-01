@@ -1427,12 +1427,8 @@ void ad_setup_randomseed ()
 			ad_i = ad_i + 1.0f;
 		}
 		// dprint("\b[RND_SETUP]\b New Seed ("); dprint(ftos(ad_randomorg));
-		bi::dprint (qstr::new_seed);
-		bi::dprint (bi::ftos (G->ad_randomorg));
 		// dprint(") Offset ("); dprint(ftos(ad_RND_OFFSET)); dprint(")\n");
-		bi::dprint (qstr::offset);
-		bi::dprint (bi::ftos (G->ad_RND_OFFSET));
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::new_seed, G->ad_randomorg, qstr::offset, G->ad_RND_OFFSET, qstr::nl_2);
 	}
 	// if (ad_savegamechaos == 0) {
 	if (G->ad_savegamechaos == 0.0f)

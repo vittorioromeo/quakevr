@@ -2517,16 +2517,8 @@ void VR_Corpse_Arm (Ent e)
 		e.set (&qfields::nextthink, 0.0f);
 	}
 	// dprint("corpse: "); dprint(e.classname); dprint(" lies still, "); dprint(ftos(e.vr_corpse_hp));
-	bi::dprint (qstr::corpse);
-	bi::dprint (E(e)->classname);
-	bi::dprint (qstr::lies_still);
-	bi::dprint (bi::ftos (E(e)->vr_corpse_hp));
 	// dprint(" to gib, box "); dprint(vtos(lo)); dprint(" "); dprint(vtos(hi)); dprint("\n");
-	bi::dprint (qstr::to_gib_box);
-	bi::dprint (bi::vtos (lo));
-	bi::dprint (qstr::space);
-	bi::dprint (bi::vtos (hi));
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::corpse, E(e)->classname, qstr::lies_still, E(e)->vr_corpse_hp, qstr::to_gib_box, lo, qstr::space, hi, qstr::nl);
 	// };
 }
 
@@ -5069,9 +5061,7 @@ void VR_Parry_Probe (Ent self)
 			{
 				ternary_77516 = qstr::empty.id ();
 			}
-			bi::dprint (Str (ternary_77516));
-			bi::dprint (qstr::health);
-			bi::dprint (bi::ftos (self->health));
+			game::dprint (Str (ternary_77516), qstr::health, self->health);
 			// vector u = normalize(a);
 			u = qbi::normalize(a);
 			// dprint(", along (ahead left up) "); dprint(ftos(u * to)); dprint(" "); dprint(ftos(u * side * -1)); dprint(" ");

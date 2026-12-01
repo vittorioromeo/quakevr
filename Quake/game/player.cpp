@@ -2022,9 +2022,7 @@ void HeadThink (Ent self)
 			// self.vr_flies = TRUE; // QVR: it loops; stopped when the head goes (VR_Head_StopFlies, vr_carry.qc)
 			self.set (&qfields::vr_flies, G->TRUE_);
 			// dprint("head: flies at "); dprint(vtos(self.origin)); dprint("\n");
-			bi::dprint (qstr::head_flies_at);
-			bi::dprint (bi::vtos (self->origin));
-			bi::dprint (qstr::nl);
+			game::dprint (qstr::head_flies_at, self->origin, qstr::nl);
 		}
 		// };
 	}

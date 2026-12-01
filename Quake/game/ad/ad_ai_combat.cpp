@@ -589,19 +589,11 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 			if (E(ad_targ)->health < (E(ad_targ)->max_health * E(ad_targ)->ad_turrethealth))
 			{
 				// dprint("Target ("); dprint(ad_targ.classname);
-				bi::dprint (qstr::target);
-				bi::dprint (E(ad_targ)->classname);
 				// dprint(") HP ("); dprint(ftos(ad_targ.health));
-				bi::dprint (qstr::hp);
-				bi::dprint (bi::ftos (E(ad_targ)->health));
 				// dprint(") % ("); dprint(ftos(ad_targ.ad_turrethealth));
-				bi::dprint (qstr::rp_space_pct_space_lp);
-				bi::dprint (bi::ftos (E(ad_targ)->ad_turrethealth));
 				// dprint(") Trig ("); dprint(ad_targ.ad_turrettarget);
-				bi::dprint (qstr::trig);
-				bi::dprint (E(ad_targ)->ad_turrettarget);
 				// dprint(")\n");
-				bi::dprint (qstr::nl);
+				game::dprint (qstr::target, E(ad_targ)->classname, qstr::hp, E(ad_targ)->health, qstr::rp_space_pct_space_lp, E(ad_targ)->ad_turrethealth, qstr::trig, E(ad_targ)->ad_turrettarget, qstr::nl);
 				// if (ad_targ.ad_turrettarget != "") ad_trigger_strs(ad_targ.ad_turrettarget, ad_attacker);
 				if (QI(QCPP_SNE(E(ad_targ)->ad_turrettarget, qstr::empty)))
 				{

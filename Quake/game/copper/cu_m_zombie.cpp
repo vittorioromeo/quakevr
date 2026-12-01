@@ -2784,11 +2784,9 @@ void cu_zombie_return ()
 		return;
 	}
 	// dprint ("zreturn in wall at: ");
-	bi::dprint (qstr::zreturn_in_wall_at);
 	// dprint (vtos(self.origin));
-	bi::dprint (bi::vtos (E(G->self)->origin));
 	// dprint ("\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::zreturn_in_wall_at, E(G->self)->origin, qstr::nl);
 	// self.solid = cu_SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = cu_MOVETYPE_BOUNCE;

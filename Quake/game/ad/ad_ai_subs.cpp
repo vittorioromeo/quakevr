@@ -417,25 +417,13 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 	if (self->ad_debuglvl != 0.0f)
 	{
 		// dprint("Trace ("); dprint(ftos(ad_tr_line_x));
-		bi::dprint (qstr::trace);
-		bi::dprint (bi::ftos (ad_tr_line.x));
 		// dprint(" "); dprint(ftos(ad_tr_line_y));
-		bi::dprint (qstr::space);
-		bi::dprint (bi::ftos (ad_tr_line.y));
 		// dprint(" "); dprint(ftos(ad_tr_line_z));
-		bi::dprint (qstr::space);
-		bi::dprint (bi::ftos (ad_tr_line.z));
 		// dprint(") Ent ("); dprint(ftos(ad_tr_leftmon));
-		bi::dprint (qstr::ent);
-		bi::dprint (bi::ftos (ad_tr_leftmon));
 		// dprint(" "); dprint(ftos(ad_tr_rightmon));
-		bi::dprint (qstr::space);
-		bi::dprint (bi::ftos (ad_tr_rightmon));
 		// dprint(") = ("); dprint(ftos(ad_tr_result));
-		bi::dprint (qstr::rp_space_eq_space_lp);
-		bi::dprint (bi::ftos (ad_tr_result));
 		// dprint(")\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::trace, ad_tr_line.x, qstr::space, ad_tr_line.y, qstr::space, ad_tr_line.z, qstr::ent, ad_tr_leftmon, qstr::space, ad_tr_rightmon, qstr::rp_space_eq_space_lp, ad_tr_result, qstr::nl);
 	}
 	// return ad_tr_result;
 	return ad_tr_result;
