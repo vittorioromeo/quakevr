@@ -383,6 +383,7 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
             h = (h ^ static_cast<const unsigned char*>(p)[i]) * 1099511628211ull;
         }
     };
+    // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the pointer's value
     mix(&model, sizeof(model));
     mix(&pose, sizeof(pose));
     // The whole transform, the weapon model transform (vr_wofs, Weapon Studio) included: tuning it mid-map makes
@@ -996,6 +997,7 @@ bool drawnCentre(edict_t* ent, glm::vec3& out)
             h = (h ^ static_cast<const unsigned char*>(p)[i]) * 1099511628211ull;
         }
     };
+    // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the pointer's value
     mix(&key.model, sizeof(key.model));
     mix(&key.pose, sizeof(key.pose));
     mix(key.xf, sizeof(key.xf));

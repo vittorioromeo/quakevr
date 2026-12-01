@@ -141,6 +141,7 @@ struct Hash
     void add(const T& v)
     {
         const auto* p = reinterpret_cast<const unsigned char*>(&v);
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the value's bytes
         for (za::SizeT i = 0; i < sizeof(T); ++i)
         {
             h = (h ^ p[i]) * 16777619u;

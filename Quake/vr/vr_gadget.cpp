@@ -498,6 +498,7 @@ void drawPicSized(float x, float y, int id, float w, float h, float natural, con
     {
         const float all[9] = {x, y, w, h, rgb.r, rgb.g, rgb.b, pal.shadow.r, pal.shadow.g + pal.shadow.b * 7.f};
         gfx::draw2D::sign(all, sizeof(all));
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): signs the pointer's value
         gfx::draw2D::sign(&p, sizeof(p));
         return;
     }

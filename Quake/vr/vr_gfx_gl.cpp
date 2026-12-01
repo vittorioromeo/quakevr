@@ -2737,6 +2737,7 @@ void pic(float x, float y, const char* wadName, float scale)
         {
             const float all[4] = {2.f, x, y, scale};
             sign(all, sizeof(all));
+            // NOLINTNEXTLINE(bugprone-sizeof-expression): signs the pointer's value
             sign(&p, sizeof(p));
             return;
         }
@@ -2750,6 +2751,7 @@ void text(float x, float y, float size, const char* str)
     {
         const float all[4] = {3.f, x, y, size};
         sign(all, sizeof(all));
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): signs the pointer's value
         sign(&char_texture, sizeof(char_texture)); // (the font: useBrightFont's, Menu > Fonts)
         sign(str, ZA_STRLEN(str) + 1);
         return;

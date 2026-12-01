@@ -1578,6 +1578,7 @@ namespace
         const mplane_t& p    = w->planes[i];
         const float     v[4] = {p.normal[0], p.normal[1], p.normal[2], p.dist};
         bytes                = reinterpret_cast<const unsigned char*>(v);
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the array's bytes
         for (za::SizeT k = 0; k < sizeof(v); k++)
         {
             h = (h ^ bytes[k]) * 16777619u;

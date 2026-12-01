@@ -131,7 +131,6 @@ Quake/vr/vr_box3d_climb.cpp misc-unused-parameters 1
 Quake/vr/vr_box3d_climb.cpp readability-simplify-boolean-expr 1
 Quake/vr/vr_box3d_corpses.cpp clang-analyzer-core.NonNullParamChecker 1
 Quake/vr/vr_box3d_diag.cpp bugprone-float-loop-counter 1
-Quake/vr/vr_box3d_diag.cpp bugprone-sizeof-expression 1
 Quake/vr/vr_box3d_diag.cpp clang-analyzer-security.FloatLoopCounter 1
 Quake/vr/vr_box3d_diag_piles.cpp clang-analyzer-core.NullDereference 1
 Quake/vr/vr_box3d_diag_player.cpp bugprone-float-loop-counter 1
@@ -148,10 +147,8 @@ Quake/vr/vr_box3d_ragdoll.cpp readability-simplify-boolean-expr 2
 Quake/vr/vr_box3d_ragparts.cpp readability-simplify-boolean-expr 2
 Quake/vr/vr_box3d_step.cpp readability-simplify-boolean-expr 2
 Quake/vr/vr_box3d_striketest.cpp readability-simplify-boolean-expr 1
-Quake/vr/vr_box3d_struggle.cpp bugprone-sizeof-expression 1
 Quake/vr/vr_box3d_struggle.cpp clang-analyzer-core.UndefinedBinaryOperatorResult 1
 Quake/vr/vr_box3d_struggle.cpp readability-simplify-boolean-expr 1
-Quake/vr/vr_brushes.cpp bugprone-sizeof-expression 1
 Quake/vr/vr_brushes.cpp clang-analyzer-core.NullDereference 1
 Quake/vr/vr_brushes.cpp clang-analyzer-core.UndefinedBinaryOperatorResult 1
 Quake/vr/vr_brushes.cpp readability-simplify-boolean-expr 1
@@ -227,7 +224,6 @@ Quake/vr/vr_doom.cpp readability-simplify-boolean-expr 2
 Quake/vr/vr_edictindex.cpp readability-suspicious-call-argument 1
 Quake/vr/vr_emissive.cpp clang-analyzer-security.ArrayBound 1
 Quake/vr/vr_emissive.cpp readability-simplify-boolean-expr 1
-Quake/vr/vr_envmap.cpp bugprone-sizeof-expression 2
 Quake/vr/vr_envmap.cpp modernize-use-nullptr 1
 Quake/vr/vr_explosiondebris.hpp readability-inconsistent-declaration-parameter-name 1
 Quake/vr/vr_extmaps.cpp clang-analyzer-core.NullPointerArithm 1
@@ -280,7 +276,6 @@ Quake/vr/vr_fontstyle.cpp cppcoreguidelines-interfaces-global-init 1
 Quake/vr/vr_fontstyle.cpp readability-container-data-pointer 2
 Quake/vr/vr_fscache.cpp readability-container-contains 4
 Quake/vr/vr_gadget.cpp bugprone-multi-level-implicit-pointer-conversion 1
-Quake/vr/vr_gadget.cpp bugprone-sizeof-expression 1
 Quake/vr/vr_gadget.cpp cppcoreguidelines-no-malloc 1
 Quake/vr/vr_gadget.cpp readability-redundant-declaration 1
 Quake/vr/vr_gadget.cpp readability-suspicious-call-argument 1
@@ -293,7 +288,6 @@ Quake/vr/vr_geom.hpp clang-analyzer-core.NullDereference 1
 Quake/vr/vr_geom.hpp clang-analyzer-security.ArrayBound 1
 Quake/vr/vr_gfx.hpp readability-inconsistent-declaration-parameter-name 3
 Quake/vr/vr_gfx_gl.cpp bugprone-multi-level-implicit-pointer-conversion 3
-Quake/vr/vr_gfx_gl.cpp bugprone-sizeof-expression 2
 Quake/vr/vr_gfx_gl.cpp clang-analyzer-core.NullPointerArithm 1
 Quake/vr/vr_gfx_gl.cpp readability-suspicious-call-argument 1
 Quake/vr/vr_gfxpresets.cpp cppcoreguidelines-interfaces-global-init 1
@@ -312,7 +306,6 @@ Quake/vr/vr_gunsfx.cpp readability-redundant-declaration 1
 Quake/vr/vr_handfit.cpp bugprone-float-loop-counter 1
 Quake/vr/vr_handrig.cpp modernize-avoid-variadic-functions 1
 Quake/vr/vr_held.cpp bugprone-multi-level-implicit-pointer-conversion 2
-Quake/vr/vr_held.cpp bugprone-sizeof-expression 2
 Quake/vr/vr_held.cpp clang-analyzer-security.ArrayBound 1
 Quake/vr/vr_highlights.cpp readability-static-definition-in-anonymous-namespace 1
 Quake/vr/vr_hitmodel.cpp misc-confusable-identifiers 1
@@ -332,7 +325,6 @@ Quake/vr/vr_hull.cpp modernize-use-nodiscard 2
 Quake/vr/vr_hull.cpp readability-simplify-boolean-expr 2
 Quake/vr/vr_hull.cpp readability-static-definition-in-anonymous-namespace 2
 Quake/vr/vr_hull_diag.cpp bugprone-float-loop-counter 4
-Quake/vr/vr_hull_diag.cpp bugprone-sizeof-expression 1
 Quake/vr/vr_hull_diag.cpp clang-analyzer-security.FloatLoopCounter 3
 Quake/vr/vr_hull_diag.cpp cppcoreguidelines-slicing 1
 Quake/vr/vr_hull_holes.cpp bugprone-float-loop-counter 2
@@ -605,7 +597,6 @@ Quake/vr/vr_twohand.cpp clang-analyzer-security.ArrayBound 2
 Quake/vr/vr_twohand.cpp readability-simplify-boolean-expr 1
 Quake/vr/vr_unstick.cpp bugprone-float-loop-counter 3
 Quake/vr/vr_update.cpp readability-container-size-empty 2
-Quake/vr/vr_view.cpp bugprone-sizeof-expression 9
 Quake/vr/vr_view.cpp clang-analyzer-security.ArrayBound 2
 Quake/vr/vr_view.cpp readability-suspicious-call-argument 3
 Quake/vr/vr_view.hpp readability-inconsistent-declaration-parameter-name 1

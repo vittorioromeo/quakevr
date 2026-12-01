@@ -318,6 +318,7 @@ void averageColors(za::Span<const gltexture_t* const>                           
             if (r.w > 0)
             {
                 GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, r.tex->texnum);
+                // NOLINTNEXTLINE(bugprone-sizeof-expression): a byte offset into floats
                 VR_GLGetTexImage(GL_TEXTURE_2D, r.level, GL_RGBA, GL_FLOAT, host.data() + r.offset / sizeof(float));
             }
         }
@@ -349,6 +350,7 @@ void averageColors(za::Span<const gltexture_t* const>                           
             out[r.tex] = noAverage;
             continue;
         }
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): a byte offset into floats
         const float*    p = px + r.offset / sizeof(float);
         const za::SizeT n = static_cast<za::SizeT>(r.w) * r.h * 4;
         glm::vec4       sum{0.f};
