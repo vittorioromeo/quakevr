@@ -106,6 +106,7 @@
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_weaponfx.hpp"
+#include "vr_walltorch.hpp"
 #include "vr_weapons.hpp"
 #include "vr_worldui.hpp"
 #include "vr_window.hpp"
@@ -6898,6 +6899,7 @@ extern "C" void VR_SetupViewEntities()
         flatsight::noteDrawn(s); // (flatscreen play: the sight lines as the hands hold them; the hands still as drawn)
         modelcollide::endView(s, drawnWeapons, drawnMirrored); // the game reads the tracked hands and muzzles
     }
+    walltorch::followDrawn(); // (the taken torches' flames onto their sticks as drawn now, every move of the held props done)
     for(int hand = 0; hand < 2; hand++)
     {
         const glm::vec3 shakenPos = s.pos[hand], shakenRot = s.visualRot[hand];

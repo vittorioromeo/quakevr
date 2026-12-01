@@ -13742,6 +13742,106 @@ server, alias submission in every scene, and (new) the spatial audio mix at 4.2-
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
 
+## The room's reverb at half the mix's rate (branch agent/questopt6-2, 2026-12-01)
+
+The spatial mix's reverb (Steam Audio's convolution with 2 s of the simulated response, 4 ambisonic channels) was its
+biggest part: 1.8 ms a paint call on the Quest in ad_tears (the open map's ambient sounds keep it running), 85% of
+the mix's wall time on PC. Now its simulation and convolution run at half the mix's rate (22.05 kHz, frames of 128):
+the voices' sends summed and decimated (`HalfBand`, a 47-tap Blackman sinc at a quarter of the rate), the four
+ambisonic channels interpolated back for the decode at 44.1 kHz (Steam Audio makes HRTFs at 44.1 and 48 kHz only),
+the level kept (x1.414: its response has the same level a sample at any rate, half the energy a second). The same
+sound: with Quake's 11 kHz sound (sndspeed 11025, the default) the reverb is low-passed to 5.5 kHz after it anyway
+(renderVoices' AntiAlias); with any other sndspeed, or the parametric reverb (quality 0), it stays at the full rate.
+
+- `vr_snd_reverb_half` (1; not archived): 0 the full rate. Changing it rebuilds the simulation (a hitch, then some
+  seconds without reverb). The game-time render (vr_timescale_wav) follows the live one's rate.
+- Files: vr_audio.cpp/.hpp (Mixer::setReverb's div, reverbConvolve, reverbDecode, HalfBand), vr_audio_internal.hpp,
+  vr_audiotest_room.cpp (testReverbHalf), vr_cvars.inc.
+- Tests: `vr_snd_test reverbhalf` (also under `reverb` and `all`): energy in three windows within 1.5 dB and RT60 within
+  20% of the full rate's (measured 0.6 dB, 4%); it writes reverb_half_{on,off}_{small,hall}.wav to listen to.
+  `vr_snd_test all` 41/0, vr_snd_mixcheck_test 4/0. PC runs need `-Sound` and `SDL_AUDIODRIVER=dummy` (no device).
+- Quest (QUEST_OPTIMISATIONS.md, "The room's reverb at half the mix's rate"): reverb_conv 1.78 -> 0.88 ms a call, the
+  mix 4.8 -> 3.9 ms; PC 44 -> 15-22 ms a second of sound.
+- Not done (budget): the world shader's light loop (step 2 of the brief); the reverb's remaining wait on busy pool
+  threads (above). Seen: Steam Audio's reflection simulation takes 362 ms a run on PC in ad_tears (388k triangles),
+  every 0.25 s on a pool worker: on the Quest likely most of a core; worth a look (fewer rays outdoors, a longer
+  interval when the listener stands still).
+## Tutorial and hub panels: swim rows, fixed layout, the dagger pile, no Game Style panel, flat underwater view (branch agent/tutfix3, 2026-12-01)
+
+His words (words_1201t): 10. "the swimming options world UI panel should not include "air supply" nor "underwater fx".
+... we don't really apply any underwater distorsion in flatscreen with the default settings, it should match the same
+distorsion we have in VR. If there are no reasonable settings to change for swimming in flatscreen mode, just
+conditionally hide the world panel in flatscreen." 11. "the firing range world UI panel should also include the "static
+visor crosshair" option ... It would be nice if the panel precalculated the maximum size needed and never dynamically
+resized/relayouted while changing options." 14. "there were hundreds of swords on the table. Something is spawining them
+continuously ... regardless the swords should not spawn forever." 16. "get rid of the "game style" panel altogether in
+the VR hub, those options are handled by the run setup menu anyway."
+
+- **Swimming Style** (vr_menu_pages.inc pageTutorialSwimming): Swimming, Stick Swimming, Jump Out of Water (headset
+  rows); Air Supply and Underwater FX gone. A flat screen has none of its rows left, so the panel is not shown there:
+  `menu::worldPageShown` (a world panel's page with no row of this mode's: not drawn, not pointed at; before, a page all
+  of the other mode's showed its rows greyed). Swim Strokes (vr_flat_swim, cosmetic) was not added to keep one there.
+- **Flat underwater view** (vr_water.cpp `underwaterViewHere`): the headset's underwater view (the liquid's fog and tint,
+  the wobble and blur, vr_water_underwater / vr_water_wobble) now also on a flat screen (no headset for the seat), in
+  place of r_waterwarp's (2: the subtle FOV breathing, hardly visible). The post-process is needed under water on a flat
+  screen (`VR_WaterPostProcess` in GL_NeedsPostprocess). vr_water_underwater 0 turns it off in both modes.
+- **Weapon Settings**: Static Visor Crosshair (vr_flat_xhair_static, flat only) added.
+- **Fixed panel layout** (vr_menu.cpp drawItemLooked `widest`, noteWorldRow): a row's extent on a world panel is its
+  widest value (a cycle's longest choice, a slider's ends and a step in, a negative label; Ironwail's rows room for 6
+  (bar) or 10 (text) letters), so the fit never changes with a value. The rows' middle (worldDraw) leaves the page name
+  out: centred on it, the name kept whatever middle it was first drawn at, half a unit either way (one unit's wobble).
+- **The blades table** (vrtutorial room 12b): weapon_dagger spawned with flags 0, a knight's sword: the C++ conversion read
+  a stale OFS_RETURN for `VR_ADMelee_Flags(...)` as an argument (buttons.cpp weapon_dagger, weapon_spear), so the dagger's
+  restock never saw a dagger and made one (a sword) every 6 seconds. Fixed, and the same slip in weapons.cpp
+  updateAmmoCounters (VRGetCurrentAmmo's result). A scan (scratch/tutfix3_scan.py: a typed call statement whose next
+  statement reads OFS_RETURN, ArrayGet/builtins aside) finds no other. QC VR_Restock_Put is also bounded: none made
+  while `count` + 3 of its class (a weapon's: any thrown weapon) lie within its distance. Coop/deathmatch remove the
+  restocks, as before.
+- **vrstart**: the Game Style panel (and its GAME STYLE board) gone; pageStartStyle removed. vrstart.bsp's entity lump
+  replaced in place (point entities only; scratch/tutfix3_ents.py + bsp_entities.py), vrstart.map regenerated.
+- **Tests**: `vr_worldui_map_test` now also skips (and checks) a page shown in no row of this mode, and sweeps every
+  value of every row (menu::worldPageValues; Ironwail rows stepped) checking the panel's part shown and image size stay
+  put: vrtutorial flat 23/0, VR 26/0; vrstart (nobuttons, the four pages) flat 26/0, VR 26/0. `vr_worldui_panels_test`:
+  the swim panel not shown on a flat screen, Static Visor Crosshair shown, Air Supply / Underwater FX never: flat 28/0,
+  VR 30/0. `vr_restock_test [seconds, 60]` (new, vr_restocktest.cpp): each func_vr_restock has no more near at the end
+  than half way, a weapon's 1..count: vrtutorial 24/0, also after a coop session and e1m1 24/0. `vr_water_view_test`
+  (new): under water (vrtutorial pool A, `setpos 3920 800 120`), the underwater view on: flat 4/0, VR 3/0. All in Debug >
+  Tools / Tests. vr_menu_path_check vrcalibration: 0 missing; menu_paths.txt regenerated.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrtutorial;vr_restock_test" -Filter restock_test -QuitOn
+  "restock_test: [0-9]+ passed"`. Review images: qvr-kit/scratch/fb1127n/tutfix3_flat.png (range panel Crosshair Off
+  and Classic at one size; the pool wall without a panel; under water), tutfix3_vr.png (the swim panel).
+  Scenes: tutorial_swimpanel, tutorial_rangepanel, tutorial_blades (new), vrstart_panels.
+## Flat: torch beam bob, held wall torch flame, reload interrupts (branch agent/flatfix, 2026-12-01)
+
+His words (words_1201t.md): 13 "The newly added flashlight beam annoyingly bobs up and down extremely in flatscreen
+first-person when the player is running ... make it tweakable/tunable. By default it should be 2% of what it is now." 17 "The
+3d model flame on held walltorches seems to lag behind a little bit too much when moving in flatscreen, it also doesn't seem to
+respect the camera/viewmodel bobbing." 19 "pressing the RMB button while the reload is underway causes both the hand to punch
+and enter ADS at the same time. The punch should not happen, we should just enter ADS and interrupt the reload. Please also
+review all other edge cases regarding actions that can interrupt reloads".
+
+- Beam bob (vr_flashlight.cpp headPose, flatplay::viewMove): the flat torch sat on the pose's still eye while the drawn view
+  bobbed past it (5.8 units up and down against the view at a run). It now rides the drawn view's own move and turn (bob, step
+  easing, roll, kick) but `vr_flat_flashlight_bob` of it (Tunables > Flatscreen, "Torch Beam Bob", default 0.02; 1 = old).
+  Measured: 5.804 -> 0.116 units (2.0%). `vr_flashlight_bobtrace N` (Debug > Reports).
+- Held wall torch flame (vr_walltorch.cpp followDrawn, called at the end of VR_SetupViewEntities): the flame was made in
+  CL_ReadFromServer on the stick where the game put it, before the view moved the held stick onto the drawn hand (bob, sway,
+  turn lag): up to 5.7 units behind. Now moved onto the drawn stick's head each frame (orientation kept: it still rises and
+  leans from the head's motion), its fire particles let out there. VR's drawn held props get the same. `vr_walltorch_flame_follow`
+  (default 1; 0 = old), `vr_walltorch_flametrace N`. Measured: gap 5.707 -> 0.000.
+- Reload interrupts (procedural reload, the shotgun two-handed): RMB routed the round in the free hand as a prop, so the off
+  hand punched (the punch cancelled the reload) and then the held button aimed. Now the reload's round is no prop
+  (flatplay routeButtons): RMB is the ironsight's, and the ironsight asked for (held, toggled, vr_flat_aim) cancels the trip
+  (flatsight::adsWanted). The hands' own keys (swap, throw/drop, quick grenade, holster/drop keys, force grab, attach) did nothing
+  or worse (B dropped the carried round): now flatplay::keyHeld asks flatprocreload::holdsBack, which cancels the trip (impulse
+  106, the round back in the pouch) and holds the key back until the server's reload stops (2-4 frames), then the press goes
+  through. Matrix (each pressed 20 frames into a trip; Misc/quakevr/flatinterrupt_test.sh):
+  fire: cancels, fires | RMB held / toggle: cancels, ADS, no punch | V punch, shove, kick: cancel, strike | swap (3): cancels,
+  swaps | quick grenade (G), throw/drop (B), holster (5), force grab, attach: cancel, then act | wheel (1/2), toolgun: cancel
+  (the server: hand / weapon changed) | sprint, jump, crouch, E use: the reload goes on.
+- Tests: flatbeambob_test.sh (6/0), flatflame_test.sh (6/0), flatinterrupt_test.sh (18 cases, 53/0). Scene flat_torch_run.
+- Open: a tap of a hands' key shorter than the cancel (2-4 frames) only cancels. Kick cancels the reload (the server treats it as
+  a shove: kept, consistent with the quick melee). The timed (dual) reload's interrupts were not reviewed here.
 
 ## modellight: the skin colour on the neck, not the helmet; body parts' light in darkness (branch agent/modellight, 2026-12-01)
 

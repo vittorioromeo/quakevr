@@ -1,0 +1,10 @@
+# tutorial_blades: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutfix3 (ROUND26.md):
+# vrtutorial's blades room (lesson 12, vrtutorial_gen.py build_room12b), facing its table: a knight's sword, a dagger
+# and an axe, each kept stocked by a func_vr_restock. The dagger spawned as a sword before (its flags lost), so its
+# restock never saw it and put a new one every 6 seconds: hundreds after a while. Test: vr_restock_test (ROUND26).
+title Tutorial blades room: the table stays stocked, not piled
+map vrtutorial
+start 1790 -512 -120 180
+god
+notarget
+hint On the table: one knight's sword, one dagger (short, with a guard) and one axe. Wait a minute or two: no more appear while they lie there. Take one away and a new one appears in its place a few seconds later.

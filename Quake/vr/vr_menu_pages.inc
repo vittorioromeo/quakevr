@@ -316,7 +316,9 @@
 // vrtutorial's pool (his VR note 2026-11-30 16:46: "replace the swimming button with a world UI panel, a bespoke one
 // with the swimming option. If there is any other option here that would make sense to add other than the simple
 // choice between immersive and vanilla, please add it, but do not overwhelm the player"): the style, the stick's speed
-// while stroking, how you leave the water (the headset's); the air you have and the underwater warp (both modes').
+// while stroking, how you leave the water (the headset's). (His words 2026-12-01, words_1201t 10: no Air Supply, "a
+// balance setting not meant to be changed by the user", nor Underwater FX, "niche/deprecated"; a flat screen has none
+// of these rows left, so its panel is not shown there: menu::worldPageShown.)
 [[nodiscard]] za::Vector<Item> pageTutorialSwimming()
 {
     return {
@@ -326,15 +328,13 @@
                   "Vanilla: the stick swims you where you look, as in Quake."),
         row(opt::vr_swim_stick_speed).vrOnly(),
         row(opt::vr_water_jump).vrOnly(),
-        row(opt::vr_air_supply),
-        classic("OPT_WATERWARP").bothModes().help("The view warps under water."),
     };
 }
 
 // vrtutorial's firing range (his VR note 2026-11-30 16:51: "substitute the wall with the buttons with some UI world
 // panels that contain the same options and maybe more of them"): the old buttons' five (Reloading, Weapon Mode,
 // Two-Handed Aim, Weapon Grip, Crosshair) and Magnetic Holsters; flat: its reloading, auto reload, the right click's
-// ironsight and its crosshair.
+// ironsight, its crosshair and whether the visor's stays still (his words 2026-12-01, words_1201t 11).
 [[nodiscard]] za::Vector<Item> pageTutorialWeapons()
 {
     return {
@@ -356,6 +356,7 @@
             cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
                 .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
                       "in the middle of the screen. Off: none.")),
+        row(opt::vr_flat_xhair_static).flatOnly(),
     };
 }
 
