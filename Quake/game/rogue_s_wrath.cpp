@@ -218,7 +218,7 @@ s389665:
 }
 
 // rogue_s_wrath.qc:78
-int overlord_find_dest3 ()
+Ent overlord_find_dest3 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_find_dest3);
@@ -250,10 +250,10 @@ int overlord_find_dest3 ()
 			if (bestDest != G->world.ofs ())
 			{
 				// return bestDest;
-				return bestDest;
+				return Ent (bestDest);
 			}
 			// return furthestDest;
-			return furthestDest;
+			return Ent (furthestDest);
 		}
 		// if(isSpawnPointEmpty(curDest))
 		t0 = qc::isSpawnPointEmpty(Ent (curDest)) != 0.0f;
@@ -287,7 +287,7 @@ int overlord_find_dest3 ()
 }
 
 // rogue_s_wrath.qc:136
-int overlord_find_dest ()
+Ent overlord_find_dest ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_find_dest);
@@ -330,13 +330,13 @@ int overlord_find_dest ()
 		}
 		// else
 		// return lastDest;
-		return lastDest;
+		return Ent (lastDest);
 		// return curDest;
 s389766:
-		return curDest;
+		return Ent (curDest);
 	}
 	// return curDest;
-	return curDest;
+	return Ent (curDest);
 }
 
 // rogue_s_wrath.qc:171
@@ -363,7 +363,7 @@ void overlord_teleport ()
 		return;
 	}
 	// theDest = overlord_find_dest3();
-	theDest = qc::overlord_find_dest3();
+	theDest = qc::overlord_find_dest3().ofs ();
 	// if(theDest == world)
 	if (theDest == G->world.ofs ())
 	{
@@ -1474,7 +1474,7 @@ void ol_toss (game::Str gibName)
 	t0 = qbi::random() * 200.0f;
 	flingVelocity = flingVelocity + (G->v_right * (t0 - 100.0f));
 	// myGib = StartGib (gibName);
-	myGib = qc::StartGib(gibName);
+	myGib = qc::StartGib(gibName).ofs ();
 	// myGib.velocity = flingVelocity;
 	Ent (myGib).set (&qfields::velocity, flingVelocity);
 	// };
@@ -1904,12 +1904,12 @@ void isSpawnPointEmpty ()
 void overlord_find_dest3 ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::overlord_find_dest3 ();
+	I(OFS_RETURN) = qc::overlord_find_dest3 ().ofs ();
 }
 void overlord_find_dest ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::overlord_find_dest ();
+	I(OFS_RETURN) = qc::overlord_find_dest ().ofs ();
 }
 void overlord_teleport ()
 {

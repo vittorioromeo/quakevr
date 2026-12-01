@@ -196,6 +196,10 @@
         row(opt::vr_flat_tp_side),
         row(opt::vr_flat_tp_auto_swap),
         row(opt::vr_flat_tp_fov),
+        header("Camera Angle"),
+        row(opt::vr_flat_tp_pitch),
+        row(opt::vr_flat_tp_yaw),
+        row(opt::vr_flat_tp_roll),
         header("Walls"),
         row(opt::vr_flat_tp_probe),
         row(opt::vr_flat_tp_ease_out),
@@ -205,6 +209,9 @@
         header("Aiming Down The Sights"),
         row(opt::vr_flat_tp_aim),
         row(opt::vr_flat_tp_aim_scale),
+        header("Dying"),
+        row(opt::vr_flat_tp_death),
+        row(opt::vr_flat_tp_death_lift),
     };
 }
 

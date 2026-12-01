@@ -64,7 +64,7 @@ float VR_Grab_Query (float xHand, float xUpTo)
 }
 
 // vr_grab.qc:56
-int VR_Grab_Name (float xKind)
+game::Str VR_Grab_Name (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grab_Name);
@@ -73,28 +73,28 @@ int VR_Grab_Name (float xKind)
 	if (xKind == G->IID_HORN_OF_CONJURING_)
 	{
 		// return "torch";
-		return QSTR(53495, "torch");
+		return game::Str (QSTR(53495, "torch"));
 	}
 	// if(xKind == VR_GRAB_GRENADE_POUCH)
 	if (xKind == G->VR_GRAB_GRENADE_POUCH_)
 	{
 		// return "grenade pouch";
-		return QSTR(53496, "grenade pouch");
+		return game::Str (QSTR(53496, "grenade pouch"));
 	}
 	// if(xKind == VR_GRAB_AMMO_POUCH)
 	if (xKind == G->VR_GRAB_AMMO_POUCH_)
 	{
 		// return "ammo pouch";
-		return QSTR(53497, "ammo pouch");
+		return game::Str (QSTR(53497, "ammo pouch"));
 	}
 	// return xKind == VR_GRAB_NONE ? "none" : ftos(xKind);
 	if (xKind == G->cVR_OffHand)
 	{
 		ternary = QSTR(53498, "none");
-		return ternary;
+		return game::Str (ternary);
 	}
 	ternary = bi::ftos (xKind).id ();
-	return ternary;
+	return game::Str (ternary);
 }
 
 // vr_grab.qc:74
@@ -119,7 +119,7 @@ float VR_Grab_Answers (float xHand, float xKind)
 			ternary = QSTR(53501, "off");
 		}
 		// vr_grab_ent == world ? "made" : vr_grab_ent.classname, vr_grab_dist,
-		t1 = QF (qc::VR_Grab_Name(kind));
+		t1 = qc::VR_Grab_Name(kind).bits ();
 		if (G->vr_grab_ent == G->world)
 		{
 			ternary_77503 = QSTR(53502, "made");
@@ -135,7 +135,7 @@ float VR_Grab_Answers (float xHand, float xKind)
 		}
 		else
 		{
-			I(OFS_RETURN) = qc::VR_Grab_Name(xKind);
+			I(OFS_RETURN) = qc::VR_Grab_Name(xKind).id ();
 			ternary_77504 = bi::sprintf (QSTRS(53503, ", not the %s's"), F(OFS_RETURN)).id ();
 		}
 		bi::bprint (bi::sprintf (QSTRS(53499, "grabquery: %s hand, %s (%s, %.1f u)%s\n"), ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));
@@ -156,7 +156,7 @@ void VR_Grab_Query ()
 void VR_Grab_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Grab_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Grab_Name (F(OFS_PARM0)).id ();
 }
 void VR_Grab_Answers ()
 {

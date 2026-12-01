@@ -645,7 +645,7 @@ void DW_PickupOwned (Ent xPickup, Ent p)
 	}
 	p.set (&qfields::vr_owned_vars, (float)((int)t0 | (int)ternary));
 	// dprint(sprintf("owned variant: %s owns the %s (its pickup)\n", p.netname, DW_VariantName(v)));
-	I(OFS_RETURN) = qc::DW_VariantName(v);
+	I(OFS_RETURN) = qc::DW_VariantName(v).id ();
 	bi::dprint (bi::sprintf (QSTRS(76177, "owned variant: %s owns the %s (its pickup)\n"), E(p)->netname.bits (), F(OFS_RETURN)));
 	// };
 }
@@ -689,7 +689,7 @@ void DW_VariantGiven (Ent xPickup, Ent p, float xHand)
 	const FnFrame frame (fnum::DW_VariantGiven);
 	int inst;
 	// entity inst = VRGetEntWeaponInst(p, xHand);
-	inst = qc::VRGetEntWeaponInst(p, xHand);
+	inst = qc::VRGetEntWeaponInst(p, xHand).ofs ();
 	// if(inst == world) { return; }
 	if (inst == G->world.ofs ())
 	{
@@ -715,26 +715,26 @@ void DW_VariantGiven (Ent xPickup, Ent p, float xHand)
 }
 
 // dwell/dw_items.qc:215
-int DW_VariantName (float xVar)
+Str DW_VariantName (float xVar)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_VariantName);
 	// if(xVar == DW_VAR_ROTARY) { return "Rotary Shotgun"; }
 	if (xVar == G->TRUE_)
 	{
-		return QSTR(76175, "Rotary Shotgun");
+		return Str (QSTR(76175, "Rotary Shotgun"));
 	}
 	// if(xVar == DW_VAR_LANCE) { return "Crystal Lance"; }
 	if (xVar == G->VR_ATT_DAGGER_)
 	{
-		return QSTR(59970, "Crystal Lance");
+		return Str (QSTR(59970, "Crystal Lance"));
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 // dwell/dw_items.qc:227
-int DW_VRModelOf (float xWid)
+Str DW_VRModelOf (float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_VRModelOf);
@@ -747,10 +747,10 @@ int DW_VRModelOf (float xWid)
 		if (t0)
 		{
 			ternary = QSTR(76178, "progs/dw_rotary.mdl#vr");
-			return ternary;
+			return Str (ternary);
 		}
 		ternary = QSTR(76179, "progs/dw_shot3.mdl#vr");
-		return ternary;
+		return Str (ternary);
 	}
 	// if(xWid == WID_LIGHTNING) { return DW_LancePole() ? "progs/dw_lance.mdl#vr" : "progs/dw_rail.mdl#vr"; }
 	if (xWid == 11.0f)
@@ -759,13 +759,13 @@ int DW_VRModelOf (float xWid)
 		if (t0)
 		{
 			ternary_77501 = QSTR(58385, "progs/dw_lance.mdl#vr");
-			return ternary_77501;
+			return Str (ternary_77501);
 		}
 		ternary_77501 = QSTR(76180, "progs/dw_rail.mdl#vr");
-		return ternary_77501;
+		return Str (ternary_77501);
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 // dwell/dw_items.qc:236
@@ -825,7 +825,7 @@ float DW_LanceHeld (float xHand)
 		return 0.0f;
 	}
 	// entity inst = VRGetEntWeaponInst(self, xHand);
-	inst = qc::VRGetEntWeaponInst(G->self, xHand);
+	inst = qc::VRGetEntWeaponInst(G->self, xHand).ofs ();
 	// return inst != world && inst.wi_dwvar == DW_VAR_LANCE;
 	t4 = inst != G->world.ofs ();
 	if (QI(t4))
@@ -836,7 +836,7 @@ float DW_LanceHeld (float xHand)
 }
 
 // dwell/dw_items.qc:266
-int DW_WeaponModel (float xWid, Ent xInst)
+Str DW_WeaponModel (float xWid, Ent xInst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_WeaponModel);
@@ -857,10 +857,10 @@ int DW_WeaponModel (float xWid, Ent xInst)
 	}
 	if ((t0 || t1) || !qc::DW_Data())
 	{
-		return QSTR(53425, "");
+		return Str (QSTR(53425, ""));
 	}
 	// string m = DW_VRModelOf(xWid);
-	m = qc::DW_VRModelOf(xWid);
+	m = qc::DW_VRModelOf(xWid).id ();
 	// float bit = pow(2, xInst.wi_dwvar - 1);
 	bit = bi::pow (2.0f, E(xInst)->wi_dwvar - 1.0f);
 	// if(xInst.wi_dwvar == DW_VAR_LANCE && DW_LancePole()) { bit = 8; } // (its own model: either may be drawn this server)
@@ -886,7 +886,7 @@ int DW_WeaponModel (float xWid, Ent xInst)
 		bi::remove (Ent (e));
 	}
 	// return m;
-	return m;
+	return Str (m);
 }
 
 // dwell/dw_items.qc:284
@@ -925,7 +925,7 @@ float DW_PackWeaponVariants (Ent p)
 		frame.loop ();
 		if (!(i < 8.0f)) break;
 		// entity inst = AD_CarriedInst(p, i);
-		inst = qc::AD_CarriedInst(p, i);
+		inst = qc::AD_CarriedInst(p, i).ofs ();
 		// if(inst != world) { packed = packed + (inst.wi_dwvar & 3) * k; }
 		if (inst != G->world.ofs ())
 		{
@@ -1099,7 +1099,7 @@ void dw_fire_lance (float xHand)
 		// traceline(src, src + dir * 8192, MOVE_HITGIBS | MOVE_HITMODEL, ignore);
 		bi::traceline (src, src + (dir * 8192.0f), 768.0f, Ent (ignore));
 		// if(VR_ShotPush(trace_ent, src, trace_endpos, dir, QVR_SHOTPUSH_LIGHTNING, push) != world) { dw_lance_pushes++; }
-		I(OFS_RETURN) = qc::VR_ShotPush(G->trace_ent, src, G->trace_endpos, dir, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, push);
+		I(OFS_RETURN) = qc::VR_ShotPush(G->trace_ent, src, G->trace_endpos, dir, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, push).ofs ();
 		if (I(OFS_RETURN) != G->world.ofs ())
 		{
 			G->dw_lance_pushes = G->dw_lance_pushes + 1.0f;
@@ -1232,7 +1232,7 @@ float DW_FireVariant (float xHand, int xOutAttackFinished)
 	int inst;
 	glm::vec3 dir;
 	// entity inst = VRGetEntWeaponInst(self, xHand);
-	inst = qc::VRGetEntWeaponInst(G->self, xHand);
+	inst = qc::VRGetEntWeaponInst(G->self, xHand).ofs ();
 	// float v = inst != world ? inst.wi_dwvar : 0;
 	if (inst != G->world.ofs ())
 	{
@@ -1340,7 +1340,7 @@ float DW_LanceInHand (float xHand)
 		return 0.0f;
 	}
 	// entity inst = VRGetEntWeaponInst(self, xHand);
-	inst = qc::VRGetEntWeaponInst(G->self, xHand);
+	inst = qc::VRGetEntWeaponInst(G->self, xHand).ofs ();
 	// return inst != world && inst.wi_dwvar == DW_VAR_LANCE;
 	t8 = inst != G->world.ofs ();
 	if (QI(t8))
@@ -2009,12 +2009,12 @@ void DW_VariantGiven ()
 void DW_VariantName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_VariantName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::DW_VariantName (F(OFS_PARM0)).id ();
 }
 void DW_VRModelOf ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_VRModelOf (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::DW_VRModelOf (F(OFS_PARM0)).id ();
 }
 void DW_LancePole ()
 {
@@ -2039,7 +2039,7 @@ void DW_LanceHeld ()
 void DW_WeaponModel ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_WeaponModel (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::DW_WeaponModel (F(OFS_PARM0), Ent (I(OFS_PARM1))).id ();
 }
 void DW_VariantFor ()
 {

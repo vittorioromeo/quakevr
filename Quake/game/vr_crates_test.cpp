@@ -36,7 +36,7 @@ namespace qc
 {
 
 // vr_crates_test.qc:8
-int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
+Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crate_TestSpawn);
@@ -91,11 +91,11 @@ int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 		bi::dprint (bi::sprintf (QSTRS(55179, "test spawn: a crate on it at %v\n"), E(top)->origin));
 	}
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_crates_test.qc:36
-int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
+Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crate_ClimbTestSpawn);
@@ -181,7 +181,7 @@ int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		bi::dprint (bi::sprintf (QSTRS(55184, "test spawn: a crate on it at %v, box %v .. %v\n"), E(top)->origin, E(top)->mins, E(top)->maxs));
 	}
 	// return e;
-	return e;
+	return Ent (e);
 }
 } // namespace qc
 
@@ -191,12 +191,12 @@ namespace qct
 void VR_Crate_TestSpawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Crate_TestSpawn (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_Crate_TestSpawn (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_Crate_ClimbTestSpawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Crate_ClimbTestSpawn (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_Crate_ClimbTestSpawn (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 } // namespace qct
 

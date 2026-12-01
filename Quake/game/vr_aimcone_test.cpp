@@ -33,6 +33,7 @@ constexpr int VR_AimConeTest_Start = 4794;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -58,7 +59,7 @@ void VR_AimConeTest_Start (Ent p, float request)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimConeTest_Start);
 	float angle, dist, ternary, bestd, ad, t0, t1, t2;
-	int best, e, oself;
+	int best, e;
 	glm::vec3 d, ternary_77510, o;
 	// float angle = request - floor(request / 1000) * 1000;
 	t0 = qbi::floor(request / 1000.0f) * 1000.0f;
@@ -151,46 +152,46 @@ void VR_AimConeTest_Start (Ent p, float request)
 	// p.armortype = 0;
 	p.set (&qfields::armortype, 0.0f);
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = best;
-	G->self = Ent (best);
-	// float ad = AD_TestWake(p); // AD support: AD's monsters by AD's AI
-	ad = qc::AD_TestWake(p);
-	// if(!ad)
-	if (!QI(ad))
 	{
-		// self.enemy = p;
-		game::self ().set (&qfields::enemy, p);
-		// FoundTarget();
-		qc::FoundTarget();
+		const SelfScope selfScope{Ent (best)};
+		// float ad = AD_TestWake(p); // AD support: AD's monsters by AD's AI
+		ad = qc::AD_TestWake(p);
+		// if(!ad)
+		if (!QI(ad))
+		{
+			// self.enemy = p;
+			game::self ().set (&qfields::enemy, p);
+			// FoundTarget();
+			qc::FoundTarget();
+		}
+		// self.angles_y = anglemod(vectoyaw(-1 * d)); // (as set: waking may turn it)
+		bi::anglemod (bi::vectoyaw (-1.0f * d));
+		QSETF(G->self, fld::angles_y, 352180, F(OFS_RETURN));
+		// if(ad && AD_HasMissile(self))
+		if (ad != 0.0f)
+		{
+			F(OFS_RETURN) = qc::AD_HasMissile(G->self);
+		}
+		if (ad && F(OFS_RETURN))
+		{
+			// self.ad_th_missile();
+			QCALLD(E(G->self)->ad_th_missile);
+			// else if(self.th_missile)
+		}
+		else if (E(G->self)->th_missile)
+		{
+			// self.th_missile();
+			QCALLD(E(G->self)->th_missile);
+			// else
+			// bprint(sprintf("aimcone: %s has no ranged attack: FAIL\n", self.classname));
+		}
+		else
+		{
+			bi::bprint (bi::sprintf (QSTRS(61833, "aimcone: %s has no ranged attack: FAIL\n"), E(G->self)->classname.bits ()));
+			// self = oself;
+		}
 	}
-	// self.angles_y = anglemod(vectoyaw(-1 * d)); // (as set: waking may turn it)
-	bi::anglemod (bi::vectoyaw (-1.0f * d));
-	QSETF(G->self, fld::angles_y, 352180, F(OFS_RETURN));
-	// if(ad && AD_HasMissile(self))
-	if (ad != 0.0f)
-	{
-		F(OFS_RETURN) = qc::AD_HasMissile(G->self);
-	}
-	if (ad && F(OFS_RETURN))
-	{
-		// self.ad_th_missile();
-		QCALLD(E(G->self)->ad_th_missile);
-		// else if(self.th_missile)
-	}
-	else if (E(G->self)->th_missile)
-	{
-		// self.th_missile();
-		QCALLD(E(G->self)->th_missile);
-		// else
-		// bprint(sprintf("aimcone: %s has no ranged attack: FAIL\n", self.classname));
-	}
-	else
-	{
-		bi::bprint (bi::sprintf (QSTRS(61833, "aimcone: %s has no ranged attack: FAIL\n"), E(G->self)->classname.bits ()));
-		// self = oself;
-	}
-	G->self = Ent (oself);
 	// vr_act_mon = best;
 	G->vr_act_mon = Ent (best);
 	// vr_act_angle = angle;

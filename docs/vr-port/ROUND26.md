@@ -13726,6 +13726,13 @@ installer self-test (dlss) 1/1. Details, numbers and open points: TEMPORAL.md 9b
 - Not built: 9c.5's intensity/tone/model/mask rows (OptiScaler_DLSSNR documents no ini keys for them: they wait for NVIDIA's
   SDK). The On case on a real injector is untested (needs his own OptiScaler_DLSSNR and DLL; officially RTX 50).
 
+## qcidiom11: typed returns, 7 more builtin cores, step 7 begun (scoped self swaps)
+
+- Typed returns on 610 qc:: functions (Ent 350, Str 260; Misc/quakevr/game_returns.py), 7 more value cores (setmodel,
+  cvar_set, ftos, vtos, tracebox, makeforward, isragdoll), 334 self swaps as `const SelfScope` (Misc/quakevr/game_self.py
+  --swaps; --plan proposes 4,406 functions for self as a parameter, not applied). Details: GAME_CPP_IDIOMS.md
+  "qcidiom11"; QUAKEC_MIGRATION.md 10.3 (passes 5-6, and new QuakeC after the steps).
+- Proof per batch: the 5 game_idiom_hash scenes identical to the base, saveload 30/0; the agrunt batch once at the end.
 ## Quest scenario survey on beta7 (branch agent/questopt6-1, 2026-12-01)
 
 One headset launch a scene (hip1m1 69 woken, ad_sepulcher and ad_magna all woken, ad_tears, the e1m1 gib fight,
@@ -13766,3 +13773,28 @@ review all other edge cases regarding actions that can interrupt reloads".
 - Tests: flatbeambob_test.sh (6/0), flatflame_test.sh (6/0), flatinterrupt_test.sh (18 cases, 53/0). Scene flat_torch_run.
 - Open: a tap of a hands' key shorter than the cancel (2-4 frames) only cancels. Kick cancels the reload (the server treats it as
   a shove: kept, consistent with the quick melee). The timed (dual) reload's interrupts were not reviewed here.
+## Third-person camera: follows the ragdoll, camera angle, F10 (branch agent/tpcam, 2026-12-01)
+
+His words (flatscreen feedback 2026-12-01): 2. "Dying with third person camera enabled should not go into the first-person
+death camera mode, the camera should follow the player ragdoll still in third person." 5. "Please also add customizable
+rotation offsets for the third person camera, to let the player experiment with other camera styles (e.g. bird's eye
+view). The aiming should be unaffected, the dynamic crosshair will point to where the player is aiming. Going into ADS
+will normally use the first-person camera." 8. "Please change the F10 key from "quit" to "toggle third person mode" by
+default."
+
+- Dying: `vr_flat_tp_death` (1) keeps the camera on while dead (`flattp::on`), its pivot eased onto the ragdoll's head
+  (`deathview::bodyEyes`) `vr_flat_tp_death_lift` (16) above it; `VR_FlatDeathView` clears the death view instead
+  (head drawn), the hands and gear are hidden (`vr_view.cpp`, as for the immersive death view), Quake's dead roll 80 left
+  out. Menu: Third-Person Camera > Dying.
+- Camera Angle: `vr_flat_tp_pitch` / `_yaw` / `_roll` (0) turn the drawn view only; the crosshair moves to the look's
+  line on the turned view (`flattp::aimShift` in `VR_FlatCrosshairShift`: both the visor and Quake's crosshair); the turn
+  goes over the sights' travel in both sight modes. Ranges raised for it: Distance Behind to 400, Height Above Eyes to
+  +-256. Position offsets unchanged otherwise.
+- F10: `bind F10 "vr_flat_tp_toggle"` in quakevr/default.cfg and default_cfg.h (a saved config keeps its own bind).
+- Files: vr_flattp.cpp/.hpp, vr_deathview.cpp/.hpp, vr_flatplay.cpp, vr_flatsight.cpp, vr_view.cpp, vr_cvars.inc, menu
+  rows/pages, FLATPLAY.md ("The third-person camera"). Scene `flat_tp_camera`.
+- Test: `vr_flat_tp_test` grew steps 9-13 (turned: view turned by 20 15 10, aim point unchanged, shot on the moved
+  crosshair; sighted turned: first person, no turn; dead via impulse 195: out on the ragdoll's head, no death view, roll =
+  the turn's): 13 passed, 0 failed. `exec default.cfg; bind F10` prints vr_flat_tp_toggle.
+- Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
+  mouse looks down; a death-specific distance or pitch could follow if he wants one.

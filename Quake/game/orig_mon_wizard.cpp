@@ -293,7 +293,7 @@ void Wiz_FastFire ()
 		// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, QSTRS(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
 		// newmis = launch_spike (self.origin, vec);
-		newmis = qc::launch_spike(self->origin, vec);
+		newmis = qc::launch_spike(self->origin, vec).ofs ();
 		// newmis.velocity = vec*AD_MonsterSpeed(600, AD_PROJ_WIZARD); // AD support: AD's speed for the skill by the Projectile Rules (vr_ad_bridge.qc)
 		v0 = vec * qc::AD_MonsterSpeed(600.0f, G->VR_ATT_DAGGER_);
 		Ent (newmis).set (&qfields::velocity, v0);

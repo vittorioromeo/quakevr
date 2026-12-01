@@ -6631,6 +6631,13 @@ extern "C" void VR_FlatDeathView(float* vieworg, float* viewangles)
     {
         return;
     }
+    if(qvr::flattp::followingBody())
+    {
+        // The third-person camera follows the ragdoll instead (vr_flat_tp_death; his request 2026-12-01): no death view,
+        // the body's head drawn.
+        qvr::deathview::clear();
+        return;
+    }
     glm::vec3 origin = qvr::geom::vec(vieworg), angles = qvr::geom::vec(viewangles);
     qvr::deathview::flatView(origin, angles);
     for(int i = 0; i < 3; i++)

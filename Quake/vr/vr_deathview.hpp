@@ -29,6 +29,10 @@ void flatView(glm::vec3& origin, glm::vec3& angles);
 // Whether the Immersive view holds now (the hands and the gear not drawn).
 [[nodiscard]] bool immersive();
 
+// Dead, the ragdoll body's eyes as drawn now (its head bone's; the flatscreen third-person camera follows them,
+// vr_flattp.cpp). False: alive, no body (vr_death_view 0, gibbed, a remote client) or its head not drawn yet.
+[[nodiscard]] bool bodyEyes(glm::vec3& eyes);
+
 // A new map, a disconnect: nothing held.
 void clear();
 

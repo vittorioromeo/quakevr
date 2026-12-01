@@ -56,7 +56,7 @@ void tag_token_respawn ()
 		return;
 	}
 	// spawnPoint = SelectSpawnPoint();
-	spawnPoint = qc::SelectSpawnPoint();
+	spawnPoint = qc::SelectSpawnPoint().ofs ();
 	// setorigin(tagToken, spawnPoint.origin);
 	bi::setorigin (Ent (tagToken), E(spawnPoint)->origin);
 	// tag_token_owner = world;

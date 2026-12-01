@@ -593,7 +593,7 @@ float cu_has_biosuit (Ent cu_who)
 }
 
 // copper/cu_utility.qc:207
-int cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_match)
+Ent cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_match)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findradiusplus);
@@ -626,11 +626,11 @@ int cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_matc
 	}
 	// }
 	// return cu_prev;
-	return cu_prev;
+	return Ent (cu_prev);
 }
 
 // copper/cu_utility.qc:232
-int cu_findalltargets (Ent cu_src)
+Ent cu_findalltargets (Ent cu_src)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findalltargets);
@@ -756,11 +756,11 @@ int cu_findalltargets (Ent cu_src)
 	// cu_prev.chain = world; // don't link to stale chains
 	Ent (cu_prev).set (&qfields::chain, G->world);
 	// return cu_head;
-	return cu_head;
+	return Ent (cu_head);
 }
 
 // copper/cu_utility.qc:297
-int cu_findalltargeters (Ent cu_dst)
+Ent cu_findalltargeters (Ent cu_dst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findalltargeters);
@@ -769,7 +769,7 @@ int cu_findalltargeters (Ent cu_dst)
 	if (QCPP_SEQ(E(cu_dst)->targetname, G->cu_string_null))
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// cu_head = world;
 	cu_head = G->world.ofs ();
@@ -876,11 +876,11 @@ int cu_findalltargeters (Ent cu_dst)
 	// cu_prev.chain = world; // don't link to stale chains
 	Ent (cu_prev).set (&qfields::chain, G->world);
 	// return cu_head;
-	return cu_head;
+	return Ent (cu_head);
 }
 
 // copper/cu_utility.qc:351
-int cu_findunlocked (Ent cu_start, int cu_fld, Str cu_match)
+Ent cu_findunlocked (Ent cu_start, int cu_fld, Str cu_match)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findunlocked);
@@ -899,18 +899,18 @@ int cu_findunlocked (Ent cu_start, int cu_fld, Str cu_match)
 		if (!QI((float)((int)E(cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
 		{
 			// return cu_head;
-			return cu_head;
+			return Ent (cu_head);
 		}
 		// cu_head = find(cu_head, cu_fld, cu_match);
 		cu_head = bi::find (Ent (cu_head), cu_fld, cu_match).ofs ();
 	}
 	// }
 	// return cu_head;
-	return cu_head;
+	return Ent (cu_head);
 }
 
 // copper/cu_utility.qc:365
-int cu_findunlockedtarget (Ent cu_e, Ent cu_start)
+Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findunlockedtarget);
@@ -921,34 +921,34 @@ int cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 	if (QI(QCPP_SNE(E(cu_e)->target, G->cu_string_null)))
 	{
 		// cu_head = cu_findunlocked(cu_start, targetname, cu_e.target);
-		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, E(cu_e)->target);
+		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, E(cu_e)->target).ofs ();
 	}
 	// if (cu_head) return cu_head;
 	if (cu_head)
 	{
-		return cu_head;
+		return Ent (cu_head);
 	}
 	// if (cu_e.cu_target2 != cu_string_null)
 	if (QI(QCPP_SNE(E(cu_e)->cu_target2, G->cu_string_null)))
 	{
 		// cu_head = cu_findunlocked(cu_start, targetname, cu_e.cu_target2);
-		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, E(cu_e)->cu_target2);
+		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, E(cu_e)->cu_target2).ofs ();
 	}
 	// if (cu_head) return cu_head;
 	if (cu_head)
 	{
-		return cu_head;
+		return Ent (cu_head);
 	}
 	// if (cu_e.cu_target3 != cu_string_null)
 	if (QI(QCPP_SNE(E(cu_e)->cu_target3, G->cu_string_null)))
 	{
 		// cu_head = cu_findunlocked(cu_start, targetname, cu_e.cu_target3);
-		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, E(cu_e)->cu_target3);
+		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, E(cu_e)->cu_target3).ofs ();
 	}
 	// if (cu_head) return cu_head;
 	if (cu_head)
 	{
-		return cu_head;
+		return Ent (cu_head);
 	}
 	// if (cu_e.cu_target4 != cu_string_null)
 	if (QI(QCPP_SNE(E(cu_e)->cu_target4, G->cu_string_null)))
@@ -957,35 +957,35 @@ int cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 		return qc::cu_findunlocked(cu_start, fld::targetname, E(cu_e)->cu_target4);
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // copper/cu_utility.qc:388
-int cu_precache_sound_safe (Str cu_s)
+Str cu_precache_sound_safe (Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_sound_safe);
 	// if (cu_framecount || cu_s == cu_string_null) return cu_string_null;
 	if (G->cu_framecount || QCPP_SEQ(cu_s, G->cu_string_null))
 	{
-		return G->cu_string_null.id ();
+		return G->cu_string_null;
 	}
 	// return precache_sound(cu_s);
-	return bi::precache_sound (cu_s).id ();
+	return bi::precache_sound (cu_s);
 }
 
 // copper/cu_utility.qc:393
-int cu_precache_sound2_safe (Str cu_s)
+Str cu_precache_sound2_safe (Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_sound2_safe);
 	// if (cu_framecount || cu_s == cu_string_null) return cu_string_null;
 	if (G->cu_framecount || QCPP_SEQ(cu_s, G->cu_string_null))
 	{
-		return G->cu_string_null.id ();
+		return G->cu_string_null;
 	}
 	// return precache_sound2(cu_s);
-	return bi::precache_sound2 (cu_s).id ();
+	return bi::precache_sound2 (cu_s);
 }
 
 // copper/cu_utility.qc:409
@@ -1864,37 +1864,37 @@ void cu_has_biosuit ()
 void cu_findradiusplus ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_findradiusplus (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2), Str (I(OFS_PARM3)));
+	I(OFS_RETURN) = qc::cu_findradiusplus (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2), Str (I(OFS_PARM3))).ofs ();
 }
 void cu_findalltargets ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_findalltargets (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_findalltargets (Ent (I(OFS_PARM0))).ofs ();
 }
 void cu_findalltargeters ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_findalltargeters (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_findalltargeters (Ent (I(OFS_PARM0))).ofs ();
 }
 void cu_findunlocked ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_findunlocked (Ent (I(OFS_PARM0)), I(OFS_PARM1), Str (I(OFS_PARM2)));
+	I(OFS_RETURN) = qc::cu_findunlocked (Ent (I(OFS_PARM0)), I(OFS_PARM1), Str (I(OFS_PARM2))).ofs ();
 }
 void cu_findunlockedtarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_findunlockedtarget (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::cu_findunlockedtarget (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1))).ofs ();
 }
 void cu_precache_sound_safe ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_precache_sound_safe (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_precache_sound_safe (Str (I(OFS_PARM0))).id ();
 }
 void cu_precache_sound2_safe ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_precache_sound2_safe (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_precache_sound2_safe (Str (I(OFS_PARM0))).id ();
 }
 void cu_precache_model_safe ()
 {

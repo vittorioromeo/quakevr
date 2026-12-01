@@ -32,6 +32,7 @@ constexpr int VR_ShockArcs_TestFrame = 4028;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -90,7 +91,7 @@ void VR_ShockArcs_TestFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ShockArcs_TestFrame);
 	float ask, ternary, since, ternary_77507, lastShot, t0;
-	int who, p, oself, t1;
+	int who, p, t1;
 	glm::vec3 look, v0;
 	// float ask = cvar_hget(cvarh_vr_shockarcs_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_shockarcs_test);
@@ -235,13 +236,11 @@ void VR_ShockArcs_TestFrame ()
 		// vr_sa_caster.yaw_speed = 360;
 		G->vr_sa_caster.set (&qfields::yaw_speed, 360.0f);
 		// entity oself = self;
-		oself = G->self.ofs ();
 		// self = vr_sa_caster;
-		G->self = G->vr_sa_caster;
+		const SelfScope selfScope (G->vr_sa_caster);
 		// CastLightning();
 		qc::CastLightning();
 		// self = oself;
-		G->self = Ent (oself);
 	}
 	// float lastShot = VR_SA_FRAME_SHOT + (VR_SA_SHOTS - 1) * VR_SA_SHOT_EVERY;
 	lastShot = 46.0f;

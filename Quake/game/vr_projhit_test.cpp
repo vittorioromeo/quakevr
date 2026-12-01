@@ -44,7 +44,7 @@ namespace qc
 {
 
 // vr_projhit_test.qc:24
-int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
+Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Launch);
@@ -59,7 +59,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 	if (xKind == 5.0f)
 	{
 		// m = HIP_LaunchLaser(from, dir, '0 0 0', 0);
-		m = qc::HIP_LaunchLaser(from, dir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+		m = qc::HIP_LaunchLaser(from, dir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
 		// else if(xKind == 6 || xKind == 8 || xKind == 11)
 	}
 	else
@@ -120,13 +120,13 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 		else if (xKind == 9.0f)
 		{
 			// m = launch_lava_spike(from, dir);
-			m = qc::launch_lava_spike(from, dir);
+			m = qc::launch_lava_spike(from, dir).ofs ();
 			// else if(xKind == 12)
 		}
 		else if (xKind == 12.0f)
 		{
 			// m = launch_plasma(from, dir);
-			m = qc::launch_plasma(from, dir);
+			m = qc::launch_plasma(from, dir).ofs ();
 		}
 		// if(m == world)
 	}
@@ -135,7 +135,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 		// bprint(sprintf("projhit: kind %g: no such projectile\n", xKind));
 		bi::bprint (bi::sprintf (QSTRS(70979, "projhit: kind %g: no such projectile\n"), xKind));
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// setorigin(m, from);
 	bi::setorigin (Ent (m), from);
@@ -145,7 +145,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 	// m.angles = vectoangles(m.velocity);
 	Ent (m).set (&qfields::angles, bi::vectoangles (E(m)->velocity));
 	// return m;
-	return m;
+	return Ent (m);
 }
 
 // vr_projhit_test.qc:77
@@ -322,7 +322,7 @@ void VR_ProjTest_Fire ()
 	// vr_projtest_hits0 = vr_proj_hits;
 	G->vr_projtest_hits0 = G->vr_proj_hits;
 	// vr_projtest_m = VR_Test_FireFrom(report.weapon, vr_projtest_from, vr_projtest_dir);
-	G->vr_projtest_m = Ent (qc::VR_Test_FireFrom(E(report)->weapon, G->vr_projtest_from, G->vr_projtest_dir));
+	G->vr_projtest_m = qc::VR_Test_FireFrom(E(report)->weapon, G->vr_projtest_from, G->vr_projtest_dir);
 	// report.netname = vr_projtest_m.classname;
 	Ent (report).set (&qfields::netname, E(G->vr_projtest_m)->classname);
 	// self = report;
@@ -369,7 +369,7 @@ void AD_ProjHitTest (float, Ent p)
 	// makevectors(p.angles);
 	bi::makevectors (E(p)->angles);
 	// entity g = AD_TestSpawn("monster_army", monster_army, p.origin + v_forward * 160 + '0 0 8');
-	g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
+	g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f)).ofs ();
 	// self = os;
 	G->self = Ent (os);
 	// if(g.mdl != "")
@@ -477,7 +477,7 @@ namespace qct
 void VR_ProjTest_Launch ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ProjTest_Launch (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_ProjTest_Launch (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2)).ofs ();
 }
 void VR_ProjTest_Way ()
 {

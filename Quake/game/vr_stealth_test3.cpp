@@ -288,12 +288,12 @@ void VR_STT3_Frame ()
 		{
 			ternary_77503 = 0.0f;
 		}
-		G->stt2_m1 = Ent (qc::VR_STT2_Spawn(G->stt3_post, ternary, ternary_77503));
+		G->stt2_m1 = qc::VR_STT2_Spawn(G->stt3_post, ternary, ternary_77503);
 		// if(stt2_step == 113)
 		if (G->stt2_step == 113.0f)
 		{
 			// stt2_m2 = VR_STT2_Spawn(stt3_post + '96 0 0', 90, 0);
-			G->stt2_m2 = Ent (qc::VR_STT2_Spawn(G->stt3_post + glm::vec3(96.0f, 0.0f, 0.0f), 90.0f, 0.0f));
+			G->stt2_m2 = qc::VR_STT2_Spawn(G->stt3_post + glm::vec3(96.0f, 0.0f, 0.0f), 90.0f, 0.0f);
 		}
 		// VR_STT2_Stage(1);
 		qc::VR_STT2_Stage(1.0f);

@@ -7199,14 +7199,30 @@ QVR_TOGGLE(vr_flat_tp, "Third-Person Camera",
     "Playing on the desktop screen: the view from over your shoulder, your whole body in front of you, instead of your "
     "own eyes. It is pulled in when a wall comes behind it and eases back out; the shots go where the crosshair points "
     "(vr_flat_tp; off by default).")
-QVR_SLIDER(vr_flat_tp_back, "Distance Behind", 0.f, 200.f, 2.f, "%.0f units", noExt,
+QVR_SLIDER(vr_flat_tp_back, "Distance Behind", 0.f, 400.f, 2.f, "%.0f units", noExt,
     "Playing on the desktop screen, third person: how far behind your eyes the camera stands, along the look "
     "(vr_flat_tp_back).")
 QVR_SLIDER(vr_flat_tp_right, "Shoulder Offset", 0.f, 64.f, 1.f, "%.0f units", noExt,
     "Playing on the desktop screen, third person: how far out to the shoulder's side the camera stands (0: straight "
     "behind your head; vr_flat_tp_right).")
-QVR_SLIDER(vr_flat_tp_up, "Height Above Eyes", -64.f, 64.f, 1.f, "%.0f units", noExt,
+QVR_SLIDER(vr_flat_tp_up, "Height Above Eyes", -256.f, 256.f, 2.f, "%.0f units", noExt,
     "Playing on the desktop screen, third person: how far above your eyes the camera stands (vr_flat_tp_up).")
+QVR_SLIDER(vr_flat_tp_pitch, "Camera Pitch", -90.f, 90.f, 1.f, "%.0f deg", noExt,
+    "Playing on the desktop screen, third person: the camera's view turned down (or up, below 0) from where you look; "
+    "with Height Above Eyes raised, a bird's eye view. You still aim where you look: the crosshair shows where "
+    "(vr_flat_tp_pitch).")
+QVR_SLIDER(vr_flat_tp_yaw, "Camera Yaw", -180.f, 180.f, 1.f, "%.0f deg", noExt,
+    "Playing on the desktop screen, third person: the camera's view turned left (or right, below 0) from where you "
+    "look; the aim stays where you look (vr_flat_tp_yaw).")
+QVR_SLIDER(vr_flat_tp_roll, "Camera Roll", -180.f, 180.f, 1.f, "%.0f deg", noExt,
+    "Playing on the desktop screen, third person: the camera's view rolled; the aim stays where you look "
+    "(vr_flat_tp_roll).")
+QVR_TOGGLE(vr_flat_tp_death, "Follow Your Body When Dead",
+    "Playing on the desktop screen, third person: dying, the camera stays out and follows your ragdoll instead of "
+    "going into the first-person death view (vr_flat_tp_death).")
+QVR_SLIDER(vr_flat_tp_death_lift, "Height Above Your Body", 0.f, 64.f, 1.f, "%.0f units", noExt,
+    "Playing on the desktop screen, third person, dead: how far above your ragdoll's head the camera's pivot is, so a "
+    "body on the floor keeps the camera off it (vr_flat_tp_death_lift).")
 QVR_CYCLE(vr_flat_tp_side, "Shoulder",
     "Playing on the desktop screen, third person: which shoulder the camera looks over (vr_flat_tp_side).",
     {0.f, "Right"}, {1.f, "Left"})

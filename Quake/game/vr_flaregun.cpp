@@ -60,6 +60,7 @@ constexpr int weapon_flaregun = 3986;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -347,7 +348,7 @@ void VR_Flare_Strike (Ent f, Ent e)
 	const FnFrame frame (fnum::VR_Flare_Strike);
 	float dmg, burn;
 	int t1 = I(83937); // (read before written on a path: the VM's slot)
-	int os, t0;
+	int t0;
 	// f.vr_flare_struck = TRUE;
 	f.set (&qfields::vr_flare_struck, G->TRUE_);
 	// vr_fg_hits++;
@@ -391,9 +392,8 @@ void VR_Flare_Strike (Ent f, Ent e)
 		bi::dprint (bi::sprintf (QSTRS(58642, "flaregun: flare hit %s: %g (health %g)\n"), E(e)->classname.bits (), dmg, E(e)->health));
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = f; // (the inflictor's touch)
-	G->self = f;
+	const SelfScope selfScope (f);
 	// if(T_Damage(e, f, f.owner, dmg))
 	t0 = QI(qc::T_Damage(e, f, E(f)->owner, dmg) != 0.0f);
 	if (t0)
@@ -402,7 +402,6 @@ void VR_Flare_Strike (Ent f, Ent e)
 		qc::spawn_touchblood(dmg);
 	}
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 
@@ -758,7 +757,7 @@ s269743:
 }
 
 // vr_flaregun.qc:399
-int VR_Flare_Launch (glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, glm::vec3 xCarried)
+Ent VR_Flare_Launch (glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, glm::vec3 xCarried)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Flare_Launch);
@@ -814,7 +813,7 @@ int VR_Flare_Launch (glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, glm::vec3 xC
 	// VR_Flare_Hiss(f);
 	qc::VR_Flare_Hiss(Ent (f));
 	// return f;
-	return f;
+	return Ent (f);
 }
 
 // vr_flaregun.qc:429
@@ -923,7 +922,7 @@ void W_FireFlareGun (float xHand)
 	}
 	carried = ternary_77517;
 	// entity f = VR_Flare_Launch(from, dir, speed, carried);
-	f = qc::VR_Flare_Launch(from, dir, speed, carried);
+	f = qc::VR_Flare_Launch(from, dir, speed, carried).ofs ();
 	// if(player)
 	if (player != 0.0f)
 	{
@@ -1164,7 +1163,7 @@ void VR_FlareGun_PlayerFrame ()
 }
 
 // vr_flaregun.qc:579
-int VR_FlareGun_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xVel, float xClip)
+Ent VR_FlareGun_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xVel, float xClip)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_Spawn);
@@ -1178,7 +1177,7 @@ int VR_FlareGun_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 x
 	}
 	// return CreateThrownWeapon(xFrom, WID_FLAREGUN, 0 /* weaponflags ./, WeaponInst_New(xClip),
 	// xVel, xVel == '0 0 0' ? '0 0 0' : randomVec(60),
-	t0 = QF (qc::WeaponInst_New(xClip));
+	t0 = qc::WeaponInst_New(xClip).bits ();
 	if (qveq(xVel, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -1192,7 +1191,7 @@ int VR_FlareGun_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 x
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = F(OFS_RETURN);
-	return QCALLI(qc::CreateThrownWeapon, xFrom, 30.0f, 0.0f, t0, xOrg, xAngles, xVel, ternary);
+	return Ent (QCALLI(qc::CreateThrownWeapon, xFrom, 30.0f, 0.0f, t0, xOrg, xAngles, xVel, ternary));
 }
 
 // vr_flaregun.qc:597
@@ -1211,7 +1210,7 @@ void VR_FlareGun_OnCrate (Ent xCrate, float i)
 	}
 	// entity g = VR_FlareGun_Spawn(xCrate, xCrate.origin, '0 0 90', '0 0 0', VR_FlareGun_Barrels());
 	F(OFS_RETURN) = qc::VR_FlareGun_Barrels();
-	g_ = qc::VR_FlareGun_Spawn(xCrate, E(xCrate)->origin, glm::vec3(0.0f, 0.0f, 90.0f), glm::vec3(0.0f, 0.0f, 0.0f), F(OFS_RETURN));
+	g_ = qc::VR_FlareGun_Spawn(xCrate, E(xCrate)->origin, glm::vec3(0.0f, 0.0f, 90.0f), glm::vec3(0.0f, 0.0f, 0.0f), F(OFS_RETURN)).ofs ();
 	// if(!g || !cratecrowbarput(g, i, CRATETOP_FLAREGUN))
 	if (QCPP_ENOT(g_) || !bi::cratecrowbarput (Ent (g_), i, G->VR_ATT_DAGGER_))
 	{
@@ -1356,7 +1355,7 @@ void VR_Flare_Think ()
 void VR_Flare_Launch ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Flare_Launch (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_Flare_Launch (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3)).ofs ();
 }
 void VR_Flare_Lit ()
 {
@@ -1390,7 +1389,7 @@ void VR_FlareGun_PlayerFrame ()
 void VR_FlareGun_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FlareGun_Spawn (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4));
+	I(OFS_RETURN) = qc::VR_FlareGun_Spawn (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4)).ofs ();
 }
 void VR_FlareGun_OnCrate ()
 {

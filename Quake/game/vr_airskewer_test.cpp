@@ -66,7 +66,7 @@ void VR_AS_Begin ()
 }
 
 // vr_airskewer_test.qc:40
-int VR_AS_Gib (Ent p, glm::vec3 xAt, float xThrown)
+Ent VR_AS_Gib (Ent p, glm::vec3 xAt, float xThrown)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Gib);
@@ -123,7 +123,7 @@ int VR_AS_Gib (Ent p, glm::vec3 xAt, float xThrown)
 		G->vr_as_owned = E(g_)->owner == p;
 	}
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_airskewer_test.qc:68
@@ -143,7 +143,7 @@ void VR_AS_Frame ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_);
+	b = qc::VR_Blow(G->TRUE_).ofs ();
 	// float cm = VRMetersToUnits();
 	cm = qc::VRMetersToUnits();
 	// if(vr_et_s == 0 && VR_HandGrabUtil_IsHandGrabbing(p, cVR_MainHand))
@@ -208,7 +208,7 @@ void VR_AS_Frame ()
 		}
 		at = v3 + ternary;
 		// vr_as_g = VR_AS_Gib(p, at, vr_as_case != 3);
-		G->vr_as_g = Ent (qc::VR_AS_Gib(Ent (p), at, float(G->vr_as_case != 3.0f)));
+		G->vr_as_g = qc::VR_AS_Gib(Ent (p), at, float(G->vr_as_case != 3.0f));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -378,7 +378,7 @@ void VR_AS_Begin ()
 void VR_AS_Gib ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AS_Gib (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_AS_Gib (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_AS_Frame ()
 {

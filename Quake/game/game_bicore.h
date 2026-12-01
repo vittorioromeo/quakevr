@@ -102,4 +102,34 @@ inline float movetogoal (float dist)
 	PFC_movetogoal (dist);
 	return qcvm->globals[OFS_RETURN];
 }
+// (qcidiom11) setmodel, cvar_set, ftos/vtos (a tempstring), and the VR builtins tracebox, makeforward, isragdoll
+inline void setmodel (Ent e, Str m)
+{
+	PFC_setmodel (e.ofs (), m.id ());
+}
+inline void cvar_set (Str var, Str val)
+{
+	PFC_cvar_set (var.id (), val.id ());
+}
+inline Str ftos (float v)
+{
+	return Str (PFC_ftos (v));
+}
+inline Str vtos (const glm::vec3 &v)
+{
+	return Str (PFC_vtos (&v.x));
+}
+inline void tracebox (const glm::vec3 &v1, const glm::vec3 &mins, const glm::vec3 &maxs, const glm::vec3 &v2,
+					  float nomonsters, Ent e)
+{
+	PFC_tracebox (&v1.x, &mins.x, &maxs.x, &v2.x, nomonsters, e.ofs ());
+}
+inline void makeforward (const glm::vec3 &angles)
+{
+	PFC_makeforward (&angles.x);
+}
+inline float isragdoll (Ent e)
+{
+	return PFC_isragdoll (e.ofs ());
+}
 } // namespace game::bi::core

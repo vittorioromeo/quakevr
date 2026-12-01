@@ -323,7 +323,7 @@ float cu_monster_check_enemy_inheritance (Ent)
 }
 
 // copper/cu_monsters.qc:201
-int cu_find_touching (float cu_onlymonsters)
+Ent cu_find_touching (float cu_onlymonsters)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_find_touching);
@@ -368,10 +368,10 @@ int cu_find_touching (float cu_onlymonsters)
 		cu_head = E(cu_head)->chain.ofs ();
 	}
 	// else return cu_head;
-	return cu_head;
+	return Ent (cu_head);
 	// return world;
 s799088:
-	return G->world.ofs ();
+	return G->world;
 }
 
 // copper/cu_monsters.qc:218
@@ -381,7 +381,7 @@ void cu_mon_spawner_tryspawn ()
 	const FnFrame frame (fnum::cu_mon_spawner_tryspawn);
 	float t0;
 	// if (cu_find_touching(cu_TRUE))
-	t0 = QF(qc::cu_find_touching(G->TRUE_));
+	t0 = qc::cu_find_touching(G->TRUE_).bits ();
 	if (QI(t0))
 	{
 		// self.nextthink = time + 0.25;
@@ -401,7 +401,7 @@ void cu_mon_spawner_tryspawn ()
 }
 
 // copper/cu_monsters.qc:231
-int cu_mon_spawner_use (game::Fn cu_spawnthink)
+Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_mon_spawner_use);
@@ -554,7 +554,7 @@ int cu_mon_spawner_use (game::Fn cu_spawnthink)
 		qc::cu_SUB_CallAsSelf(E(cu_mon)->think, Ent (cu_mon));
 	}
 	// return cu_mon;
-	return cu_mon;
+	return Ent (cu_mon);
 }
 
 // copper/cu_monsters.qc:324
@@ -799,7 +799,7 @@ void cu_monster_death_use ()
 		}
 		else
 		{
-			G->cu_activator = Ent (qc::cu_get_closest_client());
+			G->cu_activator = qc::cu_get_closest_client();
 			// else cu_activator = self.enemy;
 		}
 	}
@@ -853,7 +853,7 @@ void cu_monster_start ()
 		if (QI(t0))
 		{
 			// entity cu_tdeath = cu_spawn_tdeath(self.origin, self);
-			cu_tdeath = qc::cu_spawn_tdeath(self->origin, G->self);
+			cu_tdeath = qc::cu_spawn_tdeath(self->origin, G->self).ofs ();
 			// if (cu_tdeath && self.spawnflags & cu_SPAWN_NO_TFRAG)
 			if (cu_tdeath)
 			{
@@ -1513,7 +1513,7 @@ void cu_monster_check_enemy_inheritance ()
 void cu_find_touching ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_find_touching (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::cu_find_touching (F(OFS_PARM0)).ofs ();
 }
 void cu_mon_spawner_tryspawn ()
 {
@@ -1524,7 +1524,7 @@ void cu_mon_spawner_tryspawn ()
 void cu_mon_spawner_use ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_mon_spawner_use (game::Fn (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_mon_spawner_use (game::Fn (I(OFS_PARM0))).ofs ();
 }
 void cu_monster_kill ()
 {

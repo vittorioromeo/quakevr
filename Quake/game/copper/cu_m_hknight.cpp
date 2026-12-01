@@ -989,9 +989,9 @@ void cu_hknight_bolt (glm::vec3 cu_dir, glm::vec3 cu_org)
 	{
 		// cu_spike = cu_launch_projectile(self.origin + cu_org + cu_dir * 20, cu_dir * 600, "knightspike"); // FLYMISSILE
 		v0 = (self->origin + cu_org) + (cu_dir * 20.0f);
-		cu_spike = qc::cu_launch_projectile(v0, cu_dir * 600.0f, QSTRS(55222, "knightspike"));
+		cu_spike = qc::cu_launch_projectile(v0, cu_dir * 600.0f, QSTRS(55222, "knightspike")).ofs ();
 		// cu_SUB_ChangeModel (cu_spike, VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
-		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QI(QF (qc::VR_ModelOr(QSTRS(76083, "progs/k_spike2.mdl"), QSTRS(55560, "progs/k_spike.mdl"))))));
+		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QI(qc::VR_ModelOr(QSTRS(76083, "progs/k_spike2.mdl"), QSTRS(55560, "progs/k_spike.mdl")).bits ())));
 		// cu_spike.dmg = 16 + 8 * random();
 		t0 = 8.0f * qbi::random();
 		Ent (cu_spike).set (&qfields::dmg, 16.0f + t0);
@@ -1001,7 +1001,7 @@ void cu_hknight_bolt (glm::vec3 cu_dir, glm::vec3 cu_org)
 	else
 	{
 		v0 = (self->origin + cu_org) + (cu_dir * 20.0f);
-		cu_spike = qc::cu_launch_projectile(v0, cu_dir * 400.0f, QSTRS(55222, "knightspike"));
+		cu_spike = qc::cu_launch_projectile(v0, cu_dir * 400.0f, QSTRS(55222, "knightspike")).ofs ();
 		// cu_SUB_ChangeModel (cu_spike, "progs/k_spike.mdl");
 		qc::cu_SUB_ChangeModel(Ent (cu_spike), QSTRS(55560, "progs/k_spike.mdl"));
 		// cu_spike.dmg = 8;
@@ -2381,7 +2381,7 @@ void cu_monster_hell_knight ()
 	// precache_model2 ("progs/k_spike.mdl");
 	bi::precache_model2 (QSTRS(55560, "progs/k_spike.mdl"));
 	// precache_model2 (VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
-	bi::precache_model2 (Str (QI (QF(qc::VR_ModelOr(QSTRS(76083, "progs/k_spike2.mdl"), QSTRS(55560, "progs/k_spike.mdl"))))));
+	bi::precache_model2 (Str (QI (qc::VR_ModelOr(QSTRS(76083, "progs/k_spike2.mdl"), QSTRS(55560, "progs/k_spike.mdl")).bits ())));
 	// precache_model2 ("progs/h_hellkn.mdl");
 	bi::precache_model2 (QSTRS(53710, "progs/h_hellkn.mdl"));
 	// precache_sound2 ("hknight/attack1.wav");

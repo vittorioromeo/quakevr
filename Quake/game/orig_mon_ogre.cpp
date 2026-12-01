@@ -594,7 +594,7 @@ void ogre_stand5 ()
 	if (t0 && t1)
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_STAND, "ogre/ogidle.wav"), 1, ATTN_IDLE); // (QVR: MG3's rocket ogre's own)
-		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->TRUE_, QSTRS(55578, "ogre/ogidle.wav"));
+		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->TRUE_, QSTRS(55578, "ogre/ogidle.wav")).id ();
 		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_stand();
@@ -677,7 +677,7 @@ void ogre_walk3 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_WALK, "ogre/ogidle.wav"), 1, ATTN_IDLE);
-		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->VR_ATT_DAGGER_, QSTRS(55578, "ogre/ogidle.wav"));
+		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->VR_ATT_DAGGER_, QSTRS(55578, "ogre/ogidle.wav")).id ();
 		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
@@ -837,7 +837,7 @@ void ogre_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_RUN, "ogre/ogidle2.wav"), 1, ATTN_IDLE);
-		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(55579, "ogre/ogidle2.wav"));
+		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(55579, "ogre/ogidle2.wav")).id ();
 		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
@@ -1780,7 +1780,7 @@ void ogre_pain (Ent, float damage)
 		return;
 	}
 	// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_PAIN, "ogre/ogpain1.wav"), 1, ATTN_NORM);
-	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55580, "ogre/ogpain1.wav"));
+	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55580, "ogre/ogpain1.wav")).id ();
 	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// r = random();
 	r = qbi::random();
@@ -1841,7 +1841,7 @@ void OgreDrop ()
 	const Ent self = game::self ();
 	int entPlayer, t0;
 	// entPlayer = FindEntPlayerForDrop();
-	entPlayer = qc::FindEntPlayerForDrop();
+	entPlayer = qc::FindEntPlayerForDrop().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.ammo_rockets = 2;
@@ -2203,7 +2203,7 @@ void ogre_die ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_DEATH, "ogre/ogdth.wav"), 1, ATTN_NORM);
-	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->AID_LAVA_NAILS_, QSTRS(55577, "ogre/ogdth.wav"));
+	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->AID_LAVA_NAILS_, QSTRS(55577, "ogre/ogdth.wav")).id ();
 	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// if(random() < 0.5)
 	t0 = qbi::random() < 0.5f;

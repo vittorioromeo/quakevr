@@ -60,6 +60,7 @@ constexpr int func_door_secret = 2401;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -337,7 +338,6 @@ void door_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::door_use);
-	int oself;
 	// self.message = "";            // door message are for touch only
 	game::self ().set (&qfields::message, QSTRS(53425, ""));
 	// self.owner.message = "";
@@ -345,13 +345,11 @@ void door_use ()
 	// self.enemy.message = "";
 	Ent (E(G->self)->enemy).set (&qfields::message, QSTRS(53425, ""));
 	// oself = self;
-	oself = G->self.ofs ();
 	// self = self.owner;
-	G->self = E(G->self)->owner;
+	const SelfScope selfScope (E(G->self)->owner);
 	// door_fire();
 	qc::door_fire();
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 
@@ -388,11 +386,9 @@ void door_killed ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::door_killed);
-	int oself;
 	// oself = self;
-	oself = G->self.ofs ();
 	// self = self.owner;
-	G->self = E(G->self)->owner;
+	const SelfScope selfScope (E(G->self)->owner);
 	// self.health = self.max_health;
 	game::self ().set (&qfields::health, E(G->self)->max_health);
 	// self.takedamage = DAMAGE_NO;    // wil be reset upon return
@@ -400,7 +396,6 @@ void door_killed ()
 	// door_use();
 	qc::door_use();
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 
@@ -552,7 +547,7 @@ s184507:
 }
 
 // doors.qc:320
-int spawn_field (glm::vec3 fmins, glm::vec3 fmaxs)
+Ent spawn_field (glm::vec3 fmins, glm::vec3 fmaxs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_field);
@@ -586,7 +581,7 @@ int spawn_field (glm::vec3 fmins, glm::vec3 fmaxs)
 	// setsize(trigger, t1 - '60 60 8', t2 + '60 60 8');
 	bi::setsize (Ent (trigger), t1 - glm::vec3(60.0f, 60.0f, 8.0f), t2 + glm::vec3(60.0f, 60.0f, 8.0f));
 	// return (trigger);
-	return trigger;
+	return Ent (trigger);
 }
 
 // doors.qc:347
@@ -739,7 +734,7 @@ void LinkDoors ()
 			}
 			// self.owner.trigger_field = spawn_field(cmins, cmaxs);
 			t0 = E(G->self)->owner.ofs ();
-			Ent (t0).set (&qfields::trigger_field, game::Ent (qc::spawn_field(cmins, cmaxs)));
+			Ent (t0).set (&qfields::trigger_field, qc::spawn_field(cmins, cmaxs));
 			// return;
 			return;
 		}
@@ -1573,7 +1568,7 @@ void door_touch ()
 void spawn_field ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::spawn_field (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::spawn_field (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void EntitiesTouching ()
 {

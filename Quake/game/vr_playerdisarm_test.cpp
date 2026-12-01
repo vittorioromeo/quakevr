@@ -159,7 +159,7 @@ void VR_PDT_Arm (Ent p)
 }
 
 // vr_playerdisarm_test.qc:79
-int VR_PDT_Shooter (Str cls_)
+Ent VR_PDT_Shooter (Str cls_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Shooter);
@@ -180,7 +180,7 @@ int VR_PDT_Shooter (Str cls_)
 	// vr_pdt_shooter.health = 100;
 	G->vr_pdt_shooter.set (&qfields::health, 100.0f);
 	// return vr_pdt_shooter;
-	return G->vr_pdt_shooter.ofs ();
+	return G->vr_pdt_shooter;
 }
 
 // vr_playerdisarm_test.qc:96
@@ -233,7 +233,7 @@ void VR_PDT_Blast (Ent)
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = VR_PDT_Shooter("monster_army");
-	G->self = Ent (qc::VR_PDT_Shooter(QSTRS(53651, "monster_army")));
+	G->self = qc::VR_PDT_Shooter(QSTRS(53651, "monster_army"));
 	// setorigin(self, vr_pdt_from);
 	bi::setorigin (G->self, G->vr_pdt_from);
 	// FireBulletsImpl(6, vr_pdt_dir, '0 0 0', vr_pdt_from, 2048, FALSE);
@@ -252,11 +252,11 @@ void VR_PDT_Laser (Ent)
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = VR_PDT_Shooter("monster_enforcer");
-	G->self = Ent (qc::VR_PDT_Shooter(QSTRS(53646, "monster_enforcer")));
+	G->self = qc::VR_PDT_Shooter(QSTRS(53646, "monster_enforcer"));
 	// setorigin(self, vr_pdt_from);
 	bi::setorigin (G->self, G->vr_pdt_from);
 	// vr_pdt_laser = LaunchLaser(vr_pdt_from, vr_pdt_dir);
-	G->vr_pdt_laser = Ent (qc::LaunchLaser(G->vr_pdt_from, G->vr_pdt_dir));
+	G->vr_pdt_laser = qc::LaunchLaser(G->vr_pdt_from, G->vr_pdt_dir);
 	// vr_pdt_laser.velocity = vr_pdt_dir * 600; // (straight at it: no aim cone)
 	G->vr_pdt_laser.set (&qfields::velocity, G->vr_pdt_dir * 600.0f);
 	// self = oldSelf;
@@ -560,7 +560,7 @@ void VR_PDT_Run (Ent p)
 }
 
 // vr_playerdisarm_test.qc:278
-int VR_PDT_Grunt (float wid, float wid2)
+Ent VR_PDT_Grunt (float wid, float wid2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Grunt);
@@ -610,7 +610,7 @@ int VR_PDT_Grunt (float wid, float wid2)
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_playerdisarm_test.qc:305
@@ -649,7 +649,7 @@ void VR_PDT_Melee (Ent p)
 		{
 			ternary_77501 = 0.0f;
 		}
-		G->vr_pdt_g = Ent (qc::VR_PDT_Grunt(ternary, ternary_77501));
+		G->vr_pdt_g = qc::VR_PDT_Grunt(ternary, ternary_77501);
 		// vr_pdt_h0 = vr_drp_held_n;
 		G->vr_pdt_h0 = G->vr_drp_held_n;
 		// vr_pdt_hd0 = vr_drp_held_done;
@@ -785,7 +785,7 @@ void VR_PDT_Melee (Ent p)
 }
 
 // vr_playerdisarm_test.qc:390
-int VR_PDT_RuleBlow (Ent p, float k)
+Str VR_PDT_RuleBlow (Ent p, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_RuleBlow);
@@ -883,7 +883,7 @@ int VR_PDT_RuleBlow (Ent p, float k)
 		bi::cvar_set (QSTRS(52785, "vr_player_disarm_jolts"), QSTRS(54853, "1"));
 	}
 	// entity by = VR_PDT_Shooter(cls);
-	by = qc::VR_PDT_Shooter(Str (cls_));
+	by = qc::VR_PDT_Shooter(Str (cls_)).ofs ();
 	// by.vr_ag = ag;
 	Ent (by).set (&qfields::vr_ag, ag);
 	// setorigin(by, p.origin + '40 0 0');
@@ -905,7 +905,7 @@ int VR_PDT_RuleBlow (Ent p, float k)
 	}
 	qc::VR_PD_Blow(p, Ent (by), ternary_77509, dmg, 0.0f, line);
 	// return name;
-	return name;
+	return Str (name);
 }
 
 // vr_playerdisarm_test.qc:426
@@ -949,7 +949,7 @@ void VR_PDT_Rules (Ent p)
 	if (G->vr_pdt_s == 1.0f)
 	{
 		// vr_pdt_name = VR_PDT_RuleBlow(p, k);
-		G->vr_pdt_name = game::Str (qc::VR_PDT_RuleBlow(p, k));
+		G->vr_pdt_name = qc::VR_PDT_RuleBlow(p, k);
 		// VR_PDT_To(2, 2); // (its jolts read: the next PlayerPostThink)
 		qc::VR_PDT_To(2.0f, 2.0f);
 		// return;
@@ -1227,7 +1227,7 @@ void VR_PDT_Arm ()
 void VR_PDT_Shooter ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_PDT_Shooter (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_PDT_Shooter (Str (I(OFS_PARM0))).ofs ();
 }
 void VR_PDT_Aim ()
 {
@@ -1256,7 +1256,7 @@ void VR_PDT_Run ()
 void VR_PDT_Grunt ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_PDT_Grunt (F(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_PDT_Grunt (F(OFS_PARM0), F(OFS_PARM1)).ofs ();
 }
 void VR_PDT_Melee ()
 {
@@ -1267,7 +1267,7 @@ void VR_PDT_Melee ()
 void VR_PDT_RuleBlow ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_PDT_RuleBlow (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_PDT_RuleBlow (Ent (I(OFS_PARM0)), F(OFS_PARM1)).id ();
 }
 void VR_PDT_Rules ()
 {

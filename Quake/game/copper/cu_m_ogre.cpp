@@ -322,7 +322,7 @@ void cu_OgreFireGrenade ()
 	// cu_gvel = cu_OgreAimGrenade(cu_enemy_vispos() - cu_gorg, 632);
 	cu_gvel = qc::cu_OgreAimGrenade(qc::cu_enemy_vispos() - cu_gorg, 632.0f);
 	// cu_g = cu_launch_grenade(cu_gorg, cu_gvel);
-	cu_g = qc::cu_launch_grenade(cu_gorg, cu_gvel);
+	cu_g = qc::cu_launch_grenade(cu_gorg, cu_gvel).ofs ();
 	// cu_g.touch = cu_OgreGrenadeTouch;
 	Ent (cu_g).set (&qfields::touch, G->cu_OgreGrenadeTouch);
 	// cu_g.cu_th_die = cu_OgreGrenadeExplode;

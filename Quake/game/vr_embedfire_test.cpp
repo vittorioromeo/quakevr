@@ -272,7 +272,7 @@ float VR_EF_Stab (float t)
 	t0 = G->vr_et_s == 4.0f;
 	if (QI(t0))
 	{
-		I(OFS_RETURN) = qc::VR_EH_Blade();
+		I(OFS_RETURN) = qc::VR_EH_Blade().ofs ();
 		t1 = (I(OFS_RETURN) != G->world.ofs ()) || (t > 0.899999976f);
 	}
 	if (t0 && t1)
@@ -391,7 +391,7 @@ void VR_EF_Frame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// float full = max(0.05, cvar_hget(cvarh_vr_dw_lance_charge));
 	full = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_dw_lance_charge));
 	// if(vr_et_case > (vr_ef_flat ? 2 : 3))
@@ -526,7 +526,7 @@ void VR_EF_Frame ()
 			return;
 		}
 		// VR_Test_Check(VR_PropFire_Held(p, h) == w, sprintf("%s: its hand drives it (embed_fire %g, hands %g)", vr_ef_name, weaponvalue(w.model, "embed_fire"), w.vr_hold
-		t0 = qc::VR_PropFire_Held(Ent (p), h) == w;
+		t0 = qc::VR_PropFire_Held(Ent (p), h).ofs () == w;
 		bi::weaponvalue (E(w)->model, QSTRS(53474, "embed_fire"));
 		bi::sprintf (QSTRS(60031, "%s: its hand drives it (embed_fire %g, hands %g)"), G->vr_ef_name, F(OFS_RETURN), E(w)->vr_hold_hands);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
@@ -607,7 +607,7 @@ void VR_EF_Frame ()
 		t0 = (E(p)->dw_lc1 >= 1.0f) && t1;
 		if (QI(t0))
 		{
-			t1 = qc::VR_PropFire_Held(Ent (p), h) == w;
+			t1 = qc::VR_PropFire_Held(Ent (p), h).ofs () == w;
 		}
 		t0 = t0 && t1;
 		bi::sprintf (QSTRS(60034, "%s: charged full on the stuck Lance (%.2f), still held"), G->vr_ef_name, E(p)->dw_lc1);

@@ -1221,7 +1221,7 @@ void cu_DeathBubblesSpawn ()
 		return;
 	}
 	// cu_bubble = cu_bubble_spawn(self.owner.origin + '0 0 24');
-	cu_bubble = qc::cu_bubble_spawn(E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
+	cu_bubble = qc::cu_bubble_spawn(E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 24.0f)).ofs ();
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = cu_DeathBubblesSpawn;

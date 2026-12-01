@@ -79,7 +79,7 @@ void VR_CrouchTest_Run ()
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f);
+	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f).ofs ();
 	// self = oldself;
 	G->self = Ent (oldself);
 	// if(!grunt)
@@ -222,7 +222,7 @@ void VR_SphitTest_Run ()
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f);
+	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f).ofs ();
 	// self = oldself;
 	G->self = Ent (oldself);
 	// if(!grunt)
@@ -377,7 +377,7 @@ void VR_SphitTest_Lean (float edge)
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f);
+	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f).ofs ();
 	// self = oldself;
 	G->self = Ent (oldself);
 	// if(!grunt)
@@ -628,7 +628,7 @@ void VR_SphitDps_Frame ()
 		// entity oldself = self;
 		oldself = G->self.ofs ();
 		// vr_sphitdps_grunt = VR_Test_Spawn(player, 0, vr_sphitdps_spot, 270);
-		G->vr_sphitdps_grunt = Ent (qc::VR_Test_Spawn(Ent (player), 0.0f, G->vr_sphitdps_spot, 270.0f));
+		G->vr_sphitdps_grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, G->vr_sphitdps_spot, 270.0f);
 		// self = oldself;
 		G->self = Ent (oldself);
 		// if(!vr_sphitdps_grunt)

@@ -2024,7 +2024,7 @@ void morph_teleport ()
 		return;
 	}
 	// theDest = overlord_find_dest3();
-	theDest = qc::overlord_find_dest3();
+	theDest = qc::overlord_find_dest3().ofs ();
 	// if(theDest == world)
 	if (theDest == G->world.ofs ())
 	{

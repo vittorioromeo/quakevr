@@ -76,7 +76,7 @@ void VR_Clash_TestLay (float xMain, float xOff, float xSpeed, float xRest)
 	}
 	z0 = ternary;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_);
+	b = qc::VR_Blow(G->TRUE_).ofs ();
 	// b.mh_thing = xMain;
 	Ent (b).set (&qfields::mh_thing, xMain);
 	// b.mh_n = 2;
@@ -96,7 +96,7 @@ void VR_Clash_TestLay (float xMain, float xOff, float xSpeed, float xRest)
 	v0 = (o + glm::vec3(40.0f, 20.0f, 0.0f)) + (glm::vec3(0.0f, 0.0f, 1.0f) * (z0 - d));
 	QSETV3(b, I(g::mh_cp + 3), 721904, v0);
 	// b = VR_Blow(cVR_OffHand);
-	b = qc::VR_Blow(G->cVR_OffHand);
+	b = qc::VR_Blow(G->cVR_OffHand).ofs ();
 	// b.mh_thing = xOff;
 	Ent (b).set (&qfields::mh_thing, xOff);
 	// b.mh_n = 2;
@@ -323,9 +323,9 @@ float VR_Clash_E2EGap ()
 	float t0, t1, t4;
 	int b0, b1;
 	// entity b0 = VR_Blow(cVR_MainHand);
-	b0 = qc::VR_Blow(G->TRUE_);
+	b0 = qc::VR_Blow(G->TRUE_).ofs ();
 	// entity b1 = VR_Blow(cVR_OffHand);
-	b1 = qc::VR_Blow(G->cVR_OffHand);
+	b1 = qc::VR_Blow(G->cVR_OffHand).ofs ();
 	// return VR_AG_SegDist(b0.mh_cp[0], b0.mh_cp[b0.mh_n - 1], b1.mh_cp[0], b1.mh_cp[b1.mh_n - 1]);
 	t0 = (E(b0)->mh_n - 1.0f) * 3.0f;
 	t1 = (qc::ArrayGet_mh_cp(t0), F(OFS_RETURN));

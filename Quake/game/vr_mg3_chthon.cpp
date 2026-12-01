@@ -1622,13 +1622,13 @@ void boss_final_death10 ()
 }
 
 // vr_mg3_chthon.qc:344
-int MG3_Chthon_Rock (glm::vec3 org, glm::vec3 dir, float speed, Str mdl)
+Ent MG3_Chthon_Rock (glm::vec3 org, glm::vec3 dir, float speed, Str mdl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Rock);
 	int m, t0;
 	// entity m = launch_spike(org, dir);
-	m = qc::launch_spike(org, dir);
+	m = qc::launch_spike(org, dir).ofs ();
 	// m.classname = "rock";
 	Ent (m).set (&qfields::classname, QSTRS(63110, "rock"));
 	// setmodel(m, mdl);
@@ -1656,7 +1656,7 @@ int MG3_Chthon_Rock (glm::vec3 org, glm::vec3 dir, float speed, Str mdl)
 	// mg3_chthon_spheres = mg3_chthon_spheres + 1;
 	G->mg3_chthon_spheres = G->mg3_chthon_spheres + 1.0f;
 	// return m;
-	return m;
+	return Ent (m);
 }
 
 // vr_mg3_chthon.qc:362
@@ -1800,7 +1800,7 @@ void boss_final_missile_line_b (glm::vec3 p)
 		// entity m = MG3_Chthon_Rock(org + nv * 8, nv, 300 + crandom() * 100, "owned/mg3/progs/rogue/sphere.mdl");
 		v0 = org + (nv * 8.0f);
 		t2 = qc::crandom() * 100.0f;
-		m = qc::MG3_Chthon_Rock(v0, nv, 300.0f + t2, QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+		m = qc::MG3_Chthon_Rock(v0, nv, 300.0f + t2, QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl")).ofs ();
 		// if(random() > 0.5)
 		t2 = qbi::random() > 0.5f;
 		if (QI(t2))
@@ -1936,7 +1936,7 @@ void boss_final_missile (glm::vec3 p)
 	// vector vec = normalize(VR_AI_Origin(self.enemy) - org); // (upstream: no lead on any skill)
 	vec = qbi::normalize(qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))) - org);
 	// entity m = launch_spike(org, vec);
-	m = qc::launch_spike(org, vec);
+	m = qc::launch_spike(org, vec).ofs ();
 	// setmodel(m, "progs/lavaball.mdl");
 	bi::setmodel (Ent (m), QSTRS(56721, "progs/lavaball.mdl"));
 	// m.avelocity = '200 100 300';
@@ -2015,7 +2015,7 @@ void MG3_Chthon_SpiralStep ()
 		// makevectors(self.angles + '0 1 0' * 90 * arm);
 		bi::makevectors (self->angles + (glm::vec3(0.0f, 90.0f, 0.0f) * arm));
 		// entity m = MG3_Chthon_Rock(self.origin + v_forward * 100, v_forward, 100, "owned/mg3/progs/rogue/plasma.mdl");
-		m = qc::MG3_Chthon_Rock(self->origin + (G->v_forward * 100.0f), G->v_forward, 100.0f, QSTRS(63097, "owned/mg3/progs/rogue/plasma.mdl"));
+		m = qc::MG3_Chthon_Rock(self->origin + (G->v_forward * 100.0f), G->v_forward, 100.0f, QSTRS(63097, "owned/mg3/progs/rogue/plasma.mdl")).ofs ();
 		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
 		// m.nextthink = time + 30;
@@ -2093,7 +2093,7 @@ void MG3_Chthon_Circle ()
 		bi::makevectors (tang);
 		// entity m = MG3_Chthon_Rock(self.origin, v_forward, 250 + crandom() * 100, "owned/mg3/progs/rogue/sphere.mdl");
 		t0 = qc::crandom() * 100.0f;
-		m = qc::MG3_Chthon_Rock(self->origin, G->v_forward, 250.0f + t0, QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+		m = qc::MG3_Chthon_Rock(self->origin, G->v_forward, 250.0f + t0, QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl")).ofs ();
 		// m.nextthink = time + 20;
 		Ent (m).set (&qfields::nextthink, G->time + 20.0f);
 		// if(steps % 4 == 0)
@@ -3598,7 +3598,7 @@ void boss_final_death10 ()
 void MG3_Chthon_Rock ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_Chthon_Rock (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), Str (I(OFS_PARM3)));
+	I(OFS_RETURN) = qc::MG3_Chthon_Rock (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), Str (I(OFS_PARM3))).ofs ();
 }
 void MG3_Chthon_RadiusDamage ()
 {

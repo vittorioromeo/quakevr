@@ -66,13 +66,13 @@ glm::vec3 VR_RG_Line ()
 	const FnFrame frame (fnum::VR_RG_Line);
 	int b;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_);
+	b = qc::VR_Blow(G->TRUE_).ofs ();
 	// return normalize(b.mh_far - b.mh_grip);
 	return qbi::normalize(E(b)->mh_far - E(b)->mh_grip);
 }
 
 // vr_revgrip_test.qc:35
-int VR_RG_DaggerAt (glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
+Ent VR_RG_DaggerAt (glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RG_DaggerAt);
@@ -81,7 +81,7 @@ int VR_RG_DaggerAt (glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 	glm::vec3 m0, k, ternary, fw, up;
 	// entity t = CreateThrownWeapon(self, WID_SWORD, VR_RG_Dagger(), WeaponInst_New(0), xAt, '0 0 0', '0 0 0', '0 0 0', FALSE, FALSE, 0);
 	t0 = qc::VR_RG_Dagger();
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
@@ -90,7 +90,7 @@ int VR_RG_DaggerAt (glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 	if (t == G->world.ofs ())
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// vector m0 = normalize(weaponmuzzle(t) - t.origin);
 	QSETV(OFS_RETURN, qc::weaponmuzzle(Ent (t)));
@@ -119,7 +119,7 @@ int VR_RG_DaggerAt (glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 	up = qc::VR_AxeStick_Turn(glm::vec3(0.0f, 0.0f, 1.0f), k, deg);
 	// entity w = CreateThrownWeapon(self, WID_SWORD, VR_RG_Dagger(), WeaponInst_New(0), xAt, VR_AxeStick_Angles(fw, up), xVel, '0 0 0',
 	t0 = qc::VR_RG_Dagger();
-	t1 = QF (qc::WeaponInst_New(0.0f));
+	t1 = qc::WeaponInst_New(0.0f).bits ();
 	QSETV(OFS_RETURN, qc::VR_AxeStick_Angles(fw, up));
 	// FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
@@ -129,7 +129,7 @@ int VR_RG_DaggerAt (glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 	// w.vr_wpn_from = self;
 	Ent (w).set (&qfields::vr_wpn_from, G->self);
 	// return w;
-	return w;
+	return Ent (w);
 }
 
 // vr_revgrip_test.qc:56
@@ -359,7 +359,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 	{
 		// entity d = VR_RG_DaggerAt(VRGetHandPos(h), vr_rg_blade * -1, '0 0 0');
 		v4 = (E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand));
-		d = qc::VR_RG_DaggerAt(v4, G->vr_rg_blade * -1.0f, glm::vec3(0.0f, 0.0f, 0.0f));
+		d = qc::VR_RG_DaggerAt(v4, G->vr_rg_blade * -1.0f, glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 		// forcegrabCatching = TRUE;
 		G->forcegrabCatching = G->TRUE_;
 		// wpnthrow_handtouch_impl(h, d, p, VRGetEntWeaponPtr(p, h), VRGetEntWeaponFlagsPtr(p, h));
@@ -395,7 +395,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		{
 			ternary = G->vr_rg_blade;
 		}
-		G->vr_et_w = Ent (qc::VR_RG_DaggerAt(v6, ternary, glm::vec3(0.0f, 0.0f, -120.0f)));
+		G->vr_et_w = qc::VR_RG_DaggerAt(v6, ternary, glm::vec3(0.0f, 0.0f, -120.0f));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -870,7 +870,7 @@ s315950:
 			t9 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
 			if (!QI(t9)) goto s316134;
 			// entity w = VR_EH_Blade();
-			w = qc::VR_EH_Blade();
+			w = qc::VR_EH_Blade().ofs ();
 			// float stuck = w != world && VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_POINT;
 			t9 = w != G->world.ofs () && qc::VR_AxeStick_InMonster(Ent (w));
 			if (QI(t9))
@@ -966,7 +966,7 @@ void VR_RG_Line ()
 void VR_RG_DaggerAt ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RG_DaggerAt (QV(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_RG_DaggerAt (QV(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2)).ofs ();
 }
 void VR_RG_TurnBetween ()
 {

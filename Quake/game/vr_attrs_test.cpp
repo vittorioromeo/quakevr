@@ -42,6 +42,7 @@ constexpr int VR_Attr_TestOne = 21063;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -172,11 +173,9 @@ float VR_ATT_Knob (Ent g_, float which)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ATT_Knob);
 	float v;
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	const SelfScope selfScope (g_);
 	// float v = 0;
 	v = 0.0f;
 	// if(which == 0) { v = VR_AGAI_FireRate(); }
@@ -205,13 +204,12 @@ float VR_ATT_Knob (Ent g_, float which)
 		v = qc::VR_AG_Speed();
 	}
 	// self = oldself;
-	G->self = Ent (oldself);
 	// return v;
 	return v;
 }
 
 // vr_attrs_test.qc:49
-int VR_ATT_KnobName (float which)
+Str VR_ATT_KnobName (float which)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ATT_KnobName);
@@ -220,7 +218,7 @@ int VR_ATT_KnobName (float which)
 	if (which == 0.0f)
 	{
 		ternary = QSTR(73183, "fire rate");
-		return ternary;
+		return Str (ternary);
 	}
 	if (which == 1.0f)
 	{
@@ -247,7 +245,7 @@ int VR_ATT_KnobName (float which)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_attrs_test.qc:54
@@ -305,7 +303,7 @@ float VR_ATT_SwingLength (Ent g_)
 }
 
 // vr_attrs_test.qc:75
-int VR_ATT_Spawn (float kind, float wid, float side, float keyed)
+Ent VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ATT_Spawn);
@@ -348,7 +346,7 @@ int VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_attrs_test.qc:92
@@ -395,9 +393,9 @@ void VR_ATT_Kind (float kind)
 	}
 	wid = ternary_77505;
 	// entity n = VR_ATT_Spawn(kind, wid, -50, 0);
-	n = qc::VR_ATT_Spawn(kind, wid, -50.0f, 0.0f);
+	n = qc::VR_ATT_Spawn(kind, wid, -50.0f, 0.0f).ofs ();
 	// entity e = VR_ATT_Spawn(kind, wid, 50, 0);
-	e = qc::VR_ATT_Spawn(kind, wid, 50.0f, 0.0f);
+	e = qc::VR_ATT_Spawn(kind, wid, 50.0f, 0.0f).ofs ();
 	// float h0 = e.health;
 	h0 = E(e)->health;
 	// float y0 = e.yaw_speed ? e.yaw_speed : 20;
@@ -426,7 +424,7 @@ void VR_ATT_Kind (float kind)
 		b = qc::VR_ATT_Knob(Ent (e), k);
 		// VR_AGT_Check(sprintf("elite: %s: %s %.3f, ordinary %.3f: x%.3f (the tunable's %g)", kn, VR_ATT_KnobName(k), b, a,
 		// a ? b / a : 0, VR_ATT_Tunable(k)), a > 0 && VR_ATT_Near(b, a * VR_ATT_Tunable(k)));
-		t1 = QF (qc::VR_ATT_KnobName(k));
+		t1 = qc::VR_ATT_KnobName(k).bits ();
 		if (a != 0.0f)
 		{
 			ternary_77515 = b / a;
@@ -640,9 +638,9 @@ void VR_ATT_Frame ()
 		kind = kind + 1.0f;
 	}
 	// entity n = VR_ATT_Spawn(0, WID_SHOTGUN, -50, 0);
-	n = qc::VR_ATT_Spawn(0.0f, 4.0f, -50.0f, 0.0f);
+	n = qc::VR_ATT_Spawn(0.0f, 4.0f, -50.0f, 0.0f).ofs ();
 	// entity e = VR_ATT_Spawn(0, WID_SHOTGUN, 50, VR_ATTR_ELITE);
-	e = qc::VR_ATT_Spawn(0.0f, 4.0f, 50.0f, G->VR_ATT_DAGGER_);
+	e = qc::VR_ATT_Spawn(0.0f, 4.0f, 50.0f, G->VR_ATT_DAGGER_).ofs ();
 	// VR_AGT_Check(sprintf("elite: a map's vr_attrs 2: attributes %g, health %g (ordinary %g), look %g", VR_Attrs(e), e.health,
 	F(OFS_RETURN) = qc::VR_Attrs(Ent (e));
 	// n.health, e.vr_hum_look), VR_Attrs(e) == VR_ATTR_ELITE && e.health == ceil(n.health * cvar_hget(cvarh_vr_elite_health)) &&
@@ -811,7 +809,7 @@ void VR_ATL_Frame ()
 			{
 				ternary_77504 = 0.0f;
 			}
-			I(OFS_RETURN) = qc::VR_ATT_Spawn(kind, wid, t0, ternary_77504);
+			I(OFS_RETURN) = qc::VR_ATT_Spawn(kind, wid, t0, ternary_77504).ofs ();
 			qc::ArraySet_vr_atl_ents(i, QI(F(OFS_RETURN)));
 			// VR_AgArmor_Give(vr_atl_ents[i], 0, 0);
 			qc::VR_AgArmor_Give(Ent (QI((qc::ArrayGet_vr_atl_ents(i), F(OFS_RETURN)))), 0.0f, 0.0f);
@@ -1088,7 +1086,7 @@ void VR_ATT_Knob ()
 void VR_ATT_KnobName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ATT_KnobName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_ATT_KnobName (F(OFS_PARM0)).id ();
 }
 void VR_ATT_Tunable ()
 {
@@ -1103,7 +1101,7 @@ void VR_ATT_SwingLength ()
 void VR_ATT_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ATT_Spawn (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_ATT_Spawn (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_ATT_Kind ()
 {

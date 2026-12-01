@@ -84,7 +84,7 @@ void VR_DVT_Frame ()
 		// vr_dvt_home = p.origin;
 		G->vr_dvt_home = E(p)->origin;
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 60);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 60.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 60.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400;

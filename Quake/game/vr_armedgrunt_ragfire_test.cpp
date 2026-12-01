@@ -8800,36 +8800,36 @@ float VR_AGRF_Fires (float c)
 }
 
 // vr_armedgrunt_ragfire_test.qc:108
-int VR_AGRF_PoseName (float pose)
+Str VR_AGRF_PoseName (float pose)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_PoseName);
 	// if(pose == 0) { return "back"; }
 	if (pose == 0.0f)
 	{
-		return QSTR(58910, "back");
+		return Str (QSTR(58910, "back"));
 	}
 	// if(pose == 1) { return "front"; }
 	if (pose == 1.0f)
 	{
-		return QSTR(72483, "front");
+		return Str (QSTR(72483, "front"));
 	}
 	// if(pose == 2) { return "left side"; }
 	if (pose == 2.0f)
 	{
-		return QSTR(73771, "left side");
+		return Str (QSTR(73771, "left side"));
 	}
 	// if(pose == 3) { return "right side"; }
 	if (pose == 3.0f)
 	{
-		return QSTR(73772, "right side");
+		return Str (QSTR(73772, "right side"));
 	}
 	// return "staggering";
-	return QSTR(59348, "staggering");
+	return Str (QSTR(59348, "staggering"));
 }
 
 // vr_armedgrunt_ragfire_test.qc:116
-int VR_AGRF_Name (float c)
+Str VR_AGRF_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Name);
@@ -8841,12 +8841,12 @@ int VR_AGRF_Name (float c)
 	// if(gun == 3) { return "grunt rocket launcher (never)"; }
 	if (gun == 3.0f)
 	{
-		return QSTR(73773, "grunt rocket launcher (never)");
+		return Str (QSTR(73773, "grunt rocket launcher (never)"));
 	}
 	// if(gun == 4) { return "grunt revolver, setting off (never)"; }
 	if (gun == 4.0f)
 	{
-		return QSTR(73774, "grunt revolver, setting off (never)");
+		return Str (QSTR(73774, "grunt revolver, setting off (never)"));
 	}
 	// string g = gun == 0 ? "grunt revolver" : gun == 1 ? "enforcer nail pistol" : "grunt nail pistol";
 	if (gun == 0.0f)
@@ -8867,7 +8867,7 @@ int VR_AGRF_Name (float c)
 	}
 	g_ = ternary;
 	// return sprintf("%s, %s%s", g, VR_AGRF_PoseName(VR_AGRF_Pose(c)), VR_AGRF_Round(c) ? ", round 2" : "");
-	t0 = QF (qc::VR_AGRF_PoseName(qc::VR_AGRF_Pose(c)));
+	t0 = qc::VR_AGRF_PoseName(qc::VR_AGRF_Pose(c)).bits ();
 	t1 = qc::VR_AGRF_Round(c) != 0.0f;
 	if (t1)
 	{
@@ -8877,7 +8877,7 @@ int VR_AGRF_Name (float c)
 	{
 		ternary_77504 = QSTR(53425, "");
 	}
-	return bi::sprintf (QSTRS(73778, "%s, %s%s"), g_, t0, ternary_77504).id ();
+	return bi::sprintf (QSTRS(73778, "%s, %s%s"), g_, t0, ternary_77504);
 }
 
 // vr_armedgrunt_ragfire_test.qc:125
@@ -9033,7 +9033,7 @@ void VR_AGRF_Summary ()
 		// all = all + VR_AGRF_Total(base);
 		all = all + qc::VR_AGRF_Total(base);
 		// VR_AGRF_PoseName(pose), VR_AGRF_Quantile(base, 0.5), VR_AGRF_Quantile(base, 0.9), VR_AGRF_Total(base)));
-		I(OFS_RETURN) = qc::VR_AGRF_PoseName(pose);
+		I(OFS_RETURN) = qc::VR_AGRF_PoseName(pose).id ();
 		t0 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AGRF_Quantile(base, 0.5f);
 		t1 = F(OFS_RETURN);
@@ -9046,7 +9046,7 @@ void VR_AGRF_Summary ()
 		// float fm = VR_AGRF_Quantile(fb, 0.5);
 		fm = qc::VR_AGRF_Quantile(fb, 0.5f);
 		// VR_AGRF_PoseName(pose), fm, VR_AGRF_Quantile(fb, 0.9), VR_AGRF_Total(fb));
-		I(OFS_RETURN) = qc::VR_AGRF_PoseName(pose);
+		I(OFS_RETURN) = qc::VR_AGRF_PoseName(pose).id ();
 		t0 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AGRF_Quantile(fb, 0.899999976f);
 		t1 = F(OFS_RETURN);
@@ -9286,7 +9286,7 @@ void VR_AGRF_Frame ()
 		{
 			ternary_77505 = 80.0f;
 		}
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(t0, ternary_77505);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(t0, ternary_77505).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400; // (a landing's impact damage never kills it)
@@ -9305,7 +9305,7 @@ void VR_AGRF_Frame ()
 		return;
 	}
 	// string name = VR_AGRF_Name(VR_AGRF_C());
-	name = qc::VR_AGRF_Name(qc::VR_AGRF_C_());
+	name = qc::VR_AGRF_Name(qc::VR_AGRF_C_()).id ();
 	// float pose = VR_AGRF_Pose(VR_AGRF_C());
 	pose = qc::VR_AGRF_Pose(qc::VR_AGRF_C_());
 	// float fires = VR_AGRF_Fires(VR_AGRF_C());
@@ -9614,12 +9614,12 @@ void VR_AGRF_Fires ()
 void VR_AGRF_PoseName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGRF_PoseName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGRF_PoseName (F(OFS_PARM0)).id ();
 }
 void VR_AGRF_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGRF_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGRF_Name (F(OFS_PARM0)).id ();
 }
 void VR_AGRF_Clear ()
 {
