@@ -1252,7 +1252,7 @@ void VR_TP_Throw ()
 		G->vr_et_flags = ternary;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_tp_from, go, VR_AxeStick_Turn(go, k, offDeg), FALSE);
 		QSETV(OFS_RETURN, qc::VR_AxeStick_Turn(go, k, offDeg));
-		G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, G->vr_tp_from, go, QV(OFS_RETURN), G->cVR_OffHand));
+		G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, G->vr_tp_from, go, QV(OFS_RETURN), G->cVR_OffHand);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vector line = VR_TP_Line(vr_et_w);
@@ -1290,7 +1290,7 @@ void VR_TP_Throw ()
 	}
 	else
 	{
-		G->vr_et_w = Ent (qc::VR_ET_ThrowAxe(G->vr_tp_from, go, G->cVR_OffHand));
+		G->vr_et_w = qc::VR_ET_ThrowAxe(G->vr_tp_from, go, G->cVR_OffHand);
 		// vr_et_w.vr_spin = side * rate;
 		G->vr_et_w.set (&qfields::vr_spin, side * rate);
 		// vr_et_w.velocity = go * (speed * VRMetersToUnits());

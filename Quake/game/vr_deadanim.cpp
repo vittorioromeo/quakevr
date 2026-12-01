@@ -38,6 +38,7 @@ constexpr int VR_DeadAnim_TestFrame = 19749;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -111,37 +112,37 @@ float VR_DeadAnim_AiThink (Ent e)
 }
 
 // vr_deadanim.qc:49
-int VR_DeadAnim_Name (float xWhich)
+game::Str VR_DeadAnim_Name (float xWhich)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_Name);
 	// if(xWhich == 1) { return "stand"; }
 	if (xWhich == 1.0f)
 	{
-		return QSTR(62042, "stand");
+		return game::Str (QSTR(62042, "stand"));
 	}
 	// if(xWhich == 2) { return "walk"; }
 	if (xWhich == 2.0f)
 	{
-		return QSTR(70902, "walk");
+		return game::Str (QSTR(70902, "walk"));
 	}
 	// if(xWhich == 3) { return "run"; }
 	if (xWhich == 3.0f)
 	{
-		return QSTR(70903, "run");
+		return game::Str (QSTR(70903, "run"));
 	}
 	// if(xWhich == 4) { return "missile attack"; }
 	if (xWhich == 4.0f)
 	{
-		return QSTR(70904, "missile attack");
+		return game::Str (QSTR(70904, "missile attack"));
 	}
 	// if(xWhich == 5) { return "melee attack"; }
 	if (xWhich == 5.0f)
 	{
-		return QSTR(70905, "melee attack");
+		return game::Str (QSTR(70905, "melee attack"));
 	}
 	// return "wake-up";
-	return QSTR(70906, "wake-up");
+	return game::Str (QSTR(70906, "wake-up"));
 }
 
 // vr_deadanim.qc:59
@@ -231,7 +232,7 @@ void VR_DeadAnim_Frame ()
 			if (ai && t0)
 			{
 				// VR_DeadAnim_Warn(e, sprintf("runs its %s", VR_DeadAnim_Name(ai)));
-				I(OFS_RETURN) = qc::VR_DeadAnim_Name(ai);
+				I(OFS_RETURN) = qc::VR_DeadAnim_Name(ai).id ();
 				bi::sprintf (QSTRS(70909, "runs its %s"), F(OFS_RETURN));
 				qc::VR_DeadAnim_Warn(Ent (e), game::Str (QI(F(OFS_RETURN))));
 				// else if(e.frame != e.vr_da_frame && time > e.vr_da_dead + VR_DA_SETTLE)
@@ -269,7 +270,7 @@ void VR_DeadAnim_Frame ()
 }
 
 // vr_deadanim.qc:122
-int VR_DeadAnim_Nearest (float xLive)
+Ent VR_DeadAnim_Nearest (float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_Nearest);
@@ -320,7 +321,7 @@ int VR_DeadAnim_Nearest (float xLive)
 		m = bi::nextent (Ent (m)).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_deadanim.qc:138
@@ -379,7 +380,7 @@ void VR_DeadAnim_Test (float xMode)
 		QCPP_LEAVE(); return;
 	}
 	// entity m = VR_DeadAnim_Nearest(xMode != 5 && xMode != 7);
-	m = qc::VR_DeadAnim_Nearest(float(float(xMode != 5.0f) && float(xMode != 7.0f)));
+	m = qc::VR_DeadAnim_Nearest(float(float(xMode != 5.0f) && float(xMode != 7.0f))).ofs ();
 	// if(m == world)
 	if (m == G->world.ofs ())
 	{
@@ -541,7 +542,7 @@ void VR_DeadAnim_TestFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_TestFrame);
 	float ask;
-	int p, oself;
+	int p;
 	// VR_DeadLeap_Frame();
 	qc::VR_DeadLeap_Frame();
 	// float ask = cvar_hget(cvarh_vr_deadanim_test);
@@ -563,13 +564,11 @@ void VR_DeadAnim_TestFrame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// VR_DeadAnim_Test(ask);
 	qc::VR_DeadAnim_Test(ask);
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 } // namespace qc
@@ -590,7 +589,7 @@ void VR_DeadAnim_AiThink ()
 void VR_DeadAnim_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DeadAnim_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DeadAnim_Name (F(OFS_PARM0)).id ();
 }
 void VR_DeadAnim_Warn ()
 {
@@ -607,7 +606,7 @@ void VR_DeadAnim_Frame ()
 void VR_DeadAnim_Nearest ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DeadAnim_Nearest (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DeadAnim_Nearest (F(OFS_PARM0)).ofs ();
 }
 void VR_DeadAnim_Test ()
 {

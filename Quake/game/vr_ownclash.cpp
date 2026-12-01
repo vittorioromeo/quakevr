@@ -109,32 +109,32 @@ float VR_Clash_MatOfWid (float xWid)
 }
 
 // vr_ownclash.qc:95
-int VR_Clash_MatName (float xMat)
+game::Str VR_Clash_MatName (float xMat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_MatName);
 	// if(xMat == VR_CLASH_BLADE) { return "blade"; }
 	if (xMat == G->TRUE_)
 	{
-		return QSTR(71895, "blade");
+		return game::Str (QSTR(71895, "blade"));
 	}
 	// if(xMat == VR_CLASH_STEEL) { return "crowbar"; }
 	if (xMat == G->VR_ATT_DAGGER_)
 	{
-		return QSTR(57739, "crowbar");
+		return game::Str (QSTR(57739, "crowbar"));
 	}
 	// if(xMat == VR_CLASH_GUN) { return "gun"; }
 	if (xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QSTR(54508, "gun");
+		return game::Str (QSTR(54508, "gun"));
 	}
 	// if(xMat == VR_CLASH_WOOD) { return "wood"; }
 	if (xMat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QSTR(54303, "wood");
+		return game::Str (QSTR(54303, "wood"));
 	}
 	// return "hand";
-	return QSTR(57368, "hand");
+	return game::Str (QSTR(57368, "hand"));
 }
 
 // vr_ownclash.qc:105
@@ -473,8 +473,8 @@ void VR_Clash_Lines ()
 				{
 					// dprint(sprintf("clash: %s met %s at %v, %.2f m/s: under %.2f, none\n", VR_Clash_MatName(xMa),
 					// VR_Clash_MatName(xMb), x, speed, need));
-					t0 = QF (qc::VR_Clash_MatName(xMa));
-					bi::dprint (bi::sprintf (QSTRS(71896, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, QF (qc::VR_Clash_MatName(xMb)), x, speed, need));
+					t0 = qc::VR_Clash_MatName(xMa).bits ();
+					bi::dprint (bi::sprintf (QSTRS(71896, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, qc::VR_Clash_MatName(xMb).bits (), x, speed, need));
 				}
 				// return FALSE;
 				F(OFS_RETURN) = 0.0f; return;
@@ -541,8 +541,8 @@ void VR_Clash_Lines ()
 			{
 				// dprint(sprintf("clash: %s on %s at %v, %.2f m/s: sparks %.0f, ", VR_Clash_MatName(xMa),
 				// VR_Clash_MatName(xMb), x, speed, sent));
-				t0 = QF (qc::VR_Clash_MatName(xMa));
-				bi::dprint (bi::sprintf (QSTRS(71897, "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "), t0, QF (qc::VR_Clash_MatName(xMb)), x, speed, sent));
+				t0 = qc::VR_Clash_MatName(xMa).bits ();
+				bi::dprint (bi::sprintf (QSTRS(71897, "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "), t0, qc::VR_Clash_MatName(xMb).bits (), x, speed, sent));
 				// dprint(sprintf("sound %s (%.2f)%s\n", vr_clash_snd == "" ? "none" : vr_clash_snd, vr_clash_vol,
 				if (QCPP_SEQ(G->vr_clash_snd, QSTR(53425, "")))
 				{
@@ -602,9 +602,9 @@ void VR_Clash_Frame ()
 		return;
 	}
 	// entity b0 = VR_Blow(cVR_MainHand);
-	b0 = qc::VR_Blow(G->TRUE_);
+	b0 = qc::VR_Blow(G->TRUE_).ofs ();
 	// entity b1 = VR_Blow(cVR_OffHand);
-	b1 = qc::VR_Blow(G->cVR_OffHand);
+	b1 = qc::VR_Blow(G->cVR_OffHand).ofs ();
 	// if(b0.mh_n < 2 || b1.mh_n < 2)
 	if (E(b0)->mh_n < 2.0f || E(b1)->mh_n < 2.0f)
 	{
@@ -771,7 +771,7 @@ void VR_Clash_MatOfWid ()
 void VR_Clash_MatName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Clash_MatName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Clash_MatName (F(OFS_PARM0)).id ();
 }
 void VR_Clash_Row ()
 {

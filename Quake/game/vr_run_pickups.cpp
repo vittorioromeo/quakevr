@@ -5833,13 +5833,13 @@ void VR_RPK_Build ()
 			frame.loop ();
 			if (!(i < 3.0f)) break;
 			// if(weaponvalue(AD_UpgradeVRModel(i), "pickup_tier") == t)
-			t0 = bi::weaponvalue (Str (QI (QF(qc::AD_UpgradeVRModel(i)))), QSTRS(57171, "pickup_tier")) == t;
+			t0 = bi::weaponvalue (Str (QI (qc::AD_UpgradeVRModel(i).bits ())), QSTRS(57171, "pickup_tier")) == t;
 			if (QI(t0))
 			{
 				// float uw = AD_UpgradeWid(i);
 				uw = qc::AD_UpgradeWid(i);
 				// VR_RPK_Add(AD_UpgradeMapClass(i), 0, RPK_WEAPON, t, uw, WeaponIdToAmmoId(uw, 0), TRUE);
-				I(OFS_RETURN) = qc::AD_UpgradeMapClass(i);
+				I(OFS_RETURN) = qc::AD_UpgradeMapClass(i).id ();
 				t0 = F(OFS_RETURN);
 				F(OFS_RETURN) = qc::WeaponIdToAmmoId(uw, 0.0f);
 				qc::VR_RPK_Add(Str (QI(t0)), 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t, uw, F(OFS_RETURN), G->TRUE_);
@@ -6039,7 +6039,7 @@ float VR_RPK_Unclassified ()
 		frame.loop ();
 		if (!(i < 3.0f)) break;
 		// if(weaponvalue(AD_UpgradeVRModel(i), "pickup_tier") != -2) continue;
-		t0 = bi::weaponvalue (Str (QI (QF(qc::AD_UpgradeVRModel(i)))), QSTRS(57171, "pickup_tier")) != -2.0f;
+		t0 = bi::weaponvalue (Str (QI (qc::AD_UpgradeVRModel(i).bits ())), QSTRS(57171, "pickup_tier")) != -2.0f;
 		if (QI(t0))
 		{
 			// n++;
@@ -6048,9 +6048,9 @@ float VR_RPK_Unclassified ()
 		{
 			n = n + 1.0f;
 			// AD_UpgradeMapClass(i), AD_UpgradeVRModel(i)));
-			I(OFS_RETURN) = qc::AD_UpgradeMapClass(i);
+			I(OFS_RETURN) = qc::AD_UpgradeMapClass(i).id ();
 			t0 = F(OFS_RETURN);
-			I(OFS_RETURN) = qc::AD_UpgradeVRModel(i);
+			I(OFS_RETURN) = qc::AD_UpgradeVRModel(i).id ();
 			bi::dprint (bi::sprintf (QSTRS(57182, "Randomized pickups: %s is not classified: pickup_tier in its..."), t0, F(OFS_RETURN)));
 			// }
 		}
@@ -6355,7 +6355,7 @@ float VR_RPK_Corner (float r)
 }
 
 // vr_run_pickups.qc:319
-int VR_RPK_Make (Ent e, float r0, float r)
+Ent VR_RPK_Make (Ent e, float r0, float r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Make);
@@ -6409,7 +6409,7 @@ int VR_RPK_Make (Ent e, float r0, float r)
 		// self = oldself;
 		G->self = Ent (oldself);
 		// return world; // (removed: its game's data missing, or not in this campaign)
-		return G->world.ofs ();
+		return G->world;
 	}
 	// if(n.think != PlaceItem)
 	if (E(n)->think != G->PlaceItem)
@@ -6419,7 +6419,7 @@ int VR_RPK_Make (Ent e, float r0, float r)
 		// remove(n);
 		bi::remove (Ent (n));
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// vector o = n.origin;
 	o = E(n)->origin;
@@ -6439,10 +6439,10 @@ int VR_RPK_Make (Ent e, float r0, float r)
 		// remove(n);
 		bi::remove (Ent (n));
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// return n;
-	return n;
+	return Ent (n);
 }
 
 // vr_run_pickups.qc:366
@@ -6511,7 +6511,7 @@ void VR_RPK_One (Ent e, float mode)
 			return;
 		}
 		// entity n = VR_RPK_Make(e, r0, pick);
-		n = qc::VR_RPK_Make(e, r0, pick);
+		n = qc::VR_RPK_Make(e, r0, pick).ofs ();
 		// if(n)
 		if (n)
 		{
@@ -6850,7 +6850,7 @@ void VR_RPK_Corner ()
 void VR_RPK_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RPK_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_RPK_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_RPK_NearMask ()
 {

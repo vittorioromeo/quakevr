@@ -90,7 +90,7 @@ void VR_ARENA_NavScan ()
 }
 
 // vr_arena_nav.qc:56
-int VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
+Ent VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_NavPick);
@@ -189,7 +189,7 @@ int VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
 	}
 	// }
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_arena_nav.qc:86
@@ -213,7 +213,7 @@ float VR_ARENA_NavOn ()
 }
 
 // vr_arena_nav.qc:93
-int VR_ARENA_NavStep (float xDist)
+Ent VR_ARENA_NavStep (float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_NavStep);
@@ -227,7 +227,7 @@ int VR_ARENA_NavStep (float xDist)
 	t0 = qc::VR_ARENA_NavOn();
 	if (!QI(t0))
 	{
-		return G->world.ofs ();
+		return G->world;
 	}
 	// entity g = self.goalentity;
 	g_ = self->goalentity.ofs ();
@@ -249,7 +249,7 @@ int VR_ARENA_NavStep (float xDist)
 	}
 	if (t0 || QF(t2))
 	{
-		return G->world.ofs ();
+		return G->world;
 	}
 	// float feet = self.origin_z + self.mins_z;
 	feet = self->origin.z + self->mins.z;
@@ -284,7 +284,7 @@ int VR_ARENA_NavStep (float xDist)
 		// self.ar_nav_at = world;
 		self.set (&qfields::ar_nav_at, G->world);
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// if(at)
 	if (at)
@@ -332,13 +332,13 @@ int VR_ARENA_NavStep (float xDist)
 			// self.ar_nav_at = world;
 			self.set (&qfields::ar_nav_at, G->world);
 			// return world;
-			return G->world.ofs ();
+			return G->world;
 		}
 		// at = VR_ARENA_NavPick(feet, goalFeet, [g.origin_x, g.origin_y, goalFeet]);
 		v0.x = E(g_)->origin.x;
 		v0.y = E(g_)->origin.y;
 		v0.z = goalFeet;
-		at = qc::VR_ARENA_NavPick(feet, goalFeet, v0);
+		at = qc::VR_ARENA_NavPick(feet, goalFeet, v0).ofs ();
 		// self.ar_nav_far = ar_nav_pick_far;
 		self.set (&qfields::ar_nav_far, G->ar_nav_pick_far);
 		// self.ar_nav_until = time + AR_NAV_GIVEUP;
@@ -347,7 +347,7 @@ int VR_ARENA_NavStep (float xDist)
 	// self.ar_nav_at = at;
 	self.set (&qfields::ar_nav_at, Ent (at));
 	// return at;
-	return at;
+	return Ent (at);
 }
 } // namespace qc
 
@@ -369,7 +369,7 @@ void VR_ARENA_NavScan ()
 void VR_ARENA_NavPick ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARENA_NavPick (F(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_ARENA_NavPick (F(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2)).ofs ();
 }
 void VR_ARENA_NavOn ()
 {
@@ -379,6 +379,6 @@ void VR_ARENA_NavOn ()
 void VR_ARENA_NavStep ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARENA_NavStep (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_ARENA_NavStep (F(OFS_PARM0)).ofs ();
 }
 } // namespace qct

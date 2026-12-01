@@ -107,7 +107,7 @@ void ad_finish_particle ()
 }
 
 // ad/ad_part_manage.qc:145
-int ad_fetch_particle ()
+Ent ad_fetch_particle ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fetch_particle);
@@ -117,7 +117,7 @@ int ad_fetch_particle ()
 	// if (ad_part_control.count < ad_PARTICLE_BUFFER) return ad_tpart_ret;
 	if (E(G->ad_part_control)->count < G->VR_HANDGUARD_MAIN_)
 	{
-		return ad_tpart_ret;
+		return Ent (ad_tpart_ret);
 	}
 	// if (ad_part_debug == 1) {
 	if (G->ad_part_debug == 1.0f)
@@ -144,7 +144,7 @@ int ad_fetch_particle ()
 		// ad_part_message = time + 5; // interval console spam
 		G->ad_part_message = G->time + 5.0f;
 		// return (ad_tpart_ret);
-		return ad_tpart_ret;
+		return Ent (ad_tpart_ret);
 	}
 	// if (ad_part_free.ad_classtype != ad_CT_PARTICLE) {
 	if (E(G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
@@ -152,7 +152,7 @@ int ad_fetch_particle ()
 		// dprint("\b[PARTICLE_FETCH]\b Current free particle is wrong classtype!!\n");
 		bi::dprint (QSTRS(67457, "................ Current free particle is wrong classtype!!\n"));
 		// return (ad_tpart_ret);
-		return ad_tpart_ret;
+		return Ent (ad_tpart_ret);
 	}
 	// else if (ad_part_free.ad_entchain.ad_classtype != ad_CT_PARTICLE) {
 	if (E(E(G->ad_part_free)->ad_entchain)->ad_classtype != G->GH_HOLD_SPEED_)
@@ -174,7 +174,7 @@ int ad_fetch_particle ()
 		// dprint(")\n");
 		bi::dprint (QSTRS(62831, ")\n"));
 		// return (ad_tpart_ret);
-		return ad_tpart_ret;
+		return Ent (ad_tpart_ret);
 	}
 	// ad_tpart_ret = ad_part_free.ad_entchain;    // return next free particle
 	ad_tpart_ret = E(G->ad_part_free)->ad_entchain.ofs ();
@@ -198,7 +198,7 @@ int ad_fetch_particle ()
 	}
 	// return (ad_tpart_ret);
 s459637:
-	return ad_tpart_ret;
+	return Ent (ad_tpart_ret);
 }
 
 // ad/ad_part_manage.qc:202
@@ -466,7 +466,7 @@ void ad_finish_particle ()
 void ad_fetch_particle ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_fetch_particle ();
+	I(OFS_RETURN) = qc::ad_fetch_particle ().ofs ();
 }
 void ad_generate_particlechain ()
 {

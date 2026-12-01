@@ -1079,7 +1079,7 @@ float VR_GunPrep_Collect ()
 }
 
 // vr_gunprep.qc:132
-int VR_GunPrep_Model (float k)
+Str VR_GunPrep_Model (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_Model);
@@ -1090,7 +1090,7 @@ int VR_GunPrep_Model (float k)
 	if (h >= G->vr_gp_n)
 	{
 		// return "";
-		return QSTR(53425, "");
+		return Str (QSTR(53425, ""));
 	}
 	// return WeaponIdToModel(vr_gp_order[h], (k - h * 2) ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0);
 	qc::ArrayGet_vr_gp_order(h);
@@ -1156,6 +1156,6 @@ void VR_GunPrep_Collect ()
 void VR_GunPrep_Model ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_GunPrep_Model (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_GunPrep_Model (F(OFS_PARM0)).id ();
 }
 } // namespace qct

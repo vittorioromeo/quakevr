@@ -1672,7 +1672,7 @@ s533294:
 			if (QF(t0) && QF(t1))
 			{
 				// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.count);
-				I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, E(G->self)->count);
+				I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, E(G->self)->count).ofs ();
 				game::self ().set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
 			}
 			// if (self.targetname != "") self.use = ad_entity_state_use;

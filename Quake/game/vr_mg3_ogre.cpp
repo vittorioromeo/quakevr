@@ -82,7 +82,7 @@ void MG3_RocketOgre_Precache ()
 }
 
 // vr_mg3_ogre.qc:70
-int MG3_RocketOgre_Sound (float xWhich, game::Str xOwn)
+game::Str MG3_RocketOgre_Sound (float xWhich, game::Str xOwn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RocketOgre_Sound);
@@ -93,7 +93,7 @@ int MG3_RocketOgre_Sound (float xWhich, game::Str xOwn)
 	if (self->vr_mg3_mon != G->TRUE_)
 	{
 		// return xOwn;
-		return xOwn.id ();
+		return xOwn;
 	}
 	// float r = random() < 0.5;
 	r = qbi::random() < 0.5f;
@@ -104,10 +104,10 @@ int MG3_RocketOgre_Sound (float xWhich, game::Str xOwn)
 		if (r != 0.0f)
 		{
 			ternary = QSTR(62993, "owned/mg3/armagon/idle1.wav");
-			return ternary;
+			return game::Str (ternary);
 		}
 		ternary = QSTR(62994, "owned/mg3/armagon/idle2.wav");
-		return ternary;
+		return game::Str (ternary);
 	}
 	// if(xWhich == MG3_RO_IDLE_WALK)
 	if (xWhich == G->VR_ATT_DAGGER_)
@@ -116,28 +116,28 @@ int MG3_RocketOgre_Sound (float xWhich, game::Str xOwn)
 		if (r != 0.0f)
 		{
 			ternary_77503 = QSTR(62995, "owned/mg3/armagon/idle3.wav");
-			return ternary_77503;
+			return game::Str (ternary_77503);
 		}
 		ternary_77503 = QSTR(62996, "owned/mg3/armagon/idle4.wav");
-		return ternary_77503;
+		return game::Str (ternary_77503);
 	}
 	// if(xWhich == MG3_RO_PAIN) { return "owned/mg3/armagon/pain.wav"; }
 	if (xWhich == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QSTR(62997, "owned/mg3/armagon/pain.wav");
+		return game::Str (QSTR(62997, "owned/mg3/armagon/pain.wav"));
 	}
 	// if(xWhich == MG3_RO_DEATH) { return "owned/mg3/armagon/sight2.wav"; }
 	if (xWhich == G->AID_LAVA_NAILS_)
 	{
-		return QSTR(62999, "owned/mg3/armagon/sight2.wav");
+		return game::Str (QSTR(62999, "owned/mg3/armagon/sight2.wav"));
 	}
 	// if(xWhich == MG3_RO_SIGHT) { return "owned/mg3/armagon/sight.wav"; }
 	if (xWhich == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QSTR(62998, "owned/mg3/armagon/sight.wav");
+		return game::Str (QSTR(62998, "owned/mg3/armagon/sight.wav"));
 	}
 	// return xOwn;
-	return xOwn.id ();
+	return xOwn;
 }
 
 // vr_mg3_ogre.qc:92
@@ -419,7 +419,7 @@ void MG3_RocketOgre_Precache ()
 void MG3_RocketOgre_Sound ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound (F(OFS_PARM0), game::Str (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound (F(OFS_PARM0), game::Str (I(OFS_PARM1))).id ();
 }
 void MG3_RocketOgre_Flinches ()
 {

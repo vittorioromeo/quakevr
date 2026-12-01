@@ -104,7 +104,7 @@ float VR_AGMR_Flags (float w)
 }
 
 // vr_armedgrunt_reach_test.qc:45
-int VR_AGMR_Name (float w)
+Str VR_AGMR_Name (float w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMR_Name);
@@ -113,7 +113,7 @@ int VR_AGMR_Name (float w)
 	if (w == 0.0f)
 	{
 		ternary = QSTR(55237, "fists");
-		return ternary;
+		return Str (ternary);
 	}
 	if (w == 1.0f)
 	{
@@ -148,17 +148,17 @@ int VR_AGMR_Name (float w)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_reach_test.qc:48
-int VR_AGMR_Kind (float k)
+Str VR_AGMR_Kind (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMR_Kind);
 	// string(float k) VR_AGMR_Kind = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row(k);
-	return G->vr_am_name.id ();
+	return G->vr_am_name;
 }
 
 // vr_armedgrunt_reach_test.qc:52
@@ -175,7 +175,7 @@ float VR_AGMR_Dist (Ent a, Ent b)
 }
 
 // vr_armedgrunt_reach_test.qc:60
-int VR_AGMR_Spawn (float k, float wid, float flags, float dist)
+Ent VR_AGMR_Spawn (float k, float wid, float flags, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMR_Spawn);
@@ -207,7 +207,7 @@ int VR_AGMR_Spawn (float k, float wid, float flags, float dist)
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_armedgrunt_reach_test.qc:78
@@ -432,7 +432,7 @@ void VR_AGMR_Frame ()
 		Ent (pl).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = VR_AGMR_Spawn(k, VR_AGMR_Wid(w), VR_AGMR_Flags(w), 160);
 		t0 = qc::VR_AGMR_Wid(w);
-		G->vr_agt_grunt = Ent (qc::VR_AGMR_Spawn(k, t0, qc::VR_AGMR_Flags(w), 160.0f));
+		G->vr_agt_grunt = qc::VR_AGMR_Spawn(k, t0, qc::VR_AGMR_Flags(w), 160.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// VR_AGT_Hunt(g);
@@ -440,8 +440,8 @@ void VR_AGMR_Frame ()
 		// vr_agmr_s = VR_AG_MeleeStandoff(g);
 		G->vr_agmr_s = qc::VR_AG_MeleeStandoff(Ent (g_));
 		// "standoff %.1f (raw %.1f)", vr_agmr_trial, VR_AGMR_Kind(k), VR_AGMR_Name(w), vr_ag_msp_len,
-		t0 = QF (qc::VR_AGMR_Kind(k));
-		I(OFS_RETURN) = qc::VR_AGMR_Name(w);
+		t0 = qc::VR_AGMR_Kind(k).bits ();
+		I(OFS_RETURN) = qc::VR_AGMR_Name(w).id ();
 		// vr_ag_msp_arm, vr_agmr_s, vr_ag_msp_raw));
 		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75252, "melee reach: trial %g: %s with %s: its weapon %.1f long from..."), G->vr_agmr_trial, t0, F(OFS_RETURN), G->vr_ag_msp_len, G->vr_ag_msp_arm, G->vr_agmr_s, G->vr_ag_msp_raw).bits ())));
 		// vr_agmr_phase = 1;
@@ -635,8 +635,8 @@ void VR_AGMR_Frame ()
 	inC = ternary_77512;
 	// string what = sprintf("melee reach: %s %s: standoff %.0f, stood %.1f as its blows landed; ", VR_AGMR_Kind(k),
 	// VR_AGMR_Name(w), vr_agmr_s, dA);
-	t0 = QF (qc::VR_AGMR_Kind(k));
-	I(OFS_RETURN) = qc::VR_AGMR_Name(w);
+	t0 = qc::VR_AGMR_Kind(k).bits ();
+	I(OFS_RETURN) = qc::VR_AGMR_Name(w).id ();
 	what = bi::sprintf (QSTRS(75256, "melee reach: %s %s: standoff %.0f, stood %.1f as its blows l..."), t0, F(OFS_RETURN), G->vr_agmr_s, dA).id ();
 	// "you:", vr_agmr_tB, vr_agmr_dB, inC, vr_agmr_hits, vr_agmr_all)), ok);
 	bi::sprintf (QSTRS(75257, "backed off: it attacked again after %.2f s from %.1f; %s: %g..."), G->vr_agmr_tB, G->vr_agmr_dB, inC, G->vr_agmr_hits, G->vr_agmr_all);
@@ -676,12 +676,12 @@ void VR_AGMR_Flags ()
 void VR_AGMR_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGMR_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGMR_Name (F(OFS_PARM0)).id ();
 }
 void VR_AGMR_Kind ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGMR_Kind (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGMR_Kind (F(OFS_PARM0)).id ();
 }
 void VR_AGMR_Dist ()
 {
@@ -691,7 +691,7 @@ void VR_AGMR_Dist ()
 void VR_AGMR_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGMR_Spawn (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_AGMR_Spawn (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_AGMR_PlaceYou ()
 {

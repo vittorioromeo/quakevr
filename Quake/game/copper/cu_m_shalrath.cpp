@@ -788,7 +788,7 @@ void cu_ShalHome ()
 			// self.deadflag = cu_TRUE;
 			game::self ().set (&qfields::deadflag, G->TRUE_);
 			// setmodel(self, VR_ModelOr("progs/v_spike2.mdl", "progs/v_spike.mdl")); // stop sparkling
-			I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76132, "progs/v_spike2.mdl"), QSTRS(55604, "progs/v_spike.mdl"));
+			I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76132, "progs/v_spike2.mdl"), QSTRS(55604, "progs/v_spike.mdl")).id ();
 			bi::setmodel (G->self, Str (QI (F(OFS_RETURN))));
 			// setsize(self, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
 			bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
@@ -961,7 +961,7 @@ void cu_ShalMissile ()
 	}
 	// cu_missile = cu_launch_projectile(self.origin + '0 0 10' + v_forward * 16, cu_dir * cu_SHAL_BALL_VEL, "voreball");
 	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 10.0f)) + (G->v_forward * 16.0f);
-	cu_missile = qc::cu_launch_projectile(v0, cu_dir * G->VR_GRENSHOT_KNOCK_MIN_, QSTRS(76133, "voreball"));
+	cu_missile = qc::cu_launch_projectile(v0, cu_dir * G->VR_GRENSHOT_KNOCK_MIN_, QSTRS(76133, "voreball")).ofs ();
 	// cu_SUB_ChangeModel (cu_missile, "progs/v_spike.mdl");
 	qc::cu_SUB_ChangeModel(Ent (cu_missile), QSTRS(55604, "progs/v_spike.mdl"));
 	// cu_missile.avelocity = '300 300 300';
@@ -1082,7 +1082,7 @@ void cu_monster_shalrath ()
 	// precache_model2 ("progs/v_spike.mdl");
 	bi::precache_model2 (QSTRS(55604, "progs/v_spike.mdl"));
 	// precache_model2 (VR_ModelOr("progs/v_spike2.mdl", "progs/v_spike.mdl"));
-	bi::precache_model2 (Str (QI (QF(qc::VR_ModelOr(QSTRS(76132, "progs/v_spike2.mdl"), QSTRS(55604, "progs/v_spike.mdl"))))));
+	bi::precache_model2 (Str (QI (qc::VR_ModelOr(QSTRS(76132, "progs/v_spike2.mdl"), QSTRS(55604, "progs/v_spike.mdl")).bits ())));
 	// precache_sound2 ("shalrath/attack.wav");
 	bi::precache_sound2 (QSTRS(55605, "shalrath/attack.wav"));
 	// precache_sound2 ("shalrath/attack2.wav");

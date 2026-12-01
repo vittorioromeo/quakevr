@@ -40,7 +40,7 @@ namespace qc
 {
 
 // vr_tips.qc:22
-int VR_Tip_FollowTarget (Ent tip)
+Ent VR_Tip_FollowTarget (Ent tip)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tip_FollowTarget);
@@ -48,10 +48,10 @@ int VR_Tip_FollowTarget (Ent tip)
 	if (QCPP_SEQ(E(tip)->target, I(616)))
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// return find(world, targetname, tip.target);
-	return bi::find (G->world, fld::targetname, E(tip)->target).ofs ();
+	return bi::find (G->world, fld::targetname, E(tip)->target);
 }
 
 // vr_tips.qc:34
@@ -65,7 +65,7 @@ void VR_Tip_Retry ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// e = VR_Tip_FollowTarget(self);
-		e = qc::VR_Tip_FollowTarget(G->self);
+		e = qc::VR_Tip_FollowTarget(G->self).ofs ();
 		// if(e != world)
 		if (e != G->world.ofs ())
 		{
@@ -231,7 +231,7 @@ void VR_Tips_Reapply ()
 			if ((float)((int)E(e)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 			{
 				// entity t = VR_Tip_FollowTarget(e);
-				t = qc::VR_Tip_FollowTarget(Ent (e));
+				t = qc::VR_Tip_FollowTarget(Ent (e)).ofs ();
 				// if(t == world)
 				if (t == G->world.ofs ())
 				{
@@ -349,7 +349,7 @@ void func_vr_tip ()
 			bi::vr_tip_setdelay (h, F(OFS_RETURN));
 		}
 		// entity t = VR_Tip_FollowTarget(self);
-		t = qc::VR_Tip_FollowTarget(G->self);
+		t = qc::VR_Tip_FollowTarget(G->self).ofs ();
 		// if(t != world)
 		if (t != G->world.ofs ())
 		{
@@ -399,7 +399,7 @@ void func_vr_tip ()
 		bi::vr_tip_setdelay (h, F(OFS_RETURN));
 	}
 	// entity e = VR_Tip_FollowTarget(self);
-	e = qc::VR_Tip_FollowTarget(G->self);
+	e = qc::VR_Tip_FollowTarget(G->self).ofs ();
 	// if(e != world)
 	if (e != G->world.ofs ())
 	{
@@ -431,7 +431,7 @@ namespace qct
 void VR_Tip_FollowTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Tip_FollowTarget (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_Tip_FollowTarget (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_Tip_Retry ()
 {

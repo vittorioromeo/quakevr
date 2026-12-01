@@ -2125,12 +2125,12 @@ void ad_misc_smoke ()
 			if ((float)((int)self->spawnflags & (int)65.0f) != 0.0f)
 			{
 				// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_OFF);
-				self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->TRUE_)));
+				self.set (&qfields::ad_part_emitter, qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->TRUE_));
 				// else self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
 			}
 			else
 			{
-				self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->VR_ATT_DAGGER_)));
+				self.set (&qfields::ad_part_emitter, qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->VR_ATT_DAGGER_));
 				// else {
 				// if (self.spawnflags & ad_MISC_SMOKENOQSMDL) self.mdl = "";
 			}

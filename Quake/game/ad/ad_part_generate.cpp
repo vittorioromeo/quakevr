@@ -473,7 +473,7 @@ void ad_emit_weather ()
 		// if (self.ad_pemit_tcount < self.ad_part_limit) {
 		if (!(self->ad_pemit_tcount < self->ad_part_limit)) goto s460350;
 		// ad_part = ad_fetch_particle();
-		G->ad_part = Ent (qc::ad_fetch_particle());
+		G->ad_part = qc::ad_fetch_particle();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
 		if (!(E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)) goto s460350;
 		// ad_part.owner = self;
@@ -622,7 +622,7 @@ void ad_emit_particle ()
 		// if (self.ad_pemit_tcount < self.ad_part_limit) {
 		if (!(self->ad_pemit_tcount < self->ad_part_limit)) goto s460834;
 		// ad_part = ad_fetch_particle();
-		G->ad_part = Ent (qc::ad_fetch_particle());
+		G->ad_part = qc::ad_fetch_particle();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
 		if (!(E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)) goto s460834;
 		// ad_part.owner = self;
@@ -1194,7 +1194,7 @@ void ad_particle_ring (glm::vec3 ad_ring_org, glm::vec3 ad_ring_dir, glm::vec3 a
 		}
 		else
 		{
-			G->ad_part = Ent (qc::ad_fetch_particle());
+			G->ad_part = qc::ad_fetch_particle();
 			// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
 			if (E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)
 			{
@@ -1527,7 +1527,7 @@ void ad_particle_implode (glm::vec3 ad_e_org, float ad_e_qty, float ad_e_speed, 
 		// ad_e_loop = ad_e_loop + 1; // Keep on loopin!
 		ad_e_loop = ad_e_loop + 1.0f;
 		// ad_part = ad_fetch_particle();
-		G->ad_part = Ent (qc::ad_fetch_particle());
+		G->ad_part = qc::ad_fetch_particle();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
 		if (!(E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)) continue;
 		// ad_part.owner = self;
@@ -1658,7 +1658,7 @@ void ad_particle_explode (glm::vec3 ad_e_org, float ad_e_qty, float ad_e_time, f
 		// ad_e_loop = ad_e_loop + 1; // Keep on loopin!
 		ad_e_loop = ad_e_loop + 1.0f;
 		// ad_part = ad_fetch_particle();
-		G->ad_part = Ent (qc::ad_fetch_particle());
+		G->ad_part = qc::ad_fetch_particle();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
 		if (!(E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)) continue;
 		// ad_part.owner = self;
@@ -1852,7 +1852,7 @@ void ad_particle_stream (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qty
 		// ad_e_speed = random() * ad_e_speedqty;
 		ad_e_speed = qbi::random() * ad_e_speedqty;
 		// ad_part = ad_fetch_particle();
-		G->ad_part = Ent (qc::ad_fetch_particle());
+		G->ad_part = qc::ad_fetch_particle();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
 		if (!(E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)) continue;
 		// ad_part.owner = self;
@@ -1988,7 +1988,7 @@ void ad_particle_debuff (glm::vec3 ad_debuff_center, float ad_debuff_volsize, fl
 		}
 		else
 		{
-			G->ad_part = Ent (qc::ad_fetch_particle());
+			G->ad_part = qc::ad_fetch_particle();
 			// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
 			if (E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)
 			{
@@ -2127,7 +2127,7 @@ void ad_particle_dust (glm::vec3 ad_dust_center, float ad_dust_qty, float ad_dus
 		}
 		else
 		{
-			G->ad_part = Ent (qc::ad_fetch_particle());
+			G->ad_part = qc::ad_fetch_particle();
 			// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
 			if (E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)
 			{

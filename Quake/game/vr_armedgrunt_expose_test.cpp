@@ -493,105 +493,105 @@ float VR_AGX_Wid (float i)
 }
 
 // vr_armedgrunt_expose_test.qc:54
-int VR_AGX_CaseName (float c)
+Str VR_AGX_CaseName (float c)
 {
 	QCPP_ENTERF(21281);
 	// if(c == 0) { return "in the open"; }
 	if (c == 0.0f)
 	{
-		return QRET(QSTR(73934, "in the open"));
+		return Str (QRET(QSTR(73934, "in the open")));
 	}
 	// if(c == 1) { return "low wall"; }
 	if (c == 1.0f)
 	{
-		return QRET(QSTR(73935, "low wall"));
+		return Str (QRET(QSTR(73935, "low wall")));
 	}
 	// if(c == 2) { return "door frame"; }
 	if (c == 2.0f)
 	{
-		return QRET(QSTR(73936, "door frame"));
+		return Str (QRET(QSTR(73936, "door frame")));
 	}
 	// if(c == 3) { return "crate"; }
 	if (c == 3.0f)
 	{
-		return QRET(QSTR(59927, "crate"));
+		return Str (QRET(QSTR(59927, "crate")));
 	}
 	// return "behind a wall";
-	return QRET(QSTR(73937, "behind a wall"));
+	return Str (QRET(QSTR(73937, "behind a wall")));
 }
 
 // vr_armedgrunt_expose_test.qc:63
-int VR_AGX_PartName (float i)
+Str VR_AGX_PartName (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGX_PartName);
 	// if(i == 1) { return "chest"; }
 	if (i == 1.0f)
 	{
-		return QSTR(73938, "chest");
+		return Str (QSTR(73938, "chest"));
 	}
 	// if(i == 2) { return "head"; }
 	if (i == 2.0f)
 	{
-		return QSTR(57789, "head");
+		return Str (QSTR(57789, "head"));
 	}
 	// if(i == 3) { return "belly"; }
 	if (i == 3.0f)
 	{
-		return QSTR(73939, "belly");
+		return Str (QSTR(73939, "belly"));
 	}
 	// if(i == 4) { return "shoulderL"; }
 	if (i == 4.0f)
 	{
-		return QSTR(73940, "shoulderL");
+		return Str (QSTR(73940, "shoulderL"));
 	}
 	// if(i == 5) { return "shoulderR"; }
 	if (i == 5.0f)
 	{
-		return QSTR(73941, "shoulderR");
+		return Str (QSTR(73941, "shoulderR"));
 	}
 	// if(i == 6) { return "headL"; }
 	if (i == 6.0f)
 	{
-		return QSTR(73942, "headL");
+		return Str (QSTR(73942, "headL"));
 	}
 	// if(i == 7) { return "headR"; }
 	if (i == 7.0f)
 	{
-		return QSTR(73943, "headR");
+		return Str (QSTR(73943, "headR"));
 	}
 	// if(i == 8) { return "hipL"; }
 	if (i == 8.0f)
 	{
-		return QSTR(73944, "hipL");
+		return Str (QSTR(73944, "hipL"));
 	}
 	// if(i == 9) { return "hipR"; }
 	if (i == 9.0f)
 	{
-		return QSTR(73945, "hipR");
+		return Str (QSTR(73945, "hipR"));
 	}
 	// if(i == 10) { return "legs"; }
 	if (i == 10.0f)
 	{
-		return QSTR(61226, "legs");
+		return Str (QSTR(61226, "legs"));
 	}
 	// if(i == 11) { return "floor"; }
 	if (i == 11.0f)
 	{
-		return QSTR(61084, "floor");
+		return Str (QSTR(61084, "floor"));
 	}
 	// if(i == 12) { return "floorL"; }
 	if (i == 12.0f)
 	{
-		return QSTR(73946, "floorL");
+		return Str (QSTR(73946, "floorL"));
 	}
 	// if(i == 13) { return "floorR"; }
 	if (i == 13.0f)
 	{
-		return QSTR(73947, "floorR");
+		return Str (QSTR(73947, "floorR"));
 	}
 	// return "none";
-	return QSTR(53498, "none");
+	return Str (QSTR(53498, "none"));
 }
 
 // vr_armedgrunt_expose_test.qc:84
@@ -820,7 +820,7 @@ void VR_AGX_Frame ()
 		// cvar_set("vr_agrunt_aim_exposed", ftos(vr_agx_mode));
 		bi::cvar_set (QSTRS(51225, "vr_agrunt_aim_exposed"), Str (QI (bi::ftos (G->vr_agx_mode).bits ())));
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGX_Wid(vr_agx_w), 300);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGX_Wid(G->vr_agx_w), 300.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGX_Wid(G->vr_agx_w), 300.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// traceline(g.origin, g.origin - '0 0 512', TRUE, g);
@@ -979,7 +979,7 @@ void VR_AGX_Frame ()
 			if (n > 0.0f)
 			{
 				// parts = strcat(parts, sprintf(" %s %g", VR_AGX_PartName(i), n));
-				I(OFS_RETURN) = qc::VR_AGX_PartName(i);
+				I(OFS_RETURN) = qc::VR_AGX_PartName(i).id ();
 				bi::sprintf (QSTRS(73961, " %s %g"), F(OFS_RETURN), n);
 				parts = bi::strcat (Str (parts), Str (QI (F(OFS_RETURN)))).id ();
 				// aimed = aimed + n;
@@ -994,9 +994,9 @@ void VR_AGX_Frame ()
 			i = i + 1.0f;
 		}
 		// string what = sprintf("expose: %s, %s, %s: ", VR_AGT_Name(VR_AGX_Wid(vr_agx_w)), VR_AGX_CaseName(vr_agx_case),
-		I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGX_Wid(G->vr_agx_w));
+		I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGX_Wid(G->vr_agx_w)).id ();
 		t0 = F(OFS_RETURN);
-		I(OFS_RETURN) = qc::VR_AGX_CaseName(G->vr_agx_case);
+		I(OFS_RETURN) = qc::VR_AGX_CaseName(G->vr_agx_case).id ();
 		// vr_agx_mode ? "new" : "old");
 		t2 = F(OFS_RETURN);
 		if (G->vr_agx_mode != 0.0f)
@@ -1136,7 +1136,7 @@ void VR_AGX_Frame ()
 				}
 				pooled = QF(ternary_77517);
 				// VR_AGT_Check(sprintf("expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%% of %g", VR_AGX_CaseName(i), 100 * newHit,
-				I(OFS_RETURN) = qc::VR_AGX_CaseName(i);
+				I(OFS_RETURN) = qc::VR_AGX_CaseName(i).id ();
 				t0 = 100.0f * newHit;
 				// vr_agx_pool[i * 4 + 2], 100 * oldHit, vr_agx_pool[i * 4]), pooled);
 				F(OFS_PARM0) = (i * 4.0f) + 2.0f;
@@ -1194,12 +1194,12 @@ void VR_AGX_Wid ()
 void VR_AGX_CaseName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGX_CaseName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGX_CaseName (F(OFS_PARM0)).id ();
 }
 void VR_AGX_PartName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGX_PartName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGX_PartName (F(OFS_PARM0)).id ();
 }
 void VR_AGX_Blocked ()
 {

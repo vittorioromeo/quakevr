@@ -59,36 +59,36 @@ void VR_V16_To (float s)
 }
 
 // vr_v1116_test.qc:27
-int VR_V16_Case (float k)
+Str VR_V16_Case (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Case);
 	// if(k == 0) { return "disarmed"; }
 	if (k == 0.0f)
 	{
-		return QSTR(72801, "disarmed");
+		return Str (QSTR(72801, "disarmed"));
 	}
 	// if(k == 1) { return "killed"; }
 	if (k == 1.0f)
 	{
-		return QSTR(56268, "killed");
+		return Str (QSTR(56268, "killed"));
 	}
 	// if(k == 2) { return "gibbed"; }
 	if (k == 2.0f)
 	{
-		return QSTR(57819, "gibbed");
+		return Str (QSTR(57819, "gibbed"));
 	}
 	// if(k == 3) { return "shoved_then_killed"; }
 	if (k == 3.0f)
 	{
-		return QSTR(75513, "shoved_then_killed");
+		return Str (QSTR(75513, "shoved_then_killed"));
 	}
 	// return "removed";
-	return QSTR(70717, "removed");
+	return Str (QSTR(70717, "removed"));
 }
 
 // vr_v1116_test.qc:37
-int VR_V16_Knight (Ent p)
+Ent VR_V16_Knight (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Knight);
@@ -128,7 +128,7 @@ int VR_V16_Knight (Ent p)
 	// VR_AGT_Hunt(g);
 	qc::VR_AGT_Hunt(Ent (g_));
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_v1116_test.qc:58
@@ -141,12 +141,12 @@ void VR_V16_Saw (Ent p)
 	int n, g_;
 	glm::vec3 dir;
 	// string n = VR_V16_Case(vr_v16_case);
-	n = qc::VR_V16_Case(G->vr_v16_case);
+	n = qc::VR_V16_Case(G->vr_v16_case).id ();
 	// if(vr_v16_s == 0)
 	if (G->vr_v16_s == 0.0f)
 	{
 		// vr_v16_g = VR_V16_Knight(p);
-		G->vr_v16_g = game::Ent (qc::VR_V16_Knight(p));
+		G->vr_v16_g = qc::VR_V16_Knight(p);
 		// VR_V16_To(1);
 		qc::VR_V16_To(1.0f);
 		// return;
@@ -435,12 +435,12 @@ void VR_V16_To ()
 void VR_V16_Case ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_V16_Case (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_V16_Case (F(OFS_PARM0)).id ();
 }
 void VR_V16_Knight ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_V16_Knight (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_V16_Knight (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_V16_Saw ()
 {

@@ -196,12 +196,12 @@ void cu_W_FirePerforator ()
 	v0 = qc::cu_W_SpikeOrigin(cu_offset);
 	v1 = qc::cu_W_SpikeDir(G->v_forward, 2.0f);
 	t0 = qbi::random() * 30.0f;
-	cu_spike1 = qc::cu_launch_nail(v0, v1 * (940.0f + t0));
+	cu_spike1 = qc::cu_launch_nail(v0, v1 * (940.0f + t0)).ofs ();
 	// cu_spike2 = cu_launch_nail(cu_W_SpikeOrigin(-cu_offset), cu_W_SpikeDir(v_forward, 2) * (1020 + random()*30));
 	v0 = qc::cu_W_SpikeOrigin(glm::vec3(0.0f, 0.0f, 0.0f) - cu_offset);
 	v1 = qc::cu_W_SpikeDir(G->v_forward, 2.0f);
 	t0 = qbi::random() * 30.0f;
-	cu_spike2 = qc::cu_launch_nail(v0, v1 * (1020.0f + t0));
+	cu_spike2 = qc::cu_launch_nail(v0, v1 * (1020.0f + t0)).ofs ();
 	// cu_spike1.think = cu_spike_unfatten;
 	Ent (cu_spike1).set (&qfields::think, G->cu_spike_unfatten);
 	// cu_spike2.think = cu_spike_unfatten;

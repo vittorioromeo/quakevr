@@ -53,7 +53,7 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 		return;
 	}
 	// cu_head = cu_findradiusplus(cu_org + '0 0 16', cu_rad, cu_type, "zombie");
-	cu_head = qc::cu_findradiusplus(cu_org + glm::vec3(0.0f, 0.0f, 16.0f), cu_rad, fld::cu_type, QSTRS(55627, "zombie"));
+	cu_head = qc::cu_findradiusplus(cu_org + glm::vec3(0.0f, 0.0f, 16.0f), cu_rad, fld::cu_type, QSTRS(55627, "zombie")).ofs ();
 	// while(cu_head)
 	for (;;)
 	{
@@ -189,7 +189,7 @@ void cu_W_FireRocket ()
 	// cu_loc = self.origin + v_forward * 8 + '0 0 16';
 	cu_loc = (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 	// cu_missile = cu_launch_rocket( cu_loc, v_forward * 1000 );
-	cu_missile = qc::cu_launch_rocket(cu_loc, G->v_forward * 1000.0f);
+	cu_missile = qc::cu_launch_rocket(cu_loc, G->v_forward * 1000.0f).ofs ();
 	// self.cu_attack_finished = time + 0.8;
 	self.set (&qfields::cu_attack_finished, G->time + 0.800000012f);
 	// }
@@ -296,7 +296,7 @@ void cu_W_FireGrenade ()
 		cu_gvel.z = cu_base;
 		// cu_g = cu_launch_grenade(self.origin, cu_gvel);
 	}
-	cu_g = qc::cu_launch_grenade(self->origin, cu_gvel);
+	cu_g = qc::cu_launch_grenade(self->origin, cu_gvel).ofs ();
 	// self.cu_attack_finished = time + 0.6;
 	self.set (&qfields::cu_attack_finished, G->time + 0.600000024f);
 	// cu_g.touch = cu_GrenadeTouch;

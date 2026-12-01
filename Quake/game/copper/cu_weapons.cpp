@@ -104,7 +104,7 @@ void cu_W_Precache ()
 	// precache_sound ("zombie/z_hit.wav");
 	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// precache_model (VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl"));
-	bi::precache_model (game::Str (QI (QF (qc::VR_ModelOr (QSTRS(75795, "progs/v_axe2.mdl"), QSTRS(54087, "progs/v_axe.mdl"))))));
+	bi::precache_model (game::Str (QI (qc::VR_ModelOr (QSTRS(75795, "progs/v_axe2.mdl"), QSTRS(54087, "progs/v_axe.mdl")).bits ())));
 	// precache_model ("progs/v_shot.mdl");
 	bi::precache_model (QSTRS(54094, "progs/v_shot.mdl"));
 	// precache_model ("progs/v_nail.mdl");
@@ -806,7 +806,7 @@ void cu_W_ResetWeaponState ()
 	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// self.weaponmodel = VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl");
-		self.set (&qfields::weaponmodel, game::Str (qc::VR_ModelOr(QSTRS(75795, "progs/v_axe2.mdl"), QSTRS(54087, "progs/v_axe.mdl"))));
+		self.set (&qfields::weaponmodel, qc::VR_ModelOr(QSTRS(75795, "progs/v_axe2.mdl"), QSTRS(54087, "progs/v_axe.mdl")));
 		// else if (self.weapon == cu_IT_SHOTGUN)
 	}
 	else if (self->weapon == G->TRUE_)

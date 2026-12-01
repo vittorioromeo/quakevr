@@ -199,11 +199,11 @@ void func_breakablewallwithrubble ()
 	const FnFrame frame (fnum::func_breakablewallwithrubble);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(62093, "progs/rubble2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62093, "progs/rubble2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")).bits ())));
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(62094, "progs/rubble3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62094, "progs/rubble3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")).bits ())));
 	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// self.mangle = self.angles;

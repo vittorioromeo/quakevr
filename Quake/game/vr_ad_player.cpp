@@ -47,6 +47,7 @@ constexpr int VR_AD_LadderManual = 19530;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -374,7 +375,6 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Resist);
 	float ammo, r, ternary, ternary_77507, ternary_77508, ternary_77509, left, t0;
-	int oself;
 	glm::vec3 at, ternary_77514, ternary_77517;
 	// if(vr_ad_ourdamage || !AD_Resists(targ))
 	t0 = G->vr_ad_ourdamage != 0.0f;
@@ -461,9 +461,8 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 		}
 		at = ternary_77514;
 		// entity oself = self;
-		oself = G->self.ofs ();
 		// self = attacker;
-		G->self = attacker;
+		const SelfScope selfScope (attacker);
 		// if(ammo == AD_AMMO_SHELLS) ad_Resist_Shells(targ, at, hit_dir * 300, left);
 		if (ammo == G->TRUE_)
 		{
@@ -485,7 +484,6 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 			qc::ad_Resist_Lightning(targ, at);
 			// self = oself;
 		}
-		G->self = Ent (oself);
 	}
 	// if(cvar_hget(cvarh_developer))
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;

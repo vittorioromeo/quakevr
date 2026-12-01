@@ -102,7 +102,7 @@ void VR_DG_Frame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// if(t > VR_ET_GIVEUP)
 	if (t > G->MOVETYPE_BOUNCE_)
 	{
@@ -257,7 +257,7 @@ void VR_DG_Frame ()
 			// vr_et_flags = VR_DG_Flags();
 			G->vr_et_flags = qc::VR_DG_Flags();
 			// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_et_at - v_forward * 90, v_forward, v_forward, FALSE);
-			G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, G->vr_et_at - (G->v_forward * 90.0f), G->v_forward, G->v_forward, G->cVR_OffHand));
+			G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, G->vr_et_at - (G->v_forward * 90.0f), G->v_forward, G->v_forward, G->cVR_OffHand);
 			// vr_et_flags = 0;
 			G->vr_et_flags = 0.0f;
 			// VR_ET_To(1);
@@ -293,7 +293,7 @@ void VR_DG_Frame ()
 		if (G->vr_et_s == 0.0f)
 		{
 			// vr_et_m = VR_ET_Grunt(110);
-			G->vr_et_m = Ent (qc::VR_ET_Grunt(110.0f));
+			G->vr_et_m = qc::VR_ET_Grunt(110.0f);
 			// vr_dg_hp = vr_et_m.health;
 			G->vr_dg_hp = E(G->vr_et_m)->health;
 			// vr_et_flags = VR_DG_Flags();
@@ -345,7 +345,7 @@ void VR_DG_Frame ()
 			F(OFS_RETURN) = qc::VR_DG_Flags();
 			qc::VR_EH_Give(13.0f, F(OFS_RETURN));
 			// vr_et_m = VR_ET_Grunt(34);
-			G->vr_et_m = Ent (qc::VR_ET_Grunt(34.0f));
+			G->vr_et_m = qc::VR_ET_Grunt(34.0f);
 			// VR_ET_To(1);
 			qc::VR_ET_To(1.0f);
 			// return;
@@ -455,7 +455,7 @@ void VR_DG_Frame ()
 			}
 			qc::VR_EH_Give(13.0f, ternary_77516);
 			// VR_Blow(h).mh_far = '0 0 0';
-			I(OFS_RETURN) = qc::VR_Blow(h);
+			I(OFS_RETURN) = qc::VR_Blow(h).ofs ();
 			Ent (I(OFS_RETURN)).set (&qfields::mh_far, glm::vec3(0.0f, 0.0f, 0.0f));
 			// VR_ET_To(1);
 			qc::VR_ET_To(1.0f);
@@ -475,15 +475,15 @@ void VR_DG_Frame ()
 			bi::makevectors (E(p)->v_angle);
 			// vr_ets_g[0] = VR_ETS_Head(p, VR_ETS_OnLine(0));
 			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
-			G->vr_ets_g[0] = qc::VR_ETS_Head(Ent (p), QV(OFS_RETURN));
+			G->vr_ets_g[0] = qc::VR_ETS_Head(Ent (p), QV(OFS_RETURN)).ofs ();
 			// vr_ets_g[1] = VR_ETS_Gib(p, VR_ETS_OnLine(0));
 			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
-			G->vr_ets_g[1] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN));
+			G->vr_ets_g[1] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN)).ofs ();
 			// vr_ets_g[1].vr_prop_mass = 12.4; // (a soldier's leg)
 			Ent (G->vr_ets_g[1]).set (&qfields::vr_prop_mass, 12.3999996f);
 			// vr_ets_g[2] = VR_ETS_Gib(p, VR_ETS_OnLine(0));
 			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
-			G->vr_ets_g[2] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN));
+			G->vr_ets_g[2] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN)).ofs ();
 			// VR_ET_To(2);
 			qc::VR_ET_To(2.0f);
 			// return;

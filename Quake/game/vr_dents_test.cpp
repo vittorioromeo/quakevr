@@ -332,7 +332,7 @@ void VR_DentsTest_Frame ()
 			// VR_DentsTest_SwordLine(p.origin + p.view_ofs, n == 4);
 			qc::VR_DentsTest_SwordLine(E(p)->origin + E(p)->view_ofs, float(n == 4.0f));
 			// entity c = VR_Corpse_StrikeAlong(p, VR_MTHING_SWORD, vr_dtest_dir);
-			c = qc::VR_Corpse_StrikeAlong(Ent (p), G->TRUE_, G->vr_dtest_dir);
+			c = qc::VR_Corpse_StrikeAlong(Ent (p), G->TRUE_, G->vr_dtest_dir).ofs ();
 			// if(c == world)
 			if (c == G->world.ofs ())
 			{

@@ -91,7 +91,7 @@ void VR_AGRR_Frame ()
 			return;
 		}
 		QSETF (p, fld::flags, 2, (float)((int)E (p)->flags | 64)); // (FL_NOTARGET: it hears nothing yet)
-		G->vr_agt_grunt = g_ = game::Ent (qc::VR_AGT_Spawn (wids[rr.cases], 80.0f));
+		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (wids[rr.cases], 80.0f);
 		QSETF (g_, fld::health, 3, 400.0f);
 		rr.t0 = G->time;
 		rr.n = 0;

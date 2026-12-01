@@ -35,6 +35,7 @@ constexpr int VR_AG2_Frame = 20991;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -105,7 +106,7 @@ void VR_AG2_Fresh ()
 	{
 		ternary = 4.0f;
 	}
-	G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(ternary, 60.0f));
+	G->vr_agt_grunt = qc::VR_AGT_Spawn(ternary, 60.0f);
 	// };
 }
 
@@ -114,7 +115,7 @@ float VR_AG2_OffStrike (Ent g_, Ent p, float sp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG2_OffStrike);
-	int pl, was, b;
+	int pl, b;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
 	// VR_AG_WeaponLine(p);
@@ -128,13 +129,13 @@ float VR_AG2_OffStrike (Ent g_, Ent p, float sp)
 	// pl.velocity = '0 0 0';
 	Ent (pl).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
-	// entity b = VR_Blow(cVR_OffHand);
-	b = qc::VR_Blow(G->cVR_OffHand);
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope{Ent (pl)};
+		// entity b = VR_Blow(cVR_OffHand);
+		b = qc::VR_Blow(G->cVR_OffHand).ofs ();
+		// self = was;
+	}
 	// b.mh_thing = VR_MTHING_FIST;
 	Ent (b).set (&qfields::mh_thing, 0.0f);
 	// b.mh_time = time;
@@ -437,7 +438,7 @@ void VR_AG2_Frame ()
 			{
 				ternary_77512 = QSTR(72802, "kept");
 			}
-			I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon);
+			I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon).id ();
 			// g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing"), !slow && hard && p.weapon == WID_SHOTGUN && !g.vr_ag_prop);
 			t1 = F(OFS_RETURN);
 			if (E(g_)->vr_ag_prop)
@@ -665,13 +666,13 @@ void VR_AG2_Frame ()
 			ternary_77527 = QSTR(53500, "main");
 			// VR_AGT_Name(got));
 		}
-		I(OFS_RETURN) = qc::VR_AGT_Name(got);
+		I(OFS_RETURN) = qc::VR_AGT_Name(got).id ();
 		what = bi::sprintf (QSTRS(72971, "two %g: pulled at %.1f m/s: %s after %.2f s (peak %.0f N), y..."), ph, rate, ternary_77526, t0, E(g_)->vr_ag_tug_peak, ternary_77527, F(OFS_RETURN)).id ();
 		// if(ph == 1)
 		if (ph == 1.0f)
 		{
 			// VR_AGT_Check(sprintf("two 1: the hand placed first (main) left empty: %s:", VR_AGT_Name(p.weapon)),
-			I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon);
+			I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon).id ();
 			bi::sprintf (QSTRS(72973, "two 1: the hand placed first (main) left empty: %s:"), F(OFS_RETURN));
 			// !won || p.weapon == WID_FIST);
 			t0 = !won;

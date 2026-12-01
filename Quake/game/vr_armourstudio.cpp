@@ -43,7 +43,7 @@ namespace qc
 {
 
 // vr_armourstudio.qc:13
-int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
+Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_StudioSubject);
@@ -66,7 +66,7 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	if (((kind < 0.0f) || t2) || QCPP_SNE(E(G->self)->classname, QSTR(53483, "player")))
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// entity p = self;
 	p = G->self.ofs ();
@@ -99,14 +99,14 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	if (QCPP_SEQ(E(g_)->classname, QSTR(53425, "")) || !(float)((int)E(g_)->flags & (int)G->FL_MONSTER_))
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// g.takedamage = DAMAGE_NO;
 	Ent (g_).set (&qfields::takedamage, 0.0f);
 	// g.health = 1000;
 	Ent (g_).set (&qfields::health, 1000.0f);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_armourstudio.qc:44
@@ -140,7 +140,7 @@ void VR_StudioSubject_Remove (Ent g_)
 }
 
 // vr_armourstudio.qc:62
-int VR_ArmourStudio_Spawn (float kind, float ahead)
+Ent VR_ArmourStudio_Spawn (float kind, float ahead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ArmourStudio_Spawn);
@@ -156,16 +156,16 @@ int VR_ArmourStudio_Spawn (float kind, float ahead)
 	if (kind >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// return world; // (as before: AD's two by their own table, not here)
-		return G->world.ofs ();
+		return G->world;
 	}
 	// vr_as_subject = VR_StudioSubject(kind, ahead, -1, 0);
-	G->vr_as_subject = Ent (qc::VR_StudioSubject(kind, ahead, -1.0f, 0.0f));
+	G->vr_as_subject = qc::VR_StudioSubject(kind, ahead, -1.0f, 0.0f);
 	// return vr_as_subject;
-	return G->vr_as_subject.ofs ();
+	return G->vr_as_subject;
 }
 
 // vr_armourstudio.qc:79
-int VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
+Ent VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DazzleStudio_Spawn);
@@ -181,10 +181,10 @@ int VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 	if (kind < 0.0f)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// vr_dzs_subject = VR_StudioSubject(kind, ahead, wid, wid2);
-	G->vr_dzs_subject = Ent (qc::VR_StudioSubject(kind, ahead, wid, wid2));
+	G->vr_dzs_subject = qc::VR_StudioSubject(kind, ahead, wid, wid2);
 	// if(vr_dzs_subject)
 	if (G->vr_dzs_subject)
 	{
@@ -192,7 +192,7 @@ int VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 		G->vr_dzs_subject.set (&qfields::vr_ag_dazzle_hold, 1.0f);
 	}
 	// return vr_dzs_subject;
-	return G->vr_dzs_subject.ofs ();
+	return G->vr_dzs_subject;
 }
 
 // vr_armourstudio.qc:105
@@ -211,7 +211,7 @@ void VR_AS_BeastHold ()
 }
 
 // vr_armourstudio.qc:114
-int VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
+Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ArmourStudio_SpawnBeast);
@@ -230,7 +230,7 @@ int VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(53483, "player"))))
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// entity p = self;
 	p = G->self.ofs ();
@@ -296,7 +296,7 @@ int VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 		bi::remove (G->self);
 		G->self = Ent (p);
 		G->vr_ar_hold_roll = 0.0f;
-		return G->world.ofs ();
+		return G->world;
 		// vr_ar_hold_roll = 0;
 	}
 	G->vr_ar_hold_roll = 0.0f;
@@ -313,7 +313,7 @@ int VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	if (QF(t1) || QF(t2))
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// g.flags = g.flags | FL_MONSTER; // (VR_AgArmor_SetCmd's wearers)
 	Ent (g_).set (&qfields::flags, (float)((int)E(g_)->flags | (int)G->FL_MONSTER_));
@@ -330,7 +330,7 @@ int VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	// vr_as_subject = g;
 	G->vr_as_subject = Ent (g_);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 } // namespace qc
 
@@ -340,7 +340,7 @@ namespace qct
 void VR_StudioSubject ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_StudioSubject (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_StudioSubject (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_StudioSubject_Remove ()
 {
@@ -351,12 +351,12 @@ void VR_StudioSubject_Remove ()
 void VR_ArmourStudio_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ArmourStudio_Spawn (F(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_ArmourStudio_Spawn (F(OFS_PARM0), F(OFS_PARM1)).ofs ();
 }
 void VR_DazzleStudio_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DazzleStudio_Spawn (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_DazzleStudio_Spawn (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_AS_BeastHold ()
 {
@@ -367,6 +367,6 @@ void VR_AS_BeastHold ()
 void VR_ArmourStudio_SpawnBeast ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ArmourStudio_SpawnBeast (game::Str (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_ArmourStudio_SpawnBeast (game::Str (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 } // namespace qct

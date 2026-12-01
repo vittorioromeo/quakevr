@@ -36,6 +36,7 @@ constexpr int VR_WaterZap_TestFrame = 4026;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -269,7 +270,7 @@ void VR_WaterZap_TestFrame ()
 	const FnFrame frame (fnum::VR_WaterZap_TestFrame);
 	float ask, ternary_77505, t0, t4;
 	int ternary = I(77501); // (read before written on a path: the VM's slot)
-	int p, ternary_77506, m, held, oself;
+	int p, ternary_77506, m;
 	glm::vec3 look, ahead, head, v0, v1, v3;
 	// float ask = cvar_hget(cvarh_vr_waterzap_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_waterzap_test);
@@ -483,15 +484,15 @@ void VR_WaterZap_TestFrame ()
 			if (G->vr_wz_frame <= G->IID_ANTIGRAV_)
 			{
 				// entity held = self;
-				held = G->self.ofs ();
 				// self = p;
-				G->self = Ent (p);
-				// vector ahead = VRGetWeaponFireRotFwd(cVR_MainHand);
-				ahead = qc::VRGetWeaponFireRotFwd(G->TRUE_);
-				// vector head = VRGetMuzzlePos(cVR_MainHand);
-				head = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
-				// self = held;
-				G->self = Ent (held);
+				{
+					const SelfScope selfScope{Ent (p)};
+					// vector ahead = VRGetWeaponFireRotFwd(cVR_MainHand);
+					ahead = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+					// vector head = VRGetMuzzlePos(cVR_MainHand);
+					head = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
+					// self = held;
+				}
 				// ahead_z = 0;
 				ahead.z = 0.0f;
 				// vr_wz_knight = head + normalize(ahead) * 14 - '0 0 12';
@@ -527,13 +528,11 @@ void VR_WaterZap_TestFrame ()
 		if (t0 == t4)
 		{
 			// entity oself = self;
-			oself = G->self.ofs ();
 			// self = vr_wz_caster;
-			G->self = G->vr_wz_caster;
+			const SelfScope selfScope2 (G->vr_wz_caster);
 			// CastLightning();
 			qc::CastLightning();
 			// self = oself;
-			G->self = Ent (oself);
 		}
 		// };
 	}

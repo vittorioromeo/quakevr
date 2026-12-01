@@ -57,7 +57,7 @@ void ad_func_bob ();
 void ad_misc_bob ();
 float ad_EntitiesTouching (game::Ent, game::Ent);
 void ad_func_door_trigger_touch ();
-int ad_func_door_spawn_field (glm::vec3, glm::vec3);
+game::Ent ad_func_door_spawn_field (glm::vec3, glm::vec3);
 void ad_func_door_angletarget ();
 void ad_func_door_final_setup ();
 void ad_func_door_link ();

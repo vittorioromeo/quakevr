@@ -296,6 +296,7 @@ constexpr int Gremlin_FlipTouch = 6952;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -375,7 +376,7 @@ void GremlinDoAmmoAndWeaponSteal (Ent xEntVictim, Ent xEntGremlin, float xWeapon
 	// sprint(xEntVictim, "Gremlin stole your ");
 	qc::sprint(xEntVictim, QSTRS(62183, "Gremlin stole your "));
 	// sprint(xEntVictim, WeaponIdToWeaponName(xWeaponId));
-	qc::sprint(xEntVictim, game::Str (QI(QF (qc::WeaponIdToWeaponName(xWeaponId)))));
+	qc::sprint(xEntVictim, game::Str (QI(qc::WeaponIdToWeaponName(xWeaponId).bits ())));
 	// sprint(xEntVictim, "!\n");
 	qc::sprint(xEntVictim, QSTRS(62184, "!\n"));
 	// }
@@ -954,7 +955,7 @@ float GremlinFindTarget ()
 	if (self->stoleweapon != 0.0f)
 	{
 		// head = GremlinFindVictim();
-		head = qc::GremlinFindVictim();
+		head = qc::GremlinFindVictim().ofs ();
 		// if(head != world)
 		if (head != G->world.ofs ())
 		{
@@ -3660,7 +3661,7 @@ float GremlinCheckNoAmmo ()
 }
 
 // hip_mon_grem.qc:1157
-int GremlinFindVictim ()
+Ent GremlinFindVictim ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GremlinFindVictim);
@@ -3744,7 +3745,7 @@ int GremlinFindVictim ()
 	// self.lastvictim = selected;
 	self.set (&qfields::lastvictim, Ent (selected));
 	// return selected;
-	return selected;
+	return Ent (selected);
 }
 
 // hip_mon_grem.qc:1211
@@ -4647,7 +4648,7 @@ void Gremlin_Split ()
 	const FnFrame frame (fnum::Gremlin_Split);
 	float t3 = F(86279); // (read before written on a path: the VM's slot)
 	float done, c, proceed, t2;
-	int head, grem, t0;
+	int head, grem;
 	glm::vec3 ang, pos;
 	// if(NumSpawnGremlins >= (NumGremlins * 2))
 	if (G->NumSpawnGremlins >= (G->NumGremlins * 2.0f))
@@ -4779,9 +4780,8 @@ s373661:
 	// setorigin(grem, pos);
 	bi::setorigin (Ent (grem), pos);
 	// entity temp = self;
-	t0 = G->self.ofs ();
 	// self = grem;
-	G->self = Ent (grem);
+	const SelfScope selfScope{Ent (grem)};
 	// gremlin_spawn1();
 	qc::gremlin_spawn1();
 	// self.enemy = world;
@@ -4789,7 +4789,6 @@ s373661:
 	// self.gorging = FALSE;
 	game::self ().set (&qfields::gorging, 0.0f);
 	// self = temp;
-	G->self = Ent (t0);
 	// }
 }
 
@@ -4799,7 +4798,7 @@ void Gremlin_Gorge (float side)
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_Gorge);
 	float ldmg;
-	int t0, t1;
+	int t1;
 	[[maybe_unused]] glm::vec3 delta;
 	glm::vec3 v0;
 	// delta = self.enemy.origin - self.origin;
@@ -4827,13 +4826,13 @@ void Gremlin_Gorge (float side)
 			// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 			// temp = self;
-			t0 = G->self.ofs ();
 			// self = self.enemy;
-			G->self = E(G->self)->enemy;
-			// Gremlin_ThrowHead(-15);
-			qc::Gremlin_ThrowHead(-15.0f);
-			// self = temp;
-			G->self = Ent (t0);
+			{
+				const SelfScope selfScope (E(G->self)->enemy);
+				// Gremlin_ThrowHead(-15);
+				qc::Gremlin_ThrowHead(-15.0f);
+				// self = temp;
+			}
 			// ldmg = 150 + 100*random();
 			t1 = QI(100.0f * qbi::random());
 			ldmg = 150.0f + QF(t1);
@@ -6139,7 +6138,7 @@ void GremlinCheckNoAmmo ()
 void GremlinFindVictim ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::GremlinFindVictim ();
+	I(OFS_RETURN) = qc::GremlinFindVictim ().ofs ();
 }
 void Gremlin_FireRocket ()
 {

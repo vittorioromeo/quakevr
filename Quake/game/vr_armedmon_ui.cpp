@@ -84,33 +84,33 @@ float VR_AM_UiCount ()
 }
 
 // vr_armedmon_ui.qc:22
-int VR_AM_UiKindName (float k)
+Str VR_AM_UiKindName (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiKindName);
 	// string(float k) VR_AM_UiKindName = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row(k);
-	return G->vr_am_name.id ();
+	return G->vr_am_name;
 }
 
 // vr_armedmon_ui.qc:23
-int VR_AM_UiKindSpawn (float k)
+Str VR_AM_UiKindSpawn (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiKindSpawn);
 	// string(float k) VR_AM_UiKindSpawn = { VR_AM_Row(k); return vr_am_spawnname; };
 	qc::VR_AM_Row(k);
-	return G->vr_am_spawnname.id ();
+	return G->vr_am_spawnname;
 }
 
 // vr_armedmon_ui.qc:24
-int VR_AM_UiKindModel (float k)
+Str VR_AM_UiKindModel (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiKindModel);
 	// string(float k) VR_AM_UiKindModel = { VR_AM_Row(k); return vr_am_model; };
 	qc::VR_AM_Row(k);
-	return G->vr_am_model.id ();
+	return G->vr_am_model;
 }
 
 // vr_armedmon_ui.qc:25
@@ -192,7 +192,7 @@ float VR_AM_UiWeapon (float k, float code)
 }
 
 // vr_armedmon_ui.qc:56
-int VR_AM_UiWeaponName (float code)
+Str VR_AM_UiWeaponName (float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiWeaponName);
@@ -201,24 +201,24 @@ int VR_AM_UiWeaponName (float code)
 	// if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
 	if (code == G->VR_AG_CODE_SHADOWAXE_)
 	{
-		return QSTR(68115, "Shadow Axe");
+		return Str (QSTR(68115, "Shadow Axe"));
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
 	if (code == G->VR_AG_CODE_WIDOWMAKER_)
 	{
-		return QSTR(70372, "Widowmaker");
+		return Str (QSTR(70372, "Widowmaker"));
 	}
 	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
 	if (code == G->VR_AG_CODE_PLASMAGUN_)
 	{
-		return QSTR(68118, "Plasma Gun");
+		return Str (QSTR(68118, "Plasma Gun"));
 	}
 	// return VR_AG_NameOf(vr_ag_dec_wid, vr_ag_dec_flags, world);
 	return qc::VR_AG_NameOf(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world);
 }
 
 // vr_armedmon_ui.qc:76
-int VR_AM_UiProp (Ent g_, float code)
+Ent VR_AM_UiProp (Ent g_, float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiProp);
@@ -240,12 +240,12 @@ int VR_AM_UiProp (Ent g_, float code)
 	// VR_ADMelee_Placed(p.weapon, p.weaponflags);
 	qc::VR_ADMelee_Placed(E(p)->weapon, E(p)->weaponflags);
 	// string m = WeaponIdToModel(p.weapon, p.weaponflags);
-	m = qc::WeaponIdToModel(E(p)->weapon, E(p)->weaponflags);
+	m = qc::WeaponIdToModel(E(p)->weapon, E(p)->weaponflags).id ();
 	// if(vr_ag_dec_up && vr_ad_data)
 	if (G->vr_ag_dec_up && G->vr_ad_data)
 	{
 		// m = AD_VRModelName(p.weapon); // (an upgrade's: AD_WeaponModel's, with no record made for it)
-		m = qc::AD_VRModelName(E(p)->weapon);
+		m = qc::AD_VRModelName(E(p)->weapon).id ();
 		// AD_EnsureVRModel(m);
 		qc::AD_EnsureVRModel(Str (m));
 	}
@@ -254,7 +254,7 @@ int VR_AM_UiProp (Ent g_, float code)
 	// setmodel(p, m);
 	bi::setmodel (Ent (p), Str (m));
 	// return p;
-	return p;
+	return Ent (p);
 }
 
 // vr_armedmon_ui.qc:100
@@ -313,7 +313,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// setorigin(g, '0 0 0');
 	bi::setorigin (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f));
 	// entity p = VR_AM_UiProp(g, code);
-	p = qc::VR_AM_UiProp(Ent (g_), code);
+	p = qc::VR_AM_UiProp(Ent (g_), code).ofs ();
 	// g.vr_ag_prop = p;
 	Ent (g_).set (&qfields::vr_ag_prop, Ent (p));
 	// g.vr_ag_wid = p.weapon;
@@ -327,7 +327,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	if (QI(t0))
 	{
 		// pl = VR_AM_UiProp(g, code2);
-		pl = qc::VR_AM_UiProp(Ent (g_), code2);
+		pl = qc::VR_AM_UiProp(Ent (g_), code2).ofs ();
 		// pl.vr_ag_left = 1;
 		Ent (pl).set (&qfields::vr_ag_left, 1.0f);
 		// g.vr_ag_prop2 = pl;
@@ -386,7 +386,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 }
 
 // vr_armedmon_ui.qc:153
-int VR_AM_UiGhostModel (float hand)
+Str VR_AM_UiGhostModel (float hand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiGhostModel);
@@ -395,10 +395,10 @@ int VR_AM_UiGhostModel (float hand)
 	if (hand != 0.0f)
 	{
 		ternary = G->vr_am_ui_model2.id ();
-		return ternary;
+		return Str (ternary);
 	}
 	ternary = G->vr_am_ui_model1.id ();
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedmon_ui.qc:154
@@ -445,17 +445,17 @@ void VR_AM_UiCount ()
 void VR_AM_UiKindName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AM_UiKindName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AM_UiKindName (F(OFS_PARM0)).id ();
 }
 void VR_AM_UiKindSpawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AM_UiKindSpawn (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AM_UiKindSpawn (F(OFS_PARM0)).id ();
 }
 void VR_AM_UiKindModel ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AM_UiKindModel (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AM_UiKindModel (F(OFS_PARM0)).id ();
 }
 void VR_AM_UiKindFrame ()
 {
@@ -475,12 +475,12 @@ void VR_AM_UiWeapon ()
 void VR_AM_UiWeaponName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AM_UiWeaponName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AM_UiWeaponName (F(OFS_PARM0)).id ();
 }
 void VR_AM_UiProp ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AM_UiProp (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_AM_UiProp (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 void VR_AM_UiGhost ()
 {
@@ -490,7 +490,7 @@ void VR_AM_UiGhost ()
 void VR_AM_UiGhostModel ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AM_UiGhostModel (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AM_UiGhostModel (F(OFS_PARM0)).id ();
 }
 void VR_AM_UiGhostOrigin ()
 {

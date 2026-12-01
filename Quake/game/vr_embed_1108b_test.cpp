@@ -165,7 +165,7 @@ void VR_E9_Step ()
 	{
 		// vr_e9_g = VR_ETS_Gib(p, VR_ETS_OnLine(0));
 		QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
-		G->vr_e9_g = Ent (qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN)));
+		G->vr_e9_g = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN));
 		// VR_ETS_PutOn(vr_e9_g, 0);
 		qc::VR_ETS_PutOn(G->vr_e9_g, 0.0f);
 		// VR_ETS_Blow(p, vr_e9_g, VR_MKIND_STAB, 6);
@@ -444,7 +444,7 @@ void VR_EP_Next ()
 }
 
 // vr_embed_1108b_test.qc:214
-int VR_EP_Crate (float xKind, float xAhead)
+Ent VR_EP_Crate (float xKind, float xAhead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EP_Crate);
@@ -487,7 +487,7 @@ int VR_EP_Crate (float xKind, float xAhead)
 	}
 	G->self = Ent (p);
 	// return c;
-	return c;
+	return Ent (c);
 }
 
 // vr_embed_1108b_test.qc:235
@@ -554,7 +554,7 @@ void VR_EP_Step ()
 			{
 				ternary_77504 = 50.0f;
 			}
-			G->vr_ee_target = Ent (qc::VR_EP_Crate(ternary_77503, ternary_77504));
+			G->vr_ee_target = qc::VR_EP_Crate(ternary_77503, ternary_77504);
 			// if(vr_et_case == 0)
 			if (G->vr_et_case == 0.0f)
 			{
@@ -581,7 +581,7 @@ void VR_EP_Step ()
 	// entity c = vr_et_m;
 	c = G->vr_et_m.ofs ();
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// string what = vr_et_case == 3 ? "an axe's swing into a barrel" : "a sword's stab into a crate";
 	if (G->vr_et_case == 3.0f)
 	{
@@ -720,7 +720,7 @@ void VR_EP_Step ()
 	if ((G->vr_et_s == 13.0f) && t1)
 	{
 		// VR_Test_Check(VR_EH_Blade() == world && vr_et_w.vr_stick_kind == AXESTICK_PROP && vr_et_w.vr_stick_ent == c && !VR_Embed_Held(vr_et_w),
-		I(OFS_RETURN) = qc::VR_EH_Blade();
+		I(OFS_RETURN) = qc::VR_EH_Blade().ofs ();
 		t0 = I(OFS_RETURN) == G->world.ofs ();
 		if (QI(t0))
 		{
@@ -862,7 +862,7 @@ void VR_EP_Next ()
 void VR_EP_Crate ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_EP_Crate (F(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_EP_Crate (F(OFS_PARM0), F(OFS_PARM1)).ofs ();
 }
 void VR_EP_Step ()
 {
