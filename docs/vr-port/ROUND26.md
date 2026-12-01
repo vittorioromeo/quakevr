@@ -14580,3 +14580,30 @@ His words (flat session 12-01, item 2): slower ("the stride cvar range should be
 - **Review:** qvr-kit/review/1201flat/crawl2_knee_width.png (top-down, width 1 vs 0.8, the same frame).
 ## f10bind (2026-12-01)
 F10 = vr_flat_tp_toggle was already in quakevr/default.cfg and Quake/default_cfg.h (so fresh configs and Reset to defaults, which exec default.cfg, bind it; no other default claims F10). Saved configs from before still had the old default F10 quit: vr_checkbindings (vr_input.cpp migrateF10) now swaps exactly that for vr_flat_tp_toggle; a player own F10 bind is kept. Test: Misc/quakevr/f10bind_test.sh (3/0).
+## holsteranchor: Equipment Anchor Headset, holsters and pouches kept from the headset (GitHub #85 item 1; branch agent/holsteranchor, 2026-12-01)
+- **Setting:** Options > Holster Calibration > Equipment Anchor (`vr_gear_anchor`, archived, QVR_OWN): Body (0, as before,
+  the default) or Headset (1, VR only). Headset: every holster and pouch keeps its offset from the head as the calibrated
+  standing body has it (Holster Setup's and the offsets' places unchanged), whatever the body does: leaning, the hips'
+  turn, walking, the legs' animation and the crouched pose's shift no longer move them. Pavlov's way, the player's request.
+- **Placement (vr_body.cpp `Carrier`):** the one thing that carries the standing body's points to now, for the zones the hands
+  reach for and the drawn gear alike (holsterPositions, pouchPosition, ammoPouchPosition; Body: the avatar's Follower plus
+  onTheThigh/onBothThighs/crouchShift exactly as before). Headset: `head + turn(gearYaw - bodyYaw) * (point - standing head)`,
+  where `head` is the eyes as they would be upright (their swing about the neck, 8 cm forward / 8 cm up as vr_climb.cpp's,
+  taken out: looking down at a holster moves nothing), the height the head's less the standing body's drop (crouching takes
+  them down with you), clamped 10 cm over the floor. The drawn holsters' and pouches' turn off the body and the zones'
+  frames take `body::gearYaw(s)` (vr_view.cpp setupHolsters and both pouches, vr_holsterzones.cpp).
+- **Yaw (vr_torso.cpp `gearYaw`):** the head's (headYawBlended) in the play space (snap/smooth turns turn them at once), still
+  until the head is more than `vr_gear_anchor_deadzone` (45 deg) off, then eased all the way at `vr_gear_anchor_speed`
+  (4/s) to within 1 deg. Position is not smoothed (a headset's position does not jitter visibly; any lag shows walking).
+  hands::State gains `gearOnHead`, `gearYaw` (set in vr_hands.cpp after the torso's yaw).
+- **Not changed:** the IK body (drawn as before), chestAnchor (the virtual stock's shoulders, the AD tank), flat-screen play,
+  other players' bodies (their states never set gearOnHead), seated play's own turn cvars (draw-time, unaffected).
+- **Tests:** Misc/quakevr/gearanchor_test.sh (vr_gear_anchor_test still/mark/flick/follow/verdict): 9/0 in the engine, 2/0
+  script: leant 30 deg, hips 45 deg, walked 100 units, all three: 0.00 units off the head each (limit 1); head pitched 40
+  and rolled 15 about the neck: 0.00 moved; Body mode's hip turn moves them 9.6 (contrast); a 40 deg glance for 0.3 s:
+  0 deg turned (deadzone 45); the head 90 deg round for 2 s: 1.0 deg off. Body mode equal to before: vr_seated_status's
+  holster and pouch lines identical with origin/next's build (same script, diffed). Debug menu: Check Equipment Anchor
+  Headset. Review: qvr-kit/review/1201gh85/holsteranchor_body_vs_headset.png (head 35 deg left: Body's zones turned with
+  the torso, Headset's square to the gear's yaw).
+- **Open:** Holster Setup's drag still edits the standing places (it shows the boxes where the carrier puts them); lying down
+  and climbing in Headset mode keep them off the head (clamped over the floor), not on the body.
